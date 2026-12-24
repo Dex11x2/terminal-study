@@ -5,6 +5,813 @@ MORE("diag", [
       l: 3,
       n: "داتا وهمية غطّت على استعلام بايظ، وخدمة واقعة من شهور والموقع شغّال، وشرط أمان قفل على نفسه ٦ أسابيع",
       goal: [R`تلاقي العطل اللي مبيقولش إنه عطل: الشاشة شكلها سليم، واللوج مفيهوش error، والأرقام غلط.`],
+      projects: [
+        { lvl: 'صغير', t: R`[[demo-scan.mjs]]: بيدوّر على ناس مش موجودة`, what: R`سكربت بيقرا فولدر الكود ويطلّع أي اسم أو إيميل أو تليفون أو نسبة مكتوبين بالإيد في كود بيشوفه الزبون، ومعاه قايمة استثناءات كل واحد فيها ليه سبب. من درس «fallback ساكت بيخبّي العطل».`, done: R`مسك [[Mona Demo]] والنسبة المكتوبة بالإيد والتليفون الوهمي، وساب ملفات الاختبار، وطلّع استثناء مبقاش له لازمة، ورفض يقول «نضيف» على فولدر مفيهوش كود.`, sol: R`## شكله
+
+~~~text bash demo
+$ node demo-scan.mjs shop
+src/contact.html:2  placeholder address: +201000000000
+src/dashboard.js:1  invented person: Mona Demo
+src/dashboard.js:1  a fallback list with data in it: FALLBACK = [{
+src/dashboard.js:2  a percentage written by hand: "+17.5%"
+demo-scan.json  the exception for src/about.html ("lorem") matches nothing any more, delete it
+3 files read, 5 to look at
+exit 1
+$ node demo-scan.mjs fixed
+nothing invented
+3 files read, 0 to look at
+$ node demo-scan.mjs moved
+no code files in moved\css: nothing was checked
+exit 2
+~~~
+
+## الكود
+
+~~~js demo-scan.mjs
+// node demo-scan.mjs [folder]: invented people, addresses and numbers inside the code that customers see
+import fs from "node:fs"; import path from "node:path";
+const root = process.argv[2] ?? ".", cfg = JSON.parse(fs.readFileSync(path.join(root, "demo-scan.json"), "utf8"));
+const rules = [
+  ["invented person", /\b(?:Mona|John|Jane|Test|Foo)\s+(?:Demo|Doe|User|Bar)\b|اسم تجريبي|عميل تجريبي/],
+  ["placeholder address", /[\w.]+@(?:example|test)\.(?:com|org|net)|\+?\d*(?:0{6,}|1234567)\d*/],
+  ["a percentage written by hand", /["'$__bt][+-]\d+(?:\.\d+)?%["'$__bt]/],
+  ["a fallback list with data in it", /\b\w*(?:FALLBACK|MOCK|DUMMY|SAMPLE)\w*\s*=\s*\[\s*[^\]\s]/i],
+  ["filler text", /lorem ipsum/i],
+];
+const all = fs.readdirSync(path.join(root, cfg.folder), { recursive: true }).map((f) => path.join(cfg.folder, f).replaceAll("\\", "/"));
+const files = all.filter((f) => /\.(?:[cm]?[jt]sx?|html|vue|json)$/.test(f) && !cfg.skip.some((s) => f.includes(s)));
+if (files.length === 0) { console.error($__btno code files in $__{path.join(root, cfg.folder)}: nothing was checked$__bt); process.exit(2); }
+
+const found = [], used = new Set();
+for (const f of files) fs.readFileSync(path.join(root, f), "utf8").split("\n").forEach((line, i) => {
+  for (const [say, re] of rules) {
+    const m = line.match(re);
+    if (!m) continue;
+    const ok = cfg.allow.find((a) => a.file === f && line.includes(a.text));
+    if (ok) { used.add(ok); continue; }
+    found.push($__bt$__{f}:$__{i + 1}  $__{say}: $__{m[0].trim().slice(0, 50)}$__bt);
+  }
+});
+for (const a of cfg.allow) {
+  if (!a.why) found.push($__btdemo-scan.json  the exception for $__{a.file} has no "why"$__bt);
+  if (!used.has(a)) found.push($__btdemo-scan.json  the exception for $__{a.file} ("$__{a.text}") matches nothing any more, delete it$__bt);
+}
+console.log(found.join("\n") || "nothing invented");
+console.log($__bt$__{files.length} files read, $__{found.length} to look at$__bt);
+process.exitCode = found.length ? 1 : 0;
+~~~
+
+~~~json shop/demo-scan.json
+{
+  "folder": "src",
+  "skip": [".test.", "/seed/"],
+  "allow": [
+    { "file": "src/contact.html", "text": "placeholder=", "why": "grey hint inside the empty box, the visitor sees that it is a hint" },
+    { "file": "src/about.html", "text": "lorem", "why": "page not written yet" }
+  ]
+}
+~~~
+
+والملفات اللي اتجرّب عليها:
+
+~~~js shop/src/dashboard.js
+const FALLBACK = [{ id: 1042, customer: "Mona Demo", total: 1250 }];
+export const stats = { orders: 0, trend: "+17.5%" };
+export const orders = (rows) => (rows?.length ? rows : FALLBACK);
+~~~
+
+~~~html shop/src/contact.html
+<input type="email" placeholder="you@example.com">
+<a href="tel:+201000000000">كلمنا</a>
+~~~
+
+~~~js shop/src/cart.js
+const EMPTY = [];
+export const total = (lines = EMPTY) => lines.reduce((s, l) => s + l.price * l.qty, 0);
+export const vat = "14%";
+~~~
+
+~~~js shop/src/cart.test.js
+export const user = { name: "Test User", email: "a@example.com" };
+~~~
+
+وده [[dashboard.js]] بعد التصليح (في فولدر [[fixed]]):
+
+~~~js fixed/src/dashboard.js
+export const stats = (now, before) => ({ orders: now, trend: before ? $__bt$__{(((now - before) / before) * 100).toFixed(1)}%$__bt : "no earlier month" });
+export const orders = ({ rows, error }) => (error ? { state: "error" } : rows.length ? { state: "ready", rows } : { state: "empty" });
+~~~
+
+## ليه كده
+
+- **القاعدة على الشكل:** [["+17.5%"]] بين علامتين تنصيص ومعاها إشارة = حد كتبها بإيده، لأن النسبة الحقيقية بتتحسب. و [["14%"]] في [[cart.js]] عدّت لأنها من غير إشارة، وهي فعلًا نسبة ثابتة.
+- **[[const EMPTY = []]] عدّت:** قايمة فاضية مش كذبة. القاعدة بتدوّر على قايمة فيها حاجة.
+- **كل استثناء معاه [[why]]:** بعد سنة، «ليه السطر ده مسموح؟» ليها إجابة مكتوبة.
+- **الاستثناء اللي مبقاش بيطابق حاجة بيتبلّغ عنه:** لو سيبته، هيسكّت أول سطر وهمي ييجي في نفس الملف بعدين.
+- **صفر ملفات = [[exit 2]]:** الفولدر اتنقل؟ الفحص يقول «مقريتش حاجة»، مش «مفيش حاجة».
+
+## حدوده
+
+بيمسك اللي شكله معروف. رقم زي [[orders: 214]] مكتوب بالإيد شكله زي أي رقم، ومفيش قاعدة هتعرفه. عشان كده الفحص ده بيكمّل المشروع الأخير تحت (كسّر الخدمة وشوف الشاشة) ومبيغنيش عنه.` },
+        { lvl: 'صغير', t: R`[[once.js]]: عطل واحد = سطر واحد`, what: R`أداة لوج للأعطال اللي بتتكرر: أول مرة تكتب سطر، وبعدها تسكت وتعدّ، وكل ساعة تفكّرك، ولما الخدمة ترجع تقول رجعت بعد قد إيه. من درس «fallback ساكت بيخبّي العطل».`, done: R`٢٥٠ فشل في يوم اتكتبوا في ٦ سطور تحكي القصة كلها، و ٥ اختبارات بساعة وهمية.`, sol: R`## شكله
+
+~~~text bash demo
+$ node day.js
+09:00 geo DOWN: 403 account suspended
+10:00 geo still down for 1.0 h, 61 failures: 403 account suspended
+11:00 geo still down for 2.0 h, 121 failures: 403 account suspended
+12:00 geo still down for 3.0 h, 181 failures: 403 account suspended
+13:00 geo still down for 4.0 h, 241 failures: 403 account suspended
+13:10 geo BACK after 4.2 h, 250 failures
+250 failures that day
+$ node --test once.test.js
+✔ a thousand failures in a minute are one line
+✔ still down after an hour: one reminder with the count
+✔ a different reason is news
+✔ it says when it is back, and forgets
+✔ health can say since when
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+ℹ skipped 0
+~~~
+
+من غيرها كانوا ٢٥٠ سطر زي بعض. ومن غير لوج خالص كان محدش هيعرف.
+
+## الكود
+
+~~~js once.js
+// const seen = once("geo", log); … seen.failed("403: account suspended") on every failure, seen.worked() on every success
+function once(name, log, { every = 3_600_000, now = Date.now } = {}) {
+  let first = null, count = 0, lastSaid = 0, reason = "";
+  const lasted = () => { const m = Math.round((now() - first) / 60_000); return m < 60 ? $__bt$__{m} min$__bt : $__bt$__{(m / 60).toFixed(1)} h$__bt; };
+  return {
+    failed(why) {
+      count++;
+      if (first === null) { first = now(); lastSaid = now(); reason = why; log($__bt$__{name} DOWN: $__{why}$__bt); return; }
+      if (why !== reason) { reason = why; lastSaid = now(); log($__bt$__{name} still down, new reason: $__{why}$__bt); return; }
+      if (now() - lastSaid >= every) { lastSaid = now(); log($__bt$__{name} still down for $__{lasted()}, $__{count} failures: $__{why}$__bt); }
+    },
+    worked() {
+      if (first === null) return;
+      log($__bt$__{name} BACK after $__{lasted()}, $__{count} failures$__bt);
+      first = null; count = 0;
+    },
+    state: () => (first === null ? { status: "ok" } : { status: "down", since: new Date(first).toISOString(), failures: count, reason }),
+  };
+}
+module.exports = { once };
+~~~
+
+~~~js day.js (يوم كامل في لحظة)
+// one day of a shop: a visitor every minute, and the geo service is down from 09:00 to 13:10
+const { once } = require("./once.js");
+let clock = Date.UTC(2026, 0, 5, 8);
+const hour = () => new Date(clock).toISOString().slice(11, 16);
+const seen = once("geo", (l) => console.log(hour(), l), { now: () => clock });
+let failures = 0;
+for (let minute = 0; minute < 600; minute++, clock += 60_000) {
+  const down = minute >= 60 && minute < 310;
+  if (down) { failures++; seen.failed("403 account suspended"); } else seen.worked();
+}
+console.log($__bt$__{failures} failures that day$__bt);
+~~~
+
+~~~js once.test.js
+const { test } = require("node:test"); const assert = require("node:assert/strict"); const { once } = require("./once.js");
+const MIN = 60_000;
+function lab() { let t = Date.UTC(2026, 0, 5, 9); const lines = []; return { lines, wait: (m) => { t += m * MIN; }, seen: once("geo", (l) => lines.push(l), { now: () => t }) }; }
+
+test("a thousand failures in a minute are one line", () => {
+  const { lines, seen } = lab(); for (let i = 0; i < 1000; i++) seen.failed("403"); assert.deepEqual(lines, ["geo DOWN: 403"]);
+});
+test("still down after an hour: one reminder with the count", () => {
+  const { lines, seen, wait } = lab(); for (let i = 0; i < 90; i++) { seen.failed("403"); wait(1); } assert.deepEqual(lines, ["geo DOWN: 403", "geo still down for 1.0 h, 61 failures: 403"]);
+});
+test("a different reason is news", () => {
+  const { lines, seen } = lab(); seen.failed("403"); seen.failed("timeout"); seen.failed("timeout"); assert.equal(lines.length, 2); assert.match(lines[1], /new reason: timeout/);
+});
+test("it says when it is back, and forgets", () => {
+  const { lines, seen, wait } = lab(); seen.failed("403"); wait(25); seen.worked(); seen.worked();
+  assert.deepEqual(lines, ["geo DOWN: 403", "geo BACK after 25 min, 1 failures"]); assert.deepEqual(seen.state(), { status: "ok" });
+});
+test("health can say since when", () => { const { seen } = lab(); seen.failed("403"); assert.deepEqual(seen.state(), { status: "down", since: "2026-01-05T09:00:00.000Z", failures: 1, reason: "403" }); });
+~~~
+
+## ليه كده
+
+- **سطر كل ساعة مش كل فشل:** الـ «لسه واقع من ٤ ساعات» خبر. تكرار نفس السطر ألف مرة دوشة.
+- **سبب جديد = سطر جديد:** لو كان [[403]] وبقى [[timeout]]، ده عطل تاني ولازم يبان.
+- **[[worked()]] بتتنده مع كل نجاح:** وهي ساكتة لو مكانش فيه عطل. من غيرها مش هتعرف امتى رجعت.
+- **[[state()]] جاهزة لـ [[/health]]:** «واقع من امتى وليه» في مكان واحد، من غير ما حد يدوّر في اللوج.
+- **[[now]] من برّه:** يوم كامل بيتجرّب في جزء من الثانية.
+
+## حدوده
+
+العدّاد في ذاكرة البرنامج. لو عندك ٤ نسخ من السيرفر هتشوف ٤ سطور، ولو اترستر هيبدأ من الأول. لشركة كبيرة ده شغل Sentry أو Grafana، والفكرة هي هي (بيسمّوها grouping).` },
+        { lvl: 'متوسط', dir: 'four-states', t: R`شاشة طلبات بأربع حالات مبتكدبش`, what: R`صفحة HTML واحدة بتعرض طلبات النهارده، وليها ٤ أشكال واضحة: بتحمّل، ومفيش طلبات، وفيه طلبات، ومعرفناش نجيبهم. وزراير تخلّي «السيرفر» يرد بكل طريقة عشان تشوفهم بعينك. من درس «fallback ساكت بيخبّي العطل».`, done: R`«مفيش طلبات» و «معرفناش نجيب الطلبات» مستحيل تتلخبط في بعض، وسيرفر ساكت بيتحوّل لرسالة بعد ٣ ثواني، و ٥ اختبارات في Chrome خضرا.`, sol: R`## شكله
+
+دوس على الزراير الأربعة:
+
+~~~live 430 520 index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلبات النهارده</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: #f4f5f7; color: #1d2430; font: 16px/1.6 system-ui, sans-serif; }
+  main { max-width: 560px; margin: auto; }
+  h1 { margin: 0 0 12px; font-size: 22px; }
+  .try { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  button { min-height: 40px; padding: 0 14px; border: 1px solid #b9c0cc; border-radius: 8px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+  .panel { min-height: 190px; padding: 18px; border-radius: 12px; background: #fff; border: 1px solid #dde1e8; }
+  .panel[data-state="error"] { border-color: #b3261e; background: #fdf3f2; }
+  .count { margin: 0; font-size: 34px; font-weight: 700; }
+  .title { margin: 0; font-size: 20px; font-weight: 700; }
+  ul { margin: 8px 0 0; padding: 0; list-style: none; }
+  li { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid #edf0f4; }
+  .bar { height: 16px; margin: 12px 0; border-radius: 6px; background: #e4e8ee; animation: breathe 1.2s infinite alternate; }
+  .bar:nth-child(2) { width: 60%; }
+  @keyframes breathe { to { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { .bar { animation: none; } }
+  small { color: #566073; }
+</style>
+</head>
+<body>
+<main>
+  <h1>طلبات النهارده</h1>
+  <div class="try" role="group" aria-label="السيرفر هيرد بإيه؟">
+    <button data-server="ready">فيه طلبات</button>
+    <button data-server="empty">مفيش طلبات</button>
+    <button data-server="error">السيرفر وقع</button>
+    <button data-server="slow">بطيء جدًا</button>
+  </div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+<script>
+  // a pretend server: in a real page this is fetch("/api/orders")
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const servers = {
+    async ready() { await wait(500); return [{ customer: "سارة", total: 300 }, { customer: "كريم", total: 120 }, { customer: "نور", total: 90 }]; },
+    async empty() { await wait(500); return []; },
+    async error() { await wait(500); throw new Error("500: no such column: customer"); },
+    async slow() { await wait(60000); return []; },
+  };
+
+  const panel = document.getElementById("panel");
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+
+  // one function for each state, and nothing else is allowed to write in the panel
+  const views = {
+    loading: () => [el("small", "بنجيب الطلبات…"), el("div", "", "bar"), el("div", "", "bar")],
+    empty: () => [el("p", "0", "count"), el("p", "لسه مفيش طلبات النهارده. أول طلب هيظهر هنا.")],
+    ready: ({ rows }) => {
+      const list = el("ul");
+      for (const r of rows) { const li = el("li"); li.append(el("span", r.customer), el("b", r.total + " جنيه")); list.append(li); }
+      return [el("p", String(rows.length), "count"), list];
+    },
+    error: ({ reason, again }) => {
+      const b = el("button", "جرّب تاني"); b.onclick = again;
+      return [el("p", "معرفناش نجيب الطلبات", "title"), el("p", "ده مش معناه إن مفيش طلبات. " + reason), b];
+    },
+  };
+  function show(state, data = {}) { panel.dataset.state = state; panel.replaceChildren(...views[state](data)); }
+
+  let turn = 0;                                              // the newest press wins
+  async function load(server) {
+    const mine = ++turn, again = () => load(server);
+    show("loading");
+    try {
+      const rows = await Promise.race([servers[server](), wait(3000).then(() => { throw new Error("timeout"); })]);
+      if (mine !== turn) return;
+      if (!Array.isArray(rows)) throw new Error("not a list");
+      show(rows.length ? "ready" : "empty", { rows });
+    } catch (e) {
+      if (mine !== turn) return;
+      console.error("orders:", e.message);                   // the real reason goes to the log, not to the visitor
+      show("error", { again, reason: e.message === "timeout" ? "السيرفر مردّش في ٣ ثواني." : "فيه مشكلة عندنا واتسجّلت." });
+    }
+  }
+  document.querySelector(".try").onclick = (e) => { const s = e.target.dataset.server; if (s) load(s); };
+  load("ready");
+</script>
+</body>
+</html>
+~~~
+
+## اللي تاخد بالك منه في الكود
+
+- **[[views]] فيها دالة لكل حالة، و [[show]] هي الوحيدة اللي بتكتب في اللوحة.** فمستحيل يفضل رقم قديم ورا رسالة خطأ.
+- **القرار في سطر واحد:** [[rows.length ? "ready" : "empty"]]، وده بيتنفّذ بس لو الطلب نجح. الفشل له طريق تاني خالص ([[catch]]).
+- **[[data-state]] على العنصر:** الـ CSS بيلوّن بيه، والاختبار بيسأل عليه، وانت بتشوفه في DevTools.
+- **السبب الحقيقي في الـ console، والزبون بيشوف كلام يفهمه.** [[no such column]] مش رسالة لزبون.
+- **[[Promise.race]] مع ٣ ثواني:** من غيرها «بطيء جدًا» هيفضل يحمّل دقيقة.
+- **[[turn]]:** لو دست على زرارين ورا بعض، رد القديم ممكن ييجي بعد الجديد ويغطّي عليه. كل طلب بياخد رقم، واللي رقمه مش الأخير بيتجاهل نفسه.
+- **[[textContent]] مش [[innerHTML]]:** اسم العميلة داتا جاية من برّه.
+- **[[aria-live="polite"]]:** قارئ الشاشة بيقرا الحالة الجديدة لما تتغيّر.
+
+## الاختبارات
+
+~~~js states.spec.mjs
+import { test, expect } from "@playwright/test"; import { pathToFileURL } from "node:url";
+const panel = (page) => page.locator("#panel");
+test.beforeEach(({ page }) => page.goto(pathToFileURL("index.html").href));
+
+test("three real orders", async ({ page }) => { await expect(panel(page)).toHaveAttribute("data-state", "ready"); await expect(panel(page).getByRole("listitem")).toHaveCount(3); });
+test("an empty day says so", async ({ page }) => { await page.getByRole("button", { name: "مفيش طلبات" }).click(); await expect(panel(page)).toHaveAttribute("data-state", "empty"); await expect(panel(page)).toContainText("لسه مفيش طلبات"); });
+test("a failure never shows a number, and the log has the reason", async ({ page }) => {
+  const said = []; page.on("console", (m) => said.push(m.text()));
+  await page.getByRole("button", { name: "السيرفر وقع" }).click();
+  await expect(panel(page)).toHaveAttribute("data-state", "error");
+  await expect(panel(page)).not.toContainText(/\d/); await expect(panel(page)).not.toContainText("column");
+  expect(said).toContain("orders: 500: no such column: customer");
+});
+test("a silent server becomes an error after three seconds", async ({ page }) => { await page.getByRole("button", { name: "بطيء جدًا" }).click(); await expect(panel(page)).toHaveAttribute("data-state", "loading"); await expect(panel(page)).toContainText("مردّش", { timeout: 5000 }); });
+test("a late answer does not cover a newer one", async ({ page }) => {
+  await page.getByRole("button", { name: "السيرفر وقع" }).click(); await page.getByRole("button", { name: "فيه طلبات" }).click();
+  await expect(panel(page)).toHaveAttribute("data-state", "ready"); await page.waitForTimeout(700); await expect(panel(page)).toHaveAttribute("data-state", "ready");
+});
+~~~
+
+~~~js playwright.config.mjs
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  reporter: "list",
+  workers: 1,
+  expect: { timeout: 1500 },
+  use: { channel: "chrome", actionTimeout: 1500 },
+});
+~~~
+
+~~~text bash demo
+$ npx playwright test
+Running 5 tests using 1 worker
+  ok 1 states.spec.mjs:5:1 › three real orders
+  ok 2 states.spec.mjs:6:1 › an empty day says so
+  ok 3 states.spec.mjs:7:1 › a failure never shows a number, and the log has the reason
+  ok 4 states.spec.mjs:14:1 › a silent server becomes an error after three seconds
+  ok 5 states.spec.mjs:15:1 › a late answer does not cover a newer one
+  5 passed
+~~~
+
+(التشغيل محتاج [[npm i -D @playwright/test]]. و [[channel: "chrome"]] معناها استخدم Chrome اللي على جهازك، من غير تنزيل متصفح تاني.)
+
+أهم سطر: [[not.toContainText(/\d/)]] في حالة الخطأ. **ولا رقم واحد** على الشاشة، لأن أي رقم هناك هيتقري على إنه حقيقي.
+
+## في صفحة حقيقية
+
+شيل [[servers]] والزراير، وحط [[fetch("/api/orders")]]، ومعاها [[if (!res.ok) throw new Error(res.status)]]. من غير السطر ده [[fetch]] بتعتبر رد [[500]] نجاح.` },
+        { lvl: 'متوسط', t: R`[[stuck.mjs]]: المهمة شغّالة، بس بتشتغل؟`, what: R`سكربت بيقرا لوج كل مهمة دورية (باك أب، وفواتير، وقفل القديم، وإيميلات) ويقول مين مبطّل، ومين بيرفض كل يوم لنفس السبب، ومين بيصحى في ميعاده ومبيعملش حاجة. من درس «الحماية علّقت للأبد».`, done: R`٤ أعطال في ٤ مهام اتمسكوا بأساميهم، ولوجاتهم كلها مفيهاش كلمة [[error]]. والمهمة السليمة اللي عندها ساعات هادية محدش زعق عليها.`, sol: R`## شكله
+
+~~~text bash demo
+$ node lab.mjs && grep -ci error logs/*.log
+logs/backup.log:0
+logs/close-old.log:0
+logs/emails.log:0
+logs/invoices.log:0
+exit 1
+$ tail -n 2 logs/close-old.log
+2026-01-04T09:00:00.000Z done=0 waiting=58 skipped="more than 30 disappeared"
+2026-01-05T09:00:00.000Z done=0 waiting=59 skipped="more than 30 disappeared"
+$ node stuck.mjs 2026-01-05T09:30:00Z
+✗ backup     no run for 9 days, it should run every 24 h
+✓ invoices   ok
+✗ close-old  refused 21 times in a row, for 20 days: "more than 30 disappeared"
+             the queue grew in every one of the last 5 runs: 55 → 56 → 57 → 58 → 59
+✗ emails     7 runs in a row did nothing while 45 were waiting
+             the queue grew in every one of the last 5 runs: 21 → 27 → 33 → 39 → 45
+✗ reports    the log is missing or empty: it may never have run
+5 jobs, 4 need someone
+exit 1
+~~~
+
+([[grep -c]] بيرجّع [[exit 1]] لما ميلاقيش حاجة. وده اللي كان بيحصل: كل اللي بيدوّر على [[error]] شايف كله تمام.)
+
+## شكل اللوج
+
+الأداة محتاجة من كل مهمة سطر واحد كل مرة: الوقت، و [[done]] (خلّص كام)، و [[waiting]] (فاضل كام)، و [[skipped]] لو رفضت تشتغل ومعاها السبب. **سطر حتى لو معملتش حاجة**، لأن السكوت مالوش معنى واحد.
+
+## الكود
+
+~~~js stuck.mjs
+// node stuck.mjs [now]: reads the log of every periodic job and says which one stopped doing its work, even with no error in it
+import fs from "node:fs";
+const jobs = JSON.parse(fs.readFileSync("jobs.json", "utf8")), now = process.argv[2] ? Date.parse(process.argv[2]) : Date.now();
+const H = 3_600_000, ago = (ms) => (ms < 48 * H ? $__bt$__{Math.round(ms / H)} h$__bt : $__bt$__{Math.round(ms / H / 24)} days$__bt);
+let bad = 0;
+
+// one line for each run: 2026-01-05T03:00:00Z done=12 waiting=0 [skipped="the reason"]
+function runs(file) {
+  if (!fs.existsSync(file)) return [];
+  return fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => {
+    const pick = (k) => l.match(new RegExp($__bt\\b$__{k}=(?:"([^"]*)"|(\\S+))$__bt))?.slice(1).find((x) => x !== undefined);
+    return { at: Date.parse(l.split(" ")[0]), done: Number(pick("done")), waiting: Number(pick("waiting")), skipped: pick("skipped") };
+  });
+}
+const tail = (list, ok) => { let i = list.length; while (i > 0 && ok(list[i - 1])) i--; return list.slice(i); };   // the runs at the end that are all like this
+
+for (const [name, j] of Object.entries(jobs)) {
+  const all = runs(j.log), says = [];
+  if (all.length === 0) says.push("the log is missing or empty: it may never have run");
+  else {
+    const last = all.at(-1), silent = now - last.at;
+    if (Number.isNaN(last.at) || Number.isNaN(last.done) || Number.isNaN(last.waiting)) says.push("the last line cannot be read: did someone change the log format?");
+    if (silent > j.everyHours * 2 * H) says.push($__btno run for $__{ago(silent)}, it should run every $__{j.everyHours} h$__bt);
+    const skips = tail(all, (r) => r.skipped);
+    if (skips.length >= j.maxSkips) says.push($__btrefused $__{skips.length} times in a row, for $__{ago(last.at - skips[0].at)}: "$__{last.skipped}"$__bt);
+    const idle = tail(all, (r) => r.done === 0 && r.waiting > 0 && !r.skipped);
+    if (idle.length >= j.maxSkips) says.push($__bt$__{idle.length} runs in a row did nothing while $__{last.waiting} were waiting$__bt);
+    const recent = all.slice(-5);
+    if (recent.length === 5 && recent.every((r, i) => i === 0 || r.waiting > recent[i - 1].waiting)) says.push($__btthe queue grew in every one of the last 5 runs: $__{recent.map((r) => r.waiting).join(" → ")}$__bt);
+  }
+  console.log($__bt$__{says.length ? "✗" : "✓"} $__{name.padEnd(10)} $__{says.join("\n             ") || "ok"}$__bt);
+  bad += says.length > 0;
+}
+console.log($__bt$__{Object.keys(jobs).length} jobs, $__{bad} need someone$__bt);
+process.exitCode = bad ? 1 : 0;
+~~~
+
+~~~json jobs.json
+{
+  "backup":    { "log": "logs/backup.log",    "everyHours": 24, "maxSkips": 2 },
+  "invoices":  { "log": "logs/invoices.log",  "everyHours": 1,  "maxSkips": 4 },
+  "close-old": { "log": "logs/close-old.log", "everyHours": 24, "maxSkips": 3 },
+  "emails":    { "log": "logs/emails.log",    "everyHours": 1,  "maxSkips": 4 },
+  "reports":   { "log": "logs/reports.log",   "everyHours": 24, "maxSkips": 2 }
+}
+~~~
+
+~~~js lab.mjs (لوجات مخترعة)
+// invented logs up to 5 January 2026, 09:00; none of them contains the word "error"
+import fs from "node:fs";
+const end = Date.parse("2026-01-05T09:00:00Z"), H = 3_600_000;
+const log = (name, n, every, line, late = 0) => fs.writeFileSync($__btlogs/$__{name}.log$__bt, Array.from({ length: n }, (_, i) => $__bt$__{new Date(end - late - (n - 1 - i) * every * H).toISOString()} $__{line(i)}$__bt).join("\n") + "\n");
+fs.rmSync("logs", { recursive: true, force: true }); fs.mkdirSync("logs");
+log("backup", 10, 24, () => "done=1 waiting=0", 9 * 24 * H);                                        // stopped 9 days ago
+log("invoices", 24, 1, (i) => $__btdone=$__{i % 3} waiting=0$__bt);                                           // healthy, with quiet hours
+log("close-old", 30, 24, (i) => (i < 9 ? "done=4 waiting=0" : $__btdone=0 waiting=$__{30 + i} skipped="more than 30 disappeared"$__bt));
+log("emails", 24, 1, (i) => (i < 17 ? "done=5 waiting=2" : $__btdone=0 waiting=$__{3 + 6 * (i - 16)}$__bt));   // runs on time and sends nothing
+~~~
+
+## القواعد الخمسة
+
+1. **مفيش لوج خالص** ([[reports]]): حد كتبها في [[jobs.json]] ومركّبهاش. لو القايمة كانت بتتعمل من الفولدر نفسه، المهمة دي عمرها ما كانت هتظهر.
+2. **آخر تشغيلة قديمة** ([[backup]]): بنستنى ضعف الميعاد، عشان ساعة تأخير متبقاش إنذار.
+3. **رفضت كذا مرة ورا بعض** ([[close-old]]): الرفض مرة حماية، و ٢١ مرة عطل.
+4. **صحيت وفيه شغل ومعملتش** ([[emails]]): أصعب واحدة، لأن المهمة بتشتغل في ميعادها بالظبط.
+5. **الطابور بيكبر كل مرة:** بتمسك المهمة اللي بتشتغل فعلًا بس مش ملاحقة.
+
+و [[invoices]] فيها ساعات [[done=0]] وعدّت، لأن [[waiting=0]]: مفيش شغل أصلًا.
+
+## شغّلها
+
+كل ساعة من [[cron]] أو Task Scheduler، والخروج بـ [[1]] يبعتلك رسالة. ومين يراقب المراقب؟ خلّيه يبعت «أنا شغّال» كل يوم لخدمة برّه السيرفر، وهي اللي تنبّهك لو سكت (بيسمّوها dead man's switch).
+
+## الغلطة اللي هتقع فيها
+
+مهمة عندها فترة سماح ١٤ يوم (زي المشروع اللي بعده) طبيعي تقول [[done=0 waiting=74]] أسبوعين. خلّي [[maxSkips]] بتاعها أكبر من فترة السماح، وإلا هتزعق كل يوم والناس هتقفلها.` },
+        { lvl: 'كبير', t: R`جرد آمن: يقفل الصح، ومبيعلّقش`, what: R`برنامج بيقارن فروعك بقايمة شريك كل يوم، ويقفل الفرع اللي اختفى فعلًا. قايمة بايظة متقفلش حد، واختفاء كبير حقيقي يتنفّذ في الآخر من غير ما حد يدخل بإيده. بقاعدة SQLite، وتجربة من غير كتابة، وقفل، واختبارات. من درس «الحماية علّقت للأبد».`, done: R`٧٤ فرع مشيوا مرة واحدة: حذّر كل يوم وقفلهم بعد ١٤ يوم لوحده. و ٥ أشكال لقايمة بايظة ولا واحد فيهم لمس الداتا. و ١٢ اختبار.`, ext: R`ركّب عليه [[stuck.mjs]] من المشروع اللي قبله (سطر اللوج نفس الشكل). وابعت التحذير على تيليجرام أول مرة بس، بـ [[once.js]]. وللـ portfolio: ارسم الـ ٢٠ يوم كخط زمني، واكتب ليه «لو أكتر من ٣٠ متقفلش حد» كانت فكرة غلط.`, sol: R`## شكله
+
+~~~text bash demo
+$ node months.js
+2026-01-01T03:00:00.000Z done=0 waiting=0
+2026-01-04T03:00:00.000Z done=0 waiting=74 warning="74 of 300 open branches are missing from the list, the first will close in 14 days"
+2026-01-10T03:00:00.000Z done=0 waiting=74 skipped="the list is empty"
+2026-01-17T03:00:00.000Z done=0 waiting=74 warning="74 of 300 open branches are missing from the list, the first will close in 1 days"
+2026-01-18T03:00:00.000Z done=74 waiting=0
+2026-01-19T03:00:00.000Z done=0 waiting=0
+$ node seed.js
+$ NOW=2026-01-20T03:00:00Z node run.js shop.db list.json
+2026-01-20T03:00:00.000Z done=1 waiting=0
+dry run, nothing was written; with --apply these close: 2
+$ NOW=2026-01-20T03:00:00Z node run.js shop.db busy.json --apply
+2026-01-20T03:00:00.000Z done=0 waiting=1 skipped="the list has no ids"
+exit 1
+$ NOW=2026-01-20T03:00:00Z node run.js shop.db list.json --apply
+2026-01-20T03:00:00.000Z done=1 waiting=0
+$ node --test inventory.test.js
+✔ one branch gone for good closes after the grace, not before
+✔ 40 gone together: it warns every day and still finishes the work
+✔ back on day 13 and gone again: the count starts over
+✔ two readings far apart are not proof
+✔ a closed branch that shows up again is opened
+✔ a broken list touches nothing: empty
+✔ a broken list touches nothing: half a page
+✔ a broken list touches nothing: yesterday's yesterday
+✔ a broken list touches nothing: not a list
+✔ a broken list touches nothing: double
+✔ a dry run writes nothing
+✔ two runs at the same time: the second one stops
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+ℹ skipped 0
+~~~
+
+في [[months.js]] يوم ١٠ يناير القايمة جت فاضية: اتكتب [[skipped]]، والـ ٧٤ فضلوا مستنيين، ومحدش اتقفل ومحدش اتنسى.
+
+## الفكرة في جملتين
+
+- **السؤال «هل القايمة دي تتصدّق؟» بيتسأل عن القايمة نفسها:** فاضية؟ ناقصة صفحات؟ قديمة؟ عمره ما بيتسأل عن «كام واحد من عندي ناقص»، لأن الرقم ده بيكبر لوحده ويقفل الباب للأبد.
+- **الشك بيتحل بالوقت:** اللي اختفى بياخد ختم بتاريخ النهارده، وبيتقفل لما يعدّي ١٤ يوم **و** ٥ قرايات سليمة وهو لسه مختفي.
+
+## الكود
+
+~~~js inventory.js
+// compares our branches with the partner's list, and closes only what has really been gone for a while
+const { DatabaseSync } = require("node:sqlite");
+const DAY = 86_400_000, rules = { graceDays: 14, minReads: 5, maxAgeHours: 24, warnShare: 0.2 };
+
+function open(file) {
+  const db = new DatabaseSync(file, { timeout: 0 });
+  db.exec($__btCREATE TABLE IF NOT EXISTS branches (id INTEGER PRIMARY KEY, name TEXT NOT NULL, closed_at INTEGER, missing_since INTEGER, missing_reads INTEGER NOT NULL DEFAULT 0);
+           CREATE TABLE IF NOT EXISTS runs (at INTEGER NOT NULL, done INTEGER NOT NULL, waiting INTEGER NOT NULL, skipped TEXT, warning TEXT)$__bt);
+  return db;
+}
+
+// is this list worth believing? every reason here is about the LIST, never about how many of ours are missing from it
+function broken(list, now) {
+  if (!Array.isArray(list?.ids)) return "the list has no ids";
+  if (list.ids.length === 0) return "the list is empty";
+  if (list.ids.length !== list.total) return $__btthe list says total $__{list.total} and holds $__{list.ids.length}$__bt;
+  if (new Set(list.ids).size !== list.ids.length) return "the list has the same id twice";
+  const hours = (now - Date.parse(list.takenAt)) / 3_600_000;
+  if (!(hours >= 0 && hours <= rules.maxAgeHours)) return $__btthe list was taken at $__{list.takenAt}, not in the last $__{rules.maxAgeHours} hours$__bt;
+  return null;
+}
+
+function sync(db, list, { now = Date.now(), apply = false } = {}) {
+  db.exec("BEGIN IMMEDIATE");                                   // only one run can hold this; a second one fails at once
+  try {
+    const count = (where) => db.prepare($__btSELECT count(*) AS n FROM branches WHERE closed_at IS NULL AND $__{where}$__bt).get().n;
+    const skipped = broken(list, now);
+    let closed = [], back = 0, reopened = [];
+    if (!skipped) {
+      db.exec("CREATE TEMP TABLE IF NOT EXISTS seen (id INTEGER PRIMARY KEY); DELETE FROM seen");
+      const add = db.prepare("INSERT INTO seen VALUES (?)"); for (const id of list.ids) add.run(id);
+      back = db.prepare("UPDATE branches SET missing_since = NULL, missing_reads = 0 WHERE missing_since IS NOT NULL AND closed_at IS NULL AND id IN (SELECT id FROM seen)").run().changes;
+      reopened = db.prepare("UPDATE branches SET closed_at = NULL, missing_since = NULL, missing_reads = 0 WHERE closed_at IS NOT NULL AND id IN (SELECT id FROM seen) RETURNING id").all().map((r) => r.id);
+      db.prepare("UPDATE branches SET missing_since = coalesce(missing_since, ?), missing_reads = missing_reads + 1 WHERE closed_at IS NULL AND id NOT IN (SELECT id FROM seen)").run(now);
+      closed = db.prepare("UPDATE branches SET closed_at = ?1 WHERE closed_at IS NULL AND missing_since <= ?2 AND missing_reads >= ?3 RETURNING id").all(now, now - rules.graceDays * DAY, rules.minReads).map((r) => r.id);
+    }
+    const waiting = count("missing_since IS NOT NULL"), open = count("1");
+    const warning = !skipped && waiting > open * rules.warnShare ? $__bt$__{waiting} of $__{open} open branches are missing from the list, the first will close in $__{Math.max(0, Math.ceil((db.prepare("SELECT min(missing_since) AS m FROM branches WHERE closed_at IS NULL").get().m + rules.graceDays * DAY - now) / DAY))} days$__bt : null;
+    if (apply) db.prepare("INSERT INTO runs VALUES (?, ?, ?, ?, ?)").run(now, closed.length, waiting, skipped, warning);
+    db.exec(apply ? "COMMIT" : "ROLLBACK");
+    return { closed, reopened, back, waiting, skipped, warning };
+  } catch (e) { db.exec("ROLLBACK"); throw e; }
+}
+const line = (now, r) => $__bt$__{new Date(now).toISOString()} done=$__{r.closed.length} waiting=$__{r.waiting}$__{r.skipped ? $__bt skipped="$__{r.skipped}"$__bt : ""}$__{r.reopened.length ? $__bt reopened=$__{r.reopened}$__bt : ""}$__{r.warning ? $__bt warning="$__{r.warning}"$__bt : ""}$__bt;
+module.exports = { open, sync, line, rules, DAY };
+~~~
+
+~~~js run.js
+// node run.js <shop.db> <list.json> [--apply]
+const fs = require("node:fs"), { open, sync, line } = require("./inventory.js");
+const [file, from] = process.argv.slice(2), apply = process.argv.includes("--apply"), now = process.env.NOW ? Date.parse(process.env.NOW) : Date.now();
+if (!from || !fs.existsSync(file)) { console.error("usage: node run.js <existing database> <list.json> [--apply]"); process.exit(2); }
+let list = null;
+try { list = JSON.parse(fs.readFileSync(from, "utf8")); } catch (e) { console.error($__btcannot read $__{from}: $__{e.message}$__bt); }
+try {
+  const r = sync(open(file), list, { now, apply });
+  console.log(line(now, r));
+  if (!apply) console.log($__btdry run, nothing was written$__{r.closed.length ? $__bt; with --apply these close: $__{r.closed.join(", ")}$__bt : ""}$__bt);
+  process.exitCode = r.skipped ? 1 : 0;
+} catch (e) {
+  if (e.errcode !== 5) throw e;                                 // 5 is SQLITE_BUSY
+  console.error("another run is working right now"); process.exitCode = 3;
+}
+~~~
+
+~~~js months.js (٢٠ يوم في لحظة)
+// the story of the lesson again: 74 branches leave the partner on day 3, for good
+const { open, sync, line, DAY } = require("./inventory.js");
+const db = open(":memory:"), start = Date.UTC(2026, 0, 1, 3), all = Array.from({ length: 300 }, (_, i) => i + 1);
+const add = db.prepare("INSERT INTO branches (id, name) VALUES (?, ?)"); for (const id of all) add.run(id, $__btbranch $__{id}$__bt);
+for (let day = 0; day < 20; day++) {
+  const now = start + day * DAY, ids = day < 3 ? all : all.slice(74);
+  const list = day === 9 ? { ids: [], total: 0, takenAt: new Date(now).toISOString() } : { ids, total: ids.length, takenAt: new Date(now).toISOString() };
+  const said = line(now, sync(db, list, { now, apply: true }));
+  if ([0, 3, 9, 16, 17, 18].includes(day)) console.log(said);
+}
+~~~
+
+~~~js seed.js (داتا صغيرة لتجربة run.js)
+const fs = require("node:fs"), { open } = require("./inventory.js");
+fs.rmSync("shop.db", { force: true });
+const db = open("shop.db"), add = db.prepare("INSERT INTO branches (id, name, missing_since, missing_reads) VALUES (?, ?, ?, ?)");
+for (let id = 1; id <= 6; id++) add.run(id, $__btbranch $__{id}$__bt, id === 2 ? Date.UTC(2026, 0, 1) : null, id === 2 ? 14 : 0);
+fs.writeFileSync("list.json", JSON.stringify({ takenAt: "2026-01-20T02:00:00Z", total: 5, ids: [1, 3, 4, 5, 6] }));
+fs.writeFileSync("busy.json", '{"message":"try later"}');
+~~~
+
+~~~js inventory.test.js
+const { test } = require("node:test"); const assert = require("node:assert/strict");
+const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+const { open, sync, rules, DAY } = require("./inventory.js");
+const start = Date.UTC(2026, 0, 1, 3), all = Array.from({ length: 100 }, (_, i) => i + 1);
+const lab = (file = ":memory:") => { const db = open(file); const add = db.prepare("INSERT INTO branches (id, name) VALUES (?, ?)"); for (const id of all) add.run(id, $__btbranch $__{id}$__bt); return db; };
+const list = (ids, day) => ({ takenAt: new Date(start + day * DAY - 3_600_000).toISOString(), total: ids.length, ids });
+const run = (db, ids, day, more) => sync(db, { ...list(ids, day), ...more }, { now: start + day * DAY, apply: true });
+const closed = (db) => db.prepare("SELECT count(*) AS n FROM branches WHERE closed_at IS NOT NULL").get().n;
+const without = (n) => all.slice(n);
+
+test("one branch gone for good closes after the grace, not before", () => {
+  const db = lab(); for (let d = 0; d < 14; d++) run(db, without(1), d);
+  assert.equal(closed(db), 0); assert.deepEqual(run(db, without(1), 14).closed, [1]);
+});
+test("40 gone together: it warns every day and still finishes the work", () => {
+  const db = lab(); assert.match(run(db, without(40), 0).warning, /40 of 100 .* close in 14 days/);
+  for (let d = 1; d < 15; d++) run(db, without(40), d);
+  assert.equal(closed(db), 40);
+});
+test("back on day 13 and gone again: the count starts over", () => {
+  const db = lab(); for (let d = 0; d < 13; d++) run(db, without(1), d);
+  assert.equal(run(db, all, 13).back, 1); for (let d = 14; d < 28; d++) run(db, without(1), d);
+  assert.equal(closed(db), 0); assert.deepEqual(run(db, without(1), 28).closed, [1]);
+});
+test("two readings far apart are not proof", () => { const db = lab(); run(db, without(3), 0); run(db, without(3), 30); assert.equal(closed(db), 0); });
+test("a closed branch that shows up again is opened", () => { const db = lab(); for (let d = 0; d < 15; d++) run(db, without(1), d); assert.deepEqual(run(db, all, 16).reopened, [1]); assert.equal(closed(db), 0); });
+for (const [name, bad, why] of [["empty", { ids: [], total: 0 }, /empty/], ["half a page", { total: 500 }, /total 500 and holds 100/], ["yesterday's yesterday", { takenAt: "2025-12-20T00:00:00Z" }, /not in the last/], ["not a list", { ids: { message: "busy" } }, /no ids/], ["double", { ids: [1, 1], total: 2 }, /twice/]])
+  test($__bta broken list touches nothing: $__{name}$__bt, () => { const db = lab(), r = run(db, all, 0, bad); assert.match(r.skipped, why); assert.equal(r.waiting, 0); assert.equal(closed(db), 0); });
+test("a dry run writes nothing", () => { const db = lab(); assert.equal(sync(db, list(without(5), 0), { now: start }).waiting, 5); assert.equal(db.prepare("SELECT count(*) AS n FROM branches WHERE missing_since IS NOT NULL").get().n, 0); });
+test("two runs at the same time: the second one stops", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "inv-")), a = lab(path.join(dir, "x.db")), b = open(path.join(dir, "x.db"));
+  a.exec("BEGIN IMMEDIATE"); assert.throws(() => sync(b, list(all, 0), { now: start }), { errcode: 5 }); a.exec("ROLLBACK");
+  a.close(); b.close(); fs.rmSync(dir, { recursive: true });
+});
+~~~
+
+## ترتيب البناء
+
+1. الجدولين. [[missing_since]] و [[missing_reads]] في جدول الفروع نفسه، و [[runs]] سجل لكل تشغيلة.
+2. [[broken]] لوحدها، واختبارها بقوايم بايظة.
+3. الأربع [[UPDATE]] **بالترتيب ده**: اللي رجع يتمسح ختمه، واللي كان مقفول ورجع يتفتح، واللي مختفي يتختم، واللي كمّل المدة يتقفل. لو قفلت قبل ما تمسح ختم اللي رجع، هتقفل فرع موجود قدامك في القايمة.
+4. [[apply]]: التجربة بتعمل كل حاجة بجد جوه transaction وبعدها [[ROLLBACK]]. فالكلام اللي بتقوله هو بالظبط اللي هيحصل، مش كود تاني شبهه.
+5. القفل: [[BEGIN IMMEDIATE]] بتاخد حق الكتابة من أول سطر، والتشغيلة التانية بتقف فورًا بـ [[exit 3]].
+
+## قرارات تستاهل تقف عندها
+
+- **ليه ٥ قرايات مع الـ ١٤ يوم؟** لو البرنامج نفسه وقف شهر، وشاف الفرع مختفي أول يوم وآخر يوم، يبقى معاه نظرتين بس.
+- **التحذير غير الرفض:** «٧٤ من ٣٠٠ مختفيين، وأول واحد هيتقفل بعد ١٤ يوم» بيدّي للبني آدم أسبوعين يدخل، ولو مدخلش الشغل بيكمل.
+- **[[total]] جنب [[ids]]:** أشهر قايمة بايظة هي أول صفحة من ٥. اطلب من المصدر العدد، وقارن.
+
+## الغلطة اللي وقعنا فيها
+
+اختبار «رجع يوم ١٣ واختفى تاني» كان أخضر حتى لما شيلنا مسح الختم من الكود! السبب: كان بيجرّب قرايتين بس بعد الرجوع، وشرط الـ ٥ قرايات هو اللي كان مانع القفل، مش الختم. خلّيناه يكمّل كل يوم لحد يوم ٢٨، وبقى بيقع لما نبوّظ السطر. **خرّب الكود وشوف مين بيقع** قبل ما تصدّق اختباراتك.` },
+        { lvl: 'فكرة', t: R`يوم الأعطال: كسّر كل خدمة وشوف الناس هتشوف إيه`, what: R`سكربت بيوقّع كل خدمة تطبيقك معتمد عليها، واحدة واحدة وبـ ٣ طرق (بترفض، ومبتردّش، وبترد بكلام غريب)، ويحكم: الصفحة ردّت؟ قالت الحقيقة؟ [[/health]] سمّى المشكلة؟ واللوج فيه سطر واحد؟ ده تصميم واحد، وفيه غيره.`, done: R`التطبيق القديم وقع في ٩ من ٩، والجديد عدّى التسعة، ورجع سليم لوحده لما الخدمة رجعت.`, ext: R`اعملها على تطبيق شغّال بجد: حط قدام كل خدمة proxy صغير تقدر توقفه بأمر (فيه أداة جاهزة اسمها [[toxiproxy]])، وشغّل نفس الأسئلة على الصفحة الحقيقية. وابدأ بنسخة تجريبية، مش السيرفر اللي عليه زباين.`, sol: R`## شكله
+
+~~~text bash demo
+$ node drill-day.mjs app-old.mjs
+with everything working: {"orders":1,"last":"Sara","currency":"EGP","rate":1}
+
+✗ orders refuses    health does not name it; nothing in the log
+✗ orders hangs      no page at all; health does not name it; nothing in the log
+✗ orders nonsense   health does not name it; nothing in the log
+✗ country refuses   the page looks exactly as usual; health does not name it; nothing in the log
+✗ country hangs     no page at all; health does not name it; nothing in the log
+✗ country nonsense  the page looks exactly as usual; health does not name it; nothing in the log
+✗ rate refuses      the page looks exactly as usual; health does not name it; 6 lines in the log for 6 visits
+✗ rate hangs        no page at all; health does not name it; nothing in the log
+✗ rate nonsense     health does not name it; nothing in the log
+
+9 ways to break it, 9 would go unnoticed or hurt
+exit 1
+$ node drill-day.mjs app-new.mjs
+with everything working: {"orders":1,"last":"Sara","currency":"EGP","rate":1}
+
+✓ orders refuses    {"orders":"could not load","last":"could not load","currency":"EGP","rate":1}
+✓ orders hangs      {"orders":"could not load","last":"could not load","currency":"EGP","rate":1}
+✓ orders nonsense   {"orders":"could not load","last":"could not load","currency":"EGP","rate":1}
+✓ country refuses   {"orders":1,"last":"Sara","currency":"EGP","note":"we could not tell your country, prices are in EGP","rate":1}
+✓ country hangs     {"orders":1,"last":"Sara","currency":"EGP","note":"we could not tell your country, prices are in EGP","rate":1}
+✓ country nonsense  {"orders":1,"last":"Sara","currency":"EGP","note":"we could not tell your country, prices are in EGP","rate":1}
+✓ rate refuses      {"orders":1,"last":"Sara","currency":"EGP","rate":"today's rate is not available"}
+✓ rate hangs        {"orders":1,"last":"Sara","currency":"EGP","rate":"today's rate is not available"}
+✓ rate nonsense     {"orders":1,"last":"Sara","currency":"EGP","rate":"today's rate is not available"}
+
+9 ways to break it, 0 would go unnoticed or hurt
+~~~
+
+## اقرا جدول القديم
+
+- **[[country refuses]]: الصفحة زي كل يوم بالظبط.** ده العطل اللي بيعيش شهور.
+- **[[hangs]]:** ولا [[try/catch]] بيمسكها، لأن مفيش error. لازم حد للوقت.
+- **[[orders nonsense]]:** الخدمة ردّت بصفحة HTML، والتطبيق قال [[orders: 32]]. عدّ **حروف** الصفحة وقدّمهم على إنهم طلبات!
+- **[[rate refuses]]:** ده الوحيد اللي فيه لوج، وبيكتب سطر لكل زيارة.
+
+## الكود
+
+~~~js drill-day.mjs
+// node drill-day.mjs <app.mjs>: break every service the app leans on, one at a time and in every way, and look at what people would see
+import path from "node:path"; import { pathToFileURL } from "node:url";
+const { createApp } = await import(pathToFileURL(path.resolve(process.argv[2])));
+
+const good = { orders: async () => [{ customer: "Sara", total: 300 }], country: async () => "EG", rate: async () => ({ EGP: 1, SAR: 12.5 }) };
+const ways = {
+  refuses: async () => { throw new Error("403 account suspended"); },
+  hangs: () => new Promise(() => {}),
+  nonsense: async () => "<html>Service Unavailable</html>",
+};
+const LIMIT = 1500;
+const limited = async (p) => { let timer; try { return await Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => no(new Error("no page")), LIMIT); })]); } finally { clearTimeout(timer); } };
+const text = (v) => (typeof v === "string" ? v : JSON.stringify(v));
+
+const healthy = createApp({ ...good, log: () => {} }), usual = text(await healthy.page());
+if (healthy.health().status !== "ok") { console.error("the app is not healthy even with everything working: fix that first"); process.exit(2); }
+console.log($__btwith everything working: $__{usual}\n$__bt);
+
+const rows = []; let bad = 0;
+for (const dep of Object.keys(good)) for (const [way, how] of Object.entries(ways)) {
+  const log = []; let broken = true;
+  const app = createApp({ ...good, [dep]: (...a) => (broken ? how() : good[dep](...a)), log: (l) => log.push(l) });
+  let page; try { page = text(await limited(app.page())); } catch (e) { page = $__btFAILED: $__{e.message}$__bt; }
+  const h = app.health(), lines = log.length;
+  for (let i = 0; i < 5; i++) await limited(app.page()).catch(() => {});
+  const many = log.length;
+  broken = false; await limited(app.page()).catch(() => {}); await limited(app.page()).catch(() => {});
+  const wrong = [
+    page.startsWith("FAILED") && "no page at all",
+    page === usual && "the page looks exactly as usual",
+    !(h.status !== "ok" && text(h).includes(dep)) && "health does not name it",
+    lines === 0 && "nothing in the log",
+    many > lines + 1 && $__bt$__{many} lines in the log for 6 visits$__bt,
+    app.health().status !== "ok" && "still sick after the service came back",
+  ].filter(Boolean);
+  bad += wrong.length > 0;
+  rows.push($__bt$__{wrong.length ? "✗" : "✓"} $__{$__bt$__{dep} $__{way}$__bt.padEnd(17)} $__{wrong.join("; ") || page}$__bt);
+}
+console.log(rows.join("\n")); console.log($__bt\n$__{rows.length} ways to break it, $__{bad} would go unnoticed or hurt$__bt);
+process.exit(bad ? 1 : 0);
+~~~
+
+~~~js app-old.mjs
+const FALLBACK = [{ customer: "Mona Demo", total: 1250 }];
+export function createApp({ orders, country, rate, log }) {
+  return {
+    async page() {
+      let rows, from = "EG", rates = { EGP: 1 };
+      try { rows = await orders(); } catch { rows = FALLBACK; }
+      try { from = await country(); } catch {}
+      try { rates = await rate(); } catch (e) { log($__bterror: $__{e.message}$__bt); }
+      const currency = from === "SA" ? "SAR" : "EGP";
+      return { orders: rows.length, last: rows[0].customer, currency, rate: rates[currency] };
+    },
+    health: () => ({ status: "ok" }),
+  };
+}
+~~~
+
+~~~js app-new.mjs
+// every service goes through ask(): it has a time limit, its answer is checked, and its trouble has a name
+export function createApp({ log, ...services }) {
+  const down = new Map();
+  async function ask(name, valid) {
+    let timer;
+    try {
+      const v = await Promise.race([services[name](), new Promise((_, no) => { timer = setTimeout(() => no(new Error("no answer in 300 ms")), 300); })]);
+      if (!valid(v)) throw new Error($__btstrange answer: $__{JSON.stringify(v)?.slice(0, 40)}$__bt);
+      if (down.delete(name)) log($__bt$__{name} BACK$__bt);
+      return { ok: true, value: v };
+    } catch (e) {
+      if (!down.has(name)) log($__bt$__{name} DOWN: $__{e.message}$__bt);
+      down.set(name, e.message);
+      return { ok: false };
+    } finally { clearTimeout(timer); }
+  }
+  return {
+    async page() {
+      const [orders, country, rate] = await Promise.all([ask("orders", Array.isArray), ask("country", (v) => /^[A-Z]{2}$/.test(v)), ask("rate", (v) => typeof v?.EGP === "number")]);
+      return {
+        orders: orders.ok ? orders.value.length : "could not load",
+        last: orders.ok ? orders.value[0]?.customer ?? "none yet" : "could not load",
+        currency: country.ok && country.value === "SA" && rate.ok ? "SAR" : "EGP",
+        ...(country.ok ? {} : { note: "we could not tell your country, prices are in EGP" }),
+        rate: rate.ok ? rate.value.EGP : "today's rate is not available",
+      };
+    },
+    health: () => (down.size ? { status: "degraded", down: Object.fromEntries(down) } : { status: "ok" }),
+  };
+}
+~~~
+
+## ليه التصميم ده
+
+- **التطبيق بياخد خدماته من برّه** ([[createApp({ orders, country, rate, log })]]). ده اللي مخلّي التكسير سطر واحد من غير سيرفرات.
+- **الصفحة السليمة بتتحفظ الأول:** لو الصفحة وقت العطل طلعت نسخة منها، يبقى محدش هيعرف.
+- **٦ زيارات مش واحدة:** عشان نمسك «سطر لكل زيارة».
+- **وبعدها الخدمة بترجع:** تطبيق فضل يقول «واقع» بعد ما كله اشتغل عطل برضه.
+- **في الجديد كل خدمة بتعدّي على [[ask]]:** حد للوقت، وفحص لشكل الرد، واسم في [[/health]]، وسطر واحد. زوّد خدمة رابعة وهتاخد الأربعة دول ببلاش.
+
+## حدوده
+
+بيكسّر خدمة واحدة كل مرة. الأعطال الكبيرة غالبًا اتنين مع بعض. زوّد لفّة على كل زوج: ٣ أزواج في ٩ طرق، ولسه بيخلص في ثواني.` },
+      ],
       items: [
         {
           cmd: "fallback ساكت بيخبّي العطل",
