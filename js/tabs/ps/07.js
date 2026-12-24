@@ -748,6 +748,36 @@ Invoke-WebRequest https://example.com -OutFile page.html
 
 المعمل ده شغال على سيرفر تجارب صغير على جهازك ([[127.0.0.1:8765]] عادي و [[8766]] بشهادة self-signed). كل route بيعمل حاجة واحدة: [[/fail]] بيرجّع 500، و [[/retry]] بيفشل مرتين وبعدين ينجح، و [[/slow]] بيستنى 3 ثواني، و [[/page]] بيرجّع 3 صفحات مربوطة بـ header اسمه [[Link]]، و [[/auth]] محتاج يوزر وباسورد:
 
+~~~js lab-server.js (شغّله بـ node lab-server.js في نافذة لوحده، وسيبه شغال)
+const http = require('http'), https = require('https'), fs = require('fs');
+let hits = 0;
+function app(req, res) {
+  const u = new URL(req.url, 'http://x'); let body = '';
+  req.on('data', c => body += c); req.on('end', () => {
+    const json = (code, o, h = {}) => { res.writeHead(code, { 'Content-Type': 'application/json', ...h }); res.end(JSON.stringify(o)); };
+    switch (u.pathname) {
+      case '/json': return json(200, { ok: true, http: req.httpVersion });
+      case '/slow': return setTimeout(() => json(200, { ok: 'late' }), 3000);
+      case '/fail': return json(500, { error: 'db down' });
+      case '/retry': hits++; return hits % 3 ? json(503, { try: hits }) : json(200, { ok: 'after ' + hits });
+      case '/reset': hits = 0; return json(200, { hits });
+      case '/page': { const n = +u.searchParams.get('n') || 1; const h = n < 3 ? { Link: $__bt<http://127.0.0.1:8765/page?n=$__{n + 1}>; rel="next"$__bt } : {}; return json(200, [{ page: n }], h); }
+      case '/echo': return json(200, { method: req.method, type: req.headers['content-type'] || '', ifmatch: req.headers['if-match'] || '', body });
+      case '/auth': { const a = req.headers.authorization || ''; if (a !== 'Basic ' + Buffer.from('student:lab-pass').toString('base64')) return json(401, { error: 'login' }, { 'WWW-Authenticate': 'Basic realm="lab"' }); return json(200, { user: 'student' }); }
+      case '/login': return json(200, { ok: 'in' }, { 'Set-Cookie': 'sid=abc123; Path=/' });
+      case '/me': return json(200, { cookie: req.headers.cookie || 'none' });
+      case '/file': res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('report line 1\nreport line 2\n');
+      default: return json(404, { error: 'nope' });
+    }
+  });
+}
+http.createServer(app).listen(8765, '127.0.0.1');
+https.createServer({ key: fs.readFileSync('key.pem'), cert: fs.readFileSync('cert.pem') }, app).listen(8766, '127.0.0.1');
+console.log('up');
+~~~
+
+الشهادة اللي بيستخدمها البورت [[8766]] اتعملت مرة واحدة في نفس الفولدر بـ [[openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 2 -subj "/CN=localhost"]] (في Git Bash اكتب قبله [[MSYS_NO_PATHCONV=1]] عشان Git Bash ميحوّلش [[/CN=localhost]] لمسار ويندوز، وده اللي حصل في أول محاولة: [[subject name is expected to be in the format /type0=value0...]]). وبعدين في نافذة PowerShell تانية:
+
 ~~~powershell
 $u = 'http://127.0.0.1:8765'
 Invoke-RestMethod "$u/reset" | Out-Null
