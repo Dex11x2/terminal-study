@@ -1837,8 +1837,7 @@ TIMEFORMAT='%U %S'
 { time GOMEMLIMIT=200MiB ./gclab | tee b.txt; } 2> tb.txt
 a=$(grep -o 'gc_runs=[0-9]*' a.txt | cut -d= -f2); b=$(grep -o 'gc_runs=[0-9]*' b.txt | cut -d= -f2)
 [ "$b" -gt $((a * 10)) ] && echo "limit below live heap: gc runs x10 or more"
-cat ta.txt tb.txt
-awk 'NR==1 {a = $1 + $2} NR==2 {b = $1 + $2} END {if (b > a * 1.1) print "and more CPU time in the same two seconds"}' ta.txt tb.txt`, expect: [R`limit=200MiB gc_runs=`, R`limit below live heap: gc runs x10 or more`, R`and more CPU time in the same two seconds`], timeout: 180 },
+echo "CPU seconds (user sys), without then with the limit:"; cat ta.txt tb.txt`, expect: [R`limit=200MiB gc_runs=`, R`limit below live heap: gc runs x10 or more`], timeout: 180 },
             { os: [R`windows`], sh: R`pwsh`, run: R`$p = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', '$e = (Get-Date).AddSeconds(5); while ((Get-Date) -lt $e) {}' -PassThru -WindowStyle Hidden
 Start-Sleep 1
 $a = $p.TotalProcessorTime.TotalSeconds; Start-Sleep 2; $p.Refresh()

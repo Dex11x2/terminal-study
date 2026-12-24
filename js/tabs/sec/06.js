@@ -8,11 +8,11 @@ MORE("sec", [
       items: [
         {
           cmd: "إشعار دفع مزوّر بيعدّي",
-          title: R`التوقيع بيتفحص، والإشعار المزوّر عدّى: NODE_ENV اسمه production1`,
+          title: R`التوقيع بيتفحص، والإشعار المزوّر عدّى: NODE_ENV اسمه production-b`,
           pre: [{ to: "node/التحقق من التوقيع", why: R`الـ HMAC بيتحسب ويتقارن إزاي. هنا هنشوف الفحص ده وهو مكتوب صح ومش بيتنفّذ` }],
           learn: R`تلاقي أي حماية معلّقة على مقارنة نص بيتكتب بإيد، وتقلبها من «بتعدّي لو مش متأكد» لـ «بترفض لو مش متأكد»، وتثبت ده باختبار.`,
           out: R`نفس الـ POST المزوّر: قبل، [[HTTP 200]] والطلب بقى [[completed]]. بعد، [[HTTP 401]] ولسه [[pending]]، وأربع اختبارات بيقعوا لو رجّعت الكود القديم.`,
-          desc: R`متجر معمل شغال: الناس بتدفع والطلبات بتكتمل، ومفيش ولا error. وفي مراجعة الكود طلع سطر: «لو [[NODE_ENV === "production"]] ارفض التوقيع الغلط، غير كده حذّر وكمّل». والسيرفر الحقيقي متسجّل عليه [[NODE_ENV=production1]].
+          desc: R`متجر معمل شغال: الناس بتدفع والطلبات بتكتمل، ومفيش ولا error. وفي مراجعة الكود طلع سطر: «لو [[NODE_ENV === "production"]] ارفض التوقيع الغلط، غير كده حذّر وكمّل». والسيرفر الحقيقي متسجّل عليه [[NODE_ENV=production-b]].
 
 يعني من يوم ما السيرفر اتعمل، أي حد يبعت POST يقدر يخلّي أي طلب «مدفوع». الدرس عن السبب ([[fail-open]]: الفحص بيعدّي لما يبقى مش متأكد)، وعن باب تاني لنفس الغرفة: صفحة الرجوع من الدفع.`,
           example: R`curl -s http://127.0.0.1:3000/health
@@ -21,7 +21,7 @@ curl -s -w 'HTTP %{http_code}\n' -X POST http://127.0.0.1:3000/webhooks/pay -H '
 curl -s http://127.0.0.1:3000/orders/A-2
 grep -c 'signature BAD' server.log
 node --test`,
-          try: R`اعمل [[pay.js]] القديم و [[server.js]] في فولدر، وشغّله مرة بـ [[NODE_ENV=production1]] ومرة بـ [[NODE_ENV=production]]، وابعت نفس الـ POST المزوّر في المرتين. وبعدها حط [[pay.js]] الجديد وكرّر. **على جهازك بس**: متبعتش إشعار مزوّر لسيرفر شغال، حتى لو بتاعك.`,
+          try: R`اعمل [[pay.js]] القديم و [[server.js]] في فولدر، وشغّله مرة بـ [[NODE_ENV=production-b]] ومرة بـ [[NODE_ENV=production]]، وابعت نفس الـ POST المزوّر في المرتين. وبعدها حط [[pay.js]] الجديد وكرّر. **على جهازك بس**: متبعتش إشعار مزوّر لسيرفر شغال، حتى لو بتاعك.`,
           deep: {
             why: R`الثغرة دي ملهاش أي عَرَض. الدفع الحقيقي شغال، والاختبارات على جهاز المطوّر شغالة، والموقع سريع. اللي بيلاقيها واحد من اتنين: مراجعة كود، أو حد خد منتج ببلاش. عشان كده لازم اختبار يفضل يسأل السؤال ده كل يوم.`,
             how: R`أي فحص أمان ليه تلات إجابات مش اتنين: «سليم»، و «مزوّر»، و «معرفتش أفحص» (السر ناقص، البيئة غريبة، الخدمة واقعة). السؤال كله: التالتة بتروح فين؟
@@ -93,15 +93,15 @@ http.createServer(async (req, res) => {
 ٢. يبقى السؤال الجاي: السيرفر الحقيقي متسمّي إيه؟ لو عندك endpoint زي [[/health]] بيقول البيئة، طلب قراية واحد كفاية:
 
 ~~~bash
-NODE_ENV=production1 PAY_SECRET=lab-secret node server.js > server.log &
+NODE_ENV=production-b PAY_SECRET=lab-secret node server.js > server.log &
 curl -s http://127.0.0.1:3000/health
 ~~~
 
 ~~~text الناتج
-{"ok":true,"env":"production1"}
+{"ok":true,"env":"production-b"}
 ~~~
 
-حد سمّاها كده عشان يفرّق بين سيرفرين. بالنسبة للكود، [[production1]] زي [[development]] بالظبط.
+حد سمّاها كده عشان يفرّق بين سيرفرين. بالنسبة للكود، [[production-b]] زي [[development]] بالظبط.
 
 ٣. الإثبات، **على جهازك بس**:
 
@@ -112,7 +112,7 @@ curl -s -w 'HTTP %{http_code}\n' -X POST http://127.0.0.1:3000/webhooks/pay \
 curl -s http://127.0.0.1:3000/orders/A-2
 ~~~
 
-~~~text الناتج (NODE_ENV=production1)
+~~~text الناتج (NODE_ENV=production-b)
 {"price":4000,"status":"pending"}
 {"received":true}
 HTTP 200
@@ -213,7 +213,7 @@ module.exports = { sign, loadConfig, handleNotice, handleReturn };
 | الفحص وقت التشغيل ([[loadConfig]]) | سر ناقص = السيرفر ميقومش، وتعرف وقت الـ deploy مش بعد شهر |
 | [[JSON.parse]] بعد التوقيع | مفيش سبب تفك كلام حد لسه متعرفوش |
 
-~~~text الناتج (السيرفر الجديد، NODE_ENV=production1، نفس الـ POST المزوّر)
+~~~text الناتج (السيرفر الجديد، NODE_ENV=production-b، نفس الـ POST المزوّر)
 {"error":"Invalid signature"}
 HTTP 401
 {"price":4000,"status":"pending"}
@@ -221,7 +221,7 @@ HTTP 401
 
 ~~~text الناتج (تشغيل بإعداد ناقص، أو بالتخطّي برّه التطوير)
 Error: PAY_SECRET is missing, refusing to start
-Error: PAY_SKIP_SIGNATURE is for development only (NODE_ENV=production1), refusing to start
+Error: PAY_SKIP_SIGNATURE is for development only (NODE_ENV=production-b), refusing to start
 ~~~
 
 ---
@@ -233,7 +233,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { sign, loadConfig, handleNotice, handleReturn } = require("./pay.js");
 
-const env = { NODE_ENV: "production1", PAY_SECRET: "lab-secret" };
+const env = { NODE_ENV: "production-b", PAY_SECRET: "lab-secret" };
 const freshOrders = () => new Map([["A-2", { price: 4000, status: "pending" }]]);
 const raw = JSON.stringify({ orderId: "A-2", success: true });
 
@@ -308,7 +308,7 @@ test("the server refuses to start without a secret or with skip outside developm
             R`[[grep -c]] بيعدّ السطور بدل ما يطبعها. كام إشعار توقيعه غلط لحد دلوقتي؟`,
             R`شغّل كل ملفات [[*.test.js]] في الفولدر بـ test runner اللي جوه Node.`,
           ],
-          sol: R`بـ [[production1]] الطلب بيبقى [[completed]] ورد [[HTTP 200]]، وبـ [[production]] بيفضل [[pending]] ورد [[HTTP 401]]. نفس الكود ونفس الـ POST، والفرق حرف في متغير بيئة. بعد [[pay.js]] الجديد: [[401]] و [[pending]] في الحالتين.
+          sol: R`بـ [[production-b]] الطلب بيبقى [[completed]] ورد [[HTTP 200]]، وبـ [[production]] بيفضل [[pending]] ورد [[HTTP 401]]. نفس الكود ونفس الـ POST، والفرق حرف في متغير بيئة. بعد [[pay.js]] الجديد: [[401]] و [[pending]] في الحالتين.
 
 اتشغّل كله في [[node:24-alpine]] بـ [[curl]]، والاختبارات بـ [[node --test]] على Node 24.`,
           practice: [
@@ -390,7 +390,7 @@ ok
 [[user?.role]] مهمة: لو مفيش مستخدم خالص الإجابة [[false]] مش error. والكود القديم كان أسوأ من بتاع التوقيع، لأنه بيفتح على **أي** قيمة غير [[production]] ومن غير حتى تحذير في اللوج.` },
             { lvl: 'تحدي', t: R`**اشرحها:** زميلك شايف إن الحل «نصلّح الاسم لـ production وخلاص، دقيقة شغل». اكتبله رد في ٤ سطور يقنعه، فيه حالة واحدة محددة الثغرة هترجع فيها، والتصليح بتاعك بياخد قد إيه.`, done: R`الرد فيه سيناريو محدد (مين هيعمل إيه)، ومفيهوش «best practice».`, sol: R`رد نموذجي:
 
-«صلّح الاسم دلوقتي فعلًا، ده بيقفل الباب النهارده. بس الشهر الجاي هنعمل سيرفر [[staging]] متوصل بنفس البوابة، والكود هيرجع يقبل أي توقيع هناك من غير ولا error، زي ما حصل المرة دي. التصليح سطر واحد: نشيل [[NODE_ENV]] من شرط الرفض، والتخطّي يبقى بمتغير لوحده مسموح في [[development]] بس. ومعاه اختبار بـ [[NODE_ENV=production1]] عشان لو حد رجّع الشرط، الـ CI يقع قبل العميل.»
+«صلّح الاسم دلوقتي فعلًا، ده بيقفل الباب النهارده. بس الشهر الجاي هنعمل سيرفر [[staging]] متوصل بنفس البوابة، والكود هيرجع يقبل أي توقيع هناك من غير ولا error، زي ما حصل المرة دي. التصليح سطر واحد: نشيل [[NODE_ENV]] من شرط الرفض، والتخطّي يبقى بمتغير لوحده مسموح في [[development]] بس. ومعاه اختبار بـ [[NODE_ENV=production-b]] عشان لو حد رجّع الشرط، الـ CI يقع قبل العميل.»
 
 الحلوة في الرد إنه بيوافق على الخطوة السريعة وبيقول ليه مش كفاية. والغلطة الشائعة إنك ترفض اقتراحه كله، فالباب يفضل مفتوح لحد ما تتفقوا.` },
           ],
