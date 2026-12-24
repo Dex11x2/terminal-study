@@ -1610,6 +1610,8 @@ Omar
 
 الطريقة نفسها التي تعلّمتها في وحدة السكن: اقرأ الموقف، وابحث عن الكلمة المفتاح، وانتبه إلى التفصيل (اليوم، والعمر، ومجموعة أم وحدك، ومجانًا أم بمقابل).
 
+المواقع متخيَّلة، ولهذا تنتهي عناوينها بـ [[.example]] (نهاية مخصّصة للأمثلة). أما في الامتحان فترى [[.de]] أو [[.com]].
+
 ~~~read Lesen Teil 2
 a: www.hallenbad-nord.example — Hallenbad Nord: Montag bis Freitag 6–22 Uhr. Samstag und Sonntag geschlossen. || أ: موقع hallenbad-nord: مسبح مغطّى «نورد»: من الاثنين إلى الجمعة من ٦ إلى ٢٢. السبت والأحد مغلق.
 b: www.freibad-am-see.example — Freibad am See: Mai bis September, jeden Tag 9–20 Uhr. || ب: موقع freibad-am-see: مسبح في الهواء الطلق عند البحيرة: من مايو إلى سبتمبر، كل يوم من ٩ إلى ٢٠.
