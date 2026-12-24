@@ -1950,9 +1950,9 @@
   "on": "docker ubuntu:24.04 (plain, and bash-lab-man with man pages + manpages-dev 6.7); bl-sd4 Node 18.19 as sara; Git Bash on Windows 11; every teach output fence rerun from one run"
  },
  "bash|VAR=value": {
-  "hash": "b623afea8f1a",
+  "hash": "9de8a8b0c827",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab"
  },
  "bash|alias و .bashrc": {
   "hash": "21d29a07ff15",
@@ -2155,9 +2155,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-tar): g12 lab; OSTYPE also in Git Bash 5.3"
  },
  "bash|fastfetch": {
-  "hash": "119022c86552",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
+  "hash": "4493c5fe09f1",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab"
  },
  "bash|fdisk و mkfs و dd": {
   "hash": "ce87d5ad2b94",
@@ -2185,9 +2185,9 @@
   "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
  },
  "bash|find": {
-  "hash": "15f59bb5170e",
+  "hash": "625e6c476d44",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab"
  },
  "bash|find -print0 | while read": {
   "hash": "2a474e0a4c37",
@@ -2255,9 +2255,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-tar): g12 lab; OSTYPE also in Git Bash 5.3"
  },
  "bash|id و groups و getent": {
-  "hash": "4820f1f578ac",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "244e26b8a57a",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab"
  },
  "bash|if": {
   "hash": "7ed35cd7d786",
@@ -2375,9 +2375,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
  },
  "bash|nc": {
-  "hash": "12570a1a21ce",
+  "hash": "39762a553a72",
   "date": "2026-12-24",
-  "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab"
  },
  "bash|nethogs": {
   "hash": "b80a3c5b1826",
@@ -2580,9 +2580,9 @@
   "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|sort بيرتّب غير على جهاز تاني: LC_ALL=C": {
-  "hash": "d397a73ccb2f",
+  "hash": "d6e6bc1d0772",
   "date": "2026-12-24",
-  "on": "re-checked after the follow-up edits: jq set -e proof re-run in ubuntu:24.04 (jqe lab), LC_ALL locale -a note backed by the ubuntu:24.04 run in the lesson"
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab"
  },
  "bash|sort و uniq": {
   "hash": "3c86c415b8a7",

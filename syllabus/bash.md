@@ -1,29 +1,14 @@
-# منهج bash والترمنال (bash): 752 من 758 بند متغطي (99٪)
+# منهج bash والترمنال (bash): 758 من 758 بند متغطي (100٪)
 
 اتبنى 2026-12-23 من: [GNU Bash Reference Manual (5.3)](https://www.gnu.org/software/bash/manual/bash.html)، [GNU Coreutils manual](https://www.gnu.org/software/coreutils/manual/coreutils.html)، [POSIX.1-2024: Shell Command Language و Utilities](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)، [man pages (Ubuntu 24.04)](https://manpages.ubuntu.com/manpages/noble/). الكورس فيه 204 درس. الملف ده بيتولّد بـ `node tools/syllabus.js bash --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
 | builtins | 49 | 49 | 0 | 0 | 12 |
-| برامج | 160 | 157 | 2 | 1 | 42 |
+| برامج | 160 | 160 | 0 | 0 | 42 |
 | flags | 314 | 314 | 0 | 0 | 693 |
-| متغيرات الشيل | 60 | 59 | 1 | 0 | 63 |
-| صيغ (اقتباس وتوسيعات وتوجيه وشروط…) | 175 | 173 | 0 | 2 | 89 |
-
-## برامج: ناقص 3
-
-- **البحث** ناقص: `locate`
-- **الصلاحيات واليوزرز** مذكور من غير شرح: `who` (1)
-- **الجهاز والمساحة** مذكور من غير شرح: `uname` (2)
-
-## متغيرات الشيل: ناقص 1
-
-- **اللغة والـ locale** مذكور من غير شرح: `LC_COLLATE` (1)
-
-## صيغ (اقتباس وتوسيعات وتوجيه وشروط…): ناقص 2
-
-- **التوسيعات (Shell Expansions)** ناقص: `quote removal (ترتيب التوسيعات)`
-- **التوجيه (Redirections)** ناقص: `/dev/tcp/host/port`
+| متغيرات الشيل | 60 | 60 | 0 | 0 | 63 |
+| صيغ (اقتباس وتوسيعات وتوجيه وشروط…) | 175 | 175 | 0 | 0 | 89 |
 
 ## مستبعد أوتوماتيك (من حالة المرجع)
 

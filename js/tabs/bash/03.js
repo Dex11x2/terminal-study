@@ -2360,6 +2360,33 @@ ali@lab:~/r$ find tree -name "*.md" -printf "%s %p\n" | sort
 | [[-mount]] | متعدّيش لـ filesystem تاني (زي [[-xdev]]): لو بتدوّر في [[/]] متدخلش [[/proc]] ولا ديسك متركّب |
 | [[-printf "%s %p\n"]] | اطبع بصيغتك: [[%s]] الحجم و [[%p]] المسار |
 
+## [[locate]]: بحث بالاسم في ثانية
+
+[[locate]] مبيلفّش على الديسك زي [[find]]: بيدوّر في قاعدة بيانات بأسامي الملفات بيعملها [[updatedb]] (على أوبونتو بتتحدّث مرة كل يوم بـ timer). في أوبونتو بييجي من باكدج [[plocate]]:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04 فيه sshd و plocate و locale en_US.UTF-8، كيوزر ali)
+ali@lab:~/x$ locate invoice
+/srv/shop/docs/invoice-2026.pdf
+ali@lab:~/x$ touch ~/x/invoice-new.pdf; locate invoice-new; echo "exit=$?"
+exit=1
+ali@lab:~/x$ locate -i INVOICE | head -2; locate -c pdf
+/srv/shop/docs/invoice-2026.pdf
+1
+ali@lab:~/x$ locate -b "\notes.txt"
+/srv/shop/docs/notes.txt
+ali@lab:~/x$ locate -e /srv/shop/docs/notes.txt; echo "exit=$?"
+/srv/shop/docs/notes.txt
+exit=0
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[locate invoice]] | كل مسار فيه الكلمة دي، فورًا حتى على ديسك فيه ملايين ملفات |
+| [[locate invoice-new]] | ملف اتعمل **بعد** آخر [[updatedb]] مش هيظهر (exit 1). اعمل [[sudo updatedb]] الأول، أو استخدم [[find]] للملفات الجديدة |
+| [[locate -i INVOICE]] | من غير فرق بين كابيتال وسمول. و [[-c]] العدد بس |
+| [[locate -b "\notes.txt"]] | [[-b]] يدوّر في اسم الملف بس مش المسار كله، و [[\]] قبل الاسم = الاسم بالظبط |
+| [[locate -e]] | يطبع اللي لسه موجود فعلًا على الديسك (القاعدة ممكن تبقى فيها ملفات اتمسحت) |
+
 ## الخلاصة
 
 [[find مكان شروط فعل]]. النمط بين علامات تنصيص، وجرّب من غير [[-delete]] الأول.`,
