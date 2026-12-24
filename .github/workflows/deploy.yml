@@ -9,13 +9,21 @@ on:
     branches: [main]
   workflow_dispatch:
 concurrency: { group: deploy, cancel-in-progress: false }
+permissions:
+  contents: read
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # only our own push to main: a pull request from a fork whose branch is also called main would match `branches` above,
+    # and its code would run here beside the secrets
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' ||
+      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
+        with: { persist-credentials: false, ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
       - name: Upload the pages
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
