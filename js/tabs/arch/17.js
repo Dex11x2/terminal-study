@@ -521,12 +521,15 @@ test("newer, broken and strange files are refused", () => {
 ~~~
 
 ~~~text الناتج: node make-old.mjs، وبعدين التجربة
+$ node make-old.mjs
+$ node migrate.mjs notes --dry; echo "exit $?"
 SKIPPED cut.json: Unterminated string in JSON at position 24 (line 1 column 25)
 SKIPPED future.json: version 7 is newer than this program (3)
 would upgrade shopping.json: 1 -> 3
 would upgrade trip.json: 2 -> 3
 {"same":1,"upgraded":2,"failed":2}
 exit 1
+$ ls notes
 cut.json
 done.json
 future.json
@@ -535,12 +538,14 @@ trip.json
 ~~~
 
 ~~~text الناتج: التشغيل بجد
+$ node migrate.mjs notes; echo "exit $?"
 SKIPPED cut.json: Unterminated string in JSON at position 24 (line 1 column 25)
 SKIPPED future.json: version 7 is newer than this program (3)
 upgraded shopping.json: 1 -> 3
 upgraded trip.json: 2 -> 3
 {"same":1,"upgraded":2,"failed":2}
 exit 1
+$ ls notes notes/backup
 notes:
 backup
 cut.json
@@ -552,6 +557,7 @@ trip.json
 notes/backup:
 shopping.json
 trip.json
+$ cat notes/trip.json; echo
 {
   "version": 3,
   "title": "trip",
@@ -568,15 +574,19 @@ trip.json
     }
   ]
 }
+$ cat notes/backup/trip.json; echo
 {"version":2,"title":"trip","text":"book the train","tags":["travel"],"extra":{"color":"blue"}}
+$ cat notes/cut.json
 {"title":"cut in the mid
 ~~~
 
 ~~~text الناتج: مرة تانية، ومن غير فولدر
+$ node migrate.mjs notes; echo "exit $?"
 SKIPPED cut.json: Unterminated string in JSON at position 24 (line 1 column 25)
 SKIPPED future.json: version 7 is newer than this program (3)
 {"same":3,"upgraded":0,"failed":2}
 exit 1
+$ node migrate.mjs; echo "exit $?"
 usage: node migrate.mjs <folder> [--dry]
 exit 2
 ~~~
@@ -600,7 +610,7 @@ exit 2
 - [[COPYFILE_EXCL]]: «انسخ، ولو موجودة متنسخش». لو بعد شهر رقّيت لإصدار ٤، النسخة الاحتياطي الأقدم متتمسحش. وبنبلع [[EEXIST]] بس، وأي غلط تاني (ديسك مليان، صلاحيات) بيوقّف الملف ده **قبل** ما نكتب عليه.
 - الـ [[try]] حوالين **كل ملف** لوحده. ملف واحد مقطوع مش سبب إن الباقي ميترقّاش. وكود الخروج 1 بيقول للـ script اللي شغّلك إن فيه حاجة محتاجة عين.
 
-**في PowerShell** نفس الأوامر، بس كود الخروج اسمه [[$LASTEXITCODE]] بدل [[$?]].
+**في PowerShell** أوامر [[node]] زي ما هي، وكود الخروج اسمه [[$LASTEXITCODE]] بدل [[$?]]، وفولدرين مع [[ls]] بينهم فاصلة: [[ls notes, notes/backup]]. من غير الفاصلة التاني بيتفهم كفلتر أسماء، وبيطلع [[Could not find a part of the path]].
 
 **اختيار تاني:** ترقّي الملف ساعة ما يتفتح بس (زي الدرس)، من غير أداة. ده كفاية لبرنامج على جهاز المستخدم. الأداة لما الملفات عندك إنت، أو لما برنامج تاني بيقراها وميعرفش غير الشكل الجديد.` },
         { lvl: 'كبير', t: R`لوحة ملاحظات: سحب، وتراجع، وحفظ مبيكدبش`, what: R`صفحة عليها ورق ملاحظات: تضيف، وتسحب، وتكتب، وتمسح، وتتراجع في كل ده، وتتحفظ لوحدها، وتصدّر ملف JSON وتفتحه تاني حتى لو من إصدار قديم. المشروع ده بيجمع التلات دروس بتوع القسم.`, done: R`السحبة كلها خطوة، والكتابة المتواصلة خطوة، و Esc في نص السحب بيلغيها، وكلمة «محفوظ» مبتظهرش إلا بعد كتابة نجحت، وبترجع لو تراجعت لآخر حاجة اتحفظت، وملف بايظ بيترفض واللوحة زي ما هي، و [[node --test]] ناجح.`, ext: R`زوّد تكبير وسحب للوحة من مشروع «خريطة بزوم وسحب»، وتحديد كذا ورقة مرة واحدة، وتنبيه لو اللوحة مفتوحة في تابين (حدث [[storage]]) عشان واحد ميمسحش شغل التاني.`, sol: R`**هتشوف إيه:** ورقتين. اسحب واحدة من شريطها اللي فوق، واكتب في التانية، واضغط تراجع مرتين. (المعاينة هنا مقفولة عن [[localStorage]] والتنزيل، فهتلاقي مكتوب إن الحفظ التلقائي مقفول. ودي مش مشكلة، دي الحالة اللي الكود بيتعامل معاها. افتح الملف عندك وهتلاقيها «محفوظ»، وبتفضل بعد ما تقفل الصفحة.)
@@ -1171,31 +1181,52 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 ~~~
 
 ~~~text الناتج: أحداث، ورفض، ورجوع بالزمن
+$ rm -f log.jsonl snapshot.json
+$ node ledger.mjs in mug 10
 {"mug":10}
+$ node ledger.mjs out mug 2
 {"mug":8}
+$ node ledger.mjs in bag 5
 {"mug":8,"bag":5}
+$ node ledger.mjs counted mug 7
 {"mug":7,"bag":5}
+$ node ledger.mjs out mug 9
 refused: only 7 mug in the store
+$ node ledger.mjs show
 {"mug":7,"bag":5} | events: 4 | replayed: 4
+$ node ledger.mjs show 2
 {"mug":8} | events: 4 | replayed: 2
+$ node ledger.mjs why mug
 #1 in 10
 #2 out 2
 #4 counted 7
 ~~~
 
 ~~~text الناتج: لقطة، وسطر مقطوع، ولقطة كدابة
+$ node ledger.mjs snapshot
 snapshot at event 4
+$ node ledger.mjs out bag 1
 {"mug":7,"bag":4}
+$ node ledger.mjs show
 {"mug":7,"bag":4} | events: 5 | replayed: 1
+$ printf '{"seq":6,"type":"in","it' >> log.jsonl
+$ node ledger.mjs show
 the last line was cut (24 bytes), dropped
 {"mug":7,"bag":4} | events: 5 | replayed: 1
+$ node ledger.mjs check
 snapshot + rest = full replay
+$ sed -i 's/"mug":7/"mug":70/' snapshot.json
+$ node ledger.mjs check; echo "exit $?"
 THE SNAPSHOT IS WRONG, delete it
 exit 1
+$ rm snapshot.json
+$ node ledger.mjs show
 {"mug":7,"bag":4} | events: 5 | replayed: 5
 ~~~
 
 ~~~text الناتج: حد مسح سطر من السجل
+$ sed -i 2d log.jsonl
+$ node ledger.mjs show
 refused: line 2 says seq 3: the log was edited
 ~~~
 

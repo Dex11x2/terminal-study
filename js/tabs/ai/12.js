@@ -186,6 +186,8 @@ console.log(list.length + " parts from " + seconds + " s");
 ~~~
 
 ~~~text اعمل ملف التجربة وقصّه
+$ ffmpeg -nostdin -v error -y -f lavfi -i "aevalsrc='0.3*sin(2*PI*(300+100*floor(t/3))*t)*(lt(mod(t,3),0.8+0.3*floor(t/3))+between(t,10.9,11.4))':s=16000:d=12" long.wav
+$ node split.mjs long.wav
 parts/01.wav   0.00 ->   0.90   0.90 s
 parts/02.wav   2.90 ->   4.20   1.30 s
 parts/03.wav   5.90 ->   7.50   1.60 s
@@ -194,6 +196,7 @@ parts/04.wav   8.90 ->  11.50   2.60 s
 ~~~
 
 ~~~text اتأكد: أعلى صوت وعدد العيّنات في كل ملف
+$ for f in parts/*.wav; do echo "$f $(ffmpeg -nostdin -v error -i $f -f s16le - | wc -c) bytes, $(ffmpeg -nostdin -hide_banner -i $f -af volumedetect -f null - 2>&1 | grep -o 'max_volume.*')"; done
 parts/01.wav 28800 bytes, max_volume: -10.5 dB
 parts/02.wav 41598 bytes, max_volume: -10.5 dB
 parts/03.wav 51198 bytes, max_volume: -10.5 dB
@@ -201,9 +204,13 @@ parts/04.wav 83198 bytes, max_volume: -10.5 dB
 ~~~
 
 ~~~text الغلط: ملف مش موجود، وملف مش صوت
+$ node split.mjs nothing.wav; echo "exit $?"
 usage: node split.mjs <file> [folder] [quiet, like -40]
 exit 2
+$ echo hello > bad.wav
+$ node split.mjs bad.wav 2>&1 | grep "Error:"
 Error: ffmpeg failed: Error opening input files: Invalid data found when processing input
+$ node split.mjs bad.wav 2>/dev/null; echo "exit $?"
 exit 1
 ~~~
 
@@ -216,6 +223,8 @@ exit 1
 - [[parts]] بتقلب السكتات: الصوت هو اللي بينهم. و [[air]] بيسيب عُشر ثانية قبل وبعد، لأن أول الحرف بيبدأ أهدى من ٤٠- dB وكان هيتقصّ.
 - قبل ما نكتب بنمسح **قطعنا القديمة بس** ([[01.wav]] وأخواتها)، عشان لو القصّ الجديد طلع أقل ميفضلش ملف من المرة اللي فاتت. مسح الفولدر كله أسهل في الكتابة، بس لو حد كتب [[node split.mjs long.wav .]] هيمسح كل حاجة جنبه.
 - [[afade]] ١٠ مللي ثانية في الأول و ٢٠ في الآخر: القطع المفاجئ جوه موجة بيطلّع طقّة.
+
+**على Windows:** أمر [[ffmpeg]] الأول و [[split.mjs]] بيشتغلوا في PowerShell زي ما هم. لفّة التأكد ([[for … do]]) و [[grep]] من Git Bash.
 
 **لو القصّ طلع غلط:** كل الملف حتة واحدة = التسجيل فيه وش (دوشة) أعلى من ٤٠- dB، فجرّب [[-30]] في تالت argument. وحتت كتير صغيرة = العكس، أو زوّد [[d]]. واعرف مستوى الوش بـ [[volumedetect]] على ثانية ساكتة.
 
@@ -318,7 +327,9 @@ every invoice is in the report once: true
         { lvl: 'كبير', t: R`من تسجيل واحد لقطعة لكل جملة`, what: R`فولدر فيه [[script.txt]] (الجمل المطلوبة)، و [[heard.json]] (الكلمات بأوقاتها من أداة تحويل كلام)، و [[audio.wav]]. الأداة بتطلّع ملف لكل جملة، وتقرير، وبتقول أنهي جملة ناقصة وأنهي محتاجة ودانك، وبتقبل تصليح بإيدك. المشروع ده هو الدرس كله من أوله لآخره.`, done: R`الكلمات الغلط مبتحرّكش القصّ، والجملة المنسية بتطلع «ناقصة» واللي حواليها سليم، والبداية المعادة مبتدخلش في أي ملف، والتشغيل التاني مبيعملش ولا ملف من جديد، وتصليح جملة بيعيد ملفها هي بس، وكود الخروج 1 طول ما فيه حاجة محتاجة عين.`, ext: R`زوّد صفحة HTML بتعرض التقرير وزرار تشغيل لكل قطعة، ووحّد مستوى الصوت بـ [[loudnorm]]، وطلّع mp3. ولو عندك أداة تحويل كلام على جهازك، جرّبها على تسجيل بصوتك انت.`, sol: R`**هتشوف إيه:** تسجيل مخترع: كل «كلمة» فيه صفارة، فإحنا عارفين الحقيقة بالظبط من غير صوت حد ولا أي نموذج. فيه أربع مشاكل مزروعة: كلمات مسموعة غلط، وسكتة قصيرة بين جملتين، وجملة اتنسيت، وجملة بدأت مرتين.
 
 ~~~text الشكل النهائي: التقرير
+$ node make-sample.mjs
 words: 30, seconds: 14.08, what was really said and when: [[0.5,1.81],[2.56,4.36],[4.71,6.27],[7.02,7.92],[8.67,10.81],[11.56,13.33]]
+$ node clips.mjs garden; echo "exit $?"
   1 ok       100%   0.25-2.13   Open the garden gate.
   2 ok       100%   2.29-4.54   Water the tomato plants first.
   3 ok       100%   4.54-6.59   Then clean the old shed.
@@ -328,6 +339,7 @@ words: 30, seconds: 14.08, what was really said and when: [[0.5,1.81],[2.56,4.36
 heard, but in no line: put@7.05 the@7.34 tools@7.63
 made 5, kept 0 | ok 5, fixed 0, check 0, missing 1
 exit 1
+$ ls garden garden/clips
 garden:
 audio.wav
 clips
@@ -539,10 +551,14 @@ test("the cut is inside a silence, or it is null", () => {
 ~~~
 
 ~~~text الناتج: مرة تانية، وبعدين تصليح جملة ٦ بإيدك
+$ node clips.mjs garden | tail -1
 made 0, kept 5 | ok 5, fixed 0, check 0, missing 1
+$ echo '{"6":[11.4,13.5]}' > garden/fixes.json
+$ node clips.mjs garden | tail -3
   6 fixed    100%  11.40-13.50  Lock the door and go home.
 heard, but in no line: put@7.05 the@7.34 tools@7.63
 made 1, kept 4 | ok 4, fixed 1, check 0, missing 1
+$ node clips.mjs garden | tail -1
 made 0, kept 5 | ok 4, fixed 1, check 0, missing 1
 ~~~
 
@@ -555,6 +571,8 @@ made 0, kept 5 | ok 4, fixed 1, check 0, missing 1
 ℹ pass 4
 ℹ fail 0
 ~~~
+
+(الأوامر من Git Bash. في PowerShell اكتب [[fixes.json]] من المحرر، لأن [[>]] في Windows PowerShell القديم بيكتب الملف UTF-16 و [[JSON.parse]] مش هتقراه.)
 
 **قارن التقرير بالحقيقة:** أول سطر مطبوع هو أوقات الكلام الفعلي: خمس جمل قالها، وبينهم (الرابع في القايمة) البداية المعادة 7.02–7.92. كل قطعة جواها جملتها كاملة، ومفيش قطعة داخلة على جملة جنبها، والبداية المعادة مش في أي ملف.
 

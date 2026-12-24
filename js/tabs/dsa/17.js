@@ -181,6 +181,8 @@ console.log("/* " + boxes.length + " pictures, gap " + gap + " */");
 ~~~
 
 ~~~text ملف فيه سطر ناقص، وكود الخروج
+$ printf '.#.\n.#\n' > bad.txt
+$ node sprites.mjs bad.txt; echo "exit $?"
 line 2 has 2 cells, the first line has 3
 exit 1
 ~~~
@@ -301,8 +303,11 @@ grid lines seen on the first row: original 12 | area 12 | nearest 0
 ~~~
 
 ~~~text مدخلات غلط
+$ node thumb.mjs sample.mjs x.bmp 60
 sample.mjs is not a BMP file
+$ node thumb.mjs sample.bmp x.bmp 900
 the picture is only 300 wide: this tool does not enlarge
+$ node thumb.mjs
 usage: node thumb.mjs in.bmp out.bmp width
 ~~~
 
@@ -818,12 +823,16 @@ process.exit(regions.length > 0 ? 1 : 0);
 و [[bmp.mjs]] نفس الملف من مشروع «مصغّر صور من غير مكتبات» فوق، انسخه جنبهم.
 
 ~~~text الناتج
+$ node shots.mjs
+$ node shot-diff.mjs before.bmp after.bmp diff.bmp; echo "exit $?"
 changed: x 296-306, y 8-22 (120 pixels)
 changed: x 230-236, y 160-182 (132 pixels)
 changed: x 290-296, y 160-182 (132 pixels)
 3 regions, 397 pixels differ too little to count
 exit 1
+$ echo "---"
 ---
+$ node shot-diff.mjs before.bmp same.bmp diff2.bmp; echo "exit $?"
 0 regions, 400 pixels differ too little to count
 exit 0
 ~~~
