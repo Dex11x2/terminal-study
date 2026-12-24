@@ -3783,6 +3783,239 @@ server.close();`, expect: [R`codes 200 201 400 422 405 404`] },
           ],
         },
         {
+          cmd: "403 لكل ملف على ويندوز",
+          title: R`سيرفر ملفات بيرجّع 403 لكل حاجة: مقارنة المسارات كنص`,
+          pre: ["node/node:http سيرفر من غير مكتبة", "node/path و import.meta.dirname"],
+          learn: R`تكتب فحص «الملف ده جوه الفولدر؟» يشتغل على ويندوز و Linux، وميسيبش فولدر جنبه مكشوف.`,
+          out: R`خمس أشكال لنفس المسار، ونفس الإجابات على النظامين.`,
+          desc: R`سيرفر ملفات صغير شغال عند زميلك على Linux. شغّلته على ويندوز: **كل** طلب بيرجّع 403، حتى الصفحة الرئيسية. الملفات موجودة، ومفيش مشكلة صلاحيات.
+
+السطر اللي بيرفض هو سطر الأمان نفسه. ولما تبص عليه كويس، هتلاقيه غلطان في الاتجاهين: بيرفض السليم، وبيقبل حاجة مكانش ينفع يقبلها.`,
+          example: R`import path from "node:path";
+const root = "C:/work/site";
+const file = path.join(root, "index.html");
+console.log(file, file.startsWith(root));`,
+          try: R`دوّر في مشروعك على [[startsWith(]] جنب كلمة path أو root أو dir: [[grep -rn "startsWith(" src]]. كل واحد فيهم جرّب عليه [["./public"]] وفولدر جنبه اسمه بيبدأ بنفس الحروف.`,
+          flag: "script",
+          deep: {
+            why: R`فحص أمان بيقع بـ «ارفض كله» بيتشال. حد مستعجل بيمسح السطر عشان الموقع يشتغل، والفولدر كله بقى مفتوح بـ [[..]]. فالفحص لازم يكون صح، مش بس صارم.`,
+            how: R`نفس الفولدر بيتكتب بكذا شكل: [[public]] و [[./public]] و [[C:/site/public]] و [[C:\site\public]]. و [[path.join]] بينضّف: بيشيل [[./]]، وعلى ويندوز بيقلب كل [[/]] لـ [[\]]. فبتقارن نص اتنضّف بنص لسه خام.
+
+و [[startsWith]] بتشوف حروف، مش فولدرات: [[public-old]] بيبدأ بـ [[public]]، فبالنسبة لها هو «جواه»، مع إنه فولدر تاني جنبه.`,
+            when: R`أي كود بياخد اسم ملف من بره ويفتحه: سيرفر ملفات، تنزيل مرفقات، فك ضغط، أداة بتاخد مسار من سطر الأوامر.`,
+            mistakes: R`تقلب [[/]] لـ [[\]] بإيدك وتنسى Linux. تنضّف ناحية واحدة. تمسح الفحص. تختبر بـ [[/../secret]] من المتصفح وتطمّن، والمتصفح نفسه هو اللي شالها قبل ما تطلع.`
+          },
+          teach: R`## المعمل
+
+~~~text الفولدر
+public/index.html       <h1>مشتل الريحان</h1>
+public/style.css
+public-old/notes.txt    فولدر قديم جنبه، مش للنشر
+secret.txt
+~~~
+
+~~~js serve.js
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+
+const root = process.argv[2];
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css" };
+
+export function find(root, url) {
+  const name = decodeURIComponent(url.split("?")[0]);
+  const file = path.join(root, name === "/" ? "index.html" : name);
+  if (!file.startsWith(root)) return { status: 403 };
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return { status: 404 };
+  return { status: 200, file };
+}
+
+if (root) {
+  http.createServer((req, res) => {
+    const { status, file } = find(root, req.url);
+    if (status !== 200) return res.writeHead(status).end(String(status));
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] ?? "application/octet-stream" });
+    fs.createReadStream(file).pipe(res);
+  }).listen(8155, "127.0.0.1", () => console.log("http://127.0.0.1:8155"));
+}
+~~~
+
+~~~bash
+node serve.js ./public
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8155/     # 403
+~~~
+
+---
+
+## التضييق
+
+**١. 403 مين اللي قايلها؟** سيرفر الملفات ده مفيهوش صلاحيات ولا مستخدمين. في الكود كله مكان واحد بيرجّع 403. يعني القرار عندنا، مش عند ويندوز.
+
+**٢. اطبع الطرفين اللي بيتقارنوا:**
+
+~~~text windows
+C:\work\site\index.html false
+~~~
+
+~~~text linux، نفس السكربت
+C:/work/site/index.html true
+~~~
+
+[[root]] فيه [[/]]، و [[path.join]] رجّع [[\]]. نفس المكان، وحروف مختلفة.
+
+**٣. هي مشكلة ويندوز بس؟** جرّبنا الدالة بكل شكل ممكن تكتب بيه الفولدر، على النظامين. العمود الأخير ملف في [[public-old]]، ولازم يترفض:
+
+| الفولدر مكتوب | الصفحة الرئيسية | [[/..%2fpublic-old%2fnotes.txt]] |
+|---|---|---|
+| [[public]] | 200 | **200** |
+| [[./public]] | **403** على النظامين | 403 |
+| كامل بـ [[/]] على ويندوز | **403** | 403 |
+| كامل بـ [[\]] على ويندوز | 200 | **200** |
+| كامل على Linux | 200 | **200** |
+
+مفيش ولا صف سليم. المشكلة ظهرت على ويندوز، بس [[./public]] بيقع على Linux برضه. والأخطر: **كل مرة الموقع اشتغل، الفولدر اللي جنبه كان مكشوف**.
+
+**السبب:** سؤال عن مكان («جوه؟») اتجاوب بمقارنة حروف.
+
+---
+
+## الحل: اسأل [[path]] مش النص
+
+~~~js serve-fixed.js (الدالة بس)
+export function find(root, url) {
+  const name = decodeURIComponent(url.split("?")[0]);
+  const base = path.resolve(root);
+  const file = path.join(base, name === "/" ? "index.html" : name);
+  const inside = path.relative(base, file);
+  if (inside.startsWith("..") || path.isAbsolute(inside)) return { status: 403 };
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return { status: 404 };
+  return { status: 200, file };
+}
+~~~
+
+- **[[path.resolve(root)]]** بيحوّل أي شكل لمسار كامل نضيف بشكل النظام. من هنا الطرفين بنفس اللغة.
+- **[[path.relative(base, file)]]** بيجاوب: «إزاي أوصل من الفولدر للملف؟». لو لازم أطلع لفوق الأول، الإجابة بتبدأ بـ [[..]]. و [[public-old]] من [[public]] هي [[../public-old]]، فاتقفلت.
+- **[[isAbsolute]]** لويندوز: مفيش طريق نسبي من [[C:]] لـ [[D:]]، فبيرجّع المسار كامل.
+
+**اللي اترفض:**
+
+- [[root.replaceAll("/", "\\")]]: بتصلّح ويندوز، وتسيب [[./public]] و [[public-old]].
+- [[file.startsWith(base + path.sep)]] بعد [[resolve]]: سليمة، وهتشوفها كتير. [[relative]] بتقول المعنى أوضح.
+- مسح الفحص: [[..%2f]] بيعدّي من [[decodeURIComponent]] وبيطلع بره.
+
+**التأكيد:** اختبار فيه كل أشكال الفولدر، بيشتغل على النظامين. ده التمرين التاني.`,
+          lines: [
+            R`مكتبة المسارات اللي جوه Node. بتشتغل بقواعد النظام اللي هي عليه.`,
+            R`فولدر مكتوب بـ [[/]]، زي ما ناس كتير بتكتبه على ويندوز، وده مسموح.`,
+            R`[[join]] بيلزق وينضّف: على ويندوز الناتج كله [[\]].`,
+            R`على ويندوز [[false]] مع إن الملف جوه الفولدر فعلًا.`,
+          ],
+          sol: R`لو لقيت واحد، أسرع تصليح إنك تعمل [[path.resolve]] للطرفين، وتقارن بـ [[path.relative]].
+
+ولو بتستخدم مكتبة جاهزة (Express أو sirv) الفحص ده جواها. الدرس لما تكتبه بإيدك. اتجرّب على Node 24 على ويندوز وفي [[node:24-alpine]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**شوف النظامين من جهاز واحد:** [[path.win32]] و [[path.posix]] موجودين في أي Node. توقّع السطرين قبل ما تشغّل:
+
+~~~js join.mjs
+import path from "node:path";
+
+for (const [name, p] of [["windows", path.win32], ["linux", path.posix]]) {
+  console.log(name, p.join("C:/work/site", "index.html"), p.join("./public", "a.css"), p.relative("/srv/site", "/srv/site-old/x"));
+}
+~~~`, done: R`توقعت [[public\a.css]] من غير [[./]]، وعرفت العمود التالت ليه بيبدأ بـ نقطتين.`, sol: R`~~~text على أي نظام
+windows C:\work\site\index.html public\a.css ..\site-old\x
+linux C:/work/site/index.html public/a.css ../site-old/x
+~~~
+
+- [[./]] اختفت في الاتنين. عشان كده [["./public"]] بتقع على Linux كمان.
+- [[site-old]] مش جوه [[site]]، و [[relative]] عارفة ده مع إن الحروف بتبدأ زي بعض.
+- [[path.win32]] بتخلّيك تختبر سلوك ويندوز في CI شغال على Linux.` },
+            { lvl: 'تطبيق', t: R`**اختبار بكل الأشكال:** خمس طرق لكتابة نفس الفولدر، وخمس عناوين لكل واحد: صفحتين موجودين، وواحد مش موجود، ومحاولتين يطلعوا بره. شغّله على القديم والجديد.`, done: R`القديم بيعدّي في شكل واحد من خمسة، والجديد في الخمسة، على ويندوز و Linux.`, sol: R`~~~js find.test.js
+import test from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+
+const { find } = await import(process.env.IMPL ?? "./serve.js");
+const full = path.resolve("public");
+
+// نفس الفولدر مكتوب بأشكال، والمطلوب من كل عنوان
+const ROOTS = { "نسبي": "public", "نسبي بـ ./": "./public", "كامل": full, "كامل بـ /": full.replaceAll("\\", "/"), "بـ / في الآخر": full + path.sep };
+const URLS = { "/": 200, "/style.css?v=2": 200, "/no.html": 404, "/..%2fsecret.txt": 403, "/..%2fpublic-old%2fnotes.txt": 403 };
+
+for (const [shape, root] of Object.entries(ROOTS)) {
+  test(shape, () => {
+    const got = Object.fromEntries(Object.keys(URLS).map((u) => [u, find(root, u).status]));
+    assert.deepEqual(got, URLS);
+  });
+}
+~~~
+
+~~~text node --test find.test.js      (نفس الناتج على النظامين)
+not ok 1 - نسبي
+not ok 2 - نسبي بـ ./
+not ok 3 - كامل
+not ok 4 - كامل بـ /
+ok 5 - بـ / في الآخر
+~~~
+
+~~~text IMPL=./serve-fixed.js node --test find.test.js
+ok 1 - نسبي
+ok 2 - نسبي بـ ./
+ok 3 - كامل
+ok 4 - كامل بـ /
+ok 5 - بـ / في الآخر
+~~~
+
+الوحيد اللي عدّى في القديم هو اللي آخره [[/]]: الشرطة دي بالصدفة قفلت [[public-old]].
+
+[[%2f]] مهمة: لو كتبت [[/../secret.txt]] في المتصفح أو في [[curl]] العادي، هما اللي بينضّفوها قبل ما يبعتوا، والاختبار يعدّي من غير ما يختبر حاجة. (في curl فيه [[--path-as-is]].)` },
+            { lvl: 'تحدي', t: R`**لينك جوه الفولدر:** حد عمل جوه [[public]] لينك اسمه [[docs]] بيشاور على فولدر خاص بره. الدالة الجديدة هتقول إيه؟ اثبتها، واقفلها.`, done: R`[[find]] رجّعت 200 لملف بره الفولدر، والنسخة الجديدة 403.`, sol: R`~~~js link.mjs
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { find } from "./serve-fixed.js";
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "links-"));
+fs.mkdirSync(path.join(dir, "public"));
+fs.mkdirSync(path.join(dir, "private"));
+fs.writeFileSync(path.join(dir, "public", "index.html"), "ok");
+fs.writeFileSync(path.join(dir, "private", "salaries.csv"), "lab");
+// junction: لينك لفولدر، بيشتغل على ويندوز من غير صلاحية أدمن
+fs.symlinkSync(path.join(dir, "private"), path.join(dir, "public", "docs"), "junction");
+
+export function findReal(root, url) {
+  const found = find(root, url);
+  if (found.status !== 200) return found;
+  const inside = path.relative(fs.realpathSync(root), fs.realpathSync(found.file));
+  return inside.startsWith("..") || path.isAbsolute(inside) ? { status: 403 } : found;
+}
+
+const root = path.join(dir, "public");
+for (const url of ["/", "/docs/salaries.csv"]) {
+  console.log(url, "find:", find(root, url).status, " findReal:", findReal(root, url).status);
+}
+fs.rmSync(dir, { recursive: true });
+~~~
+
+~~~text على النظامين
+/ find: 200  findReal: 200
+/docs/salaries.csv find: 200  findReal: 403
+~~~
+
+[[relative]] بتحسب على الأسامي: [[public/docs/salaries.csv]] اسمه جوه الفولدر. و [[realpathSync]] بتمشي ورا اللينكات وترجّع المكان الحقيقي.
+
+**تعملها دايمًا؟** لو الفولدر فيه ملفات من ناس تانية (رفع، أو فك ضغط)، آه. لو ملفاتك انت وفيه لينكات انت عاملها بقصد، ممكن تكسرها، فقرّر. والفحص بيحصل قبل الفتح بلحظة، فلو حد يقدر يغيّر الفولدر في نفس الوقت، محتاج عزل أقوى من سطر كود.` },
+          ],
+          ref: [
+            { t: "Node.js: path.relative()", url: "https://nodejs.org/api/path.html#pathrelativefrom-to" },
+            { t: "Node.js: path.resolve()", url: "https://nodejs.org/api/path.html#pathresolvepaths" },
+            { t: "OWASP: Path Traversal", url: "https://owasp.org/www-community/attacks/Path_Traversal" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: "import path from 'node:path';\nconsole.log(path.win32.join('C:/work/site', 'index.html').startsWith('C:/work/site'));\nconsole.log(path.posix.join('./public', 'a.css').startsWith('./public'));\nconsole.log(path.posix.relative('/srv/site', '/srv/site-old/x'));", expect: ["false\nfalse\n../site-old/x"] },
+          ],
+        },
+        {
           cmd: "رفع ملف من غير مكتبة",
           title: "multipart/form-data بـ node:http و Request.formData: حد للحجم، ونوع حقيقي، واسم آمن",
           desc: R`لما فورم فيه [[<input type="file">]] بيتبعت، المتصفح بيبعت body نوعه [[multipart/form-data]]: كل حقل في «جزء» لوحده، والأجزاء مفصولة بنص عشوائي اسمه **boundary** مكتوب في الـ [[content-type]]. والجزء بتاع الملف فيه اسمه زي ما اليوزر سمّاه، ونوعه زي ما المتصفح **خمّنه**، وبعدين البايتات.

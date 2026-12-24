@@ -13384,6 +13384,11 @@
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
+ "node|403 لكل ملف على ويندوز": {
+  "hash": "7fdadbae7b90",
+  "date": "2026-12-24",
+  "on": "windows node 24 + node:24-alpine"
+ },
  "node|Buffer و encoding": {
   "hash": "edf8a1a02021",
   "date": "2026-11-03",
