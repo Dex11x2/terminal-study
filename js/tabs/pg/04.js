@@ -64,7 +64,10 @@ from pg_class where relkind = 'r' and relnamespace = 'public'::regnamespace orde
 # ./touched.sh change.sql : run it, see every table it touched, undo it
 set -euo pipefail
 file=$__{1:?usage: ./touched.sh change.sql}
-if grep -qiE '^[[:space:]]*(commit|rollback)[[:space:]]*;' "$file"; then echo "$file ends the transaction itself: remove that line first" >&2; exit 1; fi
+# the file without function bodies and comments: a plpgsql "end;" is not the end of a transaction
+plain=$(perl -0pe 's/\$(\w*)\$.*?\$\1\$//gs; s/--.*//g' "$file")
+ends='(^|;)[[:space:]]*(commit|rollback|abort|end)([[:space:]]+(work|transaction|and|no|chain))*[[:space:]]*;'
+if grep -qiE "$ends" <<<"$plain"; then echo "$file ends the transaction itself: remove that line first" >&2; exit 1; fi
 
 { echo 'begin;'; cat fingerprint.sql; echo '\echo =='; echo '\o /dev/null'; cat "$file"; echo; echo '\o'; cat fingerprint.sql; echo '\echo end'; echo 'rollback;'; } |
   docker exec -i "$__{DB:-pg-lab}" psql -U postgres -qAtF ' ' -v ON_ERROR_STOP=1 |
@@ -94,7 +97,9 @@ if grep -qiE '^[[:space:]]*(commit|rollback)[[:space:]]*;' "$file"; then echo "$
 
 **حدوده:** بيقرا كل الجداول كلها مرتين، فهو لنسخة تجربة، مش لقاعدة فيها ملايين. والـ sequences بتتقدم حتى مع [[rollback]].
 
-**الغلطة الشائعة:** ملف جواه [[commit;]]. الـ [[rollback]] اللي بعده مش هيلاقي حاجة يرجّعها، فالسكريبت بيرفضه من الأول.` },
+- [[plain]] و [[ends]]: قبل أي تشغيل بنشيل أجسام الدوال (اللي بين [[$$]] و [[$$]]) والتعليقات، وندوّر على أي أمر بيقفل الـ transaction: [[commit]] أو [[rollback]] أو [[abort]] أو [[end]]، في أول السطر أو بعد [[;]].
+
+**الغلطة الشائعة:** ملف جواه [[commit;]]. الـ [[rollback]] اللي بعده مش هيلاقي حاجة يرجّعها، فالسكريبت بيرفضه من الأول. وأول نسخة عندنا كانت بتبص على أول السطر بس، فسطر زي [[select 1; commit; delete from orders;]] عدّى ومسح الطلبات بجد.` },
         { lvl: 'صغير', t: R`كشف على كل العدّادات`, what: R`استعلام واحد يلف على كل عمود بيترقّم لوحده في القاعدة، ويقارن الرقم الجاي بأكبر رقم موجود، ويكتبلك أمر الإصلاح. من درس «نجح ومعملش حاجة».`, done: R`لقى العدّادين الواقفين ورا البيانات، وبعد تشغيل اللي كتبه الإضافة نجحت وكله بقى [[ok]].`, sol: R`## شكله وهو شغال
 
 ~~~text الناتج
@@ -599,7 +604,9 @@ changes="select * from safe.diff(safe.name(:'t', 'before'), :'t', safe.pk(:'t'))
 case $cmd in
   try|apply)
     file=$__{3:-}; [ -f "$file" ] || usage
-    if grep -qiE '^[[:space:]]*(commit|rollback)[[:space:]]*;' "$file"; then echo "$file ends the transaction itself: remove that line" >&2; exit 1; fi
+    plain=$(perl -0pe 's/\$(\w*)\$.*?\$\1\$//gs; s/--.*//g' "$file")          # without function bodies and comments
+    ends='(^|;)[[:space:]]*(commit|rollback|abort|end)([[:space:]]+(work|transaction|and|no|chain))*[[:space:]]*;'
+    if grep -qiE "$ends" <<<"$plain"; then echo "$file ends the transaction itself: remove that line" >&2; exit 1; fi
     [ "$cmd" = apply ] && last='commit;' || last='rollback;'
     { echo "begin; call safe.start(:'t');"; cat "$file"; echo; echo "call safe.finish(:'t'); $changes $last"; } | sql
     [ "$cmd" = apply ] && echo "applied. next: undo $table, or keep $table" || echo "tried and rolled back" ;;
@@ -1310,7 +1317,7 @@ email               : Your compass is ready
 (1 row)
 ~~~
 
-نفس الخمس أرقام. مفيش طلب ٩٠٠٠٠١، ولا حاجة على رف عادل، ولا إيميل هيخرج: الصف كان في [[outbox]] جوه نفس الـ transaction، فاترجع قبل ما أي برنامج يشوفه.
+نفس الخمس أرقام. مفيش طلب ٩٠٠٠٠١، ولا حاجة على رف عادل، ولا إيميل هيخرج: الصف كان في [[outbox]] جوه نفس الـ transaction، فاترجع قبل ما أي برنامج يشوفه. (حاجة واحدة اتحركت ومش باينة هنا: عدّاد [[outbox.id]] ضاع منه رقم. مش مهم في جدول زي ده، والخطوة ٤ بتشرح ليه.)
 
 ---
 
@@ -1363,7 +1370,7 @@ insert into orders (buyer, item) values (2, 'map case') returning number;
 
 ~~~sql counter-fix.sql
 begin;
-alter table orders alter column number restart with 900001;
+alter sequence orders_number_seq restart with 900001;
 insert into orders (buyer, item) values (2, 'globe') returning number;
 rollback;
 insert into orders (buyer, item) values (3, 'globe') returning number;
@@ -1381,7 +1388,9 @@ insert into orders (buyer, item) values (3, 'globe') returning number;
 (1 row)
 ~~~
 
-[[alter ... restart]] بيترجع مع الـ [[rollback]] بعكس [[nextval]]، فالرقم الجاي كمّل من مكانه. بس الأمر ده بيقفل العداد لحد ما تخلص، فخلّيها ثواني.
+[[alter sequence ... restart]] بيترجع مع الـ [[rollback]] بعكس [[nextval]]، فالرقم الجاي كمّل من مكانه. بس الأمر ده بيقفل العداد لحد ما تخلص، يعني أي طلب جديد بيستنى، فخلّيها ثواني.
+
+وخد بالك من الشكل التاني اللي هتلاقيه على النت: [[alter table orders alter column number restart ...]]. نفس النتيجة، بس بيقفل **الجدول كله**، حتى على اللي بيقرا بس (بصّينا في [[pg_locks]]: [[AccessExclusiveLock]] على [[orders]]). على قاعدة شغالة ده معناه الموقع واقف لحد ما الكتلة تخلص.
 
 ---
 
@@ -1499,7 +1508,11 @@ without card key: false
 # try.sh file.sql : run it for real, show what it did, keep nothing
 set -euo pipefail
 file=$__{1:?usage: try.sh file.sql}
-if grep -Eiq '^[[:space:]]*(commit|end|vacuum|create[[:space:]]+index[[:space:]]+concurrently)[[:space:]]*;?' "$file"; then
+# the file without function bodies and comments: a plpgsql "end;" is not the end of a transaction
+plain=$(perl -0pe 's/\$(\w*)\$.*?\$\1\$//gs; s/--.*//g' "$file")
+ends='(^|;)[[:space:]]*(commit|rollback|abort|end)([[:space:]]+(work|transaction|and|no|chain))*[[:space:]]*;'
+alone='(^|;)[[:space:]]*(vacuum|create[[:space:]]+(unique[[:space:]]+)?index[[:space:]]+concurrently)'
+if grep -Eiq "$ends|$alone" <<<"$plain"; then
   echo "refused: $file commits by itself or can't run in a transaction" >&2; exit 2
 fi
 { echo 'begin;'; cat "$file"; echo; echo 'rollback;'; } |
@@ -1531,6 +1544,8 @@ exit 2
 
 - [[ON_ERROR_STOP=1]]: psql يقف عند أول خطأ بدل ما يكمّل. والـ transaction المفتوحة بتترجع لما الاتصال يقفل، فمفيش حاجة بتفضل حتى لو [[rollback]] متنفّذتش.
 - فحص [[commit]] هو أهم سطر: من غيره الملف التاني كان هيمسح الطلبات بجد، و [[rollback]] اللي في الآخر تيجي متأخرة.
+- مش [[commit]] لوحدها: [[rollback;]] و [[abort;]] و [[end;]] في نص الملف بيقفلوا الـ transaction برضه، واللي بعدهم بيتنفّذ بجد. و [[(^|;)]] معناها «أول السطر أو بعد فاصلة منقوطة»، عشان [[select 1; commit; delete ...]] في سطر واحد.
+- [[perl -0pe]] بتشيل أجسام الدوال والتعليقات **من نسخة الفحص بس**. من غيرها أي كتلة [[do]] فيها [[end;]] كانت هتترفض، ومنهم [[trial.sql]] بتاع الدرس.
 - الفحص ده بالنص، فبيمسك الأشكال العادية بس. متشغّلش بيه ملف محدش قراه.` },
           ],
           ref: [
@@ -1562,7 +1577,7 @@ select o.id, u.email from orders o left join users u on u.id = o.user_id;`,
 
 واللي القاعدة متعرفوش: إيميل متكرر كنص في جدول تاني، ورقم جوه [[jsonb]]، ومسار ملف على التخزين. دول بتدوّر عليهم بأسامي الأعمدة.`,
             when: R`قبل حذف حساب أو منتج أو باقة، وقبل ما تمسح صف «قديم» في جدول إعدادات، وقبل تغيير [[id]] أو [[slug]] حد كاتبه في لينك.`,
-            mistakes: R`تغيّر [[restrict]] لـ [[cascade]] عشان الخطأ يختفي: مسحت سجل الفلوس. تمسح الملف قبل الصف، والصف يفشل، فالطلب بيشاور على إيصال مش موجود. تنسى إن [[join]] العادي في لوحة الأدمن هيخفي الطلبات اللي صاحبها بقى [[null]]. وتسيب عمود الـ foreign key من غير index (تمرين ٣).`
+            mistakes: R`تغيّر [[restrict]] لـ [[cascade]] عشان الخطأ يختفي: مسحت سجل الفلوس. تكتب دالة حذف بتاخد رقم الحساب من الطلب وتصدّقه. تمسح الملف قبل الصف، والصف يفشل، فالطلب بيشاور على إيصال مش موجود. تنسى إن [[join]] العادي في لوحة الأدمن هيخفي الطلبات اللي صاحبها بقى [[null]]. وتسيب عمود الـ foreign key من غير index (تمرين ٣).`
           },
           teach: R`## المعمل
 
@@ -1721,6 +1736,7 @@ alter table orders alter column user_id drop not null;
 alter table orders drop constraint orders_user_id_fkey;
 alter table orders add constraint orders_user_id_fkey foreign key (user_id) references users on delete set null;
 create table files_to_delete (path text primary key, added_at timestamptz not null default now());
+alter table files_to_delete enable row level security;      -- no policy: nobody reads these paths through an API
 
 create function delete_account(p_user int) returns void language plpgsql as $$
 declare
@@ -1730,18 +1746,21 @@ begin
   if not found then raise exception 'no_such_user'; end if;
   if u.is_admin then raise exception 'admin_account'; end if;
 
-  insert into files_to_delete (path) select receipt_path from orders where user_id = p_user and receipt_path is not null;
+  insert into files_to_delete (path) select receipt_path from orders where user_id = p_user and receipt_path is not null
+    on conflict (path) do nothing;                          -- two orders can share one receipt
   update orders set paid_from = null, note = null, receipt_path = null where user_id = p_user;
   delete from newsletter where email = u.email;
   delete from mail_log where email_to = u.email;
   delete from users where id = p_user;
 end $$;
+revoke execute on function delete_account(int) from public; -- only our server, after it checked who is asking
 commit;
 ~~~
 
 - الـ foreign key مبيتعدّلش قاعدة الحذف بتاعته، بيتشال ويتحط تاني. الاتنين في transaction واحدة، فمفيش لحظة من غير قيد.
 - [[for update]]: لو داس الزرار مرتين، التانية تستنى الأولى وبعدها [[no_such_user]].
 - حساب الأدمن ممنوع: أدمن واحد مسح نفسه = محدش يقدر يدخل اللوحة.
+- **الدالة بتاخد رقم أي حد، ومبتسألش مين بينادي.** عشان كده الـ [[revoke]]: السيرفر بس هو اللي يناديها، وبرقم **الجلسة** مش برقم جاي في الطلب، وبعد ما يتأكد من كلمة السر تاني. لو الواجهة بتكلّم القاعدة على طول (Supabase)، شيل الـ parameter خالص وخد الرقم من [[auth.uid()]]، و [[revoke]] من [[anon]] بالاسم كمان. دالة حذف بتصدّق الرقم اللي جالها = أي حد يمسح أي حد.
 - **الملفات في جدول [[files_to_delete]]، مش مسح على طول.** القاعدة متقدرش تمسح ملف من التخزين، والترتيب مهم: الصف الأول، ولما الـ transaction تنجح، برنامج بيقرا الجدول ويمسح الملفات. لو المسح فشل، المسار لسه متسجّل ويتجرّب تاني. ولو الحذف نفسه فشل، الملف لسه سليم.
 
 في Supabase مسح الملف بيتعمل من الـ Storage API ([[storage.from("receipts").remove([path])]])، مش بـ [[delete from storage.objects]]: ده بيمسح السطر ويسيب الملف (من وثائق Supabase).
@@ -2043,7 +2062,9 @@ rollback;
 
 ~~~sql backup.sql
 create table _bak_options as table options;
+create table _bak_bands as table bands;                  -- this one gets deleted, so it needs a copy too
 alter table _bak_options enable row level security;
+alter table _bak_bands enable row level security;
 select (select count(*) from options) as live, (select count(*) from _bak_options) as copy;
 ~~~
 
@@ -2195,21 +2216,34 @@ always to everything: focus=9, order=12
 
 ## ٥. لو حاجة طلعت غلط
 
+التعديل عمل تلات حاجات: غيّر درجات، ومسح اختيار، ومسح نطاقات. فالرجوع لازم يرجّع التلاتة:
+
 ~~~sql restore.sql
 begin;
 update options o set score = b.score from _bak_options b where b.id = o.id;
-select count(*) filter (where o.score = b.score) as back, count(*) as all_live from options o join _bak_options b using (id);
+insert into options overriding system value
+  select b.* from _bak_options b where not exists (select 1 from options o where o.id = b.id);
+insert into bands table _bak_bands;
+update attempts set band_id = (band_snapshot->>'id')::int where band_id is null and band_snapshot is not null;
+
+select (select count(*) from (table _bak_options except table options) x) as not_back_yet,
+       (select count(*) from options) as options, (select count(*) from bands) as bands,
+       (select band_id from attempts where who = 'mai') as mai_band;
 rollback;
 ~~~
 
 ~~~text الناتج
- back | all_live
-------+----------
-   24 |       24
+ not_back_yet | options | bands | mai_band
+--------------+---------+-------+----------
+            0 |      25 |     2 |        2
 (1 row)
 ~~~
 
-[[count(*) filter (where ...)]] بيعدّ الصفوف اللي الشرط متحقق فيها. الرقمين زي بعض = كل اللي موجود رجع لأصله. (جرّبناها جوه [[rollback]] عشان إحنا مبسوطين بالتعديل.) لما تتأكد، **وساعتها بس**: [[drop table _bak_options]].
+- [[overriding system value]]: عشان الاختيار الممسوح يرجع **بنفس رقمه**، والعمود [[generated always]] مبيقبلش رقم مكتوب من غيرها.
+- [[table a except table b]]: الصفوف اللي في الأولى ومش زيها في التانية. صفر = كل حاجة رجعت لأصلها.
+- رقم نطاق مي رجع من [[band_snapshot]]، لأن مسح النطاق كان فضّاه.
+
+جرّبناها جوه [[rollback]] عشان إحنا مبسوطين بالتعديل، وعشان نسخة محدش جرّب يرجّع منها مش نسخة. لما تتأكد، **وساعتها بس**: [[drop table _bak_options, _bak_bands]].
 
 ---
 
@@ -2234,7 +2268,7 @@ rollback;
             R`صورة كاملة من الجدول، في جدول جديد. مبتنقلش الـ indexes ولا القيود، البيانات بس.`,
             R`عدّل كل صف بالرقم اللي طلعله في [[ranked]] (ترتيبه جوه سؤاله).`,
             R`قايمة بكل اللي اتغير: القديم جنب الجديد. [[left join]] عشان اللي اتمسح يبان كمان.`,
-            R`الرجوع: هات القديم من النسخة بنفس الـ [[id]].`,
+            R`الرجوع: هات درجات زمان من النسخة بنفس الـ [[id]]. (واللي اتمسح بيرجع بـ [[insert]]، الخطوة ٥.)`,
             R`آخر خطوة خالص، بعد ما الأرقام تطلع صح.`,
           ],
           sol: R`عبارة ١ هي اللي متصلّحة. وعبارة ٣ نازلة عن قصد، لأنها مكتوبة بالعكس. ولو كنت طبّقت «كله من ١ لـ ٤ طالع» كنت هتقلب معناها، والمحور كله كان هيبقى بيقيس حاجتين عكس بعض.
@@ -2417,6 +2451,10 @@ update plans set price_cents = 24900 where id = 'plus';
 select * from plans order by price_cents;
 ~~~
 
+~~~sql look.sql
+select * from plans order by price_cents;
+~~~
+
 ~~~text الناتج
   id   |       title        | price_cents
 -------+--------------------+-------------
@@ -2476,7 +2514,7 @@ run preview.sql
 - [[cat "$1"]]: ملف الـ seed نفسه بيتنفّذ بجد، بس جوه [[begin]].
 - [[full join ... using (id)]]: بيجيب الصفوف من الناحيتين: اللي اتعدّل، واللي اتضاف، واللي اتمسح.
 - [[to_jsonb(w)]]: الصف كله كقيمة واحدة، فبنقارن الصف كله مرة واحدة من غير ما نكتب كل عمود. و [[- 'id']] بيشيل المفتاح ده من العرض.
-- [[rollback]]: مفيش حاجة اتغيرت.
+- [[rollback]]: مفيش حاجة اتغيرت. بشرط: ملف الـ seed نفسه ميكونش جواه [[commit;]]، وإلا اتنفّذ بجد. بص فيه الأول، أو استخدم [[try.sh]] من درس «جرّب ورجّع».
 - النقطة في الأول ([[. ./preview.sh]]) بتشغّل الملف في نفس الترمنال، عشان يشوف دالة [[run]].
 
 النتيجة بتقول بالظبط: الملف ده هيبوّظ صفين.
@@ -2540,14 +2578,22 @@ select * from pay_settings;
 (1 row)
 ~~~
 
-شهور، ومفعّل، وظاهر في صفحة الدفع. الواجهة كانت اتنضّفت، يبقى الرقم ده جاي منين؟
+شهور، ومفعّل، وظاهر في صفحة الدفع. الواجهة كانت اتنضّفت، يبقى الرقم ده جاي منين؟ الإجابة في تاريخ الريبو. ده ريبو صغير بنفس القصة تجرّب عليه:
+
+~~~bash repo.sh
+git init -q shop && mkdir shop/migrations && cp seed.sql shop/migrations/002_seed.sql && cd shop
+save() { git add . && git commit -qm "$1"; }
+save "first data"
+echo '<p>Send to 01111111111</p>' > pay.html;  save "payment page"
+echo '<p>Choose a way to pay</p>' > pay.html;  save "remove test wallet from the page"
+~~~
 
 ~~~bash trace.sh
 git log --oneline -S "01111111111" -- .
 git grep -n "01111111111" HEAD -- .
 ~~~
 
-~~~text الناتج
+~~~text الناتج (أول عمود رقم الـ commit، وعندك هيبقى غيره)
 6007421 remove test wallet from the page
 c91683e payment page
 bbd0dd9 first data

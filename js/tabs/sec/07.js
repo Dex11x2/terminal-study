@@ -123,12 +123,12 @@ exit code: 0
 ~~~js server.mjs
 import http from "node:http";
 const FIXED = process.argv[2] === "fixed";
-const users = { "tok-mai": "mai", "tok-adel": "adel" };
+const users = new Map([["tok-mai", "mai"], ["tok-adel", "adel"]]);       // a Map: "constructor" is not a token here
 const orders = { 1: { owner: "mai", item: "atlas" }, 2: { owner: "adel", item: "globe" } };
 const files = { "a1.pdf": { owner: "mai" }, "b2.pdf": { owner: "adel" } };
 http.createServer((req, res) => {
   const send = (code, body) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(body));
-  const user = users[req.headers.authorization?.replace("Bearer ", "")];
+  const user = users.get(req.headers.authorization?.replace("Bearer ", ""));
   if (!user) return send(401, { error: "LOGIN" });
   const [, kind, id] = req.url.split("/");
   const thing = { orders, files }[kind]?.[id];
@@ -306,7 +306,7 @@ export function validSignature(raw, header) {
 export function shippingWebhook(raw, header) {
   if (!validSignature(raw, header)) return { status: 401, note: "bad signature" };
   let e;
-  try { e = JSON.parse(raw); } catch { return { status: 400, note: "not json" }; }
+  try { e = Object(JSON.parse(raw)); } catch { return { status: 400, note: "not json" }; }
   const at = new Date(e.at);
   if (typeof e.tracking !== "string" || Number.isNaN(at.getTime())) return { status: 400, note: "bad body" };
   if (!Object.hasOwn(WORDS, e.state)) return { status: 200, note: $__btignored: $__{e.state}$__bt };
@@ -381,7 +381,7 @@ test("unknown order and unknown word get 200", () => {
 - [[timingSafeEqual]] بترمي خطأ لو الطولين مختلفين، فالطول بيتفحص قبلها.
 - **الترتيب مش مضمون.** «في الطريق» ممكن توصل بعد «اتسلّم». بنخزّن وقت آخر تحديث، والشرط [[ship_at < ?]] **جوه** الـ [[update]]، فمفيش لحظة بين القراية والكتابة.
 - [[toISOString()]] قبل المقارنة: [[12:00+02:00]] و [[10:00Z]] نفس اللحظة ونصين مختلفين. من غير التوحيد المقارنة بتبقى على الحروف.
-- **[[200]] على طلب مش معروف:** أي رد تاني معناه «ابعت تاني»، والشركة هتفضل تعيد نفس الإشعار. سجّله عندك وخلاص.
+- **[[200]] على طلب مش معروف:** أي رد تاني معناه «ابعت تاني»، والشركة هتفضل تعيد نفس الإشعار. سجّله عندك (الرقم والحالة والوقت) ومتسكتش عليه: ممكن يكون تحديث لشحنة ردّها ضاع عندك ولسه مسجّلتش رقمها. لما [[createShipment]] تجيب الرقم في المحاولة التانية، اسأل الشركة عن آخر حالة ليه.
 - [[Object.hasOwn]]: كلمة زي [[constructor]] موجودة في أي object في JavaScript، ومن غيرها كانت هتعدّي.
 - **الرد الضايع:** الطلب وصل للشركة والـ timeout حصل عندك. بنبعت رقم طلبنا كـ [[reference]]، ولما تقول «موجود قبل كده» ([[409]]) بنجيب الموجود بدل ما نقول للأدمن «فشل».
 
@@ -515,7 +515,7 @@ export function createApp({ db, secret, gateway }) {
       if (e.state !== "paid") return { result: "ignored" };
       const inv = one("select * from invoices where id = ?", e.invoice);
       if (!inv) return { result: "unknown_invoice" };
-      if (inv.cents !== e.cents) { run("update invoices set status = 'review' where id = ? and status = 'due'", inv.id); return { result: "review" }; }
+      if (inv.cents !== e.cents) { run("update invoices set status = 'review', gateway_ref = ? where id = ? and status = 'due'", e.ref, inv.id); return { result: "review" }; }
       return { result: run("update invoices set status = 'paid', gateway_ref = ? where id = ? and status = 'due'", e.ref, inv.id) ? "paid" : "seen_before" };
     }],
     ["GET", /^\/finance$/, (req) => {
@@ -649,7 +649,7 @@ const breaks = [
   ["the signature", $__btif (got.length !== want.length || !crypto.timingSafeEqual(got, want)) throw new Refuse(401, "BAD_SIGNATURE");$__bt, ""],
   ["paid or failed", $__btif (e.state !== "paid") return { result: "ignored" };$__bt, ""],
   ["the paid amount", $__btinv.cents !== e.cents$__bt, "false"],
-  ["paid only from due", $__btwhere id = ? and status = 'due'", e.ref$__bt, $__btwhere id = ?", e.ref$__bt],
+  ["paid only from due", $__btstatus = 'paid', gateway_ref = ? where id = ? and status = 'due'$__bt, $__btstatus = 'paid', gateway_ref = ? where id = ?$__bt],
   ["the teacher in the report", $__btwhere status = 'paid' and teacher_id = ?", teacherId$__bt, $__btwhere status = 'paid'"$__bt],
   ["the teacher on an invoice", $__btwhere id = ? and teacher_id = ?", Number(id), teacherId$__bt, $__btwhere id = ?", Number(id)$__bt],
   ["the student on an invoice", $__btwhere id = ? and student_id = ?", Number(id), user.id$__bt, $__btwhere id = ?", Number(id)$__bt],
@@ -680,7 +680,7 @@ process.exitCode = missed ? 1 : 0;
 1. **[[login]]** بترجّع الشخص من التوكن. كل اللي بعدها بيعتمد على الصف ده، ومفيش ولا مكان بيقرا [[teacher_id]] من الطلب.
 2. **[[financeScope]]** بتجاوب على سؤال واحد: فلوس مين؟ الطالب عنده [[teacher_id]] هو كمان، فوجود الرقم مش دليل على حق. الدور بيتفحص الأول.
 3. **[[/checkout]]**: العميل بيقول «أنهي باقة» و «شفت سعر كام». السعر اللي بيروح للبوابة من الجدول.
-4. **[[/gateway]]**: التوقيع على البايتات زي ما وصلت، والمبلغ بيتقارن، والتعديل بشرط [[status = 'due']]. فالإشعار المتكرر بعد الاسترجاع مبيفتحش الفاتورة تاني (آخر سطر في اختبار الـ refund).
+4. **[[/gateway]]**: التوقيع على البايتات زي ما وصلت، والمبلغ بيتقارن، والتعديل بشرط [[status = 'due']]. ولو المبلغ مختلف بنحفظ رقم العملية ([[gateway_ref]]) مع حالة المراجعة، عشان اللي هيراجع يلاقي الفلوس ويرجّعها. فالإشعار المتكرر بعد الاسترجاع مبيفتحش الفاتورة تاني (آخر سطر في اختبار الـ refund).
 5. **[[ownInvoice]]**: فاتورة غيرك زي فاتورة مش موجودة.
 6. **[[/refund]]**: بنغيّر الحالة الأول بشرط، وبعدين نكلّم البوابة. ضغطتين مع بعض، واحدة بس بتكسب.
 
@@ -887,7 +887,7 @@ import { plans, rates, gateway } from "./shop.mjs";
 
 export function serverPrice(plan, currency) {
   if (Object.hasOwn(plan.prices, currency)) return { amount: plan.prices[currency], exact: true };
-  if (Object.hasOwn(rates, currency)) return { amount: Math.round(plan.prices.USD * rates[currency]), exact: false };
+  if (Object.hasOwn(rates, currency) && Object.hasOwn(plan.prices, "USD")) return { amount: Math.round(plan.prices.USD * rates[currency]), exact: false };
   return null;
 }
 
@@ -907,7 +907,8 @@ export function pay({ planId, amount, currency }) {
 ~~~
 
 - [[Object.hasOwn(plan.prices, currency)]]: العملة دي مكتوبة فعلًا في الأسعار؟ [[plan.prices[currency]]] لوحدها بتلاقي حاجات زي [[constructor]] موجودة في كل object.
-- [[exact]]: السعر المكتوب لازم يطابق بالقرش. المحوّل بس مسموحله فرق ٣٪، لأن سعر الصرف ممكن يتحرك بين ما الصفحة فتحت والعميل داس.
+- [[exact]]: السعر المكتوب لازم يطابق بالقرش. المحوّل بس مسموحله فرق ٣٪، لأن سعر الصرف ممكن يتحرك بين ما الصفحة فتحت والعميل داس. والرد فيه [[charged]]: اعرضه قبل الدفع، عشان العميل يشوف الرقم اللي هيتخصم فعلًا.
+- [[Object.hasOwn(plan.prices, "USD")]]: باقة مالهاش سعر بالدولار متتحوّلش. من غير الشرط ده السعر بيطلع [[NaN]]، و [[NaN]] في أي مقارنة بترجّع [[false]]، يعني «الفرق أكبر من المسموح؟» جوابها لأ، والطلب بيعدّي. جرّبناها: البوابة استلمت [[NaN]].
 - [[Number.isInteger(amount)]]: بترفض النص، والـ [[NaN]]، والناقص، في سطر.
 - [[409 PRICE_CHANGED]] ومعاه [[price]]: التطبيق يعرض «السعر اتحدّث لـ ...» بدل «حصل خطأ».
 - [[gateway.charge(price.amount, ...)]]: رقم السيرفر. رقم العميل خلص دوره عند المقارنة.
