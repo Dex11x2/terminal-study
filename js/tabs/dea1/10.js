@@ -1622,6 +1622,318 @@ Omar || عمر
           ],
         },
         {
+          cmd: "Echtes Gespräch: Hast du Lust auf ein Picknick?",
+          title: "محادثة حقيقية: تخطّطون معًا، من الفكرة إلى «من يُحضر ماذا؟»",
+          pre: ["dea1/Was machst du in deiner Freizeit?", "dea1/Echtes Gespräch: Da kann ich leider nicht"],
+          desc: R`في وحدة الوقت تعلّمت أن تتفق مع شخص على **موعد**. والتخطيط معًا أكبر من ذلك: ماذا نفعل؟ أين؟ من يأتي؟ ومن يُحضر ماذا؟ ليا وعمر أجابا عن كل الأسئلة إلا الأخير، وستسمع ماذا حدث يوم الأحد. هنا تتعلم أن تقترح، وأن تردّ باقتراح آخر، وأن توزّع المهام.
+
+الجمل الأهم: [[Hast du Lust auf ein Picknick?]] و [[Wollen wir lieber …?]] و [[Ich bin dabei!]] و [[Wer bringt was mit?]]`,
+          teach: R`## الموقف
+
+ليا وعمر يخطّطان ليوم الأحد. ليا تحب المتاحف، وعمر يحب كرة القدم، فعليهما أن يجدا شيئًا يعجب الاثنين. ثم يأتي يوم الأحد، ومعه مفاجأتان. بعد الدرس ستستطيع أن تخطّط لنزهة أو سهرة مع أصدقائك، وأن تقول «لا» لفكرة دون أن تُفسد الجوّ.
+
+## المحادثة: ماذا نفعل يوم الأحد؟
+
+استمع وانتبه: كم فكرة سمعت؟ وأيّ سؤال **لم** يتفقا عليه بالتفصيل؟
+
+~~~de Lea=f Omar=m Der Plan
+Lea: Was machen wir am Sonntag? Hast du Lust auf ein Museum? || ماذا نفعل يوم الأحد؟ هل لديك رغبة في متحف؟
+Omar: Ach, ich weiß nicht. Das Wetter ist so schön! Wollen wir lieber Fußball spielen? || آه، لا أدري. الطقس جميل جدًا! ما رأيك أن نلعب كرة القدم بدلًا من ذلك؟
+Lea: Fußball finde ich langweilig. Aber draußen ist gut! Wie wäre es mit einem Picknick? || كرة القدم مملة في رأيي. لكن في الخارج فكرة جيدة! ما رأيك في نزهة نأكل فيها في الهواء الطلق؟
+Omar: Ein Picknick? Super, ich bin dabei! Fragen wir auch Tarek? || نزهة؟ رائع، أنا معكم! هل نسأل طارقًا أيضًا؟
+Lea: Klar! Treffen wir uns um eins? || طبعًا! هل نلتقي في الواحدة؟
+Omar: Um eins habe ich Training. Geht es auch um drei? || في الواحدة عندي تدريب. هل يمكن في الثالثة؟
+Lea: Ja, um drei passt gut. Und wo? || نعم، الثالثة مناسبة. وأين؟
+Omar: Am See im Stadtpark. Da sind viele Bäume. || عند البحيرة في حديقة المدينة. هناك أشجار كثيرة.
+Lea: Toll! Und was essen wir? || رائع! وماذا نأكل؟
+Omar: Ganz einfach: Jeder bringt etwas mit! || الأمر بسيط: كل واحد يُحضر شيئًا!
+Lea: Gute Idee! Bis Sonntag! || فكرة جيدة! إلى يوم الأحد!
+~~~
+
+~~~quiz Alles klar? (هل كل شيء واضح؟)
+? Warum treffen sie sich nicht um eins? || لماذا لا يلتقون في الواحدة؟
+- Lea ist im Museum.
+- Omar hat Training. *
+- Tarek hat keine Zeit.
+> قال السبب ثم اقترح ساعة أخرى: [[Geht es auch um drei?]]
+? Was haben Lea und Omar vergessen? || ما الذي نسيه الاثنان؟
+- den Ort
+- die Uhrzeit
+- Wer bringt was mit? *
+> قالا [[Jeder bringt etwas mit]]، ولم يقل أحد **ماذا** يُحضر. استمع إلى ما حدث.
+~~~
+
+## المحادثة: يوم الأحد في الثالثة
+
+~~~de Lea=f Omar=m Tarek=m Am Sonntag
+Lea: Hallo! Kommt schnell rein, es regnet so stark! || أهلًا! ادخلا بسرعة، المطر شديد!
+Omar: Hallo Lea! Kein Park heute, schade! || أهلًا يا ليا! لا حديقة اليوم، يا للأسف!
+Tarek: Kein Problem! Dann machen wir das Picknick hier im Wohnzimmer! || لا مشكلة! إذن نجعل النزهة هنا في غرفة المعيشة!
+Lea: Super Idee! Und was habt ihr mitgebracht? || فكرة رائعة! وماذا أحضرتما؟
+Omar: Einen großen Kartoffelsalat! || سلطة بطاطس كبيرة!
+Tarek: Oh … Ich habe auch einen Kartoffelsalat. || أوه … أنا أيضًا معي سلطة بطاطس.
+Lea: Nein! Ich auch! || لا! وأنا أيضًا!
+Omar: Drei Kartoffelsalate, kein Brot und keine Getränke! || ثلاث سلطات بطاطس، ولا خبز ولا مشروبات!
+Lea: Also, jetzt planen wir richtig: Wer holt die Getränke? || إذن نخطّط الآن كما يجب: من يُحضر المشروبات؟
+Tarek: Das mache ich! || أنا أفعل ذلك!
+Omar: Und ich hole Brot und Obst. || وأنا أُحضر خبزًا وفاكهة.
+Lea: Gut, und ich suche einen Film. Habt ihr Lust auf eine Komödie? || حسنًا، وأنا أبحث عن فيلم. هل لديكما رغبة في فيلم كوميدي؟
+Tarek: Ja, gern! Aber bitte keinen Film über Kartoffeln! || نعم، بكل سرور! لكن رجاءً لا نريد فيلمًا عن البطاطس!
+~~~
+
+عمر وطارق في التسجيل بالصوت نفسه، فتابع الأسماء في النص وأنت تستمع.
+
+## هل فهمت؟
+
+~~~hear Lea=f Omar=m Tarek=m Richtig verstanden? (هل فهمت المحادثتين؟)
+Omar: Hallo Lea! Kein Park heute, schade! || أهلًا يا ليا! لا حديقة اليوم، يا للأسف!
+Tarek: Kein Problem! Dann machen wir das Picknick hier im Wohnzimmer! || لا مشكلة! إذن نجعل النزهة هنا في غرفة المعيشة!
+? Wo ist das Picknick am Ende? || أين كانت النزهة في النهاية؟
+- Bei Lea zu Hause. * || في بيت ليا.
+- Im Museum. || في المتحف.
+- Am See. || عند البحيرة.
+Lea: Fußball finde ich langweilig. Aber draußen ist gut! Wie wäre es mit einem Picknick? || كرة القدم مملة في رأيي. لكن في الخارج فكرة جيدة! ما رأيك في نزهة نأكل فيها في الهواء الطلق؟
+? Welche Idee hat Lea? || ما فكرة ليا؟
+- Fußball spielen || لعب كرة القدم
+- draußen essen * || الأكل في الخارج
+- einen Film sehen || مشاهدة فيلم
+Omar: Drei Kartoffelsalate, kein Brot und keine Getränke! || ثلاث سلطات بطاطس، ولا خبز ولا مشروبات!
+? Was haben die drei mitgebracht? || ماذا أحضر الثلاثة؟
+- Brot und Obst || خبزًا وفاكهة
+- nur Getränke || مشروبات فقط
+- dreimal das Gleiche * || الشيء نفسه ثلاث مرات
+Lea: Gut, und ich suche einen Film. Habt ihr Lust auf eine Komödie? || حسنًا، وأنا أبحث عن فيلم. هل لديكما رغبة في فيلم كوميدي؟
+? Was macht Lea? || ماذا ستفعل ليا؟
+- Sie holt die Getränke. || تُحضر المشروبات.
+- Sie sucht einen Film. * || تبحث عن فيلم.
+- Sie kocht Kartoffeln. || تطبخ البطاطس.
+~~~
+
+## المهارة: خمسة أسئلة لكل خطة
+
+الخطة الجيدة تجيب عن خمسة أسئلة. ليا وعمر نسيا الخامس:
+
+| السؤال | من المحادثة |
+|---|---|
+| ١. ماذا؟ | [[Wie wäre es mit einem Picknick?]] |
+| ٢. من؟ | [[Fragen wir auch Tarek?]] |
+| ٣. متى؟ | [[Geht es auch um drei?]] |
+| ٤. أين؟ | [[Am See im Stadtpark.]] |
+| ٥. من يفعل ماذا؟ | [[Wer holt die Getränke?]] ← [[Das mache ich!]] |
+
+**كيف تقترح؟** من الأكثر حذرًا إلى الأكثر حماسًا:
+
+| الجملة | بعدها يأتي |
+|---|---|
+| [[Hast du Lust auf ein Eis?]] | اسم مع [[auf]] + Akkusativ |
+| [[Wie wäre es mit einem Picknick?]] | اسم مع [[mit]] + Dativ |
+| [[Wollen wir ins Kino gehen?]] | فعل في آخر الجملة |
+| [[Ich habe eine Idee: Wir grillen!]] | جملة كاملة |
+
+مع [[Sie]] تقول: [[Haben Sie Lust auf …?]] و [[Wie wäre es mit …?]]. و [[Wie wäre es mit …?]] **قالب محفوظ**، فلا تفكر في صيغة [[wäre]] الآن.
+
+**فكرة لا تعجبك؟** لا تقل [[Nein]] وحدها. قل رأيك، ثم خذ **ما هو جيد** في الفكرة، ثم اقترح غيرها. هكذا فعلت ليا:
+
+[[Fußball finde ich langweilig. Aber draußen ist gut! Wie wäre es mit …?]]
+
+والاقتراح البديل القصير: [[Wollen wir lieber …?]] (ما رأيك أن … بدلًا من ذلك؟).
+
+**وكيف توافق؟**
+
+| بحماس | عادي | بلا حماس |
+|---|---|---|
+| [[Super, ich bin dabei!]] | [[Ja, gern. Gute Idee.]] | [[Na gut, einverstanden.]] |
+
+**نغمة الصوت:** في [[Hast du Lust auf …?]] يرتفع صوتك في الآخر ويكون خفيفًا. و [[Na gut]] بصوت هابط معناها «موافق، لكنني لست سعيدًا»: لا تقلها إن كنت سعيدًا فعلًا.
+
+~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
+? „Hast du Lust auf Kino?“ – Sie möchten lieber zu Hause bleiben und kochen. || لا تريد السينما، وتفضّل أن تطبخوا في البيت. ما أفضل ردّ؟
+- Nein, Kino ist langweilig.
+- Ich weiß nicht.
+- Heute nicht so. Wollen wir lieber zusammen kochen? *
+> تعتذر بلطف وتقدّم فكرة أخرى، فتستمر الخطة. أما الجوابان الآخران فيوقفانها.
+? Alle kommen am Samstag. Welche Frage fehlt noch? „Samstag, 19 Uhr, bei Mona, wir grillen.“ || عندكم اليوم والساعة والمكان والفكرة. أيّ سؤال ناقص؟
+- Wer bringt was mit? *
+- Wann treffen wir uns?
+- Was machen wir?
+> توزيع المهام هو السؤال الذي يُنسى دائمًا. وجوابه: [[Ich bringe …]] و [[Das mache ich!]]
+~~~
+
+~~~fill Ergänzen Sie: auf, mit, lieber, dabei, Wer. (أكمل)
+Hast du Lust [auf] einen Kaffee? || هل لديك رغبة في قهوة؟
+Wie wäre es [mit] einem Spaziergang am See? || ما رأيك في جولة على الأقدام عند البحيرة؟
+Es regnet. Wollen wir [lieber] ins Kino gehen? || إنها تمطر. ما رأيك أن نذهب إلى السينما بدلًا من ذلك؟
+Eine Party am Freitag? Ich bin [dabei]! || حفلة يوم الجمعة؟ أنا معكم!
+[Wer] kauft die Karten? – Das mache ich. || من يشتري التذاكر؟ – أنا أفعل ذلك.
+~~~
+
+~~~order Ordnen Sie. (رتّب الكلمات)
+Wollen / wir / am Samstag / zusammen / grillen? || ما رأيك أن نشوي معًا يوم السبت؟
+Wie / wäre / es / mit / einem Film? || ما رأيك في فيلم؟
+Wer / bringt / den Salat / mit? || من يُحضر السلطة؟
+~~~
+
+## مقارنة بالعربية
+
+- **[[Lust auf]]** لا [[Lust zu]] مع الأسماء: «عندي رغبة **في** …» = [[Ich habe Lust auf …]]
+- **«كل واحد يجيب شيئًا»** في ثقافتنا يتولى صاحب البيت كل شيء في الغالب. وفي ألمانيا من العادي أن يُحضر كل ضيف طبقًا، ويسأل: [[Soll ich etwas mitbringen?]] وهذا ليس نقصًا في الكرم. وقد يجيبك صاحب البيت: [[Ja, gern einen Salat!]]
+- **الخطة تُؤخذ حرفيًا.** «الأحد الساعة ٣» تعني الثالثة تمامًا. وإن تغيّر شيء فاكتب لهم قبلها: [[Ich komme zehn Minuten später.]]
+- **«إن شاء الله نلتقي»** قد يسمعها الألماني وعدًا غير أكيد فيسأل [[Kommst du jetzt oder nicht?]]. أجب بوضوح: [[Ja, ich komme!]] أو [[Ich weiß es noch nicht. Ich sage dir morgen Bescheid.]]
+
+## الكلمات
+
+~~~words كلمات التخطيط
+das Picknick, die Picknicks | نزهة مع طعام في الهواء الطلق | Am Sonntag machen wir ein Picknick. | يوم الأحد نقوم بنزهة ونأكل في الخارج.
+dabei sein | يكون مع المجموعة، يشارك | m: Ein Picknick? Ich bin dabei! | نزهة؟ أنا معكم!
+das Training, die Trainings | التدريب (الرياضي) | m: Um eins habe ich Training. | في الواحدة عندي تدريب.
+planen | يخطّط | Wir planen eine Party. | نخطّط لحفلة.
+der Spaziergang, die Spaziergänge | الجولة على الأقدام | Machen wir einen Spaziergang? | هل نقوم بجولة على الأقدام؟
+~~~
+
+## اقرأ: مجموعة «النزهة القادمة»
+
+~~~read Chat: Picknick 2.0 (محادثة المجموعة)
+Tarek: Danke für den schönen Sonntag! Aber ich esse einen Monat keine Kartoffeln! || شكرًا على يوم الأحد الجميل! لكنني لن آكل البطاطس شهرًا!
+Lea: Ich auch nicht! Wollen wir am nächsten Sonntag noch einmal in den Park gehen? || ولا أنا! ما رأيكم أن نذهب مرة أخرى إلى الحديقة يوم الأحد القادم؟
+Omar: Ich bin dabei! Um drei am See, wie immer? || أنا معكم! في الثالثة عند البحيرة، كالعادة؟
+Lea: Ja. Und jetzt die wichtige Frage: Wer bringt was mit? || نعم. والآن السؤال المهم: من يُحضر ماذا؟
+Tarek: Ich bringe Brot und Käse mit. || أنا أُحضر خبزًا وجبنًا.
+Omar: Ich nehme Wasser, Saft und einen Ball mit. || أنا أُحضر ماءً وعصيرًا وكرة.
+Lea: Gut, dann mache ich einen Salat. || حسنًا، إذن أُعدّ أنا سلطة.
+Omar: Oh nein! Was für einen Salat? || أوه، لا! أيّ سلطة؟
+Lea: Einen Tomatensalat! || سلطة طماطم!
+? Sie treffen sich wieder am Sonntag. || سيلتقون مرة أخرى يوم الأحد.
+- Richtig *
+- Falsch
+? Omar bringt die Getränke mit. || عمر يُحضر المشروبات.
+- Richtig *
+- Falsch
+? Lea macht noch einmal Kartoffelsalat. || ليا تُعدّ سلطة بطاطس مرة أخرى.
+- Richtig
+- Falsch *
+~~~
+
+## تكلّم بصوتك: أنت ليا
+
+استمع إلى عمر في المحادثة الأولى، وقل أنت جمل ليا بحماس:
+
+~~~speak
+f: Was machen wir am Sonntag? Hast du Lust auf ein Museum? || ماذا نفعل يوم الأحد؟ هل لديك رغبة في متحف؟
+f: Fußball finde ich langweilig. Aber draußen ist gut! Wie wäre es mit einem Picknick? || كرة القدم مملة في رأيي. لكن في الخارج فكرة جيدة! ما رأيك في نزهة نأكل فيها في الهواء الطلق؟
+f: Ja, um drei passt gut. Und wo? || نعم، الثالثة مناسبة. وأين؟
+f: Also, jetzt planen wir richtig: Wer holt die Getränke? || إذن نخطّط الآن كما يجب: من يُحضر المشروبات؟
+f: Gut, und ich suche einen Film. Habt ihr Lust auf eine Komödie? || حسنًا، وأنا أبحث عن فيلم. هل لديكما رغبة في فيلم كوميدي؟
+~~~
+
+ثم خطّط **لعطلتك القادمة أنت**: فكرة تحبها، وصديقان حقيقيان، وساعة، ومكان في مدينتك، ومهمة لكل واحد. أجب عن الأسئلة الخمسة بخمس جمل.
+
+## إملاء
+
+~~~dictate
+Ein Picknick? Super, ich bin dabei! Fragen wir auch Tarek?
+Um eins habe ich Training. Geht es auch um drei?
+f: Hallo! Kommt schnell rein, es regnet so stark!
+Drei Kartoffelsalate, kein Brot und keine Getränke!
+f: Super Idee! Und was habt ihr mitgebracht?
+~~~
+
+## من الحياة الحقيقية: Easy German
+
+عنوان الفيديو «عطلتنا الأسبوعية بألمانية بطيئة». هو من السلسلة البطيئة، لكنه أسرع من تسجيلات هذا الدرس.
+
+~~~yt u8M5d4XyNYQ Easy German: Our Weekend in Slow German (Super Easy German 262)
+- **قبل المشاهدة:** اكتب ٤ أنشطة تتوقع أن تسمعها عن العطلة ([[wandern]] و [[kochen]] …).
+- **أثناء المشاهدة:** ضع علامة على الأنشطة التي سمعتها، واكتب ٣ كلمات جديدة.
+- **بعد المشاهدة:** شاهد مرة ثانية مع الترجمة المكتوبة، ثم اختر نشاطًا واحدًا من الفيديو واقترحه بصوتك على صديق بطريقتين: [[Hast du Lust auf …?]] و [[Wollen wir …?]]
+~~~`,
+          deep: {
+            why: R`الاقتراح والردّ عليه من أفعال الكلام في قائمة Goethe A1 ([[Gehen wir heute ins Kino?]])، ومنهج دورات الاندماج فيه هدف خاص بالاتفاق على موعد مع الآخرين. و «أن تخطّطا شيئًا معًا» جزء كامل من امتحانَي A2 و B1 الشفويين، فأنت تبدأ من الآن.`,
+            how: R`فكرة ([[Hast du Lust auf …?]] أو [[Wie wäre es mit …?]] أو [[Wollen wir …?]]) ← ردّ أو بديل ([[lieber]]) ← متى وأين ← [[Wer bringt was mit?]] ← [[Das mache ich!]]`,
+            when: R`مع الأصدقاء والزملاء: نزهة، وسهرة، وهدية مشتركة، ودراسة معًا. و [[Ich bin dabei!]] ودّية جدًا؛ ومع المدير قل [[Ja, ich komme gern.]]`,
+            mistakes: R`- [[Hast du Lust ins Kino?]] الصحيح [[Hast du Lust auf Kino?]]
+- [[Wie wäre es mit ein Picknick?]] بعد [[mit]] يأتي Dativ: [[mit einem Picknick]].
+- [[Wollen wir gehen ins Kino?]] الفعل الثاني في الآخر: [[Wollen wir ins Kino gehen?]]
+- [[Jeder bringt etwas mit]] دون توزيع: ثلاث سلطات بطاطس.
+- [[Ich bin da bei]]: كلمة واحدة، [[dabei]].`
+          },
+          try: R`أرسل اليوم اقتراحًا حقيقيًا إلى صديق يتعلم الألمانية معك، أو اكتبه في دفترك: فكرة، ويوم، وساعة، ومكان، وسؤال [[Wer bringt was mit?]]`,
+          practice: [
+            { lvl: 'سريع', t: R`**auf, mit oder –?** (أكمل: [[auf]] أم [[mit]] أم لا شيء؟) (١) [[Hast du Lust ___ eine Pizza?]] (٢) [[Wie wäre es ___ einem Kaffee?]] (٣) [[Wollen wir ___ tanzen gehen?]] (٤) [[Habt ihr Lust ___ einen Film?]] (٥) [[Ich komme ___!]] (أنا قادم معكم)`,
+              done: R`اثنتان بـ [[auf]] واثنتان بـ [[mit]] وواحدة بلا شيء`,
+              sol: R`- (١) [[Hast du Lust auf eine Pizza?]]
+- (٢) [[Wie wäre es mit einem Kaffee?]]
+- (٣) [[Wollen wir tanzen gehen?]] بلا حرف: بعد [[wollen]] فعل لا اسم.
+- (٤) [[Habt ihr Lust auf einen Film?]]
+- (٥) [[Ich komme mit!]] هنا [[mit]] جزء من الفعل [[mitkommen]].
+
+**لماذا:** بعد [[Lust auf]] يأتي Akkusativ ([[einen Film]])، وبعد [[mit]] يأتي Dativ ([[einem Kaffee]]).` },
+            { lvl: 'سريع', t: R`**Begeistert, normal oder nicht so gern?** (بحماس، أم عادي، أم بلا حماس؟) (١) [[Na gut, einverstanden.]] (٢) [[Super, ich bin dabei!]] (٣) [[Ja, das können wir machen.]] (٤) [[Toll! Ich freue mich!]] (٥) [[Ach, ich weiß nicht …]] (٦) [[Gute Idee.]]`,
+              done: R`جملتان في كل خانة`,
+              sol: R`| بحماس | عادي | بلا حماس |
+|---|---|---|
+| (٢) [[Super, ich bin dabei!]] | (٣) [[Ja, das können wir machen.]] | (١) [[Na gut, einverstanden.]] |
+| (٤) [[Toll! Ich freue mich!]] | (٦) [[Gute Idee.]] | (٥) [[Ach, ich weiß nicht …]] |
+
+**لماذا:** [[Na gut]] و [[Ach]] في أول الجملة علامتا تردّد. وإذا سمعت (٥) فاسأل فورًا عن بديل: [[Was möchtest du lieber machen?]]` },
+            { lvl: 'تطبيق', t: R`**Machen Sie einen Gegenvorschlag.** (ردّ باقتراح آخر، بثلاث قطع: رأي، وما هو جيد في الفكرة، واقتراح) (١) [[Wollen wir heute Abend ins Restaurant gehen?]] (المشكلة: غالٍ) (٢) [[Hast du Lust auf Schwimmen im See?]] (المشكلة: الماء بارد) (٣) [[Wie wäre es mit einer Party bei mir?]] (المشكلة: شقته صغيرة)`,
+              done: R`ثلاثة ردود، وفي كل منها [[aber]] و [[lieber]] أو [[Wie wäre es mit]]`,
+              sol: R`**نموذج للإجابة:**
+
+- (١) [[Das Restaurant ist ein bisschen teuer. Aber zusammen essen ist eine gute Idee! Wollen wir lieber bei mir kochen?]]
+- (٢) [[Der See ist noch so kalt! Aber Schwimmen finde ich gut. Wie wäre es mit dem Schwimmbad?]]
+- (٣) [[Eine Party ist super! Aber deine Wohnung ist klein. Wollen wir lieber im Park feiern?]]
+
+**لماذا:** الآخر يسمع أنك أخذت جزءًا من فكرته، فلا يشعر أنك رفضته. و [[lieber]] تأتي بعد [[wir]] مباشرةً في السؤال.` },
+            { lvl: 'تطبيق', t: R`**Ordnen Sie das Gespräch.** (رتّب المحادثة) (أ) [[Gut, dann bringe ich die Getränke mit. Bis Freitag!]] (ب) [[Hast du am Freitag Lust auf einen Spieleabend?]] (ج) [[Um sieben. Und Lina kommt auch.]] (د) [[Ja, super, ich bin dabei! Um wie viel Uhr?]] (هـ) [[Ich mache Pizza.]] (و) [[Toll! Wer bringt was mit?]]`,
+              done: R`ستة أسطر تجيب عن: ماذا، ومتى، ومن، ومن يفعل ماذا`,
+              sol: R`**الترتيب:** ب ← د ← ج ← و ← هـ ← أ
+
+- ب: [[Hast du am Freitag Lust auf einen Spieleabend?]]
+- د: [[Ja, super, ich bin dabei! Um wie viel Uhr?]]
+- ج: [[Um sieben. Und Lina kommt auch.]]
+- و: [[Toll! Wer bringt was mit?]]
+- هـ: [[Ich mache Pizza.]]
+- أ: [[Gut, dann bringe ich die Getränke mit. Bis Freitag!]]
+
+**لماذا:** [[dann]] في (أ) تعني «بما أنك تُعدّ البيتزا»، فتأتي بعد (هـ). و [[der Spieleabend]] = سهرة ألعاب.` },
+            { lvl: 'تطبيق', t: R`**Schreiben Sie in die Gruppe.** (اكتب رسالة للمجموعة) زميلتكم سارة ستترك الدورة، وتريد أن تنظّموا لها حفلة وداع صغيرة. اكتب رسالة من ٤٠ إلى ٥٠ كلمة للمجموعة ([[ihr]]): الفكرة، واليوم والساعة والمكان، وفكرة للهدية، وسؤال عن توزيع المهام.`,
+              done: R`الأسئلة الخمسة كلها مجاب عنها أو مطروحة، والمخاطبة بصيغة [[ihr]]`,
+              sol: R`**نموذج للإجابة:**
+
+~~~de
+Hallo zusammen! Sara hat am Donnerstag ihren letzten Kurstag. || أهلًا بالجميع! الخميس هو آخر يوم لسارة في الدورة.
+Wie wäre es mit einer kleinen Party? Wir können nach dem Kurs im Café feiern, um fünf Uhr. || ما رأيكم في حفلة صغيرة؟ يمكننا أن نحتفل بعد الدورة في المقهى، في الخامسة.
+Habt ihr eine Idee für ein Geschenk? Ich finde ein Buch gut. || هل عندكم فكرة للهدية؟ أنا أرى أن كتابًا هدية جيدة.
+Ich mache einen Kuchen. Wer kauft das Geschenk, und wer kauft Blumen? Viele Grüße, Omar || أنا أُعدّ كعكة. من يشتري الهدية، ومن يشتري الزهور؟ تحياتي، عمر
+~~~
+
+**قيّم نفسك:** هل قلت [[Habt ihr …?]] لا [[Hast du …?]]؟ هل بعد [[mit]] يأتي Dativ؟ هل أخذت أنت مهمة قبل أن توزّع الباقي؟ هل فيها يوم وساعة ومكان؟` },
+            { lvl: 'تحدي', t: R`**Sprechen Sie: Zusammen planen.** (تكلّم: خطّطا معًا) مثّل بالدورين، أو مع زميل، التخطيط ليوم كامل في مدينة ألمانية تختارها. الشروط: ثلاث أفكار، وتُرفض واحدة منها بأدب، وساعتان مختلفتان، ومهمة لكل واحد. دقيقتان على الأقل، وسجّل.`,
+              done: R`في التسجيل: ثلاث طرق مختلفة للاقتراح، و [[lieber]] مرة على الأقل، وجواب عن [[Wer macht was?]]`,
+              sol: R`**هيكل تتكلم منه:**
+
+1. [[Was machen wir am Samstag? Hast du Lust auf …?]] ← [[Ach, … finde ich …. Aber … ist gut! Wie wäre es mit …?]]
+2. [[Super, ich bin dabei! Um wie viel Uhr?]] ← [[Um …?]] ← [[Da habe ich … Geht es auch um …?]]
+3. [[Und danach? Wollen wir …?]] ← [[Ja, gern!]]
+4. [[Wer kauft die Fahrkarten?]] ← [[Das mache ich. Und du?]] ← [[Ich …]]
+5. [[Also: Samstag, um …, am … Du …, und ich … Abgemacht?]] ← [[Abgemacht!]]
+
+**قيّم نفسك:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل استعملت [[Lust auf]] و [[Wie wäre es mit]] و [[Wollen wir]]؟ | |
+| هل أخذت شيئًا جيدًا من الفكرة المرفوضة؟ | |
+| هل كرّرت الخطة كلها في النهاية؟ | |
+| هل لكل واحد مهمة؟ | |` },
+          ],
+          ref: [
+            { t: "CEFR Companion Volume 2020: Goal-oriented co-operation (ص ٧٦–٧٧)", url: "https://rm.coe.int/16809ea0d4" },
+            { t: "Rahmencurriculum für Integrationskurse: D 2.5 (ص ٥٧)، المستوى A1: أن تسأل الأصدقاء إن كان لديهم وقت لنشاط مشترك", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Goethe-Zertifikat A1: Vorschlag (ص ٦١) و Einladung (ص ٦٢)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+          ],
+        },
+        {
           cmd: "Prüfung: Freizeit und Medien",
           title: "تدريب الامتحان: مواقع أماكن الفراغ (Lesen Teil 2)، وإعلانات صوتية (Hören Teil 2)، وبطاقات Freizeit (Sprechen Teil 2)، ودعوة (Schreiben Teil 2)",
           pre: ["dea1/Prüfung: Lesen Teil 2 und 3", "dea1/Prüfung: Hören Teil 2, Lesen Teil 2, Schreiben Teil 1", "dea1/Ich suche das im Internet"],

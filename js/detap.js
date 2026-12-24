@@ -974,6 +974,9 @@ herum | - | falsch herum = مقلوب، في الاتجاه المعاكس
 gesucht | suchen | بحث عن (hat gesucht)
 Doppel | - | مكرّر مرتين: Doppel-S = حرفا S متتاليان
 Staatsangehörigkeit | die Staatsangehörigkeit | الجنسية
+wäre | sein | Wie wäre es mit …? = ما رأيك في …؟ (قالب محفوظ للاقتراح)
+Gleiche | gleich | das Gleiche = الشيء نفسه
+Kurstag | der Kurstag | يوم الدورة
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){
