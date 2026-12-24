@@ -1965,9 +1965,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|at": {
-  "hash": "db6121ff3655",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "768c5384e1ba",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|avahi-browse و .local": {
   "hash": "137fb221e03e",
@@ -2155,9 +2155,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-tar): g12 lab; OSTYPE also in Git Bash 5.3"
  },
  "bash|fastfetch": {
-  "hash": "4493c5fe09f1",
+  "hash": "120551261e5e",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|fdisk و mkfs و dd": {
   "hash": "ce87d5ad2b94",
@@ -2265,9 +2265,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g21 lab"
  },
  "bash|inotifywait": {
-  "hash": "dc84d51a187a",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "b12fc679e7f7",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|ip a / ip route": {
   "hash": "55c3319ff7e1",
@@ -2420,9 +2420,9 @@
   "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|notify-send و spd-say": {
-  "hash": "bbfaa0b5e33f",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
+  "hash": "52b63c784cb4",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|openssl enc": {
   "hash": "7c6b4a572e16",
@@ -2560,9 +2560,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
  },
  "bash|shutdown": {
-  "hash": "800c07a4a07f",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "51fc97cf4e80",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|site-check.sh": {
   "hash": "a9fac2a5271f",
@@ -2700,9 +2700,9 @@
   "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|watch": {
-  "hash": "e443499ca8c1",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
+  "hash": "0aab65110ad7",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|wc": {
   "hash": "f5f0773060f5",
