@@ -2348,6 +2348,2235 @@ export default function App() {
 
 **[[{user}]]:** الصفحة كلها بتختفي، والرسالة [[Objects are not valid as a React child (found: object with keys {name, avatar, isAdmin})]]. React بترسم نصوص وأرقام و elements و arrays منهم، لكن object عادي متعرفش ترسمه إزاي. الحل إنك تختار الحقل اللي عايزه: [[{user.name}]]. ولو شفت نفس الـ error مع [[Date]]، نفس السبب: حوّله لنص الأول.`,
           ref: [{ t: "React: Writing Markup with JSX", url: "https://react.dev/learn/writing-markup-with-jsx" }, { t: "React: JavaScript in JSX with Curly Braces", url: "https://react.dev/learn/javascript-in-jsx-with-curly-braces" }, { t: "React: Quick Start, Adding styles", url: "https://react.dev/learn#adding-styles" }, { t: "React DOM: Common components (style, hidden, data-*)", url: "https://react.dev/reference/react-dom/components/common" }, { t: "React DOM: Applying CSS styles", url: "https://react.dev/reference/react-dom/components/common#applying-css-styles" }, { t: "React DOM: All SVG components", url: "https://react.dev/reference/react-dom/components#all-svg-components" }, { t: "React: Unknown Prop Warning", url: "https://react.dev/warnings/unknown-prop" }]
+        },
+        {
+          cmd: "props",
+          title: "ابعت بيانات من component لـ component",
+          learn: R`تبعت أي قيمة من الأب للابن، وتقراها بـ destructuring وقيمة افتراضية (وتعرف إمتى الافتراضي مبيشتغلش)، وتعدّي props بالجملة، وتشوف إن الـ props بتتغيّر من فوق بس.`,
+          out: R`كارت خدمة واحد معروض ٤ مرات ببيانات مختلفة، وساعة بتتحدّث كل ثانية والابن مش عارف مين بيحدّثها.`,
+          pre: [{ to: "react/JSX", why: R`الأقواس [[{ }]] و [[{{ }}]] من هناك` }, { to: "js/object destructuring و spread", why: R`الـ props بتتقري بيها، وبتتعدّى بـ [[...]]` }, { to: "js/default و rest و spread", why: R`القيمة الافتراضية و [[...rest]] في الـ parameters` }],
+          desc: R`الـ props هي مدخلات الـ component، زي arguments الدالة: الأب بيبعتها كـ attributes، والابن بيستلمها في object واحد وبيعمله destructuring.
+
+الـ props للقراية بس، والابن ميعدّلش فيها أبدًا. لما القيمة تتغير، الأب هو اللي بيبعت props جديدة. ولو الـ component محتاج يغيّر حاجة بنفسه، دي state (درس «useState»). والقيم الافتراضية بتتكتب في الـ destructuring نفسه.`,
+          example: R`type ButtonProps = {
+  label: string
+  variant?: 'primary' | 'ghost'
+  onClick: () => void
+}
+function Button({ label, variant = 'primary', onClick }: ButtonProps) {
+  return <button className={$__btbtn btn-$__{variant}$__bt} onClick={onClick}>{label}</button>
+}
+export default function App() {
+  return <Button label="Save" onClick={() => alert('saved')} />
+}`,
+          try: R`في مشروعك استخدم [[Button]] تلات مرات بـ labels مختلفة وواحد منهم [[variant="ghost"]]. بعدين اكتب [[variant="red"]]، وقبل ما تشوف قول: الصفحة هتقع ولا المحرر بس اللي هيزعل؟`,
+          flag: "script",
+          deep: {
+            why: R`نفس الزرار بيظهر في عشرين مكان بكلام وتصرف مختلف. بدل ما تنسخه عشرين مرة، بتعمله مرة واحدة والفرق يجي من الـ props. والبيانات بتنزل في اتجاه واحد (من الأب للابن)، فلما قيمة تطلع غلط بتعرف تدوّر عليها فين.`,
+            how: R`[[<Button label="Save" onClick={fn} />]] بيتحوّل لـ object فيه [[props: { label: 'Save', onClick: fn }]]، و React بتنادي [[Button(props)]] وقت الرسم. النص بيتكتب بين علامات تنصيص، وأي حاجة تانية (رقم، أو دالة، أو object) بين [[{ }]]. و [[<Button disabled />]] من غير قيمة معناها [[disabled={true}]].
+
+لما الأب يترسم من جديد، أولاده بيترسموا وبيستلموا props object جديد، حتى لو القيم نفسها. ده عادي ورخيص غالبًا، وفيه طرق تمنعه لو لزم (درس «إمتى بيعيد الرسم» ودرس «React.memo»).
+
+في وضع التطوير React بتعمل freeze للـ props object، فلو حاولت [[props.label = 'x']] هيرمي error. ده مقصود: الـ component لازم يعامل الـ props كقيمة ثابتة.`,
+            when: R`أي بيانات الـ component محتاجها ومش هو صاحبها: النص، والبيانات اللي هيعرضها، والدوال اللي هينادي عليها لما حاجة تحصل (callbacks).`,
+            mistakes: R`تعدّل prop جوه الابن. وتنسى القوسين [[{ }]] في [[function Button({ label })]]: [[function Button(label)]] بتاخد الـ object كله في [[label]]، و React بتقول [[Objects are not valid as a React child]]. وتعتمد على القيمة الافتراضية مع [[null]] جاية من السيرفر: مبتشتغلش. وتعدّي [[{...props}]] لعنصر HTML ومعاها حاجة بتاعتك، فيطلع [[React does not recognize the ... prop]]. وفي TypeScript تنسى [[?]] للـ prop الاختيارية، فكل اللي بيستخدم الـ component يضطر يبعتها.`
+          },
+          teach: R`## المشكلة: تلات كروت، ونفس الكلام
+
+في مشروع الدرس الأول كان عندنا [[<ClinicCard />]] مرتين، والاتنين «عيادة النخيل»، لأن الاسم مكتوب جوه الـ component. محتاج نفس الكارت باسم وسعر مختلف كل مرة. اعمل الاسم **مدخل** زي أي دالة:
+
+~~~react 260 كارت واحد، تلات خدمات App.tsx
+import './App.css';
+
+function ServiceCard({ name, price }: { name: string; price: number }) {
+  return (
+    <article className="service">
+      <h3>{name}</h3>
+      <p>{price} جنيه</p>
+    </article>
+  );
+}
+
+export default function App() {
+  return (
+    <main className="grid">
+      <ServiceCard name="كشف" price={300} />
+      <ServiceCard name="تنضيف أسنان" price={450} />
+      <ServiceCard name="متابعة" price={100} />
+    </main>
+  );
+}
+//// App.css
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.service { border: 1px solid #cdd9d6; border-radius: 12px; padding: 12px; }
+.service h3 { margin: 0 0 6px; font-size: 17px; }
+.service p { margin: 0; color: #0b5c53; }
+~~~
+
+زوّد خدمة رابعة في «عدّل وجرّب»: سطر واحد.
+
+انت بتستخدم props من أول يوم من غير ما تاخد بالك: [[src]] و [[alt]] و [[className]] و [[width]] في [[<img>]] كلها props. الفرق إن عناصر HTML ليها أسامي محددة من معيار HTML، و **الـ components بتاعتك انت اللي بتختار أساميها**.
+
+---
+
+## ١. الخطوتين: الأب يبعت، والابن يستلم
+
+### الأب بيبعت
+
+~~~tsx
+<ServiceCard name="كشف" price={300} doctor={{ name: 'د. سلمى', years: 12 }} />
+~~~
+
+النص بين علامات تنصيص، وأي حاجة تانية بين [[{ }]]: رقم، أو object (القوسين الاتنين من درس «JSX»)، أو array، أو دالة. وكلمة لوحدها زي [[<ServiceCard featured />]] معناها [[featured={true}]].
+
+### الابن بيستلم object واحد
+
+React بتنادي [[ServiceCard(props)]]، و [[props]] ده object فيه كل الـ attributes. الشكلين دول نفس الحاجة بالظبط:
+
+~~~tsx
+function ServiceCard(props: { name: string; price: number }) {
+  return <h3>{props.name}: {props.price}</h3>
+}
+
+function ServiceCard({ name, price }: { name: string; price: number }) {
+  return <h3>{name}: {price}</h3>
+}
+~~~
+
+التاني هو اللي هتشوفه في كل حتة: destructuring بيطلّع كل خانة في متغير باسمها. ركّز في القوسين [[{ }]] جوه [[( )]]. من غيرهم [[function ServiceCard(name)]] هياخد الـ object كله في متغير اسمه [[name]].
+
+والأب والابن بقوا مستقلين: تغيّر السعر في الأب من غير ما تفتح ملف الكارت، وتغيّر شكل الكارت من غير ما تعرف مين بيستخدمه.
+
+> **النوع بيتقري إزاي؟** [[: { name: string; price: number }]] بعد القوس معناها «الـ object ده فيه [[name]] نص و [[price]] رقم». ده TypeScript: لو الأب نسي [[price]] أو كتبه نص، المحرر هيعلّم عليه. وبيتشال كله وقت الـ build، المتصفح عمره ما بيشوفه. ولما يطول بنكتبه لوحده فوق باسم، زي [[type ButtonProps = {...}]] في المثال.
+
+---
+
+## ٢. القيمة الافتراضية، والـ [[null]] اللي بيعدّي منها
+
+~~~tsx
+function ServiceCard({ name, price = 100 }: Props)
+~~~
+
+[[price = 100]] معناها «لو مجاش سعر، خليه 100». **توقّع:** الأربع سطور دول، كل واحد هيعرض كام؟
+
+~~~react 200 قبل ما تبص على النتيجة، اكتب ٤ أرقام App.tsx
+type Props = { name: string; price?: number | null };
+
+function Service({ name, price = 100 }: Props) {
+  return <p>{name}: {price} جنيه</p>;
+}
+
+export default function App() {
+  return (
+    <main>
+      <Service name="مبعتناش سعر" />
+      <Service name="بعتنا undefined" price={undefined} />
+      <Service name="بعتنا صفر" price={0} />
+      <Service name="بعتنا null" price={null} />
+    </main>
+  );
+}
+~~~
+
+~~~text الناتج
+مبعتناش سعر: 100 جنيه
+بعتنا undefined: 100 جنيه
+بعتنا صفر: 0 جنيه
+بعتنا null:  جنيه
+~~~
+
+الافتراضي بيشتغل مع **الناقص و [[undefined]] بس**. [[0]] قيمة حقيقية فبتفضل، و [[null]] كمان بتفضل، وبتظهر فاضية. ودي بتوجع لأن قواعد البيانات بترجّع [[null]] للخانة الفاضية. لو عايز تمسك الاتنين: [[{price ?? 'بيتحدد بعد الكشف'}]] جوه الـ JSX. ([[??]] يعني: لو الشمال [[null]] أو [[undefined]] خد اليمين.)
+
+و [[price?: number | null]]: الـ [[?]] معناها اختياري، والخط الرأسي معناه «أو».
+
+---
+
+## ٣. الـ props بتتغيّر مع الوقت، بس من فوق
+
+الابن ده بيعرض وقت. مفيش جواه أي حاجة بتحسب وقت ولا بتستنى:
+
+~~~react 230 بص على الـ Console كل ثانية main.tsx
+import { createRoot } from 'react-dom/client';
+
+let lastProps: object | null = null;
+
+function Clock(props: { time: string; color: string }) {
+  console.log('time =', props.time, '| نفس الـ object؟', props === lastProps);
+  lastProps = props;   // للتجربة بس: متغيّرش متغيرات برّه الـ component في كودك
+  return <h2 style={{ color: props.color }}>{props.time}</h2>;
+}
+
+const root = createRoot(document.getElementById('root')!);
+function draw() {
+  const now = new Date().toLocaleTimeString('ar-EG');
+  root.render(<Clock time={now} color="teal" />);
+}
+draw();
+const timer = setInterval(draw, 1000);
+setTimeout(() => clearInterval(timer), 5000);   // كفاية ٥ ثواني
+~~~
+
+كل سطر في الـ Console فيه وقت جديد، و [[نفس الـ object؟ false]] كل مرة. يعني الـ props **لقطة**: كل رسمة ليها object جديد بقيمه، والقديم بيترمي. الابن مش «بيتحدّث»، ده بيتنادى تاني بمدخلات تانية.
+
+(التلات سطور بتوع [[setInterval]] بيلعبوا دور الأب اللي بيغيّر. في الوحدة الجاية الأب هيبقى component عنده state.)
+
+### طب لو الابن غيّرها بنفسه؟
+
+~~~react 170 App.tsx
+function Service(props: { name: string }) {
+  props.name = 'مجاني';
+  return <p>{props.name}</p>;
+}
+
+export default function App() {
+  return <Service name="كشف" />;
+}
+~~~
+
+~~~text الـ Console
+Uncaught TypeError: Cannot assign to read only property 'name' of object '#<Object>'
+~~~
+
+والصفحة كلها بتختفي. React قافلة الـ object ([[Object.isFrozen(props)]] رجّعت [[true]] عندنا في التطوير). القفل ده في التطوير بس: بنينا نسخة إنتاج من نفس الملف وعرضت «مجاني» من غير أي رسالة. فمتعتمدش عليه، و ESLint بيمسكها قبل كده ([[react-hooks/immutability]]). وليه القاعدة؟ لو الابن غيّر قيمة الأب باعتها، الأب فاكر حاجة والشاشة فيها حاجة تانية.
+
+محتاج تحسب حاجة من الـ prop؟ متغير جديد: [[const label = name.trim()]]. محتاج قيمة المستخدم بيغيّرها؟ دي state.
+
+---
+
+## ٤. تعدّي الـ props بالجملة: [[{...props}]]
+
+أحيانًا component بيلف واحد تاني وبيعدّيله كل اللي جاله:
+
+~~~tsx بالاسم
+function FeaturedService({ name, price, minutes }: ServiceProps) {
+  return <div className="featured"><ServiceCard name={name} price={price} minutes={minutes} /></div>
+}
+~~~
+
+~~~tsx بالـ spread
+function FeaturedService(props: ServiceProps) {
+  return <div className="featured"><ServiceCard {...props} /></div>
+}
+~~~
+
+[[{...props}]] معناها «حط كل خانات الـ object ده كـ attributes». التانية أقصر، والأولى أوضح: بتقول إيه اللي بيعدّي. وثائق React بتقول استخدمها بحساب: لو لقيتها في كل component تاني، غالبًا محتاج تقسّم بطريقة تانية وتبعت JSX في [[children]] (الدرس الجاي).
+
+### الفخ: تعدّيها لعنصر HTML
+
+~~~react 150 اقرا الـ Console وصلّحها App.tsx
+type Props = { featured: boolean; title: string };
+
+function Badge(props: Props) {
+  return <span {...props}>{props.featured ? 'الأكتر طلبًا' : 'خدمة'}</span>;
+}
+
+export default function App() {
+  return <Badge featured={true} title="حجزها ٤٠ واحد الأسبوع ده" />;
+}
+~~~
+
+~~~text الـ Console (المهم منه)
+Received $__bttrue$__bt for a non-boolean attribute $__btfeatured$__bt.
+~~~
+
+[[title]] خاصية HTML سليمة، بس [[featured]] بتاعتك انت والـ [[<span>]] ميعرفهاش. خد اللي يخصك، وعدّي الباقي:
+
+~~~tsx
+function Badge({ featured, ...rest }: Props) {
+  return <span {...rest}>{featured ? 'الأكتر طلبًا' : 'خدمة'}</span>
+}
+~~~
+
+[[...rest]] بيلم كل اللي متاخدش بالاسم، يعني [[title]] هنا.
+
+---
+
+## ٥. المثال: زرار بدالة جاية من الأب
+
+~~~react 150 App.tsx
+type ButtonProps = {
+  label: string;
+  variant?: 'primary' | 'ghost';
+  onClick: () => void;
+};
+
+function Button({ label, variant = 'primary', onClick }: ButtonProps) {
+  return <button className={$__btbtn btn-$__{variant}$__bt} onClick={onClick}>{label}</button>;
+}
+
+export default function App() {
+  return <Button label="Save" onClick={() => alert('saved')} />;
+}
+~~~
+
+(جوه الدرس [[alert]] بيتكتب في الـ Console بدل ما يفتح شباك.)
+
+| السطر | معناه |
+|---|---|
+| [[label: string]] | نص، و**إجباري**: لو الأب نسيه TypeScript يعترض |
+| [[variant?:]] | [[?]] معناها اختياري |
+| [['primary']] والخط الرأسي و [['ghost']] | القيمة لازم تبقى واحدة من النصين دول بالظبط، مش أي string (اسمه union) |
+| [[onClick: () => void]] | دالة مبتاخدش حاجة ([[()]]) ومبترجّعش حاجة مهمة ([[void]]) |
+
+- [[$__btbtn btn-$__{variant}$__bt]] ده template literal: [[$__{variant}]] بتتبدّل بقيمة المتغير، فيطلع [[btn btn-primary]].
+- [[onClick={onClick}]]: الشمال الـ event بتاع عنصر [[<button>]]، واليمين الدالة اللي الأب بعتها. الابن مش عارف الدالة بتعمل إيه، ومش محتاج. ده الطريق اللي الابن بيبلّغ بيه الأب: البيانات بتنزل props، والأخبار بتطلع بنداء دالة. (التفاصيل في درس «events».)
+- [[onClick={() => alert('saved')}]] دالة بتتنادى **وقت الضغط**. لو كتبت [[onClick={alert('saved')}]] الـ alert هيطلع وقت الرسم.
+
+### اللي بيحصل مع [[variant="red"]]
+
+~~~text tsc
+error TS2322: Type '"red"' is not assignable to type '"primary" | "ghost" | undefined'.
+~~~
+
+المسموح [[primary]] أو [[ghost]] أو [[undefined]] (الأخيرة جت من [[?]]). والصفحة نفسها شغالة والزرار طالع بـ [[btn btn-red]] من غير شكل، لأن Vite في التطوير بيشيل الأنواع من غير ما يفحصها. [[npm run build]] هو اللي بيقع.
+
+---
+
+## الخلاصة
+
+| الحاجة | معناها |
+|---|---|
+| [[<Button label="Save" />]] | الأب بيبعت، والنص بين علامات تنصيص |
+| [[price={300}]] | أي حاجة غير النص بين [[{ }]] |
+| [[function Button({ label })]] | الابن بيستلم object ويعمل destructuring |
+| [[variant = 'primary']] | قيمة للناقص و [[undefined]] بس، مش [[null]] ولا [[0]] |
+| [[{...rest}]] | عدّي الباقي، بعد ما تاخد اللي يخصك |
+| الـ props | لقطة للقراية بس. اللي يغيّرها هو الأب |`,
+          lines: [
+            R`بيعرّف شكل الـ props اللي [[Button]] بيقبلها. فايدته إن أي حد يستخدم الزرار غلط (ينسى label أو يبعت variant مش موجود) المحرر يعلّم عليه على طول.`,
+            R`نص الزرار، وإجباري لأن مفيش [[?]] بعد اسمه، فـ [[<Button />]] من غير label هيبقى خطأ في TypeScript.`,
+            R`شكل الزرار. الـ [[?]] معناها اختياري، والنوع بيحصر القيم في [['primary']] أو [['ghost']] بس، فلو حد كتب [['danger']] هيتعلّم عليه بدل ما يطلع زرار من غير تنسيق.`,
+            R`prop من نوع دالة: الأب بيبعتها، والزرار بيناديها لما يتداس. ده الطريق اللي الابن يبلّغ بيه الأب بحاجة، لأن الـ props بتنزل من الأب للابن بس.`,
+            R`قفلة الـ type.`,
+            R`بيطلّع الـ props التلاتة بـ destructuring، و [[variant = 'primary']] قيمة افتراضية بتتستخدم لو الأب مبعتش variant (أو بعت [[undefined]]). والـ [[: ButtonProps]] بتربط الـ props بالشكل اللي فوق.`,
+            R`الكلاس بيتبني بـ template literal، فيطلع [[btn btn-primary]] أو [[btn btn-ghost]] حسب الـ prop. [[onClick={onClick}]] بيدّي الزرار الدالة نفسها من غير ما يناديها، و [[{label}]] بيحط النص جوه الزرار.`,
+            R`قفلة الـ component [[Button]].`,
+            R`الأب: الـ component اللي بيستخدم [[Button]] وبيقرر هيبعتله إيه.`,
+            R`النص الثابت بيتبعت بين علامات تنصيص ([[label="Save"]])، وأي قيمة JavaScript زي الدالة بتتبعت بين [[{ }]]. مبعتناش variant، فهيبقى [[primary]]. ولو كتبت [[onClick={alert('saved')}]] من غير [[() =>]] الـ alert هيطلع وقت الرسم مش وقت الضغط.`,
+            R`قفلة [[App]].`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**ابني:** خلّي [[DoctorCard]] ياخد [[name]] و [[specialty]] و [[years]]، واعرضه للتلات دكاترة دول: د. سلمى (أسنان، ١٢ سنة)، د. كريم (علاج طبيعي، ٧ سنين)، د. هبة (جلدية، سنة ٢٠). السنين رقم مش نص. (من قسم ١)`,
+              done: R`تلات كروت مختلفة من component واحد.`,
+              work: { react: true, h: 260, file: "App.jsx",
+                start: R`function DoctorCard() {
+  return (
+    <article>
+      <h3>الاسم</h3>
+      <p>التخصص، خبرة ؟ سنة</p>
+    </article>
+  );
+}
+
+export default function App() {
+  return (
+    <main>
+      <DoctorCard />
+    </main>
+  );
+}`,
+                checks: [
+                  { say: R`[[DoctorCard]] اترسم ٣ مرات`, run: R`return renders('DoctorCard') === 3` },
+                  { say: R`التلات أسامي بالترتيب`, run: R`return $$('article h3').map(h => h.textContent.trim()).join('|') === 'د. سلمى|د. كريم|د. هبة'` },
+                  { say: R`التخصص والسنين جنب كل اسم`, run: R`const p = $$('article p').map(x => x.textContent); return p.length === 3 && /أسنان/.test(p[0]) && /12/.test(p[0]) && /طبيعي/.test(p[1]) && /7/.test(p[1]) && /جلدية/.test(p[2]) && /20/.test(p[2])` },
+                  { say: R`السنين اتبعتت رقم بين أقواس`, run: R`return (src.match(/years=\{\s*\d+\s*\}/g) || []).length === 3` }
+                ] },
+              sol: R`~~~react 260 App.jsx
+function DoctorCard({ name, specialty, years }) {
+  return (
+    <article>
+      <h3>{name}</h3>
+      <p>{specialty}، خبرة {years} سنة</p>
+    </article>
+  );
+}
+
+export default function App() {
+  return (
+    <main>
+      <DoctorCard name="د. سلمى" specialty="أسنان" years={12} />
+      <DoctorCard name="د. كريم" specialty="علاج طبيعي" years={7} />
+      <DoctorCard name="د. هبة" specialty="جلدية" years={20} />
+    </main>
+  );
+}
+~~~
+
+- [[years={12}]] رقم، و [[years="12"]] نص. الشكل واحد هنا، بس لو حبيت بعدين تعمل [[years + 1]] النص هيديك [[121]].
+- **الغلطة الشائعة:** [[function DoctorCard(name, specialty, years)]] من غير [[{ }]]. الـ component بياخد parameter **واحد**، فـ [[name]] هيبقى الـ object كله والصفحة هتقع.` },
+            { lvl: "تطبيق", t: R`**صلّح:** السيرفر بيبعت [[null]] للخدمة اللي سعرها لسه متحددش. الكارت التالت طالع «السعر: جنيه» والرابع «السعر: 0 جنيه». المطلوب: [[null]] والناقص يعرضوا «بيتحدد بعد الكشف»، والصفر يعرض «مجاني». (من قسم ٢)`,
+              done: R`الأربع كروت: ٣٠٠ جنيه، بيتحدد بعد الكشف، بيتحدد بعد الكشف، مجاني.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`function Service({ name, price = 'بيتحدد بعد الكشف' }) {
+  return <p>{name}، السعر: {price} جنيه</p>;
+}
+
+export default function App() {
+  return (
+    <main>
+      <Service name="كشف" price={300} />
+      <Service name="تقويم" />
+      <Service name="زراعة" price={null} />
+      <Service name="استشارة أونلاين" price={0} />
+    </main>
+  );
+}`,
+                checks: [
+                  { say: R`الكشف ٣٠٠ جنيه`, run: R`return /300 جنيه/.test($$('p')[0].textContent)` },
+                  { say: R`التقويم (ناقص) «بيتحدد بعد الكشف» من غير كلمة «جنيه»`, run: R`const t = $$('p')[1].textContent; return t.includes('بيتحدد بعد الكشف') && !t.includes('جنيه')` },
+                  { say: R`الزراعة ([[null]]) زيها`, run: R`const t = $$('p')[2].textContent; return t.includes('بيتحدد بعد الكشف') && !t.includes('جنيه')` },
+                  { say: R`الصفر بقى «مجاني»`, run: R`const t = $$('p')[3].textContent; return t.includes('مجاني') && !t.includes('0')` },
+                  { say: R`[[App]] متغيّرتش: لسه بتبعت [[null]] و [[0]]`, run: R`return /price=\{null\}/.test(src) && /price=\{0\}/.test(src)` }
+                ] },
+              sol: R`~~~react 230 App.jsx
+function priceText(price) {
+  if (price === null || price === undefined) return 'بيتحدد بعد الكشف';
+  if (price === 0) return 'مجاني';
+  return price + ' جنيه';
+}
+
+function Service({ name, price }) {
+  return <p>{name}، السعر: {priceText(price)}</p>;
+}
+
+export default function App() {
+  return (
+    <main>
+      <Service name="كشف" price={300} />
+      <Service name="تقويم" />
+      <Service name="زراعة" price={null} />
+      <Service name="استشارة أونلاين" price={0} />
+    </main>
+  );
+}
+~~~
+
+- القيمة الافتراضية اتشالت: كانت بتمسك الناقص بس، والـ [[null]] بيعدّي من جنبها.
+- **الحل القصير اللي بيقع:** [[{price || 'بيتحدد بعد الكشف'}]]. الصفر عند [[||]] زي [[null]]، فالاستشارة المجانية هتطلع «بيتحدد بعد الكشف». [[??]] بيفرّق بينهم، بس لسه محتاج حالة «مجاني».
+- دالة صغيرة برّه الـ component أوضح من ٣ شروط جوه الـ JSX، وتقدر تختبرها لوحدها.` },
+            { lvl: "تطبيق", t: R`**صلّح التحذير:** [[Chip]] بيعدّي كل حاجة لـ [[<span>]]، فالـ Console أحمر. صلّحها بحيث [[tone]] تختار الـ class، وأي خاصية HTML تانية ([[title]] و [[id]]) تفضل واصلة لوحدها من غير ما تكتبها بالاسم. (من قسم ٤)`,
+              done: R`الـ Console فاضي، و [[title]] و [[id]] واصلين للـ span، والـ class صح.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import './App.css';
+
+function Chip(props) {
+  return <span {...props}>{props.text}</span>;
+}
+
+export default function App() {
+  return (
+    <p>
+      <Chip text="مفتوح" tone="green" isLive={true} id="open" title="لحد ١٠ مساءً" />{' '}
+      <Chip text="زحمة" tone="red" isLive={false} id="busy" title="قدّامك ٩" />
+    </p>
+  );
+}
+//// App.css
+.chip { padding: 2px 12px; border-radius: 99px; }
+.green { background: #dff3ee; }
+.red { background: #fbe1dd; }`,
+                checks: [
+                  { say: R`الكلام ظاهر، والاتنين واخدين class اسمها [[chip]]`, run: R`return $$('span.chip').map(s => s.textContent.trim()).join() === 'مفتوح,زحمة'` },
+                  { say: R`الأول [[green]] والتاني [[red]]`, run: R`return !!$('span#open.green') && !!$('span#busy.red')` },
+                  { say: R`الـ [[title]] واصل للاتنين`, run: R`return $('#open').title === 'لحد ١٠ مساءً' && $('#busy').title === 'قدّامك ٩'` },
+                  { say: R`مفيش [[tone]] ولا [[text]] على الـ HTML`, run: R`return !$('span[tone]') && !$('span[text]')` },
+                  { say: R`الـ Console فاضي، و [[title]] مش مكتوبة بالاسم جوه [[Chip]]`, run: R`return logs('error').length === 0 && !/title=\{/.test(src)` }
+                ] },
+              sol: R`~~~react 150 App.jsx
+import './App.css';
+
+function Chip({ text, tone, isLive, ...rest }) {
+  return <span className={'chip ' + tone} data-live={isLive} {...rest}>{text}</span>;
+}
+
+export default function App() {
+  return (
+    <p>
+      <Chip text="مفتوح" tone="green" isLive={true} id="open" title="لحد ١٠ مساءً" />{' '}
+      <Chip text="زحمة" tone="red" isLive={false} id="busy" title="قدّامك ٩" />
+    </p>
+  );
+}
+//// App.css
+.chip { padding: 2px 12px; border-radius: 99px; }
+.green { background: #dff3ee; }
+.red { background: #fbe1dd; }
+~~~
+
+- ٣ خانات بتاعتنا اتاخدت بالاسم، و [[...rest]] فيها [[id]] و [[title]] بس.
+- [[isLive]] لو محتاجها على العنصر (لاختبار مثلًا) بتبقى [[data-live]]. ولو مش محتاجها، خدها ومتستخدمهاش.
+- **اللي بيعدّي بالعين:** [[tone]] و [[text]] كلمات بحروف صغيرة، فـ React مطلّعتش عليهم تحذير وحطتهم في الـ HTML. التحذير جه على [[isLive]] بس. يعني «الـ Console فاضي» لوحده مش كفاية.
+- مكان [[{...rest}]] مهم: لو جه بعد [[className]] والأب بعت [[className]]، بتاع الأب هيكسب.` },
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** كل سطر، الابن هيستلم إيه بالظبط (القيمة ونوعها)؟ (من قسم ١ و ٢)
+
+~~~jsx
+<Box a="5" />
+<Box a={5} />
+<Box a />
+<Box a={{ x: 1 }} />
+<Box a={undefined} />        // جوه الابن: function Box({ a = 'فاضي' })
+<Box {...{ a: 1 }} a={2} />
+~~~`,
+              done: R`٦ إجابات قبل التشغيل، وعرفت الأخير ليه ٢ مش ١.`,
+              sol: R`~~~react 120 App.jsx
+function Box({ a = 'فاضي' }) {
+  console.log(typeof a, JSON.stringify(a));
+  return null;
+}
+
+export default function App() {
+  return (
+    <>
+      <Box a="5" />
+      <Box a={5} />
+      <Box a />
+      <Box a={{ x: 1 }} />
+      <Box a={undefined} />
+      <Box {...{ a: 1 }} a={2} />
+    </>
+  );
+}
+~~~
+
+~~~text الـ Console
+string "5"
+number 5
+boolean true
+object {"x":1}
+string "فاضي"
+number 2
+~~~
+
+- الأول والتاني شكلهم واحد على الشاشة، ونوعين مختلفين.
+- الأخير: الـ attributes بتتكتب في object بالترتيب من الشمال لليمين، واللي بعد بيكتب فوق اللي قبل. لو قلبتهم ([[a={2} {...{ a: 1 }}]]) الناتج 1.` },
+            { lvl: "تحدي", t: R`**مين المفروض يغيّرها؟** الكود ده بيزوّد عدد المستنيين جوه الابن. شغّله واقرا الـ error، وصلّحه من غير ما الابن يكتب في الـ prop: الابن يعرض «قدّامك س»، واللي هو عدد المستنيين **ناقص انت**. (من قسم ٣)`,
+              done: R`الصفحة ظاهرة، والرقم صح مع ٥ ومع ١ (اللي يعرض «دورك دلوقتي»)، و ESLint مش هيزعل.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`function Queue(props) {
+  props.waiting = props.waiting - 1;
+  return <p>قدّامك {props.waiting}</p>;
+}
+
+export default function App() {
+  return (
+    <main>
+      <Queue waiting={5} />
+      <Queue waiting={1} />
+    </main>
+  );
+}`,
+                checks: [
+                  { say: R`الأول «قدّامك 4»`, run: R`return !!$('main p') && /قدّامك 4/.test($$('main p')[0].textContent)` },
+                  { say: R`التاني «دورك دلوقتي»`, run: R`return $$('main p').length === 2 && $$('main p')[1].textContent.includes('دورك دلوقتي')` },
+                  { say: R`الابن مبيكتبش في الـ prop`, run: R`return !/\bwaiting\s*(=[^=>{]|-=|--)|--\s*(props\.)?waiting/.test(src.replace(/waiting=\{/g, ''))` },
+                  { say: R`الأب لسه بيبعت ٥ و ١`, run: R`return /waiting=\{5\}/.test(src) && /waiting=\{1\}/.test(src)` }
+                ] },
+              sol: R`~~~react 150 App.jsx
+function Queue({ waiting }) {
+  const ahead = waiting - 1;
+  return <p>{ahead > 0 ? 'قدّامك ' + ahead : 'دورك دلوقتي'}</p>;
+}
+
+export default function App() {
+  return (
+    <main>
+      <Queue waiting={5} />
+      <Queue waiting={1} />
+    </main>
+  );
+}
+~~~
+
+- [[ahead]] متغير **جديد** محسوب من الـ prop. الـ prop نفسها زي ما الأب بعتها.
+- **الحل اللي شكله شغال وهو غلط:** [[function Queue({ waiting }) { waiting = waiting - 1; ... }]]. ده مش بيكتب في الـ object فمفيش error، والرقم بيطلع صح. بس اللي هيقرا الدالة بعدك هيلاقي [[waiting]] معناها اتنين مختلفين في نفس المكان، والشرط التالت بيمسكها.
+- وفي الحقيقة، لما واحد يخلّص، اللي بيقلّل الرقم هو **الأب** (أو السيرفر) ويبعت props جديدة.` }
+          ],
+          sol: R`التلات زراير بيظهروا بالـ labels بتاعتهم. اللي بعتله [[variant="ghost"]] الـ class بتاعه [[btn btn-ghost]]، والباقيين [[btn btn-primary]] لأن الـ default في الـ destructuring اشتغل.
+
+مع [[variant="red"]] الصفحة **بتفضل شغالة** والزرار بياخد [[btn-red]]، والمحرر بيقول: [[Type '"red"' is not assignable to type '"primary" | "ghost" | undefined']]. Vite مبيعملش type check في التطوير، لكن [[npm run build]] هيقع بنفس الـ error. دي فايدة الـ union: الغلطة تتمسك قبل ما توصل للمستخدم.`,
+          solCode: R`export default function App() {
+  return (
+    <>
+      <Button label="Save" onClick={() => alert('saved')} />
+      <Button label="Cancel" variant="ghost" onClick={() => alert('cancel')} />
+      <Button label="Delete" onClick={() => alert('deleted')} />
+    </>
+  )
+}`,
+          ref: [{ t: "React: Passing Props to a Component", url: "https://react.dev/learn/passing-props-to-a-component" }, { t: "React: Unknown Prop Warning", url: "https://react.dev/warnings/unknown-prop" }, { t: "React: react-hooks/immutability", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/immutability" }]
+        },
+        {
+          cmd: "children",
+          title: "component يلف حوالين أي محتوى (composition)",
+          learn: R`تعمل إطار (كارت، أو قسم، أو نافذة) يقبل أي محتوى جواه، وتعرف [[children]] بيوصل شكله إيه في كل حالة، وتستخدم Fragment في كل الأماكن اللي بتقبل حاجة واحدة.`,
+          out: R`كارت واحد جواه جدول مرة وفورم مرة، وصف جدول سليم من غير [[<div>]] بيكسره.`,
+          pre: [{ to: "react/props", why: R`[[children]] prop زي أي prop، بس بتوصل بطريقة تانية` }, { to: "react/JSX", why: R`الـ Fragment ظهر هناك أول مرة` }],
+          desc: R`[[children]] prop خاصة: أي حاجة تكتبها بين فتحة الـ component وقفلته بتوصله فيها. كده تعمل Card أو Modal أو Layout يلف أي محتوى من غير ما يعرف هو إيه.
+
+ودي أساس الـ composition: بدل component واحد ضخم بياخد عشرين prop، بتركّب components صغيرة جوه بعض. ولو محتاج أكتر من «فتحة»، ابعت JSX في props عادية زي [[actions]] أو [[sidebar]].
+
+ولما تحتاج تبعت أو ترجّع كذا عنصر في مكان بيقبل واحد، لفّهم في Fragment: [[<>...</>]].`,
+          example: R`import type { ReactNode } from 'react'
+
+function Card({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="card">
+      <header>{title} {actions}</header>
+      <div className="card-body">{children}</div>
+    </section>
+  )
+}
+export default function Orders() {
+  return <Card title="Orders" actions={<button>Export</button>}><p>No orders yet.</p></Card>
+}`,
+          try: R`استخدم نفس Card مرتين: مرة جواه جدول، ومرة جواه فورم. وجرّب تبعت [[actions]] فيها زرارين جوه Fragment، وبعدين ابعتهم في array ([[ [<button/>, <button/>] ]]) وشوف الفرق في الـ Console.`,
+          flag: "script",
+          deep: {
+            why: R`من غير composition بتلاقي نفسك بتعدّي بيانات على components مبتستخدمهاش عشان توصل لحفيد تحت (prop drilling)، أو بتعمل component واحد بياخد [[showHeader]] و [[headerColor]] و [[showFooter]] و... لحد ما يبقى مستحيل يتفهم.`,
+            how: R`الـ JSX اللي بين الفتحة والقفلة بيتحط في [[props.children]]: ممكن يبقى نص، أو عنصر واحد، أو array عناصر، أو ميبقاش موجود. والنوع المناسب في TypeScript هو [[ReactNode]]، وبيقبل أي حاجة React تعرف ترسمها.
+
+الـ composition بيحل الـ prop drilling قبل ما تفكر في context: بدل ما [[Layout]] ياخد [[user]] ويعدّيه لـ [[Sidebar]] اللي يعدّيه لـ [[Avatar]]، الصفحة نفسها تكتب [[<Layout sidebar={<Avatar user={user} />}>]]. كده Layout عمره ما لمس user.
+
+وفيه فايدة أداء كمان: العناصر اللي في [[children]] الأب هو اللي عملها. فلو Card عنده state وعمل render، الـ children مبيعملوش render تاني طول ما الأب اللي فوق مغيّرهاش، لأنها نفس الـ objects (هتقيسها في درس «إمتى بيعيد الرسم»).
+
+وخد بالك من الفرق بين [[icon={Star}]] (بتبعت الـ component نفسه، والابن يرسمه [[<Icon />]]) و [[icon={<Star />}]] (بتبعت عنصر جاهز). الاتنين صح بس لازم تعرف بتعمل أنهي.`,
+            when: R`Layouts، و Cards، و Modals، و Providers (components بتلف التطبيق كله وتديله حاجة، هتقابلهم بعدين)، وأي component شغلته «يلف» أو «يرتّب» محتوى.`,
+            mistakes: R`تكتب [[children.map(...)]]: بتشتغل مع ٣ أولاد وبتقع مع واحد، لأن ساعتها مش array. وتستخدم [[React.Children.map]] و [[cloneElement]] عشان تعدّل الـ children من جوه: هش وبيبوظ لو حد لف الابن في div. وتلف صفوف جدول أو خلايا في [[<div>]] عشان الـ [[return]] ترضى، فتكسر الجدول: استخدم Fragment. وتلجأ لـ context أو store عام بدري، والمشكلة كانت محلولة بإنك تبعت JSX جاهز.`
+          },
+          teach: R`## المشكلة: الإطار واحد، واللي جواه بيتغيّر
+
+صفحة الفرع فيها ٣ أقسام: الخدمات، والمواعيد، والعنوان. كلهم نفس الإطار (خط، وعنوان، ومسافة)، وكل واحد جواه حاجة مختلفة خالص: كروت، وجدول، وفقرة. لو عملتها props هتكتب [[<Box title="..." text="..." table={...} />]] وكل قسم جديد prop جديدة. الحل إن الإطار **ميعرفش** هو لافف حوالين إيه:
+
+~~~react 330 نفس الإطار، ومحتوى مختلف App.tsx
+import type { ReactNode } from 'react';
+import './App.css';
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="section">
+      <h3>{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+export default function App() {
+  return (
+    <main>
+      <Section title="المواعيد">
+        <ul>
+          <li>السبت للأربع: ٩ لـ ٩</li>
+          <li>الخميس: ٩ لـ ٣</li>
+        </ul>
+      </Section>
+      <Section title="العنوان">
+        <p>المعادي، قدّام المكتبة. الدور التاني.</p>
+        <button>افتح الخريطة</button>
+      </Section>
+    </main>
+  );
+}
+//// App.css
+.section { border-inline-start: 4px solid #0b7a6f; padding: 4px 14px; margin-bottom: 16px; }
+.section h3 { margin: 0 0 6px; }
+.section ul { margin: 0; padding-inline-start: 20px; }
+~~~
+
+اللي بين [[<Section>]] و [[</Section>]] وصل لوحده في prop اسمها [[children]]. تخيّلها فتحة في الإطار، والأب بيملاها. و [[ReactNode]] نوع TypeScript معناه «أي حاجة React تعرف ترسمها»، و [[import type]] يعني بنستورد نوع بس، فالسطر بيتشال كله وقت الـ build.
+
+---
+
+## ١. [[Card]] من المثال: فتحتين
+
+~~~react 200 App.tsx
+import type { ReactNode } from 'react';
+
+function Card({ title, actions, children }: { title: string; actions?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="card">
+      <header>{title} {actions}</header>
+      <div className="card-body">{children}</div>
+    </section>
+  );
+}
+
+export default function Orders() {
+  return <Card title="Orders" actions={<button>Export</button>}><p>No orders yet.</p></Card>;
+}
+~~~
+
+| الاسم | جاي منين |
+|---|---|
+| [[title]] | attribute عادي: [[title="Orders"]] |
+| [[actions]] | attribute قيمته JSX: [[actions={<button>Export</button>}]]. اسم احنا اخترناه |
+| [[children]] | **مش attribute**: أي حاجة بين [[<Card>]] و [[</Card>]]. الاسم ده React محدداه |
+
+الـ [[<button>]] اتعمل في [[Orders]] واتبعت جاهز، و [[Card]] بس اختار مكانه. ولو [[actions]] مبعتتش بتبقى [[undefined]] ومبيترسمش حاجة، فمش محتاج [[if]].
+
+---
+
+## ٢. [[children]] شكله إيه؟ مش array على طول
+
+**توقّع:** ٥ استخدامات لنفس الـ component. في كل واحد [[children]] نوعها إيه؟
+
+~~~react 250 الإجابة في الـ Console App.tsx
+import type { ReactNode } from 'react';
+
+function Peek({ label, children }: { label: string; children?: ReactNode }) {
+  console.log(label, '→', Array.isArray(children) ? 'array فيها ' + children.length : typeof children);
+  return <div>{children}</div>;
+}
+
+export default function App() {
+  return (
+    <main>
+      <Peek label="ابن واحد"><p>كشف</p></Peek>
+      <Peek label="تلات أولاد"><p>كشف</p><p>متابعة</p><p>تنضيف</p></Peek>
+      <Peek label="نص">كلام بس</Peek>
+      <Peek label="من غير حاجة" />
+      <Peek label="نص وقيمة">قدّامك {3} مستنيين</Peek>
+    </main>
+  );
+}
+~~~
+
+~~~text الـ Console
+ابن واحد → object
+تلات أولاد → array فيها 3
+نص → string
+من غير حاجة → undefined
+نص وقيمة → array فيها 3
+~~~
+
+**ليه React مش بتعملها array كل مرة وتريّحنا؟** لو فيه ابن واحد، array حواليه تبقى object زيادة في الذاكرة مع كل عنصر في الصفحة. فوثائق React بتقولك: [[children]] «علبة مقفولة»، متعتمدش على شكلها. اعرضها [[{children}]] وخلاص.
+
+واللي بيقع: [[children.map(...)]]. شغالة وانت بتجرّب بـ ٣ كروت، وأول ما يبقى كارت واحد: [[children.map is not a function]]. لو لازم تعدّهم أو تلف كل واحد، فيه [[Children.count]] و [[Children.map]] من [[react]] بتتعامل مع كل الأشكال. بس هي نفسها حل قديم: غالبًا الأحسن تبعت array بيانات وترسمها انت (درس «key»)، أو تلف كل عنصر من الأب.
+
+> العدد بيعدّ اللي **الأب كتبه**، مش اللي هيظهر. [[<MoreRows />]] جوه children عنصر واحد حتى لو بيرجّع ١٠ صفوف.
+
+---
+
+## ٣. Fragment: لما المكان بيقبل حاجة واحدة
+
+### الصف اللي اتكسر
+
+صف جدول عايز خليتين من component. الـ [[return]] عايزة حاجة واحدة، فاللي بييجي على البال [[<div>]]:
+
+~~~react 200 الصف الأول بـ div والتاني بـ Fragment App.jsx
+import './App.css';
+
+function CellsInDiv() {
+  return <div><td>كشف</td><td>300</td></div>;
+}
+
+function CellsInFragment() {
+  return <><td>كشف</td><td>300</td></>;
+}
+
+export default function App() {
+  return (
+    <table>
+      <thead><tr><th>الخدمة</th><th>السعر بالجنيه</th></tr></thead>
+      <tbody>
+        <tr><CellsInDiv /></tr>
+        <tr><CellsInFragment /></tr>
+      </tbody>
+    </table>
+  );
+}
+//// App.css
+table { border-collapse: collapse; }
+th, td { border: 1px solid #9fb6b1; padding: 6px 18px; }
+~~~
+
+الصف الأول الخليتين ملزوقين تحت أول عمود، والـ Console بيقول [[In HTML, <div> cannot be a child of <tr>]] (وكمان [[<td> cannot be a child of <div>]]). والتاني كل خلية في عمودها. وده الفرق في الـ DOM:
+
+~~~text الـ DOM
+<tr><div><td>كشف</td><td>300</td></div></tr>
+<tr><td>كشف</td><td>300</td></tr>
+~~~
+
+الـ Fragment **مش بيسيب أثر**: كأن العناصر مكتوبة هناك على طول. ونفس الفايدة مع flex و grid: [[<div>]] زيادة بيبقى هو الابن بدل الكروت، والترتيب يبوظ.
+
+### في متغير، أو في prop
+
+الـ Fragment قيمة زي أي JSX، فينفع تحطه في متغير وتبعته:
+
+~~~react 190 App.tsx
+import type { ReactNode } from 'react';
+
+function Dialog({ buttons, children }: { buttons: ReactNode; children: ReactNode }) {
+  return <section>{children}<footer>{buttons}</footer></section>;
+}
+
+export default function App() {
+  const buttons = (
+    <>
+      <button>آه، الغيه</button>{' '}
+      <button>لأ، سيبه</button>
+    </>
+  );
+  return <Dialog buttons={buttons}><p>هتلغي ميعادك بكرة ٥:٣٠؟</p></Dialog>;
+}
+~~~
+
+لو بعتهم array بدل Fragment ([[ [<button/>, <button/>] ]]) هيتعرضوا، بس الـ Console هيقول [[Each child in a list should have a unique "key" prop]]: أي array عناصر React بتعتبرها قايمة ومحتاجة [[key]] (درس «key»). الـ Fragment مش قايمة، فمفيش تحذير.
+
+### نص مع components
+
+~~~react 130 App.jsx
+function Day({ name }) {
+  return <strong>{name}</strong>;
+}
+
+function Range({ from, to }) {
+  return (
+    <>
+      من <Day name={from} /> لـ <Day name={to} />
+    </>
+  );
+}
+
+export default function App() {
+  return <p>العيادة شغالة <Range from="السبت" to="الخميس" />، والجمعة أجازة.</p>;
+}
+~~~
+
+[[Range]] رجّع نص وعنصرين ونص، من غير أي عنصر حواليهم، فقعدوا جوه الـ [[<p>]] بتاعة الأب في نفس السطر.
+
+### الاسم الكامل: [[<Fragment>]]
+
+[[<>]] اختصار. الأصل:
+
+~~~jsx نفس الحاجة بالظبط
+import { Fragment } from 'react';
+
+<Fragment>
+  <td>كشف</td>
+  <td>300</td>
+</Fragment>
+~~~
+
+بتحتاج الاسم الكامل في حالتين بس، لأن [[<>]] مبيقبلش attributes:
+
+| الـ prop | لإيه | فين |
+|---|---|---|
+| [[key]] | قايمة وكل عنصر فيها عبارة عن كذا حاجة (صفين لكل خدمة مثلًا) | درس «key» |
+| [[ref]] | توصل للعناصر اللي جواه من غير ما تلفّهم | القسم الجاي |
+
+ومعلومة هتنفعك بعدين: لو component كان مرسوم [[<Child />]] وبقى [[<><Child /></>]]، اللي فاكره (الـ state) **مبيضيعش**، React بتعتبرهم نفس المكان. بس لمستوى واحد: Fragment جوه Fragment بيصفّره.
+
+### [[FragmentInstance]]: مسكة على مجموعة عناصر
+
+[[ref]] هي طريقة React إنها تديك العنصر الحقيقي في الصفحة عشان تتعامل معاه بإيدك (درس «useRef»). ولو حطيتها على [[<Fragment>]] بتديك object اسمه [[FragmentInstance]] فيه دوال بتشتغل على كل العناصر اللي جواه مرة واحدة: [[focus()]] يوقف على أول خانة، و [[scrollIntoView()]] ينزل بالصفحة لحد المجموعة، و [[addEventListener()]]، و [[getClientRects()]] مقاساتهم. متستخدمهاش دلوقتي، بس اعرف إنها موجودة وشوف شكلها:
+
+~~~react 150 App.jsx
+import { Fragment } from 'react';
+
+function show(fragment) {
+  if (fragment) console.log('عناصر مباشرة:', fragment.getClientRects().length, '| focus:', typeof fragment.focus);
+}
+
+export default function App() {
+  return (
+    <Fragment ref={show}>
+      <p>الاسم: <input /></p>
+      <p>الموبايل: <input /></p>
+    </Fragment>
+  );
+}
+~~~
+
+عدّ ٢: الـ [[<p>]] الاتنين. الخانات اللي جواهم مش أولاد مباشرين. كل دالة بتجربتها في درس «Fragment ref».
+
+---
+
+## ٤. element ولا node؟
+
+هتقابل الكلمتين في الوثائق وفي TypeScript، والفرق بسيط:
+
+- **React element:** ناتج JSX واحد، زي [[<p>كشف</p>]]. الـ object اللي فيه [[type]] و [[props]].
+- **React node:** أي حاجة تنفع تترسم: element، أو نص، أو رقم، أو array منهم، أو portal (درس «createPortal»)، أو [[null]] و [[undefined]] و [[true]] و [[false]] (دول بيترسموا ولا حاجة).
+
+كل element هو node، والعكس لأ. جرّب بدالة React اللي بتسأل «ده element؟»:
+
+~~~react 120 App.jsx
+import { isValidElement } from 'react';
+
+const values = { 'JSX': <p>كشف</p>, 'رقم': 42, 'نص': 'كشف', 'null': null, 'array': [<p key="1">كشف</p>] };
+
+for (const [name, value] of Object.entries(values)) {
+  console.log(name, '→ element؟', isValidElement(value));
+}
+
+export default function App() {
+  return 42;
+}
+~~~
+
+~~~text الـ Console
+JSX → element؟ true
+رقم → element؟ false
+نص → element؟ false
+null → element؟ false
+array → element؟ false
+~~~
+
+وبص على الصفحة: [[App]] رجّع [[42]] واترسم عادي، مع إنه مش element. فمتستخدمش [[isValidElement]] عشان تسأل «ينفع يترسم؟». وعشان كده نوع [[children]] و [[actions]] كان [[ReactNode]]: عايزين نقبل أي حاجة تترسم، مش JSX بس.
+
+---
+
+## ٥. لو نسيت المحتوى
+
+[[<Card title="Empty" />]] من غير حاجة جواه:
+
+~~~text tsc
+error TS2741: Property 'children' is missing in type '{ title: string; }' but required in type '{ title: string; actions?: ReactNode; children: ReactNode; }'.
+~~~
+
+لأن [[children]] في النوع من غير [[?]]، يعني إجبارية. ولو عايزها اختيارية: [[children?: ReactNode]].
+
+---
+
+## الخلاصة
+
+| الحاجة | معناها |
+|---|---|
+| [[<Card>...</Card>]] | اللي في النص بيوصل في [[children]] |
+| [[actions={<button />}]] | فتحة تانية: prop عادية قيمتها JSX |
+| شكل [[children]] | object أو array أو نص أو [[undefined]]. اعرضها، متعملهاش [[map]] |
+| [[<>...</>]] | كذا عنصر في مكان بيقبل واحد، ومن غير أثر في الـ DOM |
+| [[<Fragment key>]] | الاسم الكامل لما تحتاج [[key]] أو [[ref]] |
+| [[ReactNode]] | أي حاجة تترسم. و element هو JSX بس |`,
+          lines: [
+            R`[[ReactNode]] نوع بيقبل أي حاجة React تعرف ترسمها: JSX، نص، رقم، [[null]]، أو array منهم. [[import type]] لأنه نوع بس، فبيتشال كله من الـ JavaScript النهائي.`,
+            R`[[Card]] بياخد 3 props: [[title]] نص، و [[actions]] فتحة اختيارية لأي JSX (زي أزرار)، و [[children]]: الـ prop الخاص اللي React بتملاه لوحدها بأي حاجة تتكتب بين [[<Card>]] و [[</Card>]].`,
+            R`بداية الـ JSX، والقوس عشان يبقى على كذا سطر.`,
+            R`العنصر الخارجي اللي بيعمل شكل الكارت (الحدود والخلفية من كلاس [[card]] في الـ CSS). كل اللي جواه هيتلف بالشكل ده.`,
+            R`العنوان، وجنبه أي JSX اتبعت في [[actions]]. لو الأب مبعتش actions القيمة [[undefined]] و React مبترسمش حاجة مكانها، فمش محتاج [[if]].`,
+            R`هنا بيترسم المحتوى اللي الأب حطه بين [[<Card>]] و [[</Card>]]. [[Card]] مش عارف ولا محتاج يعرف ده جدول ولا فقرة: هو بيدّي الإطار بس، فنفس الكارت ينفع لأي محتوى.`,
+            R`قفلة الـ [[section]]: كده كل المحتوى اتلف جوه الكارت.`,
+            R`قفلة قوس الـ JSX.`,
+            R`قفلة [[Card]].`,
+            R`صفحة الطلبات: بتستخدم [[Card]] وبتقرر هتحط جواه إيه.`,
+            R`[[actions]] بتاخد JSX كقيمة بين [[{ }]] (زرار Export)، واللي بين الفتحة والقفلة ([[<p>No orders yet.</p>]]) بيوصل لـ [[Card]] كـ [[children]]. كده الأب حط محتوى في مكانين مختلفين في الكارت.`,
+            R`قفلة [[Orders]].`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**ابني:** component اسمه [[Alert]] بياخد [[title]] ويلف أي محتوى. استخدمه مرتين: مرة جواه جملة «العيادة قافلة الجمعة»، ومرة جواه قايمة فيها بندين. (من قسم «المشكلة»)`,
+              done: R`إطارين بنفس الشكل، ومحتوى مختلف، و [[Alert]] مفيهوش ولا كلمة من المحتوى.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import './App.css';
+
+export default function App() {
+  return (
+    <main>
+      <p>العيادة قافلة الجمعة</p>
+      <ul>
+        <li>هات البطاقة</li>
+        <li>تعالى قبل ميعادك بـ ١٠ دقايق</li>
+      </ul>
+    </main>
+  );
+}
+//// App.css
+.alert { border: 1px solid #e0a33a; background: #fff7e6; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+.alert h4 { margin: 0 0 6px; }`,
+                checks: [
+                  { say: R`[[Alert]] اترسم مرتين، وكل واحد عنصر عليه class اسمها [[alert]]`, run: R`return renders('Alert') === 2 && $$('.alert').length === 2` },
+                  { say: R`الجملة جوه الأول`, run: R`return $$('.alert')[0].textContent.includes('العيادة قافلة الجمعة')` },
+                  { say: R`القايمة ببنديها جوه التاني`, run: R`return $$('.alert')[1].querySelectorAll('ul > li').length === 2` },
+                  { say: R`كل واحد ليه عنوان مختلف في [[h4]]`, run: R`const h = $$('.alert h4').map(x => x.textContent.trim()); return h.length === 2 && h[0] && h[1] && h[0] !== h[1]` },
+                  { say: R`[[Alert]] بيستخدم [[children]]`, run: R`return /children/.test(src)` }
+                ] },
+              sol: R`~~~react 230 App.jsx
+import './App.css';
+
+function Alert({ title, children }) {
+  return (
+    <section className="alert">
+      <h4>{title}</h4>
+      {children}
+    </section>
+  );
+}
+
+export default function App() {
+  return (
+    <main>
+      <Alert title="مواعيد العمل">
+        <p>العيادة قافلة الجمعة</p>
+      </Alert>
+      <Alert title="قبل ما تيجي">
+        <ul>
+          <li>هات البطاقة</li>
+          <li>تعالى قبل ميعادك بـ ١٠ دقايق</li>
+        </ul>
+      </Alert>
+    </main>
+  );
+}
+//// App.css
+.alert { border: 1px solid #e0a33a; background: #fff7e6; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+.alert h4 { margin: 0 0 6px; }
+~~~
+
+- [[title]] prop عادية لأنها نص قصير بيروح في مكان محدد، والباقي [[children]] لأنه أي شكل.
+- **الغلطة الشائعة:** تكتب [[<Alert title="..." />]] مقفولة في نفسها وتحط المحتوى بعدها. كده مش جواها، و [[children]] بتبقى [[undefined]].` },
+            { lvl: "تطبيق", t: R`**صلّح الجدول:** المواعيد طالعة في عمود واحد والـ Console أحمر. صلّح [[HoursRow]] من غير ما تلمس [[App]]. (من «الصف اللي اتكسر»)`,
+              done: R`كل يوم في عمود وساعاته في التاني، والـ Console فاضي.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import './App.css';
+
+function HoursRow({ day, hours }) {
+  return (
+    <div>
+      <td>{day}</td>
+      <td>{hours}</td>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <table>
+      <tbody>
+        <tr><HoursRow day="السبت" hours="٩ لـ ٩" /></tr>
+        <tr><HoursRow day="الخميس" hours="٩ لـ ٣" /></tr>
+      </tbody>
+    </table>
+  );
+}
+//// App.css
+table { border-collapse: collapse; }
+td { border: 1px solid #9fb6b1; padding: 6px 18px; }`,
+                checks: [
+                  { say: R`كل صف فيه خليتين على طول، من غير حاجة بينهم`, run: R`return $$('tr').length === 2 && $$('tr').every(r => [...r.children].map(c => c.tagName).join() === 'TD,TD')` },
+                  { say: R`الخليتين جنب بعض مش تحت بعض`, run: R`return $$('tr').every(r => r.children.length === 2 && Math.abs(r.children[0].getBoundingClientRect().top - r.children[1].getBoundingClientRect().top) < 1)` },
+                  { say: R`لسه [[HoursRow]] بيترسم مرتين`, run: R`return renders('HoursRow') === 2` },
+                  { say: R`الـ Console من غير أحمر`, run: R`return logs('error').length === 0` }
+                ] },
+              sol: R`~~~react 200 App.jsx
+import './App.css';
+
+function HoursRow({ day, hours }) {
+  return (
+    <>
+      <td>{day}</td>
+      <td>{hours}</td>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <table>
+      <tbody>
+        <tr><HoursRow day="السبت" hours="٩ لـ ٩" /></tr>
+        <tr><HoursRow day="الخميس" hours="٩ لـ ٣" /></tr>
+      </tbody>
+    </table>
+  );
+}
+//// App.css
+table { border-collapse: collapse; }
+td { border: 1px solid #9fb6b1; padding: 6px 18px; }
+~~~
+
+- [[<tr>]] مبتقبلش غير [[<td>]] و [[<th>]]. الـ [[<div>]] كان بيبقى هو الابن الوحيد، والمتصفح لمّ الخليتين جواه.
+- حل تاني صح: [[HoursRow]] يرجّع الـ [[<tr>]] كله، و [[App]] تكتب [[<HoursRow />]] بس. ده أنضف لو تقدر تغيّر [[App]]، وساعتها مش محتاج Fragment.` },
+            { lvl: "تطبيق", t: R`**فتحتين:** [[Panel]] محتاج رأس فيه عنوان على ناحية وأزرار على الناحية التانية، وتحتهم المحتوى. اعمل prop اسمها [[actions]]، وابعتلها في الأول زرارين، وفي التاني متبعتش حاجة. (من قسم ١ و ٣)`,
+              done: R`الأول فيه زرارين فوق، والتاني من غير أزرار ومن غير مكان فاضي غريب، والـ Console فاضي.`,
+              work: { react: true, h: 250, file: "App.jsx",
+                start: R`import './App.css';
+
+function Panel({ title, children }) {
+  return (
+    <section className="panel">
+      <header><h4>{title}</h4></header>
+      {children}
+    </section>
+  );
+}
+
+export default function App() {
+  return (
+    <main>
+      <Panel title="حجوزات النهارده"><p>١٤ حجز</p></Panel>
+      <Panel title="ملاحظات"><p>مفيش</p></Panel>
+    </main>
+  );
+}
+//// App.css
+.panel { border: 1px solid #cdd9d6; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.panel header { display: flex; justify-content: space-between; align-items: center; }
+.panel h4, .panel p { margin: 0; }
+.actions { display: flex; gap: 6px; }`,
+                checks: [
+                  { say: R`الأول فيه زرارين في الـ header، والتاني ولا واحد`, run: R`return $$('.panel')[0].querySelectorAll('header button').length === 2 && $$('.panel')[1].querySelectorAll('button').length === 0` },
+                  { say: R`الأزرار بعد العنوان مش قبله`, run: R`const p = $$('.panel')[0], h = p.querySelector('h4'), b = p.querySelector('header button'); return !!b && !!(h.compareDocumentPosition(b) & 4)` },
+                  { say: R`[[Panel]] مفيهوش كلام الأزرار: جايين من [[App]]`, run: R`const m = src.match(/function Panel[^]*?\n}/); return !!m && !/<button/.test(m[0]) && /actions/.test(m[0])` },
+                  { say: R`الـ Console من غير أحمر (لو طلع عن [[key]] يبقى بعتّ array)`, run: R`return $$('header button').length === 2 && logs('error').length === 0` }
+                ] },
+              sol: R`~~~react 250 App.jsx
+import './App.css';
+
+function Panel({ title, actions, children }) {
+  return (
+    <section className="panel">
+      <header>
+        <h4>{title}</h4>
+        <div className="actions">{actions}</div>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+export default function App() {
+  return (
+    <main>
+      <Panel title="حجوزات النهارده" actions={<><button>طباعة</button><button>إضافة</button></>}>
+        <p>١٤ حجز</p>
+      </Panel>
+      <Panel title="ملاحظات"><p>مفيش</p></Panel>
+    </main>
+  );
+}
+//// App.css
+.panel { border: 1px solid #cdd9d6; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.panel header { display: flex; justify-content: space-between; align-items: center; }
+.panel h4, .panel p { margin: 0; }
+.actions { display: flex; gap: 6px; }
+~~~
+
+- [[Panel]] بيقرر **المكان** (جنب العنوان)، و [[App]] بتقرر **المحتوى**. لو بكرة عايز لينك بدل زرار، [[Panel]] مش هيتلمس.
+- **البديل اللي بيكبر ويوجع:** [[showPrint={true} showAdd={true} onPrint={...}]]. كل زرار جديد ٢ props جداد جوه [[Panel]].
+- في التاني [[actions]] بقت [[undefined]]، والـ [[<div>]] الفاضي عرضه صفر فمبيبانش.` },
+            { lvl: "تطبيق", t: R`**لاقي الباج المستخبي:** [[Steps]] بيرقّم أولاده بـ [[children.map]]. شغال مع ٣ خطوات، والصفحة بتقع لما بقت خطوة واحدة. صلّحها باستخدام [[Children]] من [[react]]، وابحث عنها في الوثائق لو محتاج. (من قسم ٢)`,
+              done: R`القايمة الأولى فيها ٣ خطوات مترقمة، والتانية واحدة، والصفحة مش بتقع.`,
+              work: { react: true, h: 250, file: "App.jsx",
+                start: R`function Steps({ children }) {
+  return <ol>{children.map((step, i) => <li key={i}>{step}</li>)}</ol>;
+}
+
+export default function App() {
+  return (
+    <main>
+      <h4>أول زيارة</h4>
+      <Steps>
+        <span>سجّل اسمك</span>
+        <span>هات التحاليل القديمة</span>
+        <span>استنى دورك</span>
+      </Steps>
+      <h4>متابعة</h4>
+      <Steps>
+        <span>استنى دورك</span>
+      </Steps>
+    </main>
+  );
+}`,
+                checks: [
+                  { say: R`الصفحة شغالة وفيها قايمتين`, run: R`return $$('ol').length === 2` },
+                  { say: R`الأولى ٣ خطوات والتانية واحدة`, run: R`return $$('ol').map(o => o.querySelectorAll('li').length).join() === '3,1'` },
+                  { say: R`كل خطوة في [[li]] لوحدها بكلامها`, run: R`return $$('ol')[1].querySelector('li').textContent.trim() === 'استنى دورك'` },
+                  { say: R`الـ Console من غير أحمر`, run: R`return $$('ol').length === 2 && logs('error').length === 0` }
+                ] },
+              sol: R`~~~react 250 App.jsx
+import { Children } from 'react';
+
+function Steps({ children }) {
+  return <ol>{Children.map(children, step => <li>{step}</li>)}</ol>;
+}
+
+export default function App() {
+  return (
+    <main>
+      <h4>أول زيارة</h4>
+      <Steps>
+        <span>سجّل اسمك</span>
+        <span>هات التحاليل القديمة</span>
+        <span>استنى دورك</span>
+      </Steps>
+      <h4>متابعة</h4>
+      <Steps>
+        <span>استنى دورك</span>
+      </Steps>
+    </main>
+  );
+}
+~~~
+
+- [[Children.map]] بتشتغل مع ابن واحد، وكذا ابن، ومن غير أولاد. وبتحط الـ [[key]] لوحدها، فمكتبناهاش.
+- **حل بيخبّي المشكلة:** [[ [children].flat().map(...) ]]. بيعدّي هنا، بس بيعتمد على شكل [[children]] من جوه، وده اللي الوثائق بتقول متعملوش.
+- **الأحسن من الاتنين في كود جديد:** [[<Steps items={['سجّل اسمك', 'استنى دورك']} />]]، والترقيم جوه من array حقيقية (درس «key»). [[Children]] في وثائق React تحت «Legacy APIs».` },
+            { lvl: "سريع", t: R`**اشرحها:** صاحبك كاتب [[<Layout user={user} />]]، و [[Layout]] مبيستخدمش [[user]] خالص، بيعدّيه لـ [[Sidebar]] اللي بيعدّيه لـ [[Avatar]]. اكتبله في ٣ سطور إزاي [[children]] أو prop فيها JSX بتشيل المشواير دي، ومعاهم الشكل الجديد. (من قسم ١)`,
+              done: R`كودك فيه [[Avatar]] مكتوب جنب المكان اللي فيه [[user]]، ومفيش ولا component في النص بياخد [[user]].`,
+              sol: R`~~~jsx قبل
+<Layout user={user} />            // Layout → Sidebar → Avatar، وكلهم شايلين user
+~~~
+
+~~~jsx بعد
+<Layout sidebar={<Avatar user={user} />}>
+  <TodayBookings />
+</Layout>
+~~~
+
+> [[Layout]] شغلته يقول «هنا الجنب، وهنا المحتوى»، مش يعرف مين المستخدم. فاعمل [[Avatar]] في الصفحة نفسها، المكان اللي [[user]] موجود فيه أصلًا، وابعته **جاهز** في [[sidebar]]. كده لو [[Avatar]] احتاج حاجة زيادة بكرة، هتغيّر سطر واحد بدل تلات ملفات.
+
+لما المشوار يبقى طويل بجد والقيمة محتاجها ناس كتير في أماكن متفرقة، ساعتها درس «useContext».` }
+          ],
+          sol: R`نفس الإطار (العنوان والزرار فوق) بيتكرر، والجسم هو اللي بيتغير: جدول في مرة وفورم في مرة. Card نفسه متغيرش ولا سطر، لأنه مش عارف ولا محتاج يعرف إيه اللي جواه.
+
+الـ Fragment بيخليك تبعت أكتر من عنصر في prop واحدة من غير div زيادة. ولما بعتهم كـ array اتعرضوا صح، بس الـ Console قال [[Each child in a list should have a unique "key" prop]]. ولو TypeScript اشتكى إن [[children]] ناقصة، يبقى استخدمت Card من غير ما تحط حاجة بين الـ tags.`,
+          solCode: R`export function Pages() {
+  return (
+    <>
+      <Card title="Orders" actions={<><button>Export</button><button>Print</button></>}>
+        <table>
+          <tbody><tr><td>#1001</td><td>250 EGP</td></tr></tbody>
+        </table>
+      </Card>
+      <Card title="New customer">
+        <form><input name="name" placeholder="Name" /><button>Save</button></form>
+      </Card>
+    </>
+  )
+}`,
+          ref: [{ t: "React: Passing JSX as children", url: "https://react.dev/learn/passing-props-to-a-component#passing-jsx-as-children" }, { t: "React: Fragment", url: "https://react.dev/reference/react/Fragment" }, { t: "React: Why is the children prop not always an array?", url: "https://react.dev/reference/react/Children#why-is-the-children-prop-not-always-an-array" }, { t: "React: React elements vs React nodes", url: "https://react.dev/reference/react/isValidElement#react-elements-vs-react-nodes" }]
+        },
+        {
+          cmd: "ملفات الـ components",
+          title: "قسّم الصفحة على ملفات: import و export، وشجرة الـ render وشجرة الملفات",
+          learn: R`تنقل component لملف لوحده في ٣ خطوات، وتختار بين [[export default]] و [[export]] بالاسم، وتقرا رسالة الاستيراد الغلط، وترسم شجرتين لنفس الصفحة: مين جوه مين، ومين بيستورد مين.`,
+          out: R`صفحة من ٦ ملفات و ٧ components مرسومين، وعارف ليه الرقمين مختلفين.`,
+          pre: [{ to: "js/import و export", why: R`[[import]] و [[export]] نفسهم من JavaScript مش من React` }, { to: "react/children", why: R`السبب إن الشجرتين مختلفين هو [[children]]` }, { to: "react/VS Code و ESLint و DevTools", why: R`تاب Components بيوريك شجرة الـ render` }],
+          desc: R`لما ملف [[App.tsx]] يزحم، كل component بيتنقل لملفه: تعمل ملف، وتطلّع الـ component منه بـ [[export]]، وتستورده بـ [[import]] في المكان اللي محتاجه.
+
+فيه نوعين export: [[export default]] (واحد بس في الملف، وبتستورده من غير أقواس وبأي اسم)، و [[export]] بالاسم (أي عدد، وبتستورده بين [[{ }]] وبنفس الاسم). لو خلطتهم الصفحة بتبيضّ.
+
+وبعد التقسيم بيبقى عندك **شجرتين**: شجرة الـ render (component بيرسم component، ودي اللي React شايفاها)، وشجرة الملفات (ملف بيستورد ملف، ودي اللي أداة الـ build شايفاها). بيشبهوا بعض وهما مش واحد.`,
+          example: R`// src/components/Header.tsx
+export default function Header() {
+  return <header><h1>دورك</h1></header>
+}
+
+// src/components/BranchCard.tsx
+export function BranchCard({ name }: { name: string }) {
+  return <article><h3>{name}</h3></article>
+}
+
+// src/App.tsx
+import Header from './components/Header'
+import { BranchCard } from './components/BranchCard'
+export default function App() {
+  return <><Header /><BranchCard name="عيادة النخيل" /></>
+}`,
+          try: R`اعمل الملفات التلاتة دول في مشروعك. وبعدين اقلب الاستيرادين عن قصد: حط أقواس على [[Header]] وشيلهم من [[BranchCard]]. اقرا الرسالة في ٣ أماكن: الـ Console، والمحرر، و [[npm run build]]. أنهي واحدة فيهم قالتلك الحل بالنص؟`,
+          flag: "script",
+          deep: {
+            why: R`ملف فيه ٤٠٠ سطر و ١٢ component محدش بيلاقي فيه حاجة، واتنين بيعدّلوا فيه في نفس الوقت بيتخانقوا في Git. لما كل component في ملفه بتفتح اللي عايزه بالاسم، وتستخدمه في صفحة تانية بسطر واحد.`,
+            how: R`كل ملف [[.tsx]] هو module: اللي جواه خاص بيه إلا اللي عليه [[export]]. و [[default]] في الحقيقة export اسمه [[default]]، عشان كده بتختار انت الاسم وانت بتستورد. وأداة الـ build بتبدأ من [[main.tsx]] وتمشي ورا كل [[import]]، واللي متوصّلش بالسلسلة دي مش بيدخل [[dist]].
+
+والملف بيتنفّذ **مرة واحدة** مهما اتستورد من كام مكان، لكن الـ component اللي جواه بيتنادى مع كل استخدام.`,
+            when: R`انقل component لملفه لما يتستخدم في مكان تاني، أو لما الملف يبقى تقيل عليك وانت بتدوّر فيه. component صغير محدش بيستخدمه غير جاره ([[OpenBadge]] جوه [[BranchCard]]) سيبه معاه في نفس الملف ومن غير [[export]].`,
+            mistakes: R`تخلط الاتنين: [[import { Header }]] لملف فيه [[export default]]. وتنسى الـ [[export]] خالص. وتكتب اسم الملف بحرف مختلف ([[./branchCard]] والملف [[BranchCard.tsx]]): شغال على ويندوز وماك، وبيقع على سيرفر Linux. وتكتب [[export default () => <div />]] من غير اسم: في DevTools وفي رسايل الـ error مش هتعرف مين ده. وتنسى [[./]] في أول المسار، فأداة الـ build تدوّر على باكدج في [[node_modules]] بالاسم ده.`
+          },
+          teach: R`## المشكلة: كله في [[App.tsx]]
+
+صفحة الفرع لحد دلوقتي ٦ components في ملف واحد. عايز تعدّل الكارت بتنزل بالماوس، وعايز تستخدمه في صفحة تانية بتنسخه. وأول ما نسخته بقى عندك نسختين، وهتصلّح واحدة وتنسى التانية.
+
+---
+
+## ١. الـ root component file
+
+الملف اللي فيه أول component اسمه **ملف الـ root component**. في مشروع Vite هو [[src/App.tsx]]، و [[src/main.tsx]] بيستورده ويرسمه. ده اختيار القالب مش قانون: في framework بيعمل routing بالملفات زي Next.js، كل صفحة ليها ملف root لوحدها.
+
+الهدف إن الملف ده يبقى **فهرس**: تفتحه فتعرف الصفحة فيها إيه، والتفاصيل في ملفاتها.
+
+---
+
+## ٢. انقل component لملفه: ٣ خطوات
+
+1. **اعمل** ملف جديد باسم الـ component: [[src/components/Header.tsx]].
+2. **طلّع** الـ component منه: [[export default function Header()]].
+3. **استورده** في المكان اللي محتاجه: [[import Header from './components/Header']].
+
+ده نفس التقسيم شغال. كل ملف في صندوق، وعدّل في أي واحد:
+
+~~~react 230 صفحة من ٤ ملفات App.tsx
+import Header from './components/Header';
+import { BranchCard } from './components/BranchCard';
+
+export default function App() {
+  return (
+    <>
+      <Header />
+      <BranchCard name="عيادة النخيل" opensAt={9} />
+      <BranchCard name="صالون ورد" opensAt={12} />
+    </>
+  );
+}
+//// components/Header.tsx
+export default function Header() {
+  return <header><h2>دورك</h2></header>;
+}
+//// components/BranchCard.tsx
+import { formatHour } from '../format';
+
+function OpenBadge({ hour }: { hour: number }) {
+  return <small>بيفتح {formatHour(hour)}</small>;
+}
+
+export function BranchCard({ name, opensAt }: { name: string; opensAt: number }) {
+  return <article><h3>{name}</h3><OpenBadge hour={opensAt} /></article>;
+}
+//// format.ts
+export function formatHour(hour: number) {
+  return hour < 12 ? hour + ' الصبح' : hour === 12 ? '12 الضهر' : hour - 12 + ' بالليل';
+}
+~~~
+
+- [['./components/Header']]: [[./]] يعني «من الفولدر اللي أنا فيه». و [['../format']] يعني «اطلع فولدر لفوق». من غير نقطة في الأول، بتبقى بتقول «باكدج من [[node_modules]]».
+- الامتداد: [['./Header']] و [['./Header.tsx']] الاتنين شغالين مع Vite. قالب Vite كاتبه في [[main.tsx]]، وأغلب المشاريع من غيره. اختار واحد وامشي عليه.
+- [[OpenBadge]] من غير [[export]]: محدش محتاجه برّه الملف ده، فمحدش هيستخدمه بالغلط.
+- [[format.ts]] مفيهوش JSX ولا component: دالة عادية. فامتداده [[.ts]]. أي ملف فيه JSX لازم [[.tsx]].
+
+---
+
+## ٣. كذا component من نفس الملف
+
+عايز تستخدم [[OpenBadge]] في صفحة تانية لوحدها؟ الملف ينفع يطلّع أكتر من واحد **بالاسم**:
+
+~~~tsx src/components/BranchCard.tsx
+export function OpenBadge({ hour }: { hour: number }) { /* ... */ }
+export function BranchCard({ name, opensAt }: { name: string; opensAt: number }) { /* ... */ }
+~~~
+
+~~~tsx في أي ملف تاني
+import { BranchCard, OpenBadge } from './components/BranchCard'
+~~~
+
+وينفع كمان واحد [[default]] ومعاه أي عدد بالاسم في نفس الملف: [[import BranchCard, { OpenBadge } from './components/BranchCard']].
+
+---
+
+## ٤. [[default]] ولا بالاسم؟
+
+| | التصدير | الاستيراد |
+|---|---|---|
+| **Default** | [[export default function Button() {}]] | [[import Button from './Button']] |
+| **بالاسم (named)** | [[export function Button() {}]] | [[import { Button } from './Button']] |
+
+| | Default | بالاسم |
+|---|---|---|
+| كام واحد في الملف؟ | واحد على الأكتر | أي عدد |
+| اسم الاستيراد | انت بتختاره. [[import Banana from './Button']] شغالة | لازم نفس الاسم |
+| لما تغيّر اسم الـ component | الاستيرادات القديمة بتفضل شغالة بالاسم القديم | كل استيراد قديم بيقع لحد ما تغيّره |
+
+**تستخدم أنهي؟** العرف: ملف فيه component واحد [[default]]، وملف بيطلّع كذا حاجة بالاسم. وفرق كتير بتمشي على نوع واحد بس عشان محدش يفكّر. الاتنين صح، المهم تبقى ثابت. وفي الحالتين **سمّي الـ component**: [[export default () => <p />]] شغالة، بس هتظهر في الأدوات من غير اسم.
+
+### لما تخلطهم
+
+الملف فيه [[export function BranchCard]]، واحنا كتبنا [[import BranchCard from './components/BranchCard']] من غير أقواس. **الصفحة بيضا**، وكل أداة بتقولها بطريقتها:
+
+~~~text ١. الـ Console في npm run dev
+Uncaught SyntaxError: The requested module '/src/components/BranchCard.tsx' does not provide an export named 'default'
+~~~
+
+~~~text ٢. المحرر و tsc
+error TS2613: Module '".../BranchCard"' has no default export. Did you mean to use 'import { BranchCard } from ".../BranchCard"' instead?
+~~~
+
+~~~text ٣. vite build
+[MISSING_EXPORT] "default" is not exported by "src/components/BranchCard.tsx".
+ 2 │ import BranchCard from "./components/BranchCard";
+   │        ─────┬────
+   │             ╰────── Missing export
+~~~
+
+التلاتة بيقولوا «الملف مفيهوش default»، و TypeScript بس هو اللي كتبلك السطر الصح. والعكس (أقواس على default) نفس الرسايل، بس مكان [['default']] اسم الـ component. الحل دايمًا نفس السؤال: **افتح الملف وشوف [[export]] مكتوبة إزاي**، وغيّر الاستيراد زيها.
+
+### نفس الغلطة بوش تاني: Element type is invalid
+
+لو الـ component وصل [[undefined]] من طريق تاني (خانة في object مش موجودة مثلًا)، الملفات بتتحمّل عادي و React هي اللي بتقع وقت الرسم:
+
+~~~react 170 App.jsx
+import { ClinicCard, SalonCard } from './cards';
+
+const cards = { clinic: ClinicCard, salon: SalonCard };
+const Card = cards['clinc'];   // حرف ناقص
+
+export default function App() {
+  return <Card />;
+}
+//// cards.jsx
+export function ClinicCard() {
+  return <h3>عيادة النخيل</h3>;
+}
+export function SalonCard() {
+  return <h3>صالون ورد</h3>;
+}
+~~~
+
+~~~text الـ Console
+Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports.
+
+Check the render method of $__btApp$__bt.
+~~~
+
+اقرا آخر سطرين: [[got: undefined]] يعني المتغير فاضي، و [[Check the render method of $__btApp$__bt]] بيقولك مين اللي بيستخدمه.
+
+---
+
+## ٥. تقسّم إمتى وإزاي
+
+- **ابدأ في ملف واحد.** لما تتعب وانت بتدوّر، أو تحتاج الـ component في مكان تاني، انقله.
+- **اسم الملف = اسم الـ component** بنفس الحروف: [[BranchCard.tsx]]. وملف الـ CSS بتاعه جنبه.
+- **component واحد أساسي في الملف**، ومعاه الصغيرين اللي محدش غيره بيستخدمهم.
+- **الداتا والدوال برّه:** [[format.ts]] و [[data.ts]]. تختبرهم وتستخدمهم من غير React.
+
+### الفخ اللي بيبان يوم النشر: حرف صغير بدل كبير
+
+الملف [[BranchCard.tsx]]، والاستيراد مكتوب [['./components/branchCard']]. على ويندوز وماك نظام الملفات مش بيفرّق بين الكبير والصغير، فـ [[vite build]] عدّى عندنا من غير كلمة. على Linux (وده اللي سيرفرات البناء والاستضافة شغالة عليه) دول اسمين مختلفين، فالملف «مش موجود» (جرّبنا نفس الاستيراد بـ Node على Linux: [[ERR_MODULE_NOT_FOUND]])، والنشر يقع بعد ما كان كله شغال عندك. مين بيمسكها بدري؟ [[tsc]]، وعشان كده [[npm run build]] بيشغّله الأول:
+
+~~~text tsc
+error TS1261: Already included file name '.../components/branchCard.tsx' differs from file name '.../components/BranchCard.tsx' only in casing.
+~~~
+
+---
+
+## ٦. الصفحة شجرتين
+
+### React شايفة الصفحة شجرة
+
+انت تعرف الأشجار من الـ DOM: عنصر جواه عناصر. React بتعمل نفس الحاجة بالـ components: كل واحد **node**، والسهم من الأب للابن اللي بيرسمه. خد الصفحة دي، وفيها قسم بيلف الكروت بـ [[children]]:
+
+~~~react 270 عدّ السطور في الـ Console App.tsx
+import Header from './components/Header';
+import Section from './components/Section';
+import { BranchCard } from './components/BranchCard';
+console.log('ملف: App.tsx');
+
+export default function App() {
+  console.log('  رسم: App');
+  return (
+    <>
+      <Header />
+      <Section title="الفروع">
+        <BranchCard name="عيادة النخيل" />
+        <BranchCard name="صالون ورد" />
+      </Section>
+    </>
+  );
+}
+//// components/Header.tsx
+console.log('ملف: Header.tsx');
+export default function Header() {
+  console.log('  رسم: Header');
+  return <h2>دورك</h2>;
+}
+//// components/Section.tsx
+import type { ReactNode } from 'react';
+console.log('ملف: Section.tsx');
+export default function Section({ title, children }: { title: string; children: ReactNode }) {
+  console.log('  رسم: Section');
+  return <section><h3>{title}</h3>{children}</section>;
+}
+//// components/BranchCard.tsx
+import { formatHour } from '../format';
+console.log('ملف: BranchCard.tsx');
+function OpenBadge() {
+  console.log('  رسم: OpenBadge');
+  return <small>بيفتح {formatHour(9)}</small>;
+}
+export function BranchCard({ name }: { name: string }) {
+  console.log('  رسم: BranchCard', name);
+  return <p>{name}، <OpenBadge /></p>;
+}
+//// format.ts
+console.log('ملف: format.ts');
+export function formatHour(hour: number) {
+  return hour + ' الصبح';
+}
+~~~
+
+كل ملف فيه [[console.log]] برّه الـ component (بيشتغل لما **الملف** يتحمّل)، وواحد جواه (بيشتغل لما **الـ component** يترسم). **توقّع الأول:** كام سطر «ملف»، وكام سطر «رسم»؟
+
+### شجرة الـ render، وبتنفع في إيه
+
+٧ سطور «رسم»:
+
+~~~text شجرة الـ render: مين بيرسم مين
+App
+├── Header
+└── Section
+    ├── BranchCard  (عيادة النخيل)
+    │   └── OpenBadge
+    └── BranchCard  (صالون ورد)
+        └── OpenBadge
+~~~
+
+[[App]] هي الـ **root**. واللي قريب منها اسمه **top-level** ([[Section]] و [[Header]])، واللي في الآخر ومفيش تحته حاجة اسمه **leaf** ([[OpenBadge]]). ليه الكلام ده يهمك؟
+
+- **السرعة:** لما component يترسم من جديد، اللي تحته بيترسم معاه. فاللي فوق غالي، والـ leaf رخيص ومتوقع يترسم كتير.
+- **البيانات:** الـ props بتنزل على الأسهم دي بس. قيمة غلط في [[OpenBadge]]؟ امشي لفوق سهم سهم.
+- **الشجرة دي لقطة:** لو [[App]] عرضت [[Section]] بشرط، الرسمة الجاية ممكن تطلع شجرة تانية.
+
+دي نفس الشجرة اللي تاب Components في React DevTools بيعرضها.
+
+### فين الـ [[<section>]] والـ [[<h2>]]؟
+
+مش في الشجرة دي. شجرة الـ render فيها **components بس**، لأن React نفسها مش مربوطة بالويب: نفس الفكرة بترسم على موبايل بـ React Native، وهناك مفيش [[<section>]] أصلًا. عايز تشوف عناصر HTML؟ دي شجرة الـ DOM، في تاب Elements.
+
+### شجرة الملفات، وبتنفع في إيه
+
+~~~text شجرة الملفات: مين بيستورد مين
+main.tsx
+└── App.tsx
+    ├── components/Header.tsx
+    ├── components/Section.tsx
+    └── components/BranchCard.tsx
+        └── format.ts
+~~~
+
+(في الصندوق ٥ سطور «ملف» من غير [[main.tsx]]، لأن الصندوق بيبدأ من [[App]].) نفس الصفحة في مشروع Vite، تاب Network فلترة على [[/src/]]:
+
+~~~text الـ Network
+/src/main.tsx
+/src/App.tsx
+/src/components/Section.tsx
+/src/components/BranchCard.tsx
+/src/components/Header.tsx
+/src/format.ts
+~~~
+
+٦ ملفات قصاد ٧ components مرسومين. قارنهم:
+
+| | شجرة الـ render | شجرة الملفات |
+|---|---|---|
+| الـ node | component مرسوم | ملف (module) |
+| السهم | «بيرسم» | «بيستورد» |
+| [[BranchCard]] فين؟ | تحت [[Section]]، ومرتين | تحت [[App.tsx]]، ومرة واحدة |
+| [[OpenBadge]] | موجود مرتين | مش موجود: مالوش ملف |
+| [[format.ts]] | مش موجود: مش component | موجود |
+
+أهم سطر التالت: [[Section]] بيرسم الكروت من غير ما يعرف عنهم حاجة، لأنهم وصلوله في [[children]]. الـ import في [[App.tsx]].
+
+**بتنفع في إيه؟** دي الشجرة اللي أداة الـ build بتمشي عليها من [[main.tsx]] عشان تجمّع [[dist]]. ملف محدش بيستورده مش بيوصل للزائر، ومكتبة تقيلة مستوردة في ملف واحد جوه السلسلة بتوصل **لكل** زائر حتى لو مش هيشوف الجزء بتاعها. فلما الـ bundle يكبر، بتدوّر هنا.
+
+---
+
+## الخلاصة
+
+| الحاجة | معناها |
+|---|---|
+| [[export default]] | واحد في الملف، وبيتستورد من غير أقواس وبأي اسم |
+| [[export]] بالاسم | أي عدد، وبيتستورد بين [[{ }]] وبنفس الاسم |
+| [[does not provide an export named]] | خلطت بينهم. افتح الملف وشوف [[export]] مكتوبة إزاي |
+| شجرة الـ render | components: للسرعة وتتبّع البيانات |
+| شجرة الملفات | modules: لحجم اللي بيوصل للزائر |`,
+          lines: [
+            R`بيعرّف [[Header]] وبيطلّعه كـ default: الحاجة الأساسية في الملف. اللي بيستورده يكتبه من غير أقواس.`,
+            R`الشكل اللي بيرجّعه. الـ component نفسه متغيرش عن لو كان في [[App.tsx]]: النقل مبيغيّرش الكود.`,
+            R`قفلة [[Header]].`,
+            R`export بالاسم: من غير كلمة [[default]]. الملف ينفع يطلّع كذا واحد كده.`,
+            R`بيعرض الاسم اللي جاله في الـ props.`,
+            R`قفلة [[BranchCard]].`,
+            R`استيراد الـ default: من غير أقواس. [[./components/Header]] مسار من مكان [[App.tsx]] نفسه، والامتداد مش لازم.`,
+            R`استيراد بالاسم: بين [[{ }]]، ولازم نفس الاسم اللي في الـ export بالحرف.`,
+            R`الـ root component، وطالع كـ default عشان [[main.tsx]] يستورده.`,
+            R`[[App]] بقت فهرس للصفحة. الـ Fragment عشان نرجّع الاتنين من غير عنصر زيادة.`,
+            R`قفلة [[App]].`
+          ],
+          practice: [
+            { lvl: "تطبيق", t: R`**قسّم الملف:** انقل [[Price]] لملف [[components/Price.jsx]] (بـ [[default]])، و [[ServiceCard]] لـ [[components/ServiceCard.jsx]] (بالاسم). سطر [[//// اسم-الملف]] بيبدأ ملف جديد في الصندوق ده. (من قسم ٢ و ٤)`,
+              done: R`٣ ملفات، والصفحة زي ما هي، و [[App.jsx]] مفيهوش غير استيراد واحد و [[App]].`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`function Price({ value }) {
+  return <strong>{value} جنيه</strong>;
+}
+
+function ServiceCard({ name, price }) {
+  return <article><h3>{name}</h3><Price value={price} /></article>;
+}
+
+export default function App() {
+  return (
+    <main>
+      <ServiceCard name="كشف" price={300} />
+      <ServiceCard name="متابعة" price={100} />
+    </main>
+  );
+}`,
+                checks: [
+                  { say: R`الصفحة لسه فيها الكارتين والسعرين`, run: R`return $$('article h3').map(x => x.textContent).join() === 'كشف,متابعة' && $$('article strong').map(x => x.textContent.trim()).join() === '300 جنيه,100 جنيه'` },
+                  { say: R`[[Price]] في ملفه و [[export default]]`, run: R`return /\/\/\/\/ components\/Price\.jsx[^]*?export default function Price/.test(src)` },
+                  { say: R`[[ServiceCard]] في ملفه و export بالاسم`, run: R`return /\/\/\/\/ components\/ServiceCard\.jsx[^]*?export function ServiceCard/.test(src)` },
+                  { say: R`[[ServiceCard.jsx]] بيستورد [[Price]] من جنبه`, run: R`const f = src.split(/^\/\/\/\/ /m).find(x => x.startsWith('components/ServiceCard.jsx')) || ''; return /import Price from ['"]\.\/Price(\.jsx)?['"]/.test(f)` },
+                  { say: R`[[App.jsx]] فيه [[App]] بس`, run: R`const f = src.split(/^\/\/\/\/ /m)[0]; return !/function (Price|ServiceCard)/.test(f) && /import \{\s*ServiceCard\s*\} from/.test(f)` }
+                ] },
+              sol: R`~~~react 210 App.jsx
+import { ServiceCard } from './components/ServiceCard';
+
+export default function App() {
+  return (
+    <main>
+      <ServiceCard name="كشف" price={300} />
+      <ServiceCard name="متابعة" price={100} />
+    </main>
+  );
+}
+//// components/ServiceCard.jsx
+import Price from './Price';
+
+export function ServiceCard({ name, price }) {
+  return <article><h3>{name}</h3><Price value={price} /></article>;
+}
+//// components/Price.jsx
+export default function Price({ value }) {
+  return <strong>{value} جنيه</strong>;
+}
+~~~
+
+- [[Price]] بيستورده [[ServiceCard]] مش [[App]]، لأن هو اللي بيستخدمه. والمسار [['./Price']] مش [['./components/Price']]: النقطة معناها فولدر **الملف اللي بيستورد**.
+- **الغلطة الشائعة:** تنقل الـ component وتنسى الاستيراد في المكان اللي كان بيستخدمه، فيطلع [[Price is not defined]].` },
+            { lvl: "سريع", t: R`**صلّح الاستيرادات:** الصفحة مش بتفتح. فيه استيرادين غلط. افتح الملفات تحت وشوف كل [[export]]، وصلّح [[App.jsx]] بس. (من «لما تخلطهم»)`,
+              done: R`العنوان والكارت ظاهرين، وملفات [[components]] متلمستش.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { Header } from './components/Header';
+import BranchCard from './components/BranchCard';
+
+export default function App() {
+  return <><Header /><BranchCard name="عيادة النخيل" /></>;
+}
+//// components/Header.jsx
+export default function Header() {
+  return <h2>دورك</h2>;
+}
+//// components/BranchCard.jsx
+export function BranchCard({ name }) {
+  return <article>{name}</article>;
+}`,
+                checks: [
+                  { say: R`العنوان والكارت ظاهرين`, run: R`return !!$('h2') && text('h2') === 'دورك' && !!$('article') && text('article') === 'عيادة النخيل'` },
+                  { say: R`[[Header.jsx]] لسه [[default]]، و [[BranchCard.jsx]] لسه بالاسم`, run: R`return /export default function Header/.test(src) && /export function BranchCard/.test(src)` }
+                ] },
+              sol: R`~~~react 150 App.jsx
+import Header from './components/Header';
+import { BranchCard } from './components/BranchCard';
+
+export default function App() {
+  return <><Header /><BranchCard name="عيادة النخيل" /></>;
+}
+//// components/Header.jsx
+export default function Header() {
+  return <h2>دورك</h2>;
+}
+//// components/BranchCard.jsx
+export function BranchCard({ name }) {
+  return <article>{name}</article>;
+}
+~~~
+
+- كانوا مقلوبين بالظبط: أقواس على اللي [[default]]، ومن غير أقواس على اللي بالاسم.
+- الـ Console بيوقف عند **أول** غلطة بس، فبعد ما تصلّح واحدة هتلاقي التانية. TypeScript في المحرر بيوريك الاتنين مع بعض.
+- ليه منغيّرش الـ exports بدل الاستيراد؟ لأن ملفات تانية في المشروع ممكن تكون بتستوردهم صح.` },
+            { lvl: "تطبيق", t: R`**ارسم الشجرتين:** لنفس الكود ده، ارسم شجرة الـ render وشجرة الملفات على ورقة، واكتب كل واحدة فيها كام node. (من قسم ٦)
+
+~~~tsx
+// App.tsx
+import Page from './Page'
+import { Stat, StatRow } from './Stat'
+export default function App() {
+  return <Page><StatRow><Stat n={4} /><Stat n={9} /></StatRow></Page>
+}
+
+// Page.tsx
+import Footer from './Footer'
+export default function Page({ children }) { return <main>{children}<Footer /></main> }
+
+// Stat.tsx
+export function StatRow({ children }) { return <div>{children}</div> }
+export function Stat({ n }) { return <b>{n}</b> }
+
+// Footer.tsx
+export default function Footer() { return <footer>دورك</footer> }
+~~~`,
+              done: R`رقمين مختلفين، وعرفت تقول [[Footer]] ليه تحت [[Page]] في الاتنين، و [[Stat]] لأ.`,
+              sol: R`~~~text شجرة الـ render: ٦
+App
+└── Page
+    ├── StatRow
+    │   ├── Stat (4)
+    │   └── Stat (9)
+    └── Footer
+~~~
+
+~~~text شجرة الملفات: ٤ (و ٥ مع main.tsx)
+App.tsx
+├── Page.tsx
+│   └── Footer.tsx
+└── Stat.tsx
+~~~
+
+اتأكدنا بـ [[console.log]] في كل component:
+
+~~~react 150 App.jsx
+import Page from './Page';
+import { Stat, StatRow } from './Stat';
+
+export default function App() {
+  console.log('App');
+  return <Page><StatRow><Stat n={4} /><Stat n={9} /></StatRow></Page>;
+}
+//// Page.jsx
+import Footer from './Footer';
+export default function Page({ children }) { console.log('Page'); return <main>{children}<Footer /></main>; }
+//// Stat.jsx
+export function StatRow({ children }) { console.log('StatRow'); return <div>{children}</div>; }
+export function Stat({ n }) { console.log('Stat', n); return <b>{n} </b>; }
+//// Footer.jsx
+export default function Footer() { console.log('Footer'); return <footer>دورك</footer>; }
+~~~
+
+- [[Footer]] بيستورده ويرسمه [[Page]] نفسه، فمكانه واحد في الشجرتين.
+- [[Stat]] و [[StatRow]] مكتوبين في [[App.tsx]]، بس وصلوا لـ [[Page]] في [[children]]. فالملف تحت [[App]]، والـ component تحت [[Page]].
+- **الغلطة الشائعة:** تعدّ [[Stat]] مرة واحدة في شجرة الـ render. كل استخدام node.` },
+            { lvl: "تحدي", t: R`**بيشتغل عندك وبيقع في النشر:** زميلك على ويندوز رفع التعديل، والـ CI (على Linux) وقع بـ [[Could not resolve './components/header' in src/App.tsx]]. الملف موجود وهو شايفه. اكتب السبب، وأمر Git يثبتلك الاسم المتسجّل، والتصليح، وسطر واحد يمنعها تتكرر. (من قسم ٥)`,
+              done: R`السبب من جملة واحدة، والأمر بيطبع الاسم بحروفه، والمنع حاجة بتشتغل لوحدها مش «ناخد بالنا».`,
+              sol: R`**السبب:** الملف اسمه [[Header.tsx]] والاستيراد مكتوب [[header]]. ويندوز شايفهم واحد، و Linux لأ.
+
+~~~bash الاسم زي ما Git مسجّله
+git ls-files src/components
+~~~
+
+~~~text الناتج
+src/components/BranchCard.tsx
+src/components/Header.tsx
+src/components/Section.tsx
+~~~
+
+**التصليح:** غيّر الاستيراد لـ [['./components/Header']]. ولو الغلط في اسم الملف نفسه، غيّره بـ [[git mv src/components/header.tsx src/components/Header.tsx]]: التغيير من مدير الملفات على ويندوز ممكن Git ميشوفهوش.
+
+**المنع:** [[npm run build]] قبل كل push (فيه [[tsc -b]]، وده اللي طلّع [[TS1261 ... only in casing]] على ويندوز نفسه)، والأحسن في الـ CI كمان. لو زميلك شغّل [[npm run dev]] بس، مفيش حاجة هتقوله.` }
+          ],
+          sol: R`**الـ Console** قال [[does not provide an export named 'Header']] (أو [['default']])، ووقف عند أول واحدة. **و [[npm run build]]** وقف عند [[tsc]]، وطلّع الاتنين. **والمحرر** عنده نفس كلام [[tsc]]، وهو الوحيد اللي كاتب الحل بالنص: [[Did you mean to use 'import Header from "./components/Header"' instead?]].
+
+رجّع الأقواس لمكانها: [[Header]] من غير، و [[BranchCard]] بأقواس.`,
+          ref: [{ t: "React: Importing and Exporting Components", url: "https://react.dev/learn/importing-and-exporting-components" }, { t: "React: Understanding Your UI as a Tree", url: "https://react.dev/learn/understanding-your-ui-as-a-tree" }, { t: "Vite: Troubleshooting (case sensitivity)", url: "https://vite.dev/guide/troubleshooting#no-such-file-or-directory-error-due-to-case-sensitivity" }]
+        },
+        {
+          cmd: "createRoot",
+          title: "createRoot: React بتمسك الصفحة منين، وليه الشاشة بيضا؟",
+          learn: R`تقرا [[main.tsx]] سطر سطر، وتعرف ٤ أسباب مشهورين للشاشة البيضا من رسالتهم، وتمشي على ترتيب ثابت في التشخيص، وتحط React في حتة من صفحة HTML موجودة.`,
+          out: R`أربع نسخ مكسورة من [[main.tsx]] متصلّحة، وعنوان صفحة عادية جواه عدّاد React من غير ما باقي الصفحة يتلمس.`,
+          pre: [{ to: "react/npm create vite", why: R`[[main.tsx]] و [[index.html]] شفتهم هناك أول مرة` }, { to: "react/ملفات الـ components", why: R`غلطة الاستيراد سبب تاني للشاشة البيضا` }],
+          desc: R`[[createRoot]] هي نقطة التسليم: بتدّي React عنصر من الصفحة، فتبقى هي المسؤولة عن كل اللي جواه. وبعدها [[root.render(<App />)]] بتقولها ترسم إيه هناك.
+
+في تطبيق React كامل بتتنادى مرة واحدة في [[main.tsx]] ومتلمسهاش تاني. بس لو السطرين دول فيهم غلطة، **الشاشة بيضا** ومفيش حاجة في الصفحة تقولك ليه. الإجابة في الـ Console، والدرس ده بيعلّمك تقراها.`,
+          example: R`import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App'
+const container = document.getElementById('root')
+if (!container) throw new Error('مفيش عنصر id بتاعه root في index.html')
+const root = createRoot(container)
+root.render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+)`,
+          try: R`في مشروعك افتح [[index.html]] وغيّر [[id="root"]] لـ [[id="app"]] وسيب [[main.tsx]] زي ما هو. قبل ما تبص: الصفحة هيبقى فيها إيه، والرسالة هتشاور على أنهي ملف؟ وبعدين رجّعها، وامسح [[.render(...)]] وشوف: فيه رسالة ولا لأ؟`,
+          flag: "script",
+          deep: {
+            why: R`المتصفح بيفتح HTML، و React بتشتغل على components. لازم حاجة توصّلهم: «اللي بيطلع من الـ components دي يتحط في العنصر ده». وفصلها عن [[App]] مفيد: نفس [[App]] ممكن تترسم في صفحة، أو في اختبار، أو على السيرفر، واللي بيتغير هو نقطة التسليم بس.`,
+            how: R`[[createRoot(domNode)]] بتعمل object اسمه root وبتربطه بالعنصر، ومبترسمش حاجة. [[root.render(...)]] بتحط الرسمة في الطابور، وأول رسمة بتمسح أي HTML كان جوه العنصر وتحط ناتج الـ components.
+
+لو ناديت [[render]] تاني على نفس الـ root، React بتقارن الوصف الجديد باللي مرسوم وتعدّل الفرق بس، فالعناصر اللي متغيرتش بتفضل هي هي باللي مكتوب فيها. ده نفس اللي بيحصل لما state تتغير جوه component.`,
+            when: R`مرة واحدة في كل تطبيق SPA، والقالب كاتبها لك. وبإيدك في حالتين: تزوّد React لجزء من موقع موجود (WordPress، أو صفحة HTML قديمة)، أو تعمل مشروع من غير قالب. لو الـ HTML جاي مرسوم من السيرفر، الدالة هي [[hydrateRoot]] مش دي (درس «SSR و hydration»).`,
+            mistakes: R`تكتب [[root.render(App)]] بدل [[root.render(<App />)]]. وتحط خيارات [[createRoot]] في [[render]]. وتنادي [[createRoot]] مرتين على نفس العنصر بدل ما تنادي [[root.render]] تاني. وتنادي [[root.render]] على root بعد [[unmount]]. وتدوّر على سبب الشاشة البيضا في [[App.tsx]] وانت لسه مقريتش الـ Console.`
+          },
+          teach: R`## المشكلة: شاشة بيضا، ومفيش أي كلام
+
+عدّلت حاجة، عملت Refresh، والصفحة فاضية. ده شكل React لما تقع: الـ HTML الأصلي مفيهوش غير [[<div id="root"></div>]]، وكل اللي بتشوفه بييجي من JavaScript. لو الـ JavaScript وقف قبل ما يرسم، بيفضل الـ div الفاضي.
+
+الشاشة نفسها شكلها واحد مهما كان السبب. الفرق كله في الـ Console. هنفهم السطور اللي بترسم، وبعدين نكسرها ٤ مرات عن قصد.
+
+---
+
+## ١. السطور اللي بتبدأ كل حاجة
+
+~~~react 170 main.tsx
+import { createRoot } from 'react-dom/client';
+
+function App() {
+  return <h2>أهلًا بيك في دورك</h2>;
+}
+
+const container = document.getElementById('root');
+if (!container) throw new Error('مفيش عنصر id بتاعه root في index.html');
+
+const root = createRoot(container);
+root.render(<App />);
+~~~
+
+- **[[document.getElementById('root')]]**: JavaScript عادي. بيجيب العنصر من [[index.html]]، ولو مش موجود بيرجّع [[null]].
+- **سطر [[if]]**: زيادة من عندنا عشان الرسالة تبقى بالعربي وواضحة. القالب بيكتب بداله [[document.getElementById('root')!]]، والـ [[!]] بيسكّت TypeScript بس، مش بيفحص حاجة وقت التشغيل.
+- **[[createRoot(container)]]**: «React، اللي جوه العنصر ده بقى بتاعك». بترجّع root، **ولسه مرسمتش حاجة**.
+- **[[root.render(<App />)]]**: «ارسم ده جواه».
+
+الاستيراد من [[react-dom/client]] مش من [[react]]: [[react]] فيها أساس الـ components، و [[react-dom]] هي اللي بتعرف تتعامل مع المتصفح.
+
+---
+
+## ٢. أربع شاشات بيضا، وكل واحدة رسالتها
+
+شغّلناهم في مشروع Vite 8.4 و React 19.3.1. في كل صندوق: اقرا الكود الأول وقول الغلطة فين، وبعدين بص على الرسالة، وصلّحه بـ «عدّل وجرّب».
+
+### عملت root ومفيش حاجة ظاهرة
+
+~~~react 100 main.jsx
+import { createRoot } from 'react-dom/client';
+
+function App() {
+  return <h2>أهلًا بيك في دورك</h2>;
+}
+
+const root = createRoot(document.getElementById('root'));
+~~~
+
+**الـ Console فاضي.** دي أصعب واحدة: مفيش غلطة، انت عملت الـ root ونسيت تقوله يرسم. [[createRoot]] لوحدها مبترسمش. زوّد [[root.render(<App />);]]. (في مشروع TypeScript الـ build كان هيقولك إن [[root]] متعرّفة ومش مستخدمة.)
+
+### Target container is not a DOM element
+
+~~~react 120 main.jsx
+import { createRoot } from 'react-dom/client';
+
+function App() {
+  return <h2>أهلًا بيك في دورك</h2>;
+}
+
+const root = createRoot(document.getElementById('app'));
+root.render(<App />);
+~~~
+
+~~~text الـ Console
+Uncaught Error: Target container is not a DOM element.
+~~~
+
+[[container]] يعني العنصر اللي هترسم فيه، واللي وصل مش عنصر. اطبعه: [[console.log(document.getElementById('app'))]] هتلاقيه [[null]]. الأسباب:
+
+1. الـ [[id]] في الـ HTML غير اللي في الكود. ده أغلبها. (الـ [[!]] بتاع TypeScript خبّاها.)
+2. الـ [[<script>]] اشتغل قبل ما العنصر يتعمل. [[<script type="module">]] بيستنى الصفحة لوحده (جرّبناه في [[<head>]] ولقى العنصر)، لكن [[<script>]] عادي في [[<head>]] رجّع [[null]].
+3. كتبت [[createRoot(<App />)]]: بعتّ الـ component مكان العنصر، ونفس الرسالة.
+
+### Functions are not valid as a React child
+
+~~~react 120 main.jsx
+import { createRoot } from 'react-dom/client';
+
+function App() {
+  return <h2>أهلًا بيك في دورك</h2>;
+}
+
+const root = createRoot(document.getElementById('root'));
+root.render(App);
+~~~
+
+~~~text الـ Console
+Functions are not valid as a React child. This may happen if you return App instead of <App /> from render. Or maybe you meant to call this function rather than return it.
+  root.render(App)
+~~~
+
+[[App]] هي الدالة نفسها، و [[<App />]] هو الوصف اللي React بتعرف ترسمه. ونفس الرسالة بتطلع جوه أي component كتبت فيه [[{formatDate}]] ونسيت تناديها: [[{formatDate(day)}]]. لاحظ إن آخر سطر في الرسالة مكتوب فيه المكان.
+
+### You passed a second argument to root.render
+
+~~~react 130 main.jsx
+import { createRoot } from 'react-dom/client';
+
+function App() {
+  return <h2>أهلًا بيك في دورك</h2>;
+}
+
+const root = createRoot(document.getElementById('root'));
+root.render(<App />, { onUncaughtError: (error) => console.log(error) });
+~~~
+
+~~~text الـ Console
+You passed a second argument to root.render(...) but it only accepts one argument.
+~~~
+
+دي مش بيضا: الصفحة اترسمت. بس الخيار اللي كتبته **اتجاهل**، فاليوم اللي هتستنى فيه تسجيل الأخطاء مش هيسجّل. الخيارات مكانها [[createRoot(container, { onUncaughtError })]].
+
+### وأسباب تانية من برّه [[main.tsx]]
+
+| الـ Console | السبب | فين |
+|---|---|---|
+| [[404 (Not Found)]] على ملف [[.tsx]] أو [[.js]] | المسار في [[<script src>]] غلط، أو [[base]] ناقصة بعد النشر | درس «أول نشر» |
+| [[does not provide an export named]] | [[default]] و named متلخبطين | درس «ملفات الـ components» |
+| [[blocked by CORS policy]] و [[origin 'null']] | الصفحة مفتوحة من [[file://]] | درس «npm create vite» |
+| [[Objects are not valid as a React child]] أو أي [[TypeError]] | component وقع وهو بيترسم، ومفيش حد مسك الغلط، فـ React شالت الشجرة كلها | سطر الكود في الرسالة. والحماية في درس «ErrorBoundary» |
+
+---
+
+## ٣. امشي بالترتيب ده كل مرة
+
+1. **الـ Console** (F12). أول رسالة حمرا من فوق هي السبب، واللي تحتها غالبًا توابع.
+2. **الـ Console فاضي؟** تاب **Elements**: [[<div id="root">]] موجود؟ وجواه حاجة؟ لو فيه عناصر ومش شايفها، المشكلة CSS (كلام أبيض على أبيض، أو ارتفاع صفر). ولو فاضي، يبقى مفيش [[render]].
+3. تاب **Network** و Refresh: ملف [[main]] رجع [[200]]؟ لو [[404]] يبقى المسار.
+4. **صغّر:** بدّل [[<App />]] بـ [[<h1>شغال</h1>]] في [[main.tsx]]. ظهرت؟ المشكلة جوه [[App]]. رجّعها وامسح نص اللي جواها، وهكذا لحد ما تمسكها.
+
+ليه Console الأول؟ لأنه بيقولك السبب باسمه في ثانية. اللي بيبدأ بتغيير الكود بالتخمين بيزوّد غلطة تانية فوق الأولى.
+
+---
+
+## ٤. تنادي [[root.render]] تاني: تحديث مش بناء من الأول
+
+**توقّع:** الصندوق ده بينادي [[root.render]] كل ثانية. اكتب اسمك في الخانة. هيفضل؟
+
+~~~react 180 اكتب في الخانة main.tsx
+import { createRoot } from 'react-dom/client';
+
+function App({ now }: { now: string }) {
+  return (
+    <main>
+      <h2>{now}</h2>
+      <p>اسمك: <input /></p>
+    </main>
+  );
+}
+
+const root = createRoot(document.getElementById('root')!);
+function draw() {
+  root.render(<App now={new Date().toLocaleTimeString('ar-EG')} />);
+}
+draw();
+setInterval(draw, 1000);
+~~~
+
+الكلام فاضل والوقت بيتغير. قسناها: كتبنا «أحمد»، ونادينا [[render]] تلات مرات، وقارنا العناصر قبل وبعد:
+
+~~~text الناتج (Chrome 159)
+الخانة هي نفس الـ element؟   true     والكلام: أحمد، والمؤشر لسه فيها
+الـ <p> هي نفس الـ element؟   true     النص جواها بس اللي اتغير
+~~~
+
+React بنت وصف جديد كامل، وقارنته باللي مرسوم: نفس الشجرة ونفس الأماكن، والفرق نص واحد. فعدّلته وسابت الباقي. **طول ما شكل الشجرة ثابت، اللي المستخدم كتبه بيفضل.**
+
+عمليًا نادر ما تنادي [[render]] أكتر من مرة: الـ components بتغيّر نفسها بالـ state (درس «useState»)، والمقارنة هي هي.
+
+---
+
+## ٥. الواجهة كاملة
+
+### [[createRoot(domNode, options?)]]
+
+| الخيار | بيعمل إيه |
+|---|---|
+| [[onUncaughtError]] | دالة بتتنادى لما component يقع ومفيش Error Boundary مسكه |
+| [[onCaughtError]] | لما Error Boundary يمسكه |
+| [[onRecoverableError]] | لما React تلاقي مشكلة وتصلّحها لوحدها |
+| [[identifierPrefix]] | بادئة للـ ids اللي [[useId]] بتعملها، عشان لو فيه كذا root في الصفحة ميتخبطوش |
+
+الأول هو اللي هتحتاجه: تبعت أخطاء الزوار لمكان تشوفها فيه.
+
+~~~tsx src/main.tsx
+const root = createRoot(container, {
+  onUncaughtError: (error, info) => {
+    console.error(error)
+    sendToServer({ message: String(error), where: info.componentStack })
+  },
+})
+~~~
+
+([[sendToServer]] دالة انت بتكتبها.) لما شغّلناها [[componentStack]] طلع [[at Bad ... at main]]: يعني مين وقع وهو جوه مين. وخد بالك من سطر [[console.error]]: لما تكتب الدالة دي انت بتستبدل التسجيل العادي، ومن غيره الغلطة مبتظهرش في الـ Console خالص.
+
+### [[root.render(reactNode)]]
+
+بتاخد أي حاجة تترسم: JSX، أو نص، أو رقم، أو [[null]] (تفضّي المكان). وبترجّع [[undefined]]. وفيه حاجتين تعرفهم:
+
+- **أول رسمة بتمسح اللي جوه العنصر.** ينفع تستغلها: [[<div id="root"><p>بنحمّل…</p></div>]] الجملة بتظهر لحد ما React ترسم، وبعدها بتختفي لوحدها. (ولو اللي جواه HTML مرسوم من السيرفر استخدم [[hydrateRoot]]، وإلا هيتمسح ويتبني من الأول.)
+- **مش بترسم في نفس اللحظة.** السطر اللي بعدها لسه شايف العنصر فاضي:
+
+~~~react 130 main.jsx
+import { createRoot } from 'react-dom/client';
+
+const box = document.getElementById('root');
+const root = createRoot(box);
+
+root.render(<h2>دورك</h2>);
+console.log('على طول:', JSON.stringify(box.textContent));
+setTimeout(() => console.log('بعد شوية:', JSON.stringify(box.textContent)), 100);
+~~~
+
+~~~text الـ Console
+على طول: ""
+بعد شوية: "دورك"
+~~~
+
+### [[root.unmount()]]
+
+بتشيل كل اللي مرسوم وتفصل React عن العنصر، والـ components بتنضّف وراها. تطبيق React كامل مش بيحتاجها. بتحتاجها لو كود تاني (صفحة قديمة بـ jQuery مثلًا) هيمسح العنصر: ناديها **قبل** ما يتمسح، وإلا الـ components بتفضل شغالة في الذاكرة. وبعدها الـ root ده خلاص: [[root.render]] عليه بترمي [[Cannot update an unmounted root.]]، ولو عايز ترسم تاني اعمل [[createRoot]] جديد لنفس العنصر.
+
+---
+
+## ٦. React في حتة من صفحة موجودة
+
+الصفحة دي HTML عادي. عايزين حتتين بس بـ React: كام واحد مستني، وحالة الفرع. كل حتة ليها [[createRoot]]:
+
+~~~react 220 العنوان والفقرة HTML عادي، والباقي React main.jsx
+import { createRoot } from 'react-dom/client';
+
+// الصفحة القديمة: HTML من غير React
+document.getElementById('root').innerHTML = $__bt
+  <h2>صالون ورد</h2>
+  <p>دلوقتي قدّامك <b id="queue"></b>، والفرع <b id="status"></b>.</p>
+  <p>العنوان: شارع ٩، المعادي.</p>$__bt;
+
+function Queue({ count }) {
+  return <>{count} مستنيين</>;
+}
+function Status({ open }) {
+  return <span style={{ color: open ? 'teal' : 'crimson' }}>{open ? 'مفتوح' : 'قافل'}</span>;
+}
+
+const queueRoot = createRoot(document.getElementById('queue'));
+const statusRoot = createRoot(document.getElementById('status'));
+statusRoot.render(<Status open={true} />);
+
+let count = 5;
+queueRoot.render(<Queue count={count} />);
+const timer = setInterval(() => {
+  count -= 1;
+  queueRoot.render(<Queue count={count} />);
+  if (count === 0) clearInterval(timer);
+}, 1500);
+~~~
+
+React مسكت الـ [[<b>]] الاتنين بس، والعنوان والفقرة محدش لمسهم. ده بيخليك تدخّل React في موقع شغال من غير ما تعيد كتابته. قاعدة واحدة: **العنصر اللي سلّمته لـ React متكتبش جواه من برّه** بـ [[innerHTML]] أو jQuery.
+
+ولو ناديت [[createRoot]] مرتين على نفس العنصر، الـ Console بيقولك [[You are calling ReactDOMClient.createRoot() on a container that has already been passed to createRoot() before]]: احتفظ بالـ root في متغير ونادي [[render]] عليه.
+
+(ولو تطبيقك كله React وعايز نافذة تظهر برّه الـ [[root]]، ده مش root تاني: درس «createPortal».)
+
+---
+
+## الخلاصة
+
+| الرسالة | التصليح |
+|---|---|
+| مفيش رسالة، و [[#root]] فاضي | زوّد [[root.render(<App />)]] |
+| [[Target container is not a DOM element]] | الـ [[id]]، أو ترتيب الـ script |
+| [[Functions are not valid as a React child]] | [[<App />]] بدل [[App]]، أو نادي الدالة |
+| [[You passed a second argument to root.render]] | انقل الخيارات لـ [[createRoot]] |
+| [[Cannot update an unmounted root]] | [[createRoot]] جديد |`,
+          lines: [
+            R`[[StrictMode]] component من React بيفحص وقت التطوير بس، ومش بيظهر في الصفحة.`,
+            R`[[createRoot]] من [[react-dom/client]]: الجزء اللي بيتعامل مع المتصفح.`,
+            R`الـ root component بتاع التطبيق، من ملفه.`,
+            R`JavaScript عادي: بيجيب [[<div id="root">]] من [[index.html]]، أو [[null]] لو مش موجود.`,
+            R`لو مش موجود وقّف برسالة مفهومة، بدل ما React ترمي رسالة عامة. ومن بعد السطر ده TypeScript عارف إنه مش [[null]]، فمش محتاج [[!]].`,
+            R`React استلمت العنصر. لسه مفيش حاجة مرسومة.`,
+            R`ابدأ الرسم: كل اللي بين القوسين هيتحط جوه العنصر.`,
+            R`فتحة [[StrictMode]]: كل اللي جواه بيتفحص في التطوير.`,
+            R`التطبيق نفسه. لازم [[<App />]] مش [[App]].`,
+            R`قفلة [[StrictMode]].`,
+            R`قفلة [[root.render]].`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**شخّص من الرسالة بس:** ٤ زمايل بعتولك الـ Console. لكل واحد: السبب في جملة، والسطر اللي هيتغير. (من قسم ٢)
+
+~~~text
+(أ) Uncaught Error: Target container is not a DOM element.
+(ب) Functions are not valid as a React child. ... root.render(Page)
+(ج) الـ Console فاضي، و <div id="root"></div> فاضي في Elements
+(د) GET http://localhost:5173/src/man.tsx 404 (Not Found)
+~~~`,
+              done: R`٤ أسباب و ٤ سطور، من غير ما تقول «يمسح node_modules ويسطّب تاني».`,
+              sol: R`| | السبب | التصليح |
+|---|---|---|
+| أ | [[getElementById]] رجّعت [[null]]: الـ id في [[index.html]] مختلف | وحّد الاسمين: [[id="root"]] و [[getElementById('root')]] |
+| ب | بعتّ الدالة مش الـ element | [[root.render(<Page />)]] |
+| ج | [[createRoot]] من غير [[render]] | زوّد [[root.render(<App />)]] |
+| د | اسم الملف في الـ [[<script>]] غلط | [[<script type="module" src="/src/main.tsx">]] في [[index.html]] |
+
+- في (أ) و (د) الغلط في [[index.html]] مش في الـ components. ناس كتير بتضيّع ساعة في [[App.tsx]].
+- (ج) لو الـ div مكانش فاضي كان هيبقى CSS.` },
+            { lvl: "تطبيق", t: R`**صلّح [[main]] المكسور:** فيه ٣ غلطات ورا بعض، كل ما تصلّح واحدة تطلع اللي بعدها. (من قسم ٢)`,
+              done: R`العنوان ظاهر، والـ Console فاضي، و [[onUncaughtError]] متوصّلة في المكان الصح.`,
+              work: { react: true, h: 120, file: "main.jsx",
+                start: R`import { createRoot } from 'react-dom/client';
+
+function App() {
+  return <h2 id="title">لوحة الاستقبال</h2>;
+}
+
+function logError(error) {
+  console.log('سجّلنا:', error.message);
+}
+
+const root = createRoot(document.getElementById('app'));
+root.render(App, { onUncaughtError: logError });`,
+                checks: [
+                  { say: R`العنوان ظاهر`, run: R`return !!$('#title') && text('#title') === 'لوحة الاستقبال'` },
+                  { say: R`الـ Console من غير أحمر`, run: R`return !!$('#title') && logs('error').length === 0` },
+                  { say: R`[[logError]] متوصّلة بـ [[createRoot]]`, run: R`return /createRoot\([^;]*onUncaughtError\s*:\s*logError/.test(src)` },
+                  { say: R`[[root.render]] بتاخد حاجة واحدة`, run: R`return /root\.render\(\s*<App\s*\/>\s*\)/.test(src)` }
+                ] },
+              sol: R`~~~react 120 main.jsx
+import { createRoot } from 'react-dom/client';
+
+function App() {
+  return <h2 id="title">لوحة الاستقبال</h2>;
+}
+
+function logError(error) {
+  console.log('سجّلنا:', error.message);
+}
+
+const root = createRoot(document.getElementById('root'), { onUncaughtError: logError });
+root.render(<App />);
+~~~
+
+- بالترتيب: الـ id، ثم [[App]] ← [[<App />]]، ثم الخيارات.
+- **اللي بيقف بدري:** بعد أول غلطتين العنوان بيظهر، والرسالة التالتة لسه في الـ Console. لو سبتها [[logError]] عمرها ما كانت هتتنادى.
+- عايز تتأكد إنها متوصّلة؟ ارمي error جوه [[App]] مؤقتًا: [[throw new Error('تجربة')]]، وشوف «سجّلنا: تجربة».` },
+            { lvl: "تطبيق", t: R`**React في صفحة موجودة:** الصفحة HTML عادي وفيها مكانين فاضيين: [[#next]] و [[#total]]. ارسم في الأول [[<Next number={27} />]] وفي التاني [[<Total count={41} />]]، من غير ما تلمس باقي الصفحة. (من قسم ٦)`,
+              done: R`الرقمين في مكانهم، والعنوان والفقرة الأصليين زي ما هما.`,
+              work: { react: true, h: 170, file: "main.jsx",
+                start: R`import { createRoot } from 'react-dom/client';
+
+document.getElementById('root').innerHTML = $__bt
+  <h2 id="old">عيادة النخيل</h2>
+  <p>الدور دلوقتي على رقم <b id="next"></b></p>
+  <p>النهارده اتحجز <b id="total"></b></p>$__bt;
+
+function Next({ number }) {
+  return <mark>{number}</mark>;
+}
+
+function Total({ count }) {
+  return <>{count} ميعاد</>;
+}
+
+// كمّل من هنا`,
+                checks: [
+                  { say: R`رقم ٢٧ جوه [[#next]]`, run: R`return !!$('#next mark') && text('#next').trim() === '27'` },
+                  { say: R`«41 ميعاد» جوه [[#total]]`, run: R`return text('#total').trim() === '41 ميعاد'` },
+                  { say: R`العنوان القديم والفقرتين مكانهم`, run: R`return !!$('#old') && text('#old') === 'عيادة النخيل' && $$('#root > p').length === 2` },
+                  { say: R`كل component اترسم مرة، والـ Console من غير أحمر`, run: R`return renders('Next') === 1 && renders('Total') === 1 && logs('error').length === 0` }
+                ] },
+              sol: R`~~~react 170 main.jsx
+import { createRoot } from 'react-dom/client';
+
+document.getElementById('root').innerHTML = $__bt
+  <h2 id="old">عيادة النخيل</h2>
+  <p>الدور دلوقتي على رقم <b id="next"></b></p>
+  <p>النهارده اتحجز <b id="total"></b></p>$__bt;
+
+function Next({ number }) {
+  return <mark>{number}</mark>;
+}
+
+function Total({ count }) {
+  return <>{count} ميعاد</>;
+}
+
+createRoot(document.getElementById('next')).render(<Next number={27} />);
+createRoot(document.getElementById('total')).render(<Total count={41} />);
+~~~
+
+- مكان لكل root. لو كتبت [[createRoot(document.getElementById('root'))]] ورسمت الاتنين هناك، أول رسمة هتمسح الصفحة القديمة كلها، والشرط التالت هيقع.
+- [[createRoot(...).render(...)]] في سطر واحد كفاية لما مش هتحدّث تاني. لو هتحدّث الرقم، احتفظ بالـ root في متغير.` },
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** اكتب ترتيب السطور اللي هتتطبع، وإيه اللي هيبقى في الصفحة في الآخر. (من قسم ٥)
+
+~~~jsx
+const box = document.getElementById('root');
+const root = createRoot(box);
+root.render(<p>واحد</p>);
+root.render(<p>اتنين</p>);
+console.log('أ', box.innerHTML);
+setTimeout(() => {
+  console.log('ب', box.innerHTML);
+  root.unmount();
+  try { root.render(<p>تلاتة</p>); } catch (e) { console.log('ج', e.message); }
+}, 100);
+~~~`,
+              done: R`قلت «أ» هيطبع إيه، وليه «واحد» مظهرتش أبدًا، والصفحة في الآخر فاضية ليه.`,
+              sol: R`~~~react 100 main.jsx
+import { createRoot } from 'react-dom/client';
+
+const box = document.getElementById('root');
+const root = createRoot(box);
+root.render(<p>واحد</p>);
+root.render(<p>اتنين</p>);
+console.log('أ', box.innerHTML);
+setTimeout(() => {
+  console.log('ب', box.innerHTML);
+  root.unmount();
+  try { root.render(<p>تلاتة</p>); } catch (e) { console.log('ج', e.message); }
+}, 100);
+~~~
+
+~~~text الـ Console
+أ
+ب <p>اتنين</p>
+ج Cannot update an unmounted root.
+~~~
+
+- **أ** فاضية: [[render]] بتحط الرسمة في الطابور ومبتستناش.
+- **واحد** متظهرش: الاتنين اتطلبوا قبل ما React تبدأ، فرسمت آخر وصف بس.
+- [[unmount]] فضّت العنصر وقفلت الـ root، فـ [[render]] بعدها بترمي error. عايز ترسم تاني؟ [[createRoot(box)]] جديد.` },
+            { lvl: "تحدي", t: R`**اكتب اللي هيمسكها قبلك:** عايز لو أي component وقع، الزائر يشوف «حصلت مشكلة، حدّث الصفحة» بدل الشاشة البيضا، والغلطة تتسجّل. ابدأ من الكود ده في [[src/main.tsx]] في مشروعك (بيقع عن قصد)، واستخدم [[onUncaughtError]]، واعرض الجملة بـ JavaScript عادي في [[#oops]]. (من قسم ٥)
+
+~~~tsx src/main.tsx
+import { createRoot } from 'react-dom/client'
+
+const oops = document.createElement('p')
+oops.id = 'oops'
+document.body.append(oops)
+
+type Service = { name: string }
+
+function Prices({ service }: { service: Service }) {
+  return <h2>{service.name}</h2>
+}
+
+const fromServer = JSON.parse('null') // السيرفر رجّع null
+
+const root = createRoot(document.getElementById('root')!)
+root.render(<Prices service={fromServer} />)
+~~~`,
+              done: R`الزائر شايف الجملة بدل الصفحة البيضا، والـ Console فيه سطر «سجّلنا» بنص الغلطة واسم الـ component. ولما تصلّح البيانات الجملة متظهرش.`,
+              sol: R`السطور اللي قبل [[createRoot]] زي ما هي، والتغيير هنا:
+
+~~~tsx src/main.tsx (آخره)
+const root = createRoot(document.getElementById('root')!, {
+  onUncaughtError: (error, info) => {
+    console.log('سجّلنا:', String(error), info.componentStack)
+    oops.textContent = 'حصلت مشكلة، حدّث الصفحة'
+  },
+})
+root.render(<Prices service={fromServer} />)
+~~~
+
+~~~text اللي ظهر (Chrome 159، npm run dev)
+الصفحة:   حصلت مشكلة، حدّث الصفحة
+#root:    فاضي
+Console:  سجّلنا: TypeError: Cannot read properties of null (reading 'name')
+              at Prices (.../src/main.tsx)
+~~~
+
+- الجملة برّه الـ [[#root]]، لأن React لما وقعت فضّت اللي جواه. وعشان كده كتبناها بـ JavaScript عادي: مفيش React نعتمد عليها في اللحظة دي.
+- TypeScript معترضش: [[JSON.parse]] بترجّع نوع [[any]] («أي حاجة»)، فالبيانات اللي من برّه بتعدّي من غير فحص. الأنواع بتحمي كودك، مش اللي السيرفر بيبعته.
+- **الغلطة الشائعة:** تكتب الجملة في [[index.html]] وتخبّيها بـ CSS وتنسى تظهرها، أو تظهر على طول.
+- ده آخر خط دفاع للتطبيق كله. الأحسن إن الجزء اللي وقع بس يختفي وباقي الصفحة تفضل: ده Error Boundary (درس «ErrorBoundary»).` }
+          ],
+          sol: R`**مع [[id="app"]]:** الصفحة بيضا، والـ Console فيه [[Uncaught Error: Target container is not a DOM element.]]، والسطر اللي بيشاور عليه في [[main.tsx]]، مع إن اللي اتغيّر [[index.html]]. الرسالة بتقولك **فين اتكسر**، مش مين اللي كسره.
+
+**من غير [[.render(...)]]:** الصفحة بيضا و**مفيش ولا رسالة**. مفيش غلطة أصلًا: انت عملت الـ root ومطلبتش رسم. دي الحالة اللي بتخليك تروح Elements وتلاقي [[<div id="root"></div>]] فاضي.`,
+          ref: [{ t: "React DOM: createRoot", url: "https://react.dev/reference/react-dom/client/createRoot" }, { t: "React DOM: createRoot, Updating a root component", url: "https://react.dev/reference/react-dom/client/createRoot#updating-a-root-component" }, { t: "React DOM: createRoot, Troubleshooting", url: "https://react.dev/reference/react-dom/client/createRoot#troubleshooting" }, { t: "React: Add React to an Existing Project", url: "https://react.dev/learn/add-react-to-an-existing-project" }]
         }
       ]
     }
