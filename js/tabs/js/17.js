@@ -3319,7 +3319,7 @@ recipes/sweets.js:1
 ~~~js photos-fixed.mjs
 import fs from "node:fs";
 
-const WAITING = 2; // دين قديم: الرقم ده بينزل بس
+const ALLOWED = 2; // دين قديم: الرقم ده بينزل بس
 
 const wanted = [];
 let mentions = 0;
@@ -3335,9 +3335,9 @@ if (wanted.length !== mentions) {
 }
 
 const missing = wanted.filter((p) => !fs.existsSync($__btimages/$__{p}$__bt));
-console.log($__btشافت $__{wanted.length} صورة، ناقص $__{missing.length} (المسموح $__{WAITING}): $__{missing.join(", ")}$__bt);
-if (missing.length > WAITING) process.exitCode = 1;
-if (missing.length < WAITING) console.log($__btانزل بـ WAITING لـ $__{missing.length}$__bt);
+console.log($__btشافت $__{wanted.length} صورة، ناقص $__{missing.length} (المسموح $__{ALLOWED}): $__{missing.join(", ")}$__bt);
+if (missing.length > ALLOWED) process.exitCode = 1;
+if (missing.length < ALLOWED) console.log($__btانزل بـ ALLOWED لـ $__{missing.length}$__bt);
 ~~~
 
 ~~~text node photos-fixed.mjs
@@ -3347,7 +3347,7 @@ if (missing.length < WAITING) console.log($__btانزل بـ WAITING لـ $__{mi
 - **[[import]] بدل regex:** الملفات دي JavaScript، فخلّي JavaScript تقراها. سطر واحد، سطرين، متغير: كله بيوصل نفس الـ object.
 - **[[mentions]] من نص الملف:** طريق غبي ومختلف. قيمته إنه مبيغلطش بنفس الطريقة.
 - **exit 2 غير exit 1:** ١ يعني «لقيت ناقص»، و ٢ يعني «معرفتش أفحص».
-- **[[WAITING]]:** اكتشفنا صورتين قدام ومش هنصوّرهم النهارده. بدل ما نقفل الفحص، بنسجّل الدين كرقم بينزل بس. أي صورة ناقصة جديدة بتوقّعه.
+- **[[ALLOWED]]:** اكتشفنا صورتين قدام ومش هنصوّرهم النهارده. بدل ما نقفل الفحص، بنسجّل الدين كرقم بينزل بس. أي صورة ناقصة جديدة بتوقّعه.
 
 **اللي اترفض:** نشيل [[^]] من الـ regex. هيمسك السلطات، وهيقع على أول واحد يكتب [[photo: 'x.jpg']] أو يبعت القيمة في متغير. جرّبناه في التمرين التاني.
 
@@ -3425,16 +3425,16 @@ ok 4 - من متغير
 الشكل الرابع ([[{ name: "x", photo }]]) مثير: [[import]] شاف صورة، وعدّاد النص مشافش [[photo:]] ولا مرة. العددين اختلفوا، فالأداة قالت «متصدّقش النتيجة» وخرجت بـ 2. إنذار زيادة، بس بصوت عالي، وده الاتجاه الصح للغلط.
 
 في PowerShell: [[$env:TOOL = "photos-fixed.mjs"; node --test shapes.test.mjs]].` },
-            { lvl: 'تحدي', t: R`**الرقم المسموح فيه خرم:** حد صوّر الزبادي وفي نفس اليوم مسح صورة الطماطم بالغلط. [[WAITING = 2]] هتقول إيه؟ جرّبها، واعمل نسخة بتمسك الحالة دي.`, done: R`النسخة القديمة خضرا، والجديدة قالت اسم الصورة الجديدة الناقصة واللي اتحلّت.`, sol: R`الرقم بيقارن عدد بعدد: واحدة اتحلّت وواحدة اتكسرت، والمجموع ٢. سجّل **الأسامي** مش العدد:
+            { lvl: 'تحدي', t: R`**الرقم المسموح فيه خرم:** حد صوّر الزبادي وفي نفس اليوم مسح صورة الطماطم بالغلط. [[ALLOWED = 2]] هتقول إيه؟ جرّبها، واعمل نسخة بتمسك الحالة دي.`, done: R`النسخة القديمة خضرا، والجديدة قالت اسم الصورة الجديدة الناقصة واللي اتحلّت.`, sol: R`الرقم بيقارن عدد بعدد: واحدة اتحلّت وواحدة اتكسرت، والمجموع ٢. سجّل **الأسامي** مش العدد:
 
-~~~json waiting.json
+~~~json known.json
 ["yogurt.jpg", "rice.jpg"]
 ~~~
 
 ~~~js names.mjs
 import fs from "node:fs";
 
-const waiting = JSON.parse(fs.readFileSync("waiting.json", "utf8"));
+const known = JSON.parse(fs.readFileSync("known.json", "utf8"));
 
 const wanted = [];
 for (const file of fs.readdirSync("recipes")) {
@@ -3443,11 +3443,11 @@ for (const file of fs.readdirSync("recipes")) {
 }
 const missing = wanted.filter((p) => !fs.existsSync($__btimages/$__{p}$__bt));
 
-const fresh = missing.filter((p) => !waiting.includes(p));
-const done = waiting.filter((p) => !missing.includes(p));
+const fresh = missing.filter((p) => !known.includes(p));
+const done = known.filter((p) => !missing.includes(p));
 if (fresh.length) console.log($__btناقص جديد: $__{fresh.join(", ")}$__bt);
-if (done.length) console.log($__btاتحلّ، شيله من waiting.json: $__{done.join(", ")}$__bt);
-if (!fresh.length && !done.length) console.log($__btمفيش جديد، ومستني $__{waiting.length}$__bt);
+if (done.length) console.log($__btاتحلّ، شيله من known.json: $__{done.join(", ")}$__bt);
+if (!fresh.length && !done.length) console.log($__btمفيش جديد، ومستني $__{known.length}$__bt);
 process.exitCode = fresh.length || done.length ? 1 : 0;
 ~~~
 
@@ -3457,7 +3457,7 @@ node photos-fixed.mjs
 
 node names.mjs
 ناقص جديد: tomato.jpg
-اتحلّ، شيله من waiting.json: yogurt.jpg                     (exit 1)
+اتحلّ، شيله من known.json: yogurt.jpg                     (exit 1)
 ~~~
 
 ووقوعه على «اتحلّ» مقصود: القايمة لازم تفضل صادقة. لو سيبت [[yogurt.jpg]] فيها، ولو اتمسحت بعد شهر، محدش هيعرف.
