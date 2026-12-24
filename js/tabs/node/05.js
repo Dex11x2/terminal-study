@@ -4558,6 +4558,82 @@ console.log(r.status, await r.text());
             { lvl: 'تطبيق', t: R`**ابني:** [[GET /files/:name]] بيرجّع الملف المرفوع: الاسم لازم يطابق [[/^[0-9a-f-]{36}\.(png|jpg|pdf)$/]]، والـ [[content-type]] من الامتداد، و [[x-content-type-options: nosniff]].`, done: R`الاسم اللي رجع من الرفع بيفتح الصورة في المتصفح، و [[/files/../server.mjs]] و [[/files/abc.png]] بيرجعوا 404 من غير ما يلمسوا الديسك.` },
             { lvl: 'تحدي', t: R`**ابني:** أكتر من ملف في نفس الفورم بـ [[form.getAll("file")]]: حد ٥ ملفات، وكل واحد بيتفحص نوعه لوحده، والرد array بنتيجة كل ملف (اتحفظ أو اترفض وليه).`, done: R`٣ ملفات (صورة و fake و pdf) رجّعوا ٣ نتايج: 2 اتحفظوا وواحد [[only png, jpg, pdf]]، و ٦ ملفات رجّعوا 422 من غير ما يتحفظ ولا واحد.` },
             { lvl: 'تحدي', t: R`**اكتب اختبار:** بـ [[node:test]] و [[listen(0)]] و [[fetch]] و [[FormData]]: ٥ اختبارات (صورة سليمة 201، و PHP باسم png 415، و ٤ KB مع حد 1 KB 413، و من غير ملف 422، و body بايظ 400)، ولازم الاختبار يتأكد إن [[uploads/]] فيه ملف واحد بس في الآخر.`, done: R`الخمسة بيعدّوا على ويندوز وفي [[node:22-slim]] (زي فحص الدرس الأوتوماتيك اللي طلّع [[codes 201 415 413 422 400]])، والفولدر فيه ملف واحد.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** قبل ما تختار تصليح، جرّبهم كلهم مرة واحدة. اكتب [[compare.mjs]]: سيرفر بيرفض أي body أكبر من 1 KB بـ ٦ طرق مختلفة، و client بيبعت طلب كبير وبعده على طول [[GET /ping]]. وعدّ إيه اللي رجع لكل واحد. وشغّله على ويندوز وعلى لينكس.`, done: R`جدول ٦ طرق × حجمين، وعرفت مين بيخسّر الـ client الـ 413، وعلى أنهي نظام بس.`, sol: R`~~~js compare.mjs
+// node compare.mjs [rounds]     which way of refusing a big body leaves the NEXT request alone?
+import http from "node:http";
+const LIMIT = 1024, rounds = Number(process.argv[2] ?? 40);
+
+async function count(source, stopEarly) {              // read, and stop at the limit or go on to the end
+  let size = 0;
+  for await (const part of source) { size += part.length; if (stopEarly && size > LIMIT) break; }
+  return size;
+}
+const refuse = (res, headers = {}) => res.writeHead(413, headers).end("too big");
+const ways = {
+  "read nothing":        async (req, res) => refuse(res),
+  "read nothing, close": async (req, res) => refuse(res, { connection: "close" }),
+  "stop reading":        async (req, res) => { await count(req, true); refuse(res); },
+  "stop, then resume":   async (req, res) => { await count(req.iterator({ destroyOnReturn: false }), true); refuse(res); req.resume(); },
+  "stop, then close":    async (req, res) => { await count(req.iterator({ destroyOnReturn: false }), true); refuse(res, { connection: "close" }); },
+  "read to the end":     async (req, res) => { if (await count(req, false) > LIMIT) refuse(res); },
+};
+const why = (e) => e.name === "TimeoutError" ? "no answer in 2s" : e.cause?.code ?? e.cause?.message ?? e.message;
+const add = (table, key) => { table[key] = (table[key] ?? 0) + 1; };
+
+for (const [name, way] of Object.entries(ways)) {
+  for (const kb of [8, 3000]) {
+    const server = http.createServer((req, res) => {
+      if (req.url === "/ping") return res.end("pong");
+      way(req, res).catch(() => refuse(res));
+    });
+    await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
+    const base = $__bthttp://127.0.0.1:$__{server.address().port}$__bt;
+    const big = {}, next = {};
+    for (let i = 0; i < rounds; i++) {
+      await fetch(base + "/upload", { method: "POST", body: new Uint8Array(kb * 1024), signal: AbortSignal.timeout(2000) }).then(async (r) => { await r.text(); add(big, r.status); }, (e) => add(big, why(e)));
+      await fetch(base + "/ping", { signal: AbortSignal.timeout(2000) }).then(async (r) => { await r.text(); add(next, r.status); }, (e) => add(next, why(e)));
+    }
+    console.log(name.padEnd(20), String(kb).padStart(5) + " KB", " big:", JSON.stringify(big), " next:", JSON.stringify(next));
+    server.closeAllConnections(); server.close();
+  }
+}
+process.exit(0);
+~~~
+
+~~~bash
+node compare.mjs 20
+docker run --rm -v "$PWD:/lab:ro" node:24-alpine node /lab/compare.mjs 20
+~~~
+
+(التاني من PowerShell أو لينكس. في Git Bash حط قبله [[MSYS_NO_PATHCONV=1]].)
+
+~~~text ويندوز، Node 24 (سطور الـ 8 KB كلها 413 و 200، شلتها)
+read nothing          3000 KB  big: {"413":20}  next: {"200":20}
+read nothing, close   3000 KB  big: {"413":2,"ECONNRESET":18}  next: {"200":20}
+stop reading          3000 KB  big: {"413":10,"no answer in 2s":10}  next: {"200":20}
+stop, then resume     3000 KB  big: {"413":20}  next: {"200":20}
+stop, then close      3000 KB  big: {"413":1,"ECONNRESET":19}  next: {"200":20}
+read to the end       3000 KB  big: {"413":20}  next: {"200":20}
+~~~
+
+~~~text لينكس، Node 22 و 24 (١٠ لفات)
+كل السطور: big: {"413":10}  next: {"200":10}
+~~~
+
+**اقرا الجدول:**
+
+- **على لينكس كل الطرق «شغالة».** لو جرّبت هناك بس، هتختار أي واحدة وتقول تمام. نفس الكود على ويندوز بيضيّع الـ 413 من ١٨ client من ٢٠.
+- [[connection: close]] والـ client لسه بيبعت: الاتصال اتقفل، والـ client خد [[ECONNRESET]] بدل ما يقرا «الملف كبير».
+- [[break]] جوه [[for await]] على [[req]] بيقفل الـ request من وراك. نص الطلبات فضلت مستنية رد. عشان كده المهلة [[AbortSignal.timeout]] موجودة: من غيرها السكربت نفسه وقف دقايق.
+- [[req.iterator({ destroyOnReturn: false })]] ومعاها [[req.resume()]] نجحوا هنا. بس في سيرفر الدرس الـ body داخل [[new Request(...)]]، وهناك مكفّوش. فالمقارنة بتفرز الاختيارات، والحكم الأخير على الكود الحقيقي.
+
+**تفاصيل بتخلي التجربة صادقة:**
+
+- الطلب التاني [[/ping]]، مش [[/upload]] تاني. أول تجربة عملتها كان الطلب التاني رايح لنفس الـ handler، فرد 400 لوحده، وافتكرت إن باقي الملف اتقري كأنه request جديد. كان استنتاج غلط كامل، سببه إن الطلب ملوش إجابة صح معروفة.
+- سيرفر جديد لكل سطر، فمفيش اتصال قديم بيأثر على اللي بعده.
+- حجمين. الـ 8 KB بيوصل كله قبل الرد، فكل الطرق بتنجح معاه، واختبار بملف صغير مش هيوريك حاجة.
+
+**الغلطة الشائعة:** تجرّب تصليح واحد، ينجح مرة على جهازك، وتعمله push. إصلاح [[connection: close]] عدّى كده، ووقع في الـ CI.` }
           ],
           deep: {
             why: R`رفع الملفات من أخطر الأماكن في أي تطبيق: ملف PHP أو HTML باسم صورة بيتشغّل من السيرفر أو بيعمل XSS، واسم [[../../]] بيكتب فوق ملفات السيرفر، وملف ٥ GB بيوقّعه. والمكتبات بتحل الـ parsing بس، القرارات الأمنية (الحجم والنوع والاسم والمكان) انت اللي بتاخدها في أي حالة.`,

@@ -3283,6 +3283,47 @@ user.svg     871    321          321            موجود
 (بالـ byte، svgo 4.1.0، أيقونات فيها metadata من برنامج رسم.)
 الفرق بين لفة ولفات صغير هنا، بس في bell.svg طلعت 2 byte زيادة.
 ~~~` },
+            { lvl: 'تطبيق', t: R`**حالة:** نفس الـ SVG فيه [[<text>]] مكتوب فيه [[Done!]]. في صفحة إنجليزي مظبوط، وفي صفحة عربي بيطلع [[!Done]] وفي الناحية التانية من النقطة. قيس مكان الكلمة بـ [[getBBox()]]، وصلّحها، وقول ليه [[text-anchor="middle"]] لوحدها مش كفاية.`, done: R`الكلمة [[Done!]] بالترتيب الصح في الصفحة العربي، وعندك مكانها قبل وبعد.`, sol: R`~~~live 150 نفس الكلمة ٤ مرات، والخط الأحمر عند x=80
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>كلام جوه SVG</title>
+<style>
+  body { font: 16px system-ui; margin: .5rem; }
+  svg { background: #f1f5f9; }
+  line { stroke: #dc2626; }
+  .ltr { direction: ltr; }
+</style>
+</head>
+<body>
+<svg width="160" height="40"><line x1="80" x2="80" y2="40"/><text id="a" x="80" y="25">Done!</text></svg>
+<svg width="160" height="40" class="ltr"><line x1="80" x2="80" y2="40"/><text id="b" x="80" y="25">Done!</text></svg>
+<svg width="160" height="40"><line x1="80" x2="80" y2="40"/><text id="c" x="80" y="25" text-anchor="middle">Done!</text></svg>
+<svg width="160" height="40" class="ltr"><line x1="80" x2="80" y2="40"/><text id="d" x="80" y="25" text-anchor="middle">Done!</text></svg>
+</body>
+</html>
+~~~
+
+~~~text getBBox() بتاع كل كلمة (Chrome 159)
+                            من x     لحد x    شكلها
+من غير حاجة                 37.4     80.0     !Done
+direction: ltr              80.0     122.6    Done!
+middle بس                   58.7     101.3    !Done
+middle + direction: ltr     58.7     101.3    Done!
+~~~
+
+**السبب:** [[direction]] خاصية بتتورّث، والـ SVG الـ inline جزء من الصفحة، فورث [[rtl]] من [[<html dir="rtl">]]. وده بيعمل حاجتين مع بعض:
+
+1. علامة [[!]] ملهاش اتجاه، فبتاخد اتجاه السطر وتروح آخر سطر عربي، يعني شمال.
+2. [[text-anchor]] قيمتها [[start]]، وفي [[rtl]] البداية هي اليمين. فالكلمة بتخلص عند x=80 بدل ما تبدأ منها.
+
+[[text-anchor="middle"]] بتصلّح المكان بس، لأن النص مالوش اتجاه. ترتيب العلامة لسه غلط.
+
+**التصليح:** [[svg { direction: ltr; }]] على الرسمة اللي كلامها إنجليزي. ولو جواها كلام عربي في رسمة تانية، سيبها. وصورة بـ [[<img src="x.svg">]] مش بتورث من الصفحة أصلًا، فالمشكلة دي مش بتحصل فيها.
+
+**الغلطة الشائعة:** تصلّحها بإنك تكتب [[!Done]] في الكود. هتتظبط في العربي وتتقلب في الصفحة الإنجليزي، واللي بينسخ الكلمة هينسخها غلط.` }
           ],
           deep: {
             why: R`الأيقونات في كل حتة: أزرار، ومنيو، وحالات. لو كل لون محتاج ملف SVG منفصل، هيبقى عندك 4 نسخ من كل أيقونة (عادي، و hover، و dark، و disabled). مع currentColor أيقونة واحدة بتاخد لون أي مكان تتحط فيه.`,

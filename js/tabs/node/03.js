@@ -640,7 +640,1456 @@ NetworkCategory
 لو الموبايل مش بيفتح: يا مش على نفس الشبكة (أو شبكة ضيوف معزولة)، يا فايروول ويندوز بيقفل البورت (ودا سطر [[New-NetFirewallRule]] في المثال، والشبكة لازم تكون Private مش Public). ولو بتشتغل في WSL، الـ IP اللي Vite طلّعه هو IP الـ WSL الداخلي؛ استخدم IP ويندوز من [[ipconfig]] مع [[networkingMode=mirrored]]، أو port forwarding.
 
 ولو الصفحة فتحت بس الـ API calls فشلت، يبقى الكود بيكلم [[localhost:4000]]، والـ localhost على الموبايل هو الموبايل نفسه. استخدم الـ proxy بتاع Vite أو IP الجهاز.`
-        }
-      ]
+        },
+{
+          cmd: "تعديل مئات السطور بسكربت: list ثم apply",
+          title: "تعدّل ملف كبير بسكربت من غير ما سطر يروح مكان سطر",
+          pre: ["js/regex: classes و quantifiers", "git/git diff"],
+          learn: ["تقسم التعديل الجماعي لخطوتين: لستة تتراجع، وتنفيذ بيرفض أي حاجة مش متوقعة", "تكشف عدّاد غلط من رقم أكبر من المتوقع", "تثبت إن الـ diff فيه اللي قصدته بس", "تعرف مين اتأثر بالتعديل من الكود اللي بيقرا نفس الملف", "تثبت إن الفحص الجديد بيقع قبل ما تعتمد عليه"],
+          out: "ملف اتعدّل كله، ومعاه ٣ أدلة: الـ diff نضيف، واللي بيقرا الملف متغيرش، والفحص بيمسك الناقص.",
+          desc: R`عندك ملف جمل، وكل جملة ناقصها ترجمة. بالإيد هتنسى، وبـ find and replace هتكسر. السكربت أحسن، بس سكربت غلط بيبوّظ ٣٠٠ سطر في ثانية.
+
+الطريقة: [[list]] بتطلّع السطور الناقصة في ملف، وانت بتملاه، و [[apply]] بتدخّله. وبين كل خطوة والتانية فيه دليل. المثال ٦ سطور عشان تشوف كله، ونفس السكربت بيشتغل على ألف.`,
+          example: R`node tr.mjs list book.js todo.json
+node tr.mjs apply book.js todo.json
+node only-added.mjs book.js
+node compare.mjs game.mjs book.js
+node check.mjs book.js`,
+          lines: [
+            R`بيكتب السطور اللي محتاجة تعديل في [[todo.json]]: رقم السطر، ونصه، ومكان فاضي للترجمة. الملف الأصلي مش بيتلمس.`,
+            "بيدخّل اللي مليته. لو أي سطر مش زي ما كان وقت اللستة، بيرفض كله ومش بيكتب حاجة.",
+            "بيقرا الـ diff ويتأكد إن كل سطر اتغيّر زاد في آخره بس.",
+            "بيشغّل اللعبة اللي بتقرا نفس الملف، على النسخة القديمة والجديدة، ويطبع الفرق.",
+            "الفحص اللي هيفضل بعد كده: أي جملة جديدة من غير ترجمة بتوقعه."
+          ],
+          try: R`اعمل الملفات من الشرح، ونفّذ [[list]]. قبل ما تملا الترجمة، بص على آخر ٦ عناصر في [[todo.json]]. فيهم سطور مش جمل. ليه؟`,
+          teach: R`## الفكرة
+
+| الخطوة | السؤال اللي بتجاوبه |
+|---|---|
+| [[list]] | أنهي سطور بالظبط هتتغيّر؟ |
+| [[apply]] | هي هي السطور اللي راجعتها؟ |
+| [[only-added]] | اتغيّر حاجة تانية؟ |
+| [[compare]] | مين بيقرا الملف ده، واتأثر إزاي؟ |
+| [[check]] | لو حد نسي بكرة، مين هيقول؟ |
+
+---
+
+## ١. المعمل
+
+فولدر فاضي فيه ملف اسمه [[book.js]]: دليل جمل لفندق. جملة واحدة مترجمة، والباقي لأ. الجمل اللي جوه صندوق [[~~~say]] بس هي اللي محتاجة ترجمة:
+
+~~~json package.json
+{ "name": "phrasebook", "private": true, "type": "module" }
+~~~
+
+~~~js book.js
+export const desk = String.raw$__bt# At the desk
+~~~say
+I have a booking for two nights.
+Which floor is my room on?
+Here is your key. || اتفضل المفتاح.
+~~~
+Learn the first three by heart.
+~~~note
+The desk is open all night.
+~~~$__bt;
+
+export const breakfast = String.raw$__bt# Breakfast
+~~~say
+When does breakfast start?
+Can I have tea with milk?
+No sugar, please.
+~~~
+~~~note
+Tea is free. Coffee is not.
+~~~
+~~~say
+Could we sit by the window?
+~~~$__bt;
+
+export const pages = [desk, breakfast];
+console.assert(pages.length === 2, "two pages");
+~~~
+
+اعمل commit **قبل أي سكربت**. ده زرار الرجوع: [[git checkout book.js]] بيرجّع الملف.
+
+~~~bash
+git init -b main
+git add package.json book.js
+git commit -m "phrasebook"
+~~~
+
+---
+
+## ٢. [[list]]: والرقم اللي مكانش منطقي
+
+أول نسخة من السكربت:
+
+~~~js tr.mjs
+// node tr.mjs list <file> <todo.json>    write every line that still needs a translation
+// node tr.mjs apply <file> <todo.json>   add the ones you filled in
+import fs from "node:fs";
+
+const [mode, file, todoFile] = process.argv.slice(2);
+const text = fs.readFileSync(file, "utf8");
+const eol = text.includes("\r\n") ? "\r\n" : "\n";       // keep the line ends the file already has
+const lines = text.split(eol);
+
+const missing = new Map();                             // line number -> text
+let kind = "";                                         // the box we are inside, "" when outside
+lines.forEach((line, i) => {
+  const open = line.match(/^~~~([a-z]+)$/);
+  if (open) kind = open[1];
+  else if (/^~~~$/.test(line)) kind = "";
+  else if (kind === "say" && !line.includes(" || ")) missing.set(i + 1, line);
+});
+
+if (mode === "list") {
+  const todo = [...missing].map(([line, text]) => ({ line, text, ar: "" }));
+  fs.writeFileSync(todoFile, JSON.stringify(todo, null, 1));
+  console.log($__bt$__{todo.length} lines need a translation -> $__{todoFile}$__bt);
+} else if (mode === "apply") {
+  const edits = JSON.parse(fs.readFileSync(todoFile, "utf8")).filter((e) => e.ar.trim());
+  const wrong = edits.filter((e) => !missing.has(e.line));
+  if (wrong.length) {
+    for (const e of wrong) console.error($__btrefused $__{e.line}: not in the list$__bt);
+    process.exit(1);                                   // all or nothing: no line was written yet
+  }
+  for (const e of edits) lines[e.line - 1] += " || " + e.ar.trim();
+  fs.writeFileSync(file, lines.join(eol));
+  console.log($__btadded $__{edits.length}, left $__{missing.size - edits.length}$__bt);
+}
+~~~
+
+~~~bash
+node tr.mjs list book.js todo.json
+~~~
+
+~~~text
+11 lines need a translation -> todo.json
+~~~
+
+عد بعينك: ٦ جمل ناقصة، مش ١١. **رقم أكبر من المتوقع؟ متصدّقوش. اطبع عيّنة.** آخر ٦ في [[todo.json]]:
+
+~~~text
+22 "Could we sit by the window?"
+23 "~~~$__bt;"
+24 ""
+25 "export const pages = [desk, breakfast];"
+26 "console.assert(pages.length === 2, \"two pages\");"
+27 ""
+~~~
+
+السكربت فضل فاكر نفسه جوه الصندوق لحد آخر الملف. السبب: آخر صندوق بيقفل بـ [[~~~$__bt;]]، و [[/^~~~$/]] بتقبل السطر اللي فيه [[~~~]] **لوحدها** بس.
+
+الحل يوصف القفلة صح: [[~~~]] مش بعدها اسم صندوق.
+
+~~~js tr.mjs
+  else if (/^~~~(?![a-z])/.test(line)) kind = "";
+~~~
+
+[[(?![a-z])]] معناها «واللي بعدها مش حرف». دلوقتي [[6 lines need a translation]].
+
+لو كنا كمّلنا على ١١، كنا هنزوّد ترجمة على سطر [[export]].
+
+---
+
+## ٣. [[apply]]: الرقم لوحده مش كفاية
+
+افتح [[todo.json]] واملا [[ar]]. اللي تسيبه فاضي السكربت بيعدّيه، فتقدر تشتغل على دفعات:
+
+~~~json todo.json
+ {
+  "line": 3,
+  "text": "I have a booking for two nights.",
+  "ar": "عندي حجز لليلتين."
+ },
+~~~
+
+مليت أول ٥. وفي نفس الوقت زميلك زوّد جملة [[Is toast included?]] بعد سطر ١٤. نفّذ:
+
+~~~text
+added 5, left 2
+~~~
+
+نجح؟ بص في الملف:
+
+~~~text
+When does breakfast start? || الفطار بيبدأ إمتى؟
+Is toast included? || ممكن شاي بلبن؟
+Can I have tea with milk? || من غير سكر، لو سمحت.
+~~~
+
+كل ترجمة بعد الجملة الجديدة راحت للسطر اللي قبلها، ومن غير أي error. السكربت كان بيسأل «رقم ١٥ في اللستة؟» وهو فعلًا في اللستة، بس جملة تانية.
+
+**الحل:** قارن النص كمان. النسخة النهائية من السكربت:
+
+~~~js tr.mjs
+// node tr.mjs list <file> <todo.json>    write every line that still needs a translation
+// node tr.mjs apply <file> <todo.json>   add the ones you filled in
+import fs from "node:fs";
+
+const [mode, file, todoFile] = process.argv.slice(2);
+const text = fs.readFileSync(file, "utf8");
+const eol = text.includes("\r\n") ? "\r\n" : "\n";       // keep the line ends the file already has
+const lines = text.split(eol);
+
+const missing = new Map();                             // line number -> text
+let kind = "";                                         // the box we are inside, "" when outside
+lines.forEach((line, i) => {
+  const open = line.match(/^~~~([a-z]+)$/);
+  if (open) kind = open[1];
+  else if (/^~~~(?![a-z])/.test(line)) kind = "";
+  else if (kind === "say" && !line.includes(" || ")) missing.set(i + 1, line);
+});
+
+if (mode === "list") {
+  const todo = [...missing].map(([line, text]) => ({ line, text, ar: "" }));
+  fs.writeFileSync(todoFile, JSON.stringify(todo, null, 1));
+  console.log($__bt$__{todo.length} lines need a translation -> $__{todoFile}$__bt);
+} else if (mode === "apply") {
+  const edits = JSON.parse(fs.readFileSync(todoFile, "utf8")).filter((e) => e.ar.trim());
+  const wrong = edits.filter((e) => missing.get(e.line) !== e.text);
+  if (wrong.length) {
+    for (const e of wrong) console.error($__btrefused $__{e.line}: expected "$__{e.text}", found "$__{missing.get(e.line)}"$__bt);
+    process.exit(1);                                   // all or nothing: no line was written yet
+  }
+  for (const e of edits) lines[e.line - 1] += " || " + e.ar.trim();
+  fs.writeFileSync(file, lines.join(eol));
+  console.log($__btadded $__{edits.length}, left $__{missing.size - edits.length}$__bt);
+}
+~~~
+
+نفس الموقف بعد التعديل:
+
+~~~text
+refused 15: expected "Can I have tea with milk?", found "Is toast included?"
+refused 16: expected "No sugar, please.", found "Can I have tea with milk?"
+~~~
+
+ورفض **كله**، حتى الأسطر السليمة. مفيش نص تعديل. ارجع اعمل [[list]] جديدة في ملف باسم تاني، وانقل ترجماتك.
+
+وفيه سطر تاني بيحميك في ويندوز: [[eol]]. بعد [[git checkout]] الملف ممكن يرجع سطوره بـ [[\r\n]]، والسكربت بيكتشف ده ويحافظ عليه.
+
+---
+
+## ٤. الـ diff فيه اللي قصدته بس؟
+
+٦ سطور تقراهم بعينك. ٣٠٠ لأ. القاعدة عندنا بسيطة: كل سطر اتغيّر المفروض يبقى **القديم وفي آخره ترجمة**. خلي سكربت يتأكد:
+
+~~~js only-added.mjs
+// node only-added.mjs <file>    every changed line may only gain " || ..." at its end
+import { execFileSync } from "node:child_process";
+const diff = execFileSync("git", ["diff", "-U0", "--", process.argv[2]], { encoding: "utf8" }).split(/\r?\n/);
+const pick = (sign) => diff.filter((l) => l[0] === sign && !l.startsWith(sign.repeat(3))).map((l) => l.slice(1));
+const before = pick("-"), after = pick("+");
+const bad = after.filter((line, i) => !line.startsWith(before[i] + " || "));
+console.log($__bt$__{after.length} lines changed, $__{bad.length} not a plain addition$__bt);
+for (const l of bad) console.log("  " + l);
+process.exitCode = bad.length || before.length !== after.length ? 1 : 0;
+~~~
+
+[[-U0]] بتطلّع السطور المتغيّرة من غير السطور اللي حواليها. والنتيجة على ٥ سطور:
+
+~~~text
+5 lines changed, 0 not a plain addition
+~~~
+
+ولما غيّرت كلمة في جملة عن قصد ([[sugar]] بقت [[salt]]):
+
+~~~text
+5 lines changed, 1 not a plain addition
+  No salt, please. || من غير سكر، لو سمحت.
+~~~
+
+---
+
+## ٥. مين بياكل من الملف ده؟
+
+الملف سليم. بس فيه لعبة «رتّب الكلمات» بتقرا نفس الملف، وبتاخد الجمل اللي من ٤ لـ ٨ كلمات:
+
+~~~js game.mjs
+// node game.mjs <book.js>    the sentences the "put the words in order" game will show
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const { pages } = await import(pathToFileURL(resolve(process.argv[2])));
+for (const page of pages)
+  for (const box of page.matchAll(/^~~~say\n([\s\S]*?)^~~~/gm))
+    for (const line of box[1].trim().split("\n")) {
+      const words = line.split(" ");
+      if (words.length >= 4 && words.length <= 8) console.log(words.join(" "));
+    }
+~~~
+
+محدش لمس اللعبة. فمحدش هيفكّر فيها. السكربت ده بيشغّلها على النسخة اللي في آخر commit وعلى اللي على الجهاز:
+
+~~~js compare.mjs
+// node compare.mjs <script> <file>    what does the script print for the committed file, and for the one on disk?
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+const [script, file] = process.argv.slice(2);
+const old = "old-" + file;
+fs.writeFileSync(old, execFileSync("git", ["show", "HEAD:./" + file]));
+const run = (f) => execFileSync("node", [script, f], { encoding: "utf8" }).trim().split("\n");
+const a = run(old), b = run(file);
+fs.rmSync(old);
+console.log($__bt$__{a.length} before, $__{b.length} now$__bt);
+for (const l of a) if (!b.includes(l)) console.log("- " + l);
+for (const l of b) if (!a.includes(l)) console.log("+ " + l);
+~~~
+
+~~~bash
+node compare.mjs game.mjs book.js
+~~~
+
+~~~text
+6 before, 2 now
+- I have a booking for two nights.
+- Which floor is my room on?
+- When does breakfast start?
+- Can I have tea with milk?
+- Could we sit by the window?
++ When does breakfast start? || الفطار بيبدأ إمتى؟
+~~~
+
+الترجمة اتحسبت كلمات. فـ ٤ جمل بقوا أطول من ٨ واختفوا، وجملة طالعة نصها عربي. **الداتا سليمة، واللعبة اتكسرت.** التصليح في اللعبة: خد اللي قبل [[||]].
+
+~~~js game.mjs
+      const words = line.split(" || ")[0].split(" ");         // the sentence only
+~~~
+
+وبعدها [[6 before, 6 now]] ومفيش سطر فرق.
+
+> **💡 دوّر على كل اللي بيقرا الملف** بـ [[git grep -n "book.js"]] قبل ما تغيّر شكله، مش بعد ما حد يشتكي.
+
+---
+
+## ٦. الفحص اللي بيفضل، وإثبات إنه بيقع
+
+~~~js check.mjs
+// node check.mjs <book.js>    every line in a ~~~say box has a translation
+import fs from "node:fs";
+let kind = "", seen = 0, bad = 0;
+fs.readFileSync(process.argv[2], "utf8").split(/\r?\n/).forEach((line, i) => {
+  const open = line.match(/^~~~([a-z]+)$/);
+  if (open) kind = open[1];
+  else if (/^~~~(?![a-z])/.test(line)) kind = "";
+  else if (kind === "say") {
+    seen++;
+    if (!/ \|\| \S/.test(line)) { bad++; console.log($__bt$__{process.argv[2]}:$__{i + 1}: no translation: $__{line}$__bt); }
+  }
+});
+console.log($__bt$__{seen} lines checked, $__{bad} without a translation$__bt);
+process.exitCode = bad || !seen ? 1 : 0;                // zero lines checked is a failure too
+~~~
+
+~~~text
+7 lines checked, 0 without a translation
+~~~
+
+ده مش دليل. فحص مكسور بيقول نفس الكلام. **اكسر الملف عن قصد**: امسح ترجمة سطر ١٦ من المحرر وشغّله:
+
+~~~text
+book.js:16: no translation: No sugar, please.
+7 lines checked, 1 without a translation
+~~~
+
+قال السطر الصح، والـ exit code بقى 1. رجّع الترجمة وشغّله تاني: صفر.
+
+وليه بيطبع **عدد اللي فحصه**؟ كتبت [[Say]] بدل [[say]] في الشرط، ومن غير حتة [[!seen]]:
+
+~~~text
+0 lines checked, 0 without a translation
+~~~
+
+والـ exit code صفر، يعني «ناجح». فحص مفحصش ولا سطر. عشان كده صفر سطور = فشل.
+
+---
+
+## خلاصة
+
+1. commit الأول، وبعدين [[list]]، وراجع **العدد** وعيّنة.
+2. [[apply]] يقارن النص مش الرقم بس، ويا كله يا ولا حاجة.
+3. الـ diff بسكربت، بقاعدة تقدر تقولها في جملة.
+4. قارن اللي **بيقرا** الملف قبل وبعد.
+5. فحص جديد؟ شوفه بيقع مرة قبل ما تصدّقه.`,
+          deep: {
+            why: "التعديل الجماعي غلطته مش بتبان: كل السطور شكلها سليم، والغلط إن المعنى راح لسطر تاني، أو برنامج تاني بيقرا الملف واتكسر. فمحتاج دليل من كل ناحية.",
+            how: R`السكربت بيقرا الملف سطر سطر ومعاه حالة واحدة: أنا جوه أنهي صندوق. [[list]] بتحفظ رقم ونص. [[apply]] بتبني نفس اللستة من الملف **الحالي** وتقارن. لو طابقت كله بتكتب الملف مرة واحدة في الآخر، فمستحيل يقف في النص. والمقارنة بتستخدم [[git show HEAD:./book.js]]: نسخة الـ commit من غير ما تغيّر ملفاتك.`,
+            when: "ترجمة، أو تغيير اسم حقل في مئات الملفات، أو إضافة attribute لكل صورة، أو نقل صيغة بيانات. ولو التعديل «نفس الكلمة بنفس الكلمة» وبس، [[git grep -l]] مع [[sed]] أسرع.",
+            mistakes: R`تصدّق رقم من غير ما تطبع عيّنة. وتعتمد على رقم السطر لوحده والملف بيتعدّل من حد تاني. وتعمل commit للسكربت والتعديل مع حاجة تانية، فمتعرفش تراجع. وتنادي [[list]] تاني قبل [[apply]]: هتكتب فوق [[todo.json]] وتضيّع اللي مليته. وتكتب فحص وعمرك ما شفته أحمر.`
+          },
+          sol: R`لأن [[/^~~~$/]] مشافتش قفلة آخر صندوق ([[~~~$__bt;]])، فالسكربت فضل في وضع [[say]] لحد آخر الملف. فخد القفلة نفسها، والسطور الفاضية، والكود اللي بعدها.
+
+العلامة كانت الرقم: ٦ جمل بالعين، و ١١ في النتيجة.`,
+          ref: [
+            { t: "Node.js: fs", url: "https://nodejs.org/api/fs.html" },
+            { t: "Git: git-diff", url: "https://git-scm.com/docs/git-diff" },
+            { t: "MDN: Negative lookahead", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Lookahead_assertion" }
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "bash", run: R`echo '{ "type": "module" }' > package.json
+cat > tr.mjs <<'JS'
+// node tr.mjs list <file> <todo.json>    write every line that still needs a translation
+// node tr.mjs apply <file> <todo.json>   add the ones you filled in
+import fs from "node:fs";
+
+const [mode, file, todoFile] = process.argv.slice(2);
+const text = fs.readFileSync(file, "utf8");
+const eol = text.includes("\r\n") ? "\r\n" : "\n";       // keep the line ends the file already has
+const lines = text.split(eol);
+
+const missing = new Map();                             // line number -> text
+let kind = "";                                         // the box we are inside, "" when outside
+lines.forEach((line, i) => {
+  const open = line.match(/^~~~([a-z]+)$/);
+  if (open) kind = open[1];
+  else if (/^~~~(?![a-z])/.test(line)) kind = "";
+  else if (kind === "say" && !line.includes(" || ")) missing.set(i + 1, line);
+});
+
+if (mode === "list") {
+  const todo = [...missing].map(([line, text]) => ({ line, text, ar: "" }));
+  fs.writeFileSync(todoFile, JSON.stringify(todo, null, 1));
+  console.log($__bt$__{todo.length} lines need a translation -> $__{todoFile}$__bt);
+} else if (mode === "apply") {
+  const edits = JSON.parse(fs.readFileSync(todoFile, "utf8")).filter((e) => e.ar.trim());
+  const wrong = edits.filter((e) => missing.get(e.line) !== e.text);
+  if (wrong.length) {
+    for (const e of wrong) console.error($__btrefused $__{e.line}: expected "$__{e.text}", found "$__{missing.get(e.line)}"$__bt);
+    process.exit(1);                                   // all or nothing: no line was written yet
+  }
+  for (const e of edits) lines[e.line - 1] += " || " + e.ar.trim();
+  fs.writeFileSync(file, lines.join(eol));
+  console.log($__btadded $__{edits.length}, left $__{missing.size - edits.length}$__bt);
+}
+JS
+printf '# Desk\n~~~say\nOne.\nTwo.\n~~~$__bt;\nconst x = 1;\n' > book.js
+node tr.mjs list book.js todo.json
+node -e 'const fs=require("fs");const t=JSON.parse(fs.readFileSync("todo.json"));t.forEach((e)=>e.ar="x "+e.line);fs.writeFileSync("todo.json",JSON.stringify(t))'
+printf '# Desk\n~~~say\nNew.\nOne.\nTwo.\n~~~$__bt;\nconst x = 1;\n' > book.js
+node tr.mjs apply book.js todo.json || echo refused`, expect: ["2 lines need a translation", 'refused 3: expected "One.", found "New."', "refused"] }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**رتّب ووضّح:** زميلك عنده ٤٠٠ منتج وعايز يزوّد حقل [[weight]] لكل واحد. دي خطواته بالترتيب: شغّل السكربت، عمل commit، فتح الموقع وبص على منتج، قال «تمام». إيه اللي ناقص، وفين مكانه؟`, done: "٤ حاجات ناقصة على الأقل، كل واحدة بمكانها.", sol: R`1. **قبل السكربت:** commit نضيف. من غيره مش هيعرف يفرّق تعديل السكربت من تعديله هو.
+2. **قبل التنفيذ:** لستة وعدد. ٤٠٠ متوقع. لو طلعوا ٤١٣، فيه ١٣ حاجة مش منتجات.
+3. **بعد التنفيذ، قبل الـ commit:** فحص على الـ diff كله، مش منتج واحد. القاعدة: كل سطر جديد هو سطر [[weight]] وبس.
+4. **قبل الـ commit:** مين بيقرا ملف المنتجات؟ التصدير لـ CSV، والـ API، والفاتورة. قارن ناتج كل واحد قبل وبعد.
+5. **في الآخر:** فحص بيمنع منتج جديد من غير [[weight]]، ويتجرّب بمنتج ناقص عن قصد.
+
+الغلطة الأساسية: «بصيت على واحد» اتعاملت كأنها «بصيت على الكل».` },
+            { lvl: 'تطبيق', t: R`**اكسر الحماية:** النسخة النهائية من [[apply]] بتقارن الرقم والنص. فيه حالة لسه بتعدّي غلط أو بترفض من غير داعي؟ فكّر في: جملتين نفس النص، وترجمة فيها [[ || ]]، وسطور [[\r\n]]. جرّب واحدة.`, done: "حالة واحدة مجرّبة بالناتج، ورأيك تصلّحها ولا لأ.", sol: R`جربت التلاتة:
+
+**[[||]] جوه الترجمة: بتعدّي، وده غلط.** كتبت [[أوضتي || في الدور الكام؟]]، فدخلت زي ما هي، والسطر بقى فيه فاصلين. أي كود بياخد «اللي بعد أول [[||]]» هيقرا [[أوضتي]] بس. وحتى [[check.mjs]] شايفها سليمة. تستاهل تصليح، سطر واحد في [[apply]]:
+
+~~~js tr.mjs
+  const wrong = edits.filter((e) => missing.get(e.line) !== e.text || e.ar.includes("||"));
+~~~
+
+رفضها، بس الرسالة مضللة: [[expected "Which floor..."]] و [[found]] نفس النص. لو هتسيب الشرط ده، افصله برسالة لوحده.
+
+**جملتين نفس النص: مش مشكلة.** لو سطر ٣ و ٤ نفس الجملة والملف اتزحزح سطر، ترجمة ٣ ممكن تقع على ٤. النص واحد، فالترجمة واحدة. دي مشكلة بس لو نفس الجملة ليها معنيين في مكانين.
+
+**سطور [[\r\n]]: سليمة، وعشان سطر [[eol]].** على ويندوز [[git checkout]] ممكن يرجّع الملف بـ [[\r\n]]. السكربت اشتغل على ٦ سطور، وفضل في الملف [[\r]] على كل سطر من الـ ٢٦. ولو كان بيقسم على [[\n]] بس: [[0 lines need a translation]]. الـ [[\r]] بتفضل في آخر السطر، فـ [[/^~~~([a-z]+)$/]] مبتطابقش. صفر من غير error، وده أخطر من ١١.` },
+            { lvl: 'تطبيق', t: R`**حوّل [[compare.mjs]]:** زوّد اختيار يقارن بـ commit معيّن مش [[HEAD]]، زي [[node compare.mjs game.mjs book.js HEAD~1]]. ومن غيره يفضل [[HEAD]].`, done: "بيقارن بأي commit، والاستخدام القديم شغال.", sol: R`سطرين اتغيّروا:
+
+~~~js compare.mjs
+const [script, file, rev = "HEAD"] = process.argv.slice(2);
+~~~
+
+~~~js compare.mjs
+fs.writeFileSync(old, execFileSync("git", ["show", $__bt$__{rev}:./$__{file}$__bt]));
+~~~
+
+[[rev = "HEAD"]] قيمة افتراضية: مكتبتش حاجة؟ نفس السلوك القديم. جربته بعد ما عملت commit للترجمة وبعده commit للعبة، واللعبة لسه من غير تصليح:
+
+~~~text
+$ node compare.mjs game.mjs book.js
+2 before, 2 now
+$ node compare.mjs game.mjs book.js HEAD~2
+6 before, 2 now
+- I have a booking for two nights.
+- Which floor is my room on?
+- When does breakfast start?
+- Can I have tea with milk?
+- Could we sit by the window?
++ When does breakfast start? || الفطار بيبدأ إمتى؟
+~~~
+
+بص على الأول: [[2 before, 2 now]] شكلها سليم، والمشكلة موجودة! بعد الـ commit النسختين متساويين. عشان كده قارن **قبل** الـ commit، أو ارجع لـ commit من قبل التعديل.
+
+وبعد تصليح اللعبة: [[6 before, 6 now]] من غير أي سطر فرق.` },
+            { lvl: 'تحدي', t: R`**فحص على الفحص:** اكتب [[check.test.mjs]] بيثبت ٣ حاجات أوتوماتيك: [[check.mjs]] بينجح على ملف سليم، وبيقع لما ترجمة تتمسح، وبيقع على ملف مفيهوش ولا صندوق [[say]]. كل ده في ملفات مؤقتة من غير ما تلمس [[book.js]].`, done: "node --test بيطلّع ٣ ناجحين، وبيقع لو شلت !seen من check.mjs.", sol: R`~~~js check.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "check-"));
+test.after(() => fs.rmSync(dir, { recursive: true }));
+
+function check(text) {
+  const file = path.join(dir, "book.js");
+  fs.writeFileSync(file, text);
+  const r = spawnSync(process.execPath, ["check.mjs", file], { encoding: "utf8" });
+  return { code: r.status, out: r.stdout };
+}
+const box = (...lines) => ["# Desk", "~~~say", ...lines, "~~~"].join("\n");
+
+test("a full book passes", () => {
+  assert.equal(check(box("Good morning. || صباح الخير.")).code, 0);
+});
+test("a missing translation fails and names the line", () => {
+  const r = check(box("Good morning. || صباح الخير.", "Good night."));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /:4: no translation: Good night\./);
+});
+test("a book with no say box fails", () => {
+  assert.equal(check("# Desk\n~~~note\nHello\n~~~").code, 1);
+});
+~~~
+
+~~~bash
+node --test
+~~~
+
+~~~text
+✔ a full book passes (53.2979ms)
+✔ a missing translation fails and names the line (46.3774ms)
+✔ a book with no say box fails (49.5492ms)
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+~~~
+
+(اختصرت باقي العدادات، والأوقات هتختلف.) وبعد ما شلت [[|| !seen]] من [[check.mjs]]:
+
+~~~text
+✔ a full book passes (52.1427ms)
+✔ a missing translation fails and names the line (49.4973ms)
+✖ a book with no say box fails (48.4427ms)
+~~~
+
+- [[spawnSync]] بيشغّل الفحص زي ما الـ CI هيشغّله: أمر، وناتج، و exit code. فبتختبر اللي الناس بتستخدمه، مش دالة جواه.
+- [[process.execPath]] هو نفس الـ node اللي شغال، فمش بتعتمد على الـ PATH.
+- الاختبار التاني بيتأكد من **رقم السطر** كمان. فحص بيقع بسطر غلط بيضيّع وقت زي اللي مش بيقع.` }
+          ]
+        },
+        {
+          cmd: "افحص القارئ بأرقام الوثيقة نفسها",
+          title: "حالة: سكربت قرا جدول من PDF، والإجمالي طلع مظبوط بالصدفة",
+          pre: ["files/.pdf", { to: "js/regex: classes و quantifiers", why: R`السكربت بيمسك سطور الجدول بـ regex` }],
+          learn: ["تحوّل جدول PDF لنص وتقراه بسكربت", "تستخدم الأرقام اللي الوثيقة كاتباها عن نفسها كأنها test", "تعرف ليه مقارنة الإجمالي لوحده مش كفاية", "تفرّق بين غلطة في السكربت وطريقة عدّ مختلفة في الوثيقة"],
+          out: "ملف goals.json فيه ١٠٧ هدف، وكل رقم فيه مطابق لملحق الوثيقة.",
+          desc: R`معاك PDF من ٦ صفحات: دليل متطوعين فيه جداول أهداف، وعايزهم JSON. السكربت بيطلّع قايمة شكلها كويس. بس إزاي تعرف إنه **مسابش** سطر، ومخترعش سطر؟ مش هتعدّ مية سطر بعينك.
+
+في آخر الدليل ملحق: «الأهداف بالأرقام»، كام هدف في كل قسم ومستوى. الوثيقة كاتبة الإجابة عن نفسها. دي أحسن test ممكن تلاقيه، ومحدش بيبص عليها.`,
+          example: R`docker run --rm -v "$PWD:/lab" -w /lab alpine sh -c "apk add -q poppler-utils && pdftotext -layout guide.pdf guide.txt"
+node parse.mjs
+node check.mjs`,
+          lines: [
+            R`بيحوّل الـ PDF لنص. [[-layout]] بيحافظ على مكان الأعمدة بمسافات.`,
+            "بيقرا الجداول ويكتب goals.json.",
+            "بيقارن اللي اتقرا باللي الملحق بيقوله، قسم قسم ومستوى مستوى."
+          ],
+          try: R`افتح أي PDF رسمي فيه جداول (دليل، أو تقرير، أو منهج)، ودوّر على أرقام بتوصف الوثيقة نفسها: «١٢ وحدة»، «٤٨ سؤال»، جدول ملخص. دي الـ test بتاعتك.`,
+          teach: R`## ١. الوثيقة
+
+عشان تجرّب بنفسك، السكربت ده بيعمل الدليل (كله مخترع):
+
+~~~js make.mjs
+// node make.mjs     an invented guide: a page of rules, four areas, and a table of numbers at the end
+import fs from "node:fs";
+const areas = {
+  Kitchen: ["knives", "the oven", "the cold room", "food labels", "the dish washer"],
+  Garden: ["hand tools", "the water pump", "young plants", "the compost", "the fence"],
+  Workshop: ["the band saw", "wood glue", "safety glasses", "the paint shelf", "the drill"],
+  Office: ["the phone line", "invoices", "the shared calendar", "the printer", "visitor cards"],
+};
+const verbs = {
+  L1: ["Names the parts of {} and points to them", "Keeps {} clean after every use"],
+  L2: ["Checks {} with the printed list and writes down what is missing", "Shows a new member how to use {} without help from the trainer"],
+  L3: ["Plans the yearly repair of {}, compares three offers and explains the choice in a short report"],
+};
+const more = { Kitchen: ["L1", 2], Garden: ["L2", 1], Workshop: ["L3", 3], Office: ["L1", 1] };
+const rows = {};
+for (const [area, things] of Object.entries(areas)) {
+  rows[area] = Object.entries(verbs).flatMap(([level, lines]) => lines.flatMap((line) => things.map((t) => [level, line.replace("{}", t), "a" + (1 + things.indexOf(t))])));
+  const [level, n] = more[area];
+  for (let i = 0; i < n; i++) rows[area].push([level, $__btReads the notice about $__{things[i]} and asks one question$__bt, "a" + (i + 6)]);
+  rows[area].sort((a, b) => a[0].localeCompare(b[0]));
+}
+rows.Office.find((r) => r[1].startsWith("Checks invoices"))[2] = "a2, a4";      // one goal, two activities
+
+const table = (list) => $__bt<table><tr><th>Level</th><th>Goal</th><th>Activity</th></tr>$__{list.map((r) => $__bt<tr>$__{r.map((c) => $__bt<td>$__{c}</td>$__bt).join("")}</tr>$__bt).join("")}</table>$__bt;
+const count = (list, level) => list.filter((r) => r[0] === level).reduce((n, r) => n + r[2].split(",").length, 0);
+const annex = Object.entries(rows).map(([area, list]) => { const c = ["L1", "L2", "L3"].map((l) => count(list, l)); return [area, ...c, c[0] + c[1] + c[2]]; });
+fs.writeFileSync("guide.html", $__bt<!doctype html><html lang="en"><meta charset="utf-8"><title>Volunteer guide</title>
+<style>body{font:11pt Arial} section{break-after:page} table{width:100%;border-collapse:collapse} td,th{border:1px solid #999;padding:3pt;vertical-align:top} td:first-child{width:12%} td:last-child{width:14%}</style>
+<section><h1>How to read this guide</h1><p>Every table has a level, a goal and an activity. An example:</p>$__{table([["L1", "Opens the window in the morning", "a0"], ["L2", "Reports a broken lamp to the office", "a0"]])}</section>
+$__{Object.entries(rows).map(([area, list]) => $__bt<section><h1>Area: $__{area}</h1>$__{table(list)}</section>$__bt).join("\n")}
+<h1>Annex: goals in numbers</h1><table><tr><th>Area</th><th>L1</th><th>L2</th><th>L3</th><th>All</th></tr>$__{annex.map((r) => $__bt<tr>$__{r.map((c) => $__bt<td>$__{c}</td>$__bt).join("")}</tr>$__bt).join("")}</table></html>
+$__bt);
+console.log(annex.map((r) => r.join(" ")).join("\n"));
+~~~
+
+اعمله، واطبعه PDF بـ Chrome:
+
+~~~powershell
+node make.mjs
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new "--user-data-dir=$PWD\prof" --no-pdf-header-footer "--print-to-pdf=$PWD\guide.pdf" "$PWD\guide.html"
+docker run --rm -v "$__{PWD}:/lab" -w /lab alpine sh -c "apk add -q poppler-utils && pdftotext -layout guide.pdf guide.txt"
+~~~
+
+(لينكس: [[google-chrome]] بدل المسار، و [[sudo apt install poppler-utils]] بدل Docker.)
+
+أول النص:
+
+~~~text guide.txt
+How to read this guide
+Every table has a level, a goal and an activity. An example:
+
+     Level                                           Goal           Activity
+L1            Opens the window in the morning                  a0
+L2            Reports a broken lamp to the office              a0
+Area: Kitchen
+     Level                                          Goal                                             Activity
+L1           Names the parts of knives and points to them                                       a1
+~~~
+
+والملحق في الآخر:
+
+~~~text
+Annex: goals in numbers
+   Area         L1        L2       L3        All
+Kitchen    12        10        5        27
+Garden     10        11        5        26
+Workshop   10        10        8        28
+Office     11        11        5        27
+~~~
+
+> **فخ قبل ما نبدأ:** Git for Windows بييجي معاه أمر [[pdftotext]]، بس ده **برنامج تاني** بنفس الاسم (Xpdf 4.06). على نفس الملف طلّع الملحق أسامي في سطر وأرقام في سطر. اللي على لينكس اسمه Poppler (هنا 25.12). شوف مين عندك بـ [[pdftotext -v]]. الدرس ماشي على Poppler.
+
+---
+
+## ٢. المحاولة الأولى: العمود بيبدأ عند عنوانه
+
+~~~js parse1.mjs
+// first try: the columns start where their titles start
+import fs from "node:fs";
+export function parse(text) {
+  const goals = [];
+  let area = "?", goalAt, activityAt;
+  for (const line of text.split(/\r?\n|\f/)) {
+    if (line.startsWith("Area: ")) { area = line.slice(6).trim(); continue; }
+    if (/^\s*Level\s+Goal\s+Activity/.test(line)) { goalAt = line.indexOf("Goal"); activityAt = line.indexOf("Activity"); continue; }
+    if (goalAt === undefined || !line.trim()) continue;
+    const level = line.slice(0, goalAt).trim(), goal = line.slice(goalAt, activityAt).trim();
+    if (level) goals.push({ area, level, goal, activities: [line.slice(activityAt).trim()] });
+  }
+  return goals;
+}
+if (process.argv[1] === import.meta.filename) {
+  const goals = parse(fs.readFileSync("guide.txt", "utf8"));
+  console.log(goals.length, "goals,", new Set(goals.map((g) => g.level)).size, "levels");
+  console.log(goals.slice(0, 3));
+}
+~~~
+
+~~~text
+136 goals, 120 levels
+~~~
+
+١٢٠ مستوى! المفروض ٣. الناتج فيه مستويات زي [[L1           Names the parts of knives and points to]].
+
+**السبب:** بص على كلمة [[Goal]] فوق. عنوان العمود متوسّط، والكلام تحته بيبدأ من الشمال. فمكان العنوان مش مكان البيانات. **الدرس:** ابدأ من صف فيه قيمة معروفة ([[L1]])، مش من العنوان.
+
+---
+
+## ٣. المحاولة التانية: شكلها سليم
+
+الصف بيبدأ بـ [[L1]] أو [[L2]] أو [[L3]]، وبينتهي برقم نشاط، وبينهم مسافتين أو أكتر. والسطر اللي بيبدأ بمسافات تكملة للهدف اللي قبله:
+
+~~~js parse2.mjs
+// second try: a row starts with a value we know (L1, L2, L3)
+export function parse(text) {
+  const goals = [];
+  let area = "?";
+  for (const line of text.slice(0, text.indexOf("Annex:")).split(/\r?\n|\f/)) {
+    if (line.startsWith("Area: ")) { area = line.slice(6).trim(); continue; }
+    const row = /^(L\d)\s+(.+?)\s{2,}(a\d+(?:, a\d+)*)\s*$/.exec(line);
+    if (row) goals.push({ area, level: row[1], goal: row[2], activities: row[3].split(", ") });
+    else if (/^\s+\S/.test(line) && !/Level\s+Goal/.test(line)) goals.at(-1).goal += " " + line.trim();   // the goal goes on
+  }
+  return goals;
+}
+~~~
+
+~~~text
+108 goals, 3 levels
+~~~
+
+٣ مستويات، والأهداف مقروءة كويس. وإجمالي الملحق: 27 + 26 + 28 + 27 = **108**. مطابق! نخلص؟
+
+لأ. قارن خانة خانة:
+
+~~~js check.mjs
+// node check.mjs [parser file]     what we read, next to what the guide says about itself
+import fs from "node:fs";
+import { annex } from "./parse.mjs";
+const { parse } = await import("./" + (process.argv[2] ?? "parse.mjs"));
+const text = fs.readFileSync("guide.txt", "utf8");
+const goals = parse(text), said = annex(text);
+if (Object.keys(said).length === 0) throw new Error("the annex could not be read: nothing to compare with");
+let bad = 0;
+for (const area of new Set([...Object.keys(said), ...goals.map((g) => g.area)])) {
+  const mine = ["L1", "L2", "L3"].map((l) => goals.filter((g) => g.area === area && g.level === l).length);
+  mine.push(goals.filter((g) => g.area === area).length);
+  const theirs = said[area] ?? [0, 0, 0, 0], same = mine.join() === theirs.join();
+  if (!same) bad++;
+  console.log(same ? "✓" : "✗", String(area).padEnd(9), "read", mine.join(" ").padEnd(14), "guide says", theirs.join(" "));
+}
+process.exitCode = bad ? 1 : 0;
+~~~
+
+~~~bash
+node check.mjs parse2.mjs
+~~~
+
+~~~text
+✓ Kitchen   read 12 10 5 27     guide says 12 10 5 27
+✓ Garden    read 10 11 5 26     guide says 10 11 5 26
+✓ Workshop  read 10 10 8 28     guide says 10 10 8 28
+✗ Office    read 11 10 4 25     guide says 11 11 5 27
+✗ ?         read 1 1 0 2        guide says 0 0 0 0
+~~~
+
+الإجمالي 108 كان **صدفة**: اتنين زيادة، واتنين ناقصين. تلات مشاكل مستخبية ورا رقم صح:
+
+1. **الاتنين الزيادة** من قسم [[?]]: دول صفوف **المثال** في صفحة «إزاي تقرا الدليل». مش أهداف أصلًا.
+2. **Office L3 ناقص واحد.** ده الصف:
+
+~~~text
+L3           Plans the yearly repair of invoices, compares three offers and explains the choice a2
+             in a short report
+~~~
+
+السطر مليان على آخره، فقبل [[a2]] مسافة **واحدة**. والـ regex عايز اتنين. الصف اتنسى في السكوت. والأوحش: سطر التكملة بتاعه اتلزق في الهدف اللي قبله، فبقى [[...in a short report in a short report]].
+
+3. **Office L2 ناقص واحد.** ده هنرجعله.
+
+---
+
+## ٤. النسخة الأخيرة
+
+~~~js parse.mjs
+import fs from "node:fs";
+
+export function parse(text) {
+  const from = text.search(/^\f?Area: /m), to = text.search(/^\f?Annex:/m);        // the example is before, the numbers after
+  if (from < 0 || to < 0) throw new Error("this is not the guide we know");
+  const goals = [];
+  let area;
+  for (const line of text.slice(from, to).split(/\r?\n|\f/)) {
+    if (!line.trim() || /^\s*Level\s+Goal\s+Activity\s*$/.test(line)) continue;
+    const title = /^Area: (.+)$/.exec(line), row = /^(L\d)\s+(.+?)\s+(a\d+(?:, a\d+)*)\s*$/.exec(line);
+    if (title) area = title[1].trim();
+    else if (row) goals.push({ area, level: row[1], goal: row[2], activities: row[3].split(", ") });
+    else if (/^\s/.test(line)) goals.at(-1).goal += " " + line.trim();              // second line of the same goal
+    else throw new Error("I do not understand this line: " + line);
+  }
+  return goals;
+}
+
+export function annex(text) {
+  const rows = text.slice(text.search(/^\f?Annex:/m)).matchAll(/^(\w+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*$/gm);
+  return Object.fromEntries([...rows].map(([, area, ...n]) => [area, n.map(Number)]));
+}
+
+if (process.argv[1] === import.meta.filename) {
+  const goals = parse(fs.readFileSync("guide.txt", "utf8"));
+  fs.writeFileSync("goals.json", JSON.stringify(goals, null, 1));
+  console.log(goals.length, "goals saved");
+}
+~~~
+
+اللي اتغيّر:
+
+- بيقرا من أول [[Area:]] لحد [[Annex:]] بس، فالمثال برا.
+- قبل رقم النشاط [[\s+]] مش [[\s{2,}]]. مش هيتلخبط، لأن آخر السطر لازم يبقى [[a]] وبعدها رقم.
+- **أهم سطر:** [[else throw]]. أي سطر مش مفهوم بيوقف السكربت ويتطبع. في النسخة التانية كان بيتنسى في السكوت، وده أصل المشكلة.
+
+~~~text node check.mjs
+✓ Kitchen   read 12 10 5 27     guide says 12 10 5 27
+✓ Garden    read 10 11 5 26     guide says 10 11 5 26
+✓ Workshop  read 10 10 8 28     guide says 10 10 8 28
+✗ Office    read 11 10 5 26     guide says 11 11 5 27
+~~~
+
+---
+
+## ٥. الفرق اللي فاضل: مين الغلطان؟
+
+فاضل Office L2: قرينا ١٠ والملحق بيقول ١١. قبل ما «تصلّح» السكربت، اقرا الـ ١٠ في الدليل. كلهم موجودين. بس واحد شكله غريب:
+
+~~~text
+L2           Checks invoices with the printed list and writes down what is missing             a2, a4
+~~~
+
+هدف واحد في **نشاطين**. الملحق بيعدّ «كام مرة هدف ظهر في نشاط»، واحنا بنعدّ «كام هدف». الاتنين صح، والسؤال مختلف. وعشان متبقاش مجرد نظرية، عدّ بطريقتهم:
+
+~~~js places.mjs
+import fs from "node:fs";
+import { parse, annex } from "./parse.mjs";
+const text = fs.readFileSync("guide.txt", "utf8"), goals = parse(text);
+for (const [area, theirs] of Object.entries(annex(text))) {
+  const places = ["L1", "L2", "L3"].map((l) => goals.filter((g) => g.area === area && g.level === l).reduce((n, g) => n + g.activities.length, 0));
+  places.push(places.reduce((a, b) => a + b));
+  console.log(places.join() === theirs.join() ? "✓" : "✗", area.padEnd(9), places.join(" "));
+}
+console.log("goals in more than one place:", goals.filter((g) => g.activities.length > 1).map((g) => $__bt$__{g.area}: $__{g.goal} ($__{g.activities.join(", ")})$__bt));
+~~~
+
+~~~text
+✓ Kitchen   12 10 5 27
+✓ Garden    10 11 5 26
+✓ Workshop  10 10 8 28
+✓ Office    11 11 5 27
+goals in more than one place: [
+  'Office: Checks invoices with the printed list and writes down what is missing (a2, a4)'
+]
+~~~
+
+كده ١٦ خانة من ١٦، والفرق له اسم وسطر. **متكتبش استثناء من غير ما تثبته كده**: «زوّد واحد في Office» كان هيخضّر الفحص ويخبّي أي غلطة جاية هناك.
+
+---
+
+## خلاصة
+
+1. قبل ما تكتب القارئ، دوّر على الأرقام اللي الوثيقة كاتباها عن نفسها.
+2. قارن أصغر خانة، مش الإجمالي. غلطتين بيلغوا بعض.
+3. سطر مش مفهوم = error، مش سكوت.
+4. الفرق مش دايمًا عندك. بس أثبت السبب بالعدّ.`,
+          deep: {
+            why: "القارئ الغلط أخطر من اللي بيقع: بيطلّع JSON سليم الشكل، والبيانات الناقصة بتبان بعد شهور عند مستخدم.",
+            how: R`الـ PDF مفيهوش «جدول». فيه أوامر رسم: الكلمة دي في المكان ده. [[pdftotext -layout]] بيحاول يرصّ الكلام بمسافات زي ما هو على الصفحة، فعدد المسافات بيتغير حسب طول الكلام. عشان كده المسافات دليل ضعيف، والقيم المعروفة ([[L1]] و [[a2]]) دليل قوي.`,
+            when: R`أي استيراد من ملف مش انت اللي عامله: PDF، أو Excel، أو صفحة ويب. والـ «ملحق» ممكن يبقى: عدد الصفوف في آخر كشف الحساب، ورصيد أول وآخر المدة، و [[total]] في رد API، وترقيم الأسئلة نفسه.`,
+            mistakes: R`تقارن الإجمالي بس. تقيس الأعمدة بمكان العنوان. تكتب [[if (!match) continue]] من غير ما تعدّ اللي اتساب. تعدّل القارئ لحد ما الرقم يطابق من غير ما تفهم الفرق. وتثق في أمر عشان اسمه نفس الاسم.`
+          },
+          sol: R`أمثلة من وثائق كتير: كشف حساب (رصيد أول + الداخل - الخارج = رصيد آخر)، ومنهج («الوحدة فيها ٦ دروس»)، وفاتورة (مجموع السطور = الإجمالي قبل الضريبة)، وقايمة مرقّمة (آخر رقم = عدد العناصر، ومفيش رقم ناقص في النص). لو مفيش أي رقم، عدّ صفحتين بإيدك واكتبهم في الـ test.`,
+          ref: [
+            { t: "Poppler: pdftotext manual", url: "https://manpages.debian.org/stable/poppler-utils/pdftotext.1.en.html" },
+            { t: "Xpdf: pdftotext", url: "https://www.xpdfreader.com/pdftotext-man.html" },
+            { t: "Chrome: Headless mode, print to PDF", url: "https://developer.chrome.com/docs/automation-and-testing/headless" }
+          ],
+          ci: [
+            { os: ["ubuntu", "windows", "macos"], sh: "bash", run: R`cat > guide.txt <<'T'
+How to read this guide
+     Level                   Goal                    Activity
+L1          Opens the window in the morning        a0
+Area: Kitchen
+     Level                   Goal                    Activity
+L1          Names the knives and points to them    a1
+L2          Checks the oven with the printed list  a2
+            and writes down what is missing
+L2          Checks the cold room every Sunday morning a3
+Area: Office
+     Level                   Goal                    Activity
+L1          Answers the phone with the club name   a1
+L3          Plans the yearly repair of the printer a2, a4
+            and compares three offers
+Annex: goals in numbers
+  Area      L1       L2       L3      All
+Kitchen     1        2        0       3
+Office      1        0        2       3
+T
+cat > parse.mjs <<'JS'
+import fs from "node:fs";
+
+export function parse(text) {
+  const from = text.search(/^\f?Area: /m), to = text.search(/^\f?Annex:/m);        // the example is before, the numbers after
+  if (from < 0 || to < 0) throw new Error("this is not the guide we know");
+  const goals = [];
+  let area;
+  for (const line of text.slice(from, to).split(/\r?\n|\f/)) {
+    if (!line.trim() || /^\s*Level\s+Goal\s+Activity\s*$/.test(line)) continue;
+    const title = /^Area: (.+)$/.exec(line), row = /^(L\d)\s+(.+?)\s+(a\d+(?:, a\d+)*)\s*$/.exec(line);
+    if (title) area = title[1].trim();
+    else if (row) goals.push({ area, level: row[1], goal: row[2], activities: row[3].split(", ") });
+    else if (/^\s/.test(line)) goals.at(-1).goal += " " + line.trim();              // second line of the same goal
+    else throw new Error("I do not understand this line: " + line);
+  }
+  return goals;
+}
+
+export function annex(text) {
+  const rows = text.slice(text.search(/^\f?Annex:/m)).matchAll(/^(\w+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*$/gm);
+  return Object.fromEntries([...rows].map(([, area, ...n]) => [area, n.map(Number)]));
+}
+
+if (process.argv[1] === import.meta.filename) {
+  const goals = parse(fs.readFileSync("guide.txt", "utf8"));
+  fs.writeFileSync("goals.json", JSON.stringify(goals, null, 1));
+  console.log(goals.length, "goals saved");
+}
+JS
+cat > parse2.mjs <<'JS'
+// second try: a row starts with a value we know (L1, L2, L3)
+export function parse(text) {
+  const goals = [];
+  let area = "?";
+  for (const line of text.slice(0, text.indexOf("Annex:")).split(/\r?\n|\f/)) {
+    if (line.startsWith("Area: ")) { area = line.slice(6).trim(); continue; }
+    const row = /^(L\d)\s+(.+?)\s{2,}(a\d+(?:, a\d+)*)\s*$/.exec(line);
+    if (row) goals.push({ area, level: row[1], goal: row[2], activities: row[3].split(", ") });
+    else if (/^\s+\S/.test(line) && !/Level\s+Goal/.test(line)) goals.at(-1).goal += " " + line.trim();   // the goal goes on
+  }
+  return goals;
+}
+JS
+cat > check.mjs <<'JS'
+// node check.mjs [parser file]     what we read, next to what the guide says about itself
+import fs from "node:fs";
+import { annex } from "./parse.mjs";
+const { parse } = await import("./" + (process.argv[2] ?? "parse.mjs"));
+const text = fs.readFileSync("guide.txt", "utf8");
+const goals = parse(text), said = annex(text);
+if (Object.keys(said).length === 0) throw new Error("the annex could not be read: nothing to compare with");
+let bad = 0;
+for (const area of new Set([...Object.keys(said), ...goals.map((g) => g.area)])) {
+  const mine = ["L1", "L2", "L3"].map((l) => goals.filter((g) => g.area === area && g.level === l).length);
+  mine.push(goals.filter((g) => g.area === area).length);
+  const theirs = said[area] ?? [0, 0, 0, 0], same = mine.join() === theirs.join();
+  if (!same) bad++;
+  console.log(same ? "✓" : "✗", String(area).padEnd(9), "read", mine.join(" ").padEnd(14), "guide says", theirs.join(" "));
+}
+process.exitCode = bad ? 1 : 0;
+JS
+cat > places.mjs <<'JS'
+import fs from "node:fs";
+import { parse, annex } from "./parse.mjs";
+const text = fs.readFileSync("guide.txt", "utf8"), goals = parse(text);
+for (const [area, theirs] of Object.entries(annex(text))) {
+  const places = ["L1", "L2", "L3"].map((l) => goals.filter((g) => g.area === area && g.level === l).reduce((n, g) => n + g.activities.length, 0));
+  places.push(places.reduce((a, b) => a + b));
+  console.log(places.join() === theirs.join() ? "✓" : "✗", area.padEnd(9), places.join(" "));
+}
+console.log("goals in more than one place:", goals.filter((g) => g.activities.length > 1).map((g) => $__bt$__{g.area}: $__{g.goal} ($__{g.activities.join(", ")})$__bt));
+JS
+node check.mjs parse2.mjs || echo "second try: exit $?"
+node check.mjs || echo "last version: exit $?"
+node places.mjs`, expect: ["second try: exit 1", "✓ Kitchen   read 1 2 0 3", "✗ Office    read 1 0 1 2", "last version: exit 1", "✓ Office    1 0 2 3"] }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**لاقي السطر:** من غير ما تشغّل حاجة، قول النسخة التانية ([[parse2.mjs]]) هتقرا كام هدف من النص ده، وأنهي سطر هيتنسى. وبعدين احفظه [[guide.txt]] في فولدر جديد وشغّل [[check.mjs]] بالنسختين.
+
+~~~text guide.txt
+How to read this guide
+     Level                   Goal                    Activity
+L1          Opens the window in the morning        a0
+Area: Kitchen
+     Level                   Goal                    Activity
+L1          Names the knives and points to them    a1
+L2          Checks the oven with the printed list  a2
+            and writes down what is missing
+L2          Checks the cold room every Sunday morning a3
+Area: Office
+     Level                   Goal                    Activity
+L1          Answers the phone with the club name   a1
+L3          Plans the yearly repair of the printer a2, a4
+            and compares three offers
+Annex: goals in numbers
+  Area      L1       L2       L3      All
+Kitchen     1        2        0       3
+Office      1        0        2       3
+~~~`, done: "توقّعت الرقم واسم الهدف اللي ضاع، وطلعوا صح.", sol: R`هتقرا **٤**: المثال ([[Opens the window]])، و [[Names the knives]]، و [[Checks the oven]]، و [[Answers the phone]].
+
+~~~text node check.mjs parse2.mjs
+✗ Kitchen   read 1 1 0 2        guide says 1 2 0 3
+✗ Office    read 1 0 0 1        guide says 1 0 2 3
+✗ ?         read 1 0 0 1        guide says 0 0 0 0
+~~~
+
+~~~text node check.mjs
+✓ Kitchen   read 1 2 0 3        guide says 1 2 0 3
+✗ Office    read 1 0 1 2        guide says 1 0 2 3
+~~~
+
+اللي ضاعوا اتنين: [[Checks the cold room every Sunday morning a3]] و [[Plans the yearly repair of the printer a2, a4]]. قبل [[a3]] و [[a2]] مسافة واحدة.
+
+والقديمة قرت ٤ والملحق بيقول ٦. النسخة الأخيرة بتقرا ٥، والسادس هو [[a2, a4]]: هدف في مكانين. [[places.mjs]] بيطلّع الاتنين ✓.` },
+            { lvl: 'تطبيق', t: R`**خلي الفحص يقع بإيدك:** test عمره ما وقع قدامك مش دليل. اعمل ٣ نسخ خربانة من [[guide.txt]]: (١) امسح هدف من Garden، (٢) كرّر هدف في Workshop، (٣) اكتب سطر [[NOTE: closed on Friday]] وسط Kitchen. وشغّل الفحص على كل واحدة، ورجّع الأصل بينهم.`, done: "التلاتة وقعوا، وكل واحدة بشكل مختلف يقولك المشكلة فين.", sol: R`~~~js break.mjs
+import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+const good = fs.readFileSync("guide.txt", "utf8");
+const lines = good.split("\n"), at = (from, text) => lines.findIndex((l, i) => i > lines.findIndex((x) => x.includes(from)) && l.includes(text));
+const change = (i, remove, ...add) => lines.toSpliced(i, remove, ...add).join("\n");
+const cases = {
+  "one goal gone": change(at("Area: Garden", "Keeps the fence"), 1),
+  "one goal twice": change(at("Area: Workshop", "Keeps wood glue"), 0, lines[at("Area: Workshop", "Keeps wood glue")]),
+  "a line we do not know": change(at("Area: Kitchen", "Keeps knives"), 0, "NOTE: closed on Friday"),
+};
+try {
+  for (const [name, text] of Object.entries(cases)) {
+    fs.writeFileSync("guide.txt", text);
+    const run = spawnSync("node", ["check.mjs"], { encoding: "utf8" });
+    const said = (run.stdout + run.stderr).split("\n").filter((l) => /^(✗ (?!Office)|Error)/.test(l)).join("\n  ");
+    console.log($__bt$__{name}: exit $__{run.status}\n  $__{said}$__bt);
+  }
+} finally { fs.writeFileSync("guide.txt", good); }
+~~~
+
+~~~text
+one goal gone: exit 1
+  ✗ Garden    read 9 11 5 25      guide says 10 11 5 26
+one goal twice: exit 1
+  ✗ Workshop  read 11 10 8 29     guide says 10 10 8 28
+a line we do not know: exit 1
+  Error: I do not understand this line: NOTE: closed on Friday
+~~~
+
+الأول والتاني بيتمسكوا بالأرقام، والتالت بـ [[else throw]]. لو شلت الـ [[throw]]، النسخة التالتة هتعدّي خضرا، والملحوظة اللي في الوثيقة محدش هيعرف بيها.
+
+لاحظ كمان إن الفحص **مش** هيمسك هدف اتمسح والتاني اتكرر في نفس القسم والمستوى. الأرقام بتقول «كام»، مش «مين». لو ده يهمك، زوّد فحص تكرار على النص نفسه.` },
+            { lvl: 'تحدي', t: R`**وثيقة تانية، نفس الفكرة:** كشف حساب نصي مخترع: رصيد أول المدة، وعمليات (+ داخل و - خارج)، ورصيد بعد كل عملية، ورصيد آخر المدة. اكتب [[bank.mjs]] بيقراه، ويستخدم الأرصدة نفسها عشان يقول **أنهي سطر** اتقرا غلط، مش بس «فيه غلط».`, done: "مع كشف سليم بيقول OK، ومع رقم متغيّر بيقول رقم السطر.", sol: R`~~~text bank.txt
+Opening balance                       2,500.00
+02 Sep  Salary              6,000.00  8,500.00
+03 Sep  Rent               (3,200.00) 5,300.00
+05 Sep  Groceries            (418.35) 4,881.65
+09 Sep  Refund                 120.10  5,001.75
+Closing balance                       5,001.75
+~~~
+
+~~~js bank.mjs
+import fs from "node:fs";
+const cents = (s) => Math.round(Number(s.replace(/[(),]/g, "")) * 100) * (s.startsWith("(") ? -1 : 1);
+const show = (n) => (n / 100).toFixed(2);
+let balance, bad = 0, closed = false;
+fs.readFileSync(process.argv[2] ?? "bank.txt", "utf8").trimEnd().split(/\r?\n/).forEach((line, i) => {
+  const [last, before] = line.match(/\(?[\d,]+\.\d\d\)?/g)?.reverse() ?? [];
+  if (!last) throw new Error($__btline $__{i + 1}: no amount: $__{line}$__bt);
+  if (line.startsWith("Opening")) { balance = cents(last); return; }
+  if (line.startsWith("Closing")) closed = true;
+  const expected = balance + (closed ? 0 : cents(before));
+  if (expected !== cents(last)) { bad++; console.log($__bt✗ line $__{i + 1}: $__{line.trim()}\n    expected $__{show(expected)}, the page says $__{show(cents(last))}$__bt); }
+  balance = cents(last);                               // go on from the page, so one mistake is one line
+});
+if (!closed) { bad++; console.log("✗ the closing balance is missing: is the last page here?"); }
+console.log(bad ? $__bt$__{bad} problem(s)$__bt : "OK, every line agrees with its balance");
+process.exitCode = bad ? 1 : 0;
+~~~
+
+~~~text
+$ node bank.mjs
+OK, every line agrees with its balance
+$ node bank.mjs bad.txt      (418.35 بقت 481.35)
+✗ line 4: 05 Sep  Groceries            (481.35) 4,881.65
+    expected 4818.65, the page says 4881.65
+1 problem(s)
+$ node bank.mjs cut.txt      (من غير آخر سطر)
+✗ the closing balance is missing: is the last page here?
+1 problem(s)
+~~~
+
+ده أقوى من الملحق: الرصيد بعد كل عملية بيفحص **كل سطر لوحده**، فبيقولك المكان بالظبط. والأقواس ([[(3,200.00)]]) معناها سالب في كشوف كتير، ولو نسيتها الرصيد هيقولك من أول سطر فيه. ولو الصفحة الأخيرة ناقصة، السكربت بيقولها: مفيش رصيد آخر المدة.
+
+والحساب بالقروش كأرقام صحيحة، لأن [[0.1 + 0.2]] مش [[0.3]] في JavaScript، والمقارنة كانت هتقع من غير غلطة.` }
+          ]
+        },
+        {
+          cmd: "هات القايمة من مصدرها مش من دماغك",
+          title: "قايمة كل دوال Object: من الذاكرة ١٩ واتنين منهم مش موجودين، ومن بيانات MDN خمسة وتلاتين",
+          pre: ["node/افحص القارئ بأرقام الوثيقة نفسها", { to: "js/regex: classes و quantifiers", why: R`هنفرّق بين نوعين من الأسامي بـ regex` }],
+          learn: ["تلاقي نسخة JSON من مرجع رسمي بدل ما تنقل من الصفحة", R`تنزّل ملف بـ [[curl]] وتبقى متأكد إنه الملف، مش صفحة خطأ`, "تكشف غلطات قرايتك للبيانات الرسمية بمصدر تاني مستقل", "تعرف كل أسامي الملفات في ريبو بطلب واحد"],
+          out: "official.txt فيه ٣٥ اسم، وكل واحد فيهم موجود فعلًا في Node اللي عندك.",
+          desc: R`بتعمل ورقة مراجعة لكل دوال [[Object]]، أو منهج، أو قايمة اختيارات في برنامج. أسهل طريقة: تكتب اللي فاكره، أو تسأل AI. النتيجة هتبقى شكلها كاملة، وناقصها النص، وفيها أسامي مش موجودة.
+
+الأسامي دي مكتوبة في مكان رسمي، وغالبًا بصيغة JSON. هنجيبها، ونقارن، ونتأكد إننا قرينا صح.`,
+          example: R`curl -sfL -o data.json https://unpkg.com/@mdn/browser-compat-data/data.json
+node official.mjs Object
+node exists.mjs
+node compare.mjs`,
+          lines: [
+            R`بيانات التوافق بتاعة MDN كملف واحد، ٢١ ميجا، من غير [[npm install]]. وكل حرف في [[-sfL]] ليه لازمة.`,
+            R`بيكتب official.txt: كل اسم، ومكانه (على [[Object]] نفسها ولا على الـ prototype).`,
+            "بيسأل Node نفسه: الأسامي دي موجودة عندك؟",
+            "بيقارن باللي كتبته من دماغك."
+          ],
+          try: R`قبل ما تكمّل: اكتب في [[memory.txt]] كل دوال [[Object]] اللي فاكرها، اسم في كل سطر ([[Object.keys]] و [[Object.prototype.toString]])، من غير ما تبص في حتة.`,
+          teach: R`## ١. القايمة اللي من الدماغ
+
+~~~text memory.txt
+Object.keys
+Object.values
+Object.entries
+Object.assign
+Object.freeze
+Object.isFrozen
+Object.seal
+Object.create
+Object.defineProperty
+Object.getPrototypeOf
+Object.setPrototypeOf
+Object.getOwnPropertyNames
+Object.fromEntries
+Object.clone
+Object.merge
+Object.prototype.hasOwnProperty
+Object.prototype.toString
+Object.prototype.valueOf
+Object.prototype.isPrototypeOf
+~~~
+
+١٩ اسم، وشكلها محترمة. افتكرها، هنرجعلها.
+
+---
+
+## ٢. فين النسخة اللي بيقراها الكمبيوتر؟
+
+قبل ما تنسخ من صفحة ويب، دوّر على البيانات اللي وراها:
+
+| المصدر | إيه فيه | منين |
+|---|---|---|
+| [[@mdn/browser-compat-data]] | كل اسم في JavaScript و CSS و HTML والـ Web APIs: لينك المواصفة، وقديم ولا لأ، ومن أنهي نسخة | ملف واحد من [[unpkg.com]] |
+| أي صفحة MDN + [[/index.json]] | العنوان، وملخص في سطرين، والأقسام | نفس لينك الصفحة |
+| أي ريبو على GitHub | كل مسارات الملفات | [[api.github.com/repos/…/git/trees/HEAD?recursive=1]] |
+
+حزم npm كلها موجودة ملف ملف على [[unpkg.com]]، فمش محتاج تعمل مشروع وتنزّل الحزمة عشان ملف.
+
+**فخ الـ curl.** نفس الأمر بأربع أشكال، واتجرّبوا:
+
+| الأمر | الاسم في اللينك | exit | اللي اتحفظ في الملف |
+|---|---|---|---|
+| [[curl -s]] | [[data.json]] | 0 | [[Redirecting to /@mdn/…@8.1.14/data.json]] |
+| [[curl -sf]] | [[data.json]] | 0 | نفس الجملة! |
+| [[curl -sL]] | [[dataa.json]] (غلطة) | 0 | [[Not found: /@mdn/…@8.1.14/dataa.json]] |
+| [[curl -sfL]] | [[dataa.json]] (غلطة) | 22 | مفيش ملف |
+
+- [[-L]]: امشي ورا التحويل. من غيرها بتحفظ جملة «Redirecting»، و [[-f]] مبتشتكيش، لأن 302 مش error.
+- [[-f]]: ‏404 يبقى فشل، مش ملف.
+- الاتنين مع بعض، وإلا هتكتشف بعدين إن [[JSON.parse]] واقع على كلمة [[Not found]].
+
+على ويندوز اكتب [[curl.exe]]: في Windows PowerShell 5.1 كلمة [[curl]] لوحدها alias لـ [[Invoke-WebRequest]]، أمر تاني خالص. في PowerShell 7 الاتنين نفس البرنامج.
+
+---
+
+## ٣. القراية الأولى، وغلطتها
+
+في الملف [[javascript.builtins.Object]] تحته مفتاح لكل اسم. عايزين نعرف: دي [[Object.keys]] ولا [[Object.prototype.toString]]؟ لينك المواصفة بيقول: [[#sec-object.keys]] و [[#sec-object.prototype.tostring]].
+
+~~~js official1.mjs
+// first try
+import fs from "node:fs";
+const data = JSON.parse(fs.readFileSync("data.json", "utf8"));
+const names = Object.entries(data.javascript.builtins.Object).filter(([key]) => key !== "__compat")
+  .map(([key, { __compat: c }]) => (/prototype/i.test(c.spec_url) ? "Object.prototype." : "Object.") + key);
+fs.writeFileSync("official.txt", names.join("\n") + "\n");
+console.log(names.length, "names");
+~~~
+
+~~~text
+36 names
+~~~
+
+البيانات رسمية، والسكربت ٧ سطور. هتصدّق؟ عندنا مصدر تاني مستقل خالص: **Node نفسه**. الدوال دي موجودة جواه، فنسأله:
+
+~~~js exists.mjs
+// node exists.mjs     is every name in the list really there, in this Node?
+import fs from "node:fs";
+const names = fs.readFileSync("official.txt", "utf8").trim().split("\n").map((l) => l.split(" ")[0]);
+const missing = names.filter((name) => {
+  const path = name.split("."), last = path.pop();
+  const owner = path.reduce((o, k) => o[k], globalThis);
+  return !Object.hasOwn(owner, last);
+});
+const [builtin] = names[0].split("."), listed = new Set(names);
+const extra = [["", globalThis[builtin]], ["prototype.", globalThis[builtin].prototype]].filter(([, o]) => o)
+  .flatMap(([p, o]) => Object.getOwnPropertyNames(o).map((k) => $__bt$__{builtin}.$__{p}$__{k}$__bt))
+  .filter((n) => !listed.has(n));
+console.log("in the list, not in Node:", missing.join(", ") || "none");
+console.log("in Node, not in the list:", extra.join(", ") || "none");
+~~~
+
+~~~text node exists.mjs
+in the list, not in Node: Object.Object, Object.prototype.defineGetter, Object.prototype.defineSetter, Object.prototype.getPrototypeOf, Object.prototype.lookupGetter, Object.prototype.lookupSetter, Object.prototype.proto, Object.prototype.setPrototypeOf
+in Node, not in the list: Object.length, Object.name, Object.prototype, Object.getPrototypeOf, Object.setPrototypeOf, Object.prototype.__defineGetter__, Object.prototype.__defineSetter__, Object.prototype.__lookupGetter__, Object.prototype.__lookupSetter__, Object.prototype.__proto__
+~~~
+
+السكربت بيعمل اتجاهين. السطر الأول: لكل اسم في القايمة، [[path.reduce]] بيمشي من [[globalThis]] خطوة خطوة ([[Object]] وبعدها [[prototype]])، و [[Object.hasOwn]] بيسأل آخر خطوة: الاسم ده عندك إنت، مش موروث؟ السطر التاني بالعكس: [[getOwnPropertyNames]] بيجيب كل اللي في Node، ونشيل منه اللي في القايمة.
+
+٨ غلط من ٣٦، والبيانات بريئة. **القراية** هي الغلط:
+
+1. [[Object.prototype.getPrototypeOf]]: الـ regex كان [[/prototype/i]]، واللينك [[#sec-object.getprototypeof]] فيه كلمة prototype جوه الاسم نفسه! المطلوب [[.prototype.]] بنقطتين.
+2. [[Object.Object]]: ده الـ constructor، ليه صفحة لوحده. مش دالة.
+3. [[defineGetter]]: المفتاح في الملف اسم مختصر. الاسم الحقيقي [[__defineGetter__]]، ومكتوب في اللينك.
+
+---
+
+## ٤. النسخة الصح
+
+~~~js official.mjs
+// node official.mjs Object     every method and property of a built-in object, from MDN's data
+import fs from "node:fs";
+const builtin = process.argv[2] ?? "Object";
+const { __meta, javascript } = JSON.parse(fs.readFileSync("data.json", "utf8"));
+const names = [];
+for (const [key, { __compat: c }] of Object.entries(javascript.builtins[builtin])) {
+  if (key === "__compat" || key === builtin || key.startsWith("@@")) continue;      // the object itself, its constructor, symbols
+  const anchor = [c.spec_url].flat()[0]?.split("#")[1] ?? "";                         // sec-object.prototype.valueof
+  const onPrototype = /^sec-\w+\.prototype[.-]|-instances-/.test(anchor);
+  const real = anchor.match(/__\w+__$/)?.[0] ?? key;                                  // the key is "proto", the name is "__proto__"
+  names.push({ name: $__bt$__{builtin}.$__{onPrototype ? "prototype." : ""}$__{real}$__bt, old: c.status.deprecated });
+}
+fs.writeFileSync("official.txt", names.map((n) => n.name + (n.old ? " (deprecated)" : "")).join("\n") + "\n");
+console.log($__bt$__{names.length} names, data $__{__meta.version} from $__{__meta.timestamp.slice(0, 10)}$__bt);
+~~~
+
+- [[[c.spec_url].flat()[0]]]: اللينك ساعات نص وساعات قايمة. كده الاتنين واحد.
+- [[/^sec-\w+\.prototype[.-]/]]: لازم [[.prototype]] ييجي بعد اسم الـ object على طول. والنص التاني من الـ regex، [[-instances-]]، عشان حاجات زي [[length]] بتاعة الـ Array: لينكها [[#sec-properties-of-array-instances-length]].
+- بيطبع نسخة البيانات وتاريخها. القايمة دي بتتغير، والرقم من غير تاريخ ملوش معنى.
+
+~~~text
+35 names, data 8.1.14 from 2026-12-17
+in the list, not in Node: none
+in Node, not in the list: Object.length, Object.name, Object.prototype
+~~~
+
+التلاتة اللي في Node ومش في القايمة موجودين على **أي** function، مش بتوع [[Object]]. كده كل فرق ليه تفسير.
+
+---
+
+## ٥. والذاكرة عملت إيه؟
+
+~~~js compare.mjs
+import fs from "node:fs";
+const read = (f) => fs.readFileSync(f, "utf8").trim().split(/\r?\n/).map((l) => l.split(" ")[0]);
+const mine = read("memory.txt"), official = read("official.txt");
+console.log("I invented:", mine.filter((n) => !official.includes(n)).join(", "));
+const forgot = official.filter((n) => !mine.includes(n));
+console.log($__btI forgot $__{forgot.length} of $__{official.length}:$__bt, forgot.join(", "));
+~~~
+
+~~~text
+I invented: Object.clone, Object.merge
+I forgot 18 of 35: Object.prototype.constructor, Object.prototype.__defineGetter__, Object.defineProperties, ...
+~~~
+
+(سطر [[I forgot]] أطول من كده، قصّيته.) نسيت النص، ومنهم [[Object.groupBy]] و [[Object.hasOwn]]، اللي الناس بتستخدمهم كل يوم. أما [[clone]] و [[merge]] فدوال مشهورة في مكتبات زي lodash، مش في [[Object]] نفسه. لو كنت حطيتهم في درس، القارئ هياخد [[TypeError]].
+
+**عايز سطر شرح لكل اسم؟** خده من MDN برضه:
+
+~~~js pages.mjs
+// node pages.mjs Object.groupBy Object.hasOwn     the official one-line description of each
+for (const name of process.argv.slice(2)) {
+  const page = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/" + name.replace("prototype.", "").replace(".", "/");
+  const res = await fetch(page + "/index.json");
+  if (!res.ok) { console.log(name, "->", res.status); continue; }
+  const { doc } = await res.json();
+  console.log(doc.title, "|", doc.summary.replace(/\s+/g, " ").slice(0, 110));
+  await new Promise((r) => setTimeout(r, 300));
+}
+~~~
+
+~~~text node pages.mjs Object.groupBy Object.hasOwn Object.prototype.valueOf Object.clone
+Object.groupBy() | The Object.groupBy() static method groups the elements of a given iterable according to the string values retu
+Object.hasOwn() | The Object.hasOwn() static method returns true if the specified object has the indicated property as its own p
+Object.prototype.valueOf() | The valueOf() method of Object instances converts the this value to an object. This method is meant to be over
+Object.clone -> 404
+~~~
+
+الـ 404 في الآخر فحص مجاني لاسم مش موجود.
+
+**عايز فهرس قسم كامل؟** نفس الـ JSON فيه [[doc.sidebarHTML]]، القايمة الجانبية بكل لينكاتها وعناوينها الرسمية:
+
+~~~js section.mjs
+// node section.mjs Web/HTML/Reference/Elements     every page under a section of MDN, with its official title
+const section = process.argv[2];
+const res = await fetch($__bthttps://developer.mozilla.org/en-US/docs/$__{section}/index.json$__bt);
+if (!res.ok) throw new Error($__bt$__{res.status} $__{section}$__bt);
+const { doc } = await res.json();
+const text = (html) => html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const all = new Map([...doc.sidebarHTML.matchAll(/<a [^>]*href="([^"#]+)"[^>]*>(.*?)<\/a>/gs)].map((m) => [m[1], text(m[2])]));
+const mine = [...all].filter(([url]) => url.startsWith($__bt/en-US/docs/$__{section}/$__bt));
+console.log($__bt$__{mine.length} pages here, $__{all.size} in the whole menu$__bt);
+for (const [url, title] of mine.slice(0, 5)) console.log(" ", title, "|", url.split("/").pop());
+~~~
+
+~~~text
+$ node section.mjs Web/HTML/Reference/Elements
+163 pages here, 260 in the whole menu
+  <a> | a
+  <abbr> | abbr
+  <acronym> | acronym
+  <address> | address
+  <area> | area
+~~~
+
+العناوين جاية HTML، فـ [[text()]] بتشيل الـ tags، وبعدها تفك [[&lt;]] و [[&gt;]] (وإلا اسم العنصر يبان [[&lt;a&gt;]])، و [[&amp;]] آخر واحدة. والـ [[Map]] بيشيل اللينك المتكرر. والفلتر مهم: القايمة الجانبية بتاعة **كل** HTML، مش القسم بس.
+
+ولو هتنشر النص نفسه: كلام MDN رخصته CC-BY-SA، يعني لازم تذكر المصدر.
+
+---
+
+## خلاصة
+
+1. القايمة الكاملة ليها مصدر. دوّر على JSON قبل ما تنسخ من صفحة.
+2. [[curl -sfL]]، وبص على حجم الملف.
+3. بيانات رسمية + قراية غلط = قايمة غلط شكلها رسمي. لازم مصدر تاني.
+4. اكتب نسخة البيانات وتاريخها جنب الرقم.`,
+          deep: {
+            why: "الذاكرة (وأي AI) بتطلّع اللي متكرر، مش الكامل. والنقص مبيبانش: محدش بيشتكي من سطر مش موجود.",
+            how: R`[[__compat]] جوه كل مفتاح فيه: [[mdn_url]]، و [[spec_url]]، و [[status]] ([[deprecated]] و [[experimental]] و [[standard_track]])، و [[support]] لكل متصفح و Node. الموقع نفسه بيرسم جدول التوافق منها. وفيه مفاتيح مش أسامي أصلًا، ملاحظات عن سلوك (تمرين ٢). وساعات [[mdn_url]] فيه [[#]]، يعني قسم جوه صفحة تانية، زي [[JSON.json_superset]]. لو بتعمل درس لكل مفتاح، دي مش درس لوحدها.`,
+            when: "منهج، أو ورقة مراجعة، أو autocomplete، أو قايمة دول أو عملات أو مناطق زمنية، أو «ندعم كل كذا».",
+            mistakes: R`تنسخ من صفحة فتاخد نص القايمة اللي ظاهر. تعمل regex واسع على لينك. تثق في عدد لأنه «شكله معقول». وتجيب البيانات مرة وتنساها سنتين: احفظ السكربت جنب القايمة، مش القايمة بس.`
+          },
+          sol: R`قارن ملفك بـ [[compare.mjs]]. المهم مش الرقم، المهم **نوع** اللي نسيته: غالبًا الجديد ([[groupBy]] و [[hasOwn]]) والنادر ([[isExtensible]]). ولو سطر [[I invented]] طلع فاضي، برافو.`,
+          ref: [
+            { t: "MDN browser-compat-data: schema", url: "https://github.com/mdn/browser-compat-data/blob/main/schemas/compat-data-schema.md" },
+            { t: "GitHub REST: get a tree", url: "https://docs.github.com/en/rest/git/trees#get-a-tree" },
+            { t: "curl: --fail and --location", url: "https://curl.se/docs/manpage.html" },
+            { t: "MDN: attributions and licensing", url: "https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Attrib_copyright_license" }
+          ],
+          ci: [
+            { os: ["ubuntu", "windows", "macos"], sh: "bash", run: R`cat > data.json <<'J'
+{ "__meta": { "version": "lab", "timestamp": "2026-01-01T00:00:00Z" }, "javascript": { "builtins": { "Object": {
+  "__compat": { "spec_url": "x#sec-object-objects", "status": { "deprecated": false } },
+  "Object": { "__compat": { "spec_url": "x#sec-object-constructor", "status": { "deprecated": false } } },
+  "getPrototypeOf": { "__compat": { "spec_url": "x#sec-object.getprototypeof", "status": { "deprecated": false } } },
+  "valueOf": { "__compat": { "spec_url": "x#sec-object.prototype.valueof", "status": { "deprecated": false } } },
+  "proto": { "__compat": { "spec_url": "x#sec-object.prototype.__proto__", "status": { "deprecated": true } } }
+} } } }
+J
+cat > official1.mjs <<'JS'
+// first try
+import fs from "node:fs";
+const data = JSON.parse(fs.readFileSync("data.json", "utf8"));
+const names = Object.entries(data.javascript.builtins.Object).filter(([key]) => key !== "__compat")
+  .map(([key, { __compat: c }]) => (/prototype/i.test(c.spec_url) ? "Object.prototype." : "Object.") + key);
+fs.writeFileSync("official.txt", names.join("\n") + "\n");
+console.log(names.length, "names");
+JS
+cat > official.mjs <<'JS'
+// node official.mjs Object     every method and property of a built-in object, from MDN's data
+import fs from "node:fs";
+const builtin = process.argv[2] ?? "Object";
+const { __meta, javascript } = JSON.parse(fs.readFileSync("data.json", "utf8"));
+const names = [];
+for (const [key, { __compat: c }] of Object.entries(javascript.builtins[builtin])) {
+  if (key === "__compat" || key === builtin || key.startsWith("@@")) continue;      // the object itself, its constructor, symbols
+  const anchor = [c.spec_url].flat()[0]?.split("#")[1] ?? "";                         // sec-object.prototype.valueof
+  const onPrototype = /^sec-\w+\.prototype[.-]|-instances-/.test(anchor);
+  const real = anchor.match(/__\w+__$/)?.[0] ?? key;                                  // the key is "proto", the name is "__proto__"
+  names.push({ name: $__bt$__{builtin}.$__{onPrototype ? "prototype." : ""}$__{real}$__bt, old: c.status.deprecated });
+}
+fs.writeFileSync("official.txt", names.map((n) => n.name + (n.old ? " (deprecated)" : "")).join("\n") + "\n");
+console.log($__bt$__{names.length} names, data $__{__meta.version} from $__{__meta.timestamp.slice(0, 10)}$__bt);
+JS
+cat > exists.mjs <<'JS'
+// node exists.mjs     is every name in the list really there, in this Node?
+import fs from "node:fs";
+const names = fs.readFileSync("official.txt", "utf8").trim().split("\n").map((l) => l.split(" ")[0]);
+const missing = names.filter((name) => {
+  const path = name.split("."), last = path.pop();
+  const owner = path.reduce((o, k) => o[k], globalThis);
+  return !Object.hasOwn(owner, last);
+});
+const [builtin] = names[0].split("."), listed = new Set(names);
+const extra = [["", globalThis[builtin]], ["prototype.", globalThis[builtin].prototype]].filter(([, o]) => o)
+  .flatMap(([p, o]) => Object.getOwnPropertyNames(o).map((k) => $__bt$__{builtin}.$__{p}$__{k}$__bt))
+  .filter((n) => !listed.has(n));
+console.log("in the list, not in Node:", missing.join(", ") || "none");
+console.log("in Node, not in the list:", extra.join(", ") || "none");
+JS
+node official1.mjs; node exists.mjs | head -1
+node official.mjs; node exists.mjs | head -1; cat official.txt`, expect: ["not in Node: Object.Object, Object.prototype.getPrototypeOf, Object.prototype.proto", "3 names, data lab from 2026-01-01", "in the list, not in Node: none", "Object.prototype.__proto__ (deprecated)"] }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**توقّع:** زميلك كتب في سكربت [[curl -s -o countries.json https://…/countries.json]]، وبعده بأسبوع الموقع نقل الملف. اكتب إيه اللي هيحصل في ٣ حالات: الموقع بيرد 301 للمكان الجديد، والموقع بيرد 404، والموقع بيرد 200 بصفحة HTML. وأنهي حالة [[-sfL]] **مش** هتمسكها؟`, done: "٣ إجابات، والحالة اللي محتاجة فحص زيادة.", sol: R`| الحالة | [[-s]] بس | [[-sfL]] |
+|---|---|---|
+| 301 | بيحفظ جسم التحويل، و exit 0 | بينزّل من المكان الجديد |
+| 404 | بيحفظ صفحة الخطأ **فوق الملف القديم السليم**، و exit 0 | exit 22، والملف القديم زي ما هو |
+| 200 بـ HTML | بيحفظ HTML | **بيحفظ HTML برضه** |
+
+التالتة محتاجة تبص على المحتوى. والآمن تنزّل في ملف مؤقت، وتتأكد، وبعدين تبدّل:
+
+~~~bash
+curl -sfL -o new.json "$URL" && node -e 'JSON.parse(require("fs").readFileSync("new.json", "utf8"))' && mv new.json countries.json
+~~~
+
+أي خطوة تفشل، [[&&]] بتوقف، والملف القديم لسه شغال.` },
+            { lvl: 'تطبيق', t: R`**الفروق ليها أنواع:** شغّل [[official.mjs]] و [[exists.mjs]] على [[Map]]. هيطلع ٤ أسامي «مش في Node». صنّفهم من [[data.json]]: غلطة في الـ regex بتاعنا، ولا مش اسم أصلًا، ولا دالة جديدة لسه مجتش عندك؟ واكتب نسخة بتقول ده لوحدها.`, done: "كل واحد من الأربعة ليه سبب، والسكربت بيقول الدالة الجديدة جاية في Node كام.", sol: R`~~~text node official.mjs Map && node exists.mjs     (Node 24.22.1)
+14 names, data 8.1.14 from 2026-12-17
+in the list, not in Node: Map.prototype.getOrInsert, Map.prototype.getOrInsertComputed, Map.key_equality_for_zeros, Map.size
+in Node, not in the list: Map.length, Map.name, Map.prototype, Map.prototype.constructor, Map.prototype.size
+~~~
+
+- [[Map.size]] و [[Map.prototype.size]] في السطرين: **الـ regex**. اللينك [[#sec-get-map.prototype.size]]، فيه [[get-]] زيادة لأنها getter.
+- [[key_equality_for_zeros]]: **مش اسم**. ملحوظة عن سلوك، ومكتوبة بـ [[_]].
+- [[getOrInsert]] و [[getOrInsertComputed]]: **جديدة**. [[support.nodejs]] بيقول 26.
+
+~~~js official2.mjs
+// node official2.mjs Map     the same list, with the version of Node that has each name
+import fs from "node:fs";
+const builtin = process.argv[2] ?? "Map";
+const { javascript } = JSON.parse(fs.readFileSync("data.json", "utf8"));
+const here = process.versions.node.split(".").map(Number);
+const older = (v) => { const [a, b = 0] = v.split(".").map(Number); return a < here[0] || (a === here[0] && b <= here[1]); };
+for (const [key, { __compat: c }] of Object.entries(javascript.builtins[builtin])) {
+  if (key === "__compat" || key === builtin || key.startsWith("@@")) continue;
+  const anchor = [c.spec_url].flat()[0]?.split("#")[1] ?? "";
+  if (/^[a-z]+(_[a-z]+)+$/.test(key)) { console.log("a note, not a name: ", key, "|", c.description); continue; }
+  const onPrototype = /^sec-(get-)?\w+\.prototype[.-]|-instances-/.test(anchor);
+  const since = [c.support.nodejs].flat()[0]?.version_added;
+  const ready = typeof since === "string" && older(since.replace("≤", ""));
+  if (!ready) console.log("not in this Node yet:", $__bt$__{builtin}.$__{onPrototype ? "prototype." : ""}$__{key}$__bt, "| Node", since || "none so far");
+  if (key === "size") console.log("fixed:               ", $__bt$__{builtin}.$__{onPrototype ? "prototype." : ""}$__{key}$__bt);
+}
+~~~
+
+~~~text node official2.mjs Map
+not in this Node yet: Map.prototype.getOrInsert | Node 26.0.0
+not in this Node yet: Map.prototype.getOrInsertComputed | Node 26.0.0
+a note, not a name:  key_equality_for_zeros | Key equality for -0 and 0
+fixed:                Map.prototype.size
+~~~
+
+الغلطة الشائعة إنك تشيل الأربعة عشان الفحص يخضر. اتنين منهم أهم حاجة في القايمة: دوال رسمية، ولو كتبتها في درس من غير رقم النسخة، القارئ هيجربها ومش هتشتغل.` },
+            { lvl: 'تحدي', t: R`**كل ملفات ريبو بطلب واحد:** اكتب [[files.mjs]] بياخد [[owner/repo]] و pattern، ويطبع عدد الملفات المطابقة وأول ٥. وخد بالك من الريبوهات الضخمة: الرد فيه علامة بتقول إنه ناقص. لاقي ريبو العلامة فيه [[true]].`, done: "بيشتغل على ريبو عادي، وبيحذّرك مع ريبو ضخم، وبيقول 404 بوضوح مع اسم غلط.", sol: R`~~~js files.mjs
+// node files.mjs owner/repo "<pattern>"     every matching path in a repo, with one request
+const [repo, pattern] = process.argv.slice(2);
+const res = await fetch($__bthttps://api.github.com/repos/$__{repo}/git/trees/HEAD?recursive=1$__bt);
+if (!res.ok) throw new Error($__bt$__{res.status} $__{(await res.json()).message}$__bt);
+const { tree, truncated } = await res.json();
+if (truncated) console.error("WARNING: the list is cut, GitHub did not send every path");
+const found = tree.filter((t) => t.type === "blob" && new RegExp(pattern).test(t.path));
+console.log($__bt$__{found.length} of $__{tree.length} entries$__bt);
+for (const { path } of found.slice(0, 5)) console.log(" ", path);
+~~~
+
+~~~text
+$ node files.mjs mdn/browser-compat-data '^css/properties/.*grid.*\.json$'
+16 of 3456 entries
+  css/properties/-webkit-line-grid.json
+  css/properties/grid-area.json
+  css/properties/grid-auto-columns.json
+  css/properties/grid-auto-flow.json
+  css/properties/grid-auto-rows.json
+$ node files.mjs torvalds/linux '^Documentation/.*\.rst$'
+WARNING: the list is cut, GitHub did not send every path
+4119 of 71340 entries
+  ...
+~~~
+
+- [[recursive=1]] بيجيب كل المستويات. الـ endpoint التاني [[/contents/<folder>]] بيجيب فولدر واحد، فهتبعت طلب لكل فولدر.
+- **[[truncated]] هي أهم سطر.** ريبو Linux أكبر من اللي GitHub بيبعته في رد واحد. من غير الفحص، ٤١١٩ كان هيبان رقم نهائي، وهو أقل من الحقيقة. نفس فكرة الدرس: الرد شكله كامل ومش كامل.
+- [[type === "blob"]] يعني ملف. الفولدر نوعه [[tree]].
+
+من غير تسجيل دخول، GitHub بيسمح بعدد محدود من الطلبات في الساعة (٦٠ حسب الـ docs). هنا طلب واحد بيكفي.` }
+          ]
+        }]
     }
 ]);

@@ -2440,6 +2440,59 @@ table
             { t: "MDN: width", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/width" },
           ],
           practice: [
+            { lvl: 'تطبيق', t: R`**شخّص:** زبونة كتبت: «جدول المقاسات على موبايلي فيه عمود واحد بس، فين الأرقام؟». الصفحة مفيهاش scroll أفقي، والجدول جوه [[.scroll]] زي الدرس. افتح الصفحة دي على 390px، ولاقي السبب، وصلّح جدول المقاسات من غير ما تبوّظ جدول الطلبات.
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقاسات الجاكتات</title>
+<style>
+  body { font: 16px/1.6 system-ui; margin: 16px; }
+  .scroll { overflow-x: auto; margin-block-end: 24px; }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; }  /* written for the big orders table */
+  th, td { padding: 8px; border-block-end: 1px solid #ccc; text-align: start; }
+</style>
+</head>
+<body>
+<h1>المقاسات</h1>
+<div class="scroll" role="region" aria-label="المقاسات" tabindex="0">
+<table id="small">
+  <thead><tr><th scope="col">المقاس</th><th scope="col">طول الدراع</th></tr></thead>
+  <tbody><tr><td>صغير</td><td>58 سم</td></tr><tr><td>وسط</td><td>61 سم</td></tr></tbody>
+</table>
+</div>
+<div class="scroll" role="region" aria-label="الطلبات" tabindex="0">
+<table id="big">
+  <thead><tr><th scope="col">الرقم</th><th scope="col">العميل</th><th scope="col">التاريخ</th><th scope="col">الفرع</th><th scope="col">الإجمالي</th></tr></thead>
+  <tbody><tr><td>1042</td><td>منى علي</td><td>2026-03-01</td><td>الشمالي</td><td>1,250 ج</td></tr></tbody>
+</table>
+</div>
+</body>
+</html>
+~~~`, done: "على 390px عمودين المقاسات ظاهرين، وجدول الطلبات لسه 760px وبيتسحب.", sol: R`**القياس الأول.** كام عمود جوه الصندوق فعلًا؟ قست كل [[th]] قدام حدود [[.scroll]] في Chrome على 390px:
+
+| الجدول | العرض | أعمدة ظاهرة | [[scrollWidth]] للصفحة |
+|---|---|---|---|
+| المقاسات | 760 | 1 من 2 | 390 |
+| الطلبات | 760 | 2 من 5 | 390 |
+
+جدول من عمودين عرضه 760! القاعدة [[table { min-width: 760px }]] اتكتبت لجدول الطلبات، بس الـ selector بيمسك **كل** جدول في الموقع. والـ wrapper خبّى المشكلة: مفيش حاجة طالعة برا الصفحة، فأي فحص بيقيس [[scrollWidth]] بيقول تمام. والقارئ مش عارف إن فيه حاجة يسحبها.
+
+**الحل:** الحد الأدنى للجداول العريضة بس:
+
+~~~css
+  table { border-collapse: collapse; width: 100%; }
+  table:has(tr > :nth-child(4)) { min-width: 760px; }                  /* four columns or more */
+~~~
+
+[[:has(tr > :nth-child(4))]] معناها: جدول جواه صف فيه خانة رابعة. بعد التعديل: المقاسات عرضه 358 و 2 من 2 ظاهرين، والطلبات زي ما هو.
+
+**ليه مش كلاس [[.wide]]؟** ينفع، وأوضح لو الجداول بتكتبها بإيدك. [[:has]] أحسن لما الجداول طالعة من Markdown أو من محرر، ومحدش هيفتكر الكلاس.
+
+**الغلطة الشائعة:** تكتفي بـ «مفيش scroll أفقي». القياس الصح: كام عمود القارئ **شايفه** أول ما يوصل.` },
             { lvl: 'تطبيق', t: R`**قارن وقيس:** نفس جدول الطلبات بـ ٣ طرق على الموبايل: (١) wrapper بـ scroll زي الدرس، (٢) كروت: كل [[tr]] بقى كارت و [[td::before { content: attr(data-label) }]] بيكتب اسم العمود، (٣) إخفاء الأعمدة المش مهمة تحت عرض معيّن.`, done: R`في التلاتة على 360px [[document.documentElement.scrollWidth]] بيساوي 360 (مفيش scroll أفقي للصفحة)، وكتبت لكل طريقة عيب: الأولى محتاجة scroll، والتانية طويلة، والتالتة بتخبّي بيانات.`, sol: R`~~~live 530 620
 <!doctype html>
 <html lang="ar" dir="rtl">

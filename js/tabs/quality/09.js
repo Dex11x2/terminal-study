@@ -2163,7 +2163,248 @@ fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 2
             { t: "Playwright: Emulation", url: "https://playwright.dev/docs/emulation" },
             { t: "Chrome Headless mode", url: "https://developer.chrome.com/docs/chromium/headless" },
           ],
-        }
-      ]
+        },
+{
+          cmd: "الـ transition واقفة في المتصفح الآلي",
+          title: "ضغطت، والكلاس اتغيّر، والـ opacity لسه 0 بعد ثانية ونص: القايمة سليمة، والمتصفح مش بيرسم. إزاي تتأكد إن فيه فريمات قبل ما تحكم إن فيه bug",
+          pre: ["quality/الصورة بايظة والصفحة سليمة", { to: "css/transition و @keyframes", why: R`القيمة بتمشي من ٠ لـ ١ على وقت. هنا الوقت نفسه واقف` }],
+          learn: R`تفرّق بين تلات حالات شكلهم واحد من بره: الضغطة موصلتش، والـ CSS غلط، والمتصفح مش بيرسم فريمات. وتكتب اختبار بيستنى النتيجة أو الحركة نفسها، مش عدد مللي ثواني.`,
+          out: R`نفس الصفحة ونفس الضغطة: والتاب ورا، [[opacity=0 animation=running at 0ms]] بعد ١.٥ ثانية و [[frames in 1s: 0]]. والتاب قدام، [[opacity=1]].`,
+          desc: R`أداة بتجرّب الموقع لوحدها: بتدوس زرار القايمة وتقرا هي ظهرت ولا لأ. [[aria-expanded]] بقى [[true]]، والكلاس [[open]] موجود، و [[opacity]] لسه [[0]]. استنت ثانية ونص، ولسه [[0]]. والصورة طالعة من غير قايمة. وعلى متصفحك شغالة.
+1. **السؤال الأول:** الضغطة وصلت؟ الكلاس اتغيّر، يبقى آه.
+2. **التاني:** الـ CSS صح؟ لو القاعدة مش بتنطبق، مكانش هيبقى فيه حركة أصلًا. [[getAnimations()]] بيقول فيه واحدة شغالة.
+3. **التالت:** الحركة دي وصلت لفين؟ [[currentTime]] = 0 من ثانية ونص. الوقت واقف.
+4. **السبب:** الـ transition بتتقدم مع كل فريم بيترسم. التاب مش ظاهر، فالمتصفح مبيرسمش، فالحركة واقفة عند أولها.
+5. **الحل:** خلّي التاب قدام، أو استنى **الحركة** ([[a.finished]]) أو **النتيجة** ([[toHaveCSS]])، أو شغّل من غير حركة ([[reducedMotion]]).`,
+          example: R`node frozen.mjs
+document.visibilityState
+menu.getAnimations().map(a => a.playState + " at " + a.currentTime)
+requestAnimationFrame(() => console.log("a frame"))
+npx playwright test --repeat-each=10`,
+          lines: [
+            R`المعمل: بيفتح الصفحة في Chrome، وبيحط تاب تاني قدامها، ويدوس، ويقيس.`,
+            R`[[visible]] ولا [[hidden]]. أول سطر تكتبه في Console لما حركة متتحركش.`,
+            R`كل الحركات الشغالة على العنصر ووصلت لفين. [[running at 0]] مرتين ورا بعض = الوقت واقف.`,
+            R`لو السطر ده مطبعش حاجة، مفيش فريم اترسم من ساعة ما كتبته.`,
+            R`يشغّل كل اختبار ١٠ مرات. الاختبار اللي معتمد على وقت بيبان هنا.`,
+          ],
+          try: R`من غير أي أداة: افتح [[menu.html]]، وفي الـ Console اكتب السطر اللي في القسم ١، وانقل لتاب تاني بسرعة ٥ ثواني وارجع.`,
+          teach: R`## ١. الصفحة، والتجربة بإيدك
+
+~~~html menu.html
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>menu</title>
+<style>
+  #menu { opacity: 0; transition: opacity .2s; }
+  #menu.open { opacity: 1; }
+</style>
+<button id="btn" aria-expanded="false" aria-controls="menu">القايمة</button>
+<nav id="menu"><a href="#a">الأسعار</a></nav>
+<script>
+btn.onclick = () => { const on = menu.classList.toggle("open"); btn.setAttribute("aria-expanded", on); };
+</script></html>
+~~~
+
+قايمة عادية: [[opacity]] من ٠ لـ ١ في ٠.٢ ثانية. افتحها في Chrome، وفي الـ Console:
+
+~~~js
+setTimeout(() => { btn.click(); setTimeout(() => console.log(document.visibilityState, menu.className, getComputedStyle(menu).opacity), 1500); }, 2000)
+~~~
+
+دوس Enter وانقل لتاب تاني على طول، واستنى ٥ ثواني وارجع. هتلاقي [[hidden open 0]]. الضغطة حصلت، والكلاس اتحط، وعدّت ثانية ونص، والـ [[opacity]] لسه صفر. وأول ما رجعت، القايمة ظهرت.
+
+## ٢. نفس الحكاية بسكربت
+
+الأدوات الصغيرة (وكتير من أدوات الـ AI اللي بتسوق متصفح) بتكلّم Chrome مباشرة. ده أبسط شكل ليها:
+
+~~~js frozen.mjs
+// frozen.mjs: talk to Chrome directly (CDP), the way small tools do. No Playwright, no packages. Node 22+
+import { spawn } from "node:child_process"; import fs from "node:fs"; import os from "node:os"; import path from "node:path";
+import { pathToFileURL } from "node:url"; import { setTimeout as sleep } from "node:timers/promises";
+const CHROME = process.env.CHROME ?? { win32: "C:/Program Files/Google/Chrome/Application/chrome.exe", darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", linux: "google-chrome" }[process.platform];
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "frozen-"));
+const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=9333", $__bt--user-data-dir=$__{profile}$__bt, pathToFileURL("menu.html").href], { stdio: "ignore" });
+
+let tab;
+for (let i = 0; i < 100 && !tab; i++) { await sleep(100); tab = await fetch("http://127.0.0.1:9333/json").then(r => r.json()).then(l => l.find(t => t.url.endsWith("menu.html"))).catch(() => null); }
+const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
+let id = 0; const waiting = new Map();
+ws.onmessage = e => { const m = JSON.parse(e.data); waiting.get(m.id)?.(m.result); };
+const send = (method, params) => new Promise(r => { waiting.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
+const run = async code => (await send("Runtime.evaluate", { expression: code, awaitPromise: true, returnByValue: true })).result.value;
+
+const look = () => run($__bt[document.visibilityState, "class=" + menu.className, "opacity=" + getComputedStyle(menu).opacity,
+  "animation=" + (menu.getAnimations().map(a => a.playState + " at " + a.currentTime + "ms").join() || "none")].join("  ")$__bt);
+const frames = () => run($__btnew Promise(done => { let n = 0; const tick = () => { n++; requestAnimationFrame(tick); }; requestAnimationFrame(tick); setTimeout(() => done(n), 1000); })$__bt);
+
+await sleep(500);
+const other = await send("Target.createTarget", { url: "about:blank" });       // a second tab, opened in front of ours
+await send("Target.activateTarget", { targetId: other.targetId });
+await sleep(300);
+console.log("frames in 1s:   ", await frames());
+await run("btn.click()"); await sleep(1500);
+console.log("1.5s after click", await look());
+await send("Page.bringToFront"); await sleep(500);
+console.log("tab in front:   ", await look());
+console.log("frames in 1s:   ", await frames() > 20 ? "more than 20" : "few");
+await send("Browser.close"); await sleep(500); fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+~~~
+
+~~~text node frozen.mjs
+frames in 1s:    0
+1.5s after click hidden  class=open  opacity=0  animation=running at 0ms
+tab in front:    visible  class=open  opacity=1  animation=none
+frames in 1s:    more than 20
+~~~
+
+- [[Runtime.evaluate]]: بيشغّل JS جوه الصفحة. ده بيشتغل عادي والتاب مستخبي، وعشان كده الضغطة نجحت.
+- [[frames()]]: [[requestAnimationFrame]] بينادي الدالة قبل كل رسمة. بنعدّهم في ثانية. الصفر هو الإجابة.
+- [[Page.bringToFront]]: التاب بقى قدام، الرسم رجع، والحركة كملت.
+- لو Chrome مش في المكان المعتاد، حط مساره في متغير البيئة [[CHROME]].
+
+## ٣. ليه الـ JS شغال والحركة واقفة؟
+
+حاجتين مختلفتين جوه المتصفح:
+
+| | بيمشي بإيه | والتاب مستخبي |
+|---|---|---|
+| JavaScript، و [[setTimeout]]، و [[fetch]]، والكلاسات | أحداث | شغال (الـ timers بتتقل شوية) |
+| [[transition]]، و [[animation]]، و [[requestAnimationFrame]] | فريم بيترسم | واقف. ليه يرسم حاجة محدش شايفها؟ |
+
+و [[getComputedStyle]] بيرجّع القيمة **عند آخر فريم**. فهو مش بيكدب: عند آخر رسمة القايمة كانت مستخبية فعلًا.
+
+مواقف التاب فيها مش ظاهر: تاب تاني اتفتح قدامه، أو الشباك متصغّر، أو (على بعض الأنظمة) شباك تاني مغطيه بالكامل، أو الأداة فتحت كذا تاب وبتشتغل عليهم مع بعض.
+
+## ٤. ترتيب الفحص
+
+| السؤال | الأمر | لو «لأ» |
+|---|---|---|
+| الضغطة وصلت؟ | [[menu.className]] و [[aria-expanded]] | المشكلة في الضغطة: درس «الضغطة راحت لعنصر تاني» |
+| فيه حركة أصلًا؟ | [[menu.getAnimations().length]] | خلصت، أو القاعدة مش بتنطبق: بص على الـ CSS |
+| بتتقدم؟ | [[currentTime]] مرتين بينهم شوية | الفريمات واقفة |
+| المتصفح بيرسم؟ | [[visibilityState]]، وعدّ [[requestAnimationFrame]] | خلّي التاب قدام |
+
+الترتيب مهم: أول سؤالين بيقولوا مشكلة في موقعك، والاتنين الأخرانيين مشكلة في التجربة. لو بدأت بـ «الـ CSS مش شغال» هتقعد تعدّل في كود سليم.
+
+## ٥. و Playwright؟
+
+Playwright بيقول لكل صفحة «إنتي اللي قدام» ([[Emulation.setFocusEmulationEnabled]])، فـ [[visibilityState]] عنده دايمًا [[visible]] والحركة بتكمل. بس الفريمات مبتجيش بنفس السرعة كل مرة، فاللي بيستنى «٢٠٠ وشوية» بيقع:
+
+~~~js menu.spec.mjs
+import { test, expect } from "@playwright/test"; import { pathToFileURL } from "node:url";
+test.beforeEach(({ page }) => page.goto(pathToFileURL("menu.html").href));
+test("sleep, then read once", async ({ page }) => {
+  await page.locator("#btn").evaluate(b => b.click());
+  await page.waitForTimeout(210);                                         // the transition is 200ms
+  expect(await page.locator("#menu").evaluate(m => getComputedStyle(m).opacity)).toBe("1");
+});
+test("toHaveCSS keeps looking until it is true", async ({ page }) => {
+  await page.locator("#btn").click();
+  await expect(page.locator("#menu")).toHaveCSS("opacity", "1");
+});
+test("wait for the animation itself", async ({ page }) => {
+  await page.locator("#btn").click();
+  await page.locator("#menu").evaluate(m => Promise.all(m.getAnimations().map(a => a.finished)));
+  expect(await page.locator("#menu").evaluate(m => getComputedStyle(m).opacity)).toBe("1");
+});
+~~~
+
+~~~js playwright.config.mjs
+export default { testDir: ".", testMatch: "*.spec.mjs", use: { channel: "chrome" } };
+~~~
+
+~~~bash
+npm init -y && npm pkg set type=module
+npm install -D @playwright/test
+npx playwright test --repeat-each=10
+~~~
+
+([[channel: "chrome"]] بيستخدم Chrome اللي على جهازك. من غيره: [[npx playwright install chromium]].)
+
+~~~text الناتج (على ويندوز، مختصر)
+  5 failed
+    menu.spec.mjs:3:1 › sleep, then read once
+  25 passed (11.3s)
+~~~
+
+الأول وقع ٥ مرات من ١٠: [[Expected: "1" Received: "0"]]. والاتنين التانيين ٢٠ من ٢٠. العدد عندك هيختلف، وممكن ينجح كله على جهاز سريع. دي بالظبط مشكلته.
+
+| الطريقة | بتستنى إيه |
+|---|---|
+| [[waitForTimeout(210)]] | ساعة الحيطة، مش المتصفح |
+| [[toHaveCSS("opacity", "1")]] | النتيجة: بيقرا كل شوية لحد ما تبقى صح أو الوقت يخلص |
+| [[getAnimations()]] و [[a.finished]] | الحركة نفسها. بس لو الفريمات واقفة، عمرها ما هتخلص |
+
+## ٦. اللي اترفض
+
+- **تزوّد الانتظار لـ ٣ ثواني:** والتاب مستخبي، ٣ ثواني زي نص ثانية: واقفة.
+- **تشيل الـ transition من الموقع:** الناس هي اللي بتخسر عشان الأداة تنبسط.
+- **تختبر الكلاس بس:** بيعدّي حتى لو الـ CSS مش موجود. الكلاس دليل إن الضغطة وصلت، مش إن حد شاف القايمة.`,
+          deep: {
+            why: R`الأداة بتقول «العنصر مش ظاهر» وده صحيح بالحرف، فبتصدّقها وتدوّر في الكود. ومحدش بيخطر على باله إن الوقت نفسه واقف، لأن كل حاجة تانية في الصفحة شغالة: الضغط، والطلبات، والـ Console.`,
+            how: R`حركات CSS مربوطة بـ [[document.timeline]]، والـ timeline بيتقدم مع الفريمات. تاب [[hidden]] = صفر فريمات (في Chrome). عشان كده [[currentTime]] بيفضل ٠، و [[requestAnimationFrame]] مبيتناداش، وأي وعد بيستناهم ([[a.finished]]) بيفضل معلّق.`,
+            when: R`أداة أوتوماتيك بتقول «مظهرش» والموقع شغال بإيدك. أو سكرين شوت طالع في نص الحركة. أو اختبار بيقع مرة ويعدّي مرة حوالين قايمة أو modal أو toast.`,
+            mistakes: R`- [[waitForTimeout]] على قد مدة الـ transition.
+- انتظار بـ [[requestAnimationFrame]] مرتين من غير حد أقصى: والتاب مستخبي، بيعلّق للأبد.
+- [[Promise.all(a.finished)]] وفي الصفحة spinner حركته [[infinite]]: عمرها ما بتخلص.
+- تصلّح الـ CSS قبل ما تسأل [[visibilityState]].`,
+          },
+          sol: R`[[frozen.mjs]] اتشغّل بـ Node 24 على Chrome 159 headless على ويندوز، مرتين بنفس الناتج، والاختبارات بـ [[@playwright/test]] على نفس Chrome. مسارات Chrome بتاعة ماك ولينكس في السكربت من غير تجربة. وجزء الشباك المتغطي من وثائق Chrome.`,
+          ref: [
+            { t: "MDN: Document.visibilityState", url: "https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilityState" },
+            { t: "MDN: requestAnimationFrame (background tabs)", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" },
+            { t: "MDN: Element.getAnimations", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/getAnimations" },
+            { t: "MDN: Animation.finished", url: "https://developer.mozilla.org/en-US/docs/Web/API/Animation/finished" },
+            { t: "Playwright: toHaveCSS", url: "https://playwright.dev/docs/api/class-locatorassertions#locator-assertions-to-have-css" },
+            { t: "Playwright: emulation (reducedMotion)", url: "https://playwright.dev/docs/api/class-testoptions#test-options-context-options" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**شخّص:** تلات تقارير من تلات أدوات. لكل واحد: المشكلة في الضغطة، ولا الـ CSS، ولا التجربة؟
+
+~~~text
+A) visible  class=      opacity=0  animation=none
+B) hidden   class=open  opacity=0  animation=running at 0ms
+C) visible  class=open  opacity=0  animation=none
+~~~`, done: R`تلات إجابات مختلفة، وكل واحدة معاها الخطوة الجاية.`, sol: R`- **A: الضغطة.** الكلاس متحطش. الخطوة الجاية: مين اللي تحت نقطة الضغط؟ أو الـ JS وقع قبل ما يركّب الحدث؟ (الـ Console).
+- **B: التجربة.** كل حاجة صح والوقت واقف. [[bringToFront]] وكرّر قبل ما تلمس الكود.
+- **C: الـ CSS.** الكلاس موجود والمتصفح بيرسم ومفيش حركة، والقيمة [[0]]: قاعدة [[#menu.open]] مش بتكسب. افتح Styles وشوف مين شاطبها.
+
+الفرق بين B و C كلمتين في آخر السطر. عشان كده اطبع الأربع قيم مع بعض كل مرة، مش [[opacity]] بس.` },
+            { lvl: 'تطبيق', t: R`**ابني:** دالة [[settle(page)]] لـ Playwright: توصّل كل حركة لآخرها على طول من غير ما تستنى فريمات، وتستحمل spinner حركته [[infinite]]. جرّبها على [[menu.html]] ومعاها عنصر بيلف.`, done: R`[[opacity]] بعد الضغطة [[0]]، وبعد [[settle]] [[1]]، من غير أي انتظار، ومن غير خطأ من الـ spinner.`, sol: R`~~~js settle.mjs
+import { chromium } from "@playwright/test"; import { pathToFileURL } from "node:url";
+// put every running animation at its end, whether or not the browser is drawing
+export const settle = page => page.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch { a.cancel(); } }));   // finish() refuses endless ones
+const browser = await chromium.launch({ channel: "chrome" });
+for (const reducedMotion of ["no-preference", "reduce"]) {
+  const page = await (await browser.newContext({ reducedMotion })).newPage();
+  await page.goto(pathToFileURL("menu.html").href);
+  await page.addStyleTag({ content: "@media (prefers-reduced-motion: reduce) { * { transition: none !important; } } @keyframes spin { to { rotate: 1turn } } h1 { animation: spin 1s infinite }" });
+  await page.evaluate(() => document.body.append(Object.assign(document.createElement("h1"), { textContent: "x" })));
+  await page.locator("#btn").evaluate(b => b.click());
+  const now = () => page.locator("#menu").evaluate(m => getComputedStyle(m).opacity);
+  console.log(reducedMotion, "| right after the click:", await now());
+  await settle(page); console.log(reducedMotion, "| after settle:", await now());
+}
+await browser.close();
+~~~
+
+~~~text node settle.mjs
+no-preference | right after the click: 0
+no-preference | after settle: 1
+reduce | right after the click: 1
+reduce | after settle: 1
+~~~
+
+- [[a.finish()]] بينقل الحركة لآخرها فورًا، فمش محتاج فريمات. أحسن من [[a.finished]] هنا.
+- حركة [[infinite]] ملهاش آخر، و [[finish()]] عليها بيرمي خطأ، فبنلغيها بـ [[cancel()]].
+- السطرين الأخرانيين: لو الموقع نفسه بيحترم [[prefers-reduced-motion]]، تشغيل الاختبارات بـ [[reducedMotion: "reduce"]] بيشيل المشكلة من أصلها. وده مكسب للناس كمان، مش للاختبار بس.
+- السكرين شوت في Playwright عنده خيار جاهز: [[page.screenshot({ animations: "disabled" })]].` },
+            { lvl: 'تطبيق', t: R`**قيس قبل ما تصدّق:** شغّل [[menu.spec.mjs]] بـ [[--repeat-each=10]]، وسجّل كام مرة وقع الاختبار الأول. وبعدين خلّي الانتظار ٢٠٠٠ بدل ٢١٠ وكرّر. هو كده اتصلّح؟`, done: R`رقمين، وجملة بتقول ليه «نجح ١٠ من ١٠» هنا مش تصليح.`, sol: R`~~~text الناتج
+waitForTimeout(210):    8 failed   2 passed
+waitForTimeout(2000):  10 passed
+~~~
+
+بـ ٢٠٠٠ نجح كله، بس بتمن: كل اختبار فيه قايمة بقى أطول بحوالي ثانيتين، ولو عندك ٥٠ اختبار دي دقيقة ونص انتظار في كل تشغيل. وهو لسه رهان: على جهاز CI مزحوم أو تاب مستخبي، ٢٠٠٠ ممكن متكفيش. [[toHaveCSS]] بيخلص أول ما القيمة تبقى صح (أجزاء من الثانية هنا)، وعنده ٥ ثواني لو احتاج. أسرع في العادي وأصبر في الصعب.` },
+          ],
+        }]
     },
 ]);
