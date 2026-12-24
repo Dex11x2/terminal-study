@@ -13214,6 +13214,11 @@
   "date": "2026-12-24",
   "on": "Windows 11, Next 16.4.0: npm run build, npm start -- -p, output export + serve; docs: pm2, vercel | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
+ "next|لغتين من غير مكتبة: app/[lang]": {
+  "hash": "67ae65908ad8",
+  "date": "2026-12-24",
+  "on": "Next 16.5.3 on Windows (build + start + curl in pwsh, PowerShell 5.1 and Git Bash, Chrome headless)"
+ },
  "nginx|Caddy": {
   "hash": "fc9f85060328",
   "date": "2026-10-06",

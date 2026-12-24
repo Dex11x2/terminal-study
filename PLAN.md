@@ -1250,9 +1250,9 @@
 - [x] (→ files/20 «الامتداد بيكدب» (٣ تمارين)، والفيديو متغطي في bash/11) استلام ملفات عميل: النوع الحقيقي والمكرر والموافقات (١٤ ديسمبر).
 - [ ] **باقي «استلام ملفات عميل»: تنزيل ملف مشارك من Google Drive بـ curl (محله bash):** `curl -sL -o out.png "https://drive.google.com/uc?export=download&id=<ID>"`: ليه `-L`، وليه فولدر جديد لوحده، وإزاي `file` بيكشف إن اللي نزل صفحة HTML. محتاج ملف عام بتاعنا للتجربة.
 - [ ] **(١٤ ديسمبر، شات موقع مدرب — الجزء التاني) بناء موقع Next.js 16 بلغتين وفخاخه:** كله يتعمل في لاب بموقع مخترع (اسم براند مخترع وصور من `ffmpeg -f lavfi -i testsrc`)، مش موقع العميل.
-  - **إنشاء المشروع من غير أسئلة:** `npx create-next-app@16.5.1 web --ts --tailwind --eslint --app --src-dir --use-npm --import-alias "@/*" --turbopack --yes`. الفخ: اسم فولدر فيه حروف كبيرة ومسافة (npm بيرفضه كاسم package) → اعمله في فولدر فرعي اسمه صغير. وبعدها `npx next typegen` لو `tsc` اشتكى من `.next/types` قديمة بعد ما نقلت الصفحات لـ `app/[lang]`.
-  - **لغتين بـ `app/[lang]` و `src/proxy.ts`** (اسم middleware القديم في 16 بقى proxy): بيحوّل `/` لـ `/en` أو `/ar` (الكوكي الأول، وبعدين `accept-language`)، و `<html lang dir>` من الـ param. الـ RTL: خصائص منطقية (`ms-/me-/ps-/pe-/start-/end-`) و `rtl:` في Tailwind، وكلمة إنجليزي جوه صفحة عربي محتاجة `dir="ltr"` وإلا النقطة في «PERFORM.» بتطلع في الناحية الغلط، وقوس جوه عنوان عربي فيه إنجليزي بيتلخبط (الحل شيل الجزء الإنجليزي أو `<bdi>`).
-  - **خطأ بناء حقيقي ١:** `Route segment config "dynamicParams" is not compatible with nextConfig.cacheComponents` → امسح `export const dynamicParams`.
+  - ✓ إنشاء المشروع من غير أسئلة + فخ اسم الفولدر + `next typegen`: next «لغتين من غير مكتبة: app/[lang]».
+  - ✓ لغتين بـ `app/[lang]` و proxy، والـ RTL والـ bidi: next «لغتين من غير مكتبة: app/[lang]».
+  - ✓ خطأ dynamicParams مع cacheComponents: next «لغتين من غير مكتبة: app/[lang]».
   - ✓ (→ next/07 «الكاش من 14 لـ 16»: new Date() أثناء الـ prerender).
   - **فخ CSS: كلاس `hidden` من Tailwind مش بيشتغل.** `.btn{display:inline-flex}` مكتوبة برا أي `@layer` فبتكسب utilities Tailwind v4 (اللي جوه `@layer utilities`): CSS برا الطبقات أقوى من أي طبقة مهما كانت الـ specificity. الحل: `@layer base {…}` و `@layer components {…}`. التشخيص: زرار «Start now» باين وبيخرج برا الشاشة على 390px رغم `hidden sm:inline-flex`.
   - **فخ React: كلاس بتضيفه بـ JS بيختفي.** `el.classList.add("in")` لظهور العناصر وقت السكرول؛ أي re-render (HMR أو تحديث) بيرجّع `className` زي ما React عارفه فالعناصر ترجع مخفية. الحل: attribute مش في الـ props (`data-in`) و CSS `[data-reveal][data-in]`.

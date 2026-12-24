@@ -857,7 +857,500 @@ export const metadata = { alternates: { languages: { ar: "/ar/about", en: "/en/a
           sol: R`من [[/ar/about]] الزرار (مكتوب عليه English) بيوديك [[/en/about]] بنفس الصفحة بالإنجليزي، والـ cookie [[NEXT_LOCALE]] بقت [[en]]. واللينك من [[@/i18n/navigation]] بـ [[href="/about"]] من صفحة عربي بيروح [[/ar/about]] على طول.
 
 ولينك [[next/link]] العادي بيطلب [[/about]] من غير لغة، فالـ proxy بيرد [[307]] ويحوّل، وده طلب زيادة مع كل ضغطة. والتحويل حسب cookie [[NEXT_LOCALE]] (آخر لغة فتحتها)، فغالبًا هتوصل للغة الصح. بس مش دايمًا: جربناها في Chrome، بدّلنا من [[/ar/about]] لـ [[/en/about]] بالزرار وبعدين ضغطنا اللينك العادي، فراح [[/ar/about]] والـ cookie [[en]]، لأن Next كان عمل prefetch للينك وإحنا في الصفحة العربي واحتفظ بالتحويل القديم. ولو الـ cookie مش موجودة أو اتمسحت، الاختيار بيبقى من [[Accept-Language]]: تكون في [[/en]] ومتصفحك عربي فتروح [[/ar/about]]. لو الزرار وداك URL غلط: انت مستخدم [[usePathname]] من [[next/navigation]] (بيرجّع المسار باللغة) مش من [[@/i18n/navigation]].`
-        }
-      ]
+        },
+{
+          cmd: "لغتين من غير مكتبة: app/[lang]",
+          title: "موقع عربي وإنجليزي بـ ٦ ملفات بتوعك: الفولدر، والـ proxy، والـ RTL، وأخطاء البناء في Next 16",
+          pre: ["next/[slug] و params", "next/proxy.ts", { to: "next/next-intl", why: "نفس الفكرة بمكتبة: اعرف الفرق قبل ما تختار" }],
+          learn: ["تعمل مشروع Next بأمر واحد من غير أسئلة، وتعرف ليه اسم الفولدر ممكن يوقفه", "تنقل الصفحات لـ app/[lang] وتختار اللغة في proxy.ts بالترتيب الصح", "تحل ٣ أخطاء بناء حقيقية: الأنواع القديمة، و dynamicParams، و new Date()", "تظبط الإنجليزي جوه العربي (النقطة والقوس) وتقيس اللي ظاهر فعلًا"],
+          out: "موقع مبني بـ next build، بيحوّل كل زائر للغته، وزرار اللغة بيفتكر الاختيار، والكلام الإنجليزي جوه العربي سليم.",
+          desc: R`موقع بلغتين وصفحات قليلة مش محتاج مكتبة. اللغة بتبقى فولدر: [[app/[lang]]]، والنصوص في ملف TypeScript واحد، و [[proxy.ts]] بيبعت كل زائر للغته. الدرس ده بيبنيه من فولدر فاضي، ومعاه الأخطاء اللي بتقابلك فعلًا في Next 16.
+
+الصعب مش الترجمة. الصعب ٣ حاجات: ترتيب اختيار اللغة، وأخطاء البناء اللي اسمها غريب، والإنجليزي اللي بيتلخبط جوه صفحة عربي.`,
+          example: R`# 1. a new project, no questions (the folder name must be lowercase)
+npx create-next-app@16.5.3 web --ts --tailwind --eslint --app --src-dir --use-npm --import-alias "@/*" --turbopack --yes
+cd web
+# 2. after moving the pages into src/app/[lang]
+npx next typegen
+npx tsc --noEmit
+# 3. build and serve the real thing
+npx next build
+npx next start -p 3417`,
+          lines: [
+            R`بيعمل المشروع في فولدر [[web]] من غير أسئلة: كل سؤال ليه flag، و [[--yes]] بيقبل الافتراضي في الباقي. الرقم [[16.5.3]] بيثبّت الإصدار اللي الدرس اتجرّب عليه.`,
+            "ادخل المشروع. كل الأوامر اللي بعد كده من جواه.",
+            R`بيولّد أنواع الصفحات ([[PageProps]] و [[LayoutProps]]) من الفولدرات الموجودة دلوقتي. لازم بعد ما تنقل صفحات.`,
+            "بيفحص الأنواع من غير ما يطلّع ملفات. ساكت = سليم.",
+            "بيبني نسخة النشر. وهنا بتظهر أخطاء مش بتبان في dev.",
+            R`بيشغّل النسخة المبنية على بورت 3417. بيفضل شغال، فافتح terminal تاني للاختبار، و Ctrl + C بيوقفه.`
+          ],
+          try: R`اعمل المشروع والملفات من الشرح، وشغّله. وبعدين في DevTools › Application › Cookies امسح كوكي [[lang]]، وافتح [[http://127.0.0.1:3417/]] وشوف رايح فين. دوس زرار اللغة، وافتح [[/]] تاني: المفروض يروح لاختيارك، مش للغة المتصفح.`,
+          teach: R`## الفكرة
+
+كل لغة ليها عنوان: [[/en/prices]] و [[/ar/prices]]. نفس الصفحة، واللغة جاية من العنوان. فاللينك اللي بتبعته بيفتح بنفس اللغة، وجوجل بيشوف صفحتين.
+
+| محتاج | مين بيعمله |
+|---|---|
+| صفحة لكل لغة | فولدر اسمه [[[lang]]]، و [[generateStaticParams]] بتقول اللغات |
+| زائر فتح [[/]] من غير لغة | [[proxy.ts]] بيختار ويحوّل |
+| اتجاه الصفحة | [[<html lang dir>]] في الـ layout |
+| النصوص | ملف [[i18n.ts]] فيه object لكل لغة |
+
+اتجرّب على Next 16.5.3 و React 19.3.1 و Tailwind 4.3.3. في Next 16 اسم الملف [[proxy.ts]]، وقبلها كان [[middleware.ts]].
+
+---
+
+## ١. المشروع، وفخ اسم الفولدر
+
+لو فولدر الشغل اسمه مثلًا [[Clay Studio]] وعملت المشروع جواه بنقطة ([[npx create-next-app@16.5.3 .]])، بيقف:
+
+~~~text
+Could not create a project called "Clay Studio" because of npm naming restrictions:
+
+    * name can only contain URL-friendly characters
+    * name can no longer contain capital letters
+~~~
+
+اسم الفولدر بيبقى اسم الـ package في [[package.json]]، و npm بيرفض المسافة والحرف الكبير. **الحل:** فولدر فرعي اسمه صغير، زي [[web]] في الأمر اللي فوق.
+
+---
+
+## ٢. انقل الصفحات جوه [[[lang]]]
+
+القوسين جزء من اسم الفولدر. حطه بين علامات تنصيص عشان الـ shell ميفسّرهمش:
+
+~~~bash Git Bash و Linux و Mac
+mkdir 'src/app/[lang]'
+mv src/app/page.tsx src/app/layout.tsx 'src/app/[lang]/'
+~~~
+
+~~~powershell PowerShell
+New-Item -ItemType Directory 'src/app/[lang]'
+Move-Item src/app/page.tsx, src/app/layout.tsx 'src/app/[lang]/'
+~~~
+
+> **⚠️ في PowerShell** القراية محتاجة [[-LiteralPath]]. [[Get-Content 'src/app/[lang]/page.tsx']] بيقول [[does not exist]] والملف موجود، لأن PowerShell بيقرا القوسين كـ wildcard. اكتب [[Get-Content -LiteralPath 'src/app/[lang]/page.tsx']].
+
+### الخطأ الأول: أنواع قديمة
+
+كنت عامل build قبل النقل؟ [[npx tsc --noEmit]] هيشتكي من ملفات انت مكتبتهاش:
+
+~~~text
+.next/types/validator.ts(47,39): error TS2307: Cannot find module '../../src/app/page.js' or its corresponding type declarations.
+src/app/[lang]/layout.tsx(9,76): error TS2344: Type '"/[lang]"' does not satisfy the constraint '"/"'.
+~~~
+
+الأنواع في [[.next/types]] اتولّدت من الفولدرات القديمة. ولّدها من جديد، وافحص تاني:
+
+~~~bash
+npx next typegen
+npx tsc --noEmit
+~~~
+
+[[next build]] بيولّدها لوحده. الأمر ده للفحص من غير build.
+
+---
+
+## ٣. النصوص: ملف واحد، والناقص بيوقف البناء
+
+~~~ts src/i18n.ts
+export const LANGS = ["en", "ar"] as const;
+export type Lang = (typeof LANGS)[number];
+export const isLang = (x: string): x is Lang => (LANGS as readonly string[]).includes(x);
+export const dirOf = (lang: Lang) => (lang === "ar" ? "rtl" : "ltr");
+
+const en = {
+  other: "العربية",
+  title: "Pottery classes for beginners",
+  slogan: "MADE BY HAND.",
+  price: "First class (2 hours): 300 EGP",
+};
+const ar: typeof en = {                       // same keys, or the build stops
+  other: "English",
+  title: "ورشة فخار للمبتدئين",
+  slogan: "MADE BY HAND.",
+  price: "أول حصة \u2068(2 hours)\u2069: 300 جنيه",
+};
+export const texts: Record<Lang, typeof en> = { en, ar };
+~~~
+
+- [[as const]] بيخلّي TypeScript يعرف إن اللغات [["en"]] و [["ar"]] بالظبط، مش أي string.
+- [[isLang]] بيفحص قيمة جاية من برا (من العنوان أو من الكوكي)، وبعدها TypeScript بيعرف إنها لغة سليمة.
+- [[typeof en]] معناها: العربي لازم فيه نفس المفاتيح. نسيت مفتاح؟ البناء بيقف بدل ما الزائر يشوف مكان فاضي.
+- الـ [[\u2068]] و [[\u2069]] في السعر هنرجعلهم في الخطوة ٧.
+
+---
+
+## ٤. الـ layout: اللغة والاتجاه
+
+~~~tsx src/app/[lang]/layout.tsx
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import "../globals.css";
+import { LANGS, dirOf, isLang } from "@/i18n";
+
+export const metadata: Metadata = { title: "Clay Corner" };
+export const generateStaticParams = () => LANGS.map((lang) => ({ lang }));
+
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!isLang(lang)) notFound();
+  return (
+    <html lang={lang} dir={dirOf(lang)}>
+      <body className="min-h-full">{children}</body>
+    </html>
+  );
+}
+~~~
+
+- مسار الـ CSS بقى [[../globals.css]] لأن الـ layout نزل فولدر.
+- [[params]] في Next 16 بـ [[await]].
+- [[notFound()]] مهمة: [[/nope.txt]] فيه نقطة، فالـ proxy مش بيلمسه، ويوصل هنا بـ [[lang = "nope.txt"]]. من غير الفحص هتطلع صفحة لغتها غلط. ومعاه الرد [[404]].
+
+### الخطأ التاني: [[dynamicParams]]
+
+كتير من الشرح القديم بيزود [[export const dynamicParams = false;]] عشان أي لغة تانية تبقى 404. مع إعدادات المشروع الجديد البناء بيقف:
+
+~~~text
+./src/app/[lang]/layout.tsx:7:14
+Route segment config "dynamicParams" is not compatible with $__btnextConfig.cacheComponents$__bt. Please remove it.
+~~~
+
+[[cacheComponents: true]] مكتوبة في [[next.config.ts]] من ساعة ما المشروع اتعمل. **الحل:** امسح السطر. [[notFound()]] بتعمل نفس الشغل.
+
+---
+
+## ٥. الصفحة وزرار اللغة
+
+~~~tsx src/app/[lang]/page.tsx
+import { notFound } from "next/navigation";
+import { isLang, texts } from "@/i18n";
+import { Switch } from "./switch";
+import { Year } from "./year";
+
+export default async function Home({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!isLang(lang)) notFound();
+  const t = texts[lang];
+  return (
+    <main className="mx-auto w-full max-w-xl p-6">
+      <Switch to={lang === "ar" ? "en" : "ar"} label={t.other} />
+      <h1 className="ps-4 border-s-4 text-3xl">{t.title}</h1>
+      <p id="slogan"><bdi>{t.slogan}</bdi></p>
+      <p id="price">{t.price}</p>
+      <footer>© <Year /> Clay Corner</footer>
+    </main>
+  );
+}
+~~~
+
+~~~tsx src/app/[lang]/switch.tsx
+"use client";
+import { usePathname } from "next/navigation";
+import type { Lang } from "@/i18n";
+
+export function Switch({ to, label }: { to: Lang; label: string }) {
+  const rest = usePathname().replace(/^\/(en|ar)(?=\/|$)/, "");
+  const remember = () => { document.cookie = $__btlang=$__{to}; path=/; max-age=31536000; samesite=lax$__bt; };
+  return <a id="other" className="float-end" href={$__bt/$__{to}$__{rest}$__bt} hrefLang={to} lang={to} onClick={remember}>{label}</a>;
+}
+~~~
+
+- الـ regex بيشيل اللغة من أول المسار. فمن [[/ar/prices]] الزرار بيوديك [[/en/prices]]، نفس الصفحة.
+- الكوكي بتتكتب **بس لما الزائر يدوس**. لو كتبتها مع كل زيارة، لينك إنجليزي من صاحبك هيغيّر لغتك من غير ما تقصد.
+- لينك [[<a>]] عادي عن قصد: الـ [[<html dir>]] بيتغير، فتحميل الصفحة كاملة أسلم هنا. وبيشتغل حتى لو الـ JavaScript محمّلش، بس من غير ما يفتكر الاختيار.
+
+ودي الصفحة التانية، عشان نجرّب إن المسار بيفضل:
+
+~~~tsx src/app/[lang]/prices/page.tsx
+import { notFound } from "next/navigation";
+import { isLang, texts } from "@/i18n";
+import { Switch } from "../switch";
+
+export default async function Prices({ params }: PageProps<"/[lang]/prices">) {
+  const { lang } = await params;
+  if (!isLang(lang)) notFound();
+  return (
+    <main className="mx-auto w-full max-w-xl p-6">
+      <Switch to={lang === "ar" ? "en" : "ar"} label={texts[lang].other} />
+      <p id="price">{texts[lang].price}</p>
+    </main>
+  );
+}
+~~~
+
+### الخطأ التالت: السنة في الـ footer
+
+لو كتبت [[© {new Date().getFullYear()}]] في الصفحة على طول:
+
+~~~text
+Error: Route "/[lang]": Next.js encountered the unstable value $__btnew Date()$__bt while prerendering.
+~~~
+
+الصفحة بتتبني مرة واحدة، والتاريخ بيتغير، فـ Next بيسألك: عايزه يتحسب إمتى؟ السنة ينفع تتحفظ يوم، فحطها في component لوحده:
+
+~~~tsx src/app/[lang]/year.tsx
+import { cacheLife } from "next/cache";
+
+export async function Year() {
+  "use cache";
+  cacheLife("days");
+  return <>{new Date().getFullYear()}</>;
+}
+~~~
+
+[["use cache"]] = احفظ الناتج، و [[cacheLife("days")]] = مدة الحفظ (بروفايل جاهز اسمه days). تفاصيل الكاش في درس «الكاش من 14 لـ 16».
+
+---
+
+## ٦. الـ proxy: مين يختار اللغة؟
+
+~~~ts src/proxy.ts
+import { NextResponse, type NextRequest } from "next/server";
+import { LANGS, isLang, type Lang } from "./i18n";
+
+// 1. what the reader chose before  2. what the browser says it prefers  3. the default
+function pick(request: NextRequest): Lang {
+  const saved = request.cookies.get("lang")?.value ?? "";
+  if (isLang(saved)) return saved;
+  const wanted = (request.headers.get("accept-language") ?? "")
+    .split(",")
+    .map((part) => {
+      const [tag, q] = part.trim().split(";q=");
+      return { lang: tag.slice(0, 2).toLowerCase(), q: q ? Number(q) : 1 };
+    })
+    .sort((a, b) => b.q - a.q);
+  return wanted.map((w) => w.lang).find(isLang) ?? "ar";
+}
+
+export function proxy(request: NextRequest) {
+  const url = request.nextUrl.clone();
+  if (LANGS.some((l) => url.pathname === $__bt/$__{l}$__bt || url.pathname.startsWith($__bt/$__{l}/$__bt))) return NextResponse.next();
+  url.pathname = $__bt/$__{pick(request)}$__{url.pathname === "/" ? "" : url.pathname}$__bt;
+  const response = NextResponse.redirect(url);        // 307: the browser keeps asking, because the answer can change
+  response.headers.set("vary", "accept-language, cookie");
+  return response;
+}
+
+export const config = { matcher: ["/((?!_next/|api/|.*\\..*).*)"] };    // not files, not the API
+~~~
+
+الترتيب هو المهم:
+
+1. **الكوكي**: اختار بإيده قبل كده؟ اختياره يكسب.
+2. **[[accept-language]]**: المتصفح بيبعت لغاته ومعاها أوزان: [[fr-FR,fr;q=0.9,en;q=0.8]]. من غير [[q]] يبقى الوزن 1. بنرتّب من الأكبر، وناخد أول لغة عندنا.
+3. **الافتراضي**: عربي.
+
+و [[matcher]] بيقول الـ proxy يشتغل على إيه: أي مسار، إلا [[_next/]] و [[api/]] وأي حاجة فيها نقطة (صور وملفات).
+
+ابني وشغّل، وفي terminal تاني اسأل بـ [[curl]]. في PowerShell اكتب [[curl.exe]] (في 5.1 كلمة [[curl]] لوحدها أمر تاني):
+
+~~~bash
+curl -sI http://127.0.0.1:3417/
+curl -sI -H "accept-language: en-US,en;q=0.9" http://127.0.0.1:3417/prices
+curl -sI -H "accept-language: fr-FR,fr;q=0.9,en;q=0.8,ar;q=0.3" http://127.0.0.1:3417/
+curl -sI -H "accept-language: en" -H "cookie: lang=ar" http://127.0.0.1:3417/
+~~~
+
+الردود الأربعة كلها [[307 Temporary Redirect]]، وسطر [[location]] فيها:
+
+| الطلب | [[location]] | ليه |
+|---|---|---|
+| من غير هيدر | [[/ar]] | الافتراضي |
+| إنجليزي على [[/prices]] | [[/en/prices]] | المسار فضل زي ما هو |
+| فرنساوي الأول | [[/en]] | مفيش فرنساوي، فالتاني في الترتيب |
+| إنجليزي وكوكي عربي | [[/ar]] | الاختيار أقوى من المتصفح |
+
+**ليه 307 مش 308؟** 308 معناه «دايمًا»، والمتصفح بيحفظه. يبقى الزائر يغيّر لغته و [[/]] يفضل يوديه للقديمة. 307 معناه «المرة دي».
+
+---
+
+## ٧. الإنجليزي جوه الصفحة العربي
+
+نفس الجملتين جوه صفحة [[dir="rtl"]]، من غير علاج وبعد العزل. دي معاينة حية:
+
+~~~live 210
+<div dir="rtl" lang="ar" style="font: 18px/1.7 system-ui; padding: 8px">
+  <p>MADE BY HAND.</p>
+  <p>أول حصة (2 hours): 300 جنيه</p>
+  <hr>
+  <p><bdi>MADE BY HAND.</bdi></p>
+  <p>أول حصة <bdi>(2 hours)</bdi>: 300 جنيه</p>
+</div>
+~~~
+
+فوق الخط: النقطة طلعت على شمال الجملة، و [[2 hours]] ظهرت [[hours 2]] (قست مكان كل حرف في Chrome). السبب: النقطة والقوس والرقم مش ليهم اتجاه قوي، فبياخدوا اتجاه اللي حواليهم، وده عربي.
+
+العلاج إنك **تعزل** الجزء الإنجليزي:
+
+| الحل | إمتى | بعد القياس |
+|---|---|---|
+| [[<bdi>...</bdi>]] | في الـ JSX | [[MADE BY HAND.]]، والجملة فضلت على اليمين |
+| [[dir="ltr"]] على الفقرة | لو عايز الجملة كلها تروح شمال كمان | [[MADE BY HAND.]]، والمحاذاة اتقلبت |
+| [[\u2068]] قبلها و [[\u2069]] بعدها | النص في ملف ومينفعش تحط tag | [[(2 hours)]] سليمة |
+| اكتبها عربي: «ساعتين» | أحسن حل لو ينفع | مفيش مشكلة أصلًا |
+
+الـ [[\u2068]] و [[\u2069]] حرفين مش بيظهروا: «ابدأ عزل» و«انهي العزل». نفس شغل [[<bdi>]] بس جوه الـ string.
+
+> **💡 افحص بعينك مش بالكود.** النص في الـ DOM سليم في الحالتين، والـ test اللي بيقارن [[textContent]] هينجح والشاشة غلط.
+
+### المسافات: بداية ونهاية، مش يمين وشمال
+
+العنوان عليه [[ps-4 border-s-4]] ([[s]] = start). قست الخط اللي جنبه: في [[/ar]] على اليمين [[4px]] والشمال [[0px]]، وفي [[/en]] العكس. نفس الكلاس. لو كنت كتبت [[pl-4 border-l-4]] كان فضل على الشمال في الاتنين. والحاجة اللي مالهاش كلاس منطقي (سهم مثلًا) استخدم معاها [[rtl:]].
+
+---
+
+## إمتى مكتبة أحسن؟
+
+الطريقة دي بتكفي لنصوص ثابتة وصفحات قليلة. محتاج جمع عربي ([[٣ حصص]] و [[١١ حصة]])، أو تواريخ وأرقام بشكل اللغة، أو مترجمين شغالين على ملفات JSON؟ روح لـ next-intl، ومتبنيش ده بإيدك.
+
+## خلاصة
+
+1. اللغة فولدر [[[lang]]]، والـ proxy بيختار: كوكي، ثم المتصفح، ثم الافتراضي.
+2. نقلت صفحات؟ [[npx next typegen]] قبل [[tsc]].
+3. امسح [[dynamicParams]] واعتمد على [[notFound()]]، وحط التاريخ في component بـ [["use cache"]].
+4. اعزل الإنجليزي بـ [[<bdi>]]، واستخدم [[ps-]] و [[ms-]] بدل [[pl-]] و [[ml-]].
+5. جرّب بـ [[curl]] على النسخة المبنية، مش على dev.`,
+          deep: {
+            why: "لغة محفوظة في state معناها لينك بيفتح بلغة غلط، وصفحة بتتقلب بعد ما تتحمل، ومحرك بحث شايف لغة واحدة. اللغة في العنوان بتحل ده من أول طلب.",
+            how: R`الطلب بيعدّي على الـ proxy قبل أي صفحة. لو مفيش لغة في أول المسار بيرجّع 307 ومعاه العنوان الجديد، والمتصفح بيطلبه. الصفحتين اتبنوا مرة واحدة وقت الـ build (علامتهم [[○]] في الجدول)، فالسيرفر بيبعت HTML جاهز فيه [[lang]] و [[dir]] الصح. و [[vary]] في الرد بيقول لأي كاش في النص إن الرد بيختلف حسب اللغة والكوكي.`,
+            when: "موقع تعريفي أو landing أو portfolio بلغتين ونصوص ثابتة. ولو عندك مئات النصوص ومترجمين، ابدأ بـ next-intl.",
+            mistakes: R`تاخد أول لغة في [[accept-language]] من غير ما تبص على [[q]]. وتكتب matcher من غير استثناء الملفات فالصور تتحوّل. وتخلّي زرار اللغة يودي للرئيسية دايمًا. وتجرّب في dev بس: خطأ [[dynamicParams]] وخطأ السنة بيقفوا الـ build. وتفتكر [[dir="rtl"]] بيصلح الإنجليزي اللي جوه العربي لوحده.`
+          },
+          sol: R`أول مرة من غير كوكي، المتصفح بيبعت لغاته، فـ [[/]] بيروح للغة اللي فوق في إعداداته لو عندنا، وإلا عربي. بعد ما تدوس الزرار الكوكي بقت [[lang=en]] أو [[lang=ar]]، والـ proxy بيبص عليها **الأول**. جربناها في Chrome: من [[/ar/prices]] الزرار ودّى [[/en/prices]]، وبعدها [[/]] راح [[/en]].
+
+لو [[/]] لسه رايح للغة المتصفح بعد الضغط، بص في الكوكيز على الـ [[Path]]: لازم [[/]]. من غير [[path=/]] الكوكي بتتحفظ للمسار الحالي بس ومش بتتبعت مع [[/]].`,
+          ref: [
+            { t: "Next.js: Internationalization", url: "https://nextjs.org/docs/app/guides/internationalization" },
+            { t: "Next.js: proxy.js", url: "https://nextjs.org/docs/app/api-reference/file-conventions/proxy" },
+            { t: "Next.js: create-next-app", url: "https://nextjs.org/docs/app/api-reference/cli/create-next-app" },
+            { t: "Next.js: next typegen", url: "https://nextjs.org/docs/app/api-reference/cli/next" },
+            { t: "MDN: Accept-Language", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language" },
+            { t: "W3C: Inline markup and bidirectional text in HTML", url: "https://www.w3.org/International/articles/inline-bidi-markup/" }
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "bash", run: R`cat > pick.mjs <<'JS'
+const isLang = (x) => ["en", "ar"].includes(x);
+export function pick(saved, header) {
+  if (isLang(saved)) return saved;
+  const wanted = header.split(",").map((part) => {
+    const [tag, q] = part.trim().split(";q=");
+    return { lang: tag.slice(0, 2).toLowerCase(), q: q ? Number(q) : 1 };
+  }).sort((a, b) => b.q - a.q);
+  return wanted.map((w) => w.lang).find(isLang) ?? "ar";
+}
+const tests = [["", ""], ["", "en-US,en;q=0.9"], ["", "ar;q=0.3,fr,en;q=0.8"], ["ar", "en"], ["xx", "en"], ["", "de"], ["", "*"], ["", "en;q=0"]];
+for (const [c, h] of tests) console.log(JSON.stringify(c), JSON.stringify(h), "->", pick(c, h));
+JS
+node pick.mjs`, expect: ['"" "ar;q=0.3,fr,en;q=0.8" -> en', '"ar" "en" -> ar'] }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**توقّع:** الموقع عنده [[en]] و [[ar]] بس، والافتراضي [[ar]]. كل طلب رايح فين؟
+
+1. [[/]] ومعاه [[accept-language: de]].
+2. [[/]] ومعاه كوكي [[lang=xx]] و [[accept-language: en]].
+3. [[/ar/prices]] ومعاه [[accept-language: en]].
+4. [[/fr]] من غير هيدر.`, done: "٤ إجابات بالسبب، وبعدين تأكدت بـ curl.", sol: R`1. [[/ar]]: مفيش ألماني عندنا، فالافتراضي.
+2. [[/en]]: قيمة الكوكي مش لغة عندنا، فـ [[isLang]] بترفضها ونكمل للمتصفح. (الكوكي بتيجي من برا، فمينفعش تثق فيها.)
+3. مش بيتحوّل، الرد [[200]]: اللغة موجودة في المسار، والـ proxy بيعدّيها. اللينك المكتوب أقوى من أي تفضيل.
+4. [[/ar/fr]] وبعدها [[404]]: [[fr]] مش لغة عندنا، فالـ proxy اعتبرها اسم صفحة وحط قدامها [[ar]]. ومفيش صفحة اسمها كده.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** زميلك كتب السطر ده في [[proxy.ts]]، والصور كلها اختفت:
+
+~~~ts src/proxy.ts
+export const config = { matcher: ["/((?!_next/|api/).*)"] };
+~~~
+
+اثبت السبب بـ [[curl]] على [[/vercel.svg]] (الملف جاي مع المشروع في [[public/]])، وصلّحه، واتأكد.`, done: "الرد على الصورة 200 بعد ما كان 307.", sol: R`ابني وشغّل واسأل:
+
+~~~bash
+curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" http://127.0.0.1:3417/vercel.svg
+~~~
+
+(في PowerShell: [[curl.exe]] و [[-o NUL]].) الرد قبل التصليح:
+
+~~~text
+307 http://127.0.0.1:3417/ar/vercel.svg
+~~~
+
+الـ proxy افتكر الصورة صفحة وحط قدامها اللغة، ومفيش ملف بالاسم ده، فآخرها 404. و [[/favicon.ico]] حصل له نفس الحكاية.
+
+**التصليح:** زوّد استثناء لأي مسار فيه نقطة:
+
+~~~ts src/proxy.ts
+export const config = { matcher: ["/((?!_next/|api/|.*\\..*).*)"] };
+~~~
+
+بعد build جديد: [[200]] من غير تحويل. [[\\.]] = نقطة حقيقية (الأولى عشان الـ string، والتانية عشان الـ regex).
+
+**الثمن:** أي صفحة اسمها فيه نقطة مش هتتحوّل. ده مقبول لأن أسامي الصفحات مفيهاش نقط عادةً.` },
+            { lvl: 'تطبيق', t: R`**زوّد:** عنوان الـ tab «Clay Corner» في اللغتين. خليه مترجم للرئيسية، وقول لمحركات البحث إن فيه نسختين من الصفحة. محتاج [[generateMetadata]] في [[src/app/[lang]/page.tsx]].`, done: "العنوان في /ar عربي، و ٣ سطور hreflang في الصفحتين.", sol: R`زوّد فوق [[export default]] في الصفحة، ومعاها [[import type { Metadata } from "next";]] في الأول:
+
+~~~tsx src/app/[lang]/page.tsx
+export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLang(lang)) return {};
+  return {
+    metadataBase: new URL("https://clay-corner.example"),
+    title: texts[lang].title,
+    alternates: { languages: { en: "/en", ar: "/ar", "x-default": "/" } },
+  };
+}
+~~~
+
+ابني وشغّل و [[curl -s http://127.0.0.1:3417/ar]]، وده اللي في الـ HTML:
+
+~~~html
+<title>ورشة فخار للمبتدئين</title>
+<link rel="alternate" hrefLang="en" href="https://clay-corner.example/en"/>
+<link rel="alternate" hrefLang="ar" href="https://clay-corner.example/ar"/>
+<link rel="alternate" hrefLang="x-default" href="https://clay-corner.example"/>
+~~~
+
+- [[metadataBase]] بيخلّي اللينكات كاملة. حط الدومين بتاعك.
+- [[x-default]] = الصفحة لأي لغة تانية، وده [[/]] اللي بيختار.
+
+**ليه في الصفحة مش في الـ layout؟** لو في الـ layout، [[/ar/prices]] هيورث لينكات الرئيسية ويقول إن نسخته الإنجليزي [[/en]]. وده غلط. كل صفحة بتقول لينكاتها هي.` },
+            { lvl: 'تحدي', t: R`**لاقي الـ bug:** المعيار بيقول إن [[q=0]] معناها «اللغة دي لأ». جرّب دالة الاختيار لوحدها من غير Next: انسخ [[pick]] في ملف [[pick.mjs]]، واديها [[en;q=0]]. بترجّع إيه؟ صلّحها. وبعدين زوّد [["fr"]] في [[LANGS]] من غير ما تكتب نصوص، وشوف مين هيقولك.`, done: "en;q=0 بترجّع ar، ورسالة TypeScript بتقول اللي ناقص.", sol: R`~~~js pick.mjs
+const isLang = (x) => ["en", "ar"].includes(x);
+export function pick(saved, header) {
+  if (isLang(saved)) return saved;
+  const wanted = header.split(",").map((part) => {
+    const [tag, q] = part.trim().split(";q=");
+    return { lang: tag.slice(0, 2).toLowerCase(), q: q ? Number(q) : 1 };
+  }).sort((a, b) => b.q - a.q);
+  return wanted.map((w) => w.lang).find(isLang) ?? "ar";
+}
+const tests = [["", ""], ["", "en-US,en;q=0.9"], ["", "ar;q=0.3,fr,en;q=0.8"], ["ar", "en"], ["xx", "en"], ["", "de"], ["", "*"], ["", "en;q=0"]];
+for (const [c, h] of tests) console.log(JSON.stringify(c), JSON.stringify(h), "->", pick(c, h));
+~~~
+
+~~~text
+"" "" -> ar
+"" "en-US,en;q=0.9" -> en
+"" "ar;q=0.3,fr,en;q=0.8" -> en
+"ar" "en" -> ar
+"xx" "en" -> en
+"" "de" -> ar
+"" "*" -> ar
+"" "en;q=0" -> en
+~~~
+
+آخر سطر غلط: المتصفح قال «إنجليزي لأ» واحنا بعتناله إنجليزي. الوزن صفر بيترتب في الآخر، بس لسه في اللستة. **التصليح:** شيله قبل الترتيب:
+
+~~~js pick.mjs
+}).filter((w) => w.q > 0).sort((a, b) => b.q - a.q);
+~~~
+
+دلوقتي [["" "en;q=0" -> ar]]. وانقل نفس السطر لـ [[src/proxy.ts]].
+
+**و الفرنساوي:** [[const LANGS = ["en", "ar", "fr"] as const]] من غير نصوص، و [[npx tsc --noEmit]]:
+
+~~~text
+src/i18n.ts(18,14): error TS2741: Property 'fr' is missing in type '{ en: {...}; ar: {...}; }' but required in type 'Record<"en" | "ar" | "fr", {...}>'.
+~~~
+
+(اختصرت الأنواع بـ [[{...}]].) [[Record<Lang, ...>]] بيطلب object لكل لغة، فالبناء بيقف قبل ما زائر يوصل لـ [[/fr]] فاضية. ومتنساش الـ regex في [[switch.tsx]]: مكتوب فيه [[en|ar]] بالإيد، ومحدش هينبهك.` }
+          ]
+        }]
     }
 ]);
