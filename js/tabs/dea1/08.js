@@ -1921,6 +1921,298 @@ Am liebsten esse ich Koshari mit meiner Familie. || أكثر ما أحب أن آ
           ],
         },
         {
+          cmd: "Echtes Gespräch: Also zuerst links, dann rechts?",
+          title: "محادثة حقيقية: تعيد وصف الطريق وتتأكد منه خطوةً خطوة",
+          pre: ["dea1/Wie komme ich zum Bahnhof?", "dea1/Wohin gehst du? Ins Kino"],
+          desc: R`في درس «Wie komme ich zum Bahnhof?» تعلّمت أن تسأل عن الطريق وأن تقول [[Noch einmal, bitte]]. لكن الوصف طويل، وبعد دقيقة تنسى نصفه. هنا تتعلم الحل الذي يستعمله الألمان أنفسهم: **تعيد كل خطوة فور سماعها**، ثم تعيد الطريق كله في النهاية. وتسمع منى وهي تفعل ذلك تمامًا … ومع ذلك تحدث لها مفاجأة.
+
+الجمل الأهم: [[Geradeaus bis zur Ampel, okay. Und dann?]] و [[Also zuerst links und dann rechts?]] و [[Ich wiederhole: …]]`,
+          teach: R`## الموقف
+
+منى في مدينة لا تعرفها، وتبحث عن المتحف. تسأل رجلًا في يده خريطة، فيصف لها الطريق وصفًا طويلًا. منى ذكية: لا تعتمد على ذاكرتها، بل تعيد كل خطوة. بعد الدرس ستستطيع أن تحفظ وصفًا من أربع خطوات، وأن تكتشف الخطأ قبل أن تمشي.
+
+## المحادثة: أين المتحف؟
+
+استمع **وارسم الطريق على ورقة**: إلى أين أولًا؟ ثم ماذا؟
+
+~~~de Mona=f Mann=m In der Stadt
+Mona: Entschuldigung, wie komme ich zum Stadtmuseum? || عفوًا، كيف أصل إلى متحف المدينة؟
+Mann: Moment, ich habe eine Karte. Also, gehen Sie geradeaus bis zur Ampel. || لحظة، معي خريطة. حسنًا، امشي مباشرةً حتى إشارة المرور.
+Mona: Geradeaus bis zur Ampel, okay. Und dann? || مباشرةً حتى الإشارة، حسنًا. وبعد ذلك؟
+Mann: Dann gehen Sie nach links und nehmen die zweite Straße rechts. || ثم تذهبين يسارًا وتأخذين الشارع الثاني يمينًا.
+Mona: Also zuerst rechts und dann links? || إذن يمينًا أولًا ثم يسارًا؟
+Mann: Nein, zuerst links und dann rechts! || لا، يسارًا أولًا ثم يمينًا!
+Mona: Ach so, danke. Ist da ein Geschäft oder ein Schild? || آه، فهمت، شكرًا. هل هناك محل أو لافتة؟
+Mann: Ja, an der Ecke ist eine Apotheke. Danach gehen Sie über die Brücke. || نعم، عند الزاوية صيدلية. بعد ذلك تعبرين الجسر.
+Mona: Ich wiederhole: geradeaus bis zur Ampel, dann links, an der Apotheke rechts und über die Brücke. Stimmt das? || أعيد: مباشرةً حتى الإشارة، ثم يسارًا، وعند الصيدلية يمينًا، ثم أعبر الجسر. هل هذا صحيح؟
+Mann: Perfekt! Es sind ungefähr zwanzig Minuten zu Fuß. || ممتاز! المسافة نحو عشرين دقيقة سيرًا.
+Mona: Vielen Dank! || شكرًا جزيلًا!
+~~~
+
+~~~quiz Alles klar? (هل كل شيء واضح؟)
+? Wo ist die Apotheke? || أين الصيدلية؟
+- An der Ampel.
+- An der Ecke, nach der Ampel. *
+- Nach der Brücke.
+> الترتيب: الإشارة، ثم الصيدلية عند الزاوية، ثم الجسر.
+? Mona sagt: „Zuerst rechts und dann links.“ Warum ist das gut? || منى أخطأت في الترتيب. لماذا كان من المفيد أنها قالت ذلك بصوتها؟
+- Der Mann korrigiert sie sofort. *
+- Der Mann geht mit.
+- Der Mann hat keine Zeit.
+> لو سكتت وقالت «شكرًا» لمشت في الاتجاه الخطأ. الإعادة تُظهر الخطأ وأنت ما زلت مع من يستطيع أن يصحّحه.
+~~~
+
+## المحادثة: بعد أربعين دقيقة
+
+~~~de Mona=f Mann=m Vierzig Minuten später
+Mann: Oh, hallo! Sie sind wieder hier! War das Museum schön? || أوه، أهلًا! أنتِ هنا مرة أخرى! هل كان المتحف جميلًا؟
+Mona: Nein! Ich war an der Ampel, an der Apotheke und an der Brücke. Aber da ist kein Museum! || لا! كنت عند الإشارة وعند الصيدلية وعند الجسر. لكن لا يوجد متحف هناك!
+Mann: Kein Museum? Das verstehe ich nicht. Hier ist die Karte. || لا متحف؟ لا أفهم ذلك. هذه هي الخريطة.
+Mona: Darf ich mal sehen? … Oh! Die Karte ist falsch herum! || هل يمكنني أن أرى؟ … أوه! الخريطة مقلوبة!
+Mann: Falsch herum? Oh nein! Das tut mir sehr leid! Ich bin auch Tourist. || مقلوبة؟ يا إلهي! أنا آسف جدًا! أنا سائح أيضًا.
+Mona: Und was steht da auf dem Schild, direkt hinter Ihnen? || وماذا مكتوب هناك على اللافتة خلفك مباشرةً؟
+Mann: „Stadtmuseum“ … Das Museum ist hier! || «متحف المدينة» … المتحف هنا!
+Mona: Zwei Meter, nicht zwanzig Minuten! || متران، لا عشرون دقيقة!
+Mann: Kommen Sie, ich bezahle die Eintrittskarten! || تعالي، أنا أدفع ثمن التذاكر!
+Mona: Gern! Aber den Weg suche ich! || بكل سرور! لكن الطريق أبحث عنه أنا!
+~~~
+
+## هل فهمت؟
+
+~~~hear Mona=f Mann=m Richtig verstanden? (هل فهمت المحادثتين؟)
+Mona: Darf ich mal sehen? … Oh! Die Karte ist falsch herum! || هل يمكنني أن أرى؟ … أوه! الخريطة مقلوبة!
+Mann: „Stadtmuseum“ … Das Museum ist hier! || «متحف المدينة» … المتحف هنا!
+? Wo ist das Museum? || أين المتحف؟
+- Hinter der Brücke. || خلف الجسر.
+- Neben der Apotheke. || بجانب الصيدلية.
+- Direkt hinter dem Mann. * || خلف الرجل مباشرةً.
+Mann: Moment, ich habe eine Karte. Also, gehen Sie geradeaus bis zur Ampel. || لحظة، معي خريطة. حسنًا، امشي مباشرةً حتى إشارة المرور.
+? Was ist der erste Schritt? || ما الخطوة الأولى؟
+- Über die Brücke gehen. || أن تعبر الجسر.
+- Bis zur Ampel gehen. * || أن تمشي حتى الإشارة.
+- Nach rechts gehen. || أن تذهب يمينًا.
+Mann: Perfekt! Es sind ungefähr zwanzig Minuten zu Fuß. || ممتاز! المسافة نحو عشرين دقيقة سيرًا.
+? Wie lange braucht man zu Fuß? || كم يستغرق الطريق سيرًا؟
+- 2 Minuten || دقيقتان
+- 12 Minuten || 12 دقيقة
+- 20 Minuten * || 20 دقيقة
+Mann: Falsch herum? Oh nein! Das tut mir sehr leid! Ich bin auch Tourist. || مقلوبة؟ يا إلهي! أنا آسف جدًا! أنا سائح أيضًا.
+? Wohnt der Mann in dieser Stadt? || هل يسكن الرجل في هذه المدينة؟
+- Nein. * || لا.
+- Ja. || نعم.
+~~~
+
+## المهارة: ثلاث إعادات
+
+| متى؟ | ماذا تعيد؟ | من المحادثة |
+|---|---|---|
+| ١. بعد كل خطوة | الكلمات المهمة فقط | [[Geradeaus bis zur Ampel, okay. Und dann?]] |
+| ٢. حين تشك | سؤال عن الترتيب أو الاتجاه | [[Also zuerst links und dann rechts?]] |
+| ٣. في النهاية | الطريق كله | [[Ich wiederhole: … Stimmt das?]] |
+
+الإعادة الأولى لها فائدة خفية: كلمة [[okay]] ثم [[Und dann?]] تجعل الآخر **يتوقف بعد كل خطوة**، فلا يقول لك خمس خطوات دفعة واحدة.
+
+وكلمات الترتيب التي تحتاج إليها: [[zuerst]] (أولًا)، ثم [[dann]] (ثم)، ثم [[danach]] (بعد ذلك)، وفي الآخر [[am Ende]]. وبعد كل منها يأتي الفعل مباشرةً: [[Dann gehe ich nach links.]]
+
+**اسأل عن علامة تراها.** «الشارع الثاني» قد يكون زقاقًا، لكن الصيدلية لا تخطئها عينك:
+
+| ماذا تريد؟ | رسمي | مع صديق |
+|---|---|---|
+| علامة على الطريق | [[Ist da ein Geschäft oder ein Schild?]] | [[Was sehe ich da?]] |
+| توقفه لتعيد | [[Moment, bitte. Ich wiederhole: …]] | [[Warte mal! Also: …]] |
+| أن يريك الخريطة | [[Können Sie mir das auf der Karte zeigen?]] | [[Zeig mal auf der Karte!]] |
+| تتأكد وأنت في الطريق | [[Entschuldigung, geht es hier zum Museum?]] | [[Bin ich hier richtig?]] |
+
+[[Geht es hier zum …?]] قالب معناه: «هل هذا هو الطريق إلى …؟». اسأله لشخص ثانٍ بعد خمس دقائق من المشي: هذا ما نسيته منى!
+
+**وإن سألك أحد وأنت لا تعرف** فقل ذلك بلا خجل: [[Tut mir leid, ich bin auch nicht von hier.]]
+
+**نغمة الصوت:** في الإعادة ضع وقفة قصيرة بعد كل خطوة، واضغط على كلمة الاتجاه: [[dann LINKS, … dann RECHTS]]. وارفع صوتك في آخر [[Und dann?]]
+
+~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
+? „Gehen Sie über den Marktplatz und dann rechts.“ Was sagen Sie? || كيف تعيد هذه الخطوة؟
+- Über den Marktplatz, dann rechts. Und dann? *
+- Wo ist der Marktplatz?
+- Ja, ja, danke!
+> تعيد الكلمات المهمة فقط، بلا فعل، ثم تطلب الخطوة التالية.
+? Sie sind schon fünf Minuten gelaufen. Sie sind nicht sicher. || مشيت خمس دقائق ولست متأكدًا أنك في الطريق الصحيح.
+- Ich wiederhole: geradeaus!
+- Vielen Dank!
+- Entschuldigung, geht es hier zum Bahnhof? *
+> اسأل شخصًا آخر الآن، فالخطأ بعد خمس دقائق أرخص من الخطأ بعد أربعين.
+~~~
+
+~~~fill Ergänzen Sie: zuerst, Danach, bis, wiederhole, zum. (أكمل)
+Gehen Sie [zuerst] geradeaus, dann nach rechts. || امشِ أولًا مباشرةً، ثم يمينًا.
+Geradeaus [bis] zur Kirche. Und dann? || مباشرةً حتى الكنيسة. ثم ماذا؟
+Zuerst fahre ich mit dem Bus. [Danach] gehe ich zu Fuß. || أركب الحافلة أولًا. وبعد ذلك أمشي.
+Moment, ich [wiederhole]: links, rechts, geradeaus. || لحظة، أعيد: يسارًا، يمينًا، مباشرةً.
+Entschuldigung, geht es hier [zum] Krankenhaus? || عفوًا، هل هذا هو الطريق إلى المستشفى؟
+~~~
+
+~~~order Ordnen Sie. (رتّب الكلمات)
+Danach / gehe / ich / über die Brücke. || بعد ذلك أعبر الجسر.
+Geht / es / hier / zum Bahnhof? || هل هذا هو الطريق إلى المحطة؟
+Können / Sie / mir / das / auf der Karte / zeigen? || هل يمكنك أن تريني ذلك على الخريطة؟
+~~~
+
+## مقارنة بالعربية
+
+- **عندنا قد يصف لك الناس الطريق وهم لا يعرفونه**، حتى لا يردّوك. وفي ألمانيا يقول من لا يعرف: [[Das weiß ich leider nicht.]] هذا صدق لا قلة ذوق. (والسائح في قصتنا كان واثقًا أكثر من اللازم!)
+- **[[links]] و [[rechts]] بحرف [[s]] في الآخر** حين تصف الاتجاه: [[nach links]]، لا [[nach link]].
+- **«على طول» = [[geradeaus]].** وانتبه: [[gerade]] وحدها تعني غالبًا «الآن»: [[Ich bin gerade in der Stadt.]]
+- **«إلى» ليست كلمة واحدة هنا:** [[zum Museum]] و [[zur Ampel]] و [[über die Brücke]] و [[bis zur Ecke]]. وعند الإعادة كرّر ما سمعته كما هو، فيأتيك الحرف صحيحًا.
+
+## الكلمات
+
+~~~words كلمات الطريق والمتحف
+die Brücke, die Brücken | الجسر | Gehen Sie über die Brücke. | اعبر الجسر.
+der Schritt, die Schritte | الخطوة | m: Der erste Schritt ist leicht. | الخطوة الأولى سهلة.
+danach | بعد ذلك | Zuerst die Ampel, danach die Brücke. | الإشارة أولًا، وبعد ذلك الجسر.
+falsch herum | مقلوب، في الاتجاه المعاكس | m: Die Karte ist falsch herum. | الخريطة مقلوبة.
+der Tourist, die Touristen | السائح | m: Ich bin auch Tourist. | أنا سائح أيضًا.
+die Eintrittskarte, die Eintrittskarten | تذكرة الدخول | Die Eintrittskarte kostet acht Euro. | تذكرة الدخول بثمانية يورو.
+~~~
+
+## اقرأ: منى تنشر قصتها
+
+~~~read Mein Tag in der Stadt (يومي في المدينة)
+Heute habe ich das Stadtmuseum gesucht. || بحثت اليوم عن متحف المدينة.
+Ein Mann mit einer Karte hat mir den Weg erklärt: || شرح لي رجل معه خريطة الطريق:
+geradeaus, links, rechts und über die Brücke. || مباشرةً، ثم يسارًا، ثم يمينًا، ثم عبر الجسر.
+Ich habe alles wiederholt, und alles war richtig. || أعدت كل شيء، وكان كله صحيحًا.
+Aber seine Karte war falsch herum! || لكن خريطته كانت مقلوبة!
+Nach vierzig Minuten war ich wieder am Start. || بعد أربعين دقيقة عدت إلى نقطة البداية.
+Und da war das Museum, direkt hinter ihm! || وكان المتحف هناك، خلفه مباشرةً!
+Wir haben viel gelacht. Danach waren wir zusammen im Museum. || ضحكنا كثيرًا. وبعد ذلك كنا في المتحف معًا.
+Mein Tipp: Fragt immer zwei Leute! || نصيحتي: اسألوا دائمًا شخصين!
+? Mona hat den Weg nicht wiederholt. || منى لم تُعِد وصف الطريق.
+- Richtig
+- Falsch *
+? Das Museum war ganz nah. || كان المتحف قريبًا جدًا.
+- Richtig *
+- Falsch
+? Der Mann war auch im Museum. || كان الرجل أيضًا في المتحف.
+- Richtig *
+- Falsch
+~~~
+
+## تكلّم بصوتك: أنت منى
+
+استمع إلى الرجل، وقل أنت جمل منى. قف وقفة قصيرة بعد كل خطوة:
+
+~~~speak
+f: Entschuldigung, wie komme ich zum Stadtmuseum? || عفوًا، كيف أصل إلى متحف المدينة؟
+f: Geradeaus bis zur Ampel, okay. Und dann? || مباشرةً حتى الإشارة، حسنًا. وبعد ذلك؟
+f: Ach so, danke. Ist da ein Geschäft oder ein Schild? || آه، فهمت، شكرًا. هل هناك محل أو لافتة؟
+f: Ich wiederhole: geradeaus bis zur Ampel, dann links, an der Apotheke rechts und über die Brücke. Stimmt das? || أعيد: مباشرةً حتى الإشارة، ثم يسارًا، وعند الصيدلية يمينًا، ثم أعبر الجسر. هل هذا صحيح؟
+f: Darf ich mal sehen? … Oh! Die Karte ist falsch herum! || هل يمكنني أن أرى؟ … أوه! الخريطة مقلوبة!
+~~~
+
+ثم صف **طريقك أنت** من بيتك إلى أقرب محل بثلاث خطوات ([[zuerst]] و [[dann]] و [[danach]])، وأعده بصوت الشخص الآخر: [[Ich wiederhole: …]]
+
+## إملاء
+
+~~~dictate
+Dann gehen Sie nach links und nehmen die zweite Straße rechts.
+f: Also zuerst rechts und dann links?
+Nein, zuerst links und dann rechts!
+Perfekt! Es sind ungefähr zwanzig Minuten zu Fuß.
+f: Und was steht da auf dem Schild, direkt hinter Ihnen?
+~~~
+
+## من الحياة الحقيقية: Easy German
+
+عنوان الفيديو «السؤال عن الطريق بألمانية بطيئة». هو من السلسلة البطيئة، لكنه أسرع من تسجيلات هذا الدرس.
+
+~~~yt 4ebH7pms42c Easy German: Asking for Directions in Slow German (Super Easy German 240)
+- **قبل المشاهدة:** اكتب ٦ كلمات للطريق ([[links]] و [[die Ampel]] …).
+- **أثناء المشاهدة:** أوقف الفيديو بعد كل وصف، وأعد ما فهمته بصوتك: [[Also zuerst …, dann …]] ثم أكمل. وضع علامة على كل كلمة من كلماتك سمعتها.
+- **بعد المشاهدة:** شاهد مرة ثانية مع الترجمة المكتوبة، وصحّح إعادتك، واكتب جملة جديدة للسؤال عن الطريق أعجبتك.
+~~~`,
+          deep: {
+            why: R`منهج دورات الاندماج يطلب من المستوى A1 أن تسأل المارّة عن الطريق وتفهم **الأساسي** من الوصف، والإطار الأوروبي يقول إن متعلّم A1 يتبع وصفًا **قصيرًا بسيطًا**. فالوصف الطويل ليس من مستواك بعد، والإعادة هي التي تقسّمه لك إلى قطع قصيرة.`,
+            how: R`خطوة ← تعيدها + [[Und dann?]] ← خطوة ← … ← [[Ich wiederhole: …]] ← [[Stimmt das?]]. والترتيب بـ [[zuerst]] و [[dann]] و [[danach]] والفعل بعدها مباشرةً.`,
+            when: R`في الشارع، وفي المبنى الكبير ([[Zimmer zwölf: zweiter Stock, dann links?]])، ومع كل تعليمات من أكثر من خطوتين في العمل أو على الهاتف.`,
+            mistakes: R`- [[Danke!]] بعد وصف لم تفهم نصفه: أعد ما فهمته على الأقل.
+- [[Dann ich gehe links.]] الفعل ثانيًا: [[Dann gehe ich nach links.]]
+- [[Zuerst]] مكان [[dann]]: ارسم الطريق في الهواء بيدك وأنت تعيد.
+- [[bis die Ampel]]: مع المكان [[bis zur Ampel]] و [[bis zum Platz]].
+- [[gerade]] بمعنى «على طول»: قل [[geradeaus]].`
+          },
+          try: R`افتح خريطة مدينة ألمانية على الإنترنت، واختر المحطة ومتحفًا. صف الطريق بأربع خطوات بصوتك وسجّلها، ثم استمع إلى تسجيلك وأعد كل خطوة كأنك منى.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Wiederholen Sie kurz.** (أعد الكلمات المهمة فقط) مثال: [[Gehen Sie hier geradeaus bis zur Kirche.]] ← [[Geradeaus bis zur Kirche. Und dann?]] (١) [[Nehmen Sie die dritte Straße links.]] (٢) [[Gehen Sie an der Post vorbei und dann nach rechts.]] (٣) [[Fahren Sie mit dem Bus Nummer acht bis zum Rathaus.]] (٤) [[Gehen Sie über den Platz bis zur Bäckerei.]]`,
+              done: R`أربع إعادات قصيرة بلا أفعال، وكل منها تنتهي بـ [[Und dann?]]`,
+              sol: R`- (١) [[Die dritte Straße links. Und dann?]]
+- (٢) [[An der Post vorbei, dann rechts. Und dann?]]
+- (٣) [[Bus Nummer acht bis zum Rathaus. Und dann?]]
+- (٤) [[Über den Platz bis zur Bäckerei. Und dann?]]
+
+**لماذا:** تحذف [[Gehen Sie]] و [[Nehmen Sie]] لأن الآخر يعرفها، وتُبقي المكان والاتجاه مع حرف الجر كما سمعته. و [[an der Post vorbei]] = «مرورًا بالبريد».` },
+            { lvl: 'سريع', t: R`**Zuerst, dann, danach, am Ende.** (رتّب الطريق واكتبه بـ [[ich]]) die Brücke / die Ampel links / das Museum / geradeaus bis zur Ampel. ابدأ كل جملة بكلمة ترتيب.`,
+              done: R`أربع جمل، والفعل فيها كلها ثانيًا`,
+              sol: R`- [[Zuerst gehe ich geradeaus bis zur Ampel.]]
+- [[Dann gehe ich an der Ampel nach links.]]
+- [[Danach gehe ich über die Brücke.]]
+- [[Am Ende bin ich am Museum.]]
+
+**لماذا:** كلمة الترتيب تأخذ المكان الأول، فيأتي الفعل بعدها ثم [[ich]]. و [[über die Brücke]] حركة ← Akkusativ، و [[am Museum]] مكان ← Dativ.` },
+            { lvl: 'تطبيق', t: R`**Korrigieren Sie die Person.** (صحّح لمن يعيد) الطريق الصحيح: [[geradeaus bis zur Schule, rechts, die erste Straße links]]. ماذا تقول حين يعيد هكذا؟ (١) [[Geradeaus bis zur Kirche?]] (٢) [[Dann links?]] (٣) [[Und dann die erste Straße links?]] (٤) [[Also zuerst rechts und dann geradeaus?]]`,
+              done: R`أربعة ردود: واحد بالتأكيد وثلاثة بالتصحيح`,
+              sol: R`- (١) [[Nein, bis zur Schule.]] أو [[Nicht bis zur Kirche, sondern bis zur Schule.]]
+- (٢) [[Nein, dann rechts.]]
+- (٣) [[Genau!]]
+- (٤) [[Nein, zuerst geradeaus und dann rechts.]]
+
+**لماذا:** تصحّح الكلمة الخطأ وحدها ولا تعيد الطريق كله. و [[nicht …, sondern …]] تعرفها من درس «Ach so! Stimmt genau.»: تُستعمل حين تضع الصحيح مكان الخطأ.` },
+            { lvl: 'تطبيق', t: R`**Ordnen Sie das Gespräch.** (رتّب المحادثة) (أ) [[Bis zur Haltestelle, okay. Und dann?]] (ب) [[Entschuldigung, wie komme ich zur Bibliothek?]] (ج) [[Ja, genau. Es ist nicht weit.]] (د) [[Also: bis zur Haltestelle, dann links, neben dem Park. Stimmt das?]] (هـ) [[Gehen Sie geradeaus bis zur Haltestelle.]] (و) [[Dann links. Die Bibliothek ist neben dem Park.]]`,
+              done: R`ستة أسطر: سؤال، وخطوة، وإعادة، وخطوة، وملخّص، وتأكيد`,
+              sol: R`**الترتيب:** ب ← هـ ← أ ← و ← د ← ج
+
+- ب: [[Entschuldigung, wie komme ich zur Bibliothek?]]
+- هـ: [[Gehen Sie geradeaus bis zur Haltestelle.]]
+- أ: [[Bis zur Haltestelle, okay. Und dann?]]
+- و: [[Dann links. Die Bibliothek ist neben dem Park.]]
+- د: [[Also: bis zur Haltestelle, dann links, neben dem Park. Stimmt das?]]
+- ج: [[Ja, genau. Es ist nicht weit.]]
+
+**لماذا:** (أ) إعادة خطوة واحدة، و (د) إعادة الكل، ولذلك (د) بعد آخر خطوة.` },
+            { lvl: 'تطبيق', t: R`**Schreiben Sie eine Nachricht.** (اكتب رسالة) صديقتك نورا ستأتي إليك يوم السبت أول مرة. اكتب لها الطريق من محطة الحافلة إلى بيتك في ٣٥ إلى ٤٥ كلمة: ثلاث خطوات، وعلامة تراها، ورقم البيت، واطلب منها أن تتصل إن لم تجد الطريق.`,
+              done: R`ثلاث خطوات بكلمات ترتيب مختلفة، والأمر بصيغة [[du]]`,
+              sol: R`**نموذج للإجابة:**
+
+~~~de
+Hallo Nora! So kommst du am Samstag zu mir: || أهلًا يا نورا! هكذا تصلين إليّ يوم السبت:
+Zuerst gehst du von der Haltestelle geradeaus bis zur Bäckerei. || أولًا تمشين من المحطة مباشرةً حتى المخبز.
+Dann gehst du nach rechts und nimmst die zweite Straße links. || ثم تذهبين يمينًا وتأخذين الشارع الثاني يسارًا.
+Danach siehst du einen Spielplatz. Mein Haus ist direkt daneben, Nummer neun. || بعد ذلك ترين ملعب أطفال. بيتي بجانبه مباشرةً، رقم تسعة.
+Findest du den Weg nicht? Dann ruf mich an! Bis Samstag! || لم تجدي الطريق؟ اتصلي بي إذن! إلى يوم السبت!
+~~~
+
+**قيّم نفسك:** هل الفعل ثانيًا بعد [[Zuerst]] و [[Dann]] و [[Danach]]؟ هل تصرّف الأفعال مع [[du]] صحيح ([[nimmst]] و [[siehst]])؟ هل فيها علامة واضحة؟` },
+            { lvl: 'تحدي', t: R`**Sprechen Sie: Weg-Diktat.** (تكلّم: إملاء الطريق) ارسم خريطة صغيرة فيها ٥ أماكن. سجّل نفسك تصف طريقًا من أربع خطوات، وقف ٥ ثوانٍ بعد كل خطوة. ثم شغّل التسجيل وأنت بالدور الثاني: أعد كل خطوة في الوقفة، وارسمها، وفي النهاية قل الملخّص كاملًا.`,
+              done: R`الخط المرسوم يصل إلى المكان الصحيح، والملخّص فيه الخطوات الأربع`,
+              sol: R`**هيكل للوصف:** [[Zuerst gehst du … bis …]] ← [[An der … gehst du nach …]] ← [[Danach gehst du über …]] ← [[… ist dann direkt vor dir.]]
+
+**هيكل للإعادة:** [[… bis …, okay. Und dann?]] ← [[Nach …, okay.]] ← [[Über …, gut.]] ← [[Ich wiederhole: …, …, … und … Stimmt das?]]
+
+**قيّم نفسك:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل وصل خطك إلى المكان الصحيح؟ | |
+| هل كانت إعادتك أقصر من الوصف؟ | |
+| هل قلت [[zum]] و [[zur]] صحيحتين؟ | |
+| هل ذكرت في الملخّص الخطوات بالترتيب نفسه؟ | |` },
+          ],
+          ref: [
+            { t: "Rahmencurriculum für Integrationskurse: 10.3.1 (ص ١٤٥)، المستوى A1: أن تسأل المارّة عن الطريق وتفهم الأساسي من الوصف", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "CEFR Companion Volume 2020: Understanding announcements and instructions (ص ٥١)، المستوى A1", url: "https://rm.coe.int/16809ea0d4" },
+            { t: "Goethe-Zertifikat A1: Verständnissicherung (ص ٦٨): أن تطلب الإعادة والتوضيح", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+          ],
+        },
+        {
           cmd: "Prüfung: Hören Teil 2, Lesen Teil 2, Schreiben Teil 1",
           title: "تدريب على الامتحان: إعلانات المحطة والمطار، ومواقع السفر، واستمارة حجز",
           pre: ["dea1/Eine Fahrkarte nach Hamburg, bitte", "dea1/Prüfung: Lesen Teil 2 und 3", "dea1/Prüfung: Sprechen Teil 1"],

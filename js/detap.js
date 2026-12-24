@@ -970,6 +970,8 @@ Beileid | das Beileid | التعزية: Herzliches Beileid! = أحرّ التع�
 oh | - | أوه
 oje | - | يا إلهي! (أسف لخبر سيئ)
 Oje | - | يا إلهي! (أسف لخبر سيئ)
+herum | - | falsch herum = مقلوب، في الاتجاه المعاكس
+gesucht | suchen | بحث عن (hat gesucht)
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){
