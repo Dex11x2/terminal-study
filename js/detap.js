@@ -953,6 +953,7 @@ Bescheid | - | الخبر، الجواب (في التركيب Bescheid sagen): I
 geschmeckt | schmecken | الماضي من schmecken: Hat es Ihnen geschmeckt? = هل أعجبك الطعام؟
 höflich | - | مهذّب، بأدب
 Vegetarisches | vegetarisch | شيء نباتي: etwas Vegetarisches
+Echt | - | حقًا؟ (مفاجأة، مع الأصدقاء)
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){

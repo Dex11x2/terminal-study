@@ -7,7 +7,7 @@ const units = [
   ['Hallo! Guten Tag!', 'Ich heiße …', 'Das Alphabet', 'Die Aussprache', 'Ich komme aus …', 'Die Zahlen 0–100', 'Prüfung: Sprechen Teil 1', 'Echtes Gespräch: Ist hier noch frei?'],
   ['Wie spät ist es?', 'Am Montag um acht', 'Im Januar, im Sommer', 'Ich stehe um sieben Uhr auf', 'Hast du am Samstag Zeit?', 'Prüfung: Hören Teil 3, Schreiben Teil 2', 'Echtes Gespräch: Da kann ich leider nicht'],
   ['Ich esse gern Fisch', 'Ich möchte einen Kaffee', 'Wo finde ich Reis?', 'Was kostet das?', 'Die Rechnung, bitte!', 'Prüfung: Sprechen Teil 2 und 3, Hören Teil 2', 'Echtes Gespräch: Ist da Fleisch drin?'],
-  ['Das ist meine Mutter', 'Hast du Geschwister?', 'Sein Bruder, ihre Schwester', 'Wie sieht sie aus?', 'Herzlichen Glückwunsch!', 'Das gefällt mir!', 'Ach so! Stimmt genau.', 'Prüfung: Lesen Teil 1, Hören Teil 1'],
+  ['Das ist meine Mutter', 'Hast du Geschwister?', 'Sein Bruder, ihre Schwester', 'Wie sieht sie aus?', 'Herzlichen Glückwunsch!', 'Das gefällt mir!', 'Ach so! Stimmt genau.', 'Prüfung: Lesen Teil 1, Hören Teil 1', 'Echtes Gespräch: Echt? Ihr seid Zwillinge?'],
   ['Meine Wohnung hat drei Zimmer', 'Das Sofa steht im Wohnzimmer', 'Ist die Wohnung noch frei?', 'Können Sie mir helfen?', 'Wohin stellen wir das Sofa?', 'Hier darf man nicht rauchen', 'Prüfung: Lesen Teil 2 und 3'],
   ['Was sind Sie von Beruf?', 'Ich arbeite von acht bis fünf', 'Rufen Sie bitte an!', 'Ich will Ärztin werden', 'Was hast du gestern gemacht?', 'Prüfung: Schreiben Teil 2, Hören Teil 3, Sprechen Teil 2'],
   ['Mir geht es nicht gut', 'Ich brauche einen Termin', 'Seit wann haben Sie das?', 'Dreimal am Tag nach dem Essen', 'Ruf schnell einen Krankenwagen!', 'Prüfung: Hören Teil 1, Lesen Teil 3, Sprechen Teil 3'],
