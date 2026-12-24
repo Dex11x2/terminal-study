@@ -215,7 +215,15 @@ if (DATA.glossary) DATA.glossary.forEach(cat => cat.items.forEach(it => {
 // backtick, so the German solutions were never on a recording list; the page reads them with the browser's voice). Lower the number
 // as they get recorded, delete the entry at 0, and never raise it.
 const DRAFT = (process.env.LANG_DRAFT || '').split(','), silent = {}, WAITING = { de: 1053 };
-const unheard = require('./de/de.js').sounded().filter(l => !fs.existsSync(path.join(ROOT, l.file)));
+// A language other than German has no audio in git: its clips are judged by the committed list audio/<code>.txt (tools/lang/audio.js), here and
+// in GitHub Actions alike. A folder that says something else gets a warning: the list is what the hosting is promised to have.
+const CLIPS = require('./lang/audio.js'), clipsOf = {};
+const unheard = require('./de/de.js').sounded().filter(l => !CLIPS.has(clipsOf[l.code] = clipsOf[l.code] || CLIPS.clips(l.code), l.file));
+for (const code of CLIPS.codes()) {
+  const d = CLIPS.drift(code);
+  if (d) warn('audio/' + code + '.txt', `القايمة مش زي فولدر audio/${code}: ${d.extra.length} مقطع في الفولدر ومش في القايمة، و ${d.missing.length} في القايمة ومش في الفولدر (زي ${[...d.extra, ...d.missing].slice(0, 3).join(' و ')}). لو الفولدر هو الكامل: node tools/de/de.js manifest --lang ${code}`);
+  if (!CLIPS.TRACKED.includes(code) && !CLIPS.manifest(code)) err('audio/' + code, `مفيش قايمة مقاطع، و GitHub Actions مش هيشوف الصوت: node tools/de/de.js manifest --lang ${code}`);
+}
 const waits = code => new Set(unheard.filter(l => l.code === code).map(l => l.file)).size <= (WAITING[code] || 0);
 for (const l of unheard) {
   if (DRAFT.includes(l.code) || waits(l.code)) silent[l.code] = (silent[l.code] || new Set()).add(l.file);

@@ -16,3 +16,8 @@ dist/
 
 # hosting connection settings for tools/deploy.sh (host, user, path): kept on this machine only
 /.deploy.env
+
+# recordings: German is tracked (audio/de), every other language's folder stays on the hosting (tools/deploy.sh audio);
+# git keeps only the list of its clips, audio/<code>.txt
+/audio/*/
+!/audio/de/

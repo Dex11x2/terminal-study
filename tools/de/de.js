@@ -15,6 +15,7 @@
 //                                       (--parts [chars]: plain text to read aloud, whole and in parts of one unit and one voice)
 //   node tools/de/de.js import <src>    imports external audio files (.mp3/.wav/.m4a/.zip) by hash or index into audio/de/
 //                                       (--manifest <export>/de-audio-all.json: the numbers come from that export, e.g. an export --missing)
+//   node tools/de/de.js manifest --lang en   writes audio/en.txt, the committed list of a language whose clips are not in git (tools/lang/audio.js)
 //   node tools/de/de.js list --lang en     the same commands for another language: its tabs, audio/en, .cache/en, en-audio-all.*
 // tools/check.js uses collect() so a line without its audio fails `npm run check`.
 const fs = require('fs'), path = require('path'), vm = require('vm'), { execFileSync } = require('child_process');
@@ -29,6 +30,10 @@ vm.runInNewContext(['lang.js', 'lang-en.js'].map(f => path.join(ROOT, 'js', f)).
 const { deLine, deSpeakers, deFile, deExample, langOf, LANG_INFO } = ctx.L;
 if (!Object.values(LANG_INFO).some(i => i.code === CODE)) { console.error(`no tab speaks «${CODE}» (LANG_INFO in js/lang.js)`); process.exit(1); }
 const speech = langOf(CODE).speech;
+const CLIPS = require('../lang/audio.js'); // the folder, or the committed list where the folder isn't
+const onHand = CLIPS.here(CODE), recorded = l => CLIPS.has(onHand, l.file);
+// a language whose audio stays out of git: its list follows the folder
+const relist = add => { if (CLIPS.TRACKED.includes(CODE)) return; const n = CLIPS.write(CODE, add); console.log(`audio/${CODE}.txt: ${n.normal} normal and ${n.slow} slow clips (commit it; the clips go up with tools/deploy.sh audio)`); };
 
 function collect() {
   const lines = [];
@@ -344,6 +349,7 @@ function importAudioDir(all, srcInput, { dryRun = false, reencode = false, slow 
     }
     fs.writeFileSync(INDEX, JSON.stringify(Object.fromEntries(Object.entries(idx).sort()), null, 1) + '\n');
     console.log(`Imported ${matched.size} files into ${path.relative(ROOT, outDir)} and updated audio/${CODE}/index.json.`);
+    relist(true);
   } finally {
     if (tmpUnzip) fs.rmSync(tmpUnzip, { recursive: true, force: true });
   }
@@ -359,8 +365,8 @@ if (require.main === module) {
   if (CODE !== 'de' && ['audio', 'cb', 'fallback'].includes(cmd)) { console.error(`«${cmd}» makes German voices. ${CODE}: export --missing, record, split, import.`); process.exit(1); }
   const every = collect().filter(l => l.code === CODE), lines = every.filter(l => l.audio !== false), all = unique(lines);
   if (cmd === 'list') {
-    for (const l of all) console.log((fs.existsSync(path.join(ROOT, l.file)) ? '  ' : '✗ ') + l.voice + ' ' + path.basename(l.file) + '  ' + l.text);
-    console.log(`${lines.length} lines, ${all.length} audio files, ${all.filter(l => !fs.existsSync(path.join(ROOT, l.file))).length} missing`);
+    for (const l of all) console.log((recorded(l) ? '  ' : '✗ ') + l.voice + ' ' + path.basename(l.file) + '  ' + l.text);
+    console.log(`${lines.length} lines, ${all.length} audio files, ${all.filter(l => !recorded(l)).length} missing${CLIPS.folder(CODE) ? '' : ` (no audio/${CODE} here: read from audio/${CODE}.txt)`}`);
   }
   // Chatterbox downloads a 34 MB word splitter (spacy_ontonotes, for Chinese) into ~/.pkuseg the first time it runs; a
   // container made with --rm forgets it, so every run downloaded it again (and one run died when the download broke)
@@ -476,7 +482,7 @@ if (require.main === module) {
     // --not-in <dir>: leave out the lines of every export already in that folder (handed over, not recorded yet)
     const ni = process.argv.indexOf('--not-in'), given = new Set();
     if (ni > 0) for (const f of walkFiles(process.argv[ni + 1])) if (f.endsWith('-audio-all.json')) for (const r of JSON.parse(fs.readFileSync(f, 'utf8'))) given.add(r.file);
-    const list = (onlyMissing ? all.filter(l => !fs.existsSync(path.join(ROOT, l.file))) : all).filter(l => (!files || files.has(l.at.split(':')[0])) && !given.has(path.basename(l.file))), at = process.argv.indexOf('--parts');
+    const list = (onlyMissing ? all.filter(l => !recorded(l)) : all).filter(l => (!files || files.has(l.at.split(':')[0])) && !given.has(path.basename(l.file))), at = process.argv.indexOf('--parts');
     // --by-voice: all units together, a few long recordings instead of two short ones per unit
     if (at > 0) exportParts(list, outDir, Number(process.argv[at + 1]) || 3000, process.argv.includes('--by-voice'));
     else exportAudioList(list, outDir);
@@ -489,6 +495,7 @@ if (require.main === module) {
       manifest: process.argv.includes('--manifest') ? process.argv[process.argv.indexOf('--manifest') + 1] : null,
     });
   }
+  if (cmd === 'manifest') relist();
   if (cmd === 'prune') {
     const used = new Set(all.map(l => path.basename(l.file)));
     const extra = fs.existsSync(AUDIO) ? fs.readdirSync(AUDIO).filter(f => f.endsWith('.mp3') && !used.has(f)) : [];
