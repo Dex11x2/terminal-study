@@ -1797,6 +1797,26 @@ Lab-Pass-1
 
 ---
 
+## ٧. [[Get-Credential -Credential]]: سكربت بيسأل بس لو محتاج
+
+~~~powershell
+$c = [pscredential]::new('student', (ConvertTo-SecureString 'lab-pass' -AsPlainText -Force))
+$same = Get-Credential -Credential $c
+$same.UserName
+[object]::ReferenceEquals($c, $same)
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+student
+True
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-Credential -Credential $c]] | لو اديته [[PSCredential]] جاهز، بيرجّعه زي ما هو من غير ما يسأل ([[ReferenceEquals]] قال [[True]]: هو نفس الـ object). لو اديته نص (اسم يوزر)، بيسأل عن الباسورد. جربت [[Get-Credential -Credential 'student']] في سكربت شغال لوحده: الاتنين فضلوا مستنيين إدخال لحد ما قفلتهم بإيدي | parameter في سكربتك اسمه [[-Credential]]: اللي بيشغّله يقدر يبعت credential جاهز أو اسم بس ويتسأل عن الباسورد |
+
+---
+
 ## الخلاصة
 
 | عايز | استخدم |
@@ -2588,6 +2608,42 @@ Compare-Object @() $bak.Name                  → كل الأسامي بـ =>
 ~~~
 
 [[Get-ChildItem]] على فولدر فاضي بيرجّع [[$null]]، فلفّه في [[@( )]] عشان يبقى قايمة فاضية بدل [[$null]].
+
+---
+
+## ٨. كل الـ parameters: الاتنين، والمتساوي، والترتيب
+
+~~~powershell
+$before = 'api', 'web', 'db', 'cache'
+$after  = 'api', 'web', 'queue', 'db'
+Compare-Object -ReferenceObject $before -DifferenceObject $after | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" }
+Compare-Object $before $after -IncludeEqual | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" }
+(Compare-Object $before $after -IncludeEqual -ExcludeDifferent).InputObject -join ', '
+$a = 1..6; $b = 6, 1, 2, 3, 4, 5
+@(Compare-Object $a $b).Count
+@(Compare-Object $a $b -SyncWindow 0).Count
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+=> queue
+<= cache
+== api
+== web
+== db
+=> queue
+<= cache
+api, web, db
+0
+12
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Compare-Object -ReferenceObject $before]] | اللستة «الأصل»: اللي موجود فيها بس بيطلع بـ [[<=]] ([[cache]] اتشال). ده أول واحد لو كتبتهم من غير أسماء | النسخة القديمة: قايمة الخدمات امبارح، ملف الإعدادات قبل التعديل |
+| [[Compare-Object -DifferenceObject $after]] | اللستة الجديدة: اللي فيها بس بيطلع بـ [[=>]] ([[queue]] اتضاف) | النسخة الحالية اللي بتقارنها بالأصل: خدمات النهارده، أو الملف بعد التعديل |
+| [[Compare-Object -IncludeEqual]] | بيطلّع المشترك كمان بـ [[==]]. من غيره بيطلع الفرق بس | تقرير كامل: إيه اللي فضل وإيه اللي اتغيّر |
+| [[Compare-Object -ExcludeDifferent]] | بيشيل الفروق ويسيب المشترك بس (مع [[-IncludeEqual]]) | «إيه الموجود في الاتنين؟»: برامج متسطبة على جهازين، يوزرز في جروبين |
+| [[Compare-Object -SyncWindow 0]] | [[Compare-Object]] بيدوّر على كل عنصر في عدد عناصر حواليه في اللستة التانية (الافتراضي [[[int32]::MaxValue]] حسب صفحة Compare-Object في دليل Microsoft، يعني بيدوّر في اللستة كلها، وده أدق بس أبطأ في اللستات الكبيرة)، فـ [[1..6]] و [[6,1,2,3,4,5]] (نفس الأرقام بترتيب تاني) طلعوا من غير ولا فرق. [[0]] بيقارن مكان بمكان، فطلعت 12 سطر فرق (6 من كل ناحية) | لما الترتيب نفسه هو المهم، زي سطور ملف لازم تفضل بنفس الترتيب |
 
 ---
 

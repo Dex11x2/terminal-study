@@ -1665,6 +1665,42 @@ Connecting to remote server localhost failed with the following error message : 
 
 ---
 
+## ١٠. parameters الـ [[Invoke-Command]]: قيم، وملف سكربت، و job، و SSH
+
+اللي اتجرّب هنا على الجهاز نفسه بس. الـ remoting مقفول عليه (WinRM واقف ومفيش SSH server)، فالسطور اللي بتكلم جهاز طلعت الخطأ الحقيقي اللي هتشوفه لما الطرف التاني مش جاهز:
+
+~~~powershell
+Invoke-Command -ScriptBlock { param($name, $n) "$name x$n" } -ArgumentList 'api', 3
+'param($n) "remote script got $n"' | Set-Content task.ps1
+try { Invoke-Command -FilePath .\task.ps1 -ArgumentList 5 -ErrorAction Stop } catch { $_.FullyQualifiedErrorId }
+try { Invoke-Command -ComputerName localhost -FilePath .\task.ps1 -ArgumentList 5 -ErrorAction Stop } catch { $_.Exception.Message.Split('.')[0] }
+try { Invoke-Command -HostName localhost -ScriptBlock { 1 } -Options @{ ConnectTimeout = 3 } -ErrorAction Stop } catch { $_.Exception.Message }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+api x3
+AmbiguousParameterSet,Microsoft.PowerShell.Commands.InvokeCommandCommand
+Connecting to remote server localhost failed with the following error message : The client cannot connect to the destination specified in the request
+ssh: connect to host localhost port 22: Connection refused
+The SSH client session has ended with error message: The SSH transport process has abruptly terminated causing this remote session to break.
+~~~
+
+في Windows PowerShell 5.1 أول تلات سطور زيها، والأخير طلّع [[A parameter cannot be found that matches parameter name 'HostName'.]]: الـ remoting بـ SSH في PowerShell 7 بس (اتضاف في 6.0).
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Invoke-Command -ArgumentList 'api', 3]] | قيم بتتبعت للـ [[param()]] جوه الـ scriptblock بالترتيب. اشتغل محلي من غير remoting | الأمر هيتنفّذ على جهاز تاني ومحتاج قيم من جهازك (أو استخدم [[$using:name]]) |
+| [[Invoke-Command -FilePath .\task.ps1]] | بيقرا السكربت من جهازك ويبعته يتنفّذ على الجهاز التاني، فمش محتاج تنسخه هناك. من غير [[-ComputerName]] أو [[-Session]] وقع بـ [[AmbiguousParameterSet]] لأنه معمول للـ remoting بس | سكربت عندك عايز تشغّله على 10 أجهزة |
+| [[Invoke-Command -AsJob]] | الأمر البعيد بيشتغل كـ job على جهازك، فالترمنال بيرجعلك على طول، والنتايج بتيجي بـ [[Receive-Job]]. من الـ docs: [[Invoke-Command -Session $s -ScriptBlock { Get-EventLog System } -AsJob]] | أمر طويل على أجهزة كتير وانت عايز تكمل شغلك |
+| [[Invoke-Command -HideComputerName]] | بيشيل عمود [[PSComputerName]] من **العرض** بس، والـ objects نفسها متغيّرتش (من الـ docs) | جهاز واحد والعمود ده زحمة على الشاشة |
+| [[Invoke-Command -HostName localhost]] | زي [[-ComputerName]] بس الاتصال بـ SSH بدل WinRM. الصيغة [[user@host]]. هنا الطلب وصل لـ [[ssh]] فعلًا، و [[Connection refused]] معناها مفيش SSH server على البورت 22 | توصل لسيرفر لينكس عليه PowerShell، أو ويندوز عليه OpenSSH Server |
+| [[Invoke-Command -Options @{ ConnectTimeout = 3 }]] | إعدادات [[ssh]] نفسه كـ hashtable، نفس أسماء [[ssh -o]] (زي [[ConnectTimeout]] و [[StrictHostKeyChecking]]). اتضاف في 7.3 | إعداد SSH مش ليه parameter خاص |
+| [[Invoke-Command -KeyFilePath ~\.ssh\id_ed25519]] | المفتاح الخاص اللي هيدخل بيه بدل الباسورد (من الـ docs، شوف درس [[ssh / scp]] لعمل المفتاح) | سكربت بيشتغل لوحده بالليل ومينفعش يسأل عن باسورد |
+| [[Invoke-Command -SSHConnection $list]] | لستة hashtables، كل واحدة فيها [[HostName]] و [[UserName]] و [[Port]] و [[KeyFilePath]] لجهاز، فكل جهاز بإعداداته (من الـ docs) | أجهزة كتير كل واحد ليه يوزر أو بورت مختلف |
+| [[Invoke-Command -Credential $cred]] | يوزر وباسورد للجهاز التاني مع [[-ComputerName]] (WinRM). من الـ docs، متجربش هنا لأن WinRM واقف (§٧) | الجهاز التاني مش في نفس الـ domain أو بيوزر مختلف |
+
+---
+
 ## الخلاصة
 
 | | WinRM | SSH |

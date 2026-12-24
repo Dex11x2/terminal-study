@@ -531,6 +531,42 @@ app/src/server.js
 | فك zip | [[Expand-Archive dist.zip -DestinationPath out]] | [[unzip dist.zip -d out]] |
 | tar.gz | [[tar -czf app.tar.gz app]] | نفسه |
 
+## ٤. مستوى الضغط، والتحديث، والكتابة فوق
+
+~~~powershell
+New-Item -ItemType Directory site | Out-Null
+1..2000 | ForEach-Object { "line $_ of the access log" } | Set-Content site\access.log
+Compress-Archive -Path site\* -DestinationPath fast.zip -CompressionLevel Fastest
+Compress-Archive -Path site\* -DestinationPath small.zip -CompressionLevel Optimal
+Compress-Archive -Path site\* -DestinationPath none.zip -CompressionLevel NoCompression
+'fast={0} small={1} none={2}' -f (Get-Item fast.zip).Length, (Get-Item small.zip).Length, (Get-Item none.zip).Length
+'new page' | Set-Content site\index.html
+try { Compress-Archive -Path site\* -DestinationPath small.zip -ErrorAction Stop } catch { $_.FullyQualifiedErrorId }
+Compress-Archive -Path site\index.html -DestinationPath small.zip -Update
+Compress-Archive -Path site\access.log -DestinationPath fast.zip -Force
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+([IO.Compression.ZipFile]::OpenRead("$PWD\small.zip").Entries.Name | Sort-Object) -join ', '
+(Get-FileHash -Path site\index.html -Algorithm SHA256).Hash.Substring(0, 16)
+$bytes = [Text.Encoding]::UTF8.GetBytes("new page$__btr$__btn")
+(Get-FileHash -InputStream ([IO.MemoryStream]::new($bytes)) -Algorithm SHA256).Hash.Substring(0, 16)
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+fast=8444 small=5108 none=57011
+ArchiveFileExists,Compress-Archive
+access.log, index.html
+D35DB054822B65A6
+D35DB054822B65A6
+~~~
+
+في Windows PowerShell 5.1 كل السطور زيها ما عدا الأحجام: [[fast=5405 small=5108 none=57021]]. مكتبة الضغط اللي ورا كل نسخة مختلفة، فـ [[Fastest]] في 5.1 طلع أصغر. يعني الأحجام بتتقاس، مبتتحفظش.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Compress-Archive -CompressionLevel Optimal]] | أصغر ملف وأبطأ ضغط، وده الافتراضي. [[Fastest]] أسرع بس الملف أكبر (8444 بدل 5108 في 7.7). [[NoCompression]] بيحط الملفات زي ما هي (57011، قد الملف الأصلي تقريبًا) | [[Fastest]] لـ backup كبير كل ساعة، و [[NoCompression]] لملفات مضغوطة أصلًا (صور JPG، فيديو، zip) لأن ضغطها تاني بيضيّع وقت ومبيصغّرش |
+| [[Compress-Archive -Update]] | بيضيف ملفات جديدة للـ zip الموجود ويبدّل اللي اتغيّر، من غير ما يمسح اللي فيه. [[index.html]] اتضاف جنب [[access.log]] | backup بيتجمّع: كل مرة تزوّد ملفات اليوم |
+| [[Compress-Archive -Force]] | بيمسح الـ zip القديم ويعمله من الأول. من غير [[-Force]] ولا [[-Update]]، zip موجود بيطلع [[ArchiveFileExists]] | تعمل الـ zip من جديد كل مرة بنفس الاسم |
+
 ## الخلاصة
 
 ~~~text
@@ -784,6 +820,33 @@ Format-Hex -Path a.txt
 | مفيش [[EF BB BF]] في الأول | [[WriteAllText]] كتب UTF-8 من غير BOM. لو الملف بدأ بـ [[EF BB BF]] يبقى فيه BOM |
 
 استخدامه العملي: ملفين شكلهم واحد والـ hash مختلف؟ [[Format-Hex]] أول سطرين من كل واحد، والفرق غالبًا BOM أو [[0D 0A]] (نهاية سطر ويندوز) قصاد [[0A]].
+
+---
+
+## [[-Path]] بالاسم و [[-InputStream]]: hash لحاجة مش ملف
+
+في فولدر فاضي:
+
+~~~powershell
+'new page' | Set-Content page.html
+(Get-FileHash -Path page.html -Algorithm SHA256).Hash.Substring(0, 16)
+$bytes = [Text.Encoding]::UTF8.GetBytes("new page$__btr$__btn")
+(Get-FileHash -InputStream ([IO.MemoryStream]::new($bytes)) -Algorithm SHA256).Hash.Substring(0, 16)
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+D35DB054822B65A6
+D35DB054822B65A6
+~~~
+
+الـ hash الاتنين واحد: [[Set-Content]] كتب [[new page]] ومعاها نهاية سطر ويندوز ([[$__btr$__btn]])، فلما عملت نفس البايتات في الذاكرة طلع نفس الـ hash. (طبعت أول 16 حرف بس عشان السطر يبقى قصير.)
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-FileHash -Path page.html]] | الملف (أو الملفات، بيقبل wildcard) اللي هتحسب الـ hash بتاعه. ده اللي بيتملي في [[Get-FileHash ملف]] | دايمًا: تتأكد إن ملف نزل سليم أو إن ملفين زي بعض |
+| [[Get-FileHash -InputStream $stream]] | بيحسب الـ hash لأي stream: بايتات في الذاكرة، أو رد من النت، من غير ما تكتبها في ملف الأول | تحسب hash لنص في متغير، أو لرد جاي من النت، من غير ملفات مؤقتة |
+
+---
 
 ## الخلاصة
 

@@ -473,6 +473,48 @@ True
 
 ---
 
+## ٤. [[Test-Connection]] في PowerShell 7: ping بالـ parameters
+
+[[Test-Connection]] هو ping بتاع PowerShell، وفي 7 بقى بيعمل traceroute وفحص بورت كمان. المعمل على الجهاز نفسه بس ([[localhost]] و [[::1]] و [[127.0.0.1]])، والبورت [[8765]] عليه سيرفر تجارب شغال:
+
+~~~powershell
+Test-Connection -TargetName localhost -Count 1 | ForEach-Object { "$($_.DisplayAddress) $($_.Status)" }
+Test-Connection -TargetName localhost -Count 1 -IPv4 | ForEach-Object { "$($_.Destination) IPv4 $($_.Status)" }
+Test-Connection -TargetName ::1 -Count 2 -Delay 1 -BufferSize 64 | ForEach-Object { "$($_.Ping) $($_.Status) $($_.BufferSize)" }
+$t = Test-Connection -TargetName ::1 -Traceroute -MaxHops 3
+"$(@($t).Count) result(s), hop $(@($t)[-1].Hop) $(@($t)[-1].Status)"
+Test-Connection -TargetName 127.0.0.1 -TcpPort 8765 -Detailed | ForEach-Object { "$($_.Target):$($_.Port) $($_.Status)" }
+Test-Connection -TargetName 127.0.0.1 -TcpPort 8799 -Detailed | ForEach-Object { "$($_.Target):$($_.Port) $($_.Status)" }
+Test-Connection -TargetName 127.0.0.1 -TcpPort 8765
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+::1 Success
+localhost IPv4 TimedOut
+1 Success 64
+2 Success 64
+3 result(s), hop 1 Success
+127.0.0.1:8765 Success
+127.0.0.1:8799 ConnectionRefused
+True
+~~~
+
+السطر التاني فيه درس مهم: على الجهاز ده الـ ping على IPv4 متقفل (حتى [[ping.exe -n 1 127.0.0.1]] قال [[Lost = 1 (100% loss)]])، و IPv6 شغال. يعني **[[TimedOut]] مش معناها إن الجهاز واقع**: ممكن firewall قافل ICMP بس. علشان كده السطور الأخيرة بتسأل عن بورت TCP، وده بيعدّي حتى لو الـ ping متقفل.
+
+في Windows PowerShell 5.1 [[Test-Connection]] أمر قديم مختلف: بياخد [[-ComputerName]] بدل [[-TargetName]]، ومفيهوش [[-IPv4]] ولا [[-Traceroute]] ولا [[-MaxHops]] ولا [[-TcpPort]] ولا [[-Detailed]] (طلعت parameters النسخة دي بـ [[(Get-Command Test-Connection).Parameters.Keys]]). في 5.1 استخدم [[Test-NetConnection]] للبورت والـ traceroute.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Test-Connection -TargetName localhost]] | الجهاز اللي بتعمله ping، اسم أو IP. ده اللي بيتملي لما تكتبه من غير اسم | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
+| [[Test-Connection -IPv4]] | يجبره يستخدم IPv4. من غيره [[localhost]] اتحوّل لـ [[::1]] (IPv6) ونجح، ومعاه اتبعت على IPv4 ووقف | تفرق مشكلة في IPv4 بس عن مشكلة في الجهاز كله. وفيه [[-IPv6]] للعكس |
+| [[Test-Connection -Delay 1]] | الثواني بين كل ping واللي بعده (الافتراضي 1) | مراقبة بطيئة: ping كل 5 ثواني لمدة طويلة |
+| [[Test-Connection -BufferSize 64]] | حجم البيانات في كل ping بالبايت (الافتراضي 32) | تختبر هل الحزم الكبيرة بتعدّي، لما مواقع تفتح ومواقع لأ |
+| [[Test-Connection -Traceroute]] | بيوريك كل جهاز (hop) في الطريق للهدف. كل hop بيتجرب 3 مرات، فـ [[::1]] (hop واحد) رجّع 3 نتايج | النت بطيء: البطء عند الراوتر عندك ولا بعيد؟ |
+| [[Test-Connection -MaxHops 3]] | أقصى عدد hops. لو الهدف أبعد، بيقف بـ [[Number of hops required to reach host exceeds MaxHops (3).]] | تبص على أول كام خطوة بس في الطريق |
+| [[Test-Connection -TcpPort 8765 -Detailed]] | [[-TcpPort]] بيجرب يفتح اتصال TCP بدل ping. لوحده بيرجّع [[True]] أو [[False]]، ومع [[-Detailed]] بيرجّع object فيه [[Status]]: [[Success]] أو [[ConnectionRefused]] (مفيش برنامج على البورت) | تعرف ليه الاتصال فشل: البورت مقفول ولا الجهاز مش بيرد خالص |
+
+---
+
 ## الخلاصة
 
 ~~~text
@@ -702,6 +744,159 @@ Invoke-WebRequest https://example.com -OutFile page.html
 
 ---
 
+## ٥. parameters الـ API في PowerShell 7: الأخطاء، وإعادة المحاولة، والصفحات، والدخول
+
+المعمل ده شغال على سيرفر تجارب صغير على جهازك ([[127.0.0.1:8765]] عادي و [[8766]] بشهادة self-signed). كل route بيعمل حاجة واحدة: [[/fail]] بيرجّع 500، و [[/retry]] بيفشل مرتين وبعدين ينجح، و [[/slow]] بيستنى 3 ثواني، و [[/page]] بيرجّع 3 صفحات مربوطة بـ header اسمه [[Link]]، و [[/auth]] محتاج يوزر وباسورد:
+
+~~~js lab-server.js (شغّله بـ node lab-server.js في نافذة لوحده، وسيبه شغال)
+const http = require('http'), https = require('https'), fs = require('fs');
+let hits = 0;
+function app(req, res) {
+  const u = new URL(req.url, 'http://x'); let body = '';
+  req.on('data', c => body += c); req.on('end', () => {
+    const json = (code, o, h = {}) => { res.writeHead(code, { 'Content-Type': 'application/json', ...h }); res.end(JSON.stringify(o)); };
+    switch (u.pathname) {
+      case '/json': return json(200, { ok: true, http: req.httpVersion });
+      case '/slow': return setTimeout(() => json(200, { ok: 'late' }), 3000);
+      case '/fail': return json(500, { error: 'db down' });
+      case '/retry': hits++; return hits % 3 ? json(503, { try: hits }) : json(200, { ok: 'after ' + hits });
+      case '/reset': hits = 0; return json(200, { hits });
+      case '/page': { const n = +u.searchParams.get('n') || 1; const h = n < 3 ? { Link: $__bt<http://127.0.0.1:8765/page?n=$__{n + 1}>; rel="next"$__bt } : {}; return json(200, [{ page: n }], h); }
+      case '/echo': return json(200, { method: req.method, type: req.headers['content-type'] || '', ifmatch: req.headers['if-match'] || '', body });
+      case '/auth': { const a = req.headers.authorization || ''; if (a !== 'Basic ' + Buffer.from('student:lab-pass').toString('base64')) return json(401, { error: 'login' }, { 'WWW-Authenticate': 'Basic realm="lab"' }); return json(200, { user: 'student' }); }
+      case '/login': return json(200, { ok: 'in' }, { 'Set-Cookie': 'sid=abc123; Path=/' });
+      case '/me': return json(200, { cookie: req.headers.cookie || 'none' });
+      case '/file': res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('report line 1\nreport line 2\n');
+      default: return json(404, { error: 'nope' });
+    }
+  });
+}
+http.createServer(app).listen(8765, '127.0.0.1');
+https.createServer({ key: fs.readFileSync('key.pem'), cert: fs.readFileSync('cert.pem') }, app).listen(8766, '127.0.0.1');
+console.log('up');
+~~~
+
+الشهادة اللي بيستخدمها البورت [[8766]] اتعملت مرة واحدة في نفس الفولدر بـ [[openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 2 -subj "/CN=localhost"]] (في Git Bash اكتب قبله [[MSYS_NO_PATHCONV=1]] عشان Git Bash ميحوّلش [[/CN=localhost]] لمسار ويندوز، وده اللي حصل في أول محاولة: [[subject name is expected to be in the format /type0=value0...]]). وبعدين في نافذة PowerShell تانية:
+
+~~~powershell
+$u = 'http://127.0.0.1:8765'
+Invoke-RestMethod "$u/reset" | Out-Null
+try { Invoke-RestMethod "$u/fail" -ErrorAction Stop } catch { "error: $($_.Exception.Response.StatusCode.value__)" }
+$r = Invoke-RestMethod "$u/fail" -SkipHttpErrorCheck -StatusCodeVariable code
+"$code $($r.error)"
+(Invoke-RestMethod "$u/retry" -MaximumRetryCount 3 -RetryIntervalSec 1).ok
+try { Invoke-RestMethod "$u/slow" -ConnectionTimeoutSeconds 1 -ErrorAction Stop } catch { $_.Exception.GetType().Name }
+(Invoke-RestMethod "$u/page" -FollowRelLink | ForEach-Object { $_ }).page -join ','
+(Invoke-RestMethod "$u/page" -FollowRelLink -MaximumFollowRelLink 2 | ForEach-Object { $_ }).page -join ','
+Invoke-RestMethod "$u/file" -OutFile report.txt; Get-Content report.txt
+(Invoke-RestMethod "$u/echo" -Method Post -Form @{ name = 'api' }).type -replace ';.*'
+$cred = [pscredential]::new('student', (ConvertTo-SecureString 'lab-pass' -AsPlainText -Force))
+try { Invoke-RestMethod "$u/auth" -Credential $cred -ErrorAction Stop } catch { $_.FullyQualifiedErrorId -replace ',.*' }
+(Invoke-RestMethod "$u/auth" -Credential $cred -Authentication Basic -AllowUnencryptedAuthentication).user
+(Invoke-RestMethod "$u/echo" -Headers @{ 'If-Match' = '12345' } -SkipHeaderValidation).ifmatch
+try { Invoke-RestMethod "$u/echo" -Headers @{ 'If-Match' = '12345' } -ErrorAction Stop } catch { $_.Exception.Message }
+(Invoke-RestMethod "$u/json" -HttpVersion 1.0).http
+try { Invoke-RestMethod 'https://127.0.0.1:8766/json' -ErrorAction Stop } catch { $_.Exception.GetType().Name }
+(Invoke-RestMethod 'https://127.0.0.1:8766/json' -SkipCertificateCheck).ok
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+error: 500
+500 db down
+after 3
+TaskCanceledException
+1,2,3
+1,2
+report line 1
+report line 2
+multipart/form-data
+WebCmdletAllowUnencryptedAuthenticationRequiredException
+student
+12345
+The format of value '12345' is invalid.
+1.0
+HttpRequestException
+True
+~~~
+
+في Windows PowerShell 5.1 أغلب الـ parameters دي مش موجودة: [[-SkipHttpErrorCheck]] و [[-StatusCodeVariable]] و [[-MaximumRetryCount]] و [[-ConnectionTimeoutSeconds]] و [[-FollowRelLink]] و [[-Form]] و [[-HttpVersion]] و [[-SkipCertificateCheck]] و [[-SkipHeaderValidation]] (اتأكدت بـ [[(Get-Command Invoke-RestMethod).Parameters.ContainsKey(...)]] فطلعت كلها [[False]]). اللي موجود واشتغل: [[-OutFile]] نفس الملف، و [[-TimeoutSec 1]] (الاسم القديم) طلّع [[The operation has timed out.]]، و [[-Credential]] اشتغل على http من غير ما يعترض ([[student]])، و [[If-Match]] من غير علامات تنصيص اتبعت من غير ما يرفضه.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Invoke-RestMethod -SkipHttpErrorCheck]] | رد 4xx أو 5xx مبقاش error: بيرجّع الـ body عادي ([[db down]]) بدل ما يرمي exception | API بيرجّع تفاصيل الخطأ في الـ JSON وانت عايز تقراها |
+| [[Invoke-RestMethod -StatusCodeVariable code]] | بيحط رقم الحالة ([[500]]) في متغير اسمه [[code]] (من غير [[$]] في الاسم) | مع [[-SkipHttpErrorCheck]]: تقرر بالرقم، 404 غير 500 |
+| [[Invoke-RestMethod -MaximumRetryCount 3]] | لو الرد خطأ (زي 503) بيحاول تاني لحد 3 مرات، و [[-RetryIntervalSec 1]] بيستنى ثانية بين كل محاولة. [[/retry]] نجح في المحاولة التالتة | سيرفرات بتقع لحظات أو بتقولك «استنى»، زي rate limits |
+| [[Invoke-RestMethod -ConnectionTimeoutSeconds 1]] | أقصى وقت يستنى الرد. [[/slow]] بياخد 3 فوقع بـ [[TaskCanceledException]]. اسمه القديم [[-TimeoutSec]] ولسه شغال | سكربت مراقبة: سيرفر مبيردش خالص لازم يتحسب واقع، مش يعلّق السكربت |
+| [[Invoke-RestMethod -FollowRelLink]] | لو الرد فيه header [[Link]] بـ [[rel="next"]] بيجيب الصفحة اللي بعدها لوحده لحد الآخر، فجاب 3 صفحات | APIs بتقسم النتايج صفحات، زي GitHub |
+| [[Invoke-RestMethod -MaximumFollowRelLink 2]] | حد أقصى لعدد الصفحات: جاب 2 بس | API فيه آلاف الصفحات وانت عايز أول شوية |
+| [[Invoke-RestMethod -OutFile report.txt]] | بيحفظ الرد في ملف بدل ما يرجّعه | تنزّل ملف أو تقرير |
+| [[Invoke-RestMethod -Form @{ name = 'api' }]] | بيبعت البيانات زي فورم HTML ([[multipart/form-data]])، وتقدر تحط ملف كقيمة ([[Get-Item]]) فيترفع | رفع ملفات لـ API |
+| [[Invoke-RestMethod -Credential $cred]] | يوزر وباسورد. على [[http]] PowerShell 7 رفض يبعتهم ([[WebCmdletAllowUnencryptedAuthenticationRequiredException]]) لأنهم هيتبعتوا مكشوفين، واشتغل بس مع [[-Authentication Basic -AllowUnencryptedAuthentication]] | APIs داخلية بـ Basic auth. على [[https]] مش محتاج [[-AllowUnencryptedAuthentication]] |
+| [[Invoke-RestMethod -SkipHeaderValidation]] | PowerShell 7 بيتأكد إن قيم الـ headers مكتوبة صح، فـ [[If-Match]] من غير علامات تنصيص اترفض ([[The format of value '12345' is invalid.]]). ده بيعدّيها زي ما هي | API قديم مستني header بشكل مش مظبوط حسب المعيار |
+| [[Invoke-RestMethod -Headers @{ 'If-Match' = '12345' }]] | headers زيادة مع الطلب كـ hashtable: الاسم والقيمة. السيرفر رجّع القيمة اللي وصلته ([[12345]]) | توكن API ([[@{ Authorization = "Bearer $token" }]])، أو header بيطلبه السيرفر زي [[If-Match]] و [[Accept]] |
+| [[Invoke-RestMethod -HttpVersion 1.0]] | نسخة HTTP اللي الطلب بيتبعت بيها. السيرفر شاف [[1.0]] | سيرفر بيرفض نسخ معينة، أو عايز تجرب [[2.0]] مع سيرفر بيدعمها |
+| [[Invoke-RestMethod -SkipCertificateCheck]] | بيقبل شهادة HTTPS حتى لو مش موثوقة. من غيره وقع بـ [[HttpRequestException]] | سيرفر تجارب أو جهاز في الشبكة الداخلية بشهادة self-signed. **متستخدموش مع مواقع النت**: بيقفل الحماية اللي بتأكدلك إنك بتكلم الموقع الحقيقي |
+
+## ٦. [[Invoke-WebRequest]] بالأسماء: الرد كامل، والـ body، والجلسة
+
+[[Invoke-RestMethod]] بيرجّعلك البيانات بس. [[Invoke-WebRequest]] بيرجّع الرد كله: رقم الحالة والـ headers والمحتوى كنص. على نفس سيرفر التجارب:
+
+~~~powershell
+$u = 'http://127.0.0.1:8765'
+$r = Invoke-WebRequest -Uri "$u/json" -UseBasicParsing
+"$($r.StatusCode) $($r.Headers['Content-Type']) $($r.Content)"
+$r = Invoke-WebRequest -Uri "$u/echo" -Method Post -Body '{"name":"api"}' -ContentType 'application/json' -UseBasicParsing
+($r.Content | ConvertFrom-Json).body
+$r = Invoke-WebRequest -Uri "$u/echo" -Headers @{ 'X-Team' = 'core' } -UseBasicParsing
+$r.StatusCode
+Invoke-WebRequest -Uri "$u/login" -SessionVariable s -UseBasicParsing | Out-Null
+(Invoke-WebRequest -Uri "$u/me" -WebSession $s -UseBasicParsing).Content
+(Invoke-WebRequest -Uri "$u/me" -UseBasicParsing).Content
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+200 application/json {"ok":true,"http":"1.1"}
+{"name":"api"}
+200
+{"cookie":"sid=abc123"}
+{"cookie":"none"}
+~~~
+
+وده اللي في PowerShell 7 بس:
+
+~~~powershell
+$u = 'http://127.0.0.1:8765'
+(Invoke-WebRequest -Uri "$u/fail" -SkipHttpErrorCheck).StatusCode
+'hello' | Set-Content up.txt
+$r = Invoke-WebRequest -Uri "$u/echo" -Method Post -Form @{ name = 'api'; file = Get-Item up.txt }
+(($r.Content | ConvertFrom-Json).body -split "$__btr?$__btn" | Where-Object { $_ -match 'name=|filename=|^hello' }) -join ' / '
+((Invoke-WebRequest -Uri "$u/json" -HttpVersion 1.0).Content | ConvertFrom-Json).http
+(Invoke-WebRequest -Uri "$u/echo" -Headers @{ 'If-Match' = '12345' } -SkipHeaderValidation).StatusCode
+try { Invoke-WebRequest -Uri "$u/slow" -ConnectionTimeoutSeconds 1 -ErrorAction Stop } catch { $_.Exception.GetType().Name }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+500
+Content-Disposition: form-data; name=file; filename=up.txt; filename*=utf-8''up.txt / hello / Content-Disposition: form-data; name=name
+1.0
+200
+TaskCanceledException
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Invoke-WebRequest -Uri "$u/json"]] | العنوان اللي هيتطلب، بالـ [[http://]] أو [[https://]]. ده اللي بيتملي لما تكتبه من غير اسم | أي طلب. اكتبه بالاسم في السكربتات عشان السطر الطويل يتقري |
+| [[Invoke-WebRequest -UseBasicParsing]] | في 5.1 من غيره [[Invoke-WebRequest]] بيستخدم محرك Internet Explorer عشان يحلل الـ HTML، وده ممكن يقع على أجهزة مفيهاش IE أو لسه مفتحتهوش. في 7 ملوش أي تأثير (موجود عشان السكربتات القديمة) | أي سكربت لازم يشتغل على 5.1 |
+| [[Invoke-WebRequest -Method Post]] | نوع الطلب: [[Get]] (الافتراضي) و [[Post]] و [[Put]] و [[Delete]]... | تبعت بيانات أو تمسح حاجة |
+| [[Invoke-WebRequest -Body '{"name":"api"}']] | المحتوى اللي بيتبعت مع الطلب، ومعاه [[-ContentType]] يقول نوعه. السيرفر رجّعه زي ما هو | POST أو PUT بـ JSON |
+| [[Invoke-WebRequest -Headers @{ 'X-Team' = 'core' }]] | headers زيادة مع الطلب | توكن API ([[Authorization]])، أو header بيطلبه السيرفر |
+| [[Invoke-WebRequest -WebSession $s]] | بيستخدم جلسة فيها الـ cookies من طلب قبله ([[-SessionVariable s]] عملها وقت [[/login]]). من غيرها [[/me]] قال [[none]] | مواقع بتدخلها مرة وبعدين تطلب صفحات بنفس الجلسة |
+| [[Invoke-WebRequest -SkipHttpErrorCheck]] | رد 500 مبقاش error فقريت [[StatusCode]] نفسه. PowerShell 7 بس | سكربت مراقبة بيكتب رقم الحالة أيًا كان |
+| [[Invoke-WebRequest -Form @{ ... }]] | فورم [[multipart]]: السيرفر استلم جزء [[name]] وجزء [[file]] فيه اسم الملف ومحتواه ([[hello]]). PowerShell 7 بس | رفع ملف لموقع أو API بيستقبل فورم، زي رفع صورة أو تقرير |
+| [[Invoke-WebRequest -HttpVersion 1.0]] | نسخة HTTP اللي الطلب بيتبعت بيها، والسيرفر هنا شاف [[1.0]]. PowerShell 7 بس | سيرفر قديم بيرفض نسخ أحدث، أو تجرب [[2.0]] مع سيرفر بيدعمها |
+| [[Invoke-WebRequest -SkipHeaderValidation]] | بيبعت الـ header زي ما هو حتى لو مش مكتوب حسب المعيار ([[If-Match]] من غير تنصيص اتقبل ورجع [[200]]). PowerShell 7 بس | API قديم مستني header بشكل غلط حسب المعيار |
+| [[Invoke-WebRequest -ConnectionTimeoutSeconds 1]] | أقصى وقت انتظار، و [[/slow]] وقع بـ [[TaskCanceledException]]. في 5.1 اسمه [[-TimeoutSec]] | سكربت مراقبة: سيرفر مبيردش لازم يتحسب واقع بسرعة بدل ما يعلّق السكربت |
+
 ## ملخص
 
 | السطر | بيعمل إيه | زي إيه في bash |
@@ -712,6 +907,8 @@ Invoke-WebRequest https://example.com -OutFile page.html
 | [[iwr URL -OutFile f]] | نزّل ملف | [[curl -o f URL]] |
 
 > في Windows PowerShell 5.1 كلمة [[curl]] لوحدها alias لـ [[Invoke-WebRequest]] (جربتها: [[(Get-Alias curl).Definition]] طلع [[Invoke-WebRequest]])، فلو عايز curl الحقيقي اكتب [[curl.exe]].
+
+---
 
 ## الخلاصة
 

@@ -2681,6 +2681,50 @@ RecordCount        : 34305
 
 ---
 
+## ٧. parameters تانية: لستة اللوجات، والأقدم الأول، وفلاتر XPath و XML، وملف .evtx
+
+كل ده قراية، ومعاه ملف [[.evtx]] بيتعمل في فولدر التجارب بس. الناتج أعداد وأسماء ثابتة عشان ميطلعش لوج الجهاز:
+
+~~~powershell
+(Get-WinEvent -ListLog Application, System | ForEach-Object { "$($_.LogName) $($_.IsEnabled)" }) -join ' | '
+@(Get-WinEvent -ListLog * -ErrorAction SilentlyContinue).Count -gt 100
+(Get-WinEvent -ListProvider 'Microsoft-Windows-Kernel-General').Name
+$new = Get-WinEvent -LogName System -MaxEvents 1
+$old = Get-WinEvent -LogName System -MaxEvents 1 -Oldest
+$old.TimeCreated -lt $new.TimeCreated
+$x = Get-WinEvent -LogName System -FilterXPath '*[System[(Level=1 or Level=2)]]' -MaxEvents 5 -ErrorAction SilentlyContinue
+@($x | Where-Object { $_.Level -notin 1, 2 }).Count
+$q = '<QueryList><Query Id="0" Path="System"><Select Path="System">*[System[Provider[@Name=''Microsoft-Windows-Kernel-General'']]]</Select></Query></QueryList>'
+(Get-WinEvent -FilterXml ([xml]$q) -MaxEvents 3 | Select-Object -ExpandProperty ProviderName -Unique)
+(Get-WinEvent -ComputerName localhost -LogName System -MaxEvents 1).LogName
+wevtutil epl System sys.evtx /q:"*[System[Provider[@Name='Microsoft-Windows-Kernel-General']]]"
+(Get-WinEvent -Path .\sys.evtx -MaxEvents 1).ProviderName
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور، ومن غير أدمن)
+Application True | System True
+True
+Microsoft-Windows-Kernel-General
+True
+0
+Microsoft-Windows-Kernel-General
+System
+Microsoft-Windows-Kernel-General
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-WinEvent -LogName System]] | اللوج اللي هتقرا منه: [[System]] و [[Application]] و [[Security]] (محتاج أدمن) أو أي لوج تاني بالاسم | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
+| [[Get-WinEvent -ListLog *]] | بدل الأحداث: لستة اللوجات نفسها وحالتها وحجمها. على ويندوز 11 فيه أكتر من 100 لوج | تعرف اسم اللوج بالظبط قبل ما تقرا منه، أو تشوف لوج متقفل ([[IsEnabled False]]) |
+| [[Get-WinEvent -ListProvider 'Microsoft-Windows-Kernel-General']] | معلومات عن البرنامج اللي بيكتب أحداث (الـ provider): بيكتب في أنهي لوجات وأرقام أحداثه معناها إيه | شفت [[ProviderName]] غريب في حدث وعايز تعرفه |
+| [[Get-WinEvent -Oldest]] | بيقرا من الأقدم للأحدث. الافتراضي العكس، فـ [[-MaxEvents 1]] لوحده بيجيب آخر حدث | تبص اللوج بيبدأ من إمتى، أو تقرا الأحداث بترتيب حصولها |
+| [[Get-WinEvent -FilterXPath '...']] | فلتر XPath (اللي في السطر السابع من الكود) بيتطبّق جوه خدمة اللوج نفسها قبل ما الأحداث توصلك، فأسرع بكتير من [[Where-Object]]. [[Level]] 1 = Critical و 2 = Error. الـ [[0]] معناها مفيش حدث رجع بمستوى تاني | تدوّر على الأخطاء بس في لوج فيه آلاف الأحداث |
+| [[Get-WinEvent -FilterXml ([xml]$q)]] | نفس الفلتر بشكل XML كامل ([[QueryList]])، وده الشكل اللي Event Viewer بيطلّعه من تبويب XML في «Filter Current Log» | عملت الفلتر في Event Viewer بالماوس وعايز تنقله لسكربت |
+| [[Get-WinEvent -ComputerName localhost]] | بيقرا لوج جهاز تاني على الشبكة (هنا الجهاز نفسه). محتاج صلاحيات على الجهاز التاني والـ firewall يسمح | تجمع أخطاء من أجهزة كتير من مكان واحد |
+| [[Get-WinEvent -Path .\sys.evtx]] | بيقرا ملف لوج متحفظ بدل اللوج الحي. الملف هنا اتعمل بـ [[wevtutil epl]] (export log) بفلتر | حد بعتلك لوج جهازه عشان تشوف المشكلة، أو تحفظ لوج قبل ما يتمسح |
+
+---
+
 ## الخلاصة
 
 | عايز | الفلتر |

@@ -893,6 +893,47 @@ Microsoft.PowerShell.Management
 
 ---
 
+## ١١. parameters الـ CIM: الخصائص اللي تجيبها، والـ namespace، وجهاز تاني
+
+~~~powershell
+(Get-CimInstance -ClassName Win32_OperatingSystem).Caption -like 'Microsoft Windows*'
+$p = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $PID" -Property Name, ProcessId
+"$($p.Name) $($null -eq $p.CommandLine)"
+$k = Get-CimInstance -ClassName Win32_Service -KeyOnly | Select-Object -First 1
+"$($null -ne $k.Name) $($null -eq $k.State)"
+@(Get-CimInstance -Query "SELECT Name FROM Win32_Service WHERE StartMode = 'Disabled'").Count -ge 0
+@(Get-CimInstance -Namespace root/StandardCimv2 -ClassName MSFT_NetAdapter).Count -ge 1
+try { Get-CimInstance -ClassName Win32_BIOS -ComputerName localhost -ErrorAction Stop | Out-Null; 'ok' } catch { $_.Exception.Message.Split("$__btn")[0] }
+$s = New-CimSession -ComputerName localhost -SessionOption (New-CimSessionOption -Protocol Dcom) -ErrorAction SilentlyContinue
+if ($s) { (Get-CimInstance -CimSession $s -ClassName Win32_OperatingSystem).CSName -ne $null; Remove-CimSession $s } else { 'no session' }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+True
+pwsh.exe True
+True True
+True
+True
+The client cannot connect to the destination specified in the request. Verify that the service on the destination is running and is accepting requests. Consult the logs and documentation for the WS-Management service running on the destination, most commonly IIS or WinRM. If the destination is the WinRM service, run the following command on the destination to analyze and configure the WinRM service: "winrm quickconfig".
+True
+~~~
+
+Windows PowerShell 5.1 نفس السطور (بس [[powershell.exe]] بدل [[pwsh.exe]]).
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-CimInstance -ClassName Win32_OperatingSystem]] | الـ class اللي هتقرا منه. ده اللي بيتملي في [[Get-CimInstance Win32_OperatingSystem]] | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
+| [[Get-CimInstance -Property Name, ProcessId]] | بيجيب الخصائص دي بس من WMI، والباقي بيرجع فاضي ([[CommandLine]] طلع [[$null]]). أسرع مع classes تقيلة | لما محتاج خاصيتين من class فيه 50، خصوصًا على جهاز بعيد |
+| [[Get-CimInstance -KeyOnly]] | المفاتيح بس (الخصائص اللي بتعرّف كل عنصر، زي [[Name]] في الخدمات)، والباقي فاضي ([[State]] طلع [[$null]]) | تجيب لستة أسماء بسرعة وبعدين تقرا التفاصيل لعنصر واحد |
+| [[Get-CimInstance -Query "SELECT ..."]] | استعلام WQL كامل بدل [[-ClassName]] و [[-Filter]] (شوف قسم WQL فوق) | شروط معقدة أو استعلام جاهز من مقال أو سكربت قديم |
+| [[Get-CimInstance -Namespace root/StandardCimv2]] | الـ namespace اللي فيه الـ class. الافتراضي [[root/cimv2]]، وكروت الشبكة الحديثة ([[MSFT_NetAdapter]]) في [[root/StandardCimv2]] | class مش لاقيه: [[Get-CimInstance -ClassName MSFT_NetAdapter]] من غير namespace طلع [[The specified Class does not exist.]] في 7.7 و [[Invalid class]] في 5.1، والسبب إنه في namespace تاني |
+| [[Get-CimInstance -ComputerName localhost]] | بيقرا من جهاز تاني عن طريق WinRM. حتى مع [[localhost]] الاسم ده بيعدّي على WinRM، وهو واقف على الجهاز ده، فطلع الخطأ اللي فوق | أجهزة شركة عليها WinRM شغال |
+| [[Get-CimInstance -CimSession $s]] | بيستخدم جلسة جاهزة. الجلسة هنا اتعملت بـ [[New-CimSession -SessionOption (New-CimSessionOption -Protocol Dcom)]]، و DCOM اشتغل مع إن WinRM واقف | استعلامات كتير على نفس الجهاز البعيد (جلسة واحدة أسرع من اتصال لكل أمر)، أو أجهزة قديمة مفيهاش WinRM |
+
+[[Remove-CimSession $s]] في الآخر بيقفل الجلسة. الجلسات المفتوحة بتفضل ماسكة اتصال لحد ما تقفلها أو تقفل PowerShell.
+
+---
+
 ## الخلاصة
 
 | عايز | الـ class | الخانات |
@@ -2356,6 +2397,63 @@ Half measures are as bad as nothing at all.
 |---|---|
 | [[Start-Job]] | حوالي 531 ملّي ثانية (بيفتح pwsh جديد) |
 | [[Start-ThreadJob]] | حوالي 44 ملّي ثانية |
+
+---
+
+## ٦. parameters الـ jobs: تبعت قيم، تشغّل ملف، تجهّز الجلسة، وتقرا من غير ما تمسح
+
+كل job بيشتغل في عملية PowerShell منفصلة، فمبيشوفش متغيراتك ولا دوالك ولا فولدرك. الـ parameters دي هي الطريقة اللي بتديله بيها اللي محتاجه:
+
+~~~powershell
+New-Item -ItemType Directory jobs | Out-Null
+'param($n) "file job got $n"' | Set-Content jobs\task.ps1
+$j1 = Start-Job -Name sq -ScriptBlock { param($a, $b) $a * $b } -ArgumentList 6, 7
+$j2 = Start-Job -FilePath jobs\task.ps1 -ArgumentList 5
+$j3 = Start-Job -ScriptBlock { "got: $input" } -InputObject 'report.csv'
+$j4 = Start-Job -InitializationScript { function Get-Greeting { 'hi from init' } } -ScriptBlock { Get-Greeting }
+$j5 = Start-Job -ScriptBlock { (Get-Location).Path | Split-Path -Leaf } -WorkingDirectory (Resolve-Path jobs).Path
+$j6 = Start-Job -ScriptBlock { $PSVersionTable.PSEdition } -PSVersion 5.1
+Wait-Job $j1, $j2, $j3, $j4, $j5, $j6 | Out-Null
+Receive-Job -Name sq -Keep
+Receive-Job -Job $j1
+@(Receive-Job -Job $j1).Count
+Receive-Job -Job $j2, $j3, $j4, $j5, $j6
+$j7 = Start-Job { Start-Sleep 1; 'done late' }
+Receive-Job -Job $j7 -Wait -AutoRemoveJob
+@(Get-Job -Id $j7.Id -ErrorAction SilentlyContinue).Count
+Get-Job | Remove-Job
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+42
+42
+0
+file job got 5
+got: report.csv
+hi from init
+jobs
+Desktop
+done late
+0
+~~~
+
+في Windows PowerShell 5.1 [[-WorkingDirectory]] مش موجود ([[A parameter cannot be found that matches parameter name 'WorkingDirectory'.]]) فالسطور اللي بعده وقعت. في 5.1 ابعت الفولدر كـ argument واعمل [[Set-Location]] كأول سطر جوه الـ scriptblock: [[$j5 = Start-Job -ScriptBlock { param($d) Set-Location $d; (Get-Location).Path | Split-Path -Leaf } -ArgumentList (Resolve-Path jobs).Path]]. شغّلت البلوك كله في 5.1 بالسطر ده بدل [[-WorkingDirectory]]، وطلّع نفس العشر سطور اللي فوق بالظبط، ومنهم [[jobs]] و [[Desktop]]. يعني [[-PSVersion 5.1]] موجود في 5.1 كمان واشتغل.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Start-Job -Name sq]] | اسم للـ job بدل رقم، فتقدر تقول [[Receive-Job -Name sq]] | أكتر من job شغالين وعايز تعرف مين مين |
+| [[Start-Job -ArgumentList 6, 7]] | قيم بتتبعت للـ [[param()]] اللي جوه الـ scriptblock بالترتيب. ده الطريق الوحيد تقريبًا تدي الـ job قيمة من متغيراتك (أو [[$using:]]) | دايمًا لما الـ job محتاج قيمة من برّه |
+| [[Start-Job -FilePath jobs\task.ps1]] | بيشغّل سكربت من ملف كـ job بدل scriptblock، ومعاه [[-ArgumentList]] للـ [[param()]] بتاعه | سكربت جاهز عايزه يشتغل في الخلفية |
+| [[Start-Job -InputObject 'report.csv']] | قيمة بتوصل للـ job في [[$input]] كأنها جاية من pipe | الـ scriptblock مكتوب يقرا من الـ pipe |
+| [[Start-Job -InitializationScript { ... }]] | كود بيتنفّذ في عملية الـ job **قبل** الـ scriptblock، زي تعريف دوال أو [[Import-Module]] | الـ job محتاج دالة أو موديول عندك، لأنه مش بيشوف دوال جلستك |
+| [[Start-Job -WorkingDirectory (Resolve-Path jobs).Path]] | الفولدر اللي الـ job هيبدأ فيه. اديله مسار كامل: لما اديته [[jobs]] نسبي وقع بـ [[Cannot find path 'jobs' because it does not exist.]] لأن الـ job بيبدأ في مكان تاني ويحسب منه. PowerShell 7 بس | الـ job هيقرا أو يكتب ملفات بمسارات نسبية |
+| [[Start-Job -PSVersion 5.1]] | في PowerShell 7 على ويندوز: بيشغّل الـ job في Windows PowerShell 5.1، فـ [[PSEdition]] طلع [[Desktop]] (7 بيقول [[Core]]) | أمر أو موديول شغال في 5.1 بس، وانت شغال في 7 |
+| [[Start-Job -Credential $cred]] | بيشغّل الـ job بيوزر تاني. من غيره الـ job بيشتغل باليوزر الحالي، ولو كتبت اسم يوزر بس بيسألك على الباسورد (من صفحة Start-Job في دليل Microsoft، متجربتش هنا لأنها محتاجة يوزر تاني على الجهاز) | مهمة لازم تشتغل بصلاحيات حساب خدمة أو أدمن |
+| [[Receive-Job -Keep]] | بيقرا النتيجة ويسيبها في الـ job. من غيره النتيجة بتتمسح بعد أول قراية: [[Receive-Job -Job $j1]] التانية لسه رجّعت [[42]] لأن الأولى كانت [[-Keep]]، والتالتة رجّعت ولا حاجة ([[0]]) | تبص على نتيجة job شغال وترجعله تاني |
+| [[Receive-Job -Job $j2, $j3]] | الـ job نفسه كـ object (أو أكتر من واحد). ده اللي بيحصل لما تعمل [[$j \| Receive-Job]] | معاك الـ object من [[Start-Job]] |
+| [[Receive-Job -Name sq]] | بيقرا نتيجة الـ job بالاسم اللي اديته في [[Start-Job -Name]] بدل الرقم أو الـ object | سكربت بيشغّل كذا job متسمية ([[backup]] و [[report]]) وبيقرا كل واحد باسمه |
+| [[Receive-Job -Wait]] | يستنى الـ job يخلص الأول وبعدين يقرا. من غيره بيرجّع اللي خلص لحد دلوقتي بس | سكربت محتاج النتيجة قبل ما يكمل |
+| [[Receive-Job -AutoRemoveJob]] | مع [[-Wait]]: يمسح الـ job بعد ما يقراه، فـ [[Get-Job -Id]] مبقاش لاقيه ([[0]]) | متسيبش jobs خلصانة متكومة في الجلسة |
 
 ---
 

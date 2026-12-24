@@ -2101,6 +2101,58 @@ The 'ModuleVersion' member is not valid in the module manifest file 'C:\Users\st
 
 ---
 
+## ٩. parameters الـ [[Import-Module]]: تختار إيه يتحمّل، وبأنهي نسخة، وباسم إيه
+
+موديول صغير في فولدر التجارب، فيه دالتين ونسخته [[1.2.0]]:
+
+~~~powershell
+New-Item -ItemType Directory LabTool | Out-Null
+'function Get-Status { "all good" }; function Get-Secret { "hidden" }' | Set-Content LabTool\LabTool.psm1
+New-ModuleManifest -Path LabTool\LabTool.psd1 -RootModule LabTool.psm1 -ModuleVersion 1.2.0 -FunctionsToExport Get-Status, Get-Secret
+$m = Import-Module -Name .\LabTool -PassThru
+"$($m.Name) $($m.Version)"
+Remove-Module LabTool
+Import-Module .\LabTool -Function Get-Status
+(Get-Command -Module LabTool).Name -join ', '
+Remove-Module LabTool
+Import-Module .\LabTool -Prefix Lab
+Get-LabStatus
+Remove-Module LabTool
+try { Import-Module .\LabTool -MinimumVersion 2.0 -ErrorAction Stop } catch { $_.FullyQualifiedErrorId }
+Import-Module -FullyQualifiedName @{ ModuleName = "$PWD\LabTool\LabTool.psd1"; ModuleVersion = '1.0' } -PassThru | ForEach-Object Version | ForEach-Object ToString
+Remove-Module LabTool
+$info = Get-Module -ListAvailable -Name .\LabTool
+Import-Module -ModuleInfo $info -PassThru | ForEach-Object Name
+Remove-Module LabTool
+$o = Import-Module .\LabTool -AsCustomObject
+$o.'Get-Status'.Invoke()
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+LabTool 1.2.0
+Get-Status
+all good
+Modules_ModuleWithVersionNotFound,Microsoft.PowerShell.Commands.ImportModuleCommand
+1.2.0
+LabTool
+all good
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Import-Module -Name .\LabTool]] | الموديول: اسم (يدوّر عليه في [[$env:PSModulePath]]) أو مسار فولدر أو ملف. ده اللي بيتملي في [[Import-Module LabTool]] | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
+| [[Import-Module -PassThru]] | [[Import-Module]] عادةً مبيرجّعش حاجة. ده بيرجّع الموديول اللي اتحمّل، فتقرا اسمه ونسخته | تكتب في اللوج «حمّلت LabTool 1.2.0» أو تتأكد من النسخة |
+| [[Import-Module -Function Get-Status]] | يحمّل الدوال دي بس من الموديول، فـ [[Get-Secret]] مدخلش الجلسة | موديول كبير وانت محتاج أمر واحد، أو اسم دالة فيه بيتعارض مع دالة عندك |
+| [[Import-Module -Prefix Lab]] | بيزوّد كلمة قبل الـ noun في كل أمر: [[Get-Status]] بقى [[Get-LabStatus]] | موديولين فيهم أوامر بنفس الاسم: كل واحد ببادئة |
+| [[Import-Module -MinimumVersion 2.0]] | يرفض أي نسخة أقدم من دي. الموديول 1.2.0 فطلع [[Modules_ModuleWithVersionNotFound]] | سكربت محتاج ميزة اتضافت في نسخة معيّنة: يقع بوضوح بدل ما يكمل ويقع في النص |
+| [[Import-Module -FullyQualifiedName @{ ModuleName = ...; ModuleVersion = '1.0' }]] | الاسم والنسخة في hashtable واحدة ([[ModuleVersion]] = أقل نسخة، و [[RequiredVersion]] = نسخة بالظبط، و [[MaximumVersion]]) | نفس الهدف، وبنفس الشكل اللي [[#Requires -Modules]] و [[RequiredModules]] في الـ manifest بيستخدموه |
+| [[Import-Module -ModuleInfo $info]] | بيحمّل موديول من object جاي من [[Get-Module -ListAvailable]] | تختار نسخة معيّنة من لستة النسخ المتسطبة بعد ما تفلترها |
+| [[Import-Module -AsCustomObject]] | بدل ما الدوال تدخل الجلسة، بترجع object كل دالة فيه method: [[$o.'Get-Status'.Invoke()]] | نادر: تستخدم موديول من غير ما يلمس أوامر الجلسة |
+| [[Import-Module -PSSession $s]] | بيجيب أوامر موديول متسطب على جهاز تاني عن طريق جلسة remoting، والأوامر بتتنفّذ هناك وانت بتكتبها هنا. ده اسمه implicit remoting، وهو نفس اللي [[Import-PSSession]] بيعمله (من صفحة Import-Module في دليل Microsoft، والـ remoting مش شغال على جهاز التجربة) | موديول متسطب على سيرفر بس، زي أدوات Active Directory |
+| [[Import-Module -CimSession $c]] | نفس الفكرة عن طريق جلسة CIM ([[New-CimSession]])، وبيشتغل كمان مع أجهزة الـ PowerShell remoting مش متفعّل عليها (من صفحة Import-Module في دليل Microsoft، متجربش هنا) | أوامر زي [[Get-NetAdapter]] لجهاز تاني |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -3565,6 +3617,32 @@ Get-Content dev-log.txt -Wait -Tail 20
 
 ---
 
+## ٦. [[Tee-Object]] بالتفصيل: زوّد على الملف، أو احفظ في متغير
+
+~~~powershell
+'run 1' | Tee-Object -FilePath run.log | Out-Null
+'run 2' | Tee-Object -FilePath run.log -Append | Out-Null
+Get-Content run.log
+$count = 1..5 | Tee-Object -Variable all | Measure-Object | ForEach-Object Count
+"$count items, saved: $($all -join ',')"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+run 1
+run 2
+5 items, saved: 1,2,3,4,5
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Tee-Object -FilePath run.log]] | الملف اللي نسخة من الناتج بتتكتب فيه، والناتج بيكمل في الـ pipe عادي. من غير [[-Append]] بيمسح الملف ويكتب من الأول | تشوف الناتج وتحفظه في نفس الوقت |
+| [[Tee-Object -Append]] | بيزوّد في آخر الملف بدل ما يمسحه، فـ [[run 1]] فضل و [[run 2]] اتزوّد تحته | لوج واحد بيتجمّع فيه كل مرة تشغّل السكربت |
+| [[Tee-Object -Variable all]] | بدل ملف: نسخة بتتحفظ في متغير اسمه [[all]] (من غير [[$]] في الاسم)، والناتج بيكمل لـ [[Measure-Object]] | محتاج العدد **و** العناصر نفسها من غير ما تشغّل الأمر مرتين |
+
+الـ [[Out-Null]] في أول سطرين بيرمي النسخة اللي كملت في الـ pipe عشان متطبعش، فاللي اتطبع هو محتوى الملف من [[Get-Content]].
+
+---
+
 ## الخلاصة
 
 | النسخة | الطريقة | الملف |
@@ -3876,6 +3954,51 @@ An error occurred stopping transcription: The host is not currently transcribing
 ~~~
 
 [[Stop-Transcript]] بيقفل الملف ويكتب الـ footer بتاعه، وبعدها السطر اتلاقى في [[t.log]]. لو ناديته ومفيش تسجيل شغّال بيرمي الخطأ اللي في آخر سطر، فلو السكربت ممكن يوصل للمكان ده من طريقين حطه في [[try]] أو في [[finally]] بـ [[-ErrorAction SilentlyContinue]].
+
+---
+
+## ٩. parameters الـ transcript: [[-Path]] و [[-Append]] و [[-NoClobber]] و [[-IncludeInvocationHeader]]
+
+~~~powershell
+Start-Transcript -Path run.log -IncludeInvocationHeader | Out-Null
+'first command'
+Get-Date -Date '2026-01-01' -Format 'yyyy'
+Stop-Transcript | Out-Null
+@(Select-String -Path run.log -Pattern '^Command start time:').Count
+try { Start-Transcript -Path run.log -NoClobber -ErrorAction Stop } catch { $_.FullyQualifiedErrorId }
+Start-Transcript -Path run.log -Append | Out-Null
+'second run'
+Stop-Transcript | Out-Null
+@(Select-String -Path run.log -Pattern 'first command|second run' | Where-Object { $_.Line -notmatch '^PS>' }).Count
+@(Select-String -Path run.log -Pattern '^Windows PowerShell transcript start|^PowerShell transcript start').Count
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+first command
+2026
+0
+NoClobber,Microsoft.PowerShell.Commands.StartTranscriptCommand
+second run
+2
+2
+~~~
+
+السطر التالت [[0]] مش غلطة: [[-IncludeInvocationHeader]] بيكتب هيدر قبل كل أمر **بتكتبه في الـ prompt**، مش قبل سطور سكربت. جربته في جلسة بتقرا الأوامر من برّه ([[pwsh -Command -]]) فكل أمر اتكتب قبله كده:
+
+~~~text جزء من الـ transcript · PowerShell 7.7
+**********************
+Command start time: 20261224031909
+**********************
+PS>Get-Date -Date "2026-01-01" -Format yyyy
+2026
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Start-Transcript -Path run.log]] | الملف اللي الجلسة هتتسجل فيه. من غيره بيعمل ملف باسم فيه التاريخ في Documents | دايمًا في السكربتات: اسم ومكان تعرفه |
+| [[Start-Transcript -Append]] | بيكمل في آخر الملف بدل ما يمسحه. الملف بقى فيه جلستين (هيدر [[transcript start]] اتكرر مرتين) | لوج واحد لكل تشغيلات المهمة |
+| [[Start-Transcript -NoClobber]] | يرفض يكتب فوق ملف موجود ويطلع [[NoClobber]] error | متخسرش transcript قديم بالغلط |
+| [[Start-Transcript -IncludeInvocationHeader]] | وقت بداية كل أمر في الجلسة التفاعلية، بالثانية | تراجع جلسة شغل على سيرفر: عملت إيه إمتى بالظبط |
 
 ---
 

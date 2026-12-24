@@ -1,71 +1,21 @@
-# منهج PowerShell (ps): 544 من 843 بند متغطي (64٪)
+# منهج PowerShell (ps): 839 من 839 بند متغطي (100٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
 | cmdlets | 241 | 241 | 0 | 0 | 121 |
-| parameters | 399 | 100 | 69 | 230 | 315 |
+| parameters | 395 | 395 | 0 | 0 | 319 |
 | مواضيع about_* | 112 | 112 | 0 | 0 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
-## parameters: ناقص 299
+## مستبعد بقرار يدوي
 
-- **Get-Help** ناقص: `Get-Help -Detailed` `Get-Help -Path` `Get-Help -ShowWindow`. مذكور من غير شرح: `Get-Help -Name` (1) `Get-Help -Parameter` (7)
-- **Get-Command** ناقص: `Get-Command -ArgumentList` `Get-Command -ExcludeModule` `Get-Command -ListImported` `Get-Command -ParameterType` `Get-Command -UseFuzzyMatching`. مذكور من غير شرح: `Get-Command -Name` (1)
-- **Get-Member** ناقص: `Get-Member -Force` `Get-Member -Name` `Get-Member -View`. مذكور من غير شرح: `Get-Member -InputObject` (1)
-- **Set-Location** ناقص: `Set-Location -LiteralPath` `Set-Location -PassThru` `Set-Location -Path` `Set-Location -StackName`
-- **Get-ChildItem** ناقص: `Get-ChildItem -Attributes` `Get-ChildItem -CodeSigningCert` `Get-ChildItem -LiteralPath`. مذكور من غير شرح: `Get-ChildItem -Depth` (2) `Get-ChildItem -Exclude` (3) `Get-ChildItem -Hidden` (1) `Get-ChildItem -Name` (7) `Get-ChildItem -Path` (4)
-- **Get-Item** ناقص: `Get-Item -Exclude` `Get-Item -Force` `Get-Item -LiteralPath`. مذكور من غير شرح: `Get-Item -Stream` (1)
-- **New-Item** ناقص: `New-Item -Name`
-- **Copy-Item** ناقص: `Copy-Item -Container` `Copy-Item -Filter` `Copy-Item -FromSession` `Copy-Item -Include` `Copy-Item -LiteralPath` `Copy-Item -PassThru` `Copy-Item -ToSession`. مذكور من غير شرح: `Copy-Item -Destination` (2) `Copy-Item -Exclude` (1) `Copy-Item -Force` (3) `Copy-Item -Path` (3)
-- **Move-Item** ناقص: `Move-Item -PassThru` `Move-Item -Path`
-- **Rename-Item** ناقص: `Rename-Item -PassThru` `Rename-Item -Path`
-- **Remove-Item** ناقص: `Remove-Item -Exclude` `Remove-Item -Path` `Remove-Item -Stream` `Remove-Item -Confirm`. مذكور من غير شرح: `Remove-Item -Include` (1) `Remove-Item -LiteralPath` (1)
-- **Test-Path** ناقص: `Test-Path -Exclude` `Test-Path -IsValid` `Test-Path -NewerThan` `Test-Path -OlderThan` `Test-Path -Path`. مذكور من غير شرح: `Test-Path -LiteralPath` (3)
-- **Join-Path** ناقص: `Join-Path -AdditionalChildPath` `Join-Path -ChildPath` `Join-Path -Extension` `Join-Path -Path` `Join-Path -Resolve`
-- **Split-Path** ناقص: `Split-Path -Extension` `Split-Path -IsAbsolute` `Split-Path -LeafBase` `Split-Path -Path` `Split-Path -Qualifier` `Split-Path -Resolve`. مذكور من غير شرح: `Split-Path -Parent` (2)
-- **Resolve-Path** ناقص: `Resolve-Path -Force` `Resolve-Path -LiteralPath` `Resolve-Path -Path` `Resolve-Path -RelativeBasePath`. مذكور من غير شرح: `Resolve-Path -Relative` (2)
-- **Get-Content** ناقص: `Get-Content -AsByteStream` `Get-Content -Delimiter` `Get-Content -Filter` `Get-Content -Path` `Get-Content -ReadCount` `Get-Content -Stream`. مذكور من غير شرح: `Get-Content -Encoding` (1) `Get-Content -TotalCount` (2)
-- **Set-Content** ناقص: `Set-Content -Filter` `Set-Content -Force` `Set-Content -Path`. مذكور من غير شرح: `Set-Content -NoNewline` (1) `Set-Content -Value` (1)
-- **Add-Content** ناقص: `Add-Content -Exclude` `Add-Content -Filter` `Add-Content -Force` `Add-Content -NoNewline` `Add-Content -PassThru` `Add-Content -Path` `Add-Content -Value`
-- **Out-File** ناقص: `Out-File -Append` `Out-File -FilePath` `Out-File -InputObject` `Out-File -NoClobber` `Out-File -Width`
-- **Select-String** ناقص: `Select-String -AllMatches` `Select-String -CaseSensitive` `Select-String -Encoding` `Select-String -Include` `Select-String -InputObject` `Select-String -List` `Select-String -NotMatch` `Select-String -Quiet` `Select-String -Raw`. مذكور من غير شرح: `Select-String -Context` (1)
-- **Where-Object** ناقص: `Where-Object -FilterScript` `Where-Object -Property` `Where-Object -Value`. مذكور من غير شرح: `Where-Object -Not` (1)
-- **Select-Object** ناقص: `Select-Object -CaseInsensitive` `Select-Object -Index` `Select-Object -Property` `Select-Object -Wait`. مذكور من غير شرح: `Select-Object -ExcludeProperty` (1)
-- **Sort-Object** ناقص: `Sort-Object -Bottom` `Sort-Object -Property` `Sort-Object -Stable`. مذكور من غير شرح: `Sort-Object -CaseSensitive` (2) `Sort-Object -Top` (1)
-- **Measure-Object** ناقص: `Measure-Object -AllStats` `Measure-Object -StandardDeviation`. مذكور من غير شرح: `Measure-Object -Average` (4) `Measure-Object -Character` (2) `Measure-Object -Line` (2) `Measure-Object -Maximum` (3) `Measure-Object -Minimum` (2) `Measure-Object -Word` (2)
-- **ForEach-Object** ناقص: `ForEach-Object -End` `ForEach-Object -MemberName`. مذكور من غير شرح: `ForEach-Object -Begin` (1) `ForEach-Object -Process` (1)
-- **Group-Object** ناقص: `Group-Object -Property`. مذكور من غير شرح: `Group-Object -AsHashTable` (2) `Group-Object -AsString` (2) `Group-Object -CaseSensitive` (1)
-- **Compare-Object** ناقص: `Compare-Object -ExcludeDifferent` `Compare-Object -IncludeEqual` `Compare-Object -SyncWindow`. مذكور من غير شرح: `Compare-Object -DifferenceObject` (1) `Compare-Object -ReferenceObject` (1)
-- **Format-Table** ناقص: `Format-Table -DisplayError` `Format-Table -GroupBy` `Format-Table -HideTableHeaders` `Format-Table -Property` `Format-Table -ShowError` `Format-Table -View` `Format-Table -Wrap`
-- **Tee-Object** ناقص: `Tee-Object -Append` `Tee-Object -Variable`. مذكور من غير شرح: `Tee-Object -FilePath` (1)
-- **Import-Csv** ناقص: `Import-Csv -Delimiter` `Import-Csv -Encoding` `Import-Csv -Header` `Import-Csv -Path` `Import-Csv -UseCulture`
-- **Export-Csv** ناقص: `Export-Csv -Force` `Export-Csv -IncludeTypeInformation` `Export-Csv -QuoteFields` `Export-Csv -UseCulture` `Export-Csv -UseQuotes`. مذكور من غير شرح: `Export-Csv -Append` (2) `Export-Csv -Encoding` (1) `Export-Csv -Path` (1)
-- **ConvertFrom-Json** ناقص: `ConvertFrom-Json -Depth` `ConvertFrom-Json -NoEnumerate`. مذكور من غير شرح: `ConvertFrom-Json -AsHashtable` (3)
-- **Get-Process** ناقص: `Get-Process -FileVersionInfo` `Get-Process -IncludeUserName` `Get-Process -Module`. مذكور من غير شرح: `Get-Process -Name` (1)
-- **Stop-Process** ناقص: `Stop-Process -InputObject` `Stop-Process -PassThru` `Stop-Process -Confirm`
-- **Start-Process** ناقص: `Start-Process -WorkingDirectory`. مذكور من غير شرح: `Start-Process -Environment` (1) `Start-Process -FilePath` (1) `Start-Process -NoNewWindow` (2) `Start-Process -RedirectStandardError` (1) `Start-Process -RedirectStandardOutput` (1)
-- **Get-Service** ناقص: `Get-Service -DependentServices` `Get-Service -Exclude` `Get-Service -RequiredServices`. مذكور من غير شرح: `Get-Service -DisplayName` (1)
-- **Invoke-RestMethod** ناقص: `Invoke-RestMethod -ConnectionTimeoutSeconds` `Invoke-RestMethod -Credential` `Invoke-RestMethod -FollowRelLink` `Invoke-RestMethod -Form` `Invoke-RestMethod -HttpVersion` `Invoke-RestMethod -MaximumFollowRelLink` `Invoke-RestMethod -MaximumRetryCount` `Invoke-RestMethod -OutFile` `Invoke-RestMethod -SkipCertificateCheck` `Invoke-RestMethod -SkipHeaderValidation` `Invoke-RestMethod -SkipHttpErrorCheck` `Invoke-RestMethod -StatusCodeVariable` `Invoke-RestMethod -UnixSocket`. مذكور من غير شرح: `Invoke-RestMethod -Headers` (1)
-- **Invoke-WebRequest** ناقص: `Invoke-WebRequest -Body` `Invoke-WebRequest -ConnectionTimeoutSeconds` `Invoke-WebRequest -Form` `Invoke-WebRequest -Headers` `Invoke-WebRequest -HttpVersion` `Invoke-WebRequest -SkipHeaderValidation` `Invoke-WebRequest -SkipHttpErrorCheck` `Invoke-WebRequest -UnixSocket` `Invoke-WebRequest -Uri` `Invoke-WebRequest -WebSession`. مذكور من غير شرح: `Invoke-WebRequest -Method` (1) `Invoke-WebRequest -UseBasicParsing` (1)
-- **Test-Connection** ناقص: `Test-Connection -BufferSize` `Test-Connection -Delay` `Test-Connection -Detailed` `Test-Connection -IPv4` `Test-Connection -MaxHops` `Test-Connection -TargetName` `Test-Connection -Traceroute`
-- **Start-Job** ناقص: `Start-Job -ArgumentList` `Start-Job -Credential` `Start-Job -FilePath` `Start-Job -InitializationScript` `Start-Job -InputObject` `Start-Job -PSVersion` `Start-Job -WorkingDirectory`. مذكور من غير شرح: `Start-Job -Name` (1)
-- **Receive-Job** ناقص: `Receive-Job -Job` `Receive-Job -Keep`. مذكور من غير شرح: `Receive-Job -AutoRemoveJob` (1) `Receive-Job -Name` (2) `Receive-Job -Wait` (1)
-- **Invoke-Command** ناقص: `Invoke-Command -ArgumentList` `Invoke-Command -AsJob` `Invoke-Command -FilePath` `Invoke-Command -HideComputerName` `Invoke-Command -HostName` `Invoke-Command -KeyFilePath` `Invoke-Command -Options` `Invoke-Command -SSHConnection`. مذكور من غير شرح: `Invoke-Command -Credential` (1)
-- **Get-WinEvent** ناقص: `Get-WinEvent -ComputerName` `Get-WinEvent -FilterXml` `Get-WinEvent -FilterXPath` `Get-WinEvent -ListLog` `Get-WinEvent -ListProvider` `Get-WinEvent -Oldest` `Get-WinEvent -Path`. مذكور من غير شرح: `Get-WinEvent -LogName` (4)
-- **Get-CimInstance** ناقص: `Get-CimInstance -CimSession` `Get-CimInstance -ClassName` `Get-CimInstance -ComputerName` `Get-CimInstance -KeyOnly` `Get-CimInstance -Namespace` `Get-CimInstance -Property` `Get-CimInstance -Query`
-- **Compress-Archive** ناقص: `Compress-Archive -CompressionLevel` `Compress-Archive -Update`. مذكور من غير شرح: `Compress-Archive -Force` (1)
-- **Get-FileHash** ناقص: `Get-FileHash -InputStream` `Get-FileHash -Path`
-- **Get-Date** ناقص: `Get-Date -AsUTC` `Get-Date -Date` `Get-Date -Day` `Get-Date -DisplayHint` `Get-Date -Month` `Get-Date -UFormat` `Get-Date -UnixTimeSeconds` `Get-Date -Year`
-- **Start-Transcript** ناقص: `Start-Transcript -IncludeInvocationHeader` `Start-Transcript -NoClobber`. مذكور من غير شرح: `Start-Transcript -Append` (1) `Start-Transcript -Path` (1)
-- **Import-Module** ناقص: `Import-Module -AsCustomObject` `Import-Module -CimSession` `Import-Module -FullyQualifiedName` `Import-Module -Function` `Import-Module -MinimumVersion` `Import-Module -ModuleInfo` `Import-Module -Name` `Import-Module -PassThru` `Import-Module -Prefix` `Import-Module -PSSession`
-- **Write-Host** ناقص: `Write-Host -BackgroundColor` `Write-Host -NoNewline` `Write-Host -Separator`
-- **Get-Random** ناقص: `Get-Random -Count` `Get-Random -InputObject` `Get-Random -Minimum` `Get-Random -Shuffle`. مذكور من غير شرح: `Get-Random -Maximum` (1) `Get-Random -SetSeed` (1)
-- **Set-ExecutionPolicy** ناقص: `Set-ExecutionPolicy -ExecutionPolicy`
-- **Get-Credential** ناقص: `Get-Credential -Credential`
-- **ConvertTo-Json** مذكور من غير شرح: `ConvertTo-Json -AsArray` (2) `ConvertTo-Json -Compress` (4)
+- `Get-Help -Path` (parameters): مساعدة خاصة بـ provider. جربته في 7.7 و 5.1: Get-Help Get-ChildItem -Path Cert: طلع نفس الناتج بالظبط من غيره (1413 حرف في 7.7 و 1491 في 5.1) ومفيهوش CodeSigningCert. مش هتفرق مع دارس.
+- `Get-Help -ShowWindow` (parameters): بيفتح نافذة GUI منفصلة فيها نفس المساعدة اللي بتطلع في الترمنال. -Online (صفحة Microsoft Learn) بيغطي نفس الاحتياج وأحدث.
+- `Invoke-RestMethod -UnixSocket` (parameters): بيكلم سيرفر على Unix domain socket بدل TCP (زي Docker Engine على لينكس عن طريق /var/run/docker.sock). نادر في شغل ويندوز اليومي، ولو احتجته: docker CLI بيعمل نفس الشغل.
+- `Invoke-WebRequest -UnixSocket` (parameters): نفس سبب Invoke-RestMethod -UnixSocket: سيرفرات على Unix domain socket زي Docker Engine على لينكس، نادر لدارس ويندوز.
 
 ## مستبعد أوتوماتيك (من حالة المرجع)
 
@@ -165,7 +115,7 @@
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter ExpiringInDays.** (1): `Get-Item -ExpiringInDays`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter Filter.** (1): `Get-Item -Filter`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter Include.** (1): `Get-Item -Include`
-- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter Path.** (1): `Get-Item -Path`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter Path.** (1): `Get-Item -Path`✓
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter SSLServerAuthentication.** (1): `Get-Item -SSLServerAuthentication`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter ApplicationName.** (1): `New-Item -ApplicationName`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter Authentication.** (1): `New-Item -Authentication`
@@ -450,7 +400,7 @@
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter UseWindowsPowerShell.** (1): `Import-Module -UseWindowsPowerShell`✓
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter Variable.** (1): `Import-Module -Variable`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Write-Host -Parameter Object.** (1): `Write-Host -Object`
-- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-ExecutionPolicy -Parameter Force.** (1): `Set-ExecutionPolicy -Force`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-ExecutionPolicy -Parameter Force.** (1): `Set-ExecutionPolicy -Force`✓
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Set-ExecutionPolicy -Parameter Confirm.** (1): `Set-ExecutionPolicy -Confirm`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Set-ExecutionPolicy -Parameter WhatIf.** (1): `Set-ExecutionPolicy -WhatIf`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Credential -Parameter Title.** (1): `Get-Credential -Title`
