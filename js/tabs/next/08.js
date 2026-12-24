@@ -949,7 +949,10 @@ if (res.ok) router.refresh();`,
           },
           teach: R`## المعمل
 
-مشروع جديد من [[create-next-app]] (TypeScript، ومن غير فولدر [[src]]). كل المسارات تحت من جذر المشروع. امسح [[app/page.tsx]] الجاهزة، عشان الرئيسية بتاعتنا هتبقى جوه [[(site)]].
+مشروع جديد من [[create-next-app]] (TypeScript، ومن غير فولدر [[src]]). كل المسارات تحت من جذر المشروع. وقبل أي كود، حاجتين:
+
+- امسح [[app/page.tsx]] الجاهزة، عشان الرئيسية بتاعتنا هتبقى جوه [[(site)]].
+- من [[next.config.ts]] شيل سطرين [[cacheComponents]] و [[partialPrefetching]]. المشروع الجديد في 16.5 بييجي بيهم، والمعمل ده على النظام اللي من غيرهم. لو سيبتهم، الـ build بيقف: [[Route segment config "dynamic" is not compatible with nextConfig.cacheComponents]] (شوف درس «الكاش من 14 لـ 16»).
 
 الداتابيز هنا ملف [[db.json]] في فولدر المشروع، عشان متحتاجش تسطّب حاجة:
 
