@@ -295,7 +295,7 @@ beruflich | في العمل، مهنيًا | m: Was machst du beruflich? | ما�
 [[studieren]] للجامعة فقط. أما المدرسة أو الدورة: [[lernen]] ([[Ich lerne Deutsch]]، [[Mein Sohn geht zur Schule]]). وهذا فخ للمتعلم العربي لأن «أدرس» عندنا تُقال للحالتين.
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
-? Ich ___ Deutsch an der Volkshochschule. || أدرس الألمانية في المدرسة الشعبية لتعليم الكبار.
+? Ich ___ Deutsch an der Volkshochschule. || أدرس الألمانية في مركز تعليم الكبار.
 - studiere
 - lerne *
 - arbeite
@@ -391,7 +391,7 @@ Mona arbeitet als Lehrerin in einer Schule. || (٦) تعمل منى معلّمة
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الخطأ) (١) [[Ich bin eine Ärztin.]] (٢) [[Sie ist Verkäufer.]] (٣) [[Er arbeitet in Siemens.]] (٤) [[Ich studiere Deutsch in der Volkshochschule.]] (٥) [[Was bist du Beruf?]]`,
               done: R`الخمس صحيحة وتعرف السبب`,
               sol: R`~~~de
-Ich bin Ärztin. || (١) أنا طبيبة.
+f: Ich bin Ärztin. || (١) أنا طبيبة.
 Sie ist Verkäuferin. || (٢) هي بائعة.
 Er arbeitet bei Siemens. || (٣) هو يعمل في شركة سيمنز.
 Ich lerne Deutsch in der Volkshochschule. || (٤) أتعلم الألمانية في مركز تعليم الكبار.
@@ -1363,7 +1363,7 @@ f: Was willst du werden?
             { lvl: 'سريع', t: R`**Ergänzen Sie: wollen oder werden.** (صرّف الفعل) (١) Ich ___ (wollen) Ärztin werden. (٢) ___ (wollen) du mitkommen? (٣) Er ___ (werden) bald Vater. (٤) Du ___ (werden) sicher eine gute Lehrerin. (٥) Wir ___ (wollen) in Köln wohnen. (٦) Es ___ (werden) kalt.`,
               done: R`الست صحيحة، و [[will]] و [[wird]] و [[wirst]]`,
               sol: R`~~~de
-Ich will Ärztin werden. || (١) أريد أن أصبح طبيبة.
+f: Ich will Ärztin werden. || (١) أريد أن أصبح طبيبة.
 Willst du mitkommen? || (٢) هل تريد أن تأتي معنا؟
 Er wird bald Vater. || (٣) سيصبح أبًا قريبًا.
 Du wirst sicher eine gute Lehrerin. || (٤) ستصبحين بالتأكيد معلّمة جيدة.
@@ -1922,12 +1922,12 @@ Lieber Jonas, … Viele Grüße || (٣) عزيزي يوناس، … مع أطي�
             { lvl: 'تطبيق', t: R`**Schreiben Teil 2.** (تدريب آخر) [[Ihr Kind ist krank. Sie können heute nicht zum Deutschkurs kommen. Schreiben Sie Ihrer Lehrerin, Frau Wolf.]] النقاط: لماذا لن تأتي؟ متى ستأتي مرة أخرى؟ اطلب الواجب.`,
               done: R`نحو ٣٠ كلمة، والنقاط الثلاث، وتحية وختام مناسبان، وطلب الواجب بـ [[Können Sie …?]] أو [[Bitte …]]`,
               sol: R`~~~de
-Liebe Frau Wolf, || عزيزتي السيدة ڤولف،
-leider kann ich heute nicht zum Kurs kommen. Mein Sohn ist krank. || للأسف لا أستطيع أن آتي إلى الدورة اليوم. ابني مريض.
-Am Donnerstag komme ich wieder. || سأعود يوم الخميس.
-Können Sie mir bitte die Hausaufgaben per E-Mail schicken? || هل يمكنكِ من فضلكِ أن ترسلي لي الواجبات بالبريد الإلكتروني؟
-Viele Grüße || مع أطيب التحيات
-Mona Adel || منى عادل
+f: Liebe Frau Wolf, || عزيزتي السيدة ڤولف،
+f: leider kann ich heute nicht zum Kurs kommen. Mein Sohn ist krank. || للأسف لا أستطيع أن آتي إلى الدورة اليوم. ابني مريض.
+f: Am Donnerstag komme ich wieder. || سأعود يوم الخميس.
+f: Können Sie mir bitte die Hausaufgaben per E-Mail schicken? || هل يمكنكِ من فضلكِ أن ترسلي لي الواجبات بالبريد الإلكتروني؟
+f: Viele Grüße || مع أطيب التحيات
+f: Mona Adel || منى عادل
 ~~~
 
 هذا نموذج للإجابة.
