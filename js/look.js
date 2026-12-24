@@ -233,7 +233,8 @@ async function xView(id){
   d.innerHTML = '<div class="x-vh"><div><h2>'+esc(xDig(xBare(f.p.t)))+'</h2><p>'+esc(tabName(s[1]))+'، وحدة <button type="button" data-xunit="'+s[1]+'/'+ui+'" data-xproj="'+esc(s[3])+'">'+esc(xUnitName(DATA[s[1]][ui].t))+'</button></p></div>'+
     '<div class="x-seg" role="group" aria-label="عرض الشاشة"><button type="button" class="on" data-xw="">'+xIcon('desk', 18)+' كمبيوتر</button><button type="button" data-xw="390">'+xIcon('phone', 18)+' موبايل</button></div>'+
     '<button type="button" class="x-ib" data-xclose aria-label="اقفل">'+xIcon('x', 22)+'</button></div><div class="x-vb"><iframe title="'+esc(xBare(f.p.t))+'" sandbox="allow-scripts allow-forms"></iframe></div>';
-  d.querySelector('iframe').srcdoc = liveFrame(page.code);
+  const fr = d.querySelector('iframe');
+  if (page.rx){ fr.className = 'rx'; fr.rxCfg = page.rx; fr.srcdoc = RX_STUB; } else fr.srcdoc = liveFrame(page.code);
   d.showModal();
 }
 

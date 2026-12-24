@@ -97,10 +97,17 @@ function loadRaw(fileMap, read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'
   return out;
 }
 
+// the raw categories of one tab (its units with their projects)
+function loadCats(tab){
+  const out = [], ctx = vm.createContext({ R: String.raw, TAB: (k, d) => out.push(...d.categories), MORE: (k, cats) => out.push(...cats) });
+  for (const f of tabFiles()[tab] || []) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, {filename: f});
+  return out;
+}
+
 // fingerprint of everything a reader sees in a lesson, so a later edit shows the review is out of date
 function lessonHash(item){
   const norm = v => Array.isArray(v) ? v.map(norm) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => (o[k] = norm(v[k]), o), {}) : v;
   return crypto.createHash('sha1').update(JSON.stringify(norm(item))).digest('hex').slice(0, 12);
 }
 
-module.exports = { ROOT, tabFiles, matchEnd, arrayElements, lessonsIn, loadRaw, lessonHash };
+module.exports = { ROOT, tabFiles, matchEnd, arrayElements, lessonsIn, loadRaw, loadCats, lessonHash };

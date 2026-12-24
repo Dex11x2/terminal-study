@@ -8,7 +8,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 // the single file has no manifest, icons or service worker next to it, so drop those links
 // it has no js/sql-worker.js or vendor/pglite either: SQL exercises there say they need the hosted site or the installed app,
-// while JS exercises run from a blob Worker and work in the single file too
+// while JS exercises run from a blob Worker and work in the single file too. The live React boxes need vendor/react: their frame says so (rxPayload in js/react-live.js)
 html = html.replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\n?/g, '');
 
 // the fonts the stylesheets point at (url(../fonts/x.woff2)) go inside the CSS as data: addresses, since the single file has no fonts/ folder next to it;
