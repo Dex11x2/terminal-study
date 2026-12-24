@@ -8375,9 +8375,9 @@
   "on": "Ubuntu 24.04 Docker + Git Bash 2.56 UCRT64 + pwsh 7 / PS 5.1 (Get-FileHash)"
  },
  "files|الامتداد بيكدب": {
-  "hash": "30806702f2ee",
-  "date": "2026-10-07",
-  "on": "ubuntu-24.04 (docker, ls / cat -A / ls -b / file) + Windows pwsh"
+  "hash": "3ff13bc7004b",
+  "date": "2026-12-24",
+  "on": "node 24 + file 5.48, windows (new drills)"
  },
  "files|المحرر": {
   "hash": "5aad895a5f5a",
