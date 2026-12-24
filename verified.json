@@ -2060,9 +2060,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|cron للسكربت": {
-  "hash": "366af1d0212c",
+  "hash": "cec73d61789a",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run | wording or box marks edited after, 24 Dec 2026"
  },
  "bash|curl": {
   "hash": "3e59213419ed",
@@ -2145,9 +2145,9 @@
   "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|exit 0 و 1 و 2": {
-  "hash": "cd1027ede6f5",
+  "hash": "5e4641cfed95",
   "date": "2026-12-24",
-  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali) | wording or box marks edited after, 24 Dec 2026"
  },
  "bash|export و env": {
   "hash": "b8f43a096ea2",
@@ -2340,9 +2340,9 @@
   "on": "docker ubuntu:24.04 (bl-sd4, GNU Make 4.3, mawk 1.3.4, fake docker in PATH, small Python API on 8080), user sara; every teach output fence rerun from one run"
  },
  "bash|make VAR=value": {
-  "hash": "403814a2666c",
+  "hash": "7d109d934701",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bl-sd4, GNU Make 4.3, mawk 1.3.4, fake docker in PATH, small Python API on 8080), user sara; every teach output fence rerun from one run"
+  "on": "docker ubuntu:24.04 (bl-sd4, GNU Make 4.3, mawk 1.3.4, fake docker in PATH, small Python API on 8080), user sara; every teach output fence rerun from one run | wording or box marks edited after, 24 Dec 2026"
  },
  "bash|make help": {
   "hash": "106626d0e824",
@@ -4420,9 +4420,9 @@
   "on": "Chrome 157 headless on Windows 11 (computed values, sampled animations, screenshots); docs: W3C WAI, MDN, Google Search Central, assistive technology behaviour, other browsers"
  },
  "css|SVG": {
-  "hash": "1b912853e5b0",
+  "hash": "94a26c58979a",
   "date": "2026-12-24",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px | 2026-12-24: new drill (text in an RTL page) measured in Chrome 159 headless"
  },
  "css|Tailwind v4": {
   "hash": "ba835d903858",
@@ -4540,9 +4540,9 @@
   "on": "Chrome 157 headless on Windows 11 (DevTools Protocol, local Node server); docs: other browsers, screen readers, mobile keyboards, licensing"
  },
  "css|cascade": {
-  "hash": "d5be0901a03b",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود؛ حلول تمارين اتضاف لها عرض حي (view من ملفات الحل أو live للحتة) ٢٠ نوفمبر من غير تغيير في الكود"
+  "hash": "228b550ed6d4",
+  "date": "2026-12-24",
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود؛ حلول تمارين اتضاف لها عرض حي (view من ملفات الحل أو live للحتة) ٢٠ نوفمبر من غير تغيير في الكود | 2026-12-24: new drill (faded badge) measured in Chrome 159 headless"
  },
  "css|clamp()": {
   "hash": "f1f0695fd235",
@@ -4820,9 +4820,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود؛ صفحة تجربة اتضافت تحت حل تمرين CSS ٢٠ نوفمبر من غير تغيير في الحل"
  },
  "css|lang و dir": {
-  "hash": "a5f6db1edca0",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
+  "hash": "e9e5e927dc00",
+  "date": "2026-12-24",
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود | 2026-12-24: new drill (bdi on two lines, bdi in flex) measured in Chrome 159 headless"
  },
  "css|layout thrashing": {
   "hash": "b6f50cbec8a3",
@@ -5280,9 +5280,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس"
  },
  "css|جدول responsive": {
-  "hash": "87fcbe602b22",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
+  "hash": "ec85d85fe484",
+  "date": "2026-12-24",
+  "on": "new drill measured in Chrome headless at 390px"
  },
  "css|داشبورد ١: الـ shell والـ sidebar والأرقام": {
   "hash": "6c11bca7bda7",
@@ -5378,6 +5378,11 @@
   "hash": "2e0a69ec7a9c",
   "date": "2026-12-24",
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
+ },
+ "css|مكتوب ومش بيتطبّق: اقرا out.css": {
+  "hash": "6761dfadfc9c",
+  "date": "2026-12-24",
+  "on": "independent review: Tailwind CLI on Windows 11 and headless Chrome at 390 and 900px; all drills"
  },
  "css|ملخص الأخطاء": {
   "hash": "1df2755ed4a3",
@@ -5695,9 +5700,9 @@
   "on": "PocketBase 0.40.4 in Docker (alpine:3.20) on Windows host, Node 24, SDK 0.26.2; realtime SDK subscribe: docs"
  },
  "data|policies و auth.uid()": {
-  "hash": "2cf8f80c1acb",
-  "date": "2026-10-07",
-  "on": "postgres:18 Docker with hand-made Supabase roles/auth.uid()"
+  "hash": "f3787e7c52b8",
+  "date": "2026-12-24",
+  "on": "independent review: the WITH CHECK statements only, on postgres:18 in docker"
  },
  "data|populate": {
   "hash": "a6394dc969f5",
@@ -5778,6 +5783,16 @@
   "hash": "468e0b044be9",
   "date": "2026-11-05",
   "on": "PocketBase 0.40.4 in Docker (alpine:3.20) on Windows host, Node 24, SDK 0.26.2; realtime SDK subscribe: docs"
+ },
+ "data|حفظ تقدّم كل مستخدم: الجدول والدمج": {
+  "hash": "f4101dd55abe",
+  "date": "2026-12-24",
+  "on": "independent review: PGlite, node --test, local compose stack for rest.sh and race.sh, schema load from bash, pwsh 7 and PowerShell 5.1"
+ },
+ "data|دخول بـ Google من صفحة static": {
+  "hash": "e5afb4288fd0",
+  "date": "2026-12-24",
+  "on": "independent review: local compose stack (Postgres, GoTrue, PostgREST, fake provider) and headless Chrome; Google itself from docs"
  },
  "data|دفتر الأرصدة (ledger)": {
   "hash": "52ccf85d613f",
@@ -8399,6 +8414,11 @@
   "date": "2026-10-07",
   "on": "ubuntu-24.04 (docker) + windows pwsh 7.6/powershell 5.1 (Get-ChildItem -Force)"
  },
+ "files|جهّز فيديو العميل للموقع بـ ffmpeg": {
+  "hash": "0932c9410cbb",
+  "date": "2026-12-24",
+  "on": "independent review: ffmpeg 9.0.2 on Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) and ffmpeg 6.1 in Ubuntu 24.04 docker; all drills"
+ },
  "files|قراءة XML": {
   "hash": "7364336845fb",
   "date": "2026-10-07",
@@ -8863,6 +8883,11 @@
   "hash": "be870ba9e867",
   "date": "2026-10-27",
   "on": "zizmor 1.31.1 (pip in python:3.13-slim), --offline/--min-severity/--format sarif/--fix"
+ },
+ "gha|أول أحمر بعد آخر أخضر": {
+  "hash": "f503d1a7f9cf",
+  "date": "2026-12-24",
+  "on": "Windows: Node 24, gh 2.103.2 on public repos (read only), Git Bash, pwsh 7, PowerShell 5.1, Chrome 159 at 400 and 1280; docs: rulesets, e-mail notices, NTSTATUS names; the runner fault itself was not reproduced | gh api job logs run on a public repo | name changed only | wording or box marks edited after, 24 Dec 2026"
  },
  "gha|الأمان": {
   "hash": "014c5b7ab566",
@@ -9558,6 +9583,11 @@
   "hash": "36734c4cda90",
   "date": "2026-12-20",
   "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
+ },
+ "git|«اتغيّر بعد المراجعة»: لاقي النسخة اللي اتراجعت": {
+  "hash": "39d3cf3bb53b",
+  "date": "2026-12-24",
+  "on": "independent review: Git Bash on Windows 11 with an isolated git config; whole lesson, all drills, version on another branch"
  },
  "git|أداة من GitHub Releases بـ checksum": {
   "hash": "6205bc865c42",
@@ -11904,10 +11934,20 @@
   "date": "2026-11-21",
   "on": "Chrome 158 via Playwright on local node:http servers, Node 24.22, axe for the projects"
  },
+ "js|الكلمة اللي دوست عليها: caretPositionFromPoint": {
+  "hash": "a34412fb7d64",
+  "date": "2026-12-24",
+  "on": "independent review: headless Chrome with real taps; all drills"
+ },
  "js|المتغيرات والأنواع والعمليات": {
   "hash": "9563787faef7",
   "date": "2026-11-21",
   "on": "Windows, Node 24.22 (sols re-run), Chrome 157 for the prompt projects, node inspect for the debugger drills"
+ },
+ "js|برنامج تنزيل بيخطف الصوت": {
+  "hash": "4bf5b209c330",
+  "date": "2026-12-24",
+  "on": "Windows: Node 24, Chrome 159 with real clicks over CDP (sec-fetch-dest, race, CSP, revoke); cache tests also on node:24-alpine; docs: Safari gesture rule; no download manager in the lab | wording or box marks edited after, 24 Dec 2026"
  },
  "js|تختار dependency وتفحصها: npm view و audit": {
   "hash": "9d47294b21a4",
@@ -12650,9 +12690,9 @@
   "on": "win11 Git Bash + docker mongo:8; docs: ssh/scp/Atlas"
  },
  "net|IP": {
-  "hash": "591d2cfaf802",
+  "hash": "d7509d3d04e2",
   "date": "2026-12-24",
-  "on": "docs: تغيير أسماء بس (اسم الـ VPN الحقيقي بقى DemoVPN، والكارت tun0، والعناوين 10.66.0.x). مااتعادش التشغيل؛ المراجعة الأصلية للسلوك سارية | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
+  "on": "docs: تغيير أسماء بس (اسم الـ VPN الحقيقي بقى DemoVPN، والكارت tun0، والعناوين 10.66.0.x). مااتعادش التشغيل؛ المراجعة الأصلية للسلوك سارية | 2026-12-24: since that run only invented names/values or display text, commands unchanged | wording or box marks edited after, 24 Dec 2026"
  },
  "net|MTU والـ black hole": {
   "hash": "1f9688dffe3b",
@@ -12885,7 +12925,7 @@
   "on": "Windows 11, Next.js 16.4.0 next start + curl (forged/expired/alg-none tokens)"
  },
  "next|Import traces في next build": {
-  "hash": "a5c20d090142",
+  "hash": "ac32b92d6041",
   "date": "2026-12-24",
   "on": "Next 16.5.3 (Turbopack) و React 19.3 و TypeScript 5.9 من create-next-app على ويندوز 11: الخطأ والتصليح والبديل والتمارين (٢٤ ديسمبر)"
  },
@@ -12980,9 +13020,9 @@
   "on": "Windows 11, Next 16.4 dev + build/start + Chrome + curl (500/404, digest)"
  },
  "next|export زيادة في page.tsx": {
-  "hash": "f32076b8759f",
+  "hash": "957ecf3d65b1",
   "date": "2026-12-24",
-  "on": "Next 16.5.3 (Turbopack و webpack) مع TypeScript 5.9 و 7.1، و Next 15.5.31 مع 5.9، على ويندوز 11، بكل التمارين (٢٤ ديسمبر)"
+  "on": "Next 16.5.3 (Turbopack و webpack) مع TypeScript 5.9 على ويندوز 11، بكل التمارين؛ وخطأ webpack بس على TypeScript 7.1 وعلى Next 15.5.31 (٢٤ ديسمبر)"
  },
  "next|generateMetadata": {
   "hash": "1291254d323e",
@@ -13193,6 +13233,16 @@
   "hash": "3a925cc506cd",
   "date": "2026-12-24",
   "on": "Windows 11, Next 16.4.0: npm run build, npm start -- -p, output export + serve; docs: pm2, vercel | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
+ },
+ "next|كلاس بيختفي وعنوان بيتأخر: data-in": {
+  "hash": "600e232d6285",
+  "date": "2026-12-24",
+  "on": "independent review: Next.js app on Windows 11 and headless Chrome; all drills"
+ },
+ "next|لغتين من غير مكتبة: app/[lang]": {
+  "hash": "819de8fb6021",
+  "date": "2026-12-24",
+  "on": "independent review: Next.js app on Windows 11 (Git Bash, pwsh 7, PowerShell 5.1), curl and headless Chrome; all drills"
  },
  "nginx|Caddy": {
   "hash": "fc9f85060328",
@@ -13749,6 +13799,11 @@
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
+ "node|افحص القارئ بأرقام الوثيقة نفسها": {
+  "hash": "8a353e5bd769",
+  "date": "2026-12-24",
+  "on": "Windows: Node 24, Chrome 159 print-to-pdf, Poppler 25.12 in alpine, Xpdf 4.06 from Git for Windows; docs: Linux google-chrome and apt forms | wording or box marks edited after, 24 Dec 2026"
+ },
  "node|اقرا خطأ npm": {
   "hash": "0f102b7227e0",
   "date": "2026-11-03",
@@ -13799,6 +13854,11 @@
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
+ "node|تعديل مئات السطور بسكربت: list ثم apply": {
+  "hash": "150323b2e94e",
+  "date": "2026-12-24",
+  "on": "independent review: node 24 and git in Git Bash on Windows 11; whole lesson and all drills"
+ },
  "node|توافق Bun مع Node": {
   "hash": "5134fda05d4f",
   "date": "2026-11-03",
@@ -13810,9 +13870,9 @@
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
  "node|رفع ملف من غير مكتبة": {
-  "hash": "e8cc8bda4b87",
-  "date": "2026-12-09",
-  "on": "windows node 24.22.1 + docker node:22-slim (ci x10, final.mjs x2)"
+  "hash": "d8aa7e1b676d",
+  "date": "2026-12-24",
+  "on": "windows node 24.22.1 + docker node:22-slim (ci x10, final.mjs x2) | 2026-12-24: new drill compare.mjs run on Windows Node 24.22.1 and node:22/24-alpine"
  },
  "node|سكربت Node كأداة": {
   "hash": "eee945d7590d",
@@ -13878,6 +13938,11 @@
   "hash": "e16ffc9ca8f3",
   "date": "2026-12-24",
   "on": "node:24-alpine, node-24 on windows"
+ },
+ "node|هات القايمة من مصدرها مش من دماغك": {
+  "hash": "1a6984e83204",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.22.1, curl in Git Bash; live BCD 8.1.14, MDN index.json, GitHub trees API; GitHub rate limit from docs | section.mjs and the # anchors run live too | curl.exe -sfL (ok and 404) also in pwsh 7 and Windows PowerShell 5.1; all printed outputs re-run and compared | wording or box marks edited after, 24 Dec 2026"
  },
  "os|%localappdata%": {
   "hash": "4bdefc3b131d",
@@ -14190,9 +14255,9 @@
   "on": "docker node:22-slim + prisma@7 (7.10.0) + postgres:16"
  },
  "pg|Row Level Security": {
-  "hash": "0b6b8278f089",
-  "date": "2026-10-06",
-  "on": "docker postgres:16 (16.15) simulated Supabase roles; docs: supabase-js"
+  "hash": "b020fda912fd",
+  "date": "2026-12-24",
+  "on": "docker postgres:16 (16.15) simulated Supabase roles; docs: supabase-js; missing WITH CHECK re-run on postgres:18"
  },
  "pg|Supabase CLI": {
   "hash": "cd3a552e1e5b",
@@ -17014,6 +17079,11 @@
   "date": "2026-11-03",
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
+ "python|الكلمات الجديدة في نص: مرشحين مش إجابة": {
+  "hash": "15086fde770a",
+  "date": "2026-12-24",
+  "on": "spaCy 3.8.21 with en_core_web_sm 3.8.0 in python:3.12-slim (Docker on Windows, Git Bash and pwsh); ci script run in the same image | wording or box marks edited after, 24 Dec 2026"
+ },
  "python|مسار ويندوز في string عادي": {
   "hash": "ef7f73ed5573",
   "date": "2026-12-23",
@@ -17248,6 +17318,11 @@
   "hash": "3668aa47a205",
   "date": "2026-12-24",
   "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
+ },
+ "quality|الـ transition واقفة في المتصفح الآلي": {
+  "hash": "7dd4cbae5e91",
+  "date": "2026-12-24",
+  "on": "independent review: headless Chrome and Playwright on Windows 11"
  },
  "quality|ترتيب الفحص في CI": {
   "hash": "ea64003ffef9",
@@ -18488,6 +18563,11 @@
   "hash": "cecce18cd0e6",
   "date": "2026-10-06",
   "on": "docker ubuntu-24.04 curl vs nginx lab + win11 curl.exe; docs: securityheaders.com"
+ },
+ "sec|معرّفات جهازك في ملف منشور": {
+  "hash": "0af199ea2798",
+  "date": "2026-12-24",
+  "on": "independent review: Ubuntu in docker with a fake identity, Git Bash, pwsh 7 and PowerShell 5.1 on Windows 11; hook, all drills, 1000 commits"
  },
  "speak|-ed و -s": {
   "hash": "5b9ad006fb6b",
@@ -21939,6 +22019,11 @@
   "date": "2026-11-04",
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
  },
+ "web|الفيديو ده من القناة دي فعلًا؟": {
+  "hash": "50f47ec9ad65",
+  "date": "2026-12-24",
+  "on": "Windows: Node 24, Git Bash, pwsh 7 on a local fake oEmbed server; a few real requests to YouTube, Vimeo and oembed.com; 403 seen in an earlier case, not here | wording or box marks edited after, 24 Dec 2026"
+ },
  "web|اللقطة ناقصة: 591px وفيديو مؤقت": {
   "hash": "1bda45edd9ad",
   "date": "2026-11-04",
@@ -21948,6 +22033,11 @@
   "hash": "048dd42ddbf4",
   "date": "2026-11-04",
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
+ },
+ "web|سكربت تصوير من غير مكتبة: Page.captureScreenshot": {
+  "hash": "8ca8060a0139",
+  "date": "2026-12-24",
+  "on": "Windows: Node 24, Chrome 159, Git Bash, playwright-core 1.66.1; serve.mjs also node:24-alpine; docs: macOS and Linux Chrome paths | wording or box marks edited after, 24 Dec 2026"
  },
  "web|سيرفر محلي بدل file://": {
   "hash": "06e045397e2a",

@@ -596,7 +596,454 @@ npx next experimental-analyze
           sol: R`[[npx next experimental-analyze]] بيحلل الـ bundle ويفتح واجهة على [[localhost:4000]] (غيّر البورت بـ [[--port]] لو مشغول) بتوريك كل route وملفاتها وأحجامها، ومكتبة الـ charts هتبان من أكبر الحاجات.
 
 قستها بـ recharts: مع [[dynamic]] الصفحة حمّلت حوالي ٤٥٠ كيلو JS (من غير ضغط) وقت الفتح، ولما دوست الزرار اتحمّل ملف تاني حوالي ٣٣٠ كيلو والرسم ظهر. ومع [[import]] العادي: حوالي ٧٨٠ كيلو كلهم مع الفتح، وصفر بعد الضغط. يعني الـ ٣٣٠ كيلو اتنقلوا لبعد الضغط بدل ما كل زائر يدفعهم. لو ملف الـ chart اتحمّل مع الصفحة رغم [[dynamic]]: فيه ملف تاني بيعمل [[import]] عادي لنفس الكومبوننت أو للمكتبة.`
-        }
-      ]
+        },
+{
+          cmd: "كلاس بيختفي وعنوان بيتأخر: data-in",
+          title: "حركة ظهور العناصر: الكلاس اللي React بيمسحه، والعنوان اللي بيستنى الـ JavaScript",
+          pre: ["react/useRef", "js/MutationObserver", { to: "next/use client", why: "تعرف الـ HTML بيوصل قبل الـ JavaScript" }],
+          learn: "تفسّر ليه عنصر ظهر وبعدين رجع اختفى بعد ضغطة، وتختار بين state و data attribute للحركة، وتقيس بالمللي ثانية إمتى أول الصفحة بيظهر، وتكتب فحص بيقع لو فيه كلام مخفي على أول شاشة من غير JavaScript.",
+          out: "صفحة حركتها مش بتضيع مع الـ render، وعنوانها بيظهر مع أول رسمة، وفحص بيحرس ده.",
+          desc: R`عناصر بتظهر بحركة لما توصلها بالسكرول. الكود شغال، وبعدين المستخدم داس زرار جوه الكارت، فالكارت اختفى. ومشكلة تانية في نفس الصفحة: العنوان اللي فوق خالص بيظهر متأخر ثانية.
+
+المشكلتين سببهم واحد: كود الحركة بيشتغل بعد الـ HTML، ومن ورا React.`,
+          example: R`"use client";
+import { useEffect, useRef, type ReactNode } from "react";
+
+export function Reveal({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current!;
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      el.dataset.in = "";
+      seen.disconnect();
+    });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+  return <div ref={box} data-reveal>{children}</div>;
+}`,
+          lines: [
+            "بيشتغل في المتصفح، لأنه محتاج يعرف مكان العنصر على الشاشة.",
+            "الأدوات من React.",
+            "component بيلف أي حاجة عايزها تظهر بحركة.",
+            "مسكة على الـ div الحقيقي.",
+            R`الـ effect بيشتغل بعد ما الصفحة تتربط بـ React (hydration)، مش مع الـ HTML.`,
+            R`علامة [[!]] بتقول لـ TypeScript: العنصر موجود هنا أكيد.`,
+            "مراقب بينادي الدالة لما العنصر يدخل الشاشة أو يخرج منها.",
+            "لسه برا الشاشة؟ متعملش حاجة.",
+            R`بيكتب [[data-in]] على العنصر. الـ CSS بيشوفها ويظهره.`,
+            "ظهر مرة، كفاية. اقفل المراقب.",
+            "قفلة الدالة.",
+            "ابدأ المراقبة.",
+            "لو الـ component اتشال، اقفل المراقب.",
+            "المصفوفة الفاضية: مرة واحدة.",
+            R`[[data-reveal]] هي العلامة اللي الـ CSS بيخفي بيها في الأول.`,
+            "قفلة."
+          ],
+          try: R`شغّل الصفحة من الشرح، ودوس «count» على الكارتين، وبعدين «details». الكارت [[a]] هيختفي. افتح DevTools › Elements وانت بتدوس، وراقب [[class]] بتتغير إزاي.`,
+          teach: R`## المعمل
+
+مشروع Next جاهز، و [[playwright-core]] للقياس. بيستخدم Chrome اللي عندك، فمش بينزّل متصفح:
+
+~~~bash
+npx create-next-app@16.5.3 web --ts --tailwind --eslint --app --src-dir --use-npm --import-alias "@/*" --turbopack --yes
+cd web
+npm i -D playwright-core
+~~~
+
+اتجرّب على Next 16.5.3 و React 19.3.1 و playwright-core 1.66.1 على Windows. وكل القياسات على النسخة المبنية، مش dev.
+
+الـ CSS: العنصر مخفي وواطي شوية، ولما ياخد العلامة يظهر:
+
+~~~css src/app/reveal.css
+/* before scripts run, the element is hidden and a bit lower */
+[data-reveal] { opacity: 0; translate: 0 24px; transition: opacity .5s, translate .5s; }
+.in, [data-in] { opacity: 1; translate: 0 0; }
+.card { border: 1px solid #999; padding: 1rem; margin: 1rem 0; }
+.card--open { background: #fef3c7; }
+~~~
+
+---
+
+## الجزء الأول: الكارت اللي بيختفي
+
+كارتين بنفس الكود. الفرق سطر واحد: [[a]] بيضيف **كلاس**، و [[b]] بيضيف **attribute**:
+
+~~~tsx src/app/card.tsx
+"use client";
+import { useEffect, useRef, useState } from "react";
+
+export function Card({ id, how }: { id: string; how: "class" | "attribute" }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    const el = box.current!;
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      if (how === "class") el.classList.add("in");      // React does not know about this class
+      else el.dataset.in = "";                          // data-in: an attribute React never wrote
+      seen.disconnect();
+    });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [how]);
+
+  return (
+    <div id={id} ref={box} data-reveal className={open ? "card card--open" : "card"}>
+      <p>{id}: {count}</p>
+      <button className="count" onClick={() => setCount(count + 1)}>count</button>{" "}
+      <button className="open" onClick={() => setOpen(!open)}>details</button>
+    </div>
+  );
+}
+~~~
+
+~~~tsx src/app/page.tsx
+import "./reveal.css";
+import { Card } from "./card";
+
+export default function Home() {
+  return (
+    <main className="mx-auto max-w-xl p-6">
+      <Card id="a" how="class" />
+      <Card id="b" how="attribute" />
+    </main>
+  );
+}
+~~~
+
+والقياس: بيدوس الزراير ويقرا الكلاس والـ opacity الحقيقية بعد كل ضغطة:
+
+~~~js reveal.mjs
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "chrome" });
+const page = await browser.newPage();
+await page.goto("http://127.0.0.1:3418/");
+const look = async (when) => {
+  await page.waitForTimeout(800);                     // longer than the .5s transition
+  for (const id of ["a", "b"]) {
+    const s = await page.locator("#" + id).evaluate((el) =>
+      $__btclass="$__{el.className}" data-in=$__{el.hasAttribute("data-in")} opacity=$__{getComputedStyle(el).opacity}$__bt);
+    console.log(when.padEnd(14), id, s);
+  }
+};
+await look("loaded");
+await page.click("#a .count"); await page.click("#b .count"); await look("count + 1");
+await page.locator("#a .open").click(); await page.click("#b .open"); await look("details");
+await browser.close();
+~~~
+
+شغّل الموقع في terminal، والقياس في terminal تاني من نفس الفولدر:
+
+~~~bash
+npx next build
+npx next start -p 3418
+~~~
+
+~~~bash
+node reveal.mjs
+~~~
+
+~~~text
+loaded         a class="card in" data-in=false opacity=1
+loaded         b class="card" data-in=true opacity=1
+count + 1      a class="card in" data-in=false opacity=1
+count + 1      b class="card" data-in=true opacity=1
+details        a class="card card--open" data-in=false opacity=0
+details        b class="card card--open" data-in=true opacity=1
+~~~
+
+### اقرا النتيجة سطر سطر
+
+1. بعد التحميل الاتنين ظاهرين.
+2. **«count» عمل render ومحصلش حاجة.** الـ render لوحده مش بيمسح الكلاس. React بيقارن [[className]] الجديدة بالقديمة. لقاها [["card"]] في المرتين، فملمسش الـ DOM.
+3. **«details» غيّر** [[className]] من [["card"]] لـ [["card card--open"]]. فـ React كتب القيمة الجديدة كلها فوق القديمة. كلمة [[in]] اللي انت ضفتها من وراه راحت، والكارت بقى [[opacity=0]].
+
+وده اللي بيحيّر في الـ bug ده: بيشتغل مع ضغطات كتير، وبيقع مع الضغطة اللي بتغيّر الكلاس بس.
+
+[[b]] سليم لأن React عمره ما كتب [[data-in]] في الـ JSX، فمش بيقارنها ولا بيلمسها.
+
+### الحل: مين صاحب المعلومة؟
+
+| الحل | إمتى |
+|---|---|
+| state: [[seen]] جوه [[className]] | الاختيار الأول. React عارف كل حاجة. الحل كامل في التمرين التاني |
+| [[data-in]] من الـ effect | component بيلف حاجات كتير، ومش عايز render لكل عنصر بيظهر |
+| [[classList.add]] | بس على عنصر React مش بيغيّر [[className]] بتاعته أبدًا. ومين يضمن بكرة؟ |
+
+القاعدة: **كل attribute ليه صاحب واحد.** يا React بيكتبه، يا كودك. مش الاتنين.
+
+---
+
+## الجزء التاني: العنوان اللي بيستنى
+
+احفظ المثال اللي في أول الدرس في [[src/app/reveal.tsx]]. هنا [[Reveal]] اتحط على عنوان أول الصفحة. الـ HTML وصل وفيه العنوان، بس مخفي. وهيفضل مخفي لحد ما الـ JavaScript ينزل، و React يربط الصفحة، والـ effect يشتغل.
+
+٣ صفحات للمقارنة:
+
+~~~tsx src/app/js-hero/page.tsx
+import "../reveal.css";
+import { Reveal } from "../reveal";
+
+export default function Page() {
+  return <main className="p-6"><Reveal><h1 id="hero" className="text-4xl">Clay classes this winter</h1></Reveal></main>;
+}
+~~~
+
+~~~tsx src/app/css-hero/page.tsx
+import "../reveal.css";
+
+export default function Page() {
+  return <main className="p-6"><div className="rise"><h1 id="hero" className="text-4xl">Clay classes this winter</h1></div></main>;
+}
+~~~
+
+والتالتة [[src/app/slide-hero/page.tsx]] نسخة من [[css-hero]] بس الكلاس [[slide]]. وزوّد في آخر [[reveal.css]]:
+
+~~~css src/app/reveal.css
+@keyframes rise { from { opacity: 0; translate: 0 24px; } }
+.rise { animation: rise .5s both; }
+@keyframes slide { from { translate: 0 24px; } }
+.slide { animation: slide .5s both; }
+~~~
+
+[[from]] لوحدها كفاية: النهاية هي شكل العنصر العادي.
+
+### القياس
+
+على جهازك كل حاجة سريعة، فالمشكلة مستخبية. السكربت بيبطّأ المعالج ٤ مرات والنت لـ 200 كيلوبايت في الثانية، وبيركّب مراقب **قبل** أي كود في الصفحة بـ [[addInitScript]]:
+
+~~~js hero.mjs
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "chrome" });
+
+async function measure(path, javaScriptEnabled = true) {
+  const context = await browser.newContext({ javaScriptEnabled });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await cdp.send("Network.enable");
+  await cdp.send("Network.emulateNetworkConditions",
+    { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 90_000 });
+  await page.addInitScript(() => {                    // runs before any script of the page
+    window.shownAt = null;
+    new MutationObserver(() => {
+      if (window.shownAt === null && document.querySelector("[data-in]")) window.shownAt = performance.now();
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-in"] });
+  });
+  await page.goto("http://127.0.0.1:3418" + path);
+  await page.waitForTimeout(2500);
+  const opacity = await page.locator("#hero").evaluate((h) => getComputedStyle(h.parentElement).opacity);
+  if (!javaScriptEnabled) { await context.close(); return $__btopacity=$__{opacity}$__bt; }
+  const r = await page.evaluate(() => {
+    const paint = performance.getEntriesByName("first-contentful-paint")[0];
+    const rise = document.querySelector(".rise, .slide")?.getAnimations()[0];
+    return { firstPaint: paint?.startTime, shownAt: window.shownAt, cssStart: rise ? rise.startTime : null };
+  });
+  await context.close();
+  const ms = (x) => (x == null ? "-" : Math.round(x) + "ms");
+  return $__btstarts to appear: $__{ms(r.shownAt ?? r.cssStart)}  first paint: $__{ms(r.firstPaint)}  opacity=$__{opacity}$__bt;
+}
+for (const path of ["/js-hero", "/css-hero", "/slide-hero"]) {
+  for (let i = 0; i < 3; i++) console.log(path.padEnd(10), await measure(path));
+  console.log(path.padEnd(10), "JavaScript off:", await measure(path, false));
+}
+await browser.close();
+~~~
+
+ابني من جديد، وشغّل، و [[node hero.mjs]]:
+
+~~~text
+/js-hero   starts to appear: 2481ms  first paint: -  opacity=1
+/js-hero   starts to appear: 2550ms  first paint: -  opacity=1
+/js-hero   starts to appear: 2555ms  first paint: -  opacity=1
+/js-hero   JavaScript off: opacity=0
+/css-hero  starts to appear: 1484ms  first paint: -  opacity=1
+/css-hero  starts to appear: 1483ms  first paint: -  opacity=1
+/css-hero  starts to appear: 1457ms  first paint: -  opacity=1
+/css-hero  JavaScript off: opacity=1
+/slide-hero starts to appear: 1476ms  first paint: 1512ms  opacity=1
+/slide-hero starts to appear: 1438ms  first paint: 1472ms  opacity=1
+/slide-hero starts to appear: 1466ms  first paint: 1484ms  opacity=1
+/slide-hero JavaScript off: opacity=1
+~~~
+
+| الصفحة | العنوان بدأ يظهر | من غير JavaScript |
+|---|---|---|
+| حركة بـ JS | حوالي ٢٫٥ ثانية | مخفي للأبد |
+| حركة CSS | حوالي ١٫٥ ثانية | ظاهر |
+
+ثانية كاملة على نفس الجهاز ونفس النت. وأرقامك هتختلف، المهم الفرق.
+
+### المفاجأة: [[first paint: -]]
+
+[[first-contentful-paint]] هو وقت أول كلام اترسم، ومنه أدوات زي Lighthouse بتحسب سرعتك. في الصفحتين اللي بيبدأوا من [[opacity: 0]] المتصفح **مسجلوش خالص**، رغم إن العنوان ظهر. و [[largest-contentful-paint]] كمان ملهوش قيمة. الصفحة اللي بتتحرك من غير إخفاء ([[slide]]) سجّلت الاتنين.
+
+الصفحة هنا فيها عنوان واحد بس. في صفحة حقيقية فيها كلام تاني ظاهر هيتسجّل حاجة، بس العنوان بتاعك مش هيتحسب.
+
+### القاعدة
+
+- **فوق خالص** (أول شاشة): حركة CSS، والأحسن من غير [[opacity: 0]].
+- **تحت** (محتاج سكرول): [[Reveal]] تمام، لأن الـ JavaScript هيكون وصل.
+
+---
+
+## الجزء التالت: شبكة أمان
+
+لو الـ JavaScript مش شغال، مفيش حد هيضيف [[data-in]]. وفيه ناس قافلة الحركة من إعدادات الجهاز. زوّد في آخر [[reveal.css]]:
+
+~~~css src/app/reveal.css
+@media (scripting: none) { [data-reveal] { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1; translate: 0 0; transition: none; }
+  .rise, .slide { animation: none; }
+}
+~~~
+
+جربتها: [[/js-hero]] والـ JavaScript مقفول بقت [[opacity: 1]]، ومع [[reducedMotion: "reduce"]] عدد الحركات على العنوان بقى صفر.
+
+> **⚠️ حدودها:** [[scripting: none]] بتشتغل لما الـ JavaScript **مقفول من المتصفح**. لو الملف فشل ينزل، أو كودك وقع بـ error، المتصفح لسه شايف إن السكربتات شغالة، والكلام هيفضل مخفي. عشان كده أول الصفحة مينفعش يعتمد على JS أصلًا.
+
+---
+
+## خلاصة
+
+1. [[classList.add]] بيضيع لما [[className]] **تتغيّر**، مش مع كل render.
+2. خلي [[seen]] في state، أو اكتب [[data-in]] اللي React مش بيلمسها.
+3. أول شاشة: حركة بـ CSS بس، ومن غير [[opacity: 0]].
+4. قِس على شبكة بطيئة، ومراقبك يتركّب بـ [[addInitScript]].`,
+          deep: {
+            why: "الحركة أكتر حاجة بتتكتب من ورا React، لأنها محتاجة مكان العنصر على الشاشة. وأي حاجة بتتكتب من وراه ممكن يمسحها، من غير error ومن غير تحذير.",
+            how: R`React بيحتفظ بآخر [[props]] لكل عنصر، ومع كل render بيقارن القديم بالجديد، وبيكتب الفرق بس. الـ DOM نفسه مش بيتقري في المقارنة، فـ React مش عارف إن فيه كلمة زيادة. ولما [[className]] تتغير بيكتب القيمة كاملة، مش بيضيف كلمة. و [[data-in]] مش في الـ props، فبرا المقارنة. وفي Next الـ HTML بييجي من السيرفر جاهز، والـ effects بتشتغل بعد الـ hydration، فأي حاجة بتظهر من effect بتتأخر قد تحميل الـ JavaScript.`,
+            when: "أي مكتبة أو كود بيعدّل DOM جوه React: حركات سكرول، sliders، tooltips. ونفس القياس لأي شكوى «الصفحة فاضية ثانية وبعدين بتيجي».",
+            mistakes: R`تقول «أي render بيمسح الكلاس» وتدوّر على render زيادة؛ دوّر على مين بيغيّر [[className]]. وتزوّد [[!important]] أو [[setTimeout]] يرجّع الكلاس. وتقيس على dev server وجهاز سريع. وتلف الصفحة كلها بـ [[Reveal]] فأول شاشة تبقى فاضية لحد الـ hydration.`
+          },
+          sol: R`الكارت [[a]] بعد «details»: الـ class كانت [[card in]] وبقت [[card card--open]]. كلمة [[in]] راحت، فقاعدة [[[data-reveal] { opacity: 0 }]] رجعت تكسب. ودوس «details» تاني: الـ class بقت [[card]]، ولسه مخفي، لأن المراقب اتقفل بـ [[disconnect()]] ومش هيضيف الكلاس تاني.
+
+الكارت [[b]] في Elements فيه [[data-in=""]] ثابتة مهما دوست.`,
+          ref: [
+            { t: "React: Manipulating the DOM with Refs", url: "https://react.dev/learn/manipulating-the-dom-with-refs" },
+            { t: "MDN: Intersection Observer API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API" },
+            { t: "MDN: scripting media feature", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/scripting" },
+            { t: "web.dev: Largest Contentful Paint", url: "https://web.dev/articles/lcp" },
+            { t: "Playwright: page.addInitScript", url: "https://playwright.dev/docs/api/class-page#page-add-init-script" }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**توقّع:** كود برا React ضاف على العنصر [[classList.add("shake")]]. أنهي render من دول هيمسحها؟
+
+1. [[<div className="box">]] والـ state اللي اتغير رقم معروض جواه.
+2. [[<div className={$__btbox $__{size}$__bt}>]] و [[size]] فضلت [["big"]].
+3. نفس السطر و [[size]] بقت [["small"]].
+4. الأب غيّر [[key]] بتاع العنصر.`, done: "٤ إجابات، وكل واحدة بسبب.", sol: R`1. لأ. [[className]] هي [["box"]] قبل وبعد.
+2. لأ. النص اتحسب من جديد بس طلع نفس القيمة [["box big"]]، فمفيش فرق يتكتب.
+3. **آه.** القيمة بقت [["box small"]]، و React كتبها كلها مكان [["box big shake"]].
+4. **آه، ولسبب تاني.** [[key]] جديدة معناها عنصر جديد: React بيشيل القديم من الصفحة ويعمل واحد من الأول. هنا حتى [[data-in]] القديمة بتضيع، بس الـ effect بيشتغل على العنصر الجديد ويكتبها.
+
+١ و ٣ هما «count» و «details» في المعمل. و ٤ اتجرّبت لوحدها: بعد [[key]] جديدة، [[shake]] راحت من العنصر، والـ effect اشتغل تاني وكتب [[data-in]].` },
+            { lvl: 'تطبيق', t: R`**أعد الكتابة:** اعمل [[Card]] بالـ state بدل ما تلمس الـ DOM. مفيش [[classList]] ولا [[dataset]]، والكارتين يستخدموا نفس الكود من غير [[how]].`, done: "reveal.mjs بيطلّع opacity=1 في الـ ٦ سطور.", sol: R`~~~tsx src/app/card.tsx
+"use client";
+import { useEffect, useRef, useState } from "react";
+
+export function Card({ id }: { id: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setSeen(true);
+      watcher.disconnect();
+    });
+    watcher.observe(box.current!);
+    return () => watcher.disconnect();
+  }, []);
+
+  const names = ["card", open && "card--open", seen && "in"].filter(Boolean).join(" ");
+  return (
+    <div id={id} ref={box} data-reveal className={names}>
+      <p>{id}: {count}</p>
+      <button className="count" onClick={() => setCount(count + 1)}>count</button>{" "}
+      <button className="open" onClick={() => setOpen(!open)}>details</button>
+    </div>
+  );
+}
+~~~
+
+وفي [[page.tsx]] شيل [[how="class"]] و [[how="attribute"]]. ابني وشغّل و [[node reveal.mjs]]:
+
+~~~text
+loaded         a class="card in" data-in=false opacity=1
+loaded         b class="card in" data-in=false opacity=1
+count + 1      a class="card in" data-in=false opacity=1
+count + 1      b class="card in" data-in=false opacity=1
+details        a class="card card--open in" data-in=false opacity=1
+details        b class="card card--open in" data-in=false opacity=1
+~~~
+
+[[seen]] بقت جزء من [[className]]، فأي قيمة جديدة React بيكتبها فيها [[in]]. مفيش حاجة من وراه.
+
+**[[filter(Boolean)]]** بتشيل الـ [[false]] من المصفوفة قبل [[join]]. من غيرها هتلاقي كلاس اسمه [[false]].
+
+**التمن:** render زيادة لكل عنصر لحظة ظهوره. مع ٦ كروت مش هتحس. مع مئات العناصر [[data-in]] أخف.` },
+            { lvl: 'تطبيق', t: R`**فسّر واختار:** المصمم عايز العنوان الرئيسي يظهر بالتدريج (fade)، ومصمّم على [[opacity]]. وفريق التسويق بيراقب LCP. اعرض عليهم ٣ حلول من قياسات الدرس، ومعاهم تمن كل واحد.`, done: "جدول ٣ صفوف وتوصية واحدة.", sol: R`| الحل | بيظهر إمتى (في القياس) | LCP | من غير JS |
+|---|---|---|---|
+| [[Reveal]] بـ JS | ~٢٫٥ ث | العنوان مش بيتسجّل | مخفي |
+| CSS من [[opacity: 0]] | ~١٫٥ ث | العنوان مش بيتسجّل | ظاهر |
+| CSS حركة بس من غير إخفاء | ~١٫٥ ث | بيتسجّل | ظاهر |
+
+**التوصية:** التالت للعنوان. الحركة موجودة، والكلام مقروء من أول لحظة، والرقم اللي التسويق بيراقبه صحيح. والـ fade ينفع لحاجة تانية جنب العنوان، زي الصورة اللي في الخلفية أو شارة صغيرة.
+
+**الغلطة الشائعة:** تتجادل على «ثانية كتير ولا لأ» من غير رقم. شغّل [[hero.mjs]] على الصفحتين، ووريهم السطرين.` },
+            { lvl: 'تحدي', t: R`**اعمل حارس:** سكربت [[hidden.mjs]] بياخد عناوين صفحات، ويفتحها على شاشة موبايل والـ JavaScript مقفول، ويقع (exit code 1) لو فيه عنوان أو فقرة أو زرار مخفي على أول شاشة. خد بالك: الـ [[opacity]] ممكن تكون على الأب.`, done: "بيقع على /js-hero وبينجح على التانيين، وبعد شبكة الأمان التلاتة ينجحوا.", sol: R`~~~js hidden.mjs
+// node hidden.mjs <url>...   fails if text on the first screen is invisible before scripts run
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "chrome" });
+const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+let bad = 0;
+for (const url of process.argv.slice(2)) {
+  await page.goto(url);
+  await page.waitForTimeout(1500);                    // let CSS animations finish
+  const hidden = await page.evaluate(() => {
+    const out = [];
+    for (const el of document.querySelectorAll("h1, h2, h3, p, a, button, li, img")) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || r.top > innerHeight) continue;
+      let shown = 1;                                  // opacity multiplies down the tree
+      for (let n = el; n; n = n.parentElement) shown *= Number(getComputedStyle(n).opacity);
+      if (shown < 0.1) out.push($__bt<$__{el.tagName.toLowerCase()}> $__{el.textContent.trim().slice(0, 40)}$__bt);
+    }
+    return out;
+  });
+  console.log(hidden.length ? "HIDDEN" : "ok    ", new URL(url).pathname, hidden.join(" | "));
+  bad += hidden.length;
+}
+await browser.close();
+process.exitCode = bad ? 1 : 0;
+~~~
+
+~~~bash
+node hidden.mjs http://127.0.0.1:3418/js-hero http://127.0.0.1:3418/css-hero http://127.0.0.1:3418/slide-hero
+~~~
+
+قبل شبكة الأمان (exit code 1):
+
+~~~text
+HIDDEN /js-hero <h1> Clay classes this winter
+ok     /css-hero 
+ok     /slide-hero 
+~~~
+
+بعد [[@media (scripting: none)]] وبناء جديد: التلاتة [[ok]]، والـ exit code صفر.
+
+- **ليه بنضرب الـ opacity لفوق؟** [[getComputedStyle(h1).opacity]] بترجّع [[1]] رغم إن العنوان مش باين، لأن الإخفاء على الـ [[div]] اللي حواليه. الـ opacity مش بتتورث كقيمة، بس تأثيرها بينزل على كل اللي جواها.
+- **ليه شفناه يقع الأول؟** فحص عمره ما وقع قدامك ممكن يكون بيقول [[ok]] لأي حاجة.
+- **الناقص:** مش بيمسك [[visibility: hidden]] ولا [[clip-path]] ولا لون نفس الخلفية. زوّد اللي مشروعك بيستخدمه.` }
+          ]
+        }]
     }
 ]);

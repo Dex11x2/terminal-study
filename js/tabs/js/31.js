@@ -5192,6 +5192,483 @@ console.log(pending.length, pending[0].type);
 
 لما تضيف [[mo.disconnect()]] كآخر سطر، الـ callback مبيتناداش خالص: الـ disconnect رمى الأربع records اللي كانوا مستنيين الـ microtask. التصليح: [[const pending = mo.takeRecords(); mo.disconnect();]] وبعدين لف على [[pending]] بنفسك، وهتلاقي فيها نفس الأربعة.`
         },
+{
+          cmd: "الكلمة اللي دوست عليها: caretPositionFromPoint",
+          title: "القارئ يدوس على كلمة في فقرة عادية ويشوف معناها: القياس قبل الواجهة، والاختبار بضغطة حقيقية",
+          pre: ["js/addEventListener", "js/querySelector", { to: "js/regex: classes و quantifiers", why: "بنقص الكلمة من النص بالحروف" }],
+          learn: "تفصل «إيه معنى الكلمة» عن «فين داس»، وتقيس الأولى على كل الكلام من node، وتعرف الكلمة اللي تحت مكان معيّن من غير ما تلف كل كلمة في span، وتمسك فخ أقرب حرف: الدوسة في الفاضي بتجيب كلمة، وتختبر بضغطة ليها مكان، وتعرف ليه click() مش اختبار هنا.",
+          out: "صفحة قصة، بتدوس على أي كلمة إنجليزي يظهر معناها، واختبار بيدوس على كل كلمة في ٣ مقاسات شاشة.",
+          desc: R`عندك قصة إنجليزي، والقارئ يدوس على كلمة يشوف معناها. الفكرة الأولى اللي بتيجي: لف كل كلمة في [[<span>]] وحط عليها click. دي بتشتغل، بس بتملا الصفحة بآلاف العناصر.
+
+المتصفح عنده طريقة تانية: ادّيله مكان على الشاشة، يقولك أنهي حرف هناك. الدرس ده بيبني عليها، وبيوريك فخين: ضغطة في الفاضي بتجيب كلمة، واختبار بينجح على كلمة غلط.`,
+          example: R`const p = document.caretPositionFromPoint(x, y);
+const text = p.offsetNode.data;
+let start = p.offset, end = p.offset;
+while (start > 0 && /[A-Za-z']/.test(text[start - 1])) start--;
+while (end < text.length && /[A-Za-z']/.test(text[end])) end++;
+text.slice(start, end);`,
+          lines: [
+            R`بتدّيه مكان على الشاشة، وبيرجّع أقرب مكان لمؤشر الكتابة: في أنهي نص ([[offsetNode]])، وبعد كام حرف ([[offset]]).`,
+            "النص الكامل للحتة دي.",
+            "نبدأ من نفس المكان في الاتجاهين.",
+            "امشي لورا طول ما الحرف اللي قبلك من حروف الكلمة.",
+            "امشي لقدام بنفس الطريقة.",
+            "اللي بين الاتنين هو الكلمة."
+          ],
+          try: R`افتح أي صفحة إنجليزي، والصق ده في الـ Console: [[document.addEventListener("click", (e) => console.log(document.caretPositionFromPoint(e.clientX, e.clientY)))]]. دوس على كلمة، وبعدين دوس في الفاضي على يمين آخر سطر. الاتنين رجّعوا مكان!`,
+          teach: R`## الفكرة: سؤالين مش سؤال
+
+| السؤال | محتاج متصفح؟ | بيتجرّب فين |
+|---|---|---|
+| كلمة [[children]] معناها إيه؟ | لأ | node، على كل كلام القصة |
+| القارئ داس على أنهي كلمة؟ | آه | Chrome، بضغطة حقيقية |
+
+لو كتبتهم في دالة واحدة، هتضطر تدوس بإيدك عشان تعرف إن معنى كلمة غلط. افصلهم.
+
+اتجرّب على Chrome و node 24 على Windows. ملفات الدرس كلها في فولدر واحد، ومعاهم:
+
+~~~bash
+npm init -y
+npm pkg set type=module
+npm i -D playwright-core
+~~~
+
+---
+
+## ١. المعنى الأول، ومن غير واجهة
+
+~~~js words.js
+// no DOM here: node can test it, and the page can use it
+export const meanings = {
+  boat: "مركب", house: "بيت", row: "يجدّف", child: "طفل", bake: "يخبز",
+  see: "يشوف", bread: "عيش", old: "قديم", river: "نهر", new: "جديد",
+  leave: "يسيب", stay: "يفضل", good: "كويس", morning: "الصبح", brown: "بني",
+};
+const irregular = { saw: "see", children: "child" };
+
+export function lookUp(token) {
+  const word = token.toLowerCase();
+  if (irregular[word]) return { base: irregular[word], how: "table" };
+  if (meanings[word]) return { base: word, how: "exact" };
+  for (const [end, add] of [["ies", "y"], ["es", ""], ["s", ""], ["ed", ""], ["ed", "e"], ["ing", ""], ["ing", "e"]]) {
+    if (!word.endsWith(end)) continue;
+    const base = word.slice(0, -end.length) + add;
+    if (meanings[base]) return { base, how: "guess" };
+  }
+  return null;
+}
+~~~
+
+الترتيب مقصود: جدول الشواذ، وبعدين الكلمة زي ما هي، وبعدين **تخمين** بشيل النهاية ([[boats]] ← [[boat]]).
+
+وقبل أي زرار أو كارت، شغّلها على كل كلام القصة:
+
+~~~text story.txt
+The children saw an old boat on the river.
+They rowed to a house and baked bread.
+The morning news was good, so they stayed.
+Brown leaves lay on the boats.
+~~~
+
+~~~js measure.mjs
+import fs from "node:fs";
+import { lookUp } from "./words.js";
+const small = new Set("a an and the they to on is was by two".split(" "));
+const words = fs.readFileSync("story.txt", "utf8").match(/[\p{L}']+/gu).filter((w) => !small.has(w.toLowerCase()));
+const found = words.map((w) => [w, lookUp(w)]);
+console.log($__bt$__{found.filter(([, r]) => r).length} of $__{words.length} words have a meaning$__bt);
+console.log("guesses: " + found.filter(([, r]) => r?.how === "guess").map(([w, r]) => $__bt$__{w} -> $__{r.base}$__bt).join(", "));
+console.log("nothing: " + found.filter(([, r]) => !r).map(([w]) => w).join(", "));
+~~~
+
+~~~text
+16 of 18 words have a meaning
+guesses: rowed -> row, baked -> bake, news -> new, stayed -> stay, leaves -> leave, boats -> boat
+nothing: so, lay
+~~~
+
+«١٦ من ١٨» رقم حلو. بس **اقرا التخمينات**، دي اللستة اللي الغلط بيستخبى فيها:
+
+- [[news -> new]]: القارئ هيدوس على «أخبار» ويشوف «جديد».
+- [[leaves -> leave]]: ورق الشجر بقى «يسيب».
+
+الكلمة اللي من غير معنى القارئ بيعرف إنها ناقصة. المعنى الغلط بيصدّقه. التصليح في الجدول، لأنه بيتسأل قبل التخمين:
+
+~~~js words.js
+  news: "أخبار", leaf: "ورقة شجر", lie: "يرقد",
+};
+const irregular = { saw: "see", children: "child", leaves: "leaf", lay: "lie" };
+~~~
+
+~~~text
+17 of 18 words have a meaning
+guesses: rowed -> row, baked -> bake, stayed -> stay, boats -> boat
+nothing: so
+~~~
+
+ده كله قبل ما نكتب سطر HTML واحد.
+
+---
+
+## ٢. فين داس؟
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>قصة المركب</title>
+<style>
+  body { font: 18px/1.9 system-ui; margin: 1rem; }
+  .story { cursor: pointer; }
+  #card { border-top: 1px solid #999; padding-top: 1rem; min-height: 3rem; }
+</style>
+<div class="story" id="story">
+  <h2 lang="en" dir="ltr">The old boat</h2>
+  <p lang="en" dir="ltr">The children saw an old boat on the river.</p>
+  <p>العيال شافوا المركب.</p>
+  <p lang="en" dir="ltr">Brown leaves lay on the boats.</p>
+</div>
+<p id="card" aria-live="polite">دوس على أي كلمة إنجليزي</p>
+<script type="module" src="tap.js"></script>
+</html>
+~~~
+
+~~~js tap.js
+import { lookUp, meanings } from "./words.js";
+
+function caretAt(x, y) {
+  if (document.caretPositionFromPoint) {
+    const p = document.caretPositionFromPoint(x, y);
+    return p && { node: p.offsetNode, offset: p.offset };
+  }
+  const r = document.caretRangeFromPoint?.(x, y);        // older Safari
+  return r && { node: r.startContainer, offset: r.startOffset };
+}
+
+export function wordAt(x, y) {
+  const caret = caretAt(x, y);
+  if (!caret || caret.node.nodeType !== Node.TEXT_NODE) return null;
+  const text = caret.node.data;
+  let start = caret.offset, end = caret.offset;
+  const letter = /[A-Za-z']/;
+  while (start > 0 && letter.test(text[start - 1])) start--;
+  while (end < text.length && letter.test(text[end])) end++;
+  if (start === end) return null;                        // a space, a dot, or Arabic
+  return text.slice(start, end);
+}
+
+document.querySelector("#story").addEventListener("click", (e) => {
+  const word = wordAt(e.clientX, e.clientY);
+  if (!word) return;
+  const hit = lookUp(word);
+  document.querySelector("#card").textContent = hit ? $__bt$__{word}: $__{meanings[hit.base]}$__bt : $__bt$__{word}: مش عندنا لسه$__bt;
+});
+~~~
+
+- مستمع **واحد** على القصة كلها، مش على كل كلمة.
+- [[clientX]] و [[clientY]]: مكان الضغطة من ركن الشاشة. ده اللي الدالة محتاجاه.
+- [[caretRangeFromPoint]] هي الطريقة القديمة في Safari. نفس الفكرة بأسامي تانية. (جربت Chrome بس. وجود البديل من docs بتاعة MDN.)
+- [[letter]] حروف إنجليزي بس. فالدوسة على الكلام العربي بترجّع [[null]] ومفيش حاجة بتحصل.
+
+سيرفر صغير، لأن [[type="module"]] مش بيشتغل من [[file://]]:
+
+~~~js serve.mjs
+import http from "node:http";
+import fs from "node:fs";
+const types = { html: "text/html; charset=utf-8", js: "text/javascript" };
+http.createServer((req, res) => {
+  const name = req.url === "/" ? "index.html" : req.url.slice(1);
+  if (!["index.html", "tap.js", "words.js"].includes(name)) return res.writeHead(404).end();
+  res.writeHead(200, { "content-type": types[name.split(".").pop()] });
+  fs.createReadStream(name).pipe(res);
+}).listen(3420, "127.0.0.1", () => console.log("http://127.0.0.1:3420"));
+~~~
+
+---
+
+## ٣. الاختبار: ليه [[el.click()]] مش نافع
+
+~~~js tap.test.mjs
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "chrome" });
+const page = await browser.newPage({ viewport: { width: 390, height: 700 } });
+await page.goto("http://127.0.0.1:3420/");
+const card = () => page.locator("#card").textContent();
+const reset = () => page.evaluate(() => { document.querySelector("#card").textContent = "-"; });
+
+// the rectangle of one word, measured from the text itself
+const rectOf = (word) => page.evaluate((w) => {
+  const walk = document.createTreeWalker(document.querySelector("#story"), NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const at = walk.currentNode.data.indexOf(w);
+    if (at < 0) continue;
+    const r = document.createRange();
+    r.setStart(walk.currentNode, at);
+    r.setEnd(walk.currentNode, at + w.length);
+    return r.getBoundingClientRect().toJSON();
+  }
+}, word);
+const tap = async (x, y) => { await reset(); await page.mouse.click(x, y); return card(); };
+
+await reset();
+await page.evaluate(() => document.querySelector("#story h2").click());
+console.log("el.click()          ", await card());
+for (const w of ["children", "river", "leaves"]) {
+  const r = await rectOf(w);
+  console.log(w.padEnd(20), await tap(r.x + r.width / 2, r.y + r.height / 2));
+}
+const arabic = await rectOf("المركب");
+console.log("Arabic word         ", await tap(arabic.x + arabic.width / 2, arabic.y + arabic.height / 2));
+const last = await rectOf("boat");                     // the title, no dot after it
+console.log("empty, after title  ", await tap(last.right + 40, last.y + last.height / 2));
+await browser.close();
+~~~
+
+[[node serve.mjs]] في terminal، و [[node tap.test.mjs]] في التاني:
+
+~~~text
+el.click()           The: مش عندنا لسه
+children             children: طفل
+river                river: نهر
+leaves               leaves: ورقة شجر
+Arabic word          -
+empty, after title   boat: مركب
+~~~
+
+### السطر الأول
+
+[[el.click()]] من الكود بيعمل حدث من غير مكان: [[clientX = 0]] و [[clientY = 0]]. فالدالة سألت عن ركن الشاشة، والمتصفح رجّع أول نص في الصفحة: [[The]].
+
+خد بالك من الخطورة: الكارت **اتغيّر**. اختبار بيقول «دوس، واتأكد إن الكارت ظهر» كان هينجح، وهو عمره ما جرّب الكود بتاعك.
+
+[[page.mouse.click(x, y)]] بتبعت للمتصفح ضغطة زي الماوس، ليها مكان. والمكان بنقيسه من الكلمة نفسها: [[Range]] حواليها، و [[getBoundingClientRect()]]. (لو مش بتستخدم Playwright، ده أمر [[Input.dispatchMouseEvent]] في بروتوكول Chrome: مرة [[mousePressed]] ومرة [[mouseReleased]]. جربته ونفس النتيجة.)
+
+### السطر الأخير
+
+دوست بعد العنوان بـ 40px، في الفاضي، وطلع [[boat]]. الدالة اسمها **أقرب** مكان لمؤشر الكتابة. دوس في أي فاضي جنب سطر، وهتلاقي أقرب كلمة ليه. ومع جملة آخرها نقطة المشكلة مستخبية، لأن آخر حرف نقطة مش حرف كلمة. عشان كده الاختبار على العنوان بالذات.
+
+**الحل:** بعد ما عرفت الكلمة، هات مستطيلها، واتأكد إن الدوسة جواه. بدل آخر سطر في [[wordAt]]:
+
+~~~js tap.js
+  const box = document.createRange();
+  box.setStart(caret.node, start);
+  box.setEnd(caret.node, end);
+  const hit = [...box.getClientRects()].some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+  return hit ? text.slice(start, end) : null;           // the caret is the nearest one, not always under the finger
+~~~
+
+[[getClientRects]] بالجمع، لأن الكلمة ممكن تتقسم على سطرين فيبقى ليها مستطيلين.
+
+~~~text
+el.click()           -
+children             children: طفل
+river                river: نهر
+leaves               leaves: ورقة شجر
+Arabic word          -
+empty, after title   -
+~~~
+
+دلوقتي حتى [[el.click()]] بقت [[-]]، لأن ركن الشاشة مش جوه أي كلمة. يعني الاختبار الغلط هيقع بدل ما ينجح بالكدب.
+
+---
+
+## ولا كل كلمة في [[<button>]]؟
+
+| | مكان الضغطة | عنصر لكل كلمة |
+|---|---|---|
+| عدد العناصر | زي ما هو | واحد لكل كلمة |
+| بيشتغل على أي نص موجود | آه | لازم تعيد بناء النص |
+| الكيبورد وقارئ الشاشة | **لأ** | آه، لو [[<button>]] |
+
+الصف الأخير مهم. اللي بيستخدم كيبورد مش هيعرف يدوس على كلمة هنا. قدّم له طريق تاني: لستة كلمات القصة بمعانيها تحت، أو زراير للكلمات الصعبة بس.
+
+---
+
+## خلاصة
+
+1. الدالة اللي بتلاقي المعنى من غير DOM، وتتقاس على كل الكلام.
+2. اقرا لستة **التخمينات**، مش النسبة بس.
+3. [[caretPositionFromPoint]] بترجّع الأقرب. اتأكد إن الدوسة جوه مستطيل الكلمة.
+4. كود بيعتمد على مكان؟ اختبره بـ [[mouse.click(x, y)]]، مش بـ [[click()]].`,
+          deep: {
+            why: "ميزة زي دي فيها نصين: قاموس وواجهة. الغلط في القاموس بيبان كأنه غلط في الواجهة، والعكس. الفصل بيخلّي كل نص يتجرّب في مكانه، وبسرعة.",
+            how: R`المتصفح عارف مكان كل حرف لأنه رسمه. [[caretPositionFromPoint(x, y)]] بتسأله: لو المستخدم داس هنا في خانة كتابة، المؤشر يقف فين؟ والمؤشر لازم يقف في مكان، فبيختار الأقرب حتى لو داس في الفاضي. عشان كده محتاج فحص المستطيل. والـ [[Range]] بيمسك حتة من النص من حرف لحرف، ومنه بتقيس المستطيل من غير ما تضيف عنصر للصفحة.`,
+            when: "قاموس في صفحة قراية، أو تعليق على كلمة، أو تشغيل الصوت من عند الكلمة، أو أدوات بتعلّم على نص مش بتاعك تعدّل الـ HTML بتاعه.",
+            mistakes: R`تستخدم [[el.click()]] في الاختبار وتفرح إن الكارت ظهر. وتثق في نسبة «٩٠٪ ليها معنى» من غير ما تقرا التخمينات. وتستخدم [[pageX]] بدل [[clientX]]: الدالة عايزة مكان على الشاشة، مش في الصفحة. وتنسى إن ممكن يكون فوق النص عنصر تاني (زرار، أو طبقة شفافة): الدالة بترجّع العنصر اللي فوق، مش الكلمة اللي تحته.`
+          },
+          sol: R`المكان بيرجع في الحالتين، لأن المتصفح بيختار **أقرب** حرف. دوست في الفاضي على يمين السطر؟ [[offset]] بيبقى آخر السطر، و [[offsetNode]] نفس النص. لو كودك بياخد الكلمة من غير ما يتأكد، القارئ هيدوس في الفاضي ويطلعله معنى آخر كلمة.`,
+          ref: [
+            { t: "MDN: Document.caretPositionFromPoint()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Document/caretPositionFromPoint" },
+            { t: "MDN: Range", url: "https://developer.mozilla.org/en-US/docs/Web/API/Range" },
+            { t: "MDN: HTMLElement.click()", url: "https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/click" },
+            { t: "Playwright: Mouse", url: "https://playwright.dev/docs/api/class-mouse" },
+            { t: "Chrome DevTools Protocol: Input.dispatchMouseEvent", url: "https://chromedevtools.github.io/devtools-protocol/tot/Input/#method-dispatchMouseEvent" }
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "bash", run: R`echo '{ "type": "module" }' > package.json
+cat > words.js <<'JS'
+// no DOM here: node can test it, and the page can use it
+export const meanings = {
+  boat: "مركب", house: "بيت", row: "يجدّف", child: "طفل", bake: "يخبز",
+  see: "يشوف", bread: "عيش", old: "قديم", river: "نهر", new: "جديد",
+  leave: "يسيب", stay: "يفضل", good: "كويس", morning: "الصبح", brown: "بني",
+  news: "أخبار", leaf: "ورقة شجر", lie: "يرقد",
+};
+const irregular = { saw: "see", children: "child", leaves: "leaf", lay: "lie" };
+
+export function lookUp(token) {
+  const word = token.toLowerCase();
+  if (irregular[word]) return { base: irregular[word], how: "table" };
+  if (meanings[word]) return { base: word, how: "exact" };
+  for (const [end, add] of [["ies", "y"], ["es", ""], ["s", ""], ["ed", ""], ["ed", "e"], ["ing", ""], ["ing", "e"]]) {
+    if (!word.endsWith(end)) continue;
+    const base = word.slice(0, -end.length) + add;
+    if (meanings[base]) return { base, how: "guess" };
+  }
+  return null;
+}
+JS
+cat > story.txt <<'TXT'
+The children saw an old boat on the river.
+They rowed to a house and baked bread.
+The morning news was good, so they stayed.
+Brown leaves lay on the boats.
+TXT
+cat > measure.mjs <<'JS'
+import fs from "node:fs";
+import { lookUp } from "./words.js";
+const small = new Set("a an and the they to on is was by two".split(" "));
+const words = fs.readFileSync("story.txt", "utf8").match(/[\p{L}']+/gu).filter((w) => !small.has(w.toLowerCase()));
+const found = words.map((w) => [w, lookUp(w)]);
+console.log($__bt$__{found.filter(([, r]) => r).length} of $__{words.length} words have a meaning$__bt);
+console.log("guesses: " + found.filter(([, r]) => r?.how === "guess").map(([w, r]) => $__bt$__{w} -> $__{r.base}$__bt).join(", "));
+console.log("nothing: " + found.filter(([, r]) => !r).map(([w]) => w).join(", "));
+JS
+node measure.mjs`, expect: ["17 of 18 words have a meaning", "guesses: rowed -> row, baked -> bake, stayed -> stay, boats -> boat"] }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**توقّع:** القارئ داس على كل مكان من دول في النسخة الأولى من [[tap.js]] (من غير فحص المستطيل). إيه اللي هيظهر؟
+
+1. على المسافة اللي بين [[old]] و [[boat]] في العنوان.
+2. على النقطة اللي بعد [[river]].
+3. في الفاضي اللي بين الفقرتين الأخيرتين، فوق [[Brown]] على طول.`, done: "٣ إجابات، وبعدين دوست بنفسك.", sol: R`جربت التلاتة:
+
+1. **كلمة من الاتنين، حسب نص المسافة اللي دوست عليه.** ناحية الشمال طلع [[old: قديم]]، وناحية اليمين طلع [[boat: مركب]]. مؤشر الكتابة بيقف قبل المسافة أو بعدها، والاتنين جنبهم كلمة.
+2. **نفس الحكاية.** أول النقطة طلع [[river: نهر]]، وآخرها مفيش. قبل النقطة فيه حرف [[r]]، وبعدها مفيش.
+3. **[[Brown: بني]].** أقرب نص للفاضي ده هو الفقرة اللي تحته، وأقرب حرف فيها أول كلمة.
+
+بعد فحص المستطيل: التلاتة مفيش. الأولى والتانية ممكن تقول «القارئ كان قصده الكلمة، فليه نرفض؟» عندك حق. لو عايز تسامح، زوّد كام بكسل على المستطيل (زي [[r.left - 4]])، بس رقم انت اخترته، مش «أقرب حاجة مهما بعدت».` },
+            { lvl: 'تطبيق', t: R`**وسّع القاموس بالقياس:** زوّد في [[story.txt]] جملة [[The baker carries a seed box and passes the bread.]]، وزوّد المعاني [[carry]] و [[pass]] و [[box]]. قبل ما تشغّل: فيه تخمين واحد هيطلع غلط، أنهي؟`, done: "عندك لستة التخمينات الجديدة، وكل واحد فيهم مقري بعينك.", sol: R`~~~text
+22 of 24 words have a meaning
+guesses: rowed -> row, baked -> bake, stayed -> stay, boats -> boat, carries -> carry, seed -> see, passes -> pass
+nothing: so, baker
+~~~
+
+[[seed -> see]]. «بذرة» بقت «يشوف»! الكلمة آخرها [[ed]]، والسكربت شالها وزوّد [[e]] على طريقة [[baked]] ← [[bake]]، فطلعت كلمة موجودة فعلًا.
+
+النسبة ٢٢ من ٢٤ شكلها ممتاز، والغلط جواها. **التصليح:** زوّد [[seed: "بذرة"]] في المعاني. الكلمة زي ما هي بتتسأل قبل التخمين، فـ [[seed]] اختفت من لستة التخمينات.
+
+و [[baker]] من غير معنى. متزوّدش قاعدة [[er]] عشانها: هتخلّي [[river]] و [[never]] و [[paper]] مرشحين لتخمين غلط. كلمة ناقصة في القاموس تصليحها كلمة، مش قاعدة.` },
+            { lvl: 'تطبيق', t: R`**دوس على كل الكلام:** الاختبار جرّب ٣ كلمات. اكتب [[sweep.mjs]] يدوس في نص **كل** كلمة إنجليزي في القصة، على عرض 320 و 390 و 800، ويقارن الكارت بالكلمة. وبعدين خرّبه عن قصد، وشوفه بيقع.`, done: "سطر آخره «0 wrong»، وبعد التخريب رقم مش صفر.", sol: R`~~~js sweep.mjs
+// tap the middle of every English word on the page, and compare
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "chrome" });
+let bad = 0, total = 0;
+for (const width of [320, 390, 800]) {
+  const page = await browser.newPage({ viewport: { width, height: 700 } });
+  await page.goto("http://127.0.0.1:3420/");
+  const words = await page.evaluate(() => {
+    const out = [], walk = document.createTreeWalker(document.querySelector("#story"), NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) for (const m of walk.currentNode.data.matchAll(/[A-Za-z']+/g)) {
+      const r = document.createRange();
+      r.setStart(walk.currentNode, m.index); r.setEnd(walk.currentNode, m.index + m[0].length);
+      const b = r.getBoundingClientRect();
+      out.push({ word: m[0], x: b.x + b.width / 2, y: b.y + b.height / 2 });
+    }
+    return out;
+  });
+  for (const w of words) {
+    await page.mouse.click(w.x, w.y);
+    total++;
+    const card = await page.locator("#card").textContent();
+    if (!card.startsWith(w.word + ":")) { bad++; console.log($__bt$__{width}px  $__{w.word} -> $__{card}$__bt); }
+  }
+  await page.close();
+}
+console.log($__bt$__{total} taps, $__{bad} wrong$__bt);
+await browser.close();
+process.exitCode = bad ? 1 : 0;
+~~~
+
+~~~text
+54 taps, 0 wrong
+~~~
+
+١٨ كلمة في ٣ عروض. العروض المختلفة بتلف السطور في أماكن مختلفة، فالكلمة بتبقى مرة في نص السطر ومرة في أوله.
+
+**التخريب:** غيّرت [[b.height / 2]] لـ [[60]]، يعني بندوس تحت الكلمة بسطرين:
+
+~~~text
+54 taps, 54 wrong
+~~~
+
+لو كان طلع صفر برضه، يبقى الاختبار مش بيقارن حاجة.` },
+            { lvl: 'تحدي', t: R`**طريق للكيبورد:** اللي مش بيستخدم ماوس مش عارف يوصل لأي معنى. زوّد تحت القصة [[<details>]] عنوانها «كلمات القصة»، وجواها كل كلمة مرة واحدة بمعناها، من نفس [[lookUp]]. وفي الاختبار افتحها بالكيبورد بس.`, done: "Tab ثم Enter بيفتح اللستة، وفيها كل كلمة ليها معنى من غير تكرار.", sol: R`في الـ HTML، قبل الـ [[<script>]]:
+
+~~~html index.html
+<details>
+  <summary>كلمات القصة</summary>
+  <ul id="words"></ul>
+</details>
+~~~
+
+وفي آخر [[tap.js]]:
+
+~~~js tap.js
+const list = document.querySelector("#words");
+const seen = new Set();
+for (const p of document.querySelectorAll('#story [lang="en"]'))
+  for (const [word] of p.textContent.matchAll(/[A-Za-z']+/g)) {
+    const hit = lookUp(word);
+    if (!hit || seen.has(hit.base)) continue;            // boat and boats: one row
+    seen.add(hit.base);
+    const row = document.createElement("li");
+    row.textContent = $__bt$__{hit.base}: $__{meanings[hit.base]}$__bt;
+    list.append(row);
+  }
+~~~
+
+~~~js keys.mjs
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ channel: "chrome" });
+const page = await browser.newPage({ viewport: { width: 390, height: 700 } });
+await page.goto("http://127.0.0.1:3420/");
+const open = () => page.locator("details").evaluate((d) => d.open);
+console.log("open at start:", await open());
+await page.keyboard.press("Tab");
+await page.keyboard.press("Enter");
+console.log("after Tab, Enter:", await open());
+const rows = await page.locator("#words li").allTextContents();
+console.log(rows.length, "rows,", new Set(rows).size, "different");
+console.log(rows.join(" | "));
+await browser.close();
+~~~
+
+~~~text
+open at start: false
+after Tab, Enter: true
+8 rows, 8 different
+old: قديم | boat: مركب | child: طفل | see: يشوف | river: نهر | brown: بني | leaf: ورقة شجر | lie: يرقد
+~~~
+
+- [[<details>]] بتاخد التركيز بـ Tab وبتفتح بـ Enter لوحدها. مفيش سطر JavaScript للفتح.
+- [[seen]] بتتسأل بـ [[hit.base]] مش بالكلمة. فـ [[boat]] و [[boats]] صف واحد.
+- [[textContent]] مش [[innerHTML]]: لو القاموس جاي من مستخدمين، مفيش كود هيشتغل من معنى كلمة.
+
+لاحظ إن [[lookUp]] اتستخدمت تلات مرات: في القياس، وفي الدوسة، وفي اللستة. ده فايدة إنها من غير DOM.` }
+          ]
+        },
         {
           cmd: "Notification و permissions",
           title: "تبعت إشعار للنظام، وتسأل عن الإذن الأول من غير ما تزعج اليوزر",

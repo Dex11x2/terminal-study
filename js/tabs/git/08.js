@@ -3745,6 +3745,338 @@ git log -1 --format=%B | grep -c "cherry picked from commit"
 git cherry main side | cut -c1 | tr '\n' ' '`, expect: [R`1`, R`- + `] },
           ],
         },
+{
+          cmd: "«اتغيّر بعد المراجعة»: لاقي النسخة اللي اتراجعت",
+          title: "٢٧ عنصر اتغيّروا بعد ما اتجرّبوا. تعيد تجربتهم كلهم؟ لاقي في git النسخة اللي بصمتها هي المتسجلة، واطبع الفرق حقل بحقل: ٢٣ منهم كلام بس، و ٣ سلوكهم اتغيّر",
+          pre: [{ to: "git/git log", why: R`هنمشي على الـ commits بتاعة ملف واحد` }, { to: "git/قارن إجابات النسخة القديمة بالجديدة قبل الـ push", why: R`[[git show <commit>:<file>]]: نسخة قديمة من غير ما تلمس شغلك` }],
+          learn: R`تعمل سجل «اتجرّب إمتى» ببصمة لكل عنصر، ولما البصمات تختلف تعرف بالظبط إيه اللي اتغيّر من ساعة التجربة، وتفصل بين تغيير كلام وتغيير سلوك، وتعمل ده بقراية واحدة لكل commit بدل بروسيس لكل عنصر.`,
+          out: R`[[301 cards, 27 changed since verified, 1 never verified]]، وبعدها [[wording only: 23 behaviour: 3 verified version not in git: 1]]، ولستة قصيرة باللي يتجرّب تاني. في ٠.٣ ثانية، والطريقة البطيئة خدت ٢٥.`,
+          desc: R`عندك ملف فيه مئات الخطوات (أوامر تشغيل، أسئلة، وصفات)، وجنبه سجل بيقول كل واحدة اتجرّبت إمتى، ومعاها بصمة (hash) من محتواها ساعتها. الفحص بيقول: ٢٧ بصمتهم مبقتش مطابقة. يعني اتعدّلوا بعد التجربة.
+1. **الإجابتين السهلين غلط:** تعيد تجربة الـ ٢٧ (ساعات)، أو تعلّم «تمام» على الكل (السجل بقى بيكدب).
+2. **السؤال الصح:** إيه اللي اتغيّر من ساعة التجربة **بالظبط**؟
+3. **الإجابة في git:** لف على الـ commits من الأجدد، واحسب البصمة في كل نسخة، لحد ما تلاقي النسخة اللي بصمتها هي المتسجلة. دي اللي اتجرّبت.
+4. **قارن حقل بحقل:** لو اللي اتغيّر عنوان أو ملحوظة، التجربة لسه صالحة. لو الأمر أو الناتج المتوقع، جرّب تاني.
+5. **فخ الأداء:** بروسيس لكل عنصر كل مرة بيقرا الملف كله: ٢٥ ثانية بدل ٠.٣.`,
+          example: R`node make.mjs
+git log --format=%H -- cards.json
+git show HEAD~4:cards.json
+node drift.mjs
+printf '%s\n' "HEAD:cards.json" "HEAD~1:cards.json" | git cat-file --batch-check`,
+          lines: [
+            R`بيعمل ريبو التدريب: ٣٠٠ كارت، و ٥ commits، وسجل [[verified.json]].`,
+            R`هاش كل commit لمس الملف ده، الأجدد الأول. [[--]] بتفصل بين الخيارات واسم الملف.`,
+            R`محتوى الملف زي ما كان من ٤ commits، على الشاشة. مفيش حاجة على الديسك بتتغيّر.`,
+            R`الأداة نفسها: بتلاقي النسخة المتجرّبة لكل كارت وتطبع الفرق.`,
+            R`[[git cat-file --batch-check]] بيقرا أسامي من الـ stdin ويرد بالهاش والنوع والحجم لكل واحد، في بروسيس واحد. و [[--batch]] بيزوّد المحتوى.`,
+          ],
+          try: R`في فولدر فاضي اعمل [[cards.mjs]] و [[make.mjs]] و [[drift.mjs]]، وشغّل الاتنين الأخرانيين. قبل ما تبص على الناتج، خمّن من رسايل [[git log --oneline]] أنهي كروت محتاجة تتجرّب تاني.`,
+          teach: R`## ١. البصمة
+
+كل كارت ليه ٤ حقول بتهمنا. البصمة = أول ١٢ حرف من SHA-256 بتاعهم:
+
+~~~js cards.mjs
+import crypto from "node:crypto";
+export const FIELDS = ["title", "command", "expect", "note"];
+// one short fingerprint per card. Fixed field order, so moving a key in the file changes nothing
+export const hashCard = c => crypto.createHash("sha256").update(JSON.stringify(FIELDS.map(f => c[f] ?? ""))).digest("hex").slice(0, 12);
+~~~
+
+- [[FIELDS.map(...)]]: القيم بترتيب ثابت إحنا اخترناه. لو عملت [[JSON.stringify(c)]] على طول، مجرد نقل حقل مكان حقل يغيّر البصمة (التمرين الأول).
+- [[?? ""]]: حقل ناقص زي حقل فاضي.
+
+والسجل [[verified.json]] سطر لكل كارت: [[{"hash": "…", "date": "2026-05-02"}]]. لما تجرّب كارت فعلًا، بتكتب بصمته ساعتها.
+
+## ٢. ريبو التدريب
+
+~~~js make.mjs
+// make.mjs: builds the practice repo (5 commits). Run it in an empty folder.
+import fs from "node:fs"; import { execFileSync } from "node:child_process"; import { hashCard } from "./cards.mjs";
+const git = (...a) => execFileSync("git", ["-c", "user.name=Lab", "-c", "user.email=lab@example.test", "-c", "core.autocrlf=false", ...a]);
+const save = (file, x) => fs.writeFileSync(file, JSON.stringify(x, null, 1) + "\n");
+const commit = msg => { save("cards.json", cards); git("add", "cards.json", "verified.json"); git("commit", "-qm", msg); };
+const cards = Array.from({ length: 300 }, (_, i) => ({ id: $__btcard-$__{i + 1}$__bt, title: $__btCheck disk $__{i + 1}$__bt, command: $__btdf -h /srv/$__{i + 1}$__bt, expect: "Use%", note: "ask Karim on host lab-1" }));
+git("init", "-q", "-b", "main");
+save("verified.json", Object.fromEntries(cards.map(c => [c.id, { hash: hashCard(c), date: "2026-05-02" }])));
+commit("cards: first version, all verified");
+for (const c of cards.slice(0, 24)) c.note = "ask the on-call person";
+commit("notes: no personal names");
+cards[4].title = "Disk 5: how full is it?"; cards[30].title = "Disk 31: how full is it?";
+commit("titles: clearer questions");
+cards[6].command = "df -h --output=pcent /srv/7"; cards[40].expect = "Avail";
+commit("cards 7 and 41: new command and output");
+cards[9].command = "df -i /srv/10"; cards.push({ id: "card-301", title: "Check memory", command: "free -m", expect: "Mem:", note: "" });
+const v = JSON.parse(fs.readFileSync("verified.json", "utf8")); v["card-50"].hash = "0123456789ab"; save("verified.json", v);
+commit("card 10: inodes, card 301: new");
+~~~
+
+~~~bash
+node make.mjs
+git log --oneline
+~~~
+
+~~~text الناتج (الهاشات عندك هتبقى مختلفة)
+6c65f75 card 10: inodes, card 301: new
+ccf7ce5 cards 7 and 41: new command and output
+9776c4f titles: clearer questions
+335d5cf notes: no personal names
+05e30f9 cards: first version, all verified
+~~~
+
+من ساعة التجربة حصل: ٢٤ ملحوظة اتنضفت من أسامي ناس، وعنوانين اتوضّحوا، و ٣ كروت سلوكهم اتغيّر، وكارت جديد. ومعاهم كارت ٥٠ بصمته في السجل مش بتاعة أي نسخة (حد سجّلها وهو عنده تعديل عمره ما اتعمله commit).
+
+## ٣. الأداة
+
+~~~js drift.mjs
+// drift.mjs: for every card changed since it was verified, find the verified version in git and show what changed
+import fs from "node:fs"; import { execFileSync } from "node:child_process"; import { FIELDS, hashCard } from "./cards.mjs";
+const FILE = "cards.json", BEHAVIOUR = new Set(["command", "expect"]);
+const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 << 28 });
+const byId = text => new Map(JSON.parse(text).map(c => [c.id, c]));
+
+const now = byId(fs.readFileSync(FILE, "utf8"));
+const verified = JSON.parse(fs.readFileSync("verified.json", "utf8"));
+const todo = new Map(), out = { never: [], lost: [], wording: [], behaviour: [] };
+for (const [id, card] of now) {
+  if (!verified[id]) out.never.push(id);
+  else if (verified[id].hash !== hashCard(card)) todo.set(id, verified[id].hash);
+}
+const changed = todo.size;
+
+for (const commit of git("log", "--format=%H", "--", FILE).trim().split("\n")) {   // newest first
+  if (!todo.size) break;
+  const old = byId(git("show", $__bt$__{commit}:$__{FILE}$__bt));                              // one read per commit, for all cards
+  for (const [id, hash] of todo) {
+    const card = old.get(id);
+    if (!card || hashCard(card) !== hash) continue;
+    const diff = FIELDS.filter(f => (card[f] ?? "") !== (now.get(id)[f] ?? ""));
+    const kind = diff.some(f => BEHAVIOUR.has(f)) ? "behaviour" : "wording";
+    out[kind].push({ id, commit: commit.slice(0, 7), diff: diff.map(f => ({ f, old: card[f], now: now.get(id)[f] })) });
+    todo.delete(id);
+  }
+}
+out.lost = [...todo.keys()];
+
+console.log($__bt$__{now.size} cards, $__{changed} changed since verified, $__{out.never.length} never verified$__bt);
+console.log($__btwording only: $__{out.wording.length}   behaviour: $__{out.behaviour.length}   verified version not in git: $__{out.lost.length}\n$__bt);
+for (const c of out.behaviour) for (const d of c.diff) console.log($__bt$__{c.id} (verified at $__{c.commit}) $__{d.f}\n  - $__{d.old}\n  + $__{d.now}$__bt);
+const groups = {};
+for (const c of out.wording) for (const d of c.diff) (groups[$__bt$__{d.f}: "$__{d.old}" -> "$__{d.now}"$__bt] ??= []).push(c.id);
+console.log("\nwording changes, grouped:");
+for (const [g, ids] of Object.entries(groups).sort((a, b) => b[1].length - a[1].length)) console.log($__bt$__{String(ids.length).padStart(4)}  $__{g}$__bt);
+console.log("\nrun again:", [...out.behaviour.map(c => c.id), ...out.lost, ...out.never].join(" "));
+~~~
+
+اقراها من فوق لتحت:
+
+1. **[[todo]]:** الكروت اللي بصمتها دلوقتي غير المتسجلة. واللي ملوش سطر في السجل خالص = [[never]].
+2. **الحلقة على الـ commits:** [[git log --format=%H -- cards.json]]، الأجدد الأول. لكل commit قراية واحدة للملف كله، وبعدها كل الكروت الباقية بتتفحص عليها في الذاكرة.
+3. **لقيت بصمة مطابقة:** دي النسخة اللي اتجرّبت (أو نسخة زيها بالحرف، ونفس الكلام). قارن الحقول واشطبه من [[todo]].
+4. **[[if (!todo.size) break]]:** أول ما كله يتلاقى، وقّف. في ريبو فيه آلاف الـ commits ده بيفرق.
+5. **[[BEHAVIOUR]]:** قرار منك إنت: أنهي حقول لو اتغيّرت التجربة القديمة مبقتش دليل. هنا الأمر والناتج المتوقع.
+6. **اللي فضل في [[todo]]** بعد آخر commit: النسخة اللي اتجرّبت مش في تاريخ الفرع ده. قبل ما تقول «ضاعت»: ممكن تكون اتجرّبت على فرع تاني. زوّد [["--all", "--full-history"]] بعد [["log"]] في سطر الحلقة وشغّل تاني. جرّبناها: كارت اتجرّب على فرع اتدمج من غير تعديله كان [[not in git]]، وبعدها اتلاقى.
+
+~~~text node drift.mjs
+301 cards, 27 changed since verified, 1 never verified
+wording only: 23   behaviour: 3   verified version not in git: 1
+
+card-41 (verified at 9776c4f) expect
+  - Use%
+  + Avail
+card-7 (verified at 05e30f9) command
+  - df -h /srv/7
+  + df -h --output=pcent /srv/7
+card-7 (verified at 05e30f9) note
+  - ask Karim on host lab-1
+  + ask the on-call person
+card-10 (verified at 05e30f9) command
+  - df -h /srv/10
+  + df -i /srv/10
+card-10 (verified at 05e30f9) note
+  - ask Karim on host lab-1
+  + ask the on-call person
+
+wording changes, grouped:
+  22  note: "ask Karim on host lab-1" -> "ask the on-call person"
+   1  title: "Check disk 31" -> "Disk 31: how full is it?"
+   1  title: "Check disk 5" -> "Disk 5: how full is it?"
+
+run again: card-41 card-7 card-10 card-50 card-301
+~~~
+
+التجميع في الآخر هو اللي بيخلّي المراجعة ممكنة: ٢٢ كارت نفس الجملة اتبدلت بنفس الجملة، فبتقراهم مرة واحدة. والخلاصة: ٥ كروت تتجرّب بدل ٢٨.
+
+| الحالة | معناها | تعمل إيه |
+|---|---|---|
+| wording | الكلام بس اتغيّر | اقرا المجموعات، وحدّث البصمة وسيب تاريخ التجربة القديم |
+| behaviour | أمر أو ناتج اتغيّر | جرّب تاني، وساعتها بس تاريخ جديد |
+| not in git | النسخة المتجرّبة ضاعت (بعد ما دوّرت بـ [[--all]]) | مفيش حاجة تقارن بيها، فجرّب تاني |
+| never | جديد | جرّب |
+
+## ٤. ليه مش [[git diff]] من تاريخ التجربة وخلاص؟
+
+~~~bash
+git diff --stat HEAD~4 -- cards.json
+~~~
+
+ده بيقول «الملف اتغيّر من أول commit». بس كل كارت اتجرّب في وقت مختلف، والكارت ممكن يكون اتجرّب تاني بعد نص التعديلات (كارت ٤١ هنا نسخته المتجرّبة أحدث من كارت ٧). التاريخ لوحده كمان مش كفاية: ممكن تكون جرّبت الساعة ٣ وعملت commit الساعة ٥. البصمة بتقول **المحتوى** اللي اتجرّب، والباقي استنتاج.
+
+## ٥. فخ الأداء: بروسيس لكل عنصر
+
+أول محاولة طبيعية: فيه أصلًا سكربت بيفحص كارت واحد، فلف عليه:
+
+~~~js one.mjs
+// one.mjs <id>: the slow way, one process per card
+import fs from "node:fs"; import { hashCard } from "./cards.mjs";
+const card = JSON.parse(fs.readFileSync("cards.json", "utf8")).find(c => c.id === process.argv[2]);
+const v = JSON.parse(fs.readFileSync("verified.json", "utf8"))[process.argv[2]];
+console.log(process.argv[2], !v ? "never" : v.hash === hashCard(card) ? "ok" : "changed");
+~~~
+
+~~~bash
+time (for i in $(seq 1 300); do node one.mjs card-$i; done > /dev/null)
+time node drift.mjs > /dev/null
+~~~
+
+| | الوقت على ويندوز | بيعمل إيه |
+|---|---|---|
+| [[one.mjs]] × ٣٠٠ من Git Bash | ٢٥ ثانية | ٣٠٠ مرة: شغّل Node، واقرا الملفين كلهم، وارمي ٢٩٩ كارت |
+| نفس الحلقة من PowerShell 7 | ٢٠ ثانية | نفس الكلام |
+| [[drift.mjs]] | ٠.٣ ثانية | مرة واحدة لكل الكروت، وفوقها قراية ٥ نسخ من git |
+
+(على PowerShell: [[Measure-Command { 1..300 | % { node one.mjs "card-$_" } }]].)
+
+مفيش سطر «بطيء» تصلّحه جوه [[one.mjs]]: هو ٠.٠٨ ثانية وده كويس. البطء في إن التحميل بيتكرر. ومشروع بيحمّل نص ثانية بدل ٠.٠٨ كانت الـ ٢٥ ثانية تبقى دقيقتين ونص. **القاعدة:** لو هتلف على أداة، شوف الأول بتاخد لستة ولا لأ. ولو لأ، خلّي الحلقة جوه البروسيس.
+
+ونفس الفخ مع git نفسه لو التاريخ طويل: [[git show]] بروسيس لكل commit. التمرين الرابع فيه القياس والبديل.`,
+          deep: {
+            why: R`أي سجل «اتراجع» بيتقادم. من غير بصمة، مبيبانش إنه قدم. وبالبصمة لوحدها بيبان بزيادة: تغيير فاصلة بيعلّم الكارت «اتغيّر» زي تغيير الأمر بالظبط، فالناس بتزهق وتعلّم الكل «تمام». الفرق بين الاتنين هو اللي بيخلّي السجل يفضل صادق.`,
+            how: R`بصمة من الحقول المهمة بترتيب ثابت، وسجل [[id → hash + date]]، وحلقة على [[git log -- file]] بـ [[git show commit:file]] لحد ما كل بصمة تتلاقى، وفرق حقل بحقل متجمّع. والحقول متقسمة من الأول: كلام وسلوك.`,
+            when: R`أي حاجة اتأكدت بإيد والتأكيد غالي: runbook، وأسئلة امتحان، وترجمات راجعها حد، و snapshots، وموافقة قانونية على نص صفحة. ونفس الفكرة في الـ CI: تشغّل الاختبارات اللي مدخلاتها اتغيّرت بس.`,
+            mistakes: R`- تحدّث البصمة والتاريخ مع بعض على تغيير كلام، فيبان إنك جرّبت النهارده.
+- البصمة على نص الملف كله: كارت واحد بيبوّظ الـ ٣٠٠.
+- البصمة على [[JSON.stringify]] مباشرة، فإعادة ترتيب الحقول تبان تغيير.
+- تعتبر [[expect]] «كلام». الناتج المتوقع سلوك.
+- تجرّب وتسجّل قبل ما تعمل commit، فالنسخة المتجرّبة تضيع.
+- الملف اتنقل من مكانه و [[git log -- <path>]] وقف عند النقل (التمرين التاني).`,
+          },
+          sol: R`اتجرّب بـ Node 24 و git على ويندوز 11، من Git Bash ومن PowerShell 7، في ريبو معمول بـ [[make.mjs]] والبيانات كلها مخترعة. الأوقات متقاسة على نفس الجهاز، والنسبة بينهم هي المهمة مش الرقم.`,
+          ref: [
+            { t: "git show", url: "https://git-scm.com/docs/git-show" },
+            { t: "git log (--follow, --name-only, --format)", url: "https://git-scm.com/docs/git-log" },
+            { t: "git cat-file (--batch, --batch-check)", url: "https://git-scm.com/docs/git-cat-file" },
+            { t: "gitrevisions: <rev>:<path>", url: "https://git-scm.com/docs/gitrevisions" },
+            { t: "Node.js: crypto.createHash", url: "https://nodejs.org/api/crypto.html#cryptocreatehashalgorithm-options" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** كارت اتنقلت حقوله (نفس القيم بترتيب تاني)، وكارت زاد فيه حقل جديد [[tag]]. البصمة هتتغيّر في أنهي حالة لو بتحسبها من [[JSON.stringify(c)]]؟ ولو من [[hashCard]]؟ اكتب توقعك لأربع إجابات وجرّب.`, done: R`طبعت الأربعة: الخام [[false false]]، و [[hashCard]] [[true true]] (true = نفس البصمة).`, sol: R`~~~js shape.mjs
+import crypto from "node:crypto"; import { hashCard } from "./cards.mjs";
+const raw = c => crypto.createHash("sha256").update(JSON.stringify(c)).digest("hex").slice(0, 12);
+const a = { id: "card-7", title: "Check disk 7", command: "df -h /srv/7", expect: "Use%", note: "" };
+const b = { id: "card-7", note: "", expect: "Use%", command: "df -h /srv/7", title: "Check disk 7" };   // same content, other order
+const c = { ...a, tag: "disk" };                                                                        // a new field nobody hashes
+console.log("raw JSON :", raw(a) === raw(b), raw(a) === raw(c));
+console.log("hashCard :", hashCard(a) === hashCard(b), hashCard(a) === hashCard(c));
+~~~
+
+~~~text node shape.mjs
+raw JSON : false false
+hashCard : true true
+~~~
+
+[[JSON.stringify]] بيمشي على الحقول بترتيب كتابتها، فنفس المحتوى بترتيب تاني = نص تاني = بصمة تانية. و [[hashCard]] بياخد ٤ حقول بالاسم بترتيبه هو.
+
+الإجابة التانية ليها وش تاني: [[tag]] الجديد مش محسوب، فلو [[tag]] بيغيّر سلوك، مش هتعرف. لما تزوّد حقل، اسأل: ده لازم يدخل البصمة؟ ولو دخل، **كل** البصمات هتتغيّر مرة واحدة، فشغّل [[drift.mjs]] قبل التعديل وبعده.` },
+            { lvl: 'تطبيق', t: R`**صلّح الأداة:** الملف اتنقل لـ [[data/cards.json]] بـ [[git mv]]. عدّل [[FILE]] وشغّل: كله بقى [[verified version not in git]]. ليه؟ وصلّح.`, done: R`رجع [[wording only: 23 behaviour: 3 verified version not in git: 1]].`, sol: R`~~~bash
+mkdir data && git mv cards.json data/cards.json && git commit -qm "move cards"
+sed -i 's|FILE = "cards.json"|FILE = "data/cards.json"|' drift.mjs
+node drift.mjs | sed -n 1,2p
+~~~
+
+~~~text الناتج
+301 cards, 27 changed since verified, 1 never verified
+wording only: 0   behaviour: 0   verified version not in git: 27
+~~~
+
+[[git log -- data/cards.json]] شايف commit واحد: بتاع النقل. قبله المسار ده ماكانش موجود. [[--follow]] بيكمّل ورا إعادة التسمية، و [[--name-only]] بيقولك اسم الملف في كل commit، لأن [[git show 05e30f9:data/cards.json]] هيفشل (الاسم ساعتها كان [[cards.json]]):
+
+~~~js بدل سطر for (const commit of …)
+// --follow walks through renames; --name-only prints the path the file had in that commit
+const history = git("log", "--follow", "--name-only", "--format=%H", "--", FILE).trim().split(/\n+/);
+for (let i = 0; i < history.length; i += 2) {
+  const [commit, file] = [history[i], history[i + 1]];
+~~~
+
+وفي [[git("show", …)]]: [[$__{commit}:$__{file}]] بدل [[$__{commit}:$__{FILE}]].
+
+~~~text الناتج بعد التعديل
+301 cards, 27 changed since verified, 1 never verified
+wording only: 23   behaviour: 3   verified version not in git: 1
+~~~
+
+الغلطة الشائعة إنك تصدّق «النسخة مش في git» وتعيد تجربة الـ ٢٧. لما رقم يقفز من ١ لـ ٢٧ بعد ما نقلت ملف، الشك الأول في السؤال مش في الداتا. و [[--follow]] بيشتغل على ملف واحد بس في المرة.` },
+            { lvl: 'تطبيق', t: R`**ابني:** زوّد [[--accept-wording]]: يحدّث بصمة الكروت اللي كلامها بس اتغيّر، **من غير** ما يلمس تاريخ التجربة، ويسيب أثر يقول اتقبلت ليه.`, done: R`بعدها [[4 changed since verified]]، وكارت ٥ تاريخه لسه [[2026-05-02]] وفيه [[note]].`, sol: R`~~~js في آخر drift.mjs
+if (process.argv.includes("--accept-wording")) {
+  for (const c of out.wording) verified[c.id] = { ...verified[c.id], hash: hashCard(now.get(c.id)), note: $__btonly $__{c.diff.map(d => d.f).join("+")} changed since $__{c.commit}$__bt };
+  fs.writeFileSync("verified.json", JSON.stringify(verified, null, 1) + "\n");
+  console.log($__btaccepted $__{out.wording.length} wording changes, dates kept$__bt);
+}
+~~~
+
+~~~text الناتج
+$ node drift.mjs --accept-wording | tail -1
+accepted 23 wording changes, dates kept
+$ node drift.mjs | sed -n 1,2p
+301 cards, 4 changed since verified, 1 never verified
+wording only: 0   behaviour: 3   verified version not in git: 1
+$ node -p 'JSON.stringify(require("./verified.json")["card-5"])'
+{"hash":"6cb0e7b4beb3","date":"2026-05-02","note":"only title+note changed since 05e30f9"}
+~~~
+
+[[...verified[c.id]]] قبل [[hash]] بيسيب التاريخ زي ما هو. لو كتبت تاريخ النهارده، السجل هيقول «اتجرّب امبارح» عن حاجة آخر مرة اشتغلت في مايو. ومشغّلهاش قبل ما تقرا المجموعات: ملحوظة زي «شغّله بـ sudo» في حقل [[note]] كلام في الشكل وسلوك في الحقيقة.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** زوّد ١٥٠ commit على [[cards.json]] (كل واحد يغيّر ملحوظة كارت ٣٠٠). قيس قراية كل النسخ بـ [[git show]] لكل commit، وبـ [[git cat-file --batch]] مرة واحدة. واثبت إن المحتوى واحد.`, done: R`رقمين بالمللي ثانية و [[same content: true]]، والتاني أسرع بأكتر من ١٠ مرات.`, sol: R`~~~js read.mjs
+import { execFileSync, spawnSync } from "node:child_process";
+const opt = { encoding: "utf8", maxBuffer: 1 << 30 };
+const commits = execFileSync("git", ["log", "--format=%H", "--", "cards.json"], opt).trim().split("\n");
+console.log(commits.length, "commits");
+let t = performance.now();
+const a = commits.map(c => execFileSync("git", ["show", $__bt$__{c}:cards.json$__bt], opt));
+console.log("git show, one process per commit:", Math.round(performance.now() - t), "ms");
+
+t = performance.now();
+const raw = spawnSync("git", ["cat-file", "--batch"], { input: commits.map(c => $__bt$__{c}:cards.json\n$__bt).join(""), maxBuffer: 1 << 30 }).stdout;
+const b = [];
+for (let at = 0; at < raw.length;) {
+  const nl = raw.indexOf(10, at), size = +raw.subarray(at, nl).toString().split(" ")[2];   // "<hash> blob <size>"
+  b.push(raw.subarray(nl + 1, nl + 1 + size).toString()); at = nl + 1 + size + 1;
+}
+console.log("git cat-file --batch, one process:", Math.round(performance.now() - t), "ms");
+console.log("same content:", a.length === b.length && a.every((x, i) => x === b[i]));
+~~~
+
+~~~text node read.mjs
+155 commits
+git show, one process per commit: 5851 ms
+git cat-file --batch, one process: 112 ms
+same content: true
+~~~
+
+- رد [[--batch]] لكل اسم: سطر [[<hash> blob <size>]]، وبعده [[size]] بايت، وبعدهم سطر جديد. عشان كده بنقرا بالحجم مش بنقسم على السطور (المحتوى نفسه مليان سطور).
+- [[raw]] لازم يفضل Buffer: [[size]] بالبايت، ولو حوّلته نص الأول، أي حرف عربي (٢ بايت) هيزحلق كل اللي بعده.
+- [[same content]] قبل ما تفرح بالسرعة: كود أسرع بيرجّع حاجة تانية مش تحسين.
+- يستاهل إمتى؟ لـ ٥ commits لأ. مع مئات، الـ ٦ ثواني دي بتتدفع كل مرة تشغّل فيها الأداة. (لو اسم مش موجود، الرد [[<name> missing]] من غير محتوى، فلازم تتعامل معاه لو الملف كان متمسح في نص التاريخ.)` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_CONFIG_GLOBAL="$PWD/gc" GIT_CONFIG_NOSYSTEM=1
+git config --global user.name Lab; git config --global user.email lab@example.test; git config --global init.defaultBranch main; git config --global core.autocrlf false
+git init -q r && cd r
+for v in one two three; do echo "$v" > card.txt; git add card.txt; git commit -qm "$v"; done
+want=$(git show HEAD~1:card.txt | git hash-object --stdin)
+for c in $(git log --format=%H -- card.txt); do
+  [ "$(git show "$c:card.txt" | git hash-object --stdin)" = "$want" ] && { echo "verified version: $(git log -1 --format=%s "$c")"; break; }
+done
+printf 'HEAD:card.txt\nHEAD:nope.txt\n' | git cat-file --batch-check | cut -d' ' -f2-`, expect: [R`verified version: two`, R`blob 6`, R`missing`] },
+          ],
+        }
       ]
     }
 ]);

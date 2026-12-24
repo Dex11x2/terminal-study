@@ -911,7 +911,7 @@ Route (app)
 └ ƒ /studio
 ~~~
 
-**بديل ينفع:** العنوان في متغيّر [[NEXT_PUBLIC_SHOP_ORIGIN]] والزرار يقراه من [[process.env]] من غير import خالص. جرّبناه والـ build عدّى. القيمة بتتكتب جوه ملفات المتصفح **وقت الـ build**، فلو غيّرتها لازم build جديد، ولو نسيتها هتلاقي [[undefined/shop/nour]].
+**بديل ينفع:** العنوان في متغيّر [[NEXT_PUBLIC_SHOP_ORIGIN]] والزرار يقراه من [[process.env]] من غير import خالص. جرّبناه والـ build عدّى. القيمة بتتكتب جوه ملفات المتصفح **وقت الـ build**، فلو غيّرتها لازم build جديد، ولو نسيتها الـ build بيعدّي برضه، بس العنوان مش مكتوب: لقينا في ملف المتصفح اسم المتغير بدل القيمة.
 
 ### اللي اترفض
 
@@ -1190,7 +1190,7 @@ next build --webpack   ✓ Compiled successfully
           ],
           sol: R`لو طلعلك اسم زيادة وانت متأكد إنه من Next (زي إعداد جديد)، بص على نسختك: كل نسخة بتزوّد وتشيل أسماء، وصفحة route segment config مكتوب فيها الحالي.
 
-اتشغّل على Next 16.5.3 (Turbopack و webpack) مع TypeScript 5.9 و 7.1، و Next 15.5.31 مع TypeScript 5.9، على ويندوز 11.`,
+اتشغّل كله على Next 16.5.3 (Turbopack و webpack) مع TypeScript 5.9، على ويندوز 11. وخطأ الـ webpack بس اتعاد بنفس الرسالة على Next 16.5.3 مع TypeScript 7.1، وعلى Next 15.5.31 مع TypeScript 5.9.`,
           practice: [
             { lvl: 'سريع', t: R`**اسم من القايمة بمعنى تاني:** حد كتب في [[page.tsx]] ثابت لنفسه: [[export const revalidate = "daily";]]. توقّع: [[tsc]] هيقول إيه؟ و [[next build]]؟`, done: R`شغّلت الاتنين وعارف ليه الاسم هو المشكلة.`, sol: R`~~~text الناتج
 tsc 0

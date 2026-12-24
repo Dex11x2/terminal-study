@@ -2261,7 +2261,366 @@ sleep 30 & p=$!
 wait_for 1 $p test -s missing.txt; echo "exit $?"
 kill $p`, expect: [R`exit 0`, R`exit 2`, R`exit 1`] },
           ],
-        }
+        },
+{
+          cmd: "أول أحمر بعد آخر أخضر",
+          title: "حالة: الـ CI أحمر من ٣ أيام ومحدش خد باله. مين الـ commit الأول؟",
+          pre: ["gha/قراية الفشل", { to: "git/gh run", why: R`[[gh run list]] و [[gh run view]] و [[--exit-status]] بناتجهم` }],
+          learn: "تطلّع أول commit أحمر وآخر واحد أخضر بأمر واحد، وتلخّص مية سطر فشل في سطرين قبل ما تصلّح، وتعيد فشل فحص عرض الصفحة على جهازك، وتصلّحه من السبب، وتفرّق بين «لسه شغال» و «نجح»، وبين فشل الكود وفشل الـ runner",
+          out: "سكربت بيقول مين كسر الـ CI، وصفحة كانت 554px على موبايل 400 وبقت 400.",
+          desc: R`عملت push صغير، والـ workflow طلع أحمر. بصيت على القايمة: أحمر من قبلك كمان، من كذا commit. كل واحد شاف الأحمر وقال «أكيد مش مني».
+
+السؤال الصح مش «إيه آخر error؟». السؤال: **إمتى بدأ؟** لو عرفت أول commit أحمر، بتقرا diff واحد بدل خمسة.`,
+          example: R`gh run list --workflow pages.yml --branch main --limit 60 --json conclusion,headSha,createdAt,displayTitle | node first-red.mjs
+git show --stat e4408b15
+gh run view 7310 --log-failed | grep "✗" | sed -E 's/^.*✗ [^:]+: //; s/ \([0-9]+\)//' | sort | uniq -c | sort -rn`,
+          lines: [
+            R`آخر ٦٠ تشغيل لـ workflow واحد على [[main]]، والسكربت بيطلّع أول أحمر بعد آخر أخضر.`,
+            "الـ commit ده غيّر إيه بالظبط؟",
+            "كل سطور الفشل من غير اسم الصفحة والرقم، متعدّة. فبتشوف كام **نوع** مشكلة، مش كام سطر."
+          ],
+          try: R`شغّل السكربت على مشروع مفتوح: زوّد [[-R cli/cli --workflow "Unit and Integration Tests" --branch trunk]]. وبعدين على مشروع تاني بتستخدمه.`,
+          teach: R`## ١. إمتى بدأ؟
+
+[[gh run list]] بيطبع قايمة وانت بتعدّ بعينك. وفيها فخ: مش كل سطر إجابة. [[cancelled]] و [[skipped]] واللي لسه شغال مش «نجح» ولا «وقع». فالسكربت بيشيلهم الأول.
+
+~~~js first-red.mjs
+// gh run list ... --json conclusion,headSha,createdAt,displayTitle | node first-red.mjs
+let text = "";
+for await (const part of process.stdin) text += part;
+const all = JSON.parse(text.replace(/^\uFEFF/, ""));             // newest first, as gh prints them
+const runs = all.filter((r) => ["success", "failure"].includes(r.conclusion));   // the rest gave no answer
+const show = (r) => $__bt$__{r.headSha.slice(0, 8)}  $__{r.createdAt.slice(0, 16)}  $__{r.displayTitle}$__bt;
+
+console.log($__bt$__{all.length} runs, $__{all.length - runs.length} without an answer (running, cancelled, skipped)$__bt);
+if (!runs.length) { console.log("no finished run here: raise --limit"); process.exit(2); }
+if (runs[0].conclusion === "success") { console.log("green now:  " + show(runs[0])); process.exit(0); }
+
+const green = runs.findIndex((r) => r.conclusion === "success");
+const red = green < 0 ? runs.length : green;
+console.log($__btred for $__{red} runs in a row$__bt);
+if (green < 0) { console.log("no green run in this list: raise --limit"); process.exit(2); }
+console.log("first red:  " + show(runs[red - 1]));
+console.log("last green: " + show(runs[green]));
+console.log($__btsuspects:   git log --oneline $__{runs[green].headSha.slice(0, 8)}..$__{runs[red - 1].headSha.slice(0, 8)}$__bt);
+process.exit(1);
+~~~
+
+- [[runs]]: التشغيلات اللي ليها إجابة بس. [[gh]] بيرجّع الأحدث الأول.
+- [[green]]: مكان أول نجاح واحنا راجعين لورا. كل اللي قبله أحمر ورا بعض، وآخر واحد فيهم هو **أول** أحمر في الوقت.
+- لو مفيش نجاح في القايمة، بيقول «زوّد الـ limit». مبيقولش أقدم واحد معاه هو الأول، لأنه مش عارف.
+- exit code: ‏0 أخضر، و 1 أحمر، و 2 مفيش إجابة. ينفع تحطه في سكربت.
+
+جرّبه من غير GitHub على ملف زي اللي [[gh]] بيرجّعه:
+
+~~~json runs.json
+[
+  {"conclusion":"",         "headSha":"9f0c11aa52","createdAt":"2026-08-14T09:40:11Z","displayTitle":"menu: autumn prices"},
+  {"conclusion":"failure",  "headSha":"51be7730c4","createdAt":"2026-08-14T08:02:45Z","displayTitle":"readme: new phone number"},
+  {"conclusion":"failure",  "headSha":"c2d94e08f1","createdAt":"2026-08-13T17:20:09Z","displayTitle":"notes: two new commands"},
+  {"conclusion":"cancelled","headSha":"77a1b3c9d0","createdAt":"2026-08-13T17:18:52Z","displayTitle":"notes: typo"},
+  {"conclusion":"failure",  "headSha":"e4408b15aa","createdAt":"2026-08-12T10:31:37Z","displayTitle":"style: keep the bracket next to the command"},
+  {"conclusion":"success",  "headSha":"0b67fd92ce","createdAt":"2026-08-11T15:06:20Z","displayTitle":"api: timeout on the stock call"},
+  {"conclusion":"success",  "headSha":"ad31c5e7b8","createdAt":"2026-08-11T09:44:58Z","displayTitle":"menu: photos"}
+]
+~~~
+
+~~~bash
+node first-red.mjs < runs.json
+~~~
+
+~~~text
+7 runs, 2 without an answer (running, cancelled, skipped)
+red for 3 runs in a row
+first red:  e4408b15  2026-08-12T10:31  style: keep the bracket next to the command
+last green: 0b67fd92  2026-08-11T15:06  api: timeout on the stock call
+suspects:   git log --oneline 0b67fd92..e4408b15
+~~~
+
+(في PowerShell مفيش [[<]]: اكتب [[Get-Content runs.json | node first-red.mjs]]. و PowerShell 5.1 ممكن يحط علامة BOM مخفية في أول النص، و [[JSON.parse]] يقع عليها. عشان كده السكربت بيشيلها بـ [[replace]].)
+
+ليه [[suspects]] مدى مش commit واحد؟ لأن push واحد ممكن يبقى فيه ٤ commits، والـ workflow بيشتغل على آخرهم بس. ولو فيه تشغيل اتلغى في النص، صاحبه لسه مشتبه فيه.
+
+**على مشروع حقيقي** (يوم ٢٤ ديسمبر ٢٠٢٦، والنتيجة عندك هتبقى غير كده):
+
+~~~text gh run list -R facebook/react --workflow "(Runtime) Build and Test" --branch main --event push ...
+60 runs, 0 without an answer (running, cancelled, skipped)
+red for 2 runs in a row
+first red:  289b9c1c  2026-12-24T05:17  [DOM] Remove the IE9 fallback to event.srcElement (#38916)
+last green: dafdbf65  2026-12-23T23:36  [DOM] Remove the IE11 and Edge workaround in inputValueTracking (#38914)
+suspects:   git log --oneline dafdbf65..289b9c1c
+~~~
+
+مش محتاج تنزّل المشروع عشان تشوف المشتبه فيهم:
+
+~~~bash
+gh api repos/facebook/react/compare/dafdbf65...289b9c1c --jq '.commits[] | .sha[0:8] + "  " + (.commit.message | split("\n")[0])'
+~~~
+
+وهنا job واحد وقع من ٢٣٨. فـ «أحمر» مش دايمًا معناها إن الـ commit غلطان: كمّل للخطوة الجاية.
+
+---
+
+## ٢. كام مشكلة؟
+
+اللوج فيه سطر [[✗]] لكل صفحة. مية سطر بيخوّفوا، بس غالبًا السبب واحد أو اتنين. شيل اللي بيتغيّر (الاسم والرقم)، وعدّ الباقي:
+
+~~~text log.txt (شكل ناتج gh run view --log-failed: الـ job، والـ step، والسطر)
+render	Check every page	2026-08-14T08:04:10.1020000Z ✗ notes/ports: wider than 400px (554)
+render	Check every page	2026-08-14T08:04:10.1140000Z ✗ notes/logs: wider than 400px (612)
+render	Check every page	2026-08-14T08:04:10.1290000Z ✗ notes/certs: wider than 400px (498)
+render	Check every page	2026-08-14T08:04:10.1370000Z ✗ menu/drinks: image without alt
+render	Check every page	2026-08-14T08:04:10.1410000Z ##[error]Process completed with exit code 1.
+~~~
+
+~~~bash
+grep "✗" log.txt | sed -E 's/^.*✗ [^:]+: //; s/ \([0-9]+\)//' | sort | uniq -c | sort -rn
+~~~
+
+~~~text
+      3 wider than 400px
+      1 image without alt
+~~~
+
+**اللوج مش راضي يطلع؟** لو job واحد وقع وباقي الـ jobs لسه شغالة، [[gh run view --log-failed]] ممكن يقول إن الـ run لسه شغال. (حصل في شغل سابق، مش في المعمل ده.) هات لوج الـ job لوحده برقمه:
+
+~~~bash
+gh run view 7310 --json jobs -q '.jobs[] | select(.conclusion=="failure") | "\(.databaseId) \(.name)"'
+gh api --allow-escape-sequences repos/clay-studio/notes/actions/jobs/9921/logs > job.log
+~~~
+
+من غير [[--allow-escape-sequences]] الأمر بيرفض، لأن اللوج فيه أكواد ألوان: [[the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway]]. (gh 2.103.2)
+
+نرجع للعدّ: طلعوا نوعين. والأول جه مع الـ commit بتاع [[style: keep the bracket next to the command]]. (الأمر ده bash: على ويندوز شغّله في Git Bash.)
+
+---
+
+## ٣. عيده على جهازك
+
+الـ commit كان نيته كويسة: القوس كان بيتساب لوحده في آخر السطر، فلزقه في الأمر بـ [[white-space: nowrap]]. ده معمل بنفس الفكرة:
+
+~~~js notes.mjs
+// node notes.mjs [max]     longer commands than max may break onto the next line
+import fs from "node:fs";
+const max = Number(process.argv[2] ?? Infinity);
+const notes = [["نزّل الحزم", "npm ci"], ["مين ماسك البورت؟", "ss -ltnp"], ["لوج الخدمة", "journalctl -u shop-api --since '10 min ago' --no-pager"],
+  ["المساحة", "df -h"], ["آخر سطور الـ API", "docker compose -f compose.prod.yml logs --tail 50 api"], ["الشهادة", "openssl x509 -enddate -noout -in fullchain.pem"]];
+const chip = (code) => $__bt<span class="$__{code.length <= max ? "glue" : ""}">(<code>$__{code}</code>)</span>$__bt;
+fs.writeFileSync("notes.html", $__bt<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>ملاحظات التشغيل</title>
+<style>
+  body { font: 16px/1.8 system-ui; margin: 1rem; }
+  code { display: inline-block; direction: ltr; background: #e2e8f0; padding: 0 .3em; }
+  .glue { white-space: nowrap; }
+</style>
+<h1>ملاحظات التشغيل</h1>
+$__{notes.map(([t, c]) => $__bt<p>$__{t} $__{chip(c)}</p>$__bt).join("\n")}
+</html>
+$__bt);
+~~~
+
+~~~js wide.js
+const page = document.documentElement;
+const out = [...document.querySelectorAll("p")].filter((p) => p.scrollWidth > p.clientWidth);
+console.log($__btpage $__{page.scrollWidth} of $__{page.clientWidth}px, $__{out.length} wide: $__{out.map((p) => p.innerText.slice(0, 40)).join(" | ")}$__bt);
+~~~
+
+~~~bash
+node notes.mjs
+~~~
+
+افتح [[notes.html]] في Chrome، و DevTools، وزرار الموبايل، وخلي العرض 400. والصق [[wide.js]] في الـ Console:
+
+~~~text عرض 1280
+page 1280 of 1280px, 0 wide: 
+~~~
+
+~~~text عرض 400
+page 554 of 400px, 3 wide: لوج الخدمة (journalctl -u shop-api --sin | آخر سطور الـ API (docker compose -f comp | الشهادة (openssl x509 -enddate -noout -i
+~~~
+
+آدي السبب محدش خد باله: على شاشة المبرمج **مفيش مشكلة خالص**. [[nowrap]] على أمر قصير بيلزق القوس، وعلى أمر طويل بيمنعه يتكسر، فبيخرج برا الموبايل. الـ CI هو الوحيد اللي بص على 400.
+
+**الإصلاح:** اللزق للقصير بس.
+
+~~~bash
+node notes.mjs 16
+~~~
+
+~~~text عرض 400 بعد التعديل
+page 400 of 400px, 0 wide: 
+~~~
+
+**اللي اترفض:** [[overflow-x: hidden]] على الصفحة (الفحص يخضر، والأمر يتقص والقارئ ميشوفهوش)، وتكبير الحد في الفحص، و revert للـ commit كله (القوس يرجع لوحده). وفي التمرين الأخير حل أنضف من رقم 16.
+
+---
+
+## ٤. متقولش «اتصلح» وهو لسه شغال
+
+بعد الـ push، القايمة بتقول [[in_progress]] والـ conclusion **فاضي**. ده مش نجاح. وكل workflow لوحده: ممكن [[check]] يخضر و [[pages]] لسه بيلف.
+
+~~~bash
+gh run watch 7311 --exit-status && echo GREEN
+~~~
+
+[[--exit-status]] هي اللي بتخلي الأمر يفشل لو الـ run فشل. وعشان الموضوع ميتكررش:
+
+- شوف نتيجة الـ commit **اللي قبلك** قبل ما تزوّد عليه.
+- شغّل نفس الفحص عندك قبل الـ push. لو بياخد دقيقة، حطه في [[npm test]].
+- على GitHub: ruleset بيمنع الدمج في [[main]] لو الفحص أحمر، وتنبيه الإيميل للفشل (من docs GitHub).
+
+---
+
+## ٥. ولما الـ runner نفسه يقع
+
+مرة job ويندوز وقع بـ [[Process completed with exit code 3221225794]] قبل ما أول أمر يطبع حاجة. رقم زي ده مش [[process.exit]] من كودك. حوّله لـ hex:
+
+~~~powershell
+'{0:X}' -f 3221225794
+~~~
+
+~~~text
+C0000142
+~~~
+
+أي رقم بيبدأ بـ [[C0000]] ده كود من ويندوز نفسه (NTSTATUS)، يعني البرنامج مات، مش «رجّع خطأ». و [[C0000142]] اسمه في docs مايكروسوفت [[STATUS_DLL_INIT_FAILED]]: البرنامج مقدرش يبدأ أصلًا. في الحالة دي [[gh run rerun ID --failed]] على نفس الـ commit عدّى، فكان عطل في الجهاز.
+
+الترتيب مهم: **اقرا الأول، وبعدين rerun**. الـ rerun سؤال: «نفس الكود، جهاز تاني، نفس النتيجة؟».
+
+---
+
+## خلاصة
+
+1. إمتى بدأ؟ أول أحمر بعد آخر أخضر، والملغي مش إجابة.
+2. كام نوع؟ [[sort | uniq -c]] قبل ما تفتح أول سطر.
+3. عيده بنفس ظروف الـ CI (هنا: عرض 400).
+4. «لسه شغال» مش «نجح».`,
+          deep: {
+            why: "الـ CI الأحمر اللي محدش بيبص عليه أوحش من مفيش CI: كل واحد بيزوّد عليه، وبعد أسبوع فيه ٣ أعطال فوق بعض ومحدش عارف أنهي جه منين.",
+            how: R`نفس فكرة [[git bisect]]، بس من غير ما تشغّل حاجة: الـ CI جرّب كل commit أصلًا، والنتايج متسجلة. لو الـ workflow مش بيشتغل على كل push (عليه [[paths:]] أو [[schedule]])، المدى بيكبر، وساعتها كمّل جواه بـ [[git bisect]].`,
+            when: "أي أحمر مش متأكد إنه منك. وأول حاجة تعملها لما تدخل مشروع قديم الـ CI بتاعه أحمر.",
+            mistakes: R`تصلّح آخر error من غير ما تعرف بدأ إمتى. تحسب [[cancelled]] نجاح. تجرّب على شاشتك الكبيرة وتقول «شغال». وتخفي العرَض بـ [[overflow-x: hidden]]. وتعمل rerun قبل القراية.`
+          },
+          sol: R`لو طلع [[green now]]، تمام: ده معناه إن آخر تشغيل خلص كان ناجح، مش إن التاريخ كله نضيف. ولو طلع [[no green run in this list]]، كبّر [[--limit]]. ولو [[gh]] قال [[could not resolve to a unique workflow]]، يبقى فيه اتنين بنفس الاسم: استخدم اسم الملف زي [[ci.yml]].`,
+          ref: [
+            { t: "GitHub CLI: gh run list", url: "https://cli.github.com/manual/gh_run_list" },
+            { t: "GitHub Docs: Viewing workflow run history", url: "https://docs.github.com/en/actions/how-tos/monitor-workflows/view-workflow-run-history" },
+            { t: "MDN: white-space", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/white-space" },
+            { t: "Microsoft: NTSTATUS values", url: "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/596a1078-e883-4972-9bbc-49e60bebca55" }
+          ],
+          ci: [
+            { os: ["ubuntu", "windows"], sh: "bash", run: R`cat > first-red.mjs <<'JS'
+// gh run list ... --json conclusion,headSha,createdAt,displayTitle | node first-red.mjs
+let text = "";
+for await (const part of process.stdin) text += part;
+const all = JSON.parse(text.replace(/^\uFEFF/, ""));             // newest first, as gh prints them
+const runs = all.filter((r) => ["success", "failure"].includes(r.conclusion));   // the rest gave no answer
+const show = (r) => $__bt$__{r.headSha.slice(0, 8)}  $__{r.createdAt.slice(0, 16)}  $__{r.displayTitle}$__bt;
+
+console.log($__bt$__{all.length} runs, $__{all.length - runs.length} without an answer (running, cancelled, skipped)$__bt);
+if (!runs.length) { console.log("no finished run here: raise --limit"); process.exit(2); }
+if (runs[0].conclusion === "success") { console.log("green now:  " + show(runs[0])); process.exit(0); }
+
+const green = runs.findIndex((r) => r.conclusion === "success");
+const red = green < 0 ? runs.length : green;
+console.log($__btred for $__{red} runs in a row$__bt);
+if (green < 0) { console.log("no green run in this list: raise --limit"); process.exit(2); }
+console.log("first red:  " + show(runs[red - 1]));
+console.log("last green: " + show(runs[green]));
+console.log($__btsuspects:   git log --oneline $__{runs[green].headSha.slice(0, 8)}..$__{runs[red - 1].headSha.slice(0, 8)}$__bt);
+process.exit(1);
+JS
+cat > runs.json <<'J'
+[
+  {"conclusion":"",         "headSha":"9f0c11aa52","createdAt":"2026-08-14T09:40:11Z","displayTitle":"menu: autumn prices"},
+  {"conclusion":"failure",  "headSha":"51be7730c4","createdAt":"2026-08-14T08:02:45Z","displayTitle":"readme: new phone number"},
+  {"conclusion":"failure",  "headSha":"c2d94e08f1","createdAt":"2026-08-13T17:20:09Z","displayTitle":"notes: two new commands"},
+  {"conclusion":"cancelled","headSha":"77a1b3c9d0","createdAt":"2026-08-13T17:18:52Z","displayTitle":"notes: typo"},
+  {"conclusion":"failure",  "headSha":"e4408b15aa","createdAt":"2026-08-12T10:31:37Z","displayTitle":"style: keep the bracket next to the command"},
+  {"conclusion":"success",  "headSha":"0b67fd92ce","createdAt":"2026-08-11T15:06:20Z","displayTitle":"api: timeout on the stock call"},
+  {"conclusion":"success",  "headSha":"ad31c5e7b8","createdAt":"2026-08-11T09:44:58Z","displayTitle":"menu: photos"}
+]
+J
+node first-red.mjs < runs.json || echo "exit $?"
+echo '[]' | node first-red.mjs || echo "exit $?"
+echo 'job	step	time ✗ a/b: wider than 400px (554)
+job	step	time ✗ c/d: wider than 400px (612)' | sed -E 's/^.*✗ [^:]+: //; s/ \([0-9]+\)//' | sort | uniq -c`, expect: ["red for 3 runs in a row", "first red:  e4408b15", "exit 1", "exit 2", "2 wider than 400px"] }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا القايمة:** (الأحدث فوق)
+
+~~~text
+in_progress           d7  docs: opening hours
+success    failure    c6  api: cache the menu
+completed  cancelled  b5  api: new cache library
+completed  success    a4  menu: photos
+~~~
+
+السطر التاني مكتوب غلط عمدًا: [[status]] عمره ما يبقى [[success]]. صلّحه. وبعدين: مين أول أحمر؟ مين المشتبه فيهم؟ وهل [[d7]] سليم؟`, done: "٣ إجابات، والمشتبه فيهم اتنين.", sol: R`السطر الصح [[completed  failure  c6]]. [[status]] بيقول وصل لفين ([[queued]] و [[in_progress]] و [[completed]])، و [[conclusion]] بيقول النتيجة، ومبيبقاش موجود غير بعد [[completed]].
+
+- **أول أحمر:** [[c6]].
+- **المشتبه فيهم:** [[b5]] و [[c6]]. الأول اتلغى، يعني محدش جرّبه، وعنوانه «مكتبة جديدة» أصلًا. [[git log --oneline a4..c6]] بيطلّع الاتنين.
+- **[[d7]]:** مش معروف. لسه شغال. ولو الأحمر سببه في [[b5]]، فـ [[d7]] هيبقى أحمر كمان وهو مغيّرش غير المواعيد.
+
+الغلطة الشائعة: تلوم [[c6]] عشان هو اللي عليه العلامة الحمرا.` },
+            { lvl: 'تطبيق', t: R`**اقرا الرقم:** ٤ jobs وقعوا بأربع أرقام: [[1]] و [[137]] و [[3221225794]] و [[3221225477]]. قول لكل واحد: الكود بتاعي قرر يقف، ولا حاجة موّتته؟ واستخدم الـ terminal في التحويل.`, done: "جدول بالأربعة، والـ hex بتاع آخر اتنين.", sol: R`~~~powershell
+3221225794, 3221225477 | ForEach-Object { '{0} = {0:X}' -f $_ }
+~~~
+
+~~~text
+3221225794 = C0000142
+3221225477 = C0000005
+~~~
+
+| الرقم | معناه | أول حاجة تعملها |
+|---|---|---|
+| 1 | برنامجك أو الاختبار قال «فشلت» | اقرا آخر اللوج |
+| 137 | 128 + 9: حد بعت [[SIGKILL]]، وغالبًا الذاكرة خلصت (لينكس) | قلّل الشغل المتوازي أو كبّر الذاكرة |
+| C0000142 | البرنامج مقدرش يبدأ (ويندوز) | rerun على نفس الـ commit |
+| C0000005 | access violation: البرنامج لمس ذاكرة مش بتاعته | لو بيتكرر: مكتبة native، جرّب نسخة تانية |
+
+معاني الـ [[C0000]] من جدول NTSTATUS عند مايكروسوفت. وفي PowerShell نفس الرقم ممكن يظهر بالسالب:
+
+~~~powershell
+cmd /c exit 3221225794
+$LASTEXITCODE
+'{0:X}' -f $LASTEXITCODE
+~~~
+
+~~~text
+-1073741502
+C0000142
+~~~
+
+نفس الـ 32 bit، مقروء كرقم بإشارة. الـ hex هو اللي بيوحّدهم.` },
+            { lvl: 'تحدي', t: R`**من غير رقم 16:** القوس كان بيتساب لوحده أصلًا ليه؟ [[notes.mjs]] بيلزق القصير ويسيب الطويل. لاقي السبب الأصلي في CSS بتاع [[code]]، وصلّحه، واستغنى عن [[.glue]] خالص. واتأكد بعرض 400.`, done: "مفيش nowrap في الملف، وwide.js بيقول 0 wide، والقوس عمره ما بيبقى لوحده.", sol: R`السبب [[display: inline-block]]. الأمر بقى صندوق، والمتصفح مسموحله يكسر السطر قبل الصندوق وبعده، حتى لو اللي قبله قوس. أما الكلام العادي فقاعدة كسر السطور بتمنع الكسر بعد «(» وقبل «)».
+
+جرّبت [[شوف البورت (ss -ltnp) وكمل]] على ٢٧١ عرض، من 60 لـ 330 بكسل:
+
+~~~text كام عرض القوس فيه لوحده
+                 «(» لوحده    «)» لوحده
+inline-block     96           20
+inline           0            0
+~~~
+
+**الحل:** سطر واحد بدل [[code]] القديم، وامسح [[.glue]]:
+
+~~~css
+code { direction: ltr; unicode-bidi: isolate; background: #e2e8f0; padding: 0 .3em; }
+~~~
+
+[[inline-block]] كان محطوط عشان الأمر الإنجليزي يترتب صح وسط العربي. [[unicode-bidi: isolate]] بيعمل نفس الشغل من غير صندوق.
+
+~~~text عرض 400
+page 400 of 400px, 0 wide: 
+~~~
+
+ده فرق بين إصلاح **العرَض** (nowrap، وبعدين استثناء بـ 16) وإصلاح **السبب**. الأول كان هيحتاج استثناء جديد مع كل أمر بطول مختلف.` }
+          ]
+        },
       ]
     }
 ]);

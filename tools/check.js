@@ -31,7 +31,7 @@ for (const f of ['js/app.js', 'js/look.js']) {
   try { new vm.Script(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f }); }
   catch (e) { console.error('✗ ' + f + ': الملف فيه غلطة JavaScript ومش هيتقري:\n  ' + e.message); process.exit(1); }
 }
-const { DATA, DEEP, BREAK, SOL, CMP, MISSIONS, CHECK, TEACH, PRACTICE, CI, PRE, REF } = vm.runInContext('({DATA, DEEP, BREAK, SOL, CMP, MISSIONS, CHECK, TEACH, PRACTICE, CI, PRE, REF})', ctx);
+const { DATA, DEEP, BREAK, SOL, CMP, MISSIONS, CHECK, TEACH, PRACTICE, CI, PRE, REF, CARD } = vm.runInContext('({DATA, DEEP, BREAK, SOL, CMP, MISSIONS, CHECK, TEACH, PRACTICE, CI, PRE, REF, CARD})', ctx);
 
 const errors = [], warnings = [];
 const err = (where, msg) => errors.push(where + ': ' + msg);
@@ -60,6 +60,8 @@ const hashComment = (tab, ex, flag) => {
   return l ? l.trim() : null;
 };
 // code inside ~~~ fences is shown as is (مش بيتفسر)، فالعد بيتم على الكلام اللي حواليه بس
+// a ~~~ box ends at the first line that is only ~~~, so a file that has its own ~~~name boxes is shown cut into pieces
+const nested = (where, s) => { let open = false; for (const l of typeof s === 'string' ? s.split('\n') : []) { if (!open) open = l.startsWith('~~~'); else if (/^~~~\s*$/.test(l)) open = false; else if (/^~~~\w/.test(l)) return err(where, `صندوق ~~~ جوه صندوق («${l}»): الكود هيتقطع على الصفحة. استخدم علامة تانية زي :::`); } };
 const noFence = s => typeof s === 'string' ? s.replace(/^~~~[^\n]*\n[\s\S]*?^~~~\s*$/gm, '') : s;
 const brackets = (where, s, shown = true) => {
   if (typeof s !== 'string') return;
@@ -136,6 +138,10 @@ for (const tab in DATA) {
       total++;
       const [cmd, title, desc, ex, tr, flag] = it, w = `${tab} › ${cmd}`;
       if (!cmd) { err(`${tab} › ${cat.t}`, 'درس من غير cmd'); return; }
+      // learn and out go through fmt(), which needs a string: an array there breaks the whole unit page
+      const card = CARD[tab + '|' + cmd] || {};
+      ['learn', 'out'].forEach(k => { if (card[k] !== undefined && typeof card[k] !== 'string') err(w, k + ' لازم يبقى نص مش array (صفحة الوحدة كلها بتقع)'); });
+      [TEACH[tab + '|' + cmd], (SOL[tab + '|' + cmd] || {}).text, ...(PRACTICE[tab + '|' + cmd] || []).flatMap(p => [p.t, p.sol])].forEach(s => nested(w, s));
       if (seen.has(cmd)) err(w, 'الاسم ده متكرر في نفس التاب (التقدم هيتلخبط)');
       checkPre(w, PRE[tab + '|' + cmd]);
       const rf = REF[tab + '|' + cmd];

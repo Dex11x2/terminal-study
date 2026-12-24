@@ -2089,7 +2089,9 @@ error: cannot read nope.conf
 ~~~text اتشغّل فعلًا (نفس الفولدر، nope.conf مش موجود)
 $ if grep -qs port nope.conf; then echo found; else echo "not found"; fi
 not found
-~~~ لو الفرق مهم (وفي الفحوصات بيبقى مهم) لازم الـ case.` },
+~~~
+
+لو الفرق مهم (وفي الفحوصات بيبقى مهم) لازم الـ case.` },
             { lvl: 'تحدي', t: R`**اكتب اختبار:** لـ [[port-ok.sh]] بتاع أول تمرين: اكتب [[test-port.sh]] فيه جدول حالات ([[80 0]] و [[8080 0]] و [[70000 1]] و [[abc 2]] ومن غير argument 2)، يشغّل السكربت على كل حالة ويقارن [[$?]] ويطبع PASS أو FAIL، ويخرج 1 لو فيه FAIL.`, done: R`[[bash test-port.sh; echo $?]] طبع ٥ سطور PASS و 0. ولما غيّرت الحد في [[port-ok.sh]] من 65535 لـ 1000 بالغلط، طبع [[FAIL 8080: want 0 got 1]] والكود 1: الاختبار مسك الغلطة قبل ما تروح لـ cron.`, sol: R`~~~bash test-port.sh
 #!/usr/bin/env bash
 # test-port.sh: runs port-ok.sh on a table of cases and compares the exit codes

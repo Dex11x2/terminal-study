@@ -1878,6 +1878,551 @@ crawl-out/: about-360.png  about-768.png  about-1440.png  home-...  menu-...
 ~~~` },
           ],
         },
+{
+          cmd: "سكربت تصوير من غير مكتبة: Page.captureScreenshot",
+          title: "٤ صور لكل صفحة (موبايل وديسكتوب، فاتح وغامق) بـ Node و Chrome بس، والصورة الطويلة اللي بتكدب",
+          pre: ["web/playwright screenshot", { to: "diag/Chrome headless و --user-data-dir نسبي", why: "ليه فولدر البروفايل لازم يبقى مسار كامل" }],
+          learn: "تكلم Chrome ببروتوكول DevTools مباشرة: حجم، ووضع غامق، وصورة، وتستنى الحاجة اللي محتاجها نفسها، مش علامة قبلها، وتكشف الصورة الطويلة اللي بتعيد نفسها بعد 16384 بكسل، وتصلّح سيرفر محلي بيرد 404 لكل حاجة على ويندوز بس",
+          out: "٤ صور في فولدر، ومن غير أي package، والصفحة الطويلة متقسمة صح.",
+          desc: R`عايز تشوف كل صفحة على موبايل وديسكتوب، فاتح وغامق، بعد كل تعديل. [[npx playwright screenshot]] بيعمل صورة واحدة كل مرة. السكربت ده بيعمل الأربعة، ومن غير مكتبة: Node فيه [[fetch]] و [[WebSocket]]، و Chrome بيفتح باب للأوامر.
+
+وفي الطريق ٣ مشاكل حقيقية، وأخطرهم من غير error: صورة صفحة طويلة شكلها كامل، ونصها التاني تكرار لأولها.`,
+          example: R`node serve.mjs site
+node shots.mjs http://127.0.0.1:3421/ shots
+node repeat.mjs shots/phone-light.png`,
+          lines: [
+            "سيرفر محلي على فولدر الموقع. بيفضل شغال، فافتح terminal تاني للباقي.",
+            R`بياخد عنوان وفولدر، وبيطلّع ٤ صور باسم الجهاز والوضع. وبيطبع مقاس كل صورة بالبكسل.`,
+            "بيفحص صورة طويلة: هي كاملة، ولا بدأت من الأول تاني؟"
+          ],
+          try: R`شغّل [[shots.mjs]] على صفحتك، وافتح الأربع صور جنب بعض. لو الوضع الغامق زي الفاتح، يبقى صفحتك مبتسمعش لـ [[prefers-color-scheme]].`,
+          teach: R`## الفكرة
+
+Chrome لما يشتغل بـ [[--remote-debugging-port]] بيفتح باب بيستقبل أوامر JSON على WebSocket. نفس الباب اللي DevTools و Playwright بيستخدموه.
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Emulation.setDeviceMetricsOverride]] | عرض الشاشة وطولها وكثافة البكسل |
+| [[Emulation.setEmulatedMedia]] | الوضع الغامق أو الفاتح |
+| [[Page.navigate]] | افتح صفحة |
+| [[Page.captureScreenshot]] | هات صورة |
+
+**امتى Playwright أحسن؟** لو عندك اختبارات أصلًا، أو محتاج Firefox و Safari. ده لما تكون عايز ملف تحطه في أي مشروع من غير [[npm install]].
+
+اتجرّب على Chrome 159 و Node 24 على Windows.
+
+---
+
+## ١. الصفحة والسيرفر، والـ 404 اللي على ويندوز بس
+
+~~~html site/index.html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Clay Corner</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 18px/1.6 system-ui; margin: 1rem; }
+  .row { padding: 1rem; border: 1px solid #999; margin: 1rem 0; }
+  @media (prefers-color-scheme: dark) { .row { border-color: gold; } }
+</style>
+<h1>Classes</h1>
+<div class="row">Monday</div>
+<div class="row">Thursday</div>
+</html>
+~~~
+
+أول نسخة من السيرفر فيها حماية: اللي برا فولدر الموقع ممنوع.
+
+~~~js serve.mjs
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+
+const ROOT = process.argv[2];                          // e.g. C:/lab/site
+const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".png": "image/png" };
+http.createServer((req, res) => {
+  const url = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  const file = path.join(ROOT, url === "/" ? "index.html" : url);
+  if (!file.startsWith(ROOT) || !fs.existsSync(file)) return res.writeHead(404).end("not found");
+  res.writeHead(200, { "content-type": types[path.extname(file)] ?? "application/octet-stream" });
+  fs.createReadStream(file).pipe(res);
+}).listen(3421, "127.0.0.1", () => console.log("serving " + ROOT));
+~~~
+
+شغّلته على ويندوز بـ [[node serve.mjs C:/lab/site]]، وطلبت الصفحة الرئيسية: [[404]]. وأي ملف: [[404]]. والملفات موجودة.
+
+**التضييق:** يا إما الملف مش هناك، يا إما الشرط غلط. اطبع اللي الشرط شايفه:
+
+~~~text
+C:\lab\site\index.html false
+~~~
+
+[[ROOT]] مكتوبة [[C:/lab/site]]، و [[path.join]] على ويندوز بترجّع [[\]]. فـ [[startsWith]] بتقارن [[C:/lab]] بـ [[C:\lab]]، وعمرهم ما يتساووا. على لينكس نفس السكربت بـ [[/lab/site]] شغال، فالمشكلة مش هتبان عند زميلك.
+
+**الحل:** سطرين.
+
+~~~js serve.mjs
+const ROOT = path.resolve(process.argv[2]);            // one spelling: absolute, with this system's slashes
+~~~
+
+~~~js serve.mjs
+  if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file)) return res.writeHead(404).end("not found");
+~~~
+
+- [[path.resolve]] بيطلّع مسار كامل بشكل النظام. وبيصلّح كمان [[node serve.mjs ./site]].
+- [[+ path.sep]] لسبب أمان: من غيرها فولدر جنبه اسمه [[site-old]] بيعدّي من الشرط، لأن اسمه بيبدأ بـ [[site]].
+
+بعدها: [[200]] للصفحة، و [[404]] لـ [[/..%2fserve.mjs]] اللي بيحاول يخرج من الفولدر.
+
+---
+
+## ٢. افتح Chrome واستنى الحاجة الصح
+
+~~~js chrome.mjs
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const places = {
+  win32: "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  linux: "/usr/bin/google-chrome",
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ask again and again until the answer is there, or give up and say what was missing
+async function until(what, ask, ms = 20_000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    try { const got = await ask(); if (got) return got; } catch { /* not yet */ }
+    await sleep(50);
+  }
+  throw new Error($__btgave up waiting for $__{what}$__bt);
+}
+
+export async function openChrome() {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "shots-"));       // absolute, new, empty
+  const app = spawn(process.env.CHROME ?? places[process.platform],
+    ["--headless=new", ...(process.env.CHROME_ARGS?.split(" ") ?? []), "--remote-debugging-port=0", $__bt--user-data-dir=$__{profile}$__bt, "about:blank"], { stdio: "ignore" });
+  const gone = new Promise((r) => app.once("exit", r));                   // listen now: a missed "exit" never comes again
+  const port = await until("the port file", () => fs.readFileSync(path.join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]);
+  const tab = await until("a page", async () =>
+    (await (await fetch($__bthttp://127.0.0.1:$__{port}/json$__bt)).json()).find((t) => t.type === "page"));
+
+  const ws = new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+  let id = 0;
+  const waiting = new Map(), events = [];
+  ws.onmessage = ({ data }) => {
+    const m = JSON.parse(data);
+    if (!m.id) return events.push(m.method);
+    const { ok, no } = waiting.get(m.id);
+    waiting.delete(m.id);
+    m.error ? no(new Error(m.error.message)) : ok(m.result);
+  };
+  ws.onclose = () => { for (const { no } of waiting.values()) no(new Error("Chrome closed the connection")); };
+  const send = (method, params = {}) => new Promise((ok, no) => {
+    if (ws.readyState !== WebSocket.OPEN) return no(new Error("Chrome closed the connection"));
+    waiting.set(++id, { ok, no });
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+  const run = async (expression) => {
+    const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+    return r.result.value;
+  };
+  await send("Page.enable");
+  const go = async (url) => {
+    events.length = 0;
+    const r = await send("Page.navigate", { url });
+    if (r.errorText) throw new Error($__bt$__{url}: $__{r.errorText}$__bt);
+    await until("the load event", () => events.includes("Page.loadEventFired"));
+    await run("document.fonts.ready.then(() => true)");
+  };
+  const close = async () => {
+    await send("Browser.close").catch(() => app.kill());
+    await gone;
+    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  };
+  return { send, run, go, close };
+}
+~~~
+
+اقراه على مراحل:
+
+- [[--remote-debugging-port=0]] = «اختار بورت فاضي». Chrome بيكتب الرقم في ملف [[DevToolsActivePort]] جوه البروفايل.
+- [[until]] بتسأل كل 50ms لحد ما الإجابة تيجي. ولو مجتش بتقول **كانت مستنية إيه**. ده أحسن من [[sleep(3000)]]: أسرع لما الجهاز سريع، وبتكمّل لما يكون بطيء.
+- **استنى الحاجة نفسها.** عندنا عنوان اسمه [[/json/version]] بيرد أول ما Chrome يقوم. بس احنا مش محتاجين Chrome، محتاجين **صفحة**. نسخة قديمة كانت بتستنى الأول وتسأل عن الصفحة مرة واحدة، ووقعت مرة على ubuntu في CI. على جهازي الصفحة كانت جاهزة ٥ مرات من ٥، فمكنتش هعرف. فاللوب بيسأل على [[/json]] لحد ما يلاقي [[type: "page"]].
+- كل أمر ليه [[id]]، والرد بييجي بنفس الـ [[id]]. اللي من غير [[id]] ده حدث، زي [[Page.loadEventFired]].
+- [[ws.onclose]] مهمة: لو Chrome وقع في النص، أي أمر مستني بيرجع بـ error. من غيرها السكربت بيقف للأبد من غير كلام. حصلتلي في التجربة اللي تحت.
+- **[[gone]] مكتوبة أول ما Chrome يتفتح، مش جوه [[close]].** نفس فكرة «استنى الحاجة نفسها»، بس مع حدث بيحصل مرة واحدة. النسخة الأولى كانت بتبدأ تسمع [[exit]] ساعة الإغلاق. اشتغلت ١١٠ مرات، ومرة واحدة وقفت كده:
+
+~~~text
+Warning: Detected unsettled top-level await at file:///C:/lab/shots.mjs:27
+  await page.close();
+  ^
+~~~
+
+الـ exit code بيبقى [[13]]، وفولدر البروفايل بيفضل مكانه. المعنى: Node مابقاش عنده حاجة يستناها، وانت لسه مستني. يعني البرنامج اللي [[spawn]] فتحه كان **خلص قبل ما نسأل**، والـ [[exit]] عدّى ومحدش سامعه. ليه خلص بدري والمتصفح لسه بيرد؟ مش متأكد. بس قلّدت الحالة: فتحت Chrome عن طريق [[cmd /c start]]، وده بيفتح المتصفح ويخرج على طول. النسخة القديمة وقعت ٣ من ٣، والجديدة اشتغلت ٣ من ٣.
+
+لو Chrome عندك في مكان تاني، حط مساره في متغيّر [[CHROME]]. وفي Docker أو CI ممكن تحتاج [[CHROME_ARGS=--no-sandbox]].
+
+---
+
+## ٣. الصورة اللي بتكدب
+
+عايزين الصفحة كلها. اعمل صفحة طويلة:
+
+~~~js make.mjs
+import fs from "node:fs";
+const short = fs.readFileSync("site/index.html", "utf8");
+const rows = Array.from({ length: 900 }, (_, i) => $__bt<div class="row" id="c$__{i + 1}">Class $__{i + 1}</div>$__bt);
+fs.writeFileSync("site/long.html", short.replace("<h1>Classes</h1>", "<h1>Every class since 2019</h1>\n" + rows.join("\n")));
+~~~
+
+[[captureBeyondViewport: true]] بتصوّر اللي تحت الشاشة. جربتها على [[long.html]] دفعة واحدة، وطلعت صورة [[390x71238]]. الرقم صح، ومفيش error.
+
+بس آخر الصورة مكتوب فيه [[Class 70]]، والصفحة آخرها [[Class 900]]! اللي حصل: بعد 16384 بكسل الصورة **بدأت من الأول تاني**: العنوان، و [[Class 1]]، وهكذا.
+
+محدش بيبص على آخر صورة طولها ٧١ ألف بكسل. فخلي سكربت يبص. (صورتي اسمها [[big1.png]]، وهتعمل زيها بنفسك بعد [[shots.mjs]].)
+
+~~~js repeat.mjs
+// node repeat.mjs <image.png>...     does the picture start again after 16384 pixels?
+import fs from "node:fs";
+import { openChrome } from "./chrome.mjs";
+const page = await openChrome();
+try {
+  for (const file of process.argv.slice(2)) {
+    const src = "data:image/png;base64," + fs.readFileSync(file, "base64");
+    const answer = await page.run($__bt(async () => {
+      const img = new Image(); img.src = $__{JSON.stringify(src)}; await img.decode();
+      const rows = (y) => {
+        const c = new OffscreenCanvas(img.width, 400), g = c.getContext("2d");
+        g.drawImage(img, 0, -y);
+        return g.getImageData(0, 0, img.width, 400).data.join();
+      };
+      if (img.height < 16384 + 400) return "short enough";
+      return rows(0) === rows(16384) ? "REPEATED after 16384" : "fine";
+    })()$__bt);
+    console.log(file, answer);
+  }
+} finally { await page.close(); }
+~~~
+
+~~~text
+big1.png REPEATED after 16384
+~~~
+
+وجربت [[page.screenshot({ fullPage: true })]] في Playwright 1.66.1 على نفس الصفحة: نفس التكرار. يعني مش غلطة في السكربت.
+
+ولما كبّرتها أكتر (300 ألف بكسل بكثافة ٣) الاتصال اتقفل من غير رسالة. ونسخ تانية من Chrome ممكن ترفض بـ [[Page is too large]]؛ دي مطلعتش عندي.
+
+**الحل:** قسّم. كل حتة أقل من الحد، و [[clip.y]] بيقول تبدأ منين. وخد بالك إن الحد بالبكسل **الحقيقي**: موبايل بكثافة ٢ بيوصل للحد في نص الطول.
+
+~~~js shots.mjs
+// node shots.mjs <url> <folder>     phone and desktop, light and dark
+import fs from "node:fs";
+import path from "node:path";
+import { openChrome } from "./chrome.mjs";
+
+const [url, folder = "shots"] = process.argv.slice(2);
+const LIMIT = 16_000;                                  // Chrome repeats the picture after 16384 pixels
+fs.mkdirSync(folder, { recursive: true });
+const page = await openChrome();
+try {
+  for (const [name, width, height, dpr] of [["phone", 390, 844, 2], ["desktop", 1280, 800, 1]])
+    for (const theme of ["light", "dark"]) {
+      await page.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: dpr, mobile: name === "phone" });
+      await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+      await page.go(url);
+      const { cssContentSize: all } = await page.send("Page.getLayoutMetrics");
+      const step = Math.floor(LIMIT / dpr);
+      for (let y = 0, n = 1; y < all.height; y += step, n++) {
+        const clip = { x: 0, y, width: all.width, height: Math.min(step, all.height - y), scale: 1 };
+        const { data } = await page.send("Page.captureScreenshot", { captureBeyondViewport: true, clip });
+        const file = path.join(folder, $__bt$__{name}-$__{theme}$__{all.height > step ? "-" + n : ""}.png$__bt);
+        fs.writeFileSync(file, Buffer.from(data, "base64"));
+        console.log(file, size(file));
+      }
+    }
+} finally {
+  await page.close();
+}
+
+function size(file) {                                  // a PNG keeps its width and height in bytes 16 to 23
+  const b = fs.readFileSync(file);
+  return $__bt$__{b.readUInt32BE(16)}x$__{b.readUInt32BE(20)}$__bt;
+}
+~~~
+
+~~~bash
+node shots.mjs http://127.0.0.1:3421/ shots
+~~~
+
+~~~text
+shots\phone-light.png 780x1688
+shots\phone-dark.png 780x1688
+shots\desktop-light.png 1280x800
+shots\desktop-dark.png 1280x800
+~~~
+
+والطويلة بقت [[phone-light-1.png]] لحد [[phone-light-9.png]]، وآخر واحدة فيها [[Class 900]].
+
+**شوف الكدب بنفسك:** غيّر [[LIMIT]] لـ [[1_000_000]] (يعني من غير تقسيم) وصوّر الطويلة في فولدر تاني:
+
+~~~bash
+node make.mjs
+node shots.mjs http://127.0.0.1:3421/long.html big
+node repeat.mjs big/phone-light.png
+~~~
+
+~~~text
+big\phone-light.png 780x142476
+big\phone-dark.png 780x142476
+big\desktop-light.png 1265x71181
+big\desktop-dark.png 1265x71181
+big/phone-light.png REPEATED after 16384
+~~~
+
+ورجّع [[LIMIT]] زي ما كان. (العرض 1265 مش 1280 عشان الصفحة الطويلة ليها scrollbar على الديسكتوب.)
+
+---
+
+## خلاصة
+
+1. مسار من اليوزر؟ [[path.resolve]] الأول، والمقارنة بـ [[ROOT + path.sep]].
+2. استنى الصفحة، مش البرنامج. وقول كنت مستني إيه لما تيأس.
+3. أي انتظار على اتصال محتاج إجابة لو الاتصال اتقفل. وحدث بيحصل مرة، اسمعه من أول لحظة.
+4. صورة أطول من 16384 بكسل حقيقي؟ قسّمها، أو صوّر العنصر اللي يهمك.`,
+          deep: {
+            why: "الصور هي الفحص الوحيد اللي بيمسك «شكلها غلط». بس لو السكربت نفسه بيكدب أو بيقف، هتبطّل تستخدمه بعد أسبوع.",
+            how: R`Chrome بيرسم الصفحة قطع على كارت الشاشة، وفيه حد أقصى لمقاس القطعة الواحدة. 16384 رقم مشهور للحد ده، وشكل المشكلة (تكرار من الأول بالظبط عنده) بيقول إن الرسم لفّ على نفسه. ده تفسير من اللي شفناه، مش من docs. والتقسيم بيشتغل لأن كل [[clip]] صورة لوحدها جوه الحد.`,
+            when: "مراجعة تصميم قبل الـ push، وصور قبل وبعد لـ PR، ومشروع صغير مش عايز تنزّل فيه مكتبة اختبارات.",
+            mistakes: R`تصدّق مقاس الصورة: 71238 كان صح والمحتوى غلط. و [[sleep]] ثابت بدل انتظار. وتقارن مسارات كنص من غير [[resolve]]. وتصوّر صفحة 404 وتفرح بأربع صور (التمرين الأخير). وتسيب Chrome شغال لما السكربت يقع: الإغلاق جوه [[finally]]. وتبدأ تسمع [[exit]] متأخر.`
+          },
+          sol: R`لو الصورتين نفس الشكل، جرّب على [[site/index.html]] بتاعة الدرس: الإطار بيبقى دهبي في الغامق. اشتغل عليها؟ يبقى السكربت سليم وصفحتك هي اللي مفيهاش قواعد للوضع الغامق. ولو موقعك بيبدّل الوضع بزرار وكلاس، السكربت محتاج يحط الكلاس بـ [[page.run(...)]] قبل الصورة.`,
+          ref: [
+            { t: "Chrome DevTools Protocol: Page.captureScreenshot", url: "https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-captureScreenshot" },
+            { t: "Chrome DevTools Protocol: Emulation", url: "https://chromedevtools.github.io/devtools-protocol/tot/Emulation/" },
+            { t: "Chrome: Headless mode", url: "https://developer.chrome.com/docs/automation-and-testing/headless" },
+            { t: "Node.js: path.resolve", url: "https://nodejs.org/api/path.html#pathresolvepaths" }
+          ],
+          ci: [
+            { os: ["ubuntu", "windows"], sh: "bash", run: R`[ "$(uname -s)" = Linux ] && export CHROME_ARGS=--no-sandbox
+echo '{ "type": "module" }' > package.json; mkdir site
+echo '<!doctype html><meta name="viewport" content="width=device-width"><h1>Hi</h1>' > site/index.html
+cat > serve.mjs <<'JS'
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+
+const ROOT = path.resolve(process.argv[2]);            // one spelling: absolute, with this system's slashes
+const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".png": "image/png" };
+http.createServer((req, res) => {
+  const url = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  const file = path.join(ROOT, url === "/" ? "index.html" : url);
+  if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file)) return res.writeHead(404).end("not found");
+  res.writeHead(200, { "content-type": types[path.extname(file)] ?? "application/octet-stream" });
+  fs.createReadStream(file).pipe(res);
+}).listen(3421, "127.0.0.1", () => console.log("serving " + ROOT));
+JS
+cat > chrome.mjs <<'JS'
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const places = {
+  win32: "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  darwin: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  linux: "/usr/bin/google-chrome",
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ask again and again until the answer is there, or give up and say what was missing
+async function until(what, ask, ms = 20_000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    try { const got = await ask(); if (got) return got; } catch { /* not yet */ }
+    await sleep(50);
+  }
+  throw new Error($__btgave up waiting for $__{what}$__bt);
+}
+
+export async function openChrome() {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "shots-"));       // absolute, new, empty
+  const app = spawn(process.env.CHROME ?? places[process.platform],
+    ["--headless=new", ...(process.env.CHROME_ARGS?.split(" ") ?? []), "--remote-debugging-port=0", $__bt--user-data-dir=$__{profile}$__bt, "about:blank"], { stdio: "ignore" });
+  const gone = new Promise((r) => app.once("exit", r));                   // listen now: a missed "exit" never comes again
+  const port = await until("the port file", () => fs.readFileSync(path.join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]);
+  const tab = await until("a page", async () =>
+    (await (await fetch($__bthttp://127.0.0.1:$__{port}/json$__bt)).json()).find((t) => t.type === "page"));
+
+  const ws = new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+  let id = 0;
+  const waiting = new Map(), events = [];
+  ws.onmessage = ({ data }) => {
+    const m = JSON.parse(data);
+    if (!m.id) return events.push(m.method);
+    const { ok, no } = waiting.get(m.id);
+    waiting.delete(m.id);
+    m.error ? no(new Error(m.error.message)) : ok(m.result);
+  };
+  ws.onclose = () => { for (const { no } of waiting.values()) no(new Error("Chrome closed the connection")); };
+  const send = (method, params = {}) => new Promise((ok, no) => {
+    if (ws.readyState !== WebSocket.OPEN) return no(new Error("Chrome closed the connection"));
+    waiting.set(++id, { ok, no });
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+  const run = async (expression) => {
+    const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+    return r.result.value;
+  };
+  await send("Page.enable");
+  const go = async (url) => {
+    events.length = 0;
+    const r = await send("Page.navigate", { url });
+    if (r.errorText) throw new Error($__bt$__{url}: $__{r.errorText}$__bt);
+    await until("the load event", () => events.includes("Page.loadEventFired"));
+    await run("document.fonts.ready.then(() => true)");
+  };
+  const close = async () => {
+    await send("Browser.close").catch(() => app.kill());
+    await gone;
+    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  };
+  return { send, run, go, close };
+}
+JS
+cat > shots.mjs <<'JS'
+// node shots.mjs <url> <folder>     phone and desktop, light and dark
+import fs from "node:fs";
+import path from "node:path";
+import { openChrome } from "./chrome.mjs";
+
+const [url, folder = "shots"] = process.argv.slice(2);
+const LIMIT = 16_000;                                  // Chrome repeats the picture after 16384 pixels
+fs.mkdirSync(folder, { recursive: true });
+const page = await openChrome();
+try {
+  for (const [name, width, height, dpr] of [["phone", 390, 844, 2], ["desktop", 1280, 800, 1]])
+    for (const theme of ["light", "dark"]) {
+      await page.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: dpr, mobile: name === "phone" });
+      await page.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+      await page.go(url);
+      const { cssContentSize: all } = await page.send("Page.getLayoutMetrics");
+      const step = Math.floor(LIMIT / dpr);
+      for (let y = 0, n = 1; y < all.height; y += step, n++) {
+        const clip = { x: 0, y, width: all.width, height: Math.min(step, all.height - y), scale: 1 };
+        const { data } = await page.send("Page.captureScreenshot", { captureBeyondViewport: true, clip });
+        const file = path.join(folder, $__bt$__{name}-$__{theme}$__{all.height > step ? "-" + n : ""}.png$__bt);
+        fs.writeFileSync(file, Buffer.from(data, "base64"));
+        console.log(file, size(file));
+      }
+    }
+} finally {
+  await page.close();
+}
+
+function size(file) {                                  // a PNG keeps its width and height in bytes 16 to 23
+  const b = fs.readFileSync(file);
+  return $__bt$__{b.readUInt32BE(16)}x$__{b.readUInt32BE(20)}$__bt;
+}
+JS
+node serve.mjs ./site & S=$!
+for i in $(seq 1 100); do curl -sf -o /dev/null http://127.0.0.1:3421/ && break; sleep 0.2; done
+node shots.mjs http://127.0.0.1:3421/ out | tr '\\' '/'
+kill $S`, expect: ["out/phone-dark.png 780x1688", "out/desktop-light.png 1280x800"], timeout: 120 }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**توقّع:** [[ROOT]] على ويندوز قيمتها [[path.resolve("site")]] = [[C:\lab\site]]. مين يعدّي من [[file.startsWith(ROOT)]]، ومين يعدّي من [[file.startsWith(ROOT + path.sep)]]؟
+
+1. [[path.join(ROOT, "index.html")]]
+2. [[path.join(ROOT, "../site-old/secret.txt")]]
+3. [[path.join(ROOT, "../../boot.ini")]]`, done: "٦ إجابات، واتأكدت منهم في node.", sol: R`| | [[ROOT]] | [[ROOT + path.sep]] |
+|---|---|---|
+| 1 | يعدّي | يعدّي |
+| 2 | **يعدّي!** | يترفض |
+| 3 | يترفض | يترفض |
+
+المسار التاني بيبقى [[C:\lab\site-old\secret.txt]]. كنص، بيبدأ فعلًا بـ [[C:\lab\site]]. الشرطة المايلة في الآخر بتقول «جوه الفولدر»، مش «اسمه بيبدأ بنفس الحروف».` },
+            { lvl: 'تطبيق', t: R`**عنصر واحد:** في صفحة فيها ٩٠٠ حصة، يهمك شكل حصة رقم 870. اكتب [[one.mjs]] بياخد عنوان و selector واسم صورة، وينزل للعنصر ويصوّر الشاشة بس. ولو الـ selector غلط، يقول كده بدل صورة عشوائية.`, done: "الصورة فيها Class 870 في النص، و #c1870 بيطلّع error واضح.", sol: R`~~~js one.mjs
+// node one.mjs <url> <selector> <file.png>     one element in the middle of the screen
+import fs from "node:fs";
+import { openChrome } from "./chrome.mjs";
+const [url, selector, file] = process.argv.slice(2);
+const page = await openChrome();
+try {
+  await page.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 300, deviceScaleFactor: 2, mobile: true });
+  await page.go(url);
+  const found = await page.run($__bt(() => {
+    const el = document.querySelector($__{JSON.stringify(selector)});
+    el?.scrollIntoView({ block: "center" });
+    return el?.textContent.trim();
+  })()$__bt);
+  if (found === undefined) throw new Error($__btnothing matches $__{selector}$__bt);
+  const { data } = await page.send("Page.captureScreenshot");
+  fs.writeFileSync(file, Buffer.from(data, "base64"));
+  console.log($__bt$__{file}: "$__{found}"$__bt);
+} finally {
+  await page.close();
+}
+~~~
+
+~~~text
+$ node one.mjs http://127.0.0.1:3421/long.html "#c870" c870.png
+c870.png: "Class 870"
+$ node one.mjs http://127.0.0.1:3421/long.html "#c1870" x.png
+Error: nothing matches #c1870
+~~~
+
+(الـ error تحته سطور stack، شلتها.) هنا مفيش [[captureBeyondViewport]]: الصورة قد الشاشة بس، فالحد بعيد عننا مهما طوّلت الصفحة.
+
+وطباعة نص العنصر مش زينة: بتأكدلك إنك صوّرت اللي في دماغك من غير ما تفتح الصورة.` },
+            { lvl: 'تطبيق', t: R`**افحص أداتك:** عندك Playwright في مشروع؟ خد بيه صورة [[--full-page]] لـ [[long.html]]، وشغّل عليها [[repeat.mjs]]. وبعدين قول: الصفحة لحد كام بكسل [[CSS]] آمنة على موبايل كثافته ٣؟`, done: "نتيجة repeat.mjs على صورتك، ورقم محسوب.", sol: R`~~~bash
+npx playwright screenshot --channel chrome --viewport-size "390,844" --full-page http://127.0.0.1:3421/long.html pw.png
+node repeat.mjs pw.png
+~~~
+
+[[--channel chrome]] بيستخدم Chrome اللي عندك بدل ما ينزّل متصفح. على playwright-core 1.66.1 مع Chrome 159 (ونفس النتيجة بـ [[page.screenshot({ fullPage: true })]] من سكربت):
+
+~~~text
+pw.png REPEATED after 16384
+~~~
+
+لو عندك طلع [[fine]]، يبقى نسختك أو كارت الشاشة مختلف. وده بالظبط سبب إن الفحص سكربت مش معلومة تحفظها.
+
+**الحساب:** 16384 ÷ 3 = 5461 بكسل CSS. يعني حوالي ٦ شاشات موبايل ونص ([[5461 / 844]]). صفحة هبوط متوسطة ممكن تعدّيها.` },
+            { lvl: 'تحدي', t: R`**الصور الأربعة الكدابة:** شغّل [[shots.mjs]] على عنوان فيه غلطة إملاء: [[/clases.html]]. هيطلع ٤ صور ومفيش شكوى. خلّي [[go]] يقف لو السيرفر رد 400 أو أكتر، ويقول العنوان والرقم.`, done: "العنوان الغلط بيوقف السكربت، والصح شغال زي ما هو.", sol: R`قبل التعديل:
+
+~~~text
+typo\phone-light.png 1960x4242
+typo\phone-dark.png 1960x4242
+typo\desktop-light.png 1280x800
+typo\desktop-dark.png 1280x800
+~~~
+
+٤ صور لكلمة [[not found]]. [[Page.navigate]] بترجّع [[errorText]] لما **مفيش رد** (السيرفر واقف). أما 404 فهو رد عادي، والصفحة اترسمت.
+
+الرقم موجود في الصفحة نفسها. زوّد في [[go]] بعد انتظار الـ load:
+
+~~~js chrome.mjs
+    const status = await run("performance.getEntriesByType('navigation')[0].responseStatus");
+    if (status >= 400) throw new Error($__bt$__{url}: the server answered $__{status}$__bt);
+~~~
+
+~~~text
+Error: http://127.0.0.1:3421/clases.html: the server answered 404
+~~~
+
+وعلامة كانت باينة من الأول لو بصيت على الأرقام: عرض [[1960]] بدل [[780]]. صفحة الـ 404 مفيهاش [[<meta name="viewport">]]، فالموبايل عاملها بعرض 980.` }
+          ]
+        },
         {
           cmd: "Command Menu",
           title: "كل حاجة في DevTools من مكان واحد",

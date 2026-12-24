@@ -847,7 +847,9 @@ $ head -1 Makefile; ENV=staging make show; make show ENV=prod
 ENV = dev
 ENV=dev
 ENV=prod
-~~~ ولو عندك [[ENV]] في الـ shell لسبب تاني خالص، [[?=]] هتاخده من غير ما تاخد بالك، فاعرف إنه ممكن ييجي من هناك.` },
+~~~
+
+ولو عندك [[ENV]] في الـ shell لسبب تاني خالص، [[?=]] هتاخده من غير ما تاخد بالك، فاعرف إنه ممكن ييجي من هناك.` },
             { lvl: 'تطبيق', t: R`target [[import]] بيضيف [[--dry-run]] بس لو [[DRY]] اتبعت: [[$(if $(DRY),--dry-run)]]. اتأكد من غير ما تشغّل حاجة بـ [[make -n import]] و [[make -n import DRY=1]].`, done: R`الأولى طبعت الأمر من غير [[--dry-run]]، والتانية طبعته وفي آخره [[--dry-run]]، ومفيش أمر اتنفّذ فعلًا في الحالتين.`, sol: R`~~~make Makefile
 import:
 	docker compose exec -T app python -m app.importer $(if $(DRY),--dry-run)

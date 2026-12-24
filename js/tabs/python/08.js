@@ -3393,6 +3393,356 @@ except RuntimeError as e:
     print("error:", e)`, expect: [R`sent: صباح الفل | مش فاهم. جرّب /start`, R`again: 0`, R`error: getMe: 401 Unauthorized`] },
           ],
         },
+{
+          cmd: "الكلمات الجديدة في نص: مرشحين مش إجابة",
+          title: "حالة: spaCy طلّعت ٤٢ كلمة «جديدة»، والقايمة الصح مش هي",
+          pre: ["python/re في السكربتات", { to: "python/Dockerfile", why: R`هنشغّل spaCy في image من غير ما ننزّل حاجة على جهازك` }],
+          learn: "تقارن كلمات نص بقايمة كلمات معروفة، بأصل الكلمة مش بشكلها، وتجهّز نص طالع من PDF قبل أي تحليل، وتشوف اللي الأداة رمته، مش بس اللي طلّعته، وتبني خطوة مراجعة بشرية متتمسحش مع إعادة التشغيل",
+          out: "من ٦٩ لـ ٤٢ مرشح، وبعد القراية ٤٠ كلمة: خمسة منهم الأداة كانت مخبياهم.",
+          desc: R`عندك تطبيق بيعلّم إنجليزي، ومعاك قايمة كلمات الطالب عارفها. قبل ما تديله نص جديد، عايز تعرف: فيه كام كلمة جديدة عليه؟
+
+قطّع النص، واطرح القايمة، وخلاص؟ هتطلع كلمات زي [[mers]] و [[ing]]، و [[watches]] اللي هو عارفها. مكتبة NLP زي **spaCy** بتحل جزء كبير، وبتجيب غلطات من نوع جديد. الفكرة اللي هتفضل معاك: ناتجها **مرشحين** لحد يقراهم، مش إجابة.`,
+          example: R`docker build -t vocab - < Dockerfile
+docker run --rm -v "$PWD:/lab" -w /lab vocab python step2.py
+docker run --rm -v "$PWD:/lab" -w /lab vocab python count.py`,
+          lines: [
+            "image فيها Python و spaCy والموديل الإنجليزي الصغير. مرة واحدة.",
+            "بيكتب المرشحين في review.tsv، وقدام كل واحد علامة استفهام.",
+            "بيعدّ بعد ما تقرا وتحط علاماتك. ولو سايب واحدة، بيرفض يسمّيها نتيجة."
+          ],
+          try: R`خد فقرة من موقع إنجليزي بتقراه، وحطها مكان [[notice.txt]]. قبل ما تشغّل، علّم بإيدك على الكلمات اللي متعرفهاش. وقارن.`,
+          teach: R`## ١. المعمل
+
+إعلان حمّام سباحة (مخترع)، منسوخ من PDF، فالكلمات متقطّعة في آخر السطور:
+
+~~~text notice.txt
+Riverside Pool: rules for the summer
+
+Nadia Fahmy and her team open the pool at 7:30 every morning. Swim-
+mers pay at the front desk and get a wristband. Please keep your wrist-
+band on until you leave.
+
+Children under eight must swim with an adult. Our lifeguards are watch-
+ing the water all day, but they cannot look after your child for you.
+If a lifeguard blows the whistle, stop and listen.
+
+Lockers are near the changing rooms. Each locker needs a one-
+pound coin. You get the coin back when you return the key. We are not
+responsible for lost phones, watches or money.
+
+Before you get into the water, take a warm shower. Do not run on the
+wet floor. Glass bottles are not allowed near the pool. Food and drinks
+stay in the cafe, which closes thirty minutes before the pool.
+
+On Tuesday the deep end is closed for repairs. The shallow end stays
+open, and Omar Lotfy teaches a free lesson for beginners at 11:00.
+Beginners should bring goggles and a towel. If it thunders, everybody
+leaves the pool at once and waits inside.
+
+Sorry, no pets. Guide dogs are welcome.
+~~~
+
+والكلمات اللي الطالب عارفها:
+
+~~~text known.txt
+a about after again all also always and animal any are arm ask at away baby back bag ball be because bed before begin behind big bird black blue book both box boy bring brother bus but buy by call can car cat chair child children city class clean clock close clothes coat cold colour come cook cup cut day do dog door down draw drink drive ear early eat egg end every eye face family far fast father feel find fire first fish floor flower fly food foot for friend from front game garden get girl give glass go good green hair half hand happy hard have he head hear help her here high him his home horse hot hour house how i if in into it its job jump keep kitchen know last late leave left leg letter light like listen little live long look lose make man many me meet milk minute money month more morning mother much must my name near need never new next night no nose not now of off old on one only open or other our out over paper park pay people phone picture place play please pool rain read red ride right river road room run sad say school sea see she shoe shop short show sing sister sit sleep slow small so some soon sorry speak stand start stop story street sun swim table take talk teacher tell than thank that the their them then there they thing think this time to today together too town tree two under until up us use very wait walk wall want warm wash watch water way we wear week well wet what when where which white who why will window with without woman word work write year yellow yes you young your
+~~~
+
+المحاولة الأولى من غير مكتبات:
+
+~~~python step1.py
+# step 1: cut the text at every space and sign, and compare
+import re
+known = set(open("known.txt", encoding="utf-8").read().split())
+words = set(re.findall(r"[a-z]+", open("notice.txt", encoding="utf-8").read().lower()))
+new = sorted(words - known)
+print(len(new), "new:", " ".join(new))
+~~~
+
+~~~text
+69 new: adult allowed an band beginners blows bottles cafe cannot changing closed closes coin deep desk dogs drinks each eight everybody fahmy free goggles guide ing inside is key leaves lesson lifeguard lifeguards locker lockers lost lotfy mers minutes nadia needs omar once pets phones pound repairs responsible return riverside rooms rules shallow should shower stay stays summer teaches team thirty thunders towel tuesday waits watches welcome whistle wrist wristband
+~~~
+
+٣ أنواع غلط:
+
+- **نفس الكلمة بشكل تاني:** [[dogs]] و [[closes]] و [[is]]. الطالب عارف [[dog]] و [[close]] و [[be]].
+- **حتت كلمات:** [[mers]] و [[ing]]، من [[Swim-mers]] و [[watch-ing]].
+- **أسامي ناس:** [[fahmy]] و [[omar]].
+
+---
+
+## ٢. spaCy
+
+~~~dockerfile Dockerfile
+FROM python:3.12-slim
+RUN pip install --no-cache-dir --default-timeout=200 spacy && python -m spacy download en_core_web_sm
+~~~
+
+~~~python step2.py
+# step 2: join broken words, let spaCy find the base form, and show what was thrown away
+import re
+import spacy
+
+known = set(open("known.txt", encoding="utf-8").read().split())
+text = open("notice.txt", encoding="utf-8").read()
+
+joined = []
+def join(m):
+    joined.append(f"{m[1]}-{m[2]} -> {m[1]}{m[2]}")
+    return m[1] + m[2]
+text = re.sub(r"(\w+)-\n\s*([a-z]+)", join, text)
+paragraphs = [" ".join(p.split()) for p in text.split("\n\n")]      # a line end inside a paragraph is only a space
+
+nlp = spacy.load("en_core_web_sm")
+new, dropped = {}, {}
+for doc in nlp.pipe(paragraphs):
+    for word in doc:
+        base = word.lemma_.lower()
+        if not word.is_alpha or base in known or word.lower_ in known:
+            continue
+        if word.pos_ in ("PROPN", "NUM"):                           # names and numbers
+            dropped.setdefault(word.pos_, []).append(word.text)
+        else:
+            new.setdefault(base, (word.text, word.sent.text))
+
+print("joined: ", ", ".join(joined))
+for reason, words in dropped.items():
+    print("dropped", reason + ":", " ".join(words))
+print(len(new), "candidates")
+with open("review.tsv", "w", encoding="utf-8") as out:
+    for base, (seen, sentence) in sorted(new.items()):
+        print(f"?\t{base}\t{seen}\t{sentence}", file=out)
+~~~
+
+- [[nlp.pipe(paragraphs)]] بيقرا كل فقرة ويدّي كل كلمة خصايص، بالاعتماد على الجملة حواليها.
+- [[word.lemma_]]: أصل الكلمة. [[closes]] بتبقى [[close]]، و [[children]] بتبقى [[child]].
+- [[word.pos_]]: نوعها. [[PROPN]] اسم علم، و [[NUM]] رقم.
+- [[word.sent.text]]: الجملة. من غيرها مش هتعرف تحكم على كلمة لوحدها.
+- [[re.sub]] الأول بيلزق الكلمة المقسومة، **وبيطبع كل لزقة**.
+
+~~~text (spaCy 3.8.21، والموديل en_core_web_sm 3.8.0)
+joined:  Swim-mers -> Swimmers, wrist-band -> wristband, watch-ing -> watching, one-pound -> onepound
+dropped PROPN: Riverside Nadia Fahmy Tuesday Omar Lotfy
+dropped NUM: eight thirty
+42 candidates
+~~~
+
+**الترتيب مهم.** جرّبت أشيل سطر اللزق وأشغّل نفس السكربت: رجعت [[mer]] و [[ing]] و [[band]]، و [[swimmer]] اختفت خالص. الموديل مبيعرفش إن الكلمة كانت مقسومة.
+
+---
+
+## ٣. اقرا قبل ما تصدّق
+
+~~~text حتة من review.tsv
+?	goggle	goggles	Beginners should bring goggles and a towel.
+?	lost	lost	We are not responsible for lost phones, watches or money.
+?	onepound	onepound	Each locker needs a onepound coin.
+?	swimmer	Swimmers	Swimmers pay at the front desk and get a wristband.
+~~~
+
+غيّر علامة الاستفهام بإيدك: [[n]] جديدة فعلًا، و [[k]] الطالب عارفها أو هيخمّنها، و [[w]] غلطة أداة. دي مراجعتي:
+
+| الكلمة | حكمي | ليه |
+|---|---|---|
+| [[onepound]] | w | الكلمة كانت [[one-pound]] بشرطة حقيقية وقعت في آخر السطر، واللزق أكلها. الجديدة هي [[pound]] |
+| [[goggle]] | w | نظارة العوم اسمها [[goggles]] جمع دايمًا. الأصل اللي الأداة طلّعته كلمة تانية |
+| [[lost]] | k | الأداة شايفاها صفة لوحدها. الطالب عارف [[lose]] |
+| [[swimmer]] و [[beginner]] و [[teach]] | k | عارف [[swim]] و [[begin]] و [[teacher]] |
+| [[an]] | k | الغلطة في القايمة: فيها [[a]] ومفيهاش [[an]] |
+
+**ومتنساش سطر [[dropped]].** ده أخطر سطر، لأن محدش بيسأل عن حاجة مظهرتش. [[eight]] و [[thirty]] اترموا لأنهم «أرقام»، و [[Tuesday]] لأنها «اسم علم». والطالب مش عارف ولا واحدة فيهم. ضيفهم بإيدك في آخر الملف، ومعاهم [[pound]] و [[goggles]].
+
+~~~python count.py
+from collections import Counter
+rows = [line.rstrip("\n").split("\t") for line in open("review.tsv", encoding="utf-8")]
+marks = Counter(row[0] for row in rows)
+print(dict(marks))
+if marks["?"]:
+    print(marks["?"], "words nobody has read yet: this is not a result")
+else:
+    print(marks["n"], "new words:", " ".join(sorted(row[1] for row in rows if row[0] == "n")))
+~~~
+
+~~~text
+{'n': 40, 'k': 5, 'w': 2}
+40 new words: adult allow blow bottle cafe change coin deep desk each eight everybody free goggles guide inside key lesson lifeguard locker once pet pound repair responsible return rule shallow should shower stay summer team thirty thunder towel tuesday welcome whistle wristband
+~~~
+
+الحسبة: من ٤٢ مرشح، ٣٥ صح و ٧ غلط. وفوقهم ٥ الأداة كانت مخبياهم. فلو كنت كتبت «النص فيه ٤٢ كلمة جديدة»، الرقم كان قريب، **والقايمة غلط في ١٢ مكان**.
+
+---
+
+## ٤. اللي ولا أداة ولا طرح هيمسكه
+
+[[look after]] في السطر [[they cannot look after your child]]. الطالب عارف [[look]] وعارف [[after]]، فمظهرتش خالص. بس معناهم مع بعض «ياخد باله من»، ودي جديدة. ونفس الكلام في [[at once]].
+
+عشان كده «كل كلمات النص معروفة» مش معناها «النص مفهوم».
+
+---
+
+## خلاصة
+
+1. جهّز النص قبل التحليل، واطبع كل تعديل عملته فيه.
+2. قارن بأصل الكلمة.
+3. اطبع اللي اترمى وليه.
+4. الناتج مرشحين. الرقم بيتكتب بعد ما حد يقرا.`,
+          deep: {
+            why: "الأداة بتطلّع قايمة مرتبة وشكلها نهائي، وده بيغري إنك تنسخها. واللي بيقرا الرقم بعدك مش هيعرف إنه «مرشحين».",
+            how: R`الموديل اتدرّب على نصوص، وبيتوقع النوع والأصل من شكل الكلمة واللي حواليها. فهو غلطان في نسبة صغيرة دايمًا، والنسبة بتكبر مع نص شكله غريب (عناوين، وجداول، وكلمات مقسومة). الموديل الصغير [[sm]] حوالي ١٣ ميجا. فيه [[md]] و [[lg]] أكبر، ونفس المراجعة لازمة.`,
+            when: R`أي شغل فيه «طلّعلي الـ ... من النص»: كلمات مفتاحية، أو أسامي شركات من عقود، أو تصنيف شكاوى. ونفس الفكرة مع LLM: خليه يطلّع مرشحين ومعاهم الجملة اللي جابهم منها.`,
+            mistakes: R`تعدّ المرشحين وتقول «النتيجة». ترمي نوع كامل ([[PROPN]]) من غير ما تبص عليه. تلزق كل شرطة في آخر سطر. تعرض الكلمة من غير جملتها. وتعيد تشغيل السكربت فيمسح علاماتك (تمرين ٢).`
+          },
+          sol: R`المتوقع: الأداة هتطلّع أكتر من اللي علّمته (كلمات تعرفها بس مش في [[known.txt]])، وهتسيب تعبيرات من كلمتين علّمت عليها. لو طلّعت كلمات كتير انت عارفها، المشكلة في القايمة: ٣٠٠ كلمة قليلة أوي على قارئ حقيقي.`,
+          ref: [
+            { t: "spaCy: Linguistic features", url: "https://github.com/explosion/spaCy/blob/master/website/docs/usage/linguistic-features.mdx" },
+            { t: "spaCy models: releases and sizes", url: "https://github.com/explosion/spacy-models" },
+            { t: "Python: re.sub", url: "https://docs.python.org/3/library/re.html#re.sub" }
+          ],
+          ci: [
+            { os: ["ubuntu", "windows", "macos"], sh: "bash", run: R`cat > known.txt <<'T'
+the pool open at desk swim keep on
+T
+cat > notice.txt <<'T'
+Swim-
+mers keep the wristband on at the desk.
+T
+cat > step1.py <<'PY'
+# step 1: cut the text at every space and sign, and compare
+import re
+known = set(open("known.txt", encoding="utf-8").read().split())
+words = set(re.findall(r"[a-z]+", open("notice.txt", encoding="utf-8").read().lower()))
+new = sorted(words - known)
+print(len(new), "new:", " ".join(new))
+PY
+cat > merge.py <<'PY'
+# merge.py: write the new candidates, and keep the marks a person already gave
+from pathlib import Path
+
+def read(path):
+    if not Path(path).exists():
+        return {}
+    rows = (line.split("\t") for line in Path(path).read_text(encoding="utf-8").splitlines())
+    return {row[1]: row for row in rows}
+
+def merge(fresh, path):
+    old = read(path)
+    rows = {base: [old[base][0] if base in old else "?", base, *rest] for base, rest in fresh.items()}
+    for base, row in old.items():
+        if base not in rows and row[0] != "?":
+            rows[base] = row                                      # a person wrote this line: never throw it away
+    text = "".join("\t".join(rows[base]) + "\n" for base in sorted(rows))
+    Path(path).write_text(text, encoding="utf-8")
+    return sum(row[0] == "?" for row in rows.values())
+
+if __name__ == "__main__":
+    Path("demo.tsv").write_text("n\tcoin\tcoin\ta coin\nw\tgoggle\tgoggles\tbring goggles\nn\tpound\tpound\tadded by hand\n?\tdesk\tdesk\tfront desk\n", encoding="utf-8")
+    left = merge({"coin": ["coins", "two coins"], "goggle": ["goggles", "bring goggles"], "towel": ["towel", "a towel"]}, "demo.tsv")
+    print(Path("demo.tsv").read_text(encoding="utf-8"), end="")
+    print(left, "to read")
+PY
+cat > compound.py <<'PY'
+known = {"haus", "tür", "hand", "schuh", "arbeit", "zimmer", "sommer", "fest", "wasser", "flasche", "tom", "aten", "schwimmen", "bad"}
+def split(word):
+    w = word.lower()
+    for i in range(3, len(w) - 2):
+        head, tail = w[:i], w[i:]
+        if tail in known and (head in known or head.removesuffix("s") in known or head.removesuffix("n") in known or head + "en" in known):
+            return head, tail
+for word in ["Haustür", "Sommerfest", "Arbeitszimmer", "Wasserflasche", "Schwimmbad", "Handschuh", "Tomaten", "Bademeister"]:
+    print(f"{word:14}", split(word) or "-")
+PY
+PY=python3; python3 -c 1 2>/dev/null || PY=python
+$PY step1.py; $PY merge.py; $PY compound.py`, expect: ["2 new: mers wristband", "1 to read", "Handschuh"] }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**احكم:** قدامك ٥ سطور من نص تاني. قول لكل كلمة: جديدة فعلًا، ولا غلطة أداة، ولا الطالب هيخمّنها؟ (هو عارف [[play]] و [[sun]] و [[flower]] و [[be]].)
+
+~~~text
+player     players     The players wait near the door.
+glass      glasses     She cannot read without her glasses.
+be         being       A human being needs sleep.
+sunflower  sunflowers  Two sunflowers in the garden.
+data       data        The data is old.
+~~~`, done: "٥ أحكام، وعرفت أنهي اتنين الأصل فيهم بيخبّي كلمة جديدة.", sol: R`- [[player]]: **هيخمّنها** من [[play]].
+- [[glass]] من [[glasses]]: هنا معناها **نضارة**، مش كوباية. الأصل صح نحويًا وضيّع المعنى. اكتبها [[glasses]].
+- [[be]] من [[being]]: في [[human being]] معناها «كائن بشري». لو [[be]] في القايمة المعروفة، الكلمة دي **مش هتظهرلك أصلًا**.
+- [[sunflower]]: عارف الحتتين. غالبًا هيخمّنها، بس قرار بني آدم.
+- [[data]]: **جديدة**.
+
+التانية والتالتة نفس الدرس: الأصل بيجمّع أشكال الكلمة، وساعات بيجمّع معاني مختلفة. عشان كده الجملة لازم تبقى قدامك.` },
+            { lvl: 'تطبيق', t: R`**متضيّعش شغل بني آدم:** قعدت نص ساعة تعلّم في [[review.tsv]]، وبعدين صلّحت غلطة إملائية في النص وشغّلت [[step2.py]] تاني. كل العلامات بقت [[?]]. اكتب [[merge(fresh, path)]]: المرشح القديم يحتفظ بعلامته، والجديد ياخد [[?]]، والسطر اللي ضفته بإيدك ميتمسحش حتى لو الأداة مطلّعتهوش.`, done: "الـ demo بيطلّع ٤ سطور: ٣ بعلاماتهم القديمة وواحد جديد.", sol: R`~~~python merge.py
+# merge.py: write the new candidates, and keep the marks a person already gave
+from pathlib import Path
+
+def read(path):
+    if not Path(path).exists():
+        return {}
+    rows = (line.split("\t") for line in Path(path).read_text(encoding="utf-8").splitlines())
+    return {row[1]: row for row in rows}
+
+def merge(fresh, path):
+    old = read(path)
+    rows = {base: [old[base][0] if base in old else "?", base, *rest] for base, rest in fresh.items()}
+    for base, row in old.items():
+        if base not in rows and row[0] != "?":
+            rows[base] = row                                      # a person wrote this line: never throw it away
+    text = "".join("\t".join(rows[base]) + "\n" for base in sorted(rows))
+    Path(path).write_text(text, encoding="utf-8")
+    return sum(row[0] == "?" for row in rows.values())
+
+if __name__ == "__main__":
+    Path("demo.tsv").write_text("n\tcoin\tcoin\ta coin\nw\tgoggle\tgoggles\tbring goggles\nn\tpound\tpound\tadded by hand\n?\tdesk\tdesk\tfront desk\n", encoding="utf-8")
+    left = merge({"coin": ["coins", "two coins"], "goggle": ["goggles", "bring goggles"], "towel": ["towel", "a towel"]}, "demo.tsv")
+    print(Path("demo.tsv").read_text(encoding="utf-8"), end="")
+    print(left, "to read")
+~~~
+
+~~~text
+n	coin	coins	two coins
+w	goggle	goggles	bring goggles
+n	pound	pound	added by hand
+?	towel	towel	a towel
+1 to read
+~~~
+
+- [[coin]] خد الجملة الجديدة واحتفظ بـ [[n]].
+- [[pound]] الأداة مطلّعتهوش، بس عليه علامة بني آدم، فقعد.
+- [[desk]] كان [[?]] ومبقاش في النص، فمشي. محدش خسر حاجة.
+
+في [[step2.py]]: بدل [[with open("review.tsv", "w")]] اكتب [[merge({base: list(v) for base, v in new.items()}, "review.tsv")]].
+
+القاعدة أكبر من الدرس ده: ملف فيه شغل آلة **و** شغل بني آدم، الآلة متكتبش فوقه من غير دمج. أو افصلهم في ملفين.` },
+            { lvl: 'تحدي', t: R`**كلمات متركّبة:** الألماني بيلزق الكلمات: [[Haustür]] = [[Haus]] (بيت) + [[Tür]] (باب). اكتب [[split]] بيقسم الكلمة لو الحتتين معروفين، وخد بالك إن فيه حرف زيادة ساعات في النص ([[Arbeit]] + s + [[Zimmer]]). جرّبه على ٨ كلمات، ولاقي غلطة عمرها ما هتتصلح بالكود.`, done: "٦ من ٨ اتقسموا صح، وعندك مثالين تشرح بيهم ليه الناتج مرشحين.", sol: R`~~~python compound.py
+known = {"haus", "tür", "hand", "schuh", "arbeit", "zimmer", "sommer", "fest", "wasser", "flasche", "tom", "aten", "schwimmen", "bad"}
+def split(word):
+    w = word.lower()
+    for i in range(3, len(w) - 2):
+        head, tail = w[:i], w[i:]
+        if tail in known and (head in known or head.removesuffix("s") in known or head.removesuffix("n") in known or head + "en" in known):
+            return head, tail
+for word in ["Haustür", "Sommerfest", "Arbeitszimmer", "Wasserflasche", "Schwimmbad", "Handschuh", "Tomaten", "Bademeister"]:
+    print(f"{word:14}", split(word) or "-")
+~~~
+
+~~~text
+Haustür        ('haus', 'tür')
+Sommerfest     ('sommer', 'fest')
+Arbeitszimmer  ('arbeits', 'zimmer')
+Wasserflasche  ('wasser', 'flasche')
+Schwimmbad     ('schwimm', 'bad')
+Handschuh      ('hand', 'schuh')
+Tomaten        ('tom', 'aten')
+Bademeister    -
+~~~
+
+- [[head.removesuffix("s")]] بيمسك حرف الوصل في [[Arbeitszimmer]]، و [[head + "en"]] بيمسك الفعل المقصوص في [[Schwimmbad]].
+- **[[Handschuh]]** اتقسمت صح: إيد + جزمة. ومعناها **جوانتي**. الطالب عارف الحتتين، ومش هيخمّنها غالبًا.
+- **[[Tomaten]]** (طماطم) اتقسمت غلط: [[Tom]] و [[aten]] موجودين في قايمتي (اسم، وكلمة حطيتها قصدًا عشان أوري الفخ). كل ما القايمة تكبر، الصدف دي بتزيد.
+- [[Bademeister]] متقسمتش لأن [[meister]] مش في القايمة. ده مظبوط: كلمة جديدة.
+
+فالتقسيم بيرتّب المراجعة (ابدأ باللي متقسمش)، ومبيلغيهاش.` }
+          ]
+        }
       ]
     }
 ]);
