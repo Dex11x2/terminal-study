@@ -1918,6 +1918,25 @@ looooc            :oo'    Memory: 998.30 MiB / 15.33 GiB (6%)
 
 ---
 
+## [[uname]]: النظام والـ kernel في سطر
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04 فيه sshd و plocate و locale en_US.UTF-8، كيوزر ali)
+ali@lab:~/x$ uname; uname -s -r -m
+Linux
+Linux 6.18.33.2-microsoft-standard-WSL2 x86_64
+ali@lab:~/x$ uname -n; hostname
+lab
+lab
+ali@lab:~/x$ uname -a
+Linux lab 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[uname -s -r -m]] | اسم الـ kernel ([[Linux]]) ونسخته ورقم المعمارية ([[x86_64]]، أو [[aarch64]] على ARM). المعمارية أول حاجة تبص عليها قبل ما تنزّل binary |
+| [[uname -n]] | اسم الجهاز، زي [[hostname]] |
+| [[uname -a]] | كله مرة واحدة. لاحظ إن الـ kernel هنا بتاع جهاز الـ Docker نفسه ([[microsoft-standard-WSL2]]) مش أوبونتو: الـ container بيشارك الـ kernel مع الجهاز اللي شغّاله، فـ [[uname -r]] جوه container مش بيقولك نسخة التوزيعة. للتوزيعة: [[cat /etc/os-release]] |
+
 ## الخلاصة
 
 | عايز | اكتب |
