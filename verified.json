@@ -1855,9 +1855,9 @@
   "on": "docs: concept"
  },
  "arch|منع التكرار بين الدورات": {
-  "hash": "d936487f2be3",
-  "date": "2026-11-03",
-  "on": "Postgres 16 + Node lab with advisory lock"
+  "hash": "032ebcbd2a38",
+  "date": "2026-12-24",
+  "on": "docker postgres:18, Node 24.22 on Windows; docs: Redis"
  },
  "bash|#!/usr/bin/env bash": {
   "hash": "e61707fc5004",

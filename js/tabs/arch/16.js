@@ -582,12 +582,326 @@ real	0m2.210s
 
 اتجرّب على [[postgres:16-alpine]] و [[node:22-slim]] في Docker.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تبص: اكتب جملة الحارس ([[NOT EXISTS]] مع [[make_interval]] و [[COALESCE]]) لجدول [[reminders (user_id, sent_at)]] والإعداد [[reminder_gap_hours]].`, done: R`الجملة شغّالة على Postgres، وبتستخدم [[make_interval(hours => ...)]]، ولو مسحت الإعداد بتستخدم القيمة الافتراضية، وجرّبتها مرتين ورا بعض والتانية [[INSERT 0 0]].` },
-            { lvl: 'تطبيق', t: R`بيانات حقيقية الشكل: اعمل [[followups]] فيه ٢٠٠ صف على ٣٠ يوم لـ ٤٠ عميل من ٣ دورات (بـ [[generate_series]] و [[random()]]). طلّع: كام عميل جاله أكتر من رسالة في أي ٦ أيام متتالية، وأنهي تركيبة دورات بتعمل التكرار ده أكتر.`, done: R`استعلام واحد بـ [[LAG(sent_at) OVER (PARTITION BY client_id ORDER BY sent_at)]] بيطلّع العملاء، وتاني بـ [[string_agg]] بيطلّع التركيبات بالعدد من الأكتر للأقل.` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: [[min_gap_days]] = 6، والعميل ١ اتبعتله من ٥ أيام و ٢٣ ساعة. الدورة الأسبوعية اشتغلت دلوقتي، وبعد ساعتين اشتغلت تاني. توقّع اتبعتله كام مرة، وبعدين جرّب بـ [[UPDATE followups SET sent_at = now() - interval '5 days 23 hours']].`, done: R`توقعت صفر في الأولى (لسه جوه الـ ٦ أيام)، وواحدة في التانية (بقى ٦ أيام وساعة)، والتجربة طابقت، وكتبت هل ده المطلوب ولا الأحسن يبقى «نفس اليوم في الأسبوع».` },
-            { lvl: 'تطبيق', t: R`صلّح الكود البايظ: worker في Node بيعمل [[const sent = new Set()]] على مستوى الملف (برّه الدالة) ويقول «كده بيعيش بين الدورات». اثبت إن ده مش كفاية بتجربتين: restart للبرنامج، ونسختين من البرنامج شغّالين.`, done: R`التجربتين بيطلّعوا تكرار (عميل في الـ outbox مرتين)، والإصلاح بيسأل جدول (أو ملف JSON في المعمل) قبل كل إرسال، والتجربتين بعده رسالة واحدة.` },
-            { lvl: 'تحدي', t: R`اكتب اختبار: سكربت بيشغّل Postgres في Docker، ويحط الـ schema، ويشغّل الدورتين بالترتيب، وبعدين بالتوازي ١٠ مرات (١٠ عمليات [[psql]] في الخلفية بـ [[&]] و [[wait]])، ويفشل لو أي عميل اتبعتله أكتر من مرة. شغّله على النسخة من غير advisory lock وبعدين بيه.`, done: R`من غير القفل: السكربت بيفشل وبيطبع العملاء المتكررين (عادةً أكتر من صف)، ومع القفل: بيعدّي ١٠ مرات ورا بعض، والـ container بيتمسح في الآخر.` },
-            { lvl: 'تحدي', t: R`اشرحها: زميلك بيقترح Redis key [[sent:{client_id}]] بـ TTL ٦ أيام بدل [[NOT EXISTS]]. اكتب في ٥ سطور: إمتى ده أحسن، وإيه اللي يحصل لو Redis اتمسح أو اتعمله restart من غير persistence، وإزاي تخلّي الاتنين مع بعض صح.`, done: R`ذكرت السرعة كميزة، وإن Redis من غير persistence بيرجّع التكرار، وإن الجدول يفضل المصدر والـ Redis كاش قدامه ([[SET NX]] قبل الإرسال وبعدين الجدول)، وإن الحارس في الجدول لازم يفضل.` },
+            { lvl: 'سريع', t: R`من غير ما تبص: اكتب جملة الحارس ([[NOT EXISTS]] مع [[make_interval]] و [[COALESCE]]) لجدول [[reminders (user_id, sent_at)]] والإعداد [[reminder_gap_hours]].`, done: R`الجملة شغّالة على Postgres، وبتستخدم [[make_interval(hours => ...)]]، ولو مسحت الإعداد بتستخدم القيمة الافتراضية، وجرّبتها مرتين ورا بعض والتانية [[INSERT 0 0]].`, sol: R`~~~sql remind.sql
+INSERT INTO reminders (user_id)
+SELECT u.id
+FROM users u
+WHERE NOT EXISTS (
+  SELECT 1 FROM reminders r
+  WHERE r.user_id = u.id
+    AND r.sent_at > now() - make_interval(hours => COALESCE((SELECT value::int FROM settings WHERE key = 'reminder_gap_hours'), 24))
+);
+~~~
+
+**ليه كده:** نفس شكل حارس الدرس، والمتغيّر فيه تلات حاجات:
+
+- [[make_interval(hours => ...)]] بدل [[days]]: الإعداد اسمه [[reminder_gap_hours]]، فالوحدة لازم تطابق اسمه. لو كتبت [[days]] هنا، التذكير يقف ١٢ يوم بدل ١٢ ساعة، ومفيش error يقولك.
+- [[COALESCE(..., 24)]]: لو صف الإعداد اتمسح، الحارس يفضل شغال بـ ٢٤ ساعة.
+- [[r.user_id = u.id]]: من غيره السؤال يبقى «اتبعت لأي حد قريب؟»، وأول رسالة لأي مستخدم توقف التذكير عن الكل.
+
+**اتأكد بالترتيب ده:** مرتين ورا بعض، وبعدين «بعد ١٣ ساعة» ([[UPDATE reminders SET sent_at = sent_at - interval '13 hours']])، وبعدين نفس الـ ١٣ ساعة والإعداد ممسوح:
+
+~~~text الناتج (٣ مستخدمين)
+الأولى                      INSERT 0 3
+التانية على طول             INSERT 0 0
+بعد ١٣ ساعة                 INSERT 0 3
+الإعداد اتمسح، وبعد ١٣ ساعة  INSERT 0 0
+~~~
+
+آخر سطر هو المهم: ١٣ ساعة أقل من الـ ٢٤ الافتراضية، فمفيش حاجة اتبعتت. من غير [[COALESCE]] كان هيبعت للكل.
+
+**الغلطة المشهورة:** تجرّبها مرة واحدة، تشوف [[INSERT 0 3]]، وتقول شغالة. المرة الأولى بتنجح حتى من غير حارس، والدليل في التانية.` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية الشكل: اعمل [[followups]] فيه ٢٠٠ صف على ٣٠ يوم لـ ٤٠ عميل من ٣ دورات (بـ [[generate_series]] و [[random()]]). طلّع: كام عميل جاله أكتر من رسالة في أي ٦ أيام متتالية، وأنهي تركيبة دورات بتعمل التكرار ده أكتر.`, done: R`استعلام واحد بـ [[LAG(sent_at) OVER (PARTITION BY client_id ORDER BY sent_at)]] بيطلّع العملاء، وتاني بـ [[string_agg]] بيطلّع التركيبات بالعدد من الأكتر للأقل.`, sol: R`البيانات الأول. [[setseed(0.42)]] بيخلّي [[random()]] يطلّع نفس الأرقام عندك وعندي، فتقدر تقارن:
+
+~~~sql data.sql
+CREATE TABLE followups (id serial PRIMARY KEY, client_id int NOT NULL, kind text NOT NULL, sent_at timestamptz NOT NULL);
+SELECT setseed(0.42);
+INSERT INTO followups (client_id, kind, sent_at)
+SELECT 1 + floor(random() * 40)::int,
+       (ARRAY['delayed', 'weekly', 'payment'])[1 + floor(random() * 3)::int],
+       timestamptz '2027-01-01 00:00+00' + random() * interval '30 days'
+FROM generate_series(1, 200);
+~~~
+
+**١. مين جاله أكتر من رسالة في ٦ أيام؟**
+
+~~~sql clients.sql
+WITH steps AS (
+  SELECT client_id, kind, sent_at,
+         sent_at - LAG(sent_at) OVER w AS gap
+  FROM followups
+  WINDOW w AS (PARTITION BY client_id ORDER BY sent_at)
+)
+SELECT count(DISTINCT client_id) AS clients, count(*) AS close_pairs, min(gap) AS closest
+FROM steps
+WHERE gap < interval '6 days';
+~~~
+
+~~~text الناتج
+ clients | close_pairs |     closest
+---------+-------------+-----------------
+      37 |         109 | 00:02:34.797509
+~~~
+
+[[LAG(sent_at)]] بيجيب وقت الرسالة اللي قبلها **لنفس العميل** ([[PARTITION BY client_id]])، والفرق بينهم هو [[gap]]. وكفاية تقارن كل رسالة باللي قبلها على طول: لو فيه أي رسالتين بينهم أقل من ٦ أيام، يبقى فيه اتنين ورا بعض بينهم أقل من ٦ أيام أكيد. أول رسالة لكل عميل الـ [[gap]] بتاعها [[NULL]]، والـ [[WHERE]] بيشيلها لوحده.
+
+**٢. أنهي تركيبة بتعمل التكرار؟**
+
+~~~sql pairs.sql
+WITH steps AS (
+  SELECT kind, LAG(kind) OVER w AS prev_kind,
+         sent_at - LAG(sent_at) OVER w AS gap
+  FROM followups
+  WINDOW w AS (PARTITION BY client_id ORDER BY sent_at)
+)
+SELECT (SELECT string_agg(k, ' + ' ORDER BY k) FROM unnest(ARRAY[prev_kind, kind]) AS k) AS pair, count(*)
+FROM steps
+WHERE gap < interval '6 days'
+GROUP BY pair
+ORDER BY count(*) DESC, pair;
+~~~
+
+~~~text الناتج
+       pair        | count
+-------------------+-------
+ delayed + weekly  |    28
+ delayed + payment |    27
+ payment + weekly  |    22
+ delayed + delayed |    14
+ payment + payment |    11
+ weekly + weekly   |     7
+~~~
+
+[[string_agg(k, ' + ' ORDER BY k)]] على الاسمين بيرتّبهم أبجدي، فـ «weekly بعد delayed» و «delayed بعد weekly» يتعدّوا تركيبة واحدة. من غير الترتيب هتطلع لك ٩ صفوف بدل ٦، والرقم الكبير يتقسم على اتنين وميبانش.
+
+**القراية:** ٧٧ من ١٠٩ (٢٨ + ٢٧ + ٢٢) بين دورتين مختلفتين. ده عشوائي، فطبيعي حوالي التلتين. في بياناتك الحقيقية لو الرقم ده هو كله تقريبًا، يبقى كل دورة لوحدها سليمة والحارس ناقص **بينهم**.
+
+**الغلطة المشهورة:** [[GROUP BY client_id, date_trunc('week', sent_at)]]. بيعدّ جوه أسبوع التقويم، فرسالة السبت ورسالة الاتنين اللي بعده يقعوا في أسبوعين مختلفين ويفلتوا، مع إن بينهم يومين.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: [[min_gap_days]] = 6، والعميل ١ اتبعتله من ٥ أيام و ٢٣ ساعة. الدورة الأسبوعية اشتغلت دلوقتي، وبعد ساعتين اشتغلت تاني. توقّع اتبعتله كام مرة، وبعدين جرّب بـ [[UPDATE followups SET sent_at = now() - interval '5 days 23 hours']].`, done: R`توقعت صفر في الأولى (لسه جوه الـ ٦ أيام)، وواحدة في التانية (بقى ٦ أيام وساعة)، والتجربة طابقت، وكتبت هل ده المطلوب ولا الأحسن يبقى «نفس اليوم في الأسبوع».`, sol: R`**التوقع:** صفر للعميل ١ في الأولى، وواحدة بعد ساعتين.
+
+- **الأولى:** اتبعتله من ٥ أيام و ٢٣ ساعة، وده أقل من ٦ أيام، فالـ [[NOT EXISTS]] لاقى الصف ومنع.
+- **بعد ساعتين:** بقوا ٦ أيام وساعة، فالصف خرج من المدة والحارس فتح.
+
+~~~sql
+INSERT INTO followups (client_id, kind, sent_at) VALUES (1, 'delayed', now() - interval '5 days 23 hours');
+-- شغّل الأسبوعية
+UPDATE followups SET sent_at = sent_at - interval '2 hours';   -- كأن ساعتين عدّوا
+-- شغّل الأسبوعية تاني
+~~~
+
+~~~text الناتج
+== الأولى
+ client_id |  kind
+-----------+--------
+         2 | weekly
+         3 | weekly
+
+== بعد ساعتين
+ client_id |  kind
+-----------+--------
+         1 | weekly
+~~~
+
+العملاء ٢ و ٣ ملهمش رسايل قديمة، فأخدوا في الأولى واتمنعوا في التانية. ده بيثبت إن الدورة نفسها شغالة، وإن العميل ١ اتمنع بسبب المدة مش بسبب عطل.
+
+**ولاحظ:** بنأخّر [[sent_at]] بدل ما نستنى ساعتين. [[now()]] ملهاش زرار، فحرّك البيانات.
+
+**هل ده المطلوب؟** غالبًا لأ. لو الأسبوعية بتشتغل كل سبت ٦ مساءً، والإرسال بياخد كام دقيقة، المدة بالظبط بتخلّي النتيجة متعلقة بالدقيقة اللي الدورة بدأت فيها. اختيارين أوضح:
+
+| الاختيار | الشرط | إمتى |
+|---|---|---|
+| مدة أقل من الدورة بهامش | [[min_gap_days = 6]] لدورة كل ٧ أيام (زي الدرس) | الدورة أسبوعية، والهامش يوم كامل |
+| أيام تقويم | [[(f.sent_at AT TIME ZONE 'Africa/Cairo')::date > (now() AT TIME ZONE 'Africa/Cairo')::date - 6]] | العميل بيفكر بالأيام: «متبعتليش قبل السبت الجاي» |
+
+في مثالنا أيام التقويم كانت هتبعتله في الأولى، لأن الفرق بالتاريخ ٦ أيام (إلا لو جرّبت بعد ١١ بالليل، ساعتها الفرق بالتاريخ ٥). واكتب المنطقة الزمنية صريحة، وإلا «اليوم» يبقى يوم السيرفر.` },
+            { lvl: 'تطبيق', t: R`صلّح الكود البايظ: worker في Node بيعمل [[const sent = new Set()]] على مستوى الملف (برّه الدالة) ويقول «كده بيعيش بين الدورات». اثبت إن ده مش كفاية بتجربتين: restart للبرنامج، ونسختين من البرنامج شغّالين.`, done: R`التجربتين بيطلّعوا تكرار (عميل في الـ outbox مرتين)، والإصلاح بيسأل جدول (أو ملف JSON في المعمل) قبل كل إرسال، والتجربتين بعده رسالة واحدة.`, sol: R`الـ worker اللي زميلك شايفه كفاية:
+
+~~~js worker-set.mjs
+import { appendFileSync } from 'node:fs';
+import { setTimeout as wait } from 'node:timers/promises';
+
+const sent = new Set();                       // برّه الدالة: عايش طول ما البرنامج شغّال، ومش أكتر
+
+async function cycle(kind, ids) {
+  for (const id of ids) {
+    if (sent.has(id)) continue;
+    sent.add(id);
+    await wait(20);                           // وقت طلب الـ API
+    appendFileSync('outbox.jsonl', JSON.stringify({ id, kind, pid: process.pid }) + '\n');
+  }
+}
+
+await cycle('delayed', [1, 3]);
+await cycle('weekly', [1, 2, 3]);
+~~~
+
+سكربت بيعدّ كل عميل اتبعتله كام مرة، وسكربت بيعمل التجربتين:
+
+~~~js count.mjs
+import { readFileSync } from 'node:fs';
+const n = {};
+for (const line of readFileSync('outbox.jsonl', 'utf8').trim().split('\n')) { const { id } = JSON.parse(line); n[id] = (n[id] ?? 0) + 1; }
+console.log(JSON.stringify(n), Object.values(n).some((x) => x > 1) ? 'تكرار' : 'رسالة واحدة لكل عميل');
+~~~
+
+~~~bash try.sh
+#!/usr/bin/env bash
+# bash try.sh worker-set.mjs
+w=$1
+rm -f outbox.jsonl followups.db*
+node "$w"; echo "مرة واحدة:    $(node count.mjs)"
+node "$w"; echo "بعد restart:   $(node count.mjs)"
+rm -f outbox.jsonl followups.db*
+node "$w" & node "$w" & wait
+echo "نسختين معًا:  $(node count.mjs)"
+~~~
+
+~~~text bash try.sh worker-set.mjs
+مرة واحدة:    {"1":1,"2":1,"3":1} رسالة واحدة لكل عميل
+بعد restart:   {"1":2,"2":2,"3":2} تكرار
+نسختين معًا:  {"1":2,"2":2,"3":2} تكرار
+~~~
+
+أول سطر هو اللي بيخدع: جوه تشغيلة واحدة الـ [[Set]] شغال فعلًا، حتى بين الدورتين. بس كل عملية ليها ذاكرتها، فالـ restart بيبدأ بـ [[Set]] فاضي، والنسخة التانية ليها [[Set]] تاني خالص.
+
+**الإصلاح:** السؤال يروح لمكان الكل شايفه. هنا SQLite اللي جوه Node ([[node:sqlite]]، من غير تسطيب):
+
+~~~js worker-table.mjs
+import { appendFileSync } from 'node:fs';
+import { setTimeout as wait } from 'node:timers/promises';
+import { DatabaseSync } from 'node:sqlite';
+
+const GAP_MS = 6 * 24 * 3600 * 1000;
+const db = new DatabaseSync('followups.db', { timeout: 5000 });
+db.exec('CREATE TABLE IF NOT EXISTS followups (client_id INTEGER NOT NULL, kind TEXT NOT NULL, sent_at INTEGER NOT NULL)');
+
+// جملة واحدة: «احجز لو مفيش حاجة قريبة». changes = 1 يعني الحجز بتاعك
+const claim = db.prepare($__bt
+  INSERT INTO followups (client_id, kind, sent_at)
+  SELECT :id, :kind, :now
+  WHERE NOT EXISTS (SELECT 1 FROM followups WHERE client_id = :id AND sent_at > :now - :gap)$__bt);
+
+async function cycle(kind, ids) {
+  for (const id of ids) {
+    const { changes } = claim.run({ id, kind, now: Date.now(), gap: GAP_MS });
+    if (changes === 0) continue;
+    await wait(20);
+    appendFileSync('outbox.jsonl', JSON.stringify({ id, kind, pid: process.pid }) + '\n');
+  }
+}
+
+await cycle('delayed', [1, 3]);
+await cycle('weekly', [1, 2, 3]);
+~~~
+
+~~~text bash try.sh worker-table.mjs
+مرة واحدة:    {"1":1,"2":1,"3":1} رسالة واحدة لكل عميل
+بعد restart:   {"1":1,"2":1,"3":1} رسالة واحدة لكل عميل
+نسختين معًا:  {"1":1,"2":1,"3":1} رسالة واحدة لكل عميل
+~~~
+
+**ليه جملة واحدة؟** لو عملت [[SELECT]] وبعدها [[INSERT]]، النسختين يسألوا في نفس اللحظة والاتنين يلاقوه فاضي. [[INSERT ... WHERE NOT EXISTS]] بتسأل وتحجز مع بعض، و SQLite بيسمح لكاتب واحد في المرة، والتاني بيستنى لحد ٥ ثواني ([[timeout: 5000]]). في Postgres الجملة لوحدها مش كفاية، وده سبب الـ advisory lock في الدرس.
+
+**التمن:** الحجز بيتسجّل قبل الإرسال. لو البرنامج وقع بينهم، العميل مش هيوصله حاجة ٦ أيام. لو ده مش مقبول، زوّد عمود [[status]] ([[claimed]] ثم [[sent]])، وراجع اللي فضل [[claimed]] أكتر من كام دقيقة.` },
+            { lvl: 'تحدي', t: R`اكتب اختبار: سكربت بيشغّل Postgres في Docker، ويحط الـ schema، ويشغّل الدورتين بالترتيب، وبعدين بالتوازي ١٠ مرات (١٠ عمليات [[psql]] في الخلفية بـ [[&]] و [[wait]])، ويفشل لو أي عميل اتبعتله أكتر من مرة. شغّله على النسخة من غير advisory lock وبعدين بيه.`, done: R`من غير القفل: السكربت بيفشل وبيطبع العملاء المتكررين (عادةً أكتر من صف)، ومع القفل: بيعدّي ١٠ مرات ورا بعض، والـ container بيتمسح في الآخر.`, sol: R`~~~bash test-cycles.sh
+#!/usr/bin/env bash
+# bash test-cycles.sh nolock   |   bash test-cycles.sh lock
+set -u
+mode=$__{1:?nolock ولا lock}
+box="cycles-test-$$"
+docker run -d --rm --name "$box" -e POSTGRES_USER=lab -e POSTGRES_PASSWORD=lab postgres:18 > /dev/null || exit 1
+trap 'docker rm -f "$box" > /dev/null' EXIT
+sql() { docker exec -i "$box" psql -U lab -h 127.0.0.1 -qAt -v ON_ERROR_STOP=1 "$@"; }
+until sql -c 'SELECT 1' > /dev/null 2>&1; do sleep 0.5; done
+
+guard="NOT EXISTS (SELECT 1 FROM followups f WHERE f.client_id = c.id
+  AND f.sent_at > now() - make_interval(days => COALESCE((SELECT value::int FROM settings WHERE key = 'min_gap_days'), 6)))"
+lock=""
+[ "$mode" = lock ] && lock="SELECT pg_advisory_xact_lock(hashtext('followups-sender'));"
+
+send() {   # send <kind> <شرط زيادة>
+  sql > /dev/null <<SQL
+BEGIN;
+$lock
+INSERT INTO followups (client_id, kind) SELECT c.id, '$1' FROM clients c WHERE c.active AND $2 AND $guard;
+SELECT pg_sleep(0.3);
+COMMIT;
+SQL
+}
+repeated() { sql -c "SELECT client_id || ' x' || count(*) || '  ' || string_agg(kind, ' + ' ORDER BY id) FROM followups GROUP BY client_id HAVING count(*) > 1 ORDER BY client_id"; }
+
+sql <<'SQL'
+CREATE TABLE clients (id int PRIMARY KEY, pending_since date, active boolean NOT NULL DEFAULT true);
+CREATE TABLE followups (id serial PRIMARY KEY, client_id int NOT NULL REFERENCES clients(id), kind text NOT NULL, sent_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE settings (key text PRIMARY KEY, value text NOT NULL);
+INSERT INTO settings VALUES ('min_gap_days', '6');
+INSERT INTO clients VALUES (1, current_date - 5, true), (2, NULL, true), (3, current_date - 4, true), (4, NULL, false);
+SQL
+
+fail=0
+check() {  # check <اسم> : كل عميل نشط رسالة واحدة بالظبط
+  local bad n; bad=$(repeated); n=$(sql -c 'SELECT count(*) FROM followups')
+  if [ -n "$bad" ] || [ "$n" != 3 ]; then echo "✗ $1: $n صفوف"; [ -n "$bad" ] && echo "$bad" | sed 's/^/    عميل /'; fail=1
+  else echo "✓ $1: $n صفوف"; fi
+}
+
+send delayed "c.pending_since < current_date - 3" && send weekly true
+check "ورا بعض"
+for round in $(seq 1 10); do
+  sql -c 'TRUNCATE followups'
+  for i in $(seq 1 10); do send weekly true & done; wait
+  check "بالتوازي، جولة $round"
+done
+[ $fail = 0 ] && echo "نجح" || echo "فشل"
+exit $fail
+~~~
+
+~~~text bash test-cycles.sh nolock   (أول جولة من عشرة، والباقي زيها)
+✓ ورا بعض: 3 صفوف
+✗ بالتوازي، جولة 1: 30 صفوف
+    عميل 1 x10  weekly + weekly + weekly + weekly + weekly + weekly + weekly + weekly + weekly + weekly
+    عميل 2 x10  weekly + weekly + weekly + weekly + weekly + weekly + weekly + weekly + weekly + weekly
+    عميل 3 x10  weekly + weekly + weekly + weekly + weekly + weekly + weekly + weekly + weekly + weekly
+...
+فشل
+~~~
+
+~~~text bash test-cycles.sh lock
+✓ ورا بعض: 3 صفوف
+✓ بالتوازي، جولة 1: 3 صفوف
+...
+✓ بالتوازي، جولة 10: 3 صفوف
+نجح
+~~~
+
+| الحتة | ليه |
+|---|---|
+| [[trap '...' EXIT]] | الـ container بيتمسح في كل الأحوال: نجح، فشل، أو Ctrl+C |
+| [[$box]] فيه [[$$]] | رقم العملية، فتشغيلتين مع بعض ميتخانقوش على نفس الاسم |
+| [[psql -h 127.0.0.1]] | الصورة بتشغّل Postgres مؤقت وقت التجهيز على الـ socket بس. من غير [[-h]] ممكن تتوصل بالمؤقت، ويقفل في وشك بعد ثانية |
+| [[pg_sleep(0.3)]] قبل [[COMMIT]] | بيمثّل بطء الـ API، ويضمن إن الـ ١٠ يتقابلوا. من غيره الاختبار ممكن ينجح بالحظ والقفل ناقص |
+| [[wait]] | يستنى العشرة كلهم قبل ما يعدّ |
+| [[$n != 3]] | «مفيش تكرار» لوحدها بتنجح لو محدش اتبعتله حاجة. لازم يبقى العدد ٣ بالظبط |
+| [[exit $fail]] | عشان الـ CI يعرف |
+
+**لاحظ الترتيب:** «ورا بعض» نجح من غير القفل. الاختبار اللي بيجرّب الدورات واحدة واحدة بس كان هيقول كله تمام.
+
+**ليه القفل جملة لوحده قبل الـ INSERT؟** في [[READ COMMITTED]] كل جملة بتاخد snapshot جديد وقت ما تبدأ. فالـ [[INSERT]] بيبدأ بعد ما القفل اتفتح ويشوف صفوف اللي قبله. لو حطيت القفل جوه نفس الجملة، الـ snapshot يكون اتاخد قبل الاستنى.` },
+            { lvl: 'تحدي', t: R`اشرحها: زميلك بيقترح Redis key [[sent:{client_id}]] بـ TTL ٦ أيام بدل [[NOT EXISTS]]. اكتب في ٥ سطور: إمتى ده أحسن، وإيه اللي يحصل لو Redis اتمسح أو اتعمله restart من غير persistence، وإزاي تخلّي الاتنين مع بعض صح.`, done: R`ذكرت السرعة كميزة، وإن Redis من غير persistence بيرجّع التكرار، وإن الجدول يفضل المصدر والـ Redis كاش قدامه ([[SET NX]] قبل الإرسال وبعدين الجدول)، وإن الحارس في الجدول لازم يفضل.`, sol: R`إجابة نموذجية:
+
+> ١. Redis أحسن لما العدد كبير جدًا والسؤال بيتكرر كتير: [[SET sent:42 1 NX EX 518400]] رحلة واحدة، بتسأل وتحجز مع بعض، والمفتاح بيمسح نفسه بعد ٦ أيام.
+> ٢. بس لو Redis اتمسح، أو اتعمله restart من غير persistence، كل المفاتيح راحت، وأول دورة بعدها تبعت للكل تاني، ومن غير أي error.
+> ٣. وفيه خطر تاني: لو الذاكرة اتملت و [[maxmemory-policy]] بتسمح بالحذف، Redis يقدر يشيل مفتاح قبل ميعاده.
+> ٤. فالجدول يفضل المصدر، لأنه أصلًا بيتسجّل فيه الإرسال، و Redis كاش قدامه يوفّر السؤال.
+> ٥. الترتيب: [[SET NX]] الأول. لو رجّع [[nil]] وقّف. لو نجح، اسأل الجدول واحجز فيه. لو الجدول رفض، سيب المفتاح. ولو الإرسال فشل، امسح المفتاح وعلّم الصف [[failed]].
+
+[[518400]] = ٦ × ٢٤ × ٣٦٠٠ ثانية. و [[NX]] يعني «اكتب بس لو المفتاح مش موجود»، و [[EX]] مدة الانتهاء بالثواني.
+
+**اختبر إجابتك بسؤال واحد:** «لو Redis اتمسح دلوقتي، كام عميل هيجيله رسالة مكررة؟». لو الرد «ولا واحد، الجدول هيمنعهم»، التصميم صح. لو الرد «كلهم»، يبقى الكاش بقى هو المصدر من غير ما تاخد بالك.
+
+**الغلطة المشهورة:** [[GET]] وبعدها [[SET]]. عمليتين بينهم فراغ، والدورتين المتوازيتين يعدّوا منه. نفس السباق بتاع القسم ٥.
+
+سلوك [[SET]] بـ [[NX]] و [[EX]] والـ eviction من وثائق Redis الرسمية (صفحتين [[SET]] و Key eviction)، ومتشغّلش هنا.` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`node`, run: R`const clients = [{ id: 1, late: true }, { id: 2, late: false }, { id: 3, late: true }];
