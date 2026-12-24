@@ -1015,18 +1015,7 @@ export default function MenuItem({ name, price, spicy = false, children }: MenuI
           learn: R`React بتشيل عنك إيه بالظبط، وإزاي تكتب component وتستخدمه كذا مرة، وليه اسمه بحرف كبير، وليه مينفعش يتعرّف جوه component تاني.`,
           out: R`صفحة فيها component مكتوب مرة ومعروض مرتين، وكارت بيتغيّر فيه الاسم في ٣ أماكن من غير ولا سطر DOM بإيدك.`,
           pre: [{ to: "js/textContent و classList", why: R`أول مثال بيعدّل الـ DOM بالطريقة دي، عشان نقارن` }],
-          desc: R`[[React]] مكتبة JavaScript لبناء واجهات المستخدم. من غيرها، لما داتا تتغير في الصفحة انت اللي بتدوّر على العنصر ([[document.querySelector]]) وتعدّله بإيدك ([[textContent]] و [[classList]])، ومع كل feature الكود ده بيكبر ويتلخبط. في React انت بتوصف الشاشة شكلها إيه، ولما الداتا تتغير React هي اللي بتعدّل الـ DOM. (الفكرة دي بالتفصيل في درس «UI = f(state)».)
-
-الـ component هو حجر البناء: دالة JavaScript عادية اسمها بيبدأ بحرف كبير، وبترجّع شكل حتة من الشاشة. بتعمل component للزرار، وواحد للـ navbar، وواحد لكارت العيادة، وتستخدم كل واحد كذا مرة.
-
-والشكل اللي الـ component بيرجّعه مكتوب بـ [[JSX]]: كلام شبه HTML جوه JavaScript. الرموز الجديدة فيه:
-• [[<h1>...</h1>]] جوه [[return]]: ده مش string، ده JSX. أدوات زي Vite بتحوّله لـ JavaScript عادي قبل ما يوصل للمتصفح.
-• [[{userName}]]: الأقواس المعقوفة جوه JSX معناها «حط هنا قيمة JavaScript». من غيرها هيطبع كلمة userName نفسها.
-• [[<WelcomeBanner />]]: كده بتستخدم component جوه component، كأنه tag. و [[/>]] معناها إن الـ tag قافل نفسه (ملوش محتوى). في JSX أي tag لازم يتقفل.
-• [[return (...)]]: لو الـ JSX أكتر من سطر بتحطه بين قوسين.
-• [[export default]]: بتطلّع الـ component من الملف عشان ملف تاني يستخدمه.
-
-قواعد JSX كاملة ([[className]] بدل [[class]] وغيرها) في درس «JSX»، وإزاي تبعت داتا لـ component في درس «props».`,
+          desc: R`[[React]] مكتبة JavaScript لبناء واجهات المستخدم: انت بتوصف الشاشة شكلها إيه، ولما البيانات تتغير React هي اللي بتعدّل الصفحة. وبتبني الشاشة من **components**: دوال صغيرة، كل واحدة بترجّع حتة من الشاشة، وتستخدمها كأنها tag. هنا هتكتب أول component، وتكسره كام مرة عشان تعرف قواعده.`,
           example: R`// component: دالة اسمها بحرف كبير بترجّع JSX
 function WelcomeBanner() {
   const userName = "عبد الرحمن";
@@ -1042,48 +1031,45 @@ export default function App() {
     </main>
   );
 }`,
-          try: R`مش محتاج تسطّب حاجة دلوقتي: في الشرح تحت صندوق فيه المثال ده شغال، ودوس «عدّل وجرّب». غيّر الاسم في [[userName]]، وبعدين امسح الأقواس من [[{userName}]] (خليها [[userName]] بس)، وآخر حاجة غيّر اسم الدالة لـ [[welcomeBanner]] بحرف صغير في الأماكن التلاتة. قبل كل تعديل قول هيحصل إيه.`,
+          try: R`مش محتاج تسطّب حاجة دلوقتي. في قسم ٢ صندوق فيه المثال ده شغال: دوس «عدّل وجرّب»، وغيّر الاسم في [[userName]]. وبعدين امسح الأقواس من [[{userName}]] (خليها [[userName]] بس). قبل كل تعديل قول هيحصل إيه.`,
           flag: "script",
           deep: {
-            why: R`لما الشاشة تبقى components صغيرة، كل واحد ليه ملف ووظيفة واحدة، تقدر تعدّل كارت العيادة من غير ما تخاف تبوّظ الـ navbar، وتستخدم نفس الزرار في ١٠ صفحات. ودي نفس الطريقة اللي Next.js و React Native شغالين بيها، فاللي هتتعلمه هنا هينفعك هناك.`,
-            how: R`المتصفح مبيفهمش JSX. Vite (أو أي أداة build) بيحوّل [[<h1>أهلًا يا {userName}!</h1>]] لنداء دالة عادي بيرجّع object بيوصف العنصر. React بتنادي الـ component، وتاخد الـ objects دي، وتعمل منها عناصر DOM حقيقية في الصفحة. ولما الداتا تتغير بتنادي الـ component تاني وتقارن الناتج الجديد بالقديم، وتعدّل في الـ DOM الحتت اللي اتغيرت بس.
-
-الحرف الكبير مش ذوق: JSX بيعتبر [[<main>]] (حرف صغير) عنصر HTML، و [[<WelcomeBanner />]] (حرف كبير) component بيدوّر عليه في الكود.
-
-و React بتعرف الـ component من **الدالة نفسها**. عشان كده لو الدالة بتتعمل من جديد مع كل رسم (متعرّفة جوه component تاني)، React بتشوفها component جديد كل مرة، وترمي القديم باللي فيه.`,
-            when: R`أي واجهة فيها تفاعل وحالات كتير: لوحة تحكم، أو حجز مواعيد، أو تطبيق فيه فورم وفلاتر. لصفحة ثابتة فيها كلام وصور بس، HTML و CSS كفاية. ومش لازم الموقع كله: ينفع React تمسك حتة واحدة في صفحة موجودة (درس «createRoot»).`,
-            mistakes: R`تسمّي الـ component بحرف صغير ([[welcomeBanner]])، فـ JSX يعتبره tag HTML مش موجود ومش بيظهر حاجة. تنسى الأقواس حوالين المتغير فيتطبع اسمه. تنسى تقفل الـ tag ([[<WelcomeBanner>]] من غير [[/>]]) فيطلعلك error. تكتب [[return]] في سطر والـ JSX في السطر اللي بعده من غير قوسين: JavaScript بيعتبر الـ return خلصت ويرجّع [[undefined]]. وتعرّف component جوه component، فاللي المستخدم كتبه في الخانات يضيع مع كل رسم.`
+            why: R`لما الشاشة تبقى components صغيرة، تقدر تعدّل كارت العيادة من غير ما تخاف تبوّظ القايمة اللي فوق، وتستخدم نفس الزرار في ١٠ صفحات. ودي نفس الطريقة اللي Next.js و React Native شغالين بيها.`,
+            how: R`React بتنادي الـ component، وتاخد الوصف اللي رجّعه، وتعمل منه عناصر حقيقية في الصفحة. ولما البيانات تتغير بتناديه تاني، وتقارن الوصف الجديد بالقديم، وتعدّل الفرق بس.`,
+            when: R`أي واجهة فيها تفاعل وحالات كتير: لوحة تحكم، أو حجز مواعيد، أو تطبيق فيه فورم وفلاتر. لصفحة ثابتة فيها كلام وصور بس، HTML و CSS كفاية.`,
+            mistakes: R`الأربعة اللي هتقابلهم في الأول: اسم بحرف صغير (قسم ٥)، و [[return]] لوحدها في سطر (قسم ٣)، ومتغير من غير [[{ }]] فيتطبع اسمه، و component متعرّف جوه component (قسم ٦).`
           },
           teach: R`## المشكلة: اسم واحد مكتوب في ٣ أماكن
 
-كارت دكتور في تطبيق حجز. اسم الدكتور ظاهر في العنوان وفي الزرار وفي سطر تحتهم. موظف الاستقبال غيّر الدكتور، فلازم التلاتة يتغيروا. بـ JavaScript العادي انت اللي بتوصل لكل مكان وتعدّله:
+كارت دكتور في تطبيق حجز. اسم الدكتور ظاهر في العنوان وفي الزرار وفي سطر بينهم. موظف الاستقبال غيّر الدكتور، فلازم التلاتة يتغيروا. بـ JavaScript العادي انت اللي بتوصل لكل مكان وتعدّله:
 
 ~~~live 210 بـ JavaScript عادي: دوس «غيّر الدكتور»
 <style>
-  .card { border: 1px solid #0b7a6f; border-radius: 12px; padding: 14px; max-width: 320px; }
+  .card { font-family: system-ui, sans-serif; border: 1px solid #0b7a6f; border-radius: 12px; padding: 14px; max-width: 320px; }
   .card h2 { margin: 0 0 6px; font-size: 20px; }
+  .card button { font: inherit; background: #e7f2f0; border: 1px solid #0b7a6f; border-radius: 8px; padding: 6px 12px; }
 </style>
 <div class="card">
   <h2 id="title">د. سلمى</h2>
-  <p id="line">أقرب ميعاد مع د. سلمى بكرة ٥ مساءً</p>
+  <p id="line">أقرب ميعاد مع د. سلمى بكرة 5 مساءً</p>
   <button id="book">احجز مع د. سلمى</button>
+  <p><button id="change">غيّر الدكتور</button></p>
 </div>
-<p><button id="change">غيّر الدكتور</button></p>
 <script>
   function show(name) {
     document.querySelector('#title').textContent = name;
-    document.querySelector('#line').textContent = 'أقرب ميعاد مع ' + name + ' بكرة ٥ مساءً';
+    document.querySelector('#line').textContent = 'أقرب ميعاد مع ' + name + ' بكرة 5 مساءً';
     document.querySelector('#book').textContent = 'احجز مع ' + name;
   }
   document.querySelector('#change').onclick = () => show('د. كريم');
 </script>
 ~~~
 
-٣ أماكن، يعني **٣ سطور تعديل** في [[show]]. افتح «عدّل وجرّب» وامسح السطر الأخير منهم، ودوس الزرار: العنوان بقى د. كريم والزرار لسه «احجز مع د. سلمى». مفيش error، والشاشة بتكذب. وكل مكان جديد بيظهر فيه الاسم معناه سطر جديد لازم تفتكره.
+٣ أماكن، يعني **٣ سطور تعديل** في [[show]]. افتح «عدّل وجرّب» وامسح السطر الأخير منهم، ودوس الزرار: العنوان بقى د. كريم والزرار لسه «احجز مع د. سلمى». مفيش error، والشاشة فيها اسمين.
 
-نفس الكارت بـ React. ركّز في [[DoctorCard]] بس: الاسم متغير، ومحطوط في مكانه في التلات أماكن.
+نفس الكارت بـ React، وبنفس الـ CSS. ركّز في [[DoctorCard]] بس: الاسم متغير، ومحطوط في مكانه في التلات أماكن.
 
-~~~react 230 بـ React: دوس «غيّر الدكتور» main.tsx
+~~~react 230 بـ React: دوس «غيّر الدكتور» main.jsx
 import { createRoot } from 'react-dom/client';
 import './card.css';
 
@@ -1093,39 +1079,37 @@ function DoctorCard() {
   return (
     <div className="card">
       <h2>{name}</h2>
-      <p>أقرب ميعاد مع {name} بكرة ٥ مساءً</p>
+      <p>أقرب ميعاد مع {name} بكرة 5 مساءً</p>
       <button>احجز مع {name}</button>
       <p><button onClick={change}>غيّر الدكتور</button></p>
     </div>
   );
 }
 
-// التلات سطور دول «توصيلة» مؤقتة عشان التجربة، مش اللي هتكتبه في شغلك
-const root = createRoot(document.getElementById('root')!);
+// السطور دي بتقول لـ React ترسم فين وإمتى. متشغلش بالك بيها دلوقتي
+const root = createRoot(document.getElementById('root'));
 function draw() { root.render(<DoctorCard />); }
 function change() { name = 'د. كريم'; draw(); }
 
 draw();
 //// card.css
-.card { border: 1px solid #0b7a6f; border-radius: 12px; padding: 14px; max-width: 320px; }
+.card { font-family: system-ui, sans-serif; border: 1px solid #0b7a6f; border-radius: 12px; padding: 14px; max-width: 320px; }
 .card h2 { margin: 0 0 6px; font-size: 20px; }
+.card button { font: inherit; background: #e7f2f0; border: 1px solid #0b7a6f; border-radius: 8px; padding: 6px 12px; }
 ~~~
 
 | | JavaScript عادي | React |
 |---|---|---|
-| الاسم مكتوب كام مرة في وصف الشاشة؟ | ٣ | ٣ |
 | سطور تعديل الـ DOM اللي كتبتها بإيدك | ٣ | ٠ |
 | لو زوّدت مكان رابع فيه الاسم | تزوّد سطر في [[show]]، ولو نسيته الشاشة تكذب | تكتب [[{name}]] في مكانه وخلاص |
 
-في الأول بتكتب **خطوات** («هات العنصر ده وغيّر نصه»). وفي React بتكتب **وصف** («العنوان فيه الاسم»)، ولما قلنا لها ترسم تاني هي اللي قارنت وعدّلت الأماكن اللي اتغيرت.
-
-> [[createRoot]] و [[root.render]] هما اللي بيقولوا لـ React ترسم فين، وشرحهم في درس «createRoot». وفي الشغل مش هتنادي [[draw]] بإيدك: لما الداتا تبقى state، React بترسم لوحدها (درس «useState»).
+في الأول بتكتب **خطوات** («هات العنصر ده وغيّر نصه»). وفي React بتكتب **وصف** («العنوان فيه الاسم»)، ولما طلبنا منها ترسم تاني هي اللي قارنت وعدّلت الأماكن اللي اتغيرت.
 
 ---
 
 ## ١. الـ component: حتة من الشاشة ليها اسم
 
-HTML بيديك عناصر جاهزة: [[<h1>]] و [[<button>]] و [[<article>]]. React بتخليك تعمل عناصرك انت: [[<DoctorCard />]] و [[<SearchBar />]] و [[<Footer />]]، وكل واحد جواه الـ HTML بتاعه وشكله وسلوكه. وبعدين تركّبهم في صفحة زي ما بتركّب عناصر HTML:
+HTML بيديك عناصر جاهزة: [[<h1>]] و [[<button>]] و [[<article>]]. React بتخليك تعمل عناصرك انت، وكل واحد جواه الـ HTML بتاعه وشكله وسلوكه. وبعدين تركّبهم في صفحة زي ما بتركّب عناصر HTML:
 
 ~~~jsx شكل صفحة كاملة (وصف، مش كود هنشغّله)
 <PageLayout>
@@ -1137,15 +1121,15 @@ HTML بيديك عناصر جاهزة: [[<h1>]] و [[<button>]] و [[<article>]]
 </PageLayout>
 ~~~
 
-كل component بتكتبه مرة، وتستخدمه في أي صفحة وأي عدد مرات. ومفيش سحر تحت: في الآخر كلهم بيطلّعوا نفس عناصر HTML اللي تعرفها.
+كل component بتكتبه مرة، وتستخدمه في أي صفحة وأي عدد مرات.
 
 ---
 
-## ٢. تعرّف component: [[WelcomeBanner]] سطر سطر
+## ٢. تعرّف component
 
-ده المثال اللي فوق شغال. عدّل فيه وانت بتقرا:
+ده مثال الدرس شغال. عدّل فيه وانت بتقرا:
 
-~~~react 170 App.tsx
+~~~react 170 App.jsx
 // component: دالة اسمها بحرف كبير بترجّع JSX
 function WelcomeBanner() {
   const userName = "عبد الرحمن";
@@ -1163,68 +1147,33 @@ export default function App() {
 }
 ~~~
 
-### [[function WelcomeBanner()]]
+[[WelcomeBanner]] دالة JavaScript عادية، وفيها حاجتين بس تبع React: **اسمها بيبدأ بحرف كبير**، و**بترجّع JSX**.
 
-دالة JavaScript عادية جدًا، مفيش فيها أي حاجة خاصة بـ React غير حاجتين:
-
-- **اسمها بيبدأ بحرف كبير** ([[W]]). ده مش ذوق، ده اللي بيخلي React تعرف إنها component مش عنصر HTML (هنجرّب ده تحت).
-- **بترجّع JSX**: وصف لحتة من الشاشة.
-
-القوسين [[()]] فاضيين لأن الـ component ده مش بياخد مدخلات. لما يبقى ليه مدخلات اسمها props (درس «props»).
-
-### [[const userName = "عبد الرحمن";]]
-
-متغير عادي جوه الدالة. أي JavaScript ينفع يتكتب هنا قبل الـ [[return]]: حسابات، أو شروط، أو نداء دوال.
-
-### [[return <h1>أهلًا يا {userName}!</h1>;]]
-
-ده أهم سطر. اللي بعد [[return]] **مش string** (مفيش علامات تنصيص)، ده JSX: كلام شكله HTML جوه ملف JavaScript.
-
-| الحتة | معناها |
-|---|---|
-| [[<h1>]] ... [[</h1>]] | عنصر HTML عادي: عنوان كبير |
-| [[أهلًا يا ]] | نص ثابت بيتكتب زي ما هو |
-| [[{userName}]] | الأقواس المعقوفة معناها «هنا قيمة JavaScript»، فبيتحط مكانها «عبد الرحمن» |
-| [[!]] | نص ثابت تاني |
+اللي بعد [[return]] مش string (مفيش علامات تنصيص). ده **JSX**: كلام شكله HTML جوه ملف JavaScript. و [[{userName}]] معناها «هنا قيمة JavaScript»، فبيتحط مكانها «عبد الرحمن». وأي JavaScript تاني (حساب، أو شرط) مكانه قبل الـ [[return]].
 
 ---
 
-## ٣. تستخدم component: [[App]]
+## ٣. تستخدمه
 
-~~~jsx src/App.tsx
-export default function App() {
-  return (
-    <main>
-      <WelcomeBanner />
-      <WelcomeBanner />
-    </main>
-  );
-}
-~~~
+[[<WelcomeBanner />]] معناها «نادي الـ component ده وحط اللي بيرجّعه هنا». و [[/>]] قفلة الـ tag، لأن مفيش محتوى جواه. كل واحدة نسخة لوحدها: React بتنادي الدالة مرتين.
 
-- [[export default]]: كلام JavaScript مش React. [[export]] يعني «طلّع الدالة دي برا الملف»، و [[default]] يعني «دي الحاجة الأساسية فيه»، فاللي بيستوردها يكتب [[import App from './App']]. (التفاصيل والنوع التاني في درس «ملفات الـ components».)
-- [[return (]]: الـ JSX هنا كذا سطر، فبيتحط بين قوسين. من غيرهم، لو كتبت [[return]] لوحدها في سطر، JavaScript بيحط [[;]] لوحده بعدها، والسطور اللي تحت بتتساب والدالة ترجّع [[undefined]].
-- [[<main>]]: حرف صغير، يعني عنصر HTML حقيقي. شغلته يلم اللي جواه، لأن الـ [[return]] بيرجّع حاجة واحدة.
-- [[<WelcomeBanner />]]: حرف كبير، يعني «نادي الـ component اللي اسمه كده وحط اللي بيرجّعه هنا». و [[/>]] معناها إن الـ tag قافل نفسه، لأن ملوش محتوى بين فتحة وقفلة.
-- السطر المكرر: كل [[<WelcomeBanner />]] نسخة مستقلة. React بتنادي الدالة مرة لكل واحدة.
-
-[[App]] هنا اسمه **الأب** (parent)، وكل [[WelcomeBanner]] **ابن** (child). هتشوف الكلمتين دول في كل الكورس.
+- [[App]] هنا اسمه **الأب** (parent)، وكل [[WelcomeBanner]] **ابن** (child).
+- [[<main>]] بيلم الاتنين، لأن الـ [[return]] بترجّع حاجة واحدة.
+- الـ JSX كذا سطر، فاتحط بين قوسين. من غيرهم، لو [[return]] لوحدها في السطر، JavaScript بيحط [[;]] بعدها، والدالة ترجّع [[undefined]] ومحدش يقولك.
 
 ### المتصفح شايف إيه؟
 
-ده الـ HTML اللي React حطته في الصفحة (من Chrome 159):
-
-~~~text الناتج
+~~~text الـ HTML اللي React حطته (Chrome 159)
 <main><h1>أهلًا يا عبد الرحمن!</h1><h1>أهلًا يا عبد الرحمن!</h1></main>
 ~~~
 
-[[WelcomeBanner]] نفسه مش موجود. الـ component اختفى وفضل اللي رجّعه بس. المتصفح عمره ما سمع عن [[WelcomeBanner]].
+الـ component نفسه مش موجود، واللي رجّعه بس هو اللي وصل. المتصفح عمره ما سمع عن [[WelcomeBanner]].
 
 ---
 
 ## ٤. JSX بيتحوّل لإيه؟
 
-المتصفح مبيفهمش JSX. أداة الـ build بتحوّله لـ JavaScript عادي قبل ما تبعته. ده نفس المثال بعد التحويل (طلّعناه بـ TypeScript بإعداد [[jsx: "react-jsx"]]، نفس إعداد قالب Vite، ورجّعنا أكواد الحروف العربي عربي عشان تتقري):
+المتصفح مبيفهمش JSX. فيه أداة بتحوّله لـ JavaScript عادي قبل ما يوصله (اسمها أداة build، وهتسطّبها الدرس الجاي). ده المثال بعد التحويل، ورجّعنا الحروف العربي عربي عشان تتقري:
 
 ~~~text الناتج بعد التحويل
 import { jsxs as _jsxs, jsx as _jsx } from "react/jsx-runtime";
@@ -1237,16 +1186,16 @@ export default function App() {
 }
 ~~~
 
-- [[<h1>]] بقت [[_jsxs("h1", ...)]]: **string** فيه اسم العنصر.
-- [[<WelcomeBanner />]] بقت [[_jsx(WelcomeBanner, {})]]: **الدالة نفسها** من غير علامات تنصيص.
+- [[<h1>]] بقت [[_jsxs("h1", ...)]]: **نص** فيه اسم العنصر.
+- [[<WelcomeBanner />]] بقت [[_jsx(WelcomeBanner, {})]]: **الدالة نفسها**، من غير علامات تنصيص.
 
-ده بالظبط سبب الحرف الكبير: الصغير بيتحوّل لاسم عنصر HTML، والكبير بيتحوّل لمتغير بيتدوّر عليه في الكود. والدوال [[jsx]] و [[jsxs]] بيرجّعوا objects بتوصف الشاشة، و React بتعمل منها عناصر DOM.
+ده سبب الحرف الكبير: الصغير بيتحوّل لاسم عنصر HTML، والكبير لمتغير بيتدوّر عليه في الكود. والدالتين [[jsx]] و [[jsxs]] بيرجّعوا objects بتوصف الشاشة، و React بتعمل منها عناصر.
 
 ---
 
 ## ٥. اكتب الاسم بحرف صغير وشوف
 
-**توقّع الأول:** الصندوق ده فيه نفس الـ component مرتين، مرة باسم صحيح ومرة بحرف صغير. كام كارت هيظهر؟
+**توقّع الأول:** نفس الـ component مرتين، مرة باسمه الصح ومرة بحرف صغير. كام عنوان هيظهر؟
 
 ~~~react 130 App.jsx
 function WelcomeBanner() {
@@ -1263,34 +1212,24 @@ export default function App() {
 }
 ~~~
 
-واحد بس، والـ Console تحته بيقول ليه. ده اللي في الصفحة وده الكلام:
-
-~~~text الـ DOM (Chrome 159)
-<main><h2>أهلًا يا عبد الرحمن!</h2><welcomebanner></welcomebanner></main>
-~~~
+واحد بس، والـ Console تحته بيقول ليه:
 
 ~~~text الـ Console
 <welcomeBanner /> is using incorrect casing. Use PascalCase for React components, or lowercase for HTML elements.
 The tag <welcomeBanner> is unrecognized in this browser. If you meant to render a React component, start its name with an uppercase letter.
 ~~~
 
-React اعتبرته عنصر HTML اسمه [[welcomebanner]]، والمتصفح عمله عنصر فاضي مبيظهرش حاجة. و [[PascalCase]] يعني كل كلمة في الاسم أولها حرف كبير. وفي مشروع TypeScript، المحرر و [[npm run build]] بيرفضوه قبل ما تفتح الصفحة:
-
-~~~text tsc
-error TS2339: Property 'welcomeBanner' does not exist on type 'JSX.IntrinsicElements'.
-~~~
-
-[[IntrinsicElements]] هي لستة عناصر HTML اللي TypeScript يعرفها، والاسم ده مش فيها.
+React اعتبرته عنصر HTML، والمتصفح عمل [[<welcomebanner></welcomebanner>]] فاضي مبيظهرش حاجة. و [[PascalCase]] يعني كل كلمة في الاسم أولها حرف كبير.
 
 ---
 
 ## ٦. كذا component في ملف واحد، بس مش جوه بعض
 
-ينفع تحط كذا component في نفس الملف، زي [[WelcomeBanner]] و [[App]] فوق. ده مريح لما يبقوا صغيرين أو تبع بعض، ولما الملف يزحم بتنقل الواحد لملفه (درس «ملفات الـ components»). اللي **ممنوع** إنك تكتب تعريف component **جوه** component تاني.
+[[WelcomeBanner]] و [[App]] فوق في نفس الملف، وده عادي. اللي **ممنوع** إنك تكتب تعريف component **جوه** component تاني.
 
-جرّب بنفسك: الصندوق بيرسم [[App]] من جديد كل ٣ ثواني. اكتب كلمتين في الخانة الأولى واستنى، وبعدين اكتب في التانية واستنى.
+الصندوق ده بيرسم [[App]] من جديد كل ٣ ثواني. اكتب كلمتين في كل خانة واستنى:
 
-~~~react 230 اكتب في الخانتين واستنى main.tsx
+~~~react 230 اكتب في الخانتين واستنى main.jsx
 import { createRoot } from 'react-dom/client';
 
 // صح: متعرّف برّه
@@ -1315,26 +1254,26 @@ function App() {
   );
 }
 
-const root = createRoot(document.getElementById('root')!);
+const root = createRoot(document.getElementById('root'));
 function draw() { root.render(<App />); }
 draw();
-setInterval(() => { seconds += 3; draw(); }, 3000);   // كل ٣ ثواني ارسم App تاني
+setInterval(() => { seconds += 3; draw(); }, 3000);   // كل 3 ثواني ارسم App تاني
 ~~~
 
 الخانة الأولى كلامها فاضل. التانية بتفضى كل ٣ ثواني، ولو كنت بتكتب فيها المؤشر بيخرج منها.
 
-**ليه؟** كل مرة [[App]] بتتنادى، سطر [[function NoteInside()]] بيعمل **دالة جديدة**. و React بتعرف الـ component من الدالة نفسها، فبتقول «ده component غير اللي كان هنا»، وترمي القديم بالـ [[<input>]] اللي فيه، وتعمل واحد جديد فاضي. أما [[NoteOutside]] فدالة واحدة اتعملت مرة، فـ React عارفة إنه هو هو.
+**ليه؟** كل مرة [[App]] بتتنادى، سطر [[function NoteInside()]] بيعمل **دالة جديدة**. و React بتعرف الـ component من الدالة نفسها، فبتقول «ده غير اللي كان هنا»، وترمي القديم بالـ [[<input>]] اللي فيه وتعمل واحد فاضي. [[NoteOutside]] دالة واحدة اتعملت مرة، فـ React عارفة إنه هو هو.
 
-ومن غير state ولا خانات الغلطة مبتبانش، فمتستناش تشوفها: الـ linter بيمسكها لوحده (درس «VS Code و ESLint و DevTools»). ولو الابن محتاج داتا من الأب، ابعتها له props بدل ما تعرّفه جواه.
+ومن غير خانة الغلطة مبتبانش، فمتستناش تشوفها: عرّف كل component على أول السطر في الملف.
 
 ---
 
 ## ٧. components من أول الصفحة لآخرها
 
-- **الـ root component:** أي تطبيق React بيبدأ من component واحد في الأول، غالبًا [[App]]، وكل الباقي جواه. أدوات زي Vite بتعمله لك مع المشروع.
-- **مش للحاجات المتكررة بس.** الزرار component، والـ sidebar component، والصفحة كلها component، حتى لو بتتستخدم مرة واحدة. الفايدة تنظيم الكود مش إعادة الاستخدام بس.
-- **الـ frameworks بتزوّد خطوة.** في المشروع اللي هتعمله الدرس الجاي، الـ HTML اللي بيوصل فاضي و React بتملاه بعد ما الـ JavaScript يتحمّل. framework زي Next.js بيعمل الـ HTML من الـ components قبل كده، فالكلام بيبان قبل ما الـ JavaScript يوصل (درس «SSR و hydration»).
-- **ومش لازم الموقع كله.** مواقع كتير بتستخدم React في حتت من صفحة HTML موجودة، وساعتها فيه كذا root component بدل واحد (درس «createRoot»).
+- **الـ root component:** أي تطبيق React بيبدأ من component واحد، غالبًا [[App]]، وكل الباقي جواه.
+- **مش للحاجات المتكررة بس.** الزرار component، والقايمة الجانبية component، والصفحة كلها component، حتى لو بتتستخدم مرة واحدة.
+- **الـ frameworks بتزوّد خطوة.** في المشروع اللي هتعمله، الـ HTML بيوصل فاضي و React بتملاه بعد ما الـ JavaScript يتحمّل. framework زي Next.js بيعمل الـ HTML من الـ components قبل كده، فالكلام بيبان بدري.
+- **ومش لازم الموقع كله.** مواقع كتير بتستخدم React في حتت من صفحة HTML موجودة، وساعتها فيه كذا root component بدل واحد. هتعملها بإيدك في درس «createRoot».
 
 ---
 
@@ -1343,27 +1282,25 @@ setInterval(() => { seconds += 3; draw(); }, 3000);   // كل ٣ ثواني ار
 | الحاجة | معناها |
 |---|---|
 | component | دالة اسمها بحرف كبير بترجّع JSX |
-| [[<h1>...</h1>]] في [[return]] | JSX، مش string. بيتحوّل لنداء [[jsx("h1", ...)]] |
 | [[{userName}]] | حط قيمة JavaScript هنا |
-| [[<WelcomeBanner />]] | استخدم component، و [[/>]] قفلة الـ tag |
-| حرف صغير | عنصر HTML. حرف كبير: component |
-| تعريف component | برّه أي component تاني، على أول السطر في الملف |`,
+| [[<WelcomeBanner />]] | استخدم الـ component. بحرف صغير يبقى عنصر HTML |
+| تعريف component | برّه أي component تاني |`,
           lines: [
-            R`بيعرّف component اسمه [[WelcomeBanner]]: دالة JavaScript عادية بترجّع شكل حتة من الشاشة. اسمه لازم يبدأ بحرف كبير، لأن React بتعتبر أي tag بحرف صغير عنصر HTML، فـ [[<welcomeBanner />]] هيترسم tag غريب فاضي بدل ما الدالة تتنادى.`,
-            R`متغير عادي جوه الدالة، بيتعمل من جديد كل مرة React تنادي الـ component. أي JavaScript ينفع يتكتب هنا قبل الـ [[return]]: حسابات، شروط، تجهيز بيانات.`,
-            R`الـ component بيرجّع JSX: شكل شبه HTML مكتوب جوه JavaScript. الأقواس [[{userName}]] معناها «حط قيمة المتغير هنا»، فيظهر «أهلًا يا عبد الرحمن!». من غير الأقواس هتظهر كلمة userName نفسها كنص.`,
-            R`قفلة دالة [[WelcomeBanner]].`,
-            R`[[App]] هو الـ component الأساسي (الجذر) اللي ملف [[main.tsx]] بيرسمه في الصفحة، وكل الباقي بيتحط جواه. [[export default]] بتخلي ملف تاني يعمله import من غير أقواس: [[import App from './App']].`,
-            R`القوس بعد [[return]] عشان الـ JSX أكتر من سطر. من غيره، لو الـ JSX بدأ في السطر اللي بعد [[return]]، JavaScript هتحط [[;]] لوحدها بعد [[return]] والدالة هترجّع [[undefined]] ومش هيظهر حاجة.`,
-            R`عنصر HTML عادي (حرف صغير، فـ React بترسمه [[<main>]] في الـ DOM زي ما هو). الـ component بيرجّع حاجة واحدة من بره، فـ [[main]] شايل الاتنين اللي جواه.`,
-            R`هنا بنستخدم الـ component كأنه tag: React بتنادي دالة [[WelcomeBanner]] وتحط اللي رجّعته مكانه. الـ [[/>]] معناها إن الـ tag قافل نفسه لأن مفيش حاجة جواه، و JSX بتشترط إن كل tag يتقفل.`,
-            R`نفس الـ component مرة تانية: React بتناديه تاني وتعمل نسخة مستقلة. ده معنى إعادة الاستخدام: تكتب مرة وتستخدم في أي مكان.`,
-            R`قفلة الـ [[main]]: كل اللي بين الفتحة والقفلة بقى جواه.`,
-            R`قفلة قوس الـ JSX اللي اتفتح بعد [[return]]، والـ [[;]] بتنهي جملة الـ return.`,
-            R`قفلة دالة [[App]].`
+            R`تعريف الـ component: دالة عادية، واسمها بحرف كبير.`,
+            R`متغير عادي جوه الدالة، قبل الـ [[return]].`,
+            R`الـ JSX اللي هيظهر، و [[{userName}]] بيتحط مكانها الاسم.`,
+            R`قفلة [[WelcomeBanner]].`,
+            R`الـ component الأساسي. [[export default]] بتطلّعه من الملف عشان ملف تاني يستخدمه.`,
+            R`القوس عشان الـ JSX الجاي على كذا سطر.`,
+            R`عنصر HTML عادي، بيلم اللي جواه.`,
+            R`أول استخدام للـ component، ومقفول في نفسه بـ [[/>]].`,
+            R`نسخة تانية مستقلة من نفس الـ component.`,
+            R`قفلة [[<main>]].`,
+            R`قفلة قوس الـ [[return]].`,
+            R`قفلة [[App]].`
           ],
           practice: [
-            { lvl: "سريع", t: R`**اقرا وتوقّع:** الصفحة دي فيها كام [[<li>]]، وكام مرة دالة [[Slot]] بتتنادى؟ اكتب الرقمين، وبعدين شغّلها. (من قسم ٣ في الشرح)
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** الصفحة دي فيها كام [[<li>]]، وكام مرة دالة [[Slot]] بتتنادى؟ اكتب الرقمين، وبعدين شغّلها. (من قسم ٣)
 
 ~~~jsx
 function Slot() {
@@ -1404,11 +1341,10 @@ Slot
 ~~~
 
 - الترتيب بيقولك React ماشية إزاي: بتنادي [[Day]] الأولى، وبعدها اللي جواها، وبعدين اللي بعدها.
-- **الغلطة الشائعة:** تعدّ [[<Slot />]] المكتوبة في الكود (٣) بدل اللي بتترسم (٥).
-- في مشروعك هتشوف كل سطر مرتين، لأن [[main.tsx]] في قالب Vite فيه [[<StrictMode>]]: فحص للتطوير بس بينادي كل component مرتين (درس «pure components»).` },
-            { lvl: "سريع", t: R`**ابني:** اكتب component اسمه [[EmptyDay]] بيرجّع [[<p>]] فيها «مفيش مواعيد النهارده»، واستخدمه جوه [[App]] **تلات مرات**: يوم الحد والاتنين والتلات. (من قسم ٢ و ٣)`,
+- **الغلطة الشائعة:** تعدّ [[<Slot />]] المكتوبة في الكود (٣) بدل اللي بتترسم (٥).` },
+            { lvl: "سريع", t: R`**ابني:** اكتب component اسمه [[EmptyDay]] بيرجّع [[<p>]] فيها «مفيش مواعيد النهارده»، واستخدمه جوه [[App]] **تلات مرات**: تحت الحد والاتنين والتلات. (من قسم ٢ و ٣)`,
               done: R`الشروط كلها ✓، والجملة مكتوبة في الكود مرة واحدة بس.`,
-              work: { react: true, h: 220, file: "App.tsx",
+              work: { react: true, h: 220, file: "App.jsx",
                 start: R`export default function App() {
   return (
     <main>
@@ -1420,11 +1356,48 @@ Slot
 }`,
                 checks: [
                   { say: R`فيه component اسمه [[EmptyDay]] واترسم ٣ مرات`, run: R`return renders('EmptyDay') === 3` },
-                  { say: R`الجملة ظاهرة ٣ مرات`, run: R`return $$('main p').filter(p => p.textContent.includes('مفيش مواعيد')).length === 3` },
-                  { say: R`وكل واحدة تحت عنوان اليوم بتاعها`, run: R`return $$('h3').length === 3 && $$('h3').every(h => h.nextElementSibling && h.nextElementSibling.tagName === 'P')` },
-                  { say: R`الـ Console من غير أحمر`, run: R`return logs('error').length === 0` }
-                ] },
-              sol: R`~~~react 220 App.tsx
+                  { say: R`الجملة ظاهرة تحت كل يوم`, run: R`return $$('h3').length === 3 && $$('h3').every(h => h.nextElementSibling && h.nextElementSibling.tagName === 'P' && h.nextElementSibling.textContent.includes('مفيش مواعيد'))` },
+                  { say: R`الجملة جاية من [[EmptyDay]]، مش مكتوبة في [[App]]`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : [x]); return !all(A({})).some(x => typeof x === 'string' && x.includes('مفيش مواعيد'))` },
+                  { say: R`[[EmptyDay]] متعرّف برّه [[App]]`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const mine = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...mine(x.props.children)] : []).filter(t => typeof t === 'function'); const a = mine(A({})), b = mine(A({})); return a.length > 0 && a.every((t, i) => t === b[i])` }
+                ],
+                bad: [
+                  { why: "EmptyDay فاضي والجملة منسوخة ٣ مرات في App", code: R`function EmptyDay() { return null; }
+export default function App() {
+  return (
+    <main>
+      <h3>الحد</h3><p>مفيش مواعيد النهارده</p><EmptyDay />
+      <h3>الاتنين</h3><p>مفيش مواعيد النهارده</p><EmptyDay />
+      <h3>التلات</h3><p>مفيش مواعيد النهارده</p><EmptyDay />
+    </main>
+  );
+}` },
+                  { why: "EmptyDay متعرّف جوه App", code: R`export default function App() {
+  function EmptyDay() { return <p>مفيش مواعيد النهارده</p>; }
+  return (
+    <main>
+      <h3>الحد</h3><EmptyDay />
+      <h3>الاتنين</h3><EmptyDay />
+      <h3>التلات</h3><EmptyDay />
+    </main>
+  );
+}` },
+                  { why: "اسمه بحرف صغير", code: R`function emptyDay() { return <p>مفيش مواعيد النهارده</p>; }
+export default function App() {
+  return (
+    <main>
+      <h3>الحد</h3><emptyDay />
+      <h3>الاتنين</h3><emptyDay />
+      <h3>التلات</h3><emptyDay />
+    </main>
+  );
+}` }
+                ],
+                also: [R`const EmptyDay = () => <p>مفيش مواعيد النهارده.</p>;
+
+const App = () => <main><h3>الحد</h3><EmptyDay></EmptyDay><h3>الاتنين</h3><EmptyDay /><h3>التلات</h3><EmptyDay /></main>;
+
+export default App;`] },
+              sol: R`~~~react 220 App.jsx
 function EmptyDay() {
   return <p>مفيش مواعيد النهارده</p>;
 }
@@ -1443,8 +1416,8 @@ export default function App() {
 }
 ~~~
 
-- [[EmptyDay]] متعرّف **برّه** [[App]]، والجملة مكتوبة فيه مرة واحدة. عايز تغيّرها لـ «اليوم فاضي»؟ سطر واحد والتلات أيام يتغيروا.
-- **الغلطة الشائعة:** تنسخ [[<p>]] تلات مرات. الشكل واحد، بس الشرط الأول بيقع لأن مفيش component. ولو كتبته [[<emptyDay />]] مش هيظهر حاجة (قسم ٥).` },
+- الجملة مكتوبة مرة واحدة. عايز تغيّرها لـ «اليوم فاضي»؟ سطر واحد والتلات أيام يتغيروا.
+- **الغلطة الشائعة:** تنسخ [[<p>]] تلات مرات. الشكل واحد، بس أي تعديل بقى في ٣ أماكن، زي [[show]] في أول الدرس.` },
             { lvl: "تطبيق", t: R`**صلّح الكود البايظ:** زرار الحجز مش ظاهر، ومفيش غير العنوان. فيه غلطتين: واحدة هتلاقيها في الـ Console، والتانية JavaScript ساكت عليها. (من قسم ٣ و ٥)`,
               done: R`الزرار ظاهر في الصفحة، والـ Console فاضي.`,
               work: { react: true, h: 160, file: "App.jsx",
@@ -1463,10 +1436,31 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`زرار «احجز دورك» ظاهر`, run: R`return $$('main button').some(b => b.textContent.trim() === 'احجز دورك')` },
-                  { say: R`الزرار جاي من component اسمه [[BookButton]]`, run: R`return renders('BookButton') === 1` },
-                  { say: R`مفيش [[<bookbutton>]] في الصفحة`, run: R`return !$('bookbutton')` },
-                  { say: R`الـ Console من غير أحمر`, run: R`return logs('error').length === 0` }
-                ] },
+                  { say: R`والزرار جاي من component اسمه [[BookButton]]، مش مكتوب في [[App]]`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...all(x.props.children)] : []); return renders('BookButton') === 1 && !all(A({})).includes('button')` },
+                  { say: R`الـ Console من غير أحمر`, run: R`return !!$('h2') && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "الحرف اتصلّح و return لسه لوحدها", code: R`function BookButton() {
+  return
+    <button>احجز دورك</button>;
+}
+export default function App() {
+  return <main><h2>عيادة النخيل</h2><BookButton /></main>;
+}` },
+                  { why: "الزرار اتنقل لـ App و BookButton بقى فاضي", code: R`function BookButton() { return null; }
+export default function App() {
+  return <main><h2>عيادة النخيل</h2><button>احجز دورك</button><BookButton /></main>;
+}` }
+                ],
+                also: [R`const BookButton = () => {
+  return (
+    <button type="button">احجز دورك</button>
+  );
+};
+
+export default function App() {
+  return <main><h2>عيادة النخيل</h2><BookButton></BookButton></main>;
+}`] },
               sol: R`~~~react 160 App.jsx
 function BookButton() {
   return <button>احجز دورك</button>;
@@ -1482,8 +1476,8 @@ export default function App() {
 }
 ~~~
 
-- **الأولى: الحرف الصغير.** [[<bookButton />]] بقى عنصر HTML فاضي، والـ Console قالها: [[start its name with an uppercase letter]]. لازم تتغيّر في التعريف وفي الاستخدام.
-- **التانية: [[return]] لوحدها في سطر.** JavaScript بيحط [[;]] بعدها، فالدالة بترجّع [[undefined]]، و React بترسم للـ [[undefined]] ولا حاجة ومن غير أي رسالة. دي كانت مستخبية ورا الأولى: لو صلّحت الحرف بس، الزرار برضه مش هيظهر. الحل إن الـ JSX يبدأ في نفس سطر [[return]]، أو [[return (]] وبعدها السطور.` },
+- **الأولى: الحرف الصغير.** بقى عنصر HTML فاضي، والـ Console قالها: [[start its name with an uppercase letter]]. لازم تتغيّر في التعريف وفي الاستخدام.
+- **التانية: [[return]] لوحدها في سطر.** دي كانت مستخبية ورا الأولى: لو صلّحت الحرف بس، الزرار برضه مش هيظهر، ومن غير أي رسالة. خلّي الـ JSX يبدأ في نفس سطر [[return]]، أو [[return (]] وبعدها السطور.` },
             { lvl: "تطبيق", t: R`**صلّح:** خانة «ملاحظات للدكتور» بتفضى لوحدها كل ثانية وانت بتكتب، مع إن محدش لمسها. شغّلها واكتب، ولاقي السبب وصلّحه من غير ما تلمس آخر ٣ سطور. (من قسم ٦)`,
               done: R`تكتب في الخانة وتستنى، والكلام بيفضل والعدّاد بيكمّل.`,
               work: { react: true, h: 170, file: "main.jsx",
@@ -1508,10 +1502,37 @@ root.render(<App />);
 setInterval(() => { waiting += 1; root.render(<App />); }, 1000);`,
                 checks: [
                   { say: R`الكلام اللي في الخانة فاضل بعد رسمة تانية`, run: R`await type('input', 'حساسية بنسلين'); await wait(1300); return !!$('input') && $('input').value === 'حساسية بنسلين'` },
-                  { say: R`الخانة هي نفس العنصر، مش واحد جديد`, run: R`const a = $('input'); await wait(1300); return !!a && a === $('input')` },
                   { say: R`العدّاد لسه بيزيد`, run: R`const a = text('#wait'); await wait(1300); return text('#wait') !== a` },
                   { say: R`لسه فيه component اسمه [[NotesBox]]`, run: R`return renders('NotesBox') === 1` }
-                ] },
+                ],
+                bad: [
+                  { why: "اتنادت كدالة بدل ما تبقى component", code: R`import { createRoot } from 'react-dom/client';
+let waiting = 0;
+function App() {
+  function NotesBox() { return <p>ملاحظات للدكتور: <input /></p>; }
+  return <main><p id="wait">مستني من {waiting} ثانية</p>{NotesBox()}</main>;
+}
+const root = createRoot(document.getElementById('root'));
+root.render(<App />);
+setInterval(() => { waiting += 1; root.render(<App />); }, 1000);` },
+                  { why: "العدّاد وقف بدل ما السبب يتصلّح", code: R`import { createRoot } from 'react-dom/client';
+let waiting = 0;
+function App() {
+  function NotesBox() { return <p>ملاحظات للدكتور: <input /></p>; }
+  return <main><p id="wait">مستني من {waiting} ثانية</p><NotesBox /></main>;
+}
+const root = createRoot(document.getElementById('root'));
+root.render(<App />);` }
+                ],
+                also: [R`import { createRoot } from 'react-dom/client';
+
+const NotesBox = () => <p>ملاحظات للدكتور: <input /></p>;
+let waiting = 0;
+const App = () => <main><p id="wait">مستني من {waiting} ثانية</p><NotesBox /></main>;
+
+const root = createRoot(document.getElementById('root'));
+root.render(<App />);
+setInterval(() => { waiting += 1; root.render(<App />); }, 1000);`] },
               sol: R`~~~react 170 main.jsx
 import { createRoot } from 'react-dom/client';
 
@@ -1535,12 +1556,11 @@ root.render(<App />);
 setInterval(() => { waiting += 1; root.render(<App />); }, 1000);
 ~~~
 
-- التعريف اتنقل برّه [[App]]. دلوقتي [[NotesBox]] دالة واحدة طول عمر الصفحة، فـ React بتلاقي نفس الـ component في نفس المكان وتسيب الـ [[<input>]] في حاله.
-- الشرط التاني بيمسك الـ [[<input>]] قبل الرسمة وبعدها ويقارنهم: في الكود البايظ كانوا عنصرين مختلفين.
-- **حل بيخبّي المشكلة:** تشيل [[NotesBox]] وتكتب الـ [[<p>]] جوه [[App]] على طول. الكلام هيفضل، بس خسرت الـ component. لو محتاجه في مكانين هترجع لنفس الغلطة، وعشان كده فيه شرط عليه.` },
+- التعريف اتنقل برّه [[App]]. بقى دالة واحدة طول عمر الصفحة، فـ React بتلاقي نفس الـ component في نفس المكان وتسيب الـ [[<input>]] في حاله.
+- **حل بيخبّي المشكلة:** تشيل [[NotesBox]] وتكتب الـ [[<p>]] جوه [[App]] على طول. الكلام هيفضل، بس خسرت الـ component، ولو احتجته في مكانين هترجع لنفس الغلطة.` },
             { lvl: "تطبيق", t: R`**refactor:** الصفحة شغالة بس كلها في دالة واحدة. قسّمها من غير ما الشكل يتغيّر: [[PageHeader]] فيه العنوان، و [[ClinicCard]] فيه الكارت (مستخدم مرتين)، و [[PageFooter]] فيه آخر سطر. (من قسم ٦ و ٧)`,
               done: R`[[App]] بقى ٤ سطور بتتقري زي فهرس، والصفحة زي ما هي بالظبط.`,
-              work: { react: true, h: 260, file: "App.tsx",
+              work: { react: true, h: 260, file: "App.jsx",
                 start: R`export default function App() {
   return (
     <main>
@@ -1553,11 +1573,37 @@ setInterval(() => { waiting += 1; root.render(<App />); }, 1000);
 }`,
                 checks: [
                   { say: R`[[PageHeader]] و [[PageFooter]] اترسموا مرة، و [[ClinicCard]] مرتين`, run: R`return renders('PageHeader') === 1 && renders('PageFooter') === 1 && renders('ClinicCard') === 2` },
-                  { say: R`الصفحة نفس العناصر بنفس الترتيب`, run: R`return [...$('main').children].map(e => e.tagName).join() === 'HEADER,SECTION,SECTION,FOOTER'` },
-                  { say: R`التعريفات برّه [[App]] مش جواها`, run: R`const m = src.match(/function App\([^]*?\n\}/); return !!m && !/function (?!App)[A-Z]|const [A-Z]\w* =/.test(m[0])` },
-                  { say: R`ونفس الكلام`, run: R`return text('main').replace(/\s+/g, '') === 'دورك احجز وانت في البيت عيادة النخيل أقرب ميعاد: بكرة عيادة النخيل أقرب ميعاد: بكرة مفتوح من السبت للخميس'.replace(/\s+/g, '')` }
-                ] },
-              sol: R`~~~react 260 App.tsx
+                  { say: R`الصفحة نفس العناصر ونفس الكلام`, run: R`return [...$('main').children].map(e => e.tagName).join() === 'HEADER,SECTION,SECTION,FOOTER' && text('main').replace(/\s+/g, '') === 'دورك احجز وانت في البيت عيادة النخيل أقرب ميعاد: بكرة عيادة النخيل أقرب ميعاد: بكرة مفتوح من السبت للخميس'.replace(/\s+/g, '')` },
+                  { say: R`[[App]] مبقاش فيها [[<header>]] ولا [[<section>]] ولا [[<footer>]]`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...all(x.props.children)] : []); return !all(A({})).some(t => t === 'header' || t === 'section' || t === 'footer')` },
+                  { say: R`والتعريفات برّه [[App]]`, run: R`let n = $('#root > *'), A; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const mine = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...mine(x.props.children)] : []).filter(t => typeof t === 'function'); const a = mine(A({})), b = mine(A({})); return a.length > 0 && a.every((t, i) => t === b[i])` }
+                ],
+                bad: [
+                  { why: "components فاضية والـ HTML القديم لسه في App", code: R`function PageHeader() { return null; }
+function ClinicCard() { return null; }
+function PageFooter() { return null; }
+export default function App() {
+  return (
+    <main><PageHeader /><ClinicCard /><ClinicCard /><PageFooter />
+      <header><h2>دورك</h2><p>احجز وانت في البيت</p></header>
+      <section><h3>عيادة النخيل</h3><p>أقرب ميعاد: بكرة</p></section>
+      <section><h3>عيادة النخيل</h3><p>أقرب ميعاد: بكرة</p></section>
+      <footer>مفتوح من السبت للخميس</footer>
+    </main>
+  );
+}` },
+                  { why: "التعريفات جوه App", code: R`export default function App() {
+  let PageHeader=()=><header><h2>دورك</h2><p>احجز وانت في البيت</p></header>;
+  let ClinicCard=()=><section><h3>عيادة النخيل</h3><p>أقرب ميعاد: بكرة</p></section>;
+  let PageFooter=()=><footer>مفتوح من السبت للخميس</footer>;
+  return <main><PageHeader /><ClinicCard /><ClinicCard /><PageFooter /></main>;
+}` }
+                ],
+                also: [R`const App = () => <main><PageHeader /><ClinicCard /><ClinicCard /><PageFooter /></main>;
+const PageHeader = () => <header><h2>دورك</h2><p>احجز وانت في البيت</p></header>;
+const ClinicCard = () => <section><h3>عيادة النخيل</h3><p>أقرب ميعاد: بكرة</p></section>;
+const PageFooter = () => <footer>مفتوح من السبت للخميس</footer>;
+export default App;`] },
+              sol: R`~~~react 260 App.jsx
 function PageHeader() {
   return <header><h2>دورك</h2><p>احجز وانت في البيت</p></header>;
 }
@@ -1583,8 +1629,8 @@ export default function App() {
 ~~~
 
 - [[PageHeader]] و [[PageFooter]] مستخدمين مرة واحدة، وبرضه يستاهلوا: [[App]] بقى بيقول الصفحة فيها إيه، والتفاصيل في مكانها.
-- الـ HTML اللي طلع هو هو، لأن الـ components مبتسيبش أثر في الصفحة (قسم ٣).
-- الكارتين لسه نفس الكلام بالظبط. عشان كل واحد ياخد عيادة مختلفة محتاج تبعتله داتا: ده درس «props».` },
+- الـ HTML اللي طلع هو هو، لأن الـ components مبتسيبش أثر في الصفحة.
+- الكارتين لسه نفس الكلام. عشان كل واحد ياخد عيادة مختلفة محتاج تبعتله بيانات: ده درس «props».` },
             { lvl: "تحدي", t: R`**اشرحها:** زميلك بيقول «React بتعمل نفس اللي [[textContent]] بتعمله، يبقى ليه أتعلمها؟». رد عليه في ٣ أو ٤ جمل بمثال من شغلكم: رقم «عدد المستنيين» ظاهر في عنوان الصفحة وفي الجنب وفي زرار. (من قسم «المشكلة»)`,
               done: R`ردّك فيه الفرق بين «خطوات» و «وصف»، ومثال على الغلطة الصامتة، ومقلتش إن React أسرع.`,
               sol: R`إجابة نموذجية:
@@ -1592,17 +1638,11 @@ export default function App() {
 > الاتنين في الآخر بيعدّلوا نفس الـ DOM. الفرق مين بيفتكر. مع [[textContent]] كل مرة حد يدخل أو يخرج من الطابور لازم أكتب ٣ سطور تعديل، ولو بعد شهر زوّدنا الرقم في مكان رابع ونسينا سطره، الصفحة هتعرض رقمين مختلفين ومفيش error يقولنا. مع React بكتب الشاشة مرة واحدة كوصف: هنا الرقم، وهنا الرقم. لما الرقم يتغير React بتقارن وتعدّل الأماكن دي هي.
 
 - **ليه من غير «أسرع»؟** React بتعمل شغل زيادة (تنادي الـ components وتقارن) قبل ما تعدّل. سطر [[textContent]] واحد مكتوب صح أسرع منها. الفايدة إن الكود مبيتلخبطش لما الشاشة تكبر.
-- **وإمتى زميلك عنده حق؟** صفحة فيها رقم واحد بيتغيّر في مكان واحد: سطر JavaScript كفاية (درس «إمتى framework غلط: الحجم والصيانة والـ accessibility» في كورس JavaScript).` }
+- **وإمتى زميلك عنده حق؟** صفحة فيها رقم واحد بيتغيّر في مكان واحد: سطر JavaScript كفاية.` }
           ],
-          sol: R`على الصفحة هتلاقي سطرين بخط عنوان كبير، الاتنين: «أهلًا يا عبد الرحمن!».
+          sol: R`لما تغيّر الاسم: السطرين بيتغيروا مع بعض، لأن الاسم مكتوب مرة واحدة.
 
-لما تغيّر الاسم: السطرين بيتغيروا مع بعض، لأن الاسم مكتوب مرة واحدة.
-
-لما تمسح الأقواس: السطرين بيبقوا «أهلًا يا userName!»، الكلمة نفسها مش قيمتها.
-
-لما تغيّر الاسم لـ [[welcomeBanner]] بحرف صغير: السطرين بيختفوا، والـ Console تحت الصندوق فيه تحذير من React إن الـ tag ده مش معروف، ولو قصدك component يبدأ بحرف كبير. React اعتبره عنصر HTML مش component. رجّع الحرف الكبير.
-
-لما تعمل نفس الكلام في مشروع على جهازك (الدرس الجاي) هتلاقي حاجتين زيادة: خط أحمر في VS Code تحت الـ tag لأن TypeScript مش لاقي عنصر HTML بالاسم ده، وممكن الخط يطلع متوسّط أو بلون غريب من ملفات CSS اللي جاية مع القالب.`,
+لما تمسح الأقواس: السطرين بيبقوا «أهلًا يا userName!»، الكلمة نفسها مش قيمتها.`,
           ref: [{ t: "React: Your First Component", url: "https://react.dev/learn/your-first-component" }, { t: "React: Preserving and Resetting State (components nested in components)", url: "https://react.dev/learn/preserving-and-resetting-state#different-components-at-the-same-position-reset-state" }, { t: "React: Components and Hooks must be pure", url: "https://react.dev/reference/rules/components-and-hooks-must-be-pure" }]
         },
         {
