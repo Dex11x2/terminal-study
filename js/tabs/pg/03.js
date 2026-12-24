@@ -2626,7 +2626,7 @@ SELECT policyname, cmd, qual FROM pg_policies WHERE tablename = 'todos';`,
 
 الـ superuser وصاحب الجدول والـ service_role key بيعدّوا RLS، عشان كده service_role عمره ما يروح للـ frontend. [[pg_tables.rowsecurity]] بيوريك أنهي جداول لسه مكشوفة، و Security Advisor في لوحة Supabase بينبّهك.`,
             when: "كل جدول في public على Supabase، من أول migration. وفي Postgres عادي لو فيه multi-tenant.",
-            mistakes: "جدول جديد من SQL من غير ENABLE RLS. واختبار الـ policies من SQL editor كـ postgres فتعدّي كلها. و USING من غير WITH CHECK."
+            mistakes: "جدول جديد من SQL من غير ENABLE RLS. واختبار الـ policies من SQL editor كـ postgres فتعدّي كلها. و WITH CHECK (true) جنب USING مظبوطة: القراية محمية والكتابة مفتوحة."
           },
           teach: R`## الفكرة: الجدول نفسه بيفلتر الصفوف حسب مين بيسأل
 
@@ -2699,7 +2699,7 @@ INSERT صف باسمها:      INSERT 0 1
 - التانية [[UPDATE 0]]: [[USING]] خبّى صفوف Omar أصلًا، فالـ UPDATE ملقاش حاجة يعدّلها. مش error، صفر.
 - التالتة عدّت.
 
-من غير [[WITH CHECK]]، أول محاولة كانت هتعدّي: Sara تكتب todos باسم Omar.
+لو مكتبتش [[WITH CHECK]]، Postgres بيستخدم شرط [[USING]] مكانها، فأول محاولة هتترفض برضه. لو كتبت [[WITH CHECK (true)]]، هتعدّي: Sara تكتب todos باسم Omar.
 
 ### و [[anon]]؟
 

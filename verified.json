@@ -5695,9 +5695,9 @@
   "on": "PocketBase 0.40.4 in Docker (alpine:3.20) on Windows host, Node 24, SDK 0.26.2; realtime SDK subscribe: docs"
  },
  "data|policies و auth.uid()": {
-  "hash": "2cf8f80c1acb",
-  "date": "2026-10-07",
-  "on": "postgres:18 Docker with hand-made Supabase roles/auth.uid()"
+  "hash": "985275832e53",
+  "date": "2026-12-24",
+  "on": "postgres:18 Docker with hand-made Supabase roles/auth.uid(); UPDATE without WITH CHECK re-run 2026-12-24"
  },
  "data|populate": {
   "hash": "a6394dc969f5",
@@ -5778,6 +5778,16 @@
   "hash": "468e0b044be9",
   "date": "2026-11-05",
   "on": "PocketBase 0.40.4 in Docker (alpine:3.20) on Windows host, Node 24, SDK 0.26.2; realtime SDK subscribe: docs"
+ },
+ "data|حفظ تقدّم كل مستخدم: الجدول والدمج": {
+  "hash": "7b4ac3b12c22",
+  "date": "2026-12-24",
+  "on": "pglite 0.6.4 on node 24, postgres:18 + postgrest 14.1 in Docker, git-bash, pwsh-7, powershell-5.1"
+ },
+ "data|دخول بـ Google من صفحة static": {
+  "hash": "56eccf20859a",
+  "date": "2026-12-24",
+  "on": "gotrue v2.183 + postgrest 14.1 + postgres:18 in Docker, Chrome 159 headless, git-bash, node 24, docs: Google setup and e-mail limits"
  },
  "data|دفتر الأرصدة (ledger)": {
   "hash": "52ccf85d613f",
@@ -14195,9 +14205,9 @@
   "on": "docker node:22-slim + prisma@7 (7.10.0) + postgres:16"
  },
  "pg|Row Level Security": {
-  "hash": "0b6b8278f089",
-  "date": "2026-10-06",
-  "on": "docker postgres:16 (16.15) simulated Supabase roles; docs: supabase-js"
+  "hash": "b020fda912fd",
+  "date": "2026-12-24",
+  "on": "docker postgres:16 (16.15) simulated Supabase roles; docs: supabase-js; missing WITH CHECK re-run on postgres:18"
  },
  "pg|Supabase CLI": {
   "hash": "cd3a552e1e5b",
