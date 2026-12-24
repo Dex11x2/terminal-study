@@ -12929,6 +12929,11 @@
   "date": "2026-10-07",
   "on": "Windows 11, Next 16.4 dev + build/start + Chrome + curl (500/404, digest)"
  },
+ "next|export زيادة في page.tsx": {
+  "hash": "a9110d731431",
+  "date": "2026-12-24",
+  "on": "Next 16.5.3 (Turbopack و webpack) و Next 15.5.31 على ويندوز"
+ },
  "next|generateMetadata": {
   "hash": "1291254d323e",
   "date": "2026-10-07",
