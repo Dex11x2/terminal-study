@@ -1840,9 +1840,9 @@
   "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
  },
  "bash|$$ في Makefile": {
-  "hash": "f99ce0659871",
+  "hash": "86ed410f8935",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 lab container (GNU Make 4.3, inner Docker 29 + Compose 2.40, app on python:3-alpine, postgres 17 on alpine, Python 3.12 + pytest 7.4): every example run as written against the real stack (make logs stopped with timeout because -f follows), drills and projects each run once for the transcripts; the pytest line changed to python3 after python: command not found"
+  "on": "docker ubuntu:24.04 (bl-sd4, GNU Make 4.3, mawk 1.3.4, fake docker in PATH, small Python API on 8080), user sara; every teach output fence rerun from one run"
  },
  "bash|$( )": {
   "hash": "f4db12b5bfa4",
@@ -2335,19 +2335,19 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|make": {
-  "hash": "b40b2a3ca2b2",
+  "hash": "9cc4526e23c0",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 lab container (GNU Make 4.3, inner Docker 29 + Compose 2.40, app on python:3-alpine, postgres 17 on alpine, Python 3.12 + pytest 7.4): every example run as written against the real stack (make logs stopped with timeout because -f follows), drills and projects each run once for the transcripts; the pytest line changed to python3 after python: command not found"
+  "on": "docker ubuntu:24.04 (bl-sd4, GNU Make 4.3, mawk 1.3.4, fake docker in PATH, small Python API on 8080), user sara; every teach output fence rerun from one run"
  },
  "bash|make VAR=value": {
-  "hash": "5cc13fefdaf4",
+  "hash": "403814a2666c",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 lab container (GNU Make 4.3, inner Docker 29 + Compose 2.40, app on python:3-alpine, postgres 17 on alpine, Python 3.12 + pytest 7.4): every example run as written against the real stack (make logs stopped with timeout because -f follows), drills and projects each run once for the transcripts; the pytest line changed to python3 after python: command not found"
+  "on": "docker ubuntu:24.04 (bl-sd4, GNU Make 4.3, mawk 1.3.4, fake docker in PATH, small Python API on 8080), user sara; every teach output fence rerun from one run"
  },
  "bash|make help": {
-  "hash": "430697a0aa29",
+  "hash": "106626d0e824",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 lab container (GNU Make 4.3, inner Docker 29 + Compose 2.40, app on python:3-alpine, postgres 17 on alpine, Python 3.12 + pytest 7.4): every example run as written against the real stack (make logs stopped with timeout because -f follows), drills and projects each run once for the transcripts; the pytest line changed to python3 after python: command not found"
+  "on": "docker ubuntu:24.04 (bl-sd4, GNU Make 4.3, mawk 1.3.4, fake docker in PATH, small Python API on 8080), user sara; every teach output fence rerun from one run"
  },
  "bash|man / --help": {
   "hash": "056405a4f90f",
