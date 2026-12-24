@@ -208,7 +208,7 @@ test("open the photo", async ({ page }) => {
 
 واللي الصندوق مسكه (المستخدمة اسمها [[منى <b>]] بالقصد):
 
-~~~json http://127.0.0.1:8025
+~~~json node show.mjs
 [
   {
     "to": [
@@ -237,6 +237,7 @@ test("open the photo", async ({ page }) => {
 mailbox.mjs         سيرفر الإيميل الوهمي
 account.mjs         التطبيق: مستخدمين و «نسيت كلمة السر»
 account.test.mjs    الاختبارات
+show.mjs            يبعت رسالة ويطبع اللي اتمسك
 ~~~
 
 [[npm init -y]] و [[npm pkg set type=module]] و [[npm i nodemailer]] (اتجرّب على 11.1).
@@ -338,6 +339,7 @@ export async function forgot(email, now = Date.now()) {
   });
 }
 export function reset(token, password, now = Date.now()) {
+  if (!password.trim()) return false;   // an empty box must not become the password, or burn the link
   const key = hash(token), t = tokens.get(key);
   tokens.delete(key);                   // one use, even a late one
   if (!t || now > t.until) return false;
@@ -377,6 +379,7 @@ test("a name cannot put code in the mail", async () => {
 test("the link in the mail really changes the password, once", async () => {
   await forgot("mona@example.com");
   const t = token(box.mails()[0]);
+  assert.equal(reset(t, ""), false);
   assert.equal(reset(t, "new-one"), true);
   assert.deepEqual([login("mona@example.com", "old-one"), login("mona@example.com", "new-one")], [false, true]);
   assert.equal(reset(t, "again"), false);
@@ -399,6 +402,17 @@ test("a stranger gets no mail", async () => {
 });
 ~~~
 
+~~~js show.mjs
+import { mailbox } from "./mailbox.mjs";
+import { addUser, forgot } from "./account.mjs";
+
+const box = await mailbox();
+addUser("mona@example.com", "منى <b>", "old-one");
+await forgot("mona@example.com");
+console.log(JSON.stringify(box.mails(), null, 2));
+process.exit();
+~~~
+
 ## إزاي شغال
 
 **الإيميل محادثة بالسطور.** العميل بيقول [[EHLO]] و [[MAIL FROM]] و [[RCPT TO]] و [[DATA]]، والسيرفر بيرد على كل واحدة برقم: [[250]] تمام، و [[354]] ابعت الرسالة. الرسالة بتخلص بسطر فيه نقطة لوحدها. عشان كده لو سطر في الرسالة بيبدأ بنقطة، العميل بيزوّد نقطة، وإحنا بنشيلها ([[replace(/^\.\./, ".")]]).
@@ -408,9 +422,9 @@ test("a stranger gets no mail", async () => {
 **في [[account.mjs]]:**
 
 - بنخزّن [[hash(token)]] مش الـ token: اللي يقرا قاعدة البيانات ميعرفش يغيّر كلمة سر حد.
-- [[tokens.delete(key)]] قبل أي فحص: اللينك بيشتغل مرة، حتى لو المرة دي فشلت.
+- [[tokens.delete(key)]] قبل فحص الوقت: اللينك بيشتغل مرة، حتى لو جه متأخر وفشل. خانة فاضية بس هي اللي مبتحرقوش: من غير السطر ده [[reset(token, "")]] كانت بترجّع [[true]]، والحساب يفتح من غير كلمة سر.
 - بعد التغيير بنموّت كل لينكات نفس الإيميل. أول نسخة مكانتش بتعمل كده: طلبت إيميلين، واستخدمت واحد، والتاني فضل شغال نص ساعة.
-- إيميل مش موجود: مفيش رسالة، والصفحة تقول نفس الكلام في الحالتين، عشان محدش يعرف مين مشترك.
+- إيميل مش موجود: مفيش رسالة، والصفحة تقول نفس الكلام في الحالتين، عشان محدش يعرف مين مشترك. **بس الوقت بيفضح:** قسنا [[forgot]]، الإيميل الموجود أخد ٨ مللي (بتستنى الإرسال) والغريب صفر. في الصفحة رد على الزائر الأول، وابعت بعدها من غير ما يستنى: [[forgot(email).catch(log)]] (و [[log]] بتكتب الخطأ عندك).
 - [[now]] داخلة كـ parameter، فبنختبر «بعد نص ساعة» من غير ما نستنى.
 
 **جاهز بدل ما تكتبه؟** [[Mailpit]] نفس الفكرة ومعاه صفحة تتفرج منها، وبيرد على [[GET /api/v1/messages]] (من وثائقه، ومجرّبناهوش هنا). استخدمه في الشغل. كتبناه بإيدنا عشان تشوف إن مفيش سحر، وعشان يشتغل من غير Docker.
@@ -539,7 +553,7 @@ export const messages = [
 ## العيبين
 
 - **«العنوان اتحفظ»** لونها [[#1c1917]] مكتوب بإيد، وده نفس لون الخلفية الغامقة. التصليح: امسح السطر، فتاخد [[var(--ink)]].
-- **«الموبايل ناقص»** آخر حاجة في الصفحة، وعلى الموبايل فيه شريط الإجمالي [[fixed]] تحت بيغطيها. التصليح حاجتين: مساحة فاضية قد الشريط ([[padding-bottom: 96px]])، والرسالة تيجي لنص الشاشة أول ما تظهر:
+- **«الموبايل ناقص»** آخر حاجة في الصفحة، وعلى الموبايل فيه شريط الإجمالي [[fixed]] تحت بيغطيها. التصليح حاجتين: مساحة فاضية قد الشريط ([[padding-bottom: 96px]] في سطر [[main]]، بعد [[padding: 16px]])، والرسالة تيجي لنص الشاشة أول ما تظهر:
 
 ~~~js checkout.html (بعد التصليح)
   check.onclick = () => {
@@ -567,15 +581,17 @@ exit 0
 الأداة بتقول «فيه بكسل باين»، مش «مقروءة كويس»: نص رسالة باين من ورا الشريط هيتكتب [[seen]].
 
 **الغلط الشائع:** تجرّب المقاسات كلها على رسالة ظهرت مرة واحدة ([[setViewportSize]] من غير [[goto]] و [[make]]). ساعتها بتقيس الرسالة من غير الـ scroll اللي المستخدم عمله.` },
-        { lvl: 'كبير', t: R`[[patterns]]: من صورة الإيصال لحد الملف المفتوح`, what: R`متجر باترونات بيقبل تحويل: الزبونة ترفع صورة الإيصال، والموظف يشوفها ويوافق أو يرفض بسبب، والباترون يتفتح. والمهم الاختبارات: رحلة فيها شخصين في متصفحين، ومحاولات غش، وتنضيف بيتأكد إنه نضّف. من القسم كله.`, done: R`٤ رحلات خضرا في ١٠ ثواني، وبعدها [[left.mjs]] بيقول [[rows: 0, files: 0]]. ولما شلنا سطر الـ index، رحلة الرفع المتزامن وقعت.`, ext: R`زوّد دور تالت (مدير بيشوف مين وافق على إيه وإمتى)، وخلّي «موافقة» تبعت إيميل على [[mailbox.mjs]]، واختبر اللينك اللي فيه. وللـ portfolio: ازرع ٥ عيوب زي [[breaks.mjs]] في درس الدفع، وحط الجدول في الـ README.`, sol: R`## شكله
+        { lvl: 'كبير', t: R`[[patterns]]: من صورة الإيصال لحد الملف المفتوح`, what: R`متجر باترونات بيقبل تحويل: الزبونة ترفع صورة الإيصال، والموظف يشوفها ويوافق أو يرفض بسبب، والباترون يتفتح. والمهم الاختبارات: رحلة فيها شخصين في متصفحين، ومحاولات غش، وتنضيف بيتأكد إنه نضّف. من القسم كله.`, done: R`٥ رحلات خضرا في أقل من ربع دقيقة، وبعدها [[left.mjs]] بيقول [[rows: 0, files: 0]]. ولما شلنا سطر الـ index، رحلة الرفع المتزامن وقعت.`, ext: R`زوّد دور تالت (مدير بيشوف مين وافق على إيه وإمتى)، وخلّي «موافقة» تبعت إيميل على [[mailbox.mjs]]، واختبر اللينك اللي فيه. وللـ portfolio: ازرع ٥ عيوب زي [[breaks.mjs]] في درس الدفع، وحط الجدول في الـ README.`, sol: R`## شكله
 
 ~~~text npx playwright test
-  ok 1 tests\race.spec.mjs:4:1 › two slow uploads at the same moment are one order (1.3s)
-  ok 2 tests\receipt.spec.mjs:3:1 › from the receipt to the pattern (1.5s)
-  ok 3 tests\receipt.spec.mjs:29:1 › refused, with a reason, then a second try (1.4s)
-  ok 4 tests\receipt.spec.mjs:43:1 › what must be refused (1.4s)
+  ok 1 tests\race.spec.mjs:4:1 › two slow uploads at the same moment are one order (1.7s)
+[WebServer] POST /orders ECONNRESET
+  ok 2 tests\race.spec.mjs:16:1 › a buyer who leaves in the middle of an upload does not close the shop (1.6s)
+  ok 3 tests\receipt.spec.mjs:3:1 › from the receipt to the pattern (2.7s)
+  ok 4 tests\receipt.spec.mjs:29:1 › refused, with a reason, then a second try (2.5s)
+  ok 5 tests\receipt.spec.mjs:43:1 › what must be refused (2.5s)
 
-  4 passed (9.7s)
+  5 passed (12.7s)
 ~~~
 
 ~~~text node left.mjs test-data
@@ -601,7 +617,7 @@ playwright.config.mjs
 tests/
   people.mjs             متصفح لكل شخص، وتنضيف وراه
   receipt.spec.mjs       الرحلات
-  race.spec.mjs          رفعتين في نفس اللحظة
+  race.spec.mjs          رفعتين في نفس اللحظة، ورفعة اتقطعت في النص
 left.mjs                 عد اللي اتساب
 ~~~
 
@@ -648,7 +664,7 @@ const upload = $__bt<label>صورة الإيصال <input type="file" id="receip
   input.disabled = false; say("اختار صورة الإيصال");
 </script>$__bt;
 
-http.createServer(async (req, res) => {
+async function handle(req, res) {
   const { pathname } = new URL(req.url, "http://x"), at = $__bt$__{req.method} $__{pathname}$__bt;
   const me = sessions.get(/sid=([\w-]+)/.exec(req.headers.cookie ?? "")?.[1]);
 
@@ -676,9 +692,13 @@ http.createServer(async (req, res) => {
     const kind = kindOf(bytes);
     if (!kind) return res.writeHead(415).end("ارفع صورة PNG أو JPG");
     const id = crypto.randomUUID();
+    const file = path.join(DATA, "receipts", id);
+    fs.writeFileSync(file, bytes);                                       // the picture first: an order without one cannot be reviewed
     const { changes } = db.prepare("INSERT OR IGNORE INTO orders (id, who) VALUES (?, ?)").run(id, me.name);
-    if (!changes) return res.writeHead(409).end("عندك إيصال بيتراجع");   // two uploads raced: the index let one in
-    fs.writeFileSync(path.join(DATA, "receipts", id), bytes);
+    if (!changes) {                                                      // two uploads raced: the index let one in
+      fs.rmSync(file);
+      return res.writeHead(409).end("عندك إيصال بيتراجع");
+    }
     return res.writeHead(201).end();
   }
   if (at === "GET /pattern") {
@@ -709,7 +729,12 @@ http.createServer(async (req, res) => {
     return changes ? go(res, "/") : page(res, 409, "<h1>الطلب ده اتراجع قبل كده</h1>");
   }
   page(res, 404, "<h1>مش موجودة</h1>");
-}).listen(Number(PORT), "127.0.0.1", () => console.log("patterns shop on " + PORT));
+}
+// one broken request must not close the shop for everybody
+http.createServer((req, res) => handle(req, res).catch((e) => {
+  console.error(req.method, req.url, e.code ?? e.message);
+  if (res.headersSent) res.destroy(); else res.writeHead(500).end();
+})).listen(Number(PORT), "127.0.0.1", () => console.log("patterns shop on " + PORT));
 ~~~
 
 ~~~js playwright.config.mjs
@@ -845,6 +870,19 @@ test("two slow uploads at the same moment are one order", async ({ person, baseU
   });
   expect((await Promise.all([up(), up()])).sort()).toEqual([201, 409]);
 });
+
+test("a buyer who leaves in the middle of an upload does not close the shop", async ({ person, baseURL }) => {
+  const buyer = await person("ندى");
+  const cookie = (await buyer.page.context().cookies()).map((c) => $__bt$__{c.name}=$__{c.value}$__bt).join("; ");
+  const req = http.request(baseURL + "/orders", { method: "POST", headers: { cookie, "content-length": 5000 } });
+  req.on("error", () => {});
+  req.write(picture.buffer);
+  await buyer.page.waitForTimeout(200);
+  req.destroy();                                                     // the phone lost the network
+  await buyer.page.waitForTimeout(200);
+  await buyer.page.reload();
+  await expect(buyer.title).toHaveText("باترون شنطة قماش");
+});
 ~~~
 
 ~~~js left.mjs
@@ -881,6 +919,8 @@ process.exitCode = n || files ? 1 : 0;
 ~~~
 
   الفحص في الكود لوحده مش كفاية، لأن بينه وبين الكتابة فيه [[await]]. قاعدة البيانات هي اللي بتقول «واحد بس».
+- **[[handle(…).catch(…)]]:** طلب اتقطع في نصه بيرمي خطأ جوه [[for await]]. وخطأ محدش مسكه في دالة [[async]] بيقفل Node كله. جرّبنا من غير الـ [[catch]]: زبونة نتها قطع وهي بترفع، والمتجر وقع على **كل** الناس ([[ECONNRESET]]). دلوقتي الطلب ده بس هو اللي بيفشل، وسطره في اللوج.
+- **الصورة بتتكتب قبل الصف.** لو العكس والكتابة فشلت، الموظف هيلاقي طلب من غير صورة. وصورة من غير صف مبتضايقش حد.
 - **الخانة [[disabled]] لحد ما السكربت يبقى جاهز،** والاختبار بيستنى نفس الكلام اللي الزبونة بتستناه.
 - **fixture [[person]]** بتنضّف بعد [[use]]: صفوف وملفات، حتى لو الاختبار وقع.
 
@@ -1349,7 +1389,7 @@ import fs from "node:fs";
 import { chromium } from "@playwright/test";
 
 const html = fs.readFileSync("panel.html", "utf8");
-const [times, orders] = html.match(/ {2}<details open>[\s\S]*?<\/details>\n/g);
+const [times, orders] = html.match(/ {2}<details open>[\s\S]*?<\/details>\r?\n/g);
 const swapped = html.replace(times + orders, orders + times);
 
 const ways = {
@@ -1585,6 +1625,8 @@ for (const [row, col] of [[1, 1], [3, 5], [2, 4]]) {
   ok 3 tests\seats.spec.mjs:10:3 › row 2 seat 4 (364ms)
 ~~~
 
+(في PowerShell: [[$env:BANNER="1"; npx playwright test seats]]، وبعدها [[Remove-Item Env:BANNER]].)
+
 رقمين محتاجين حساب، وكل واحد جه من صاحبه:
 
 - **مكان الكرسي جوه القاعة:** من [[seatBox]]، نفس الدالة اللي الصفحة بترسم بيها. لو المقاس اتغيّر، الاختبار بيتغيّر معاه.
@@ -1638,6 +1680,8 @@ await expect(page.getByRole("status")).toHaveText("وصل: receipt.png");`,
           },
           teach: R`## الصفحة والسيرفر
 
+فولدر جديد، والتسطيب: [[npm init -y]] و [[npm pkg set type=module]] و [[npm i -D @playwright/test]] (وبيستخدم Chrome اللي عندك).
+
 ~~~html upload.html
 <!doctype html>
 <html lang="ar" dir="rtl">
@@ -1658,6 +1702,7 @@ await expect(page.getByRole("status")).toHaveText("وصل: receipt.png");`,
   const say = (text) => { document.querySelector("[role=status]").textContent = text; };
   input.addEventListener("change", () => {
     const file = input.files[0];
+    if (!file) return say("مستنيين الإيصال");   // he took it back
     say(file.size > maxKb * 1024 ? "الصورة كبيرة" : "وصل: " + file.name);
   });
   document.querySelector("#limit").textContent = "أقصى حجم " + maxKb + " كيلو";
@@ -1777,7 +1822,7 @@ limit: … | still waiting for: nothing
 limit: … | still waiting for: nothing
 ~~~
 
-(شغّل السيرفر الأول في ترمنال تاني: [[node server.mjs]]. والأمر التاني بيقطع طلب [[/limits]] بالقصد.)
+(شغّل السيرفر الأول في ترمنال تاني: [[node server.mjs]]. والأمر التاني بيقطع طلب [[/limits]] بالقصد. واقفله بـ [[Ctrl+C]] قبل ما ترجع لـ [[npx playwright test]]: [[webServer]] بيشغّل سيرفره هو، ولو البورت مشغول بيقف بـ [[http://127.0.0.1:4310 is already used]].)
 
 | شايف إيه | المعنى |
 |---|---|
@@ -1857,6 +1902,7 @@ the sign    limits in 1500ms   waited 1926ms   ok
 ~~~js upload-fixed.html (الجزء اللي اتغيّر)
   const read = () => {
     const file = input.files[0];
+    if (!file) return say("مستنيين الإيصال");   // he took it back
     say(file.size > maxKb * 1024 ? "الصورة كبيرة" : "وصل: " + file.name);
   };
   input.addEventListener("change", read);
@@ -1920,21 +1966,24 @@ the limit is written   953ms    ok
 - الخانة باينة: هي في الـ HTML من الأول، فدي علامة إن **الـ HTML** وصل وبس.
 - [[networkidle]]: بتستنى نص ثانية من غير طلبات. عدّت هنا، بس أول ما حد يزوّد شات أو إحصائيات بتبعت كل شوية، مش هتهدى أبدًا. وثائق Playwright نفسها كاتبة جنبها إنها مش للاختبارات.
 - الحد اتكتب: آخر سطر في السكربت.` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[start(command, args, url)]] بتشغّل سيرفر وترجع لما يرد. ومحتاجة ٣ نهايات مختلفة: جاهز، ومات (وقال إيه قبل ما يموت)، وساكت زيادة عن اللزوم.`, done: R`السيرفر اللي مات اتعرف في نص ثانية ومعاه سببه، ومستناش المهلة كلها.`, sol: R`~~~js start.mjs
+            { lvl: 'تطبيق', t: R`**ابني:** [[start(command, args, url)]] بتشغّل سيرفر وترجع لما يرد. ومحتاجة ٣ نهايات مختلفة: جاهز، ومات (وقال إيه قبل ما يموت)، وساكت زيادة عن اللزوم. وبعدها هاجمها: اسم أمر غلط، وسيرفر قديم ماسك نفس البورت.`, done: R`السيرفر اللي مات اتعرف في نص ثانية ومعاه سببه، ومستناش المهلة كلها. والسيرفر القديم متحسبش إنه بتاعك.`, sol: R`~~~js start.mjs
 import { spawn } from "node:child_process";
 
 // starts a command and waits until the address answers. Three endings: ready, died, or silent for too long
 export async function start(command, args, url, ms = 5000) {
+  const ask = () => fetch(url, { signal: AbortSignal.timeout(1000) }).then((r) => (r.ok ? "ok" : "answers"), () => null);
+  if (await ask()) throw new Error($__btsomeone else already answers on $__{url}$__bt);
+
   const app = spawn(command, args, { stdio: ["ignore", "ignore", "pipe"] });
   let died = null, said = "";
   app.stderr.on("data", (d) => { said += d; });
   app.once("exit", (code) => { died = code ?? "killed"; });
+  app.once("error", (e) => { died = e.code; });            // it never started: a wrong command name
 
   const t0 = Date.now();
   while (Date.now() - t0 < ms) {
     if (died !== null) throw new Error($__btdied with $__{died} after $__{Date.now() - t0}ms: $__{said.trim()}$__bt);
-    const ok = await fetch(url, { signal: AbortSignal.timeout(1000) }).then((r) => r.ok, () => false);
-    if (ok) return { app, ms: Date.now() - t0 };
+    if (await ask() === "ok") return { app, ms: Date.now() - t0 };
     await new Promise((r) => setTimeout(r, 50));
   }
   app.kill();
@@ -1954,26 +2003,41 @@ setTimeout(() => {
 ~~~
 
 ~~~js try-start.mjs
+import http from "node:http";
 import { start } from "./start.mjs";
 
 const url = "http://127.0.0.1:4311/";
-for (const [name, ...args] of [["ready", "4311", "800"], ["dies", "4311", "300", "yes"], ["wrong port", "4312", "100"]]) {
+const attempt = async (name, command, args) => {
   try {
-    const { app, ms } = await start("node", ["late.mjs", ...args], url, 2500);
-    console.log(name.padEnd(11), $__btready after $__{ms}ms$__bt);
+    const { app, ms } = await start(command, args, url, 2500);
+    console.log(name.padEnd(13), $__btready after $__{ms}ms$__bt);
     app.kill();
-  } catch (e) { console.log(name.padEnd(11), e.message); }
-}
+    await new Promise((r) => app.once("exit", r));
+  } catch (e) { console.log(name.padEnd(13), e.message); }
+};
+await attempt("ready", "node", ["late.mjs", "4311", "800"]);
+await attempt("dies", "node", ["late.mjs", "4311", "300", "yes"]);
+await attempt("wrong port", "node", ["late.mjs", "4312", "100"]);
+await attempt("wrong command", "nodde", ["late.mjs", "4311", "100"]);
+
+const old = http.createServer((req, res) => res.end("yesterday's server")).listen(4311);
+await new Promise((r) => old.once("listening", r));
+await attempt("port taken", "node", ["late.mjs", "4311", "100"]);
+old.close(); old.closeAllConnections();
 ~~~
 
 ~~~text node try-start.mjs
-ready       ready after 1047ms
-dies        died with 1 after 494ms: DB_URL is empty
-wrong port  still no answer from http://127.0.0.1:4311/ after 2500ms, and it did not die
+ready         ready after 935ms
+dies          died with 1 after 430ms: DB_URL is empty
+wrong port    still no answer from http://127.0.0.1:4311/ after 2500ms, and it did not die
+wrong command died with ENOENT after 56ms: 
+port taken    someone else already answers on http://127.0.0.1:4311/
 ~~~
 
 [[died]] هي اللي بتفرّق. من غيرها الحالة التانية كانت هتستنى المهلة كلها، وتقولك «السيرفر مردش»، والسبب مكتوب في [[stderr]] ومحدش بيقراه.
 
+- **آخر سطر هو أخطرهم.** أول نسخة مكانتش بتسأل قبل ما تشغّل، وقالت [[ready after 21ms]]: اللي رد كان سيرفر امبارح، والجديد مات لأن البورت مشغول. يعني كنت هتختبر كود قديم وانت فاكره الجديد.
+- حدث [[error]]: الأمر مش موجود أصلًا ([[ENOENT]])، و [[exit]] مبتحصلش. من غير مستمع ليه Node كله بيقع.
 - [[code ?? "killed"]]: لو اتقتل بـ signal، [[code]] بتبقى [[null]].
 - [[AbortSignal.timeout(1000)]]: سيرفر قبل الاتصال ومبيردش ميعلّقش اللوب.
 - [[app.kill()]] قبل الـ [[throw]] الأخيرة: متسيبش وراك سيرفر شغال ماسك بورت.` },
@@ -2068,11 +2132,13 @@ console.log("old:", old, "| fixed:", fixed);`, expect: [R`old: nothing | fixed: 
 
 في الوضع العادي Playwright بيدّي كل اختبار صفحة جديدة، فمفيش حاجة بتتسرّب. المشكلة بتيجي لما تشارك صفحة واحدة عشان السرعة، أو لما تشتغل من سكربت طويل أو متصفح مفتوح طول اليوم.`,
             when: R`أول ما اختبار يعدّي لوحده ويقع مع إخواته. وأول ما تلاقي نتيجة الكود ميعرفش يطلّعها.`,
-            mistakes: R`تصلّح كود الصفحة عشان يستحمل [[204]] فاضي عمر السيرفر ما هيبعته. تزوّد [[retries]]. وتسجّل [[page.on("dialog")]] جديدة في كل اختبار على نفس الصفحة، فاتنين يجاوبوا على نفس السؤال.`
+            mistakes: R`تصلّح كود الصفحة عشان يستحمل [[202]] فاضي عمر السيرفر ما هيبعته. تزوّد [[retries]]. وتسجّل [[page.on("dialog")]] جديدة في كل اختبار على نفس الصفحة، فاتنين يجاوبوا على نفس السؤال.`
           },
           teach: R`## التطبيق
 
 قايمة أعضاء مكتبة: إضافة، وحذف بيسأل قبل ما يحذف.
+
+فولدر جديد، والتسطيب: [[npm init -y]] و [[npm pkg set type=module]] و [[npm i -D @playwright/test]] (وبيستخدم Chrome اللي عندك).
 
 ~~~html members.html
 <!doctype html>
@@ -2175,7 +2241,7 @@ test("opening the page writes nothing", async () => {
   await page.route("**/api/**", (route) => {
     if (route.request().method() === "GET") return route.continue();
     writes++;
-    return route.fulfill({ status: 204 });
+    return route.fulfill({ status: 202 });
   });
   await page.goto("/");
   await expect(page.getByRole("listitem")).toHaveCount(1);
@@ -2191,7 +2257,7 @@ test("add a member", async () => {
 ~~~
 
 - [[beforeAll]] بتفتح صفحة واحدة، والاختبارين بيستخدموها.
-- [[page.route("**/api/**", …)]]: أي طلب لـ [[/api/]] يعدّي على الدالة دي. القراية بتكمّل ([[continue]])، وأي حاجة تانية بنعدّها ونرد عليها بـ [[204]] من عندنا، عشان لو الصفحة كتبت حاجة بالغلط متوصلش.
+- [[page.route("**/api/**", …)]]: أي طلب لـ [[/api/]] يعدّي على الدالة دي. القراية بتكمّل ([[continue]])، وأي حاجة تانية بنعدّها ونرد عليها بـ [[202]] من عندنا، عشان لو الصفحة كتبت حاجة بالغلط متوصلش.
 
 ~~~text npx playwright test shared (مختصر)
   ok 1 tests\shared.spec.mjs:8:1 › opening the page writes nothing (172ms)
@@ -2233,7 +2299,7 @@ const add = async (name) => {
   await page.getByRole("status").filter({ hasText: /./ }).waitFor();
   console.log("  page says:", await page.getByRole("status").textContent());
 };
-const block = (route) => (route.request().method() === "GET" ? route.fallback() : route.fulfill({ status: 204 }));
+const block = (route) => (route.request().method() === "GET" ? route.fallback() : route.fulfill({ status: 202 }));
 
 await page.route("**/api/**", block);
 await add("ياسين");
@@ -2245,17 +2311,17 @@ await browser.close();
 [[response.serverAddr()]] بترجّع عنوان السيرفر اللي رد. والرد المتألّف جوه الأداة مالوش عنوان، فبترجّع [[null]].
 
 ~~~text node who.mjs
-POST 204 body: 0 bytes answered by: nobody on the network
+POST 202 body: 0 bytes answered by: nobody on the network
   page says: حصل خطأ، جرّب تاني
 POST 201 body: 26 bytes answered by: 127.0.0.1:4320
   page says: اتضاف مريم
 ~~~
 
-(شغّل [[node server.mjs]] في ترمنال تاني قبلها.)
+(شغّل [[node server.mjs]] في ترمنال تاني قبلها، واقفله بـ [[Ctrl+C]] قبل أي [[npx playwright test]]، لأنه بيشغّل سيرفره على نفس البورت. ولـ [[dialogs.mjs]] تحت شغّله من جديد، عشان الأعضاء ترجع زي الأول.)
 
 ## السبب
 
-الـ [[route]] بتاع الاختبار الأول لسه على الصفحة. طلب الإضافة رجعله [[204]] من غير محتوى، و [[r.json()]] على محتوى فاضي بترمي خطأ، والـ [[catch]] كتب «حصل خطأ».
+الـ [[route]] بتاع الاختبار الأول لسه على الصفحة. طلب الإضافة رجعله [[202]] من غير محتوى، و [[r.json()]] على محتوى فاضي بترمي خطأ، والـ [[catch]] كتب «حصل خطأ».
 
 لاحظ إن الـ [[catch]] في الصفحة ساهم في التوهة: كتب رسالة للزائر (كويس)، ومكتبش السبب في الـ Console (وحش). سطر [[console.error(e)]] كان هيقولك [[Unexpected end of JSON input]] من أول مرة.
 
@@ -2335,7 +2401,7 @@ test("opening the page writes nothing", async () => {
   await page.route("**/api/**", (route) => {
     if (route.request().method() === "GET") return route.continue();
     writes++;
-    return route.fulfill({ status: 204 });
+    return route.fulfill({ status: 202 });
   });
   await page.reload();
   await expect(page.getByRole("listitem")).toHaveCount(1);
@@ -2405,7 +2471,7 @@ two accept:     [ undefined, true, 'رنا' ]
 من غير مستمع: [[confirm]] بترجّع [[false]] و [[prompt]] بترجّع [[null]]، زي بالظبط لما حد يدوس «إلغاء».
 
 والمستمع التاني بيقع لأن السؤال اتجاوب خلاص. من غير [[catch]] ده بيبقى خطأ في اختبار مالوش علاقة، ودي نتيجة [[on]] متسجّلة مرتين على صفحة مشتركة.` },
-            { lvl: 'تطبيق', t: R`**ابني حارس بينضّف وراه:** fixture اسمها [[readOnly]]. الاختبار اللي يطلبها أي كتابة فيه بتتمنع، وبتوقّعه بالاسم، ومبتسيبش حاجة على الصفحة بعده.`, done: R`اختبار القراية عدّى، واختبار بيكتب وقع ومكتوب جنبه [[POST /api/members]]، و [[writes.log]] فاضي.`, sol: R`~~~js tests/fixture.spec.mjs
+            { lvl: 'تطبيق', t: R`**ابني حارس بينضّف وراه:** fixture اسمها [[readOnly]]. الاختبار اللي يطلبها أي كتابة فيه بتتمنع، وبتوقّعه بالاسم، ومبتسيبش حاجة على الصفحة بعده.`, done: R`اختبار القراية عدّى، واختبار بيكتب وقع ومكتوب جنبه [[POST /api/members]]، ولو مسحت [[writes.log]] قبلها، مش هيتعمل من جديد: السيرفر مشافش كتابة.`, sol: R`~~~js tests/fixture.spec.mjs
 import { test as base, expect } from "@playwright/test";
 
 const test = base.extend({
@@ -2449,7 +2515,7 @@ test("this one writes", async ({ page, readOnly }) => {
 
 - [[base.extend]] بتزوّد حاجة جديدة جنب [[page]]. اللي قبل [[use]] تجهيز، واللي بعدها تنضيف، والاتنين في مكان واحد فمحدش بينسى التاني.
 - [[route.fallback()]] بتقول «مش شغلي»، فلو فيه route تاني متسجّل ياخد دوره. [[continue()]] كانت هتبعت الطلب للشبكة على طول وتتخطّاه.
-- [[abort()]] مش [[204]]: طلب مقطوع بيبان للصفحة إنه مقطوع. الـ [[204]] كدب، وهو اللي لخبطنا من الأول.` },
+- [[abort()]] مش [[202]]: طلب مقطوع بيبان للصفحة إنه مقطوع. الـ [[202]] كدب، وهو اللي لخبطنا من الأول.` },
             { lvl: 'تحدي', t: R`**التنضيف اللي بيتنط:** زميلك مش بيستخدم [[playwright test]]. بيشغّل المتصفح من [[node --test]] وصفحة واحدة لكل الاختبارات، وكاتب [[page.unroute(…)]] في آخر سطر في الاختبار الأول. اكسر الاختبار الأول بالقصد (عدد غلط)، وشوف كام اختبار هيقع. وبعدين خلّيه واحد بس.`, done: R`قبل التصليح: ٢ وقعوا لعيب واحد. وبعد [[finally]]: واحد بس.`, sol: R`~~~js shared.test.mjs
 import { test, before, after } from "node:test";
 import { chromium, expect } from "@playwright/test";
@@ -2491,7 +2557,7 @@ test("add a member", async () => {
 });
 ~~~
 
-شغّل السيرفر في ترمنال تاني ([[node server.mjs]])، وبعدين:
+شغّل السيرفر في ترمنال تاني ([[node server.mjs]])، وشغّله من جديد قبل كل تجربة (الأعضاء اللي بيتضافوا بيفضلوا فيه). وفي PowerShell المتغيرات بتتكتب كده: [[$env:COUNT="5"; $env:FINALLY="0"; node --test shared.test.mjs]].
 
 ~~~text COUNT=5 FINALLY=0 node --test shared.test.mjs
 ✖ opening the page writes nothing (2131.8897ms)
@@ -2517,7 +2583,7 @@ test("add a member", async () => {
             { t: "Playwright: Test isolation", url: "https://playwright.dev/docs/browser-contexts" },
           ],
           ci: [
-            { os: [R`ubuntu`, R`windows`, R`macos`], sh: R`node`, run: R`const r = new Response(null, { status: 204 });
+            { os: [R`ubuntu`, R`windows`, R`macos`], sh: R`node`, run: R`const r = new Response(null, { status: 202 });
 try { await r.json(); } catch (e) { console.log(r.ok, e.name + ": " + e.message); }`, expect: [R`true SyntaxError: Unexpected end of JSON input`] },
           ],
         },
@@ -2526,7 +2592,7 @@ try { await r.json(); } catch (e) { console.log(r.ok, e.name + ": " + e.message)
           title: R`الاختبار بيقول الرسالة ظهرت، والناس مش شايفاها`,
           pre: [{ to: "quality/getByRole و expect(page)", why: R`[[toBeVisible]] و [[toHaveText]]` }, { to: "css/z-index", why: R`مين بيترسم فوق مين` }],
           learn: R`تعرف [[toBeVisible]] بيفحص إيه بالظبط وإيه لأ، وتكتب فحص بيسأل عن البكسل، وتسأل الخاصية السؤال اللي المستخدم سأله.`,
-          out: R`٧ حالات إخفاء: [[toBeVisible]] مسك واحدة، و [[seen()]] مسك الستة كلهم. ونفس الرسالة اتصلّحت مرتين، لأن أول تصليح كان بيجاوب على سؤال تاني.`,
+          out: R`٦ طرق بيستخبى بيها عنصر: [[toBeVisible]] مسك واحدة، و [[seen()]] مسك الستة كلهم. ونفس الرسالة اتصلّحت مرتين، لأن أول تصليح كان بيجاوب على سؤال تاني.`,
           desc: R`صفحة وصفة فيها زرار «احفظ الوصفة»، وبعده بتظهر رسالة «الوصفة اتحفظت». الاختبار أخضر من يوم ما اتكتب. والناس بتشتكي: «بدوس احفظ ومحصلش حاجة»، وبيحفظوا نفس الوصفة ٤ مرات.
 
 الاختبار بيأكد اللي إحنا **افترضناه**: العنصر موجود وليه مقاس. مسألش اللي المستخدم بيسأله: **أنا شايفه؟**`,
@@ -2549,6 +2615,8 @@ expect(await seen(page.getByRole("status"))).toBe(true);`,
             mistakes: R`تصدّق كلمة visible بمعناها في القاموس. تجرّب على شاشة كبيرة من غير scroll، وده شكل محدش بيستخدمه. تقول «أيوه الميزة شغالة» من اسم الدالة من غير ما تجرّب السؤال نفسه. وتقارن صور صفحة كاملة فيها ساعة أو إعلان بيتحرك (آخر تمرين).`
           },
           teach: R`## الصفحة
+
+فولدر جديد، والتسطيب: [[npm init -y]] و [[npm pkg set type=module]] و [[npm i -D @playwright/test]] (وبيستخدم Chrome اللي عندك).
 
 ~~~html recipe.html
 <!doctype html>
@@ -2642,6 +2710,7 @@ export async function seen(locator) {
 - [[page.screenshot()]] بترجّع الصورة كـ [[Buffer]] (بايتات). و [[animations: "disabled"]] بتوقّف أي حركة عشان متفرقش بين الصورتين.
 - [[visibility: hidden]] بتخفي العنصر وتسيب مكانه، فالباقي مبيتحركش. لو استخدمنا [[display: none]]، الصفحة كلها كانت هتطلع لفوق والصور هتختلف دايمًا.
 - [[before.equals(without)]] مقارنة بايت ببايت.
+- حدّها: عنصر جواه ابن عليه [[visibility: visible]] مكتوبة بالإيد مش هيستخبى معاه، فالأداة هتقول «مش باين» وهو باين. اسألها عن الابن نفسه.
 - [[elementHandle()]]: إيد ماسكة **العنصر نفسه**. وده مش اختياري، ودي قصته:
 
 ~~~js trap.mjs
@@ -2929,6 +2998,8 @@ expect(rowsOf(name)).toEqual([{ name, phone: "01000000001" }]);`,
           },
           teach: R`## الموقع
 
+فولدر جديد، والتسطيب: [[npm init -y]] و [[npm pkg set type=module]] و [[npm i -D @playwright/test]] (وبيستخدم Chrome اللي عندك).
+
 ~~~html site/index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
@@ -2986,13 +3057,13 @@ db.exec("CREATE TABLE IF NOT EXISTS bookings (id INTEGER PRIMARY KEY, name TEXT 
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
 const json = (res, code, data) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(data));
 
-http.createServer(async (req, res) => {
+async function handle(req, res) {
   if (req.method === "POST" && req.url === "/api/bookings") {
     let body = "";
     for await (const chunk of req) body += chunk;
     let b;
     try { b = JSON.parse(body); } catch { return json(res, 400, { error: "not JSON" }); }
-    if (!b?.name?.trim?.() || !/^01\d{9}$/.test(b.phone)) return json(res, 400, { error: "الاسم والموبايل مطلوبين" });
+    if (typeof b?.name !== "string" || !b.name.trim() || typeof b.phone !== "string" || !/^01\d{9}$/.test(b.phone)) return json(res, 400, { error: "الاسم والموبايل مطلوبين" });
     const { lastInsertRowid } = db.prepare("INSERT INTO bookings (name, phone) VALUES (?, ?)").run(b.name.trim(), b.phone);
     return json(res, 201, { id: Number(lastInsertRowid) });
   }
@@ -3000,12 +3071,15 @@ http.createServer(async (req, res) => {
   const file = path.join(site, name);
   if (!fs.existsSync(file)) return res.writeHead(404).end("not found");
   res.writeHead(200, { "content-type": types[path.extname(file)] }).end(fs.readFileSync(file));
-}).listen(Number(port), "127.0.0.1", () => console.log($__bt$__{site} on http://127.0.0.1:$__{port}$__bt));
+}
+// one broken request fails alone, the site stays open
+http.createServer((req, res) => handle(req, res).catch((e) => { console.error(e.message); res.destroy(); })).listen(Number(port), "127.0.0.1", () => console.log($__bt$__{site} on http://127.0.0.1:$__{port}$__bt));
 ~~~
 
 - [[node:sqlite]] جاية مع Node 24 من غير تسطيب.
 - [[?]] في الـ [[INSERT]]: القيم بتتبعت لوحدها، فاسم فيه علامات SQL مبيبوظش حاجة.
 - الرد [[201]] ومعاه رقم الصف، و [[400]] لو الموبايل مش ١١ رقم بيبدأ بـ 01.
+- [[typeof b.phone !== "string"]] قبل الـ regex: [[.test()]] بتحوّل أي حاجة لنص، فـ [[{"phone":["01000000001"]}]] كانت بتعدّي منها، وتوصل للـ [[INSERT]] قايمة مش نص، والسيرفر يقع. و [[handle(…).catch(…)]] بتخلّي أي خطأ تاني يوقّع الطلب بتاعه بس.
 - [[path.basename]] بتاخد آخر جزء من العنوان بس، فمحدش يخرج من فولدر الموقع.
 
 ~~~js rows.mjs
@@ -3084,6 +3158,8 @@ GET   /form.js
 --- click
 GET   /thanks.html
 ~~~
+
+(السكربت ده محتاج [[node server.mjs]] شغال في ترمنال تاني. اقفله بـ [[Ctrl+C]] بعده: [[npx playwright test]] بيشغّل سيرفره بنفسه على نفس البورت.)
 
 بعد الضغطة فيه طلب واحد: صفحة الشكر. **مفيش [[POST]].** يبقى السيرفر وقاعدة البيانات بريئين، ومش محتاج تفتحهم. المشكلة في المتصفح، وفي ملف من اتنين.
 
@@ -3204,14 +3280,14 @@ import vm from "node:vm";
 const window = {};
 vm.runInNewContext(fs.readFileSync(path.join(process.argv[2], "config.js"), "utf8"), { window });
 const endpoint = window.SITE?.endpoint;
-if (typeof endpoint !== "string" || !/^(https:\/\/|\/)[^\s]+/.test(endpoint)) {
+if (typeof endpoint !== "string" || !/^(https:\/\/|\/(?!\/))[^\s]+/.test(endpoint)) {
   console.error($__btSTOP: endpoint is $__{JSON.stringify(endpoint)}, bookings would be lost$__bt);
   process.exit(1);
 }
 console.log("ok, bookings go to", endpoint);
 ~~~
 
-[[vm.runInNewContext]] بتشغّل [[config.js]] في صندوق لوحده، وتدّيه [[window]] فاضية يكتب فيها.
+[[vm.runInNewContext]] بتشغّل [[config.js]] في صندوق لوحده، وتدّيه [[window]] فاضية يكتب فيها. (ده عزل للأسامي مش حماية: شغّله على ملفك انت بس.) والـ regex بتقبل [[https://…]] أو مسار بيبدأ بـ [[/]] واحدة. [[//host/x]] مرفوضة، لأن المتصفح بيفهمها موقع تاني خالص.
 
 ~~~text node check-site.mjs site
 STOP: endpoint is "", bookings would be lost
@@ -3317,7 +3393,7 @@ test("two fast clicks are one booking", async ({ page }) => {
 198.51.100.9 - - [02/Feb/2027:13:20:09 +0200] "GET /thanks.html HTTP/1.1" 200 188
 203.0.113.20 - - [03/Feb/2027:09:11:55 +0200] "GET /thanks.html?booking=1 HTTP/1.1" 200 188
 203.0.113.31 - - [03/Feb/2027:18:44:02 +0200] "GET / HTTP/1.1" 200 610
-~~~`, done: R`طلع رقم تقريبي لكل يوم، والسكربت خرج بـ 1، وزائر عمل refresh اتحسب مرة.`, sol: R`جدول الحجوزات فيه صف واحد:
+~~~`, done: R`طلع رقم تقريبي لكل يوم، والسكربت خرج بـ 1، وزائر عمل refresh اتحسب مرة.`, sol: R`ابدأ بجدول فيه صف واحد: امسح [[bookings.db]]، وشغّل [[node server.mjs site-3]]، واحجز مرة من المتصفح، واقفله.
 
 ~~~js lost.mjs
 // node lost.mjs <access.log>: visitors who saw "thanks", against the bookings that really arrived
@@ -3401,6 +3477,8 @@ expect((await other.goto("http://127.0.0.1:4340/book?page=2")).status()).toBe(40
           },
           teach: R`## الأجزاء
 
+فولدر جديد، والتسطيب: [[npm init -y]] و [[npm pkg set type=module]] و [[npm i -D @playwright/test]] (وبيستخدم Chrome اللي عندك).
+
 ~~~text
 المتصفح  --- POST /orders --->  المتجر 4340       طلب جديد: new
 المتصفح  <-- روح للبوابة ------  المتجر
@@ -3429,7 +3507,7 @@ const page = (res, code, body) => res.writeHead(code, { "content-type": "text/ht
 const go = (res, to, headers = {}) => res.writeHead(303, { location: to, ...headers }).end();
 const owns = (who) => db.prepare("SELECT 1 FROM orders WHERE who = ? AND status = 'paid'").get(who) !== undefined;
 
-http.createServer(async (req, res) => {
+async function handle(req, res) {
   const url = new URL(req.url, "http://x"), at = $__bt$__{req.method} $__{url.pathname}$__bt;
   const who = people.get(/sid=([\w-]+)/.exec(req.headers.cookie ?? "")?.[1]);
 
@@ -3456,6 +3534,7 @@ http.createServer(async (req, res) => {
       : $__bt<form method="post" action="/orders"><button>اشتري الكتاب بـ $__{PRICE} جنيه</button></form>$__bt));
   }
   if (at === "POST /orders") {
+    if (owns(who)) return go(res, "/");        // an old tab: do not sell him the same book twice
     const id = crypto.randomUUID();
     db.prepare("INSERT INTO orders (id, who, amount) VALUES (?, ?, ?)").run(id, who, PRICE);
     return go(res, $__bt$__{GATEWAY}/pay?$__{new URLSearchParams({ order: id, amount: PRICE, back: $__bthttp://$__{req.headers.host}/done?order=$__{id}$__bt })}$__bt);
@@ -3475,7 +3554,12 @@ http.createServer(async (req, res) => {
     return page(res, 200, $__bt<h1>صفحة $__{n} من $__{PAGES}</h1>$__bt + (n < PAGES ? $__bt<a href="/book?page=$__{n + 1}">الصفحة الجاية</a>$__bt : ""));
   }
   page(res, 404, "<h1>مش موجودة</h1>");
-}).listen(4340, "127.0.0.1", () => console.log("shop on 4340"));
+}
+// one broken request must not close the shop for everybody
+http.createServer((req, res) => handle(req, res).catch((e) => {
+  console.error(req.method, req.url, e.code ?? e.message);
+  if (res.headersSent) res.destroy(); else res.writeHead(500).end();
+})).listen(4340, "127.0.0.1", () => console.log("shop on 4340"));
 ~~~
 
 أهم الحتت:
@@ -3485,6 +3569,7 @@ http.createServer(async (req, res) => {
 - [[/webhook]] بيحسب التوقيع بنفسه من الرسالة والسر المشترك ([[createHmac]])، ويقارنه باللي وصل بـ [[timingSafeEqual]]. مش متساويين: [[401]].
 - [[WHERE id = ? AND amount = ? AND status = 'new']] فيها ٣ حمايات في سطر: الطلب ده، وبالمبلغ **اللي إحنا سجلناه**، ولسه ماتدفعش. رسالة اتبعتت مرتين مبتعملش حاجة تاني مرة.
 - [[/done]] بتقرا الحالة من قاعدة البيانات، ومبتصدّقش أي حاجة في اللينك غير رقم الطلب. ولو لسه، بتعمل refresh كل ٣٠٠ مللي.
+- [[handle(…).catch(…)]]: نت قطع في نص طلب بيرمي خطأ، وخطأ من غير [[catch]] في دالة [[async]] بيقفل السيرفر كله. كده الطلب ده بس هو اللي بيقع.
 - [[/book]] بيحفظ آخر صفحة، ولو جيت من غير رقم بيكمّل منها.
 
 ### البوابة الوهمية
@@ -3669,13 +3754,13 @@ test("nobody can say «paid» but the gateway", async ({ browser, request }) => 
 
 [[afterAll]] بيمسح صفوف الشخصين دول بالاسم. وبعد كل التشغيلات:
 
-~~~js
-const { DatabaseSync } = require("node:sqlite");
+~~~js count.mjs
+import { DatabaseSync } from "node:sqlite";
 const db = new DatabaseSync("test.db");
 console.log(db.prepare("SELECT (SELECT count(*) FROM orders) AS o, (SELECT count(*) FROM progress) AS p").get());
 ~~~
 
-~~~text الناتج
+~~~text node count.mjs
 [Object: null prototype] { o: 0, p: 0 }
 ~~~
 

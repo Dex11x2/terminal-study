@@ -2156,7 +2156,11 @@ function answer(path, req) {
   if (path === "/guide") return html($__bt<h2 id=start>البداية</h2><h2 id="التركيب">التركيب</h2><p>$__{"شرح ".repeat(300)}</p>$__bt);
   if (path === "/spec-1999") return html($__bt<a name="chapter-4"></a><h2>الفصل الرابع</h2><p>$__{"text ".repeat(300)}</p>$__bt);
   if (path === "/manual") return [301, { location: "/guide" }, ""];
-  if (path === "/forms") return req.headers["accept-language"] ? html("شرح الفورم ".repeat(100)) : [302, { location: "/forms?lang=" + ["sv", "ko", "pt"][Math.floor(Math.random() * 3)] }, ""];
+  if (path === "/forms") {
+    const lang = req.headers["accept-language"] ?? "*";     // "*" means: any language
+    if (lang !== "*" || req.url.includes("lang=")) return html("شرح الفورم ".repeat(100));
+    return [302, { location: "/forms?lang=" + ["sv", "ko", "pt"][Math.floor(Math.random() * 3)] }, ""];
+  }
   if (path === "/api") return [200, {}, '<title>Moved</title><script>location.replace("/guide")</script>'];
   if (path === "/circle") return [302, { location: "/circle" }, ""];
   if (path === "/robots-only") return [403, {}, "no robots"];
@@ -2327,7 +2331,16 @@ process.exitCode = report.length ? 1 : 0;
 200
 ~~~
 
-المتصفح دايمًا بيبعت لغته، والسكربت لأ، فالموقع بيخمّن. من غير السطر ده كنت هتكتب «اتنقل» على لينك سليم، وكل مرة بعنوان مختلف.
+المتصفح بيبعت لغة صاحبه، و [[curl]] مبيبعتش حاجة، و [[fetch]] بتاعة Node بتبعت [[accept-language: *]]، يعني «أي لغة». فالموقع بيخمّن. شيلنا الـ [[headers]] من [[links.mjs]] وشغّلناها مرتين:
+
+~~~text node links.mjs docs من غير accept-language (سطر الفورم بس)
+MOVED   http://127.0.0.1:4390/forms 
+          http://127.0.0.1:4390/forms?lang=pt | in html.md
+MOVED   http://127.0.0.1:4390/forms 
+          http://127.0.0.1:4390/forms?lang=sv | in html.md
+~~~
+
+«اتنقل» على لينك سليم، وكل مرة بعنوان مختلف.
 
 - المهلة، ورفض الاتصال، و 403 و 500: كلهم [[ASK]]. الميت المؤكد 404 و 410 وبس.
 
@@ -2486,7 +2499,7 @@ const quiet = new Set(ignore.filter((x) => x.until >= today).map((x) => x.url));
 const left = report.filter(([, url]) => !quiet.has(url));
 
 for (const [say, url, why, files] of left.sort()) console.log(say.padEnd(7), url, "\n         ", why, "| in", [...new Set(files)].join(", "));
-for (const x of ignore) if (!pages.has(x.url)) console.log("UNUSED ", x.url, "\n          not in any file now, delete it from ignore.json");
+for (const x of ignore) if (!pages.has(x.url.split("#")[0])) console.log("UNUSED ", x.url, "\n          not in any file now, delete it from ignore.json");
 console.log($__bt$__{list.length} pages, $__{left.length} to look at, $__{report.length - left.length} ignored$__bt);
 process.exitCode = left.length ? 1 : 0;
 ~~~
@@ -2497,6 +2510,7 @@ UNUSED  http://127.0.0.1:4390/deleted-page
 9 pages, 6 to look at, 1 ignored
 ~~~
 
+- [[split("#")[0]]]: الصفحات متخزّنة من غير الـ anchor، فاستثناء على [[/guide#testing]] من غيرها كان هيشتغل **و** يتقال عليه «مبيتستخدمش».
 - [[until]] نص بالشكل سنة-شهر-يوم، فالمقارنة بـ [[>=]] صح من غير [[Date]].
 - [[why]] إجباري في الـ review: «403» مش سبب، «اتفتح باليد يوم كذا وشغال» سبب.
 - الغلطة الشائعة قايمة استثناءات بتكبر ومبتنقصش. التاريخ بيخليها تتراجع لوحدها.` },

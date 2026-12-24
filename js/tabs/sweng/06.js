@@ -839,7 +839,7 @@ export const DAY = 24 * 60 * 60 * 1000;
 ~~~ts src/desk.ts
 import { DAY, type Member } from "./member.ts";
 
-// renewing the same plan extends what is left
+// a new payment extends what is left
 export function renewAtDesk(member: Member, days: number): Member {
   const oldEnd = member.paidUntil ?? new Date();
   return { ...member, paidUntil: new Date(Date.now() + days * DAY) };
@@ -849,7 +849,7 @@ export function renewAtDesk(member: Member, days: number): Member {
 ~~~ts src/online.ts
 import { DAY, type Member } from "./member.ts";
 
-// renewing the same plan extends what is left
+// a new payment extends what is left
 export function renewOnline(member: Member, days: number): Member {
   const now = new Date();
   const oldEnd = member.paidUntil && member.paidUntil > now ? member.paidUntil : now;
@@ -861,7 +861,7 @@ export function renewOnline(member: Member, days: number): Member {
 ~~~ts src/admin.ts
 import { DAY, type Member } from "./member.ts";
 
-// renewing the same plan extends what is left
+// a new payment extends what is left
 export function renewByAdmin(member: Member, days: number): Member {
   const start = Math.max(Date.now(), member.paidUntil?.getTime() ?? 0);
   return { ...member, paidUntil: new Date(start + days * DAY) };
@@ -905,9 +905,9 @@ renewByAdmin 68 days left
 ## ٢. كام نسخة من القاعدة؟
 
 ~~~text grep -rn "extends what is left" src
-src/admin.ts:3:// renewing the same plan extends what is left
-src/desk.ts:3:// renewing the same plan extends what is left
-src/online.ts:3:// renewing the same plan extends what is left
+src/admin.ts:3:// a new payment extends what is left
+src/desk.ts:3:// a new payment extends what is left
+src/online.ts:3:// a new payment extends what is left
 ~~~
 
 (في PowerShell: [[Select-String "extends what is left" src/*.ts]].)
@@ -1174,7 +1174,8 @@ const [head, ...lines] = fs.readFileSync(process.argv[2], "utf8").trim().split(/
 const names = head.split(","), owed = new Map();
 for (const line of lines) {
   const r = Object.fromEntries(line.split(",").map((v, i) => [names[i], v]));
-  const lost = Math.max(0, Number(r.left_before)) + Number(r.days) - Number(r.left_after);
+  const [before, days, after] = [r.left_before, r.days, r.left_after].map((v) => (v?.trim() ? Number(v) : NaN));
+  const lost = Math.max(0, before) + days - after;
   if (!Number.isFinite(lost)) throw new Error("bad line: " + line);
   if (lost > 0) owed.set(r.member, [...(owed.get(r.member) ?? []), { lost, by: r.by, at: r.paid_at }]);
 }
@@ -1188,7 +1189,7 @@ for (const [member, list] of owed) console.log(member, "+" + list.reduce((n, x) 
 
 - [[Math.max(0, …)]] على [[left_before]]: نجوى كانت خلصانة من ٦ أيام، ومن غيرها كانت هتطلع «مديونة بـ ٦».
 - [[Map]] بيجمّع لكل مشترك، وهاني ليه سطرين.
-- سطر ناقص بيوقف السكربت بدل ما يحسب [[NaN]] ويعدّيه.
+- خانة ناقصة أو فاضية بتوقف السكربت. والفاضية هي الفخ: [[Number("")]] بـ صفر مش [[NaN]]، فسطر [[left_after]] بتاعه فاضي كان هيطلع «خسر ٦٨ يوم».
 
 كلهم من [[desk]] و [[online]]، ومفيش ولا واحد من [[admin]]. ده تأكيد مستقل للتشخيص: لو كان طلع حد من [[admin]]، يبقى فيه سبب تاني لسه منعرفوش.
 

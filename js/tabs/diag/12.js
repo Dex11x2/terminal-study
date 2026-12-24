@@ -1673,7 +1673,7 @@ recipe 3: فيه تعديلات متحفظتش
 | الوقت بالثانية | تقارنه باللي المستخدم فاكره |
 | [[inputType]] و [[data]] | كتابة ([[insertText]])، ولا لصق ([[insertFromPaste]])، ولا مسح؟ وبأي حرف؟ |
 | [[isTrusted]] | [[true]]: المتصفح هو اللي عمل الحدث (كيبورد، ماوس، أو أداة زي Playwright). [[false]]: كود في الصفحة نادى [[dispatchEvent]] |
-| [[firstDifference]] | مكان أول حرف مختلف، ورقمه في الناحيتين |
+| [[firstDifference]] | مكان أول حرف مختلف، ورقمه في الناحيتين. بنناديها بعد [[dirty()]] بس: على نصين متساويين اللوب ده مبيخلصش |
 
 [["[debug]"]] في أول كل سطر عشان نلاقيهم ونشيلهم.
 
@@ -1730,9 +1730,12 @@ recipe 1: فيه تعديلات متحفظتش
   status.textContent = "مفتوحة";
 
   const dirty = () => box.value !== saved;
-  document.querySelector("#save").onclick = async () => {
+  const save = document.querySelector("#save");
+  save.onclick = async () => {
     const sent = box.value;                                 // he may keep typing while it travels
+    save.disabled = true;                                   // one at a time: an old slow save must not land on a new one
     const r = await fetch(url, { method: "PUT", body: sent.replaceAll("\n", newline) }).catch(() => null);
+    save.disabled = false;
     if (r?.ok) saved = sent;
     status.textContent = r?.ok ? "اتحفظت" : "متحفظتش، جرّب تاني";
   };
@@ -1746,8 +1749,9 @@ recipe 1: فيه تعديلات متحفظتش
 ~~~
 
 - [[let saved = box.value]] **بعد** [[box.value = file]]: الاتنين عدّوا من نفس الباب، فالمقارنة عادلة.
-- [[newline]]: الملف يرجع بنفس نهاياته. من غيرها، أول حفظ كان هيغيّر كل سطور ملف ويندوز، والـ [[git diff]] يبقى أحمر كله.
+- [[newline]]: الملف يرجع بنفس نهاياته. من غيرها، أول حفظ كان هيغيّر كل سطور ملف ويندوز، والـ [[git diff]] يبقى أحمر كله. (ملف نهاياته مخلوطة، شوية كده وشوية كده، هيتوحّد على [[\r\n]] مع أول حفظ. لو ده يفرق معاك، قوله للمستخدم قبلها.)
 - [[saved = sent]] مش [[box.value]]: لو كمّل كتابة والحفظ لسه في السكة، الجديد لسه متحفظش.
+- [[save.disabled]]: من غيرها حفظتين ورا بعض، والأولى اتأخرت في السكة، فوصلت بعد التانية. جرّبناها: الشاشة كاتبة «اتحفظت»، واللي في الملف الكلام **القديم**.
 - [[beforeunload]]: نفس السؤال وهو بيقفل التاب كله.
 
 **البديل المرفوض:** [[let touched = false]] وتبقى [[true]] مع أول [[input]]. بيسكّت الرسالة على [[recipe]]، بس كتب حرف ومسحه = «فيه تعديلات»، وأي كود بيغيّر الصندوق من غير حدث بيضيع في سكوت.
@@ -1815,7 +1819,7 @@ test("typed while it was saving: still something to save", async ({ page }) => {
 });
 ~~~
 
-الاختبارات بتكتب ملفاتها في [[test-notes]]، مش في ملاحظات حد.
+الاختبارات بتكتب ملفاتها في [[test-notes]]، مش في ملاحظات حد. واقفل [[node server.mjs]] اللي شغال من فوق ([[Ctrl+C]]) قبلها: [[webServer]] بيشغّل سيرفره على نفس البورت.
 
 ~~~text npx playwright test (بـ editor-new.html)
   ok 1 tests\dirty.spec.mjs:16:3 › shopping: opened and closed, nothing to save (1.5s)

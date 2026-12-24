@@ -757,6 +757,7 @@ for (const a of actions) doIt[a.do](a);`,
     })));
   }
   function send(type, e) {
+    if (e && (!e.isPrimary || e.button > 0)) return;   // the first finger, and the left button
     const [next, actions] = handle(state, { type, y: e ? e.clientY - list.getBoundingClientRect().top : 0 });
     if (next !== state) { state = next; draw(); }   // same object: nothing changed, nothing to draw
     for (const a of actions) doIt[a.do](a);
@@ -860,6 +861,7 @@ function pressSong(state, id) {
     })));
   }
   function send(type, e) {
+    if (e && (!e.isPrimary || e.button > 0)) return;   // the first finger, and the left button
     const [next, actions] = handle(state, { type, y: e ? e.clientY - list.getBoundingClientRect().top : 0 });
     if (next !== state) { state = next; draw(); }   // same object: nothing changed, nothing to draw
     for (const a of actions) doIt[a.do](a);
@@ -877,6 +879,8 @@ function pressSong(state, id) {
 ~~~
 
 كل اللي فيها ٣ حاجات: تحويل مكان الماوس لـ [[y]] جوه القايمة، ورسم الحالة، و [[doIt]] اللي بتنفّذ. مفيهاش ولا [[if]] عن معنى الضغطة.
+
+[[isPrimary]] و [[button]] سطر حراسة، ومش قرار: صباع تاني أو زرار الماوس اليمين ميوصلوش للقلب أصلًا. من غيره جرّبنا حاجتين غلط: كليك يمين شغّل أغنية، وصباع تاني لمس القايمة في نص السحبة فمسح [[before]] الأصلية، و Escape مرجّعتش حاجة. والـ ٦ اختبارات مش هتشوف ده، لأنه بيحصل قبل [[handle]].
 
 [[setPointerCapture]] بتخلّي [[pointermove]] و [[pointerup]] يوصلوا للقايمة حتى لو المؤشر خرج برّاها. و [[if (next !== state)]] بترسم بس لما حاجة تتغيّر.
 
@@ -986,7 +990,7 @@ test("while selecting, a click selects and plays nothing", () => {
 **إيه اللي حصل؟** [[pressSong]] كان جواها فرع محدش افتكره: «لو بنختار». المسار الجديد اتعمل **جنبها** مش **فيها**، فالفرع ضاع. وفيه شاهد تاني قال نفس الكلام:
 
 ~~~text npx tsc --noEmit --allowJs --checkJs --strict false --noUnusedLocals --target esnext --module nodenext playlist.mjs
-playlist.mjs(29,10): error TS6133: 'pressSong' is declared but its value is never read.
+playlist.mjs(31,10): error TS6133: 'pressSong' is declared but its value is never read.
 ~~~
 
 (محتاج [[npm install --save-dev typescript]] في الفولدر.) تحذير «محدش بيستخدمها» **بعد تعديلك مباشرة** معناه غالبًا إنك سبت سلوك وراك. متمسحهاش قبل ما تقرا كل فرع فيها.
@@ -1063,7 +1067,7 @@ locator.click: Timeout 30000ms exceeded.
 - اختبار متصفح واحد للأسلاك، والباقي هنا.`,
           sol: R`علامة السطر اللي **بيقرّر**: فيه [[if]] عن اللي المستخدم يقصده. وعلامة السطر اللي **بينفّذ**: فيه [[fetch]] أو [[localStorage]] أو [[textContent]] أو [[classList]]. لو لقيت الاتنين في نفس السطر أو نفس الـ [[if]]، ابدأ بيه: خلّيه يرجّع كلمة ([["save"]]) بدل ما ينفّذ، ونفّذ برّه.
 
-اتشغّل على Node 24.22 و TypeScript 6.0 و Playwright 1.66 و Chrome 159 على ويندوز.`,
+اتشغّل على Node 24.22 و TypeScript 7.1 و Playwright 1.66 و Chrome 159 على ويندوز.`,
           practice: [
             { lvl: 'سريع', t: R`**توقّع قبل ما تشغّل.** إيه الأوامر اللي هتطلع من ٣ جولات على قايمة فيها ٣ أغاني (السطر ٤٠ بيكسل): ضغطة ورفعة عند [[y: 130]]، ورفعة عند ٢٠ من غير ضغطة قبلها، وضغطة عند ٢٠ وبعدها ٣ حركات كل واحدة ٤ بيكسل ورفعة؟`, done: R`كتبت توقّعك لكل جولة، وعرفت أنهي واحدة فاجئتك وليه.`, sol: R`~~~js predict.mjs
 import { start, handle } from "./playlist.mjs";
