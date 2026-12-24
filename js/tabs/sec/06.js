@@ -2605,13 +2605,13 @@ select has_function_privilege('anon', 'hello()', 'execute') as before,
 node ~/scrub.mjs --self-test
 node ~/scrub.mjs
 git log --oneline -S"00-00-5E-00-53-0A" --all
-node ~/scrub.mjs $(git rev-list --all)`,
+git rev-list --all | node ~/scrub.mjs -`,
           lines: [
             R`البحث المعتاد: كلمات من دماغك، في الملفات اللي في آخر commit. [[-n]] رقم السطر، و [[-i]] من غير تفرقة بين الكبير والصغير، و [[-E]] عشان [[|]] تبقى «أو». مفيش ناتج هنا معناه «الكلمات دي مش موجودة»، مش «الملف نضيف».`,
             R`قبل ما تصدّق إن السكربت قال «نضيف»: يجرّب نفسه على كل قيمة جمعها. لازم الرقمين يبقوا متساويين.`,
             R`الفحص نفسه على آخر commit. [[LEAK]] بيخلّي رقم الخروج 1، و [[check]] للمراجعة بالعين بس.`,
             R`[[-S"نص"]]: الـ commits اللي النص ده ظهر فيها أو اختفى. مفيد لما تبقى عارف القيمة.`,
-            R`[[git rev-list --all]] بيطبع هاش كل commit، والسكربت بيفحص كل واحد فيهم. ده السؤال الصح لريبو اتنشر.`,
+            R`[[git rev-list --all]] بيطبع هاش كل commit، و [[-]] بتقول للسكربت: خد القايمة من الـ pipe وافحص كل واحد فيها. ده السؤال الصح لريبو اتنشر.`,
           ],
           try: R`في فولدر جديد، اعمل [[scrub.mjs]] وريبو صغير فيه الـ MAC الحقيقي بتاعك (على جهازك بس، من غير push)، وشغّل الفحص. وبعدها حط الـ hook واثبت إنه بيوقف الـ push حتى لو مسحت الرقم في commit تاني.`,
           teach: R`## ١. إيه اللي في الناتج ده بيدل عليك؟
@@ -2688,6 +2688,9 @@ const addMac = mac => {
   if (hex.length !== 12 || /^0+$/.test(hex)) return;
   const two = hex.match(/../g);
   add("MAC", two.join(":")); add("MAC", two.join("-")); add("MAC", hex);
+  const b = two.map(h => parseInt(h, 16)); b[0] ^= 2;                            // the same number inside an IPv6 address (EUI-64)
+  const eui = [...b.slice(0, 3), 0xff, 0xfe, ...b.slice(3)];
+  add("IPv6", [0, 2, 4, 6].map(i => (eui[i] * 256 + eui[i + 1]).toString(16)).join(":"));
 };
 
 const user = os.userInfo().username;
@@ -2740,13 +2743,18 @@ if (process.argv.includes("--self-test")) {
 }
 
 // git grep reads the patterns from stdin (-f -): nothing on disk, nothing on the command line
-const revs = process.argv.length > 2 ? process.argv.slice(2) : ["HEAD"];
-const r = spawnSync("git", ["-c", "core.quotepath=off", "grep", "-n", "-I", "-i", "-F", "-f", "-", ...revs, "--", ".", ":(exclude,glob)**/node_modules/**"],
-  { input: ids.map(i => i.text).join("\n") + "\n", encoding: "utf8", maxBuffer: 1 << 28 });
-if (r.status > 1) { console.error(r.stderr.trim()); process.exit(2); }
+const args = process.argv.slice(2);                                             // "-": one commit per line on our own stdin
+const revs = args[0] === "-" ? fs.readFileSync(0, "utf8").split(/\s+/).filter(Boolean) : args.length ? args : ["HEAD"];
+let out = "";
+for (let at = 0; at < revs.length; at += 200) {                                 // 200 at a time: Windows limits the command line
+  const r = spawnSync("git", ["-c", "core.quotepath=off", "grep", "-n", "-I", "-i", "-F", "-f", "-", ...revs.slice(at, at + 200), "--", ":(top)", ":(top,exclude,glob)**/node_modules/**"],
+    { input: ids.map(i => i.text).join("\n") + "\n", encoding: "utf8", maxBuffer: 1 << 28 });
+  if (r.status !== 0 && r.status !== 1) { console.error((r.stderr || String(r.error)).trim()); process.exit(2); }
+  out += r.stdout;
+}
 
 let bad = 0;
-for (const line of r.stdout.split(/\r?\n/).filter(Boolean)) {
+for (const line of out.split(/\r?\n/).filter(Boolean)) {
   const [, rev, file, no, text] = line.match(/^([^:]*):(.*?):(\d+):(.*)$/);
   const found = hits(text).sort((a, b) => b.text.length - a.text.length);   // longest first
   let shown = text;
@@ -2762,19 +2770,21 @@ process.exit(bad ? 1 : 0);
 الحتت المهمة:
 
 - **[[add(kind, text, strong)]]:** بيرمي القيم اللي أقصر من ٥ حروف (اسم زي [[ali]] هيطلع في كل ملف)، والقيم الوهمية اللي بعض المصانع بتسيبها ([[To be filled by O.E.M.]]).
-- **[[addMac]]:** نفس الـ MAC بيتكتب بنقطتين في لينكس، وبشرطة في ويندوز، وساعات من غير فواصل. لو دوّرت على شكل واحد هتفوّت الباقي.
+- **[[addMac]]:** نفس الـ MAC بيتكتب بنقطتين في لينكس، وبشرطة في ويندوز، وساعات من غير فواصل. لو دوّرت على شكل واحد هتفوّت الباقي. ومعاهم الشكل اللي جوه الـ IPv6، بيتحسب من الـ MAC، فبيتمسك حتى لو الكارت دلوقتي عنوانه عشوائي.
 - **[[strong]]:** الأرقام الطويلة [[true]]، والأسامي [[false]]. الفرق ده هو اللي بيفصل بين «وقّف الـ push» و «بص بعينك».
 - **ويندوز:** بينده [[powershell]] (موجود على كل ويندوز) مرة واحدة ويطلّع كل القيم. ولينكس: ملفات [[/etc/machine-id]] و [[/sys/class/dmi/id]]. سيريال الـ BIOS في لينكس محتاج root، فالـ [[catch]] بيعدّيه.
 - **[[git grep … -f - HEAD]]:** [[-F]] نص حرفي مش regex (النقطة نقطة)، و [[-I]] يسيب الملفات الـ binary، و [[-f -]] الأنماط من الـ stdin. و [[HEAD]] معناها الملفات **زي ما هي في الـ commit**، مش اللي على الديسك.
-- **[[:(exclude,glob)**/node_modules/**]]:** كود مش بتاعك. ده غير إن المفروض ميبقاش في الريبو أصلًا.
+- **[[:(top)]]:** الريبو كله، حتى لو شغّلته من فولدر جواه. من غيرها [[git grep]] بيبص على الفولدر اللي انت فيه بس، ويقول «no leaks» والتسريب في الـ README اللي فوق.
+- **[[:(top,exclude,glob)**/node_modules/**]]:** كود مش بتاعك. ده غير إن المفروض ميبقاش في الريبو أصلًا.
+- **[[-]] و ٢٠٠ في المرة:** القايمة بتيجي من الـ pipe وبتتقسم. ويندوز ليه حد لطول سطر الأمر: ١٠٠٠ هاش على السطر وقفوا بـ [[Argument list too long]].
 - **الترتيب بالأطول:** [[/home/nabil]] تتغطى قبل [[nabil]]، وإلا هيبقى [[/home/<user name>]] ويضيع إن ده مسار.
 
 ## ٤. جرّبه
 
-لينكس أو WSL (الملف في الـ home):
+لينكس أو WSL (الملف في الـ home، و [[git config --global user.name]] و [[user.email]] متظبطين):
 
 ~~~bash
-mkdir garden && cd garden && git init -q
+mkdir garden && cd garden && git init -q -b main
 MAC=$(cat /sys/class/net/*/address | grep -v 00:00:00:00:00:00 | head -1)
 printf '# garden\nMacAddress : %s\nlogs are in %s/garden/logs\n' "$MAC" "$HOME" > README.md
 git add README.md && git commit -qm "docs: network check"
@@ -2784,12 +2794,14 @@ node ~/scrub.mjs; echo "exit=$?"
 ويندوز (PowerShell 7 أو 5.1):
 
 ~~~powershell
-mkdir garden | Out-Null; cd garden; git init -q
+mkdir garden | Out-Null; cd garden; git init -q -b main
 $n = Get-CimInstance Win32_NetworkAdapter -Filter "PhysicalAdapter=True" | Select-Object -First 1
 @("# garden", "MacAddress : $($n.MACAddress)", "InstanceId : $($n.PNPDeviceID)") | Set-Content README.md
 git add README.md; git commit -qm "docs: card"
-node ~/scrub.mjs; "exit=$LASTEXITCODE"
+node "$HOME\scrub.mjs"; "exit=$LASTEXITCODE"
 ~~~
+
+[[$HOME]] مش [[~]]: PowerShell 5.1 مبيفكّش [[~]] لبرنامج زي [[node]]، فبيقول [[Cannot find module '…\garden\~\scrub.mjs']]. في أي أمر [[node ~/scrub.mjs]] تحت، اكتبها كده على 5.1.
 
 ~~~text آخر الناتج على ويندوز
 LEAK  HEAD README.md:2  MacAddress : <MAC>
@@ -2798,12 +2810,42 @@ LEAK  HEAD README.md:3  InstanceId : <InstanceId>
 exit=1
 ~~~
 
-وده الـ README الكبير بتاع القسم ١ ومعاه [[src/log.js]] فيه [[workstationId]]، و [[src/notes.txt]] فيه مسار:
+عايز نفس المعمل بالظبط بالقيم المخترعة؟ احفظ الـ README بتاع القسم ١ باسم [[README.md]] جنب [[scrub.mjs]]، ومن نفس الفولدر افتح كونتينر:
+
+~~~bash لينكس وماك و Git Bash
+MSYS_NO_PATHCONV=1 docker run --rm -it --hostname station --mac-address 00:00:5e:00:53:0a -v "$PWD:/lab:ro" node:24-alpine sh
+~~~
+
+~~~powershell PowerShell
+docker run --rm -it --hostname station --mac-address 00:00:5e:00:53:0a -v "$__{PWD}:/lab:ro" node:24-alpine sh
+~~~
+
+وجواه ([[su - nabil]] بتخليك المستخدم ده):
+
+~~~bash
+apk add -q git
+echo 5d0c1fb2a9e84c7d9b3e6f1204a7c8d1 > /etc/machine-id
+adduser -D nabil
+su - nabil
+~~~
+
+~~~bash
+cp /lab/scrub.mjs ~/
+git config --global user.name Lab
+git config --global user.email lab@example.test
+mkdir garden && cd garden && git init -q -b main && mkdir src
+cp /lab/README.md .
+echo 'export const workstationId = "w-1";' > src/log.js
+echo "logs are in /home/nabil/garden/logs" > src/notes.txt
+git add README.md src && git commit -qm "docs: network check"
+~~~
+
+[[src/log.js]] فيه [[workstationId]] و [[src/notes.txt]] فيه مسار، والاتنين هنحتاجهم في القسم ٥. الفحص:
 
 ~~~text node ~/scrub.mjs; echo "exit=$?"
-looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x2, machine id x1
+looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x1, machine id x1
 LEAK  HEAD README.md:7  MacAddress   : <MAC>
-LEAK  HEAD README.md:8  LinkLocal    : <IPv6>%eth0
+LEAK  HEAD README.md:8  LinkLocal    : fe80::<IPv6>%eth0
 check HEAD README.md:11  Open the site: http://<host name>:3000
 check HEAD src/log.js:1  export const work<host name>Id = "w-1";
 LEAK  HEAD src/notes.txt:1  logs are in <home path>/garden/logs
@@ -2816,8 +2858,8 @@ exit=1
 ### يعرف يلاقي أصلًا؟
 
 ~~~text node ~/scrub.mjs --self-test
-looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x2, machine id x1
-self-test: 12 of 12 found
+looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x1, machine id x1
+self-test: 11 of 11 found
 ~~~
 
 بيحط كل قيمة في سطر (بحروف كبيرة) ويشوف هيلاقيها ولا لأ. فحص عمره ما وقع ممكن يكون مش شغال. وفعلًا أول نسخة من السكربت ده كانت بتقع على ويندوز بـ [[TypeError: object null is not iterable]]: الملفات هناك بتنتهي بـ [[\r\n]]، والنقطة في الـ regex مبتطابقش [[\r]]. على لينكس كانت شغالة ١٠٠٪.
@@ -2827,7 +2869,7 @@ self-test: 12 of 12 found
 | السطر | الحكم | ليه |
 |---|---|---|
 | [[MacAddress : <MAC>]] | تسريب | ١٢ رقم hex مبيطلعوش بالصدفة |
-| [[LinkLocal : <IPv6>]] | تسريب | نفس الـ MAC بشكل تاني |
+| [[LinkLocal : fe80::<IPv6>]] | تسريب | نفس الـ MAC بشكل تاني |
 | [[logs are in <home path>/…]] | تسريب | فيه اسم المستخدم، ومش هيشتغل عند غيرك أصلًا |
 | [[http://<host name>:3000]] | تسريب بس صغير | هنا قاصد الجهاز فعلًا: بدّله بـ [[localhost]] |
 | [[work<host name>Id]] | إنذار كداب | [[station]] جزء من [[workstationId]]، ملوش علاقة بالجهاز |
@@ -2846,7 +2888,7 @@ node ~/scrub.mjs; echo "exit=$?"
 
 ~~~text الناتج
 3 leak(s)
-looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x2, machine id x1
+looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x1, machine id x1
 check HEAD README.md:11  Open the site: http://<host name>:3000
 check HEAD src/log.js:1  export const work<host name>Id = "w-1";
 no leaks in 1 commit(s)
@@ -2866,22 +2908,22 @@ exit=0
 ## ٧. القديم لسه في التاريخ
 
 ~~~bash
-git log --oneline -S"$MAC" --all
-node ~/scrub.mjs $(git rev-list --all); echo "exit=$?"
+git log --oneline -S"00-00-5E-00-53-0A" --all
+git rev-list --all | node ~/scrub.mjs -; echo "exit=$?"
 ~~~
 
 ~~~text الناتج (سطور check متشالة)
 5ae7765 docs: use example values
 0ecf213 docs: network check
-looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x2, machine id x1
+looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x1, machine id x1
 LEAK  0ecf213 README.md:7  MacAddress   : <MAC>
-LEAK  0ecf213 README.md:8  LinkLocal    : <IPv6>%eth0
+LEAK  0ecf213 README.md:8  LinkLocal    : fe80::<IPv6>%eth0
 LEAK  0ecf213 src/notes.txt:1  logs are in <home path>/garden/logs
 3 leak(s)
 exit=1
 ~~~
 
-[[-S]] طلّع الاتنين: اللي القيمة دخلت فيه واللي خرجت فيه. (كتابة القيمة في الأمر بتسيبها في الـ history بتاع الـ shell عندك. السكربت مبيعملش كده.) على PowerShell القايمة بتتكتب كده: [[node ~/scrub.mjs (git rev-list --all)]].
+[[-S]] طلّع الاتنين: اللي القيمة دخلت فيه واللي خرجت فيه. (كتابة القيمة في الأمر بتسيبها في الـ history بتاع الـ shell عندك. السكربت مبيعملش كده.) على PowerShell السطر التاني: [[git rev-list --all | node "$HOME\scrub.mjs" -]]، ورقم الخروج في [[$LASTEXITCODE]].
 
 - **لسه متعملش push:** ادمج الـ commits قبل ما ترفع. هنا كانوا اتنين: [[git reset --soft HEAD~1]] وبعدها [[git commit --amend]]، فبقوا commit واحد نضيف. ولأكتر من كده [[git rebase -i]].
 - **اترفع لريبو عام:** إعادة كتابة التاريخ ([[git filter-repo]]) بتشيله من الريبو بتاعك، مش من الـ forks ولا من نسخ الناس. وثائق GitHub نفسها بتقول كده. مع باسورد الحل إنك تلغيه. هنا مفيش إلغاء، فقرر على حسب القيمة: MAC في مشروع صغير ممكن تصلّحه للأمام وتكمّل، واسم الـ Wi-Fi بتاع بيتك يستاهل التنضيف.
@@ -2890,12 +2932,12 @@ exit=1
 
 ~~~bash .git/hooks/pre-push
 #!/bin/sh
-# one line per pushed ref: <local ref> <local sha> <remote ref> <remote sha>
+# $1 is the remote's name. One line per pushed ref: <local ref> <local sha> <remote ref> <remote sha>
 while read -r lref lsha rref rsha; do
   case "$lsha" in *[!0]*) ;; *) continue ;; esac      # deleting a branch: nothing to scan
-  new=$(git rev-list "$lsha" --not --remotes) || exit 1
+  new=$(git rev-list "$lsha" --not --remotes="$1") || exit 1
   [ -z "$new" ] && continue
-  node "$HOME/scrub.mjs" $new || { echo "pre-push: stopped, clean these commits first" >&2; exit 1; }
+  echo "$new" | node "$HOME/scrub.mjs" - || { echo "pre-push: stopped, clean these commits first" >&2; exit 1; }
 done
 ~~~
 
@@ -2903,8 +2945,8 @@ done
 
 - git بيبعت للـ hook سطر لكل فرع هيترفع: الاسم والهاش عندك، والاسم والهاش هناك.
 - مسح فرع بييجي بهاش كله أصفار. [[*[!0]*]] = «فيه أي حرف غير الصفر».
-- [[git rev-list X --not --remotes]]: الـ commits اللي عندك ومش موجودة على أي remote، يعني اللي هيترفع فعلًا.
-- [[$new]] من غير علامات تنصيص بالقصد: عايزينه يتقسم لكذا argument.
+- [[git rev-list X --not --remotes="$1"]]: الـ commits اللي عندك ومش موجودة على الـ remote **ده**، يعني اللي هيترفع فعلًا. [[$1]] اسم الـ remote، و git بيبعته للـ hook.
+- **ليه مش [[--remotes]] لوحدها؟** معناها «مش موجودة على أي remote». عندك ريبو private اسمه [[origin]]، وزوّدت [[public]]؟ كل الـ commits موجودة على [[origin]]، فالقايمة فاضية، والـ hook بيعدّي من غير ما يفحص. جرّبناها: الـ MAC اترفع للريبو العام و [[exit=0]].
 
 الاختبار المهم: رقم دخل في commit، واتشال في اللي بعده. آخر commit نضيف:
 
@@ -2922,6 +2964,7 @@ exit=1
 ## ٩. اللي السكربت ده مبيشوفوش
 
 - **بيانات الـ commit:** اسمك وإيميلك في [[git log]] (التمرين الرابع).
+- **ملف UTF-16:** [[>]] في PowerShell 5.1 بيكتب بالشكل ده، و git بيشوفه binary، فـ [[-I]] بيعدّيه والسكربت بيقول «no leaks» والـ MAC جواه. احفظ بـ [[| Out-File -Encoding utf8]] أو استخدم PowerShell 7. والأمر ده بيطلّع كل ملف git شايفه binary (بيبدأ بـ [[-]]): [[git diff --numstat $(git hash-object -t tree /dev/null) HEAD]].
 - **الصور والـ PDF:** [[-I]] بيعدّيهم. الصورة ممكن يكون فيها GPS في الـ EXIF، والسكرين شوت فيه اسم المستخدم في شريط العنوان.
 - **أجهزة تانية:** بيعرف الجهاز اللي شغال عليه بس. ناتج منسوخ من السيرفر محتاج الفحص يتشغّل هناك.
 - **قيم اتغيّرت:** لو بدّلت كارت الشبكة، الرقم القديم مبقاش معروف.
@@ -2943,6 +2986,7 @@ exit=1
 - [[sed]] على اسم الجهاز في الريبو كله، فتبوظ أسامي متغيرات.
 - تدوّر على الـ MAC بنقطتين بس، وهو مكتوب بشرطة.
 - تصلّح الملف وتفحص [[HEAD]] وتنسى الـ commit اللي قبله.
+- [[--not --remotes]] من غير اسم الـ remote في الـ hook، وعندك ريبو private وريبو عام.
 - تمسح الـ MAC وتسيب [[fe80::…ff:fe…]] تحته.`,
           },
           sol: R`المعمل: كونتينر [[node:24-alpine]] فيه git 2.56، باسم وMAC ومستخدم مخترعين، والـ remote ريبو [[--bare]] في فولدر جنبه. والسكربت اتشغّل كمان على ويندوز 11 من PowerShell 7 و 5.1 ومن Git Bash على ريبو مؤقت فيه قيم حقيقية اتمسح بعدها؛ الناتج مبيطبعش القيم، فاللي فوق هو الناتج زي ما هو. و [[--self-test]] هناك لقى كل القيم اللي جمعها. جزء الـ forks من وثائق GitHub.`,
@@ -2998,15 +3042,16 @@ check HEAD deploy.sh:3  scp dist.zip <host name>:/srv/www
 
 نفس الكلمة [[Garden]] طلعت مرة إنذار كداب ومرة تسريب. مفيش regex بيعرف الفرق ده، عشان كده السكربت بيقول [[check]] ويسيب الحكم ليك. والغلطة الشائعة إنك تزهق من الإنذارات فتشيل النوع كله من الفحص؛ الأحسن تسيبه [[check]] وتبص عليه وقت النشر.` },
             { lvl: 'تطبيق', t: R`**صلّح الـ hook البايظ:** زميلك كتب الـ [[pre-push]] ده: [[node "$HOME/scrub.mjs" HEAD]] وبس. اعمل commit فيه الـ MAC، وبعده commit بيمسحه، وارفع على ريبو [[--bare]] جنبك. الرقم وصل ولا لأ؟ اثبت ده من الريبو التاني، وصلّح.`, done: R`مع القديم: الـ push عدّى و [[git log -S]] على الـ remote لقى commit فيه الرقم. مع الجديد: وقف بـ [[pre-push: stopped]].`, sol: R`~~~bash
+MAC=$(grep -oiE '([0-9a-f]{2}[:-]){5}[0-9a-f]{2}' README.md | head -1)
 printf '#!/bin/sh\nnode "$HOME/scrub.mjs" HEAD\n' > .git/hooks/pre-push; chmod +x .git/hooks/pre-push
-git init -q --bare ../remote.git; git remote add origin ../remote.git
+git init -q -b main --bare ../remote.git; git remote add origin ../remote.git
 printf '# garden\n' > README.md; git commit -qam "docs: clean"
 git push -q origin main; echo "exit=$?"
 git -C ../remote.git log --oneline -S"$MAC"
 ~~~
 
 ~~~text الناتج (الـ hook القديم)
-looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x2, machine id x1
+looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x1, machine id x1
 no leaks in 1 commit(s)
 exit=0
 1210ef6 docs: clean
@@ -3015,18 +3060,35 @@ exit=0
 
 الـ hook قال «نضيف» وكان عنده حق عن [[HEAD]]. بس الـ push بيرفع كل الـ commits اللي ناقصة هناك، و [[1ab2b74]] فيه الرقم وأي حد يقدر يفتحه.
 
-التصليح هو الـ hook بتاع القسم ٨: يقرا السطور اللي git بيبعتها في الـ stdin، ويفحص [[git rev-list "$lsha" --not --remotes]]. بعده نفس الـ push بيقف، و [[git -C ../remote.git log]] مبيتغيّرش.` },
-            { lvl: 'تحدي', t: R`**كمّل الأداة:** اسم الجهاز ممكن يبقى في الـ commit نفسه مش في الملفات (إيميل زي [[nabil@station.local]]، أو رسالة فيها مسار). زوّد نسخة [[scrub-log.mjs]] بتفحص المؤلف والرسالة لكل commit وتطبع النوع بس.`, done: R`ريبو فيه commit بإيميل من اسم الجهاز، و commit رسالته فيها مسار: [[scrub.mjs]] يقول نضيف، و [[scrub-log.mjs]] يلاقي الاتنين و [[exit=1]].`, sol: R`انسخ [[scrub.mjs]] باسم [[scrub-log.mjs]]، وامسح من سطر [[// git grep reads the patterns]] لآخر الملف، وحط مكانه:
+التصليح هو الـ hook بتاع القسم ٨: يقرا السطور اللي git بيبعتها في الـ stdin، ويفحص [[git rev-list "$lsha" --not --remotes="$1"]]. حطه مكان القديم، وجرّب على ريبو فاضي تاني، لأن الأول وصله كل حاجة خلاص:
+
+~~~bash
+git init -q -b main --bare ../second.git; git remote add second ../second.git
+git push -q second main; echo "exit=$?"
+git -C ../second.git log --all --oneline
+~~~
+
+~~~text الناتج (الـ hook الجديد)
+looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x1, machine id x1
+LEAK  1ab2b74 README.md:2  MacAddress : <MAC>
+1 leak(s)
+pre-push: stopped, clean these commits first
+error: failed to push some refs to '../second.git'
+exit=1
+~~~
+
+الأمر الأخير ساكت: الريبو التاني فاضي.` },
+            { lvl: 'تحدي', t: R`**كمّل الأداة:** اسم الجهاز ممكن يبقى في الـ commit نفسه مش في الملفات (إيميل زي [[nabil@station.local]]، أو رسالة فيها مسار). زوّد نسخة [[scrub-log.mjs]] بتفحص المؤلف (author) واللي عمل الـ commit (committer) والرسالة لكل commit وتطبع النوع بس.`, done: R`ريبو فيه commit بإيميل من اسم الجهاز، و commit رسالته فيها مسار: [[scrub.mjs]] يقول نضيف، و [[scrub-log.mjs]] يلاقي الاتنين و [[exit=1]].`, sol: R`انسخ [[scrub.mjs]] باسم [[scrub-log.mjs]]، وامسح من سطر [[// git grep reads the patterns]] لآخر الملف، وحط مكانه:
 
 ~~~js آخر scrub-log.mjs
 // messages and authors are not in any file, so git grep never sees them
 const SEP = "\x1f";
-const log = execFileSync("git", ["log", "--all", "--format=%h" + SEP + "%an <%ae>" + SEP + "%B%x00"], { encoding: "utf8", maxBuffer: 1 << 28 });
+const log = execFileSync("git", ["log", "--all", "--format=%h" + SEP + "%an <%ae>" + SEP + "%cn <%ce>" + SEP + "%B%x00"], { encoding: "utf8", maxBuffer: 1 << 28 });
 let bad = 0;
 for (const entry of log.split("\0")) {
-  const [hash, author, message] = entry.trim().split(SEP);
+  const [hash, author, committer, message] = entry.trim().split(SEP);
   if (!hash) continue;
-  for (const [where, text] of [["author", author], ["message", message]])
+  for (const [where, text] of [["author", author], ["committer", committer], ["message", message]])
     for (const i of hits(text)) { console.log($__bt$__{hash} $__{where}: $__{i.kind}$__bt); bad++; }
 }
 console.log(bad ? $__bt$__{bad} place(s) to look at$__bt : "log is clean");
@@ -3037,20 +3099,23 @@ process.exit(bad ? 1 : 0);
 
 ~~~text الناتج
 $ node scrub.mjs; echo "exit=$?"
-looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x2, machine id x1
+looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x1, machine id x1
 no leaks in 1 commit(s)
 exit=0
 $ node scrub-log.mjs; echo "exit=$?"
-looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x2, machine id x1
+looking for: host name x1, user name x1, home path x4, MAC x3, IPv6 x1, machine id x1
 8158614 message: user name
 8158614 message: home path
 542cb3a author: host name
 542cb3a author: user name
-4 place(s) to look at
+542cb3a committer: host name
+542cb3a committer: user name
+6 place(s) to look at
 exit=1
 ~~~
 
 - [[%x00]] و [[\x1f]] فواصل مستحيل تيجي في رسالة. لو فصلت بسطر جديد، الرسالة اللي فيها أكتر من سطر هتتقسم غلط.
+- **ليه الـ committer كمان؟** [[git commit --amend --author="…"]] بيغيّر الـ author بس. جرّبناها: [[git log]] العادي بقى نضيف، والإيميل القديم لسه في الـ committer.
 - الإيميل ده بيتكتب لوحده: لو [[user.email]] مش متظبط، git ممكن يركّبه من اسم المستخدم واسم الجهاز. الحل قبل أول commit: [[git config --global user.email]] بالإيميل اللي عايز الناس تشوفه (GitHub بيديك واحد بينتهي بـ [[users.noreply.github.com]]).
 - هنا كل الأنواع بتخلّي الخروج 1، لأن بيانات المؤلف سطر واحد قصير ومراجعته مش متعبة.` },
           ],

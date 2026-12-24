@@ -862,7 +862,7 @@ export const metadata = { alternates: { languages: { ar: "/ar/about", en: "/en/a
           cmd: "لغتين من غير مكتبة: app/[lang]",
           title: "موقع عربي وإنجليزي بـ ٦ ملفات بتوعك: الفولدر، والـ proxy، والـ RTL، وأخطاء البناء في Next 16",
           pre: ["next/[slug] و params", "next/proxy.ts", { to: "next/next-intl", why: "نفس الفكرة بمكتبة: اعرف الفرق قبل ما تختار" }],
-          learn: ["تعمل مشروع Next بأمر واحد من غير أسئلة، وتعرف ليه اسم الفولدر ممكن يوقفه", "تنقل الصفحات لـ app/[lang] وتختار اللغة في proxy.ts بالترتيب الصح", "تحل ٣ أخطاء بناء حقيقية: الأنواع القديمة، و dynamicParams، و new Date()", "تظبط الإنجليزي جوه العربي (النقطة والقوس) وتقيس اللي ظاهر فعلًا"],
+          learn: "تعمل مشروع Next بأمر واحد من غير أسئلة، وتعرف ليه اسم الفولدر ممكن يوقفه، وتنقل الصفحات لـ app/[lang] وتختار اللغة في proxy.ts بالترتيب الصح، وتحل ٣ أخطاء بناء حقيقية: الأنواع القديمة، و dynamicParams، و new Date()، وتظبط الإنجليزي جوه العربي (النقطة والقوس) وتقيس اللي ظاهر فعلًا.",
           out: "موقع مبني بـ next build، بيحوّل كل زائر للغته، وزرار اللغة بيفتكر الاختيار، والكلام الإنجليزي جوه العربي سليم.",
           desc: R`موقع بلغتين وصفحات قليلة مش محتاج مكتبة. اللغة بتبقى فولدر: [[app/[lang]]]، والنصوص في ملف TypeScript واحد، و [[proxy.ts]] بيبعت كل زائر للغته. الدرس ده بيبنيه من فولدر فاضي، ومعاه الأخطاء اللي بتقابلك فعلًا في Next 16.
 
@@ -933,11 +933,11 @@ Move-Item src/app/page.tsx, src/app/layout.tsx 'src/app/[lang]/'
 
 ### الخطأ الأول: أنواع قديمة
 
-كنت عامل build قبل النقل؟ [[npx tsc --noEmit]] هيشتكي من ملفات انت مكتبتهاش:
+كنت عامل build قبل النقل؟ [[npx tsc --noEmit]] هيشتكي من ملفات انت مكتبتهاش (السطور الأولى):
 
 ~~~text
 .next/types/validator.ts(47,39): error TS2307: Cannot find module '../../src/app/page.js' or its corresponding type declarations.
-src/app/[lang]/layout.tsx(9,76): error TS2344: Type '"/[lang]"' does not satisfy the constraint '"/"'.
+.next/types/validator.ts(55,69): error TS2344: Type '__InvalidParamMatchingKeys' does not satisfy the constraint 'never'.
 ~~~
 
 الأنواع في [[.next/types]] اتولّدت من الفولدرات القديمة. ولّدها من جديد، وافحص تاني:
@@ -947,7 +947,15 @@ npx next typegen
 npx tsc --noEmit
 ~~~
 
-[[next build]] بيولّدها لوحده. الأمر ده للفحص من غير build.
+شكاوى [[.next]] راحت، وفضل خطأ واحد، وده بقى في ملفك انت:
+
+~~~text
+src/app/[lang]/layout.tsx(20,62): error TS2344: Type '"/"' does not satisfy the constraint '"/[lang]"'.
+~~~
+
+الـ layout لسه مكتوب فيه [[LayoutProps<"/">]]، ومكانه بقى [[/[lang]]]. هيتصلّح في الخطوة ٤ لما تكتبه من جديد.
+
+[[next build]] بيولّد الأنواع لوحده. الأمر ده للفحص من غير build.
 
 ---
 

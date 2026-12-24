@@ -601,7 +601,7 @@ npx next experimental-analyze
           cmd: "كلاس بيختفي وعنوان بيتأخر: data-in",
           title: "حركة ظهور العناصر: الكلاس اللي React بيمسحه، والعنوان اللي بيستنى الـ JavaScript",
           pre: ["react/useRef", "js/MutationObserver", { to: "next/use client", why: "تعرف الـ HTML بيوصل قبل الـ JavaScript" }],
-          learn: ["تفسّر ليه عنصر ظهر وبعدين رجع اختفى بعد ضغطة", "تختار بين state و data attribute للحركة", "تقيس بالمللي ثانية إمتى أول الصفحة بيظهر", "تكتب فحص بيقع لو فيه كلام مخفي على أول شاشة من غير JavaScript"],
+          learn: "تفسّر ليه عنصر ظهر وبعدين رجع اختفى بعد ضغطة، وتختار بين state و data attribute للحركة، وتقيس بالمللي ثانية إمتى أول الصفحة بيظهر، وتكتب فحص بيقع لو فيه كلام مخفي على أول شاشة من غير JavaScript.",
           out: "صفحة حركتها مش بتضيع مع الـ render، وعنوانها بيظهر مع أول رسمة، وفحص بيحرس ده.",
           desc: R`عناصر بتظهر بحركة لما توصلها بالسكرول. الكود شغال، وبعدين المستخدم داس زرار جوه الكارت، فالكارت اختفى. ومشكلة تانية في نفس الصفحة: العنوان اللي فوق خالص بيظهر متأخر ثانية.
 
@@ -662,10 +662,6 @@ npm i -D playwright-core
 .in, [data-in] { opacity: 1; translate: 0 0; }
 .card { border: 1px solid #999; padding: 1rem; margin: 1rem 0; }
 .card--open { background: #fef3c7; }
-@keyframes rise { from { opacity: 0; translate: 0 24px; } }
-.rise { animation: rise .5s both; }
-@keyframes slide { from { translate: 0 24px; } }
-.slide { animation: slide .5s both; }
 ~~~
 
 ---
@@ -784,7 +780,7 @@ details        b class="card card--open" data-in=true opacity=1
 
 ## الجزء التاني: العنوان اللي بيستنى
 
-نفس [[Reveal]] اتحط على عنوان أول الصفحة. الـ HTML وصل وفيه العنوان، بس مخفي. وهيفضل مخفي لحد ما الـ JavaScript ينزل، و React يربط الصفحة، والـ effect يشتغل.
+احفظ المثال اللي في أول الدرس في [[src/app/reveal.tsx]]. هنا [[Reveal]] اتحط على عنوان أول الصفحة. الـ HTML وصل وفيه العنوان، بس مخفي. وهيفضل مخفي لحد ما الـ JavaScript ينزل، و React يربط الصفحة، والـ effect يشتغل.
 
 ٣ صفحات للمقارنة:
 

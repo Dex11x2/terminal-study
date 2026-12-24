@@ -356,7 +356,7 @@ ROLLBACK;`,
 
 الـ INSERT بـ user_id حد تاني: [[new row violates row-level security policy for table "notes"]]، لأن الـ WITH CHECK رفض.
 
-تغيير user_id بتاع note بتاعته لحد تاني: نفس الـ error. الـ USING سمح له يوصل للصف (هو بتاعه)، بس الـ WITH CHECK رفض الشكل الجديد. لو مكتبتش WITH CHECK خالص في policy الـ UPDATE، Postgres بيستخدم شرط الـ USING للصف الجديد كمان، فبيترفض برضه. اللي بيفتح الباب إنك تكتبها أوسع من الـ USING: [[WITH CHECK (true)]] هتخليه «يرمي» notes على حساب حد تاني.
+تغيير user_id بتاع note بتاعته لحد تاني: نفس الـ error. الـ USING سمح له يوصل للصف (هو بتاعه)، بس الـ WITH CHECK رفض الشكل الجديد. لو مكتبتش WITH CHECK خالص في policy الـ UPDATE، Postgres بيستخدم شرط الـ USING للصف الجديد كمان، فبيترفض برضه. اللي بيفتح الباب إنك تكتبها أوسع من الـ USING: مع [[WITH CHECK (true)]] قدر «يرمي» note عامة على حساب حد تاني ([[UPDATE 1]]). الخاصة اترفضت برضه مع [[WHERE id = …]]، لأن Postgres بيقرا الصف بشرط الـ SELECT كمان، فالصف الجديد لازم يفضل ظاهر له. متعتمدش على ده: [[UPDATE]] من غير WHERE عدّى على الاتنين.
 
 وكـ anon من غير claims: [[auth.uid()]] بيرجّع NULL، فالشرط بيبقى [[is_public OR NULL]]، فيرجع العام بس.
 
@@ -394,7 +394,7 @@ ROLLBACK;`,
 
 [[DEFAULT auth.uid()]] على user_id بيخلي الـ frontend ميبعتش user_id خالص. والـ WITH CHECK بيضمن إنه لو بعته، يكون هو.`,
             when: "كل جدول في public في مشروع Supabase، من أول migration. ابدأ بـ «مقفول» (ENABLE RLS)، وافتح كل عملية لوحدها باللي محتاجه. وحط الـ policies في ملفات migrations مش من اللوحة بإيدك، عشان تبقى في git وتتراجع.",
-            mistakes: R`UPDATE policy فيها [[WITH CHECK (true)]] عشان «الـ error يروح»: كده الصف يتنقل لحد تاني. [[TO public]] أو من غير TO فتنطبق على anon كمان من غير ما تقصد. [[auth.uid()]] من غير select حواليها فالاستعلام يبطأ على جداول كبيرة. تختبر من SQL Editor كـ postgres فكل حاجة تعدّي. من غير index على user_id. شرط بيعتمد على [[user_metadata]] في الـ JWT: ده اليوزر يقدر يعدّله بنفسه، فمتستخدموش للصلاحيات. استخدم [[app_metadata]] أو جدول أدوار.`
+            mistakes: R`UPDATE policy فيها [[WITH CHECK (true)]] عشان «الـ error يروح»: كده صف ممكن يتنقل لحد تاني. [[TO public]] أو من غير TO فتنطبق على anon كمان من غير ما تقصد. [[auth.uid()]] من غير select حواليها فالاستعلام يبطأ على جداول كبيرة. تختبر من SQL Editor كـ postgres فكل حاجة تعدّي. من غير index على user_id. شرط بيعتمد على [[user_metadata]] في الـ JWT: ده اليوزر يقدر يعدّله بنفسه، فمتستخدموش للصلاحيات. استخدم [[app_metadata]] أو جدول أدوار.`
           },
           teach: R`## الفكرة: ٤ قواعد، واحدة لكل عملية
 
@@ -497,7 +497,7 @@ CREATE POLICY "update own" ON notes FOR UPDATE TO authenticated
   USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));
 ~~~
 
-الاتنين هنا: [[USING]] «تعدّل صفوفك بس»، و [[WITH CHECK]] «وبعد التعديل الصف لازم يفضل بتاعك». لو شلت التانية، Postgres بيطبّق شرط الـ [[USING]] على الصف الجديد كمان (جرّبناها: نفس الـ error). كتابتها أوضح للي بيراجع. والخطر الحقيقي [[WITH CHECK (true)]]: ساعتها تقدر تعدّل note بتاعتك وتحوّل [[user_id]] لحد تاني.
+الاتنين هنا: [[USING]] «تعدّل صفوفك بس»، و [[WITH CHECK]] «وبعد التعديل الصف لازم يفضل بتاعك». لو شلت التانية، Postgres بيطبّق شرط الـ [[USING]] على الصف الجديد كمان (جرّبناها: نفس الـ error). كتابتها أوضح للي بيراجع. والخطر الحقيقي [[WITH CHECK (true)]]: ساعتها تقدر تحوّل [[user_id]] بتاع note عامة لحد تاني (والخاصة كمان لو الـ [[UPDATE]] من غير WHERE).
 
 ### المسح
 
@@ -1179,7 +1179,7 @@ docker compose down`,
 المشروع الحقيقي على [[https://<ref>.supabase.co]]. هنا نفس البرامج مفتوحة المصدر في كونتينرات، ومزوّد هوية مزيف مكان Google بيقول «أيوه، دي Mona» من غير صفحة باسورد. في فولدر جديد:
 
 ~~~yaml compose.yaml
-name: caselab-auth
+name: notes-lab
 services:
   db:
     image: postgres:18
@@ -1647,7 +1647,7 @@ console.log("verifier:", v.length, /^[A-Za-z0-9_-]+$/.test(v));`, expect: [R`rfc
           title: "جدول بيتكتب فيه من المتصفح مباشرة: grant و RLS وحد للطول وحد للعدد، كلهم متجرّبين في Postgres جوه Node من غير Docker. وبعدها السؤال الأصعب: بيانات الجهاز وبيانات الحساب مختلفين، مين يكسب؟",
           pre: [{ to: "data/policies و auth.uid()", why: R`السياسات الأربعة متشرحة هناك حتة حتة. هنا بنستخدمها` }, { to: "data/دخول بـ Google من صفحة static", why: R`المستخدم دخل ومعاه توكن. هنا هنحفظله حاجة` }, { to: "data/CREATE TRIGGER", why: R`هنعمل اتنين` }],
           learn: R`تكتب جدول يستحمل إن أي حد معاه المفتاح العام يبعتله أي حاجة، وتختبر الحماية نفسها في ثواني بـ PGlite، وتكتب دالة دمج واضحة لتلات حالات: أول ربط، ونفس الحساب، وحساب تاني على نفس الجهاز.`,
-          out: R`٥ اختبارات حماية و ٥ اختبارات دمج، كلهم ناجحين، ونسخ مكسورة بالقصد بتوقّعهم. وعلى الـ API الحقيقي: [[401 permission denied]] لغير الداخل، و [[403 new row violates row-level security policy]] لمحاولة الكتابة باسم حد تاني.`,
+          out: R`٥ اختبارات حماية و ٦ اختبارات دمج، كلهم ناجحين، ونسخ مكسورة بالقصد بتوقّعهم. وعلى الـ API الحقيقي: [[401 permission denied]] لغير الداخل، و [[403 new row violates row-level security policy]] لمحاولة الكتابة باسم حد تاني.`,
           desc: R`الصفحة static، فالمتصفح بيكتب في القاعدة مباشرة عن طريق الـ Data API بالمفتاح العام. يعني أي حد يفتح DevTools يقدر يبعت أي طلب. مفيش كود سيرفر بتاعك في النص يقول «لأ»، فالقاعدة نفسها لازم تقولها.
 1. **أربع أقفال:** [[grant]] (مين يلمس الجدول أصلًا)، و RLS (أنهي صفوف)، و [[check]] (شكل القيمة)، و trigger (كام صف).
 2. **التجربة من غير Docker:** PGlite هو Postgres حقيقي في npm package. [[auth.uid()]] بتتعمل بإيدنا، والاختبار بيشتغل بدور [[authenticated]] زي الـ API.
@@ -1870,7 +1870,7 @@ export function merge(local, remote, owner, uid) {
   for (const [book, page] of Object.entries(remote)) items[book] = { page, unsent: false };
   for (const [book, mine] of Object.entries(local)) {
     if (linked && !mine.unsent) continue;                               // already saved once: the account is newer or equal
-    items[book] = { page: mine.page, unsent: false };
+    items[book] = { page: mine.page, unsent: remote[book] !== mine.page };   // still unsent until the save succeeds
     if (remote[book] !== mine.page) send[book] = mine.page;
   }
   return { items, send };
@@ -1902,6 +1902,11 @@ test("same account: a book deleted on another device stays deleted", () => {
   const r = merge({ Sea: at("12") }, {}, "mona", "mona");
   assert.deepEqual(pages(r), {}); assert.deepEqual(r.send, {});
 });
+test("a save that failed is sent again on the next visit", () => {
+  const first = merge({ Sea: at("40", true) }, { Sea: "12" }, "mona", "mona");
+  const next = merge(first.items, { Sea: "12" }, "mona", "mona");         // the request never arrived
+  assert.deepEqual(next.send, { Sea: "40" });
+});
 test("another account on this device: ask, touch nothing", () => {
   assert.deepEqual(merge({ Sea: at("12") }, { Desert: "90" }, "mona", "omar"), { ask: true });
 });
@@ -1915,13 +1920,16 @@ test("empty device or empty account", () => {
 ✔ first link: both sides are kept, this device wins a clash
 ✔ same account: the account wins, except what is still unsent here
 ✔ same account: a book deleted on another device stays deleted
+✔ a save that failed is sent again on the next visit
 ✔ another account on this device: ask, touch nothing
 ✔ empty device or empty account
 ~~~
 
 التالت هو اللي بيبيّن فرق القاعدتين: لو استخدمت «الاتنين مع بعض» كل مرة، أي كتاب يتمسح على جهاز يرجع من التاني للأبد.
 
-والدالة مبتبعتش حاجة ومبتحفظش حاجة: بترجّع [[items]] (اللي يتعرض ويتحفظ) و [[send]] (اللي يتبعت). فالخمس حالات اتجرّبوا من غير متصفح ولا سيرفر.
+والدالة مبتبعتش حاجة ومبتحفظش حاجة: بترجّع [[items]] (اللي يتعرض ويتحفظ) و [[send]] (اللي يتبعت). فالست حالات اتجرّبوا من غير متصفح ولا سيرفر.
+
+**إمتى [[unsent]] تبقى [[false]]؟** بعد ما الطلب يرجع بنجاح، مش قبله. لو [[merge]] رجّعتها [[false]] على طول، والنت قطع قبل ما الطلب يوصل، الزيارة الجاية هتقول «اتبعت خلاص، الحساب أحدث» والتعديل يضيع. الاختبار الرابع بيمسك دي.
 
 ## الخلاصة
 
@@ -1939,6 +1947,7 @@ test("empty device or empty account", () => {
             mistakes: R`- تختبر السياسات من SQL Editor، فكله بيعدّي.
 - [[with check (true)]] عشان error يروح.
 - تصدّق [[updated_at]] اللي جاي من المتصفح.
+- تعلّم التعديل «اتبعت» قبل ما الطلب ينجح: أول ما النت يقطع، يضيع.
 - دمج «الاتنين مع بعض» كل مرة: الممسوح بيرجع.
 - حساب تاني على نفس الجهاز بيتدمج في صمت.
 - تعتبر العدّ في الـ trigger مضبوط ١٠٠٪: طلبين مع بعض بيعدّوا الحد (التمرين التالت).`,

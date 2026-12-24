@@ -644,19 +644,19 @@ format|format_name=matroska,webm
           out: R`[[raw: 9107 KB -> 535 KB, silent, starts early]]، وغلاف WebP ١٩ كيلوبايت، والاسم متغطي بمستطيل مش بتغبيش خفيف بيتقري.`,
           desc: R`العميل بعت فيديو من موبايله عشان يبقى خلفية أول الصفحة. الفيديو كبير، وفيه صوت الناس في المكان، وفيه ورقة عليها اسم.
 1. **صغّر وشيل الصوت:** [[scale=720:-2]] و [[-an]]. الخلفية بتشتغل [[muted]] أصلًا، فالصوت وزن زيادة وممكن يكون فيه كلام محدش وافق عليه.
-2. **خلّيه يبدأ بسرعة:** [[-movflags +faststart]] بينقل الفهرس لأول الملف.
+2. **خلّيه يبدأ بسرعة:** [[-movflags +faststart]] بينقل الفهرس لأول الملف. و [[-map_metadata -1]] بيشيل البيانات اللي الموبايل كاتبها جوه الملف، ومنها **مكان التصوير**.
 3. **صورة غلاف:** فريم واحد WebP، بيظهر لحد ما الفيديو يحمّل.
 4. **الاسم:** مستطيل مصمت ([[drawbox]]). التغبيش الخفيف بيتقري.
 5. **اتأكد:** [[ffprobe]] يقول [[video]] بس، و [[moov]] قبل [[mdat]]. «شكله تمام» مش كفاية للصوت، لأنك مش بتشوفه.`,
-          example: R`ffmpeg -y -i raw.mp4 -vf "scale=720:-2" -an -c:v libx264 -crf 30 -preset slow -pix_fmt yuv420p -movflags +faststart bg.mp4
+          example: R`ffmpeg -y -i raw.mp4 -map_metadata -1 -vf "scale=720:-2" -an -c:v libx264 -crf 30 -preset slow -pix_fmt yuv420p -movflags +faststart bg.mp4
 ffmpeg -y -ss 1 -i bg.mp4 -frames:v 1 -c:v libwebp -quality 80 poster.webp
-ffmpeg -y -i raw.mp4 -c:v copy -an silent.mp4
-ffprobe -v error -show_entries stream=codec_type -of csv=p=0 silent.mp4
-ffmpeg -y -i raw.mp4 -vf "drawbox=x=620:y=1500:w=360:h=50:color=0x202020@1:t=fill" -c:v libx264 -crf 20 -pix_fmt yuv420p -an covered.mp4`,
+ffmpeg -y -i raw.mp4 -map_metadata -1 -c:v copy -an silent.mp4
+ffprobe -v error -show_entries stream=codec_type -of default=nw=1:nk=1 silent.mp4
+ffmpeg -y -i raw.mp4 -map_metadata -1 -vf "drawbox=x=620:y=1500:w=360:h=50:color=0x202020@1:t=fill" -c:v libx264 -crf 20 -pix_fmt yuv420p -an covered.mp4`,
           lines: [
-            R`نسخة الموقع: عرض ٧٢٠، من غير صوت، ضغط قوي ([[-crf 30]]، الخلفية بتتشاف ورا كلام فمش محتاجة تفاصيل)، والفهرس في الأول.`,
-            R`فريم واحد من عند الثانية ١، WebP بجودة ٨٠. [[-ss]] قبل [[-i]] = نط للمكان على طول من غير ما تفك اللي قبله.`,
-            R`شيل الصوت بس: [[-c:v copy]] بينسخ الفيديو زي ما هو من غير ضغط تاني، فبياخد أجزاء من الثانية والجودة متتغيرش.`,
+            R`نسخة الموقع: من غير بيانات الموبايل ([[-map_metadata -1]])، عرض ٧٢٠، من غير صوت، ضغط قوي ([[-crf 30]]، الخلفية بتتشاف ورا كلام فمش محتاجة تفاصيل)، والفهرس في الأول.`,
+            R`فريم واحد من عند الثانية ١، WebP بجودة ٨٠. [[-ss]] قبل [[-i]] = نط لأقرب فريم كامل (keyframe) قبل المكان وابدأ الفك من عنده، بدل ما يفك الملف من أوله.`,
+            R`شيل الصوت وبيانات الموبايل: [[-c:v copy]] بينسخ الفيديو زي ما هو من غير ضغط تاني، فبياخد أجزاء من الثانية والجودة متتغيرش.`,
             R`كام مسار ونوعهم إيه. لازم يطلع [[video]] لوحدها.`,
             R`مستطيل مصمت مكان الاسم: من النقطة (620, 1500)، عرض ٣٦٠ وارتفاع ٥٠. [[t=fill]] = مليان مش إطار.`,
           ],
@@ -683,7 +683,7 @@ audio
 ## ٢. نسخة الموقع
 
 ~~~bash
-ffmpeg -y -i raw.mp4 -vf "scale=720:-2" -an -c:v libx264 -crf 30 -preset slow -pix_fmt yuv420p -movflags +faststart bg.mp4
+ffmpeg -y -i raw.mp4 -map_metadata -1 -vf "scale=720:-2" -an -c:v libx264 -crf 30 -preset slow -pix_fmt yuv420p -movflags +faststart bg.mp4
 ~~~
 
 - **[[scale=720:-2]]:** العرض ٧٢٠، والارتفاع احسبه انت بنفس النسبة **وخليه زوجي**. الـ [[-2]] دي مش تفصيلة: مع [[-1]] ممكن يطلع رقم فردي، و H.264 بالألوان دي مبيقبلوش:
@@ -693,6 +693,7 @@ ffmpeg -y -i raw.mp4 -vf "scale=720:-2" -an -c:v libx264 -crf 30 -preset slow -p
 ~~~
 
 - **[[-an]]:** من غير audio. (وأخوه [[-vn]] من غير video.)
+- **[[-map_metadata -1]]:** متنقلش بيانات الملف الأصلي (مكان التصوير، نوع الموبايل، التاريخ). السبب والتجربة في القسم ٤.
 - **[[-crf 30]]:** أعلى رقم = أصغر وأوحش. للخلفية ٢٨–٣٢، ولفيديو الناس بتتفرج عليه ٢٠–٢٣.
 - **[[-preset slow]]:** يدوّر أكتر على ضغط أحسن. بيبطّأ التجهيز عندك مرة، والملف بيصغر عند الكل كل مرة.
 - **[[-movflags +faststart]]:** ملف mp4 فيه فهرس ([[moov]]) وبيانات ([[mdat]]). الفهرس بيتكتب في الآخر، فالمتصفح ممكن يحتاج يوصل لآخر الملف قبل ما يعرف يشغّل أوله. ده بينقله لقدام. وده بيتقاس:
@@ -721,8 +722,8 @@ ffmpeg -y -ss 1 -i bg.mp4 -frames:v 1 -c:v libwebp -quality 80 poster.webp
 الصوت مبيبانش. فيديو فيه طفل، وحد في الخلفية نادى اسمه: مش هتعرف إلا لو سمعته كله. لو مش محتاجه، شيله:
 
 ~~~bash
-ffmpeg -y -i raw.mp4 -c:v copy -an silent.mp4
-ffprobe -v error -show_entries stream=codec_type -of csv=p=0 silent.mp4
+ffmpeg -y -i raw.mp4 -map_metadata -1 -c:v copy -an silent.mp4
+ffprobe -v error -show_entries stream=codec_type -of default=nw=1:nk=1 silent.mp4
 ~~~
 
 ~~~text الناتج
@@ -730,6 +731,35 @@ video
 ~~~
 
 سطر واحد. لو طلع [[audio]] كمان، الصوت لسه جوه. [[muted]] في الـ HTML مش بديل: الملف نفسه بيتنزّل بالصوت، وأي حد يفتحه لوحده يسمعه.
+
+### وكمان مكان التصوير
+
+الموبايل ممكن يكتب إحداثيات المكان (GPS) جوه الملف، و ffmpeg **بينقلها للنسخة الجديدة** من غير ما يقول. نعمل نسخة شكل ملف الموبايل: الصورة متخزنة بالعرض ومعاها علامة «لفّها»، ومعاها مكان متألّف:
+
+~~~bash
+ffmpeg -v error -y -f lavfi -i testsrc2=duration=3:size=1920x1080:rate=30 -c:v libx264 -pix_fmt yuv420p flat.mp4
+ffmpeg -v error -y -display_rotation 90 -i flat.mp4 -c copy -metadata location="+10.0000+020.0000/" phone.mp4
+ffmpeg -v error -y -i phone.mp4 -c:v copy -an leak.mp4
+ffmpeg -v error -y -i phone.mp4 -map_metadata -1 -c:v copy -an clean.mp4
+ffprobe -v error -show_entries format_tags=location -of default=nw=1 leak.mp4
+ffprobe -v error -show_entries format_tags=location -of default=nw=1 clean.mp4
+~~~
+
+~~~text الناتج (سطر واحد: من leak.mp4 بس)
+TAG:location=+10.0000+020.0000/
+~~~
+
+يعني من غير [[-map_metadata -1]]، أي حد ينزّل فيديو الخلفية من موقعك ممكن يعرف بيت العميل. عشان كده الخيار ده في كل أمر هنا. اسم الخانة بيختلف من موبايل لموبايل، فعلى فيديو حقيقي اطبع الكل: [[ffprobe -v error -show_entries format_tags -of default=nw=1 bg.mp4]].
+
+### ودوران الموبايل
+
+~~~text ffprobe -v error -show_entries stream=width,height:stream_side_data=rotation -of default=nw=1 phone.mp4
+width=1920
+height=1080
+rotation=90
+~~~
+
+الفيديو بيتعرض بالطول، بس الرقم المكتوب بالعرض. ffmpeg بيلفّه لوحده قبل الفلاتر، فأماكن [[drawbox]] بتتحسب على الصورة زي ما بتشوفها. بس فيه فخ في الفحص: مع ملف زي ده [[-of csv=p=0]] بيطبع [[video,]] بفاصلة زيادة، وأي سكربت بيقارن بـ [[video]] هيقول غلط. عشان كده الفحص هنا بـ [[-of default=nw=1:nk=1]]: القيمة لوحدها من غير أسماء ولا فواصل.
 
 ## ٥. الاسم: غطي، متغبّش
 
@@ -742,7 +772,7 @@ video
 جرّبنا التلاتة على ورقة ارتفاعها ٥٠ بكسل وحروف ٣٤. لاسم حد، المستطيل. والتغبيش للحاجات اللي شكلها بس مضايقك.
 
 ~~~bash
-ffmpeg -y -i raw.mp4 -vf "drawbox=x=620:y=1500:w=360:h=50:color=0x202020@1:t=fill" -c:v libx264 -crf 20 -pix_fmt yuv420p -an covered.mp4
+ffmpeg -y -i raw.mp4 -map_metadata -1 -vf "drawbox=x=620:y=1500:w=360:h=50:color=0x202020@1:t=fill" -c:v libx264 -crf 20 -pix_fmt yuv420p -an covered.mp4
 ~~~
 
 - المكان: طلّع فريم ([[-frames:v 1 f.png]])، وافتحه في أي برنامج رسم، واقرا X و Y.
@@ -800,6 +830,7 @@ ffmpeg -y -i seq-%03d.jpg -vf tile=2x2 -frames:v 1 sheet.jpg
 |---|---|
 | أصغر وبيبدأ بسرعة | [[scale=720:-2]] و [[-crf 30]] و [[+faststart]] |
 | من غير صوت ومن غير ما الجودة تتغيّر | [[-c:v copy -an]] |
+| من غير مكان التصوير | [[-map_metadata -1]] |
 | غلاف | [[-ss 1 … -frames:v 1 x.webp]] |
 | اسم أو رقم | [[drawbox … t=fill]] |
 | دليل | [[ffprobe -show_entries stream=codec_type]] |`,
@@ -808,17 +839,19 @@ ffmpeg -y -i seq-%03d.jpg -vf tile=2x2 -frames:v 1 sheet.jpg
             how: R`ffmpeg بيفك الفيديو لفريمات، يعدّي عليهم الفلاتر ([[-vf]] بفاصلة بين كل واحد)، ويضغطهم تاني. [[-c:v copy]] بيتخطى ده كله وينقل المضغوط زي ما هو، فسريع بس مينفعش معاه أي فلتر. و [[-filter_complex]] لما الفيديو بيتقسم لفرعين ويتجمع.`,
             when: R`أي ميديا جاية من بره قبل ما تدخل فولدر [[public]]. ولفيديو طويل الناس بتتفرج عليه بصوته، دي مش الطريقة: استخدم خدمة فيديو بجودات متعددة.`,
             mistakes: R`- [[muted]] في الـ HTML بدل [[-an]].
+- تنسى [[-map_metadata -1]]، فمكان التصوير يتنشر مع الفيديو.
 - [[scale=720:-1]]، فبيشتغل على فيديو ويقع على التاني.
 - تغبيش خفيف لاسم أو رقم تليفون.
 - تغطي في الفيديو وتنسى صورة الغلاف. (خد الغلاف من النسخة المتغطية.)
 - ترفع [[raw.mp4]] في نفس الفولدر «احتياطي»: ده اتنشر كمان.
 - تضغط المضغوط كذا مرة: ارجع للأصل كل مرة.`,
           },
-          sol: R`ffmpeg 9.0.2 على ويندوز 11 من Git Bash و PowerShell 7، و glob اتجرّب كمان على ffmpeg 7.1 في Debian واشتغل. الفيديو متولّد من ffmpeg نفسه، والأحجام بتاعته: فيديو حقيقي أرقامه هتختلف.`,
+          sol: R`ffmpeg 9.0.2 على ويندوز 11 من Git Bash و PowerShell 7، و glob اتجرّب كمان على ffmpeg 7.1 في Debian واشتغل. والسكربتات ونسخة الموبايل اتجرّبوا كمان على ffmpeg 6.1 في Ubuntu 24.04 بنفس النتيجة. الفيديو متولّد من ffmpeg نفسه، والأحجام بتاعته: فيديو حقيقي أرقامه هتختلف.`,
           ref: [
+            { t: "ffmpeg: خيارات map_metadata و display_rotation و ss", url: "https://ffmpeg.org/ffmpeg.html#Main-options" },
             { t: "FFmpeg Filters: scale, drawbox, boxblur, tile, overlay", url: "https://ffmpeg.org/ffmpeg-filters.html" },
             { t: "FFmpeg Formats: image2 (glob و sequence)", url: "https://ffmpeg.org/ffmpeg-formats.html#image2-1" },
-            { t: "FFmpeg Formats: movflags faststart", url: "https://ffmpeg.org/ffmpeg-formats.html#mov_002c-mp4_002c-ismv" },
+            { t: "FFmpeg Formats: movflags faststart", url: "https://ffmpeg.org/ffmpeg-formats.html#MOV_002fMPEG_002d4_002fISOMBFF-muxers" },
             { t: "FFmpeg Wiki: H.264 (CRF و preset)", url: "https://trac.ffmpeg.org/wiki/Encode/H.264" },
           ],
           practice: [
@@ -835,7 +868,7 @@ luma 14, chroma 8   Invalid chroma_param radius value 8, must be >= 0 and < 7
 والبعد **الأصغر** هو اللي بيحكم: العرض ٢٠٠ مش فارق هنا.` },
             { lvl: 'تطبيق', t: R`**شخّص فيديو حد تاني:** معاك ملفين [[a.mp4]] و [[b.mp4]]. من غير ما تفتحهم، قول لكل واحد: فيه صوت؟ الفهرس في الأول؟ ينفع خلفية زي ما هو؟ (استخدم [[raw.mp4]] و [[bg.mp4]] كتجربة.)`, done: R`جدول من سطرين طالع من أمرين، والحكم جنب كل واحد.`, sol: R`~~~bash inspect.sh
 for f in "$@"; do
-  streams=$(ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "$f" | tr -d '\r' | tr '\n' ' ')
+  streams=$(ffprobe -v error -show_entries stream=codec_type -of default=nw=1:nk=1 "$f" | tr -d '\r' | tr '\n' ' ')
   first=$(ffprobe -v trace "$f" 2>&1 | grep -oE "type:'(moov|mdat)'" | head -1)
   case "$streams$first" in "video type:'moov'") say="ready" ;; *) say="needs work" ;; esac
   printf '%-8s streams: %-12s first: %s  -> %s\n' "$f" "$streams" "$first" "$say"
@@ -856,11 +889,12 @@ bg.mp4   streams: video        first: type:'moov'  -> ready
 set -euo pipefail
 in=$__{1:?usage: prep.sh clip.mp4 [x:y:w:h]}; name=$(basename "$__{in%.*}"); cover=""
 if [ -n "$__{2:-}" ]; then IFS=: read -r x y w h <<<"$2"; cover="drawbox=x=$x:y=$y:w=$w:h=$h:color=0x202020@1:t=fill,"; fi
-[ "$(ffprobe -v error -select_streams v -show_entries stream=codec_type -of csv=p=0 "$in")" = video ] || { echo "$in: no video stream" >&2; exit 1; }
-ffmpeg -v error -y -i "$in" -vf "$__{cover}scale=720:-2" -an -c:v libx264 -crf 30 -preset slow -pix_fmt yuv420p -movflags +faststart "$name-web.mp4"
+[ "$(ffprobe -v error -select_streams V -show_entries stream=codec_type -of default=nw=1:nk=1 "$in")" = video ] || { echo "$in: no video stream" >&2; exit 1; }
+ffmpeg -v error -y -i "$in" -map_metadata -1 -vf "$__{cover}scale=720:-2" -an -c:v libx264 -crf 30 -preset slow -pix_fmt yuv420p -movflags +faststart "$name-web.mp4"
 ffmpeg -v error -y -ss 1 -i "$name-web.mp4" -frames:v 1 -c:v libwebp -quality 80 "$name-poster.webp"
+[ -s "$name-poster.webp" ] || ffmpeg -v error -y -i "$name-web.mp4" -frames:v 1 -c:v libwebp -quality 80 "$name-poster.webp"   # shorter than 1s: first frame
 # prove it: nothing but video, and the index before the data
-streams=$(ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "$name-web.mp4" | tr -d '\r' | sort -u)
+streams=$(ffprobe -v error -show_entries stream=codec_type -of default=nw=1:nk=1 "$name-web.mp4" | tr -d '\r' | sort -u)
 first=$(ffprobe -v trace "$name-web.mp4" 2>&1 | grep -oE "type:'(moov|mdat)'" | head -1 || true)
 [ "$streams" = video ] && [ "$first" = "type:'moov'" ] || { echo "check failed: streams=$streams first=$first" >&2; exit 1; }
 printf '%s: %s KB -> %s KB, silent, starts early\n' "$name" $(( $(wc -c < "$in") / 1024 )) $(( $(wc -c < "$name-web.mp4") / 1024 ))
@@ -876,6 +910,8 @@ exit=1
 
 - [[drawbox]] قبل [[scale]] في نفس السطر: الأرقام مكتوبة على مقاس الأصل. لو عكستهم، المستطيل هيقع في مكان تاني.
 - الغلاف من [[$name-web.mp4]] مش من الأصل: كده الاسم متغطي فيه هو كمان.
+- [[-select_streams V]] بحرف كبير = فيديو حقيقي. الصغير [[v]] بيحسب صورة غلاف الأغنية جوه الـ mp3 فيديو.
+- [[-s]] = الملف موجود ومش فاضي. فيديو أقصر من ثانية مفيهوش فريم عند [[-ss 1]]، و ffmpeg ساعتها بيسيب غلاف فاضي (0 بايت) ومبيقولش error.
 - [[IFS=: read -r x y w h]] بيقسم على النقطتين.
 - آخر جزء بيفحص الناتج نفسه. سكربت بيقول «silent» من غير ما يبص هو مجرد أمل.
 - [[|| true]] بعد [[grep]]: مع [[pipefail]]، لو مفيش نتيجة السكربت كان هيموت من غير رسالة.` },

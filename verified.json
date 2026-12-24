@@ -5380,9 +5380,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|مكتوب ومش بيتطبّق: اقرا out.css": {
-  "hash": "d04e9df9416d",
+  "hash": "6761dfadfc9c",
   "date": "2026-12-24",
-  "on": "Tailwind 4.3.3 CLI + Next 16.5.3 on Windows, Chrome headless at 390 and 900"
+  "on": "independent review: Tailwind CLI on Windows 11 and headless Chrome at 390 and 900px; all drills"
  },
  "css|ملخص الأخطاء": {
   "hash": "1df2755ed4a3",
@@ -5700,9 +5700,9 @@
   "on": "PocketBase 0.40.4 in Docker (alpine:3.20) on Windows host, Node 24, SDK 0.26.2; realtime SDK subscribe: docs"
  },
  "data|policies و auth.uid()": {
-  "hash": "985275832e53",
+  "hash": "f3787e7c52b8",
   "date": "2026-12-24",
-  "on": "postgres:18 Docker with hand-made Supabase roles/auth.uid(); UPDATE without WITH CHECK re-run 2026-12-24"
+  "on": "independent review: the WITH CHECK statements only, on postgres:18 in docker"
  },
  "data|populate": {
   "hash": "a6394dc969f5",
@@ -5785,14 +5785,14 @@
   "on": "PocketBase 0.40.4 in Docker (alpine:3.20) on Windows host, Node 24, SDK 0.26.2; realtime SDK subscribe: docs"
  },
  "data|حفظ تقدّم كل مستخدم: الجدول والدمج": {
-  "hash": "7b4ac3b12c22",
+  "hash": "895751d986bb",
   "date": "2026-12-24",
-  "on": "pglite 0.6.4 on node 24, postgres:18 + postgrest 14.1 in Docker, git-bash, pwsh-7, powershell-5.1"
+  "on": "independent review: PGlite, node --test, local compose stack for rest.sh and race.sh, schema load from bash, pwsh 7 and PowerShell 5.1"
  },
  "data|دخول بـ Google من صفحة static": {
-  "hash": "56eccf20859a",
+  "hash": "e5afb4288fd0",
   "date": "2026-12-24",
-  "on": "gotrue v2.183 + postgrest 14.1 + postgres:18 in Docker, Chrome 159 headless, git-bash, node 24, docs: Google setup and e-mail limits"
+  "on": "independent review: local compose stack (Postgres, GoTrue, PostgREST, fake provider) and headless Chrome; Google itself from docs"
  },
  "data|دفتر الأرصدة (ledger)": {
   "hash": "52ccf85d613f",
@@ -8415,9 +8415,9 @@
   "on": "ubuntu-24.04 (docker) + windows pwsh 7.6/powershell 5.1 (Get-ChildItem -Force)"
  },
  "files|جهّز فيديو العميل للموقع بـ ffmpeg": {
-  "hash": "964ef7259881",
+  "hash": "fb1a590dde23",
   "date": "2026-12-24",
-  "on": "ffmpeg 9.0.2 on windows (git-bash, pwsh-7), ffmpeg 7.1 on debian for glob"
+  "on": "independent review: ffmpeg 9.0.2 on Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) and ffmpeg 6.1 in Ubuntu 24.04 docker; all drills"
  },
  "files|قراءة XML": {
   "hash": "7364336845fb",
@@ -9580,9 +9580,9 @@
   "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
  },
  "git|«اتغيّر بعد المراجعة»: لاقي النسخة اللي اتراجعت": {
-  "hash": "c9dc33bb7efb",
+  "hash": "39d3cf3bb53b",
   "date": "2026-12-24",
-  "on": "windows 11: node 24, git 2.56, git-bash, pwsh-7"
+  "on": "independent review: Git Bash on Windows 11 with an isolated git config; whole lesson, all drills, version on another branch"
  },
  "git|أداة من GitHub Releases بـ checksum": {
   "hash": "6205bc865c42",
@@ -11930,9 +11930,9 @@
   "on": "Chrome 158 via Playwright on local node:http servers, Node 24.22, axe for the projects"
  },
  "js|الكلمة اللي دوست عليها: caretPositionFromPoint": {
-  "hash": "a5f5f27c63c5",
+  "hash": "a34412fb7d64",
   "date": "2026-12-24",
-  "on": "Chrome headless (mouse.click, CDP) + node 24 on Windows"
+  "on": "independent review: headless Chrome with real taps; all drills"
  },
  "js|المتغيرات والأنواع والعمليات": {
   "hash": "9563787faef7",
@@ -13225,14 +13225,14 @@
   "on": "Windows 11, Next 16.4.0: npm run build, npm start -- -p, output export + serve; docs: pm2, vercel | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "next|كلاس بيختفي وعنوان بيتأخر: data-in": {
-  "hash": "4ebd3f670656",
+  "hash": "600e232d6285",
   "date": "2026-12-24",
-  "on": "Next 16.5.3 + React 19.3.1 production build on Windows, playwright-core 1.66.1 with Chrome"
+  "on": "independent review: Next.js app on Windows 11 and headless Chrome; all drills"
  },
  "next|لغتين من غير مكتبة: app/[lang]": {
-  "hash": "67ae65908ad8",
+  "hash": "819de8fb6021",
   "date": "2026-12-24",
-  "on": "Next 16.5.3 on Windows (build + start + curl in pwsh, PowerShell 5.1 and Git Bash, Chrome headless)"
+  "on": "independent review: Next.js app on Windows 11 (Git Bash, pwsh 7, PowerShell 5.1), curl and headless Chrome; all drills"
  },
  "nginx|Caddy": {
   "hash": "fc9f85060328",
@@ -13840,9 +13840,9 @@
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
  "node|تعديل مئات السطور بسكربت: list ثم apply": {
-  "hash": "03c211c9b57c",
+  "hash": "150323b2e94e",
   "date": "2026-12-24",
-  "on": "node 24 on Windows (Git Bash; LF and CRLF files)"
+  "on": "independent review: node 24 and git in Git Bash on Windows 11; whole lesson and all drills"
  },
  "node|توافق Bun مع Node": {
   "hash": "5134fda05d4f",
@@ -17297,7 +17297,7 @@
  "quality|الـ transition واقفة في المتصفح الآلي": {
   "hash": "7dd4cbae5e91",
   "date": "2026-12-24",
-  "on": "windows 11: node 24, Chrome 159 headless, @playwright/test, docs: covered windows"
+  "on": "independent review: headless Chrome and Playwright on Windows 11"
  },
  "quality|ترتيب الفحص في CI": {
   "hash": "ea64003ffef9",
@@ -18540,9 +18540,9 @@
   "on": "docker ubuntu-24.04 curl vs nginx lab + win11 curl.exe; docs: securityheaders.com"
  },
  "sec|معرّفات جهازك في ملف منشور": {
-  "hash": "46bcc765d2d6",
+  "hash": "0af199ea2798",
   "date": "2026-12-24",
-  "on": "node 24 + git 2.56 in alpine container, pwsh-7, powershell-5.1, git-bash, docs: GitHub forks"
+  "on": "independent review: Ubuntu in docker with a fake identity, Git Bash, pwsh 7 and PowerShell 5.1 on Windows 11; hook, all drills, 1000 commits"
  },
  "speak|-ed و -s": {
   "hash": "5b9ad006fb6b",
