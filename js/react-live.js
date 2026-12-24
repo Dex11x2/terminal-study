@@ -214,12 +214,19 @@ function rxFrame(msg){
   }
   const same = (old, c) => { for (let o = old.child; o; o = o.sibling) if (o === c) return true; return false; };
   const script = t => { const s = document.createElement('script'); s.textContent = t; document.head.append(s); s.remove(); };
-  msg.libs.forEach(script);
-  const L = window.RX_LIB, R = L.get('react'), client = L.get('react-dom/client');   // both evaluated here, before the timers are wrapped below
   const roots = new Set();
   const options = o => Object.assign({onRecoverableError: e => console.error(message(e)+(e && e.cause ? '\nCause: '+message(e.cause) : ''))}, o, {onUncaughtError(e, i){ if (o && o.onUncaughtError) o.onUncaughtError(e, i); renderFail(e, i); }});
   const keep = r => { roots.add(r); return r; };
-  const wrapped = Object.assign({}, client, {createRoot: (c, o) => keep(client.createRoot(c, options(o))), hydrateRoot: (c, el, o) => keep(client.hydrateRoot(c, el, options(o)))});
+  let L, R, wrapped;
+  // a drill calls it again before every condition: React prints most of its warnings once in the life of its copy, so with one copy for all of them
+  // only the first condition saw «class» or a missing key, and the others passed with the warning on the screen
+  function libs(){
+    msg.libs.forEach(script);
+    L = window.RX_LIB; R = L.get('react');
+    const client = L.get('react-dom/client');
+    wrapped = Object.assign({}, client, {createRoot: (c, o) => keep(client.createRoot(c, options(o))), hydrateRoot: (c, el, o) => keep(client.hydrateRoot(c, el, options(o)))});
+  }
+  libs();
   function unmountAll(){ for (const r of roots) try{ r.unmount(); }catch(e){} roots.clear(); }
 
   // an endless loop is stopped by its own condition: every while, do and for asks __rxG first, and it throws when one uninterrupted task
@@ -346,12 +353,12 @@ function rxFrame(msg){
   }
 
   /* --- a drill's conditions: each one on a fresh mount, one after the other --- */
-  // timers and window listeners of one condition must not live into the next one; React took its own setTimeout above
+  // timers and window listeners of one condition must not live into the next one, React's own among them: the next one gets a new React
   const timers = new Set(), heard = [];
   for (const k of ['setTimeout', 'setInterval']){ const f = window[k].bind(window); window[k] = (...a) => { const id = f(...a); timers.add(id); return id; }; }
   window.requestAnimationFrame = f => window.setTimeout(() => f(now()), 16);   // the frame is invisible, and browsers stop its real one
   window.cancelAnimationFrame = id => clearTimeout(id);
-  for (const o of [window, document]){ const f = o.addEventListener; o.addEventListener = function(t, h, x){ if (t !== 'selectionchange') heard.push([o, t, h, x]); return f.call(o, t, h, x); }; }
+  for (const o of [window, document]){ const f = o.addEventListener; o.addEventListener = function(t, h, x){ heard.push([o, t, h, x]); return f.call(o, t, h, x); }; }
   const tick = () => new Promise(r => later(() => later(r)));
   let turn = 0;
   // a helper that a timed-out condition is still waiting for never answers, so the condition can't touch the next one's page
@@ -370,6 +377,7 @@ function rxFrame(msg){
     timers.clear();
     heard.splice(0).forEach(([o, t, h, x]) => o.removeEventListener(t, h, x));
     document.body.replaceChildren(Object.assign(document.createElement('div'), {id: 'root'}));
+    libs();
     styles.forEach(s => s.remove()); styles = []; mods = {}; played = null; crash = null; stopped = false; t0 = 0; indent = 0;
     if (!reload){ lines = []; localStorage.clear(); for (const k in counts) delete counts[k]; }
     sessionStorage.clear();

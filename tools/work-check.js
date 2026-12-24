@@ -2,6 +2,7 @@
 //   - الكود اللي التمرين بيبدأ بيه (work.start) لازم يقع في شرط واحد على الأقل (وإلا التمرين محلول من قبل ما يبدأ)
 //   - الحل لازم يعدّي كل الشروط. الحل = work.sol لو مكتوب، وإلا الـ fence رقم work.solAt (الافتراضي 0) من نوع live أو html أو view في sol التمرين
 // تمارين React (work.react) بتتفحص بنفس محرك الصفحة (js/react-live.js)، والحل = work.sol أو أول ~~~react (أو رقم solAt) في sol
+//   وكل واحد منهم بيثبت إن شروطه بتفرّق: work.bad = [{ code, why }] إجابات غلط لازم كل واحدة تقع في شرط، و work.also = [code] حلول تانية صح لازم تعدّي كلهم
 //   node tools/work-check.js <tab> --run    كمان بيشغّل كل صندوق ~~~react في التاب (دروس وحلول ومشاريع) ويقول أنهي واحد وقع، وطبع إيه في الـ console
 //                                           والصندوق اللي مكتوب عليه crash (~~~react 170 crash) الغلطة فيه هي الدرس: لازم يقع. أي صندوق عمل غير المكتوب عليه يخلّي الأداة تخرج بـ 1
 //   node tools/work-check.js <tab>          (Chrome من CHROME أو من مكانه المعتاد؛ لو مش موجود بيقول ويخرج 0)
@@ -21,7 +22,15 @@ for (const { item } of raw) (item.practice || []).forEach((p, i) => {
     if (sol === undefined) sol = [...fix(p.sol || '').matchAll(/^~~~react(?:view)?\b[^\n]*\n([\s\S]*?)^~~~\s*$/gm)].map(m => m[1].replace(/\n$/, ''))[p.work.solAt || 0];
     if (sol === undefined) return bad.push(`${where}: مفيش حل يتفحص (لا work.sol ولا ~~~react في sol)`);
     const o = { file: p.work.file, strict: !!p.work.strict, checks: p.work.checks.map(c => ({ say: fix(c.say), run: fix(c.run) })) };
-    reacts.push({ where, o, code: fix(p.work.start || ''), start: true }, { where, o, code: fix(sol) });
+    const start = fix(p.work.start || ''), add = (code, x) => reacts.push(Object.assign({ where, o, code }, x)), known = { [start.trim()]: 'هي نفس كود البداية', [fix(sol).trim()]: 'هي نفس الحل' };
+    add(start, { start: true }); add(fix(sol), {});
+    // the drill's own proof. A copy of the start or of the solution proves nothing new
+    const more = (list, name, x) => (list || []).forEach((a, k) => {
+      const code = fix(typeof a === 'string' ? a : a.code), n = `${name} رقم ${k + 1}${a.why ? ' («' + fix(a.why) + '»)' : ''}`;
+      if (known[code.trim()]) return bad.push(`${where}: ${n} ${known[code.trim()]}، فمبتثبتش حاجة`);
+      known[code.trim()] = 'اتكتبت قبل كده'; add(code, Object.assign({ name: n }, x));
+    });
+    more(p.work.bad, 'الإجابة الغلط', { wrong: true }); more(p.work.also, 'الإجابة الصح التانية', {});
     return;
   }
   if (sol === undefined) {
@@ -43,8 +52,8 @@ if (!chrome) { console.log(`${tab}: ${cases.length + reacts.filter(r => r.start)
 if (cases.length) checkHTML();
 (reacts.length ? checkReact() : Promise.resolve()).then(() => {
   const n = cases.length + reacts.filter(r => r.start).length;
-  const boxes = reacts.filter(r => r.box).length;
-  console.log(`${tab}: ${n} تمرين «حلّها هنا»${boxes ? ` و ${boxes} صندوق` : ''} اتفحص في Chrome، ${bad.length} مشكلة`);
+  const boxes = reacts.filter(r => r.box).length, proof = reacts.filter(r => r.name).length;
+  console.log(`${tab}: ${n} تمرين «حلّها هنا»${proof ? ` و ${proof} إجابة إثبات` : ''}${boxes ? ` و ${boxes} صندوق` : ''} اتفحص في Chrome، ${bad.length} مشكلة`);
   bad.forEach(b => console.log('  ✗ ' + b));
   process.exit(bad.length ? 1 : 0);
 }).catch(e => { console.error('✗ ' + e.message); process.exit(1); });
@@ -129,9 +138,15 @@ function checkReact() {
         if (no) bad.push(c.where + ': ' + no);
         return console.log((no ? '  ✗ ' + no + ': ' : r.want ? '  ✓ وقع زي المطلوب: ' : '  ✓ ') + c.where + r.log.slice(0, 12).concat(r.log.length > 12 ? ['… (' + r.log.length + ' سطر)'] : []).map(l => '\n      ' + l.split('\n').join('\n      ')).join(''));
       }
-      if (r.hang) return bad.push(`${c.where}: ${c.start ? 'كود البداية' : 'الحل'} مخلصش في دقيقة`);
+      if (r.hang) return bad.push(`${c.where}: ${c.name || (c.start ? 'كود البداية' : 'الحل')} مخلصش في دقيقة`);
+      if (c.wrong) {
+        if (r.ok.every(Boolean)) bad.push(`${c.where}: ${c.name} عدّت كل الشروط: ${c.o.checks.map(k => '«' + k.say + '»').join(' و ')}. فيه شرط ناقص أو ضعيف`);
+        // a typo in the wrong answer would fail every condition and prove nothing about them
+        else if (r.why.every(w => /^SyntaxError/.test(w))) bad.push(`${c.where}: ${c.name} فيها غلطة كتابة، فوقعت من غير ما الشروط تتجرّب (${r.why[0]})`);
+        return;
+      }
       if (c.start) { if (r.ok.every(Boolean)) bad.push(`${c.where}: كود البداية معدّي كل الشروط، فالتمرين محلول من قبل ما يبدأ`); }
-      else r.ok.forEach((ok, j) => { if (!ok) bad.push(`${c.where}: الحل واقع في الشرط «${c.o.checks[j].say}»${r.why[j] ? ' (' + r.why[j].split('\n')[0] + ')' : ''}`); });
+      else r.ok.forEach((ok, j) => { if (!ok) bad.push(`${c.where}: ${c.name ? c.name + ' واقعة' : 'الحل واقع'} في الشرط «${c.o.checks[j].say}»${r.why[j] ? ' (' + r.why[j].split('\n')[0] + ')' : ''}`); });
     });
   }
 }

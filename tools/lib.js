@@ -104,9 +104,9 @@ function loadCats(tab){
   return out;
 }
 
-// fingerprint of everything a reader sees in a lesson, so a later edit shows the review is out of date
+// fingerprint of everything a reader sees in a lesson, so a later edit shows the review is out of date (not a React drill's bad and also: only work-check reads them)
 function lessonHash(item){
-  const norm = v => Array.isArray(v) ? v.map(norm) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => (o[k] = norm(v[k]), o), {}) : v;
+  const norm = v => Array.isArray(v) ? v.map(norm) : v && typeof v === 'object' ? Object.keys(v).filter(k => !(v.react && v.checks && (k === 'bad' || k === 'also'))).sort().reduce((o, k) => (o[k] = norm(v[k]), o), {}) : v;
   return crypto.createHash('sha1').update(JSON.stringify(norm(item))).digest('hex').slice(0, 12);
 }
 
