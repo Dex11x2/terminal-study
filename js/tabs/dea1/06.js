@@ -7,7 +7,7 @@ MORE("dea1", [
       goal: [R`تقول مهنتك وأين تعمل ([[Ich bin Krankenpfleger]]، [[Ich arbeite als Fahrer bei einer Firma]])، وتفرّق بين المذكر والمؤنث ([[Lehrer]] / [[Lehrerin]])`, R`تصف يوم عملك ومواعيده ([[Ich arbeite von acht bis fünf]]، [[Ich habe dreißig Minuten Pause]])، وتفهم جدول المناوبات`, R`تفهم التعليمات والتحذيرات بصيغة الأمر وترد عليها ([[Schicken Sie bitte die E-Mail!]] ← [[Okay, mache ich.]])، وتطلب الإعادة`, R`تقرأ إعلان وظيفة، وتقول ماذا تريد أن تصبح ([[Ich will Ärztin werden]]) وما الذي تجيده`, R`تحكي ماذا فعلت بالـ Perfekt ([[Gestern habe ich lange gearbeitet]]، [[Ich bin zu Hause geblieben]])`, R`تكتب رسالة اعتذار للعمل (Schreiben Teil 2)، وتفهم رسائل الهاتف (Hören Teil 3)، وتسأل وتجيب عن العمل (Sprechen Teil 2)`],
       time: "نحو ١٠ ساعات",
       projects: [
-        { lvl: 'صغير', t: R`بطاقة مهن عائلتك`, what: R`اكتب ٦ جمل عن عمل أشخاص من عائلتك وأصدقائك: ماذا يعمل كل واحد، وأين ([[bei]] أو [[in]])، ومن متى إلى متى. ويجب أن يكون بينهم رجلان وامرأتان على الأقل لتستخدم [[-in]].`,
+        { lvl: 'صغير', t: R`بطاقة مهن عائلتك`, what: R`اكتب ٦ جمل عن عمل أشخاص من عائلتك وأصدقائك: ماذا يعمل كل واحد، وأين ([[bei]] أو [[in]]). ويجب أن يكون بينهم رجلان وامرأتان على الأقل لتستخدم [[-in]].`,
           done: R`٦ جمل، والمهنة بلا أداة بعد [[sein]]، و [[-in]] مع النساء، وجملة بـ [[als]] وجملة بـ [[bei]] + Dativ`,
           sol: R`**نموذج للإجابة:**
 
@@ -45,8 +45,8 @@ Das ist eine Vollzeitstelle. || هذه وظيفة بدوام كامل.
 **لماذا هكذا:** الحساب: ٤ أيام × ٨ ساعات (من ٨:٠٠ إلى ١٦:٣٠ ناقص نصف ساعة استراحة) = ٣٢، والجمعة ٥ (من ٨:٠٠ إلى ١٣:٠٠)، فالمجموع ٣٧ ساعة: [[siebenunddreißig Stunden]]. و [[eine halbe Stunde]] = نصف ساعة. و [[frei haben]] = أن يكون لديك يوم عطلة. و [[Vollzeit]] = دوام كامل (نحو ٣٥ إلى ٤٠ ساعة)، و [[Teilzeit]] = دوام جزئي.
 
 **قيّم نفسك:** هل في الجدول ٧ أيام؟ هل استخدمت [[von … bis]] و [[Pause]] و [[frei]]؟ هل حسبت الساعات صحيحًا؟` },
-        { lvl: 'متوسط', t: R`أول يوم في العمل: تعليمات`, what: R`اكتب حوارًا (١٠ أسطر) بين مديرة وموظف جديد في يومه الأول: تعطيه المديرة ٤ تعليمات بصيغة الأمر مع [[Sie]]، ويرد هو على كل واحدة، ومرة لا يفهم فيطلب الإعادة. وسجّل الدورين.`,
-          done: R`٤ أوامر مع [[Sie]] (الفعل أولًا ثم [[Sie]])، ورد على كل أمر ([[Okay, mache ich]] أو [[Gern]])، وطلب إعادة، وفعل منفصل في أمر واحد على الأقل`,
+        { lvl: 'متوسط', t: R`أول يوم في العمل: تعليمات`, what: R`اكتب حوارًا (١٠ أسطر) بين مديرة وموظف جديد في يومه الأول: تعطيه المديرة ٣ تعليمات بصيغة الأمر مع [[Sie]]، ويرد هو على كل واحدة، ومرة لا يفهم فيطلب الإعادة. وسجّل الدورين.`,
+          done: R`٣ أوامر مع [[Sie]] (الفعل أولًا ثم [[Sie]])، ورد على كل أمر ([[Okay, mache ich]] أو [[Gern]])، وطلب إعادة، وفعل منفصل في أمر واحد على الأقل`,
           sol: R`**نموذج للإجابة:**
 
 ~~~de Chefin=f Ali=m
@@ -64,11 +64,11 @@ Ali: Gern, vielen Dank! || بكل سرور، شكرًا جزيلًا!
 
 **لماذا هكذا:** الأمر مع [[Sie]]: الفعل أولًا ثم [[Sie]] ([[Lesen Sie]]، [[Kommen Sie]]). و [[anrufen]] ينفصل: [[Rufen Sie … an]]. و [[Okay, mache ich]] و [[Alles klar]] = فهمت وسأفعل (هدف مذكور بالاسم في منهج الاندماج). و [[Wen soll ich anrufen?]] = بمن أتصل؟ ([[wen]] = مَن في حالة المفعول). و [[von der Buchhaltung]] احفظها كما هي.
 
-**قيّم نفسك:** هل في الحوار ٤ أوامر يأتي فيها الفعل قبل [[Sie]]؟ هل رد الموظف على كل أمر؟ هل فيه طلب إعادة وفعل منفصل مثل [[Rufen Sie … an]]؟` },
+**قيّم نفسك:** هل في الحوار ٣ أوامر يأتي فيها الفعل قبل [[Sie]]؟ هل رد الموظف على كل أمر؟ هل فيه طلب إعادة وفعل منفصل مثل [[Rufen Sie … an]]؟` },
         { lvl: 'متوسط', t: R`رد على إعلان وظيفة`, what: R`اقرأ هذا الإعلان واكتب رسالة قصيرة (من ٥ إلى ٦ جمل) لصاحب العمل: من أنت، وما الذي تجيده، ومتى تريد أن تعمل، واسأل سؤالًا واحدًا.
 
 الإعلان: [[Café am Markt sucht Aushilfe (m/w/d), Teilzeit, Wochenende. Deutschkenntnisse A1–A2. Bewerbung per E-Mail an Herrn Busch.]]`,
-          done: R`في الرسالة [[Sehr geehrter Herr Busch]]، وجملة عن الإعلان، وشيئان تجيدهما بـ [[Ich kann …]]، و [[am Wochenende]]، وسؤال، و [[Mit freundlichen Grüßen]]`,
+          done: R`في الرسالة [[Sehr geehrter Herr Busch]]، وجملة عن الإعلان، وشيء تجيده بـ [[Ich kann …]]، والأيام ([[am Wochenende]] أو [[am Samstag]])، وسؤال، و [[Mit freundlichen Grüßen]]`,
           sol: R`**نموذج للإجابة:**
 
 ~~~de
@@ -85,24 +85,24 @@ Mona Adel || منى عادل
 
 **لماذا هكذا:** [[Sehr geehrter Herr …]] حين تكتب إلى شخص رسمي لا تعرفه (وللمرأة: [[Sehr geehrte Frau …]])، وفي النهاية [[Mit freundlichen Grüßen]]. و [[ich habe … gelesen]] و [[ich habe … gearbeitet]] بصيغة Perfekt، وهذا موضوع الدرس الخامس. و [[(m/w/d)]] في أي إعلان ألماني = رجل أو امرأة أو غير ذلك، أي أن الوظيفة للجميع. و [[Aushilfe]] = شخص يساعد بالساعة، و [[Deutschkenntnisse]] = مستوى الألمانية.
 
-**قيّم نفسك:** هل بدأت بـ [[Sehr geehrter Herr Busch]] وختمت بـ [[Mit freundlichen Grüßen]]؟ هل كتبت شيئين بـ [[Ich kann …]] وجملة فيها [[am Wochenende]] أو الأيام؟ هل في الرسالة سؤال واحد على الأقل؟` },
+**قيّم نفسك:** هل بدأت بـ [[Sehr geehrter Herr Busch]] وختمت بـ [[Mit freundlichen Grüßen]]؟ هل كتبت شيئًا بـ [[Ich kann …]] وجملة فيها [[am Wochenende]] أو الأيام؟ هل في الرسالة سؤال واحد على الأقل؟` },
         { lvl: 'كبير', t: R`امتحان Sprechen Teil 2 في موضوع «Arbeit»`, what: R`اصنع ٨ بطاقات كلمات لموضوع «Arbeit» (مثل [[Beruf]]، [[Kollegen]]، [[Pause]]، [[Urlaub]]، [[Chef]]، [[Feierabend]]، [[Geld]]، [[Büro]])، واقلبها. اسحب بطاقة، واسأل سؤالًا بصوت عالٍ وأجب عنه. سجّل البطاقات كلها وصحّح بالمعايير.`,
-          done: R`٨ أسئلة كلها بفعل وفي موضوع العمل، و ٨ إجابات بجمل كاملة، وكل سؤال بطريقة مختلفة (W-Frage أو الفعل أولًا)`,
+          done: R`٨ أسئلة كلها بفعل وفي موضوع العمل، و ٨ إجابات واضحة، والأسئلة متنوعة (بعضها W-Frage وبعضها يبدأ بالفعل)`,
           sol: R`**أسئلة وإجابات نموذجية:**
 
 ~~~de
-Was bist du von Beruf? Ich bin Verkäuferin. || بطاقة Beruf
-Wie sind deine Kollegen? Sie sind sehr nett. || بطاقة Kollegen
-Wann hast du Pause? Um zwölf Uhr. || بطاقة Pause
-Wohin fährst du im Urlaub? Ich fahre nach Alexandria. || بطاقة Urlaub
-Ist dein Chef freundlich? Ja, er ist sehr freundlich. || بطاقة Chef
-Wann hast du Feierabend? Um fünf Uhr. || بطاقة Feierabend
-Verdienst du gut? Es geht. || بطاقة Geld
-Arbeitest du in einem Büro? Nein, ich arbeite im Geschäft. || بطاقة Büro
+Was bist du von Beruf? Ich bin Verkäuferin. || ما مهنتك؟ أنا بائعة. (بطاقة Beruf)
+Wie sind deine Kollegen? Sie sind sehr nett. || كيف زملاؤك؟ هم لطفاء جدًا. (بطاقة Kollegen)
+Wann hast du Pause? Um zwölf Uhr. || متى استراحتك؟ في الثانية عشرة. (بطاقة Pause)
+Wohin fährst du im Urlaub? Ich fahre nach Alexandria. || إلى أين تسافر في الإجازة؟ أسافر إلى الإسكندرية. (بطاقة Urlaub)
+Ist dein Chef freundlich? Ja, er ist sehr freundlich. || هل مديرك ودود؟ نعم، هو ودود جدًا. (بطاقة Chef)
+Wann hast du Feierabend? Um fünf Uhr. || متى ينتهي عملك؟ في الخامسة. (بطاقة Feierabend)
+Verdienst du gut? Es geht. || هل تكسب جيدًا؟ لا بأس. (بطاقة Geld)
+Arbeitest du in einem Büro? Nein, ich arbeite im Geschäft. || هل تعمل في مكتب؟ لا، أعمل في المتجر. (بطاقة Büro)
 ~~~
 
 **كيف تصحح:** لكل سؤال درجتان ولكل إجابة درجة، ونصف الدرجة إن كان مفهومًا وفيه خطأ يربك. وبطاقة [[Geld]] في موضوع العمل ← سؤال عن الراتب، لا عن الأسعار. و [[Es geht]] = لا بأس، إجابة قصيرة لكنها كاملة. و [[Wohin]] (إلى أين) للحركة، وستراها أكثر في وحدة المواصلات.` },
-        { lvl: 'فكرة', t: R`اقرأ إعلانات وظائف حقيقية`, what: R`ادخل إلى موقع وظائف ألماني (مثل موقع وكالة العمل الاتحادية «Jobbörse» أو StepStone) واكتب مهنتك في البحث. اختر ٣ إعلانات واكتب لكل واحد بالعربية: المهنة، وعدد الساعات ([[Vollzeit]] أم [[Teilzeit]])، ومن متى، والمطلوب منك، ومستوى الألمانية.`,
+        { lvl: 'فكرة', t: R`اقرأ إعلانات وظائف حقيقية`, what: R`ادخل إلى موقع وظائف ألماني (مثل موقع وكالة العمل الاتحادية «Jobsuche» أو StepStone) واكتب مهنتك في البحث. اختر ٣ إعلانات واكتب لكل واحد بالعربية: المهنة، وعدد الساعات ([[Vollzeit]] أم [[Teilzeit]])، ومن متى، والمطلوب منك، ومستوى الألمانية.`,
           done: R`٣ إعلانات محللة بالعربية، والكلمات المتكررة في الإعلانات مفهومة ([[m/w/d]]، [[ab sofort]]، [[Erfahrung]]، [[Kenntnisse]])`,
           sol: R`**كلمات ستجدها في أي إعلان وظيفة:**
 
@@ -210,7 +210,7 @@ Sie arbeitet als Verkäuferin. || تعمل بائعة.
 Ich arbeite im Büro. || أعمل في المكتب.
 ~~~
 
-- بعد [[bei]] و [[in]] تأتي حالة Dativ كما في الدرس السابق عن السكن: [[einer Firma]] (مؤنث)، و [[einem Büro]] (محايد)، و [[im]] = [[in dem]].
+- بعد [[bei]] و [[in]] تأتي حالة Dativ كما تعلمت في وحدة السكن: [[einer Firma]] (مؤنث)، و [[einem Büro]] (محايد)، و [[im]] = [[in dem]].
 - **مقارنة بالعربية:** نقول «أعمل **في** شركة» و «في مكتب» بالكلمة نفسها. أما في الألمانية فالشركة (بوصفها مؤسسة) مع [[bei]]، والمكان مع [[in]].
 - لا تعمل؟ [[Ich bin arbeitslos.]] (لا أجد عملًا)، [[Ich bin Hausfrau.]]، [[Ich bin Rentner.]] (متقاعد)، [[Ich studiere.]] (أدرس في الجامعة).
 
@@ -225,7 +225,7 @@ Ich arbeite im Büro. || أعمل في المكتب.
 - als *
 - bei
 > المهنة ← [[als]] بلا أداة.
-? Mein Onkel arbeitet ___ einem Hotel in Hamburg. || خالي يعمل في فندق في هامبورغ.
+? Mein Onkel arbeitet ___ einem Hotel in Hamburg. || خالي يعمل ___ فندق في هامبورغ.
 - als
 - in *
 - von
@@ -416,8 +416,8 @@ Samir: Darum lerne ich jeden Tag Deutsch. || لذلك أتعلم الألمان�
 **قيّم نفسك:** هل فيها [[war]] + مهنة بلا أداة؟ هل استخدمت [[als]] و [[bei]] أو [[in]] + Dativ؟ هل جاء الفعل بعد [[Darum]] مباشرة؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Wortliste، Arbeit/Beruf (ص ٧٦)، و bei/in + Dativ (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Arbeit (ص ٨٣–٩٠)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Wortliste، Arbeit/Beruf (ص ٧٦)، و bei/in + Dativ (ص ١٠٤)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Arbeit (ص ٨٢–٩٠)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: Beruf", url: "https://www.dwds.de/wb/Beruf" },
             { t: "DWDS: als", url: "https://www.dwds.de/wb/als" },
             { t: "DWDS: studieren", url: "https://www.dwds.de/wb/studieren" },
@@ -461,7 +461,7 @@ Um zwölf Uhr mache ich Pause. || في الساعة الثانية عشرة آخ
 - [[Pause machen]] أو [[Pause haben]] = يأخذ استراحة.
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
-? Ich arbeite ___ neun bis vier. || أعمل من التاسعة إلى الرابعة.
+? Ich arbeite ___ neun bis vier. || أعمل ___ التاسعة إلى الرابعة.
 - von *
 - um
 - ab
@@ -510,11 +510,11 @@ Lea arbeitet am Mittwoch nicht. || ليا لا تعمل يوم الأربعاء.
 
 | | المعنى |
 |---|---|
-| [[Vollzeit]] | دوام كامل، نحو ٣٨ إلى ٤٠ ساعة في الأسبوع |
+| [[Vollzeit]] | دوام كامل، نحو ٣٥ إلى ٤٠ ساعة في الأسبوع |
 | [[Teilzeit]] | دوام جزئي، أقل من ذلك |
 | [[der Urlaub]] | الإجازة السنوية (في ألمانيا ٢٠ يوم عمل على الأقل بحكم القانون، وأغلب الشركات من ٢٥ إلى ٣٠) |
 | [[frei haben]] | عطلة يوم أو جزء من يوم |
-| [[krank sein]] | مريض (وتُحضر ورقة من الطبيب: [[Krankmeldung]]) |
+| [[krank sein]] | مريض (وتُبلّغ العمل، وقد تحتاج إلى شهادة من الطبيب: [[Krankmeldung]]) |
 
 ~~~de
 Ich arbeite Teilzeit, zwanzig Stunden in der Woche. || أعمل بدوام جزئي، ٢٠ ساعة في الأسبوع.
@@ -541,12 +541,12 @@ Die Arbeit ist schwer, aber ich mache sie gern. || العمل صعب، لكني 
 [[schwer]] و [[leicht]] (صعب وسهل) في قائمة A1، و [[interessant]] و [[anstrengend]] (ممتع ومتعب) ستسمعهما كثيرًا. و [[verdienen]] = يكسب مالًا من عمل.
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
-? Ich arbeite zehn Stunden am Tag. Die Arbeit ist ___. || أعمل عشر ساعات في اليوم. العمل مُتعب.
+? Ich arbeite zehn Stunden am Tag. Die Arbeit ist ___. || أعمل عشر ساعات في اليوم. العمل ___.
 - leicht
 - anstrengend *
 - frei
 > عشر ساعات في اليوم كثيرة ← [[anstrengend]].
-? Er ___ gut, aber er hat wenig Zeit. || هو يكسب جيدًا، لكن وقته قليل.
+? Er ___ gut, aber er hat wenig Zeit. || هو ___ جيدًا، لكن وقته قليل.
 - verdient *
 - arbeitslos
 - macht Pause
@@ -591,9 +591,9 @@ der Computer, die Computer | الحاسوب | Ich arbeite am Computer. | أعم�
 هذه الكلمات جاءت في جمل الدرس ولم تكن لها بطاقة. اضغط ▶ لتسمع الكلمة، و 🐢 لتسمعها أبطأ.
 
 ~~~words من جمل الدرس
-die Frühschicht | الوردية الصباحية | m: Am Montag hat Karim Frühschicht. | يوم الاثنين لدى كريم الوردية الصباحية.
-die Spätschicht | الوردية المتأخرة (بعد الظهر) | Diese Woche habe ich Spätschicht. | هذا الأسبوع لديّ الوردية المتأخرة.
-die Nachtschicht | الوردية الليلية | m: Mein Bruder arbeitet in der Nachtschicht. | أخي يعمل في الوردية الليلية.
+die Frühschicht | المناوبة الصباحية | m: Am Montag hat Karim Frühschicht. | يوم الاثنين لدى كريم المناوبة الصباحية.
+die Spätschicht | المناوبة المتأخرة (بعد الظهر) | Diese Woche habe ich Spätschicht. | هذا الأسبوع لديّ المناوبة المتأخرة.
+die Nachtschicht | المناوبة الليلية | m: Mein Bruder arbeitet in der Nachtschicht. | أخي يعمل في المناوبة الليلية.
 anstrengend | مُتعِب، مُرهِق | m: Die Arbeit ist anstrengend. | العمل مُتعِب.
 zuständig | المسؤول عن شيء | m: Wer ist hier zuständig? | من المسؤول هنا؟
 ~~~
@@ -659,7 +659,7 @@ f: Die Arbeit ist sehr interessant.
             when: R`[[Wann fängst du an?]] حين تتفق على موعد. [[Ich habe frei]] ليوم عطلة، و [[Ich habe Urlaub]] للإجازة السنوية. [[Schönen Feierabend!]] وأنت تغادر العمل. و [[Können Sie das noch einmal sagen?]] متى لم تفهم.`,
             mistakes: R`- [[Ich anfange um acht]]: الفعل ينفصل ← [[Ich fange um acht an]].
 - [[acht Uhren]] للمدة: ← [[acht Stunden]].
-- [[Ich habe Urlaub morgen]] ليوم واحد: الأطبع [[Morgen habe ich frei]].
+- [[Ich habe Urlaub morgen]] ليوم واحد: الأكثر استعمالًا [[Morgen habe ich frei]].
 - [[Ich arbeite von acht zu fünf]]: ← [[von acht bis fünf]].
 - أن تخجل من القول إنك لم تفهم فتؤدي العمل خطأً: [[Ich verstehe das nicht]] جملة عادية جدًا.
 - [[Die Arbeit ist schwierig]] ليست خطأ، لكن [[schwer]] هي التي في قائمة A1 وهي الأكثر في الكلام.`
@@ -700,7 +700,7 @@ Der Kurs fängt um neun an.
             { lvl: 'تحدي', t: R`**Schreiben Sie einen Dialog.** (اتفق مع المدير) اكتب حوارًا (٨ أسطر) مع مديرك: تريد أن تغيّر مناوبة يوم الجمعة لأن لديك موعدًا، وتقترح يومًا آخر، ويوافق المدير بشرط.`,
               done: R`٨ أسطر، فيها [[Frühschicht]] أو [[Spätschicht]]، وسبب، واقتراح بـ [[Kann ich …?]] أو [[Geht es …?]]، ورد المدير فيه شرط ([[aber]])`,
               sol: R`~~~de Karim=m Chefin=f
-Karim: Frau Weber, haben Sie kurz Zeit? || سيدة فيبر، هل لديك دقيقة؟
+Karim: Frau Weber, haben Sie kurz Zeit? || سيدة ڤيبر، هل لديك دقيقة؟
 Chefin: Ja, natürlich. || نعم، طبعًا.
 Karim: Am Freitag habe ich Frühschicht, aber ich habe einen Termin beim Amt. || يوم الجمعة عندي المناوبة الصباحية، لكن لدي موعد في دائرة حكومية.
 Karim: Kann ich am Freitag Spätschicht machen? || هل يمكنني أن أعمل المناوبة المتأخرة يوم الجمعة؟
@@ -754,7 +754,7 @@ Jonas: Hier. Und pass auf, die Kartons sind schwer! || تفضّل. وانتبه�
 | [[ihr]] (أنتم) | مثل [[ihr]] بلا [[ihr]] | [[Kommt!]] | [[Ruft an!]] |
 | [[du]] (أنت) | مثل [[du]] بلا [[du]] وبلا [[-st]] | [[Komm!]] | [[Ruf an!]] |
 
-**كيف تصوغ صيغة [[du]]:** خذ [[du kommst]] ← احذف [[du]] و [[-st]] ← [[Komm!]]. و [[du schreibst]] ← [[Schreib!]]. و [[du arbeitest]] ← [[Arbeite!]] (إن انتهى الفعل بـ t أو d تبقى [[e]]).
+**كيف تصوغ صيغة [[du]]:** خذ [[du kommst]] ← احذف [[du]] و [[-st]] ← [[Komm!]]. و [[du schreibst]] ← [[Schreib!]]. و [[du arbeitest]] ← [[Arbeite!]] (إن انتهى أصل الفعل بـ t أو d تبقى [[e]]).
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? Herr Busch, ___ bitte! || سيد بوش، تعال من فضلك!
@@ -849,7 +849,7 @@ Halt! Stopp! || قف!
 - [[aufpassen]] = ينتبه، وينفصل: [[Pass auf!]]، [[Passen Sie auf!]]
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
-? Auf dem Topf steht: ___ heiß! || على القِدر مكتوب: احذر، ساخن!
+? Auf dem Topf steht: ___ heiß! || على القِدر مكتوب: ___ ساخن!
 - Vorsicht, *
 - Bitte,
 - Gern,
@@ -883,7 +883,7 @@ Entschuldigung, das verstehe ich nicht. || عذرًا، لا أفهم ذلك.
 ~~~de
 Frau Klein ist leider nicht da. || السيدة كلاين للأسف غير موجودة.
 Herr Berg ist heute nicht im Büro. || السيد برغ ليس في المكتب اليوم.
-Ist Herr Weber da? || هل السيد فيبر موجود؟
+Ist Herr Weber da? || هل السيد ڤيبر موجود؟
 Sie erreichen mich unter der Nummer null eins fünf sieben. || يمكنك الوصول إليّ على الرقم ٠١٥٧.
 Ich bin ab zwei Uhr wieder da. || سأعود ابتداءً من الساعة الثانية.
 ~~~
@@ -892,8 +892,8 @@ Ich bin ab zwei Uhr wieder da. || سأعود ابتداءً من الساعة ا
 - [[unter der Nummer]] = على الرقم. و [[unter]] هنا ليست «تحت»، بل تعبير ثابت للهاتف، وبعده Dativ. و [[erreichen]] = يصل إلى شخص (بالهاتف).
 - [[wieder da]] = عائد: [[Ich bin um drei wieder da]].
 
-~~~fill Ergänzen Sie. (أكمل)
-Herr Weber ist leider nicht [da]. || السيد فيبر للأسف غير موجود.
+~~~fill Ergänzen Sie: da oder unter. (أكمل)
+Herr Weber ist leider nicht [da]. || السيد ڤيبر للأسف غير موجود.
 Sie erreichen uns [unter] der Nummer 0221 4455. || يمكنكم الوصول إلينا على الرقم 0221 4455.
 Ich bin um vier wieder [da]. || سأعود في الرابعة.
 ~~~
@@ -942,7 +942,7 @@ bitten | يطلب بأدب | Ich bitte Sie um Hilfe. | من فضلك ساعدن�
 - automatisch
 - kaputt
 > الخط مشغول ← [[besetzt]].
-? Niemand ist da. Ich spreche auf den ___. || لا أحد موجود. أترك رسالة على المجيب الآلي.
+? Niemand ist da. Ich spreche auf den ___. || لا أحد موجود. أترك رسالة على ___.
 - Drucker
 - Anrufbeantworter *
 - Anruf
@@ -1081,7 +1081,7 @@ Achtung, der Boden ist nass!
 **قيّم نفسك:** هل كل أوامرك بصيغة [[ihr]] بلا ضمير؟ هل فيها فعل منفصل وجزؤه في الآخر؟ هل فيها تحذيران قصيران؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Imperativ (du، ihr، Sie) (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Imperativ (du، ihr، Sie) (ص ١٠٢)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Rahmencurriculum für Integrationskurse: Arbeit، المطلوب والتحذيرات (2.1.2 و 2.1.3)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: Vorsicht", url: "https://www.dwds.de/wb/Vorsicht" },
             { t: "DWDS: aufpassen", url: "https://www.dwds.de/wb/aufpassen" },
@@ -1130,7 +1130,7 @@ Wir [wollen] im Sommer nach Kairo fliegen. || نريد أن نسافر إلى ا
 | في محل أو عند طلب | قد يبدو غير مهذب: [[Ich will einen Kaffee!]] | ✓ [[Ich möchte einen Kaffee.]] |
 | الخطط والأحلام | ✓ [[Ich will Ärztin werden.]] | ✓ [[Ich möchte Ärztin werden.]] |
 
-القاعدة البسيطة: حين **تطلب** شيئًا من شخص، [[möchte]]. وحين تتحدث عن **خطتك**، تصح الاثنتان، و [[will]] أقوى. (Goethe A1: [[ich möchte]] صيغة ثابتة، و [[wollen]] في قائمة الأفعال المساعدة.)
+القاعدة البسيطة: حين **تطلب** شيئًا من شخص، [[möchte]]. وحين تتحدث عن **خطتك**، تصح الاثنتان، و [[will]] أقوى. (Goethe A1: [[wollen]] و [[möchten]] كلاهما في قائمة الأفعال المساعدة.)
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? Im Restaurant: Ich ___ bitte ein Wasser. || في المطعم: أريد ماءً من فضلك.
@@ -1138,11 +1138,11 @@ Wir [wollen] im Sommer nach Kairo fliegen. || نريد أن نسافر إلى ا
 - möchte *
 - werde
 > طلب مهذب ← [[möchte]].
-? Er ___ nicht ins Bett gehen! Er ist zu müde, aber er spielt weiter. || هو لا يريد أن يذهب إلى السرير! إنه متعب جدًا، لكنه يواصل اللعب.
+? Er ___ nicht ins Bett gehen! Er ist sehr müde, aber er spielt weiter. || هو لا يريد أن يذهب إلى السرير! إنه متعب جدًا، لكنه يواصل اللعب.
 - will *
-- möchte
-- wird
-> الإصرار والعناد ← [[will]]: [[Er will nicht]].
+- willst
+- wollt
+> مع [[er]] نقول [[will]] بلا نهاية. وهو هنا للإصرار والعناد، أما [[Er möchte nicht]] فأهدأ.
 ~~~
 
 ## werden: يصبح
@@ -1189,7 +1189,7 @@ Kfz-Werkstatt Becker sucht ab sofort Mechaniker (m/w/d) || ورشة سيارات
 Vollzeit, 40 Stunden pro Woche || دوام كامل، ٤٠ ساعة في الأسبوع
 Sie haben Erfahrung mit Autos und sprechen Deutsch (A2). || لديك خبرة في السيارات وتتحدث الألمانية (A2)
 Wir bieten: ein nettes Team und gutes Geld. || نقدّم: فريقًا لطيفًا وأجرًا جيدًا
-Rufen Sie Herrn Becker an: 0221 556677 || اتصل بالسيد بيكر: ...
+Rufen Sie Herrn Becker an: 0221 556677 || اتصل بالسيد بيكر على الرقم 0221 556677.
 ? Die Werkstatt sucht einen Mechaniker für zwanzig Stunden. || الورشة تبحث عن ميكانيكي لعشرين ساعة
 - Richtig
 - Falsch *
@@ -1237,7 +1237,7 @@ Die meisten Deutschen fahren mit dem Auto zur Arbeit. Nur wenige gehen zu Fuß. 
 [[die meisten]] من [[viel]] ← [[mehr]] ← [[am meisten]]، وسترى المقارنة كاملة في وحدة المواصلات.
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
-? 50 Prozent ist … || ٥٠٪ هي …
+? 50 Prozent sind … || ٥٠٪ هي …
 - die Hälfte *
 - die meisten
 - wenige
@@ -1272,7 +1272,7 @@ unterschreiben | يوقّع | Bitte unterschreiben Sie hier. | من فضلك و�
 
 ~~~fill Ergänzen Sie. (أكمل)
 Die Bäckerei [sucht] eine Verkäuferin. || المخبز يبحث عن بائعة.
-Er hat jetzt eine neue [Stelle] als Fahrer. || لديه الآن وظيفة جديدة سائقًا.
+Er hat jetzt eine neue [Stelle/Arbeit] als Fahrer. || لديه الآن وظيفة جديدة سائقًا.
 Füllen Sie bitte das [Formular] aus und unterschreiben Sie unten. || املأ الاستمارة من فضلك ووقّع في الأسفل.
 ~~~
 
@@ -1421,8 +1421,8 @@ Wann kann ich anfangen? || متى يمكنني أن أبدأ؟
 **قيّم نفسك:** هل أسئلتك الثلاثة عن أشياء غير مكتوبة في الإعلان؟ هل ذكرت سبب اتصالك؟ هل فيها جملة بـ [[Ich kann …]]؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Modalverben (wollen) و Konjunktiv II als feste Wendung (ich möchte) (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Arbeitssuche (3.1.3 و 3.4.1 و 3.4.2، ص ٩٦–٩٩)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Modalverben (wollen، möchten) (ص ١٠٢)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Arbeitssuche (3.1.3 و 3.4.1 و 3.4.2، ص ٩٥–٩٨)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: wollen", url: "https://www.dwds.de/wb/wollen" },
             { t: "DWDS: werden", url: "https://www.dwds.de/wb/werden" },
             { t: "DWDS: Stelle", url: "https://www.dwds.de/wb/Stelle" },
@@ -1437,7 +1437,7 @@ Wann kann ich anfangen? || متى يمكنني أن أبدأ؟
 هذا هو الـ **Perfekt**، الماضي الذي يتكلم به الألمان كل يوم. ويتكوّن من جزأين: [[haben]] أو [[sein]] في المكان الثاني، وصيغة أخرى من الفعل في الآخر ([[gemacht]]، [[gefahren]]). وهو الإطار نفسه الذي تعلمته مع [[können]].`,
           teach: R`## الموقف
 
-يوم الاثنين في العمل. (Goethe A1: Perfekt لأفعال القائمة، و CEFR A1: يحكي أشياء بسيطة حدثت.)
+يوم الاثنين في العمل. (Goethe A1: Perfekt لخمسة عشر فعلًا محددًا، وكلها في هذا الدرس.)
 
 ~~~de Lea=f Karim=m
 Lea: Hallo Karim! Wie war das Wochenende? || أهلًا كريم! كيف كانت عطلة نهاية الأسبوع؟
@@ -1481,7 +1481,7 @@ Was / hast / du / am Sonntag / gemacht? || ماذا فعلت يوم الأحد؟
 ~~~fill Ergänzen Sie das Partizip II. (أكمل بالـ Partizip II)
 Ich habe meinen Kollegen [gefragt]. (fragen) || سألت زميلي.
 Wir haben bis acht Uhr [gearbeitet]. (arbeiten) || عملنا حتى الساعة الثامنة.
-Hast du für den Test [gelernt]? (lernen) || هل ذاكرت للاختبار؟
+Hast du für den Test [gelernt]? (lernen) || هل درست للاختبار؟
 ~~~
 
 ## Partizip II: الأفعال الشاذة
@@ -1678,7 +1678,7 @@ f: Was ist passiert?
 - [[gemachen]] أو [[geschlaft]]: ← [[gemacht]] (عادي) و [[geschlafen]] (شاذ).
 - [[gepassiert]] أو [[geversteht]]: ← [[passiert]] و [[verstanden]] (بلا ge).
 - [[Ich habe zu Hause geblieben]]: ← [[Ich bin zu Hause geblieben]].
-- [[Ich bin krank gewesen]] ليست خطأ، لكن الأطبع [[Ich war krank]].`
+- [[Ich bin krank gewesen]] ليست خطأ، لكن الأكثر استعمالًا [[Ich war krank]].`
           },
           try: R`احكِ يوم أمس بصوت عالٍ في ٦ جمل Perfekt بالترتيب (الصباح، والعمل، والطعام، والمساء)، واستخدم [[sein]] مرة على الأقل و [[war]] أو [[hatte]] مرة. ثم اسأل شخصًا ٣ أسئلة عن عطلة نهاية أسبوعه.`,
           practice: [
@@ -1709,7 +1709,7 @@ Hast du die E-Mail gelesen?
 Er ist spät nach Hause gekommen.
 ~~~
 
-**لماذا:** [[schlafen]] و [[lesen]] ← [[haben]] (لا حركة). [[fahren]] و [[kommen]] حركة ← [[sein]]. و [[passieren]] (تغيّر) و [[bleiben]] ← [[sein]] (احفظهما).` },
+**لماذا:** [[schlafen]] و [[lesen]] ← [[haben]] (لا حركة). [[fahren]] و [[kommen]] حركة ← [[sein]]. و [[passieren]] (تغيّر) و [[bleiben]] ← [[sein]] (احفظهما). وفي (٤) [[Sie ist]] = هي، و [[Sie sind]] (هم، أو أنت رسميًا) صحيحة أيضًا.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie im Perfekt.** (حوّل إلى الماضي) (١) Ich arbeite bis sechs. (٢) Wir essen im Restaurant. (٣) Er fährt nach Berlin. (٤) Ich verstehe das nicht. (٥) Sie trinkt einen Kaffee. (٦) Ich bin krank.`,
               done: R`الست صحيحة بالإطار، و [[war]] في (٦)`,
               sol: R`~~~de
@@ -1721,11 +1721,11 @@ Sie hat einen Kaffee getrunken.
 Ich war krank.
 ~~~
 
-**لماذا:** يتحوّل الفعل الأصلي إلى Partizip في الآخر، ويأخذ [[haben]]/[[sein]] مكانه في المكان الثاني. و [[nicht]] قبل الـ Partizip. ومع [[sein]] نفسه الأطبع [[war]].` },
+**لماذا:** يتحوّل الفعل الأصلي إلى Partizip في الآخر، ويأخذ [[haben]]/[[sein]] مكانه في المكان الثاني. و [[nicht]] قبل الـ Partizip. ومع [[sein]] نفسه الأكثر استعمالًا [[war]].` },
             { lvl: 'تحدي', t: R`**Was ist passiert? Schreiben Sie.** (ماذا حدث؟) تأخرت عن العمل ساعة. اكتب ٦ جمل Perfekt تحكي فيها للمديرة ما حدث في الصباح بالترتيب، منها جملتان على الأقل بـ [[sein]].`,
               done: R`٦ جمل بالترتيب، كلها Perfekt (أو [[war]]/[[hatte]])، و [[sein]] مرتين، والـ Partizip في الآخر`,
               sol: R`~~~de Karim=m
-Karim: Entschuldigung, Frau Weber! Heute Morgen ist viel passiert. || أعتذر يا سيدة فيبر! حدثت أشياء كثيرة هذا الصباح.
+Karim: Entschuldigung, Frau Weber! Heute Morgen ist viel passiert. || أعتذر يا سيدة ڤيبر! حدثت أشياء كثيرة هذا الصباح.
 Karim: Ich habe den Wecker nicht gehört. || لم أسمع المنبّه.
 Karim: Dann habe ich schnell gefrühstückt. || ثم تناولت الفطور بسرعة.
 Karim: Ich bin zur Haltestelle gelaufen, aber der Bus ist nicht gekommen. || ركضت إلى المحطة، لكن الحافلة لم تأتِ.
@@ -1740,8 +1740,8 @@ Karim: Dann bin ich mit dem Taxi gefahren. Es tut mir sehr leid. || ثم ركب�
 **قيّم نفسك:** هل جملك الست بالترتيب وكلها Perfekt؟ هل استخدمت [[sein]] مرتين مع فعل حركة أو [[passieren]]؟ هل جاء الـ Partizip في آخر كل جملة؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Perfekt (arbeiten، bleiben، essen، fahren، fragen، glauben، haben، lesen، lernen، machen، schlafen، sehen، passieren، trinken، verstehen) و Satzklammer (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "CEFR Companion volume: Sustained monologue، A1 (يحكي أشياء بسيطة)", url: "https://rm.coe.int/16809ea0d4" },
+            { t: "Goethe-Zertifikat A1: Perfekt (arbeiten، bleiben، essen، fahren، fragen، glauben، haben، lesen، lernen، machen، schlafen، sehen، passieren، trinken، verstehen) (ص ١٠٢) و Satzklammer (ص ١٠٥)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "CEFR Companion volume: Sustained monologue، A1 (يصف نفسه وعمله ومكان سكنه)", url: "https://rm.coe.int/16809ea0d4" },
             { t: "DWDS: machen", url: "https://www.dwds.de/wb/machen" },
             { t: "DWDS: fahren", url: "https://www.dwds.de/wb/fahren" },
             { t: "DWDS: passieren", url: "https://www.dwds.de/wb/passieren" },
@@ -1827,7 +1827,7 @@ Mein Kind ist krank. Ich muss zu Hause bleiben. || طفلي مريض. يجب أ�
 Der Bus ist nicht gekommen. Ich komme zwanzig Minuten später. || الحافلة لم تأتِ. سأتأخر ٢٠ دقيقة.
 ~~~
 
-**عادة مهمة:** في ألمانيا إن كنت مريضًا فعليك أن **تبلّغ قبل موعد العمل** (بالهاتف أو بالبريد الإلكتروني)، وابتداءً من اليوم الثالث غالبًا تحتاج إلى ورقة من الطبيب ([[die Krankmeldung]] أو [[die Arbeitsunfähigkeitsbescheinigung]]، وستجد هذه الكلمة الطويلة مكتوبة هكذا بالضبط). وهذه أهداف مذكورة بالاسم في منهج الاندماج: يبلّغ شفهيًا وكتابيًا أنه مريض.
+**عادة مهمة:** في ألمانيا إن كنت مريضًا فعليك أن **تبلّغ قبل موعد العمل** (بالهاتف أو بالبريد الإلكتروني)، وإن استمر المرض أكثر من ثلاثة أيام فأنت تحتاج إلى شهادة من الطبيب، وقد يطلبها صاحب العمل قبل ذلك ([[die Krankmeldung]] أو [[die Arbeitsunfähigkeitsbescheinigung]]، وستجد هذه الكلمة الطويلة مكتوبة هكذا بالضبط). وهذه أهداف مذكورة بالاسم في منهج الاندماج: يبلّغ شفهيًا وكتابيًا أنه مريض.
 
 ~~~order Ordnen Sie. (رتّب الكلمات)
 Leider / bin / ich / heute / krank. || للأسف أنا مريض اليوم. (ابدأ بـ Leider)
@@ -1835,7 +1835,7 @@ Leider / bin / ich / heute / krank. || للأسف أنا مريض اليوم. (�
 
 ## Hören Teil 3: رسائل من العمل
 
-تُسمع **مرتين**، وعلى كل رسالة سؤال و ٣ اختيارات. اقرأ السؤال قبل الصوت، واجعل السماع الأول للموقف، والثاني للتفصيلة (الساعة، اليوم، الرقم).
+تُسمع **مرتين**، وعلى كل رسالة سؤال و ٣ اختيارات. اقرأ السؤال قبل الصوت، واجعل السماع الأول للموقف، والثاني للتفاصيل (الساعة، اليوم، الرقم).
 
 ~~~hear Hören Teil 3
 f: Hallo Karim, hier ist Frau Berger. Morgen müssen Sie nicht um acht kommen, sondern erst um zehn. Wir haben am Morgen ein Meeting. Bis morgen! || مرحبًا كريم، معك السيدة برغر. غدًا لا يلزمك أن تأتي في الثامنة، بل في العاشرة. لدينا اجتماع في الصباح. إلى اللقاء غدًا!
@@ -1868,15 +1868,15 @@ m: Hier ist die Praxis Doktor Wolf. Ihre Krankmeldung ist fertig. Sie können si
 ## Sprechen Teil 2: موضوع «Arbeit»
 
 ~~~de
-Was bist du von Beruf? || بطاقة Beruf
-Wann fängst du morgens an? || بطاقة Arbeitszeit
-Wie lange hast du Pause? || بطاقة Pause
-Wie viele Tage Urlaub hast du? || بطاقة Urlaub
-Arbeitest du gern im Team? || بطاقة Kollegen
-Was machst du nach der Arbeit? || بطاقة Feierabend
+Was bist du von Beruf? || ما مهنتك؟ (بطاقة Beruf)
+Wann fängst du morgens an? || متى تبدأ العمل صباحًا؟ (بطاقة Arbeitszeit)
+Wie lange hast du Pause? || كم تستمر استراحتك؟ (بطاقة Pause)
+Wie viele Tage Urlaub hast du? || كم يوم إجازة لديك؟ (بطاقة Urlaub)
+Arbeitest du gern im Team? || هل تحب العمل ضمن فريق؟ (بطاقة Kollegen)
+Was machst du nach der Arbeit? || ماذا تفعل بعد العمل؟ (بطاقة Feierabend)
 ~~~
 
-القاعدة نفسها التي في الوحدة الثالثة: سؤال بفعل (W-Frage أو الفعل أولًا)، في الموضوع، والإجابة جملة كاملة.
+القاعدة نفسها التي في الوحدة الثالثة: سؤال بفعل (W-Frage أو الفعل أولًا)، في الموضوع، والإجابة واضحة ومفهومة.
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? Thema «Arbeit», Karte «Urlaub». Welche Frage ist gut? || الموضوع «Arbeit»، والبطاقة «Urlaub». أي سؤال جيد؟
@@ -1894,12 +1894,12 @@ Was machst du nach der Arbeit? || بطاقة Feierabend
 die Krankmeldung | شهادة الإجازة المرضية من الطبيب | m: Ich bringe die Krankmeldung am Montag. | سأُحضر شهادة الإجازة المرضية يوم الاثنين.
 das Meeting | الاجتماع | Wir haben um zehn Uhr ein Meeting. | لدينا اجتماع في الساعة ١٠.
 der Lebenslauf | السيرة الذاتية | Bitte schicken Sie uns Ihren Lebenslauf. | من فضلك أرسل لنا سيرتك الذاتية.
-die Schicht | الوردية | m: Meine Schicht beginnt um sechs. | ورديتي تبدأ في الساعة ٦.
+die Schicht | المناوبة | m: Meine Schicht beginnt um sechs. | مناوبتي تبدأ في الساعة ٦.
 ~~~
 `,
           deep: {
             why: R`Schreiben Teil 2 له ١٠ درجات من ١٥ في الكتابة، والاعتذار للعمل أو للدورة من أشهر مواقفه. ورسائل Hören Teil 3 كثيرًا ما تكون من عمل أو عيادة أو شركة. وفي الحياة: إن مرضت ولم تبلّغ بالطريقة الصحيحة في ألمانيا، فهذه مشكلة حقيقية في العمل.`,
-            how: R`Schreiben: تحية مناسبة ← النقاط الثلاث بالترتيب، جملة أو جملتان لكل نقطة ← ختام واسمك. Hören: السؤال قبل الصوت، والتفصيلة في السماع الثاني. Sprechen Teil 2: كلمة البطاقة + الموضوع ← سؤال بفعل.`,
+            how: R`Schreiben: تحية مناسبة ← النقاط الثلاث بالترتيب، جملة أو جملتان لكل نقطة ← ختام واسمك. Hören: السؤال قبل الصوت، والتفاصيل في السماع الثاني. Sprechen Teil 2: كلمة البطاقة + الموضوع ← سؤال بفعل.`,
             when: R`[[Liebe Frau …]] لمديرك الذي تتعامل معه كل يوم، و [[Sehr geehrte …]] لشركة لا تعرفها بعد. [[Leider …]] أول جملة في أي اعتذار. و [[Ich komme … später]] حين تتأخر فقط.`,
             mistakes: R`- أن تنسى نقطة من الثلاث: تضيع درجاتها الثلاث كلها.
 - أن تكتب ٨٠ كلمة: لن تأخذ أكثر، وستخطئ أكثر.
@@ -1948,14 +1948,14 @@ m: Hallo, hier ist Jonas aus dem Büro. Das Meeting ist nicht am Dienstag, sonde
               sol: R`**الإجابة:** am Mittwoch um neun.
 
 **لماذا:** [[nicht am Dienstag, sondern am Mittwoch]]: تغيّر اليوم. و [[Die Uhrzeit bleibt gleich: neun Uhr]] = الساعة كما هي. والاختيار الثالث فخ: اليوم صحيح والساعة خطأ. والسؤال يجمع شيئين، فيجب أن يكون الاثنان صحيحين.` },
-            { lvl: 'تحدي', t: R`**Sprechen Sie auf den Anrufbeantworter.** (بلّغ بالهاتف) اكتب ما ستقوله على المجيب الآلي لمديرتك (من ٥ إلى ٦ جمل) حين تكون مريضًا: من أنت، والمشكلة، وكم المدة، والعمل المهم اليوم، ورقمك.`,
-              done: R`من ٥ إلى ٦ جمل، فيها [[hier ist …]]، و [[leider]]، ومدة، وشيء واحد على الأقل بالـ Perfekt أو [[war]]، وطلب، والرقم مقسّم أرقامًا`,
+            { lvl: 'تحدي', t: R`**Sprechen Sie auf den Anrufbeantworter.** (بلّغ بالهاتف) اكتب ما ستقوله على المجيب الآلي لمديرتك (من ٦ إلى ٨ جمل) حين تكون مريضًا: من أنت، والمشكلة، وكم المدة، والعمل المهم اليوم، ورقمك.`,
+              done: R`من ٦ إلى ٨ جمل، فيها [[hier ist …]]، و [[leider]]، ومدة، وشيء واحد على الأقل بالـ Perfekt أو [[war]]، وطلب، والرقم مقسّم أرقامًا`,
               sol: R`~~~de Karim=m
 Karim: Guten Morgen, Frau Berger, hier ist Karim Hassan. || صباح الخير يا سيدة برغر، معك كريم حسن.
 Karim: Leider bin ich krank. Ich war heute Morgen beim Arzt. || للأسف أنا مريض. كنت عند الطبيب هذا الصباح.
 Karim: Ich muss bis Mittwoch zu Hause bleiben. || يجب أن أبقى في البيت حتى الأربعاء.
 Karim: Heute um elf habe ich einen Termin mit Herrn Busch. Können Sie ihn bitte anrufen? || اليوم في الحادية عشرة لدي موعد مع السيد بوش. هل يمكنك أن تتصلي به من فضلك؟
-Karim: Meine Nummer ist null eins sieben sechs, zwei drei vier, fünf sechs sieben. || رقمي ...
+Karim: Meine Nummer ist null eins sieben sechs, zwei drei vier, fünf sechs sieben. || رقمي صفر واحد سبعة ستة، اثنان ثلاثة أربعة، خمسة ستة سبعة.
 Karim: Vielen Dank und auf Wiederhören! || شكرًا جزيلًا، وإلى اللقاء!
 ~~~
 
@@ -1966,9 +1966,9 @@ Karim: Vielen Dank und auf Wiederhören! || شكرًا جزيلًا، وإلى �
 **قيّم نفسك:** هل قدّمت نفسك بـ [[hier ist …]]؟ هل ذكرت المشكلة والمدة؟ هل فيها جملة بالماضي وطلب واحد؟ هل قلت رقمك في مجموعات صغيرة؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Schreiben Teil 2 والتقييم (ص ٣٧–٣٨)، و Hören Teil 3 (ص ٢٧)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Schreiben Teil 2 والتقييم (ص ٣٨–٣٩)، و Hören Teil 3 (ص ٢٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Goethe-Zertifikat A1: Übungssatz 01 (امتحان تجريبي رسمي مجاني)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Arbeit، يبلّغ أنه مريض (2.1.3.1 و 2.1.3.2، ص ٨٥)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Arbeit، يبلّغ أنه مريض (2.1.3، ص ٨٤)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: Krankmeldung", url: "https://www.dwds.de/wb/Krankmeldung" },
           ],
         },
