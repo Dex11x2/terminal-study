@@ -1,22 +1,17 @@
-# منهج PowerShell (ps): 760 من 839 بند متغطي (90٪)
+# منهج PowerShell (ps): 797 من 839 بند متغطي (94٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
 | cmdlets | 241 | 241 | 0 | 0 | 121 |
-| parameters | 395 | 316 | 15 | 64 | 319 |
+| parameters | 395 | 353 | 9 | 33 | 319 |
 | مواضيع about_* | 112 | 112 | 0 | 0 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
-## parameters: ناقص 79
+## parameters: ناقص 42
 
-- **Start-Job** ناقص: `Start-Job -ArgumentList` `Start-Job -Credential` `Start-Job -FilePath` `Start-Job -InitializationScript` `Start-Job -InputObject` `Start-Job -PSVersion` `Start-Job -WorkingDirectory`. مذكور من غير شرح: `Start-Job -Name` (1)
-- **Receive-Job** ناقص: `Receive-Job -Job` `Receive-Job -Keep`. مذكور من غير شرح: `Receive-Job -AutoRemoveJob` (1) `Receive-Job -Name` (2) `Receive-Job -Wait` (1)
-- **Invoke-Command** ناقص: `Invoke-Command -ArgumentList` `Invoke-Command -AsJob` `Invoke-Command -FilePath` `Invoke-Command -HideComputerName` `Invoke-Command -HostName` `Invoke-Command -KeyFilePath` `Invoke-Command -Options` `Invoke-Command -SSHConnection`. مذكور من غير شرح: `Invoke-Command -Credential` (1)
-- **Get-WinEvent** ناقص: `Get-WinEvent -ComputerName` `Get-WinEvent -FilterXml` `Get-WinEvent -FilterXPath` `Get-WinEvent -ListLog` `Get-WinEvent -ListProvider` `Get-WinEvent -Oldest` `Get-WinEvent -Path`. مذكور من غير شرح: `Get-WinEvent -LogName` (4)
-- **Get-CimInstance** ناقص: `Get-CimInstance -CimSession` `Get-CimInstance -ClassName` `Get-CimInstance -ComputerName` `Get-CimInstance -KeyOnly` `Get-CimInstance -Namespace` `Get-CimInstance -Property` `Get-CimInstance -Query`
 - **Compress-Archive** ناقص: `Compress-Archive -CompressionLevel` `Compress-Archive -Update`. مذكور من غير شرح: `Compress-Archive -Force` (1)
 - **Get-FileHash** ناقص: `Get-FileHash -InputStream` `Get-FileHash -Path`
 - **Get-Date** ناقص: `Get-Date -AsUTC` `Get-Date -Date` `Get-Date -Day` `Get-Date -DisplayHint` `Get-Date -Month` `Get-Date -UFormat` `Get-Date -UnixTimeSeconds` `Get-Date -Year`
