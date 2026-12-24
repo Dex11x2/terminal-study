@@ -1,28 +1,17 @@
-# منهج PowerShell (ps): 655 من 841 بند متغطي (77٪)
+# منهج PowerShell (ps): 713 من 841 بند متغطي (84٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
 | cmdlets | 241 | 241 | 0 | 0 | 121 |
-| parameters | 397 | 211 | 45 | 141 | 317 |
+| parameters | 397 | 269 | 24 | 104 | 317 |
 | مواضيع about_* | 112 | 112 | 0 | 0 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
-## parameters: ناقص 186
+## parameters: ناقص 128
 
-- **Where-Object** ناقص: `Where-Object -FilterScript` `Where-Object -Property` `Where-Object -Value`. مذكور من غير شرح: `Where-Object -Not` (1)
-- **Select-Object** ناقص: `Select-Object -CaseInsensitive` `Select-Object -Index` `Select-Object -Property` `Select-Object -Wait`. مذكور من غير شرح: `Select-Object -ExcludeProperty` (1)
-- **Sort-Object** ناقص: `Sort-Object -Bottom` `Sort-Object -Property` `Sort-Object -Stable`. مذكور من غير شرح: `Sort-Object -CaseSensitive` (2) `Sort-Object -Top` (1)
-- **Measure-Object** ناقص: `Measure-Object -AllStats` `Measure-Object -StandardDeviation`. مذكور من غير شرح: `Measure-Object -Average` (4) `Measure-Object -Character` (2) `Measure-Object -Line` (2) `Measure-Object -Maximum` (3) `Measure-Object -Minimum` (2) `Measure-Object -Word` (2)
-- **ForEach-Object** ناقص: `ForEach-Object -End` `ForEach-Object -MemberName`. مذكور من غير شرح: `ForEach-Object -Begin` (1) `ForEach-Object -Process` (1)
-- **Group-Object** ناقص: `Group-Object -Property`. مذكور من غير شرح: `Group-Object -AsHashTable` (2) `Group-Object -AsString` (2) `Group-Object -CaseSensitive` (1)
-- **Compare-Object** ناقص: `Compare-Object -ExcludeDifferent` `Compare-Object -IncludeEqual` `Compare-Object -SyncWindow`. مذكور من غير شرح: `Compare-Object -DifferenceObject` (1) `Compare-Object -ReferenceObject` (1)
-- **Format-Table** ناقص: `Format-Table -DisplayError` `Format-Table -GroupBy` `Format-Table -HideTableHeaders` `Format-Table -Property` `Format-Table -ShowError` `Format-Table -View` `Format-Table -Wrap`
-- **Tee-Object** ناقص: `Tee-Object -Append` `Tee-Object -Variable`. مذكور من غير شرح: `Tee-Object -FilePath` (1)
-- **Import-Csv** ناقص: `Import-Csv -Delimiter` `Import-Csv -Encoding` `Import-Csv -Header` `Import-Csv -Path` `Import-Csv -UseCulture`
-- **Export-Csv** ناقص: `Export-Csv -Force` `Export-Csv -IncludeTypeInformation` `Export-Csv -QuoteFields` `Export-Csv -UseCulture` `Export-Csv -UseQuotes`. مذكور من غير شرح: `Export-Csv -Append` (2) `Export-Csv -Encoding` (1) `Export-Csv -Path` (1)
 - **Get-Process** ناقص: `Get-Process -FileVersionInfo` `Get-Process -IncludeUserName` `Get-Process -Module`. مذكور من غير شرح: `Get-Process -Name` (1)
 - **Stop-Process** ناقص: `Stop-Process -InputObject` `Stop-Process -PassThru` `Stop-Process -Confirm`
 - **Start-Process** ناقص: `Start-Process -WorkingDirectory`. مذكور من غير شرح: `Start-Process -Environment` (1) `Start-Process -FilePath` (1) `Start-Process -NoNewWindow` (2) `Start-Process -RedirectStandardError` (1) `Start-Process -RedirectStandardOutput` (1)

@@ -3565,6 +3565,32 @@ Get-Content dev-log.txt -Wait -Tail 20
 
 ---
 
+## ٦. [[Tee-Object]] بالتفصيل: زوّد على الملف، أو احفظ في متغير
+
+~~~powershell
+'run 1' | Tee-Object -FilePath run.log | Out-Null
+'run 2' | Tee-Object -FilePath run.log -Append | Out-Null
+Get-Content run.log
+$count = 1..5 | Tee-Object -Variable all | Measure-Object | ForEach-Object Count
+"$count items, saved: $($all -join ',')"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+run 1
+run 2
+5 items, saved: 1,2,3,4,5
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Tee-Object -FilePath run.log]] | الملف اللي نسخة من الناتج بتتكتب فيه، والناتج بيكمل في الـ pipe عادي. من غير [[-Append]] بيمسح الملف ويكتب من الأول | تشوف الناتج وتحفظه في نفس الوقت |
+| [[Tee-Object -Append]] | بيزوّد في آخر الملف بدل ما يمسحه، فـ [[run 1]] فضل و [[run 2]] اتزوّد تحته | لوج واحد بيتجمّع فيه كل مرة تشغّل السكربت |
+| [[Tee-Object -Variable all]] | بدل ملف: نسخة بتتحفظ في متغير اسمه [[all]] (من غير [[$]] في الاسم)، والناتج بيكمل لـ [[Measure-Object]] | محتاج العدد **و** العناصر نفسها من غير ما تشغّل الأمر مرتين |
+
+الـ [[Out-Null]] في أول سطرين بيرمي النسخة اللي كملت في الـ pipe عشان متطبعش، فاللي اتطبع هو محتوى الملف من [[Get-Content]].
+
+---
+
 ## الخلاصة
 
 | النسخة | الطريقة | الملف |
