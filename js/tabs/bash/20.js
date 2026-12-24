@@ -831,6 +831,48 @@ $ printf '[%s]\n' "$X"
 
 ---
 
+## [[readonly]] و [[eval]]
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الوحدة دي (container أوبونتو 24.04، bash 5.2.21، كيوزر ali)
+ali@lab:~/x$ readonly API=v2; API=v3; echo "same line"
+/tmp/lab.sh: line 1: API: readonly variable
+ali@lab:~/x$ echo "API=$API"
+API=v2
+ali@lab:~/x$ readonly -p | grep API
+declare -r API="v2"
+ali@lab:~/x$ unset API; echo "exit=$?"
+/tmp/lab.sh: line 1: unset: API: cannot unset: readonly variable
+exit=1
+ali@lab:~/x$ f(){ local -r x=1; x=2; }; f; echo "exit=$?"
+/tmp/lab.sh: line 1: x: readonly variable
+ali@lab:~/x$ touch a b c; cmd="ls -1 | head -2"; $cmd; echo ---; eval "$cmd"
+ls: invalid option -- '2'
+Try 'ls --help' for more information.
+---
+a
+b
+ali@lab:~/x$ n=3; eval "echo {1..$n}"; echo {1..$n}
+1 2 3
+{1..3}
+ali@lab:~/x$ user_input="x; echo HACKED"; eval "echo $user_input"
+x
+HACKED
+ali@lab:~/x$ declare -n ref=APP_PORT 2>/dev/null; APP_PORT=8080; echo "$ref"
+8080
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[readonly API=v2]] | متغير ماينفعش يتغير ولا يتمسح ([[declare -r]]). أي محاولة: [[readonly variable]]، **وباقي السطر مابيتنفذش** ([[same line]] ماطلعتش) بس السكربت بيكمّل من السطر اللي بعده. للثوابت زي مسار الإعدادات |
+| [[readonly -p]] | يطبع كل المتغيرات الـ readonly |
+| [[unset API]] | مرفوض ([[cannot unset]]) و exit 1 |
+| [[local -r x=1]] | readonly جوه فانكشن بس. التعديل وقّف السطر كله ([[echo exit]] ماطلعش) |
+| [[$cmd]] | أمر محفوظ في متغير **مش** بيتفسر تاني: الـ [[\|]] بقت argument عادي لـ [[ls]] فاشتكى من [[-2]] |
+| [[eval "$cmd"]] | يقرا النص كأنه سطر جديد ويشغّله، فالـ pipe اشتغل |
+| [[eval "echo {1..$n}"]] | الـ brace expansion بيحصل **قبل** المتغيرات، فـ [[{1..$n}]] فضلت زي ما هي؛ eval بيعمل لفة تانية. الأحسن [[seq 1 "$n"]] أو [[for ((...))]] |
+| [[eval "echo $user_input"]] | الخطر: أي نص جاي من برا يبقى كود. [[x; echo HACKED]] اتنفذ. ماتحطش input يوزر أو ملف في eval أبدًا |
+| [[declare -n ref=APP_PORT]] | nameref: بديل آمن لأشهر استخدام لـ eval (متغير اسمه جوه متغير). [[ref]] بقى اسم تاني لـ [[APP_PORT]] |
+
 ## الخلاصة
 
 | الكتابة | الناتج |
@@ -1824,6 +1866,28 @@ $ echo "$COUNT"
 
 ---
 
+## [[cond ? a : b]] و [[+=]] جوه [[(( ))]]
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ a=7; b=12; echo $(( a > b ? a : b ))
+12
+ali@lab:~/x$ n=5; (( n += 3 )); echo $n; (( n -= 1, n *= 2 )); echo $n
+8
+14
+ali@lab:~/x$ i=0; (( i++ )); echo "i=$i exit=$?"; (( i++ )); echo "i=$i exit=$?"
+i=1 exit=1
+i=2 exit=0
+ali@lab:~/x$ files=3; echo "$files file$(( files == 1 ? 0 : 1 ))" | sed "s/file1/files/; s/file0/file/"
+3 files
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[$(( a > b ? a : b ))]] | ternary: لو الشرط صح خد الأولى وإلا التانية. هنا الأكبر من الاتنين |
+| [[(( n += 3 ))]] | زوّد على المتغير نفسه. وفيه [[-=]] و [[*=]] و [[/=]] و [[%=]]، والفاصلة بتنفذ كذا عملية: [[(( n -= 1, n *= 2 ))]] |
+| [[(( i++ ))]] | فخ: [[(( ))]] بيخرج بـ 1 لو الناتج 0. [[i++]] بيرجّع القيمة **القديمة** (0) فخرج بـ 1، و [[set -e]] يقفل السكربت. استخدم [[(( ++i ))]] أو [[i=$((i+1))]] |
+| [[$(( files == 1 ? 0 : 1 ))]] | الشرط نفسه رقم: 1 لو صح و 0 لو غلط، فينفع تستخدمه لجمع/مفرد في رسالة |
+
 ## الخلاصة
 
 | الكتابة | الناتج مع A=10 و B=3 |
@@ -2291,6 +2355,29 @@ after
 ومع [[MISSING=x bash m2.sh]] كله عدّى: [[x]] وبعدها [[after]].
 
 ---
+
+## [[$__{VAR:+word}]] و [[$__{!prefix*}]]
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ debug=1; echo "args:$__{debug:+ --verbose}"; unset debug; echo "args:$__{debug:+ --verbose}"
+args: --verbose
+args:
+ali@lab:~/x$ name=""; echo "[$__{name:+set}] [$__{name+set}]"
+[] [set]
+ali@lab:~/x$ APP_PORT=80; APP_HOST=lab; APP_ENV=prod; echo $__{!APP_*}
+APP_ENV APP_HOST APP_PORT
+ali@lab:~/x$ for v in $__{!APP_@}; do echo "$v=$__{!v}"; done
+APP_ENV=prod
+APP_HOST=lab
+APP_PORT=80
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[$__{debug:+ --verbose}]] | عكس [[:-]]: لو المتغير **فيه قيمة** حط الكلمة دي، وإلا ولا حاجة. مثالي لـ flag اختياري: [[curl $__{TOKEN:+-H "Authorization: Bearer $TOKEN"}]] |
+| [[$__{name+set}]] | من غير [[:]] بيسأل «متعرّف؟» بس، حتى لو فاضي: [[name=""]] نجح مع [[+]] وفشل مع [[:+]] |
+| [[$__{!APP_*}]] | أسامي كل المتغيرات اللي بتبدأ بـ [[APP_]] (مترتبة). مفيد تطبع إعدادات تطبيق |
+| [[$__{!APP_@}]] مع [[$__{!v}]] | نفس الحاجة كـ كلمات منفصلة في [[for]]، و [[$__{!v}]] = قيمة المتغير اللي اسمه جوه [[v]] |
 
 ## الخلاصة
 
