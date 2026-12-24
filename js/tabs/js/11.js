@@ -3989,7 +3989,7 @@ Serving HTTP on :: port 8080 (http://[::]:8080/) ...
 // server.mjs: سيرفر صغير للتجربة على جهازك، من غير أي package
 import http from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, join } from "node:path";
+import { extname, join, sep } from "node:path";
 
 const root = process.cwd();
 const port = process.env.PORT || 8080;
@@ -4006,7 +4006,7 @@ const TYPES = {
 http.createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
   const file = join(root, path.endsWith("/") ? path + "index.html" : path);
-  if (!file.startsWith(root)) {
+  if (!file.startsWith(root + sep)) {
     res.writeHead(403);
     return res.end();
   }
@@ -4027,7 +4027,7 @@ http.createServer(async (req, res) => {
 - **[[TYPES]]:** نوع كل ملف حسب امتداده. **ده أهم جزء:** المتصفح بيرفض يشغّل module لو النوع مش JavaScript (الجزء ٦).
 - **[[new URL(req.url, ...).pathname]]:** بياخد [[/js/app.js]] من الطلب من غير [[?x=1]]. و [[decodeURIComponent]] بيرجّع الحروف العربي والمسافات من [[%D8...]].
 - **[[path + "index.html"]]:** الطلب [[/]] أو [[/about/]] بيرجّع [[index.html]] اللي جوه الفولدر.
-- **[[file.startsWith(root)]]:** حماية: طلب زي [[/..%2F..%2Fserver.mjs]] بيتفك لـ [[/../../server.mjs]] ويطلع برّه الفولدر. جرّبته بـ [[curl --path-as-is]] ورجع [[403]].
+- **[[file.startsWith(root + sep)]]:** حماية: طلب زي [[/..%2F..%2Fserver.mjs]] بيتفك لـ [[/../../server.mjs]] ويطلع برّه الفولدر. جرّبته بـ [[curl --path-as-is]] ورجع [[403]]. و [[sep]] (الـ [[/]] أو [[\]] حسب النظام) عشان فولدر جنبه زي [[shop-old]] ميعدّيش: هو كمان بيبدأ بـ [[shop]].
 - **[[catch]]:** الملف مش موجود، فـ 404 ورسالة.
 
 ~~~text node server.mjs، وبعدين فتحت الصفحة في Chrome، و curl للحالات التانية
