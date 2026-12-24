@@ -474,6 +474,33 @@ echo {a, b}
 
 > على الماك [[mkdir -p]] والأقواس نفس الكلام في zsh (الأقواس ميزة في zsh كمان).
 
+## flags تانية، و [[rmdir]]
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الـ flags في الوحدة دي (container أوبونتو 24.04، coreutils 9.4، كيوزر ali في فولدر فاضي ~/g)
+ali@lab:~/g$ mkdir -v -p site/css site/js
+mkdir: created directory 'site'
+mkdir: created directory 'site/css'
+mkdir: created directory 'site/js'
+ali@lab:~/g$ mkdir -m 700 secret; ls -ld secret
+drwx------ 2 ali ali 4096 Dec 24 08:36 secret
+ali@lab:~/g$ rmdir site/js; ls site
+css
+ali@lab:~/g$ rmdir site; echo "exit=$?"
+rmdir: failed to remove 'site': Directory not empty
+exit=1
+ali@lab:~/g$ rmdir -v -p site/css; ls
+rmdir: removing directory, 'site/css'
+rmdir: removing directory, 'site'
+secret
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-v]] | verbose: بيطبع سطر لكل فولدر عمله فعلًا. مع [[-p]] تشوف إن [[site]] نفسه اتعمل قبل اللي جواه |
+| [[-m 700]] | mode: الصلاحيات من أول لحظة ([[drwx------]]: انت بس)، بدل ما تعمل الفولدر وبعدين [[chmod]] وفي النص حد يلحق يدخله |
+| [[rmdir]] | بيمسح فولدر **فاضي** بس. لو جواه حاجة بيرفض ([[Directory not empty]]) ويخرج بـ 1، فمستحيل يمسح حاجة بالغلط |
+| [[rmdir -p]] | بيمسح الفولدر وبعدين أبوه لو بقى فاضي، وهكذا لفوق: [[site/css]] وبعده [[site]] |
+
 ## الخلاصة
 
 في السكربتات استخدم [[mkdir -p]] دايمًا. والأقواس من غير مسافات، ولو مش متأكد حط [[echo]] قبل الأمر الأول.`,
@@ -649,6 +676,32 @@ touch: cannot touch 'nope/x.js': No such file or directory
 ---
 
 > على الماك [[touch]] نسخة BSD، بس الاستخدام ده نفسه بالظبط.
+
+## flags تانية، و [[truncate]]
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/g$ touch -d "2026-01-15 09:30" old.txt; ls -l --time-style=long-iso old.txt
+-rw-rw-r-- 1 ali ali 0 2026-01-15 09:30 old.txt
+ali@lab:~/g$ touch -t 202602011200 feb.txt; ls -l --time-style=long-iso feb.txt
+-rw-rw-r-- 1 ali ali 0 2026-02-01 12:00 feb.txt
+ali@lab:~/g$ touch -r old.txt copy-time.txt; ls -l --time-style=long-iso copy-time.txt
+-rw-rw-r-- 1 ali ali 0 2026-01-15 09:30 copy-time.txt
+ali@lab:~/g$ touch -c nothere.txt; ls nothere.txt; echo "exit=$?"
+ls: cannot access 'nothere.txt': No such file or directory
+exit=2
+ali@lab:~/g$ touch -a old.txt; stat -c "access=%x | modify=%y" old.txt | cut -c1-80
+access=2026-12-24 08:36:54.839198125 +0000 | modify=2026-01-15 09:30:00.00000000
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-d "2026-01-15 09:30"]] | date: يحط وقت التعديل اللي انت عايزه بكلام مفهوم |
+| [[-t 202602011200]] | نفس الفكرة بصيغة ثابتة: سنة شهر يوم ساعة دقيقة ([[YYYYMMDDhhmm]]) |
+| [[-r old.txt]] | reference: انسخ وقت ملف تاني |
+| [[-c]] | no create: لو الملف مش موجود متعملهوش. [[ls]] بعدها قال [[No such file or directory]] |
+| [[-a]] | access بس: يغيّر وقت آخر قراية ([[%x]] في [[stat]]) ويسيب وقت التعديل ([[%y]]) زي ما هو |
+| [[truncate -s 1M]] | يخلّي حجم الملف بالظبط ده: لو أصغر بيكبّره بأصفار، ولو أكبر بيقصّه. [[du -k]] قال [[0]]: الأصفار دي «ثقوب» مش واخدة مكان (sparse) |
+| [[truncate -s 0]] | يفضّي الملف ويسيبه موجود بنفس الاسم والصلاحيات. ده اللي تعمله في لوج كبير برنامج لسه فاتحه، بدل [[rm]] |
 
 ## الخلاصة
 
@@ -843,6 +896,73 @@ cp: overwrite 'backup/a.js'?
 
 > على الماك [[cp]] نسخة BSD والـ flags دي نفسها شغالة، بس رسالة نسيان [[-r]] بتبقى [[cp: src is a directory (not copied).]] (من الـ man page).
 
+## flags تانية
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/g$ mkdir -p src/a dst && echo v1 > src/a/f.txt && echo hi > src/b.txt
+ali@lab:~/g$ cp -v src/b.txt dst/
+'src/b.txt' -> 'dst/b.txt'
+ali@lab:~/g$ echo new > src/b.txt; cp -n src/b.txt dst/; cat dst/b.txt
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+hi
+ali@lab:~/g$ touch -d "2026-01-01" dst/b.txt; cp -u -v src/b.txt dst/; cat dst/b.txt
+'src/b.txt' -> 'dst/b.txt'
+new
+ali@lab:~/g$ cp -u -v src/b.txt dst/; echo "exit=$?"
+exit=0
+ali@lab:~/g$ cp --backup=numbered src/b.txt dst/b.txt; cp --backup=numbered src/b.txt dst/b.txt; ls dst
+b.txt
+b.txt.~1~
+b.txt.~2~
+ali@lab:~/g$ cp --parents -v src/a/f.txt dst/
+src -> dst/src
+src/a -> dst/src/a
+'src/a/f.txt' -> 'dst/src/a/f.txt'
+ali@lab:~/g$ cp -t dst/ src/b.txt src/a/f.txt; ls dst
+b.txt
+b.txt.~1~
+b.txt.~2~
+f.txt
+src
+ali@lab:~/g$ chmod 600 src/b.txt; touch -d "2026-01-01" src/b.txt
+ali@lab:~/g$ cp src/b.txt plain.txt; cp --preserve=mode,timestamps src/b.txt kept.txt; cp -p src/b.txt p.txt
+ali@lab:~/g$ stat -c "%A %y %n" plain.txt kept.txt p.txt | cut -c1-21,47-
+-rw------- 2026-12-24 plain.txt
+-rw------- 2026-01-01 kept.txt
+-rw------- 2026-01-01 p.txt
+ali@lab:~/g$ cp -a src backup; stat -c "%A %y %n" backup/b.txt | cut -c1-21,47-
+-rw------- 2026-01-01 backup/b.txt
+ali@lab:~/g$ ln -s src/b.txt link.txt; cp link.txt c1.txt; cp -P link.txt c2.txt; stat -c "%F: %n" c1.txt c2.txt
+regular file: c1.txt
+symbolic link: c2.txt
+ali@lab:~/g$ mkdir -p lnk && ln -sfn ../src lnk/to-src; cp -r lnk r1; cp -rL lnk r2; stat -c "%F: %n" r1/to-src r2/to-src
+symbolic link: r1/to-src
+directory: r2/to-src
+ali@lab:~/g$ cp -rH lnk/to-src r3; cp -r lnk/to-src r4; stat -c "%F: %n" r3 r4
+directory: r3
+symbolic link: r4
+ali@lab:~/g$ chmod 444 dst/b.txt; cp src/b.txt dst/b.txt; echo "exit=$?"; cp -f src/b.txt dst/b.txt; echo "exit=$?"
+cp: cannot create regular file 'dst/b.txt': Permission denied
+exit=1
+exit=0
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-v]] | يطبع كل نسخة: [[المصدر -> الهدف]] |
+| [[-n]] | متكتبش فوق ملف موجود ([[dst/b.txt]] فضل [[hi]]). coreutils 9.4 بيحذّر إن معناها ممكن يتغير ويقترح [[--update=none]]: استخدمها في السكربتات |
+| [[-u]] | update: انسخ بس لو المصدر أحدث من الهدف أو الهدف مش موجود. المرة التانية مطبعش حاجة، لأن الهدف بقى أحدث من المصدر (اتعمل وقت النسخ) |
+| [[--backup=numbered]] | قبل ما يكتب فوق الملف، يحفظ القديم باسم [[b.txt.~1~]] وبعده [[~2~]] |
+| [[--parents]] | ينسخ المسار كله تحت الهدف: [[src/a/f.txt]] بقى [[dst/src/a/f.txt]] |
+| [[-t dst/]] | target: الفولدر الهدف الأول وبعده الملفات. مفيد مع [[xargs]] و [[find]] لأن الملفات بتيجي في الآخر |
+| [[--preserve=mode,timestamps]] | يحافظ على الصلاحيات والوقت. من غيره [[plain.txt]] وقته بقى النهارده |
+| [[-p]] | اختصار لـ mode و ownership و timestamps |
+| [[-a]] | archive: [[-r]] و [[-p]] و links زي ما هي، وده اللي تستخدمه في الباك أب |
+| [[-P]] | متتبعش الـ symlink: انسخه هو كـ link ([[c2.txt]]). من غيره، اتنسخ المحتوى اللي بيشاور عليه في ملف عادي ([[c1.txt]]) |
+| [[-L]] | مع [[-r]]: اتبع **كل** link جوه الفولدر وانسخ اللي بيشاور عليه ([[r2/to-src]] فولدر حقيقي) |
+| [[-H]] | اتبع الـ link اللي انت كاتبه في الأمر بس، والـ links اللي جواه تفضل links ([[r3]] فولدر، و [[r4]] من غيرها link) |
+| [[-f]] | force: لو الهدف مقفول للكتابة ([[444]])، امسحه واعمل جديد. من غيره [[Permission denied]] و exit 1 |
+
 ## الخلاصة
 
 اقرا الأمر من الشمال: «انسخ ده، لده». وأي ملف مهم في الهدف، استخدم [[-i]].`,
@@ -1014,6 +1134,39 @@ mv: cannot move 'f.txt' to 'nodir/': Not a directory
 الـ [[/]] معناها «أنا قصدي فولدر»، فبيرفض بدل ما يغيّر الاسم.
 
 > على الماك نفس السلوك، و [[-i]] (اسأل) و [[-n]] (متكتبش فوق موجود) شغالين (من الـ man page).
+
+## flags تانية
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/g$ mkdir -p m && echo 1 > m/a.txt && echo 2 > m/b.txt && mkdir -p out
+ali@lab:~/g$ mv -v m/a.txt out/
+renamed 'm/a.txt' -> 'out/a.txt'
+ali@lab:~/g$ echo old > out/b.txt; mv -n m/b.txt out/; cat out/b.txt; ls m
+mv: not replacing 'out/b.txt'
+old
+b.txt
+ali@lab:~/g$ touch -d "2020-01-01" m/b.txt; mv -u -v m/b.txt out/; ls m
+b.txt
+ali@lab:~/g$ echo yes > y.txt; echo y | mv -i y.txt out/b.txt; echo; cat out/b.txt
+mv: overwrite 'out/b.txt'?
+yes
+ali@lab:~/g$ touch one two; mv -t out/ one two; ls out
+a.txt
+b.txt
+one
+two
+ali@lab:~/g$ chmod 444 out/one; touch one; mv -f one out/one; echo "exit=$?"
+exit=0
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-v]] | يطبع [[renamed 'm/a.txt' -> 'out/a.txt']] |
+| [[-n]] | no clobber: متكتبش فوق الموجود. قال [[not replacing]]، و [[m/b.txt]] فضل مكانه |
+| [[-u]] | انقل بس لو المصدر أحدث. هنا المصدر من 2020 فمتنقلش وفضل في [[m]] |
+| [[-i]] | interactive: يسأل [[overwrite?]] قبل ما يكتب فوق حاجة. ردّينا [[y]] فاتكتب ([[yes]]) |
+| [[-t out/]] | الفولدر الهدف الأول، زي [[cp -t]] |
+| [[-f]] | ميسألش حتى لو الهدف مقفول للكتابة: هنا [[out/one]] كان [[444]] واتبدل وخرج بـ 0 |
 
 ## الخلاصة
 
@@ -1213,6 +1366,50 @@ rm y.log
 
 > على الماك نفس الـ flags ونفس الخطورة: [[rm]] مش بيودّي حاجة للـ Trash.
 
+## flags تانية، و [[shred]]
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/g$ mkdir empty full && touch full/x
+ali@lab:~/g$ rm -v out/one out/two
+removed 'out/one'
+removed 'out/two'
+ali@lab:~/g$ rm empty; echo "exit=$?"
+rm: cannot remove 'empty': Is a directory
+exit=1
+ali@lab:~/g$ rm -d -v empty
+removed directory 'empty'
+ali@lab:~/g$ rm -d full; echo "exit=$?"
+rm: cannot remove 'full': Directory not empty
+exit=1
+ali@lab:~/g$ rm -rv full
+removed 'full/x'
+removed directory 'full'
+ali@lab:~/g$ truncate -s 1M big.log; ls -l big.log | cut -d" " -f5; du -k big.log
+1048576
+0	big.log
+ali@lab:~/g$ echo "line" >> big.log; truncate -s 0 big.log; ls -l big.log | cut -d" " -f5
+0
+ali@lab:~/g$ echo "password=abc123" > secret/key.txt; shred -v -n 1 -u secret/key.txt; ls secret
+shred: secret/key.txt: pass 1/1 (random)...
+shred: secret/key.txt: removing
+shred: secret/key.txt: renamed to secret/0000000
+shred: secret/0000000: renamed to secret/000000
+shred: secret/000000: renamed to secret/00000
+shred: secret/00000: renamed to secret/0000
+shred: secret/0000: renamed to secret/000
+shred: secret/000: renamed to secret/00
+shred: secret/00: renamed to secret/0
+shred: secret/key.txt: removed
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-v]] | يطبع [[removed]] لكل ملف: مفيد في سكربت عشان اللوج يقول اتمسح إيه |
+| [[-d]] | يمسح فولدر **فاضي** (زي [[rmdir]]). على [[full]] رفض بـ [[Directory not empty]]، وده أأمن من [[-r]] لما انت متوقع إنه فاضي |
+| [[shred -v -n 1 -u]] | بيكتب بيانات عشوائية فوق محتوى الملف ([[-n 1]] مرة واحدة)، وبعدين يغيّر اسمه كذا مرة ويمسحه ([[-u]]). عشان محدش يرجّع الباسورد من الديسك |
+
+([[truncate]] اللي في التشغيلة اتشرح في درس [[touch]].) و [[shred]] مش مضمون على SSD ولا على filesystem بيكتب نسخ (زي btrfs) ولا لو فيه باك أب: الكتابة ممكن تروح مكان تاني والقديم يفضل. الأضمن إن الحاجة السرية تبقى مشفّرة من الأول.
+
 ## الخلاصة
 
 [[rm -rf]] مع [[node_modules]] آمن لأنك بترجّعه بـ [[npm install]]. أي حاجة تانية: [[ls]] أو [[echo]] بنفس المسار الأول، واقرا الأمر حرف حرف.`,
@@ -1396,6 +1593,46 @@ cd: other/current: No such file or directory
 الاختصار شايل الكلمة [[app]] بس، وبيدوّر عليها جنبه هو في [[other]]، وهناك مفيش app. عشان كده المسار الكامل أسلم.
 
 > على الماك [[ln -s]] بنفس الشكل والترتيب (من الـ man page).
+
+## flags تانية، و [[readlink]] و [[realpath]]
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/g$ mkdir -p proj/conf proj/bin && echo port=80 > proj/conf/app.conf
+ali@lab:~/g$ ln -s -v ../conf/app.conf proj/bin/app.conf
+'proj/bin/app.conf' -> '../conf/app.conf'
+ali@lab:~/g$ ln -s -r -v proj/conf/app.conf proj/bin/app2.conf; ls -l proj/bin | awk "NR>1 {print \$9, \$10, \$11}"
+'proj/bin/app2.conf' -> '../conf/app.conf'
+app.conf -> ../conf/app.conf
+app2.conf -> ../conf/app.conf
+ali@lab:~/g$ mkdir links; ln -s -v -t links/ ~/g/proj/conf/app.conf ~/g/old.txt; ls links
+'links/app.conf' -> '/home/ali/g/proj/conf/app.conf'
+'links/old.txt' -> '/home/ali/g/old.txt'
+app.conf
+old.txt
+ali@lab:~/g$ readlink proj/bin/app2.conf; readlink -f proj/bin/app2.conf; realpath proj/bin/app2.conf
+../conf/app.conf
+/home/ali/g/proj/conf/app.conf
+/home/ali/g/proj/conf/app.conf
+ali@lab:~/g$ realpath --relative-to=proj/bin proj/conf/app.conf
+../conf/app.conf
+ali@lab:~/g$ mkdir v1 v2; ln -s v1 current; ln -sf v2 current; readlink current; ls v1
+v1
+v2
+ali@lab:~/g$ rm v1/v2; ln -sfn v2 current; readlink current
+v2
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-v]] | يطبع الـ link اللي اتعمل والمكان اللي بيشاور عليه |
+| [[-r]] | relative: انت تكتب المسارين من مكانك، و ln يحسب المسار النسبي الصح ([[../conf/app.conf]]). من غيره لازم تحسبه انت من مكان الـ link |
+| [[-t links/]] | الفولدر الهدف الأول وبعده كذا ملف، و link لكل واحد |
+| [[-n]] | مع [[-f]]: لو الاسم link لفولدر، بدّل الـ link نفسه. من غيره [[ln -sf v2 current]] **دخل جوه** [[v1]] وعمل [[v1/v2]]، و [[current]] فضل على [[v1]] |
+| [[readlink]] | يطبع اللي مكتوب جوه الـ link زي ما هو ([[../conf/app.conf]]) |
+| [[readlink -f]] | يمشي ورا كل الـ links ويطبع المسار الكامل النهائي |
+| [[realpath]] | نفس [[readlink -f]] بالظبط هنا، وكمان [[--relative-to=DIR]] يطبع المسار نسبةً لفولدر تاني |
+
+[[ln -sfn]] هو اللي بيتستخدم في النشر: [[current]] بيشاور على نسخة، وتبدّله لنسخة جديدة في خطوة واحدة.
 
 ## الخلاصة
 

@@ -2055,9 +2055,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|cp": {
-  "hash": "54bc956e9d10",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "6e650ea66d8f",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification"
  },
  "bash|cron للسكربت": {
   "hash": "366af1d0212c",
@@ -2295,9 +2295,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
  },
  "bash|ln -s": {
-  "hash": "94f8e1a69cac",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "c67e7b520094",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification"
  },
  "bash|ln -s في Git Bash عمل نسخة مش link": {
   "hash": "b9890cb27d39",
@@ -2355,9 +2355,9 @@
   "on": "ubuntu:24.04 in Docker (man pages restored, pipx tldr 3.4.4, apt tldr 0.9.2 and tealdeer 1.6.1 failures re-run); docs: npm tldr row and Ubuntu 26.04 row not re-run"
  },
  "bash|mkdir": {
-  "hash": "2fd7b0957695",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "bd4ddc1a4d5d",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification"
  },
  "bash|mktemp": {
   "hash": "949703a62115",
@@ -2365,9 +2365,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|mv": {
-  "hash": "1cc2f3218f95",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "005437f11959",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification"
  },
  "bash|nano": {
   "hash": "87b5105e715a",
@@ -2490,9 +2490,9 @@
   "on": "re-checked after b113e589: dig awk fence ran on the same trace.txt, nethogs SYS_PTRACE proof ran in a second container, resolvectl statistics run with and without sudo in the bl-dns lab; docs: nmap sudo note from the nmap docs"
  },
  "bash|rm": {
-  "hash": "cbb35ad0a94b",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "1b18925b6501",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification"
  },
  "bash|scp / rsync": {
   "hash": "1578b8119197",
@@ -2650,9 +2650,9 @@
   "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
  },
  "bash|touch": {
-  "hash": "b7bc948fae90",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "d1ccf74e071e",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification"
  },
  "bash|tr": {
   "hash": "8db09c8e21e6",
