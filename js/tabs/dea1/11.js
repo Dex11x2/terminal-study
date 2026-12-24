@@ -45,13 +45,21 @@ MORE("dea1", [
           done: R`٧ أيام في جدول، وفي كل يوم التمرين والتوقّع (٣ كلمات على الأقل) ونتيجة الأسئلة من المرة الأولى، وفي النهاية جملتان: ما الذي تحسّن، وما الذي ما زال صعبًا`,
           sol: R`~~~text Mein Hörplan
 Tag  Übung                              Erwartet                    Richtig beim 1. Hören
+            اليوم | التمرين | ما توقّعته | الصحيح من الاستماع الأول
 1    Freizeit: Hören (Gitarre, Sport)   Hobby, Sport, Wochenende    2 von 3
+            ١ | وقت الفراغ: استماع (جيتار، رياضة) | هواية، رياضة، عطلة نهاية الأسبوع | ٢ من ٣
 2    Haustier: Hören                    Hund, Katze, füttern        2 von 3
+            ٢ | الحيوان الأليف: استماع | كلب، قطة، يُطعم | ٢ من ٣
 3    Fernsehen: Hören                   Film, Uhr, Nachrichten      1 von 3
+            ٣ | التلفاز: استماع | فيلم، ساعة، أخبار | ١ من ٣
 4    Internet: Hören                    Klicken, Seite, Nummer      2 von 3
+            ٤ | الإنترنت: استماع | ينقر، صفحة، رقم | ٢ من ٣
 5    Prüfung Freizeit: Hören Teil 2     Uhr, Euro, Minuten          3 von 4
+            ٥ | امتحان وقت الفراغ: الجزء الثاني من الاستماع | ساعة، يورو، دقائق | ٣ من ٤
 6    Kurs: Hören (Lehrerin)             Verb, Position, Seite       3 von 3
+            ٦ | الدورة: استماع (المعلّمة) | فعل، خانة، صفحة | ٣ من ٣
 7    Kurs: Prüfung Hören Teil 1         Raum, Termin, Montag        2 von 3
+            ٧ | الدورة: امتحان، الجزء الأول من الاستماع | غرفة، موعد، الاثنين | ٢ من ٣
 ~~~
 
 ~~~de
@@ -100,6 +108,7 @@ Ich lade meine Freunde zum Essen ein. || أدعو أصدقائي إلى الطع
           done: R`مشهد من ٢٠ سطرًا على الأقل، فيه إعلان بتاريخ وغرفة، وطلب مثال آخر، وطلب تصحيح، وسؤال عن مواد، وعرض [[du]] والرد عليه، واقتراح حل رُفض بسبب وحل آخر قُبل، ومسجّل بصوتك`,
           sol: R`~~~text Aushang
 Kurs A1.2: Heute, 9. März, ist der Unterricht in Raum 305, nicht in Raum 112.
+            الدورة A1.2: اليوم ٩ مارس، الحصة في الغرفة ٣٠٥، لا في الغرفة ١١٢.
 ~~~
 
 ~~~de Omar=m Lehrerin=f Jonas=m
@@ -441,29 +450,29 @@ Nicht sicher? Dann sagen Sie Sie. || لست متأكدًا؟ إذن قل Sie.
             { lvl: 'تطبيق', t: R`**Schreiben Sie die Sätze mit «du».** (اكتب الجمل بصيغة du) عرض عليك زميلك التخاطب بـ du: (١) Können Sie mir helfen? (٢) Haben Sie heute Zeit? (٣) Wie geht es Ihnen? (٤) Ist das Ihre Tasche? (٥) Kommen Sie mit?`,
               done: R`الخمس صحيحة: الفعل مصرّف مع [[du]]، و [[Ihnen]] أصبحت [[dir]]، و [[Ihre]] أصبحت [[deine]]`,
               sol: R`~~~de
-Kannst du mir helfen?
-Hast du heute Zeit?
-Wie geht es dir?
-Ist das deine Tasche?
-Kommst du mit?
+Kannst du mir helfen? || (١) هل يمكنك أن تساعدني؟
+Hast du heute Zeit? || (٢) هل لديك وقت اليوم؟
+Wie geht es dir? || (٣) كيف حالك؟
+Ist das deine Tasche? || (٤) هل هذه حقيبتك؟
+Kommst du mit? || (٥) هل ستأتي معنا؟
 ~~~
 
 **لماذا:** مع [[du]] يأخذ الفعل [[-st]]: [[kannst]]، [[hast]]، [[kommst]]. و [[Ihnen]] (لك بالصيغة الرسمية، Dativ) تصبح [[dir]]. و [[Ihre Tasche]] تصبح [[deine Tasche]] لأن [[die Tasche]] مؤنث. و [[mit]] في آخر [[mitkommen]] يبقى في مكانه.` },
             { lvl: 'تطبيق', t: R`**Korrigieren Sie höflich.** (صحّح بأدب) اكتب جملة لكل موقف: (١) قال لك الموظف «Herr Mahmoud»، لكن محمود اسمك الأول واسم عائلتك Farouk. (٢) موظفة تخاطبك بـ du في الدائرة الحكومية. (٣) شخص يكتب اسمك «Hasan» لكنه «Hassan» بحرفي s.`,
               done: R`٣ جمل مهذّبة، فيها [[Entschuldigung]] أو [[bitte]]، والمعلومة الصحيحة واضحة`,
               sol: R`~~~de
-Entschuldigung, Mahmoud ist mein Vorname. Mein Nachname ist Farouk.
-Entschuldigung, bitte sagen Sie Sie zu mir.
-Entschuldigung, man schreibt Hassan mit zwei S.
+Entschuldigung, Mahmoud ist mein Vorname. Mein Nachname ist Farouk. || (١) عفوًا، محمود اسمي الأول. اسم عائلتي فاروق.
+Entschuldigung, bitte sagen Sie Sie zu mir. || (٢) عفوًا، خاطبيني من فضلك بـ «أنت» الرسمية (Sie).
+Entschuldigung, man schreibt Hassan mit zwei S. || (٣) عفوًا، يُكتب اسم Hassan بحرفي S.
 ~~~
 
 **لماذا:** [[Entschuldigung]] في البداية تجعل التصحيح مهذّبًا. وفي (١) تذكر الاسمين ليعرف الموظف كيف يناديك ([[Herr Farouk]]). وفي (٢) الطلب بـ [[bitte]] وبهدوء. وفي (٣) [[man schreibt … mit zwei S]] = يُكتب بحرفي S، وتُنطق أسماء الحروف بالألمانية.` },
             { lvl: 'تطبيق', t: R`**Antworten Sie über Ihr Land.** (أجب عن بلدك) أجب عن هذه الأسئلة عن بلدك بجملة كاملة: (١) Sagt man zum Chef du? (٢) Zieht man in der Wohnung die Schuhe aus? (٣) Ist Pünktlichkeit bei Freunden wichtig?`,
               done: R`٣ جمل صحيحة عن بلدك، فيها [[normal]] أو [[anders]] أو [[auch so]] مرة على الأقل`,
               sol: R`~~~de
-Nein, zum Chef sagt man bei uns nicht du. Das ist in meinem Land nicht normal.
-Ja, in Ägypten zieht man in der Wohnung oft die Schuhe aus.
-Nein, bei Freunden ist das nicht so wichtig. Bei uns ist das anders.
+Nein, zum Chef sagt man bei uns nicht du. Das ist in meinem Land nicht normal. || (١) لا، عندنا لا نخاطب المدير بـ «أنت» غير الرسمية (du). هذا غير عادي في بلدي.
+Ja, in Ägypten zieht man in der Wohnung oft die Schuhe aus. || (٢) نعم، في مصر يخلع الناس أحذيتهم في البيت غالبًا.
+Nein, bei Freunden ist das nicht so wichtig. Bei uns ist das anders. || (٣) لا، هذا ليس مهمًا جدًا بين الأصدقاء. عندنا الأمر مختلف.
 ~~~
 
 هذا نموذج للإجابة.
@@ -743,11 +752,11 @@ f: Der Kurs ist in Raum 204.
             { lvl: 'سريع', t: R`**Was sagen Sie?** (ماذا تقول؟) (١) تريد أن تصحّح لك المعلّمة دائمًا. (٢) لم تفهم الشرح وتريد مثالًا. (٣) تريد أن تعرف هل توجد تمارين إضافية. (٤) تريد الاستمارة بالإنجليزية. (٥) أخوك سيترجم لك.`,
               done: R`٥ جمل صحيحة، كل منها لموقفها`,
               sol: R`~~~de
-Können Sie mich bitte immer korrigieren?
-Können Sie noch ein Beispiel geben?
-Gibt es noch mehr Übungen?
-Gibt es das Formular auch auf Englisch?
-Mein Bruder übersetzt für mich.
+Können Sie mich bitte immer korrigieren? || (١) هل يمكنكِ أن تصحّحي لي دائمًا من فضلكِ؟
+Können Sie noch ein Beispiel geben? || (٢) هل يمكنكِ أن تعطي مثالًا آخر؟
+Gibt es noch mehr Übungen? || (٣) هل توجد تمارين إضافية؟
+Gibt es das Formular auch auf Englisch? || (٤) هل الاستمارة موجودة بالإنجليزية أيضًا؟
+Mein Bruder übersetzt für mich. || (٥) أخي يترجم لي.
 ~~~
 
 **لماذا:** الطلبات بـ [[Können Sie …?]] والفعل الثاني في الآخر ([[korrigieren]]، [[geben]]). و [[Gibt es …?]] = هل يوجد …؟ وبعدها Akkusativ. و [[auf Englisch]] اللغة بعد [[auf]]. و [[übersetzt]] مع [[er]] بـ [[-t]].` },
@@ -759,10 +768,10 @@ Mein Bruder übersetzt für mich.
             { lvl: 'تطبيق', t: R`**Schreiben Sie Fragen.** (اكتب أسئلة) قالت المعلّمة: «Bei Fragen mit W-Wörtern steht das Verb auf Position zwei: Wo wohnst du? Bei Ja-Nein-Fragen steht das Verb am Anfang: Wohnst du in Berlin?» اكتب سؤالين بكلمة W وسؤالين بنعم أو لا، وقل القاعدة بالعربية في جملة.`,
               done: R`٤ أسئلة صحيحة بالترتيب الصحيح، وجملة عربية فيها القاعدة`,
               sol: R`~~~de
-Was machst du heute?
-Wann kommst du nach Hause?
-Kommst du heute Abend?
-Hast du Zeit?
+Was machst du heute? || (١) ماذا تفعل اليوم؟
+Wann kommst du nach Hause? || (٢) متى تعود إلى البيت؟
+Kommst du heute Abend? || (٣) هل ستأتي هذا المساء؟
+Hast du Zeit? || (٤) هل لديك وقت؟
 ~~~
 
 **القاعدة:** في السؤال بكلمة W ([[was]]، [[wann]]) يأتي الفعل بعدها مباشرة (الخانة ٢)، وفي سؤال نعم أو لا يأتي الفعل في البداية.
@@ -771,9 +780,9 @@ Hast du Zeit?
             { lvl: 'تطبيق', t: R`**Antworten Sie auf die Korrektur.** (ردّ على التصحيح) في كل موقف صحّح لك صديقك. اكتب ردّك (شكر + الجملة الصحيحة): (١) قلت «Ich habe gegangen» فقال «Ich bin gegangen». (٢) قلت «Ich wohne in Berlin seit zwei Jahre» فقال «seit zwei Jahren». (٣) قلت «der Auto» فقال «das Auto».`,
               done: R`٣ ردود فيها شكر والجملة الصحيحة كاملة`,
               sol: R`~~~de
-Ah, danke! Also: Ich bin gegangen.
-Danke! Also: Ich wohne seit zwei Jahren in Berlin.
-Danke, stimmt! Also: das Auto.
+Ah, danke! Also: Ich bin gegangen. || (١) آه، شكرًا! إذن: ذهبت.
+Danke! Also: Ich wohne seit zwei Jahren in Berlin. || (٢) شكرًا! إذن: أسكن في برلين منذ سنتين.
+Danke, stimmt! Also: das Auto. || (٣) شكرًا، هذا صحيح! إذن: السيارة.
 ~~~
 
 **لماذا:** أن تقول الجملة الصحيحة كاملة يثبّتها: الأذن تسمعها من فمك. و [[gehen]] في Perfekt مع [[sein]] لأن فيه حركة. و [[seit]] + Dativ جمع = [[Jahren]] بـ [[-n]]. و [[Also: …]] = أي: … و [[Stimmt!]] = هذا صحيح.` },
@@ -1101,7 +1110,7 @@ f: Schreiben Sie den Text ab.
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح) هذا نقل لنص. جد الأخطاء الأربعة: «Mein bruder wohnt in Munchen. Er arbeitet bei einer firma und fehrt jeden Tag mit dem Fahrrad.»`,
               done: R`الأخطاء الأربعة ومعها نوع كل خطأ`,
               sol: R`~~~de
-Mein Bruder wohnt in München. Er arbeitet bei einer Firma und fährt jeden Tag mit dem Fahrrad.
+Mein Bruder wohnt in München. Er arbeitet bei einer Firma und fährt jeden Tag mit dem Fahrrad. || أخي يسكن في ميونخ. يعمل في شركة، ويذهب كل يوم بالدراجة.
 ~~~
 
 **الأخطاء:** (١) [[bruder]] ← [[Bruder]]: اسم، بحرف كبير. (٢) [[Munchen]] ← [[München]]: حرف ü. (٣) [[firma]] ← [[Firma]]: اسم، بحرف كبير. (٤) [[fehrt]] ← [[fährt]]: حرف ä مع [[er]].
@@ -1110,9 +1119,9 @@ Mein Bruder wohnt in München. Er arbeitet bei einer Firma und fährt jeden Tag 
             { lvl: 'تطبيق', t: R`**Nehmen Sie den Vorschlag?** (هل تأخذ الاقتراح؟) وضع المدقق علامة على الجملتين ١ و ٢، والاقتراح الأول بين القوسين. قل هل تأخذ الاقتراح أم لا، وما الصحيح: (١) «Ich lerne Deutch.» (Deutsch) (٢) «Wir wonen in Köln.» (Wonnen) (٣) «Ich trinke ein Kaffee.» (لم يضع المدقق علامة)`,
               done: R`الثلاث صحيحة، ومعها سبب أخذ الاقتراح أو تركه`,
               sol: R`~~~de
-Ich lerne Deutsch.
-Wir wohnen in Köln.
-Ich trinke einen Kaffee.
+Ich lerne Deutsch. || (١) أتعلّم الألمانية.
+Wir wohnen in Köln. || (٢) نحن نسكن في كولونيا.
+Ich trinke einen Kaffee. || (٣) أشرب قهوة.
 ~~~
 
 **لماذا:** (١) خذ الاقتراح: [[Deutsch]] هي التي تريدها. (٢) لا تأخذه: [[Wonnen]] كلمة أخرى، وأنت تريد [[wohnen]] (يسكن). (٣) سكت المدقق، لكن فيها خطأ: [[der Kaffee]] مذكر، والمفعول به Akkusativ ← [[einen]]. المدقق أداة تساعدك، لا تفكّر بدلًا منك.` },
@@ -1129,10 +1138,15 @@ Ich trinke einen Kaffee.
               done: R`٥ جمل بفراغ، وحل صحيح لكل منها، وسبب قصير`,
               sol: R`~~~text Übung: möchte + Infinitiv
 1. Ich ___ einen Kaffee trinken.
+            أريد أن أشرب قهوة.
 2. ___ du am Samstag ins Kino gehen?
+            هل تريد أن تذهب إلى السينما يوم السبت؟
 3. Er möchte Arzt ___. (werden)
+            يريد أن يصبح طبيبًا.
 4. Wir möchten Deutsch ___. (lernen)
+            نريد أن نتعلّم الألمانية.
 5. Sie möchte heute nicht ___. (arbeiten)
+            لا تريد أن تعمل اليوم.
 ~~~
 
 **الحل:**
@@ -1659,11 +1673,11 @@ f: Wir finden zusammen eine Lösung.
             { lvl: 'تطبيق', t: R`**Helfen Sie Ihrem Freund beim Arzt.** (كن وسيطًا لصديقك) أنت مع صديقك Sami (يشكو من أذنه منذ أمس ولم ينم جيدًا) عند الطبيب. اكتب ٥ جمل على الأقل بالألمانية تنقل بها بياناته وشكواه، وإذا توقّفت فاسأل صديقك.`,
               done: R`٥ جمل على الأقل بالألمانية فيها الاسم، وأنه لا يفهم الألمانية، والألم، والمدة ([[seit gestern]])، وجملة تسأل فيها صديقك`,
               sol: R`~~~de
-Guten Tag! Das ist mein Freund Sami. Er versteht leider kein Deutsch.
-Er hat seit gestern starke Ohrenschmerzen, und er hat schlecht geschlafen.
-Moment, ich frage ihn kurz nach seinem Geburtsdatum …
-Sami, wann bist du geboren?
-Er ist am zehnten Mai neunzehnhundertneunzig geboren.
+Guten Tag! Das ist mein Freund Sami. Er versteht leider kein Deutsch. || طاب يومك! هذا صديقي سامي. للأسف لا يفهم الألمانية.
+Er hat seit gestern starke Ohrenschmerzen, und er hat schlecht geschlafen. || عنده ألم شديد في الأذن منذ أمس، ونام نومًا سيئًا.
+Moment, ich frage ihn kurz nach seinem Geburtsdatum … || لحظة، سأسأله سريعًا عن تاريخ ميلاده …
+Sami, wann bist du geboren? || يا سامي، متى وُلدت؟
+Er ist am zehnten Mai neunzehnhundertneunzig geboren. || وُلد في العاشر من مايو سنة ١٩٩٠.
 ~~~
 
 هذا نموذج للإجابة.
@@ -1674,9 +1688,9 @@ Er ist am zehnten Mai neunzehnhundertneunzig geboren.
             { lvl: 'تطبيق', t: R`**Was sagen Sie?** (ماذا تقول؟) اكتب الجملة المناسبة لكل موقف: (١) جارك الجديد جاء حديثًا من بلد آخر وتريد أن تبدأ التعارف. (٢) زميلك يحكي لك فكرة مشروع جديد وتريد أن تُظهر اهتمامك. (٣) شخصان في العمل منفعلان قليلًا وتريد أن تهدّئ الوضع بجملة بسيطة.`,
               done: R`٣ جمل مناسبة تمامًا لكل موقف`,
               sol: R`~~~de
-Herzlich willkommen! Schön, dass Sie da sind. Wie ist das in Ihrem Land?
-Wirklich? Das ist sehr interessant! Erzählen Sie mehr!
-Alles gut? Ich verstehe Sie. Moment, wir finden zusammen eine Lösung.
+Herzlich willkommen! Schön, dass Sie da sind. Wie ist das in Ihrem Land? || (١) أهلًا وسهلًا! جميل أنك هنا. كيف يكون هذا في بلدك؟
+Wirklich? Das ist sehr interessant! Erzählen Sie mehr! || (٢) حقًا؟ هذا مثير للاهتمام جدًا! حدّثني أكثر!
+Alles gut? Ich verstehe Sie. Moment, wir finden zusammen eine Lösung. || (٣) هل كل شيء على ما يرام؟ أنا أفهمك. لحظة، سنجد حلًا معًا.
 ~~~
 
 **لماذا:** الأولى ترحيب بين ثقافتين وسؤال يفتح الحديث. والثانية كلمات اهتمام (مع ابتسامة وهزّ الرأس). والثالثة تهدئة وتأكيد أنك تفهم وأن هناك حلًا.` },
@@ -1881,11 +1895,11 @@ f: Wann ist die Prüfung?
             { lvl: 'تطبيق', t: R`**Füllen Sie das Formular aus.** (املأ الاستمارة) صديقك Karim Nasser يريد أن يسجّل في دورة. اقرأ واملأ ٥ خانات (Geburtsdatum، Telefon، Sprachen، Kurszeit، Zahlung): «Karim ist am 12. November 1990 geboren. Seine Handynummer ist 0151 2345678. Er spricht Arabisch und Englisch. Er möchte am Abend lernen. Er bezahlt per Überweisung.»`,
               done: R`الخانات الخمس صحيحة، والتاريخ بالشكل الألماني، ومعلومة فقط في كل خانة`,
               sol: R`~~~text Anmeldung
-Geburtsdatum:  12.11.1990
-Telefon:       0151 2345678
-Sprachen:      Arabisch, Englisch
-Kurszeit:      Abend
-Zahlung:       Überweisung
+Geburtsdatum:  12.11.1990           تاريخ الميلاد: ١٢ نوفمبر ١٩٩٠
+Telefon:       0151 2345678         الهاتف
+Sprachen:      Arabisch, Englisch   اللغات: العربية، الإنجليزية
+Kurszeit:      Abend                وقت الدورة: المساء
+Zahlung:       Überweisung          الدفع: تحويل بنكي
 ~~~
 
 **لماذا:** [[12. November]] ← [[12.11.]] (نوفمبر هو الشهر ١١). والهاتف كما هو. واللغات بفاصلة وبحرف كبير. و [[Abend]] وحدها دون [[am]] ودون جملة. وهذا الرقم متخيَّل.` },
@@ -1911,12 +1925,12 @@ Lernst du auch am Wochenende? Nein, am Wochenende mache ich Pause. || هل تت�
             { lvl: 'تحدي', t: R`**Schreiben Sie eine E-Mail.** (اكتب رسالة بريد إلكتروني) اكتب رسالة (نحو ٣٠ كلمة) للأستاذة Krüger: لن تحضر حصة يوم الخميس (لماذا؟)، وتريد أن تعرف الواجب، وتريد تمارين إضافية للامتحان.`,
               done: R`تحية وختام مناسبان، و ٣ نقاط واضحة كل منها في جملة، وسبب بـ [[denn]]، ونحو ٣٠ كلمة`,
               sol: R`~~~de
-Liebe Frau Krüger,
-am Donnerstag kann ich leider nicht kommen, denn ich habe einen Termin beim Arzt.
-Was ist die Hausaufgabe?
-Und haben Sie noch mehr Übungen für die Prüfung?
-Viele Grüße
-Omar Hassan
+Liebe Frau Krüger, || عزيزتي السيدة كروغر،
+am Donnerstag kann ich leider nicht kommen, denn ich habe einen Termin beim Arzt. || للأسف لا أستطيع أن آتي يوم الخميس، لأن عندي موعدًا عند الطبيب.
+Was ist die Hausaufgabe? || ما الواجب؟
+Und haben Sie noch mehr Übungen für die Prüfung? || وهل لديكِ تمارين إضافية للامتحان؟
+Viele Grüße || مع أطيب التحيات
+Omar Hassan || عمر حسن
 ~~~
 
 هذا نموذج للإجابة.
