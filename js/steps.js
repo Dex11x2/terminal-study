@@ -299,56 +299,6 @@ function lpCard1(box, d = 0){
   next.querySelector('span').textContent = last ? 'اختبر نفسك' : 'البطاقة التالية';
   if (d && typeof deSay === 'function'){ const s = cards[i].querySelector('.de-wd .say'); if (s) deSay(s.dataset.de, s.dataset.v, false, null, s.dataset.l || 'de'); }
 }
-/* Language courses speak simple Modern Standard Arabic (the owner, 21 Dec: «خلينا ماشين ع اللغة العربية الفصحي عموما ف اللغات»);
-   the player's own words are shared with the programming courses, which stay Egyptian, so a language lesson swaps them here.
-   Only whole strings in the player's frame change, never the lesson's text. */
-const LP_MSA = {
-  'اسمع': 'استمع', 'اسمع وجاوب': 'استمع وأجب', 'اقرا وجاوب': 'اقرأ وأجب', 'اسمع واكتب': 'استمع واكتب', 'قول بصوتك': 'قلها بصوتك',
-  'اعرف': 'تعرّف', 'تمرّن': 'تدرّب', 'تمرين بيتصحح لوحده': 'تمرين يُصحَّح تلقائيًا', 'بيتصحح لوحده': 'يُصحَّح تلقائيًا',
-  'الخلاصة والغلطات الشائعة': 'الخلاصة والأخطاء الشائعة', 'في الدرس ده': 'في هذا الدرس', 'خلّصت الدرس': 'أنهيت الدرس',
-  'خلّصت': 'أنهيت', 'عاش! خلّصت الدرس': 'أحسنت! أنهيت الدرس', 'الوحدة الجاية': 'الوحدة التالية', 'الدرس الجاي': 'الدرس التالي',
-  'ارجع لخريطة الوحدة': 'ارجع إلى خريطة الوحدة', 'المراجع وملاحظتك': 'المراجع وملاحظاتك', 'ارجع للخريطة': 'ارجع إلى الخريطة',
-  'نقط النهارده': 'نقاط اليوم', 'كمّل': 'تابِع', 'البداية': 'البداية'
-};
-const lpMsaS = t => LP_MSA[t.trim()] || t;
-function lpMsa(...roots){
-  const sel = '.lp-top, .lp-foot, .lp-side li, .lp-plan, .lp-win, .lp-more > summary';
-  roots.forEach(r => [...(r.matches(sel) ? [r] : []), ...r.querySelectorAll(sel)].forEach(el => {
-    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    for (let n; (n = w.nextNode());){
-      const t = n.nodeValue.trim(), c = t.replace(/:$/, '');
-      if (LP_MSA[t]) n.nodeValue = n.nodeValue.replace(t, LP_MSA[t]);
-      else if (c !== t && LP_MSA[c]) n.nodeValue = n.nodeValue.replace(c, LP_MSA[c]);
-    }
-    [el, ...el.querySelectorAll('[aria-label], [title]')].forEach(x => ['aria-label', 'title'].forEach(a => { const v = x.getAttribute(a); if (v && LP_MSA[v]) x.setAttribute(a, LP_MSA[v]); }));
-  }));
-}
-/* a word box in the player: one card at a time (big, with its sound), then the game made from the cards.
-   «كل الكروت» shows the list as before. The owner (21 Dec): «طول الوقت بدوس نيكست نيكست» and twenty cards in one list. */
-function lpCards(box){
-  const ul = box.querySelector('.de-wl'), cards = ul ? [...ul.children] : [];
-  if (cards.length < 2 || box.querySelector('.wc-nav')) return;
-  ul.classList.add('wc-one');
-  const game = box.querySelector('.wg-box');
-  if (game) game.hidden = true;
-  box.insertAdjacentHTML('beforeend', '<div class="wc-nav"><button type="button" class="wc-b wc-prev" aria-label="البطاقة السابقة">'+lpSvg('M9 18l6-6-6-6', 18)+'</button>'+
-    '<span class="wc-n" aria-live="polite"></span><button type="button" class="wc-b wc-next">'+lpSvg('M15 18l-6-6 6-6', 18)+'<span>البطاقة التالية</span></button>'+
-    '<button type="button" class="wc-all">كل البطاقات</button></div>');
-  if (game) box.appendChild(game);
-  box.dataset.i = 0;
-  lpCard1(box);
-}
-function lpCard1(box, d = 0){
-  const cards = [...box.querySelector('.de-wl').children], n = cards.length;
-  let i = Math.max(0, Math.min(n - 1, +box.dataset.i + d));
-  box.dataset.i = i;
-  cards.forEach((c, j) => c.classList.toggle('wc-cur', j === i));
-  box.querySelector('.wc-n').textContent = AR(i + 1)+' من '+AR(n);
-  box.querySelector('.wc-prev').disabled = i === 0;
-  const last = i === n - 1, next = box.querySelector('.wc-next');
-  next.querySelector('span').textContent = last ? 'اختبر نفسك' : 'البطاقة التالية';
-  if (d && typeof deSay === 'function'){ const s = cards[i].querySelector('.de-wd .say'); if (s) deSay(s.dataset.de, s.dataset.v, false, null, s.dataset.l || 'de'); }
-}
 function lpGo(i, quiet){
   if (!LP) return;
   const {steps, key} = LP, n = steps.length;
