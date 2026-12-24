@@ -5385,9 +5385,9 @@
   "on": "postgres:18 Docker psql"
  },
  "data|AFTER UPDATE OF مش بيشتغل": {
-  "hash": "30f6a72f1e9f",
+  "hash": "900f962f081d",
   "date": "2026-12-24",
-  "on": "docker postgres:18, PGlite"
+  "on": "postgres:18, PGlite"
  },
  "data|B-tree index": {
   "hash": "b40f1ac8a367",
@@ -12930,7 +12930,7 @@
   "on": "Windows 11, Next 16.4 dev + build/start + Chrome + curl (500/404, digest)"
  },
  "next|export زيادة في page.tsx": {
-  "hash": "a9110d731431",
+  "hash": "7ae402b55986",
   "date": "2026-12-24",
   "on": "Next 16.5.3 (Turbopack و webpack) و Next 15.5.31 على ويندوز"
  },
@@ -17185,7 +17185,7 @@
   "on": "Chrome 159 headless + Playwright 1.66.1 على ويندوز"
  },
  "quality|الضغطة راحت لعنصر تاني": {
-  "hash": "b7e94f51277e",
+  "hash": "3668aa47a205",
   "date": "2026-12-24",
   "on": "Playwright 1.66.1 + Chrome headless على ويندوز"
  },
@@ -17195,9 +17195,9 @@
   "on": "win11 local steps (pnpm 12.9.1) + actionlint; docs: Actions run"
  },
  "quality|جرّب الإجابة الغلط الأول": {
-  "hash": "576c7e7b3bd7",
+  "hash": "b5b40188caa7",
   "date": "2026-12-24",
-  "on": "Node 24.22 + Playwright 1.66.1 + Chrome على ويندوز"
+  "on": "Node 24.22 + Playwright 1.66.1 + Chrome على ويندوز؛ ci في node:24-alpine"
  },
  "quality|خريطة الاختبارات": {
   "hash": "77580c16ce3f",

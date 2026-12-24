@@ -757,6 +757,7 @@ create trigger t2_notify after update on quiz_attempts
   for each row when (old.finished_at is null and new.finished_at is not null)
   execute function notify_coach();`,
           try: R`شغّل [[setup.sql]] من الشرح، وبعده [[update quiz_attempts set finished_at = finished_at where member = 'sara']]. القيمة مبتتغيرش خالص. الإشعار هييجي ولا لأ؟ وليه؟`,
+          flag: "script",
           deep: {
             why: R`ده باج صامت: كل trigger لوحده شغال لو جرّبته بإيدك. اللي بيكتب التاني بيختبره بـ [[update ... set finished_at = now()]] فيلاقيه تمام، وفي التطبيق مفيش حد بيكتب [[finished_at]] بإيده أصلًا.`,
             how: R`وقت تنفيذ الـ UPDATE، Postgres بيعمل قايمة بالأعمدة اللي مكتوبة بعد [[SET]]، ويختار الـ triggers اللي تخص الأمر ده بناءً على القايمة. وبعدها يشغّل الـ [[BEFORE]]، وهي بتعدّل الصف ([[new.finished_at := now()]]). القايمة مبتتحدّثش.
