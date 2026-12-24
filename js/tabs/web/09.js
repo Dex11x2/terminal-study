@@ -1928,6 +1928,357 @@ curl -sf -o old.mp4 "http://127.0.0.1:18950/hero.mp4?Expires=1700000000&Signatur
 kill $PID; wait $PID 2>/dev/null; sleep 1`, expect: [R`HTTP/1.1 200 OK`, R`range: 206 2`, R`HTTP/1.1 403 Forbidden`, R`curl -f exit=22`] },
           ],
         },
+{
+          cmd: "الفيديو ده من القناة دي فعلًا؟",
+          title: "تأكد من قناة وعنوان أي فيديو يوتيوب قبل ما تحط لينكه، من غير API key",
+          pre: ["web/التعديل وصل؟ curl و grep", { to: "js/fetch و AbortController", why: R`السكربت بيستخدم [[fetch]] و [[res.ok]]` }],
+          learn: ["تسأل يوتيوب نفسه عن صاحب الفيديو بطلب واحد من غير مفتاح", "تفحص قايمة لينكات كاملة، وتفرّق بين «غلط» و «متأكدتش»", "تقارن باللي مبيتكررش (الـ handle) مش بالاسم المكتوب"],
+          out: "سكربت بيراجع قايمة فيديوهات: مين صح، ومين من قناة تانية، ومين محدش رد عليه.",
+          desc: R`بتجمّع فيديوهات لصفحة مصادر، كلها المفروض من قناة واحدة بتثق فيها. نتيجة البحث كاتبة اسم القناة جنب كل فيديو. حطيت اللينكات، وبعدين اكتشفت إن معظمهم من قنوات تانية: الاسم كان في **العنوان**، مش هو صاحب الفيديو.
+
+نتيجة البحث (أو إجابة الـ AI) **ادّعاء**. يوتيوب نفسه هو اللي يأكده، وعنده باب لكده اسمه **oEmbed**.`,
+          example: R`curl -s "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=jNQXAC9IVRw"
+node videos.mjs videos.json`,
+          lines: [
+            R`بيرجّع JSON فيه [[title]] و [[author_name]] و [[author_url]]. والعنوان بين علامتين تنصيص عشان [[&]] و [[?]] ليهم معنى في الـ terminal.`,
+            "نفس السؤال لكل لينك في ملف، ومقارنة بالقناة اللي انت متوقعها."
+          ],
+          try: R`خد آخر ٥ لينكات يوتيوب في أي ملف عندك (README أو ملاحظات)، وحطهم في [[videos.json]] مع القناة اللي **فاكرها**، وشغّل السكربت.`,
+          teach: R`## ١. الطلب
+
+oEmbed طريقة متفق عليها بين مواقع كتير: تديها عنوان صفحة، وتديك JSON فيه اللي محتاجه عشان تعرضها. WordPress مثلًا بيستخدمها لما تلزق لينك ويطلع مكانه الفيديو. واحنا هناخد منها حاجتين بس.
+
+~~~bash
+curl -s "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=jNQXAC9IVRw"
+~~~
+
+~~~json الناتج (أول فيديو اترفع على يوتيوب، ومتقصّر)
+{"title":"Me at the zoo","author_name":"jawed","author_url":"https://www.youtube.com/@jawed","type":"video", ...}
+~~~
+
+- [[title]]: عنوان الفيديو. أي حد يكتب فيه اللي هو عايزه.
+- [[author_name]]: اسم القناة. وده كمان مش فريد: قناتين ممكن يبقى ليهم نفس الاسم.
+- [[author_url]]: فيه الـ **handle** ([[@jawed]]). ده الوحيد اللي مبيتكررش، فهو اللي بنقارن بيه.
+
+---
+
+## ٢. لما الرد ميبقاش JSON
+
+اسأل عن رقم مش موجود:
+
+~~~bash
+curl -s -w '\n%{http_code} %{content_type}\n' "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=aaaaaaaaaaa"
+~~~
+
+~~~text
+Bad Request
+400 application/json; charset=UTF-8
+~~~
+
+بص على السطر التاني: الـ header بيقول [[application/json]] والنص [[Bad Request]] مش JSON. فلو كتبت [[await res.json()]] على طول، السكربت هيقع بـ [[SyntaxError]] من غير ما تعرف ليه. الترتيب الآمن: [[res.ok]]، وبعدين [[JSON.parse]] جوه [[try]].
+
+وممكن تقابل [[403 Forbidden]]: حصل قبل كده في فيديو صاحبه قافل التضمين، وعشان كده السيرفر الوهمي تحت بيقلّدها. المعنى المهم: **دي مش «الفيديو مش موجود»**، ومش «القناة غلط». دي «متأكدتش».
+
+| النتيجة | معناها | تعمل إيه |
+|---|---|---|
+| [[ok]] | الـ handle هو هو | حط اللينك |
+| [[wrong]] | رد سليم، وقناة تانية | شيله |
+| [[unknown]] | مفيش إجابة | افتحه بنفسك وبص |
+
+اتنين بس (صح / غلط) هيخلّوك ترمي فيديوهات سليمة، أو الأسوأ: تعدّي اللي محدش رد عليه.
+
+---
+
+## ٣. السكربت
+
+~~~json videos.json
+[
+  { "url": "https://www.youtube.com/watch?v=potteryAAA01&t=30s", "channel": "@claycorner" },
+  { "url": "https://youtu.be/potteryBBB02?si=abc", "channel": "@claycorner" },
+  { "url": "https://www.youtube.com/watch?v=potteryCCC03", "channel": "@claycorner" },
+  { "url": "https://www.youtube.com/watch?v=potteryDDD04", "channel": "@claycorner" },
+  { "url": "https://www.youtube.com/embed/potteryEEE05", "channel": "@claycorner" },
+  { "url": "https://www.youtube.com/shorts/potteryZZZ99", "channel": "@claycorner" }
+]
+~~~
+
+~~~js videos.mjs
+// node videos.mjs videos.json     is every video really from the channel we think?
+import fs from "node:fs";
+const ENDPOINT = process.env.OEMBED ?? "https://www.youtube.com/oembed";
+
+function videoId(address) {
+  const u = new URL(address), [first, second] = u.pathname.split("/").filter(Boolean);
+  if (u.hostname === "youtu.be") return first;
+  return u.searchParams.get("v") ?? (["embed", "shorts", "live"].includes(first) ? second : undefined);
+}
+
+async function ask(address) {
+  const id = videoId(address);
+  if (!id) return { problem: "no video id in this address" };
+  const page = "https://www.youtube.com/watch?v=" + id;
+  const res = await fetch($__bt$__{ENDPOINT}?format=json&url=$__{encodeURIComponent(page)}$__bt, { signal: AbortSignal.timeout(10_000) });
+  const text = await res.text();
+  if (!res.ok) return { problem: $__bt$__{res.status} $__{text.slice(0, 40)}$__bt };
+  try { return JSON.parse(text); }
+  catch { return { problem: $__bt200, but not JSON: $__{text.slice(0, 40)}$__bt }; }
+}
+
+const count = { ok: 0, wrong: 0, unknown: 0 };
+for (const { url, channel } of JSON.parse(fs.readFileSync(process.argv[2], "utf8"))) {
+  const answer = await ask(url).catch((e) => ({ problem: e.message }));
+  const handle = answer.author_url?.split("/").pop();
+  const state = answer.problem ? "unknown" : handle?.toLowerCase() === channel.toLowerCase() ? "ok" : "wrong";
+  count[state]++;
+  console.log(state.padEnd(8), url, "\n        ", answer.problem ?? $__bt$__{answer.author_name} ($__{handle}) | $__{answer.title}$__bt);
+  await new Promise((r) => setTimeout(r, 200));        // one at a time, and not in a hurry
+}
+console.log(count);
+process.exitCode = count.wrong ? 1 : count.unknown ? 2 : 0;
+~~~
+
+- [[videoId]]: نفس الفيديو بيتكتب بـ ٥ أشكال ([[watch?v=]] و [[youtu.be]] و [[shorts]] و [[embed]] و [[live]]). بناخد الرقم ونبني عنوان واحد نضيف، من غير [[&t=30s]] و [[?si=...]].
+- [[encodeURIComponent]]: العنوان جوه عنوان. من غيرها أي [[&]] جواه بيقطعه.
+- [[ask]] عمرها ما بتقع: كل مشكلة بترجع كـ [[problem]] ومعاها السبب.
+- [[setTimeout]] ‏200ms بين كل طلب: سيرفر مش بتاعك، فمتغرقوش.
+- الـ exit code: ‏1 لو فيه غلط، و 2 لو فيه حاجة محتاجة عينك.
+
+القايمة دي مخترعة، فجرّبها على سيرفر بيقلّد يوتيوب، وفيه كل الحالات الوحشة:
+
+~~~js fake.mjs
+// node fake.mjs     an oEmbed server for the lab: http://127.0.0.1:3441/oembed?url=...
+import http from "node:http";
+const videos = {
+  potteryAAA01: ["Centering clay in 5 minutes", "Clay Corner", "claycorner"],
+  potteryBBB02: ["Centering clay | Clay Corner method", "DIY Reuploads", "diyreuploads"],
+  potteryCCC03: ["Glazing basics", "Clay Corner", "claycorner-fans"],
+};
+http.createServer((req, res) => {
+  const id = new URL(new URL(req.url, "http://x").searchParams.get("url") ?? "http://x").searchParams.get("v");
+  if (id === "potteryDDD04") return res.writeHead(403, { "content-type": "application/json" }).end("Forbidden");
+  if (id === "potteryEEE05") return res.writeHead(200, { "content-type": "text/html" }).end("<!doctype html><title>Before you continue</title>");
+  if (!videos[id]) return res.writeHead(400, { "content-type": "application/json" }).end("Bad Request");
+  const [title, author_name, handle] = videos[id];
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(JSON.stringify({ title, author_name, author_url: "https://www.youtube.com/@" + handle, type: "video", version: "1.0" }));
+}).listen(3441, "127.0.0.1", () => console.log("fake oEmbed on 3441"));
+~~~
+
+~~~bash
+node fake.mjs &
+OEMBED=http://127.0.0.1:3441/oembed node videos.mjs videos.json
+~~~
+
+في PowerShell: افتح terminal تاني لـ [[node fake.mjs]]، وبعدين:
+
+~~~powershell
+$env:OEMBED = 'http://127.0.0.1:3441/oembed'
+node videos.mjs videos.json
+Remove-Item Env:OEMBED
+~~~
+
+~~~text
+ok       https://www.youtube.com/watch?v=potteryAAA01&t=30s 
+         Clay Corner (@claycorner) | Centering clay in 5 minutes
+wrong    https://youtu.be/potteryBBB02?si=abc 
+         DIY Reuploads (@diyreuploads) | Centering clay | Clay Corner method
+wrong    https://www.youtube.com/watch?v=potteryCCC03 
+         Clay Corner (@claycorner-fans) | Glazing basics
+unknown  https://www.youtube.com/watch?v=potteryDDD04 
+         403 Forbidden
+unknown  https://www.youtube.com/embed/potteryEEE05 
+         200, but not JSON: <!doctype html><title>Before you continu
+unknown  https://www.youtube.com/shorts/potteryZZZ99 
+         400 Bad Request
+{ ok: 1, wrong: 2, unknown: 3 }
+~~~
+
+بص على التاني والتالت، دول اللي بيضحكوا على العين:
+
+- **التاني:** [[Clay Corner]] مكتوبة في العنوان، والقناة حد تاني خالص.
+- **التالت:** اسم القناة [[Clay Corner]] بالحرف! بس الـ handle [[@claycorner-fans]]. لو كنت بقارن بـ [[author_name]] كان عدّى.
+
+امسح [[OEMBED]] وشغّله على لينكات حقيقية، وهيسأل يوتيوب نفسه.
+
+---
+
+## ٤. اللي الطريقة دي **مش** بتقوله
+
+- إن المحتوى كويس، أو بالمستوى اللي انت عايزه. دي لازم تتفرج.
+- إن الفيديو هيفضل موجود. ممكن يتشال بكرة، فشغّل السكربت كل أسبوع من [[schedule]] في GitHub Actions.
+- المدة، والتاريخ، وعدد المشاهدات. دول من YouTube Data API، وده محتاج مفتاح.
+
+**بدايل اترفضت:** قراية [[<title>]] من صفحة الفيديو (صفحة كبيرة، وممكن تيجي صفحة موافقة على الـ cookies بدلها، زي الحالة الخامسة)، والـ Data API (مفتاح وحصة يومية عشان سؤال واحد بسيط).
+
+---
+
+## خلاصة
+
+1. اسم في نتيجة بحث = ادّعاء. اسأل المصدر.
+2. قارن بالـ handle، مش بالاسم ولا العنوان.
+3. تلات نتايج: صح، وغلط، ومتأكدتش.
+4. [[content-type]] ممكن يكدب. [[JSON.parse]] جوه [[try]].`,
+          deep: {
+            why: "لينك غلط في صفحة مصادر بيخلي القارئ يشك في الباقي. والمراجعة بالعين بتفشل بالظبط في الحالات دي، لأن الاسم المتوقع مكتوب قدامك.",
+            how: R`كل موقع بيدعم oEmbed ليه عنوان ثابت بيرد على [[?url=]]. القايمة العامة في [[oembed.com/providers.json]]، وفيها أكتر من ٤٠٠ موقع (٤٢٤ يوم ٢٤ ديسمبر ٢٠٢٦).`,
+            when: "قايمة مصادر، أو كورس فيه فيديوهات، أو موقع المستخدمين بيلزقوا فيه لينكات، أو أي لينكات جابهالك AI.",
+            mistakes: R`تقارن بالعنوان. تحسب أي رد مش 200 «فيديو مش موجود». تنسى علامات التنصيص، فالـ terminal يقطع العنوان عند [[&]]. وتبعت ٥٠٠ طلب مرة واحدة.`
+          },
+          sol: R`أي [[wrong]] افتحه: يا القناة غيّرت الـ handle، يا كنت فاكر غلط. وأي [[unknown]] بـ [[Invalid URL]]، اللينك نفسه ناقص [[https://]].`,
+          ref: [
+            { t: "oEmbed specification", url: "https://oembed.com/" },
+            { t: "YouTube Help: handles", url: "https://support.google.com/youtube/answer/11585688" },
+            { t: "MDN: encodeURIComponent()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent" }
+          ],
+          ci: [
+            { os: ["ubuntu", "windows", "macos"], sh: "bash", run: R`cat > fake.mjs <<'JS'
+// node fake.mjs     an oEmbed server for the lab: http://127.0.0.1:3441/oembed?url=...
+import http from "node:http";
+const videos = {
+  potteryAAA01: ["Centering clay in 5 minutes", "Clay Corner", "claycorner"],
+  potteryBBB02: ["Centering clay | Clay Corner method", "DIY Reuploads", "diyreuploads"],
+  potteryCCC03: ["Glazing basics", "Clay Corner", "claycorner-fans"],
+};
+http.createServer((req, res) => {
+  const id = new URL(new URL(req.url, "http://x").searchParams.get("url") ?? "http://x").searchParams.get("v");
+  if (id === "potteryDDD04") return res.writeHead(403, { "content-type": "application/json" }).end("Forbidden");
+  if (id === "potteryEEE05") return res.writeHead(200, { "content-type": "text/html" }).end("<!doctype html><title>Before you continue</title>");
+  if (!videos[id]) return res.writeHead(400, { "content-type": "application/json" }).end("Bad Request");
+  const [title, author_name, handle] = videos[id];
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(JSON.stringify({ title, author_name, author_url: "https://www.youtube.com/@" + handle, type: "video", version: "1.0" }));
+}).listen(3441, "127.0.0.1", () => console.log("fake oEmbed on 3441"));
+JS
+cat > videos.json <<'J'
+[
+  { "url": "https://www.youtube.com/watch?v=potteryAAA01&t=30s", "channel": "@claycorner" },
+  { "url": "https://youtu.be/potteryBBB02?si=abc", "channel": "@claycorner" },
+  { "url": "https://www.youtube.com/watch?v=potteryCCC03", "channel": "@claycorner" },
+  { "url": "https://www.youtube.com/watch?v=potteryDDD04", "channel": "@claycorner" },
+  { "url": "https://www.youtube.com/embed/potteryEEE05", "channel": "@claycorner" },
+  { "url": "https://www.youtube.com/shorts/potteryZZZ99", "channel": "@claycorner" }
+]
+J
+cat > videos.mjs <<'JS'
+// node videos.mjs videos.json     is every video really from the channel we think?
+import fs from "node:fs";
+const ENDPOINT = process.env.OEMBED ?? "https://www.youtube.com/oembed";
+
+function videoId(address) {
+  const u = new URL(address), [first, second] = u.pathname.split("/").filter(Boolean);
+  if (u.hostname === "youtu.be") return first;
+  return u.searchParams.get("v") ?? (["embed", "shorts", "live"].includes(first) ? second : undefined);
+}
+
+async function ask(address) {
+  const id = videoId(address);
+  if (!id) return { problem: "no video id in this address" };
+  const page = "https://www.youtube.com/watch?v=" + id;
+  const res = await fetch($__bt$__{ENDPOINT}?format=json&url=$__{encodeURIComponent(page)}$__bt, { signal: AbortSignal.timeout(10_000) });
+  const text = await res.text();
+  if (!res.ok) return { problem: $__bt$__{res.status} $__{text.slice(0, 40)}$__bt };
+  try { return JSON.parse(text); }
+  catch { return { problem: $__bt200, but not JSON: $__{text.slice(0, 40)}$__bt }; }
+}
+
+const count = { ok: 0, wrong: 0, unknown: 0 };
+for (const { url, channel } of JSON.parse(fs.readFileSync(process.argv[2], "utf8"))) {
+  const answer = await ask(url).catch((e) => ({ problem: e.message }));
+  const handle = answer.author_url?.split("/").pop();
+  const state = answer.problem ? "unknown" : handle?.toLowerCase() === channel.toLowerCase() ? "ok" : "wrong";
+  count[state]++;
+  console.log(state.padEnd(8), url, "\n        ", answer.problem ?? $__bt$__{answer.author_name} ($__{handle}) | $__{answer.title}$__bt);
+  await new Promise((r) => setTimeout(r, 200));        // one at a time, and not in a hurry
+}
+console.log(count);
+process.exitCode = count.wrong ? 1 : count.unknown ? 2 : 0;
+JS
+node fake.mjs & S=$!
+for i in $(seq 1 100); do curl -s -o /dev/null http://127.0.0.1:3441/oembed && break; sleep 0.2; done
+OEMBED=http://127.0.0.1:3441/oembed node videos.mjs videos.json || echo "exit $?"
+kill $S`, expect: ["Clay Corner (@claycorner-fans)", "403 Forbidden", "{ ok: 1, wrong: 2, unknown: 3 }", "exit 1"] }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**احكم:** القناة المطلوبة [[@claycorner]]. قول لكل رد: [[ok]] ولا [[wrong]] ولا [[unknown]]؟
+
+1. [[{"title":"Clay Corner: best of 2025","author_name":"Best Clips","author_url":".../@bestclips"}]]
+2. [[{"title":"Untitled","author_name":"Clay  Corner","author_url":".../@ClayCorner"}]]
+3. [[Unauthorized]] ومعاها 401
+4. صفحة HTML ومعاها 200`, done: "٤ إجابات بسبب لكل واحدة.", sol: R`1. **wrong.** الاسم في العنوان بس.
+2. **ok.** العنوان غريب والاسم فيه مسافتين، بس الـ handle هو هو. والحروف الكبيرة مبتفرقش في الـ handle، عشان كده السكربت فيه [[toLowerCase()]].
+3. **unknown.** السيرفر رفض يجاوب، ومقالش مين صاحبه.
+4. **unknown.** 200 معناها «رديت»، مش «رديت على سؤالك». من غير [[try]] حوالين [[JSON.parse]] السكربت كان هيقع هنا، ومش هيكمّل باقي القايمة.` },
+            { lvl: 'تطبيق', t: R`**اختبر الدالة الصغيرة:** انقل [[videoId]] لملف [[id.mjs]] واكتب test فيه ٨ عناوين: watch، وموبايل ومعاه [[list=]] قبل [[v=]]، و youtu.be، و shorts، و embed، و playlist، وصفحة قناة، وموقع **تاني** عنده [[/watch?v=]]. فيه واحد هيقع. صلّحه.`, done: "٧ من ٨ في الأول، و ٨ من ٨ بعد التصليح.", sol: R`~~~js id.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { videoId } from "./id.mjs";
+
+for (const [address, id] of [
+  ["https://www.youtube.com/watch?v=potteryAAA01", "potteryAAA01"],
+  ["https://m.youtube.com/watch?list=PL1&v=potteryAAA01&t=30s", "potteryAAA01"],
+  ["https://youtu.be/potteryAAA01?si=x", "potteryAAA01"],
+  ["https://www.youtube.com/shorts/potteryAAA01", "potteryAAA01"],
+  ["https://www.youtube.com/embed/potteryAAA01?start=5", "potteryAAA01"],
+  ["https://www.youtube.com/playlist?list=PL1", undefined],
+  ["https://www.youtube.com/@claycorner", undefined],
+  ["https://notyoutube.example/watch?v=potteryAAA01", undefined],
+]) test(address, () => assert.equal(videoId(address), id));
+~~~
+
+~~~text قبل التصليح (node --test --test-reporter=tap id.test.mjs)
+not ok 8 - https://notyoutube.example/watch?v=potteryAAA01
+# pass 7
+# fail 1
+~~~
+
+الدالة كانت بتقرا [[v=]] من **أي** موقع. والنتيجة وحشة: السكربت هيسأل يوتيوب عن الرقم، ويقول [[ok]] على لينك رايح لموقع تاني خالص.
+
+~~~js id.mjs
+const HOSTS = ["youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"];
+export function videoId(address) {
+  const u = new URL(address), [first, second] = u.pathname.split("/").filter(Boolean);
+  if (u.hostname === "youtu.be") return first;
+  if (!HOSTS.includes(u.hostname)) return undefined;
+  return u.searchParams.get("v") ?? (["embed", "shorts", "live"].includes(first) ? second : undefined);
+}
+~~~
+
+~~~text
+# pass 8
+# fail 0
+~~~
+
+[[HOSTS.includes]] مش [[endsWith("youtube.com")]]: التانية كانت هتعدّي [[notyoutube.com]].` },
+            { lvl: 'تحدي', t: R`**مش يوتيوب بس:** اكتب [[oembed.mjs]] بياخد أي عنوان، ويدوّر في [[https://oembed.com/providers.json]] على الموقع اللي بيرد عليه، ويسأله. كل موقع عنده [[schemes]] زي [[https://*.youtube.com/watch*]].`, done: "شغال على Vimeo ويوتيوب، وبيقول بوضوح لو مفيش حد بيرد.", sol: R`~~~js oembed.mjs
+// node oembed.mjs <address>     find who answers for this address, then ask
+const address = process.argv[2];
+const providers = await (await fetch("https://oembed.com/providers.json")).json();
+const like = (scheme) => new RegExp("^" + scheme.split("*").map((s) => s.replace(/[.+?^$__{}()|[\]\\]/g, "\\$&")).join(".*") + "$");
+const found = providers.flatMap((p) => p.endpoints.map((e) => ({ name: p.provider_name, ...e })))
+  .find((e) => e.schemes?.some((s) => like(s).test(address)));
+if (!found) { console.log("nobody in the list answers for this address"); process.exit(2); }
+const endpoint = found.url.replace("{format}", "json");
+const res = await fetch($__bt$__{endpoint}?format=json&url=$__{encodeURIComponent(address)}$__bt);
+const text = await res.text();
+let answer; try { answer = JSON.parse(text); } catch { /* not JSON */ }
+console.log(found.name, res.status, answer ? $__bt$__{answer.author_name} | $__{answer.title}$__bt : text.slice(0, 60));
+~~~
+
+~~~text
+$ node oembed.mjs https://vimeo.com/76979871
+Vimeo 200 Vimeo | The New Vimeo Player (You Know, For Videos)
+$ node oembed.mjs "https://www.youtube.com/watch?v=jNQXAC9IVRw"
+YouTube 200 jawed | Me at the zoo
+$ node oembed.mjs https://example.com/x
+nobody in the list answers for this address
+~~~
+
+- [[like]] بتحوّل [[*]] لـ [[.*]]. وقبلها لازم تعمل escape للنقطة وعلامة الاستفهام، وإلا [[youtube.com]] هتطابق [[youtubeXcom]].
+- [[{format}]] موجودة في عنوان بعض المواقع (Vimeo)، فبنبدّلها بـ [[json]].
+
+**لو هتحط ده في موقع:** متطلبش عنوان جابه المستخدم من غير القايمة دي. القايمة هنا حماية كمان، لأن السيرفر مبيطلبش غير مواقع معروفة. من غيرها حد يديك [[http://127.0.0.1/admin]] والسيرفر بتاعك يطلبه (اسمها SSRF).` }
+          ]
+        },
         {
           cmd: "مشروع تشخيص موقع بطيء ومكسور",
           title: "ابني موقع فيه ٨ أخطاء بإيدك وشخّصها بـ DevTools واحدة واحدة: LCP من ٢٤٠٠ لـ ٨٩٦ms، و CLS من ٠٫٤٧ لصفر، و INP من ٣١٢ لـ ٢٤ms",
