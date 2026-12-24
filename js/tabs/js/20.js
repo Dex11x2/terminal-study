@@ -2336,6 +2336,848 @@ Esc:           listeners شغالة: 0 (البانل مستخبي)
           },
         },
         {
+          cmd: "Enter قفل النافذة وشغّل الفيديو",
+          title: R`الفيديو اشتغل لوحده بعد ما اخترت ملف: زرار واحد نزل في مكان واترفع في مكان تاني`,
+          pre: [{ to: "js/addEventListener", why: R`الأحداث و [[preventDefault]]` }, { to: "css/dialog و closedby", why: R`يعني إيه نافذة وتنقل الـ focus` }],
+          learn: R`تكتب «شريط أحداث» يقولك مين استلم كل ضغطة، وتصلّح ضغطة واحدة اتحسبت على مكانين، وتختبرها بضغطة حقيقية مش متمثّلة.`,
+          out: R`جدول ١٢ تجربة: الصفحة القديمة بتقع في اتنين من تلاتة، والتصليح بـ [[preventDefault]] لوحده بيقع في واحدة، والأخير بيعدّي التلاتة.`,
+          desc: R`مشغّل رسوم متحركة. بتدوس «افتح رسمة»، تظهر نافذة فيها قايمة، تختار بـ Enter. النافذة تقفل، والرسمة الجديدة **تشتغل لوحدها**. محدش داس «شغّل».
+
+بالماوس كل حاجة سليمة. وبالـ Enter أحيانًا بتشتغل وأحيانًا لأ. والسر إن دوسة Enter الواحدة مش حدث واحد: دي تلات أحداث، والـ focus اتنقل في نصهم.`,
+          example: R`document.addEventListener("keydown", (e) => {
+  if (e.repeat && e.key === "Enter" && e.target.closest("button")) e.preventDefault();
+});`,
+          try: R`في الصفحة الأولى تحت: دوس «افتح رسمة» بالماوس، وبعدين Enter **مرة واحدة وسريعة**. بص على رقم الفريم. وبعدها جرّبها تاني وسيب إيدك على Enter ثانية. وبعدها بالماوس.`,
+          deep: {
+            why: R`الضغطة اللي شغّلت الفيديو هي نفس الضغطة اللي قفلت النافذة. العميل شايف «البرنامج بيعمل حاجات لوحده»، ومش هيعرف يقولك إنه داس Enter لأن دي بالنسبة له خطوة تانية خالص.`,
+            how: R`نزول Enter بيبعت [[keydown]]، وبعده [[keypress]]، والرفع [[keyup]]. والمتصفح بيحوّل Enter على زرار لـ [[click]] وقت الـ [[keypress]]. والمهم: كل حدث منهم بيروح للعنصر اللي عليه الـ focus **في لحظته**. لو نقلت الـ focus جوه [[keydown]]، الـ [[keypress]] هيروح للعنصر الجديد.
+
+ولو سبت إيدك على الزرار، النظام بيبعت [[keydown]] تاني وتالت، ومعاهم [[e.repeat = true]].`,
+            when: R`أي كود بينقل الـ focus أو بيقفل نافذة أو بيبدّل شاشة جوه [[keydown]]: نوافذ، قوايم بحث، ألعاب، محررات.`,
+            mistakes: R`تحط [[setTimeout]] أو تتجاهل أول ضغطة بعد القفل: بتبلع ضغطة حقيقية، وبتقع مع اللي إيده تقيلة. تعيد كتابة Enter بإيدك على [[<button>]] وهو أصلًا بيفهمها. وتختبر بـ [[dispatchEvent]] وتطمّن.`
+          },
+          teach: R`## المشكلة
+
+~~~live 260 260 player.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مشغّل رسوم</title>
+<style>
+  body { margin: 0; padding: 14px; font: 16px system-ui; }
+  button { font: inherit; padding: 8px 16px; }
+  :focus-visible { outline: 3px solid #2563eb; }
+  #box { border: 1px solid #94a3b8; border-radius: 12px; padding: 12px; margin-top: 12px; max-width: 300px; }
+  #box button { display: block; width: 100%; margin-top: 6px; text-align: start; }
+</style>
+</head>
+<body>
+<button id="pick">افتح رسمة</button>
+<button id="play">شغّل</button>
+<p id="state">قطة نايمة: فريم 1، واقف</p>
+<div id="box" role="dialog" aria-label="اختار رسمة" hidden>
+  <button>قطة بتجري</button>
+  <button>كورة بتنط</button>
+</div>
+<script>
+let title = "قطة نايمة", frame = 1, timer = 0;
+const show = () => { state.textContent = $__bt$__{title}: فريم $__{frame}، $__{timer ? "شغال" : "واقف"}$__bt; play.textContent = timer ? "وقّف" : "شغّل"; };
+
+play.addEventListener("click", () => {
+  if (timer) { clearInterval(timer); timer = 0; } else timer = setInterval(() => { frame++; show(); }, 100);
+  show();
+});
+
+pick.addEventListener("click", () => { box.hidden = false; box.querySelector("button").focus(); });
+
+function choose(button) {
+  title = button.textContent; frame = 1;
+  box.hidden = true;
+  play.focus();
+  show();
+}
+box.addEventListener("click", (e) => { if (e.target.matches("button")) choose(e.target); });
+box.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") choose(e.target);
+});
+</script>
+</body>
+</html>
+~~~
+
+---
+
+## التضييق
+
+**١. ده تشغيل ولا رسم؟** رقم الفريم بيزيد: 1 وبعدها 4. يعني المشغّل اشتغل بجد، مش الشاشة بتترعش.
+
+**٢. مين يقدر يشغّله؟** مكان واحد في الكود: [[click]] على [[#play]]. يبقى السؤال «مين اللي داسه؟».
+
+**٣. سجّل كل حدث وراح لمين.** الصق ده في الـ Console قبل التجربة:
+
+~~~js log.js
+const log = [];
+for (const type of ["keydown", "keypress", "keyup", "click"]) {
+  addEventListener(type, (e) => log.push($__bt$__{type.padEnd(8)} على $__{(e.target.id || e.target.textContent.trim()).padEnd(10)} $__{e.key === " " ? "Space" : e.key ?? ""}$__{e.repeat ? " (تكرار)" : ""} detail=$__{e.detail}$__bt), true);
+}
+~~~
+
+الـ [[true]] في الآخر (capture) بتخلّي [[window]] يشوف الحدث **قبل** أي حد، حتى لو حد بعده عمل [[stopPropagation]]. وبعد التجربة اكتب [[log.join("\n")]]:
+
+~~~text Enter مرة واحدة وسريعة
+keydown  على قطة بتجري  Enter
+keypress على play       Enter
+click    على play
+keyup    على play       Enter
+~~~
+
+(شلنا آخر عمود [[detail]] من الناتج هنا. قيمته 0 في كل السطور، وده معناه «الـ click ده من الكيبورد»؛ من الماوس بيبقى 1.)
+
+السطرين الأولانيين فيهم الحكاية كلها: نفس الدوسة **نزلت** على «قطة بتجري» و**اتترجمت لـ click** على «شغّل». في النص [[choose()]] قفلت النافذة ونقلت الـ focus.
+
+**٤. ليه أحيانًا سليمة؟** سيب إيدك على Enter لحد ما يتكرر ٥ مرات: ٦ clicks على [[play]]. شغّل، وقّف، شغّل، وقّف... والرقم **زوجي**، فآخرتها واقف. يعني «سليمة» دي صدفة.
+
+---
+
+## التصليح الأول: سيب الزرار يشتغل لوحده
+
+[[<button>]] بيفهم Enter و Space من غيرك. الكود بتاع [[keydown]] ده كله زيادة. لو مسحته، [[click]] الطبيعي بييجي على «قطة بتجري» نفسها، والـ [[choose]] بتتنده مرة واحدة:
+
+~~~text بعد ما مسحنا الـ keydown handler
+keydown  على قطة بتجري  Enter
+keypress على قطة بتجري  Enter
+click    على قطة بتجري
+keyup    على play       Enter
+~~~
+
+الـ focus بينتقل بعد ما الـ click خلص. تمام. بس لو إيدك لسه نازلة:
+
+~~~text Enter ومتكرر ٥ مرات
+... → قطة بتجري: فريم 4، شغال        (٥ clicks على play)
+~~~
+
+التكرار بيكمّل على الزرار الجديد. ودي الحتة اللي [[preventDefault]] في [[choose]] كمان مش هتحلها، لأنها بتوقف أول [[keydown]] بس.
+
+## التصليح التاني: التكرار مش ضغطة
+
+~~~live 260 260 fixed.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مشغّل رسوم</title>
+<style>
+  body { margin: 0; padding: 14px; font: 16px system-ui; }
+  button { font: inherit; padding: 8px 16px; }
+  :focus-visible { outline: 3px solid #2563eb; }
+  #box { border: 1px solid #94a3b8; border-radius: 12px; padding: 12px; margin-top: 12px; max-width: 300px; }
+  #box button { display: block; width: 100%; margin-top: 6px; text-align: start; }
+</style>
+</head>
+<body>
+<button id="pick">افتح رسمة</button>
+<button id="play">شغّل</button>
+<p id="state">قطة نايمة: فريم 1، واقف</p>
+<div id="box" role="dialog" aria-label="اختار رسمة" hidden>
+  <button>قطة بتجري</button>
+  <button>كورة بتنط</button>
+</div>
+<script>
+let title = "قطة نايمة", frame = 1, timer = 0;
+const show = () => { state.textContent = $__bt$__{title}: فريم $__{frame}، $__{timer ? "شغال" : "واقف"}$__bt; play.textContent = timer ? "وقّف" : "شغّل"; };
+
+document.addEventListener("keydown", (e) => {
+  if (e.repeat && e.key === "Enter" && e.target.closest("button")) e.preventDefault();
+});
+
+play.addEventListener("click", () => {
+  if (timer) { clearInterval(timer); timer = 0; } else timer = setInterval(() => { frame++; show(); }, 100);
+  show();
+});
+
+pick.addEventListener("click", () => { box.hidden = false; box.querySelector("button").focus(); });
+
+function choose(button) {
+  title = button.textContent; frame = 1;
+  box.hidden = true;
+  play.focus();
+  show();
+}
+box.addEventListener("click", (e) => { if (e.target.matches("button")) choose(e.target); });
+</script>
+</body>
+</html>
+~~~
+
+- **[[e.repeat]]:** «ده نفس النزول الأولاني لسه شغال». مفيش زرار «شغّل» المفروض يتداس عشر مرات في الثانية.
+- **[[preventDefault]]** على [[keydown]] بتمنع الـ [[keypress]]، فمفيش [[click]].
+- **[[e.key === "Enter"]] بس:** الـ Space بيعمل [[click]] وقت الرفع أصلًا، فالتكرار مبيأذيش: سبنا إيدنا عليها ٤ تكرارات، والمشغّل اشتغل مرة واحدة.
+- **على [[document]]** عشان القاعدة تبقى لكل الزراير، مش زرار واحد افتكرناه. لو عندك زرار «+» المفروض يكمّل عد وانت سايب إيدك، استثنيه باسمه.
+
+---
+
+## البدايل، متجرّبة
+
+بـ Playwright، ضغطة حقيقية على Chrome، من غير تكرار وبـ ٤ و ٥:
+
+~~~js keys.mjs
+import { chromium } from "playwright-core";
+import { pathToFileURL } from "node:url";
+
+const browser = await chromium.launch({ channel: "chrome" });
+let failed = 0;
+for (const file of process.argv.slice(2)) {
+  for (const repeats of [0, 4, 5]) {
+    const page = await browser.newPage();
+    await page.goto(pathToFileURL(file).href);
+    await page.click("#pick");
+    await page.keyboard.down("Enter");
+    for (let i = 0; i < repeats; i++) await page.keyboard.down("Enter"); // نفس الزرار تاني من غير رفع = تكرار
+    await page.keyboard.up("Enter");
+    await page.waitForTimeout(350);
+    const text = await page.textContent("#state");
+    const ok = text === "قطة بتجري: فريم 1، واقف";
+    if (!ok) failed++;
+    console.log(ok ? "PASS" : "FAIL", file, "تكرار " + repeats, "→", text);
+    await page.close();
+  }
+}
+await browser.close();
+process.exitCode = failed ? 1 : 0;
+~~~
+
+~~~text node keys.mjs player.html prevent.html nokey.html fixed.html
+FAIL player.html تكرار 0 → قطة بتجري: فريم 4، شغال
+FAIL player.html تكرار 4 → قطة بتجري: فريم 4، شغال
+PASS player.html تكرار 5 → قطة بتجري: فريم 1، واقف
+PASS prevent.html تكرار 0 → قطة بتجري: فريم 1، واقف
+PASS prevent.html تكرار 4 → قطة بتجري: فريم 1، واقف
+FAIL prevent.html تكرار 5 → قطة بتجري: فريم 4، شغال
+PASS nokey.html تكرار 0 → قطة بتجري: فريم 1، واقف
+PASS nokey.html تكرار 4 → قطة بتجري: فريم 1، واقف
+FAIL nokey.html تكرار 5 → قطة بتجري: فريم 4، شغال
+PASS fixed.html تكرار 0 → قطة بتجري: فريم 1، واقف
+PASS fixed.html تكرار 4 → قطة بتجري: فريم 1، واقف
+PASS fixed.html تكرار 5 → قطة بتجري: فريم 1، واقف
+~~~
+
+| الصفحة | فيها إيه |
+|---|---|
+| [[player.html]] | الأصلية |
+| [[prevent.html]] | الأصلية و [[e.preventDefault()]] قبل [[choose]] |
+| [[nokey.html]] | من غير [[keydown]] خالص |
+| [[fixed.html]] | من غيره، ومعاها قاعدة التكرار |
+
+بص على صف «تكرار 5» في الأصلية: **PASS**. لو كنت كتبت الاختبار بـ ٥ بس، كنت هتقول إن الصفحة البايظة سليمة. عشان كده فيه رقم زوجي ورقم فردي.
+
+وجرّبنا [[setTimeout(() => play.focus(), 0)]]: بتعدّي في الدوسة السريعة وبتقع مع التكرار. والأسوأ «تجاهل أول Enter بعد القفل»: لو العميل داس Enter **بجد** بعدها، ضغطته هتضيع.
+
+---
+
+## ليه الاختبار العادي مش هيمسكها
+
+ناس كتير بتختبر الكيبورد كده:
+
+~~~js
+button.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+~~~
+
+شغّلناها على الصفحة **البايظة**: [[قطة بتجري: فريم 1، واقف]]. نجحت! لأن الحدث اللي بتعمله بإيدك [[isTrusted: false]]، والمتصفح مبيحوّلوش لـ [[keypress]] ولا [[click]]. [[page.keyboard]] في Playwright بتبعت الضغطة من تحت خالص، زي الكيبورد الحقيقي.
+
+> نفس العيلة موجودة برّه الويب: مكتبات نوافذ الديسكتوب بتبعت لبرنامجك «ضغطة مزيّفة» لكل زرار لسه نازل لما الشباك يرجعله الـ focus بعد نافذة اختيار ملف. نفس السؤال ونفس العلاج: ده نزول جديد، ولا نزول قديم لسه مترفعش؟
+
+## الخلاصة
+
+| اللي ميتلخبطش | |
+|---|---|
+| Enter على زرار | [[click]] وقت النزول، وبيتكرر |
+| Space على زرار | [[click]] وقت الرفع، ومرة واحدة |
+| الحدث بيروح لمين | اللي عليه الـ focus **في لحظته** |
+| نقلت الـ focus في [[keydown]] | باقي الدوسة رايحة للعنصر الجديد |
+| [[e.repeat]] | نزول قديم، مش نية جديدة |`,
+          lines: [
+            R`بنسمع على الصفحة كلها، قبل ما المتصفح يعمل الـ click.`,
+            R`تلات شروط: نزول متكرر، والزرار Enter، والعنصر [[<button>]] أو جوه واحد. ساعتها امنع الـ click.`,
+            R`قفلة.`,
+          ],
+          sol: R`دوسة سريعة: الفريم بيجري لوحده. وانت سايب إيدك: بيشتغل ويقف بسرعة، وآخرتها على مزاج عدد التكرارات. بالماوس: سليم دايمًا، لأن مفيش ضغطة كيبورد تتقسم.
+
+كله اتجرّب في Chrome 159 بضغطات حقيقية (playwright-core 1.66). Firefox و Safari متجرّبوش هنا. وبعد نافذة ملفات النظام ([[<input type="file">]]) متجرّبتش كمان: النافذة دي برّه المتصفح والسكربت مبيوصلهاش، فجرّبها بإيدك.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** زميلك غيّر الشرط في الصفحة الأصلية من [["Enter"]] لـ [[" "]] (‏Space). دوسة Space واحدة على «قطة بتجري» هتشغّل الرسمة؟ اكتب الأحداث الأربعة ورايحة لمين قبل ما تجرّب.`, done: R`عارف ليه Space سليم و Enter لأ، مع إن الكود واحد.`, sol: R`لأ، الرسمة واقفة:
+
+~~~text
+keydown  على قطة بتجري  Space
+keypress على play       Space
+keyup    على play       Space
+~~~
+
+مفيش [[click]] خالص. الـ Space بيدوس الزرار وقت **الرفع**، وبشرط إن النزول كان على نفس الزرار. هنا النزول كان على «قطة بتجري» والرفع على «شغّل»، فـ Chrome محسبهاش.
+
+الغلط الشائع إنك تستنتج «يبقى استعمل Space وخلاص». العميل هو اللي بيختار الزرار، ومعظم الناس بتدوس Enter على القوايم.` },
+            { lvl: 'تطبيق', t: R`**الـ focus يرجع للزرار الصح:** النافذة المفروض ترجّع الـ focus للزرار اللي **فتحها** ([[#pick]]) مش لـ «شغّل» (كده قارئ الشاشة ميتوهش). غيّرها في [[nokey.html]] (الأصلية من غير [[keydown]]) وسيب إيدك على Enter. إيه اللي حصل؟ وهل قاعدة التكرار بتحله؟`, done: R`من غير القاعدة النافذة مفتوحة تاني، وبيها مقفولة.`, sol: R`~~~js
+pick.focus();   // بدل play.focus() جوه choose()
+~~~
+
+~~~text النافذة مقفولة؟ بعد دوسة سريعة، وبعد ٥ تكرارات
+من غير قاعدة التكرار     true    false
+بقاعدة التكرار           true    true
+~~~
+
+كل تكرار بيدوس [[#pick]]، فالنافذة بتفتح، والـ focus يدخل أول اختيار، والتكرار اللي بعده يختاره، فتقفل، وهكذا. نفس السبب بشكل تاني.
+
+عشان كده القاعدة اتحطت على [[document]]: السبب «ضغطة قديمة وصلت زرار جديد»، وأي زرار ممكن يبقى الجديد.` },
+            { lvl: 'تطبيق', t: R`**اللي بيفضل ماسك:** نفس الفكرة في السحب. الدالة دي بتفرّق بين نقرة وسحبة وقت الرفع. بعد نقرة عادية، البلوك بيفضل ماشي ورا الماوس. لاقي السطر وصلّحه.
+
+~~~js
+up() {
+  if (Math.abs(s.moved) < 4) return "نقرة";
+  s.saved++;
+  s.dragging = false;
+  s.captured = false;
+  return "سحبة";
+}
+~~~`, done: R`بعد نقرة: [[dragging]] بـ [[false]]، وحركة الماوس بعدها مبتزوّدش [[moved]].`, sol: R`الـ [[return]] بدري بينط **التنضيف**. الفرع بتاع النقرة خرج و [[dragging]] لسه [[true]].
+
+~~~js drag.mjs
+// سحب بلوك على خط زمن. كل خطوة لازم تبدأ من حالة نضيفة
+export function makeDrag() {
+  const s = { dragging: false, moved: 0, captured: false, saved: 0 };
+  return {
+    s,
+    down() { s.dragging = true; s.captured = true; s.moved = 0; },
+    move(px) { if (s.dragging) s.moved += px; },
+    upOld() {
+      if (Math.abs(s.moved) < 4) return "نقرة";
+      s.saved++;
+      s.dragging = false; s.captured = false;
+      return "سحبة";
+    },
+    up() {
+      const click = Math.abs(s.moved) < 4;
+      if (!click) s.saved++;
+      s.dragging = false; s.captured = false;
+      return click ? "نقرة" : "سحبة";
+    },
+  };
+}
+
+for (const up of ["upOld", "up"]) {
+  const d = makeDrag();
+  d.down(); d.move(2);
+  const kind = d[up]();
+  d.move(120);
+  console.log(up.padEnd(6), kind, "| بعد الرفع اتحرك", d.s.moved, "| ماسك لسه:", d.s.dragging);
+}
+~~~
+
+~~~text node drag.mjs
+upOld  نقرة | بعد الرفع اتحرك 122 | ماسك لسه: true
+up     نقرة | بعد الرفع اتحرك 2 | ماسك لسه: false
+~~~
+
+القاعدة: قرّر الأول ([[const click = …]])، ونضّف في مكان واحد كل الطرق بتعدّي عليه، وبعدين ارجع. ولو الدالة ممكن ترمي error في النص، التنضيف مكانه [[finally]].` },
+            { lvl: 'تحدي', t: R`**خلّي الاختبار يقع:** شغّل [[keys.mjs]] عندك على صفحتك إنت (أي صفحة فيها نافذة بتقفل بـ Enter). محتاج [[npm i playwright-core]] و Chrome متسطّب. وقبل ما تصلّح أي حاجة، أثبت إن الاختبار بيقع.`, done: R`شفت [[FAIL]] و exit code 1 على النسخة القديمة، و [[PASS]] على كل السطور بعد التصليح.`, sol: R`~~~bash
+mkdir keys && cd keys
+npm init -y
+npm i playwright-core
+node keys.mjs player.html fixed.html
+~~~
+
+الملف هو نفس [[keys.mjs]] اللي في الشرح. اللي هتغيّره لصفحتك: الزرار اللي بيفتح ([[#pick]])، والنص المتوقع.
+
+- **[[channel: "chrome"]]** بيستعمل Chrome اللي عندك، فمفيش تنزيل متصفح تاني.
+- **[[keyboard.down]] مرتين من غير [[up]]** = زرار متساب نازل. Playwright بيبعت التانية بـ [[repeat: true]] لوحده.
+- **[[waitForTimeout(350)]]** مبررة هنا: بنثبت إن **مفيش** حاجة حصلت، فلازم ندّيها وقت تحصل. الفريم بيتغير كل 100ms.
+
+والغلط الشائع: تصلّح الأول وبعدين تكتب الاختبار، فيطلع أخضر من أول مرة ومتعرفش بيمسك حاجة ولا لأ.` },
+          ],
+          ref: [
+            { t: "UI Events: Keyboard event order", url: "https://www.w3.org/TR/uievents/#events-keyboard-event-order" },
+            { t: "MDN: KeyboardEvent.repeat", url: "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/repeat" },
+            { t: "MDN: Event.isTrusted", url: "https://developer.mozilla.org/en-US/docs/Web/API/Event/isTrusted" },
+            { t: "WAI-ARIA APG: Dialog (Modal) Pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/" },
+            { t: "Playwright: Keyboard", url: "https://playwright.dev/docs/api/class-keyboard" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`// سحب بلوك على خط زمن. كل خطوة لازم تبدأ من حالة نضيفة
+export function makeDrag() {
+  const s = { dragging: false, moved: 0, captured: false, saved: 0 };
+  return {
+    s,
+    down() { s.dragging = true; s.captured = true; s.moved = 0; },
+    move(px) { if (s.dragging) s.moved += px; },
+    upOld() {
+      if (Math.abs(s.moved) < 4) return "نقرة";
+      s.saved++;
+      s.dragging = false; s.captured = false;
+      return "سحبة";
+    },
+    up() {
+      const click = Math.abs(s.moved) < 4;
+      if (!click) s.saved++;
+      s.dragging = false; s.captured = false;
+      return click ? "نقرة" : "سحبة";
+    },
+  };
+}
+
+for (const up of ["upOld", "up"]) {
+  const d = makeDrag();
+  d.down(); d.move(2);
+  const kind = d[up]();
+  d.move(120);
+  console.log(up.padEnd(6), kind, "| بعد الرفع اتحرك", d.s.moved, "| ماسك لسه:", d.s.dragging);
+}`, expect: ["upOld  نقرة | بعد الرفع اتحرك 122 | ماسك لسه: true", "up     نقرة | بعد الرفع اتحرك 2 | ماسك لسه: false"] },
+          ],
+        },
+        {
+          cmd: "Ctrl+S واقف على الكيبورد العربي",
+          title: R`الاختصار شغال على الإنجليزي وواقف على العربي: e.key ولا e.code؟ وإزاي العميل يغيّره`,
+          pre: [{ to: "js/addEventListener", why: R`[[keydown]] و [[preventDefault]]` }, "js/Enter قفل النافذة وشغّل الفيديو"],
+          learn: R`تكتب اختصار بيشتغل على العربي والإنجليزي والألماني، ومبيشتغلش وانت بتكتب، وتخلّي العميل يغيّره من غير ما تلمس كود الأوامر.`,
+          out: R`ست كيبوردات وحالات في جدول: [[e.key]] لوحدها بتقع في ٣، و [[e.code]] لوحدها في ٢، والاتنين مع بعض صفر.`,
+          desc: R`محرر ملاحظات صغير، والحفظ بـ Ctrl+S. عميلة بعتت: «الحفظ مبيشتغلش». على جهازك شغال. سألتها: بتكتب بإيه؟ «عربي».
+
+الكود بيقول [[e.key === "s"]]، ونفس الزرار على الكيبورد العربي بيقول «س». وفي الحالة دي المتصفح بيفتح نافذة «حفظ الصفحة» بتاعته، فالموضوع شكله أغرب.`,
+          example: R`function letterOf(e) {
+  if (/^[a-z0-9]$/i.test(e.key)) return e.key.toLowerCase();
+  const place = /^(?:Key|Digit)([A-Z0-9])$/.exec(e.code ?? "");
+  return place ? place[1].toLowerCase() : e.key;
+}`,
+          try: R`افتح المحرر اللي تحت، ودوس Ctrl+S على الإنجليزي وبعدين بدّل للعربي (Alt+Shift أو Win+Space على ويندوز) ودوسها تاني. بص على [[key]] و [[code]]: مين اللي اتغيّر؟`,
+          deep: {
+            why: R`اللي بيكتب عربي مش هيبدّل الكيبورد عشان يحفظ. ومفيش error يقولك: الشرط [[e.key === "s"]] طلع [[false]] وخلاص.`,
+            how: R`الحدث فيه معلومتين مختلفتين. [[e.key]]: **الحرف** اللي الكيبورد هيكتبه، وبيتغيّر مع اللغة. و [[e.code]]: **مكان** الزرار على كيبورد أمريكي، ومبيتغيّرش أبدًا.
+
+المكان لوحده مش حل كمان: الكيبورد الألماني مبدّل Z و Y، فـ [[KeyZ]] عنده مكتوب عليه Y. فالقاعدة: لو الحرف لاتيني صدّقه، ولو لأ خد المكان.`,
+            when: R`أي اختصار فيه حرف. الأسهم و Enter و Escape و [[F2]] ليهم نفس [[e.key]] في كل اللغات. وفي الألعاب (WASD) استعمل [[e.code]] لوحدها: هناك المكان هو المهم مش الحرف.`,
+            mistakes: R`[[e.key === "s"]] من غير [[toLowerCase()]]: بتقع مع Caps Lock. حرف لوحده كاختصار من غير ما تسأل «هو بيكتب؟». تنسى [[metaKey]] على الماك. و [[e.keyCode]] القديمة: متشالة من المواصفة ومتستعملش في كود جديد.`
+          },
+          teach: R`## المحرر
+
+~~~live 190 210 editor.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محرر صغير</title>
+<style>
+  body { margin: 0; padding: 14px; font: 16px system-ui; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; }
+  code { background: #f1f5f9; padding: 2px 6px; }
+</style>
+</head>
+<body>
+<textarea id="note" rows="2">اكتب هنا</textarea>
+<p>آخر ضغطة: <code id="seen">لسه</code></p>
+<p id="state">محفوظ: 0، تشغيل: 0</p>
+<script>
+let saves = 0, plays = 0;
+function letterOf(e) {
+  if (/^[a-z0-9]$/i.test(e.key)) return e.key.toLowerCase();
+  const place = /^(?:Key|Digit)([A-Z0-9])$/.exec(e.code ?? "");
+  return place ? place[1].toLowerCase() : e.key;
+}
+const typing = (el) => el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+document.addEventListener("keydown", (e) => {
+  const mod = e.ctrlKey || e.metaKey, letter = letterOf(e);
+  seen.textContent = $__btkey=$__{e.key} code=$__{e.code} → $__{mod ? "mod+" : ""}$__{letter}$__bt;
+  if (e.isComposing || e.repeat || e.getModifierState("AltGraph")) return;
+  if (mod && letter === "s") { e.preventDefault(); saves++; }
+  else if (!mod && !e.altKey && letter === "p" && !typing(e.target)) plays++;
+  state.textContent = $__btمحفوظ: $__{saves}، تشغيل: $__{plays}$__bt;
+});
+</script>
+</body>
+</html>
+~~~
+
+جرّبناه بأربع ضغطات، والسطر الأخير حالة المحرر بعد كل واحدة:
+
+~~~text
+Ctrl+S إنجليزي        key=s code=KeyS → mod+s   محفوظ: 1، تشغيل: 0
+Ctrl+S عربي           key=س code=KeyS → mod+s   محفوظ: 2، تشغيل: 0
+P عربي جوه الخانة     key=ح code=KeyP → p       محفوظ: 2، تشغيل: 0
+P عربي برّه الخانة     key=ح code=KeyP → p       محفوظ: 2، تشغيل: 1
+~~~
+
+---
+
+## ليه مش واحدة منهم بس
+
+~~~js keys.mjs
+// الحرف اللي على الزرار: لو الكيبورد بيكتب لاتيني صدّقه، ولو لأ (عربي، روسي…) خد مكان الزرار
+export function letterOf(e) {
+  if (/^[a-z0-9]$/i.test(e.key)) return e.key.toLowerCase();
+  const place = /^(?:Key|Digit)([A-Z0-9])$/.exec(e.code ?? "");
+  return place ? place[1].toLowerCase() : e.key;
+}
+
+export function chordOf(e) {
+  const parts = [];
+  if (e.ctrlKey || e.metaKey) parts.push("mod");
+  if (e.altKey) parts.push("alt");
+  if (e.shiftKey) parts.push("shift");
+  parts.push(letterOf(e));
+  return parts.join("+");
+}
+~~~
+
+~~~js boards.mjs
+import { chordOf } from "./keys.mjs";
+const events = [
+  ["إنجليزي، زرار S", { key: "s", code: "KeyS" }],
+  ["إنجليزي وCaps Lock", { key: "S", code: "KeyS" }],
+  ["عربي، نفس الزرار", { key: "س", code: "KeyS" }],
+  ["ألماني، زرار Z", { key: "z", code: "KeyY" }],
+  ["ألماني، زرار Y", { key: "y", code: "KeyZ" }],
+  ["عربي، زرار Z", { key: "ئ", code: "KeyZ" }],
+];
+console.log("e.key بس | e.code بس | الاتنين");
+for (const [name, e] of events) {
+  const byCode = "mod+" + e.code.slice(3).toLowerCase();
+  console.log(["mod+" + e.key, byCode, chordOf({ ...e, ctrlKey: true })].join(" | "), " ", name);
+}
+~~~
+
+~~~text node boards.mjs
+e.key بس | e.code بس | الاتنين
+mod+s | mod+s | mod+s   إنجليزي، زرار S
+mod+S | mod+s | mod+s   إنجليزي وCaps Lock
+mod+س | mod+s | mod+s   عربي، نفس الزرار
+mod+z | mod+y | mod+z   ألماني، زرار Z
+mod+y | mod+z | mod+y   ألماني، زرار Y
+mod+ئ | mod+z | mod+z   عربي، زرار Z
+~~~
+
+- **العمود الأول** ([[e.key]]) بيقع في التالت والتاني والأخير.
+- **العمود التاني** ([[e.code]]) بيقع في الألماني: واحد داس Ctrl+Z عشان يتراجع، والبرنامج شافها Ctrl+Y وعمل **إعادة**.
+- **التالت** ماشي مع اللي مكتوب على الزرار في كل صف.
+
+فك [[letterOf]]:
+
+- [[/^[a-z0-9]$/i]]: حرف لاتيني **واحد** أو رقم. فـ [["Enter"]] و [["ArrowUp"]] مبيعدّوش من هنا.
+- [[/^(?:Key|Digit)([A-Z0-9])$/]]: أسامي الأماكن [["KeyS"]] و [["Digit1"]]. القوس التاني بيمسك [["S"]]، و [[?:]] معناها «القوس ده للتجميع بس».
+- [[: e.key]]: أي زرار تاني (Enter، F2، «/») يرجع زي ما هو.
+
+و [[chordOf]] بتركّب نص واحد بترتيب ثابت: [["mod+shift+s"]]. [[mod]] = ‏Ctrl على ويندوز و Cmd على الماك. الترتيب الثابت بيخلّي المقارنة [[===]] بس.
+
+---
+
+## إمتى الاختصار ميشتغلش
+
+السطر ده في المحرر بيرجع قبل أي أمر:
+
+~~~js
+if (e.isComposing || e.repeat || e.getModifierState("AltGraph")) return;
+~~~
+
+| الشرط | ليه |
+|---|---|
+| [[isComposing]] | الكيبورد لسه بيركّب حرف (ياباني، صيني، وبعض كيبوردات الموبايل). الضغطة دي بتاعته |
+| [[repeat]] | إيده نازلة على الزرار. حفظة واحدة كفاية |
+| [[AltGraph]] | ‏AltGr على ويندوز بتيجي كأنها Ctrl و Alt مع بعض، والناس بتكتب بيها [[@]] و [[€]] |
+| [[!typing(e.target)]] | للاختصارات اللي حرف لوحده. «ح» جوه الخانة حرف، مش أمر تشغيل |
+
+و [[preventDefault()]] مع Ctrl+S ضروري عشان نافذة حفظ المتصفح. بس فيه اختصارات المتصفح مبيسيبهاش ليك، زي Ctrl+T و Ctrl+W و Ctrl+N في تبويب عادي. متبنيش عليها.
+
+---
+
+## العميل عايز يغيّر الاختصار
+
+لو عندك اختصار **حرف لوحده**، معيار WCAG ‏(2.1.4) بيطلب واحدة من تلاتة: يتقفل، أو يتغيّر، أو يشتغل والـ focus على مكانه بس. اللي بيشغّل الجهاز بصوته كلامه بيتحوّل حروف، فممكن جملة واحدة تشغّل خمس أوامر.
+
+عندك أوامر كتير، كل واحد مكتوب فيه اختصاره بإيده: [[if (chord === "mod+s") save()]]. مش هتفتحهم كلهم. حط **طبقة ترجمة واحدة** قدامهم: تاخد الضغطة، وترجّع الاختصار الأصلي للأمر. الأوامر مش هتعرف إن فيه حاجة اتغيّرت.
+
+~~~js remap.mjs
+export const DEFAULTS = { save: "mod+s", undo: "mod+z", redo: "mod+y", find: "mod+f", play: "p" };
+
+// اللي بيتحفظ عند المستخدم هو الفرق عن الأصل بس
+export function diff(current) {
+  return Object.fromEntries(Object.entries(current).filter(([id, chord]) => chord !== DEFAULTS[id]));
+}
+
+export function conflicts(overrides) {
+  const byChord = new Map();
+  for (const [id, chord] of Object.entries({ ...DEFAULTS, ...overrides })) byChord.set(chord, [...(byChord.get(chord) ?? []), id]);
+  return [...byChord].filter(([, ids]) => ids.length > 1).map(([chord, ids]) => $__bt$__{chord}: $__{ids.join(" و ")}$__bt);
+}
+
+// الضغطة تتحوّل للاختصار الأصلي قبل ما أي أمر يشوفها. null = الضغطة دي مبقاش ليها أمر
+export function translate(chord, overrides) {
+  const now = { ...DEFAULTS, ...overrides };
+  const id = Object.keys(DEFAULTS).find((k) => now[k] === chord);
+  if (id) return DEFAULTS[id];
+  return Object.values(DEFAULTS).includes(chord) ? null : chord;
+}
+~~~
+
+تلات حالات مش واحدة:
+
+1. الضغطة هي الاختصار **الجديد** لأمر: رجّع الأصلي بتاعه.
+2. الضغطة اختصار أصلي لأمر **اتنقل**: [[null]]. من غير الحالة دي الاختصار القديم والجديد هيشتغلوا مع بعض، والعميل نقله عشان يفضّي القديم.
+3. أي حاجة تانية: عدّيها زي ما هي، عشان الكتابة العادية متقفش.
+
+~~~js remap.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DEFAULTS, translate, diff, conflicts } from "./remap.mjs";
+
+test("a new shortcut reaches the command under its old name", () => assert.equal(translate("alt+s", { save: "alt+s" }), "mod+s"));
+test("the old shortcut goes quiet", () => assert.equal(translate("mod+s", { save: "alt+s" }), null));
+test("a key nobody owns passes through", () => assert.equal(translate("q", { save: "alt+s" }), "q"));
+test("two commands can swap", () => {
+  const swap = { undo: "mod+y", redo: "mod+z" };
+  assert.equal(translate("mod+z", swap), "mod+y");
+  assert.equal(translate("mod+y", swap), "mod+z");
+});
+test("only the difference is saved", () => assert.deepEqual(diff({ ...DEFAULTS, save: "alt+s" }), { save: "alt+s" }));
+test("a clash is reported, not guessed", () => assert.deepEqual(conflicts({ save: "mod+f" }), ["mod+f: save و find"]));
+test("a command that no longer exists in saved settings does no harm", () => assert.equal(translate("mod+k", { gone: "mod+k" }), "mod+k"));
+~~~
+
+~~~text node --test remap.test.mjs
+✔ a new shortcut reaches the command under its old name
+✔ the old shortcut goes quiet
+✔ a key nobody owns passes through
+✔ two commands can swap
+✔ only the difference is saved
+✔ a clash is reported, not guessed
+✔ a command that no longer exists in saved settings does no harm
+~~~
+
+- **التبديل** (undo مكان redo) هو الاختبار اللي بيكسر الحلول السريعة. لو كتبتها «بدّل الضغطة مرتين ورا بعض» هترجع لنفس المكان.
+- **بنحفظ الفرق بس** ([[diff]]). لو حفظت القايمة كاملة، وبعد شهر الإصدار الجديد غيّر اختصار [[find]]، العميل ده هيفضل على القديم ومحدش هيعرف ليه.
+- **آخر اختبار جه من غلطة:** أول نسخة كانت بتدوّر في الإعدادات المحفوظة نفسها، وأمر اتشال من البرنامج كان بيرجّع [[undefined]] ويبلع ضغطة سليمة. دلوقتي بندوّر في الأوامر الموجودة.
+
+## الخلاصة
+
+| اللي ميتلخبطش | |
+|---|---|
+| [[e.key]] | الحرف، بيتغيّر مع اللغة |
+| [[e.code]] | المكان، ثابت |
+| اختصار فيه حرف | [[key]] لو لاتيني، وإلا [[code]] |
+| لعبة WASD | [[code]] |
+| تغيير الاختصارات | طبقة قبل الأوامر، وبتحفظ الفرق |`,
+          lines: [
+            R`بتاخد حدث الكيبورد وترجّع حرف واحد نقارن بيه.`,
+            R`الكيبورد كتب لاتيني أو رقم: صدّقه، وبحروف صغيرة عشان Caps Lock.`,
+            R`غير كده بص على مكان الزرار. [[?? ""]] عشان بعض كيبوردات الموبايل مبتبعتش [[code]].`,
+            R`لو المكان حرف أو رقم رجّعه، ولو لأ (Enter، أسهم) رجّع [[key]] زي ما هي.`,
+            R`قفلة.`,
+          ],
+          sol: R`[[key]] هي اللي اتغيّرت (من [[s]] لـ [[س]])، و [[code]] فضلت [[KeyS]].
+
+السطور الأربعة اللي في الشرح اتبعتت لـ Chrome 159 بأدوات المطوّر (DevTools Protocol) بنفس قيم [[key]] و [[code]] بتاعت الكيبورد العربي والألماني في ويندوز، مش من كيبورد ألماني حقيقي. والدوال اتجرّبت في Node 24.`,
+          check: {
+            lang: "js",
+            starter: R`// e فيها: key و code و ctrlKey و metaKey و altKey و shiftKey
+// رجّع نص زي "mod+shift+s" (mod = Ctrl أو Cmd)، بالترتيب ده: mod ثم alt ثم shift ثم الحرف
+function chordOf(e) {
+  return (e.ctrlKey ? "mod+" : "") + e.key;
+}`,
+            tests: R`test("Ctrl+S إنجليزي", () => expect(chordOf({ key: "s", code: "KeyS", ctrlKey: true })).toBe("mod+s"));
+test("Caps Lock شغال", () => expect(chordOf({ key: "S", code: "KeyS", ctrlKey: true })).toBe("mod+s"));
+test("نفس الزرار على العربي", () => expect(chordOf({ key: "س", code: "KeyS", ctrlKey: true })).toBe("mod+s"));
+test("Cmd على الماك", () => expect(chordOf({ key: "s", code: "KeyS", metaKey: true })).toBe("mod+s"));
+test("ألماني: الزرار المكتوب عليه Z مكانه KeyY", () => expect(chordOf({ key: "z", code: "KeyY", ctrlKey: true })).toBe("mod+z"));
+test("ترتيب ثابت", () => expect(chordOf({ key: "K", code: "KeyK", shiftKey: true, altKey: true, ctrlKey: true })).toBe("mod+alt+shift+k"));
+test("Enter زي ما هو", () => expect(chordOf({ key: "Enter", code: "Enter" })).toBe("Enter"));
+test("مفيش code خالص", () => expect(chordOf({ key: "س", ctrlKey: true })).toBe("mod+س"));`,
+            solution: R`function chordOf(e) {
+  const latin = /^[a-z0-9]$/i.test(e.key);
+  const place = /^(?:Key|Digit)([A-Z0-9])$/.exec(e.code ?? "");
+  const letter = latin ? e.key.toLowerCase() : place ? place[1].toLowerCase() : e.key;
+  return [(e.ctrlKey || e.metaKey) && "mod", e.altKey && "alt", e.shiftKey && "shift", letter].filter(Boolean).join("+");
+}`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** زميلك صلّح مشكلة العربي بـ [[e.ctrlKey && e.code === "KeyZ"]] للتراجع و [[e.code === "KeyY"]] للإعادة. عميل ألماني كتب فقرة وداس على الزرار المكتوب عليه Z. إيه اللي هيحصل للفقرة؟`, done: R`عارف مين من الأمرين اتنفّذ، وليه.`, sol: R`اتنفّذت **الإعادة**. الزرار المكتوب عليه Z عند الألماني واقف في المكان اللي اسمه [[KeyY]] (الصف الرابع في جدول [[boards.mjs]]). مفيش حاجة تتعاد، فمفيش حاجة حصلت، والعميل شايف إن «التراجع مش شغال».
+
+والعكس أسوأ: يدوس Y عشان يعيد، فيتراجع عن حاجة كمان.
+
+[[e.code]] صح لما **المكان** هو المقصود: حركة لاعب، أو نوتات بيانو على الكيبورد.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** بحث بيفتح بحرف [["/"]] ومساعدة بحرف [["h"]]. العملاء بيقولوا: «وأنا بكتب اسمي في الخانة، نافذة المساعدة بتفتح»، و «على العربي ولا واحد شغال». صلّح الاتنين، ومن غير ما تكسر «/» للي بيكتب إنجليزي.
+
+~~~js
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/") openSearch();
+  if (e.key === "h") openHelp();
+});
+~~~`, done: R`«h» و «ا» برّه الخانة بيفتحوا المساعدة، وجوه الخانة بيتكتبوا عادي. و «/» شغالة على الاتنين.`, sol: R`~~~js
+const typing = (el) => el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+
+document.addEventListener("keydown", (e) => {
+  if (typing(e.target) || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "/" || e.code === "Slash") { e.preventDefault(); openSearch(); }
+  else if (letterOf(e) === "h") openHelp();
+});
+~~~
+
+- **[[typing]] في الأول:** حرف لوحده جوه خانة = كتابة، دايمًا.
+- **شرط الـ modifiers:** من غيره Ctrl+H (سجل المتصفح) هتفتح المساعدة كمان.
+- **«/» علامة مش حرف،** و [[letterOf]] بترجّعها زي ما الكيبورد كتبها. على العربي نفس الزرار بيكتب حاجة تانية، فضفنا المكان [[Slash]] جنبها. ومخدناش المكان لوحده، لأن على كيبوردات تانية «/» بتتكتب بزرار تاني خالص.
+- **[[preventDefault]] للبحث** عشان الـ «/» متتكتبش جوه الخانة اللي هتاخد الـ focus.
+
+الغلط الشائع إنك تحط الـ listener على الـ [[body]] وتقول «الخانة ليها listener لوحدها». الحدث بيطلع لفوق (bubbling) وبيوصل للـ [[body]] برضه.` },
+            { lvl: 'تحدي', t: R`**ابني:** شاشة «غيّر الاختصار»: تدوس على الاختصار، فيستنى، تضغط الجديد، فيتسجّل. لازم: Esc يلغي، وحرف لوحده يترفض، واختصار بتاع أمر تاني يترفض **باسم الأمر**، والمحفوظ يبقى الفرق بس.`, done: R`تمن خطوات زي اللي في الناتج، وآخرها المحفوظ بيرجع [[{}]] لما ترجّع كل حاجة لأصلها.`, sol: R`~~~live 220 220 settings.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إعدادات الاختصارات</title>
+<style>
+  body { margin: 0; padding: 14px; font: 16px system-ui; }
+  .line { display: flex; justify-content: space-between; align-items: center; max-width: 320px; margin-bottom: 8px; }
+  button { font: inherit; min-width: 120px; padding: 6px; }
+  [aria-pressed="true"] { background: #fef3c7; }
+</style>
+</head>
+<body>
+<div id="list"></div>
+<p id="msg" role="status">دوس على اختصار، وبعدين اضغط الجديد. Esc = إلغاء.</p>
+<script>
+const DEFAULTS = { save: "mod+s", undo: "mod+z", find: "mod+f" };
+const LABELS = { save: "حفظ", undo: "تراجع", find: "بحث" };
+let saved = {}, recording = null;
+
+function letterOf(e) {
+  if (/^[a-z0-9]$/i.test(e.key)) return e.key.toLowerCase();
+  const place = /^(?:Key|Digit)([A-Z0-9])$/.exec(e.code ?? "");
+  return place ? place[1].toLowerCase() : e.key;
+}
+function chordOf(e) {
+  return [(e.ctrlKey || e.metaKey) && "mod", e.altKey && "alt", e.shiftKey && "shift", letterOf(e)].filter(Boolean).join("+");
+}
+const now = () => ({ ...DEFAULTS, ...saved });
+
+function draw() {
+  list.replaceChildren(...Object.keys(DEFAULTS).map((id) => {
+    const line = document.createElement("div"), button = document.createElement("button");
+    line.className = "line";
+    button.id = id;
+    button.dir = "ltr";
+    button.textContent = recording === id ? "..." : now()[id];
+    button.setAttribute("aria-pressed", recording === id);
+    button.setAttribute("aria-label", LABELS[id] + ": " + now()[id]);
+    button.onclick = () => { recording = id; draw(); document.getElementById(id).focus(); };
+    line.append(LABELS[id], button);
+    return line;
+  }));
+}
+
+document.addEventListener("keydown", (e) => {
+  if (!recording || e.repeat) return;
+  if (["Control", "Shift", "Alt", "Meta", "Tab"].includes(e.key)) return;
+  e.preventDefault();
+  const id = recording, chord = chordOf(e);
+  recording = null;
+  if (e.key === "Escape") msg.textContent = "اتلغى";
+  else if (!/^(mod|alt)\+/.test(chord)) msg.textContent = $__bt$__{chord} لوحدها هتشتغل وانت بتكتب. زوّد Ctrl أو Alt$__bt;
+  else {
+    const owner = Object.keys(DEFAULTS).find((k) => k !== id && now()[k] === chord);
+    if (owner) msg.textContent = $__bt$__{chord} بتاع «$__{LABELS[owner]}»$__bt;
+    else {
+      if (chord === DEFAULTS[id]) delete saved[id]; else saved[id] = chord;
+      msg.textContent = "المحفوظ: " + JSON.stringify(saved);
+    }
+  }
+  draw();
+  document.getElementById(id).focus();
+});
+draw();
+</script>
+</body>
+</html>
+~~~
+
+~~~text اللي ظهر بعد كل خطوة، وجنبه اللي مكتوب على الزرار
+حفظ: Ctrl+K عربي       المحفوظ: {"save":"mod+k"} | mod+k
+بحث: Ctrl+K            mod+k بتاع «حفظ» | mod+f
+تراجع: K لوحدها        k لوحدها هتشتغل وانت بتكتب. زوّد Ctrl أو Alt | mod+z
+بحث: Ctrl+S (فضي)      المحفوظ: {"save":"mod+k","find":"mod+s"} | mod+s
+حفظ: Esc               اتلغى | mod+k
+حفظ: Ctrl+S            mod+s بتاع «بحث» | mod+k
+بحث: Ctrl+F            المحفوظ: {"save":"mod+k"} | mod+f
+حفظ: Ctrl+S تاني       المحفوظ: {} | mod+s
+[]
+~~~
+
+- **أول سطر اتسجّل بالكيبورد العربي** («ن» هي زرار K) واتحفظ [[mod+k]]. فلما العميل يبدّل للإنجليزي هيفضل شغال.
+- **[["Control"]] لوحدها بتتساب:** نزول Ctrl بيبعت [[keydown]] لوحده قبل ما K تنزل. لو مسجّلناه، كل اختصار هيبقى «Control».
+- **Tab بيعدّي كمان:** لو بلعناه، اللي شغال بالكيبورد هيتحبس في الشاشة.
+- **التعارض بيترفض بالاسم.** لو سمحنا بيه، واحد من الأمرين هيسكت، وعلى مزاج ترتيب القايمة.
+- **[[delete saved[id]]]** لما الجديد يبقى زي الأصلي: ده اللي بيخلي المحفوظ «الفرق» بجد.
+- الناقص عشان يبقى حقيقي: [[localStorage.setItem("keys", JSON.stringify(saved))]]، وزرار «رجّع الكل». ومتنساش [[try/catch]] حوالين القراية.` },
+          ],
+          ref: [
+            { t: "MDN: KeyboardEvent.code", url: "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code" },
+            { t: "MDN: KeyboardEvent.key", url: "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key" },
+            { t: "UI Events KeyboardEvent code Values", url: "https://www.w3.org/TR/uievents-code/" },
+            { t: "MDN: KeyboardEvent.isComposing", url: "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/isComposing" },
+            { t: "WCAG 2.2: Character Key Shortcuts", url: "https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`// الحرف اللي على الزرار: لو الكيبورد بيكتب لاتيني صدّقه، ولو لأ (عربي، روسي…) خد مكان الزرار
+function letterOf(e) {
+  if (/^[a-z0-9]$/i.test(e.key)) return e.key.toLowerCase();
+  const place = /^(?:Key|Digit)([A-Z0-9])$/.exec(e.code ?? "");
+  return place ? place[1].toLowerCase() : e.key;
+}
+
+function chordOf(e) {
+  const parts = [];
+  if (e.ctrlKey || e.metaKey) parts.push("mod");
+  if (e.altKey) parts.push("alt");
+  if (e.shiftKey) parts.push("shift");
+  parts.push(letterOf(e));
+  return parts.join("+");
+}
+const events = [
+  ["إنجليزي، زرار S", { key: "s", code: "KeyS" }],
+  ["إنجليزي وCaps Lock", { key: "S", code: "KeyS" }],
+  ["عربي، نفس الزرار", { key: "س", code: "KeyS" }],
+  ["ألماني، زرار Z", { key: "z", code: "KeyY" }],
+  ["ألماني، زرار Y", { key: "y", code: "KeyZ" }],
+  ["عربي، زرار Z", { key: "ئ", code: "KeyZ" }],
+];
+console.log("e.key بس | e.code بس | الاتنين");
+for (const [name, e] of events) {
+  const byCode = "mod+" + e.code.slice(3).toLowerCase();
+  console.log(["mod+" + e.key, byCode, chordOf({ ...e, ctrlKey: true })].join(" | "), " ", name);
+}
+const DEFAULTS = { save: "mod+s", undo: "mod+z", redo: "mod+y", find: "mod+f", play: "p" };
+
+// اللي بيتحفظ عند المستخدم هو الفرق عن الأصل بس
+function diff(current) {
+  return Object.fromEntries(Object.entries(current).filter(([id, chord]) => chord !== DEFAULTS[id]));
+}
+
+function conflicts(overrides) {
+  const byChord = new Map();
+  for (const [id, chord] of Object.entries({ ...DEFAULTS, ...overrides })) byChord.set(chord, [...(byChord.get(chord) ?? []), id]);
+  return [...byChord].filter(([, ids]) => ids.length > 1).map(([chord, ids]) => $__bt$__{chord}: $__{ids.join(" و ")}$__bt);
+}
+
+// الضغطة تتحوّل للاختصار الأصلي قبل ما أي أمر يشوفها. null = الضغطة دي مبقاش ليها أمر
+function translate(chord, overrides) {
+  const now = { ...DEFAULTS, ...overrides };
+  const id = Object.keys(DEFAULTS).find((k) => now[k] === chord);
+  if (id) return DEFAULTS[id];
+  return Object.values(DEFAULTS).includes(chord) ? null : chord;
+}
+const swap = { undo: "mod+y", redo: "mod+z" };
+console.log("swap", translate("mod+z", swap), translate("mod+y", swap));
+console.log("old one", translate("mod+s", { save: "alt+s" }));`, expect: ["mod+س | mod+s | mod+s   عربي، نفس الزرار", "mod+z | mod+y | mod+z   ألماني، زرار Z", "swap mod+y mod+z", "old one null"] },
+          ],
+        },
+        {
           cmd: "callbacks و events: الـ async قبل Promise",
           title: "قبل Promise و await: إزاي JavaScript كان بيستنى بالـ callbacks والأحداث، وإزاي تحوّلهم لـ Promise",
           desc: R`قبل 2015 مكانش فيه [[Promise]]. أي حاجة بتاخد وقت (تايمر، ملف، طلب شبكة، صورة) كانت بتاخد **callback**: function بتديها للـ API وهو بينادي عليها لما يخلص، أو بتطلّع **أحداث** ([[load]] و [[error]]) تسمع عليها. الأسلوبين لسه موجودين في كل حتة، والدرس ده بيوريك شكلهم ومشاكلهم وإزاي تلفّهم في Promise عشان تستخدم [[await]].

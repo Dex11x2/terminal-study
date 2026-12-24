@@ -6121,6 +6121,394 @@ node audit.mjs site.css quiz-fixed.js
             { t: "Chrome DevTools: View and change CSS", url: "https://developer.chrome.com/docs/devtools/css" },
           ],
         },
+        {
+          cmd: "شريط بـ scroll وسّع الصفحة كلها",
+          title: R`المقاس غلط ومفيش قاعدة غلط: شريط وسّع الصفحة، وقايمة مالهاش آخر`,
+          pre: ["css/grid", "css/overflow", "css/القاعدة مكتوبة ومش بتبان"],
+          learn: R`لما عنصر ياخد مقاس غريب، تلاقي **أول** أب اتمدد، وتعرف مين اللي بيقرّر المقاس: المحتوى ولا المكان.`,
+          out: R`الصفحة على موبايل 360: زيادة [[196]] بكسل قبل، و [[0]] بعد، من غير ما نلمس الشريط نفسه.`,
+          desc: R`محل نباتات عنده شريط فلاتر: «ظل»، «صبار»، «عطرية»... الشريط عليه [[overflow-x: auto]]، يعني المفروض يتسحب لوحده. وعلى الموبايل الصفحة **كلها** بتتسحب يمين وشمال.
+
+وقايمة جانبية مثبتة، [[top]] و [[bottom]] مكتوبين، وآخر لينك فيها مبيتوصلوش.
+
+في الحالتين كل سطر CSS سليم لوحده. اللي غلط هو إجابة سؤال واحد: مين بيحدد المقاس؟`,
+          example: R`.page { display: grid; grid-template-columns: minmax(0, 1fr); }
+.main { flex: 1; min-width: 0; }
+.side { position: fixed; top: 48px; bottom: 0; align-self: stretch; overflow-y: auto; }`,
+          try: R`في الصفحة الأولى تحت، دوس «عدّل وجرّب» واكتب [[overflow-x: hidden]] على [[body]]. الـ scroll راح؟ والشريط بقى يوصل لآخر فلتر؟ وبعدها شيلها واستعمل التصليح.`,
+          deep: {
+            why: R`[[overflow: auto]] معناها «لو المحتوى أكبر **مني** اعمل scroll». لو الصندوق نفسه كبر مع المحتوى، مفيش حاجة أكبر منه، فمفيش scroll. والصفحة هي اللي بتدفع الفرق.`,
+            how: R`عمود الـ grid المكتوب [[1fr]] معناه [[minmax(auto, 1fr)]]. الـ [[auto]] دي حد أدنى: العمود مبيصغرش عن **أصغر عرض ممكن** للي جواه ([[min-content]]). وعنصر الـ flex ليه نفس الحد باسم تاني: [[min-width: auto]].
+
+فيه استثنا واحد: لو العنصر اللي جوه الـ grid **هو نفسه** اللي عليه الـ scroll، الحد الأدنى بتاعه صفر. عشان كده الشريط لوحده شغال، وأول ما تلفّه بكارت بيبوظ.`,
+            when: R`أي حاجة ليها scroll خاص بيها جوه grid أو flex: شريط فلاتر، جدول، بلوك كود، سلايدر. اكتب [[minmax(0, 1fr)]] أو [[min-width: 0]] من الأول.`,
+            mistakes: R`تحط [[overflow-x: hidden]] على الـ [[body]]: المشكلة استخبّت، والشريط لسه 544 بكسل وآخر فلاتر فيه مقصوصة. تحط [[max-width: 100vw]] على الشريط: بيظبط بالصدفة لحد ما حد يزوّد padding. تدوّر على العنصر اللي بيتسحب بدل **أول** أب اتمدد. وتجرّب على شاشة اللابتوب بس.`
+          },
+          teach: R`## الحالة ١: الشريط
+
+~~~live 210 230 strip.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محل نباتات</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px system-ui; }
+  .page { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+  .panel { border: 1px solid #d1d5db; border-radius: 12px; padding: 12px; }
+  .strip { display: flex; gap: 8px; overflow-x: auto; }
+  .strip span { flex: none; padding: 6px 14px; border-radius: 99px; background: #dcfce7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="panel">
+    <h1>نباتات البلكونة</h1>
+    <div class="strip">
+      <span>كل النباتات</span><span>ظل</span><span>شمس مباشرة</span><span>صبار</span><span>متسلقة</span><span>قليلة المية</span><span>عطرية</span>
+    </div>
+  </section>
+  <section class="panel">التوصيل يوم السبت.</section>
+</div>
+</body>
+</html>
+~~~
+
+العرض على 360: أكبر من الشاشة بـ ١٩٦ بكسل.
+
+### التضييق
+
+**١. المشكلة موجودة بجد؟** سطر في الـ Console:
+
+~~~js
+document.documentElement.scrollWidth - innerWidth   // 196
+~~~
+
+**٢. مين أول واحد اتمدد؟** متبصّش على الفلاتر: هي طبيعي تكون أعرض من مكانها. دوّر على عنصر أعرض من أبوه، وأبوه **ملوش** scroll:
+
+~~~js wider.js
+function wider() {
+  const rows = [];
+  for (const el of document.querySelectorAll("body *")) {
+    const parent = el.parentElement;
+    const width = Math.round(el.getBoundingClientRect().width);
+    if (width <= parent.clientWidth || getComputedStyle(parent).overflowX !== "visible") continue;
+    rows.push({ el: el.className || el.tagName, width, parent: parent.className || parent.tagName, room: parent.clientWidth });
+  }
+  console.table(rows);
+  return "زيادة الصفحة: " + (document.documentElement.scrollWidth - innerWidth);
+}
+~~~
+
+~~~text wider() على 360
+el      width   parent   room
+panel   544     page     360
+panel   544     page     360
+زيادة الصفحة: 196
+~~~
+
+- [[clientWidth]] هو المساحة اللي جوه الأب. و [[width]] العرض المرسوم للابن.
+- شرط [[overflowX !== "visible"]] بينط الشريط نفسه: أولاده أعرض منه، وده المطلوب.
+- الكارتين الاتنين 544، حتى «التوصيل يوم السبت» اللي مفيهوش شريط. يبقى اللي اتمدد مش كارت، ده **العمود**.
+
+**٣. اسأل العمود:**
+
+~~~text getComputedStyle(document.querySelector(".page")).gridTemplateColumns
+543.891px
+~~~
+
+كتبنا [[1fr]] من مكان عرضه 336 (‏360 ناقص 24 padding)، وطلع 544.
+
+### السبب
+
+[[1fr]] = [[minmax(auto, 1fr)]]. قبل ما يوزّع المساحة، الـ grid بيسأل الكارت: «أصغر عرض ليك كام؟». والكارت بيسأل اللي جواه، والفلاتر [[flex: none]] جنب بعض مبتلفّش سطر. فالإجابة طلعت 544.
+
+جرّبنا خمس أشكال على نفس العرض:
+
+| الشكل | العمود | زيادة الصفحة |
+|---|---|---|
+| [[1fr]] والشريط جوه كارت | 544 | 196 |
+| من غير [[grid-template-columns]] خالص | 544 | 196 |
+| [[1fr]] والشريط **هو** عنصر الـ grid على طول | 336 | 0 |
+| [[minmax(0, 1fr)]] | 336 | 0 |
+| [[1fr]] و [[min-width: 0]] على الكارت | 336 | 0 |
+
+الصف التالت هو اللي بيلخبط: نفس الشريط شغال في صفحة وبايظ في التانية، والفرق [[<section>]] حواليه. المواصفة بتقول إن عنصر عليه scroll حده الأدنى صفر. الكارت مش عليه scroll، فبيرجّع مقاس محتواه.
+
+### التصليح
+
+~~~live 210 230 strip-ok.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محل نباتات</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px system-ui; }
+  .page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .panel { border: 1px solid #d1d5db; border-radius: 12px; padding: 12px; }
+  .strip { display: flex; gap: 8px; overflow-x: auto; }
+  .strip span { flex: none; padding: 6px 14px; border-radius: 99px; background: #dcfce7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <section class="panel">
+    <h1>نباتات البلكونة</h1>
+    <div class="strip">
+      <span>كل النباتات</span><span>ظل</span><span>شمس مباشرة</span><span>صبار</span><span>متسلقة</span><span>قليلة المية</span><span>عطرية</span>
+    </div>
+  </section>
+  <section class="panel">التوصيل يوم السبت.</section>
+</div>
+</body>
+</html>
+~~~
+
+دلوقتي الشريط عرضه 310 وجواه 623، فبقى فيه حاجة تتسحب.
+
+- [[minmax(0, 1fr)]] على الأب: مرة واحدة لكل الكروت.
+- [[min-width: 0]] على الابن: لو الأب مش بتاعك.
+
+**اللي اترفض:** [[overflow: hidden]] على الكارت. بتظبط فعلًا، لأنها بتخلّيه scroll container وحده الأدنى يبقى صفر. وبتقص معاها الظل وأي قايمة منسدلة جواه.
+
+---
+
+## الحالة ٢: القايمة اللي مالهاش آخر
+
+~~~live 340 340 drawer.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة الحي</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px system-ui; }
+  .side { align-self: start; }
+  .side { position: fixed; top: 48px; bottom: 0; inset-inline-start: 0; width: 170px; overflow-y: auto; background: #1f2937; color: #fff; }
+  .side a { display: block; padding: 10px 14px; color: inherit; }
+  header { height: 48px; padding: 12px; background: #e5e7eb; }
+</style>
+</head>
+<body>
+<header>مكتبة الحي</header>
+<nav class="side" id="side">
+  <a href="#">الروايات</a><a href="#">التاريخ</a><a href="#">الأطفال</a><a href="#">العلوم</a><a href="#">الطبخ</a><a href="#">السفر</a><a href="#">اللغات</a><a href="#" id="last">خروج</a>
+</nav>
+</body>
+</html>
+~~~
+
+القايمة عليها [[top: 48px]] و [[bottom: 0]] و [[overflow-y: auto]]. المفروض تملا من تحت الهيدر لآخر الشاشة، واللي زاد يتسحب. وفوقها سطر قديم من أيام ما كانت القايمة جزء من grid: [[align-self: start]].
+
+اتقاست على أربع ارتفاعات، ومعاها النسخة المتصلّحة:
+
+~~~text
+الشاشة   مع align-self: start          مع align-self: stretch
+640      من 48  لـ 376  scroll 0        من 48 لـ 640  scroll 0
+400      من 48  لـ 376  scroll 0        من 48 لـ 400  scroll 0
+340      من 12  لـ 340  scroll 0        من 48 لـ 340  scroll 36
+240      من 0   لـ 328  scroll 0        من 48 لـ 240  scroll 136
+~~~
+
+- على 640 الاتنين **شكلهم سليم** (القايمة بس أقصر من الشاشة). عشان كده محدش أخد باله.
+- على 340 القايمة طلعت لفوق وغطّت الهيدر.
+- على 240 آخرها عند 328 والشاشة 240. و [[scroll]] بصفر، فـ «خروج» مبيتوصلوش بأي طريقة.
+
+**السبب:** [[top]] و [[bottom]] مع بعض بيقولوا «المساحة المتاحة كام». واللي بيقرر يملاها ولا لأ هو [[align-self]]. الطبيعي مع [[height: auto]] إنه يتمدد، و [[start]] بتقوله: خليك على قد محتواك. فارتفاعه = محتواه (328)، ومفيش حاجة زيادة تتسحب.
+
+**التشخيص في سطر:** [[side.clientHeight]] قصاد [[innerHeight]]. لو الأول أكبر من المساحة المتاحة، الصندوق ماشي ورا المحتوى مش ورا الشاشة.
+
+**التصليح:** [[align-self: stretch]] في القاعدة الجديدة، أو تمسح السطر القديم لو مبقاش ليه لازمة. ومتكتبش [[height: calc(100vh - 48px)]]: رقم الهيدر هيتكتب في مكانين، ويوم ما يتغيّر هتنسى واحد.
+
+---
+
+## القاعدة المشتركة
+
+| السؤال | المحتوى بيقرر | المكان بيقرر |
+|---|---|---|
+| عمود grid | [[1fr]] | [[minmax(0, 1fr)]] |
+| عنصر flex | [[flex: 1]] | [[flex: 1]] و [[min-width: 0]] |
+| عنصر fixed بحرفين | [[align-self: start]] | [[align-self: stretch]] |
+
+أي صندوق جواه scroll لازم يبقى **المكان** هو اللي بيقرر مقاسه.
+
+**المنع:** صفحة الاختبار بتاعتك يبقى فيها محتوى زيادة عن الطبيعي (١٢ فلتر و ٢٠ لينك)، وتتفتح على 360 عرض و 400 ارتفاع.`,
+          lines: [
+            R`عمود واحد بياخد عرض المكان. الصفر بيلغي الحد الأدنى اللي بييجي من المحتوى.`,
+            R`نفس الفكرة في flex: [[min-width: 0]] بتسمح للعنصر يصغر عن اللي جواه.`,
+            R`مثبتة من تحت الهيدر لآخر الشاشة، وبتملا المساحة دي مهما كان محتواها، واللي زاد يتسحب.`,
+          ],
+          sol: R`الـ scroll بتاع الصفحة بيستخبى، والشريط بيفضل عريض ومقصوص: آخر الفلاتر مبتتشافش ومبتتسحبش. ده أسوأ من الأول، لأن الزائر مبقاش عنده أي طريقة يوصلها.
+
+كل المقاسات من Chrome 159، والصفحات زي ما هي في الدرس.`,
+          practice: [
+            { lvl: 'تطبيق', t: R`**نفس الباج في flex:** صفحة شرح فيها قايمة جنبية وبلوك كود طويل. على 360 البلوك مدّ الصفحة مع إن عليه [[overflow-x: auto]]. قول توقعك: [[.main]] عرضه كام؟ وبعدين صلّحها بخاصية واحدة.
+
+~~~live 120 140 flex.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px system-ui; }
+  .layout { display: flex; }
+  .side { flex: none; width: 90px; padding: 12px; background: #1f2937; color: #fff; }
+  .main { flex: 1; padding: 12px; }
+  pre { margin: 0; padding: 12px; overflow-x: auto; background: #f1f5f9; }
+</style>
+<div class="layout">
+  <nav class="side">الدروس</nav>
+  <div class="main">
+    <pre dir="ltr">docker run --rm -it -v "$PWD:/work" -w /work node:24-alpine node build.mjs</pre>
+  </div>
+</div>
+~~~`, done: R`[[.main]] بقى 270 = ‏360 − 90، والكود بيتسحب جوه الصندوق بتاعه.`, sol: R`~~~css
+.main { flex: 1; min-width: 0; padding: 12px; }
+~~~
+
+~~~text عرض .side و .main على شاشة 360
+قبل:  90   759
+بعد:  90   270
+~~~
+
+[[flex: 1]] بتقول «خد الباقي». الباقي 270، والحد الأدنى للعنصر ([[min-width: auto]]) هو سطر الكود كله لأنه مبيتكسرش، فطلع 759.
+
+**الغلط الشائع:** تحط [[min-width: 0]] على الـ [[<pre>]]. الـ [[<pre>]] مش عنصر flex، أبوه هو. لو مش عارف مين، شغّل [[wider()]]: كتبت [[main 759 layout 360]].` },
+            { lvl: 'تطبيق', t: R`**لون بيختفي في صمت:** كل نوع نبات ليه لون، واللي مالوش لون المفروض ياخد الرمادي من [[var(--tint, #e5e7eb)]]. «نعناع» طلعت من غير أي خلفية، والـ Console نضيف. افتح Inspect على «نعناع»، قول ليه البديل ماشتغلش، وصلّحه.
+
+~~~live 80 90 tags.html
+<style>
+  body { margin: 0; padding: 16px; font: 16px system-ui; }
+  .tag { display: inline-block; padding: 6px 14px; border-radius: 8px; background: var(--tint, #e5e7eb); }
+</style>
+<div id="tags" dir="rtl"></div>
+<script>
+const plants = [{ name: "صبار", tint: "#bbf7d0" }, { name: "نعناع" }, { name: "ريحان", tint: "#fde68a" }];
+tags.innerHTML = plants.map((p) => $__bt<span class="tag" style="--tint:$__{p.tint}">$__{p.name}</span>$__bt).join(" ");
+</script>
+~~~`, done: R`نعناع رمادي، والاتنين التانيين زي ما هم، والـ HTML مفيهوش كلمة [[undefined]].`, sol: R`في Inspect: [[style="--tint:undefined"]]. الـ JavaScript لزق نص مع [[undefined]]، والمتغيرات بتقبل **أي** نص. فالمتغير موجود وقيمته كلمة [[undefined]]، والبديل اللي جوه [[var()]] بيشتغل بس لو المتغير **مش موجود**. وبعدها [[background: undefined]] مش لون، فالخلفية رجعت شفافة.
+
+القاعدة: متكتبش المتغير أصلًا لو مفيش قيمة.
+
+~~~js style-vars.mjs
+// اكتب المتغير بس لو ليه قيمة. القيمة الناقصة تسيب var(--x, البديل) يشتغل
+export function styleVars(vars) {
+  return Object.entries(vars)
+    .filter(([, value]) => value !== undefined && value !== null && value !== "")
+    .map(([name, value]) => $__bt--$__{name}:$__{value}$__bt)
+    .join(";");
+}
+~~~
+
+~~~js try-vars.mjs
+import { styleVars } from "./style-vars.mjs";
+const old = (p) => "--tint:" + p.tint;
+for (const p of [{ tint: "#bbf7d0" }, {}, { tint: null }, { tint: "" }, { tint: 0 }]) {
+  console.log(JSON.stringify(p).padEnd(20), "|", old(p).padEnd(18), "|", styleVars({ tint: p.tint }) || "(مفيش)");
+}
+~~~
+
+~~~text node try-vars.mjs
+{"tint":"#bbf7d0"}   | --tint:#bbf7d0     | --tint:#bbf7d0
+{}                   | --tint:undefined   | (مفيش)
+{"tint":null}        | --tint:null        | (مفيش)
+{"tint":""}          | --tint:            | (مفيش)
+{"tint":0}           | --tint:0           | --tint:0
+~~~
+
+- الصفر بيعدّي بقصد: [[--gap:0]] قيمة حقيقية. لو كتبت [[filter(([, v]) => v)]] كنت هتضيّعه.
+- القيمة الفاضية ([[--tint:]]) كمان متغير موجود، وبتلغي البديل زي [[undefined]].
+
+~~~live 80 90 tags-ok.html
+<style>
+  body { margin: 0; padding: 16px; font: 16px system-ui; }
+  .tag { display: inline-block; padding: 6px 14px; border-radius: 8px; background: var(--tint, #e5e7eb); }
+</style>
+<div id="tags" dir="rtl"></div>
+<script>
+const styleVars = (vars) => Object.entries(vars)
+  .filter(([, value]) => value !== undefined && value !== null && value !== "")
+  .map(([name, value]) => $__bt--$__{name}:$__{value}$__bt)
+  .join(";");
+const plants = [{ name: "صبار", tint: "#bbf7d0" }, { name: "نعناع" }, { name: "ريحان", tint: "#fde68a" }];
+tags.innerHTML = plants.map((p) => $__bt<span class="tag" style="$__{styleVars({ tint: p.tint })}">$__{p.name}</span>$__bt).join(" ");
+</script>
+~~~
+
+لو القيمة جاية من مستخدم، دي مش كفاية: علامة تنصيص جوه القيمة بتطلع بره الـ [[style]]. استعمل [[el.style.setProperty("--tint", value)]] بدل تركيب HTML، ونفس شرط القيمة الناقصة ينطبق عليها: [[setProperty("--tint", undefined)]] بتكتب كلمة [[undefined]] برضه.` },
+            { lvl: 'تحدي', t: R`**خمس كروت بقوا تلاتة لما العميل لفّ في الموقع:** صفحة العرض فيها ٥ كروت في الصف. لو فتحتها من اللينك على طول بتظهر سليمة، ولو جيت من صفحة المحل بتظهر ٣ و ٢. الصفحة دي بتقلّد اللي بيحصل: ملف CSS بتاع صفحة تانية بيتحمّل بعد ملفك.
+
+~~~live 200 200 order.html
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px; font: 16px system-ui; }
+  .cards i { display: block; padding: 12px 0; border-radius: 8px; background: #dcfce7; text-align: center; font-style: normal; }
+</style>
+<style id="offer">.offer .cards { display: grid; gap: 8px; grid-template-columns: repeat(5, 1fr); }</style>
+<div class="shop offer" dir="rtl">
+  <div class="cards" id="cards"><i>١</i><i>٢</i><i>٣</i><i>٤</i><i>٥</i></div>
+</div>
+<p id="out" dir="rtl"></p>
+<button id="load">حمّل CSS صفحة المحل</button>
+<script>
+const show = () => { out.textContent = "أعمدة: " + getComputedStyle(cards).gridTemplateColumns.split(" ").length; };
+load.onclick = () => {
+  const shop = document.createElement("style");
+  shop.textContent = ".shop .cards { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); }";
+  document.head.append(shop);
+  show();
+};
+show();
+</script>
+~~~
+
+دوس الزرار. ليه؟ وإزاي تصلّحها من غير [[!important]] ومن غير ما تعتمد على ترتيب التحميل؟`, done: R`الأعمدة [[5]] قبل الدوسة وبعدها.`, sol: R`القاعدتين [[.offer .cards]] و [[.shop .cards]] وزنهم واحد: (0,2,0). في التعادل، **آخر واحد اتحمّل** بيكسب. وفي تطبيقات الصفحة الواحدة كل صفحة ليها ملف CSS بينزل أول ما تفتحها، فالترتيب بقى حسب لفّة العميل.
+
+الحل إن القاعدة تكسب بوزنها. الصندوق عليه الاتنين [[shop]] و [[offer]]، فاكتبهم مع بعض: (0,3,0).
+
+~~~css
+.shop.offer .cards { display: grid; gap: 8px; grid-template-columns: repeat(5, 1fr); }
+~~~
+
+~~~text عدد الأعمدة قبل الدوسة وبعدها
+.offer .cards         5  →  3
+.shop.offer .cards    5  →  5
+~~~
+
+**الأحسن على المدى الطويل:** صفحة العرض متاخدش class المحل من الأساس، أو تستعمل CSS Modules فكل صفحة أسماءها لوحدها. و [[@layer]] بتحدد الترتيب صراحة، ودرس «تلبّس موقع قديم شكل جديد بـ @layer» بيشرحها.
+
+**إزاي تكتبلها فحص:** عدّ الأعمدة، متبصّش بعينك:
+
+~~~js
+getComputedStyle(cards).gridTemplateColumns.split(" ").length
+~~~
+
+وشغّله بعد ما تعدّي على صفحة المحل، مش على اللينك المباشر. اللينك المباشر هو الحالة الوحيدة اللي كانت سليمة.` },
+          ],
+          ref: [
+            { t: "MDN: minmax()", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/minmax" },
+            { t: "CSS Grid: Automatic Minimum Size of Grid Items", url: "https://www.w3.org/TR/css-grid-1/#min-size-auto" },
+            { t: "MDN: min-width", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/min-width" },
+            { t: "MDN: align-self", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/align-self" },
+            { t: "MDN: Using CSS custom properties", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`const styleVars = (vars) => Object.entries(vars)
+  .filter(([, value]) => value !== undefined && value !== null && value !== "")
+  .map(([name, value]) => $__bt--$__{name}:$__{value}$__bt)
+  .join(";");
+console.log("old: --tint:" + {}.tint);
+for (const p of [{ tint: "#bbf7d0" }, {}, { tint: null }, { tint: 0 }]) console.log(JSON.stringify(p) + " => " + (styleVars({ tint: p.tint }) || "none"));`, expect: ["old: --tint:undefined", '{"tint":"#bbf7d0"} => --tint:#bbf7d0', "{} => none", '{"tint":null} => none', '{"tint":0} => --tint:0'] },
+          ],
+        },
       ]
     }
 ]);
