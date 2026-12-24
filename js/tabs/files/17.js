@@ -848,7 +848,7 @@ ffmpeg -y -i seq-%03d.jpg -vf tile=2x2 -frames:v 1 sheet.jpg
           },
           sol: R`ffmpeg 9.0.2 على ويندوز 11 من Git Bash و PowerShell 7، و glob اتجرّب كمان على ffmpeg 7.1 في Debian واشتغل. والسكربتات ونسخة الموبايل اتجرّبوا كمان على ffmpeg 6.1 في Ubuntu 24.04 بنفس النتيجة. الفيديو متولّد من ffmpeg نفسه، والأحجام بتاعته: فيديو حقيقي أرقامه هتختلف.`,
           ref: [
-            { t: "ffmpeg: خيارات map_metadata و display_rotation و ss", url: "https://ffmpeg.org/ffmpeg.html#Main-options" },
+            { t: "ffmpeg: خيارات map_metadata و display_rotation و ss", url: "https://ffmpeg.org/ffmpeg.html#Options" },
             { t: "FFmpeg Filters: scale, drawbox, boxblur, tile, overlay", url: "https://ffmpeg.org/ffmpeg-filters.html" },
             { t: "FFmpeg Formats: image2 (glob و sequence)", url: "https://ffmpeg.org/ffmpeg-formats.html#image2-1" },
             { t: "FFmpeg Formats: movflags faststart", url: "https://ffmpeg.org/ffmpeg-formats.html#MOV_002fMPEG_002d4_002fISOMBFF-muxers" },

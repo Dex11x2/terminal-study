@@ -5785,7 +5785,7 @@
   "on": "PocketBase 0.40.4 in Docker (alpine:3.20) on Windows host, Node 24, SDK 0.26.2; realtime SDK subscribe: docs"
  },
  "data|حفظ تقدّم كل مستخدم: الجدول والدمج": {
-  "hash": "895751d986bb",
+  "hash": "f4101dd55abe",
   "date": "2026-12-24",
   "on": "independent review: PGlite, node --test, local compose stack for rest.sh and race.sh, schema load from bash, pwsh 7 and PowerShell 5.1"
  },
@@ -8415,7 +8415,7 @@
   "on": "ubuntu-24.04 (docker) + windows pwsh 7.6/powershell 5.1 (Get-ChildItem -Force)"
  },
  "files|جهّز فيديو العميل للموقع بـ ffmpeg": {
-  "hash": "fb1a590dde23",
+  "hash": "0932c9410cbb",
   "date": "2026-12-24",
   "on": "independent review: ffmpeg 9.0.2 on Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) and ffmpeg 6.1 in Ubuntu 24.04 docker; all drills"
  },

@@ -2042,10 +2042,10 @@ rows: 3 (limit 3)
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`node`, run: R`function merge(local, remote, owner, uid) {
   if (owner && owner !== uid) return { ask: true };
   const linked = owner === uid, items = {}, send = {};
-  for (const [book, page] of Object.entries(remote)) items[book] = page;
+  for (const [book, page] of Object.entries(remote)) items[book] = { page, unsent: false };
   for (const [book, mine] of Object.entries(local)) {
     if (linked && !mine.unsent) continue;
-    items[book] = mine.page;
+    items[book] = { page: mine.page, unsent: remote[book] !== mine.page };
     if (remote[book] !== mine.page) send[book] = mine.page;
   }
   return { items, send };
@@ -2053,7 +2053,7 @@ rows: 3 (limit 3)
 const local = { Sea: { page: "12" }, Hills: { page: "9", unsent: true } }, remote = { Sea: "55", Hills: "7", Desert: "90" };
 console.log("same:", JSON.stringify(merge(local, remote, "mona", "mona")));
 console.log("first:", JSON.stringify(merge(local, remote, null, "mona")));
-console.log("other:", JSON.stringify(merge(local, remote, "omar", "mona")));`, expect: [R`same: {"items":{"Sea":"55","Hills":"9","Desert":"90"},"send":{"Hills":"9"}}`, R`first: {"items":{"Sea":"12","Hills":"9","Desert":"90"},"send":{"Sea":"12","Hills":"9"}}`, R`other: {"ask":true}`] },
+console.log("other:", JSON.stringify(merge(local, remote, "omar", "mona")));`, expect: [R`same: {"items":{"Sea":{"page":"55","unsent":false},"Hills":{"page":"9","unsent":true},"Desert":{"page":"90","unsent":false}},"send":{"Hills":"9"}}`, R`first: {"items":{"Sea":{"page":"12","unsent":true},"Hills":{"page":"9","unsent":true},"Desert":{"page":"90","unsent":false}},"send":{"Sea":"12","Hills":"9"}}`, R`other: {"ask":true}`] },
           ],
         }]
     }
