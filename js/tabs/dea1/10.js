@@ -59,7 +59,7 @@ Preis:        39,90 €
 Vorname:      Omar                  Nachname: Said
 Straße, Nr.:  Lindenweg 4
 PLZ, Ort:     28195 Bremen
-E-Mail:       omar.said@beispiel.de
+E-Mail:       omar.said@example.com
 Zahlung:      (x) Rechnung   ( ) Karte
 ~~~
 
@@ -72,7 +72,7 @@ Mit freundlichen Grüßen || مع خالص التحية
 Omar Said || عمر سعيد
 ~~~
 
-**لماذا هكذا:** هذه هي الخانات التي تجدها في أي متجر على الإنترنت ([[Artikel]]، [[Größe]]، [[Anzahl]]، [[Zahlung]]). و [[auf Rechnung]] = تدفع بعد وصول الشيء. والرسالة رسمية لأنك لا تعرف اسم الشخص، ورقم الطلب أول شيء ليجدوه. و [[einen grünen Pullover]]: الصفة بعد [[einen]] تأخذ [[-en]] (تأتي بالتفصيل في A2، احفظها هنا هكذا). والبيانات كلها متخيّلة ([[Beispiel]] = مثال).` },
+**لماذا هكذا:** هذه هي الخانات التي تجدها في أي متجر على الإنترنت ([[Artikel]]، [[Größe]]، [[Anzahl]]، [[Zahlung]]). و [[auf Rechnung]] = تدفع بعد وصول الشيء. والرسالة رسمية لأنك لا تعرف اسم الشخص، ورقم الطلب أول شيء ليجدوه. و [[einen grünen Pullover]]: الصفة بعد [[einen]] تأخذ [[-en]] (تأتي بالتفصيل في A2، احفظها هنا هكذا). والبيانات كلها متخيّلة ([[example.com]] نطاق مخصّص للأمثلة فقط).` },
         { lvl: 'كبير', t: R`امتحان Sprechen كامل عن وقت الفراغ`, what: R`اعمل لنفسك امتحان Sprechen كاملًا عن موضوع «Freizeit»: Teil 1 (عرّف بنفسك ومعها هوايتك)، و Teil 2 (٦ بطاقات: [[Kino]]، [[Sport]]، [[Wochenende]]، [[Buch]]، [[Musik]]، [[Internet]])، و Teil 3 (٦ صور: كرة، تذكرة سينما، جريدة، جهاز تحكّم، هاتف، زهور). سجّل كل شيء وصحّحه بالمعايير.`,
           done: R`Teil 1 كامل (جملة لكل كلمة من الكلمات السبع، وتهجئة، ورقم)، و ٦ أسئلة وإجابات في Teil 2 كلها عن وقت الفراغ، و ٦ طلبات وردود في Teil 3، ومجموع ١٢ من ١٥ على الأقل في التصحيح`,
           sol: R`**Teil 1:** النموذج كله في الوحدة الأولى، في مشروع «سجّل نفسك وأنت تعرّف نفسك».
@@ -1355,7 +1355,7 @@ Artikel:       T-Shirt, blau       Größe: M       Anzahl: 2
 Vorname:       Lina                Nachname: Saleh
 Straße, Nr.:   Gartenstraße 8
 PLZ, Ort:      50667 Köln
-E-Mail:        lina.saleh@beispiel.de
+E-Mail:        lina.saleh@example.com
 Telefon:       0176 1234567
 Zahlung:       ( ) Rechnung   (x) Karte
 [ In den Warenkorb ]   [ Jetzt kaufen ]
@@ -1611,8 +1611,8 @@ Omar
 الطريقة نفسها التي تعلّمتها في وحدة السكن: اقرأ الموقف، وابحث عن الكلمة المفتاح، وانتبه إلى التفصيل (اليوم، والعمر، ومجموعة أم وحدك، ومجانًا أم بمقابل).
 
 ~~~read Lesen Teil 2
-a: www.hallenbad-nord.de — Hallenbad Nord: Montag bis Freitag 6–22 Uhr. Samstag und Sonntag geschlossen. || أ: موقع hallenbad-nord: مسبح مغطّى «نورد»: من الاثنين إلى الجمعة من ٦ إلى ٢٢. السبت والأحد مغلق.
-b: www.freibad-am-see.de — Freibad am See: Mai bis September, jeden Tag 9–20 Uhr. || ب: موقع freibad-am-see: مسبح في الهواء الطلق عند البحيرة: من مايو إلى سبتمبر، كل يوم من ٩ إلى ٢٠.
+a: www.hallenbad-nord.example — Hallenbad Nord: Montag bis Freitag 6–22 Uhr. Samstag und Sonntag geschlossen. || أ: موقع hallenbad-nord: مسبح مغطّى «نورد»: من الاثنين إلى الجمعة من ٦ إلى ٢٢. السبت والأحد مغلق.
+b: www.freibad-am-see.example — Freibad am See: Mai bis September, jeden Tag 9–20 Uhr. || ب: موقع freibad-am-see: مسبح في الهواء الطلق عند البحيرة: من مايو إلى سبتمبر، كل يوم من ٩ إلى ٢٠.
 ? Sie möchten im Juli am Sonntag schwimmen. || تريد أن تسبح يوم أحد في يوليو.
 - a
 - b *
@@ -1774,7 +1774,7 @@ f: Das ist eine gute Idee!
           },
           try: R`حُلّ هذه الأجزاء الأربعة بالوقت: Lesen Teil 2 (٥ دقائق)، و Hören Teil 2 دون إعادة، و ٣ بطاقات Sprechen بصوت عالٍ، والرسالة في ١٠ دقائق. ثم قارن رسالتك بالنموذج وصحّحها بالمعايير.`,
           practice: [
-            { lvl: 'سريع', t: R`**Richtig oder falsch?** (صحيح أم خطأ؟) في كل إعلان، حدّد المعلومة التي يسأل عنها السؤال: (١) «Das Museum ist heute bis 18 Uhr geöffnet, morgen bleibt es geschlossen.» ← Morgen ist das Museum offen. (٢) «Der Bus zum Zoo fährt heute nicht ab Haltestelle Markt, sondern ab Bahnhof.» ← Der Bus fährt ab Markt.`,
+            { lvl: 'سريع', t: R`**Richtig oder falsch?** (صحيح أم خطأ؟) في كل إعلان، حدّد المعلومة التي يسأل عنها السؤال: (١) «Das Museum ist heute bis 18 Uhr geöffnet, morgen bleibt es geschlossen.»، والجملة: Morgen ist das Museum offen. (٢) «Der Bus zum Zoo fährt heute nicht ab Haltestelle Markt, sondern ab Bahnhof.»، والجملة: Der Bus fährt ab Markt.`,
               done: R`الاثنان صحيحان ومعهما الكلمة التي تثبت الإجابة`,
               sol: R`**الإجابات:** (١) **Falsch**: [[morgen bleibt es geschlossen]] = المتحف مغلق غدًا. (٢) **Falsch**: [[nicht ab Markt, sondern ab Bahnhof]].
 

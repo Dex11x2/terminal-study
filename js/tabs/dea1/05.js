@@ -1417,12 +1417,12 @@ Sara: Super, danke! || ممتاز، شكرًا!
 - auf den *
 - auf dem
 - auf der
-> تضعها، أي حركة (Wohin?) ← Akkusativ، و [[der Tisch]] ← [[den Tisch]].
+> تضعها، أي حركة ([[Wohin?]])، فالحالة Akkusativ، و [[der Tisch]] ← [[den Tisch]].
 ? Die Zeitung liegt ___ Tisch. || الجريدة على الطاولة.
 - auf den
 - auf dem *
 - auf die
-> الجريدة ثابتة (Wo?) ← Dativ: [[dem Tisch]].
+> الجريدة ثابتة ([[Wo?]])، فالحالة Dativ: [[dem Tisch]].
 ~~~
 
 ## كيف تتغيّر الأداة؟
@@ -2050,9 +2050,11 @@ Man muss nicht jeden Tag die Küche putzen, aber am Sonntag schon.
 
 ## تدريب: Teil 2
 
+المواقع متخيَّلة، ولهذا تنتهي عناوينها بـ [[.example]] (نهاية مخصّصة للأمثلة). أما في الامتحان فترى [[.de]] أو [[.com]].
+
 ~~~read Lesen Teil 2
-a: www.wohnen-heute.de — Wohnungen kaufen: Häuser und Wohnungen in Köln, gute Preise, Beratung kostenlos. || أ: موقع wohnen-heute، شراء شقق: بيوت وشقق في كولونيا، أسعار جيدة، استشارة مجانية.
-b: www.zimmer-koeln.de — Zimmer und Wohnungen mieten: möblierte Zimmer ab 350 € im Monat, sofort frei. || ب: موقع zimmer-koeln، استئجار غرف وشقق: غرف مفروشة من ٣٥٠ يورو في الشهر، متاحة فورًا.
+a: www.wohnen-heute.example — Wohnungen kaufen: Häuser und Wohnungen in Köln, gute Preise, Beratung kostenlos. || أ: موقع wohnen-heute، شراء شقق: بيوت وشقق في كولونيا، أسعار جيدة، استشارة مجانية.
+b: www.zimmer-koeln.example — Zimmer und Wohnungen mieten: möblierte Zimmer ab 350 € im Monat, sofort frei. || ب: موقع zimmer-koeln، استئجار غرف وشقق: غرف مفروشة من ٣٥٠ يورو في الشهر، متاحة فورًا.
 ? Sie sind Student und suchen ein Zimmer in Köln. Sie möchten es mieten. || أنت طالب وتبحث عن غرفة في كولونيا للإيجار.
 - a
 - b *
@@ -2153,8 +2155,8 @@ nachmittags | بعد الظهر | m: Nachmittags gehe ich in den Kurs. | بعد 
             { lvl: 'تطبيق', t: R`**Lesen Sie: Teil 2.** (تدريب إضافي)
 
 ~~~read
-a: www.ferienwohnung-ostsee.de — Ferienwohnungen am Meer, 2–6 Personen, mit Küche, ab 60 € pro Nacht. || أ: موقع ferienwohnung-ostsee: شقق إجازة على البحر، من ٢ إلى ٦ أشخاص، بمطبخ، من ٦٠ يورو في الليلة.
-b: www.hotel-ostsee.de — Hotel am Meer, Einzel- und Doppelzimmer mit Frühstück, ab 80 € pro Nacht. || ب: موقع hotel-ostsee: فندق على البحر، غرف مفردة ومزدوجة مع الفطور، من ٨٠ يورو في الليلة.
+a: www.ferienwohnung-ostsee.example — Ferienwohnungen am Meer, 2–6 Personen, mit Küche, ab 60 € pro Nacht. || أ: موقع ferienwohnung-ostsee: شقق إجازة على البحر، من ٢ إلى ٦ أشخاص، بمطبخ، من ٦٠ يورو في الليلة.
+b: www.hotel-ostsee.example — Hotel am Meer, Einzel- und Doppelzimmer mit Frühstück, ab 80 € pro Nacht. || ب: موقع hotel-ostsee: فندق على البحر، غرف مفردة ومزدوجة مع الفطور، من ٨٠ يورو في الليلة.
 ? Sie machen mit Ihrer Familie (5 Personen) Urlaub und möchten selbst kochen. || تقضي إجازة مع عائلتك (٥ أشخاص) وتريدون أن تطبخوا بأنفسكم.
 - a *
 - b

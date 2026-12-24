@@ -1247,11 +1247,11 @@ m: Meine Oma ist klein, aber sie ist sehr lustig. Alle lieben sie. || جدتي �
 - klein und lustig * || قصيرة ومرحة
 - klein und ruhig || قصيرة وهادئة
 
-f: Das ist Tim, ein Freund von mir. Mein Freund heißt Jan. Er wohnt in Wien. || هذا تيم، صديق لي. وحبيبي اسمه يان، ويسكن في فيينا. (ein Freund von mir = صديق من أصدقائي، أما mein Freund فمعناها غالبًا الحبيب)
+f: Das ist Tim, ein Freund von mir. Mein Freund heißt Jan. Er wohnt in Wien. || هذا تيم، صديق لي. وحبيبي اسمه يان، ويسكن في ڤيينا. (ein Freund von mir = صديق من أصدقائي، أما mein Freund فمعناها غالبًا الحبيب)
 ? Wer ist ihr Freund? || من حبيبها؟
 - Tim || تيم
 - Jan * || يان
-- Wien || فيينا
+- Wien || ڤيينا
 ~~~
 
 ## إملاء
@@ -1907,7 +1907,7 @@ Das ist mir egal. || هذا لا يهمني.
 |---|---|---|
 | فرح | [[Toll!]] [[Super!]] [[Wie schön!]] | رائع! ما أجمل هذا! |
 | مفاجأة | [[Wirklich?]] [[Echt?]] | حقًا؟ (Echt مع الأصدقاء فقط) |
-| خسارة / حزن | [[Schade!]] [[Das ist schade.]] | يا للخسارة! |
+| أسف / حزن | [[Schade!]] [[Das ist schade.]] | يا للخسارة! |
 | خيبة أمل | [[Ich bin enttäuscht.]] | أنا محبَط (كنت أنتظر شيئًا أفضل) |
 | تمنٍّ | [[Ich hoffe, …]] [[Hoffentlich!]] | أتمنى أن… / إن شاء الله |
 | قلق | [[Ich habe Angst.]] [[Ich mache mir Sorgen.]] | أنا خائف / أنا قلق |
@@ -1988,7 +1988,7 @@ toll | رائع | m: Der Film ist toll! | الفيلم رائع!
 super | ممتاز | Das Essen ist super. | الطعام ممتاز.
 interessant | ممتع، مشوّق | Der Kurs ist sehr interessant. | الدورة ممتعة جدًا.
 langweilig | ممل | m: Ich finde das Buch langweilig. | أرى أن الكتاب ممل.
-schade | خسارة، للأسف | Du kannst nicht kommen? Schade! | لن تستطيع المجيء؟ يا للخسارة!
+schade | يا للخسارة، للأسف | Du kannst nicht kommen? Schade! | لن تستطيع المجيء؟ يا للخسارة!
 enttäuscht | محبَط (خيبة أمل) | m: Ich bin ein bisschen enttäuscht. | أنا محبَط قليلًا.
 hoffen | يتمنى، يرجو | Ich hoffe, du kommst. | أتمنى أن تأتي.
 hoffentlich | أرجو أن، إن شاء الله | Hoffentlich ist das Wetter schön. | أرجو أن يكون الجو جميلًا.

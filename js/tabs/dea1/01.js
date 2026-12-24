@@ -572,7 +572,7 @@ Wer (sein) [seid] ihr? || مَن أنتم؟
 إذا قال لك أحد [[Sag ruhig du!]] أو [[Wir können uns duzen.]] فهو يعرض عليك [[du]]. والأكبر سنًّا أو الأعلى في العمل هو الذي يعرض عادةً. (D 1.4 في منهج الاندماج: أن تعرض [[du]] وتردّ على العرض.)
 
 ~~~de Frau_Weber=f Tarek=m عرض «du»
-Frau_Weber: Wir können uns duzen. Ich bin Anna. || يمكننا أن نتخاطب بـ «du». أنا آنّا.
+Frau_Weber: Wir können uns duzen. Ich bin Anna. || يمكننا أن نتخاطب بـ «du». أنا آنا.
 Tarek: Gern! Ich bin Tarek. || بكل سرور! أنا طارق.
 ~~~
 
@@ -818,7 +818,7 @@ N, O, U, R, Punkt, S, A, I, D, at, M, A, I, L, Punkt, D, E
 
 ~~~fill Ergänzen Sie. (أكمل)
 Hassan: H, A, [zwei S/Doppel-S], A, N. || اسم حسن، وفيه حرفا S متتاليان.
-Anna: A, [zwei N/Doppel-N], A. || اسم آنّا، وفيه حرفا N متتاليان.
+Anna: A, [zwei N/Doppel-N], A. || اسم آنا، وفيه حرفا N متتاليان.
 nour.said@mail.de: N, O, U, R, [Punkt], S, A, I, D, [at], M, A, I, L, Punkt, D, E. || بريد نور سعيد الإلكتروني.
 ~~~
 

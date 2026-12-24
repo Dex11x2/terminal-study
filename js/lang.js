@@ -222,7 +222,7 @@ function langFence(kind, lines, head){
       const x = deLine(l, {}), [say, ans] = x.de.includes(' => ') ? x.de.split(' => ') : [x.de, x.de];
       const k = 'dict:'+L.ns+deHash(x.voice+'|'+say+'|'+ans), ok = typeof store !== 'undefined' && store.get(k) === '1';
       return '<li class="dict'+(ok ? ' ok' : '')+'" data-ans="'+esc(ans)+'" data-k="'+esc(k)+'">'+sayBtns(say, x.voice)+
-        '<input type="text" dir="ltr" lang="'+code+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="اكتب الجملة '+(i+1)+' اللي سمعتها">'+
+        '<input type="text" dir="ltr" lang="'+code+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="اكتب الجملة '+(i+1)+' التي سمعتها">'+
         '<button type="button" class="dict-go">تحقّق</button>'+deKeys()+'<div class="dict-res" role="status">'+(ok ? '✓ حللتها من قبل' : '')+'</div></li>';
     });
     return box('de-dict', head || 'استمع واكتب', '<p class="de-note">استمع إلى الجملة (مرة أو مرتين، والسلحفاة أبطأ)، واكتبها كما هي تمامًا. '+L.dictNote+'</p><ol class="dict-l">'+items.join('')+'</ol>');
@@ -493,7 +493,7 @@ LANGS.de = {
   exactNote: 'الحروف الكبيرة و ä ö ü ß مهمة.', artNote: 'الأداة ناقصة. يُحفظ الاسم مع أداته.',
   wordNote: 'مع أداتها وجمعها', sayHint: ': مع أداتها (der أو die أو das) وجمعها إن كانت اسمًا',
   dictNote: 'الحروف الكبيرة مهمة في الألمانية. لا يوجد ä في لوحة المفاتيح؟ اضغط على الحرف من الأزرار تحت الخانة، أو اكتب ae (و oe و ue و ss) وستُقبل مع تنبيه.',
-  caseNote: 'في الألمانية يبدأ كل اسم (Name, Land, Stadt) بحرف كبير، وكذلك Sie (حضرتك).'
+  caseNote: 'في الألمانية يبدأ كل اسم (Name, Land, Stadt) بحرف كبير، وكذلك Sie (أنت، رسمي).'
 };
 
 /* ---------- recording (MediaRecorder; nothing leaves the device) ---------- */

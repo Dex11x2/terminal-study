@@ -565,8 +565,8 @@ m: Mit der U-Bahn brauche ich vierzig Minuten, mit dem Fahrrad nur zwanzig. || �
 - zwanzig Minuten * || عشرين دقيقة
 - zwölf Minuten || اثنتي عشرة دقيقة
 
-f: Wir fliegen nicht. Wir fahren mit dem Zug nach Wien. Das dauert acht Stunden. || لن نسافر بالطائرة. سنسافر إلى فيينا بالقطار. يستغرق ذلك ثماني ساعات.
-? Wie fährt die Familie nach Wien? || بأي وسيلة تسافر العائلة إلى فيينا؟
+f: Wir fliegen nicht. Wir fahren mit dem Zug nach Wien. Das dauert acht Stunden. || لن نسافر بالطائرة. سنسافر إلى ڤيينا بالقطار. يستغرق ذلك ثماني ساعات.
+? Wie fährt die Familie nach Wien? || بأي وسيلة تسافر العائلة إلى ڤيينا؟
 - mit dem Flugzeug || بالطائرة
 - mit dem Zug * || بالقطار
 - mit dem Auto || بالسيارة
@@ -708,7 +708,7 @@ Was kostet eine Fahrkarte nach Bonn? || كم سعر التذكرة إلى بون
 ? Der Schalter ist geschlossen. Wo kaufen Sie die Fahrkarte? || الشبّاك مغلق. من أين تشتري التذكرة؟
 - am Automaten *
 - am Gleis
-- im Zug
+- im Café
 > [[am Automaten]] = من الآلة.
 ~~~
 
@@ -1635,7 +1635,7 @@ Mein Zimmer ist klein, aber das Bad ist am [kleinsten]. (klein) || غرفتي ص
 Das Sofa ist [bequemer] als der Stuhl. (bequem) || الأريكة أكثر راحة من الكرسي.
 ~~~
 
-## النقطتان: a ← ä، و o ← ö، و u ← ü
+## النقطتان: a → ä، و o → ö، و u → ü
 
 صفات كثيرة قصيرة (مقطع واحد) فيها [[a]] أو [[o]] أو [[u]] تأخذ النقطتين في الدرجتين:
 
@@ -1947,9 +1947,11 @@ m: Der Regionalexpress nach Bonn fällt heute aus. Bitte nehmen Sie die S-Bahn. 
 
 ## Lesen Teil 2: مواقع السفر
 
+المواقع متخيَّلة، ولهذا تنتهي عناوينها بـ [[.example]] (نهاية مخصّصة للأمثلة). أما في الامتحان فترى [[.de]] أو [[.com]].
+
 ~~~read Lesen Teil 2
-a: www.bahn-info.de — Fahrpläne, Tickets und Verspätungen für alle Züge in Deutschland. || أ: موقع bahn-info: مواعيد وتذاكر وتأخيرات كل القطارات في ألمانيا.
-b: www.stadtbus-koeln.de — Busse und Straßenbahnen in Köln: Linien, Haltestellen, Preise. || ب: موقع stadtbus-koeln: الحافلات والترام في كولونيا: الخطوط، والمحطات، والأسعار.
+a: www.bahn-info.example — Fahrpläne, Tickets und Verspätungen für alle Züge in Deutschland. || أ: موقع bahn-info: مواعيد وتذاكر وتأخيرات كل القطارات في ألمانيا.
+b: www.stadtbus-koeln.example — Busse und Straßenbahnen in Köln: Linien, Haltestellen, Preise. || ب: موقع stadtbus-koeln: الحافلات والترام في كولونيا: الخطوط، والمحطات، والأسعار.
 ? Sie wollen wissen: Wann fährt morgen ein Zug von Köln nach Bonn? || تريد أن تعرف: متى يغادر غدًا قطار من كولونيا إلى بون؟
 - a *
 - b

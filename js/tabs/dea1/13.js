@@ -3,7 +3,7 @@ MORE("dea1", [
       t: "الامتحانات التجريبية (Modelltests)",
       l: 3,
       pre: ["dea1/Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2", "dea1/Wie sagt man das auf Deutsch?"],
-      n: R`الدرس الأول ملخّص للقواعد كلها في جداول (Grammatik auf einen Blick)، وبعده ٥ امتحانات كاملة: ٣ منها بشكل Goethe-Zertifikat A1 (Start Deutsch 1): **Hören** (١٥ سؤالًا، نحو ٢٠ دقيقة)، و **Lesen** (١٥ سؤالًا، نحو ٢٥ دقيقة)، و **Schreiben** (جزءان، نحو ٢٠ دقيقة)، و **Sprechen** (٣ أجزاء، نحو ١٥ دقيقة). المواضيع من وحدات الدورة كلها، والأسماء والأماكن متخيَّلة. حلّ كل امتحان مرة واحدة مع حساب الوقت ودون أن تنظر إلى النص، ثم احسب درجتك بالجدول الذي في آخره، وارجع إلى الدروس التي أخطأت فيها. وفي الامتحان الثالث أيضًا الأجزاء المختلفة في ÖSD و telc. وبعد ذلك امتحانان كاملان بشكل **ÖSD Zertifikat A1** (بقواعد نجاحه: حدّ أدنى لكل جزء) و **telc Deutsch A1 für Zuwanderer** (Sprachbausteine و«استمع وأجب»، والنجاح ٦٠ من ١٠٠).`,
+      n: R`الدرس الأول ملخّص للقواعد كلها في جداول (Grammatik auf einen Blick)، وبعده ٥ امتحانات كاملة: ٣ منها بشكل Goethe-Zertifikat A1 (Start Deutsch 1): **Hören** (١٥ سؤالًا، نحو ٢٠ دقيقة)، و **Lesen** (١٥ سؤالًا، نحو ٢٥ دقيقة)، و **Schreiben** (جزءان، نحو ٢٠ دقيقة)، و **Sprechen** (٣ أجزاء، نحو ١٥ دقيقة). المواضيع من وحدات الدورة كلها، والأسماء والأماكن متخيَّلة، ولهذا تنتهي عناوين المواقع بـ [[.example]] (نهاية مخصّصة للأمثلة). حلّ كل امتحان مرة واحدة مع حساب الوقت ودون أن تنظر إلى النص، ثم احسب درجتك بالجدول الذي في آخره، وارجع إلى الدروس التي أخطأت فيها. وفي الامتحان الثالث أيضًا الأجزاء المختلفة في ÖSD و telc. وبعد ذلك امتحانان كاملان بشكل **ÖSD Zertifikat A1** (بقواعد نجاحه: حدّ أدنى لكل جزء) و **telc Deutsch A1 für Zuwanderer** (Sprachbausteine و«استمع وأجب»، والنجاح ٦٠ من ١٠٠).`,
       goal: [R`تحلّ امتحان A1 كاملًا مع حساب الوقت، دون قاموس، وبشكل الامتحان الرسمي نفسه`, R`تحسب درجتك بحساب Goethe نفسه (٧٥ للجزء المكتوب و ٢٥ للمحادثة، والنجاح ٦٠)`, R`تعرف في أيّ جزء أنت ضعيف، وترجع إلى الدرس الخاص به`, R`تعرف الفرق بين Goethe و ÖSD و telc وتختار الامتحان المناسب لك`, R`تحلّ ÖSD كاملًا وتحسب درجتك بشروطه الثلاثة (٣٨ من ٧٥، و ٦ في القراءة و ٦ في الاستماع، و ٤ في الرسالة)`, R`تحلّ telc كاملًا وتحسب كل جزء بوزنه (١٠٠، والنجاح ٦٠)`],
       time: "نحو ١٠ ساعات: ساعتان لكل امتحان مع التصحيح",
       projects: [
@@ -121,7 +121,7 @@ Karim Hassan || كريم حسن
 
 ~~~de
 Ich nehme den Käse. || سآخذ الجبن.
-Das Sofa steht im Wohnzimmer. || الأريكة في غرفة الجلوس.
+Das Sofa steht im Wohnzimmer. || الأريكة في غرفة المعيشة.
 Ich fahre mit dem Bus. || أركب الحافلة.
 ~~~
 
@@ -439,7 +439,7 @@ Wohin gehst du? Ins Kino. || إلى أين تذهب؟ إلى السينما.
 - Wo
 - Woher
 > الجواب [[Nach Spanien]] = اتجاه ← [[Wohin]].
-? ___ Geschwister hast du? Zwei. || كم أخًا لديك؟ اثنان.
+? ___ Geschwister hast du? Zwei. || كم أخًا وأختًا لديك؟ اثنان.
 - Wie viele *
 - Wie viel
 > شيء يُعَدّ ← [[Wie viele]].
@@ -625,7 +625,7 @@ Frau: Das Kilo kostet zwei Euro vierzig. Heute zwei Kilo für vier Euro. || ال
 - 4,80 €
 
 Frau: Wo ist denn mein Handy? Auf dem Tisch ist es nicht. || المرأة: أين هاتفي؟ ليس على الطاولة.
-Mann: Es liegt im Wohnzimmer, auf dem Sofa. || الرجل: إنه في غرفة الجلوس، على الأريكة.
+Mann: Es liegt im Wohnzimmer, auf dem Sofa. || الرجل: إنه في غرفة المعيشة، على الأريكة.
 ? Wo ist das Handy? || أين الهاتف؟
 - auf dem Tisch || على الطاولة
 - im Schlafzimmer || في غرفة النوم
@@ -740,8 +740,8 @@ Gruß, Petra Lang || مع التحية، بترا لانغ
 ### Teil 2: أيّ إعلان؟ a أم b
 
 ~~~read Lesen Teil 2
-a: www.sprachschule-blau.de — Deutschkurse am Vormittag, Montag bis Freitag, 9–12 Uhr. || أ: موقع sprachschule-blau: دورات ألمانية صباحًا، من الاثنين إلى الجمعة، من ٩ إلى ١٢.
-b: www.vhs-abendkurse.de — Deutschkurse am Abend, Dienstag und Donnerstag, 18–20 Uhr. || ب: موقع vhs-abendkurse: دورات ألمانية مساءً، الثلاثاء والخميس، من ٦ إلى ٨ مساءً.
+a: www.sprachschule-blau.example — Deutschkurse am Vormittag, Montag bis Freitag, 9–12 Uhr. || أ: موقع sprachschule-blau: دورات ألمانية صباحًا، من الاثنين إلى الجمعة، من ٩ إلى ١٢.
+b: www.vhs-abendkurse.example — Deutschkurse am Abend, Dienstag und Donnerstag, 18–20 Uhr. || ب: موقع vhs-abendkurse: دورات ألمانية مساءً، الثلاثاء والخميس، من ٦ إلى ٨ مساءً.
 ? Sie arbeiten von 8 bis 17 Uhr und möchten Deutsch lernen. || تعمل من ٨ إلى ٥ وتريد أن تتعلّم الألمانية.
 - a
 - b *
@@ -1106,8 +1106,8 @@ Frau Becker, Klasse 2b || السيدة بيكر، الفصل ٢ب
 ### Teil 2: أيّ إعلان؟ a أم b
 
 ~~~read Lesen Teil 2
-a: www.zahnarzt-mueller.de — Zahnarztpraxis, Termine nur nach Vereinbarung, Mo–Fr. || أ: موقع zahnarzt-mueller: عيادة أسنان، المواعيد بالاتفاق فقط، من الاثنين إلى الجمعة.
-b: www.zahnnotdienst.de — Zahnärzte am Wochenende und in der Nacht. || ب: موقع zahnnotdienst: أطباء أسنان في عطلة نهاية الأسبوع وفي الليل.
+a: www.zahnarzt-mueller.example — Zahnarztpraxis, Termine nur nach Vereinbarung, Mo–Fr. || أ: موقع zahnarzt-mueller: عيادة أسنان، المواعيد بالاتفاق فقط، من الاثنين إلى الجمعة.
+b: www.zahnnotdienst.example — Zahnärzte am Wochenende und in der Nacht. || ب: موقع zahnnotdienst: أطباء أسنان في عطلة نهاية الأسبوع وفي الليل.
 ? Sie haben am Samstag starke Zahnschmerzen. || لديك ألم شديد في الأسنان يوم السبت.
 - a
 - b *
@@ -1403,7 +1403,7 @@ m: Guten Tag, hier ist das Autohaus Weber. Ihr Auto ist fertig. Sie können es a
 - 320 € *
 - 350 €
 
-f: Hallo Paul, ich bin's, Lea. Ich stehe vor deiner Tür, aber du bist nicht da. Ich warte im Café an der Ecke. || مرحبًا يا باول، هذه أنا، ليا. أقف أمام بابك، لكنك لست موجودًا. سأنتظرك في المقهى الذي على الناصية.
+f: Hallo Paul, ich bin's, Lea. Ich stehe vor deiner Tür, aber du bist nicht da. Ich warte im Café an der Ecke. || مرحبًا يا بول، هذه أنا، ليا. أقف أمام بابك، لكنك لست موجودًا. سأنتظرك في المقهى الذي على الناصية.
 ? Wo wartet Lea? || أين تنتظر ليا؟
 - vor der Tür || أمام الباب
 - im Café * || في المقهى
@@ -1458,8 +1458,8 @@ Bis später, Anna || إلى اللقاء، آنا
 ### Teil 2: أيّ إعلان؟ a أم b
 
 ~~~read Lesen Teil 2
-a: www.bahn-tickets.de — Zugtickets für ganz Deutschland, online kaufen. || أ: موقع bahn-tickets: تذاكر قطارات لكل ألمانيا، اشترِها عبر الإنترنت.
-b: www.fernbus-reisen.de — Günstig mit dem Bus durch Europa, ab 9 €. || ب: موقع fernbus-reisen: سفر رخيص بالحافلة في أوروبا، من ٩ يورو.
+a: www.bahn-tickets.example — Zugtickets für ganz Deutschland, online kaufen. || أ: موقع bahn-tickets: تذاكر قطارات لكل ألمانيا، اشترِها عبر الإنترنت.
+b: www.fernbus-reisen.example — Günstig mit dem Bus durch Europa, ab 9 €. || ب: موقع fernbus-reisen: سفر رخيص بالحافلة في أوروبا، من ٩ يورو.
 ? Sie möchten billig mit dem Bus nach Paris fahren. || تريد أن تسافر إلى باريس بالحافلة وبسعر رخيص.
 - a
 - b *
@@ -1836,7 +1836,7 @@ Kinder unter 6 Jahren: Eintritt frei. || الأطفال دون ٦ سنوات: ا
 - Ja
 - Nein *
 Flohmarkt im Park || سوق الأشياء المستعملة في الحديقة
-Jeden ersten Samstag im Monat, 8–14 Uhr. Sie möchten etwas verkaufen? Ein Tisch kostet 10 Euro. Bitte melden Sie sich per E-Mail an: flohmarkt@stadtpark.at || أول سبت من كل شهر، من ٨ إلى ٢ ظهرًا. تريد أن تبيع شيئًا؟ الطاولة بـ ١٠ يورو. سجّل من فضلك بالبريد الإلكتروني.
+Jeden ersten Samstag im Monat, 8–14 Uhr. Sie möchten etwas verkaufen? Ein Tisch kostet 10 Euro. Bitte melden Sie sich per E-Mail an: flohmarkt@example.com || أول سبت من كل شهر، من ٨ إلى ٢ ظهرًا. تريد أن تبيع شيئًا؟ الطاولة بـ ١٠ يورو. سجّل من فضلك بالبريد الإلكتروني.
 ? Kann man nur am ersten Samstag im Monat kommen? || هل يمكنك أن تأتي في أول سبت من الشهر فقط؟
 - Ja *
 - Nein
@@ -2528,23 +2528,23 @@ Ihre Schulleitung || إدارة المدرسة
 
 ~~~read telc Lesen Teil C
 Sie suchen eine Wohnung für Ihre Familie (2 Kinder). || تبحث عن شقة لأسرتك (طفلان).
-a: 1-Zimmer-Apartment, 30 m², ideal für Studenten. www.wohnen-klein.de || أ: شقة من غرفة واحدة، ٣٠ مترًا مربعًا، مناسبة للطلاب.
-b: 4-Zimmer-Wohnung mit Garten, Schule in der Nähe. www.familienwohnung.de || ب: شقة من ٤ غرف بحديقة، والمدرسة قريبة.
+a: 1-Zimmer-Apartment, 30 m², ideal für Studenten. www.wohnen-klein.example || أ: شقة من غرفة واحدة، ٣٠ مترًا مربعًا، مناسبة للطلاب.
+b: 4-Zimmer-Wohnung mit Garten, Schule in der Nähe. www.familienwohnung.example || ب: شقة من ٤ غرف بحديقة، والمدرسة قريبة.
 ? Welche Internetadresse passt? || أيّ موقع يناسب؟
-- a: www.wohnen-klein.de
-- b: www.familienwohnung.de *
+- a: www.wohnen-klein.example
+- b: www.familienwohnung.example *
 Sie möchten am Abend einen Computerkurs machen. || تريد أن تأخذ دورة حاسوب في المساء.
-a: Computerkurs für Anfänger, Montag und Mittwoch, 18–20 Uhr. www.vhs-pc.de || أ: دورة حاسوب للمبتدئين، الاثنين والأربعاء، من ٦ إلى ٨ مساءً.
-b: Computer-Reparatur, schnell und billig, Mo–Fr 9–17 Uhr. www.pc-hilfe.de || ب: إصلاح حواسيب، بسرعة وبسعر رخيص، من ٩ إلى ٥.
+a: Computerkurs für Anfänger, Montag und Mittwoch, 18–20 Uhr. www.vhs-pc.example || أ: دورة حاسوب للمبتدئين، الاثنين والأربعاء، من ٦ إلى ٨ مساءً.
+b: Computer-Reparatur, schnell und billig, Mo–Fr 9–17 Uhr. www.pc-hilfe.example || ب: إصلاح حواسيب، بسرعة وبسعر رخيص، من ٩ إلى ٥.
 ? Welche Internetadresse passt? || أيّ موقع يناسب؟
-- a: www.vhs-pc.de *
-- b: www.pc-hilfe.de
+- a: www.vhs-pc.example *
+- b: www.pc-hilfe.example
 Ihr Kind ist krank. Es ist Sonntag. || طفلك مريض، واليوم الأحد.
-a: Kinderarztpraxis Dr. Berg, Mo–Fr 8–12 Uhr. www.kinderarzt-berg.de || أ: عيادة أطفال، من الاثنين إلى الجمعة صباحًا.
-b: Ärztlicher Notdienst: Tag und Nacht, auch am Wochenende. Tel. 116 117 www.notdienst.de || ب: خدمة الطوارئ الطبية: ليلًا ونهارًا، وفي عطلة نهاية الأسبوع أيضًا.
+a: Kinderarztpraxis Dr. Berg, Mo–Fr 8–12 Uhr. www.kinderarzt-berg.example || أ: عيادة أطفال، من الاثنين إلى الجمعة صباحًا.
+b: Ärztlicher Notdienst: Tag und Nacht, auch am Wochenende. Tel. 116 117 www.notdienst.example || ب: خدمة الطوارئ الطبية: ليلًا ونهارًا، وفي عطلة نهاية الأسبوع أيضًا.
 ? Welche Internetadresse passt? || أيّ موقع يناسب؟
-- a: www.kinderarzt-berg.de
-- b: www.notdienst.de *
+- a: www.kinderarzt-berg.example
+- b: www.notdienst.example *
 ~~~
 
 [[116 117]] رقم حقيقي في ألمانيا: طبيب الطوارئ حين تكون العيادات مغلقة (ليس الإسعاف، فالإسعاف ١١٢). وفي (٢) في الإعلان [[b]] كلمة [[Computer]] أيضًا، لكنه إصلاح لا دورة.

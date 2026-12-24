@@ -435,7 +435,7 @@ Er isst nicht gern Gemüse.
 Ich habe Hunger.
 ~~~`,
           deep: {
-            why: R`الطعام من أوائل الموضوعات في أي امتحان A1: في Goethe «Essen und Trinken» موضوع ثابت في Sprechen Teil 2، وفي ÖSD من الموضوعات التي تختار منها عندما تعرّف بنفسك. وفي الحياة: المطعم الجامعي والدعوات والسوبرماركت كل يوم.`,
+            why: R`الطعام من أوائل الموضوعات في أي امتحان A1: في Goethe «Essen und Trinken» هو المثال الذي تشرح به الوثيقة الرسمية Sprechen Teil 2 (ص ٥١)، وفي ÖSD من الموضوعات التي تختار منها عندما تعرّف بنفسك. وفي الحياة: المطعم الجامعي والدعوات والسوبرماركت كل يوم.`,
             how: R`فعل + [[gern]] ([[Ich esse gern …]])، والعكس [[nicht gern]]، والمقارنة [[lieber]] و [[am liebsten]]. والطعام عمومًا دون أداة. و [[essen]]: [[du isst]] و [[er isst]]. و [[mögen]]: [[ich mag]] و [[er mag]] بالشكل نفسه.`,
             when: R`[[gern]] مع أي فعل ([[Ich koche gern]]، [[Ich lese gern]]). و [[mögen]] مع الشيء مباشرة ([[Ich mag Tee]]). و [[Ich habe Hunger]] و [[Ich habe Durst]] عندما تكون جائعًا أو عطشان الآن.`,
             mistakes: R`- [[du esst]] أو [[er esst]]: الصحيح [[du isst]] و [[er isst]].
@@ -859,7 +859,7 @@ Kunde: Entschuldigung, wo finde ich Reis? || عفوًا، أين أجد الأر
 Mitarbeiterin: Reis ist da hinten links. || الأرز هناك في الخلف على اليسار.
 Kunde: Danke. Und haben Sie auch Fisch? || شكرًا. وهل عندكم سمك أيضًا؟
 Mitarbeiterin: Nein, leider haben wir keinen Fisch. || لا، للأسف ليس عندنا سمك.
-Kunde: Schade. Dann nehme ich den Käse hier. || خسارة. إذن آخذ هذا الجبن.
+Kunde: Schade. Dann nehme ich den Käse hier. || يا للخسارة! إذن آخذ هذا الجبن.
 ~~~
 
 ## تسأل عن شيء
@@ -1271,7 +1271,7 @@ Kundin: Entschuldigung, wo sind die Eier? || عفوًا، أين البيض؟
 Mitarbeiter: Die Eier sind da hinten rechts. || البيض هناك في الخلف على اليمين.
 Kundin: Danke. Haben Sie auch Fisch? || شكرًا. وهل عندكم سمك؟
 Mitarbeiter: Nein, wir haben keinen Fisch. Und Hähnchen gibt es heute auch nicht mehr. || لا، ليس عندنا سمك. والدجاج أيضًا نفد اليوم.
-Kundin: Schade. Und der Käse hier? || خسارة. وهذا الجبن؟
+Kundin: Schade. Und der Käse hier? || يا للخسارة! وهذا الجبن؟
 Mitarbeiter: Der ist sehr gut. Nehmen Sie ihn! || إنه جيد جدًا. خذيه!
 ~~~
 

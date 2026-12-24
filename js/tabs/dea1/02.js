@@ -72,7 +72,7 @@ Dina: Ich hatte Fieber. || كانت عندي حمّى.
 ~~~de Jonas=m Salma=f
 Jonas: Hallo Salma! Hast du am Samstag Zeit? Gehen wir ins Kino? || مرحبًا يا سلمى! هل أنتِ متفرغة يوم السبت؟ هل نذهب إلى السينما؟
 Salma: Am Samstag? Leider nicht. Ich arbeite. || السبت؟ للأسف لا. أنا أعمل.
-Jonas: Schade! Und am Sonntag? || خسارة! ويوم الأحد؟
+Jonas: Schade! Und am Sonntag? || يا للخسارة! ويوم الأحد؟
 Salma: Am Sonntag habe ich Zeit. Wann? || يوم الأحد أنا متفرغة. متى؟
 Jonas: Um acht Uhr? Der Film beginnt um halb neun. || في الساعة الثامنة؟ يبدأ الفيلم في الثامنة والنصف.
 Salma: Gut! Wo treffen wir uns? || جيد! أين نلتقي؟
@@ -668,7 +668,7 @@ Arzthelfer: Gut. Bis Freitag! || جيد. إلى اللقاء يوم الجمعة
 **قيّم نفسك:** هل في لافتتك يوم مغلق ومواعيد في الصباح وبعد الظهر؟ هل استعملت [[am]] لليوم و [[um]] للساعة؟ هل الموعد في وقت مكتوب على اللافتة؟ هل بدأت الحوار بتحية وختمته بوداع؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Wortgruppen (Wochentage، Tageszeiten، ص ٧٩) و Präpositionen temporal (am، um، von … bis، ab، ص ١٠٠ وما بعدها)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Wortgruppen (Wochentage، Tageszeiten، ص ٧٩) و Präpositionen temporal (am، um، von … bis، ab، ص ١٠٤)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Rahmencurriculum für Integrationskurse: 8.1.1 (ص ١٣٠) و 2.1.5 (ص ٨٥)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "DWDS: Sonnabend", url: "https://www.dwds.de/wb/Sonnabend" },
             { t: "DWDS: morgen", url: "https://www.dwds.de/wb/morgen" },
@@ -799,7 +799,7 @@ Nach dem Essen gehe ich spazieren. || بعد الأكل أتمشّى.
 [[vor dem]] و [[nach dem]] جاهزتان الآن (حالة Dativ لاحقًا). و [[spazieren gehen]] إضافة صغيرة: «يتمشّى».
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
-? Ich fahre ___ zwei Wochen nach Kairo. || سأسافر إلى القاهرة مدة أسبوعين.
+? Ich fahre ___ zwei Wochen nach Kairo. || سأسافر إلى القاهرة ___ أسبوعين.
 - für *
 - ab
 - vor
@@ -1042,7 +1042,7 @@ Ich sehe nie fern. || لا أشاهد التلفاز أبدًا.
 - immer *
 - manchmal
 > «كل صباح دون استثناء» = [[immer]].
-? Ich sehe ___ fern. Ich habe keinen Fernseher. || لا أشاهد التلفاز أبدًا، فليس لديّ جهاز تلفاز.
+? Ich sehe ___ fern. Ich habe keinen Fernseher. || كم مرة أشاهد التلفاز؟ ___. ليس لديّ جهاز تلفاز.
 - nie *
 - oft
 - immer
@@ -1223,7 +1223,7 @@ Dann sieht sie fern. || ثم تشاهد التلفاز.
 ~~~de Sara=f Ali=m
 Sara: Hast du am Samstag Zeit? Lernen wir zusammen? || هل لديك وقت يوم السبت؟ هل ندرس معًا؟
 Ali: Am Samstag? Leider nicht. Ich arbeite. || يوم السبت؟ للأسف لا. أنا أعمل.
-Sara: Schade. Und am Sonntag? || خسارة. ويوم الأحد؟
+Sara: Schade. Und am Sonntag? || يا للخسارة! ويوم الأحد؟
 Ali: Ja, am Sonntag geht es. Um wie viel Uhr? || نعم، الأحد مناسب. في أي ساعة؟
 Sara: Um drei? || في الثالثة؟
 Ali: Gut, um drei. Bis Sonntag! || حسنًا، في الثالثة. إلى اللقاء يوم الأحد!
@@ -1276,7 +1276,7 @@ Lernen / wir / zusammen? || هل ندرس معًا؟
 | [[Super!]] / [[Prima!]] | [[Am Samstag geht es leider nicht.]] |
 | [[Ja, das geht.]] | [[Ich kann leider nicht.]] |
 
-والاعتذار المهذّب = **اعتذار + السبب + اقتراح**: [[Leider nicht. Ich arbeite. Und am Sonntag?]]. و [[Schade!]] = خسارة.
+والاعتذار المهذّب = **اعتذار + السبب + اقتراح**: [[Leider nicht. Ich arbeite. Und am Sonntag?]]. و [[Schade!]] = يا للخسارة.
 
 خذ [[keine Zeit]] و [[Ich kann nicht]] الآن عبارات جاهزة: لـ [[kein]] و [[können]] دروس لاحقة.
 
@@ -1285,7 +1285,7 @@ Lernen / wir / zusammen? || هل ندرس معًا؟
 - Leider nicht.
 - Ja, gern! *
 - Schade!
-> القبول = [[Ja, gern!]]. و [[Leider nicht]] اعتذار، و [[Schade!]] = خسارة.
+> القبول = [[Ja, gern!]]. و [[Leider nicht]] اعتذار، و [[Schade!]] = يا للخسارة.
 ? Welche Antwort ist eine höfliche Absage? || أي جواب اعتذار مهذّب؟
 - Nein.
 - Ich habe keine Zeit.
@@ -1527,7 +1527,7 @@ f: Hallo Herr Ali, hier ist die Praxis Dr. Berger. Ihr Termin am Montag geht lei
 - Dienstag um zehn * || الثلاثاء في العاشرة
 - Dienstag um elf || الثلاثاء في الحادية عشرة
 
-m: Hallo Lisa, hier ist Paul. Wir treffen uns heute nicht um sieben, sondern um halb acht. Bis später! || مرحبًا يا ليزا، أنا باول. لن نلتقي اليوم في السابعة، بل في السابعة والنصف. أراك لاحقًا!
+m: Hallo Lisa, hier ist Paul. Wir treffen uns heute nicht um sieben, sondern um halb acht. Bis später! || مرحبًا يا ليزا، أنا بول. لن نلتقي اليوم في السابعة، بل في السابعة والنصف. أراك لاحقًا!
 ? Wann treffen sie sich? || متى يلتقيان؟
 - 7:00
 - 7:30 *
@@ -1635,7 +1635,7 @@ Liebe Grüße
 Karim
 ~~~
 
-هذا نموذج للإجابة. **لماذا:** لكل نقطة جملة، وجملة إضافية قصيرة ([[Bitte antworte bis Donnerstag]]: أجيبي من فضلك حتى يوم الخميس، ويوم الخميس محسوب) تجعل الرسالة طبيعية. و [[bei mir]] = عندي (عبارة جاهزة).
+هذا نموذج للإجابة. **لماذا:** لكل نقطة جملة، وجملة إضافية قصيرة ([[Bitte antworte bis Donnerstag]]: أجيبي من فضلك في موعد أقصاه يوم الخميس) تجعل الرسالة طبيعية. و [[bei mir]] = عندي (عبارة جاهزة).
 
 **قيّم نفسك:**
 
