@@ -1895,9 +1895,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|* و ? و [ ]": {
-  "hash": "2dabe4999613",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "93da5c0c2600",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|--help لأداة مبتعرفهاش ممكن يشغّلها": {
   "hash": "d8c20dccc93f",
@@ -2055,9 +2055,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|cp": {
-  "hash": "6e650ea66d8f",
+  "hash": "6247d4910ef6",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|cron للسكربت": {
   "hash": "366af1d0212c",
@@ -2295,9 +2295,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
  },
  "bash|ln -s": {
-  "hash": "c67e7b520094",
+  "hash": "da9b2f94f27e",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|ln -s في Git Bash عمل نسخة مش link": {
   "hash": "b9890cb27d39",
@@ -2355,9 +2355,9 @@
   "on": "ubuntu:24.04 in Docker (man pages restored, pipx tldr 3.4.4, apt tldr 0.9.2 and tealdeer 1.6.1 failures re-run); docs: npm tldr row and Ubuntu 26.04 row not re-run"
  },
  "bash|mkdir": {
-  "hash": "bd4ddc1a4d5d",
+  "hash": "0072cc7ec2a6",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|mktemp": {
   "hash": "949703a62115",
@@ -2365,9 +2365,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|mv": {
-  "hash": "005437f11959",
+  "hash": "d9c6e0ef3b4e",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|nano": {
   "hash": "87b5105e715a",
@@ -2490,9 +2490,9 @@
   "on": "re-checked after b113e589: dig awk fence ran on the same trace.txt, nethogs SYS_PTRACE proof ran in a second container, resolvectl statistics run with and without sudo in the bl-dns lab; docs: nmap sudo note from the nmap docs"
  },
  "bash|rm": {
-  "hash": "1b18925b6501",
+  "hash": "ffe832e5792f",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|scp / rsync": {
   "hash": "1578b8119197",
@@ -2650,9 +2650,9 @@
   "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
  },
  "bash|touch": {
-  "hash": "d1ccf74e071e",
+  "hash": "12196c58c923",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|tr": {
   "hash": "82c32f94f3d6",

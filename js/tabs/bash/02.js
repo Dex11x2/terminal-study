@@ -268,6 +268,13 @@ $__bt-- projects
 mkdir -p app/src/components
 mkdir -p app/{public,logs,tests}`,
           try: "جوه lab اعمل [[mkdir -p app/{src,public,logs}]] وبعدين [[ls app]].",
+          ref: [
+            { t: R`mkdir(1)`, url: "https://man7.org/linux/man-pages/man1/mkdir.1.html" },
+            { t: R`rmdir(1)`, url: "https://man7.org/linux/man-pages/man1/rmdir.1.html" },
+          ],
+          pre: [
+            { to: "bash/cd", why: R`بندخل الفولدرات اللي بنعملها` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[mkdir -p app/{src,public,logs}]]، وبعدين [[mkdir app]] و [[echo $?]]، وبعدين [[mkdir -p app]] و [[echo $?]].`, done: R`[[mkdir app]] طلّع [[cannot create directory 'app': File exists]] و [[$?]] طبع 1، و [[mkdir -p app]] سكت و [[$?]] طبع 0. عشان كده [[-p]] هو اللي بيتكتب في السكربتات.`, sol: R`~~~bash
 mkdir -p app/{src,public,logs}
@@ -524,6 +531,13 @@ secret
           example: R`touch index.js .env
 touch app/src/{server,routes}.js`,
           try: "اعمل [[app/src/server.js]] و [[.env]] وتأكد إن [[.env]] مش باين غير بـ [[ls -a]].",
+          ref: [
+            { t: R`touch(1)`, url: "https://man7.org/linux/man-pages/man1/touch.1.html" },
+            { t: R`truncate(1)`, url: "https://man7.org/linux/man-pages/man1/truncate.1.html" },
+          ],
+          pre: [
+            { to: "bash/ls", why: R`بنشوف التاريخ والحجم بـ ls -l` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** [[touch app/src/server.js .env]] وقارن [[ls]] و [[ls -a]] جوه نفس الفولدر.`, done: R`[[.env]] ظاهر في [[ls -a]] بس، و [[ls app/src]] فيه [[server.js]]، و [[ls -l]] بيقول إن حجمهم 0.`, sol: R`~~~bash
 mkdir -p app/src
@@ -723,6 +737,13 @@ access=2026-12-24 08:36:54.839198125 +0000 | modify=2026-01-15 09:30:00.00000000
 cp -r src src_backup
 cp -i *.js backup/`,
           try: "انسخ فولدر app كله لـ [[app_copy]]، واتأكد إن الملفات اتنسخت جواه.",
+          ref: [
+            { t: R`cp(1)`, url: "https://man7.org/linux/man-pages/man1/cp.1.html" },
+            { t: R`GNU Coreutils: cp invocation`, url: "https://www.gnu.org/software/coreutils/manual/coreutils.html#cp-invocation" },
+          ],
+          pre: [
+            { to: "bash/mkdir", why: R`بننسخ لفولدرات بنعملها` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[touch .env.example]] وبعدين [[cp .env.example .env]].`, done: R`[[ls -a]] فيه الملفين، والأصل لسه موجود: [[cp]] مبيحرّكش الأصل زي [[mv]].`, sol: R`~~~bash
 touch .env.example
@@ -987,6 +1008,12 @@ exit=0
 mv *.log logs/
 mv app_copy app_v2`,
           try: "غيّر اسم [[app_copy]] لـ [[app_v2]]، وبعدين انقل أي ملف جواه لـ lab.",
+          ref: [
+            { t: R`mv(1)`, url: "https://man7.org/linux/man-pages/man1/mv.1.html" },
+          ],
+          pre: [
+            { to: "bash/cp", why: R`mv زي cp بس بيشيل الأصل` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[touch old.js]] وبعدين غيّر اسمه بـ [[mv old.js new.js]].`, done: R`[[ls]] فيه [[new.js]] بس ومفيش [[old.js]].`, sol: R`~~~bash
 touch old.js
@@ -1193,6 +1220,13 @@ rm -i *.log
 rm -r old_folder
 rm -rf node_modules`,
           try: "امسح [[app_v2]] بـ [[rm -ri]] ورد بـ y على كل سؤال عشان تحس هو بيمسح إيه بالظبط.",
+          ref: [
+            { t: R`rm(1)`, url: "https://man7.org/linux/man-pages/man1/rm.1.html" },
+            { t: R`shred(1)`, url: "https://man7.org/linux/man-pages/man1/shred.1.html" },
+          ],
+          pre: [
+            { to: "bash/ls", why: R`بنتأكد بـ ls قبل ما نمسح` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**محاكاة:** [[touch a.log b.log]] وبعدين [[rm -i *.log]]، ورد بـ [[y]] على الأول و [[n]] على التاني.`, done: R`[[ls]] فيه [[b.log]] بس: اللي رديت عليه بـ [[n]] فضل.`, sol: R`~~~bash
 touch a.log b.log
@@ -1435,6 +1469,14 @@ shred: secret/key.txt: removed
 ls -l current
 sudo ln -s /etc/nginx/sites-available/myapp /etc/nginx/sites-enabled/`,
           try: "اعمل لينك اسمه current بيشاور على app، وادخله بـ [[cd current]] ولاحظ [[ls -l]] بيوريك السهم.",
+          ref: [
+            { t: R`ln(1)`, url: "https://man7.org/linux/man-pages/man1/ln.1.html" },
+            { t: R`readlink(1)`, url: "https://man7.org/linux/man-pages/man1/readlink.1.html" },
+            { t: R`realpath(1)`, url: "https://man7.org/linux/man-pages/man1/realpath.1.html" },
+          ],
+          pre: [
+            { to: "bash/cp", why: R`الفرق بين نسخة و link` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** [[ln -s app current]] و [[ls -l current]]، وبعدين [[cd current]] و [[pwd]] و [[pwd -P]].`, done: R`سطر [[ls -l]] بيبدأ بـ [[l]] وآخره [[current -> app]]، و [[pwd]] بيطبع مسار فيه [[current]] و [[pwd -P]] بيطبع المسار الحقيقي اللي فيه [[app]].`, sol: R`~~~bash
 mkdir -p app
@@ -1656,6 +1698,13 @@ ls img[0-9].png
 echo rm *.log
 ls "*.js"`,
           try: R`في lab اعمل [[touch a1.log a2.log b10.log]]، وجرّب [[ls a?.log]] و [[ls *.log]] و [[ls "*.log"]] ولاحظ الفرق.`,
+          ref: [
+            { t: R`Bash manual: Filename Expansion`, url: "https://www.gnu.org/software/bash/manual/bash.html#Filename-Expansion" },
+            { t: R`glob(7)`, url: "https://man7.org/linux/man-pages/man7/glob.7.html" },
+          ],
+          pre: [
+            { to: "bash/ls", why: R`بنجرب الـ patterns على ls` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[touch a1.log a2.log b10.log]]، وبعدين [[ls a?.log]] و [[ls ?10.log]].`, done: R`الأول طلّع [[a1.log a2.log]] بس، والتاني طلّع [[b10.log]] بس: [[?]] حرف واحد بالظبط.`, sol: R`~~~bash
 touch a1.log a2.log b10.log
