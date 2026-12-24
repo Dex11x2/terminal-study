@@ -452,6 +452,8 @@ messages.mjs            الرسايل، وإزاي نخلّي كل واحدة �
 pages/checkout.html     الصفحة
 ~~~
 
+التسطيب: [[npm i -D @playwright/test]] (وبيستخدم Chrome اللي عندك).
+
 ~~~js matrix.mjs
 // node matrix.mjs: is every message really seen, on every screen and theme, from where the visitor stands?
 import { chromium } from "@playwright/test";
@@ -951,6 +953,8 @@ cases.json       الحالات
 accepted.json    الفروق اللي قبلناها
 score.mjs        العدّاد
 ~~~
+
+التسطيب: [[npm i -D @playwright/test]] (وبيستخدم Chrome اللي عندك).
 
 ~~~js page-old.mjs
 // the page as the old site draws it: this is the reference, nobody edits it
