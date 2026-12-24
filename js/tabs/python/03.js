@@ -212,7 +212,7 @@ $ python3 loc_debug.py web 2>/dev/null | grep دخلت
 
 - الرقم بيعد السطور الفاضية والتعليقات. ده «سطور» مش «كود»، زي [[wc]]. ولو عايز الكود بس استخدم أداة زي [[cloc]].
 - ملف من غير سطر جديد في آخره بيطلع أكتر من [[wc -l]] بواحد (درس «if __name__»).` },
-        { lvl: 'متوسط', t: R`مرآة فولدر`, what: R`[[mirror.py SRC DST]] بينسخ بـ [[copy2]] الملفات الجديدة أو اللي اتغيّرت بس (بالحجم والـ mtime)، و [[--delete]] بيمسح من DST اللي اتمسح من SRC، و [[--dry-run]] بيطبع اللي هيحصل من غير ما يعمله.`, done: R`أول تشغيل بينسخ كله، والتاني بيطبع «مفيش تغيير» ومبينسخش حاجة، وبعد ما تعدّل ملف واحد بينسخه هو بس، و [[--delete]] عمره ما بيمسح بره DST (فيه [[safe_rmtree]] بتاع الدرس).`, sol: R`**هتشوف إيه:** فولدرين متطابقين بأمر واحد: أول مرة بينسخ كله، وبعد كده اللي اتغيّر بس، و [[--dry-run]] بيقولك هيعمل إيه من غير ما يعمله.
+        { lvl: 'متوسط', t: R`مرآة فولدر`, what: R`[[mirror.py SRC DST]] بينسخ بـ [[copy2]] الملفات الجديدة أو اللي اتغيّرت بس (بالحجم والـ mtime)، و [[--delete]] بيمسح من DST اللي اتمسح من SRC، و [[--dry-run]] بيطبع اللي هيحصل من غير ما يعمله.`, done: R`أول تشغيل بينسخ كله، والتاني بيطبع «مفيش تغيير» ومبينسخش حاجة، وبعد ما تعدّل ملف واحد بينسخه هو بس، و [[--delete]] عمره ما بيمسح بره DST (فحص المسار بـ [[resolve()]] زي [[safe_rmtree]] بتاع الدرس).`, sol: R`**هتشوف إيه:** فولدرين متطابقين بأمر واحد: أول مرة بينسخ كله، وبعد كده اللي اتغيّر بس، و [[--dry-run]] بيقولك هيعمل إيه من غير ما يعمله.
 
 ~~~python mirror.py
 """mirror.py [--delete] [--dry-run] SRC DST"""
@@ -775,10 +775,10 @@ PS> py -m pytest -q -p no:cacheprovider
 
 ~~~json rules.json
 [
-  { "match": "invoice-*.pdf", "to": "فواتير/{year}" },
-  { "match": "*.jpg", "to": "صور/{year}/{month}" },
-  { "match": "*.png", "to": "صور/{year}/{month}" },
-  { "match": "*.pdf", "to": "مستندات" }
+  { "match": "invoice-*.pdf", "to": "invoices/{year}" },
+  { "match": "*.jpg", "to": "photos/{year}/{month}" },
+  { "match": "*.png", "to": "photos/{year}/{month}" },
+  { "match": "*.pdf", "to": "documents" }
 ]
 ~~~
 
@@ -861,29 +861,29 @@ cv.pdf
 invoice-204.pdf
 todo.xyz
 $ python3 tidy.py --dry-run inbox home
-IMG_001.JPG -> صور/2026/07/IMG_001 (2).JPG
-chart.png -> صور/2026/11/chart.png
-cv.pdf -> مستندات/cv.pdf
-invoice-204.pdf -> فواتير/2026/invoice-204.pdf
+IMG_001.JPG -> photos/2026/07/IMG_001 (2).JPG
+chart.png -> photos/2026/11/chart.png
+cv.pdf -> documents/cv.pdf
+invoice-204.pdf -> invoices/2026/invoice-204.pdf
 هيتنقل 4 ملف
 $ ls inbox | wc -l
 5
 $ python3 tidy.py inbox home
-IMG_001.JPG -> صور/2026/07/IMG_001 (2).JPG
-chart.png -> صور/2026/11/chart.png
-cv.pdf -> مستندات/cv.pdf
-invoice-204.pdf -> فواتير/2026/invoice-204.pdf
+IMG_001.JPG -> photos/2026/07/IMG_001 (2).JPG
+chart.png -> photos/2026/11/chart.png
+cv.pdf -> documents/cv.pdf
+invoice-204.pdf -> invoices/2026/invoice-204.pdf
 اتنقل 4 ملف
 $ python3 tidy.py inbox home
 اتنقل 0 ملف
 $ ls inbox
 todo.xyz
 $ find home -type f | sort
-home/صور/2026/07/IMG_001 (2).JPG
-home/صور/2026/07/IMG_001.JPG
-home/صور/2026/11/chart.png
-home/فواتير/2026/invoice-204.pdf
-home/مستندات/cv.pdf
+home/documents/cv.pdf
+home/invoices/2026/invoice-204.pdf
+home/photos/2026/07/IMG_001 (2).JPG
+home/photos/2026/07/IMG_001.JPG
+home/photos/2026/11/chart.png
 ~~~
 
 **ليه التصميم ده:**
@@ -1975,7 +1975,7 @@ $ printf 'سلام' > s.txt; wc -c -m s.txt
 **بتفرق في إيه:** عمود في داتابيز حده «٢٥٥ بايت» بياخد نص عدد الحروف العربي، ولو قصيت bytes من النص ([[data[:5]]]) ممكن تقص حرف نصين وتاخد [[UnicodeDecodeError]]. قص النص قبل ما تحوّله.
 
 **الغلطة الشائعة:** تحسب إن [[len]] بتقول اللي العين بتشوفه. حرف عليه تشكيل زي [["بَ"]] طوله ٢ حرف: الباء والفتحة كل واحدة لوحدها.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[PYTHONIOENCODING=cp1252 python -c 'print("سلام")']] (في PowerShell [[$env:PYTHONIOENCODING="cp1252"]]). اقرا آخر سطر في الخطأ وصلّحه بطريقتين.`, done: R`[[UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-3: character maps to <undefined>]]، وصلّحته مرة بـ [[PYTHONIOENCODING=utf-8]] ومرة بـ [[python -X utf8]]، وشلت المتغير بعدها.`, sol: R`~~~text المشكلة على أوبونتو 24.04
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[PYTHONIOENCODING=cp1252 python -c 'print("سلام")']] (في PowerShell [[$env:PYTHONIOENCODING="cp1252"]]). اقرا آخر سطر في الخطأ وصلّحه بطريقتين.`, done: R`[[UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-3: character maps to <undefined>]]، وصلّحته مرة بـ [[PYTHONIOENCODING=utf-8]]، ومرة بإني شلت المتغير وشغّلت [[python -X utf8]] (الخيار لوحده مبيكسبش على المتغير المتظبط غلط).`, sol: R`~~~text المشكلة على أوبونتو 24.04
 $ PYTHONIOENCODING=cp1252 python3 -c 'print("سلام")' 2>&1 | tail -1
 UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-3: character maps to <undefined>
 ~~~

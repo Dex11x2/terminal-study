@@ -290,8 +290,8 @@ def main() -> int:
         capture_output=True, text=True, encoding="utf-8",
     )
     if r.returncode != 0 or "connection" in r.stderr.lower():
-        last = (r.stderr.strip().splitlines() or ["من غير رسالة"])[-1]
-        print(f"مقدرتش أسأل PyPI: {last[:160]}", file=sys.stderr)
+        print("مقدرتش أوصل لـ PyPI. اتأكد من النت (أو الـ proxy) وجرّب تاني", file=sys.stderr)
+        print(r.stderr.strip()[:300], file=sys.stderr)
         return 1
     rows = json.loads(r.stdout)
     print(to_markdown(rows) if rows else "كل المكتبات على آخر نسخة")
@@ -317,8 +317,9 @@ exit: 0
 ومن غير نت (قلّدته بـ proxy مش موجود):
 
 ~~~text الناتج
-$ HTTPS_PROXY=http://127.0.0.1:9 .venv/bin/python outdated.py; echo "exit: $?"
-مقدرتش أسأل PyPI: WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'ProxyError('Cannot connect to proxy.', NewCo
+$ HTTPS_PROXY=http://127.0.0.1:9 .venv/bin/python outdated.py 2>&1 | head -1
+مقدرتش أوصل لـ PyPI. اتأكد من النت (أو الـ proxy) وجرّب تاني
+$ HTTPS_PROXY=http://127.0.0.1:9 .venv/bin/python outdated.py 2>/dev/null; echo "exit: $?"
 exit: 1
 $ HTTPS_PROXY=http://127.0.0.1:9 .venv/bin/pip list --outdated --format=json --retries 1 2>/dev/null; echo "exit: $?"
 []
@@ -734,9 +735,8 @@ certifi==2026.11.20 \
 
 | | [[lock.py]] | [[pip-compile --generate-hashes]] | [[uv lock]] |
 |---|---|---|---|
-| البصمات | للملف بتاع جهازك | لكل ملفات النسخة | لكل ملفات النسخة |
-| أكتر من نظام | لأ | البصمات آه، بس اختيار المكتبات لنظامك | آه، ملف واحد لكل الأنظمة |
-| بينزّل المكتبات عشان يعمل الملف | آه | في الغالب لأ | في الغالب لأ |
+| البصمات | واحدة، للملف بتاع جهازك | كذا بصمة لكل نسخة | في [[uv.lock]] نفسه |
+| أكتر من نظام | لأ | بيتعمل على كل بيئة لوحدها | آه، ملف واحد لكل الأنظمة |
 
 العمودين الأخيرين من وثائق pip-tools و uv، مش من تشغيل هنا. في شغل حقيقي استخدم واحد منهم، ودي عشان تفهم هما بيعملوا إيه.
 
@@ -1602,11 +1602,214 @@ diff requirements.txt requirements-new.txt
 Compare-Object (Get-Content requirements.txt) (Get-Content requirements-new.txt)`,
           try: "في venv فيه مكتبة واحدة زي fastapi، شغّل [[pip freeze]] وشوف كام مكتبة طلعت (هي والمكتبات اللي بتعتمد عليها).",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في venv جديد سطّب [[requests==2.32.3]] بس. [[pip freeze]] هيطبع كام سطر؟ وهل [[pip]] نفسه هيبقى فيهم؟`, done: R`طلعوا ٥ سطور: requests ومعاها certifi و charset-normalizer و idna و urllib3، ومفيش pip. ولقيت إن [[pip freeze --all]] بيزوّد سطر [[pip==...]]، وإن [[pip list --format=freeze]] برضه فيه pip (٦ سطور).` },
-            { lvl: 'سريع', t: R`**قارن:** شغّل [[pip list]] و [[pip freeze]] و [[pip list --outdated]] في نفس الـ venv. كل واحد بينفع لإيه؟`, done: R`كتبت إن [[pip list]] جدول للقراية، و [[pip freeze]] بصيغة [[name==version]] اللي تتحط في ملف، و [[--outdated]] بيطلّع اللي ليه نسخة أحدث بس (ومحتاج نت).` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** حد شغّل [[pip freeze > requirements.txt]] من غير ما يفعّل الـ venv، والملف طلع فيه عشرات المكتبات اللي مالهاش علاقة بالمشروع. صلّح الملف واعرف إزاي تمنعها تاني.`, done: R`فعّلت الـ venv وأعدت الأمر، أو استخدمت [[.venv\Scripts\python -m pip freeze]] من غير تفعيل، والملف بقى فيه مكتبات المشروع بس. وفهمت إن [[python -m pip]] بيبيّن أنهي Python بالظبط.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** عندك [[old.txt]] فيه [[requests==2.31.0]] و [[idna==3.6]] و [[six==1.16.0]]، و [[new.txt]] فيه [[requests==2.32.3]] و [[idna==3.6]] و [[urllib3==2.2.1]]. اكتب [[diff_freeze.py]] بيطبع اللي اتضاف واللي اتشال واللي نسخته اتغيّرت.`, done: R`الناتج ٣ سطور: [[+ urllib3 2.2.1]] و [[- six 1.16.0]] و [[~ requests 2.31.0 -> 2.32.3]]، و idna مش ظاهرة لأنها ماتغيّرتش. واستخدمت dict من [[line.split("==")]] لكل ملف.` },
-            { lvl: 'تحدي', t: R`**اكتب اختبار:** اثبت إن [[requirements.txt]] بيبني نفس البيئة: اعمل venv جديد في فولدر مؤقت، سطّب منه، وقارن [[pip freeze]] بتاعه بالملف.`, done: R`[[diff]] (أو [[Compare-Object]]) مطلّعش ولا سطر. ولما جرّبت ملف فيه [[requests]] من غير نسخة، فهمت إن أي حد بيسطّب في يوم تاني ممكن ياخد نسخة تانية، وده سبب [[==]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في venv جديد سطّب [[requests==2.32.3]] بس. [[pip freeze]] هيطبع كام سطر؟ وهل [[pip]] نفسه هيبقى فيهم؟`, done: R`طلعوا ٥ سطور: requests ومعاها certifi و charset-normalizer و idna و urllib3، ومفيش pip. ولقيت إن [[pip freeze --all]] بيزوّد سطر [[pip==...]]، وإن [[pip list --format=freeze]] برضه فيه pip (٦ سطور).`, sol: R`**التوقّع:** ٥ سطور، ومن غير pip.
+
+~~~text الناتج (venv جديد فيه requests==2.32.3 بس)
+$ source .venv/bin/activate
+$ pip freeze
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+requests==2.32.3
+urllib3==2.8.1
+$ pip freeze | wc -l
+5
+$ pip freeze --all
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+pip==24.0
+requests==2.32.3
+urllib3==2.8.1
+$ pip list --format=freeze
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+pip==24.0
+requests==2.32.3
+urllib3==2.8.1
+~~~
+
+- كتبت مكتبة واحدة وطلعوا ٥: [[requests]] محتاجة [[certifi]] و [[charset-normalizer]] و [[idna]] و [[urllib3]]، و pip سطّبهم معاها. نسخ الأربعة دول بتبقى أحدث حاجة وقت التسطيب، فأرقامك ممكن تختلف.
+- [[pip freeze]] بيخبّي [[pip]] نفسه عن قصد: هو أداة التسطيب مش مكتبة المشروع محتاجها. و [[--all]] بيظهره.
+- [[pip list --format=freeze]] نفس الشكل، بس مبيخبّيش حاجة.
+
+**الغلطة الشائعة:** تعمل الملف من [[pip list --format=freeze]] لأن الشكل واحد. سطر [[pip==...]] هيدخل، وأول واحد يسطّب من الملف هيلاقي pip بيغيّر نسخة نفسه وهو شغال.` },
+            { lvl: 'سريع', t: R`**قارن:** شغّل [[pip list]] و [[pip freeze]] و [[pip list --outdated]] في نفس الـ venv. كل واحد بينفع لإيه؟`, done: R`كتبت إن [[pip list]] جدول للقراية، و [[pip freeze]] بصيغة [[name==version]] اللي تتحط في ملف، و [[--outdated]] بيطلّع اللي ليه نسخة أحدث بس (ومحتاج نت).`, sol: R`~~~text الناتج على نفس الـ venv
+$ source .venv/bin/activate
+$ pip list
+Package Version
+------- -------
+idna    3.6
+pip     24.0
+six     1.16.0
+$ pip freeze
+idna==3.6
+six==1.16.0
+$ pip list --outdated
+Package Version Latest Type
+------- ------- ------ -----
+idna    3.6     3.22   wheel
+pip     24.0    26.3.1 wheel
+six     1.16.0  1.17.0 wheel
+~~~
+
+| الأمر | لمين | محتاج نت؟ |
+|---|---|---|
+| [[pip list]] | لعينك: جدول بكل اللي متسطّب، و pip معاهم | لأ |
+| [[pip freeze]] | للملف: [[name==version]]، بيتقري تاني بـ [[pip install -r]] | لأ |
+| [[pip list --outdated]] | للصيانة: اللي ليه نسخة أحدث بس، والرقمين جنب بعض | آه، بيسأل PyPI عن كل مكتبة |
+
+عمود [[Type]] بيقول النسخة الجديدة متاحة كـ [[wheel]] (جاهزة) ولا [[sdist]] (كود محتاج يتبني).
+
+**الغلطة الشائعة:** تشوف [[--outdated]] وترقّي كله مرة واحدة. مكتبة رقمها الأول اتغيّر ([[1.x]] لـ [[2.x]]) ممكن تكون كسرت حاجة. رقّي واحدة واحدة وشغّل الاختبارات بين كل واحدة.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** حد شغّل [[pip freeze > requirements.txt]] من غير ما يفعّل الـ venv، والملف طلع فيه عشرات المكتبات اللي مالهاش علاقة بالمشروع. صلّح الملف واعرف إزاي تمنعها تاني.`, done: R`فعّلت الـ venv وأعدت الأمر، أو استخدمت [[.venv\Scripts\python -m pip freeze]] من غير تفعيل، والملف بقى فيه مكتبات المشروع بس. وفهمت إن [[python -m pip]] بيبيّن أنهي Python بالظبط.`, sol: R`عندنا مكتبات على مستوى الجهاز، ومشروع في venv:
+
+~~~text المشكلة: من غير تفعيل
+$ pip3 freeze > requirements.txt
+$ cat requirements.txt
+PyYAML==6.0.1
+setuptools==68.1.2
+wheel==0.42.0
+~~~
+
+المشروع محتاج [[idna]] بس، والملف فيه مكتبات النظام، و [[idna]] نفسها **مش موجودة**: [[pip3]] ده بتاع الجهاز، ومش شايف الـ venv خالص.
+
+~~~text التصليح
+$ .venv/bin/python -m pip freeze > requirements.txt
+$ cat requirements.txt
+idna==3.10
+~~~
+
+على ويندوز: [[.venv\Scripts\python -m pip freeze > requirements.txt]].
+
+**إزاي تمنعها تاني:**
+
+- اكتب دايمًا [[python -m pip]] بدل [[pip]]. الـ pip بيبقى بتاع الـ python اللي قدامه، ومفيش تخمين.
+- أو خلّي pip نفسه يرفض يشتغل بره venv:
+
+~~~text الناتج
+$ export PIP_REQUIRE_VIRTUALENV=true
+$ pip3 install idna
+ERROR: Could not find an activated virtualenv (required).
+$ .venv/bin/pip freeze
+idna==3.10
+~~~
+
+المتغير ده في الـ [[.bashrc]] أو إعدادات ويندوز بيوقف أي [[pip install]] بالغلط على الجهاز كله. جوه أي venv كله شغال عادي.
+
+**الغلطة الشائعة:** تصلّح الملف بإيدك: تمسح السطور اللي «شكلها غريب». هتسيب نسخ المكتبات من الجهاز مش من المشروع. ارجع للمصدر الصح وأعد الأمر.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** عندك [[old.txt]] فيه [[requests==2.31.0]] و [[idna==3.6]] و [[six==1.16.0]]، و [[new.txt]] فيه [[requests==2.32.3]] و [[idna==3.6]] و [[urllib3==2.2.1]]. اكتب [[diff_freeze.py]] بيطبع اللي اتضاف واللي اتشال واللي نسخته اتغيّرت.`, done: R`الناتج ٣ سطور: [[+ urllib3 2.2.1]] و [[- six 1.16.0]] و [[~ requests 2.31.0 -> 2.32.3]]، و idna مش ظاهرة لأنها ماتغيّرتش. واستخدمت dict من [[line.split("==")]] لكل ملف.`, sol: R`~~~text old.txt
+requests==2.31.0
+idna==3.6
+six==1.16.0
+~~~
+
+~~~text new.txt
+requests==2.32.3
+idna==3.6
+urllib3==2.2.1
+~~~
+
+~~~python diff_freeze.py
+import sys
+from pathlib import Path
+
+def read(path):
+    packages = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if "==" in line and not line.startswith("#"):
+            name, version = line.split("==", 1)
+            packages[name.strip().lower()] = version.strip()
+    return packages
+
+old, new = read(sys.argv[1]), read(sys.argv[2])
+for name in sorted(new.keys() - old.keys()):
+    print(f"+ {name} {new[name]}")
+for name in sorted(old.keys() - new.keys()):
+    print(f"- {name} {old[name]}")
+for name in sorted(old.keys() & new.keys()):
+    if old[name] != new[name]:
+        print(f"~ {name} {old[name]} -> {new[name]}")
+~~~
+
+~~~text الناتج: python3 diff_freeze.py old.txt new.txt
++ urllib3 2.2.1
+- six 1.16.0
+~ requests 2.31.0 -> 2.32.3
+~~~
+
+**ليه كده:**
+
+- كل ملف بقى [[dict]]: الاسم مفتاح والنسخة قيمة. فالسؤال «المكتبة دي موجودة في التاني؟» بقى سطر.
+- مفاتيح الـ dict بتتعامل زي المجموعات في الرياضة: [[new.keys() - old.keys()]] اللي في الجديد ومش في القديم، و [[&]] اللي في الاتنين.
+- [[sorted]] عشان الناتج ثابت: المجموعات مالهاش ترتيب.
+- [[lower()]] لأن [[Requests]] و [[requests]] نفس المكتبة عند pip.
+- [[idna]] موجودة في الاتنين بنفس النسخة، فمظهرتش. التقرير عن اللي اتغيّر بس.
+
+بتستخدمه قبل وبعد ترقية: [[pip freeze > old.txt]]، ورقّي، و [[pip freeze > new.txt]]، وشوف مكتبات إيه اتحركت مع اللي طلبتها.
+
+**الغلطة الشائعة:** تقارن السطور بـ [[diff]] العادي. هيقولك سطر اتشال وسطر اتضاف لـ requests، وانت اللي تربط بينهم بعينك. الـ dict هو اللي خلّى «اتغيّرت» حالة لوحدها.` },
+            { lvl: 'تحدي', t: R`**اكتب اختبار:** اثبت إن [[requirements.txt]] بيبني نفس البيئة: اعمل venv جديد في فولدر مؤقت، سطّب منه، وقارن [[pip freeze]] بتاعه بالملف.`, done: R`[[diff]] (أو [[Compare-Object]]) مطلّعش ولا سطر. ولما جرّبت ملف فيه [[requests]] من غير نسخة، فهمت إن أي حد بيسطّب في يوم تاني ممكن ياخد نسخة تانية، وده سبب [[==]].`, sol: R`~~~text requirements.txt
+certifi==2026.2.25
+charset-normalizer==3.4.4
+idna==3.10
+requests==2.32.3
+urllib3==2.2.1
+~~~
+
+~~~bash check_repro.sh
+#!/usr/bin/env bash
+# بيثبت إن requirements.txt بيبني نفس البيئة بالظبط
+set -euo pipefail
+req="$(realpath "$__{1:-requirements.txt}")"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+python3 -m venv "$tmp/venv"
+"$tmp/venv/bin/python" -m pip install --quiet -r "$req"
+"$tmp/venv/bin/python" -m pip freeze > "$tmp/frozen.txt"
+
+if diff <(sort "$req") <(sort "$tmp/frozen.txt"); then
+  echo "البيئة بتتبني زي الملف بالظبط"
+else
+  echo "الملف مش كامل" >&2
+  exit 1
+fi
+~~~
+
+~~~text loose.txt
+requests
+~~~
+
+~~~text الناتج على أوبونتو 24.04
+$ bash check_repro.sh; echo "exit: $?"
+البيئة بتتبني زي الملف بالظبط
+exit: 0
+$ bash check_repro.sh loose.txt; echo "exit: $?"
+1c1,5
+< requests
+---
+> certifi==2026.11.20
+> charset-normalizer==3.5.3
+> idna==3.22
+> requests==2.34.2
+> urllib3==2.8.1
+الملف مش كامل
+exit: 1
+~~~
+
+في التانية [[<]] السطر اللي في الملف، و [[>]] اللي اتسطّب فعلًا: ٥ مكتبات بنسخ محدش كتبها. النهارده طلعت النسخ دي، وبعد شهر نفس الملف هيبني حاجة تانية.
+
+**ليه كده:**
+
+- [[mktemp -d]] فولدر مؤقت باسم فريد، و [[trap ... EXIT]] بيمسحه مهما حصل، حتى لو pip وقع في النص.
+- الـ venv الجديد أهم خطوة: لو جرّبت في الـ venv بتاعك، المكتبة الناقصة من الملف متسطّبة أصلًا عندك فالاختبار ينجح كدب.
+- [[diff <(...) <(...)]]: كل [[<( )]] بيخلي ناتج أمر شكله ملف. و [[sort]] في الناحيتين لأن الترتيب مش مهم، المحتوى هو المهم.
+
+على PowerShell المقارنة: [[Compare-Object (Get-Content requirements.txt) (.venv\Scripts\python -m pip freeze)]]، ومبتطبعش حاجة لو متطابقين.
+
+**الغلطة الشائعة:** تنجح على جهازك وتفتكرها خلصت لكل الأنظمة. مكتبات بتجيب حاجات زيادة على ويندوز بس (زي [[colorama]])، فملف معمول بـ [[pip freeze]] على ويندوز ممكن يختلف عن لينكس. شغّل الاختبار على النظام اللي هتنشر عليه.` },
           ],
           deep: {
             why: "requirements فيها [[fastapi]] من غير نسخة: النهارده تسطّب نسخة، وبعد شهر على السيرفر تسطّب أحدث فيها تغيير كاسر. الـ build نفسه بقى مختلف من غير ما تغيّر سطر.",
@@ -1781,11 +1984,249 @@ pipx ensurepath
 pipx list`,
           try: "على سيرفر التجربة (أوبونتو 24.04) جرّب [[pip install requests]] وشوف الرسالة، وبعدين سطّب [[httpie]] بـ pipx وجرّب [[http example.com]].",
           practice: [
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** الحماية دي ملف اسمه [[EXTERNALLY-MANAGED]] جنب مكتبة Python القياسية. اطبع مكانها بـ [[python -c "import sysconfig; print(sysconfig.get_path('stdlib'))"]] ودوّر عليه.`, done: R`على ويندوز (Python 3.14 من python.org) وفي [[python:3.12-slim]] الملف مش موجود، فـ pip بيسطّب بره venv عادي. وعلى أوبونتو 24.04 بعد [[apt install python3]] بتلاقيه في [[/usr/lib/python3.12/EXTERNALLY-MANAGED]]، وده اللي بيطلّع الرسالة.` },
-            { lvl: 'سريع', t: R`**اشرحها:** زميلك عايز يحل الرسالة بـ [[pip install --break-system-packages requests]]. اكتبله ٣ سطور ليه ده غلط وإيه البديل.`, done: R`كتبت إن apt بيعتمد على Python بتاع النظام فممكن مكتبة تكسر أداة نظام، وإن التحديث الجاي من apt ممكن يدوس على اللي سطّبه، وإن البديل venv للمشروع و [[pipx]] للأدوات.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** Dockerfile بيبدأ بـ [[FROM ubuntu:24.04]] وفيه [[RUN apt-get install -y python3-pip]] وبعده [[RUN pip install -r requirements.txt]]، والـ build بيقع. صلّحه من غير [[--break-system-packages]].`, done: R`زوّدت [[python3-venv]] و [[RUN python3 -m venv /opt/venv]] و [[ENV PATH=/opt/venv/bin:$PATH]] قبل سطر pip، والـ build عدّى، و [[docker run ... which python]] بيطبع [[/opt/venv/bin/python]].` },
-            { lvl: 'تحدي', t: R`**ابني:** سكربت [[bootstrap.sh]] لسيرفر أوبونتو جديد: بيسطّب [[python3-venv]] و [[pipx]] لو مش موجودين، ويعمل venv للمشروع، ويسطّب [[requirements.txt]] جواه، ويسطّب أداة واحدة بـ pipx.`, done: R`اتشغّل مرتين ورا بعض في [[docker run --rm -it ubuntu:24.04]] من غير أخطاء (التانية مبتعيدش التسطيب)، ومفيش ولا [[pip install]] بره الـ venv، و [[pipx list]] بيطلّع الأداة.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** على أوبونتو بعد [[sudo apt install pipx]]، شغّل [[pipx environment]] و [[pipx list]] بعد ما تسطّب أداة. الأداة اتحطت فين، والأمر نفسه فين؟`, done: R`لقيت إن كل أداة ليها venv لوحدها تحت [[PIPX_HOME]] (غالبًا [[~/.local/share/pipx/venvs]])، وإن الأمر نفسه لينك في [[PIPX_BIN_DIR]] ([[~/.local/bin]])، فلو [[pipx ensurepath]] ماتعملش الأمر مش هيتلاقي. وكتبت الفرق بينها وبين [[pip install --user]] (كله في مكان واحد ويدوس على بعض).` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** الحماية دي ملف اسمه [[EXTERNALLY-MANAGED]] جنب مكتبة Python القياسية. اطبع مكانها بـ [[python -c "import sysconfig; print(sysconfig.get_path('stdlib'))"]] ودوّر عليه.`, done: R`على ويندوز (Python 3.14 من python.org) وفي [[python:3.12-slim]] الملف مش موجود، فـ pip بيسطّب بره venv عادي. وعلى أوبونتو 24.04 بعد [[apt install python3]] بتلاقيه في [[/usr/lib/python3.12/EXTERNALLY-MANAGED]]، وده اللي بيطلّع الرسالة.`, sol: R`~~~text أوبونتو 24.04
+$ python3 -c "import sysconfig; print(sysconfig.get_path('stdlib'))"
+/usr/lib/python3.12
+$ ls /usr/lib/python3.12/EXTERNALLY-MANAGED
+/usr/lib/python3.12/EXTERNALLY-MANAGED
+$ head -5 /usr/lib/python3.12/EXTERNALLY-MANAGED
+[externally-managed]
+Error=To install Python packages system-wide, try apt install
+ python3-xyz, where xyz is the package you are trying to
+ install.
+~~~
+
+~~~text صورة python:3-alpine الرسمية
+$ python3 -c "import sysconfig; print(sysconfig.get_path('stdlib'))"
+/usr/local/lib/python3.15
+$ ls /usr/local/lib/python3.15/EXTERNALLY-MANAGED
+ls: /usr/local/lib/python3.15/EXTERNALLY-MANAGED: No such file or directory
+~~~
+
+~~~text ويندوز (Python 3.14)
+PS> py -c "import sysconfig, pathlib; p = pathlib.Path(sysconfig.get_path('stdlib'), 'EXTERNALLY-MANAGED'); print(p.name, p.exists())"
+EXTERNALLY-MANAGED False
+~~~
+
+- **stdlib** (standard library) الفولدر اللي فيه [[json]] و [[pathlib]] وباقي اللي جاي مع Python.
+- الحماية كلها ملف نص. pip قبل ما يسطّب بره venv بيبص هنا: لقى الملف؟ يطبع اللي مكتوب فيه تحت [[Error=]] ويرفض. ملقاهوش؟ يسطّب.
+- أوبونتو و Debian و Homebrew بيحطوه لأن Python عندهم بيديره مدير باكدجات تاني. وفي ويندوز وصور Docker الرسمية Python ده بتاعك لوحدك، فمفيش ملف.
+
+الاسم والفكرة من مواصفة اسمها PEP 668.
+
+**الغلطة الشائعة:** تمسح الملف عشان الرسالة تختفي: [[sudo rm .../EXTERNALLY-MANAGED]]. ده نفس [[--break-system-packages]] بس على طول وعلى كل المستخدمين، وأول تحديث لـ [[python3]] من apt هيرجّعه أصلًا.` },
+            { lvl: 'سريع', t: R`**اشرحها:** زميلك عايز يحل الرسالة بـ [[pip install --break-system-packages requests]]. اكتبله ٣ سطور ليه ده غلط وإيه البديل.`, done: R`كتبت إن apt بيعتمد على Python بتاع النظام فممكن مكتبة تكسر أداة نظام، وإن التحديث الجاي من apt ممكن يدوس على اللي سطّبه، وإن البديل venv للمشروع و [[pipx]] للأدوات.`, sol: R`**لزميلك:**
+
+> 1. الـ Python ده بتاع النظام: أدوات في أوبونتو نفسه مكتوبة بيه وبتستخدم مكتباته. لو pip بدّل نسخة مكتبة منهم، الأداة دي ممكن تقع، ومش هيبان إن السبب تسطيبك.
+> 2. pip و apt مبيعرفوش عن بعض. نسخة pip بتتقري قبل نسخة apt، وتحديث الجهاز الجاي ممكن يغيّر واحدة ويسيب التانية، وبعدها محدش عارف أنهي نسخة شغالة.
+> 3. البديل دقيقة واحدة: للمشروع [[python3 -m venv .venv]] وبعدها [[.venv/bin/pip install requests]]، وللأداة اللي بتشغّلها كأمر [[pipx install اسمها]].
+
+والدليل إن فيه حاجة ممكن تتكسر: مين على الجهاز بيعتمد على مكتبات Python بتاعة النظام؟
+
+~~~text أوبونتو 24.04
+$ python3 -m pip install idna 2>&1 | head -4
+error: externally-managed-environment
+
+× This environment is externally managed
+╰─> To install Python packages system-wide, try apt install
+$ python3 -m pip install --user idna 2>&1 | head -1
+error: externally-managed-environment
+$ python3 -c "import sys; print([p for p in sys.path if 'packages' in p])"
+['/usr/local/lib/python3.12/dist-packages', '/usr/lib/python3/dist-packages']
+$ dpkg -S /usr/lib/python3/dist-packages/pkg_resources/__init__.py
+python3-pkg-resources: /usr/lib/python3/dist-packages/pkg_resources/__init__.py
+$ python3 -m venv .venv && .venv/bin/pip install -q idna && .venv/bin/pip freeze
+idna==3.22
+~~~
+
+- الترتيب في [[sys.path]] هو المشكلة: [[/usr/local/lib/...]] (مكان pip) **قبل** [[/usr/lib/python3/dist-packages]] (مكان apt). فأي مكتبة تسطّبها بـ pip هتكسب على نسخة النظام عند **كل** برنامج بيستخدم الـ Python ده، مش عندك بس.
+- [[dpkg -S]] بيقول الملف ده صاحبه مين: باكدج من apt. أدوات النظام اتجرّبت مع النسخة دي بالذات.
+
+**إمتى [[--break-system-packages]] مقبولة؟** جوه container بيترمي ومفيهوش غير تطبيقك. وحتى هناك الـ venv أنضف (التمرين اللي بعده).
+
+**الغلطة الشائعة:** تفتكر إن [[pip install --user]] بتحلها. زي ما الناتج بيقول، بترفض بنفس الرسالة، لأن مكتبات اليوزر كمان بتدخل قدام مكتبات النظام.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** Dockerfile بيبدأ بـ [[FROM ubuntu:24.04]] وفيه [[RUN apt-get install -y python3-pip]] وبعده [[RUN pip install -r requirements.txt]]، والـ build بيقع. صلّحه من غير [[--break-system-packages]].`, done: R`زوّدت [[python3-venv]] و [[RUN python3 -m venv /opt/venv]] و [[ENV PATH=/opt/venv/bin:$PATH]] قبل سطر pip، والـ build عدّى، و [[docker run ... which python]] بيطبع [[/opt/venv/bin/python]].`, sol: R`الـ Dockerfile البايظ:
+
+~~~dockerfile Dockerfile
+FROM ubuntu:24.04
+RUN apt-get update && apt-get install -y --no-install-recommends python3-pip
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+~~~
+
+~~~text requirements.txt
+idna==3.10
+~~~
+
+~~~text docker build -t demo . (آخر الناتج)
+#9 [5/5] RUN pip install -r requirements.txt
+#9 error: externally-managed-environment
+#9
+#9 × This environment is externally managed
+#9 ╰─> To install Python packages system-wide, try apt install
+#9     python3-xyz, where xyz is the package you are trying to
+#9     install.
+#9
+...
+ERROR: failed to build: failed to solve: process "/bin/sh -c pip install -r requirements.txt" did not complete successfully: exit code: 1
+~~~
+
+(كملت [[apt-get update]] و [[--no-install-recommends]] على سطر التمرين، والوقعة هي هي.)
+
+بعد التصليح:
+
+~~~dockerfile Dockerfile
+FROM ubuntu:24.04
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 python3-venv \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN python3 -m venv /opt/venv
+ENV PATH=/opt/venv/bin:$PATH
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+~~~
+
+بنيت الصورة بـ [[docker build -t demo .]] وعدّت، وبعدين سألتها:
+
+~~~text الناتج
+$ docker run --rm demo which python
+/opt/venv/bin/python
+$ docker run --rm demo pip freeze
+idna==3.10
+~~~
+
+**ليه كده:**
+
+- [[python3-venv]] لازم باسمها: على أوبونتو [[python3 -m venv]] من غيرها بيقول [[ensurepip is not available]]. ومعاها مش محتاج [[python3-pip]] خالص، الـ venv فيه pip بتاعه.
+- [[ENV PATH=/opt/venv/bin:$PATH]] هو **التفعيل**. كل سطر [[RUN]] بيبدأ shell جديد، فـ [[RUN source .../activate]] بتموت مع آخر سطرها، و [[ENV]] بتفضل لكل السطور اللي بعدها وللـ container نفسه.
+- [[/opt/venv]] بره [[/app]]: لو عملت mount لفولدر المشروع على [[/app]] وانت بتطوّر، الـ venv مش هيختفي.
+- [[--no-install-recommends]] ومسح لستة apt و [[--no-cache-dir]]: بتصغّر الصورة.
+
+**الغلطة الشائعة:** [[RUN . /opt/venv/bin/activate]] في سطر و [[RUN pip install]] في اللي بعده. الأول ينجح من غير أي أثر، والتاني يقع بنفس الرسالة. والحل الأقصر من ده كله: ابدأ بـ [[FROM python:3.14-slim]]، فيها Python مفيهوش الحماية دي أصلًا. خد أوبونتو لما تكون محتاجه فعلًا.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت [[bootstrap.sh]] لسيرفر أوبونتو جديد: بيسطّب [[python3-venv]] و [[pipx]] لو مش موجودين، ويعمل venv للمشروع، ويسطّب [[requirements.txt]] جواه، ويسطّب أداة واحدة بـ pipx.`, done: R`اتشغّل مرتين ورا بعض في [[docker run --rm -it ubuntu:24.04]] من غير أخطاء (التانية مبتعيدش التسطيب)، ومفيش ولا [[pip install]] بره الـ venv، و [[pipx list]] بيطلّع الأداة.`, sol: R`~~~text requirements.txt
+idna==3.10
+~~~
+
+~~~bash bootstrap.sh
+#!/usr/bin/env bash
+# تجهيز سيرفر أوبونتو جديد لمشروع Python. آمن يتشغّل أكتر من مرة
+set -euo pipefail
+
+APP_DIR="$(cd "$(dirname "$0")" && pwd)"
+TOOL=pycowsay
+
+need=()
+for pkg in python3-venv pipx; do
+  dpkg-query -W -f='$__{Status}' "$pkg" 2>/dev/null | grep -q "install ok installed" || need+=("$pkg")
+done
+if [ "$__{#need[@]}" -gt 0 ]; then
+  echo "بسطّب: $__{need[*]}"
+  sudo=(); [ "$(id -u)" -eq 0 ] || sudo=(sudo)
+  "$__{sudo[@]}" apt-get update -qq
+  "$__{sudo[@]}" apt-get install -y -qq --no-install-recommends "$__{need[@]}" > /dev/null
+else
+  echo "باكدجات النظام موجودة"
+fi
+
+if [ ! -x "$APP_DIR/.venv/bin/python" ]; then
+  echo "بعمل venv"
+  python3 -m venv "$APP_DIR/.venv"
+fi
+"$APP_DIR/.venv/bin/python" -m pip install --quiet -r "$APP_DIR/requirements.txt"
+
+if pipx list --short 2>/dev/null | grep -q "^$TOOL "; then
+  echo "$TOOL موجودة"
+else
+  pipx install "$TOOL"
+fi
+echo "خلص"
+~~~
+
+~~~text الناتج في docker run --rm -it ubuntu:24.04
+$ bash bootstrap.sh
+بسطّب: python3-venv pipx
+debconf: delaying package configuration, since apt-utils is not installed
+بعمل venv
+creating virtual environment...
+creating shared libraries...
+upgrading shared libraries...
+installing pycowsay...
+⚠️  Note: '/root/.local/bin' is not on your PATH environment variable. These
+    apps will not be globally accessible until your PATH is updated. Run $__btpipx
+    ensurepath$__bt to automatically add it, or manually modify your PATH in your
+    shell's config file (i.e. ~/.bashrc).
+done! ✨ 🌟 ✨
+  installed package pycowsay 0.0.0.2, installed using Python 3.12.3
+  These apps are now globally available
+    - pycowsay
+  These manual pages are now globally available
+    - man6/pycowsay.6
+خلص
+$ bash bootstrap.sh
+باكدجات النظام موجودة
+pycowsay موجودة
+خلص
+$ pipx list --short
+pycowsay 0.0.0.2
+~~~
+
+مفيش ولا [[pip install]] على مستوى الجهاز، والتشغيلة التانية ماعادتش أي تسطيب. والتنبيه بتاع الـ PATH حله [[pipx ensurepath]] وترمنال جديد.
+
+**ليه كده:**
+
+- **«آمن يتشغّل مرتين»** (اسمها idempotent): كل خطوة بتسأل الأول «معمولة؟». فلو النت فصل في النص، شغّله تاني وهيكمّل من مكان ما وقف.
+- [[dpkg-query -W -f='$__{Status}']] بتسأل عن حالة الباكدج بالظبط. باكدج اتشال وساب إعداداته [[dpkg -l]] لسه بيعرضه، والحالة الكاملة مبتتخدعش.
+- [[need=()]] لستة bash: بنجمع الناقص وننادي apt مرة واحدة، ولو مفيش ناقص مش بنعمل [[apt-get update]] أصلًا.
+- [[sudo]] بيتحط بس لو انت مش root، فالسكربت شغال على السيرفر وجوه container مفيهوش [[sudo]].
+- مفيش [[pip install]] بره الـ venv: مكتبات المشروع في [[.venv]]، والأداة في venv خاص بيها عند pipx.
+
+**الغلطة الشائعة:** [[pip install -r requirements.txt]] في السكربت من غير مسار، وانت مجرّبه والـ venv متفعّل عندك. على السيرفر الجديد مفيش تفعيل، فهيقع بالرسالة بتاعة الدرس. وغلطة تانية: تنسى [[DEBIAN_FRONTEND=noninteractive]] مع باكدجات بتسأل أسئلة، فالسكربت يقف يستنى.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** على أوبونتو بعد [[sudo apt install pipx]]، شغّل [[pipx environment]] و [[pipx list]] بعد ما تسطّب أداة. الأداة اتحطت فين، والأمر نفسه فين؟`, done: R`لقيت إن كل أداة ليها venv لوحدها تحت [[PIPX_HOME]] (غالبًا [[~/.local/share/pipx/venvs]])، وإن الأمر نفسه لينك في [[PIPX_BIN_DIR]] ([[~/.local/bin]])، فلو [[pipx ensurepath]] ماتعملش الأمر مش هيتلاقي. وكتبت الفرق بينها وبين [[pip install --user]] (كله في مكان واحد ويدوس على بعض).`, sol: R`~~~text الناتج على أوبونتو 24.04 (بعد تسطيب pipx من apt)
+$ pipx install pycowsay 2>&1 | head -4
+creating virtual environment...
+creating shared libraries...
+upgrading shared libraries...
+installing pycowsay...
+$ pipx environment | grep -E "^PIPX_(HOME|BIN_DIR)=/"
+PIPX_HOME=/home/sara/.local/share/pipx
+PIPX_BIN_DIR=/home/sara/.local/bin
+$ pipx list
+venvs are in /home/sara/.local/share/pipx/venvs
+apps are exposed on your $PATH at /home/sara/.local/bin
+manual pages are exposed at /home/sara/.local/share/man
+   package pycowsay 0.0.0.2, installed using Python 3.12.3
+    - pycowsay
+    - man6/pycowsay.6
+$ readlink ~/.local/bin/pycowsay
+/home/sara/.local/share/pipx/venvs/pycowsay/bin/pycowsay
+$ command -v pycowsay || echo "الشيل مش لاقيها"
+الشيل مش لاقيها
+$ export PATH="$HOME/.local/bin:$PATH"
+$ command -v pycowsay
+/home/sara/.local/bin/pycowsay
+$ pipx install requests 2>&1 | tail -4
+No apps associated with package requests. Try again with '--include-deps' to
+include apps of dependent packages, which are listed above. If you are
+attempting to install a library, pipx should not be used. Consider using pip
+or a similar tool instead.
+~~~
+
+- كل أداة ليها **venv لوحدها** تحت [[venvs]]: مكتباتها مبتلمسش مكتبات أداة تانية ولا النظام.
+- الأمر نفسه في [[~/.local/bin]] **لينك** لملف جوه الـ venv ده. فلما تكتب اسم الأداة، الشيل بيلاقي اللينك، واللينك بيشغّلها بالـ Python بتاع الـ venv بتاعها.
+- لو [[~/.local/bin]] مش في الـ PATH الأداة متسطّبة والشيل مش لاقيها (متتخدعش بجملة [[exposed on your $PATH]]، pipx بيكتبها في الحالتين). [[pipx ensurepath]] بيضيف السطر في [[.bashrc]]، ومحتاج ترمنال جديد بعدها.
+
+| | [[pipx install]] | [[pip install --user]] |
+|---|---|---|
+| المكتبات فين | فولدر لكل أداة | فولدر واحد للكل: [[~/.local/lib/python3.12/site-packages]] |
+| أداتين محتاجين نسختين مختلفين من مكتبة | كل واحدة ونسختها | آخر واحدة بتكسب والتانية ممكن تقع |
+| الشيل النضيف | [[pipx uninstall]] بتمسح الفولدر كله | بتسيب المكتبات اللي جت معاها |
+| على أوبونتو 24.04 | شغال | مرفوض بنفس رسالة الدرس |
+
+**الغلطة الشائعة:** تسطّب **مكتبة** بـ pipx: [[pipx install requests]]. بيرفض زي آخر ناتج فوق، لأن pipx للأدوات اللي بتتكتب في الترمنال. المكتبة اللي هتعملها [[import]] مكانها venv المشروع.` },
           ],
           deep: {
             why: "أول مرة على سيرفر جديد: [[pip install]] ويطلع error طويل. واللي بيقرا أول نتيجة في جوجل بيعمل [[--break-system-packages]] ويكسر حاجات في النظام بعد شهر.",
@@ -2623,13 +3064,24 @@ $ cut -d' ' -f3- uploads.log
 127.0.0.1 note (2).txt 6
 $ pytest -q
 ...............                                                          [100%]
-15 passed in 3.09s
+15 passed in 3.12s
+~~~
+
+~~~text شغّلت السيرفر تاني: كمّل على نفس الفولدر
+$ curl -s http://127.0.0.1:8000/ | grep -o '<li>.*</li>'
+<li><a href="/files/note%20%282%29.txt">note (2).txt</a> 6</li><li><a href="/files/note.txt">note.txt</a> 6</li>
+$ curl -s --data-binary @note.txt "http://127.0.0.1:8000/upload?name=note.txt"; echo
+اتحفظ: note (3).txt
+$ ls files
+note (2).txt
+note (3).txt
+note.txt
 ~~~
 
 ~~~text والاختبارات على ويندوز
 PS> py -m pytest -q -p no:cacheprovider
 ...............                                                          [100%]
-15 passed in 3.24s
+15 passed in 3.30s
 ~~~
 
 **الشرح حتة حتة:**

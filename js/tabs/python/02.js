@@ -580,6 +580,9 @@ FAIL  env     DATABASE_URL        مش متظبط أو فاضي
 OK    files   app.py
 OK    files   uploads/
 preflight: 1 فحص فشل
+$ python3 preflight.py -q 2>/dev/null; echo "exit: $?"
+FAIL  env     DATABASE_URL        مش متظبط أو فاضي
+exit: 3
 $ export DATABASE_URL=sqlite:///shop.db
 $ python3 preflight.py && echo deploying
 OK    config  app_name
@@ -603,7 +606,7 @@ preflight: 1 فحص فشل
 exit: 2
 $ pytest -q
 .........                                                                [100%]
-9 passed in 0.56s
+9 passed in 0.29s
 ~~~
 
 **الشرح حتة حتة:**
@@ -2328,14 +2331,15 @@ $ echo سارة | python3 ask.py
 name: أهلًا سارة
 ~~~
 
-~~~text نفس الفكرة في PowerShell
-PS> $null | py ask.py
-
-cancelled: no input
+~~~text ويندوز (NUL مكان /dev/null)
+PS> cmd /c "py ask.py < NUL > NUL"
 name:
+cancelled: no input
 PS> "exit: $LASTEXITCODE"
 exit: 1
 ~~~
+
+وفي PowerShell نفسه من غير [[cmd]]: [[$null | py ask.py]].
 
 - [[EOFError]] غير الإجابة الفاضية: لو المستخدم داس Enter بس، [[input]] بترجّع [[""]] من غير خطأ.
 - [[\n]] في أول الرسالة عشان متلزقش في [[name: ]].
