@@ -2110,6 +2110,464 @@ WARNING: the list is cut, GitHub did not send every path
 
 من غير تسجيل دخول، GitHub بيسمح بعدد محدود من الطلبات في الساعة (٦٠ حسب الـ docs). هنا طلب واحد بيكفي.` }
           ]
-        }]
+        },
+        {
+          cmd: "فاحص اللينكات الميتة",
+          title: R`كل لينك في الدروس شغال؟ والصفحة اللي بتفتح مش هي، والعنوان اللي اتنقل، والـ anchor اللي اختفى`,
+          pre: [{ to: "web/Status codes", why: R`الفرق بين 200 و 301 و 302 و 404` }, { to: "js/Promise.all و allSettled", why: R`كذا طلب في نفس الوقت` }, { to: "web/الرابط بيرجّع 200 والملف مش موجود", why: R`ليه الـ 200 مش دليل لوحده` }],
+          learn: R`تلم اللينكات من ملفات Markdown، وتفحص كل صفحة مرة بـ ٤ عمّال، وتفرّق بين ميت ومتنقل و «معرفتش أحكم»، وتتأكد إن الـ [[#anchor]] لسه موجود، وتصلّح المصدر من غير ما الـ diff ينفجر.`,
+          out: R`أول نسخة (٦ سطور) غلطت في ٦ لينكات من ١٢. الأداة بتقول على ٩ صفحات: ٧ محتاجين بصّة، وكل واحد معاه السبب والملف.`,
+          desc: R`موقع دروس فيه مئات اللينكات لمراجع برّه. المواقع بتنقل صفحاتها من غير ما تقولك، والقارئ بيدوس ويلاقي «مش موجود».
+
+«ابعت طلب وشوف 200» بتاخد ٦ سطور. وبتغلط في الناحيتين: بتقول «ميت» على شغال، و «تمام» على لينك بيودّي في حتة غلط.`,
+          example: R`node links.mjs docs
+node moved.mjs sources.json
+git diff --stat`,
+          lines: [
+            R`كل لينك في ملفات [[.md]] اللي في الفولدر، وكل صفحة بتتطلب مرة. بيخرج بـ 1 لو فيه حاجة تتصلّح، و 2 لو ملقاش لينكات أصلًا.`,
+            R`العنوان القديم يبقى الجديد في ملف الداتا، ومفيش حرف تاني يتغيّر.`,
+            R`التأكيد: سطر واحد اتغيّر، مش الملف كله.`,
+          ],
+          try: R`افتح README في مشروعك، ودوس على ٣ لينكات فيهم [[#]]. الصفحة وقفت عند العنوان، ولا فضلت في أولها؟`,
+          sol: R`لو فضلت في أولها، الـ anchor اختفى: العنوان اتغيّر أو اتقسم لصفحتين. المتصفح مبيقولش حاجة، وأي فحص بالـ status بيقول 200.
+
+اتشغّل على Node 24.22 على ويندوز. [[fs.globSync]] محتاجة Node 22 أو أحدث.`,
+          flag: "script",
+          deep: {
+            why: R`لينك ميت في درس أو README بيقول للقارئ «الكلام ده قديم». ومحدش بيبلّغ عنه: بيقفل الصفحة وبيمشي.`,
+            how: R`٣ خطوات منفصلة: **لمّ** (نص ← عناوين من غير تكرار)، و**اسأل** (كل صفحة مرة، بمهلة، ومن غير ما تمشي ورا التحويل)، و**احكم** (٥ أحكام مش ٢).
+
+أهم حكم هو [[ASK]]: «معرفتش». موقع رفض السكربت بـ 403 ممكن يكون شغال عند الناس. لو كتبته «ميت»، حد هيشيل لينك سليم.`,
+            when: R`كل أسبوع في CI بجدول. مش مع كل commit: مواقع الناس بتقع، وتعديلك مالوش ذنب يبقى أحمر.`,
+            mistakes: R`[[Promise.all]] على ٥٠٠ لينك مرة واحدة: الموقع هيحظرك. [[HEAD]] بدل [[GET]]: أسرع، بس مش هتشوف الـ anchor. تصلّح الملف المتولّد بدل مصدره. و [[JSON.parse]] ثم [[stringify]] عشان تغيّر سطر.`
+          },
+          teach: R`## موقع مرجعي فيه عيوب المواقع الحقيقية
+
+سيرفر محلي، عشان نعرف الإجابة الصح قبل ما نفحص:
+
+~~~js site.mjs
+// a small reference site with the bad habits of real ones
+import http from "node:http";
+
+const html = (body) => [200, {}, $__bt<!doctype html><title>المرجع</title>$__{body}$__bt];
+let open = 0, most = 0;
+
+function answer(path, req) {
+  if (path === "/guide") return html($__bt<h2 id=start>البداية</h2><h2 id="التركيب">التركيب</h2><p>$__{"شرح ".repeat(300)}</p>$__bt);
+  if (path === "/spec-1999") return html($__bt<a name="chapter-4"></a><h2>الفصل الرابع</h2><p>$__{"text ".repeat(300)}</p>$__bt);
+  if (path === "/manual") return [301, { location: "/guide" }, ""];
+  if (path === "/forms") return req.headers["accept-language"] ? html("شرح الفورم ".repeat(100)) : [302, { location: "/forms?lang=" + ["sv", "ko", "pt"][Math.floor(Math.random() * 3)] }, ""];
+  if (path === "/api") return [200, {}, '<title>Moved</title><script>location.replace("/guide")</script>'];
+  if (path === "/circle") return [302, { location: "/circle" }, ""];
+  if (path === "/robots-only") return [403, {}, "no robots"];
+  if (path === "/slow") return null;                      // never answers
+  return [404, {}, "not here"];
+}
+http.createServer(async (req, res) => {
+  most = Math.max(most, ++open);
+  res.on("close", () => { open--; });
+  await new Promise((r) => setTimeout(r, 120));
+  const { pathname } = new URL(req.url, "http://x");
+  if (pathname === "/most") { res.end(String(most)); most = 0; return; }
+  const a = answer(pathname, req);
+  if (a) res.writeHead(a[0], { "content-type": "text/html; charset=utf-8", ...a[1] }).end(a[2]);
+}).listen(4390, "127.0.0.1", () => console.log("http://127.0.0.1:4390"));
+~~~
+
+وملفين دروس:
+
+~~~md docs/html.md
+# الصفحة
+
+ابدأ من [الدليل](http://127.0.0.1:4390/guide#start)، وبعدين [التركيب](http://127.0.0.1:4390/guide#%D8%A7%D9%84%D8%AA%D8%B1%D9%83%D9%8A%D8%A8).
+والدليل كله هنا: http://127.0.0.1:4390/guide.
+الفورم: <http://127.0.0.1:4390/forms>، وكل دالة في [المرجع](http://127.0.0.1:4390/api).
+~~~
+
+~~~md docs/old.md
+# مراجع قديمة
+
+- [الكتاب](http://127.0.0.1:4390/manual)
+- [المواصفة](http://127.0.0.1:4390/spec-1999#chapter-4)
+- [الدليل، الاختبارات](http://127.0.0.1:4390/guide#testing)
+- [الملحق](http://127.0.0.1:4390/appendix)
+- [الدايرة](http://127.0.0.1:4390/circle) و [البطيء](http://127.0.0.1:4390/slow) و [المقفول](http://127.0.0.1:4390/robots-only)
+~~~
+
+[[%D8%A7…]] دي كلمة «التركيب» مكتوبة زي ما بتتكتب في العناوين (كل حرف عربي ٢ byte، وكل byte بـ [[%]]).
+
+---
+
+## النسخة الأولى: ٦ سطور
+
+~~~js first.mjs
+import fs from "node:fs";
+
+const files = fs.globSync("docs/**/*.md");
+const links = files.flatMap((f) => fs.readFileSync(f, "utf8").match(/https?:\/\/[^\s<>()"']+/g) ?? []);
+for (const link of links) {
+  const r = await fetch(link, { signal: AbortSignal.timeout(2000) }).catch((e) => ({ status: e.name }));
+  console.log(r.status === 200 ? "ok  " : "DEAD", r.status, link);
+}
+~~~
+
+~~~text node first.mjs (و node site.mjs شغال في ترمنال تاني)
+ok   200 http://127.0.0.1:4390/guide#start
+ok   200 http://127.0.0.1:4390/guide#%D8%A7%D9%84%D8%AA%D8%B1%D9%83%D9%8A%D8%A8
+DEAD 404 http://127.0.0.1:4390/guide.
+ok   200 http://127.0.0.1:4390/forms
+ok   200 http://127.0.0.1:4390/api
+ok   200 http://127.0.0.1:4390/manual
+ok   200 http://127.0.0.1:4390/spec-1999#chapter-4
+ok   200 http://127.0.0.1:4390/guide#testing
+DEAD 404 http://127.0.0.1:4390/appendix
+DEAD TimeoutError http://127.0.0.1:4390/circle
+DEAD TimeoutError http://127.0.0.1:4390/slow
+DEAD 403 http://127.0.0.1:4390/robots-only
+~~~
+
+شكله مقنع. راجعه على السيرفر:
+
+| اللينك | قال | الحقيقة |
+|---|---|---|
+| [[/guide.]] | ميت | شغال. النقطة بتاعة الجملة مش بتاعة اللينك |
+| [[/robots-only]] | ميت | بيرفض السكربتات، والناس بتفتحه |
+| [[/slow]] | ميت | مردّش في ثانيتين. مش نفس الكلام |
+| [[/manual]] | تمام | اتنقل، و [[fetch]] مشيت ورا التحويل من غير ما تقول |
+| [[/guide#testing]] | تمام | الصفحة موجودة، والمكان لأ |
+| [[/api]] | تمام | صفحة من سطر بتنقلك بـ JavaScript |
+
+---
+
+## الأداة
+
+~~~js links.mjs
+// node links.mjs <folder>: every link of the .md files, checked once.  0: all fine, 1: something to fix, 2: nothing to check
+import fs from "node:fs";
+import path from "node:path";
+
+const AT_ONCE = 4, WAIT = 2000, SMALL = 300;
+const LINK = /https?:\/\/(?:[^\s<>()"']|\([^\s<>()]*\))+/g;      // one pair of ( ) may be part of the address
+const root = process.argv[2] ?? "docs";
+const report = [];
+
+// 1. collect: page -> Map(anchor -> files that use it)
+const pages = new Map();
+for (const file of fs.globSync("**/*.md", { cwd: root })) {
+  for (const [raw] of fs.readFileSync(path.join(root, file), "utf8").matchAll(LINK)) {
+    let url, anchor;
+    try {
+      url = new URL(raw.replace(/[.,;:!؟،؛]+$/, ""));           // the full stop belongs to the sentence
+      anchor = decodeURIComponent(url.hash.slice(1));
+    } catch { report.push(["BAD", raw, "not an address", [file]]); continue; }
+    url.hash = "";
+    if (!pages.has(url.href)) pages.set(url.href, new Map());
+    const anchors = pages.get(url.href);
+    anchors.set(anchor, [...(anchors.get(anchor) ?? []), file]);
+  }
+}
+if (!pages.size && !report.length) { console.error($__btno links in $__{root}: wrong folder?$__bt); process.exit(2); }
+
+// 2. ask: one page, one answer
+async function ask(url) {
+  try {
+    const r = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(WAIT), headers: { "accept-language": "ar,en;q=0.8" } });
+    if (r.status >= 300 && r.status < 400) {
+      const to = new URL(r.headers.get("location") ?? "", url).href;
+      return to === url ? { say: "DEAD", why: "goes round to itself" } : { say: "MOVED", why: to };
+    }
+    if (r.status === 404 || r.status === 410) return { say: "DEAD", why: r.status };
+    if (r.status !== 200) return { say: "ASK", why: $__bt$__{r.status}, open it by hand$__bt };
+    return { say: "ok", body: await r.text() };
+  } catch (e) {
+    return { say: "ASK", why: e.name === "TimeoutError" ? $__btno answer in $__{WAIT / 1000}s$__bt : e.cause?.code ?? e.message };
+  }
+}
+const escape = (s) => s.replace(/[.*+?^$__{}()|[\]\\]/g, "\\$&");
+const has = (body, anchor) => new RegExp($__bt\\s(?:id|name)\\s*=\\s*(["']?)$__{escape(anchor)}\\1(?=[\\s>/])$__bt).test(body);
+
+// 3. a few workers take the next page from one counter
+const list = [...pages];
+let next = 0;
+async function worker() {
+  while (next < list.length) {
+    const [url, anchors] = list[next++];
+    const { say, why, body } = await ask(url);
+    if (say !== "ok") { report.push([say, url, why, [...anchors.values()].flat()]); continue; }
+    if (body.length < SMALL) report.push(["LOOK", url, $__btonly $__{body.length} characters: $__{body.match(/<title>(.*?)<\/title>/)?.[1] ?? "no title"}$__bt, [...anchors.values()].flat()]);
+    for (const [anchor, files] of anchors) if (anchor && !has(body, anchor)) report.push(["ANCHOR", $__bt$__{url}#$__{anchor}$__bt, "the page is fine, the place is not in it", files]);
+  }
+}
+await Promise.all(Array.from({ length: AT_ONCE }, worker));
+
+for (const [say, url, why, files] of report.sort()) console.log(say.padEnd(7), url, "\n         ", why, "| in", [...new Set(files)].join(", "));
+console.log($__bt$__{list.length} pages, $__{report.length} to look at$__bt);
+process.exitCode = report.length ? 1 : 0;
+~~~
+
+### ١. اللم
+
+- [[LINK]]: العنوان بيقف عند مسافة أو قوس أو علامة تنصيص. والجزء التاني [[\([^\s<>()]*\)]] بيسمح بزوج أقواس جواه، لأن عناوين زي [[/Set_(math)]] موجودة.
+- [[/[.,;:!؟،؛]+$/]]: علامات الترقيم في الآخر بتاعة الجملة.
+- [[url.hash]] هو اللي بعد [[#]]. بنشيله من العنوان ونحتفظ بيه لوحده، لأن [[#]] عمرها ما بتتبعت للسيرفر. فتلات لينكات لنفس الصفحة = طلب واحد.
+- [[decodeURIComponent]] بترجّع [[%D8…]] عربي. وبترمي خطأ مع [[#100%]]، فلينك واحد مكتوب غلط كان هيوقّع الأداة كلها. عشان كده [[BAD]].
+
+### ٢. السؤال
+
+- [[redirect: "manual"]]: متمشيش ورا التحويل، قولّي رايح فين. و [[new URL(location, url)]] لأن [[location]] ممكن ييجي [[/guide]] بس.
+- [[accept-language]]: شوف الفرق:
+
+~~~text curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:4390/forms (٣ مرات)
+302 http://127.0.0.1:4390/forms?lang=pt
+302 http://127.0.0.1:4390/forms?lang=sv
+302 http://127.0.0.1:4390/forms?lang=sv
+~~~
+
+~~~text نفسه ومعاه -H 'accept-language: ar,en;q=0.8'
+200
+~~~
+
+المتصفح دايمًا بيبعت لغته، والسكربت لأ، فالموقع بيخمّن. من غير السطر ده كنت هتكتب «اتنقل» على لينك سليم، وكل مرة بعنوان مختلف.
+
+- المهلة، ورفض الاتصال، و 403 و 500: كلهم [[ASK]]. الميت المؤكد 404 و 410 وبس.
+
+### ٣. الـ anchor
+
+[[has]] بتدوّر على [[id=]] **أو** [[name=]]: صفحات قديمة بتكتب [[<a name="chapter-4">]]. وعلامات التنصيص اختيارية، لأن HTML المضغوط بيكتب [[id=start]]. و [[(?=[\s>/])]] عشان [[#star]] ميعدّيش على [[id=start]].
+
+### ٤. العمّال
+
+[[next]] عدّاد واحد، و ٤ دوال [[worker]] كل واحدة بتاخد الرقم اللي عليه الدور. مفيش طابور ولا مكتبة: Node بينفّذ JavaScript في خط واحد، فـ [[list[next++]]] مبتتقسمش بين اتنين. السيرفر بيعدّ أقصى طلبات مفتوحة: طلعت **4** بالظبط.
+
+~~~text node links.mjs docs
+ANCHOR  http://127.0.0.1:4390/guide#testing 
+          the page is fine, the place is not in it | in old.md
+ASK     http://127.0.0.1:4390/robots-only 
+          403, open it by hand | in old.md
+ASK     http://127.0.0.1:4390/slow 
+          no answer in 2s | in old.md
+DEAD    http://127.0.0.1:4390/appendix 
+          404 | in old.md
+DEAD    http://127.0.0.1:4390/circle 
+          goes round to itself | in old.md
+LOOK    http://127.0.0.1:4390/api 
+          only 63 characters: Moved | in html.md
+MOVED   http://127.0.0.1:4390/manual 
+          http://127.0.0.1:4390/guide | in old.md
+9 pages, 7 to look at
+~~~
+
+١٢ لينك بقوا ٩ صفحات، والوقت من ٥٫٨ ثانية لـ ٢٫٣ (المهلة لوحدها ٢).
+
+### هاجمها
+
+~~~md odd/odd.md
+[نسبة](http://127.0.0.1:4390/guide#100%) و https:// لوحدها
+[قوس](http://127.0.0.1:4390/guide_(old)) و (شوف http://127.0.0.1:4390/guide)
+[بدايات](http://127.0.0.1:4390/guide#star) و [مش شغال](http://127.0.0.1:4999/x)
+~~~
+
+~~~text node links.mjs odd ، وبعدها على فولدر فاضي
+ANCHOR  http://127.0.0.1:4390/guide#star 
+          the page is fine, the place is not in it | in odd.md
+ASK     http://127.0.0.1:4999/x 
+          ECONNREFUSED | in odd.md
+BAD     http://127.0.0.1:4390/guide#100% 
+          not an address | in odd.md
+DEAD    http://127.0.0.1:4390/guide_(old) 
+          404 | in odd.md
+3 pages, 4 to look at
+
+no links in empty: wrong folder?
+exit 2
+~~~
+
+الفولدر الفاضي بيقول «غلط» مش «كله تمام»: لو حد غيّر اسم [[docs]]، الفحص كان هيفضل أخضر للأبد.
+
+**اللي لسه مش شايفاه:** دايرة من صفحتين (أ بتودّي لـ ب، و ب لـ أ) بتطلع [[MOVED]] مش [[DEAD]]. وصفحة بيبنيها JavaScript مفيهاش [[id]] في الـ HTML، فالـ anchor بتاعها هيطلع [[ANCHOR]] وهو شغال. ولينكات أمثلة زي [[http://localhost:3000]] هتطلع [[ASK]]. دي أحكام «بص عليها»، مش «امسح».
+
+---
+
+## التصليح: المصدر، ومن غير ضوضاء
+
+في مشاريع كتير صفحة اللينكات مش مكتوبة بالإيد، بتتولّد من ملف داتا. [[mksrc.mjs]] بيعمل ملف داتا للتجربة فيه ٢٠٠ مرجع، و [[build.mjs]] بيولّد منه [[pages/list.md]]:
+
+~~~js mksrc.mjs
+// builds a data file like the ones people keep by hand: one record on one line
+import fs from "node:fs";
+const names = ["guide", "manual", "manual-2", "forms", "spec-1999"];
+const rows = Array.from({ length: 200 }, (_, i) => $__bt  { "id": $__{i + 1}, "title": "مرجع $__{i + 1}", "url": "http://127.0.0.1:4390/$__{names[i % 5]}$__{i < 5 ? "" : "?v=" + i}" }$__bt);
+fs.writeFileSync("sources.json", "[\n" + rows.join(",\n") + "\n]\n");
+~~~
+
+~~~js build.mjs
+import fs from "node:fs";
+const rows = JSON.parse(fs.readFileSync("sources.json", "utf8"));
+fs.mkdirSync("pages", { recursive: true });
+fs.writeFileSync("pages/list.md", rows.map((r) => $__bt- [$__{r.title}]($__{r.url})$__bt).join("\n") + "\n");
+~~~
+
+(شغّلهم في فولدر git جديد، واعمل commit لـ [[sources.json]] عشان الـ diff يبان.) لو صلّحت [[list.md]] بإيدك، أول [[node build.mjs]] هيرجّع القديم. صلّح [[sources.json]]. وأول محاولة:
+
+~~~js by-parse.mjs
+import fs from "node:fs";
+const rows = JSON.parse(fs.readFileSync("sources.json", "utf8"));
+for (const r of rows) if (r.url === "http://127.0.0.1:4390/manual") r.url = "http://127.0.0.1:4390/guide";
+fs.writeFileSync("sources.json", JSON.stringify(rows, null, 2));
+~~~
+
+~~~text node by-parse.mjs ، وبعدها git diff --stat
+ sources.json | 1202 ++++++++++++++++++++++++++++++++++++++++++++++++----------
+ 1 file changed, 1001 insertions(+), 201 deletions(-)
+~~~
+
+لينك واحد اتغيّر، و ١٠٠١ سطر في الـ diff: [[stringify]] كتبت الملف بتنسيقها هي. محدش هيراجع ده، ولو فيه غلطة مش هتبان. استبدل كنص:
+
+~~~js moved.mjs
+// node moved.mjs <file.json>: old address -> new address, and nothing else in the file changes
+import fs from "node:fs";
+
+const MOVED = { "http://127.0.0.1:4390/manual": "http://127.0.0.1:4390/guide" };
+const file = process.argv[2];
+let text = fs.readFileSync(file, "utf8"), n = 0;
+for (const [old, now] of Object.entries(MOVED)) {
+  const parts = text.split(JSON.stringify(old));          // with its quotes: /manual never touches /manual-2
+  n += parts.length - 1;
+  text = parts.join(JSON.stringify(now));
+}
+JSON.parse(text);                                         // still JSON, or stop before writing
+fs.writeFileSync(file, text);
+console.log(n, "changed");
+if (!n) process.exitCode = 1;
+~~~
+
+~~~text git checkout sources.json ، وبعدها node moved.mjs sources.json ، و git diff -U0 (مختصر)
+1 changed
+-  { "id": 2, "title": "مرجع 2", "url": "http://127.0.0.1:4390/manual" },
++  { "id": 2, "title": "مرجع 2", "url": "http://127.0.0.1:4390/guide" },
+~~~
+
+[[JSON.stringify(old)]] بتحط علامات التنصيص حوالين العنوان، فـ [["…/manual"]] مبتلمسش [["…/manual-2"]]. من غيرها، ٤٠ سطر سليم كانوا هيتكسروا. و [[JSON.parse(text)]] قبل الكتابة: لو النص بقى مش JSON، بيقف والملف زي ما هو.
+
+---
+
+## الخلاصة
+
+- خمس أحكام: ميت، اتنقل، المكان اختفى، بص عليه، معرفتش. «200 ولا لأ» بتغلط في الناحيتين.
+- صفحة واحدة = طلب واحد، و ٤ مع بعض، وبمهلة.
+- ابعت [[accept-language]].
+- صلّح المصدر، كنص، وشوف [[git diff --stat]].
+- صفر لينكات = غلطة، مش نجاح.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** غيّر [[AT_ONCE]] لـ 1 وبعدين لـ 9، وشغّل بـ [[time]]. الوقت هيبقى كام في كل مرة؟ (كل رد بياخد ١٢٠ مللي، والبطيء ٢ ثانية.) وليه مش ٩ أسرع بكتير؟`, done: R`٣ أرقام، وجملة بتقول إيه اللي بيحدد الوقت بعد ٤ عمّال.`, sol: R`~~~text time node links.mjs docs
+AT_ONCE = 1    real 0m3.274s
+AT_ONCE = 4    real 0m2.380s
+AT_ONCE = 9    real 0m2.197s
+~~~
+
+- **عامل واحد:** ٨ ردود × ١٢٠ مللي + ثانيتين للبطيء ≈ ٣ ثواني.
+- **٤ و ٩:** الاتنين واقفين عند ثانيتين، لأن الوقت الكلي مينزلش عن أبطأ طلب. زيادة العمّال مبتعملش حاجة غير إنها بتتقل على الموقع.
+
+لو عايزه أسرع، المهلة هي اللي تتلمس، مش العمّال. وده بتمن: مواقع بطيئة شغالة هتطلع [[ASK]].` },
+            { lvl: 'تطبيق', t: R`**ابني:** استثناءات ليها سبب وليها آخر. ملف [[ignore.json]] فيه [[url]] و [[why]] و [[until]]. اللينك اللي فيه ميطلعش في التقرير لحد التاريخ ده، وبعدها يرجع. واستثناء على لينك مبقاش موجود في الدروس يتقال عليه.`, done: R`[[robots-only]] اختفى من التقرير، والاستثناء المنتهي رجّع [[slow]]، والاستثناء اللي ملوش لينك اتطبع.`, sol: R`~~~json ignore.json
+[
+  { "url": "http://127.0.0.1:4390/robots-only", "why": "بيرفض السكربتات. اتفتح باليد 2026-12-20 وشغال", "until": "2099-01-01" },
+  { "url": "http://127.0.0.1:4390/slow", "why": "صيانة عندهم", "until": "2026-06-01" },
+  { "url": "http://127.0.0.1:4390/deleted-page", "why": "بيرجّع 500 ساعات", "until": "2099-01-01" }
+]
+~~~
+
+بعد [[await Promise.all(…)]] في [[links.mjs]]، ومكان [[for]] اللي بتطبع وسطر العدد وسطر [[exitCode]]:
+
+~~~js links.mjs (آخر الملف)
+const today = new Date().toISOString().slice(0, 10);
+const ignore = JSON.parse(fs.readFileSync("ignore.json", "utf8"));
+const quiet = new Set(ignore.filter((x) => x.until >= today).map((x) => x.url));
+const left = report.filter(([, url]) => !quiet.has(url));
+
+for (const [say, url, why, files] of left.sort()) console.log(say.padEnd(7), url, "\n         ", why, "| in", [...new Set(files)].join(", "));
+for (const x of ignore) if (!pages.has(x.url)) console.log("UNUSED ", x.url, "\n          not in any file now, delete it from ignore.json");
+console.log($__bt$__{list.length} pages, $__{left.length} to look at, $__{report.length - left.length} ignored$__bt);
+process.exitCode = left.length ? 1 : 0;
+~~~
+
+~~~text node links.mjs docs (آخر الناتج)
+UNUSED  http://127.0.0.1:4390/deleted-page 
+          not in any file now, delete it from ignore.json
+9 pages, 6 to look at, 1 ignored
+~~~
+
+- [[until]] نص بالشكل سنة-شهر-يوم، فالمقارنة بـ [[>=]] صح من غير [[Date]].
+- [[why]] إجباري في الـ review: «403» مش سبب، «اتفتح باليد يوم كذا وشغال» سبب.
+- الغلطة الشائعة قايمة استثناءات بتكبر ومبتنقصش. التاريخ بيخليها تتراجع لوحدها.` },
+            { lvl: 'تحدي', t: R`**اختبار للأداة نفسها:** عدّل [[site.mjs]] مش مسموح. اكتب [[links.test.mjs]] بيشغّل سيرفر على بورت فاضي، ويعمل فولدر مؤقت فيه ملف [[.md]]، ويشغّل [[links.mjs]] كأمر، ويتأكد من: لينك سليم = خروج 0، و anchor ناقص = خروج 1، وفولدر فاضي = خروج 2.`, done: R`٤ اختبارات خُضر، ولو شلت سطر [[has(body, anchor)]] واحد منهم بيقع.`, sol: R`~~~js links.test.mjs
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFile } from "node:child_process";
+
+let server, base, folder;
+before(async () => {
+  server = http.createServer((req, res) => (req.url === "/page" ? res.end($__bt<h2 id="here">x</h2>$__{"text ".repeat(100)}$__bt) : res.writeHead(404).end()));
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  base = "http://127.0.0.1:" + server.address().port;
+  folder = fs.mkdtempSync(path.join(os.tmpdir(), "links-"));
+});
+after(() => { server.close(); server.closeAllConnections(); fs.rmSync(folder, { recursive: true }); });
+
+function check(text) {
+  fs.writeFileSync(path.join(folder, "a.md"), text);
+  return new Promise((done) => execFile(process.execPath, ["links.mjs", folder], (error, out, err) => done({ code: error?.code ?? 0, says: out + err })));
+}
+test("a good page and a good place: 0", async () => {
+  assert.equal((await check($__bt[a]($__{base}/page#here)$__bt)).code, 0);
+});
+test("the place is not in the page: 1", async () => {
+  const { code, says } = await check($__bt[a]($__{base}/page#gone)$__bt);
+  assert.equal(code, 1);
+  assert.match(says, /^ANCHOR/);
+});
+test("the page is gone: 1", async () => {
+  const { code, says } = await check($__btsee $__{base}/nothing.$__bt);
+  assert.equal(code, 1);
+  assert.match(says, /^DEAD .*\/nothing /);
+});
+test("no links at all: 2, not a green light", async () => {
+  assert.equal((await check("كلام من غير لينكات")).code, 2);
+});
+~~~
+
+~~~text node --test links.test.mjs
+✔ a good page and a good place: 0 (180.2498ms)
+✔ the place is not in the page: 1 (144.6092ms)
+✔ the page is gone: 1 (134.2884ms)
+✔ no links at all: 2, not a green light (72.7617ms)
+~~~
+
+- [[listen(0)]]: النظام بيختار بورت فاضي، فالاختبار ميتخانقش مع حاجة شغالة.
+- [[execFile]] مش [[spawnSync]]: السيرفر في **نفس** البروسيس. [[spawnSync]] بتوقّف Node كله لحد ما الأمر يخلص، فالسيرفر مش هيرد، وكل اللينكات هتطلع [[no answer]]. دي الغلطة اللي بتضيّع ساعة هنا.
+- بنتأكد من كود الخروج **ومن** الكلمة، لأن أداة وقعت بـ [[SyntaxError]] بتخرج بـ 1 برضه.` },
+          ],
+          ref: [
+            { t: "MDN: Request.redirect", url: "https://developer.mozilla.org/en-US/docs/Web/API/Request/redirect" },
+            { t: "MDN: Accept-Language", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language" },
+            { t: "MDN: Location", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Location" },
+            { t: "MDN: AbortSignal.timeout()", url: "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`, R`macos`], sh: R`node`, run: R`import http from "node:http";
+const server = http.createServer((q, s) => (q.url === "/old" ? s.writeHead(301, { location: "/new" }).end() : s.end('<h2 id=start>x</h2>')));
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const base = "http://127.0.0.1:" + server.address().port;
+const followed = await fetch(base + "/old"), asked = await fetch(base + "/old", { redirect: "manual" });
+const body = await followed.text(), has = (a) => new RegExp("\\s(?:id|name)\\s*=\\s*([\"']?)" + a + "\\1(?=[\\s>/])").test(body);
+console.log(followed.status, "|", asked.status, new URL(asked.headers.get("location"), base).pathname, "|", has("start"), has("star"));
+server.close(); server.closeAllConnections();`, expect: [R`200 | 301 /new | true false`] },
+          ],
+        },
+      ]
     }
 ]);

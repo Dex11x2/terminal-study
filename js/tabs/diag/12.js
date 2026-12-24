@@ -3,7 +3,7 @@ MORE("diag", [
     {
       t: "أعطال من غير ولا error",
       l: 3,
-      n: "داتا وهمية غطّت على استعلام بايظ، وخدمة واقعة من شهور والموقع شغّال، وشرط أمان قفل على نفسه ٦ أسابيع",
+      n: "داتا وهمية غطّت على استعلام بايظ، وخدمة واقعة من شهور والموقع شغّال، وشرط أمان قفل على نفسه ٦ أسابيع، ورسالة «فيه تعديلات» ومحدش عدّل",
       goal: [R`تلاقي العطل اللي مبيقولش إنه عطل: الشاشة شكلها سليم، واللوج مفيهوش error، والأرقام غلط.`],
       projects: [
         { lvl: 'صغير', t: R`[[demo-scan.mjs]]: بيدوّر على ناس مش موجودة`, what: R`سكربت بيقرا فولدر الكود ويطلّع أي اسم أو إيميل أو تليفون أو نسبة مكتوبين بالإيد في كود بيشوفه الزبون، ومعاه قايمة استثناءات كل واحد فيها ليه سبب. من درس «fallback ساكت بيخبّي العطل».`, done: R`مسك [[Mona Demo]] والنسبة المكتوبة بالإيد والتليفون الوهمي، وساب ملفات الاختبار، وطلّع استثناء مبقاش له لازمة، ورفض يقول «نضيف» على فولدر مفيهوش كود.`, sol: R`## شكله
@@ -1519,6 +1519,493 @@ const run = (step) => { const m = Array.from({ length: 300 }, () => ({ active: t
 const old = (m, here) => { const gone = m.filter((x, i) => x.active && !here(i)); if (gone.length <= 30) gone.forEach((x) => { x.active = false; }); };
 const now = (m, here, t) => m.forEach((x, i) => { if (here(i)) x.since = null; else if (x.since === null) x.since = t; else if (x.active && t - x.since >= 3) x.active = false; });
 console.log("old leaves active:", run(old), "| new leaves active:", run(now), "| really here: 252");`, expect: [R`old leaves active: 300 | new leaves active: 252`] },
+          ],
+        },
+        {
+          cmd: "الرسالة ظهرت من غير تعديل",
+          title: R`«فيه تعديلات متحفظتش» ومحدش عدّل حاجة: كرّرها قبل ما تصلّحها`,
+          pre: [{ to: "sweng/debugging method", why: R`كرّر، ضيّق، افهم، صلّح` }, { to: "web/أوامر Console المفيدة", why: R`سطور الـ log بتطلع هناك` }],
+          learn: R`تعمل repro يفرّق بين «حصلت» و «بتحصل»، وتكتب سطر log بيسجّل **اللي حصل** مش رأيك فيه، وتعرف إمتى نفس الرسالة ليها سببين، وتقفل الشكوى من غير ما تصلّح حاجة مش بايظة.`,
+          out: R`نفس الرسالة على ملفين: واحد طلع حد ساند على الكيبورد (٤ مسافات)، والتاني عيب حقيقي في نهايات السطور بيحصل كل مرة. و ٥ اختبارات بعد التصليح.`,
+          desc: R`محرر ملاحظات. زميلك فتح ملاحظة «طلبات الأسبوع»، قراها، وداس اقفل: «فيه تعديلات متحفظتش». بيحلف إنه ملمسش حاجة.
+
+أول فكرة: فيه bug في المقارنة، هبدّلها. استنى. انت لسه متعرفش هي حصلت إزاي، وأي تعديل دلوقتي مش هتعرف تقول هو صلّح إيه.`,
+          example: R`node repro.mjs shopping 3
+node repro.mjs recipe 3
+grep -c "\[debug\]" editor.html`,
+          lines: [
+            R`نفس الخطوات بالظبط ٣ مرات على الملف اللي اشتكوا منه: افتح، متلمسش، اقفل.`,
+            R`ونفسها على ملف تاني. ملف واحد مش عيّنة.`,
+            R`عدد سطور الـ log المؤقتة اللي لسه في الكود. لازم صفر قبل الـ commit.`,
+          ],
+          try: R`افتح آخر شكوى «بتحصل ساعات» عندك، واكتب خطواتها كسكربت أو كقايمة مرقّمة، ونفّذها ٣ مرات من غير ما تلمس حاجة زيادة. كام من تلاتة؟`,
+          sol: R`- **٣ من ٣:** عندك repro، وده نص الحل.
+- **٠ من ٣:** الخطوات ناقصة، أو فيه مدخل مش مكتوب فيها. زوّد log في المكان اللي الحالة بتتغيّر فيه، واستنى المرة الجاية.
+- **١ من ٣:** فيه حاجة بتتغيّر بين المرات. درس «المتذبذب معلومة» في تاب sweng.
+
+اتشغّل على Node 24.22 و Playwright 1.66 و Chrome 159 على ويندوز.`,
+          flag: "script",
+          deep: {
+            why: R`تصليح من غير repro ليه نهايتين: يا تصلّح حاجة سليمة وتبوّظها، يا تصلّح حاجة تانية وتقول «خلصت» والشكوى ترجع. وفي الحالتين ضيّعت الدليل، لأن الكود اتغيّر.`,
+            how: R`افصل سؤالين: **إيه اللي حصل؟** (حدث، بوقت وقيمة) و **ليه؟**. الـ log بيجاوب الأول بس، وده كفاية إنه يقفل نص الاحتمالات.
+
+«فيه تعديلات» معناها إن قيمتين مش زي بعض. فيه ٣ طرق لده: المستخدم غيّر، أو الكود غيّر، أو **المقارنة نفسها** بتقارن حاجتين اتقروا بطريقتين.`,
+            when: R`أي رسالة «مستحيلة»: تعديلات متحفظتش، جلستك انتهت، حد تاني بيعدّل. وأي شكوى حصلت مرة.`,
+            mistakes: R`سطر log بيقول [["something changed"]]: رأي من غير قيمة. تنسى سطور الـ log في الكود. تكرّر على ملفك انت اللي عمره ما اشتكى. تقول «المستخدم غلطان» من غير دليل. وتقفل برنامج أو تمسح ملف حد لسه شغال عليه عشان «تجرّب من نضيف».`
+          },
+          teach: R`## المحرر
+
+فولدر جديد، و [[npm init -y]] و [[npm i -D @playwright/test]] (بيستخدم Chrome اللي على جهازك).
+
+~~~html editor.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>ملاحظاتي</title></head>
+<body>
+<textarea aria-label="الملاحظة" rows="6"></textarea>
+<button id="close">اقفل</button>
+<p role="status">بتتفتح…</p>
+<script type="module">
+  const box = document.querySelector("textarea"), status = document.querySelector("[role=status]");
+  const saved = await (await fetch("/notes/" + location.search.slice(1) + ".txt")).text();
+  box.value = saved;
+  status.textContent = "مفتوحة";
+
+  const dirty = () => box.value !== saved;
+  document.querySelector("#close").onclick = () => {
+    status.textContent = dirty() ? "فيه تعديلات متحفظتش" : "اتقفلت";
+  };
+</script>
+</body>
+</html>
+~~~
+
+~~~js server.mjs
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+
+const { PAGE = "editor.html", NOTES = "notes", SLOW = "0" } = process.env;
+http.createServer(async (req, res) => {
+  const { pathname } = new URL(req.url, "http://x");
+  const file = pathname === "/" ? PAGE : path.join(NOTES, path.basename(pathname));
+  if (!fs.existsSync(file)) return res.writeHead(404).end();
+  if (req.method === "PUT" && pathname !== "/") {
+    const parts = [];
+    for await (const part of req) parts.push(part);
+    await new Promise((r) => setTimeout(r, Number(SLOW)));
+    fs.writeFileSync(file, Buffer.concat(parts));
+    return res.writeHead(204).end();
+  }
+  res.writeHead(200, { "content-type": file.endsWith(".html") ? "text/html; charset=utf-8" : "text/plain; charset=utf-8" }).end(fs.readFileSync(file));
+}).listen(4380, "127.0.0.1", () => console.log("http://127.0.0.1:4380/?shopping"));
+~~~
+
+السيرفر بيبعت الصفحة على [[/]]، والملاحظات من فولدر [[notes]]، و [[PUT]] بيحفظ (هنحتاجه بعدين). وده اللي بيعمل ملاحظتين، التانية مكتوبة على ويندوز:
+
+~~~js make-notes.mjs
+import fs from "node:fs";
+fs.mkdirSync("notes", { recursive: true });
+fs.writeFileSync("notes/shopping.txt", "طلبات الأسبوع\nلبن\nعيش\n");
+fs.writeFileSync("notes/recipe.txt", "وصفة البسبوسة\r\nسميد\r\nسمنة\r\n");   // written on Windows
+~~~
+
+كل اللي يخصّنا سطر واحد: [[dirty = () => box.value !== saved]]. اللي في الصندوق مش هو اللي جه من السيرفر.
+
+---
+
+## ١. حصلت، ولا بتحصل؟
+
+السكربت بيعمل الخطوات اللي في الشكوى **بالحرف**: افتح، متلمسش، اقفل.
+
+~~~js repro.mjs
+// node repro.mjs <note> [times]: open the note, touch nothing, close it
+import { chromium } from "@playwright/test";
+
+const [note, times = "3"] = process.argv.slice(2);
+const browser = await chromium.launch({ channel: "chrome" });
+for (let i = 1; i <= Number(times); i++) {
+  const page = await browser.newPage();
+  page.on("console", (m) => m.text().startsWith("[debug]") && console.log("   ", m.text()));
+  await page.goto("http://127.0.0.1:4380/?" + note);
+  await page.getByText("مفتوحة").waitFor();
+  await page.getByRole("button", { name: "اقفل" }).click();
+  console.log($__bt$__{note} $__{i}:$__bt, await page.getByRole("status").textContent());
+  await page.close();
+}
+await browser.close();
+~~~
+
+~~~text node make-notes.mjs ، و node server.mjs في ترمنال، وفي التاني: node repro.mjs shopping 3
+shopping 1: اتقفلت
+shopping 2: اتقفلت
+shopping 3: اتقفلت
+~~~
+
+الملاحظة اللي اشتكى منها: **٠ من ٣**. مغري نقفل الموضوع. بس قبلها، ملف تاني:
+
+~~~text node repro.mjs recipe 3
+recipe 1: فيه تعديلات متحفظتش
+recipe 2: فيه تعديلات متحفظتش
+recipe 3: فيه تعديلات متحفظتش
+~~~
+
+٣ من ٣، ومن غير ما حد يلمسها. يعني عندنا **حكايتين** بنفس الرسالة. متدمجهمش.
+
+## ٢. log بيقول إيه اللي حصل
+
+انسخ [[editor.html]] باسم [[editor-debug.html]]، وزوّد السطور دي قبل [[const dirty]]:
+
+~~~js editor-debug.html (السطور الجديدة)
+  const t0 = performance.now(), log = (...a) => console.log("[debug]", Math.round((performance.now() - t0) / 1000) + "s", ...a);
+  box.addEventListener("input", (e) => log("input", e.inputType, JSON.stringify(e.data), "real:", e.isTrusted));
+  const firstDifference = () => { let i = 0; while (box.value[i] === saved[i]) i++; return { at: i, saved: saved.charCodeAt(i), box: box.value.charCodeAt(i) }; };
+~~~
+
+وده أول سطر جوه [[onclick]]:
+
+~~~js editor-debug.html (جوه onclick)
+    log("dirty:", dirty(), dirty() ? JSON.stringify(firstDifference()) : "");
+~~~
+
+| اللي بيتسجّل | ليه |
+|---|---|
+| الوقت بالثانية | تقارنه باللي المستخدم فاكره |
+| [[inputType]] و [[data]] | كتابة ([[insertText]])، ولا لصق ([[insertFromPaste]])، ولا مسح؟ وبأي حرف؟ |
+| [[isTrusted]] | [[true]]: حدث من كيبورد أو ماوس. [[false]]: سكربت هو اللي عمله |
+| [[firstDifference]] | مكان أول حرف مختلف، ورقمه في الناحيتين |
+
+[["[debug]"]] في أول كل سطر عشان نلاقيهم ونشيلهم.
+
+## ٣. الحكاية الأولى: حد كتب
+
+شغّلنا نسخة الـ debug ([[PAGE=editor-debug.html node server.mjs]]، وفي PowerShell [[$env:PAGE="editor-debug.html"; node server.mjs]])، وسبناها عند زميلنا. رجعت الرسالة، وده اللي في الـ Console:
+
+~~~text
+[debug] 3s input insertText " " real: true
+[debug] 3s input insertText " " real: true
+[debug] 5s input insertText " " real: true
+[debug] 8s input insertText " " real: true
+[debug] 8s dirty: true {"at":22,"saved":null,"box":32}
+~~~
+
+(في المعمل عملناها بسكربت بيدوس على المسطرة. هو في آخر تمرين.) ٤ مسافات، بأوقات مش منتظمة، من كيبورد. و [[saved: null]] يعني الأصل خلص عند الحرف ٢٢، و [[32]] هو رقم المسافة: كله في آخر الملاحظة، ومش باين على الشاشة. كتاب ساند على المسطرة.
+
+**مفيش bug هنا.** المحرر قال الحقيقة. اللي ناقص إنه يقول **إيه** اللي اتغيّر، وده تمرين «تطبيق».
+
+ولاحظ الـ log قال إيه ومقالش إيه: قال «٤ مسافات من كيبورد حقيقي». «كتاب ساند» عرفناها لما بصّينا على المكتب.
+
+## ٤. الحكاية التانية: المقارنة غلط
+
+~~~text node repro.mjs recipe 1 (نسخة الـ debug)
+    [debug] 0s dirty: true {"at":13,"saved":13,"box":10}
+recipe 1: فيه تعديلات متحفظتش
+~~~
+
+مفيش ولا سطر [[input]]. محدش كتب، ومع كده الحرف رقم ١٣ مختلف: في الأصل رقمه [[13]]، وفي الصندوق [[10]].
+
+[[13]] هو [[\r]]، و [[10]] هو [[\n]]. ويندوز بينهي السطر بالاتنين، و [[textarea]] بيحوّل أي نهاية سطر لـ [[\n]] لوحدها أول ما تحط فيه القيمة. فإحنا بنقارن اللي **بعتناه** باللي الصندوق **عمله منه**.
+
+---
+
+## التصليح
+
+~~~html editor-new.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>ملاحظاتي</title></head>
+<body>
+<textarea aria-label="الملاحظة" rows="6"></textarea>
+<button id="save">احفظ</button>
+<button id="close">اقفل</button>
+<p role="status">بتتفتح…</p>
+<script type="module">
+  const box = document.querySelector("textarea"), status = document.querySelector("[role=status]");
+  const url = "/notes/" + location.search.slice(1) + ".txt";
+
+  const file = await (await fetch(url)).text();
+  const newline = file.includes("\r\n") ? "\r\n" : "\n";   // the file goes back the way it came
+  box.value = file;
+  let saved = box.value;                                    // what the box shows, not what the server sent
+  status.textContent = "مفتوحة";
+
+  const dirty = () => box.value !== saved;
+  document.querySelector("#save").onclick = async () => {
+    const sent = box.value;                                 // he may keep typing while it travels
+    const r = await fetch(url, { method: "PUT", body: sent.replaceAll("\n", newline) }).catch(() => null);
+    if (r?.ok) saved = sent;
+    status.textContent = r?.ok ? "اتحفظت" : "متحفظتش، جرّب تاني";
+  };
+  document.querySelector("#close").onclick = () => {
+    status.textContent = dirty() ? "فيه تعديلات متحفظتش" : "اتقفلت";
+  };
+  window.addEventListener("beforeunload", (e) => { if (dirty()) e.preventDefault(); });
+</script>
+</body>
+</html>
+~~~
+
+- [[let saved = box.value]] **بعد** [[box.value = file]]: الاتنين عدّوا من نفس الباب، فالمقارنة عادلة.
+- [[newline]]: الملف يرجع بنفس نهاياته. من غيرها، أول حفظ كان هيغيّر كل سطور ملف ويندوز، والـ [[git diff]] يبقى أحمر كله.
+- [[saved = sent]] مش [[box.value]]: لو كمّل كتابة والحفظ لسه في السكة، الجديد لسه متحفظش.
+- [[beforeunload]]: نفس السؤال وهو بيقفل التاب كله.
+
+**البديل المرفوض:** [[let touched = false]] وتبقى [[true]] مع أول [[input]]. بيسكّت الرسالة على [[recipe]]، بس كتب حرف ومسحه = «فيه تعديلات»، وأي كود بيغيّر الصندوق من غير حدث بيضيع في سكوت.
+
+~~~js playwright.config.mjs
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "tests",
+  workers: 1,
+  timeout: 10_000,
+  reporter: "list",
+  expect: { timeout: 1500 },
+  use: { channel: "chrome", baseURL: "http://127.0.0.1:4380" },
+  webServer: { command: "node server.mjs", url: "http://127.0.0.1:4380", env: { PAGE: process.env.PAGE ?? "editor-new.html", NOTES: "test-notes", SLOW: "300" } },
+});
+~~~
+
+~~~js tests/dirty.spec.mjs
+import fs from "node:fs";
+import { test, expect } from "@playwright/test";
+
+const files = { shopping: "لبن\nعيش\n", recipe: "سميد\r\nسمنة\r\n" };
+test.beforeEach(() => {
+  fs.mkdirSync("test-notes", { recursive: true });
+  for (const [name, text] of Object.entries(files)) fs.writeFileSync($__bttest-notes/$__{name}.txt$__bt, text);
+});
+const open = async (page, note) => {
+  await page.goto("/?" + note);
+  await expect(page.getByRole("status")).toHaveText("مفتوحة");
+  return { box: page.getByLabel("الملاحظة"), status: page.getByRole("status"), press: (name) => page.getByRole("button", { name }).click() };
+};
+
+for (const note of Object.keys(files)) {
+  test($__bt$__{note}: opened and closed, nothing to save$__bt, async ({ page }) => {
+    const { status, press } = await open(page, note);
+    await press("اقفل");
+    await expect(status).toHaveText("اتقفلت");
+  });
+}
+test("typed, then undone: nothing to save", async ({ page }) => {
+  const { box, status, press } = await open(page, "recipe");
+  await box.press("x");
+  await press("اقفل");
+  await expect(status).toHaveText("فيه تعديلات متحفظتش");
+  await box.press("ControlOrMeta+z");
+  await press("اقفل");
+  await expect(status).toHaveText("اتقفلت");
+});
+test("saving keeps the line endings of the file", async ({ page }) => {
+  const { box, status, press } = await open(page, "recipe");
+  await box.fill("سميد\nسمنة\nسكر\n");
+  await press("احفظ");
+  await expect(status).toHaveText("اتحفظت");
+  expect(fs.readFileSync("test-notes/recipe.txt", "utf8")).toBe("سميد\r\nسمنة\r\nسكر\r\n");
+});
+test("typed while it was saving: still something to save", async ({ page }) => {
+  const { box, status, press } = await open(page, "shopping");
+  await box.fill("جبنة");
+  await press("احفظ");
+  await box.fill("جبنة رومي");
+  await expect(status).toHaveText("اتحفظت");
+  await press("اقفل");
+  await expect(status).toHaveText("فيه تعديلات متحفظتش");
+});
+~~~
+
+الاختبارات بتكتب ملفاتها في [[test-notes]]، مش في ملاحظات حد.
+
+~~~text npx playwright test (بـ editor-new.html)
+  ok 1 tests\dirty.spec.mjs:16:3 › shopping: opened and closed, nothing to save (1.5s)
+  ok 2 tests\dirty.spec.mjs:16:3 › recipe: opened and closed, nothing to save (1.2s)
+  ok 3 tests\dirty.spec.mjs:22:1 › typed, then undone: nothing to save (1.4s)
+  ok 4 tests\dirty.spec.mjs:31:1 › saving keeps the line endings of the file (1.6s)
+  ok 5 tests\dirty.spec.mjs:38:1 › typed while it was saving: still something to save (1.5s)
+~~~
+
+ونفسهم بـ [[PAGE=editor.html]] (القديمة): الأول بس أخضر، و ٤ وقعوا. (آخر اتنين لأن القديمة مفيهاش زرار حفظ أصلًا.)
+
+## قبل الـ commit
+
+~~~text grep -c "\[debug\]" editor-debug.html editor-new.html
+editor-debug.html:1
+editor-new.html:0
+~~~
+
+صفر في اللي هيتنشر.
+
+---
+
+## الخلاصة
+
+- كرّر الخطوات بالحرف، ٣ مرات، وعلى أكتر من ملف.
+- الـ log يسجّل حدث وقيمة ووقت. «ليه» بتيجي بعد «إيه».
+- نفس الرسالة ممكن يبقى ليها سببين. صلّح اللي بيتكرر، واقفل التاني بدليل مكتوب.
+- في المقارنة، الناحيتين لازم يعدّوا من نفس الباب.
+- شيل سطور الـ log، وعدّها.`,
+          practice: [
+            { lvl: 'سريع', t: R`**توقّع:** ناس كتير بتعرف «فيه تعديل؟» بـ [[JSON.stringify(a) === JSON.stringify(b)]]. الـ ٥ أزواج دي، كل واحد هيطلع clean ولا dirty؟ وهل [[isDeepStrictEqual]] هيقول نفس الكلام؟
+
+~~~js same.mjs
+import { isDeepStrictEqual } from "node:util";
+
+const pairs = {
+  "keys in another order": [{ a: 1, b: 2 }, { b: 2, a: 1 }],
+  "a number became text": [{ price: 5 }, { price: "5" }],
+  "empty text or nothing": [{ note: "" }, { note: null }],
+  "an undefined field": [{ a: 1, b: undefined }, { a: 1 }],
+  "é in one letter or two": [{ name: "caf\u00e9" }, { name: "cafe\u0301" }],
+};
+console.log("".padEnd(24), "JSON".padEnd(8), "deep");
+for (const [name, pair] of Object.entries(pairs)) {
+  const [saved, now] = pair;
+  const dirty = (same) => (same ? "clean" : "dirty");
+  console.log(name.padEnd(24), dirty(JSON.stringify(saved) === JSON.stringify(now)).padEnd(8), dirty(isDeepStrictEqual(saved, now)));
+}
+~~~`, done: R`كتبت ١٠ توقعات قبل التشغيل، وعرفت أنهي سطر فيهم تحذير كدب وأنهي سطر سكوت غلط.`, sol: R`~~~text node same.mjs
+                         JSON     deep
+keys in another order    dirty    clean
+a number became text     dirty    dirty
+empty text or nothing    dirty    dirty
+an undefined field       clean    dirty
+é in one letter or two   dirty    dirty
+~~~
+
+- **ترتيب المفاتيح:** [[JSON]] بيزعق على الفاضي. لو السيرفر رجّع نفس الحاجة بترتيب تاني، المستخدم هيشوف «فيه تعديلات».
+- **رقم بقى نص:** أي [[<input>]] قيمته نص. حوّل لرقم قبل ما تقارن: ده بالظبط «عدّوا من نفس الباب».
+- **فاضي ولا [[null]]:** نفس القصة، القاعدة فيها [[null]] والخانة [[""]].
+- **[[undefined]]:** [[JSON]] بيرميها، فبيقول clean. غالبًا ده اللي عايزه.
+- **é:** بتتكتب بحرف أو بحرفين، وشكلها واحد. [[normalize("NFC")]] على الناحيتين.
+
+مفيش دالة مقارنة تنقذك من مدخلات مش من نفس الشكل. وحّد الشكل الأول.` },
+            { lvl: 'تطبيق', t: R`**ابني:** بدل «فيه تعديلات متحفظتش»، الرسالة تقول **إيه**: «سطر ٢: «عيش» بقى «عيش بلدي»»، أو «اتزوّد سطر فيه ٤ مسافة». اكتب [[whatChanged(saved, now)]] واختباراتها.`, done: R`٦ اختبارات خُضر، ومنهم الحالة اللي زميلك وقع فيها: مسافات مش باينة.`, sol: R`~~~js changed.mjs
+// what will be lost if he closes now? in words he can check
+export function whatChanged(saved, now) {
+  if (saved === now) return null;
+  const a = saved.split("\n"), b = now.split("\n");
+  let top = 0, end = 0;
+  while (top < a.length && top < b.length && a[top] === b[top]) top++;
+  while (end < a.length - top && end < b.length - top && a.at(-1 - end) === b.at(-1 - end)) end++;
+  const gone = a.slice(top, a.length - end), come = b.slice(top, b.length - end);
+  const show = (s) => (s.trim() ? $__bt«$__{s.length > 20 ? s.slice(0, 20) + "…" : s}»$__bt : $__btسطر فيه $__{s.length} مسافة$__bt);
+  if (gone.length === 1 && come.length === 1) return $__btسطر $__{top + 1}: $__{show(gone[0])} بقى $__{show(come[0])}$__bt;
+  return [gone.length && $__btاتشال $__{gone.map(show).join(" و ")}$__bt, come.length && $__btاتزوّد $__{come.map(show).join(" و ")}$__bt].filter(Boolean).join("، ") + $__bt عند سطر $__{top + 1}$__bt;
+}
+~~~
+
+~~~js changed.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { whatChanged } from "./changed.mjs";
+
+const saved = "لبن\nعيش\nجبنة";
+for (const [name, now, says] of [
+  ["nothing", saved, null],
+  ["one line", "لبن\nعيش بلدي\nجبنة", "سطر 2: «عيش» بقى «عيش بلدي»"],
+  ["a new line", "لبن\nعيش\nبيض\nجبنة", "اتزوّد «بيض» عند سطر 3"],
+  ["a line gone", "لبن\nجبنة", "اتشال «عيش» عند سطر 2"],
+  ["only spaces", "لبن\nعيش\nجبنة\n    ", "اتزوّد سطر فيه 4 مسافة عند سطر 4"],
+  ["repeated lines", "لبن\nلبن\nعيش\nجبنة", "اتزوّد «لبن» عند سطر 2"],
+]) test(name, () => assert.equal(whatChanged(saved, now), says));
+~~~
+
+~~~text node --test changed.test.mjs
+✔ nothing (1.8821ms)
+✔ one line (1.9202ms)
+✔ a new line (0.3109ms)
+✔ a line gone (0.2276ms)
+✔ only spaces (0.2394ms)
+✔ repeated lines (0.2207ms)
+~~~
+
+بنعدّ السطور المتطابقة من فوق ([[top]]) ومن تحت ([[end]])، واللي فاضل في النص هو اللي اتغيّر. [[at(-1 - end)]] بتعدّ من الآخر.
+
+شرط [[a.length - top]] مهم في «سطور مكررة»: من غيره نفس السطر ممكن يتعدّ من فوق ومن تحت.
+
+الحدود: تعديلين بعيد عن بعض هيطلعوا كتلة واحدة كبيرة. لرسالة تحذير ده كفاية، وللعرض الكامل فيه مكتبات diff.` },
+            { lvl: 'تحدي', t: R`**شكوى من سطر واحد:** «آخر صفحة في الطلبات بتطلع فاضية ساعات». ده الكود. اكتب repro بيحوّل «ساعات» لقاعدة، وبعدين صلّح.
+
+~~~js pages.mjs
+export const SIZE = 20;
+
+export function pageOf(items, asked) {
+  const last = Math.floor(items.length / SIZE) + 1;
+  const page = Math.min(asked, last);
+  return { page, rows: items.slice((page - 1) * SIZE, page * SIZE) };
+}
+~~~`, done: R`قلت بالظبط أنهي أعداد بتكسرها، وليه أغلب الناس عمرهم ما شافوها، والتصليح بيعدّي على صفر طلبات وصفحة ‎-1.`, sol: R`الـ repro بيجرّب أعداد حوالين الحد، ويطلب صفحة بعيدة:
+
+~~~js ask-pages.mjs
+import { pageOf } from "./pages.mjs";
+
+for (const total of [40, 41, 55, 60]) {
+  const items = Array.from({ length: total }, (_, i) => i + 1);
+  const { page, rows } = pageOf(items, 9);
+  console.log($__bt$__{total} items, asked for 9 -> page $__{page}, $__{rows.length} rows$__bt);
+}
+~~~
+
+~~~text node ask-pages.mjs (القديم)
+40 items, asked for 9 -> page 3, 0 rows
+41 items, asked for 9 -> page 3, 1 rows
+55 items, asked for 9 -> page 3, 15 rows
+60 items, asked for 9 -> page 4, 0 rows
+~~~
+
+«ساعات» بقت قاعدة: **لما العدد يقبل القسمة على ٢٠**. واحد من كل عشرين عدد، فاللي بيجرّب على ٥٥ طلب هيقول «شغالة عندي».
+
+~~~js pages.mjs
+export const SIZE = 20;
+
+export function pageOf(items, asked) {
+  const last = Math.max(1, Math.ceil(items.length / SIZE));
+  const page = Math.min(Math.max(1, asked), last);
+  return { page, rows: items.slice((page - 1) * SIZE, page * SIZE) };
+}
+~~~
+
+~~~text node ask-pages.mjs (بعد التصليح)
+40 items, asked for 9 -> page 2, 20 rows
+41 items, asked for 9 -> page 3, 1 rows
+55 items, asked for 9 -> page 3, 15 rows
+60 items, asked for 9 -> page 3, 20 rows
+~~~
+
+[[Math.ceil]] بتقرّب لفوق: 40 / 20 = 2 بالظبط. و [[Math.max(1, …)]] مرتين: صفر طلبات لسه ليهم صفحة ١، وصفحة سالبة بقت ١.
+
+الغلطة المغرية: [[if (!rows.length) page--]]. بتخبّي العرض، والعدد نفسه لسه غلط، وأزرار الصفحات هتعرض «٤».
+
+والسكربت اللي عمل المسافات في الدرس، لو عايز تعيد الحكاية الأولى:
+
+~~~js hand.mjs
+// something is resting on the space bar while nobody looks at the screen
+import { chromium } from "@playwright/test";
+
+const browser = await chromium.launch({ channel: "chrome" });
+const page = await browser.newPage();
+page.on("console", (m) => m.text().startsWith("[debug]") && console.log("   ", m.text()));
+await page.goto("http://127.0.0.1:4380/?shopping");
+await page.getByText("مفتوحة").waitFor();
+await page.locator("textarea").click();
+for (const ms of [2100, 900, 1200, 3000]) { await page.waitForTimeout(ms); await page.keyboard.press("Space"); }
+await page.getByRole("button", { name: "اقفل" }).click();
+console.log(await page.getByRole("status").textContent());
+await browser.close();
+~~~` },
+          ],
+          ref: [
+            { t: "MDN: input event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/input_event" },
+            { t: "MDN: Event.isTrusted", url: "https://developer.mozilla.org/en-US/docs/Web/API/Event/isTrusted" },
+            { t: "MDN: beforeunload", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event" },
+            { t: "HTML Standard: textarea (API value)", url: "https://html.spec.whatwg.org/multipage/form-elements.html" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`, R`macos`], sh: R`node`, run: R`const file = "a\r\nb\r\n", box = file.replace(/\r\n?/g, "\n");
+const first = (x, y) => { let i = 0; while (x[i] === y[i]) i++; return [i, x.charCodeAt(i), y.charCodeAt(i)]; };
+const SIZE = 20, old = (n) => Math.floor(n / SIZE) + 1, now = (n) => Math.max(1, Math.ceil(n / SIZE));
+console.log("differs at", first(file, box).join(" "), "| pages:", [0, 40, 41, 60].map((n) => old(n) + "/" + now(n)).join(" "));`, expect: [R`differs at 1 13 10 | pages: 1/1 3/2 3/3 4/3`] },
           ],
         },
       ]

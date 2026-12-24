@@ -338,6 +338,872 @@ Switched to branch 'master'
           ]
         },
         {
+          cmd: "المتذبذب معلومة",
+          title: R`اختبار بيقع مرة ويعدّي مرة: قبل ما تعيد تشغيله، اسأله ليه`,
+          pre: [{ to: "sweng/regression test", why: R`اختبار بيثبّت العيب قبل تصليحه` }, { to: "node/node --test", why: R`بيشغّل الملفات دي` }],
+          learn: R`تقيس اختبار متذبذب (flaky) بيقع قد إيه، وتلاقي الحاجة اللي بتتغيّر بين المرتين، وتثبّتها في اختبار بيقع كل مرة، وتعرف إمتى العيب في الكود وإمتى في الاختبار.`,
+          out: R`اختبار بيقع ٥ أو ٦ من كل ٣٠، ومرة على Linux وقع ٠ من ٣٠ والعيب موجود. بقى اختبار ثابت بيقع كل مرة، وعيب عند المستخدم اتصلّح: خط مرسوم بسرعة مبيتمسكش.`,
+          desc: R`الـ CI أحمر على تعديل في صفحة تانية خالص. دوست Re-run، بقى أخضر، وعملت merge. مين اللي كان غلطان؟
+
+مرات العيب في الاختبار نفسه. ومرات الاختبار شاف عيب حقيقي بيحصل ساعات، وانت طفّيت النور.`,
+          example: R`node many.mjs 30 route.test.mjs
+node look.mjs
+node --test fixed-points.test.mjs`,
+          lines: [
+            R`شغّله ٣٠ مرة وعدّ. «بيقع ساعات» مش رقم.`,
+            R`اطبع اللي بيتغيّر من مرة لمرة، مش النتيجة بس.`,
+            R`اختبار جديد القيمة الوحشة مكتوبة فيه بالإيد، فبيقع كل مرة لحد ما الكود يتصلّح.`,
+          ],
+          try: R`افتح آخر run اتعمله re-run في مشروعك. فيه حد كتب السبب في أي حتة، ولا اتنسى؟`,
+          flag: "script",
+          deep: {
+            why: R`الاختبار بيشغّل نفس الكود بنفس المدخلات. لو النتيجة اتغيّرت، يبقى فيه مدخل تالت انت مش شايفه: الوقت، أو الترتيب، أو أرقام عشوائية، أو حاجة سايباها تشغيلة قبلها. والمدخل ده موجود عند المستخدم كمان.`,
+            how: R`الطريقة ٤ خطوات: **عدّ** (كام من كام)، و**اطبع** المدخل المستخبي، و**ثبّته** بالقيمة الوحشة، وبعدين اسأل: **القيمة دي ممكن تحصل للمستخدم؟** لو آه، العيب في الكود. لو لأ، العيب في الاختبار.`,
+            when: R`أول مرة يقع من غير سبب، والدليل لسه في اللوج. بعد شهر هيبقى «آه الاختبار ده بيعمل كده».`,
+            mistakes: R`[[retries: 3]] كحل: بيخلّي العيب اللي بيحصل ٥٪ يعدّي تقريبًا كل مرة. تزوّد المدة. تعلن النصر بعد تشغيلة خضرا واحدة. وتمسح الاختبار لأنه «مزعج».`
+          },
+          teach: R`## الخط والاختبار
+
+خريطة بترسم عليها طريقك بصباعك، وتقدر تدوس على الخط بعد كده عشان تفتح تفاصيله.
+
+~~~js route.mjs
+const REACH = 8;   // pixels: how near the finger must be to touch the line
+
+export class Route {
+  points = [];
+  add(x, y) { this.points.push({ x, y }); }
+  touches(x, y) {
+    return this.points.some((p) => Math.hypot(p.x - x, p.y - y) <= REACH);
+  }
+}
+~~~
+
+كل حركة صباع بتضيف نقطة. و [[touches]] بتقول: فيه نقطة أقرب من ٨ بيكسل للمكان ده؟ [[Math.hypot(س, ص)]] هي المسافة بين نقطتين.
+
+والاختبار بيرسم زي الإيد، ويدوس في النص:
+
+~~~js route.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { setTimeout as wait } from "node:timers/promises";
+import { Route } from "./route.mjs";
+
+const FRAME = 1000 / 60;   // the screen reports the finger 60 times a second, on its own clock
+const nextFrame = () => wait(FRAME - (performance.now() % FRAME));
+
+test("a line drawn on the map can be touched in its middle", async () => {
+  const route = new Route(), t0 = performance.now();
+  route.add(0, 50);
+  for (let x = 0; x < 200;) {
+    await nextFrame();
+    x = Math.min(200, (performance.now() - t0) * 1.2);   // the finger moves 1.2 pixels every millisecond
+    route.add(x, 50);
+  }
+  assert.ok(route.touches(100, 50));
+});
+~~~
+
+الشاشة بتبلّغ مكان الصباع ٦٠ مرة في الثانية، بساعتها هي. و [[nextFrame]] بتستنى البلاغ الجاي: [[performance.now() % FRAME]] هي اللي فات من البلاغ الأخير، والباقي هو اللي بنستناه. الصباع ماشي ١٫٢ بيكسل كل مللي، وبينزل في **أي لحظة** بين بلاغين.
+
+النهارده الاختبار وقع، والتعديل كان في كلام الفوتر.
+
+## ١. عدّ
+
+~~~js many.mjs
+// node many.mjs <times> <test file>: how often does it fail?
+import { spawnSync } from "node:child_process";
+const [times, file] = process.argv.slice(2);
+let failed = 0;
+for (let i = 0; i < Number(times); i++) if (spawnSync(process.execPath, ["--test", file]).status !== 0) failed++;
+console.log($__bt$__{failed} of $__{times} failed$__bt);
+~~~
+
+[[spawnSync]] بتشغّل أمر وتستناه، و [[process.execPath]] هو مسار [[node]] اللي شغال دلوقتي. و [[status]] غير صفر معناها الاختبار وقع.
+
+~~~text node many.mjs 30 route.test.mjs (٣ مرات ورا بعض على ويندوز)
+6 of 30 failed
+5 of 30 failed
+5 of 30 failed
+~~~
+
+~~~text نفس الأمر ٣ مرات في node:24-alpine
+0 of 30 failed
+2 of 30 failed
+4 of 30 failed
+~~~
+
+شوف أول سطر على Linux: **٣٠ مرة خضرا والعيب موجود.** لو كنت صلّحت حاجة قبلها كنت هتحلف إن التصليح نفع. افتكر الرقم ده لما نوصل للإثبات.
+
+## ٢. اطبع اللي بيتغيّر
+
+مكان الضغطة ثابت، والكود ثابت. اللي بيتغيّر توقيت البلاغات، يعني **أماكن النقط**. فبدل «عدّى / وقع»، اطبع النقط القريبة من مكان الضغطة:
+
+~~~js look.mjs
+import { setTimeout as wait } from "node:timers/promises";
+import { Route } from "./route.mjs";
+
+const FRAME = 1000 / 60, nextFrame = () => wait(FRAME - (performance.now() % FRAME));
+for (let run = 1; run <= 8; run++) {
+  await wait(Math.random() * 50);                        // every run starts at another moment
+  const route = new Route(), t0 = performance.now();
+  route.add(0, 50);
+  for (let x = 0; x < 200;) { await nextFrame(); x = Math.min(200, (performance.now() - t0) * 1.2); route.add(x, 50); }
+  const near = route.points.map((p) => p.x).filter((x) => Math.abs(x - 100) < 30).map((x) => x.toFixed(0));
+  console.log($__btrun $__{run}: $__{route.points.length} points, near 100: $__{near.join(" ")}$__bt, route.touches(100, 50) ? "" : "  <- MISSED");
+}
+~~~
+
+~~~text node look.mjs
+run 1: 12 points, near 100: 72 90 109 128   <- MISSED
+run 2: 11 points, near 100: 74 93 112 
+run 3: 12 points, near 100: 74 92 112 
+run 4: 12 points, near 100: 75 93 112 
+run 5: 12 points, near 100: 76 94 112 
+run 6: 12 points, near 100: 73 92 110 129   <- MISSED
+run 7: 11 points, near 100: 75 94 112 
+run 8: 12 points, near 100: 74 93 112 
+~~~
+
+السبب بقى مكتوب قدامك. بين كل نقطتين حوالي ١٩ بيكسل، والضغطة بتمسك ٨ من كل ناحية. لما أقرب نقطة تقع على 93 الضغطة تمسك، ولما تقع على 90 و 109 مفيش واحدة قريبة: الصباع في نص الخط بالظبط، والكود بيقول «مفيش خط هنا». الاختبار بيعدّي أو يقع حسب اللحظة اللي الصباع نزل فيها.
+
+(الأرقام متقرّبة، وهتطلع عندك غير دي. و 92 مرة عدّت ومرة وقعت: واحدة فيهم 92.1 والتانية 91.7 مثلًا، والحد 92.)
+
+## ٣. القيمة دي ممكن تحصل للمستخدم؟
+
+~~~js chance.mjs
+import { Route } from "./route-old.mjs";
+
+for (const speed of [0.5, 1, 1.2, 2, 3]) {          // pixels in one millisecond
+  const gap = speed * 16;
+  let missed = 0;
+  for (let i = 0; i < 1000; i++) {
+    const route = new Route();
+    for (let x = (i / 1000) * gap - gap; x < 200; x += gap) route.add(x, 50);
+    if (!route.touches(100, 50)) missed++;
+  }
+  console.log($__btspeed $__{speed}$__bt.padEnd(10), $__btgap $__{gap}$__bt.padEnd(9), $__btmissed $__{(missed / 10).toFixed(1)}%$__bt);
+}
+~~~
+
+انسخ [[route.mjs]] القديم باسم [[route-old.mjs]] الأول، عشان هنحتاجه بعد التصليح.
+
+~~~text node chance.mjs
+speed 0.5  gap 8     missed 0.0%
+speed 1    gap 16    missed 0.0%
+speed 1.2  gap 19.2  missed 16.6%
+speed 2    gap 32    missed 49.9%
+speed 3    gap 48    missed 66.6%
+~~~
+
+بيجرّب ١٠٠٠ بداية مختلفة لكل سرعة، من غير ساعة: النقط بتتحسب ومبتتستناش. إيد سريعة شوية ([[speed 2]]، يعني ٢ بيكسل كل مللي)، **ونص الضغطات في نص الخط مبتمسكوش**. المستخدم عنده العيب ده من زمان، وبيدوس تاني وخلاص. الاختبار هو اللي كان بيقول الحقيقة.
+
+---
+
+## ٤. ثبّته
+
+مفيش ساعة ولا انتظار. نقطتين بعيد عن بعض، مكتوبين بالإيد:
+
+~~~js fixed-points.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Route } from "./route.mjs";
+
+const line = (...points) => { const r = new Route(); for (const [x, y] of points) r.add(x, y); return r; };
+
+test("a fast hand leaves two far points: the middle is still the line", () => {
+  assert.ok(line([0, 50], [200, 50]).touches(100, 50));
+});
+test("near is a touch, far is not", () => {
+  const r = line([0, 0], [100, 100]);
+  assert.deepEqual([r.touches(50, 58), r.touches(50, 70)], [true, false]);
+});
+test("past the end is not the line", () => {
+  assert.equal(line([0, 50], [200, 50]).touches(215, 50), false);
+});
+test("a single dot can be touched", () => {
+  const r = line([30, 30]);
+  assert.deepEqual([r.touches(33, 30), r.touches(60, 30)], [true, false]);
+});
+test("two equal points are a dot, not a crash", () => {
+  assert.equal(line([30, 30], [30, 30]).touches(33, 30), true);
+});
+test("an empty line touches nothing", () => {
+  assert.equal(line().touches(0, 0), false);
+});
+~~~
+
+~~~text على الكود القديم: node --test fixed-points.test.mjs (مختصر)
+✖ a fast hand leaves two far points: the middle is still the line
+✖ near is a touch, far is not
+✔ past the end is not the line
+✔ a single dot can be touched
+✔ two equal points are a dot, not a crash
+✔ an empty line touches nothing
+~~~
+
+بيقع **كل مرة**. ده الاختبار اللي ينفع تصلّح عليه.
+
+## ٥. الحل: المسافة للخط مش للنقطة
+
+~~~js route.mjs
+const REACH = 8;   // pixels: how near the finger must be to touch the line
+
+// how far is p from the piece of line a–b?
+function distance(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, length2 = dx * dx + dy * dy;
+  const t = length2 === 0 ? 0 : Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / length2));
+  return Math.hypot(a.x + t * dx - p.x, a.y + t * dy - p.y);
+}
+
+export class Route {
+  points = [];
+  add(x, y) { this.points.push({ x, y }); }
+  touches(x, y) {
+    return this.points.some((a, i) => distance({ x, y }, a, this.points[i + 1] ?? a) <= REACH);
+  }
+}
+~~~
+
+[[t]] بتقول أقرب مكان على القطعة: 0 عند أولها، و 1 عند آخرها، و 0.5 في نصها. و [[Math.min]] و [[Math.max]] بيمنعوه يطلع برّه الطرفين.
+
+~~~text node --test fixed-points.test.mjs ، وبعدها node many.mjs 60 route.test.mjs
+ℹ pass 6
+ℹ fail 0
+0 of 60 failed
+~~~
+
+**الإثبات هو الـ ٦ الثابتين، مش الـ ٦٠.** شفنا ٣٠ من ٣٠ خُضر والعيب موجود.
+
+### هاجم الحل
+
+| جرّبنا | الناتج |
+|---|---|
+| بدل المعادلة، نكبّر [[REACH]] لـ 20 | ٣ اختبارات وقعت: لسه السريع بيفلت، وبقى يمسك الخط وانت بعيد عنه |
+| نشيل [[length2 === 0]] | ٢ وقعوا: نقطة لوحدها، ونقطتين فوق بعض (قسمة على صفر بترجّع [[NaN]]، و [[NaN <= 8]] بـ [[false]]) |
+| [[retries]] في الـ CI | الاختبار يخضر، والمستخدم زي ما هو |
+
+والاختبار القديم؟ سيبه أو امسحه، مبقاش بيضيف. لو سبته متعتمدش عليه.
+
+---
+
+## ولما العيب يبقى في الاختبار؟
+
+| اللي بيتغيّر | العلامة | التثبيت |
+|---|---|---|
+| الوقت | بيقع آخر الشهر، أو نص الليل | الوقت يدخل كمدخل، أو [[mock.timers]] |
+| سايب وراه حاجة | بيعدّي لوحده ويقع مع الباقي (أو العكس) | كل اختبار يبني بياناته، وينضّف وراه |
+| الترتيب | [[Promise.all]] أو قراءة من داتابيز من غير [[ORDER BY]] | رتّب، أو قارن من غير ترتيب |
+| عشوائي | [[Math.random]] | ثبّت البذرة (seed) واطبعها لما يقع |
+| شاشة وشبكة | بيقع والجهاز مشغول | استنى علامة مش مدة |
+
+### ثبّت المتغير قبل ما تحكم على تجربة
+
+نفس الفكرة برّه الاختبارات. جرّبت حاجة مرتين، وقعت مرة وعدّت مرة: متقولش «اتصلّحت». اكتب إيه اللي كان مختلف، وثبّته، وعيد. ولو معرفتش تثبّته (ماوس حد بيحرّكه، شبكة مشغولة)، اكتب «عدّت والمؤشر ثابت»، مش «شغالة». دي أقوى، بس لسه مش إثبات.
+
+---
+
+## الخلاصة
+
+- عدّ، واطبع، وثبّت، واسأل عن المستخدم. بالترتيب ده.
+- تشغيلة خضرا مش دليل. اختبار بيقع كل مرة وبعدين بيعدّي كل مرة، دليل.
+- [[Re-run]] مسموح لو كتبت اللي حصل في issue ومعاه اللوج. من غير كده انت بترمي المعلومة.`,
+          sol: R`لو مش لاقي سبب مكتوب، ده هو الجواب. افتح اللوج بتاع أول محاولة (GitHub بيحتفظ بيها: قايمة [[Latest]] فوق في صفحة الـ run، واختار Attempt #1)، واكتب issue فيه ٣ سطور: اسم الاختبار، والرسالة بالحرف، والحاجة اللي شاكك إنها بتتغيّر.
+
+لو السبب ملف مشترك بين اختبارين، شوف «اختبار flaky بملف مشترك» في تاب quality: هناك العيب في الاختبارات، وهنا في الكود.
+
+اتشغّل على Node 24.22 على ويندوز، والعدّ كمان في [[node:24-alpine]].`,
+          practice: [
+            { lvl: 'تطبيق', t: R`**شات أحدث رسالة فيه مش أول واحدة. ساعات.** الاختبار بيقع كتير جدًا. عدّ، ولاقي المدخل المستخبي، وثبّته، وصلّح.
+
+~~~js chat.mjs
+export class Chat {
+  messages = [];
+  send(text) { this.messages.push({ text, at: Date.now() }); }
+  newestFirst() { return [...this.messages].sort((a, b) => b.at - a.at).map((m) => m.text); }
+}
+~~~
+
+~~~js chat.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { setImmediate as breath } from "node:timers/promises";
+import { Chat } from "./chat.mjs";
+
+test("the newest message is first", async () => {
+  const chat = new Chat();
+  for (const text of ["السلام عليكم", "المحل فاتح؟", "رد لو سمحت"]) {
+    chat.send(text);
+    await breath();
+  }
+  assert.equal(chat.newestFirst()[0], "رد لو سمحت");
+});
+~~~`, done: R`عندك اختبار من غير انتظار بيقع كل مرة على القديم، وبعد التصليح ٠ من ٤٠.`, sol: R`~~~text node many.mjs 40 chat.test.mjs (مرتين، على الكود القديم)
+37 of 40 failed
+37 of 40 failed
+~~~
+
+المدخل المستخبي: [[Date.now()]] بالمللي، والـ ٣ رسايل بيتبعتوا في نفس المللي. الأرقام متساوية، والـ [[sort]] بيسيب المتساويين **بترتيبهم الأصلي**، يعني الأقدم الأول. والمرات القليلة اللي عدّت، الساعة قلبت قبل آخر رسالة.
+
+التثبيت: الساعة واقفة بالقصد.
+
+~~~js chat-same.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Chat } from "./chat.mjs";
+
+test("three messages in the same millisecond", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: 5000 });
+  const chat = new Chat();
+  chat.send("1"); chat.send("2");
+  chat.send("3");
+  assert.deepEqual(chat.newestFirst(), ["3", "2", "1"]);
+});
+~~~
+
+[[t.mock.timers.enable]] بتخلّي [[Date.now()]] ترجّع ٥٠٠٠ لحد ما الاختبار يخلص. على القديم [[✖]] كل مرة. والحل: الترتيب من عدّاد، والوقت للعرض بس.
+
+~~~js chat.mjs
+export class Chat {
+  messages = [];
+  #next = 1;
+  send(text) { this.messages.push({ text, at: Date.now(), n: this.#next++ }); }
+  newestFirst() { return [...this.messages].sort((a, b) => b.n - a.n).map((m) => m.text); }
+}
+~~~
+
+~~~text node --test chat-same.test.mjs ، وبعدها node many.mjs 40 chat.test.mjs
+✔ three messages in the same millisecond
+0 of 40 failed
+~~~
+
+**المستخدم بيشوفه؟** آه: مزامنة بعد انقطاع بتدخّل ٢٠ رسالة في مللي واحدة. **والمرفوض:** [[wait(5)]] بين الرسايل في الاختبار. هيخضر، والشات لسه بيلخبط. وفي الداتابيز نفس القصة: [[ORDER BY created_at DESC, id DESC]].` },
+            { lvl: 'سريع', t: R`**احسبها:** اختبار بيكشف عيب حقيقي بيحصل ١٠٪ من المرات. حد حط [[retries: 2]] (يعني ٣ محاولات). الـ CI هيبقى أحمر كام مرة في الألف؟ ولو شغّلت الاختبار ٣٠ مرة من غير retries، احتمال يطلعوا كلهم خُضر كام؟`, done: R`كتبت الرقمين، وعرفت ليه «شغّلته ٣٠ مرة» مش إثبات لعيب نادر.`, sol: R`~~~bash في الترمنال
+node -p "(0.1 ** 3 * 1000).toFixed(1) + ' في الألف، و ' + (0.9 ** 30 * 100).toFixed(1) + '%'"
+~~~
+
+~~~text الناتج
+1.0 في الألف، و 4.2%
+~~~
+
+- عشان الـ CI يحمرّ لازم يقع **٣ مرات ورا بعض**: ‏0.1 × 0.1 × 0.1. العيب اللي عند واحد من كل عشرة بقى بيظهرلك مرة في الألف.
+- و ٣٠ مرة خضرا بتحصل ٤٪ من المرات والعيب زي ما هو. ولو بيحصل ٢٪ بس، يبقى [[0.98 ** 30]] يعني ٥٥٪: أغلب الوقت مش هتشوفه.
+
+الـ [[retries]] ينفع لو التقرير بيكتب «flaky» جنب اللي عدّى في التانية، وحد بيقراه.` },
+            { lvl: 'تحدي', t: R`**العيب اللي ورا العيب:** بعد التصليح، الخط بقى ممكن يتخزّن بنقط أقل بكتير، لأن النقط اللي على استقامة واحدة ملهاش لازمة. اكتب [[simple(points, allowed)]] بتشيلهم، واختبارات تثبت إن الصباع مش هيحس بفرق، ومنها خط **بيرجع لنقطة بدايته**.`, done: R`٣٠١ نقطة بقوا أقل من ٤٠، وأقل من ٣٪ من اللمسات اتغيّرت، والشكل المقفول مختفاش.`, sol: R`~~~js simple.mjs
+
+const away = (p, a, b) => {
+  const length = Math.hypot(b.x - a.x, b.y - a.y);
+  return length === 0 ? Math.hypot(p.x - a.x, p.y - a.y) : Math.abs((b.x - a.x) * (a.y - p.y) - (a.x - p.x) * (b.y - a.y)) / length;
+};
+// keeps the ends, and the point that is farthest from the straight line between them, again and again
+export function simple(points, allowed = 1) {
+  if (points.length < 3) return points;
+  const a = points[0], b = points.at(-1);
+  let far = 0, at = 0;
+  points.forEach((p, i) => { const d = away(p, a, b); if (d > far) { far = d; at = i; } });
+  if (far <= allowed) return [a, b];
+  return [...simple(points.slice(0, at + 1), allowed).slice(0, -1), ...simple(points.slice(at), allowed)];
+}
+~~~
+
+الفكرة (اسمها Ramer–Douglas–Peucker): ارسم مستقيم من أول نقطة لآخر نقطة. أبعد نقطة عنه لو قريبة، شيل كل اللي في النص. ولو بعيدة، تفضل، وتعيد على النصين.
+
+~~~js simple.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Route } from "./route.mjs";
+import { simple } from "./simple.mjs";
+
+const wave = Array.from({ length: 301 }, (_, x) => ({ x, y: 60 + 40 * Math.sin(x / 40) }));
+
+test("fewer points, and a finger feels the same line", () => {
+  const all = new Route(), few = new Route();
+  all.points = wave; few.points = simple(wave);
+  let different = 0, checked = 0;
+  for (let x = 0; x <= 300; x += 3) for (let y = 0; y <= 120; y += 3) { checked++; if (all.touches(x, y) !== few.touches(x, y)) different++; }
+  console.log($__bt$__{wave.length} -> $__{few.points.length} points, $__{different} of $__{checked} touches changed$__bt);
+  assert.ok(few.points.length < 40 && different / checked < 0.03);
+});
+test("a corner stays", () => {
+  const corner = [{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 50 }, { x: 100, y: 100 }];
+  assert.deepEqual(simple(corner), [corner[0], corner[2], corner[4]]);
+});
+test("one point, or none", () => {
+  assert.deepEqual([simple([]), simple([wave[0]])], [[], [wave[0]]]);
+});
+test("a drop that starts and ends at its one corner does not vanish", () => {
+  const drop = Array.from({ length: 41 }, (_, i) => { const t = (i / 40) * 2 * Math.PI; return { x: 50 * Math.sin(t / 2) * Math.sin(t), y: 50 - 50 * Math.cos(t) }; });
+  drop[40] = drop[0];
+  console.log("drop:", drop.length, "->", simple(drop).length);
+  assert.ok(simple(drop).length > 6);
+});
+~~~
+
+~~~text node --test simple.test.mjs (مختصر)
+301 -> 16 points, 21 of 4141 touches changed
+drop: 41 -> 17
+ℹ pass 4
+ℹ fail 0
+~~~
+
+السطر المهم [[length === 0]]. في شكل مقفول، أول نقطة هي آخر نقطة، والمستقيم طوله صفر، والقسمة بترجّع [[NaN]]. و [[NaN > far]] بـ [[false]]، فولا نقطة «أبعد»، والشكل كله بيتشال:
+
+~~~text من غير length === 0
+drop: 41 -> 2
+✖ a drop that starts and ends at its one corner does not vanish
+~~~
+
+والعيب ده كان هيستخبى ورا القديم: مع [[touches]] القديمة، نقط أقل معناها خط مبيتمسكش أصلًا، فمحدش كان هيفكّر يقلّل. **كل ما تصلّح عيب، جرّب اللي كان مستخبي وراه.**` },
+          ],
+          ref: [
+            { t: "Martin Fowler: Eradicating Non-Determinism in Tests", url: "https://martinfowler.com/articles/nonDeterminism.html" },
+            { t: "Google Testing Blog: Flaky Tests at Google", url: "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html" },
+            { t: "Playwright: Retries", url: "https://playwright.dev/docs/test-retries" },
+            { t: "Node.js: Mocking timers and dates", url: "https://nodejs.org/api/test.html" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`, R`macos`], sh: R`node`, run: R`const distance = (p, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy; const t = l === 0 ? 0 : Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)); return Math.hypot(a.x + t * dx - p.x, a.y + t * dy - p.y); };
+const a = { x: 0, y: 50 }, b = { x: 200, y: 50 }, p = { x: 100, y: 50 };
+console.log(Math.min(...[a, b].map((q) => Math.hypot(q.x - p.x, q.y - p.y))), distance(p, a, b), distance({ x: 215, y: 50 }, a, b), distance({ x: 3, y: 50 }, a, a));`, expect: [R`100 0 15 3`] },
+          ],
+        },
+        {
+          cmd: "متغير محسوب ومحدش بيستخدمه",
+          title: R`مشترك جدّد بدري، والأيام اللي كانت فاضلاله راحت`,
+          pre: [{ to: "sweng/DRY", why: R`قاعدة واحدة مكتوبة في ٣ أماكن` }, { to: "sweng/regression test", why: R`اختبار بيثبّت العيب قبل تصليحه` }],
+          learn: R`تعرف من الأرقام بس الكود بدأ العدّ منين، وتلاقي كل نسخ القاعدة الواحدة، وتاخد «متغير محدش بيقراه» كدليل على bug، وتكتب دالة وقت بتتختبر من غير ما تستنى.`,
+          out: R`مشترك فاضله ٨ أيام ودفع ٦٠: كان بياخد ٦٠ من الاستقبال و ٦٠ من الموقع و ٦٨ من لوحة المدير. بعد التصليح ٦٨ من التلاتة، ومعاها تقرير باللي خسروا أيام قبل كده.`,
+          desc: R`هاني مشترك في جيم. فاضله ٨ أيام، وعدّى على الاستقبال ودفع ٦٠ يوم كمان. المفروض ٦٨. الإيصال طلع بـ ٦٠.
+
+المدير جرّب بنفسه من لوحته: طلعت ٦٨. «شغالة عندي».`,
+          example: R`node left.mjs
+grep -rn "extends what is left" src
+npx tsc --noUnusedLocals
+node --test renewed-until.test.mjs`,
+          lines: [
+            R`نفس التجديد من كل باب، والرقم جنب الرقم.`,
+            R`كل مكان مكتوب فيه نفس القاعدة. التعليق نفسه منسوخ، وده بيسهّل تلاقيهم.`,
+            R`المترجم بيقول أنهي متغيرات اتحسبت ومحدش قراها.`,
+            R`القاعدة في دالة واحدة، و «دلوقتي» بيدخل كقيمة، فالنتيجة ثابتة.`,
+          ],
+          try: R`شغّل [[npx tsc --noEmit --noUnusedLocals]] على مشروعك (أو قاعدة [[no-unused-vars]] في eslint). قبل ما تمسح أي متغير طلعلك، اسأل: مين كان المفروض يستخدمه؟`,
+          sol: R`ثلاث إجابات ممكنة لكل متغير: بقايا من refactor (امسحه)، أو قيمة بتتجاهلها بالقصد (سمّيها بـ [[_]] في أولها)، أو **خطوة ناقصة**. التالتة هي اللي بندوّر عليها.
+
+اتشغّل على Node 24.22 (بيشغّل [[.ts]] على طول) و TypeScript 7.1 على ويندوز.`,
+          flag: "script",
+          deep: {
+            why: R`العيب ده مبيوقّعش حاجة ومبيطلّعش error. المشترك بيلاحظ لو عدّ على صوابعه، وأغلبهم مبيعدّوش. واللي بياخد باله بيخسر ثقته، لأن التجديد البدري **عقابه** أيام أقل.`,
+            how: R`القاعدة: البداية هي الأبعد بين «دلوقتي» و «آخر يوم مدفوع». [[Math.max]] بين رقمين.
+
+حد كتب نص القاعدة: حسب [[currentEnd]]، وبعدين السطر اللي تحته بدأ من [[now]]. التعليق بيقول extends، والمتغير موجود، فاللي بيراجع الكود بعينه بيشوف كل الكلام الصح ويعدّي.`,
+            when: R`أي حاجة بتتمدّ: اشتراك، ضمان، حجز، صلاحية token، مهلة. وأي وقت رقمين من بابين مختلفين يطلعوا مش زي بعض.`,
+            mistakes: R`تصلّح الباب اللي اشتكوا منه بس. تمسح المتغير عشان التحذير يسكت. تختبر بمشترك **خلصان** بس، والاتنين بيدّوا نفس الرقم معاه. و [[new Date()]] جوه الدالة، فالاختبار نتيجته بتتغيّر كل يوم.`
+          },
+          teach: R`## المشروع
+
+~~~text الملفات
+package.json              {"type": "module"}
+tsconfig.json
+left.mjs                  التجربة
+src/member.ts
+src/desk.ts               الاستقبال
+src/online.ts             الموقع بعد الدفع
+src/admin.ts              لوحة المدير
+~~~
+
+[[npm init -y]]، و [[npm pkg set type=module]]، و [[npm i -D typescript]].
+
+~~~json tsconfig.json
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "es2023",
+    "module": "nodenext",
+    "allowImportingTsExtensions": true,
+    "types": []
+  },
+  "include": ["src"]
+}
+~~~
+
+~~~ts src/member.ts
+export type Member = { name: string; paidUntil: Date | null };
+export const DAY = 24 * 60 * 60 * 1000;
+~~~
+
+~~~ts src/desk.ts
+import { DAY, type Member } from "./member.ts";
+
+// renewing the same plan extends what is left
+export function renewAtDesk(member: Member, days: number): Member {
+  const currentEnd = member.paidUntil ?? new Date();
+  return { ...member, paidUntil: new Date(Date.now() + days * DAY) };
+}
+~~~
+
+~~~ts src/online.ts
+import { DAY, type Member } from "./member.ts";
+
+// renewing the same plan extends what is left
+export function renewOnline(member: Member, days: number): Member {
+  const now = new Date();
+  const currentEnd = member.paidUntil && member.paidUntil > now ? member.paidUntil : now;
+  const paidUntil = new Date(now.getTime() + days * DAY);
+  return { ...member, paidUntil };
+}
+~~~
+
+~~~ts src/admin.ts
+import { DAY, type Member } from "./member.ts";
+
+// renewing the same plan extends what is left
+export function renewByAdmin(member: Member, days: number): Member {
+  const start = Math.max(Date.now(), member.paidUntil?.getTime() ?? 0);
+  return { ...member, paidUntil: new Date(start + days * DAY) };
+}
+~~~
+
+[[DAY]] هو اليوم بالمللي ثانية، لأن [[Date.now()]] بترجّع مللي. و [[??]] يعني «لو الشمال [[null]] خد اليمين». و [[{ ...member, paidUntil }]] نسخة من المشترك بتاريخ جديد.
+
+اقراهم تاني. الغلط ظاهر، ومع كده بيعدّي على العين.
+
+---
+
+## ١. الرقم بيقول الكود بدأ منين
+
+المتوقع ٦٨، واللي طلع ٦٠. الفرق **٨ بالظبط**: كل اللي كان فاضله. مش يوم ناقص (كان هيبقى فرق توقيت أو تقريب)، ومش صفر (كان هيبقى معناه إن التجديد متسجّلش). يبقى العدّ بدأ من «دلوقتي» بدل «آخر يوم مدفوع».
+
+ده فرض. وعشان نختبره محتاجين نشوف كل الأبواب، لأن المدير طلعله رقم تاني:
+
+~~~js left.mjs
+import { DAY } from "./src/member.ts";
+import { renewAtDesk } from "./src/desk.ts";
+import { renewOnline } from "./src/online.ts";
+import { renewByAdmin } from "./src/admin.ts";
+
+const hany = { name: "هاني", paidUntil: new Date(Date.now() + 8 * DAY) };
+const left = (m) => Math.round((m.paidUntil - Date.now()) / DAY);
+
+console.log("before:", left(hany), "days left. Pays for 60");
+for (const renew of [renewAtDesk, renewOnline, renewByAdmin]) console.log(renew.name.padEnd(12), left(renew(hany, 60)), "days left");
+~~~
+
+~~~text node left.mjs
+before: 8 days left. Pays for 60
+renewAtDesk  60 days left
+renewOnline  60 days left
+renewByAdmin 68 days left
+~~~
+
+«شغالة عندي» كانت صح. المدير جرّب الباب الوحيد السليم. **لما نفس العملية ليها كذا باب، جرّب الباب اللي اشتكوا منه.**
+
+## ٢. كام نسخة من القاعدة؟
+
+~~~text grep -rn "extends what is left" src
+src/admin.ts:3:// renewing the same plan extends what is left
+src/desk.ts:3:// renewing the same plan extends what is left
+src/online.ts:3:// renewing the same plan extends what is left
+~~~
+
+(في PowerShell: [[Select-String "extends what is left" src/*.ts]].)
+
+الشكوى جت من الاستقبال، والموقع فيه نفس العيب ومحدش اشتكى لسه. لو التعليق مكانش منسوخ، دوّر على الحاجة اللي القاعدة لازم تلمسها: [[paidUntil:]] أو اسم العمود.
+
+## ٣. الدليل: متغير اتحسب ومحدش قراه
+
+~~~text npx tsc --noUnusedLocals
+src/desk.ts(5,9): error TS6133: 'currentEnd' is declared but its value is never read.
+src/online.ts(6,9): error TS6133: 'currentEnd' is declared but its value is never read.
+~~~
+
+الملفين البايظين، وبس. و [[npx tsc]] من غير الفلاج كان بيقول تمام.
+
+**السبب:** حد حسب نهاية الاشتراك، ونسي يبدأ منها. متغير محسوب ومحدش بيستخدمه معناه غالبًا إن الكود كان ناوي يعمل حاجة ومعملهاش.
+
+---
+
+## التصليح
+
+المغري إننا نعدّل سطر في [[desk.ts]] وسطر في [[online.ts]]. هيشتغل النهارده. بس التلات نسخ لسه تلاتة، وده بالظبط اللي خلّاهم يختلفوا. القاعدة تتكتب مرة:
+
+~~~ts src/renewed-until.ts
+import { DAY } from "./member.ts";
+
+// the later of "now" and "what is already paid", plus the new days. The only place that knows this rule
+export function renewedUntil(paidUntil: Date | string | null, days: number, now: Date = new Date()): Date {
+  if (!Number.isInteger(days) || days <= 0) throw new RangeError($__btdays must be a whole number above 0, got $__{days}$__bt);
+  const paid = paidUntil === null ? 0 : new Date(paidUntil).getTime();
+  if (Number.isNaN(paid)) throw new RangeError($__btnot a date: $__{paidUntil}$__bt);
+  return new Date(Math.max(now.getTime(), paid) + days * DAY);
+}
+~~~
+
+- [[now]] بيدخل من برّه، وقيمته الافتراضية دلوقتي. في الشغل مش هتبعته، وفي الاختبار هتثبّته.
+- [[paidUntil]] ممكن تيجي [[null]] (عمره ما اشترك)، أو نص (JSON مبيعرفش [[Date]]).
+- [[paid === NaN]] عمرها ما بتتحقق، فالفحص بـ [[Number.isNaN]]. ومن غيره: [[Math.max(now, NaN)]] بترجّع [[NaN]]، ويتكتب تاريخ بايظ في القاعدة.
+- [[Number.isInteger("60")]] بـ [[false]]. من غيره [["60" * DAY]] كانت هتشتغل بالصدفة، و [[-60]] كانت هتسحب من المشترك.
+
+والأبواب التلاتة بقوا سطر:
+
+~~~ts src/desk.ts
+import type { Member } from "./member.ts";
+import { renewedUntil } from "./renewed-until.ts";
+
+export const renewAtDesk = (member: Member, days: number): Member => ({ ...member, paidUntil: renewedUntil(member.paidUntil, days) });
+~~~
+
+[[online.ts]] و [[admin.ts]] زيه بالظبط، باسم [[renewOnline]] و [[renewByAdmin]].
+
+~~~text node left.mjs
+before: 8 days left. Pays for 60
+renewAtDesk  68 days left
+renewOnline  68 days left
+renewByAdmin 68 days left
+~~~
+
+## الاختبار
+
+~~~js renewed-until.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { renewedUntil } from "./src/renewed-until.ts";
+
+const now = new Date("2027-05-10T09:00:00Z");
+const day = (date) => date.toISOString().slice(0, 10);
+
+for (const [name, paidUntil, end] of [
+  ["8 days left: they stay his", new Date("2027-05-18T09:00:00Z"), "2027-07-17"],
+  ["ended last month: starts today", new Date("2027-04-02T09:00:00Z"), "2027-07-09"],
+  ["ends this very second", now, "2027-07-09"],
+  ["never paid before", null, "2027-07-09"],
+  ["the date came as text", "2027-05-18T09:00:00Z", "2027-07-17"],
+]) test(name, () => assert.equal(day(renewedUntil(paidUntil, 60, now)), end));
+
+test("the date you pass in is not changed", () => {
+  const paidUntil = new Date("2027-05-18T09:00:00Z");
+  renewedUntil(paidUntil, 60, now);
+  assert.equal(paidUntil.toISOString(), "2027-05-18T09:00:00.000Z");
+});
+test("bad days or a bad date stop here, not in the database", () => {
+  for (const days of [0, -60, 1.5, NaN, "60", undefined]) assert.throws(() => renewedUntil(null, days, now), RangeError);
+  assert.throws(() => renewedUntil("18/05/2027", 60, now), RangeError);
+});
+~~~
+
+أول ٥ حالات جدول: اسم، وآخر يوم مدفوع، والنهاية المتوقعة. النهايات محسوبة بالإيد على تقويم، مش منسوخة من ناتج الكود. لو نسختها منه، الاختبار بيقول «الكود بيعمل اللي بيعمله».
+
+~~~text node --test renewed-until.test.mjs
+✔ 8 days left: they stay his (1.3964ms)
+✔ ended last month: starts today (0.168ms)
+✔ ends this very second (0.2474ms)
+✔ never paid before (0.1522ms)
+✔ the date came as text (0.2124ms)
+✔ the date you pass in is not changed (0.2114ms)
+✔ bad days or a bad date stop here, not in the database (0.8023ms)
+~~~
+
+### بيمسك العيب فعلًا؟
+
+رجّعنا الغلطة بالقصد: [[now.getTime()]] مكان [[Math.max(now.getTime(), paid)]].
+
+~~~text node --test renewed-until.test.mjs (مختصر)
+✖ 8 days left: they stay his
+✔ ended last month: starts today
+✔ ends this very second
+✔ never paid before
+✖ the date came as text
+✔ the date you pass in is not changed
+✔ bad days or a bad date stop here, not in the database
+~~~
+
+شوف مين فضل أخضر: المشترك الخلصان والجديد. لو كنا اختبرنا بيهم بس، العيب كان هيعدّي.
+
+والمرة دي [[npx tsc --noUnusedLocals]] **سكت**، لأن [[paid]] بتتقري في فحص [[NaN]]. التحذير دليل لما يظهر، وسكوته مش دليل على حاجة. الاختبار هو الحارس.
+
+---
+
+## دفعتين في نفس اللحظة
+
+هاني دفع من الموبايل، ومراته دفعت له من الاستقبال. المفروض ٨ + ٦٠ + ٦٠ = ١٢٨. الدالة سليمة، والمشكلة في اللي حواليها: «اقرا التاريخ، احسب، اكتب».
+
+~~~js race.mjs
+import { DatabaseSync } from "node:sqlite";
+import { setTimeout as wait } from "node:timers/promises";
+import { DAY } from "./src/member.ts";
+import { renewedUntil } from "./src/renewed-until.ts";
+
+const db = new DatabaseSync(":memory:");
+db.exec("CREATE TABLE members (name TEXT PRIMARY KEY, paid_until INTEGER)");
+const now = Date.now();
+const read = () => db.prepare("SELECT paid_until FROM members WHERE name = 'هاني'").get().paid_until;
+
+async function readThenWrite(days) {
+  const paidUntil = new Date(read());
+  await wait(20);                                       // the payment service is answering
+  db.prepare("UPDATE members SET paid_until = ? WHERE name = 'هاني'").run(renewedUntil(paidUntil, days).getTime());
+}
+async function oneStatement(days) {
+  await wait(20);
+  db.prepare("UPDATE members SET paid_until = max(coalesce(paid_until, 0), ?) + ? WHERE name = 'هاني'").run(Date.now(), days * DAY);
+}
+for (const renew of [readThenWrite, oneStatement]) {
+  db.prepare("INSERT OR REPLACE INTO members VALUES ('هاني', ?)").run(now + 8 * DAY);
+  await Promise.all([renew(60), renew(60)]);            // paid on his phone, and his wife paid at the desk
+  console.log(renew.name.padEnd(14), Math.round((read() - now) / DAY), "days left");
+}
+~~~
+
+~~~text node race.mjs
+readThenWrite  68 days left
+oneStatement   128 days left
+~~~
+
+[[readThenWrite]]: الاتنين قروا ٨، والاتنين كتبوا ٦٨. دفع مرتين وخد مرة. و [[oneStatement]] بيخلّي القاعدة تقرا وتكتب في أمر واحد، فالتاني بيبدأ من نتيجة الأول. في Postgres:
+
+~~~sql
+UPDATE members SET paid_until = greatest(paid_until, now()) + interval '60 days' WHERE id = 7;
+~~~
+
+[[greatest]] في Postgres بتتجاهل [[NULL]]، فالجديد بيبدأ من دلوقتي (اتجرّب على Postgres 18). بس كده القاعدة رجعت مكتوبة مرتين، في TypeScript وفي SQL. فاختار واحدة: لو التجديد بيتكتب في القاعدة على طول، سيب SQL هي القاعدة، واختبرها على قاعدة حقيقية بنفس الـ ٥ حالات.
+
+ولو **نفس** الدفعة وصلت مرتين (بوابات الدفع بتعيد الإشعار)، الأمر ده هيمدّ مرتين. دي حمايتها رقم الدفعة [[UNIQUE]]: درس «إعادة الإرسال والتكرار» في تاب node.
+
+---
+
+## ميرجعش تاني
+
+- [["noUnusedLocals": true]] في [[tsconfig.json]]، و [[npx tsc]] في الـ CI.
+- الملفات بتنادي [[renewedUntil]] وبس. لو شفت [[* DAY]] في باب جديد في الـ review، ده السؤال.
+- اللي خسروا أيام قبل التصليح ليهم حق عندك. آخر تمرين بيطلّعهم.
+
+## الخلاصة
+
+- الفرق نفسه معلومة: ناقص ٨ يعني «كل اللي فاضل»، مش «حاجة غلط».
+- قاعدة واحدة في ٣ أماكن هتختلف. الشكوى من باب، والتصليح للكل.
+- متغير محسوب ومحدش بيقراه: اسأل كان المفروض يعمل إيه، قبل ما تمسحه.
+- الوقت يدخل كقيمة. والحالة اللي بتفرّق هي اللي لسه **فاضله** أيام.`,
+          practice: [
+            { lvl: 'سريع', t: R`**صلّح:** ٣ ملفات، كل واحد فيه متغير محدش بيقراه. في أنهي واحد تمسحه، وفي أنهي واحد هو العيب؟
+
+~~~ts odd.ts
+export function total(prices: number[], discount: number) {
+  const sum = prices.reduce((a, b) => a + b, 0);
+  const off = sum * discount;
+  return sum;
+}
+export function area(w: number, h: number) {
+  const half = w / 2;
+  return w * h;
+}
+export function firstName(full: string) {
+  const [first, last] = full.split(" ");
+  return first;
+}
+~~~`, done: R`المترجم طلّع ٣ أسامي، وكتبت قرار وسبب لكل واحد.`, sol: R`~~~text npx tsc --noEmit --noUnusedLocals --ignoreConfig odd.ts
+odd.ts(3,9): error TS6133: 'off' is declared but its value is never read.
+odd.ts(7,9): error TS6133: 'half' is declared but its value is never read.
+odd.ts(11,17): error TS6133: 'last' is declared but its value is never read.
+~~~
+
+([[--ignoreConfig]] لأن TypeScript 7 بيرفض اسم ملف والمشروع فيه [[tsconfig.json]].)
+
+- [[off]]: **ده العيب.** الخصم اتحسب ومتخصمش، والزبون بيدفع السعر كامل. التصليح [[return sum - off;]].
+- [[half]]: محدش محتاجه، والدالة صح من غيره. امسحه.
+- [[last]]: تجاهل مقصود. اكتبها [[const [first] = full.split(" ");]].
+
+الغلطة إنك تعمل «امسح كل الـ unused» مرة واحدة من المحرر: كنت هتمسح الدليل الوحيد على إن الخصم مبيتخصمش.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** الدالة سليمة واختباراتها خُضر. مشترك في القاهرة مدفوعله لحد أول دقيقة في ١ أكتوبر ٢٠٢٧، وجدّد ٦٠ يوم. الشاشة هتكتبله آخر يوم كام؟ (٦٠ يوم بعد ١ أكتوبر = ٣٠ نوفمبر.)
+
+~~~js clock.mjs
+import { renewedUntil } from "./src/renewed-until.ts";
+
+const cairo = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" });
+const paidUntil = new Date("2027-10-01T00:00:00+03:00");           // the first minute of 1 October in Cairo
+const end = renewedUntil(paidUntil, 60, new Date("2027-09-20T12:00:00Z"));
+console.log(cairo.format(paidUntil), "->", cairo.format(end));
+~~~`, done: R`شغّلته وعرفت راح فين اليوم، وكتبت نسخة بتطلّع ٣٠ نوفمبر.`, sol: R`~~~text node clock.mjs
+1 Oct 2027, 00:00 -> 29 Nov 2027, 23:00
+~~~
+
+مصر بترجّع الساعة لورا آخر أكتوبر، فاليوم ده كان ٢٥ ساعة. إحنا زوّدنا ٦٠ × ٢٤ ساعة بالظبط، فوقفنا قبل نص الليل بساعة، والشاشة بتعرض **يوم** أقل.
+
+لو المعنى «آخر يوم يدخل فيه»، خزّنه يوم مش لحظة:
+
+~~~js day.mjs
+// the last day he may enter, as a day and not as a moment: "2027-10-01"
+export function renewedDay(paidUntil, days, today) {
+  const start = paidUntil && paidUntil > today ? paidUntil : today;
+  const d = new Date(start + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+console.log(renewedDay("2027-10-01", 60, "2027-09-20"), renewedDay("2027-08-01", 60, "2027-09-20"), renewedDay(null, 60, "2027-09-20"));
+~~~
+
+~~~text node day.mjs
+2027-11-30 2027-11-19 2027-11-19
+~~~
+
+- [["2027-10-01" > "2027-09-20"]]: نصوص بالشكل سنة-شهر-يوم ترتيبها الأبجدي هو ترتيبها الزمني.
+- [[Z]] و [[setUTCDate]]: الحساب كله على UTC، وده مفيهوش توقيت صيفي. و [[setUTCDate]] بتلفّ على الشهر الجاي لوحدها.
+- [[today]] بتيجي من برّه بتاريخ القاهرة، مش تاريخ السيرفر.
+
+في القاعدة العمود يبقى [[date]] مش [[timestamptz]].` },
+            { lvl: 'تحدي', t: R`**بيانات حقيقية:** العيب اتصلّح النهارده. اكتب [[owed.mjs]] بيقرا سجل التجديدات ويقول مين خسر أيام وكام ومن أنهي باب.
+
+~~~text renewals.csv
+paid_at,member,by,left_before,days,left_after
+2027-03-02,هاني,desk,8,60,60
+2027-03-04,منال,admin,15,60,75
+2027-03-09,رامي,online,0,30,30
+2027-03-11,سلوى,online,21,60,60
+2027-03-12,هاني,desk,50,60,60
+2027-03-15,نجوى,desk,-6,30,30
+~~~
+
+([[left_before]] بالسالب يعني كان خلصان من أيام.)`, done: R`طلع اتنين بس، وواحد منهم خسر مرتين، والمشترك اللي كان خلصان مش في القايمة.`, sol: R`~~~js owed.mjs
+// node owed.mjs <renewals.csv>: who lost days, and how many
+import fs from "node:fs";
+
+const [head, ...lines] = fs.readFileSync(process.argv[2], "utf8").trim().split(/\r?\n/);
+const names = head.split(","), owed = new Map();
+for (const line of lines) {
+  const r = Object.fromEntries(line.split(",").map((v, i) => [names[i], v]));
+  const lost = Math.max(0, Number(r.left_before)) + Number(r.days) - Number(r.left_after);
+  if (!Number.isFinite(lost)) throw new Error("bad line: " + line);
+  if (lost > 0) owed.set(r.member, [...(owed.get(r.member) ?? []), { lost, by: r.by, at: r.paid_at }]);
+}
+for (const [member, list] of owed) console.log(member, "+" + list.reduce((n, x) => n + x.lost, 0), "days:", list.map((x) => $__bt$__{x.at} at $__{x.by} ($__{x.lost})$__bt).join(", "));
+~~~
+
+~~~text node owed.mjs renewals.csv
+هاني +58 days: 2027-03-02 at desk (8), 2027-03-12 at desk (50)
+سلوى +21 days: 2027-03-11 at online (21)
+~~~
+
+- [[Math.max(0, …)]] على [[left_before]]: نجوى كانت خلصانة من ٦ أيام، ومن غيرها كانت هتطلع «مديونة بـ ٦».
+- [[Map]] بيجمّع لكل مشترك، وهاني ليه سطرين.
+- سطر ناقص بيوقف السكربت بدل ما يحسب [[NaN]] ويعدّيه.
+
+كلهم من [[desk]] و [[online]]، ومفيش ولا واحد من [[admin]]. ده تأكيد مستقل للتشخيص: لو كان طلع حد من [[admin]]، يبقى فيه سبب تاني لسه منعرفوش.
+
+والتعويض نفسه يتكتب كحركة جديدة («+٨ أيام، تصحيح»)، مش تعديل على السطر القديم. وراجع القايمة مع صاحب الشغل قبل ما تنفّذ.` },
+          ],
+          ref: [
+            { t: "TypeScript: noUnusedLocals", url: "https://www.typescriptlang.org/tsconfig/noUnusedLocals.html" },
+            { t: "typescript-eslint: no-unused-vars", url: "https://typescript-eslint.io/rules/no-unused-vars/" },
+            { t: "MDN: Date.prototype.setUTCDate()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setUTCDate" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`, R`macos`], sh: R`node`, run: R`const DAY = 86400000, now = Date.parse("2027-05-10T09:00:00Z");
+const old = (paid, days) => now + days * DAY;
+const fixed = (paid, days) => Math.max(now, paid ?? 0) + days * DAY;
+const left = (t) => (t - now) / DAY;
+for (const [name, paid] of [["8 left", now + 8 * DAY], ["ended", now - 30 * DAY], ["new", null]]) console.log(name + ":", left(old(paid, 60)), left(fixed(paid, 60)));`, expect: [R`8 left: 60 68`, R`ended: 60 60`, R`new: 60 60`] },
+          ],
+        },
+        {
           cmd: "codebase مش بتاعك",
           title: "أول أسبوع في مشروع ضخم محدش شرحهولك",
           desc: R`متحاولش تقرا المشروع كله من فوق لتحت. اختار حاجة واحدة المستخدم بيعملها (مثلًا «يطبّق كوبون») وتتبعها من الزرار في الـ UI لحد الصف في الداتابيز وراجع. بعد مسار واحد كامل، هتبقى فاهم الطبقات والأسماء والـ conventions أكتر من يومين قراية.

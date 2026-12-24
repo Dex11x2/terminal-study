@@ -626,7 +626,393 @@ test("adds", () => {
 // الترمنال
 npx jest
 NODE_OPTIONS=--experimental-vm-modules npx jest`
-        }
+        },
+        {
+          cmd: "الخطأ من الإعداد مش من كودك",
+          title: R`٣ أدوات وقعت قبل ما توصل لسطر واحد من كودك: jest و ts-node و node -e`,
+          pre: [{ to: "quality/jest", why: R`[[Test suite failed to run]] و [[Tests: 0 total]]` }, { to: "quality/tsc --noEmit", why: R`يعني إيه [[tsconfig.json]]` }],
+          learn: R`تعرف من الرسالة هل كودك اتشغّل أصلًا، وتشغّل اختبار واحد بإعداد نضيف من غير ما تلمس إعداد المشروع، وتعرف أنهي [[tsconfig]] الأداة خدته، وتختبر ملف بيفتكر حاجات من اختبار للتاني.`,
+          out: R`دالة جديدة اختباراتها كانت «واقعة» بسبب داتابيز مالهاش علاقة: ٢ من ٢ خُضر بأمر واحد. وسكربت ts-node اشتغل بفلاج واحد. و ٤ اختبارات لملف فيه cache من غير ما نستنى ساعة.`,
+          desc: R`كتبت دالة من ٣ سطور واختبارها، وشغّلته: أحمر. قريت الدالة ٤ مرات ومفيهاش حاجة.
+
+لأن الأداة عمرها ما وصلتلها. قبل كودك فيه إعداد بيتحمّل، وملف إعداد بيتقري، والـ shell بيقرا الأمر. أي واحد فيهم يقع، وانت بتدوّر في المكان الغلط.`,
+          example: R`npx jest --config solo.json src/price-tag.test.ts
+npx ts-node --showConfig ../side/try-tag.ts
+npx ts-node -P tsconfig.json ../side/try-tag.ts`,
+          lines: [
+            R`الاختبار ده بإعداد صغير بتاعي، من غير ملف الـ setup بتاع المشروع.`,
+            R`اطبع الإعداد اللي هتستخدمه فعلًا، وجه منين. مبيشغّلش السكربت.`,
+            R`[[-P]] (project): استخدم الـ [[tsconfig]] ده بالاسم، مش اللي هتلاقيه جنب الملف.`,
+          ],
+          try: R`في مشروع فيه jest، اكتب اختبار فاضي [[test("nothing", () => {});]] وشغّله لوحده. لو وقع، مشكلتك مش في أي كود انت كتبته.`,
+          sol: R`الاختبار الفاضي هو أرخص تجربة: مفيهوش حاجة تقع. لو أحمر، اقرا أول ملف **بتاع المشروع** في الـ stack: غالبًا ملف setup أو config. وامسح الاختبار الفاضي بعد كده.
+
+اتشغّل على Node 24.22 و Jest 30.5 و ts-jest 29.4 و ts-node 10.9 و TypeScript 5.9 على ويندوز. (ts-jest 29 لسه مبيقبلش TypeScript 7.)`,
+          flag: "script",
+          deep: {
+            why: R`«الاختبار أحمر» و «الدالة غلط» جملتين مختلفتين. اللي بيخلطهم بيعدّل كود سليم لحد ما يخضر، أو بيشيل الـ setup بتاع المشروع كله عشان يعدّي.`,
+            how: R`كل أداة ليها ٣ محطات قبل كودك: الـ shell بيفهم الأمر، والأداة بتلاقي إعدادها، والإعداد بيتحمّل. الرسالة بتقول انت في أنهي واحدة، لو قريت **اسم الملف** قبل ما تقرا الجملة.
+
+والتجربة واحدة في كل مرة: شغّل نفس الكود بأصغر إعداد ممكن. اشتغل؟ العيب في الإعداد.`,
+            when: R`أول يوم في مشروع قديم. أو سكربت صغير برّه فولدر المشروع. أو اختبار أحمر من غير ولا [[Expected / Received]].`,
+            mistakes: R`تعدّل [[jest.config.js]] وتنسى ترجّعه. تعمل اللي الرسالة بتقترحه ([[change lib]]) من غير ما تسأل أنهي [[tsconfig]]. تعتبر الإعداد المؤقت تصليح: ده تشخيص، والـ setup لسه بايظ لكل الفريق.`
+          },
+          teach: R`## المشروع
+
+~~~bash
+npm init -y
+npm i -D jest ts-jest ts-node typescript@5.9 @types/node @types/jest
+~~~
+
+~~~json tsconfig.json
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "commonjs",
+    "esModuleInterop": true,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node", "jest"]
+  },
+  "include": ["src", "tests"]
+}
+~~~
+
+[[skipLibCheck]]: متفحصش أنواع المكتبات نفسها، كودنا بس.
+
+~~~js jest.config.js
+module.exports = {
+  preset: "ts-jest",
+  testEnvironment: "node",
+  setupFilesAfterEnv: ["<rootDir>/tests/setup.ts"],
+};
+~~~
+
+[[preset: "ts-jest"]] بيخلّي jest يفهم TypeScript. و [[setupFilesAfterEnv]] ملفات بتشتغل قبل **كل** ملف اختبار. وده الملف القديم:
+
+~~~ts tests/setup.ts
+import fs from "node:fs";
+
+const file = "tmp/test-shop.db";
+if (!fs.existsSync(file)) throw new Error($__bttest database not found: $__{file}$__bt);
+~~~
+
+والدالة الجديدة واختبارها:
+
+~~~ts src/price-tag.ts
+export function priceTag(piasters: number): string {
+  if (!Number.isInteger(piasters) || piasters < 0) throw new RangeError($__btbad price: $__{piasters}$__bt);
+  return $__bt$__{(piasters / 100).toFixed(2)} EGP$__bt;
+}
+~~~
+
+~~~ts src/price-tag.test.ts
+import { priceTag } from "./price-tag";
+
+test("writes pounds and piasters", () => {
+  expect(priceTag(12550)).toBe("125.50 EGP");
+});
+test("refuses half a piaster", () => {
+  expect(() => priceTag(10.5)).toThrow("bad price: 10.5");
+});
+~~~
+
+---
+
+## ١. jest: الـ setup وقع
+
+~~~text npx jest src/price-tag.test.ts
+FAIL src/price-tag.test.ts
+  ● Test suite failed to run
+
+    test database not found: tmp/test-shop.db
+
+      2 |
+      3 | const file = "tmp/test-shop.db";
+    > 4 | if (!fs.existsSync(file)) throw new Error($__bttest database not found: $__{file}$__bt);
+        |                                 ^
+      5 |
+
+      at Object.<anonymous> (tests/setup.ts:4:33)
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+~~~
+
+السطر الأول بيقول [[price-tag.test.ts]]، وده اللي بيضلّل. اقرا ٣ حاجات تانية:
+
+- [[Test suite failed to run]]، مش اسم اختبار.
+- [[Tests: 0 total]]: ولا اختبار اشتغل.
+- [[at … (tests/setup.ts:4:33)]]: الملف اللي رمى الخطأ. مش بتاعي.
+
+الدالة بتقسم رقم على ١٠٠، ومالهاش دعوة بداتابيز. فشغّلها بإعداد من غير الـ setup:
+
+~~~json solo.json
+{ "preset": "ts-jest", "testEnvironment": "node", "rootDir": "." }
+~~~
+
+[[rootDir]] هو الفولدر اللي jest يدوّر فيه. و [[preset]] لازم، وإلا مش هيفهم TypeScript.
+
+~~~text npx jest --config solo.json src/price-tag.test.ts --verbose
+PASS src/price-tag.test.ts
+  √ writes pounds and piasters (2 ms)
+  √ refuses half a piaster (11 ms)
+
+Tests:       2 passed, 2 total
+~~~
+
+الدالة سليمة. ولو مش عايز تعمل ملف، الإعداد ينفع يتكتب في الأمر نفسه:
+
+~~~bash
+npx jest --config '{"preset":"ts-jest","testEnvironment":"node","rootDir":"."}' src/price-tag.test.ts
+~~~
+
+اشتغل في Git Bash و PowerShell 7. في Windows PowerShell 5.1 بيقع بـ [[There was an error while parsing the --config argument as a JSON string]]، لأنه بيشيل علامات التنصيص اللي جوه. الملف بيشتغل في التلاتة.
+
+**ده تشخيص مش تصليح.** الـ setup لسه بايظ للكل. اعمل الملف الناقص، أو خلّي الـ setup على الاختبارات اللي محتاجة داتابيز بس ([[projects]] في إعداد jest). ومتعملش commit لـ [[solo.json]].
+
+---
+
+## ٢. ts-node: خد [[tsconfig]] تاني
+
+سكربت تجربة برّه المشروع، في فولدر [[side]] جنبه، وفيه [[tsconfig.json]] من تجربة قديمة:
+
+~~~json ../side/tsconfig.json
+{ "compilerOptions": { "module": "nodenext" } }
+~~~
+
+~~~ts ../side/try-tag.ts
+import { priceTag } from "../js/src/price-tag";
+
+console.log(priceTag(900));
+~~~
+
+~~~text npx ts-node ../side/try-tag.ts (مختصر)
+TSError: ⨯ Unable to compile TypeScript:
+src/price-tag.ts(2,15): error TS2550: Property 'isInteger' does not exist on type 'NumberConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2015' or later.
+~~~
+
+الرسالة بتشاور على **ملف سليم** في مشروعك، وبتقترح تغيّر [[lib]]. و [[npx tsc]] على نفس الملف مبيقولش كده. لما أداتين يختلفوا على نفس الملف، قارن إعدادهم:
+
+~~~text npx ts-node --showConfig ../side/try-tag.ts (مختصر)
+{
+  "ts-node": {
+    "cwd": "C:\\Users\\ali\\work\\shop",
+    "projectSearchDir": "C:\\Users\\ali\\work\\side",
+    "project": "C:/Users/ali/work/side/tsconfig.json"
+  },
+~~~
+
+[[projectSearchDir]]: ts-node بيدوّر على [[tsconfig.json]] من **فولدر السكربت** وهو طالع لفوق، مش من الفولدر اللي انت واقف فيه. لقى بتاع [[side]]، ومفيهوش [[target]]، فاستخدم الافتراضي القديم اللي [[Number.isInteger]] مش فيه.
+
+~~~text npx ts-node -P tsconfig.json ../side/try-tag.ts
+9.00 EGP
+~~~
+
+لو عملت اللي الرسالة قالته وغيّرت [[lib]] في مشروعك، مكانش هيحصل حاجة: ده مش الملف اللي بيتقري. ونفس القصة لو مفيش [[tsconfig]] خالص في الطريق: الرسالة ساعتها [[Cannot find module]] على ملف موجود. وتحت pm2 ليها قضية كاملة في تاب diag: «ts-node تحت pm2 بيقع كل ثانية»، والحل هناك [[TS_NODE_PROJECT]].
+
+[[--transpile-only]] بيسكّت أخطاء الأنواع كلها. ينفع لسكربت تجربة لمرة، ومينفعش كحل: بيخبّي الغلط الحقيقي كمان.
+
+---
+
+## ٣. [[node -e]]: الـ shell وقع
+
+~~~bash say.sh
+node -e 'const shop = "Omar's shop"; console.log(shop.length)'
+~~~
+
+~~~text bash say.sh
+say.sh: line 1: unexpected EOF while looking for matching $__bt"'
+~~~
+
+مفيش كلمة JavaScript في الرسالة، ولا رقم سطر من كودك. أول كلمة [[say.sh:]] يعني **bash** هو اللي بيتكلم، و node ماشتغلش أصلًا.
+
+الـ [[']] في [[Omar's]] قفلت الجملة اللي بدأت قبل [[const]]. وجوه [[' ']] في bash مفيش طريقة تكتب بيها [[']]. فابعت الكود من غير ما يعدّي على التنصيص:
+
+~~~bash say2.sh
+node - <<'JS'
+const shop = "Omar's shop";
+console.log(shop.length, $__bt$__{shop}$__bt);
+JS
+~~~
+
+~~~text bash say2.sh
+11 Omar's shop
+~~~
+
+[[node -]] يعني «اقرا الكود من الـ input». و [[<<'JS']] (heredoc) بيبعت كل السطور لحد كلمة [[JS]]. وعلامتي التنصيص حوالين [[JS]] مهمين: معناهم «متفسّرش حاجة». من غيرهم:
+
+~~~text bash say3.sh (نفسه بـ <<JS)
+11
+~~~
+
+bash نفّذ الـ backticks و [[$__{shop}]] على إنهم بتوعه، ولقاهم فاضيين، و node خد سطر ناقص. مفيش خطأ، والناتج غلط. في PowerShell مفيش heredoc بالشكل ده: احفظ الكود في ملف [[.mjs]].
+
+---
+
+## جدول: مين بيتكلم؟
+
+| أول كلمة أو علامة | المحطة | التجربة |
+|---|---|---|
+| [[say.sh: line 1:]] أو [[bash:]] | الـ shell | حط الكود في ملف |
+| [[error TS…]] من ts-node، و [[tsc]] ساكت | إعداد تاني | [[--showConfig]] وبعدها [[-P]] |
+| [[Test suite failed to run]] و [[Tests: 0 total]] | الـ setup أو الإعداد | اختبار فاضي، أو [[--config solo.json]] |
+| [[Expected / Received]] | كودك أو اختبارك | هنا بس ابدأ تقرا الدالة |
+
+## الخلاصة
+
+- اقرا اسم الملف في الخطأ قبل الجملة.
+- «كام اختبار اشتغل؟» صفر يعني كودك بريء لحد دلوقتي.
+- أصغر إعداد ممكن بيفصل بين الاتنين في دقيقة، ومن غير ما تلمس ملفات الفريق.
+- التشخيص بيخلص بتذكرة على الإعداد البايظ، مش بـ [[solo.json]] في الريبو.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** ٤ رسايل. لكل واحدة: كودك اتشغّل ولا لأ؟ وهتبص فين الأول؟
+
+~~~text
+(أ) check.sh: line 9: syntax error near unexpected token $__bt('
+(ب) Tests: 1 failed, 7 passed, 8 total
+(ج) Test suite failed to run … at Object.<anonymous> (tests/setup.ts:12:9)
+(د) src/cart.ts(4,10): error TS2550 … (و npx tsc بيقول تمام)
+~~~`, done: R`٤ إجابات، وعرفت أنهي واحدة بس تستاهل تفتح الدالة.`, sol: R`| | اتشغّل؟ | بص فين |
+|---|---|---|
+| أ | لأ | سطر ٩ في [[check.sh]]: علامة تنصيص أو قوس. ده bash |
+| ب | آه، ٨ مرات | الاختبار اللي وقع: [[Expected]] و [[Received]] |
+| ج | لأ | [[tests/setup.ts]] سطر ١٢، مش ملف الاختبار |
+| د | لأ | أنهي [[tsconfig]]: [[--showConfig]] |
+
+**ب** بس هي اللي فيها حكم على كودك. الغلطة الشائعة في **ج** إنك تفتح ملف الاختبار لأن اسمه هو اللي مكتوب بالأحمر فوق.` },
+            { lvl: 'تطبيق', t: R`**صلّح:** المشروع عنده دالة [[load]] لأي رد فيه [[items]] و [[total]]. زميلك وصف رد الفروع بنوع من عنده، والمترجم رافض. صلّحها من غير [[any]] ومن غير ما تلمس [[load]].
+
+~~~ts src/page.ts
+type Page = { items: unknown[]; total: number };
+
+export async function load<T extends Page>(url: string): Promise<T> {
+  return (await fetch(url)).json() as Promise<T>;
+}
+
+type Branches = { items: string[]; count: number };
+export const branches = () => load<Branches>("/api/branches");
+~~~`, done: R`[[npx tsc]] سكت، والحقل الزيادة [[city]] موجود في النوع.`, sol: R`~~~text npx tsc
+src/page.ts(8,36): error TS2344: Type 'Branches' does not satisfy the constraint 'Page'.
+  Property 'total' is missing in type 'Branches' but required in type 'Page'.
+~~~
+
+[[T extends Page]] معناها «أي نوع، بشرط فيه كل اللي في [[Page]]». السطر التاني فيه السبب: [[total]] ناقص (هو كتبها [[count]]). ابني **على** النوع بدل ما توصفه من الأول:
+
+~~~ts src/page.ts (السطر اللي اتغيّر)
+type Branches = Page & { items: string[]; city?: string };
+~~~
+
+[[&]] يعني «كل ده ومعاه ده». لو [[Page]] زاد فيها حقل بكرة، [[Branches]] هياخده لوحده. و [[city?]] بعلامة استفهام لو مش كل الردود فيها.
+
+المغري [[load<any>]]: بيسكّت الخطأ، ومعاه كل حماية بعد كده. ولو السيرفر فعلًا بيرجّع [[count]] مش [[total]]، يبقى المترجم صح والوصف [[Page]] هو اللي محتاج مراجعة: افتح الرد الحقيقي قبل ما تختار.` },
+            { lvl: 'تحدي', t: R`**اختبار بيعدّي لوحده ويقع مع أخوه.** الملف ده بيفتكر آخر سعر دولار ساعة:
+
+~~~ts src/rate.ts
+const HOUR = 60 * 60 * 1000;
+let saved: { rate: number; at: number } | null = null;
+let warned = false;
+
+// the dollar rate, asked for once an hour. If the service is down: the last known one, and one warning
+export async function rate(ask: () => Promise<number>): Promise<number> {
+  if (saved && Date.now() - saved.at < HOUR) return saved.rate;
+  try {
+    saved = { rate: await ask(), at: Date.now() };
+    warned = false;                       // it is back: the next time it falls is news again
+  } catch {
+    if (!saved) throw new Error("no rate yet");
+    if (!warned) console.warn("rate service is down, using the last one");
+    warned = true;
+  }
+  return saved.rate;
+}
+~~~
+
+~~~ts src/rate-shared.test.ts
+import { rate } from "./rate";
+
+test("asks the service", async () => {
+  expect(await rate(async () => 51)).toBe(51);
+});
+test("no rate yet and the service is down", async () => {
+  await expect(rate(async () => { throw new Error("down"); })).rejects.toThrow("no rate yet");
+});
+~~~
+
+التاني بيقع بـ [[Received promise resolved instead of rejected]]. افهم ليه، واكتب [[rate.test.ts]] كل اختبار فيه يبدأ من الصفر، ومنه «بعد ساعة بيسأل تاني» من غير ما تستنى، و «التحذير بيطلع مرة واحدة».`, done: R`٤ اختبارات خُضر في ثانيتين، ومفيش [[setTimeout]] في الملف.`, sol: R`الملف بيتحمّل مرة، و [[saved]] و [[warned]] متغيرات **برّه** الدالة، فالاختبار التاني لقى السعر اللي الأول سابه. شغّله لوحده بـ [[-t "no rate yet"]] وهيعدّي: دي علامة الحالة المشتركة.
+
+~~~ts src/rate.test.ts
+type Rate = typeof import("./rate").rate;
+const HOUR = 60 * 60 * 1000;
+const down = async () => { throw new Error("down"); };
+
+let rate: Rate, now: number, warn: jest.SpyInstance;
+beforeEach(() => {
+  jest.isolateModules(() => { rate = require("./rate").rate; });          // a new copy: nothing saved, nothing warned
+  now = 1_800_000_000_000;
+  jest.spyOn(Date, "now").mockImplementation(() => now);
+  warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+});
+afterEach(() => jest.restoreAllMocks());
+
+test("no rate yet and the service is down", async () => {
+  await expect(rate(down)).rejects.toThrow("no rate yet");
+});
+test("asks once an hour", async () => {
+  const ask = jest.fn(async () => 51);
+  await rate(ask); await rate(ask);
+  expect(ask).toHaveBeenCalledTimes(1);
+  now += HOUR;
+  await rate(ask);
+  expect(ask).toHaveBeenCalledTimes(2);
+});
+test("down for hours: the last rate, and one warning", async () => {
+  await rate(async () => 51);
+  for (let i = 0; i < 3; i++) { now += HOUR; expect(await rate(down)).toBe(51); }
+  expect(warn).toHaveBeenCalledTimes(1);
+});
+test("it came back and fell again: a second warning", async () => {
+  for (const ask of [async () => 51, down, async () => 52, down]) { await rate(ask); now += HOUR; }
+  expect(warn).toHaveBeenCalledTimes(2);
+});
+~~~
+
+~~~text npx jest --config solo.json src/rate.test.ts --verbose
+PASS src/rate.test.ts
+  √ no rate yet and the service is down (20 ms)
+  √ asks once an hour (1 ms)
+  √ down for hours: the last rate, and one warning (2 ms)
+  √ it came back and fell again: a second warning (1 ms)
+
+Tests:       4 passed, 4 total
+~~~
+
+- [[jest.isolateModules]] بتدّي للدالة اللي جواها سجل ملفات فاضي، فـ [[require]] بتشغّل [[rate.ts]] من أوله. وهي [[require]] مش [[import]]، لأن [[import]] بيتنفّذ مرة فوق الملف قبل أي اختبار.
+- [[typeof import("./rate").rate]] نوع الدالة من غير ما نحمّلها.
+- [[jest.spyOn(Date, "now")]] والساعة بقت متغير: [[now += HOUR]] بتعدّي ساعة في لحظة.
+- [[spyOn(console, "warn")]] بيعدّ التحذيرات وبيسكّتها. و [[restoreAllMocks]] بترجّع الساعة والـ console لأصلهم.
+
+**الغلطة المغرية:** تصدّر دالة [[resetForTests()]] من [[rate.ts]]. كود اختبار جوه الشغل، وحد هيناديها غلط. والبديل الأنضف لو الملف بتاعك: [[createRate()]] بترجّع نسخة ليها حالتها، زي درس dependency injection في تاب sweng.` },
+          ],
+          ref: [
+            { t: "Jest CLI: --config", url: "https://jestjs.io/docs/cli" },
+            { t: "Jest: setupFilesAfterEnv", url: "https://jestjs.io/docs/configuration" },
+            { t: "Jest: jest.isolateModules", url: "https://jestjs.io/docs/jest-object" },
+            { t: "ts-node: Options (-P, --showConfig)", url: "https://typestrong.org/ts-node/docs/options/" },
+            { t: "TypeScript: Generic constraints", url: "https://www.typescriptlang.org/docs/handbook/2/generics.html" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`, R`macos`], sh: R`bash`, run: R`cat > say.sh <<'SH'
+node -e 'const shop = "Omar's shop"; console.log("node ran", shop.length)'
+SH
+bash say.sh > out.txt 2>&1 || echo "failed, node ran: $(grep -c '^node ran' out.txt)"
+node - <<'JS'
+const shop = "Omar's shop";
+console.log(shop.length, $__bt$__{shop}$__bt);
+JS`, expect: [R`failed, node ran: 0`, R`11 Omar's shop`] },
+          ],
+        },
       ]
     }
 ]);
