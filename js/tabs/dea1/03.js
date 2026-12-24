@@ -7,8 +7,8 @@ MORE("dea1", [
       goal: [R`تقول ماذا تحب أن تأكل وتشرب وماذا تفضّل ([[Ich esse gern Fisch]]، [[Ich trinke lieber Tee]])`, R`تطلب في المخبز والمقهى بـ [[Ich möchte]] و [[Ich hätte gern]] و [[Ich nehme]]، وتعرف متى تقول [[einen]] ومتى [[eine]] و [[ein]]`, R`تسأل في السوبرماركت عن شيء، وتقول «لا يوجد» بـ [[kein]] وتفرّقها عن [[nicht]]`, R`تسأل عن السعر وتقوله وتفهمه ([[zwei Euro neunundvierzig]])، وتطلب كمية ([[ein Kilo]]، [[200 Gramm]])، وتدفع نقدًا أو بالبطاقة`, R`تطلب في المطعم وتدفع، وتعرف [[zusammen oder getrennt]] والبقشيش`, R`تحلّ Sprechen Teil 2 و Teil 3 و Hören Teil 2 بالمعايير`],
       time: "نحو ٩ ساعات",
       projects: [
-        { lvl: 'صغير', t: R`الثلاجة وقائمة المشتريات`, what: R`افتح ثلاجتك (أو تخيّلها) واكتب ٥ جمل عمّا فيها ([[Ich habe noch Milch]]) و ٣ جمل عمّا نفد ([[Ich habe keinen Käse mehr]]). ثم اكتب قائمة مشتريات (Einkaufszettel) بالكميات.`,
-          done: R`٥ جمل عن أشياء موجودة، و ٣ بـ [[kein … mehr]] والأداة صحيحة ([[keinen]] / [[keine]] / [[kein]])، وقائمة مشتريات فيها ٥ أشياء بكمياتها`,
+        { lvl: 'صغير', t: R`الثلاجة وقائمة المشتريات`, what: R`افتح ثلاجتك (أو تخيّلها) واكتب عن ٥ أشياء فيها بـ [[noch]] ([[Ich habe noch Milch und Butter]]) و ٣ جمل عمّا نفد ([[Ich habe keinen Käse mehr]]). ثم اكتب قائمة مشتريات (Einkaufszettel) بالكميات.`,
+          done: R`٥ أشياء موجودة بـ [[noch]]، و ٣ جمل بـ [[kein … mehr]] والأداة صحيحة ([[keinen]] / [[keine]] / [[kein]])، وقائمة مشتريات فيها ٥ أشياء بكمياتها`,
           sol: R`**نموذج للإجابة:**
 
 ~~~de
@@ -30,7 +30,7 @@ Ich habe kein Brot mehr. || نفد الخبز عندي.
 
 **لماذا:** [[der Reis]] مذكر، فنقول [[keinen Reis]]. و [[Kartoffeln]] جمع، فنقول [[keine]]. و [[das Brot]] محايد، فنقول [[kein Brot]]. و [[mehr]] بعد [[kein]] تعني «لم يعد موجودًا». وفي قائمة المشتريات يكتب الألمان [[kg]] و [[l]] مختصرة، ويقرؤونها [[Kilo]] و [[Liter]].
 
-**قيّم نفسك:** هل في جملك الخمس [[noch]]؟ هل استعملت [[keinen]] للمذكر و [[keine]] للجمع والمؤنث و [[kein]] للمحايد؟ هل في قائمتك كمية لكل شيء؟` },
+**قيّم نفسك:** هل ذكرت ٥ أشياء موجودة بـ [[noch]]؟ هل استعملت [[keinen]] للمذكر و [[keine]] للجمع والمؤنث و [[kein]] للمحايد؟ هل في قائمتك كمية لكل شيء؟` },
         { lvl: 'صغير', t: R`قائمة مقهى بالأسعار`, what: R`اصنع قائمة لمقهى متخيَّل: ٤ مشروبات و ٤ أطعمة بالأسعار (بالشكل الألماني [[2,80 €]])، ثم قل كل سعر بصوت مرتفع وسجّله.`,
           done: R`٨ أشياء بالأسعار مكتوبة بفاصلة لا بنقطة، وكل سعر قيل صحيحًا ([[zwei Euro achtzig]])`,
           sol: R`**نموذج للإجابة:**
@@ -55,6 +55,8 @@ Der Orangensaft kostet drei Euro fünfzig. || سعر عصير البرتقال �
 Die Suppe kostet fünf Euro fünfzig. || سعر الحساء ٥٫٥٠ يورو.
 Der Salat kostet sieben Euro achtzig. || سعر السلطة ٧٫٨٠ يورو.
 ~~~
+
+والأسعار الأربعة الباقية: [[Tee: zwei Euro zwanzig]]، و [[Wasser: ein Euro neunzig]]، و [[Brötchen mit Käse: drei Euro zwanzig]]، و [[Kuchen: drei Euro neunzig]].
 
 **لماذا:** في ألمانيا يُكتب السعر بفاصلة ([[2,80 €]]) والعملة بعد العدد. ويُقال: اليورو، ثم السنتات دون كلمة [[Cent]]. وكلمة [[Euro]] لا تُجمع: [[zwei Euro]] لا «Euros».
 
@@ -86,7 +88,7 @@ Verkäufer: Die Tomaten zwei Euro fünfzig, die Äpfel ein Euro fünfzig. Das ma
 **لماذا:** [[einen Kaffee]] لأن [[der Kaffee]] مذكر ويأتي بعد [[möchte]]. و [[ein Stück]] و [[ein Kilo]] و [[ein halbes Kilo]] محايدة فلا تتغيّر. والحساب: الخبز والقهوة ٤٫٣٠ (سعر متخيَّل) + الكعكة ٢٫٥٠ = ٦٫٨٠، والطماطم ٢٫٥٠ + نصف كيلو تفاح ١٫٥٠ = ٤.
 
 **قيّم نفسك:** هل في كل حوار طلب بـ [[Ich möchte]] أو [[Ich hätte gern]]؟ هل فيه كمية وسؤال عن السعر؟ هل المجموع صحيح؟ هل كتبت [[einen]] قبل الاسم المذكر؟` },
-        { lvl: 'متوسط', t: R`عشاء في مطعم، والحساب منفصل`, what: R`اكتب حوارًا في مطعم (من ١٠ إلى ١٢ سطرًا) بين صديقين: يطلبان مشروبًا وطعامًا، ويسأل النادل هل الطعام لذيذ، ثم يطلبان الحساب منفصلًا، ويدفع كل منهما مع البقشيش.`,
+        { lvl: 'متوسط', t: R`عشاء في مطعم، والحساب منفصل`, what: R`اكتب حوارًا في مطعم (من ١٠ إلى ١٥ سطرًا) بين صديقين: يطلبان مشروبًا وطعامًا، ويسأل النادل هل الطعام لذيذ، ثم يطلبان الحساب منفصلًا، ويدفع كل منهما مع البقشيش.`,
           done: R`في الحوار طلب مشروب وطعام، و [[Schmeckt es?]]، و [[getrennt]]، ويقول كل واحد المبلغ الذي سيدفعه مع البقشيش أو [[Stimmt so]]`,
           sol: R`**نموذج للإجابة:**
 
@@ -111,31 +113,31 @@ Mona: Hier sind zwölf Euro. Stimmt so. || تفضّل ١٢ يورو. احتفظ 
 **لماذا:** [[für mich]] = «لي» (Akkusativ بعد [[für]]). و [[den Fisch]] لأن [[der Fisch]] مذكر ومفعول به. والبقشيش في ألمانيا يُقال مع الدفع: تقول المبلغ كله ([[Achtzehn, bitte]]) أو تعطي النقود وتقول [[Stimmt so]] (احتفظ بالباقي). ولا يُترك على الطاولة كما يفعل كثيرون في البلاد العربية.
 
 **قيّم نفسك:** هل في حوارك طلب مشروب وطعام؟ هل سأل النادل [[Schmeckt es?]]؟ هل طلبتما الحساب [[getrennt]]؟ هل قال كل واحد المبلغ مع البقشيش أو [[Stimmt so]]؟` },
-        { lvl: 'كبير', t: R`امتحان Sprechen Teil 2 و Teil 3 بالبطاقات`, what: R`اكتب ٦ بطاقات كلمات (موضوع «Essen und Trinken») و ٦ بطاقات صور (ارسم الشيء أو اكتب اسمه)، واقلبها. لكل بطاقة كلمة: اسأل سؤالًا بصوت مرتفع وأجب عنه. ولكل بطاقة صورة: اطلب الشيء وردّ على الطلب. سجّل كل ذلك، وصحّح بالمعايير (٦ + ٦).`,
-          done: R`١٢ بطاقة، وكل سؤال سؤال حقيقي فيه فعل (لا كلمة وحدها)، وكل طلب طلب لا سؤال عن معلومة، و ١٠ من ١٢ على الأقل في التصحيح`,
+        { lvl: 'كبير', t: R`امتحان Sprechen Teil 2 و Teil 3 بالبطاقات`, what: R`اكتب ٦ بطاقات كلمات (موضوع «Essen und Trinken») و ٦ بطاقات صور (ارسم الشيء أو اكتب اسمه)، واقلبها. لكل بطاقة كلمة: اسأل سؤالًا بصوت مرتفع وأجب عنه. ولكل بطاقة صورة: اطلب الشيء وردّ على الطلب. سجّل كل ذلك، ثم صحّح بالمعايير بطاقتين من كل نوع كما في الامتحان (٦ + ٦).`,
+          done: R`١٢ بطاقة، وكل سؤال سؤال حقيقي فيه فعل (لا كلمة وحدها)، وكل طلب طلب لا سؤال عن معلومة، و ١٠ من ١٢ على الأقل في تصحيح البطاقات الأربع`,
           sol: R`**بطاقات الكلمات (Teil 2) مع أسئلة وأجوبة نموذجية:**
 
 ~~~de
-Was isst du zum Frühstück? Ich esse Brot mit Käse. || بطاقة Frühstück
-Was trinkst du gern? Ich trinke gern Tee. || بطاقة Getränk
-Isst du gern Obst? Ja, ich esse gern Bananen. || بطاقة Obst
-Kochst du gern? Nein, nicht so gern. || بطاقة Kochen
-Wann kaufst du ein? Am Samstag. || بطاقة Supermarkt
-Gehst du oft ins Restaurant? Nein, nur am Wochenende. || بطاقة Restaurant
+Was isst du zum Frühstück? Ich esse Brot mit Käse. || ماذا تأكل في الفطور؟ آكل الخبز بالجبن. (بطاقة Frühstück)
+Was trinkst du gern? Ich trinke gern Tee. || ماذا تحب أن تشرب؟ أحب شرب الشاي. (بطاقة Getränk)
+Isst du gern Obst? Ja, ich esse gern Bananen. || هل تحب أكل الفاكهة؟ نعم، أحب أكل الموز. (بطاقة Obst)
+Kochst du gern? Nein, nicht so gern. || هل تحب الطبخ؟ لا، ليس كثيرًا. (بطاقة Kochen)
+Wann kaufst du ein? Am Samstag. || متى تتسوّق؟ يوم السبت. (بطاقة Supermarkt)
+Gehst du oft ins Restaurant? Nein, nur am Wochenende. || هل تذهب إلى المطعم كثيرًا؟ لا، في عطلة نهاية الأسبوع فقط. (بطاقة Restaurant)
 ~~~
 
 **بطاقات الصور (Teil 3) مع طلبات وردود:**
 
 ~~~de
-Ein Glas Wasser, bitte! Ja, gern. Hier, bitte. || صورة كوب ماء
-Gib mir bitte das Salz! Hier, bitte. || صورة ملح
-Können Sie mir bitte die Speisekarte geben? Ja, natürlich. || صورة قائمة الطعام
-Ich möchte bitte ein Brot. Tut mir leid, ich habe kein Brot. || صورة خبز
-Einen Kaffee, bitte! Gern. || صورة قهوة
-Gib mir bitte einen Apfel! Bitte schön. || صورة تفاحة
+Ein Glas Wasser, bitte! Ja, gern. Hier, bitte. || كوب ماء، من فضلك! بكل سرور. تفضّل. (صورة كوب ماء)
+Gib mir bitte das Salz! Hier, bitte. || أعطني الملح، من فضلك! تفضّل. (صورة ملح)
+Können Sie mir bitte die Speisekarte geben? Ja, natürlich. || هل يمكنك أن تعطيني قائمة الطعام، من فضلك؟ نعم، بالتأكيد. (صورة قائمة الطعام)
+Ich möchte bitte ein Brot. Tut mir leid, ich habe kein Brot. || أريد خبزًا، من فضلك. آسف، ليس لديّ خبز. (صورة خبز)
+Einen Kaffee, bitte! Gern. || قهوة، من فضلك! بكل سرور. (صورة قهوة)
+Gib mir bitte einen Apfel! Bitte schön. || أعطني تفاحة، من فضلك! تفضّل. (صورة تفاحة)
 ~~~
 
-**طريقة التصحيح:** في Teil 2 لكل سؤال درجتان ولكل جواب درجة، وفي Teil 3 لكل طلب درجتان ولكل ردّ درجة. وإذا كان السؤال أو الطلب مفهومًا وفيه خطأ يُربك قليلًا، فنصف الدرجة. وإذا لم يكن مفهومًا، فصفر. **الكلمة وحدها بنبرة سؤال ([[Frühstück?]]) ليست سؤالًا.**` },
+**طريقة التصحيح:** في Teil 2 لكل سؤال درجتان ولكل جواب درجة، وفي Teil 3 لكل طلب درجتان ولكل ردّ درجة، أي ٦ لكل بطاقتين. وإذا كان السؤال أو الطلب مفهومًا وفيه خطأ يُربك قليلًا، فنصف الدرجة. وإذا لم يكن مفهومًا، فصفر. **الكلمة وحدها بنبرة سؤال ([[Frühstück?]]) ليست سؤالًا.**` },
         { lvl: 'فكرة', t: R`اقرأ نشرة عروض حقيقية لسوبرماركت ألماني`, what: R`ادخل إلى موقع أي سوبرماركت ألماني واكتب في البحث [[Prospekt]] أو [[Angebote]] (عروض الأسبوع). استخرج ١٠ أشياء تعرفها بأسعارها وكمياتها، واكتب لكل منها جملة ([[Ein Kilo Äpfel kostet …]]). وقارن ٣ منها بسعرها في بلدك.`,
           done: R`١٠ أشياء بالسعر والكمية والأداة، و ١٠ جمل بـ [[kostet]] أو [[kosten]] صحيحة، و ٣ مقارنات`,
           sol: R`**نموذج للإجابة** (الأسعار هنا للتوضيح، وهي تتغيّر كل أسبوع):
@@ -147,7 +149,9 @@ Sechs Eier kosten zwei Euro neunundvierzig. || سعر البيضات الست ٢
 Ein Liter Milch kostet ein Euro neunzehn. || سعر لتر الحليب ١٫١٩ يورو.
 ~~~
 
-**كلمات ستراها في كل نشرة عروض:** [[Angebot]] (عرض)، [[statt]] (بدلًا من: السعر القديم)، [[je]] (للقطعة الواحدة)، [[Stück]] (قطعة)، [[Packung]] (علبة)، [[1 kg = 2,49 €]] (سعر الكيلو مكتوب بجانب كل شيء بحكم القانون). الثلاث الأخيرة ليست في قائمة A1، لكنك ستقابلها كل يوم.
+وبالطريقة نفسها تكتب بقية الجمل العشر. **ومثال للمقارنة** (سعر بلدك هنا متخيَّل): [[Ein Kilo Bananen: in Deutschland 1,99 €, in Ägypten 1,20 €]].
+
+**كلمات ستراها في كل نشرة عروض:** [[Angebot]] (عرض)، [[statt]] (بدلًا من: السعر القديم)، [[je]] (للقطعة الواحدة)، [[Stück]] (قطعة)، [[Packung]] (علبة)، [[1 kg = 2,49 €]] (سعر الكيلو مكتوب بجانب كل شيء بحكم القانون). و [[statt]] و [[je]] و [[Packung]] ليست في قائمة A1، لكنك ستقابلها كل يوم.
 
 **لماذا:** هذا هدف في منهج الاندماج (7.1.1.2: يستخرج معلومات من إعلانات الصحف ونشرات العروض). وانتبه: [[kostet]] عندما يكون الفاعل مفردًا ([[ein Kilo]]، [[die Butter]])، و [[kosten]] عندما يكون جمعًا ([[sechs Eier]]).` },
       ],
@@ -252,7 +256,7 @@ Wir [mögen] Obst. || نحن نحب الفاكهة.
 
 ## دون أداة: Ich esse gern Fisch
 
-عندما تتكلم عن الطعام **بشكل عام** (لا عن شيء معيّن أمامك) فلا توجد أداة أبدًا:
+عندما تتكلم عن الطعام **بشكل عام** (لا عن شيء معيّن أمامك) فلا توجد أداة. وما تعدّه بالقطعة يأتي في الجمع ([[Ich esse gern Äpfel]]):
 
 ~~~de
 Ich esse gern Fisch. || أحب السمك (أي سمك).
@@ -282,8 +286,8 @@ das Abendessen: Zum Abendessen esse ich Brot. || العشاء: في العشاء
 
 ~~~fill Ergänzen Sie. (أكمل)
 [Zum] Frühstück esse ich ein Ei. || في الفطور آكل بيضة.
-Zum [Mittagessen] essen wir um eins. || نتناول الغداء في الواحدة.
-Zum [Abendessen] esse ich Brot mit Käse. || في العشاء آكل الخبز بالجبن.
+Das [Mittagessen] ist um eins. || الغداء في الواحدة.
+Zum [Abendessen/Abendbrot] esse ich Brot mit Käse. || في العشاء آكل الخبز بالجبن.
 ~~~
 
 ## الكلمات: الطعام
@@ -431,7 +435,7 @@ Er isst nicht gern Gemüse.
 Ich habe Hunger.
 ~~~`,
           deep: {
-            why: R`الطعام من أوائل الموضوعات في أي امتحان A1: في Goethe «Essen und Trinken» موضوع ثابت في Sprechen Teil 2، وفي ÖSD من الموضوعات التي تختار منها عندما تعرّف بنفسك. وفي الحياة: المطعم الجامعي والعزومة والسوبرماركت كل يوم.`,
+            why: R`الطعام من أوائل الموضوعات في أي امتحان A1: في Goethe «Essen und Trinken» موضوع ثابت في Sprechen Teil 2، وفي ÖSD من الموضوعات التي تختار منها عندما تعرّف بنفسك. وفي الحياة: المطعم الجامعي والدعوات والسوبرماركت كل يوم.`,
             how: R`فعل + [[gern]] ([[Ich esse gern …]])، والعكس [[nicht gern]]، والمقارنة [[lieber]] و [[am liebsten]]. والطعام عمومًا دون أداة. و [[essen]]: [[du isst]] و [[er isst]]. و [[mögen]]: [[ich mag]] و [[er mag]] بالشكل نفسه.`,
             when: R`[[gern]] مع أي فعل ([[Ich koche gern]]، [[Ich lese gern]]). و [[mögen]] مع الشيء مباشرة ([[Ich mag Tee]]). و [[Ich habe Hunger]] و [[Ich habe Durst]] عندما تكون جائعًا أو عطشان الآن.`,
             mistakes: R`- [[du esst]] أو [[er esst]]: الصحيح [[du isst]] و [[er isst]].
@@ -441,7 +445,7 @@ Ich habe Hunger.
 - [[Ich bin Hunger]]: الصحيح [[Ich habe Hunger]].
 - [[er magt]]: الصحيح [[er mag]].`
           },
-          try: R`قل ٥ جمل عن طعامك اليوم: ماذا أكلت في الفطور، وماذا تحب، وماذا لا تحب، وماذا تفضّل ([[lieber]]). وكرّر الاستماع والإملاء حتى تكون كل إجاباتك صحيحة.`,
+          try: R`قل ٥ جمل عن طعامك: ماذا تأكل في الفطور، وماذا تشرب، وماذا تحب، وماذا لا تحب، وماذا تفضّل ([[lieber]]). وكرّر الاستماع والإملاء حتى تكون كل إجاباتك صحيحة.`,
           practice: [
             { lvl: 'سريع', t: R`**Ergänzen Sie die Verben.** (أكمل بالشكل الصحيح للفعل) [[du]] ___ (essen) Fisch؟ / [[er]] ___ (trinken) Tee. / [[ich]] ___ (mögen) Kaffee. / [[sie]] (هي) ___ (essen) kein Fleisch. / [[ihr]] ___ (essen) gern Reis.`,
               done: R`الخمسة صحيحة، و [[isst]] مع [[du]] و [[sie]] (هي)، و [[esst]] مع [[ihr]]`,
@@ -493,7 +497,7 @@ Nora: Zum Mittagessen esse ich das oft am Freitag. || آكلها في الغدا
 **قيّم نفسك:** هل كتبت [[Mein Lieblingsessen ist …]]؟ هل شرحت المكونات بكلمات من القائمة؟ هل ذكرت الوجبة بـ [[zum]]؟ هل الفعل في المكان الثاني في كل جملة؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Wortliste، Essen und Trinken (ص ٧٦) و Nullartikel و Komparation gern/lieber (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Themen، Essen/Trinken (ص ٧٦) و Komparation (ص ١٠١) و Nullartikel (ص ١٠٣)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "CEFR Companion volume: Informal discussion، A1 (يقول ما يحبه وما لا يحبه)", url: "https://rm.coe.int/16809ea0d4" },
             { t: "DWDS: essen", url: "https://www.dwds.de/wb/essen" },
             { t: "DWDS: gern", url: "https://www.dwds.de/wb/gern" },
@@ -546,7 +550,7 @@ Ich nehme ein Wasser. || سآخذ ماءً.
 | [[sie]] / [[Sie]] | [[möchten]] | [[nehmen]] |
 
 - [[ich möchte]] و [[er möchte]] **بالشكل نفسه**، مثل [[ich mag]] و [[er mag]].
-- [[nehmen]] مثل [[essen]]: e ← i مع [[du]] و [[er]]، ويسقط أيضًا حرف h ويتكرر حرف m: [[du nimmst]] و [[er nimmt]].
+- [[nehmen]] مثل [[essen]]: يصبح e حرف i مع [[du]] و [[er]]، ويسقط أيضًا حرف h ويتكرر حرف m: [[du nimmst]] و [[er nimmt]].
 
 ~~~de
 Was möchtest du? || ماذا تريد؟
@@ -673,7 +677,7 @@ Ich komme nicht ohne dich! || لن آتي بدونك!
 ~~~words في المخبز والمقهى
 die Bäckerei, die Bäckereien | المخبز | Die Bäckerei öffnet um sechs. | يفتح المخبز في الساعة السادسة.
 das Café, die Cafés | المقهى | Wir gehen ins Café. | نذهب إلى المقهى.
-möchten | يريد، يودّ (ich möchte، du möchtest) | Ich möchte einen Tee. | أريد شايًا من فضلك. (möchte: «أريد» بأسلوب مهذب)
+möchten | يريد، يودّ (ich möchte، du möchtest) | Ich möchte einen Tee. | أريد شايًا. (möchte: «أريد» بأسلوب مهذب)
 nehmen | يأخذ (du nimmst، er nimmt) | Ich nehme ein Brötchen. | سآخذ رغيفًا صغيرًا.
 das Glas, die Gläser | الكوب (الزجاجي) | Ein Glas Wasser, bitte. | كوب ماء من فضلك.
 die Flasche, die Flaschen | الزجاجة | Eine Flasche Wasser, bitte. | زجاجة ماء من فضلك.
@@ -707,7 +711,7 @@ die Pommes | البطاطس المقلية | Einmal Pommes, bitte. | طبق بط
 
 ~~~fill Ergänzen Sie. (أكمل)
 Ich trinke Tee ohne [Zucker]. || أشرب الشاي بدون سكر.
-Einmal [Pommes], bitte! || طبق بطاطس مقلية، من فضلك!
+Einmal [Pommes/Pommes frites], bitte! || طبق بطاطس مقلية، من فضلك!
 ~~~
 
 ## مقارنة بالعربية
@@ -787,7 +791,7 @@ Sie möchte einen Saft.
 ~~~
 
 **لماذا:** [[der Apfel]] و [[der Tisch]] و [[der Saft]] مذكرة ← [[einen]]. و [[die Banane]] مؤنثة ← [[eine]]. و [[das Ei]] و [[das Brot]] محايدة ← [[ein]].` },
-            { lvl: 'تطبيق', t: R`**Nominativ oder Akkusativ? Ergänzen Sie.** (أكمل) (١) Das ist ___ Kaffee. (٢) Ich trinke ___ Kaffee. (٣) ___ Tee ist heiß. (٤) Hast du ___ Kuli? (٥) Das ist ___ Kuli.`,
+            { lvl: 'تطبيق', t: R`**Nominativ oder Akkusativ? Ergänzen Sie.** (أكمل بـ ein أو einen، والثالثة بـ Der أو Einen) (١) Das ist ___ Kaffee. (٢) Ich trinke ___ Kaffee. (٣) ___ Tee ist heiß. (٤) Hast du ___ Kuli? (٥) Das ist ___ Kuli.`,
               done: R`الخمسة صحيحة، وتعرف لماذا (١) و (٣) و (٥) دون n`,
               sol: R`~~~de
 Das ist ein Kaffee.
@@ -809,7 +813,7 @@ Möchten Sie noch etwas?
 ~~~
 
 **لماذا:** يتغيّر [[nehmen]] مع [[du]] و [[er/sie]] فقط ([[nimmst]]، [[nimmt]])، ومع [[ihr]] يكون منتظمًا [[nehmt]]. و [[er möchte]] دون نهاية. و [[Sie]] الرسمية مثل الجمع [[möchten]].` },
-            { lvl: 'تحدي', t: R`**Bestellen Sie für zwei.** (اطلب لشخصين) أنت وصديقك في مقهى. قل للبائعة طلبك وطلب صديقك (٣ أشياء لكل منكما، فيها مذكر ومؤنث ومحايد)، بـ [[Ich möchte …]] و [[Mein Freund möchte …]]، واختم بـ [[Zum Mitnehmen]] أو [[Für hier]].
+            { lvl: 'تحدي', t: R`**Bestellen Sie für zwei.** (اطلب لشخصين) أنت وصديقك في مقهى. قل للبائعة طلبك وطلب صديقك (٣ أشياء لكل منكما، وفي الطلبين معًا مذكر ومؤنث ومحايد)، بـ [[Ich möchte …]] و [[Mein Freund möchte …]]، واختم بـ [[Zum Mitnehmen]] أو [[Für hier]].
 
 ~~~hear
 f: Was darf es sein? || ماذا تريد؟ (حرفيًا: ماذا يمكن أن يكون؟ يسأل البائع عمّا تريد)
@@ -829,10 +833,10 @@ Für hier, bitte. || هنا، من فضلك. (سنأكل هنا، لا للأخ�
 
 **لماذا:** [[einen Kaffee]] و [[einen Tee]] و [[einen Apfelsaft]] (مذكرة، وأداة [[Apfelsaft]] من آخر كلمة [[der Saft]]). و [[eine Brezel]] مؤنثة، و [[ein Stück]] و [[ein Brötchen]] محايدة. و [[Mein Freund möchte]] مثل [[er möchte]]. و [[Was darf es sein?]] = «ماذا تريد؟».
 
-**قيّم نفسك:** هل كتبت [[einen]] قبل كل اسم مذكر؟ هل في كل طلب مذكر ومؤنث ومحايد؟ هل كتبت [[Mein Freund möchte]] دون t؟ هل ختمت بـ [[Für hier]] أو [[Zum Mitnehmen]]؟` },
+**قيّم نفسك:** هل كتبت [[einen]] قبل كل اسم مذكر؟ هل في الطلبين معًا مذكر ومؤنث ومحايد؟ هل كتبت [[Mein Freund möchte]] دون t؟ هل ختمت بـ [[Für hier]] أو [[Zum Mitnehmen]]؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Kasus Akkusativ، unbestimmter Artikel، ich möchte / ich hätte gern (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Kasus Akkusativ، unbestimmter Artikel (ص ١٠٣)، ich möchte (ص ١٠٢)، ich hätte gern (ص ١٠٥)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "CEFR Companion volume: Obtaining goods and services، A1 (يطلب طعامًا وشرابًا)", url: "https://rm.coe.int/16809ea0d4" },
             { t: "DWDS: nehmen", url: "https://www.dwds.de/wb/nehmen" },
             { t: "DWDS: Brötchen", url: "https://www.dwds.de/wb/Br%C3%B6tchen" },
@@ -872,7 +876,7 @@ Haben Sie Brot? || هل عندكم خبز؟
 
 ## kein: أداة نفي الأسماء
 
-[[kein]] = «لا يوجد / ليس … أبدًا». تأتي مكان [[ein]]، أو مكان الاسم الذي ليست معه أداة:
+[[kein]] = «ليس …» أو «لا يوجد …». تأتي مكان [[ein]]، أو مكان الاسم الذي ليست معه أداة:
 
 ~~~de
 Das ist ein Apfel. Das ist kein Apfel. || هذه تفاحة. هذه ليست تفاحة.
@@ -948,7 +952,7 @@ Der Kaffee ist nicht gut. || القهوة ليست جيدة.
 
 ## أين تأتي nicht في الجملة؟
 
-في العربية تأتي «لا» قبل الفعل مباشرة: «**لا** آتي». أما في الألمانية فلا تأتي [[nicht]] قبل الفعل. والقاعدة كلها في جملتين:
+في العربية تأتي «لا» قبل الفعل مباشرة: «**لا** آتي». أما في الألمانية فلا تأتي [[nicht]] قبل الفعل الذي في المكان الثاني. والقاعدة كلها في جملتين:
 
 1. **إذا كنت تنفي الجملة كلها:** تذهب [[nicht]] إلى **آخر الجملة**، بعد الفاعل والفعل والوقت والاسم المعرّف ([[den Reis]]).
 2. **إلا إذا كان في الجملة أحد هذه الأشياء، فتأتي [[nicht]] قبله:** صفة، أو [[gern]]، أو مكان ([[in]] و [[nach]] و [[zu]] …)، أو الجزء الثاني من الفعل الذي يقف في الآخر.
@@ -969,7 +973,7 @@ Nicht am Freitag, sondern am Montag. || ليس يوم الجمعة، بل يوم
 | **قبل الصفة** | [[sein]] + صفة | [[Das Buch ist nicht teuer.]] |
 | **قبل [[gern]]** (و [[oft]] و [[gut]] و [[so]]) | عندما تنفي «أحب» أو «كثيرًا» | [[Ich trinke nicht gern Kaffee.]] |
 | **قبل المكان** | [[in]]، [[nach]]، [[zu]]، [[aus]] … | [[Ich wohne nicht in Berlin.]] |
-| **قبل الجزء الذي في الآخر** | فعل منفصل، أو فعل ثانٍ (ستتعلّمه في وحدة السكن والعمل) | [[Ich stehe nicht früh auf.]]، [[Ich kann heute nicht kommen.]]، [[Ich habe das nicht verstanden.]] |
+| **قبل الجزء الذي في الآخر** | فعل منفصل، أو فعل ثانٍ (ستتعلّمه في وحدة السكن والعمل) | [[Ich kaufe heute nicht ein.]]، [[Ich kann heute nicht kommen.]]، [[Ich habe das nicht verstanden.]] |
 | **قبل الجزء الذي تصحّحه** | ومعه [[sondern]] = «بل» | [[Nicht am Freitag, sondern am Montag.]] |
 
 - **الوقت قبل [[nicht]]:** [[Ich komme heute nicht]]، لا [[Ich komme nicht heute]]. وإذا قلت [[nicht heute]] فأنت تصحّح اليوم فقط: [[Ich komme nicht heute, sondern morgen]].
@@ -1141,7 +1145,7 @@ die Scheibe | الشريحة | m: Zwei Scheiben Käse, bitte. | شريحتان �
 
 ## مقارنة بالعربية
 
-في العربية أدوات نفي كثيرة («ليس»، «لا»، «لم»)، لكنك تختار بينها حسب الزمن ونوع الجملة. أما الألمانية فتختار حسب الكلمة المنفية: [[kein]] قبل الاسم (مثل «لا يوجد»)، و [[nicht]] لبقية الأشياء. وفكرة تساعدك على التذكّر: [[kein]] = «[[k]] + [[ein]]»، أي أنها تأتي فقط في مكان [[ein]].
+في العربية أدوات نفي كثيرة («ليس»، «لا»، «لم»)، لكنك تختار بينها حسب الزمن ونوع الجملة. أما الألمانية فتختار حسب الكلمة المنفية: [[kein]] قبل الاسم (مثل «لا يوجد»)، و [[nicht]] لبقية الأشياء. وفكرة تساعدك على التذكّر: [[kein]] = «[[k]] + [[ein]]»، أي أنها تأتي في مكان [[ein]]، أو في المكان الذي لا أداة فيه.
 
 ## تكلّم بصوتك
 
@@ -1192,7 +1196,7 @@ Ich nehme den Käse.
 - **بعد المشاهدة:** اكتب ٣ جمل: شيء تشتريه، وشيء لا تشتريه ([[kein]])، وشيء لا تحبه ([[nicht gern]]).
 ~~~`,
           deep: {
-            why: R`النفي في كل كلام: «ليس لديّ وقت»، «لا آكل اللحم»، «لا أفهم». والخلط بين [[kein]] و [[nicht]] من أشهر أخطاء المبتدئين، ويُسأل عنه في telc Sprachbausteine وفي أي اختبار لتحديد المستوى. و [[den]] و [[ihn]] تكمّلان Akkusativ الذي بدأ في الدرس السابق.`,
+            why: R`النفي في كل كلام: «ليس لديّ وقت»، «لا آكل اللحم»، «لا أفهم». والخلط بين [[kein]] و [[nicht]] من أشهر أخطاء المبتدئين، وقد يُسأل عنه في telc Sprachbausteine وفي أي اختبار لتحديد المستوى. و [[den]] و [[ihn]] تكمّلان Akkusativ الذي بدأ في الدرس السابق.`,
             how: R`[[kein]] = [[k]] + [[ein]]: مكان [[ein]] أو مكان «لا أداة»، وتتصرّف مثلها ([[keinen]] مع المذكر في Akkusativ، و [[keine]] للمؤنث والجمع). و [[nicht]] لأي شيء آخر. وأداة التعريف: [[der]] ← [[den]] في Akkusativ، والضمير [[ihn]].`,
             when: R`[[kein]] عندما تنفي وجود شيء ([[Ich habe keine Zeit]]، [[Es gibt keinen Reis]]). و [[nicht]] عندما تنفي فعلًا أو صفة أو شيئًا معيّنًا ([[Ich nehme den Käse nicht]]). و [[kein … mehr]] عندما ينفد شيء.`,
             mistakes: R`- [[Ich habe nicht Zeit]]: الصحيح [[Ich habe keine Zeit]].
@@ -1201,12 +1205,12 @@ Ich nehme den Käse.
 - [[Ich nehme der Käse]]: الصحيح [[den Käse]].
 - [[Der Käse? Ich nehme sie]]: الضمير يتبع الأداة الألمانية: [[der Käse]] ← [[ihn]].
 - [[Der Kaffee ist kein heiß]]: الصفة تُنفى بـ [[nicht]]: [[nicht heiß]].
-- [[Ich nicht komme heute]]: ترجمة حرفية من العربية. [[nicht]] لا تأتي قبل الفعل: [[Ich komme heute nicht]].
-- [[Ich komme nicht heute]] وأنت تقصد «لن آتي أبدًا»: هكذا تصحّح اليوم فقط. الوقت قبل [[nicht]].`
+- [[Ich nicht komme heute]]: ترجمة حرفية من العربية. [[nicht]] لا تأتي قبل الفعل الذي في المكان الثاني: [[Ich komme heute nicht]].
+- [[Ich komme nicht heute]] وأنت تقصد «لن آتي اليوم»: هكذا تصحّح الوقت فقط (ليس اليوم، بل في يوم آخر). الوقت قبل [[nicht]].`
           },
           try: R`افتح الثلاجة أو الخزانة وقل ٣ أشياء موجودة ([[Ich habe noch …]]) و ٣ غير موجودة ([[Ich habe keinen/keine/kein …]]). ثم حلّ تمرين الاستماع والإملاء.`,
           practice: [
-            { lvl: 'سريع', t: R`**Ergänzen Sie: keinen, keine oder kein.** (أكمل) Ich habe ___ Hunger. / Wir haben ___ Milch. / Er isst ___ Ei. / Ich brauche ___ Kartoffeln. / Es gibt ___ Kuchen mehr.`,
+            { lvl: 'سريع', t: R`**Ergänzen Sie: keinen, keine oder kein.** (أكمل) Ich habe ___ Hunger. / Wir haben ___ Milch. / Er isst ___ Ei. / Ich brauche ___ Kartoffeln. / Es gibt ___ Kuchen mehr. (der Kuchen)`,
               done: R`الخمسة صحيحة`,
               sol: R`~~~de
 Ich habe keinen Hunger.
@@ -1250,7 +1254,7 @@ Die Eier sind hier. Ich nehme sie.
 ~~~
 
 **لماذا:** [[der]] ← [[ihn]]، و [[die]] ← [[sie]]، و [[das]] ← [[es]]، والجمع ← [[sie]]. و [[das Brot]] محايد في الألمانية، فنقول [[es]] مع أن «الخبز» مذكر في العربية.` },
-            { lvl: 'تحدي', t: R`**Schreiben Sie einen Dialog im Supermarkt.** (اكتب حوارًا في السوبرماركت) من ٦ أسطر، تسأل فيه عن ٣ أشياء: شيء موجود (أين هو؟)، وشيء غير موجود ([[kein]])، وشيء نفد ([[kein … mehr]])، وفي الآخر تأخذ شيئًا آخر مع [[den]] أو [[ihn]].
+            { lvl: 'تحدي', t: R`**Schreiben Sie einen Dialog im Supermarkt.** (اكتب حوارًا في السوبرماركت) من ٦ أسطر، تسأل فيه عن ٣ أشياء: شيء موجود (أين هو؟)، وشيء غير موجود ([[kein]])، وشيء نفد ([[kein … mehr]] أو [[nicht mehr]])، وفي الآخر جملة عن شيء تأخذه فيها [[den]] أو [[ihn]].
 
 ~~~hear
 m: Tomaten gibt es heute leider nicht. Aber die Kartoffeln sind sehr gut. || للأسف لا توجد طماطم اليوم. لكن البطاطس جيدة جدًا.
@@ -1259,7 +1263,7 @@ m: Tomaten gibt es heute leider nicht. Aber die Kartoffeln sind sehr gut. || ل�
 - Tomaten * || الطماطم
 - Äpfel || التفاح
 ~~~`,
-              done: R`٦ أسطر فيها [[Wo …?]] و [[kein]] و [[kein … mehr]] و [[den]] أو [[ihn]]، وإجابة الاستماع صحيحة`,
+              done: R`٦ أسطر فيها [[Wo …?]] و [[kein]] و [[kein … mehr]] (أو [[nicht mehr]]) و [[den]] أو [[ihn]]، وإجابة الاستماع صحيحة`,
               sol: R`**نموذج للإجابة:**
 
 ~~~de Kundin=f Mitarbeiter=m
@@ -1273,10 +1277,10 @@ Mitarbeiter: Der ist sehr gut. Nehmen Sie ihn! || إنه جيد جدًا. خذي
 
 **لماذا:** [[keinen Fisch]] لأن [[der Fisch]] مذكر. وفي [[Hähnchen gibt es … nicht mehr]] تنفي [[nicht mehr]] الجملة (والاسم في الأول للتأكيد)، و [[Es gibt kein Hähnchen mehr]] بالمعنى نفسه. و [[Der ist sehr gut]] في الكلام بدلًا من [[Er ist]]. و [[ihn]] تعود على [[der Käse]].
 
-**قيّم نفسك:** هل في حوارك سؤال بـ [[Wo …?]]؟ هل فيه [[kein]] بالشكل الصحيح ([[keinen]] للمذكر)؟ هل فيه [[kein … mehr]] أو [[nicht mehr]]؟ هل أخذت شيئًا بـ [[den]] أو [[ihn]]؟` },
+**قيّم نفسك:** هل في حوارك سؤال بـ [[Wo …?]]؟ هل فيه [[kein]] بالشكل الصحيح ([[keinen]] للمذكر)؟ هل فيه [[kein … mehr]] أو [[nicht mehr]]؟ هل في آخره جملة عن شيء تأخذه بـ [[den]] أو [[ihn]]؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Negativartikel kein، Negation mit nicht und kein، Personalpronomen im Akkusativ (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Negativartikel kein و Personalpronomen im Akkusativ (ص ١٠٣)، و Negation mit nicht und kein (ص ١٠٥)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Rahmencurriculum für Integrationskurse: Einkaufen، 7.2.1 (يسأل عن منتج: السعر، الرف، القسم)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "DWDS: kein", url: "https://www.dwds.de/wb/kein" },
             { t: "DWDS: geben (es gibt)", url: "https://www.dwds.de/wb/geben" },
@@ -1318,6 +1322,7 @@ Verkäufer: Das macht fünf Euro zwanzig. || المجموع ٥٫٢٠ يورو.
 - **فاصلة لا نقطة**: [[2,50 €]]. والعملة بعد العدد.
 - [[Euro]] و [[Cent]] **لا تُجمعان**: [[zwei Euro]] و [[fünfzig Cent]].
 - إذا كان السعر أقل من يورو: السنتات فقط + [[Cent]].
+- في جملة كاملة بعد [[kosten]] اكتب [[einen Euro]] (كلمة [[der Euro]] مذكر، والسعر في Akkusativ): [[Das kostet einen Euro]]. وقد تسمع في الكلام [[ein Euro]] كما يُقرأ السعر وحده.
 
 ~~~de
 Das kostet ein Euro. || سعره يورو واحد.
@@ -1395,12 +1400,12 @@ ein Viertelkilo Käse || ربع كيلو جبن
 anderthalb Kilo Kartoffeln || كيلو ونصف من البطاطس
 ~~~
 
-[[halb]] قبل الاسم تتصرّف: [[ein halbes Kilo]] (محايد)، [[eine halbe Stunde]] (مؤنث). احفظهما جاهزتين. و [[Viertelkilo]] كلمة واحدة ([[das Viertelkilo]]). و [[anderthalb]] = واحد ونصف.
+[[halb]] قبل الاسم تتصرّف: [[ein halbes Kilo]] (محايد)، [[eine halbe Stunde]] (مؤنث). احفظهما جاهزتين. و [[Viertelkilo]] كلمة واحدة ([[das Viertelkilo]]). و [[anderthalb]] = واحد ونصف، ومثلها [[eineinhalb]].
 
 ## غالٍ أم رخيص
 
 ~~~de
-Das ist zu teuer! || هذا غالٍ جدًا!
+Das ist zu teuer! || هذا أغلى من اللازم!
 Das ist billig. || هذا رخيص.
 Die Äpfel sind heute im Angebot. || على التفاح عرض اليوم.
 ~~~
@@ -1511,7 +1516,7 @@ f: Der Fernseher kostet neunhundertneunundneunzig Euro. => 999
 ~~~words أسعار وكميات ودفع
 kosten | يكلّف، سعره | Was kostet das? | بكم هذا؟
 der Preis, die Preise | السعر | Der Preis ist gut. | السعر جيد.
-teuer | غالٍ | Das ist zu teuer. | هذا غالٍ جدًا.
+teuer | غالٍ | Das ist zu teuer. | هذا أغلى من اللازم.
 billig | رخيص | Die Bananen sind billig. | الموز رخيص.
 das Angebot, die Angebote | العرض | Die Äpfel sind im Angebot. | التفاح ضمن العروض.
 der Rabatt, die Rabatte | الخصم | Gibt es da einen Rabatt? | هل يوجد عليه خصم؟
@@ -1555,7 +1560,7 @@ der Kassenbon | إيصال الدفع (الفاتورة) | Möchten Sie den Kass
 
 ~~~fill Ergänzen Sie. (أكمل)
 Ich hätte gern ein [halbes] Kilo Tomaten. || أريد نصف كيلو طماطم.
-Ich brauche [anderthalb] Kilo Kartoffeln. || أحتاج إلى كيلو ونصف من البطاطس.
+Ich brauche [anderthalb/eineinhalb] Kilo Kartoffeln. || أحتاج إلى كيلو ونصف من البطاطس.
 ~~~
 
 ## مقارنة بالعربية
@@ -1568,7 +1573,7 @@ Ich brauche [anderthalb] Kilo Kartoffeln. || أحتاج إلى كيلو ونصف
 Was kostet das? || بكم هذا؟
 Was kosten die Tomaten? || بكم الطماطم؟
 Ich hätte gern ein Kilo Äpfel. || أريد كيلو تفاح.
-Das ist zu teuer. || هذا غالٍ جدًا.
+Das ist zu teuer. || هذا أغلى من اللازم.
 Kann ich mit Karte zahlen? || هل يمكنني الدفع بالبطاقة؟
 ~~~
 
@@ -1687,7 +1692,7 @@ Die Tasche hat einen kleinen Fleck. Geht das billiger? || على الحقيبة 
 **لماذا:** تذكر السبب أولًا، ليكون لطلب الخصم أساس. و [[hier fehlt ein Knopf]] = هنا زرّ ناقص ([[fehlen]]). و [[einen kleinen Fleck]] في Akkusativ بعد [[hat]] ([[der Fleck]] ← [[einen]]، والصفة [[kleinen]]). و [[Geht das billiger?]] أبسط سؤال ويُفهم في كل مكان. وإذا قيل لك [[Nein, leider nicht.]] فردّ بـ [[Okay, danke.]] دون انزعاج: الأسعار ثابتة في محلات كثيرة.` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Wortgruppenliste، Währungen و Maße und Gewichte و Farben و Bruchzahlen (ص ٧٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Wortgruppenliste، Zahlen (ص ٧٨) و Währungen و Maße und Gewichte و Farben (ص ٨٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "CEFR Companion volume: Obtaining goods and services، A1 (الأعداد والكميات والأسعار)", url: "https://rm.coe.int/16809ea0d4" },
             { t: "Rahmencurriculum für Integrationskurse: Einkaufen، 7.2.1.2 (يقول الأعداد بوضوح، ويكرّر السعر)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "DWDS: kosten", url: "https://www.dwds.de/wb/kosten" },
@@ -1703,7 +1708,7 @@ Die Tasche hat einen kleinen Fleck. Geht das billiger? || على الحقيبة 
 ومعه بعض العادات المهمة: تدفع للنادل على الطاولة (لا عند الخزينة)، والبقشيش يُقال مع الدفع ([[Achtzehn, bitte]] أو [[Stimmt so]])، والماء ليس مجانيًا كما قد تتوقع.`,
           teach: R`## الموقف
 
-أنت وصديقتك تدخلان مطعمًا في المساء. (CEFR A1: يطلب طعامًا وشرابًا، ومنهج الاندماج D: التعامل في الأماكن العامة.)
+أنت وصديقتك تدخلان مطعمًا في المساء. (CEFR A1: يطلب طعامًا وشرابًا، ومنهج الاندماج 7.2.2: يطلب في المطعم ما يريد أن يأكله ويشربه.)
 
 ~~~de Kellner=m Tarek=m Hana=f
 Kellner: Guten Abend! Ein Tisch für zwei? || مساء الخير! طاولة لشخصين؟
@@ -1882,7 +1887,7 @@ m: Zusammen oder getrennt? || معًا أم كلٌّ على حدة؟ (يسأل �
 - Wo man sitzt || أين ستجلسون
 
 f: Die Rechnung, bitte. Das Hähnchen und der Tee. Ach, und noch ein Wasser. || الحساب، من فضلك. الدجاج والشاي. وماء أيضًا.
-? Was bezahlt die Frau? || ماذا تدفع المرأة؟
+? Was bezahlt die Frau? || ثمن ماذا تدفع المرأة؟
 - Hähnchen und Tee || الدجاج والشاي
 - Hähnchen, Tee und Wasser * || الدجاج والشاي والماء
 - Hähnchen und Wasser || الدجاج والماء
@@ -1917,7 +1922,7 @@ Das schmeckt sehr gut.
             mistakes: R`- أن تنتظر الحساب حتى يأتي وحده: يجب أن تطلبه.
 - [[Für ich ein Wasser]]: بعد [[für]] يأتي Akkusativ: [[für mich]].
 - [[Ich zahle zusammen]] وأنت وحدك: [[zusammen]] عندما يكون هناك أكثر من شخص.
-- [[Das schmeckt lecker]]: مفهومة لكنها تكرار (كلمتان بالمعنى نفسه). قل [[Das schmeckt gut]] أو [[Das ist lecker]].
+- [[Das ist schmeckt gut]]: فعلان في جملة واحدة. قل [[Das schmeckt gut]] أو [[Das ist lecker]].
 - أن تترك البقشيش على الطاولة وتمشي: ليس خطأً، لكنه ليس العادة. قله وأنت تدفع.
 - [[Stimmt so]] والمبلغ أقل من الحساب: [[Stimmt so]] تعني «احتفظ بالباقي»، فيجب أن تكون قد أعطيت أكثر.`
           },
@@ -1939,7 +1944,7 @@ Gast: Getrennt, bitte. || الزبونة: كلٌّ على حدة، من فضلك
 
 **لماذا:** للمطعم ترتيب ثابت: الشراب، ثم الطعام، ويسأل النادل عن الطعم أثناء الأكل، ثم تطلب أنت الحساب، فيسأل: معًا أم كلٌّ على حدة.` },
             { lvl: 'تطبيق', t: R`**Was sagen Sie? Geben Sie Trinkgeld.** (ماذا تقول؟ أعطِ بقشيشًا) قل بالألمانية المبلغ الكلي الذي ستدفعه (مع نحو ١٠٪ بقشيشًا، مقرّبًا): (١) ٨٫٥٠ (٢) ١٣٫٢٠ (٣) ٢٧٫٨٠ (٤) ٤٫٦٠`,
-              done: R`الأربعة بمبلغ معقول (من ٥ إلى ١٠٪ مقرّبًا) وبألمانية صحيحة`,
+              done: R`الأربعة بمبلغ معقول (نحو ١٠٪ مقرّبًا، أي بين ٥ و ١٥٪) وبألمانية صحيحة`,
               sol: R`~~~de
 Neun Euro fünfzig, bitte.
 Fünfzehn, bitte.
@@ -1977,12 +1982,12 @@ Gast: Danke, das ist nett. || شكرًا، هذا لطف منك.
 Kellnerin: Kein Problem. Guten Appetit! || لا مشكلة. بالهناء والشفاء!
 ~~~
 
-**لماذا:** [[leider]] تجعل الشكوى مهذّبة. و [[Das tut mir leid]] = أنا آسف (عبارة جاهزة). و [[einen neuen Fisch]] فيها صفة بعد [[einen]] (وتصريفها في A2)، فافهمها هنا فقط. وهذا من أهداف منهج الاندماج (C: التعامل مع خلاف بتهذيب، و «Beschwerde» في Goethe).
+**لماذا:** [[leider]] تجعل الشكوى مهذّبة. و [[Das tut mir leid]] = أنا آسف (عبارة جاهزة). و [[einen neuen Fisch]] فيها صفة بعد [[einen]] (وتصريفها في A2)، فافهمها هنا فقط. وهذا من أهداف منهج الاندماج (7.2.4: يشتكي بكلمات بسيطة)، وفي قائمة Goethe اسمه «Beschwerde».
 
 **قيّم نفسك:** هل بدأت بـ [[Entschuldigung]]؟ هل في شكواك [[leider]]؟ هل اعتذرت النادلة بـ [[Das tut mir leid]]؟ هل ختمت بشكر؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Wortliste، Lokale (Restaurant, Café) (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Themen، Lokale (Restaurant, Café) (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "CEFR Companion volume: Obtaining goods and services، A1 (يطلب طعامًا وشرابًا بتعبيرات بسيطة)", url: "https://rm.coe.int/16809ea0d4" },
             { t: "DWDS: schmecken", url: "https://www.dwds.de/wb/schmecken" },
             { t: "DWDS: Trinkgeld", url: "https://www.dwds.de/wb/Trinkgeld" },
@@ -2045,14 +2050,14 @@ Prüfling_A: Nein, ich trinke lieber Tee. || لا، أفضّل الشاي.
 ## أسئلة جاهزة لبطاقات «Essen und Trinken» و «Einkaufen»
 
 ~~~de
-Was isst du gern? || بطاقة Essen
-Was trinkst du zum Frühstück? || بطاقة Frühstück
-Isst du gern Obst? || بطاقة Obst
-Kochst du gern? || بطاقة Kochen
-Was kostet ein Kaffee in Kairo? || بطاقة Kaffee
-Wo kaufst du Brot? || بطاقة Brot
-Wann gehst du einkaufen? || بطاقة Supermarkt
-Gehst du oft ins Restaurant? || بطاقة Restaurant
+Was isst du gern? || ماذا تحب أن تأكل؟ (بطاقة Essen)
+Was trinkst du zum Frühstück? || ماذا تشرب في الفطور؟ (بطاقة Frühstück)
+Isst du gern Obst? || هل تحب أكل الفاكهة؟ (بطاقة Obst)
+Kochst du gern? || هل تحب الطبخ؟ (بطاقة Kochen)
+Was kostet ein Kaffee in Kairo? || بكم القهوة في القاهرة؟ (بطاقة Kaffee)
+Wo kaufst du Brot? || أين تشتري الخبز؟ (بطاقة Brot)
+Wann gehst du einkaufen? || متى تذهب للتسوّق؟ (بطاقة Supermarkt)
+Gehst du oft ins Restaurant? || هل تذهب إلى المطعم كثيرًا؟ (بطاقة Restaurant)
 ~~~
 
 انتبه: قد تكون على البطاقة كلمة ليست عن الطعام تمامًا (مثل [[Geld]] في موضوع «Einkaufen»)، ويجب أن يربط السؤال بين الاثنين: [[Bezahlst du bar oder mit Karte?]]
@@ -2162,13 +2167,13 @@ Können Sie mir bitte ein Brot geben?
             { lvl: 'تطبيق', t: R`**Fragen und antworten Sie.** (Teil 2 كاملًا) الموضوع «Einkaufen»، والبطاقات: [[Supermarkt]]، [[Geld]]، [[Obst]]، [[Wochenende]]. اكتب سؤالًا وجوابًا لكل بطاقة.`,
               done: R`٤ أسئلة كلها عن التسوّق وفيها فعل، و ٤ أجوبة جمل كاملة`,
               sol: R`~~~de
-Wo ist ein Supermarkt? Da hinten links.
+Wo ist hier ein Supermarkt? Er ist da hinten links.
 Bezahlst du bar oder mit Karte? Ich bezahle mit Karte.
 Wo kaufst du Obst? Ich kaufe Obst auf dem Markt.
-Kaufst du am Wochenende ein? Ja, am Samstag.
+Kaufst du am Wochenende ein? Ja, ich kaufe am Samstag ein.
 ~~~
 
-هذا نموذج للإجابة. **لماذا:** كل سؤال يربط كلمة البطاقة بالتسوّق: [[Geld]] ← الدفع، و [[Wochenende]] ← متى تتسوّق. و [[auf dem Markt]] (في السوق) عبارة جاهزة الآن (Dativ لاحقًا). و [[Ja, am Samstag]] جواب قصير لكنه كامل المعنى، فيأخذ الدرجة.` },
+هذا نموذج للإجابة. **لماذا:** كل سؤال يربط كلمة البطاقة بالتسوّق: [[Geld]] ← الدفع، و [[Wochenende]] ← متى تتسوّق. و [[auf dem Markt]] (في السوق) عبارة جاهزة الآن (Dativ لاحقًا). ولو قلت [[Ja, am Samstag]] فقط لكان جوابًا قصيرًا لكنه مفهوم، فيأخذ الدرجة أيضًا.` },
             { lvl: 'تحدي', t: R`**Hören Sie: richtig oder falsch?** (إعلانات أصعب، تُسمع مرة واحدة فقط كما في الامتحان)
 
 ~~~hear
@@ -2193,7 +2198,7 @@ m: Unser Supermarkt ist am Sonntag geschlossen. Von Montag bis Samstag sind wir 
 **لماذا:** (١) المغلقة هي الخزينة رقم ٣، والخامسة هي التي تذهب إليها. (٢) [[nicht … sondern …]]: السعر الجديد ١٫٢٩. (٣) الأحد [[geschlossen]]. وفي ألمانيا فعلًا أغلب المحلات مغلقة يوم الأحد بحكم القانون، وهذه معلومة ستحتاج إليها في الحياة أيضًا.` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Sprechen، الأجزاء والتقييم (ص ٤٤–٥٢)، و Hören Teil 2 (ص ٢٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Sprechen، الأجزاء والتقييم (ص ٤٥–٥٣)، و Hören Teil 2 (ص ٢٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Goethe-Zertifikat A1: Übungssatz 01 (امتحان تجريبي رسمي مجاني)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
             { t: "telc Deutsch A1 für Zuwanderer: Übungstest (Sprechen Teil B و C)", url: "https://shop.telc.net/media/catalog/product/file//2/0/20201225_5069-b00-010104_web.pdf" },
             { t: "CEFR Companion volume: Obtaining goods and services، A1", url: "https://rm.coe.int/16809ea0d4" },
