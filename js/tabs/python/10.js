@@ -2810,7 +2810,7 @@ class Run:
 - **[[grab]]** ليها نسختين، لأن كل نظام ليه نداء: [[msvcrt.locking]] في ويندوز، و [[fcntl.flock]] في لينكس وماك. [[NB]] في الاتنين = non-blocking: لو مشغول ارجع بخطأ فورًا ومتستناش.
 - **[[try_lock]]** بيرجّع [[fd]]، رقم الملف المفتوح. القفل عايش طول ما الرقم ده مفتوح، فبنحفظه في [[self.fd]]. لو سبته متغيّر محلي وقفلته القفل راح.
 - **[[start]]** بيلف على كل [[.lock]] ويحاول يمسكه. مقدرش؟ صاحبه عايش. قدر؟ صاحبه مات.
-- **[[keep]]** بينقل الشغل المتساب لاسم جديد **ومبيمسحوش**. لو البرنامج وقع تاني وهو بيرجّعه، الملف لسه موجود.
+- **[[keep]]** بينقل الشغل المتساب لاسم جديد **ومبيمسحوش**. لو البرنامج وقع تاني قبل ما المستخدم يقرر، الملف لسه موجود، بس [[start]] مش هيبلّغ عنه مرة تانية. فاعرض كل [[runs/*.recovered]]، مش اللي [[start]] رجّعه دلوقتي بس، وامسح الملف لما المستخدم يستلمه.
 - **[[save]]** بيكتب في [[.tmp]] وبعدين [[os.replace]]. السبب في الجزء ٣.
 - **[[finish]]** آخر سطر في القفل العادي بس.
 
@@ -2938,7 +2938,8 @@ print(f"{total} runs, {false} false crashes, {failed} failed")
 - **فولدر على شبكة أو بيتزامن** (NFS، OneDrive، Dropbox): أقفال الملفات هناك مش مضمونة. حط [[runs]] على ديسك الجهاز.
 - **[[multiprocessing]] بطريقة fork على لينكس:** الابن بيورث الملف المفتوح، فالقفل يفضل ممسوك بعد موت الأب. اعمل العمّال الأول وبعدين امسك القفل.
 - **[[flock]] اتفاق:** برنامج تاني مبيسألش على القفل يقدر يكتب في الملف عادي في لينكس.
-- **على ويندوز** البايت المقفول محدش غيرك يقراه، فمتكتبش معلومات في ملف القفل نفسه. الشغل في [[.draft]] لوحده.`,
+- **على ويندوز** البايت المقفول محدش غيرك يقراه، فمتكتبش معلومات في ملف القفل نفسه. الشغل في [[.draft]] لوحده.
+- **وعلى ويندوز كمان** لو برنامج تاني فاتح [[.draft]] في لحظة الحفظ (أنتي فيروس، أو برنامج نسخ)، [[os.replace]] بيقع. جرّبتها: [[PermissionError: [WinError 5] Access is denied]]. النسخة القديمة بتفضل سليمة، فجرّب تاني بعد لحظة بدل ما البرنامج يقف.`,
           deep: {
             why: R`«استرجاع الشغل» اللي بتشوفه في المحررات والمتصفحات مبني على السؤال ده. لو جاوبته غلط ناحية، المستخدم بيخسر ساعة شغل. ولو غلط الناحية التانية، بترجّع شغل نسخة شغّالة وتبوّظ الاتنين.`,
             how: R`القفل مش معلومة مكتوبة في الملف؛ ده سطر في جدول جوه نظام التشغيل مربوط بالملف المفتوح. لما البروسس يموت لأي سبب النظام بيقفل كل ملفاته، فالقفل بيروح معاها. عشان كده مفيش كود لازم يشتغل وقت الموت.`,
@@ -3396,13 +3397,18 @@ from concurrent.futures import ThreadPoolExecutor
 pool = ThreadPoolExecutor(max_workers=4)
 
 
-def day_total(branch, day):
+def open_days(branch):
     time.sleep(0.1)                     # قراية من قاعدة البيانات
+    return range(3)
+
+
+def day_total(branch, day):
+    time.sleep(0.1)                     # وقراية تانية
     return branch * 100 + day
 
 
 def branch_total(branch):
-    days = [pool.submit(day_total, branch, day) for day in range(3)]
+    days = [pool.submit(day_total, branch, day) for day in open_days(branch)]
     return sum(d.result() for d in days)
 
 
@@ -3412,25 +3418,25 @@ totals = list(pool.map(branch_total, range(1, count + 1)))
 print(count, "branches", totals, f"{time.perf_counter() - start:.1f}s", flush=True)
 ~~~
 
-[[pool]] فيه ٤ عمّال. كل فرع مهمة، وكل فرع بيبعت ٣ مهام (أيام) **لنفس الـ pool** ويستنى نتيجتها ([[d.result()]]).
+[[pool]] فيه ٤ عمّال. كل فرع مهمة: بتسأل الفرع فتح أنهي أيام، وبعدين بتبعت مهمة لكل يوم (٣) **لنفس الـ pool** وتستنى نتيجتها ([[d.result()]]).
 
 ~~~text
-$ python report.py 1        1 branches [303] 0.1s
-$ python report.py 2        2 branches [303, 603] 0.3s
-$ python report.py 3        3 branches [303, 603, 903] 0.6s
+$ python report.py 1        1 branches [303] 0.2s
+$ python report.py 2        2 branches [303, 603] 0.4s
+$ python report.py 3        3 branches [303, 603, 903] 0.7s
 $ python watch.py 3 report.py 4
 Timeout (0:00:03)!
 ~~~
 
 ~~~text السطور بتاعتنا بس، معدودة
-      4 report.py", line 16 in <genexpr>
-      4 report.py", line 16 in branch_total
-      1 report.py", line 21 in <module>
+      4 report.py", line 21 in <genexpr>
+      4 report.py", line 21 in branch_total
+      1 report.py", line 26 in <module>
 ~~~
 
-أربع عمّال، والأربعة على السطر ١٦: مستنيين نتيجة أيام. الأيام في الطابور مستنية عامل يفضى. ومفيش عامل هيفضى.
+أربع عمّال، والأربعة على السطر ٢١: مستنيين نتيجة أيام. الأيام في الطابور مستنية عامل يفضى. ومفيش عامل هيفضى.
 
-**والإنذار كان موجود قبل التعليق:** بص على الأوقات. ٣ فروع = ٩ أيام × ٠٫١، ومعانا ٤ عمّال، فالمفروض ٠٫٣ ثانية. خدت ٠٫٦، لأن ٣ عمّال واقفين يستنوا وواحد بس بيشتغل. البرنامج كان بيقرب من الحيطة وكل اللي بان «بقى أبطأ شوية».
+**والإنذار كان موجود قبل التعليق:** بص على الأوقات. ٣ فروع = خطوة أولى ٠٫١، وبعدها ٩ أيام على ٤ عمّال = ٠٫٣. يعني المفروض ٠٫٤ ثانية. خدت ٠٫٧، لأن ٣ عمّال واقفين يستنوا وواحد بس بيشتغل. البرنامج كان بيقرب من الحيطة وكل اللي بان «بقى أبطأ شوية».
 
 ### التصليح: محدش جوه الـ pool يستنى الـ pool
 
@@ -3441,26 +3447,35 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 
-def day_total(branch, day):
+def open_days(branch):
     time.sleep(0.1)                     # قراية من قاعدة البيانات
+    return range(3)
+
+
+def day_total(branch, day):
+    time.sleep(0.1)                     # وقراية تانية
     return branch * 100 + day
 
 
 count = int(sys.argv[1])
+branches = range(1, count + 1)
 start = time.perf_counter()
 with ThreadPoolExecutor(max_workers=4) as pool:
-    jobs = {branch: [pool.submit(day_total, branch, day) for day in range(3)] for branch in range(1, count + 1)}
-    totals = [sum(job.result() for job in days) for days in jobs.values()]
+    calendars = pool.map(open_days, branches)
+    jobs = [[pool.submit(day_total, branch, day) for day in days] for branch, days in zip(branches, calendars)]
+    totals = [sum(job.result() for job in days) for days in jobs]
 print(count, "branches", totals, f"{time.perf_counter() - start:.1f}s", flush=True)
 ~~~
 
-كل الأيام بتتبعت من الخيط الأساسي، وهو اللي بيستنى. ومفيش مهمة بتنادي [[result()]].
+الخطوتين بيتبعتوا من الخيط الأساسي، وهو اللي بيستنى. [[pool.map]] بترجّع أيام كل فرع بالترتيب، و [[zip]] بتلزق كل فرع بأيامه. ومفيش مهمة بتنادي [[result()]].
 
 ~~~text
-$ python report2.py 3       3 branches [303, 603, 903] 0.3s
-$ python report2.py 4       4 branches [303, 603, 903, 1203] 0.3s
-$ python report2.py 40      40 branches [303, …, 12003] 3.0s
+$ python report2.py 3       3 branches [303, 603, 903] 0.4s
+$ python report2.py 4       4 branches [303, 603, 903, 1203] 0.4s
+$ python report2.py 40      40 branches [303, …, 12003] 4.0s
 ~~~
+
+> **ومش كل مرة بيعلّق!** جرّبت نسخة من غير الخطوة الأولى ([[open_days]]): عند ٤ فروع علّقت أغلب المرات، ومرة خلصت عادي في ٠٫٩ ثانية، لأن أول فرع لحق يحط أيامه في الطابور قبل ما الفرع الرابع يوصل. لو التعليق عندك «ساعات»، ده ميعنيش إن السبب عشوائي. الحد هو هو، والتوقيت بيقرر النهارده وصلته ولا لأ.
 
 **البديل المرفوض:** [[max_workers=20]]. هيحل الفرع الرابع، ويعلّق عند العشرين. الرقم اتنقل، والغلطة مكانها. (Pool تاني للأيام حل سليم، لأن اللي بيستنى في واحد واللي بيشتغل في التاني.)
 
@@ -3577,7 +3592,7 @@ python watch.py 5 wide.py 648; python watch.py 5 wide.py 649  # لينكس
 ~~~
 
 ~~~text الناتج (أول سطر من كل واحد)
-5 branches [303, 603, 903, 1203, 1503] 0.8s
+5 branches [303, 603, 903, 1203, 1503] 0.9s
 Timeout (0:00:05)!
 lines: 648
 Timeout (0:00:05)!
@@ -3657,18 +3672,18 @@ finally:
 
 ~~~bash
 python peek.py 3 report.py 2; wc -c < stuck.log
-timeout 10 python peek.py 3 report.py 4; echo "exit=$?"; grep -c 'Timeout' stuck.log; grep -c 'report.py", line 16 in branch_total' stuck.log
+timeout 10 python peek.py 3 report.py 4; echo "exit=$?"; grep -c 'Timeout' stuck.log; grep -c 'report.py", line 21 in branch_total' stuck.log
 ~~~
 
 ~~~text الناتج
-2 branches [303, 603] 0.3s
+2 branches [303, 603] 0.4s
 0
 exit=124
 3
 12
 ~~~
 
-- [[exit=124]] من أمر [[timeout]]: هو اللي قفل البرنامج بعد ١٠ ثواني، مش [[peek.py]]. وقبلها اتكتبت ٣ تقارير، في كل واحد الأربع عمّال على السطر ١٦ (٣ × ٤ = ١٢).
+- [[exit=124]] من أمر [[timeout]]: هو اللي قفل البرنامج بعد ١٠ ثواني، مش [[peek.py]]. وقبلها اتكتبت ٣ تقارير، في كل واحد الأربع عمّال على السطر ٢١ (٣ × ٤ = ١٢).
 - [[repeat=True]] بدل [[exit=True]]: كل ٣ ثواني.
 - [[file=log]] لازم ملف حقيقي **مفتوح طول الوقت**. لو استخدمت [[with open]] وخرجت منها، الرقم بتاع الملف ممكن يتعاد استخدامه والتقرير يتكتب في ملف تاني.
 - نفس السطر في كل مرة = واقف. سطور بتتغير = بطيء بس شغال. ده الفرق اللي مهلة واحدة متقدرش تقوله.` },
