@@ -1951,6 +1951,326 @@ Wir sind ab acht Uhr telefonisch erreichbar. || يمكن الاتصال بنا �
           ],
         },
         {
+          cmd: "Echtes Gespräch: Hassan mit Doppel-S, bitte!",
+          title: "محادثة حقيقية: في مكتب البلدية، تطلب المساعدة وتصحّح خطأً في أوراقك",
+          pre: ["dea1/Ich möchte mich anmelden", "dea1/Wie sagt man das auf Deutsch?"],
+          desc: R`في درس «Ich möchte mich anmelden» سجّلت منى عنوانها بلا مشكلة. لكن الأسماء العربية تُكتب بالألمانية بطرق كثيرة، وحرف واحد قد يجعلك **شخصًا آخر** في الحاسوب. هنا تسمع كريم في هذا الموقف بالضبط، وتتعلم ثلاثة أشياء: تطلب المساعدة في استمارة، وتتهجّى لتصحّح، وتشير إلى الخطأ بأدب قبل أن تغادر المكتب.
+
+الجمل الأهم: [[Können Sie mir bitte helfen?]] و [[Mit Doppel-S, nicht mit einem S.]] و [[Entschuldigung, hier ist ein Fehler.]]`,
+          teach: R`## الموقف
+
+كريم انتقل إلى شقة جديدة، ومعه موعد في مكتب البلدية. تكتب الموظفة اسمه في الحاسوب، فتظهر لها معلومات غريبة جدًا. وفي النهاية يقرأ كريم الورقة قبل أن يخرج، ولحسن حظه أنه فعل. بعد الدرس ستستطيع أن تطلب المساعدة في أيّ استمارة، وأن تصحّح اسمك وتاريخ ميلادك.
+
+## المحادثة: من أنت؟
+
+استمع وانتبه: ما المشكلة في اسم كريم؟
+
+~~~de Beamtin=f Karim=m Im Bürgeramt
+Beamtin: Nummer vierundachtzig, bitte! || رقم أربعة وثمانين، تفضّل!
+Karim: Guten Tag! Ich habe eine neue Adresse und möchte mich anmelden. || طاب يومك! لديّ عنوان جديد وأريد أن أسجّله.
+Beamtin: Gern. Wie ist Ihr Name, bitte? || بكل سرور. ما اسمك من فضلك؟
+Karim: Karim Hassan. || كريم حسن.
+Beamtin: Moment … Karim Hasan, verheiratet, fünf Kinder. Ist das richtig? || لحظة … كريم حسن، متزوج، خمسة أطفال. هل هذا صحيح؟
+Karim: Wie bitte? Nein! Ich bin ledig und habe keine Kinder! || عفوًا؟ لا! أنا أعزب وليس لديّ أطفال!
+Beamtin: Das verstehe ich nicht. Wie schreibt man Ihren Namen? || لا أفهم هذا. كيف يُكتب اسمك؟
+Karim: Ich buchstabiere: H, A, Doppel-S, A, N. Mit Doppel-S, nicht mit einem S. || أتهجّاه: H, A, حرفا S, A, N. بحرفَي S، لا بحرف واحد.
+Beamtin: Ach so! Dann ist das ein anderer Mann. || آه، فهمت! إذن هذا رجل آخر.
+Karim: Zum Glück! Fünf Kinder, und ich weiß es nicht! || الحمد لله! خمسة أطفال وأنا لا أعرف!
+Beamtin: So, Hassan mit Doppel-S. Jetzt habe ich Sie! || حسنًا، Hassan بحرفَي S. وجدتك الآن!
+~~~
+
+~~~quiz Alles klar? (هل كل شيء واضح؟)
+? Im Computer war zuerst ___ || من ظهر في الحاسوب أولًا؟
+- Karims Bruder.
+- Karims Vater.
+- Ein anderer Mann. *
+> الاسم يُكتب [[Hasan]] بحرف S واحد، وهو شخص آخر متزوج وعنده خمسة أطفال.
+? Wie korrigiert Karim den Fehler? || كيف صحّح كريم الخطأ؟
+- Er sagt den richtigen Buchstaben und den falschen. *
+- Er sagt seinen Namen noch einmal laut.
+- Er zeigt ein Foto.
+> [[Mit Doppel-S, nicht mit einem S.]] لو أعاد الاسم بصوت أعلى فقط لسمعته الموظفة كما سمعته أول مرة، فالاسمان يُنطقان نطقًا واحدًا تقريبًا.
+~~~
+
+## المحادثة: الاستمارة
+
+~~~de Beamtin=f Karim=m Das Formular
+Beamtin: Füllen Sie bitte dieses Formular aus. || املأ هذه الاستمارة من فضلك.
+Karim: Können Sie mir bitte helfen? Dieses Wort verstehe ich nicht. || هل يمكنك أن تساعديني من فضلك؟ هذه الكلمة لا أفهمها.
+Beamtin: Welches Wort? || أيّ كلمة؟
+Karim: „Einzugsdatum“. Was bedeutet das? || «Einzugsdatum». ماذا تعني؟
+Beamtin: Das ist der erste Tag in der neuen Wohnung. || هذا أول يوم في الشقة الجديدة.
+Karim: Ah, der dritte Mai! Und was muss ich hier schreiben? || آه، الثالث من مايو! وماذا يجب أن أكتب هنا؟
+Beamtin: Da kommt Ihre alte Adresse. Und unten rechts bitte unterschreiben. || هنا يأتي عنوانك القديم. والتوقيع في الأسفل على اليمين من فضلك.
+Karim: Gut, fertig! || حسنًا، انتهيت!
+Beamtin: Danke. Und hier ist Ihre Meldebescheinigung. || شكرًا. وهذه هي شهادة التسجيل.
+Karim: Einen Moment, ich lese sie schnell. … Entschuldigung, hier ist ein Fehler. Da steht „Karin“! || لحظة، سأقرؤها بسرعة. … عفوًا، هنا خطأ. مكتوب «Karin»!
+Beamtin: Oh! Karin ist eine Frau! || أوه! Karin اسم امرأة!
+Karim: Ja. Karim mit M wie München, nicht mit N. || نعم. Karim بحرف M كما في München، لا بحرف N.
+Beamtin: Entschuldigung! Ich korrigiere das sofort. || عفوًا! سأصحّحها حالًا.
+Karim: Kein Problem! Jetzt habe ich keine Kinder und bin wieder ein Mann! || لا مشكلة! الآن ليس لديّ أطفال، وعدت رجلًا!
+~~~
+
+## هل فهمت؟
+
+~~~hear Beamtin=f Karim=m Richtig verstanden? (هل فهمت المحادثتين؟)
+Beamtin: So, Hassan mit Doppel-S. Jetzt habe ich Sie! || حسنًا، Hassan بحرفَي S. وجدتك الآن!
+Beamtin: Entschuldigung! Ich korrigiere das sofort. || عفوًا! سأصحّحها حالًا.
+? Wie viele Fehler waren in Karims Namen? || كم خطأً كان في اسم كريم؟
+- keiner || لا خطأ
+- einer || خطأ واحد
+- zwei * || خطآن
+Karim: Wie bitte? Nein! Ich bin ledig und habe keine Kinder! || عفوًا؟ لا! أنا أعزب وليس لديّ أطفال!
+? Ist Karim verheiratet? || هل كريم متزوج؟
+- Nein. * || لا.
+- Ja. || نعم.
+Karim: Ah, der dritte Mai! Und was muss ich hier schreiben? || آه، الثالث من مايو! وماذا يجب أن أكتب هنا؟
+? Seit wann wohnt Karim in der neuen Wohnung? || منذ متى يسكن كريم في الشقة الجديدة؟
+- 3. März || 3 مارس
+- 3. Mai * || 3 مايو
+- 13. Mai || 13 مايو
+Beamtin: Da kommt Ihre alte Adresse. Und unten rechts bitte unterschreiben. || هنا يأتي عنوانك القديم. والتوقيع في الأسفل على اليمين من فضلك.
+? Wo unterschreibt Karim? || أين يوقّع كريم؟
+- oben links || في الأعلى على اليسار
+- oben rechts || في الأعلى على اليمين
+- unten rechts * || في الأسفل على اليمين
+~~~
+
+## المهارة: ثلاث أدوات لكل دائرة حكومية
+
+**١. اطلب مساعدة محددة.** الموظف يساعد أسرع حين يعرف أين المشكلة:
+
+| عام | محدد (أفضل) |
+|---|---|
+| [[Können Sie mir bitte helfen?]] | [[Was bedeutet „Einzugsdatum“?]] |
+| [[Ich verstehe das nicht.]] | [[Dieses Wort verstehe ich nicht.]] |
+| – | [[Was muss ich hier schreiben?]] |
+| – | [[Muss ich hier unterschreiben?]] |
+
+ابدأ بالعام ثم انتقل إلى المحدد، كما فعل كريم.
+
+**٢. تهجَّ لتصحّح.** في درس الحروف تعلّمت أن تتهجّى اسمك. وعند الخطأ لا تُعد الاسم كله: قل **الحرف الصحيح ثم الحرف الخطأ**:
+
+| الخطأ | ماذا تقول؟ |
+|---|---|
+| [[Hasan]] | [[Mit Doppel-S, nicht mit einem S.]] |
+| [[Karin]] | [[Mit M wie München, nicht mit N.]] |
+| [[Omar Seid]] | [[Mit A, nicht mit E: S, A, I, D.]] |
+| 13.05. | [[Am dreißigsten Mai, nicht am dreizehnten.]] |
+
+**٣. نبّه إلى الخطأ بأدب.** من الألطف إلى الأوضح:
+
+| الدرجة | الجملة |
+|---|---|
+| لطيف جدًا | [[Entschuldigung, ist das richtig? Hier steht „Karin“.]] |
+| مهذّب وواضح | [[Entschuldigung, hier ist ein Fehler.]] |
+| إن لم يتغيّر شيء | [[Das ist leider immer noch falsch. Können Sie das bitte korrigieren?]] |
+
+[[Hier steht …]] و [[Da steht …]] = «مكتوب هنا …». جملة تصلح لكل ورقة.
+
+**اقرأ الورقة قبل أن تغادر**: الاسم، وتاريخ الميلاد، والعنوان. إصلاحها الآن يحتاج إلى دقيقة، وغدًا يحتاج إلى موعد جديد. وقل بلا خجل: [[Einen Moment, ich lese sie schnell.]]
+
+**نغمة الصوت:** في جملة التصحيح اضغط على الحرفين: [[mit M, … nicht mit N]]، وقف بينهما قليلًا.
+
+~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
+? Im Brief steht „Mona Adl“. Der Name ist „Mona Adel“. || في الرسالة حرف ناقص. ماذا تقول منى؟
+- Mona Adel! Mona Adel!
+- Adel mit E: A, D, E, L. *
+- Sie schreiben falsch!
+> قالت الحرف الناقص ثم تهجّت الاسم. و [[Sie schreiben falsch]] تتّهم الموظف.
+? Sie verstehen die Frage Nummer sechs nicht. Was sagen Sie? || لا تفهم السؤال السادس في الاستمارة. ما أفضل جملة؟
+- Entschuldigung, was muss ich bei Nummer sechs schreiben? *
+- Ich verstehe nichts.
+- Machen Sie das bitte.
+> سؤال محدد بالرقم. و [[Ich verstehe nichts]] تجعل الموظف لا يعرف من أين يبدأ.
+~~~
+
+~~~fill Ergänzen Sie: steht, Doppel-M, bedeutet, Fehler, unterschreiben. (أكمل)
+Was [bedeutet] „Staatsangehörigkeit“? || ماذا تعني «الجنسية»؟
+Muss ich das Formular auch [unterschreiben]? || هل يجب أن أوقّع الاستمارة أيضًا؟
+Entschuldigung, hier ist ein [Fehler]. || عفوًا، هنا خطأ.
+Hier [steht] „1990“, aber ich bin 1999 geboren. || مكتوب هنا «1990»، لكنني وُلدت عام 1999.
+Mein Name ist Hammad mit [Doppel-M]. || اسمي Hammad بحرفَي M.
+~~~
+
+~~~order Ordnen Sie. (رتّب الكلمات)
+Was / muss / ich / hier / schreiben? || ماذا يجب أن أكتب هنا؟
+Können / Sie / das / bitte / korrigieren? || هل يمكنك أن تصحّح ذلك من فضلك؟
+Mit M / wie München, / nicht / mit N. || بحرف M كما في München، لا بحرف N.
+~~~
+
+## مقارنة بالعربية
+
+- **الاسم بالحروف اللاتينية يجب أن يطابق جواز السفر حرفًا بحرف.** قد تكتب اسمك [[Muhammad]] ويكتبه أخوك [[Mohamed]]، وعند الموظف هذان اسمان مختلفان. تهجَّ دائمًا من الجواز.
+- **في العربية نصحّح برفع الصوت أو بإعادة الاسم.** هنا قل الحرف: [[mit …, nicht mit …]]
+- **«ممكن تملأها لي؟»** الموظف يساعدك بالشرح، لكنك أنت من يكتب ويوقّع في الغالب. لذلك اسأل [[Was muss ich hier schreiben?]] لا [[Schreiben Sie das für mich!]]
+- **يمكنك أن تأخذ معك من يترجم.** قل عند حجز الموعد: [[Ein Freund kommt mit und übersetzt.]]
+
+## الكلمات
+
+~~~words كلمات الاستمارة والتصحيح
+der Einzug, die Einzüge | الانتقال إلى مسكن جديد | Der Einzug ist am dritten Mai. | الانتقال في الثالث من مايو.
+das Einzugsdatum | تاريخ الانتقال إلى المسكن | m: Schreiben Sie hier das Einzugsdatum. | اكتب هنا تاريخ الانتقال.
+die Beamtin, die Beamtinnen | الموظفة الحكومية | m: Die Beamtin ist sehr freundlich. | الموظفة ودودة جدًا.
+Hier steht … | مكتوب هنا … | m: Hier steht mein alter Name. | مكتوب هنا اسمي القديم.
+~~~
+
+## اقرأ: بريد من كريم إلى البلدية
+
+~~~read E-Mail an das Bürgeramt (بريد إلى مكتب البلدية)
+Sehr geehrte Damen und Herren, || السادة الكرام،
+ich war am Montag bei Ihnen und habe mich angemeldet. || كنت عندكم يوم الاثنين وسجّلت عنواني.
+Auf der Meldebescheinigung ist leider noch ein Fehler: || في شهادة التسجيل ما زال هناك خطأ للأسف:
+Meine Straße heißt Lindenstraße, nicht Lindenweg. || شارعي اسمه Lindenstraße، لا Lindenweg.
+Mein Name ist jetzt richtig: Hassan mit Doppel-S. || اسمي صحيح الآن: Hassan بحرفَي S.
+Können Sie mir bitte eine neue Meldebescheinigung schicken? || هل يمكنكم أن ترسلوا إليّ شهادة تسجيل جديدة من فضلكم؟
+Oder muss ich noch einmal kommen? || أم يجب أن آتي مرة أخرى؟
+Ich brauche sie bis Freitag für die Bank. || أحتاج إليها حتى يوم الجمعة من أجل البنك.
+Mit freundlichen Grüßen || مع التحية
+Karim Hassan || كريم حسن
+? Der Name ist noch falsch. || الاسم ما زال خطأً.
+- Richtig
+- Falsch *
+? Karim wohnt in der Lindenstraße. || كريم يسكن في Lindenstraße.
+- Richtig *
+- Falsch
+? Die Bank braucht die Meldebescheinigung. || البنك يحتاج إلى شهادة التسجيل.
+- Richtig *
+- Falsch
+~~~
+
+## تكلّم بصوتك: أنت كريم
+
+استمع إلى الموظفة، وقل أنت جمل كريم:
+
+~~~speak
+Guten Tag! Ich habe eine neue Adresse und möchte mich anmelden. || طاب يومك! لديّ عنوان جديد وأريد أن أسجّله.
+Ich buchstabiere: H, A, Doppel-S, A, N. Mit Doppel-S, nicht mit einem S. || أتهجّاه: H, A, حرفا S, A, N. بحرفَي S، لا بحرف واحد.
+Können Sie mir bitte helfen? Dieses Wort verstehe ich nicht. || هل يمكنك أن تساعديني من فضلك؟ هذه الكلمة لا أفهمها.
+Einen Moment, ich lese sie schnell. … Entschuldigung, hier ist ein Fehler. Da steht „Karin“! || لحظة، سأقرؤها بسرعة. … عفوًا، هنا خطأ. مكتوب «Karin»!
+Ja. Karim mit M wie München, nicht mit N. || نعم. Karim بحرف M كما في München، لا بحرف N.
+~~~
+
+ثم افعل الشيء نفسه **باسمك أنت** كما هو في جواز سفرك: أيّ حرف يخطئ فيه الناس؟ قل جملتك: [[Mit …, nicht mit …]] خمس مرات حتى تخرج دون تفكير.
+
+## إملاء
+
+~~~dictate
+f: Das verstehe ich nicht. Wie schreibt man Ihren Namen?
+f: Ach so! Dann ist das ein anderer Mann.
+„Einzugsdatum“. Was bedeutet das?
+f: Das ist der erste Tag in der neuen Wohnung.
+Gut, fertig!
+~~~
+
+## من الحياة الحقيقية: Easy German
+
+عنوان الفيديو «في مكتب البلدية: التسجيل، والهوية، ورخصة القيادة الدولية». فيه كلمات رسمية كثيرة، وهو أسرع من تسجيلات هذا الدرس. شاهد أول خمس دقائق فقط في المرة الأولى.
+
+~~~yt aZTbnXzTsV4 Easy German: At the Bürgeramt (Super Easy German 291)
+- **قبل المشاهدة:** اكتب ٥ كلمات تعرفها لهذا المكان ([[das Formular]] و [[der Pass]] …).
+- **أثناء المشاهدة:** ضع علامة على كلماتك حين تسمعها، واكتب ٣ أشياء يطلبها المكتب أو يعطيها.
+- **بعد المشاهدة:** شاهد مرة ثانية مع الترجمة المكتوبة، ثم قل بصوتك سؤالين محددين كنت ستسألهما أنت: [[Was bedeutet …?]] و [[Was muss ich …?]]
+~~~`,
+          deep: {
+            why: R`منهج دورات الاندماج يضع هذا كله في A1: أن تطلب من الموظف أن يساعدك في ملء استمارة، وأن تسأل حين لا تفهم، وأن تجيب عن أسئلة بسيطة عن بياناتك. واسم مكتوب خطأً في ورقة واحدة ينتقل إلى البنك والتأمين والمدرسة، فإصلاحه اليوم يوفّر عليك أسابيع.`,
+            how: R`مساعدة محددة: [[Was bedeutet …?]] و [[Was muss ich hier schreiben?]]. تصحيح: [[Mit …, nicht mit …]]. تنبيه: [[Entschuldigung, hier ist ein Fehler. Hier steht …]].`,
+            when: R`في البلدية والبنك والعيادة والمدرسة، وعلى الهاتف عند حجز أيّ موعد. و [[Hier steht …]] تصلح أيضًا للفاتورة والعقد.`,
+            mistakes: R`- إعادة الاسم بصوت أعلى: قل الحرف.
+- [[Mit doppelt S]]: قل [[mit Doppel-S]] أو [[mit zwei S]].
+- [[Was bedeutet dieser Wort?]] الكلمة محايدة: [[dieses Wort]].
+- [[Hier schreibt „Karin“.]] الورقة لا تكتب: [[Hier steht „Karin“.]]
+- التوقيع دون قراءة: قل [[Einen Moment, ich lese das schnell.]]`
+          },
+          try: R`افتح جواز سفرك على صفحة البيانات. اقرأ اسمك وتاريخ ميلادك بالألمانية، وتهجَّ الاسم كله، ثم اكتب جملة تصحيح لأكثر خطأ يقع فيه الناس في اسمك.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Korrigieren Sie den Namen.** (صحّح بجملة واحدة: [[Mit …, nicht mit …]]) الاسم الصحيح ← ما كُتب: (١) Hassan ← Hasan (٢) Karim ← Karin (٣) Fatma ← Fatima، وهنا حرف زائد (٤) Khalil ← Chalil (٥) Mona ← Nona`,
+              done: R`خمس جمل قصيرة، وفي كل منها الحرف الصحيح أولًا`,
+              sol: R`- (١) [[Mit Doppel-S, nicht mit einem S.]]
+- (٢) [[Mit M wie München, nicht mit N.]]
+- (٣) [[Ohne I: F, A, T, M, A.]]
+- (٤) [[Mit K, H am Anfang, nicht mit C, H.]]
+- (٥) [[Mit M am Anfang, nicht mit N.]]
+
+**لماذا:** [[mit]] للحرف الموجود، و [[ohne]] للحرف الزائد. وإذا كان الحرف في أول الاسم فأضف [[am Anfang]]، وفي آخره [[am Ende]].` },
+            { lvl: 'سريع', t: R`**Allgemein oder konkret?** (سؤال عام أم محدد؟) ضع علامة على الأسئلة المحددة: (١) [[Ich verstehe das nicht.]] (٢) [[Was bedeutet „ledig“?]] (٣) [[Können Sie mir helfen?]] (٤) [[Muss ich hier das Datum schreiben?]] (٥) [[Brauchen Sie auch meinen Pass?]]`,
+              done: R`ثلاثة أسئلة محددة`,
+              sol: R`**المحددة:** (٢) و (٤) و (٥).
+
+- (٢) [[Was bedeutet „ledig“?]] عن كلمة واحدة.
+- (٤) [[Muss ich hier das Datum schreiben?]] عن خانة واحدة.
+- (٥) [[Brauchen Sie auch meinen Pass?]] عن ورقة واحدة.
+
+**لماذا:** (١) و (٣) صحيحتان ومهذبتان، لكنهما بداية فقط: سيسألك الموظف بعدهما [[Welches Wort?]] كما حدث مع كريم.` },
+            { lvl: 'تطبيق', t: R`**Ordnen Sie das Gespräch.** (رتّب المحادثة) (أ) [[Einen Moment … So, jetzt ist es richtig.]] (ب) [[Entschuldigung, hier ist ein Fehler.]] (ج) [[Hier steht „1. Mai“. Ich bin aber am elften Mai geboren.]] (د) [[Wo?]] (هـ) [[Ach so, am elften! Ich korrigiere das.]] (و) [[Vielen Dank!]]`,
+              done: R`ستة أسطر: تنبيه، ثم سؤال، ثم شرح، ثم إصلاح، ثم شكر`,
+              sol: R`**الترتيب:** ب ← د ← ج ← هـ ← أ ← و
+
+- ب: [[Entschuldigung, hier ist ein Fehler.]]
+- د: [[Wo?]]
+- ج: [[Hier steht „1. Mai“. Ich bin aber am elften Mai geboren.]]
+- هـ: [[Ach so, am elften! Ich korrigiere das.]]
+- أ: [[Einen Moment … So, jetzt ist es richtig.]]
+- و: [[Vielen Dank!]]
+
+**لماذا:** التنبيه أولًا بلا تفاصيل، ثم المكان، ثم المكتوب والصحيح معًا. ولاحظ أن الموظفة أعادت المعلومة ([[am elften!]]): هذه إعادة للتأكد، مثل وصف الطريق في الوحدة السابقة.` },
+            { lvl: 'تطبيق', t: R`**Füllen Sie aus und fragen Sie.** (املأ واسأل) في الاستمارة خمس خانات: [[Familienname]] و [[Vorname]] و [[Geburtsort]] و [[Einzugsdatum]] و [[Unterschrift]]. (أ) املأها بمعلوماتك. (ب) تخيّل أنك لا تفهم خانتين منها، واكتب عن كل واحدة سؤالين مختلفين.`,
+              done: R`خمس خانات مملوءة، وأربعة أسئلة محددة`,
+              sol: R`**نموذج للاستمارة** (باسم متخيَّل):
+
+| الخانة | الجواب |
+|---|---|
+| Familienname | Hassan |
+| Vorname | Karim |
+| Geburtsort | Alexandria |
+| Einzugsdatum | 03.05. |
+| Unterschrift | Karim Hassan |
+
+**نموذج للأسئلة:**
+
+- [[Was bedeutet „Geburtsort“?]] و [[Muss ich hier die Stadt oder das Land schreiben?]]
+- [[Was bedeutet „Unterschrift“?]] و [[Wo muss ich unterschreiben, hier unten?]]
+
+**لماذا:** [[Geburtsort]] = مكان الولادة (المدينة)، و [[Unterschrift]] = التوقيع. السؤال الأول عن المعنى، والثاني يقدّم احتمالًا، فيكفي أن يجيب الموظف بكلمة واحدة.` },
+            { lvl: 'تطبيق', t: R`**Schreiben Sie eine E-Mail.** (اكتب بريدًا رسميًا) وصلتك بطاقة من البنك، واسمك عليها ناقص حرفًا، وتاريخ ميلادك غير صحيح. اكتب ٤٠ إلى ٥٠ كلمة: ماذا وصلك، وما الخطآن، وما الصحيح، وماذا تطلب.`,
+              done: R`تحية وخاتمة رسميتان، وخطآن مع الصحيح، وطلب بـ [[Können Sie …?]]`,
+              sol: R`**نموذج للإجابة:**
+
+~~~de
+Sehr geehrte Damen und Herren, heute ist meine neue Karte gekommen. Leider sind da zwei Fehler. || السادة الكرام، وصلت اليوم بطاقتي الجديدة. للأسف فيها خطآن.
+Auf der Karte steht „Sami Kalil“. Mein Name ist Sami Khalil, mit K und H. || مكتوب على البطاقة «Sami Kalil». اسمي Sami Khalil، بحرفَي K و H.
+Und ich bin am zwölften Juni geboren, nicht am zweiten. || وأنا مولود في الثاني عشر من يونيو، لا في الثاني منه.
+Können Sie mir bitte eine neue Karte schicken? Mit freundlichen Grüßen, Sami Khalil || هل يمكنكم أن ترسلوا إليّ بطاقة جديدة من فضلكم؟ مع التحية، سامي خليل
+~~~
+
+**قيّم نفسك:** هل استعملت [[steht]] لما هو مكتوب؟ هل وضعت الصحيح بجانب الخطأ؟ هل الفعل ثانيًا بعد [[Leider]] و [[Auf der Karte]]؟ هل طلبك سؤال لا أمر؟` },
+            { lvl: 'تحدي', t: R`**Sprechen Sie: Rollenspiel im Amt.** (تكلّم: لعب أدوار) مثّل موعدًا كاملًا بالدورين في دقيقتين. الشروط: الموظف يكتب اسمك خطأً، وكلمة لا تفهمها في الاستمارة، وخطأ جديد في الورقة النهائية. استعمل **اسمك الحقيقي**.`,
+              done: R`في التسجيل: تهجئة كاملة، وجملة [[mit …, nicht mit …]]، وسؤالان محددان، وتنبيه إلى خطأ قبل الخروج`,
+              sol: R`**هيكل تتكلم منه:**
+
+1. [[Wie ist Ihr Name, bitte?]] ← [[… Ich buchstabiere: …]]
+2. [[Also …?]] ← [[Nein, mit …, nicht mit …]]
+3. [[Füllen Sie bitte dieses Formular aus.]] ← [[Können Sie mir bitte helfen? Was bedeutet …?]]
+4. [[Das ist …]] ← [[Ach so! Und was muss ich hier schreiben?]]
+5. [[Hier ist Ihre Meldebescheinigung.]] ← [[Einen Moment, … Entschuldigung, hier ist ein Fehler. Hier steht …]]
+6. [[Ich korrigiere das sofort.]] ← [[Vielen Dank!]]
+
+**قيّم نفسك:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل تهجّيت اسمك دون توقف؟ | |
+| هل قلت الحرف الصحيح قبل الخطأ؟ | |
+| هل كانت أسئلتك محددة؟ | |
+| هل بقي صوتك هادئًا عند الخطأ الثاني؟ | |` },
+          ],
+          ref: [
+            { t: "Rahmencurriculum für Integrationskurse: A 4.2 (ص ٣٥) و 1.3.1 و 1.3.2 (ص ٧٧): أن تسأل، وتطلب المساعدة في ملء استمارة (A1)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Goethe-Zertifikat A1: Verständnissicherung (ص ٦٨): التهجئة وطلب الشرح", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Wikipedia: Buchstabiertafel (DIN 5009)", url: "https://de.wikipedia.org/wiki/Buchstabiertafel" },
+          ],
+        },
+        {
           cmd: "Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2",
           title: "تدريب على الامتحان: رسالة رسمية، ورسائل الدوائر الحكومية، وبطاقات الخدمات، ويوم الامتحان",
           pre: ["dea1/Prüfung: Schreiben Teil 2, Hören Teil 3, Sprechen Teil 2", "dea1/Wie sagt man das auf Deutsch?"],

@@ -972,6 +972,8 @@ oje | - | يا إلهي! (أسف لخبر سيئ)
 Oje | - | يا إلهي! (أسف لخبر سيئ)
 herum | - | falsch herum = مقلوب، في الاتجاه المعاكس
 gesucht | suchen | بحث عن (hat gesucht)
+Doppel | - | مكرّر مرتين: Doppel-S = حرفا S متتاليان
+Staatsangehörigkeit | die Staatsangehörigkeit | الجنسية
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){
@@ -989,7 +991,7 @@ const DE_NUM = (() => {
 })();
 const DE_ORD = {erste: 1, dritte: 3, sechste: 6, siebte: 7, achte: 8};
 /* names in the course: a person, or a place (city, country, street); «Frau Klein»: after a title a word is a name, not «klein» */
-const DE_PEOPLE = new Set('Yara Karim Mona Ali Omar Lea Hassan Weber Sara Jonas Lina Khalil Paul Becker Mia Nora Berger Wagner Adam Nadia Anna Lisa Fatma Sami Tarek Yusuf Krüger Said Adel Tim Eva Maria Thomas Sandra Max Jan Petra Schmidt Schulz Busch Wolf Lang Klein Amira Salah Salma Hana Julia Lena Leon Tom Emma Ben Laura Felix Sophie Mustafa Layla Noor Nour Amir Saad Badawi Haddad Özdemir Yilmaz Bello Jens Krug Mansour Nasser Braun Ahmed Dina Hanna Nina Samir Schneider Huber Mimi Lilli Amina Amr Beck Dana Farouk Fawzi Hilde Ibrahim Lola Mahmoud Mariam Mostafa Nabil Peter Rami Rana Roth Saleh Susi Yassin'.split(' '));
+const DE_PEOPLE = new Set('Hasan Karin Adl Hammad Kalil Yara Karim Mona Ali Omar Lea Hassan Weber Sara Jonas Lina Khalil Paul Becker Mia Nora Berger Wagner Adam Nadia Anna Lisa Fatma Sami Tarek Yusuf Krüger Said Adel Tim Eva Maria Thomas Sandra Max Jan Petra Schmidt Schulz Busch Wolf Lang Klein Amira Salah Salma Hana Julia Lena Leon Tom Emma Ben Laura Felix Sophie Mustafa Layla Noor Nour Amir Saad Badawi Haddad Özdemir Yilmaz Bello Jens Krug Mansour Nasser Braun Ahmed Dina Hanna Nina Samir Schneider Huber Mimi Lilli Amina Amr Beck Dana Farouk Fawzi Hilde Ibrahim Lola Mahmoud Mariam Mostafa Nabil Peter Rami Rana Roth Saleh Susi Yassin'.split(' '));
 const DE_PLACES = new Set('Berlin Bonn Hamburg Köln München Wien Kairo Alexandria Spanien Türkei Schweiz Österreich Syrien Irak Sudan Marokko England Frankreich Italien Europa Frankfurt Bremen Hannover Koblenz Lübeck Mannheim Dresden Leipzig Stuttgart Potsdam Salzburg Innsbruck Graz Zürich Mallorca Rhein Elbe Ostsee Aachen Nürnberg Assiut Assuan Luxor Paris Freiburg Hurghada Mainz Mansoura Offenbach Rostock Tunesien Unna'.split(' '));
 const DE_TITLES = new Set(['Frau', 'Herr', 'Herrn', 'Familie', 'Dr', 'Doktor']);
 function deBig(w){ // 0–9999 written as one word; null if it is not one
