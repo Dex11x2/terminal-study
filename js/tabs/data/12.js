@@ -745,22 +745,22 @@ Postgres بيحمي الـ triggers: لازم تمسحهم الأول ([[DROP TR
           title: R`العمود اتغيّر قدامك، والـ trigger اللي مستنيه مشتغلش: UPDATE OF بيبص على الـ SET بس`,
           pre: ["data/CREATE TRIGGER"],
           learn: R`تعرف [[AFTER UPDATE OF col]] بيشتغل إمتى بالظبط، وتكتب شرط «أول مرة العمود ده يتملي» اللي بيشتغل مهما كان مين اللي ملاه.`,
-          out: R`نفس الـ UPDATE: بـ [[update of finished_at]] صفر إشعارات، وبـ [[when (old ... and new ...)]] إشعار واحد، ومبيتكررش مع أي تعديل بعده.`,
-          desc: R`منصة اختبارات معمل: العضو بيبعت إجاباته، و trigger أول ([[BEFORE]]) بيحسب الدرجة ويحط [[finished_at]]، و trigger تاني ([[AFTER UPDATE OF finished_at]]) بيبعت إشعار للمدرب. الدرجة بتتحسب، و [[finished_at]] بيتملي، والإشعار **عمره ما جه**، ومفيش أي error.
+          out: R`نفس الـ UPDATE: بـ [[update of done_at]] صفر إشعارات، وبـ [[when (old ... and new ...)]] إشعار واحد، ومبيتكررش مع أي تعديل بعده.`,
+          desc: R`لعبة إملاء معمل: الطالب بيبعت إجاباته، و trigger أول ([[BEFORE]]) بيحسب الدرجة ويحط [[done_at]]، و trigger تاني ([[AFTER UPDATE OF done_at]]) بيبعت إشعار للمدرّس. الدرجة بتتحسب، و [[done_at]] بيتملي، والإشعار **عمره ما جه**، ومفيش أي error.
 
 السبب في كلمة واحدة: [[OF]] بيبص على الأعمدة المكتوبة في الـ [[SET]] بتاع الأمر، مش على اللي اتغير فعلًا.`,
-          example: R`create trigger t2_notify after update of finished_at on quiz_attempts
-  for each row execute function notify_coach();
+          example: R`create or replace trigger t2_notify after update of done_at on spelling_rounds
+  for each row execute function notify_teacher();
 select tgname, pg_get_triggerdef(oid) from pg_trigger where not tgisinternal order by tgname;
-drop trigger t2_notify on quiz_attempts;
-create trigger t2_notify after update on quiz_attempts
-  for each row when (old.finished_at is null and new.finished_at is not null)
-  execute function notify_coach();`,
-          try: R`شغّل [[setup.sql]] من الشرح، وبعده [[update quiz_attempts set finished_at = finished_at where member = 'sara']]. القيمة مبتتغيرش خالص. الإشعار هييجي ولا لأ؟ وليه؟`,
+drop trigger t2_notify on spelling_rounds;
+create trigger t2_notify after update on spelling_rounds
+  for each row when (old.done_at is null and new.done_at is not null)
+  execute function notify_teacher();`,
+          try: R`شغّل [[setup.sql]] من الشرح، وبعده [[update spelling_rounds set done_at = done_at where student = 'sara']]. القيمة مبتتغيرش خالص. الإشعار هييجي ولا لأ؟ وليه؟`,
           flag: "script",
           deep: {
-            why: R`ده باج صامت: كل trigger لوحده شغال لو جرّبته بإيدك. اللي بيكتب التاني بيختبره بـ [[update ... set finished_at = now()]] فيلاقيه تمام، وفي التطبيق مفيش حد بيكتب [[finished_at]] بإيده أصلًا.`,
-            how: R`وقت تنفيذ الـ UPDATE، Postgres بيعمل قايمة بالأعمدة اللي مكتوبة بعد [[SET]]، ويختار الـ triggers اللي تخص الأمر ده بناءً على القايمة. وبعدها يشغّل الـ [[BEFORE]]، وهي بتعدّل الصف ([[new.finished_at := now()]]). القايمة مبتتحدّثش.
+            why: R`ده باج صامت: كل trigger لوحده شغال لو جرّبته بإيدك. اللي بيكتب التاني بيختبره بـ [[update ... set done_at = now()]] فيلاقيه تمام، وفي التطبيق مفيش حد بيكتب [[done_at]] بإيده أصلًا.`,
+            how: R`وقت تنفيذ الـ UPDATE، Postgres بيعمل قايمة بالأعمدة اللي مكتوبة بعد [[SET]]، ويختار الـ triggers اللي تخص الأمر ده بناءً على القايمة. وبعدها يشغّل الـ [[BEFORE]]، وهي بتعدّل الصف ([[new.done_at := now()]]). القايمة مبتتحدّثش.
 
 أما [[WHEN (...)]] فبتتحسب على الصف نفسه: [[OLD]] قبل التعديل، و [[NEW]] بعد ما كل الـ [[BEFORE]] خلصت. فهي بتشوف اللي حصل فعلًا، أيًا كان مين عمله.`,
             when: R`أي عمود بيتحسب في الداتابيز (درجة، إجمالي، حالة، تاريخ انتهاء) وفيه حاجة مستنياه. و [[UPDATE OF]] تفضل مناسبة كتحسين سرعة لما العمود بيتكتب من التطبيق بس، ومعاها [[WHEN]] للشرط.`,
@@ -768,36 +768,42 @@ create trigger t2_notify after update on quiz_attempts
           },
           teach: R`## المعمل
 
-[[docker run -d --rm --name pg-lab -e POSTGRES_PASSWORD=lab postgres:18]]، وبعدها [[docker exec -i pg-lab psql -U postgres < setup.sql]]:
+~~~bash
+docker run -d --rm --name pg-lab -e POSTGRES_PASSWORD=lab postgres:18
+until docker exec pg-lab pg_isready -q -h 127.0.0.1; do sleep 1; done
+docker exec -i pg-lab psql -U postgres < setup.sql
+~~~
+
+السطر التاني بيستنى القاعدة تقوم. وكل ملف [[.sql]] بعد كده بيتشغّل زي السطر التالت، والأوامر القصيرة من [[docker exec -it pg-lab psql -U postgres]]. PowerShell مفيهوش [[<]]: [[Get-Content setup.sql | docker exec -i pg-lab psql -U postgres]]. وفي الآخر [[docker stop pg-lab]] بيمسح المعمل كله.
 
 ~~~sql setup.sql
-create table quiz_attempts (
+create table spelling_rounds (
   id int generated always as identity primary key,
-  member text not null, answers jsonb not null default '{}',
-  score int, finished_at timestamptz
+  student text not null, picks jsonb not null default '{}',
+  score int, done_at timestamptz
 );
-create table notifications (id int generated always as identity primary key, body text);
+create table notices (id int generated always as identity primary key, body text);
 
--- 1) before: grade the attempt when all three answers are there
+-- 1) before: grade the round when all three picks are there
 create function grade() returns trigger language plpgsql as $$
 begin
-  if (select count(*) from jsonb_object_keys(new.answers)) = 3 and new.finished_at is null then
-    new.score := (new.answers->>'q1' = 'a')::int + (new.answers->>'q2' = 'c')::int + (new.answers->>'q3' = 'b')::int;
-    new.finished_at := now();
+  if (select count(*) from jsonb_object_keys(new.picks)) = 3 and new.done_at is null then
+    new.score := (new.picks->>'q1' = 'a')::int + (new.picks->>'q2' = 'c')::int + (new.picks->>'q3' = 'b')::int;
+    new.done_at := now();
   end if;
   return new;
 end $$;
-create trigger t1_grade before update on quiz_attempts for each row execute function grade();
+create trigger t1_grade before update on spelling_rounds for each row execute function grade();
 
--- 2) after: tell the coach
-create function notify_coach() returns trigger language plpgsql as $$
+-- 2) after: tell the teacher
+create function notify_teacher() returns trigger language plpgsql as $$
 begin
-  insert into notifications (body) values (new.member || ' finished: ' || new.score || '/3');
+  insert into notices (body) values (new.student || ' finished: ' || new.score || '/3');
   return null;
 end $$;
-create trigger t2_notify after update of finished_at on quiz_attempts for each row execute function notify_coach();
+create trigger t2_notify after update of done_at on spelling_rounds for each row execute function notify_teacher();
 
-insert into quiz_attempts (member) values ('sara');
+insert into spelling_rounds (student) values ('sara');
 ~~~
 
 [[(... = 'a')::int]] بيحوّل [[true]] لـ ١ و [[false]] لـ ٠، فالجمع = عدد الإجابات الصح.
@@ -807,23 +813,23 @@ insert into quiz_attempts (member) values ('sara');
 ## العَرَض
 
 ~~~sql
-update quiz_attempts set answers = '{"q1":"a","q2":"c","q3":"d"}' where member = 'sara';
-select member, score, finished_at is not null as finished from quiz_attempts;
-select count(*) from notifications;
+update spelling_rounds set picks = '{"q1":"a","q2":"c","q3":"d"}' where student = 'sara';
+select student, score, done_at is not null as finished from spelling_rounds;
+select count(*) from notices;
 ~~~
 
 ~~~text الناتج
 UPDATE 1
- member | score | finished 
---------+-------+----------
- sara   |     2 | t
+ student | score | finished 
+---------+-------+----------
+ sara    |     2 | t
 
  count 
 -------
      0
 ~~~
 
-الدرجة اتحسبت، و [[finished_at]] اتملى، والإشعارات صفر.
+الدرجة اتحسبت، و [[done_at]] اتملى، والإشعارات صفر.
 
 ---
 
@@ -838,19 +844,19 @@ select tgname, pg_get_triggerdef(oid) from pg_trigger where not tgisinternal ord
 ~~~
 
 ~~~text الناتج (مقسوم على سطور)
-t1_grade  | CREATE TRIGGER t1_grade BEFORE UPDATE ON public.quiz_attempts
+t1_grade  | CREATE TRIGGER t1_grade BEFORE UPDATE ON public.spelling_rounds
             FOR EACH ROW EXECUTE FUNCTION grade()
-t2_notify | CREATE TRIGGER t2_notify AFTER UPDATE OF finished_at ON public.quiz_attempts
-            FOR EACH ROW EXECUTE FUNCTION notify_coach()
+t2_notify | CREATE TRIGGER t2_notify AFTER UPDATE OF done_at ON public.spelling_rounds
+            FOR EACH ROW EXECUTE FUNCTION notify_teacher()
 ~~~
 
-موجود، ومكتوب عليه [[UPDATE OF finished_at]].
+موجود، ومكتوب عليه [[UPDATE OF done_at]].
 
-٣. **جرّب الشرط ده لوحده:** أمر فيه [[finished_at]] بعد [[SET]]، ومبيغيّرش قيمتها:
+٣. **جرّب الشرط ده لوحده:** أمر فيه [[done_at]] بعد [[SET]]، ومبيغيّرش قيمتها:
 
 ~~~sql
-update quiz_attempts set finished_at = finished_at where member = 'sara';
-select * from notifications;
+update spelling_rounds set done_at = done_at where student = 'sara';
+select * from notices;
 ~~~
 
 ~~~text الناتج
@@ -860,7 +866,7 @@ UPDATE 1
   1 | sara finished: 2/3
 ~~~
 
-الإشعار جه من تعديل **مغيّرش حاجة**، ومجاش من التعديل اللي ملا العمود. دي التجربة اللي بتقفل الموضوع: الـ trigger بيبص على كلمة [[finished_at]] في الأمر، مش على العمود.
+الإشعار جه من تعديل **مغيّرش حاجة**، ومجاش من التعديل اللي ملا العمود. دي التجربة اللي بتقفل الموضوع: الـ trigger بيبص على كلمة [[done_at]] في الأمر، مش على العمود.
 
 ووثائق Postgres بتقولها صريح: الـ trigger بـ [[UPDATE OF]] بيشتغل لما عمود من القايمة يكون مذكور كهدف في الـ [[SET]]، وتغيير العمود من [[BEFORE UPDATE]] trigger مش محسوب. الاستثناء الوحيد: generated column بيعتمد على عمود مذكور. جربناها على [[d int generated always as (a*2) stored]]، و [[update g set a = 5]] شغّل [[after update of d]].
 
@@ -869,36 +875,36 @@ UPDATE 1
 ## الحل
 
 ~~~sql fix.sql
-drop trigger t2_notify on quiz_attempts;
-create trigger t2_notify after update on quiz_attempts
-  for each row when (old.finished_at is null and new.finished_at is not null)
-  execute function notify_coach();
+drop trigger t2_notify on spelling_rounds;
+create trigger t2_notify after update on spelling_rounds
+  for each row when (old.done_at is null and new.done_at is not null)
+  execute function notify_teacher();
 ~~~
 
 الشرط بيقول المعنى بالظبط: «كان لسه مخلصش، ودلوقتي خلص».
 
 ~~~sql test.sql
-truncate notifications;
-insert into quiz_attempts (member) values ('omar');
-update quiz_attempts set answers = '{"q1":"a"}' where member = 'omar';
-select count(*) as after_one_answer from notifications;
-update quiz_attempts set answers = '{"q1":"a","q2":"c","q3":"b"}' where member = 'omar';
-update quiz_attempts set answers = '{"q1":"a","q2":"c","q3":"b"}' where member = 'omar';
-update quiz_attempts set member = 'omar ali' where member = 'omar';
-select body from notifications;
+truncate notices;
+insert into spelling_rounds (student) values ('omar');
+update spelling_rounds set picks = '{"q1":"a"}' where student = 'omar';
+select count(*) as after_one_pick from notices;
+update spelling_rounds set picks = '{"q1":"a","q2":"c","q3":"b"}' where student = 'omar';
+update spelling_rounds set picks = '{"q1":"a","q2":"c","q3":"b"}' where student = 'omar';
+update spelling_rounds set student = 'omar ali' where student = 'omar';
+select body from notices;
 ~~~
 
 ~~~text الناتج
- after_one_answer 
-------------------
-                0
+ after_one_pick 
+----------------
+              0
 
         body        
 --------------------
  omar finished: 3/3
 ~~~
 
-تلات تعديلات بعد ما خلص، وإشعار **واحد**. الاختبار بيثبت التلاتة: مبيجيش بدري، وبييجي لما يخلص، ومبيتكررش.
+التعديل اللي خلّص الجولة، وبعده تعديلين كمان، وإشعار **واحد**. الاختبار بيثبت التلاتة: مبيجيش بدري، وبييجي لما يخلص، ومبيتكررش.
 
 ---
 
@@ -907,19 +913,19 @@ select body from notifications;
 | البديل | ليه لأ |
 |---|---|
 | [[after update]] من غير [[of]] ولا [[when]] | إشعار مع كل تعديل، حتى تغيير الاسم |
-| [[after update of answers]] | شغال النهارده. ولو بكرة حاجة تانية خلّصت المحاولة (وقت الاختبار انتهى) الباج يرجع |
-| التطبيق يكتب [[finished_at]] بنفسه | العميل بقى هو اللي بيقول «أنا خلصت»، وده اللي الـ trigger كان مانعه |
+| [[after update of picks]] | شغال النهارده. ولو بكرة حاجة تانية خلّصت الجولة (وقت الجولة انتهى) الباج يرجع |
+| التطبيق يكتب [[done_at]] بنفسه | العميل بقى هو اللي بيقول «أنا خلصت»، وده اللي الـ trigger كان مانعه |
 | نبعت الإشعار من جوه [[grade()]] | الـ [[BEFORE]] ممكن يشتغل والصف بعدها ميتكتبش (trigger تاني رجّع [[null]])، والدالة بقت بتعمل حاجتين |
 
 ---
 
 ## فخ جنبه: [[WHEN]] مع INSERT
 
-~~~text create trigger bad after insert or update ... when (old.finished_at is null)
+~~~text create trigger bad after insert or update ... when (old.done_at is null)
 ERROR:  INSERT trigger's WHEN condition cannot reference OLD values
 ~~~
 
-في الـ INSERT مفيش [[OLD]]. لو محاولة ممكن تتضاف وهي خلصانة (استيراد من ملف مثلًا)، اعمل trigger تاني [[after insert]] بشرط [[new.finished_at is not null]]. جربنا نضيف صف جاهز بـ [[finished_at]]، والإشعار مجاش: الـ trigger بتاعنا [[update]] بس، وهو ده المكتوب.
+في الـ INSERT مفيش [[OLD]]. لو جولة ممكن تتضاف وهي خلصانة (استيراد من ملف مثلًا)، اعمل trigger تاني [[after insert]] بشرط [[new.done_at is not null]]. جربنا نضيف صف جاهز بـ [[done_at]]، والإشعار مجاش: الـ trigger بتاعنا [[update]] بس، وهو ده المكتوب.
 
 ---
 
@@ -932,7 +938,7 @@ ERROR:  INSERT trigger's WHEN condition cannot reference OLD values
 | لما يتملي **أول مرة** | [[when (old.col is null and new.col is not null)]] |
 | تتأكد إيه المتركّب فعلًا | [[pg_get_triggerdef(oid)]] |`,
           lines: [
-            R`الشكل الغلط: [[of finished_at]] = «لو الأمر كاتب [[finished_at]] بعد [[SET]]».`,
+            R`الشكل الغلط: [[of done_at]] = «لو الأمر كاتب [[done_at]] بعد [[SET]]». و [[or replace]] عشان [[setup.sql]] عامل نفس الـ trigger قبل كده.`,
             R`لكل صف اتعدّل، نادي دالة الإشعار.`,
             R`كل الـ triggers المتركّبة ونصها الحقيقي. [[not tgisinternal]] بيشيل اللي Postgres عاملها للـ foreign keys.`,
             R`امسح القديم الأول: [[alter trigger]] مبيغيّرش الشرط. (أو [[create or replace trigger]] في أمر واحد، من Postgres 14.)`,
@@ -940,31 +946,31 @@ ERROR:  INSERT trigger's WHEN condition cannot reference OLD values
             R`الفلتر الحقيقي: قبل التعديل فاضي، وبعده مليان. لو مش متحقق، الدالة مبتتنادش أصلًا.`,
             R`نفس الدالة القديمة، ومحتاجتش أي تعديل.`,
           ],
-          sol: R`الإشعار **هييجي**، مع إن القيمة هي هي. [[SET finished_at = ...]] كفاية عشان [[UPDATE OF]] تشتغل، وهي مبتقارنش قبل وبعد. وده الوش التاني من نفس الفخ: ممكن متشتغلش لما العمود يتغير، وممكن تشتغل وهو متغيرش.
+          sol: R`الإشعار **هييجي**، مع إن القيمة هي هي (هتلاقي صف جديد في [[notices]] والـ [[body]] فيه فاضي، لأن سارة لسه مالهاش درجة). [[SET done_at = ...]] كفاية عشان [[UPDATE OF]] تشتغل، وهي مبتقارنش قبل وبعد. وده الوش التاني من نفس الفخ: ممكن متشتغلش لما العمود يتغير، وممكن تشتغل وهو متغيرش.
 
 اتشغّل كله على [[postgres:18]].`,
           check: {
             lang: "sql",
-            setup: R`CREATE TABLE attempts (member text, answers int DEFAULT 0, finished_at timestamptz);
+            setup: R`CREATE TABLE rounds (student text, picks int DEFAULT 0, done_at timestamptz);
 CREATE TABLE notes (body text);
-CREATE FUNCTION finish() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.answers = 3 AND NEW.finished_at IS NULL THEN NEW.finished_at := now(); END IF; RETURN NEW; END $$;
-CREATE TRIGGER a1 BEFORE UPDATE ON attempts FOR EACH ROW EXECUTE FUNCTION finish();
-CREATE FUNCTION tell() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO notes VALUES (NEW.member || ' finished'); RETURN NULL; END $$;
-INSERT INTO attempts (member) VALUES ('sara'), ('omar');`,
+CREATE FUNCTION finish() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.picks = 3 AND NEW.done_at IS NULL THEN NEW.done_at := now(); END IF; RETURN NEW; END $$;
+CREATE TRIGGER a1 BEFORE UPDATE ON rounds FOR EACH ROW EXECUTE FUNCTION finish();
+CREATE FUNCTION tell() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO notes VALUES (NEW.student || ' finished'); RETURN NULL; END $$;
+INSERT INTO rounds (student) VALUES ('sara'), ('omar');`,
             starter: R`-- عدّل سطر الـ trigger بس. المطلوب إشعار واحد لسارة
-CREATE TRIGGER a2 AFTER UPDATE OF finished_at ON attempts FOR EACH ROW EXECUTE FUNCTION tell();
+CREATE TRIGGER a2 AFTER UPDATE OF done_at ON rounds FOR EACH ROW EXECUTE FUNCTION tell();
 
-UPDATE attempts SET answers = 1;
-UPDATE attempts SET answers = 3 WHERE member = 'sara';
-UPDATE attempts SET answers = 3 WHERE member = 'sara';
+UPDATE rounds SET picks = 1;
+UPDATE rounds SET picks = 3 WHERE student = 'sara';
+UPDATE rounds SET picks = 3 WHERE student = 'sara';
 SELECT body FROM notes;`,
             expect: [["sara finished"]],
-            solution: R`CREATE TRIGGER a2 AFTER UPDATE ON attempts FOR EACH ROW
-  WHEN (OLD.finished_at IS NULL AND NEW.finished_at IS NOT NULL) EXECUTE FUNCTION tell();
+            solution: R`CREATE TRIGGER a2 AFTER UPDATE ON rounds FOR EACH ROW
+  WHEN (OLD.done_at IS NULL AND NEW.done_at IS NOT NULL) EXECUTE FUNCTION tell();
 
-UPDATE attempts SET answers = 1;
-UPDATE attempts SET answers = 3 WHERE member = 'sara';
-UPDATE attempts SET answers = 3 WHERE member = 'sara';
+UPDATE rounds SET picks = 1;
+UPDATE rounds SET picks = 3 WHERE student = 'sara';
+UPDATE rounds SET picks = 3 WHERE student = 'sara';
 SELECT body FROM notes;`
           },
           practice: [

@@ -3086,10 +3086,10 @@ const input = fs.createReadStream("feed.jsonl.gz").pipe(createGunzip());
 let count = 0;
 for await (const line of createInterface({ input, crlfDelay: Infinity })) count++;
 console.log(count);`,
-          try: R`قبل ما تفتح أي [[.gz]]: [[gzip -l file.gz]] يقولك حجمه بعد الفك، و [[zcat file.gz | head -1]] يوريك أول سطر. (لو الملف أكبر من 4 جيجا بعد الفك، الرقم في نسخ gzip القديمة بيطلع غلط.)`,
+          try: R`قبل ما تفتح أي [[.gz]]: [[gzip -l file.gz]] يقولك حجمه بعد الفك، و [[zcat file.gz | head -1]] يوريك أول سطر. (من Git Bash أو Linux. صور Alpine فيها gzip مختصر مفيهوش [[-l]]. ولو الملف أكبر من 4 جيجا بعد الفك، الرقم في نسخ gzip القديمة بيطلع غلط.)`,
           flag: "script",
           deep: {
-            why: R`ملفات البيانات الكبيرة بتتوزّع مضغوطة، والنص بيتضغط 10 لـ 50 مرة. فحجم الملف اللي نزّلته مبيقولش حاجة عن اللي هيحصل للذاكرة.`,
+            why: R`ملفات البيانات الكبيرة بتتوزّع مضغوطة، والنسبة بتفرق جدًا: قسنا ملفات كود وتوثيق وطلعت حوالي 3 مرات، ولوج سيرفر متولّد 9 مرات، وملف الدرس (وصفه متكرر) 50 مرة. فحجم الملف اللي نزّلته مبيقولش حاجة عن اللي هيحصل للذاكرة.`,
             how: R`[[createReadStream]] بيقرا حتة، و [[createGunzip]] بيفكّها، و [[readline]] بيقصّها سطور. الحتة بتترمي قبل ما اللي بعدها تيجي، فالذاكرة ثابتة مهما كبر الملف.
 
 و JSONL معمولة للحكاية دي: كل سطر JSON كامل لوحده. ملف JSON واحد كبير (array) مينفعش معاه كده من غير مكتبة.`,
@@ -3118,6 +3118,8 @@ function* lines() {
 await pipeline(Readable.from(lines()), createGzip({ level: 6 }), fs.createWriteStream("feed.jsonl.gz"));
 ~~~
 
+شغّله بـ [[node make.mjs]] (وبعدين هنعمل ملف أكبر بـ [[node make.mjs 750000]]).
+
 ~~~text أول سطر
 {"id":0,"near":[{"id":1,"name":"قلم 1"},{"id":2,"name":"شنطة 2"},{"id":3,"name":"مسطرة 3"}],"name":"دفتر 0","price":500,…}
 ~~~
@@ -3140,7 +3142,7 @@ console.log(text.split("\n").length);
 console.log(Math.round(process.resourceUsage().maxRSS / 1024), "ميجا");
 ~~~
 
-على 500 ألف سطر بتشتغل، وبتاخد **2307 ميجا**. على 750 ألف (الملف المضغوط 21 ميجا بس):
+على 500 ألف سطر بتشتغل، وبتاخد **2307 ميجا**. على 750 ألف ([[node make.mjs 750000]]، والملف المضغوط 21 ميجا بس):
 
 ~~~text
 Error: Cannot create a string longer than 0x1fffffe8 characters
@@ -3236,7 +3238,7 @@ last  (parse لـ 3 بس)              5.3   5.3   12.0
 
 **ولا حاجة.** الوقت كله في فك الضغط وتقطيع السطور، و [[JSON.parse]] مش باين جنبهم. يعني كتبنا regex حسّاس لترتيب المفاتيح، واتحمّلنا خطر النتيجة الغلط، ومكسبناش ثانية.
 
-**فاستخدم [[all]].** الفلتر يستاهل لو السطر نفسه كبير جدًا، أو الـ parse بيطلّع آلاف الـ objects في السطر. قيس الأول بـ [[count]]: ده أحسن رقم ممكن توصله. لو [[all]] قريب منه، مفيش حاجة تتسرّع.`,
+**فاستخدم [[all]].** الفلتر يستاهل لو السطر نفسه كبير جدًا، أو الـ parse بيطلّع آلاف الـ objects في السطر. قيس الأول بـ [[count]]: ده تقريبًا أحسن رقم ممكن توصله. لو [[all]] قريب منه، مفيش حاجة تتسرّع. (عندنا [[all]] طلع حتى أسرع سِنّة من [[count]]، واتكرر لما أعدنا القياس. السبب مقسناهوش، بس المعنى واحد: وقت الـ parse أصغر من فرق القياس.)`,
           lines: [
             R`قراية الملف حتة حتة.`,
             R`بيقطّع أي stream لسطور، حتى لو السطر مقسوم بين حتتين.`,
@@ -4156,7 +4158,8 @@ C:/work/site/index.html true
 
 ~~~js serve-fixed.js (الدالة بس)
 export function find(root, url) {
-  const name = decodeURIComponent(url.split("?")[0]);
+  let name;
+  try { name = decodeURIComponent(url.split("?")[0]); } catch { return { status: 400 }; }
   const base = path.resolve(root);
   const file = path.join(base, name === "/" ? "index.html" : name);
   const inside = path.relative(base, file);
@@ -4169,6 +4172,9 @@ export function find(root, url) {
 - **[[path.resolve(root)]]** بيحوّل أي شكل لمسار كامل نضيف بشكل النظام. من هنا الطرفين بنفس اللغة.
 - **[[path.relative(base, file)]]** بيجاوب: «إزاي أوصل من الفولدر للملف؟». لو لازم أطلع لفوق الأول، الإجابة بتبدأ بـ [[..]]. و [[public-old]] من [[public]] هي [[../public-old]]، فاتقفلت.
 - **[[isAbsolute]]** لويندوز: مفيش طريق نسبي من [[C:]] لـ [[D:]]، فبيرجّع المسار كامل.
+- **[[try]] حوالين [[decodeURIComponent]]:** عنوان بايظ زي [[/%zz]] بيخلّيها ترمي [[URIError: URI malformed]]، وفي السيرفر القديم الطلب الواحد ده كان بيوقّع البرنامج كله. جرّبناها.
+
+ملحوظة: ملف اسمه نفسه بيبدأ بنقطتين (زي [[..notes.css]]) هيترفض برضه. نادر، ولو عندك واحد، الشرط الأدق [[inside === ".." || inside.startsWith(".." + path.sep)]].
 
 **اللي اترفض:**
 
@@ -4223,21 +4229,23 @@ for (const [shape, root] of Object.entries(ROOTS)) {
 }
 ~~~
 
-~~~text node --test find.test.js      (نفس الناتج على النظامين)
-not ok 1 - نسبي
-not ok 2 - نسبي بـ ./
-not ok 3 - كامل
-not ok 4 - كامل بـ /
-ok 5 - بـ / في الآخر
+~~~text node --test find.test.js      (أول خمس سطور، من غير الوقت)
+✖ نسبي
+✖ نسبي بـ ./
+✖ كامل
+✖ كامل بـ /
+✔ بـ / في الآخر
 ~~~
 
 ~~~text IMPL=./serve-fixed.js node --test find.test.js
-ok 1 - نسبي
-ok 2 - نسبي بـ ./
-ok 3 - كامل
-ok 4 - كامل بـ /
-ok 5 - بـ / في الآخر
+✔ نسبي
+✔ نسبي بـ ./
+✔ كامل
+✔ كامل بـ /
+✔ بـ / في الآخر
 ~~~
+
+نفس العلامات على ويندوز و Linux. السطر التاني شكل Bash. في PowerShell: [[$env:IMPL = "./serve-fixed.js"; node --test find.test.js]]، وبعدها [[Remove-Item Env:IMPL]] عشان ترجع للقديم.
 
 الوحيد اللي عدّى في القديم هو اللي آخره [[/]]: الشرطة دي بالصدفة قفلت [[public-old]].
 

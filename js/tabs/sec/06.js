@@ -86,23 +86,19 @@ show "short, spaced"   APP_ENV=staging PAY_SECRET=" $P" JWT_SECRET=short
         { lvl: 'صغير', t: R`[[denies()]]: الحارس بيقول لأ لما ميعرفش؟`, what: R`دالة واحدة تدّيها أي فحص ([[canX]] أو [[isValid]]) وكام حالة «مقدرش يتأكد فيها» (بيانات ناقصة، خدمة واقعة، رد غريب)، وترجّع الحالات اللي عدّت. جرّبها على ٣ حراس فيهم باجات، وعلى نسخهم المتصلّحة.`, done: R`النسخ القديمة التلاتة وقعت وكل حالة عدّت مكتوبة باسمها، والجديدة عدّت، واختبار الحالة السليمة أخضر.`, sol: R`## شكله
 
 ~~~text node --test
+✖ couponOld
 ✔ coupon
+✖ underLimitOld
+✔ underLimit
+✖ notBannedOld
 ✔ notBanned
 ✔ the good case still passes
-✔ underLimit
-✖ couponOld
-✖ notBannedOld
-✖ underLimitOld
 ~~~
 
-~~~text واللي عدّى من النسخ القديمة
-'no list -> undefined',
-'list is a string -> true',
-'no code -> true'
-'unknown user -> true',
-'no user -> true'
-'service is down -> true',
-'answer without the field -> true'
+~~~text واللي عدّى من النسخ القديمة (سطور actual في رسايل الفشل التلاتة)
+actual: [ 'no list -> undefined', 'list is a string -> true', 'no code -> true' ],
+actual: [ 'unknown user -> true', 'no user -> true' ],
+actual: [ 'service is down -> true', 'answer without the field -> true' ],
 ~~~
 
 ## الكود
@@ -271,7 +267,7 @@ sed -i 's/member: { read: "own" }/member: { read: "own", edit: "all" }/' can.mjs
 node matrix.mjs; echo "exit $?"
 echo "== the last line says yes"
 cp good.txt can.mjs
-sed -i '$!b' can.mjs; sed -i 's/^  return false;$/  return true;/' can.mjs
+sed -i 's/^  return false;$/  return true;/' can.mjs
 node matrix.mjs; echo "exit $?"
 cp good.txt can.mjs; rm good.txt
 ~~~
@@ -546,8 +542,10 @@ export function makeServer({ config, db, log = console.log }) {
   async function reconcile() {
     let fixed = 0;
     for (const { pay_id } of db.prepare("select pay_id from orders where status = 'pending'").all()) {
-      const out = settle(db, await ask($__bt/payments/$__{pay_id}$__bt));
-      if (out.result === "completed") fixed += 1;
+      try {   // one payment the gateway does not know must not stop the ones after it
+        const out = settle(db, await ask($__bt/payments/$__{pay_id}$__bt));
+        if (out.result === "completed") fixed += 1;
+      } catch (err) { log($__bt[reconcile] $__{pay_id}: $__{err.message}$__bt); }
     }
     log($__bt[reconcile] $__{fixed} completed$__bt);
     return fixed;
@@ -715,7 +713,7 @@ test("the shop refuses to start on a wrong name or an empty secret", () => {
 
 **التكرار:** الشركات بتعيد الإرسال لو ردّك اتأخر. جدول [[notices]] بيرد بنفس النتيجة من غير ما ينفّذ تاني. والتخزين بعد [[settle]] وللردود 200 بس، فإشعار وقع في النص بيتعاد عادي.
 
-**[[reconcile]]:** الإشعار ممكن يضيع (السيرفر كان بيعمل restart). كل دقيقة بنسأل البوابة عن اللي لسه [[pending]]، وبنعدّي من **نفس** [[settle]] بنفس الفحوصات.
+**[[reconcile]]:** الإشعار ممكن يضيع (السيرفر كان بيعمل restart). كل دقيقة بنسأل البوابة عن اللي لسه [[pending]]، وبنعدّي من **نفس** [[settle]] بنفس الفحوصات. والـ [[try]] جوه اللفّة مش حواليها: جرّبنا طلب برقم دفعة البوابة متعرفوش وبعده طلب مدفوع، ومن غيرها أول [[gateway 404]] كان بيوقف اللفّة، والمدفوع يفضل [[pending]] للأبد.
 
 **[[Object.hasOwn(PRICES, item)]]:** من غيرها [[PRICES["constructor"]]] بترجّع دالة مش [[undefined]]، والطلب كان هيعدّي بسعر غريب.
 
@@ -815,8 +813,12 @@ docker run -d --rm --name pg-lab -e POSTGRES_PASSWORD=lab postgres:18
 until docker exec pg-lab pg_isready -q -h 127.0.0.1; do sleep 1; done
 docker exec -i pg-lab psql -U postgres -q < lab.sql
 sh audit.sh "docker exec -i pg-lab psql -U postgres"
-docker exec pg-lab psql -U postgres -c "revoke execute on function all_orders() from public;"
+docker exec pg-lab psql -U postgres -c "revoke execute on function all_orders() from public"
 sh audit.sh "docker exec -i pg-lab psql -U postgres"
+docker exec pg-lab psql -U postgres -c "drop function close_order(int)"
+sh audit.sh "docker exec -i pg-lab psql -U postgres"
+docker exec pg-lab psql -U postgres -c "create database empty_lab"
+sh audit.sh "docker exec -i pg-lab psql -U postgres -d empty_lab"
 docker stop pg-lab
 ~~~
 
@@ -945,7 +947,14 @@ HTTP 200
 {"price":4000,"status":"completed"}
 ~~~
 
-طلب بـ ٤٠٠٠ بقى مدفوع بتوقيع [[abababab]]. ونفس الطلب بالظبط و [[NODE_ENV=production]]:
+طلب بـ ٤٠٠٠ بقى مدفوع بتوقيع [[abababab]]. الطلبات في الذاكرة، فاقفل السيرفر وشغّله تاني بالاسم الصح عشان يبدأ من الأول، وكرّر نفس الطلبات بالظبط:
+
+~~~bash
+kill %1
+NODE_ENV=production PAY_SECRET=lab-secret node server.js > server.log &
+~~~
+
+(كل الأوامر هنا شكل Bash: على ويندوز شغّلها من Git Bash. [[&]] بتشغّل السيرفر في الخلفية، و [[kill %1]] بتقفله. واستنى ثانية بعد التشغيل قبل أول [[curl]].)
 
 ~~~text الناتج
 {"error":"Invalid signature"}
@@ -1105,7 +1114,7 @@ test("the server refuses to start without a secret or with skip outside developm
 ✔ the server refuses to start without a secret or with skip outside development
 ~~~
 
-~~~text نفس الاختبارات على الكود القديم (بعد ما زوّدناله loadConfig فاضية عشان الملف يتحمّل)
+~~~text نفس الاختبارات على الكود القديم (زوّدنا في pay.js القديم: const loadConfig = (env) => env; عشان الملف يتحمّل)
 ✖ a forged notice changes nothing, whatever NODE_ENV is called
 ✖ a notice with no signature changes nothing
 ✔ a signed notice completes the order
@@ -1407,6 +1416,8 @@ amount changed      { status: 401, error: 'Invalid signature' }
 
 ## الاختبار
 
+احفظه في [[new/pay.test.js]]، وانسخه زي ما هو في [[old/]] كمان. وشغّل [[node --test]] من جوه كل فولدر لوحده:
+
 ~~~js pay.test.js
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -1706,7 +1717,7 @@ services:
 
 والمتغير مش موجود على الجهاز:
 
-~~~text docker compose config
+~~~text docker compose config (من غير الوقت وسطور name و networks)
 level=warning msg="The \"JWT_SECRET\" variable is not set. Defaulting to a blank string."
 services:
   api:
@@ -1805,6 +1816,8 @@ module.exports = { loadConfig, listOrders };
 ---
 
 ## الاختبار: كل طرق «مش متأكد»
+
+احفظه في [[new/app.test.js]] جنب الملفين، وشغّل [[node --test]]:
 
 ~~~js app.test.js
 const test = require("node:test");
@@ -1963,26 +1976,27 @@ try { newVerify("garbage", ""); console.log("passed"); } catch (e) { console.log
         },
         {
           cmd: "اختبرت الصلاحيات بحساب أدمن",
-          title: R`كل صفحات المدرب شغالة، لأن اللي بيجرّب أدمن: اختبر السياسة بأضعف حساب`,
+          title: R`كل صفحات المدرّس شغالة، لأن اللي بيجرّب أدمن: اختبر السياسة بأضعف حساب`,
           pre: ["data/policies و auth.uid()", "data/transaction", "sec/1. Broken Access Control"],
           learn: R`تكتب اختبار صلاحيات بيشتغل جوه transaction بترجع لوحدها، بحساب عادي، وبيعدّ اللي **مينفعش** يتشاف مش بس اللي المفروض يتشاف.`,
-          out: R`بحساب الأدمن مفيش أي مشكلة ظاهرة. وبحساب مدرب مش أدمن: [[other attempts = 2 (want 0)]]، يعني كل مدرب شايف درجات طلاب غيره. وبعد تصليح سطر: [[0]].`,
-          desc: R`منصة كورسات معمل: كل عضو بيشوف محاولاته في الاختبارات، والمدرب بيشوف محاولات طلابه هو بس، والأدمن بيشوف الكل. اتجرّبت كل صفحات المدرب في المتصفح واشتغلت. الحساب اللي اتجرّب بيه كان مدرب **وأدمن** في نفس الوقت.
+          out: R`بحساب الأدمن مفيش أي مشكلة ظاهرة. وبحساب مدرّس مش أدمن: [[other essays = 2 (want 0)]]، يعني كل مدرّس شايف درجات طلاب غيره. وبعد تصليح سطر: [[0]].`,
+          desc: R`مدرسة لغات معمل: كل طالب بيشوف مواضيع التعبير بتاعته ودرجاتها، والمدرّس بيشوف مواضيع طلابه هو بس، والأدمن بيشوف الكل. اتجرّبت كل صفحات المدرّس في المتصفح واشتغلت. الحساب اللي اتجرّب بيه كان مدرّس **وأدمن** في نفس الوقت.
 
-كل سياسة فيها [[or is_admin()]]، فالتجربة دي كانت هتنجح مهما كان باقي الشرط مكتوب إزاي. وفعلًا كان فيه شرط ناقص.`,
+كل سياسة فيها [[or has_admin_role()]]، فالتجربة دي كانت هتنجح مهما كان باقي الشرط مكتوب إزاي. وفعلًا كان فيه شرط ناقص.`,
           example: R`docker run -d --rm --name pg-lab -e POSTGRES_PASSWORD=lab postgres:18
+until docker exec pg-lab pg_isready -q -h 127.0.0.1; do sleep 1; done
 docker exec -i pg-lab psql -U postgres -q < setup.sql
-docker exec -i pg-lab psql -U postgres -q < test-coach.sql
+docker exec -i pg-lab psql -U postgres -q < test-tutor.sql
 docker exec -i pg-lab psql -U postgres -q < fix.sql
-docker exec -i pg-lab psql -U postgres -q < test-coach.sql
+docker exec -i pg-lab psql -U postgres -q < test-tutor.sql
 docker stop pg-lab`,
-          try: R`قبل ما تشغّل حاجة: اقرا سياسة [["coach or admin reads"]] في [[setup.sql]] ودوّر على الغلطة بعينك دقيقة. وبعدين شغّل [[test-coach.sql]] وشوف هو لقاها في كام سطر.`,
+          try: R`قبل ما تشغّل حاجة: اقرا سياسة [["tutor or admin reads"]] في [[setup.sql]] ودوّر على الغلطة بعينك دقيقة. وبعدين شغّل [[test-tutor.sql]] وشوف هو لقاها في كام سطر.`,
           deep: {
-            why: R`تسريب الصلاحيات مالوش شكل. الصفحة بتفتح والجدول مليان والمدرب مبسوط، ومحدش بيقول «أنا شايف زيادة». والحساب اللي بنبني بيه دايمًا أقوى حساب، فهو آخر واحد يكتشفها.`,
-            how: R`أي شرط شكله [[A or B or is_admin()]] مع حساب أدمن بيبقى [[true]] من غير ما Postgres يبص على [[A]] و [[B]]. يعني انت اختبرت [[is_admin()]] ومختبرتش غيرها.
+            why: R`تسريب الصلاحيات مالوش شكل. الصفحة بتفتح والجدول مليان والمدرّس مبسوط، ومحدش بيقول «أنا شايف زيادة». والحساب اللي بنبني بيه دايمًا أقوى حساب، فهو آخر واحد يكتشفها.`,
+            how: R`أي شرط شكله [[A or B or has_admin_role()]] مع حساب أدمن بيبقى [[true]] من غير ما Postgres يبص على [[A]] و [[B]]. يعني انت اختبرت [[has_admin_role()]] ومختبرتش غيرها.
 
 الاختبار الصح فيه تلات حاجات:
-١. **أضعف حساب** يقدر يوصل للصفحة: مدرب ومش أدمن.
+١. **أضعف حساب** يقدر يوصل للصفحة: مدرّس ومش أدمن.
 ٢. **رقمين لكل قاعدة:** اللي المفروض يشوفه (٢)، واللي مينفعش (٠). الرقم الأول لوحده بينجح مع سياسة مفتوحة للكل.
 ٣. **[[row_count]] بعد أي تعديل:** الـ RLS مبترفضش الـ UPDATE، بتخفي الصف، فبيرجع نجاح على صفر صفوف.`,
             when: R`بعد أي سياسة جديدة أو متعدّلة، وقبل ما تقول «الصلاحيات تمام». وأي مرة جرّبت فيها بحسابك الشخصي: غالبًا هو أدمن.`,
@@ -2001,29 +2015,31 @@ create function auth.uid() returns int language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::int $$;
 grant usage on schema auth to anon, authenticated;
 
-create table profiles (id int primary key, role text not null default 'member');
-create table coach_members (coach_id int, member_id int, primary key (coach_id, member_id));
-create table attempts (id int primary key, member_id int, quiz text, score int);
+create table profiles (id int primary key, role text not null default 'student');
+create table tutor_students (tutor_id int, student_id int, primary key (tutor_id, student_id));
+create table essays (id int primary key, student_id int, topic text, score int);
 insert into auth.users values (1,'lina@lab.test'),(2,'karim@lab.test'),(3,'sara@lab.test'),(4,'omar@lab.test');
-insert into profiles values (1,'admin'),(2,'member'),(3,'member'),(4,'member');
-insert into coach_members values (1,3),(2,3);
-insert into attempts values (10,3,'html',80),(11,3,'css',65),(12,4,'html',40),(13,4,'css',95);
+insert into profiles values (1,'admin'),(2,'student'),(3,'student'),(4,'student');
+insert into tutor_students values (1,3),(2,3);
+insert into essays values (10,3,'travel',80),(11,3,'food',65),(12,4,'travel',40),(13,4,'food',95);
 
-create function is_admin() returns boolean language sql stable security definer set search_path = '' as
+create function has_admin_role() returns boolean language sql stable security definer set search_path = '' as
   $$ select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin') $$;
 
-alter table attempts enable row level security;
-alter table coach_members enable row level security;
-create policy "own links" on coach_members for select using (coach_id = auth.uid() or is_admin());
-create policy "coach or admin reads" on attempts for select
-  using (member_id = auth.uid() or is_admin() or exists (select 1 from coach_members));
-create policy "owner edits unfinished" on attempts for update
-  using (is_admin() or (member_id = auth.uid() and score is null));
-grant select on profiles, coach_members to authenticated;
-grant select, update on attempts to authenticated;
+alter table essays enable row level security;
+alter table tutor_students enable row level security;
+create policy "own links" on tutor_students for select using (tutor_id = auth.uid() or has_admin_role());
+create policy "tutor or admin reads" on essays for select
+  using (student_id = auth.uid() or has_admin_role() or exists (select 1 from tutor_students));
+create policy "owner edits unfinished" on essays for update
+  using (has_admin_role() or (student_id = auth.uid() and score is null));
+grant select on profiles, tutor_students to authenticated;
+grant select, update on essays to authenticated;
 ~~~
 
-الناس: [[lina]] أدمن ومدربة لسارة، و [[karim]] مدرب لسارة **بس** ومش أدمن، و [[sara]] و [[omar]] أعضاء. في Supabase الأرقام دي [[uuid]] والمنطق هو هو.
+الناس: [[lina]] أدمن ومدرّسة لسارة، و [[karim]] مدرّس لسارة **بس** ومش أدمن، و [[sara]] و [[omar]] طلاب. في Supabase الأرقام دي [[uuid]] والمنطق هو هو.
+
+الأوامر اللي فوق شكل Bash (Linux أو Git Bash). PowerShell مفيهوش [[<]]: [[Get-Content setup.sql | docker exec -i pg-lab psql -U postgres -q]]. والأوامر القصيرة اللي جاية اكتبها جوه [[docker exec -it pg-lab psql -U postgres]].
 
 ---
 
@@ -2033,21 +2049,21 @@ grant select, update on attempts to authenticated;
 begin;
 select set_config('request.jwt.claim.sub', '1', true);   -- lina
 set local role authenticated;
-select id, member_id, quiz, score from attempts order by id;
+select id, student_id, topic, score from essays order by id;
 rollback;
 ~~~
 
-~~~text الناتج
- id | member_id | quiz | score 
-----+-----------+------+-------
- 10 |         3 | html |    80
- 11 |         3 | css  |    65
- 12 |         4 | html |    40
- 13 |         4 | css  |    95
+~~~text الناتج (ناتج الـ select بس)
+ id | student_id | topic  | score 
+----+------------+--------+-------
+ 10 |          3 | travel |    80
+ 11 |          3 | food   |    65
+ 12 |          4 | travel |    40
+ 13 |          4 | food   |    95
 (4 rows)
 ~~~
 
-لينا أدمن، فالأربع صفوف صح. الصفحة شغالة، والاختبار ده ميقدرش يقولك أي حاجة عن شرط المدرب.
+لينا أدمن، فالأربع صفوف صح. الصفحة شغالة، والاختبار ده ميقدرش يقولك أي حاجة عن شرط المدرّس.
 
 - [[set_config(..., true)]]: بيحط قيمة لحد آخر الـ transaction بس ([[true]] = local). ودي اللي [[auth.uid()]] بتقراها.
 - [[set local role authenticated]]: من هنا انت مش superuser، والـ RLS بدأت تتطبق.
@@ -2057,7 +2073,7 @@ rollback;
 
 ## الاختبار اللي بيشوف
 
-~~~sql test-coach.sql
+~~~sql test-tutor.sql
 do $t$
 declare
   r text := '';
@@ -2066,22 +2082,22 @@ begin
   -- read what you need as the owner, before switching role
   perform 1 from auth.users where id = 2 and email = 'karim@lab.test';
   if not found then raise exception 'test user is missing'; end if;
-  r := r || format(E'karim role=%s, coach of member 3 only\n', (select role from profiles where id = 2));
+  r := r || format(E'karim role=%s, tutor of student 3 only\n', (select role from profiles where id = 2));
 
   perform set_config('request.jwt.claim.sub', '2', true);
   execute 'set local role authenticated';
 
-  select count(*) into n from attempts where member_id = 3;
-  r := r || format(E'my member''s attempts = %s (want 2)\n', n);
-  select count(*) into n from attempts where member_id <> 3;
-  r := r || format(E'other attempts        = %s (want 0)\n', n);
+  select count(*) into n from essays where student_id = 3;
+  r := r || format(E'my student''s essays = %s (want 2)\n', n);
+  select count(*) into n from essays where student_id <> 3;
+  r := r || format(E'other essays          = %s (want 0)\n', n);
 
-  update attempts set score = 100 where id = 10;
+  update essays set score = 100 where id = 10;
   get diagnostics n = row_count;
   r := r || format(E'scores i could change = %s (want 0)\n', n);
 
   begin
-    insert into attempts values (99, 3, 'js', 100);
+    insert into essays values (99, 3, 'sport', 100);
     r := r || E'insert a score        = ALLOWED (want refused)\n';
   exception when others then
     r := r || format(E'insert a score        = refused: %s\n', sqlerrm);
@@ -2091,16 +2107,16 @@ begin
 end $t$;
 ~~~
 
-~~~text الناتج (قبل التصليح)
+~~~text الناتج (قبل التصليح، ومن غير سطر CONTEXT اللي في الآخر)
 ERROR:  RESULTS
-karim role=member, coach of member 3 only
-my member's attempts = 2 (want 2)
-other attempts        = 2 (want 0)
+karim role=student, tutor of student 3 only
+my student's essays = 2 (want 2)
+other essays          = 2 (want 0)
 scores i could change = 0 (want 0)
-insert a score        = refused: permission denied for table attempts
+insert a score        = refused: permission denied for table essays
 ~~~
 
-**[[other attempts = 2]]**: كريم شايف محاولات عمر، وهو مش طالب عنده. لو كنا عدّينا السطر اللي فوقه بس ([[2 (want 2)]]) كنا هنقول تمام.
+**[[other essays = 2]]**: كريم شايف مواضيع عمر، وهو مش طالب عنده. لو كنا عدّينا السطر اللي فوقه بس ([[2 (want 2)]]) كنا هنقول تمام.
 
 | الحتة | ليه كده |
 |---|---|
@@ -2110,36 +2126,36 @@ insert a score        = refused: permission denied for table attempts
 | [[begin ... exception ... end]] جوه البلوك | savepoint: المحاولة اللي بتقع مبتوقّعش باقي الاختبار |
 | [[raise exception]] في الآخر | بيطبع النتايج **وبيرجّع كل حاجة**. عشان كده كلمة [[ERROR]] هنا هي النجاح |
 
-بعده اتأكدنا إن مفيش حاجة فضلت: [[select count(*), max(score) from attempts]] طلّعت [[4]] و [[95]]، زي الأول.
+بعده اتأكدنا إن مفيش حاجة فضلت: [[select count(*), max(score) from essays]] طلّعت [[4]] و [[95]]، زي الأول.
 
 ---
 
 ## السبب والتصليح
 
 ~~~sql
-exists (select 1 from coach_members)
+exists (select 1 from tutor_students)
 ~~~
 
-الجملة دي بتسأل «فيه أي صف في [[coach_members]]؟»، مش «العضو **ده** طالب عندي؟». كريم ليه صف واحد (سارة)، فالإجابة [[true]] على كل محاولات كل الناس. اللي ناقص ربط بالصف اللي بيتفحص:
+الجملة دي بتسأل «فيه أي صف في [[tutor_students]]؟»، مش «الموضوع **ده** بتاع طالب عندي؟». كريم ليه صف واحد (سارة)، فالإجابة [[true]] على كل مواضيع كل الناس. اللي ناقص ربط بالصف اللي بيتفحص:
 
 ~~~sql fix.sql
-drop policy "coach or admin reads" on attempts;
-create policy "coach or admin reads" on attempts for select using (
-  member_id = auth.uid()
-  or is_admin()
-  or exists (select 1 from coach_members c where c.member_id = attempts.member_id and c.coach_id = auth.uid())
+drop policy "tutor or admin reads" on essays;
+create policy "tutor or admin reads" on essays for select using (
+  student_id = auth.uid()
+  or has_admin_role()
+  or exists (select 1 from tutor_students c where c.student_id = essays.student_id and c.tutor_id = auth.uid())
 );
 ~~~
 
 ~~~text نفس الاختبار بعد التصليح
-karim role=member, coach of member 3 only
-my member's attempts = 2 (want 2)
-other attempts        = 0 (want 0)
+karim role=student, tutor of student 3 only
+my student's essays = 2 (want 2)
+other essays          = 0 (want 0)
 scores i could change = 0 (want 0)
-insert a score        = refused: permission denied for table attempts
+insert a score        = refused: permission denied for table essays
 ~~~
 
-[[attempts.member_id]] مكتوبة بالاسم الكامل بالقصد: جوه [[exists]] فيه جدولين عندهم [[member_id]]، ولو كتبتها لوحدها Postgres هياخد الأقرب. جربناها، و [[pg_policies]] ورّت الشرط اتحفظ [[c.member_id = c.member_id]]، وكريم رجع يشوف محاولتين مش بتوعه.
+[[essays.student_id]] مكتوبة بالاسم الكامل بالقصد: جوه [[exists]] فيه جدولين عندهم [[student_id]]، ولو كتبتها لوحدها Postgres هياخد الأقرب. جربناها، و [[pg_policies]] ورّت الشرط اتحفظ [[c.student_id = c.student_id]]، وكريم رجع يشوف موضوعين مش بتوعه.
 
 ---
 
@@ -2147,10 +2163,10 @@ insert a score        = refused: permission denied for table attempts
 
 عمر حاول يغيّر درجته:
 
-~~~text الناتج (psql كعضو 4)
-update attempts set score = 100 where id = 12;
+~~~text الناتج (psql كطالب رقم 4)
+update essays set score = 100 where id = 12;
 UPDATE 0
-select id, score from attempts where id = 12;
+select id, score from essays where id = 12;
  id | score 
 ----+-------
  12 |    40
@@ -2163,7 +2179,7 @@ select id, score from attempts where id = 12;
 ## إزاي متتكررش
 
 1. ملف اختبار لكل دور، جنب ملف الـ migration، وبيتشغّل في الـ CI على قاعدة معمل.
-2. حساب التجربة في المتصفح: مدرب بس. والأدمن في متصفح تاني.
+2. حساب التجربة في المتصفح: مدرّس بس. والأدمن في متصفح تاني.
 3. أي سياسة فيها [[exists]]: دوّر على اسم الجدول الخارجي جواها. لو مش موجود، غالبًا فيه غلطة.
 
 ---
@@ -2178,51 +2194,52 @@ select id, score from attempts where id = 12;
 | عايز أجرّب من غير ما أسيب أثر؟ | [[do]] وفي آخره [[raise exception]] |
 | [[exists]] في سياسة | لازم تتربط بالصف وبـ [[auth.uid()]] |`,
           lines: [
-            R`قاعدة معمل في كونتينر. [[--rm]] بتمسحها بكل اللي فيها لما تقف. استنى ثانيتين تلاتة لحد ما تقوم.`,
+            R`قاعدة معمل في كونتينر. [[--rm]] بتمسحها بكل اللي فيها لما تقف.`,
+            R`بيستنى لحد ما القاعدة تقوم وترد على الشبكة. من غيره الأمر اللي بعده ممكن يلاقيها لسه بتجهّز.`,
             R`[[docker exec -i]] بيبعت الملف على الـ stdin بتاع [[psql]]، و [[-q]] بيسكّت رسايل زي [[CREATE TABLE]].`,
             R`الاختبار قبل التصليح. هيطلع [[ERROR: RESULTS]]، وده المقصود: الـ error هو اللي بيرجّع كل حاجة.`,
             R`السياسة الجديدة مكان القديمة.`,
             R`نفس الاختبار بالحرف. مينفعش تغيّر الاختبار مع التصليح، وإلا مش هتعرف مين فيهم اللي غيّر النتيجة.`,
             R`وقّف القاعدة، و [[--rm]] هتمسحها.`,
           ],
-          sol: R`الغلطة في [[exists (select 1 from coach_members)]] من غير [[where]]. الاختبار لقاها في سطر واحد: [[other attempts = 2 (want 0)]].
+          sol: R`الغلطة في [[exists (select 1 from tutor_students)]] من غير [[where]]. الاختبار لقاها في سطر واحد: [[other essays = 2 (want 0)]].
 
 كله اتشغّل على [[postgres:18]]. في Supabase الحقيقي [[auth.uid()]] بترجّع [[uuid]]، وفي الاختبار بتحط كمان [[request.jwt.claims]] كـ JSON فيه [[sub]] و [[role]] لأن النسخة الجديدة بتقرا منه (من وثائق Supabase، متجربتش هنا).`,
           check: {
             lang: "sql",
-            setup: R`CREATE TABLE coach_members (coach_id int, member_id int); INSERT INTO coach_members VALUES (2,3),(5,4);
-CREATE TABLE attempts (id int, member_id int); INSERT INTO attempts VALUES (10,3),(11,3),(12,4),(13,4);
+            setup: R`CREATE TABLE tutor_students (tutor_id int, student_id int); INSERT INTO tutor_students VALUES (2,3),(5,4);
+CREATE TABLE essays (id int, student_id int); INSERT INTO essays VALUES (10,3),(11,3),(12,4),(13,4);
 CREATE FUNCTION me() RETURNS int LANGUAGE sql STABLE AS $$ SELECT 2 $$;`,
-            starter: R`-- me() = المدرب رقم 2، وطالبه رقم 3 بس. الشرط ده بيرجّع محاولات كل الناس: اربطه
-SELECT id FROM attempts a
-WHERE EXISTS (SELECT 1 FROM coach_members)
+            starter: R`-- me() = المدرّس رقم 2، وطالبه رقم 3 بس. الشرط ده بيرجّع مواضيع كل الناس: اربطه
+SELECT id FROM essays a
+WHERE EXISTS (SELECT 1 FROM tutor_students)
 ORDER BY id;`,
             expect: [[10], [11]],
-            solution: R`SELECT id FROM attempts a
-WHERE EXISTS (SELECT 1 FROM coach_members c WHERE c.member_id = a.member_id AND c.coach_id = me())
+            solution: R`SELECT id FROM essays a
+WHERE EXISTS (SELECT 1 FROM tutor_students c WHERE c.student_id = a.student_id AND c.tutor_id = me())
 ORDER BY id;`,
             ordered: true
           },
           practice: [
-            { lvl: 'سريع', t: R`**اكتب اختبار:** نفس الأسلوب لعضو عادي ([[omar]]، رقم 4) وبعده زائر من غير حساب ([[anon]]). المطلوب: مبيشوفش محاولات غيره، ومبيغيّرش درجة خلصت، والزائر ممنوع من الجدول كله.`, done: R`أربع سطور نتايج، ومنهم سطر الزائر فيه نص الخطأ الحقيقي.`, sol: R`~~~sql test-member.sql
+            { lvl: 'سريع', t: R`**اكتب اختبار:** نفس الأسلوب لطالب عادي ([[omar]]، رقم 4) وبعده زائر من غير حساب ([[anon]]). المطلوب: مبيشوفش مواضيع غيره، ومبيغيّرش درجة خلصت، والزائر ممنوع من الجدول كله.`, done: R`أربع سطور نتايج، ومنهم سطر الزائر فيه نص الخطأ الحقيقي.`, sol: R`~~~sql test-student.sql
 do $t$
 declare r text := ''; n int;
 begin
   perform set_config('request.jwt.claim.sub', '4', true);
   execute 'set local role authenticated';
-  select count(*) into n from attempts where member_id <> 4;
-  r := r || format(E'omar:  others'' attempts = %s (want 0)\n', n);
-  update attempts set score = 100 where id = 12;
+  select count(*) into n from essays where student_id <> 4;
+  r := r || format(E'omar:  others'' essays = %s (want 0)\n', n);
+  update essays set score = 100 where id = 12;
   get diagnostics n = row_count;
   r := r || format(E'omar:  finished scores changed = %s (want 0)\n', n);
-  select score into n from attempts where id = 12;
+  select score into n from essays where id = 12;
   r := r || format(E'omar:  score is still %s (want 40)\n', n);
 
   execute 'reset role';
   perform set_config('request.jwt.claim.sub', '', true);
   execute 'set local role anon';
   begin
-    select count(*) into n from attempts;
+    select count(*) into n from essays;
     r := r || format(E'guest: sees %s rows (want refused)\n', n);
   exception when insufficient_privilege then
     r := r || format(E'guest: %s\n', sqlerrm);
@@ -2233,41 +2250,41 @@ end $t$;
 
 ~~~text الناتج
 ERROR:  RESULTS
-omar:  others' attempts = 0 (want 0)
+omar:  others' essays = 0 (want 0)
 omar:  finished scores changed = 0 (want 0)
 omar:  score is still 40 (want 40)
-guest: permission denied for table attempts
+guest: permission denied for table essays
 ~~~
 
 [[reset role]] بيرجّعك لصاحب الجلسة قبل ما تبدأ دور جديد، فكل جزء في الاختبار بيبدأ من نفس المكان. و [[when insufficient_privilege]] بتمسك نوع الخطأ ده بس: لو كتبنا [[when others]] كانت غلطة إملا في اسم الجدول هتتحسب «ممنوع»، والاختبار ينجح للسبب الغلط.` },
-            { lvl: 'تطبيق', t: R`**حقّق:** بعد التصليح حد شغّل الاختبار وقالك «لسه فيه تسريب: [[other_attempts = 2]]». قبل ما تلمس السياسة: إزاي تعرف إن ده تسريب حقيقي ولا بقايا بيانات من تجربة قديمة؟ أعد الموقف بصف زيادة في [[coach_members]].`, done: R`استعلام واحد بيطبع حالة حساب التجربة **جنب** النتيجة في نفس الصف.`, sol: R`~~~sql
+            { lvl: 'تطبيق', t: R`**حقّق:** بعد التصليح حد شغّل الاختبار وقالك «لسه فيه تسريب: [[other_essays = 2]]». قبل ما تلمس السياسة: إزاي تعرف إن ده تسريب حقيقي ولا بقايا بيانات من تجربة قديمة؟ أعد الموقف بصف زيادة في [[tutor_students]].`, done: R`استعلام واحد بيطبع حالة حساب التجربة **جنب** النتيجة في نفس الصف.`, sol: R`~~~sql
 begin;
-insert into coach_members values (2, 4);   -- left over from yesterday's test
+insert into tutor_students values (2, 4);   -- left over from yesterday's test
 select set_config('request.jwt.claim.sub', '2', true);
 set local role authenticated;
-select (select string_agg(member_id::text, ',' order by member_id) from coach_members) as my_members,
-       (select count(*) from attempts where member_id <> 3) as other_attempts;
+select (select string_agg(student_id::text, ',' order by student_id) from tutor_students) as my_students,
+       (select count(*) from essays where student_id <> 3) as other_essays;
 rollback;
 ~~~
 
 ~~~text الناتج مع الصف الزيادة، وبعده من غيره
- my_members | other_attempts 
-------------+----------------
- 3,4        |              2
+ my_students | other_essays 
+-------------+--------------
+ 3,4         |            2
 
- my_members | other_attempts 
-------------+----------------
- 3          |              0
+ my_students | other_essays 
+-------------+--------------
+ 3           |            0
 ~~~
 
-في الأولى كريم **فعلًا** مدرب لعمر (٤)، فالسياسة شغالة صح والبيانات هي اللي مش زي ما الاختبار فاكر. عشان كده أي اختبار صلاحيات يطبع حالة المستخدم في نفس سطر النتيجة.
+في الأولى كريم **فعلًا** مدرّس لعمر (٤)، فالسياسة شغالة صح والبيانات هي اللي مش زي ما الاختبار فاكر. عشان كده أي اختبار صلاحيات يطبع حالة المستخدم في نفس سطر النتيجة.
 
-والأحسن إن الاختبار يعمل حالته بنفسه جوه الـ transaction: [[delete from coach_members where coach_id = 2; insert into coach_members values (2, 3);]] قبل ما يبدّل الدور. كده ميعتمدش على اللي سابه حد امبارح. والغلطة المكلفة هنا إنك «تصلّح» سياسة سليمة.` },
-            { lvl: 'تحدي', t: R`**اشرحها:** زميلك بيقول «أنا فاتح الصفحة قدامك أهو كمدرب وشغالة، عايز إيه تاني؟». اكتبله ٣ أسئلة بالترتيب، كل سؤال إجابته بتغيّر رأيه أو رأيك.`, done: R`كل سؤال ليه إجابة تتجاب بأمر أو نظرة، مش برأي.`, sol: R`إجابة نموذجية:
+والأحسن إن الاختبار يعمل حالته بنفسه جوه الـ transaction: [[delete from tutor_students where tutor_id = 2; insert into tutor_students values (2, 3);]] قبل ما يبدّل الدور. كده ميعتمدش على اللي سابه حد امبارح. والغلطة المكلفة هنا إنك «تصلّح» سياسة سليمة.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** زميلك بيقول «أنا فاتح الصفحة قدامك أهو كمدرّس وشغالة، عايز إيه تاني؟». اكتبله ٣ أسئلة بالترتيب، كل سؤال إجابته بتغيّر رأيه أو رأيك.`, done: R`كل سؤال ليه إجابة تتجاب بأمر أو نظرة، مش برأي.`, sol: R`إجابة نموذجية:
 
-1. **«الحساب ده أدمن كمان؟»** [[select role from profiles where id = ...]]. لو آه، الصفحة كانت هتفتح حتى لو شرط المدرب مكتوب [[false]].
-2. **«كام صف في الجدول ده مش بتاع طلابك؟»** افتح الصفحة وعدّ، أو [[select count(*) ... where member_id <> 3]] بنفس الدور. الصفحة المليانة ممكن تكون مليانة زيادة.
-3. **«لو شلت شرط المدرب من السياسة، مين فينا هيلاحظ؟»** شيله في المعمل وشغّل التجربة بتاعته. لو لسه «شغالة»، يبقى التجربة مش بتختبر الشرط ده أصلًا.
+1. **«الحساب ده أدمن كمان؟»** [[select role from profiles where id = ...]]. لو آه، الصفحة كانت هتفتح حتى لو شرط المدرّس مكتوب [[false]].
+2. **«كام صف في الجدول ده مش بتاع طلابك؟»** افتح الصفحة وعدّ، أو [[select count(*) ... where student_id <> 3]] بنفس الدور. الصفحة المليانة ممكن تكون مليانة زيادة.
+3. **«لو شلت شرط المدرّس من السياسة، مين فينا هيلاحظ؟»** شيله في المعمل وشغّل التجربة بتاعته. لو لسه «شغالة»، يبقى التجربة مش بتختبر الشرط ده أصلًا.
 
 السؤال التالت ينفع لأي اختبار في الدنيا: اكسر الحاجة بالقصد، ولو الاختبار لسه أخضر يبقى بيختبر حاجة تانية.` },
           ],
@@ -2282,7 +2299,7 @@ rollback;
           title: R`الـ linter بيقول «anon يقدر ينادي الدالة دي»: تعمل revoke لمين وتسيب مين`,
           pre: ["sec/اختبرت الصلاحيات بحساب أدمن", { to: "data/rpc", why: R`الفرق بين [[SECURITY INVOKER]] و [[SECURITY DEFINER]]` }],
           learn: R`تصنّف كل دالة [[SECURITY DEFINER]] عندك في نوع من أربعة، وتعرف أنهي نوع الـ [[revoke]] فيه لازم، وأنهي نوع الـ [[revoke]] فيه بيوقّع الصفحة العامة.`,
-          out: R`زائر من غير حساب بينادي [[all_emails()]] وياخد إيميلات كل الأعضاء. بعد الـ revoke الصح: [[permission denied for function all_emails]]، والموقع العام لسه شغال.`,
+          out: R`زائر من غير حساب بينادي [[all_emails()]] وياخد إيميلات كل الناس. بعد الـ revoke الصح: [[permission denied for function all_emails]]، والموقع العام لسه شغال.`,
           desc: R`أداة الفحص بتاعة Supabase طلّعت تحذير على خمس دوال: «[[anon]] يقدر ينادي [[SECURITY DEFINER]] function». [[SECURITY DEFINER]] معناها إن الدالة بتشتغل بصلاحيات **صاحبها** مش اللي بيناديها، فبتتخطى الـ RLS.
 
 أسهل رد فعل: [[revoke]] من [[anon]] على الخمسة. جربناه: واحدة منهم وقّعت صفحة الكورسات العامة، وواحدة الـ revoke عليها معملش أي حاجة. الدرس بيفرّق بينهم.`,
@@ -2309,27 +2326,36 @@ docker exec -i pg-lab psql -U postgres -c "set role anon" -c "select id, title f
           },
           teach: R`## المعمل
 
-نفس [[setup.sql]] بتاع درس «اختبرت الصلاحيات بحساب أدمن» (فيه [[anon]] و [[authenticated]] و [[auth.uid()]] و [[is_admin()]])، وفوقه كورسات وأربع دوال:
+نفس [[setup.sql]] بتاع درس «اختبرت الصلاحيات بحساب أدمن» (فيه [[anon]] و [[authenticated]] و [[auth.uid()]] و [[has_admin_role()]])، وفوقه كورسات وأربع دوال. الدرس اللي فات قفل الكونتينر في الآخر، فابدأ واحد جديد:
+
+~~~bash
+docker run -d --rm --name pg-lab -e POSTGRES_PASSWORD=lab postgres:18
+until docker exec pg-lab pg_isready -q -h 127.0.0.1; do sleep 1; done
+docker exec -i pg-lab psql -U postgres -q < setup.sql
+docker exec -i pg-lab psql -U postgres -q < definer.sql
+~~~
+
+(في PowerShell: [[Get-Content setup.sql | docker exec -i pg-lab psql -U postgres -q]]، ونفس الشكل للباقي.)
 
 ~~~sql definer.sql
-create table courses (id int primary key, title text, coach_id int, published boolean);
+create table courses (id int primary key, title text, tutor_id int, published boolean);
 insert into courses values (1,'HTML',2,true),(2,'CSS draft',2,false);
 create table course_log (course_id int, at timestamptz default now());
-create function my_coach_id() returns int language sql stable security definer set search_path = '' as
+create function current_tutor_id() returns int language sql stable security definer set search_path = '' as
   $$ select id from public.profiles where id = auth.uid() $$;
 create function log_course() returns trigger language plpgsql security definer set search_path = '' as
   $$ begin insert into public.course_log(course_id) values (new.id); return new; end $$;
 create trigger courses_log after update on courses for each row execute function log_course();
-create function admin_stats() returns table (members bigint, attempts bigint) language plpgsql security definer set search_path = '' as
+create function admin_stats() returns table (people bigint, essays bigint) language plpgsql security definer set search_path = '' as
   $$ begin
-    if not public.is_admin() then raise exception 'admins only' using errcode = '42501'; end if;
-    return query select (select count(*) from public.profiles), (select count(*) from public.attempts);
+    if not public.has_admin_role() then raise exception 'admins only' using errcode = '42501'; end if;
+    return query select (select count(*) from public.profiles), (select count(*) from public.essays);
   end $$;
 create function all_emails() returns setof text language sql security definer set search_path = '' as
   $$ select email from auth.users $$;
 alter table courses enable row level security;
-create policy "public reads published" on courses for select using (published or coach_id = my_coach_id());
-create policy "coach edits" on courses for update using (coach_id = my_coach_id());
+create policy "public reads published" on courses for select using (published or tutor_id = current_tutor_id());
+create policy "tutor edits" on courses for update using (tutor_id = current_tutor_id());
 grant select on courses to anon, authenticated; grant update on courses to authenticated;
 ~~~
 
@@ -2347,13 +2373,13 @@ order by 1;
 ~~~
 
 ~~~text الناتج
-  function   | returns | anon_can_call | used_in_policy 
--------------+---------+---------------+----------------
- admin_stats | record  | t             | f
- all_emails  | text    | t             | f
- is_admin    | boolean | t             | t
- log_course  | trigger | t             | f
- my_coach_id | integer | t             | t
+     function     | returns | anon_can_call | used_in_policy 
+------------------+---------+---------------+----------------
+ admin_stats      | record  | t             | f
+ all_emails       | text    | t             | f
+ current_tutor_id | integer | t             | t
+ has_admin_role   | boolean | t             | t
+ log_course       | trigger | t             | f
 (5 rows)
 ~~~
 
@@ -2367,7 +2393,7 @@ order by 1;
 
 ## ٢. كزائر: مين فيهم بيسرّب؟
 
-~~~text الناتج (set role anon)
+~~~text الناتج (set role anon، ومن غير سطر CONTEXT بعد الـ ERROR)
 select * from all_emails();
    all_emails   
 ----------------
@@ -2420,7 +2446,7 @@ reset role;
 select count(*) as logged from course_log;
 ~~~
 
-~~~text الناتج
+~~~text الناتج (من غير صف set_config)
 REVOKE
 SET
 UPDATE 1
@@ -2430,7 +2456,7 @@ RESET
       1
 ~~~
 
-المدرب ملوش أي صلاحية على [[log_course]]، والـ trigger اشتغل وسجّل. الفحص بيحصل عند **إنشاء** الـ trigger بس. وده بيبان لو دور تاني حاول يستخدمها:
+المدرّس ملوش أي صلاحية على [[log_course]]، والـ trigger اشتغل وسجّل. الفحص بيحصل عند **إنشاء** الـ trigger بس. وده بيبان لو دور تاني حاول يستخدمها:
 
 ~~~text دور جديد اسمه builder، عنده create على public بس
 create trigger notes_log after insert on notes for each row execute function log_course();
@@ -2443,17 +2469,17 @@ ERROR:  permission denied for function log_course
 
 ~~~sql
 begin;
-revoke execute on function my_coach_id() from public, anon;
+revoke execute on function current_tutor_id() from public, anon;
 set local role anon;
 select id, title from courses;
 rollback;
 ~~~
 
 ~~~text الناتج
-ERROR:  permission denied for function my_coach_id
+ERROR:  permission denied for function current_tutor_id
 ~~~
 
-الزائر كان بيفتح صفحة الكورسات المنشورة. السياسة فيها [[published or coach_id = my_coach_id()]]، وهي بتتنفّذ باسمه هو، فبقى محتاج صلاحية على الدالة. ومن غير الـ revoke:
+الزائر كان بيفتح صفحة الكورسات المنشورة. السياسة فيها [[published or tutor_id = current_tutor_id()]]، وهي بتتنفّذ باسمه هو، فبقى محتاج صلاحية على الدالة. ومن غير الـ revoke:
 
 ~~~text الناتج
  id | title  
@@ -2463,7 +2489,7 @@ ERROR:  permission denied for function my_coach_id
 
 لو عملت ده على الإنتاج، هتجرّب وانت مسجّل دخول وتلاقيها شغالة (في Supabase [[authenticated]] ليه grant باسمه)، والزوار بس هما اللي شايفين خطأ.
 
-طيب ونسيبها مفتوحة؟ [[my_coach_id()]] بترجّع رقم **اللي بينادي** بس، والزائر بياخد [[null]]. مفيش معلومة بتطلع. لو عايز تسكّت الـ linter، انقل دوال السياسات لـ schema مش معروضة في الـ API (زي [[private]]) مع [[grant usage]] عليها: كده السياسة شغالة ومفيش endpoint.
+طيب ونسيبها مفتوحة؟ [[current_tutor_id()]] بترجّع رقم **اللي بينادي** بس، والزائر بياخد [[null]]. مفيش معلومة بتطلع. لو عايز تسكّت الـ linter، انقل دوال السياسات لـ schema مش معروضة في الـ API (زي [[private]]) مع [[grant usage]] عليها: كده السياسة شغالة ومفيش endpoint.
 
 ---
 
@@ -2478,20 +2504,20 @@ ERROR:  permission denied for function my_coach_id
 
 وعشان الدوال الجديدة متبدأش مفتوحة: [[alter default privileges revoke execute on functions from public]] (تمرين ٣).`,
           lines: [
-            R`الأدوار و [[auth.uid()]] والجداول من الدرس اللي قبله. لو الكونتينر لسه شغال عندك وفيه الجداول دي، عدّي السطر.`,
+            R`الأدوار و [[auth.uid()]] والجداول من الدرس اللي قبله، على كونتينر جديد (أمر [[docker run]] في أول الشرح).`,
             R`الكورسات والأربع دوال الجديدة.`,
             R`القايمة: كل دالة [[SECURITY DEFINER]]، وبترجّع إيه، والزائر يقدر يناديها ولا لأ، ومستخدمة في سياسة ولا لأ.`,
             R`كذا [[-c]] في نفس الأمر بيتنفّذوا في نفس الجلسة، فـ [[set role]] بتفضل شغالة للي بعدها. دي تجربة الزائر.`,
             R`اقفلها على التلاتة: [[public]] (كل الناس) و [[anon]] و [[authenticated]].`,
             R`والأهم: الصفحة العامة لسه شغالة للزائر بعد التعديل؟`,
           ],
-          sol: R`[[admin_stats]]: سيبها (بتفحص جواها)، أو revoke من [[anon]] بس. [[all_emails]]: revoke فورًا. [[is_admin]] و [[my_coach_id]]: سيبهم، سياسات بتناديهم. [[log_course]]: revoke، دي trigger.
+          sol: R`[[admin_stats]]: سيبها (بتفحص جواها)، أو revoke من [[anon]] بس. [[all_emails]]: revoke فورًا. [[has_admin_role]] و [[current_tutor_id]]: سيبهم، سياسات بتناديهم. [[log_course]]: revoke، دي trigger.
 
 اتشغّل على [[postgres:18]] بأدوار معمولة بنفس أسامي Supabase. نص تحذير الـ linter والـ grants الافتراضية بتاعة Supabase من وثائقهم.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** زميلك عمل [[revoke execute on function my_coach_id() from public, anon]]، وفتح صفحة الكورسات من حسابه ولقاها شغالة، وعمل deploy. مين اللي هيشوف المشكلة؟ وبأنهي رسالة؟ واكتب الأمرين اللي كان لازم يشغّلهم قبل الـ deploy.`, done: R`عرفت مين اللي مش هيشوفها وليه، والأمرين بيطلّعوا الـ error فعلًا.`, sol: R`~~~bash
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** زميلك عمل [[revoke execute on function current_tutor_id() from public, anon]]، وفتح صفحة الكورسات من حسابه ولقاها شغالة، وعمل deploy. مين اللي هيشوف المشكلة؟ وبأنهي رسالة؟ واكتب الأمرين اللي كان لازم يشغّلهم قبل الـ deploy.`, done: R`عرفت مين اللي مش هيشوفها وليه، والأمرين بيطلّعوا الـ error فعلًا.`, sol: R`~~~bash
 docker exec -i pg-lab psql -U postgres \
-  -c "begin" -c "revoke execute on function my_coach_id() from public, anon" \
+  -c "begin" -c "revoke execute on function current_tutor_id() from public, anon" \
   -c "set local role anon" -c "select id, title from courses" -c "rollback"
 ~~~
 
@@ -2499,42 +2525,42 @@ docker exec -i pg-lab psql -U postgres \
 BEGIN
 REVOKE
 SET
-ERROR:  permission denied for function my_coach_id
+ERROR:  permission denied for function current_tutor_id
 ROLLBACK
 ~~~
 
 الزوار من غير حساب بس. زميلك دخل كـ [[authenticated]]، ولو الـ grant باسم [[authenticated]] موجود (زي Supabase) الصفحة شغالة عنده. الأمرين المهمين هما [[set role anon]] ثم **نفس استعلام الصفحة**. و [[begin]] و [[rollback]] حواليهم عشان تجرّب الـ revoke من غير ما يفضل.` },
-            { lvl: 'تطبيق', t: R`**صلّح:** المدرب محتاج فعلًا إيميلات طلابه. امسح [[all_emails()]] واكتب [[my_member_emails()]]: بترجّع إيميلات طلاب اللي بينادي بس، والزائر ميقدرش يناديها. جرّبها بمدرب وبعضو عادي وبزائر.`, done: R`المدرب: إيميل واحد. العضو: صفر صفوف. الزائر: [[permission denied]].`, sol: R`~~~sql emails.sql
+            { lvl: 'تطبيق', t: R`**صلّح:** المدرّس محتاج فعلًا إيميلات طلابه. امسح [[all_emails()]] واكتب [[my_student_emails()]]: بترجّع إيميلات طلاب اللي بينادي بس، والزائر ميقدرش يناديها. جرّبها بمدرّس وبطالب عادي وبزائر.`, done: R`المدرّس: إيميل واحد. الطالب: صفر صفوف. الزائر: [[permission denied]].`, sol: R`~~~sql emails.sql
 drop function all_emails();
-create function my_member_emails() returns setof text
+create function my_student_emails() returns setof text
 language sql stable security definer set search_path = '' as $$
   select u.email from auth.users u
-  join public.coach_members c on c.member_id = u.id
-  where c.coach_id = auth.uid()
+  join public.tutor_students c on c.student_id = u.id
+  where c.tutor_id = auth.uid()
 $$;
-revoke execute on function my_member_emails() from public, anon;
-grant execute on function my_member_emails() to authenticated;
+revoke execute on function my_student_emails() from public, anon;
+grant execute on function my_student_emails() to authenticated;
 begin; select set_config('request.jwt.claim.sub', '2', true);
-set local role authenticated; select * from my_member_emails(); rollback;
+set local role authenticated; select * from my_student_emails(); rollback;
 begin; select set_config('request.jwt.claim.sub', '4', true);
-set local role authenticated; select * from my_member_emails(); rollback;
-begin; set local role anon; select * from my_member_emails(); rollback;
+set local role authenticated; select * from my_student_emails(); rollback;
+begin; set local role anon; select * from my_student_emails(); rollback;
 ~~~
 
-~~~text الناتج (من غير سطور BEGIN و SET)
- my_member_emails 
-------------------
+~~~text الناتج (من غير سطور BEGIN و SET و set_config)
+ my_student_emails 
+-------------------
  sara@lab.test
 (1 row)
 
- my_member_emails 
-------------------
+ my_student_emails 
+-------------------
 (0 rows)
 
-ERROR:  permission denied for function my_member_emails
+ERROR:  permission denied for function my_student_emails
 ~~~
 
-لازم [[SECURITY DEFINER]] لأن [[authenticated]] ملوش صلاحية يقرا [[auth.users]]. فالشرط [[c.coach_id = auth.uid()]] هو كل الحماية: الدالة مبتاخدش رقم المدرب كـ parameter. لو كانت [[member_emails(coach_id int)]] كان أي عضو يبعت رقم مدرب تاني. و [[search_path = '']] بتخلّي كل اسم جواها لازم يتكتب بالـ schema، فمحدش يعمل جدول بنفس الاسم ويخدع الدالة.` },
+لازم [[SECURITY DEFINER]] لأن [[authenticated]] ملوش صلاحية يقرا [[auth.users]]. فالشرط [[c.tutor_id = auth.uid()]] هو كل الحماية: الدالة مبتاخدش رقم المدرّس كـ parameter. لو كانت [[student_emails(tutor_id int)]] كان أي طالب يبعت رقم مدرّس تاني. و [[search_path = '']] بتخلّي كل اسم جواها لازم يتكتب بالـ schema، فمحدش يعمل جدول بنفس الاسم ويخدع الدالة.` },
             { lvl: 'تحدي', t: R`**قارن وقيس:** خلّي الدوال الجديدة تبدأ مقفولة. اعمل دالة قبل [[alter default privileges]] ودالة بعدها، واسأل عن صلاحية [[anon]] على الاتنين. وقول الأمر ده مبيعملش إيه.`, done: R`[[t]] و [[f]]، وجملة عن الدوال القديمة.`, sol: R`~~~sql
 create function hello() returns int language sql as 'select 1';
 alter default privileges revoke execute on functions from public;
