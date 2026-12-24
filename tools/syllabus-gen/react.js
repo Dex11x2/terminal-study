@@ -121,11 +121,17 @@ lib(VG, walk(VG), {
   pre: 'vite:', ref: 'Vite', group: () => 'Vite', url: s => 'https://vite.dev/guide/' + s,
   skip: s => /^api-/.test(s) ? 'لكاتب plugins أو أطر، مش لمستخدم Vite.' : /migration/.test(s) ? 'ترقية من نسخة قديمة.' : s === 'ssr' ? 'بناء SSR بإيدك من غير إطار: كورس Next بيغطي الدور ده.' : s === 'backend-integration' ? 'تركيب Vite جوه سيرفر قوالب (Rails و Laravel).' : s === 'philosophy' ? 'رأي فريق Vite في التصميم، مش مهارة.' : undefined });
 
+// ---- what the shape of the pages hides (caveats, pitfalls, release posts): found by reviewing this syllabus, each with its official link
+const extra = JSON.parse(fs.readFileSync(path.join(__dirname, 'react-extra.json'), 'utf8'));
+for (const x of extra.add) add({ id: x.id, kind: 'react-more', name: x.name, group: /tanstack/.test(x.url) ? 'TanStack Query' : /testing-library/.test(x.url) ? 'Testing Library' : 'react.dev › ' + (x.url.match(/react\.dev\/([\w-]+(?:\/[\w-]+)?)/) || [])[1], ref: /tanstack/.test(x.url) ? 'TanStack Query' : /testing-library/.test(x.url) ? 'Testing Library' : 'react.dev', url: x.url });
+for (const x of extra.unskip) { const i = items.find(i => i.id === x.id); if (!i) throw new Error('unskip: ' + x.id); delete i.skip; }
+for (const x of extra.skip) { const i = items.find(i => i.id === x.id); if (!i) throw new Error('skip: ' + x.id); i.skip = x.why; }
+
 // ---- one id once, and keep the manual decisions
 const seen = new Set(), uniq = items.filter(i => !seen.has(i.id) && seen.add(i.id));
 if (fs.existsSync(OUT)) {
   const old = new Map(JSON.parse(fs.readFileSync(OUT, 'utf8')).items.map(i => [i.id, i]));
-  for (const it of uniq) { const o = old.get(it.id); if (!o) continue; for (const k of ['at', 'note']) if (o[k]) it[k] = o[k]; if (o.manual) { it.manual = true; if (o.skip) it.skip = o.skip; else delete it.skip; } }
+  for (const it of uniq) { const o = old.get(it.id); if (!o) continue; for (const k of ['at', 'near', 'note']) if (o[k]) it[k] = o[k]; if (o.manual) { it.manual = true; if (o.skip) it.skip = o.skip; else delete it.skip; } }
 }
 const commit = d => { try { return require('child_process').execFileSync('git', ['-C', path.join(ref, d), 'log', '-1', '--format=%h %cs'], { encoding: 'utf8' }).trim(); } catch { return ''; } };
 const doc = { tab: 'react', course: 'React', built: new Date().toISOString().slice(0, 10),
@@ -136,7 +142,7 @@ const doc = { tab: 'react', course: 'React', built: new Date().toISOString().sli
     { name: 'TanStack Query docs (React)', url: 'https://tanstack.com/query/latest/docs/framework/react/overview', at: commit('query'), used: 'الدليل صفحة صفحة' },
     { name: 'Testing Library docs', url: 'https://testing-library.com/docs/', at: commit('testing-library-docs'), used: 'queries و React Testing Library و user-event و jest-dom' },
     { name: 'Vite guide', url: 'https://vite.dev/guide/', at: commit('vite'), used: 'الدليل صفحة صفحة' } ],
-  fields: 'id, kind, name, group, ref, url | parts: أقسام الصفحة، كلها لازم تتغطى | skip: مستبعد وليه | at: «cmd الدرس» أو «cmd › عنوان القسم» (اتراجع يدوي) | note: ناقص فيه إيه | manual: قرار يدوي' };
+  fields: 'id, kind, name, group, ref, url | parts: أقسام الصفحة، كلها لازم تتغطى | skip: مستبعد وليه | at: «cmd الدرس» أو «cmd › عنوان القسم» (اتراجع يدوي) | near و note: أقرب مكان دلوقتي، وإيه الناقص فيه (مش محسوب متغطي) | manual: قرار يدوي' };
 fs.writeFileSync(OUT, '{\n' + Object.entries(doc).map(([k, v]) => ` ${JSON.stringify(k)}: ${JSON.stringify(v, null, k === 'refs' ? 1 : 0)}`).join(',\n') + ',\n "items": [\n' + uniq.map(i => '  ' + JSON.stringify(i)).join(',\n') + '\n ]\n}\n');
 const by = {}; for (const i of uniq) { const k = i.kind + (i.kind === 'lib' ? ' ' + i.ref : '') + (i.skip ? ' (مستبعد)' : ''); by[k] = (by[k] || 0) + 1; }
 console.log(uniq.length, 'بند، في المنهج', uniq.filter(i => !i.skip).length); console.log(by);
