@@ -3229,7 +3229,7 @@ keys.addEventListener("click", (e) => {
 
 ## نقيسها بدل ما نبص عليها
 
-نفس خطوات اليوزر بـ Playwright: المؤشر بعد الـ 3، دوسة على ×، وبعدها يكتب 5 من الكيبورد، وبعدها Ctrl+Z.
+نفس خطوات اليوزر بـ Playwright: المؤشر بعد الـ 3، دوسة على ×، وبعدها يكتب 5 من الكيبورد، وبعدها Ctrl+Z. (مرة واحدة في الفولدر: [[npm i -D @playwright/test]]. السكربت بيشغّل Chrome اللي متسطب عندك.)
 
 ~~~js keys.mjs
 import path from "node:path";

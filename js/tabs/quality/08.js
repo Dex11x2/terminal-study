@@ -1063,7 +1063,7 @@ Express، وراوتر حسابات ورا تسجيل دخول، وراوتر we
 ~~~js src/session.js
 export function requireSession(req, res, next) {
   const id = req.get("x-session-id");
-  if (!id) return res.status(401).json({ message: "Session ID is required" });
+  if (!id) return res.status(401).json({ message: "Please log in first" });
   if (id !== "sara-session") return res.status(401).json({ message: "Invalid session" });
   next();
 }
@@ -1102,7 +1102,19 @@ app.use("/api/v1", account);
 app.use("/api/v1", webhooks);
 ~~~
 
-و [[package.json]] فيه [["type": "module"]] و [[express]] (اتجرّب على 5.3.0).
+جهّز الفولدر في Git Bash، وحط الأربع ملفات اللي فوق في [[src]] **قبل** سطر [[git add]]:
+
+~~~bash
+mkdir shop && cd shop
+npm init -y
+npm pkg set type=module            # عشان import يشتغل في ملفات .js
+npm i express                      # اتجرّب على 5.3.0
+mkdir src test
+echo node_modules > .gitignore
+git init
+git add .
+git commit -m "old webhook"        # الكود القديم متسجّل: هنرجعله في الخطوة ٢
+~~~
 
 ---
 
@@ -1175,7 +1187,7 @@ test("the gateway's own example is accepted", async () => {
 ✖ a wrong signature is refused because of the signature
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
-  +   message: 'Session ID is required',
+  +   message: 'Please log in first',
   -   message: 'Invalid signature',
 ✖ the gateway's own example is accepted
 ~~~
@@ -1211,6 +1223,7 @@ webhooks.post("/webhooks/pay", (req, res) => {
 ## الخطوة ٢: رجّع القديم، لازم يقع
 
 ~~~bash
+export PAY_SECRET=lab-secret   # sign() reads it
 git add test                # the new test stays
 git diff > fix.patch        # the fix, as a file
 git checkout -- src         # back to the old code
@@ -1227,14 +1240,17 @@ node --test                 # must pass
 ✔ the gateway's own example is accepted
 ~~~
 
+- [[export PAY_SECRET]] مرة واحدة لكل اللي جاي في نفس الترمنال. من غيره [[sign]] بترمي error، والسيرفر بيرد بصفحة 500، والاختبارين بيقعوا بعد التصليح كمان بـ [[SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON]]. وفي PowerShell: [[$env:PAY_SECRET = "lab-secret"]].
 - [[git add test]] الأول: بيحط الاختبار في الـ index، فـ [[git diff]] (من غير [[--staged]]) بيطلّع التصليح لوحده.
 - [[git checkout -- src]] بيمسح أي تعديل مش محفوظ في [[src]]. الـ patch هو نسختك الوحيدة: اتأكد إن الملف اتكتب قبل السطر ده ([[wc -l fix.patch]]).
 
-وبص على الرسالة كمان، مش الأحمر بس. هنا القديم وقع بـ [[Session ID is required]]، يعني بسبب **الترتيب** مش بسبب الفحص الناقص! لو عايز دليل على الفحص نفسه، رجّع الملف ده لوحده (أول تمرين).
+وبص على الرسالة كمان، مش الأحمر بس. هنا القديم وقع بـ [[Please log in first]]، يعني بسبب **الترتيب** مش بسبب الفحص الناقص! لو عايز دليل على الفحص نفسه، رجّع الملف ده لوحده (أول تمرين).
 
 ---
 
 ## الخطوة ٣: متصحّحش ورقتك بنفسك
+
+ضيف الاختبار ده في الآخر، وزوّد [[sign]] جنب [[paid]] في سطر الـ [[import]]:
 
 ~~~js
 test("our signature matches our signature", () => {
@@ -1333,8 +1349,9 @@ test("strong: buying an empty item is refused because it is out of stock", async
 - الأول عدّى لأن [[null.name]] رمت [[TypeError]]. رفض فعلًا، بس من غلطة برمجة مش من نفاد الكمية.
 - التاني بيقول «مش بيساوي sold»، والدالة رجّعت [[0]]. أي قيمة في الدنيا غير [["sold"]] كانت هتعدّي.
 - التالت وحده محدد: عنصر حقيقي، ورسالة محددة. و [[Missing expected rejection]] معناها إن الدالة **مرمتش** خالص: [[1 > undefined]] بتطلع [[false]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[mutate.sh <ملف> <تعبير sed>]] يكسر سطر في الكود، ويشغّل الاختبارات، ويقول «اتمسك» أو «محدش أخد باله»، ويرجّع الملف زي ما كان. جرّبه على ٤ سطور في [[webhooks.routes.js]]. ولو حاجة محدش أخد باله منها، اكتب الاختبار الناقص.`, done: R`لقيت سطر واحد على الأقل مالوش اختبار، والملف في الآخر مفيهوش تغيير ([[git status]] نضيف).`, sol: R`~~~bash mutate.sh
+            { lvl: 'تطبيق', t: R`**ابني:** [[mutate.sh <ملف> <تعبير sed>]] يكسر سطر في الكود، ويشغّل الاختبارات، ويقول «اتمسك» أو «محدش أخد باله»، ويرجّع الملف زي ما كان. جرّبه على ٤ سطور في [[webhooks.routes.js]]. ولو حاجة محدش أخد باله منها، اكتب الاختبار الناقص.`, done: R`لقيت سطر واحد على الأقل مالوش اختبار، والملف في الآخر مفيهوش تغيير ([[git status --short src]] مبيطبعش حاجة).`, sol: R`~~~bash mutate.sh
 # mutate.sh <file> <sed expression>: break one line on purpose, the tests must fail
+node --test > /dev/null 2>&1 || { echo "the tests already fail: fix that first"; exit 2; }
 cp "$1" "$1.bak"
 sed -i "$2" "$1"
 if cmp -s "$1" "$1.bak"; then echo "nothing changed: check the expression"; code=2
@@ -1363,6 +1380,8 @@ nothing changed: check the expression
 
 الرابعة مفاجأة: لو شلنا السطر اللي **بيسجّل الدفعة** محدش هيلاحظ. اختبرنا إن الغلط ميتسجّلش، ونسينا نختبر إن الصح بيتسجّل. السطر الناقص في آخر اختبار المثال: [[assert.equal(paid.has("P-901"), true);]]
 
+وأول سطر مهم: لو الاختبارات واقعة أصلًا (نسيت [[PAY_SECRET]] مثلًا)، كل كسر هيبان [[caught]]. جرّبناها من غير السطر ده ومن غير السر: الأربعة طلعوا [[caught]]، ومنهم اللي محدش بيمسكه.
+
 وفحص [[cmp]] مهم: من غيره تعبير [[sed]] غلط مبيغيّرش حاجة، والاختبارات بتعدّي، والسكربت يقول [[SURVIVED]] وهو مكسرش أي سطر. يعني نفس فخ الدرس في أداة الاختبار نفسها. وفيه أدوات جاهزة بتعمل ده على كل السطور، زي Stryker.` },
           ],
           ref: [
@@ -1373,7 +1392,7 @@ nothing changed: check the expression
           ci: [
             { os: [R`ubuntu`, R`windows`], sh: R`bash`, run: R`export GIT_CONFIG_GLOBAL="$PWD/gc"; git config --global user.name nour; git config --global user.email nour@example.com
 git init -q shop && cd shop && mkdir src
-echo 'exports.pay = (sig) => ({ status: 401, message: "Session ID is required" });' > src/pay.js
+echo 'exports.pay = (sig) => ({ status: 401, message: "Please log in first" });' > src/pay.js
 printf 'const { pay } = require("./src/pay.js");\nrequire("node:assert").equal(pay("wrong").status, 401);\n' > weak.js
 printf 'const { pay } = require("./src/pay.js");\nrequire("node:assert").equal(pay("wrong").message, "Invalid signature");\n' > strong.js
 git add . && git commit -qm old

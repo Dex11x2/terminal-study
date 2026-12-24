@@ -3670,7 +3670,7 @@ radius          7      1
             R`قفلة اللفّة.`,
             R`جدول مترتب من الأكتر للأقل. آخر السطور هي المقاسات اليتيمة.`,
           ],
-          sol: R`في مواقع كتير هتلاقي مقاسين قريبين زي [[14px]] و [[13.3333px]]. التاني غالبًا مش قرار حد: ده المقاس الافتراضي لـ [[button]] و [[input]] و [[small]] في المتصفح. سطر [[button, input { font: inherit }]] بيشيله.
+          sol: R`في مواقع كتير هتلاقي مقاسين قريبين زي [[14px]] و [[13.3333px]]. التاني غالبًا مش قرار حد: ده المقاس الافتراضي لـ [[button]] و [[input]] في المتصفح، وسطر [[button, input { font: inherit }]] بيشيله. و [[small]] جوه نص 16px بيطلع نفس الرقم من سبب تاني ([[font-size: smaller]])، ومحتاج مقاس صريح.
 
 اتقاس في Chrome 159 على شاشة 1000 × 420، والتباين بمعادلة WCAG.`,
           practice: [
@@ -3761,6 +3761,8 @@ process.exitCode = over ? 1 : 0;
 before.html text colors 10 (max 5), backgrounds 9 (max 5), sizes 12 (max 6), weights 6 (max 2), radius 7 (max 2)
 after.html ok
 ~~~
+
+قبله مرة واحدة في الفولدر: [[npm i -D @playwright/test]] (بيشغّل Chrome اللي متسطب عندك).
 
 [[noise.js]] بيرجّع الأرقام في آخره، فنفس الملف شغال في الـ Console وهنا: [[page.evaluate]] بياخد نصّه ويشغّله جوه الصفحة.
 

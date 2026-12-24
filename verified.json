@@ -5220,9 +5220,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|القاعدة مكتوبة ومش بتبان": {
-  "hash": "cc39762ee64e",
+  "hash": "9d59678f9fef",
   "date": "2026-12-24",
-  "on": "headless Chrome 159 + Node 24 on Windows 11 (24 Dec 2026)"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "css|المراجعة النهائية: مقاسات و a11y وأداء ونشر": {
   "hash": "9d4e43832e74",
@@ -5330,9 +5330,9 @@
   "on": "Chrome 157 headless on Windows 11; Nu Html Checker; docs: screen reader speech (W3C WAI, MDN) | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|قيس دوشة الصفحة": {
-  "hash": "90ce045cfb09",
+  "hash": "9686588ee883",
   "date": "2026-12-24",
-  "on": "Chrome 159 headless, windows"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "css|كلمة بتتبدّل في عنوان": {
   "hash": "26b45efd3c5b",
@@ -11740,9 +11740,9 @@
   "on": "Chrome 157/158 via Playwright and raw DevTools Protocol on a local node:http server (localhost for service workers), Node 24.22"
  },
  "js|vm.Script على الصفحات المتصدّرة": {
-  "hash": "2b5bf6591442",
+  "hash": "014000c341bd",
   "date": "2026-12-24",
-  "on": "Node 24.22 + Chrome 159 headless على ويندوز"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "js|void: void 0 و fire-and-forget": {
   "hash": "c96689457af5",
@@ -11775,9 +11775,9 @@
   "on": "Windows, Node 24.22 and npm 11, and Chrome 157 with fake camera/mic on a local node:http server"
  },
  "js|أداة بتقول «مفيش ناقص»": {
-  "hash": "2376ccdffeaa",
+  "hash": "4d509f03a242",
   "date": "2026-12-24",
-  "on": "Node 24 on Windows 11, Git Bash + pwsh (24 Dec 2026)"
+  "on": "Node 24.22 + Git Bash على ويندوز"
  },
  "js|أشكال بالـ loops": {
   "hash": "d026d521743a",
@@ -11805,9 +11805,9 @@
   "on": "Windows, Node 24.22 (multi-file sols run with their entry file), Chromium for the parseint-trap page"
  },
  "js|احسب قبل ما تكبّر الداتا": {
-  "hash": "e82ea039fa1f",
+  "hash": "86b6219588eb",
   "date": "2026-12-24",
-  "on": "Chrome 159 headless, node 24, windows"
+  "on": "node:24-alpine بحد 1g (pwsh و Git Bash)"
  },
  "js|اختار التركيبة الصح": {
   "hash": "f0d370b86e4d",
@@ -11870,9 +11870,9 @@
   "on": "Chrome 158 via Playwright on local node:http servers, Node 24.22, axe for the projects"
  },
  "js|الصفحة بتعرض مشروع تاني": {
-  "hash": "570fa5418856",
+  "hash": "8ca5a6b3ab3b",
   "date": "2026-12-24",
-  "on": "Chrome 159 headless, node 24, windows"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز، المسح بأوامر CDP، docs: زراير DevTools"
  },
  "js|الـ DOM مش مكان الحالة": {
   "hash": "f68befe1186f",
@@ -12020,9 +12020,9 @@
   "on": "Chrome 157/158 via Playwright and raw DevTools Protocol on a local node:http server (localhost for service workers), Node 24.22"
  },
  "js|زرار بيكتب جوه الخانة": {
-  "hash": "24d7bfa4c410",
+  "hash": "7618a1060443",
   "date": "2026-12-24",
-  "on": "Chrome 159 headless, windows"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "js|شاشات من غير إعادة تحميل": {
   "hash": "7b7064ea6869",
@@ -17060,9 +17060,9 @@
   "on": "win11 Git Bash + pwsh 7 / ps 5.1"
  },
  "quality|401 للسبب الغلط": {
-  "hash": "48eaf7cc9ed3",
+  "hash": "a5ecd5b81f28",
   "date": "2026-12-24",
-  "on": "Node 24 + Express 5.3.0, Git Bash"
+  "on": "Node 24.22 + Express 5.3.0 + Git Bash على ويندوز"
  },
  "quality|@axe-core/playwright": {
   "hash": "40172741f14b",
@@ -17240,14 +17240,14 @@
   "on": "win11 Git Bash, vitest 5.0.3"
  },
  "quality|الصورة بايظة والصفحة سليمة": {
-  "hash": "62c61a7372e0",
+  "hash": "404825d02847",
   "date": "2026-12-24",
-  "on": "Chrome 159 headless + Playwright 1.66.1 على ويندوز"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "quality|الضغطة راحت لعنصر تاني": {
   "hash": "3668aa47a205",
   "date": "2026-12-24",
-  "on": "Playwright 1.66.1 + Chrome headless على ويندوز"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "quality|ترتيب الفحص في CI": {
   "hash": "ea64003ffef9",
@@ -17255,9 +17255,9 @@
   "on": "win11 local steps (pnpm 12.9.1) + actionlint; docs: Actions run"
  },
  "quality|جرّب الإجابة الغلط الأول": {
-  "hash": "b5b40188caa7",
+  "hash": "76ef4a2651c0",
   "date": "2026-12-24",
-  "on": "Node 24.22 + Playwright 1.66.1 + Chrome على ويندوز؛ ci في node:24-alpine"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "quality|خريطة الاختبارات": {
   "hash": "77580c16ce3f",
@@ -21890,9 +21890,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
  },
  "web|View Page Source و Inspect": {
-  "hash": "08921906c800",
+  "hash": "e4c7bf777d8e",
   "date": "2026-12-24",
-  "on": "Chrome 159 headless + node 24, windows (new drill)"
+  "on": "تمرين صفحة التوثيق: Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز؛ باقي الدرس متغيّرش من آخر مراجعة"
  },
  "web|WebSocket و SSE في Network": {
   "hash": "98e6dc11d7ba",

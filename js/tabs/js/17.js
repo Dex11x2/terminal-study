@@ -2970,7 +2970,23 @@ for (const f of fs.readdirSync("src")) {
 console.log("exported", fs.readdirSync("site").length, "pages");
 ~~~
 
-(وصفحة تالتة [[about.txt]] فيها سكربت سليم.)
+وصفحة تالتة سكربتها سليم:
+
+~~~html src/about.txt
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>عننا</title></head>
+<body>
+<h1>عننا</h1>
+<p id="year"></p>
+<script>
+document.querySelector("#year").textContent = "2027";
+</script>
+</body>
+</html>
+~~~
+
+احفظ التصدير القديم باسم [[export.mjs]] وشغّل [[node export.mjs]]: هيطبع [[exported 3 pages]]، والصفحات في فولدر [[site]].
 
 ---
 
@@ -3084,7 +3100,9 @@ for (const [name, html] of pages) fs.writeFileSync($__btsite/$__{name}$__bt, htm
 console.log("exported", pages.length, "pages");
 ~~~
 
-~~~text بعد ما كسرنا about.txt بالقصد
+اكسره بالقصد: في [[about.txt]] خلّي [[document.querySelector]] تبقى [[document..querySelector]]، وشغّل التصدير:
+
+~~~text node export.mjs
 about.html:8 SyntaxError: Unexpected token '.'
 nothing was written
 exit 1
@@ -3120,11 +3138,11 @@ exit 1
 const tag = "<script>alert(1)</script>";
 document.querySelector("#out").textContent = "وصلت";
 </script>
-~~~`, done: R`الصفحة كتبت «وصلت»، والفحص قال [[0 broken scripts]].`, sol: R`~~~js
+~~~`, done: R`الصفحة كتبت «وصلت»، والفحص قال [[0 broken scripts]]. (حط [[end.html]] لوحدها في فولدر [[end]] وشغّل [[node check-scripts.mjs end]].)`, sol: R`~~~js
 const tag = "<script>alert(1)<\/script>";
 ~~~
 
-~~~text node check-scripts.mjs
+~~~text node check-scripts.mjs end
 قبل:  end.html:5 SyntaxError: Invalid or unexpected token
 بعد:  1 pages, 0 broken scripts
 ~~~
@@ -3183,7 +3201,7 @@ ok     onclick return confirm('متأكد؟')
 
 **(ب)**
 
-~~~html quiet.html
+~~~html quiet/quiet.html
 <!doctype html>
 <meta charset="utf-8">
 <button>إلغاء</button><p role="status">مفيش حجز</p>
@@ -3193,8 +3211,8 @@ document.querySelector("#cancel").onclick = () => {};
 ~~~
 
 ~~~text الاتنين
-node check-scripts.mjs     1 pages, 0 broken scripts
-الـ Console                TypeError: Cannot set properties of null (setting 'onclick')
+node check-scripts.mjs quiet     1 pages, 0 broken scripts
+الـ Console                      TypeError: Cannot set properties of null (setting 'onclick')
 ~~~
 
 الكتابة سليمة، والـ [[id]] ناقص من الزرار. دي غلطة وقت تشغيل، ومحتاجة متصفح: Playwright وفيه [[page.on("pageerror", …)]] على كل صفحة. الفحصين بيكمّلوا بعض: الأول بيعدّي على ألف صفحة في ثانية وفي أي CI، والتاني أبطأ وبيشوف أكتر.` },
@@ -3344,7 +3362,7 @@ if (missing.length < ALLOWED) console.log($__btانزل بـ ALLOWED لـ $__{mi
 شافت 6 صورة، ناقص 2 (المسموح 2): yogurt.jpg, rice.jpg
 ~~~
 
-- **[[import]] بدل regex:** الملفات دي JavaScript، فخلّي JavaScript تقراها. سطر واحد، سطرين، متغير: كله بيوصل نفس الـ object.
+- **[[import]] بدل regex:** الملفات دي JavaScript، فخلّي JavaScript تقراها. سطر واحد، سطرين، متغير: كله بيوصل نفس الـ object. (الملفات [[.js]] وفيها [[export]]، فلو عندك [[package.json]] لازم فيه [["type": "module"]]: [[npm init -y]] الجديد بيكتب [[commonjs]]، وساعتها بيقع بـ [[SyntaxError: Unexpected token 'export']].)
 - **[[mentions]] من نص الملف:** طريق غبي ومختلف. قيمته إنه مبيغلطش بنفس الطريقة.
 - **exit 2 غير exit 1:** ١ يعني «لقيت ناقص»، و ٢ يعني «معرفتش أفحص».
 - **[[ALLOWED]]:** اكتشفنا صورتين قدام ومش هنصوّرهم النهارده. بدل ما نقفل الفحص، بنسجّل الدين كرقم بينزل بس. أي صورة ناقصة جديدة بتوقّعه.
@@ -3410,16 +3428,16 @@ for (const [shape, source] of Object.entries(SHAPES)) {
 
 ~~~text
 node --test shapes.test.mjs
-ok 1 - سطر لكل خاصية
-not ok 2 - كله في سطر
-not ok 3 - single quotes
-not ok 4 - من متغير
+✔ سطر لكل خاصية
+✖ كله في سطر
+✖ single quotes
+✖ من متغير
 
 TOOL=photos-fixed.mjs node --test shapes.test.mjs
-ok 1 - سطر لكل خاصية
-ok 2 - كله في سطر
-ok 3 - single quotes
-ok 4 - من متغير
+✔ سطر لكل خاصية
+✔ كله في سطر
+✔ single quotes
+✔ من متغير
 ~~~
 
 الشكل الرابع ([[{ name: "x", photo }]]) مثير: [[import]] شاف صورة، وعدّاد النص مشافش [[photo:]] ولا مرة. العددين اختلفوا، فالأداة قالت «متصدّقش النتيجة» وخرجت بـ 2. إنذار زيادة، بس بصوت عالي، وده الاتجاه الصح للغلط.
