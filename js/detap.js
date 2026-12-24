@@ -955,6 +955,13 @@ höflich | - | مهذّب، بأدب
 Vegetarisches | vegetarisch | شيء نباتي: etwas Vegetarisches
 Echt | - | حقًا؟ (مفاجأة، مع الأصدقاء)
 paar | - | ein paar = بعض، عدد قليل من: ein paar Fragen = بعض الأسئلة
+gespielt | spielen | لعب (hat gespielt)
+umgezogen | umziehen | انتقل إلى سكن جديد (ist umgezogen)
+gewusst | wissen | عرف (hat gewusst)
+aufgestanden | aufstehen | نهض من النوم (ist aufgestanden)
+gesprochen | sprechen | تكلّم (hat gesprochen)
+gekauft | kaufen | اشترى (hat gekauft)
+verrückter | verrückt | مجنون، عجيب: ein verrückter Tag = يوم عجيب
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){
