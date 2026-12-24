@@ -654,7 +654,7 @@ bash: line 1: ecret1: unbound variable
           },
           teach: R`## الفكرة
 
-المتغير اسم شايل قيمة. المثال بيعمل متغير، ويستخدمه ٣ مرات بـ ٣ أشكال تنصيص مختلفة، ويحفظ ناتج أمر في متغير، وبعدين يمسحه. اتجرب في container أوبونتو 24.04 (bash 5.2).
+المتغير اسم شايل قيمة. المثال بيعمل متغير، ويستخدمه ٣ مرات بـ ٣ أشكال تنصيص مختلفة، ويحفظ ناتج أمر في متغير، وبعدين يمسحه. اتجرب في container أوبونتو 24.04 (bash 5.2) كيوزر عادي.
 
 ---
 
@@ -662,9 +662,13 @@ bash: line 1: ecret1: unbound variable
 
 اسم، و [[=]]، والقيمة، **لازقين من غير مسافات**. ليه؟ bash بيقسم أي سطر على المسافات، وأول كلمة يعتبرها اسم أمر:
 
-~~~text الناتج
-NAME = Ali    →    bash: NAME: command not found
-NAME= Ali     →    bash: Ali: command not found
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ bash -c 'NAME = Ali'; echo "exit=$?"
+bash: line 1: NAME: command not found
+exit=127
+$ bash -c 'NAME= Ali'; echo "exit=$?"
+bash: line 1: Ali: command not found
+exit=127
 ~~~
 
 في الأولى شاف أمر اسمه [[NAME]]. وفي التانية فهمها «شغّل أمر اسمه Ali، والمتغير NAME فاضي لحد ما يخلص». الاتنين رجّعوا exit code 127 (أمر مش موجود).
@@ -677,7 +681,9 @@ NAME= Ali     →    bash: Ali: command not found
 
 [[$]] قبل الاسم = «حط القيمة هنا». والـ double quotes بتسيب bash يعمل كده جواها:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ NAME="Ali"
+$ echo "Hello $NAME"
 Hello Ali
 ~~~
 
@@ -685,9 +691,12 @@ Hello Ali
 
 ## ٣. [[echo "$__{NAME}_backup"]]
 
-لو كتبت [[$NAME_backup]]، bash هيقرا الاسم لحد آخر حرف أو رقم أو [[_]]، فهيدوّر على متغير اسمه [[NAME_backup]]، ومش موجود فيطلع فاضي (جربناها: طبعت سطر فاضي). الأقواس المعقوفة [[{ }]] بتحدد فين الاسم بيخلص:
+لو كتبت [[$NAME_backup]]، bash هيقرا الاسم لحد آخر حرف أو رقم أو [[_]]، فهيدوّر على متغير اسمه [[NAME_backup]]، ومش موجود فيطلع فاضي (جربناها تحت بين قوسين: طلعت فاضية). الأقواس المعقوفة [[{ }]] بتحدد فين الاسم بيخلص:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ echo "[$NAME_backup]"
+[]
+$ echo "$__{NAME}_backup"
 Ali_backup
 ~~~
 
@@ -697,7 +706,8 @@ Ali_backup
 
 single quotes: كل حاجة جواها حرفية، bash مبيلمسهاش:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ echo 'Hello $NAME'
 Hello $NAME
 ~~~
 
@@ -707,8 +717,10 @@ Hello $NAME
 
 [[$( )]] بينفّذ الأمر ويحط ناتجه مكانه، فالمتغير بيشيل التاريخ نفسه:
 
-~~~text الناتج: echo "Today is $TODAY"
-Today is 2026-10-06
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ TODAY=$(date +%F)
+$ echo "Today is $TODAY"
+Today is 2026-12-24
 ~~~
 
 والأمر بيتنفذ مرة واحدة ساعة التعريف: لو استخدمت [[$TODAY]] بعد ساعة هيفضل نفس القيمة.
@@ -719,7 +731,9 @@ Today is 2026-10-06
 
 بيمسح المتغير خالص. وبعدها:
 
-~~~text الناتج: echo "after unset: [$NAME]"
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ unset NAME
+$ echo "after unset: [$NAME]"
 after unset: []
 ~~~
 
@@ -731,12 +745,12 @@ after unset: []
 
 سكربت Node بيدخل على لوحة تحكم بباسورد من متغير بيئة. الباسورد [[Lab$ecret1]]. كتبناه بين double quotes:
 
-~~~bash
-APASS="Lab$ecret1" node login.mjs
-~~~
-
-~~~text الناتج (Git Bash، و login.mjs بيطبع الطول بس مش الباسورد)
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob، node 18؛ login.mjs اللي تحت بيطبع الطول بس مش الباسورد)
+$ node --version
+v18.19.1
+$ APASS="Lab$ecret1" node login.mjs; echo "exit=$?"
 login failed (got 3 chars)
+exit=1
 ~~~
 
 مفيش ولا رسالة من الشيل. جوه double quotes bash شاف [[$ecret1]] متغير، ومفيش متغير بالاسم ده، فحط مكانه **فاضي**، والسكربت استلم [[Lab]] بس (٣ حروف). ومن بره شكلها «الباسورد غلط» أو «السيرفر رافض»، والسبب في الشيل.
@@ -745,15 +759,12 @@ login failed (got 3 chars)
 
 اطبع اللي وصل فعلًا بطريقة متكشفش السر: الطول، أو [[echo]] على باسورد تجربة مش الحقيقي:
 
-~~~bash
-echo "double: [Lab$ecret1]"
-echo 'single: [Lab$ecret1]'
-bash -uc 'echo "Lab$ecret1"'
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ echo "double: [Lab$ecret1]"
 double: [Lab]
+$ echo 'single: [Lab$ecret1]'
 single: [Lab$ecret1]
+$ bash -uc 'echo "Lab$ecret1"'
 bash: line 1: ecret1: unbound variable
 ~~~
 
@@ -767,13 +778,28 @@ APASS="Lab\$ecret1" node login.mjs       # أو \ قبل الـ $
 read -rs APASS && export APASS && node login.mjs   # أو اكتبه من غير ما يظهر
 ~~~
 
-~~~text الناتج (التلاتة)
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob، node 18؛ read متبعتله الباسورد من printf بدل الكيبورد، وآخر سطر من غير APASS خالص)
+$ APASS='Lab$ecret1' node login.mjs
 login ok
+$ APASS="Lab\$ecret1" node login.mjs
+login ok
+$ printf '%s\n' 'Lab$ecret1' | { read -rs APASS && export APASS && node login.mjs; }
+login ok
+$ node login.mjs; echo "exit=$?"
+APASS is not set
+exit=2
 ~~~
 
 - **single quotes** [['...']]: bash مبيلمسش أي حاجة جواها، فـ [[$]] و [[!]] و [[\]] بيوصلوا زي ما هم. ولو الباسورد نفسه فيه [[']]: اقفل وافتح حواليها [['Lab'\''x$1']] (اتجرّب: وصل [[Lab'x$1]]).
 - **متغير بيئة للأمر بس** ([[APASS=... node ...]] على نفس السطر): السر مش بيتكتب في ملف في المشروع (ممكن يترفع على git بالغلط)، والسكربت بيقراه بـ [[process.env.APASS]]. وبيعيش للأمر ده بس.
 - [[read -rs]]: [[-s]] من غير ما الحروف تظهر، و [[-r]] عشان [[\]] متتاكلش. وكده الباسورد مبيتسجّلش في [[history]] كمان، عكس السطر اللي فوق.
+
+وحيلة الـ [[']] جوه single quotes:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ Q='Lab'\''x$1'; printf '%s\n' "$Q"
+Lab'x$1
+~~~
 
 والسكربت نفسه يفرّق بين «مش موجود» و «غلط»، عشان الرسالة تقولك فين المشكلة:
 
@@ -792,12 +818,13 @@ console.log('login ok');
 
 لما المتغير من غير تنصيص، bash بيقسم قيمته على المسافات. جربناها بـ [[printf '[%s]\n']] اللي بيطبع كل argument بين قوسين:
 
-~~~text الناتج
-X="my notes.txt"
-
-printf '[%s]\n' $X      →   [my]
-                             [notes.txt]
-printf '[%s]\n' "$X"    →   [my notes.txt]
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ X="my notes.txt"
+$ printf '[%s]\n' $X
+[my]
+[notes.txt]
+$ printf '[%s]\n' "$X"
+[my notes.txt]
 ~~~
 
 من غير تنصيص الأمر استلم كلمتين، يعني لو كان [[rm $X]] كان هيحاول يمسح ملفين مش موجودين.
@@ -947,11 +974,14 @@ img-10.jpg
 
 - [['Hello %s\n']] القالب، بين single quotes عشان الشيل ميلمسش [[%]] ولا [[\]].
 - [[%s]] (string) مكان لنص.
-- [[\n]] سطر جديد. printf مش بينزل سطر لوحده: [[printf 'x']] لزقت الـ prompt جنبها.
+- [[\n]] سطر جديد. printf مش بينزل سطر لوحده: [[printf 'x']] لزقت اللي بعدها جنبها (تاني أمر تحت).
 - [["Ali"]] القيمة اللي تروح مكان [[%s]].
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ printf 'Hello %s\n' "Ali"
 Hello Ali
+$ printf 'x'; printf 'y\n'
+xy
 ~~~
 
 ---
@@ -966,7 +996,8 @@ Hello Ali
 | [[%-10s]] | نص في ١٠ خانات، و [[-]] تخليه محاذي شمال (المسافات بعده) |
 | [[%5d]] | [[d]] (decimal) رقم صحيح في ٥ خانات |
 
-~~~text الناتج (مع cat -A عشان تبان نهاية السطر $)
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ { printf '%-10s %5s\n' "Name" "Size"; printf '%-10s %5d\n' "app.log" 120; } | cat -A
 Name        Size$
 app.log      120$
 ~~~
@@ -975,15 +1006,22 @@ app.log      120$
 
 مقارنة سريعة للرقم ٤٢ بتلات أشكال ([[%5d|%-5d|%05d]]):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ printf '%5d|%-5d|%05d\n' 42 42 42
    42|42   |00042
 ~~~
 
 و [[%d]] مع حاجة مش رقم صحيح:
 
-~~~text الناتج
-printf '%d\n' abc   →   printf: abc: invalid number   (وطبع 0)
-printf '%d\n' 3.5   →   printf: 3.5: invalid number   (وطبع 3)
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ bash -c "printf '%d\n' abc"; echo "exit=$?"
+bash: line 1: printf: abc: invalid number
+0
+exit=1
+$ bash -c "printf '%d\n' 3.5"; echo "exit=$?"
+bash: line 1: printf: 3.5: invalid number
+3
+exit=1
 ~~~
 
 والاتنين رجّعوا exit code 1.
@@ -994,7 +1032,8 @@ printf '%d\n' 3.5   →   printf: 3.5: invalid number   (وطبع 3)
 
 [[f]] (floating point) رقم بكسر، و [[.2]] رقمين بعد العلامة، وبيقرّب:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ printf '%.2f\n' 3.14159
 3.14
 ~~~
 
@@ -1004,7 +1043,8 @@ printf '%d\n' 3.5   →   printf: 3.5: invalid number   (وطبع 3)
 
 القالب فيه مكان واحد والقيم تلاتة، فـ printf بيعيد القالب لحد ما القيم تخلص:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ printf '%s\n' a b c
 a
 b
 c
@@ -1017,7 +1057,9 @@ c
 - [[-v NUM]] (variable): متطبعش، حط الناتج في متغير اسمه NUM.
 - [[%03d]]: رقم في ٣ خانات، والـ [[0]] تملا الفاضي أصفار بدل مسافات.
 
-~~~text الناتج: echo "img-$NUM.jpg"
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ printf -v NUM '%03d' 7
+$ echo "img-$NUM.jpg"
 img-007.jpg
 ~~~
 
@@ -1025,28 +1067,31 @@ img-007.jpg
 
 ## الفخ: متغير جوه القالب
 
-~~~bash
-MSG="Disk 85% full"
-printf "$MSG\n"
-printf '%s\n' "$MSG"
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ MSG="Disk 85% full"
+$ printf "$MSG\n"
 Disk 85 0.000000ull
+$ printf '%s\n' "$MSG"
 Disk 85% full
+$ printf '100%%\n'
+100%
 ~~~
 
-في الأولى الرسالة بقت جزء من القالب، فـ printf قرا [[% f]] (من [[% full]]) كمكان لرقم بكسر، وحط صفر وأكل الـ f. في التانية الرسالة قيمة، فاتطبعت زي ما هي. ولو عايز [[%]] حرفية في القالب نفسه اكتبها [[%%]]: [[printf '100%%\n']] بتطبع [[100%]].
+في الأولى الرسالة بقت جزء من القالب، فـ printf قرا [[% f]] (من [[% full]]) كمكان لرقم بكسر، وحط صفر وأكل الـ f. في التانية الرسالة قيمة، فاتطبعت زي ما هي. ولو عايز [[%]] حرفية في القالب نفسه اكتبها [[%%]]: [[printf '100%%\n']] بتطبع [[100%]] (آخر سطر).
 
 ---
 
 ## وليه مش [[echo -e]]؟
 
-~~~text الناتج
-bash -c 'echo -e "a\nb"'   →   a
-                               b
-sh -c 'echo -e "a\nb"'     →   -e a
-                               b
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ bash -c 'echo -e "a\nb"'
+a
+b
+$ sh -c 'echo -e "a\nb"'
+-e a
+b
+$ ls -l /bin/sh
+lrwxrwxrwx 1 root root 4 Mar 31  2024 /bin/sh -> dash
 ~~~
 
 الـ [[sh]] على أوبونتو (dash) طبع [[-e]] نفسها كلام. printf بيطلع نفس الناتج في الاتنين، وعلى الماك كمان.
@@ -1210,9 +1255,13 @@ cancelled
 
 ليه [[-r]]؟ جربنا سطر فيه [[a\b]]:
 
-~~~text الناتج
-read X      →   ab
-read -r X   →   a\b
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ printf 'a\\b\n' | { read X; echo "read X      ->  $X"; }
+read X      ->  ab
+$ printf 'a\\b\n' | { read -r X; echo "read -r X   ->  $X"; }
+read -r X   ->  a\b
+$ printf '  lead  \n' | { read -r X; echo "[$X]"; }
+[lead]
 ~~~
 
 من غيرها bash اعتبر [[\]] علامة هروب وشالها. وكمان [[read]] بيشيل المسافات اللي في أول وآخر السطر: سطر فيه مسافتين قبل كلمة lead ومسافتين بعدها اتقري [[lead]] بس.
@@ -1235,9 +1284,10 @@ read -r X   →   a\b
 
 [[$__{#PASS}]]: الـ [[#]] قبل اسم المتغير جوه الأقواس = عدد حروف القيمة (درس [[$__{#VAR} و $__{VAR:0:3}]]). فبتطبع الطول من غير الباسورد نفسه. لما كتبنا [[shop]] و [[hunter22]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ ask.sh هو المثال، و script -qec عامل terminal، والإدخال متبعت سطر سطر)
+$ { sleep 0.5; printf 'shop\n'; sleep 0.5; printf 'hunter22\n'; sleep 1; } | script -qec 'bash ask.sh' /dev/null | tr -d '\r'
 Project name: shop
-Password:
+Password: 
 Creating shop (password length: 8)
 ~~~
 
@@ -1250,6 +1300,16 @@ Creating shop (password length: 8)
 - لما بعتنا الإجابات بـ pipe بدل الكيبورد ([[printf 'shop\nhunter22\n' | bash ask.sh]])، السكربت قراها عادي بس الـ prompts **ماظهرتش**: bash بيطبع رسالة [[-p]] بس لو المدخلات جاية من terminal.
 - ولما شغّلناه بـ [[< /dev/null]] (مدخلات فاضية، زي cron)، مااستناش ومااشتكاش: طبع [[Creating  (password length: 0)]] و exit code 0. عشان كده [[read]] مكانه السكربتات اللي بتشغّلها بإيدك.
 
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ السطر الفاضي هو الـ echo اللي بعد الباسورد)
+$ printf 'shop\nhunter22\n' | bash ask.sh
+
+Creating shop (password length: 8)
+$ bash ask.sh < /dev/null; echo "exit=$?"
+
+Creating  (password length: 0)
+exit=0
+~~~
+
 ---
 
 ## الحل: [[solCode]] سطر سطر
@@ -1260,9 +1320,18 @@ Creating shop (password length: 8)
 - [[exit 1]] وقّف السكربت برقم فشل.
 - [[mkdir -p -- "$DIR"]]: [[--]] معناها «مفيش options بعد كده»، فلو حد كتب اسم يبدأ بـ [[-]] ميتفهمش option. والتنصيص بيخلي [[my project]] فولدر واحد.
 
-~~~text الناتج
-my project      →   Created my project   (و ls بيوري فولدر واحد: my project)
-Enter فاضي      →   No name given   (exit code 1)
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ mkdir-ask.sh هو الحل، و script -qec عامل terminal، والإدخال متبعت سطر سطر)
+$ { sleep 0.5; printf 'my project\n'; sleep 1; } | script -qec 'bash mkdir-ask.sh' /dev/null | tr -d '\r'
+Folder name: my project
+Created my project
+$ ls
+ask.sh
+mkdir-ask.sh
+my project
+$ { sleep 0.5; printf '\n'; sleep 1; } | script -qec 'bash mkdir-ask.sh; echo "exit=$?"' /dev/null | tr -d '\r'
+Folder name: 
+No name given
+exit=1
 ~~~
 
 ---
@@ -1456,10 +1525,17 @@ a b c
           },
           teach: R`## الفكرة
 
-الكلمات اللي بتكتبها بعد اسم السكربت بتوصله في متغيرات جاهزة. المثال بيطبعها بأكتر من طريقة. اتجرب في container أوبونتو 24.04 بالأمر:
+الكلمات اللي بتكتبها بعد اسم السكربت بتوصله في متغيرات جاهزة. المثال بيطبعها بأكتر من طريقة. اتجرب في container أوبونتو 24.04 جديد بالأمر ده، وده ناتجه كله:
 
-~~~bash
-./args.sh dev "my app" 3
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root؛ args.sh هو المثال وعليه chmod +x)
+$ ./args.sh dev "my app" 3
+Script: ./args.sh
+First: dev
+Count: 3
+- dev
+- my app
+- 3
+Branch: dev
 ~~~
 
 الشيل قسم السطر ده قبل ما السكربت يشوفه: [[dev]]، و [[my app]] (علامات التنصيص خلتها حتة واحدة، وهي نفسها مش بتوصل)، و [[3]].
@@ -1475,6 +1551,11 @@ a b c
 ## ٢. [[echo "First: $1"]]
 
 [[$1]] أول argument، و [[$2]] التاني لحد [[$9]]. من ١٠ ورايح لازم أقواس: [[$__{10}]] (جربناها بـ ١٠ قيم وطلعت صح، و [[$10]] من غير أقواس معناها [[$1]] وبعدها صفر). الناتج: [[First: dev]].
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ bash -c 'echo "$__{10} | $10"' _ a b c d e f g h i j
+j | a0
+~~~
 
 ---
 
@@ -1495,15 +1576,14 @@ done
 - [[for arg in ...; do ... done]]: كرر اللي بين [[do]] و [[done]] مرة لكل قيمة، والقيمة الحالية في [[arg]] (درس for في القسم الجاي).
 - [["$@"]] كل الـ arguments، وبالتنصيص كل واحد بيفضل لوحده زي ما وصل.
 
-~~~text الناتج
-- dev
-- my app
-- 3
-~~~
+والناتج في التشغيلة اللي فوق: كل واحد في سطر، و [[my app]] سطر واحد.
 
 ومن غير التنصيص ([[for a in $@]]) bash بيقسم تاني على المسافات:
 
-~~~text الناتج: بنفس الـ arguments بس $@ من غير تنصيص
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root؛ args-noq.sh = نفس السكربت بـ $@ من غير تنصيص، و grep بيسيب سطور اللوب بس)
+$ sed "s/\"\$@\"/\$@/" args.sh > args-noq.sh; grep "for arg" args-noq.sh
+for arg in $@; do
+$ bash args-noq.sh dev "my app" 3 | grep "^-"
 - dev
 - my
 - app
@@ -1525,6 +1605,23 @@ done
 | [[./args.sh dev "my app" 3]] | 3 | dev |
 | [[./args.sh dev my app 3]] | 4 (my و app اتفصلوا) | dev |
 | [[./args.sh]] | 0، و [[First:]] فاضية | main (القيمة الافتراضية) |
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ ./args.sh dev my app 3
+Script: ./args.sh
+First: dev
+Count: 4
+- dev
+- my
+- app
+- 3
+Branch: dev
+$ ./args.sh
+Script: ./args.sh
+First: 
+Count: 0
+Branch: main
+~~~
 
 ---
 
@@ -1626,7 +1723,7 @@ $ echo $((10#$M + 1))
           },
           teach: R`## الفكرة
 
-bash بيشوف أي قيمة كنص. [[$(( ))]] بتقوله «احسب اللي جوه كأرقام وحط النتيجة هنا». اتجرب في container أوبونتو 24.04.
+bash بيشوف أي قيمة كنص. [[$(( ))]] بتقوله «احسب اللي جوه كأرقام وحط النتيجة هنا». اتجرب في container أوبونتو 24.04 جديد كـ root (عشان نقدر نسطّب bc).
 
 ---
 
@@ -1634,7 +1731,10 @@ bash بيشوف أي قيمة كنص. [[$(( ))]] بتقوله «احسب الل�
 
 متغيرين عاديين، قيمتهم النص [[10]] والنص [[3]]. والدليل:
 
-~~~text الناتج: echo $A+$B
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ A=10
+$ B=3
+$ echo $A+$B
 10+3
 ~~~
 
@@ -1646,7 +1746,8 @@ bash لزق النصوص في بعض ومحسبش حاجة.
 
 جوه [[$(( ))]] اكتب المتغيرات من غير [[$]] (مسموح بيها، بس مش لازمة)، والمسافات براحتك:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ echo $((A + B))
 13
 ~~~
 
@@ -1654,8 +1755,11 @@ bash لزق النصوص في بعض ومحسبش حاجة.
 
 ## ٤. [[echo $((A / B))]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ echo $((A / B))
 3
+$ echo $((-7 / 2))
+-3
 ~~~
 
 مش 3.33: bash بيحسب أعداد صحيحة بس، والكسر بيتشال (مش بيتقرّب). حتى السالب: [[$((-7 / 2))]] طلعت [[-3]] مش -4.
@@ -1666,7 +1770,10 @@ bash لزق النصوص في بعض ومحسبش حاجة.
 
 [[%]] باقي القسمة: 10 على 3 = 3 والباقي 1:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ echo $((A % B))
+1
+$ N=7; echo $((N % 2))
 1
 ~~~
 
@@ -1680,8 +1787,15 @@ bash لزق النصوص في بعض ومحسبش حاجة.
 - [[scale=2]] رقمين بعد العلامة، و [[;]] بتفصل بين أمرين لـ bc.
 - [[|]] بتبعت النص لـ bc.
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ command -v bc || echo "bc: not installed"
+bc: not installed
+$ apt-get update -qq > /dev/null && apt-get install -y -qq bc > /dev/null 2>&1; command -v bc
+/usr/bin/bc
+$ echo "scale=2; 10/3" | bc
 3.33
+$ echo "10/3" | bc
+3
 ~~~
 
 ومن غير [[scale]]، [[echo "10/3" | bc]] طلعت [[3]]: الافتراضي صفر أرقام بعد العلامة.
@@ -1690,21 +1804,19 @@ bash لزق النصوص في بعض ومحسبش حاجة.
 
 ## العمليات كلها
 
-~~~text الناتج: echo $((A * B)) $((A - B)) $((2**10))
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ echo $((A * B)) $((A - B)) $((2**10))
 30 7 1024
 ~~~
 
 [[*]] ضرب، و [[-]] طرح، و [[**]] أُس (2 أُس 10). والعداد:
 
-~~~bash
-COUNT=0
-COUNT=$((COUNT + 1))
-COUNT=$((COUNT + 1))
-((COUNT++))
-echo "$COUNT"
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ COUNT=0
+$ COUNT=$((COUNT + 1))
+$ COUNT=$((COUNT + 1))
+$ ((COUNT++))
+$ echo "$COUNT"
 3
 ~~~
 
@@ -1847,11 +1959,25 @@ POSTGRES_USER=ali
 
 اقفل allexport ([[allexport off]])، عشان متغيرات السكربت اللي بعد كده متتبعتش للبرامج.
 
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ cat .env
+APP_NAME="My Shop"
+# comment
+DATABASE_URL=postgres://ali:pa=ss@db:5432/shop
+POSTGRES_USER=ali
+$ set -a; set -o | grep allexport
+allexport      	on
+$ . ./.env
+$ set +a; set -o | grep allexport
+allexport      	off
+~~~
+
 ---
 
 ## ٢. [[echo "$DATABASE_URL"]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ echo "$DATABASE_URL"
 postgres://ali:pa=ss@db:5432/shop
 ~~~
 
@@ -1859,11 +1985,17 @@ postgres://ali:pa=ss@db:5432/shop
 
 ## ٣. [[node scripts/migrate.js]]
 
-أي برنامج يتشغّل بعدها بيورث المتغيرات. مكانش فيه Node في الـ container، فجربنا بسكربت bash صغير بيطبع [[$APP_NAME]]:
+أي برنامج يتشغّل بعدها بيورث المتغيرات. وبدل Node جربنا بسكربت bash صغير بيطبع [[$APP_NAME]]، مرة من غير [[set -a]] ومرة بيها:
 
-~~~text الناتج
-من غير set -a:   shell: My Shop    child: []
-مع set -a:       shell: My Shop    child: [My Shop]
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ كل تجربة في bash جديد)
+$ cat child.sh
+echo "child: [$APP_NAME]"
+$ bash -c '. ./.env; echo "shell: $APP_NAME"; bash child.sh'
+shell: My Shop
+child: []
+$ bash -c 'set -a; . ./.env; set +a; echo "shell: $APP_NAME"; bash child.sh'
+shell: My Shop
+child: [My Shop]
 ~~~
 
 من غير [[set -a]] الشيل نفسه شايف القيمة، بس البرنامج اللي شغّله (child) شايفها فاضية. ده الفرق بين متغير شيل ومتغير بيئة (درس export و env).
@@ -1876,29 +2008,43 @@ postgres://ali:pa=ss@db:5432/shop
 - [[cut -d= -f2-]]: [[-d=]] (delimiter) قسّم على [[=]]، و [[-f2-]] (fields) خد من العمود التاني لحد الآخر.
 - [[$( )]] حوالين الكل حطت الناتج في [[DB_USER]].
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ DB_USER="$(grep -E '^POSTGRES_USER=' .env | cut -d= -f2-)"
+$ echo "$DB_USER"
 ali
 ~~~
 
 ليه [[-f2-]] مش [[-f2]]؟ على سطر الـ DATABASE_URL اللي الباسورد فيه [[=]]:
 
-~~~text الناتج
-cut -d= -f2    →   postgres://ali:pa
-cut -d= -f2-   →   postgres://ali:pa=ss@db:5432/shop
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ grep '^DATABASE_URL=' .env | cut -d= -f2
+postgres://ali:pa
+$ grep '^DATABASE_URL=' .env | cut -d= -f2-
+postgres://ali:pa=ss@db:5432/shop
 ~~~
 
 ---
 
 ## ليه مش [[export $(cat .env | xargs)]]؟
 
-~~~text الناتج
-bash: export: $__bt#': not a valid identifier
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ env -u بيضمن إن APP_NAME مش جاي من الشيل اللي فوق)
+$ cat .env | xargs
+APP_NAME=My Shop # comment DATABASE_URL=postgres://ali:pa=ss@db:5432/shop POSTGRES_USER=ali
+$ env -u APP_NAME bash -c 'export $(cat .env | xargs); echo "APP_NAME=[$APP_NAME]"'
+bash: line 1: export: $__bt#': not a valid identifier
 APP_NAME=[My]
 ~~~
 
 [[cat .env | xargs]] بيلم الملف كله في سطر واحد ويشيل علامات التنصيص: [[APP_NAME=My Shop # comment DATABASE_URL=...]]. و [[$( )]] من غير تنصيص بيتقسم على المسافات، فـ export استلم [[APP_NAME=My]] و [[Shop]] و [[#]] و [[comment]]: القيمة اتقطعت، والـ [[#]] مش اسم متغير ينفع.
 
-وبما إن [[.]] بينفّذ الملف كـ كود، السطر لازم يبقى bash سليم. ملف فيه [[NAME=My Shop]] من غير تنصيص طلّع [[./bad.env: line 1: Shop: command not found]] و NAME فضل فاضي.
+وبما إن [[.]] بينفّذ الملف كـ كود، السطر لازم يبقى bash سليم. ملف فيه [[NAME=My Shop]] من غير تنصيص طلّع [[./bad.env: line 1: Shop: command not found]] و NAME فضل فاضي:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ printf 'NAME=My Shop\n' > bad.env
+$ bash -c '. ./bad.env; echo "NAME=[$NAME]"'
+./bad.env: line 1: Shop: command not found
+NAME=[]
+~~~
 
 ---
 
@@ -2020,10 +2166,13 @@ still here: 1
 
 اقراها من الشمال لليمين: هات [[PORT]]، و [[:-]] «لو فاضي أو مش متعرّف»، استخدم [[3000]]. والنتيجة بتتحفظ في PORT نفسه.
 
-~~~text الناتج
-bash d.sh (من غير PORT)    →   Starting on port 3000
-PORT=8080 bash d.sh        →   Starting on port 8080
-PORT= bash d.sh (فاضي)     →   Starting on port 3000
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ d.sh هو المثال، والقيمتين الإجباريين متبعتين عشان نوصل لسطر الطباعة)
+$ DATABASE_URL=x BACKUP_PASSPHRASE=y bash d.sh
+Starting on port 3000
+$ DATABASE_URL=x BACKUP_PASSPHRASE=y PORT=8080 bash d.sh
+Starting on port 8080
+$ DATABASE_URL=x BACKUP_PASSPHRASE=y PORT= bash d.sh
+Starting on port 3000
 ~~~
 
 ([[PORT=8080 bash d.sh]] يعني المتغير ده للأمر ده بس.)
@@ -2048,8 +2197,10 @@ PORT= bash d.sh (فاضي)     →   Starting on port 3000
 
 [[:]] أمر بيعمل لا حاجة وبينجح. بس قبل ما أي أمر يتنفذ، bash بيفك الـ arguments بتاعته، وساعتها [[:?]] بتشتغل. فالسطر كله فحص بس من غير طباعة.
 
-~~~text الناتج: bash d.sh
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ bash d.sh; echo "exit=$?"
 d.sh: line 3: DATABASE_URL: DATABASE_URL missing in .env
+exit=1
 ~~~
 
 اسم الملف، ورقم السطر، واسم المتغير، ورسالتك. و [[echo $?]] = 1، و «Starting» مااتطبعتش.
@@ -2060,23 +2211,33 @@ d.sh: line 3: DATABASE_URL: DATABASE_URL missing in .env
 
 نفس الفحص، والرسالة بتقول لليوزر يعمل القيمة إزاي:
 
-~~~text الناتج: DATABASE_URL=x bash d.sh
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ DATABASE_URL=x bash d.sh; echo "exit=$?"
 d.sh: line 4: BACKUP_PASSPHRASE: run: openssl rand -base64 32
+exit=1
 ~~~
 
 ---
 
 ## ٥. [[echo "Starting on port $PORT"]]
 
-بتوصل هنا بس لو الفحصين عدّوا: [[DATABASE_URL=x BACKUP_PASSPHRASE=y PORT=8080 bash d.sh]] طبعت [[Starting on port 8080]] و exit code 0.
+بتوصل هنا بس لو الفحصين عدّوا: [[DATABASE_URL=x BACKUP_PASSPHRASE=y PORT=8080 bash d.sh]] طبعت [[Starting on port 8080]] و exit code 0:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ DATABASE_URL=x BACKUP_PASSPHRASE=y PORT=8080 bash d.sh; echo "exit=$?"
+Starting on port 8080
+exit=0
+~~~
 
 ---
 
 ## النقطتين بتفرق
 
-~~~text الناتج
-V=""        $__{V:-def} → [def]      $__{V-def} → []
-unset V     $__{V:-def} → [def]      $__{V-def} → [def]
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ V=""; echo "[$__{V:-def}] [$__{V-def}]"
+[def] []
+$ unset V; echo "[$__{V:-def}] [$__{V-def}]"
+[def] [def]
 ~~~
 
 من غير [[:]] القيمة الافتراضية بتشتغل بس لو المتغير مش متعرّف خالص، والفاضي بيفضل فاضي. وعلى سيرة الإخوات:
@@ -2088,16 +2249,43 @@ unset V     $__{V:-def} → [def]      $__{V-def} → [def]
 | [[$__{V:?msg}]] | وقّف السكربت | — |
 | [[$__{V:?}]] | وقّف برسالة جاهزة | [[V: parameter null or not set]] |
 
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ V=""; echo "[$__{V:-x}]"; echo "V=[$V]"
+[x]
+V=[]
+$ V=""; echo "[$__{V:=x}]"; echo "V=[$V]"
+[x]
+V=[x]
+$ bash -c 'V=""; : "$__{V:?}"'
+bash: line 1: V: parameter null or not set
+~~~
+
 ---
 
 ## الحل: مع [[set -u]]
 
 [[set -u]] بيوقف السكربت لو استخدمت متغير مش متعرّف:
 
-~~~text الناتج
-echo "$MISSING"            →   line 3: MISSING: unbound variable   (exit 1)
-echo "$__{MISSING:-none}"     →   none   (وكمّل)
-: "$__{MISSING:?حط MISSING}"  →   line 4: MISSING: حط MISSING   (exit 1)
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ m.sh من غير قيمة افتراضية، و m2.sh هو الحل)
+$ cat m.sh; bash m.sh; echo "exit=$?"
+#!/usr/bin/env bash
+set -u
+echo "$MISSING"
+echo "after"
+m.sh: line 3: MISSING: unbound variable
+exit=1
+$ cat m2.sh; bash m2.sh; echo "exit=$?"
+#!/usr/bin/env bash
+set -u
+echo "$__{MISSING:-none}"
+: "$__{MISSING:?حط MISSING}"
+echo "after"
+none
+m2.sh: line 4: MISSING: حط MISSING
+exit=1
+$ MISSING=x bash m2.sh
+x
+after
 ~~~
 
 ومع [[MISSING=x bash m2.sh]] كله عدّى: [[x]] وبعدها [[after]].
@@ -2261,7 +2449,16 @@ exit=1
           },
           teach: R`## الفكرة
 
-[[envsubst]] بيقرا نص، ويبدّل أي [[$__{VAR}]] جواه بقيمته من متغيرات البيئة، ويطبع النتيجة. المثال بيملا template لـ JSON وواحد لـ Nginx. اتجرب في container أوبونتو 24.04؛ الأمر مكانش في الصورة فسطّبناه بـ [[apt install gettext-base]]. ودي الملفات اللي جربنا عليها:
+[[envsubst]] بيقرا نص، ويبدّل أي [[$__{VAR}]] جواه بقيمته من متغيرات البيئة، ويطبع النتيجة. المثال بيملا template لـ JSON وواحد لـ Nginx. اتجرب في container أوبونتو 24.04 جديد كـ root؛ الأمر مكانش في الصورة فسطّبناه من باكدج [[gettext-base]]:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ command -v envsubst || echo "envsubst: not installed"
+envsubst: not installed
+$ apt-get update -qq > /dev/null && apt-get install -y -qq gettext-base > /dev/null 2>&1; command -v envsubst
+/usr/bin/envsubst
+~~~
+
+ودي الملفات اللي جربنا عليها:
 
 ~~~text templates/flow.json
 {"url": "$__{APP_URL}/hook", "chat": "$__{CHAT_ID}", "code": "const u = $__bt$__{user}$__bt", "token": "$__{BOT_TOKEN}"}
@@ -2278,7 +2475,8 @@ proxy_set_header Host $host;
 
 [[export]] بيعمل متغيرين ويخليهم متغيرات بيئة. ليه لازم؟ envsubst برنامج منفصل، وبيشوف البيئة بس:
 
-~~~text الناتج: LOCALV=1; echo 'v=$LOCALV' | envsubst
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ LOCALV=1; echo 'v=$LOCALV' | envsubst
 v=
 ~~~
 
@@ -2292,8 +2490,14 @@ v=
 | [[< templates/flow.json]] | خد المدخلات من الملف ده |
 | [[> out/flow.json]] | اكتب الناتج في الملف ده |
 
-~~~text الناتج: cat out/flow.json
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ export APP_URL=http://app:8080 CHAT_ID=12345
+$ envsubst '$__{APP_URL} $__{CHAT_ID}' < templates/flow.json > out/flow.json
+$ cat out/flow.json
 {"url": "http://app:8080/hook", "chat": "12345", "code": "const u = $__bt$__{user}$__bt", "token": "$__{BOT_TOKEN}"}
+$ envsubst --variables '$__{APP_URL} $__{CHAT_ID}'
+APP_URL
+CHAT_ID
 ~~~
 
 الاتنين اللي في القايمة اتبدلوا، وكود الـ JavaScript و [[BOT_TOKEN]] فضلوا زي ما هم. و [[envsubst --variables '$__{APP_URL} $__{CHAT_ID}']] بيطبع الأسامي اللي هيفهمها من القايمة: [[APP_URL]] و [[CHAT_ID]].
@@ -2302,7 +2506,8 @@ v=
 
 بـ double quotes الشيل بيفك [[$__{APP_URL}]] لـ [[http://app:8080]] قبل ما envsubst يشوفها، فالقايمة بتوصله من غير أي اسم متغير، ومبيبدّلش حاجة:
 
-~~~text الناتج: echo 'a=$__{APP_URL} b=$__{CHAT_ID}' | envsubst "$__{APP_URL}"
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root؛ في نفس الشيل بعد الـ export)
+$ echo 'a=$__{APP_URL} b=$__{CHAT_ID}' | envsubst "$__{APP_URL}"
 a=$__{APP_URL} b=$__{CHAT_ID}
 ~~~
 
@@ -2316,7 +2521,8 @@ a=$__{APP_URL} b=$__{CHAT_ID}
 - [[\$]] و [[\{]] و [[\}]] الرموز نفسها حرفيًا (الـ backslash بيلغي معناها الخاص في الـ regex)، و [[A-Z_]] جوه أقواس مربعة يعني حرف كابيتال أو [[_]]، و [[+]] بعدها مرة أو أكتر.
 - [[sort -u]] رتّب وشيل المكرر.
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ grep -oE '\$\{[A-Z_]+\}' out/flow.json | sort -u
 $__{BOT_TOKEN}
 ~~~
 
@@ -2328,7 +2534,9 @@ $__{BOT_TOKEN}
 
 [[DOMAIN=example.com]] قبل الأمر = متغير بيئة للأمر ده بس، من غير export.
 
-~~~text الناتج: cat nginx/site.conf
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ DOMAIN=example.com envsubst '$__{DOMAIN}' < nginx/site.conf.tpl > nginx/site.conf
+$ cat nginx/site.conf
 server_name example.com;
 proxy_set_header Host $host;
 ~~~
@@ -2337,14 +2545,24 @@ proxy_set_header Host $host;
 
 ## من غير قايمة
 
-~~~text الناتج: DOMAIN=example.com envsubst < nginx/site.conf.tpl
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root؛ تاني أمر على الـ JSON من غير قايمة)
+$ DOMAIN=example.com envsubst < nginx/site.conf.tpl
 server_name example.com;
 proxy_set_header Host ;
+$ envsubst < templates/flow.json
+{"url": "http://app:8080/hook", "chat": "12345", "code": "const u = $__bt$__bt", "token": ""}
 ~~~
 
 [[$host]] متغير بتاع Nginx مش موجود في البيئة، فـ envsubst حط مكانه فراغ من غير أي تحذير. ونفس الحكاية في الـ JSON: [[const u = $__bt$__bt]] و [["token": ""]].
 
-وكمان [[envsubst < g > g]] على نفس الملف: الشيل بيفضّي [[g]] قبل ما envsubst يبدأ، والنتيجة ملف 0 بايت.
+وكمان [[envsubst < g > g]] على نفس الملف: الشيل بيفضّي [[g]] قبل ما envsubst يبدأ، والنتيجة ملف 0 بايت:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ cp nginx/site.conf.tpl g; wc -c g
+52 g
+$ envsubst < g > g; wc -c g
+0 g
+~~~
 
 ---
 

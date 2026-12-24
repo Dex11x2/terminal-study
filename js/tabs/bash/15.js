@@ -444,7 +444,7 @@ $ ss -tlnH | awk '$4 ~ /^(0\.0\.0\.0|\[::\]|\*):/ {print $4}'
           },
           teach: R`## [[ss -tlnp]] بيقولك مين بيسمع على أنهي بورت، ولمين
 
-كل برنامج بيستقبل اتصالات (سيرفر ويب، قاعدة بيانات) بيختار عنوان وبورت يسمع عليهم. والعنوان ده هو اللي بيحدد مين يقدر يوصله. جهّزت للتجربة شبكة Docker فيها جهازين أوبونتو 24.04: سيرفر عنوانه [[192.168.77.10]]، ولابتوب [[192.168.77.5]]. على السيرفر شغّلت ٤ برامج: SSH، وسيرفر Python على 3000 بيسمع على [[0.0.0.0]]، وبرنامجين ([[nc]]) بيقلّدوا Postgres على 5432 و Redis على 6379 وسامعين على [[127.0.0.1]].
+كل برنامج بيستقبل اتصالات (سيرفر ويب، قاعدة بيانات) بيختار عنوان وبورت يسمع عليهم. والعنوان ده هو اللي بيحدد مين يقدر يوصله. جهّزت للتجربة شبكة Docker فيها جهازين أوبونتو 24.04: سيرفر عنوانه [[10.0.0.30]]، ولابتوب [[10.0.0.10]]. على السيرفر شغّلت ٤ برامج: SSH، وسيرفر Python على 3000 بيسمع على [[0.0.0.0]]، وبرنامجين ([[nc]]) بيقلّدوا Postgres على 5432 و Redis على 6379 وسامعين على [[127.0.0.1]].
 
 ---
 
@@ -461,18 +461,23 @@ $ ss -tlnH | awk '$4 ~ /^(0\.0\.0\.0|\[::\]|\*):/ {print $4}'
 | [[n]] | numeric | البورت رقم ([[22]]) مش اسم ([[ssh]]) |
 | [[p]] | process | البرنامج اللي فاتحه |
 
-و [[sudo]] عشان [[p]] تشوف برامج كل اليوزرز. من غير sudo العمود الأخير بيطلع فاضي للبرامج اللي مش بتاعتك.
+و [[sudo]] عشان [[p]] تشوف برامج كل اليوزرز. من غير sudo العمود الأخير بيطلع فاضي للبرامج اللي مش بتاعتك (آخر أمر في الناتج تحت: ali مش صاحب ولا برنامج فيهم، فالعمود فاضي كله).
 
 ### الناتج على السيرفر
 
-~~~text الناتج
-State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
-LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=3828,fd=3))
-LISTEN 0      5            0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=3802,fd=3))
-LISTEN 0      4096      127.0.0.11:34609      0.0.0.0:*
-LISTEN 0      1          127.0.0.1:5432       0.0.0.0:*    users:(("nc",pid=3808,fd=3))
-LISTEN 0      1          127.0.0.1:6379       0.0.0.0:*    users:(("nc",pid=3814,fd=3))
-LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=3828,fd=4))
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (سيرفر srv على 10.0.0.30 ولابتوب lab على 10.0.0.10، أوبونتو 24.04، كيوزر ali بـ sudo؛ البرامج على السيرفر شغالة كيوزر deploy)
+ali@srv:~$ sudo ss -tlnp
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                         
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=22,fd=3))   
+LISTEN 0      5            0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=23,fd=3))
+LISTEN 0      1          127.0.0.1:5432       0.0.0.0:*    users:(("nc",pid=29,fd=3))     
+LISTEN 0      1          127.0.0.1:6379       0.0.0.0:*    users:(("nc",pid=35,fd=3))     
+LISTEN 0      4096      127.0.0.11:42471      0.0.0.0:*                                   
+LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=22,fd=4))   
+ali@srv:~$ ss -tlnp | grep -E ":(22|3000) "
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*          
+LISTEN 0      5            0.0.0.0:3000       0.0.0.0:*          
+LISTEN 0      128             [::]:22            [::]:*          
 ~~~
 
 ### نقرا الأعمدة
@@ -492,7 +497,7 @@ LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=38
 | [[0.0.0.0:3000]] | كل كروت الشبكة: أي حد يوصل للجهاز يكلّمه |
 | [[[::]:22]] | نفس الكلام لـ IPv6 |
 | [[127.0.0.1:5432]] | loopback بس: البرامج اللي على نفس الجهاز |
-| [[127.0.0.11:34609]] | ده الـ DNS الداخلي بتاع Docker، مش بتاعك |
+| [[127.0.0.11:42471]] | ده الـ DNS الداخلي بتاع Docker، مش بتاعك (ومفيش اسم برنامج جنبه لأنه مش جوه الـ container) |
 
 ولو شفت [[*:3000]] فدي زي [[0.0.0.0]].
 
@@ -507,22 +512,22 @@ LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=38
 
 فـ [[:(3000|5432|6379)]] = [[:3000]] أو [[:5432]] أو [[:6379]]. والنقطتين قبلها عشان [[13000]] متطابقش.
 
-~~~text الناتج
-LISTEN 0      5            0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=3802,fd=3))
-LISTEN 0      1          127.0.0.1:5432       0.0.0.0:*    users:(("nc",pid=3808,fd=3))
-LISTEN 0      1          127.0.0.1:6379       0.0.0.0:*    users:(("nc",pid=3814,fd=3))
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@srv:~$ sudo ss -tlnp | grep -E ':(3000|5432|6379)'
+LISTEN 0      5            0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=23,fd=3))
+LISTEN 0      1          127.0.0.1:5432       0.0.0.0:*    users:(("nc",pid=29,fd=3))     
+LISTEN 0      1          127.0.0.1:6379       0.0.0.0:*    users:(("nc",pid=35,fd=3))     
 ~~~
 
 ---
 
 ## ٣. الفرق بالتجربة: من اللابتوب
 
-~~~text nc -zv 192.168.77.10 3000
-Connection to 192.168.77.10 3000 port [tcp/*] succeeded!
-~~~
-
-~~~text nc -zv 192.168.77.10 5432
-nc: connect to 192.168.77.10 port 5432 (tcp) failed: Connection refused
+~~~text اتشغّل فعلًا (نفس التشغيلة، من اللابتوب)
+ali@lab:~$ nc -zv -w 3 10.0.0.30 3000
+Connection to 10.0.0.30 3000 port [tcp/*] succeeded!
+ali@lab:~$ nc -zv -w 3 10.0.0.30 5432
+nc: connect to 10.0.0.30 port 5432 (tcp) failed: Connection refused
 ~~~
 
 3000 على [[0.0.0.0]] فوصلناه من جهاز تاني. و 5432 على [[127.0.0.1]] فالسيرفر قال «مفيش حد هنا» للي جاي من بره، حتى والبرنامج شغال.
@@ -665,7 +670,7 @@ gateway: 203.0.113.1
           },
           teach: R`## [[ip]] بيوريك كروت الشبكة وعناوينها، والطريق اللي البيانات بتطلع منه
 
-اتشغّل على container أوبونتو 24.04 اسمه laptop، على شبكة Docker [[192.168.77.0/24]] (عملتها كأنها شبكة بيت).
+اتشغّل على container أوبونتو 24.04 اسمه lab، على شبكة Docker [[10.0.0.0/24]] (عملتها كأنها شبكة بيت).
 
 ---
 
@@ -673,9 +678,10 @@ gateway: 203.0.113.1
 
 [[a]] اختصار [[address]]، و [[-br]] (brief) سطر واحد لكل كارت:
 
-~~~text الناتج
-lo               UNKNOWN        127.0.0.1/8 ::1/128
-eth0@if50        UP             192.168.77.5/24
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 اسمه lab على شبكة Docker 10.0.0.0/24، كيوزر ali، والـ MAC من عندنا)
+ali@lab:~$ ip -br a
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if733       UP             10.0.0.10/24 
 ~~~
 
 | العمود | معناه |
@@ -686,25 +692,36 @@ eth0@if50        UP             192.168.77.5/24
 
 ### يعني إيه [[/24]]؟
 
-العنوان IPv4 هو ٤ أرقام، كل رقم ٨ bits، يعني ٣٢ bit. و [[/24]] معناها أول ٢٤ bit (أول ٣ أرقام) هما «اسم الشبكة»، والباقي رقم الجهاز جواها. فـ [[192.168.77.5/24]] معناها: أنا الجهاز رقم 5 في الشبكة [[192.168.77]]، وجيراني من [[.1]] لـ [[.254]].
+العنوان IPv4 هو ٤ أرقام، كل رقم ٨ bits، يعني ٣٢ bit. و [[/24]] معناها أول ٢٤ bit (أول ٣ أرقام) هما «اسم الشبكة»، والباقي رقم الجهاز جواها. فـ [[10.0.0.10/24]] معناها: أنا الجهاز رقم 10 في الشبكة [[10.0.0]]، وجيراني من [[.1]] لـ [[.254]].
 
-و [[eth0@if50]]: جوه Docker الكارت له طرف تاني عند الـ host، رقمه 50. على جهاز عادي هتلاقي الاسم من غير [[@]].
+و [[eth0@if733]]: جوه Docker الكارت له طرف تاني عند الـ host، رقمه 733. على جهاز عادي هتلاقي الاسم من غير [[@]].
 
-ومن غير [[-br]]، [[ip a]] بيطبع كل كارت في كذا سطر، ومنها [[link/ether 46:29:0d:23:94:a7]] وده الـ MAC (عنوان الكارت نفسه)، و [[brd 192.168.77.255]] عنوان الـ broadcast.
+ومن غير [[-br]]، [[ip a]] بيطبع كل كارت في كذا سطر:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ ip a show eth0
+2: eth0@if733: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default 
+    link/ether 02:00:00:00:00:10 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 10.0.0.10/24 brd 10.0.0.255 scope global eth0
+       valid_lft forever preferred_lft forever
+~~~
+
+[[link/ether 02:00:00:00:00:10]] ده الـ MAC (عنوان الكارت نفسه)، و [[brd 10.0.0.255]] عنوان الـ broadcast (اللي بيوصل لكل الشبكة)، و [[mtu 1500]] أكبر packet، و [[valid_lft forever]] العنوان مش هيخلص (لو جاي من DHCP بتلاقي هنا عدد ثواني).
 
 ---
 
 ## ٢. [[ip route]]
 
-~~~text الناتج
-default via 192.168.77.1 dev eth0
-192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.5
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ ip route
+default via 10.0.0.1 dev eth0 
+10.0.0.0/24 dev eth0 proto kernel scope link src 10.0.0.10 
 ~~~
 
 اقراه من تحت لفوق:
 
-- السطر التاني: أي عنوان في [[192.168.77.0/24]] جنبي مباشرة، ابعتله على [[eth0]] على طول. [[proto kernel]] يعني الـ kernel حطه لوحده من العنوان، و [[src]] العنوان اللي هبعت منه.
-- السطر الأول: [[default]] = أي عنوان تاني في الدنيا، ابعته لـ [[192.168.77.1]] (الراوتر، أو الـ gateway) وهو يتصرف.
+- السطر التاني: أي عنوان في [[10.0.0.0/24]] جنبي مباشرة، ابعتله على [[eth0]] على طول. [[proto kernel]] يعني الـ kernel حطه لوحده من العنوان، و [[src]] العنوان اللي هبعت منه.
+- السطر الأول: [[default]] = أي عنوان تاني في الدنيا، ابعته لـ [[10.0.0.1]] (الراوتر، أو الـ gateway) وهو يتصرف.
 
 ---
 
@@ -712,24 +729,28 @@ default via 192.168.77.1 dev eth0
 
 [[-I]] كابيتال: كل عناوين الجهاز (من غير loopback) في سطر:
 
-~~~text الناتج
-192.168.77.5
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ hostname -I
+10.0.0.10 
 ~~~
 
 ## ٤. [[curl -s ifconfig.me]]
 
 [[ifconfig.me]] موقع بيرد عليك بالعنوان اللي الطلب جاله منه. و [[-s]] (silent) من غير شريط التقدم:
 
-~~~text الناتج (آخر رقمين مخفيين)
-203.0.113.x
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ العنوان العام نفسه مخفي بـ sed، والسطر التاني بيقارنه بالعنوان المحلي من غير ما يطبعه)
+ali@lab:~$ curl -s ifconfig.me | sed -E "s/[0-9]+/N/g"; echo
+N.N.N.N
+ali@lab:~$ [ "$(curl -s ifconfig.me)" = "$(hostname -I | tr -d " ")" ] && echo same || echo different
+different
 ~~~
 
-ده عنوان تاني خالص غير [[192.168.77.5]]. ليه؟
+مخبّيت الأرقام هنا (عنوانك العام بيقول انت فين، فمتنشروش)، بس السطر التاني بيأكد إنه عنوان تاني خالص غير [[10.0.0.10]]. ليه؟
 
 | العنوان | نوعه | مين شايفه |
 |---|---|---|
-| [[192.168.77.5]] | خاص (private) | الشبكة المحلية بس |
-| [[203.0.113.x]] | عام (public) | النت كله، وده عنوان الراوتر |
+| [[10.0.0.10]] | خاص (private) | الشبكة المحلية بس |
+| [[N.N.N.N]] | عام (public) | النت كله، وده عنوان الراوتر |
 
 العناوين اللي بتبدأ بـ [[10.]] أو [[192.168.]] أو [[172.16.]] لحد [[172.31.]] محجوزة للشبكات الداخلية، والراوتر بيترجم بينها وبين عنوانه العام (اسمها NAT).
 
@@ -862,23 +883,24 @@ $ grep -c myapp.local /etc/hosts
           },
           teach: R`## [[/etc/hosts]] لستة «اسم = عنوان» جهازك بيقراها قبل ما يسأل الـ DNS
 
-اتشغّل على container أوبونتو 24.04 (على شبكة Docker)، كـ root مرة وكيوزر عادي اسمه ali مرة.
+اتشغّل على container أوبونتو 24.04 اسمه [[pc]] (على شبكة Docker ورا راوتر بتاعي)، كيوزر عادي اسمه ali عنده [[sudo]].
 
 ---
 
 ## ١. [[cat /etc/hosts]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 اسمه pc، كيوزر ali بـ sudo، والراوتر بتاعه بيرمي أي حاجة رايحة لـ 203.0.113.x)
+ali@pc:~$ cat /etc/hosts
 127.0.0.1	localhost
 ::1	localhost ip6-localhost ip6-loopback
 fe00::	ip6-localnet
 ff00::	ip6-mcastprefix
 ff02::1	ip6-allnodes
 ff02::2	ip6-allrouters
-192.168.77.5	laptop
+10.10.1.10	pc
 ~~~
 
-كل سطر: عنوان، وبعده اسم أو أكتر. يعني [[localhost]] = [[127.0.0.1]]، واسم الجهاز [[laptop]] = عنوانه. وعلى أوبونتو عادي هتلاقي سطر زي [[127.0.1.1 اسم-جهازك]] بدل الأخير.
+كل سطر: عنوان، وبعده اسم أو أكتر. يعني [[localhost]] = [[127.0.0.1]]، واسم الجهاز [[pc]] = عنوانه (Docker بيكتب السطر ده). وعلى أوبونتو عادي هتلاقي سطر زي [[127.0.1.1 اسم-جهازك]] بدل الأخير.
 
 ---
 
@@ -888,18 +910,21 @@ ff02::2	ip6-allrouters
 
 الملف ملك root، وباقي الناس بيقروه بس:
 
-~~~text ls -l /etc/hosts
--rw-r--r-- 1 root root 168 Oct  6 08:27 /etc/hosts
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@pc:~$ ls -l /etc/hosts
+-rw-r--r-- 1 root root 162 Dec 24 04:57 /etc/hosts
 ~~~
 
 جربت كيوزر ali:
 
-~~~text echo "1.2.3.4 a.test" >> /etc/hosts
--bash: line 1: /etc/hosts: Permission denied
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@pc:~$ echo "1.2.3.4 a.test" >> /etc/hosts
+bash: line 1: /etc/hosts: Permission denied
 ~~~
 
-~~~text sudo echo "1.2.3.4 a.test" >> /etc/hosts
--bash: line 1: /etc/hosts: Permission denied
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@pc:~$ sudo echo "1.2.3.4 a.test" >> /etc/hosts
+bash: line 1: /etc/hosts: Permission denied
 ~~~
 
 التانية فشلت كمان، لأن [[>>]] بيفتحه الشيل بتاعك (كيوزر عادي) قبل ما sudo يشتغل. و sudo هنا شغّل [[echo]] بس.
@@ -908,7 +933,8 @@ ff02::2	ip6-allrouters
 
 [[tee]] بياخد اللي جايله من [[|]] ويكتبه في ملف (وكمان يطبعه على الشاشة). ولأن tee نفسه هو اللي بيفتح الملف، [[sudo tee]] بيفتحه كـ root. و [[-a]] (append) يعني ضيف في الآخر، من غيرها الملف كله هيتمسح ويتكتب فيه السطر ده بس.
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@pc:~$ echo "203.0.113.10 example.com" | sudo tee -a /etc/hosts
 203.0.113.10 example.com
 ~~~
 
@@ -920,24 +946,29 @@ ff02::2	ip6-allrouters
 
 [[-c 1]] (count) ابعت مرة واحدة واقف:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@pc:~$ ping -c 1 -W 2 example.com
 PING example.com (203.0.113.10) 56(84) bytes of data.
 
 --- example.com ping statistics ---
 1 packets transmitted, 0 received, 100% packet loss, time 0ms
 ~~~
 
-السطر الأول هو اللي يهمك: [[example.com]] بقى [[203.0.113.10]]، يعني السطر اشتغل. ومفيش رد لأن [[203.0.113.x]] عناوين محجوزة للأمثلة ومفيش جهاز عليها؛ على سيرفرك الحقيقي هيرد.
+السطر الأول هو اللي يهمك: [[example.com]] بقى [[203.0.113.10]]، يعني السطر اشتغل. ومفيش رد لأن [[203.0.113.x]] عناوين محجوزة للأمثلة ومفيش جهاز عليها (والراوتر في المعمل بيرميها)؛ على سيرفرك الحقيقي هيرد.
 
 وعشان تتأكد من غير ping: [[getent hosts example.com]] بيسأل بنفس الطريقة اللي البرامج بتسأل بيها:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@pc:~$ getent hosts example.com
 203.0.113.10    example.com
 ~~~
 
-وبعد ما رجّعت الملف زي ما كان:
+وبعدين شلت السطر: [[grep -v]] طبع كل السطور ما عدا ده في ملف مؤقت، و [[sudo cp]] كتبه فوق [[/etc/hosts]] (نفس فكرة [[tee]]: الكتابة نفسها بصلاحية root). ورجعت أسأل:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@pc:~$ grep -v '^203.0.113.10 example.com$' /etc/hosts > /tmp/hosts && sudo cp /tmp/hosts /etc/hosts; tail -1 /etc/hosts
+10.10.1.10	pc
+ali@pc:~$ getent hosts example.com
 172.66.147.243  example.com
 104.20.23.154   example.com
 ~~~
@@ -1082,29 +1113,33 @@ $ jobs | wc -l
           },
           teach: R`## [[nc]] بيحاول يفتح اتصال على بورت، والرد بيقولك المشكلة فين
 
-[[nc]] من netcat. اتشغّل على شبكة Docker فيها لابتوب [[192.168.77.5]] وسيرفر [[192.168.77.10]]، والاتنين أوبونتو 24.04 و nc نسخة [[OpenBSD netcat]]. ([[203.0.113.10]] اللي في المثال عنوان أمثلة، فاستخدمت عنوان السيرفر بتاعي.)
+[[nc]] من netcat. اتشغّل على معمل Docker فيه جهاز [[pc]] ([[10.10.1.10]]) وسيرفر ويب [[web]] ([[10.10.3.10]]) وبينهم راوترين، والكل أوبونتو 24.04 و nc نسخة [[OpenBSD netcat]] (باكدج [[netcat-openbsd]]). ([[203.0.113.10]] اللي في المثال عنوان أمثلة، فجربت على السيرفر بتاعي، وعلى بورت 80 بدل 22 لأن ده اللي شغال عليه.)
 
 ---
 
-## ١. [[nc -zv 192.168.77.10 22]]
+## ١. [[nc -zv 10.10.3.10 80]]
 
 | الحتة | معناها |
 |---|---|
 | [[-z]] | zero I/O: افتح الاتصال واقفله، متبعتش بيانات |
 | [[-v]] | verbose: قولّي حصل إيه |
-| [[192.168.77.10]] | الجهاز |
-| [[22]] | البورت (SSH) |
+| [[10.10.3.10]] | الجهاز |
+| [[80]] | البورت (HTTP؛ في المثال 22 بتاع SSH) |
 
-~~~text الناتج
-Connection to 192.168.77.10 22 port [tcp/ssh] succeeded!
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (جهاز pc على 10.10.1.10 كيوزر ali، وسيرفر web على 10.10.3.10 عليه سيرفر ويب على 80، وبينهم راوترين؛ التاني بيرمي أي حاجة لـ 203.0.113.x)
+ali@pc:~$ dpkg -l netcat-openbsd | tail -1 | cut -c1-60
+ii  netcat-openbsd 1.226-1ubuntu2 amd64        TCP/IP swiss 
+ali@pc:~$ nc -zv 10.10.3.10 80
+Connection to 10.10.3.10 80 port [tcp/http] succeeded!
 ~~~
 
-[[succeeded]]: فيه برنامج بيسمع. و [[tcp/ssh]] اسم البورت المشهور.
+[[succeeded]]: فيه برنامج بيسمع. و [[tcp/http]] اسم البورت المشهور.
 
-## ٢. [[nc -zv 192.168.77.10 443]]
+## ٢. [[nc -zv 10.10.3.10 443]]
 
-~~~text الناتج
-nc: connect to 192.168.77.10 port 443 (tcp) failed: Connection refused
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@pc:~$ nc -zv 10.10.3.10 443
+nc: connect to 10.10.3.10 port 443 (tcp) failed: Connection refused
 ~~~
 
 [[Connection refused]]: الجهاز وصل ورد بسرعة «مفيش حد هنا». المشكلة في التطبيق: مش شغال، أو على بورت تاني، أو سامع على [[127.0.0.1]] بس.
@@ -1113,7 +1148,8 @@ nc: connect to 192.168.77.10 port 443 (tcp) failed: Connection refused
 
 [[-w 3]] (wait) استنى ٣ ثواني بالكتير. على اللابتوب مفيش Postgres:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@pc:~$ nc -zv -w 3 localhost 5432
 nc: connect to localhost (::1) port 5432 (tcp) failed: Connection refused
 nc: connect to localhost (127.0.0.1) port 5432 (tcp) failed: Connection refused
 ~~~
@@ -1122,11 +1158,31 @@ nc: connect to localhost (127.0.0.1) port 5432 (tcp) failed: Connection refused
 
 ### الشكل التالت: timeout
 
-~~~text nc -zv -w 3 203.0.113.10 443
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ time بيقيس الوقت)
+ali@pc:~$ time nc -zv -w 3 203.0.113.10 443
 nc: connect to 203.0.113.10 port 443 (tcp) timed out: Operation now in progress
+
+real	0m3.005s
+user	0m0.002s
+sys	0m0.000s
 ~~~
 
-[[timed out]]: محدش رد خالص لحد ما الـ ٣ ثواني خلصوا. يعني الطلب بيضيع في الطريق: فايروول بيرمي، أو الجهاز مش موجود. ومن غير [[-w]] كان هيستنى أكتر بكتير.
+[[timed out]]: محدش رد خالص لحد ما الـ ٣ ثواني خلصوا ([[real 0m3.005s]] بالظبط). يعني الطلب بيضيع في الطريق: فايروول بيرمي (زي الراوتر هنا)، أو الجهاز مش موجود. ومن غير [[-w]] كان هيستنى أكتر بكتير.
+
+### فخ: [[succeeded]] مش دايمًا السيرفر نفسه
+
+نفس الأمر من container عادي على Docker Desktop (من غير الراوتر بتاعي) رد كده:
+
+~~~text اتشغّل فعلًا: تشغيلة تانية (container lab على شبكة Docker عادية على Docker Desktop)
+ali@lab:~$ time nc -zv -w 3 203.0.113.10 443
+Connection to 203.0.113.10 443 port [tcp/https] succeeded!
+
+real	0m0.004s
+user	0m0.000s
+sys	0m0.001s
+~~~
+
+[[succeeded]] في 4 ميلي ثانية على عنوان مفيهوش أي جهاز. اللي رد هنا برنامج الشبكة بتاع Docker Desktop نفسه، بيقبل الاتصال الأول وبعدين يحاول يوصّله. ونفس الحاجة بتحصل ورا بروكسي أو VPN أو load balancer: «الاتصال اتفتح» معناه إن حد على الطريق قبله، مش لازم البرنامج اللي انت عايزه. فلو succeeded والتطبيق برضه مش شغال، جرّب طلب حقيقي ([[curl]]) قبل ما تحكم.
 
 | الرد | السرعة | معناه | تبص فين |
 |---|---|---|---|
@@ -1138,21 +1194,19 @@ nc: connect to 203.0.113.10 port 443 (tcp) timed out: Operation now in progress
 
 ## ٤. [[nc -l 9000]]
 
-[[-l]] (listen) العكس: nc نفسه يبقى سيرفر بيسمع على 9000، وأي حاجة توصله يطبعها. جربتها بترمنالين على نفس الجهاز:
+[[-l]] (listen) العكس: nc نفسه يبقى سيرفر بيسمع على 9000، وأي حاجة توصله يطبعها. عادةً بتشغّل [[nc -l 9000]] في ترمنال، وفي ترمنال تاني [[echo "hello from client" | nc -q 1 localhost 9000]]. في المعمل عملتهم في ترمنال واحد:
 
-~~~bash
-nc -l 9000
-~~~
-
-~~~bash
-echo "hello from client" | nc -q 1 localhost 9000
-~~~
-
-~~~text الناتج في ترمنال nc -l
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ & بتشغّل nc -l في الخلفية، فالترمنالين بقوا ترمنال واحد)
+ali@pc:~$ nc -l 9000 &
+sleep 1
+echo "hello from client" | nc -q 1 localhost 9000; echo "client exit=$?"
+wait; echo "listener exit=$?"
 hello from client
+client exit=0
+listener exit=0
 ~~~
 
-و [[-q 1]] في التاني يعني اقفل بعد ثانية من آخر المدخل. ولو بتكتب بإيدك مش محتاجها: Ctrl+C يقفل.
+[[hello from client]] طبعها nc اللي بيسمع، والاتنين خرجوا بـ 0: لما الـ client قفل، الـ listener خلص هو كمان. و [[-q 1]] في التاني يعني اقفل بعد ثانية من آخر المدخل. ولو بتكتب بإيدك مش محتاجها: Ctrl+C يقفل.
 
 > على الماك nc موجود وهو نفس عيلة OpenBSD، فـ [[-zv]] و [[-w]] و [[-l 9000]] زي ما هم (من الـ man page). على توزيعات فيها netcat القديم (traditional) الـ listen بيبقى [[nc -l -p 9000]].
 
@@ -1299,13 +1353,26 @@ exit=0
           },
           teach: R`## [[traceroute]] بيرسم الراوترات اللي بين جهازك والسيرفر، و [[mtr]] بيكرر ده ويحسب الخسارة
 
-اتشغّلوا على container أوبونتو 24.04، وكمان [[tracert]] (نسخة ويندوز) على الجهاز نفسه عشان تشوف شكل طريق كامل.
+المعمل: ٣ شبكات صغيرة في Docker وبينهم راوترين بتوعي، عشان يبقى فيه طريق حقيقي تتفرج عليه:
+
+~~~text
+pc 10.10.1.10  ->  r1 (10.10.1.254)  ->  r2 (10.10.2.253)  ->  web 10.10.3.10
+~~~
+
+و [[r2]] متظبط بحاجتين عشان نشوف الحالات اللي هتقابلها: بيأخّر أي حاجة رايحة لـ [[web]] 20 ميلي ثانية (زي مسافة بين بلدين)، ومبيردش على اختبار traceroute خالص (زي راوترات كتير على النت). والكل أوبونتو 24.04، وانا [[ali]] على [[pc]].
 
 ---
 
 ## ١. [[sudo apt install -y traceroute mtr-tiny]]
 
-باكدجين. [[mtr-tiny]] هو mtr من غير واجهة رسومية، ده اللي محتاجه في الترمنال.
+باكدجين. [[mtr-tiny]] هو mtr من غير واجهة رسومية، ده اللي محتاجه في الترمنال:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (pc على 10.10.1.10 ورا r1 و r2، و web على 10.10.3.10؛ وفي الآخر lab على شبكة Docker عادية)
+ali@pc:~$ traceroute --version | head -1; mtr --version
+Modern traceroute for Linux, version 2.1.5
+Copyright (c) 2016  Dmitry Butskoy,   License: GPL v2 or any later
+mtr 0.95
+~~~
 
 ## ٢. [[traceroute google.com]]
 
@@ -1313,43 +1380,50 @@ exit=0
 
 كل packet فيها رقم اسمه TTL (time to live). كل راوتر بتعدّي عليه بينقصه ١، ولو وصل صفر الراوتر بيرميها ويبعتلك رسالة «ماتت عندي» ومعاها عنوانه. traceroute بيبعت بـ TTL=1 فأول راوتر يكشف نفسه، وبعدين 2، وهكذا. وكل خطوة بيبعت ٣ مرات.
 
-### الناتج من ويندوز على نفس الجهاز
+### الطريق في المعمل
 
-~~~text tracert -d -h 8 google.com
-  1     1 ms    <1 ms    <1 ms  192.168.1.1
-  2     9 ms     4 ms     4 ms  198.51.100.1
-  3   439 ms     8 ms     5 ms  10.35.33.141
-  4    23 ms     9 ms     6 ms  10.35.33.142
-  5    17 ms     7 ms    12 ms  10.45.28.77
-  6    43 ms     5 ms     7 ms  81.52.188.108
-  7    42 ms    57 ms    42 ms  193.251.247.99
-  8    41 ms    43 ms    69 ms  193.251.131.44
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@pc:~$ traceroute 10.10.3.10
+traceroute to 10.10.3.10 (10.10.3.10), 30 hops max, 60 byte packets
+ 1  bl-r1.bl-h1 (10.10.1.254)  1.126 ms  1.006 ms  0.914 ms
+ 2  * * *
+ 3  10.10.3.10 (10.10.3.10)  20.171 ms  20.235 ms  20.200 ms
 ~~~
 
-| العمود | معناه |
+| الحتة | معناها |
 |---|---|
 | الرقم الأول | رقم الـ hop (الراوتر) في الطريق |
+| [[bl-r1.bl-h1 (10.10.1.254)]] | اسم الراوتر (لو ليه اسم في الـ DNS) وعنوانه. [[-n]] بيشيل الأسامي ويخليه أسرع |
 | ٣ أوقات | وقت الرايح جاي لكل محاولة من التلاتة، بالـ millisecond |
-| العنوان | الراوتر ده |
+| [[* * *]] | محدش رد على التلات محاولات |
+| [[60 byte packets]] و [[30 hops max]] | حجم كل محاولة، وأقصى عدد راوترات هيجرّبه ([[-m]] بيغيّره) |
 
-- hop 1 [[192.168.1.1]] راوتر البيت.
-- hop 2 أول راوتر عند شركة النت (عنوانه مخفي هنا).
-- hops 3-5 عناوين [[10.x]]: شبكة داخلية جوه شركة النت.
-- hop 3 أول محاولة [[439 ms]] والباقي 5 و 8: ده راوتر اتأخر يرد مرة، مش مشكلة، لأن اللي بعده رجعوا عاديين.
-- من hop 6 الوقت قفز لـ 40ms تقريبًا وفضل كده: هنا الطريق خرج من البلد.
+- hop 1 [[r1]] راوتر البيت: أقل من ميلي ثانية.
+- hop 2 [[* * *]]: ده [[r2]] اللي مبيردش. بس الطريق **مكمّل**: hop 3 وصل. فالنجوم في النص معناها راوتر ساكت، مش عطل.
+- hop 3 [[web]] نفسه، والوقت قفز لـ 20ms وفضل كده: التأخير حصل عند الراوتر اللي قبله. وعلى النت ده شكل الطريق لما يخرج من البلد: قفزة وبعدها كل الأرقام عالية.
 
-### نفس الأمر من جوه Docker
+### نفس الأمر لـ google.com من جوه Docker
 
-~~~text traceroute -m 12 google.com
-traceroute to google.com (142.250.74.78), 12 hops max, 60 byte packets
- 1  192.168.77.1 (192.168.77.1)  1.453 ms  1.110 ms  1.040 ms
+~~~text اتشغّل فعلًا (نفس التشغيلة، من container lab على شبكة Docker عادية)
+ali@lab:~$ traceroute -m 12 google.com
+traceroute to google.com (172.217.20.46), 12 hops max, 60 byte packets
+ 1  10.0.0.1 (10.0.0.1)  0.838 ms  0.624 ms  0.572 ms
  2  * * *
  3  * * *
-...
+ 4  * * *
+ 5  * * *
+ 6  * * *
+ 7  * * *
+ 8  * * *
+ 9  * * *
+10  * * *
+11  * * *
 12  * * *
 ~~~
 
-[[-m 12]] أقصى ١٢ hop. و [[* * *]] معناها محدش رد على التلات محاولات. هنا السبب Docker Desktop: الـ packets بتخرج من برنامج بتاعه مش من الشبكة مباشرة فالراوترات اللي بعده مستخبية. وعلى أي جهاز عادي هتلاقي نجوم في hop أو اتنين، ودي راوترات مبترودش على الاختبار ده، مش عطل.
+[[-m 12]] أقصى ١٢ hop. أول hop الـ gateway بتاع Docker، وبعده نجوم لحد الآخر: Docker Desktop بيطلّع الـ packets من برنامج بتاعه مش من الشبكة مباشرة، فالراوترات اللي بعده مستخبية. على أي جهاز عادي هتلاقي طريق كامل زي اللي فوق، ونجوم في hop أو اتنين بس.
+
+> على ويندوز الأمر اسمه [[tracert]] ([[tracert -d google.com]]، و [[-d]] زي [[-n]])، ونفس فكرة الأعمدة (من دليل مايكروسوفت).
 
 ---
 
@@ -1361,10 +1435,13 @@ traceroute to google.com (142.250.74.78), 12 hops max, 60 byte packets
 | [[-w]] | wide | متقصّرش أسماء الراوترات |
 | [[-c 10]] | count | ١٠ مرات لكل hop |
 
-~~~text الناتج من Docker
-HOST: laptop        Loss%   Snt   Last   Avg  Best  Wrst StDev
-  1.|-- 192.168.77.1   0.0%    10    0.2   0.1   0.1   0.2   0.0
-  2.|-- 142.250.74.78  0.0%    10   98.7  76.0  41.3 115.2  23.6
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@pc:~$ mtr -rwc 10 10.10.3.10
+Start: 2026-12-24T04:58:23+0000
+HOST: pc          Loss%   Snt   Last   Avg  Best  Wrst StDev
+  1.|-- bl-r1.bl-h1  0.0%    10    0.1   0.1   0.1   0.2   0.0
+  2.|-- ???         100.0    10    0.0   0.0   0.0   0.0   0.0
+  3.|-- 10.10.3.10   0.0%    10   20.3  20.3  20.2  20.4   0.0
 ~~~
 
 | العمود | معناه |
@@ -1375,7 +1452,19 @@ HOST: laptop        Loss%   Snt   Last   Avg  Best  Wrst StDev
 | [[Avg]] [[Best]] [[Wrst]] | المتوسط وأحسن وأسوأ |
 | [[StDev]] | الوقت بيتهز قد إيه، كبيرة يعني الاتصال مش ثابت |
 
-إزاي تقرا الخسارة: لو [[Loss%]] عالية في hop في النص والـ hops اللي بعده [[0.0%]]، ده راوتر بيكسل يرد بس بيعدّي البيانات عادي. المشكلة الحقيقية لما الخسارة تبدأ عند hop وتفضل لحد آخر سطر.
+إزاي تقرا الخسارة: hop 2 ([[???]] = مش عارف اسمه ولا عنوانه) [[100.0]] خسارة، بس hop 3 اللي بعده [[0.0%]]. يعني ده راوتر بيكسل يرد، بس بيعدّي البيانات عادي. المشكلة الحقيقية لما الخسارة تبدأ عند hop وتفضل لحد آخر سطر.
+
+### وفخ Docker Desktop
+
+~~~text اتشغّل فعلًا (نفس التشغيلة، من container lab)
+ali@lab:~$ mtr -rwc 10 google.com
+Start: 2026-12-24T04:59:13+0000
+HOST: lab           Loss%   Snt   Last   Avg  Best  Wrst StDev
+  1.|-- 10.0.0.1       0.0%    10    0.1   0.1   0.1   0.2   0.0
+  2.|-- 172.217.20.46  0.0%    10    1.3   1.4   1.2   1.6   0.1
+~~~
+
+[[1.4]] ميلي ثانية لسيرفر جوجل؟ ده مستحيل على نت بيت. اللي رد هنا Docker Desktop نفسه: بيرد على الـ ping بداله (نفس الحكاية في درس nc: [[203.0.113.10]] اللي مفيهوش جهاز رد بـ succeeded). فلو بتقيس سرعة النت، قيسها من الجهاز نفسه مش من container على Docker Desktop.
 
 > على الماك [[traceroute]] موجود بنفس الشكل، و mtr بـ [[brew install mtr]] (من الـ docs).
 
@@ -1492,61 +1581,89 @@ page.html
           },
           teach: R`## [[wget]] بيحمّل الملف ويحفظه باسمه في الفولدر اللي انت فيه
 
-اتشغّل على container أوبونتو 24.04، على ملفات تجربة حقيقية من [[proof.ovh.net]] (مكانها في الحل). [[example.com]] في المثال لينكات وهمية، فبدّلتها.
+اتشغّل على container أوبونتو 24.04، على سيرفر ملفات في المعمل ([[bl-files]]، nginx عليه [[1Mb.dat]] و [[10Mb.dat]] وبيبعت بـ ٢ ميجا في الثانية بالكتير زي نت بيت). [[example.com]] في المثال لينكات وهمية، فبدّلتها بلينكات السيرفر ده، وفي الآخر [[example.com]] الحقيقي.
 
 ---
 
-## ١. [[wget https://proof.ovh.net/files/1Mb.dat]]
+## ١. [[wget http://bl-files/files/1Mb.dat]]
 
-~~~text الناتج
---2026-10-06 08:29:29--  https://proof.ovh.net/files/1Mb.dat
-Resolving proof.ovh.net (proof.ovh.net)... 141.95.207.211
-Connecting to proof.ovh.net (proof.ovh.net)|141.95.207.211|:443... connected.
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 كيوزر ali، وسيرفر ملفات nginx في المعمل اسمه bl-files بيبعت ٢ ميجا في الثانية بالكتير؛ grep بيشيل سطور النقط بتاعة شريط التقدم)
+ali@lab:~/w1$ wget --version | head -1
+GNU Wget 1.21.4 built on linux-gnu.
+ali@lab:~/w1$ wget http://bl-files/files/1Mb.dat 2>&1 | grep -v ' \.\.\.\.\.'
+--2026-12-24 05:08:13--  http://bl-files/files/1Mb.dat
+Resolving bl-files (bl-files)... 10.0.0.40
+Connecting to bl-files (bl-files)|10.0.0.40|:80... connected.
 HTTP request sent, awaiting response... 200 OK
 Length: 1048576 (1.0M) [application/octet-stream]
-Saving to: '1Mb.dat'
-...
-2026-10-06 08:29:13 (2.05 MB/s) - '1Mb.dat' saved [1048576/1048576]
+Saving to: ‘1Mb.dat’
+
+
+2026-12-24 05:08:14 (2.04 MB/s) - ‘1Mb.dat’ saved [1048576/1048576]
+ali@lab:~/w1$ wget -q http://bl-files/files/1Mb.dat; ls
+1Mb.dat
+1Mb.dat.1
 ~~~
 
 | السطر | معناه |
 |---|---|
 | [[Resolving]] | سأل الـ DNS عن الاسم وجاب العنوان |
-| [[Connecting ... :443]] | اتصل على بورت HTTPS |
+| [[Connecting ... :80]] | اتصل على بورت HTTP (لينك [[https]] بيروح 443) |
 | [[200 OK]] | السيرفر قال تمام، الملف جاي |
 | [[Length: 1048576 (1.0M)]] | الحجم بالبايت، يعني ميجا (1024 × 1024) |
 | [[saved]] والرقمين بعدها | نزل كام من كام: كله |
 
-والملف اتحفظ باسم [[1Mb.dat]]، آخر حتة في اللينك. ولو حمّلته تاني من غير ما تمسحه، wget مش بيكتب فوقه: بيعمل [[1Mb.dat.1]] (جربتها).
+والملف اتحفظ باسم [[1Mb.dat]]، آخر حتة في اللينك. ولو حمّلته تاني من غير ما تمسحه، wget مش بيكتب فوقه: بيعمل [[1Mb.dat.1]] (آخر أمر في الناتج فوق، و [[-q]] شالت الرسايل).
 
-## ٢. [[wget -c https://proof.ovh.net/files/10Mb.dat]]
+## ٢. [[wget -c http://bl-files/files/10Mb.dat]]
 
 [[-c]] من continue. قطعت التحميل بعد ثانيتين ([[timeout 2]] بيعمل زي Ctrl+C)، والملف الناقص كان:
 
-~~~text ls -l 10Mb.dat
--rw-r--r-- 1 root root 1766921 Oct  6 08:29 10Mb.dat
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ timeout 2 بيقفل wget بعد ثانيتين زي Ctrl+C، وكود 124 معناه إن timeout هو اللي قفله)
+ali@lab:~/w1$ timeout 2 wget -q http://bl-files/files/10Mb.dat; echo "exit=$?"; ls -l 10Mb.dat
+exit=124
+-rw-r--r-- 1 ali ali 4194304 Dec 24 05:08 10Mb.dat
 ~~~
 
-1766921 بايت من 10485760. وبعدين [[wget -c]]:
+4194304 بايت (٤ ميجا بالظبط، ثانيتين × ٢ ميجا) من 10485760. وبعدين [[wget -c]]، وبعده [[wget -c]] تاني على الملف الكامل:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ grep بيشيل سطور النقط بتاعة شريط التقدم)
+ali@lab:~/w1$ wget -c http://bl-files/files/10Mb.dat 2>&1 | grep -v ' \.\.\.\.\.'; ls -l 10Mb.dat
+--2026-12-24 05:08:16--  http://bl-files/files/10Mb.dat
+Resolving bl-files (bl-files)... 10.0.0.40
+Connecting to bl-files (bl-files)|10.0.0.40|:80... connected.
 HTTP request sent, awaiting response... 206 Partial Content
-Length: 10485760 (10M), 8718839 (8.3M) remaining [application/octet-stream]
-Saving to: '10Mb.dat'
+Length: 10485760 (10M), 6291456 (6.0M) remaining [application/octet-stream]
+Saving to: ‘10Mb.dat’
 
-        [ skipping 1700K ]
-...
-'10Mb.dat' saved [10485760/10485760]
+        [ skipping 4050K ]
+  4050K ,,,,,,,,,, ,,,,,,,,,, ,,,,,,,,,, ,,,,,,,,,, ,,,,,,.... 40%  645M 0s
+
+2026-12-24 05:08:19 (2.31 MB/s) - ‘10Mb.dat’ saved [10485760/10485760]
+
+-rw-r--r-- 1 ali ali 10485760 Dec 24 05:07 10Mb.dat
+ali@lab:~/w1$ wget -c http://bl-files/files/10Mb.dat; echo "exit=$?"
+--2026-12-24 05:08:19--  http://bl-files/files/10Mb.dat
+Resolving bl-files (bl-files)... 10.0.0.40
+Connecting to bl-files (bl-files)|10.0.0.40|:80... connected.
+HTTP request sent, awaiting response... 416 Requested Range Not Satisfiable
+
+    The file is already fully retrieved; nothing to do.
+
+exit=0
 ~~~
 
-[[206 Partial Content]] يعني السيرفر بعت الباقي بس، و [[remaining]] قد إيه فاضل، و [[skipping 1700K]] اللي كان عندك أصلًا. ولو الملف كامل: [[The file is already fully retrieved; nothing to do.]]
+[[206 Partial Content]] يعني السيرفر بعت الباقي بس، و [[remaining]] قد إيه فاضل، و [[skipping 4050K]] اللي كان عندك أصلًا. وفي سطر الشريط: الفواصل [[,]] الحتة اللي كانت موجودة، والنقط [[.]] اللي نزل دلوقتي. وعلى الملف الكامل: السيرفر رد [[416 Requested Range Not Satisfiable]] (مفيش حاجة بعد آخر بايت)، و wget فهمها [[The file is already fully retrieved; nothing to do.]] وخرج بـ 0.
 
 ## ٣. [[wget -O app.tar.gz URL]]
 
 [[-O]] (O كابيتال، output) احفظه بالاسم اللي بعده بدل اسم اللينك. جربته بـ [[-O app.dat]]:
 
-~~~text الناتج
-'app.dat' saved [1048576/1048576]
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/w1$ wget -O app.dat http://bl-files/files/1Mb.dat 2>&1 | tail -2; ls -l app.dat
+2026-12-24 05:08:19 (436 MB/s) - ‘app.dat’ saved [1048576/1048576]
+
+-rw-r--r-- 1 ali ali 1048576 Dec 24 05:07 app.dat
 ~~~
 
 ## ٤. [[wget -qO- https://example.com | head]]
@@ -1561,8 +1678,11 @@ Saving to: '10Mb.dat'
 
 فالصفحة بتطلع على الشاشة، و [[| head]] ياخد أول ١٠ سطور. صفحة example.com سطر HTML واحد طويل (577 بايت)، فبيطلع كله:
 
-~~~text الناتج (مقصوص)
-<!doctype html><html lang=en><head><meta charset=utf-8>...<title>Example Domain</title>...
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ head -c 150 أول ١٥٠ حرف بس، و wc -lc عدد السطور والبايتات)
+ali@lab:~/w1$ wget -qO- https://example.com | head -c 150; echo
+<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content="width=device-width,initial-scale=1"><ti
+ali@lab:~/w1$ wget -qO- https://example.com | wc -lc
+      1     577
 ~~~
 
 | الأمر | بيعمل إيه |
@@ -1690,7 +1810,7 @@ $ xargs -P 3 -n 1 curl -sSLO < ../urls.txt; echo $?; ls -l nope.zip | awk "{prin
           },
           teach: R`## لستة لينكات، وسرعة محددة، وتكميل وإعادة محاولة: بـ wget وبـ curl
 
-اتشغّل كل المثال زي ما هو على container أوبونتو 24.04، واللينكات حقيقية.
+اتشغّل كل المثال على container أوبونتو 24.04. بس بدل [[proof.ovh.net]] و [[releases.ubuntu.com]] اللي في المثال، اللينكات من سيرفر ملفات في المعمل ([[bl-files]]، nginx عليه [[1Mb.dat]] و [[10Mb.dat]] و [[SHA256SUMS]] بتوعهم)، عشان النت مايأثرش على النتيجة. و [[https://example.com/nope.zip]] حقيقي عشان نشوف 404 حقيقية.
 
 ---
 
@@ -1698,33 +1818,45 @@ $ xargs -P 3 -n 1 curl -sSLO < ../urls.txt; echo $?; ls -l nope.zip | awk "{prin
 
 [[printf]] بيطبق الشكل [['%s\n']] على كل حاجة بعده: [[%s]] مكان النص، و [[\n]] سطر جديد. فكل لينك في سطر. و [[>]] يحفظ في الملف:
 
-~~~text cat urls.txt
-https://proof.ovh.net/files/1Mb.dat
-https://releases.ubuntu.com/24.04/SHA256SUMS
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 كيوزر ali، وسيرفر ملفات nginx في المعمل اسمه bl-files بيبعت ٢ ميجا في الثانية بالكتير، و example.com الحقيقي للـ 404)
+ali@lab:~/w2$ printf '%s\n' http://bl-files/files/1Mb.dat http://bl-files/files/SHA256SUMS > urls.txt; cat urls.txt
+http://bl-files/files/1Mb.dat
+http://bl-files/files/SHA256SUMS
 ~~~
 
 ## ٢. [[wget -i urls.txt -P downloads/]]
 
 [[-i]] (input) اقرا اللينكات من الملف، و [[-P]] (prefix) احفظ في الفولدر ده واعمله لو مش موجود:
 
-~~~text الناتج (مختصر)
-Saving to: 'downloads/1Mb.dat'
-... 'downloads/1Mb.dat' saved [1048576/1048576]
-Saving to: 'downloads/SHA256SUMS'
-... 'downloads/SHA256SUMS' saved [893/893]
-FINISHED --2026-10-06 08:29:43--
-Total wall clock time: 1.9s
-Downloaded: 2 files, 1.0M in 0.8s (1.18 MB/s)
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ grep بيسيب السطور المهمة بس)
+ali@lab:~/w2$ wget -i urls.txt -P downloads/ 2>&1 | grep -E 'Saving|saved|FINISHED|Total|Downloaded'
+Saving to: ‘downloads/1Mb.dat’
+2026-12-24 05:08:27 (420 MB/s) - ‘downloads/1Mb.dat’ saved [1048576/1048576]
+Saving to: ‘downloads/SHA256SUMS’
+2026-12-24 05:08:27 (6.64 MB/s) - ‘downloads/SHA256SUMS’ saved [149/149]
+FINISHED --2026-12-24 05:08:27--
+Total wall clock time: 0.005s
+Downloaded: 2 files, 1.0M in 0.002s (416 MB/s)
 ~~~
 
 ولما زوّدت سطر تالت [[https://example.com/nope.zip]]:
 
-~~~text الناتج
-2026-10-06 08:30:05 ERROR 404: Not Found.
-Downloaded: 2 files, 1.0M in 1.4s (732 KB/s)
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ الناتج اتحفظ في log.txt وطلّعت منه السطور المهمة)
+ali@lab:~/w2$ echo https://example.com/nope.zip >> urls.txt; wget -i urls.txt -P downloads/ > log.txt 2>&1; echo "exit=$?"; grep -E "ERROR|Downloaded" log.txt; ls downloads/
+exit=8
+2026-12-24 05:08:31 ERROR 404: Not Found.
+Downloaded: 2 files, 1.0M in 0.003s (341 MB/s)
+1Mb.dat
+1Mb.dat.1
+SHA256SUMS
+SHA256SUMS.1
+ali@lab:~/w2$ wget -nc -i urls.txt -P downloads/ 2>&1 | grep -E "already|ERROR"
+File ‘downloads/1Mb.dat’ already there; not retrieving.
+File ‘downloads/SHA256SUMS’ already there; not retrieving.
+2026-12-24 05:08:34 ERROR 404: Not Found.
 ~~~
 
-و [[echo $?]] طبع [[8]]: كده wget بيقولك «سيرفر رد بـ error في حاجة»، حتى لو الباقي نزل. و [[-nc]] (no-clobber) على نفس اللستة طبع [[File 'downloads/1Mb.dat' already there; not retrieving.]].
+[[exit=8]]: كده wget بيقولك «سيرفر رد بـ error في حاجة»، حتى لو الباقي نزل. وبص على [[ls]]: الملفين اتحمّلوا تاني بـ [[.1]] جنب القدام. و [[-nc]] (no-clobber) على نفس اللستة طبع [[already there; not retrieving]] للموجودين وجرّب الـ 404 بس.
 
 ## ٣. [[wget -c --limit-rate=500k --tries=10 URL]]
 
@@ -1734,7 +1866,15 @@ Downloaded: 2 files, 1.0M in 1.4s (732 KB/s)
 | [[--limit-rate=500k]] | أقصى ٥٠٠ كيلوبايت في الثانية. [[k]] كيلو و [[m]] ميجا، بالبايت |
 | [[--tries=10]] | جرّب ١٠ مرات لو الاتصال وقع |
 
-قطعته بعد ٣ ثواني: الملف كان 1275401 بايت. ولو السرعة ٥٠٠k بالظبط كان هيبقى حوالي 1.5 مليون، والفرق لأن wget بيبدأ أسرع شوية وبعدين يهدّي.
+قطعته بعد ٣ ثواني ([[timeout 3]]):
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/w2$ timeout 3 wget -q -c --limit-rate=500k --tries=10 http://bl-files/files/10Mb.dat; echo "exit=$?"; ls -l 10Mb.dat
+exit=124
+-rw-r--r-- 1 ali ali 1572864 Dec 24 05:08 10Mb.dat
+~~~
+
+1572864 بايت = 1.5 ميجا: حوالي ٣ ثواني × ٥٠٠ كيلوبايت (و [[k]] في wget = 1024 بايت). يعني السيرفر يقدر ٢ ميجا، و wget نزّل بالسرعة اللي انت حددتها بس.
 
 ## ٤. [[curl -L -C - -O URL]]
 
@@ -1744,12 +1884,18 @@ Downloaded: 2 files, 1.0M in 1.4s (732 KB/s)
 | [[-C -]] | continue-at، والشرطة = «احسب المكان من حجم الملف» |
 | [[-O]] | احفظ باسم الملف اللي في اللينك |
 
-~~~text الناتج
-** Resuming transfer from byte position 1275401
-100 8994k  100 8994k    0     0  1384k      0  0:00:06  0:00:06 --:--:-- 1675k
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ curl بيرسم الشريط بـ \r في نفس السطر، فـ tr حوّلها لسطور و sed طبع أول وآخر سطر)
+ali@lab:~/w2$ curl -L -C - -O http://bl-files/files/10Mb.dat 2>&1 | tr '\r' '\n' | grep -v '^ *$' | sed -n '1p;$p'; ls -l 10Mb.dat
+** Resuming transfer from byte position 1572864
+100 8704k  100 8704k    0     0  2360k      0  0:00:03  0:00:03 --:--:-- 2361k
+-rw-r--r-- 1 ali ali 10485760 Dec 24 05:08 10Mb.dat
+ali@lab:~/w2$ curl -L -C - -O http://bl-files/files/10Mb.dat 2>&1 | tr '\r' '\n' | grep -v '^ *$' | tail -1; echo "exit=$__{PIPESTATUS[0]}"; ls -l 10Mb.dat
+100   197  100   197    0     0   149k      0 --:--:-- --:--:-- --:--:--  192k
+exit=0
+-rw-r--r-- 1 ali ali 10485760 Dec 24 05:08 10Mb.dat
 ~~~
 
-كمّل من نفس البايت اللي wget وقف عنده، و [[8994k]] الباقي بس. والحجم بقى 10485760. وتاني مرة على ملف كامل: [[Resuming transfer from byte position 10485760]] وخرج بـ 0 والملف زي ما هو.
+كمّل من نفس البايت اللي wget وقف عنده (1572864)، و [[8704k]] الباقي بس. والحجم بقى 10485760. وتاني مرة على ملف كامل: السيرفر رد بـ ٤١٦ ومعاها صفحة صغيرة (الـ 197 بايت في الشريط)، و curl خرج بـ 0 ومكتبهاش في الملف: الحجم فضل 10485760.
 
 ## ٥. [[curl -fL --retry 5 --limit-rate 1M -O URL]]
 
@@ -1757,24 +1903,30 @@ Downloaded: 2 files, 1.0M in 1.4s (732 KB/s)
 - [[--retry 5]]: ٥ محاولات للمشاكل المؤقتة.
 - [[--limit-rate 1M]]: ميجا في الثانية (في curl بمسافة مش [[=]]).
 
-~~~text الناتج
-100   893  100   893    0     0   3983      0 --:--:-- --:--:-- --:--:--  4004
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/w2$ curl -fL --retry 5 --limit-rate 1M -O http://bl-files/files/SHA256SUMS 2>&1 | tr '\r' '\n' | grep -v '^ *$' | tail -1; cat SHA256SUMS
+100   149  100   149    0     0    99k      0 --:--:-- --:--:-- --:--:--  145k
+763a52d047391e2712de77ba43890fe787681b14ed5a2fcd6bf9a3484be198b8  1Mb.dat
+fccde8f8450ae5c4641fde881396f1f9c2cf310a0eab3948373c994a487c1a5d  10Mb.dat
 ~~~
 
-وأول سطرين من الملف كانوا الـ checksums بتاعة ISOs أوبونتو 24.04.3.
+و [[cat SHA256SUMS]]: الـ checksum بتاع كل ملف على السيرفر (درس sha256sum في تاب VPS بيشرح تستخدمه إزاي)، زي الملف اللي أوبونتو بيحطه جنب الـ ISOs.
 
 ### ليه [[-f]] مهم
 
-~~~text curl -LO https://example.com/nope.zip; echo "exit=$?"; ls -l nope.zip
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ -s بيشيل الشريط بس، والباقي زي curl -LO)
+ali@lab:~/w2$ curl -sLO https://example.com/nope.zip; echo "exit=$?"; ls -l nope.zip; head -c 60 nope.zip; echo
 exit=0
--rw-r--r-- 1 root root 577 Oct  6 08:29 nope.zip
+-rw-r--r-- 1 ali ali 577 Dec 24 05:08 nope.zip
+<!doctype html><html lang=en><head><meta charset=utf-8><link
 ~~~
 
 curl حفظ صفحة الـ 404 باسم [[nope.zip]] وقال نجحت. ومع [[-f]]:
 
-~~~text الناتج
-curl: (22) The requested URL returned error: 404
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/w2$ rm nope.zip; curl -sfLO https://example.com/nope.zip; echo "exit=$?"; ls nope.zip
 exit=22
+ls: cannot access 'nope.zip': No such file or directory
 ~~~
 
 ومفيش ملف.
@@ -1785,9 +1937,15 @@ exit=22
 - [[xargs]] بياخد كل كلمة في المدخل ويحطها آخر الأمر.
 - [[-n 1]] واحدة في كل مرة، فـ curl بيشتغل مرتين.
 
-~~~text الناتج
-100 1024k  100 1024k    0     0  1042k      0 --:--:-- --:--:-- --:--:-- 1042k
-100   893  100   893    0     0   4098      0 --:--:-- --:--:-- --:--:--  4134
+~~~text اتشغّل فعلًا (نفس التشغيلة، في فولدر جديد x؛ grep بيسيب آخر سطر من شريط كل ملف)
+ali@lab:~/w2$ mkdir x && cd x && printf '%s\n' http://bl-files/files/1Mb.dat http://bl-files/files/SHA256SUMS > urls.txt
+ali@lab:~/x$ xargs -n 1 curl -fLO < urls.txt 2>&1 | tr '\r' '\n' | grep '^100'; ls -l
+100 1024k  100 1024k    0     0   412M      0 --:--:-- --:--:-- --:--:--  500M
+100   149  100   149    0     0   119k      0 --:--:-- --:--:-- --:--:--  145k
+total 1032
+-rw-r--r-- 1 ali ali 1048576 Dec 24 05:08 1Mb.dat
+-rw-r--r-- 1 ali ali     149 Dec 24 05:08 SHA256SUMS
+-rw-r--r-- 1 ali ali      63 Dec 24 05:08 urls.txt
 ~~~
 
 ### أعمدة شريط curl

@@ -1835,9 +1835,9 @@
   "on": "Postgres 16 + Node lab with advisory lock"
  },
  "bash|#!/usr/bin/env bash": {
-  "hash": "4882e7ad9d82",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
+  "hash": "e61707fc5004",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|$$ في Makefile": {
   "hash": "86ed410f8935",
@@ -1850,39 +1850,39 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|$(( ))": {
-  "hash": "a38b5a94cd4e",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "aeecda6b04e2",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, root)"
  },
  "bash|$1 و $# و $@": {
-  "hash": "432f6661bce1",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "94dc3fd0c8cb",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, root)"
  },
  "bash|$?": {
-  "hash": "74ca89062c3a",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, git 2.43) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "hash": "9493a31dcbc6",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|$__{#VAR} و $__{VAR:0:3}": {
-  "hash": "1f125c0d2404",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, GNU coreutils 9.4, tzdata) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "hash": "334fdb65ce61",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob) + bash:3.2 image"
  },
  "bash|$__{VAR%.*} و $__{VAR##*.}": {
-  "hash": "942e916bed0c",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, GNU coreutils 9.4, tzdata) as user ali"
+  "hash": "be7b0a966cf2",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob) + bash:3.2 image"
  },
  "bash|$__{VAR/old/new} و $__{VAR,,}": {
-  "hash": "03fc15753d24",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, GNU coreutils 9.4, tzdata) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "hash": "ddad28023611",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob) + bash:3.2 image"
  },
  "bash|$__{VAR:-default}": {
-  "hash": "72e76549fbd9",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "260724cef8b2",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|& و jobs و fg": {
   "hash": "237ffc162e84",
@@ -1905,14 +1905,14 @@
   "on": "docker ubuntu:24.04 (plain, and bash-lab-man with man pages + manpages-dev 6.7); bl-sd4 Node 18.19 as sara; Git Bash on Windows 11; every teach output fence rerun from one run"
  },
  "bash|/etc/hosts": {
-  "hash": "485e9c81ead7",
-  "date": "2026-12-23",
-  "on": "bash-lab-net on 10.0.0.0/24 lab network, one pass"
+  "hash": "bc74496f560c",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
  },
  "bash|127.0.0.1 و 0.0.0.0": {
-  "hash": "79d768444324",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
+  "hash": "e7e3d4cf6b43",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
  },
  "bash|2>&1": {
   "hash": "355a88508bff",
@@ -1920,9 +1920,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|=~ و BASH_REMATCH": {
-  "hash": "6b79a8738de3",
-  "date": "2026-12-23",
-  "on": "docs: ref titles only (lab run unchanged, unit 22)"
+  "hash": "1f89a6110db0",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali) + bash:3.2 image"
  },
  "bash|> و >>": {
   "hash": "1afacb9d956c",
@@ -1935,14 +1935,14 @@
   "on": "Windows 11 Git Bash (kill $!, /usr/bin/kill -f, tasklist, taskkill run for real)"
  },
  "bash|LS_COLORS و --color": {
-  "hash": "06cf21e6bd3c",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
+  "hash": "cf43c56a8baa",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|PS1": {
-  "hash": "9f16202622a6",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
+  "hash": "bb2c55ef463d",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|SYNOPSIS: اقرا سطر الاستخدام": {
   "hash": "685f1e2bf409",
@@ -1950,9 +1950,9 @@
   "on": "docker ubuntu:24.04 (plain, and bash-lab-man with man pages + manpages-dev 6.7); bl-sd4 Node 18.19 as sara; Git Bash on Windows 11; every teach output fence rerun from one run"
  },
  "bash|VAR=value": {
-  "hash": "1d0101a81e7d",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "c1896aaf6b46",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|alias و .bashrc": {
   "hash": "773c4e0da6b0",
@@ -1960,9 +1960,9 @@
   "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
  },
  "bash|arrays": {
-  "hash": "786038cc33a7",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "c00e3cd926e3",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|at": {
   "hash": "db6121ff3655",
@@ -1970,14 +1970,14 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|avahi-browse و .local": {
-  "hash": "7227260b3fad",
-  "date": "2026-12-23",
-  "on": "docker lab bl-home 192.168.1.0/24 (bridge without an address): ubuntu:24.04 + systemd + avahi 0.8 + samba 4.19 + cifs mount; ethtool WOL only from docs (veth)"
+  "hash": "137fb221e03e",
+  "date": "2026-12-24",
+  "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|awk": {
-  "hash": "d29d0d6d0975",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
+  "hash": "48e3a6af02c4",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|backticks جوه double quotes": {
   "hash": "247dd9a1a18a",
@@ -1985,19 +1985,19 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
  },
  "bash|backup.sh": {
-  "hash": "e5c3470c0a4c",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "7366ebe81911",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|bat و eza": {
-  "hash": "31ffb3b70caf",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
+  "hash": "38060484a093",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|case": {
-  "hash": "02e599b80fab",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, git 2.43) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "hash": "2a44615ae0f9",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|cat": {
   "hash": "2630fa4677d1",
@@ -2030,9 +2030,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
  },
  "bash|chmod +x و ./": {
-  "hash": "792a620ef2b5",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
+  "hash": "e6effa10f944",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|chown": {
   "hash": "11241ec435d8",
@@ -2040,9 +2040,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
  },
  "bash|cleanup-old.sh": {
-  "hash": "72c9a8495564",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "f03ab99d9515",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|compgen": {
   "hash": "dd4ed0615440",
@@ -2050,9 +2050,9 @@
   "on": "docker ubuntu:24.04 (plain, and bash-lab-man with man pages + manpages-dev 6.7); bl-sd4 Node 18.19 as sara; Git Bash on Windows 11; every teach output fence rerun from one run"
  },
  "bash|convert-all.sh": {
-  "hash": "4d8d3951e7d0",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "74e643db3ea6",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|cp": {
   "hash": "54bc956e9d10",
@@ -2060,9 +2060,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|cron للسكربت": {
-  "hash": "a87fb0c3f382",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "366af1d0212c",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|curl": {
   "hash": "3e59213419ed",
@@ -2080,24 +2080,24 @@
   "on": "Git Bash on Windows (curl 8.23.0, file) + pwsh 7.7.1 Invoke-WebRequest, Node lab server on 127.0.0.1"
  },
  "bash|cut": {
-  "hash": "0b5ae64dfd6b",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
+  "hash": "b3d300344cf2",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|date +%F": {
-  "hash": "2b2cbd37e7cd",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, GNU coreutils 9.4, tzdata) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "hash": "975dca9ac7fb",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob, UTC)"
  },
  "bash|declare -A": {
-  "hash": "64f251dcd823",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "294dcf0c2f06",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob) + bash:3.2 image"
  },
  "bash|deploy.sh": {
-  "hash": "334a2f9603b3",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "3c8af59e6e86",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|df / du": {
   "hash": "92e54b818fda",
@@ -2105,9 +2105,9 @@
   "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
  },
  "bash|diff": {
-  "hash": "9de5a220e0db",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
+  "hash": "751bb4fe5f72",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|diff <( ) و comm و cmp": {
   "hash": "0bdbae5e7231",
@@ -2115,14 +2115,14 @@
   "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|dig": {
-  "hash": "29f4b7158c0c",
-  "date": "2026-12-23",
-  "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
+  "hash": "45a3cb776e51",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
  },
  "bash|disk-alert.sh": {
-  "hash": "878822d76690",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "d75c273dd444",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|echo": {
   "hash": "2feb6f2b95f3",
@@ -2130,9 +2130,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|envsubst": {
-  "hash": "b6bee91693f3",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "919a3b702ab5",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, root)"
  },
  "bash|exec 9> و flock": {
   "hash": "156b2f668adc",
@@ -2145,9 +2145,9 @@
   "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|exit 0 و 1 و 2": {
-  "hash": "4f89a71c0eff",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, git 2.43) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "hash": "cd1027ede6f5",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|export و env": {
   "hash": "b8f43a096ea2",
@@ -2190,14 +2190,14 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|find -print0 | while read": {
-  "hash": "a230b17d31d0",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "2a474e0a4c37",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|for": {
-  "hash": "3c417d75c298",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "b6f21f04687e",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|free -h": {
   "hash": "6f6f938da30c",
@@ -2205,19 +2205,19 @@
   "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
  },
  "bash|function": {
-  "hash": "5c07d7f223eb",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "3a7da3643387",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, root)"
  },
  "bash|fzf": {
-  "hash": "c807d8854f57",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker lab (bash-lab / bash-lab-net), one-pass reruns of mistake claims"
+  "hash": "a18509937184",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|getopts": {
-  "hash": "ccf4cce593e5",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali; prompts typed on a pty)"
+  "hash": "7b8fb6344fc0",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|grep": {
   "hash": "491443aa03ab",
@@ -2225,9 +2225,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|grep -q || echo >>": {
-  "hash": "9480c8379d3a",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "2a3dcf8a5427",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|groupadd و gpasswd": {
   "hash": "0a164f27a582",
@@ -2245,9 +2245,9 @@
   "on": "docker ubuntu:24.04 (plain, and bash-lab-man with man pages + manpages-dev 6.7); bl-sd4 Node 18.19 as sara; Git Bash on Windows 11; every teach output fence rerun from one run"
  },
  "bash|heredoc و tee": {
-  "hash": "c76a1cf5ee0c",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "7a4c2a56947f",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|history": {
   "hash": "89d77b4c3de6",
@@ -2260,9 +2260,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|if": {
-  "hash": "6d66c42b458b",
+  "hash": "13ec793401ee",
   "date": "2026-12-24",
-  "on": "docs: ref titles only (lab run unchanged, unit 22) | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|inotifywait": {
   "hash": "dc84d51a187a",
@@ -2270,19 +2270,19 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|ip a / ip route": {
-  "hash": "8e2611b1ec84",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
+  "hash": "55c3319ff7e1",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
  },
  "bash|ip link و ip addr add": {
-  "hash": "d0ce84459e20",
-  "date": "2026-12-23",
-  "on": "docker lab: ubuntu:24.04 + systemd 255 + NetworkManager 1.46 (bl-a 10.0.0.0/24, test router netns, dnsmasq) + nftables 1.0.9"
+  "hash": "9651e89e20f6",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|jq": {
-  "hash": "621874bd4b66",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
+  "hash": "2054132d2022",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|kill": {
   "hash": "6664f46918d3",
@@ -2305,19 +2305,19 @@
   "on": "Git Bash MSYS 3.6 (no Developer Mode) + pwsh 7.7 + ubuntu:24.04 docker"
  },
  "bash|log() والألوان": {
-  "hash": "805d63814848",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali; prompts typed on a pty)"
+  "hash": "d0daae9798bf",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, root, script -qec)"
  },
  "bash|log-cleanup.sh": {
-  "hash": "fdd6c8d2f414",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "14e364f0e4ac",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|logrotate": {
-  "hash": "6cd89ebf67a6",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "20838fcb7187",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|ls": {
   "hash": "1cf40b967682",
@@ -2360,9 +2360,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|mktemp": {
-  "hash": "7219aef78c42",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "949703a62115",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|mv": {
   "hash": "1cc2f3218f95",
@@ -2375,24 +2375,24 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
  },
  "bash|nc": {
-  "hash": "2d46f2b27711",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker lab (bash-lab / bash-lab-net), one-pass reruns of mistake claims"
+  "hash": "12570a1a21ce",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
  },
  "bash|nethogs": {
-  "hash": "08c61448a3b3",
-  "date": "2026-12-23",
-  "on": "Docker lab bl-a, nethogs in tmux + trace mode, and a SYS_PTRACE container"
+  "hash": "98f0e8492dce",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
  },
  "bash|new-project.sh": {
-  "hash": "22129d8dc1e6",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "8a90ed22dc9e",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|nft و iptables -L": {
-  "hash": "ca1e22b89727",
-  "date": "2026-12-23",
-  "on": "docker lab: ubuntu:24.04 + systemd 255 + NetworkManager 1.46 (bl-a 10.0.0.0/24, test router netns, dnsmasq) + nftables 1.0.9"
+  "hash": "39918700e2b3",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|nice و renice و ionice": {
   "hash": "87b852c55a2e",
@@ -2400,19 +2400,19 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|nmap": {
-  "hash": "61b36729e126",
-  "date": "2026-12-23",
-  "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
+  "hash": "cb4c9830b820",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
  },
  "bash|nmap -sn و arp-scan": {
-  "hash": "fbf9f186c032",
-  "date": "2026-12-23",
-  "on": "docker lab bl-home 192.168.1.0/24 (bridge without an address): ubuntu:24.04 + systemd + avahi 0.8 + samba 4.19 + cifs mount; ethtool WOL only from docs (veth)"
+  "hash": "d82dd68cb181",
+  "date": "2026-12-24",
+  "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|nmcli": {
-  "hash": "cf3427a67127",
-  "date": "2026-12-23",
-  "on": "docker lab: ubuntu:24.04 + systemd 255 + NetworkManager 1.46 (bl-a 10.0.0.0/24, test router netns, dnsmasq) + nftables 1.0.9"
+  "hash": "109c02cfe5d1",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|nohup": {
   "hash": "d450ea0a2678",
@@ -2430,14 +2430,14 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
  },
  "bash|openssl s_client": {
-  "hash": "6bda99c0876f",
-  "date": "2026-12-23",
-  "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
+  "hash": "920a704bd2ff",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
  },
  "bash|organize.sh": {
-  "hash": "f85f4d461069",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "596a6b01190b",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|passwd -l و chage": {
   "hash": "8289b690718f",
@@ -2455,14 +2455,14 @@
   "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
  },
  "bash|preflight.sh": {
-  "hash": "3fedeffeb56e",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "d777d474b0c1",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|printf": {
-  "hash": "2ee701c7d2a8",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "fbfd6bb1b8c6",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|ps": {
   "hash": "bab1d33dcaeb",
@@ -2475,19 +2475,19 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|read": {
-  "hash": "0a131143c9eb",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "cbfbd738ccc1",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|rename.sh": {
-  "hash": "07e86c707ff9",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "f2bdee12be79",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|resolvectl": {
-  "hash": "f537541d3f99",
-  "date": "2026-12-23",
-  "on": "docker lab: ubuntu:24.04 + systemd 255 + NetworkManager 1.46 (bl-a 10.0.0.0/24, test router netns, dnsmasq) + nftables 1.0.9"
+  "hash": "2ae276d20b81",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|rm": {
   "hash": "cbb35ad0a94b",
@@ -2500,34 +2500,34 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|sed": {
-  "hash": "be286d4f097b",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker lab (bash-lab / bash-lab-net), one-pass reruns of mistake claims"
+  "hash": "8f68f453d2a3",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|sed -i في Git Bash وملفات CRLF": {
-  "hash": "42ec25a26a1a",
-  "date": "2026-12-22",
-  "on": "Git Bash (GNU sed 4.10) + ubuntu:24.04; recheck of s/$/\\r/ with od -c"
+  "hash": "e7f9c9484789",
+  "date": "2026-12-24",
+  "on": "Git Bash on Windows (GNU sed 4.10, sort 9.0) + ubuntu:24.04 in Docker + pwsh 7.7.1"
  },
  "bash|select و confirm": {
-  "hash": "8c2befb57c6f",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali; prompts typed on a pty)"
+  "hash": "ab3e743c6521",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|set -a و .env": {
-  "hash": "351ba1617533",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "1c6c2038d127",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|set -euo pipefail": {
-  "hash": "c0d20b04436c",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "fc53aab067dd",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|set -x و PS4": {
-  "hash": "fb82b1a0a711",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
+  "hash": "e776bf374152",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|setfacl و getfacl": {
   "hash": "9b818e20c140",
@@ -2540,24 +2540,24 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|setup-env.sh": {
-  "hash": "7e6ebaeebfc8",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "0dc4fbc4a665",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|shellcheck": {
-  "hash": "60b8e569ff34",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
+  "hash": "e5d32db8e4c2",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, shellcheck 0.9.0, ali)"
  },
  "bash|shift و --help": {
-  "hash": "c5f45a2bc440",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali; prompts typed on a pty)"
+  "hash": "53feb0901c34",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|shopt -s nullglob": {
-  "hash": "ff6a9ff26617",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "d50be3d36a47",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|shutdown": {
   "hash": "800c07a4a07f",
@@ -2565,9 +2565,9 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|site-check.sh": {
-  "hash": "874a17209e88",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "a9fac2a5271f",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|sleep & wait": {
   "hash": "ae225bf2ec9a",
@@ -2575,24 +2575,24 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
  },
  "bash|smbclient و mount -t cifs": {
-  "hash": "6b7435341745",
-  "date": "2026-12-23",
-  "on": "docker lab bl-home 192.168.1.0/24 (bridge without an address): ubuntu:24.04 + systemd + avahi 0.8 + samba 4.19 + cifs mount; ethtool WOL only from docs (veth)"
+  "hash": "37e945773dd8",
+  "date": "2026-12-24",
+  "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|sort بيرتّب غير على جهاز تاني: LC_ALL=C": {
-  "hash": "1705622aeb4a",
-  "date": "2026-12-22",
-  "on": "Git Bash + ubuntu:24.04 docker (locale-gen en_US.UTF-8) + pwsh 7.7"
+  "hash": "8ed34297bef9",
+  "date": "2026-12-24",
+  "on": "Git Bash on Windows (GNU sed 4.10, sort 9.0) + ubuntu:24.04 in Docker + pwsh 7.7.1"
  },
  "bash|sort و uniq": {
-  "hash": "4198b716facf",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
+  "hash": "4a4c73f5c388",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|source lib.sh": {
-  "hash": "5626a19da543",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "d972bad97c08",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, ali)"
  },
  "bash|ss / lsof": {
   "hash": "80051db146f6",
@@ -2605,14 +2605,14 @@
   "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
  },
  "bash|ssh -L": {
-  "hash": "a86517b5b9c0",
-  "date": "2026-12-23",
-  "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
+  "hash": "35af90b9e550",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
  },
  "bash|starship": {
-  "hash": "4f3d1e6a6d73",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
+  "hash": "737098be6a12",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|su - و sudo -i": {
   "hash": "b6ea038bbf02",
@@ -2635,9 +2635,9 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|tcpdump": {
-  "hash": "baeaea7dcf46",
-  "date": "2026-12-23",
-  "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
+  "hash": "12ab54366e49",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
  },
  "bash|timeout و retry": {
   "hash": "4036b0d83a7d",
@@ -2655,19 +2655,19 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|tr": {
-  "hash": "8d633c9ce843",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
+  "hash": "8db09c8e21e6",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|traceroute / mtr": {
-  "hash": "f0b353df1905",
-  "date": "2026-12-23",
-  "on": "docs: ref URL fixed (checked with curl)"
+  "hash": "22002d20b877",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
  },
  "bash|trap": {
-  "hash": "089b6d4fd354",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "7220e344b0e7",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|tree": {
   "hash": "1b454f0d1948",
@@ -2695,9 +2695,9 @@
   "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
  },
  "bash|wakeonlan و ethtool": {
-  "hash": "b34155a28f5d",
-  "date": "2026-12-23",
-  "on": "docker lab bl-home 192.168.1.0/24 (bridge without an address): ubuntu:24.04 + systemd + avahi 0.8 + samba 4.19 + cifs mount; ethtool WOL only from docs (veth)"
+  "hash": "1784342653b7",
+  "date": "2026-12-24",
+  "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|watch": {
   "hash": "e443499ca8c1",
@@ -2710,14 +2710,14 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
  },
  "bash|wget": {
-  "hash": "e05cb30cd935",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
+  "hash": "ffed471708fe",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
  },
  "bash|wget -i و --limit-rate": {
-  "hash": "6267eb7dd7b4",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
+  "hash": "6f46d02c9977",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
  },
  "bash|which / type": {
   "hash": "02b48a32dd14",
@@ -2725,9 +2725,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|while read": {
-  "hash": "adaf28d38d42",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "a84450bf00bc",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|xargs": {
   "hash": "1ddc8130acc5",
@@ -2750,9 +2750,9 @@
   "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
  },
  "bash|zoxide": {
-  "hash": "c25bc77cc700",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
+  "hash": "432453c21bec",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash||": {
   "hash": "07d887f71191",
@@ -2770,9 +2770,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
  },
  "bash|أول سكربت": {
-  "hash": "2f37f75a4703",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
+  "hash": "9abe04dc72a7",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|الأسرار في السكربت": {
   "hash": "89b412dfe11d",
@@ -5815,414 +5815,414 @@
   "on": "PocketBase 0.40.4 + postgres:16-alpine in Docker; Supabase side docs: not run on a real project"
  },
  "dea1|Ach so! Stimmt genau.": {
-  "hash": "455bad199c98",
+  "hash": "edebeb8ab65c",
   "date": "2026-12-24",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Am Montag um acht": {
-  "hash": "731f5f87562d",
+  "hash": "f3e4074d9d34",
   "date": "2026-12-24",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Bitte Schutzbrille tragen!": {
-  "hash": "1e3381958708",
+  "hash": "15284a0cf3cc",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Das Alphabet": {
-  "hash": "349246ffc318",
+  "hash": "d8e1a507cce1",
   "date": "2026-12-24",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Das Sofa steht im Wohnzimmer": {
-  "hash": "f4503350fe2a",
+  "hash": "fc91f0d63579",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Das gefällt mir!": {
-  "hash": "7c34048a0034",
+  "hash": "36c4ba22f407",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Das ist meine Mutter": {
-  "hash": "f69a4da84efb",
+  "hash": "8a4e07c12a2e",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Der Zug ist schneller als der Bus": {
-  "hash": "744332b96a88",
+  "hash": "c30f17ff7c1d",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Die Aussprache": {
-  "hash": "cfcb4dec8ef1",
+  "hash": "6c5339d73eb2",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Die Rechnung, bitte!": {
-  "hash": "a1b8ff84ca06",
+  "hash": "b5595ba3c19e",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Die Zahlen 0–100": {
-  "hash": "c21bccc4d10c",
+  "hash": "4c2c9adf10ab",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Dieses Paket geht nach Ägypten": {
-  "hash": "2c57e38dea2b",
+  "hash": "514b1bb329e8",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Dreimal am Tag nach dem Essen": {
-  "hash": "28901721afe8",
+  "hash": "1c431a0209c8",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Eine Fahrkarte nach Hamburg, bitte": {
-  "hash": "c10b93ddba20",
+  "hash": "a33b3d21ad02",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Gehört das Ihnen?": {
-  "hash": "84cda006d572",
+  "hash": "1ae79b1906ef",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Grammatik auf einen Blick": {
-  "hash": "839fa7771f91",
+  "hash": "3e60d07b47f1",
   "date": "2026-12-24",
-  "on": "LanguageTool على كل جملة ألماني جديدة (مفيش غلط)، والصوت كله من تسجيلات صاحب المشروع الموجودة، و npm run check، و Chrome headless | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Hallo! Guten Tag!": {
-  "hash": "9f5a9338c536",
+  "hash": "42704d201c5d",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Hast du Geschwister?": {
-  "hash": "73464a0b4a40",
+  "hash": "71a8fbdf2d05",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Hast du am Samstag Zeit?": {
-  "hash": "62d30e61bdfb",
+  "hash": "f086ce871fd9",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Hast du ein Haustier?": {
-  "hash": "344cd3ffa07c",
+  "hash": "bee594f3d746",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Herzlichen Glückwunsch!": {
-  "hash": "34ce2838bdd3",
+  "hash": "96c25846bdce",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Hier darf man nicht rauchen": {
-  "hash": "a591e00d37f2",
+  "hash": "080d3d8e2028",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich arbeite von acht bis fünf": {
-  "hash": "af817879ef92",
+  "hash": "f93718817aa0",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich brauche einen Termin": {
-  "hash": "0aadf6887147",
+  "hash": "b5361e5ba05c",
   "date": "2026-12-24",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich esse gern Fisch": {
-  "hash": "f67b7394adce",
+  "hash": "e8d6728b6688",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich fahre mit dem Bus": {
-  "hash": "97c9c0d387a0",
+  "hash": "ab06fa90e8bd",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich habe eine neue Adresse": {
-  "hash": "68f90e568753",
+  "hash": "220f757c22d4",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich heiße …": {
-  "hash": "77172dd25fa9",
+  "hash": "92e33515f6a9",
   "date": "2026-12-24",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich komme aus …": {
-  "hash": "e74358f8d074",
+  "hash": "612ccb3953a3",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich komme zur Beratung": {
-  "hash": "61a15532bf41",
+  "hash": "5bcc5653e64e",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich möchte einen Kaffee": {
-  "hash": "499d0fd6b833",
+  "hash": "e9a0834c691e",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich möchte mich anmelden": {
-  "hash": "0c8885174287",
+  "hash": "31261c389d91",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich stehe um sieben Uhr auf": {
-  "hash": "d1a3d96ef965",
+  "hash": "38453f48cced",
   "date": "2026-12-24",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich suche das im Internet": {
-  "hash": "5a6b1e797419",
+  "hash": "0b6eb9d0b7d6",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich verstehe das Wichtigste": {
-  "hash": "90a223f88069",
+  "hash": "5585b054f83b",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich will Ärztin werden": {
-  "hash": "223110df7548",
+  "hash": "cbabad5e6b23",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich würde gern ein Konto eröffnen": {
-  "hash": "cdebf6ab05da",
+  "hash": "3afaa851723b",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Im Januar, im Sommer": {
-  "hash": "21886aaded19",
+  "hash": "4226eb86ccc3",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ist die Wohnung noch frei?": {
-  "hash": "6204f8c98c86",
+  "hash": "34ccea8f5c14",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Kannst du das kurz übersetzen?": {
-  "hash": "ea3aab45c6d3",
+  "hash": "5fa7db584363",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Können Sie mich bitte korrigieren?": {
-  "hash": "b2a8fcea9160",
+  "hash": "4c32848c6ba4",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Können Sie mir helfen?": {
-  "hash": "56b6521356a9",
+  "hash": "39a1036bd770",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Mein Sohn ist heute krank": {
-  "hash": "434300d48fa8",
+  "hash": "494c79aa8fac",
   "date": "2026-12-24",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Meine Wohnung hat drei Zimmer": {
-  "hash": "6021b8d4a768",
+  "hash": "0534dd28a42e",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Mir geht es nicht gut": {
-  "hash": "806444dd4fce",
+  "hash": "d31f73a353ff",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Modelltest 1": {
-  "hash": "cdf4cff66476",
+  "hash": "dacaae63eb86",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Modelltest 2": {
-  "hash": "5abb708e9907",
+  "hash": "7f9221838564",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Modelltest 3": {
-  "hash": "0a8c91e5052d",
+  "hash": "d35200ac38da",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Modelltest 4: ÖSD": {
-  "hash": "31a5e762b396",
+  "hash": "6185791acb14",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Modelltest 5: telc": {
-  "hash": "f13e0ef813ae",
+  "hash": "ef865524d874",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: Freizeit und Medien": {
-  "hash": "51204a53965f",
+  "hash": "f9527be860b1",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: Hören Teil 1, Lesen Teil 3, Sprechen Teil 3": {
-  "hash": "ce1d0169da58",
+  "hash": "2cb7a1cb88db",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: Hören Teil 2, Lesen Teil 2, Schreiben Teil 1": {
-  "hash": "2dff232a038b",
+  "hash": "85193b645b62",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: Hören Teil 3, Schreiben Teil 2": {
-  "hash": "f01c9916e38e",
+  "hash": "03058be02a9f",
   "date": "2026-12-24",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: Kurs und Lernen": {
-  "hash": "258af615b5d4",
+  "hash": "373b784ccb81",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: Lesen Teil 1, Hören Teil 1": {
-  "hash": "3c23bdb688c9",
+  "hash": "0dc9fedf6117",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: Lesen Teil 2 und 3": {
-  "hash": "33fc3f30311b",
+  "hash": "38b861c4e404",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: Schreiben Teil 2, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "69d43e3d173b",
+  "hash": "d818b4c55c38",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: Schule, Bank, Arbeit": {
-  "hash": "b5aba1c8b9c3",
+  "hash": "59579d8e2a11",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: Sprechen Teil 1": {
-  "hash": "112bf3bf1183",
+  "hash": "2d39e34d9bc2",
   "date": "2026-12-24",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: Sprechen Teil 2 und 3, Hören Teil 2": {
-  "hash": "d15f9cfb5131",
+  "hash": "e6d9e00a644c",
   "date": "2026-12-24",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "9c2b51fc742f",
+  "hash": "4dd616579e0b",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ruf schnell einen Krankenwagen!": {
-  "hash": "d230ba766ef6",
+  "hash": "e30448dd0358",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Rufen Sie bitte an!": {
-  "hash": "24b93f0b5f5b",
+  "hash": "fb475d148194",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Sein Bruder, ihre Schwester": {
-  "hash": "52fae6ea723d",
+  "hash": "4836011291a8",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Seit wann haben Sie das?": {
-  "hash": "eb416e29a6c9",
+  "hash": "c4aac37c4dc4",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|So lerne ich Wörter und Grammatik": {
-  "hash": "ecf36bca2c54",
+  "hash": "b2b4bd675441",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Was hast du gestern gemacht?": {
-  "hash": "2faeb816a898",
+  "hash": "c689039517c3",
   "date": "2026-12-24",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Was kommt heute im Fernsehen?": {
-  "hash": "08cd09636e5d",
+  "hash": "e19837bd374e",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Was kostet das?": {
-  "hash": "6e511ccef9c2",
+  "hash": "49af8ac75e83",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Was machst du in deiner Freizeit?": {
-  "hash": "7a71161ef7e4",
+  "hash": "ff41ae07a488",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Was sind Sie von Beruf?": {
-  "hash": "948bc20ea3a6",
+  "hash": "4f8b9cece0ee",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Wie ist das Wetter?": {
-  "hash": "95242ad73a8c",
+  "hash": "b3b8bf05bd05",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Wie komme ich zum Bahnhof?": {
-  "hash": "4925d3ca222d",
+  "hash": "29a7168990b4",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Wie sagt man das auf Deutsch?": {
-  "hash": "465e20412739",
+  "hash": "4d673f00ebdf",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Wie sieht sie aus?": {
-  "hash": "652ec0e56289",
+  "hash": "b9b5a2d77755",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Wie spät ist es?": {
-  "hash": "a31b04210fee",
+  "hash": "16d6a0aadd30",
   "date": "2026-12-24",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Wo finde ich Reis?": {
-  "hash": "edb4f2d6d4d2",
+  "hash": "7d203f861644",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Wohin gehst du? Ins Kino": {
-  "hash": "2da9cbe718f8",
+  "hash": "1e4b4b367f1d",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Wohin stellen wir das Sofa?": {
-  "hash": "dc8733ddc47d",
+  "hash": "e24cfc574ff2",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Wohnen, die Wohnung, der Bewohner": {
-  "hash": "9af79fdccdc8",
+  "hash": "c41600bde22b",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Wollen wir uns duzen?": {
-  "hash": "e80a30d96746",
+  "hash": "482c3fefd077",
   "date": "2026-12-24",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "diag|/health بيقول 200 والدخول بايظ": {
   "hash": "7e417266e1f5",

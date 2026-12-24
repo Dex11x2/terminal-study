@@ -682,16 +682,18 @@ rtt min/avg/max/mdev = 0.054/0.092/0.131/0.038 ms
           },
           teach: R`## [[nmcli]] بيكلّم NetworkManager: يقرا حالة الكروت، ويعدّل الـ profiles، ويطبّقها
 
-[[nmcli]] من NetworkManager command line. اتشغّل NetworkManager 1.46 جوه container أوبونتو 24.04 (مع D-Bus) على شبكة Docker [[192.168.77.0/24]]، فالأرقام عندي [[192.168.77.x]] بدل [[192.168.1.x]]. ومفيش واي فاي في container، فسطور الواي فاي من الـ man page.
+[[nmcli]] من NetworkManager command line. المعمل: container أوبونتو 24.04 اسمه [[lab]] شغال فيه systemd و NetworkManager 1.46، وفيه كارتين: [[eth0]] على شبكة [[10.0.0.0/24]] (الـ profile بتاعه [[Wired connection 1]] بـ IP ثابت [[10.0.0.10]])، و [[lab0]] متوصل بـ «راوتر» صغير [[10.0.1.1]] بيوزّع IPs بالـ DHCP من [[10.0.1.100]] لـ [[10.0.1.150]] (الـ profile بتاعه [[Wired connection 2]]). يعني [[lab0]] هنا بيلعب دور كارت البيت اللي بياخد IP من الراوتر. وانا [[ali]] بـ [[sudo]]. ومفيش واي فاي في container، فسطور الواي فاي من الـ man page.
 
 ---
 
 ## ١. [[nmcli device status]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (معمل lab: أوبونتو 24.04 + NetworkManager 1.46، كارت eth0 بـ IP ثابت وكارت lab0 من DHCP راوتر 10.0.1.1)
+ali@lab:~$ nmcli device status
 DEVICE  TYPE      STATE                   CONNECTION
+eth0    ethernet  connected               Wired connection 1
+lab0    ethernet  connected               Wired connection 2
 lo      loopback  connected (externally)  lo
-eth0    ethernet  connected (externally)  eth0
 ~~~
 
 | العمود | معناه |
@@ -701,39 +703,64 @@ eth0    ethernet  connected (externally)  eth0
 | [[STATE]] | [[connected]] متوصل، و [[disconnected]] لأ، و [[unmanaged]] NetworkManager سايبه |
 | [[CONNECTION]] | اسم الـ profile اللي شغال عليه |
 
-و [[(externally)]] يعني الكارت كان متظبط من حاجة تانية (هنا Docker) و NetworkManager بيتفرج عليه بس. وقبل ما أشغّله عليه، الحالة كانت [[unmanaged]]، لأن أوبونتو بيسيب كروت السلك لـ netplan إلا لو متظبط غير كده.
+و [[(externally)]] جنب [[lo]] يعني الكارت متظبط من حاجة تانية (الـ kernel نفسه) و NetworkManager بيتفرج عليه بس. وقبل ما أظبط المعمل كان [[eth0]] نفسه [[connected (externally)]] (Docker هو اللي حاطط عنوانه) و [[lab0]] كان [[unmanaged]]، لأن أوبونتو بيسيب كروت السلك لـ netplan إلا لو متظبط غير كده.
 
 ## ٢. [[nmcli dev wifi list]]
 
-[[dev]] اختصار [[device]] (nmcli بيقبل أي بداية مميزة للكلمة). بيعرض الشبكات حواليك بأعمدة [[IN-USE]] (عليها [[*]] لو انت عليها) و [[SSID]] و [[CHAN]] و [[SIGNAL]] و [[BARS]] و [[SECURITY]] (من الـ man page). في الـ container مطلعش حاجة لأن مفيش كارت واي فاي.
+[[dev]] اختصار [[device]] (nmcli بيقبل أي بداية مميزة للكلمة). بيعرض الشبكات حواليك بأعمدة [[IN-USE]] (عليها [[*]] لو انت عليها) و [[SSID]] و [[CHAN]] و [[SIGNAL]] و [[BARS]] و [[SECURITY]] (من الـ man page). في المعمل مطلعش ولا سطر وخرج بـ 0، لأن مفيش كارت واي فاي أصلًا:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ nmcli dev wifi list; echo "exit=$?"
+exit=0
+~~~
 
 ## ٣. [[nmcli --ask dev wifi connect "HomeWiFi"]]
 
-[[connect]] وبعده اسم الشبكة، و [[--ask]] يسألك الباسورد بدل ما تكتبه في الأمر. من غير كارت واي فاي:
+[[connect]] وبعده اسم الشبكة، و [[--ask]] يسألك الباسورد بدل ما تكتبه في الأمر (فميتسجّلش في الـ history). من غير كارت واي فاي:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ nmcli --ask dev wifi connect "HomeWiFi"; echo "exit=$?"
 Error: No Wi-Fi device found.
+exit=1
 ~~~
 
 ## ٤. [[nmcli con show]]
 
-[[con]] = [[connection]]: الـ profiles المحفوظة. بعد ما عملت profile اسمه [[Wired connection 1]]:
+[[con]] = [[connection]]: الـ profiles المحفوظة:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ nmcli con show
 NAME                UUID                                  TYPE      DEVICE
-lo                  e839cc64-0051-4eb4-ab2e-731df17c17a6  loopback  lo
-eth0                82312bcf-647c-45e0-950b-3c7500b1b035  ethernet  eth0
-Wired connection 1  56a82edb-a7d8-46b8-ae0d-426b7e2ca374  ethernet  --
+Wired connection 1  bb093c6c-944c-34f1-ad26-20ea3c85d995  ethernet  eth0
+Wired connection 2  ebd4f353-c3c6-3f1e-97ce-6c346e24ed76  ethernet  lab0
+lo                  ea3f5973-8239-4455-94cc-c090e6d2e9c1  loopback  lo
 ~~~
 
-[[UUID]] رقم مميز للـ profile، و [[DEVICE]] [[--]] يعني مش شغال على كارت دلوقتي.
+[[UUID]] رقم مميز للـ profile، و [[DEVICE]] الكارت اللي شغال عليه دلوقتي ([[--]] لو مش شغال على أي كارت). و [[Wired connection 2]] دلوقتي واخد IP من الراوتر:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ nmcli -g ipv4.method con show "Wired connection 2"; ip -br a show lab0; ip route
+auto
+lab0@if2         UP             10.0.1.122/24 fe80::59e1:afb:6455:4a2f/64
+default via 10.0.0.1 dev eth0 proto static metric 50
+default via 10.0.1.1 dev lab0 proto dhcp src 10.0.1.122 metric 101
+10.0.0.0/24 dev eth0 proto kernel scope link src 10.0.0.10 metric 50
+10.0.1.0/24 dev lab0 proto kernel scope link src 10.0.1.122 metric 101
+~~~
+
+[[auto]] = DHCP، والراوتر ادّاه [[10.0.1.122]]، و [[proto dhcp]] في الـ route يعني جه من الـ DHCP. (فيه default route على كل كارت، والأصغر في [[metric]] هو اللي بيكسب.)
 
 ---
 
 ## ٥. الـ IP الثابت: [[nmcli con mod]]
 
-~~~bash
-sudo nmcli con mod "Wired connection 1" ipv4.method manual ipv4.addresses 192.168.77.50/24 ipv4.gateway 192.168.77.1 ipv4.dns "1.1.1.1 8.8.8.8"
+في الأمثلة بكتب [[Wired connection 1]] وعنوان [[192.168.1.50]] زي بيت عادي. في المعمل عملت نفس الأمر بالظبط على [[Wired connection 2]] بعنوان من شبكة الراوتر بتاعه:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sudo nmcli con mod "Wired connection 2" ipv4.method manual ipv4.addresses 10.0.1.50/24 ipv4.gateway 10.0.1.1 ipv4.dns "1.1.1.1 8.8.8.8"; echo "exit=$?"
+exit=0
+ali@lab:~$ ip -br a show lab0
+lab0@if2         UP             10.0.1.122/24 fe80::59e1:afb:6455:4a2f/64
 ~~~
 
 [[mod]] = modify، وبعد اسم الـ profile أزواج «إعداد قيمة»:
@@ -741,33 +768,44 @@ sudo nmcli con mod "Wired connection 1" ipv4.method manual ipv4.addresses 192.16
 | الإعداد | القيمة | معناها |
 |---|---|---|
 | [[ipv4.method]] | [[manual]] | من غير DHCP، انا هحدد |
-| [[ipv4.addresses]] | [[192.168.77.50/24]] | العنوان، و [[/24]] حجم الشبكة |
-| [[ipv4.gateway]] | [[192.168.77.1]] | الراوتر |
+| [[ipv4.addresses]] | [[10.0.1.50/24]] | العنوان، و [[/24]] حجم الشبكة |
+| [[ipv4.gateway]] | [[10.0.1.1]] | الراوتر |
 | [[ipv4.dns]] | [["1.1.1.1 8.8.8.8"]] | سيرفرات DNS، بين علامات تنصيص عشان فيها مسافة |
 
-الأمر مطبعش حاجة، والكارت لسه زي ما هو: [[mod]] بيعدّل الـ profile المحفوظ بس.
+الأمر مطبعش حاجة، والكارت لسه على [[10.0.1.122]]: [[mod]] بيعدّل الـ profile المحفوظ بس.
 
 ## ٦. [[sudo nmcli con up "Wired connection 1"]]
 
-~~~text الناتج
-Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/3)
+[[up]] طبّق الـ profile على الكارت:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sudo nmcli con up "Wired connection 2"
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/5)
 ~~~
 
-[[up]] طبّق الـ profile على الكارت. و [[D-Bus active path]] ده اسم داخلي، متشغلش بالك بيه.
+و [[D-Bus active path]] ده اسم داخلي، متشغلش بالك بيه.
 
 ## ٧. [[ip -br a]]
 
-~~~text الناتج
-lo               UNKNOWN        127.0.0.1/8 ::1/128
-eth0@if80        UP             192.168.77.50/24
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ ip -br a show lab0; ip route
+lab0@if2         UP             10.0.1.50/24 fe80::59e1:afb:6455:4a2f/64
+default via 10.0.0.1 dev eth0 proto static metric 50
+default via 10.0.1.1 dev lab0 proto static metric 101
+10.0.0.0/24 dev eth0 proto kernel scope link src 10.0.0.10 metric 50
+10.0.1.0/24 dev lab0 proto kernel scope link src 10.0.1.50 metric 101
+ali@lab:~$ ping -c 1 10.0.1.1 | head -2
+PING 10.0.1.1 (10.0.1.1) 56(84) bytes of data.
+64 bytes from 10.0.1.1: icmp_seq=1 ttl=64 time=0.561 ms
 ~~~
 
-وكمان [[ip route]] بقى [[default via 192.168.77.1 dev eth0 proto static metric 100]]، و [[proto static]] يعني متحط يدوي مش من DHCP. و [[ping -c1 1.1.1.1]] رد. وتقدر تقرا القيم المحفوظة:
+العنوان بقى [[10.0.1.50]]، والـ route بقى [[proto static]] بدل [[proto dhcp]]: متحط يدوي. والراوتر بيرد. وتقدر تقرا القيم المحفوظة:
 
-~~~text nmcli -g ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns con show "Wired connection 1"
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ nmcli -g ipv4.method,ipv4.addresses,ipv4.gateway,ipv4.dns con show "Wired connection 2"
 manual
-192.168.77.50/24
-192.168.77.1
+10.0.1.50/24
+10.0.1.1
 1.1.1.1,8.8.8.8
 ~~~
 
@@ -775,51 +813,117 @@ manual
 
 ## ٨ و ٩. الرجوع لـ DHCP
 
-~~~bash
-sudo nmcli con mod "Wired connection 1" ipv4.method auto ipv4.addresses "" ipv4.gateway "" ipv4.dns ""
-sudo nmcli con up "Wired connection 1"
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sudo nmcli con mod "Wired connection 2" ipv4.method auto ipv4.addresses "" ipv4.gateway "" ipv4.dns ""; echo "exit=$?"
+exit=0
+ali@lab:~$ sudo nmcli con up "Wired connection 2"
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/6)
+ali@lab:~$ nmcli -g ipv4.method,ipv4.addresses con show "Wired connection 2"; ip -br a show lab0
+auto
+
+lab0@if2         UP             10.0.1.122/24 fe80::59e1:afb:6455:4a2f/64
 ~~~
 
-[[auto]] = DHCP، و [[""]] قيمة فاضية تمسح اللي كان. وبعدها [[ipv4.method]] بقى [[auto]] و [[ipv4.addresses]] فاضي. والـ [[up]] على شبكة Docker (مفيهاش DHCP) فضل يستنى:
+[[auto]] = DHCP، و [[""]] قيمة فاضية تمسح اللي كان (السطر الفاضي في الناتج ده [[ipv4.addresses]] الفاضي). والراوتر رجّعله نفس [[10.0.1.122]] لأنه فاكر الجهاز ده بالـ MAC بتاعه.
 
-~~~text nmcli --wait 8 con up "Wired connection 1"
+### ولو الراوتر مبيردش على الـ DHCP؟
+
+قفلت الـ DHCP بتاع الراوتر (كـ root، بره الدرس) وعملت [[up]] تاني. [[--wait 8]] يعني متستناش أكتر من ٨ ثواني:
+
+~~~text اتشغّل فعلًا: تشغيلة تانية على نفس المعمل (الـ DHCP بتاع الراوتر مقفول، وبعدين اتشغّل تاني)
+ali@lab:~$ sudo nmcli --wait 8 con up "Wired connection 2"; echo "exit=$?"
 Error: Timeout expired (8 seconds)
+exit=3
+ali@lab:~$ nmcli device status
+DEVICE  TYPE      STATE                                  CONNECTION
+eth0    ethernet  connected                              Wired connection 1
+lab0    ethernet  connecting (getting IP configuration)  Wired connection 2
+lo      loopback  connected (externally)                 lo
+ali@lab:~$ ip -br a show lab0
+lab0@if2         UP             fe80::59e1:afb:6455:4a2f/64
+(root: router DHCP back)
+started
+ali@lab:~$ sleep 20; nmcli device status; ip -br a show lab0
+DEVICE  TYPE      STATE                   CONNECTION
+eth0    ethernet  connected               Wired connection 1
+lab0    ethernet  connected               Wired connection 2
+lo      loopback  connected (externally)  lo
+lab0@if2         UP             10.0.1.122/24 fe80::59e1:afb:6455:4a2f/64
 ~~~
 
-~~~text nmcli device status
-eth0    ethernet  connecting (getting IP configuration)  Wired connection 1
-~~~
-
-[[getting IP configuration]] يعني بيطلب IP من DHCP ومحدش رد. في البيت الراوتر بيرد في ثانية.
+[[getting IP configuration]] يعني بيطلب IP من DHCP ومحدش رد، والكارت فاضل من غير IPv4 خالص (بس عنوان [[fe80::]] المحلي). و nmcli خرج بـ 3 بعد الـ ٨ ثواني، بس NetworkManager نفسه **مبطّلش يحاول**: أول ما الـ DHCP رجع، الكارت خد IP لوحده من غير ما أكتب حاجة.
 
 ---
 
 ## الـ profile اتحفظ فين؟
 
-على أوبونتو 24.04، [[con mod]] كتب ملف netplan:
+قبل [[con mod]] كان فيه ملف واحد بس، اللي كتبته بإيدي لـ [[Wired connection 1]]. و [[Wired connection 2]] كان profile اتعمل أوتوماتيك في الذاكرة. بعد [[con mod]] على أوبونتو 24.04، اتكتب ملف netplan:
 
-~~~text /etc/netplan/90-NM-56a82edb-....yaml (أوله)
+~~~text اتشغّل فعلًا (نفس التشغيلة، بعد الـ con mod والـ up بتوع الـ IP الثابت)
+ali@lab:~$ ls /etc/netplan/ /etc/NetworkManager/system-connections/
+/etc/NetworkManager/system-connections/:
+Wired connection 1.nmconnection
+
+/etc/netplan/:
+90-NM-ebd4f353-c3c6-3f1e-97ce-6c346e24ed76.yaml
+ali@lab:~$ sudo cat /etc/netplan/90-NM-*.yaml 2>/dev/null | head -30
 network:
   version: 2
   ethernets:
-    NM-56a82edb-a7d8-46b8-ae0d-426b7e2ca374:
+    NM-ebd4f353-c3c6-3f1e-97ce-6c346e24ed76:
       renderer: NetworkManager
       match:
-        name: "eth0"
+        name: "lab0"
       addresses:
-      - "192.168.77.50/24"
+      - "10.0.1.50/24"
       nameservers:
         addresses:
         - 1.1.1.1
         - 8.8.8.8
+      dhcp6: true
+      wakeonlan: true
+      networkmanager:
+        uuid: "ebd4f353-c3c6-3f1e-97ce-6c346e24ed76"
+        name: "Wired connection 2"
+        passthrough:
+          connection.autoconnect-priority: "-999"
+          connection.timestamp: "1798086258"
+          ethernet._: ""
+          ipv4.address1: "10.0.1.50/24,10.0.1.1"
+          ipv4.method: "manual"
+          ipv6.addr-gen-mode: "default"
+          ipv6.ip6-privacy: "-1"
+          proxy._: ""
 ~~~
+
+اسم الملف فيه الـ UUID بتاع الـ profile، و [[renderer: NetworkManager]] يعني netplan سايب الكارت ده لـ NetworkManager. و [[sudo]] لازم عشان الملف [[600]] (صاحبه بس يقراه).
 
 ## netplan على أوبونتو Server (الحل)
 
-الملف اللي في الحل: [[network:]] ثم [[version: 2]] ثم [[ethernets:]] ثم اسم الكارت، وتحته [[dhcp4: false]] و [[addresses]] و [[routes]] ([[to: default]] و [[via]] الراوتر) و [[nameservers]]. والمسافات لازم مسافات مش Tab. جربته بـ [[netplan generate]] وطلّع ملف systemd-networkd فيه:
+الملف اللي في الحل: [[network:]] ثم [[version: 2]] ثم [[ethernets:]] ثم اسم الكارت، وتحته [[dhcp4: false]] و [[addresses]] و [[routes]] ([[to: default]] و [[via]] الراوتر) و [[nameservers]]. والمسافات لازم مسافات مش Tab. جربته في container أوبونتو تاني (رميته بعدها) بـ [[netplan generate]]، اللي بيحوّل الـ YAML لملفات systemd-networkd من غير ما يطبّق حاجة:
 
-~~~text 10-netplan-eth0.network
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04 فيه netplan بس من غير systemd شغال، كـ root، وملف الحل في /etc/netplan/50-static.yaml)
+# ls -l /etc/netplan/50-static.yaml
+-rw-r--r-- 1 root root 219 Dec 24 04:25 /etc/netplan/50-static.yaml
+# netplan generate; echo "exit=$?"
+
+** (generate:16): WARNING **: 04:25:06.706: Permissions for /etc/netplan/50-static.yaml are too open. Netplan configuration should NOT be accessible by others.
+Failed to send reload request: No such file or directory
+Failed to connect to bus: No such file or directory
+Command '['systemctl', 'daemon-reload', '--no-ask-password']' returned non-zero exit status 1.
+exit=0
+# chmod 600 /etc/netplan/50-static.yaml
+# netplan generate; echo "exit=$?"
+Failed to send reload request: No such file or directory
+Failed to connect to bus: No such file or directory
+Command '['systemctl', 'daemon-reload', '--no-ask-password']' returned non-zero exit status 1.
+exit=0
+# cat /run/systemd/network/10-netplan-eth0.network
+[Match]
+Name=eth0
+
 [Network]
+LinkLocalAddressing=ipv6
 Address=192.168.1.50/24
 DNS=1.1.1.1
 DNS=8.8.8.8
@@ -829,13 +933,34 @@ Destination=0.0.0.0/0
 Gateway=192.168.1.1
 ~~~
 
-ولما جربت [[gateway4: 192.168.1.1]] بدل [[routes]]:
+- أول مرة: [[WARNING]] إن الملف بيتقري من الكل ([[-rw-r--r--]])، وده سبب [[chmod 600]] في الحل. وبعد الـ chmod التحذير اختفى.
+- سطور [[Failed to connect to bus]] من الـ container نفسه: [[netplan generate]] بيحاول يعمل [[systemctl daemon-reload]] في الآخر، ومفيش systemd شغال هنا. على سيرفر حقيقي السطور دي مبتظهرش.
+- الملف اللي اتولّد: [[Address=]] و [[DNS=]] وقسم Route بالـ [[Gateway=]]، يعني الـ YAML اتفهم صح.
 
-~~~text الناتج
-** (generate:1575): WARNING **: 08:38:20.579: $__btgateway4$__bt has been deprecated, use default routes instead.
+ولما جربت [[gateway4: 192.168.1.1]] بدل [[routes]] (الطريقة القديمة اللي لسه في شروحات كتير):
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+# cat /etc/netplan/50-static.yaml
+network:
+  version: 2
+  ethernets:
+    eth0:
+      dhcp4: false
+      addresses: [192.168.1.50/24]
+      gateway4: 192.168.1.1
+      nameservers:
+        addresses: [1.1.1.1, 8.8.8.8]
+# netplan generate; echo "exit=$?"
+
+** (generate:36): WARNING **: 04:25:06.906: $__btgateway4$__bt has been deprecated, use default routes instead.
+See the 'Default routes' section of the documentation for more details.
+Failed to send reload request: No such file or directory
+Failed to connect to bus: No such file or directory
+Command '['systemctl', 'daemon-reload', '--no-ask-password']' returned non-zero exit status 1.
+exit=0
 ~~~
 
-و [[chmod 600]] لأن netplan بيحذّر لو الملف يتقري من الكل. و [[sudo netplan try]] بيطبّق ويستنى تأكيد ١٢٠ ثانية، ومن غير تأكيد يرجّع القديم (من الـ man page، لأن ده محتاج systemd شغال).
+لسه شغال، بس [[deprecated]] يعني هيتشال في نسخة جاية، فاكتب [[routes]]. و [[sudo netplan try]] بيطبّق ويستنى تأكيد ١٢٠ ثانية، ومن غير تأكيد يرجّع القديم (من الـ man page، لأن ده محتاج systemd شغال).
 
 | الأمر | بيعمل إيه |
 |---|---|
@@ -852,7 +977,7 @@ Gateway=192.168.1.1
 
 ## الخلاصة
 
-[[con mod]] يكتب، و [[con up]] يطبّق. والـ IP الثابت = [[manual]] + عنوان بـ [[/24]] + gateway + dns، والرجوع = [[auto]] وتفضّي الباقي.`,
+[[con mod]] يكتب، و [[con up]] يطبّق. والـ IP الثابت = [[manual]] + عنوان بـ [[/24]] + gateway + dns، والرجوع = [[auto]] وتفضّي الباقي. ولو الـ DHCP مبيردش هتشوف [[getting IP configuration]]، والمشكلة ساعتها في الراوتر مش في جهازك.`,
           lines: [
             R`بيعرض كل كارت شبكة في سطر: اسمه ([[DEVICE]])، ونوعه، وحالته ([[connected]] أو [[disconnected]] أو [[unmanaged]])، والـ connection (الـ profile) اللي شغال عليه. ابدأ بيه دايمًا: لو الكارت [[unmanaged]] يبقى NetworkManager مش ماسكه، وأي أمر [[nmcli]] عليه مش هيأثر.`,
             R`[[dev]] اختصار [[device]] (nmcli بيقبل أول حروف الكلمة). بيعرض شبكات الواي فاي اللي الكارت شايفها: الاسم (SSID)، وقوة الإشارة، ونوع الحماية، و [[*]] جنب الشبكة اللي انت عليها دلوقتي.`,
@@ -908,7 +1033,7 @@ sudo netplan try`,
 • [[resolvectl status]]: جزء [[Global]] وجزء لكل [[Link]] (كارت): [[Current DNS Server]] اللي بيسأله دلوقتي، و [[DNS Servers]] كلهم، و [[DNS Domain]] (في الـ VPN بيحدد أنهي أسماء تروح لـ DNS الشركة)، و [[resolv.conf mode: stub]]. و [[resolvectl dns]] الملخص بس.
 • [[resolvectl query example.com]]: الـ IPs، ومن أنهي كارت، و [[Data from: network]] أو [[cache]]، والوقت. و [[-t MX]] نوع سجل تاني (سيرفرات الإيميل). وفرقه عن [[dig]] (درس dig): dig بيسأل سيرفر DNS مباشرة وبيتخطّى اللي النظام بيعمله، و resolvectl بيوريك اللي البرامج بتشوفه فعلًا.
 • [[resolvectl flush-caches]]: يمسح الكاش، بعد ما تغيّر سجل DNS ومستعجل تشوف الجديد.
-• [[resolvectl statistics]]: أرقام الكاش: [[Current Cache Size]] و [[Cache Hits]] و [[Cache Misses]].
+• [[sudo resolvectl statistics]]: أرقام الكاش (من غير sudo على أوبونتو 24.04 بيرفض بـ [[Permission denied]]): [[Current Cache Size]] و [[Cache Hits]] و [[Cache Misses]].
 • [[resolvectl dns eth0 9.9.9.9]]: يحط DNS للكارت ده لحد الريستارت أو لحد ما NetworkManager يعيد ضبطه. و [[resolvectl revert eth0]] يشيل كل إعدادات الكارت ده، حتى اللي NetworkManager حاطها، لحد ما الاتصال يقوم تاني.
 
 ولتغيير دايم: [[ipv4.dns]] في nmcli (الدرس اللي فات)، أو [[nameservers]] في netplan، أو [[DNS=]] في [[/etc/systemd/resolved.conf]] للجهاز كله.
@@ -919,7 +1044,7 @@ resolvectl status
 resolvectl dns
 resolvectl query example.com
 resolvectl query -t MX gmail.com
-resolvectl statistics
+sudo resolvectl statistics
 sudo resolvectl flush-caches
 sudo resolvectl dns eth0 9.9.9.9
 sudo resolvectl revert eth0`,
@@ -1015,35 +1140,49 @@ example.net: 2606:4700:10::6814:1508                        -- link: eth0
           },
           teach: R`## [[resolvectl]] بيوريك الـ DNS اللي جهازك بيسأله فعلًا، ويسأل بنفس طريقة البرامج
 
-اتشغّل systemd-resolved (أوبونتو 24.04، systemd 255) جوه container، و NetworkManager حاطط [[1.1.1.1 8.8.8.8]] على eth0. الـ container فيه حاجة واحدة مختلفة عن جهازك: Docker ماسك [[/etc/resolv.conf]].
+المعمل نفسه بتاع درس nmcli: container أوبونتو 24.04 اسمه [[lab]] شغال فيه systemd 255 و systemd-resolved، و NetworkManager حاطط على [[eth0]] سيرفر DNS واحد: الراوتر [[10.0.0.53]] (dnsmasq بيسأل [[1.1.1.1]] ويحفظ الإجابات). وانا [[ali]] بـ [[sudo]].
 
 ---
 
 ## ١. [[cat /etc/resolv.conf]]
 
-على أوبونتو Desktop أو Server الملف ده لينك لـ [[/run/systemd/resolve/stub-resolv.conf]]، وده محتواه عندي (من غير التعليقات):
+على أوبونتو Desktop أو Server الملف ده لينك لـ [[/run/systemd/resolve/stub-resolv.conf]]. في المعمل هو ملف عادي بنفس المحتوى (لأن Docker بيكتب الملف ده بنفسه، فبدّلته):
 
-~~~text /run/systemd/resolve/stub-resolv.conf
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (معمل lab: أوبونتو 24.04، systemd 255، DNS الكارت eth0 هو 10.0.0.53)
+ali@lab:~$ resolvectl --version | head -1
+systemd 255 (255.4-1ubuntu8.19)
+ali@lab:~$ ls -l /etc/resolv.conf
+-rw-r--r-- 1 root root 54 Dec 24 04:24 /etc/resolv.conf
+ali@lab:~$ grep -v "^#" /etc/resolv.conf
+nameserver 127.0.0.53
+options edns0 trust-ad
+search .
+ali@lab:~$ grep -v "^#" /run/systemd/resolve/stub-resolv.conf
+
 nameserver 127.0.0.53
 options edns0 trust-ad
 search .
 ~~~
 
-[[nameserver 127.0.0.53]] مش سيرفر DNS حقيقي: ده systemd-resolved نفسه سامع على الجهاز. كل البرامج بتسأله، وهو بيسأل السيرفرات الحقيقية. و [[edns0]] امتداد بيسمح بردود أكبر، و [[trust-ad]] يعني صدّق علامة «اتأكد بـ DNSSEC» لو جت. (في الـ container [[/etc/resolv.conf]] فيه [[nameserver 127.0.0.11]] بتاع Docker.)
+[[grep -v "^#"]] شال سطور التعليقات. و [[nameserver 127.0.0.53]] مش سيرفر DNS حقيقي: ده systemd-resolved نفسه سامع على الجهاز. كل البرامج بتسأله، وهو بيسأل السيرفرات الحقيقية. و [[edns0]] امتداد بيسمح بردود أكبر، و [[trust-ad]] يعني صدّق علامة «اتأكد بـ DNSSEC» لو جت.
 
 ## ٢. [[resolvectl status]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ resolvectl status
 Global
          Protocols: -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
   resolv.conf mode: foreign
-Current DNS Server: 127.0.0.11
-       DNS Servers: 127.0.0.11
+        DNS Domain: ~.
 
 Link 2 (eth0)
     Current Scopes: DNS
          Protocols: +DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
-       DNS Servers: 1.1.1.1 8.8.8.8
+       DNS Servers: 10.0.0.53
+
+Link 3 (lab0)
+    Current Scopes: none
+         Protocols: -DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
 ~~~
 
 | السطر | معناه |
@@ -1052,91 +1191,139 @@ Link 2 (eth0)
 | [[Link 2 (eth0)]] | إعدادات الكارت رقم 2 |
 | [[Protocols]] | [[+]] شغال و [[-]] مقفول. [[LLMNR]] و [[mDNS]] طرق تانية لأسماء الشبكة المحلية، و [[DNSOverTLS]] DNS متشفّر |
 | [[+DefaultRoute]] | أي اسم ملوش كارت مخصوص يتسأل هنا |
-| [[resolv.conf mode]] | [[stub]] على جهاز عادي، و [[foreign]] هنا لأن Docker ماسك الملف |
-| [[Current DNS Server]] | اللي بيسأله دلوقتي |
-| [[DNS Servers]] | كل اللي ممكن يسألهم |
+| [[Current Scopes: none]] | الكارت ده ([[lab0]]) مش بيسأل DNS خالص، لأن الـ DHCP بتاعه مادّاهوش سيرفر |
+| [[resolv.conf mode]] | [[stub]] لما الملف لينك للـ stub، و [[foreign]] هنا لأن الملف عادي مش لينك |
+| [[DNS Servers]] | كل اللي ممكن يسألهم على الكارت ده |
 
 ## ٣. [[resolvectl dns]]
 
-الملخص:
+الملخص، سطر لكل كارت:
 
-~~~text الناتج
-Global: 127.0.0.11
-Link 2 (eth0): 1.1.1.1 8.8.8.8
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ resolvectl dns
+Global:
+Link 2 (eth0): 10.0.0.53
+Link 3 (lab0):
 ~~~
 
 ## ٤. [[resolvectl query example.com]]
 
-~~~text أول مرة
-example.com: 104.20.23.154                                  -- link: eth0
-             172.66.147.243                                 -- link: eth0
-             2606:4700:10::ac42:93f3                        -- link: eth0
-             2606:4700:10::6814:179a                        -- link: eth0
+مسحت الكاش الأول ([[flush-caches]]، تحت) وسألت مرتين ورا بعض:
 
--- Information acquired via protocol DNS in 235.1ms.
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sudo resolvectl flush-caches
+ali@lab:~$ resolvectl query example.com
+example.com: 2606:4700:10::ac42:93f3                        -- link: eth0
+             2606:4700:10::6814:179a                        -- link: eth0
+             172.66.147.243                                 -- link: eth0
+             104.20.23.154                                  -- link: eth0
+
+-- Information acquired via protocol DNS in 1.0ms.
 -- Data is authenticated: no; Data was acquired via local or encrypted transport: no
 -- Data from: network
-~~~
+ali@lab:~$ resolvectl query example.com
+example.com: 2606:4700:10::6814:179a                        -- link: eth0
+             2606:4700:10::ac42:93f3                        -- link: eth0
+             104.20.23.154                                  -- link: eth0
+             172.66.147.243                                 -- link: eth0
 
-~~~text تاني مرة على طول
--- Information acquired via protocol DNS in 2.0ms.
+-- Information acquired via protocol DNS in 719us.
+-- Data is authenticated: no; Data was acquired via local or encrypted transport: no
 -- Data from: cache
 ~~~
 
 | السطر | معناه |
 |---|---|
-| العناوين | ٢ IPv4 و ٢ IPv6، و [[link: eth0]] السؤال راح من أنهي كارت |
-| [[in 235.1ms]] | السؤال خد قد إيه، والإجابة من الكاش بتبقى أسرع بكتير |
+| العناوين | ٢ IPv6 و ٢ IPv4، و [[link: eth0]] السؤال راح من أنهي كارت. وترتيبهم بيتغيّر من مرة للتانية، عادي |
+| [[in 1.0ms]] | السؤال خد قد إيه |
 | [[authenticated: no]] | مش متأكد بـ DNSSEC |
-| [[Data from: network]] | سأل سيرفر فعلًا |
-| [[Data from: cache]] | من الكاش، فـ 2ms بدل 235 |
+| [[Data from: network]] | سأل سيرفر فعلًا (الراوتر) |
+| [[Data from: cache]] | من الكاش بتاع systemd-resolved نفسه، فـ [[719us]] (ميكروثانية) |
+
+ليه أول مرة [[network]] خدت 1ms بس؟ لأن الراوتر نفسه (dnsmasq) كان سأل عن [[example.com]] قبل كده وحافظ الإجابة: الكاش ممكن يبقى في أكتر من مكان على الطريق. ولما الراوتر نفسه بيسأل بره بتبقى بالثواني، زي ده:
 
 ## ٥. [[resolvectl query -t MX gmail.com]]
 
-[[-t]] (type) نوع السجل:
+[[-t]] (type) نوع السجل، و [[MX]] سيرفرات الإيميل بتاعة الدومين والرقم أولويتها (الأصغر الأول):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ resolvectl query -t MX gmail.com
+gmail.com IN MX 40 alt4.gmail-smtp-in.l.google.com          -- link: eth0
 gmail.com IN MX 30 alt3.gmail-smtp-in.l.google.com          -- link: eth0
 gmail.com IN MX 20 alt2.gmail-smtp-in.l.google.com          -- link: eth0
-gmail.com IN MX 10 alt1.gmail-smtp-in.l.google.com          -- link: eth0
 gmail.com IN MX 5 gmail-smtp-in.l.google.com                -- link: eth0
-gmail.com IN MX 40 alt4.gmail-smtp-in.l.google.com          -- link: eth0
+gmail.com IN MX 10 alt1.gmail-smtp-in.l.google.com          -- link: eth0
+
+-- Information acquired via protocol DNS in 2.3283s.
+-- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+-- Data from: network
 ~~~
 
 ## ٦. [[resolvectl statistics]]
 
-~~~text الناتج (الجزء المهم)
+كيوزر عادي رفض، فلازم [[sudo]]:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ resolvectl statistics; echo "exit=$?"
+Failed to connect to query monitoring service /run/systemd/resolve/io.systemd.Resolve.Monitor: Permission denied
+exit=1
+ali@lab:~$ sudo resolvectl statistics
 Transactions
+                       Current Transactions:  0
                          Total Transactions: 10
+
 Cache
                          Current Cache Size:  3
                                  Cache Hits:  2
-                                 Cache Misses:  9
+                               Cache Misses:  3
+
+Failure Transactions
+                             Total Timeouts:  1
+         Total Timeouts (Stale Data Served):  0
+                    Total Failure Responses:  0
+Total Failure Responses (Stale Data Served):  0
+
+DNSSEC Verdicts
+                                     Secure:  0
+                                   Insecure:  0
+                                      Bogus:  0
+                              Indeterminate:  0
 ~~~
 
-[[Cache Size]] كام إجابة محفوظة، و [[Hits]] كام مرة جاوب من الكاش، و [[Misses]] كام مرة اضطر يسأل بره.
+[[Cache Size]] كام إجابة محفوظة دلوقتي، و [[Hits]] كام مرة جاوب من الكاش، و [[Misses]] كام مرة اضطر يسأل بره. و [[Total Transactions]] و [[Timeouts]] متعدّين من ساعة ما systemd-resolved اشتغل، مش من الـ flush: الـ flush بيمسح الإجابات بس.
 
 ## ٧. [[sudo resolvectl flush-caches]]
 
 مبيطبعش حاجة. وبعده:
 
-~~~text resolvectl statistics | grep "Cache Size"
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sudo resolvectl flush-caches; sudo resolvectl statistics | grep "Cache Size"
                          Current Cache Size:  0
 ~~~
 
 ## ٨ و ٩. [[resolvectl dns eth0 9.9.9.9]] و [[resolvectl revert eth0]]
 
-~~~text resolvectl dns بعد السطر ٨
-Global: 127.0.0.11
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sudo resolvectl dns eth0 9.9.9.9; resolvectl dns
+Global:
 Link 2 (eth0): 9.9.9.9
-~~~
-
-~~~text resolvectl dns بعد السطر ٩
-Global: 127.0.0.11
+Link 3 (lab0):
+ali@lab:~$ sudo resolvectl revert eth0; resolvectl dns
+Global:
 Link 2 (eth0):
+Link 3 (lab0):
+ali@lab:~$ resolvectl query example.net; echo "exit=$?"
+example.net: resolve call failed: No appropriate name servers or networks for name found
+exit=1
+ali@lab:~$ sudo nmcli con up "Wired connection 1" >/dev/null; resolvectl dns
+Global:
+Link 2 (eth0): 10.0.0.53
+Link 3 (lab0):
 ~~~
 
-[[revert]] شال كل حاجة على eth0، حتى [[1.1.1.1 8.8.8.8]] اللي NetworkManager كان حاططهم. بيرجعوا لما الاتصال يقوم تاني ([[nmcli con up]]).
+- [[dns eth0 9.9.9.9]] بدّل السيرفر على الكارت ده بس، ومن غير ما يلمس إعدادات NetworkManager.
+- [[revert]] شال كل حاجة على eth0، حتى [[10.0.0.53]] اللي NetworkManager كان حاطه. فالجهاز بقى من غير أي DNS، وأي سؤال فشل بـ [[No appropriate name servers]].
+- [[nmcli con up]] رجّع السيرفر، لأن NetworkManager بيبعت إعداداته تاني لما الاتصال يقوم.
 
 ---
 
@@ -1145,12 +1332,17 @@ Link 2 (eth0):
 | [[resolvectl status]] | بسأل مين على كل كارت؟ |
 | [[resolvectl dns]] | نفس السؤال، بس السيرفرات بس سطر لكل كارت |
 | [[resolvectl query اسم]] | العنوان إيه، ومن الكاش ولا لأ؟ |
-| [[resolvectl statistics]] | الكاش فيه كام؟ |
+| [[sudo resolvectl statistics]] | الكاش فيه كام؟ |
 | [[resolvectl flush-caches]] | امسح الإجابات المحفوظة عشان يسأل من جديد |
 | [[resolvectl dns كارت سيرفر]] | غيّر الـ DNS بتاع الكارت ده مؤقتًا لحد ما الشبكة تتظبط تاني |
 | [[resolvectl revert كارت]] | شيل إعدادات الكارت |
 
-وجربت إن الأمر القديم [[systemd-resolve]] مش موجود على 24.04 ([[which]] مرجّعش حاجة).
+والأمر القديم [[systemd-resolve]] مش موجود على 24.04:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ which systemd-resolve; echo "exit=$?"
+exit=1
+~~~
 
 ## على الماك
 
@@ -1175,7 +1367,7 @@ Link 2 (eth0):
 [[Link 2 (eth0): 1.1.1.1 8.8.8.8]]
 و [[resolvectl query example.com]] أول مرة: ٤ عناوين ([[104.20.23.154]] و [[172.66.147.243]] واتنين IPv6) كل واحد جنبه [[-- link: eth0]]، وتحتهم [[-- Information acquired via protocol DNS in 45.2ms.]] و [[-- Data from: network]]. وتاني مرة: [[in 1.0ms]] و [[Data from: cache]]. و [[-t MX gmail.com]] طبع [[gmail.com IN MX 5 gmail-smtp-in.l.google.com]] وأربعة تانيين.
 
-[[resolvectl statistics]] طبع [[Current Cache Size: 3]] و [[Cache Hits: 2]] و [[Cache Misses: 9]]، وبعد [[flush-caches]] الحجم بقى [[0]]. و [[resolvectl dns eth0 9.9.9.9 149.112.112.112]] غيّر سطر eth0، و [[revert]] فضّاه خالص. وملف الـ stub ([[/run/systemd/resolve/stub-resolv.conf]]) فيه [[nameserver 127.0.0.53]] و [[options edns0 trust-ad]]. وفي الـ container [[resolv.conf mode]] طلع [[foreign]] لأن Docker ماسك [[/etc/resolv.conf]]؛ على أوبونتو Desktop بيبقى [[stub]].`,
+[[sudo resolvectl statistics]] طبع [[Current Cache Size: 3]] و [[Cache Hits: 2]] و [[Cache Misses: 9]]، وبعد [[flush-caches]] الحجم بقى [[0]]. و [[resolvectl dns eth0 9.9.9.9 149.112.112.112]] غيّر سطر eth0، و [[revert]] فضّاه خالص. وملف الـ stub ([[/run/systemd/resolve/stub-resolv.conf]]) فيه [[nameserver 127.0.0.53]] و [[options edns0 trust-ad]]. وفي الـ container [[resolv.conf mode]] طلع [[foreign]] لأن Docker ماسك [[/etc/resolv.conf]]؛ على أوبونتو Desktop بيبقى [[stub]].`,
           ref: [
             { t: R`resolvectl(1)`, url: "https://man7.org/linux/man-pages/man1/resolvectl.1.html" },
             { t: R`systemd-resolved.service(8)`, url: "https://man7.org/linux/man-pages/man8/systemd-resolved.service.8.html" },
@@ -1295,24 +1487,26 @@ ali@box:~$ ip -s link show eth0 | sed -n "3,4p"
           },
           teach: R`## [[ip link]] للكارت نفسه، و [[ip addr]] للعناوين اللي عليه، والتغيير فوري ومؤقت
 
-اتشغّل على container أوبونتو 24.04 بـ [[--cap-add NET_ADMIN]] (صلاحية تعديل الشبكة جوه الـ container بس) على شبكة Docker [[192.168.77.0/24]]، وعنوان الجهاز [[192.168.77.5]]. جوه الـ container كنت root، فمن غير [[sudo]].
+المعمل: container أوبونتو 24.04 اسمه [[box]] بـ [[--cap-add NET_ADMIN]] (صلاحية تعديل الشبكة جوه الـ container بس)، على شبكة [[10.0.0.0/24]] الراوتر فيها [[10.0.0.1]]، وعنوان الجهاز [[10.0.0.5]]، وفيه جهاز تاني [[10.0.0.20]] على نفس الشبكة. وانا [[ali]] بـ [[sudo]].
 
 ---
 
 ## ١. [[ip -br a]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container box على 10.0.0.0/24، الراوتر 10.0.0.1، والـ MAC من عندنا 02:00:00:00:00:05)
+ali@box:~$ ip -br a
 lo               UNKNOWN        127.0.0.1/8 ::1/128
-eth0@if50        UP             192.168.77.5/24
+eth0@if717       UP             10.0.0.5/24
 ~~~
 
-سطر لكل كارت: الاسم، والحالة، والعناوين.
+سطر لكل كارت: الاسم، والحالة، والعناوين. ([[@if717]] رقم الطرف التاني من الكابل الوهمي بتاع Docker، على جهاز عادي هتلاقي [[eth0]] أو [[enp3s0]] بس.)
 
 ## ٢. [[ip -br link]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@box:~$ ip -br link
 lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
-eth0@if50        UP             46:29:0d:23:94:a7 <BROADCAST,MULTICAST,UP,LOWER_UP>
+eth0@if717       UP             02:00:00:00:00:05 <BROADCAST,MULTICAST,UP,LOWER_UP>
 ~~~
 
 [[link]] = الكارت نفسه مش العناوين. العمود التالت الـ MAC، والأخير الـ flags:
@@ -1326,56 +1520,74 @@ eth0@if50        UP             46:29:0d:23:94:a7 <BROADCAST,MULTICAST,UP,LOWER_
 
 ## ٣. [[sudo ip addr add 10.0.0.5/24 dev eth0]]
 
-[[add]] ضيف، والعنوان بالـ [[/24]]، و [[dev eth0]] على أنهي كارت. مبيطبعش حاجة لو نجح.
+[[add]] ضيف، والعنوان بالـ [[/24]]، و [[dev eth0]] على أنهي كارت. في المعمل الجهاز أصلًا [[10.0.0.5]]، فضفت عنوان من شبكة تانية [[10.0.5.5]]. مبيطبعش حاجة لو نجح:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@box:~$ sudo ip addr add 10.0.5.5/24 dev eth0; echo "exit=$?"
+exit=0
+~~~
 
 ## ٤. [[ip -br a show eth0]]
 
 [[show eth0]] الكارت ده بس:
 
-~~~text الناتج
-eth0@if50        UP             192.168.77.5/24 10.0.0.5/24
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@box:~$ ip -br a show eth0
+eth0@if717       UP             10.0.0.5/24 10.0.5.5/24
+ali@box:~$ ip a show eth0 | grep inet
+    inet 10.0.0.5/24 brd 10.0.0.255 scope global eth0
+    inet 10.0.5.5/24 scope global eth0
 ~~~
 
-العنوانين جنب بعض. ومن [[ip a show eth0]]:
+العنوانين جنب بعض. ولما زوّدت عنوان تالت **من نفس الشبكة** بتاعة الجهاز ([[10.0.0.25/24]])، وبعدين حاولت أضيفه تاني:
 
-~~~text الناتج (سطور inet)
-    inet 192.168.77.5/24 brd 192.168.77.255 scope global eth0
-    inet 10.0.0.5/24 scope global eth0
-~~~
-
-ولما زوّدت عنوان تاني **من نفس الشبكة** ([[192.168.77.25/24]]):
-
-~~~text الناتج
-    inet 192.168.77.25/24 scope global secondary eth0
-~~~
-
-[[secondary]] يعني تاني عنوان في نفس الشبكة. وإضافة عنوان موجود:
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@box:~$ sudo ip addr add 10.0.0.25/24 dev eth0; ip a show eth0 | grep inet
+    inet 10.0.0.5/24 brd 10.0.0.255 scope global eth0
+    inet 10.0.5.5/24 scope global eth0
+    inet 10.0.0.25/24 scope global secondary eth0
+ali@box:~$ sudo ip addr add 10.0.0.25/24 dev eth0; echo "exit=$?"
 Error: ipv4: Address already assigned.
+exit=2
 ~~~
+
+[[secondary]] يعني تاني عنوان في **نفس** الشبكة ([[10.0.5.5]] ماخدهاش لأنه من شبكة تانية فهو primary في شبكته).
 
 ### من غير [[/24]]
 
-~~~text ip addr add 10.9.9.9 dev eth0 ثم ip a
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@box:~$ sudo ip addr add 10.9.9.9 dev eth0; ip a show eth0 | grep 10.9.9.9
     inet 10.9.9.9/32 scope global eth0
+ali@box:~$ ip route
+default via 10.0.0.1 dev eth0
+10.0.0.0/24 dev eth0 proto kernel scope link src 10.0.0.5
+10.0.5.0/24 dev eth0 proto kernel scope link src 10.0.5.5
 ~~~
 
-[[/32]] = العنوان ده لوحده، شبكة فيها جهاز واحد، فالجهاز ميعرفش إن [[10.9.9.x]] جنبه.
+[[/32]] = العنوان ده لوحده، شبكة فيها جهاز واحد. وبص على [[ip route]]: [[10.0.5.5/24]] عمل سطر لشبكة [[10.0.5.0/24]] لوحده، أما [[10.9.9.9/32]] معملش ولا سطر، فالجهاز ميعرفش إن [[10.9.9.x]] جنبه.
 
 ## ٥. [[sudo ip addr del 10.0.0.5/24 dev eth0]]
 
-[[del]] بنفس الكتابة بالظبط. وبعدها [[ip -br a show eth0]] رجع [[192.168.77.5/24]] بس.
+[[del]] بنفس الكتابة بالظبط (و [[10.9.9.9]] اتشالت بـ [[/32]] لأنها كده اتضافت):
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@box:~$ sudo ip addr del 10.0.5.5/24 dev eth0; sudo ip addr del 10.0.0.25/24 dev eth0; sudo ip addr del 10.9.9.9/32 dev eth0; ip -br a show eth0
+eth0@if717       UP             10.0.0.5/24
+~~~
 
 ## ٦. [[ip -s -h link show eth0]]
 
-[[-s]] (statistics) العدّادات، و [[-h]] (human) بـ k و M:
+[[-s]] (statistics) العدّادات، و [[-h]] (human) بـ k و M. نزّلت صفحة بـ curl الأول عشان العدّادات تتحرك:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@box:~$ curl -so /dev/null https://example.com; echo "curl exit=$?"; ip -s -h link show eth0
+curl exit=0
+2: eth0@if717: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default
+    link/ether 02:00:00:00:00:05 brd ff:ff:ff:ff:ff:ff link-netnsid 0
     RX:  bytes packets errors dropped  missed   mcast
-          158M    177k      0       0       0       0
+         7.13k      24      0       0       0       0
     TX:  bytes packets errors dropped carrier collsns
-         8.95M    140k      0       0       0       0
+         1.76k      16      0       0       0       0
 ~~~
 
 | العمود | معناه |
@@ -1386,44 +1598,53 @@ Error: ipv4: Address already assigned.
 | [[dropped]] | اتعمل لها drop (مفيش مكان، أو نوع مش مدعوم) |
 | [[missed]] و [[carrier]] و [[collsns]] | مشاكل على مستوى السلك نفسه |
 
-158M استقبال مقابل 8.95M إرسال لأن الـ container ده حمّل باكدجات وملفات كتير. و errors صفر: تمام.
+الـ container لسه جديد، فالأرقام صغيرة: 7.13k استقبال (الصفحة والـ DNS والـ TLS) مقابل 1.76k إرسال. و errors صفر: تمام. وفي أول سطر [[mtu 1500]]: أكبر packet يعدّي من غير تقسيم.
 
 ---
 
 ## ٧ و ٨. [[ip link set dev eth0 down]] ثم [[up]]
 
-[[set]] غيّر، و [[down]] اطفي. بعدها:
+[[set]] غيّر، و [[down]] اطفي:
 
-~~~text ip -br link show eth0
-eth0@if50        DOWN           46:29:0d:23:94:a7 <BROADCAST,MULTICAST>
-~~~
-
-~~~text ping -c1 192.168.77.10
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@box:~$ sudo ip link set dev eth0 down; ip -br link show eth0
+eth0@if717       DOWN           02:00:00:00:00:05 <BROADCAST,MULTICAST>
+ali@box:~$ ping -c1 10.0.0.20; echo "exit=$?"
 ping: connect: Network is unreachable
+exit=2
+ali@box:~$ ip route; echo "lines=$(ip route | wc -l)"
+lines=0
 ~~~
 
-و [[ip route]] مطبعش ولا سطر: الـ kernel مسح كل الـ routes اللي على الكارت.
+[[UP]] و [[LOWER_UP]] اختفوا، والجهاز اللي جنبي بقى «unreachable»، و [[ip route]] مطبعش ولا سطر: الـ kernel مسح كل الـ routes اللي على الكارت. وبعد [[up]]:
 
-وبعد [[up]]:
-
-~~~text ip -br link show eth0
-eth0@if50        UP             46:29:0d:23:94:a7 <BROADCAST,MULTICAST,UP,LOWER_UP>
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@box:~$ sudo ip link set dev eth0 up; ip -br link show eth0
+eth0@if717       UP             02:00:00:00:00:05 <BROADCAST,MULTICAST,UP,LOWER_UP>
 ~~~
 
 ## ٩. [[ip route]]
 
-~~~text الناتج
-192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.5
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@box:~$ ip route
+10.0.0.0/24 dev eth0 proto kernel scope link src 10.0.0.5
+ali@box:~$ ping -c1 -W2 1.1.1.1; echo "exit=$?"
+ping: connect: Network is unreachable
+exit=2
 ~~~
 
-سطر الشبكة المحلية رجع لوحده (الـ kernel بيحسبه من العنوان)، بس [[default via]] **مرجعش**، و [[ping 1.1.1.1]] قال [[Network is unreachable]]. رجّعته بإيدي:
+سطر الشبكة المحلية رجع لوحده (الـ kernel بيحسبه من العنوان، و [[proto kernel]] بتقول كده)، بس [[default via]] **مرجعش**، فأي حاجة بره الشبكة unreachable. رجّعته بإيدي:
 
-~~~text ip route add default via 192.168.77.1 ثم ip route
-default via 192.168.77.1 dev eth0
-192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.5
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@box:~$ sudo ip route add default via 10.0.0.1; ip route
+default via 10.0.0.1 dev eth0
+10.0.0.0/24 dev eth0 proto kernel scope link src 10.0.0.5
+ali@box:~$ ping -c1 -W2 1.1.1.1 | head -2
+PING 1.1.1.1 (1.1.1.1) 56(84) bytes of data.
+64 bytes from 1.1.1.1: icmp_seq=1 ttl=63 time=1.15 ms
 ~~~
 
-و [[ping 1.1.1.1]] رد. على جهاز عادي NetworkManager أو netplan بيرجّعه لوحده غالبًا.
+على جهاز عادي NetworkManager أو netplan بيرجّعه لوحده غالبًا، لكن هنا مفيش حد ماسك الكارت غيري.
 
 | الأمر | بيعمل إيه |
 |---|---|
@@ -1648,7 +1869,7 @@ table ip nat
           },
           teach: R`## [[nft]] بيقرا ويكتب قواعد الفايروول اللي جوه الـ kernel، و [[iptables]] الأداة القديمة لنفس الحاجة
 
-اتشغّل كل المثال على container أوبونتو 24.04 بـ [[--cap-add NET_ADMIN]]، فالقواعد اتطبّقت على شبكة الـ container بس مش على جهازي. الـ container عنوانه [[192.168.77.5]] وعليه SSH على 22 وبرنامج ([[nc]]) على 8080، وفيه container تاني [[192.168.77.10]] بيجرّب يوصله. جوه الـ container كنت root.
+المعمل: container أوبونتو 24.04 اسمه [[srv]] عنوانه [[10.0.0.20]]، شغّال فيه برامج سامعة على 22 و 80 و 8080، وانا عليه [[ali]] بـ [[sudo]]. والقواعد بتتطبّق على شبكة الـ container بس مش على الجهاز اللي شايله. وفيه جهاز تاني [[lab]] ([[10.0.0.10]]) بيجرّب يوصله.
 
 ---
 
@@ -1656,19 +1877,29 @@ table ip nat
 
 [[list ruleset]] اطبع كل الجداول والقواعد:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (srv على 10.0.0.20 بيسمع على 22 و 80 و 8080، و lab على 10.0.0.10 بيجرّب يوصله)
+ali@srv:~$ sudo nft list ruleset
 # Warning: table ip nat is managed by iptables-nft, do not touch!
 table ip nat {
 	chain DOCKER_OUTPUT {
-		ip daddr 127.0.0.11 tcp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:37313
-		ip daddr 127.0.0.11 udp dport 53 counter packets 93 bytes 5973 dnat to 127.0.0.11:45790
+		ip daddr 127.0.0.11 tcp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:41833
+		ip daddr 127.0.0.11 udp dport 53 counter packets 0 bytes 0 dnat to 127.0.0.11:46977
 	}
 
 	chain OUTPUT {
 		type nat hook output priority dstnat; policy accept;
-		ip daddr 127.0.0.11 counter packets 93 bytes 5973 jump DOCKER_OUTPUT
+		ip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_OUTPUT
 	}
-	...
+
+	chain DOCKER_POSTROUTING {
+		ip saddr 127.0.0.11 tcp sport 41833 counter packets 0 bytes 0 snat to :53
+		ip saddr 127.0.0.11 udp sport 46977 counter packets 0 bytes 0 snat to :53
+	}
+
+	chain POSTROUTING {
+		type nat hook postrouting priority srcnat; policy accept;
+		ip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_POSTROUTING
+	}
 }
 ~~~
 
@@ -1681,20 +1912,22 @@ table ip nat {
 | [[type nat hook output]] | الـ chain دي متعلّقة على الـ packets الخارجة |
 | [[policy accept]] | اللي ميطابقش يعدّي |
 | [[ip daddr 127.0.0.11 udp dport 53]] | شرط: رايح لـ [[127.0.0.11]] على UDP بورت 53 |
-| [[counter packets 93 bytes 5973]] | طابقت ٩٣ مرة |
+| [[counter packets 0 bytes 0]] | عدّاد: طابقت كام مرة (لسه صفر، الـ container جديد) |
 | [[dnat to]] و [[jump]] | الفعل: غيّر العنوان، أو روح لـ chain تانية |
 
 والتحذير فوق: الجدول ده اتكتب بـ [[iptables]]، فمتعدّلوش بـ nft.
 
 ## ٢. [[sudo nft list tables]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@srv:~$ sudo nft list tables
 table ip nat
 ~~~
 
 ## ٣. [[iptables -V]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@srv:~$ iptables -V
 iptables v1.8.10 (nf_tables)
 ~~~
 
@@ -1704,14 +1937,16 @@ iptables v1.8.10 (nf_tables)
 
 [[-L]] list، و [[-n]] أرقام، و [[-v]] العدّادات:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@srv:~$ sudo iptables -L -n -v
 Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
  pkts bytes target     prot opt in     out     source               destination
 
 Chain FORWARD (policy ACCEPT 0 packets, 0 bytes)
-...
+ pkts bytes target     prot opt in     out     source               destination
+
 Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
-...
+ pkts bytes target     prot opt in     out     source               destination
 ~~~
 
 فاضي، لأن [[-L]] من غير [[-t]] بيعرض جدول [[filter]] بس، وجدول Docker اسمه [[nat]].
@@ -1720,26 +1955,37 @@ Chain OUTPUT (policy ACCEPT 0 packets, 0 bytes)
 
 ## ٥ لـ ١٩. ملف الفايروول
 
-[[cat > myfw.nft <<'EOF']] بيكتب السطور اللي بعده في الملف لحد سطر [[EOF]] (الـ heredoc). و [['EOF']] بين علامات تنصيص عشان الشيل ميغيّرش أي حاجة جوه. الملف نفسه:
+[[cat > myfw.nft <<'EOF']] بيكتب السطور اللي بعده في الملف لحد سطر [[EOF]] (الـ heredoc). و [['EOF']] بين علامات تنصيص عشان الشيل ميغيّرش أي حاجة جوه. في المعمل كتبت الملف ده بالظبط (وقفلت الـ heredoc بكلمة [[X]] بدل [[EOF]]، نفس الفكرة)، ومعاه ملف غلط [[bad.nft]] فيه سطر [[1.2]] بس عشان نشوف الفحص بيقول إيه:
 
-### أول ٣ سطور: امسح نسختنا القديمة بس
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@srv:~$ cat > myfw.nft <<'X'
 table inet myfw
 delete table inet myfw
 table inet myfw {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    ct state invalid drop
+    iif "lo" accept
+    meta l4proto { icmp, ipv6-icmp } accept
+    tcp dport 22 counter accept
+    tcp dport { 80, 443 } counter accept
+  }
+}
+X
+printf '1.2\n' > bad.nft; ls
+bad.nft
+lab
+myfw.nft
 ~~~
+
+### أول ٣ سطور: امسح نسختنا القديمة بس
 
 - [[table inet myfw]] من غير أقواس: اعمل الجدول لو مش موجود (ولو موجود متعملش حاجة).
 - [[delete table inet myfw]]: امسحه. الاتنين مع بعض = «امسحه لو موجود» من غير error.
 - [[table inet myfw {]]: اعمله من جديد. [[inet]] = IPv4 و IPv6 مع بعض.
 
 ### الـ chain
-
-~~~text
-  chain input {
-    type filter hook input priority 0; policy drop;
-~~~
 
 | الحتة | معناها |
 |---|---|
@@ -1760,46 +2006,74 @@ table inet myfw {
 | [[tcp dport 22 counter accept]] | رايح لبورت 22: عِد واقبل. [[dport]] = destination port |
 | [[tcp dport { 80, 443 } counter accept]] | 80 أو 443 |
 
-وبعدها [[}]] قفلة الـ chain، و [[}]] قفلة الجدول، و [[EOF]] آخر الملف.
+وبعدها [[}]] قفلة الـ chain، و [[}]] قفلة الجدول، وسطر الـ heredoc آخر الملف.
 
 ---
 
 ## ٢٠. [[sudo nft -c -f myfw.nft]]
 
-[[-f]] (file) اقرا من الملف، و [[-c]] (check) افحص بس. على الملف السليم مطبعش حاجة. وعلى ملف فيه غلط:
+[[-f]] (file) اقرا من الملف، و [[-c]] (check) افحص بس من غير ما تطبّق:
 
-~~~text nft -c -f bad.nft
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@srv:~$ sudo nft -c -f myfw.nft; echo "exit=$?"
+exit=0
+ali@srv:~$ sudo nft -c -f bad.nft; echo "exit=$?"
 bad.nft:1:1-1: Error: syntax error, unexpected number
 1.2
 ^
+exit=1
 ~~~
 
-بيقولك الملف والسطر والعمود، ويشاور على الغلط.
+الملف السليم: ولا كلمة و exit 0. والغلط: الملف والسطر والعمود ([[1:1-1]])، وبيشاور على الغلط، و exit 1، فتقدر تستخدمه في سكريبت قبل التطبيق.
 
-## ٢١. [[sudo sh -c 'sleep 120; nft delete table inet myfw' &]]
+## ٢١ لـ ٢٤. زرار الرجوع، والتطبيق، والإلغاء
 
-زرار الرجوع: [[sh -c]] يشغّل الأمرين ورا بعض: استنى ١٢٠ ثانية، وبعدين امسح الجدول. و [[&]] في الآخر يخليه في الخلفية ويرجّعلك الترمنال، و [[jobs]] بيوريه:
+[[sudo sh -c 'sleep 120; nft delete table inet myfw' &]] هو زرار الرجوع: [[sh -c]] يشغّل الأمرين ورا بعض: استنى ١٢٠ ثانية، وبعدين امسح الجدول. و [[&]] في الآخر يخليه في الخلفية ويرجّعلك الترمنال، و [[jobs]] بيوريه. ولو التطبيق قفل عليك الباب، الجدول هيتمسح لوحده وترجع تدخل. ولو كله تمام، [[kill %1]] بيلغيه.
 
-~~~text jobs
-[1]+  Running                 sh -c "sleep 4; nft delete table inet myfw" &
+جربت الحالتين في نفس الشيل، بـ ٤ و ٥ ثواني بدل ١٢٠:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ كل حالة في شيل واحد عشان jobs و %1 يشوفوا نفس الـ job)
+########## A: no kill (4 s timer)
+ali@srv:~$ sudo sh -c 'sleep 4; nft delete table inet myfw' &
+sudo nft -f myfw.nft; sudo nft list tables
+jobs
+sleep 6; sudo nft list tables
+table ip nat
+table inet myfw
+[1]+  Running                 sudo sh -c 'sleep 4; nft delete table inet myfw' &
+table ip nat
+########## B: kill %1 (5 s timer)
+ali@srv:~$ sudo sh -c 'sleep 5; nft delete table inet myfw' &
+sudo nft -f myfw.nft
+jobs
+kill %1; sleep 7; sudo nft list tables
+[1]+  Running                 sudo sh -c 'sleep 5; nft delete table inet myfw' &
+table ip nat
+table inet myfw
 ~~~
 
-(جربت بـ ٤ ثواني بدل ١٢٠.) و [[1]] بين القوسين رقم الـ job، ودي اللي [[%1]] بتشاور عليها بعدين.
+- **A** من غير [[kill]]: بعد التطبيق [[table inet myfw]] ظهر، وبعد ٦ ثواني اختفى ورجع [[table ip nat]] لوحده: زرار الرجوع اشتغل.
+- **B** مع [[kill %1]]: بعد ٧ ثواني الجدول لسه موجود، يعني الـ [[nft delete]] متنفّذش. و [[1]] بين القوسين رقم الـ job، ودي اللي [[%1]] بتشاور عليها. واشتغلت مع [[sudo]] كيوزر عادي، لأن [[sudo]] بيوصّل الـ signal للأمر اللي تحته.
 
-## ٢٢. [[sudo nft -f myfw.nft]]
+ومن الجهاز التاني، والجدول مطبّق:
 
-طبّق. ومن الـ container التاني:
-
-~~~text nc -zv -w 3 192.168.77.5 22 ثم 8080
-Connection to 192.168.77.5 22 port [tcp/ssh] succeeded!
-nc: connect to 192.168.77.5 port 8080 (tcp) timed out: Operation now in progress
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ nc -zv -w 3 10.0.0.20 22
+Connection to 10.0.0.20 22 port [tcp/ssh] succeeded!
+ali@lab:~$ nc -zv -w 3 10.0.0.20 8080
+nc: connect to 10.0.0.20 port 8080 (tcp) timed out: Operation now in progress
+ali@lab:~$ nc -zv -w 3 10.0.0.20 80
+Connection to 10.0.0.20 80 port [tcp/http] succeeded!
+ali@srv:~$ curl -so /dev/null -w "%{http_code}\n" https://example.com
+200
 ~~~
 
-22 عدّى. و 8080 [[timed out]] مش refused: [[drop]] بيرمي من غير رد، فاللي بيتصل مبيعرفش حاجة. وفي نفس الوقت [[curl https://example.com]] من الجهاز نفسه رجع [[200]]: الرد دخل بسبب [[established,related]].
+22 و 80 عدّوا. و 8080 [[timed out]] مش refused، مع إن فيه برنامج سامع عليه: [[drop]] بيرمي من غير رد، فاللي بيتصل مبيعرفش حاجة. وفي نفس الوقت [[curl]] من [[srv]] نفسه رجع [[200]]: الرد دخل بسبب [[established,related]] رغم [[policy drop]].
 
-## ٢٣. [[sudo nft list table inet myfw]]
+## [[sudo nft list table inet myfw]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@srv:~$ sudo nft list table inet myfw
 table inet myfw {
 	chain input {
 		type filter hook input priority filter; policy drop;
@@ -1808,19 +2082,20 @@ table inet myfw {
 		iif "lo" accept
 		meta l4proto { icmp, ipv6-icmp } accept
 		tcp dport 22 counter packets 1 bytes 60 accept
-		tcp dport { 80, 443 } counter packets 0 bytes 0 accept
+		tcp dport { 80, 443 } counter packets 1 bytes 60 accept
 	}
 }
+ali@srv:~$ sudo iptables -L INPUT -n
+Chain INPUT (policy ACCEPT)
+target     prot opt source               destination
+ali@srv:~$ sudo nft delete table inet myfw; sudo nft list tables
+table ip nat
 ~~~
 
-[[priority 0]] اتكتبت [[priority filter]] (ده اسم الصفر). و [[packets 1 bytes 60]] على 22: ده الـ SYN بتاع [[nc]] (الباقي عدّى من [[established]]). وفي نفس الوقت [[iptables -L INPUT]] كان لسه [[policy ACCEPT]] وفاضي: قواعد nft المباشرة مبتظهرش فيه.
-
-## ٢٤. [[kill %1]]
-
-الغي زرار الرجوع. جربت الحالتين:
-
-- من غير [[kill]]: بعد ٤ ثواني [[nft list tables]] بقى فيه [[table ip nat]] بس، يعني الجدول اتمسح لوحده.
-- مع [[kill %1]]: الجدول فضل. وجربتها كيوزر عادي بـ [[sudo]] كمان، واشتغلت.
+- [[priority 0]] اتكتبت [[priority filter]] (ده اسم الصفر).
+- [[packets 1 bytes 60]] على 22 وعلى 80: ده أول packet (الـ SYN) بتاع كل [[nc]]، والباقي عدّى من قاعدة [[established]] فوق.
+- [[iptables -L INPUT]] لسه [[policy ACCEPT]] وفاضي: قواعد nft المباشرة مبتظهرش فيه، فلو بتدوّر على فايروول بـ iptables بس، ممكن متشوفوش.
+- وفي الآخر [[nft delete table]] شال الجدول ورجّعنا زي الأول.
 
 | الخطوة | الأمر |
 |---|---|

@@ -500,48 +500,55 @@ you@pc:~$ docker rm -f bl-guest > /dev/null
           },
           teach: R`## الاتنين بيسألوا كل عنوان في شبكتك «انت موجود؟» ويطبعوا اللي رد
 
-جهّزت شبكة Docker [[192.168.77.0/24]] فيها راوتر ([[.1]]) و ٤ أجهزة أوبونتو: لابتوب [[.5]] (اللي بشغّل منه)، وسيرفر [[.10]]، وديسكتوب [[.20]]، وطابعة [[.40]]. كل الأرقام عندي [[192.168.77]] بدل [[192.168.1]]. واللابتوب container بـ [[NET_ADMIN]] و [[NET_RAW]] وكنت root فيه، فمن غير [[sudo]].
+جهّزت شبكة Docker [[192.168.1.0/24]] شبه شبكة البيت، فيها جهاز بيمثّل الراوتر ([[.1]]) و ٤ أجهزة أوبونتو: لابتوب [[.10]] (اللي بشغّل منه)، و NAS [[.20]]، وديسكتوب [[.30]]، وطابعة [[.40]]. كل جهاز container، والـ MACs أنا اللي اخترتها ([[02:00:00:00:01:xx]]). وعلى اللابتوب كنت يوزر ali وبستخدم [[sudo]] زي ما هتعمل عندك.
 
 ---
 
 ## ١. [[ip -br a]]
 
-~~~text الناتج
-eth0@if50        UP             192.168.77.5/24
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali بـ sudo)
+$ ip -br a
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if698       UP             192.168.1.10/24 
 ~~~
 
-[[/24]] = أول ٣ أرقام ثابتين، فالشبكة [[192.168.77.0/24]]: من [[.1]] لـ [[.254]]. ([[.0]] اسم الشبكة و [[.255]] الـ broadcast.)
+[[/24]] = أول ٣ أرقام ثابتين، فالشبكة [[192.168.1.0/24]]: من [[.1]] لـ [[.254]]. ([[.0]] اسم الشبكة و [[.255]] الـ broadcast.)
 
 ## ٢. [[ip route]]
 
-~~~text الناتج
-default via 192.168.77.1 dev eth0
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali بـ sudo)
+$ ip route
+default via 192.168.1.254 dev eth0 
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.10 
 ~~~
 
-الراوتر [[192.168.77.1]].
+الـ gateway هنا [[192.168.1.254]]: ده Docker نفسه، ومتظبط في المعمل إنه ميردش على حاجة، فالجهاز اللي على [[.1]] هو اللي بيمثّل الراوتر في الـ scan. في البيت الاتنين واحد، وغالبًا [[.1]].
 
 ## ٣. [[sudo apt install nmap arp-scan]]
 
-## ٤. [[sudo nmap -sn 192.168.77.0/24]]
+## ٤. [[sudo nmap -sn 192.168.1.0/24]]
 
 [[-sn]] = scan من غير بورتات، «مين موجود» بس:
 
-~~~text الناتج
-Nmap scan report for 192.168.77.1
-Host is up (0.00018s latency).
-MAC Address: 52:53:0E:EF:83:82 (Unknown)
-Nmap scan report for b4-srv.b4-lan (192.168.77.10)
-Host is up (0.000022s latency).
-MAC Address: 46:19:83:25:8B:05 (Unknown)
-Nmap scan report for b4-nm.b4-lan (192.168.77.20)
-Host is up (0.00016s latency).
-MAC Address: 5A:E4:D7:BA:BE:CA (Unknown)
-Nmap scan report for b4-printer.b4-lan (192.168.77.40)
-Host is up (0.000083s latency).
-MAC Address: AE:8E:A9:F5:9F:46 (Unknown)
-Nmap scan report for laptop (192.168.77.5)
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali بـ sudo)
+$ sudo ip neigh flush all
+$ sudo nmap -sn 192.168.1.0/24
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-24 04:14 UTC
+Nmap scan report for bl-router.bl-home (192.168.1.1)
+Host is up (0.000063s latency).
+MAC Address: 02:00:00:00:01:01 (Unknown)
+Nmap scan report for bl-nas.bl-home (192.168.1.20)
+Host is up (0.000015s latency).
+MAC Address: 02:00:00:00:01:14 (Unknown)
+Nmap scan report for bl-desk.bl-home (192.168.1.30)
+Host is up (0.000018s latency).
+MAC Address: 02:00:00:00:01:1E (Unknown)
+Nmap scan report for bl-printer.bl-home (192.168.1.40)
+Host is up (0.000059s latency).
+MAC Address: 02:00:00:00:01:28 (Unknown)
+Nmap scan report for laptop (192.168.1.10)
 Host is up.
-Nmap done: 256 IP addresses (5 hosts up) scanned in 15.11 seconds
+Nmap done: 256 IP addresses (5 hosts up) scanned in 1.92 seconds
 ~~~
 
 | الحتة | معناها |
@@ -552,38 +559,56 @@ Nmap done: 256 IP addresses (5 hosts up) scanned in 15.11 seconds
 | [[laptop]] من غير MAC | ده جهازي انا اللي بيعمل الفحص، و nmap مبيكتبش MAC لنفسه |
 | [[256 IP addresses (5 hosts up)]] | جرّب ٢٥٦ عنوان، ورد ٥ |
 
-و [[(Unknown)]] لأن Docker بيعمل MACs عشوائية؛ في البيت هتلاقي [[(Apple)]] أو [[(Samsung Electronics)]].
+و [[(Unknown)]] لأن الـ MACs في المعمل متعملة بإيدي ومش تبع أي شركة؛ في البيت هتلاقي [[(Apple)]] أو [[(Samsung Electronics)]].
 
 ### [[-n]] و [[-oG -]]
 
-~~~text nmap -sn -n 192.168.77.0/24 -oG -
-# Nmap 7.94SVN scan initiated Tue Oct  6 08:41:13 2026 as: nmap -sn -n -oG - 192.168.77.0/24
-Host: 192.168.77.1 ()	Status: Up
-Host: 192.168.77.10 ()	Status: Up
-Host: 192.168.77.20 ()	Status: Up
-Host: 192.168.77.40 ()	Status: Up
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali بـ sudo)
+$ sudo nmap -sn -n 192.168.1.0/24 -oG -
+# Nmap 7.94SVN scan initiated Thu Dec 24 04:14:22 2026 as: nmap -sn -n -oG - 192.168.1.0/24
+Host: 192.168.1.1 ()	Status: Up
+Host: 192.168.1.20 ()	Status: Up
+Host: 192.168.1.30 ()	Status: Up
+Host: 192.168.1.40 ()	Status: Up
+Host: 192.168.1.10 ()	Status: Up
+# Nmap done at Thu Dec 24 04:14:24 2026 -- 256 IP addresses (5 hosts up) scanned in 1.91 seconds
 ~~~
 
 [[-n]] من غير أسامي، و [[-oG -]] (output grepable) سطر لكل جهاز على الشاشة ([[-]])، تعدّي عليه [[grep Up]].
 
 ### من غير sudo
 
-كيوزر عادي نفس الأمر لقى الـ ٥ (لأن أجهزة Docker بترد على بورتات 80 و 443 حتى وهي مقفولة)، بس عدد سطور [[MAC Address]] كان صفر. في البيت أجهزة كتير مبترودش على البورتات دي، فهتختفي.
+كيوزر عادي نفس الأمر لقى الـ ٥ (لأن أجهزة Docker بترد على بورتات 80 و 443 حتى وهي مقفولة)، بس عدد سطور [[MAC Address]] كان صفر. في البيت أجهزة كتير مبترودش على البورتات دي، فهتختفي. وفيه فرق تاني ظهر في التجربة: من غير sudo، nmap بيكلّم كل عنوان من الطريق العادي بتاع الـ kernel، فجدول الجيران ([[ip neigh]]، تحت في ٦) اتملى سطر لكل عنوان في الشبكة:
+
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali بـ sudo؛ بعد الـ scans اللي بـ sudo)
+$ nmap -sn 192.168.1.0/24 > plain.txt; tail -1 plain.txt; grep -c "MAC Address" plain.txt
+Nmap done: 256 IP addresses (5 hosts up) scanned in 2.50 seconds
+0
+$ ip neigh | awk '{print $NF}' | sort | uniq -c
+    250 INCOMPLETE
+      4 REACHABLE
+$ ip neigh | grep REACHABLE
+192.168.1.40 dev eth0 lladdr 02:00:00:00:01:28 REACHABLE 
+192.168.1.1 dev eth0 lladdr 02:00:00:00:01:01 REACHABLE 
+192.168.1.30 dev eth0 lladdr 02:00:00:00:01:1e REACHABLE 
+192.168.1.20 dev eth0 lladdr 02:00:00:00:01:14 REACHABLE 
+~~~
 
 ## ٥. [[sudo arp-scan --localnet]]
 
 [[--localnet]] = كل الشبكة بتاعة الكارت (حسبها من [[/24]]):
 
-~~~text الناتج
-Interface: eth0, type: EN10MB, MAC: 46:29:0d:23:94:a7, IPv4: 192.168.77.5
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali بـ sudo)
+$ sudo arp-scan --localnet
+Interface: eth0, type: EN10MB, MAC: 02:00:00:00:01:0a, IPv4: 192.168.1.10
 Starting arp-scan 1.10.0 with 256 hosts (https://github.com/royhills/arp-scan)
-192.168.77.1	52:53:0e:ef:83:82	(Unknown: locally administered)
-192.168.77.10	46:19:83:25:8b:05	(Unknown: locally administered)
-192.168.77.20	5a:e4:d7:ba:be:ca	(Unknown: locally administered)
-192.168.77.40	ae:8e:a9:f5:9f:46	(Unknown: locally administered)
+192.168.1.1	02:00:00:00:01:01	(Unknown: locally administered)
+192.168.1.20	02:00:00:00:01:14	(Unknown: locally administered)
+192.168.1.30	02:00:00:00:01:1e	(Unknown: locally administered)
+192.168.1.40	02:00:00:00:01:28	(Unknown: locally administered)
 
 4 packets received by filter, 0 packets dropped by kernel
-Ending arp-scan 1.10.0: 256 hosts scanned in 2.334 seconds (109.68 hosts/sec). 4 responded
+Ending arp-scan 1.10.0: 256 hosts scanned in 2.012 seconds (127.24 hosts/sec). 4 responded
 ~~~
 
 | الحتة | معناها |
@@ -593,15 +618,24 @@ Ending arp-scan 1.10.0: 256 hosts scanned in 2.334 seconds (109.68 hosts/sec). 4
 | كل سطر | IP و MAC والشركة |
 | [[4 responded]] | رد ٤ (هو مش بيعدّ نفسه) |
 
-و [[locally administered]]: الـ MAC بيقول عن نفسه إنه متعمل عشوائي مش من مصنع. Docker بيعمل كده، والموبايلات كمان (Private Wi-Fi Address). وأسرع من nmap بكتير هنا: ٢.٣ ثانية مقابل ١٥.
+و [[locally administered]]: الـ MAC بيقول عن نفسه إنه متعمل عشوائي مش من مصنع. Docker بيعمل كده، والموبايلات كمان (Private Wi-Fi Address). وفي المعمل ده الاتنين خلصوا في حوالي ثانيتين.
 
 ## ٦. [[ip neigh]]
 
-مسحت الجدول ([[ip neigh flush all]]) قبل الـ scans، وبعدهم [[ip neigh]] مطبعش حاجة: nmap و arp-scan بيبعتوا بنفسهم ومش بيكتبوا في الجدول ده. وبعد [[ping]] لـ [[.40]] ولعنوان مش موجود [[.99]]:
+مسحت الجدول ([[sudo ip neigh flush all]]) قبل الـ scans، وبعد [[sudo nmap]] و [[arp-scan]] الجدول فضل فاضي:
 
-~~~text الناتج
-192.168.77.40 dev eth0 lladdr ae:8e:a9:f5:9f:46 REACHABLE
-192.168.77.99 dev eth0 INCOMPLETE
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali بـ sudo)
+$ ip neigh
+~~~
+
+الاتنين بيبعتوا ARP بنفسهم ومش بيكتبوا في الجدول ده (إنما nmap من غير sudo ملاه، زي ما شفنا فوق). ومسحته تاني وعملت [[ping]] لـ [[.40]] ولعنوان مش موجود [[.99]]:
+
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali بـ sudo)
+$ sudo ip neigh flush all
+$ ping -c 1 -W 1 192.168.1.40 > /dev/null; ping -c 1 -W 1 192.168.1.99 > /dev/null
+$ ip neigh
+192.168.1.40 dev eth0 lladdr 02:00:00:00:01:28 REACHABLE 
+192.168.1.99 dev eth0 INCOMPLETE 
 ~~~
 
 | الحالة | معناها |
@@ -623,7 +657,7 @@ Ending arp-scan 1.10.0: 256 hosts scanned in 2.334 seconds (109.68 hosts/sec). 4
 
 ## الخلاصة
 
-اعرف الشبكة من [[ip -br a]]، وبعدين [[sudo arp-scan --localnet]] أسرع حاجة، و [[sudo nmap -sn]] لو محتاج الأسامي. و MAC عشوائي مش معناه جهاز مريب.`,
+اعرف الشبكة من [[ip -br a]]، وبعدين [[sudo arp-scan --localnet]] أبسط حاجة للشبكة المحلية، و [[sudo nmap -sn]] لو محتاج الأسامي. و MAC عشوائي مش معناه جهاز مريب.`,
           lines: [
             R`بيعرض عنوان جهازك على كل كارت في سطر. بص على عنوان الكارت الحقيقي (زي [[192.168.1.37/24]]): الـ [[/24]] معناها إن شبكتك هي [[192.168.1.0]] لحد [[192.168.1.255]]، وده الرينج اللي هنفحصه في السطور الجاية.`,
             R`جدول الطرق: [[default via 192.168.1.1]] هو عنوان الراوتر، والسطر اللي فيه [[192.168.1.0/24]] بيأكد إن دي شبكتك المحلية. كده عرفت الراوتر عشان متتلخبطش فيه وسط الأجهزة اللي هتظهر.`,
@@ -744,7 +778,7 @@ lines: 0
           },
           teach: R`## الأجهزة بتعلن عن نفسها على الشبكة، و [[.local]] و [[avahi-browse]] بيسمعوا الإعلانات دي
 
-جهّزت ٣ containers أوبونتو 24.04 على شبكة Docker واحدة، على كل واحد avahi-daemon و D-Bus: [[printer]] ([[192.168.77.40]]) بيعلن عن طابعة بملف في [[/etc/avahi/services/]]، و [[server]] ([[192.168.77.10]]) عليه Samba، و [[laptop]] اللي بشغّل منه.
+نفس معمل البيت بتاع الدرس اللي فات، وعلى كل جهاز avahi-daemon و D-Bus: [[printer]] ([[192.168.1.40]]) بيعلن عن طابعة بملف في [[/etc/avahi/services/]]، و [[nas]] ([[192.168.1.20]]) عليه Samba، و [[laptop]] اللي بشغّل منه.
 
 ---
 
@@ -756,9 +790,19 @@ lines: 0
 | [[avahi-utils]] | أدوات الترمنال [[avahi-browse]] و [[avahi-resolve]] اللي بنكلّم بيها الخدمة |
 | [[libnss-mdns]] | بتخلي أي برنامج ([[ping]] و [[ssh]]) يفهم [[.local]] |
 
+وعلى اللابتوب التلاتة متسطبين:
+
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali)
+$ dpkg -l avahi-daemon avahi-utils libnss-mdns | grep ^ii | cut -c1-40
+ii  avahi-daemon      0.8-13ubuntu6.3 am
+ii  avahi-utils       0.8-13ubuntu6.3 am
+ii  libnss-mdns:amd64 0.15.1-4build1  am
+~~~
+
 ## ٢. [[grep hosts /etc/nsswitch.conf]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali)
+$ grep hosts /etc/nsswitch.conf
 hosts:          files mdns4_minimal [NOTFOUND=return] dns
 ~~~
 
@@ -775,10 +819,15 @@ hosts:          files mdns4_minimal [NOTFOUND=return] dns
 
 ## ٣. [[ping -c 2 printer.local]]
 
-~~~text الناتج
-PING printer.local (192.168.77.40) 56(84) bytes of data.
-64 bytes from b4-printer.b4-lan (192.168.77.40): icmp_seq=1 ttl=64 time=0.154 ms
-64 bytes from b4-printer.b4-lan (192.168.77.40): icmp_seq=2 ttl=64 time=0.134 ms
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali)
+$ ping -c 2 printer.local
+PING printer.local (192.168.1.40) 56(84) bytes of data.
+64 bytes from bl-printer.bl-home (192.168.1.40): icmp_seq=1 ttl=64 time=0.242 ms
+64 bytes from bl-printer.bl-home (192.168.1.40): icmp_seq=2 ttl=64 time=0.101 ms
+
+--- printer.local ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 0.101/0.171/0.242/0.070 ms
 ~~~
 
 جهازي بعت سؤال للشبكة كلها «مين printer.local؟»، والطابعة ردت بعنوانها. (الاسم اللي في سطور الرد من DNS بتاع Docker، مش مهم.)
@@ -787,32 +836,43 @@ PING printer.local (192.168.77.40) 56(84) bytes of data.
 
 [[-n]] (name) حوّل اسم لعنوان عن طريق Avahi مباشرة:
 
-~~~text الناتج
-printer.local	192.168.77.40
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali)
+$ avahi-resolve -n printer.local
+printer.local	192.168.1.40
 ~~~
 
-~~~text avahi-resolve -n nothere.local
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali)
+$ avahi-resolve -n nothere.local; echo "exit=$?"
 Failed to resolve host name 'nothere.local': Timeout reached
+exit=0
 ~~~
+
+ولاحظ إن exit code كان 0 رغم إنه ملقاش، فلو بتستخدمه في سكربت افحص الناتج نفسه مش الـ exit code.
 
 ## ٥. [[avahi-browse -art]]
 
 [[-a]] (all) كل الأنواع، و [[-r]] (resolve) هات التفاصيل، و [[-t]] (terminate) اخرج بعد ما تخلص:
 
-~~~text الناتج
-+   eth0 IPv4 SERVER                                        Device Info          local
-+   eth0 IPv4 SERVER                                        Microsoft Windows Network local
-=   eth0 IPv4 SERVER                                        Microsoft Windows Network local
-   hostname = [server.local]
-   address = [192.168.77.10]
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali)
+$ avahi-browse -art
++   eth0 IPv4 Office Printer                                Internet Printer     local
++   eth0 IPv4 NAS                                           Device Info          local
++   eth0 IPv4 NAS                                           Microsoft Windows Network local
+=   eth0 IPv4 NAS                                           Device Info          local
+   hostname = [nas.local]
+   address = [192.168.1.20]
+   port = [0]
+   txt = ["model=MacSamba"]
+=   eth0 IPv4 NAS                                           Microsoft Windows Network local
+   hostname = [nas.local]
+   address = [192.168.1.20]
    port = [445]
    txt = []
-+   eth0 IPv4 Office LaserJet                               Internet Printer     local
-=   eth0 IPv4 Office LaserJet                               Internet Printer     local
+=   eth0 IPv4 Office Printer                                Internet Printer     local
    hostname = [printer.local]
-   address = [192.168.77.40]
+   address = [192.168.1.40]
    port = [631]
-   txt = ["rp=printers/office" "ty=HP LaserJet Pro"]
+   txt = ["ty=Lab LaserJet"]
 ~~~
 
 ### نقرا سطر [[+]]
@@ -822,28 +882,36 @@ Failed to resolve host name 'nothere.local': Timeout reached
 | أول علامة | [[+]] | خدمة ظهرت. و [[=]] تفاصيلها، و [[-]] اختفت |
 | الكارت | [[eth0]] | سمعها على أنهي كارت |
 | البروتوكول | [[IPv4]] | |
-| الاسم | [[Office LaserJet]] | اسم الخدمة اللي الجهاز اختاره |
+| الاسم | [[Office Printer]] | اسم الخدمة اللي الجهاز اختاره |
 | النوع | [[Internet Printer]] | اسم مقروء لـ [[_ipp._tcp]] |
 | الدومين | [[local]] | |
 
 ### وسطور [[=]]
 
-[[hostname]] اسم الجهاز، و [[address]] عنوانه، و [[port]] البورت (631 بتاع الطباعة، و 445 بتاع SMB)، و [[txt]] تفاصيل زيادة: هنا موديل الطابعة. وكمان Samba على السيرفر أعلن عن [[Microsoft Windows Network]] ([[_smb._tcp]]) لوحده من غير ما أكتب أي ملف.
+[[hostname]] اسم الجهاز، و [[address]] عنوانه، و [[port]] البورت (631 بتاع الطباعة، و 445 بتاع SMB)، و [[txt]] تفاصيل زيادة: هنا موديل الطابعة. وكمان Samba على الـ NAS أعلن عن [[Microsoft Windows Network]] ([[_smb._tcp]]) و [[Device Info]] لوحده من غير ما أكتب أي ملف.
 
 ## ٦. [[avahi-browse -rt _ipp._tcp]]
 
 نوع واحد بس بدل [[-a]]:
 
-~~~text الناتج
-+   eth0 IPv4 Office LaserJet                               Internet Printer     local
-=   eth0 IPv4 Office LaserJet                               Internet Printer     local
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali)
+$ avahi-browse -rt _ipp._tcp
++   eth0 IPv4 Office Printer                                Internet Printer     local
+=   eth0 IPv4 Office Printer                                Internet Printer     local
    hostname = [printer.local]
-   address = [192.168.77.40]
+   address = [192.168.1.40]
    port = [631]
-   txt = ["rp=printers/office" "ty=HP LaserJet Pro"]
+   txt = ["ty=Lab LaserJet"]
 ~~~
 
-و [[-p]] (parsable) لو هتعالجه بسكربت: [[+;eth0;IPv4;Office\032LaserJet;Internet Printer;local]]، والمسافة بتتكتب [[\032]].
+و [[-p]] (parsable) لو هتعالجه بسكربت، والمسافة بتتكتب [[\032]]:
+
+~~~text اتشغّل فعلًا (معمل Docker للبيت، شبكة 192.168.1.0/24؛ من اللابتوب 192.168.1.10، يوزر ali)
+$ dpkg -l avahi-daemon avahi-utils libnss-mdns | grep ^ii | cut -c1-40
+ii  avahi-daemon      0.8-13ubuntu6.3 am
+ii  avahi-utils       0.8-13ubuntu6.3 am
+ii  libnss-mdns:amd64 0.15.1-4build1  am
+~~~
 
 | الأمر | بيعمل إيه |
 |---|---|
@@ -1011,7 +1079,7 @@ touch exit=1
           },
           teach: R`## [[smbclient]] بيدخل الفولدر المشترك زي FTP، و [[mount -t cifs]] بيخليه فولدر عادي عندك
 
-بدل جهاز ويندوز، عملت سيرفر Samba 4.19 على container أوبونتو 24.04 ([[192.168.77.10]]) فيه فولدر مشترك اسمه [[Docs]] ويوزر [[ali]]. والعميل container تاني على نفس شبكة Docker. فالعنوان عندي [[192.168.77.10]] بدل [[192.168.1.20]]. والـ mount اتعمل في container بـ [[--privileged]] (لأن mount محتاج صلاحيات على الـ kernel).
+بدل جهاز ويندوز، الـ NAS في معمل البيت (container أوبونتو 24.04 عليه Samba 4.19، [[192.168.1.20]]) فيه فولدر مشترك اسمه [[Docs]] ويوزر [[ali]]. والعميل هو اللابتوب، والـ mount اشتغل عليه لأنه container بـ [[--privileged]] (mount محتاج صلاحيات على الـ kernel).
 
 ---
 
@@ -1019,21 +1087,23 @@ touch exit=1
 
 [[smbclient]] للتصفح، و [[cifs-utils]] فيه [[mount.cifs]] اللي [[mount -t cifs]] بيشغّله.
 
-## ٢. [[smbclient -L //192.168.77.10 -U ali]]
+## ٢. [[smbclient -L //192.168.1.20 -U ali]]
 
 | الحتة | معناها |
 |---|---|
 | [[-L]] | list: اعرض الفولدرات المشتركة |
-| [[//192.168.77.10]] | الجهاز. الشرطتين في الأول شكل عناوين SMB |
+| [[//192.168.1.20]] | الجهاز. الشرطتين في الأول شكل عناوين SMB |
 | [[-U ali]] | user، وهيسألك الباسورد |
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (معمل البيت؛ من اللابتوب 192.168.1.10 للـ NAS 192.168.1.20، يوزر ali؛ pw دالة بتكتب الباسورد في terminal وهمي عامله script زي ما انت بتكتبه)
+$ pw "$P" | script -qec 'smbclient -L //192.168.1.20 -U ali' /dev/null | tr -d '\r'
 Password for [WORKGROUP\ali]:
+
 	Sharename       Type      Comment
 	---------       ----      -------
 	print$          Disk      Printer Drivers
-	Docs            Disk
-	IPC$            IPC       IPC Service (server server (Samba, Ubuntu))
+	Docs            Disk      
+	IPC$            IPC       IPC Service (nas server (Samba, Ubuntu))
 SMB1 disabled -- no workgroup available
 ~~~
 
@@ -1044,21 +1114,31 @@ SMB1 disabled -- no workgroup available
 | [[print$]] و [[IPC$]] | مشاركات نظام، الـ [[$]] في الآخر يعني مخفية في ويندوز |
 | [[SMB1 disabled]] | عادي، شرحه في الـ desc |
 
-## ٣. [[smbclient //192.168.77.10/Docs -U ali]]
+## ٣. [[smbclient //192.168.1.20/Docs -U ali]]
 
 العنوان بقى [[//الجهاز/الفولدر]]. بعد الباسورد بيطبع [[Try "help" to get a list of possible commands.]] ويفتح prompt [[smb: \>]]. ونفّذت الأوامر دي جواه (بـ [[-c]] عشان تبقى في سطر):
 
-~~~text smbclient //192.168.77.10/Docs -U ali -c "ls; cd reports; get q3.csv; put upload.txt; ls"
-  .                                   D        0  Tue Oct  6 08:42:12 2026
-  ..                                  D        0  Tue Oct  6 08:42:12 2026
-  readme.txt                          N       15  Tue Oct  6 08:42:12 2026
-  reports                             D        0  Tue Oct  6 08:42:12 2026
+~~~text اتشغّل فعلًا (معمل البيت؛ من اللابتوب 192.168.1.10 للـ NAS 192.168.1.20، يوزر ali؛ pw دالة بتكتب الباسورد في terminal وهمي عامله script زي ما انت بتكتبه)
+$ pw "$P" | script -qec 'smbclient //192.168.1.20/Docs -U ali -c "ls; cd reports; get q3.csv; put upload.txt; ls"' /dev/null | tr -d '\r'
+Password for [WORKGROUP\ali]:
+  .                                   D        0  Thu Dec 24 04:17:04 2026
+  ..                                  D        0  Thu Dec 24 04:17:04 2026
+  report.pdf                          N       18  Thu Dec 24 04:13:11 2026
+  readme.txt                          N       14  Thu Dec 24 04:17:04 2026
+  reports                             D        0  Thu Dec 24 04:17:04 2026
 
-		1055762868 blocks of size 1024. 985678968 blocks available
-getting file \reports\q3.csv of size 15 as q3.csv (7.3 KiloBytes/sec) (average 7.3 KiloBytes/sec)
-putting file upload.txt as \reports\upload.txt (2.3 kb/s) (average 2.3 kb/s)
-  upload.txt                          A        7  Tue Oct  6 08:42:58 2026
-  q3.csv                              N       15  Tue Oct  6 08:42:12 2026
+		1055762868 blocks of size 1024. 987658568 blocks available
+getting file \reports\q3.csv of size 15 as q3.csv (14.6 KiloBytes/sec) (average 14.6 KiloBytes/sec)
+putting file upload.txt as \reports\upload.txt (5.9 kb/s) (average 5.9 kb/s)
+  .                                   D        0  Thu Dec 24 04:17:09 2026
+  ..                                  D        0  Thu Dec 24 04:17:04 2026
+  upload.txt                          A        6  Thu Dec 24 04:17:09 2026
+  q3.csv                              N       15  Thu Dec 24 04:17:04 2026
+
+		1055762868 blocks of size 1024. 987658560 blocks available
+$ ls
+q3.csv
+upload.txt
 ~~~
 
 | في [[ls]] | الحرف ده معناه إيه |
@@ -1073,11 +1153,15 @@ putting file upload.txt as \reports\upload.txt (2.3 kb/s) (average 2.3 kb/s)
 
 ### الأخطاء
 
-~~~text باسورد غلط
+~~~text اتشغّل فعلًا (معمل البيت؛ من اللابتوب 192.168.1.10 للـ NAS 192.168.1.20، يوزر ali؛ pw دالة بتكتب الباسورد في terminal وهمي عامله script زي ما انت بتكتبه)
+$ pw wrong-pass | script -qec 'smbclient //192.168.1.20/Docs -U ali -c ls' /dev/null | tr -d '\r'
+Password for [WORKGROUP\ali]:
 session setup failed: NT_STATUS_LOGON_FAILURE
 ~~~
 
-~~~text فولدر مش موجود (//192.168.77.10/Nope)
+~~~text اتشغّل فعلًا (معمل البيت؛ من اللابتوب 192.168.1.10 للـ NAS 192.168.1.20، يوزر ali؛ pw دالة بتكتب الباسورد في terminal وهمي عامله script زي ما انت بتكتبه)
+$ pw "$P" | script -qec 'smbclient //192.168.1.20/Nope -U ali -c ls' /dev/null | tr -d '\r'
+Password for [WORKGROUP\ali]:
 tree connect failed: NT_STATUS_BAD_NETWORK_NAME
 ~~~
 
@@ -1087,16 +1171,16 @@ tree connect failed: NT_STATUS_BAD_NETWORK_NAME
 
 فولدر فاضي هيبقى «باب» للفولدر المشترك. [[-p]] متشتكيش لو موجود.
 
-## ٥. [[sudo mount -t cifs //192.168.77.10/Docs /mnt/docs -o username=ali,uid=$(id -u),gid=$(id -g),vers=3.0]]
+## ٥. [[sudo mount -t cifs //192.168.1.20/Docs /mnt/docs -o username=ali,uid=$(id -u),gid=$(id -g),vers=3.0]]
 
 | الحتة | معناها |
 |---|---|
 | [[-t cifs]] | نوع الـ filesystem |
-| [[//192.168.77.10/Docs]] | المصدر: الجهاز التاني واسم الفولدر المشترك عليه |
+| [[//192.168.1.20/Docs]] | المصدر: الجهاز التاني واسم الفولدر المشترك عليه |
 | [[/mnt/docs]] | الفولدر عندك اللي الملفات هتبان جواه |
 | [[-o]] | options مفصولة بفواصل من غير مسافات |
 | [[username=ali]] | اليوزر، والباسورد هيتسأل |
-| [[uid=$(id -u)]] | الملفات تبان ملك رقمك انت. [[$(id -u)]] بيتحسب قبل sudo، عند اليوزر سارة طلع [[1001]] |
+| [[uid=$(id -u)]] | الملفات تبان ملك رقمك انت. [[$(id -u)]] بيتحسب قبل sudo، عند ali هنا طلع [[1001]] |
 | [[gid=$(id -g)]] | نفس الكلام للـ group |
 | [[vers=3.0]] | نسخة بروتوكول SMB اللي هيتكلم بيها، و 3.0 بتدعم التشفير |
 
@@ -1104,29 +1188,76 @@ tree connect failed: NT_STATUS_BAD_NETWORK_NAME
 
 [[-h]] بالجيجا، و [[-T]] (type) اكتب النوع:
 
-~~~text الناتج
-Filesystem           Type  Size  Used Avail Use% Mounted on
-//192.168.77.10/Docs cifs 1007G   66G  941G   7% /mnt/docs
+~~~text اتشغّل فعلًا (معمل البيت؛ من اللابتوب 192.168.1.10 للـ NAS 192.168.1.20، يوزر ali؛ pw دالة بتكتب الباسورد في terminal وهمي عامله script زي ما انت بتكتبه)
+$ sudo mkdir -p /mnt/docs
+$ pw "$P" | script -qec 'sudo mount -t cifs //192.168.1.20/Docs /mnt/docs -o username=ali,uid=$(id -u),gid=$(id -g),vers=3.0' /dev/null | tr -d '\r'
+Password for ali@//192.168.1.20/Docs: 
+$ df -hT /mnt/docs
+Filesystem          Type  Size  Used Avail Use% Mounted on
+//192.168.1.20/Docs cifs 1007G   65G  942G   7% /mnt/docs
 ~~~
 
 النوع [[cifs]]، والمساحة دي بتاعة الجهاز التاني مش جهازك. و [[ls -l /mnt/docs]]:
 
-~~~text الناتج
--rwxr-xr-x 1 sara sara 15 Oct  6 08:42 readme.txt
-drwxr-xr-x 2 sara sara  0 Oct  6 08:42 reports
+~~~text اتشغّل فعلًا (معمل البيت؛ من اللابتوب 192.168.1.10 للـ NAS 192.168.1.20، يوزر ali؛ pw دالة بتكتب الباسورد في terminal وهمي عامله script زي ما انت بتكتبه)
+$ ls -l /mnt/docs
+total 8
+-rwxr-xr-x 1 ali ali 14 Dec 24 04:17 readme.txt
+-rwxr-xr-x 1 ali ali 18 Dec 24 04:13 report.pdf
+drwxr-xr-x 2 ali ali  0 Dec 24 04:17 reports
+$ echo hi > /mnt/docs/from-ali.txt; ls -l /mnt/docs/from-ali.txt
+-rwxr-xr-x 1 ali ali 3 Dec 24 04:17 /mnt/docs/from-ali.txt
 ~~~
 
-الملفات ملك [[sara]] بسبب [[uid]] و [[gid]]، وسارة كتبت ملف جوه عادي. ومن غير [[uid]] و [[gid]] نفس الملفات بانت [[0 0]] (root)، و [[findmnt]] بيّن [[vers=3.1.1]] (اتفاوض على الأعلى) و [[file_mode=0755,dir_mode=0755]]. و [[vers=1.0]]:
+الملفات ملك [[ali]] بسبب [[uid]] و [[gid]]، و ali كتب ملف جوه عادي. ومن غير [[uid]] و [[gid]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (معمل البيت؛ من اللابتوب 192.168.1.10 للـ NAS 192.168.1.20، يوزر ali؛ pw دالة بتكتب الباسورد في terminal وهمي عامله script زي ما انت بتكتبه)
+$ sudo umount /mnt/docs
+$ pw "$P" | script -qec 'sudo mount -t cifs //192.168.1.20/Docs /mnt/docs -o username=ali' /dev/null | tr -d '\r'
+Password for ali@//192.168.1.20/Docs: 
+$ ls -ln /mnt/docs | head -3
+total 12
+-rwxr-xr-x 1 0 0  3 Dec 24 04:17 from-ali.txt
+-rwxr-xr-x 1 0 0 14 Dec 24 04:17 readme.txt
+$ findmnt -no OPTIONS /mnt/docs | tr ',' '\n' | grep -E '^(vers|uid|gid|file_mode|dir_mode)='
+vers=3.1.1
+uid=0
+gid=0
+file_mode=0755
+dir_mode=0755
+$ sudo umount /mnt/docs
+~~~
+
+نفس الملفات بانت [[0 0]] (root)، و [[findmnt]] بيّن [[vers=3.1.1]] (اتفاوض على الأعلى). و [[vers=1.0]]:
+
+~~~text اتشغّل فعلًا (معمل البيت؛ من اللابتوب 192.168.1.10 للـ NAS 192.168.1.20، يوزر ali؛ pw دالة بتكتب الباسورد في terminal وهمي عامله script زي ما انت بتكتبه)
+$ pw "$P" | script -qec 'sudo mount -t cifs //192.168.1.20/Docs /mnt/docs -o username=ali,vers=1.0' /dev/null | tr -d '\r'
+Password for ali@//192.168.1.20/Docs: 
 mount error(22): Invalid argument
+Refer to the mount.cifs(8) manual page (e.g. man mount.cifs) and kernel log messages (dmesg)
+$ sudo dmesg | grep -o 'CIFS: VFS: vers=1.0.*' | tail -1
+CIFS: VFS: vers=1.0 (cifs) mount not permitted when legacy dialects disabled
 ~~~
 
-و [[dmesg]] قال السبب: [[CIFS: VFS: vers=1.0 (cifs) mount not permitted when legacy dialects disabled]]. وباسورد غلط: [[mount error(13): Permission denied]].
+و [[dmesg]] قال السبب (آخر سطر): الـ kernel قافل النسخ القديمة. وباسورد غلط:
+
+~~~text اتشغّل فعلًا (معمل البيت؛ من اللابتوب 192.168.1.10 للـ NAS 192.168.1.20، يوزر ali؛ pw دالة بتكتب الباسورد في terminal وهمي عامله script زي ما انت بتكتبه)
+$ pw wrong-pass | script -qec 'sudo mount -t cifs //192.168.1.20/Docs /mnt/docs -o username=ali,vers=3.0' /dev/null | tr -d '\r'
+Password for ali@//192.168.1.20/Docs: 
+mount error(13): Permission denied
+Refer to the mount.cifs(8) manual page (e.g. man mount.cifs) and kernel log messages (dmesg)
+~~~
 
 ## ٧. [[sudo umount /mnt/docs]]
 
-[[umount]] (من غير n) فك التركيب، و [[/mnt/docs]] رجع فولدر فاضي.
+[[umount]] (من غير n) فك التركيب، و [[/mnt/docs]] رجع فولدر فاضي:
+
+~~~text اتشغّل فعلًا (معمل البيت؛ من اللابتوب 192.168.1.10 للـ NAS 192.168.1.20، يوزر ali؛ pw دالة بتكتب الباسورد في terminal وهمي عامله script زي ما انت بتكتبه)
+$ findmnt /mnt/docs || echo "not mounted"
+not mounted
+$ ls -A /mnt/docs | wc -l
+0
+~~~
 
 ---
 
@@ -1277,7 +1408,7 @@ exit=75
           },
           teach: R`## magic packet = ٦ بايت FF وبعدهم الـ MAC ١٦ مرة، والكارت المطفي بيصحى لما يشوفها
 
-اتشغّل على شبكة Docker: اللابتوب ([[192.168.77.5]]) بعت لـ MAC السيرفر ([[46:19:83:25:8b:05]])، و container تالت بيسمع بـ tcpdump. السيرفر container مش جهاز حقيقي فمش هيصحى فعلًا، بس نقدر نشوف الـ packet نفسها. والـ MAC [[AA:BB:CC:DD:EE:FF]] في المثال مكان الـ MAC بتاعك.
+اتشغّل في معمل البيت: اللابتوب ([[192.168.1.10]]) بعت لـ MAC الـ NAS ([[02:00:00:00:01:14]])، والطابعة ([[192.168.1.40]]) بتسمع بـ tcpdump. الـ NAS container مش جهاز حقيقي فمش هيصحى فعلًا، بس نقدر نشوف الـ packet نفسها. والـ MAC [[AA:BB:CC:DD:EE:FF]] في المثال مكان الـ MAC بتاعك.
 
 ---
 
@@ -1287,22 +1418,26 @@ exit=75
 
 ## ٢. [[ip link show eth0]] (على الجهاز اللي هيصحى)
 
-~~~text الناتج
-2: eth0@if51: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default
-    link/ether 46:19:83:25:8b:05 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+~~~text اتشغّل فعلًا (معمل البيت؛ على الـ NAS 192.168.1.20، يوزر ali بـ sudo)
+$ ip link show eth0
+2: eth0@if699: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default 
+    link/ether 02:00:00:00:01:14 brd ff:ff:ff:ff:ff:ff link-netnsid 0
 ~~~
 
-الـ MAC بعد [[link/ether]]: [[46:19:83:25:8b:05]]. اكتبه. و [[brd ff:ff:ff:ff:ff:ff]] ده عنوان الـ broadcast: «لكل الأجهزة».
+الـ MAC بعد [[link/ether]]: [[02:00:00:00:01:14]]. اكتبه. و [[brd ff:ff:ff:ff:ff:ff]] ده عنوان الـ broadcast: «لكل الأجهزة».
 
 ## ٣. [[sudo ethtool eth0 | grep Wake-on]]
 
 [[ethtool eth0]] بيطبع مواصفات الكارت. على كارت الـ container (اسمه veth، كارت وهمي):
 
-~~~text ethtool eth0 (جزء)
+~~~text اتشغّل فعلًا (معمل البيت؛ على الـ NAS 192.168.1.20، يوزر ali بـ sudo)
+$ sudo ethtool eth0 | grep -E 'Speed|Duplex|Port|Link detected'
 	Speed: 10000Mb/s
 	Duplex: Full
 	Port: Twisted Pair
 	Link detected: yes
+$ sudo ethtool eth0 | grep -c Wake-on
+0
 ~~~
 
 ومفيش سطور [[Wake-on]] خالص، لأن الكارت الوهمي ملوش كهربا يصحى بيها. على كارت حقيقي هتلاقي سطرين (من [[man ethtool]]):
@@ -1326,24 +1461,38 @@ exit=75
 
 [[-s]] (set) غيّر، و [[wol g]] خلي الـ Wake-on يبقى [[g]]. على الكارت الوهمي:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (معمل البيت؛ على الـ NAS 192.168.1.20، يوزر ali بـ sudo)
+$ sudo ethtool -s eth0 wol g; echo "exit=$?"
 netlink error: Operation not supported
+exit=75
 ~~~
 
 على كارت بيدعمها مبيطبعش حاجة، و [[ethtool eth0 | grep Wake-on]] يبقى [[Wake-on: g]] لحد الريستارت.
 
 ## ٥. [[sudo nmcli con mod "Wired connection 1" 802-3-ethernet.wake-on-lan magic]]
 
-[[802-3-ethernet]] اسم إعدادات السلك في NetworkManager (802.3 رقم معيار الـ Ethernet). جربته على NetworkManager جوه container:
+[[802-3-ethernet]] اسم إعدادات السلك في NetworkManager (802.3 رقم معيار الـ Ethernet). جربته على NetworkManager جوه الـ NAS، على profile جديد للكارت. الكارت نفسه unmanaged (أول أمر)، فالـ profile مش هيتفعّل ومش هيلمس شبكة الـ container:
 
-~~~text nmcli -g 802-3-ethernet.wake-on-lan con show "Wired connection 1"
+~~~text اتشغّل فعلًا (معمل البيت؛ على الـ NAS 192.168.1.20، يوزر ali بـ sudo)
+$ nmcli -t dev | grep eth0
+eth0:ethernet:unmanaged:
+$ sudo nmcli con add type ethernet ifname eth0 con-name "Wired connection 1" autoconnect no
+Connection 'Wired connection 1' (6f768317-ff41-4968-bdd9-b8fa47ff0eb5) successfully added.
+$ nmcli -g 802-3-ethernet.wake-on-lan con show "Wired connection 1"
 default
 ~~~
 
 وبعد الأمر:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (معمل البيت؛ على الـ NAS 192.168.1.20، يوزر ali بـ sudo)
+$ sudo nmcli con mod "Wired connection 1" 802-3-ethernet.wake-on-lan magic
+$ nmcli -g 802-3-ethernet.wake-on-lan con show "Wired connection 1"
 magic
+$ sudo ls /etc/netplan/
+90-NM-6f768317-ff41-4968-bdd9-b8fa47ff0eb5.yaml
+$ sudo grep -rn -B1 wakeonlan /etc/netplan/
+/etc/netplan/90-NM-6f768317-ff41-4968-bdd9-b8fa47ff0eb5.yaml-9-      dhcp6: true
+/etc/netplan/90-NM-6f768317-ff41-4968-bdd9-b8fa47ff0eb5.yaml:10:      wakeonlan: true
 ~~~
 
 واتكتب في ملف netplan بتاع الـ connection سطر [[wakeonlan: true]]. ده اللي بيخليه يفضل بعد الريستارت.
@@ -1352,35 +1501,64 @@ magic
 
 ## ٦. [[wakeonlan AA:BB:CC:DD:EE:FF]] (من جهاز تاني)
 
-~~~text wakeonlan 46:19:83:25:8b:05
-Sending magic packet to 255.255.255.255:9 with 46:19:83:25:8b:05
+~~~text اتشغّل فعلًا (معمل البيت؛ من اللابتوب 192.168.1.10، يوزر ali)
+$ wakeonlan 02:00:00:00:01:14
+Sending magic packet to 255.255.255.255:9 with 02:00:00:00:01:14
 ~~~
 
 [[255.255.255.255]] = broadcast لكل الشبكة، و [[:9]] بورت 9 UDP. والـ tcpdump على الجهاز التالت مسكها:
 
-~~~text tcpdump -i any -n -X udp port 9
-IP 192.168.77.5.37055 > 255.255.255.255.9: UDP, length 102
-	0x0010:  ffff ffff 90bf 0009 006e 0e2d ffff ffff  .........n.-....
-	0x0020:  ffff 4619 8325 8b05 4619 8325 8b05 4619  ..F..%..F..%..F.
-	0x0030:  8325 8b05 4619 8325 8b05 4619 8325 8b05  .%..F..%..F..%..
-	...
+~~~text اتشغّل فعلًا (معمل البيت؛ على الطابعة 192.168.1.40 كـ root، و -c 2 وقفه بعد packetين)
+$ tcpdump -i any -n -X -c 2 udp port 9
+tcpdump: data link type LINUX_SLL2
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on any, link-type LINUX_SLL2 (Linux cooked v2), snapshot length 262144 bytes
+04:18:56.070406 eth0  B   IP 192.168.1.10.49132 > 255.255.255.255.9: UDP, length 102
+	0x0000:  4500 0082 e6cf 4000 4011 91e9 c0a8 010a  E.....@.@.......
+	0x0010:  ffff ffff bfec 0009 006e c231 ffff ffff  .........n.1....
+	0x0020:  ffff 0200 0000 0114 0200 0000 0114 0200  ................
+	0x0030:  0000 0114 0200 0000 0114 0200 0000 0114  ................
+	0x0040:  0200 0000 0114 0200 0000 0114 0200 0000  ................
+	0x0050:  0114 0200 0000 0114 0200 0000 0114 0200  ................
+	0x0060:  0000 0114 0200 0000 0114 0200 0000 0114  ................
+	0x0070:  0200 0000 0114 0200 0000 0114 0200 0000  ................
+	0x0080:  0114                                     ..
+04:18:56.087493 eth0  B   IP 192.168.1.10.40956 > 192.168.1.255.9: UDP, length 102
+	0x0000:  4500 0082 bc1b 4000 4011 f9f5 c0a8 010a  E.....@.@.......
+	0x0010:  c0a8 01ff 9ffc 0009 006e 84d9 ffff ffff  .........n......
+	0x0020:  ffff 0200 0000 0114 0200 0000 0114 0200  ................
+	0x0030:  0000 0114 0200 0000 0114 0200 0000 0114  ................
+	0x0040:  0200 0000 0114 0200 0000 0114 0200 0000  ................
+	0x0050:  0114 0200 0000 0114 0200 0000 0114 0200  ................
+	0x0060:  0000 0114 0200 0000 0114 0200 0000 0114  ................
+	0x0070:  0200 0000 0114 0200 0000 0114 0200 0000  ................
+	0x0080:  0114                                     ..
+2 packets captured
+2 packets received by filter
+0 packets dropped by kernel
 ~~~
 
-[[-X]] بيطبع البايتات hex. ابدأ من [[ffff ffff ffff]] (آخر سطر [[0x0010]] وأول [[0x0020]]): ده الـ ٦ بايت FF. وبعدها [[4619 8325 8b05]] = [[46:19:83:25:8b:05]] متكرر. و [[length 102]] = 6 + (6 × 16) = 102 بايت.
+[[-X]] بيطبع البايتات hex. ابدأ من [[ffff ffff ffff]] (آخر سطر [[0x0010]] وأول [[0x0020]]): ده الـ ٦ بايت FF. وبعدها [[0200 0000 0114]] = [[02:00:00:00:01:14]] متكرر. و [[length 102]] = 6 + (6 × 16) = 102 بايت.
 
 ## ٧. [[wakeonlan -i 192.168.1.255 AA:BB:CC:DD:EE:FF]]
 
-[[-i]] (IP) ابعت لعنوان broadcast شبكتك بدل [[255.255.255.255]]. عندي [[192.168.77.255]]:
+[[-i]] (IP) ابعت لعنوان broadcast شبكتك بدل [[255.255.255.255]]. عندي [[192.168.1.255]]:
 
-~~~text الناتج
-Sending magic packet to 192.168.77.255:9 with 46:19:83:25:8b:05
+~~~text اتشغّل فعلًا (معمل البيت؛ من اللابتوب 192.168.1.10، يوزر ali)
+$ wakeonlan -i 192.168.1.255 02:00:00:00:01:14
+Sending magic packet to 192.168.1.255:9 with 02:00:00:00:01:14
 ~~~
 
-و tcpdump مسكها برضه [[> 192.168.77.255.9: UDP, length 102]].
+و tcpdump مسكها برضه: الـ packet التانية في الناتج اللي فوق.
 
 ## ٨. [[sudo etherwake -i eth0 AA:BB:CC:DD:EE:FF]]
 
-نفس الـ magic packet بس كـ Ethernet خام من غير IP خالص، فلازم [[-i eth0]] تقوله يطلع من أنهي كارت. مطبعش حاجة ورجع 0.
+نفس الـ magic packet بس كـ Ethernet خام من غير IP خالص، فلازم [[-i eth0]] تقوله يطلع من أنهي كارت. مطبعش حاجة ورجع 0:
+
+~~~text اتشغّل فعلًا (معمل البيت؛ من اللابتوب 192.168.1.10، يوزر ali)
+$ sudo etherwake -i eth0 02:00:00:00:01:14; echo "exit=$?"
+exit=0
+~~~
 
 | الأمر | بيبعت إزاي | محتاج |
 |---|---|---|

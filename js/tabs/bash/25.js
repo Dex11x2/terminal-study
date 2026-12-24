@@ -882,12 +882,8 @@ exit=0
 
 و [[-o]] معناها «فعّل الاختيار اللي اسمه كذا»، و [[pipefail]] ملوش حرف مختصر، عشان كده بيتكتب باسمه. وتقدر تتأكد إنهم اتفعّلوا:
 
-~~~bash
-set -euo pipefail
-set -o | grep -E "^(errexit|nounset|pipefail)"
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ bash -c 'set -euo pipefail; set -o | grep -E "^(errexit|nounset|pipefail)"'
 errexit        	on
 nounset        	on
 pipefail       	on
@@ -909,14 +905,27 @@ echo "This never prints"
 
 ## ٤. التجربة: من غير السطر ومعاه
 
-~~~text من غير set
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ من غير set)
+$ cat s0.sh; bash s0.sh; echo "exit=$?"
+#!/usr/bin/env bash
+
+echo "Start"
+cp nothing.txt /tmp/
+echo "This never prints"
 Start
 cp: cannot stat 'nothing.txt': No such file or directory
 This never prints
 exit=0
 ~~~
 
-~~~text مع set -euo pipefail
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ مع set -euo pipefail)
+$ cat s1.sh; bash s1.sh; echo "exit=$?"
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "Start"
+cp nothing.txt /tmp/
+echo "This never prints"
 Start
 cp: cannot stat 'nothing.txt': No such file or directory
 exit=1
@@ -936,8 +945,13 @@ DIR=/x
 echo "$DIRR/"
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ u.sh هو الكود اللي فوق، و u-nou.sh نفسه من غير set -u)
+$ bash u.sh; echo "exit=$?"
 u.sh: line 3: DIRR: unbound variable
+exit=1
+$ bash u-nou.sh; echo "exit=$?"
+/
+exit=0
 ~~~
 
 غلطة كتابة ([[DIRR]] بدل [[DIR]]) والسكربت وقف وقالك رقم السطر. ومن غير [[-u]] نفس السطر طبع [[/]] بس: المتغير اتعامل كأنه فاضي. تخيّل السطر ده [[rm -rf]].
@@ -948,14 +962,21 @@ u.sh: line 3: DIRR: unbound variable
 
 الـ exit code بتاع pipe هو بتاع **آخر** أمر فيه. [[false]] أمر بيفشل دايمًا، و [[true]] بينجح دايمًا:
 
-~~~bash
-false | true; echo $?
-set -o pipefail; false | true; echo $?
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ bash -c 'false | true; echo $?; set -o pipefail; false | true; echo $?'
 0
 1
+$ bash -c 'cat nofile | wc -l; echo "exit=$?"; set -o pipefail; cat nofile | wc -l; echo "exit=$?"'
+cat: nofile: No such file or directory
+0
+exit=0
+cat: nofile: No such file or directory
+0
+exit=1
+$ cat nofile | wc -l; echo "PIPESTATUS=$__{PIPESTATUS[*]}"
+cat: nofile: No such file or directory
+0
+PIPESTATUS=1 0
 ~~~
 
 ومثال أقرب للحقيقة: [[cat nofile | wc -l]] بيطبع [[0]] وكأن الملف فاضي، ومع [[pipefail]] الـ pipe كله رجع 1. والمتغير [[PIPESTATUS]] بيوريك الـ exit code بتاع كل أمر: [[1 0]].
@@ -973,10 +994,12 @@ cp nothing.txt /tmp/ 2>/dev/null || echo "or handled"
 echo still
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ e.sh هو الكود اللي فوق)
+$ bash e.sh; echo "exit=$?"
 handled
 or handled
 still
+exit=0
 ~~~
 
 ودي الطريقة الصح لأمر عادي إنه يفشل: [[|| true]] أو [[|| echo ...]].
@@ -985,11 +1008,14 @@ still
 
 ## ٨. [[sh script.sh]] غلط
 
-~~~text sh s.sh على أوبونتو
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ s.sh فيه الـ shebang و set -euo pipefail و echo)
+$ sh s.sh; echo "exit=$?"; ls -l /bin/sh
 s.sh: 2: set: Illegal option -o pipefail
+exit=2
+lrwxrwxrwx 1 root root 4 Mar 31  2024 /bin/sh -> dash
 ~~~
 
-[[sh]] على أوبونتو اسمه dash، شيل أصغر من bash. شغّل بـ [[bash s.sh]] أو [[./s.sh]] (والـ shebang يختار bash).
+[[sh]] على أوبونتو لينك لـ dash (آخر سطر)، شيل أصغر من bash. شغّل بـ [[bash s.sh]] أو [[./s.sh]] (والـ shebang يختار bash).
 
 ---
 
@@ -1029,12 +1055,9 @@ exit 0
 if [ "$__{MODE:-ok}" = lint ]; then echo "warning: unused variable: count (src/main.lab:12)"; fi
 ~~~
 
-~~~bash
-export CFG="$PWD/settings.json"
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ guard.sh و run-tests.sh و lint.sh هم اللي فوق)
+$ export CFG="$PWD/settings.json"
 for m in ok fail lint cfg; do echo '{"theme":"dark"}' > settings.json; echo "=== MODE=$m"; MODE=$m bash guard.sh; echo "exit=$?"; done
-~~~
-
-~~~text الناتج: ٤ حالات ([[<lab>]] = فولدر التجربة)
 === MODE=ok
 test save ... ok
 test result: done
@@ -1054,7 +1077,7 @@ exit=1
 === MODE=cfg
 test save ... ok
 test result: done
-stop: tests changed <lab>/settings.json (41785110f322610e7b604051f4cc9963 -> 710df95d89cb4599890d9f208eb698b7)
+stop: tests changed /home/bob/lab/g0/settings.json (41785110f322610e7b604051f4cc9963 -> 710df95d89cb4599890d9f208eb698b7)
 exit=1
 ~~~
 
@@ -1261,17 +1284,13 @@ stopped at 4
           },
           teach: R`## الفكرة
 
-السكربت بيعمل فولدر مؤقت، ويسجّل مع bash «امسحه لما تخلص مهما حصل»، وبعدين ينزّل صفحة جواه. هنمشي عليه سطر سطر، ونشغّله برابط سليم وبرابط غلط. اتجرب في container أوبونتو 24.04 كيوزر عادي، وزوّدنا سطر [[echo "TMP is $TMP"]] بعد mktemp عشان نشوف المسار (فرقم سطر الـ curl بقى 10 بدل 9).
+السكربت بيعمل فولدر مؤقت، ويسجّل مع bash «امسحه لما تخلص مهما حصل»، وبعدين ينزّل صفحة جواه. هنمشي عليه سطر سطر، ونشغّله برابط سليم وبرابط غلط. اتجرب في container أوبونتو 24.04 كيوزر عادي، وزوّدنا سطر [[echo "TMP is $TMP"]] بعد mktemp عشان نشوف المسار (فرقم سطر الـ curl بقى 10 بدل 9)، والرابط بقى [[$__{1:-https://example.com}]] عشان نجرّب روابط تانية من غير ما نعدّل الملف.
 
 ---
 
 ## ١. [[TMP=$(mktemp -d)]]
 
-[[$( )]] بتشغّل الأمر اللي جواها وتحط ناتجه مكانها. و [[mktemp -d]] (d = directory) بيعمل فولدر جديد في [[/tmp]] باسم عشوائي ويطبع مساره. فـ [[TMP]] بقى فيه حاجة زي:
-
-~~~text الناتج
-TMP is /tmp/tmp.h9D4Z323aN
-~~~
+[[$( )]] بتشغّل الأمر اللي جواها وتحط ناتجه مكانها. و [[mktemp -d]] (d = directory) بيعمل فولدر جديد في [[/tmp]] باسم عشوائي ويطبع مساره. فـ [[TMP]] بقى فيه حاجة زي [[/tmp/tmp.zOSHMwynQd]] (أول سطر في ناتج التشغيل تحت).
 
 ---
 
@@ -1289,12 +1308,11 @@ trap  'الأوامر'  الحدث
 
 لأن bash بيقرا الكلام اللي جوه الـ trap **وقت ما الحدث يحصل**، مش وقت ما كتبته. جرّبنا الفرق:
 
-~~~bash
-X=old; trap "echo dq:$X" EXIT; X=new
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، curl 8.5.0، يوزر bob)
+$ bash -c 'X=old; trap "echo dq:$X" EXIT; X=new'
 dq:old
+$ bash -c "X=old; trap 'echo sq:\$X' EXIT; X=new"
+sq:new
 ~~~
 
 بـ double quotes [[$X]] اتبدّلت ساعة التعريف فطلعت القديمة. وبـ single quotes نفس السطر طبع [[sq:new]]. وهنا الفرق مش كبير لأن [[TMP]] مش هيتغير، بس خليها عادة.
@@ -1309,7 +1327,13 @@ dq:old
 | [[$LINENO]] | متغير جاهز فيه رقم السطر اللي فشل |
 | [[>&2]] | ابعت الرسالة لقناة 2 (stderr) بدل 1 (stdout) |
 
-ودلوقتي الـ bash فيه trap اتنين على حدثين مختلفين، وتقدر تشوف المتسجّل بـ [[trap -p]].
+ودلوقتي الـ bash فيه trap اتنين على حدثين مختلفين، وتقدر تشوف المتسجّل بـ [[trap -p]]:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، curl 8.5.0، يوزر bob)
+$ bash -c "trap 'rm -rf \"\$TMP\"' EXIT; trap 'echo \"Failed at line \$LINENO\" >&2' ERR; trap -p"
+trap -- 'rm -rf "$TMP"' EXIT
+trap -- 'echo "Failed at line $LINENO" >&2' ERR
+~~~
 
 ---
 
@@ -1331,7 +1355,9 @@ wc -c page.html
 
 و [[wc -c]] (word count، و c = bytes) بيعد البايتات:
 
-~~~text الناتج مع رابط سليم
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، curl 8.5.0، يوزر bob؛ trap.sh هو الـ example بالسطرين المتزوّدين)
+$ bash trap.sh; echo "exit=$?"
+TMP is /tmp/tmp.zOSHMwynQd
 577 page.html
 exit=0
 ~~~
@@ -1340,18 +1366,23 @@ exit=0
 
 ## ٥. برابط غلط
 
-~~~text مع https://nope.invalid
-TMP is /tmp/tmp.BYtrM7g6UC
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، curl 8.5.0، يوزر bob؛ tee بيحفظ الناتج عشان ناخد منه اسم الفولدر)
+$ bash trap.sh https://nope.invalid 2>&1 | tee run.txt; echo "exit=$__{PIPESTATUS[0]}"
+ls -d "$(sed -n "s/^TMP is //p" run.txt)"
+TMP is /tmp/tmp.t7RoySWcYx
 curl: (6) Could not resolve host: nope.invalid
 Failed at line 10
 exit=6
+ls: cannot access '/tmp/tmp.t7RoySWcYx': No such file or directory
 ~~~
 
-اللي حصل بالترتيب: curl فشل ورجع 6 (يعني الدومين ملوش IP)، فـ trap الـ [[ERR]] طبع رقم السطر، و [[set -e]] وقّف السكربت، وقبل ما يخرج trap الـ [[EXIT]] مسح الفولدر. و [[ls /tmp]] بعدها كان فاضي. والسكربت خرج بنفس رقم curl.
+اللي حصل بالترتيب: curl فشل ورجع 6 (يعني الدومين ملوش IP)، فـ trap الـ [[ERR]] طبع رقم السطر، و [[set -e]] وقّف السكربت، وقبل ما يخرج trap الـ [[EXIT]] مسح الفولدر. وآخر سطر: [[ls]] ملقاش الفولدر، يعني اتمسح. والسكربت خرج بنفس رقم curl.
 
 ومع صفحة مش موجودة ([[https://example.com/nope]]):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، curl 8.5.0، يوزر bob)
+$ bash trap.sh https://example.com/nope; echo "exit=$?"
+TMP is /tmp/tmp.Xz6Gy9N297
 curl: (22) The requested URL returned error: 404
 Failed at line 10
 exit=22
@@ -1365,7 +1396,8 @@ exit=22
 
 جرّبنا نبعت للسكربت إشارة Ctrl+C (اسمها SIGINT) بـ [[kill -INT $$]]، و [[$$]] رقم العملية بتاعة الشيل نفسه:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، curl 8.5.0، يوزر bob؛ int.sh فيه mktemp و trap EXIT بيطبع cleanup ran، وبعدين kill -INT $$ مكان curl)
+$ bash int.sh; echo "exit=$?"
 cleanup ran
 exit=130
 ~~~
@@ -1525,8 +1557,13 @@ update-list.sh
 
 السكربت بينضّف ملف [[config.txt]] (يشيل التعليقات ويرتّب ويشيل التكرار)، والشغل الوسيط في فولدر مؤقت، والنسخة الجديدة بتتبدّل بالقديمة في خطوة واحدة. اتجرب في container أوبونتو 24.04 كيوزر عادي، والملف في الأول:
 
-~~~bash
-printf '# comment\nb\na\nb\nc\n' > config.txt
+~~~text اتشغّل فعلًا (ubuntu:24.04، coreutils 9.4، يوزر bob)
+$ printf '# comment\nb\na\nb\nc\n' > config.txt; cat config.txt
+# comment
+b
+a
+b
+c
 ~~~
 
 ---
@@ -1535,14 +1572,13 @@ printf '# comment\nb\na\nb\nc\n' > config.txt
 
 [[mktemp]] (make temporary) بيعمل ملف فاضي باسم عشوائي ويطبع مساره، و [[-d]] فولدر بدل ملف. جرّبناهم:
 
-~~~text الناتج
-/tmp/tmp.vWLtVygirq
-/tmp/tmp.D5dVxAQ3e5
-~~~
-
-~~~text ls -ld على الاتنين
-drwx------ 2 ali ali 4096 Oct  6 09:07 /tmp/tmp.D5dVxAQ3e5
--rw------- 1 ali ali    0 Oct  6 09:07 /tmp/tmp.vWLtVygirq
+~~~text اتشغّل فعلًا (ubuntu:24.04، coreutils 9.4، يوزر bob)
+$ f=$(mktemp); d=$(mktemp -d); echo "$f"; echo "$d"; umask; ls -ld "$f" "$d"; rm -rf "$f" "$d"
+/tmp/tmp.0bxL0Yya3U
+/tmp/tmp.DrO4BQVBGZ
+0022
+-rw------- 1 bob bob    0 Dec 24 03:34 /tmp/tmp.0bxL0Yya3U
+drwx------ 2 bob bob 4096 Dec 24 03:34 /tmp/tmp.DrO4BQVBGZ
 ~~~
 
 لاحظ الصلاحيات: [[rw-------]] (600) للملف و [[rwx------]] (700) للفولدر، يعني ليك انت بس، مهما كان الـ umask.
@@ -1564,7 +1600,8 @@ drwx------ 2 ali ali 4096 Oct  6 09:07 /tmp/tmp.D5dVxAQ3e5
 
 [[grep -v]] (invert) بيطبع السطور اللي **مش** مطابقة، و [[^#]] يعني «سطر بيبدأ بـ #». فالتعليقات بتتشال:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، coreutils 9.4، يوزر bob)
+$ grep -v '^#' config.txt
 b
 a
 b
@@ -1577,7 +1614,8 @@ c
 
 [[sort]] بيرتّب، و [[-u]] (unique) بيشيل المكرر:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، coreutils 9.4، يوزر bob)
+$ grep -v '^#' config.txt | sort -u
 a
 b
 c
@@ -1589,9 +1627,10 @@ c
 
 لما تدي mktemp قالب، بيبدّل الـ X اللي في الآخر بحروف عشوائية، ويعمل الملف **في نفس الفولدر** اللي في القالب:
 
-~~~text الناتج
-config.txt.0t6YPT
--rw------- 1 ali ali 0 Oct  6 09:07 config.txt.0t6YPT
+~~~text اتشغّل فعلًا (ubuntu:24.04، coreutils 9.4، يوزر bob)
+$ n=$(mktemp config.txt.XXXXXX); echo "$n"; ls -l "$n"; rm "$n"
+config.txt.7IWGIq
+-rw------- 1 bob bob 0 Dec 24 03:34 config.txt.7IWGIq
 ~~~
 
 ليه جنب config.txt مش في [[/tmp]]؟ عشان الخطوة الأخيرة.
@@ -1608,34 +1647,49 @@ config.txt.0t6YPT
 
 [[mv]] جوه نفس الديسك مش بينسخ حاجة: بيغيّر الاسم بس، في خطوة واحدة. شوف رقم الـ inode (أول عمود في [[ls -li]]، رقم الملف جوه الديسك):
 
-~~~text قبل
-195678 -rw-r--r-- 1 ali ali 18 Oct  6 09:07 config.txt
+~~~text اتشغّل فعلًا (ubuntu:24.04، coreutils 9.4، يوزر bob؛ قبل التشغيل)
+$ ls -li config.txt
+205963 -rw-r--r-- 1 bob bob 18 Dec 24 03:34 config.txt
 ~~~
 
-~~~text بعد
-202531 -rw-r--r-- 1 ali ali   6 Oct  6 09:07 config.txt
+~~~text اتشغّل فعلًا (ubuntu:24.04، coreutils 9.4، يوزر bob؛ بعد bash clean.sh اللي في القسم ٨)
+$ ls -li config.txt; cat config.txt
+205974 -rw-r--r-- 1 bob bob 6 Dec 24 03:34 config.txt
+a
+b
+c
 ~~~
 
-رقم تاني: ده الملف المؤقت نفسه أخد الاسم. فأي برنامج بيقرا config.txt هيلاقي القديم كامل أو الجديد كامل. وده كمان سبب إن الصلاحيات بتيجي من الملف المؤقت: لما شلنا سطر chmod وشغّلنا تاني، config.txt بقى [[-rw-------]].
+رقم تاني: ده الملف المؤقت نفسه أخد الاسم. فأي برنامج بيقرا config.txt هيلاقي القديم كامل أو الجديد كامل. وده كمان سبب إن الصلاحيات بتيجي من الملف المؤقت: لما شلنا سطر chmod وشغّلنا تاني، config.txt بقى [[-rw-------]]:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، coreutils 9.4، يوزر bob)
+$ printf '# c\nz\ny\n' > config.txt; grep -v '^chmod' clean.sh > clean-nochmod.sh; bash clean-nochmod.sh; ls -l config.txt
+working in /tmp/tmp.hnqQqCwPFe
+-rw------- 1 bob bob 4 Dec 24 03:34 config.txt
+~~~
 
 ---
 
 ## ٨. التشغيل كله
 
-~~~text الناتج
-working in /tmp/tmp.sJegmfuej0
+~~~text اتشغّل فعلًا (ubuntu:24.04، coreutils 9.4، يوزر bob؛ clean.sh هو الـ example)
+$ bash clean.sh; echo "exit=$?"
+working in /tmp/tmp.DFBdRVzb0V
 exit=0
 ~~~
 
-و [[cat config.txt]] طبع [[a]] و [[b]] و [[c]]. ولما مسحنا config.txt وشغّلنا:
+و [[cat config.txt]] طبع [[a]] و [[b]] و [[c]] (في ناتج القسم ٧). ولما مسحنا config.txt وشغّلنا:
 
-~~~text الناتج
-working in /tmp/tmp.VAiZ0bfIPh
+~~~text اتشغّل فعلًا (ubuntu:24.04، coreutils 9.4، يوزر bob)
+$ rm config.txt; bash clean.sh; echo "exit=$?"; ls
+working in /tmp/tmp.MOtEwPKvnL
 grep: config.txt: No such file or directory
 exit=2
+clean-nochmod.sh
+clean.sh
 ~~~
 
-grep رجع 2 (يعني error مش «ملقتش»)، و [[set -e]] وقّف، والـ trap نضّف: [[ls]] مطلّعش غير السكربت.
+grep رجع 2 (يعني error مش «ملقتش»)، و [[set -e]] وقّف، والـ trap نضّف: [[ls]] مطلّعش غير السكربتين، ومفيش [[config.txt.XXXXXX]] فاضل.
 
 ---
 
@@ -1849,15 +1903,24 @@ EOF
 
 أول سطرين بيتكتبوا زي ما هم. التالت فيه [[$(date +%F)]]، والعلامة [[EOF]] مكتوبة من غير علامات تنصيص، فالشيل بينفّذها الأول ([[%F]] = سنة-شهر-يوم). [[cat .env]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali عنده sudo؛ env.sh هو الجزء الأول من الـ example)
+$ cat env.sh; bash env.sh; cat .env
+cat > .env <<EOF
 PORT=3000
 NODE_ENV=production
-CREATED=2026-10-06
+CREATED=$(date +%F)
+EOF
+PORT=3000
+NODE_ENV=production
+CREATED=2026-12-24
 ~~~
 
 ولو العلامة بين single quotes ([[<<'EOF']]) مفيش أي تبديل:
 
-~~~text الناتج مع 'EOF'
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali عنده sudo)
+$ cat <<'EOF'
+CREATED=$(date +%F) HOME=$HOME
+EOF
 CREATED=$(date +%F) HOME=$HOME
 ~~~
 
@@ -1865,8 +1928,13 @@ CREATED=$(date +%F) HOME=$HOME
 
 ## ٣. ليه [[sudo cat > /etc/x.txt]] مش بيشتغل؟
 
-~~~text الناتج
-/s/t4.sh: line 12: /etc/x.txt: Permission denied
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali عنده sudo)
+$ cat t4.sh; bash t4.sh; echo "exit=$?"
+sudo cat > /etc/x.txt <<EOF
+hi
+EOF
+t4.sh: line 1: /etc/x.txt: Permission denied
+exit=1
 ~~~
 
 الشيل بتاعك (بصلاحياتك انت) هو اللي بيفتح الملف عشان [[>]]، **قبل** ما sudo يشتغل. فـ sudo بيدّي root لـ cat بس، والـ [[>]] لسه بتاعك.
@@ -1877,14 +1945,11 @@ CREATED=$(date +%F) HOME=$HOME
 
 [[tee]] برنامج بيقرا اللي جاله، ويكتبه في الملف **وكمان** يطبعه على الشاشة. ولأنه هو اللي بيفتح الملف، تشغّله بـ sudo فيكتب كـ root:
 
-~~~bash
-echo hi | sudo tee /etc/logrotate.d/test1
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali عنده sudo)
+$ echo hi | sudo tee /etc/logrotate.d/test1
 ls -l /etc/logrotate.d/test1
-~~~
-
-~~~text الناتج
 hi
--rw-r--r-- 1 root root 3 Oct  6 09:07 /etc/logrotate.d/test1
+-rw-r--r-- 1 root root 3 Dec 24 03:35 /etc/logrotate.d/test1
 ~~~
 
 [[hi]] اتطبعت على الشاشة، والملف ملك root. و [[> /dev/null]] في المثال بترمي النسخة اللي على الشاشة ([[/dev/null]] ملف بيبلع أي حاجة). و [['EOF']] بين علامات تنصيص لأن الإعداد فيه [[*]] ومش عايزين أي تبديل.
@@ -1914,7 +1979,16 @@ hi
 
 وسطّبنا logrotate وجرّبنا الإعداد بـ [[logrotate -d]] (debug: بيقول هيعمل إيه من غير ما يعمل):
 
-~~~text الناتج (جزء)
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali عنده sudo، و logrotate 3.21.0؛ lr.sh هو الجزء التاني من الـ example، وفي الفولدر app.log فيه سطر)
+$ bash lr.sh; cat /etc/logrotate.d/myapp
+/var/www/myapp/logs/*.log {
+    daily
+    rotate 7
+    compress
+    missingok
+    notifempty
+}
+$ sudo logrotate -d /etc/logrotate.d/myapp 2>&1 | grep -E 'rotating pattern|empty log|considering'
 rotating pattern: /var/www/myapp/logs/*.log  after 1 days (7 rotations)
 empty log files are not rotated, old logs are removed
 considering log /var/www/myapp/logs/app.log
@@ -1928,7 +2002,11 @@ considering log /var/www/myapp/logs/app.log
 
 جرّبنا heredoc سطر نهايته [[  EOF]] (بمسافتين):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali عنده sudo؛ cat -A بيوري المسافتين قبل EOF و $ آخر كل سطر)
+$ cat -A b.sh; bash b.sh
+cat <<EOF$
+line$
+  EOF$
 b.sh: line 3: warning: here-document at line 1 delimited by end-of-file (wanted $__btEOF')
 line
   EOF
@@ -1979,7 +2057,8 @@ EOF
 bash note.sh
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali عنده sudo؛ fixed.sh هو اللي فوق)
+$ bash fixed.sh
 it's a note, and $HOME stays as text
 ~~~
 
@@ -2168,16 +2247,24 @@ grep -qxF "$LINE" /etc/fstab || echo "$LINE" | sudo tee -a /etc/fstab
 | [[-x]] | السطر **كله** لازم يطابق، مش جزء منه |
 | [[-F]] | fixed: النص حرفي، مش regex |
 
-~~~text الناتج
-grep exit=0        (السطر موجود)
-grep miss exit=1   (سطر مش موجود)
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU grep 3.11، يوزر ali عنده sudo؛ بعد ما السطر اتضاف)
+$ grep -qxF "$LINE" /etc/fstab; echo "grep exit=$?"
+grep exit=0
+$ grep -qxF "/nothing here" /etc/fstab; echo "grep miss exit=$?"
+grep miss exit=1
 ~~~
 
 ليه [[-x]]؟ ملف فيه السطر متعلّق بـ [[#]] قدامه:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU grep 3.11، يوزر ali عنده sudo)
+$ printf "#%s\n" "$LINE" > commented.txt; cat commented.txt
+#/swapfile none swap sw 0 0
+$ grep -qF "$LINE" commented.txt; echo "no -x: $?"; grep -qxF "$LINE" commented.txt; echo "with -x: $?"
 no -x: 0
 with -x: 1
+$ echo abc | grep -q 'a.c'; echo "regex: $?"; echo abc | grep -qF 'a.c'; echo "-F: $?"
+regex: 0
+-F: 1
 ~~~
 
 من غير [[-x]] لقاه وافتكر إن الـ swap متظبط وهو متعطل. وليه [[-F]]؟ في الـ regex النقطة يعني «أي حرف»: [[grep -q 'a.c']] على [[abc]] رجع 0 (لقاه!)، ومع [[-F]] رجع 1.
@@ -2192,10 +2279,16 @@ with -x: 1
 
 ### شغّلناه مرتين
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU grep 3.11، يوزر ali عنده sudo؛ fstab فيه سطر تعليق بس في الأول)
+$ LINE='/swapfile none swap sw 0 0'
+$ grep -qxF "$LINE" /etc/fstab || echo "$LINE" | sudo tee -a /etc/fstab; echo "run 1 exit=$?"
 /swapfile none swap sw 0 0
 run 1 exit=0
+$ grep -qxF "$LINE" /etc/fstab || echo "$LINE" | sudo tee -a /etc/fstab; echo "run 2 exit=$?"
 run 2 exit=0
+$ cat /etc/fstab
+# UNCONFIGURED FSTAB FOR BASE SYSTEM
+/swapfile none swap sw 0 0
 ~~~
 
 السطر اتطبع مرة واحدة بس (ده tee بيطبع اللي كتبه)، والمرة التانية grep لقاه فمحصلش حاجة. و [[cat /etc/fstab]] فيه السطر مرة واحدة.
@@ -2206,16 +2299,26 @@ run 2 exit=0
 
 [[-p]] (parents) بيعمل الفولدرات اللي في النص كمان، ومبيشتكيش لو موجود:
 
-~~~text الناتج
-mkdir -p: exit=0, تاني مرة exit=0
-mkdir من غير -p: mkdir: cannot create directory '/home/ali/backups': File exists
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU grep 3.11، يوزر ali عنده sudo؛ في فولدر تجربة بدل ~ عشان ~/backups كان موجود أصلًا)
+$ mkdir -p backups/daily; echo "mkdir -p: exit=$?"; mkdir -p backups/daily; echo "again: exit=$?"
+mkdir -p: exit=0
+again: exit=0
+$ mkdir backups; echo "exit=$?"
+mkdir: cannot create directory ‘backups’: File exists
+exit=1
 ~~~
 
 ---
 
 ## ٤. [[test -f .env || cp .env.example .env]]
 
-[[test -f]] بيسأل «ده ملف موجود؟». لو مفيش، انسخ المثال. ولو فيه [[.env]] حقيقي (حطينا فيه [[PORT=9]])، فضل [[PORT=9]] بعد التشغيل، مش هيدوس عليه.
+[[test -f]] بيسأل «ده ملف موجود؟». لو مفيش، انسخ المثال. ولو فيه [[.env]] حقيقي (حطينا فيه [[PORT=9]])، فضل [[PORT=9]] بعد التشغيل، مش هيدوس عليه:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU grep 3.11، يوزر ali عنده sudo)
+$ echo PORT=3000 > .env.example; echo PORT=9 > .env
+test -f .env || cp .env.example .env; cat .env
+PORT=9
+~~~
 
 ---
 
@@ -2223,9 +2326,12 @@ mkdir من غير -p: mkdir: cannot create directory '/home/ali/backups': File e
 
 جرّبنا على container مش موجود (على Docker Desktop):
 
-~~~text الناتج من غير الإضافات
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU grep 3.11، يوزر ali عنده sudo، و Docker 29؛ من غير الإضافات وبعدين معاها)
+$ docker stop bash07-nothere; echo "exit=$?"
 Error response from daemon: No such container: bash07-nothere
 exit=1
+$ docker stop bash07-nothere 2>/dev/null || true; echo "exit=$?"
+exit=0
 ~~~
 
 exit 1 مع [[set -e]] يوقف السكربت كله، مع إن الـ container مش موجود ده بالظبط اللي احنا عايزينه. فـ:
@@ -2243,7 +2349,8 @@ exit 1 مع [[set -e]] يوقف السكربت كله، مع إن الـ contain
 
 [[command -v]] بيطبع مسار البرنامج لو موجود ويرجع 0، وإلا 1:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU grep 3.11، يوزر ali عنده sudo)
+$ command -v jq; echo "cmdv=$?"; command -v nope; echo "cmdv nope=$?"
 /usr/bin/jq
 cmdv=0
 cmdv nope=1
@@ -2255,17 +2362,14 @@ cmdv nope=1
 
 ## ٧. حل التجربة
 
-~~~bash
-printf 'one\ntwo\n' > list.txt
+[[for _ in 1 2 3]] لوب ٣ مرات، و [[_]] اسم متغير معناه «مش محتاجه». وهنا [[>>]] عادي من غير sudo لأن الملف بتاعك.
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU grep 3.11، يوزر ali عنده sudo)
+$ printf 'one\ntwo\n' > list.txt
 for _ in 1 2 3; do
   grep -qxF "three" list.txt || echo "three" >> list.txt
 done
 cat list.txt
-~~~
-
-[[for _ in 1 2 3]] لوب ٣ مرات، و [[_]] اسم متغير معناه «مش محتاجه». وهنا [[>>]] عادي من غير sudo لأن الملف بتاعك.
-
-~~~text الناتج
 one
 two
 three
@@ -2496,13 +2600,14 @@ $ grep -c secret-key-42 .env
 
 [[$0]] اسم السكربت زي ما اتشغّل، و [[dirname]] بيشيل آخر حتة من المسار ويسيب الفولدر:
 
-~~~text الناتج
-dirname /home/ali/l6/setup-env.sh   →   /home/ali/l6
-dirname ./setup-env.sh              →   .
-dirname setup-env.sh                →   .
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، OpenSSL 3.0.13، يوزر bob)
+$ dirname /home/bob/lab/l6/setup-env.sh; dirname ./setup-env.sh; dirname setup-env.sh
+/home/bob/lab/l6
+.
+.
 ~~~
 
-فـ [[cd]] بيدخل فولدر السكربت، و [[.env]] بيتعمل جنبه مهما كنت واقف فين. شغّلناه من [[/tmp]] والملف اتعمل في [[/home/ali/l6]].
+فـ [[cd]] بيدخل فولدر السكربت، و [[.env]] بيتعمل جنبه مهما كنت واقف فين. شغّلناه من [[/tmp]] والملف اتعمل في [[/home/bob/lab/l6]] (القسم ٦).
 
 ---
 
@@ -2534,8 +2639,9 @@ read -rsp "API key: " API_KEY; echo
 
 وآخر كلمة اسم المتغير اللي الإجابة هتتحط فيه. و [[echo]] الفاضي بعد [[-s]] عشان Enter مش بيبان، فبينزّل سطر. جرّبناه:
 
-~~~text الناتج
-(سطر فاضي من echo)
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، OpenSSL 3.0.13، يوزر bob؛ السطر الفاضي من echo)
+$ printf 'secret\n' | bash -c 'read -rsp "API key: " K; echo; echo "got $__{#K} chars"'
+
 got 6 chars
 ~~~
 
@@ -2551,13 +2657,18 @@ got 6 chars
 
 ٢٤ بايت عشوائي، مكتوبين بـ base64 (حروف وأرقام و [[+]] و [[/]] و [[=]]) فبيطلعوا ٣٢ حرف:
 
-~~~text الناتج
-h2xALB7ZCm4ApnnB/NN/YJlfzy2JoE4r
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، OpenSSL 3.0.13، يوزر bob)
+$ openssl rand -base64 24
+m3SOqkf8wYtUjAKIRepI2woCYJ+QmO01
+$ echo 'a/b+c=d=' | tr -d '/+='
+abcd
+$ p=$(openssl rand -base64 24 | tr -d '/+='); echo "$__{#p} $p"
+32 BemSZ2nqMuJruf6B4FAI2WdF0PSlLWZa
 ~~~
 
 ### [[| tr -d '/+=']]
 
-[[tr -d]] (translate, delete) بيمسح أي حرف من دول. [[echo 'a/b+c=d=' | tr -d '/+=']] طبع [[abcd]]. فالباسورد بيبقى حروف وأرقام بس (طوله طلع 30 في تجربة)، ومش هيبوّظ URL زي [[postgres://user:PASS@host]].
+[[tr -d]] (translate, delete) بيمسح أي حرف من دول. [[echo 'a/b+c=d=' | tr -d '/+=']] طبع [[abcd]]. فالباسورد بيبقى حروف وأرقام بس (طوله ٣٢ أو أقل، حسب كام حرف من دول اتشال؛ في التجربة دي مفيش ولا واحد فطلع 32)، ومش هيبوّظ URL زي [[postgres://user:PASS@host]].
 
 ---
 
@@ -2576,10 +2687,14 @@ EOF
 
 الصلاحيات اللي **بتتشال** من أي ملف جديد. الافتراضي [[0022]]: يشيل الكتابة من الجروب والباقيين، فالملف بيطلع 644. [[077]] بتشيل كل حاجة منهم:
 
-~~~text الناتج
--rw------- 1 ali ali    0 Oct  6 09:08 /tmp/u1     (جوه umask 077)
-drwx------ 2 ali ali 4096 Oct  6 09:08 /tmp/u1d    (فولدر جوه umask 077)
--rw-r--r-- 1 ali ali    0 Oct  6 09:08 /tmp/u2     (بعد القوسين)
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، OpenSSL 3.0.13، يوزر bob)
+$ ( umask 077; touch /tmp/bob-u1; mkdir /tmp/bob-u1d; umask ); touch /tmp/bob-u2; umask
+ls -ld /tmp/bob-u1 /tmp/bob-u1d /tmp/bob-u2
+0077
+0022
+-rw------- 1 bob bob    0 Dec 24 03:36 /tmp/bob-u1
+drwx------ 2 bob bob 4096 Dec 24 03:36 /tmp/bob-u1d
+-rw-r--r-- 1 bob bob    0 Dec 24 03:36 /tmp/bob-u2
 ~~~
 
 ### الأقواس [[( )]]
@@ -2594,20 +2709,26 @@ drwx------ 2 ali ali 4096 Oct  6 09:08 /tmp/u1d    (فولدر جوه umask 077)
 
 ## ٦. التشغيل
 
-~~~text أول مرة
--rw------- 1 ali ali 79 Oct  6 09:08 .env
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، OpenSSL 3.0.13، يوزر bob؛ أول مرة، من /tmp، والسطر الفاضي من echo بعد read -s)
+$ cd /tmp; printf 'example.com\nsk-123\n' | bash ~/lab/l6/setup-env.sh; echo "exit=$?"
+
+-rw------- 1 bob bob 79 Dec 24 03:36 .env
 exit=0
 ~~~
 
-~~~text cat .env
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، OpenSSL 3.0.13، يوزر bob)
+$ cat ~/lab/l6/.env; sha1sum ~/lab/l6/.env
 DOMAIN=example.com
 API_KEY=sk-123
-DB_PASSWORD=XmcEKeI3qeuTXQrcG9ukktjf1tWxElro
+DB_PASSWORD=3EDiYsQC8JxWw96yjbl1ay8hagFn0LDw
+f9d77ab6d34bca582e434cb9336624c924a2d533  /home/bob/lab/l6/.env
 ~~~
 
-~~~text تاني مرة
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، OpenSSL 3.0.13، يوزر bob؛ تاني مرة بإجابات تانية)
+$ printf 'other.com\nsk-999\n' | bash ~/lab/l6/setup-env.sh; echo "exit=$?"; sha1sum ~/lab/l6/.env
 .env already exists, not touching it
 exit=0
+f9d77ab6d34bca582e434cb9336624c924a2d533  /home/bob/lab/l6/.env
 ~~~
 
 و [[sha1sum .env]] (بصمة للملف) طلعت نفس الرقم قبل التشغيلة التانية وبعدها: الملف متلمسش.
@@ -2800,7 +2921,7 @@ exit=1
           },
           teach: R`## الفكرة
 
-سكربت فحص: كل سطر بيسأل سؤال عن السيرفر ويطبع [[ok]] أو [[FAIL]]، وفي الآخر ملخص و exit code. اتجرب في container أوبونتو 24.04 كيوزر عادي عنده sudo، ومرة كـ root (Docker مش متسطب جوه الـ container، فالفحص ده طلع FAIL فعلًا).
+سكربت فحص: كل سطر بيسأل سؤال عن السيرفر ويطبع [[ok]] أو [[FAIL]]، وفي الآخر ملخص و exit code. اتجرب في container أوبونتو 24.04 كيوزر عادي عنده sudo، ومرة كـ root (و Docker متسطّب جوه الـ container ده، فالفحص بتاعه طلع ok).
 
 ---
 
@@ -2829,9 +2950,10 @@ bad() { echo -e "  \033[31mFAIL\033[0m $*"; FAIL=$((FAIL+1)); }
 
 لما بعتنا الناتج لـ [[cat -v]] (بيوري الحروف المخفية) شفنا الأكواد نفسها:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali عنده sudo، و Docker متسطّب جوه الـ container؛ نفس الفانكشنز من غير العدّادات)
+$ bash -c 'ok() { echo -e "  \033[32mok\033[0m   $*"; }; bad() { echo -e "  \033[31mFAIL\033[0m $*"; }; ok "$(nproc) cores"; bad "need 2+ cores"' | cat -v
   ^[[32mok^[[0m   16 cores
-  ^[[31mFAIL^[[0m docker missing
+  ^[[31mFAIL^[[0m need 2+ cores
 ~~~
 
 و [[^[]] هو حرف Escape، والترمنال بيفهم اللي بعده لون ومبيطبعوش.
@@ -2840,7 +2962,15 @@ bad() { echo -e "  \033[31mFAIL\033[0m $*"; FAIL=$((FAIL+1)); }
 
 ## ٣. [[if [ "$EUID" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi]]
 
-[[$EUID]] رقم اليوزر اللي بيشغّل (Effective User ID)، و root رقمه 0. اليوزر في التجربة طلع [[EUID=1001]]، فـ [[SUDO="sudo"]]. وبعدين [[$SUDO ss ...]] بيبقى [[sudo ss ...]] للعادي و [[ss ...]] لـ root.
+[[$EUID]] رقم اليوزر اللي بيشغّل (Effective User ID)، و root رقمه 0. اليوزر في التجربة:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali عنده sudo، و Docker متسطّب جوه الـ container)
+$ echo "EUID=$EUID"; sudo bash -c 'echo "EUID=$EUID"'
+EUID=1001
+EUID=0
+~~~
+
+العادي [[EUID=1001]] فـ [[SUDO="sudo"]]، وتحت sudo بقى 0. وبعدين [[$SUDO ss ...]] بيبقى [[sudo ss ...]] للعادي و [[ss ...]] لـ root.
 
 ---
 
@@ -2862,20 +2992,23 @@ FREE_GB=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
 
 خطوة خطوة، كل واحدة شغّلناها لوحدها:
 
-~~~text df -BG --output=avail /
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali عنده sudo، و Docker متسطّب جوه الـ container)
+$ df -BG --output=avail /
 Avail
  942G
 ~~~
 
 [[-BG]] الأرقام بالجيجا، و [[--output=avail]] عمود المساحة الفاضية بس، و [[/]] الديسك اللي عليه النظام.
 
-~~~text | tail -1
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali عنده sudo، و Docker متسطّب جوه الـ container)
+$ df -BG --output=avail / | tail -1
  942G
 ~~~
 
 آخر سطر بس (من غير العنوان).
 
-~~~text | tr -dc '0-9'
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali عنده sudo، و Docker متسطّب جوه الـ container)
+$ df -BG --output=avail / | tail -1 | tr -dc '0-9'; echo
 942
 ~~~
 
@@ -2885,16 +3018,18 @@ Avail
 
 ## ٦. Docker و البورت 5432
 
-[[command -v docker >/dev/null]] (درس «grep -q || echo >>»): هنا طلع [[FAIL docker missing]].
+[[command -v docker >/dev/null]] (درس «grep -q || echo >>»): هنا طلع [[ok docker installed]]، ولو مش متسطّب الـ [[||]] بيشغّل [[bad "docker missing"]].
 
 ~~~bash
 $SUDO ss -ltnp | grep -qE '0\.0\.0\.0:5432|\[::\]:5432' && bad "..." || ok "..."
 ~~~
 
-[[ss]] (socket statistics) بيعرض البورتات: [[-l]] اللي سامعة بس، [[-t]] TCP، [[-n]] أرقام مش أسامي، [[-p]] البرنامج (محتاج root). و grep بيدوّر على 5432 (بورت PostgreSQL) سامع على [[0.0.0.0]] أو [[[::]]] يعني كل الشبكات. والـ [[\.]] نقطة حرفية، و [[|]] جوه [[-E]] يعني «أو». وهنا الترتيب معكوس: لو لقاه يبقى **bad**. شغّلنا سيرفر تجربة على 5432:
+[[ss]] (socket statistics) بيعرض البورتات: [[-l]] اللي سامعة بس، [[-t]] TCP، [[-n]] أرقام مش أسامي، [[-p]] البرنامج (محتاج root). و grep بيدوّر على 5432 (بورت PostgreSQL) سامع على [[0.0.0.0]] أو [[[::]]] يعني كل الشبكات. والـ [[\.]] نقطة حرفية، و [[|]] جوه [[-E]] يعني «أو». وهنا الترتيب معكوس: لو لقاه يبقى **bad**. شغّلنا سيرفر تجربة ([[python3 -m http.server 5432 --bind 0.0.0.0]]):
 
-~~~text الناتج
-LISTEN 0      5            0.0.0.0:5432      0.0.0.0:*
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali عنده sudo، و Docker متسطّب جوه الـ container؛ tr -s بيضم المسافات الكتير اللي ss بيحطها)
+$ sudo ss -ltnp | grep 5432 | tr -s " "
+LISTEN 0 5 0.0.0.0:5432 0.0.0.0:* users:(("python3",pid=205441,fd=3)) 
+$ bash preflight.sh | sed "s/\x1b\[[0-9;]*m//g" | grep postgres
   FAIL postgres open to the internet
 ~~~
 
@@ -2921,19 +3056,30 @@ echo "passed $PASS, failed $FAIL"
 
 آخر سطر مجرد شرط، والسكربت بيخرج بالـ exit code بتاعه:
 
-~~~text الناتج (اليوزر العادي، .env كامل)
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali عنده sudo، و Docker متسطّب جوه الـ container؛ .env كامل، و sed بيشيل أكواد الألوان عشان تتقري هنا)
+$ bash preflight.sh | sed "s/\x1b\[[0-9;]*m//g"; echo "exit=$__{PIPESTATUS[0]}"
   ok   16 cores
   ok   942 GB free
-  FAIL docker missing
+  ok   docker installed
   ok   postgres private
   ok   .env exists
   ok   DOMAIN set
   ok   POSTGRES_PASSWORD set
-passed 6, failed 1
-exit=1
+passed 7, failed 0
+exit=0
 ~~~
 
-وبعد ما فضّينا [[DOMAIN=]]: [[FAIL DOMAIN empty]] و [[passed 5, failed 2]]. وكـ root نفس النتيجة من غير sudo.
+وبعد ما فضّينا [[DOMAIN=]]، وكـ root (آخر أمر) نفس النتيجة من غير sudo:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali عنده sudo، و Docker متسطّب جوه الـ container)
+$ sed -i 's/^DOMAIN=.*/DOMAIN=/' .env; bash preflight.sh | sed "s/\x1b\[[0-9;]*m//g" | tail -3; echo "exit=$__{PIPESTATUS[0]}"
+  FAIL DOMAIN empty
+  ok   POSTGRES_PASSWORD set
+passed 6, failed 1
+exit=1
+$ sudo bash preflight.sh | tail -1
+passed 6, failed 1
+~~~
 
 ---
 
@@ -3109,8 +3255,9 @@ exit=1
 
 [[$1]] أول argument. و [[$__{1:?رسالة}]] معناها: لو [[$1]] فاضي أو مش موجود، اطبع الرسالة واقف السكربت. من غير argument:
 
-~~~text الناتج
-/home/ali/bin/backup.sh: line 4: 1: Usage: backup.sh <folder>
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU tar، يوزر bob، والسكربت في ~/bin/backup.sh)
+$ bash ~/bin/backup.sh; echo "exit=$?"
+/home/bob/bin/backup.sh: line 4: 1: Usage: backup.sh <folder>
 exit=1
 ~~~
 
@@ -3126,13 +3273,14 @@ exit=1
 
 حتتين بيتنفذوا ويتلزقوا:
 
-~~~text الناتج
-basename /home/ali/lab/app    →   app
-basename ~/lab/app/           →   app
-date +%F_%H-%M                →   2026-10-06_09-08
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU tar، يوزر bob، والسكربت في ~/bin/backup.sh)
+$ basename /home/bob/lab/app; basename ~/lab/app/; date +%F_%H-%M
+app
+app
+2026-12-24_03-38
 ~~~
 
-[[basename]] آخر حتة في المسار (حتى لو فيه [[/]] في الآخر). و [[%H]] الساعة و [[%M]] الدقيقة. فالاسم: [[app-2026-10-06_09-08.tar.gz]].
+[[basename]] آخر حتة في المسار (حتى لو فيه [[/]] في الآخر). و [[%H]] الساعة و [[%M]] الدقيقة. فالاسم: [[app-2026-12-24_03-38.tar.gz]].
 
 ---
 
@@ -3143,26 +3291,29 @@ date +%F_%H-%M                →   2026-10-06_09-08
 | [[-c]] | create: اعمل أرشيف جديد |
 | [[-z]] | اضغطه بـ gzip (عشان كده [[.gz]]) |
 | [[-f ملف]] | file: اسم الأرشيف |
-| [[-C /home/ali/lab]] | ادخل الفولدر ده الأول |
+| [[-C /home/bob/lab]] | ادخل الفولدر ده الأول |
 | [[app]] | وضيف ده من جواه |
 
-و [[dirname /home/ali/lab/app]] = [[/home/ali/lab]]. الفرق بـ [[tar -tzf]] ([[-t]] اعرض اللي جوه):
+و [[dirname /home/bob/lab/app]] = [[/home/bob/lab]]. الفرق بـ [[tar -tzf]] ([[-t]] اعرض اللي جوه):
 
-~~~text مع -C
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU tar، يوزر bob، والسكربت في ~/bin/backup.sh؛ مع -C)
+$ tar -czf c.tgz -C ~/lab app; tar -tzf c.tgz
 app/
 app/src/
 app/src/index.js
 app/README.md
 ~~~
 
-~~~text من غير -C (tar -czf x.tgz ~/lab/app)
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU tar، يوزر bob، والسكربت في ~/bin/backup.sh؛ من غير -C)
+$ tar -czf x.tgz ~/lab/app; tar -tzf x.tgz
 tar: Removing leading $__bt/' from member names
-home/ali/lab/app/
-home/ali/lab/app/src/
-...
+home/bob/lab/app/
+home/bob/lab/app/src/
+home/bob/lab/app/src/index.js
+home/bob/lab/app/README.md
 ~~~
 
-من غير [[-C]] لما تفك هيتعمل [[home/ali/lab/app]] كله.
+من غير [[-C]] لما تفك هيتعمل [[home/bob/lab/app]] كله.
 
 ---
 
@@ -3170,8 +3321,12 @@ home/ali/lab/app/src/
 
 [[find]] بيدوّر في [[$DEST]] على الملفات اللي اسمها بينتهي [[.tar.gz]]، و [[-mtime +7]] آخر تعديل من **أكتر** من ٧ أيام كاملة، و [[-delete]] امسح. جرّبنا بملفات بتواريخ مزيفة ([[touch -d "8 days ago"]]):
 
-~~~text find ... -mtime +7 -print
-/home/ali/backups/old-1.tar.gz
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU tar، يوزر bob، والسكربت في ~/bin/backup.sh؛ التواريخ متزيّفة بـ touch -d)
+$ ls ~/backups; find ~/backups -name "*.tar.gz" -mtime +7 -print
+old-1.tar.gz
+seven.tar.gz
+three.tar.gz
+/home/bob/backups/old-1.tar.gz
 ~~~
 
 [[seven.tar.gz]] (٧ أيام بالظبط) و [[three.tar.gz]] متمسكوش. وبعد ما شغّلنا السكربت، [[ls ~/backups]] مبقاش فيه [[old-1.tar.gz]].
@@ -3180,17 +3335,35 @@ home/ali/lab/app/src/
 
 ## ٦. التشغيل و shellcheck
 
-~~~text الناتج
-Saved /home/ali/backups/app-2026-10-06_09-08.tar.gz
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU tar، يوزر bob، والسكربت في ~/bin/backup.sh)
+$ bash ~/bin/backup.sh ~/lab/app; echo "exit=$?"; ls ~/backups
+Saved /home/bob/backups/app-2026-12-24_03-38.tar.gz
 exit=0
+app-2026-12-24_03-38.tar.gz
+seven.tar.gz
+three.tar.gz
 ~~~
 
 [[shellcheck]] أداة بتقرا السكربت وتدوّر على غلطات ([[sudo apt install shellcheck]]). على السكربت ده مطبعتش حاجة و exit 0. وعلى سكربت فيه [[tar -czf out.tgz $SRC]] من غير علامات تنصيص:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU tar، يوزر bob، والسكربت في ~/bin/backup.sh، و ShellCheck 0.9.0)
+$ shellcheck ~/bin/backup.sh; echo "exit=$?"
+exit=0
+$ cat /tmp/bad.sh; shellcheck /tmp/bad.sh; echo "exit=$?"
+#!/usr/bin/env bash
+SRC=$1
+tar -czf out.tgz $SRC
+
 In /tmp/bad.sh line 3:
 tar -czf out.tgz $SRC
                  ^--^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean: 
+tar -czf out.tgz "$SRC"
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2086 -- Double quote to prevent globbing ...
+exit=1
 ~~~
 
 ---
@@ -3420,8 +3593,9 @@ LOG="$HOME/deploy.log"
 
 فانكشن بتطبع الرسالة وقبلها الوقت: [[%F]] التاريخ و [[%T]] الساعة كاملة. و [[tee -a]] بيطبعها على الشاشة **و** يضيفها في آخر [[deploy.log]]. فـ [[log "Deploying main"]]:
 
-~~~text الناتج
-[2026-10-06 09:08:58] Deploying main
+~~~text اتشغّل فعلًا (ubuntu:24.04، git 2.43، يوزر ali، و docker وهمي بيطبع الأمر، والسيرفر python3 -m http.server على 3000)
+$ LOG=/tmp/demo.log; log() { echo "[$(date '+%F %T')] $*" | tee -a "$LOG"; }; log "Deploying main"
+[2026-12-24 03:39:11] Deploying main
 ~~~
 
 ---
@@ -3449,26 +3623,62 @@ git pull --ff-only origin "$BRANCH"
 
 **fast-forward** يعني الكود اللي على السيرفر هو نفسه اللي على GitHub بس متأخر، فـ git بيقدّمه لقدام من غير merge. في أول تجربة:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، git 2.43، يوزر ali، و docker وهمي بيطبع الأمر، والسيرفر python3 -m http.server على 3000؛ /var/www/myapp متأخر commit واحد عن الـ origin)
+$ command -v docker; bash deploy.sh; echo "exit=$?"
+/home/ali/lab/d8/fakebin/docker
+[2026-12-24 03:39:11] Deploying main
+From /home/ali/lab/d8/origin
+   c206aca..8166d2c  main       -> origin/main
+Already on 'main'
 Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.
-Updating 7b8ff12..b996566
+  (use "git pull" to update your local branch)
+From /home/ali/lab/d8/origin
+ * branch            main       -> FETCH_HEAD
+Updating c206aca..8166d2c
 Fast-forward
  app.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[fake docker] compose up -d --build
+[2026-12-24 03:39:16] Deploy OK
+exit=0
 ~~~
 
 ولو حد عمل commit على السيرفر نفسه، الاتنين «diverged»، و [[--ff-only]] بيرفض بدل ما يعمل merge:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، git 2.43، يوزر ali، و docker وهمي بيطبع الأمر، والسيرفر python3 -m http.server على 3000؛ commit على السيرفر و commit تاني على الـ origin)
+$ git -C /var/www/myapp log --oneline -1; bash deploy.sh; echo "exit=$?"
+5d39a9f hotfix on server
+[2026-12-24 03:39:28] Deploying main
+From /home/ali/lab/d8/origin
+   8166d2c..ec610b8  main       -> origin/main
+Already on 'main'
+Your branch and 'origin/main' have diverged,
+and have 1 and 1 different commits each, respectively.
+  (use "git pull" if you want to integrate the remote branch with yours)
+From /home/ali/lab/d8/origin
+ * branch            main       -> FETCH_HEAD
+hint: Diverging branches can't be fast-forwarded, you need to either:
+hint: 
+hint: 	git merge --no-ff
+hint: 
+hint: or:
+hint: 
+hint: 	git rebase
+hint: 
+hint: Disable this message with "git config advice.diverging false"
 fatal: Not possible to fast-forward, aborting.
-[2026-10-06 09:09:09] Deploy FAILED at line 15
+[2026-12-24 03:39:28] Deploy FAILED at line 15
 exit=128
 ~~~
 
 ولـ branch مش موجودة ([[./deploy.sh nope]]):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، git 2.43، يوزر ali، و docker وهمي بيطبع الأمر، والسيرفر python3 -m http.server على 3000)
+$ bash deploy.sh nope; echo "exit=$?"
+[2026-12-24 03:39:27] Deploying nope
 error: pathspec 'nope' did not match any file(s) known to git
-[2026-10-06 09:09:09] Deploy FAILED at line 14
+[2026-12-24 03:39:27] Deploy FAILED at line 14
+exit=1
 ~~~
 
 ---
@@ -3498,26 +3708,55 @@ fi
 
 [[sleep 5]] استنى ٥ ثواني التطبيق يقوم. و [[curl -fsS]]: [[-f]] يفشل لو 4xx/5xx، و [[-s]] ساكت، و [[-S]] بس اطبع الأخطاء. وجوه [[if]] فشل curl مش بيشغّل الـ ERR trap ولا [[set -e]]، فالسكربت هو اللي بيقرر.
 
-~~~text curl مباشرة
-{"status":"ok"}                                          (/health)
-curl: (22) The requested URL returned error: 404         (/nope)
+~~~text اتشغّل فعلًا (ubuntu:24.04، git 2.43، يوزر ali، و docker وهمي بيطبع الأمر، والسيرفر python3 -m http.server على 3000)
+$ curl -fsS http://127.0.0.1:3000/health; curl -fsS http://127.0.0.1:3000/nope; echo "exit=$?"
+{"status":"ok"}
+curl: (22) The requested URL returned error: 404
+exit=22
 ~~~
 
-~~~text من غير سيرفر شغال
+~~~text اتشغّل فعلًا (ubuntu:24.04، git 2.43، يوزر ali، و docker وهمي بيطبع الأمر، والسيرفر python3 -m http.server على 3000؛ وقّفنا السيرفر)
+$ bash deploy.sh; echo "exit=$?"
+[2026-12-24 03:39:22] Deploying main
+Already on 'main'
+Your branch is up to date with 'origin/main'.
+From /home/ali/lab/d8/origin
+ * branch            main       -> FETCH_HEAD
+Already up to date.
+[fake docker] compose up -d --build
 curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
-[2026-10-06 09:09:03] Health check failed
+[2026-12-24 03:39:27] Health check failed
 exit=1
 ~~~
 
-~~~text والسيرفر شغال
-[2026-10-06 09:09:04] Deploying main
+~~~text اتشغّل فعلًا (ubuntu:24.04، git 2.43، يوزر ali، و docker وهمي بيطبع الأمر، والسيرفر python3 -m http.server على 3000؛ تاني تشغيلة والسيرفر شغال)
+$ bash deploy.sh; echo "exit=$?"
+[2026-12-24 03:39:16] Deploying main
+Already on 'main'
+Your branch is up to date with 'origin/main'.
+From /home/ali/lab/d8/origin
+ * branch            main       -> FETCH_HEAD
 Already up to date.
 [fake docker] compose up -d --build
-[2026-10-06 09:09:09] Deploy OK
+[2026-12-24 03:39:21] Deploy OK
 exit=0
 ~~~
 
-و [[cat ~/deploy.log]] فيه سطر لكل بداية ونهاية، فبعد أسبوع تعرف كل ديبلوي حصل إمتى.
+و [[cat ~/deploy.log]] فيه سطر لكل بداية ونهاية، فبعد أسبوع تعرف كل ديبلوي حصل إمتى:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، git 2.43، يوزر ali، و docker وهمي بيطبع الأمر، والسيرفر python3 -m http.server على 3000)
+$ cat ~/deploy.log
+[2026-12-24 03:39:11] Deploying main
+[2026-12-24 03:39:16] Deploy OK
+[2026-12-24 03:39:16] Deploying main
+[2026-12-24 03:39:21] Deploy OK
+[2026-12-24 03:39:22] Deploying main
+[2026-12-24 03:39:27] Health check failed
+[2026-12-24 03:39:27] Deploying nope
+[2026-12-24 03:39:27] Deploy FAILED at line 14
+[2026-12-24 03:39:28] Deploying main
+[2026-12-24 03:39:28] Deploy FAILED at line 15
+~~~
 
 ---
 

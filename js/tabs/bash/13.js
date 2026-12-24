@@ -768,11 +768,19 @@ exit
 | [[\$]] | [[$]] ليوزر عادي و [[#]] لـ root |
 | المسافة في الآخر | عشان اللي تكتبه ميلزقش في [[$]] |
 
-~~~text الناتج
-ali@laptop:~/projects/shop$
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 اسمه laptop، كيوزر ali؛ قبل كل أمر prompt ثابت عشان القراية، والـ prompt الجديد هو اللي echo "$__{PS1@P}" بيطبعه)
+ali@laptop:~/projects/shop$ PS1='\u@\h:\w\$ '
+ali@laptop:~/projects/shop$ echo "$__{PS1@P}"
+ali@laptop:~/projects/shop$ 
 ~~~
 
-ونفس السطر كـ root طلّع [[root@laptop:/#]].
+ونفس السطر كـ root طلّع [[#]] بدل [[$]]:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة، كـ root قبل ما ندخل بـ ali)
+root@laptop:/# PS1='\u@\h:\w\$ '
+root@laptop:/# echo "$__{PS1@P}"
+root@laptop:/# 
+~~~
 
 ### ليه single quotes؟
 
@@ -784,8 +792,10 @@ ali@laptop:~/projects/shop$
 
 [[\t]] الساعة HH:MM:SS، و [[\W]] (كابيتال) اسم الفولدر الحالي لوحده من غير المسار. و [[[ ]]] حروف عادية:
 
-~~~text الناتج
-[09:01:07] shop $
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@laptop:~/projects/shop$ PS1='[\t] \W \$ '
+ali@laptop:~/projects/shop$ echo "$__{PS1@P}"
+[05:26:51] shop $ 
 ~~~
 
 الساعة دي وقت ما الـ prompt اتطبع، فتعرف الأمر اللي قبله خلص إمتى.
@@ -814,8 +824,10 @@ PS1='\[\e[1;32m\]\u@\h\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]\$ '
 
 [[cat -v]] بيوري الحروف المخفية، و Escape بيظهر [[^[]]:
 
-~~~text echo "$__{PS1@P}" | cat -v
-^[[1;32mali@laptop^[[0m:^[[1;34m~/projects/shop^[[0m$
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@laptop:~/projects/shop$ PS1='\[\e[1;32m\]\u@\h\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]\$ '
+ali@laptop:~/projects/shop$ echo "$__{PS1@P}" | cat -v
+^[[1;32mali@laptop^[[0m:^[[1;34m~/projects/shop^[[0m$ 
 ~~~
 
 [[\[]] و [[\]]] اختفوا (دول لـ bash بس)، وفضلت الأكواد. على الشاشة: [[ali@laptop]] أخضر والمسار أزرق.
@@ -845,10 +857,26 @@ PS1='\[\e[32m\]\u\[\e[0m\]:\[\e[34m\]\w\[\e[33m\]$(__git_ps1 " (%s)")\[\e[0m\]\$
 | بعد [[git add]] | [[ali:~/projects/shop (main +)$]] |
 | [[cd /tmp]] | [[ali:/tmp$]] |
 
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@laptop:~/projects/shop$ source /usr/lib/git-core/git-sh-prompt
+ali@laptop:~/projects/shop$ GIT_PS1_SHOWDIRTYSTATE=1
+ali@laptop:~/projects/shop$ PS1='\u:\w$(__git_ps1 " (%s)")\$ '
+ali@laptop:~/projects/shop$ echo "$__{PS1@P}"
+ali:~/projects/shop (main)$ 
+ali@laptop:~/projects/shop$ echo "console.log(2)" >> app.js; echo "$__{PS1@P}"
+ali:~/projects/shop (main *)$ 
+ali@laptop:~/projects/shop$ git add app.js; echo "$__{PS1@P}"
+ali:~/projects/shop (main +)$ 
+ali@laptop:~/projects/shop$ cd /tmp; echo "$__{PS1@P}"; cd - >/dev/null
+ali:/tmp$ 
+~~~
+
 وبالألوان:
 
-~~~text echo "$__{PS1@P}" | cat -v
-^[[32mali^[[0m:^[[34m~/projects/shop^[[33m (main +)^[[0m$
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@laptop:~/projects/shop$ PS1='\[\e[32m\]\u\[\e[0m\]:\[\e[34m\]\w\[\e[33m\]$(__git_ps1 " (%s)")\[\e[0m\]\$ '
+ali@laptop:~/projects/shop$ echo "$__{PS1@P}" | cat -v
+^[[32mali^[[0m:^[[34m~/projects/shop^[[33m (main +)^[[0m$ 
 ~~~
 
 [[33]] أصفر للـ branch، و [[0m]] قبل [[$]].
@@ -857,8 +885,12 @@ PS1='\[\e[32m\]\u\[\e[0m\]:\[\e[34m\]\w\[\e[33m\]$(__git_ps1 " (%s)")\[\e[0m\]\$
 
 جربنا نفس الفكرة بـ double quotes: [[PS1="\u:\w$(__git_ps1 " (%s)")\$ "]]، وبعدين [[git switch -c feature]]:
 
-~~~text الناتج
-ali:~/projects/shop (main +)$
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@laptop:~/projects/shop$ PS1="\u:\w$(__git_ps1 " (%s)")\$ "
+ali@laptop:~/projects/shop$ git switch -q -c feature; git branch --show-current
+feature
+ali@laptop:~/projects/shop$ echo "$__{PS1@P}"
+ali:~/projects/shop (main +)$ 
 ~~~
 
 لسه [[main]] مع إننا على [[feature]]. الـ double quotes خلت الشيل ينفّذ [[$( )]] **مرة واحدة** وقت التعريف ويحط الناتج ثابت. الـ single quotes بتسيبه نص، فيتنفذ مع كل prompt.
@@ -873,7 +905,8 @@ ali:~/projects/shop (main +)$
 
 ## أوبونتو بيعمل إيه أصلًا
 
-~~~text grep -n 'PS1=' ~/.bashrc
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@laptop:~/projects/shop$ grep -n 'PS1=' ~/.bashrc
 60:    PS1='$__{debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
 62:    PS1='$__{debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
 69:    PS1="\[\e]0;$__{debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
@@ -1051,19 +1084,31 @@ ERROR db: connection refused
 
 [[--color]] ليه ٣ قيم: [[auto]] لوّن لو الناتج رايح لترمنال، و [[always]] دايمًا، و [[never]] أبدًا. جربنا auto وهو رايح لـ pipe:
 
-~~~text ls --color=auto | cat -v
-app.log
-archive.tar.gz
-link
-run.sh
-src
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04، bash -i كيوزر ali عشان يقرا .bashrc، و TERM=xterm-256color)
+ali@lab:~/lc$ echo "TERM=$TERM"; ls -l
+TERM=xterm-256color
+total 8
+-rw-rw-r-- 1 ali ali    0 Dec 24 05:27 app.log
+-rw-rw-r-- 1 ali ali    0 Dec 24 05:27 archive.tar.gz
+lrwxrwxrwx 1 ali ali    3 Dec 24 05:27 link -> src
+-rwxrwxr-x 1 ali ali   18 Dec 24 05:27 run.sh
+drwxrwxr-x 2 ali ali 4096 Dec 24 05:27 src
+ali@lab:~/lc$ echo "TERM=$TERM"; ls -l
+TERM=xterm-256color
+total 8
+-rw-rw-r-- 1 ali ali    0 Dec 24 05:27 app.log
+-rw-rw-r-- 1 ali ali    0 Dec 24 05:27 archive.tar.gz
+lrwxrwxrwx 1 ali ali    3 Dec 24 05:27 link -> src
+-rwxrwxr-x 1 ali ali   18 Dec 24 05:27 run.sh
+drwxrwxr-x 2 ali ali 4096 Dec 24 05:27 src
 ~~~
 
 من غير أكواد: [[auto]] شاف إن الناتج رايح لبرنامج تاني مش لعينك، فمطبعهاش.
 
 ## ٢. [[ls --color=always | less -R]]
 
-~~~text ls --color=always | cat -v
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/lc$ ls --color=always | cat -v
 app.log
 ^[[0m^[[01;31marchive.tar.gz^[[0m
 ^[[01;36mlink^[[0m
@@ -1087,7 +1132,8 @@ app.log
 
 ## ٣. [[type ls grep]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/lc$ type ls grep
 ls is aliased to $__btls --color=auto'
 grep is aliased to $__btgrep --color=auto'
 ~~~
@@ -1100,10 +1146,13 @@ grep is aliased to $__btgrep --color=auto'
 
 [[dircolors -p]] (print) بيطبع القاعدة الافتراضية: 236 سطر. و grep بيسيب ٣: [[-E]] regex، و [[^]] أول السطر، و [[(DIR|LINK|EXEC)]] واحدة من التلاتة، والمسافة بعدها عشان [[DIR]] متطابقش [[DIRS]] مثلًا:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/lc$ dircolors -p | grep -E '^(DIR|LINK|EXEC) '
 DIR 01;34 # directory
 LINK 01;36 # symbolic link. (If you set this to 'target' instead of a
 EXEC 01;32
+ali@lab:~/lc$ dircolors -p | wc -l
+236
 ~~~
 
 نفس الأكواد اللي شفناها فوق.
@@ -1114,7 +1163,8 @@ EXEC 01;32
 
 [[LS_COLORS]] نفسه سطر واحد طويل. [[tr ':' '\n']] (translate) بيبدّل كل [[:]] بسطر جديد:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/lc$ echo "$LS_COLORS" | tr ':' '\n' | head -5
 rs=0
 di=01;34
 ln=01;36
@@ -1124,9 +1174,15 @@ pi=40;33
 
 نفس القاعدة بأسامي قصيرة: [[di]] directory، و [[ln]] link، و [[pi]] pipe ([[40;33]] أصفر على خلفية سودا). ومين عمله؟ [[.bashrc]] بيشغّل [[eval "$(dircolors -b)"]]:
 
-~~~text dircolors -b (أوله)
-LS_COLORS='rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:...
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ cut -c1-60 قص السطر الطويل)
+ali@lab:~/lc$ grep -n dircolors ~/.bashrc | head -3
+76:if [ -x /usr/bin/dircolors ]; then
+77:    test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
+ali@lab:~/lc$ dircolors -b | cut -c1-60
+LS_COLORS='rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do
 export LS_COLORS
+ali@lab:~/lc$ env -u TERM dircolors -b | head -1
+LS_COLORS='';
 ~~~
 
 [[-b]] (bourne shell) بيطبع أوامر bash جاهزة، و [[eval]] بينفّذها.
@@ -1141,7 +1197,9 @@ export LS_COLORS
 
 (بـ always عشان cat -v):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/lc$ LS_COLORS="$LS_COLORS:di=1;33:*.log=90"
+ali@lab:~/lc$ ls --color=always | cat -v
 ^[[0m^[[90mapp.log^[[0m
 ^[[01;31marchive.tar.gz^[[0m
 ^[[01;36mlink^[[0m
@@ -1157,26 +1215,37 @@ export LS_COLORS
 
 [[GREP_COLORS='mt=01;32']] قبل grep في نفس السطر = متغير للأمر ده بس (درس export). و [[mt]] (matched text) لون الكلمة اللي لقاها:
 
-~~~text الافتراضي، ومع GREP_COLORS
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ always بدل auto عشان الناتج رايح لـ cat -v)
+ali@lab:~/lc$ echo "error: disk full" | grep --color=always error | cat -v
 ^[[01;31m^[[Kerror^[[m^[[K: disk full
+ali@lab:~/lc$ echo "error: disk full" | GREP_COLORS='mt=01;32' grep --color=always error | cat -v
 ^[[01;32m^[[Kerror^[[m^[[K: disk full
 ~~~
 
 [[31]] أحمر بقى [[32]] أخضر. ([[[K]] بعد Escape كود «امسح لآخر السطر»، grep بيحطه عشان الخلفية متبوظش.) والمتغير القديم:
 
-~~~text GREP_COLOR='01;32' grep ...
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/lc$ echo "error: disk full" | GREP_COLOR='01;32' grep --color=always error | cat -v
 grep: warning: GREP_COLOR='01;32' is deprecated; use GREP_COLORS='mt=01;32'
+^[[01;32m^[[Kerror^[[m^[[K: disk full
+ali@lab:~/lc$ grep --version | head -1
+grep (GNU grep) 3.11
 ~~~
 
-ده grep 3.11.
+ده grep 3.11 (آخر سطر). لسه بيشتغل (الكلمة طلعت خضرا)، بس بالتحذير ده، فاستخدم [[GREP_COLORS]].
 
 ---
 
 ### الأخضر مش عشان [[.sh]]
 
-بعد [[chmod -x run.sh]]، [[ls --color=always run.sh | cat -v]] طبع [[run.sh]] من غير أي كود. اللون جاي من صلاحية التشغيل.
+بعد [[chmod -x run.sh]]، [[ls --color=always run.sh | cat -v]] طبع [[run.sh]] من غير أي كود. اللون جاي من صلاحية التشغيل:
 
-> على الماك: [[ls -G]] و [[CLICOLOR=1]] ومتغير اسمه [[LSCOLORS]] بشكل تاني، ومفيش dircolors (من الـ docs). وعلى ويندوز PowerShell 7.2+ بيلوّن [[Get-ChildItem]] لوحده، والألوان في [[$PSStyle.FileInfo]] (جربناها في PowerShell 7.6: لون الفولدرات [[ESC[44;1m]]).
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/lc$ chmod -x run.sh; ls --color=always run.sh | cat -v
+run.sh
+~~~
+
+> على الماك: [[ls -G]] و [[CLICOLOR=1]] ومتغير اسمه [[LSCOLORS]] بشكل تاني، ومفيش dircolors (من الـ docs). وعلى ويندوز PowerShell 7.2+ بيلوّن [[Get-ChildItem]] لوحده، والألوان في [[$PSStyle.FileInfo]] (جربناها في PowerShell 7.7.1: [[$PSStyle.FileInfo.Directory]] طلع [[ESC[44;1m]]).
 
 ## الخلاصة
 
@@ -1312,7 +1381,7 @@ starship برنامج واحد مكتوب بـ Rust، بيبص في الفولد
           },
           teach: R`## starship برنامج بيرسم الـ prompt، و bash بينادي عليه قبل كل سطر
 
-اتشغّل على أوبونتو 24.04 جوه Docker كيوزر [[ali]] (عنده sudo)، وطلعت نسخة starship 1.26.0. ولأن الـ prompt بيظهر على الشاشة، طبعناه بـ [[starship prompt]] (نفس الأمر اللي bash بينادي عليه) وشلنا أكواد الألوان.
+اتشغّل على أوبونتو 24.04 جوه Docker كيوزر [[ali]] (عنده sudo)، وطلعت نسخة starship 1.28.1. ولأن الـ prompt بيظهر على الشاشة، طبعناه بـ [[starship prompt]] (نفس الأمر اللي bash بينادي عليه) وشلنا أكواد الألوان.
 
 ---
 
@@ -1325,27 +1394,45 @@ starship برنامج واحد مكتوب بـ Rust، بيبص في الفولد
 
 السكربت بيعرف نظامك ويسألك قبل ما يكتب حاجة:
 
-~~~text الناتج (مختصر)
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 كيوزر ali عنده sudo؛ السكربت اشتغل جوه script عشان يلاقي ترمنال يسأل فيه، وجاوبنا y. مختصر: بعدها بيطبع سطر التشغيل لكل شيل)
+ali@lab:~$ curl -sS https://starship.rs/install.sh | sh
+
   Configuration
 > Bin directory: /usr/local/bin
 > Platform:      unknown-linux-musl
 > Arch:          x86_64
 
 > Tarball URL: https://github.com/starship/starship/releases/latest/download/starship-x86_64-unknown-linux-musl.tar.gz
-? Install Starship latest to /usr/local/bin? [y/N]
+? Install Starship latest to /usr/local/bin? [y/N] ! Escalated permissions are required to install to /usr/local/bin
+> Installing Starship as root, please wait…
+✓ Starship latest installed
+
+> Please follow the steps for your shell to complete the installation:
 ~~~
 
-[[y]] وبيطلب sudo لأن [[/usr/local/bin]] ملك root. (من غير ترمنال يرد، زي سكربت، هيقول [[please re-run with the '--yes' option]]: [[sh -s -- -y]] بيجاوب yes لوحده.)
+[[y]] وبيستخدم sudo لأن [[/usr/local/bin]] ملك root (اليوزر هنا عنده sudo من غير باسورد، فمسألش). ومن غير ترمنال يرد، زي سكربت:
+
+~~~text اتشغّل فعلًا: تشغيلة تانية (container جديد كـ root، من غير ترمنال)
+root@lab:~# curl -sS https://starship.rs/install.sh | sh; echo "exit=$?"
+...
+? Install Starship latest to /usr/local/bin? [y/N] sh: 275: cannot open /dev/tty: No such device or address
+x Error reading from prompt (please re-run with the '--yes' option)
+exit=1
+~~~
+
+[[sh -s -- -y]] بيجاوب yes لوحده.
 
 ---
 
 ## ٢. [[starship --version]]
 
-~~~text الناتج
-starship 1.26.0
-branch:main
-commit_hash:fca92d8
-build_time:2026-06-28 17:04:57 +00:00
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ starship --version
+starship 1.28.1
+tag:v1.28.1
+commit_hash:0403b33
+build_time:2026-12-19 17:30:44 +00:00
+build_env:rustc 1.100.1 (20ddd0171 2026-11-25),
 ~~~
 
 أول سطر هو اللي يهمك.
@@ -1356,7 +1443,9 @@ build_time:2026-06-28 17:04:57 +00:00
 
 الـ single quotes بره بتخلي السطر يتكتب **زي ما هو** في الملف من غير ما الشيل ينفّذ [[$( )]] دلوقتي:
 
-~~~text tail -1 ~/.bashrc
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ echo 'eval "$(starship init bash)"' >> ~/.bashrc
+ali@lab:~$ tail -1 ~/.bashrc
 eval "$(starship init bash)"
 ~~~
 
@@ -1364,7 +1453,8 @@ eval "$(starship init bash)"
 
 1. [[starship init bash]] بيطبع كود bash. جربناه لوحده:
 
-~~~text starship init bash
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ starship init bash; echo
 eval -- "$(/usr/local/bin/starship init bash --print-full-init)"
 ~~~
 
@@ -1378,10 +1468,14 @@ eval -- "$(/usr/local/bin/starship init bash --print-full-init)"
 
 جوه فولدر [[shop]] فيه git على branch [[feature/login]] و [[package.json]] نسخته 1.2.0، الشكل الافتراضي طلّع:
 
-~~~text الناتج (من غير ألوان)
+~~~text اتشغّل فعلًا (نفس التشغيلة: فولدر shop فيه git على feature/login و package.json لسه من غير add)
+ali@lab:~/star-lab/shop$ node --version; git status --short
+v18.19.1
+?? package.json
+ali@lab:~/star-lab/shop$ starship prompt | sed -E 's/\x1b\[[0-9;]*m//g'; echo
 
-shop on  feature/login [?] is 📦 v1.2.0 via  v18.19.1
-⬢ [Docker] ❯
+shop on  feature/login [?] is 📦 v1.2.0 via  v18.19.1 
+⬢ [Docker] ❯ 
 ~~~
 
 | الحتة | منين |
@@ -1397,8 +1491,11 @@ shop on  feature/login [?] is 📦 v1.2.0 via  v18.19.1
 
 وبعد أمر خد 3 ثواني وفشل (starship بياخدهم من bash: [[--status=1 --cmd-duration=3000]]):
 
-~~~text الناتج
-shop on  feature/login [?] is 📦 v1.2.0 via  v18.19.1 took 3s
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/star-lab/shop$ starship prompt --status=1 --cmd-duration=3000 | sed -E 's/\x1b\[[0-9;]*m//g'; echo
+
+shop on  feature/login [?] is 📦 v1.2.0 via  v18.19.1 took 3s 
+⬢ [Docker] ❯ 
 ~~~
 
 زوّد [[took 3s]]، و [[❯]] بقى أحمر.
@@ -1407,7 +1504,8 @@ shop on  feature/login [?] is 📦 v1.2.0 via  v18.19.1 took 3s
 
 ## ٥. [[starship preset --list]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/star-lab/shop$ starship preset --list
 bracketed-segments
 catppuccin-powerline
 gruvbox-rainbow
@@ -1430,15 +1528,21 @@ tokyo-night
 
 السطر الجاي بيكتب ملف جوه [[~/.config]]. جربناه من غير الفولدر:
 
-~~~text الناتج
-Error writing preset to "/home/ali/.config/starship.toml": Error creating temporary file: No such file or directory (os error 2)
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/star-lab/shop$ ls -d ~/.config
+ls: cannot access '/home/ali/.config': No such file or directory
+ali@lab:~/star-lab/shop$ starship preset plain-text-symbols -o ~/.config/starship.toml
+Error writing preset to "/home/ali/.config/starship.toml": Error creating temporary file: No such file or directory (os error 2) at path "/home/ali/.config/.tmpdSzsq0"
 ~~~
 
 ## ٧. [[starship preset plain-text-symbols -o ~/.config/starship.toml]]
 
 [[-o]] (output) اكتب الـ preset في الملف ده:
 
-~~~text head -5 ~/.config/starship.toml
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/star-lab/shop$ mkdir -p ~/.config
+ali@lab:~/star-lab/shop$ starship preset plain-text-symbols -o ~/.config/starship.toml
+ali@lab:~/star-lab/shop$ head -5 ~/.config/starship.toml
 "$schema" = 'https://starship.rs/config-schema.json'
 
 continuation_prompt = "[.](bright-black) "
@@ -1448,16 +1552,19 @@ continuation_prompt = "[.](bright-black) "
 
 صيغة TOML: [[[character]]] اسم module، وتحته [[مفتاح = قيمة]]. والـ prompt بقى بكلام بدل أيقونات:
 
-~~~text الناتج
-shop on git feature/login [?] is pkg v1.2.0 via nodejs v18.19.1
-container  [Docker] >
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/star-lab/shop$ starship prompt | sed -E 's/\x1b\[[0-9;]*m//g'; echo
+
+shop on git feature/login [?] is pkg v1.2.0 via nodejs v18.19.1 
+container  [Docker] > 
 ~~~
 
 ---
 
 ## ملف الإعدادات بتاعك (الحل)
 
-~~~text ~/.config/starship.toml
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/star-lab/shop$ cat ~/.config/starship.toml
 add_newline = false
 
 [directory]
@@ -1470,9 +1577,13 @@ symbol = "git "
 disabled = true
 ~~~
 
-~~~text الناتج جوه shop، وبره في /usr/share/doc/git
-shop on git feature/login [?] is 📦 v1.2.0
-doc/git🔒
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/star-lab/shop$ starship prompt | sed -E 's/\x1b\[[0-9;]*m//g'; echo
+shop on git feature/login [?] is 📦 v1.2.0 
+⬢ [Docker] ❯ 
+ali@lab:~/star-lab/shop$ cd /usr/share/doc/git && starship prompt | sed -E 's/\x1b\[[0-9;]*m//g'; echo; cd - >/dev/null
+doc/git🔒 
+⬢ [Docker] ❯ 
 ~~~
 
 من غير سطر فاضي، و [[git]] كلمة، ومن غير Node. وبره الـ repo المسار اتقصر لآخر فولدرين ([[truncation_length = 2]])، و 🔒 لأن الفولدر مش بتاعك تكتب فيه.
@@ -1674,14 +1785,17 @@ fzf بيقرا سطور (من pipe، أو أسامي الملفات لو مفي�
 
 ## ٢. [[fzf --version]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 كيوزر ali، في فولدر shop متجهز زي ما مكتوب فوق. الاختيار بالكيبورد اتعمل جوه script وكتبنا الحروف واحد واحد، والظاهر هو اللي الأمر طبعه بس، مش شاشة fzf)
+ali@lab:~/fzf-lab/shop$ sudo apt-get install -y -qq fzf > /dev/null 2>&1; fzf --version
 0.44.1 (debian)
 ~~~
 
 الرقم ده بيحدد السطر الجاي. جربنا الطريقة الجديدة:
 
-~~~text fzf --bash
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/fzf-lab/shop$ fzf --bash; echo "exit=$?"
 unknown option: --bash
+exit=2
 ~~~
 
 [[--bash]] بدأ من 0.48، فهنا لازم الملف.
@@ -1692,7 +1806,10 @@ unknown option: --bash
 
 بيزوّد سطر [[source]] في آخر [[.bashrc]]. والملف ده جاي مع باكدج fzf:
 
-~~~text dpkg -L fzf | grep key-bind
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/fzf-lab/shop$ ls /usr/share/doc/fzf/examples/key-bindings.bash
+ls: cannot access '/usr/share/doc/fzf/examples/key-bindings.bash': No such file or directory
+ali@lab:~/fzf-lab/shop$ dpkg -L fzf | grep key-bind
 /usr/share/doc/fzf/examples/key-bindings.bash
 /usr/share/doc/fzf/examples/key-bindings.fish
 /usr/share/doc/fzf/examples/key-bindings.zsh
@@ -1702,7 +1819,14 @@ unknown option: --bash
 
 جواه بيربط الزراير بفانكشنز:
 
-~~~text grep "bind -m emacs-standard -x" key-bindings.bash
+~~~text اتشغّل فعلًا (نفس التشغيلة: شلنا قاعدة الـ minimized ورجّعنا تسطيب fzf عشان الملف يتكتب)
+ali@lab:~/fzf-lab/shop$ cat /etc/dpkg/dpkg.cfg.d/excludes | grep doc
+# Drop all documentation ...
+path-exclude=/usr/share/doc/*
+path-include=/usr/share/doc/*/copyright
+path-include=/usr/share/doc/*/changelog.*
+ali@lab:~/fzf-lab/shop$ sudo rm /etc/dpkg/dpkg.cfg.d/excludes; sudo apt-get install -y -qq --reinstall fzf > /dev/null 2>&1
+ali@lab:~/fzf-lab/shop$ cd /usr/share/doc/fzf/examples && grep "bind -m emacs-standard -x" key-bindings.bash; cd - > /dev/null
   bind -m emacs-standard -x '"\C-t": fzf-file-widget'
   bind -m emacs-standard -x '"\C-r": __fzf_history__'
 ~~~
@@ -1726,7 +1850,8 @@ unknown option: --bash
 
 اللستة اللي fzf عرضها:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ --filter فاضي بيطبع كل اللي fzf هيعرضه، وجوه script عشان يلف على الفولدر زي ما بيعمل في الترمنال)
+ali@lab:~/fzf-lab/shop$ fzf --filter ""
 node_modules/x/index.js
 src/app.js
 src/components/Button.jsx
@@ -1736,13 +1861,15 @@ README.md
 
 [[.env]] مش موجود (0.44 بيخفي الملفات المخفية)، و [[node_modules]] موجود. ولما كتبنا [[btn]] و Enter:
 
-~~~text echo "picked=[$(fzf)]"
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ كتبنا btn و Enter)
+ali@lab:~/fzf-lab/shop$ echo "picked=[$(fzf)]"
 picked=[src/components/Button.jsx]
 ~~~
 
 [[btn]] طابقت لأن b و t و n موجودين **بالترتيب** في [[Button]] (B-u-t-t-o-n). ولو دوست Esc:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ دوسنا Esc)
+ali@lab:~/fzf-lab/shop$ out=$(fzf); echo "exit=$? out=[$out]"
 exit=130 out=[]
 ~~~
 
@@ -1766,7 +1893,8 @@ fzf مطبعش حاجة وخرج بـ 130، فـ nano هيفتح ملف جديد
 
 من جوه لبرة: [[git branch]] لوحده بيطبع:
 
-~~~text git branch
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/fzf-lab/shop$ git branch
   feature/login
   fix/header-bug
 * main
@@ -1774,16 +1902,19 @@ fzf مطبعش حاجة وخرج بـ 130، فـ nano هيفتح ملف جديد
 
 والمسافات والـ [[*]] هتبوّظ الاسم. [[--format='%(refname:short)']] أسامي بس:
 
-~~~text git branch --format='%(refname:short)'
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/fzf-lab/shop$ git branch --format='%(refname:short)'
 feature/login
 fix/header-bug
 main
 ~~~
 
-بعدها [[| fzf]] تختار، و [[$( )]] تحط الاسم، و [[git switch]] يروحله. جربناها بـ [[--filter login]] بدل الاختيار:
+بعدها [[| fzf]] تختار، و [[$( )]] تحط الاسم، و [[git switch]] يروحله. اخترنا بكتابة [[login]] و Enter:
 
-~~~text الناتج
-Switched to branch 'feature/login'
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ اخترنا بكتابة login و Enter. الـ format مكتوب بـ backslash بدل quotes عشان سكربت المعمل، ونفس المعنى. رسالة git راحت للترمنال مع شاشة fzf، فسألنا git بعدها)
+ali@lab:~/fzf-lab/shop$ git switch "$(git branch --format=%\(refname:short\) | fzf)"
+ali@lab:~/fzf-lab/shop$ git branch --show-current
+feature/login
 ~~~
 
 ---
@@ -1797,6 +1928,21 @@ Switched to branch 'feature/login'
 | [['main]] | الكلمة بالظبط | [[src/main.js]] و [[test/main.test.js]] |
 | [[^src]] | في أول السطر | [[src/main.js]] و [[src/util.js]] |
 | [[.js$ !test]] | آخره .js، ومفيهوش test | [[src/main.js]] و [[src/util.js]] |
+
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ آخر أمر كتبنا فيه zzz ودوسنا Enter)
+ali@lab:~/fzf-lab/shop$ printf 'src/main.js\ntest/main.test.js\nsrc/util.js\nREADME.md\n' > list.txt
+ali@lab:~/fzf-lab/shop$ fzf --filter "'main" < list.txt
+src/main.js
+test/main.test.js
+ali@lab:~/fzf-lab/shop$ fzf --filter "^src" < list.txt
+src/main.js
+src/util.js
+ali@lab:~/fzf-lab/shop$ fzf --filter ".js$ !test" < list.txt
+src/main.js
+src/util.js
+ali@lab:~/fzf-lab/shop$ fzf < list.txt; echo "exit=$?"
+exit=1
+~~~
 
 والمسافة بين كلمتين = الاتنين لازم. ولو مفيش ولا سطر طابق ودوست Enter، fzf بيخرج بـ 1.
 
@@ -1972,7 +2118,11 @@ $ zoxide query -l | grep -c /tmp
 
 نفس فكرة starship: [[zoxide init bash]] بيطبع كود bash، و [[eval]] بينفّذه مع كل ترمنال. والكود ده فيه (أرقام السطور من ناتج [[zoxide init bash]]):
 
-~~~text الناتج (السطور المهمة)
+~~~text اتشغّل فعلًا: جلسة واحدة لكل الدرس (container أوبونتو 24.04، bash تفاعلي حقيقي جوه script كيوزر ali، والـ prompt اللي قبل كل أمر هو اللي ظهر فعلًا)
+ali@lab:~$ zoxide --version
+zoxide 0.9.3
+ali@lab:~$ echo 'eval "$(zoxide init bash)"' >> ~/.bashrc
+ali@lab:~$ zoxide init bash | grep -nE '^function (__zoxide_hook|z|zi)\(\)|PROMPT_COMMAND="__zoxide_hook'
 25:function __zoxide_hook() {
 38:    PROMPT_COMMAND="__zoxide_hook;$__{PROMPT_COMMAND#;}"
 81:function z() {
@@ -1987,9 +2137,11 @@ $ zoxide query -l | grep -c /tmp
 
 ## ٣. [[source ~/.bashrc]]
 
-~~~text type z | head -2
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~$ source ~/.bashrc
+ali@lab:~$ type z | head -2
 z is a function
-z ()
+z () 
 ~~~
 
 [[z]] مش برنامج، فانكشن جوه الشيل (عشان [[cd]] لازم يحصل في الشيل نفسه، درس [[cd]] جوه السكربت).
@@ -2010,7 +2162,13 @@ z ()
 
 zoxide دوّر على مسار آخر جزء فيه [[api]]:
 
-~~~text pwd
+~~~text اتشغّل فعلًا (نفس الجلسة: الأوامر من ٤ لـ ٨)
+ali@lab:~$ mkdir -p ~/lab/projects/shop-api ~/lab/projects/shop-web ~/lab/projects/blog
+ali@lab:~$ cd ~/lab/projects/shop-api
+ali@lab:~/lab/projects/shop-api$ cd ~/lab/projects/shop-web
+ali@lab:~/lab/projects/shop-web$ cd ~
+ali@lab:~$ z api
+ali@lab:~/lab/projects/shop-api$ pwd
 /home/ali/lab/projects/shop-api
 ~~~
 
@@ -2018,7 +2176,9 @@ zoxide دوّر على مسار آخر جزء فيه [[api]]:
 
 فيه اتنين بيطابقوا shop، ودرجتهم وقتها متساوية. بس انت **جوه** shop-api، و [[z]] مبيرجعكش لمكانك:
 
-~~~text pwd
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~/lab/projects/shop-api$ z shop
+ali@lab:~/lab/projects/shop-web$ pwd
 /home/ali/lab/projects/shop-web
 ~~~
 
@@ -2030,7 +2190,8 @@ zoxide دوّر على مسار آخر جزء فيه [[api]]:
 
 [[query]] اسأل قاعدة البيانات، و [[-l]] (list) الكل، و [[-s]] (score) بالدرجات:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~/lab/projects/shop-web$ zoxide query -ls
    8.0 /home/ali/lab/projects/shop-api
    8.0 /home/ali/lab/projects/shop-web
 ~~~
@@ -2041,33 +2202,34 @@ zoxide دوّر على مسار آخر جزء فيه [[api]]:
 
 ## حاجات جربناها كمان
 
-~~~text z nothing; echo "exit=$?"
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~/lab/projects/shop-web$ z nothing; echo "exit=$?"
 zoxide: no match found
 exit=1
-~~~
-
-~~~text z projects
+ali@lab:~/lab/projects/shop-web$ z projects
 zoxide: no match found
+ali@lab:~/lab/projects/shop-web$ z -; pwd
+/home/ali/lab/projects/shop-api
+ali@lab:~/lab/projects/shop-api$ z lab/projects/blog; pwd
+zoxide: no match found
+/home/ali/lab/projects/shop-api
 ~~~
 
 موجود في المسار، بس **آخر** كلمة لازم تطابق **آخر** جزء، و [[projects]] مش آخر جزء في أي فولدر محفوظ.
 
-~~~text z -; pwd
-/home/ali/lab/projects/shop-api
-~~~
-
-[[z -]] زي [[cd -]]: الفولدر اللي كنت فيه قبل كده. و [[z lab/projects/blog]] (مسار موجود فعلًا) اشتغل زي [[cd]] عادي.
+[[z -]] زي [[cd -]]: الفولدر اللي كنت فيه قبل كده. و [[z lab/projects/blog]] من جوه shop-api طلع [[no match]]: المسار ده مش موجود **من الفولدر الحالي**، فـ z عامله كلمات بحث، و [[blog]] عمره ما اتزار. (z بيدخل مسار على طول لو موجود من مكانك زي [[cd]]، من الـ docs.)
 
 وبعد [[cd /tmp && cd /var && cd /etc]] في سطر واحد:
 
-~~~text zoxide query -ls
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~/lab/projects/shop-api$ cd /tmp && cd /var && cd /etc
+ali@lab:/etc$ zoxide query -ls
   12.0 /home/ali/lab/projects/shop-api
    8.0 /home/ali/lab/projects/shop-web
    4.0 /etc
-   4.0 /home/ali/lab/projects/blog
 ~~~
 
-[[/etc]] بس اتسجل، لأن الـ hook شغال عند الـ prompt، والـ prompt ظهر مرة واحدة بعد السطر كله.
+[[/etc]] بس اتسجل، لأن الـ hook شغال عند الـ prompt، والـ prompt ظهر مرة واحدة بعد السطر كله. و shop-api بقى [[12.0]] لأن [[z -]] رجّعنا له (زيارة تالتة).
 
 ---
 
@@ -2233,8 +2395,12 @@ $ bash -ic ". ./rc-tools.sh" 2>&1 | grep -v "job control\|terminal process" | wc
 
 ## ١. [[sudo apt install bat eza]]
 
-~~~text which bat
-(ولا حاجة، exit 1)
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 كيوزر ali، في فولدر shop متجهز زي ما مكتوب فوق)
+ali@lab:~/bat-lab/shop$ which bat; echo "exit=$?"
+exit=1
+ali@lab:~/bat-lab/shop$ sudo apt-get install -y -qq bat eza > /dev/null 2>&1; batcat --version; eza --version | sed -n 2p
+bat 0.24.0
+v0.18.2 [+git]
 ~~~
 
 باكدج [[bat]] بيسطّب البرنامج باسم [[batcat]]، لأن اسم bat كان واخده برنامج تاني قديم في ديبيان.
@@ -2243,7 +2409,8 @@ $ bash -ic ". ./rc-tools.sh" 2>&1 | grep -v "job control\|terminal process" | wc
 
 ## ٢. [[batcat app.js]]
 
-~~~text الناتج (من غير ألوان)
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ batcat اشتغل جوه script بعرض 60 عمود عشان يشوف ترمنال، وأكواد الألوان اتشالت)
+ali@lab:~/bat-lab/shop$ batcat app.js
 ───────┬────────────────────────────────────────────────────
        │ File: app.js
 ───────┼────────────────────────────────────────────────────
@@ -2252,6 +2419,8 @@ $ bash -ic ". ./rc-tools.sh" 2>&1 | grep -v "job control\|terminal process" | wc
    3   │ const app = express();
    4 ~ │ app.listen(8080);
 ───────┴────────────────────────────────────────────────────
+ali@lab:~/bat-lab/shop$ batcat --list-languages | wc -l
+173
 ~~~
 
 | الحتة | معناها |
@@ -2266,7 +2435,8 @@ $ bash -ic ". ./rc-tools.sh" 2>&1 | grep -v "job control\|terminal process" | wc
 
 ### لما الناتج مش لترمنال
 
-~~~text batcat app.js | head -2
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/bat-lab/shop$ batcat app.js | head -2
 const express = require("express");
 // new line
 ~~~
@@ -2279,12 +2449,13 @@ const express = require("express");
 
 [[-n]] (number) أرقام السطور بس من غير الإطار، و [[-r 1:20]] (line-range) من سطر 1 لـ 20. جربناها بـ [[1:5]]:
 
-~~~text الناتج
-   1 console.log(1);
-   2 console.log(2);
-   3 console.log(3);
-   4 console.log(4);
-   5 console.log(5);
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ server.js فيه ٨ سطور)
+ali@lab:~/bat-lab/shop$ batcat -n -r 1:5 server.js
+console.log(1);
+console.log(2);
+console.log(3);
+console.log(4);
+console.log(5);
 ~~~
 
 ---
@@ -2293,7 +2464,8 @@ const express = require("express");
 
 [[-A]] (show-all) بيرسم الحروف اللي مش بتبان:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/bat-lab/shop$ batcat -A .env
 PORT=3000␍␊
 NAME=my·shop␍␊
 ├──┤TAB=1␊
@@ -2314,13 +2486,19 @@ NAME=my·shop␍␊
 
 [[&&]] التاني يشتغل بس لو الأول نجح. و [[ln -s]] بيعمل link اسمه [[bat]] بيشاور على [[batcat]]:
 
-~~~text ls -l ~/.local/bin
-lrwxrwxrwx 1 ali ali 15 Oct  6 09:10 bat -> /usr/bin/batcat
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/bat-lab/shop$ mkdir -p ~/.local/bin && ln -s /usr/bin/batcat ~/.local/bin/bat
+ali@lab:~/bat-lab/shop$ ls -l ~/.local/bin
+total 0
+lrwxrwxrwx 1 ali ali 15 Dec 24 05:36 bat -> /usr/bin/batcat
+ali@lab:~/bat-lab/shop$ which bat; echo "exit=$?"
+exit=1
 ~~~
 
 بس [[~/.local/bin]] مش في الـ PATH لسه في الشيل ده. [[~/.profile]] بتاع أوبونتو بيزوّده لو الفولدر موجود، وقت الدخول بس. جربنا login shell جديد:
 
-~~~text bash -lc 'which bat'
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/bat-lab/shop$ bash -lc 'which bat'
 /home/ali/.local/bin/bat
 ~~~
 
@@ -2330,12 +2508,21 @@ lrwxrwxrwx 1 ali ali 15 Oct  6 09:10 bat -> /usr/bin/batcat
 
 ## ٦. [[eza -l --git --group-directories-first]]
 
-~~~text الناتج
-drwxrwxr-x   - ali  6 Oct 09:10 -- src
-.rw-rw-r--  89 ali  6 Oct 09:10 -M app.js
-.rw-rw-r--   3 ali  6 Oct 09:10 N- config.json
-.rw-rw-r--  21 ali  6 Oct 09:10 -- package.json
-.rw-rw-r-- 501 ali  6 Oct 09:10 -- server.js
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/bat-lab/shop$ eza -l --git --group-directories-first
+drwxrwxr-x   - ali 24 Dec 05:35 -- src
+.rw-rw-r--  89 ali 24 Dec 05:35 -M app.js
+.rw-rw-r--   8 ali 24 Dec 05:35 N- config.json
+.rw-rw-r--  16 ali 24 Dec 05:35 -- package.json
+.rw-rw-r-- 128 ali 24 Dec 05:35 -- server.js
+ali@lab:~/bat-lab/shop$ eza -la --git --group-directories-first
+drwxrwxr-x   - ali 24 Dec 05:35 -I .git
+drwxrwxr-x   - ali 24 Dec 05:35 -- src
+.rw-rw-r--  32 ali 24 Dec 05:35 -N .env
+.rw-rw-r--  89 ali 24 Dec 05:35 -M app.js
+.rw-rw-r--   8 ali 24 Dec 05:35 N- config.json
+.rw-rw-r--  16 ali 24 Dec 05:35 -- package.json
+.rw-rw-r-- 128 ali 24 Dec 05:35 -- server.js
 ~~~
 
 | العمود | معناه |
@@ -2343,7 +2530,7 @@ drwxrwxr-x   - ali  6 Oct 09:10 -- src
 | [[.rw-rw-r--]] | الصلاحيات زي [[ls -l]]، و [[.]] أوله يعني ملف عادي (ls بيكتب [[-]]) |
 | [[89]] | الحجم بالبايت، و [[-]] للفولدر |
 | [[ali]] | اليوزر صاحب الملف (المالك) |
-| [[6 Oct 09:10]] | آخر مرة محتوى الملف اتغيّر |
+| [[24 Dec 05:32]] | آخر مرة محتوى الملف اتغيّر |
 | [[-M]] و [[N-]] | حالة git (تحت) |
 
 عمود git حرفين: الأول للـ staging (اللي اتعمله [[git add]])، والتاني للي لسه:
@@ -2360,7 +2547,8 @@ drwxrwxr-x   - ali  6 Oct 09:10 -- src
 
 ## ٧. [[eza --tree --level=2]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/bat-lab/shop$ eza --tree --level=2
 .
 ├── app.js
 ├── config.json
