@@ -1748,7 +1748,7 @@ while :; do
       blind=0
       if [ -n "$strange" ]; then bad=$((bad + 1)); say="STRANGE$strange ($bad/$strikes)"
       elif [ -z "$ips" ]; then bad=$((bad + 1)); say="EMPTY $status ($bad/$strikes)"
-      else bad=0; say="ok $(echo $ips | wc -w) address(es)"; fi ;;
+      else bad=0; say="ok $(($(echo $ips | wc -w))) address(es)"; fi ;;
     *) blind=$((blind + 1)); say="BLIND no usable reply: $__{status:-timeout} ($blind)" ;;
   esac
   echo "$(date +%T) $say"
@@ -1765,6 +1765,8 @@ done
 | رد سليم من غير عناوين، أو [[NXDOMAIN]] | [[EMPTY]] | الموقع واقع عند الناس |
 | السيرفر مردش، أو [[SERVFAIL]] | [[BLIND]] وفي الآخر [[exit 2]] | مش عارف مش زي تمام |
 | ٣ مرات ورا بعض | [[ALERT]] | مرة واحدة ممكن تبقى لخبطة شبكة |
+
+و [[$((...))]] حوالين [[wc -w]] مش زيادة: [[wc]] على الماك بيحط مسافات قبل الرقم ([[ok        3]])، والحساب بيشيلها فالسطر يطلع زي بعضه على كل الأنظمة.
 
 ~~~text
 /lab # sh watch.sh bakery.example "203.0.113.11 203.0.113.12 203.0.113.13" 127.0.0.3 3 2     (بعد الرجوع)
@@ -1920,7 +1922,7 @@ while :; do
       blind=0
       if [ -n "$strange" ]; then bad=$((bad + 1)); say="STRANGE$strange ($bad/$strikes)"
       elif [ -z "$ips" ]; then bad=$((bad + 1)); say="EMPTY $status ($bad/$strikes)"
-      else bad=0; say="ok $(echo $ips | wc -w) address(es)"; fi ;;
+      else bad=0; say="ok $(($(echo $ips | wc -w))) address(es)"; fi ;;
     *) blind=$((blind + 1)); say="BLIND no usable reply: $__{status:-timeout} ($blind)" ;;
   esac
   echo "$(date +%T) $say"
