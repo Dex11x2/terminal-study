@@ -564,7 +564,7 @@ ali@lab:~$ dig example.com TXT +short
 
 ## ٧. [[dig +trace example.com]]
 
-[[+trace]] بيمشي السلسلة بنفسه من الأول. من جوه Docker فشل ([[Received 17 bytes from 127.0.0.11]] بعد ٤ ثواني ومن غير إجابة) لأن DNS بتاع Docker مش بيجاوب على سؤال الجذر، فشغّلته بـ [[@1.1.1.1]] و [[+nodnssec]] (يشيل سطور التوقيع الطويلة). الناتج أكتر من ٥٠ سطر، فحفظته في [[trace.txt]] وقريته بـ grep: سطور [[Received]] بتقول مين جاوب في كل خطوة، و [[grep -c]] بيعد أسامي السيرفرات (١٣ للجذر و ١٣ لـ [[.com]])، و [[awk "!seen[...]++"]] بيطبع أول سطر بس من كل مجموعة:
+[[+trace]] بيمشي السلسلة بنفسه من الأول. من جوه Docker فشل ([[Received 17 bytes from 127.0.0.11]] بعد ٤ ثواني ومن غير إجابة) لأن DNS بتاع Docker مش بيجاوب على سؤال الجذر، فشغّلته بـ [[@1.1.1.1]] و [[+nodnssec]] (يشيل سطور التوقيع الطويلة). الناتج أكتر من ٥٠ سطر، فحفظته في [[trace.txt]] وقريته بـ grep: سطور [[Received]] بتقول مين جاوب في كل خطوة، و [[grep -c]] بيعد أسامي السيرفرات (١٣ للجذر و ١٣ لـ [[.com]]):
 
 ~~~text اتشغّل فعلًا (نفس التشغيلة؛ الناتج الكامل طويل فحفظته في ملف وطلّعت منه السطور المهمة بـ grep)
 ali@lab:~$ dig +trace example.com | tail -4
@@ -580,16 +580,23 @@ ali@lab:~$ dig @1.1.1.1 +trace +nodnssec example.com > trace.txt; grep Received 
 ali@lab:~$ grep -cE "^\.\s.*NS" trace.txt; grep -cE "^com\.\s.*NS" trace.txt
 13
 13
-ali@lab:~$ grep -E "^(\.|com\.|example\.com\.)\s" trace.txt | awk "!seen[\$1 \$4]++"
-.			518371	IN	NS	a.root-servers.net.
-com.			172800	IN	NS	a.gtld-servers.net.
-example.com.		172800	IN	NS	hera.ns.cloudflare.com.
-example.com.		300	IN	A	172.66.147.243
 ali@lab:~$ grep -E "^example\.com\." trace.txt
 example.com.		172800	IN	NS	hera.ns.cloudflare.com.
 example.com.		172800	IN	NS	elliott.ns.cloudflare.com.
 example.com.		300	IN	A	172.66.147.243
 example.com.		300	IN	A	104.20.23.154
+~~~
+
+وعشان تشوف أول سطر بس من كل مستوى، [[awk '!seen[$1 $4]++']] بيطبع السطر لو التركيبة (الاسم + النوع) أول مرة تظهر. ولازم بين [[' ']] مش [[" "]]: في ترمنال تفاعلي [[!]] جوه [[" "]] معناها «هات أمر من الـ history»، فـ bash بيرد [[event not found]] قبل ما awk يشتغل أصلًا (جربتها):
+
+~~~text اتشغّل فعلًا (نفس ملف trace.txt من التشغيلة اللي فوق، الأمر ده اتشغّل عليه بعدها)
+ali@lab:~$ ls -l trace.txt
+-rw-r--r-- 1 ali ali 1596 Dec 24 04:33 trace.txt
+ali@lab:~$ grep -E '^(\.|com\.|example\.com\.)\s' trace.txt | awk '!seen[$1 $4]++'
+.			518371	IN	NS	a.root-servers.net.
+com.			172800	IN	NS	a.gtld-servers.net.
+example.com.		172800	IN	NS	hera.ns.cloudflare.com.
+example.com.		300	IN	A	172.66.147.243
 ~~~
 
 اقراه ٤ خطوات:
@@ -1223,7 +1230,7 @@ Nmap done: 1 IP address (1 host up) scanned in 0.19 seconds
 | [[SERVICE]] | اسم البورت المشهور، مش البرنامج الفعلي |
 | [[MAC Address]] | بيظهر بس لو الجهاز على نفس شبكتك ومع [[sudo]] (كيوزر عادي مظهرش) |
 
-5432 و 3000 مظهروش أصلًا، لأنهم على [[127.0.0.1]]: من بره كأنهم مش موجودين. و 8123 مظهرش لأنه مش من أشهر ١٠٠٠.
+5432 و 3000 مظهروش أصلًا، لأنهم على [[127.0.0.1]]: من بره كأنهم مش موجودين. و 8123 مظهرش لأنه مش من أشهر ١٠٠٠. ومن هنا ورايح شغّلت كل الفحوصات بـ [[sudo]] زي آخر واحد فوق، فهتلاقي [[sudo nmap]] في الناتج.
 
 ## ٣. [[nmap -p 1-65535 10.0.0.20]]
 
@@ -1814,6 +1821,32 @@ CapEff:	00000000a80435fb
 - دلوقتي الاسم ظهر: [[curl/1142/0]] = برنامج curl، رقمه 1142، والـ UID [[0]] يعني root.
 - [[CapEff]] الصلاحيات الفعلية: صفر لـ ali، وقيمة تانية لـ root. والـ bit بتاع [[CAP_SYS_PTRACE]] (رقم 19) مش فيها، وده اللي منع الحالة الأولانية. على جهاز عادي root عنده كل الصلاحيات، فهتشوف أسامي كل البرامج.
 - الأرقام تقريبية: [[2007]] KB/sec مع إن curl محدود بـ [[1M]]. خدها مؤشر «مين الأكتر»، مش عدّاد بالظبط.
+
+وعشان أتأكد إن الصلاحية دي هي السبب فعلًا، شغّلت container تالت زيه بالظبط بس زوّدت [[--cap-add SYS_PTRACE]]، و curl كـ ali تاني:
+
+~~~text اتشغّل فعلًا: تشغيلة تانية (container lab2 على 10.0.0.11، نفس الصورة ونفس اليوزر، بس معاه SYS_PTRACE)
+ali@lab2:~$ sudo grep CapEff /proc/self/status
+CapEff:	00000000a80c35fb
+ali@lab2:~$ curl -s --limit-rate 1M -o /dev/null http://10.0.0.20/10mb.bin &
+ali@lab2:~$ sudo timeout -s INT 5 nethogs -t -d 2 eth0
+Adding local address: 10.0.0.11
+Ethernet link detected
+
+Refreshing:
+unknown TCP/0/0	0	0
+
+Refreshing:
+curl/13/1001	0.716016	1442.56
+unknown TCP/0/0	0	0
+
+Refreshing:
+curl/13/1001	0.9375	1883.74
+unknown TCP/0/0	0	0
+ali@lab2:~$ wait; echo "curl done"
+curl done
+~~~
+
+[[CapEff]] زاد ([[a80435fb]] بقى [[a80c35fb]]، الفرق هو bit رقم 19)، والاسم ظهر وهو شغال كـ ali: [[curl/13/1001]]، و [[1001]] الـ UID بتاع ali.
 - و [[unknown TCP]] اتصالات nethogs مقدرش يربطها ببرنامج (هنا صفر).
 
 | المفتاح أو الفلاج | معناه |

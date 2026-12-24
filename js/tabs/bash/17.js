@@ -1033,7 +1033,7 @@ sudo netplan try`,
 • [[resolvectl status]]: جزء [[Global]] وجزء لكل [[Link]] (كارت): [[Current DNS Server]] اللي بيسأله دلوقتي، و [[DNS Servers]] كلهم، و [[DNS Domain]] (في الـ VPN بيحدد أنهي أسماء تروح لـ DNS الشركة)، و [[resolv.conf mode: stub]]. و [[resolvectl dns]] الملخص بس.
 • [[resolvectl query example.com]]: الـ IPs، ومن أنهي كارت، و [[Data from: network]] أو [[cache]]، والوقت. و [[-t MX]] نوع سجل تاني (سيرفرات الإيميل). وفرقه عن [[dig]] (درس dig): dig بيسأل سيرفر DNS مباشرة وبيتخطّى اللي النظام بيعمله، و resolvectl بيوريك اللي البرامج بتشوفه فعلًا.
 • [[resolvectl flush-caches]]: يمسح الكاش، بعد ما تغيّر سجل DNS ومستعجل تشوف الجديد.
-• [[resolvectl statistics]]: أرقام الكاش: [[Current Cache Size]] و [[Cache Hits]] و [[Cache Misses]].
+• [[sudo resolvectl statistics]]: أرقام الكاش (من غير sudo على أوبونتو 24.04 بيرفض بـ [[Permission denied]]): [[Current Cache Size]] و [[Cache Hits]] و [[Cache Misses]].
 • [[resolvectl dns eth0 9.9.9.9]]: يحط DNS للكارت ده لحد الريستارت أو لحد ما NetworkManager يعيد ضبطه. و [[resolvectl revert eth0]] يشيل كل إعدادات الكارت ده، حتى اللي NetworkManager حاطها، لحد ما الاتصال يقوم تاني.
 
 ولتغيير دايم: [[ipv4.dns]] في nmcli (الدرس اللي فات)، أو [[nameservers]] في netplan، أو [[DNS=]] في [[/etc/systemd/resolved.conf]] للجهاز كله.
@@ -1044,7 +1044,7 @@ resolvectl status
 resolvectl dns
 resolvectl query example.com
 resolvectl query -t MX gmail.com
-resolvectl statistics
+sudo resolvectl statistics
 sudo resolvectl flush-caches
 sudo resolvectl dns eth0 9.9.9.9
 sudo resolvectl revert eth0`,
@@ -1367,7 +1367,7 @@ exit=1
 [[Link 2 (eth0): 1.1.1.1 8.8.8.8]]
 و [[resolvectl query example.com]] أول مرة: ٤ عناوين ([[104.20.23.154]] و [[172.66.147.243]] واتنين IPv6) كل واحد جنبه [[-- link: eth0]]، وتحتهم [[-- Information acquired via protocol DNS in 45.2ms.]] و [[-- Data from: network]]. وتاني مرة: [[in 1.0ms]] و [[Data from: cache]]. و [[-t MX gmail.com]] طبع [[gmail.com IN MX 5 gmail-smtp-in.l.google.com]] وأربعة تانيين.
 
-[[resolvectl statistics]] طبع [[Current Cache Size: 3]] و [[Cache Hits: 2]] و [[Cache Misses: 9]]، وبعد [[flush-caches]] الحجم بقى [[0]]. و [[resolvectl dns eth0 9.9.9.9 149.112.112.112]] غيّر سطر eth0، و [[revert]] فضّاه خالص. وملف الـ stub ([[/run/systemd/resolve/stub-resolv.conf]]) فيه [[nameserver 127.0.0.53]] و [[options edns0 trust-ad]]. وفي الـ container [[resolv.conf mode]] طلع [[foreign]] لأن Docker ماسك [[/etc/resolv.conf]]؛ على أوبونتو Desktop بيبقى [[stub]].`,
+[[sudo resolvectl statistics]] طبع [[Current Cache Size: 3]] و [[Cache Hits: 2]] و [[Cache Misses: 9]]، وبعد [[flush-caches]] الحجم بقى [[0]]. و [[resolvectl dns eth0 9.9.9.9 149.112.112.112]] غيّر سطر eth0، و [[revert]] فضّاه خالص. وملف الـ stub ([[/run/systemd/resolve/stub-resolv.conf]]) فيه [[nameserver 127.0.0.53]] و [[options edns0 trust-ad]]. وفي الـ container [[resolv.conf mode]] طلع [[foreign]] لأن Docker ماسك [[/etc/resolv.conf]]؛ على أوبونتو Desktop بيبقى [[stub]].`,
           ref: [
             { t: R`resolvectl(1)`, url: "https://man7.org/linux/man-pages/man1/resolvectl.1.html" },
             { t: R`systemd-resolved.service(8)`, url: "https://man7.org/linux/man-pages/man8/systemd-resolved.service.8.html" },
