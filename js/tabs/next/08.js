@@ -922,7 +922,477 @@ Error: Invalid Server Actions request.
           sol: R`الطلب المنسوخ هيبقى [[POST]] على URL الصفحة، وفيه header [[Next-Action]] (الـ ID) و [[Cookie]] بتاعتك و [[Origin]] بتاع الموقع (فحماية الـ Origin بتعدّيه عادي)، والـ body فيه الـ arguments. لما تغيّر الـ orderId لطلب مستخدم تاني وتبعته: الـ action بيتنفذ، بس [[updateMany]] مش بيلاقي صف فيه الـ id ده ومعاه [[userId]] بتاعك، فـ [[count]] بـ 0، والرد (RSC payload مش JSON نضيف) جواه [[ok:false]] ورسالة «الطلب مش موجود أو مينفعش يتلغي».
 
 بعد ما تشيل [[userId]] من الـ where: نفس الطلب بيلغي طلب المستخدم التاني ويرجّع [[ok:true]]. دي IDOR: الـ authentication سليم (انت داخل فعلًا)، والـ authorization هي اللي اختفت. والدرس: شرط الملكية جوه الـ query نفسه، مش في إن الزرار مش ظاهر.`
-        }
+        },
+        {
+          cmd: "السيرفر بيبعت الجديد والمتصفح بيعرض القديم",
+          title: R`حفظت اللينك في لوحة التحكم، و curl بيرجّع الجديد، والفوتر لسه بيفتح القديم`,
+          pre: ["next/layout.tsx", "next/use server", { to: "next/Link و useRouter", why: R`التنقل من غير تحميل كامل` }],
+          learn: R`تفرّق بين «السيرفر بيبعت إيه» و «المتصفح عارض إيه»، وتجدّد الـ layout بعد الحفظ، وتستنى علامة بدل وقت ثابت، وتقرا [[<main>]] فاضي في curl من غير ما تفتكره عطل.`,
+          out: R`جدول بسطرين: [[browser]] قديم و [[server]] جديد، وبعد التصليح الاتنين زي بعض.`,
+          desc: R`موقع سينما. لينك صفحة السوشيال في الفوتر جاي من الداتابيز، وفيه صفحة إعدادات بتغيّره.
+
+غيّرته، وظهر «اتحفظ». دوست «الرئيسية» وبعدين اللينك: فتح الصفحة **القديمة**. حفظت تاني، نفس الكلام. وزميلك فتح الموقع من جهازه لقاه سليم.
+
+المشكلة مش في الحفظ ولا في كاش السيرفر. المتصفح ماسك نسخة من الـ layout ومحدش قاله يجيب غيرها.`,
+          example: R`const res = await fetch("/api/settings", { method: "PUT", body });
+setNote(res.ok ? "اتحفظ" : "الحفظ وقع");
+if (res.ok) router.refresh();`,
+          try: R`في أي مشروع Next: افتح صفحة، وغيّر حاجة بتظهر في الـ layout من الداتابيز مباشرة، واتنقل بلينكات الموقع. اتغيّرت؟ دلوقتي [[F5]].`,
+          flag: "script",
+          deep: {
+            why: R`«مش بيتحفظ» و «محفوظ بس مش باين» شكلهم واحد للي بيستخدم الموقع. لو صلّحت الكاش وهو سليم، هتبطّأ الموقع والمشكلة هتفضل.`,
+            how: R`أول فتحة بتجيب HTML كامل. بعدها [[<Link>]] بيطلب من السيرفر الجزء اللي اتغيّر بس، والـ layout المشترك بيفضل في مكانه: ده اللي بيحافظ على السكرول والـ state.
+
+[[router.refresh()]] بيطلب الصفحة الحالية **ومعاها الـ layouts** من جديد، ويدمجها من غير ما يمسح الـ state بتاع الـ client components.`,
+            when: R`أي حفظ بـ [[fetch]] من client component وبيغيّر حاجة مرسومة على السيرفر: اسم المستخدم في الهيدر، عدد السلة، لينكات الفوتر، حالة طلب.`,
+            mistakes: R`تحط [[location.reload()]] (بيمسح كل state في الصفحة). تحط [[revalidatePath]] في route handler وتفتكر إنه وصل للمتصفح. تعتبر [[router.refresh()]] خلص أول ما السطر عدّى. وتنسى إن الحفظ نفسه محتاج فحص صلاحية: المثال هنا من غيره عشان يفضل قصير.`
+          },
+          teach: R`## المعمل
+
+مشروع جديد من [[create-next-app]] (TypeScript، ومن غير فولدر [[src]]). كل المسارات تحت من جذر المشروع. وقبل أي كود، حاجتين:
+
+- امسح [[app/page.tsx]] الجاهزة، عشان الرئيسية بتاعتنا هتبقى جوه [[(site)]].
+- من [[next.config.ts]] شيل سطرين [[cacheComponents]] و [[partialPrefetching]]. المشروع الجديد في 16.5 بييجي بيهم، والمعمل ده على النظام اللي من غيرهم. لو سيبتهم، الـ build بيقف: [[Route segment config "dynamic" is not compatible with nextConfig.cacheComponents]] (شوف درس «الكاش من 14 لـ 16»).
+
+الداتابيز هنا ملف [[db.json]] في فولدر المشروع، عشان متحتاجش تسطّب حاجة:
+
+~~~json db.json
+{"page":"https://social.test/old-page","ticket":"confirmed"}
+~~~
+
+~~~ts lib/db.ts
+import { readFile, writeFile } from "node:fs/promises";
+
+const FILE = "db.json";
+export async function read() {
+  return JSON.parse(await readFile(FILE, "utf8"));
+}
+export async function save(change: object) {
+  await writeFile(FILE, JSON.stringify({ ...(await read()), ...change }));
+}
+~~~
+
+~~~ts app/api/settings/route.ts
+import { save } from "@/lib/db";
+
+export async function PUT(req: Request) {
+  const { page } = await req.json();
+  await save({ page });
+  return Response.json({ ok: true });
+}
+~~~
+
+الفوتر في layout، وبيقرا اللينك مع كل طلب:
+
+~~~tsx app/(site)/layout.tsx
+import Link from "next/link";
+import { read } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const { page } = await read();
+  return (
+    <>
+      <nav><Link href="/">الرئيسية</Link> <Link href="/admin">الإعدادات</Link></nav>
+      {children}
+      <footer><a href={page}>صفحتنا</a></footer>
+    </>
+  );
+}
+~~~
+
+صفحتين تحت الـ layout ده:
+
+~~~tsx app/(site)/page.tsx
+export default function Home() {
+  return <main><h1>سينما الحارة</h1></main>;
+}
+~~~
+
+~~~tsx app/(site)/admin/page.tsx
+import { SettingsForm } from "./settings-form";
+
+export default function Admin() {
+  return <main><h1>الإعدادات</h1><SettingsForm /></main>;
+}
+~~~
+
+والفورم بيحفظ بـ [[fetch]] عادي:
+
+~~~tsx app/(site)/admin/settings-form.tsx
+"use client";
+import { useState } from "react";
+
+export function SettingsForm() {
+  const [note, setNote] = useState("");
+  async function save(form: FormData) {
+    const res = await fetch("/api/settings", { method: "PUT", body: JSON.stringify({ page: form.get("page") }) });
+    setNote(res.ok ? "اتحفظ" : "الحفظ وقع");
+  }
+  return <form action={save}><input name="page" /><button>احفظ</button><p>{note}</p></form>;
+}
+~~~
+
+جرّبه على نسخة الإنتاج، زي اللي عند الناس: [[npx next build]] وبعدها [[npx next start]].
+
+---
+
+## التضييق: من الداتابيز للشاشة
+
+امشي في طريق القيمة بالترتيب، وقف عند أول محطة غلط.
+
+| المحطة | الفحص | النتيجة هنا |
+|---|---|---|
+| ١. اتحفظت؟ | اقرا الصف نفسه | [[new-page]] ✓ |
+| ٢. السيرفر بيبعتها؟ | [[curl]] وشوف الفوتر | [[new-page]] ✓ |
+| ٣. فيه كاش في السكة؟ | الـ header | [[no-store]] ✓ |
+| ٤. المتصفح عارضها؟ | الـ DOM | [[old-page]] ✗ |
+
+~~~bash
+curl -s http://localhost:3000/ | grep -o '<footer>.*</footer>'
+curl -sI http://localhost:3000/ | grep -i cache-control
+~~~
+
+~~~text
+<footer><a href="https://social.test/new-page">صفحتنا</a></footer>
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+~~~
+
+والمحطتين ٢ و ٤ في خبطة واحدة. الصق ده في الـ Console وانت شايف المشكلة:
+
+~~~js
+const pick = (doc) => doc.querySelector("footer a").getAttribute("href");
+const html = await (await fetch(location.href, { cache: "no-store" })).text();
+console.table({ browser: pick(document), server: pick(new DOMParser().parseFromString(html, "text/html")) });
+~~~
+
+~~~text
+browser   https://social.test/old-page
+server    https://social.test/new-page
+~~~
+
+نفس العنوان، ونفس اللحظة، وإجابتين. السيرفر بريء.
+
+---
+
+## السبب
+
+~~~text اتقاس في Chrome
+بعد الحفظ              سيرفر: new    متصفح: old
+بعد الضغط على لينك     سيرفر: new    متصفح: old
+بعد F5                 سيرفر: new    متصفح: new
+~~~
+
+الـ [[<Link>]] جاب الصفحة الجديدة بس، والـ layout فضل زي ما هو. زميلك شافها سليمة لأن دي كانت **أول** فتحة عنده.
+
+---
+
+## الحل
+
+~~~tsx settings-form.tsx
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+export function SettingsForm() {
+  const router = useRouter();
+  const [note, setNote] = useState("");
+  async function save(form: FormData) {
+    const res = await fetch("/api/settings", { method: "PUT", body: JSON.stringify({ page: form.get("page") }) });
+    setNote(res.ok ? "اتحفظ" : "الحفظ وقع");
+    if (res.ok) router.refresh();
+  }
+  return <form action={save}><input name="page" /><button>احفظ</button><p>{note}</p></form>;
+}
+~~~
+
+[[if (res.ok)]] مهمة: لو الحفظ وقع مفيش حاجة تتجدد.
+
+~~~text بعد التصليح
+بعد الحفظ              سيرفر: new    متصفح: new
+بعد الضغط على لينك     سيرفر: new    متصفح: new
+~~~
+
+**اللي اترفض:**
+
+- **[[revalidatePath("/", "layout")]] في الـ route handler:** جرّبته، والمتصفح فضل [[old]]. ده بيمسح كاش **السيرفر**، وإحنا مشكلتنا مش هناك.
+- **[[location.reload()]]:** بيشتغل، بس بيمسح رسالة «اتحفظ» وأي فورم مفتوح.
+- **الفوتر يبقى client component بيعمل fetch:** طلب زيادة في كل صفحة عشان حاجة بتتغيّر مرة في السنة.
+
+ملحوظة: اللي فاتح الموقع من قبل الحفظ هيفضل شايف القديم لحد أول تحميل كامل. للينك في فوتر ده مقبول.
+
+---
+
+## الفخ اللي بعده: refresh مش فوري
+
+صفحة «تذكرتي» فيها زرار إلغاء، واستعلامها بياخد ٤ ثواني:
+
+~~~tsx app/(site)/tickets/page.tsx
+import { read } from "@/lib/db";
+import { CancelButton } from "./cancel-button";
+
+export default async function Tickets() {
+  await new Promise((r) => setTimeout(r, 4000)); // استعلام بطيء
+  const { ticket } = await read();
+  return (
+    <main>
+      <h1>تذكرتي</h1>
+      <p id="status">{ticket === "canceled" ? "ملغية" : "مؤكدة"}</p>
+      <CancelButton status={ticket} />
+    </main>
+  );
+}
+~~~
+
+والـ route بتاعه، والزرار:
+
+~~~ts app/api/cancel/route.ts
+import { save } from "@/lib/db";
+
+export async function POST() {
+  await save({ ticket: "canceled" });
+  return Response.json({ ok: true });
+}
+~~~
+
+~~~tsx cancel-button.tsx
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+export function CancelButton({ status }: { status: string }) {
+  const router = useRouter();
+  const [note, setNote] = useState("");
+  if (status === "canceled") return null;
+
+  async function cancel() {
+    const res = await fetch("/api/cancel", { method: "POST" });
+    if (!res.ok) return setNote("الإلغاء وقع");
+    setNote("اتلغت، والفلوس راجعة خلال ٣ أيام");
+    router.refresh();
+  }
+  return <div><button onClick={cancel}>إلغاء</button><p id="note">{note}</p></div>;
+}
+~~~
+
+ضغطت وراقبت:
+
+| الوقت | الداتابيز | الحالة على الشاشة | الرسالة |
+|---|---|---|---|
+| 3.0s | [[canceled]] | مؤكدة | اتلغت، والفلوس راجعة… |
+| 4.4s | [[canceled]] | ملغية | **اختفت** |
+
+فيه مشكلتين:
+
+1. **بعد ٣ ثواني الشاشة لسه «مؤكدة».** [[router.refresh()]] بيبدأ الطلب ويكمّل، مش بيرجّع promise. اختبار بيستنى ٣ ثواني هيقول «الإلغاء مش شغال»، وهو شغال.
+2. **الرسالة ماتت.** لما الحالة وصلت [[canceled]]، السطر [[return null]] مسح الزرار ومعاه «الفلوس راجعة». العميل شافها ٤ ثواني، ويمكن كان باصص بعيد.
+
+التصليح سطر واحد، والـ [[note]] لسه موجودة لأن refresh مبيمسحش الـ state:
+
+~~~tsx
+if (status === "canceled") return note ? <p id="note">{note}</p> : null;
+~~~
+
+~~~text
+3.1s   مؤكدة   اتلغت، والفلوس راجعة خلال ٣ أيام
+4.5s   ملغية   اتلغت، والفلوس راجعة خلال ٣ أيام
+~~~
+
+---
+
+## والعكس: curl شايف [[main]] فاضي والمتصفح سليم
+
+صفحة بحث، برّه [[(site)]]:
+
+~~~tsx app/search/search-form.tsx
+"use client";
+import { useSearchParams } from "next/navigation";
+
+export function SearchForm() {
+  const q = useSearchParams().get("q") ?? "";
+  return <form><input name="q" defaultValue={q} /><button>دوّر</button></form>;
+}
+~~~
+
+~~~tsx app/search/page.tsx
+import { Suspense } from "react";
+import { SearchForm } from "./search-form";
+
+export default function Search() {
+  return (
+    <main>
+      <Suspense fallback={<p>بيحمّل…</p>}>
+        <h1>دوّر على فيلم</h1>
+        <SearchForm />
+      </Suspense>
+    </main>
+  );
+}
+~~~
+
+كود الحالة 200، وفي المتصفح فيها عنوان وفورم. و curl:
+
+~~~text curl -s http://localhost:3000/search | grep -o '<main[^>]*>.\{0,120\}'
+<main><!--$!--><template data-dgst=""></template><p>بيحمّل…</p><!--/$--></main>
+~~~
+
+دي مش صفحة بايظة. الفورم بيستخدم [[useSearchParams()]] جوه [[<Suspense>]]، والصفحة static: وقت الـ build مفيش [[?q=]]، فـ Next كتب الـ fallback وساب الباقي للمتصفح.
+
+بس ليها تمن: العنوان مش في الـ HTML، فأي حاجة مبتشغّلش JavaScript مش هتشوفه. التمرين التاني بيصلّحها.
+
+**المنع:** بعد أي حفظ اسأل: «القيمة دي مرسومة فين تاني غير الصفحة دي؟». ولو الإجابة «في layout»، يبقى فيه refresh.`,
+          lines: [
+            R`الحفظ من المتصفح. Next ميعرفش إن حاجة على السيرفر اتغيّرت.`,
+            R`رسالة صادقة: النجاح من [[res.ok]] مش من إن الطلب اتبعت.`,
+            R`هات الصفحة والـ layouts من جديد، وسيب الـ state زي ما هو.`,
+          ],
+          sol: R`مع التنقل باللينكات: لأ، القديم بيفضل. مع [[F5]]: أيوه.
+
+لو اتغيّرت مع اللينكات، يبقى الحاجة دي في الـ [[page]] مش في الـ [[layout]]، أو الصفحتين تحت layouts مختلفة.
+
+اتشغّل على Next 16.5.3 و React 19، [[next build]] و [[next start]]، والأرقام من Chrome.`,
+          practice: [
+            { lvl: 'سريع', t: R`**حدد المحطة:** ٣ بلاغات بنفس الجملة «غيّرت السعر ومتغيّرش». لكل واحد: العطل فين، وأول حاجة تعملها؟
+
+~~~text
+        الداتابيز   curl    بعد F5    بعد لينك
+أ)      جديد        جديد    جديد      قديم
+ب)      جديد        قديم    قديم      قديم
+ج)      قديم        قديم    قديم      قديم
+~~~`, done: R`٣ محطات مختلفة، و refresh حل لواحد بس.`, sol: R`- **أ** المتصفح. [[router.refresh()]] بعد الحفظ.
+- **ب** كاش على السيرفر (أو CDN). شوف الصفحة ○ ولا ƒ في جدول الـ build، وبعدها [[revalidatePath]] أو [[updateTag]].
+- **ج** الحفظ نفسه. افتح طلب الـ [[PUT]] في Network: الكود كام، والـ body فيه إيه؟
+
+لو حطيت refresh في (ب)، المتصفح هيطلب من جديد وياخد نفس القديم.` },
+            { lvl: 'تطبيق', t: R`**صلّح صفحة البحث:** عايز العنوان والوصف يبانوا في [[curl]]، والصفحة تفضل static. وبعدها اعمل نسخة تانية: الفورم كله في الـ HTML ومعاه قيمة [[?q=]]. إيه تمن كل نسخة؟`, done: R`[[curl]] بيطبع العنوان في النسختين، وجدول الـ build مختلف.`, sol: R`**النسخة الأولى:** اللي مش محتاج الرابط يطلع برّه الـ Suspense:
+
+~~~tsx
+<main>
+  <h1>دوّر على فيلم</h1>
+  <p>كل أفلام الأسبوع، بالمواعيد والأسعار.</p>
+  <Suspense fallback={<p>بيحمّل…</p>}><SearchForm /></Suspense>
+</main>
+~~~
+
+~~~text
+├ ○ /search
+<main><h1>دوّر على فيلم</h1><p>كل أفلام الأسبوع، بالمواعيد والأسعار.</p><!--$!-->…<p>بيحمّل…</p>
+~~~
+
+**التانية:** السيرفر يقرا الرابط بنفسه:
+
+~~~tsx
+export default async function Search({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q = "" } = await searchParams;
+  return <main><h1>دوّر على فيلم</h1><form><input name="q" defaultValue={q} /><button>دوّر</button></form></main>;
+}
+~~~
+
+~~~text curl '…/search?q=abc'
+├ ƒ /search
+<main><h1>دوّر على فيلم</h1><form><input name="q" value="abc"/><button>دوّر</button></form></main>
+~~~
+
+الأولى بتتبعت جاهزة (○) والفورم بيستنى JavaScript. والتانية كاملة، بس السيرفر بيرسمها مع كل زيارة (ƒ). لصفحة نتايج: التانية. لصفحة فيها فلتر صغير: الأولى.` },
+            { lvl: 'تطبيق', t: R`**من غير fetch:** حوّل فورم الإعدادات لـ Server Action، والفوتر يتجدد من غير [[useRouter]].`, done: R`بعد الحفظ من غير F5: المتصفح [[new-page]].`, sol: R`~~~ts actions.ts
+"use server";
+import { refresh } from "next/cache";
+import { save } from "@/lib/db";
+
+export async function saveSettings(_: string, form: FormData) {
+  await save({ page: form.get("page") });
+  refresh();
+  return "اتحفظ";
+}
+~~~
+
+~~~tsx settings-form.tsx
+"use client";
+import { useActionState } from "react";
+import { saveSettings } from "./actions";
+
+export function SettingsForm() {
+  const [note, action] = useActionState(saveSettings, "");
+  return <form action={action}><input name="page" /><button>احفظ</button><p>{note}</p></form>;
+}
+~~~
+
+~~~text
+بعد الحفظ   سيرفر: new   متصفح: new
+~~~
+
+[[refresh()]] من [[next/cache]] بتشتغل جوه Server Action بس. بتجدد الراوتر في المتصفح بعد ما الـ action يخلص، والـ layouts معاه.
+
+وقبل ما ده يطلع للناس: أول سطر في الـ action يتأكد إن اللي بينادي أدمن. الـ action عنوان عام (درس «action = endpoint عام»).` },
+            { lvl: 'تحدي', t: R`**استنى علامة:** اكتب [[until(check, { timeout, every })]] بترجع أول ما الشرط يتحقق، وبترمي خطأ مفهوم لو الوقت خلص. وجرّبها قدام وقت ثابت على حالة بتتغيّر بعد 1.2 ثانية.`, done: R`الوقت الثابت طلع بالقديم، و [[until]] طلعت بالجديد، والحالة اللي مبتجيش طلّعت خطأ فيه آخر قيمة.`, sol: R`~~~js until.mjs
+// until(check, { timeout, every }): waits for a sign, not for a fixed time
+export async function until(check, { timeout = 10_000, every = 200, what = "العلامة" } = {}) {
+  const start = Date.now();
+  let last;
+  while (Date.now() - start < timeout) {
+    last = await check();
+    if (last) return { value: last, after: Date.now() - start };
+    await new Promise((r) => setTimeout(r, every));
+  }
+  throw new Error($__bt$__{what} مظهرتش خلال $__{timeout}ms (آخر قيمة: $__{JSON.stringify(last)})$__bt);
+}
+~~~
+
+~~~js until-demo.mjs
+import { until } from "./until.mjs";
+
+const page = { status: "مؤكدة" };
+setTimeout(() => (page.status = "ملغية"), 1200); // الـ refresh بيوصل بعد 1.2 ثانية
+
+await new Promise((r) => setTimeout(r, 500));
+console.log("وقت ثابت:", page.status);
+const ok = await until(() => page.status === "ملغية", { what: "الحالة الجديدة" });
+console.log("استنى العلامة:", page.status, ok.after < 5000);
+await until(() => page.status === "راجعة", { timeout: 600, what: "حالة «راجعة»" }).catch((e) => console.log(e.message));
+~~~
+
+~~~text node until-demo.mjs
+وقت ثابت: مؤكدة
+استنى العلامة: ملغية true
+حالة «راجعة» مظهرتش خلال 600ms (آخر قيمة: false)
+~~~
+
+- بترجع أول ما العلامة تظهر، فالمهلة الكبيرة مش بتبطّأ الاختبار السليم.
+- آخر قيمة في الخطأ: من غيرها هتعيد الاختبار عشان تعرف كان شايف إيه.
+- Playwright فيه ده جاهز: [[await expect(page.locator("#status")).toHaveText("ملغية")]] بتعيد المحاولة لوحدها. استخدمها هناك، و [[until]] في السكربتات.
+- العلامة لازم تكون **الحالة الجديدة**، مش الرسالة. الرسالة ظهرت قبل الحالة بأربع ثواني.` },
+          ],
+          ref: [
+            { t: "Next.js: useRouter (router.refresh)", url: "https://nextjs.org/docs/app/api-reference/functions/use-router" },
+            { t: "Next.js: refresh", url: "https://nextjs.org/docs/app/api-reference/functions/refresh" },
+            { t: "Next.js: layout", url: "https://nextjs.org/docs/app/api-reference/file-conventions/layout" },
+            { t: "Next.js: useSearchParams", url: "https://nextjs.org/docs/app/api-reference/functions/use-search-params" },
+            { t: "Next.js: revalidatePath", url: "https://nextjs.org/docs/app/api-reference/functions/revalidatePath" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`// until(check, { timeout, every }): waits for a sign, not for a fixed time
+async function until(check, { timeout = 10_000, every = 200, what = "العلامة" } = {}) {
+  const start = Date.now();
+  let last;
+  while (Date.now() - start < timeout) {
+    last = await check();
+    if (last) return { value: last, after: Date.now() - start };
+    await new Promise((r) => setTimeout(r, every));
+  }
+  throw new Error($__bt$__{what} مظهرتش خلال $__{timeout}ms (آخر قيمة: $__{JSON.stringify(last)})$__bt);
+}
+
+const page = { status: "مؤكدة" };
+setTimeout(() => (page.status = "ملغية"), 1200); // الـ refresh بيوصل بعد 1.2 ثانية
+
+await new Promise((r) => setTimeout(r, 500));
+console.log("وقت ثابت:", page.status);
+const ok = await until(() => page.status === "ملغية", { what: "الحالة الجديدة" });
+console.log("استنى العلامة:", page.status, ok.after < 5000);
+await until(() => page.status === "راجعة", { timeout: 600, what: "حالة «راجعة»" }).catch((e) => console.log(e.message));`, expect: ["وقت ثابت: مؤكدة", "استنى العلامة: ملغية true", "مظهرتش خلال 600ms"] },
+          ],
+        },
       ]
     }
 ]);

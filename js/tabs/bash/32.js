@@ -2421,6 +2421,333 @@ exit=75
           ],
         },
         {
+          cmd: "قفل بـ mkdir لما مفيش flock",
+          title: R`نسختين من الـ build كتبوا فوق بعض على ويندوز، ومفيش flock: اقفل بـ mkdir`,
+          pre: [{ to: "bash/exec 9> و flock", why: R`لو [[flock]] عندك، هو الأحسن` }, { to: "bash/مشروع ٢ — trap: نضّف مهما حصل", why: R`الـ [[trap]] بتفك القفل` }],
+          learn: R`تعمل قفل بين عمليات بأمر موجود في كل حتة، وتعرف ليه [[[ -f ]]] مش قفل، وتتعامل مع قفل صاحبه مات.`,
+          out: R`النسخة التانية بتقول «فيه build شغال (رقم)» وتخرج بـ 75، ومن غير ما تلمس شغل الأولى.`,
+          desc: R`سكربت build بيكتب في نفس الفولدر. شغّلته في ترمنال، وأداة تانية شغّلته لوحدها بعد ثانية. الناتج: نص ملف من هنا ونص من هنا.
+
+[[flock]] من [[util-linux]]، ومش موجود في Git Bash ولا على الماك. فناس كتير بتكتب: «لو ملف القفل موجود اخرج، لو لأ اعمله». جرّبناها ٢٠ مرة، ووقعت **٢٠ مرة**.`,
+          example: R`mkdir build.lock 2>/dev/null || { echo "فيه build شغال" >&2; exit 75; }
+trap 'rm -rf -- build.lock' EXIT
+trap 'exit 130' INT TERM
+echo "$$" > build.lock/pid`,
+          try: R`في فولدر فاضي: [[mkdir x.lock; echo $?; mkdir x.lock; echo $?]]. مين فيهم اللي «كسب»؟ وبعدين [[rmdir x.lock]].`,
+          flag: "script",
+          mac: ["diff", R`الماك مفيهوش [[flock]] جاهز، فالطريقة دي مناسبة ليه، و [[mkdir]] و [[trap]] و [[kill -0]] نفسهم هناك. رسايل الخطأ (زي [[File exists]]) شكلها بيختلف شوية. ده من الـ docs، مش متجرّب على ماك.`],
+          deep: {
+            why: R`السكربت بيشتغل سليم سنة لوحده، ويوم ما cron أو أداة أو زميل يشغّله معاك، بيبوّظ ملفات من غير أي خطأ.`,
+            how: R`القفل محتاج خطوة **واحدة** بتعمل حاجتين: تفحص وتاخد. نظام الملفات بيضمن إن [[mkdir]] على اسم واحد ينجح لواحد بس، والباقي ياخدوا «موجود». الضمان ده اسمه atomic (ذرّي): العملية بتحصل كلها مرة واحدة، ومحدش يقدر يدخل في نصها.
+
+[[[ ! -f lock ]]] وبعدها [[touch]] خطوتين. بينهم وقت، حتى لو جزء من الألف من الثانية، والتاني بيفحص فيه: الاتنين يلاقوا الملف مش موجود، والاتنين يعملوه، والاتنين يدخلوا.`,
+            when: R`سكربتات لازم تشتغل على ويندوز وماك ولينكس. على سيرفر لينكس استخدم [[flock]]: النواة بتفكه لوحدها حتى مع [[kill -9]]، وهنا لأ.`,
+            mistakes: R`تحط الـ [[trap]] قبل الـ [[mkdir]] (اللي اترفض هيمسح قفل غيره). تستخدم [[mkdir -p]] (بينجح دايمًا). تمسح القفل القديم أوتوماتيك. وتخرج بـ [[0]] لما تلاقيه مقفول، فاللي مستني الـ build يفتكره خلص.`
+          },
+          teach: R`## الأول: ليه ملف عادي مش قفل؟
+
+٨ عمليات بتبدأ في نفس اللحظة، وكل واحدة بتحاول تاخد القفل. ٢٠ جولة، ونعدّ الجولات اللي دخل فيها أكتر من واحدة:
+
+~~~bash race.sh
+#!/usr/bin/env bash
+# bash race.sh file|mkdir: 20 rounds, 8 workers start together, how many rounds let in more than one?
+how=$1; dir=$(mktemp -d); bad=0
+take_file()  { [ ! -f "$1" ] && touch "$1"; }
+take_mkdir() { mkdir "$1" 2>/dev/null; }
+
+for round in $(seq 20); do
+  for w in 1 2 3 4 5 6 7 8; do
+    { until [ -f "$dir/go.$round" ]; do :; done
+      "take_$how" "$dir/lock.$round" && echo "$w" >> "$dir/in.$round"; } &
+  done
+  sleep 0.3; touch "$dir/go.$round"; wait
+  [ "$(wc -l < "$dir/in.$round")" -gt 1 ] && bad=$((bad + 1))
+done
+echo "$how: $bad/20 rounds let in more than one"
+rm -rf -- "$dir"
+~~~
+
+- [[take_file]]: افحص، ثم اعمل. [[take_mkdir]]: اعمل، والفشل هو الفحص.
+- [[until [ -f go ]; do :; done]]: الكل واقف على خط البداية لحد ما ملف الإشارة يظهر.
+- [["take_$how"]]: بينادي الدالة اللي اسمها جاي من أول argument.
+
+~~~text نفس الأرقام على Git Bash وعلى ubuntu:24.04
+file: 20/20 rounds let in more than one
+mkdir: 0/20 rounds let in more than one
+~~~
+
+في الحياة العملية النسختين مش بيبدأوا في نفس اللحظة بالظبط، فالقفل الغلط هيبان شغال. ده أسوأ: هيقع مرة في الشهر.
+
+---
+
+## السكربت كامل
+
+~~~bash build.sh
+#!/usr/bin/env bash
+# build.sh: one run at a time, no flock needed
+set -u
+lock=build.lock
+
+if ! mkdir "$lock" 2>/dev/null; then
+  owner=$(cat "$lock/pid" 2>/dev/null || echo "?")
+  if [ "$owner" != "?" ] && ! kill -0 "$owner" 2>/dev/null; then
+    echo "القفل قديم: صاحبه ($owner) مات. راجع وامسحه: rm -r $lock" >&2
+  else
+    echo "فيه build شغال ($owner)" >&2
+  fi
+  exit 75
+fi
+trap 'rm -rf -- "$lock"' EXIT
+trap 'exit 130' INT TERM
+echo "$$" > "$lock/pid"
+
+echo "بيبني…"; sleep "$__{1:-2}"; echo "خلص"
+~~~
+
+### [[if ! mkdir "$lock" 2>/dev/null]]
+
+نجح؟ القفل بتاعك. فشل؟ حد سبقك. و [[2>/dev/null]] عشان نكتب إحنا رسالة أوضح من [[File exists]].
+
+### [[kill -0 "$owner"]]
+
+الإشارة 0 مبتقتلش. بتسأل بس: العملية دي عايشة؟
+
+### [[exit 75]]
+
+رقم غير 1، عشان اللي بينادي يفرّق بين «مقفول، جرّب بعدين» و «الـ build وقع».
+
+### [[trap '…' EXIT]] ثم [[trap 'exit 130' INT TERM]]
+
+الأولى بتمسح القفل مع أي خروج. والتانية بتحوّل [[Ctrl+C]] و [[kill]] لخروج عادي، فالأولى تشتغل.
+
+ومتستغربش لو [[kill]] مردّش على طول: bash بيستنى الأمر اللي شغال يخلص، وبعدها ينفّذ الـ trap. في التجربة التانية تحت، [[kill]] اتبعت بعد ثانية من [[sleep 3]]، والسكربت خرج بعدها بثانيتين.
+
+---
+
+## ٣ تجارب
+
+~~~bash
+# ١. نسختين مع بعض
+bash build.sh & first=$!; sleep 1; bash build.sh; echo "exit=$?"; wait $first
+# ٢. kill عادي في النص
+bash build.sh 3 & first=$!; sleep 1; kill $first; wait $first; echo "exit=$?"; ls -d build.lock
+# ٣. kill -9 في النص، وبعدها محاولة جديدة
+bash build.sh 3 & first=$!; sleep 1; kill -9 $first; wait $first; echo "exit=$?"; ls -d build.lock; bash build.sh; echo "exit=$?"
+~~~
+
+[[&]] في آخر الأمر بتشغّله في الخلفية، و [[$!]] رقم آخر عملية في الخلفية، و [[wait]] بيستناها ويرجّع كود خروجها.
+
+~~~text ١. نسختين مع بعض
+بيبني…
+فيه build شغال (65934)
+exit=75
+خلص
+~~~
+
+~~~text ٢. kill عادي في النص
+بيبني…
+exit=130
+ls: cannot access 'build.lock': No such file or directory
+~~~
+
+~~~text ٣. kill -9 في النص
+بيبني…
+exit=137
+build.lock
+القفل قديم: صاحبه (65968) مات. راجع وامسحه: rm -r build.lock
+exit=75
+~~~
+
+[[kill -9]] وقطع الكهربا مبيدوش الـ trap فرصة، فالقفل بيفضل. عشان كده بنكتب الـ pid جواه.
+
+**ليه السكربت مبيمسحوش لوحده؟** لو اتنين لقوا القفل قديم في نفس اللحظة: الأول مسحه وأخد قفل جديد، والتاني مسح **الجديد**. رجعنا لنفس المشكلة. والعملية اللي ماتت سابت شغل في النص يستاهل نظرة. وكمان [[kill -9]] بيقتل السكربت بس: الأمر اللي كان مشغّله (هنا [[sleep]]، وعندك [[npm]]) بيفضل شغال، وممكن يكون لسه بيكتب. جرّبناها: بعد [[kill -9]] كان [[sleep]] لسه في قايمة العمليات.
+
+وفي الاتجاه التاني: النظام بيعيد استعمال أرقام العمليات، فممكن الرقم القديم يطلع لبرنامج مالوش علاقة، والرسالة تقول «شغال» وهو ميت. لو القفل قاعد أطول من أي build عندك، راجعه بإيدك.
+
+---
+
+## الفخ: مكان الـ trap
+
+~~~bash bad-trap.sh
+trap 'rm -rf -- build.lock' EXIT
+mkdir build.lock 2>/dev/null || { echo "$1: مقفول"; exit 75; }
+echo "$1: دخلت"; sleep 2; echo "$1: خلصت"
+~~~
+
+A شغالة، B جت بعد نص ثانية، و C بعدهم:
+
+~~~text
+A: دخلت
+B: مقفول
+C: دخلت
+A: خلصت
+C: خلصت
+~~~
+
+B اترفضت صح، بس وهي خارجة الـ trap بتاعتها مسحت قفل **A**. فـ C دخلت و A لسه شغالة. الترتيب الصح: خد القفل، **وبعدين** سجّل إنك هتفكه.
+
+---
+
+## فخ تاني من نفس العيلة: السكربت كمّل بعد ما وقع
+
+~~~bash c.sh
+copy() { echo "cp وقع" >&2; return 1; }
+build() { echo "build بكود قديم"; }
+copy && echo "اتنسخ"; build; echo "exit=$?"
+~~~
+
+~~~text
+cp وقع
+build بكود قديم
+exit=0
+~~~
+
+[[&&]] منعت [[echo]] بس. الـ [[;]] بعدها بتبدأ أمر جديد مالوش دعوة. قفلت على الـ build كويس، وبنيت الكود القديم، وكود الخروج بيقول تمام. التمرين الأول بيصلّحها.`,
+          lines: [
+            R`خطوة واحدة: تفحص وتاخد. اللي بيفشل بيخرج بكود مميز.`,
+            R`بعد ما أخدنا القفل، امسحه مع أي خروج.`,
+            R`[[Ctrl+C]] و [[kill]] يبقوا خروج عادي، فالسطر اللي فوق يتنفذ.`,
+            R`مين صاحب القفل؟ عشان الرسالة تقول رقم، والقفل القديم يتعرف.`,
+          ],
+          sol: R`الأولى [[0]] والتانية [[1]] ومعاها [[File exists]]. الأولى كسبت.
+
+كود الخروج ده هو القفل كله. جرّب [[mkdir -p x.lock]] مرتين: [[0]] و [[0]]، فمينفعش قفل.
+
+اتشغّل على Git Bash (ويندوز) و bash 5.2 في [[ubuntu:24.04]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**صلّح السلسلة:** [[c.sh]] بيبني حتى لو النسخ وقع. خلّيه يقف. وبعدين: كان بينسخ بـ [[cp a/index.js b/index.js dir/]]. ليه الأمر ده بيقع أصلًا؟`, done: R`كود الخروج 1، ومفيش سطر build.`, sol: R`~~~bash
+set -e
+copy() { echo "cp وقع" >&2; return 1; }
+build() { echo "build بكود قديم"; }
+copy
+echo "اتنسخ"
+build
+~~~
+
+~~~text
+cp وقع
+exit=1
+~~~
+
+[[set -e]] بيوقف عند أول فشل، وكل أمر في سطر. لو سطر واحد في الترمنال: [[copy && echo "اتنسخ" && build]].
+
+والنسخ وقع لأن الملفين **بنفس الاسم** رايحين لنفس الفولدر:
+
+~~~text
+cp: will not overwrite just-created 'dir/index.js' with 'b/index.js'
+cp=1
+~~~
+
+الأول اتنسخ والتاني لأ. دي حماية من GNU cp (لينكس و Git Bash). في Alpine (BusyBox) نفس الأمر رجّع 0 والملف التاني داس على الأول **في صمت**، فمتعتمدش على الرسالة. لو عايز المسارات تفضل: [[tar czf files.tgz a/index.js b/index.js]].` },
+            { lvl: 'سريع', t: R`**اقرا الخطأ:** السكربت كان شغال في [[/tmp/out]]، واتنقل لفولدر اسمه [[out dir]]:
+
+~~~bash
+R="out dir"
+echo hi > $R/x.txt; echo "code $?"
+echo hi > "$R/x.txt"; echo "code $?"
+~~~
+
+قبل ما تشغّله: أنهي سطر هيقع، وبيقول إيه؟`, done: R`توقعك مكتوب قبل التشغيل، وفاهم ليه الرسالة فيها اسم المتغير مش قيمته.`, sol: R`~~~text
+r.sh: line 2: $R/x.txt: ambiguous redirect
+code 1
+code 0
+~~~
+
+من غير علامات تنصيص المسار بقى كلمتين: [[out]] و [[dir/x.txt]]. و [[>]] عايزة ملف **واحد**، فـ bash رفض ومخمّنش. وبيطبع النص زي ما انت كاتبه، عشان كده شايف [[$R]].
+
+القاعدة: كل متغير فيه مسار بين [["…"]]، وده يشمل اسم القفل.` },
+            { lvl: 'تطبيق', t: R`**استنى بدل ما ترفض:** اكتب [[with-lock.sh LOCK SECONDS command…]] بيستنى القفل لحد مهلة، يشغّل أي أمر، ويرجّع كود خروج الأمر نفسه.`, done: R`٣ حالات: المهلة خلصت (75)، استنى ودخل (0)، والأمر وقع بـ 3 فرجع 3.`, sol: R`~~~bash with-lock.sh
+#!/usr/bin/env bash
+# bash with-lock.sh LOCK SECONDS command [args...]: wait for the lock, run, release
+set -u
+lock=$1; limit=$2; shift 2
+
+until mkdir "$lock" 2>/dev/null; do
+  if [ "$SECONDS" -ge "$limit" ]; then
+    echo "استنيت $__{limit}s والقفل لسه مع $(cat "$lock/pid" 2>/dev/null || echo "?")" >&2
+    exit 75
+  fi
+  sleep 1
+done
+trap 'rm -rf -- "$lock"' EXIT
+trap 'exit 130' INT TERM
+echo "$$" > "$lock/pid"
+"$@"
+~~~
+
+~~~text
+$ bash with-lock.sh c.lock 10 sleep 3 &
+$ bash with-lock.sh c.lock 1 echo "دخلت"
+استنيت 1s والقفل لسه مع 66248
+exit=75
+$ bash with-lock.sh c.lock 10 echo "دخلت بعد ما استنيت"
+دخلت بعد ما استنيت
+exit=0
+$ bash with-lock.sh c.lock 5 bash -c 'exit 3'
+exit=3
+~~~
+
+- [[$SECONDS]] عدّاد جاهز في bash من بداية السكربت.
+- [["$@"]] بيشغّل الأمر بكل كلمة زي ما اتبعتت، حتى لو فيها مسافات.
+- الـ [[trap]] مبتغيّرش كود الخروج، عشان جواها [[rm]] بس ومفيش [[exit]].
+- من غير مهلة، قفل قديم واحد يوقف كل حاجة للأبد.` },
+            { lvl: 'تحدي', t: R`**راجع الكود ده:** فيه ٤ غلطات. لكل واحدة قول إيه اللي يحصل بسببها.
+
+~~~bash
+trap 'rm -rf $lock' EXIT
+lock=build.lock
+mkdir -p $lock || exit 0
+npm run build
+~~~`, done: R`٤ غلطات بعواقبها، ونسخة سليمة.`, sol: R`1. **[[trap]] قبل القفل:** اللي يترفض هيمسح قفل غيره.
+2. **[[mkdir -p]]:** بينجح لو الفولدر موجود، فمفيش قفل أصلًا، والغلطة الأولى مستخبية وراه.
+3. **[[exit 0]]:** اللي بينادي هيكمّل نشر على أساس إن الـ build خلص.
+4. **[[$lock]] من غير تنصيص:** مسار فيه مسافة هيبقى كلمتين، و [[rm -rf]] هيمسح الاتنين. دي أخطرهم.
+
+~~~bash
+lock=build.lock
+mkdir "$lock" 2>/dev/null || { echo "مقفول" >&2; exit 75; }
+trap 'rm -rf -- "$lock"' EXIT
+trap 'exit 130' INT TERM
+npm run build
+~~~` },
+          ],
+          ref: [
+            { t: R`POSIX: mkdir() (EEXIST)`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/functions/mkdir.html" },
+            { t: R`POSIX: mkdir (و -p)`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/mkdir.html" },
+            { t: R`bash(1): REDIRECTION`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "bash", run: R`cd "$(mktemp -d)"
+cat > build.sh <<'S'
+#!/usr/bin/env bash
+# build.sh: one run at a time, no flock needed
+set -u
+lock=build.lock
+
+if ! mkdir "$lock" 2>/dev/null; then
+  owner=$(cat "$lock/pid" 2>/dev/null || echo "?")
+  if [ "$owner" != "?" ] && ! kill -0 "$owner" 2>/dev/null; then
+    echo "القفل قديم: صاحبه ($owner) مات. راجع وامسحه: rm -r $lock" >&2
+  else
+    echo "فيه build شغال ($owner)" >&2
+  fi
+  exit 75
+fi
+trap 'rm -rf -- "$lock"' EXIT
+trap 'exit 130' INT TERM
+echo "$$" > "$lock/pid"
+
+echo "بيبني…"; sleep "$__{1:-2}"; echo "خلص"
+S
+bash build.sh 3 & first=$!
+sleep 1; bash build.sh; echo "second exit=$?"
+wait "$first"; [ -d build.lock ] || echo "lock gone"
+bash build.sh 5 & first=$!
+sleep 1; kill -9 "$first"; wait "$first" 2>/dev/null
+bash build.sh 2>&1 | grep -c "القفل قديم"`, expect: ["second exit=75", "lock gone", "\n1"] },
+          ],
+        },
+        {
           cmd: "diff <( ) و comm و cmp",
           title: "قارن ناتج أمرين، ولستتين، وملفين بايت ببايت",
           learn: R`تقارن ناتج أمرين من غير ملفات مؤقتة، وتطلّع «اللي في الاتنين» و«اللي في واحد بس» من لستتين، وتعرف ملفين زي بعض ولا لأ في شرط.`,

@@ -5699,6 +5699,268 @@ number: 6 ms  |  bigint: 153 ms | نفس الناتج؟ true
           ],
           pre: [{ to: "js/number و NaN", why: R`أول مرة شفنا [[2n ** 53n + 1n]] وحد الـ [[MAX_SAFE_INTEGER]]` }, "js/Number: الثوابت والفحص والتحويل", "js/bitwise و shifts", { to: "js/JSON", why: R`[[JSON.stringify]] و [[JSON.parse]] والـ replacer والـ reviver` }]
         },
+        {
+          cmd: "الإعلان بيقول ٢٥٠ والدفع ٢٤٩٫٩٩",
+          title: R`السعر في الإعلان ٢٥٠ وفي صفحة الدفع ٢٤٩٫٩٩، ولوحة التحكم بتقول إن إيراد الشهر «مجاني»`,
+          pre: ["js/Number: toFixed و toString و toLocaleString", "js/number و NaN"],
+          learn: R`تحسب سعر شامل ضريبة وترجّعه بالظبط، وتعرف ليه فيه أسعار **مستحيل** تطلع، وتفرّق بين دالة بتعرض سعر ودالة بتعرض مبلغ.`,
+          out: R`من كل ١٠٠ سعر، ١٢ مفيش أي صافي بيوصّلهم مع ضريبة ١٤٪. منهم ٩ و ١٦ و ٢٣ جنيه.`,
+          desc: R`منصة كورسات، والعرض: «الترم كله (٥ شهور) بـ ٢٥٠ جنيه شامل الضريبة». الداتابيز بتخزّن السعر **قبل** الضريبة (اسمه **الصافي**)، والضريبة ١٤٪، فقسمت ٢٥٠ على ١٫١٤ وكتبت ٢١٩٫٢٩.
+
+أول مشترك بعت صورة: الإعلان ٢٥٠، وصفحة الدفع ٢٤٩٫٩٩. قرش واحد، بس الناس بتسأل «فيه إيه تاني مش مظبوط؟».
+
+ونفس اليوم صاحب المنصة فتح لوحة التحكم أول الشهر، ولقى: «إيراد الشهر: **مجاني**».`,
+          example: R`const TAX = 140;
+const addTax = (net) => net + Math.round((net * TAX) / 1000);
+console.log(addTax(21929), addTax(21930));`,
+          try: R`جرّب [[netFor(toCents(9))]]. وبعدها افتح أي موقع بتشتري منه، وقارن السعر اللي في الإعلان باللي في آخر صفحة قبل الدفع.`,
+          flag: "script",
+          deep: {
+            why: R`السعر مكتوب في أربع أماكن على الأقل: الإعلان، والصفحة، والدفع، والفاتورة. وكل مكان بيحسبه من الأول ممكن يقرّب بشكل مختلف. اليوزر بيشوفهم ورا بعض.`,
+            how: R`السعر الصافي لازم يقف عند القرش، والضريبة بتتقرّب للقرش. فلما تزوّد قرش واحد على الصافي، الشامل ساعات بيزيد قرش وساعات **قرشين**. اللي بينطّوا فوقه مستحيل يطلع من أي صافي.
+
+والصفر ليه معنيين: سعر صفر يعني هدية، ومبلغ صفر يعني لسه مفيش. الرقم واحد، والكلام اللي بيتكتب غير بعض.`,
+            when: R`أي حاجة فيها فلوس وضريبة أو خصم أو تقسيط. واختبر الصفر صراحة، في كل مكان بيتعرض فيه رقم.`,
+            mistakes: R`تحسب بالجنيه بكسور (درس «number و NaN»: [[0.1 + 0.2]]). تقصّ الكسور بـ [[Math.floor]]. تقارن سعر شامل ضريبة بسعر من غيرها («بدل ٣٣٠»). وتستعمل [[formatPrice]] لأي رقم جنبه «ج.م».`
+          },
+          teach: R`## المعمل
+
+~~~js money.js
+// كل الحساب بالقرش (رقم صحيح)، والجنيه للعرض بس
+export const toCents = (pounds) => Math.round(pounds * 100);
+
+export const formatMoney = (cents) =>
+  (cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 }) + " ج.م";
+
+export const formatPrice = (cents) => (cents === 0 ? "مجاني" : formatMoney(cents));
+
+// الضريبة بالواحد من الألف عشان تفضل رقم صحيح: 14% = 140
+export const TAX = 140;
+export const addTax = (net) => net + Math.round((net * TAX) / 1000);
+
+// لو الداتابيز بتخزّن الصافي: هات صافي بيرجّع الشامل بالظبط، أو خطأ لو مفيش
+export function netFor(gross) {
+  const guess = Math.round((gross * 1000) / (1000 + TAX));
+  for (const net of [guess, guess - 1, guess + 1]) if (addTax(net) === gross) return net;
+  throw new RangeError($__btمفيش صافي بيدّي $__{formatMoney(gross)} بالظبط$__bt);
+}
+
+// لو الداتابيز بتخزّن الشامل: الضريبة هي الفرق، فالمجموع مظبوط لأي سعر
+export function quote(plan) {
+  const net = Math.round((plan.gross * 1000) / (1000 + TAX));
+  return { net, tax: plan.gross - net, total: plan.gross, perMonth: Math.round(plan.gross / plan.months) };
+}
+~~~
+
+~~~js show.mjs
+import { formatPrice, formatMoney, toCents, addTax, quote } from "./money.js";
+
+console.log("إيراد الشهر:", formatPrice(0), "|", formatMoney(0));
+console.log("باقة هدية:  ", formatPrice(0));
+
+const rough = Math.floor((250 / 1.14) * 100) / 100;
+console.log("قص الكسور:  ", rough, "→", formatMoney(addTax(toCents(rough))));
+
+const plan = { name: "الترم", months: 5, gross: toCents(250) };
+const q = quote(plan);
+for (const key of ["net", "tax", "total", "perMonth"]) console.log(key.padEnd(9), formatMoney(q[key]));
+~~~
+
+~~~text node show.mjs
+إيراد الشهر: مجاني | 0 ج.م
+باقة هدية:   مجاني
+قص الكسور:   219.29 → 249.99 ج.م
+net       219.30 ج.م
+tax       30.70 ج.م
+total     250 ج.م
+perMonth  50 ج.م
+~~~
+
+الشكويين باينين في أول تلات سطور.
+
+---
+
+## الأولى: «إيراد الشهر: مجاني»
+
+[[formatPrice]] اتكتبت لكارت المنتج، وهناك الصفر معناه هدية. حد احتاج يعرض مبلغ في لوحة التحكم، لقى دالة جاهزة بتحط «ج.م»، واستعملها. مفيش خطأ في أي سطر، والـ build عدّى، ومحدش شافها إلا أول يوم في الشهر، لأنه اليوم الوحيد اللي الإيراد فيه صفر.
+
+**الحل** دالتين باسمين بيقولوا المعنى:
+
+| الدالة | بتعرض إيه | الصفر |
+|---|---|---|
+| [[formatMoney]] | أي مبلغ: إيراد، ضريبة، رصيد | [[0 ج.م]] |
+| [[formatPrice]] | سعر حاجة بتتباع | مجاني |
+
+**المرفوض:** [[formatPrice(x, { free: false })]]. اللي هيستعملها بكرة هينسى الـ option، زي اللي قبله. الاسم مبيتنسيش.
+
+---
+
+## التانية: القرش الضايع
+
+**١. الحساب بالقرش.** [[toCents(250)]] بترجّع [[25000]]. أرقام صحيحة، فمفيش كسور عشوائية. و [[TAX = 140]] من الألف لنفس السبب.
+
+**٢. [[addTax]]** الصافي زائد الضريبة متقرّبة لأقرب قرش.
+
+**٣. الـ ٢١٩٫٢٩ جت منين؟** [[250 / 1.14]] = ٢١٩٫٢٩٨٢…، واتقصّت. ومع الضريبة رجعت ٢٤٩٫٩٩. لو كانت اتقرّبت: ٢١٩٫٣٠، والضريبة ٣٠٫٧٠، والمجموع ٢٥٠ بالظبط.
+
+**٤. [[netFor]] مبتثقش في التقريب.** بتخمّن، وبعدها **تتأكد بالعكس**: [[addTax(net) === gross]]. لو مش مظبوط بتجرّب القرش اللي قبله واللي بعده، ولو مفيش بترمي خطأ. ليه ترمي؟
+
+~~~js hole.mjs
+import { netFor, formatMoney } from "./money.js";
+const holes = [];
+for (let gross = 1; gross <= 100_000; gross++) { try { netFor(gross); } catch { holes.push(gross); } }
+console.log("أسعار مالهاش صافي لحد 1000 ج.م:", holes.length);
+console.log("أولهم:", holes.slice(0, 6).map(formatMoney).join(" ، "));
+console.log("منهم أسعار من غير قروش:", holes.filter((g) => g % 100 === 0).slice(0, 8).map((g) => g / 100).join(" ") || "ولا واحد");
+~~~
+
+~~~text node hole.mjs
+أسعار مالهاش صافي لحد 1000 ج.م: 12281
+أولهم: 0.04 ج.م ، 0.12 ج.م ، 0.20 ج.م ، 0.28 ج.م ، 0.37 ج.م ، 0.45 ج.م
+منهم أسعار من غير قروش: 9 16 23 34 41 48 55 66
+~~~
+
+خد ٩ جنيه: صافي ٧٫٨٩ بيدّي ٨٫٩٩، وصافي ٧٫٩٠ بيدّي ٩٫٠١. مفيش حاجة في النص. **مش غلطة في الكود، دي حسابات.**
+
+**٥. الحل لما السعر الشامل هو الوعد:** خزّن الشامل نفسه ([[gross]])، واطلع منه الضريبة: [[tax = gross - net]]. ده اللي [[quote]] بتعمله: الصافي بيتقرّب للقرش، والضريبة هي **الباقي**، مش عملية ضرب جديدة. كده [[net + tax]] دايمًا بيساوي اللي اليوزر شافه، حتى للأسعار اللي [[netFor]] بترفضها.
+
+| الداتابيز بتخزّن | تستعمل | سعر زي ٩ جنيه |
+|---|---|---|
+| الصافي | [[netFor]] | خطأ واضح قبل ما الإعلان ينزل |
+| الشامل | [[quote]] | ٧٫٨٩ صافي و ١٫١١ ضريبة |
+
+**٦. [[quote]] واحدة** بينادوها الإعلان والصفحة والدفع والفاتورة. مفيش مكان بيحسب لنفسه.
+
+---
+
+## «بدل ٣٣٠»
+
+العرض القديم كان ٣٣٠ **شامل**. لو الجديد «٢٥٠ + الضريبة»، «٢٥٠ بدل ٣٣٠» مقارنة مش أمينة: ناحية بضريبة وناحية من غيرها. على نفس الأساس، الـ ٣٣٠ كانت ٢٨٩٫٤٧ قبل الضريبة.
+
+---
+
+## التأكيد والمنع
+
+1. افتح صفحة **الدفع** نفسها وقارن بالإعلان. الكود مش دليل، والرقم اللي اليوزر هيدفعه هو الدليل.
+2. لو الصافي هو المتخزّن: اختبار بيلفّ على كل باقة، وفيه [[assert.equal(addTax(plan.net), plan.gross)]]. ده كان هيقع على ٢١٩٫٢٩ قبل ما الإعلان ينزل.
+3. اختبار لكل شاشة فيها فلوس والقيمة صفر.
+
+> قواعد التقريب في الفواتير الضريبية بتختلف من بلد لبلد (على السطر ولا على الإجمالي). اسأل المحاسب، والكود يمشي وراه.`,
+          lines: [
+            R`١٤٪ مكتوبة ١٤٠ من الألف، عشان تفضل رقم صحيح.`,
+            R`الصافي زائد ضريبته متقرّبة للقرش. الأرقام كلها قروش.`,
+            R`[[24999]] و [[25000]]: قرش واحد في الصافي فرّق الإعلان عن الدفع.`,
+          ],
+          sol: R`~~~text
+RangeError: مفيش صافي بيدّي 9 ج.م بالظبط
+~~~
+
+لو عندك منتج بتسعة جنيه شامل الضريبة، خزّن الـ ٩ وطلّع الضريبة منها بـ [[quote]]: ٧٫٨٩ و ١٫١١.
+
+كل الأرقام من Node 24، بضريبة ١٤٪ كمثال.`,
+          practice: [
+            { lvl: 'سريع', t: R`**قارن وقيس:** صاحب المنصة عايز «خصم» في الداتابيز، والعمود بيقبل نسبة **صحيحة** بس. ينفع تتكتب نسبة توصّل ١١٠٠ لـ ٨٠٠؟ و ٣٣٠ لـ ٢٥٠؟ و ٨٠٠ لـ ٦٠٠؟ احسبهم بسكربت.`, done: R`واحدة بس من التلاتة ليها نسبة صحيحة.`, sol: R`~~~js percent.mjs
+// أنهي نسبة صحيحة بتوصّل من السعر القديم للجديد بالظبط؟
+for (const [from, to] of [[1100, 800], [330, 250], [800, 600]]) {
+  const p = (1 - to / from) * 100;
+  const near = [Math.floor(p), Math.ceil(p)].map((n) => $__bt$__{n}% = $__{(from * (100 - n)) / 100}$__bt);
+  console.log($__bt$__{from} → $__{to}: $__{p.toFixed(2)}%  ($__{[...new Set(near)].join(" ، ")})$__bt);
+}
+console.log("330 شاملة الضريبة =", (330 / 1.14).toFixed(2), "قبلها");
+~~~
+
+~~~text
+1100 → 800: 27.27%  (27% = 803 ، 28% = 792)
+330 → 250: 24.24%  (24% = 250.8 ، 25% = 247.5)
+800 → 600: 25.00%  (25% = 600)
+330 شاملة الضريبة = 289.47 قبلها
+~~~
+
+الأسعار «الحلوة» نادرًا ما بتيجي من نسبة صحيحة. فالسعر الجديد يتخزّن هو نفسه بخصم صفر، و «بدل ٣٣٠» يبقى رقم للعرض.
+
+الغلط الشائع: تكتب ٢٤٪ وتقول «قريبة». الإعلان هيقول ٢٥٠ والدفع ٢٥٠٫٨٠.` },
+            { lvl: 'تطبيق', t: R`**صلّح الرقم:** باقة ٣ شهور بـ ٣٦٨٫٢٥، ومكتوب جنبها «يعني الشهر بـ ١٢٣». الـ ١٢٣ × ٣ بكام؟ صلّحها. وبعدين قسّم ١٠٠ جنيه على ٣ أقساط مجموعهم ١٠٠ بالظبط.`, done: R`الشهر ١٢٢٫٧٥، والأقساط التلاتة مجموعهم ١٠٠ مش ٩٩٫٩٩.`, sol: R`~~~js month.mjs
+import { formatMoney, toCents } from "./money.js";
+const total = toCents(368.25);
+const rough = Math.round(368.25 / 3);
+console.log("مكتوب:", rough, "× 3 =", rough * 3, "والدفع:", formatMoney(total));
+const month = Math.round(total / 3);
+console.log("بالقرش:", formatMoney(month), "× 3 =", formatMoney(month * 3));
+const parts = [0, 1, 2].map((i) => Math.floor(total / 3) + (i < total % 3 ? 1 : 0));
+console.log("أقساط:", parts.map(formatMoney).join(" + "), "=", formatMoney(parts.reduce((a, b) => a + b)));
+const p2 = [0, 1, 2].map((i) => Math.floor(10_000 / 3) + (i < 10_000 % 3 ? 1 : 0));
+console.log("100 جنيه:", p2.map(formatMoney).join(" + "), "=", formatMoney(p2.reduce((a, b) => a + b)));
+~~~
+
+~~~text node month.mjs
+مكتوب: 123 × 3 = 369 والدفع: 368.25 ج.م
+بالقرش: 122.75 ج.م × 3 = 368.25 ج.م
+أقساط: 122.75 ج.م + 122.75 ج.م + 122.75 ج.م = 368.25 ج.م
+100 جنيه: 33.34 ج.م + 33.33 ج.م + 33.33 ج.م = 100 ج.م
+~~~
+
+- التقريب لأقرب جنيه بيغلط الضرب. قرّب للقرش.
+- ولما القسمة نفسها مش مظبوطة، [[total % 3]] هو عدد القروش اللي فاضلة، وبتتوزّع قرش قرش على أول الأقساط.
+- **الغلط الشائع:** [[Math.round]] لكل قسط: ٣ × ٣٣٫٣٣ = ٩٩٫٩٩، والقرش ضايع في الدفاتر كل مرة.` },
+            { lvl: 'تحدي', t: R`**رسوم على طريقة دفع واحدة بس:** الكارت عليه رسوم ٣٪، والتحويل من غير. النسبة كانت مكتوبة حسب **البلد**، فاتطبقت على الاتنين. اكتب [[checkout(cents, method)]]، واختبر ٢٠ ألف سعر، وطريقة دفع اسمها مكتوب غلط.`, done: R`٣ اختبارات خضر: ٢٠٠ بتبقى ٢٠٦ بالكارت و ٢٠٠ بالتحويل، والاسم الغلط بيرمي.`, sol: R`~~~js methods.js
+export const RATES = { card: 30, transfer: 0 }; // من الألف
+export function checkout(cents, method) {
+  if (!Object.hasOwn(RATES, method)) throw new RangeError($__btطريقة دفع مش معروفة: $__{method}$__bt);
+  const fee = Math.round((cents * RATES[method]) / 1000);
+  return { price: cents, fee, total: cents + fee };
+}
+~~~
+
+~~~js methods.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { checkout } from "./methods.js";
+test("نفس السعر بطريقتين", () => {
+  assert.equal(checkout(20_000, "transfer").total, 20_000);
+  assert.equal(checkout(20_000, "card").total, 20_600);
+});
+test("المجموع = السعر + الرسوم لكل سعر", () => {
+  for (let cents = 0; cents < 20_000; cents++) {
+    const { price, fee, total } = checkout(cents, "card");
+    assert.equal(price + fee, total);
+    assert.ok(Number.isInteger(total));
+  }
+});
+test("طريقة غلط بترمي، مبتبقاش من غير رسوم", () => {
+  assert.throws(() => checkout(100, "crad"), /مش معروفة/);
+  assert.throws(() => checkout(100, "toString"), /مش معروفة/);
+});
+~~~
+
+~~~text node --test methods.test.mjs
+✔ نفس السعر بطريقتين
+✔ المجموع = السعر + الرسوم لكل سعر
+✔ طريقة غلط بترمي، مبتبقاش من غير رسوم
+~~~
+
+- **النسبة جنب السبب بتاعها:** اللي عليه رسوم هو الكارت، فالمفتاح طريقة الدفع مش البلد.
+- **الغلط الشائع:** [[RATES[method] ?? 0]]: أي غلطة إملائية بتبيع من غير رسوم وفي صمت.
+- [[Object.hasOwn]] مش [[method in RATES]]: [["toString" in RATES]] بترجّع [[true]]، لأنها موجودة في كل object.
+- الحساب ده يتعمل على **السيرفر**. الصفحة بتعرضه بس، لأن أي حد يقدر يعدّل اللي في المتصفح.` },
+          ],
+          ref: [
+            { t: "MDN: Math.round()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/round" },
+            { t: "MDN: Number.prototype.toLocaleString()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toLocaleString" },
+            { t: "MDN: Object.hasOwn()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`const TAX = 140;
+const addTax = (net) => net + Math.round((net * TAX) / 1000);
+const netFor = (gross) => {
+  const guess = Math.round((gross * 1000) / (1000 + TAX));
+  return [guess, guess - 1, guess + 1].find((net) => addTax(net) === gross);
+};
+console.log("cut:", addTax(21929), "round:", addTax(netFor(25000)));
+let holes = 0;
+for (let gross = 1; gross <= 100000; gross++) if (netFor(gross) === undefined) holes++;
+console.log("holes:", holes, "nine:", netFor(900));`, expect: ["cut: 24999 round: 25000", "holes: 12281 nine: undefined"] },
+          ],
+        },
       ]
     }
 ]);
