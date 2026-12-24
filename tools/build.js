@@ -17,9 +17,11 @@ html = html.replace(/<template id="tabfiles">\n/, '').replace(/<\/template>\n/, 
 const srcs = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
 if (!srcs.length) throw new Error('مفيش <script src> في index.html');
 // lessons about HTML can show </script>, which would end the inline <script>, so the < goes in as $__lt and core.js restores it
-const js = srcs.map(f => '/* ===== ' + f + ' ===== */\n' + (f.startsWith('js/tabs/') ? read(f).replace(/<(?=\/script)/gi, '$__lt') : read(f))).join('\n');
-if (/<\/script/i.test(js)) throw new Error('فيه </script> جوه الكود، هيكسر الملف الواحد');
-html = html.replace(/(?:<script src="[^"]+"><\/script>\n?)+/, () => '<script>\n' + js + '</script>\n');
+// one <script> per file, as on the page: in a single script every function is visible from the first line while a later file's const isn't ready yet,
+// so app.js called syncMark() before sync.js had run and the file opened with no lessons
+const parts = srcs.map(f => '/* ===== ' + f + ' ===== */\n' + (f.startsWith('js/tabs/') ? read(f).replace(/<(?=\/script)/gi, '$__lt') : read(f)));
+if (parts.some(p => /<\/script/i.test(p))) throw new Error('فيه </script> جوه الكود، هيكسر الملف الواحد');
+html = html.replace(/(?:<script src="[^"]+"><\/script>\n?)+/, () => parts.map(p => '<script>\n' + p + '</script>\n').join(''));
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, html);
