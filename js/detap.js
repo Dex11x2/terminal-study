@@ -929,6 +929,25 @@ zurückhaben | - | يستعيد (شيئًا له)
 zweieinhalb | - | اثنان ونصف
 herzlichen Herzlichen Herzliche | herzlich | قلبي، من القلب: Herzlichen Glückwunsch! = تهانينا!
 Schönes | schön | جميل: Schönes Wochenende! = عطلة نهاية أسبوع سعيدة!
+gehört | gehören / hören | يخصّ، مِلك لـ: Das gehört mir = هذا لي. وأيضًا hören في الماضي: Ich habe das gehört = سمعتُ هذا
+Autohaus | das Autohaus | معرض السيارات
+Bauarbeiten | die Bauarbeiten | أعمال البناء
+Busbahnhof | der Busbahnhof | محطة الحافلات
+Fahrgäste | der Fahrgast | الركّاب
+Fahrpläne | der Fahrplan | جداول المواعيد (للقطار أو الحافلة)
+Gasthaus | das Gasthaus | مطعم فيه غرف للنوم أحيانًا
+Girokonto | das Girokonto | الحساب الجاري
+Hauptbahnhof | der Hauptbahnhof | محطة القطار الرئيسية
+Mitternacht | die Mitternacht | منتصف الليل
+Möbelhaus | das Möbelhaus | متجر الأثاث
+Parkplatz | der Parkplatz | موقف السيارات
+Rollenspiel | das Rollenspiel | لعب الأدوار
+Sparkasse | die Sparkasse | اسم مجموعة بنوك ألمانية
+Spielplatz | der Spielplatz | ملعب الأطفال
+Stadtplan | der Stadtplan | خريطة المدينة
+Teilzeit | die Teilzeit | دوام جزئي
+Vollzeit | die Vollzeit | دوام كامل
+Vorstellungsgespräch | das Vorstellungsgespräch | مقابلة العمل
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){
