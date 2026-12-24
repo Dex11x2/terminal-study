@@ -16,7 +16,7 @@ PORT="${DEPLOY_PORT:-22}" KEY="${DEPLOY_KEY:-$HOME/.ssh/learnup_courses_deploy}"
 SSH=(ssh -p "$PORT" -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST")
 
 # what the page itself loads; everything else in the repo (tools, syllabus, drafts, docs) stays off the server
-SITE=(index.html sw.js manifest.webmanifest robots.txt .htaccess css js icons vendor)
+SITE=(index.html sw.js manifest.webmanifest robots.txt .htaccess css js icons vendor fonts img)
 
 case "${1:-}" in
   check)
