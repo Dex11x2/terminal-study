@@ -327,7 +327,7 @@ the whole list    platform said ok: 3 | arrived: 3 | skipped: omar, sara, yara
 - أول صفحة بس = لسه واحدة محظورة بتعدّي. الرد كان فيه [[count: 3]] وإحنا أخدنا اتنين، يعني الرد نفسه كان بيقول إن فيه باقي. اقرا **كل** حقول الرد مش أول حقل شكله منطقي.
 - شرط [[page.people.length === 0]] مهم: لو حد اتشال من القايمة وإحنا بنقرا، [[count]] ممكن منوصلوش أبدًا، والـ loop تلف للأبد.` },
             { lvl: 'تطبيق', t: R`**تحديثات بالعكس:** شركة الشحن بتبعت webhook لكل حالة، والشبكة بتوصّلهم بأي ترتيب، وساعات مرتين. وساعات حالة إنت متعرفهاش. اكتب [[apply(shipment, event)]] بحيث العميل ميشوفش «في الطريق» بعد «اتسلّم»، وجرّب **كل** الترتيبات.`, done: R`٦ ترتيبات لتلات أحداث، وكل حدث مرتين، والنتيجة دايمًا [[delivered]].`, sol: R`~~~js events.js
-const RANK = { created: 0, picked_up: 1, on_the_way: 2, delivered: 3 };
+const RANK = { created: 0, picked_up: 1, on_the_way: 2, delivered: 3, returned: 4 };
 const FINAL = new Set(["delivered", "returned"]);
 
 function applyOld(shipment, event) {
@@ -337,8 +337,9 @@ function applyOld(shipment, event) {
 function apply(shipment, event) {
   if (shipment.seen.has(event.id)) return "ignored: seen before";
   shipment.seen.add(event.id);
-  if (!(event.status in RANK) && event.status !== "returned") return $__btignored: unknown status "$__{event.status}"$__bt;
-  if (event.at < shipment.at) return $__btignored: older than what we have ($__{shipment.status})$__bt;
+  if (!(event.status in RANK)) return $__btignored: unknown status "$__{event.status}"$__bt;
+  const sameTimeButEarlier = event.at === shipment.at && RANK[event.status] < RANK[shipment.status];
+  if (event.at < shipment.at || sameTimeButEarlier) return $__btignored: older than what we have ($__{shipment.status})$__bt;
   if (FINAL.has(shipment.status)) return $__btignored: already $__{shipment.status}$__bt;
   Object.assign(shipment, { status: event.status, at: event.at });
   return "applied";
@@ -382,6 +383,7 @@ new
 النسخة القديمة خلّت العميل يشوف [[customs_hold]] على شحنة في إيده.
 
 - **الوقت من جوه الحدث** ([[at]]) مش وقت ما وصلنا. وقت الوصول هو بالظبط الحاجة اللي مش موثوق فيها.
+- [[RANK]] ترتيب الحالات، وبنرجعله بس لو حدثين ليهم **نفس الوقت** بالظبط: ساعتها الحالة الأبعد هي اللي تكسب.
 - [[seen]] بيرمي المكرر. في الحقيقة ده عمود [[event_id]] عليه [[UNIQUE]] في القاعدة.
 - حالة مش معروفة: مبتتطبقش، ومبتوقّعش السيرفر، وبترجّع سبب نكتبه في اللوج.
 - [[FINAL]] قرار شغل: هنا اللي اتسلّم مبيتغيّرش. لو عندكم مرتجع بعد التسليم، الشرط ده لازم يسمح بيه.
@@ -432,6 +434,10 @@ console.log("test with the docs' sample :", hex(sample.secret, sample.body) === 
 const wrong = (secret, body) => crypto.createHash("sha256").update(secret + body).digest("hex");
 console.log("a wrong idea of HMAC, ours :", wrong("k", "x") === wrong("k", "x") ? "PASS" : "FAIL");
 console.log("a wrong idea of HMAC, docs :", wrong(sample.secret, sample.body) === sample.expected ? "PASS" : "FAIL");
+
+// a real webhook whose body ends with a new line, signed by the sender over the exact bytes
+const body = "Hello, World!\n";
+console.log("a body ending in a new line:", oldSign("k", body) === hex("k", body) ? "PASS" : "FAIL");
 ~~~
 
 ~~~text node hmac.js
@@ -439,11 +445,12 @@ test with our own signature: PASS
 test with the docs' sample : PASS
 a wrong idea of HMAC, ours : PASS
 a wrong idea of HMAC, docs : FAIL
+a body ending in a new line: FAIL
 ~~~
 
 [[wrong]] بيلزق السر في الـ body ويعمل hash عادي. ده مش HMAC (الـ HMAC بيدخّل السر على مرحلتين)، ومع ذلك اختبارنا قال [[PASS]]، لأنه بيسأل الدالة «هل إنتي زي نفسك؟».
 
-و [[oldSign]] فيها غلطة تانية أهدى: [[trim()]] بيشيل سطر فاضي من آخر الـ body. الاختبار بتاعنا ناجح، وأول webhook حقيقي آخره سطر جديد هيترفض. التوقيع بيتحسب على الـ body **زي ما وصل بالبايت**.
+و [[oldSign]] فيها غلطة تانية أهدى: [[trim()]] بيشيل سطر فاضي من آخر الـ body. الاختبار بتاعنا ناجح، وآخر سطر في الناتج بيوريك webhook سليم آخره سطر جديد وهو بيترفض. التوقيع بيتحسب على الـ body **زي ما وصل بالبايت**.
 
 القاعدة: في التوقيع والتشفير وحساب الفلوس، لازم اختبار واحد على الأقل إجابته من برّه كودك. لو الخدمة مش كاتبة مثال، سجّل webhook حقيقي من الـ sandbox بتوقيعه واستخدمه.` },
           ],
