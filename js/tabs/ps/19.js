@@ -3156,7 +3156,7 @@ foreach ($day in $events | Group-Object { $_.TimeCreated.ToString('yyyy-MM-dd') 
 
 ~~~text ./lowmem.ps1 1 (أسامي البرامج والتاريخ متغيّرين)
 2 low memory events in 1 days
-2026-12-01    2 events   last: commit 63.2 of 63.4 GB
+2026-12-10    2 events   last: commit 63.2 of 63.4 GB
       5.4 GB  builder.exe
       5.0 GB  builder.exe
       4.6 GB  builder.exe

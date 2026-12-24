@@ -3778,10 +3778,11 @@ python cutcheck.py shirt.webp shirt-v2.webp`,
           teach: R`## ٠. المعمل
 
 ~~~bash
-python -m venv lab                 # بيئة لوحدها للمكتبتين
-lab/Scripts/activate               # ويندوز. على لينكس وماك: source lab/bin/activate
-python -m pip install pillow numpy
+python -m venv lab                                 # بيئة لوحدها للمكتبتين
+lab/Scripts/python -m pip install pillow numpy     # ويندوز. على لينكس وماك: lab/bin/python
 ~~~
+
+وبعد كده كل [[python]] في الدرس هو [[lab/Scripts/python]] (أو [[lab/bin/python]]).
 
 [[Pillow]] بيفتح الصور ويحفظها، و [[numpy]] بيخلّي الصورة جدول أرقام: الصفوف، والأعمدة، ولكل بكسل ٤ أرقام: أحمر، أخضر، أزرق، و **alpha** (الشفافية: ٢٥٥ = ظاهر كله، صفر = شفاف خالص).
 
@@ -4084,7 +4085,7 @@ ok   shirt-v2.webp: 0% of rows are cut into 3 or more pieces
 - تحفظ فوق الملف الوحيد اللي عندك.
 - تملا منتج بخطوط أو كتابة بمتوسط الجيران وتبيعه للناس بشكل مش شكله.`,
           },
-          sol: R`اتجرّب على ويندوز 11، Python 3.14.3 و Pillow 12.1.1 و numpy 2.4.2. درجات لون البكسل الشفاف في [[WebP]] (٧٩ و ٠) بتعتمد على نسخة مكتبة الحفظ، فممكن تطلع أرقام تانية عندك. الثابت إنها **مش** الأصل من غير [[exact]].`,
+          sol: R`اتجرّب على ويندوز 11، Python 3.14.3، مرتين: Pillow 12.1.1 و numpy 2.4.2، وبعدها Pillow 13.0.0 و numpy 2.5.5. نفس الأرقام. درجات لون البكسل الشفاف في [[WebP]] (٧٩ و ٠) بتعتمد على نسخة مكتبة الحفظ، فممكن تطلع أرقام تانية عندك. الثابت إنها **مش** الأصل من غير [[exact]].`,
           ref: [
             { t: "Pillow: WebP saving (lossless, quality, exact)", url: "https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html" },
             { t: "Pillow: Image.alpha_composite", url: "https://pillow.readthedocs.io/en/stable/reference/Image.html" },

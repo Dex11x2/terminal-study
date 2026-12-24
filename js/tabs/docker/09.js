@@ -3458,6 +3458,15 @@ for (const lanes of [1, 2, 4]) {
 }
 ~~~
 
+~~~bash
+docker build -t pack-lab .
+docker run --rm -e LD_PRELOAD= pack-lab      # الأصلي: متغير فاضي = مفيش مكتبة زيادة
+docker run --rm pack-lab                     # mimalloc
+docker rmi pack-lab                          # لما تخلّص
+~~~
+
+[[lanes]] = كام صفحة بتتضغط في نفس الوقت.
+
 ~~~text node:24-alpine، تلات مرات بالتبادل
               الأصلي               mimalloc
 1 lanes   883  788  909 ms     624  720  605 ms
@@ -3480,9 +3489,25 @@ for (const lanes of [1, 2, 4]) {
 MALLOC_TRIM_THRESHOLD_=67108864 MALLOC_MMAP_THRESHOLD_=67108864 python3 export.py
 ~~~
 
+(Ubuntu مفيهوش بايثون جاهز: [[docker run -it --rm -v "$PWD:/w" -w /w ubuntu:24.04]]، وجواه [[apt-get update && apt-get install -y python3]].)
+
 معناهم: مترجّعش الذاكرة للنظام غير لما الفاضي يعدّي ٦٤ ميجا، ومتعاملش طلب أصغر من ٦٤ ميجا كطلب خاص. (الشَرطة في آخر الاسم منه، ومن غيرها مبيحصلش حاجة.)
 
-**وتمن كل ده ذاكرة:** أقصى رام للسكربت بقت ٤٠ ميجا مع [[mimalloc]] بدل ١٦. في كونتينر ليه حد صغير، قيسها قبل ما تنشر.
+**وتمن كل ده ذاكرة.** سكربت صغير بيشغّل [[export.py]] ويطبع أقصى رام وصلها:
+
+~~~python peak.py
+import resource, subprocess, sys
+subprocess.run([sys.executable, "export.py"], stdout=subprocess.DEVNULL)
+print(f"peak {resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024:.0f} MB")
+~~~
+
+~~~text python peak.py
+Alpine زي ما هي                  peak 16 MB
+Alpine مع LD_PRELOAD=mimalloc    peak 40 MB
+Ubuntu ومعاه المتغيرين           peak 16 MB
+~~~
+
+في كونتينر ليه حد صغير، قيسها قبل ما تنشر.
 
 ---
 

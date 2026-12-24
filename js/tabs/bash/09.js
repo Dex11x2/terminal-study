@@ -2401,7 +2401,7 @@ same
 set -euo pipefail
 url=$1 out=$2 part=$2.part
 [ -e "$out" ] && { echo "$out is already here" >&2; exit 1; }
-case $__{out,,} in
+case $(printf %s "$out" | tr 'A-Z' 'a-z') in
   *.png) want=89504e47 ;; *.jpg | *.jpeg) want=ffd8ff ;; *.pdf) want=25504446 ;;
   *.zip | *.docx | *.xlsx) want=504b0304 ;; *.gz) want=1f8b ;;
   *) echo "no signature for $out" >&2; exit 2 ;;
@@ -2411,7 +2411,7 @@ info=$(curl -fsSL --connect-timeout 10 --retry 2 -o "$part" -w '%{http_code} %{c
 got=$(head -c 4 "$part" 2> /dev/null | od -An -tx1 | tr -d ' \n')
 if [[ $got != "$want"* ]]; then
   echo "not a $__{out##*.}: $info" >&2
-  grep -aoiE '<title>[^<]*' "$part" 2> /dev/null | head -1 | sed 's/<title>/the page says: /I' >&2
+  echo "the page says: $(grep -aoiE '<title>[^<]*' "$part" 2> /dev/null | head -1 | cut -c8-)" >&2
   exit 3
 fi
 mv -- "$part" "$out"
@@ -2422,7 +2422,7 @@ echo "$out $(wc -c < "$out" | tr -d ' ') bytes, $info"
 
 1. **[[set -euo pipefail]]**: أي أمر يفشل يوقف السكربت. فلو [[curl]] خرج بـ ١٨ أو ٢٢ مبنكملش.
 2. الاسم موجود؟ ارفض. مبنكتبش فوق ملف عندك.
-3. **[[want]]**: أول بايتات كل نوع، بالـ hex. [[docx]] و [[xlsx]] جواهم zip. ونوع مش في القايمة؟ مش هنخمّن.
+3. **[[want]]**: أول بايتات كل نوع، بالـ hex. [[docx]] و [[xlsx]] جواهم zip. ونوع مش في القايمة؟ مش هنخمّن. ([[tr]] بيخلّي الاسم حروف صغيرة عشان [[LOGO.PNG]]. فيه اختصار [[$__{out,,}]] بس مش شغال في bash القديم بتاع الماك.)
 4. **[[$part]]**: التحميل باسم مؤقت، و [[trap]] بيمسحه مهما حصل. **الاسم الحقيقي بيتاخد في الآخر بس**، فوجود [[logo.png]] معناه إنه اتفحص.
 5. **[[od -An -tx1]]**: أول ٤ بايت بالـ hex، و [[tr]] بيشيل المسافات.
 6. مش مطابق؟ اطبع الكود والنوع والعنوان **الأخير**، وعنوان الصفحة. غالبًا عنوان الصفحة بيقولك تعمل إيه.
@@ -2470,7 +2470,7 @@ bash get.sh "https://drive.google.com/uc?export=download&id=<ID>" logo.png
 - تتأكد بالحجم أو بالامتداد.
 - [[-J]] في فولدر شغلك: **السيرفر** هو اللي بيختار الاسم. خد فولدر فاضي (التمرين التاني).`,
           },
-          sol: R`اتجرّب في Git Bash على ويندوز 11: curl 8.23.0 و Node 24. نص رسايل [[curl]] بيختلف بين النسخ، وأرقام الخروج (١٨ و ٢٢ و ٢٣) ثابتة ومكتوبة في الـ man page. واللينكات اللي فيها [[…]] مختصرة عشان الشاشة، والكامل في المثال فوق.`,
+          sol: R`اتجرّب في Git Bash على ويندوز 11: curl 8.23.0 و Node 24. وسكربت [[get.sh]] اتجرّب كمان على bash 3.2 (نسخة الماك) في كونتينر بملفات جاهزة بدل التحميل، ومتجرّبش على ماك نفسه. نص رسايل [[curl]] بيختلف بين النسخ، وأرقام الخروج (١٨ و ٢٢ و ٢٣) ثابتة ومكتوبة في الـ man page. واللينكات اللي فيها [[…]] مختصرة عشان الشاشة، والكامل في المثال فوق.`,
           ref: [
             { t: "curl man page: -L و -f و -C و -J وأرقام الخروج", url: "https://curl.se/docs/manpage.html" },
             { t: "Google Drive API: Download files", url: "https://developers.google.com/workspace/drive/api/guides/manage-downloads" },
