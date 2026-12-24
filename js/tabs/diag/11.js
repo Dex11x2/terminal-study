@@ -190,7 +190,38 @@ for (const [key, t] of [...totals].sort((a, b) => b[1].own - a[1].own).slice(0, 
 
 التعديل الأول: اقرا القالب مرة واحدة برّه اللفّة. ومعاه [[if (p.hidden) continue]] اتنقل لأول اللفّة: كنا بنحسب «منتجات شبهه» لمنتج مخفي، ونرميه. **الشرط الأرخص الأول.**
 
-~~~text RENDER=./render2.js node build.js
+~~~js render2.js
+const fs = require("node:fs");
+
+function render(shop) {
+  const template = fs.readFileSync("card.html", "utf8");
+  let html = "";
+  for (const p of shop.products) {
+    if (p.hidden) continue;
+    const related = shop.products
+      .filter((o) => o.category === p.category && o.id !== p.id)
+      .sort((a, b) => b.sold - a.sold)
+      .slice(0, 3);
+    const category = shop.categories.find((c) => c.id === p.category);
+    html += template
+      .replace("{{name}}", p.name)
+      .replace("{{category}}", category.name)
+      .replace("{{price}}", p.price)
+      .replace("{{related}}", related.map((r) => r.name).join(", "));
+  }
+  return html;
+}
+module.exports = { render };
+~~~
+
+كل تعديل بعده نفس السطرين: القياس، وبعده مقارنة البصمة ([[same output]] بيطبعها الأمر التاني لو مفيش فرق):
+
+~~~bash
+RENDER=./render2.js node build.js
+RENDER=./render2.js node build.js --hash > after.txt; diff before.txt after.txt && echo "same output"
+~~~
+
+~~~text الناتج
   1741.7 ms  96%  parts.json
     48.6 ms   3%  books.json
     21.8 ms   1%  toys.json
@@ -252,7 +283,31 @@ const related = best.get(p.category).slice(0, 3).filter((o) => o.id !== p.id);
 +    const related = best.get(p.category).slice(0, 4).filter((o) => o.id !== p.id).slice(0, 3);
 ~~~
 
-~~~text RENDER=./render4.js node build.js
+بناخد ٤، ونشيل المنتج نفسه لو كان فيهم، وبعدين أول ٣. الملف كامل:
+
+~~~js render4.js
+const fs = require("node:fs");
+
+function render(shop) {
+  const template = fs.readFileSync("card.html", "utf8");
+  const names = new Map(shop.categories.map((c) => [c.id, c.name]));
+  const best = Map.groupBy(shop.products.toSorted((a, b) => b.sold - a.sold), (p) => p.category);
+  let html = "";
+  for (const p of shop.products) {
+    if (p.hidden) continue;
+    const related = best.get(p.category).slice(0, 4).filter((o) => o.id !== p.id).slice(0, 3);
+    html += template
+      .replace("{{name}}", p.name)
+      .replace("{{category}}", names.get(p.category))
+      .replace("{{price}}", p.price)
+      .replace("{{related}}", related.map((r) => r.name).join(", "));
+  }
+  return html;
+}
+module.exports = { render };
+~~~
+
+~~~text render4.js: القياس، وبعده مقارنة البصمة
     43.9 ms  88%  parts.json
      4.9 ms  10%  books.json
      0.5 ms   1%  bakery.json
@@ -290,7 +345,7 @@ same output
           ],
           sol: R`لو توقعك طلع غلط فده العادي. أشهر تلات مفاجآت: قراية ملف أو استعلام جوه لفّة، و [[JSON.parse]] لنفس النص كذا مرة، و regex بيتبني من جديد كل لفّة.
 
-اتشغّل على Node 24.22 على ويندوز. الأرقام هتختلف عندك (القديم طلع من ٧ لـ ١٢ ثانية في تشغيلات مختلفة على نفس الجهاز)، والترتيب والبصمات لأ. و [[RENDER=…]] من Git Bash؛ في PowerShell [[$env:RENDER = "./render4.js"]] في سطر قبله.`,
+اتشغّل على Node 24.22 على ويندوز. الأرقام هتختلف عندك (القديم طلع من ٥ لـ ١٢ ثانية في تشغيلات مختلفة على نفس الجهاز)، والترتيب والبصمات لأ. و [[RENDER=…]] من Git Bash؛ في PowerShell [[$env:RENDER = "./render4.js"]] في سطر قبله.`,
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** قسّم وقت البرنامج كله لمراحل: تشغيل Node، وقراية، و [[JSON.parse]]، و [[render]]، وكتابة. شغّله على القديم و [[render4.js]]. وبعدين جاوب: لو سرّعت [[render]] كمان ١٠ مرات، البرنامج كله هيكسب كام في المية؟`, done: R`جدولين، ورقم للسؤال.`, sol: R`~~~js phases.js
 const t0 = performance.now();
@@ -414,10 +469,10 @@ console.log("wrong same output:", b.hash === a.hash, "| right same output:", c.h
         },
         {
           cmd: "بيبطأ كل ما يشتغل",
-          title: R`أول ٥٠٠ عنصر في ثُلث ثانية، وآخر ٥٠٠ قرب الضعف: تتبّع المعدل مش المجموع`,
+          title: R`أول ٥٠٠ عنصر في ١١٦ مللي، وآخر ٥٠٠ في ٤٠٤: تتبّع المعدل مش المجموع`,
           pre: [{ to: "diag/سرّع من غير ما تغيّر الناتج", why: R`هناك الكود بطيء من أوله. هنا بيبدأ سريع` }, "diag/leak في الذاكرة"],
           learn: R`تسجّل الوقت كل كام عنصر فتشوف البطء وهو بيكبر، وتكسر الفرضيات واحدة واحدة بإنك تقفل كل جزء لوحده، وتتوقع التشغيلة الطويلة من عيّنة صغيرة، وتفرّق بين برنامج بيحسب وبرنامج مستني.`,
-          out: R`استيراد منتجات بيبطأ مع الوقت. أول شك (البحث عن المكرر) طلع بريء بالقياس، والسبب كان الحفظ التلقائي. بعد التصليح المعدل ثابت، وعيّنة ٢٠٠٠ عنصر توقعت وقت ٦٠٠٠ بفرق نص ثانية.`,
+          out: R`استيراد منتجات بيبطأ مع الوقت. أول شك (البحث عن المكرر) طلع بريء بالقياس، والسبب كان الحفظ التلقائي. بعد التصليح المعدل ثابت، وعيّنة ٢٠٠٠ عنصر توقعت إن ٦٠٠٠ هياخدوا ٤٫٧ ثانية، وخدوا ٤٫٥.`,
           desc: R`سكربت بيستورد منتجات. جرّبته على ٥٠٠ منتج: طيارة. سيبته بالليل على الكتالوج كله، والصبح لقيته لسه في النص، وبيكتب منتج كل كام ثانية.
 
 المجموع مبيقولش حاجة: «خد ساعتين» مش معلومة. المعلومة في **المعدل**: هل كل ٥٠٠ بياخدوا نفس الوقت؟ لو بيزيد، فيه حاجة في البرنامج حجمها بيكبر مع كل عنصر، والسؤال بقى: إيه هي؟`,
@@ -478,12 +533,12 @@ for (let i = 1; i <= count; i++) {
 ## ١. المعدل
 
 ~~~text node import.js (كل سطر: وصلنا كام، وآخر ٥٠٠ خدوا كام)
-  500    340 ms
- 1000    376 ms
- 1500    385 ms
- 2000    431 ms
- 2500    523 ms
- 3000    577 ms
+  500    116 ms
+ 1000    158 ms
+ 1500    221 ms
+ 2000    258 ms
+ 2500    351 ms
+ 3000    404 ms
 ~~~
 
 نفس العدد في كل سطر، والوقت بيزيد في كل سطر. لو كان فيه سطر واحد عالي كنا قلنا الجهاز اتشغل. الزيادة المنتظمة معناها حاجة **بتكبر**.
@@ -493,23 +548,23 @@ for (let i = 1; i <= count; i++) {
 فيه حاجتين حجمهم بيكبر: القايمة اللي بندوّر فيها، والملف اللي بنكتبه. أول شك طبيعي هو [[find]]: لفّة جوه لفّة، أي حد شاف الدرس اللي فات هيشاور عليها. متصلّحهاش. **اقفلها وقيس:**
 
 ~~~text OFF=find node import.js
-  500    204 ms
- 1000    241 ms
- 1500    478 ms
- 2000    638 ms
- 2500    433 ms
- 3000    470 ms
+  500    115 ms
+ 1000    157 ms
+ 1500    212 ms
+ 2000    279 ms
+ 2500    314 ms
+ 3000    351 ms
 ~~~
 
-لسه بيزيد. (والأرقام بتنطّ شوية من سطر لسطر، فبص على الاتجاه مش على رقم لوحده.) الفرضية وقعت، ووفّرت على نفسك ساعة في تحويل القايمة لـ [[Map]] وانت فاكر إنك صلّحت.
+نفس الشكل بالظبط، من ١١٥ لـ ٣٥١. (الأرقام ممكن تنطّ عندك من سطر لسطر لو الجهاز مشغول، فبص على الاتجاه مش على رقم لوحده.) الفرضية وقعت، ووفّرت على نفسك ساعة في تحويل القايمة لـ [[Map]] وانت فاكر إنك صلّحت.
 
 ~~~text OFF=save node import.js
-  500    120 ms
- 1000    136 ms
- 1500    102 ms
- 2000    102 ms
- 2500     90 ms
- 3000    114 ms
+  500     74 ms
+ 1000     54 ms
+ 1500     57 ms
+ 2000     59 ms
+ 2500     59 ms
+ 3000     63 ms
 ~~~
 
 خط مستقيم. الحفظ هو السبب.
@@ -519,15 +574,15 @@ for (let i = 1; i <= count; i++) {
 القفل بيقول «مين»، والتقسيم بيقول «قد إيه»، والاتنين لازم يتفقوا:
 
 ~~~text PARTS=1 node import.js
-  500    194 ms | work    92  find     4  save    96
- 1000    261 ms | work    73  find    10  save   173
- 1500    320 ms | work    69  find    13  save   236
- 2000    344 ms | work    59  find    10  save   274
- 2500    479 ms | work    72  find    16  save   390
- 3000    517 ms | work    64  find    20  save   432
+  500    120 ms | work    57  find     2  save    60
+ 1000    186 ms | work    47  find     6  save   130
+ 1500    218 ms | work    40  find     8  save   168
+ 2000    264 ms | work    43  find     8  save   212
+ 2500    341 ms | work    44  find    12  save   284
+ 3000    391 ms | work    44  find    15  save   331
 ~~~
 
-[[work]] ثابت. [[find]] بيزيد فعلًا، بس من ٤ لـ ٢٠ مللي: شكّنا كان صح في الاتجاه وغلط في الحجم. و [[save]] من ٩٦ لـ ٤٣٢، وبقى أكتر من ٨٠٪ من آخر سطر.
+[[work]] ثابت. [[find]] بيزيد فعلًا، بس من ٢ لـ ١٥ مللي: شكّنا كان صح في الاتجاه وغلط في الحجم. و [[save]] من ٦٠ لـ ٣٣١، وبقى أكتر من ٨٠٪ من آخر سطر.
 
 السبب: عند المنتج ٣٠٠٠ بنحوّل ٣٠٠٠ منتج لنص JSON واحد، ونكتبه كله، عشان نحفظ **١٠** جداد. وكمان النص ده كله بيتعمل في الذاكرة جنب الداتا، فلو الكتالوج كبير هتشوف الذاكرة بتنط مع كل حفظ.
 
@@ -559,52 +614,82 @@ for (let i = 1; i <= count; i++) {
 }
 ~~~
 
-([[lab.js]] فيه [[download]] زي ما هي و [[report]] اللي بتطبع سطر كل ٥٠٠.)
+والجزء المشترك في ملف لوحده: [[download]] زي ما هي، و [[report]] بترجّع دالة بتطبع سطر كل ٥٠٠:
+
+~~~js lab.js
+const crypto = require("node:crypto");
+
+function download(i) {
+  let hash = $__btproduct $__{i}$__bt;
+  for (let k = 0; k < 80; k++) hash = crypto.createHash("sha256").update(hash).digest("hex");
+  return { sku: $__btP-$__{i}$__bt, hash, text: hash.repeat(12) };
+}
+function report(every = 500) {
+  let last = performance.now();
+  return (i) => {
+    if (i % every) return;
+    const now = performance.now();
+    console.log($__bt$__{String(i).padStart(5)}  $__{String(Math.round(now - last)).padStart(5)} ms$__bt);
+    last = now;
+  };
+}
+module.exports = { download, report };
+~~~
 
 كل منتج سطر JSON لوحده (الشكل ده اسمه JSONL)، و [[appendFileSync]] بيزوّد في آخر الملف من غير ما يلمس اللي قبله. فحفظ ١٠ منتجات تمنه تمن ١٠ منتجات، سواء كانوا أول ١٠ ولا آخرهم. و [[Map]] مكان [[find]] بالمرّة.
 
 ~~~text node import3.js
-  500    181 ms
- 1000    158 ms
- 1500    151 ms
- 2000    155 ms
- 2500    150 ms
- 3000    138 ms
+  500     97 ms
+ 1000     69 ms
+ 1500     70 ms
+ 2000     72 ms
+ 2500     87 ms
+ 3000     79 ms
 ~~~
 
 ثابت. ومعاه هدية: لو وقع في النص، بيكمّل. وقّفناه عند ١٢٠٠ وشغّلناه تاني:
 
-~~~text node import3.js
+~~~text node import3.js (تاني مرة)
 1200 already saved
   500      0 ms
  1000      0 ms
- 1500    105 ms
- 2000    131 ms
- 2500    150 ms
- 3000    147 ms
+ 1500     55 ms
+ 2000     84 ms
+ 2500     68 ms
+ 3000     65 ms
 ~~~
 
-**بدايل مرفوضة:**
+وفيه حالة واحدة محتاجة عناية: الكهربا قطعت **في نص سطر**. آخر سطر في الملف هيبقى ناقص، والتشغيلة الجاية هتقع بـ [[SyntaxError: Unterminated string in JSON]]. قبل القراية، اقطع أي كلام بعد آخر [[\n]] (المنتج ده هينزل تاني وخلاص):
+
+~~~js
+const text = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+const whole = text.slice(0, text.lastIndexOf("\n") + 1);
+if (whole !== text) fs.truncateSync(file, Buffer.byteLength(whole));
+~~~
+
+بنقصّ الملف نفسه مش النص اللي في الذاكرة بس، وإلا أول سطر جديد هيلزق في السطر المقطوع. وقارنها بالبرنامج القديم: لو الكهربا قطعت وهو بيكتب الملف كله من أوله، الكتالوج **كله** بيروح.
+
+**بدايل مرفوضة** (اتقاسوا بـ [[PARTS=1]] في نفس القعدة، وعمود [[save]] في القديم كان من 60 لـ 331):
 
 | الاقتراح | اللي بيحصل |
 |---|---|
-| احفظ كل ١٠٠ بدل ١٠ | جرّبناه: من 9 لـ 88. أصغر، ولسه بيزيد، ولو وقع بتخسر ١٠٠ |
-| JSON من غير مسافات (شيل [[null, 2]]) | جرّبناه: [[save]] لسه بيزيد من 141 لـ 514 |
+| احفظ كل ١٠٠ بدل ١٠ | [[save]] من 7 لـ 69. أصغر، ولسه بيزيد، ولو وقع بتخسر ١٠٠ |
+| JSON من غير مسافات (شيل [[null, 2]]) | [[save]] من 71 لـ 279، نفس الشكل |
 | احفظ في الآخر بس | مستقيم، وأول وقعة بتضيّع كل حاجة |
 
 ---
 
 ## ٥. «البيانات كبيرة» مش سبب
 
-قبل ما تقول «عشان المنتجات بقت تقيلة»، غيّر الحجم واثبّت العدد. نفس البرنامج القديم، ووصف كل منتج أصغر بكتير:
+قبل ما تقول «عشان المنتجات بقت تقيلة»، غيّر الحجم واثبّت العدد. نفس البرنامج القديم، ووصف كل منتج أصغر بكتير ([[small.js]] = نسخة من [[import.js]] فيها [[hash.repeat(12).slice(0, 100)]]):
 
 ~~~text node small.js (الوصف ١٠٠ حرف بدل ٧٦٨)
-  500    166 ms
- 1000    172 ms
- 1500    202 ms
- 2000    224 ms
- 2500    258 ms
- 3000    380 ms
+  500     81 ms
+ 1000     91 ms
+ 1500    109 ms
+ 2000    133 ms
+ 2500    160 ms
+ 3000    161 ms
 ~~~
 
 كله أسرع، و **لسه بيزيد بنفس الشكل** (الضعف من الأول للآخر). يبقى الحجم بيكبّر الأرقام، والميل نفسه من العدد. من غير تشغيلة المقارنة دي (اسمها baseline) كنت هتصدّق أي سبب معقول.`,
@@ -619,7 +704,7 @@ for (let i = 1; i <= count; i++) {
 
 اتشغّل على Node 24.22 على ويندوز. الأرقام المطلقة بتاعة جهازنا، والشكل هيطلع عندك زي هنا.`,
           practice: [
-            { lvl: 'سريع', t: R`**توقّع قبل ما تسيبه بالليل:** اكتب [[predict.js]] ياخد أول ٤ سطور (لحد ٢٠٠٠)، ويقول ٦٠٠٠ هياخدوا قد إيه لو الزيادة كملت بنفس الميل، وهياخدوا قد إيه لو كان ثابت. وبعدين شغّل ٦٠٠٠ بجد وقارن.`, done: R`عندك توقّع ورقم حقيقي والفرق بينهم أقل من ٢٠٪.`, sol: R`~~~js predict.js
+            { lvl: 'سريع', t: R`**توقّع قبل ما تسيبه بالليل:** اكتب [[predict.js]] ياخد أول ٤ سطور (لحد ٢٠٠٠)، ويقول ٦٠٠٠ هياخدوا قد إيه لو الزيادة كملت بنفس الميل، وهياخدوا قد إيه لو كان ثابت. وبعدين شغّل ٦٠٠٠ بجد وقارن.`, done: R`عندك توقّع ورقم حقيقي قريبين من بعض (لو الفرق أكبر من ٢٠٪ والجهاز مشغول، خد العيّنة تاني).`, sol: R`~~~js predict.js
 // node predict.js <count>: reads "items  time ms" lines from stdin, fits a line, and says how long <count> would take
 const rows = require("node:fs").readFileSync(0, "utf8").trim().split("\n").map((l) => l.trim().split(/\s+/).map(parseFloat));
 const count = Number(process.argv[2]), step = rows[0][0];
@@ -635,23 +720,23 @@ console.log($__bt$__{count} items: about $__{(total / 1000).toFixed(1)} s (flat 
 ~~~
 
 ~~~text node import.js 2000 | node predict.js 6000
-  500    508 ms
- 1000    401 ms
- 1500    600 ms
- 2000    664 ms
+  500     98 ms
+ 1000    145 ms
+ 1500    193 ms
+ 2000    261 ms
 ---
-each 500 items costs 67 ms more than the 500 before
-6000 items: about 9.7 s (flat would be 6.1 s)
+each 500 items costs 54 ms more than the 500 before
+6000 items: about 4.7 s (flat would be 1.2 s)
 ---
-really: 9.2 s
- 6000   1122 ms
+really: 4.5 s
+ 6000    639 ms
 ~~~
 
 (سطور العيّنة مكتوبة فوق عشان تشوفها. الأنبوبة بتوديها لـ [[predict.js]] مش للشاشة.)
 
 [[slope]] هو أحسن خط مستقيم يعدّي على النقط: لكل نقطة، بعدها عن المتوسط في العدد × بعدها عن المتوسط في الوقت. وبعدين بنجمع الخط لحد ٦٠٠٠.
 
-الدرس في السطر الأخير: «لو كان ثابت» قال ٦٫١، والحقيقة ٩٫٢. وعلى ٦٠ ألف الفرق بينهم بيبقى ساعات. ضرب عيّنة صغيرة في عدد كبير بيفترض إن الخط مستقيم، فاتأكد من ده الأول.` },
+الدرس في السطر الأخير: «لو كان ثابت» قال ١٫٢ ثانية، والحقيقة ٤٫٥. وعلى ٦٠ ألف، نفس العيّنة بتقول ٣٩٥ ثانية (٦ دقايق ونص) مقابل ١٢ لو كان ثابت. ضرب عيّنة صغيرة في عدد كبير بيفترض إن الخط مستقيم، فاتأكد من ده الأول.` },
             { lvl: 'تطبيق', t: R`**بيحسب ولا مستني؟** اكتب [[measure(name, work)]] بتطبع وقت الشغل، ونسبة الـ CPU من الوقت ده. جرّبها على ١٠٠ حسبة تقيلة، وعلى ١٠٠ استعلام وهمي (٢٠ مللي انتظار) بيعدّوا من طابور بيسمح بـ ١ و ٥ و ٥٠ مع بعض.`, done: R`٤ سطور، وتعرف من رقم الـ CPU لوحده مين هيستفيد من جهاز أقوى.`, sol: R`~~~js waiting.js
 const crypto = require("node:crypto");
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -661,9 +746,9 @@ function pool(size) {
   const line = [];
   let busy = 0;
   return async (job) => {
-    if (busy >= size) await new Promise((ok) => line.push(ok));
-    busy++;
-    try { return await job(); } finally { busy--; line.shift()?.(); }
+    if (busy < size) busy++;
+    else await new Promise((ok) => line.push(ok));   // whoever finishes hands us the place
+    try { return await job(); } finally { if (line.length) line.shift()(); else busy--; }
   };
 }
 const query = () => sleep(20);
@@ -686,18 +771,20 @@ async function measure(name, work) {
 ~~~
 
 ~~~text node waiting.js
-computing               1387 ms, cpu 101%
-waiting, pool of 1      3075 ms, cpu 2%
-waiting, pool of 5       617 ms, cpu 2%
-waiting, pool of 50       61 ms, cpu 0%
+computing               1101 ms, cpu 102%
+waiting, pool of 1      3075 ms, cpu 1%
+waiting, pool of 5       616 ms, cpu 0%
+waiting, pool of 50       60 ms, cpu 0%
 ~~~
 
 أول سطرين الاتنين «بطيء»، وعلاجهم عكس بعض:
 
 - **CPU حوالي ١٠٠٪:** الكود بيحسب. الحل كود أقل، أو جهاز أسرع.
-- **CPU ٢٪ و ٣ ثواني:** واقف في طابور. ضعف المعالج مش هيفرق مللي. الحل توسيع الطابور أو إنك متستناش بالدور.
+- **CPU ١٪ و ٣ ثواني:** واقف في طابور. ضعف المعالج مش هيفرق مللي. الحل توسيع الطابور أو إنك متستناش بالدور.
 
-[[process.cpuUsage()]] بترجّع ميكروثانية (واحد على مليون)، فالقسمة على ١٠ وعلى الوقت بالمللي بتطلّع النسبة المئوية. و 101٪ عادي: Node عنده threads تانية صغيرة.
+[[process.cpuUsage()]] بترجّع ميكروثانية (واحد على مليون)، فالقسمة على ١٠ وعلى الوقت بالمللي بتطلّع النسبة المئوية. و 102٪ عادي: Node عنده threads تانية صغيرة.
+
+وفي [[pool]] تفصيلة: اللي بيخلص **بيسلّم مكانه** للي واقف أول الطابور، ومبينقّصش [[busy]] غير لو مفيش حد واقف. لو نقّصها وبعدين صحّى اللي في الطابور، ممكن طلب جديد ياخد المكان في اللحظة اللي بينهم، ويبقى فيه اتنين شغالين والحد واحد. جرّبناها وحصلت.
 
 ومتوسّعش الطابور لـ ٥٠ على قاعدة حقيقية عشان الرقم حلو: القاعدة ليها حد، والطابور ممكن يكون موجود عشان يحميها.` },
             { lvl: 'تحدي', t: R`**بطء من غير لفّة باينة:** سيرفر كل طلب فيه بيفتح سلة وبيسمع حدث تغيّر السعر. بيبطأ مع الوقت، ومفيش [[find]] ولا حفظ. لاقي الحاجة اللي بتكبر، واطبعها جنب المعدل، وصلّحها.
@@ -775,7 +862,7 @@ console.log("listeners left:", e.listenerCount("price"));`, expect: [R`whole fil
           pre: [{ to: "diag/بيبطأ كل ما يشتغل", why: R`الفرق بين برنامج بيحسب وبرنامج مستني` }, "diag/exit code"],
           learn: R`تفرّق بين تلات حالات شكلهم واحد على الشاشة: لفّة ملهاش آخر، وبرنامج مستني حاجة مش هتيجي، وبرنامج خلص والخرج محبوس. ولكل واحدة أمر بيكشفها وتصليح.`,
           out: R`[[exit 124]] من [[timeout]]، وآخر سطر [[start design]] من غير [[done]]، والحلقة بالاسم: [[design > photos > design]]. و [[still open: [ 'Timeout' ]]] لبرنامج خلص ومخرجش.`,
-          desc: R`سكربت بيحسب خطة مشروع كان بياخد ثانية. النهارده شغّلناه وقعد. مفيش error، ومفيش stack trace، والمؤشر بيرعش. نستنى؟ قد إيه؟
+          desc: R`سكربت بيمشي على مهام مشروع، ويعدّ كل مهمة وراها كام مهمة، كان بيخلص في ثانية. النهارده شغّلناه وقعد. مفيش error، ومفيش stack trace، والمؤشر بيرعش. نستنى؟ قد إيه؟
 
 لما البرنامج بيقع، بيقولك فين. لما بيعلّق **مبيقولش حاجة**، فأول شغلتك إنك تخلّيه يتكلم. وفيه تلات أسباب مختلفين تمامًا، وعلاج كل واحد مبينفعش للتاني.`,
           example: R`timeout 5 node plan.js loop.json; echo "exit $?"
@@ -804,22 +891,32 @@ work | grep --line-buffered step`,
 const fs = require("node:fs");
 const tasks = JSON.parse(fs.readFileSync(process.argv[2] ?? "tasks.json", "utf8"));
 
-// a task starts after its parent starts, and after the task it waits for ends
-function startDay(id) {
-  let day = 0;
+// how many tasks have to exist before this one works: itself, its parent, the task it waits for, and so on back
+function tasksBehind(id) {
+  let count = 0;
   const line = [id];
   while (line.length) {
     const t = tasks[line.shift()];
-    day += 1;
+    count += 1;
     if (t.parent) line.push(t.parent);
     if (t.waits) line.push(t.waits);
   }
-  return day;
+  return count;
 }
 for (const id of Object.keys(tasks)) {
   if (process.env.TRACE) fs.writeSync(2, $__btstart $__{id}\n$__bt);
-  console.log(id, startDay(id));
+  console.log(id, tasksBehind(id));
   if (process.env.TRACE) fs.writeSync(2, $__btdone  $__{id}\n$__bt);
+}
+~~~
+
+~~~json tasks.json (ملف سليم)
+{
+  "launch": { "parent": null, "waits": null },
+  "site": { "parent": "launch", "waits": null },
+  "photos": { "parent": "launch", "waits": "site" },
+  "logo": { "parent": "site", "waits": null },
+  "print": { "parent": "photos", "waits": "logo" }
 }
 ~~~
 
@@ -854,7 +951,7 @@ done  site
 start design
 ~~~
 
-[[start design]] من غير [[done]]. اتحددت في مهمة واحدة. ليه كاتبين [[fs.writeSync(2, …)]] مش [[console.log]]؟ [[console.log]] على أنبوبة أو ترمنال ممكن يأجّل الكتابة للحظة البرنامج يفضى فيها (بيفرق حسب النظام، من وثائق Node)، وبرنامج بيلف مبيفضاش. [[writeSync]] بيكتب ويرجع. و [[2]] = stderr، عشان ميدخلش في النتيجة.
+[[start design]] من غير [[done]]. اتحددت في مهمة واحدة. ليه كاتبين [[fs.writeSync(2, …)]] مش [[console.log]]؟ [[console.log]] ساعات بيأجّل الكتابة للحظة البرنامج يفضى فيها، وبرنامج بيلف مبيفضاش. من وثائق Node: بيحصل على أنبوبة في لينكس وماك، وعلى الترمنال في ويندوز. [[writeSync]] بيكتب ويرجع. و [[2]] = stderr، عشان ميدخلش في النتيجة.
 
 ### السبب
 
@@ -915,7 +1012,43 @@ refused: site cannot have waits print: site > print > photos > site
 ~~~
 
 1. **الباب:** [[link]] بترفض العلاقة لو الناحية التانية بتوصل لينا أصلًا، على [[parent]] و [[waits]] **مع بعض**. والرسالة فيها السلسلة كاملة، فاللي بيستخدم البرنامج يعرف يصلّح إيه.
-2. **الماشي نفسه:** [[seen]] بتضمن إن مفيش مهمة تتزار مرتين، فالمشي عمره ما يعدّي عدد المهام.
+2. **الماشي نفسه:** [[seen]] بتضمن إن مفيش مهمة تتزار مرتين، فالمشي عمره ما يعدّي عدد المهام. والبرنامج الأصلي بياخد الاتنين: يفحص الملف وهو بيفتحه، ويعدّ بـ [[seen]]:
+
+~~~js plan3.js
+const fs = require("node:fs");
+const { loops } = require("./plan2.js");
+const file = process.argv[2] ?? "tasks.json";
+const tasks = JSON.parse(fs.readFileSync(file, "utf8"));
+
+const bad = loops(tasks);
+if (bad.length) { console.error($__bt$__{file} has a loop: $__{bad[0]}$__bt); process.exit(1); }
+
+function tasksBehind(id) {
+  const seen = new Set(), line = [id];
+  while (line.length) {
+    const at = line.shift();
+    if (seen.has(at)) continue;
+    seen.add(at);
+    line.push(...[tasks[at].parent, tasks[at].waits].filter(Boolean));
+  }
+  return seen.size;
+}
+for (const id of Object.keys(tasks)) console.log(id, tasksBehind(id));
+~~~
+
+~~~text الناتج
+$ node plan3.js loop.json; echo "exit $?"
+loop.json has a loop: design > photos > design
+exit 1
+$ node plan3.js tasks.json
+launch 1
+site 2
+photos 3
+logo 3
+print 5
+~~~
+
+ومعاها هدية: [[plan.js]] على الملف **السليم** كان بيقول [[print 8]]، والملف كله فيه ٥ مهام. [[launch]] و [[site]] كانوا بيتعدّوا كل مرة نوصلهم من طريق. نفس السبب اللي علّقه في ملف، كان بيغلّطه في سكوت في ملف تاني.
 
 **حل مرفوض:** الباب لوحده. الملف [[loop.json]] اتحفظ من النسخة القديمة، وهيفضل يعلّق البرنامج عند كل واحد عنده ملف زيه.
 
@@ -950,7 +1083,7 @@ all steps passed: ok
 still open: [ 'Timeout' ]
 ~~~
 
-[[process.getActiveResourcesInfo()]] بترجّع أنواع الحاجات المفتوحة. [[Timeout]] = مؤقّت، ودوّرنا على [[setInterval]] في الكود: تنضيف الجلسات كل دقيقة. و [[server.close()]] ملهاش دعوة بيه.
+[[process.getActiveResourcesInfo()]] بترجّع أنواع الحاجات المفتوحة. لو شغّلتها في ترمنال عادي من غير أنبوبة هتلاقي معاها [[TTYWrap]]: دي الشاشة نفسها، ومبتمسكش العملية، فسيبها. [[Timeout]] = مؤقّت، ودوّرنا على [[setInterval]] في الكود: تنضيف الجلسات كل دقيقة. و [[server.close()]] ملهاش دعوة بيه.
 
 ~~~text FIX=1 timeout 8 node job.js
 all steps passed: ok
@@ -999,7 +1132,7 @@ after 3s: step 3
 | المعالج شغّال؟ | [[top]]، أو Task Manager | بيلف. دوّر على شرط الوقوف |
 | غير كده | | مستني. مين المفروض يرد؟ وفين الـ timeout؟ |
 
-قسناهم على البرنامجين اللي فوق وهما «واقفين»: [[plan.js]] خد ٣٫٤٥ ثانية معالج في ٣٫٥ ثانية، وبرنامج فيه [[setInterval]] بس خد صفر.`,
+قسناهم على البرنامجين اللي فوق وهما «واقفين»: [[plan.js]] خد ٣٫٤٥ ثانية معالج في ٣٫٥ ثانية، وبرنامج فيه [[setInterval]] بس خد أقل من عُشر ثانية، وده وقت قيامه.`,
           lines: [
             R`متستناش: اقفله بعد ٥ ثواني. [[124]] = [[timeout]] هو اللي قفله.`,
             R`نفس التشغيلة بسطر قبل كل خطوة وسطر بعدها. آخر [[start]] من غير [[done]] هو المكان.`,
@@ -1036,7 +1169,7 @@ fetch(url)                3.1s still waiting
 { timeout: 500 }          3.0s still waiting
 ~~~
 
-[[{ timeout: 500 }]] مش اختيار موجود في [[fetch]]، و JavaScript مبتشتكيش من مفتاح زيادة في object. فالكود شكله محمي، ومش محمي. كانت شغّالة في مكتبات أقدم ([[node-fetch]] نسخة ٢ و [[axios]])، وده بالظبط إزاي بتتنقل بالنسخ.
+[[{ timeout: 500 }]] مش اختيار موجود في [[fetch]]، و JavaScript مبتشتكيش من مفتاح زيادة في object. فالكود شكله محمي، ومش محمي. الاختيار ده موجود في مكتبات تانية ([[axios]]، و [[node-fetch]] نسخة ٢)، وكده بيتنقل بالنسخ من مشروع لمشروع.
 
 الأوحش من غياب الحماية حماية محدش جرّبها. سيرفر صامت زي ده ١٠ سطور، وبيقولك الحقيقة في ٣ ثواني.` },
             { lvl: 'تطبيق', t: R`**ابني فحص قبل الفتح:** ملف أقسام متجر: كل قسم ليه [[parent]]. حد عدّل في الداتابيز بإيده وعمل قسم أبوه ابنه. اكتب [[breadcrumb(id)]] بترجّع المسار ([[الرئيسية > ملابس > قمصان]])، ومتعلّقش أبدًا، وتقول في الـ error مين اللي بيلف.`, done: R`المسار السليم بيطلع، والبايظ بيرمي error فيه الحلقة، والسكربت خلص.`, sol: R`~~~js crumbs.js
