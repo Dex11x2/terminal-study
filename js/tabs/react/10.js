@@ -1,1622 +1,1338 @@
 // تكملة تاب react: الأقسام دي بتتضاف للتاب اللي اتعرّف في js/tabs/react/01.js (شرح حقول الدرس في أوله)
 MORE("react", [
     {
-      t: "الاختبارات",
-      l: 3,
-      n: "اختبر الكومبوننت زي ما المستخدم بيستخدمه: Vitest و Testing Library و user-event، و API وهمي بـ MSW",
+      t: "مكونات تتعاد في أي مشروع",
+      l: 1,
+      n: "القارئ يصمّم component غيره يستخدمه: modal وتابات وقوايم، بـ API واضح، ومبيوقّعش الصفحة لو وقع.",
       items: [
         {
-          cmd: "Vitest + Testing Library",
-          title: "أول اختبار لكومبوننت: ارسمه، ودوّر عليه، واتأكد",
-          desc: R`اختبار الكومبوننت بيعمل تلات حاجات: يرسمه في DOM وهمي ([[jsdom]] أو [[happy-dom]] جوه Node)، ويدوّر على العناصر زي ما المستخدم بيشوفها ([[screen.getByRole('button', { name: 'Increment' })]])، ويتأكد من النتيجة ([[toBeInTheDocument]] و [[toHaveTextContent]]).
+          cmd: "compound components",
+          title: "Tabs و Accordion و Select: أجزاء بتشتغل مع بعض من غير props كتير",
+          desc: R`الـ compound component مجموعة components صغيرة بتتشارك state من غير ما المستخدم يوصّلها: [[<Tabs>]] و [[<Tabs.List>]] و [[<Tabs.Tab value="a">]] و [[<Tabs.Panel value="a">]]. الأب بيمسك الـ state ويحطها في context، والأجزاء بتقراها. ده الشكل اللي shadcn و Radix و Headless UI مبنيين بيه.
 
-الأدوات: Vitest بيشغّل الاختبارات ويفهم إعدادات Vite نفسها، و [[@testing-library/react]] بيرسم ويدّيك [[screen]]، و [[@testing-library/jest-dom]] بيضيف matchers للـ DOM. أوامر [[vitest]] نفسها (watch و run و coverage) في تاب «فحص الكود».`,
-          example: R`// npm i -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/jest-dom @testing-library/user-event
-// vitest.config.ts
-import { defineConfig } from 'vitest/config'
-import react from '@vitejs/plugin-react'
-export default defineConfig({ plugins: [react()], test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'] } })
-// src/test/setup.ts
-import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
-afterEach(() => cleanup())
-// src/components/Counter.test.tsx
-import { render, screen, fireEvent } from '@testing-library/react'
-import { it, expect } from 'vitest'
-import { Counter } from './Counter'
-it('starts at the given number and increments on click', () => {
-  render(<Counter start={5} />)
-  expect(screen.getByText('Count: 5')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Increment' }))
-  expect(screen.getByText('Count: 6')).toBeInTheDocument()
-})`,
-          try: R`في مشروع الـ lab اعمل [[Counter]] بياخد [[start]] ويعرض [[Count: {count}]] وزرار Increment. ركّب الأدوات، واعمل الملفات التلاتة، وضيف [[scripts.test: "vitest"]]، وشغّل [[npm test]]. بعدين غيّر النص في الكومبوننت لـ [[Total: ]] واقرا رسالة الفشل: Testing Library بيطبع الـ DOM كله عشان تشوف إيه اللي اترسم فعلًا.`,
-          flag: "script",
-          deep: {
-            why: R`الـ components بتتغير كل يوم: refactor، أو مكتبة جديدة، أو حد بيصلّح bug في مكان ويكسر مكان. اختبار بيرسم الكومبوننت ويضغط عليه بيقولك في ثواني إن «الزرار لسه بيزوّد» من غير ما تفتح المتصفح. وفي الـ take-home assignments، الاختبارات من أول الحاجات اللي المراجع بيدوّر عليها.`,
-            how: R`Vitest بيشغّل كل ملف [[*.test.tsx]] في Node. [[environment: 'jsdom']] بيعمل [[window]] و [[document]] وهميين (مفيش رسم حقيقي ولا layout: أحجام العناصر كلها صفر). و [[happy-dom]] بديل أسرع بس أقل اكتمالًا، والاتنين بيتركّبوا لوحدهم كـ package. وبيقرا [[vite.config]] أو [[vitest.config.ts]]، فالـ aliases والـ plugin بتاع React شغالين من غير إعداد تاني.
+البديل component واحد بياخد [[tabs={[{ label, content, disabled, icon }]}]]، وده بيتكسر أول ما حد يحتاج أيقونة في مكان مختلف أو badge جنب تاب معين. مع الـ compound، المستخدم بيرتّب الأجزاء ويحط اللي هو عايزه بينهم.`,
+          example: R`import { createContext, useContext, useId, useState, type ReactNode } from 'react'
 
-[[render(<Counter />)]] بيعمل root جديد في [[document.body]] ويرسم فيه، و [[screen]] بيدوّر في [[document.body]] كله. و [[fireEvent.click]] بيبعت event واحد بس (الدرس الجاي بعد الجاي فيه user-event الأدق). و React Testing Library بيلف الـ render والـ events في [[act()]] لوحده، فالتحديثات بتتطبق قبل السطر اللي بعده.
-
-ملف الـ setup بيتنفذ قبل كل ملف اختبار: [[@testing-library/jest-dom/vitest]] بيضيف [[toBeInTheDocument]] و [[toHaveValue]] و [[toBeDisabled]] و [[toHaveAttribute]] لـ expect. و [[cleanup()]] بيشيل اللي اترسم بعد كل اختبار: Testing Library بيعمل ده لوحده لو [[globals: true]]، ومن غيرها لازم تكتبه، وإلا عناصر الاختبار الأول هتفضل موجودة في التاني وتلاقي «Found multiple elements».
-
-ولو هتستخدم [[describe]] و [[it]] من غير import، ضيف [[globals: true]] في الـ config و [["types": ["vitest/globals", "@testing-library/jest-dom"]]] في tsconfig.`,
-            when: R`أي component فيه منطق: شروط عرض، أو فورم، أو حالات loading و error، أو حسابات. الكومبوننت اللي بيعرض props وخلاص ممكن ميستاهلش. وابدأ بالأجزاء اللي لو باظت هتكلّف فلوس (الـ checkout، والتسجيل، والصلاحيات).`,
-            mistakes: R`تختبر تفاصيل التنفيذ: قيمة state جوه الكومبوننت أو اسم دالة داخلية، فأي refactor يكسر الاختبار والسلوك لسه صح. وتنسى [[environment: 'jsdom']] فتاخد [[document is not defined]]. وتنسى ملف الـ setup فـ [[toBeInTheDocument]] مش موجودة. و [[container.querySelector('.btn-primary')]] بدل [[getByRole]]: الكلاس بيتغير مع كل تعديل ديزاين. وتفتكر إن jsdom بيرسم: أي حاجة معتمدة على الأحجام (virtual lists، و charts، و IntersectionObserver) مش هتشتغل فيه، ودي مكانها اختبار في متصفح حقيقي.`
-          },
-          teach: R`## الفكرة: ٣ ملفات، وكل اختبار ٣ خطوات
-
-المثال فيه ٣ ملفات ورا بعض: إعداد Vitest ([[vitest.config.ts]])، وملف بيتنفذ قبل الاختبارات ([[src/test/setup.ts]])، والاختبار نفسه ([[Counter.test.tsx]]). والكومبوننت [[Counter]] موجود في الـ solCode. اتشغّل في مشروع Vite + React 19.3 بـ Vitest 5.0 و jsdom 30 و @testing-library/react 16.3 و @testing-library/jest-dom 7.0، على ويندوز.
-
----
-
-## ١. التركيب: [[npm i -D ...]]
-
-~~~powershell
-npm i -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/jest-dom @testing-library/user-event
-~~~
-
-[[-D]] = [[--save-dev]]: المكتبات دي بتتسجّل في [[devDependencies]]، يعني للتطوير بس ومش بتدخل في الموقع اللي بيتنشر.
-
-| المكتبة | دورها |
-|---|---|
-| [[vitest]] | بيلاقي ملفات الاختبار ويشغّلها ويطبع النتيجة |
-| [[jsdom]] | متصفح «وهمي» مكتوب بـ JavaScript: فيه [[document]] و [[window]] جوه Node |
-| [[@testing-library/react]] | بيدّيك [[render]] اللي بيرسم الـ component، و [[screen]] اللي بيدوّر في الصفحة، و [[fireEvent]] اللي بيبعت events |
-| [[@testing-library/dom]] | الأساس اللي react بيعتمد عليه (لازم يتركّب معاه) |
-| [[@testing-library/jest-dom]] | بيضيف لـ [[expect]] matchers خاصة بالـ DOM زي [[toBeInTheDocument]] و [[toHaveTextContent]] |
-| [[@testing-library/user-event]] | للدرس بعد الجاي |
-
----
-
-## ٢. [[vitest.config.ts]]
-
-~~~text vitest.config.ts
-import { defineConfig } from 'vitest/config'
-import react from '@vitejs/plugin-react'
-export default defineConfig({ plugins: [react()], test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'] } })
-~~~
-
-- [[defineConfig]] من [[vitest/config]] (مش من [[vite]]): نفس دالة Vite بس TypeScript بيعرف فيها خانة [[test]].
-- [[plugins: [react()]]]: نفس الـ plugin بتاع Vite، عشان JSX يتحوّل صح.
-- [[environment: 'jsdom']]: شغّل الاختبارات جوه DOM وهمي. الافتراضي [[node]]، ومفيهوش [[document]].
-- [[setupFiles]]: ملفات تتنفذ قبل كل ملف اختبار.
-
-جربنا نشغّل نفس الاختبار بـ [[--environment node]]:
-
-~~~text الناتج
-× starts at the given number and increments on click
-ReferenceError: document is not defined
-~~~
-
-## ٣. [[setup.ts]]
-
-~~~text src/test/setup.ts
-import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
-afterEach(() => cleanup())
-~~~
-
-- السطر الأول import من غير أسماء: بيشغّل ملف بيضيف matchers جديدة لـ [[expect]] بتاع Vitest. من غيره:
-
-~~~text الناتج (من غير setupFiles)
-× starts at the given number and increments on click
-Error: Invalid Chai property: toBeInTheDocument
-~~~
-
-Chai هي مكتبة الـ assertions اللي جوه [[expect]] بتاع Vitest، وبتقولك إنها متعرفش الـ matcher ده.
-
-- [[afterEach(() => cleanup())]]: بعد كل اختبار ([[it]]) شيل كل اللي [[render]] رسمه. عملنا ملف فيه اختبارين كل واحد بيرسم Counter، من غير الـ cleanup:
-
-~~~text الناتج (من غير cleanup)
-× second
-TestingLibraryElementError: Found multiple elements with the role "button"
-~~~
-
-الـ Counter بتاع الاختبار الأول لسه في الـ DOM، فبقى فيه زرارين.
-
----
-
-## ٤. الاختبار سطر سطر
-
-~~~text Counter.test.tsx
-import { render, screen, fireEvent } from '@testing-library/react'
-import { it, expect } from 'vitest'
-import { Counter } from './Counter'
-~~~
-
-- [[render]]: يرسم component في [[document.body]].
-- [[screen]]: object فيه دوال بحث بتدوّر في [[document.body]] كله.
-- [[fireEvent]]: يبعت event للعنصر.
-- [[it(name, fn)]]: اختبار واحد. الاسم جملة بتوصف السلوك، وهي اللي بتظهر في الناتج.
-- [[expect(x)]]: «اتأكد إن x ...»، وبعده الـ matcher.
-
-~~~text Counter.test.tsx
-render(<Counter start={5} />)
-~~~
-
-**الخطوة ١: ارسم.** نفس الـ JSX اللي هتكتبه في التطبيق.
-
-~~~text Counter.test.tsx
-expect(screen.getByText('Count: 5')).toBeInTheDocument()
-~~~
-
-**الخطوة ٢: دوّر واتأكد.** [[getByText]] بيدوّر على عنصر النص بتاعه كله «Count: 5». ولو ملقاش بيرمي error على طول، فالاختبار يفشل هنا. و [[toBeInTheDocument()]] بيتأكد إنه جوه الصفحة.
-
-> في الـ DOM الـ [[<p>]] ده فيه text nodes اتنين: «Count: » و «5» (لأن [[{count}]] حتة لوحدها في JSX). [[getByText]] بيقارن بالنص الكامل للعنصر، فبيلاقيه عادي.
-
-~~~text Counter.test.tsx
-fireEvent.click(screen.getByRole('button', { name: 'Increment' }))
-expect(screen.getByText('Count: 6')).toBeInTheDocument()
-~~~
-
-**الخطوة ٣: اعمل حاجة واتأكد من النتيجة.** [[getByRole('button', { name: 'Increment' })]] يعني «زرار اسمه Increment»، زي ما المستخدم أو قارئ الشاشة يشوفه. [[fireEvent.click]] بيدوسه، و Testing Library بيستنى React تطبّق التحديث قبل السطر اللي بعده، فالنص بقى 6.
-
----
-
-## ٥. التشغيل
-
-~~~powershell
-npx vitest run src/components/Counter.test.tsx --reporter=verbose
-~~~
-
-[[run]]: شغّل مرة واحدة واخرج (من غيرها [[vitest]] بيفضل شغال ويعيد مع كل حفظ: watch). و [[--reporter=verbose]]: اعرض كل اختبار باسمه.
-
-~~~text الناتج
- ✓ src/components/Counter.test.tsx > starts at the given number and increments on click 118ms
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Duration  1.26s (environment 69%, setup 15%, tests 11%, transform 4%, import 1%)
-~~~
-
-اللي يلفت النظر في [[Duration]]: ٦٩٪ من الوقت راح في تجهيز jsdom، والاختبار نفسه ١١٪.
-
-### لما الاختبار يفشل
-
-غيّرنا النص في الكومبوننت لـ [[Total: ]]:
-
-~~~text الناتج
- FAIL  src/components/Counter.test.tsx > starts at the given number and increments on click
-TestingLibraryElementError: Unable to find an element with the text: Count: 5. ...
-<body>
-  <div>
-    <div>
-      <p>
-        Total:
-        5
-      </p>
-      <button>
-        Increment
-      </button>
-    </div>
-  </div>
-</body>
- ❯ src/components/Counter.test.tsx:6:17
-      6|   expect(screen.getByText('Count: 5')).toBeInTheDocument()
-       |                 ^
-~~~
-
-Testing Library طبع الـ DOM اللي اترسم فعلًا، و Vitest شاور على السطر اللي فشل. الـ [[<div>]] الخارجي ده اللي [[render]] عمله وحط الكومبوننت جواه.
-
----
-
-## ٦. الـ solCode
-
-[[Counter]] نفسه: [[useState(start)]] بقيمة أولى من الـ prop، و [[{ start = 0 }]] معناها لو الـ prop مجاش خده 0، و [[start?: number]] الـ [[?]] معناها إن الـ prop اختياري. و [[setCount(c => c + 1)]] بياخد القيمة الحالية ويزوّدها.
-
-وفي [[package.json]]: [["test": "vitest"]] بيخلي [[npm test]] يشغّله في وضع watch، و [["test:run": "vitest run"]] للـ CI.
-
----
-
-## الخلاصة
-
-| الخطوة | الكود |
-|---|---|
-| ارسم | [[render(<Counter start={5} />)]] |
-| دوّر زي المستخدم | [[screen.getByRole('button', { name: 'Increment' })]] و [[getByText]] |
-| اعمل حاجة | [[fireEvent.click(...)]] |
-| اتأكد | [[expect(...).toBeInTheDocument()]] |
-
-| الخطأ | السبب |
-|---|---|
-| [[document is not defined]] | خانة [[environment: 'jsdom']] ناقصة من [[vitest.config.ts]]، فالاختبار شغال في Node من غير DOM |
-| [[Invalid Chai property: toBeInTheDocument]] | ملف الـ setup مش متسجّل أو ناقصه import الـ jest-dom |
-| [[Found multiple elements]] بين اختبارين | الـ cleanup ناقص |`,
-          lines: [
-            R`بنجيب [[defineConfig]] من [[vitest/config]] مش من [[vite]]، عشان TypeScript يعرف خانة [[test]] ويكمّلها لك. ده ملف [[vitest.config.ts]] جنب [[package.json]]، وبيتقري قبل أي اختبار.`,
-            R`نفس الـ plugin اللي Vite بيستخدمه عشان يحوّل JSX و TSX. من غيره ملف الاختبار اللي فيه [[<Counter />]] مش هيتفهم، أو هيتحوّل بإعدادات مختلفة عن التطبيق الحقيقي.`,
-            R`[[plugins]] زي التطبيق. [[environment: 'jsdom']] بيدّي كل اختبار [[document]] و [[window]] وهميين جوه Node؛ من غيرها [[render]] هيرمي [[document is not defined]]. و [[setupFiles]] ملف بيتنفذ قبل كل ملف اختبار، فيه الإعداد اللي كل الاختبارات محتاجاه.`,
-            R`ده أول سطر في ملف الـ setup: بيضيف لـ [[expect]] matchers للـ DOM زي [[toBeInTheDocument]] و [[toHaveTextContent]] و [[toBeDisabled]]. لازم المسار اللي آخره [[/vitest]] عشان يتسجّل في expect بتاع Vitest؛ من غيره هتشوف [[Invalid Chai property: toBeInTheDocument]].`,
-            R`[[cleanup]] بيشيل كل اللي [[render]] رسمه من الـ [[document]]. Testing Library بتناديه لوحدها بس لو [[afterEach]] موجودة كـ global (يعني [[globals: true]] في الإعداد)؛ هنا مش مفعّلة فبننادي إحنا.`,
-            R`[[afterEach]] بتسجّل دالة تتنفذ بعد كل اختبار. لازم import صريح من [[vitest]] لأننا مش مفعّلين [[globals]].`,
-            R`بعد كل اختبار الـ DOM يرجع فاضي. من غيره الـ components من الاختبار اللي فات بتفضل مرسومة، فاختبار تاني بيدوّر على نفس الزرار يلاقي اتنين ويرمي [[Found multiple elements]].`,
-            R`ده أول ملف الاختبار نفسه. [[render]] بيرسم الـ component في الـ document الوهمي، و [[screen]] فيه دوال البحث على الصفحة كلها ([[getByText]] و [[getByRole]] وغيرهم)، و [[fireEvent]] بيبعت event واحد لعنصر زي click.`,
-            R`[[it]] بتعرّف اختبار واحد باسم ودالة، و [[expect]] بتاخد قيمة وتتأكد منها بـ matcher؛ لو مطلعتش زي المتوقع الاختبار يفشل ويقولك المتوقع والفعلي.`,
-            R`الـ component اللي بنختبره، بنعمله import زي ما التطبيق بيعمل. الاختبار بيتعامل معاه من برا بس: يرسمه ويدوس عليه ويبص على الشاشة، من غير ما يقرا الـ state بتاعته.`,
-            R`اسم الاختبار جملة بتوصف السلوك اللي المستخدم يشوفه، فلما يفشل تقرا في الـ output بالظبط إيه اللي اتكسر. والدالة اللي بعده هي جسم الاختبار.`,
-            R`بيرسم [[Counter]] بـ prop [[start]] قيمته 5 جوه [[document.body]]. [[render]] ملفوف في [[act]]، فبعد السطر ده العنصر موجود والـ effects اتنفذت.`,
-            R`[[getByText]] بيدوّر على عنصر نصه [[Count: 5]] بالظبط، ولو ملقاهوش بيرمي error فورًا فالاختبار يفشل هنا ومعاه شكل الـ DOM في الرسالة. و [[toBeInTheDocument]] بتأكد إنه فعلًا جوه الصفحة.`,
-            R`[[getByRole]] بيلاقي الزرار بدوره ([[button]]) واسمه اللي قارئ الشاشة بيقوله، زي ما المستخدم بيلاقيه، مش بـ class أو id ممكن يتغيروا. و [[fireEvent.click]] بيبعت click واحد عليه، فالـ handler يشتغل والـ state يتغير.`,
-            R`بعد الضغط بندوّر من جديد على النص الجديد. [[fireEvent]] ملفوف في [[act]]، فالـ re-render خلص قبل السطر ده ومش محتاج تستنى.`,
-            R`قفلة الاختبار [[it]].`,
-          ],
-          sol: R`[[npm test]] المفروض يطبع ملف واحد واختبار واحد passed، ويفضل شغال (watch). لما تغيّر النص لـ [[Total:]]، الاختبار بيفشل بـ «Unable to find an element with the text: Count: 5» وتحته الـ DOM اللي اترسم فعلًا ([[<p>Total: 5</p>]])، فتعرف على طول هل المشكلة في الكومبوننت ولا في الاختبار.
-
-لو شفت «document is not defined» فالـ environment ناقصة. ولو «Invalid Chai property: toBeInTheDocument» فالـ setup file مش متسجّل أو مش بيعمل import لـ [[jest-dom/vitest]].`,
-          solCode: R`// src/components/Counter.tsx
-import { useState } from 'react'
-
-export function Counter({ start = 0 }: { start?: number }) {
-  const [count, setCount] = useState(start)
-  return (
-    <div>
-      <p>Count: {count}</p>
-      <button onClick={() => setCount(c => c + 1)}>Increment</button>
-    </div>
-  )
+type TabsCtx = { active: string; setActive: (v: string) => void; baseId: string }
+const Ctx = createContext<TabsCtx | null>(null)
+function useTabs() {
+  const ctx = useContext(Ctx)
+  if (!ctx) throw new Error('Tabs.* must be used inside <Tabs>')
+  return ctx
 }
-// package.json
-// "scripts": { "test": "vitest", "test:run": "vitest run" }`
-        },
-        {
-          cmd: "getByRole و findBy",
-          title: "دوّر على العناصر زي المستخدم، واستنى البيانات اللي جاية من السيرفر",
-          desc: R`Testing Library بيدّيك تلات عائلات: [[getBy*]] بيرجّع العنصر أو يرمي error فورًا، و [[queryBy*]] بيرجّع [[null]] لو مش موجود (عشان تتأكد إن حاجة مش ظاهرة)، و [[findBy*]] بيرجّع promise بتستنى لحد ما العنصر يظهر (افتراضيًا لحد ثانية). وكل واحدة ليها [[All]] للأكتر من عنصر.
-
-والترتيب اللي تدوّر بيه: [[ByRole]] بالاسم ([[{ name: 'Save' }]]) أولًا، وبعدين [[ByLabelText]] للخانات، وبعدين [[ByText]]، و [[ByTestId]] آخر حل. و [[waitFor(() => expect(...))]] لما تستنى حاجة مش عنصر (دالة اتنادت مثلًا).`,
-          example: R`import { screen, waitFor } from '@testing-library/react'
-import { it, expect, vi } from 'vitest'
-
-it('shows products from the API', async () => {
-  renderWithProviders(<Products />)
-  expect(screen.getByText('Loading...')).toBeInTheDocument()
-  expect(await screen.findByRole('link', { name: 'Mug' })).toHaveAttribute('href', '/products/1')
-  expect(screen.getAllByRole('listitem')).toHaveLength(2)
-  expect(screen.queryByText('Loading...')).not.toBeInTheDocument()
-})
-it('reports the view once', async () => {
-  const track = vi.fn()
-  renderWithProviders(<Products onLoaded={track} />)
-  await waitFor(() => expect(track).toHaveBeenCalledWith(2))
-})`,
-          try: R`خد [[Products]] من درس useQuery (بيعرض Loading وبعدين [[<li><Link>]] لكل منتج). اكتب الاختبار الأول، وبعدين غيّر [[findByRole]] لـ [[getByRole]] واقرا الخطأ. وبعدين افتح [[screen.logTestingPlaygroundURL()]] أو [[screen.debug()]] جوه الاختبار وشوف الـ roles المتاحة. (الـ wrapper والـ API الوهمي في الدرسين الجايين، فممكن تأجّل التشغيل لحد ما تخلصهم.)`,
+export function Tabs({ defaultValue, children }: { defaultValue: string; children: ReactNode }) {
+  const [active, setActive] = useState(defaultValue)
+  return <Ctx value={{ active, setActive, baseId: useId() }}><div>{children}</div></Ctx>
+}
+Tabs.List = function TabsList({ children }: { children: ReactNode }) {
+  return <div role="tablist">{children}</div>
+}
+Tabs.Tab = function Tab({ value, children }: { value: string; children: ReactNode }) {
+  const { active, setActive, baseId } = useTabs()
+  return <button role="tab" id={$__bt$__{baseId}-tab-$__{value}$__bt} aria-selected={active === value} aria-controls={$__bt$__{baseId}-panel-$__{value}$__bt} onClick={() => setActive(value)}>{children}</button>
+}
+Tabs.Panel = function TabPanel({ value, children }: { value: string; children: ReactNode }) {
+  const { active, baseId } = useTabs()
+  if (active !== value) return null
+  return <div role="tabpanel" id={$__bt$__{baseId}-panel-$__{value}$__bt} aria-labelledby={$__bt$__{baseId}-tab-$__{value}$__bt}>{children}</div>
+}
+// <Tabs defaultValue="orders"><Tabs.List><Tabs.Tab value="orders">Orders</Tabs.Tab><Tabs.Tab value="returns">Returns <Badge>3</Badge></Tabs.Tab></Tabs.List><Tabs.Panel value="orders">...</Tabs.Panel></Tabs>`,
+          try: R`استخدم Tabs بتلات تابات، وحط [[<Badge>]] جوه واحد منهم. اختبره بـ Testing Library: [[getByRole('tab', { name: 'Returns 3' })]] ودوس عليه واتأكد إن [[getByRole('tabpanel')]] اتغير. بعدين ضيف تنقل بالأسهم: في [[Tabs.List]] اسمع لـ [[onKeyDown]] و ArrowRight يحرّك للتاب اللي بعده.`,
           flag: "script",
           deep: {
-            why: R`المستخدم مبيعرفش class ولا id: بيشوف زرار اسمه «Save» وخانة جنبها «Email». لما الاختبار بيدوّر بنفس الطريقة، بيفضل شغال مع أي تغيير في الشكل، وبيفشل لو الزرار فعلًا اختفى أو اتغير اسمه. وكمان [[getByRole]] بيختبر الـ accessibility ببلاش: لو مش لاقي الزرار بالاسم، قارئ الشاشة كمان مش هيلاقيه.`,
-            how: R`[[getByRole('button', { name: 'Save' })]] بيحسب الـ accessibility tree زي المتصفح: الـ role من العنصر نفسه ([[<button>]] يبقى button، و [[<a href>]] يبقى link، و [[<li>]] يبقى listitem، و [[<input type="checkbox">]] يبقى checkbox، و [[<h1>]] يبقى heading)، والاسم من النص أو الـ label أو [[aria-label]]. والـ name ممكن يبقى regex: [[{ name: /save/i }]].
+            why: R`مكتبات الـ UI محتاجة مرونة من غير ما الـ API ينفجر. component بـ ٢٠ prop ([[renderTabLabel]] و [[tabClassName]] و [[showBadgeOn]]) صعب يتفهم وصعب يتوسع. الـ compound بيدّي المستخدم JSX عادي يرتّبه زي ما هو عايز، والمنطق (مين active، والـ ids، والـ aria) مخبّي جوه. ولما تستخدم shadcn هتلاقي كل حاجة كده ([[<Select><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>...]])، فلازم تعرف بتشتغل إزاي.`,
+            how: R`الأب ([[Tabs]]) صاحب الـ state، وبيحطها في context مع [[setActive]] و [[baseId]]. كل جزء بيقرا بـ [[useTabs()]]، اللي بيرمي error لو اتنده برا [[<Tabs>]]، فأي حد يستخدم [[<Tabs.Tab>]] لوحده يعرف فورًا.
 
-[[findBy]] = [[waitFor]] + [[getBy]]: بيجرّب كل ٥٠ms لحد ما يلاقي أو يعدّي الـ timeout (ثانية افتراضيًا، وتقدر تغيّرها في التالت argument). ده اللي بتحتاجه مع أي حاجة async: fetch، أو lazy component، أو setTimeout. أما [[getBy]] بعد الـ fetch على طول فبيفشل لأن البيانات لسه موصلتش.
+[[Tabs.List = ...]] بيحط الأجزاء كخصائص على الدالة، فالـ import واحد والكتابة [[Tabs.Tab]] بتوضّح إنهم عيلة. shadcn بيصدّرهم أسماء منفصلة ([[TabsList]] و [[TabsTrigger]])، والاتنين نفس الفكرة. وخد بالك: في Next.js، الخصائص على الدالة ممكن تعمل مشكلة لو استخدمتها من Server Component، والأسماء المنفصلة أأمن.
 
-[[queryBy]] مع [[not.toBeInTheDocument()]] للتأكد إن حاجة مش موجودة، لأن getBy هيرمي قبل ما يوصل للـ expect. ولو عايز تستنى حاجة تختفي: [[waitForElementToBeRemoved(() => screen.queryByText('Loading...'))]].
+[[useId()]] بيطلّع id فريد وثابت (ونفسه على السيرفر والمتصفح)، فتقدر تربط التاب بالـ panel بـ [[aria-controls]] و [[aria-labelledby]] من غير ما المستخدم يدّيك ids، ولو فيه اتنين Tabs في نفس الصفحة ميتلخبطوش.
 
-[[waitFor]] بيعيد الدالة لحد ما متترميش، فجواه expect واحد بس ومفيش side effects (متدوسش زرار جوه waitFor، هيدوس كذا مرة).
+الـ roles ([[tablist]] و [[tab]] و [[tabpanel]]) و [[aria-selected]] بيخلوا قارئ الشاشة يقول «tab 2 of 3, selected». و ARIA بيتوقع إن الأسهم تتنقل بين التابات، والـ Tab key يروح للـ panel. ده بالظبط الشغل اللي Radix بيعمله جاهز، وعشان كده في مشروع حقيقي غالبًا هتستخدم Radix أو shadcn بدل ما تكتبه بإيدك.
 
-و [[within(row).getByRole('cell')]] بيدوّر جوه عنصر معين، مفيد في الجداول والـ lists.`,
-            when: R`في كل اختبار. ابدأ دايمًا بـ ByRole، ولو مش لاقي role مناسب اسأل نفسك الأول: هل العنصر ده accessible أصلًا؟ و ByTestId لحاجات مالهاش أي معنى للمستخدم (container لـ chart مثلًا).`,
-            mistakes: R`[[getBy]] بعد عملية async فيفشل «Unable to find». و [[await waitFor(() => screen.getByText(...))]] بدل [[findByText]]: شغال بس أطول. و [[findBy]] من غير await: الاختبار بيعدّي وهو مجرّبش حاجة. و [[expect(screen.getByText('x')).toBeNull()]]: getBy رمى خلاص، الصح queryBy. و [[data-testid]] على كل حاجة. و [[act()]] بإيدك حوالين render أو fireEvent: Testing Library بيعملها لوحده، ولو شفت warning بتاع act فغالبًا فيه تحديث async انت مش مستنيه بـ findBy.`
+ولو عايز الأب يتحكم في التاب المختار (يحطه في الـ URL مثلًا)، الـ Tabs محتاج [[value]] و [[onValueChange]] كمان، ودي الدرس الجاي.`,
+            when: R`أي widget مكوّن من أجزاء بتتكلم مع بعض: Tabs، و Accordion، و Select، و Menu، و Dialog (Trigger و Content)، و Stepper. ولو بتبني design system لفريق.`,
+            mistakes: R`[[React.Children.map]] و [[cloneElement]] عشان تحقن [[isActive]] في كل ابن: بيبوظ أول ما حد يلف التاب في div أو component تاني. و context من غير الـ throw، فاستخدام غلط بيطلع null صامت. و ids ثابتة مكتوبة بإيد ([[id="tab-1"]])، فاتنين Tabs في الصفحة بيتخانقوا. و div بـ onClick بدل button مع role. وتعيد كتابة Tabs كاملة accessible بإيدك في مشروع شغل بدل Radix.`
           },
-          teach: R`## الفكرة: ٣ عائلات بحث، وكل واحدة ليها موقف
+          teach: R`## الفكرة: الأب بيمسك الـ state، والأجزاء بتقراها من context
 
-المثال اختبارين لـ component اسمه [[Products]]: بيعرض «Loading...»، وبعدين بيجيب المنتجات من [[/api/products]] ويعرض كل واحد [[<li>]] جواه [[<Link>]]، وبينادي [[onLoaded(عددهم)]] لو اتبعتله. اتشغّل في Vitest 5.0 + jsdom + Testing Library 16.3، بـ [[renderWithProviders]] من الدرس الجاي والـ API الوهمي من درس MSW (بيرد بعد 50ms بـ Mug و T-shirt).
+[[Tabs]] هنا ٤ components: [[Tabs]] (الأب، صاحب الـ state)، و [[Tabs.List]] (صف التابات)، و [[Tabs.Tab]] (زرار تاب)، و [[Tabs.Panel]] (محتوى تاب). المستخدم بيرتّبهم في JSX زي ما هو عايز، وهم بيتكلموا مع بعض من غير ما يمرر ولا prop بينهم، عن طريق context.
 
----
-
-## ١. الـ imports
-
-~~~text Products.test.tsx
-import { screen, waitFor } from '@testing-library/react'
-import { it, expect, vi } from 'vitest'
-~~~
-
-- [[waitFor]]: يعيد دالة لحد ما متترميش.
-- [[vi]]: الـ object اللي فيه أدوات Vitest: دوال وهمية ([[vi.fn]])، و timers وهمية، و mocks.
-
-## ٢. العائلات التلاتة
-
-| البداية | لو لقى | لو ملقاش | امتى |
-|---|---|---|---|
-| [[getBy...]] | العنصر | يرمي error فورًا | العنصر لازم يكون موجود دلوقتي |
-| [[queryBy...]] | العنصر | [[null]] | عايز تتأكد إن حاجة **مش** موجودة |
-| [[findBy...]] | promise بالعنصر | الـ promise تترفض بعد ثانية | العنصر هيظهر بعد شوية (fetch، lazy) |
-
-وكل واحدة ليها نسخة [[All]] ([[getAllBy]] وهكذا) بترجّع array لو فيه أكتر من عنصر. جربنا على حاجة مش موجودة:
-
-~~~text الناتج
-queryBy: null
-getBy threw: Unable to find an element with the text: Nope. ...
-~~~
+اتشغّل في Vite 8.3 + React 19.3 في Chrome headless (تلات تابات، وجنبهم Tabs تاني في نفس الصفحة)، والاختبار بتاع الـ solCode في Vitest 5 + Testing Library.
 
 ---
 
-## ٣. الاختبار الأول سطر سطر
+## ١. القناة المشتركة
 
-~~~text Products.test.tsx
-it('shows products from the API', async () => {
-  renderWithProviders(<Products />)
+~~~text المثال
+import { createContext, useContext, useId, useState, type ReactNode } from 'react'
+
+type TabsCtx = { active: string; setActive: (v: string) => void; baseId: string }
+const Ctx = createContext<TabsCtx | null>(null)
 ~~~
 
-[[async]] قبل الدالة عشان جواها [[await]]. والرسم بالـ providers لأن [[Products]] بيستخدم [[useQuery]] و [[Link]].
+- [[type TabsCtx]]: شكل اللي هيتشارك: [[active]] (قيمة التاب المختار)، و [[setActive]] (دالة بتاخد نص ومبترجعش حاجة)، و [[baseId]] (بادئة للـ ids).
+- [[createContext<TabsCtx | null>(null)]]: context نوعه «TabsCtx أو null»، وقيمته الافتراضية [[null]]، يعني اللي هيقراه برا أي [[<Tabs>]] هياخد null.
 
-~~~text Products.test.tsx
-  expect(screen.getByText('Loading...')).toBeInTheDocument()
+## ٢. hook داخلي بيحمي من الاستخدام الغلط
+
+~~~text المثال
+function useTabs() {
+  const ctx = useContext(Ctx)
+  if (!ctx) throw new Error('Tabs.* must be used inside <Tabs>')
+  return ctx
+}
 ~~~
 
-أول لحظة بعد الرسم الطلب لسه رايح، فـ «Loading...» موجودة **دلوقتي**، فـ [[getBy]] صح هنا.
+- [[useContext(Ctx)]]: اقرا أقرب قيمة للـ context ده فوقك في الشجرة.
+- [[if (!ctx) throw]]: لو [[null]] (مفيش [[<Tabs>]] فوق)، ارمي error برسالة واضحة.
+- ميزة تانية: بعد الـ [[if]]، TypeScript عارف إن [[ctx]] مش null، فاللي بينادي [[useTabs()]] بياخد [[TabsCtx]] على طول.
 
-~~~text Products.test.tsx
-  expect(await screen.findByRole('link', { name: 'Mug' })).toHaveAttribute('href', '/products/1')
+جرّبنا [[<Tabs.Tab>]] لوحده في اختبار: [[render]] رمى [[Tabs.* must be used inside <Tabs>]] بالظبط.
+
+## ٣. الأب
+
+~~~text المثال
+export function Tabs({ defaultValue, children }: { defaultValue: string; children: ReactNode }) {
+  const [active, setActive] = useState(defaultValue)
+  return <Ctx value={{ active, setActive, baseId: useId() }}><div>{children}</div></Ctx>
+}
 ~~~
 
-نفكّها من جوه:
+- [[useState(defaultValue)]]: التاب المختار، بيبدأ من اللي المستخدم اختاره.
+- [[<Ctx value={...}>]]: في React 19 الـ context نفسه بيتكتب كـ provider (قبل كده [[<Ctx.Provider value>]]). أي حد تحته بيقرا القيمة دي.
+- [[{ active, setActive, baseId: useId() }]]: object فيه التلاتة. [[{ active }]] اختصار [[{ active: active }]].
+- [[useId()]]: بيطلّع id فريد وثابت للـ component ده (نفسه في كل render، ونفسه على السيرفر والمتصفح).
 
-1. [[findByRole('link', { name: 'Mug' })]]: دوّر على عنصر الـ role بتاعه [[link]] واسمه «Mug». الـ role بيتحسب من نوع العنصر: [[<a href>]] يبقى link، و [[<button>]] يبقى button، و [[<li>]] يبقى listitem. والاسم من النص اللي جواه.
-2. [[await]]: [[findBy]] بيرجّع promise، فبنستنى. هو بيعيد البحث كل شوية (كل 50ms، وأقصى حاجة ثانية، حسب docs Testing Library) لحد ما يلاقي.
-3. [[toHaveAttribute('href', '/products/1')]]: matcher من jest-dom بيتأكد من قيمة attribute.
+## ٤. الأجزاء كخصائص على الدالة
 
-~~~text Products.test.tsx
-  expect(screen.getAllByRole('listitem')).toHaveLength(2)
-  expect(screen.queryByText('Loading...')).not.toBeInTheDocument()
+~~~text المثال
+Tabs.List = function TabsList({ children }: { children: ReactNode }) {
+  return <div role="tablist">{children}</div>
+}
+~~~
+
+- [[Tabs.List = ...]]: الدوال في JavaScript objects، فينفع تحط عليها خصائص. كده [[import { Tabs }]] واحد بيجيب العيلة كلها.
+- [[role="tablist"]]: بيقول لقارئ الشاشة «ده صف تابات».
+
+~~~text المثال
+Tabs.Tab = function Tab({ value, children }: { value: string; children: ReactNode }) {
+  const { active, setActive, baseId } = useTabs()
+  return <button role="tab" id={...} aria-selected={active === value} aria-controls={...} onClick={() => setActive(value)}>{children}</button>
+}
+~~~
+
+- [[useTabs()]]: بيقرا الـ context ويفكه.
+- [[role="tab"]] على [[<button>]]: زرار حقيقي (بيتدوس بالكيبورد لوحده)، وقارئ الشاشة بيقوله tab.
+- [[id={$__bt$__{baseId}-tab-$__{value}$__bt}]]: template literal بيركّب id زي [[_r_0_-tab-orders]].
+- [[aria-selected={active === value}]]: [[true]] لو ده التاب المختار.
+- [[aria-controls]]: بيشاور على id الـ panel بتاع التاب ده.
+- [[onClick={() => setActive(value)}]]: الضغطة بتغيّر الـ state في الأب، فكل الأجزاء بتعيد الرسم.
+
+~~~text المثال
+Tabs.Panel = function TabPanel({ value, children }: { value: string; children: ReactNode }) {
+  const { active, baseId } = useTabs()
+  if (active !== value) return null
+  return <div role="tabpanel" id={...} aria-labelledby={...}>{children}</div>
+}
+~~~
+
+- [[return null]]: component بيرجّع null = مبيرسمش حاجة.
+- [[aria-labelledby]]: اسم الـ panel هو نص التاب اللي الـ id بتاعه هنا.
+
+## ٥. الاستخدام (آخر سطر في المثال)
+
+~~~text المثال
+<Tabs defaultValue="orders">
+  <Tabs.List>
+    <Tabs.Tab value="orders">Orders</Tabs.Tab>
+    <Tabs.Tab value="returns">Returns <Badge>3</Badge></Tabs.Tab>
+  </Tabs.List>
+  <Tabs.Panel value="orders">...</Tabs.Panel>
+</Tabs>
+~~~
+
+الـ [[<Badge>]] اتحط جوه تاب واحد بس، من غير أي prop زي [[showBadgeOn]]. ده كل الفايدة.
+
+---
+
+## ٦. اللي اتعرض في الـ DOM
+
+~~~text الناتج (Chrome، بعد الفتح)
+tab   _r_0_-tab-orders   aria-selected=true   aria-controls=_r_0_-panel-orders
+tab   _r_0_-tab-returns  aria-selected=false  aria-controls=_r_0_-panel-returns
+tab   _r_0_-tab-refunds  aria-selected=false  aria-controls=_r_0_-panel-refunds
+tab   _r_1_-tab-a        aria-selected=true   aria-controls=_r_1_-panel-a
+panel _r_0_-panel-orders labelledby=_r_0_-tab-orders  "orders panel"
+panel _r_1_-panel-a      labelledby=_r_1_-tab-a       "second tabs"
+~~~
+
+- [[_r_0_]] و [[_r_1_]]: اللي [[useId]] طلّعه لكل [[<Tabs>]]. الاتنين في نفس الصفحة وكل واحد ids بتاعته مختلفة.
+- panel واحد بس لكل Tabs في الـ DOM، المختار.
+- ملحوظة: [[aria-controls]] بتاع التابات المش مختارة بيشاور على panel مش مرسوم. Radix بيتعامل مع ده، ولو بتكتبه بإيدك ممكن ترسم كل الـ panels وتخبي اللي مش مختار بـ [[hidden]].
+
+بعد دوسة [[Returns 3]]: التاب ده بقى [[aria-selected=true]] والأول false، والـ panel بقى [[_r_0_-panel-returns "returns panel"]]. والـ Tabs التاني متأثرش.
+
+---
+
+## ٧. الأسهم (الـ solCode)
+
+~~~text solCode
+function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+  const tabs = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+  const i = tabs.indexOf(document.activeElement as HTMLButtonElement)
+  const step = e.key === 'ArrowRight' ? 1 : -1
+  const next = tabs[(i + step + tabs.length) % tabs.length]
+  next.focus()
+  next.click()
+}
+~~~
+
+- [[React.KeyboardEvent<HTMLDivElement>]]: نوع حدث كيبورد على div.
+- [[e.key]]: اسم الزرار ([['ArrowRight']] و [['ArrowLeft']]). أي زرار تاني: [[return]] ومتعملش حاجة.
+- [[e.currentTarget]]: العنصر اللي عليه الـ listener (الـ tablist)، مش الزرار اللي جواه.
+- [[querySelectorAll('[role="tab"]')]]: كل التابات جواه. [[[...]]] (spread) بيحوّل الـ NodeList لـ array عادي عشان [[indexOf]].
+- [[document.activeElement]]: العنصر اللي عليه الـ focus. و [[as HTMLButtonElement]] بنقول لـ TypeScript نوعه.
+- [[(i + step + tabs.length) % tabs.length]]: [[%]] باقي القسمة. بيخلي الرقم يلف: من آخر تاب (2) + 1 = 3، و 3 % 3 = 0 يعني الأول. وزيادة [[tabs.length]] عشان من الأول (0) - 1 ميطلعش سالب.
+- [[next.focus()]] و [[next.click()]]: انقل الـ focus واختاره.
+
+~~~text الناتج (Chrome)
+click Returns  → selected: returns, focus: "Returns 3"
+ArrowRight     → selected: refunds, focus: "Refunds"
+ArrowRight     → selected: orders,  focus: "Orders"   (لف للأول)
+~~~
+
+## ٨. الاختبار (الـ solCode)
+
+~~~text solCode
+it('switches panels', async () => {
+  const user = userEvent.setup()
+  render(<Tabs defaultValue="orders">...</Tabs>)
+  await user.click(screen.getByRole('tab', { name: 'Returns 3' }))
+  expect(screen.getByRole('tabpanel')).toHaveTextContent('R')
 })
 ~~~
 
-- بعد ما Mug ظهر، الباقي موجود، فـ [[getAllByRole]] بيرجّع array و [[toHaveLength(2)]] بيعدّها.
-- [[queryBy]] مع [[.not]]: «Loading...» اختفت. لو كتبت [[getByText('Loading...')]] هنا هيرمي قبل ما يوصل للـ expect.
+- [[userEvent.setup()]]: بيعمل «مستخدم» بيدوس ويكتب زي الحقيقي (درس user-event).
+- [[getByRole('tab', { name: 'Returns 3' })]]: دوّر على عنصر role بتاعه tab واسمه [[Returns 3]]. الاسم محسوب من كل النص جواه، الكلمة والـ badge.
+- [[toHaveTextContent('R')]]: النص جوه الـ panel فيه R.
 
-## ٤. الاختبار التاني: [[vi.fn]] و [[waitFor]]
-
-~~~text Products.test.tsx
-const track = vi.fn()
-renderWithProviders(<Products onLoaded={track} />)
-await waitFor(() => expect(track).toHaveBeenCalledWith(2))
+~~~text الناتج (Vitest)
+Tests  2 passed (2)
 ~~~
 
-- [[vi.fn()]]: دالة وهمية مش بتعمل حاجة، بس بتسجّل كل مرة اتنادت وبإيه.
-- [[toHaveBeenCalledWith(2)]]: اتنادت مرة على الأقل بـ 2.
-- [[waitFor(() => ...)]]: بيعيد الدالة لحد ما الـ expect جواها يعدّي أو الوقت يخلص. هنا مش بندوّر على عنصر، بندوّر على «حاجة حصلت»، عشان كده waitFor مش findBy.
-
----
-
-## ٥. اللي حصل
-
-~~~text npx vitest run --reporter=verbose
- ✓ src/components/Products.test.tsx > shows products from the API 373ms
- ✓ src/components/Products.test.tsx > reports the view once 101ms
-      Tests  2 passed (2)
-~~~
-
-### لو استخدمت [[getByRole]] بدل [[findByRole]]
-
-~~~text الناتج
-× getBy too early
-TestingLibraryElementError: Unable to find an accessible element with the role "link" and name "Mug"
-Here are the accessible roles:
-  paragraph:
-  Name "":
-  <p />
-<body>
-  <div>
-    <p>
-      Loading...
-    </p>
-  </div>
-</body>
-~~~
-
-الرسالة بتقولك الـ roles الموجودة فعلًا: [[paragraph]] واحد بس (الـ [[<p>]] بتاع Loading)، لأن الـ fetch لسه مخلصش.
-
-### [[screen.debug()]] و [[logTestingPlaygroundURL()]] (الـ solCode)
-
-بعد ما استنينا Mug:
-
-~~~text screen.debug()
-<body>
-  <div>
-    <ul>
-      <li>
-        <a
-          data-discover="true"
-          href="/products/1"
-        >
-          Mug
-        </a>
-      </li>
-      <li>
-        ...T-shirt...
-      </li>
-    </ul>
-  </div>
-</body>
-~~~
-
-~~~text logTestingPlaygroundURL()
-Open this URL in your browser
-https://testing-playground.com/#markup=DwEwlgbgfMCuA2N5hgQwAQAs...
-~~~
-
-[[debug]] بيطبع الـ DOM الحالي، واللينك بيفتح موقع فيه نفس الـ DOM، ولما تدوس على عنصر يقترح أحسن query ليه. و [[data-discover]] attribute بيحطه React Router على اللينكات، ملوش علاقة بالاختبار.
+(الاختبار التاني اللي ضفناه هو بتاع الـ [[throw]] برا [[<Tabs>]].)
 
 ---
 
 ## الخلاصة
 
-| الموقف | استخدم |
+| الحتة | دورها |
 |---|---|
-| العنصر موجود دلوقتي | [[getByRole(...)]] |
-| العنصر هيظهر بعد fetch | [[await findByRole(...)]] |
-| اتأكد إن حاجة مش موجودة | [[expect(queryBy...(...)).not.toBeInTheDocument()]] |
-| استنى حاجة مش عنصر (دالة اتنادت) | [[await waitFor(() => expect(...))]] |
-| مش عارف تدوّر إزاي | [[screen.debug()]] و [[logTestingPlaygroundURL()]] |
+| [[Tabs]] | صاحب الـ state، وبيحطها في context |
+| [[useTabs()]] | قراية الـ context، و error واضح برا [[<Tabs>]] |
+| [[Tabs.Tab]] | زرار [[role="tab"]] و [[aria-selected]]، وبيغيّر الـ state |
+| [[Tabs.Panel]] | بيرسم لو هو المختار بس |
+| [[useId()]] | ids فريدة تربط التاب بالـ panel |
 
-> ترتيب الأفضلية: [[ByRole]]، وبعدين [[ByLabelText]]، وبعدين [[ByText]]، و [[ByTestId]] آخر حل.`,
+- المستخدم بيرتّب الأجزاء بنفسه، فمفيش props زي [[renderTabLabel]].
+- في مشروع حقيقي: Radix أو shadcn (نفس الفكرة، والكيبورد و RTL جاهزين).`,
           lines: [
-            R`[[screen]] فيه كل دوال البحث ([[getBy]] و [[queryBy]] و [[findBy]]) على الـ document كله، و [[waitFor]] بتعيد تنفيذ دالة لحد ما تعدّي من غير error، للحاجات اللي مش عنصر بتدوّر عليه.`,
-            R`[[it]] و [[expect]] زي أي اختبار، و [[vi]] هو object أدوات Vitest، ومنه [[vi.fn()]] اللي بيعمل دالة وهمية تسجّل كل نداء عليها.`,
-            R`الاختبار [[async]] لأن البيانات بتيجي من fetch (اللي MSW بيرد عليه في الاختبارات)، فهنحتاج [[await]] نستنى العناصر تظهر.`,
-            R`بيرسم [[Products]] جوه QueryClientProvider و router (الدالة دي في الدرس الجاي)، لأن [[Products]] بيستخدم [[useQuery]] و [[Link]]، ومن غير الـ providers دول بيرمي error.`,
-            R`أول لحظة بعد الرسم الطلب لسه مرجعش، فالـ component عارض [[Loading...]]. [[getByText]] مناسب هنا لأن النص موجود دلوقتي؛ لو مش موجود كان هيرمي فورًا.`,
-            R`[[findByRole]] بترجّع promise بتدوّر كل شوية لحد ما لينك اسمه [[Mug]] يظهر أو ثانية تعدّي (بعدها ترفض والاختبار يفشل). [[await]] لازم، من غيرها [[expect]] هيشتغل على promise مش على عنصر. و [[toHaveAttribute]] بتأكد إن اللينك رايح للمسار الصح.`,
-            R`بعد ما أول عنصر ظهر تبقى البيانات وصلت كلها، فـ [[getAllByRole]] من غير انتظار. بيرجّع array بكل العناصر اللي دورها [[listitem]] (كل [[<li>]])، وبيرمي لو ملقاش ولا واحد.`,
-            R`عشان تتأكد إن حاجة **مش** موجودة استخدم [[queryByText]]: بترجّع [[null]] بدل ما ترمي. لو استخدمت [[getByText]] هنا هيرمي قبل ما [[not.toBeInTheDocument]] تتنفذ أصلًا.`,
-            R`قفلة الاختبار الأول.`,
-            R`اختبار تاني بيستنى دالة تتنادى مش عنصر يظهر، فـ [[findBy]] مش هينفع هنا ومحتاجين [[waitFor]].`,
-            R`دالة وهمية بتسجّل كل نداء والـ arguments بتاعته، فنقدر نسألها بعدين اتنادت ولا لأ وبإيه، من غير ما نبعت حاجة حقيقية لأي analytics.`,
-            R`بنرسم [[Products]] وبنبعتله [[track]] كـ prop [[onLoaded]]؛ الـ component هيناديها بعدد المنتجات لما البيانات توصل.`,
-            R`[[waitFor]] بتنفذ الدالة كل 50ms لحد ما الـ [[expect]] اللي جواها يعدّي، أو ثانية تخلص فترمي آخر error. هنا بتستنى لحد ما [[track]] تتنادى بـ 2. خلي جوه [[waitFor]] assertion بس، متحطش جواه actions زي click لأنها هتتكرر مع كل محاولة.`,
-            R`قفلة الاختبار التاني.`,
+            R`بنجيب من React الأدوات اللي الـ pattern ده قايم عليها: [[createContext]] و [[useContext]] عشان الأب يشارك الـ state مع أجزائه من غير ما المستخدم يبعت props بإيده، و [[useId]] يولّد id فريد نربط بيه كل تاب بالـ panel بتاعه، و [[useState]] للتاب المختار. و [[type ReactNode]] نوع بس (بيتمسح وقت الـ build)، وهو نوع أي حاجة تنفع تتحط كـ children.`,
+            R`شكل اللي هيتحط في الـ context، يعني اللي كل جزء ([[Tabs.Tab]] و [[Tabs.Panel]]) محتاج يعرفه: [[active]] مين التاب المختار، و [[setActive]] عشان التاب يقدر يغيّره، و [[baseId]] بادئة مشتركة للـ ids. كتابته كـ type بتخلي TypeScript يزعق لو جزء طلب حاجة مش موجودة.`,
+            R`بيعمل «القناة» اللي الأب هيبعت فيها والأجزاء هتقرا منها مهما كانوا عميقين جوه الشجرة. القيمة الافتراضية [[null]] مقصودة: اللي يقرا الـ context من غير ما يكون جوه [[<Tabs>]] هياخد [[null]]، وده اللي هنستخدمه تحت عشان نطلّع error واضح بدل ما الكود يشتغل بقيم وهمية.`,
+            R`hook داخلي صغير كل الأجزاء بتستخدمه بدل ما كل واحد ينادي [[useContext(Ctx)]] ويعمل الـ check بنفسه. اسمه بيبدأ بـ [[use]] عشان React والـ linter يعاملوه كـ hook ويطبّقوا عليه قواعد الـ hooks.`,
+            R`بيقرا قيمة أقرب [[<Ctx value>]] فوق الـ component في الشجرة. ولما القيمة دي تتغير (التاب المختار اتغير)، كل component نادى [[useContext(Ctx)]] بيتعمله re-render لوحده، فالتابات والـ panels بتفضل متفقة مع بعض.`,
+            R`لو [[ctx]] طلع [[null]] يبقى حد استخدم [[Tabs.Tab]] أو [[Tabs.Panel]] برّه [[<Tabs>]]. بدل ما يقع بعدين بـ «Cannot read properties of null» ومحدش يفهم ليه، بنرمي رسالة بتقول الغلطة بالظبط وإزاي تتصلح.`,
+            R`بيرجّع القيمة. و TypeScript هنا عارف إنها [[TabsCtx]] مش [[null]] (الـ [[if]] اللي فوق شالت الاحتمال ده)، فاللي بيستخدم الـ hook مش محتاج [[?.]] ولا checks.`,
+            R`قفلة الـ hook [[useTabs]].`,
+            R`الـ component الأب اللي المستخدم بيلف بيه كل حاجة، وهو الوحيد اللي ماسك الـ state. بياخد [[defaultValue]] (التاب اللي يبدأ مختار) و [[children]] (الـ List والتابات والـ panels اللي المستخدم يرتّبهم زي ما هو عايز).`,
+            R`state التاب المختار، و [[defaultValue]] بيتقري في أول render بس: لو الأب غيّره بعد كده مش هيأثر، وده معنى «default» (الـ component هو اللي ماسك القيمة، uncontrolled). كل [[setActive]] بتعمل re-render لـ [[Tabs]] ولكل اللي بيقرا الـ context.`,
+            R`بيحط [[active]] و [[setActive]] و [[baseId]] في الـ context لكل الأولاد. من React 19 الـ context نفسه بيتكتب كـ provider ([[<Ctx value>]]) بدل [[<Ctx.Provider>]]. و [[useId()]] بيدّي نص فريد وثابت بين الـ renders، فلو فيه أكتر من [[<Tabs>]] في الصفحة الـ ids مش هتتكرر. والـ object ده بيتعمل جديد مع كل render للأب، فكل اللي بيقرا الـ context بيترسم تاني معاه، وده مقبول هنا لأنهم شوية أجزاء صغيرة.`,
+            R`قفلة [[Tabs]].`,
+            R`بنعلّق component على [[Tabs]] نفسه كـ property، فالمستخدم يكتب [[<Tabs.List>]] ويبان إنه جزء من [[Tabs]] من غير import زيادة، وده الشكل اللي إدّى الـ pattern اسمه «compound». واسم الدالة [[TabsList]] هو اللي بيظهر في React DevTools وفي رسايل الـ errors.`,
+            R`بيلف التابات في عنصر بـ [[role="tablist"]]، فقارئ الشاشة يعرف إن الزراير دي مجموعة تابات مش زراير متفرقة. و [[children]] هنا هي الـ [[Tabs.Tab]] اللي المستخدم حطها جواه.`,
+            R`قفلة [[TabsList]].`,
+            R`زرار تاب واحد. [[value]] هو الاسم اللي بيربطه بالـ panel بتاعه (لازم يبقى نفس الـ [[value]] اللي في [[Tabs.Panel]])، و [[children]] النص اللي بيظهر عليه.`,
+            R`بيقرا من الـ context التاب المختار ودالة التغيير والبادئة. ده اللي بيخلي التاب يعرف حالته من غير ما المستخدم يبعتله props، ولما [[active]] تتغير التاب ده بيترسم تاني.`,
+            R`زرار بـ [[role="tab"]]. الـ [[id]] مبني من البادئة والـ [[value]] عشان يبقى فريد، و [[aria-selected]] بيقول لقارئ الشاشة هو المختار ولا لأ، و [[aria-controls]] بيشاور على id الـ panel اللي بيتحكم فيها. و [[onClick={() => setActive(value)}]] بيدّي React دالة تتنادى لما المستخدم يدوس؛ لو اتكتبت [[onClick={setActive(value)}]] كانت هتتنادى وقت الرسم نفسه وتغيّر الـ state قبل أي ضغطة.`,
+            R`قفلة [[Tab]].`,
+            R`المحتوى بتاع تاب واحد. [[value]] لازم يطابق [[value]] التاب بتاعه، وده الربط الوحيد بينهم: المستخدم مش محتاج يوصّلهم ببعض بإيده.`,
+            R`بيقرا التاب المختار والبادئة بس، مش محتاج [[setActive]] لأن الـ panel مبتغيّرش حاجة. ولما المستخدم يدوس تاب، القراية دي هي اللي بتخلي الـ panel تترسم تاني وتعرف تظهر ولا تختفي.`,
+            R`لو الـ panel دي مش بتاعة التاب المختار بترجّع [[null]]، فمش بيترسم منها حاجة في الـ DOM. خلي بالك: الـ panel اللي بتختفي بيتعملها unmount، فأي state جواها (زي كلام مكتوب في input) بيضيع لما ترجع لها؛ لو عايز تحتفظ بيه ارسمها دايمًا وخبّيها بـ [[hidden]].`,
+            R`المحتوى في عنصر بـ [[role="tabpanel"]] و [[id]] هو نفس اللي التاب بيشاور عليه بـ [[aria-controls]]، و [[aria-labelledby]] بيشاور على id التاب، فقارئ الشاشة يقرا اسم التاب كعنوان للمحتوى ده.`,
+            R`قفلة [[TabPanel]].`,
           ],
-          sol: R`مع [[findByRole]] الاختبار بيعدّي. مع [[getByRole]] بيفشل فورًا بـ «Unable to find an accessible element with the role "link" and name "Mug"» وتحته قايمة الـ roles الموجودة: هتلاقي بس [[paragraph]] أو النص «Loading...»، لأن الـ fetch لسه مخلصش.
+          sol: R`[[getByRole('tab', { name: 'Returns 3' })]] بيلاقي التاب لأن اسمه محسوب من كل النص جواه (الكلمة والـ badge). بعد الضغطة، [[getByRole('tabpanel')]] فيه محتوى returns، و [[aria-selected]] بقت true عليه و false على الأول.
 
-[[screen.debug()]] بيطبع الـ DOM الحالي، و [[logTestingPlaygroundURL()]] بيطبع لينك لموقع بيقترح أحسن query لكل عنصر. لو الـ link مش ظاهر كـ role «link»، اتأكد إنه [[<a href>]] مش [[<a>]] من غير href (ده مالوش role link).`,
-          solCode: R`it('shows products from the API', async () => {
-  renderWithProviders(<Products />)
-  screen.debug()
-  expect(await screen.findByRole('link', { name: 'Mug' })).toHaveAttribute('href', '/products/1')
-  screen.logTestingPlaygroundURL()
+الأسهم: [[onKeyDown]] على الـ tablist بيدوّر على كل [[button[role=tab]]] جواه، ويعرف مين عليه الـ focus، ويعمل [[focus()]] و [[click()]] على اللي بعده (ولو آخر واحد يرجع للأول). وفي RTL الـ ArrowRight المفروض يروح للي قبله، وده من الحاجات اللي Radix بيعملها لوحده بـ [[dir]].`,
+          solCode: R`Tabs.List = function TabsList({ children }: { children: ReactNode }) {
+  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    const tabs = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+    const i = tabs.indexOf(document.activeElement as HTMLButtonElement)
+    const step = e.key === 'ArrowRight' ? 1 : -1
+    const next = tabs[(i + step + tabs.length) % tabs.length]
+    next.focus()
+    next.click()
+  }
+  return <div role="tablist" onKeyDown={onKeyDown}>{children}</div>
+}
+
+it('switches panels', async () => {
+  const user = userEvent.setup()
+  render(<Tabs defaultValue="orders"><Tabs.List><Tabs.Tab value="orders">Orders</Tabs.Tab><Tabs.Tab value="returns">Returns <span>3</span></Tabs.Tab></Tabs.List><Tabs.Panel value="orders">O</Tabs.Panel><Tabs.Panel value="returns">R</Tabs.Panel></Tabs>)
+  await user.click(screen.getByRole('tab', { name: 'Returns 3' }))
+  expect(screen.getByRole('tabpanel')).toHaveTextContent('R')
 })`
         },
         {
-          cmd: "user-event",
-          title: "اكتب واضغط وابعت فورم في الاختبار زي مستخدم حقيقي",
-          desc: R`[[@testing-library/user-event]] بيحاكي التفاعل كامل: [[user.type(input, 'hello')]] بيعمل focus وبعدين keydown و keypress و input و keyup لكل حرف، و [[user.click]] بيعمل pointerdown و mousedown و focus و mouseup و click، زي المتصفح بالظبط. [[fireEvent]] بيبعت event واحد بس، فحاجات كتير (زي validation على blur، أو submit بالـ Enter) مش بتحصل معاه.
+          cmd: "controlled ولا uncontrolled API",
+          title: "component بتاعك يشتغل بـ value و onChange، أو defaultValue لوحده",
+          desc: R`[[<input>]] العادي بيشتغل بطريقتين: [[defaultValue]] (هو بيمسك القيمة) أو [[value]] مع [[onChange]] (الأب بيمسكها). الـ components الكويسة بتعمل نفس الحاجة: [[<Toggle defaultChecked />]] لو الأب مش فارق معاه، و [[<Toggle checked={on} onCheckedChange={setOn} />]] لو الأب محتاج القيمة أو عايز يتحكم فيها.
 
-الشكل: [[const user = userEvent.setup()]] في أول الاختبار، وكل نداء عليه [[await]].`,
-          example: R`import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { it, expect, vi } from 'vitest'
-import { SignupForm } from './SignupForm'
+القاعدة: لو [[value]] جت (مش undefined)، الـ component controlled وبيعرضها وبس، وأي تغيير بيروح لـ onChange والأب يقرر. لو مجتش، بيستخدم state داخلية بتبدأ من defaultValue. وده بيتكتب مرة واحدة في hook اسمه عادة [[useControllableState]].`,
+          example: R`import { useState } from 'react'
 
-it('shows validation errors and does not submit', async () => {
-  const user = userEvent.setup()
-  const onDone = vi.fn()
-  render(<SignupForm onDone={onDone} />)
-  await user.type(screen.getByLabelText('Email'), 'not-an-email')
-  await user.type(screen.getByLabelText('Password'), '123')
-  await user.click(screen.getByRole('button', { name: 'Sign up' }))
-  expect(await screen.findByText('Enter a valid email')).toBeInTheDocument()
-  expect(screen.getByText('At least 8 characters')).toBeInTheDocument()
-  expect(onDone).not.toHaveBeenCalled()
-})
-it('shows the server error under the email field', async () => {
-  const user = userEvent.setup()
-  render(<SignupForm onDone={vi.fn()} />)
-  await user.type(screen.getByLabelText('Email'), 'taken@example.com')
-  await user.type(screen.getByLabelText('Password'), 'secret123{Enter}')
-  expect(await screen.findByRole('alert')).toHaveTextContent('Email already registered')
-  expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
-})`,
-          try: R`اعمل [[SignupForm]] بـ react-hook-form و zod (الإيميل والباسورد، و [[<label htmlFor>]] لكل خانة، وبيبعت لـ [[/api/signup]] ويعمل setError من [[fieldErrors]] زي درس «zod مشتركة مع الـ API»). اكتب الاختبارين دول، وضيف تالت بيسجّل إيميل جديد ويتأكد إن [[onDone]] اتنادت. (الـ API الوهمي اللي بيرجّع 409 في درس MSW.)`,
+export function useControllableState<T>({ value, defaultValue, onChange }: { value?: T; defaultValue: T; onChange?: (v: T) => void }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const current = isControlled ? value : inner
+  function setValue(next: T) {
+    if (!isControlled) setInner(next)
+    onChange?.(next)
+  }
+  return [current, setValue] as const
+}
+type ToggleProps = { checked?: boolean; defaultChecked?: boolean; onCheckedChange?: (checked: boolean) => void; label: string }
+export function Toggle({ checked, defaultChecked = false, onCheckedChange, label }: ToggleProps) {
+  const [on, setOn] = useControllableState({ value: checked, defaultValue: defaultChecked, onChange: onCheckedChange })
+  return <button role="switch" aria-checked={on} onClick={() => setOn(!on)}>{label}</button>
+}
+// <Toggle label="Wi-Fi" defaultChecked />                        uncontrolled
+// <Toggle label="Wi-Fi" checked={wifi} onCheckedChange={setWifi} />  controlled
+// <Toggle label="Locked" checked={false} />                       الأب رافض أي تغيير`,
+          try: R`استخدم Toggle بالتلات أشكال في صفحة واحدة، ودوس على كل واحد. بعدين اعمل الـ [[Tabs]] من الدرس اللي فات يقبل [[value]] و [[onValueChange]] بنفس الـ hook، وخلي الأب يحط التاب في state ويعرضه. وأخيرًا اعمل Toggle بيبدأ [[checked={undefined}]] وبعدين يبقى true، وشوف إيه اللي بيحصل.`,
           flag: "script",
           deep: {
-            why: R`الفورمات أكتر مكان بيتكسر في أي تطبيق وأكتر مكان بيتعمله take-home. والاختبار اللي بيكتب في الخانات ويدوس Submit بيغطي كل حاجة مع بعض: الـ labels مربوطة صح، والـ validation بيشتغل، والرسايل بتظهر، والطلب بيتبعت، وأخطاء السيرفر بتتعرض. لو refactor بوّظ أي حتة منهم، الاختبار هيقولك.`,
-            how: R`[[userEvent.setup()]] بيعمل «جلسة» مستخدم واحدة: الكيبورد والماوس والـ clipboard متشاركين بين النداءات، فلو ضغطت Shift في نداء بيفضل مضغوط في اللي بعده. وكل الدوال async لأنها بتستنى بين الأحداث (زي المتصفح)، فمن غير [[await]] الحروف بتتكتب بعد ما الاختبار خلص.
+            why: R`component بيمسك الـ state بتاعته بس مش هيعرف الأب يتحكم فيه (يفتح الـ accordion من زرار برا، أو يحفظ التاب في الـ URL). و component controlled بس بيجبر كل مستخدم يكتب [[useState]] حتى لو مش محتاجها. الاتنين مع بعض هو الـ API اللي Radix و shadcn و MUI بيستخدموه، وبيسألوا عليه في انترفيوهات الـ frontend.`,
+            how: R`[[isControlled]] بيتحسب كل render: [[value !== undefined]]. controlled: الـ component بيعرض [[value]] ومبيلمسش state داخلية، و [[setValue]] بينادي [[onChange]] بس. لو الأب محدّثش الـ state (زي «Locked»)، القيمة مبتتغيرش، زي [[<input value="x">]] من غير onChange بالظبط. uncontrolled: بيحدّث [[inner]] وبينادي onChange لو موجودة (عشان الأب يعرف من غير ما يتحكم).
 
-[[user.type(el, 'text')]] بيدوس على العنصر الأول (focus) وبعدين يكتب. والأقواس المعووجة أوامر خاصة: [[{Enter}]] و [[{Tab}]] و [[{Backspace}]] و [[{Shift>}A{/Shift}]]، فلو محتاج تكتب [[{]] نفسها اكتبها [[{{]]. و [[user.clear(el)]] يفضّي الخانة، و [[user.selectOptions(select, 'value')]] للـ select، و [[user.upload(input, file)]] للملفات، و [[user.keyboard('{Escape}')]] من غير عنصر، و [[user.tab()]] للتنقل بالكيبورد (بيختبر ترتيب الـ focus).
+التسمية المتعارف عليها: [[value]] و [[defaultValue]] و [[onValueChange]]، أو [[checked]] و [[defaultChecked]] و [[onCheckedChange]]، أو [[open]] و [[defaultOpen]] و [[onOpenChange]]. الـ [[onXChange]] بتاخد القيمة الجديدة نفسها مش event.
 
-[[getByLabelText('Email')]] بيلاقي الخانة عن طريق [[<label htmlFor="email">]] أو [[aria-label]] أو [[aria-labelledby]]. لو مش لاقيها، يبقى الـ label مش مربوط، وده bug accessibility حقيقي مش مشكلة في الاختبار.
+التحويل من uncontrolled لـ controlled وهو شغال (value كانت undefined وبقت قيمة) مشكلة: الـ state الداخلية كانت ماشية لوحدها وفجأة اتجاهلت. React بتحذّر في [[<input>]] من ده، والمكتبات بتطبع warning زيه. القرار بيتاخد مرة في أول render: الأب يبعت [[value]] دايمًا (حتى لو [[false]] أو [['']]) أو ميبعتهاش أبدًا.
 
-و [[vi.fn()]] دالة وهمية بتسجّل كل نداء، فتقدر تسأل [[toHaveBeenCalledWith({...})]] أو [[not.toHaveBeenCalled()]]. ولأن handleSubmit بتاع RHF async، استخدم [[await vi.waitFor(() => expect(onDone).toHaveBeenCalledOnce())]] أو استنى عنصر يظهر.`,
-            when: R`أي تفاعل: فورمات، و dropdowns، و modals (Escape وقفل)، و tabs بالكيبورد. واستخدم fireEvent بس لـ events مالهاش مقابل عند user-event (scroll مثلًا).`,
-            mistakes: R`تنسى [[await]] قبل [[user.type]]: الاختبار يعدّي أو يفشل عشوائي. و [[userEvent.type]] مباشرة من غير setup: شغال بس النسخة القديمة من الـ API. و [[fireEvent.change(input, { target: { value: 'x' } })]] لفورم RHF فيه [[mode: 'onBlur']]: مفيش blur فمفيش validation. وخانة من غير label فتلجأ لـ [[getByPlaceholderText]]: صلّح الـ label. و fake timers مع user-event من غير [[userEvent.setup({ advanceTimers: vi.advanceTimersByTime })]]: الاختبار بيعلق.`
+و [[defaultValue]] بيتقري مرة واحدة: لو غيّرته بعدين مش هيحصل حاجة، زي [[useState(initial)]]. عشان تعمل reset لقيمة جديدة، غيّر الـ [[key]].`,
+            when: R`أي component قابل لإعادة الاستخدام بيمسك قيمة: inputs مخصوصة، و toggles، و tabs، و accordions، و dialogs (open)، و selects، و date pickers. في component بتستخدمه مرة في صفحة واحدة، مش محتاج الاتنين.`,
+            mistakes: R`[[value ?? inner]] بدل [[value !== undefined]]: [[null]] من الأب بتتعامل كـ «مش controlled». و component بينسخ [[value]] في state داخلية ([[useState(value)]]) ويحاول يزامنها بـ effect: القيمتين بيختلفوا. و [[onChange]] مبيتناداش في الـ uncontrolled mode، فالأب ميعرفش. و [[value={user?.name}]] بتبدأ undefined وبعدين نص، فالـ component بيتحوّل من uncontrolled لـ controlled. وسؤال انترفيو: «صمم API لـ Accordion» والإجابة الكويسة فيها compound components مع open و defaultOpen و onOpenChange.`
           },
-          teach: R`## الفكرة: «مستخدم» بيكتب ويدوس، والاختبار بيشوف النتيجة
+          teach: R`## الفكرة: hook واحد بيقرر مين صاحب القيمة
 
-المثال اختبارين لفورم تسجيل [[SignupForm]]: الأول بيكتب بيانات غلط ويتأكد إن رسايل الـ validation ظهرت والفورم متبعتش، والتاني بيكتب إيميل مسجّل قبل كده ويتأكد إن خطأ السيرفر ظهر تحت الخانة. اتشغّل في Vitest 5.0 + jsdom + user-event 14.6. والفورم عملناه زي ما الـ try بيقول: react-hook-form 7.89 و zod 4.6، و [[<label htmlFor>]] لكل خانة، والرسايل [[<p role="alert">]]، والـ submit بيبعت لـ [[/api/signup]] اللي MSW بيرد عليه (409 لـ [[taken@example.com]]).
+[[useControllableState]] بيشتغل زي [[useState]]، بس بيبص الأول: الأب بعت [[value]]؟ يبقى الأب هو صاحب القيمة (controlled) والـ component بيعرضها وبس. مبعتش؟ يبقى الـ component بيمسكها بنفسه (uncontrolled) بادئًا من [[defaultValue]]. و [[Toggle]] مثال بيستخدمه.
 
----
-
-## ١. الـ imports
-
-~~~text SignupForm.test.tsx
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { it, expect, vi } from 'vitest'
-import { SignupForm } from './SignupForm'
-~~~
-
-[[userEvent]] default export (من غير أقواس [[{ }]]). وهنا [[render]] العادي كفاية، لأن الفورم مش محتاج providers.
-
-## ٢. الفرق بين [[user-event]] و [[fireEvent]]
-
-سجلنا الـ events اللي بتوصل لخانة input في الحالتين:
-
-~~~text الـ events اللي وصلت
-user.type(el, 'a'):           pointerdown mousedown focus pointerup mouseup click keydown keypress beforeinput input keyup
-fireEvent.change + click:     change click
-~~~
-
-[[user.type]] عمل اللي المتصفح بيعمله لما حد بيدوس على الخانة ويكتب حرف: ١١ event. و [[fireEvent]] بعت بالظبط اللي طلبته وبس، من غير focus ومن غير كيبورد. فأي كود معتمد على [[focus]] أو [[blur]] أو [[keydown]] (زي validation على blur، أو Enter يبعت الفورم) مش هيشتغل مع [[fireEvent]].
+اتشغّل في Vitest 5 + Testing Library + user-event (React 19.3): الـ ٣ toggles اللي في التعليقات في صفحة واحدة، وحالة التحويل من undefined لـ true، و Tabs controlled من الـ solCode.
 
 ---
 
-## ٣. الاختبار الأول سطر سطر
+## ١. الـ hook
 
-~~~text SignupForm.test.tsx
-const user = userEvent.setup()
-const onDone = vi.fn()
-render(<SignupForm onDone={onDone} />)
+~~~text المثال
+export function useControllableState<T>({ value, defaultValue, onChange }: { value?: T; defaultValue: T; onChange?: (v: T) => void }) {
 ~~~
 
-- [[userEvent.setup()]]: «جلسة» مستخدم واحد. الكيبورد والماوس متشاركين بين كل النداءات.
-- [[vi.fn()]]: دالة وهمية مكان اللي المفروض يحصل بعد التسجيل، عشان نسأل بعدين «اتنادت ولا لأ؟».
+- [[<T>]]: generic. [[T]] اسم لنوع لسه مش معروف، بيتحدد من الاستخدام: مع Toggle بيبقى [[boolean]]، مع Tabs [[string]]. فالـ hook واحد لأي نوع.
+- [[value?: T]]: الـ [[?]] يعني الـ prop اختيارية، ممكن تبقى [[undefined]].
+- [[onChange?: (v: T) => void]]: دالة اختيارية بتاخد القيمة الجديدة.
 
-~~~text SignupForm.test.tsx
-await user.type(screen.getByLabelText('Email'), 'not-an-email')
-await user.type(screen.getByLabelText('Password'), '123')
-await user.click(screen.getByRole('button', { name: 'Sign up' }))
+~~~text المثال
+const [inner, setInner] = useState(defaultValue)
+const isControlled = value !== undefined
+const current = isControlled ? value : inner
 ~~~
 
-- [[getByLabelText('Email')]]: الخانة اللي الـ label بتاعها «Email». بيلاقيها عن طريق [[htmlFor]] على الـ label اللي بيطابق [[id]] الخانة.
-- [[user.type(el, text)]]: يدوس على الخانة ويكتب حرف حرف.
-- [[await]] قبل كل واحدة: لأن كلها async. جربنا من غير await:
+- [[inner]]: state داخلية. موجودة دايمًا (الـ hooks لازم تتنادى بنفس الترتيب كل render)، بس مستخدمة في الوضع الـ uncontrolled بس.
+- [[value !== undefined]]: ده التعريف بالظبط. [[false]] و [[0]] و [['']] كلهم قيم، يعني controlled. [[undefined]] بس معناها «الأب مش بيتحكم».
+- [[current]]: اللي هيتعرض: قيمة الأب، أو الداخلية.
 
-~~~text الناتج
-value right after (no await): ""
+~~~text المثال
+function setValue(next: T) {
+  if (!isControlled) setInner(next)
+  onChange?.(next)
+}
+return [current, setValue] as const
 ~~~
 
-الخانة لسه فاضية، لأن الكتابة لسه شغالة لما السطر اللي بعده اتنفذ.
+- [[if (!isControlled) setInner(next)]]: في الـ uncontrolled بس حدّث الداخلية. في الـ controlled ملناش دعوة، الأب هو اللي يقرر.
+- [[onChange?.(next)]]: [[?.]] مع دالة: ناديها لو موجودة، ولو [[undefined]] متعملش حاجة. وبتتنادى في الحالتين، عشان الأب يعرف حتى لو مش متحكم.
+- [[as const]]: من غيرها TypeScript هيفهم الـ array إنها «array فيها T أو دالة» من غير ترتيب. [[as const]] بيخليها tuple: الأول [[T]] والتاني دالة، زي [[useState]] بالظبط.
 
-~~~text SignupForm.test.tsx
-expect(await screen.findByText('Enter a valid email')).toBeInTheDocument()
-expect(screen.getByText('At least 8 characters')).toBeInTheDocument()
-expect(onDone).not.toHaveBeenCalled()
+## ٢. Toggle
+
+~~~text المثال
+type ToggleProps = { checked?: boolean; defaultChecked?: boolean; onCheckedChange?: (checked: boolean) => void; label: string }
+export function Toggle({ checked, defaultChecked = false, onCheckedChange, label }: ToggleProps) {
+  const [on, setOn] = useControllableState({ value: checked, defaultValue: defaultChecked, onChange: onCheckedChange })
+  return <button role="switch" aria-checked={on} onClick={() => setOn(!on)}>{label}</button>
+}
 ~~~
 
-- الـ validation في react-hook-form async، فأول رسالة بـ [[findByText]] (استنى). التانية بتظهر في نفس اللحظة، فـ [[getByText]] كفاية.
-- [[not.toHaveBeenCalled()]]: الفورم متبعتش.
+- الأسماء المتعارف عليها: [[checked]] و [[defaultChecked]] و [[onCheckedChange]] (زي Radix).
+- [[defaultChecked = false]]: قيمة افتراضية للـ prop لو مجتش.
+- بنترجم أسماء Toggle لأسماء الـ hook: [[value: checked]] إلخ.
+- [[role="switch"]] و [[aria-checked]]: قارئ الشاشة بيقول «Wi-Fi, switch, on».
+- [[setOn(!on)]]: [[!]] بيقلب الـ boolean.
 
-## ٤. الاختبار التاني
+## ٣. التلات استخدامات (التعليقات)
 
-~~~text SignupForm.test.tsx
-await user.type(screen.getByLabelText('Email'), 'taken@example.com')
-await user.type(screen.getByLabelText('Password'), 'secret123{Enter}')
+~~~text المثال
+<Toggle label="Wi-Fi" defaultChecked />                        uncontrolled
+<Toggle label="Wi-Fi" checked={wifi} onCheckedChange={setWifi} />  controlled
+<Toggle label="Locked" checked={false} />                       الأب رافض أي تغيير
 ~~~
 
-[[{Enter}]] جوه النص مش بيتكتب حروف: الأقواس المعووجة في [[user.type]] معناها «دوس الزرار ده». و Enter جوه خانة في فورم بيبعت الفورم، زي المتصفح. يعني من غير ما ندوس Sign up.
+[[defaultChecked]] لوحدها من غير قيمة = [[defaultChecked={true}]]. رسمناهم في صفحة واحدة (الأول اسمه Free عشان نفرّقهم، والأب عنده [[wifi]] state) ودوسنا على كل واحد:
 
-~~~text SignupForm.test.tsx
-expect(await screen.findByRole('alert')).toHaveTextContent('Email already registered')
-expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
+~~~text الناتج (Vitest)
+start          Free=true  Wi-Fi=false Locked=false
+click Free     Free=false Wi-Fi=false Locked=false
+click Wi-Fi    Free=false Wi-Fi=true  Locked=false
+click Locked   Free=false Wi-Fi=true  Locked=false
+parent wifi=false | parent wifi=true | Locked asked true
 ~~~
 
-- [[findByRole('alert')]]: الرسالة بتظهر بعد ما رد السيرفر يوصل، فلازم نستنى.
-- [[toHaveTextContent]]: النص اللي جوه العنصر فيه الجملة دي.
-- [[aria-invalid="true"]]: الخانة متعلّمة إنها غلط، عشان قارئ الشاشة يقول كده.
+- Free: اتقلب لوحده، والأب معملش render (في الـ log [[parent wifi]] اتطبع مرتين بس: أول مرة، وبعد دوسة Wi-Fi).
+- Wi-Fi: الدوسة نادت [[setWifi(true)]]، الأب اترسم بـ [[wifi=true]]، وبعت [[checked={true}]].
+- Locked: الدوسة نادت onCheckedChange بـ [[true]] ([[Locked asked true]]، ضفنا الدالة دي للتجربة)، بس الأب مغيّرش حاجة، فالقيمة فضلت false. زي [[<input value="x">]] من غير onChange.
+
+## ٤. من undefined لـ true
+
+Toggle بـ [[checked={c}]] و [[c]] بتبدأ [[undefined]]، وزرار في الأب بيخليها [[true]]:
+
+~~~text الناتج (Vitest)
+uncontrolled click -> true
+again -> false
+parent sends true -> true
+click (controlled, no onChange) -> true
+~~~
+
+- أول دوستين: uncontrolled، اتقلب عادي.
+- الأب بعت [[true]]: الـ component بقى controlled وبيعرض قيمة الأب، والـ [[inner]] اتنست.
+- الدوسة بعدها: مفيش تغيير، لأن مفيش onChange والأب ماسك [[true]].
+
+مفيش crash، بس الـ component غيّر سلوكه في النص. عشان كده القرار يتاخد من أول render: [[value]] دايمًا أو أبدًا.
 
 ---
 
-## ٥. اللي حصل
+## ٥. Tabs controlled (الـ solCode)
 
-~~~text npx vitest run --reporter=verbose
- ✓ shows validation errors and does not submit 671ms
- ✓ shows the server error under the email field 607ms
- ✓ calls onDone after a successful signup 392ms
-      Tests  3 passed (3)
+~~~text solCode
+export function Tabs({ value, defaultValue = '', onValueChange, children }: {
+  value?: string; defaultValue?: string; onValueChange?: (v: string) => void; children: ReactNode
+}) {
+  const [active, setActive] = useControllableState({ value, defaultValue, onChange: onValueChange })
+  return <Ctx value={{ active, setActive, baseId: useId() }}><div>{children}</div></Ctx>
+}
 ~~~
 
-التالت هو اختبار الـ solCode: إيميل جديد، فـ MSW بيرد 201، و [[onDone]] بتتنادى.
+نفس Tabs بتاع درس compound components، بس [[useState(defaultValue)]] اتبدلت بالـ hook، والباقي (الـ context والأجزاء) زي ما هو. و [[T]] هنا [[string]].
 
-### الـ solCode: [[vi.waitFor]]
-
-~~~text SignupForm.test.tsx
-await vi.waitFor(() => expect(onDone).toHaveBeenCalledOnce())
+~~~text solCode
+function OrdersPage() {
+  const [tab, setTab] = useState('orders')
+  return <Tabs value={tab} onValueChange={setTab}>...</Tabs>
+}
 ~~~
 
-الـ submit بيستنى fetch، فـ [[onDone]] مش بتتنادى لحظة الضغط. [[vi.waitFor]] (نسخة Vitest من [[waitFor]]) بيعيد الـ expect لحد ما يعدّي. و [[toHaveBeenCalledOnce()]] مرة واحدة بالظبط، مش مرتين.
+[[onValueChange={setTab}]]: الـ setter نفسه بياخد القيمة الجديدة، فبيتبعت على طول. ضفنا [[<output>{tab}</output>]] ودوسنا Returns:
 
-### لو الـ label مش مربوط
-
-عملنا [[<label>Email</label><input />]] من غير [[htmlFor]] و [[id]]:
-
-~~~text الناتج
-Found a label with the text of: Email, however no form control was found associated to that label. Make sure you're using the "for" attribute or "aria-labelledby" attribute correctly.
+~~~text الناتج (Vitest)
+parent state: returns selected: Returns
 ~~~
 
-الاختبار مسك bug حقيقي: قارئ الشاشة كمان مش هيعرف إن الخانة دي اسمها Email.
+الأب عارف التاب المختار، ويقدر يحطه في الـ URL مثلًا (درس URL state).
 
 ---
 
 ## الخلاصة
 
-| عايز | اكتب |
-|---|---|
-| جلسة مستخدم | [[const user = userEvent.setup()]] في أول كل اختبار |
-| تكتب | [[await user.type(el, 'text')]] |
-| Enter أو Tab أو Escape | [[{Enter}]] جوه النص، أو [[user.keyboard('{Escape}')]] |
-| تدوس | [[await user.click(el)]] |
-| الخانة | [[getByLabelText('Email')]] |
-| تتأكد إن دالة اتنادت | [[vi.fn()]] و [[toHaveBeenCalled]] |
-
-> [[await]] قبل كل نداء على [[user]]. من غيرها الاختبار بيعدّي أو يفشل بالصدفة.`,
-          lines: [
-            R`[[render]] بيرسم الفورم في الـ document الوهمي، و [[screen]] بيدوّر فيه زي المستخدم (بالـ label والدور والنص). مش محتاجين [[renderWithProviders]] لأن الفورم مش محتاج providers.`,
-            R`default export (من غير [[{ }]]). المكتبة دي بتحاكي المستخدم الحقيقي: الكتابة بتعمل focus و keydown و input و keyup لكل حرف، مش event واحد زي [[fireEvent]].`,
-            R`[[it]] للاختبار، و [[expect]] للتأكيد، و [[vi]] عشان [[vi.fn()]] اللي هنعمل بيها دالة وهمية نراقبها.`,
-            R`الفورم اللي بنختبره (react-hook-form و zod)، بنعمله import زي ما التطبيق بيعمل. الاختبار بيتعامل معاه من برا بس: يكتب ويدوس ويبص على الشاشة.`,
-            R`اسم بيوصف السلوك المتوقع، والدالة [[async]] لأن كل دوال [[user]] بترجّع promises ولازم نستناها.`,
-            R`بيعمل «جلسة» مستخدم واحدة: الكيبورد والماوس مشتركين بين النداءات (لو Shift اتداس يفضل مضغوط في اللي بعده). بتتعمل في أول الاختبار قبل [[render]]، وكل اختبار يعمل جلسته.`,
-            R`دالة وهمية مكان اللي الأب عايز يعمله بعد التسجيل الناجح. هنسألها في الآخر اتنادت ولا لأ، فنعرف الفورم اتبعت ولا لأ.`,
-            R`بيرسم الفورم وبيبعتله الدالة الوهمية كـ prop [[onDone]].`,
-            R`[[getByLabelText]] بيلاقي الخانة عن طريق الـ [[<label>]] المربوط بيها؛ لو ملقاهاش يبقى الـ label مش مربوط وده bug accessibility حقيقي. و [[user.type]] بيدوس على الخانة ويكتب حرف حرف، و [[await]] لازم وإلا الاختبار يكمّل قبل ما الكتابة تخلص.`,
-            R`باسورد 3 حروف بس، أقل من الـ 8 اللي الـ schema طالبها، عشان نشوف رسالة الطول تظهر.`,
-            R`بيلاقي زرار الإرسال بدوره واسمه ويدوس عليه زي المستخدم. ده بيبعت submit للفورم، و react-hook-form بيشغّل الـ validation بـ zod قبل أي إرسال.`,
-            R`الـ validation في react-hook-form async، فالرسالة ممكن متكونش ظهرت لحظة ما الـ click يخلص. [[findByText]] بتستنى لحد ثانية، و [[getByText]] هنا كان ممكن يفشل مرة وينجح مرة.`,
-            R`لما الرسالة الأولى ظهرت تبقى الـ validation خلصت، والرسالتين بيظهروا في نفس الـ render، فـ [[getByText]] كفاية من غير انتظار.`,
-            R`بيأكد إن الفورم متبعتش ولا نادى [[onDone]] طالما البيانات غلط. ده الجزء الأهم: إن الـ validation فعلًا منعت الإرسال، مش بس عرضت رسالة.`,
-            R`قفلة الاختبار الأول.`,
-            R`اختبار تاني: البيانات سليمة بس السيرفر بيرفضها، وعايزين نتأكد إن رسالته بتظهر تحت الخانة الصح.`,
-            R`جلسة جديدة للاختبار ده، عشان ميورثش أي حالة كيبورد أو focus من اللي قبله.`,
-            R`هنا مش هنسأل عن [[onDone]]، فبنبعت [[vi.fn()]] على طول بس عشان الـ prop المطلوب يبقى موجود.`,
-            R`الإيميل ده بالذات الـ handler الوهمي بتاع MSW بيرد عليه بـ 409 و [[fieldErrors]]، زي الـ API الحقيقي لما الإيميل يبقى متسجّل قبل كده.`,
-            R`باسورد سليم، و [[{Enter}]] مش بيتكتب كنص: user-event بيدوس Enter، والمتصفح بيبعت الفورم لما Enter يتداس جوه خانة في فورم فيه زرار submit. كده بنختبر الإرسال من الكيبورد كمان.`,
-            R`الطلب بيروح لـ MSW ويرجع، فلازم [[findByRole]] تستنى. الرسالة ليها [[role="alert"]] عشان قارئ الشاشة يعلنها، و [[toHaveTextContent]] بتأكد إن النص فيها هو اللي السيرفر رجّعه.`,
-            R`الفورم بيحط [[aria-invalid]] على الخانة لما يكون فيها خطأ، والسطر ده بيتأكد إنه اتحط بعد خطأ السيرفر كمان مش بس أخطاء zod، فقارئ الشاشة يقول إن الخانة غلط.`,
-            R`قفلة الاختبار التاني.`,
-          ],
-          sol: R`التلات اختبارات بيعدّوا. التالت بيكتب إيميل جديد وباسورد سليم ويدوس Sign up، والـ API الوهمي بيرجّع 201، فـ [[onDone]] بتتنادى مرة واحدة. ولأن الإرسال async، [[expect(onDone).toHaveBeenCalled()]] على طول بعد الـ click هيفشل، ولازم تستنى.
-
-لو [[getByLabelText('Email')]] فشل بـ «Found a label with the text of: Email, however no form control was found associated to that label»، الـ [[htmlFor]] مش مطابق للـ [[id]]. ولو الاختبار التاني فشل بـ «Unable to find role alert»، اتأكد إن الـ API الوهمي شغال وإن رسالة الخطأ عليها [[role="alert"]].`,
-          solCode: R`it('calls onDone after a successful signup', async () => {
-  const user = userEvent.setup()
-  const onDone = vi.fn()
-  render(<SignupForm onDone={onDone} />)
-  await user.type(screen.getByLabelText('Email'), 'new@example.com')
-  await user.type(screen.getByLabelText('Password'), 'secret123')
-  await user.click(screen.getByRole('button', { name: 'Sign up' }))
-  await vi.waitFor(() => expect(onDone).toHaveBeenCalledOnce())
-})
-
-// الخانة في الفورم:
-// <label htmlFor="email">Email</label>
-// <input id="email" type="email" aria-invalid={!!errors.email} {...register('email')} />
-// {errors.email && <p role="alert">{errors.email.message}</p>}`
-        },
-        {
-          cmd: "wrapper بالـ providers",
-          title: "اختبر component بيستخدم React Query و Router",
-          desc: R`أغلب الـ components الحقيقية مش بتشتغل لوحدها: بتستخدم [[useQuery]] (محتاجة QueryClientProvider)، و [[Link]] أو [[useParams]] (محتاجة router)، و [[useTranslation]]، و Redux. لو رسمتها عادي هتاخد «No QueryClient set». الحل دالة [[renderWithProviders]] مرة واحدة في [[src/test/utils.tsx]] بتلف أي component بكل الـ providers، وبتعمل QueryClient جديد لكل اختبار.`,
-          example: R`// src/test/utils.tsx
-import type { ReactElement, ReactNode } from 'react'
-import { render } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter } from 'react-router'
-
-export function renderWithProviders(ui: ReactElement, { route = '/' } = {}) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const Wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
-    </QueryClientProvider>
-  )
-  return { queryClient, ...render(ui, { wrapper: Wrapper }) }
-}`,
-          try: R`اعمل الملف ده، واختبر [[Products]] من درس useQuery (اللي بيعرض [[<Link to={$__bt/products/$__{p.id}$__bt}>]]). بعدين اختبر صفحة بتقرا [[useParams]]: ارسمها جوه [[<Routes><Route path="/products/:id" element={<ProductPage />} /></Routes>]] بـ [[route: '/products/7']] واتأكد إنها بتعرض 7. وأخيرًا شيل [[retry: false]] واعمل الـ API يرجّع 500: شوف الاختبار بياخد قد إيه.`,
-          flag: "script",
-          deep: {
-            why: R`من غير wrapper مشترك، كل ملف اختبار بيكرر ١٠ سطور providers، وأول ما تضيف provider جديد للتطبيق (ثيم أو i18n) لازم تعدّل كل الاختبارات. ومن غير QueryClient جديد لكل اختبار، الكاش بيعدّي من اختبار للتاني: الاختبار التاني يلاقي البيانات جاهزة من الأول، فيعدّي لوحده ويفشل لما تشغّله مع غيره أو بترتيب تاني.`,
-            how: R`[[render(ui, { wrapper })]] بيلف الـ ui بالـ Wrapper، وكمان [[rerender]] بتلف بنفسه. وبترجّع الـ queryClient مع نتيجة render عشان الاختبار يقدر يبص في الكاش ([[queryClient.getQueryData(...)]]) أو يحط بيانات جاهزة قبل الرسم ([[setQueryData]]).
-
-[[retry: false]] ضروري: الافتراضي ٣ محاولات بتأخير بيزيد (حوالي ٧ ثواني)، فاختبار حالة الخطأ هيعدّي الـ timeout بتاع findBy (ثانية) ويفشل. وممكن كمان [[gcTime: Infinity]] عشان Vitest ميفضلش مستني timers بعد الاختبار.
-
-[[MemoryRouter]] router بيحفظ الـ history في الذاكرة بدل الـ URL الحقيقي، و [[initialEntries]] بيحدد إنت فين. ولو الـ component بيقرا [[useParams]]، لازم يبقى جوه [[<Route path="/products/:id">]]، لأن الـ params بتيجي من مطابقة الـ route مش من الـ URL لوحده. ولو بتستخدم data mode (loaders)، [[createMemoryRouter(routes, { initialEntries })]] مع [[<RouterProvider>]] بيختبر الـ loaders كمان.
-
-والـ providers التانية بنفس الطريقة: [[<Provider store={makeStore()}>]] لـ Redux (store جديد لكل اختبار، عشان كده [[makeStore]] دالة مش store واحد)، و [[<I18nextProvider>]] بـ instance للاختبار، والثيم.`,
-            when: R`أول ما تختبر أي component بيستخدم hook من مكتبة محتاجة provider. واعمله من أول اختبار، مش لما يبقى عندك ٣٠ ملف.`,
-            mistakes: R`QueryClient واحد متعرّف برا الدالة ومشترك بين كل الاختبارات. و retry شغال فاختبارات الـ error بتاخد ثواني أو تفشل. و [[BrowserRouter]] في الاختبار: بيقرا [[window.location]] الحقيقي بتاع jsdom وبيسيب أثر بين الاختبارات. و component بيقرا useParams مرسوم من غير Route فالـ id بيبقى undefined. و mock لـ [[useQuery]] نفسه بـ [[vi.mock]]: بيختبر إنك ناديت الـ hook بس، مش إن الـ component بيعرض البيانات صح. الأحسن provider حقيقي و API وهمي (الدرس الجاي).`
-          },
-          teach: R`## الفكرة: دالة واحدة بتلف أي component بكل اللي محتاجه
-
-المثال ملف واحد [[src/test/utils.tsx]] فيه دالة [[renderWithProviders]]: بتعمل QueryClient جديد، وبتلف الـ component في [[QueryClientProvider]] و [[MemoryRouter]]، وترسمه. اتشغّل في Vitest 5.0 + jsdom + TanStack Query 5.104 + React Router 8.4، مع [[Products]] من الدرس اللي فات والـ API الوهمي من درس MSW.
-
----
-
-## ١. ليه أصلًا؟
-
-رسمنا [[Products]] بـ [[render]] العادي من غير wrapper:
-
-~~~text الناتج
-No QueryClient set, use QueryClientProvider to set one
-~~~
-
-[[useQuery]] بيدوّر على QueryClient في الـ context، وملقاش. ونفس الكلام لـ [[Link]] من غير router.
-
----
-
-## ٢. الـ imports
-
-~~~text src/test/utils.tsx
-import type { ReactElement, ReactNode } from 'react'
-import { render } from '@testing-library/react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter } from 'react-router'
-~~~
-
-- [[import type]]: types بس، بيتشالوا بعد الـ build. [[ReactElement]] نوع JSX جاهز زي [[<Products />]]، و [[ReactNode]] أي حاجة تترسم (نوع [[children]]).
-- [[MemoryRouter]]: router بيحفظ الـ history في متغير في الذاكرة، مش في شريط العنوان. مناسب للاختبار لأن مفيش شريط عنوان أصلًا، وكل اختبار بيبدأ نضيف.
-
-## ٣. توقيع الدالة
-
-~~~text src/test/utils.tsx
-export function renderWithProviders(ui: ReactElement, { route = '/' } = {}) {
-~~~
-
-- [[ui]]: الـ component اللي هنختبره.
-- [[{ route = '/' } = {}]]: argument تاني اختياري. لو اتبعت object خد منه [[route]]، ولو [[route]] مش فيه خده [[/]]، ولو الـ object كله مجاش ([[= {}]]) اعتبره فاضي. يعني تقدر تنادي [[renderWithProviders(<X />)]] أو [[renderWithProviders(<X />, { route: '/products/7' })]].
-
-## ٤. QueryClient جديد
-
-~~~text src/test/utils.tsx
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-~~~
-
-- جوه الدالة، فكل نداء (كل اختبار) ليه client جديد بكاش فاضي. لو كان برا الدالة، بيانات اختبار هتفضل في الكاش للاختبار اللي بعده.
-- [[retry: false]]: لو الطلب فشل، متحاولش تاني. ليه مهم؟ جربنا API بيرجّع 500 بالاتنين:
-
-~~~text الناتج
-retry: false     الـ alert ظهر بعد 26 ms
-retry الافتراضي  findByRole فشل بعد 1010 ms: Unable to find role="alert"
-retry الافتراضي  الـ alert ظهر بعد 7054 ms (لما زوّدنا الـ timeout لـ 10 ثواني)
-~~~
-
-الافتراضي ٣ محاولات زيادة، والانتظار بينهم بيتضاعف: ثانية، وبعدين ٢، وبعدين ٤. المجموع حوالي ٧ ثواني، وده اللي ظهر. و [[findBy]] بيستنى ثانية بس، فاختبار حالة الخطأ بيفشل.
-
-## ٥. الـ Wrapper
-
-~~~text src/test/utils.tsx
-const Wrapper = ({ children }: { children: ReactNode }) => (
-  <QueryClientProvider client={queryClient}>
-    <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
-  </QueryClientProvider>
-)
-~~~
-
-component عادي بياخد [[children]] ويلفهم. و [[initialEntries={[route]}]] array بالصفحات اللي في الـ history، وآخرها هي الحالية. احنا بنحط صفحة واحدة: المسار اللي الاختبار عايزه.
-
-## ٦. الرسم والـ return
-
-~~~text src/test/utils.tsx
-return { queryClient, ...render(ui, { wrapper: Wrapper }) }
-~~~
-
-- [[render(ui, { wrapper: Wrapper })]]: Testing Library بيلف [[ui]] في [[Wrapper]] لوحده.
-- [[...render(...)]]: بيفرد كل اللي [[render]] بيرجّعه ([[container]] و [[rerender]] و [[unmount]] ...) في الـ object، ومعاهم [[queryClient]].
-
-استخدمنا الـ [[queryClient]] اللي رجع بعد ما المنتجات ظهرت:
-
-~~~text الناتج
-queryClient.getQueryData(['products'])  →  [{"id":1,"name":"Mug"},{"id":2,"name":"T-shirt"}]
-~~~
-
-فتقدر تتأكد من الكاش نفسه، أو تحط فيه بيانات قبل الرسم بـ [[setQueryData]].
-
----
-
-## ٧. الـ solCode: صفحة بتقرا [[useParams]]
-
-~~~text ProductPage.test.tsx
-function ProductPage() {
-  const { id } = useParams()
-  return <h1>Product {id}</h1>
-}
-~~~
-
-[[useParams()]] بيرجّع الأجزاء المتغيرة من المسار، زي [[:id]].
-
-~~~text ProductPage.test.tsx
-renderWithProviders(
-  <Routes><Route path="/products/:id" element={<ProductPage />} /></Routes>,
-  { route: '/products/7' },
-)
-expect(screen.getByRole('heading')).toHaveTextContent('Product 7')
-~~~
-
-الـ router واقف على [[/products/7]]، والـ Route بيطابقه بـ [[/products/:id]]، فـ [[id]] = [["7"]]. و [[heading]] هو الـ role بتاع [[<h1>]]. الاختبار عدّى. ورسمنا نفس الصفحة **من غير** [[<Routes><Route>]]:
-
-~~~text الناتج
-textContent = "Product "
-~~~
-
-[[id]] طلع undefined، لأن الـ params بتيجي من مطابقة [[path="/products/:id"]]، مش من الـ URL لوحده. فأي component بيقرا [[useParams]] لازم يترسم جوه Route بالـ path.
-
----
-
-## الخلاصة
-
-| الحاجة | ليه |
-|---|---|
-| QueryClient **جوه** الدالة | كاش جديد لكل اختبار |
-| [[retry: false]] | الخطأ يظهر في مللي ثواني بدل ٧ ثواني |
-| [[MemoryRouter initialEntries={[route]}]] | تبدأ من أي صفحة من غير URL حقيقي |
-| [[render(ui, { wrapper })]] | اللف بيحصل لوحده، حتى مع [[rerender]] |
-| ترجّع [[queryClient]] | تبص في الكاش أو تجهزه |
-| [[<Route path="/x/:id">]] حوالين الصفحة | عشان [[useParams]] يلاقي الـ id |`,
-          lines: [
-            R`أنواع TypeScript بس، و [[import type]] بيتشال وقت الـ build: [[ReactElement]] لعنصر JSX واحد زي [[<Products />]]، و [[ReactNode]] لأي حاجة تتحط كـ children.`,
-            R`[[render]] الأصلي من Testing Library؛ هنلفّه في دالة بتاعتنا بدل ما نكرر الـ providers في كل اختبار.`,
-            R`[[QueryClient]] هو الكاش اللي شايل نتايج الـ queries، و [[QueryClientProvider]] بيدّيه لأي component تحته عن طريق context. أي component بيستخدم [[useQuery]] من غير provider فوقه بيرمي [[No QueryClient set]].`,
-            R`router بيحفظ المسار في الذاكرة بدل شريط العنوان، فيشتغل في jsdom وتقدر تبدأ من أي مسار. من غيره أي [[Link]] أو [[useNavigate]] في الـ component هيرمي error لأنه مش جوه router.`,
-            R`الدالة بتاخد الـ JSX اللي هيترسم، و object اختياري فيه [[route]] قيمته الافتراضية [[/]]. الـ [[= {}]] الأخيرة عشان لو ناديتها بـ argument واحد بس، الـ destructuring ميقعش على [[undefined]].`,
-            R`client جديد **جوه** الدالة، فكل اختبار ياخد كاش فاضي؛ لو كان واحد برا الدالة بيانات اختبار هتظهر في اللي بعده. و [[retry: false]] لأن React Query افتراضيًا بيعيد الـ query الفاشلة 3 مرات بتأخير بيزيد (حوالي 7 ثواني)، فاختبار حالة الخطأ هيفشل بالـ timeout قبل ما الخطأ يظهر.`,
-            R`component بياخد [[children]] ويلفّهم بالـ providers. Testing Library هي اللي هترسمه وتحط الـ [[ui]] بتاعك مكان [[children]].`,
-            R`الـ provider اللي برا خالص، بيدّي الـ client اللي اتعمل فوق لكل اللي جواه، فأي [[useQuery]] في الصفحة أو جوه الـ router يلاقي الكاش.`,
-            R`[[initialEntries]] قايمة المسارات اللي الـ history بتبدأ بيها، وآخر واحد فيها هو المسار الحالي، فالاختبار يقدر يبدأ من [[/products/1]] مثلًا. و [[{children}]] جواه هو الـ component اللي بنختبره.`,
-            R`قفلة [[QueryClientProvider]]: كل اللي جواه بيشوف نفس الكاش.`,
-            R`قفلة قوس الـ JSX بتاع [[Wrapper]].`,
-            R`[[wrapper]] بيخلي Testing Library تلف الـ [[ui]] بـ [[Wrapper]] لوحدها، حتى لما تنادي [[rerender]] بعدين (لو كنت لفيت بإيدك، [[rerender]] كان هيرسم من غير providers). وبنرجّع كل اللي [[render]] بيرجّعه ومعاه [[queryClient]]، عشان الاختبار يقدر يجهّز الكاش أو يبص فيه.`,
-            R`قفلة [[renderWithProviders]].`,
-          ],
-          sol: R`اختبار Products بيعدّي، و [[findByRole('link', { name: 'Mug' })]] ليه [[href="/products/1"]]. اختبار الصفحة بـ [[route: '/products/7']] جوه Route بيعرض 7، ومن غير الـ Route هيعرض فاضي أو undefined.
-
-من غير [[retry: false]] واختبار الـ 500: [[findByRole('alert')]] بيفشل بعد ثانية لأن Query لسه بيحاول، وحتى لو زوّدت الـ timeout الاختبار هياخد حوالي ٧ ثواني. رجّعها false تاني.`,
-          solCode: R`import { Routes, Route, useParams } from 'react-router'
-
-function ProductPage() {
-  const { id } = useParams()
-  return <h1>Product {id}</h1>
-}
-it('reads the id from the route', () => {
-  renderWithProviders(
-    <Routes><Route path="/products/:id" element={<ProductPage />} /></Routes>,
-    { route: '/products/7' },
-  )
-  expect(screen.getByRole('heading')).toHaveTextContent('Product 7')
-})`
-        },
-        {
-          cmd: "MSW",
-          title: "API وهمي على مستوى الشبكة للاختبارات وللتطوير",
-          desc: R`Mock Service Worker بيمسك الطلبات بعد ما تطلع من الكود بتاعك وقبل ما توصل للشبكة، ويرد بالرد اللي انت كاتبه. الكود بتاعك (fetch أو axios أو React Query) مبيعرفش حاجة، فانت بتختبر نفس الكود اللي هيشتغل في الإنتاج.
-
-بتكتب الـ handlers مرة واحدة ([[http.get('/api/products', () => HttpResponse.json([...]))]])، وتستخدمها في الاختبارات بـ [[setupServer]] من [[msw/node]]، وفي المتصفح وقت التطوير بـ [[setupWorker]] من [[msw/browser]] لو الـ backend لسه مجهزش.`,
-          example: R`// src/mocks/handlers.ts
-import { http, HttpResponse, delay } from 'msw'
-export const handlers = [
-  http.get('/api/products', async () => {
-    await delay(50)
-    return HttpResponse.json([{ id: 1, name: 'Mug' }, { id: 2, name: 'T-shirt' }])
-  }),
-  http.post('/api/signup', async ({ request }) => {
-    const body = (await request.json()) as { email: string }
-    if (body.email === 'taken@example.com') return HttpResponse.json({ fieldErrors: { email: ['Email already registered'] } }, { status: 409 })
-    return HttpResponse.json({ id: 'u1' }, { status: 201 })
-  }),
-]
-// src/mocks/node.ts
-import { setupServer } from 'msw/node'
-export const server = setupServer(...handlers)
-// src/test/setup.ts
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterEach(() => { cleanup(); server.resetHandlers() })
-afterAll(() => server.close())
-// في اختبار: غيّر الرد للاختبار ده بس
-it('shows the error when the API fails', async () => {
-  server.use(http.get('/api/products', () => new HttpResponse(null, { status: 500 })))
-  renderWithProviders(<Products />)
-  expect(await screen.findByRole('alert')).toHaveTextContent('HTTP 500')
-})`,
-          try: R`[[npm i -D msw]]، واعمل الملفات، وشغّل اختبارات الدروس اللي فاتت (Products و SignupForm) من غير أي API حقيقي. بعدين اطلب [[/api/orders]] من component مفيش ليه handler واقرا الخطأ. وأخيرًا شغّل MSW في المتصفح: [[npx msw init public]] وابدأ الـ worker في [[main.tsx]] لو [[import.meta.env.DEV]]، وافتح Network.`,
-          flag: "script",
-          deep: {
-            why: R`الاختبار اللي بيكلم API حقيقي بطيء، وبيفشل لما السيرفر واقع أو الداتا اتغيرت، ومش بيعرف يختبر حالة الـ 500 أو الـ timeout. و [[vi.mock('./api')]] بيشيل كود الـ API من الاختبار خالص، فلو الـ URL غلط أو الـ headers ناقصة أو [[res.ok]] مش متفحوص، الاختبار هيعدّي. MSW في النص: كل الكود بتاعك بيشتغل، والشبكة بس هي اللي وهمية.`,
-            how: R`في Node، [[setupServer]] بيعمل patch للـ fetch والـ http modules ([[@mswjs/interceptors]])، فأي طلب بيعدّي على الـ handlers بالترتيب، وأول واحد يطابق الـ method والـ path بيرد. و [[:id]] في المسار بيتقري من [[params]]، والـ query string من [[new URL(request.url).searchParams]]، والـ body من [[await request.json()]].
-
-الدورة في الـ setup: [[listen()]] مرة قبل كل الاختبارات، و [[resetHandlers()]] بعد كل اختبار بيشيل أي [[server.use()]] اتضاف في الاختبار ده، فالتغيير ميعديش للاختبار اللي بعده، و [[close()]] في الآخر. و [[onUnhandledFrame: 'error']] بيخلي أي طلب مالوش handler يفشل هو نفسه (الـ fetch بيرمي [[TypeError: fetch failed]]) ويطبع [[[MSW] Error]] في الـ stderr، بدل ما يروح للشبكة بصمت. فالـ component بيروح لحالة الخطأ، والاختبار اللي مستني البيانات بيفشل.
-
-[[server.use(...)]] بيضيف handlers في الأول فبتكسب على الأساسية: كده الملف الأساسي فيه الـ happy path، وكل اختبار بيغيّر اللي محتاجه (500، أو list فاضية، أو [[await delay('infinite')]] عشان يختبر الـ loading).
-
-في المتصفح، [[npx msw init public]] بيحط [[mockServiceWorker.js]] في public، و [[setupWorker(...handlers).start()]] بيسجّل Service Worker بيمسك الطلبات، وهتشوفها في Network بعلامة إنها من الـ worker. استنى [[start()]] قبل [[createRoot().render]] عشان أول الطلبات متعدّيش.
-
-الـ URLs النسبية ([[/api/products]]) شغالة في الاختبار لأن jsdom عنده [[location]] ([[http://localhost:3000]]). بس مكتبات بتعمل [[new Request('/api/...')]] بنفسها (زي [[fetchBaseQuery]] بتاع RTK Query) بتقع في Node بـ «Failed to parse URL»، والحل baseUrl كامل في الاختبار. والكود هنا متجرّب على msw 3 (نزلت آخر سبتمبر ٢٠٢٦)، والأساسيات دي نفسها في msw 2، ما عدا إن الخيار اسمه هناك [[onUnhandledRequest]]. في msw 3 الاسم ده بيتجاهل بصمت (فالطلب اللي مالوش handler بيطلع warning بس)، فلازم [[onUnhandledFrame]].`,
-            when: R`أي اختبار لـ component بيجيب بيانات. وفي التطوير: الفرونت بيسبق الـ backend، أو عايز تشوف شكل الصفحة مع list فاضية أو خطأ، أو Storybook. ونفس الـ handlers تنفع في Playwright كمان.`,
-            mistakes: R`تنسى [[resetHandlers]] فـ [[server.use]] بتاع اختبار الـ 500 يوقّع كل اللي بعده. ومفيش [[onUnhandledFrame: 'error']] فطلب لـ URL غلط بيعدّي بصمت ويفشل بعدين برسالة مش مفهومة. و handler بـ URL كامل ([[https://api.example.com/products]]) والكود بيطلب [[/api/products]]، فمفيش مطابقة. و [[vi.mock]] للـ fetch وفي نفس الوقت MSW. وتشغيل الـ worker في build الإنتاج لأن الشرط على [[DEV]] ناقص. وسؤال انترفيو: «بتعمل mock للـ API إزاي؟» الإجابة الكويسة: على مستوى الشبكة، عشان الاختبار يغطي طبقة الـ API client كمان.`
-          },
-          teach: R`## الفكرة: الـ handlers بتقول «لو حد طلب كذا، رد بكذا»
-
-المثال ٤ أجزاء: ملف الـ handlers (الردود)، و [[node.ts]] اللي بيعمل server للاختبارات، والـ setup اللي بيشغّله ويقفله، واختبار بيغيّر الرد لنفسه بس. اتشغّل بـ msw 3.0 في Vitest 5.0 + jsdom (المثال مش كاتب الـ imports بتاعة [[setup.ts]]: [[beforeAll]] و [[afterEach]] و [[afterAll]] من [[vitest]]، و [[cleanup]]، و [[server]] من [[../mocks/node]]، و [[handlers]] في [[node.ts]]). والـ solCode اتشغّل في Chrome headless على Vite dev.
-
----
-
-## ١. [[handlers.ts]]
-
-~~~text src/mocks/handlers.ts
-import { http, HttpResponse, delay } from 'msw'
-export const handlers = [
-~~~
-
-- [[http]]: فيه دالة لكل method: [[http.get]] و [[http.post]] و [[http.put]] و [[http.delete]].
-- [[HttpResponse]]: بيبني الرد.
-- [[delay]]: يستنى زي الشبكة.
-- [[handlers]] array واحدة بتتشارك بين الاختبارات والمتصفح.
-
-### GET
-
-~~~text src/mocks/handlers.ts
-http.get('/api/products', async () => {
-  await delay(50)
-  return HttpResponse.json([{ id: 1, name: 'Mug' }, { id: 2, name: 'T-shirt' }])
-}),
-~~~
-
-أول argument المسار، والتاني الدالة اللي بترجّع الرد. [[delay(50)]] بيأخر 50ms عشان حالة «Loading...» تبقى موجودة لحظة ونقدر نختبرها. و [[HttpResponse.json(data)]] رد status 200 و [[Content-Type: application/json]].
-
-### POST
-
-~~~text src/mocks/handlers.ts
-http.post('/api/signup', async ({ request }) => {
-  const body = (await request.json()) as { email: string }
-  if (body.email === 'taken@example.com') return HttpResponse.json({ fieldErrors: { email: ['Email already registered'] } }, { status: 409 })
-  return HttpResponse.json({ id: 'u1' }, { status: 201 })
-}),
-~~~
-
-- [[({ request })]]: الدالة بتاخد object فيه الطلب. [[request]] هو Request عادي زي بتاع المتصفح.
-- [[await request.json()]]: اقرا الـ body كـ JSON. و [[as { email: string }]] بتقول لـ TypeScript شكله (مفيش فحص حقيقي، مجرد type).
-- التاني argument في [[HttpResponse.json]] فيه [[status]]: 409 = Conflict (موجود قبل كده)، و 201 = Created.
-
-نادينا الـ handler ده بـ fetch مباشرة من اختبار:
-
-~~~text الناتج
-taken: 409 {"fieldErrors":{"email":["Email already registered"]}}
-new:   201 {"id":"u1"}
-~~~
-
----
-
-## ٢. [[node.ts]]
-
-~~~text src/mocks/node.ts
-import { setupServer } from 'msw/node'
-export const server = setupServer(...handlers)
-~~~
-
-[[msw/node]]: نسخة Node. [[setupServer]] بياخد الـ handlers (الـ [[...]] بيفردهم arguments)، وبيرجّع server مش شغال لسه. «server» هنا مش سيرفر بيسمع على port: هو بيمسك الـ fetch جوه نفس الـ process.
-
-## ٣. [[setup.ts]]: دورة حياة الـ server
-
-~~~text src/test/setup.ts
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterEach(() => { cleanup(); server.resetHandlers() })
-afterAll(() => server.close())
-~~~
-
-| السطر | امتى | بيعمل إيه |
+| الأب بعت | الوضع | الضغطة بتعمل |
 |---|---|---|
-| [[beforeAll]] | مرة قبل أول اختبار في الملف | يبدأ يمسك الطلبات |
-| [[afterEach]] | بعد كل اختبار | يمسح الـ DOM، ويشيل أي [[server.use]] اتضاف |
-| [[afterAll]] | مرة بعد آخر اختبار | يبطّل يمسك |
+| [[defaultValue]] بس | uncontrolled | تحدّث الداخلية + تنادي onChange لو موجودة |
+| [[value]] + [[onChange]] | controlled | تنادي onChange، والأب يحدّث |
+| [[value]] من غير onChange | controlled ثابت | ولا حاجة تتغير |
 
-### [[onUnhandledFrame: 'error']]
+- [[value !== undefined]] هو الاختبار، مش [[??]].
+- [[defaultValue]] بيتقري مرة واحدة. ولـ reset غيّر الـ [[key]].
+- التسمية: [[value / defaultValue / onValueChange]]، و [[checked]] و [[open]] بنفس الشكل.`,
+          lines: [
+            R`[[useState]] هو اللي هيشيل القيمة لما الأب ميبعتش [[value]]، يعني الوضع الـ uncontrolled اللي الـ component فيه ماسك القيمة بنفسه.`,
+            R`hook عام ينفع لأي component (Toggle و Tabs و Select...) عايز يشتغل بالطريقتين زي [[<input>]] العادي. [[<T>]] generic عشان القيمة تبقى boolean أو string أو أي نوع. [[value]] و [[onChange]] اختياريين (عليهم [[?]])، و [[defaultValue]] إجباري عشان دايمًا يبقى فيه قيمة نبدأ بيها.`,
+            R`القيمة الداخلية، بتبدأ من [[defaultValue]] في أول render بس. بيتنادى دايمًا حتى لو الـ component controlled، لأن الـ hooks لازم تتنادى بنفس الترتيب في كل render، فمينفعش يتحط جوه [[if]].`,
+            R`لو الأب بعت [[value]] (حتى لو [[false]] أو [[0]]) يبقى هو اللي ماسك القيمة. بنقارن بـ [[undefined]] مش بـ [[!value]] لأن [[false]] قيمة حقيقية لـ Toggle مقفول. وبيتحسب كل render، فمتخليش الأب يبدّل بين إنه يبعت [[value]] وميبعتهاش في نص عمر الـ component، زي ما React بيحذّر في الـ input.`,
+            R`القيمة اللي هتتعرض فعلًا: لو controlled بتاعة الأب، غير كده الداخلية. في الوضع الـ controlled الـ [[inner]] بتفضل موجودة بس محدش بيبص عليها.`,
+            R`الدالة اللي الـ component هينادي عليها لما المستخدم يغيّر حاجة، بدل ما ينادي [[setInner]] أو [[onChange]] مباشرة ويحتار هو في أنهي وضع.`,
+            R`في الوضع الـ uncontrolled بس بنحدّث القيمة الداخلية فيحصل re-render. في الوضع الـ controlled مبنلمسهاش: الأب هو اللي يقرر يغيّر [[value]] ولا لأ، ولو مغيّرهاش الشاشة مش هتتغير، زي input بـ [[value]] من غير [[onChange]].`,
+            R`بنبلّغ الأب بالقيمة الجديدة في الحالتين. [[?.]] لأن [[onChange]] اختياري: لو الأب مبعتهوش مبنناديش حاجة، بدل ما نرمي «onChange is not a function».`,
+            R`قفلة [[setValue]].`,
+            R`بيرجّع array بنفس شكل [[useState]] (القيمة وبعدها دالة التغيير)، فالـ component يستخدمه كأنه useState عادي. [[as const]] بيخلي TypeScript يعرف إنه tuple: الأول [[T]] والتاني دالة، بدل array كل عنصر فيها نوعه خليط من الاتنين.`,
+            R`قفلة الـ hook.`,
+            R`الـ props بالأسماء اللي مكتبات زي Radix متعودة عليها: [[checked]] للـ controlled، و [[defaultChecked]] للـ uncontrolled، و [[onCheckedChange]] للتبليغ، و [[label]] النص. نفس التسمية بتخلي اللي بيستخدم الـ component يفهمه من غير ما يقرا الكود.`,
+            R`الـ component نفسه. [[defaultChecked = false]] قيمة افتراضية لو الأب مبعتش لا [[checked]] ولا [[defaultChecked]]، فالـ Toggle يبدأ مقفول.`,
+            R`بيترجم أسماء الـ Toggle لأسماء الـ hook ([[checked]] تبقى [[value]] وهكذا) وياخد [[on]] و [[setOn]]. كده منطق «مين ماسك القيمة» اتكتب مرة واحدة في الـ hook، والـ Toggle بيستخدمه كأنه useState.`,
+            R`زرار بـ [[role="switch"]] و [[aria-checked]]، فقارئ الشاشة يقول إنه switch شغال أو مقفول بدل «button» وبس. و [[onClick]] بياخد دالة بتقلب القيمة الحالية؛ في الوضع الـ controlled ده بينادي [[onCheckedChange]] بس والأب يقرر.`,
+            R`قفلة [[Toggle]].`,
+          ],
+          sol: R`الـ uncontrolled بيتقلب لوحده. الـ controlled بيتقلب لأن الأب بيحدّث [[wifi]]، ولو حطيت [[console.log(wifi)]] في الأب هتشوفه بيتغير. الـ Locked مبيتقلبش أبدًا: الضغطة بتنادي onCheckedChange (مش موجودة) والقيمة جاية من الأب ثابتة false. (ده متجرّب في اختبار بـ user-event.)
 
-يعني «لو طلب ملهوش handler، اعتبره خطأ». طلبنا [[/api/orders]] اللي ملوش handler:
+Tabs controlled: [[const [value, setValue] = useControllableState({ value: props.value, defaultValue: props.defaultValue ?? '', onChange: props.onValueChange })]] وبعدين تحط [[value]] و [[setValue]] في الـ context بدل الـ useState.
 
-~~~text الناتج (stderr)
-[MSW] Error: intercepted a request without a matching request handler:
-  • GET /api/orders
-If you still wish to intercept this unhandled request, please create a request handler for it.
-orders threw: TypeError fetch failed
-~~~
-
-الـ fetch نفسه رمى، فالـ component هيروح لحالة الخطأ والاختبار اللي مستني البيانات هيفشل. وجربنا الاسم القديم بتاع msw 2 ([[onUnhandledRequest: 'error']]) على msw 3:
-
-~~~text الناتج
-[MSW] Warning: intercepted a request without a matching request handler:
-  • GET /api/orders
-~~~
-
-Warning بس، يعني الخيار اتجاهل من غير ما حد يقولك.
-
----
-
-## ٤. اختبار بيغيّر الرد لنفسه
-
-~~~text Products.test.tsx
-server.use(http.get('/api/products', () => new HttpResponse(null, { status: 500 })))
-renderWithProviders(<Products />)
-expect(await screen.findByRole('alert')).toHaveTextContent('HTTP 500')
-~~~
-
-- [[server.use(...)]]: يضيف handler **قبل** الأساسيين، فبيكسب عليهم. ولأن [[resetHandlers]] في [[afterEach]]، بيتشال بعد الاختبار ده.
-- [[new HttpResponse(null, { status: 500 })]]: رد من غير body بـ 500.
-- [[Products]] بيرمي [[Error('HTTP 500')]] لما [[res.ok]] يبقى false، ويعرضه في [[<p role="alert">]].
-
-شغّلنا الاختبار ده وبعده اختبار تاني عادي:
-
-~~~text npx vitest run --reporter=verbose
- ✓ shows the error when the API fails 261ms
- ✓ back to the normal handler 141ms
-~~~
-
-التاني لقى Mug، يعني الـ 500 متعدّاش له.
-
-### ليه [[/api/products]] من غير دومين شغال في Node؟
-
-~~~text الناتج
-location.href in jsdom: http://localhost:3000/
-~~~
-
-jsdom عامل كأن الصفحة مفتوحة على [[http://localhost:3000/]]، فالمسار النسبي بيتكمّل عليه.
-
----
-
-## ٥. الـ solCode: نفس الـ handlers في المتصفح
-
-~~~text src/mocks/browser.ts
-import { setupWorker } from 'msw/browser'
-export const worker = setupWorker(...handlers)
-~~~
-
-[[msw/browser]] بيستخدم Service Worker: سكربت المتصفح بيشغّله في الخلفية ويقدر يمسك أي طلب من الصفحة. والسكربت ده لازم يتحط في [[public]]:
-
-~~~powershell
-npx msw init public
-~~~
-
-~~~text الناتج
-Copying the worker script at "...\public"...
-Worker script successfully copied!
-~~~
-
-~~~text src/main.tsx
-async function enableMocking() {
-  if (!import.meta.env.DEV || import.meta.env.VITE_MOCK !== '1') return
-  const { worker } = await import('./mocks/browser')
-  await worker.start({ onUnhandledFrame: 'bypass' })
+التحويل من undefined لـ true: أول render كان uncontrolled، ولو المستخدم داس القيمة الداخلية اتغيرت، وبعدين الأب بعت true فالـ component بقى يعرض true ويتجاهل الداخلية. مفيش crash، بس السلوك مربك، وده سبب الـ warning في المكتبات.`,
+          solCode: R`export function Tabs({ value, defaultValue = '', onValueChange, children }: {
+  value?: string; defaultValue?: string; onValueChange?: (v: string) => void; children: ReactNode
+}) {
+  const [active, setActive] = useControllableState({ value, defaultValue, onChange: onValueChange })
+  return <Ctx value={{ active, setActive, baseId: useId() }}><div>{children}</div></Ctx>
 }
-enableMocking().then(() => {
-  createRoot(document.getElementById('root')!).render(<App />)
-})
+// الأب:
+function OrdersPage() {
+  const [tab, setTab] = useState('orders')
+  return <Tabs value={tab} onValueChange={setTab}>...</Tabs>
+}`
+        },
+        {
+          cmd: "ref كـ prop",
+          title: "الأب يوصل لـ input جوه component بتاعك، أو لدوال بتعرّفها انت",
+          desc: R`في React 19 الـ [[ref]] بقى prop عادي في الـ function components: [[function TextField({ ref, ...props })]] وتحطه على الـ [[<input>]]، والأب يكتب [[<TextField ref={inputRef} />]]. [[forwardRef]] مبقاش محتاج (لسه شغال في الكود القديم، وهيتشال في نسخة جاية).
+
+ولو عايز الأب ياخد دوال مش العنصر نفسه ([[play()]] و [[pause()]] بدل الـ [[<video>]] كله)، [[useImperativeHandle(ref, () => ({ play, pause }))]] بيحدد إيه اللي يوصل للأب.`,
+          example: R`import { useImperativeHandle, useRef, type Ref, type ComponentProps } from 'react'
+
+export function TextField({ label, ref, ...props }: { label: string; ref?: Ref<HTMLInputElement> } & ComponentProps<'input'>) {
+  return <label>{label} <input ref={ref} {...props} /></label>
+}
+export function SearchPage() {
+  const inputRef = useRef<HTMLInputElement>(null)
+  return <><TextField label="Search" ref={inputRef} /><button onClick={() => inputRef.current?.focus()}>Focus search</button></>
+}
+export type VideoHandle = { play: () => void; pause: () => void }
+export function Video({ src, ref }: { src: string; ref?: Ref<VideoHandle> }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  useImperativeHandle(ref, () => ({
+    play: () => { void videoRef.current?.play() },
+    pause: () => videoRef.current?.pause(),
+  }), [])
+  return <video ref={videoRef} src={src} />
+}
+// القديم (React 18): const TextField = forwardRef<HTMLInputElement, Props>((props, ref) => ...)`,
+          try: R`اعمل TextField و SearchPage ودوس الزرار: الـ focus يروح للخانة. بعدين استخدمه مع react-hook-form: [[<TextField label="Email" {...register('email')} />]]، وابعت الفورم فاضي: RHF بيعمل focus على أول خانة غلط، وده شغال بس لأن الـ ref وصل للـ input. شيل [[ref={ref}]] من الـ input وجرّب تاني.`,
+          flag: "script",
+          deep: {
+            why: R`الـ components المخصوصة (TextField و Select و Button في design system) لازم تتصرف زي العناصر العادية: RHF بيسجّل الخانة بالـ ref، والـ modal بيعمل focus على أول خانة، والـ tooltip محتاج يقيس الزرار. لو الـ component بلع الـ ref، كل ده بيبوظ. وأحيانًا مش عايز تدّي الأب العنصر كله (يقدر يغيّر أي حاجة فيه)، فبتدّيله API صغير.`,
+            how: R`قبل React 19، [[ref]] و [[key]] كانوا props خاصة: React بتشيلهم قبل ما توصل للـ component، فكان لازم [[forwardRef((props, ref) => ...)]] عشان تستلمه كـ argument تاني. في React 19 الـ ref بيوصل مع الـ props عادي (الـ key لسه خاص). و TypeScript: [[Ref<HTMLInputElement>]]، و [[ComponentProps<'input'>]] بيجيب كل props الـ input (بما فيها ref) عشان الـ spread.
+
+لما الأب يبعت [[useRef]] object، React بتحط العنصر في [[current]] بعد الـ commit وترجّعه null لما يتشال. ولو بعت دالة (callback ref)، React بتناديها بالعنصر، وفي React 19 الدالة دي ممكن ترجّع cleanup بيتنادى لما العنصر يتشال.
+
+[[useImperativeHandle(ref, create, deps)]] بيحط اللي [[create()]] رجّعه في ref الأب بدل العنصر. الـ deps زي useMemo: [[[]]] هنا لأن الدوال بتقرا [[videoRef.current]] وقت النداء. و [[void]] قبل [[play()]] عشان play بترجّع promise (ممكن تترفض لو المتصفح منع التشغيل التلقائي) ومش عايزين linter يشتكي.
+
+الـ imperative handle استثناء: أغلب الحاجات تتعمل بـ props ([[<Video playing={true}>]] مع effect جوه). استخدمه للحاجات اللي هي «أفعال» مش «حالة»: focus، و scrollIntoView، و play مرة، و reset لفورم.`,
+            when: R`أي component بيلف عنصر HTML في design system (Input و Button و Textarea) لازم يمرر الـ ref. و useImperativeHandle لـ widgets فيها أفعال: player، ومحرر نصوص (insertText)، و canvas (clear)، و list (scrollToIndex).`,
+            mistakes: R`component بيلف input وميمررش الـ ref، فـ RHF ميعرفش يعمل focus ولا يقرا القيمة. و [[forwardRef]] في كود React 19 جديد (شغال بس ملوش لازمة). و useImperativeHandle لكل حاجة بدل props، فالـ component بقى API أوامر صعب يتفهم. وتقرا [[ref.current]] وقت render الأب وتلاقيه null. وتبعت [[ref]] لـ function component في React 18 من غير forwardRef، فبيبقى null مع warning.`
+          },
+          teach: R`## الفكرة: الـ ref بقى prop عادي
+
+في React 19، [[ref]] اللي الأب بيبعته بيوصل للـ function component جوه الـ props زي أي prop. فالـ component بيمرره للعنصر الحقيقي ([[<input>]])، والأب يوصل للعنصر ده. والمثال فيه حالتين: [[TextField]] بيدّي الأب الـ input نفسه، و [[Video]] بيدّيه دالتين بس ([[play]] و [[pause]]) بـ [[useImperativeHandle]].
+
+اتشغّل في Vite 8.3 + React 19.3 + react-hook-form 7.89 + zod 4.6 في Chrome headless: الصفحة فيها SearchPage و SignupForm و Player من الـ solCode. مرة بالكود زي ما هو، ومرة شلنا [[ref={ref}]] من الـ input.
+
+---
+
+## ١. الـ imports
+
+~~~text المثال
+import { useImperativeHandle, useRef, type Ref, type ComponentProps } from 'react'
 ~~~
 
-- [[import.meta.env.DEV]]: true في [[vite dev]] بس. و [[VITE_MOCK]] متغير بيئة انت بتحطه (Vite بيعرض للكود المتغيرات اللي بتبدأ بـ [[VITE_]] بس). الاتنين لازم يتحققوا، فالـ mocks عمرها ما تشتغل في الإنتاج.
-- [[await import(...)]]: dynamic import، فكود MSW مش بيدخل الـ bundle الأساسي.
-- [[onUnhandledFrame: 'bypass']]: في المتصفح الطلبات اللي ملهاش handler (الصور والـ CSS وكود Vite) تعدّي للشبكة عادي.
-- [[.then(() => render)]]: ارسم بعد ما الـ worker يجهز، وإلا أول طلبات هتعدّي قبله.
+- [[Ref<T>]]: نوع أي ref ممكن يتبعت لعنصر نوعه T: object من [[useRef]] أو دالة (callback ref).
+- [[ComponentProps<'input'>]]: نوع كل الـ props اللي [[<input>]] بياخدها ([[value]] و [[onChange]] و [[name]] و [[placeholder]] ...).
 
-شغّلناه بـ [[VITE_MOCK=1]] وفتحنا الصفحة:
+## ٢. TextField
+
+~~~text المثال
+export function TextField({ label, ref, ...props }: { label: string; ref?: Ref<HTMLInputElement> } & ComponentProps<'input'>) {
+  return <label>{label} <input ref={ref} {...props} /></label>
+}
+~~~
+
+- [[{ label, ref, ...props }]]: خد [[label]] و [[ref]] لوحدهم، و [[...props]] (rest) = كل الباقي في object واحد.
+- [[&]] بين نوعين: intersection، يعني الـ props لازم يبقى فيها الاتنين: [[label]] و [[ref]]، وكل props الـ input.
+- [[ref={ref}]]: هنا كل الشغل. الـ ref اللي جه من الأب اتحط على الـ input الحقيقي.
+- [[{...props}]]: spread: حط كل الـ props الباقية على الـ input (name و onChange و onBlur ...).
+- [[<label>]] حوالين النص والخانة: بيربطهم، فالضغط على الكلمة بيعمل focus للخانة، واسم الخانة لقارئ الشاشة هو [[Search]].
+
+## ٣. SearchPage
+
+~~~text المثال
+const inputRef = useRef<HTMLInputElement>(null)
+return <><TextField label="Search" ref={inputRef} /><button onClick={() => inputRef.current?.focus()}>Focus search</button></>
+~~~
+
+- [[useRef<HTMLInputElement>(null)]]: ref هيشيل عنصر input، وبيبدأ [[null]].
+- [[ref={inputRef}]]: بيتبعت لـ TextField زي أي prop.
+- [[inputRef.current?.focus()]]: بعد الرسم، [[current]] فيه الـ input اللي جوه TextField.
+
+~~~text الناتج (Chrome)
+after Focus search, focus in: Search
+~~~
+
+الـ focus راح للخانة اللي في الـ label بتاع [[Search]].
+
+---
+
+## ٤. Video و [[useImperativeHandle]]
+
+~~~text المثال
+export type VideoHandle = { play: () => void; pause: () => void }
+export function Video({ src, ref }: { src: string; ref?: Ref<VideoHandle> }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+~~~
+
+- [[VideoHandle]]: شكل اللي الأب هياخده: دالتين بس.
+- [[ref?: Ref<VideoHandle>]]: الـ ref اللي جاي من الأب نوعه VideoHandle، مش [[HTMLVideoElement]].
+- [[videoRef]]: ref داخلي للـ [[<video>]] الحقيقي، محدش برا يشوفه.
+
+~~~text المثال
+useImperativeHandle(ref, () => ({
+  play: () => { void videoRef.current?.play() },
+  pause: () => videoRef.current?.pause(),
+}), [])
+~~~
+
+- [[useImperativeHandle(ref, create, deps)]]: بدل ما React تحط عنصر في ref الأب، بتحط فيه اللي [[create()]] رجّعته.
+- [[() => ({ ... })]]: القوسين حوالين الـ object عشان الـ arrow ترجّعه (من غيرهم الـ [[{]] تبقى جسم دالة).
+- [[videoRef.current?.play()]]: [[play()]] بتاعة الـ video بترجّع promise. [[void]] قدامها معناها «أنا عارف إنها بترجّع promise ومش هستناها»، عشان أدوات الـ lint متشتكيش. بس [[void]] **مبيمسكش** الخطأ: في التجربة الملف [[/intro.mp4]] مش موجود، والصفحة طلّعت [[pageerror: The element has no supported sources.]] (promise اترفضت ومحدش مسكها). لو عايز تسكّتها: [[videoRef.current?.play().catch(() => {})]].
+- [[[]]]: الـ deps. الدوال بتقرا [[videoRef.current]] وقت النداء، فمش محتاجين نعيد عملها.
+
+~~~text solCode
+function Player() {
+  const ref = useRef<VideoHandle>(null)
+  return <><Video src="/intro.mp4" ref={ref} /><button onClick={() => ref.current?.play()}>Play</button></>
+}
+~~~
+
+~~~text الناتج (Chrome)
+player ref keys: play,pause | is video element? false
+~~~
+
+[[ref.current]] في الأب فيه [[play]] و [[pause]] بس، ومش عنصر [[<video>]]. الأب ميقدرش يغيّر [[src]] ولا يقرا [[currentTime]] من برا.
+
+---
+
+## ٥. مع react-hook-form (الـ solCode)
+
+~~~text solCode
+const { register, handleSubmit } = useForm<{ email: string }>({ resolver: zodResolver(z.object({ email: z.email() })) })
+...
+<form onSubmit={handleSubmit(console.log)} noValidate>
+  <TextField label="Email" {...register('email')} />
+  <button>Send</button>
+</form>
+~~~
+
+- [[register('email')]] بيرجّع object فيه [[name]] و [[onChange]] و [[onBlur]] و **[[ref]]**. الـ spread بيبعتهم كلهم لـ TextField، والـ ref بيوصل للـ input عن طريق [[ref={ref}]].
+- [[z.email()]]: schema في zod 4 بتقول «نص شكله إيميل».
+- [[noValidate]]: اقفل validation المتصفح نفسه، سيبها لـ zod.
+- [[<button>]] جوه فورم من غير [[type]] = submit.
+
+ضفنا [[<p>{errors.email?.message}</p>]] عشان نشوف الخطأ:
+
+~~~text الناتج (بالـ ref)
+submit empty:   focus in: Email | error: Invalid email address
+typed a@b.com:  console.log: submitted {"email":"a@b.com"}
+~~~
+
+~~~text الناتج (من غير ref={ref} على الـ input)
+after Focus search, focus in: BUTTON
+submit empty:   focus in: BUTTON | error: Invalid input: expected string, received undefined
+typed a@b.com:  error: Invalid input: expected string, received undefined
+~~~
+
+- بالـ ref: الفورم الفاضي حط الـ focus على الخانة الغلط لوحده، والإيميل الصح اتبعت.
+- من غيره: زرار Focus search معملش حاجة (الـ focus فضل على الزرار)، و RHF مش عارف الخانة أصلًا: قرا القيمة [[undefined]] حتى بعد ما كتبنا [[a@b.com]]، والفورم مش بيتبعت خالص.
+
+---
+
+## ٦. القديم: [[forwardRef]]
+
+~~~text المثال
+// القديم (React 18): const TextField = forwardRef<HTMLInputElement, Props>((props, ref) => ...)
+~~~
+
+قبل React 19، React كانت بتشيل [[ref]] من الـ props، فكان لازم تلف الـ component في [[forwardRef]] عشان تاخد الـ ref كـ argument تاني. هتلاقيه في أي كود قديم وفي مكتبات كتير.
+
+---
+
+## الخلاصة
+
+| عايز الأب ياخد | تكتب |
+|---|---|
+| العنصر نفسه | [[ref]] في الـ props وتحطه على العنصر: [[<input ref={ref} />]] |
+| دوال بتختارها انت | [[useImperativeHandle(ref, () => ({ ... }), [])]] |
+| (كود React 18) | [[forwardRef((props, ref) => ...)]] |
+
+- أي component بيلف input أو button في design system لازم يمرر الـ ref، وإلا RHF والـ focus بيبوظوا.
+- [[void]] بيسكّت الـ linter بس، مبيمسكش الـ promise اللي بتترفض.`,
+          lines: [
+            R`[[useRef]] بيعمل ref يمسك عنصر DOM، و [[useImperativeHandle]] بيخلي الـ ref اللي الأب بعته يشاور على object إنت اللي بتختاره بدل العنصر. و [[Ref]] نوع الـ ref اللي جاي كـ prop، و [[ComponentProps<'input'>]] نوع كل الـ props بتاعة [[<input>]] العادي.`,
+            R`من React 19 الـ [[ref]] بيوصل للـ function component كـ prop عادي، فمش محتاج [[forwardRef]]. بنفصل [[label]] و [[ref]]، والباقي ([[placeholder]] و [[onChange]] و [[type]]...) بيتجمّع في [[props]]. والنوع [[& ComponentProps<'input'>]] بيخلي TextField يقبل أي prop بيقبلها الـ input.`,
+            R`بنحط الـ [[ref]] على الـ [[<input>]] الحقيقي، فالأب لما يقرا [[ref.current]] يلاقي عنصر الـ input نفسه. [[{...props}]] بتوزّع باقي الـ props عليه. والـ [[<label>]] اللي لافف الـ input بيربط النص بيه، فالضغط على النص بيعمل focus وقارئ الشاشة بيقرا الاسم.`,
+            R`قفلة [[TextField]].`,
+            R`الأب اللي محتاج يوصل لعنصر الـ input اللي جوه [[TextField]] عشان يعمل له focus، وده حاجة الـ props العادية متعرفش تعملها.`,
+            R`بيعمل object شكله [[{ current: null }]] وثابت بين الـ renders. React بيحط فيه عنصر الـ input بعد ما يترسم في الـ DOM، ويرجّعه [[null]] لما يتشال. وتغيير [[current]] مبيعملش re-render.`,
+            R`الأب بيبعت الـ ref لـ TextField زي أي prop. والزرار بياخد دالة بتنادي [[focus()]] على الـ input وقت الضغطة؛ [[?.]] لأن [[current]] ممكن يبقى [[null]] لو الـ input لسه مترسمش أو اتشال. و [[<>]] Fragment بيرجّع العنصرين من غير ما يزوّد عنصر في الـ DOM.`,
+            R`قفلة [[SearchPage]].`,
+            R`الشكل اللي الأب هيلاقيه في [[ref.current]]: دالتين بس. بدل ما نسلّمه عنصر [[<video>]] كله (يقدر يغيّر [[src]] أو يشيله)، بنسلّمه الأفعال اللي إحنا سامحين بيها.`,
+            R`component بياخد [[ref]] نوعه [[Ref<VideoHandle>]]، يعني الأب هيعمل [[useRef<VideoHandle>(null)]] وينادي [[ref.current?.play()]] من غير ما يعرف حاجة عن عنصر الـ video.`,
+            R`ref داخلي بيمسك عنصر الـ [[<video>]] الحقيقي، ومحدش برّه الـ component بيشوفه. ده اللي الدوال اللي تحت هتستخدمه.`,
+            R`بيقول لـ React: «اللي هيتحط في [[ref.current]] بتاع الأب هو الـ object اللي الدالة دي بترجّعه، مش عنصر DOM». React بيحطه بعد الرسم ويرجّعه [[null]] لما الـ component يتشال.`,
+            R`[[play()]] بتاعة الـ video بترجّع Promise (ممكن تترفض لو المتصفح منع التشغيل من غير تفاعل). [[void]] بيقول صراحةً إننا مش مستنيينها، فالـ linter ([[no-floating-promises]]) ميشتكيش، والأقواس [[{ }]] بتخلي الدالة ترجّع [[undefined]] زي ما النوع قايل.`,
+            R`[[pause()]] بتوقف الفيديو ومبترجّعش Promise، فمش محتاجة [[void]]. و [[?.]] عشان لو الـ video مش موجود متقعش.`,
+            R`قفلة الـ object والدالة، والـ dependency array الفاضية بتخلي الـ handle يتعمل مرة واحدة بدل ما يتبني تاني مع كل render. ده آمن لأن [[videoRef]] نفسه ثابت؛ لو الدوال بتستخدم props بتتغير لازم تحطها في الـ deps، وإلا هتشتغل بالقيم القديمة.`,
+            R`عنصر الـ video الحقيقي، والـ ref المتعلّق عليه هو الداخلي [[videoRef]]، مش الـ [[ref]] اللي جاي من الأب.`,
+            R`قفلة [[Video]].`,
+          ],
+          sol: R`الزرار بيحط الـ focus في الخانة ([[toHaveFocus]] في اختبار). مع RHF والفورم فاضي والخانة required في الـ schema، أول خانة غلط بياخدها الـ focus لوحدها. من غير [[ref={ref}]] على الـ input: الـ focus مش بيحصل، والأسوأ إن RHF مش بيقرا القيمة من الخانة خالص، فالـ validation بيقول إنها فاضية حتى لو كتبت فيها.
+
+والـ Video: [[ref.current]] في الأب فيه [[play]] و [[pause]] بس، مش الـ [[<video>]]، فالأب مش هيقدر يغيّر [[src]] مثلًا من برا.`,
+          solCode: R`function SignupForm() {
+  const { register, handleSubmit } = useForm<{ email: string }>({ resolver: zodResolver(z.object({ email: z.email() })) })
+  return (
+    <form onSubmit={handleSubmit(console.log)} noValidate>
+      <TextField label="Email" {...register('email')} />
+      <button>Send</button>
+    </form>
+  )
+}
+
+function Player() {
+  const ref = useRef<VideoHandle>(null)
+  return <><Video src="/intro.mp4" ref={ref} /><button onClick={() => ref.current?.play()}>Play</button></>
+}`
+        },
+        {
+          cmd: "createPortal",
+          title: "ارسم modal أو tooltip برا مكانه في الـ DOM",
+          desc: R`[[createPortal(jsx, document.body)]] بيرسم الـ JSX في عنصر DOM تاني، بس الـ component بيفضل في مكانه في شجرة React: بيقرا نفس الـ context، والـ events بتطلع لأبوه في React. ده الحل لـ tooltip أو dropdown أو toast بيتقص بسبب [[overflow: hidden]] أو [[z-index]] عند الأب.
+
+وللـ modal نفسه، أسهل طريقة accessible هي [[<dialog>]] مع [[showModal()]]: بيحبس الـ focus جواه، و Escape بيقفله، والخلفية بتبقى inert لوحدها.`,
+          example: R`import { useEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+
+export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = ref.current
+    if (open && dialog && !dialog.open) dialog.showModal()
+    if (!open && dialog?.open) dialog.close()
+  }, [open])
+  return createPortal(
+    <dialog ref={ref} onClose={onClose} aria-label={title}>
+      {children}<button onClick={onClose}>Close</button>
+    </dialog>,
+    document.body
+  )
+}`,
+          try: R`افتح الـ modal من جوه div عليه [[overflow: hidden]] و [[transform]]، وشوف في Elements إن الـ dialog في آخر body. دوس Tab كذا مرة: الـ focus مش بيخرج برا. ودوس Escape وتأكد إن الـ state بقت false.`,
+          flag: "script",
+          deep: {
+            why: "الـ modal منطقيًا تبع الزرار اللي فتحه (بيقرا نفس البيانات والـ context)، بس بصريًا لازم يبقى فوق كل حاجة. لو اترسم جوه card عليها overflow hidden، هيتقص. والـ modal المعمول بـ div بيحتاج شغل كتير عشان يبقى شغال بالكيبورد.",
+            how: R`[[createPortal(children, node)]] بيقول لـ React «الأولاد دول مكانهم في الشجرة هنا، بس حطهم في الـ DOM جوه node». فالـ context شغال عادي، وأي event جوه الـ portal بيطلع (bubble) لأبو الـ component في React حتى لو في الـ DOM مش جواه. يعني [[onClick]] على div بيلف الزرار اللي فتح الـ modal هيتنادى لما تدوس جوه الـ modal. ده بيفاجئ ناس كتير.
+
+[[showModal()]] بيحط الـ dialog في الـ top layer بتاع المتصفح: فوق أي z-index ومش بيتقص بـ overflow، والباقي بيبقى inert (مفيش click ولا focus)، و Escape بيقفله (event اسمه cancel وبعده close)، ولما يتقفل المتصفح بيرجّع الـ focus للعنصر اللي كان عليه. و [[::backdrop]] في CSS للخلفية. بصراحة، مع showModal الـ portal مش ضروري للـ dialog نفسه، بس بيفضل مفيد لأي overlay تاني (tooltip و dropdown و toast) مالوش top layer.
+
+الـ effect بيزامن prop [[open]] مع حالة الـ dialog الحقيقية (DOM برا React). و [[onClose]] بيخلي Escape يرجّع الـ state لـ false، فالاتنين ميختلفوش.
+
+وفي SSR (Next.js) مفيش [[document]] على السيرفر، فالـ portal لازم يترسم بعد ما الصفحة تشتغل في المتصفح.`,
+            when: "Modals و dialogs للتأكيد، و tooltips و dropdowns جوه containers بتقص، و toasts في ركن الشاشة.",
+            mistakes: R`modal بـ div من غير focus trap: المستخدم بالكيبورد بيعمل Tab ويروح للصفحة ورا. و state بتقول مفتوح والـ dialog اتقفل بـ Escape (نسيت onClose). وحروب z-index: 9999 و 99999. ونسيان إن الـ events بتطلع للأب في React: stopPropagation لو ده بيعمل مشكلة.`
+          },
+          teach: R`## الفكرة: الـ component مكانه هنا، والـ DOM بتاعه هناك
+
+المثال component واحد اسمه [[Modal]]: الأب بيتحكم فيه بـ [[open]] و [[onClose]]، وهو بيرسم [[<dialog>]] جوه [[document.body]] بـ [[createPortal]]، ويفتحه بـ [[showModal()]]. اتشغّل في Vite + React 19.3 في Chrome headless: حطينا الـ Modal جوه div عليه [[overflow: hidden]] و [[transform]] وعرضه 200px وطوله 40px (يعني أي حاجة جواه هتتقص)، وجنبه زرار Delete بيفتحه، وزرار تاني برا اسمه «Page button».
+
+---
+
+## ١. الـ imports
+
+~~~text Modal.tsx
+import { useEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+~~~
+
+- [[useRef]]: عشان نمسك عنصر الـ [[<dialog>]] الحقيقي في الـ DOM وننادي عليه دوال.
+- [[ReactNode]]: الـ type بتاع أي حاجة ينفع تترسم (نص، JSX، array، null). ده نوع [[children]].
+- [[createPortal]] من [[react-dom]] مش [[react]]، لأنه خاص بالـ DOM.
+
+## ٢. الـ props
+
+~~~text Modal.tsx
+export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+~~~
+
+| الـ prop | النوع | ليه |
+|---|---|---|
+| [[open]] | [[boolean]] | الأب بيقول مفتوح ولا لأ |
+| [[onClose]] | [[() => void]] | دالة من غير arguments ومش بترجّع حاجة: الـ Modal بينادها لما يتقفل |
+| [[title]] | [[string]] | اسم الـ dialog لقارئ الشاشة |
+| [[children]] | [[ReactNode]] | المحتوى |
+
+يعني الـ state في الأب، والـ Modal «controlled» (الأب هو اللي بيقرر).
+
+## ٣. الـ ref
+
+~~~text Modal.tsx
+const ref = useRef<HTMLDialogElement>(null)
+~~~
+
+[[<HTMLDialogElement>]] بيقول لـ TypeScript إن الـ ref هيشاور على [[<dialog>]]، فيعرف إن عليه [[showModal()]] و [[close()]] و [[open]]. وبيبدأ [[null]] لحد ما React ترسم العنصر.
+
+---
+
+## ٤. الـ effect: زامن [[open]] مع الـ dialog
+
+~~~text Modal.tsx
+useEffect(() => {
+  const dialog = ref.current
+  if (open && dialog && !dialog.open) dialog.showModal()
+  if (!open && dialog?.open) dialog.close()
+}, [open])
+~~~
+
+الـ [[<dialog>]] عنده حالة جوه المتصفح (مفتوح ولا مقفول) و React مش بتتحكم فيها. الـ effect بيخلي الحالة دي تمشي ورا [[open]]:
+
+- [[open && dialog && !dialog.open]]: لازم يتفتح، والعنصر موجود، ومش مفتوح أصلًا. جربنا في Chrome: [[showModal()]] مرتين ورا بعض مش بيعمل حاجة، بس لو الـ dialog مفتوح بـ [[show()]] العادي بيرمي [[InvalidStateError]] («already open as a non-modal dialog»)، فالشرط بيحمي من الحالة دي.
+- [[dialog?.open]]: [[?.]] معناها «لو dialog مش null اقرا open، غير كده undefined».
+- [[[open]]]: الـ effect يتعاد لما [[open]] بس يتغير.
+
+### [[showModal()]] بيعمل إيه؟
+
+قبل الفتح وبعده:
+
+~~~text Chrome headless
+قبل:   dialog.open = false
+بعد:   dialog.open = true    matches(':modal') = true
+~~~
+
+[[:modal]] معناها إن الـ dialog اتحط في الـ **top layer**: طبقة فوق الصفحة كلها، مش بيأثر عليها z-index ولا overflow، وكل اللي ورا بيبقى inert (مش بيستقبل click ولا focus). جربنا ندوس على «Page button» والـ modal مفتوح:
+
+~~~text Playwright
+click #before: blocked
+~~~
+
+---
+
+## ٥. [[createPortal(jsx, document.body)]]
+
+~~~text Modal.tsx
+return createPortal(
+  <dialog ref={ref} onClose={onClose} aria-label={title}>
+    {children}<button onClick={onClose}>Close</button>
+  </dialog>,
+  document.body
+)
+~~~
+
+- أول argument: الـ JSX اللي هيترسم.
+- تاني argument: عنصر DOM هيترسم **جواه**. هنا [[document.body]].
+- [[onClose={onClose}]]: الـ dialog بيطلع event اسمه [[close]] كل ما يتقفل بأي طريقة (زرار، أو Escape، أو [[close()]])، فالأب يعرف دايمًا.
+- [[aria-label={title}]]: الاسم اللي قارئ الشاشة بيقوله لما الـ dialog يفتح.
+
+اللي حصل في الـ DOM:
+
+~~~text Chrome headless
+dialog parent = BODY
+body children: DIV#root, SCRIPT, DIALOG
+~~~
+
+الـ dialog آخر حاجة في [[body]]، مش جوه الـ div اللي عليه [[overflow: hidden]]، مع إن الـ component مكتوب جواه في الـ JSX. ومقاسه 146×109px، يعني أكبر من الـ div الصغير وما اتقصّش.
+
+---
+
+## ٦. حاجتين بيفاجئوا
+
+### الـ events بتطلع للأب في React، مش في الـ DOM
+
+حطينا [[onClick]] على الـ div اللي حوالين الـ Modal بيطبع سطر. ودوسنا على زرار «Yes» **جوه** الـ modal:
 
 ~~~text الـ console
-[MSW] Mocking enabled.
-  Worker script URL: http://localhost:5807/mockServiceWorker.js
-[MSW] 10:00:39 GET /api/products (200 OK)
+card onClick (React parent) fired
 ~~~
 
-~~~text Network
-response 200 /api/products   fromServiceWorker = true
-screen: Mug, T-shirt
+في الـ DOM الزرار مش جوه الـ div خالص، بس React بتطلّع الـ event على شجرة الـ components بتاعتها، والـ Modal ابن الـ div هناك. لو ده عامل مشكلة: [[e.stopPropagation()]] جوه الـ modal.
+
+### الـ focus والكيبورد
+
+[[showModal()]] حط الـ focus على أول زرار جوه. ودوسنا Tab ست مرات:
+
+~~~text الـ focus بعد كل Tab
+BUTTON (Close) -> BODY -> yes -> BUTTON (Close) -> BODY -> yes
 ~~~
 
-مفيش أي backend شغال، والرد جه من الـ Service Worker.
+الـ focus بيلف على زرارين الـ dialog، و [[BODY]] معناها إنه راح لشريط المتصفح نفسه، ورجع. عمره ما وصل لـ «Page button» اللي ورا.
+
+### Escape
+
+~~~text بعد Escape
+console: onClose
+dialog.open = false    open عند الأب = false    الـ focus على: openBtn
+~~~
+
+المتصفح قفل الـ dialog، وبعت [[close]]، فـ [[onClose]] اتنادى والأب خلّى [[open]] بـ false، فالاتنين متطابقين. والـ focus رجع لزرار Delete اللي فتحه، من غير ولا سطر كود مننا.
 
 ---
 
 ## الخلاصة
 
-| عايز | اكتب |
+| المشكلة | الحل في المثال |
 |---|---|
-| رد ثابت | [[http.get(path, () => HttpResponse.json(data))]] |
-| تقرا الـ body | [[async ({ request }) => await request.json()]] |
-| status معين | [[HttpResponse.json(data, { status: 409 })]] |
-| الاختبارات | [[setupServer]] + listen و resetHandlers و close |
-| رد مختلف لاختبار واحد | [[server.use(...)]] |
-| طلب ناسي handler يبان | [[onUnhandledFrame: 'error']] (مش onUnhandledRequest في msw 3) |
-| المتصفح | [[npx msw init public]] و [[setupWorker(...).start()]] قبل الرسم |`,
+| الـ modal بيتقص أو تحت حاجة | [[showModal()]] (top layer)، و [[createPortal]] لأي overlay تاني |
+| الـ focus بيهرب للصفحة | [[showModal()]] بيخلي الباقي inert |
+| Escape قفله والـ state لسه true | [[onClose]] على الـ [[<dialog>]] |
+| [[open]] اتغير والـ dialog لأ | effect بيزامنهم بـ [[showModal]] و [[close]] |
+
+> الـ portal بيغيّر مكان الـ DOM بس. الـ context والـ events لسه ماشيين على شجرة React.`,
           lines: [
-            R`[[http]] بيعرّف handler لطلب HTTP بالـ method والمسار، و [[HttpResponse]] بيبني الرد (JSON أو نص أو status)، و [[delay]] بيأخّر الرد عشان يبان زي شبكة حقيقية.`,
-            R`array واحدة فيها كل الـ handlers، في ملف لوحده زي [[handlers.ts]]. نفس الـ array بتتسجّل في الاختبارات (Node) وفي المتصفح وقت التطوير، فالـ API الوهمي واحد في المكانين.`,
-            R`أي [[GET]] رايح لـ [[/api/products]] من الكود (fetch أو axios) MSW بيمسكه قبل ما يطلع للشبكة وينفذ الدالة دي بداله. الدالة [[async]] عشان هنستنى جواها.`,
-            R`يستنى 50ms قبل الرد. من غيره الرد ممكن يوصل بسرعة لدرجة إن حالة [[Loading...]] متتشافش، فاختبار الـ loading ميبقاش مضمون.`,
-            R`بيرجّع رد [[200]] جسمه JSON (array فيها منتجين) ومعاه header [[Content-Type: application/json]] لوحده. الكود بتاعك بيعمل [[res.json()]] عادي كأنه سيرفر حقيقي.`,
-            R`قفلة handler الـ GET.`,
-            R`handler لـ [[POST]] على [[/api/signup]]. الدالة بتاخد object فيه [[request]]، وده [[Request]] عادي زي اللي في fetch، فتقدر تقرا منه الـ body والـ headers.`,
-            R`[[request.json()]] بتقرا الـ body اللي الفورم بعته وتحوّله object (async فلازم [[await]]). و [[as { email: string }]] بتقول لـ TypeScript شكله بس، مش بتتأكد منه وقت التشغيل.`,
-            R`لو الإيميل ده بالذات، رجّع [[409 Conflict]] وجسم فيه [[fieldErrors]] بنفس شكل أخطاء الـ API الحقيقي. كده الاختبار يتأكد إن الفورم بيقرا الشكل ده ويحط الرسالة تحت الخانة الصح.`,
-            R`أي إيميل تاني ينجح: رد [[201 Created]] فيه [[id]] المستخدم الجديد، زي ما الـ API بيرجّع لما يعمل حساب.`,
-            R`قفلة handler الـ POST.`,
-            R`قفلة الـ array.`,
-            R`ده في ملف الـ setup. [[msw/node]] هي النسخة اللي بتشتغل في Node (الاختبارات)، بتمسك الطلبات من جوه الـ process من غير service worker. في المتصفح بتستخدم [[setupWorker]] من [[msw/browser]].`,
-            R`بيعمل server وهمي بالـ handlers كلها ([[...]] بتفرد الـ array كـ arguments). مش سيرفر حقيقي ومش بيفتح port؛ بيعترض الطلبات بس.`,
-            R`قبل أول اختبار في الملف ابدأ تمسك الطلبات. [[onUnhandledFrame: 'error']] (الاسم في msw 3) بتخلي أي طلب مالوش handler يبقى error واضح، بدل ما يروح للشبكة الحقيقية أو يعدّي بصمت، فتعرف إنك نسيت handler.`,
-            R`بعد كل اختبار: [[cleanup]] يمسح الـ DOM، و [[resetHandlers]] يشيل أي handler اتضاف بـ [[server.use]] جوه اختبار ويرجّع الأساسيين. من غيره الـ 500 اللي اختبار حطه هيفضل يبوّظ الاختبارات اللي بعده.`,
-            R`بعد آخر اختبار، [[close]] بيبطّل يعترض الطلبات ويرجّع fetch زي ما كان.`,
-            R`اختبار حالة الخطأ: عايزين نتأكد إن الصفحة بتعرض رسالة لما الـ API يقع، وده صعب تعمله بسيرفر حقيقي.`,
-            R`[[server.use]] بيضيف handler لـ [[/api/products]] قدّام الأساسيين، فبيكسب عليهم لحد [[resetHandlers]] في [[afterEach]]. و [[new HttpResponse(null, { status: 500 })]] رد من غير body بـ status 500، زي سيرفر وقع.`,
-            R`نرسم الصفحة بعد ما ظبطنا الـ handler، عشان أول طلب يلاقي الـ 500. ومع [[retry: false]] في الـ wrapper الخطأ يظهر على طول من غير إعادة محاولات.`,
-            R`بنستنى عنصر [[role="alert"]] يظهر، ونتأكد إن نصه فيه [[HTTP 500]]، الرسالة اللي [[Products]] بيرميها لما [[res.ok]] يبقى [[false]].`,
-            R`قفلة الاختبار.`,
+            R`[[useEffect]] عشان نفتح ونقفل الـ dialog بعد الرسم، و [[useRef]] عشان نوصل لعنصر الـ [[<dialog>]] الحقيقي في الـ DOM، و [[ReactNode]] هو نوع أي حاجة تتحط كـ children (نص، عناصر، array، أو [[null]]).`,
+            R`[[createPortal]] جاية من [[react-dom]] مش [[react]]، لأنها خاصة بالـ DOM: بترسم JSX جوه عنصر DOM تاني غير مكان الـ component في الصفحة.`,
+            R`modal «controlled»: الأب هو اللي شايل هل هو مفتوح ولا لأ ([[open]])، والـ modal بيبلّغه لما المستخدم يقفله ([[onClose]]) عشان الأب يحدّث الـ state بتاعته. [[title]] للاسم اللي قارئ الشاشة يقوله، و [[children]] للمحتوى اللي الأب عايز يحطه جوه.`,
+            R`[[useRef]] بيدّي object ثابت بين الـ renders، و React بتحط في [[ref.current]] عنصر الـ [[<dialog>]] بعد ما يترسم (عن طريق [[ref={ref}]] تحت). محتاجينه لأن [[showModal()]] و [[close()]] دوال على عنصر الـ DOM، ومفيش prop في JSX بيعمل كده.`,
+            R`الـ effect ده بيزامن الـ prop [[open]] مع حالة الـ dialog الحقيقية في المتصفح. لازم يبقى effect لأن [[ref.current]] بيبقى فيه العنصر بعد ما React تحطه في الصفحة بس، مش وقت حساب الـ JSX.`,
+            R`بنحفظ العنصر في متغير عشان السطرين اللي جايين. ممكن يبقى [[null]] لو العنصر مش مترسوم، عشان كده الشرطين تحت بيتأكدوا منه قبل ما يستخدموه.`,
+            R`لو المفروض يتفتح، والعنصر موجود، ومش مفتوح أصلًا: نادي [[showModal()]]. الشرط [[!dialog.open]] بيمنع إننا نفتحه تاني وهو مفتوح. و [[showModal]] (مش [[show]]) هو اللي بيحطه في الـ top layer فوق كل حاجة، ويقفل الصفحة اللي ورا، ويحرّك الـ focus جواه، ويخلي Escape يقفله.`,
+            R`لو المفروض يتقفل وهو لسه مفتوح: نادي [[close()]]، و [[?.]] بتحمي لو [[dialog]] لسه [[null]]. ده اللي بيحصل لما الأب يغيّر [[open]] لـ [[false]] من عنده، زي بعد ما الحفظ يخلص.`,
+            R`الـ effect بيتعاد بس لما [[open]] يتغير. الـ [[ref]] مش محتاج يتحط في الـ array لأن الـ object بتاعه ثابت طول عمر الـ component. لو شلت الـ array الـ effect هيتنفذ بعد كل render؛ مش هيكسر حاجة هنا بسبب الشروط، بس شغل على الفاضي.`,
+            R`بدل ما نرجّع الـ JSX عادي، بنلفّه في [[createPortal]] فيترسم جوه [[document.body]] مش جوه الأب، فـ [[overflow: hidden]] أو [[transform]] على أي أب مش بيقصّوه. والـ events زي [[onClick]] بتطلع (bubble) في شجرة React مش شجرة الـ DOM، فـ [[onClick]] على أب في الـ JSX هيستقبل clicks من جوه الـ modal.`,
+            R`[[ref={ref}]] بيوصّل العنصر بالـ ref اللي فوق. [[onClose]] بيتنادى مع أي قفلة للـ dialog، سواء Escape أو [[close()]]، فالأب دايمًا يعرف ويخلي [[open]] بـ [[false]]؛ من غيره المستخدم يقفل بـ Escape والأب لسه فاكره مفتوح، ومرة الجاية [[setOpen(true)]] مش هيغيّر حاجة فمش هيتفتح. و [[aria-label]] بيدّي الـ dialog اسم يقوله قارئ الشاشة.`,
+            R`المحتوى اللي الأب بعته، وبعده زرار قفل بينادي [[onClose]]، فالأب يخلي [[open]] بـ [[false]] والـ effect يقفل الـ dialog. [[onClick={onClose}]] بتدّي الدالة نفسها؛ لو كتبت [[onClick={onClose()}]] هتتنادى وقت الرسم مش وقت الضغط.`,
+            R`قفلة الـ [[<dialog>]]، والفاصلة لأن الـ JSX ده أول argument لـ [[createPortal]].`,
+            R`تاني argument: عنصر الـ DOM اللي الـ JSX هيترسم جواه. لازم يكون موجود وقت الرسم، فده بيشتغل في المتصفح؛ في SSR مفيش [[document]] فمحتاج تأجّل الـ portal لبعد الـ mount.`,
+            R`قفلة نداء [[createPortal]].`,
+            R`قفلة [[Modal]].`,
           ],
-          sol: R`اختبارات Products و SignupForm بتعدّي من غير أي سيرفر شغال. الطلب لـ [[/api/orders]] بيفشل: الـ fetch بيرمي [[TypeError: fetch failed]]، و MSW بيطبع «[MSW] Error: intercepted a request without a matching request handler: GET /api/orders». فالـ component بيعرض حالة الخطأ، والاختبار اللي مستني البيانات بيفشل، وده بالظبط اللي انت عايزه.
+          sol: R`في Elements هتلاقي [[<dialog>]] آخر حاجة في [[body]] مش جوه الـ div، فالـ [[overflow: hidden]] والـ [[transform]] مش بيقصّوه. وبما إن [[showModal()]] بيحطه في الـ top layer، باقي الصفحة بتبقى inert: Tab بيلف على الزراير اللي جوه الـ dialog (وممكن يروح لشريط المتصفح) بس عمره ما يوصل لعنصر في الصفحة ورا.
 
-في المتصفح بعد [[worker.start()]]، الـ console بيكتب «[MSW] Mocking enabled.»، وفي Network الطلبات لـ [[/api/products]] بترد من الـ Service Worker. لو الـ worker مش بيمسك، اتأكد إن [[mockServiceWorker.js]] موجود في public وإن الموقع مش متقدّم من مسار فرعي (ساعتها محتاج [[serviceWorker.url]]).`,
-          solCode: R`// src/mocks/browser.ts
-import { setupWorker } from 'msw/browser'
-import { handlers } from './handlers'
-export const worker = setupWorker(...handlers)
-
-// src/main.tsx
-async function enableMocking() {
-  if (!import.meta.env.DEV || import.meta.env.VITE_MOCK !== '1') return
-  const { worker } = await import('./mocks/browser')
-  await worker.start({ onUnhandledFrame: 'bypass' })
-}
-enableMocking().then(() => {
-  createRoot(document.getElementById('root')!).render(<App />)
-})`
+Escape بيقفل الـ dialog، والـ [[close]] event بينادي [[onClose]]، ففي React DevTools هتلاقي [[open]] عند الأب بقت [[false]]. لو قفل بـ Escape والـ state فضلت true، يبقى onClose مش متوصّل، والمرة الجاية [[open]] مش هتتغير فالـ effect مش هيشتغل والـ modal مش هيفتح. ولو Tab خرج للصفحة، يبقى استخدمت [[show()]] بدل [[showModal()]].`
         },
         {
-          cmd: "renderHook",
-          title: "اختبر custom hook لوحده",
-          desc: R`[[renderHook(() => useCounter(5))]] بيرسم component صغير وهمي بينادي الـ hook، ويدّيك [[result.current]] فيه آخر قيمة رجعت. أي حاجة بتغيّر state بتتلف في [[act()]] عشان React تطبّق التحديث قبل ما تقرا النتيجة، و [[rerender(newProps)]] بيغيّر الـ arguments.
+          cmd: "ErrorBoundary",
+          title: "خطأ في جزء ميوقّعش الصفحة كلها",
+          desc: R`لو component رمى error وهو بيترسم، React بتشيل الشجرة كلها وتسيب صفحة بيضا. الـ error boundary بيمسك الأخطاء دي في الجزء اللي تحته بس، ويعرض بديل (fallback) فيه زرار «حاول تاني».
 
-ومع timers ([[useDebounce]]) بتستخدم fake timers: [[vi.useFakeTimers()]] و [[vi.advanceTimersByTime(500)]]، فالاختبار بياخد مللي ثانية بدل ما يستنى فعلًا.`,
-          example: R`import { renderHook, act } from '@testing-library/react'
-import { it, expect, vi, afterEach } from 'vitest'
-import { useCounter, useDebounce } from './hooks'
+React لسه بتطلب class component للـ boundary، فالعادي تستخدم [[react-error-boundary]]: [[<ErrorBoundary FallbackComponent={...}>]]، و [[onError]] يبعت الخطأ لخدمة logging، و [[resetKeys]] يصفّر الـ boundary لما قيمة تتغير (زي الـ route).`,
+          example: R`import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
 
-afterEach(() => { vi.useRealTimers() })
-it('increments and resets', () => {
-  const { result } = renderHook(() => useCounter(5))
-  act(() => result.current.increment())
-  expect(result.current.count).toBe(6)
-  act(() => result.current.reset())
-  expect(result.current.count).toBe(5)
-})
-it('returns the last value after the delay', () => {
-  vi.useFakeTimers()
-  const { result, rerender } = renderHook(({ value }) => useDebounce(value, 500), { initialProps: { value: 'a' } })
-  rerender({ value: 'ab' })
-  rerender({ value: 'abc' })
-  act(() => vi.advanceTimersByTime(499))
-  expect(result.current).toBe('a')
-  act(() => vi.advanceTimersByTime(1))
-  expect(result.current).toBe('abc')
-})`,
-          try: R`اكتب [[useCounter(initial)]] بيرجّع [[{ count, increment, reset }]]، واستخدم [[useDebounce]] من درس custom hook، وشغّل الاختبارين. بعدين اختبر hook بيستخدم React Query (زي [[useProducts()]]): ابعت [[{ wrapper }]] لـ renderHook، واستنى [[result.current.isSuccess]] بـ [[waitFor]].`,
+function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
+  const message = error instanceof Error ? error.message : 'Unknown error'
+  return <div role="alert"><p>{message}</p><button onClick={resetErrorBoundary}>Try again</button></div>
+}
+export function Page() {
+  const { pathname } = useLocation()
+  return (
+    <ErrorBoundary FallbackComponent={ErrorFallback} onError={(err, info) => logError(err, info.componentStack)} resetKeys={[pathname]}>
+      <Dashboard />
+    </ErrorBoundary>
+  )
+}`,
+          try: R`[[npm i react-error-boundary]]، واعمل component بيرمي error لو [[Math.random() > 0.5]]، ولفّه في الـ boundary. دوس Try again كذا مرة. بعدين ارمي الـ error من onClick بدل الرسم وشوف إن الـ boundary مش بيمسكه.`,
           flag: "script",
           deep: {
-            why: R`الـ hook اللي فيه منطق (debounce، أو pagination، أو صلاحيات، أو حسابات سلة) بيتستخدم في components كتير. اختباره لوحده أسرع وأوضح من إنك ترسم كل component بيستخدمه، ولما يفشل تعرف إن المشكلة في الـ hook نفسه.`,
-            how: R`[[renderHook]] بيعمل component اسمه TestComponent بينادي الـ callback بتاعك جوه الـ render ويحفظ الناتج في [[result.current]]. «current» لأنها بتتغير مع كل render، فلازم تقراها بعد كل act مش تحفظها في متغير في الأول ([[const { count } = result.current]] بيفضل على القيمة القديمة).
+            why: "من غير boundaries، error واحد في chart صغير في جنب الصفحة بيشيل التطبيق كله والمستخدم يشوف شاشة بيضا. React عملت كده عن قصد: إنها تسيب واجهة مكسورة أخطر من إنها تشيلها. الـ boundary بيحدد انت عايز الكسر يقف فين.",
+            how: R`الـ boundary class فيها [[static getDerivedStateFromError]] (بتحوّل الـ state لـ «فيه خطأ» فالـ render الجاي يعرض الـ fallback) و [[componentDidCatch]] (للـ logging). react-error-boundary بيلفهم في component بـ props سهلة.
 
-[[act(() => ...)]] بيقول لـ React «نفّذ ده وطبّق كل التحديثات والـ effects الناتجة قبل ما ترجع». من غيرها React بتطبع warning والقيمة ممكن تبقى قديمة. ولو الـ callback async: [[await act(async () => ...)]].
+بيمسك الأخطاء وقت الرسم، وفي الـ lifecycle، وفي الـ effects، في أي component تحته. ومبيمسكش: أخطاء الـ event handlers (دي try/catch عادي)، والكود الـ async (setTimeout أو promise برا React)، والـ SSR، وأخطاء الـ boundary نفسه.
 
-[[initialProps]] و [[rerender(props)]] بيحاكوا الأب اللي بيبعت قيمة جديدة، وده بالظبط اللي بيحصل مع useDebounce لما المستخدم يكتب.
+عشان توصّل خطأ async أو من handler للـ boundary: [[const { showBoundary } = useErrorBoundary()]] وبعدين [[showBoundary(err)]]. ومع TanStack Query [[throwOnError: true]] بيرمي خطأ الـ query للـ boundary.
 
-الـ fake timers: [[vi.useFakeTimers()]] بيستبدل [[setTimeout]] و [[Date]] بنسخة الاختبار بيتحكم فيها، و [[advanceTimersByTime(ms)]] بيشغّل أي timer وقته جه. لازم الـ advance يبقى جوه act لأنه بيعمل setState. و [[vi.useRealTimers()]] في afterEach عشان الاختبارات التانية (وخصوصًا user-event و findBy اللي بيستخدموا timers) متتأثرش.
+[[resetKeys]]: لو أي قيمة فيه اتغيرت، الـ boundary بيرجع يحاول يرسم الأولاد. بالـ pathname، لما المستخدم يروح صفحة تانية الخطأ بيختفي بدل ما يفضل عالق.
 
-و hook محتاج provider: [[renderHook(() => useProducts(), { wrapper })]] بنفس Wrapper بتاع [[renderWithProviders]].`,
-            when: R`hooks فيها منطق حقيقي ومستخدمة في أكتر من مكان. أما hook بسيط بيلف useQuery وخلاص، فاختبار الـ component اللي بيستخدمه بيغطيه.`,
-            mistakes: R`تقرا [[result.current]] مرة وتحفظها، وبعدين تستغرب إنها مبتتغيرش. وتنسى [[act]] حوالين النداء اللي بيغيّر state. و fake timers من غير ما ترجّع الـ real timers، فاختبار تاني بـ findBy يعلق للأبد. واختبار كل hook صغير لوحده حتى لو هو مجرد [[useState]] ملفوف: اختبار ملوش قيمة وبيتكسر مع أي refactor.`
+والتوزيع: واحد فوق خالص كآخر خط دفاع، وواحد حوالين كل route، وواحد حوالين الحاجات الخطرة (widgets، و charts، ومكتبات برا). وفي React 19 تقدر تحط [[onCaughtError]] و [[onUncaughtError]] في [[createRoot]] عشان تبعت كل الأخطاء لـ logging من مكان واحد.
+
+في التطوير React بتطبع الخطأ في الـ console حتى لو الـ boundary مسكه، ده طبيعي. (والـ overlay بتاع Vite بيظهر لأخطاء الـ build بس، مش أخطاء الرسم.)`,
+            when: "حوالي كل route، وأي جزء ممكن يقع لوحده: charts (recharts)، ومحررات، و iframes، وأي بيانات من API ممكن تيجي بشكل غير متوقع.",
+            mistakes: R`تفتكر إنه بيمسك أخطاء onClick. و boundary واحد فوق بس، فأي خطأ بيشيل كل حاجة. ومفيش reset فالمستخدم عالق. وفي مشروع حقيقي كان فيه boundary متعمل بإيده فوق التطبيق كله، بيعرض رسالة الخطأ والـ component stack للمستخدمين في الإنتاج، وزراره الوحيد reload للصفحة: التفاصيل التقنية مكانها الـ logging، مش شاشة العميل.`
           },
-          teach: R`## الفكرة: component وهمي بينادي الـ hook، وانت بتقرا اللي رجع
+          teach: R`## الفكرة: «لو اللي تحتي وقع، اعرض ده مكانه»
 
-المثال اختبارين: واحد لـ [[useCounter]] (بيزوّد ويرجع للأول)، وواحد لـ [[useDebounce]] بوقت وهمي. اتشغّل في Vitest 5.0 + jsdom + Testing Library 16.3، والـ hooks مكتوبة زي الـ solCode ودرس custom hook: [[useDebounce(value, ms)]] بيعمل [[setTimeout]] كل ما [[value]] يتغير، ويلغي القديم.
-
----
-
-## ١. الـ imports وتنضيف الوقت
-
-~~~text hooks.test.tsx
-import { renderHook, act } from '@testing-library/react'
-import { it, expect, vi, afterEach } from 'vitest'
-import { useCounter, useDebounce } from './hooks'
-
-afterEach(() => { vi.useRealTimers() })
-~~~
-
-- [[renderHook]]: يرسم component صغير بينادي الـ hook.
-- [[act]]: «نفّذ ده وطبّق كل تحديثات React قبل ما ترجع».
-- [[afterEach(() => { vi.useRealTimers() })]]: بعد كل اختبار رجّع الوقت الحقيقي، عشان لو اختبار شغّل الوقت الوهمي ميأثرش على اللي بعده.
+المثال حاجتين: [[ErrorFallback]] (الشاشة اللي بتظهر مكان الجزء اللي وقع)، و [[Page]] اللي بيلف [[Dashboard]] في [[<ErrorBoundary>]]. اتشغّل في Vite + React 19.3 + react-error-boundary 6.1 + React Router 8.4 في Chrome headless. ولأن [[Dashboard]] و [[logError]] مش جزء من المثال، عملناهم إحنا: [[Dashboard]] بيرمي [[new Error('Chart data is missing')]] طول ما متغير [[broken]] بـ true، وزرار Fix برا الـ boundary بيخليه false، و [[logError]] بيطبع في الـ console.
 
 ---
 
-## ٢. الاختبار الأول: [[useCounter]]
+## ١. الـ import
 
-~~~text hooks.test.tsx
-const { result } = renderHook(() => useCounter(5))
+~~~text Page.tsx
+import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
 ~~~
 
-[[renderHook]] بياخد دالة بتنادي الـ hook. وراها بيعمل component اسمه [[TestComponent]]، بينادي دالتك في كل render ويحط اللي رجع في [[result.current]].
+- [[ErrorBoundary]]: الـ component اللي بيمسك الأخطاء. React نفسها مفيهاش hook يعمل كده، لازم class component، والمكتبة دي بتلف الـ class دي في component سهل.
+- [[type FallbackProps]]: كلمة [[type]] قبل الاسم بتقول إن ده type بس، بيتشال خالص بعد الـ build ومش بيدخل في الـ JavaScript.
 
-~~~text hooks.test.tsx
-act(() => result.current.increment())
-expect(result.current.count).toBe(6)
+## ٢. [[ErrorFallback]]
+
+~~~text Page.tsx
+function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
 ~~~
 
-- [[increment]] بيعمل [[setCount]]، يعني تحديث state. [[act]] حواليه بيخلي React ترسم تاني قبل السطر اللي بعده.
-- [[result.current.count]]: بنقرا من [[result.current]] **من جديد**، لأنه بيتغير مع كل render.
-- [[toBe(6)]]: يساوي 6 بالظبط.
+الـ boundary هو اللي بيرسم الـ component ده ويبعتله prop اتنين:
 
-~~~text hooks.test.tsx
-act(() => result.current.reset())
-expect(result.current.count).toBe(5)
+- [[error]]: اللي اترمى.
+- [[resetErrorBoundary]]: دالة بتقول للـ boundary «امسح الخطأ وحاول ترسم الأولاد تاني».
+
+~~~text Page.tsx
+const message = error instanceof Error ? error.message : 'Unknown error'
 ~~~
 
-### ليه [[result.current]] كل مرة؟
+في JavaScript تقدر ترمي أي حاجة: [[throw 'oops']] أو [[throw 42]]، مش [[Error]] بس. عشان كده نوع [[error]] هو [[unknown]]، و TypeScript مش هيسمحلك تكتب [[error.message]] على طول. [[instanceof Error]] بيسأل «ده Error فعلًا؟»: لو أيوه خد رسالته، لو لأ اكتب نص ثابت.
 
-جربنا نحفظ القيمة في متغير في الأول:
-
-~~~text الناتج
-saved count = 5 | result.current.count = 6
+~~~text Page.tsx
+return <div role="alert"><p>{message}</p><button onClick={resetErrorBoundary}>Try again</button></div>
 ~~~
 
-[[const { count } = result.current]] خد نسخة من القيمة في اللحظة دي، وفضلت 5. و [[result.current]] نفسه اتحدّث لـ 6.
-
-### ومن غير [[act]]؟
-
-~~~text الناتج
-increment without act, result.current.count = 5
-~~~
-
-التحديث اتطلب بس React لسه مطبقتوش، فالقيمة قديمة.
+[[role="alert"]] بيخلي قارئ الشاشة يقرا الرسالة أول ما تظهر. والزرار بينادي [[resetErrorBoundary]] مباشرة.
 
 ---
 
-## ٣. الاختبار التاني: [[useDebounce]] بوقت وهمي
+## ٣. [[Page]]
 
-~~~text hooks.test.tsx
-vi.useFakeTimers()
+~~~text Page.tsx
+const { pathname } = useLocation()
 ~~~
 
-بيبدّل [[setTimeout]] و [[Date]] بنسخة الاختبار بيتحكم فيها: الوقت مش بيمشي لوحده خالص، بيمشي لما انت تقول.
+[[useLocation]] من React Router بيرجّع المكان الحالي، و [[pathname]] هو المسار ([[/]] أو [[/other]]).
 
-~~~text hooks.test.tsx
-const { result, rerender } = renderHook(({ value }) => useDebounce(value, 500), { initialProps: { value: 'a' } })
+~~~text Page.tsx
+<ErrorBoundary FallbackComponent={ErrorFallback} onError={(err, info) => logError(err, info.componentStack)} resetKeys={[pathname]}>
+  <Dashboard />
+</ErrorBoundary>
 ~~~
 
-- الدالة هنا بتاخد props: [[({ value })]]. ده بيحاكي component أب بيبعت [[value]].
-- [[initialProps: { value: 'a' }]]: الـ props في أول render.
-- [[rerender]]: دالة بترسم تاني بـ props جديدة.
-
-~~~text hooks.test.tsx
-rerender({ value: 'ab' })
-rerender({ value: 'abc' })
-~~~
-
-كأن المستخدم كتب حرفين بسرعة. كل تغيير بيلغي الـ timer القديم ويبدأ واحد جديد 500ms.
-
-~~~text hooks.test.tsx
-act(() => vi.advanceTimersByTime(499))
-expect(result.current).toBe('a')
-act(() => vi.advanceTimersByTime(1))
-expect(result.current).toBe('abc')
-~~~
-
-| الوقت الوهمي | [[result.current]] | ليه |
-|---|---|---|
-| 0 | [['a']] | القيمة الأولى |
-| 499ms | [['a']] | الـ timer لسه مخلصش |
-| 500ms | [['abc']] | الـ timer خلص، وآخر قيمة بس. [['ab']] عمرها ما ظهرت |
-
-[[advanceTimersByTime(ms)]] بيقدّم الساعة ويشغّل أي timer وقته جه. والـ timer ده بيعمل [[setState]]، عشان كده جوه [[act]]. ومن غير [[act]]:
-
-~~~text الناتج
-without act, result.current = a
-~~~
-
-الـ timer اشتغل، بس React مطبقتش التحديث، فالاختبار هيفشل. (ولو [[globals: true]] في إعداد Vitest، React كمان بتطبع «An update to TestComponent inside a test was not wrapped in act(...)». من غيرها مفيش تحذير، والقيمة برضه قديمة.)
+| الـ prop | بيعمل إيه |
+|---|---|
+| [[FallbackComponent={ErrorFallback}]] | الـ component اللي يترسم مكان الأولاد لما يقعوا. بنبعت الدالة نفسها، مش [[<ErrorFallback />]] |
+| [[onError={(err, info) => ...}]] | بيتنادى مرة مع كل خطأ اتمسك، عشان تبعته لخدمة logging |
+| [[info.componentStack]] | نص فيه الـ components اللي الخطأ حصل جواها، من الأعمق للأعلى |
+| [[resetKeys={[pathname]}]] | array قيم: لو أي واحدة اتغيرت والـ boundary في حالة خطأ، بيصفّر لوحده |
 
 ---
 
-## ٤. اللي حصل
+## ٤. اللي حصل في المتصفح
 
-~~~text npx vitest run --reporter=verbose
- ✓ increments and resets 15ms
- ✓ returns the last value after the delay 5ms
- ✓ loads products 149ms
-      Tests  3 passed (3)
+### أول تحميل ([[Dashboard]] بيرمي)
+
+~~~text الشاشة
+Header Fix Other
+Chart data is missing
+Try again
 ~~~
 
-اختبار الـ debounce خد 5ms مع إن فيه 500ms انتظار، لأن الوقت وهمي.
-
-## ٥. الـ solCode: hook محتاج provider
-
-~~~text hooks.test.tsx
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-const { result } = renderHook(() => useProducts(), { wrapper })
-await waitFor(() => expect(result.current.isSuccess).toBe(true))
-expect(result.current.data).toHaveLength(2)
+~~~text الـ console
+console.error: Error: Chart data is missing
+  The above error occurred in the <Dashboard> component.
+  React will try to recreate this component tree from scratch using the error boundary you provided, ...
+console.log: logError: Chart data is missing | stack starts: at Dashboard (.../App.tsx:11:20)
 ~~~
 
-- [[{ wrapper }]]: نفس فكرة [[render]]، الـ TestComponent بيتلف في الـ provider.
-- [[waitFor]]: الطلب async (MSW بيرد بعد 50ms)، فبنستنى لحد ما [[isSuccess]] تبقى true.
-- [[data]] فيها المنتجين. وده التالت في الناتج فوق.
+الـ header فضل ظاهر لأنه برا الـ boundary، والجزء اللي جوه بس اللي اتبدّل. والـ [[console.error]] ده من React نفسها في وضع التطوير، بيطلع حتى لو الـ boundary مسك الخطأ، وده طبيعي. والسطر التاني هو [[onError]]: أول سطر في [[componentStack]] هو [[Dashboard]] اللي رمى.
 
-و [[useCounter]] في الـ solCode: [[useState(initial)]]، و [[increment]] بيزوّد بـ [[c => c + 1]]، و [[reset]] بيرجّع [[initial]].
+### Try again والخطأ لسه موجود
+
+~~~text الشاشة بعد Try again
+Chart data is missing
+Try again
+~~~
+
+[[resetErrorBoundary]] رسم الأولاد تاني، و [[Dashboard]] رمى تاني، فالـ fallback رجع و [[onError]] اتنادى مرة كمان. «حاول تاني» بتفيد بس لو السبب اتغير (شبكة رجعت، بيانات اتحدّثت).
+
+### Fix وبعدين Try again
+
+~~~text الشاشة
+Header Fix Other
+Dashboard OK
+Bomb Save
+~~~
+
+---
+
+## ٥. اللي الـ boundary مش بيمسكه
+
+ضيفنا زرار جوه الـ boundary بيرمي من [[onClick]]:
+
+~~~text الشاشة بعد ما دوسنا Bomb
+Dashboard OK
+Bomb Save
+~~~
+
+~~~text الـ console
+pageerror: Click failed
+~~~
+
+الصفحة متغيرتش والـ fallback مظهرش، والخطأ طلع uncaught. السبب: الـ boundary بيمسك الأخطاء اللي بتحصل **وقت الرسم** (وفي الـ effects)، و [[onClick]] بيشتغل بعد الرسم بكتير، لما المستخدم يدوس، فـ React مش في نص رسم ساعتها.
+
+### الـ solCode: [[useErrorBoundary]]
+
+~~~text SaveButton
+const { showBoundary } = useErrorBoundary()
+return <button onClick={() => { try { throw new Error('Click failed') } catch (e) { showBoundary(e) } }}>Save</button>
+~~~
+
+- [[try { ... } catch (e) { ... }]]: لو اللي جوه [[try]] رمى، الكود بيكمّل في [[catch]] والخطأ في [[e]].
+- [[showBoundary(e)]]: بيسلّم الخطأ لأقرب boundary فوقه بإيدك.
+
+جربناه برسالة [[Save failed]]:
+
+~~~text الشاشة بعد Save
+Save failed
+Try again
+~~~
+
+و [[onError]] اتنادى برضه، والـ stack بيبدأ بـ [[SaveButton]].
+
+### [[resetKeys]]: روح صفحة تانية
+
+والـ boundary في حالة خطأ، دوسنا على Link لـ [[/other]]:
+
+~~~text الشاشة بعد التنقل
+Dashboard OK
+Bomb Save
+~~~
+
+[[pathname]] اتغير من [[/]] لـ [[/other]]، فالـ boundary صفّر لوحده من غير ما حد يدوس Try again. من غيرها، المستخدم اللي حصله خطأ في صفحة هيفضل شايف الخطأ في كل صفحة يروحها تحت نفس الـ boundary.
 
 ---
 
 ## الخلاصة
 
-| عايز | اكتب |
-|---|---|
-| ترسم الـ hook | [[const { result } = renderHook(() => useX())]] |
-| تقرا القيمة | [[result.current]] كل مرة، متحفظهاش |
-| تغيّر state | [[act(() => result.current.doSomething())]] |
-| props جديدة | [[initialProps]] و [[rerender({...})]] |
-| وقت وهمي | [[vi.useFakeTimers()]] و [[act(() => vi.advanceTimersByTime(ms))]]، و [[vi.useRealTimers()]] في afterEach |
-| hook محتاج provider | [[renderHook(..., { wrapper })]] |`,
+| الموقف | بيتمسك؟ | الحل |
+|---|---|---|
+| [[throw]] وقت الرسم أو في effect | أيوه | الـ boundary لوحده |
+| [[throw]] في [[onClick]] | لأ | [[try/catch]] و [[showBoundary(e)]] |
+| خطأ في promise أو [[setTimeout]] | لأ | [[catch]] و [[showBoundary]] |
+| المستخدم راح صفحة تانية | | [[resetKeys={[pathname]}]] |
+| تبعت الخطأ للـ logging | | [[onError]] |
+
+> الـ fallback للمستخدم: رسالة بسيطة وزرار. الـ stack والتفاصيل مكانها [[onError]]، مش الشاشة.`,
           lines: [
-            R`[[renderHook]] بيرسم component وهمي صغير بيناديلك الـ hook، فتختبر الـ hook لوحده من غير ما تكتب component. و [[act]] بتلف أي حاجة بتغيّر state، فـ React تطبّق التحديث وتعيد الرسم قبل ما السطر اللي بعدها يتنفذ.`,
-            R`[[vi]] فيه [[vi.useFakeTimers()]] اللي بيستبدل [[setTimeout]] بساعة وهمية إنت اللي بتقدّمها، و [[afterEach]] عشان نرجّع الساعة الحقيقية بعد كل اختبار.`,
-            R`الاتنين hooks اللي بنختبرهم: [[useCounter]] عداد فيه increment و reset، و [[useDebounce]] بيرجّع القيمة بعد ما تبطّل تتغير فترة معينة.`,
-            R`بعد كل اختبار رجّع [[setTimeout]] الحقيقي. لو اختبار شغّل fake timers ونسي، الاختبارات اللي بعده هتستنى ساعة وهمية محدش بيقدّمها وتعلق.`,
-            R`اختبار عادي مش [[async]]، لأن تحديثات [[useCounter]] كلها sync ومفيش حاجة نستناها.`,
-            R`الدالة اللي بتديها لـ [[renderHook]] بتتنادى جوه الـ component الوهمي مع كل render، فبتنادي الـ hook بالقيمة الأولى 5. و [[result.current]] فيه دايمًا آخر حاجة الـ hook رجّعها.`,
-            R`[[increment]] بتغيّر الـ state، فلازم تتنادى جوه [[act]] عشان React تعيد الرسم و [[result.current]] يتحدّث قبل السطر اللي بعده. من غير [[act]] هتلاقي warning والقيمة ممكن تبقى قديمة.`,
-            R`بنقرا [[result.current]] من جديد بعد التحديث فنلاقي 6. لو كنت حفظت [[result.current]] في متغير قبل الـ act كان هيفضل شايل القيمة القديمة 5، لأن كل render بيرجّع object جديد.`,
-            R`نفس الفكرة: [[reset]] بتغيّر الـ state فبتتنادى جوه [[act]].`,
-            R`بعد reset العداد رجع للقيمة الأولى اللي اتبعتت للـ hook (5) مش للصفر، وده بالظبط اللي عايزين نتأكد منه.`,
-            R`قفلة الاختبار الأول.`,
-            R`اختبار الـ debounce: القيمة لازم متتغيرش غير بعد 500ms من آخر تغيير، والقيم اللي في النص تتلغي ومتظهرش.`,
-            R`من هنا [[setTimeout]] اللي جوه [[useDebounce]] مش هيخلص لوحده؛ هيستنى لما إحنا نقدّم الوقت. كده الاختبار سريع ومضمون من غير ما يستنى نص ثانية حقيقية.`,
-            R`المرة دي الدالة بتاخد props ([[{ value }]]) وبتبعتها للـ hook. [[initialProps]] هي الـ props في أول render، و [[rerender]] بيرسم تاني بـ props جديدة، زي أب بيبعت قيمة جديدة.`,
-            R`كأن المستخدم كتب حرف: الـ hook اتنادى بـ [[ab]]، والـ effect بتاعه لغى الـ timer القديم وبدأ timer جديد.`,
-            R`حرف تاني قبل ما الـ 500ms تخلص، فالـ timer اتلغى تاني وبدأ من الأول بالقيمة [[abc]].`,
-            R`قدّم الساعة الوهمية 499ms، أقل من المدة بـ 1ms. جوه [[act]] لأن لو timer خلص هيغيّر state.`,
-            R`لسه القيمة الأولى [[a]]: الـ timer الأخير لسه مخلصش، والقيم اللي في النص عمرها ما ظهرت.`,
-            R`آخر 1ms، فالـ timer بتاع [[abc]] يخلص والـ state جوه الـ hook يتحدّث جوه [[act]].`,
-            R`دلوقتي القيمة آخر حاجة اتكتبت بس، و [[ab]] اتلغت ومظهرتش خالص، وده تعريف الـ debounce.`,
-            R`قفلة الاختبار.`,
+            R`[[ErrorBoundary]] component جاهز من مكتبة [[react-error-boundary]] بدل ما تكتب class component بنفسك (React لسه مفيهاش طريقة تمسك errors الرسم غير class فيه [[getDerivedStateFromError]]). و [[FallbackProps]] هو شكل الـ props اللي الـ fallback هياخدها، وكلمة [[type]] معناها إنه نوع بس وبيتشال وقت الـ build.`,
+            R`الشاشة اللي بتظهر مكان الجزء اللي وقع بدل ما الصفحة كلها تبقى بيضا. بتاخد [[error]] (الحاجة اللي اترمت) و [[resetErrorBoundary]] (دالة بتمسح حالة الخطأ وتجرّب ترسم الأولاد تاني).`,
+            R`في JavaScript ممكن ترمي أي حاجة، string أو object مش [[Error]]، عشان كده المكتبة بتدي [[error]] نوعه [[unknown]]. من غير الشرط TypeScript هيرفض [[error.message]] لأن النوع [[unknown]]، ولو اترمى [[null]] قراية [[message]] نفسها هترمي error جوه الـ fallback. الشرط بيضمن رسالة دايمًا: [[Unknown error]] لو اللي اترمى مش [[Error]].`,
+            R`[[role="alert"]] بيخلي قارئ الشاشة يعلن الرسالة أول ما تظهر. والزرار بياخد [[resetErrorBoundary]] نفسها من غير أقواس، فبتتنادى وقت الضغط بس، والـ boundary يرسم الأولاد من الأول؛ لو المشكلة لسه موجودة هيقع تاني ويرجع الـ fallback.`,
+            R`قفلة [[ErrorFallback]].`,
+            R`صفحة فيها جزء ممكن يقع ([[Dashboard]])، وعايزين لو وقع يتبدل بالـ fallback لوحده والباقي (الـ header والقوايم) يفضل شغال.`,
+            R`[[useLocation]] من react-router بيرجّع المكان الحالي، ومنه بناخد [[pathname]] (زي [[/reports]]). الـ component بيعيد الرسم لما المسار يتغير، وهنستخدمه عشان نصفّر الخطأ لما المستخدم يروح صفحة تانية.`,
+            R`بداية الـ JSX. القوس بيخلي [[return]] تكمّل للسطور اللي بعدها؛ من غيره JavaScript بتعتبر [[return]] لوحدها في آخر السطر وترجّع [[undefined]].`,
+            R`[[FallbackComponent]] بياخد اسم الـ component نفسه (مش [[<ErrorFallback />]])، والمكتبة هي اللي بترسمه وتديله الـ props. [[onError]] بيتنادى مع كل خطأ ومعاه [[info.componentStack]] (أنهي components كان فيها)، فتبعته لخدمة logging. و [[resetKeys]]: لما أي قيمة فيه تتغير والـ boundary في حالة خطأ بيصفّر لوحده، فالخطأ القديم ميفضلش لازق لما المستخدم يروح صفحة تانية.`,
+            R`الجزء المحمي: أي error يترمي وقت الرسم جواه أو في الـ effects بتوعه بيتمسك هنا ويظهر الـ fallback. بس errors الـ event handlers زي [[onClick]] والكود الـ async مش بتوصل للـ boundary لوحدها؛ دي محتاجة [[try/catch]] أو [[showBoundary]] من [[useErrorBoundary]].`,
+            R`قفلة الـ boundary: أي حاجة برّاها مش محمية بيها، ولو وقعت هتوصل لـ boundary أعلى أو تشيل الصفحة كلها.`,
+            R`قفلة قوس الـ JSX.`,
+            R`قفلة [[Page]].`,
           ],
-          sol: R`الاختبارين بيعدّوا في أقل من ثانية حتى مع delay 500ms، لأن الوقت وهمي. لو شلت الـ act من حوالين [[advanceTimersByTime]]، القيمة بتفضل [['a']] والاختبار بيفشل، لأن React لسه مطبّقتش التحديث. والـ warning «An update to TestComponent inside a test was not wrapped in act(...)» بيظهر بس لو [[globals: true]] في إعداد Vitest: من غيرها Testing Library مش بيفعّل [[IS_REACT_ACT_ENVIRONMENT]]، فمفيش تحذير خالص والقيمة برضه قديمة.
+          sol: R`لما الـ component يرمي وقت الرسم هتلاقي الرسالة وزرار Try again مكانه بس، وباقي الصفحة شغالة. Try again بيرسم الـ children تاني، فبنسبة 50% يرجع يشتغل وبنسبة 50% يوقع تاني. في التطوير هتلاقي الـ error برضه في الـ console مع إنه اتمسك، ودا طبيعي.
 
-اختبار [[useProducts]] بيعدّي لما تبعت [[wrapper]] فيه QueryClientProvider (من غيره: «No QueryClient set»)، وتستنى [[await waitFor(() => expect(result.current.isSuccess).toBe(true))]]، وبعدها [[result.current.data]] فيها المنتجات من MSW.`,
-          solCode: R`export function useCounter(initial = 0) {
-  const [count, setCount] = useState(initial)
-  return { count, increment: () => setCount(c => c + 1), reset: () => setCount(initial) }
+الـ error اللي في onClick مش بيوصل للـ boundary: الـ fallback مش بيظهر، والـ error بيطلع في الـ console بس كـ uncaught. الـ boundaries بتمسك أخطاء الرسم والـ lifecycle بس، مش الـ event handlers ولا الكود الـ async. عشان توصله للـ boundary، امسكه بـ try/catch وابعته بـ [[showBoundary]].`,
+          solCode: R`import { useErrorBoundary } from 'react-error-boundary'
+
+function Flaky() {
+  if (Math.random() > 0.5) throw new Error('Render failed')
+  return <p>Loaded</p>
 }
-
-it('loads products', async () => {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  const { result } = renderHook(() => useProducts(), { wrapper })
-  await waitFor(() => expect(result.current.isSuccess).toBe(true))
-  expect(result.current.data).toHaveLength(2)
-})`
+function SaveButton() {
+  const { showBoundary } = useErrorBoundary()
+  return <button onClick={() => { try { throw new Error('Click failed') } catch (e) { showBoundary(e) } }}>Save</button>
+}`
         },
         {
-          cmd: "unit ولا e2e في Next",
-          title: "Next.js: إيه اللي يتختبر بـ Vitest وإيه اللي محتاج متصفح حقيقي",
-          desc: R`Vitest و Testing Library بيختبروا الـ Client Components كويس، والدوال العادية (utils و schemas و DAL بـ داتابيز اختبار). بس الـ async Server Components لسه مش مدعومة في Testing Library ([[render(<Page />)]] لـ component بيعمل [[await]] مش هيشتغل)، والـ Server Actions والـ proxy والـ caching محتاجين Next نفسه شغال.
+          cmd: "dangerouslySetInnerHTML",
+          title: "اعرض HTML جاي من CMS أو محرر نصوص من غير ما تفتح ثغرة XSS",
+          desc: R`React بتعمل escape لأي نص، فـ [[{article.body}]] لو فيه [[<h2>]] هيظهر كنص حرفيًا. لو المحتوى HTML فعلًا (من CMS، أو محرر زي TipTap، أو Markdown اتحوّل)، [[dangerouslySetInnerHTML={{ __html: html }}]] بيحطه في الـ DOM كما هو. والاسم مقصود: أي [[<script>]] أو [[onerror]] أو [[javascript:]] جوه الـ HTML ده هيشتغل على موقعك.
 
-التقسيمة العملية: منطق الـ Server Action في دالة عادية تتختبر unit (بـ mock للـ session والداتابيز أو داتابيز اختبار)، والـ client components بـ Testing Library، والرحلات المهمة كاملة (تسجيل، ودخول، ودفع) بـ Playwright على [[next build && next start]]. تفاصيل Playwright والـ CI في تاب «فحص الكود».`,
-          example: R`// lib/orders.ts: المنطق في دالة عادية
-export async function placeOrder(input: unknown, deps: { userId: string | null; db: OrdersDb }) {
-  if (!deps.userId) return { ok: false as const, error: 'unauthorized' }
-  const parsed = orderSchema.safeParse(input)
-  if (!parsed.success) return { ok: false as const, error: 'invalid', fieldErrors: z.flattenError(parsed.error).fieldErrors }
-  const order = await deps.db.create({ ...parsed.data, userId: deps.userId })
-  return { ok: true as const, id: order.id }
+القاعدة: عمرك ما تحط HTML مش انت كاتبه من غير تنضيف. [[DOMPurify.sanitize(html)]] بيشيل أي حاجة ممكن تشغّل كود ويسيب التنسيق.`,
+          example: R`import DOMPurify from 'dompurify'
+import { useMemo } from 'react'
+
+export function ArticleBody({ html }: { html: string }) {
+  const clean = useMemo(() => DOMPurify.sanitize(html, { USE_PROFILES: { html: true }, FORBID_TAGS: ['style', 'form'] }), [html])
+  return <div className="prose" dangerouslySetInnerHTML={{ __html: clean }} />
 }
-// app/actions.ts: الـ action رفيع، بيجمع الـ deps وينادي
-// 'use server'; export async function placeOrderAction(fd: FormData) { const s = await verifySession(); return placeOrder(Object.fromEntries(fd), { userId: s?.userId ?? null, db }) }
-// lib/orders.test.ts
-it('rejects guests and invalid input', async () => {
-  const db = { create: vi.fn() }
-  expect(await placeOrder({ productId: 'p1', qty: 1 }, { userId: null, db })).toEqual({ ok: false, error: 'unauthorized' })
-  expect((await placeOrder({ qty: 0 }, { userId: 'u1', db })).ok).toBe(false)
-  expect(db.create).not.toHaveBeenCalled()
-})
-// e2e/checkout.spec.ts (Playwright)
-test('guest is redirected to login at checkout', async ({ page }) => {
-  await page.goto('/checkout')
-  await expect(page).toHaveURL(/\/login/)
-})`,
-          try: R`خد Server Action عندك في مشروع Next (أو اعمل واحد للطلبات)، وطلّع منطقه في دالة زي [[placeOrder]] بتاخد الـ userId والـ db كـ arguments. اكتب ٣ اختبارات Vitest: ضيف مرفوض، و input غلط، وطلب سليم بيرجّع id. بعدين اكتب اختبار Playwright واحد للرحلة كلها.`,
+// الدخل:  <h2>Hi</h2><img src=x onerror="alert(1)"><script>alert(2)</script><a href="javascript:alert(3)">x</a>
+// الناتج: <h2>Hi</h2><img src="x"><a>x</a>`,
+          try: R`[[npm i dompurify]]، وارسم ArticleBody بالدخل اللي في التعليق مرة من غير sanitize ومرة بيه، وشوف في Elements الفرق (ومن غيره هيطلع alert). بعدين خلي كل الروابط تفتح في تاب جديد بأمان: [[DOMPurify.addHook('afterSanitizeAttributes', ...)]] يحط [[target="_blank"]] و [[rel="noopener noreferrer"]] على أي [[<a>]].`,
           flag: "script",
           deep: {
-            why: R`في Next.js جزء كبير من الكود بقى على السيرفر، ومش كله بيتختبر بنفس الطريقة. لو حاولت تختبر كل حاجة بـ Testing Library هتصطدم بـ async Server Components، ولو كل حاجة بـ e2e الاختبارات هتبقى بطيئة وهشة. التقسيم الصح بيخلي أغلب الاختبارات سريعة، وقليل منها بطيء بس بيغطي اللي مينفعش يتغطى غير كده.`,
-            how: R`الـ Server Action في الآخر دالة async على السيرفر. لو حطيت فيها [[cookies()]] و [[prisma]] و [[revalidatePath]] مباشرة، اختبارها محتاج [[vi.mock]] لـ [[next/headers]] و [[next/cache]] والداتابيز. الأسهل: الـ action يبقى «رفيع» (يقرا الـ session، ويحوّل الـ FormData، وينادي، ويعمل revalidate)، والمنطق كله في دالة بتاخد اللي محتاجاه كـ arguments. دي بتتختبر زي أي دالة. وده نفس فكرة الـ DAL في تاب Next.js.
+            why: R`المحتوى الغني جاي من حتت كتير: مقالات من CMS، ووصف منتج كتبه تاجر في لوحة أدمن، وتعليقات فيها تنسيق، وإيميلات بتتعرض في التطبيق. لو أي حد من دول قدر يحط [[<img onerror>]]، الكود بتاعه هيشتغل في متصفح كل زائر: يسرق الـ session، أو يغيّر الصفحة، أو يبعت طلبات باسم المستخدم (Stored XSS، تاب الأمان).`,
+            how: R`[[dangerouslySetInnerHTML]] بيعمل [[element.innerHTML = __html]]. المتصفح مش بيشغّل [[<script>]] اللي بيتحط بـ innerHTML، بس بيشغّل event handlers ([[onerror]] و [[onload]]) وروابط [[javascript:]] لما حد يدوس، و [[<iframe srcdoc>]] وحاجات تانية كتير. عشان كده فلترة [[<script>]] بـ regex مش حماية.
 
-الـ Client Components: زي أي React component، بـ [[renderWithProviders]]. ولو بتستخدم [[useRouter]] من [[next/navigation]]، اعمله [[vi.mock('next/navigation', ...)]] يرجّع [[push: vi.fn()]]، أو استخدم mock جاهز زي next-router-mock. و [[next/image]] و [[next/link]] بيترسموا عادي في jsdom غالبًا.
+DOMPurify بيعمل parse للـ HTML بـ DOM المتصفح نفسه، ويمشي على كل عنصر وخاصية ويشيل أي حاجة مش في الـ allowlist: الـ event handlers كلها، و [[javascript:]] في الروابط، و [[<script>]] و [[<iframe>]] و [[<object>]]. و [[USE_PROFILES: { html: true }]] بيسمح بـ HTML بس (من غير SVG و MathML)، و [[FORBID_TAGS]] بيقفل حاجات زيادة ([[<style>]] ممكن يغيّر شكل الصفحة كلها، و [[<form>]] ممكن يعمل phishing). الـ [[style]] كـ attribute بيعدّي افتراضيًا، فلو مش عايزه [[FORBID_ATTR: ['style']]].
 
-الـ async Server Components: الـ docs بتاعة Next نفسها بتقول استخدم e2e ليها. في حالات بسيطة ناس بتعمل [[render(await Page())]] (بتنادي الدالة وتستنى الـ JSX وترسمه)، وده بيشتغل لو مفيش جواها async components تانية ولا حاجات server-only، بس هش.
+الـ [[useMemo]] عشان الـ sanitize مش رخيص على HTML كبير، ومفيش داعي يتعاد مع كل render للأب.
 
-الـ e2e: Playwright بيشغّل متصفح حقيقي على [[next start]] (مش dev، عشان الكاش والـ static بيتصرفوا زي الإنتاج)، و [[webServer]] في [[playwright.config.ts]] بيشغّل السيرفر قبل الاختبارات. استخدمه للرحلات اللي لو وقعت الشركة هتخسر: الدخول، والتسجيل، والدفع، والصلاحيات. والـ API الخارجي (بوابة الدفع مثلًا) بيتعمله mock بـ [[page.route]] أو بيئة sandbox.`,
-            when: R`في أي مشروع Next: Vitest لكل حاجة فيها منطق (دوال، و schemas، و hooks، و client components)، و Playwright لـ ٥ لـ ١٠ رحلات مهمة، وسيب الباقي.`,
-            mistakes: R`[[render(<Page />)]] لـ async Server Component وتستغرب الـ error. و Server Action ضخم كل حاجة جواه فمحدش بيختبره. و e2e لكل زرار في الموقع: ساعة CI وبيفشل عشوائي. و e2e على [[next dev]] فالسلوك مختلف عن الإنتاج (الكاش والـ static). و mock لكل حاجة في اختبار الـ action لحد ما الاختبار مبقاش بيختبر غير الـ mocks. وسؤال انترفيو: «هرم الاختبارات في Next؟» unit كتير للمنطق، و component tests للواجهة، و e2e قليل للرحلات الحرجة.`
+DOMPurify محتاج DOM، ففي Next.js (Server Component أو SSR) استخدم [[isomorphic-dompurify]] (بيستخدم jsdom على السيرفر)، أو نضّف مرة واحدة وقت الحفظ وخزّن النسخة النضيفة. الأأمن الاتنين: وقت الحفظ ووقت العرض، لأن المحتوى القديم في الداتابيز ممكن يكون اتحفظ قبل ما تضيف الحماية.
+
+والبدايل الأحسن لو تقدر: Markdown بمكتبة بتطلّع React elements (react-markdown، ومبتستخدمش innerHTML أصلًا)، أو المحرر يخزّن JSON (TipTap و Lexical) وانت ترسمه components.`,
+            when: R`HTML جاي من CMS أو محرر نصوص أو API خارجي أو إيميلات. ولو HTML ثابت انت كاتبه في الكود، مفيش داعي لـ dangerouslySetInnerHTML أصلًا: اكتبه JSX.`,
+            mistakes: R`[[dangerouslySetInnerHTML={{ __html: post.body }}]] من غير sanitize «عشان الأدمن بس اللي بيكتب»: حساب أدمن واحد اتسرق ويبقى كل زائر في خطر. و regex بيشيل [[<script>]] وتفتكر ده كفاية. و sanitize وقت الحفظ بس. وتحط [[<script>]] بتاع widget خارجي بـ dangerouslySetInnerHTML ومستغرب إنه مش شغال: innerHTML مبيشغّلش scripts، استخدم [[<script>]] بـ effect أو [[next/script]]. و CSP (Content-Security-Policy) غايب: ده خط الدفاع التاني لو حاجة عدّت (تاب الأمان). وسؤال انترفيو: «React بتحمي من XSS؟» أيوة للنصوص في JSX، ولأ في dangerouslySetInnerHTML و [[href]] بقيمة من المستخدم ([[javascript:]]) و [[ref.current.innerHTML]].`
           },
-          teach: R`## الفكرة: المنطق في دالة عادية تتختبر في مللي ثواني، والرحلة كلها في متصفح حقيقي
+          teach: R`## الفكرة: نضّف الأول، وبعدين حطه في الـ DOM
 
-المثال ٤ حتت: دالة [[placeOrder]] فيها كل منطق الطلب، و Server Action رفيع بينادها (في تعليق)، واختبار Vitest للدالة من غير Next خالص، واختبار Playwright بيفتح صفحة الدفع في متصفح. اتشغّل كده:
+[[ArticleBody]] بياخد HTML جاي من برا (CMS أو محرر)، ينضّفه بـ DOMPurify من أي حاجة ممكن تشغّل كود، وبعدين يحطه في الصفحة بـ [[dangerouslySetInnerHTML]]. التعليقين تحت المثال بيوروا الدخل والناتج.
 
-- [[placeOrder]] واختباراتها: Vitest 5.0 في Node، بـ zod 4.6. [[orderSchema]] و [[OrdersDb]] مش في المثال، فعرّفناهم: [[productId]] نص مش فاضي، و [[qty]] رقم صحيح من 1 وطالع.
-- اختبار Playwright: [[@playwright/test]] 1.63 على Chrome المتسطب. ومعندناش مشروع Next هنا، فشغلناه على سيرفر Node صغير بيعمل نفس السلوك: [[/checkout]] من غير cookie اسمها session بيرد redirect لـ [[/login]]. الـ Server Action نفسه ([[verifySession]] و [[next start]]) من docs Next.js، مش متجرّب هنا.
-
----
-
-## ١. [[placeOrder]]: المنطق
-
-~~~text lib/orders.ts
-export async function placeOrder(input: unknown, deps: { userId: string | null; db: OrdersDb }) {
-~~~
-
-- [[input: unknown]]: البيانات جاية من فورم، يعني من المستخدم، فمش بنثق في شكلها. [[unknown]] بيجبرك تفحصها قبل ما تستخدمها.
-- [[deps]] (اختصار dependencies): الحاجات اللي الدالة بتعتمد عليها: مين المستخدم ([[string | null]]: id أو null لو ضيف)، والداتابيز. بدل ما الدالة تجيبهم بنفسها ([[cookies()]] و [[prisma]])، بتاخدهم كـ arguments. ده اللي بيخلّي الاختبار يبعت داتابيز وهمية.
-
-~~~text lib/orders.ts
-if (!deps.userId) return { ok: false as const, error: 'unauthorized' }
-~~~
-
-مفيش مستخدم؟ ارجع على طول من غير ما تلمس الداتابيز. و [[as const]] بيخلي TypeScript يعتبر [[ok]] قيمته [[false]] بالظبط مش أي boolean، فاللي بينادي يقدر يكتب [[if (result.ok)]] و TypeScript يعرف إن [[id]] موجود جوه.
-
-~~~text lib/orders.ts
-const parsed = orderSchema.safeParse(input)
-if (!parsed.success) return { ok: false as const, error: 'invalid', fieldErrors: z.flattenError(parsed.error).fieldErrors }
-~~~
-
-- [[safeParse]]: يفحص من غير ما يرمي error، ويرجّع [[{ success: true, data }]] أو [[{ success: false, error }]].
-- [[z.flattenError(error).fieldErrors]]: يحوّل الخطأ لـ object كل خانة فيه array رسايل. جربنا [[{ qty: 0 }]]:
-
-~~~text الناتج
-{"ok":false,"error":"invalid","fieldErrors":{"productId":["Invalid input: expected string, received undefined"],"qty":["Too small: expected number to be >=1"]}}
-~~~
-
-~~~text lib/orders.ts
-const order = await deps.db.create({ ...parsed.data, userId: deps.userId })
-return { ok: true as const, id: order.id }
-~~~
-
-[[...parsed.data]] بيفرد البيانات اللي اتفحصت، ونضيف عليها [[userId]] من الـ session، مش من الفورم (عشان محدش يعمل طلب باسم حد تاني).
-
-## ٢. الـ Server Action الرفيع (تعليق في المثال)
-
-~~~text app/actions.ts
-'use server'
-export async function placeOrderAction(fd: FormData) {
-  const s = await verifySession()
-  return placeOrder(Object.fromEntries(fd), { userId: s?.userId ?? null, db })
-}
-~~~
-
-- [[Object.fromEntries(fd)]]: يحوّل الـ FormData لـ object عادي.
-- [[s?.userId ?? null]]: لو مفيش session خد null.
-
-الـ action مفيهوش أي قرار: بيجمع الـ deps وينادي. فمفيش حاجة مهمة فيه محتاجة اختبار.
+اتشغّل في Vite 8.3 + React 19.3 + dompurify 3.4 في Chrome headless: مرة حطينا الدخل من غير تنضيف، ومرة بـ ArticleBody، ومسكنا أي [[alert]] بيطلع، ودوسنا على اللينك.
 
 ---
 
-## ٣. اختبار Vitest
+## ١. الـ imports
 
-~~~text lib/orders.test.ts
-const db = { create: vi.fn() }
-expect(await placeOrder({ productId: 'p1', qty: 1 }, { userId: null, db })).toEqual({ ok: false, error: 'unauthorized' })
-expect((await placeOrder({ qty: 0 }, { userId: 'u1', db })).ok).toBe(false)
-expect(db.create).not.toHaveBeenCalled()
+~~~text المثال
+import DOMPurify from 'dompurify'
+import { useMemo } from 'react'
 ~~~
 
-- [[{ create: vi.fn() }]]: داتابيز وهمية، [[create]] بتسجّل النداءات بس.
-- [[toEqual]]: مقارنة عميقة (نفس المفاتيح ونفس القيم)، مش [[toBe]] اللي بيقارن إنه نفس الـ object في الذاكرة.
-- الأقواس في [[(await placeOrder(...)).ok]]: استنى الأول، وبعدين اقرا [[ok]].
-- وفي الحالتين [[create]] متنادتش.
+- [[dompurify]]: المكتبة ([[npm i dompurify]]). الـ default export اسمه [[DOMPurify]].
 
-### الـ solCode: الطلب السليم
+## ٢. التنضيف
 
-~~~text lib/orders.test.ts
-const db = { create: vi.fn().mockResolvedValue({ id: 'o1' }) }
-const result = await placeOrder({ productId: 'p1', qty: 2 }, { userId: 'u1', db })
-expect(result).toEqual({ ok: true, id: 'o1' })
-expect(db.create).toHaveBeenCalledWith({ productId: 'p1', qty: 2, userId: 'u1' })
+~~~text المثال
+const clean = useMemo(() => DOMPurify.sanitize(html, { USE_PROFILES: { html: true }, FORBID_TAGS: ['style', 'form'] }), [html])
 ~~~
 
-[[mockResolvedValue(x)]]: الدالة الوهمية بترجّع promise بتخلص بـ x، زي الداتابيز الحقيقية. و [[toHaveBeenCalledWith]] بيتأكد إن [[userId]] اتضاف.
+من جوه لبرة:
 
-~~~text npx vitest run src/lib/orders.test.ts --reporter=verbose
- ✓ src/lib/orders.test.ts > rejects guests and invalid input 6ms
- ✓ src/lib/orders.test.ts > creates an order for a signed-in user 1ms
-      Tests  2 passed (2)
-   Duration  452ms
+- [[DOMPurify.sanitize(html, options)]]: بيعمل parse للـ HTML بالـ DOM بتاع المتصفح نفسه، ويمشي على كل عنصر وكل attribute، ويشيل أي حاجة مش في قايمة المسموح (allowlist). بيرجّع نص HTML نضيف.
+- [[USE_PROFILES: { html: true }]]: اسمح بعناصر HTML بس، من غير SVG و MathML.
+- [[FORBID_TAGS: ['style', 'form']]]: اقفل كمان [[<style>]] (ممكن يغيّر شكل الصفحة كلها) و [[<form>]] (ممكن يتعمل منه فورم مزيّف بيسرق باسورد).
+- [[useMemo(() => ..., [html])]]: احسب التنضيف مرة لكل [[html]] جديد، مش مع كل render.
+
+## ٣. الحطّ في الـ DOM
+
+~~~text المثال
+return <div className="prose" dangerouslySetInnerHTML={{ __html: clean }} />
 ~~~
 
-6ms و 1ms: مفيش Next ولا داتابيز ولا شبكة.
+- [[className]]: الـ [[class]] بتاع HTML ([[class]] كلمة محجوزة في JavaScript). [[prose]] اسم class بتاع Tailwind Typography لتنسيق المقالات.
+- [[dangerouslySetInnerHTML]]: React عادة بتعمل escape لأي نص، فـ [[<h2>]] بيظهر حروف. ده بيقولها «حط الـ HTML ده زي ما هو»، وهو بيعمل [[div.innerHTML = clean]].
+- [[{{ __html: clean }}]]: القوس الخارجي JSX، والداخلي object فيه مفتاح اسمه [[__html]]. الشكل الغريب ده مقصود، عشان محدش يكتبه بالغلط.
+- الـ div لازم يبقى من غير children، الـ HTML هو المحتوى.
 
 ---
 
-## ٤. اختبار Playwright
+## ٤. الدخل المسموم
 
-~~~text e2e/checkout.spec.ts
-test('guest is redirected to login at checkout', async ({ page }) => {
-  await page.goto('/checkout')
-  await expect(page).toHaveURL(/\/login/)
+~~~text الدخل
+<h2>Hi</h2><img src=x onerror="alert(1)"><script>alert(2)</script><a href="javascript:alert(3)">x</a>
+~~~
+
+| الحتة | بتعمل إيه |
+|---|---|
+| [[<img src=x onerror="...">]] | الصورة [[x]] مش موجودة، فالمتصفح بينادي [[onerror]]: الكود بيشتغل لوحده من غير ما حد يدوس |
+| [[<script>]] | سكريبت عادي |
+| [[href="javascript:..."]] | لينك بيشغّل كود لما حد يدوس عليه |
+
+### من غير تنضيف
+
+~~~text الناتج (Chrome)
+ALERT 1
+innerHTML: <h2>Hi</h2><img src="x" onerror="alert(1)"><script>alert(2)</script><a href="javascript:alert(3)">x</a>
+(دوسة على اللينك)
+ALERT 3
+~~~
+
+- [[alert(1)]] اشتغل لوحده أول ما الصفحة اتفتحت (الـ onerror).
+- [[alert(2)]] **مشتغلش**: المتصفح مبيشغّلش [[<script>]] اللي بيتحط بـ innerHTML. عشان كده شيل الـ script بـ regex مش حماية: الـ onerror عدّى.
+- [[alert(3)]] اشتغل مع الدوسة.
+
+بدل [[alert]] ده ممكن يبقى كود بيبعت الـ cookies أو الـ token لسيرفر حد تاني.
+
+### بـ ArticleBody
+
+~~~text الناتج (Chrome)
+innerHTML: <h2>Hi</h2><img src="x"><a>x</a>
+(دوسة على اللينك: ولا alert)
+~~~
+
+الـ [[onerror]] اتشال، والـ [[<script>]] اتشال، والـ [[href="javascript:..."]] اتشال. والتنسيق ([[<h2>]] والصورة واللينك) فضل.
+
+### حاجات تانية في نفس الإعدادات
+
+~~~text الدخل
+<p style="color:red">styled</p><style>body{display:none}</style><form action="https://evil.example"><input name="pw"></form><svg><circle r="5"/></svg>
+~~~
+
+~~~text الناتج (بعد التنضيف)
+<p style="color:red">styled</p><input name="pw">
+~~~
+
+- [[style]] كـ attribute عدّى (مسموح افتراضيًا). لو مش عايزه: [[FORBID_ATTR: ['style']]].
+- [[<style>]] و [[<form>]] اتشالوا ([[FORBID_TAGS]])، بس الـ [[<input>]] اللي كان جوه الفورم فضل: الـ tag بيتشال ومحتواه بيفضل.
+- الـ SVG اتشال كله ([[USE_PROFILES: { html: true }]]).
+
+---
+
+## ٥. الـ solCode: hook للروابط
+
+~~~text solCode
+DOMPurify.addHook('afterSanitizeAttributes', node => {
+  if (node.tagName === 'A' && node.getAttribute('href')) {
+    node.setAttribute('target', '_blank')
+    node.setAttribute('rel', 'noopener noreferrer')
+  }
 })
 ~~~
 
-- [[test]] و [[expect]] هنا من [[@playwright/test]]، مش Vitest.
-- [[({ page })]]: Playwright بيدّيك تاب متصفح جديد ونضيف لكل اختبار.
-- [[page.goto('/checkout')]]: افتح الصفحة. المسار نسبي، بيتكمّل على [[baseURL]] من الإعداد.
-- [[toHaveURL(/\/login/)]]: الـ URL فيه [[/login]]. [[/.../]] regex، و [[\/]] يعني [[/]] نفسها. وبيستنى ويعيد (افتراضيًا لحد ٥ ثواني) لحد ما يتحقق، عشان الـ redirect ممكن ياخد لحظة.
+- [[addHook(name, fn)]]: دالة بتتنادى على كل عنصر في مرحلة معينة. [['afterSanitizeAttributes']]: بعد ما DOMPurify شال الـ attributes الخطر، فاللي باقي آمن.
+- [[node.tagName === 'A']]: اسم العنصر بحروف كبيرة في DOM الـ HTML.
+- [[node.getAttribute('href')]]: لو اللينك فاضل ليه href (اللي كان [[javascript:]] اتشال خلاص فمش هيعدّي هنا).
+- [[target="_blank"]]: افتح في تاب جديد. و [[rel="noopener noreferrer"]]: الصفحة الجديدة متقدرش توصل لصفحتك عن طريق [[window.opener]]، ومتعرفش جاية منين.
+- الـ hook بيتسجّل مرة واحدة، برا أي component.
 
-~~~text npx playwright test
-Running 1 test using 1 worker
-  ok 1 e2e\checkout.spec.ts:2:1 › guest is redirected to login at checkout (282ms)
-  1 passed (2.0s)
+~~~text الناتج (console.log في Chrome)
+<h2>Hi</h2><img src="x"><a>x</a><a href="https://example.com" target="_blank" rel="noopener noreferrer">ok</a>
 ~~~
 
-وعشان نشوف شكل الفشل، بعتنا cookie session فالسيرفر معملش redirect (وقللنا الـ timeout لثانيتين):
-
-~~~text الناتج
-Error: expect(page).toHaveURL(expected) failed
-Expected pattern: /\/login/
-Received string:  "http://localhost:5808/checkout"
-Timeout: 2000ms
-~~~
-
-### الـ [[webServer]] في الإعداد (الـ solCode)
-
-~~~text playwright.config.ts
-webServer: { command: 'npm run build && npm run start', url: 'http://localhost:3000', reuseExistingServer: !process.env.CI }
-~~~
-
-- [[command]]: Playwright بيشغّل الأمر ده قبل الاختبارات، ويقفله بعدها. [[build]] و [[start]] مش [[dev]]، عشان التطبيق يتصرف زي الإنتاج.
-- [[url]]: يستنى لحد ما الرابط ده يرد، وبعدين يبدأ.
-- [[reuseExistingServer: !process.env.CI]]: على جهازك لو السيرفر شغال أصلًا استخدمه، وفي الـ CI (المتغير [[CI]] موجود) شغّل واحد جديد دايمًا.
-
-في التجربة نفس الشكل بالظبط بس [[command: 'node e2e/server.mjs']]، و Playwright شغّله وقفله لوحده: بعد الاختبار البورت مكانش فيه حد بيسمع.
+اللينك السليم خد الـ attributes، واللينك اللي كان [[javascript:]] فضل [[<a>x</a>]] من غير حاجة.
 
 ---
 
 ## الخلاصة
 
-| الكود | يتختبر بـ | ليه |
+| الحاجة | من غير تنضيف | بـ DOMPurify |
 |---|---|---|
-| منطق Server Action | Vitest على دالة بتاخد [[deps]] | مللي ثواني، من غير Next |
-| Client Components | Vitest + Testing Library | زي أي React |
-| async Server Components | Playwright | Testing Library لسه مش بيدعمها |
-| رحلة كاملة (دخول، دفع) | Playwright على [[next build && next start]] | الكاش والـ redirects زي الإنتاج |
+| [[onerror]] و [[onload]] | بيشتغلوا لوحدهم | بيتشالوا |
+| [[<script>]] بـ innerHTML | مبيشتغلش، بس فاضل في الصفحة | بيتشال |
+| [[href="javascript:..."]] | بيشتغل مع الدوسة | بيتشال |
+| [[<style>]] و [[<form>]] | بيتحطوا | بيتشالوا بـ [[FORBID_TAGS]] |
 
-> لو الـ action فيه قرار (مين مسموح له، والبيانات صح ولا لأ)، طلّعه في دالة بتاخد اللي محتاجاه كـ arguments.`,
+- [[dangerouslySetInnerHTML]] = [[innerHTML]]: عمره ما ياخد HTML مش انت كاتبه من غير [[sanitize]].
+- على السيرفر (SSR) محتاج [[isomorphic-dompurify]]، والأأمن تنضّف وقت الحفظ ووقت العرض.`,
           lines: [
-            R`دالة الـ business logic بتاعة إنشاء الطلب، مفصولة عن الـ Server Action. بتاخد [[input]] نوعه [[unknown]] (جاي من المستخدم ومحدش ضامن شكله)، و [[deps]] فيها المستخدم الحالي والداتابيز. لأنهم arguments، الاختبار يقدر يبعت بدايل وهمية من غير Next ولا داتابيز حقيقية.`,
-            R`لو مفيش مستخدم داخل، ارجع فورًا بـ [[unauthorized]] قبل أي حاجة تانية. [[as const]] بتخلي نوع [[ok]] هو [[false]] بالظبط مش [[boolean]]، فاللي بينادي يقدر يفرّق بين النجاح والفشل في TypeScript.`,
-            R`[[safeParse]] بتتأكد من الـ input بنفس الـ zod schema اللي الفورم بيستخدمها، ومبترميش: بترجّع [[success]] ومعاها يا البيانات يا الخطأ.`,
-            R`لو البيانات غلط رجّع [[invalid]] ومعاها [[fieldErrors]]: object فيه رسايل الأخطاء لكل خانة (زي [[qty]])، بيطلّعه [[z.flattenError]] من خطأ zod، فالفورم يعرض كل رسالة تحت خانتها.`,
-            R`هنا بس بنكتب في الداتابيز، بالبيانات اللي zod نضّفها ([[parsed.data]]) ومعاها [[userId]] من الـ session مش من الـ input، عشان محدش يبعت [[userId]] حد تاني.`,
-            R`نجح: رجّع [[ok: true]] و [[id]] الطلب الجديد، عشان الـ Server Action يحوّل لصفحة الطلب مثلًا.`,
-            R`قفلة [[placeOrder]].`,
-            R`اختبار Vitest عادي بينادي الدالة مباشرة، من غير Next ولا سيرفر ولا متصفح، فبيخلص في مللي ثواني.`,
-            R`داتابيز وهمية فيها [[create]] بس كدالة وهمية بتسجّل النداءات، لأن ده كل اللي [[placeOrder]] بتستخدمه من الداتابيز.`,
-            R`بيانات سليمة بس [[userId: null]] (ضيف): لازم ترجّع [[unauthorized]] بالظبط. [[toEqual]] بتقارن الـ object بالقيمة مش بالمرجع، فلو اترجّعت خاصية زيادة أو ناقصة الاختبار يفشل.`,
-            R`مستخدم داخل بس [[qty: 0]] ومن غير [[productId]]: الـ schema لازم ترفض. بنبص على [[ok]] بس، لأن نص رسايل zod ممكن يتغير ومش هو اللي بنختبره.`,
-            R`في الحالتين ولا مرة اتكتب في الداتابيز. ده بيضمن إن الشروط فعلًا بتوقف قبل [[create]]، مش بترجّع خطأ بعد ما الطلب اتعمل.`,
-            R`قفلة اختبار Vitest.`,
-            R`ده ملف تاني خالص: اختبار Playwright بيشغّل متصفح حقيقي على التطبيق وهو شغال. [[page]] هو الـ tab اللي Playwright بيديهولك، والاختبار ده بيغطي اللي الـ unit test مش بيشوفه: الـ proxy والـ redirect والـ cookies مع بعض.`,
-            R`افتح صفحة الدفع من غير ما تعمل login، كأن ضيف كتب اللينك بإيده.`,
-            R`[[toHaveURL]] بتستنى (لحد 5 ثواني افتراضيًا) لحد ما عنوان الصفحة يطابق الـ regex، فالتحويل لصفحة الدخول بيتأكد من غير sleep. والـ [[\/]] عشان الشرطة المايلة جوه regex لازم تتعمل escape.`,
-            R`قفلة اختبار Playwright.`,
+            R`مكتبة بتنضّف HTML: بتشيل [[<script>]] والـ attributes زي [[onerror]] و [[onclick]] واللينكات اللي بتبدأ بـ [[javascript:]]، يعني أي حاجة تقدر تشغّل كود في صفحتك (XSS)، وتسيب التنسيق العادي زي [[<p>]] و [[<b>]].`,
+            R`[[useMemo]] عشان التنضيف (شغل تقيل لو الـ HTML كبير) ميتعادش مع كل render للـ component، ويتعاد بس لما الـ HTML نفسه يتغير.`,
+            R`component بيعرض HTML جاي من برّه (CMS أو rich text editor أو API). React عادةً بيعمل escape لأي نص، فلو كتبت [[{html}]] هتشوف الـ tags مكتوبة كنص، وعشان كده محتاجين الطريقة اللي تحت.`,
+            R`[[sanitize]] بترجّع نسخة آمنة من الـ HTML. [[USE_PROFILES: { html: true }]] بيسمح بـ HTML بس (من غير SVG ولا MathML)، و [[FORBID_TAGS]] بيشيل كمان [[style]] (يقدر يغيّر شكل الصفحة كلها) و [[form]] (يقدر يعمل فورم مزيف يبعت بيانات لسيرفر تاني)؛ لاحظ إن الـ tag نفسه بيتشال وأولاده بيفضلوا. والـ deps فيها [[html]] بس، فالتنضيف يتعاد لما ييجي HTML جديد.`,
+            R`[[dangerouslySetInnerHTML]] بيحط الـ HTML في الـ div زي [[innerHTML]] من غير escape، والاسم مخوّف بقصد عشان تفكر قبل ما تستخدمه. لازم يتبعت object فيه [[__html]] (عشان كده القوسين مزدوجين: واحد للـ JSX وواحد للـ object)، والـ div ده مينفعش يبقى ليه children. بنبعت [[clean]] بس، عمرك ما تبعت [[html]] الأصلي. و [[className="prose"]] class للتنسيق، و [[className]] بدل [[class]] لأن [[class]] كلمة محجوزة في JS.`,
+            R`قفلة [[ArticleBody]].`,
           ],
-          sol: R`الاختبارات التلاتة بيعدّوا في مللي ثواني من غير Next ولا داتابيز. الضيف: [[{ ok: false, error: 'unauthorized' }]] و [[db.create]] متناداش. الـ input الغلط: [[ok: false]] ومعاه [[fieldErrors]]. السليم: [[db.create]] اتنادى بالبيانات ومعاها [[userId]]، والنتيجة [[{ ok: true, id }]].
+          sol: R`من غير sanitize: الـ alert بيطلع (من [[onerror]] بتاع الصورة، مش من الـ script اللي innerHTML مبيشغّلوش)، ودوسة على اللينك بتطلّع alert تالت. بالـ sanitize الـ Elements فيها بالظبط [[<h2>Hi</h2><img src="x"><a>x</a>]]: الـ onerror والـ script والـ javascript: اتشالوا، والـ h2 فضل (متجرّب في jsdom).
 
-اختبار Playwright بيعدّي لو الـ proxy أو الصفحة بتعمل redirect للدخول. لو فشل بـ timeout على [[toHaveURL]]، غالبًا الصفحة بتعرض رسالة «سجّل دخول» من غير redirect، فغيّر الاختبار يدوّر على النص بدل الـ URL، أو قرر إيه السلوك الصح.`,
-          solCode: R`it('creates an order for a signed-in user', async () => {
-  const db = { create: vi.fn().mockResolvedValue({ id: 'o1' }) }
-  const result = await placeOrder({ productId: 'p1', qty: 2 }, { userId: 'u1', db })
-  expect(result).toEqual({ ok: true, id: 'o1' })
-  expect(db.create).toHaveBeenCalledWith({ productId: 'p1', qty: 2, userId: 'u1' })
+الـ hook بيتسجّل مرة واحدة برا الـ component، وبعدها كل الروابط في أي HTML متنضف فيها [[target="_blank"]] و [[rel="noopener noreferrer"]].`,
+          solCode: R`import DOMPurify from 'dompurify'
+
+DOMPurify.addHook('afterSanitizeAttributes', node => {
+  if (node.tagName === 'A' && node.getAttribute('href')) {
+    node.setAttribute('target', '_blank')
+    node.setAttribute('rel', 'noopener noreferrer')
+  }
 })
 
-// playwright.config.ts
-// webServer: { command: 'npm run build && npm run start', url: 'http://localhost:3000', reuseExistingServer: !process.env.CI }`
+const dirty = '<h2>Hi</h2><img src=x onerror="alert(1)"><script>alert(2)</script><a href="javascript:alert(3)">x</a><a href="https://example.com">ok</a>'
+console.log(DOMPurify.sanitize(dirty, { USE_PROFILES: { html: true } }))
+// <h2>Hi</h2><img src="x"><a>x</a><a href="https://example.com" target="_blank" rel="noopener noreferrer">ok</a>`
         }
       ]
     }

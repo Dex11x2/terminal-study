@@ -1,517 +1,459 @@
 // تكملة تاب react: الأقسام دي بتتضاف للتاب اللي اتعرّف في js/tabs/react/01.js (شرح حقول الدرس في أوله)
 MORE("react", [
     {
-      t: "الفورمات ومين يملك الـ state",
+      t: "إزاي React بترسم: render و batching والـ state بتفضل فين",
       l: 1,
-      n: "قيمة الـ input في state، والـ state عند أقرب أب محتاجها، والمحسوب ميتخزنش",
+      n: "القارئ يعدّ الـ renders ويعرف سبب كل واحد، ويكتب component نقي، ويقرر الـ state تفضل ولا تتصفّر.",
       items: [
         {
-          cmd: "controlled input",
-          title: "خلي قيمة الخانة في إيد React",
-          desc: R`الـ controlled input قيمته جاية من state ([[value={email}]]) وكل تغيير بيرجع للـ state ([[onChange]]). كده React هي مصدر الحقيقة: تقدر تتحقق وانت بتكتب، وتعطّل الزرار، وتفضّي الفورم بسطر.
+          cmd: "إمتى بيعيد الرسم",
+          title: "الكومبوننت بيعمل render إمتى بالظبط؟",
+          desc: R`تلات أسباب بس: الـ state بتاعته اتغيرت ([[setState]] بقيمة مختلفة)، أو الأب بتاعه عمل render (فكل الأولاد بيعملوا render، حتى لو الـ props زي ما هي)، أو context بيقراه قيمته اتغيرت. تغيير الـ props لوحده مش سبب: الـ props بتتغير لأن الأب عمل render.
 
-كل نوع input ليه الـ prop بتاعه: [[value]] للنص والـ select والـ textarea، و [[checked]] للـ checkbox والـ radio.`,
-          example: R`function SignupForm() {
-  const [email, setEmail] = useState('')
-  const [agreed, setAgreed] = useState(false)
+و render مش معناه إن الـ DOM اتغير. React بتنادي الدالة وتقارن الناتج، ولو مفيش فرق مبتلمسش الـ DOM. عشان كده أغلب الـ renders الزيادة رخيصة ومش محتاجة تصليح، والمشكلة بتبقى لما component تقيل (list كبيرة أو chart) بيعيد الرسم مع كل حرف.`,
+          example: R`function Box({ children }: { children: ReactNode }) {
+  const [n, setN] = useState(0)
+  return <div><button onClick={() => setN(n + 1)}>box {n}</button>{children}</div>
+}
+export function Parent() {
+  const [count, setCount] = useState(0)
   return (
-    <form>
-      <input type="email" value={email} onChange={e => setEmail(e.target.value)} />
-      <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
-      <button disabled={!email.includes('@') || !agreed}>Sign up</button>
-      <button type="button" onClick={() => { setEmail(''); setAgreed(false) }}>Reset</button>
-    </form>
+    <>
+      <button onClick={() => setCount(c => c + 1)}>count {count}</button>
+      <Plain label="same" />
+      <Memoized label="same" />
+      <Box><ExpensiveChild /></Box>
+    </>
   )
-}`,
-          try: R`غيّر الـ onChange لـ [[setEmail(e.target.value.trim())]] وخلّي الخانة مؤقتًا [[type="text"]] (الـ email input بيشيل المسافات اللي في الأطراف لوحده، فمش هيبان فيه)، وحاول تكتب «a b»: مش هتعرف تكتب المسافة. ده ليه الـ trim مكانه وقت الإرسال.`,
+}
+// دوسة على count: Plain بيترسم تاني، و Memoized لأ، و ExpensiveChild بيترسم تاني
+// دوسة على box: Box بس اللي بيترسم، و ExpensiveChild لأ`,
+          try: R`اعمل [[Plain]] و [[Memoized]] (ملفوف في [[memo]]) و [[ExpensiveChild]]، وكل واحد فيه [[console.log('render X')]]. افتح React DevTools > ⚙ > «Highlight updates when components render»، ودوس الزرارين وشوف مين بينوّر. بعدين خلي Box ياخد [[<ExpensiveChild />]] وهو جوه نفسه (مش children) وقارن.`,
           flag: "script",
           deep: {
-            why: "لما القيمة في state، أي حتة في الـ component تقدر تقراها وانت بتكتب: تعطّل زرار، أو تعرض عدد الحروف، أو تفلتر list، أو تفضّي الفورم بعد الإرسال. لو القيمة في الـ DOM بس، لازم تروح تقراها منه.",
-            how: R`مع كل حرف: المتصفح بيغيّر الخانة، و onChange بيتنادى، و setEmail بتحدّث الـ state، و React تعمل render وتحط [[value]] الجديدة. ولو الـ onChange رفض التغيير (مثلًا منع الأرقام)، React هترجّع القيمة القديمة للخانة.
+            why: R`أغلب نصايح الأداء اللي بتسمعها (حط useMemo، لف في memo) من غير فهم «ليه الكومبوننت بيعيد الرسم» بتعمل كود أعقد ومش أسرع. لما تعرف الأسباب التلاتة، تقدر تصلّح المشكلة من جذرها: تنقل الـ state لتحت، أو تستخدم children، أو تقسّم context، قبل ما تفكر في memo.`,
+            how: R`لما [[setCount]] بيتنادى، React بتعلّم Parent إنه محتاج render، وبترسم Parent وكل حاجة تحته في الشجرة بالترتيب. [[<Plain label="same" />]] بيتعمل object جديد في كل render للأب، و React مبتقارنش الـ props افتراضيًا، فبترسمه. [[memo]] بيضيف مقارنة: لو كل prop زي القديمة بـ [[Object.is]] يتخطى.
 
-لو حطيت [[value]] من غير onChange، الخانة بتبقى read-only و React بتحذّرك. ولو [[value]] بدأت [[undefined]] (مثلًا [[user?.name]] قبل ما البيانات توصل) وبعدين بقت نص، React بتحذّرك إن الـ input اتحوّل من uncontrolled لـ controlled. الحل [[value={name ?? ''}]].
+الـ children trick: [[<ExpensiveChild />]] اللي جوه [[<Box>]] اتعمل في render بتاع Parent، مش Box. فلما Box يغيّر الـ state بتاعته ويعيد الرسم، الـ children prop هو هو نفس الـ object القديم، و React بتشوف إنه نفس العنصر بالظبط فمبترسموش. ده اللي بيخلي «ارفع المحتوى لفوق وابعته children» أسهل تحسين أداء من غير أي memo. ولما Parent نفسه يعيد الرسم، العنصر اتعمل جديد فبيترسم.
 
-لفورم فيه خانات كتير، handler واحد بيكفي: كل input ليه [[name]]، و [[setForm(f => ({ ...f, [e.target.name]: e.target.value }))]]. و [[e.target.value]] دايمًا string حتى في [[type="number"]]، فحوّلها بـ [[Number()]].
+الـ batching: كل الـ setState في نفس الـ event (وفي React 18 وبعده حتى جوه setTimeout و promises) بيتجمعوا في render واحد. و setState بنفس القيمة ([[Object.is]]) React بتتخطى الـ render غالبًا.
 
-وكل حرف معناه render للـ component. ده عادي لفورم صغير. في فورم كبير أو input جوه صفحة تقيلة، react-hook-form (المستوى التاني) بيقلل الـ renders.`,
-            when: "لما تحتاج القيمة وانت بتكتب: validation لحظي، أو زرار يتفعّل ويتقفل، أو search بيفلتر. ولو محتاجها وقت الإرسال بس، uncontrolled أبسط (المستوى التاني).",
-            mistakes: R`[[trim()]] أو تنسيق في الـ onChange بيمنع المستخدم يكتب طبيعي. و [[value]] بتبدأ undefined. و [[value]] على checkbox بدل [[checked]]. والـ validation في المتصفح بس: السيرفر لازم يتحقق تاني، لأن أي حد يقدر يبعت request من غير الفورم.`
+و [[<StrictMode>]] في التطوير بيرسم كل component مرتين عن قصد (وبيعمل الـ effects mount ثم unmount ثم mount) عشان يكشف الكود اللي مش pure، فلو بتعد الـ renders بـ console.log هتلاقيها ضعف. في الإنتاج مرة واحدة.
+
+وكمان: تغيير مكان الـ component في الشجرة أو نوعه أو الـ key بتاعه مش re-render، ده unmount و mount جديد، والـ state بتروح.`,
+            when: R`قبل أي تحسين أداء: اعرف مين بيعيد الرسم وليه (Highlight updates و Profiler). ولما تصمم الـ components: الـ state بتنزل لأقرب مكان محتاجها (state colocation)، والحاجات التقيلة تتبعت children من برا الـ component اللي state بتاعته بتتغير كتير.`,
+            mistakes: R`تفتكر إن الـ component بيعيد الرسم «لما الـ props تتغير» بس، فتستغرب إنه بيترسم والـ props زي ما هي. وتعد الـ renders في Strict Mode وتفتكر فيه مشكلة. وتحط state بتتغير كل حرف (نص بحث) في App فالتطبيق كله يعيد الرسم. وتلف كل حاجة في memo بدل ما تنزّل الـ state. وسؤال انترفيو مشهور: «لو الأب عمل render، الأولاد بيعملوا render؟» أيوة، إلا لو memo والـ props زي ما هي، أو العنصر نفسه جاي من برا (children).`
           },
-          teach: R`## الفكرة: خانتين في state، وزرار بيتفعّل منهم
+          teach: R`## الفكرة: ٣ أسباب بس للـ render
 
-[[SignupForm]] فيه خانة إيميل و checkbox موافقة. القيمتين في state، فالزرار يقدر يقرر يتفعّل ولا لأ وانت بتكتب، و Reset يفضّيهم بسطر. اتشغّل في Vite 8.3 + React 19.2 في Chrome headless، والكتابة بـ Playwright حرف حرف زي الكيبورد.
+الكود ده تجربة بتوريك مين بيعيد الرسم ومين لأ لما تدوس زرار. فيه أب ([[Parent]]) جواه ٤ أولاد: [[Plain]] عادي، و [[Memoized]] ملفوف في [[memo]]، و [[Box]] عنده state خاصة بيه، و [[ExpensiveChild]] متبعت لـ Box كـ [[children]]. كل component فيه [[console.log('render X')]] أول سطر، فكل سطر في الـ console = render.
 
----
-
-## ١. الـ state
-
-~~~text SignupForm.tsx
-const [email, setEmail] = useState('')
-const [agreed, setAgreed] = useState(false)
-~~~
-
-قيمة لكل خانة: نص فاضي للإيميل، و [[false]] للـ checkbox.
+اتشغّل في Vite 8.3 + React 19.3 (وضع التطوير، من غير Strict Mode الأول) في Chrome headless، والضغط بـ Playwright. الكود الكامل اللي اتشغّل: المثال + الـ solCode.
 
 ---
 
-## ٢. خانة الإيميل
+## ١. Box: component عنده state وبيرسم children
 
-~~~text SignupForm.tsx
-<input type="email" value={email} onChange={e => setEmail(e.target.value)} />
+~~~text Box
+function Box({ children }: { children: ReactNode }) {
+  const [n, setN] = useState(0)
+  return <div><button onClick={() => setN(n + 1)}>box {n}</button>{children}</div>
+}
 ~~~
 
-الدايرة اللي بتحصل مع كل حرف:
+- [[{ children }]]: الـ component بياخد object الـ props، وإحنا بنفكّه (destructuring) وناخد [[children]] بس. و [[children]] هو أي حاجة اتكتبت بين [[<Box>]] و [[</Box>]].
+- [[: { children: ReactNode }]]: نوع TypeScript للـ props. [[ReactNode]] يعني «أي حاجة React تعرف ترسمها»: عنصر JSX، أو نص، أو رقم، أو [[null]].
+- [[useState(0)]]: state رقم بيبدأ من صفر. [[n]] القيمة، و [[setN]] اللي بيغيّرها ويطلب render.
+- [[onClick={() => setN(n + 1)}]]: الدوسة بتزوّد [[n]] واحد. ده بيخلي **Box بس** يعيد الرسم، مش الأب.
+- [[{children}]] في الآخر: ارسم اللي اتبعتلي هنا.
 
-1. انت بتكتب حرف، والمتصفح بيغيّر الخانة.
-2. [[onChange]] بيتنادى، و [[e.target.value]] فيها النص الجديد كله.
-3. [[setEmail(...)]] بتحفظه في الـ state، و React بتعمل render.
-4. [[value={email}]] بيحط القيمة دي في الخانة.
+## ٢. Parent
 
-يعني الخانة بتعرض **اللي في الـ state بس**. ده معنى controlled: React هي اللي ماسكة القيمة، مش المتصفح.
-
-## ٣. الـ checkbox
-
-~~~text SignupForm.tsx
-<input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
+~~~text Parent
+export function Parent() {
+  const [count, setCount] = useState(0)
+  return (
+    <>
+      <button onClick={() => setCount(c => c + 1)}>count {count}</button>
+      <Plain label="same" />
+      <Memoized label="same" />
+      <Box><ExpensiveChild /></Box>
+    </>
+  )
+}
 ~~~
 
-نفس الدايرة، بس الـ checkbox قيمته [[checked]] (true أو false) مش [[value]]. ولاحظ [[e.target.checked]] مش [[e.target.value]].
+- [[export]]: الدالة بتطلع من الملف عشان ملف تاني يستخدمها.
+- [[<>]] و [[</>]]: Fragment، بيلم كذا عنصر من غير ما يضيف [[<div>]] زيادة في الـ DOM.
+- [[setCount(c => c + 1)]]: شكل الـ updater: بتدّي React دالة بتاخد القيمة الحالية [[c]] وترجّع الجديدة.
+- [[<Plain label="same" />]] و [[<Memoized label="same" />]]: نفس الـ prop بالظبط ([[label]] نصها [["same"]] دايمًا). الفرق الوحيد إن Memoized ملفوف في [[memo]].
+- [[<Box><ExpensiveChild /></Box>]]: هنا الحيلة. عنصر [[<ExpensiveChild />]] **اتعمل جوه Parent**، واتبعت لـ Box كـ [[children]].
+
+الـ components التلاتة التانيين من الـ solCode:
+
+~~~text solCode
+function Plain({ label }: { label: string }) { console.log('render Plain'); return <p>{label}</p> }
+const Memoized = memo(function Memoized({ label }: { label: string }) { console.log('render Memoized'); return <p>{label}</p> })
+function ExpensiveChild() { console.log('render ExpensiveChild'); return <p>slot</p> }
+~~~
+
+- [[memo(function Memoized ...)]]: [[memo]] بياخد component ويرجّع component جديد بيقارن الـ props الجديدة بالقديمة قبل ما يرسم. لو كلها زي ما هي يتخطى (الدرس الجاي بالتفصيل).
+- الـ [[;]] بتفصل جملتين في نفس السطر: اطبع، وبعدين رجّع JSX.
 
 ---
 
-## ٤. الزرار
+## ٣. اللي حصل
 
-~~~text SignupForm.tsx
-<button disabled={!email.includes('@') || !agreed}>Sign up</button>
+~~~text الـ Console (فتح الصفحة)
+render Parent
+render Plain
+render Memoized
+render Box
+render ExpensiveChild
 ~~~
 
-من جوه لبرة:
+أول مرة (mount) كله بيترسم، طبيعي.
 
-- [[email.includes('@')]]: النص فيه [[@]]؟ [[true]] أو [[false]].
-- [[!]] قدامها: اقلبها. يعني «مفيهوش @».
-- [[!agreed]]: «مش موافق».
-- [[||]]: «أو». فالزرار [[disabled]] لو الإيميل مفيهوش @ **أو** مش موافق.
-
-وده بيتحسب من جديد مع كل render، يعني مع كل حرف.
-
-## ٥. Reset
-
-~~~text SignupForm.tsx
-<button type="button" onClick={() => { setEmail(''); setAgreed(false) }}>Reset</button>
-~~~
-
-- [[type="button"]]: عشان ميبعتش الفورم (درس events).
-- [[() => { ...; ... }]]: arrow function فيها أكتر من سطر، فبين [[{ }]] و [[;]] بينهم. والاتنين set بيعملوا render واحد (batching).
-
----
-
-## ٦. اللي حصل
-
-~~~text الناتج (Chrome)
-initial          email=""            checked=false  SignUp disabled=true
-typed sara       email="sara"        checked=false  SignUp disabled=true
-typed @x.com     email="sara@x.com"  checked=false  SignUp disabled=true
-checked          email="sara@x.com"  checked=true   SignUp disabled=false
-reset            email=""            checked=false  SignUp disabled=true
-~~~
-
-الزرار اتفعّل بس لما الشرطين اتحققوا، و Reset رجّع كله في ضغطة.
-
----
-
-## ٧. تجربة «جرّب»: [[trim()]] في الـ onChange
-
-غيّرنا الخانة لـ [[type="text"]] والـ onChange لـ [[setEmail(e.target.value.trim())]]، وكتبنا [[a b]]:
-
-~~~text الناتج
-value after typing "a b": "ab"
-~~~
-
-بعد [[a]] ومسافة، الـ onChange استلم [[a ]] (بمسافة)، و [[trim]] شالها، فالـ state بقت [[a]]، فالخانة رجعت [[a]]. المسافة اتكتبت واتمسحت في نفس اللحظة. التنضيف مكانه وقت الإرسال (الـ solCode).
-
----
-
-## ٨. تحذيرين هتشوفهم
+### دوسة على count
 
 ~~~text الـ Console
-You provided a $__btvalue$__bt prop to a form field without an $__btonChange$__bt handler. This will render a read-only field. ...
+render Parent
+render Plain
+render Box
+render ExpensiveChild
 ~~~
 
-ده لما تكتب [[value="..."]] من غير [[onChange]]: الخانة مش هتتكتب فيها خالص.
+- [[Parent]]: الـ state بتاعته اتغيرت (السبب الأول).
+- [[Plain]] و [[Box]]: الأب عمل render، فهم كمان (السبب التاني)، مع إن الـ props بتاعتهم زي ما هي.
+- [[ExpensiveChild]]: العنصر بتاعه بيتعمل في render بتاع Parent، فلما Parent اترسم، اتعمل object جديد واترسم.
+- [[Memoized]] **مش موجود**: [[memo]] قارن [["same"]] بـ [["same"]] ولقاهم زي بعض، فاتخطى.
+
+### دوسة على box
 
 ~~~text الـ Console
-A component is changing an uncontrolled input to be controlled. This is likely caused by the value changing from undefined to a defined value, ...
+render Box
 ~~~
 
-ده لما [[value={user?.name}]] تبدأ [[undefined]] (البيانات لسه موصلتش) وبعدين تبقى نص. [[value={undefined}]] بالنسبة لـ React يعني «مش controlled». الحل: [[value={user?.name ?? ''}]]، و [[??]] معناها «لو اللي قبلي [[null]] أو [[undefined]] خد اللي بعدي».
+سطر واحد بس. Box غيّر الـ state بتاعته فاترسم، بس [[ExpensiveChild]] لأ: الـ [[children]] اللي معاه هو نفس الـ object اللي اتعمل في آخر render للأب، و React لما بتلاقي نفس العنصر بالظبط بتتخطاه من غير أي memo.
+
+---
+
+## ٤. نفس الـ child جوه Box (الـ solCode)
+
+~~~text solCode
+function BoxInside() {
+  const [n, setN] = useState(0)
+  return <div><button onClick={() => setN(n + 1)}>box {n}</button><ExpensiveChild /></div>
+}
+~~~
+
+نفس Box بالظبط، بس [[<ExpensiveChild />]] مكتوب جواه بدل ما يجيله من برا. رسمناه (وسمّينا الزرار [[inside]] عشان نميّزه) ودوسنا:
+
+~~~text الـ Console (دوسة على زرار BoxInside)
+render BoxInside
+render ExpensiveChild
+~~~
+
+دلوقتي كل دوسة بترسم ExpensiveChild، لأن العنصر بقى بيتعمل من جديد في كل render للـ Box. ده كل الفرق بين «children من برا» و «عنصر جوه الـ component».
+
+---
+
+## ٥. Strict Mode بيضاعف العدد
+
+فتحنا نفس الصفحة ملفوفة في [[<StrictMode>]] ودوسنا count:
+
+~~~text الـ Console (StrictMode)
+render Parent
+render Parent
+render Plain
+render Plain
+render Box
+render Box
+render ExpensiveChild
+render ExpensiveChild
+~~~
+
+كل component بيترسم مرتين في التطوير عن قصد عشان يكشف الكود اللي مش pure. نفس النتيجة (Memoized برضه مش موجود)، بس كل سطر متكرر. في الـ build بتاع الإنتاج مرة واحدة.
+
+## ٦. ونفس الكود بـ React Compiler
+
+شغّلنا نفس الملف بـ React Compiler (درس «React Compiler») ودوسنا count:
+
+~~~text الـ Console (بالـ compiler)
+render Parent
+~~~
+
+الـ compiler حفظ عناصر JSX اللي مبتعتمدش على [[count]]، فـ React لقت نفس العناصر واتخطتهم كلهم.
 
 ---
 
 ## الخلاصة
 
-| النوع | الـ prop | من الـ event |
+| الدوسة | مين اترسم | ليه |
 |---|---|---|
-| text و email و textarea و select | [[value]] | [[e.target.value]] |
-| checkbox و radio | [[checked]] | [[e.target.checked]] |
+| count | Parent و Plain و Box و ExpensiveChild | state الأب، والأولاد بيترسموا مع الأب |
+| count | مش Memoized | [[memo]] والـ prop زي ما هي |
+| box | Box بس | state بتاعة Box، و children جاي جاهز من الأب |
+| inside (BoxInside) | BoxInside و ExpensiveChild | العنصر بيتعمل جوه الـ component نفسه |
 
-> [[value]] + [[onChange]] دايمًا مع بعض، والقيمة الأولى عمرها ما تبقى [[undefined]].`,
+- أسباب الـ render: state بتاعته، أو الأب اترسم، أو context بيقراه اتغير.
+- render مش معناه تغيير في الـ DOM: React بتقارن الناتج وتلمس اللي اتغير بس.
+- قبل [[memo]]: نزّل الـ state لتحت، أو ابعت الحاجة التقيلة [[children]].`,
           lines: [
-            R`component فورم التسجيل. كل خانة فيه هتبقى controlled: React هي اللي ماسكة قيمتها.`,
-            R`الإيميل في state بيبدأ فاضي. كل حرف بيتكتب بيغيّر الـ state، فـ React بتعيد رسم الفورم.`,
-            R`والموافقة على الشروط [[boolean]] بتبدأ [[false]] (مش متعلّمة).`,
-            R`بداية الـ JSX اللي الـ component بيرجّعه، والقوس عشان يبقى على كذا سطر.`,
-            R`بداية الفورم اللي بيلم الخانات والزراير.`,
-            R`[[value={email}]] بيخلي الخانة تعرض الـ state دايمًا، و [[onChange]] بيرجّع كل حرف للـ state. الدورة دي هي معنى controlled: الـ state هي مصدر الحقيقة، فتقدر تمسح أو تغيّر القيمة من الكود في أي وقت.`,
-            R`الـ checkbox مبيستخدمش [[value]]؛ بيستخدم [[checked]]، والقيمة الجديدة في [[e.target.checked]] (true أو false). لو قريت [[e.target.value]] هتاخد النص [[on]] دايمًا.`,
-            R`الزرار مقفول لحد ما الإيميل يبقى فيه [[@]] والشروط متعلّمة. الشرط بيتحسب من الـ state في كل render، فبيتفتح ويتقفل لوحده مع الكتابة. (ده فحص سريع للمستخدم، والسيرفر لازم يفحص تاني.)`,
-            R`بيرجّع الاتنين لأول قيمة، والخانات تتمسح على الشاشة لأنها بتعرض الـ state. ومن غير [[type="button"]] كان هيبقى submit (ده الافتراضي جوه form) ويبعت الفورم.`,
-            R`قفلة الفورم: الخانتين والزرارين جواه.`,
+            R`[[Box]] component عنده state خاصة بيه، وبياخد [[children]]: الـ JSX اللي الأب حطه بين [[<Box>]] و [[</Box>]]. المهم إن العناصر دي الأب هو اللي عملها، مش [[Box]].`,
+            R`state خاصة بـ [[Box]] بس. لما [[setN]] تتنادى، React بتعيد تشغيل دالة [[Box]] هي واللي هي عاملاه في الـ JSX بتاعها، والأب مش بيتأثر.`,
+            R`زرار بيزوّد [[n]]، وبعده [[{children}]]. لما [[Box]] يعيد الرسم، [[children]] لسه نفس الـ element اللي الأب بعته المرة اللي فاتت (الأب مترسمش)، فـ React تلاقيه هو هو وتتخطى [[ExpensiveChild]]. و [[onClick={() => setN(n + 1)}]] arrow عشان النداء يحصل وقت الضغط مش وقت الرسم.`,
+            R`قفلة [[Box]].`,
+            R`الأب اللي هنغيّر الـ state بتاعته ونشوف مين تحته بيعيد الرسم ومين لأ.`,
+            R`state الأب. أي [[setCount]] بتخلي React تعيد تشغيل [[Parent]] كلها، ومعاها كل component في الـ JSX بتاعها، حتى لو الـ props بتاعته متغيرتش.`,
+            R`بداية الـ JSX اللي [[Parent]] بيرجّعه؛ كل الـ elements اللي جواه بتتعمل من جديد مع كل render للأب.`,
+            R`Fragment بيلم العناصر الأربعة تحت أب واحد من غير [[div]] زيادة في الـ DOM.`,
+            R`[[c => c + 1]] (updater) بيحسب من آخر قيمة فعلية بدل [[count]] اللي ممكن يكون قديم لو اتنادت كذا مرة ورا بعض. والضغطة دي بتعيد رسم [[Parent]] وكل اللي تحته ما عدا اللي ملفوف في [[memo]] والـ props بتاعته متغيرتش.`,
+            R`component عادي من غير [[memo]]: بيترسم تاني مع كل render للأب، مع إن [[label]] نفس القيمة. ده سلوك React الافتراضي ومش bug؛ الـ render غالبًا رخيص، والـ DOM مش بيتلمس لو الناتج متغيرش.`,
+            R`نفس الـ component بس ملفوف في [[memo]]: React بتقارن كل prop بالقديم بـ [[Object.is]]، ولقت [[label]] نفس الـ string، فبتتخطاه خالص.`,
+            R`[[<ExpensiveChild />]] اتعمل هنا في [[Parent]] واتبعت لـ [[Box]] كـ [[children]]. فلما الأب يعيد الرسم بيتعمل element جديد ويترسم تاني، بس لما [[Box]] لوحده يعيد الرسم مبيترسمش. ده بيخليك تعزل state بتتغير كتير في component صغير من غير [[memo]].`,
+            R`قفلة الـ Fragment اللي لامم العناصر.`,
             R`قفلة قوس الـ JSX.`,
-            R`قفلة الـ component [[SignupForm]].`,
+            R`قفلة [[Parent]].`,
           ],
-          sol: R`هتكتب «a» وبعدين space فتختفي على طول، وبعدين «b»، فالقيمة [[ab]]. كل ضغطة بتعدّي على trim، والمسافة في آخر النص بتتشال قبل ما تترسم، والخانة بتعرض القيمة اللي في الـ state بس. (لو رجعت بالمؤشر لنص الكلام وكتبت space هتتكتب، لأنها مش في الطرف.)
+          sol: R`دوسة count: بيطبع [[render Plain]] و [[render ExpensiveChild]]، ومش بيطبع [[render Memoized]]. في Highlight updates هتشوف Parent و Plain و Box و ExpensiveChild بينوّروا. دوسة box: Box بس بينوّر، ومفيش [[render ExpensiveChild]]، لأن العنصر جاي من Parent اللي معملش render.
 
-ده بيوريك إن الـ controlled input معناه إن الـ state هي الحقيقة الوحيدة: أي تحويل في onChange بيتطبّق على كل حرف. خزّن اللي المستخدم كتبه زي ما هو، ونضّفه وقت الـ submit.`,
-          solCode: R`<input type="email" value={email} onChange={e => setEmail(e.target.value)} />
-// ووقت الإرسال:
-function handleSubmit(e: FormEvent<HTMLFormElement>) {
-  e.preventDefault()
-  signup({ email: email.trim(), agreed })
+لما تحط [[<ExpensiveChild />]] جوه Box نفسه بدل children، كل دوسة box هتطبع [[render ExpensiveChild]]، لأن العنصر بقى بيتعمل من جديد في كل render للـ Box.
+
+لو كل رسالة ظاهرة مرتين، ده Strict Mode، مش bug. (ده متجرّب في اختبار بيعد الـ renders: count بيرسم Plain و ExpensiveChild مرتين و Memoized مرة، و box مبيرسمش ExpensiveChild.)`,
+          solCode: R`import { memo, useState, type ReactNode } from 'react'
+
+function Plain({ label }: { label: string }) { console.log('render Plain'); return <p>{label}</p> }
+const Memoized = memo(function Memoized({ label }: { label: string }) { console.log('render Memoized'); return <p>{label}</p> })
+function ExpensiveChild() { console.log('render ExpensiveChild'); return <p>slot</p> }
+
+// النسخة اللي بتعيد الرسم مع كل دوسة box:
+function BoxInside() {
+  const [n, setN] = useState(0)
+  return <div><button onClick={() => setN(n + 1)}>box {n}</button><ExpensiveChild /></div>
 }`
         },
         {
-          cmd: "lifting state up",
-          title: "اتنين components محتاجين نفس القيمة",
-          desc: R`لو component محتاج state، و component تاني جنبه محتاج نفس القيمة، ارفع الـ state لأقرب أب مشترك. الأب يملك القيمة ويبعتها للاتنين props، ويبعت دالة التغيير للي بيعدّل.
-
-كده فيه مصدر حقيقة واحد، والاتنين دايمًا متفقين. البيانات بتنزل كـ props، والتغييرات بتطلع كـ callbacks.`,
-          example: R`const FilterBar = ({ query, onQueryChange }: { query: string; onQueryChange: (q: string) => void }) =>
-  <input value={query} onChange={e => onQueryChange(e.target.value)} placeholder="Search" />
-function ProductList({ query }: { query: string }) {
-  const visible = PRODUCTS.filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
-  return <ul>{visible.map(p => <li key={p.id}>{p.name}</li>)}</ul>
+          cmd: "batching",
+          title: "لو ناديت setState تلات مرات، كام render هيحصل؟ (state batching)",
+          desc: R`Render واحد. React بتجمع كل الـ setState اللي بتحصل في نفس الـ event (أو نفس الـ tick) وتعمل render واحد في الآخر، ودي الـ batching. من React 18 ده بيحصل في كل مكان (automatic batching): جوه [[setTimeout]] و promises و native events كمان، مش في handlers بتوع React بس زي زمان. وعشان كده [[setState]] مبتغيّرش القيمة فورًا: [[console.log(count)]] بعدها على طول بيطبع القديمة. ولو محتاج تحسب من القيمة الجديدة استخدم الـ updater، ولو محتاج الـ DOM يتحدث فورًا (نادرًا) فيه [[flushSync]].`,
+          example: R`function handleClick() {
+  setCount(count + 1)
+  setCount(count + 1)
+  setCount(c => c + 1)
+  console.log(count)
 }
-export default function Shop() {
-  const [query, setQuery] = useState('')
-  return (
-    <main>
-      <FilterBar query={query} onQueryChange={setQuery} />
-      <ProductList query={query} />
-    </main>
-  )
-}`,
-          try: R`عرّف [[PRODUCTS]] كـ array فيها ٥ منتجات بـ id و name. بعدين جرّب تحط [[useState]] جوه FilterBar بدل Shop، وشوف إن ProductList مبقاش يعرف حاجة.`,
+setTimeout(() => { setA(1); setB(2) }, 0)`,
+          try: R`حط [[console.log('render')]] في component ودوس زرار بالـ handler ده: كام render؟ وكام القيمة النهائية لو count كانت 0؟ جاوب قبل ما تجرّب.`,
           flag: "script",
           deep: {
-            why: "الإخوات مبيكلموش بعض في React. البيانات بتمشي في اتجاه واحد من فوق لتحت. فلو اتنين محتاجين نفس القيمة، لازم تبقى عند حد فوقهم الاتنين. ولو كل واحد عمل نسخة لنفسه، هيختلفوا أول ما واحد يتغير.",
-            how: R`الخطوات: شيل الـ state من الابن، وحطها في الأب، وابعت القيمة للابن كـ prop، وابعت دالة يناديها لما عايز يغيّر. كده الابن بقى «controlled» من الأب، زي الـ input بالظبط.
-
-تختار الأب إزاي؟ شوف كل الـ components اللي بتقرا القيمة، وأقرب أب مشترك ليهم هو المكان. متطلعش أعلى من كده من غير سبب.
-
-والعكس مهم كمان (state colocation): لو قيمة component واحد بس اللي بيستخدمها، خليها عنده. كل state في أب عالي معناها إن تغييرها بيعمل render لكل اللي تحته. dropdown مفتوح ولا لأ مكانه جوه الـ dropdown، مش في App.
-
-ولما الأب المشترك يبقى بعيد أوي والقيمة بتعدّي على مستويات كتير مبتستخدمهاش (prop drilling)، الحلول بالترتيب: composition (تبعت JSX جاهز)، وبعدين context، وبعدين store زي Zustand. كلهم في المستوى التاني.`,
-            when: "فلتر وجدول، أو تابات ومحتوى، أو فورم من كذا خطوة، أو أي حتتين في الشاشة لازم يفضلوا متزامنين.",
-            mistakes: R`نسختين من نفس القيمة في مكانين، و [[useEffect]] بيحاول يزامنهم: هيفضلوا يتلخبطوا. وترفع كل حاجة لـ store عام «احتياطي» فكل تغيير صغير يعيد رسم نص التطبيق. والتسمية: الـ prop اسمها [[onQueryChange]] (حدث حصل)، مش [[setQuery]]، عشان الابن ميعرفش الأب بيخزّن إزاي.`
+            why: "بيختبر إنك فاهم إن setState بيطلب render مش بيعمله، والفرق بين القيمة والـ updater، وده أساس bugs كتير.",
+            how: R`React بتحط التحديثات في طابور للـ component، وفي الآخر تحسبها بالترتيب: [[count + 1]] (قيمة ثابتة 1)، و [[count + 1]] (1 تاني)، و [[c => c + 1]] (بياخد 1 ويطلّع 2). فالنتيجة 2 مش 3، و render واحد. قبل React 18، التحديثات جوه [[setTimeout]] أو [[fetch().then]] كانت بتعمل render لكل setState. [[flushSync(() => setX(1))]] بيجبر render فوري (مثلًا عشان تعمل scroll لعنصر لسه متضاف).`,
+            when: R`«ليه console.log بعد setState بيطبع القديم؟»، و «إيه اللي اتغير في React 18؟»، و «setState sync ولا async؟» (مش async بمعنى promise، هو بيتأجل لحد ما الـ event يخلص).`,
+            mistakes: R`«setState async فلازم await»: مبترجعش promise. و «كل setState بتعمل render». ونسيان إن [[count]] ثابتة جوه الـ render ده.`
           },
-          teach: R`## الفكرة: الخانة والـ list إخوات، والقيمة عند الأب
+          teach: R`## الفكرة: [[setState]] بيطلب render، مش بيعمله
 
-[[FilterBar]] فيه خانة بحث، و [[ProductList]] بيعرض المنتجات اللي اسمها فيه الكلمة. الاتنين محتاجين نفس الكلمة، فهي عند أبوهم [[Shop]]. استخدمنا [[PRODUCTS]] اللي في الـ solCode (٥ منتجات)، واتشغّل في Vite 8.3 + React 19.2 في Chrome headless.
-
----
-
-## ١. [[FilterBar]]: من غير state
-
-~~~text Shop.tsx
-const FilterBar = ({ query, onQueryChange }: { query: string; onQueryChange: (q: string) => void }) =>
-  <input value={query} onChange={e => onQueryChange(e.target.value)} placeholder="Search" />
-~~~
-
-- الـ component هنا arrow function متخزنة في [[const]] بدل [[function]]. نفس الحاجة. والـ JSX بعد [[=>]] على طول من غير [[return]] ولا [[{ }]]، لأن الـ arrow اللي جسمها expression واحد بترجّعه لوحدها.
-- [[query]]: القيمة جاية من الأب، مش من [[useState]] هنا.
-- [[onQueryChange]]: دالة الأب. الخانة مش بتغيّر حاجة بنفسها، بتبلّغ بس: «المستخدم كتب كذا».
-- [[placeholder]]: النص الرمادي اللي بيظهر والخانة فاضية.
-
-يعني [[FilterBar]] controlled من الأب، زي ما الـ [[<input>]] controlled من الـ state.
-
-## ٢. [[ProductList]]
-
-~~~text Shop.tsx
-function ProductList({ query }: { query: string }) {
-  const visible = PRODUCTS.filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
-  return <ul>{visible.map(p => <li key={p.id}>{p.name}</li>)}</ul>
-}
-~~~
-
-من جوه لبرة في سطر الـ [[filter]]:
-
-1. [[p.name.toLowerCase()]]: اسم المنتج بحروف صغيرة ([[Phone]] تبقى [[phone]]).
-2. [[query.toLowerCase()]]: كلمة البحث بحروف صغيرة.
-3. [[.includes(...)]]: الاسم فيه الكلمة؟ فالبحث مش بيفرق بين كبير وصغير.
-4. [[PRODUCTS.filter(...)]]: array جديدة باللي الشرط صح ليهم بس.
-
-و [[visible]] بيتحسب وقت الرسم، مش state (درس derived state الجاي). وبعدين [[map]] لـ [[<li>]] بـ [[key={p.id}]].
-
-## ٣. [[Shop]]: صاحب الـ state
-
-~~~text Shop.tsx
-export default function Shop() {
-  const [query, setQuery] = useState('')
-  return (
-    <main>
-      <FilterBar query={query} onQueryChange={setQuery} />
-      <ProductList query={query} />
-    </main>
-  )
-}
-~~~
-
-- [[query]] هنا بس، مرة واحدة.
-- الخانة بتاخد القيمة و [[setQuery]] كـ [[onQueryChange]]. يعني لما الخانة تنادي [[onQueryChange('ph')]]، ده فعليًا [[setQuery('ph')]].
-- الـ list بتاخد نفس القيمة.
-
-### مع كل حرف
-
-1. [[FilterBar]] بينادي [[onQueryChange('p')]].
-2. [[Shop]] بيعمل render بـ [[query = 'p']].
-3. الاتنين بيترسموا تاني بنفس القيمة الجديدة. مستحيل يختلفوا.
+المثال handler فيه ٣ [[setCount]] و [[console.log]]، وسطر تاني فيه تحديثين جوه [[setTimeout]]. جربناه في Vite + React 19.3 في Chrome headless، مع [[console.log('render', count, a, b)]] في أول الـ component عشان نعدّ الـ renders.
 
 ---
 
-## ٤. اللي حصل
+## ١. الـ handler سطر سطر (و [[count]] = 0)
 
-~~~text الناتج (Chrome)
-initial      ["Laptop","Phone","Headphones","Keyboard","Mouse"]
-typed "ph"   ["Phone","Headphones"]
-typed "PH"   ["Phone","Headphones"]
-cleared      ["Laptop","Phone","Headphones","Keyboard","Mouse"]
+~~~text المثال
+function handleClick() {
+  setCount(count + 1)
+  setCount(count + 1)
+  setCount(c => c + 1)
+  console.log(count)
+}
 ~~~
 
-[[PH]] بحروف كبيرة طلّعت نفس النتيجة بسبب [[toLowerCase]] في الناحيتين.
+React مبتعملش render بعد كل سطر. بتحط كل تحديث في **طابور** للـ component، وبعد ما الـ handler يخلص بتحسب الطابور بالترتيب وتعمل render واحد. ده اسمه **batching**.
 
-## ٥. تجربة «جرّب»: الـ state جوه الخانة
+| السطر | اللي اتحط في الطابور | القيمة بعد ما الطابور يتحسب |
+|---|---|---|
+| [[setCount(count + 1)]] | «خليها 1» ([[count]] هنا 0 والـ render ده) | 1 |
+| [[setCount(count + 1)]] | «خليها 1» تاني (لسه [[0 + 1]]) | 1 |
+| [[setCount(c => c + 1)]] | «خد اللي قبلك وزوّد 1» | 2 |
+| [[console.log(count)]] | مش تحديث: بيطبع [[count]] بتاعة الـ render ده | يطبع 0 |
 
-بدّلنا [[FilterBar]] بـ [[FilterBarAlone]] (اللي في الـ solCode، فيه [[useState]] خاص بيه):
+ليه [[console.log]] طبع 0؟ [[count]] مش متغير بيتحدث، هو ثابت جوه الـ render ده. القيمة الجديدة هتبقى في **الـ render الجاي**، يعني نداء جديد للـ component.
 
-~~~text الناتج (Chrome)
-initial      ["Laptop","Phone","Headphones","Keyboard","Mouse"]
-typed "ph"   ["Laptop","Phone","Headphones","Keyboard","Mouse"]
+~~~text الناتج (Chrome) بعد دوسة واحدة
+0
+render 2 0 0
 ~~~
 
-الكتابة شغالة في الخانة، بس الـ list مش حاسة. [[query]] بتاعة الخانة محبوسة جواها، و [[ProductList]] لسه بياخد [[query]] بتاعة [[Shop]] اللي فضلت فاضية. ومفيش طريقة في React إن أخ يكلم أخوه مباشرة.
+[[0]] من الـ [[console.log]]، وبعده **render واحد** بـ [[count]] = 2.
+
+---
+
+## ٢. جوه [[setTimeout]]
+
+~~~text المثال
+setTimeout(() => { setA(1); setB(2) }, 0)
+~~~
+
+[[setTimeout(fn, 0)]]: نفّذ [[fn]] بعد ما الكود الحالي يخلص (مش جوه الـ event). قبل React 18 كان كل [[setState]] هنا بيعمل render لوحده (اتنين). من React 18 الـ batching بقى في كل مكان (automatic batching):
+
+~~~text الناتج (Chrome)
+render 2 1 2
+~~~
+
+render واحد فيه [[a = 1]] و [[b = 2]] مع بعض.
+
+---
+
+## ٣. وفي [[StrictMode]]
+
+مشروع Vite بيلف التطبيق في [[<StrictMode>]]، فجربنا تاني:
+
+~~~text الناتج (Chrome + StrictMode)
+0
+render 2 0 0
+render 2 0 0
+~~~
+
+السطر مكرر مش لأن فيه render زيادة اتحسب، لكن React في وضع التطوير بتنادي الـ component مرتين عشان تكشف الكود اللي مش pure. نفس القيم، و render واحد للـ DOM. في الـ production مش بيحصل.
+
+---
+
+## ٤. اللي بيتسأل بعدها
+
+| السؤال | الإجابة |
+|---|---|
+| [[setState]] async؟ | مش promise ومبيترجعش حاجة تعملها [[await]]. هو بيتأجل لحد ما الـ event يخلص |
+| عايز أحسب من الجديد | الـ updater [[x => ...]] |
+| عايز الـ DOM يتحدث حالًا (scroll لعنصر لسه متضاف) | [[flushSync(() => setX(1))]] من [[react-dom]]، نادرًا |
 
 ---
 
 ## الخلاصة
 
-| الدور | مين | بياخد إيه |
-|---|---|---|
-| صاحب الـ state | أقرب أب مشترك ([[Shop]]) | [[useState]] |
-| اللي بيعرض | [[ProductList]] | القيمة كـ prop |
-| اللي بيغيّر | [[FilterBar]] | القيمة + دالة يبلّغ بيها ([[onQueryChange]]) |
-
-البيانات بتنزل كـ props، والتغييرات بتطلع كـ callbacks.`,
+- كل [[setState]] في نفس الـ event (أو نفس الـ tick) = render واحد.
+- القيمة متتغيرش جوه الـ render الحالي، فـ [[console.log]] بعدها بيطبع القديمة.
+- [[count + 1]] مرتين = 1، والـ updater بس هو اللي بيبني على اللي قبله، فالنتيجة 2.
+- من React 18 ده في كل مكان، حتى [[setTimeout]] و promises.`,
           lines: [
-            R`[[FilterBar]] مبقاش عنده state: بياخد القيمة ([[query]]) ودالة التغيير ([[onQueryChange]]) من الأب. كده القيمة في مكان واحد بس، والابن بيعرض ويبلّغ.`,
-            R`الخانة بتعرض [[query]] اللي جاية من الأب، ومع كل حرف بتنادي [[onQueryChange]] بالنص الجديد. الأب يغيّر الـ state، فيرسم تاني ويبعت القيمة الجديدة للاتنين.`,
-            R`[[ProductList]] بياخد نفس [[query]] كـ prop عشان يفلتر بيها. وده سبب إن الـ state طلعت للأب: الأخين محتاجين نفس القيمة.`,
-            R`بيفلتر المنتجات وقت الرسم: الاسم فيه كلمة البحث ولا لأ، و [[toLowerCase]] على الناحيتين عشان «Shoe» و «shoe» يتطابقوا. القيمة محسوبة مش state، فبتتحدّث لوحدها مع [[query]].`,
-            R`بيعرض المنتجات اللي فضلت، كل واحد في [[li]] بـ [[key={p.id}]] ثابت، عشان React تعرف مين اتشال ومين فضل لما الفلتر يتغير.`,
-            R`قفلة [[ProductList]].`,
-            R`[[Shop]] هو الأب المشترك لـ [[FilterBar]] و [[ProductList]]: أقرب component فوق الاتنين، فهو المكان الطبيعي للـ state.`,
-            R`[[Shop]] صاحب كلمة البحث. لما تتغير، [[Shop]] بيعيد الرسم ومعاه الابنين بالقيمة الجديدة.`,
-            R`بداية الـ JSX اللي الـ component بيرجّعه، والقوس عشان يبقى على كذا سطر.`,
-            R`عنصر واحد يلم الابنين، لأن الـ component لازم يرجّع عنصر واحد من بره.`,
-            R`بيبعت القيمة للخانة، وبيبعت [[setQuery]] نفسها كدالة التغيير (من غير [[()]]، عشان تتنادى لما الخانة تتغير مش دلوقتي).`,
-            R`وبيبعت نفس القيمة للقايمة. فالخانة والقايمة مستحيل يختلفوا، لأن الاتنين بيقروا من نفس الـ state.`,
-            R`قفلة الـ [[main]]: الابنين جواه.`,
-            R`قفلة قوس الـ JSX.`,
-            R`قفلة [[Shop]].`,
+            R`event handler واحد (زي [[onClick]]) فيه كذا تحديث state، عشان نشوف React بيتعامل معاهم إزاي: كلهم بيتجمّعوا في render واحد بعد ما الـ handler يخلص، مش render مع كل [[setCount]].`,
+            R`بيقول لـ React «خلي count تبقى count + 1». و [[count]] هنا قيمة الـ render الحالي (لو 0 يبقى «خليها 1»)، ومش بيتغير جوه الـ handler مهما ناديت [[setCount]].`,
+            R`نفس الطلب بالظبط: لسه [[count]] بـ 0، فده «خليها 1» تاني مش 2. ده سبب إن تكرار [[setCount(count + 1)]] مبيزوّدش مرتين.`,
+            R`updater function: React بيحطها في الطابور ويناديها بنتيجة اللي قبلها، فبتاخد 1 وترجّع 2. النتيجة النهائية بعد الـ render الواحد 2، مش 3 ولا 1.`,
+            R`بيطبع القيمة القديمة (0)، لأن [[setCount]] مبيغيّرش المتغير فورًا: بيطلب render جديد، والقيمة الجديدة هتبان في الـ render الجاي بس.`,
+            R`قفلة الـ handler. هنا بس React بيعمل render واحد بكل التحديثات اللي اتجمعت.`,
+            R`من React 18 (مع [[createRoot]]) الـ batching شغال في أي حتة: جوه [[setTimeout]] و promises و native events كمان، فـ [[setA]] و [[setB]] بيعملوا render واحد. قبل كده كان بيتجمّع جوه React event handlers بس. ولو محتاج الـ DOM يتحدّث فورًا بين تحديثين في حالة نادرة، فيه [[flushSync]].`,
           ],
-          sol: R`بالنسخة الصح لو كتبت [[ph]] هتفضل Phone و Headphones بس، وأول ما تمسح يرجع الخمسة. Shop هو اللي شايل [[query]] وبيوزعها: FilterBar ياخدها ويبلّغ بالتغيير، و ProductList ياخدها ويفلتر.
-
-لما تنقل الـ state جوه FilterBar الكتابة بتشتغل عادي، بس ProductList بيعرض الخمسة دايمًا مهما كتبت، لأن القيمة بقت محبوسة جوه FilterBar ومفيش طريق توصل منه لأخوه. الـ data في React بتنزل من الأب للابن بس، فأي قيمة محتاجها اتنين لازم تطلع لأقرب أب مشترك.`,
-          solCode: R`const PRODUCTS = [
-  { id: 1, name: 'Laptop' },
-  { id: 2, name: 'Phone' },
-  { id: 3, name: 'Headphones' },
-  { id: 4, name: 'Keyboard' },
-  { id: 5, name: 'Mouse' },
-]
-// النسخة الغلط: الـ state جوه FilterBar
-function FilterBarAlone() {
-  const [query, setQuery] = useState('')
-  return <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search" />
-}`
+          sol: R`Render واحد، والقيمة النهائية 2 (مش 3)، والـ console بيطبع 0. (ده نفس مثال درس useState في المستوى الأول.) في Strict Mode هتشوف «render» مرتين، بس ده نفس الـ render متنادي مرتين للكشف، مش تلاتة.`
         },
         {
-          cmd: "derived state",
-          title: "متخزنش في الـ state حاجة تقدر تحسبها",
-          desc: R`لو قيمة تقدر تحسبها من props أو state موجودة، احسبها وقت الرسم ومتحطهاش في state تانية: [[fullName]] من الاسم الأول والأخير، و [[total]] من عناصر السلة، والـ list المفلترة من الـ list والبحث.
-
-كل state زيادة لازم تفضل متزامنة مع الأصل، ودي من أشهر مصادر الـ bugs: تعدّل الأصل وتنسى النسخة. والحساب وقت الرسم رخيص، ولو تقيل فعلًا فيه [[useMemo]].`,
-          example: R`type Item = { price: number; qty: number }
-function Cart({ items }: { items: Item[] }) {
-  const [coupon, setCoupon] = useState('')
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0)
-  const discount = coupon === 'SAVE10' ? subtotal * 0.1 : 0
-  const total = subtotal - discount
-  return (
-    <div>
-      <input value={coupon} onChange={e => setCoupon(e.target.value)} placeholder="Coupon" />
-      <p>Total: {total.toFixed(2)}</p>
-    </div>
-  )
-}`,
-          try: R`اكتبها بالطريقة الغلط: [[const [total, setTotal] = useState(0)]] و [[useEffect(() => setTotal(...), [items, coupon])]]. حط [[console.log]] في الـ render وشوف إنه بقى بيترسم مرتين، والمرة الأولى بالقيمة القديمة.`,
+          cmd: "reconciliation",
+          title: "يعني إيه reconciliation، وليه الـ key بالـ index مشكلة؟",
+          desc: R`لما الـ state تتغير، React بتنادي الـ components وتطلع شجرة عناصر جديدة، وتقارنها بالقديمة (reconciliation) عشان تعرف أقل تغييرات تعملها في الـ DOM. المقارنة الكاملة بين شجرتين بطيئة جدًا، فـ React بتفترض فرضيتين: لو نوع العنصر اتغير ([[div]] بقى [[span]]، أو [[<Login>]] بقى [[<Dashboard>]]) ترمي الشجرة القديمة كلها وتعمل جديدة، ولو في list فالـ [[key]] بيقول مين هو مين. بالـ key بتطابق العناصر حتى لو اتحركت، فتحافظ على الـ DOM والـ state بتاعتهم. بالـ index، مسح أو ترتيب بيخلي key 0 يبقى عنصر تاني، فـ React تحط state العنصر القديم (نص input، أو focus، أو animation) على العنصر الجديد.`,
+          example: R`{todos.map((t, i) => <TodoRow key={i} todo={t} />)}
+{todos.map(t => <TodoRow key={t.id} todo={t} />)}
+<Profile key={userId} userId={userId} />`,
+          try: R`افتح درس key في المستوى الأول وجرّب المثال (اكتب في أول خانة وامسح أول عنصر)، وبعدين اشرح اللي حصل بصوتك في ٣٠ ثانية باستخدام كلمة «reconciliation».`,
           flag: "script",
           deep: {
-            why: "state زيادة معناها مكانين للحقيقة. أول ما حد يغيّر items وينسى يحدّث total، الشاشة تكدب. لما total محسوب، مستحيل يبقى غلط، لأنه بيتحسب من جديد في كل render.",
-            how: R`الـ component بيتنادى من الأول مع كل render، فأي [[const]] جواه بيتحسب من أحدث props و state. مفيش حاجة تتزامن.
-
-الطريقة الغلط (state و useEffect بيحدّثها) بتعمل كده: render بـ total القديم، والشاشة تترسم بيه، وبعدين الـ effect يشتغل ويعمل setTotal، فـ render تاني بالقيمة الصح. يعني render زيادة، ولحظة المستخدم ممكن يشوف فيها رقم غلط، وكود أكتر.
-
-نفس الفكرة في حاجة بتتكرر كتير: متخزنش العنصر المختار نفسه ([[selectedProduct]]) لو الـ list ممكن تتحدث. خزّن [[selectedId]] واحسب العنصر: [[products.find(p => p.id === selectedId)]]. لو خزّنت الـ object، والـ list اتحدثت من السيرفر، هتفضل ماسك نسخة قديمة.
-
-ولو الحساب تقيل فعلًا (آلاف العناصر مع sort)، [[useMemo]] بيحفظ النتيجة لحد ما المدخلات تتغير. بس ده تحسين أداء، مش سبب تحطها في state.`,
-            when: "أي قيمة معتمدة بالكامل على قيم تانية: مجاميع، وفلاتر، وعدادات، و [[isValid]] للفورم، و [[isEmpty]].",
-            mistakes: R`[[useEffect]] كل شغلته setState لقيمة محسوبة. وتخزين الـ object المختار بدل الـ id. و state اسمها [[isEmpty]] جنب [[items]]. وتنسخ prop في state ([[useState(props.items)]]) فتفضل على القيمة الأولى للأبد.`
+            why: "بيختبر إنك فاهم React بتشتغل إزاي من جوه مش بس بتستخدمها، وإن الـ bugs اللي شكلها غريب (نص بيتنقل لصف تاني) ليها سبب منطقي.",
+            how: R`نقط لو اتسألت أكتر: الـ virtual DOM مجرد objects بتوصف الشاشة، والـ reconciliation هي خوارزمية المقارنة (O(n) بالفرضيتين بدل O(n³))، والـ commit هو تطبيق الفرق على الـ DOM. Fiber هو الـ data structure اللي بيخلي الشغل ده يتقسم ويتوقف ويكمّل (عشان الـ transitions). والـ key مش بس للـ lists: تغيير الـ key على component بيجبر React تعمله من جديد (reset للـ state). والـ index مقبول لو الـ list ثابتة ومفيش state جوه عناصرها.`,
+            when: R`«ليه React محتاجة key؟»، و «إيه اللي بيحصل لو key اتكرر؟» (warning، وعناصر ممكن تتدمج أو تختفي)، و «Math.random() كـ key؟» (كل render عنصر جديد: state بتروح و focus بيضيع وأبطأ)، و «إزاي تعمل reset لفورم لما المستخدم يتغير؟» (key).`,
+            mistakes: R`«الـ virtual DOM أسرع من الـ DOM» من غير شرح (هو مش أسرع، هو بيقلل التعديلات على الـ DOM ويخليك تكتب declarative). و «الـ key عشان الأداء بس» (هو عشان الصحة أولًا). و «الـ key لازم يبقى فريد في الصفحة كلها» (بين الإخوات بس).`
           },
-          teach: R`## الفكرة: state واحدة، و ٣ أرقام محسوبة
+          teach: R`## الفكرة: React بتطابق القديم بالجديد، والـ key هو الاسم
 
-[[Cart]] بيعرض إجمالي السلة بعد الخصم. فيه قيمة واحدة بس بتتغير من جوه الـ component: الكوبون اللي المستخدم بيكتبه. الباقي (المجموع، والخصم، والإجمالي) كله محسوب. وعشان نقارن، كتبنا كمان النسخة الغلط اللي في «جرّب» وشغّلنا الاتنين بنفس الخطوات في Vite 8.3 + React 19.2 (وضع التطوير) في Chrome headless.
+المثال ٣ سطور: الأول غلط، والتاني صح، والتالت استخدام تاني للـ key. جربناهم في Vite + React 19.3 في Chrome headless: list فيها [[Milk]] و [[Bread]]، وكل صف فيه خانة ليها state خاصة بيها، وكتبنا [[hello]] جنب Milk وبعدين مسحنا أول عنصر.
 
 ---
 
-## ١. الـ props والـ state
+## ١. يعني إيه reconciliation؟
 
-~~~text Cart.tsx
-type Item = { price: number; qty: number }
-function Cart({ items }: { items: Item[] }) {
-  const [coupon, setCoupon] = useState('')
+كل ما state تتغير، React بتنادي الـ component تاني فيرجّع JSX جديد (شجرة objects بتوصف الشاشة، اسمها virtual DOM). React بتقارنها بالشجرة اللي فاتت عشان تعدّل في الـ DOM الحقيقي اللي اتغير بس. المقارنة دي اسمها **reconciliation**، وبعدها **commit** (تطبيق الفرق).
+
+المقارنة الكاملة بين أي شجرتين بطيئة جدًا (O(n³)، يعني لو فيه ١٠٠٠ عنصر يبقى مليار عملية). فـ React بتعمل فرضيتين تخليها O(n) (عملية لكل عنصر تقريبًا):
+
+| الفرضية | معناها |
+|---|---|
+| نوع العنصر اتغير | [[<div>]] بقى [[<span>]]، أو [[<Login>]] بقى [[<Dashboard>]]: ارمي القديم كله بالـ state بتاعته واعمل جديد |
+| الـ [[key]] | في الـ list، العنصر اللي ليه نفس الـ key هو نفس العنصر، حتى لو مكانه اتغير |
+
+---
+
+## ٢. السطر الأول: [[key={i}]]
+
+~~~text المثال
+{todos.map((t, i) => <TodoRow key={i} todo={t} />)}
 ~~~
 
-- [[items]]: جاية من الأب. كل عنصر سعره ([[price]]) وعدده ([[qty]]، اختصار quantity).
-- [[coupon]]: الـ state الوحيدة، لأنها الحاجة الوحيدة اللي مش ممكن تتحسب من حاجة تانية.
+[[map]] بتدّي الدالة العنصر [[t]] ورقمه [[i]] (index، من 0). الـ key هنا **المكان**.
 
-## ٢. الحسابات
-
-~~~text Cart.tsx
-const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0)
-const discount = coupon === 'SAVE10' ? subtotal * 0.1 : 0
-const total = subtotal - discount
+~~~text الناتج (Chrome)
+قبل:               ['Milk = "hello"', 'Bread = ""']
+بعد مسح Milk:      ['Bread = "hello"']
 ~~~
 
-### [[reduce]]
+[[hello]] اتنقلت لـ Bread! اللي React شافته:
 
-[[items.reduce(fn, 0)]] بتلف على العناصر وتجمّعهم في قيمة واحدة. [[0]] قيمة البداية، والدالة بتاخد اللي اتجمع لحد دلوقتي ([[sum]]) والعنصر الحالي ([[i]])، وترجّع المجموع الجديد. لسلة فيها عنصر واحد [[{ price: 10, qty: 2 }]]:
-
-| الخطوة | [[sum]] | [[i.price * i.qty]] | الراجع |
+| key | قبل | بعد | React فهمت |
 |---|---|---|---|
-| البداية | 0 | | |
-| العنصر الأول | 0 | 10 × 2 = 20 | 20 |
+| [[0]] | Milk، state = hello | Bread | «نفس الصف، الـ prop بس اتغير»، فسابت الـ state |
+| [[1]] | Bread، state فاضية | مش موجود | «الصف ده اتشال» |
 
-### الخصم والإجمالي
+## ٣. السطر التاني: [[key={t.id}]]
 
-- [[coupon === 'SAVE10' ? subtotal * 0.1 : 0]]: لو الكوبون صح، الخصم ١٠٪ ([[0.1]])، غير كده صفر.
-- [[subtotal - discount]]: الإجمالي.
-
-التلاتة [[const]]: بيتحسبوا من الأول في **كل** render من أحدث [[items]] و [[coupon]]. مفيش حاجة محتاجة «تتحدّث».
-
-## ٣. العرض
-
-~~~text Cart.tsx
-<input value={coupon} onChange={e => setCoupon(e.target.value)} placeholder="Coupon" />
-<p>Total: {total.toFixed(2)}</p>
+~~~text المثال
+{todos.map(t => <TodoRow key={t.id} todo={t} />)}
 ~~~
 
-[[toFixed(2)]]: رقمين بعد العلامة العشرية كنص، فـ [[27]] تبقى [[27.00]].
+~~~text الناتج (Chrome)
+قبل:               ['Milk = "hello"', 'Bread = ""']
+بعد مسح Milk:      ['Bread = ""']
+~~~
+
+key [[1]] (Milk) اختفى، فـ React شالت صفه بالـ [[hello]]. و key [[2]] (Bread) لسه موجود بنفس الـ state. الـ id ماشي مع البيانات مش مع المكان.
+
+## ٤. السطر التالت: key على component مش list
+
+~~~text المثال
+<Profile key={userId} userId={userId} />
+~~~
+
+الـ key بيشتغل في أي مكان: لو اتغير، React بتعتبره component تاني خالص، فترمي القديم بالـ state بتاعته وتعمل جديد. كتبنا في خانة جوه [[Profile]] وبعدين غيرنا المستخدم:
+
+~~~text الناتج (Chrome)
+قبل:          u1  "draft for u1"
+بعد u2:       u2  ""
+~~~
+
+الخانة فضيت لوحدها من غير أي [[useEffect]] يعمل reset. ده الحل المعروف لـ «إزاي أفضّي فورم لما المستخدم يتغير».
 
 ---
 
-## ٤. اللي حصل: الصح
+## ٥. الأسئلة اللي بتيجي بعدها
 
-بدأنا بعنصر واحد (20)، ضفنا عنصر بـ 10، وكتبنا [[SAVE10]]. وحطينا [[console.log('render good', total)]] في الـ component:
-
-~~~text الـ Console (الصح)
-render good 20
-render good 20
->> add item
-render good 30
-render good 30
->> coupon SAVE10
-render good 27
-render good 27
-~~~
-
-كل تغيير = render واحد بالرقم الصح على طول. (كل سطر متكرر مرتين لأن [[<StrictMode>]] في التطوير بينادي الـ component مرتين، درس useState.) و 27 = 30 - 3.
-
-## ٥. اللي حصل: الغلط
-
-~~~text CartBad.tsx
-const [total, setTotal] = useState(0)
-useEffect(() => {
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0)
-  setTotal(subtotal - (coupon === 'SAVE10' ? subtotal * 0.1 : 0))
-}, [items, coupon])
-~~~
-
-[[useEffect]] (درسه في القسم الجاي) بيشغّل الدالة **بعد** ما الشاشة تترسم، كل ما [[items]] أو [[coupon]] يتغيروا.
-
-~~~text الـ Console (الغلط)
-render bad 0
-render bad 0
-render bad 20
-render bad 20
->> add item
-render bad 20
-render bad 20
-render bad 30
-render bad 30
->> coupon SAVE10
-render bad 30
-render bad 30
-render bad 27
-render bad 27
-~~~
-
-كل تغيير بقى render **اتنين**، والأول بالرقم القديم:
-
-1. [[items]] اتغيرت، فـ render. [[total]] لسه 20، والشاشة اترسمت بـ 20.
-2. بعد الرسم الـ effect اشتغل وعمل [[setTotal(30)]].
-3. render تاني بـ 30.
-
-يعني فيه لحظة الشاشة بتقول 20 والسلة فيها 30. والأول خالص بيقول [[0]]. والكود أطول.
+| السؤال | الإجابة المختصرة |
+|---|---|
+| key اتكرر؟ | warning في الـ Console، وعناصر ممكن تتدمج أو تختفي |
+| [[Math.random()]] كـ key؟ | key جديد كل render: كل صف بيتشال ويتعمل من الأول، فالـ state والـ focus بيضيعوا والأداء أوحش |
+| الـ index مقبول إمتى؟ | لو الـ list ثابتة ومفيش state جوه عناصرها |
+| الـ key لازم يبقى فريد في الصفحة؟ | لأ، بين الإخوات بس |
+| الـ virtual DOM أسرع؟ | مش أسرع من الـ DOM، هو بيقلل التعديلات وبيخليك تكتب declarative |
 
 ---
 
 ## الخلاصة
 
-| | محسوب ([[const]]) | state + effect |
-|---|---|---|
-| renders لكل تغيير | 1 | 2 |
-| الرقم في أول render | صح | قديم |
-| ممكن يبقى مش متزامن | لأ | لو حد نسي dependency |
-
-> السؤال قبل أي [[useState]]: «أقدر أحسبها من props أو state موجودة؟» لو أيوه، [[const]].`,
+- reconciliation = مقارنة الشجرة الجديدة بالقديمة، و commit = تطبيق الفرق.
+- الـ key بيقول لـ React «ده نفس العنصر»، فلازم ييجي من البيانات ([[t.id]]).
+- بالـ index، الـ state بتتبع المكان، فبتتنقل لعنصر تاني مع المسح أو الترتيب.
+- تغيير الـ key على component = reset كامل للـ state.`,
           lines: [
-            R`شكل العنصر في السلة: سعره وكميته.`,
-            R`component السلة: العناصر جاية من الأب كـ prop، فهو مش صاحبها ومش محتاج نسخة منها في state.`,
-            R`الـ state الوحيدة هنا: الكوبون اللي المستخدم بيكتبه. ده الحاجة الوحيدة اللي مينفعش تتحسب من حاجة تانية.`,
-            R`المجموع: [[reduce]] بتلف على العناصر وتجمّع السعر × الكمية، وبتبدأ من [[0]]. محسوب من [[items]] في كل render مش state، فلو الأب غيّر كمية المجموع يتحدّث لوحده.`,
-            R`الخصم 10% لو الكوبون [[SAVE10]] بالظبط، غير كده صفر. محسوب برضه، من [[coupon]] و [[subtotal]].`,
-            R`الإجمالي النهائي من الاتنين. لو كنت حطيته في state وحدّثته بـ effect، كان هيبقى فيه render بيعرض رقم قديم، وممكن تنسى تحدّثه في حالة من الحالات.`,
-            R`بداية الـ JSX اللي الـ component بيرجّعه، والقوس عشان يبقى على كذا سطر.`,
-            R`عنصر بيلم خانة الكوبون والإجمالي.`,
-            R`خانة controlled للكوبون: كل حرف يغيّر [[coupon]]، فـ React تعيد الرسم وكل الحسابات اللي فوق تتعمل من جديد بالقيمة الجديدة.`,
-            R`بيعرض الإجمالي برقمين عشريين ([[toFixed(2)]] بترجع نص زي [[90.00]]). الرقم بيتحسب من جديد مع كل render، فمستحيل يبقى قديم.`,
-            R`قفلة الـ [[div]]: الخانة والإجمالي جواه.`,
-            R`قفلة قوس الـ JSX.`,
-            R`قفلة الـ component [[Cart]].`,
+            "غلط لو الـ list بتتمسح أو تترتب: key 0 بيبقى عنصر تاني والـ state بتتنقل له.",
+            "صح: الـ id بيمشي مع العنصر أينما راح.",
+            "key على component عادي: userId جديد يعني component جديد بـ state فاضية."
           ],
-          sol: R`بالطريقة الغلط هتشوف في الـ console حاجة زي [[render 0]] ثم [[render 20]] أول ما الصفحة تفتح، ولما الـ items تتغير [[render 20]] ثم [[render 30]]. يعني كل تغيير = render بالقيمة القديمة، وبعدين effect يعمل set، وبعدين render تاني بالصح. الـ render الأول ده ممكن يبان للمستخدم كـ flash لرقم غلط، وفي Strict Mode العدد بيتضاعف.
-
-بالحساب وقت الرسم ([[const total = ...]]) كل تغيير = render واحد بالرقم الصح على طول، ومفيش state محتاجة تتزامن. لو الحساب تقيل فعلًا لفّه في [[useMemo]]، بس برضه مش state.`
+          sol: R`إجابة كويسة في دقيقة: «React بتقارن شجرة العناصر الجديدة بالقديمة وتطبّق الفرق، ودي الـ reconciliation. في الـ lists بتطابق العناصر بالـ key. لو الـ key هو الـ index ومسحت أول عنصر، التاني بياخد key 0، فـ React بتفتكره نفس العنصر وتحتفظ بالـ state والـ DOM بتوعه، فالنص اللي كان في الصف الأول يظهر جنب العنصر التاني. الحل key ثابت من البيانات.» ولو ختمت بمثال حقيقي حصل معاك، أحسن.`
         }
       ]
     }

@@ -1,1043 +1,1016 @@
 // تكملة تاب react: الأقسام دي بتتضاف للتاب اللي اتعرّف في js/tabs/react/01.js (شرح حقول الدرس في أوله)
 MORE("react", [
     {
-      t: "اللغات والأخطاء والتحميل",
-      l: 2,
-      n: "عربي وإنجليزي و RTL، وخطأ في جزء ميوقعش الصفحة، وكود بيتحمّل وقت الحاجة، و modals",
+      t: "منطق مشترك: reducer و context و custom hooks",
+      l: 1,
+      n: "القارئ يطلّع المنطق من الـ component، ويوصّله لأي مكان في الشجرة، ويعمل hooks تتستخدم في كذا شاشة.",
       items: [
         {
-          cmd: "react-i18next",
-          title: "تطبيق بأكتر من لغة",
-          desc: R`react-i18next بيحط كل النصوص في ملفات JSON لكل لغة، وفي الـ component بتنادي [[t('cart.title')]] بدل ما تكتب النص. [[useTranslation]] بيدّيك [[t]] و [[i18n]]، و [[i18n.changeLanguage('ar')]] بيغيّر اللغة وكل component بيستخدم t بيعيد الرسم.
+          cmd: "useReducer",
+          title: "state ليها قواعد انتقال: حطها كلها في دالة واحدة",
+          desc: R`[[useReducer(reducer, initial)]] بديل لـ [[useState]] لما الـ state فيها كذا حقل بيتغيروا مع بعض بقواعد. بدل ما كل handler يعمل [[setX]] و [[setY]] بإيده، الـ handler بيبعت «إيه اللي حصل» ([[dispatch({ type: 'next' })]])، والـ reducer هو اللي يقرر الـ state الجديدة.
 
-المتغيرات بتتكتب [[{{name}}]] جوه النص، والجمع بيتظبط لوحده حسب [[count]] بلواحق زي [[_one]] و [[_other]]، والعربي ليه ٦ أشكال. وفي Next.js الأشهر next-intl، وتفاصيله في تاب Next.js.`,
-          example: R`import i18n from 'i18next'
-import { initReactI18next, useTranslation } from 'react-i18next'
+الـ reducer دالة pure: بتاخد الـ state الحالية والـ action وترجّع state جديدة، من غير fetch ولا تعديل في المكان. عشان كده سهل تختبرها لوحدها من غير React خالص.`,
+          example: R`type State = { step: 1 | 2 | 3; shipping: { city: string }; payment: 'cash' | 'card' | null }
+type Action =
+  | { type: 'setShipping'; city: string }
+  | { type: 'setPayment'; method: 'cash' | 'card' }
+  | { type: 'next' }
+  | { type: 'back' }
+  | { type: 'reset' }
 
-i18n.use(initReactI18next).init({
-  lng: 'ar',
-  fallbackLng: 'en',
-  interpolation: { escapeValue: false },
-  resources: {
-    en: { translation: { greeting: 'Hello {{name}}', items_one: '{{count}} item', items_other: '{{count}} items' } },
-    ar: { translation: { greeting: 'أهلًا {{name}}', items_zero: 'مفيش حاجة', items_one: 'حاجة واحدة', items_two: 'حاجتين', items_few: '{{count}} حاجات', items_many: '{{count}} حاجة', items_other: '{{count}} حاجة' } },
-  },
+export const initial: State = { step: 1, shipping: { city: '' }, payment: null }
+
+export function checkoutReducer(state: State, action: Action): State {
+  switch (action.type) {
+    case 'setShipping': return { ...state, shipping: { city: action.city } }
+    case 'setPayment': return { ...state, payment: action.method }
+    case 'next':
+      if (state.step === 1 && !state.shipping.city) return state
+      return state.step < 3 ? { ...state, step: (state.step + 1) as State['step'] } : state
+    case 'back': return state.step > 1 ? { ...state, step: (state.step - 1) as State['step'] } : state
+    case 'reset': return initial
+  }
+}
+// جوه component:
+// const [state, dispatch] = useReducer(checkoutReducer, initial)
+// <button onClick={() => dispatch({ type: 'next' })}>Next</button>`,
+          try: R`اعمل component فيه خانة City وزرارين Back و Next بيستخدموا الـ reducer ده، واعرض [[Step {state.step}]]. دوس Next والخانة فاضية: مفيش حاجة تحصل. وبعدين اكتب اختبار صغير بـ Vitest للـ reducer نفسه من غير React: من state فاضية، [[next]] المفروض يرجّع نفس الـ object بالظبط ([[toBe]]).`,
+          flag: "script",
+          deep: {
+            why: R`في wizard أو سلة أو فورم معقد، الـ handlers بتبقى مليانة [[setStep]] و [[setError]] و [[setData]] ورا بعض، والقاعدة «مينفعش تروح للخطوة ٢ من غير مدينة» بتتكرر في كل زرار. أول ما حد يضيف زرار جديد وينسى القاعدة، bug. الـ reducer بيحط كل قواعد التغيير في مكان واحد، والـ handlers بتبقى سطر واحد بيقول إيه اللي حصل.`,
+            how: R`[[dispatch(action)]] بيحط الـ action في طابور ويطلب render. في الـ render، React بتنادي [[reducer(state, action)]] وتاخد اللي رجع كـ state جديدة. ولو رجّعت نفس الـ object بالظبط ([[return state]]) React بتقارنه بـ [[Object.is]] وممكن تتخطى الـ render، عشان كده «مفيش تغيير» بيتكتب [[return state]] مش نسخة جديدة.
+
+[[dispatch]] نفسها مرجعها ثابت طول عمر الـ component، زي [[setState]]، فتقدر تبعتها لأي ابن أو تحطها في dependencies من غير ما حاجة تتعاد.
+
+الـ discriminated union في TypeScript ([[type Action = { type: 'next' } | ...]]) بيخلي كل [[case]] يعرف شكل الـ action بتاعه: جوه [[case 'setShipping']] بس [[action.city]] موجودة. ولو نسيت case، ومع [[strict]]، الدالة هترجّع [[undefined]] في مسار و TypeScript هيشتكي إن النوع مش State.
+
+[[useReducer(reducer, arg, init)]] بياخد دالة تالتة اختيارية بتحسب الـ state الأولى مرة واحدة (زي [[useState(() => ...)]])، مفيدة لو بتقرا مسودة من localStorage.
+
+والـ reducer في Strict Mode بيتنادى مرتين وقت التطوير عشان يكشف لو فيه side effect جواه. لو فيه [[fetch]] أو [[toast]] جوه الـ reducer، هيحصل مرتين: الحاجات دي مكانها الـ handler أو effect.`,
+            when: R`state فيها كذا حقل مرتبطين (خطوة وبيانات وأخطاء)، أو التغيير الجديد بيعتمد على القديم بقواعد (wizard، و undo/redo، وسلة فيها خصومات)، أو عايز تختبر المنطق من غير واجهة. ولو قيمة واحدة مستقلة (modal مفتوح ولا لأ)، [[useState]] أبسط.`,
+            mistakes: R`تعدّل الـ state في المكان جوه الـ reducer ([[state.step++; return state]]): نفس المرجع، فالشاشة مش بتتحدث. و fetch أو [[Date.now()]] أو [[Math.random()]] جوه الـ reducer: مبقاش pure، وفي Strict Mode بيتنادى مرتين. وترجّع object جديد في حالة «مفيش تغيير» فتعمل render على الفاضي. و actions اسمها أوامر ([[setStepTo3]]) بدل أحداث ([[next]])، فالقواعد بتهرب تاني للـ handlers. وسؤال انترفيو: «useState ولا useReducer؟» الإجابة: useState مبني على reducer أصلًا، والفرق إن الـ reducer بيجمع قواعد الانتقال في مكان واحد ويتختبر لوحده.`
+          },
+          teach: R`## الفكرة: الـ handler يقول «إيه اللي حصل»، والـ reducer يقرر
+
+بدل ما كل زرار يعمل [[setStep]] و [[setCity]] بإيده ويكرر القواعد، كل زرار بيبعت **حدث** (action)، ودالة واحدة اسمها reducer بتاخد الـ state الحالية والحدث وترجّع الـ state الجديدة. المثال wizard دفع من ٣ خطوات. اتشغّل في Vite 8.3 + React 19.3 في Chrome headless، والاختبار بـ Vitest 5، والـ types بـ [[tsc]] (TypeScript 6).
+
+---
+
+## ١. شكل الـ state
+
+~~~text checkout.ts
+type State = { step: 1 | 2 | 3; shipping: { city: string }; payment: 'cash' | 'card' | null }
+~~~
+
+- [[step: 1 | 2 | 3]]: الـ [[|]] في TypeScript معناها «أو»، فالخطوة رقم من التلاتة دول بس. لو حد كتب [[step: 4]] الـ type checker هيعترض.
+- [[shipping: { city: string }]]: object جوه object.
+- [[payment: 'cash' | 'card' | null]]: لسه ماختارش ([[null]]) أو واحدة من الاتنين.
+
+## ٢. الأحداث: discriminated union
+
+~~~text checkout.ts
+type Action =
+  | { type: 'setShipping'; city: string }
+  | { type: 'setPayment'; method: 'cash' | 'card' }
+  | { type: 'next' }
+  | { type: 'back' }
+  | { type: 'reset' }
+~~~
+
+كل سطر شكل حدث. الحقل المشترك [[type]] هو «المميِّز» (discriminant): لما الكود يتأكد إن [[action.type === 'setShipping']]، TypeScript بيعرف إن الـ action ده فيه [[city]]، ومش فيه [[method]]. الـ [[|]] الأولى قبل أول سطر شكل بس، عشان الأسطر تبقى متساوية.
+
+> الأحداث متسمية باللي **حصل** ([[next]]، يعني «داس التالي»)، مش بالأمر ([[setStepTo2]]). كده القاعدة «ينفع أروح ولا لأ» تفضل في الـ reducer.
+
+## ٣. القيمة الأولى
+
+~~~text checkout.ts
+export const initial: State = { step: 1, shipping: { city: '' }, payment: null }
+~~~
+
+[[: State]] بيخلي TypeScript يتأكد إن الـ object ده شكله صح. و [[export]] عشان الـ component والاختبار الاتنين يستوردوه.
+
+## ٤. الـ reducer
+
+~~~text checkout.ts
+export function checkoutReducer(state: State, action: Action): State {
+  switch (action.type) {
+~~~
+
+- بياخد [[state]] و [[action]]، والـ [[: State]] اللي بعد القوسين معناها «لازم ترجّع State».
+- [[switch (action.type)]]: يروح للـ [[case]] اللي بيساوي نوع الحدث.
+
+### [[setShipping]] و [[setPayment]]
+
+~~~text checkout.ts
+case 'setShipping': return { ...state, shipping: { city: action.city } }
+case 'setPayment': return { ...state, payment: action.method }
+~~~
+
+[[{ ...state, ... }]]: الـ [[...]] (spread) بينسخ كل خانات [[state]] في object جديد، وبعدها الخانة اللي مكتوبة تغطي على القديمة. يعني نسخة جديدة فيها تغيير واحد، والقديمة زي ما هي (درس immutable updates).
+
+### [[next]]
+
+~~~text checkout.ts
+case 'next':
+  if (state.step === 1 && !state.shipping.city) return state
+  return state.step < 3 ? { ...state, step: (state.step + 1) as State['step'] } : state
+~~~
+
+- السطر الأول القاعدة: في الخطوة ١ والمدينة فاضية ([[!'']] بـ [[true]])؟ ارجع **نفس** الـ object.
+- [[state.step < 3 ? ... : state]]: لو مش آخر خطوة زوّد، غير كده ارجع زي ما انت.
+- [[(state.step + 1) as State['step']]]: [[state.step + 1]] نوعه [[number]] عادي، و TypeScript مش عارف إنه هيفضل ١ أو ٢ أو ٣. [[as]] بيقوله «ثق فيا، ده واحد منهم». و [[State['step']]] يعني «نوع خانة step جوه State»، اللي هو [[1 | 2 | 3]].
+
+### [[back]] و [[reset]]
+
+~~~text checkout.ts
+case 'back': return state.step > 1 ? { ...state, step: (state.step - 1) as State['step'] } : state
+case 'reset': return initial
+~~~
+
+نفس فكرة [[next]] بالعكس، و [[reset]] بيرجّع القيمة الأولى.
+
+### لو نسيت case
+
+شلنا سطر [[reset]] وشغّلنا [[tsc --strict]]:
+
+~~~text tsc
+checkoutB.ts(11,64): error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
+~~~
+
+يعني: فيه مسار (حدث [[reset]]) الدالة بتخلص فيه من غير [[return]]، والنوع المطلوب [[State]] مش بيقبل [[undefined]].
+
+---
+
+## ٥. جوه الـ component
+
+~~~text Checkout.tsx
+const [state, dispatch] = useReducer(checkoutReducer, initial)
+<button onClick={() => dispatch({ type: 'next' })}>Next</button>
+~~~
+
+- [[useReducer(reducer, initial)]]: بيرجّع زوج زي [[useState]]: الـ state الحالية، و [[dispatch]].
+- [[dispatch({ type: 'next' })]]: «ابعت الحدث ده». React بتنادي [[checkoutReducer(state, { type: 'next' })]] وتاخد اللي رجع كـ state جديدة.
+- [[dispatch]] مرجعها ثابت طول عمر الـ component، زي [[setState]].
+
+## ٦. اللي حصل
+
+عملنا الـ component اللي في الـ solCode (عنوان [[Step N]] وخانة City و Back و Next) و [[console.log]] في كل render:
+
+~~~text الناتج (Chrome)
+Next empty             Step 1
+Next with city         Step 2
+Next again             Step 3
+Next at 3              Step 3
+Back                   Step 2
+~~~
+
+- Next والخانة فاضية: فضلنا في ١. القاعدة اشتغلت من غير ما الزرار يعرف عنها حاجة.
+- Next في الخطوة ٣: فضلنا في ٣ ([[step < 3]] بـ [[false]]).
+
+### [[return state]] بيوفّر إيه بالظبط؟
+
+حطينا ابن [[<Child />]] بيطبع، ودوسنا Next مرتين والخانة فاضية، و Back في الخطوة ١:
+
+~~~text الـ Console
+[log] render step 1 ""
+[log] child render
+>> Next (empty)
+[log] render step 1 ""
+>> Next (empty)
+[log] render step 1 ""
+>> Back at 1
+[log] render step 1 ""
+~~~
+
+React نادت الـ component نفسه عشان تشغّل الـ reducer وتشوف النتيجة، ولما لقتها هي هي بـ [[Object.is]] **وقفت**: الابن مترسمش، والشاشة متحدثتش. لو كنا رجّعنا [[{ ...state }]] بدل [[state]]، الابن كان هيترسم كل مرة على الفاضي.
+
+## ٧. الاختبار من غير React
+
+~~~text checkout.test.ts
+it('does not move without a city', () => {
+  expect(checkoutReducer(initial, { type: 'next' })).toBe(initial)
+  const s1 = checkoutReducer(initial, { type: 'setShipping', city: 'Cairo' })
+  expect(checkoutReducer(s1, { type: 'next' }).step).toBe(2)
+  expect(initial.shipping.city).toBe('')
 })
-function Header({ name, count }: { name: string; count: number }) {
-  const { t, i18n } = useTranslation()
-  return <header>{t('greeting', { name })} · {t('items', { count })} <button onClick={() => i18n.changeLanguage(i18n.language === 'ar' ? 'en' : 'ar')}>EN/AR</button></header>
-}`,
-          try: R`[[npm i i18next react-i18next]]، وحط الـ init في [[src/i18n.ts]] واعمله import في [[main.tsx]]. جرّب count بـ 0 و 1 و 2 و 3 و 11 بالعربي وشوف الشكل بيتغير. (النتيجة: مفيش حاجة، وحاجة واحدة، وحاجتين، و 3 حاجات، و 11 حاجة.)`,
-          flag: "script",
-          deep: {
-            why: "لو النصوص مكتوبة جوه الـ components، إضافة لغة معناها تعدّل كل ملف. ولو عملت [[lang === 'ar' ? ... : ...]] في كل حتة، الكود بيتملى شروط والجمع بيطلع غلط. ملفات ترجمة منفصلة معناها المترجم يشتغل من غير ما يلمس الكود.",
-            how: R`i18next هو المحرك (مش مربوط بـ React)، و react-i18next بيربطه بـ React عن طريق [[initReactI18next]]. الـ init بيتعمل مرة واحدة في ملف لوحده ويتعمله import في [[main.tsx]] قبل App.
-
-[[useTranslation]] بيشترك في event [[languageChanged]]، فلما تنادي changeLanguage كل component بيستخدمه بيعيد الرسم. و [[t('key')]] بيدوّر في اللغة الحالية، ولو المفتاح مش موجود يروح لـ fallbackLng، ولو مش موجود خالص يرجّع المفتاح نفسه كنص (عشان تلاحظه).
-
-الجمع مبني على [[Intl.PluralRules]] بتاع المتصفح: للإنجليزي one و other، وللعربي zero و one و two و few (3 لـ 10) و many (11 لـ 99) و other. انت بتكتب [[t('items', { count })]] وهو بيختار اللاحقة.
-
-[[escapeValue: false]] لأن React أصلًا بتعمل escape لأي نص، فمن غيرها هتشوف [[&amp;]] بدل [[&]].
-
-في مشروع أكبر، الترجمات في [[public/locales/ar/common.json]] وبتتحمّل بـ i18next-http-backend وقت الحاجة، ومقسّمة namespaces (common و checkout و dashboard). والتحميل ده async، و react-i18next افتراضيًا بيستخدم Suspense، فلازم [[<Suspense>]] فوق. و i18next-browser-languagedetector بيختار اللغة من cookie أو localStorage أو المتصفح.
-
-ولو الجملة فيها link أو bold في النص، [[<Trans>]] بيسمحلك تحط JSX جوه الترجمة. والأرقام والتواريخ بـ [[Intl.NumberFormat]] و [[Intl.DateTimeFormat]] حسب اللغة.`,
-            when: "أي تطبيق هيبقى فيه أكتر من لغة، حتى لو «بعدين». نقل النصوص من الكود بعد ما يكبر أصعب بكتير.",
-            mistakes: R`تبني الجملة من حتت [[t('hello') + ' ' + name]]: ترتيب الكلام في العربي مختلف، استخدم [[{{name}}]]. و [[count + ' items']] بإيدك بدل الجمع. و http backend من غير Suspense فالتطبيق يقع أو يفضل فاضي. وفي مشروع حقيقي كان [[preload]] للغتين وكل الـ ١١ namespace من أول تحميل: ٢٢ ملف JSON قبل ما الصفحة تظهر، وده عكس فكرة التحميل وقت الحاجة.`
-          },
-          teach: R`## الفكرة: النصوص في قاموس، والـ component بيطلبها بالمفتاح
-
-المثال جزئين: إعداد بيتعمل مرة واحدة ([[init]])، و component اسمه [[Header]] بيطلب النصوص بالمفتاح بدل ما يكتبها. اتشغّل في Vite + React 19.3 مع i18next 26.4 و react-i18next 17.0 في Chrome headless (الـ init في [[src/i18n.ts]] والـ component في ملف تاني، زي ما الـ try بيقول)، ورسمنا [[Header]] ست مرات بـ [[count]] من 0 لـ 100.
-
----
-
-## ١. الـ imports
-
-~~~text i18n.ts
-import i18n from 'i18next'
-import { initReactI18next, useTranslation } from 'react-i18next'
 ~~~
 
-- [[i18next]]: المحرك نفسه. مش عارف حاجة عن React، بيشيل الترجمات ويرجّع النص المطلوب. و [[i18n]] (اختصار internationalization: حرف i، و 18 حرف، وحرف n) هو الـ instance الجاهز اللي المكتبة بتصدّره كـ default.
-- [[react-i18next]]: الربط مع React. [[initReactI18next]] plugin، و [[useTranslation]] الـ hook اللي الـ components بتستخدمه.
+- [[it(name, fn)]]: اختبار واحد، و [[expect(x).toBe(y)]]: بيتأكد إن [[x]] هو [[y]] بـ [[Object.is]]، يعني **نفس الـ object** مش بس نفس المحتوى.
+- السطر الأخير بيتأكد إن [[initial]] نفسه متعدلش (الـ reducer مبيغيرش في المكان).
 
-## ٢. [[i18n.use(initReactI18next).init({...})]]
-
-بتتقري من الشمال لليمين: [[use]] بيسجّل الـ plugin ويرجّع نفس الـ [[i18n]]، فتقدر تكمّل عليه بـ [[.init(...)]] في نفس السطر (ده اسمه chaining). والـ plugin هو اللي بيخلي [[useTranslation]] يلاقي الـ instance ده من غير ما تبعته لكل component.
-
-جوه الـ object:
-
-| الخانة | معناها |
-|---|---|
-| [[lng: 'ar']] | اللغة اللي التطبيق يبدأ بيها |
-| [[fallbackLng: 'en']] | لو مفتاح مش موجود في العربي، دوّر عليه في الإنجليزي |
-| [[interpolation: { escapeValue: false }]] | متحوّلش [[&]] لـ [[&amp;]]، React بتعمل كده لوحدها |
-| [[resources]] | الترجمات نفسها |
-
-### ليه [[escapeValue: false]]؟
-
-جربنا في Node من غيرها: نص فيه [[{{x}}]] وبعتنا [[x: 'B & C']]:
-
-~~~text الناتج (Node، escapeValue سايبينها الافتراضي)
-A & B &amp; C
+~~~text npx vitest run
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
 ~~~
-
-i18next حوّل الـ [[&]] اللي جاية من المتغير لـ [[&amp;]] عشان يحمي HTML. بس React كمان بتحمي أي نص بتعرضه، فلو سبتها المستخدم هيشوف [[&amp;]] حرفيًا على الشاشة.
-
-### شكل [[resources]]
-
-~~~text resources
-en:  { translation: { greeting: ..., items_one: ..., items_other: ... } }
-ar:  { translation: { greeting: ..., items_zero: ..., ..., items_other: ... } }
-~~~
-
-ثلاث طبقات: اللغة ([[en]] و [[ar]])، وبعدين الـ namespace (هنا [[translation]]، وده الاسم الافتراضي اللي i18next بيدوّر فيه)، وبعدين المفاتيح. في مشروع حقيقي كل لغة في ملف JSON لوحدها، بس الشكل هو هو.
-
----
-
-## ٣. المتغيرات: [[{{name}}]]
-
-~~~text resources
-greeting: 'Hello {{name}}'
-greeting: 'أهلًا {{name}}'
-~~~
-
-القوسين المزدوجين معناهم «هنا هيتحط متغير اسمه name». الجملة كلها في ملف الترجمة، فالمترجم يقدر يحط الاسم في أي مكان يناسب اللغة، مش لازم في الآخر.
-
-## ٤. الجمع: [[items_one]] و [[items_other]]
-
-انت مش بتكتب [[t('items_one')]]. انت بتكتب [[t('items', { count })]]، و i18next بيسأل المتصفح «الرقم ده في اللغة دي يبقى أنهي فئة؟» عن طريق [[Intl.PluralRules]] (الـ Intl ده جزء من JavaScript نفسها لأي حاجة ليها علاقة باللغات)، وبعدين يضيف اسم الفئة للمفتاح.
-
-سألنا [[Intl.PluralRules]] في Node 24 مباشرة:
-
-~~~text الناتج
-ar:  0:zero  1:one  2:two  3:few  10:few  11:many  99:many  100:other  102:other
-en:  0:other  1:one  2:other
-فئات العربي: [ 'zero', 'one', 'two', 'few', 'many', 'other' ]
-~~~
-
-يعني الإنجليزي ليه فئتين بس (one للواحد، و other لأي حاجة تانية حتى الصفر)، والعربي ست فئات. عشان كده الإنجليزي فيه مفتاحين والعربي فيه ستة. لاحظ إن 100 و 102 «other» مش «many»: الـ many من 11 لـ 99 بس.
-
-و [[{{count}}]] جوه النص هو نفس الـ count اللي بعته، فـ [[items_few]] بيطلع «3 حاجات».
-
----
-
-## ٥. الـ component
-
-~~~text Header
-function Header({ name, count }: { name: string; count: number }) {
-~~~
-
-بياخد props اتنين. الجزء بعد [[:]] هو الـ type بتاع TypeScript: [[name]] نص و [[count]] رقم.
-
-~~~text Header
-const { t, i18n } = useTranslation()
-~~~
-
-[[useTranslation()]] بيرجّع object، وبنفكّه (destructuring) لاتنين:
-
-- [[t]] (اختصار translate): الدالة اللي بتحوّل المفتاح لنص.
-- [[i18n]]: نفس الـ instance بتاع الإعداد، عشان نقرا اللغة الحالية ونغيّرها.
-
-والأهم: الـ hook بيشترك في تغيير اللغة، فلما اللغة تتغير الـ component ده بيعيد الرسم لوحده.
-
-~~~text Header
-{t('greeting', { name })} · {t('items', { count })}
-~~~
-
-[[{ name }]] اختصار [[{ name: name }]]. الـ object التاني في [[t]] فيه قيم المتغيرات، و [[count]] بالذات ليه معنى خاص: هو اللي بيختار شكل الجمع.
-
-~~~text Header
-<button onClick={() => i18n.changeLanguage(i18n.language === 'ar' ? 'en' : 'ar')}>EN/AR</button>
-~~~
-
-- [[i18n.language]]: اللغة الحالية.
-- [[شرط ? أ : ب]]: لو الشرط صح خد أ، غير كده ب. يعني لو عربي روح إنجليزي والعكس.
-- [[changeLanguage]]: بيغيّر اللغة ويبعت event، وكل component بيستخدم [[useTranslation]] بيعيد الرسم.
-
----
-
-## ٦. اللي ظهر في المتصفح
-
-~~~text الشاشة (Chrome headless، count = 0 و 1 و 2 و 3 و 11 و 100)
-أهلًا Sara · مفيش حاجة EN/AR
-أهلًا Sara · حاجة واحدة EN/AR
-أهلًا Sara · حاجتين EN/AR
-أهلًا Sara · 3 حاجات EN/AR
-أهلًا Sara · 11 حاجة EN/AR
-أهلًا Sara · 100 حاجة EN/AR
-~~~
-
-وبعد ما دوسنا EN/AR في واحد منهم بس:
-
-~~~text الشاشة بعد الضغط
-Hello Sara · 0 items EN/AR
-Hello Sara · 1 item EN/AR
-Hello Sara · 2 items EN/AR
-Hello Sara · 3 items EN/AR
-Hello Sara · 11 items EN/AR
-Hello Sara · 100 items EN/AR
-~~~
-
-الست اتغيروا مع بعض، لأن اللغة واحدة لكل التطبيق مش لكل component. والصفر في الإنجليزي «0 items» لأن فئته other.
-
-### المفتاح الناقص
-
-~~~text الناتج (Node: bye موجودة في en بس، و nope مش موجودة خالص)
-t('bye')   →  Bye
-t('nope')  →  nope
-~~~
-
-[[bye]] مش في العربي، فـ [[fallbackLng]] جابها من الإنجليزي. و [[nope]] مش في أي لغة، فرجع المفتاح نفسه كنص: لو شفت اسم مفتاح على الشاشة، يبقى الترجمة ناقصة.
-
----
-
-## ٧. الـ solCode: [[main.tsx]]
-
-~~~text main.tsx
-import './i18n'
-~~~
-
-import من غير أسماء: معناه «شغّل الملف ده وبس». الملف بيعمل [[init]]، فلازم يتشغّل قبل أول component. لو نسيته، [[t('items')]] هيرجّع [[items]].
-
-~~~text main.tsx
-createRoot(document.getElementById('root')!).render(<App />)
-~~~
-
-[[!]] بعد [[getElementById(...)]] بتقول لـ TypeScript «متأكد إن العنصر موجود، مش null».
 
 ---
 
 ## الخلاصة
 
-| الحاجة | الطريقة |
+| الحتة | دورها |
 |---|---|
-| إعداد مرة واحدة | [[i18n.use(initReactI18next).init({...})]] في ملف لوحده، import في main |
-| نص في component | [[const { t } = useTranslation()]] و [[t('key')]] |
-| متغير جوه النص | [[{{name}}]] في الترجمة و [[t('key', { name })]] |
-| جمع | مفاتيح بـ [[_one]] و [[_other]] (والعربي ٦)، و [[t('key', { count })]] |
-| تغيير اللغة | [[i18n.changeLanguage('en')]] |
+| [[type Action = ... | ...]] | كل الأحداث الممكنة، و [[type]] بيميز بينهم |
+| [[reducer(state, action)]] | دالة pure: state قديمة + حدث = state جديدة |
+| [[return state]] | «مفيش تغيير»: React متحدّثش الشاشة ولا ترسم الأولاد |
+| [[{ ...state, x }]] | نسخة جديدة فيها تغيير |
+| [[dispatch(action)]] | الـ handler بيقول إيه اللي حصل وبس |
 
-> متبنيش الجملة من حتت بـ [[+]]، ومتكتبش الجمع بإيدك. خلّي الجملة كلها في الترجمة.`,
+الـ reducer دالة عادية: تختبرها لوحدها، ومفيهاش fetch ولا [[Math.random()]] ولا تعديل في المكان.`,
           lines: [
-            R`بيجيب المكتبة الأساسية [[i18next]]: هي اللي شايلة الترجمات واللغة الحالية وبتعرف تختار شكل الجمع المناسب للرقم. هي نفسها مش تبع React، فنفس الإعداد ينفع في Node أو أي framework.`,
-            R`[[initReactI18next]] هو الـ plugin اللي بيوصّل الـ instance بتاع i18next بـ React، فأي component يلاقيه من غير ما تبعته props. و [[useTranslation]] هو الـ hook اللي الـ component بيستخدمه عشان ياخد دالة الترجمة [[t]].`,
-            R`[[use]] بيسجّل الـ plugin، و [[init]] بيشغّل المحرك بالإعدادات اللي في الـ object. الكود ده بيتكتب مرة واحدة في ملف لوحده (زي [[i18n.ts]]) وتعمله import في [[main.tsx]] قبل ما ترسم التطبيق، عشان أول render يلاقي الترجمة جاهزة.`,
-            R`اللغة اللي التطبيق يبدأ بيها. في مشروع حقيقي غالبًا بتيجي من اختيار المستخدم المحفوظ أو من لغة المتصفح بدل ما تبقى مكتوبة ثابتة.`,
-            R`لو مفتاح مش موجود في ترجمة العربي، i18next بيدوّر عليه في الإنجليزي بدل ما يعرض اسم المفتاح نفسه (زي [[greeting]]) للمستخدم. ده بيحميك لما تضيف نص جديد وتنسى تترجمه: يظهر إنجليزي بدل كلمة غريبة.`,
-            R`i18next افتراضيًا بيعمل escape للمتغيرات (يحوّل [[<]] لـ [[&lt;]]). React أصلًا بتعمل escape لأي نص في JSX، فلو سبتها شغالة اسم فيه [[<]] هيظهر على الشاشة [[&lt;]] حرفيًا. قفلها آمن هنا بس عشان النتيجة رايحة لـ JSX مش لـ [[innerHTML]].`,
-            R`الترجمات نفسها، مقسومة بكود اللغة وجوه كل لغة namespace اسمه [[translation]] (الافتراضي). مكتوبة هنا جوه الكود عشان المثال يبقى ملف واحد؛ في مشروع حقيقي بتبقى ملف JSON لكل لغة، وممكن تتحمّل من السيرفر بـ backend plugin.`,
-            R`ترجمة الإنجليزي: [[{{name}}]] مكان فاضي بيتملي بالقيمة وقت النداء. والجمع ليه مفتاحين بس: [[items_one]] للرقم 1، و [[items_other]] لأي رقم تاني حتى الصفر. i18next بيختار اللاحقة ([[_one]] ولا [[_other]]) لوحده من قواعد [[Intl.PluralRules]] للغة.`,
-            R`ترجمة العربي ليها ستة أشكال جمع: [[_zero]] للصفر، و [[_one]] للواحد، و [[_two]] للاتنين، و [[_few]] من 3 لـ 10، و [[_many]] من 11 لـ 99، و [[_other]] لـ 100 وما بعدها. لو نسيت شكل منهم، الرقم ده هيروح للـ [[fallbackLng]] ويطلع «3 items» بالإنجليزي وسط صفحة عربي.`,
-            R`قفلة [[resources]].`,
-            R`قفلة الـ object وقفلة نداء [[init]].`,
-            R`component عادي بياخد [[name]] و [[count]] كـ props. النص اللي هيظهر بيتبني من الترجمة مش من كلام مكتوب في الـ JSX، فنفس الـ component يشتغل بأي لغة من غير تعديل.`,
-            R`[[t]] هي دالة الترجمة: تديها المفتاح ترجعلك النص باللغة الحالية. و [[i18n]] هو الـ instance نفسه، بتستخدمه عشان تغيّر اللغة أو تقرا [[i18n.language]]. الـ hook ده مشترك في حدث تغيير اللغة، فأي component بيستخدمه بيعيد الرسم لوحده أول ما اللغة تتغير.`,
-            R`[[t('greeting', { name })]] بيحط الاسم مكان [[{{name}}]]، و [[t('items', { count })]] بيختار شكل الجمع حسب الرقم (لازم اسم الخاصية يبقى [[count]] بالظبط، غيره i18next مش هيعرف إنه جمع). والزرار بينادي [[changeLanguage]] جوه arrow function، فبيتنفذ وقت الضغط مش وقت الرسم، وكل component بيستخدم [[useTranslation]] بيعيد الرسم باللغة الجديدة.`,
-            R`قفلة [[Header]].`,
+            R`شكل الـ state كلها في object واحد: [[step]] الخطوة الحالية ([[1 | 2 | 3]] بس، فـ 4 مش مسموحة)، و [[shipping]] فيه المدينة، و [[payment]] طريقة الدفع أو [[null]] لو لسه مختارش. لما الخانات دي بتتغير مع بعض بقواعد، مكانها reducer مش [[useState]] منفصلة.`,
+            R`[[Action]] هو كل الأحداث اللي ممكن تحصل في الـ wizard. ده discriminated union: كل نوع بيتعرف بخانة [[type]]، و TypeScript لما تكتب [[case 'setShipping']] بيعرف إن [[action.city]] موجودة.`,
+            R`حدث «المستخدم كتب المدينة»، ومعاه المدينة نفسها في [[city]]. الحدث بيوصف **اللي حصل** بس، والـ reducer هو اللي يقرر الـ state تبقى إيه.`,
+            R`حدث «اختار طريقة دفع»، والـ [[method]] نوعها [[cash]] أو [[card]] بس، فلو حد بعت [[method: 'paypal']] الـ TypeScript هيرفض.`,
+            R`حدث «داس التالي» من غير أي بيانات زيادة. مش بنبعت رقم الخطوة الجديدة، لأن الـ reducer هو اللي يعرف إذا كان ينفع نتقدم ولا لأ.`,
+            R`حدث «داس رجوع»، وبرضه من غير بيانات: الـ reducer بيقرر ينقص الخطوة ولا لأ لو احنا في الأولى.`,
+            R`حدث «صفّر كل حاجة»، زي بعد ما الطلب يتبعت أو المستخدم يلغي.`,
+            R`القيمة الأولى للـ state، و [[export]] عشان [[useReducer(checkoutReducer, initial)]] تستخدمها، وكمان عشان [[reset]] يرجع لها. حطيناها برا أي component فهي object واحد ثابت.`,
+            R`الـ reducer: دالة عادية (pure) بتاخد الـ state الحالية والحدث وترجّع الـ state الجديدة. React بتناديها لما تعمل [[dispatch(action)]]. ولأنها مش جوه component، تقدر تختبرها لوحدها من غير ما ترسم أي حاجة.`,
+            R`بنختار حسب [[action.type]]. وبعد كل [[case]]، TypeScript بيضيّق نوع [[action]] للنوع ده بس.`,
+            R`بنرجّع object **جديد**: [[...state]] بينسخ كل الخانات القديمة، وبعدين [[shipping]] جديد بالمدينة الجديدة. لو كنت عدّلت [[state.shipping.city]] مباشرة ورجّعت نفس الـ object، React هيشوف نفس المرجع ومش هيرسم.`,
+            R`نفس الفكرة: نسخة جديدة فيها طريقة الدفع اللي جت في الحدث، وباقي الخانات زي ما هي.`,
+            R`حدث «التالي»: هنا القواعد اللي بتقرر نتقدم ولا لأ، في مكان واحد بدل ما تبقى متفرقة في الزراير.`,
+            R`القاعدة في مكان واحد: لو احنا في الخطوة الأولى ومفيش مدينة، بنرجّع **نفس** الـ state. React بتلاحظ إن المرجع زي ما هو فمبتحدّثش الشاشة ولا بترسم الأولاد (ممكن تنادي الـ component نفسه مرة قبل ما تقرر ده، بس من غير أي تغيير ظاهر).`,
+            R`لو لسه مش في آخر خطوة، نسخة جديدة فيها الخطوة + 1. و [[as State['step']]] بتطمّن TypeScript إن الناتج لسه [[1 | 2 | 3]]، لأنه مش بيعرف يحسبها لوحده. ولو في الخطوة 3 بنرجّع نفس الـ state.`,
+            R`رجوع بنفس المنطق: ننقص الخطوة لو أكبر من 1، وإلا نفس الـ state، فالزرار في الخطوة الأولى مبيعملش حاجة.`,
+            R`[[reset]] بيرجّع القيمة الأولى كلها مرة واحدة، بدل ما تنادي setter لكل خانة.`,
+            R`قفلة الـ [[switch]]. ومفيش [[default]] لأن الـ cases مغطية كل أنواع [[Action]]، و TypeScript هيشتكي لو ضفت نوع جديد ونسيت تتعامل معاه (لأن الدالة لازم ترجّع [[State]]).`,
+            R`قفلة [[checkoutReducer]].`,
           ],
-          sol: R`بالعربي: [[0]] «مفيش حاجة»، [[1]] «حاجة واحدة»، [[2]] «حاجتين»، [[3]] «3 حاجات»، [[11]] «11 حاجة»، ولو جربت [[100]] «100 حاجة». i18next بيسأل [[Intl.PluralRules('ar')]] عن الفئة (zero و one و two و few من 3 لـ 10، و many من 11 لـ 99، و other للباقي) وبيضيف الـ suffix للـ key. ودوسة EN/AR بتقلب لـ «Hello Sara · 3 items».
+          sol: R`لما الخانة فاضية و Next، الرقم يفضل [[Step 1]]، والـ reducer رجّع نفس الـ object، فالاختبار بـ [[toBe(s0)]] يعدّي. بعد ما تكتب مدينة و Next يبقى [[Step 2]]، و Back يرجّع 1.
 
-لو شفت كلمة [[items]] نفسها على الشاشة، يبقى الـ init متعملوش import في [[main.tsx]]، أو مبعتش [[count]] أصلًا. ولو شفت «3 حاجة»، يبقى [[items_few]] ناقصة ووقع على other.`,
-          solCode: R`// src/main.tsx
-import './i18n'
-import { createRoot } from 'react-dom/client'
-import App from './App'
+الاختبار ميحتاجش render ولا jsdom: الـ reducer دالة عادية. لو كتبت [[toEqual]] بدل [[toBe]] الاختبار هيعدّي حتى لو رجّعت نسخة جديدة، فمش هيكشف الـ render الزيادة. والنتيجة الغلط الشائعة: الخانة بتتكتب بس الخطوة مبتتغيرش، ودي غالبًا لأنك عدّلت [[state.step]] في المكان.`,
+          solCode: R`import { useReducer } from 'react'
+import { it, expect } from 'vitest'
+import { checkoutReducer, initial } from './checkout'
 
-createRoot(document.getElementById('root')!).render(<App />)`
-        },
-        {
-          cmd: "RTL",
-          title: "اقلب اتجاه الصفحة مع العربي",
-          desc: R`لما اللغة تبقى عربي لازم [[<html dir="rtl" lang="ar">]]، والمتصفح بعدها بيقلب ترتيب النص والـ flex والـ grid لوحده. والاتجاه دايمًا محسوب من اللغة، مش state لوحده: [[i18n.dir()]] بيرجّع [[rtl]] أو [[ltr]].
-
-والـ CSS اكتبه بالخصائص المنطقية: [[margin-inline-start]] بدل [[margin-left]]، وفي Tailwind [[ms-4]] و [[pe-2]] و [[text-start]] بدل [[ml-4]] و [[pr-2]] و [[text-left]]. كده نفس الكلاس يشتغل صح في الاتجاهين.`,
-          example: R`import { useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
-
-export function useDocumentDirection() {
-  const { i18n } = useTranslation()
-  const dir = i18n.dir(i18n.language)
-  useEffect(() => {
-    document.documentElement.lang = i18n.language
-    document.documentElement.dir = dir
-  }, [i18n.language, dir])
-  return dir
-}
-function PriceRow({ label, price }: { label: string; price: string }) {
-  return <div className="flex justify-between gap-2 ps-4 text-start"><span>{label}</span><bdi dir="ltr">{price}</bdi></div>
-}`,
-          try: R`نادي الـ hook في App، واقلب اللغة، وشوف الـ flex بيتقلب لوحده. بعدين حط رقم تليفون [[+20 100 000 0000]] جوه جملة عربي من غير [[<bdi>]] وشوف العلامة بتروح فين.`,
-          flag: "script",
-          deep: {
-            why: "العربي مش ترجمة نصوص بس: الصفحة كلها بتتقلب. لو كاتب [[margin-left]] و [[left: 0]] و [[text-align: left]] في كل حتة، هتقضي أيام تكتب overrides لـ [[[dir=rtl]]]، وكل component جديد هيتنسي.",
-            how: R`[[dir]] على [[<html>]] بيحدد الاتجاه الأساسي للصفحة. الـ flex بـ [[row]] بيمشي مع اتجاه السطر، فبيتقلب لوحده، ونفس الكلام للـ grid وترتيب الأعمدة في الجداول.
-
-الخصائص المنطقية بتقول «البداية» و «النهاية» بدل «شمال» و «يمين»: [[margin-inline-start]] بتبقى شمال في الإنجليزي ويمين في العربي. و Tailwind v4 عنده [[ms-*]] و [[me-*]] و [[ps-*]] و [[pe-*]] و [[start-*]] و [[end-*]] و [[text-start]]، و variant [[rtl:]] للحاجات اللي لازم تتقلب يدوي زي أيقونة سهم ([[rtl:rotate-180]]). تفاصيل CSS في تاب HTML و CSS.
-
-الأرقام والإيميلات والأكواد جوه نص عربي ممكن تتلخبط بسبب خوارزمية الاتجاه (bidi): [[+20]] ممكن تطلع [[20+]]. [[<bdi>]] أو [[dir="ltr"]] على العنصر بيعزل اتجاهه.
-
-الـ effect هنا مبرر، لأن [[<html>]] برا شجرة React. والاتجاه محسوب من اللغة في كل render، فمستحيل يختلفوا. و [[lang]] مهم لقارئ الشاشة والخطوط والـ hyphenation.
-
-ومكتبات كتير محتاجة تعرف: carousels ليها prop اسمه [[rtl]]، و charts (recharts) ممكن تحتاج [[reversed]] على المحور. وفي Next.js حط [[dir]] و [[lang]] على [[<html>]] في الـ root layout من السيرفر، فمفيش وميض.`,
-            when: "أي تطبيق فيه عربي. وحتى لو التطبيق عربي بس، اكتب logical properties من الأول.",
-            mistakes: R`[[ml-4]] و [[left-0]] في كل حتة وبعدين patches. ونسيان [[lang]]. وأيقونات أسهم متتقلبش. وفي مشروع حقيقي كان فيه hook بيخزّن isRTL في state، و [[forceUpdate]]، و [[setTimeout]] بـ 50ms عشان «كل الـ components تعيد الرسم»، وكمان component تاني بيعمل نفس الشغل بـ [[requestAnimationFrame]]: كل ده بدل قيمة محسوبة من اللغة و effect واحد.`
-          },
-          teach: R`## الفكرة: الاتجاه بيتحسب من اللغة، وبيتكتب على [[<html>]]
-
-المثال حاجتين: hook اسمه [[useDocumentDirection]] بيحط [[lang]] و [[dir]] على [[<html>]] كل ما اللغة تتغير، و component اسمه [[PriceRow]] مكتوب بكلاسات Tailwind «منطقية» بتشتغل في الاتجاهين من غير أي شرط. اتشغّل في Vite + React 19.3 + react-i18next 17 + Tailwind 4.3 في Chrome headless، بنفس إعداد i18n بتاع الدرس اللي فات (بيبدأ بالعربي)، وجوه div عرضه 400px.
-
----
-
-## ١. الـ imports
-
-~~~text useDocumentDirection.tsx
-import { useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
-~~~
-
-[[useEffect]] عشان هنعدّل حاجة برا React ([[<html>]] نفسه)، و [[useTranslation]] عشان نعرف اللغة، والأهم إن الـ component يعيد الرسم لما تتغير.
-
-## ٢. الـ hook
-
-~~~text useDocumentDirection.tsx
-export function useDocumentDirection() {
-  const { i18n } = useTranslation()
-  const dir = i18n.dir(i18n.language)
-~~~
-
-- [[export]]: عشان ملفات تانية تقدر تعمله import. واسمه بيبدأ بـ [[use]] لأنه بينادي hooks جواه، وده شرط React.
-- [[i18n.dir(lang)]]: دالة جاهزة في i18next بتعرف اللغات اللي بتتكتب من اليمين (العربي والعبري والفارسي وغيرهم) وبترجّع [[rtl]] أو [[ltr]]. جربناها في Node:
-
-~~~text الناتج (i18next 26 في Node)
-dir('ar') = rtl    dir('ar-EG') = rtl    dir('he') = rtl    dir('en') = ltr
-~~~
-
-[[rtl]] = right to left، و [[ltr]] = left to right. ولاحظ إن [[dir]] متغير عادي محسوب في كل render، مش [[useState]]. لو عملته state هيبقى عندك حاجتين لازم يفضلوا متطابقين (اللغة والاتجاه)، وده باب للـ bugs.
-
-## ٣. الـ effect
-
-~~~text useDocumentDirection.tsx
-  useEffect(() => {
-    document.documentElement.lang = i18n.language
-    document.documentElement.dir = dir
-  }, [i18n.language, dir])
-  return dir
-}
-~~~
-
-- [[document.documentElement]] هو عنصر [[<html>]] نفسه. React بترسم جوه [[<div id="root">]] بس، فمعندهاش طريقة تحط attribute على [[<html>]] من JSX. عشان كده effect: ده بالظبط استخدامه، مزامنة حاجة برا React.
-- [[lang]] لقارئ الشاشة (عشان ينطق بالعربي) والخطوط. و [[dir]] هو اللي بيقلب الصفحة.
-- [[[i18n.language, dir]]]: الـ dependencies. الـ effect بيتعاد لما واحدة منهم تتغير بس، مش كل render.
-- [[return dir]]: لو component محتاج يعرف الاتجاه (زي carousel عنده prop اسمه rtl).
-
----
-
-## ٤. [[PriceRow]]: الكلاسات
-
-~~~text PriceRow
-<div className="flex justify-between gap-2 ps-4 text-start">
-~~~
-
-| الكلاس | الـ CSS | في الاتجاهين |
-|---|---|---|
-| [[flex]] | [[display: flex]] | العناصر جنب بعض، وبتمشي مع اتجاه السطر |
-| [[justify-between]] | [[justify-content: space-between]] | الأول في البداية والتاني في النهاية |
-| [[gap-2]] | [[gap: 0.5rem]] | مسافة 8px بينهم |
-| [[ps-4]] | [[padding-inline-start: 1rem]] | padding في «البداية»: شمال في الإنجليزي ويمين في العربي |
-| [[text-start]] | [[text-align: start]] | محاذاة للبداية |
-
-الـ s في [[ps]] = start. ولو كتبت [[pl-4]] (l = left) هتبقى شمال دايمًا حتى في العربي.
-
-## ٥. [[<bdi dir="ltr">]]
-
-~~~text PriceRow
-<span>{label}</span><bdi dir="ltr">{price}</bdi>
-~~~
-
-[[bdi]] = Bidirectional Isolate: عنصر بيقول للمتصفح «اللي جوايا اتجاهه لوحده، متخلطوش باللي حواليه». و [[dir="ltr"]] بيحدد إن اتجاهه شمال ليمين.
-
----
-
-## ٦. اللي حصل في المتصفح
-
-قسنا مكان الـ label والسعر من شمال الصف، والـ padding المحسوب:
-
-~~~text Chrome headless، الصف عرضه 400px
-عربي:     <html lang="ar" dir="rtl">   label عند 350px   السعر عند 0px     padding-right: 16px  padding-left: 0px
-إنجليزي:  <html lang="en" dir="ltr">   label عند 16px    السعر عند 342px   padding-left: 16px   padding-right: 0px
-~~~
-
-نفس الـ JSX ونفس الكلاسات، والـ flex اتقلب لوحده: الـ label بقى يمين في العربي، و [[ps-4]] بقت padding يمين. مفيش ولا [[if (rtl)]] في الكود.
-
-### الرقم من غير [[<bdi>]]
-
-حطينا نفس الرقم في جملتين عربي، وقرينا ترتيب الحروف على الشاشة من الشمال لليمين:
-
-~~~text ترتيب الرقم على الشاشة (من الشمال لليمين)
-من غير bdi:  0000 000 100 20+
-بـ bdi:       +20 100 000 0000
-~~~
-
-ليه؟ المتصفح بيرتّب النص بخوارزمية اسمها bidi (Unicode Bidirectional Algorithm). كل رقم لوحده بيتكتب شمال ليمين، بس المسافات و [[+]] حروف «محايدة» بتاخد اتجاه اللي حواليها، واللي حواليها عربي. فالمجموعات نفسها اترتبت من اليمين للشمال، والـ [[+]] راحت ناحية اليمين. [[<bdi dir="ltr">]] بيعزل الرقم كله كحتة واحدة شمال ليمين.
-
----
-
-## الخلاصة
-
-| عايز | اكتب |
-|---|---|
-| الاتجاه | [[i18n.dir(i18n.language)]] محسوب، مش state |
-| تطبيقه على الصفحة | effect بيكتب [[lang]] و [[dir]] على [[document.documentElement]] |
-| margin و padding | [[ms-*]] و [[me-*]] و [[ps-*]] و [[pe-*]] بدل [[ml]] و [[mr]] و [[pl]] و [[pr]] |
-| محاذاة | [[text-start]] و [[text-end]] |
-| رقم أو إيميل جوه عربي | [[<bdi dir="ltr">]] |
-
-> الـ flex والـ grid بيتقلبوا لوحدهم مع [[dir]]. اللي بيبوّظ العربي هو أي حاجة مكتوب فيها left أو right صريحة.`,
-          lines: [
-            R`[[useEffect]] هو المكان الصح عشان تعدّل حاجة برا شجرة React، زي عنصر [[<html>]] نفسه: React مش بترسمه، فمحدش هيغيّر الـ attributes بتاعته غيرك.`,
-            R`منه هناخد [[i18n]] عشان نعرف اللغة الحالية. والأهم إن الـ hook ده بيخلي الـ component اللي بيستخدمه يعيد الرسم لما اللغة تتغير، فالاتجاه يتحسب من جديد.`,
-            R`custom hook اسمه بيبدأ بـ [[use]] عشان قواعد الـ hooks تنطبق عليه وتقدر تنادي جواه hooks تانية. بتناديه مرة واحدة في أعلى التطبيق (زي [[App]])، فيفضل يزامن اتجاه الصفحة مع اللغة طول ما التطبيق مفتوح.`,
-            R`بناخد الـ instance بس من غير [[t]] لأننا مش بنترجم نص هنا. ولأن [[useTranslation]] مشترك في تغيير اللغة، الـ component اللي نادى الـ hook بيعيد الرسم مع [[changeLanguage]] والسطور اللي تحت بتتنفذ تاني باللغة الجديدة.`,
-            R`[[i18n.dir]] بترجّع [[rtl]] للغات اللي بتتكتب من اليمين زي العربي والعبري، و [[ltr]] لغيرها، وبتفهم كمان أكواد زي [[ar-EG]]. أحسن من إنك تكتب [[language === 'ar']] بإيدك وتنسى لغة تانية.`,
-            R`بنعدّل الـ DOM جوه effect مش في جسم الـ component، لأن جسم الـ component المفروض يحسب ويرجّع JSX بس. الـ effect بيتنفذ بعد ما React تحط التغييرات في الصفحة، وده المكان المسموح فيه side effects.`,
-            R`بيحط [[lang]] على عنصر [[<html>]]. قارئ الشاشة بيستخدمه عشان ينطق بالنطق العربي الصح، والمتصفح بيستخدمه في اختيار الخط وتقسيم الكلام، ومحركات البحث بتعرف لغة الصفحة منه.`,
-            R`[[dir="rtl"]] على [[<html>]] بيقلب اتجاه الصفحة كلها مرة واحدة: النص بيبدأ من اليمين، والـ flex بيرتب من اليمين، والخصائص المنطقية زي [[padding-inline-start]] بتتقلب لوحدها. من غيره هتحتاج تعكس كل عنصر بإيدك.`,
-            R`الـ dependency array: الـ effect بيتعاد بس لما اللغة أو الاتجاه يتغيروا، مش مع كل render. لو شلت الـ array خالص هيتنفذ بعد كل render على الفاضي، ولو خليتها فاضية هيتنفذ مرة واحدة بس وتغيير اللغة بعد كده مش هيقلب الصفحة.`,
-            R`بنرجّع الاتجاه عشان لو component محتاجه في حساباته (يقلب أيقونة سهم مثلًا، أو يبعته لمكتبة charts) ياخده من هنا من غير ما يحسبه تاني.`,
-            R`قفلة الـ hook [[useDocumentDirection]].`,
-            R`component صغير لصف فيه عنوان على ناحية وسعر على الناحية التانية، بياخد الاتنين كـ props نصوص.`,
-            R`كلاسات Tailwind: [[ps-4]] يعني padding-inline-start (يمين في RTL وشمال في LTR)، و [[text-start]] يعني محاذاة لبداية السطر، فالاتنين بيتقلبوا لوحدهم مع [[dir]] بعكس [[pl-4]] و [[text-left]] الثابتين. و [[<bdi dir="ltr">]] بيعزل السعر عن اتجاه الكلام اللي حواليه، عشان رقم زي [[EGP 1,250.00]] أو علامة سالب ميتلخبطش ترتيبها وسط جملة عربي.`,
-            R`قفلة [[PriceRow]].`,
-          ],
-          sol: R`بعد ما تقلب لعربي، في Elements هتلاقي [[<html lang="ar" dir="rtl">]]، والـ flex اتقلب لوحده: الـ label بقى يمين والسعر شمال، و [[ps-4]] بقت padding من اليمين. ولما ترجع إنجليزي كل حاجة ترجع.
-
-الرقم من غير [[<bdi>]] في جملة عربي هيتعرض كده: [[0000 000 100 20+]]. العلامة بتروح لآخر الرقم من ناحية اليمين وترتيب المجموعات بيتقلب، لأن الـ + والمسافات بياخدوا اتجاه الكلام العربي اللي حواليهم. [[<bdi dir="ltr">]] بيعزل الرقم فيتعرض [[+20 100 000 0000]] صح.`
-        },
-        {
-          cmd: "ErrorBoundary",
-          title: "خطأ في جزء ميوقّعش الصفحة كلها",
-          desc: R`لو component رمى error وهو بيترسم، React بتشيل الشجرة كلها وتسيب صفحة بيضا. الـ error boundary بيمسك الأخطاء دي في الجزء اللي تحته بس، ويعرض بديل (fallback) فيه زرار «حاول تاني».
-
-React لسه بتطلب class component للـ boundary، فالعادي تستخدم [[react-error-boundary]]: [[<ErrorBoundary FallbackComponent={...}>]]، و [[onError]] يبعت الخطأ لخدمة logging، و [[resetKeys]] يصفّر الـ boundary لما قيمة تتغير (زي الـ route).`,
-          example: R`import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
-
-function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
-  const message = error instanceof Error ? error.message : 'Unknown error'
-  return <div role="alert"><p>{message}</p><button onClick={resetErrorBoundary}>Try again</button></div>
-}
-export function Page() {
-  const { pathname } = useLocation()
+export function Checkout() {
+  const [state, dispatch] = useReducer(checkoutReducer, initial)
   return (
-    <ErrorBoundary FallbackComponent={ErrorFallback} onError={(err, info) => logError(err, info.componentStack)} resetKeys={[pathname]}>
-      <Dashboard />
-    </ErrorBoundary>
+    <>
+      <h2>Step {state.step}</h2>
+      <label>City <input value={state.shipping.city} onChange={e => dispatch({ type: 'setShipping', city: e.target.value })} /></label>
+      <button onClick={() => dispatch({ type: 'back' })}>Back</button>
+      <button onClick={() => dispatch({ type: 'next' })}>Next</button>
+    </>
   )
+}
+
+it('does not move without a city', () => {
+  expect(checkoutReducer(initial, { type: 'next' })).toBe(initial)
+  const s1 = checkoutReducer(initial, { type: 'setShipping', city: 'Cairo' })
+  expect(checkoutReducer(s1, { type: 'next' }).step).toBe(2)
+  expect(initial.shipping.city).toBe('')
+})`
+        },
+        {
+          cmd: "useContext",
+          title: "وصّل قيمة لأي component في الشجرة من غير props",
+          desc: R`الـ context بيخليك تحط قيمة فوق في الشجرة، وأي component تحت يقراها مباشرة من غير ما تعدّي على كل مستوى props. مناسب لحاجات قليلة التغيير كتير ناس محتاجاها: المستخدم الحالي، والثيم، واللغة.
+
+في React 19 بتكتب [[<AuthContext value={...}>]] مباشرة بدل [[.Provider]]. والعادة تلف القراية في custom hook بيرمي error لو اتنده برا الـ provider. ومش لكل حاجة: كل تغيير في القيمة بيعيد رسم كل اللي بيقروها.`,
+          example: R`type Auth = { user: User | null; logout: () => void }
+const AuthContext = createContext<Auth | null>(null)
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null)
+  const value = useMemo(() => ({ user, logout: () => setUser(null) }), [user])
+  return <AuthContext value={value}>{children}</AuthContext>
+}
+export function useAuth() {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>')
+  return ctx
 }`,
-          try: R`[[npm i react-error-boundary]]، واعمل component بيرمي error لو [[Math.random() > 0.5]]، ولفّه في الـ boundary. دوس Try again كذا مرة. بعدين ارمي الـ error من onClick بدل الرسم وشوف إن الـ boundary مش بيمسكه.`,
+          try: R`استخدم [[useAuth()]] في component برا الـ AuthProvider واقرا رسالة الـ error. وبعدين شيل الـ useMemo وحط [[console.log]] في consumer: هتلاقيه بيعيد الرسم مع كل render للـ provider حتى لو user زي ما هو.`,
           flag: "script",
           deep: {
-            why: "من غير boundaries، error واحد في chart صغير في جنب الصفحة بيشيل التطبيق كله والمستخدم يشوف شاشة بيضا. React عملت كده عن قصد: إنها تسيب واجهة مكسورة أخطر من إنها تشيلها. الـ boundary بيحدد انت عايز الكسر يقف فين.",
-            how: R`الـ boundary class فيها [[static getDerivedStateFromError]] (بتحوّل الـ state لـ «فيه خطأ» فالـ render الجاي يعرض الـ fallback) و [[componentDidCatch]] (للـ logging). react-error-boundary بيلفهم في component بـ props سهلة.
+            why: "المستخدم الحالي محتاجه الـ header، وصفحة البروفايل، وزرار «اطلب»، و ٢٠ component تانيين في أعماق مختلفة. تعدّيه props من App لكل دول (prop drilling) بيخلي components في النص تاخد props مبتستخدمهاش.",
+            how: R`[[createContext(default)]] بيعمل «قناة». الـ provider بيحط قيمة في القناة للي تحته، و [[useContext]] بيطلع لفوق لأقرب provider ويقرا قيمته. لو مفيش provider، بياخد الـ default (هنا null، والـ hook بيحوّلها لـ error واضح).
 
-بيمسك الأخطاء وقت الرسم، وفي الـ lifecycle، وفي الـ effects، في أي component تحته. ومبيمسكش: أخطاء الـ event handlers (دي try/catch عادي)، والكود الـ async (setTimeout أو promise برا React)، والـ SSR، وأخطاء الـ boundary نفسه.
+لما قيمة الـ provider تتغير (بـ [[Object.is]])، React بتعيد رسم كل component بيقرا الـ context ده، حتى لو في النص component ملفوف في [[memo]]. وأي component بيقرا الـ context كله، مش جزء منه: لو القيمة فيها user و theme، اللي بيقرا user بس هيعيد الرسم لما theme تتغير.
 
-عشان توصّل خطأ async أو من handler للـ boundary: [[const { showBoundary } = useErrorBoundary()]] وبعدين [[showBoundary(err)]]. ومع TanStack Query [[throwOnError: true]] بيرمي خطأ الـ query للـ boundary.
+عشان كده: ثبّت القيمة بـ [[useMemo]] (وإلا كل render للـ provider بيعمل object جديد، وكل الـ consumers يعيدوا الرسم). وقسّم الـ contexts حسب معدل التغيير: [[AuthContext]] لوحده و [[ThemeContext]] لوحده، أو القيمة لوحدها والدوال لوحدها. وأي حاجة بتتغير كتير (مكان الماوس، أو نص بيتكتب) مكانها مش context. ولـ state عام بيتغير كتير ومحتاج كل component يقرا جزء بس، Zustand بالـ selectors أنسب.
 
-[[resetKeys]]: لو أي قيمة فيه اتغيرت، الـ boundary بيرجع يحاول يرسم الأولاد. بالـ pathname، لما المستخدم يروح صفحة تانية الخطأ بيختفي بدل ما يفضل عالق.
-
-والتوزيع: واحد فوق خالص كآخر خط دفاع، وواحد حوالين كل route، وواحد حوالين الحاجات الخطرة (widgets، و charts، ومكتبات برا). وفي React 19 تقدر تحط [[onCaughtError]] و [[onUncaughtError]] في [[createRoot]] عشان تبعت كل الأخطاء لـ logging من مكان واحد.
-
-في التطوير React بتطبع الخطأ في الـ console حتى لو الـ boundary مسكه، ده طبيعي. (والـ overlay بتاع Vite بيظهر لأخطاء الـ build بس، مش أخطاء الرسم.)`,
-            when: "حوالي كل route، وأي جزء ممكن يقع لوحده: charts (recharts)، ومحررات، و iframes، وأي بيانات من API ممكن تيجي بشكل غير متوقع.",
-            mistakes: R`تفتكر إنه بيمسك أخطاء onClick. و boundary واحد فوق بس، فأي خطأ بيشيل كل حاجة. ومفيش reset فالمستخدم عالق. وفي مشروع حقيقي كان فيه boundary متعمل بإيده فوق التطبيق كله، بيعرض رسالة الخطأ والـ component stack للمستخدمين في الإنتاج، وزراره الوحيد reload للصفحة: التفاصيل التقنية مكانها الـ logging، مش شاشة العميل.`
+وفي React 19 فيه [[use(AuthContext)]] بيعمل نفس الشغل بس ينفع يتنادى جوه if.`,
+            when: "Theme، والمستخدم الحالي، واللغة، و feature flags، والـ state الداخلية لـ compound components (درس compound components في المستوى التالت). ومش لبيانات السيرفر (TanStack Query) ولا لـ state بتتغير كل ثانية.",
+            mistakes: R`قيمة provider بتتعمل object جديد كل render. و context واحد عملاق فيه كل حاجة. وفي مشروع حقيقي كان فيه ٤ providers متداخلين (Auth و Currency و Cart و Toast)، و CartContext شايل بيانات السلة من الـ API بـ loading و error و cache يدوي: ده server state مكانه React Query. وتنسى إن الـ default بيتستخدم لما مفيش provider، فالـ bug بيبقى صامت بدل error.`
           },
-          teach: R`## الفكرة: «لو اللي تحتي وقع، اعرض ده مكانه»
+          teach: R`## الفكرة: قناة من فوق لتحت
 
-المثال حاجتين: [[ErrorFallback]] (الشاشة اللي بتظهر مكان الجزء اللي وقع)، و [[Page]] اللي بيلف [[Dashboard]] في [[<ErrorBoundary>]]. اتشغّل في Vite + React 19.3 + react-error-boundary 6.1 + React Router 8.4 في Chrome headless. ولأن [[Dashboard]] و [[logError]] مش جزء من المثال، عملناهم إحنا: [[Dashboard]] بيرمي [[new Error('Chart data is missing')]] طول ما متغير [[broken]] بـ true، وزرار Fix برا الـ boundary بيخليه false، و [[logError]] بيطبع في الـ console.
-
----
-
-## ١. الـ import
-
-~~~text Page.tsx
-import { ErrorBoundary, type FallbackProps } from 'react-error-boundary'
-~~~
-
-- [[ErrorBoundary]]: الـ component اللي بيمسك الأخطاء. React نفسها مفيهاش hook يعمل كده، لازم class component، والمكتبة دي بتلف الـ class دي في component سهل.
-- [[type FallbackProps]]: كلمة [[type]] قبل الاسم بتقول إن ده type بس، بيتشال خالص بعد الـ build ومش بيدخل في الـ JavaScript.
-
-## ٢. [[ErrorFallback]]
-
-~~~text Page.tsx
-function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
-~~~
-
-الـ boundary هو اللي بيرسم الـ component ده ويبعتله prop اتنين:
-
-- [[error]]: اللي اترمى.
-- [[resetErrorBoundary]]: دالة بتقول للـ boundary «امسح الخطأ وحاول ترسم الأولاد تاني».
-
-~~~text Page.tsx
-const message = error instanceof Error ? error.message : 'Unknown error'
-~~~
-
-في JavaScript تقدر ترمي أي حاجة: [[throw 'oops']] أو [[throw 42]]، مش [[Error]] بس. عشان كده نوع [[error]] هو [[unknown]]، و TypeScript مش هيسمحلك تكتب [[error.message]] على طول. [[instanceof Error]] بيسأل «ده Error فعلًا؟»: لو أيوه خد رسالته، لو لأ اكتب نص ثابت.
-
-~~~text Page.tsx
-return <div role="alert"><p>{message}</p><button onClick={resetErrorBoundary}>Try again</button></div>
-~~~
-
-[[role="alert"]] بيخلي قارئ الشاشة يقرا الرسالة أول ما تظهر. والزرار بينادي [[resetErrorBoundary]] مباشرة.
+الـ context بيحط قيمة في «قناة» عند component فوق، وأي component تحته (مهما كان عمقه) يقراها على طول من غير ما الـ props تعدّي على كل مستوى. المثال بيعمل ٣ حاجات: القناة نفسها، و provider بيملاها، و hook بيقراها. اتشغّل في Vite 8.3 + React 19.3 في Chrome headless (من غير Strict Mode عشان كل سطر يتطبع مرة).
 
 ---
 
-## ٣. [[Page]]
+## ١. شكل القيمة والقناة
 
-~~~text Page.tsx
-const { pathname } = useLocation()
+~~~text AuthContext.tsx
+type Auth = { user: User | null; logout: () => void }
+const AuthContext = createContext<Auth | null>(null)
 ~~~
 
-[[useLocation]] من React Router بيرجّع المكان الحالي، و [[pathname]] هو المسار ([[/]] أو [[/other]]).
+- [[type Auth]]: نوع TypeScript للي جوه القناة: المستخدم (أو [[null]] لو مش داخل)، ودالة خروج. [[() => void]] يعني دالة مش بتاخد حاجة ومش بترجّع حاجة.
+- [[createContext<Auth | null>(null)]]: بيعمل القناة. الـ [[null]] بين القوسين هو الـ **default**: القيمة اللي أي حد هياخدها لو قرا القناة ومفيش provider فوقه. اخترنا [[null]] عشان نكشف الحالة دي بعدين.
 
-~~~text Page.tsx
-<ErrorBoundary FallbackComponent={ErrorFallback} onError={(err, info) => logError(err, info.componentStack)} resetKeys={[pathname]}>
-  <Dashboard />
-</ErrorBoundary>
+## ٢. الـ provider
+
+~~~text AuthContext.tsx
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null)
+  const value = useMemo(() => ({ user, logout: () => setUser(null) }), [user])
+  return <AuthContext value={value}>{children}</AuthContext>
+}
 ~~~
 
-| الـ prop | بيعمل إيه |
-|---|---|
-| [[FallbackComponent={ErrorFallback}]] | الـ component اللي يترسم مكان الأولاد لما يقعوا. بنبعت الدالة نفسها، مش [[<ErrorFallback />]] |
-| [[onError={(err, info) => ...}]] | بيتنادى مرة مع كل خطأ اتمسك، عشان تبعته لخدمة logging |
-| [[info.componentStack]] | نص فيه الـ components اللي الخطأ حصل جواها، من الأعمق للأعلى |
-| [[resetKeys={[pathname]}]] | array قيم: لو أي واحدة اتغيرت والـ boundary في حالة خطأ، بيصفّر لوحده |
+- [[children: ReactNode]]: أي حاجة هتتحط جوه [[<AuthProvider>...</AuthProvider>]]. [[ReactNode]] نوع «أي حاجة React تعرف ترسمها».
+- [[useState]]: الـ state الحقيقية عايشة هنا، في الـ provider.
+- [[useMemo(..., [user])]]: بيبني الـ object [[{ user, logout }]] **مرة واحدة**، ومش بيعمل واحد جديد غير لما [[user]] يتغير. ليه ده مهم؟ تحت في التجربة.
+- [[<AuthContext value={value}>]]: في React 19 الـ context نفسه بيتكتب كـ component ويبقى provider. في React 18 كانت [[<AuthContext.Provider value={value}>]] (لسه شغالة).
+
+## ٣. hook القراية
+
+~~~text AuthContext.tsx
+export function useAuth() {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>')
+  return ctx
+}
+~~~
+
+- [[useContext(AuthContext)]]: بيطلع لفوق في الشجرة لأقرب [[<AuthContext>]] ويرجّع قيمته. مفيش؟ يرجّع الـ default ([[null]]).
+- [[if (!ctx) throw ...]]: [[!ctx]] صح لو [[ctx]] بـ [[null]]. بدل ما الـ null يعدّي ويوقع الكود بعدين في مكان بعيد، بنرمي error برسالة بتقول المشكلة بالظبط.
+- بعد السطر ده TypeScript عارف إن [[ctx]] نوعه [[Auth]] مش [[Auth | null]]، فاللي بيستخدم [[useAuth()]] مش محتاج يتأكد من null.
 
 ---
 
-## ٤. اللي حصل في المتصفح
+## ٤. اللي حصل
 
-### أول تحميل ([[Dashboard]] بيرمي)
+ركّبنا [[Consumer]] بيقرا [[useAuth()]] ويطبع [[consumer render]] وفيه زرار Logout، وزرار [[tick]] جوه الـ provider بيغيّر state تانية خالص (زي ما الـ sol بيقول). وبدأنا بـ [[user]] قيمته Sara عشان يبقى فيه حد يعمل logout.
 
-~~~text الشاشة
-Header Fix Other
-Chart data is missing
-Try again
+### مع الـ useMemo
+
+~~~text الـ Console (Chrome)
+[log] consumer render Sara
+>> tick
+>> tick
+>> Logout
+[log] consumer render null
 ~~~
 
-~~~text الـ console
-console.error: Error: Chart data is missing
-  The above error occurred in the <Dashboard> component.
-  React will try to recreate this component tree from scratch using the error boundary you provided, ...
-console.log: logError: Chart data is missing | stack starts: at Dashboard (.../App.tsx:11:20)
+الـ tick مرتين: الـ provider اترسم، بس [[value]] هو نفس الـ object (لأن [[user]] متغيرش)، فـ React مش بتعيد رسم الـ Consumer. الـ Logout غيّر [[user]]، فـ [[useMemo]] عمل object جديد، والـ Consumer اترسم وعرض «Logged out».
+
+### من غير الـ useMemo
+
+بدّلناها بـ [[const value = { user, logout: () => setUser(null) }]]:
+
+~~~text الـ Console
+[log] consumer render Sara
+>> tick
+[log] consumer render Sara
+>> tick
+[log] consumer render Sara
+>> Logout
+[log] consumer render null
 ~~~
 
-الـ header فضل ظاهر لأنه برا الـ boundary، والجزء اللي جوه بس اللي اتبدّل. والـ [[console.error]] ده من React نفسها في وضع التطوير، بيطلع حتى لو الـ boundary مسك الخطأ، وده طبيعي. والسطر التاني هو [[onError]]: أول سطر في [[componentStack]] هو [[Dashboard]] اللي رمى.
+كل tick عمل object جديد. React بتقارن القيمة القديمة بالجديدة بـ [[Object.is]]: نفس المحتوى بس مرجع مختلف، يعني «اتغيرت»، فكل اللي بيقرا الـ context بيترسم تاني. مع consumer واحد مش فارق، مع ٥٠ فارق.
 
-### Try again والخطأ لسه موجود
+> ليه الـ tick جوه الـ provider مش في App؟ لأن [[Consumer]] ابن App، فلو App اترسم، الـ Consumer هيترسم كابن عادي في الحالتين، ومش هتشوف أثر الـ context.
 
-~~~text الشاشة بعد Try again
-Chart data is missing
-Try again
+### برا الـ provider
+
+حطينا component بينادي [[useAuth()]] من غير [[AuthProvider]] فوقه:
+
+~~~text الـ Console
+[pageerror] useAuth must be used inside <AuthProvider>
+[warning] An error occurred in the <Outside> component.
 ~~~
 
-[[resetErrorBoundary]] رسم الأولاد تاني، و [[Dashboard]] رمى تاني، فالـ fallback رجع و [[onError]] اتنادى مرة كمان. «حاول تاني» بتفيد بس لو السبب اتغير (شبكة رجعت، بيانات اتحدّثت).
-
-### Fix وبعدين Try again
-
-~~~text الشاشة
-Header Fix Other
-Dashboard OK
-Bomb Save
-~~~
-
----
-
-## ٥. اللي الـ boundary مش بيمسكه
-
-ضيفنا زرار جوه الـ boundary بيرمي من [[onClick]]:
-
-~~~text الشاشة بعد ما دوسنا Bomb
-Dashboard OK
-Bomb Save
-~~~
-
-~~~text الـ console
-pageerror: Click failed
-~~~
-
-الصفحة متغيرتش والـ fallback مظهرش، والخطأ طلع uncaught. السبب: الـ boundary بيمسك الأخطاء اللي بتحصل **وقت الرسم** (وفي الـ effects)، و [[onClick]] بيشتغل بعد الرسم بكتير، لما المستخدم يدوس، فـ React مش في نص رسم ساعتها.
-
-### الـ solCode: [[useErrorBoundary]]
-
-~~~text SaveButton
-const { showBoundary } = useErrorBoundary()
-return <button onClick={() => { try { throw new Error('Click failed') } catch (e) { showBoundary(e) } }}>Save</button>
-~~~
-
-- [[try { ... } catch (e) { ... }]]: لو اللي جوه [[try]] رمى، الكود بيكمّل في [[catch]] والخطأ في [[e]].
-- [[showBoundary(e)]]: بيسلّم الخطأ لأقرب boundary فوقه بإيدك.
-
-جربناه برسالة [[Save failed]]:
-
-~~~text الشاشة بعد Save
-Save failed
-Try again
-~~~
-
-و [[onError]] اتنادى برضه، والـ stack بيبدأ بـ [[SaveButton]].
-
-### [[resetKeys]]: روح صفحة تانية
-
-والـ boundary في حالة خطأ، دوسنا على Link لـ [[/other]]:
-
-~~~text الشاشة بعد التنقل
-Dashboard OK
-Bomb Save
-~~~
-
-[[pathname]] اتغير من [[/]] لـ [[/other]]، فالـ boundary صفّر لوحده من غير ما حد يدوس Try again. من غيرها، المستخدم اللي حصله خطأ في صفحة هيفضل شايف الخطأ في كل صفحة يروحها تحت نفس الـ boundary.
+الصفحة فضيت، والرسالة بتقول بالظبط إيه الغلط وفين. من غير الـ [[throw]]، كان هيرجع [[null]] والكود يقع بعدين بـ «Cannot read properties of null».
 
 ---
 
 ## الخلاصة
 
-| الموقف | بيتمسك؟ | الحل |
-|---|---|---|
-| [[throw]] وقت الرسم أو في effect | أيوه | الـ boundary لوحده |
-| [[throw]] في [[onClick]] | لأ | [[try/catch]] و [[showBoundary(e)]] |
-| خطأ في promise أو [[setTimeout]] | لأ | [[catch]] و [[showBoundary]] |
-| المستخدم راح صفحة تانية | | [[resetKeys={[pathname]}]] |
-| تبعت الخطأ للـ logging | | [[onError]] |
+| الحتة | بتعمل إيه |
+|---|---|
+| [[createContext(default)]] | القناة، والـ default لو مفيش provider |
+| [[<Ctx value={v}>]] | بيحط [[v]] لكل اللي تحته (React 19) |
+| [[useContext(Ctx)]] | يقرا أقرب provider فوقه |
+| [[useMemo]] للقيمة | من غيرها كل render للـ provider بيعيد رسم كل الـ consumers |
+| hook بيرمي error | null صامت يتحول لرسالة واضحة |
 
-> الـ fallback للمستخدم: رسالة بسيطة وزرار. الـ stack والتفاصيل مكانها [[onError]]، مش الشاشة.`,
+الـ context للحاجات قليلة التغيير اللي ناس كتير محتاجاها (المستخدم، والثيم، واللغة). أي تغيير في القيمة بيعيد رسم كل اللي بيقروها.`,
           lines: [
-            R`[[ErrorBoundary]] component جاهز من مكتبة [[react-error-boundary]] بدل ما تكتب class component بنفسك (React لسه مفيهاش طريقة تمسك errors الرسم غير class فيه [[getDerivedStateFromError]]). و [[FallbackProps]] هو شكل الـ props اللي الـ fallback هياخدها، وكلمة [[type]] معناها إنه نوع بس وبيتشال وقت الـ build.`,
-            R`الشاشة اللي بتظهر مكان الجزء اللي وقع بدل ما الصفحة كلها تبقى بيضا. بتاخد [[error]] (الحاجة اللي اترمت) و [[resetErrorBoundary]] (دالة بتمسح حالة الخطأ وتجرّب ترسم الأولاد تاني).`,
-            R`في JavaScript ممكن ترمي أي حاجة، string أو object مش [[Error]]، عشان كده المكتبة بتدي [[error]] نوعه [[unknown]]. من غير الشرط TypeScript هيرفض [[error.message]] لأن النوع [[unknown]]، ولو اترمى [[null]] قراية [[message]] نفسها هترمي error جوه الـ fallback. الشرط بيضمن رسالة دايمًا: [[Unknown error]] لو اللي اترمى مش [[Error]].`,
-            R`[[role="alert"]] بيخلي قارئ الشاشة يعلن الرسالة أول ما تظهر. والزرار بياخد [[resetErrorBoundary]] نفسها من غير أقواس، فبتتنادى وقت الضغط بس، والـ boundary يرسم الأولاد من الأول؛ لو المشكلة لسه موجودة هيقع تاني ويرجع الـ fallback.`,
-            R`قفلة [[ErrorFallback]].`,
-            R`صفحة فيها جزء ممكن يقع ([[Dashboard]])، وعايزين لو وقع يتبدل بالـ fallback لوحده والباقي (الـ header والقوايم) يفضل شغال.`,
-            R`[[useLocation]] من react-router بيرجّع المكان الحالي، ومنه بناخد [[pathname]] (زي [[/reports]]). الـ component بيعيد الرسم لما المسار يتغير، وهنستخدمه عشان نصفّر الخطأ لما المستخدم يروح صفحة تانية.`,
-            R`بداية الـ JSX. القوس بيخلي [[return]] تكمّل للسطور اللي بعدها؛ من غيره JavaScript بتعتبر [[return]] لوحدها في آخر السطر وترجّع [[undefined]].`,
-            R`[[FallbackComponent]] بياخد اسم الـ component نفسه (مش [[<ErrorFallback />]])، والمكتبة هي اللي بترسمه وتديله الـ props. [[onError]] بيتنادى مع كل خطأ ومعاه [[info.componentStack]] (أنهي components كان فيها)، فتبعته لخدمة logging. و [[resetKeys]]: لما أي قيمة فيه تتغير والـ boundary في حالة خطأ بيصفّر لوحده، فالخطأ القديم ميفضلش لازق لما المستخدم يروح صفحة تانية.`,
-            R`الجزء المحمي: أي error يترمي وقت الرسم جواه أو في الـ effects بتوعه بيتمسك هنا ويظهر الـ fallback. بس errors الـ event handlers زي [[onClick]] والكود الـ async مش بتوصل للـ boundary لوحدها؛ دي محتاجة [[try/catch]] أو [[showBoundary]] من [[useErrorBoundary]].`,
-            R`قفلة الـ boundary: أي حاجة برّاها مش محمية بيها، ولو وقعت هتوصل لـ boundary أعلى أو تشيل الصفحة كلها.`,
-            R`قفلة قوس الـ JSX.`,
-            R`قفلة [[Page]].`,
+            R`شكل القيمة اللي هتتوزع على الـ components: المستخدم الحالي (أو [[null]] لو مش داخل)، ودالة [[logout]]. الـ type ده بيخلي أي حد بيقرا الـ context يعرف هيلاقي إيه.`,
+            R`[[createContext]] بتعمل «قناة» تقدر تحط فيها قيمة فوق، وأي component تحت يقراها من غير ما تعدّيها prop prop. الـ default [[null]] هو اللي بيرجع لو حد قرا الـ context وهو مش جوه provider، وده اللي هنستخدمه عشان نكتشف الغلطة دي.`,
+            R`الـ provider component: بيلف جزء من التطبيق، و [[children]] هو أي حاجة تتكتب جواه (زي [[<AuthProvider><App /></AuthProvider>]]). نوعها [[ReactNode]] يعني أي حاجة React يعرف يرسمها.`,
+            R`الـ state الحقيقية بتاعة المستخدم عايشة هنا، في الـ provider، مش في الـ context نفسه. أي [[setUser]] بتعمل re-render للـ provider، وده بيوصل قيمة جديدة لكل اللي بيقروا.`,
+            R`بنبني الـ object اللي هيتوزع جوه [[useMemo]] بـ deps [[[user]]]. ليه؟ لو كتبته من غير memo، كل re-render للـ provider (حتى لسبب ملوش علاقة) هيعمل object جديد، و React بيقارن قيمة الـ context بالمرجع، فكل اللي بيقروا هيترسموا تاني على الفاضي. و [[setUser]] ثابتة فمش محتاجة تبقى في الـ deps.`,
+            R`في React 19 الـ context نفسه بيتكتب كـ provider: [[<AuthContext value={...}>]]، والقديم [[<AuthContext.Provider>]] لسه شغال. الـ [[value]] هي اللي أي [[useContext(AuthContext)]] تحت هيلاقيها، و [[{children}]] بيرسم الأولاد جوه.`,
+            R`قفلة [[AuthProvider]].`,
+            R`custom hook للقراية: بدل ما كل component يكتب [[useContext(AuthContext)]] ويتحقق من [[null]] بنفسه، كله بينادي [[useAuth()]]. واسمه بيبدأ بـ [[use]] عشان React و الـ linter يعاملوه كـ hook.`,
+            R`[[useContext]] بترجّع قيمة أقرب provider لـ [[AuthContext]] فوق الـ component ده في الشجرة. وأي component بينادي السطر ده بيعمل re-render لوحده كل ما الـ [[value]] تتغير، حتى لو الأب بتاعه ماترسمش.`,
+            R`لو مفيش provider فوق، القيمة هتبقى الـ default [[null]]، فبنرمي error برسالة بتقول الحل بالظبط. من غير السطر ده، الغلطة هتظهر بعدين كـ «Cannot read properties of null» في مكان بعيد ومش واضح.`,
+            R`بعد الـ [[if]]، TypeScript عارف إن [[ctx]] نوعها [[Auth]] مش [[null]]، فاللي بيستخدم [[useAuth()]] يقرا [[user]] و [[logout]] من غير [[?.]] ولا [[!]].`,
+            R`قفلة [[useAuth]].`,
           ],
-          sol: R`لما الـ component يرمي وقت الرسم هتلاقي الرسالة وزرار Try again مكانه بس، وباقي الصفحة شغالة. Try again بيرسم الـ children تاني، فبنسبة 50% يرجع يشتغل وبنسبة 50% يوقع تاني. في التطوير هتلاقي الـ error برضه في الـ console مع إنه اتمسك، ودا طبيعي.
+          sol: R`برا الـ provider الصفحة بتقع وفي الـ console (و overlay بتاع Vite) هتلاقي [[Error: useAuth must be used inside <AuthProvider>]]. ده أحسن من إن [[ctx]] يطلع null وتقع بعدين بـ «Cannot read properties of null» في مكان بعيد.
 
-الـ error اللي في onClick مش بيوصل للـ boundary: الـ fallback مش بيظهر، والـ error بيطلع في الـ console بس كـ uncaught. الـ boundaries بتمسك أخطاء الرسم والـ lifecycle بس، مش الـ event handlers ولا الكود الـ async. عشان توصله للـ boundary، امسكه بـ try/catch وابعته بـ [[showBoundary]].`,
-          solCode: R`import { useErrorBoundary } from 'react-error-boundary'
-
-function Flaky() {
-  if (Math.random() > 0.5) throw new Error('Render failed')
-  return <p>Loaded</p>
+الجزء التاني محتاج الـ provider يعيد الرسم لسبب تاني غير user، وإلا مش هتشوف فرق. زوّد في AuthProvider state زي [[tick]] بزرار. بالـ useMemo الـ consumer بيطبع مرة واحدة بس مهما دوست، ومن غيرها بيطبع مع كل ضغطة، لأن [[{ user, logout }]] بقى object جديد كل render، و React بتقارن قيمة الـ context بـ [[Object.is]]. (لو حطيت الـ state في App فوق الـ provider، الـ consumer هيعيد الرسم في الحالتين لأنه ابن App عادي، فمش هتشوف الفرق.)`,
+          solCode: R`export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null)
+  const [tick, setTick] = useState(0)
+  const value = { user, logout: () => setUser(null) } // من غير useMemo للتجربة
+  return (
+    <AuthContext value={value}>
+      <button onClick={() => setTick(t => t + 1)}>tick {tick}</button>
+      {children}
+    </AuthContext>
+  )
 }
-function SaveButton() {
-  const { showBoundary } = useErrorBoundary()
-  return <button onClick={() => { try { throw new Error('Click failed') } catch (e) { showBoundary(e) } }}>Save</button>
+function Consumer() {
+  useAuth()
+  console.log('consumer render')
+  return null
 }`
         },
         {
-          cmd: "lazy و Suspense",
-          title: "قسّم الـ bundle وحمّل الصفحة وقت ما تتفتح",
-          desc: R`[[lazy(() => import('./pages/Reports'))]] بيحط كود الصفحة في ملف JS لوحده مبيتحمّلش غير أول مرة الـ component يترسم. و [[<Suspense fallback={...}>]] بيعرض حاجة مكانه لحد ما الملف يوصل.
+          cmd: "reducer + context",
+          title: "wizard من كذا خطوة: reducer واحد وكل الخطوات تقراه",
+          desc: R`لما الـ state بتاعة الـ reducer محتاجاها components كتير في أعماق مختلفة (كل خطوة في الـ wizard component لوحده، والـ header بيعرض رقم الخطوة، والملخص على الجنب)، حط الـ reducer في provider وابعت الـ state والـ dispatch في contextين منفصلين.
 
-كده أول تحميل للموقع أصغر وأسرع. وأنسب مكان للتقسيم الـ routes، والحاجات التقيلة اللي مش ظاهرة على طول: محرر، أو charts، أو modal كبير.`,
-          example: R`import { lazy, Suspense } from 'react'
-import { Outlet } from 'react-router'
+كده أي خطوة تقرا اللي محتاجاه بـ [[useCheckout()]] وتبعت أحداث بـ [[useCheckoutDispatch()]]، من غير ما تعدّي props على كل مستوى.`,
+          example: R`import { createContext, useContext, useReducer, type Dispatch, type ReactNode } from 'react'
 
-const Reports = lazy(() => import('./pages/Reports'))
-const routes = [{ path: 'reports', Component: Reports }]
+const StateCtx = createContext<State | null>(null)
+const DispatchCtx = createContext<Dispatch<Action> | null>(null)
 
-function AppLayout() {
-  return (
-    <>
-      <Header />
-      <Suspense fallback={<PageSkeleton />}>
-        <Outlet />
-      </Suspense>
-    </>
-  )
-}`,
-          try: R`اعمل [[npm run build]] قبل وبعد ما تخلي صفحة تقيلة (فيها recharts مثلًا) lazy، وقارن أحجام الملفات في [[dist/assets]]. وافتح Network وروح للصفحة: هتشوف ملف JS جديد بيتطلب ساعتها.`,
+export function CheckoutProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(checkoutReducer, initial)
+  return <StateCtx value={state}><DispatchCtx value={dispatch}>{children}</DispatchCtx></StateCtx>
+}
+export function useCheckout() {
+  const state = useContext(StateCtx)
+  if (!state) throw new Error('useCheckout must be used inside <CheckoutProvider>')
+  return state
+}
+export function useCheckoutDispatch() {
+  const dispatch = useContext(DispatchCtx)
+  if (!dispatch) throw new Error('useCheckoutDispatch must be used inside <CheckoutProvider>')
+  return dispatch
+}
+function ShippingStep() {
+  const { shipping } = useCheckout()
+  const dispatch = useCheckoutDispatch()
+  return <><input aria-label="City" value={shipping.city} onChange={e => dispatch({ type: 'setShipping', city: e.target.value })} /><button onClick={() => dispatch({ type: 'next' })}>Next</button></>
+}
+const StepTitle = () => <h2>Step {useCheckout().step}</h2>
+export const Checkout = () => <CheckoutProvider><StepTitle /><ShippingStep /></CheckoutProvider>`,
+          try: R`كمّل الـ wizard: [[PaymentStep]] فيه radio لـ cash و card، و [[ReviewStep]] بيعرض المدينة وطريقة الدفع وزرار «أكّد» بيعمل [[reset]]. اعرض الخطوة المناسبة حسب [[state.step]]. بعدين اعمل component [[BackButton]] بيستخدم [[useCheckoutDispatch()]] بس، وحط فيه [[console.log('BackButton render')]]: اكتب في خانة المدينة وشوف هل بيطبع مع كل حرف.`,
           flag: "script",
           deep: {
-            why: R`من غير تقسيم، المستخدم اللي فاتح صفحة الدخول بينزّل كود لوحة الأدمن والتقارير والمحرر، يعني ميجات JS لازم تتحمّل وتتقري قبل ما الصفحة تشتغل، وده بيبان على موبايل بشبكة ضعيفة.`,
-            how: R`[[import()]] الـ dynamic بيقول للـ bundler (Vite) «اعمل الملف ده chunk لوحده». و [[lazy]] بيرجّع component أول ما يترسم بيطلب الـ chunk، وطول ما هو مش جاهز بيعمل «suspend»: React بتوقف رسم الجزء ده وتدوّر على أقرب [[<Suspense>]] فوقه وتعرض الـ fallback. لما الملف يوصل، React ترسم تاني. والمرة الجاية الملف متكاش، فمفيش انتظار.
+            why: R`الـ wizard بطبيعته متقسم: كل خطوة component، وفيه مؤشر الخطوات فوق، وملخص الطلب على الجنب، وكلهم محتاجين نفس البيانات. من غير context، الأب الكبير بيعدّي [[state]] و [[dispatch]] لكل واحد. ومن غير reducer، كل خطوة بتعمل setState بقواعدها هي، فالقواعد بتتفرق. الاتنين مع بعض هما «Redux صغير» جوه React من غير مكتبة.`,
+            how: R`contextين مش واحد: [[dispatch]] مرجعها ثابت للأبد، فالـ [[DispatchCtx]] قيمته عمرها ما بتتغير، وأي component بيقرا الـ dispatch بس (زرار Back مثلًا) مش هيعيد الرسم لما المستخدم يكتب. لو حطيتهم في object واحد [[{ state, dispatch }]]، كل consumer هيعيد الرسم مع كل حرف. وكده كمان مش محتاج [[useMemo]] للقيمة، لأن [[state]] نفسها بتتغير بس لما الـ reducer يرجّع object جديد.
 
-مكان الـ Suspense بيفرق: جوه الـ layout حوالين الـ Outlet معناه الـ header والـ sidebar فاضلين والجزء اللي في النص بس اللي بيستنى. ولما التنقل بيحصل جوه transition (الـ router بيعمل كده)، React بتسيب الصفحة القديمة ظاهرة لحد ما الجديدة تجهز بدل ما تعرض الـ fallback.
+الـ hooks اللي بترمي error برا الـ provider بتحوّل bug صامت (قيمة null) لرسالة واضحة، و TypeScript بعدها عارف إن القيمة موجودة.
 
-[[lazy]] محتاج default export. لو الملف فيه named export: [[lazy(() => import('./X').then(m => ({ default: m.Reports })))]]. وفي data mode بتاع React Router فيه [[lazy]] على الـ route نفسه، بيحمّل الـ component والـ loader مع بعض.
+الـ state بتتصفّر لو الـ provider اتشال من الشجرة: لو الـ wizard في modal بيتقفل، البيانات بتروح. لو عايزها تفضل، ارفع الـ provider فوق، أو خزّن مسودة (الـ init function بتاعة useReducer تقرا من localStorage).
 
-Suspense مش للـ lazy بس: [[use(promise)]]، و [[useSuspenseQuery]] في TanStack Query، و i18next وهو بيحمّل الترجمات، كلهم بيعملوا suspend لأقرب boundary.
-
-وبعد deploy جديد، الـ chunks القديمة ممكن تتمسح، والمستخدم اللي فاتح الموقع من ساعة يطلب ملف مش موجود. error boundary يعرض «فيه تحديث، اعمل reload»، أو سيب الملفات القديمة كام يوم على السيرفر.`,
-            when: "كل route تقريبًا، ومكتبات تقيلة بتظهر في مكان واحد (محرر نصوص، وخرائط، و charts).",
-            mistakes: R`[[lazy]] جوه جسم component: بيتعمل component جديد كل render فالـ state بتروح. و Suspense واحد فوق خالص، فأي تحميل بيخفي الصفحة كلها. وفي مشروع حقيقي كانت كل الصفحات lazy (كويس) بس الـ Suspense فوق الـ providers والـ router كلهم، وصفحات الدخول متحمّلة عادي «عشان hydration issues» في SPA مفيهاش hydration أصلًا. وتقسيم كل component صغير لوحده: طلبات كتير على الفاضي.`
+وأي component بيقرا [[useCheckout()]] بيعيد الرسم مع أي تغيير في الـ state كلها، حتى لو بيقرا [[step]] بس. لـ wizard عادي ده مش فارق. لو الـ state كبيرة وبتتغير كتير وفيه components كتير بتقرا أجزاء صغيرة، Zustand بالـ selectors أنسب.`,
+            when: R`wizard أو checkout من كذا خطوة، أو محرر فيه toolbar و sidebar و canvas بيشتغلوا على نفس البيانات، أو أي feature state ليها قواعد ومحتاجاها components كتير جوه جزء واحد من التطبيق.`,
+            mistakes: R`context واحد فيه [[{ state, dispatch }]] من غير تفكير، فالأزرار اللي بتبعت بس بتعيد الرسم مع كل حرف. وتحط الـ provider فوق التطبيق كله وهو محتاج جوه صفحة الـ checkout بس. وتخزّن بيانات السيرفر (المنتجات والأسعار) في الـ reducer بدل React Query. وتنادي [[useCheckout()]] في component برا الـ provider فتاخد error، والحل مكان الـ provider مش إنك تشيل الـ throw.`
           },
-          teach: R`## الفكرة: الصفحة التقيلة في ملف لوحدها، والـ layout يعرض حاجة مكانها لحد ما توصل
+          teach: R`## الفكرة: الـ reducer في provider، والـ state والـ dispatch في قناتين
 
-المثال ٣ حاجات: [[lazy]] بيحوّل صفحة [[Reports]] لـ chunk لوحده، و [[routes]] بيحطها في الـ router زي أي component، و [[AppLayout]] فيه [[<Suspense>]] حوالين المكان اللي الصفحة بتترسم فيه. اتشغّل في Vite 8.3 + React 19.3 + React Router 8.4 (بـ [[createBrowserRouter]])، وصفحة Reports فيها chart من recharts 3.10 عشان تبقى تقيلة. [[Header]] و [[PageSkeleton]] عملناهم إحنا: header فيه لينك، و skeleton بيكتب «Loading page...».
+الدرس ده بيجمع الدرسين اللي فاتوا: [[useReducer]] (قواعد التغيير في مكان واحد) جوه provider، و [[useContext]] (أي component تحت يوصل له). نفس [[checkoutReducer]] و [[initial]] و [[State]] و [[Action]] من درس useReducer. اتشغّل في Vite 8.3 + React 19.3 في Chrome headless، والكتابة والضغط بـ Playwright (من غير Strict Mode عشان كل سطر يتطبع مرة).
 
 ---
 
 ## ١. الـ imports
 
-~~~text App.tsx
-import { lazy, Suspense } from 'react'
-import { Outlet } from 'react-router'
+~~~text CheckoutContext.tsx
+import { createContext, useContext, useReducer, type Dispatch, type ReactNode } from 'react'
 ~~~
 
-- [[lazy]]: دالة بتعمل component «كسلان»، كوده مش بيتحمّل غير أول مرة يترسم.
-- [[Suspense]]: component بيحدد «لو حاجة تحتي لسه بتتحمّل، اعرض الـ fallback».
-- [[Outlet]]: المكان اللي الـ router بيرسم فيه الصفحة الحالية جوه الـ layout.
+[[type Dispatch]] و [[type ReactNode]] أنواع TypeScript بس. كلمة [[type]] قدامهم بتقول «ده import للـ types، امسحه وقت الـ build». [[Dispatch<Action>]] نوع دالة بتاخد [[Action]] ومبترجّعش حاجة، يعني نوع [[dispatch]].
 
-## ٢. [[lazy(() => import('./pages/Reports'))]]
+## ٢. قناتين مش واحدة
 
-نفكّها من جوه لبرة:
-
-### [[import('./pages/Reports')]]
-
-[[import]] بأقواس، زي دالة، اسمه dynamic import. بيرجّع promise بتخلص لما الملف يتحمّل. والأهم: Vite لما يشوفه وقت الـ build بيفهم إن الملف ده ومكتباته يتحطوا في ملف JS منفصل (chunk). أما [[import Reports from ...]] العادي في أول الملف فبيحطه في الملف الأساسي.
-
-### [[() => ...]]
-
-دالة مش بتتنفذ دلوقتي. [[lazy]] بيحتفظ بيها، ومش بينادها غير أول مرة الـ component يترسم.
-
-### [[const Reports = lazy(...)]]
-
-[[Reports]] بقى component عادي تستخدمه في الـ JSX أو الـ routes. والملف [[pages/Reports]] لازم يعمل [[export default]]، لأن [[lazy]] بياخد الـ default.
-
-## ٣. الـ route
-
-~~~text App.tsx
-const routes = [{ path: 'reports', Component: Reports }]
+~~~text CheckoutContext.tsx
+const StateCtx = createContext<State | null>(null)
+const DispatchCtx = createContext<Dispatch<Action> | null>(null)
 ~~~
 
-route عادي: المسار [[reports]] يرسم [[Reports]]. الـ router ميعرفش ولا يهمه إنه lazy. في التجربة حطيناه كـ child تحت route الـ layout:
+- [[StateCtx]]: فيها الـ state، وبتتغير مع كل حرف وكل خطوة.
+- [[DispatchCtx]]: فيها [[dispatch]]، و [[dispatch]] مرجعها ثابت طول عمر الـ component، فالقيمة دي **عمرها ما بتتغير**.
 
-~~~text App.tsx (من التجربة)
-createBrowserRouter([{ path: '/', Component: AppLayout, children: [{ index: true, Component: Home }, ...routes] }])
+ليه ده فارق؟ تحت في التجربة.
+
+## ٣. الـ provider
+
+~~~text CheckoutContext.tsx
+export function CheckoutProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(checkoutReducer, initial)
+  return <StateCtx value={state}><DispatchCtx value={dispatch}>{children}</DispatchCtx></StateCtx>
+}
 ~~~
 
-[[...routes]] بيفرد عناصر الـ array جوه array الـ children.
+- [[useReducer]] عايش هنا، مرة واحدة للـ wizard كله.
+- الـ providers متداخلين: [[StateCtx]] برة و [[DispatchCtx]] جوه، و [[children]] جوه الاتنين، فأي component تحت يقدر يقرا من أي واحدة.
+- مش محتاجين [[useMemo]] هنا (زي درس useContext) لأن [[state]] نفسها object مبيتعملش جديد غير لما الـ reducer يرجّع واحد جديد، و [[dispatch]] ثابتة.
+
+## ٤. hooks القراية
+
+~~~text CheckoutContext.tsx
+export function useCheckout() {
+  const state = useContext(StateCtx)
+  if (!state) throw new Error('useCheckout must be used inside <CheckoutProvider>')
+  return state
+}
+export function useCheckoutDispatch() {
+  const dispatch = useContext(DispatchCtx)
+  if (!dispatch) throw new Error('useCheckoutDispatch must be used inside <CheckoutProvider>')
+  return dispatch
+}
+~~~
+
+نفس فكرة [[useAuth]]: اقرا، ولو [[null]] (مفيش provider) ارمي error واضح، وبعدها TypeScript عارف إن القيمة موجودة.
+
+## ٥. الخطوات
+
+~~~text Checkout.tsx
+function ShippingStep() {
+  const { shipping } = useCheckout()
+  const dispatch = useCheckoutDispatch()
+  return <><input aria-label="City" value={shipping.city} onChange={e => dispatch({ type: 'setShipping', city: e.target.value })} /><button onClick={() => dispatch({ type: 'next' })}>Next</button></>
+}
+~~~
+
+- [[const { shipping } = useCheckout()]]: خد [[shipping]] بس من الـ state.
+- [[<>...</>]]: Fragment، بيلم عنصرين من غير ما يزوّد [[<div>]].
+- [[aria-label="City"]]: اسم للخانة لقارئ الشاشة (وللاختبارات تلاقيها بيه).
+- [[onChange]]: كل حرف بيبعت [[setShipping]] بالقيمة الجديدة ([[e.target.value]]). الخانة controlled: قيمتها جاية من الـ state.
+- Next بيبعت [[next]] وبس. القاعدة «مينفعش من غير مدينة» في الـ reducer.
+
+~~~text Checkout.tsx
+const StepTitle = () => <h2>Step {useCheckout().step}</h2>
+export const Checkout = () => <CheckoutProvider><StepTitle /><ShippingStep /></CheckoutProvider>
+~~~
+
+- [[StepTitle]] component بسطر واحد (arrow function بترجّع JSX)، بيقرا [[step]] من نفس الـ state. مفيش props اتعدّت.
+- [[Checkout]] بيلف كل حاجة في الـ provider.
 
 ---
 
-## ٤. [[AppLayout]]
+## ٦. اللي حصل
 
-~~~text App.tsx
-<>
-  <Header />
-  <Suspense fallback={<PageSkeleton />}>
-    <Outlet />
-  </Suspense>
-</>
+شغّلنا الـ wizard الكامل من الـ solCode ([[PaymentStep]] و [[ReviewStep]] و [[BackButton]] و [[CurrentStep]] بيختار الخطوة حسب [[step]])، و [[console.log]] في [[StepTitle]] و [[BackButton]]. كتبنا Cai، و Next، واخترنا Card، و Next، و Confirm:
+
+~~~text الـ Console (Chrome)
+[log] StepTitle render 1
+[log] BackButton render
+>> type Cai
+[log] StepTitle render 1
+[log] StepTitle render 1
+[log] StepTitle render 1
+>> Next
+[log] StepTitle render 2
+>> Card
+[log] StepTitle render 2
+>> Next
+[log] StepTitle render 3
+>> Confirm
+[log] StepTitle render 1
 ~~~
 
-- [[<>...</>]]: Fragment، بيجمع عنصرين من غير ما يضيف div في الـ DOM.
-- [[<Header />]] **برا** الـ Suspense، فبيفضل ظاهر وقت التحميل.
-- [[fallback={<PageSkeleton />}]]: اللي يتعرض مكان [[<Outlet />]] طول ما الصفحة اللي جواه بتتحمّل.
-
-لما [[Reports]] يترسم أول مرة وكوده لسه موصلش، بيعمل «suspend»: React بتوقف رسمه، وتطلع لفوق لحد أقرب [[<Suspense>]]، وتعرض الـ fallback بتاعه. ولما الملف يوصل، ترسم تاني.
-
----
-
-## ٥. الـ build: قبل وبعد
-
-### بـ [[import]] عادي
-
-~~~text npm run build (Reports بـ import static)
-dist/assets/index-Cw86rgYn.js  612.92 kB │ gzip: 187.65 kB
-(!) Some chunks are larger than 500 kB after minification. Consider:
-- Using dynamic import() to code-split the application
+~~~text الـ HTML في الخطوة ٣
+<h2>Step 3</h2><p>Cai · card <button>Confirm</button></p><button>Back</button>
 ~~~
 
-### بـ [[lazy]]
+- [[StepTitle]] بيقرا [[useCheckout()]]، فبيترسم مع **كل** تغيير في الـ state: ٣ حروف = ٣ renders، حتى لو [[step]] متغيرش. ده الثمن العادي للـ context.
+- [[BackButton]] اترسم **مرة واحدة** بس طول التجربة، لأنه بيقرا [[DispatchCtx]] بس، وقيمتها متغيرتش أبدًا.
+- بعد Confirm رجعنا [[Step 1]] والخانة فاضية: [[reset]] رجّع [[initial]].
 
-~~~text npm run build (Reports بـ lazy)
-dist/assets/Reports-DWAkx-KX.js  299.83 kB │ gzip: 89.24 kB
-dist/assets/index-ILT2UrLR.js    312.82 kB │ gzip: 98.71 kB
+### لو حطيناهم في قناة واحدة
+
+عملنا نسخة فيها context واحد قيمته [[{ state, dispatch }]]، و [[BackButton]] بياخد [[dispatch]] منه:
+
+~~~text الـ Console
+[log] BackButton render
+>> type Cai
+[log] BackButton render
+[log] BackButton render
+[log] BackButton render
 ~~~
 
-قراية الأرقام:
-
-- [[kB]] الحجم بعد الـ minify، و [[gzip]] الحجم اللي بيتنقل فعلًا على الشبكة لو السيرفر بيضغط.
-- [[index-*.js]] نزل من حوالي 613kB لـ 313kB: ده كود React و React Router والتطبيق. الـ 300kB التانيين (recharts أساسًا) راحوا لـ [[Reports-*.js]].
-- الحروف العشوائية بعد الاسم ([[DWAkx-KX]]) hash من محتوى الملف: لو الكود اتغير الاسم يتغير، فالمتصفح ميستخدمش نسخة قديمة من الكاش.
-- الـ warning اختفى، لأن مفيش chunk بقى أكبر من 500kB.
-
----
-
-## ٦. في المتصفح
-
-شغّلنا [[vite preview]] على الـ build، وأخّرنا ملف Reports عمدًا عشان نشوف اللي بيحصل.
-
-### فتح [[/reports]] على طول
-
-~~~text الطلبات والشاشة
-   50ms GET /assets/index-ILT2UrLR.js
-  117ms GET /assets/Reports-DWAkx-KX.js
-  413ms Shop Reports | Loading page...
- 1295ms Shop Reports | Reports  Jan  Feb  Mar ...
-~~~
-
-الـ header ظهر، ومكان الصفحة «Loading page...» لحد ما الـ chunk وصل.
-
-### من الصفحة الرئيسية ودوسة على اللينك
-
-~~~text الطلبات والشاشة
-   93ms GET /assets/index-ILT2UrLR.js
-  668ms Shop Reports | Home
-  943ms GET /assets/Reports-DWAkx-KX.js      (بعد الضغط على Reports)
-  998ms Shop Reports | Home
- 1852ms Shop Reports | Reports  Jan  Feb  Mar ...
-~~~
-
-حاجتين مهمين:
-
-1. ملف [[Reports-*.js]] مطلبش خالص وانت في Home. اتطلب لحظة الضغط بس.
-2. وقت التحميل الشاشة فضلت على «Home»، مش «Loading page...». ده لأن الـ router بيعمل التنقل جوه transition ([[startTransition]])، و React في الحالة دي بتسيب الصفحة القديمة ظاهرة لحد ما الجديدة تجهز بدل ما تخفيها بـ skeleton. الـ fallback بيظهر لما مفيش صفحة قديمة تتساب (أول تحميل).
-
-ولما رجعنا Home ورجعنا Reports تاني بـ back و forward: مفيش طلب جديد، الملف اتحمّل مرة واحدة.
+كل حرف بيعمل object جديد [[{ state, dispatch }]]، فكل اللي بيقرا القناة (حتى اللي محتاج dispatch بس) بيترسم تاني. القناتين بيحلّوا ده من غير أي [[memo]].
 
 ---
 
 ## الخلاصة
 
-| الخطوة | الكود | النتيجة |
-|---|---|---|
-| افصل الصفحة | [[lazy(() => import('./pages/X'))]] | chunk لوحده في [[dist/assets]] |
-| استخدمها | [[{ path: 'x', Component: X }]] | زي أي component |
-| حدد الانتظار فين | [[<Suspense fallback={...}>]] حوالين [[<Outlet />]] | الـ header يفضل، والنص بس يستنى |
+| الحتة | بتعمل إيه |
+|---|---|
+| [[useReducer]] في الـ provider | state واحدة وقواعد واحدة للـ wizard كله |
+| [[StateCtx]] | الـ state، واللي بيقراها بيترسم مع أي تغيير فيها |
+| [[DispatchCtx]] | [[dispatch]] الثابتة، واللي بيقراها بس مبيترسمش |
+| [[useCheckout()]] و [[useCheckoutDispatch()]] | قراية آمنة بتقع برسالة واضحة برا الـ provider |
 
-> import واحد عادي ([[import X from]]) لنفس الملف في أي مكان تاني في التطبيق بيرجّعه للـ bundle الأساسي، والتقسيم بيضيع.`,
+لو الـ provider اتشال من الشجرة (الـ modal اتقفل مثلًا) الـ state بتروح معاه.`,
           lines: [
-            R`[[lazy]] بتحوّل import ديناميكي لـ component تقدر ترسمه عادي، و [[Suspense]] هو اللي بيعرض حاجة مؤقتة ([[fallback]]) لحد ما الـ component ده يجهز.`,
-            R`[[Outlet]] من react-router هو المكان اللي الـ route الحالي بيترسم فيه جوه الـ layout. لو المستخدم على [[/reports]]، صفحة [[Reports]] بتترسم مكان [[Outlet]].`,
-            R`[[import()]] اللي شكله دالة بيخلي Vite يحط الصفحة دي وكل اللي بتستخدمه في chunk (ملف JS منفصل) مش بيتحمّل مع أول فتح للموقع. و [[lazy]] بتنادي الدالة دي أول مرة [[Reports]] يترسم بس. الملف لازم يعمل [[export default]] للـ component، والسطر لازم يبقى برا أي component؛ لو جوه component هيتعمل [[lazy]] جديد مع كل render والـ state بتاعة الصفحة هتتمسح.`,
-            R`الـ component الـ lazy بيتحط في الـ routes زي أي component عادي، والـ router مش محتاج يعرف إنه lazy: أول ما المستخدم يروح [[/reports]] الـ chunk بيتطلب.`,
-            R`الـ layout المشترك بين الصفحات: الـ header ثابت، والصفحة اللي بتتغير بتترسم مكان [[Outlet]].`,
-            R`بداية الـ JSX، والقوس عشان الـ JSX اللي على كذا سطر يتقري كله كقيمة [[return]].`,
-            R`Fragment: بيلم [[Header]] و [[Suspense]] تحت أب واحد (الـ component لازم يرجّع عنصر واحد) من غير ما يضيف [[div]] زيادة في الـ DOM ممكن يبوّظ الـ CSS.`,
-            R`الـ header **برا** الـ Suspense، فلما صفحة بتتحمّل الـ fallback بيظهر مكان الصفحة بس والـ header يفضل ظاهر وشغال. لو كان جوه، كان هيختفي مع كل تنقل لصفحة لسه متحمّلتش.`,
-            R`حدود الانتظار: لما أي حاجة جوه الـ Suspense بتستنى (هنا الـ chunk بتاع [[Reports]])، React بتعرض [[<PageSkeleton />]] مكان كل اللي جواه لحد ما يجهز. بعد ما الـ chunk يتحمّل مرة، المتصفح والـ [[lazy]] بيحفظوه، فالرجوع لنفس الصفحة بعد كده فوري من غير skeleton.`,
-            R`الصفحة الحالية بتترسم هنا، ولأنها جوه الـ Suspense، أي صفحة lazy لسه بتتحمّل بتعرض الـ skeleton بدل ما الشاشة تفضى أو التطبيق يقع.`,
-            R`قفلة الـ Suspense: اللي بعدها مش متغطي بالـ fallback ده.`,
-            R`قفلة الـ Fragment اللي لامم الـ header والـ Suspense.`,
-            R`قفلة قوس الـ JSX.`,
-            R`قفلة [[AppLayout]].`,
+            R`بنجيب [[createContext]] و [[useContext]] للقنوات، و [[useReducer]] للـ state. و [[type Dispatch]] و [[type ReactNode]] أنواع بس (كلمة [[type]] بتقول كده)، فمبيدخلوش في الـ bundle.`,
+            R`context أول شايل الـ state نفسها، و default [[null]] عشان نكشف لو حد استخدمه برا الـ provider. أي component بيقرا القناة دي بيعمل re-render مع كل تغيير في الـ state.`,
+            R`context تاني منفصل للـ [[dispatch]] بس. React ضامنة إن [[dispatch]] مرجعها ثابت طول عمر الـ component، فالـ components اللي بتبعت أحداث بس (زي زرار) ومبتقراش الـ state مش هتترسم تاني لما الـ state تتغير.`,
+            R`الـ provider اللي بيلف الـ wizard كله، و [[children]] هي الخطوات اللي جواه.`,
+            R`نفس [[checkoutReducer]] و [[initial]] بتوع الدرس اللي فات، بس دلوقتي عايشين في مكان واحد فوق، بدل ما كل خطوة تحتاج تاخدهم props.`,
+            R`بنحط الـ state في قناة والـ [[dispatch]] في قناة، والاتنين متداخلين حوالين [[children]]. في React 19 الـ context نفسه بيتكتب كـ provider بـ [[value]]. ولأن [[children]] اتعملت فوق في [[Checkout]]، تغيير الـ state بيرسم تاني اللي بيقرا [[StateCtx]] بس، مش كل الأولاد (جرّبناها: component بيقرا [[DispatchCtx]] بس فضل متعملش له render).`,
+            R`قفلة [[CheckoutProvider]].`,
+            R`custom hook لقراية الـ state، عشان كل الخطوات تنادي [[useCheckout()]] بدل ما تعرف اسم الـ context وتتحقق من [[null]] بنفسها.`,
+            R`بيقرا الـ state من أقرب [[StateCtx]]، والـ component اللي بينادي ده بيتسجل إنه بيقرا القناة دي، فيعمل re-render مع كل حدث بيغيّر الـ state.`,
+            R`لو مفيش provider فوق، القيمة [[null]] فبنرمي error واضح فيه اسم الـ provider الناقص، بدل «Cannot read properties of null» بعدين في مكان مش مفهوم.`,
+            R`بنرجّع الـ state، و TypeScript عارف إنها [[State]] مش [[null]] بعد الـ [[if]].`,
+            R`قفلة [[useCheckout]].`,
+            R`custom hook تاني لـ [[dispatch]] بس. الـ component اللي بيبعت أحداث ومبيعرضش بيانات يستخدم ده لوحده، فمبيتربطش بتغييرات الـ state.`,
+            R`بيقرا الـ [[dispatch]] من [[DispatchCtx]]. ولأن قيمتها عمرها ما بتتغير، السطر ده عمره ما هيسبب re-render.`,
+            R`نفس الحماية: لو اتنادى برا الـ provider، error فيه اسم الـ hook والـ provider المطلوب.`,
+            R`بنرجّع [[dispatch]] بنوعها [[Dispatch<Action>]]، فـ TypeScript يرفض أي حدث مش من الأنواع المعرّفة.`,
+            R`قفلة [[useCheckoutDispatch]].`,
+            R`خطوة الشحن: component عادي جوه الـ wizard، مش بياخد أي props.`,
+            R`بيقرا [[shipping]] من الـ state المشتركة، فالخطوة دي هتترسم تاني مع كل حرف بيتكتب (لأن الـ state بتتغير).`,
+            R`وبياخد [[dispatch]] عشان يبعت الأحداث.`,
+            R`الخانة controlled: قيمتها من الـ state، و [[onChange]] بيبعت حدث [[setShipping]] بالقيمة الجديدة مع كل حرف. والزرار بيبعت [[next]] بس من غير ما يقرر حاجة، والـ reducer هو اللي يرفض لو المدينة فاضية. و [[<>...</>]] Fragment عشان نرجّع عنصرين من غير div زيادة.`,
+            R`قفلة [[ShippingStep]].`,
+            R`عنوان الخطوة: arrow component بيقرا [[step]] بـ [[useCheckout()]] جوه الـ JSX مباشرة. ده نداء hook عادي لأنه بيحصل كل render وبنفس الترتيب. ولما الخطوة تتغير بيتحدّث لوحده، من غير ما حد يبعتله الرقم.`,
+            R`الـ wizard كله: الـ provider بيلف العنوان والخطوة، فالاتنين بيشوفوا نفس الـ state. لو [[StepTitle]] اتحطت برا [[CheckoutProvider]]، الـ hook هيرمي الـ error اللي كتبناه.`,
           ],
-          sol: R`قبل: ملف JS واحد كبير. لما جربنا صفحة فيها recharts بـ import عادي طلع [[index-*.js]] حوالي 520kB (158kB gzip) و Vite طلّع warning إن الـ chunk أكبر من 500kB. بعد [[lazy]]: [[index-*.js]] حوالي 222kB و [[Reports-*.js]] لوحده حوالي 300kB. الأرقام عندك هتختلف، بس الفكرة إن تحميل أول صفحة بقى أخف بحجم الصفحة التقيلة.
+          sol: R`الـ BackButton مش المفروض يطبع مع كل حرف، لأنه بيقرا [[DispatchCtx]] بس، وقيمته ثابتة. لو بيطبع، يا إما حاطط الـ state والـ dispatch في context واحد، يا إما الـ BackButton ابن مباشر لـ component بيعيد الرسم (زي الخطوة نفسها) فبيترسم معاه كابن عادي، وده مش ذنب الـ context. حطه جنب الخطوات مش جواها، أو لفّه في [[memo]]، وشوف الفرق.
 
-في Network لما تروح للصفحة هتلاقي [[Reports-*.js]] بيتطلب ساعتها بس، والـ skeleton بيظهر لحظة. لو ملقيتش ملف منفصل، غالبًا الصفحة لسه معمولها import عادي في ملف تاني (import واحد static كفاية يرجّعها للـ bundle الأساسي)، أو الملف مفيهوش [[export default]].`
+الـ wizard الصح: Next من غير مدينة مبيعملش حاجة، وفي الخطوة ٢ Next من غير طريقة دفع كمان لازم يتمنع (ضيف القاعدة دي في الـ reducer نفسه مش في الزرار)، و «أكّد» بيرجّعك لـ Step 1 وخانة فاضية.`,
+          solCode: R`function PaymentStep() {
+  const { payment } = useCheckout()
+  const dispatch = useCheckoutDispatch()
+  return (
+    <fieldset>
+      <label><input type="radio" name="pay" checked={payment === 'cash'} onChange={() => dispatch({ type: 'setPayment', method: 'cash' })} /> Cash</label>
+      <label><input type="radio" name="pay" checked={payment === 'card'} onChange={() => dispatch({ type: 'setPayment', method: 'card' })} /> Card</label>
+      <button onClick={() => dispatch({ type: 'next' })}>Next</button>
+    </fieldset>
+  )
+}
+function ReviewStep() {
+  const { shipping, payment } = useCheckout()
+  const dispatch = useCheckoutDispatch()
+  return <p>{shipping.city} · {payment} <button onClick={() => dispatch({ type: 'reset' })}>Confirm</button></p>
+}
+function BackButton() {
+  const dispatch = useCheckoutDispatch()
+  console.log('BackButton render')
+  return <button onClick={() => dispatch({ type: 'back' })}>Back</button>
+}
+function CurrentStep() {
+  const { step } = useCheckout()
+  return step === 1 ? <ShippingStep /> : step === 2 ? <PaymentStep /> : <ReviewStep />
+}
+export const Checkout = () => (
+  <CheckoutProvider><StepTitle /><CurrentStep /><BackButton /></CheckoutProvider>
+)
+// وفي الـ reducer:
+// if (state.step === 2 && !state.payment) return state`
         },
         {
-          cmd: "createPortal",
-          title: "ارسم modal أو tooltip برا مكانه في الـ DOM",
-          desc: R`[[createPortal(jsx, document.body)]] بيرسم الـ JSX في عنصر DOM تاني، بس الـ component بيفضل في مكانه في شجرة React: بيقرا نفس الـ context، والـ events بتطلع لأبوه في React. ده الحل لـ tooltip أو dropdown أو toast بيتقص بسبب [[overflow: hidden]] أو [[z-index]] عند الأب.
+          cmd: "custom hook",
+          title: "اعمل hook بتاعك تعيد بيه نفس المنطق",
+          desc: R`الـ custom hook دالة اسمها بيبدأ بـ [[use]] وجواها hooks تانية. بتاخد منطق بيتكرر (state و effects) وتحطه في مكان واحد، وكل component بيستخدمه بياخد نسخة state خاصة بيه.
 
-وللـ modal نفسه، أسهل طريقة accessible هي [[<dialog>]] مع [[showModal()]]: بيحبس الـ focus جواه، و Escape بيقفله، والخلفية بتبقى inert لوحدها.`,
-          example: R`import { useEffect, useRef, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
-
-export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null)
+مثال مشهور [[useDebounce]]: بيأخر القيمة لحد ما المستخدم يبطّل كتابة، فمش هتبعت طلب بحث مع كل حرف.`,
+          example: R`export function useDebounce<T>(value: T, delay = 400): T {
+  const [debounced, setDebounced] = useState(value)
   useEffect(() => {
-    const dialog = ref.current
-    if (open && dialog && !dialog.open) dialog.showModal()
-    if (!open && dialog?.open) dialog.close()
-  }, [open])
-  return createPortal(
-    <dialog ref={ref} onClose={onClose} aria-label={title}>
-      {children}<button onClick={onClose}>Close</button>
-    </dialog>,
-    document.body
-  )
+    const id = setTimeout(() => setDebounced(value), delay)
+    return () => clearTimeout(id)
+  }, [value, delay])
+  return debounced
+}
+function SearchPage() {
+  const [q, setQ] = useState('')
+  const debouncedQ = useDebounce(q, 500)
+  return <><input value={q} onChange={e => setQ(e.target.value)} /><Results query={debouncedQ} /></>
 }`,
-          try: R`افتح الـ modal من جوه div عليه [[overflow: hidden]] و [[transform]]، وشوف في Elements إن الـ dialog في آخر body. دوس Tab كذا مرة: الـ focus مش بيخرج برا. ودوس Escape وتأكد إن الـ state بقت false.`,
+          try: R`خلي Results يطبع [[console.log('search', query)]] جوه [[useEffect]] معتمد على [[[query]]]، واكتب كلمة طويلة بسرعة: هيطبع مرة واحدة بعد ما تقف. (لو حطيته في جسم الـ component هيطبع مع كل حرف بالقيمة القديمة، لأن Results بيعيد الرسم مع كل render للأب.) غيّر الـ delay لـ 0 وشوف الفرق.`,
           flag: "script",
           deep: {
-            why: "الـ modal منطقيًا تبع الزرار اللي فتحه (بيقرا نفس البيانات والـ context)، بس بصريًا لازم يبقى فوق كل حاجة. لو اترسم جوه card عليها overflow hidden، هيتقص. والـ modal المعمول بـ div بيحتاج شغل كتير عشان يبقى شغال بالكيبورد.",
-            how: R`[[createPortal(children, node)]] بيقول لـ React «الأولاد دول مكانهم في الشجرة هنا، بس حطهم في الـ DOM جوه node». فالـ context شغال عادي، وأي event جوه الـ portal بيطلع (bubble) لأبو الـ component في React حتى لو في الـ DOM مش جواه. يعني [[onClick]] على div بيلف الزرار اللي فتح الـ modal هيتنادى لما تدوس جوه الـ modal. ده بيفاجئ ناس كتير.
+            why: "نفس الـ state ونفس الـ effect بيتكتبوا في عشر components: debounce، و localStorage، و media query، و online status. نسخهم معناه عشر أماكن للـ bugs. الـ custom hook بيحطهم في مكان واحد باسم واضح.",
+            how: R`الـ hook مش سحر: دالة عادية بتتنادى جوه الـ component في كل render، والـ hooks اللي جواها بتتسجل في الـ component اللي ناداها. عشان كده اتنين components بيستخدموا [[useDebounce]] كل واحد ليه state منفصلة. الـ hooks بتشارك المنطق، مش الـ state.
 
-[[showModal()]] بيحط الـ dialog في الـ top layer بتاع المتصفح: فوق أي z-index ومش بيتقص بـ overflow، والباقي بيبقى inert (مفيش click ولا focus)، و Escape بيقفله (event اسمه cancel وبعده close)، ولما يتقفل المتصفح بيرجّع الـ focus للعنصر اللي كان عليه. و [[::backdrop]] في CSS للخلفية. بصراحة، مع showModal الـ portal مش ضروري للـ dialog نفسه، بس بيفضل مفيد لأي overlay تاني (tooltip و dropdown و toast) مالوش top layer.
+إزاي الـ debounce شغال: كل ما [[value]] يتغير (حرف جديد)، الـ cleanup بيلغي الـ timeout القديم والـ effect يعمل واحد جديد. لو فضلت تكتب، مفيش timeout بيلحق يخلص. أول ما تقف 500ms، آخر timeout يخلص و [[debounced]] تتحدث، و Results بيشوف القيمة الجديدة.
 
-الـ effect بيزامن prop [[open]] مع حالة الـ dialog الحقيقية (DOM برا React). و [[onClose]] بيخلي Escape يرجّع الـ state لـ false، فالاتنين ميختلفوش.
+البادئة [[use]] مش شكليات: eslint بيطبّق قواعد الـ hooks على أي دالة اسمها كده (متتنادش جوه if، والـ dependencies)، و React Compiler بيعتمد عليها. ولو الدالة مفيهاش أي hook، متسميهاش use: دي دالة عادية.
 
-وفي SSR (Next.js) مفيش [[document]] على السيرفر، فالـ portal لازم يترسم بعد ما الصفحة تشتغل في المتصفح.`,
-            when: "Modals و dialogs للتأكيد، و tooltips و dropdowns جوه containers بتقص، و toasts في ركن الشاشة.",
-            mistakes: R`modal بـ div من غير focus trap: المستخدم بالكيبورد بيعمل Tab ويروح للصفحة ورا. و state بتقول مفتوح والـ dialog اتقفل بـ Escape (نسيت onClose). وحروب z-index: 9999 و 99999. ونسيان إن الـ events بتطلع للأب في React: stopPropagation لو ده بيعمل مشكلة.`
+والـ debounce بيقلل عدد الطلبات بس، مبيحلش race condition: الردود لسه ممكن ترجع بترتيب غلط. لو Results بيستخدم TanStack Query بـ key فيه الـ query، المشكلة دي محلولة لوحدها.`,
+            when: "أي منطق فيه hooks اتكرر مرتين: [[useDebounce]]، و [[useLocalStorage]]، و [[useMediaQuery]]، و [[useAuth]]، و hooks بتلف TanStack Query لكل resource ([[useProducts]]).",
+            mistakes: R`دالة من غير hooks اسمها [[useFormatDate]]. و hook بيرجّع object أو دالة جديدة كل مرة، وحد يحطها في dependencies فيعمل loop. و debounce بـ lodash جوه الـ component من غير [[useMemo]] أو [[useRef]]: بيتعمل debounce جديد كل render، فكل حرف بيتأخر لوحده ومفيش حاجة بتتلغي، يعني طلب لكل حرف برضه.`
           },
-          teach: R`## الفكرة: الـ component مكانه هنا، والـ DOM بتاعه هناك
+          teach: R`## الفكرة: دالة اسمها [[use...]] جواها hooks
 
-المثال component واحد اسمه [[Modal]]: الأب بيتحكم فيه بـ [[open]] و [[onClose]]، وهو بيرسم [[<dialog>]] جوه [[document.body]] بـ [[createPortal]]، ويفتحه بـ [[showModal()]]. اتشغّل في Vite + React 19.3 في Chrome headless: حطينا الـ Modal جوه div عليه [[overflow: hidden]] و [[transform]] وعرضه 200px وطوله 40px (يعني أي حاجة جواه هتتقص)، وجنبه زرار Delete بيفتحه، وزرار تاني برا اسمه «Page button».
-
----
-
-## ١. الـ imports
-
-~~~text Modal.tsx
-import { useEffect, useRef, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
-~~~
-
-- [[useRef]]: عشان نمسك عنصر الـ [[<dialog>]] الحقيقي في الـ DOM وننادي عليه دوال.
-- [[ReactNode]]: الـ type بتاع أي حاجة ينفع تترسم (نص، JSX، array، null). ده نوع [[children]].
-- [[createPortal]] من [[react-dom]] مش [[react]]، لأنه خاص بالـ DOM.
-
-## ٢. الـ props
-
-~~~text Modal.tsx
-export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
-~~~
-
-| الـ prop | النوع | ليه |
-|---|---|---|
-| [[open]] | [[boolean]] | الأب بيقول مفتوح ولا لأ |
-| [[onClose]] | [[() => void]] | دالة من غير arguments ومش بترجّع حاجة: الـ Modal بينادها لما يتقفل |
-| [[title]] | [[string]] | اسم الـ dialog لقارئ الشاشة |
-| [[children]] | [[ReactNode]] | المحتوى |
-
-يعني الـ state في الأب، والـ Modal «controlled» (الأب هو اللي بيقرر).
-
-## ٣. الـ ref
-
-~~~text Modal.tsx
-const ref = useRef<HTMLDialogElement>(null)
-~~~
-
-[[<HTMLDialogElement>]] بيقول لـ TypeScript إن الـ ref هيشاور على [[<dialog>]]، فيعرف إن عليه [[showModal()]] و [[close()]] و [[open]]. وبيبدأ [[null]] لحد ما React ترسم العنصر.
+الـ custom hook مش حاجة جديدة في React: دالة عادية اسمها بيبدأ بـ [[use]] وبتنادي hooks تانية ([[useState]] و [[useEffect]]). المثال [[useDebounce]]: بياخد قيمة بتتغير بسرعة (اللي بيتكتب) ويرجّع نسخة منها مبتتحدثش غير لما التغيير يقف مدة معينة. اتشغّل في Vite 8.3 + React 19.3 في Chrome headless، والكتابة بـ Playwright حرف كل 80ms (من غير Strict Mode عشان كل سطر يتطبع مرة).
 
 ---
 
-## ٤. الـ effect: زامن [[open]] مع الـ dialog
+## ١. التعريف
 
-~~~text Modal.tsx
+~~~text useDebounce.ts
+export function useDebounce<T>(value: T, delay = 400): T {
+~~~
+
+- [[<T>]]: generic في TypeScript. [[T]] «أي نوع»، ويتحدد وقت الاستخدام: لو بعت string يرجع string، لو بعت رقم يرجع رقم.
+- [[value: T]]: القيمة اللي بتتغير بسرعة.
+- [[delay = 400]]: parameter ليه قيمة افتراضية: لو ماحددتش، 400 ميلي ثانية.
+- [[: T]] بعد القوسين: بيرجّع نفس النوع.
+
+## ٢. القيمة المتأخرة
+
+~~~text useDebounce.ts
+const [debounced, setDebounced] = useState(value)
+~~~
+
+state جوه الـ hook، بتبدأ بنفس القيمة. الـ state دي بتتسجل في الـ component اللي نادى الـ hook، يعني لو component تاني استخدم [[useDebounce]] هياخد state منفصلة خالص.
+
+## ٣. الـ effect: timer يتلغي ويتعمل من جديد
+
+~~~text useDebounce.ts
 useEffect(() => {
-  const dialog = ref.current
-  if (open && dialog && !dialog.open) dialog.showModal()
-  if (!open && dialog?.open) dialog.close()
-}, [open])
+  const id = setTimeout(() => setDebounced(value), delay)
+  return () => clearTimeout(id)
+}, [value, delay])
 ~~~
 
-الـ [[<dialog>]] عنده حالة جوه المتصفح (مفتوح ولا مقفول) و React مش بتتحكم فيها. الـ effect بيخلي الحالة دي تمشي ورا [[open]]:
+- [[setTimeout(fn, delay)]]: نادي [[fn]] بعد [[delay]] ميلي ثانية، وبيرجّع رقم ([[id]]) تقدر تلغيه بيه.
+- [[setDebounced(value)]]: لما الوقت يخلص، القيمة المتأخرة تبقى القيمة الحالية.
+- [[return () => clearTimeout(id)]]: الـ cleanup. React بتناديها **قبل** ما تشغّل الـ effect تاني، وكمان لما الـ component يتشال.
+- [[[value, delay]]]: شغّل الـ effect تاني مع أي تغيير فيهم.
 
-- [[open && dialog && !dialog.open]]: لازم يتفتح، والعنصر موجود، ومش مفتوح أصلًا. جربنا في Chrome: [[showModal()]] مرتين ورا بعض مش بيعمل حاجة، بس لو الـ dialog مفتوح بـ [[show()]] العادي بيرمي [[InvalidStateError]] («already open as a non-modal dialog»)، فالشرط بيحمي من الحالة دي.
-- [[dialog?.open]]: [[?.]] معناها «لو dialog مش null اقرا open، غير كده undefined».
-- [[[open]]]: الـ effect يتعاد لما [[open]] بس يتغير.
+السيناريو مع كل حرف:
 
-### [[showModal()]] بيعمل إيه؟
+1. حرف جديد، فـ [[value]] اتغيرت.
+2. React تنادي الـ cleanup القديم: الـ timer اللي فات **اتلغى** قبل ما يخلص.
+3. الـ effect يعمل timer جديد.
+4. لو الحرف اللي بعده جه قبل [[delay]]، نفس الكلام تاني. ولو المستخدم وقف، آخر timer بيخلص و [[debounced]] تتحدث.
 
-قبل الفتح وبعده:
+## ٤. الرجوع
 
-~~~text Chrome headless
-قبل:   dialog.open = false
-بعد:   dialog.open = true    matches(':modal') = true
+~~~text useDebounce.ts
+return debounced
 ~~~
 
-[[:modal]] معناها إن الـ dialog اتحط في الـ **top layer**: طبقة فوق الصفحة كلها، مش بيأثر عليها z-index ولا overflow، وكل اللي ورا بيبقى inert (مش بيستقبل click ولا focus). جربنا ندوس على «Page button» والـ modal مفتوح:
+الـ hook بيرجّع القيمة المتأخرة بس. اللي بينادي مش محتاج يعرف أي حاجة عن الـ timers.
 
-~~~text Playwright
-click #before: blocked
+## ٥. الاستخدام
+
+~~~text SearchPage.tsx
+function SearchPage() {
+  const [q, setQ] = useState('')
+  const debouncedQ = useDebounce(q, 500)
+  return <><input value={q} onChange={e => setQ(e.target.value)} /><Results query={debouncedQ} /></>
+}
 ~~~
+
+- [[q]]: اللي في الخانة دلوقتي، بيتحدث مع كل حرف (controlled input).
+- [[debouncedQ]]: نفس الكلام بس متأخر 500ms بعد آخر حرف.
+- الخانة بتاخد [[q]] (عشان الكتابة متتأخرش)، و [[Results]] بياخد [[debouncedQ]] (عشان البحث ميحصلش مع كل حرف).
 
 ---
 
-## ٥. [[createPortal(jsx, document.body)]]
+## ٦. اللي حصل
 
-~~~text Modal.tsx
-return createPortal(
-  <dialog ref={ref} onClose={onClose} aria-label={title}>
-    {children}<button onClick={onClose}>Close</button>
-  </dialog>,
-  document.body
-)
+[[Results]] بيطبع جوه [[useEffect]] معتمد على [[query]] (زي الـ solCode)، ومعاه الوقت من أول ما الصفحة اتفتحت ([[performance.now()]]). كتبنا [[react]] حرف كل 80ms:
+
+~~~text الـ Console (Chrome، delay 500)
+[log] search "" 207ms
+>> typing react (80ms per key)
+>> done typing 1620ms
+[log] search "react" 2040ms
 ~~~
 
-- أول argument: الـ JSX اللي هيترسم.
-- تاني argument: عنصر DOM هيترسم **جواه**. هنا [[document.body]].
-- [[onClose={onClose}]]: الـ dialog بيطلع event اسمه [[close]] كل ما يتقفل بأي طريقة (زرار، أو Escape، أو [[close()]])، فالأب يعرف دايمًا.
-- [[aria-label={title}]]: الاسم اللي قارئ الشاشة بيقوله لما الـ dialog يفتح.
+- [[search ""]] أول مرة: الـ effect بيشتغل بعد أول render دايمًا.
+- ٥ حروف ومفيش غير بحث واحد. آخر حرف اتكتب حوالي 1540ms (Playwright بيستنى 80ms بعده قبل ما يكمّل، فطبعنا 1620)، والبحث 2040ms: بعد آخر حرف بـ 500ms بالظبط تقريبًا.
 
-اللي حصل في الـ DOM:
-
-~~~text Chrome headless
-dialog parent = BODY
-body children: DIV#root, SCRIPT, DIALOG
+~~~text الـ HTML
+50ms بعد الكتابة:   <input value="react"><p>Results for: </p>
+750ms بعد الكتابة:  <input value="react"><p>Results for: react</p>
 ~~~
 
-الـ dialog آخر حاجة في [[body]]، مش جوه الـ div اللي عليه [[overflow: hidden]]، مع إن الـ component مكتوب جواه في الـ JSX. ومقاسه 146×109px، يعني أكبر من الـ div الصغير وما اتقصّش.
+الخانة فيها الكلمة على طول، والنتايج لسه فاضية لحد ما الـ debounce يخلص.
 
----
+### بـ delay صفر
 
-## ٦. حاجتين بيفاجئوا
-
-### الـ events بتطلع للأب في React، مش في الـ DOM
-
-حطينا [[onClick]] على الـ div اللي حوالين الـ Modal بيطبع سطر. ودوسنا على زرار «Yes» **جوه** الـ modal:
-
-~~~text الـ console
-card onClick (React parent) fired
+~~~text الـ Console (delay 0)
+[log] search "" 213ms
+>> typing react (80ms per key)
+[log] search "r" 1248ms
+[log] search "re" 1283ms
+[log] search "rea" 1374ms
+[log] search "reac" 1467ms
+[log] search "react" 1562ms
 ~~~
 
-في الـ DOM الزرار مش جوه الـ div خالص، بس React بتطلّع الـ event على شجرة الـ components بتاعتها، والـ Modal ابن الـ div هناك. لو ده عامل مشكلة: [[e.stopPropagation()]] جوه الـ modal.
-
-### الـ focus والكيبورد
-
-[[showModal()]] حط الـ focus على أول زرار جوه. ودوسنا Tab ست مرات:
-
-~~~text الـ focus بعد كل Tab
-BUTTON (Close) -> BODY -> yes -> BUTTON (Close) -> BODY -> yes
-~~~
-
-الـ focus بيلف على زرارين الـ dialog، و [[BODY]] معناها إنه راح لشريط المتصفح نفسه، ورجع. عمره ما وصل لـ «Page button» اللي ورا.
-
-### Escape
-
-~~~text بعد Escape
-console: onClose
-dialog.open = false    open عند الأب = false    الـ focus على: openBtn
-~~~
-
-المتصفح قفل الـ dialog، وبعت [[close]]، فـ [[onClose]] اتنادى والأب خلّى [[open]] بـ false، فالاتنين متطابقين. والـ focus رجع لزرار Delete اللي فتحه، من غير ولا سطر كود مننا.
+كل timer بيخلص قبل الحرف اللي بعده (0ms أقل من 80ms)، فمفيش حاجة بتتلغي: بحث مع كل حرف.
 
 ---
 
 ## الخلاصة
 
-| المشكلة | الحل في المثال |
+| الحتة | ليه |
 |---|---|
-| الـ modal بيتقص أو تحت حاجة | [[showModal()]] (top layer)، و [[createPortal]] لأي overlay تاني |
-| الـ focus بيهرب للصفحة | [[showModal()]] بيخلي الباقي inert |
-| Escape قفله والـ state لسه true | [[onClose]] على الـ [[<dialog>]] |
-| [[open]] اتغير والـ dialog لأ | effect بيزامنهم بـ [[showModal]] و [[close]] |
+| اسمه [[use...]] | eslint و React Compiler يطبّقوا قواعد الـ hooks عليه |
+| [[useState]] جواه | كل component بينادي الـ hook بياخد نسخة state خاصة بيه |
+| [[setTimeout]] في effect | التأخير |
+| الـ cleanup بـ [[clearTimeout]] | يلغي الـ timer القديم مع كل حرف، فمفيش غير آخر واحد اللي يخلص |
+| [[<T>]] | الـ hook يشتغل مع أي نوع |
 
-> الـ portal بيغيّر مكان الـ DOM بس. الـ context والـ events لسه ماشيين على شجرة React.`,
+الـ hooks بتشارك **المنطق** بين الـ components، مش الـ state.`,
           lines: [
-            R`[[useEffect]] عشان نفتح ونقفل الـ dialog بعد الرسم، و [[useRef]] عشان نوصل لعنصر الـ [[<dialog>]] الحقيقي في الـ DOM، و [[ReactNode]] هو نوع أي حاجة تتحط كـ children (نص، عناصر، array، أو [[null]]).`,
-            R`[[createPortal]] جاية من [[react-dom]] مش [[react]]، لأنها خاصة بالـ DOM: بترسم JSX جوه عنصر DOM تاني غير مكان الـ component في الصفحة.`,
-            R`modal «controlled»: الأب هو اللي شايل هل هو مفتوح ولا لأ ([[open]])، والـ modal بيبلّغه لما المستخدم يقفله ([[onClose]]) عشان الأب يحدّث الـ state بتاعته. [[title]] للاسم اللي قارئ الشاشة يقوله، و [[children]] للمحتوى اللي الأب عايز يحطه جوه.`,
-            R`[[useRef]] بيدّي object ثابت بين الـ renders، و React بتحط في [[ref.current]] عنصر الـ [[<dialog>]] بعد ما يترسم (عن طريق [[ref={ref}]] تحت). محتاجينه لأن [[showModal()]] و [[close()]] دوال على عنصر الـ DOM، ومفيش prop في JSX بيعمل كده.`,
-            R`الـ effect ده بيزامن الـ prop [[open]] مع حالة الـ dialog الحقيقية في المتصفح. لازم يبقى effect لأن [[ref.current]] بيبقى فيه العنصر بعد ما React تحطه في الصفحة بس، مش وقت حساب الـ JSX.`,
-            R`بنحفظ العنصر في متغير عشان السطرين اللي جايين. ممكن يبقى [[null]] لو العنصر مش مترسوم، عشان كده الشرطين تحت بيتأكدوا منه قبل ما يستخدموه.`,
-            R`لو المفروض يتفتح، والعنصر موجود، ومش مفتوح أصلًا: نادي [[showModal()]]. الشرط [[!dialog.open]] بيمنع إننا نفتحه تاني وهو مفتوح. و [[showModal]] (مش [[show]]) هو اللي بيحطه في الـ top layer فوق كل حاجة، ويقفل الصفحة اللي ورا، ويحرّك الـ focus جواه، ويخلي Escape يقفله.`,
-            R`لو المفروض يتقفل وهو لسه مفتوح: نادي [[close()]]، و [[?.]] بتحمي لو [[dialog]] لسه [[null]]. ده اللي بيحصل لما الأب يغيّر [[open]] لـ [[false]] من عنده، زي بعد ما الحفظ يخلص.`,
-            R`الـ effect بيتعاد بس لما [[open]] يتغير. الـ [[ref]] مش محتاج يتحط في الـ array لأن الـ object بتاعه ثابت طول عمر الـ component. لو شلت الـ array الـ effect هيتنفذ بعد كل render؛ مش هيكسر حاجة هنا بسبب الشروط، بس شغل على الفاضي.`,
-            R`بدل ما نرجّع الـ JSX عادي، بنلفّه في [[createPortal]] فيترسم جوه [[document.body]] مش جوه الأب، فـ [[overflow: hidden]] أو [[transform]] على أي أب مش بيقصّوه. والـ events زي [[onClick]] بتطلع (bubble) في شجرة React مش شجرة الـ DOM، فـ [[onClick]] على أب في الـ JSX هيستقبل clicks من جوه الـ modal.`,
-            R`[[ref={ref}]] بيوصّل العنصر بالـ ref اللي فوق. [[onClose]] بيتنادى مع أي قفلة للـ dialog، سواء Escape أو [[close()]]، فالأب دايمًا يعرف ويخلي [[open]] بـ [[false]]؛ من غيره المستخدم يقفل بـ Escape والأب لسه فاكره مفتوح، ومرة الجاية [[setOpen(true)]] مش هيغيّر حاجة فمش هيتفتح. و [[aria-label]] بيدّي الـ dialog اسم يقوله قارئ الشاشة.`,
-            R`المحتوى اللي الأب بعته، وبعده زرار قفل بينادي [[onClose]]، فالأب يخلي [[open]] بـ [[false]] والـ effect يقفل الـ dialog. [[onClick={onClose}]] بتدّي الدالة نفسها؛ لو كتبت [[onClick={onClose()}]] هتتنادى وقت الرسم مش وقت الضغط.`,
-            R`قفلة الـ [[<dialog>]]، والفاصلة لأن الـ JSX ده أول argument لـ [[createPortal]].`,
-            R`تاني argument: عنصر الـ DOM اللي الـ JSX هيترسم جواه. لازم يكون موجود وقت الرسم، فده بيشتغل في المتصفح؛ في SSR مفيش [[document]] فمحتاج تأجّل الـ portal لبعد الـ mount.`,
-            R`قفلة نداء [[createPortal]].`,
-            R`قفلة [[Modal]].`,
+            R`hook عام: [[<T>]] معناها إنه شغال مع أي نوع (نص، رقم، object)، وبيرجّع نفس النوع اللي دخل. و [[delay = 400]] قيمة افتراضية لو اللي بينادي مبعتش مدة.`,
+            R`state جوه الـ hook شايلة القيمة «المتأخرة»، وبتبدأ بنفس القيمة الأولى. كل component بينادي [[useDebounce]] بياخد نسخة state خاصة بيه، مش مشتركة.`,
+            R`effect بيشتغل بعد الرسم، وبيتعاد كل ما [[value]] أو [[delay]] يتغيروا (حسب الـ deps تحت).`,
+            R`بيبدأ timer: بعد [[delay]] ملي ثانية يحط [[value]] في الـ state المتأخرة، وده بيعمل re-render للـ component اللي بيستخدم الـ hook. و [[id]] بنحتفظ بيه عشان نقدر نلغي الـ timer.`,
+            R`الـ cleanup: React بتناديها قبل ما تشغّل الـ effect تاني (يعني لما [[value]] تتغير قبل ما المدة تخلص)، وكمان لما الـ component يتشال. فالـ timer القديم بيتلغى ويبدأ واحد جديد، والقيمة مبتتحدّثش غير لما الكتابة تقف [[delay]] كاملة. من غيرها كل حرف هيوصل متأخر، مش بس آخر واحد.`,
+            R`قفلة الـ effect، والـ deps [[[value, delay]]]: لو شيلت [[value]] الـ effect مش هيعرف إن فيه قيمة جديدة، ولو شيلت الـ array خالص هيشتغل بعد كل render.`,
+            R`بيرجّع القيمة المتأخرة بس. الـ hook ده بيخبي الـ state والـ effect جواه، واللي بيستخدمه بيشوف قيمة وخلاص.`,
+            R`قفلة [[useDebounce]].`,
+            R`صفحة بحث بتستخدم الـ hook.`,
+            R`[[q]] هي اللي بتتكتب دلوقتي، وبتتحدّث مع كل حرف فالخانة تفضل سريعة الاستجابة.`,
+            R`[[debouncedQ]] نفس [[q]] بس متأخرة: مبتتغيرش غير لما المستخدم يبطّل كتابة نص ثانية. فلو كتب «mug» بسرعة، [[debouncedQ]] هتتغير مرة واحدة بدل تلات مرات.`,
+            R`الخانة controlled بـ [[q]] اللحظية (لو حطيت [[debouncedQ]] هنا الكتابة هتعلّق). و [[Results]] بتاخد المتأخرة، فالطلب أو الفلترة التقيلة بتحصل مرة بعد ما الكتابة تقف، مش مع كل حرف.`,
+            R`قفلة [[SearchPage]].`,
           ],
-          sol: R`في Elements هتلاقي [[<dialog>]] آخر حاجة في [[body]] مش جوه الـ div، فالـ [[overflow: hidden]] والـ [[transform]] مش بيقصّوه. وبما إن [[showModal()]] بيحطه في الـ top layer، باقي الصفحة بتبقى inert: Tab بيلف على الزراير اللي جوه الـ dialog (وممكن يروح لشريط المتصفح) بس عمره ما يوصل لعنصر في الصفحة ورا.
+          sol: R`لو كتبت «react» بسرعة هتلاقي [[search react]] مرة واحدة بعد نص ثانية من آخر حرف. كل حرف بيغيّر [[value]]، فالـ cleanup بيلغي الـ timeout اللي فات قبل ما يخلص، ومفيش غير آخر واحد اللي بيكمّل.
 
-Escape بيقفل الـ dialog، والـ [[close]] event بينادي [[onClose]]، ففي React DevTools هتلاقي [[open]] عند الأب بقت [[false]]. لو قفل بـ Escape والـ state فضلت true، يبقى onClose مش متوصّل، والمرة الجاية [[open]] مش هتتغير فالـ effect مش هيشتغل والـ modal مش هيفتح. ولو Tab خرج للصفحة، يبقى استخدمت [[show()]] بدل [[showModal()]].`
+مع delay [[0]] هيطبع مع كل حرف ([[search r]]، [[search re]]...) لأن الـ timeout بيخلص قبل ما تلحق تكتب الحرف اللي بعده. ولو حطيت الـ log في جسم Results بدل الـ effect، هيطبع مع كل حرف بقيمة فاضية أو قديمة، ودا مش معناه إن الـ debounce بايظ: ده render عادي للابن مع أبوه، والـ query لسه متغيرتش.`,
+          solCode: R`function Results({ query }: { query: string }) {
+  useEffect(() => {
+    console.log('search', query)
+  }, [query])
+  return <p>Results for: {query}</p>
+}`
+        },
+        {
+          cmd: "useLocalStorage",
+          title: "state بتفضل بعد ما تقفل الصفحة",
+          desc: R`hook بيشتغل زي [[useState]] بالظبط، بس بيقرا القيمة الأولى من localStorage ويكتب فيه مع كل تغيير. مناسب للثيم، وآخر تاب اتفتح، ومسودة فورم.
+
+تلات حاجات لازم تتعمل صح: القراية الأولى lazy (دالة جوه [[useState]]) عشان متقراش التخزين مع كل render، و [[try/catch]] لأن الـ JSON ممكن يبقى بايظ أو التخزين مقفول، والكتابة في effect بعد ما الـ state تتغير، فالـ updater function تشتغل صح.`,
+          example: R`export function useLocalStorage<T>(key: string, initial: T) {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const raw = localStorage.getItem(key)
+      return raw !== null ? (JSON.parse(raw) as T) : initial
+    } catch {
+      return initial
+    }
+  })
+  useEffect(() => {
+    try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* مليان أو مقفول */ }
+  }, [key, value])
+  return [value, setValue] as const
+}
+// const [theme, setTheme] = useLocalStorage<'light' | 'dark'>('theme', 'light')`,
+          try: R`استخدمه لعداد، واضغط كذا مرة واعمل refresh: الرقم باقي. بعدين من DevTools > Application > Local Storage غيّر القيمة لـ [[{bad json]] واعمل refresh: المفروض يرجع للقيمة الأولى من غير ما الصفحة تقع.`,
+          flag: "script",
+          deep: {
+            why: "الـ state بتروح مع الـ refresh. حاجات زي الثيم واللغة لازم تفضل، والمستخدم هيضايق لو كل مرة يرجع يختارها. localStorage أبسط تخزين في المتصفح، والـ hook بيخلي استخدامه زي state عادية.",
+            how: R`[[useState(() => ...)]] بينادي الدالة مرة واحدة بس في أول render. localStorage متزامن وبيقرا من الديسك، فمتقراهوش في كل render.
+
+ليه الكتابة في effect؟ عشان [[setValue]] هنا هي بتاعة React نفسها، فبتقبل updater ([[setCount(c => c + 1)]]) وبتتجمع صح في الطابور. والـ effect بيكتب القيمة النهائية بعد الـ render.
+
+في مشروع حقيقي كان الـ hook بيلف [[setValue]] بدالة بتحسب [[value(storedValue)]] من الـ closure وتكتب في localStorage على طول. المشكلة: لو اتنادت مرتين في نفس الـ event بـ updater، التانية بتحسب من نفس القيمة القديمة، فزيادتين بيبقوا واحدة. نفس bug الـ [[setCount(count + 1)]] مرتين.
+
+حاجات تانية: localStorage بيخزّن نصوص بس (من هنا JSON)، وحده حوالي 5MB، والتاب التاني بيعرف بالتغيير من event اسمه [[storage]] لو عايز تزامن التابات. وفي Next.js مفيش localStorage على السيرفر، فالقراية وقت الرسم هتعمل hydration mismatch: اقراه في effect أو استخدم [[useSyncExternalStore]].
+
+ولو الـ state دي جوه store عام، [[persist]] بتاع Zustand بيعمل ده لوحده (درس جاي).`,
+            when: "تفضيلات المستخدم، ومسودات، وآخر اختيار. مش للبيانات الحساسة.",
+            mistakes: R`توكن الدخول في localStorage: أي XSS يقراه، والأأمن httpOnly cookie (تاب أمان الموقع). و [[JSON.parse]] من غير try فالصفحة تقع لو القيمة بايظة. وتخزين بيانات كبيرة (localStorage بيوقف الـ main thread وهو بيكتب). والـ updater bug اللي فوق.`
+          },
+          teach: R`## الفكرة: [[useState]] بيقرا ويكتب في localStorage
+
+hook شكله من برا زي [[useState]] بالظبط ([[[value, setValue]]])، بس القيمة الأولى جاية من localStorage لو موجودة، وكل تغيير بيتكتب فيه. فالقيمة بتفضل بعد الـ refresh وبعد ما تقفل المتصفح. اتشغّل في Vite 8.3 + React 19.3 في Chrome headless، والضغط والـ refresh بـ Playwright.
+
+---
+
+## ١. التعريف
+
+~~~text useLocalStorage.ts
+export function useLocalStorage<T>(key: string, initial: T) {
+~~~
+
+- [[<T>]]: generic، نوع القيمة بيتحدد من الاستخدام: [[useLocalStorage('count', 0)]] يبقى [[T]] هو [[number]].
+- [[key]]: اسم الخانة في localStorage. [[initial]]: القيمة لو مفيش حاجة متخزنة.
+
+## ٢. القراية الأولى (lazy)
+
+~~~text useLocalStorage.ts
+const [value, setValue] = useState<T>(() => {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw !== null ? (JSON.parse(raw) as T) : initial
+  } catch {
+    return initial
+  }
+})
+~~~
+
+- [[useState(() => ...)]]: لما تدّي [[useState]] **دالة** بدل قيمة، React بتناديها مرة واحدة بس في أول render (lazy initializer). لو كتبت [[useState(localStorage.getItem(key))]] كانت القراية هتحصل مع كل render وتترمي.
+- [[localStorage.getItem(key)]]: بيرجّع النص المتخزن، أو [[null]] لو المفتاح مش موجود.
+- [[raw !== null ? ... : initial]]: موجود؟ حوّله. مش موجود؟ القيمة الافتراضية.
+- [[JSON.parse(raw)]]: localStorage بيخزّن **نصوص** بس، فالرقم [[3]] متخزن [["3"]]، والـ object متخزن JSON. [[JSON.parse]] بيرجّعه لأصله.
+- [[as T]]: [[JSON.parse]] بيرجّع [[any]]، والـ [[as]] بيقول لـ TypeScript يعامله كـ [[T]]. (مفيش تحقق حقيقي: لو حد كتب نوع تاني في التخزين، هيعدّي.)
+- [[try { ... } catch { ... }]]: لو [[JSON.parse]] رمى error (النص مش JSON سليم)، أو المتصفح قافل التخزين، نرجع للافتراضي بدل ما الصفحة تقع. [[catch]] من غير [[(e)]] مسموحة لو مش محتاج الـ error.
+
+## ٣. الكتابة في effect
+
+~~~text useLocalStorage.ts
+useEffect(() => {
+  try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* مليان أو مقفول */ }
+}, [key, value])
+~~~
+
+- [[JSON.stringify(value)]]: القيمة لنص JSON.
+- [[localStorage.setItem]]: ممكن يرمي لو التخزين مليان (حوالي 5MB لكل موقع)، فبرضه جوه try.
+- [[[key, value]]]: اكتب كل ما القيمة أو المفتاح يتغيروا.
+
+ليه في effect ومش جوه دالة set بتاعتنا؟ عشان [[setValue]] اللي بنرجّعها هي بتاعة React نفسها، فبتقبل updater ([[c => c + 1]]) وبتتجمع صح. والـ effect بيكتب القيمة **النهائية** بعد الـ render.
+
+## ٤. الرجوع
+
+~~~text useLocalStorage.ts
+return [value, setValue] as const
+~~~
+
+[[as const]] بيخلي TypeScript يفهم الـ array دي tuple ثابت: أول عنصر [[T]] وتاني عنصر دالة set. من غيرها النوع هيبقى array كل عنصر فيها «[[T]] أو دالة»، و [[count + 1]] مش هيعدّي.
+
+---
+
+## ٥. اللي حصل
+
+[[ClickCounter]] من الـ solCode، وزودنا زرار [[+2]] بينادي [[setCount(c => c + 1)]] مرتين في نفس الضغطة. وكل خطوة بنطبع الزرار وقيمة [[localStorage.count]]:
+
+~~~text الناتج (Chrome)
+fresh                      button=0  localStorage.count="0"
+after 3 clicks             button=3  localStorage.count="3"
+after refresh              button=3  localStorage.count="3"
+after +2                   button=5  localStorage.count="5"
+set to bad json            button=5  localStorage.count="{bad json"
+after refresh              button=0  localStorage.count="0"
+~~~
+
+- **fresh**: التخزين فاضي، فالقيمة [[0]]، والـ effect كتب [["0"]] على طول.
+- **after refresh**: الـ lazy initializer قرا [["3"]] و [[JSON.parse]] رجّعه [[3]].
+- **after +2**: الزيادتين اتحسبوا (3 لـ 5)، لأن الـ updaters بتتجمع في طابور React، والـ effect كتب النتيجة النهائية مرة.
+- **bad json**: كتبنا [[{bad json]] بإيدنا. بعد الـ refresh، [[JSON.parse]] رمى:
+
+~~~text Chrome
+SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+~~~
+
+الـ [[catch]] مسكه ورجّع [[0]]، والـ effect كتب [["0"]] فوق القيمة البايظة، فالتخزين اتصلّح لوحده والصفحة موقعتش.
+
+---
+
+## الخلاصة
+
+| الحتة | ليه |
+|---|---|
+| [[useState(() => ...)]] | يقرا التخزين مرة واحدة بس |
+| [[JSON.parse]] / [[JSON.stringify]] | localStorage نصوص بس |
+| [[try/catch]] في الاتنين | JSON بايظ، أو تخزين مليان أو مقفول |
+| الكتابة في [[useEffect]] | الـ updaters تشتغل صح، والقيمة النهائية هي اللي تتكتب |
+| [[as const]] | النوع يبقى tuple زي [[useState]] |
+
+مش للبيانات الحساسة (توكنات الدخول): أي XSS يقدر يقرا localStorage.`,
+          lines: [
+            R`hook عام: [[key]] اسم الخانة في [[localStorage]]، و [[initial]] القيمة لو مفيش حاجة محفوظة. و [[<T>]] بيخلي نوع القيمة اللي راجعة هو نوع [[initial]].`,
+            R`[[useState]] بدالة (lazy initializer): React بتنادي الدالة دي في أول render بس، وبعد كده بتتجاهلها. لو كتبت [[useState(readStorage())]] كانت القراية والـ [[JSON.parse]] هيحصلوا مع كل render على الفاضي.`,
+            R`[[try]] لأن الخطوتين اللي جاية ممكن يرموا error: [[localStorage]] ممكن يبقى مقفول (إعدادات خصوصية) أو مش موجود (على السيرفر في SSR)، والنص المحفوظ ممكن يكون مش JSON صحيح.`,
+            R`بيقرا النص المحفوظ تحت [[key]]. [[getItem]] بترجّع [[null]] لو المفتاح مش موجود، ودايمًا بترجّع نص، حتى لو اللي اتحفظ كان رقم.`,
+            R`لو فيه نص، [[JSON.parse]] بيرجّعه القيمة الأصلية (رقم أو object) و [[as T]] بتقول لـ TypeScript نوعها. لو [[null]] (أول زيارة) بناخد [[initial]]. وبنقارن بـ [[!== null]] مش truthiness عشان النص الفاضي يتعامل صح.`,
+            R`لو أي حاجة جوه [[try]] رمت error (JSON بايظ أو التخزين مقفول):`,
+            R`بنرجع للقيمة الافتراضية، فالصفحة تشتغل عادي بدل ما تقع بسبب بيانات قديمة بايظة.`,
+            R`قفلة الـ [[catch]].`,
+            R`قفلة الدالة اللي اتبعتت لـ [[useState]]، وقوس [[useState]] نفسه.`,
+            R`effect بيكتب القيمة في التخزين. بيشتغل بعد أول رسم (فبيكتب القيمة الأولى حتى لو كانت هي الافتراضية)، وبعدين بعد كل تغيير في [[key]] أو [[value]].`,
+            R`[[JSON.stringify]] بيحوّل القيمة لنص عشان [[localStorage]] مبيشيلش غير نصوص. و [[try/catch]] لأن [[setItem]] بترمي لو التخزين مليان (QuotaExceededError) أو مقفول، ومش عايزين ده يوقع الـ component.`,
+            R`الـ deps: لو [[value]] اتغيرت بـ [[setValue]] بيتحفظ، ولو [[key]] اتغير بيتكتب تحت المفتاح الجديد. ولو شيلت [[value]] من هنا، التغييرات مش هتتحفظ خالص.`,
+            R`بيرجّع نفس شكل [[useState]]: [[[value, setValue]]] فاللي بيستخدمه يكتب [[const [theme, setTheme] = useLocalStorage('theme', 'light')]]. و [[as const]] بتخلي TypeScript يفهمها tuple (أول عنصر قيمة وتاني عنصر دالة) بدل array أي عنصر فيها ممكن يبقى أي حاجة من الاتنين.`,
+            R`قفلة [[useLocalStorage]].`,
+          ],
+          sol: R`بعد refresh الرقم فاضل زي ما سبته، وفي Local Storage هتلاقي key [[count]] قيمته الرقم كنص JSON. بعد ما تغيرها لـ [[{bad json]] وتعمل refresh، [[JSON.parse]] بيرمي error، والـ catch بيرجّع القيمة الأولى ([[0]])، والـ effect بيكتب [[0]] فوق القيمة البايظة، فالتخزين اتصلّح لوحده.
+
+لو الصفحة وقعت بـ [[SyntaxError: Expected property name or '}' in JSON at position 1]] (رسالة Chrome، وفي متصفحات تانية «Unexpected token»)، الـ try/catch مش حوالين الـ parse. ولو الرقم رجع صفر مع كل refresh من غير ما تبوّظ حاجة، غالبًا بتقرا في effect بعد الرسم بدل الـ lazy initializer، أو الـ key اتغير.`,
+          solCode: R`function ClickCounter() {
+  const [count, setCount] = useLocalStorage('count', 0)
+  return <button onClick={() => setCount(c => c + 1)}>{count}</button>
+}`
         }
       ]
     }
