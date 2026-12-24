@@ -162,7 +162,7 @@ Get-NetTCPConnection: No matching MSFT_NetTCPConnection objects found ...
 - لوب الانتظار: كل نص ثانية يسأل البورت، ٢٠ مرة = ١٠ ثواني. ولو العملية نفسها ماتت ([[HasExited]]) بيوقف بدري بدل ما يستنى للآخر.
 - علامات التنصيص حوالين مسار [[server.ps1]] جوه [[-ArgumentList]]: من غيرها أي مسار فيه مسافة بيقع (تمرين [[Start-Process]] في نفس الوحدة).
 - الـ PID في الملف هو بتاع [[pwsh]] اللي شغّال السكربت. مع [[npm run dev]] الحقيقي، npm بيفتح [[node]] كعملية ابن، وقفل npm ممكن يسيب node شغال. الحل: شغّل [[node server.js]] مباشرة، أو اقفل صاحب البورت ([[OwningProcess]]) لو هو ابن العملية اللي في الملف.` },
-        { lvl: 'كبير', t: R`QA بالصور لموقعك`, what: R`طوّر [[screenshots.ps1]]: لستة الصفحات جاية من ملف [[pages.txt]]، وكل صفحة بتتصوّر بمقاسين (1440 و 390)، وكل صورة بتتفحص: موجودة ولا لأ، وحجمها مش صغير بشكل مريب (صفحة فاضية بتطلع صورة صغيرة جدًا). في الآخر ملخص بعدد OK و FAIL، وسطر لكل صورة في [[shots.log]]، و [[exit 1]] لو فيه FAIL. بيجمع الوحدة دي مع «ملفات وفولدرات» و «قراءة وكتابة».`, done: R`لينك صح بيطلع OK بمقاسين، ولينك لصفحة مش موجودة أو سيرفر واقف بيطلع FAIL وواضح أنهي صفحة، و [[$LASTEXITCODE]] بعدها [[1]]، وتشغيله تاني بيمسح الصور القديمة قبل ما يصوّر.`, ext: R`قارن كل صورة بصورة مرجعية محفوظة (الحجم أو الـ hash بـ [[Get-FileHash]]) وطلّع الصفحات اللي اتغيّرت بس، وزوّد مقاس تابلت، واعمل صفحة HTML فيها كل الصور جنب بعض.`, sol: R`**هتشوف إيه:** صفحة سليمة = OK بمقاسين، صفحة فاضية أو سيرفر واقف = FAIL، و [[exit 1]].
+        { lvl: 'كبير', t: R`QA بالصور لموقعك`, what: R`طوّر [[screenshots.ps1]]: لستة الصفحات جاية من ملف [[pages.txt]]، وكل صفحة بتتصوّر بمقاسين (1440 و 540)، وكل صورة بتتفحص: موجودة ولا لأ، وحجمها مش صغير بشكل مريب (صفحة فاضية بتطلع صورة صغيرة جدًا). في الآخر ملخص بعدد OK و FAIL، وسطر لكل صورة في [[shots.log]]، و [[exit 1]] لو فيه FAIL. بيجمع الوحدة دي مع «ملفات وفولدرات» و «قراءة وكتابة».`, done: R`لينك صح بيطلع OK بمقاسين، ولينك لصفحة مش موجودة أو سيرفر واقف بيطلع FAIL وواضح أنهي صفحة، و [[$LASTEXITCODE]] بعدها [[1]]، وتشغيله تاني بيمسح الصور القديمة قبل ما يصوّر.`, ext: R`قارن كل صورة بصورة مرجعية محفوظة (الحجم أو الـ hash بـ [[Get-FileHash]]) وطلّع الصفحات اللي اتغيّرت بس، وزوّد مقاس تابلت، واعمل صفحة HTML فيها كل الصور جنب بعض.`, sol: R`**هتشوف إيه:** صفحة سليمة = OK بمقاسين، صفحة فاضية أو سيرفر واقف = FAIL، و [[exit 1]].
 
 ~~~powershell shots-qa.ps1
 # shots-qa.ps1: صوّر كل صفحة في pages.txt بمقاسين وافحص الصور
@@ -172,7 +172,7 @@ if (-not (Test-Path $chrome)) { $chrome = "C:\Program Files (x86)\Microsoft\Edge
 $log = 'shots.log'
 Remove-Item $OutDir -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $OutDir | Out-Null
-$sizes = @{ desk = '1440,900'; mob = '390,844' }
+$sizes = @{ desk = '1440,900'; mob = '540,844' }
 $ok = 0; $fail = 0; $i = 0
 foreach ($url in Get-Content $Pages | Where-Object { $_.Trim() -and -not $_.StartsWith('#') }) {
     $i++
@@ -203,9 +203,9 @@ http://127.0.0.1:45999/
 
 ~~~text الناتج (7.7 و 5.1)
 OK   desk file:///C:/Users/student/lab/rich.html  152.8 KB
-OK   mob  file:///C:/Users/student/lab/rich.html  60.1 KB
+OK   mob  file:///C:/Users/student/lab/rich.html  89.6 KB
 FAIL desk file:///C:/Users/student/lab/thin.html  6.7 KB (too small)
-FAIL mob  file:///C:/Users/student/lab/thin.html  3.7 KB (too small)
+FAIL mob  file:///C:/Users/student/lab/thin.html  4.0 KB (too small)
 FAIL desk http://127.0.0.1:45999/  no image
 FAIL mob  http://127.0.0.1:45999/  no image
 OK=2 FAIL=4
@@ -869,11 +869,11 @@ C:\Users\student\lab\job
 File Not Found
 ~~~
 
-في Windows PowerShell 5.1 [[-Environment]] مش موجود ([[A parameter cannot be found that matches parameter name 'Environment'.]]) فالأمر كله موقعش ومفيش ملفات اتعملت. في 5.1 حط المتغير في [[$env:MODE = 'test']] قبل [[Start-Process]] (البرنامج الجديد بيورث متغيرات PowerShell).
+في Windows PowerShell 5.1 [[-Environment]] مش موجود ([[A parameter cannot be found that matches parameter name 'Environment'.]]) فالأمر كله وقع ومفيش ملفات اتعملت. في 5.1 حط المتغير في [[$env:MODE = 'test']] قبل [[Start-Process]] (البرنامج الجديد بيورث متغيرات PowerShell)، وامسحه بعدها بـ [[Remove-Item Env:MODE]]. جربت كده في 5.1 بنفس السطر من غير [[-Environment]]: طلّع نفس التلات سطور بالظبط ([[mode=test]] والفولدر و [[File Not Found]]).
 
 | الـ parameter | بيعمل إيه | إمتى بتستخدمه |
 |---|---|---|
-| [[Start-Process -FilePath cmd.exe]] | البرنامج (أو الملف أو اللينك) اللي هيتشغّل. ده اللي بيتملي في [[Start-Process notepad]] | دايمًا |
+| [[Start-Process -FilePath cmd.exe]] | البرنامج (أو الملف أو اللينك) اللي هيتشغّل. ده اللي بيتملي في [[Start-Process notepad]] | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
 | [[Start-Process -WorkingDirectory job]] | الفولدر اللي البرنامج هيبدأ فيه: [[cd]] جوه cmd طبع [[...\job]] مش فولدر PowerShell | أدوات بتدوّر على ملفات إعداداتها في الفولدر الحالي ([[npm]]، [[git]]، سكربتات build) |
 | [[Start-Process -Environment @{ MODE = 'test' }]] | متغيرات بيئة للبرنامج ده بس، من غير ما تغيّر متغيرات جلستك. PowerShell 7 بس | تشغّل نفس البرنامج بإعدادات مختلفة ([[NODE_ENV]]، [[PORT]]) من غير ما تلوّث الترمنال |
 | [[Start-Process -NoNewWindow]] | البرنامج بيشتغل جوه نفس الترمنال بدل نافذة جديدة | أدوات سطر أوامر عايز تشوف خرجها أو تحوّله لملف |
@@ -1115,7 +1115,7 @@ $chromeArgs = @("--headless=new", "--screenshot=$env:TEMP\page.png", "http://loc
         {
           cmd: "screenshots.ps1",
           title: "صوّر صفحات موقعك بـ Chrome من غير أي مكتبة",
-          desc: R`Chrome نفسه يقدر يصوّر صفحة من غير ما يفتح نافذة: [[--headless=new --screenshot=file.png --window-size=1440,900]]. لوب على لستة صفحات بمقاسات مختلفة، و [[Start-Process -Wait]] يستنى كل صورة تخلص، و [[--virtual-time-budget]] يدّي الصفحة وقت تحمّل الـ JavaScript والخطوط.`,
+          desc: R`Chrome نفسه يقدر يصوّر صفحة من غير ما يفتح نافذة: [[--headless=new --screenshot=file.png --window-size=1440,900]]. لوب على لستة صفحات بمقاسات مختلفة، و [[Start-Process -Wait]] يستنى كل صورة تخلص، و [[--virtual-time-budget]] يدّي الصفحة وقت تحمّل الـ JavaScript والخطوط. وخد بالك: Chrome headless مبيرسمش الصفحة أضيق من حوالي 504، فمقاس 390 بيطلع صورة مقصوصة مش شكل موبايل، وشكل الموبايل بيتعمل بـ iframe (الجزء ٥ في الشرح).`,
           example: R`$outDir = Join-Path $env:TEMP "shots"
 New-Item -ItemType Directory -Force $outDir | Out-Null
 $chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
@@ -1123,7 +1123,7 @@ if (-not (Test-Path $chrome)) { $chrome = "C:\Program Files (x86)\Google\Chrome\
 
 $pages = @(
   @{ file = "home.png";    url = "http://localhost:3000/";        w = 1440; h = 900 },
-  @{ file = "home-m.png";  url = "http://localhost:3000/";        w = 390;  h = 844 },
+  @{ file = "home-m.png";  url = "http://localhost:3000/";        w = 540;  h = 844 },
   @{ file = "contact.png"; url = "http://localhost:3000/contact"; w = 1440; h = 1000 }
 )
 
@@ -1137,7 +1137,7 @@ foreach ($p in $pages) {
   if (Test-Path $out) { Write-Host "OK   $($p.file)" } else { Write-Host "FAIL $($p.file)" -ForegroundColor Red }
 }
 ii $outDir`,
-          try: "شغّل موقعك محليًا، وغيّر اللستة لصفحاتك، وقارن صورة اللابتوب بصورة الموبايل.",
+          try: "شغّل موقعك محليًا، وغيّر اللستة لصفحاتك، وقارن صورة اللابتوب بالصورة الضيقة.",
           practice: [
             { lvl: 'سريع', t: R`صوّر صفحة واحدة بس بـ Chrome (أو Edge: [[msedge.exe]] Chromium برضه وبيقبل نفس الـ flags، اتجرّب): غيّر [[$pages]] لعنصر واحد فيه [[https://example.com]].`, done: R`ملف الصورة موجود و [[(Get-Item $out).Length]] أكبر من صفر، والسطر اللي اتطبع [[OK]] مش [[FAIL]].`, sol: R`~~~powershell
 $pages = @( @{ file = "example.png"; url = "https://example.com"; w = 1440; h = 900 } )
@@ -1152,19 +1152,30 @@ OK   example.png
 و [[(Get-Item $out).Length]] = [[38340]] بايت.
 
 **ليه:** السكربت بيمسح الصورة القديمة الأول، فـ [[Test-Path]] بعد Chrome معناه إن Chrome كتب صورة **دلوقتي**. وحجم أكبر من صفر معناه إن الصورة مش ملف فاضي. لو بتجرّب بـ Edge: [[$chrome = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"]] ونفس الـ flags.` },
-            { lvl: 'تطبيق', t: R`صوّر نفس الصفحة بمقاس موبايل [[390,844]]، واتأكد من أبعاد الصورة: [[Add-Type -AssemblyName System.Drawing; $img = [System.Drawing.Image]::FromFile($out); "$($img.Width)x$($img.Height)"; $img.Dispose()]].`, done: R`بيطبع [[390x844]] بالظبط (اتجرّب في 7 و 5.1 بـ Chrome)، يعني [[--window-size]] هو مقاس الصورة.`, sol: R`~~~powershell
-$pages = @( @{ file = "example-m.png"; url = "https://example.com"; w = 390; h = 844 } )
-# بعد السكربت:
+            { lvl: 'تطبيق', t: R`اعمل صفحة فيها مربع أزرق ملزوق في الشمال ومربع أحمر ملزوق في اليمين، وصوّرها مرة بـ [[--window-size=390,300]] ومرة بـ [[540,300]]. اقرا لون أول بكسل من الشمال وآخر بكسل من اليمين في كل صورة بـ [[System.Drawing]]: المربعين ظاهرين؟`, done: R`على 540 الشمال أزرق واليمين أحمر. على 390 اليمين **أبيض**: المربع الأحمر اتقص، مع إن عرض الصورة 390 بالظبط. يعني [[--window-size]] مقاس الصورة، مش العرض اللي الصفحة اترسمت عليه.`, sol: R`~~~powershell
+$chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+$lab = Join-Path $env:TEMP "edge-lab"; New-Item -ItemType Directory -Force $lab | Out-Null
+Set-Content "$lab\edge.html" '<!doctype html><style>body{margin:0} div{position:fixed;top:0;width:100px;height:50px} #l{left:0;background:blue} #r{right:0;background:red}</style><div id="l"></div><div id="r"></div>'
+$url = "file:///" + ("$lab\edge.html" -replace '\\', '/')
 Add-Type -AssemblyName System.Drawing
-$img = [System.Drawing.Image]::FromFile($out); "$($img.Width)x$($img.Height)"; $img.Dispose()
+foreach ($w in 390, 540) {
+  $out = "$lab\edge-$w.png"
+  Start-Process $chrome -ArgumentList @("--headless=new", "--disable-gpu", "--hide-scrollbars",
+    "--user-data-dir=$lab\p$w", "--window-size=$w,300", "--screenshot=$out", $url) -Wait
+  $img = [System.Drawing.Bitmap]::FromFile($out)
+  $left = $img.GetPixel(5, 25); $right = $img.GetPixel($img.Width - 5, 25)
+  "window $w  image $($img.Width)x$($img.Height)  left=$($left.Name)  right=$($right.Name)"
+  $img.Dispose()
+}
 ~~~
 
-~~~text الناتج (Chrome، 7.7 و 5.1)
-390x844
+~~~text الناتج (Chrome 159، pwsh 7.7 و powershell 5.1)
+window 390  image 390x300  left=ff0000ff  right=ffffffff
+window 540  image 540x300  left=ff0000ff  right=ffff0000
 ~~~
 
-**ليه:** [[System.Drawing]] مكتبة .NET بتقرا الصور، و [[Add-Type]] بيحمّلها. والأبعاد = [[--window-size]] بالظبط. [[$img.Dispose()]] مهم: من غيره الملف بيفضل مقفول عند PowerShell ومتقدرش تمسحه أو تكتب فوقه في التشغيلة الجاية. (لو عايز صورة الصفحة كلها مش أول شاشة بس، ده محتاج أداة زي Playwright، Chrome headless بيصوّر مقاس النافذة.)` },
-            { lvl: 'تحدي', t: R`زوّد فحص: لو الصورة أصغر من ١٠ KB اعتبرها FAIL (غالبًا صفحة فاضية أو error)، وفي الآخر اطبع عدد OK و FAIL واخرج بـ [[exit 1]] لو فيه FAIL.`, done: R`صفحة HTML فيها عنوان واحد بس بتطلع صورة حوالي ٧ KB بمقاس 1440 (وحوالي ٤ KB بمقاس الموبايل) فبتبقى FAIL، وصفحة موقعك الحقيقية بتبقى OK، و [[$LASTEXITCODE]] بعد السكربت بيقول [[1]] لو فيه ولو صورة واحدة فاشلة.`, sol: R`**التعديل:** بدل سطر الـ OK/FAIL في الدرس:
+**ليه:** [[.Name]] بتاع اللون بيطلع ARGB بالـ hex: [[ff0000ff]] أزرق، و [[ffff0000]] أحمر، و [[ffffffff]] أبيض. [[position:fixed]] مع [[right:0]] بيلزق المربع الأحمر في آخر عرض الصفحة بالظبط، فلو اختفى من الصورة يبقى الصفحة اترسمت أعرض من الصورة واتقصت. السبب في الجزء ٥ من الشرح: Chrome headless مبيرسمش الصفحة أضيق من حوالي 504. و [[$img.Dispose()]] مهم: من غيره الملف بيفضل مقفول عند PowerShell ومتقدرش تمسحه أو تكتب فوقه في التشغيلة الجاية. وكل [[--user-data-dir]] لوحده لكل صورة عشان تشغيلة متمسكش البروفايل على اللي بعدها.` },
+            { lvl: 'تحدي', t: R`زوّد فحص: لو الصورة أصغر من ١٠ KB اعتبرها FAIL (غالبًا صفحة فاضية أو error)، وفي الآخر اطبع عدد OK و FAIL واخرج بـ [[exit 1]] لو فيه FAIL.`, done: R`صفحة HTML فيها عنوان واحد بس بتطلع صورة حوالي ٧ KB بمقاس 1440 (وحوالي ٤ KB بمقاس 540) فبتبقى FAIL، وصفحة موقعك الحقيقية بتبقى OK، و [[$LASTEXITCODE]] بعد السكربت بيقول [[1]] لو فيه ولو صورة واحدة فاشلة.`, sol: R`**التعديل:** بدل سطر الـ OK/FAIL في الدرس:
 
 ~~~powershell
 $ok = 0; $fail = 0
@@ -1191,7 +1202,7 @@ OK=1 FAIL=1
           flag: "script",
           deep: {
             why: "عايز صور لصفحات موقعك: للـ README، أو تبعتها لعميل، أو تتأكد إن شكل الموبايل مش بايظ قبل الرفع. Playwright و Puppeteer بيسطّبوا متصفح كامل ومكتبات، و Chrome اللي على جهازك أصلًا بيعمل ده بفلاجات.",
-            how: R`[[--headless=new]] بيشغّل Chrome من غير نافذة (و [[new]] هي النسخة اللي بترسم الصفحة زي Chrome العادي بالظبط). و [[--screenshot=path]] بيصوّر ويقفل. و [[--window-size]] مقاس الشاشة، فـ 390 في 844 تقريبًا مقاس موبايل.
+            how: R`[[--headless=new]] بيشغّل Chrome من غير نافذة (و [[new]] هي النسخة اللي بترسم الصفحة زي Chrome العادي بالظبط). و [[--screenshot=path]] بيصوّر ويقفل. و [[--window-size]] مقاس الصورة. الصفحة بتترسم على نفس العرض بس مش أضيق من حوالي 504: أي عرض أقل بيطلع صورة مقصوصة من اليمين، فأضيق مقاس آمن 540، وشكل موبايل 390 بيتعمل بـ iframe (الجزء ٥ في الشرح).
 
 [[--virtual-time-budget=4000]] بيدّي الصفحة ٤ ثواني «افتراضية» تحمّل فيها الـ JavaScript والصور والخطوط قبل التصوير، ومن غيره ممكن تتصوّر فاضية أو نصها. و [[--user-data-dir]] بروفايل منفصل، عشان لو Chrome بتاعك مفتوح ميحصلش تعارض ومتتأثرش إعداداتك.
 
@@ -1257,7 +1268,7 @@ $pages = @(
 | [[w]] / [[h]] | العرض والطول بالـ pixel |
 | [[,]] بين الـ hashtables | فاصل بين عناصر اللستة |
 
-جربت: [[$pages.Count]] طلع [[3]]، و [[$pages[0].GetType().Name]] طلع [[Hashtable]]. والمقاسات: 1440×900 لابتوب، و 390×844 موبايل.
+جربت: [[$pages.Count]] طلع [[3]]، و [[$pages[0].GetType().Name]] طلع [[Hashtable]]. والمقاسات: 1440×900 لابتوب، و 540×844 عرض ضيق: أضيق عرض Chrome headless بيرسم عليه الصفحة كاملة (الجزء ٥).
 
 ---
 
@@ -1291,7 +1302,7 @@ $chromeArgs = @("--headless=new", "--disable-gpu", "--hide-scrollbars",
 | [[--disable-gpu]] | من غير كارت الشاشة |
 | [[--hide-scrollbars]] | من غير شريط التمرير في الصورة |
 | [[--user-data-dir=...]] | بروفايل منفصل، عشان ميتخانقش مع Chrome بتاعك لو مفتوح |
-| [[--window-size=W,H]] | مقاس النافذة بالـ pixel: العرض وبعدين الطول |
+| [[--window-size=W,H]] | مقاس النافذة بالـ pixel: العرض وبعدين الطول. ده مقاس الصورة، والصفحة مبتترسمش أضيق من حوالي 504 (الجزء ٥) |
 | [[--virtual-time-budget=4000]] | ادّي الصفحة ٤٠٠٠ ملي ثانية «افتراضية» تحمّل فيها قبل التصوير |
 | [[--screenshot=path]] | صوّر واحفظ هنا، واقفل |
 | [[$p.url]] | اللينك (آخر argument) |
@@ -1301,7 +1312,7 @@ $chromeArgs = @("--headless=new", "--disable-gpu", "--hide-scrollbars",
 جوه نص بين double quotes، PowerShell بيبدّل المتغير البسيط بس. جربت الاتنين:
 
 ~~~text الناتج
-"--window-size=$($pages[1].w),$($pages[1].h)"  →  --window-size=390,844
+"--window-size=$($pages[1].w),$($pages[1].h)"  →  --window-size=540,844
 "--window-size=$pages[1].w"                    →  --window-size=System.Collections.Hashtable System.Collections.Hashtable System.Collections.Hashtable[1].w
 ~~~
 
@@ -1338,16 +1349,68 @@ OK   contact.png
 والصور نفسها:
 
 ~~~text الملفات ومقاساتها
-home.png      7645 bytes   1440x900
-home-m.png    4491 bytes   390x844
-contact.png   9727 bytes   1440x1000
+home.png      9896 bytes   1440x900
+home-m.png    7273 bytes   540x844
+contact.png   9048 bytes   1440x1000
 ~~~
 
-المقاس طالع بالظبط زي [[w]] و [[h]] في اللستة (قريته من الصورة نفسها بـ System.Drawing).
+المقاس طالع بالظبط زي [[w]] و [[h]] في اللستة (قريته من الصورة نفسها بـ System.Drawing). الموقع في التجربة سيرفر Node صغير على 3000 فيه header و ٦ كروت، والكروت بتنزل تحت بعض تحت 600px بـ media query، فصورة الـ 540 طلعت الكروت عمود واحد.
+
+---
+
+## الجزء ٥: فخ المقاس الضيق (الصورة 390 والصفحة 504)
+
+لو غيّرت [[w]] لـ 390 عشان تشوف شكل الموبايل، الصورة هتطلع 390 عرض فعلًا، بس **الصفحة جواها مش 390**. صوّرت نفس الموقع بـ [[--window-size=390,844]] على طول: الـ header والكروت ظاهرين، والكلام العربي كله **مش موجود**.
+
+قست ده بصفحة فيها مربع أزرق ملزوق في الشمال ومربع أحمر 100px ملزوق في اليمين (تمرين «تطبيق» تحت)، ودورت على مكان الأحمر في الصورة بالبكسل:
+
+| [[--window-size]] | عرض الصورة | المربع الأحمر |
+|---|---|---|
+| 390 | 390 | مش موجود |
+| 500 | 500 | من 404 لـ 499: 96px بس، يعني اتقص 4 |
+| 540 | 540 | من 440 لـ 539: كامل |
+| 800 | 800 | من 700 لـ 799: كامل |
+
+وصفحة بتكتب [[innerWidth]] بتاعها طلّعت [[504]] على 390 و 480 و 500 (في 7.7 و 5.1، Chrome 159). يعني الصفحة بتترسم على عرض النافذة بس مش أقل من 504 تقريبًا، والصورة بتتقص على [[--window-size]]. وده أوحش في موقع عربي: الصفحة [[dir="rtl"]] بتبدأ من اليمين، فاللي بيتقص هو أول الكلام والـ logo والـ menu.
+
+**القاعدة:** أقل عرض تصوّر بيه على طول 540 (أي رقم من 504 وطالع). ولو محتاج شكل موبايل 390 بالظبط، حط الصفحة في [[iframe]] عرضه 390 جوه صفحة أكبر، وقص الصورة:
+
+~~~powershell
+$chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+$lab = Join-Path $env:TEMP "phone-shot"; New-Item -ItemType Directory -Force $lab | Out-Null
+$target = "http://localhost:3000/"
+Set-Content "$lab\phone.html" ('<!doctype html><style>body{margin:0}iframe{display:block;width:390px;height:844px;border:0}</style><iframe src="' + $target + '"></iframe>')
+$big = "$lab\phone-big.png"; $out = "$lab\phone.png"
+Start-Process $chrome -ArgumentList @("--headless=new", "--disable-gpu", "--hide-scrollbars", "--user-data-dir=$lab\profile",
+  "--window-size=540,900", "--virtual-time-budget=4000", "--screenshot=$big", ("file:///" + ("$lab\phone.html" -replace '\\', '/'))) -Wait
+Add-Type -AssemblyName System.Drawing
+$img = [System.Drawing.Bitmap]::FromFile($big)
+$crop = $img.Clone([System.Drawing.Rectangle]::new(0, 0, 390, 844), $img.PixelFormat)
+$crop.Save($out); "$($img.Width)x$($img.Height) -> $($crop.Width)x$($crop.Height)"
+$crop.Dispose(); $img.Dispose()
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+540x900 -> 390x844
+~~~
+
+والصورة المقصوصة فيها الموقع بعرض 390 حقيقي: اسم المتجر والكروت كاملين وتحت بعض. وصفحة [[innerWidth]] جوه نفس الـ iframe كتبت [[width=390]].
+
+| السطر | بيعمل إيه |
+|---|---|
+| [[phone.html]] | صفحة صغيرة فيها iframe 390×844 من غير border ولا margin، فبيبدأ من البكسل 0,0 |
+| [[--window-size=540,900]] | أكبر من الـ iframe وفوق حد الـ 504، فالـ iframe كله باين ومش مقصوص |
+| [[$img.Clone([System.Drawing.Rectangle]::new(0, 0, 390, 844), $img.PixelFormat)]] | بيقص المستطيل اللي فيه الـ iframe بس: من 0,0 بعرض 390 وطول 844 |
+| [[$crop.Save($out)]] | بيحفظ الصورة المقصوصة، و [[Dispose()]] للاتنين بيفك قفل الملفات |
+
+موقع بيبعت [[X-Frame-Options: DENY]] أو [[Content-Security-Policy: frame-ancestors]] بيمنع نفسه يتفتح في iframe، فالجزء ده هيطلع فاضي (من توثيق MDN، متجربش هنا). موقعك وانت بتطوّره محليًا غالبًا مش بيبعتهم.
+
+الحالة دي بالتفصيل (القياس على كذا عرض، وفخ تاني لما الـ iframe يبقى عليه [[sandbox]] والشاشة مكبّرة 125%) في درس «الصورة بايظة والصفحة سليمة» في كورس «فحص الكود».
 
 ---
 
 ## الخلاصة
+
 
 | الخطوة | السطر | ليه |
 |---|---|---|
@@ -1368,7 +1431,7 @@ contact.png   9727 bytes   1440x1000
             R`[[Test-Path]] بيسأل الملف موجود؟ و [[-not]] بتقلب الإجابة، فلو Chrome مش في المكان الأول المتغير بياخد مسار [[Program Files (x86)]]، اللي فيه النسخ القديمة أو الـ 32 بت. الأقواس حوالين [[Test-Path $chrome]] لازمة عشان [[-not]] تشتغل على الناتج.`,
             R`بداية array بـ [[@(]]. ولأن القوس لسه مفتوح، PowerShell بيكمّل قراية السطور اللي تحت لحد ما يتقفل، فمش محتاج backtick. كل عنصر فيها hashtable بيوصف صورة واحدة.`,
             R`أول صفحة: hashtable فيها [[file]] اسم الصورة، و [[url]] الصفحة، و [[w]] و [[h]] المقاس بالـ pixel. و 1440×900 مقاس لابتوب معتاد. والفاصلة في الآخر بتفصل العنصر ده عن اللي بعده.`,
-            R`نفس الصفحة الرئيسية بمقاس موبايل 390×844، عشان تشوف الـ responsive design، وباسم صورة مختلف [[home-m.png]] عشان متتكتبش فوق الأولى.`,
+            R`نفس الصفحة الرئيسية بعرض 540×844، عشان تشوف الـ responsive design (الـ media queries بتاعة الشاشات الصغيرة). 540 مش 390 لأن Chrome headless مبيرسمش الصفحة أضيق من حوالي 504، وشكل الموبايل الحقيقي في الجزء ٥ من الشرح، وباسم صورة مختلف [[home-m.png]] عشان متتكتبش فوق الأولى.`,
             R`صفحة التواصل بمقاس لابتوب وطول أكبر (1000) عشان الفورم كله يبان في الصورة. ده آخر عنصر، فمفيش فاصلة بعده.`,
             R`[[)]] بيقفل الـ array، ودلوقتي [[$pages]] فيها ٣ hashtables.`,
             R`[[foreach]] بيلف على [[$pages]]، وفي كل لفة [[$p]] بيبقى hashtable صفحة واحدة، فتقرا منه [[$p.file]] و [[$p.url]]. الكود اللي بين [[{ }]] بيتكرر ٣ مرات، مرة لكل صفحة.`,
@@ -1384,7 +1447,7 @@ contact.png   9727 bytes   1440x1000
           ],
           sol: R`شغّل موقعك ([[npm run dev]] مثلًا على 3000) وبعدين السكربت. هيطبع [[OK   home.png]] و [[OK   home-m.png]] و [[OK   contact.png]] بالأخضر، وفي الآخر يفتح فولدر [[%TEMP%\shots]]. Chrome نفسه ممكن يطبع سطر زيادة فيه «written to file»، ده طبيعي.
 
-الصورة الأولى عرضها 1440 والتانية 390، ولو موقعك responsive فيه viewport meta و media queries، صورة الموبايل هتبان بالـ menu المقفول والعناصر تحت بعض. لو الصورتين شكلهم واحد متصغّر، يبقى الـ CSS مش responsive أو مفيش viewport meta. ولو كله OK بس الصور فيها «This site can't be reached»، السيرفر مكانش شغال، لأن Chrome بيصوّر صفحة الـ error عادي. و [[FAIL]] مع error إن الملف مش موجود معناه مسار Chrome غلط عندك.`
+الصورة الأولى عرضها 1440 والتانية 540، ولو موقعك responsive فيه media queries للشاشات الصغيرة، الصورة الضيقة هتبان بالـ menu المقفول والعناصر تحت بعض. ولو الصورة الضيقة فيها نفس ترتيب اللابتوب بس مزنوق أو طالع برّه، يبقى مفيش media query للعرض ده. والـ viewport meta بيفرق على الموبايل الحقيقي بس: في Chrome headless صفحة من غيره وصفحة بيه طلّعوا نفس [[innerWidth]] بالظبط. ولو كله OK بس الصور فيها «This site can't be reached»، السيرفر مكانش شغال، لأن Chrome بيصوّر صفحة الـ error عادي. و [[FAIL]] مع error إن الملف مش موجود معناه مسار Chrome غلط عندك.`
         },
         {
           cmd: "Get-Service",

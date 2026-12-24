@@ -821,12 +821,15 @@ Format-Hex -Path a.txt
 
 استخدامه العملي: ملفين شكلهم واحد والـ hash مختلف؟ [[Format-Hex]] أول سطرين من كل واحد، والفرق غالبًا BOM أو [[0D 0A]] (نهاية سطر ويندوز) قصاد [[0A]].
 
-## ١. [[-Path]] بالاسم و [[-InputStream]]: hash لحاجة مش ملف
+---
 
-نفس المعمل اللي فوق في درس [[Compress-Archive]] (آخر تلات سطور منه):
+## [[-Path]] بالاسم و [[-InputStream]]: hash لحاجة مش ملف
+
+في فولدر فاضي:
 
 ~~~powershell
-(Get-FileHash -Path site\index.html -Algorithm SHA256).Hash.Substring(0, 16)
+'new page' | Set-Content page.html
+(Get-FileHash -Path page.html -Algorithm SHA256).Hash.Substring(0, 16)
 $bytes = [Text.Encoding]::UTF8.GetBytes("new page$__btr$__btn")
 (Get-FileHash -InputStream ([IO.MemoryStream]::new($bytes)) -Algorithm SHA256).Hash.Substring(0, 16)
 ~~~
@@ -840,8 +843,10 @@ D35DB054822B65A6
 
 | الـ parameter | بيعمل إيه | إمتى بتستخدمه |
 |---|---|---|
-| [[Get-FileHash -Path site\index.html]] | الملف (أو الملفات، بيقبل wildcard) اللي هتحسب الـ hash بتاعه. ده اللي بيتملي في [[Get-FileHash ملف]] | دايمًا: تتأكد إن ملف نزل سليم أو إن ملفين زي بعض |
+| [[Get-FileHash -Path page.html]] | الملف (أو الملفات، بيقبل wildcard) اللي هتحسب الـ hash بتاعه. ده اللي بيتملي في [[Get-FileHash ملف]] | دايمًا: تتأكد إن ملف نزل سليم أو إن ملفين زي بعض |
 | [[Get-FileHash -InputStream $stream]] | بيحسب الـ hash لأي stream: بايتات في الذاكرة، أو رد من النت، من غير ما تكتبها في ملف الأول | تحسب hash لنص في متغير، أو لرد جاي من النت، من غير ملفات مؤقتة |
+
+---
 
 ## الخلاصة
 

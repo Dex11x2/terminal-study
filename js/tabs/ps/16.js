@@ -922,7 +922,7 @@ Windows PowerShell 5.1 نفس السطور (بس [[powershell.exe]] بدل [[pws
 
 | الـ parameter | بيعمل إيه | إمتى بتستخدمه |
 |---|---|---|
-| [[Get-CimInstance -ClassName Win32_OperatingSystem]] | الـ class اللي هتقرا منه. ده اللي بيتملي في [[Get-CimInstance Win32_OperatingSystem]] | دايمًا |
+| [[Get-CimInstance -ClassName Win32_OperatingSystem]] | الـ class اللي هتقرا منه. ده اللي بيتملي في [[Get-CimInstance Win32_OperatingSystem]] | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
 | [[Get-CimInstance -Property Name, ProcessId]] | بيجيب الخصائص دي بس من WMI، والباقي بيرجع فاضي ([[CommandLine]] طلع [[$null]]). أسرع مع classes تقيلة | لما محتاج خاصيتين من class فيه 50، خصوصًا على جهاز بعيد |
 | [[Get-CimInstance -KeyOnly]] | المفاتيح بس (الخصائص اللي بتعرّف كل عنصر، زي [[Name]] في الخدمات)، والباقي فاضي ([[State]] طلع [[$null]]) | تجيب لستة أسماء بسرعة وبعدين تقرا التفاصيل لعنصر واحد |
 | [[Get-CimInstance -Query "SELECT ..."]] | استعلام WQL كامل بدل [[-ClassName]] و [[-Filter]] (شوف قسم WQL فوق) | شروط معقدة أو استعلام جاهز من مقال أو سكربت قديم |
@@ -2437,7 +2437,7 @@ done late
 0
 ~~~
 
-في Windows PowerShell 5.1 [[-WorkingDirectory]] مش موجود ([[A parameter cannot be found that matches parameter name 'WorkingDirectory'.]]) فالسطور اللي بعده وقعت. في 5.1 اعمل [[Set-Location]] كأول سطر جوه الـ scriptblock. و [[-PSVersion 5.1]] موجود في 5.1 كمان واشتغل.
+في Windows PowerShell 5.1 [[-WorkingDirectory]] مش موجود ([[A parameter cannot be found that matches parameter name 'WorkingDirectory'.]]) فالسطور اللي بعده وقعت. في 5.1 ابعت الفولدر كـ argument واعمل [[Set-Location]] كأول سطر جوه الـ scriptblock: [[$j5 = Start-Job -ScriptBlock { param($d) Set-Location $d; (Get-Location).Path | Split-Path -Leaf } -ArgumentList (Resolve-Path jobs).Path]]. شغّلت البلوك كله في 5.1 بالسطر ده بدل [[-WorkingDirectory]]، وطلّع نفس العشر سطور اللي فوق بالظبط، ومنهم [[jobs]] و [[Desktop]]. يعني [[-PSVersion 5.1]] موجود في 5.1 كمان واشتغل.
 
 | الـ parameter | بيعمل إيه | إمتى بتستخدمه |
 |---|---|---|
@@ -2448,10 +2448,10 @@ done late
 | [[Start-Job -InitializationScript { ... }]] | كود بيتنفّذ في عملية الـ job **قبل** الـ scriptblock، زي تعريف دوال أو [[Import-Module]] | الـ job محتاج دالة أو موديول عندك، لأنه مش بيشوف دوال جلستك |
 | [[Start-Job -WorkingDirectory (Resolve-Path jobs).Path]] | الفولدر اللي الـ job هيبدأ فيه. اديله مسار كامل: لما اديته [[jobs]] نسبي وقع بـ [[Cannot find path 'jobs' because it does not exist.]] لأن الـ job بيبدأ في مكان تاني ويحسب منه. PowerShell 7 بس | الـ job هيقرا أو يكتب ملفات بمسارات نسبية |
 | [[Start-Job -PSVersion 5.1]] | في PowerShell 7 على ويندوز: بيشغّل الـ job في Windows PowerShell 5.1، فـ [[PSEdition]] طلع [[Desktop]] (7 بيقول [[Core]]) | أمر أو موديول شغال في 5.1 بس، وانت شغال في 7 |
-| [[Start-Job -Credential $cred]] | بيشغّل الـ job بيوزر تاني. محتاج باسورد اليوزر ده، والمعلومة من دليل Microsoft (متجربتش هنا لأنها محتاجة يوزر تاني على الجهاز) | مهمة لازم تشتغل بصلاحيات حساب خدمة أو أدمن |
+| [[Start-Job -Credential $cred]] | بيشغّل الـ job بيوزر تاني. من غيره الـ job بيشتغل باليوزر الحالي، ولو كتبت اسم يوزر بس بيسألك على الباسورد (من صفحة Start-Job في دليل Microsoft، متجربتش هنا لأنها محتاجة يوزر تاني على الجهاز) | مهمة لازم تشتغل بصلاحيات حساب خدمة أو أدمن |
 | [[Receive-Job -Keep]] | بيقرا النتيجة ويسيبها في الـ job. من غيره النتيجة بتتمسح بعد أول قراية: [[Receive-Job -Job $j1]] التانية لسه رجّعت [[42]] لأن الأولى كانت [[-Keep]]، والتالتة رجّعت ولا حاجة ([[0]]) | تبص على نتيجة job شغال وترجعله تاني |
 | [[Receive-Job -Job $j2, $j3]] | الـ job نفسه كـ object (أو أكتر من واحد). ده اللي بيحصل لما تعمل [[$j \| Receive-Job]] | معاك الـ object من [[Start-Job]] |
-| [[Receive-Job -Name sq]] | بالاسم اللي اديته في [[-Name]] | jobs متسمية |
+| [[Receive-Job -Name sq]] | بيقرا نتيجة الـ job بالاسم اللي اديته في [[Start-Job -Name]] بدل الرقم أو الـ object | سكربت بيشغّل كذا job متسمية ([[backup]] و [[report]]) وبيقرا كل واحد باسمه |
 | [[Receive-Job -Wait]] | يستنى الـ job يخلص الأول وبعدين يقرا. من غيره بيرجّع اللي خلص لحد دلوقتي بس | سكربت محتاج النتيجة قبل ما يكمل |
 | [[Receive-Job -AutoRemoveJob]] | مع [[-Wait]]: يمسح الـ job بعد ما يقراه، فـ [[Get-Job -Id]] مبقاش لاقيه ([[0]]) | متسيبش jobs خلصانة متكومة في الجلسة |
 

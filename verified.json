@@ -14877,22 +14877,22 @@
  "ps|Add-LocalGroupMember": {
   "hash": "e70956d4e335",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (read-only + -WhatIf from a non-admin window; docs: real create/disable/remove/add) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Checkpoint-Computer": {
   "hash": "fa97e6c3be60",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin read/refusal parts and -WhatIf/ContainsKey checks run; docs: Format-Volume/Clear-Disk real wipe, BitLocker admin view, Update-MpSignature/Start-MpScan, Checkpoint-Computer real run, Get-ComputerRestorePoint as admin) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Compare-Object": {
-  "hash": "6cccf62e70ec",
+  "hash": "eb932b2d6d99",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 in temp lab (u28 follow-up reruns; UAC prompt and vault registration from docs) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed); docs: -SyncWindow default checked on the Compare-Object page"
  },
  "ps|Compress-Archive": {
   "hash": "a0a0c487dde4",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (Archive 1.2.7 / 1.0.1.0), tar from Windows 11 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Controlled Folder Access": {
   "hash": "f77d3ed8846d",
@@ -14902,32 +14902,32 @@
  "ps|ConvertFrom-Json": {
   "hash": "cc5b05d95c7d",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|ConvertTo-Json -Depth": {
   "hash": "f961325953fc",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (scheduled task registration: dry run + docs) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Copy-Item": {
   "hash": "ac916e0a2afc",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Enter-PSSession / Invoke-Command": {
-  "hash": "a8042ce8bc0f",
+  "hash": "ec9a246d8928",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin, read-only/-WhatIf; WinRM and sshd not running; docs: share creation, remoting to another PC, sshd setup) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed); docs: -Credential row labelled"
  },
  "ps|ExecutionPolicy": {
   "hash": "879708ad0b1e",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1; profiles/history/dotfiles tested on lab copies; User-scope env vars WhatIf only + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Export-Csv / ConvertTo-Json": {
-  "hash": "5996b5ceedd2",
+  "hash": "0eb9cb409bd5",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed)"
  },
  "ps|FileSystemWatcher": {
   "hash": "8af3176868d0",
@@ -14937,7 +14937,7 @@
  "ps|ForEach-Object": {
   "hash": "16e488140633",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|ForEach-Object -Parallel": {
   "hash": "b99dfbb65cbd",
@@ -14967,17 +14967,17 @@
  "ps|Get-ChildItem": {
   "hash": "ed5a96addb9a",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Get-CimInstance": {
-  "hash": "b9d768bc48d8",
+  "hash": "b6c4e387fe93",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (winget 1.30 read-only: list/export) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed)"
  },
  "ps|Get-Command": {
-  "hash": "a3941bd2850f",
+  "hash": "4c13ad9923bc",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 the 5.1 -UseFuzzyMatching paragraph rewritten from a rerun in powershell 5.1 (wrong name vs right name)"
  },
  "ps|Get-Command (which)": {
   "hash": "493bb8c02d01",
@@ -14995,9 +14995,9 @@
   "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; Update-Help download/after-state and the interactive Tab/Ctrl+Space key presses from docs, TabExpansion2 run instead)"
  },
  "ps|Get-Content": {
-  "hash": "22c32c123665",
+  "hash": "7d8c5deeb064",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed)"
  },
  "ps|Get-Counter": {
   "hash": "08f4e9881fff",
@@ -15007,22 +15007,22 @@
  "ps|Get-Credential و الأسرار": {
   "hash": "bd16d4aa6838",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 in temp lab (u28 follow-up reruns; UAC prompt and vault registration from docs) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Get-FileHash": {
-  "hash": "5467a947525d",
+  "hash": "c075a8c8820d",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (Archive 1.2.7 / 1.0.1.0), tar from Windows 11 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 the -Path/-InputStream block made standalone and rerun in pwsh 7.7.1 and powershell 5.1 (same hash)"
  },
  "ps|Get-Help": {
   "hash": "47b6c5d2ecb1",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Get-Item": {
   "hash": "221261a35ac5",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Get-LocalUser / New-LocalUser": {
   "hash": "0c78559d7d46",
@@ -15032,12 +15032,12 @@
  "ps|Get-Member": {
   "hash": "5821fe88530c",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Get-MpComputerStatus": {
   "hash": "186a62fd89e4",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin read/refusal parts and -WhatIf/ContainsKey checks run; docs: Format-Volume/Clear-Disk real wipe, BitLocker admin view, Update-MpSignature/Start-MpScan, Checkpoint-Computer real run, Get-ComputerRestorePoint as admin) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Get-NetAdapter": {
   "hash": "2a1a23e81f2d",
@@ -15057,7 +15057,7 @@
  "ps|Get-NetTCPConnection": {
   "hash": "70e3a1af9dd2",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Get-NetTCPConnection -State Listen": {
   "hash": "aab0a994c5af",
@@ -15067,7 +15067,7 @@
  "ps|Get-PhysicalDisk": {
   "hash": "621b9719c785",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Get-PnpDevice": {
   "hash": "6f30e9583d92",
@@ -15077,17 +15077,17 @@
  "ps|Get-Process / Stop-Process": {
   "hash": "b891d9cc3103",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Get-Service": {
   "hash": "fcb0e0023486",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Get-WinEvent": {
-  "hash": "e9ce2af3d9d3",
+  "hash": "0238a7afb597",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed)"
  },
  "ps|Gradle daemon disappeared: الرام فاضية والـ commit خلصان": {
   "hash": "6fff00d1a090",
@@ -15095,14 +15095,14 @@
   "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: CIM/Get-Counter/Get-Process measured, VirtualAlloc commit lab, taskkill own PID, gradle.properties backup/restore; Gradle/hs_err text from original case"
  },
  "ps|Group-Object": {
-  "hash": "82cb7a2959f6",
+  "hash": "37a71d100d69",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed); heading number dropped"
  },
  "ps|History والاختصارات": {
   "hash": "d85bf21f8d0e",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1; profiles/history/dotfiles tested on lab copies; User-scope env vars WhatIf only + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Import-Csv": {
   "hash": "6b4e89eb51b8",
@@ -15110,14 +15110,14 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (scheduled task registration: dry run + docs)"
  },
  "ps|Import-Module و dot-sourcing": {
-  "hash": "d3d393321aef",
+  "hash": "fa50c4306c95",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed); docs: -PSSession/-CimSession rows now cite the Import-Module page"
  },
  "ps|Invoke-RestMethod": {
-  "hash": "17257bb62e95",
+  "hash": "5707466f107c",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed); lab-server.js extracted from the lesson and started from its own folder 2026-12-24 (http 8765 + https 8766 answered)"
  },
  "ps|Invoke-WebRequest -OutFile": {
   "hash": "c317db6ba098",
@@ -15140,9 +15140,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (winget 1.30 read-only: list/export)"
  },
  "ps|Measure-Object": {
-  "hash": "20426609566d",
+  "hash": "dc1681462cbe",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed)"
  },
  "ps|MessageBox / BurntToast": {
   "hash": "38de7a79776f",
@@ -15150,14 +15150,14 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (logic with scripted answers; docs: the windows, BurntToast)"
  },
  "ps|Move-Item / Rename-Item": {
-  "hash": "64fc8535f397",
+  "hash": "ce7b9e6f000a",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed)"
  },
  "ps|New-Item": {
   "hash": "38a67b0d8aef",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|New-NetFirewallRule": {
   "hash": "04ae84ec2fcd",
@@ -15202,7 +15202,7 @@
  "ps|Push-Location": {
   "hash": "9b25ae5bba62",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|RandomNumberGenerator (password)": {
   "hash": "3360298cd488",
@@ -15212,7 +15212,7 @@
  "ps|Register-ObjectEvent -Action": {
   "hash": "ed9aecf82b5c",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11: pwsh-7.7, powershell-5.1; ubuntu:24.04 docker (Linux part of اقفل مصدر البيانات); docs: SendInput/SetForegroundWindow not executed + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Register-ScheduledTask": {
   "hash": "af4435f7b658",
@@ -15222,12 +15222,12 @@
  "ps|Remove-Item": {
   "hash": "db2466f0ad98",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Resolve-DnsName": {
   "hash": "dbb3971935ce",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Restart-Computer -ComputerName": {
   "hash": "ef5b89b07121",
@@ -15242,12 +15242,12 @@
  "ps|Select-Object": {
   "hash": "173902e9f001",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Select-String": {
-  "hash": "467551768112",
+  "hash": "6ad2fa2a7023",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed)"
  },
  "ps|Set-Clipboard / Get-Clipboard": {
   "hash": "cbed01b5e9a2",
@@ -15255,9 +15255,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|Set-Content / Add-Content": {
-  "hash": "d02fa71c7ebf",
+  "hash": "deb1b5a2b58d",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed)"
  },
  "ps|Set-DnsClientServerAddress": {
   "hash": "647a71933790",
@@ -15272,7 +15272,7 @@
  "ps|Set-Location": {
   "hash": "fc69f3284d33",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Set-NetConnectionProfile": {
   "hash": "a0be6924be21",
@@ -15295,9 +15295,9 @@
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 + Git Bash (grep 3.12, libiconv 1.19, file 5.48) in temp lab folders; SAC read-only (state change from docs)"
  },
  "ps|Sort-Object": {
-  "hash": "0d20dbcf129c",
+  "hash": "43b79a1b6e20",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed); prose pipe escape fixed"
  },
  "ps|Start-BitsTransfer": {
   "hash": "370da8d37c72",
@@ -15305,14 +15305,14 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (winget 1.30 read-only: list/export)"
  },
  "ps|Start-Job": {
-  "hash": "07a66184eac6",
+  "hash": "284d3483aef8",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (winget 1.30 read-only: list/export) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 the parameters block rerun in powershell 5.1 with Set-Location instead of -WorkingDirectory (same 10 lines); docs: -Credential (Start-Job page)"
  },
  "ps|Start-Process": {
-  "hash": "5c2bc6838266",
+  "hash": "1f4878fd6cc5",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 section 6 rerun in powershell 5.1 with $env:MODE instead of -Environment (same 3 lines)"
  },
  "ps|Start-Process -Verb RunAs": {
   "hash": "50b8f0dfd337",
@@ -15322,17 +15322,17 @@
  "ps|Start-Transcript": {
   "hash": "f2379172c5f2",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Tab و Ctrl+Space": {
   "hash": "b449b34d4018",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; Update-Help download/after-state and the interactive Tab/Ctrl+Space key presses from docs, TabExpansion2 run instead) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Terminal-Icons": {
   "hash": "af7effcb2c58",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1; Terminal-Icons/oh-my-posh from scratch downloads (not installed); profiles on lab copies + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Test summary not detected": {
   "hash": "a331bd23ee58",
@@ -15340,9 +15340,9 @@
   "on": "Windows 11: pwsh-7.7, powershell-5.1; ubuntu:24.04 docker (Linux part of اقفل مصدر البيانات); docs: SendInput/SetForegroundWindow not executed"
  },
  "ps|Test-NetConnection": {
-  "hash": "5867615eba9b",
+  "hash": "db48a1693364",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed)"
  },
  "ps|Test-NetConnection -TraceRoute": {
   "hash": "599a4a04e9a7",
@@ -15350,9 +15350,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Test-Path": {
-  "hash": "118e35cdf10b",
+  "hash": "52e5c9f9509a",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed)"
  },
  "ps|UI Automation": {
   "hash": "516659274348",
@@ -15367,7 +15367,7 @@
  "ps|Verb-Noun": {
   "hash": "97cba4a8da79",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Wake-on-LAN": {
   "hash": "e30c2f724635",
@@ -15377,17 +15377,17 @@
  "ps|Where-Object": {
   "hash": "424bb847f2aa",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Win32_StartupCommand": {
   "hash": "afaa4450e9dd",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Write-Host والـ output": {
   "hash": "3e5192441820",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Write-Progress": {
   "hash": "ffbc3bb01407",
@@ -15397,7 +15397,7 @@
  "ps|[CmdletBinding()]": {
   "hash": "7b536cca2437",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|[regex]::Replace و MatchEvaluator": {
   "hash": "789ea387c22e",
@@ -15407,12 +15407,12 @@
  "ps|[xml]": {
   "hash": "2a4012bce57a",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (scheduled task registration: dry run + docs) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|array و hashtable": {
   "hash": "53bb4cdd8172",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|backup.ps1": {
   "hash": "8a166935004a",
@@ -15437,7 +15437,7 @@
  "ps|cmd /c ... > log 2>&1": {
   "hash": "148637cff7aa",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|disk-report.ps1": {
   "hash": "075904ad7cf9",
@@ -15447,12 +15447,12 @@
  "ps|foreach / for / while": {
   "hash": "4d16ecb182f7",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|function": {
   "hash": "8be1b3c0bb49",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|function prompt": {
   "hash": "f843d31b4930",
@@ -15487,7 +15487,7 @@
  "ps|param()": {
   "hash": "13448c2f2c9a",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|pipeline function": {
   "hash": "57798a266a1d",
@@ -15497,7 +15497,7 @@
  "ps|pwsh": {
   "hash": "aee07a6d9ee2",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|rename-photos.ps1": {
   "hash": "6587bd2ea69a",
@@ -15510,9 +15510,9 @@
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (+ Git Bash, node) in temp lab; follow-up reruns (Get-Help output, DPI awareness)"
  },
  "ps|screenshots.ps1": {
-  "hash": "d0cd14a1a95a",
-  "date": "2026-12-23",
-  "on": "Windows 11 pwsh 7.7 + 5.1"
+  "hash": "1c3bd0078edc",
+  "date": "2026-12-24",
+  "on": "Windows 11 pwsh 7.7 + 5.1 + 2026-12-24 (Chrome 159): example rerun against a local lab site on 3000 with the narrow size 540, the new width drill, the 390 iframe phone shot and the unit project rerun in pwsh 7.7.1 and powershell 5.1; سريع and تحدي drills from the 2026-12-23 run"
  },
  "ps|shutdown /s /t": {
   "hash": "bc0690cdf26f",
@@ -15537,7 +15537,7 @@
  "ps|try / catch": {
   "hash": "c62f8bad53fe",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|verify-stack.ps1": {
   "hash": "d4b2254799cb",
@@ -15557,7 +15557,7 @@
  "ps|أول سكربت .ps1": {
   "hash": "c25b57b1abe5",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|اقرا رسالة الخطأ": {
   "hash": "5b42537930d5",
@@ -15577,17 +15577,17 @@
  "ps|المتغيرات": {
   "hash": "8e0f1f8c5e70",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1; profiles/history/dotfiles tested on lab copies; User-scope env vars WhatIf only + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|المتغيرات والأنواع": {
   "hash": "bbb9e84eff05",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|النصوص (strings)": {
   "hash": "625114946c25",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|الهارد اتملا: مين واخد المساحة؟ (حجم كل فولدر بسرعة)": {
   "hash": "7a5ce6142e23",
@@ -15612,7 +15612,7 @@
  "ps|عوامل المقارنة": {
   "hash": "98deda3927f1",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: sections added 2026-12-23/24 (operators, variables, about_*, cmdlets, parameter tables) run in lab folders, outputs copied from those runs; rest of the lesson unchanged since the 2026-12-23 run; docs: parts the lesson labels as from Microsoft docs (remoting, registry writes, Defender, module install, -ToSession/-FromSession, SSH params)"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|قبل ما تمسح أو تنقل: المكرر بالـ hash، والنقل الآمن بين درايفين، وحجم البرامج من الريجستري": {
   "hash": "a29243d4588b",

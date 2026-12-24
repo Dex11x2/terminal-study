@@ -1697,7 +1697,7 @@ The SSH client session has ended with error message: The SSH transport process h
 | [[Invoke-Command -Options @{ ConnectTimeout = 3 }]] | إعدادات [[ssh]] نفسه كـ hashtable، نفس أسماء [[ssh -o]] (زي [[ConnectTimeout]] و [[StrictHostKeyChecking]]). اتضاف في 7.3 | إعداد SSH مش ليه parameter خاص |
 | [[Invoke-Command -KeyFilePath ~\.ssh\id_ed25519]] | المفتاح الخاص اللي هيدخل بيه بدل الباسورد (من الـ docs، شوف درس [[ssh / scp]] لعمل المفتاح) | سكربت بيشتغل لوحده بالليل ومينفعش يسأل عن باسورد |
 | [[Invoke-Command -SSHConnection $list]] | لستة hashtables، كل واحدة فيها [[HostName]] و [[UserName]] و [[Port]] و [[KeyFilePath]] لجهاز، فكل جهاز بإعداداته (من الـ docs) | أجهزة كتير كل واحد ليه يوزر أو بورت مختلف |
-| [[Invoke-Command -Credential $cred]] | يوزر وباسورد للجهاز التاني مع [[-ComputerName]] (WinRM) | الجهاز التاني مش في نفس الـ domain أو بيوزر مختلف |
+| [[Invoke-Command -Credential $cred]] | يوزر وباسورد للجهاز التاني مع [[-ComputerName]] (WinRM). من الـ docs، متجربش هنا لأن WinRM واقف (§٧) | الجهاز التاني مش في نفس الـ domain أو بيوزر مختلف |
 
 ---
 

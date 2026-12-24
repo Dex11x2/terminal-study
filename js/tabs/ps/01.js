@@ -1195,7 +1195,7 @@ Get-Item
 Get-Culture
 ~~~
 
-في Windows PowerShell 5.1 أول سطور طلعت زيها (العدد [[207 of 1741]])، والسطرين الأخيرين طلعوا error لأن الـ parameter-ين دول مش موجودين في 5.1. [[-ExcludeModule]] طلّع الرسالة المتوقعة [[A parameter cannot be found that matches parameter name 'ExcludeModule'.]]، بس [[-UseFuzzyMatching]] طلّع رسالة تانية خالص: [[The term 'Get-Chlditem' is not recognized]]. السبب إن [[-ArgumentList]] في [[Get-Command]] بياخد «أي كلام زيادة»، فـ 5.1 اعتبر [[-UseFuzzyMatching]] قيمة ليه بدل ما يقول إنه مش موجود. يعني رسالة الخطأ ممكن تضلّلك: لو parameter اتجاهل من غير error، اتأكد إنه موجود في نسختك بـ [[(Get-Command Get-Command).Parameters.Keys]].
+في Windows PowerShell 5.1 أول سطور طلعت زيها (العدد [[207 of 1741]])، والسطرين الأخيرين طلعوا error لأن الـ parameter-ين دول مش موجودين في 5.1. [[-ExcludeModule]] طلّع الرسالة المتوقعة [[A parameter cannot be found that matches parameter name 'ExcludeModule'.]]، بس [[-UseFuzzyMatching]] طلّع رسالة تانية خالص: [[The term 'Get-Chlditem' is not recognized]]. جربت تاني: [[Get-Command -Name Get-ChildItem -UseFuzzyMatching]] (اسم صح) في 5.1 طلّع [[A parameter cannot be found that matches parameter name 'UseFuzzyMatching'.]] عادي. يعني مع اسم غلط، [[Get-Command]] اشتكى إنه مش لاقي الأمر قبل ما يوصل للـ parameter الغلط. الرسالة اللي بتشوفها مش دايمًا أول غلطة في السطر: لو parameter مش شغال معاك، اتأكد إنه موجود في نسختك بـ [[(Get-Command Get-Command).Parameters.Keys]].
 
 | الـ parameter | بيعمل إيه | إمتى بتستخدمه |
 |---|---|---|

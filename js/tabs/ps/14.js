@@ -2140,7 +2140,7 @@ all good
 
 | الـ parameter | بيعمل إيه | إمتى بتستخدمه |
 |---|---|---|
-| [[Import-Module -Name .\LabTool]] | الموديول: اسم (يدوّر عليه في [[$env:PSModulePath]]) أو مسار فولدر أو ملف. ده اللي بيتملي في [[Import-Module LabTool]] | دايمًا |
+| [[Import-Module -Name .\LabTool]] | الموديول: اسم (يدوّر عليه في [[$env:PSModulePath]]) أو مسار فولدر أو ملف. ده اللي بيتملي في [[Import-Module LabTool]] | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
 | [[Import-Module -PassThru]] | [[Import-Module]] عادةً مبيرجّعش حاجة. ده بيرجّع الموديول اللي اتحمّل، فتقرا اسمه ونسخته | تكتب في اللوج «حمّلت LabTool 1.2.0» أو تتأكد من النسخة |
 | [[Import-Module -Function Get-Status]] | يحمّل الدوال دي بس من الموديول، فـ [[Get-Secret]] مدخلش الجلسة | موديول كبير وانت محتاج أمر واحد، أو اسم دالة فيه بيتعارض مع دالة عندك |
 | [[Import-Module -Prefix Lab]] | بيزوّد كلمة قبل الـ noun في كل أمر: [[Get-Status]] بقى [[Get-LabStatus]] | موديولين فيهم أوامر بنفس الاسم: كل واحد ببادئة |
@@ -2148,8 +2148,8 @@ all good
 | [[Import-Module -FullyQualifiedName @{ ModuleName = ...; ModuleVersion = '1.0' }]] | الاسم والنسخة في hashtable واحدة ([[ModuleVersion]] = أقل نسخة، و [[RequiredVersion]] = نسخة بالظبط، و [[MaximumVersion]]) | نفس الهدف، وبنفس الشكل اللي [[#Requires -Modules]] و [[RequiredModules]] في الـ manifest بيستخدموه |
 | [[Import-Module -ModuleInfo $info]] | بيحمّل موديول من object جاي من [[Get-Module -ListAvailable]] | تختار نسخة معيّنة من لستة النسخ المتسطبة بعد ما تفلترها |
 | [[Import-Module -AsCustomObject]] | بدل ما الدوال تدخل الجلسة، بترجع object كل دالة فيه method: [[$o.'Get-Status'.Invoke()]] | نادر: تستخدم موديول من غير ما يلمس أوامر الجلسة |
-| [[Import-Module -PSSession $s]] | بيجيب أوامر موديول متسطب على جهاز تاني عن طريق جلسة remoting، والأوامر بتتنفّذ هناك وانت بتكتبها هنا (من دليل Microsoft، والـ remoting مش شغال على جهاز التجربة) | موديول متسطب على سيرفر بس، زي أدوات Active Directory |
-| [[Import-Module -CimSession $c]] | نفس الفكرة لموديولات مبنية على CIM عن طريق جلسة CIM (من دليل Microsoft) | أوامر زي [[Get-NetAdapter]] لجهاز تاني |
+| [[Import-Module -PSSession $s]] | بيجيب أوامر موديول متسطب على جهاز تاني عن طريق جلسة remoting، والأوامر بتتنفّذ هناك وانت بتكتبها هنا. ده اسمه implicit remoting، وهو نفس اللي [[Import-PSSession]] بيعمله (من صفحة Import-Module في دليل Microsoft، والـ remoting مش شغال على جهاز التجربة) | موديول متسطب على سيرفر بس، زي أدوات Active Directory |
+| [[Import-Module -CimSession $c]] | نفس الفكرة عن طريق جلسة CIM ([[New-CimSession]])، وبيشتغل كمان مع أجهزة الـ PowerShell remoting مش متفعّل عليها (من صفحة Import-Module في دليل Microsoft، متجربش هنا) | أوامر زي [[Get-NetAdapter]] لجهاز تاني |
 
 ---
 

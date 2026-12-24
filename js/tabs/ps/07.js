@@ -505,7 +505,7 @@ True
 
 | الـ parameter | بيعمل إيه | إمتى بتستخدمه |
 |---|---|---|
-| [[Test-Connection -TargetName localhost]] | الجهاز اللي بتعمله ping، اسم أو IP. ده اللي بيتملي لما تكتبه من غير اسم | دايمًا |
+| [[Test-Connection -TargetName localhost]] | الجهاز اللي بتعمله ping، اسم أو IP. ده اللي بيتملي لما تكتبه من غير اسم | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
 | [[Test-Connection -IPv4]] | يجبره يستخدم IPv4. من غيره [[localhost]] اتحوّل لـ [[::1]] (IPv6) ونجح، ومعاه اتبعت على IPv4 ووقف | تفرق مشكلة في IPv4 بس عن مشكلة في الجهاز كله. وفيه [[-IPv6]] للعكس |
 | [[Test-Connection -Delay 1]] | الثواني بين كل ping واللي بعده (الافتراضي 1) | مراقبة بطيئة: ping كل 5 ثواني لمدة طويلة |
 | [[Test-Connection -BufferSize 64]] | حجم البيانات في كل ping بالبايت (الافتراضي 32) | تختبر هل الحزم الكبيرة بتعدّي، لما مواقع تفتح ومواقع لأ |
@@ -885,17 +885,17 @@ TaskCanceledException
 
 | الـ parameter | بيعمل إيه | إمتى بتستخدمه |
 |---|---|---|
-| [[Invoke-WebRequest -Uri "$u/json"]] | العنوان. ده اللي بيتملي لما تكتبه من غير اسم | دايمًا |
+| [[Invoke-WebRequest -Uri "$u/json"]] | العنوان اللي هيتطلب، بالـ [[http://]] أو [[https://]]. ده اللي بيتملي لما تكتبه من غير اسم | أي طلب. اكتبه بالاسم في السكربتات عشان السطر الطويل يتقري |
 | [[Invoke-WebRequest -UseBasicParsing]] | في 5.1 من غيره [[Invoke-WebRequest]] بيستخدم محرك Internet Explorer عشان يحلل الـ HTML، وده ممكن يقع على أجهزة مفيهاش IE أو لسه مفتحتهوش. في 7 ملوش أي تأثير (موجود عشان السكربتات القديمة) | أي سكربت لازم يشتغل على 5.1 |
 | [[Invoke-WebRequest -Method Post]] | نوع الطلب: [[Get]] (الافتراضي) و [[Post]] و [[Put]] و [[Delete]]... | تبعت بيانات أو تمسح حاجة |
 | [[Invoke-WebRequest -Body '{"name":"api"}']] | المحتوى اللي بيتبعت مع الطلب، ومعاه [[-ContentType]] يقول نوعه. السيرفر رجّعه زي ما هو | POST أو PUT بـ JSON |
 | [[Invoke-WebRequest -Headers @{ 'X-Team' = 'core' }]] | headers زيادة مع الطلب | توكن API ([[Authorization]])، أو header بيطلبه السيرفر |
 | [[Invoke-WebRequest -WebSession $s]] | بيستخدم جلسة فيها الـ cookies من طلب قبله ([[-SessionVariable s]] عملها وقت [[/login]]). من غيرها [[/me]] قال [[none]] | مواقع بتدخلها مرة وبعدين تطلب صفحات بنفس الجلسة |
 | [[Invoke-WebRequest -SkipHttpErrorCheck]] | رد 500 مبقاش error فقريت [[StatusCode]] نفسه. PowerShell 7 بس | سكربت مراقبة بيكتب رقم الحالة أيًا كان |
-| [[Invoke-WebRequest -Form @{ ... }]] | فورم [[multipart]]: السيرفر استلم جزء [[name]] وجزء [[file]] فيه اسم الملف ومحتواه ([[hello]]). PowerShell 7 بس | رفع ملف |
-| [[Invoke-WebRequest -HttpVersion 1.0]] | نسخة HTTP للطلب. PowerShell 7 بس | نفس استخدام [[Invoke-RestMethod]] |
-| [[Invoke-WebRequest -SkipHeaderValidation]] | بيعدّي header مش مكتوب حسب المعيار. PowerShell 7 بس | APIs قديمة |
-| [[Invoke-WebRequest -ConnectionTimeoutSeconds 1]] | أقصى وقت انتظار، و [[/slow]] وقع بـ [[TaskCanceledException]]. في 5.1 اسمه [[-TimeoutSec]] | مراقبة سيرفرات |
+| [[Invoke-WebRequest -Form @{ ... }]] | فورم [[multipart]]: السيرفر استلم جزء [[name]] وجزء [[file]] فيه اسم الملف ومحتواه ([[hello]]). PowerShell 7 بس | رفع ملف لموقع أو API بيستقبل فورم، زي رفع صورة أو تقرير |
+| [[Invoke-WebRequest -HttpVersion 1.0]] | نسخة HTTP اللي الطلب بيتبعت بيها، والسيرفر هنا شاف [[1.0]]. PowerShell 7 بس | سيرفر قديم بيرفض نسخ أحدث، أو تجرب [[2.0]] مع سيرفر بيدعمها |
+| [[Invoke-WebRequest -SkipHeaderValidation]] | بيبعت الـ header زي ما هو حتى لو مش مكتوب حسب المعيار ([[If-Match]] من غير تنصيص اتقبل ورجع [[200]]). PowerShell 7 بس | API قديم مستني header بشكل غلط حسب المعيار |
+| [[Invoke-WebRequest -ConnectionTimeoutSeconds 1]] | أقصى وقت انتظار، و [[/slow]] وقع بـ [[TaskCanceledException]]. في 5.1 اسمه [[-TimeoutSec]] | سكربت مراقبة: سيرفر مبيردش لازم يتحسب واقع بسرعة بدل ما يعلّق السكربت |
 
 ## ملخص
 
