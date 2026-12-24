@@ -556,11 +556,21 @@ bash يقدر يعد حروف متغير أو يقص منه حتة، من غير
 
 [[#]] قبل الاسم = الطول:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ NAME="backup-2026-09-30.tar.gz"
+$ echo "$__{#NAME}"
 24
 ~~~
 
-آخر مكان 23 والعد من صفر، فالعدد 24. والطول بالحروف مش البايتات: [[علي]] طلعت 3، ونفسها مع [[LC_ALL=C]] (لغة من غير UTF-8) طلعت 6، لأن كل حرف عربي بايتين.
+آخر مكان 23 والعد من صفر، فالعدد 24. والطول بالحروف مش البايتات: [[علي]] طلعت 3، ونفسها مع [[LC_ALL=C]] (لغة من غير UTF-8) طلعت 6، لأن كل حرف عربي بايتين:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ echo "$LANG"; x="علي"; echo "$__{#x}"
+C.UTF-8
+3
+$ ( LC_ALL=C; echo "$__{#x}" )
+6
+~~~
 
 ---
 
@@ -568,7 +578,8 @@ bash يقدر يعد حروف متغير أو يقص منه حتة، من غير
 
 [[:البداية:العدد]]: ابدأ من 0 وخد 6 حروف:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ echo "$__{NAME:0:6}"
 backup
 ~~~
 
@@ -578,8 +589,13 @@ backup
 
 ابدأ من مكان 7 (أول حرف بعد [[backup-]]) وخد 10:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ echo "$__{NAME:7:10}"
 2026-09-30
+$ echo "$__{NAME:7}"
+2026-09-30.tar.gz
+$ echo "[$__{NAME:50}]"
+[]
 ~~~
 
 ولو شيلت العدد ([[$__{NAME:7}]]) بياخد للآخر: [[2026-09-30.tar.gz]]. ولو البداية بعد آخر النص ([[$__{NAME:50}]]) بيرجع فاضي من غير error.
@@ -590,16 +606,20 @@ backup
 
 رقم سالب = عد من الآخر: آخر 6 حروف:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ echo "$__{NAME: -6}"
 tar.gz
 ~~~
 
 والمسافة قبل [[-]] هي كل الحكاية:
 
-~~~text الناتج
-$__{NAME: -6}    →   tar.gz
-$__{NAME:(-6)}   →   tar.gz
-$__{NAME:-6}     →   backup-2026-09-30.tar.gz
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ echo "$__{NAME: -6}"
+tar.gz
+$ echo "$__{NAME:(-6)}"
+tar.gz
+$ echo "$__{NAME:-6}"
+backup-2026-09-30.tar.gz
 ~~~
 
 من غير مسافة bash قرا [[:-]] «القيمة الافتراضية» (درس [[$__{VAR:-default}]])، و NAME مش فاضي فرجع كله. والأقواس بديل للمسافة.
@@ -615,7 +635,11 @@ PASS="secret123"
 
 [[$__{#PASS}]] = 9، و [[-ge]] (greater or equal) أكبر أو يساوي 12؟ لأ، فالشرط رجع 1، و [[||]] بتشغّل اللي بعدها لما اللي قبلها يفشل:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ PASS="secret123"
+$ echo "$__{#PASS}"
+9
+$ [[ $__{#PASS} -ge 12 ]] || echo "password too short"
 password too short
 ~~~
 
@@ -631,7 +655,30 @@ password too short
 | [[$__{NAME:7}]] | من 7 للآخر |
 | [[$__{NAME: -6}]] | tar.gz (المسافة إجبارية) |
 
-وكله شغال في bash 3.2 بتاع الماك.`,
+وكله شغال في bash 3.2 بتاع الماك. جربناه في الـ image الرسمية [[bash:3.2]]، وأول سطر في الناتج هو الدرس ده:
+
+~~~text اتشغّل فعلًا (docker image bash:3.2، نفس نسخة bash اللي على الماك بس على لينكس)
+$ bash --version | head -1
+GNU bash, version 3.2.57(1)-release (x86_64-pc-linux-musl)
+$ cat p.sh
+NAME="backup-2026-09-30.tar.gz"
+echo "$__{#NAME} $__{NAME:0:6} $__{NAME:7:10} $__{NAME: -6}"
+FILE="/home/ali/photos/trip.final.jpg"
+echo "$__{FILE##*/} $__{FILE%/*} $__{FILE%%.*}"
+FILE="My Holiday Photo.JPG"
+echo "$__{FILE// /-}"
+echo "$__{FILE,,}"
+echo "after"
+$ bash p.sh; echo "exit=$?"
+24 backup 2026-09-30 tar.gz
+trip.final.jpg /home/ali/photos /home/ali/photos/trip
+My-Holiday-Photo.JPG
+p.sh: line 7: $__{FILE,,}: bad substitution
+after
+exit=0
+$ echo 'My Holiday Photo.JPG' | tr '[:upper:]' '[:lower:]'
+my holiday photo.jpg
+~~~`,
           lines: [
             R`اسم باك أب بشكل ثابت: كلمة، وشرطة، وتاريخ، وامتداد. هنقص منه حتت بمكانها، والأماكن بتبدأ من 0 مش 1.`,
             R`[[#]] قبل اسم المتغير جوه [[$__{}]] بترجّع طوله بالحروف: [[24]]. مفيد تتأكد من طول مدخل (باسورد أو كود) قبل ما تستخدمه.`,
@@ -867,7 +914,9 @@ $ f=.env; echo "[$__{f%.*}]"
 
 النمط [[*/]] = «أي حاجة وبعدها [[/]]». و [[##]] من الأول أطول واحدة، يعني لحد **آخر** [[/]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ FILE="/home/ali/photos/trip.final.jpg"
+$ echo "$__{FILE##*/}"
 trip.final.jpg
 ~~~
 
@@ -879,7 +928,8 @@ trip.final.jpg
 
 النمط [[/*]] = «[[/]] وبعدها أي حاجة»، و [[%]] من الآخر أقصر واحدة، يعني من آخر [[/]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ echo "$__{FILE%/*}"
 /home/ali/photos
 ~~~
 
@@ -897,9 +947,12 @@ trip.final.jpg
 
 النمط [[.*]] = «نقطة وأي حاجة بعدها». في [[trip.final.jpg]] فيه حتتين بيطابقوا من الآخر: [[.jpg]] (الأقصر) و [[.final.jpg]] (الأطول):
 
-~~~text الناتج
-$__{NAME%.*}    →   trip.final
-$__{NAME%%.*}   →   trip
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ NAME="$__{FILE##*/}"
+$ echo "$__{NAME%.*}"
+trip.final
+$ echo "$__{NAME%%.*}"
+trip
 ~~~
 
 ---
@@ -908,7 +961,8 @@ $__{NAME%%.*}   →   trip
 
 من الأول أطول «أي حاجة ونقطة»، يعني [[trip.final.]]، فيفضل الامتداد:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ echo "$__{NAME##*.}"
 jpg
 ~~~
 
@@ -918,7 +972,10 @@ jpg
 
 النمط ممكن يبقى نص ثابت: شيل [[trip.]] من الأول:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ echo "$__{NAME#trip.}"
+final.jpg
+$ echo "$__{NAME#*.}"
 final.jpg
 ~~~
 
@@ -930,10 +987,20 @@ final.jpg
 
 جربنا لوب الـ try في فولدر فيه [[notes.txt]] و [[photo.jpg]] و [[backup.tar.gz]] و [[README]]:
 
-~~~text الناتج: for f in *.*; do echo "$__{f%.*} | $__{f##*.}"; done
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob؛ فولدر فيه notes.txt و photo.jpg و backup.tar.gz و README)
+$ touch notes.txt photo.jpg backup.tar.gz README
+$ for f in *.*; do echo "$__{f%.*} | $__{f##*.}"; done
 backup.tar | gz
 notes | txt
 photo | jpg
+$ for f in *; do echo "$__{f%.*} | $__{f##*.}"; done
+README | README
+backup.tar | gz
+notes | txt
+photo | jpg
+$ f=backup.tar.gz; echo "$__{f%%.*}"; echo "$__{f%.tar.gz}"
+backup
+backup
 ~~~
 
 - [[backup.tar.gz]] اتقسمت عند آخر نقطة بس. لـ [[backup]] لوحدها: [[$__{f%%.*}]] أو [[$__{f%.tar.gz}]].
@@ -951,7 +1018,30 @@ photo | jpg
 | [[$__{NAME%%.*}]] | trip (من غير أي امتداد) |
 | [[$__{NAME##*.}]] | jpg، الامتداد اللي بعد آخر نقطة |
 
-وكله شغال في bash 3.2 بتاع الماك.`,
+وكله شغال في bash 3.2 بتاع الماك. جربناه في الـ image الرسمية [[bash:3.2]]، وتاني سطر في الناتج هو الدرس ده:
+
+~~~text اتشغّل فعلًا (docker image bash:3.2، نفس نسخة bash اللي على الماك بس على لينكس)
+$ bash --version | head -1
+GNU bash, version 3.2.57(1)-release (x86_64-pc-linux-musl)
+$ cat p.sh
+NAME="backup-2026-09-30.tar.gz"
+echo "$__{#NAME} $__{NAME:0:6} $__{NAME:7:10} $__{NAME: -6}"
+FILE="/home/ali/photos/trip.final.jpg"
+echo "$__{FILE##*/} $__{FILE%/*} $__{FILE%%.*}"
+FILE="My Holiday Photo.JPG"
+echo "$__{FILE// /-}"
+echo "$__{FILE,,}"
+echo "after"
+$ bash p.sh; echo "exit=$?"
+24 backup 2026-09-30 tar.gz
+trip.final.jpg /home/ali/photos /home/ali/photos/trip
+My-Holiday-Photo.JPG
+p.sh: line 7: $__{FILE,,}: bad substitution
+after
+exit=0
+$ echo 'My Holiday Photo.JPG' | tr '[:upper:]' '[:lower:]'
+my holiday photo.jpg
+~~~`,
           lines: [
             R`مسار كامل لصورة، واسمها فيه نقطتين عمدًا، عشان تشوف الفرق بين القص الأقصر والأطول.`,
             R`[[#]] بتقص من الأول، و [[##]] أطول جزء يطابق النمط [[*/]] (أي حاجة بتخلص بـ [[/]])، يعني لحد آخر [[/]]. الناتج اسم الملف بس [[trip.final.jpg]]، زي أمر [[basename]] بس من غير ما تشغّل برنامج.`,
@@ -1105,7 +1195,9 @@ $ bash slug.sh "رحلة الإسكندرية 2026"
 
 الشكل: الاسم، [[/]]، اللي هيتشال (هنا مسافة)، [[/]]، البديل ([[-]]). [[/]] واحدة = أول مرة بس:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ FILE="My Holiday Photo.JPG"
+$ echo "$__{FILE/ /-}"
 My-Holiday Photo.JPG
 ~~~
 
@@ -1115,7 +1207,8 @@ My-Holiday Photo.JPG
 
 [[//]] في الأول = كل مرة:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ echo "$__{FILE// /-}"
 My-Holiday-Photo.JPG
 ~~~
 
@@ -1123,14 +1216,25 @@ My-Holiday-Photo.JPG
 
 ## ٤ و ٥. [[,,]] و [[^^]]
 
-~~~text الناتج
-$__{FILE,,}   →   my holiday photo.jpg
-$__{FILE^^}   →   MY HOLIDAY PHOTO.JPG
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ echo "$__{FILE,,}"
+my holiday photo.jpg
+$ echo "$__{FILE^^}"
+MY HOLIDAY PHOTO.JPG
 ~~~
 
 [[,,]] كل الحروف سمول، و [[^^]] كلها كابيتال. وواحدة بس بتلمس أول حرف: [[x=hello]] و [[$__{x^}]] طلعت [[Hello]]. والحروف العربي مالهاش كابيتال: [[علي ABC]] بـ [[,,]] طلعت [[علي abc]].
 
-ولاحظ إن [[echo "$FILE"]] بعد كل ده لسه [[My Holiday Photo.JPG]]: التحويل بيطلع نتيجة، والمتغير نفسه مبيتغيرش.
+ولاحظ إن [[echo "$FILE"]] بعد كل ده لسه [[My Holiday Photo.JPG]]: التحويل بيطلع نتيجة، والمتغير نفسه مبيتغيرش:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ x=hello; echo "$__{x^}"
+Hello
+$ y="علي ABC"; echo "$__{y,,}"
+علي abc
+$ echo "$FILE"
+My Holiday Photo.JPG
+~~~
 
 ---
 
@@ -1141,7 +1245,9 @@ NEW="$__{FILE// /-}"
 echo "$__{NEW,,}"
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ NEW="$__{FILE// /-}"
+$ echo "$__{NEW,,}"
 my-holiday-photo.jpg
 ~~~
 
@@ -1158,8 +1264,12 @@ echo "$__{BRANCH//\//-}"
 
 نقسمها: [[//]] كل مرة، و [[\/]] الحاجة اللي هتتشال وهي [[/]] حرفية (الـ backslash بيقول «دي مش فاصل»)، و [[/]] الفاصل، و [[-]] البديل:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ BRANCH="feature/login-page"
+$ echo "$__{BRANCH//\//-}"
 feature-login-page
+$ b=a/b/c; echo "$__{b/\//-}"
+a-b/c
 ~~~
 
 وبـ [[/]] واحدة في الأول: [[a/b/c]] طلعت [[a-b/c]].
@@ -1175,6 +1285,17 @@ feature-login-page
 | [[$__{FILE/#My/Our}]] | [[Our Holiday Photo.JPG]] ([[#]] لو في الأول بس) |
 | [[$__{URL//[^a-zA-Z0-9]/_}]] على [[https://ex.com/a?b=1]] | [[https___ex_com_a_b_1]]، أي حاجة مش حرف أو رقم بقت [[_]] |
 
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ PHONE="010 123 4567"; echo "$__{PHONE// /}"
+0101234567
+$ echo "$__{FILE/%.JPG/.jpg}"
+My Holiday Photo.jpg
+$ echo "$__{FILE/#My/Our}"
+Our Holiday Photo.JPG
+$ URL="https://ex.com/a?b=1"; echo "$__{URL//[^a-zA-Z0-9]/_}"
+https___ex_com_a_b_1
+~~~
+
 ---
 
 ## الخلاصة
@@ -1186,7 +1307,32 @@ $__{V//a/}     امسح كل a
 $__{V,,}       سمول        $__{V^^}   كابيتال     $__{V^}   أول حرف
 ~~~
 
-على الماك الاستبدال شغال، بس [[,,]] و [[^^]] محتاجين bash 4 أو أحدث، و bash 3.2 بتاع الماك بيطلّع [[bad substitution]] (من ملاحظة الماك، مش متجرّب هنا)؛ استخدم [[tr '[:upper:]' '[:lower:]']].`,
+على الماك الاستبدال شغال، بس [[,,]] و [[^^]] محتاجين bash 4 أو أحدث. جربناهم في الـ image الرسمية [[bash:3.2]] (نفس نسخة الماك بس على لينكس):
+
+~~~text اتشغّل فعلًا (docker image bash:3.2، نفس نسخة bash اللي على الماك بس على لينكس)
+$ bash --version | head -1
+GNU bash, version 3.2.57(1)-release (x86_64-pc-linux-musl)
+$ cat p.sh
+NAME="backup-2026-09-30.tar.gz"
+echo "$__{#NAME} $__{NAME:0:6} $__{NAME:7:10} $__{NAME: -6}"
+FILE="/home/ali/photos/trip.final.jpg"
+echo "$__{FILE##*/} $__{FILE%/*} $__{FILE%%.*}"
+FILE="My Holiday Photo.JPG"
+echo "$__{FILE// /-}"
+echo "$__{FILE,,}"
+echo "after"
+$ bash p.sh; echo "exit=$?"
+24 backup 2026-09-30 tar.gz
+trip.final.jpg /home/ali/photos /home/ali/photos/trip
+My-Holiday-Photo.JPG
+p.sh: line 7: $__{FILE,,}: bad substitution
+after
+exit=0
+$ echo 'My Holiday Photo.JPG' | tr '[:upper:]' '[:lower:]'
+my holiday photo.jpg
+~~~
+
+[[//]] اشتغلت، و [[,,]] طلّعت [[bad substitution]] والسطر ده بس اتلغى والسكربت كمّل. البديل اللي شغال في أي مكان هو [[tr]] (آخر أمر).`,
           lines: [
             R`اسم ملف فيه مسافات وحروف كابيتال، زي اللي بيجي من الموبايل أو ويندوز. المسافات بتتعب في السكربتات واللينكات، فهننضّفه.`,
             R`الشكل [[$__{VAR/old/new}]]: [[/]] واحدة بتبدّل أول مسافة بس بـ [[-]]، فيطبع [[My-Holiday Photo.JPG]]. المتغير نفسه مبيتغيرش.`,
@@ -1343,14 +1489,15 @@ $ echo "$EPOCHREALTIME"; sleep 0.3; echo "$EPOCHREALTIME"
           },
           teach: R`## الفكرة
 
-[[date]] بيطبع الوقت، و [[+]] وبعدها قالب بيحدد الشكل بالظبط: كل حاجة بتبدأ بـ [[%]] بتتبدّل، والباقي بيتطبع زي ما هو. اتجرب في container أوبونتو 24.04، وساعته UTC.
+[[date]] بيطبع الوقت، و [[+]] وبعدها قالب بيحدد الشكل بالظبط: كل حاجة بتبدأ بـ [[%]] بتتبدّل، والباقي بيتطبع زي ما هو. اتجرب في container أوبونتو 24.04 كيوزر عادي، وساعته UTC.
 
 ---
 
 ## ١. [[date]]
 
-~~~text الناتج
-Tue Oct  6 08:28:26 UTC 2026
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ date
+Thu Dec 24 03:54:28 UTC 2026
 ~~~
 
 اسم اليوم، والشهر، واليوم، والوقت، والمنطقة الزمنية، والسنة. للقراية بس: فيه مسافات و [[:]]، وبيتغير مع لغة الجهاز.
@@ -1361,8 +1508,9 @@ Tue Oct  6 08:28:26 UTC 2026
 
 [[%F]] (full date) = [[%Y-%m-%d]]: السنة ٤ أرقام، والشهر، واليوم:
 
-~~~text الناتج
-2026-10-06
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ date +%F
+2026-12-24
 ~~~
 
 ---
@@ -1371,27 +1519,33 @@ Tue Oct  6 08:28:26 UTC 2026
 
 [[%H]] الساعة (00-23)، و [[%M]] الدقيقة، و [[%S]] الثانية. و [[_]] و [[-]] بتتطبع زي ما هي:
 
-~~~text الناتج
-2026-10-06_08-28-26
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ date +%F_%H-%M-%S
+2026-12-24_03-54-28
+$ date +%m-%M
+12-54
+$ date +%T; date +%Y%m%d-%H%M
+03:54:28
+20261224-0354
 ~~~
 
-مفيش مسافة ولا [[:]]، فينفع اسم ملف على أي نظام. واتأكد من [[%m]] و [[%M]]: [[date +%m-%M]] طبعت [[10-28]]، الصغيرة الشهر والكبيرة الدقيقة.
+مفيش مسافة ولا [[:]]، فينفع اسم ملف على أي نظام. واتأكد من [[%m]] و [[%M]]: [[date +%m-%M]] طبعت [[12-54]]، الصغيرة الشهر والكبيرة الدقيقة.
 
 ---
 
 ## ٤. [[date +%s]]
 
-~~~text الناتج
-1791275306
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ date +%s
+1798084468
+$ date -d @0 -u
+Thu Jan  1 00:00:00 UTC 1970
 ~~~
 
 عدد الثواني من 1970-01-01 الساعة 00:00 UTC (اسمها Unix time). [[date -d @0 -u]] بيرجّع الصفر لتاريخ: [[Thu Jan  1 00:00:00 UTC 1970]]. وبيه بتحسب مدة:
 
-~~~bash
-START=$(date +%s); sleep 2; echo $(( $(date +%s) - START ))
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ START=$(date +%s); sleep 2; echo $(( $(date +%s) - START ))
 2
 ~~~
 
@@ -1401,9 +1555,11 @@ START=$(date +%s); sleep 2; echo $(( $(date +%s) - START ))
 
 [[-d]] (date) احسب التاريخ ده بدل النهارده، والكلام إنجليزي:
 
-~~~text الناتج
-date -d yesterday +%F        →   2026-10-05
-date -d "7 days ago" +%F     →   2026-09-29
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ date -d yesterday +%F
+2026-12-23
+$ date -d "7 days ago" +%F
+2026-12-17
 ~~~
 
 الماك مفيهوش [[-d]] بالمعنى ده: هناك [[date -v-1d +%F]] و [[date -v-7d +%F]] (من الـ man page بتاعة date على الماك، مش متجرّب هنا).
@@ -1414,9 +1570,14 @@ date -d "7 days ago" +%F     →   2026-09-29
 
 [[$( )]] بتتنفذ الأول وتحط الوقت جوه الاسم، والـ double quotes بتسيبها تشتغل:
 
-~~~text الناتج: ls app*
-app-20261006-0828.log
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ touch app.log
+$ cp app.log "app-$(date +%Y%m%d-%H%M).log"
+$ ls app*
+app-20261224-0354.log
 app.log
+$ touch 'x-$(date +%F).txt'; ls x-*
+x-$(date +%F).txt
 ~~~
 
 بـ single quotes الاسم بيطلع حرفي: [[x-$(date +%F).txt]].
@@ -1427,7 +1588,8 @@ app.log
 
 رتبنا ٤ تواريخ بـ [[sort]] (بيرتب حرف حرف):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، LANG=C.UTF-8، يوزر bob)
+$ printf "%s\n" 30-09-2026 2026-10-01 01-10-2026 2026-09-30 | sort
 01-10-2026
 2026-09-30
 2026-10-01
@@ -1442,10 +1604,10 @@ app.log
 
 | الكتابة | الناتج هنا |
 |---|---|
-| [[%F]] | 2026-10-06، سنة-شهر-يوم |
-| [[%T]] | 08:28:26، ساعة:دقيقة:ثانية |
-| [[%F_%H-%M-%S]] | 2026-10-06_08-28-26، مناسب لاسم ملف من غير [[:]] |
-| [[%Y%m%d-%H%M]] | 20261006-0828، أقصر ومن غير شرط في التاريخ |
+| [[%F]] | 2026-12-24، سنة-شهر-يوم |
+| [[%T]] | 03:54:28، ساعة:دقيقة:ثانية |
+| [[%F_%H-%M-%S]] | 2026-12-24_03-54-28، مناسب لاسم ملف من غير [[:]] |
+| [[%Y%m%d-%H%M]] | 20261224-0354، أقصر ومن غير شرط في التاريخ |
 | [[%s]] | ثواني من 1970 |
 | [[-d "7 days ago"]] | لينكس بس (الماك [[-v-7d]]) |`,
           lines: [

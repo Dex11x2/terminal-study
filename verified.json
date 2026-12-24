@@ -1865,19 +1865,19 @@
   "on": "docker ubuntu:24.04 lab image (bash 5.2, git 2.43) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
  },
  "bash|$__{#VAR} و $__{VAR:0:3}": {
-  "hash": "1f125c0d2404",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, GNU coreutils 9.4, tzdata) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "hash": "334fdb65ce61",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob) + bash:3.2 image"
  },
  "bash|$__{VAR%.*} و $__{VAR##*.}": {
-  "hash": "942e916bed0c",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, GNU coreutils 9.4, tzdata) as user ali"
+  "hash": "be7b0a966cf2",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob) + bash:3.2 image"
  },
  "bash|$__{VAR/old/new} و $__{VAR,,}": {
-  "hash": "03fc15753d24",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, GNU coreutils 9.4, tzdata) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "hash": "ddad28023611",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob) + bash:3.2 image"
  },
  "bash|$__{VAR:-default}": {
   "hash": "72e76549fbd9",
@@ -2085,9 +2085,9 @@
   "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
  },
  "bash|date +%F": {
-  "hash": "2b2cbd37e7cd",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, GNU coreutils 9.4, tzdata) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "hash": "975dca9ac7fb",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob, UTC)"
  },
  "bash|declare -A": {
   "hash": "294dcf0c2f06",
