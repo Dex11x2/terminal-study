@@ -353,13 +353,46 @@ inxi -Fxz
 sudo sensors-detect
 sensors`,
           try: R`على جهازك الحقيقي (مش VM): اعمل [[lsusb]]، ووصّل فلاشة أو ماوس، واعمله تاني وشوف السطر الجديد. واعرف كارت الواي فاي بتاعك والـ driver بتاعه من [[lspci -k]]، وحرارة المعالج دلوقتي.`,
+          ref: [
+            { t: R`lsusb(8)`, url: "https://manpages.ubuntu.com/manpages/noble/man8/lsusb.8.html" },
+            { t: R`lspci(8)`, url: "https://man7.org/linux/man-pages/man8/lspci.8.html" },
+            { t: R`lshw(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/lshw.1.html" },
+            { t: R`inxi(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/inxi.1.html" },
+            { t: R`sensors(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/sensors.1.html" },
+            { t: R`Get-PnpDevice`, url: "https://learn.microsoft.com/en-us/powershell/module/pnpdevice/get-pnpdevice" },
+          ],
+          pre: [
+            { to: "bash/sudo", why: R`lshw و sensors-detect محتاجين sudo عشان يشوفوا كل حاجة` },
+            { to: "bash/grep", why: R`بنفلتر ناتج lspci بـ grep -i -E` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`على جهازك الحقيقي: [[lspci -k]] ولاقي كارت الشبكة (Ethernet أو Network) والـ driver اللي ماسكه.`, done: R`تحت سطر الكارت فيه [[Kernel driver in use:]] واسم الـ driver. ولو السطر ده مش موجود تحت كارت معين، يبقى لينكس شايف الكارت بس مفيش driver شغّاله، ودي أول حاجة تدوّر عليها لما الواي فاي مش شغال.`, sol: R`~~~bash
 lspci -k
 lspci -k | grep -A3 -iE 'ethernet|network'
 ~~~
 
-~~~text الناتج في الـ lab (VM: كروت افتراضية، اتجرّب بعد apt install pciutils)
+~~~text اتشغّل فعلًا: في container أوبونتو 24.04 بعد apt install pciutils (نفس تشغيلة الدرس فوق للأمر الأول)
+$ lspci -k
+lspci: Unable to load libkmod resources: error -2
+00a1:00:00.0 System peripheral: Red Hat, Inc. Virtio file system (rev 01)
+	Subsystem: Red Hat, Inc. Device 0040
+	Kernel driver in use: virtio-pci
+4f6e:00:00.0 3D controller: Microsoft Corporation Basic Render Driver
+	Kernel driver in use: dxgkrnl
+5582:00:00.0 SCSI storage controller: Red Hat, Inc. Virtio 1.0 console (rev 01)
+	Subsystem: Red Hat, Inc. Device 0040
+	Kernel driver in use: virtio-pci
+70ee:00:00.0 3D controller: Microsoft Corporation Basic Render Driver
+	Kernel driver in use: dxgkrnl
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة تانية في container زيه، الأمر التاني
+$ lspci -k | grep -A3 -iE "ethernet|network"; echo "exit=$?"
+lspci: Unable to load libkmod resources: error -2
+exit=1
+~~~
+
+مفيش كارت شبكة PCI في الـ VM، فـ grep مطلعش حاجة وخرج بـ [[1]]: ده نفس شكل «لينكس مش شايف الكارت» على جهاز حقيقي.text الناتج في الـ lab (VM: كروت افتراضية، اتجرّب بعد apt install pciutils)
 4549:00:00.0 System peripheral: Red Hat, Inc. Virtio file system (rev 01)
 	Subsystem: Red Hat, Inc. Device 0040
 	Kernel driver in use: virtio-pci
@@ -398,6 +431,32 @@ part() {                      # part "العنوان" أمر...
 } > hw-report.txt
 ~~~
 
+~~~text اتشغّل فعلًا: container أوبونتو 24.04 من غير pciutils و lshw
+$ ./hw-report.sh; grep -c "^== " hw-report.txt; cat hw-report.txt
+5
+== المعالج
+Model name:                              AMD Ryzen 9 5900HX with Radeon Graphics
+
+== الرام
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.4Gi        11Gi       3.7Mi       2.6Gi        13Gi
+Swap:          4.0Gi          0B       4.0Gi
+
+== الديسكات
+NAME    SIZE MODEL
+loop0 745.3M
+loop1 726.9M
+sda   356.9M Virtual Disk
+sdb   159.4M Virtual Disk
+sdc       4G Virtual Disk
+sdd       1T Virtual Disk
+sde     141M Virtual Disk
+
+== الشاشة
+مش متسطّب (lspci)
+
+== الشبكة
+مش متسطّب (lshw)
 ~~~text الناتج (اتجرّب في container قبل ما lspci و lshw يتسطبوا)
 $ ./hw-report.sh; grep -c "^== " hw-report.txt; cat hw-report.txt
 5
@@ -423,6 +482,36 @@ sdd       1T Virtual Disk
 مش متسطّب (lshw)
 ~~~
 
+~~~text اتشغّل فعلًا: تشغيلة تانية، container فيه pciutils و lshw (نفس السكربت)
+$ ./hw-report.sh; grep -c "^== " hw-report.txt; cat hw-report.txt
+5
+== المعالج
+Model name:                              AMD Ryzen 9 5900HX with Radeon Graphics
+
+== الرام
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.4Gi        11Gi       3.7Mi       2.6Gi        13Gi
+Swap:          4.0Gi          0B       4.0Gi
+
+== الديسكات
+NAME    SIZE MODEL
+loop0 745.3M
+loop1 726.9M
+sda   356.9M Virtual Disk
+sdb   159.4M Virtual Disk
+sdc       4G Virtual Disk
+sdd       1T Virtual Disk
+sde     141M Virtual Disk
+
+== الشاشة
+00a1:00:00.0 System peripheral: Red Hat, Inc. Virtio file system (rev 01)
+4f6e:00:00.0 3D controller: Microsoft Corporation Basic Render Driver
+5582:00:00.0 SCSI storage controller: Red Hat, Inc. Virtio 1.0 console (rev 01)
+70ee:00:00.0 3D controller: Microsoft Corporation Basic Render Driver
+
+== الشبكة
+H/W path  Device  Class      Description
+========================================
 ~~~text بعد apt install pciutils lshw (نفس السكربت، اتجرّب)
 == الشاشة
 4549:00:00.0 System peripheral: Red Hat, Inc. Virtio file system (rev 01)
@@ -434,7 +523,7 @@ H/W path  Device  Class      Description
 ========================================
 ~~~
 
-قسم الشبكة طلع العناوين بس: lshw من غير sudo مبيشوفش كروت كتير (وطبع [[WARNING: you should run this program as super-user.]] على الـ stderr اللي اتشال بـ [[2>/dev/null]]). عشان كده الطلب بـ [[sudo lshw]].
+قسم الشبكة طلع العناوين بس: lshw من غير sudo مبيشوفش كروت كتير (وطبع على الـ stderr سطرين: [[WARNING: you should run this program as super-user.]] و [[WARNING: output may be incomplete or inaccurate, you should run this program as super-user.]]، واتشالوا بـ [[2>/dev/null]]؛ اتجرّب لوحده بـ [[2>&1 >/dev/null]]). عشان كده الطلب بـ [[sudo lshw]].
 
 **ليه كده:** [[part]] بتاخد العنوان وبعده الأمر، وبتتأكد بـ [[command -v]] إن البرنامج موجود قبل ما تشغّله. الأوامر اللي فيها pipe بتتبعت كـ [[bash -c "..."]]. كل الأقسام جوه [[{ } > file]] فالملف بيتفتح مرة واحدة. (في الطلب قسم الشبكة بـ [[sudo lshw]]؛ هنا من غير sudo لأن lshw مش متسطب أصلًا، وعلى جهازك [[sudo]] بيطلّع تفاصيل أكتر.)
 
@@ -489,10 +578,14 @@ lsusb -t
 
 ## ٢. [[lsusb]] و [[lsusb -t]]
 
-جوه الـ container مفيش أي جهاز USB، فـ [[lsusb]] مطبعش ولا سطر وخرج بـ 1، و [[lsusb -t]] قال:
+جوه الـ container مفيش أي جهاز USB، فـ [[lsusb]] مطبعش ولا سطر وخرج بـ 1، و [[lsusb -t]] قال السبب:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس في container أوبونتو 24.04 (Docker على WSL2، بعد apt install usbutils pciutils lshw inxi lm-sensors)
+$ lsusb; echo "exit=$?"
+exit=1
+$ lsusb -t; echo "exit=$?"
 /sys/bus/usb/devices: No such file or directory
+exit=1
 ~~~
 
 ده بيوريك هو بيقرا منين: الـ kernel بيكتب كل جهاز USB لقاه في [[/sys/bus/usb/devices]]، و lsusb بيقرا من هناك. على جهاز حقيقي كل سطر شكله كده (الشكل من الـ man page):
@@ -516,11 +609,18 @@ Bus 001 Device 004: ID 046d:c52b Logitech, Inc. Unifying Receiver
 
 [[-k]] (kernel) بيزوّد تحت كل كارت الـ driver:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ lspci -k
+lspci: Unable to load libkmod resources: error -2
+00a1:00:00.0 System peripheral: Red Hat, Inc. Virtio file system (rev 01)
+	Subsystem: Red Hat, Inc. Device 0040
+	Kernel driver in use: virtio-pci
+4f6e:00:00.0 3D controller: Microsoft Corporation Basic Render Driver
+	Kernel driver in use: dxgkrnl
 5582:00:00.0 SCSI storage controller: Red Hat, Inc. Virtio 1.0 console (rev 01)
 	Subsystem: Red Hat, Inc. Device 0040
 	Kernel driver in use: virtio-pci
-c19f:00:00.0 3D controller: Microsoft Corporation Basic Render Driver
+70ee:00:00.0 3D controller: Microsoft Corporation Basic Render Driver
 	Kernel driver in use: dxgkrnl
 ~~~
 
@@ -531,6 +631,8 @@ c19f:00:00.0 3D controller: Microsoft Corporation Basic Render Driver
 | [[Red Hat, Inc. Virtio 1.0 console]] | الشركة والموديل (Virtio = هاردوير افتراضي بتاع الـ VM) |
 | [[Kernel driver in use: virtio-pci]] | الـ driver اللي ماسكه دلوقتي. **لو السطر ده مش موجود، الكارت ملوش driver** |
 
+وأول سطر [[lspci: Unable to load libkmod resources: error -2]] تحذير مش خطأ: الـ container مفيهوش ملفات الـ modules بتاعة الـ kernel (اتأكدنا: [[ls /lib/modules]] قال [[No such file or directory]])، فـ lspci مقدرش يقرا أسامي الـ modules، بس سطر [[Kernel driver in use]] جاي من [[/sys]] فطلع عادي. على جهاز حقيقي التحذير ده مش هيظهر.
+
 و [[Basic Render Driver]] بتاع مايكروسوفت هو كارت الشاشة اللي WSL بيعدّيه للـ VM. على لابتوب حقيقي هتلاقي [[VGA compatible controller]] و [[Network controller]] بأسامي Intel أو AMD أو NVIDIA أو Realtek.
 
 ---
@@ -539,18 +641,17 @@ c19f:00:00.0 3D controller: Microsoft Corporation Basic Render Driver
 
 [[-nn]] بيطبع الأسامي **والأرقام**:
 
-~~~text lspci -nn
-c19f:00:00.0 3D controller [0302]: Microsoft Corporation Basic Render Driver [1414:008e]
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ lspci -nn | grep -i -E 'vga|network|audio'; echo "exit=$?"
+exit=1
+$ lspci -nn | grep -i -E 'vga|network|audio|3d'
+4f6e:00:00.0 3D controller [0302]: Microsoft Corporation Basic Render Driver [1414:008e]
+70ee:00:00.0 3D controller [0302]: Microsoft Corporation Basic Render Driver [1414:008e]
 ~~~
 
 [[[0302]]] رقم النوع، و [[[1414:008e]]] الشركة:المنتج. ده اللي تدوّر بيه على النت.
 
-و [[grep]]: [[-i]] من غير فرق كابيتال وسمول، و [[-E]] عشان [[|]] تبقى «أو». الكارت هنا [[3D controller]] مش VGA، فـ grep مطلعش حاجة غير لما زودنا [[3d]] للبحث:
-
-~~~text الناتج بعد إضافة |3d
-c19f:00:00.0 3D controller [0302]: Microsoft Corporation Basic Render Driver [1414:008e]
-f662:00:00.0 3D controller [0302]: Microsoft Corporation Basic Render Driver [1414:008e]
-~~~
+و [[grep]]: [[-i]] من غير فرق كابيتال وسمول، و [[-E]] عشان [[|]] تبقى «أو». الكارت هنا [[3D controller]] مش VGA، فأول grep مطلعش حاجة وخرج بـ [[1]]، ولما زودنا [[3d]] للبحث طلع الكارتين (فوق في نفس التشغيلة).
 
 ---
 
@@ -558,15 +659,23 @@ f662:00:00.0 3D controller [0302]: Microsoft Corporation Basic Render Driver [14
 
 [[-short]] جدول، سطر لكل حاجة:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ sudo lshw -short
 H/W path  Device  Class      Description
 ========================================
                   system     Computer
 /0                bus        Motherboard
 /0/0              memory     15GiB System memory
 /0/1              processor  AMD Ryzen 9 5900HX with Radeon Graphics
-/0/2              storage    Virtio 1.0 console
+/0/2              generic    Virtio file system
+/0/2/0            generic    Virtual I/O device
 /0/3              display    Basic Render Driver
+/0/4              storage    Virtio 1.0 console
+/0/4/0            generic    Virtual I/O device
+/0/5              display    Basic Render Driver
+/0/6              system     PnP device PNP0b00
+$ sudo lshw -C network; echo "exit=$?"
+exit=0
 ~~~
 
 | العمود | معناه |
@@ -578,26 +687,57 @@ H/W path  Device  Class      Description
 
 [[15GiB]] دي الرام اللي WSL مدّيها للـ VM مش رام اللابتوب. بس [[processor]] هو المعالج الحقيقي، لأن الـ VM بتشوفه زي ما هو.
 
-و [[-C network]] (class) نوع واحد بس. هنا طلّع العناوين بس من غير ولا سطر: lshw ملقاش كارت شبكة في الـ VM دي. و sudo لازمة على جهاز حقيقي عشان التفاصيل تبقى كاملة.
+و [[-C network]] (class) نوع واحد بس. هنا مطبعش ولا سطر وخرج بـ [[0]]: lshw ملقاش كارت شبكة في الـ VM دي ([[eth0]] اللي في الـ container كارت افتراضي مش PCI). يعني «مفيش ناتج» هنا مش خطأ. و sudo لازمة على جهاز حقيقي عشان التفاصيل تبقى كاملة.
 
 ---
 
 ## ٦. [[inxi -Fxz]]
 
-[[-F]] (full) كل الأقسام، و [[-x]] تفاصيل زيادة، و [[-z]] خبّي الـ MAC والـ IP. أجزاء من الناتج (مع [[-c0]] من غير ألوان):
+[[-F]] (full) كل الأقسام، و [[-x]] تفاصيل زيادة، و [[-z]] خبّي الـ MAC والـ IP. الناتج كله (مع [[-c0]] من غير ألوان):
 
-~~~text الناتج (مختصر)
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ inxi -Fxz -c0
 System:
-  Kernel: 6.6.87.2-microsoft-standard-WSL2 arch: x86_64 bits: 64
-  Distro: Ubuntu 24.04.5 LTS (Noble Numbat)
+  Kernel: 6.18.33.2-microsoft-standard-WSL2 arch: x86_64 bits: 64 compiler: gcc v: 13.2.0
+  Console: N/A Distro: Ubuntu 24.04.5 LTS (Noble Numbat)
 Machine:
-  Message: No machine data: try newer kernel. Is dmidecode installed?
+  Message: No machine data: try newer kernel. Is dmidecode installed? Try -M --dmidecode.
 CPU:
-  Info: 8-core model: AMD Ryzen 9 5900HX with Radeon Graphics bits: 64 type: MT MCP
+  Info: 8-core model: AMD Ryzen 9 5900HX with Radeon Graphics bits: 64 type: MT MCP arch: Zen 3
+    rev: 0 cache: L1: 512 KiB L2: 4 MiB L3: 16 MiB
+  Speed (MHz): avg: 3294 min/max: N/A cores: 1: 3294 2: 3294 3: 3294 4: 3294 5: 3294 6: 3294
+    7: 3294 8: 3294 9: 3294 10: 3294 11: 3294 12: 3294 13: 3294 14: 3294 15: 3294 16: 3294
+    bogomips: 105403
+  Flags: avx avx2 ht lm nx pae sse sse2 sse3 sse4_1 sse4_2 sse4a ssse3 svm
+Graphics:
+  Device-1: Microsoft Basic Render Driver driver: dxgkrnl v: 2.0.3 bus-ID: 4f6e:00:00.0
+  Device-2: Microsoft Basic Render Driver driver: dxgkrnl v: 2.0.3 bus-ID: 70ee:00:00.0
+  Display: server: No display server data found. Headless machine? tty: 80x40
+  API: EGL v: 1.5 drivers: swrast platforms: active: surfaceless,device inactive: gbm,wayland,x11
+  API: OpenGL v: 4.5 vendor: mesa v: 25.2.8-0ubuntu0.24.04.5 note: console (EGL sourced)
+    renderer: llvmpipe (LLVM 20.1.2 256 bits)
+Audio:
+  Message: No device data found.
 Network:
+  Message: No PCI device data found.
   IF-ID-1: eth0 state: up speed: 10000 Mbps duplex: full mac: <filter>
+Drives:
+  Local Storage: total: 1 TiB used: 14.23 GiB (1.4%)
+  ID-1: /dev/sda model: Virtual Disk size: 356.9 MiB
+  ID-2: /dev/sdb model: Virtual Disk size: 159.4 MiB
+  ID-3: /dev/sdc model: Virtual Disk size: 4 GiB
+  ID-4: /dev/sdd model: Virtual Disk size: 1024 GiB
+  ID-5: /dev/sde model: Virtual Disk size: 141 MiB
+Partition:
+  Message: No partition data found.
+Swap:
+  ID-1: swap-1 type: partition size: 4 GiB used: 0 KiB (0.0%) dev: /dev/sdc
 Sensors:
   Src: lm-sensors+/sys Message: No sensor data found using /sys/class/hwmon or lm-sensors.
+Info:
+  Memory: total: 16 GiB note: est. available: 15.33 GiB used: 1.42 GiB (9.3%)
+  Processes: 5 Uptime: 12h 7m Init: N/A
+  Packages: 504 Compilers: N/A Client: shell wrapper v: 5.2.21-release inxi: 3.3.34
 ~~~
 
 [[mac: <filter>]] ده شغل [[-z]]: الـ MAC اتخبى، فتقدر تلزق الناتج في فوروم. و [[type: MT]] يعني multi-threaded (كل core بـ 2 threads).
@@ -608,10 +748,12 @@ Sensors:
 
 [[sensors-detect]] بيدوّر على شرايح الحساسات ويسألك أسئلة (Enter على كل واحدة آمن)، فمشغّلناهوش هنا (الكلام عنه من الـ docs). و [[sensors]] جوه الـ container:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ sensors; echo "exit=$?"
 No sensors found!
 Make sure you loaded all the kernel drivers you need.
 Try sensors-detect to find out which these are.
+exit=1
 ~~~
 
 طبيعي: الـ VM مفيهاش حساسات. على لابتوب حقيقي هتلاقي سطر زي [[Tctl: +52.0°C]] (AMD) أو [[Package id 0: +48.0°C]] (Intel).
@@ -676,6 +818,16 @@ ionice -c3 -p 1234
 ionice -c3 nice -n 19 rsync -a ~/projects /mnt/backup/
 cat /sys/block/sda/queue/scheduler`,
           try: R`شغّل في ترمنال [[sh -c 'while :; do :; done' &]] مرتين، واحدة عادي وواحدة بـ [[nice -n 19]]، وقيّدهم على core واحد بـ [[taskset -c 0]] قدام كل واحد. افتح [[top]] وقارن عمودي NI و %CPU. وبعدين [[renice]] العادية لـ 19 وشوف اتغيّر إيه، وفي الآخر [[kill %1 %2]].`,
+          ref: [
+            { t: R`nice(1)`, url: "https://man7.org/linux/man-pages/man1/nice.1.html" },
+            { t: R`renice(1)`, url: "https://man7.org/linux/man-pages/man1/renice.1.html" },
+            { t: R`ionice(1)`, url: "https://man7.org/linux/man-pages/man1/ionice.1.html" },
+            { t: R`sched(7): nice value`, url: "https://man7.org/linux/man-pages/man7/sched.7.html" },
+          ],
+          pre: [
+            { to: "bash/ps", why: R`بنشوف قيمة NI لكل عملية بـ ps` },
+            { to: "bash/& و jobs و fg", why: R`بنشغّل الشغل التقيل في الخلفية` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[nice -n 10 sleep 600 &]]، وبعدين [[ps -o pid,ni,cmd -p $!]].`, done: R`عمود [[NI]] فيه 10، والعملية العادية اللي من غير nice (جرّب [[ps -o ni= -p $$]] على الشل نفسه) فيها 0.`, sol: R`~~~bash
 nice -n 10 sleep 600 &
@@ -743,7 +895,7 @@ usr/bin/
           },
           teach: R`## [[nice]] و [[renice]] للمعالج، و [[ionice]] للديسك: «الشغلانة دي مش مستعجلة»
 
-الرقم اللي بنلعب بيه اسمه **niceness**: من [[-20]] (أعلى أولوية) لـ [[19]] (أقل)، والافتراضي [[0]]. كل الأوامر اتشغّلت على أوبونتو 24.04 جوه Docker كيوزر عادي [[ali]] عنده sudo. ملاحظة: Docker بيشيل صلاحية تغيير أولوية عمليات غيرك حتى من root (اسمها [[CAP_SYS_NICE]])، فسطور [[sudo renice]] اتجربت في container تاني متشغّل بـ [[--cap-add SYS_NICE]]، زي أي لينكس عادي.
+الرقم اللي بنلعب بيه اسمه **niceness**: من [[-20]] (أعلى أولوية) لـ [[19]] (أقل)، والافتراضي [[0]]. كل الأوامر اتشغّلت على أوبونتو 24.04 جوه Docker كيوزر عادي [[ali]] عنده sudo. ملاحظة: Docker بيشيل صلاحية تغيير أولوية عمليات غيرك حتى من root (اسمها [[CAP_SYS_NICE]])، فالتشغيلة الأساسية متشغّلة بـ [[--cap-add SYS_NICE]] عشان تبقى زي أي لينكس عادي، والفرق ظاهر تحت في [[sudo renice]].
 
 ---
 
@@ -751,8 +903,10 @@ usr/bin/
 
 [[nice]] بيشغّل الأمر اللي بعده، بس بـ niceness أعلى. و [[-n 19]] الرقم (أقل أولوية خالص). اللي بعدها أمر [[tar]] عادي (درس tar).
 
-~~~text الناتج
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 بـ --cap-add SYS_NICE، كيوزر ali عنده sudo، و ~/projects فيه ملف 3MB)
+ali@lab:~$ nice -n 19 tar -czf backup.tar.gz ~/projects; ls -lh backup.tar.gz | cut -d" " -f5-
 tar: Removing leading $__bt/' from member names
+2.9M Dec 24 06:33 backup.tar.gz
 ~~~
 
 خلص عادي، والأرشيف اتعمل. الفرق مش هيبان هنا لأن المعالج كان فاضي: nice مش بيبطّأ الأمر، بيخليه **يتنازل** لما فيه حد تاني عايز المعالج.
@@ -763,11 +917,13 @@ tar: Removing leading $__bt/' from member names
 
 من غير أمر بيطبع الـ niceness بتاع الشيل الحالي:
 
-~~~text nice
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ nice
 0
 ~~~
 
-~~~text nice -n 19 nice
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ nice -n 19 nice
 19
 ~~~
 
@@ -779,21 +935,23 @@ tar: Removing leading $__bt/' from member names
 
 [[ps]] بيعرض العمليات، و [[-o]] (output) الأعمدة اللي عايزها، و [[ni]] عمود الـ niceness، و [[-p]] رقم عملية معينة. جربنا عمليتين بياكلوا CPU على نفس الـ core ([[taskset -c 0]] بيقفلهم على core رقم 0)، واحدة عادي وواحدة بـ [[nice -n 19]]، وبعد ٥ ثواني:
 
-~~~text ps -o pid,ni,pcpu,cmd -p 3132,3133
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ ps -o pid,ni,pcpu,cmd -p 27,28
     PID  NI %CPU CMD
-   3132   0 98.2 sh -c while :; do :; done
-   3133  19  1.3 sh -c while :; do :; done
+     27   0 98.1 sh -c while :; do :; done
+     28  19  1.4 sh -c while :; do :; done
 ~~~
 
 العادية خدت 98% والـ 19 خدت 1.3%. ونفس الكلام في [[top]]:
 
-~~~text top -b -n1
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ top -b -n1 -p 27,28 | tail -3
     PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
-   3132 ali       20   0    2804   1664   1664 R  90.9   0.0   0:05.14 sh
-   3133 ali       39  19    2804   1664   1664 R   0.0   0.0   0:00.08 sh
+     27 ali       20   0    2808   1868   1768 R 100.0   0.0   0:06.11 sh
+     28 ali       39  19    2808   1880   1776 R   0.0   0.0   0:00.09 sh
 ~~~
 
-[[PR]] (priority) = 20 + [[NI]]، فـ 0 بقت 20 و 19 بقت 39. و [[TIME+]] وقت المعالج اللي خدته كل واحدة: 5 ثواني قصاد 0.08.
+[[PR]] (priority) = 20 + [[NI]]، فـ 0 بقت 20 و 19 بقت 39. و [[TIME+]] وقت المعالج اللي خدته كل واحدة: 6 ثواني قصاد 0.09.
 
 ### ليه النسبة كبيرة كده؟
 
@@ -805,29 +963,40 @@ tar: Removing leading $__bt/' from member names
 
 [[renice]] بيغيّر عملية **شغالة**. [[+10]] الرقم الجديد (مش «زوّد 10»)، و [[-p]] (process) رقمها:
 
-~~~text الناتج
-186 (process ID) old priority 0, new priority 10
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sudo renice +10 -p 35
+35 (process ID) old priority 0, new priority 10
 ~~~
 
 ### اليوزر العادي ينزّل بس
 
 كـ [[ali]] على عمليته:
 
-~~~text renice -n 10 -p 3132
-3132 (process ID) old priority 0, new priority 10
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ renice -n 10 -p 27
+27 (process ID) old priority 0, new priority 10
 ~~~
 
-~~~text renice -n 5 -p 3132
-renice: failed to set priority for 3132 (process ID): Permission denied
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ renice -n 5 -p 27
+renice: failed to set priority for 27 (process ID): Permission denied
 ~~~
 
 نزّلها لـ 10 عادي، بس يرجّعها لـ 5 (أولوية أعلى) لأ. وكمان [[nice -n -5 true]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ nice -n -5 true
 nice: cannot set niceness: Permission denied
 ~~~
 
-الرفع لـ root بس، عشان أي يوزر ميقدرش ياخد المعالج من الباقيين.
+الرفع لـ root بس، عشان أي يوزر ميقدرش ياخد المعالج من الباقيين. ونفس الـ [[sudo renice]] في container عادي من غير الصلاحية دي:
+
+~~~text اتشغّل فعلًا: تشغيلة تانية (نفس السكربت في container من غير --cap-add SYS_NICE)
+ali@lab:~$ sudo renice +10 -p 35
+renice: failed to set priority for 35 (process ID): Operation not permitted
+~~~
+
+root نفسه اترفض: Docker شايل [[CAP_SYS_NICE]].
 
 ---
 
@@ -835,17 +1004,25 @@ nice: cannot set niceness: Permission denied
 
 [[-u]] (user) كل عمليات يوزر مرة واحدة، و [[$USER]] متغير فيه اسمك:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ renice -n 15 -u $USER
 1001 (user ID) old priority 0, new priority 15
 ~~~
 
-~~~text ps -o pid,ni,cmd -u ali
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ ps -o pid,ni,cmd -u ali
     PID  NI CMD
-    184  15 -bash
-    186  15 sleep 300
+     13  15 bash /tmp/lab.sh
+     35  15 sleep 300
+     48  15 ps -o pid,ni,cmd -u ali
 ~~~
 
-[[1001]] رقم اليوزر ali. وحتى الشيل نفسه بقى 15. وخلي بالك: لما جربناه وكان فيه عملية لـ ali على 19، الأمر فشل بـ [[Permission denied]]، لأن نقلها من 19 لـ 15 «رفع».
+[[1001]] رقم اليوزر ali. وحتى الشيل نفسه بقى 15. وخلي بالك: لما جربناه وكان فيه عملية لـ ali على 19، الأمر فشل بـ [[Permission denied]]، لأن نقلها من 19 لـ 15 «رفع»:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة، بعد ما شغّلنا nice -n 19 sleep 200 في الخلفية)
+ali@lab:~$ renice -n 15 -u $USER
+renice: failed to set priority for 1001 (user ID): Permission denied
+~~~
 
 ---
 
@@ -862,9 +1039,12 @@ nice: cannot set niceness: Permission denied
 
 [[ionice -p PID]] لوحده بيعرض:
 
-~~~text قبل، وبعد -c3، وبعد -c2 -n7
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ ionice -p 35
 none: prio 0
+ali@lab:~$ ionice -c3 -p 35; ionice -p 35
 idle
+ali@lab:~$ ionice -c2 -n7 -p 35; ionice -p 35
 best-effort: prio 7
 ~~~
 
@@ -874,7 +1054,8 @@ best-effort: prio 7
 
 أوامر جوه بعض: [[ionice -c3]] بيشغّل [[nice -n 19]]، اللي بيشغّل [[rsync]]. فالـ rsync بيورث الاتنين. جربناها على [[sh]] بيطبع حالته:
 
-~~~text ionice -c3 nice -n 19 sh -c 'ionice -p $$; nice'
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ ionice -c3 nice -n 19 sh -c 'ionice -p $$; nice'
 idle
 19
 ~~~
@@ -887,8 +1068,15 @@ idle
 
 ionice بيتطبّق حسب الـ I/O scheduler بتاع الديسك:
 
-~~~text الناتج
-[none] mq-deadline kyber
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ ls /sys/block | head -5
+loop0
+loop1
+loop2
+loop3
+loop4
+ali@lab:~$ cat /sys/block/sda/queue/scheduler
+[none] mq-deadline kyber 
 ~~~
 
 اللي بين الأقواس هو المستخدم: [[none]]، ومعاه ionice أثره قليل. الـ classes بتشتغل كاملة مع [[bfq]]. و [[sda]] اسم الديسك عندك ([[lsblk]] يقولك).
@@ -953,6 +1141,13 @@ grep -E 'MemTotal|MemAvailable|SwapFree' /proc/meminfo
 ps -eo pid,rss,cmd --sort=-rss | head -6
 sudo dmesg | grep -i 'out of memory'`,
           try: R`اعرض [[free -h]] واكتب رقم [[buff/cache]] و [[available]]. اقرا ملف كبير ([[cat bigfile > /dev/null]] أو أي فيديو) واعرضه تاني: مين اتغيّر ومين لأ؟ وبعدين اعرف أكبر ٥ برامج بتاكل رام.`,
+          ref: [
+            { t: R`free(1)`, url: "https://man7.org/linux/man-pages/man1/free.1.html" },
+            { t: R`proc_meminfo(5)`, url: "https://man7.org/linux/man-pages/man5/proc_meminfo.5.html" },
+          ],
+          pre: [
+            { to: "bash/top / htop", why: R`نفس أرقام الرام اللي في رأس top` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`اطبع الرام المتاحة بالميجا كرقم واحد ينفع في سكربت: [[free -m | awk '/^Mem:/{print $7}']].`, done: R`بيطبع رقم واحد، وهو نفس الرقم اللي تحت [[available]] في [[free -m]] (العمود السابع في سطر [[Mem:]]).`, sol: R`~~~bash
 free -m | awk '/^Mem:/{print $7}'
@@ -1028,7 +1223,7 @@ $ bash -c 'echo $(( 3 / 4 * 100 )) $(( 3 * 100 / 4 ))'
           },
           teach: R`## [[free -h]]: الرام كلها، والمستخدم، والأهم **المتاح**
 
-كل الأوامر اتشغّلت على أوبونتو 24.04 جوه Docker. الـ container بيشوف رام الـ VM بتاعة Docker (حوالي 15 جيجا من لابتوب فيه 32).
+كل الأوامر اتشغّلت على أوبونتو 24.04 جوه Docker. الـ container بيشوف رام الـ VM بتاعة Docker (حوالي 15 جيجا)، مش رام اللابتوب كلها.
 
 ---
 
@@ -1036,9 +1231,10 @@ $ bash -c 'echo $(( 3 / 4 * 100 )) $(( 3 * 100 / 4 ))'
 
 [[-h]] = human: الأرقام بالـ [[Gi]] و [[Mi]].
 
-~~~text الناتج
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 جديد، كيوزر ali)
+ali@lab:~$ free -h
                total        used        free      shared  buff/cache   available
-Mem:            15Gi       1.0Gi        12Gi        30Mi       2.1Gi        14Gi
+Mem:            15Gi       1.0Gi        14Gi       3.7Mi       516Mi        14Gi
 Swap:          4.0Gi          0B       4.0Gi
 ~~~
 
@@ -1067,19 +1263,22 @@ Swap:          4.0Gi          0B       4.0Gi
 
 [[-m]] كله بالميجا (MiB)، أرقام صحيحة من غير حروف، عشان السكربتات تقارن بيها:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ free -m
                total        used        free      shared  buff/cache   available
-Mem:           15698        1021       12834          30        2114       14677
+Mem:           15697        1072       14353           3         516       14625
 Swap:           4096           0        4096
 ~~~
 
-ودلوقتي الحساب باين: [[used]] في النسخة دي من free محسوب [[total - available]] = 15698 - 14677 = 1021 بالظبط. عشان كده لو جمعت used + free + buff/cache مش هيطلع total (طلع 15969): الكاش اللي مينفعش يترمي محسوب في used وفي buff/cache الاتنين. المهم: [[available]] (14677) أكبر بكتير من [[free]] (12834)، والفرق ده هو الكاش اللي ينفع يترمي.
+ودلوقتي الحساب باين: [[used]] في النسخة دي من free محسوب [[total - available]] = 15697 - 14625 = 1072 بالظبط. عشان كده لو جمعت used + free + buff/cache مش هيطلع total (طلع 15941): الكاش اللي مينفعش يترمي محسوب في used وفي buff/cache الاتنين. المهم: [[available]] (14625) أكبر من [[free]] (14353)، والفرق ده هو الكاش اللي ينفع يترمي (هنا صغير لأن الـ container لسه فاتح؛ على جهاز شغال من مدة بيبقى جيجات).
 
 و [[-w]] (wide) بيفصل [[buff/cache]] لعمودين:
 
-~~~text free -h -w
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ free -h -w
                total        used        free      shared     buffers       cache   available
-Mem:            15Gi       1.0Gi        12Gi        30Mi       327Mi       1.7Gi        14Gi
+Mem:            15Gi       1.0Gi        14Gi       3.7Mi       1.2Mi       515Mi        14Gi
+Swap:          4.0Gi          0B       4.0Gi
 ~~~
 
 ---
@@ -1088,19 +1287,35 @@ Mem:            15Gi       1.0Gi        12Gi        30Mi       327Mi       1.7Gi
 
 [[-s 2]] (seconds) اعرض كل ثانيتين، و [[-c 3]] (count) ٣ مرات وبعدين اقف. بيطبع نفس الجدول ٣ مرات وبينهم سطر فاضي. من غير [[-c]] هيفضل شغال لحد Ctrl+C.
 
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ free -h -s 2 -c 3
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.0Gi        14Gi       3.7Mi       516Mi        14Gi
+Swap:          4.0Gi          0B       4.0Gi
+
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.0Gi        14Gi       3.7Mi       517Mi        14Gi
+Swap:          4.0Gi          0B       4.0Gi
+
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.0Gi        14Gi       3.7Mi       517Mi        14Gi
+Swap:          4.0Gi          0B       4.0Gi
+~~~
+
 ---
 
 ## ٤. [[grep -E 'MemTotal|MemAvailable|SwapFree' /proc/meminfo]]
 
 [[free]] نفسه بيقرا من الملف ده. [[/proc/meminfo]] مش ملف على الديسك، الـ kernel بيكتبه لحظة ما تقراه. و [[grep -E]] بيسيب السطور اللي فيها أي واحدة من التلاتة ([[|]] = أو):
 
-~~~text الناتج
-MemTotal:       16074944 kB
-MemAvailable:   15045296 kB
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ grep -E 'MemTotal|MemAvailable|SwapFree' /proc/meminfo
+MemTotal:       16074400 kB
+MemAvailable:   14976112 kB
 SwapFree:        4194304 kB
 ~~~
 
-16074944 ÷ 1024 = 15698 ميجا، نفس رقم [[total]] في [[free -m]].
+16074400 ÷ 1024 = 15697.6 ميجا، و [[free -m]] بيشيل الكسر: نفس رقم [[total]] (15697).
 
 ---
 
@@ -1114,11 +1329,14 @@ SwapFree:        4194304 kB
 | [[--sort=-rss]] | رتّب بالـ rss، و [[-]] يعني من الأكبر |
 | [[head -6]] | سطر العناوين + أكبر ٥ |
 
-~~~text الناتج (container فاضي تقريبًا)
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ container فاضي تقريبًا)
+ali@lab:~$ ps -eo pid,rss,cmd --sort=-rss | head -6
     PID   RSS CMD
-   3122  4096 -bash
-   3161  3840 ps -eo pid,rss,cmd --sort=-rss
-      1  3200 bash /s/perf.sh
+     26  4072 ps -eo pid,rss,cmd --sort=-rss
+     13  3464 bash /tmp/lab.sh
+      1  3432 bash -s
+     12  2864 su - ali -c bash /tmp/lab.sh
+     27  1884 head -6
 ~~~
 
 على جهازك هتلاقي المتصفح و VS Code فوق بمئات الآلاف.
@@ -1129,7 +1347,8 @@ SwapFree:        4194304 kB
 
 لو الرام والـ swap خلصوا، الـ kernel بيقتل برنامج (OOM killer) ويكتب في سجله. [[dmesg]] بيطبع السجل ده. جوه الـ container حتى بـ sudo:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sudo dmesg | grep -i 'out of memory'
 dmesg: read kernel buffer failed: Operation not permitted
 ~~~
 
@@ -1193,6 +1412,15 @@ sudo apt install sysstat
 iostat -xz 1 3
 iostat -xz -d 2 3 nvme0n1`,
           try: R`افتح ترمنالين. في الأول [[vmstat 1]]. وفي التاني: مرة شغّل حمل على المعالج ([[sh -c 'while :; do :; done' &]] كذا مرة)، ومرة حمل على الديسك ([[dd if=/dev/zero of=big.bin bs=1M count=2000 oflag=direct]]). شوف أنهي أعمدة اتحركت في كل مرة، وامسح [[big.bin]] واقفل اللوب بـ [[kill]].`,
+          ref: [
+            { t: R`vmstat(8)`, url: "https://man7.org/linux/man-pages/man8/vmstat.8.html" },
+            { t: R`iostat(1)`, url: "https://man7.org/linux/man-pages/man1/iostat.1.html" },
+            { t: R`nproc(1)`, url: "https://man7.org/linux/man-pages/man1/nproc.1.html" },
+          ],
+          pre: [
+            { to: "bash/free -h", why: R`أعمدة memory في vmstat هي نفس أرقام free` },
+            { to: "bash/& و jobs و fg", why: R`الحمل بيتشغّل في الخلفية ويتقفل بـ kill $(jobs -p)` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[vmstat 1 5]] واقرا العواميد [[r]] و [[us]] و [[id]] و [[wa]].`, done: R`فيه سطرين عناوين وتحتهم ٥ سطور أرقام، سطر كل ثانية، والأمر بيقف لوحده. أول سطر أرقام متوسط من وقت ما الجهاز قام، فالحالة «دلوقتي» في اللي بعده.`, sol: R`~~~bash
 nproc
@@ -1464,6 +1692,14 @@ ffmpeg -i out.mp4 -vf scale=1280:-2 -c:a copy out-720p.mp4
 ffmpeg -ss 5 -t 3 -i out.mp4 -vf "fps=10,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" -loop 0 clip.gif
 ffprobe -v error -show_entries format=duration,size -of default=nw=1 small.mp4`,
           try: R`لو معندكش فيديو، اعمل واحد تجربة: [[ffmpeg -f lavfi -i testsrc2=duration=10:size=1920x1080:rate=30 -f lavfi -i sine=frequency=440:duration=10 -c:v libx264 -c:a aac -shortest in.mov]]. بعدين جرّب كل سطر في المثال وقارن الأحجام بـ [[ls -lh]]، وشغّل الـ GIF في المتصفح.`,
+          ref: [
+            { t: R`ffmpeg documentation`, url: "https://ffmpeg.org/ffmpeg.html" },
+            { t: R`ffmpeg filters`, url: "https://ffmpeg.org/ffmpeg-filters.html" },
+            { t: R`ffprobe`, url: "https://ffmpeg.org/ffprobe.html" },
+          ],
+          pre: [
+            { to: "bash/for", why: R`تحويل فولدر كامل بلوب` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`اعمل فيديو تجربة ١٠ ثواني بأمر الـ [[testsrc2]] اللي في الـ try، وبعدين اعرف مدته كرقم بس: [[ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 in.mov]].`, done: R`بيطبع رقم واحد بس في سطر لوحده (المدة بالثواني بكسور، حوالي 10)، من غير كل البيانات اللي ffprobe بيطبعها عادةً، فتقدر تحطه في متغير في سكربت: [[d=$(ffprobe ...)]].`, sol: R`~~~bash
 ffmpeg -v error -y -f lavfi -i testsrc2=duration=10:size=1920x1080:rate=30 -f lavfi -i sine=frequency=440:duration=10 -c:v libx264 -c:a aac -shortest in.mov
@@ -1815,6 +2051,18 @@ sha256sum ubuntu.iso
 sudo dd if=ubuntu.iso of=/dev/sdX bs=4M status=progress conv=fsync
 sync`,
           try: R`من غير فلاشة حقيقية: [[truncate -s 2G usb.img]] و [[sudo losetup -fP --show usb.img]]، واستخدم الـ [[/dev/loopN]] اللي طلع مكان sdX في كل الأوامر: امسحه، واعمل partition بـ fdisk بإيدك (g و n و w)، وفرمته exFAT، واقرا [[blkid]]. وفي الآخر [[sudo losetup -d]] وامسح [[usb.img]].`,
+          ref: [
+            { t: R`lsblk(8)`, url: "https://man7.org/linux/man-pages/man8/lsblk.8.html" },
+            { t: R`fdisk(8)`, url: "https://man7.org/linux/man-pages/man8/fdisk.8.html" },
+            { t: R`wipefs(8)`, url: "https://man7.org/linux/man-pages/man8/wipefs.8.html" },
+            { t: R`mkfs.exfat(8)`, url: "https://manpages.ubuntu.com/manpages/noble/man8/mkfs.exfat.8.html" },
+            { t: R`dd(1)`, url: "https://man7.org/linux/man-pages/man1/dd.1.html" },
+            { t: R`losetup(8)`, url: "https://man7.org/linux/man-pages/man8/losetup.8.html" },
+          ],
+          pre: [
+            { to: "bash/df / du", why: R`تعرف الديسكات والمساحة قبل ما تقسّم` },
+            { to: "bash/sudo", why: R`كل أوامر الديسك الحقيقي محتاجة sudo` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[lsblk -o NAME,SIZE,TYPE,TRAN,RM,MODEL]] قبل وبعد ما توصّل فلاشة.`, done: R`الفلاشة بتظهر سطر جديد نوعه [[disk]] وفيه [[RM]] = 1 و [[TRAN]] = usb وحجمها قريب من المكتوب عليها، وده الاسم اللي هتكتبه بدل sdX. والديسك اللي عليه النظام [[RM]] = 0. لو اتلخبطت بين الاتنين، وقّف.`, sol: R`~~~bash
 lsblk -o NAME,SIZE,TYPE,TRAN,RM,MODEL
@@ -2129,12 +2377,9 @@ ffmpeg -i in.mp4 -i low.mp4 -filter_complex "[0:v][1:v]ssim" -f null - 2>&1 | gr
 
 كل الأوامر هنا على فيديو مولّد، عشان تقدر تعيدها بالظبط:
 
-~~~bash
-ffmpeg -y -v error -f lavfi -i testsrc2=duration=8:size=640x360:rate=30 -f lavfi -i "sine=frequency=440:duration=8" -af "volume=enable='between(t,2,3)':volume=0.1" -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest in.mp4
-ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,nb_frames,r_frame_rate,duration -of compact=p=0 in.mp4
-~~~
-
-~~~text ffmpeg 9.0.2 على ويندوز
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس في Git Bash على ويندوز (ffmpeg 9.0.2، في فولدر فاضي؛ اسم اليوزر في المسارات اتغيّر لـ student)
+$ ffmpeg -y -v error -f lavfi -i testsrc2=duration=8:size=640x360:rate=30 -f lavfi -i "sine=frequency=440:duration=8" -af "volume=enable='between(t,2,3)':volume=0.1" -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest in.mp4
+$ ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,nb_frames,r_frame_rate,duration -of compact=p=0 in.mp4
 codec_name=h264|codec_type=video|width=640|height=360|r_frame_rate=30/1|duration=8.000000|nb_frames=240
 codec_name=aac|codec_type=audio|r_frame_rate=0/0|duration=8.000000|nb_frames=346
 ~~~
@@ -2146,12 +2391,9 @@ codec_name=aac|codec_type=audio|r_frame_rate=0/0|duration=8.000000|nb_frames=346
 
 ## ٢. صفحة كادرات: الفيديو كله في صورة
 
-~~~bash
-ffmpeg -y -v error -i in.mp4 -vf "fps=2,scale=160:-1,tile=8x2" -frames:v 1 sheet.jpg
-ffprobe -v error -show_entries stream=width,height -of csv=p=0 sheet.jpg
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -y -v error -i in.mp4 -vf "fps=2,scale=160:-1,tile=8x2" -frames:v 1 sheet.jpg
+$ ffprobe -v error -show_entries stream=width,height -of csv=p=0 sheet.jpg
 1280,180
 ~~~
 
@@ -2161,13 +2403,10 @@ ffprobe -v error -show_entries stream=width,height -of csv=p=0 sheet.jpg
 
 لو عايز «كل ٣٠ كادر» بدل «كل نص ثانية»، [[select]]:
 
-~~~bash
-ffmpeg -version | head -1
-ffmpeg -y -v error -i in.mp4 -vf "select='not(mod(n\,30))',scale=320:-1,tile=4x2" -frames:v 1 -vsync vfr strip.png; echo "exit=$?"
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -version | head -1
 ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+$ ffmpeg -y -v error -i in.mp4 -vf "select='not(mod(n\,30))',scale=320:-1,tile=4x2" -frames:v 1 -vsync vfr strip.png; echo "exit=$?"
 Unrecognized option 'vsync'.
 Error splitting the argument list: Option not found
 exit=8
@@ -2175,13 +2414,10 @@ exit=8
 
 الأمر ده منقول من شرح قديم. [[-vsync]] كان متعلّم «deprecated» في نسخ قبل كده، واتشال في ffmpeg 9 (حسب الـ changelog). البديل:
 
-~~~bash
-ffmpeg -y -v error -i in.mp4 -vf "select='not(mod(n\,30))',scale=320:-1,tile=4x2" -frames:v 1 -fps_mode vfr strip.png; echo "exit=$?"
-ffprobe -v error -show_entries stream=width,height -of csv=p=0 strip.png
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -y -v error -i in.mp4 -vf "select='not(mod(n\,30))',scale=320:-1,tile=4x2" -frames:v 1 -fps_mode vfr strip.png; echo "exit=$?"
 exit=0
+$ ffprobe -v error -show_entries stream=width,height -of csv=p=0 strip.png
 1280,360
 ~~~
 
@@ -2190,16 +2426,13 @@ exit=0
 
 ## ٤. الفاصلة جوه الفلتر: تلات أشكال
 
-~~~bash
-ffmpeg -y -v error -i in.mp4 -vf "select='not(mod(n,30))',scale=320:-1,tile=4x2" -frames:v 1 -fps_mode vfr s1.png; echo "exit=$?"
-ffmpeg -y -v error -i in.mp4 -vf "select=not(mod(n\,30)),scale=320:-1,tile=4x2" -frames:v 1 -fps_mode vfr s2.png; echo "exit=$?"
-ffmpeg -y -v error -i in.mp4 -vf "select=not(mod(n,30)),scale=320:-1,tile=4x2" -frames:v 1 -fps_mode vfr s3.png; echo "exit=$?"
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -y -v error -i in.mp4 -vf "select='not(mod(n,30))',scale=320:-1,tile=4x2" -frames:v 1 -fps_mode vfr s1.png; echo "exit=$?"
 exit=0
+$ ffmpeg -y -v error -i in.mp4 -vf "select=not(mod(n\,30)),scale=320:-1,tile=4x2" -frames:v 1 -fps_mode vfr s2.png; echo "exit=$?"
 exit=0
-[AVFilterGraph @ 000002b94c766200] No such filter: '30))'
+$ ffmpeg -y -v error -i in.mp4 -vf "select=not(mod(n,30)),scale=320:-1,tile=4x2" -frames:v 1 -fps_mode vfr s3.png; echo "exit=$?"
+[AVFilterGraph @ 000001775d814840] No such filter: '30))'
 Error opening output file s3.png.
 Error opening output files: Filter not found
 exit=8
@@ -2209,24 +2442,22 @@ exit=8
 
 ## ٥. كادر واحد برقمه
 
-~~~bash
-ffmpeg -y -v error -i in.mp4 -vf "select=eq(n\,15),scale=420:-1" -frames:v 1 f15.png; echo "exit=$?"
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -y -v error -i in.mp4 -vf "select=eq(n\,15),scale=420:-1" -frames:v 1 f15.png; echo "exit=$?"
+exit=0
 ~~~
 
 مفيد لما اختبار بيقول «الكادر ١٥ غلط»: طلّعه وبصله. ([[n]] بيبدأ من صفر.) ولو عايزه بالوقت: [[-ss 0.5 -i in.mp4 -frames:v 1 t.png]].
 
 ## ٦. عد الكادرات فعلًا
 
-~~~bash
-ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of compact=p=0 in.mp4
-ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,r_frame_rate -of compact=p=0 in.mp4
-ffmpeg -y -v error -i in.mp4 -vf "fps=10,scale=200:-1" -t 2 out.gif
-ffprobe -v error -count_frames -show_entries stream=nb_read_frames -of compact=p=0 out.gif
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of compact=p=0 in.mp4
 nb_read_frames=240
+$ ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,r_frame_rate -of compact=p=0 in.mp4
 r_frame_rate=30/1|nb_read_packets=240
+$ ffmpeg -y -v error -i in.mp4 -vf "fps=10,scale=200:-1" -t 2 out.gif
+$ ffprobe -v error -count_frames -show_entries stream=nb_read_frames -of compact=p=0 out.gif
 nb_read_frames=20
 ~~~
 
@@ -2236,16 +2467,13 @@ nb_read_frames=20
 
 ## ٧. الصوت: فين واطي؟
 
-~~~bash
-ffmpeg -i in.mp4 -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume"
-ffmpeg -ss 2.2 -i in.mp4 -t 0.6 -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume"
-~~~
-
-~~~text
-[Parsed_volumedetect_0 @ 000001de65f48100] mean_volume: -21.6 dB
-[Parsed_volumedetect_0 @ 000001de65f48100] max_volume: -11.8 dB
-[Parsed_volumedetect_0 @ 00000252c68f6240] mean_volume: -41.1 dB
-[Parsed_volumedetect_0 @ 00000252c68f6240] max_volume: -38.0 dB
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -i in.mp4 -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+[Parsed_volumedetect_0 @ 000002ee2a1f3100] mean_volume: -21.6 dB
+[Parsed_volumedetect_0 @ 000002ee2a1f3100] max_volume: -11.8 dB
+$ ffmpeg -ss 2.2 -i in.mp4 -t 0.6 -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+[Parsed_volumedetect_0 @ 0000019a43a1ee80] mean_volume: -41.1 dB
+[Parsed_volumedetect_0 @ 0000019a43a1ee80] max_volume: -38.0 dB
 ~~~
 
 - الأرقام بالـ dB تحت أعلى صوت ممكن ([[0 dB]]): [[-11.8]] عالي، و [[-38]] واطي.
@@ -2254,14 +2482,11 @@ ffmpeg -ss 2.2 -i in.mp4 -t 0.6 -af volumedetect -vn -f null - 2>&1 | grep -E "m
 
 ## ٨. مقارنة فيديوهين
 
-~~~bash
-ffmpeg -y -v error -i in.mp4 -c:v libx264 -crf 45 -an low.mp4
-ffmpeg -i in.mp4 -i in.mp4 -filter_complex "[0:v][1:v]ssim" -f null - 2>&1 | grep -o "SSIM.*"
-ffmpeg -i in.mp4 -i low.mp4 -filter_complex "[0:v][1:v]ssim" -f null - 2>&1 | grep -o "SSIM.*"
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -y -v error -i in.mp4 -c:v libx264 -crf 45 -an low.mp4
+$ ffmpeg -i in.mp4 -i in.mp4 -filter_complex "[0:v][1:v]ssim" -f null - 2>&1 | grep -o "SSIM.*"
 SSIM Y:1.000000 (inf) U:1.000000 (inf) V:1.000000 (inf) All:1.000000 (inf)
+$ ffmpeg -i in.mp4 -i low.mp4 -filter_complex "[0:v][1:v]ssim" -f null - 2>&1 | grep -o "SSIM.*"
 SSIM Y:0.924386 (11.213994) U:0.953304 (13.307192) V:0.962455 (14.254463) All:0.935551 (11.907814)
 ~~~
 
@@ -2271,12 +2496,9 @@ SSIM Y:0.924386 (11.213994) U:0.953304 (13.307192) V:0.962455 (14.254463) All:0.
 
 **جنب بعض بعينك:**
 
-~~~bash
-ffmpeg -y -v error -i in.mp4 -i low.mp4 -filter_complex "[0:v]trim=end_frame=60,setpts=PTS-STARTPTS[a];[1:v]trim=end_frame=60,setpts=PTS-STARTPTS[b];[a][b]hstack" -an side.mp4
-ffprobe -v error -show_entries stream=width,height,nb_frames -of csv=p=0 side.mp4
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -y -v error -i in.mp4 -i low.mp4 -filter_complex "[0:v]trim=end_frame=60,setpts=PTS-STARTPTS[a];[1:v]trim=end_frame=60,setpts=PTS-STARTPTS[b];[a][b]hstack" -an side.mp4
+$ ffprobe -v error -show_entries stream=width,height,nb_frames -of csv=p=0 side.mp4
 1280,360,60
 ~~~
 
@@ -2286,14 +2508,11 @@ ffprobe -v error -show_entries stream=width,height,nb_frames -of csv=p=0 side.mp
 
 **الفخ: فيديو متأخر**
 
-~~~bash
-ffmpeg -y -v error -ss 1 -i in.mp4 -an -c:v libx264 late.mp4
-ffmpeg -i in.mp4 -i late.mp4 -filter_complex "[0:v][1:v]ssim" -f null - 2>&1 | grep -o "All:[^ ]*"
-ffmpeg -i in.mp4 -i late.mp4 -filter_complex "[0:v]trim=start_frame=30,setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[a][b]ssim" -f null - 2>&1 | grep -o "All:[^ ]*"
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -y -v error -ss 1 -i in.mp4 -an -c:v libx264 late.mp4
+$ ffmpeg -i in.mp4 -i late.mp4 -filter_complex "[0:v][1:v]ssim" -f null - 2>&1 | grep -o "All:[^ ]*"
 All:0.858463
+$ ffmpeg -i in.mp4 -i late.mp4 -filter_complex "[0:v]trim=start_frame=30,setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[a][b]ssim" -f null - 2>&1 | grep -o "All:[^ ]*"
 All:0.996068
 ~~~
 
@@ -2301,14 +2520,11 @@ All:0.996068
 
 ## ٩. فخ ويندوز: الملف «مش موجود» على الـ Desktop
 
-~~~bash
-ls -d ~/Desktop ~/OneDrive/Desktop
-pwsh -NoProfile -Command "[Environment]::GetFolderPath('Desktop')"
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ls -d ~/Desktop ~/OneDrive/Desktop
 ls: cannot access '/c/Users/student/Desktop': No such file or directory
 /c/Users/student/OneDrive/Desktop
+$ pwsh -NoProfile -Command "[Environment]::GetFolderPath('Desktop')"
 C:\Users\student\OneDrive\Desktop
 ~~~
 
@@ -2332,13 +2548,22 @@ C:\Users\student\OneDrive\Desktop
           ],
           pre: [{ to: "bash/ffmpeg", why: R`أساسيات ffmpeg (الداخل والخارج والفلاتر) اللي الدرس ده بيبني عليها` }],
           practice: [
-            { lvl: 'سريع', t: R`الأمر ده وقع: [[ffmpeg -i in.mp4 -vf "select=not(mod(n,30)),tile=4x2" -frames:v 1 -vsync vfr a.png]]. فيه غلطتين. صلّحهم من غير ما تشيل حاجة من اللي الأمر بيعمله.`, done: R`الأمر نجح وطلّع صورة [[2560,720]] (الكادرات بمقاسها الأصلي).`, sol: R`~~~bash
-ffmpeg -y -v error -i in.mp4 -vf "select='not(mod(n,30))',tile=4x2" -frames:v 1 -fps_mode vfr a.png; echo "exit=$?"
-ffprobe -v error -show_entries stream=width,height -of csv=p=0 a.png
+            { lvl: 'سريع', t: R`الأمر ده وقع: [[ffmpeg -i in.mp4 -vf "select=not(mod(n,30)),tile=4x2" -frames:v 1 -vsync vfr a.png]]. فيه غلطتين. صلّحهم من غير ما تشيل حاجة من اللي الأمر بيعمله.`, done: R`الأمر نجح وطلّع صورة [[2560,720]] (الكادرات بمقاسها الأصلي).`, sol: R`~~~text اتشغّل فعلًا: تشغيلة واحدة لكل التمارين في Git Bash على ويندوز (ffmpeg 9.0.2، في فولدر الدرس اللي فيه in.mp4): الأمر الأصلي، وبعده بعد أول تصليح
+$ ffmpeg -y -v error -i in.mp4 -vf "select=not(mod(n,30)),tile=4x2" -frames:v 1 -vsync vfr a.png; echo "exit=$?"
+Unrecognized option 'vsync'.
+Error splitting the argument list: Option not found
+exit=8
+$ ffmpeg -y -v error -i in.mp4 -vf "select=not(mod(n,30)),tile=4x2" -frames:v 1 -fps_mode vfr a.png; echo "exit=$?"
+[AVFilterGraph @ 000001d0adc16300] No such filter: '30))'
+Error opening output file a.png.
+Error opening output files: Filter not found
+exit=8
 ~~~
 
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة): بعد التصليحين
+$ ffmpeg -y -v error -i in.mp4 -vf "select='not(mod(n,30))',tile=4x2" -frames:v 1 -fps_mode vfr a.png; echo "exit=$?"
 exit=0
+$ ffprobe -v error -show_entries stream=width,height -of csv=p=0 a.png
 2560,720
 ~~~
 
@@ -2354,8 +2579,11 @@ ffmpeg -y -v error -i "$f" -vf "fps=$rate,scale=240:-1,tile=4x4" -frames:v 1 "$_
 ffprobe -v error -show_entries stream=width,height -of csv=p=0 "$__{f%.*}-sheet.jpg"
 ~~~
 
-~~~text bash sheet.sh in.mp4
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ bash sheet.sh in.mp4
 960,540
+$ ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 in.mp4
+8.000000
 ~~~
 
 - المدة من [[ffprobe]] كرقم بس ([[nk=1]] = من غير اسم المفتاح): [[8.000000]].
@@ -2370,7 +2598,7 @@ for t in $(seq 0 0.5 7.5); do
 done
 ~~~
 
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
 2.0-2.5 s: -34.2 dB
 2.5-3 s: -32.5 dB
 ~~~
@@ -2426,32 +2654,38 @@ ffmpeg -y -v error -ss 3 -i dl/mp4.mp4 -vf "scale=213:-1,tile=6x4" -frames:v 1 r
             R`[[-count_packets]] بيعدّ الحزم من غير فك (أسرع من [[-count_frames]])، و [[r_frame_rate]] الكادرات في الثانية. [[240]] على [[30/1]] = ٨ ثواني.`,
             R`من الثانية ٣، أول ٢٤ كادر ورا بعض (من غير [[fps]] = كل كادر) في شبكة ٦×٤: تشوف الحركة كادر بكادر في صورة واحدة.`,
           ],
-          try: R`صوّر مقطع قصير بموبايلك (أو اعمل واحد بـ [[testsrc2]])، وحطه في فولدر وشغّل [[py -m http.server 8790]] جواه. نزّله بـ yt-dlp من [[http://127.0.0.1:8790/…]] وحلّله. وبعدين شغّل [[py -I -m yt_dlp --version]]: نفس الرقم؟`,
+          try: R`صوّر مقطع قصير بموبايلك (أو اعمل واحد بـ [[testsrc2]])، وحطه في فولدر [[site]] وشغّل [[py -m http.server 8790 --bind 127.0.0.1 --directory site &]]. نزّله بـ yt-dlp من [[http://127.0.0.1:8790/…]] وحلّله. وبعدين شغّل [[py -I -m yt_dlp --version]]: نفس الرقم؟`,
           teach: R`## ١. المعمل
 
 عشان نجرّب كل حاجة من غير ما نعتمد على موقع بعينه، المقطع على سيرفر محلي (مقطع من عملك انت، أو مولّد بـ [[testsrc2]] زي الدرس اللي قبله):
 
-~~~bash
-mkdir -p site dl tools && cp in.mp4 site/talk.mp4
-(cd site && py -m http.server 8790 &)
-URL=http://127.0.0.1:8790/talk.mp4
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس في Git Bash على ويندوز (Python 3.14، ffmpeg 9.0.2، في فولدر فيه in.mp4 بتاع الدرس اللي قبله؛ اسم اليوزر في المسارات اتغيّر لـ student)
+$ mkdir -p site dl tools && cp in.mp4 site/talk.mp4
+$ py -m http.server 8790 --bind 127.0.0.1 --directory site > server.log 2>&1 &
+$ URL=http://127.0.0.1:8790/talk.mp4
+$ curl -sI "$URL" | head -1
+HTTP/1.0 200 OK
 ~~~
+
+- [[--directory site]]: السيرفر بيقدّم ملفات [[site]] بس، مش الفولدر كله. و [[--bind 127.0.0.1]]: الجهاز ده بس يقدر يفتحه، مش أي حد على الشبكة.
+- [[> server.log 2>&1 &]]: لوج السيرفر في ملف، و [[&]] بيشغّله في الخلفية فالترمنال يفضل فاضي لأوامرك. [[sleep]] ثواني قليلة قبل أول طلب، لأنه محتاج وقت يفتح الـ port.
+- [[curl -sI]]: يطلب الـ headers بس. [[200 OK]] = السيرفر شغال والملف موجود.
 
 **قاعدة الفولدرات:** الأداة في [[tools/]]، والتنزيلات في [[dl/]] لوحدها، والسكربتات بتاعتك بره الاتنين. الملف اللي نزل من النت ميبقاش جنب كود هيتشغّل.
 
 ## ٢. الأداة في فولدر لوحده
 
-~~~bash
-py -m pip install -q --target tools yt-dlp
-ls tools
-PYTHONPATH=tools py -m yt_dlp --version
-~~~
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ py -m pip install -q --target tools yt-dlp
 
-~~~text
+[notice] A new release of pip is available: 25.3 -> 26.3.1
+[notice] To update, run: C:\Users\student\AppData\Local\Python\pythoncore-3.14-64\python.exe -m pip install --upgrade pip
+$ ls tools
 bin
 share
 yt_dlp
 yt_dlp-2026.12.12.dist-info
+$ PYTHONPATH=tools py -m yt_dlp --version
 2026.12.12
 ~~~
 
@@ -2463,15 +2697,12 @@ yt_dlp-2026.12.12.dist-info
 
 القاعدة الكويسة: Python اللي بيقرا ملفات نازلة من النت يشتغل بـ [[-I]] (isolated): مبيقراش [[PYTHONPATH]] ولا الفولدر الحالي، فملف اسمه [[json.py]] في فولدر التنزيلات ميتحمّلش بدل المكتبة. بس شوف:
 
-~~~bash
-PYTHONPATH=tools py -m yt_dlp --version
-PYTHONPATH=tools py -I -m yt_dlp --version
-py -c "import yt_dlp; print(yt_dlp.__file__)"
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ PYTHONPATH=tools py -m yt_dlp --version
 2026.12.12
+$ PYTHONPATH=tools py -I -m yt_dlp --version
 2026.10.26
+$ py -c "import yt_dlp; print(yt_dlp.__file__)"
 C:\Users\student\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\yt_dlp\__init__.py
 ~~~
 
@@ -2479,11 +2710,8 @@ C:\Users\student\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\yt_dl
 
 الحل لما محتاج الاتنين (عزل + فولدرك):
 
-~~~bash
-py -I -c "import sys; sys.path.insert(0, 'tools'); import yt_dlp; print(yt_dlp.version.__version__)"
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ py -I -c "import sys; sys.path.insert(0, 'tools'); import yt_dlp; print(yt_dlp.version.__version__)"
 2026.12.12
 ~~~
 
@@ -2491,17 +2719,15 @@ py -I -c "import sys; sys.path.insert(0, 'tools'); import yt_dlp; print(yt_dlp.v
 
 ## ٤. قبل التنزيل: الصيغ والبيانات
 
-~~~bash
-PYTHONPATH=tools py -m yt_dlp -F "$URL"
-PYTHONPATH=tools py -m yt_dlp --skip-download --print "%(id)s | %(duration)s | %(ext)s" "$URL"
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ PYTHONPATH=tools py -m yt_dlp -F "$URL"
 [generic] Extracting URL: http://127.0.0.1:8790/talk.mp4
+[generic] talk: Downloading webpage
 [info] Available formats for talk:
 ID  EXT RESOLUTION | PROTO | VCODEC  ACODEC
 --------------------------------------------
 mp4 mp4 unknown    | http  | unknown unknown
+$ PYTHONPATH=tools py -m yt_dlp --skip-download --print "%(id)s | %(duration)s | %(ext)s" "$URL"
 talk | NA | mp4
 ~~~
 
@@ -2510,30 +2736,35 @@ talk | NA | mp4
 
 ## ٥. التنزيل
 
-~~~bash
-PYTHONPATH=tools py -m yt_dlp -q --no-playlist -f "b[ext=mp4]" -o "dl/%(format_id)s.%(ext)s" "$URL"; echo "exit=$?"
-ls dl
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ PYTHONPATH=tools py -m yt_dlp -q --no-playlist -f "b[ext=mp4]" -o "dl/%(format_id)s.%(ext)s" "$URL"; echo "exit=$?"
 exit=0
+$ ls dl
 mp4.mp4
 ~~~
 
-- [[-f "b[ext=mp4]"]]: [[b]] = best (أحسن صيغة فيها صوت وصورة)، واللي بين الأقواس المربعة فلتر: امتدادها [[mp4]]. لو كتبت [[-f mp4]] بس، yt-dlp بيحذّر: [[WARNING: "-f mp4" selects the best pre-merged mp4 format which is often not what's intended.]] وبيقترح الشكل ده.
+- [[-f "b[ext=mp4]"]]: [[b]] = best (أحسن صيغة فيها صوت وصورة)، واللي بين الأقواس المربعة فلتر: امتدادها [[mp4]]. لو كتبت [[-f mp4]] بس، yt-dlp بيحذّر:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ PYTHONPATH=tools py -m yt_dlp --no-playlist -f mp4 -o "dl/w.%(ext)s" "$URL" | grep WARNING
+WARNING: "-f mp4" selects the best pre-merged mp4 format which is often not what's intended.
+         Pre-merged mp4 formats are not available from all sites, or may only be available in lower quality.
+         To prioritize the best h264 video and aac audio in an mp4 container, use "-t mp4" instead.
+         If you know what you are doing and want a pre-merged mp4 format, use "-f b[ext=mp4]" instead to suppress this warning
+$ rm -f dl/w.mp4
+~~~
+
+يعني: [[-f mp4]] بيدوّر على ملف mp4 «جاهز» فيه صوت وصورة مع بعض، ومواقع كتير مبتديهوش أو بتديه بجودة أقل. عايز أحسن فيديو h264 وصوت aac في ملف mp4؟ [[-t mp4]]. عايز الملف الجاهز زي هنا؟ [[-f "b[ext=mp4]"]] ومفيش تحذير.
 - لصيغة فيديو بس برقمها: [[-f 136]]. لفيديو وصوت منفصلين يتدمجوا: [[-f "136+140"]] (محتاج ffmpeg).
 - [[-o "dl/%(format_id)s.%(ext)s"]]: الاسم من البيانات. الافتراضي العنوان وبعده الـ id بين أقواس مربعة، وفيه مسافات وحروف غريبة بتتعبك في الأوامر اللي بعدها.
 
 ## ٦. التحليل
 
-~~~bash
-ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,r_frame_rate -of compact=p=0 dl/mp4.mp4
-ffmpeg -y -v error -ss 3 -i dl/mp4.mp4 -vf "scale=213:-1,tile=6x4" -frames:v 1 run.png
-ffprobe -v error -show_entries stream=width,height -of csv=p=0 run.png
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,r_frame_rate -of compact=p=0 dl/mp4.mp4
 r_frame_rate=30/1|nb_read_packets=240
+$ ffmpeg -y -v error -ss 3 -i dl/mp4.mp4 -vf "scale=213:-1,tile=6x4" -frames:v 1 run.png
+$ ffprobe -v error -show_entries stream=width,height -of csv=p=0 run.png
 1278,480
 ~~~
 
@@ -2543,11 +2774,38 @@ r_frame_rate=30/1|nb_read_packets=240
 
 ## ٧. التنضيف
 
-~~~bash
-rm -rf tools dl pipcache
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ kill %1; sleep 2; jobs
+[1]+  Terminated                 py -m http.server 8790 --bind 127.0.0.1 --directory site > server.log 2>&1
+$ curl -s -o /dev/null -w "%{http_code}\n" "$URL"; echo "exit=$?"
+000
+exit=7
+$ rm -rf tools dl pipcache site
+$ ls
+in.mp4
+run.png
+server.log
 ~~~
 
-مفيش حاجة اتسطبت على الجهاز، فمفيش حاجة تتشال من مكان تاني.
+- [[kill %1]]: يوقف أول job في الخلفية (السيرفر)، و [[jobs]] بيأكد إنه [[Terminated]].
+- [[curl]] بعدها طلّع [[000]] و [[exit=7]] (معرفش يتصل) = مفيش حد بيسمع على الـ port. **اتأكد دايمًا بالطريقة دي**، لأن ده بيحصل:
+
+~~~text اتشغّل فعلًا: تشغيلة تانية من سكربت في Git Bash، والسيرفر اتشغّل بـ cd قبله
+$ cd site && py -m http.server 8790 --bind 127.0.0.1 > ../server.log 2>&1 &
+$ kill $!; sleep 2
+$ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8790/
+200
+$ pwsh -NoProfile -c 'Get-NetTCPConnection -LocalPort 8790 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess }'
+$ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8790/; echo "exit=$?"
+000
+exit=7
+~~~
+
+[[cd site && py … &]]: الـ [[&]] بيبعت **السطر كله** ([[cd]] و [[py]] مع بعض) للخلفية في subshell، فـ [[$!]] رقم الـ subshell مش رقم السيرفر. [[kill]] قتل الـ subshell، والسيرفر فضل يرد [[200]]. وكذلك [[(cd site && py … &)]]: مفيش [[$!]] أصلًا في الشِل بتاعك. عشان كده الدرس بيستخدم [[--directory site]] بدل [[cd]]: أمر واحد في الخلفية، و [[kill %1]] أو [[kill $!]] بيوصلوله هو.
+
+لو فضل يرد، وقّفه بالـ port من PowerShell زي ما في التشغيلة دي: [[Get-NetTCPConnection]] بيلاقي البرنامج اللي فاتح الـ port، و [[Stop-Process]] بيوقفه هو بس.
+
+مفيش حاجة اتسطبت على الجهاز، فمفيش حاجة تتشال من مكان تاني. ([[server.log]] و [[run.png]] فاضلين عشان تشوفهم؛ امسحهم لما تخلص.)
 
 ## ٨. حدود
 
@@ -2573,17 +2831,21 @@ rm -rf tools dl pipcache
           practice: [
             { lvl: 'سريع', t: R`من غير ما تشغّل: [[PYTHONPATH=tools py -I -m yt_dlp --version]] هيطبع إيه لو yt-dlp **مش** متسطب على الجهاز؟ ولو متسطب نسخة قديمة؟ وبعدين اعرف عندك إيه بـ [[py -c "import yt_dlp; print(yt_dlp.__file__)"]].`, done: R`عرفت إن الأولى خطأ والتانية النسخة القديمة من غير خطأ، وعرفت مكان نسخة جهازك (أو إنها مش موجودة).`, sol: R`**الإجابة:**
 
-- مش متسطب: [[-I]] بيتجاهل [[PYTHONPATH]]، فمش هيلاقي المكتبة: [[...python.exe: No module named yt_dlp]] (نفس شكل [[py -I -m no_such_tool_xyz]] اللي جرّبته). خطأ واضح، وده الأحسن.
-- متسطب قديم: بيطبع رقم النسخة القديمة ويكمّل عادي. ده الخطير.
+- مش متسطب: [[-I]] بيتجاهل [[PYTHONPATH]]، فمش هيلاقي المكتبة ويقول [[No module named yt_dlp]]. نفس الشكل بالظبط لأي مكتبة مش موجودة:
 
-~~~bash
-py -c "import yt_dlp; print(yt_dlp.__file__)"
-PYTHONPATH=tools py -c "import yt_dlp; print(yt_dlp.__file__)"
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل التمارين في Git Bash على ويندوز (Python 3.14، yt-dlp 2026.12.12، السيرفر المحلي شغال على talk.mp4؛ مسار الفولدر اتقصّر لـ C:\Users\student\l7)
+$ py -I -m no_such_tool_xyz
+C:\Users\student\AppData\Local\Python\pythoncore-3.14-64\python.exe: No module named no_such_tool_xyz
 ~~~
 
-~~~text
+  خطأ واضح، وده الأحسن.
+- متسطب قديم: بيطبع رقم النسخة القديمة ويكمّل عادي. ده الخطير.
+
+~~~text اتشغّل فعلًا (نفس التشغيلة، بعد ما grab.sh بتاع التمرين التاني سطّب yt-dlp في tools)
+$ py -c "import yt_dlp; print(yt_dlp.__file__)"
 C:\Users\student\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\yt_dlp\__init__.py
-C:\Users\student\...\l7\tools\yt_dlp\__init__.py
+$ PYTHONPATH=tools py -c "import yt_dlp; print(yt_dlp.__file__)"
+C:\Users\student\l7\tools\yt_dlp\__init__.py
 ~~~
 
 - [[__file__]] بيقولك المكتبة اتحمّلت منين فعلًا. اسأله كل ما تشك في النسخة.` },
@@ -2598,23 +2860,29 @@ f=$(ls -t dl/* | head -1)
 ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of default=nw=1:nk=1 "$f"
 ~~~
 
-~~~text bash grab.sh http://127.0.0.1:8790/talk.mp4
+~~~text اتشغّل فعلًا (نفس التشغيلة، مرتين ورا بعض)
+$ bash grab.sh http://127.0.0.1:8790/talk.mp4
+
+[notice] A new release of pip is available: 25.3 -> 26.3.1
+[notice] To update, run: C:\Users\student\AppData\Local\Python\pythoncore-3.14-64\python.exe -m pip install --upgrade pip
 talk | mp4
-C:\Users\student\...\dl\talk.mp4
+C:\Users\student\l7\dl\talk.mp4
+240
+$ bash grab.sh http://127.0.0.1:8790/talk.mp4
+talk | mp4
+C:\Users\student\l7\dl\talk.mp4
 240
 ~~~
 
-- سطر [[test -d tools/yt_dlp]] (مكتوب بالأقواس المربعة): بيسطّب مرة واحدة بس، والتشغيلة التانية أسرع.
+- سطر [[test -d tools/yt_dlp]] (مكتوب بالأقواس المربعة): بيسطّب مرة واحدة بس. باين في التشغيلة: أول مرة فيها رسالة pip (السطر الفاضي وسطرين [[notice]] جايين من pip)، والتانية من غيرها.
+- التنزيل التاني منزّلش تاني: yt-dlp شاف إن الملف موجود وطبع نفس المسار. ومن غير [[-q]] بيقولها صريحة (اتجرّب بعدها في نفس الفولدر): [[dl\talk.mp4 has already been downloaded]].
 - [[yt()]]: function صغيرة عشان [[PYTHONPATH]] متتكررش في كل سطر.
 - [[--print after_move:filepath]]: بيطبع المسار الكامل للملف النهائي بعد التنزيل (على ويندوز بـ [[\]]). أنا استخدمت [[ls -t]] بعده كطريقة تانية تجيب أحدث ملف.
 - [[nk=1]]: الرقم بس من غير [[nb_read_packets=]].` },
-            { lvl: 'تحدي', t: R`مقطع فيه حركة سريعة في الثانية ٣ تقريبًا. طلّع صفحتين: واحدة للمقطع كله (١٦ كادر)، وواحدة لكل كادر من [[2.8]] لحد [[3.6]] ثانية. وقول كل صفحة فيها كام كادر ومقاسها.`, done: R`الأولى [[1280,180]] بـ ١٦ كادر، والتانية ٢٤ كادر [[1278,480]].`, sol: R`~~~bash
-ffmpeg -y -v error -i dl/mp4.mp4 -vf "fps=2,scale=160:-1,tile=8x2" -frames:v 1 all.png
-ffmpeg -y -v error -ss 2.8 -i dl/mp4.mp4 -t 0.8 -vf "scale=213:-1,tile=6x4" -frames:v 1 run.png
-for f in all.png run.png; do echo "$f $(ffprobe -v error -show_entries stream=width,height -of csv=p=0 $f)"; done
-~~~
-
-~~~text
+            { lvl: 'تحدي', t: R`مقطع فيه حركة سريعة في الثانية ٣ تقريبًا. طلّع صفحتين: واحدة للمقطع كله (١٦ كادر)، وواحدة لكل كادر من [[2.8]] لحد [[3.6]] ثانية. وقول كل صفحة فيها كام كادر ومقاسها.`, done: R`الأولى [[1280,180]] بـ ١٦ كادر، والتانية ٢٤ كادر [[1278,480]].`, sol: R`~~~text اتشغّل فعلًا (نفس التشغيلة، على الملف اللي grab.sh نزّله)
+$ ffmpeg -y -v error -i dl/talk.mp4 -vf "fps=2,scale=160:-1,tile=8x2" -frames:v 1 all.png
+$ ffmpeg -y -v error -ss 2.8 -i dl/talk.mp4 -t 0.8 -vf "scale=213:-1,tile=6x4" -frames:v 1 run.png
+$ for f in all.png run.png; do echo "$f $(ffprobe -v error -show_entries stream=width,height -of csv=p=0 $f)"; done
 all.png 1280,180
 run.png 1278,480
 ~~~
@@ -2655,19 +2923,16 @@ ffmpeg -v error -nostdin -y -ss 1.514667 -to 2.517333 -i talk.ogg -af "afade=t=i
           mac: ["both", "ffmpeg من [[brew install ffmpeg]] بنفس الأوامر. و [[wc -c]] على الماك بيحط مسافات قبل الرقم."],
           teach: R`## ١. فيديو ← صور بعدد ثابت ومقاس جوه إطار
 
-~~~bash
-ffmpeg -v error -nostdin -y -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=3" -c:v libx264 -pix_fmt yuv420p in.mp4
-mkdir -p out
-ffmpeg -v error -nostdin -y -i in.mp4 -vf "fps=24,scale=1920:1080:force_original_aspect_ratio=decrease" -q:v 3 out/%06d.jpg
-ls out | wc -l; ls out | head -2; ls out | tail -1
-ffprobe -v error -show_entries stream=width,height -of csv=p=0 out/000001.jpg
-~~~
-
-~~~text ffmpeg 9.0.2، Git Bash
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس في Git Bash على ويندوز (ffmpeg 9.0.2 و Node، في فولدر فاضي)
+$ ffmpeg -v error -nostdin -y -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=3" -c:v libx264 -pix_fmt yuv420p in.mp4
+$ mkdir -p out
+$ ffmpeg -v error -nostdin -y -i in.mp4 -vf "fps=24,scale=1920:1080:force_original_aspect_ratio=decrease" -q:v 3 out/%06d.jpg
+$ ls out | wc -l; ls out | head -2; ls out | tail -1
 72
 000001.jpg
 000002.jpg
 000072.jpg
+$ ffprobe -v error -show_entries stream=width,height -of csv=p=0 out/000001.jpg
 1920,1080
 ~~~
 
@@ -2677,9 +2942,14 @@ ffprobe -v error -show_entries stream=width,height -of csv=p=0 out/000001.jpg
 
 والفرق الحقيقي لما النسبة مختلفة (صورة ١٠٠٠×٨٠٠):
 
-~~~text
-scale=1920:1080:force_original_aspect_ratio=decrease   →   1350,1080
-scale=1920:1080                                          →   1920,1080   (متمطوطة بالعرض)
+~~~text اتشغّل فعلًا (تشغيلة تانية بعدها في نفس الفولدر): صورة ١٠٠٠×٨٠٠
+$ ffmpeg -v error -nostdin -y -f lavfi -i "testsrc2=size=1000x800" -frames:v 1 photo.png
+$ ffmpeg -v error -nostdin -y -i photo.png -vf "scale=1920:1080:force_original_aspect_ratio=decrease" fit.png; ffprobe -v error -show_entries stream=width,height -of csv=p=0 fit.png
+1350,1080
+$ ffmpeg -v error -nostdin -y -i photo.png -vf "scale=1920:1080" stretch.png; ffprobe -v error -show_entries stream=width,height -of csv=p=0 stretch.png
+1920,1080
+$ ffmpeg -v error -nostdin -y -i photo.png -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2" boxed.png; ffprobe -v error -show_entries stream=width,height -of csv=p=0 boxed.png
+1920,1080
 ~~~
 
 [[decrease]] صغّر/كبّر لحد ما الطول بقى ١٠٨٠ والعرض ١٣٥٠ (نفس نسبة ١٠٠٠:٨٠٠)، فالصورة جوه الإطار من غير تشويه. ولو محتاج المقاس ١٩٢٠×١٠٨٠ بالظبط، زوّد [[pad=1920:1080:(ow-iw)/2:(oh-ih)/2]] بعدها (شرايط سودا على الجنبين).
@@ -2688,12 +2958,9 @@ scale=1920:1080                                          →   1920,1080   (مت
 
 ## ٢. صوت ← أرقام خام على الـ stdout
 
-~~~bash
-ffmpeg -v error -nostdin -y -f lavfi -i "sine=frequency=220:sample_rate=44100:duration=3" -c:a libmp3lame -q:a 2 voice.mp3
-ffmpeg -v error -nostdin -i voice.mp3 -vn -ac 1 -ar 48000 -f f32le - | wc -c
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -v error -nostdin -y -f lavfi -i "sine=frequency=220:sample_rate=44100:duration=3" -c:a libmp3lame -q:a 2 voice.mp3
+$ ffmpeg -v error -nostdin -i voice.mp3 -vn -ac 1 -ar 48000 -f f32le - | wc -c
 576000
 ~~~
 
@@ -2710,7 +2977,8 @@ const chunks = []; process.stdin.on('data', d => chunks.push(d)).on('end', () =>
 });
 ~~~
 
-~~~text ffmpeg -v error -nostdin -f lavfi -i "sine=frequency=220:sample_rate=44100:duration=3" -ac 1 -ar 48000 -f f32le - | node peaks.js
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -v error -nostdin -f lavfi -i "sine=frequency=220:sample_rate=44100:duration=3" -ac 1 -ar 48000 -f f32le - | node peaks.js
 144000 samples = 3.000 s; peaks: 0.125 0.125 0.125 0.125 0.125 0.125
 ~~~
 
@@ -2719,21 +2987,24 @@ const chunks = []; process.stdin.on('data', d => chunks.push(d)).on('end', () =>
 
 ### صوت بيعلى وبيوطى (زي الكلام) وفخ NaN
 
-~~~bash
-ffmpeg -v error -nostdin -f lavfi -i "sine=frequency=220:sample_rate=44100:duration=3" -af "volume='0.1+0.9*abs(sin(2*PI*0.5*t))'" -ac 1 -ar 48000 -f f32le - | node peaks.js
-~~~
-
-~~~text
-[Parsed_volume_0 @ 00000259fe6a0700] Invalid value NaN for volume
-[Parsed_volume_0 @ 00000259fe6a0700] Failed to configure output pad on Parsed_volume_0
-...
-[out#0/f32le @ 00000259fe5e02c0] Nothing was written into output file, because at least one of its streams received no packets.
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -v error -nostdin -f lavfi -i "sine=frequency=220:sample_rate=44100:duration=3" -af "volume='0.1+0.9*abs(sin(2*PI*0.5*t))'" -ac 1 -ar 48000 -f f32le - | node peaks.js
+[Parsed_volume_0 @ 0000014df49f1280] Invalid value NaN for volume
+[Parsed_volume_0 @ 0000014df49f1280] Failed to configure output pad on Parsed_volume_0
+[af#0:0 @ 0000014df49d9a00] Error reinitializing filters!
+[af#0:0 @ 0000014df49d9a00] Task finished with error code: -22 (Invalid argument)
+[af#0:0 @ 0000014df49d9a00] Terminating thread with return code -22 (Invalid argument)
+[aost#0:0/pcm_f32le @ 0000014df49d9340] [enc:pcm_f32le @ 0000014df49a7400] Could not open encoder before EOF
+[aost#0:0/pcm_f32le @ 0000014df49d9340] Task finished with error code: -22 (Invalid argument)
+[aost#0:0/pcm_f32le @ 0000014df49d9340] Terminating thread with return code -22 (Invalid argument)
+[out#0/f32le @ 0000014df4930b00] Nothing was written into output file, because at least one of its streams received no packets.
 0 samples = 0.000 s; peaks: 
 ~~~
 
 فلتر [[volume]] بيحسب الـ expression **مرة واحدة** وقت التجهيز (ده الافتراضي [[eval=once]])، ووقتها [[t]] (الوقت) لسه مالوش قيمة = [[NaN]]. عشان يتحسب لكل frame:
 
-~~~text نفس الأمر بـ :eval=frame، ثانية واحدة، أعلى قيمة كل ٠.١ ثانية
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -v error -nostdin -f lavfi -i "sine=frequency=220:sample_rate=44100:duration=1" -af "volume='0.1+0.9*abs(sin(2*PI*0.5*t))':eval=frame" -ac 1 -ar 48000 -f f32le - | node peaks.js 0.1
 48000 samples = 1.000 s; peaks: 0.045 0.074 0.099 0.119 0.125 0.125 0.121 0.104 0.082 0.053
 ~~~
 
@@ -2764,13 +3035,10 @@ ff.stdin.end();                                              // EOF = "no more f
 ff.on('exit', code => console.log($__btffmpeg exit $__{code}, wrote $__{N} frames of $__{W * H * 4} bytes$__bt));
 ~~~
 
-~~~bash
-node frames.js clip.mp4 file
-ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,width,height,nb_read_frames -of csv=p=0 clip.mp4
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ node frames.js clip.mp4 file
 ffmpeg exit 0, wrote 12 frames of 11844 bytes
+$ ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,width,height,nb_read_frames -of csv=p=0 clip.mp4
 h264,video,64,48,12
 ~~~
 
@@ -2779,15 +3047,23 @@ h264,video,64,48,12
 - [[ff.stdin.end()]]: قفل الـ stdin = «مفيش فريمات تاني». من غيره ffmpeg هيفضل مستني، والملف عمره ما هيتقفل.
 - [[64,48]]: الـ [[pad]] زوّد بكسل لكل بُعد. ومن غيره:
 
-~~~text head -c $((63*47*4*2)) /dev/zero | ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 63x47 -r 12 -i - -c:v libx264 -pix_fmt yuv420p odd.mp4
-[libx264 @ 0000011c76d22300] width not divisible by 2 (63x47)
-[vost#0:0/libx264 @ 0000011c76d22080] [enc:libx264 @ 0000011c76d0b5c0] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
-...
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ head -c $((63*47*4*2)) /dev/zero | ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 63x47 -r 12 -i - -c:v libx264 -pix_fmt yuv420p odd.mp4
+[libx264 @ 0000014f7b773380] width not divisible by 2 (63x47)
+[vost#0:0/libx264 @ 0000014f7b773140] [enc:libx264 @ 0000014f7b75be80] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+[vf#0:0 @ 0000014f7b773dc0] Error sending frames to consumers: Generic error in an external library
+[vf#0:0 @ 0000014f7b773dc0] Task finished with error code: -542398533 (Generic error in an external library)
+[vf#0:0 @ 0000014f7b773dc0] Terminating thread with return code -542398533 (Generic error in an external library)
+[vost#0:0/libx264 @ 0000014f7b773140] [enc:libx264 @ 0000014f7b75be80] Could not open encoder before EOF
+[vost#0:0/libx264 @ 0000014f7b773140] Task finished with error code: -22 (Invalid argument)
+[vost#0:0/libx264 @ 0000014f7b773140] Terminating thread with return code -22 (Invalid argument)
+[out#0/mp4 @ 0000014f7b6e1340] Nothing was written into output file, because at least one of its streams received no packets.
 ~~~
 
 **فخ ترتيب ffprobe:** طلبت الحقول بالعكس:
 
-~~~text ffprobe … -show_entries stream=nb_read_frames,height,width,codec_type,codec_name -of csv=p=0 clip.mp4
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffprobe -v error -count_frames -show_entries stream=nb_read_frames,height,width,codec_type,codec_name -of csv=p=0 clip.mp4
 h264,video,64,48,12
 ~~~
 
@@ -2797,17 +3073,26 @@ h264,video,64,48,12
 
 نفس البرنامج بـ [[pipe-unread]]: الـ stderr بقى pipe، وffmpeg بيكتب لوج كتير ([[debug]])، والبرنامج مبيقراهوش:
 
-~~~text time (timeout 15 node frames.js stuck.mp4 pipe-unread 600; echo "exit=$?")
+~~~text اتشغّل فعلًا (نفس التشغيلة، وبعدها wc -c على الملف)
+$ time (timeout 15 node frames.js stuck.mp4 pipe-unread 600; echo "exit=$?")
 stdin: EOF
 ffmpeg exit 143, wrote 600 frames of 11844 bytes
 exit=124
 
-real	0m15.114s
+real	0m15.106s
+user	0m0.045s
+sys	0m0.015s
+$ wc -c < stuck.mp4
+48
 ~~~
 
-~~~text نفس الـ 600 فريم والـ stderr لملف
+~~~text اتشغّل فعلًا (نفس التشغيلة): نفس الـ 600 فريم والـ stderr لملف
+$ time (node frames.js big.mp4 file 600)
 ffmpeg exit 0, wrote 600 frames of 11844 bytes
-real	0m0.211s
+
+real	0m0.197s
+user	0m0.015s
+sys	0m0.000s
 ~~~
 
 اللي حصل:
@@ -2823,22 +3108,21 @@ real	0m0.211s
 
 ### تراك صوت من ملف خام
 
-~~~bash
-ffmpeg -v error -nostdin -f lavfi -i "sine=frequency=440:duration=1" -ac 1 -ar 48000 -f f32le - > sound.f32
-ffmpeg -v error -nostdin -y -i clip.mp4 -f f32le -ar 48000 -ac 1 -i sound.f32 -map 0:v -map 1:a -c:v copy -c:a aac -shortest withsound.mp4
-ffprobe -v error -show_entries stream=codec_type,codec_name -of csv=p=0 withsound.mp4
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -v error -nostdin -f lavfi -i "sine=frequency=440:duration=1" -ac 1 -ar 48000 -f f32le - > sound.f32
+$ ffmpeg -v error -nostdin -y -i clip.mp4 -f f32le -ar 48000 -ac 1 -i sound.f32 -map 0:v -map 1:a -c:v copy -c:a aac -shortest withsound.mp4
+$ ffprobe -v error -show_entries stream=codec_type,codec_name -of csv=p=0 withsound.mp4
 h264,video
 aac,audio
 ~~~
 
 الملف الخام مالوش header، فلازم تقول لـ ffmpeg شكله **قبل** [[-i]] بتاعه ([[-f f32le -ar 48000 -ac 1]]). من غيرهم:
 
-~~~text ffmpeg -i clip.mp4 -i sound.f32 …
-[in#1 @ 00000220e3b0c680] Error opening input: Invalid data found when processing input
+~~~text اتشغّل فعلًا (نفس التشغيلة): نفس الأمر من غير -f f32le -ar 48000 -ac 1
+$ ffmpeg -v error -nostdin -y -i clip.mp4 -i sound.f32 -map 0:v -map 1:a -c:v copy -c:a aac -shortest bad.mp4
+[in#1 @ 000001f7767acc00] Error opening input: Invalid data found when processing input
 Error opening input file sound.f32.
+Error opening input files: Invalid data found when processing input
 ~~~
 
 و [[-map 0:v -map 1:a]] = الفيديو من أول ملف والصوت من التاني.
@@ -2847,16 +3131,15 @@ Error opening input file sound.f32.
 
 تسجيل معمل: نغمة ٤ ثواني، فيها سكوت من ١.٠ لـ ١.٥ ومن ٢.٥ لـ ٣.٠:
 
-~~~bash
-ffmpeg -v error -nostdin -y -f lavfi -i "sine=frequency=300:sample_rate=48000:duration=4" -af "volume=0:enable='between(t,1.0,1.5)+between(t,2.5,3.0)'" -c:a libopus talk.ogg
-ffmpeg -hide_banner -nostdin -i talk.ogg -af silencedetect=noise=-32dB:d=0.22 -f null - 2>&1 | grep silencedetect
-~~~
-
-~~~text
-[Parsed_silencedetect_0 @ 0000020f982aa600] silence_start: 1.002667
-[Parsed_silencedetect_0 @ 0000020f982aa600] silence_end: 1.514667 | silence_duration: 0.512
-[Parsed_silencedetect_0 @ 0000020f982aa600] silence_start: 2.517333
-[Parsed_silencedetect_0 @ 0000020f982aa600] silence_end: 3.008 | silence_duration: 0.490667
+~~~text اتشغّل فعلًا (نفس التشغيلة، وبعدها نفس الأمر بـ 2>/dev/null)
+$ ffmpeg -v error -nostdin -y -f lavfi -i "sine=frequency=300:sample_rate=48000:duration=4" -af "volume=0:enable='between(t,1.0,1.5)+between(t,2.5,3.0)'" -c:a libopus talk.ogg
+$ ffmpeg -hide_banner -nostdin -i talk.ogg -af silencedetect=noise=-32dB:d=0.22 -f null - 2>&1 | grep silencedetect
+[Parsed_silencedetect_0 @ 00000287d67f9a80] silence_start: 1.002667
+[Parsed_silencedetect_0 @ 00000287d67f9a80] silence_end: 1.514667 | silence_duration: 0.512
+[Parsed_silencedetect_0 @ 00000287d67f9a80] silence_start: 2.517333
+[Parsed_silencedetect_0 @ 00000287d67f9a80] silence_end: 3.008 | silence_duration: 0.490667
+$ ffmpeg -hide_banner -nostdin -i talk.ogg -af silencedetect=noise=-32dB:d=0.22 -f null - 2>/dev/null | wc -c
+0
 ~~~
 
 - [[noise=-32dB]]: أوطى من كده = سكوت. تسجيل فيه دوشة خلفية محتاج رقم أعلى (-25dB مثلًا). جرّب على عينة.
@@ -2865,22 +3148,28 @@ ffmpeg -hide_banner -nostdin -i talk.ogg -af silencedetect=noise=-32dB:d=0.22 -f
 
 القيم بس، كل سكتة في سطر:
 
-~~~text … 2>&1 | grep -oE 'silence_(start|end): [0-9.]+' | paste - -
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ffmpeg -hide_banner -nostdin -i talk.ogg -af silencedetect=noise=-32dB:d=0.22 -f null - 2>&1 | grep -oE 'silence_(start|end): [0-9.]+' | paste - -
 silence_start: 1.002667	silence_end: 1.514667
 silence_start: 2.517333	silence_end: 3.008
 ~~~
 
 الجملة التانية = من [[1.514667]] (آخر السكتة الأولى) لـ [[2.517333]] (أول التانية):
 
-~~~bash
-s=1.514667 e=2.517333; d=$(node -p "($e-$s).toFixed(3)"); st=$(node -p "($d-0.04).toFixed(3)")
-ffmpeg -v error -nostdin -y -ss $s -to $e -i talk.ogg -af "afade=t=in:d=0.02,afade=t=out:st=$st:d=0.04" part2.wav
-ffmpeg -v error -nostdin -y -ss $s -to $e -i talk.ogg part2-raw.wav
+~~~text اتشغّل فعلًا (نفس التشغيلة، وبعدها echo للقيم المحسوبة)
+$ s=1.514667 e=2.517333; d=$(node -p "($e-$s).toFixed(3)"); st=$(node -p "($d-0.04).toFixed(3)")
+$ ffmpeg -v error -nostdin -y -ss $s -to $e -i talk.ogg -af "afade=t=in:d=0.02,afade=t=out:st=$st:d=0.04" part2.wav
+$ ffmpeg -v error -nostdin -y -ss $s -to $e -i talk.ogg part2-raw.wav
+$ s=1.514667 e=2.517333; d=$(node -p "($e-$s).toFixed(3)"); st=$(node -p "($d-0.04).toFixed(3)"); echo "d=$d st=$st"
+d=1.003 st=0.963
 ~~~
 
-~~~text أعلى قيمة في كل ١٠ مللي ثانية (أول ٣)
-part2-raw.wav  peaks: 0.126 0.127 0.126 ...
-part2.wav      peaks: 0.060 0.122 0.126 ...
+~~~text اتشغّل فعلًا (تشغيلة تانية بعدها في نفس الفولدر): أعلى قيمة في كل ١٠ مللي ثانية، أول ٣
+$ ffprobe -v error -show_entries stream=sample_rate,channels -of csv=p=0 part2.wav
+48000,1
+$ for f in part2-raw.wav part2.wav; do printf "%-14s" $f; ffmpeg -v error -nostdin -i $f -f f32le - | node peaks.js 0.01 | cut -d" " -f7-9; done
+part2-raw.wav 0.126 0.127 0.126
+part2.wav     0.060 0.122 0.126
 ~~~
 
 من غير [[afade]] الصوت بيبدأ من [[0.126]] فجأة: السماعة بتنط من صفر لقيمة عالية في عينة واحدة = **طقطقة**. مع [[afade]] أول ١٠ مللي ثانية [[0.060]] (لسه طالع). و [[-ss]] قبل [[-i]] بيخلّي وقت الملف الخارج يبدأ من صفر، فـ [[st]] محسوب من أول القطعة ([[d - 0.04]] = [[0.963]]) مش من أول التسجيل.
@@ -2925,7 +3214,7 @@ mkdir -p f12 && ffmpeg -v error -nostdin -y -i short.mp4 -vf fps=12 f12/%04d.png
 ffmpeg -v error -nostdin -f lavfi -i "sine=frequency=330:duration=2.5" -ac 2 -ar 44100 -f s16le - | wc -c
 ~~~
 
-~~~text
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل التمارين في Git Bash على ويندوز (ffmpeg 9.0.2 و Node، في فولدر الدرس اللي فيه talk.ogg و peaks.js)
 30
 441000
 ~~~
@@ -2942,7 +3231,7 @@ for f in bad fixed; do
 done
 ~~~
 
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة)
 bad    last 3 x 10ms: 0.125 0.125 0.126
 fixed  last 3 x 10ms: 0.068 0.037 0.006
 ~~~
@@ -2965,7 +3254,7 @@ while [ $# -ge 2 ]; do
 done
 ~~~
 
-~~~text bash split-talk.sh talk.ogg
+~~~text اتشغّل فعلًا (نفس التشغيلة): bash split-talk.sh talk.ogg
 part-01.wav 1.002667
 part-02.wav 1.002667
 part-03.wav 0.992000
