@@ -1,12 +1,12 @@
-# منهج bash والترمنال (bash): 507 من 758 بند متغطي (66٪)
+# منهج bash والترمنال (bash): 557 من 758 بند متغطي (73٪)
 
 اتبنى 2026-12-23 من: [GNU Bash Reference Manual (5.3)](https://www.gnu.org/software/bash/manual/bash.html)، [GNU Coreutils manual](https://www.gnu.org/software/coreutils/manual/coreutils.html)، [POSIX.1-2024: Shell Command Language و Utilities](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)، [man pages (Ubuntu 24.04)](https://manpages.ubuntu.com/manpages/noble/). الكورس فيه 204 درس. الملف ده بيتولّد بـ `node tools/syllabus.js bash --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
 | builtins | 49 | 40 | 8 | 1 | 12 |
-| برامج | 160 | 137 | 14 | 9 | 42 |
-| flags | 314 | 201 | 28 | 85 | 693 |
+| برامج | 160 | 148 | 10 | 2 | 42 |
+| flags | 314 | 240 | 16 | 58 | 693 |
 | متغيرات الشيل | 60 | 28 | 17 | 15 | 63 |
 | صيغ (اقتباس وتوسيعات وتوجيه وشروط…) | 175 | 101 | 46 | 28 | 89 |
 
@@ -18,36 +18,26 @@
 - **الشروط واللوب** مذكور من غير شرح: `false` (24) `true` (30)
 - **المتغيرات والبيئة** مذكور من غير شرح: `readonly` (3) `unalias` (1)
 
-## برامج: ناقص 23
+## برامج: ناقص 12
 
 - **البحث** ناقص: `locate`
-- **معالجة النصوص** ناقص: `paste` `fold` `shuf` `numfmt` `iconv`. مذكور من غير شرح: `join` (1) `column` (1) `seq` (20)
-- **الهاش والترميز** ناقص: `base64` `cksum`. مذكور من غير شرح: `sha1sum` (1)
 - **الشيل والسكربت** ناقص: `mkfifo`. مذكور من غير شرح: `yes` (12) `expr` (1)
 - **الصلاحيات واليوزرز** مذكور من غير شرح: `who` (1)
 - **العمليات والخدمات** مذكور من غير شرح: `pgrep` (12) `killall` (3) `printenv` (2)
 - **الجهاز والمساحة** مذكور من غير شرح: `uname` (2)
 - **الضغط** مذكور من غير شرح: `gzip` (10) `gunzip` (2) `xz` (1)
 
-## flags: ناقص 113
+## flags: ناقص 74
 
-- **sort** ناقص: `sort -b --ignore-leading-blanks` `sort -c --check` `sort -m --merge` `sort -s --stable` `sort -S --buffer-size` `sort --parallel`. مذكور من غير شرح: `sort -d --dictionary-order` (2) `sort -V --version-sort` (1) `sort -k --key` (3) `sort -o --output` (1) `sort -t --field-separator` (2) `sort -z --zero-terminated` (1)
-- **uniq** ناقص: `uniq -f --skip-fields` `uniq -i --ignore-case` `uniq -s --skip-chars` `uniq -u --unique`. مذكور من غير شرح: `uniq -d --repeated` (1)
-- **cut** ناقص: `cut -b --bytes` `cut -n` `cut --complement`. مذكور من غير شرح: `cut -c --characters` (1)
 - **chown** ناقص: `chown --from` `chown --reference`. مذكور من غير شرح: `chown -h --no-dereference` (1)
 - **df** ناقص: `df -k`. مذكور من غير شرح: `df -i --inodes` (2) `df --output` (1)
 - **du** ناقص: `du -0 --null` `du -a --all` `du --apparent-size` `du -c --total` `du -t --threshold` `du --exclude` `du -x --one-file-system`. مذكور من غير شرح: `du -d --max-depth` (1) `du --inodes` (1)
 - **date** ناقص: `date -I --iso-8601` `date -R --rfc-email` `date --rfc-3339` `date -s --set`. مذكور من غير شرح: `date -r --reference` (2) `date -u --utc --universal` (2)
-- **seq** ناقص: `seq -f --format` `seq -s --separator` `seq -w --equal-width`
-- **sed** ناقص: `sed -f --file` `sed -s --separate` `sed -z --null-data`. مذكور من غير شرح: `sed -e --expression` (1) `sed -E -r --regexp-extended` (2)
-- **awk** ناقص: `awk -f --file`. مذكور من غير شرح: `awk -v --assign` (1)
 - **xargs** ناقص: `xargs -E` `xargs -x --exit`. مذكور من غير شرح: `xargs -d --delimiter` (1)
 - **tar** ناقص: `tar -p --preserve-permissions --same-permissions` `tar -j --bzip2` `tar -J --xz` `tar --warning`. مذكور من غير شرح: `tar --exclude` (1) `tar -a --auto-compress` (1)
 - **curl** ناقص: `curl --compressed` `curl --connect-timeout` `curl -b --cookie` `curl -c --cookie-jar` `curl --data-urlencode` `curl -F --form` `curl -G --get` `curl -k --insecure` `curl --json` `curl -Z --parallel` `curl -x --proxy` `curl -e --referer` `curl -v --verbose`
 - **ssh** ناقص: `ssh -A` `ssh -C` `ssh -D` `ssh -F` `ssh -i` `ssh -J` `ssh -l` `ssh -q` `ssh -R` `ssh -T` `ssh -t` `ssh -X`. مذكور من غير شرح: `ssh -o` (2) `ssh -v` (2)
 - **ps** ناقص: `ps -A` `ps -C` `ps -q` `ps -U` `ps -u` `ps -F` `ps -j` `ps -l` `ps -M` `ps -y` `ps --forest` `ps -H` `ps -L`. مذكور من غير شرح: `ps -f` (2)
-- **diff** ناقص: `diff -y` `diff -w` `diff -B` `diff -i` `diff -N` `diff --color` `diff -c`
-- **tr** مذكور من غير شرح: `tr -c -C --complement` (3)
 - **chmod** مذكور من غير شرح: `chmod -c --changes` (1) `chmod -v --verbose` (1) `chmod --reference` (2)
 
 ## متغيرات الشيل: ناقص 32
@@ -68,7 +58,7 @@
 - **الشروط: test و [ ] و [[ ]]** ناقص: `-w file` `-O file` `file1 -ef file2` `file1 -ot file2` `arg1 -le arg2`. مذكور من غير شرح: `-h file` (1) `-p file` (3) `-r file` (3) `-t fd` (6) `-x file` (1) `-L file` (3) `-S file` (1) `file1 -nt file2` (1) `-z string` (11) `string1 == string2` (24) `string1 != string2` (4) `string1 < string2` (1) `string1 > string2` (1) `arg1 -ne arg2` (6) `arg1 -lt arg2` (1) `arg1 -gt arg2` (7) `arg1 -ge arg2` (8)
 - **set (إعدادات الشيل)** ناقص: `set -m` `set -n` `set -o histexpand` `set -o monitor` `set -o noexec` `set -o posix` `set -o verbose` `set -o vi` `set -v` `set -C` `set -H`. مذكور من غير شرح: `set -f` (1) `set -o errtrace` (2) `set -o noglob` (1) `set -E` (1)
 - **shopt** ناقص: `shopt autocd` `shopt cdspell` `shopt checkwinsize` `shopt cmdhist` `shopt extglob` `shopt failglob` `shopt inherit_errexit`. مذكور من غير شرح: `shopt dotglob` (1) `shopt expand_aliases` (1) `shopt globstar` (2) `shopt histappend` (1) `shopt lastpipe` (1) `shopt nocasematch` (1)
-- **الأوامر (Shell Commands)** مذكور من غير شرح: `|& (الخرج والأخطاء في pipe)` (2) `time (قياس وقت أمر)` (28)
+- **الأوامر (Shell Commands)** مذكور من غير شرح: `|& (الخرج والأخطاء في pipe)` (2) `time (قياس وقت أمر)` (29)
 - **اللوب (Looping Constructs)** مذكور من غير شرح: `until` (13) `for (( ; ; )) (عدّاد بطريقة C)` (6)
 - **الشروط (Conditional Constructs)** مذكور من غير شرح: `case: ;& و ;;& (الكمّل للي بعده)` (4) `[[ ]] (الشرط بتاع bash)` (193)
 - **تشغيل الأوامر** مذكور من غير شرح: `الإشارات: SIGINT و SIGTERM و SIGHUP و SIGKILL` (9)

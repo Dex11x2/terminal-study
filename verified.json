@@ -1975,9 +1975,9 @@
   "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|awk": {
-  "hash": "48e3a6af02c4",
+  "hash": "d1b49a0ab4ba",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
+  "on": "docker ubuntu:24.04 (bash-lab-net): g14 flags lab"
  },
  "bash|backticks جوه double quotes": {
   "hash": "247dd9a1a18a",
@@ -2080,9 +2080,9 @@
   "on": "Git Bash on Windows (curl 8.23.0, file) + pwsh 7.7.1 Invoke-WebRequest, Node lab server on 127.0.0.1"
  },
  "bash|cut": {
-  "hash": "b3d300344cf2",
+  "hash": "3fe165abc6e3",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
+  "on": "docker ubuntu:24.04 (bash-lab-net): g14 flags lab"
  },
  "bash|date +%F": {
   "hash": "975dca9ac7fb",
@@ -2105,9 +2105,9 @@
   "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
  },
  "bash|diff": {
-  "hash": "751bb4fe5f72",
+  "hash": "927d11cc6a52",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
+  "on": "docker ubuntu:24.04 (bash-lab-net): g14 flags lab"
  },
  "bash|diff <( ) و comm و cmp": {
   "hash": "0bdbae5e7231",
@@ -2500,9 +2500,9 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|sed": {
-  "hash": "8f68f453d2a3",
+  "hash": "852d7b870989",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
+  "on": "docker ubuntu:24.04 (bash-lab-net): g14 flags lab"
  },
  "bash|sed -i في Git Bash وملفات CRLF": {
   "hash": "e7f9c9484789",
@@ -2585,9 +2585,9 @@
   "on": "re-checked after the follow-up edits: jq set -e proof re-run in ubuntu:24.04 (jqe lab), LC_ALL locale -a note backed by the ubuntu:24.04 run in the lesson"
  },
  "bash|sort و uniq": {
-  "hash": "4a4c73f5c388",
+  "hash": "3c86c415b8a7",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
+  "on": "docker ubuntu:24.04 (bash-lab-net): g14 flags lab"
  },
  "bash|source lib.sh": {
   "hash": "d972bad97c08",
@@ -2655,9 +2655,9 @@
   "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification"
  },
  "bash|tr": {
-  "hash": "8db09c8e21e6",
+  "hash": "82c32f94f3d6",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
+  "on": "docker ubuntu:24.04 (bash-lab-net): g14 flags lab"
  },
  "bash|traceroute / mtr": {
   "hash": "22002d20b877",
