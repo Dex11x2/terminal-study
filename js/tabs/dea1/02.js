@@ -1491,6 +1491,313 @@ Haben Sie am Freitag einen Termin frei? || هل لديكم موعد فارغ ي�
           ],
         },
         {
+          cmd: "Echtes Gespräch: Da kann ich leider nicht",
+          title: "محادثة حقيقية: توافق على موعد، أو تعتذر وتقترح موعدًا آخر",
+          pre: ["dea1/Wie spät ist es?", "dea1/Am Montag um acht", "dea1/Hast du am Samstag Zeit?"],
+          desc: R`في درس «Hast du am Samstag Zeit?» تعلّمت أن تقترح موعدًا وأن تقول نعم أو لا. والحياة أكثر تعقيدًا من ذلك: يومان لا يناسبان، ويوم يناسب، ثم يتبيّن أن أحدكما فهم الساعة خطأً. هنا تسمع مكالمتين كاملتين، وتتعلم كيف تعتذر **دون أن تُغلق الباب**: أسف، ثم سبب قصير، ثم اقتراح جديد.
+
+الجمل الأهم: [[Das geht leider nicht. Da arbeite ich.]] و [[Und am Samstag?]] و [[Passt es dir am Freitag?]] و [[Abgemacht!]]`,
+          teach: R`## الموقف
+
+يارا تريد أن تذهب مع عمر إلى السينما، وتتصل به يوم الأربعاء. ليس من السهل أن يجدا يومًا، لكنهما يتفقان في النهاية. أو هكذا يظنان! بعد الدرس ستستطيع أن تعتذر عن موعد بأدب، وتقترح غيره، وتتأكد أنكما تقصدان الساعة نفسها.
+
+## المكالمة الأولى: يوم الأربعاء
+
+استمع وانتبه إلى شيئين: كم يومًا اقترحت يارا؟ وماذا قال عمر كلما اعتذر؟
+
+~~~de Yara=f Omar=m Am Telefon
+Yara: Hallo Omar! Hier ist Yara. Gehen wir am Donnerstag ins Kino? || أهلًا يا عمر! أنا يارا. هل نذهب إلى السينما يوم الخميس؟
+Omar: Am Donnerstag? Oh, das geht leider nicht. Da arbeite ich bis neun. || الخميس؟ أوه، هذا غير ممكن للأسف. أعمل يومها حتى التاسعة.
+Yara: Schade! Und am Samstag? || يا للأسف! ويوم السبت؟
+Omar: Am Samstag habe ich auch keine Zeit. Mein Bruder hat Geburtstag. || يوم السبت ليس لديّ وقت أيضًا. عيد ميلاد أخي.
+Yara: Ach so. Passt es dir am Freitag? || فهمت. هل يناسبك يوم الجمعة؟
+Omar: Moment, mein Kalender … Ja, am Freitag geht es! || لحظة، التقويم… نعم، الجمعة ممكن!
+Yara: Super! Der Film fängt um acht Uhr an. Treffen wir uns um halb acht vor dem Kino? || رائع! الفيلم يبدأ في الثامنة. هل نلتقي في السابعة والنصف أمام السينما؟
+Omar: Um halb acht vor dem Kino. Abgemacht! || في «halb acht» أمام السينما. اتفقنا!
+Yara: Toll, ich freue mich! Bis Freitag! || ممتاز، يسعدني ذلك! إلى يوم الجمعة!
+Omar: Bis Freitag! Tschüss! || إلى يوم الجمعة! مع السلامة!
+~~~
+
+~~~quiz Alles klar? (هل كل شيء واضح؟)
+? Yara und Omar treffen sich am ___ || في أيّ يوم يلتقيان؟
+- Donnerstag.
+- Freitag. *
+- Samstag.
+> الخميس عمل، والسبت عيد ميلاد أخيه، والجمعة يناسبه: [[Ja, am Freitag geht es!]]
+? Halb acht am Abend ist ___ || كم الساعة بالشكل الرسمي؟
+- 20.30 Uhr.
+- 18.30 Uhr.
+- 19.30 Uhr. *
+> [[halb acht]] = النصف في الطريق **إلى** الثامنة، أي السابعة والنصف. تذكّر درس «Wie spät ist es?».
+~~~
+
+## المكالمة الثانية: يوم الجمعة
+
+الساعة الآن 19.40.
+
+~~~de Yara=f Omar=m Am Freitag
+Yara: Hallo Omar! Wo bist du? || أهلًا يا عمر! أين أنت؟
+Omar: Ich bin zu Hause. Warum? || أنا في البيت. لماذا؟
+Yara: Zu Hause? Es ist schon zwanzig vor acht! Ich bin vor dem Kino! || في البيت؟ الساعة الآن الثامنة إلا عشرين دقيقة! أنا أمام السينما!
+Omar: Ja, aber wir treffen uns um halb acht. Das ist acht Uhr dreißig, oder? || نعم، لكننا نلتقي في «halb acht». أي الثامنة والنصف، أليس كذلك؟
+Yara: Nein! Halb acht ist sieben Uhr dreißig! || لا! «halb acht» هي السابعة والنصف!
+Omar: Oh nein! Das tut mir sehr leid! || يا إلهي! أنا آسف جدًا!
+Yara: Kein Problem. Aber was machen wir jetzt? || لا مشكلة. لكن ماذا نفعل الآن؟
+Omar: Kommt der Film heute noch einmal? || هل يُعرض الفيلم اليوم مرة أخرى؟
+Yara: Moment … Ja, um Viertel vor neun! || لحظة… نعم، في التاسعة إلا ربعًا!
+Omar: Super! Ich bin um halb neun da, also um zwanzig Uhr dreißig. || رائع! سأكون هناك في الثامنة والنصف، أي 20:30.
+Yara: Genau! Abgemacht? || تمامًا! اتفقنا؟
+Omar: Abgemacht! Und heute zahle ich! || اتفقنا! واليوم أنا أدفع!
+Yara: Gute Idee! Bis gleich! || فكرة جيدة! أراك بعد قليل!
+~~~
+
+## هل فهمت؟
+
+~~~hear Yara=f Omar=m Richtig verstanden? (هل فهمت المكالمتين؟)
+Omar: Ja, aber wir treffen uns um halb acht. Das ist acht Uhr dreißig, oder? || نعم، لكننا نلتقي في «halb acht». أي الثامنة والنصف، أليس كذلك؟
+Yara: Nein! Halb acht ist sieben Uhr dreißig! || لا! «halb acht» هي السابعة والنصف!
+? Was ist das Problem? || ما المشكلة في القصة؟
+- Der Film ist nicht gut. || الفيلم ليس جيدًا.
+- Omar versteht die Uhrzeit falsch. * || عمر يفهم الساعة خطأً.
+- Yara hat am Freitag keine Zeit. || يارا ليس لديها وقت يوم الجمعة.
+Omar: Am Donnerstag? Oh, das geht leider nicht. Da arbeite ich bis neun. || الخميس؟ أوه، هذا غير ممكن للأسف. أعمل يومها حتى التاسعة.
+? Warum hat Omar am Donnerstag keine Zeit? || لماذا ليس لدى عمر وقت يوم الخميس؟
+- Er arbeitet. * || يعمل.
+- Er ist krank. || هو مريض.
+- Sein Bruder hat Geburtstag. || عيد ميلاد أخيه.
+Yara: Super! Der Film fängt um acht Uhr an. Treffen wir uns um halb acht vor dem Kino? || رائع! الفيلم يبدأ في الثامنة. هل نلتقي في السابعة والنصف أمام السينما؟
+? Wann fängt der Film an? || متى يبدأ الفيلم؟
+- 19.30 Uhr
+- 20.30 Uhr
+- 20.00 Uhr *
+Yara: Moment … Ja, um Viertel vor neun! || لحظة… نعم، في التاسعة إلا ربعًا!
+Omar: Super! Ich bin um halb neun da, also um zwanzig Uhr dreißig. || رائع! سأكون هناك في الثامنة والنصف، أي 20:30.
+? Wann ist Omar jetzt am Kino? || متى سيكون عمر عند السينما الآن؟
+- 20.45 Uhr
+- 20.30 Uhr *
+- 21.30 Uhr
+~~~
+
+## المهارة: تعتذر وتُبقي الباب مفتوحًا
+
+في درس «Hast du am Samstag Zeit?» تعلّمت [[Leider nicht]]. والاعتذار الجيد له **ثلاث قطع** بهذا الترتيب:
+
+| القطعة | مثال | لماذا؟ |
+|---|---|---|
+| ١. أسف | [[Das geht leider nicht.]] | [[leider]] تُخبره أنك كنت تودّ ذلك |
+| ٢. سبب قصير | [[Da arbeite ich bis neun.]] | جملة واحدة تكفي، ولا أحد ينتظر قصة |
+| ٣. اقتراح جديد | [[Geht es auch am Freitag?]] | هكذا يعرف أنك تريد اللقاء حقًا |
+
+وهذه الجمل من الرسمي إلى الودّي:
+
+| ماذا تريد؟ | رسمي ([[Sie]]) | مع صديق ([[du]]) |
+|---|---|---|
+| تقترح | [[Passt es Ihnen am Freitag um zehn?]] | [[Passt es dir am Freitag?]] |
+| توافق | [[Ja, das passt gut.]] | [[Ja, gern! Abgemacht!]] |
+| تعتذر | [[Das geht leider nicht. Da arbeite ich.]] | [[Da kann ich leider nicht.]] |
+| تقترح غيره | [[Geht es auch am Montag?]] | [[Und am Samstag?]] |
+| لست متأكدًا بعد | [[Ich sage Ihnen morgen Bescheid.]] | [[Ich sage dir morgen Bescheid.]] |
+| تغيّر موعدًا | [[Können wir den Termin verschieben?]] | [[Können wir das verschieben?]] |
+
+[[Passt es dir?]] و [[Da kann ich leider nicht]] و [[Können wir das verschieben?]] **قوالب محفوظة الآن**: الفعل [[können]] يأتي شرحه في وحدة السكن، و [[dir]] و [[Ihnen]] في وحدتي السكن والصحة. و [[da]] هنا تعني «في ذلك الوقت»، لا «هناك».
+
+**وفي النهاية كرّر الموعد بطريقة ثانية.** عمر كرّر الجملة نفسها: [[Um halb acht.]] فلم ينكشف الخطأ. وفي المرة الثانية قال الساعة بالشكلين: [[um halb neun, also um zwanzig Uhr dreißig]]. هذه هي العادة التي تحميك.
+
+**نغمة الصوت:** في [[Das geht leider nicht]] اضغط على [[leider]] واخفض صوتك في الآخر. وفي [[Und am Samstag?]] ارفعه في الآخر، فهو سؤال من كلمتين فقط.
+
+~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
+? Lea: Kommst du am Montag mit? – Sie arbeiten am Montag. || لديك عمل يوم الاثنين، وتريد أن تذهب في يوم آخر. أيّ ردّ أفضل؟
+- Nein.
+- Ja, ja, vielleicht.
+- Da kann ich leider nicht, da arbeite ich. Und am Dienstag? *
+> فيه القطع الثلاث: أسف وسبب واقتراح. و [[Nein]] وحدها تبدو جافة، و [[Ja, ja, vielleicht]] تترك صديقك دون جواب.
+? Sie machen am Telefon einen Termin. Was sagen Sie? || اتفقت على موعد بالهاتف. أيّ جملة تمنع الخطأ في الساعة؟
+- Gut, um halb zehn.
+- Gut, um halb zehn, also um neun Uhr dreißig. *
+- Gut, bis dann.
+> قل الساعة بالشكلين. ومن يفهم [[halb zehn]] «العاشرة والنصف» سيكتشف الخطأ فورًا.
+~~~
+
+~~~fill Ergänzen Sie: leider, passt, verschieben, Bescheid, Abgemacht. (أكمل)
+Das geht [leider] nicht. Da habe ich einen Termin. || هذا غير ممكن للأسف. لديّ موعد في ذلك الوقت.
+[Passt] es dir am Mittwoch um vier? || هل يناسبك الأربعاء في الرابعة؟
+Ich weiß es noch nicht. Ich sage dir morgen [Bescheid]. || لا أعرف بعد. سأخبرك غدًا.
+Ich bin krank. Können wir den Termin [verschieben]? || أنا مريض. هل يمكننا أن نؤجّل الموعد؟
+Am Freitag um sechs? [Abgemacht]! || الجمعة في السادسة؟ اتفقنا!
+~~~
+
+~~~order Ordnen Sie. (رتّب الكلمات)
+Da / kann / ich / leider / nicht. || لا أستطيع في ذلك الوقت للأسف.
+Passt / es / Ihnen / am Montag / um neun? || هل يناسبك يوم الاثنين في التاسعة؟
+Ich / sage / dir / morgen / Bescheid. || سأخبرك غدًا.
+~~~
+
+## مقارنة بالعربية
+
+- **«إن شاء الله» و «سأحاول».** قد تقولها في العربية لتعتذر بلطف. وإذا قلت بالألمانية [[Vielleicht]] أو [[Ja, ja]] فهم صديقك أنك قد تأتي، وانتظرك. إن كنت لا تعرف فقل: [[Ich sage dir morgen Bescheid]]، ثم أخبره فعلًا. وإن كنت لا تستطيع فقل ذلك مع [[leider]]: هذا أكثر أدبًا من موافقة لا تلتزم بها.
+- **السبب جملة واحدة.** لا تحتاج إلى أن تُثبت شيئًا. وإن لم تُرد أن تذكر السبب فيكفي: [[Da habe ich leider keine Zeit.]]
+- **[[halb acht]]** ليست «ثمانية ونصف». العربية تضيف النصف إلى الساعة الماضية، والألمانية تنظر إلى الساعة القادمة. وهذا أشهر خطأ في المواعيد كلها.
+- **[[Da]] في أول الجملة** تجعل الفعل بعدها مباشرة: [[Da arbeite ich]]، لا [[Da ich arbeite]].
+
+## الكلمات
+
+~~~words كلمات المواعيد
+passen | يناسب | Der Termin um neun passt gut. | الموعد في التاسعة مناسب.
+der Vorschlag, die Vorschläge | الاقتراح | Das ist ein guter Vorschlag! | هذا اقتراح جيد!
+verschieben | يؤجّل، ينقل إلى وقت آخر | m: Ich bin krank. Können wir den Termin verschieben? | أنا مريض. هل يمكننا أن نؤجّل الموعد؟
+Bescheid sagen | يُخبر، يُعلِم | Ich sage dir morgen Bescheid. | سأخبرك غدًا.
+Abgemacht! | اتفقنا! | m: Am Freitag um halb acht? Abgemacht! | الجمعة في السابعة والنصف؟ اتفقنا!
+Bis gleich! | أراك بعد قليل! | Ich bin in zehn Minuten da. Bis gleich! | سأكون هناك بعد عشر دقائق. أراك بعد قليل!
+~~~
+
+## اقرأ: يارا تكتب إلى ليا
+
+~~~read Nachricht an Lea (رسالة إلى ليا)
+Hallo Lea! || أهلًا يا ليا!
+Gestern war ich mit Omar im Kino. || أمس كنت مع عمر في السينما.
+Um halb acht war ich vor dem Kino, aber Omar war noch zu Hause! || في السابعة والنصف كنت أمام السينما، لكن عمر كان لا يزال في البيت!
+Für Omar war halb acht 20.30 Uhr! || كانت «halb acht» عند عمر 20:30!
+Aber wir hatten Glück: Um Viertel vor neun waren wir dann im Film. || لكننا كنا محظوظين: في التاسعة إلا ربعًا كنا في الفيلم.
+Er war sehr gut, und Omar war pünktlich! || كان جيدًا جدًا، وكان عمر في الموعد!
+Am Dienstag lernen wir zusammen, um halb fünf. || يوم الثلاثاء نتعلم معًا، في الرابعة والنصف.
+Omar schreibt jetzt immer: 16.30 Uhr! || عمر يكتب الآن دائمًا: 16:30!
+Passt es dir auch? Sag mir bitte Bescheid. || هل يناسبك أنتِ أيضًا؟ أخبريني من فضلك.
+Viele Grüße || تحياتي
+Yara || يارا
+? Omar war um halb acht vor dem Kino. || كان عمر في السابعة والنصف أمام السينما.
+- Richtig
+- Falsch *
+? Yara findet den Film gut. || الفيلم أعجب يارا.
+- Richtig *
+- Falsch
+? Am Dienstag lernen sie um 17.30 Uhr. || يوم الثلاثاء يتعلمان في 17:30.
+- Richtig
+- Falsch *
+~~~
+
+## تكلّم بصوتك: أنت عمر
+
+استمع إلى يارا في المكالمتين، وقل أنت جمل عمر:
+
+~~~speak
+Am Donnerstag? Oh, das geht leider nicht. Da arbeite ich bis neun. || الخميس؟ أوه، هذا غير ممكن للأسف. أعمل يومها حتى التاسعة.
+Am Samstag habe ich auch keine Zeit. Mein Bruder hat Geburtstag. || يوم السبت ليس لديّ وقت أيضًا. عيد ميلاد أخي.
+Um halb acht vor dem Kino. Abgemacht! || في «halb acht» أمام السينما. اتفقنا!
+Oh nein! Das tut mir sehr leid! || يا إلهي! أنا آسف جدًا!
+Super! Ich bin um halb neun da, also um zwanzig Uhr dreißig. || رائع! سأكون هناك في الثامنة والنصف، أي 20:30.
+~~~
+
+ثم أعد المكالمة الأولى **بأسبوعك أنت**: اعتذر عن يومين بسببين حقيقيين ([[Da arbeite ich.]] أو [[Da habe ich einen Kurs.]] أو [[Da bin ich in …]])، واقترح اليوم الثالث، واختم بالساعة بالشكلين.
+
+## إملاء
+
+~~~dictate
+Am Donnerstag? Oh, das geht leider nicht. Da arbeite ich bis neun.
+f: Ach so. Passt es dir am Freitag?
+f: Nein! Halb acht ist sieben Uhr dreißig!
+Oh nein! Das tut mir sehr leid!
+f: Gute Idee! Bis gleich!
+~~~
+
+## من الحياة الحقيقية: Easy German
+
+عنوان الفيديو «٣٥ عذرًا من الحياة اليومية بألمانية بطيئة»، أي جمل يقولها الناس حين يعتذرون. ٣٥ جملة كثيرة عليك الآن، فلا تحاول أن تكتبها كلها.
+
+~~~yt tUkSMLzW9aY Easy German: 35 Every Day Excuses in Slow German (Super Easy German 246)
+- **قبل المشاهدة:** اكتب ٣ أسباب تعرفها بالألمانية للاعتذار ([[Ich bin krank.]] مثلًا).
+- **أثناء المشاهدة:** ضع علامة إن سمعت [[leider]] أو [[keine Zeit]] أو [[Tut mir leid]]. واختر ٣ جمل فقط تناسب حياتك واكتبها.
+- **بعد المشاهدة:** شاهد مرة ثانية مع الترجمة المكتوبة وصحّح ما كتبته، ثم ضع كل جملة من جملك الثلاث في ردّ كامل: أسف، وسبب، واقتراح جديد.
+~~~`,
+          deep: {
+            why: R`الاتفاق على موعد ليس جملة واحدة بل أخذ وردّ، وهذا هدف في منهج دورات الاندماج: أن تقول إن كنت تستطيع في موعد ما (D 2.5)، وأن تعتذر عن نشاط مشترك (D 2.6). وفي امتحان Goethe قد تجد رسالة قصيرة تعتذر فيها عن موعد وتقترح غيره (Schreiben Teil 2).`,
+            how: R`أسف ([[Das geht leider nicht]])، ثم سبب في جملة ([[Da arbeite ich]])، ثم اقتراح ([[Und am Freitag?]]). وعند الاتفاق كرّر اليوم والساعة بطريقة ثانية، ثم [[Abgemacht!]]`,
+            when: R`مع الأصدقاء: [[Da kann ich leider nicht]] و [[Abgemacht!]]. ومع الطبيب أو المكتب: [[Das geht leider nicht]] و [[Können wir den Termin verschieben?]] و [[Ja, das passt gut]]. ومن الأفضل أن تعتذر قبل الموعد بيوم على الأقل: كثير من العيادات تطلب ذلك.`,
+            mistakes: R`- [[Nein, ich habe keine Zeit.]] ثم صمت: أضف [[leider]] واقتراحًا.
+- [[Vielleicht]] وأنت تقصد «لا»: سينتظرك الآخر.
+- [[halb acht]] = «ثمانية ونصف»: لا، بل السابعة والنصف.
+- [[Da ich arbeite.]] الفعل ثانيًا: [[Da arbeite ich.]]
+- [[Das passt mich.]] الصحيح [[Das passt mir.]] (قالب محفوظ)`
+          },
+          try: R`افتح تقويمك الحقيقي لهذا الأسبوع. اختر ثلاثة أوقات مشغولًا فيها، وقل لكل منها ردًّا كاملًا من ثلاث قطع: أسف، وسبب، واقتراح جديد.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Ja, nein oder noch nicht sicher?** (نعم أم لا أم غير مؤكد بعد؟) ضع كل ردّ في خانته: (١) [[Abgemacht!]] (٢) [[Da kann ich leider nicht.]] (٣) [[Ich sage dir morgen Bescheid.]] (٤) [[Das passt gut.]] (٥) [[Das geht leider nicht. Und am Montag?]] (٦) [[Gern! Um wie viel Uhr?]]`,
+              done: R`ثلاثة ردود «نعم»، واثنان «لا»، وواحد «غير مؤكد»`,
+              sol: R`| نعم | لا | غير مؤكد بعد |
+|---|---|---|
+| (١) [[Abgemacht!]] | (٢) [[Da kann ich leider nicht.]] | (٣) [[Ich sage dir morgen Bescheid.]] |
+| (٤) [[Das passt gut.]] | (٥) [[Das geht leider nicht. Und am Montag?]] | |
+| (٦) [[Gern! Um wie viel Uhr?]] | | |
+
+**لماذا:** كلمة [[leider]] علامة الاعتذار دائمًا. و (٥) تعتذر عن الموعد الأول فقط، وتفتح الباب لموعد آخر. و (٣) ليست «لا» مهذبة: هي وعد بأن تجيب غدًا.` },
+            { lvl: 'سريع', t: R`**Schreiben Sie die Uhrzeit.** (اكتب الساعة بالأرقام، مساءً) مثال: [[halb acht]] = 19.30. (١) [[halb neun]] (٢) [[Viertel vor sieben]] (٣) [[halb sechs]] (٤) [[zwanzig vor neun]] (٥) [[Viertel nach zehn]] (٦) [[halb elf]]`,
+              done: R`ست ساعات بالأرقام، وكل [[halb]] ساعة أقل من الرقم المذكور`,
+              sol: R`- (١) [[halb neun]] = 20.30
+- (٢) [[Viertel vor sieben]] = 18.45
+- (٣) [[halb sechs]] = 17.30
+- (٤) [[zwanzig vor neun]] = 20.40
+- (٥) [[Viertel nach zehn]] = 22.15
+- (٦) [[halb elf]] = 22.30
+
+**لماذا:** [[halb]] + ساعة = النصف قبل هذه الساعة، فـ [[halb neun]] قبل التاسعة لا بعدها. و [[vor]] تنقص من الساعة، و [[nach]] تزيد عليها. وفي المساء نضيف ١٢ في الشكل الرسمي. **الخطأ الشائع:** 21.30 في (١)، وهو خطأ عمر نفسه.` },
+            { lvl: 'تطبيق', t: R`**Ordnen Sie das Gespräch.** (رتّب المكالمة) (أ) [[Ja, das passt mir gut. Um wie viel Uhr?]] (ب) [[Hallo Ali! Lernen wir am Montag zusammen?]] (ج) [[Um halb vier, also um fünfzehn Uhr dreißig?]] (د) [[Oh, am Montag geht es leider nicht. Da habe ich einen Termin.]] (هـ) [[Abgemacht! Bis Dienstag!]] (و) [[Schade. Passt es dir am Dienstag?]]`,
+              done: R`ستة أسطر: اقتراح، ثم اعتذار، ثم اقتراح جديد، ثم اتفاق`,
+              sol: R`**الترتيب:** ب ← د ← و ← أ ← ج ← هـ
+
+- ب: [[Hallo Ali! Lernen wir am Montag zusammen?]]
+- د: [[Oh, am Montag geht es leider nicht. Da habe ich einen Termin.]]
+- و: [[Schade. Passt es dir am Dienstag?]]
+- أ: [[Ja, das passt mir gut. Um wie viel Uhr?]]
+- ج: [[Um halb vier, also um fünfzehn Uhr dreißig?]]
+- هـ: [[Abgemacht! Bis Dienstag!]]
+
+**لماذا:** [[Schade]] لا تأتي إلا بعد اعتذار، و [[Um wie viel Uhr?]] لا يُسأل عنها إلا بعد الاتفاق على اليوم. و [[Bis Dienstag!]] تختم.` },
+            { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح) (١) [[Am Montag ich habe keine Zeit.]] (٢) [[Passt es dich am Freitag?]] (٣) [[Leider, da ich arbeite.]] (٤) [[Können wir verschieben den Termin?]] (٥) موعد في 20.30، والرسالة تقول: [[Bis heute Abend um halb acht!]]`,
+              done: R`خمس جمل صحيحة، وتعرف سبب كل تصحيح`,
+              sol: R`- (١) [[Am Montag habe ich keine Zeit.]] الفعل ثانيًا.
+- (٢) [[Passt es dir am Freitag?]] مع [[passen]] نقول [[dir]] و [[mir]] و [[Ihnen]].
+- (٣) [[Leider nicht, da arbeite ich.]] بعد [[da]] (في ذلك الوقت) يأتي الفعل مباشرة.
+- (٤) [[Können wir den Termin verschieben?]] الفعل الثاني في آخر الجملة، كما في [[Können Sie das bitte buchstabieren?]]
+- (٥) [[Bis heute Abend um halb neun!]] فـ 20.30 هي النصف قبل التاسعة.` },
+            { lvl: 'تطبيق', t: R`**Schreiben Sie eine Nachricht.** (اكتب رسالة) كتبت لك زميلتك مونا: [[Hallo! Lernen wir am Mittwoch um fünf zusammen? Mona]]. لديك موعد عند الطبيب يوم الأربعاء. اكتب ردًّا من نحو ٣٠ كلمة: اعتذر، واذكر السبب، واقترح يومًا وساعة (بالشكلين)، واطلب جوابًا.`,
+              done: R`بين ٢٥ و ٤٠ كلمة، وفيها [[leider]] وسبب واقتراح بساعة مكتوبة بالشكلين وتحية في الآخر`,
+              sol: R`**نموذج للإجابة:**
+
+~~~de
+Hallo Mona, am Mittwoch kann ich leider nicht. Da habe ich um fünf einen Termin beim Arzt. || أهلًا يا مونا، لا أستطيع يوم الأربعاء للأسف. لديّ موعد عند الطبيب في الخامسة.
+Passt es dir am Donnerstag um halb sechs, also um 17.30 Uhr? || هل يناسبك الخميس في الخامسة والنصف، أي 17:30؟
+Sag mir bitte Bescheid. Viele Grüße! || أخبريني من فضلك. تحياتي!
+~~~
+
+**لماذا:** القطع الثلاث موجودة بالترتيب، والساعة مكتوبة بالشكلين فلا يقع سوء فهم. و [[beim Arzt]] (عند الطبيب) قالب تعرفه من هذه الوحدة.
+
+**قيّم نفسك:** هل في الرسالة [[leider]]؟ هل السبب جملة واحدة؟ هل الفعل ثانيًا بعد [[Am Mittwoch]] وبعد [[Da]]؟ هل كتبت الساعة بالشكلين؟` },
+            { lvl: 'تحدي', t: R`**Sprechen Sie: Rollenspiel.** (تكلّم: لعب أدوار) مكالمة من ١٠ أسطر على الأقل، بالدورين. تقترح ثلاثة أيام، ويُعتذر عن يومين، ثم يحدث سوء فهم في الساعة (أحدكما فهم [[halb]] خطأً)، ثم تصلحانه. سجّلها.`,
+              done: R`في التسجيل اعتذاران كاملان (أسف وسبب واقتراح)، وساعة قيلت بالشكلين، وخاتمة بـ [[Abgemacht!]]`,
+              sol: R`**هيكل تتكلم منه:**
+
+1. [[Hallo …! Hast du am … Zeit?]] ← [[Da kann ich leider nicht. Da …]]
+2. [[Schade! Und am …?]] ← [[Das geht leider auch nicht. … Passt es dir am …?]]
+3. [[Ja, das passt gut. Um halb …?]] ← [[Also um … Uhr dreißig?]]
+4. [[Nein, halb … ist … Uhr dreißig!]] ← [[Ach so! Danke!]]
+5. [[Abgemacht?]] ← [[Abgemacht! Bis …!]]
+
+**قيّم نفسك:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل قلت سببًا مختلفًا في كل اعتذار؟ | |
+| هل ارتفع صوتك في [[Und am …?]]؟ | |
+| هل قلت الساعة بالشكلين؟ | |
+| هل جاء الفعل بعد [[Da]] مباشرة؟ | |` },
+          ],
+          ref: [
+            { t: "Rahmencurriculum für Integrationskurse: D 2.5 (ص ٥٨) و D 2.6 (ص ٥٩): أن تتفق على موعد، وأن تعتذر عن نشاط مشترك", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Goethe-Zertifikat A1: Sprechhandlungen (Vorschlag و Verabredung و Entschuldigung، ص ٥٥–٥٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "DWDS: verschieben", url: "https://www.dwds.de/wb/verschieben" },
+            { t: "DWDS: abgemacht", url: "https://www.dwds.de/wb/abgemacht" },
+          ],
+        },
+        {
           cmd: "Prüfung: Hören Teil 3, Schreiben Teil 2",
           title: "تدريب الامتحان: رسائل جهاز الرد الآلي، ورسالة الثلاثين كلمة",
           pre: ["dea1/Hast du am Samstag Zeit?", "dea1/Wie spät ist es?", "dea1/Im Januar, im Sommer"],

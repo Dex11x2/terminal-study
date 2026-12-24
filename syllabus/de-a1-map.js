@@ -5,7 +5,7 @@
 // evidence: a case-insensitive regex that must really be in that lesson, or the item counts as missing.
 const units = [
   ['Hallo! Guten Tag!', 'Ich heiße …', 'Das Alphabet', 'Die Aussprache', 'Ich komme aus …', 'Die Zahlen 0–100', 'Prüfung: Sprechen Teil 1', 'Echtes Gespräch: Ist hier noch frei?'],
-  ['Wie spät ist es?', 'Am Montag um acht', 'Im Januar, im Sommer', 'Ich stehe um sieben Uhr auf', 'Hast du am Samstag Zeit?', 'Prüfung: Hören Teil 3, Schreiben Teil 2'],
+  ['Wie spät ist es?', 'Am Montag um acht', 'Im Januar, im Sommer', 'Ich stehe um sieben Uhr auf', 'Hast du am Samstag Zeit?', 'Prüfung: Hören Teil 3, Schreiben Teil 2', 'Echtes Gespräch: Da kann ich leider nicht'],
   ['Ich esse gern Fisch', 'Ich möchte einen Kaffee', 'Wo finde ich Reis?', 'Was kostet das?', 'Die Rechnung, bitte!', 'Prüfung: Sprechen Teil 2 und 3, Hören Teil 2'],
   ['Das ist meine Mutter', 'Hast du Geschwister?', 'Sein Bruder, ihre Schwester', 'Wie sieht sie aus?', 'Herzlichen Glückwunsch!', 'Das gefällt mir!', 'Ach so! Stimmt genau.', 'Prüfung: Lesen Teil 1, Hören Teil 1'],
   ['Meine Wohnung hat drei Zimmer', 'Das Sofa steht im Wohnzimmer', 'Ist die Wohnung noch frei?', 'Können Sie mir helfen?', 'Wohin stellen wir das Sofa?', 'Hier darf man nicht rauchen', 'Prüfung: Lesen Teil 2 und 3'],
