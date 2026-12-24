@@ -277,6 +277,7 @@ grant usage on schema auth to anon, authenticated;
 insert into auth.users values (1, 'noha@lab.test'), (2, 'adel@lab.test'), (3, 'mai@lab.test');
 create table library (user_id int references auth.users on delete cascade, item text);
 insert into library values (2, 'atlas');
+alter table library enable row level security;           -- "bought it" is read from here, so nobody writes here
 create function is_admin() returns boolean language sql stable security definer set search_path = '' as $$ select auth.uid() = 1 $$;
 ~~~
 
@@ -290,6 +291,7 @@ create table reviews (
   updated_at timestamptz not null default now()
 );
 alter table reviews enable row level security;          -- no policy at all: only the functions below touch it
+revoke all on reviews from anon, authenticated;         -- Supabase may have granted these by default
 
 create function save_review(p_name text, p_stars int, p_body text) returns text language plpgsql security definer set search_path = '' as $$
 begin

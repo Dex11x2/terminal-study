@@ -1032,7 +1032,7 @@ ERROR:  DELETE requires a WHERE clause
 |---|---|---|
 | [[setval(pg_get_serial_sequence(...))]] | العداد مش مملوك للعمود | رجّع سطر فاضي |
 | [[insert]] لمجموعة | مش بيسكت، الكود اللي مقراش [[error]] | عدد [[returning]] |
-| لزق نص بنص ([[||]]) | واحد منهم [[null]] | سطر فاضي في التقرير |
+| لزق نص بنص | واحد منهم [[null]] | سطر فاضي في التقرير |
 | [[update ... where]] | الشرط ملقاش حد (أو الـ RLS خبّته) | [[UPDATE 0]] |
 | [[update]] من غير [[where]] | بيشتغل عندك ويترفض هناك | أول خطأ في السلسلة |`,
           lines: [
@@ -2581,17 +2581,19 @@ select * from pay_settings;
 شهور، ومفعّل، وظاهر في صفحة الدفع. الواجهة كانت اتنضّفت، يبقى الرقم ده جاي منين؟ الإجابة في تاريخ الريبو. ده ريبو صغير بنفس القصة تجرّب عليه:
 
 ~~~bash repo.sh
-git init -q shop && mkdir shop/migrations && cp seed.sql shop/migrations/002_seed.sql && cd shop
-save() { git add . && git commit -qm "$1"; }
+git init -q shop && mkdir shop/migrations && cp seed.sql shop/migrations/002_seed.sql
+save() { git -C shop add . && git -C shop commit -qm "$1"; }
 save "first data"
-echo '<p>Send to 01111111111</p>' > pay.html;  save "payment page"
-echo '<p>Choose a way to pay</p>' > pay.html;  save "remove test wallet from the page"
+echo '<p>Send to 01111111111</p>' > shop/pay.html;  save "payment page"
+echo '<p>Choose a way to pay</p>' > shop/pay.html;  save "remove test wallet from the page"
 ~~~
 
 ~~~bash trace.sh
-git log --oneline -S "01111111111" -- .
-git grep -n "01111111111" HEAD -- .
+git -C shop log --oneline -S "01111111111" -- .
+git -C shop grep -n "01111111111" HEAD -- .
 ~~~
+
+([[bash repo.sh]] مرة، وبعدها [[bash trace.sh]]. و [[-C shop]] = «شغّل الأمر من جوه الفولدر ده»، وفي مشروعك متحتاجهاش.)
 
 ~~~text الناتج (أول عمود رقم الـ commit، وعندك هيبقى غيره)
 6007421 remove test wallet from the page
