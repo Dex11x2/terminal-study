@@ -3209,6 +3209,411 @@ docker inspect -f 'paused={{.State.Paused}}' ci-pause
 docker rm -f ci-pause >/dev/null`, expect: [R`running=true paused=true`, R`is paused, unpause the container before exec`, R`paused=false`] },
           ],
         },
+        {
+          cmd: "زوّدت العمّال والوقت مقلّش",
+          title: "٨ خيوط بياخدوا نفس وقت خيطين، والكود مفيهوش قفل: الوقت رايح في حجز الذاكرة. اعرفها من user و sys، واثبتها بتغيير سطر واحد في الـ image",
+          learn: R`تفرّق بين تلات أسباب لبرنامج مبيسرعش لما تزوّد عمّاله، من رقمين بس: [[user]] و [[sys]]. وتقيس الوقت على **العنصر الواحد** مش على المجموع. وتثبت إن السبب مدير الذاكرة ([[malloc]]) بإنك تغيّره هو لوحده، وتتأكد إنه اتغيّر فعلًا.`,
+          out: R`نفس الكود على [[python:3-alpine]]: ٨ خيوط بـ ٣٦٩ مللي، والصفحة الواحدة وقتها زاد ٦ مرات. سطرين في الـ Dockerfile، وبقت ٦٨ مللي. وعلى Ubuntu نفس المكسب بمتغيرين بيئة من غير تسطيب.`,
+          desc: R`متجر بيصدّر ٢٤٠٠ صفحة منتجات، ويضغط كل صفحة قبل ما يبعتها. الضغط شغل معالج، والجهاز فيه ١٦ core، فزوّدنا الخيوط من ١ لـ ٨ ومستنيين الوقت يقل ٨ مرات. مقلّش:
+
+~~~text
+1 workers  473 ms
+2 workers  376 ms
+4 workers  389 ms
+8 workers  369 ms
+~~~
+
+كل خيط بيضغط صفحاته لوحده، ومفيش قفل في الكود. لازم فيه حاجة مشتركة بينهم إحنا مش شايفينها. الحاجة دي كانت **[[malloc]]**: الدالة اللي أي برنامج بيطلب منها ذاكرة.`,
+          example: R`docker run -d --name lab-py --memory 1g -v "$PWD:/w" -w /w python:3-alpine sleep 3600
+docker exec lab-py python export.py
+docker exec lab-py python three.py
+docker exec lab-py apk add mimalloc
+docker exec -e LD_PRELOAD=/usr/lib/libmimalloc.so.3 lab-py python export.py
+docker exec -e LD_PRELOAD=/usr/lib/libmimalloc.so.3 lab-py grep -c mimalloc /proc/self/maps
+docker rm -f lab-py`,
+          lines: [
+            R`كونتينر معمل فاضل شغال، والفولدر بتاعك جواه على [[/w]]. من Git Bash على ويندوز: [[export MSYS_NO_PATHCONV=1]] الأول، و [[$(pwd -W)]] مكان [[$PWD]].`,
+            R`القياس الأول، بالـ [[malloc]] اللي جاي مع Alpine.`,
+            R`تلات برامج عندهم نفس العَرَض لتلات أسباب، عشان تعرف شكل كل واحد.`,
+            R`بيسطّب مدير ذاكرة تاني اسمه [[mimalloc]] (من مايكروسوفت، مفتوح المصدر). ملف واحد أقل من ٣٠٠ كيلو.`,
+            R`نفس السكربت ونفس الكونتينر، والفرق الوحيد متغير البيئة ده: «حمّل المكتبة دي قبل أي حاجة، واستخدم [[malloc]] بتاعها».`,
+            R`التأكيد: عدد السطور اللي فيها اسم المكتبة في خريطة ذاكرة البرنامج. لازم أكبر من صفر.`,
+            R`امسح المعمل بالاسم.`,
+          ],
+          try: R`شغّل [[export.py]] على جهازك من غير Docker لو عندك لينكس أو ماك ([[resource]] مش موجودة في بايثون ويندوز). عمود [[one page]] ثابت ولا بيزيد؟`,
+          pre: ["docker/أنظمة مختلفة جنب بعض", { to: "python/concurrent.futures", why: R`يعني إيه [[ThreadPoolExecutor]] وعدد العمّال` }, { to: "diag/بيبطأ كل ما يشتغل", why: R`برنامج بيحسب وبرنامج مستني` }],
+          teach: R`## ١. القياس: وقت الصفحة، مش وقت الكل
+
+~~~python export.py
+"""export.py : بيضغط ردود متجر مخترع. python export.py [threads|processes]"""
+import json
+import os
+import random
+import resource
+import sys
+import time
+import zlib
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+
+random.seed(7)
+page = json.dumps([{"sku": f"P-{random.randrange(10**6)}", "stock": random.randrange(90)} for _ in range(560)]).encode()
+PAGES = 2400
+processes = "processes" in sys.argv
+
+
+def pack(count):
+    for _ in range(count):
+        zlib.compress(page, 1)
+    return os.getpid()
+
+
+def usage():
+    u = resource.getrusage(resource.RUSAGE_SELF)
+    return time.perf_counter(), u.ru_utime, u.ru_stime, u.ru_minflt
+
+
+def main():
+    print(f"{PAGES} pages, {len(page)} bytes each, {'processes' if processes else 'threads'}")
+    for workers in (1, 2, 4, 8):
+        with (ProcessPoolExecutor if processes else ThreadPoolExecutor)(workers) as pool:
+            list(pool.map(pack, [20] * workers))              # تسخين، والساعة لسه مبدأتش
+            before = usage()
+            list(pool.map(pack, [PAGES // workers] * workers))
+            took, user, system, faults = (b - a for a, b in zip(before, usage()))
+        line = f"{workers} workers {took * 1000:4.0f} ms   one page {took * workers / PAGES * 1000:.2f} ms"
+        if not processes:
+            line += f"   user {user:.2f} s  sys {system:.2f} s   faults/page {faults / PAGES:.0f}"
+        print(line, flush=True)
+
+
+if __name__ == "__main__":
+    main()
+~~~
+
+بالحتة:
+
+- **[[page]]**: صفحة منتجات JSON حوالي ١٩ كيلو. [[random.seed(7)]] بيخلّيها هي هي كل مرة.
+- **[[pack]]**: شغل العامل. [[zlib.compress(page, 1)]] ضغط سريع، ده اللي بيحصل في أي رد gzip. وبايثون بيسيب باقي الخيوط تشتغل وهو جوه [[zlib]]، يعني الخيوط هنا **تقدر** تشتغل مع بعض فعلًا.
+- **[[usage]]**: أربع أرقام من النظام: الساعة، ووقت المعالج في كودنا ([[ru_utime]])، ووقت المعالج جوه الكيرنل بالنيابة عننا ([[ru_stime]])، وعدد الـ page faults ([[ru_minflt]]، هنشرحها حالًا).
+- **التسخين**: العمّال بيقوموا ويضغطوا ٢٠ صفحة قبل ما الساعة تبدأ، عشان منقيسش وقت فتحهم.
+- **[[one page]]** = الوقت × عدد العمّال ÷ عدد الصفحات. ده السؤال الصح: «الصفحة خدت قد إيه من عمر العامل اللي ماسكها؟». لو العمّال مبيعطّلوش بعض، الرقم ده **ثابت** مهما زوّدتهم.
+
+~~~text python export.py على python:3-alpine
+2400 pages, 18900 bytes each, threads
+1 workers  473 ms   one page 0.20 ms   user 0.21 s  sys 0.26 s   faults/page 44
+2 workers  376 ms   one page 0.31 ms   user 0.26 s  sys 0.39 s   faults/page 46
+4 workers  389 ms   one page 0.65 ms   user 0.23 s  sys 0.43 s   faults/page 46
+8 workers  369 ms   one page 1.23 ms   user 0.23 s  sys 0.40 s   faults/page 44
+~~~
+
+نفس الصفحة: ٠٫٢٠ مللي والعامل لوحده، و ١٫٢٣ وهم تمانية. **٦ مرات**. العمّال بيقفوا لبعض في طابور.
+
+---
+
+## ٢. أنهي طابور؟ تلات أسباب ليهم نفس العَرَض
+
+~~~python three.py
+"""three.py : تلات برامج الوقت فيهم مبيقلش مع زيادة العمّال، وكل واحد لسبب"""
+import os
+import threading
+import time
+import zlib
+from concurrent.futures import ThreadPoolExecutor
+
+door = threading.Lock()
+page = os.urandom(200) * 90
+
+
+def python_loop(count):
+    for _ in range(count):
+        sum(i * i for i in range(700))
+
+
+def one_door(count):
+    for _ in range(count):
+        with door:
+            time.sleep(0.0004)
+
+
+def memory(count):
+    for _ in range(count):
+        zlib.compress(page, 1)
+
+
+for job, total in ((python_loop, 8000), (one_door, 800), (memory, 4000)):
+    for workers in (1, 4):
+        cpu, start = os.times(), time.perf_counter()
+        with ThreadPoolExecutor(workers) as pool:
+            list(pool.map(job, [total // workers] * workers))
+        took, end = time.perf_counter() - start, os.times()
+        user, system = end.user - cpu.user, end.system - cpu.system
+        print(f"{job.__name__:12} {workers} workers {took * 1000:4.0f} ms   user {user / took:4.0%}  sys {system / took:4.0%}")
+~~~
+
+~~~text python three.py
+python_loop  1 workers  316 ms   user  98%  sys   3%
+python_loop  4 workers  306 ms   user  98%  sys   3%
+one_door     1 workers  402 ms   user   2%  sys   2%
+one_door     4 workers  435 ms   user   5%  sys   5%
+memory       1 workers  882 ms   user  27%  sys  74%
+memory       4 workers  721 ms   user  28%  sys 108%
+~~~
+
+في التلاتة، ٤ عمّال تقريبًا زي واحد. اللي بيفرّقهم النسبة، و ١٠٠٪ = core واحد شغال طول الوقت:
+
+| البرنامج | الشكل | السبب | الحل |
+|---|---|---|---|
+| [[python_loop]] | [[user]] واقف عند ١٠٠٪ | كود بايثون نفسه: خيط واحد بس بينفّذ في اللحظة (الـ GIL) | عمليات بدل خيوط |
+| [[one_door]] | الاتنين قريبين من الصفر | محدش بيحسب، كله **مستني** قفل أو رد | صغّر اللي جوه القفل |
+| [[memory]] | [[sys]] أعلى من [[user]] بكتير | الوقت في **الكيرنل**، مش في كودك | الجزء الجاي |
+
+برنامجنا من النوع التالت: [[sys]] ضعف [[user]]. ضغط صفحة حسابات بس، مبيقراش ملف ومبيكلّمش شبكة. يبقى إحنا بنطلب إيه من الكيرنل؟
+
+---
+
+## ٣. السبب: بيطلب ذاكرة ويرجّعها ٢٤٠٠ مرة
+
+[[zlib]] محتاج حوالي ٢٥٦ كيلو شغل لكل عملية ضغط (من تعليق في الكود بتاعه، [[zconf.h]]). كل صفحة: يحجزهم، يستخدمهم، يرجّعهم. والبرنامج مبيكلّمش الكيرنل على طول، بيكلّم **مدير ذاكرة** في النص، اسمه [[malloc]]. وعنده اختيارين لما ترجّعله حتة:
+
+1. يشيلها على جنب، والطلب الجاي ياخدها على طول. سريع، والبرنامج شكله ماسك ذاكرة أكتر.
+2. يرجّعها للكيرنل فورًا. نضيف، بس الطلب الجاي يبدأ من الصفر.
+
+Alpine بيستخدم مكتبة C اسمها [[musl]]، والـ [[malloc]] بتاعها بيميل للتاني مع الحتت الكبيرة. والدليل في آخر عمود: **[[faults/page 44]]**. الكيرنل بيدّيك الذاكرة وعد بس، وأول ما تلمس كل ٤ كيلو منها بيقف يجهّزها. دي page fault. ٤٤ مرة لكل صفحة، يعني كل صفحة بتاخد ذاكرة **جديدة**. لو كانت بتتعاد كان الرقم صفر.
+
+وليه الخيوط بتعطّل بعض؟ خيوط البرنامج الواحد ليهم خريطة ذاكرة **واحدة**، وأي حجز أو إرجاع بيعدّل فيها، والكيرنل بيحمي التعديل بقفل. ده الباب اللي واقفين عليه، ومش مكتوب في أي سطر عندنا.
+
+---
+
+## ٤. اثبتها: غيّر حاجة واحدة
+
+كلام معقول مش إثبات. الإثبات: نفس الكود، ونفس الكونتينر، و [[malloc]] تاني.
+
+~~~bash
+docker exec lab-py apk add mimalloc
+docker exec -e LD_PRELOAD=/usr/lib/libmimalloc.so.3 lab-py python export.py
+~~~
+
+~~~text الناتج
+2400 pages, 18900 bytes each, threads
+1 workers  154 ms   one page 0.06 ms   user 0.15 s  sys 0.00 s   faults/page 0
+2 workers   70 ms   one page 0.06 ms   user 0.14 s  sys 0.00 s   faults/page 0
+4 workers   37 ms   one page 0.06 ms   user 0.14 s  sys 0.00 s   faults/page 0
+8 workers   68 ms   one page 0.23 ms   user 0.18 s  sys 0.08 s   faults/page 0
+~~~
+
+[[faults]] صفر، و [[sys]] صفر، والصفحة ٠٫٠٦ مع ١ و ٢ و ٤. شغّلتهم بالتبادل (الأصلي، البديل، الأصلي…) تلات مرات، عشان لو الجهاز كان مشغول في لحظة ميضحكش علينا:
+
+| ٨ عمّال | الأولى | التانية | التالتة |
+|---|---|---|---|
+| Alpine زي ما هي | ٣٩٥ | ٣٩٩ | ٣٦٩ مللي |
+| مع [[mimalloc]] | ٧٠ | ٦٨ | ٦٨ مللي |
+
+وعند ٨ عمّال الصفحة رجعت زادت (٠٫٢٣). الشغل كله بقى ٤٠ مللي، فتوزيعه على العمّال نفسه بقى ليه تمن. **٤ هنا أحسن من ٨**: زيادة العمّال مش هدف، قيس وقف عند أحسن رقم.
+
+### الفخ: Alpine مبيقولش إن المكتبة مش موجودة
+
+كتبت رقم غلط في اسم الملف ([[so.9]]) وشغّلت:
+
+~~~text
+Alpine:   hi        (exit 0، ولا كلمة)
+Ubuntu:   ERROR: ld.so: object '/nope.so' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.
+          hi        (exit 0)
+~~~
+
+Alpine **سكت** وكمّل بالقديم. فلو نسخة الـ image اتغيّرت والملف بقى [[so.4]]، المكسب بيروح ومحدش يعرف. اسأل البرنامج نفسه: [[grep -c mimalloc /proc/self/maps]] ([[/proc/self/maps]] = كل ملف محمّل في ذاكرة البرنامج ده). صفر = متحمّلش.
+
+---
+
+## ٥. الحل
+
+~~~dockerfile Dockerfile
+FROM node:24-alpine
+RUN apk add --no-cache mimalloc
+ENV LD_PRELOAD=/usr/lib/libmimalloc.so.3
+RUN grep -q mimalloc /proc/self/maps || { echo "mimalloc is not loaded"; exit 1; }
+WORKDIR /app
+COPY gz.mjs .
+CMD ["node", "gz.mjs"]
+~~~
+
+- السطر الرابع بيشغّل [[grep]] والمتغير شغال، ويوقّف الـ **build** لو المكتبة مش محمّلة. جرّبته بـ [[so.2]]: [[mimalloc is not loaded]] و [[exit code: 1]]. الغلطة بقت في الـ build مش في الإنتاج.
+- [[LD_PRELOAD]] في [[ENV]] بيمشي على **كل** برنامج في الكونتينر. ده كويس هنا، وخد بالك منه: أي حد يقدر يغيّره يقدر يحمّل كود جوه برنامجك، فمتقراهوش من مكان مش بتاعك.
+
+الـ image دي Node مش Python، لأن المشكلة مش بتاعة لغة. [[zlib.gzip]] في Node بيشتغل على خيوط برضه:
+
+~~~js gz.mjs
+// gz.mjs : نفس الفكرة في Node. zlib.gzip بيشتغل على خيوط libuv
+import zlib from "node:zlib";
+import { promisify } from "node:util";
+const gzip = promisify(zlib.gzip);
+let seed = 7; const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n;
+const page = JSON.stringify(Array.from({ length: 560 }, () => ({ sku: $__btP-$__{rnd(1e6)}$__bt, stock: rnd(90) })));
+const PAGES = 2400;
+await Promise.all(Array.from({ length: 50 }, () => gzip(page, { level: 1 })));
+for (const lanes of [1, 2, 4]) {
+  const c = process.cpuUsage(), t = performance.now(); let left = PAGES;
+  await Promise.all(Array.from({ length: lanes }, async () => { while (left-- > 0) await gzip(page, { level: 1 }); }));
+  const u = process.cpuUsage(c);
+  console.log($__bt$__{lanes} lanes $__{(performance.now() - t).toFixed(0)} ms  user $__{(u.user / 1e6).toFixed(2)} sys $__{(u.system / 1e6).toFixed(2)}$__bt);
+}
+~~~
+
+~~~text node:24-alpine، تلات مرات بالتبادل
+              الأصلي               mimalloc
+1 lanes   883  788  909 ms     624  720  605 ms
+2 lanes   564  563  571 ms     272  300  275 ms
+4 lanes   368  511  372 ms     166  236  157 ms
+~~~
+
+### البدايل
+
+| البديل | النتيجة لما اتقاس (٨ عمّال) | رأيي |
+|---|---|---|
+| عمّال أكتر | ٣٦٩ بدل ٣٧٦ | لأ، ده اللي بدأنا بيه |
+| عمليات بدل خيوط ([[processes]]) | ٨٧ مللي على Alpine زي ما هي | حل سليم: كل عملية ليها خريطة ذاكرة لوحدها. تمنه ذاكرة أكتر |
+| Ubuntu بدل Alpine | ١٩٨ و ٢١٠ و ٢٢٥ مللي | أحسن، **ومحلّهاش**: برضه ٤ زي ٢ |
+| Ubuntu ومعاه متغيرين | ٦٨ و ٧٧ و ٩٤ مللي | أبسط حل لو مش على Alpine |
+
+السطر التالت فاجئني: «سيب Alpine» نصيحة مشهورة، وهنا بتحلّ النص بس. الـ [[malloc]] بتاع [[glibc]] كمان بيرجّع الذاكرة الفاضية ([[faults/page 25]])، بس عنده إعداد لده من بره:
+
+~~~bash
+MALLOC_TRIM_THRESHOLD_=67108864 MALLOC_MMAP_THRESHOLD_=67108864 python3 export.py
+~~~
+
+معناهم: مترجّعش الذاكرة للنظام غير لما الفاضي يعدّي ٦٤ ميجا، ومتعاملش طلب أصغر من ٦٤ ميجا كطلب خاص. (الشَرطة في آخر الاسم منه، ومن غيرها مبيحصلش حاجة.)
+
+**وتمن كل ده ذاكرة:** أقصى رام للسكربت بقت ٤٠ ميجا مع [[mimalloc]] بدل ١٦. في كونتينر ليه حد صغير، قيسها قبل ما تنشر.
+
+---
+
+## ٦. متتكررش إزاي
+
+- أي شغل بخيوط: اطبع **وقت العنصر** مع ١ و ٤ عمّال. بيزيد؟ فيه طابور.
+- قيس على الـ image اللي بتنشرها. على جهازي (ويندوز أو ماك) [[malloc]] تاني خالص.
+- متحطّش [[mimalloc]] في كل مشروع «احتياطي». ده تمنه ذاكرة ومكتبة زيادة، ومكسبه صفر لو [[sys]] عندك أصلًا واطي.`,
+          deep: {
+            why: R`«زوّد العمّال» أول حل بييجي في البال، وهنا بيخلّيك تدفع في معالج أكبر والوقت زي ما هو. والسبب مش باين في الكود، فالناس بتقعد تدوّر على قفل مش موجود.`,
+            how: R`[[user]] = وقت المعالج في كود البرنامج. [[sys]] = وقت المعالج في الكيرنل وهو بيخدم البرنامج: ملفات، شبكة، ذاكرة. برنامج حسابات صافي لازم [[sys]] بتاعه يبقى قريب من الصفر. و [[LD_PRELOAD]] بيشتغل لأن [[malloc]] دالة في مكتبة بتتحمّل وقت التشغيل، فأول مكتبة تتحمّل وفيها دالة بالاسم ده هي اللي بتكسب، من غير ما نبني البرنامج من جديد.`,
+            when: R`شغل متوازي فيه حجز وإرجاع كتير: ضغط، صور، JSON كبير، قوالب. ولو [[user]] هو العالي سيب الموضوع ده وشوف درس «سرّع من غير ما تغيّر الناتج» في تاب التشخيص.`,
+            mistakes: R`- تقيس المجموع بس، فـ ٣٦٩ بدل ٤٧٣ تبان «تحسّن».
+- تقول «الـ GIL» من غير ما تبص على [[sys]].
+- تحط [[LD_PRELOAD]] ومتتأكدش إنه اتحمّل.
+- تقيس مرة قبل ومرة بعد. بالتبادل، وكذا مرة.`,
+          },
+          sol: R`اتقاس على Docker 29.6.1 (ويندوز 11 و WSL2، ١٦ core) في قعدة واحدة: Python 3.15.3 على [[python:3-alpine]] (Alpine 3.25.1)، و Node 24 على [[node:24-alpine]]، و Python 3.12.3 على Ubuntu 24.04. الأرقام عندك هتختلف، والنسبة هي المهمة. وكلام القفل اللي على خريطة الذاكرة وحجم ذاكرة [[zlib]] من الوثائق، واللي متقاس هنا: [[sys]] و [[faults]] ووقت الصفحة، قبل وبعد.`,
+          ref: [
+            { t: "mimalloc: overriding malloc", url: "https://github.com/microsoft/mimalloc" },
+            { t: "mallopt(3): MALLOC_TRIM_THRESHOLD_ و MALLOC_MMAP_THRESHOLD_", url: "https://man7.org/linux/man-pages/man3/mallopt.3.html" },
+            { t: "getrusage(2): ru_utime و ru_stime و ru_minflt", url: "https://man7.org/linux/man-pages/man2/getrusage.2.html" },
+            { t: "zlib: ذاكرة deflate (zconf.h)", url: "https://github.com/madler/zlib/blob/develop/zconf.h" },
+            { t: "Linux kernel: Process Addresses (mmap_lock)", url: "https://docs.kernel.org/mm/process_addrs.html" },
+            { t: "ld.so(8): LD_PRELOAD", url: "https://man7.org/linux/man-pages/man8/ld.so.8.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** زميلك بعتلك رقمين من سيرفره. الأول: ٨ عمّال، [[user 3%]] و [[sys 2%]]. التاني: ٨ عمّال، [[user 101%]] و [[sys 1%]]. الاتنين مبيسرعوش بزيادة العمّال. [[mimalloc]] هينفع مين فيهم؟`, done: R`إجابة لكل واحد فيها السبب والخطوة الجاية.`, sol: R`ولا واحد.
+
+- **الأول مستني.** مفيش حد بيستخدم المعالج أصلًا. دوّر على القفل أو الرد: في بايثون [[faulthandler]] بيقولك كل خيط واقف على أنهي سطر.
+- **التاني كود بايثون بيحسب،** وخيط واحد بس بينفّذ في اللحظة. جرّب [[ProcessPoolExecutor]].
+
+~~~text الدليل من three.py
+python_loop  4 workers  306 ms   user  98%  sys   3%
+one_door     4 workers  435 ms   user   5%  sys   5%
+~~~
+
+مدير الذاكرة بيبان في [[sys]]. لو [[sys]] واطي، تغييره مش هيعمل حاجة. الغلطة الشائعة: تجرّب «الحل اللي نفع المرة اللي فاتت» قبل ما تقرا الرقمين.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** شغّل [[python export.py processes]] في نفس الكونتينر من غير [[mimalloc]]. عمود [[one page]] هيعمل إيه؟ وليه السكربت مبيطبعش [[user]] و [[sys]] في الحالة دي؟`, done: R`الجدول قدامك، و ٨ عمليات أسرع من عملية واحدة ٤ مرات على الأقل.`, sol: R`~~~bash
+docker exec lab-py python export.py processes
+~~~
+
+~~~text الناتج
+2400 pages, 18900 bytes each, processes
+1 workers  445 ms   one page 0.19 ms
+2 workers  219 ms   one page 0.18 ms
+4 workers  126 ms   one page 0.21 ms
+8 workers   87 ms   one page 0.29 ms
+~~~
+
+- كل عملية ليها خريطة ذاكرة لوحدها، فمفيش باب مشترك. الصفحة فضلت حوالي ٠٫٢.
+- بس **٠٫٢ مش ٠٫٠٦**: كل واحدة لسه بتدفع تمن الحجز والإرجاع. العمليات شالت الطابور، و [[mimalloc]] شال السبب.
+- [[RUSAGE_SELF]] = البرنامج ده بس. الشغل بقى في عمليات تانية، فالأرقام كانت هتطلع صفر وتضحك عليك. رقم مش معناه حاجة أحسن ميتطبعش.` },
+            { lvl: 'تطبيق', t: R`**صلّح البايظ:** Dockerfile فيه [[ENV LD_PRELOAD=/usr/lib/libmimalloc.so.2]] على [[node:24-alpine]]. الـ build أخضر، والموقع شغال، والسرعة زي ما هي. اكشفها، وخلّيها توقّع الـ build، وهات الاسم الصح من غير تخمين.`, done: R`الـ build بيقف بـ [[mimalloc is not loaded]]، وبالاسم الصح بيعدّي.`, sol: R`~~~bash
+docker run --rm node:24-alpine sh -c 'apk add -q mimalloc && ls /usr/lib/libmimalloc.so.*'
+~~~
+
+~~~text الناتج
+/usr/lib/libmimalloc.so.3
+/usr/lib/libmimalloc.so.3.6
+~~~
+
+الملف [[so.3]] والمكتوب [[so.2]]، و Alpine بيتجاهل في سكوت. السطر ده بعد [[ENV]]:
+
+~~~dockerfile
+RUN grep -q mimalloc /proc/self/maps || { echo "mimalloc is not loaded"; exit 1; }
+~~~
+
+~~~text docker build بالاسم الغلط
+#7 [3/5] RUN grep -q mimalloc /proc/self/maps || { echo "mimalloc is not loaded"; exit 1; }
+#7 0.219 mimalloc is not loaded
+ERROR: failed to build: failed to solve: … did not complete successfully: exit code: 1
+~~~
+
+مكانه **بعد** [[ENV]] مش قبله، عشان [[grep]] نفسه يتشغّل بالمتغير ويبقى هو العيّنة. وده بيحميك يوم ما Alpine الجديدة تغيّر الرقم.` },
+            { lvl: 'تحدي', t: R`**اكتب الأداة:** [[flat.py]] فيها دالة [[verdict(took1, took4, user4, sys4)]]: وقت عامل واحد، ووقت ٤ عمّال، ووقت المعالج معاهم (كله بالثواني). بترجّع [[scales]] أو [[waiting]] أو [[python code]] أو [[kernel]]. جرّبها على أرقام [[three.py]]، وعلى [[export.py]] قبل وبعد.`, done: R`خمس سطور، كل واحد بالحكم الصح.`, sol: R`~~~python flat.py
+"""flat.py : الوقت مقلّش مع ٤ عمّال. نبص فين؟"""
+
+
+def verdict(took1, took4, user4, sys4):
+    if took1 / took4 > 2:
+        return "scales"
+    if (user4 + sys4) / took4 < 0.25:
+        return "waiting"
+    return "kernel" if sys4 > user4 else "python code"
+
+
+if __name__ == "__main__":
+    for name, *numbers in (
+        ("python_loop", 0.316, 0.306, 0.300, 0.009),
+        ("one_door", 0.402, 0.435, 0.022, 0.022),
+        ("memory", 0.882, 0.721, 0.202, 0.779),
+        ("export musl", 0.473, 0.389, 0.23, 0.43),
+        ("export mimalloc", 0.154, 0.037, 0.14, 0.00),
+    ):
+        print(f"{name:16} {verdict(*numbers)}")
+~~~
+
+~~~text python flat.py
+python_loop      python code
+one_door         waiting
+memory           kernel
+export musl      kernel
+export mimalloc  scales
+~~~
+
+- **[[took1 / took4 > 2]]** الأول: لو ٤ عمّال أسرع من الضعف، مفيش مشكلة تتشخّص. من غير السطر ده أي برنامج سليم هياخد تهمة.
+- بعده «فيه حد شغال أصلًا؟»: مجموع [[user]] و [[sys]] أقل من ربع الوقت = مستنيين.
+- وبعده مين الأكبر.
+- الحدود دي (٢ وربع) اختياري أنا، مش قانون. الأداة بتقولك **تبص فين**، والإثبات لسه بتغيير حاجة واحدة وقياس تاني.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`], sh: R`bash`, timeout: 300, run: R`cat > faults.py <<'X'
+import os, resource, zlib
+page = os.urandom(200) * 90
+def faults(n):
+    a = resource.getrusage(resource.RUSAGE_SELF).ru_minflt
+    for _ in range(n): zlib.compress(page, 1)
+    return (resource.getrusage(resource.RUSAGE_SELF).ru_minflt - a) / n
+faults(20)
+print("new memory every time" if faults(400) > 10 else "memory is reused")
+X
+docker run -d --name ci-alloc -v "$PWD:/w" -w /w python:3-alpine sleep 280 > /dev/null
+echo "musl: $(docker exec ci-alloc python faults.py)"
+for i in 1 2 3; do docker exec ci-alloc apk add -q mimalloc && break; sleep 5; done
+lib=$(docker exec ci-alloc sh -c 'ls /usr/lib/libmimalloc.so.* | head -1')
+echo "mimalloc: $(docker exec -e LD_PRELOAD="$lib" ci-alloc python faults.py)"
+echo "missing library: $(docker exec -e LD_PRELOAD=/usr/lib/nope.so ci-alloc python -c 'print("silent")' 2>&1)"
+docker rm -f ci-alloc > /dev/null`, expect: [R`musl: new memory every time`, R`mimalloc: memory is reused`, R`missing library: silent`] },
+          ],
+        },
       ]
     }
 ]);

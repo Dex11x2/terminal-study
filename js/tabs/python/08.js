@@ -3742,7 +3742,458 @@ Bademeister    -
 
 فالتقسيم بيرتّب المراجعة (ابدأ باللي متقسمش)، ومبيلغيهاش.` }
           ]
-        }
+        },
+        {
+          cmd: "خطوط سودا في صورة مقصوصة الخلفية",
+          title: "التيشيرت المخطط طلع فيه شرايط سودا على الموقع الغامق: اعرف إنها شفافة مش سودا، وليه «شفافية ٢٥٥» بتطلّع رمادي، ورجّع الخطوط بـ Pillow و numpy",
+          learn: R`تشخّص صورة مقصوصة ([[PNG]] أو [[WebP]] شفافة) بلون فاقع وخريطة حروف بدل التخمين. وتعرف إن البكسل الشفاف ليه لون مستخبي ساعات بيضيع مع الحفظ. وتملا فتحة من جيرانها في الاتجاه الصح، وتقيس كل حل على صورة حقيقتها معروفة.`,
+          out: R`نص التيشيرت شفاف: ٤٢٠٠ بكسل ناقصين. «شفافية ٢٥٥» طلعت بعيدة ١٤٩ درجة عن اللون الحقيقي، ومتوسط الجيران ١٤١، والنسخ من نفس العمود ٧.`,
+          desc: R`صاحب متجر ركّب صور منتجات مقصوصة الخلفية، على موقع خلفيته كحلي غامق. كله تمام إلا تيشيرت أزرق بخطوط بيضا: الخطوط بيضا من فوق، و**سودا** من النص لتحت.
+
+~~~view 230 نفس الصورة على خلفية غامقة، والحلول اللي هنجرّبها
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><style>body{margin:0;padding:16px;background:#141418;color:#eee;font:14px system-ui;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}figure{margin:0;text-align:center}img{display:block;width:120px;height:150px;margin:0 auto 8px;image-rendering:pixelated}</style>
+<figure><img alt="على الموقع" src="data:image/webp;base64,UklGRmoAAABXRUJQVlA4TF4AAAAvO4ASEB8gECB0q/VhREBCOOCZ/+WNgITwf4pj8mL+A9A17cAokiRF8x4pJ2nUHUP3MThkhldE/ydAHrALGAfjAEBXwqLIGJ0XNuIS7ItriUw5Mso9YAOFq6iXuD8I"><figcaption>على الموقع</figcaption></figure>
+<figure><img alt="شفافية ٢٥٥ وخلاص" src="data:image/webp;base64,UklGRm4AAABXRUJQVlA4TGEAAAAvO4ASEB8gECB0q/VhREBCOOCZ/+WNgITwf4pj8mL+A9A17cA2kiQnZ38oH9JF92jYRViX3NtoDVZE/ydAHnAAlKY0AG4lLCqUxXlhIy7BvriWyJSXUe4BW9mMiCFi+EEAAA=="><figcaption>شفافية ٢٥٥ وخلاص</figcaption></figure>
+<figure><img alt="متوسط الجيران" src="data:image/webp;base64,UklGRqIAAABXRUJQVlA4TJUAAAAvO4ASEDdgJgAZYgvtc7LVUNC2DdPHrvxR7GBQ07YBE/5Uiq1nzzH/AcDjzyMmX6o0AVeRZLvKfe+BBCTgABwcC7MO7vr38HKOHxH9n4B0DoMFIYcccsjNLa5PS52yIUQDNWE0SoYWhN1iQjR3EQ0MY0HIU9AQ9RBr5pGYUJ5GSkn93qmzR9Ky/cRX/MVnGIFAIJ4gAAA="><figcaption>متوسط الجيران</figcaption></figure>
+<figure><img alt="من نفس العمود" src="data:image/webp;base64,UklGRnoAAABXRUJQVlA4TG4AAAAvO4ASED9AIGlj34d/gvMaZAIWk03/LF4XhBoYh/5/KUWw+Q+g2f0MiEsUcYFRJEmR+oeDkYCEkYAEJLSF8h8Be5+/iP5PgP5hhgaDwUzvJU/lTyU3kLRB0eLD+FS5R/sDEvrZ6mcW0E4SVxVPCg=="><figcaption>من نفس العمود</figcaption></figure>
+~~~
+
+أول تفسير بييجي: «الصورة اتحفظت غلط، نطلب من المصمم يعدّل لونها». بس فيه تفسير تاني، وعلاجه مختلف خالص: مفيش أسود أصلًا. فيه **فتحة**، وإحنا شايفين الموقع من وراها.`,
+          example: R`python make.py
+python -c "from PIL import Image; Image.open('cut.png').save('shirt.webp', quality=80)"
+python look.py shirt.webp
+python compare.py
+python fix.py shirt.webp shirt-v2.webp
+python cutcheck.py shirt.webp shirt-v2.webp`,
+          lines: [
+            R`بيرسم التيشيرت المخترع: [[photo.png]] (الصورة قبل القص، الحقيقة) و [[cut.png]] (بعد أداة القص).`,
+            R`بيحفظها [[WebP]] بجودة ٨٠، زي ما أي موقع بيعمل. ده الملف اللي عند العميل.`,
+            R`التشخيص: صورة على لون فاقع، وخريطة للشفافية بالحروف.`,
+            R`بيقيس تلات حلول على الحقيقة. ده في المعمل بس، لأن هناك عندنا الأصل.`,
+            R`الحل اللي كسب، واسم **ملف جديد** للناتج.`,
+            R`فحص سريع لكل الصور: مين فيها حتت مقصوصة شكلها غريب؟`,
+          ],
+          try: R`هات أي صورة مقصوصة عندك وشغّل عليها [[look.py]]. فيه نقط جوه المنتج؟ جرّبها على خلفية غامقة وفاتحة قبل ما ترفعها.`,
+          pre: ["python/resize_images.py", { to: "files/.webp و .avif و .gif و .ico", why: R`يعني إيه [[WebP]] وجودة وشفافية` }],
+          teach: R`## ٠. المعمل
+
+~~~bash
+python -m venv lab                 # بيئة لوحدها للمكتبتين
+lab/Scripts/activate               # ويندوز. على لينكس وماك: source lab/bin/activate
+python -m pip install pillow numpy
+~~~
+
+[[Pillow]] بيفتح الصور ويحفظها، و [[numpy]] بيخلّي الصورة جدول أرقام: الصفوف، والأعمدة، ولكل بكسل ٤ أرقام: أحمر، أخضر، أزرق، و **alpha** (الشفافية: ٢٥٥ = ظاهر كله، صفر = شفاف خالص).
+
+~~~python make.py
+"""make.py : تيشيرت مخترع بخطوط بيضا، وأداة قص خلفية «غلطت» فيه. بيعمل photo.png و cut.png"""
+import numpy as np
+from PIL import Image
+
+H, W = 300, 240
+photo = np.full((H, W, 3), 236, np.uint8)            # خلفية استوديو فاتحة
+shirt = np.zeros((H, W), bool)
+shirt[60:, 50:190] = True                            # الجسم، وواصل لآخر الصورة من تحت
+shirt[60:130, 25:215] = True                         # الكمام
+light = np.linspace(0.92, 1.0, H)[:, None]           # الإضاءة بتزيد لتحت
+stripes = np.zeros((H, W), bool)
+for x in range(74, 170, 24):
+    stripes[60:, x:x + 7] = True                     # خطوط بيضا رأسية
+stripes &= shirt
+
+shade = np.where(stripes, 238, 0)[..., None] + np.where(shirt & ~stripes, 1, 0)[..., None] * np.array([38, 92, 150])
+photo[shirt] = (shade * light[..., None])[shirt].astype(np.uint8)
+Image.fromarray(photo).save("photo.png")
+
+alpha = np.where(shirt, 255, 0).astype(np.uint8)
+hole = stripes.copy()
+hole[:150] = False                                   # الأداة شالت الخطوط من النص لتحت بس
+alpha[hole] = 0
+alpha[270:, :] = np.where(shirt[270:, :], np.where(hole[270:, :], 0, 255), 0)
+Image.fromarray(np.dstack([photo, alpha])).save("cut.png")
+print("photo.png", (W, H), "| cut.png transparent inside the shirt:", int(hole.sum()), "pixels")
+~~~
+
+المهم فيه: [[stripes]] مكان الخطوط البيضا، و [[hole]] الجزء منها اللي الأداة شالته: من الصف ١٥٠ لتحت. و [[alpha[hole] = 0]] بتخلّيه شفاف. **لاحظ:** الألوان في [[photo]] متلمستش، الشفافية بس. هنحتاج النقطة دي بعد شوية.
+
+---
+
+## ١. اسأل: أسود ولا فاضي؟
+
+~~~python look.py
+"""look.py : فين الشفاف؟ python look.py shirt.webp"""
+import sys
+import numpy as np
+from PIL import Image
+
+img = Image.open(sys.argv[1]).convert("RGBA")
+back = Image.new("RGBA", img.size, (255, 0, 255, 255))
+back.alpha_composite(img)
+back.save("magenta.png")
+
+alpha = np.array(img)[..., 3]
+print(img.size, "transparent pixels:", int((alpha == 0).sum()), "half:", int(((alpha > 0) & (alpha < 255)).sum()))
+for y in range(10, img.height, 40):
+    print(f"{y:3} " + "".join("#" if v > 127 else "." for v in alpha[y, ::4]))
+~~~
+
+- **[[alpha_composite]]** بيرسم الصورة فوق خلفية فوشيا. ليه فوشيا؟ لأن مفيش منتج بيبقى باللون ده، فأي حتة فوشيا جوه المنتج = شفافة أكيد. على خلفية سودا أو بيضا ممكن تتلخبط.
+- الخريطة: صف كل ٤٠، وعمود كل ٤ ([[::4]]). [[#]] ظاهر و [[.]] شفاف.
+
+~~~text python look.py shirt.webp
+(240, 300) transparent pixels: 39100 half: 0
+ 10 ............................................................
+ 50 ............................................................
+ 90 .......###############################################......
+130 .............###################################............
+170 .............######..####..####..####..#########............
+210 .............######..####..####..####..#########............
+250 .............######..####..####..####..#########............
+290 .............######..####..####..####..#########............
+~~~
+
+عند ١٣٠ التيشيرت سليم. عند ١٧٠ فيه ٤ فتحات رأسية، مكان الخطوط البيضا بالظبط. مفيش أسود. أداة القص شافت أبيض جنب خلفية فاتحة، وقالت «ده كمان خلفية».
+
+ليه مبانتش بدري؟ على صفحة بيضا الفتحة لونها أبيض، زي الخط. الغلطة كانت موجودة من الأول، والخلفية الغامقة كشفتها.
+
+---
+
+## ٢. الحل السهل اللي مبيشتغلش: «خلّي الشفافية ٢٥٥»
+
+منطقي: الأداة صفّرت الشفافية بس، يبقى الأبيض لسه تحت. رجّع ٢٥٥ ويظهر. جرّبته، والخطوط طلعت **رمادي غامق** (التانية في الصورة فوق). فين الأبيض؟
+
+~~~python save.py
+"""save.py : نفس البكسل الشفاف بعد كل طريقة حفظ"""
+import os
+import numpy as np
+from PIL import Image
+
+img = Image.open("cut.png")
+print("cut.png              ", np.array(img)[250, 76].tolist())
+for name, options in (("a.png", {}), ("b.webp", {"quality": 80}), ("c.webp", {"lossless": True}), ("d.webp", {"lossless": True, "exact": True})):
+    img.save(name, **options)
+    print(f"{name:7} {str(options):38}", np.array(Image.open(name).convert("RGBA"))[250, 76].tolist())
+    os.remove(name)
+~~~
+
+~~~text python save.py
+cut.png               [234, 234, 234, 0]
+a.png   {}                                     [234, 234, 234, 0]
+b.webp  {'quality': 80}                        [79, 81, 80, 0]
+c.webp  {'lossless': True}                     [0, 0, 0, 0]
+d.webp  {'lossless': True, 'exact': True}      [234, 234, 234, 0]
+~~~
+
+نفس البكسل الشفاف، ولونه المستخبي:
+
+- [[PNG]] سايبه أبيض مكسور (٢٣٤).
+- [[WebP]] العادي غيّره لرمادي (٨٠)، والـ [[lossless]] لأسود (٠). محدش بيشوف لون بكسل شفاف، فالبرنامج بيحط اللي يصغّر الملف. وده ينطبق على **[[lossless]]** كمان، رغم اسمه.
+- [[exact=True]] بيقوله: سيب الألوان المستخبية زي ما هي.
+
+يبقى لو معاك [[PNG]] الأصلي بعد القص: [[alpha = 255]] ممكن يكفي. معاك [[WebP]] بس: اللون راح، ولازم يتجاب من حتة تانية.
+
+> **قبل ما تكمّل: عندك الصورة قبل القص؟** اسأل عليها الأول. خد منها الألوان وخلاص، وده دايمًا أحسن من أي تخمين (التمرين التاني). اللي جاي لما الأصل ضايع.
+
+---
+
+## ٣. نملا الفتحة من جيرانها. بس أنهي جيران؟
+
+~~~python fix.py
+"""fix.py : بيرجّع الخطوط اللي اتقصّت. python fix.py shirt.webp shirt-v2.webp"""
+import sys
+import numpy as np
+from PIL import Image
+
+LEFT, TOP, RIGHT, BOTTOM = 70, 140, 175, 300          # منطقة الغلط، بالعين من magenta.png
+
+source, target = sys.argv[1:3]
+pixels = np.array(Image.open(source).convert("RGBA")).astype(float)
+rgb, alpha = pixels[..., :3], pixels[..., 3]
+hole = np.zeros(alpha.shape, bool)
+hole[TOP:BOTTOM, LEFT:RIGHT] = alpha[TOP:BOTTOM, LEFT:RIGHT] < 128
+
+
+def opaque_only():
+    """الحل السهل: شفافية 255 وخلاص"""
+    return rgb.copy()
+
+
+def average():
+    """متوسط الجيران المعروفين، من الحواف لجوه، لحد ما الفتحة تتملي"""
+    out, known = rgb.copy(), alpha > 127
+    while hole[~known].any():
+        total, count = np.zeros_like(out), np.zeros(alpha.shape)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            near = np.roll(known, (dy, dx), (0, 1))
+            total += np.roll(out, (dy, dx), (0, 1)) * near[..., None]
+            count += near
+        ready = hole & ~known & (count > 0)
+        out[ready] = total[ready] / count[ready][:, None]
+        known |= ready
+    return out
+
+
+def column():
+    """الخط رأسي: كل بكسل ياخد لون آخر بكسل سليم فوقه، مظبوط على إضاءة الصف بتاعه"""
+    out = rgb.copy()
+    body = (alpha > 127) & (rgb.mean(-1) < 160)                     # القماش الغامق، من غير الخطوط
+    light = np.array([rgb[y][body[y]].mean() if body[y].any() else np.nan for y in range(len(rgb))])
+    for x in np.flatnonzero(hole.any(0)):
+        for y in np.flatnonzero(hole[:, x]):
+            above = np.flatnonzero(~hole[:y, x] & (alpha[:y, x] > 127))
+            if above.size:
+                from_row = above[-1]
+                ratio = light[y] / light[from_row]
+                out[y, x] = rgb[from_row, x] * (1 if np.isnan(ratio) else ratio)      # صف كله فاضي ملوش إضاءة
+    return out.clip(0, 255)
+
+
+if __name__ == "__main__":
+    print("hole:", int(hole.sum()), "pixels, first missing row", int(np.flatnonzero(hole.any(1))[0]))
+    fixed = column()
+    done = alpha.copy()
+    done[hole] = 255
+    Image.fromarray(np.dstack([fixed, done]).round().astype(np.uint8)).save(target, quality=90, exact=True)
+    print("saved", target)
+~~~
+
+**[[hole]]**: البكسلات الشفافة **جوه مستطيل حددته بعيني** من [[magenta.png]]. من غير المستطيل كنا هنملا الخلفية كلها. (ليه مش أوتوماتيك؟ الجزء ٤.)
+
+**[[average]]**: الطريقة المشهورة. كل بكسل فاضي جنبه بكسل معروف بياخد متوسط جيرانه، ونعيد من الحافة لجوه. [[np.roll]] بيزحلق الصورة بكسل في اتجاه، فنقدر نشوف جار كل البكسلات مرة واحدة.
+
+**[[column]]**: كل بكسل ناقص بياخد لون **آخر بكسل سليم فوقه في نفس العمود**. والإضاءة بتزيد لتحت، فبنضرب في نسبة: إضاءة القماش في الصف ده ÷ إضاءته في الصف اللي خدنا منه. [[body]] هو القماش الأزرق بس (أغمق من ١٦٠)، عشان الخط الأبيض ميدخلش في حساب الإضاءة.
+
+في المعمل عندنا الحقيقة، فمش محتاجين نقول «شكلها حلو»:
+
+~~~python compare.py
+"""compare.py : المعمل بس. الصورة الأصلية عندنا، فنقدر نقيس كل طريقة بعدت قد إيه عن الحقيقة"""
+import sys
+sys.argv = ["fix.py", "shirt.webp", "none.webp"]
+import numpy as np
+from PIL import Image
+from fix import average, column, hole, opaque_only, alpha
+
+truth = np.array(Image.open("photo.png")).astype(float)
+for way in (opaque_only, average, column):
+    out = way()
+    far = np.abs(out - truth).mean(-1)[hole]
+    print(f"{way.__name__:12} average distance {far.mean():5.1f}  worst {far.max():5.1f}   pixel(78, 220) = {out[220, 78].round().astype(int).tolist()}")
+    full = np.where(hole, 255, alpha)
+    Image.fromarray(np.dstack([out, full]).round().astype(np.uint8)).save(f"way-{way.__name__}.png")
+print("truth" + " " * 53 + f"pixel(78, 220) = {truth[220, 78].astype(int).tolist()}")
+~~~
+
+~~~text python compare.py
+opaque_only  average distance 149.4  worst 157.7   pixel(78, 220) = [80, 80, 84]
+average      average distance 141.3  worst 148.0   pixel(78, 220) = [36, 90, 147]
+column       average distance   7.0  worst  19.4   pixel(78, 220) = [231, 237, 233]
+truth                                                     pixel(78, 220) = [232, 232, 232]
+~~~
+
+[[average distance]] = الفرق في الدرجات (من ٢٥٥) بين اللي طلع والحقيقة:
+
+| الطريقة | البعد | اللي حصل |
+|---|---|---|
+| شفافية ٢٥٥ | ١٤٩ | رمادي بدل أبيض |
+| متوسط الجيران | ١٤١ | الخطوط **اختفت**: بقت زرقا |
+| نفس العمود | ٧ | رجعت |
+
+متوسط الجيران غلط بثقة. الخط عرضه ٧ بكسل وطوله ١٥٠: أقرب جيران للي في النص هما القماش الأزرق من الجنبين، فالأزرق وصل في ٤ خطوات. الصورة شكلها نضيف، ولو معندكش الحقيقة ممكن متاخدش بالك إن التيشيرت بقى **منتج تاني**. اللي فرّق مش معادلة أذكى، ده سؤال: الرسمة ماشية في أنهي اتجاه؟ رأسي، يبقى ناخد من فوق.
+
+---
+
+## ٤. ليه المستطيل بالإيد؟
+
+فكرة أذكى: الخلفية واصلة لحواف الصورة، والفتحة اللي جوه المنتج مقفولة من كل ناحية. امشي في الشفاف من الحواف، واللي متوصلتلوش = فتحة.
+
+~~~python holes.py
+"""holes.py : يدوّر على «ثقوب مقفولة» لوحده. python holes.py shirt.webp [كام صف يتشال من تحت]"""
+import sys
+from collections import deque
+import numpy as np
+from PIL import Image
+
+alpha = np.array(Image.open(sys.argv[1]).convert("RGBA"))[..., 3]
+if len(sys.argv) > 2:
+    alpha[-int(sys.argv[2]):] = 255                   # كأن فيه أرضية تحت التيشيرت
+empty = alpha < 128
+high, wide = empty.shape
+
+outside = np.zeros_like(empty)
+line = deque((y, x) for y in range(high) for x in range(wide) if empty[y, x] and (y in (0, high - 1) or x in (0, wide - 1)))
+for y, x in line:
+    outside[y, x] = True
+while line:
+    y, x = line.popleft()
+    for b, a in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+        if 0 <= b < high and 0 <= a < wide and empty[b, a] and not outside[b, a]:
+            outside[b, a] = True
+            line.append((b, a))
+print("transparent:", int(empty.sum()), " reached from the edge:", int(outside.sum()), " closed holes:", int((empty & ~outside).sum()))
+~~~
+
+~~~text
+python holes.py shirt.webp       transparent: 39100  reached from the edge: 39100  closed holes: 0
+python holes.py shirt.webp 5     transparent: 38460  reached from the edge: 34400  closed holes: 4060
+~~~
+
+صفر. التيشيرت مقصوص عند آخر الصورة من تحت، فالفتحات **مفتوحة** على الحافة، والمشي دخلها من هناك. لما سدّينا آخر ٥ صفوف لقاهم. يعني الفكرة تنفع لمنتج كامل جوه الصورة، ومتنفعش للي ملمس الحافة. صورة واحدة؟ مستطيل بإيدك أسرع وأضمن. ٥٠٠ صورة؟ غيّر أداة القص نفسها.
+
+---
+
+## ٥. الحفظ والنشر
+
+- **[[exact=True]]** في الحفظ، عشان اللي ييجي بعدك ميخسرش الألوان زينا.
+- **اسم جديد** ([[shirt-v2.webp]]) وتعديل الرابط في الصفحة. لو كتبت على نفس الاسم، المتصفح والـ CDN ممكن يفضلوا يقدّموا القديمة، وتقعد تصلّح حاجة متصلّحة.
+- **شوفها على تلات خلفيات** قبل الرفع: أبيض، وغامق، وفاقع.
+
+ولباقي الصور:
+
+~~~python cutcheck.py
+"""cutcheck.py : صور مقصوصة فيها شك. python cutcheck.py *.webp"""
+import sys
+import numpy as np
+from PIL import Image
+
+bad = 0
+for name in sys.argv[1:]:
+    solid = np.array(Image.open(name).convert("RGBA"))[..., 3] > 127
+    rows = 0
+    for row in solid:
+        edges = np.flatnonzero(np.diff(np.concatenate(([0], row.astype(int), [0]))))
+        rows += len(edges) > 4                        # كل حتة متصلة ليها حدّين، فأكتر من حتتين = أكتر من ٤
+    share = rows / len(solid)
+    bad += share > 0.05
+    print(f"{'LOOK' if share > 0.05 else 'ok':4} {name}: {share:.0%} of rows are cut into 3 or more pieces")
+sys.exit(bool(bad))
+~~~
+
+~~~text python cutcheck.py shirt.webp shirt-v2.webp
+LOOK shirt.webp: 50% of rows are cut into 3 or more pieces
+ok   shirt-v2.webp: 0% of rows are cut into 3 or more pieces
+~~~
+
+الفكرة: الصف الطبيعي حتة أو اتنين. [[np.diff]] بيلاقي كل مرة اتنقلنا فيها من شفاف لظاهر أو العكس، وكل حتة ليها حدّين. ده **شك مش حكم**: كرسي برجول، أو تيشيرت كمامه بعيد عن جسمه، هيتقال عليه [[LOOK]] وهو سليم. وفتحة واحدة في النص مش هيمسكها. بيقولك تبص على مين الأول.`,
+          deep: {
+            why: R`كل متجر بيقص خلفيات بأداة آلية، وكلها بتغلط في نفس الحتة: لون المنتج قريب من لون الخلفية. أبيض على أبيض، وزجاج، وشعر. والغلطة مستخبية لحد ما لون الموقع يتغيّر.`,
+            how: R`الصورة الشفافة طبقتين: ألوان، وشفافية. العرض بيخلط: [[اللون × alpha + الخلفية × (1 - alpha)]]. مع [[alpha = 0]] لون الصورة بيتضرب في صفر، فمفيش فرق كان إيه، وده اللي بيخلّي [[WebP]] يغيّره براحته.`,
+            when: R`خطوط أو نقط بلون **الخلفية** جوه المنتج. أكيدة لو غيّرت لون الخلفية ولون الخطوط اتغيّر معاها: دي التجربة الأولى، ومن أدوات المتصفح في ٥ ثواني.`,
+            mistakes: R`- تصلّح اللون في برنامج رسم من غير ما تتأكد إنه لون.
+- تفتكر [[lossless]] يعني كل حاجة محفوظة.
+- تملا الفتحة وتحكم بعينك على خلفية بيضا.
+- تحفظ فوق الملف الوحيد اللي عندك.
+- تملا منتج بخطوط أو كتابة بمتوسط الجيران وتبيعه للناس بشكل مش شكله.`,
+          },
+          sol: R`اتجرّب على ويندوز 11، Python 3.14.3 و Pillow 12.1.1 و numpy 2.4.2. درجات لون البكسل الشفاف في [[WebP]] (٧٩ و ٠) بتعتمد على نسخة مكتبة الحفظ، فممكن تطلع أرقام تانية عندك. الثابت إنها **مش** الأصل من غير [[exact]].`,
+          ref: [
+            { t: "Pillow: WebP saving (lossless, quality, exact)", url: "https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html" },
+            { t: "Pillow: Image.alpha_composite", url: "https://pillow.readthedocs.io/en/stable/reference/Image.html" },
+            { t: "cwebp: -exact", url: "https://developers.google.com/speed/webp/docs/cwebp" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** تلات صور على موقع خلفيته خضرا، وفي كل واحدة بقعة غريبة. الأولى بقعتها خضرا، ولما غيّرت الخلفية لأحمر بقت حمرا. التانية سودا وفضلت سودا. التالتة رمادي على الأخضر، ومع الأحمر بقت رمادي مايل للأحمر. إيه حالة [[alpha]] في كل بقعة؟`, done: R`رقم أو مدى لكل واحدة، وتجربة تأكده.`, sol: R`- **الأولى: صفر.** فتحة كاملة، شايفين الخلفية زي ما هي.
+- **التانية: ٢٥٥.** لون حقيقي في الصورة. ده شغل برنامج رسم أو تصوير، مش قص.
+- **التالتة: في النص** (زي ١٢٠). اللون متخلط بالخلفية.
+
+التأكيد من [[look.py]]: السطر الأول بيقول [[transparent]] (صفر بالظبط) و [[half]] (اللي في النص). في صورتنا [[transparent pixels: 39100 half: 0]]، يعني مفيش حافة ناعمة خالص.
+
+الغلطة الشائعة: تملا بشرط [[alpha == 0]] بس، فتسيب حلقة نص شفافة حوالين الفتحة. عشان كده [[fix.py]] شرطه [[< 128]].` },
+            { lvl: 'تطبيق', t: R`**ابني:** العميل لقى الصورة قبل القص ([[photo.png]]). اكتب [[original.py]]: الشفافية من المقصوصة، والألوان الناقصة من الأصل. وارفض لو المقاس مختلف.`, done: R`البكسل [[(78, 220)]] طلع [[232, 232, 232]]، نفس الحقيقة بالظبط.`, sol: R`~~~python original.py
+"""original.py : الأصل موجود؟ خد منه الألوان، والشفافية من المقصوصة"""
+import numpy as np
+from PIL import Image
+
+cut = np.array(Image.open("shirt.webp").convert("RGBA"))
+photo = np.array(Image.open("photo.png").convert("RGB"))
+assert photo.shape[:2] == cut.shape[:2], "الصورتين مش نفس المقاس"
+
+hole = np.zeros(cut.shape[:2], bool)
+hole[140:300, 70:175] = cut[140:300, 70:175, 3] < 128
+cut[hole, :3] = photo[hole]
+cut[hole, 3] = 255
+Image.fromarray(cut).save("shirt-v2.webp", quality=90, exact=True)
+print("pixels from the original:", int(hole.sum()), "| (78, 220) =", cut[220, 78].tolist())
+~~~
+
+~~~text الناتج
+pixels from the original: 4200 | (78, 220) = [232, 232, 232, 255]
+~~~
+
+- مفيش تخمين: البعد عن الحقيقة صفر، بدل ٧ في أحسن حل من غير الأصل.
+- [[cut[hole, :3] = photo[hole]]]: [[hole]] جدول صح وغلط بمقاس الصورة، فبيختار نفس الأماكن من الاتنين.
+- الـ [[assert]] مهم: لو المصمم صغّر المقصوصة، الألوان هتتاخد من مكان غلط **من غير error** لو المقاس أكبر. متساوي في المقاس بس متحرّك كام بكسل؟ ده الـ [[assert]] مش هيمسكه، فبص بعينك في الآخر.` },
+            { lvl: 'تطبيق', t: R`**اعمل أداة المراجعة:** [[three-backs.py]] بتطلّع صورة واحدة فيها المنتج على أبيض، وغامق ([[#141418]])، وفوشيا، جنب بعض.`, done: R`[[backs.png]] مقاسها [[(720, 300)]]، والفتحة في [[shirt.webp]] مش باينة على الأبيض وباينة في الاتنين التانيين.`, sol: R`~~~python three-backs.py
+"""three-backs.py : الصورة على أبيض وأسود وفاقع، جنب بعض. python three-backs.py shirt-v2.webp"""
+import sys
+from PIL import Image
+
+img = Image.open(sys.argv[1]).convert("RGBA")
+sheet = Image.new("RGB", (img.width * 3, img.height))
+for i, colour in enumerate(("white", "#141418", "magenta")):
+    cell = Image.new("RGBA", img.size, colour)
+    cell.alpha_composite(img)
+    sheet.paste(cell.convert("RGB"), (i * img.width, 0))
+sheet.save("backs.png")
+print("backs.png", sheet.size)
+~~~
+
+~~~text python three-backs.py shirt.webp
+backs.png (720, 300)
+~~~
+
+- [[Image.new("RGBA", size, colour)]] بياخد اسم لون أو كود زي CSS.
+- لازم [[cell.convert("RGB")]] قبل [[paste]]، لأن الورقة نفسها من غير شفافية.
+- الأبيض موجود **عشان** يخبّي: لو الصورة سليمة على الأبيض ومكسورة على الغامق، عرفت ليه محدش اشتكى قبل كده.` },
+            { lvl: 'تحدي', t: R`**اكسر الحل:** [[column()]] بيفترض إن الخط رأسي، وإن فوق الفتحة فيه بكسل سليم. اعمل في [[make.py]] نسخة خطوطها **أفقية** (الأداة شالت خطوط كاملة بالعرض)، وشغّل [[compare.py]] عليها. إيه اللي هيحصل للتلات طرق؟ وتعمل إيه؟`, done: R`أرقام الحالة الجديدة، وجملة بتقول إمتى مفيش حل من الصورة لوحدها.`, sol: R`~~~python make-across.py
+"""make-across.py : نفس التيشيرت بخطوط بالعرض، وتلاتة منهم اتشالوا كاملين"""
+import numpy as np
+from PIL import Image
+
+H, W = 300, 240
+photo = np.full((H, W, 3), 236, np.uint8)
+photo[60:, 50:190] = (38, 92, 150)
+alpha = np.zeros((H, W), np.uint8)
+alpha[60:, 50:190] = 255
+for y in range(90, 290, 40):
+    photo[y:y + 7, 50:190] = 238
+    if y >= 170:
+        alpha[y:y + 7, 50:190] = 0
+Image.fromarray(photo).save("photo.png")
+Image.fromarray(np.dstack([photo, alpha])).save("shirt.webp", quality=80)
+~~~
+
+~~~bash
+mkdir across && cp fix.py compare.py make-across.py across/ && cd across
+python make-across.py && python compare.py
+~~~
+
+~~~text الناتج
+opaque_only  average distance 153.1  worst 156.3   pixel(78, 220) = [38, 93, 149]
+average      average distance 145.8  worst 148.0   pixel(78, 220) = [38, 93, 149]
+column       average distance 147.2  worst 148.0   pixel(78, 220) = [38, 93, 149]
+truth                                                     pixel(78, 220) = [38, 92, 150]
+~~~
+
+كله فشل، و [[column]] كمان: فوق الفتحة قماش أزرق، فنسخ أزرق. (وأول نسخة كتبتها طلّعت [[nan]]: صف كله فاضي مفيهوش قماش نقيس إضاءته، والقسمة على حاجة مش موجودة. السطر بتاع [[np.isnan]] في [[fix.py]] من هنا.) ولو قلبناها وخدنا من الجنب؟ الخط راح **بالعرض كله**، فمفيش منه ولا بكسل سليم في نفس الصف. المعلومة مش موجودة في الصورة.
+
+فوق فيه خطين سليمين. ممكن تنسخهم مكان الناقصين، بس ده بقى **رسم** مش ترجيع: انت اللي بتقرر الخط كان فين ولونه إيه. الصح هنا الأصل أو صورة جديدة. وده مكسب القياس: من غير [[photo.png]] كنت هتشوف تيشيرت أزرق نضيف وتقول «اتصلّحت».` },
+          ],
+          ci: [
+            { os: [R`ubuntu`], sh: R`bash`, timeout: 300, run: R`python3 -m venv v && v/bin/pip install -q pillow numpy
+cat > t.py <<'X'
+import numpy as np
+from PIL import Image
+pixels = np.zeros((40, 40, 4), np.uint8); pixels[..., :3] = 234; pixels[:20, :, 3] = 255
+img = Image.fromarray(pixels)
+for name, options in (("a.png", {}), ("b.webp", {"lossless": True}), ("c.webp", {"lossless": True, "exact": True})):
+    img.save(name, **options)
+    print(name, "kept" if np.array(Image.open(name).convert("RGBA"))[30, 30, 0] == 234 else "colour lost")
+back = Image.new("RGBA", img.size, (255, 0, 255, 255)); back.alpha_composite(img)
+print("hole shows", back.getpixel((30, 30))[:3], "solid shows", back.getpixel((30, 5))[:3])
+X
+v/bin/python t.py`, expect: [R`a.png kept`, R`b.webp colour lost`, R`c.webp kept`, R`hole shows (255, 0, 255) solid shows (234, 234, 234)`] },
+          ],
+        },
       ]
     }
 ]);
