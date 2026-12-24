@@ -1082,23 +1082,17 @@ EOF
 
 ### ليه التنصيص مهم؟
 
-~~~bash
-cat <<EOF
+~~~text اتشغّل فعلًا (ubuntu:24.04 كـ root)
+$ cat <<EOF
 الافتراضي: $HOME
 EOF
-~~~
-
-~~~text الناتج
 الافتراضي: /root
 ~~~
 
-~~~bash
-cat <<'EOF'
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ cat <<'EOF'
 الافتراضي: $HOME
 EOF
-~~~
-
-~~~text الناتج
 الافتراضي: $HOME
 ~~~
 
@@ -1126,12 +1120,9 @@ usage
 
 وبعدين:
 
-~~~bash
-chmod +x perm.sh
-./perm.sh
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، perm.sh لحد هنا)
+$ chmod +x perm.sh
+$ ./perm.sh
 perm.sh — افحص صلاحيات مشروع
 
   perm.sh [-d DIR] [--fix] [-h]
@@ -1525,11 +1516,18 @@ done
 
 لو حد كتب [[./perm.sh -d]] من غير قيمة، [[$2]] مش موجودة. ومع [[set -u]] في أول السكربت:
 
-~~~text
-./perm.sh: line 25: $2: unbound variable
+~~~text اتشغّل فعلًا (perm-bad.sh نفس السكربت بـ "$2" بدل "$__{2:-}")
+$ ./perm-bad.sh -d; echo "exit=$?"
+./perm-bad.sh: line 24: $2: unbound variable
+exit=1
 ~~~
 
-رسالة وحشة ومش بتقول المشكلة. [[$__{2:-}]] بتدّي نص فاضي فالسطر ده مبيقعش. بس خلي بالك: بعده على طول [[shift 2]]، ومفيش غير argument واحد، فـ [[shift 2]] بيفشل، و [[set -e]] بيقفل السكربت **ساكت** بكود 1 (اتجرّب: [[./perm.sh -d]] ثم [[echo $?]] بيطبع [[1]] ومفيش ولا كلمة). الفحص اللي تحت عمره ما بيوصله. لو عايز رسالة واضحة: [[$__{2:?محتاج قيمة بعد -d}]] (آخر صف في الجدول تحت)، أو افحص [[$#]] قبل الـ [[shift]].
+رسالة وحشة ومش بتقول المشكلة. [[$__{2:-}]] بتدّي نص فاضي فالسطر ده مبيقعش. بس خلي بالك: بعده على طول [[shift 2]]، ومفيش غير argument واحد، فـ [[shift 2]] بيفشل، و [[set -e]] بيقفل السكربت **ساكت** بكود 1 (الناتج تحت: ولا كلمة، والكود 1). الفحص اللي تحت عمره ما بيوصله. لو عايز رسالة واضحة: [[$__{2:?محتاج قيمة بعد -d}]] (آخر صف في الجدول تحت)، أو افحص [[$#]] قبل الـ [[shift]].
+
+~~~text اتشغّل فعلًا (perm.sh بـ "$__{2:-}")
+$ ./perm.sh -d; echo "exit=$?"
+exit=1
+~~~
 
 | الشكل | لو [[$2]] مش موجودة |
 |---|---|
@@ -1562,27 +1560,25 @@ done
 
 ## ٣. نجرّب الأربعة
 
-~~~bash
-./perm.sh
-./perm.sh --fix
-./perm.sh -d /tmp --fix
-./perm.sh --nope
-~~~
-
-~~~text الناتج (مع echo تشخيصي بعد الحلقة)
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، ومعاه echo تشخيصي بعد الحلقة)
+$ ./perm.sh
 DIR=. FIX=0
+$ ./perm.sh --fix
 DIR=. FIX=1
+$ ./perm.sh -d /tmp --fix
 DIR=/tmp FIX=1
+$ ./perm.sh --nope
 خيار مش معروف: --nope
 perm.sh — افحص صلاحيات مشروع
-...
-~~~
 
-~~~bash
-echo $?
-~~~
+  perm.sh [-d DIR] [--fix] [-h]
 
-~~~text الناتج
+  -d DIR   الفولدر اللي هيتفحص (الافتراضي: الفولدر الحالي)
+  --fix    صلّح فعلًا. من غيرها بيعرض بس.
+  -h       المساعدة دي
+
+  كود الخروج: 0 نضيف، 1 فيه مشاكل، 2 خطأ في الاستخدام
+$ echo $?
 2
 ~~~
 
@@ -1594,16 +1590,11 @@ echo $?
 [ -d "$DIR" ] || { echo "الفولدر مش موجود: $DIR" >&2; exit 2; }
 ~~~
 
-~~~bash
-./perm.sh -d /nope
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، perm.sh لحد هنا ومعاه echo تشخيصي بعد الحلقة)
+$ ./perm.sh -d /nope; echo "exit=$?"
+DIR=/nope FIX=0
 الفولدر مش موجود: /nope
-~~~
-
-~~~text كود الخروج
-2
+exit=2
 ~~~
 
 ### نفك السطر
@@ -1905,19 +1896,17 @@ mapfile -d '' -t ww < <(find ... -print0)
 
 ## ١. الملفات اللي هنجرّب عليها
 
-~~~bash
-: > a; chmod 644 a
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU findutils 4.9.0، bash 5.2.21)
+$ : > a; chmod 644 a
 : > b; chmod 666 b
 : > c; chmod 600 c
 : > e; chmod 777 e
-ls -l
-~~~
-
-~~~text الناتج
--rw-r--r-- a
--rw-rw-rw- b
--rw------- c
--rwxrwxrwx e
+$ ls -l
+total 0
+-rw-r--r-- 1 root root 0 Dec 24 02:39 a
+-rw-rw-rw- 1 root root 0 Dec 24 02:39 b
+-rw------- 1 root root 0 Dec 24 02:39 c
+-rwxrwxrwx 1 root root 0 Dec 24 02:39 e
 ~~~
 
 > [[: > a]] بتعمل ملف فاضي. الـ [[:]] أمر مبيعملش حاجة وبينجح، و [[>]] بتعمل الملف.
@@ -1926,11 +1915,8 @@ ls -l
 
 ## ٢. [[-perm 644]]: بالظبط
 
-~~~bash
-find . -maxdepth 1 -type f -perm 644
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU findutils 4.9.0، bash 5.2.21)
+$ find . -maxdepth 1 -type f -perm 644
 ./a
 ~~~
 
@@ -1942,11 +1928,8 @@ find . -maxdepth 1 -type f -perm 644
 
 ## ٣. [[-perm -o+w]]: على الأقل
 
-~~~bash
-find . -maxdepth 1 -type f -perm -o+w
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU findutils 4.9.0، bash 5.2.21)
+$ find . -maxdepth 1 -type f -perm -o+w
 ./b
 ./e
 ~~~
@@ -1966,11 +1949,8 @@ find . -maxdepth 1 -type f -perm -o+w
 
 ## ٤. [[! -perm 600]]: النفي
 
-~~~bash
-find . -maxdepth 1 -type f ! -perm 600
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU findutils 4.9.0، bash 5.2.21)
+$ find . -maxdepth 1 -type f ! -perm 600
 ./b
 ./a
 ./e
@@ -1984,11 +1964,8 @@ find . -maxdepth 1 -type f ! -perm 600
 
 ## ٥. [[-perm /o+w]]: أي واحدة
 
-~~~bash
-find . -maxdepth 1 -type f -perm /o+w
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU findutils 4.9.0، bash 5.2.21)
+$ find . -maxdepth 1 -type f -perm /o+w
 ./b
 ./e
 ~~~
@@ -2049,7 +2026,21 @@ find "$DIR" -type f \( -name '.env' -o -name '*.pem' -o -name 'id_rsa' \) ! -per
 find . -type f -name '.env' -o -name '*.pem' ! -perm 600
 ~~~
 
-ده معناه: (ملف واسمه .env) **أو** (اسمه *.pem ومش 600). **نتيجة مختلفة تمامًا**، ومفيش رسالة تنبهك.
+ده معناه: (ملف واسمه .env) **أو** (اسمه *.pem ومش 600). **نتيجة مختلفة تمامًا**، ومفيش رسالة تنبهك:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU findutils 4.9.0)
+$ stat -c "%a %n" .env key.pem old.pem
+600 .env
+644 key.pem
+600 old.pem
+$ find . -type f \( -name '.env' -o -name '*.pem' \) ! -perm 600
+./key.pem
+$ find . -type f -name '.env' -o -name '*.pem' ! -perm 600
+./.env
+./key.pem
+~~~
+
+[[.env]] صلاحياته 600 وطلع برضه، لأن نصه الأول ملوش علاقة بـ [[! -perm 600]].
 
 ### [[! -path '*/.git/*']]
 
@@ -2071,26 +2062,23 @@ mapfile -t ww < <(find ...)
 
 ### ليه مش pipe؟
 
-~~~bash
-find . -type f | mapfile -t ww
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU findutils 4.9.0، bash 5.2.21)
+$ find . -type f | mapfile -t ww
 echo "$__{#ww[@]}"
-~~~
-
-~~~text الناتج
 0
+$ mapfile -t ww < <(find . -type f)
+echo "$__{#ww[@]}"
+4
 ~~~
 
 **صفر.** الـ pipe بيشغّل الطرف اليمين في **شيل فرعي**، فالمصفوفة اتملت هناك وماتت مع الشيل الفرعي.
 
 ونفس الفخ في:
 
-~~~bash
-n=0
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU findutils 4.9.0، bash 5.2.21)
+$ n=0
 find . -type f | while read -r f; do n=$((n+1)); done
 echo "$n"
-~~~
-
-~~~text الناتج
 0
 ~~~
 
@@ -2515,16 +2503,18 @@ fi
 
 **لو طبعنا العنوان قبل الحلقة**، مشروع نضيف هيطلّع:
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، perm-early.sh نفس السكربت والعنوان قبل الحلقة، على فولدر نضيف)
+$ ./perm-early.sh -d /tmp/clean
 ملفات الكل يقدر يكتب فيها (المفروض 644):
 أسرار مكشوفة (المفروض 600):
 سكربتات مش قابلة للتنفيذ (المفروض 755):
-نضيف: مفيش مشاكل
+نضيف: مفيش مشاكل في /tmp/clean
 ~~~
 
 تلات عناوين فاضية. مع [[found]]:
 
-~~~text
+~~~text اتشغّل فعلًا (perm.sh الكامل على نفس الفولدر)
+$ ./perm.sh -d /tmp/clean
 نضيف: مفيش مشاكل في /tmp/clean
 ~~~
 
@@ -2558,12 +2548,9 @@ printf '\n'
 
 ## ٣. التشغيل الأول: عرض بس
 
-~~~bash
-./perm.sh -d /tmp/proj
+~~~text اتشغّل فعلًا (ubuntu:24.04، perm.sh كامل، نفس الكونتينر بالترتيب)
+$ ./perm.sh -d /tmp/proj
 echo "exit=$?"
-~~~
-
-~~~text الناتج
 ملفات الكل يقدر يكتب فيها (المفروض 644):
   666  /tmp/proj/src/app.js
 أسرار مكشوفة (المفروض 600):
@@ -2580,12 +2567,9 @@ exit=1
 
 ## ٤. التشغيل التاني: [[--fix]]
 
-~~~bash
-./perm.sh -d /tmp/proj --fix
+~~~text اتشغّل فعلًا (ubuntu:24.04، perm.sh كامل، نفس الكونتينر بالترتيب)
+$ ./perm.sh -d /tmp/proj --fix
 echo "exit=$?"
-~~~
-
-~~~text الناتج
 ملفات الكل يقدر يكتب فيها (المفروض 644):
   666  /tmp/proj/src/app.js  -> 644
 أسرار مكشوفة (المفروض 600):
@@ -2604,21 +2588,15 @@ exit=0
 
 ## ٥. التشغيل التالت: نتأكد
 
-~~~bash
-./perm.sh -d /tmp/proj
+~~~text اتشغّل فعلًا (ubuntu:24.04، perm.sh كامل، نفس الكونتينر بالترتيب)
+$ ./perm.sh -d /tmp/proj
 echo "exit=$?"
-~~~
-
-~~~text الناتج
 نضيف: مفيش مشاكل في /tmp/proj
 exit=0
 ~~~
 
-~~~bash
-stat -c "%A %a %n" /tmp/proj/.env /tmp/proj/build.sh /tmp/proj/src/app.js
-~~~
-
-~~~text اتشغّل فعلًا
+~~~text اتشغّل فعلًا (ubuntu:24.04، perm.sh كامل، نفس الكونتينر بالترتيب)
+$ stat -c "%A %a %n" /tmp/proj/.env /tmp/proj/build.sh /tmp/proj/src/app.js
 -rw------- 600 /tmp/proj/.env
 -rwxr-xr-x 755 /tmp/proj/build.sh
 -rw-r--r-- 644 /tmp/proj/src/app.js
@@ -2963,11 +2941,8 @@ trap 'rm -f "$TMP"' EXIT
 
 ### من غيره
 
-~~~bash
-bash -c 'false; echo "كمّل برغم الفشل"'
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ bash -c 'false; echo "كمّل برغم الفشل"'
 كمّل برغم الفشل
 ~~~
 
@@ -2975,12 +2950,9 @@ bash -c 'false; echo "كمّل برغم الفشل"'
 
 ### بيه
 
-~~~bash
-bash -c 'set -e; false; echo "مش هيتطبع"'
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ bash -c 'set -e; false; echo "مش هيتطبع"'
 echo $?
-~~~
-
-~~~text الناتج
 1
 ~~~
 
@@ -3003,11 +2975,8 @@ rm -rf *
 
 ### من غيره
 
-~~~bash
-bash -c 'echo "[$NOPE]"'
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ bash -c 'echo "[$NOPE]"'
 []
 ~~~
 
@@ -3015,12 +2984,9 @@ bash -c 'echo "[$NOPE]"'
 
 ### بيه
 
-~~~bash
-bash -c 'set -u; echo "[$NOPE]"'
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ bash -c 'set -u; echo "[$NOPE]"'
 echo $?
-~~~
-
-~~~text الناتج
 bash: line 1: NOPE: unbound variable
 127
 ~~~
@@ -3061,11 +3027,8 @@ echo "$__{NOPE:?لازم تحدد ده}"
 
 ### من غيره
 
-~~~bash
-bash -c 'false | true; echo $?'
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ bash -c 'false | true; echo $?'
 0
 ~~~
 
@@ -3075,11 +3038,8 @@ bash -c 'false | true; echo $?'
 
 ### بيه
 
-~~~bash
-bash -c 'set -o pipefail; false | true; echo $?'
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ bash -c 'set -o pipefail; false | true; echo $?'
 1
 ~~~
 
@@ -3095,11 +3055,8 @@ curl -fsS https://example.com/data.json | jq '.items'
 
 ## ٤. الاستثناء اللي بيلخبط
 
-~~~bash
-bash -c 'set -e; false || true; echo "اتطبع"'
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ bash -c 'set -e; false || true; echo "اتطبع"'
 اتطبع
 ~~~
 
@@ -3129,13 +3086,10 @@ rm /tmp/maybe-exists || true
 
 ## ٥. الحالة اللي [[-e]] مبتمسكهاش
 
-~~~bash
-set -e
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ bash -c 'set -e
 f() { false; echo "اتطبع"; }
-if f; then echo "ok"; fi
-~~~
-
-~~~text الناتج
+if f; then echo "ok"; fi'
 اتطبع
 ok
 ~~~

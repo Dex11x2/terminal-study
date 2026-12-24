@@ -2825,29 +2825,29 @@
   "on": "docker ubuntu:24.04 (bl-sd4, ali, coreutils 9.4, strace) + alpine 3.25 busybox ln under strace; teach outputs rerun from single runs"
  },
  "bash|مشروع — find بشروط الصلاحيات": {
-  "hash": "9faccf618806",
+  "hash": "cdbf3b2d9d0e",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
+  "on": "docker run --rm ubuntu:24.04 (bash 5.2.21, findutils 4.9.0); every teach output fence rerun from one run; fake short ls -l replaced with real output"
  },
  "bash|مشروع — set -euo pipefail": {
-  "hash": "56746057237d",
+  "hash": "13a1d8d1fe46",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
+  "on": "docker run --rm ubuntu:24.04 (bash 5.2.21, findutils 4.9.0); every teach output fence rerun from one run; fake short ls -l replaced with real output"
  },
  "bash|مشروع — التقرير والإصلاح": {
-  "hash": "5ec6d019f75a",
+  "hash": "2b8b6d31d546",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
+  "on": "docker run --rm ubuntu:24.04 (bash 5.2.21, findutils 4.9.0); every teach output fence rerun from one run; fake short ls -l replaced with real output"
  },
  "bash|مشروع — الواجهة و --help": {
-  "hash": "7caf1c270e92",
+  "hash": "ca5e51ddf12a",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
+  "on": "docker run --rm ubuntu:24.04 (bash 5.2.21, findutils 4.9.0); every teach output fence rerun from one run; fake short ls -l replaced with real output"
  },
  "bash|مشروع — حلّل الـ arguments بإيدك": {
-  "hash": "faa3e3663375",
+  "hash": "8ff4669e6bda",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
+  "on": "docker run --rm ubuntu:24.04 (bash 5.2.21, findutils 4.9.0); every teach output fence rerun from one run; fake short ls -l replaced with real output"
  },
  "bash|نزّل مقطع وحلّله من الترمنال: yt-dlp في فولدر لوحده و ffprobe و tile": {
   "hash": "7ae768220169",
