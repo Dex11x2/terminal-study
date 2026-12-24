@@ -2085,9 +2085,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-net): g14 flags lab"
  },
  "bash|date +%F": {
-  "hash": "975dca9ac7fb",
+  "hash": "801de8660c63",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (bash 5.2.21, bob, UTC)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g22 date lab"
  },
  "bash|declare -A": {
   "hash": "294dcf0c2f06",
