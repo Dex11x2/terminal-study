@@ -6482,6 +6482,489 @@ elementFromPoint في الركن  →  مش الزرار
           ]
         },
         {
+          cmd: "حافة غامقة حوالين صورة شفافة",
+          title: R`صغّرت اللوجو فطلعله إطار رمادي: ألفا المضروبة، ومعادلات multiply و screen و add من جوه`,
+          pre: ["css/mix-blend-mode و clip-path", "css/background-color و background-image"],
+          learn: R`تعرف البكسل الشفاف لونه إيه وليه ده بيفرق، وتصغّر صورة من غير حافة، وتكتب [[multiply]] و [[screen]] بإيدك وتقارنهم بالمتصفح.`,
+          out: R`نفس الدايرة متصغّرة مرتين: بالمتوسط العادي ٣٢ بكسل من ٤٨ على الحافة لونهم غمق، وبألفا مضروبة صفر. ومعادلاتك فرقها عن Chrome درجتين من ٢٥٥ بالكتير.`,
+          desc: R`لوجو فيروزي نضيف، خلفيته شفافة بجد. صغّرته بكود بسيط (متوسط كل كام بكسل)، وطلع حواليه خط رمادي على الأبيض. الأصل مفيهوش ولا بكسل رمادي.
+
+واللون ده جه من مكان محدش بيبص عليه: البكسل الشفاف **ليه لون**، وغالبًا أسود. والدرس ده عن الفكرة اللي بتصلّحها ([[premultiplied alpha]] = ألفا مضروبة)، وهي نفسها اللي ماشية تحت [[mix-blend-mode]].`,
+          example: R`const alpha = (a[3] + b[3]) / 2;
+const color = (a[0] * a[3] + b[0] * b[3]) / 2;
+const red = Math.round(color / alpha);`,
+          try: R`في [[halo.html]] تحت غيّر [[<figure>]] لخلفية كحلي ([[background: #0f172a; color: #fff]]). أنهي واحدة من الاتنين لسه باينة غلط؟ وليه العيب أصعب يتشاف هنا؟`,
+          deep: {
+            why: R`أي حاجة بتخلط بكسلين (تصغير، لف، blur، تدرّج، زوم) بتخلط ألوانهم. ولو واحد منهم شفاف، لونه **مالوش رأي** المفروض، لأن محدش شايفه.`,
+            how: R`بتضرب كل قناة لون في الألفا **قبل** الخلط. البكسل الشفاف بيبقى صفر في صفر، فمبيضيفش أي لون. وبعد الخلط تقسم على الألفا الجديدة لو عايز ترجع للشكل العادي.
+
+وكل متصفح ومكتبة رسم شغالة كده من جوه، لأن المعادلات بتبقى أقصر: «الطبقة فوق اللي تحتها» = [[s + d × (1 − ألفا s)]].`,
+            when: R`لما تكتب كود بيلمس بكسلات بنفسك: تصغير صور، فلتر على canvas، تصدير تصميم. ولو بتستعمل مكتبة، اسألها هي بتعمل إيه قبل ما تصلّح.`,
+            mistakes: R`تصغّر كل قناة لوحدها. تحط خلفية بيضا ورا اللوجو عشان الإطار يستخبى: هيظهر في الوضع الغامق. تعمل [[multiply]] في المعاينة وتنساها في التصدير. وتختبر الخلط على خلفية مليانة بس: نص المعادلة مش هيتجرّب.`
+          },
+          teach: R`## المشكلة
+
+~~~live 210 210 halo.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حافة اللوجو</title>
+<style>
+  body { margin: 0; padding: 12px; font: 15px system-ui; }
+  .row { display: flex; gap: 12px; }
+  figure { margin: 0; padding: 10px; border-radius: 12px; text-align: center; background: #fff; border: 1px solid #d1d5db; }
+  canvas { width: 128px; height: 128px; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<div class="row">
+  <figure><canvas id="straight" width="16" height="16"></canvas><figcaption>متوسط عادي</figcaption></figure>
+  <figure><canvas id="premul" width="16" height="16"></canvas><figcaption>ألفا مضروبة</figcaption></figure>
+</div>
+<script>
+const BIG = 128, SMALL = 16, STEP = BIG / SMALL;
+const big = new Uint8ClampedArray(BIG * BIG * 4);           // كله [0,0,0,0]: أسود شفاف
+for (let y = 0; y < BIG; y++) for (let x = 0; x < BIG; x++) {
+  if ((x - 63.5) ** 2 + (y - 63.5) ** 2 < 56 ** 2) big.set([13, 148, 136, 255], (y * BIG + x) * 4);
+}
+function shrink(weighted) {
+  const out = new ImageData(SMALL, SMALL);
+  for (let y = 0; y < SMALL; y++) for (let x = 0; x < SMALL; x++) {
+    const sum = [0, 0, 0], total = STEP * STEP;
+    let alpha = 0;
+    for (let j = 0; j < STEP; j++) for (let i = 0; i < STEP; i++) {
+      const p = ((y * STEP + j) * BIG + x * STEP + i) * 4, a = big[p + 3];
+      for (let k = 0; k < 3; k++) sum[k] += big[p + k] * (weighted ? a : 1);
+      alpha += a;
+    }
+    const by = weighted ? alpha || 1 : total;
+    out.data.set([sum[0] / by, sum[1] / by, sum[2] / by, alpha / total], (y * SMALL + x) * 4);
+  }
+  return out;
+}
+straight.getContext("2d").putImageData(shrink(false), 0, 0);
+premul.getContext("2d").putImageData(shrink(true), 0, 0);
+</script>
+</body>
+</html>
+~~~
+
+الصورتين من نفس الدايرة 128×128، متصغّرين لـ 16×16 ومتكبّرين قدامك عشان تشوف البكسلات. اللي عليها «متوسط عادي» حوافها رمادي.
+
+اتعدّوا من جوه الصفحة: كل واحدة فيها ٤٨ بكسل نص شفاف على الحافة. في الأولى **٣٢** منهم لونهم أغمق بوضوح من الفيروزي، وفي التانية **صفر**.
+
+---
+
+## البكسل الشفاف ليه لون
+
+البكسل أربع أرقام: أحمر وأخضر وأزرق و**ألفا** (قد إيه ظاهر، من 0 لـ 255). و [[[0, 0, 0, 0]]] معناها: أسود، ومش ظاهر خالص.
+
+خد صف فيه تلات بكسلات فيروزي وتلاتة شفافين، وصغّره للنص:
+
+~~~js shrink.mjs
+// نصغّر صف بكسلات للنص: كل بكسلين يبقوا واحد. البكسل [أحمر، أخضر، أزرق، ألفا] من 0 لـ 255
+export function halfStraight(row) {
+  const out = [];
+  for (let i = 0; i < row.length; i += 2) {
+    const [a, b] = [row[i], row[i + 1]];
+    out.push(a.map((v, k) => Math.round((v + b[k]) / 2)));
+  }
+  return out;
+}
+
+export function halfPremultiplied(row) {
+  const out = [];
+  for (let i = 0; i < row.length; i += 2) {
+    const [a, b] = [row[i], row[i + 1]];
+    const alpha = (a[3] + b[3]) / 2;
+    const color = [0, 1, 2].map((k) => (a[k] * a[3] + b[k] * b[3]) / 2);
+    out.push(alpha === 0 ? [0, 0, 0, 0] : [...color.map((c) => Math.round(c / alpha)), Math.round(alpha)]);
+  }
+  return out;
+}
+
+// اللون اللي العين هتشوفه: البكسل فوق خلفية مش شفافة
+export const over = ([r, g, b, a], bg) => [r, g, b].map((c, k) => Math.round((c * a + bg[k] * (255 - a)) / 255));
+~~~
+
+~~~js edge.mjs
+import { halfStraight, halfPremultiplied, over } from "./shrink.mjs";
+const teal = [13, 148, 136, 255], clear = [0, 0, 0, 0];
+const row = [teal, teal, teal, clear, clear, clear];
+const white = [255, 255, 255], navy = [15, 23, 42];
+for (const [name, half] of [["عادي", halfStraight], ["ألفا مضروبة", halfPremultiplied]]) {
+  const small = half(row);
+  console.log(name);
+  for (const p of small) console.log("  ", JSON.stringify(p).padEnd(20), "على أبيض", over(p, white).join(","), " على كحلي", over(p, navy).join(","));
+}
+~~~
+
+~~~text node edge.mjs
+عادي
+   [13,148,136,255]     على أبيض 13,148,136  على كحلي 13,148,136
+   [7,74,68,128]        على أبيض 131,164,161  على كحلي 11,49,55
+   [0,0,0,0]            على أبيض 255,255,255  على كحلي 15,23,42
+ألفا مضروبة
+   [13,148,136,255]     على أبيض 13,148,136  على كحلي 13,148,136
+   [13,148,136,128]     على أبيض 134,201,195  على كحلي 14,86,89
+   [0,0,0,0]            على أبيض 255,255,255  على كحلي 15,23,42
+~~~
+
+بص على البكسل اللي في النص، اللي اتخلط من فيروزي وشفاف:
+
+- **عادي:** الأخضر = ‏(148 + 0) ÷ 2 = 74. الأسود اللي محدش شايفه خد نص الصوت، واللون بقى نص منوّر.
+- **ألفا مضروبة:** كل لون بيتضرب في ألفا بتاعته الأول: ‏(148 × 255 + 0 × 0) ÷ 2 = 18870. وبعدين القسمة على الألفا الجديدة 127.5 = **148**. نفس اللون بالظبط، ونص ظاهر.
+
+و [[over]] بتحسب اللي عينك هتشوفه: اللون × الألفا + الخلفية × الباقي. على الأبيض: رمادي 131,164,161 بدل فيروزي فاتح 134,201,195.
+
+[[alpha === 0]] ليها سطر لوحدها عشان القسمة على صفر بتطلع [[NaN]].
+
+---
+
+## قبل ما تصلّح: المكتبة ممكن تكون عاملاها
+
+سمعت إنك لازم تحوّل الصورة بإيدك في Pillow قبل التصغير؟ جرّبنا:
+
+~~~python pil.py
+from PIL import Image
+import PIL
+
+im = Image.new("RGBA", (4, 1), (0, 0, 0, 0))
+im.putpixel((0, 0), (13, 148, 136, 255))
+im.putpixel((1, 0), (13, 148, 136, 255))
+im.putpixel((2, 0), (13, 148, 136, 255))
+print("Pillow", PIL.__version__)
+print("resize RGBA      ", [im.resize((2, 1), Image.Resampling.BOX).getpixel((x, 0)) for x in range(2)])
+parts = [c.resize((2, 1), Image.Resampling.BOX) for c in im.split()]
+print("each channel alone", [Image.merge("RGBA", parts).getpixel((x, 0)) for x in range(2)])
+~~~
+
+~~~text python pil.py
+Pillow 13.0.0
+resize RGBA       [(13, 148, 136, 255), (13, 147, 135, 128)]
+each channel alone [(13, 148, 136, 255), (7, 74, 68, 128)]
+~~~
+
+[[resize]] على صورة [[RGBA]] بتضرب في الألفا لوحدها. العيب بيرجع لما **انت** تفك القنوات وتصغّر كل واحدة لوحدها، أو تعمل المتوسط بـ numpy. يعني اتأكد من مكانك قبل ما تضيف خطوة مالهاش لازمة.
+
+(الفرق 147 بدل 148 تقريب: الضرب والقسمة على أعداد صحيحة بياكلوا كسر.)
+
+> لو العيب **نقط** متفرقة حوالين اللوجو مش خط على الحافة، دي حاجة تانية: بكسلات ألفا صغيرة سابتها أداة «شيل الخلفية». تشخيصها وتنضيفها في تمرين التحدي بتاع درس «غيّرت لون البراند والشكل باظ».
+
+---
+
+## نفس الفكرة جوه [[mix-blend-mode]]
+
+[[multiply]] و [[screen]] مش سحر، دول تلات سطور. بعد ما الألوان تتضرب في الألفا، [[s]] الطبقة و [[d]] اللي تحتها و [[sa]] و [[da]] ألفا كل واحدة:
+
+~~~js blend.mjs
+// بكسل بألفا مضروبة: كل قناة لون اتضربت في الألفا الأول، وكله أعداد صحيحة 0..255
+const mul = (a, b) => Math.round((a * b) / 255);
+export const premul = ([r, g, b, a]) => [mul(r, a), mul(g, a), mul(b, a), a];
+
+const channel = {
+  normal: (s, d, sa) => s + mul(d, 255 - sa),
+  multiply: (s, d, sa, da) => mul(s, d) + mul(s, 255 - da) + mul(d, 255 - sa),
+  screen: (s, d) => s + d - mul(s, d),
+  add: (s, d) => Math.min(255, s + d),
+};
+
+export function blend(mode, top, bottom) {
+  const [s, d] = [premul(top), premul(bottom)];
+  const f = channel[mode];
+  const alpha = mode === "add" ? Math.min(255, s[3] + d[3]) : s[3] + mul(d[3], 255 - s[3]);
+  return [0, 1, 2].map((k) => Math.min(alpha, f(s[k], d[k], s[3], d[3]))).concat(alpha);
+}
+
+// clipping: الطبقة بتترسم جوه شكل اللي تحتها بس
+export function clip(top, bottom) {
+  const [s, d] = [premul(top), premul(bottom)];
+  return [0, 1, 2].map((k) => mul(s[k], d[3]) + mul(d[k], 255 - s[3])).concat(d[3]);
+}
+~~~
+
+- **[[mul]]** بتضرب رقمين من 0 لـ 255 وترجّع رقم من 0 لـ 255. كأن 255 هي الواحد الصحيح.
+- **normal:** الطبقة زي ما هي، واللي تحت ظاهر بمقدار الباقي.
+- **multiply:** اللون × اللون، فالناتج أغمق دايمًا. والحتتين اللي بعدها: لو تحتك فاضي ([[da]] بصفر) الطبقة بتبان زي ما هي، ولو انت شفاف اللي تحتك بيبان.
+- **screen:** عكسها، أفتح دايمًا.
+- **add:** جمع، وسقفه 255. بتحرق بسرعة، وبتستعمل للنور والشرار.
+- **clip:** «الطبقة جوه الشكل بس». الألفا بتاعت الناتج هي ألفا اللي تحت، فمفيش بكسل بيترسم برّه.
+
+### اختبارات بتقول المعنى
+
+مش هتحفظ أرقام. اكتب الجملة اللي بتوصف كل وضع:
+
+~~~js blend.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { blend, clip, premul } from "./blend.mjs";
+const paper = [200, 120, 40, 255], white = [255, 255, 255, 255], black = [0, 0, 0, 255], clear = [0, 0, 0, 0];
+
+test("white changes nothing in multiply", () => assert.deepEqual(blend("multiply", white, paper), paper));
+test("black changes nothing in screen and add", () => {
+  assert.deepEqual(blend("screen", black, paper), paper);
+  assert.deepEqual(blend("add", black, paper), paper);
+});
+test("a clear layer changes nothing in any mode", () => {
+  for (const mode of ["normal", "multiply", "screen", "add"]) assert.deepEqual(blend(mode, clear, paper), paper, mode);
+});
+test("on an empty page every mode is just the layer itself", () => {
+  const ink = [90, 30, 200, 128];
+  for (const mode of ["normal", "multiply", "screen", "add"]) assert.deepEqual(blend(mode, ink, clear), premul(ink), mode);
+});
+test("a clipped layer never paints outside the shape below it", () => assert.deepEqual(clip(white, clear), clear));
+test("no channel ever passes its alpha", () => {
+  for (let i = 0; i < 20000; i++) {
+    const px = () => [0, 1, 2, 3].map(() => Math.floor(Math.random() * 256));
+    for (const mode of ["normal", "multiply", "screen", "add"]) {
+      const out = blend(mode, px(), px());
+      assert.ok(out.every((v) => v >= 0 && v <= out[3]), mode + " " + out);
+    }
+  }
+});
+~~~
+
+~~~text node --test blend.test.mjs
+✔ white changes nothing in multiply
+✔ black changes nothing in screen and add
+✔ a clear layer changes nothing in any mode
+✔ on an empty page every mode is just the layer itself
+✔ a clipped layer never paints outside the shape below it
+✔ no channel ever passes its alpha
+~~~
+
+الاختبار الأخير خاص بألفا المضروبة: لون أكبر من الألفا بتاعته معناه «أنور من الأبيض»، وده بكسل مش ممكن.
+
+### والمتصفح بيقول إيه؟
+
+رسمنا ٤٠٩٦ زوج ألوان عشوائي على [[canvas]] في Chrome بـ [[globalCompositeOperation]]، وقارنّا كل واحد بناتج [[blend.mjs]]. عشان تعيدها: شغّل سيرفر في الفولدر ([[npx http-server]])، وافتح أي صفحة جنب [[blend.mjs]]، والصق ده في الـ Console:
+
+~~~js compare.js (الصقه في الـ Console)
+const { blend, clip } = await import("./blend.mjs");
+const g = Object.assign(document.createElement("canvas"), { width: 64, height: 64 }).getContext("2d", { willReadFrequently: true });
+const NAMES = { normal: "source-over", multiply: "multiply", screen: "screen", add: "lighter", clip: "source-atop" };
+let seed = 7;                                                   // the same "random" pixels on every run
+const random = () => (seed = (seed * 48271) % 2147483647) % 256;
+const pixels = (alpha) => Uint8ClampedArray.from({ length: 64 * 64 * 4 }, (_, i) => (i % 4 === 3 && alpha ? alpha : random()));
+
+for (const [mode, name] of Object.entries(NAMES)) for (const below of [255, 128]) {
+  const top = pixels(), bottom = pixels(below);
+  for (const [px, how] of [[bottom, "copy"], [top, name]]) {
+    g.globalCompositeOperation = how;
+    g.drawImage(await createImageBitmap(new ImageData(px, 64, 64)), 0, 0);
+  }
+  const theirs = g.getImageData(0, 0, 64, 64).data;
+  let worst = 0;
+  for (let p = 0; p < top.length; p += 4) {
+    const [t, b] = [[...top.slice(p, p + 4)], [...bottom.slice(p, p + 4)]];
+    const ours = mode === "clip" ? clip(t, b) : blend(mode, t, b);
+    for (let k = 0; k < 3; k++) worst = Math.max(worst, Math.abs(ours[k] - Math.round((theirs[p + k] * theirs[p + 3]) / 255)));
+  }
+  console.log(mode.padEnd(8), "alpha below:", below, "| worst difference:", worst);
+}
+~~~
+
+- **[[pixels(255)]] و [[pixels(128)]]:** مرة اللي تحت مليان، ومرة نص شفاف.
+- **[[theirs × ألفا ÷ 255]]:** [[getImageData]] بترجّع اللون العادي، ودوالنا بترجّع المضروب، فبنضرب بتاع المتصفح قبل المقارنة.
+
+| الوضع | الاسم في canvas | أكبر فرق وتحتك مليان | أكبر فرق وتحتك نص شفاف |
+|---|---|---|---|
+| normal | [[source-over]] | 1 | 1 |
+| multiply | [[multiply]] | 1 | 2 |
+| screen | [[screen]] | 0 | 0 |
+| add | [[lighter]] | 0 | 0 |
+| clip | [[source-atop]] | 1 | 1 |
+
+الفرق من ٢٥٥، وسببه ترتيب التقريب. يعني دي نفس المعادلات.
+
+---
+
+## الخلاصة
+
+| اللي ميتلخبطش | |
+|---|---|
+| [[[0,0,0,0]]] | أسود مش ظاهر. الأسود ده بيتسرّب لو خلطته |
+| قبل أي خلط | اضرب اللون في الألفا، وبعده اقسم |
+| خط على الحافة | تصغير من غير ضرب |
+| نقط حوالين الشكل | شوائب ألفا، مش تصغير |
+| [[screen]] و [[multiply]] | الأسود والأبيض هما اللي مبيغيّروش حاجة |`,
+          lines: [
+            R`الألفا نفسها متوسط عادي: بكسل ظاهر وبكسل شفاف = نص ظاهر.`,
+            R`كل أحمر بيدخل بوزن ظهوره. الشفاف وزنه صفر، فلونه مالوش لازمة.`,
+            R`القسمة على الألفا الجديدة بترجّع اللون لشكله العادي عشان يتحفظ في PNG أو [[ImageData]].`,
+          ],
+          sol: R`اللي عليها «متوسط عادي» لسه غلط: حافتها أغمق من اللي المفروض (11,49,55 بدل 14,86,89). بس على خلفية غامقة العين بتقراها ضل، فبتعدّي. عشان كده بنختبر على الاتنين.
+
+المتوسطات من Node 24، والعدّ والمقارنة من Chrome 159، و Pillow 13 في كونتينر [[python:3-alpine]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** فيه برامج بتحفظ البكسل الشفاف **أبيض** ([[[255, 255, 255, 0]]]) بدل أسود. لو صغّرت بالمتوسط العادي، الإطار هيبان على أنهي خلفية؟ وهيبقى لونه إيه؟ توقّع، وبعدين احسب بـ [[halfStraight]].`, done: R`عارف ليه نفس اللوجو سليم على الموقع وبايظ في الوضع الغامق.`, sol: R`~~~js white.mjs
+import { halfStraight, over } from "./shrink.mjs";
+const teal = [13, 148, 136, 255], navy = [15, 23, 42], white = [255, 255, 255];
+for (const [name, clear] of [["أسود شفاف", [0, 0, 0, 0]], ["أبيض شفاف", [255, 255, 255, 0]]]) {
+  const [edge] = halfStraight([teal, clear]);
+  console.log(name, JSON.stringify(edge), " على أبيض", over(edge, white).join(","), " على كحلي", over(edge, navy).join(","));
+}
+~~~
+
+~~~text node white.mjs
+أسود شفاف [7,74,68,128]  على أبيض 131,164,161  على كحلي 11,49,55
+أبيض شفاف [134,202,196,128]  على أبيض 194,228,225  على كحلي 75,113,119
+~~~
+
+الأبيض الشفاف بيدّي هالة **فاتحة**. على الأبيض 194,228,225 (المفروض 134,201,195): أفتح شوية ومحدش هياخد باله. وعلى الكحلي 75,113,119 بدل 14,86,89: خط منوّر واضح.
+
+يعني لون الهالة بيقولك لون الشفاف: غامقة = أسود، فاتحة = أبيض. **الغلط الشائع:** تغيّر لون البكسلات الشفافة للون اللوجو. بتشتغل للوجو بلون واحد، وبتقع مع أول لوجو بلونين.` },
+            { lvl: 'تطبيق', t: R`**اللي بتشوفه مش اللي بيتصدّر:** كارت ورشة فيه مستطيل أزرق عليه [[mix-blend-mode: multiply]]. زرار «نزّل صورة» بيرسم نفس الحاجة على canvas، والصورة اللي بتنزل ألوانها مختلفة. صلّح الـ JavaScript.
+
+~~~live 140 140 poster.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كارت الورشة</title>
+<style>
+  body { margin: 0; padding: 12px; font: 15px system-ui; }
+  .pair { display: flex; gap: 12px; }
+  figure { margin: 0; text-align: center; }
+  .poster { position: relative; width: 140px; height: 90px; isolation: isolate; background: #facc15; }
+  .poster i { position: absolute; inset: 20px 30px; background: rgb(56 189 248 / 0.8); mix-blend-mode: multiply; }
+</style>
+</head>
+<body>
+<div class="pair">
+  <figure><div class="poster"><i></i></div><figcaption>المعاينة</figcaption></figure>
+  <figure><canvas id="out" width="140" height="90"></canvas><figcaption>المتصدّر</figcaption></figure>
+</div>
+<script>
+const g = out.getContext("2d");
+g.fillStyle = "#facc15";
+g.fillRect(0, 0, 140, 90);
+g.fillStyle = "rgb(56 189 248 / 0.8)";
+g.fillRect(30, 20, 80, 50);
+</script>
+</body>
+</html>
+~~~`, done: R`بكسل النص في الاتنين [[94, 161, 21]].`, sol: R`الـ CSS بيقول multiply، والـ canvas محدش قاله، فرسم فوق عادي. سطر واحد **قبل** الرسم:
+
+~~~js
+g.globalCompositeOperation = "multiply";
+g.fillStyle = "rgb(56 189 248 / 0.8)";
+g.fillRect(30, 20, 80, 50);
+~~~
+
+~~~text بكسل من نص المستطيل: المعاينة من لقطة الشاشة، والمتصدّر من getImageData
+           المعاينة        المتصدّر
+قبل        94,161,21       95,192,202
+بعد        94,161,21       94,161,21
+~~~
+
+احسبها بإيدك: الأزرق في المستطيل 248 وفي الأصفر 21. ‏248 × 21 ÷ 255 = 20.4، وعشان الطبقة 80٪: ‏20.4 × 0.8 + 21 × 0.2 = 20.5، يعني 20 أو 21.
+
+(لو طلعلك رقم فرقه واحد، زي [[94,162,21]] أو [[94,161,20]]، تمام: كل جهاز بيقرّب الكسر بطريقته. جرّبناها على Chrome في وضعين وطلعت الأرقام دي.)
+
+- **متنساش ترجّعها** [[g.globalCompositeOperation = "source-over"]] بعد الطبقة دي، وإلا كل اللي بعدها هيتضرب.
+- [[isolation: isolate]] على الكارت بتخلي الخلط جوه الكارت بس. من غيرها المستطيل ممكن يتخلط مع خلفية الصفحة نفسها، والـ canvas معندوش صفحة وراه.` },
+            { lvl: 'تحدي', t: R`**اكتب اختبار يفضح مسارين:** زميلك كتب [[multiply]] للتصدير لوحده: [[s × d + d × (1 − sa)]]، وقال «جرّبتها على الورق الأصفر وتمام». قارنها بـ [[blend("multiply")]] على كل تركيبات الألفا 0 و 128 و 255 فوق وتحت، واطبع التركيبات المختلفة. إيه اللي ناقص؟ وإمتى العميل هيشوفه؟`, done: R`الاختلاف كله في تركيبات اللي تحتها مش مليان، ومعاك جملة واحدة بتقول ليه تجربته نجحت.`, sol: R`~~~js export.mjs
+import { blend } from "./blend.mjs";
+// مسار التصدير: حد كتبه من الأول بمعادلة أبسط
+export const exportMultiply = ([r, g, b, a], bottom) => {
+  const m = (x, y) => Math.round((x * y) / 255);
+  const s = [m(r, a), m(g, a), m(b, a)], d = [0, 1, 2].map((k) => m(bottom[k], bottom[3]));
+  return [0, 1, 2].map((k) => m(s[k], d[k]) + m(d[k], 255 - a)).concat(a + m(bottom[3], 255 - a));
+};
+
+const levels = [0, 128, 255];
+let checked = 0;
+const bad = new Map();
+for (const ta of levels) for (const ba of levels) for (const c of levels) for (const v of levels) {
+  const top = [c, 90, 200, ta], bottom = [v, 160, 40, ba];
+  checked++;
+  if (String(exportMultiply(top, bottom)) !== String(blend("multiply", top, bottom))) {
+    const key = $__btألفا الطبقة $__{ta} وألفا اللي تحتها $__{ba}$__bt;
+    bad.set(key, (bad.get(key) ?? 0) + 1);
+  }
+}
+for (const [key, n] of bad) console.log(key + ":", n, "مختلف");
+console.log("المتطابق:", checked - [...bad.values()].reduce((a, b) => a + b, 0), "من", checked);
+~~~
+
+~~~text node export.mjs
+ألفا الطبقة 128 وألفا اللي تحتها 0: 9 مختلف
+ألفا الطبقة 128 وألفا اللي تحتها 128: 9 مختلف
+ألفا الطبقة 255 وألفا اللي تحتها 0: 9 مختلف
+ألفا الطبقة 255 وألفا اللي تحتها 128: 9 مختلف
+المتطابق: 45 من 81
+~~~
+
+ناقص الحد [[s × (1 − da)]]: «لو مفيش حاجة تحتي، ابان زي ما أنا». على ورق أصفر مليان [[da]] = 1، فالحد ده بصفر ومحدش حس بغيابه. وأول عميل يصدّر الكارت **بخلفية شفافة**، المستطيل هيختفي منه.
+
+الدرس أكبر من الألوان: لما نفس الحسبة مكتوبة في مكانين (معاينة وتصدير، متصفح وسيرفر)، يا إما الاتنين ينادوا **نفس الدالة**، يا إما اختبار بيلف على كل التركيبات ويقارنهم. والتركيبات اللي بتفرق هي الأطراف: صفر، ومليان، وحاجة في النص.` },
+          ],
+          ref: [
+            { t: "W3C: Compositing and Blending", url: "https://www.w3.org/TR/compositing-1/" },
+            { t: "MDN: globalCompositeOperation", url: "https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/globalCompositeOperation" },
+            { t: "MDN: mix-blend-mode", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/mix-blend-mode" },
+            { t: "Pillow: Concepts (modes)", url: "https://pillow.readthedocs.io/en/stable/handbook/concepts.html" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`// نصغّر صف بكسلات للنص: كل بكسلين يبقوا واحد. البكسل [أحمر، أخضر، أزرق، ألفا] من 0 لـ 255
+function halfStraight(row) {
+  const out = [];
+  for (let i = 0; i < row.length; i += 2) {
+    const [a, b] = [row[i], row[i + 1]];
+    out.push(a.map((v, k) => Math.round((v + b[k]) / 2)));
+  }
+  return out;
+}
+
+function halfPremultiplied(row) {
+  const out = [];
+  for (let i = 0; i < row.length; i += 2) {
+    const [a, b] = [row[i], row[i + 1]];
+    const alpha = (a[3] + b[3]) / 2;
+    const color = [0, 1, 2].map((k) => (a[k] * a[3] + b[k] * b[3]) / 2);
+    out.push(alpha === 0 ? [0, 0, 0, 0] : [...color.map((c) => Math.round(c / alpha)), Math.round(alpha)]);
+  }
+  return out;
+}
+
+// اللون اللي العين هتشوفه: البكسل فوق خلفية مش شفافة
+const over = ([r, g, b, a], bg) => [r, g, b].map((c, k) => Math.round((c * a + bg[k] * (255 - a)) / 255));
+// بكسل بألفا مضروبة: كل قناة لون اتضربت في الألفا الأول، وكله أعداد صحيحة 0..255
+const mul = (a, b) => Math.round((a * b) / 255);
+const premul = ([r, g, b, a]) => [mul(r, a), mul(g, a), mul(b, a), a];
+
+const channel = {
+  normal: (s, d, sa) => s + mul(d, 255 - sa),
+  multiply: (s, d, sa, da) => mul(s, d) + mul(s, 255 - da) + mul(d, 255 - sa),
+  screen: (s, d) => s + d - mul(s, d),
+  add: (s, d) => Math.min(255, s + d),
+};
+
+function blend(mode, top, bottom) {
+  const [s, d] = [premul(top), premul(bottom)];
+  const f = channel[mode];
+  const alpha = mode === "add" ? Math.min(255, s[3] + d[3]) : s[3] + mul(d[3], 255 - s[3]);
+  return [0, 1, 2].map((k) => Math.min(alpha, f(s[k], d[k], s[3], d[3]))).concat(alpha);
+}
+
+// clipping: الطبقة بتترسم جوه شكل اللي تحتها بس
+function clip(top, bottom) {
+  const [s, d] = [premul(top), premul(bottom)];
+  return [0, 1, 2].map((k) => mul(s[k], d[3]) + mul(d[k], 255 - s[3])).concat(d[3]);
+}
+const teal = [13, 148, 136, 255], clear = [0, 0, 0, 0];
+console.log("straight " + halfStraight([teal, clear])[0]);
+console.log("premultiplied " + halfPremultiplied([teal, clear])[0]);
+console.log("multiply " + blend("multiply", [56, 189, 248, 204], [250, 204, 21, 255]));
+const [s, d] = [premul([56, 189, 248, 204]), premul(clear)];
+console.log("bad export hides it " + [0, 1, 2].map((k) => mul(s[k], d[k]) + mul(d[k], 255 - s[3])));`, expect: ["straight 7,74,68,128", "premultiplied 13,148,136,128", "multiply 94,162,20,255", "bad export hides it 0,0,0"] },
+          ],
+        },
+        {
           cmd: "mask",
           title: "قناع بصورة أو تدرّج: العنصر بيبان على قد ما القناع مليان، وبتلاشي ناعم وأشكال من SVG",
           pre: ["css/mix-blend-mode و clip-path", "css/background-size و background-position"],

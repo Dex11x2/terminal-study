@@ -9,13 +9,21 @@ on:
     branches: [main]
   workflow_dispatch:
 concurrency: { group: deploy, cancel-in-progress: false }
+permissions:
+  contents: read
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # only our own push to main: a pull request from a fork whose branch is also called main would match `branches` above,
+    # and its code would run here beside the secrets
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' ||
+      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
+        with: { persist-credentials: false, ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
       - name: Upload the pages
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
@@ -30,3 +38,16 @@ jobs:
           printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
           DEPLOY_KEY=~/.ssh/deploy bash tools/deploy.sh site
+      # uploaded is not the same as served: ask the site itself, as a visitor would
+      - name: The site serves this version
+        env: { HAS: "${{ secrets.DEPLOY_HOST }}" }
+        run: |
+          if [ -z "$HAS" ]; then exit 0; fi
+          want=$(grep -m1 -o 'terminal-v[0-9]*' sw.js)
+          for i in $(seq 1 10); do
+            got=$(curl -s -m 20 "https://courses.learnup.cloud/sw.js?check=$GITHUB_RUN_ID-$i" | grep -m1 -o 'terminal-v[0-9]*' || true)
+            echo "try $i: want $want, the site says ${got:-nothing}"
+            [ "$got" = "$want" ] && exit 0
+            sleep 10
+          done
+          exit 1

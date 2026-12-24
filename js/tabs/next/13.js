@@ -858,6 +858,468 @@ export const metadata = { alternates: { languages: { ar: "/ar/about", en: "/en/a
 
 ولينك [[next/link]] العادي بيطلب [[/about]] من غير لغة، فالـ proxy بيرد [[307]] ويحوّل، وده طلب زيادة مع كل ضغطة. والتحويل حسب cookie [[NEXT_LOCALE]] (آخر لغة فتحتها)، فغالبًا هتوصل للغة الصح. بس مش دايمًا: جربناها في Chrome، بدّلنا من [[/ar/about]] لـ [[/en/about]] بالزرار وبعدين ضغطنا اللينك العادي، فراح [[/ar/about]] والـ cookie [[en]]، لأن Next كان عمل prefetch للينك وإحنا في الصفحة العربي واحتفظ بالتحويل القديم. ولو الـ cookie مش موجودة أو اتمسحت، الاختيار بيبقى من [[Accept-Language]]: تكون في [[/en]] ومتصفحك عربي فتروح [[/ar/about]]. لو الزرار وداك URL غلط: انت مستخدم [[usePathname]] من [[next/navigation]] (بيرجّع المسار باللغة) مش من [[@/i18n/navigation]].`
         },
+        {
+          cmd: "404 على ar/ar بعد الدخول",
+          title: R`العميل دخل حسابه فلقى 404 على /ar/ar/checkout: المسار ليه مصدرين، ولازم شكل واحد`,
+          pre: ["next/createNavigation", "next/proxy.ts"],
+          learn: R`تلاقي مين بيزوّد اللغة مرتين، وتكتب دالة واحدة تستقبل [[next]] وترجّع مسار جوه موقعك دايمًا، وتختبر رحلة الدخول كلها على اللغتين.`,
+          out: R`قبل: [[FAIL ar /ar/ar/checkout «404»]]. بعد: [[PASS ar /ar/checkout?item=vase «الدفع»]]، ونفسها بالإنجليزي.`,
+          desc: R`محل فخار بلغتين. زائر في صفحة الدفع، دوس «ادخل عشان تكمّل»، سجّل دخوله، و... 404. لو كتب عنوان صفحة الدفع بإيده بتفتح عادي.
+
+في شريط العنوان: [[/ar/ar/checkout]]. لغتين. جزء من الكود جاب المسار ومعاه اللغة، وجزء تاني زوّدها.`,
+          example: R`const pathname = usePathname();
+router.push({ pathname: "/login", query: { next: pathname } });
+const next = nextPath(useSearchParams().get("next"), routing.locales);
+router.push(next);`,
+          try: R`في مشروع next-intl عندك افتح الـ Console في أي صفحة، واكتب [[location.pathname]]. وبعدين اطبع [[usePathname()]] بتاعة [[@/i18n/navigation]] من component. إيه الفرق؟`,
+          deep: {
+            why: R`ده أغلى مكان في الموقع: واحد قرر يدفع. و 404 بعد الدخول معناها عنده إن الدفع واقع.`,
+            how: R`next-intl بتدّيك نسخ من أدوات التنقل **بتشيل اللغة وانت بتقرا، وبتزوّدها وانت بتكتب**. لو استعملتها في الناحيتين، اللغة مش بتظهر في كودك أصلًا. المشكلة لما تقرا من المتصفح ([[window.location.pathname]]، وفيه اللغة) وتكتب بأداة المكتبة (بتزوّدها).`,
+            when: R`أي مسار بيتخزّن ويتستعمل بعدين: [[?next=]]، رابط تأكيد في إيميل، «كمّل من مكان ما وقفت»، إشعار.`,
+            mistakes: R`تشيل اللغة بـ [[replace(/^\/(ar|en)/, "")]]: بتبوّظ [[/arabic-letters]]، وبتفتح باب لموقع تاني. تصلّح اللينك وتسيب صفحة الدخول تصدّق أي [[next]]. تنسى الـ query فالعميل يرجع لدفع فاضي. وتختبر صفحة الدخول لوحدها.`
+          },
+          teach: R`## المعمل
+
+في فولدر فاضي:
+
+~~~bash
+npm i next@16 react@19 react-dom@19 next-intl@4
+npm i -D typescript @types/react @types/node
+~~~
+
+(متبدأش بـ [[npm init -y]]: بيكتب [["type": "commonjs"]] في [[package.json]]، والـ build بيقع بـ [[Specified module format (CommonJs) is not matching…]]. لو السطر ده موجود عندك امسحه.)
+
+~~~json tsconfig.json
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+~~~
+
+[[paths]] هي اللي بتعرّف [[@/]] إنها [[src/]]. و [[allowImportingTsExtensions]] عشان ملف الاختبار تحت بيعمل import بالامتداد [[.ts]]، ومن غيرها [[next build]] بيقع عليه. والباقي Next بيكمّله في الملف مع أول build.
+
+~~~ts next.config.ts
+import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const config: NextConfig = { devIndicators: false };
+export default createNextIntlPlugin()(config);
+~~~
+
+~~~ts src/i18n/routing.ts
+import { defineRouting } from "next-intl/routing";
+
+export const routing = defineRouting({ locales: ["ar", "en"], defaultLocale: "ar" });
+~~~
+
+~~~ts src/i18n/navigation.ts
+import { createNavigation } from "next-intl/navigation";
+import { routing } from "./routing";
+
+export const { Link, redirect, usePathname, useRouter, getPathname } = createNavigation(routing);
+~~~
+
+~~~ts src/i18n/request.ts
+import { hasLocale } from "next-intl";
+import { getRequestConfig } from "next-intl/server";
+import { routing } from "./routing";
+
+export default getRequestConfig(async ({ requestLocale }) => {
+  const asked = await requestLocale;
+  const locale = hasLocale(routing.locales, asked) ? asked : routing.defaultLocale;
+  return { locale, messages: {} };
+});
+~~~
+
+~~~ts src/proxy.ts
+import createMiddleware from "next-intl/middleware";
+import { routing } from "./i18n/routing";
+
+export default createMiddleware(routing);
+export const config = { matcher: "/((?!api|_next|.*\\..*).*)" };
+~~~
+
+~~~tsx src/app/[locale]/layout.tsx
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+
+export default async function Layout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  return (
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+      <body><NextIntlClientProvider>{children}</NextIntlClientProvider></body>
+    </html>
+  );
+}
+~~~
+
+~~~tsx src/app/[locale]/page.tsx
+import { Link } from "@/i18n/navigation";
+
+export default function Home() {
+  return <main><h1>فخار الحارة</h1><Link href="/checkout?item=vase">اشتري الزهرية</Link></main>;
+}
+~~~
+
+~~~tsx src/app/[locale]/admin/page.tsx
+export default function Admin() { return <h1>لوحة الإدارة</h1>; }
+~~~
+
+~~~tsx src/app/[locale]/login/page.tsx
+import { Suspense } from "react";
+import { LoginForm } from "./login-form";
+
+export default function Login() {
+  return <main><h1>الدخول</h1><Suspense><LoginForm /></Suspense></main>;
+}
+~~~
+
+~~~tsx src/app/[locale]/checkout/page.tsx
+import { Suspense } from "react";
+import { LoginLink } from "./login-link";
+
+export default function Checkout() {
+  return <main><h1>الدفع</h1><Suspense><LoginLink /></Suspense></main>;
+}
+~~~
+
+والملفين اللي فيهم الحكاية، **بالغلط**:
+
+~~~tsx src/app/[locale]/checkout/login-link.tsx (القديم)
+"use client";
+import { useRouter } from "@/i18n/navigation";
+
+export function LoginLink() {
+  const router = useRouter();
+  return (
+    <button onClick={() => router.push("/login?next=" + encodeURIComponent(window.location.pathname))}>
+      ادخل عشان تكمّل
+    </button>
+  );
+}
+~~~
+
+~~~tsx src/app/[locale]/login/login-form.tsx (القديم)
+"use client";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
+
+export function LoginForm() {
+  const router = useRouter();
+  const next = useSearchParams().get("next") ?? "/";
+  return <button onClick={() => router.push(next)}>دخول</button>;
+}
+~~~
+
+---
+
+## التضييق
+
+**١. الصفحة نفسها موجودة؟** [[/ar/checkout]] بتفتح، و [[/ar/ar/checkout]] بترجّع 404 من السيرفر. يبقى الصفحة سليمة والعنوان غلط.
+
+**٢. الغلط بيبدأ فين؟** بص على العنوان في كل خطوة:
+
+~~~text
+/ar/checkout?item=vase
+/ar/login?next=/ar/checkout      ← اللغة جوه next، والـ item ضاع
+/ar/ar/checkout                  ← اللغة مرتين
+~~~
+
+**٣. جرّب [[next]] مالهوش لغة:** ‏[[/ar/login?next=/admin]] وبعد الدخول [[/ar/admin]]، سليمة. يبقى صفحة الدخول بتزوّد اللغة بنفسها، واللي بعتلها [[next]] كان حاططها أصلًا.
+
+**٤. مين اللي ينفع مع مين؟** فيه مصدرين للمسار ونوعين [[router]]. جرّبناهم الأربعة:
+
+| بتقرا بـ | بتكتب بـ | الناتج |
+|---|---|---|
+| [[window.location.pathname]] | [[next/navigation]] | [[/ar/admin]] سليم |
+| [[window.location.pathname]] | [[@/i18n/navigation]] | [[/ar/ar/admin]] **404** |
+| [[usePathname]] من [[@/i18n]] | [[next/navigation]] | [[/ar/admin]]، بعد تحويلة من الـ proxy |
+| [[usePathname]] من [[@/i18n]] | [[@/i18n/navigation]] | [[/ar/admin]] سليم |
+
+واحدة بس بتقع. عشان كده كل سطر لوحده شكله مظبوط، وكل واحد ليه مثال شغال في الوثائق.
+
+---
+
+## التصليح ١: اللي بيبعت
+
+~~~tsx src/app/[locale]/checkout/login-link.tsx
+"use client";
+import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "@/i18n/navigation";
+
+export function LoginLink() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const query = useSearchParams().toString();
+  const here = query ? $__bt$__{pathname}?$__{query}$__bt : pathname;
+  return (
+    <button onClick={() => router.push({ pathname: "/login", query: { next: here } })}>
+      ادخل عشان تكمّل
+    </button>
+  );
+}
+~~~
+
+- **[[usePathname]] من [[@/i18n/navigation]]** بترجّع [[/checkout]] من غير لغة.
+- **[[useSearchParams]]** عشان الـ [[?item=vase]] ميضيعش. دي كانت غلطة تانية مستخبية ورا الـ 404. وهي سبب الـ [[<Suspense>]] في الصفحة: Next بيطلبها حوالين أي component بيقرا الـ query وقت البناء.
+- **[[query: { next: here }]]** بدل لزق نصوص: الترميز ([[encodeURIComponent]]) بيتعمل لوحده.
+
+## التصليح ٢: اللي بيستقبل
+
+[[next]] في العنوان، يعني **أي حد يقدر يكتبه**. رابط زي [[/ar/login?next=https://evil.example]] شكله رابط موقعك، والعميل يدخل بياناته بأمان، وبعدها يلاقي نفسه في موقع بيقوله «الجلسة انتهت، دخّل كلمة السر تاني». جرّبناها على الكود القديم: المتصفح حاول يفتح الموقع التاني فعلًا.
+
+فدالة واحدة بتقف على الباب:
+
+~~~ts src/lib/next-path.ts
+const INSIDE = "http://inside.test";
+
+// يرجّع مسار جوه الموقع من غير لغة، أو "/" لو فيه أي شك
+export function nextPath(raw: string | null | undefined, locales: readonly string[]): string {
+  if (!raw || !raw.startsWith("/") || /[\\\u0000-\u001f]/.test(raw)) return "/";
+  const url = URL.parse(raw, INSIDE);
+  if (!url || url.origin !== INSIDE) return "/";
+  const parts = url.pathname.split("/").slice(1);
+  if (locales.includes(parts[0])) parts.shift();
+  const path = "/" + parts.join("/");
+  return path.startsWith("//") ? "/" : path + url.search + url.hash;
+}
+~~~
+
+~~~tsx src/app/[locale]/login/login-form.tsx
+"use client";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+import { nextPath } from "@/lib/next-path";
+
+export function LoginForm() {
+  const router = useRouter();
+  const next = nextPath(useSearchParams().get("next"), routing.locales);
+  return <button onClick={() => router.push(next)}>دخول</button>;
+}
+~~~
+
+- **أول سطر:** لازم يبدأ بـ [[/]]، ومفيهوش [[\]] ولا حروف تحكّم. المتصفح بيقرا [[/\evil.example]] زي [[//evil.example]].
+- **[[URL.parse]]** بتخلّي نفس اللي المتصفح بيستعمله هو اللي يحكم. بترجّع [[null]] بدل ما ترمي error. و [[inside.test]] عنوان وهمي: لو الـ origin اتغيّر، يبقى المسار كان خارج. (الدالة دي في المتصفحات من ٢٠٢٤. لو عندك زوار على أقدم من كده، استعمل [[new URL(raw, INSIDE)]] جوه [[try/catch]] يرجّع [[/]].)
+- **اللغة قطعة كاملة** بين شرطتين، مش أول حرفين من النص.
+- **آخر سطر جه من هجوم:** [[/ar//evil.example/x]] عنوان جوه موقعك فعلًا، وبعد ما تشيل [[/ar]] بيبقى [[//evil.example/x]]، وده موقع تاني. يعني **التنضيف نفسه** هو اللي بيفتح الباب. بنفحص تاني بعد ما نعدّل.
+
+~~~ts src/lib/next-path.test.ts
+import test from "node:test";
+import assert from "node:assert/strict";
+import { nextPath } from "./next-path.ts";
+
+const go = (raw: string | null) => nextPath(raw, ["ar", "en"]);
+
+test("the language is dropped, the rest stays", () => {
+  assert.equal(go("/ar/checkout?item=vase#pay"), "/checkout?item=vase#pay");
+  assert.equal(go("/en/checkout"), "/checkout");
+  assert.equal(go("/ar"), "/");
+});
+test("a path that never had a language is untouched", () => assert.equal(go("/admin"), "/admin"));
+test("a page whose name only starts like a language", () => assert.equal(go("/arabic-letters"), "/arabic-letters"));
+test("nothing or rubbish goes home", () => {
+  for (const raw of [null, "", "checkout", "javascript:alert(1)"]) assert.equal(go(raw), "/");
+});
+test("never leaves the site", () => {
+  for (const raw of ["https://evil.example/x", "//evil.example/x", "/\\evil.example", "/\t/evil.example", "/ar//evil.example/x"]) assert.equal(go(raw), "/", raw);
+});
+~~~
+
+~~~text node --test src/lib/next-path.test.ts
+✔ the language is dropped, the rest stays
+✔ a path that never had a language is untouched
+✔ a page whose name only starts like a language
+✔ nothing or rubbish goes home
+✔ never leaves the site
+~~~
+
+(Node 24 بيشغّل TypeScript على طول، بس لازم الامتداد يتكتب في الـ import. عشان كده [[allowImportingTsExtensions]] في [[tsconfig.json]].)
+
+---
+
+## التأكيد: الرحلة كلها
+
+اختبار الدالة مش هيمسك لينك مبني غلط. ده بيمشي زي العميل، على اللغتين:
+
+~~~js trip-e2e.mjs
+import { chromium } from "playwright-core";
+
+const base = process.argv[2] ?? "http://localhost:4310";
+const browser = await chromium.launch({ channel: "chrome" });
+let failed = 0;
+for (const locale of ["ar", "en"]) {
+  const page = await browser.newPage();
+  await page.goto($__bt$__{base}/$__{locale}/checkout?item=vase$__bt);
+  await page.getByRole("button", { name: "ادخل عشان تكمّل" }).click();
+  await page.waitForURL(/\/login\?/);
+  await page.getByRole("button", { name: "دخول", exact: true }).click();
+  await page.waitForURL((url) => !url.pathname.endsWith("/login"));
+  const got = page.url().slice(base.length), want = $__bt/$__{locale}/checkout?item=vase$__bt;
+  const title = await page.locator("h1").first().textContent();
+  const ok = got === want && title === "الدفع";
+  if (!ok) failed++;
+  console.log(ok ? "PASS" : "FAIL", locale, got, $__bt«$__{title}»$__bt);
+  await page.close();
+}
+await browser.close();
+process.exitCode = failed ? 1 : 0;
+~~~
+
+~~~text قبل التصليح
+FAIL ar /ar/ar/checkout «404»
+FAIL en /en/en/checkout «404»
+~~~
+
+~~~text بعده
+PASS ar /ar/checkout?item=vase «الدفع»
+PASS en /en/checkout?item=vase «الدفع»
+~~~
+
+عشان تشغّله: [[npm i playwright-core]]، وبعدها [[npx next build]] و [[npx next start -p 4310]] في ترمنال، و [[node trip-e2e.mjs]] في التاني. ومحتاج Chrome متسطّب. وبيقارن العنوان **كامل** بالـ query، وعنوان الصفحة كمان: صفحة 404 ممكن يبقى عنوانها سليم.
+
+## الخلاصة
+
+| اللي ميتلخبطش | |
+|---|---|
+| جوه الكود | المسار من غير لغة، دايمًا |
+| القراية | [[usePathname]] من [[@/i18n/navigation]] |
+| الكتابة | [[useRouter]] و [[Link]] و [[redirect]] من نفس المكان |
+| جاي من العنوان أو الإيميل | عدّيه على [[nextPath]] |`,
+          lines: [
+            R`المسار الحالي من غير اللغة: [[/checkout]].`,
+            R`روح لصفحة الدخول، والمكتبة بتزوّد اللغة وبترمّز [[next]].`,
+            R`في صفحة الدخول: اقرا [[next]] وعدّيه على الحارس. لو فيه شك بيرجع [[/]].`,
+            R`والمكتبة بتزوّد اللغة الحالية مرة واحدة.`,
+          ],
+          sol: R`[[location.pathname]] بـ [[/ar/checkout]]، و [[usePathname()]] بـ [[/checkout]]. الأولى اللي المتصفح شايفه، والتانية اللي مشروعك المفروض يتكلم بيه.
+
+اتجرّب على Next 16.5.3 و next-intl 4.17.5 و React 19.3، بـ [[next build]] و [[next start]]، في Chrome 159. والـ «دخول» في المعمل زرار بس، من غير حسابات.`,
+          practice: [
+            { lvl: 'سريع', t: R`**هاجم الحل السريع:** زميلك كتب:
+
+~~~js
+const strip = (next) => next.replace(/^\/(ar|en)/, "") || "/";
+~~~
+
+وقال «سطر واحد وخلاص». ادّيله مسارين من موقعك العادي ومسار من واحد شرير، واحسب كل واحد هيودّي المتصفح فين.`, done: R`لقيت مسار بيبوظ، ومسار بيخرج برّه الموقع.`, sol: R`~~~js naive.mjs
+const strip = (next) => next.replace(/^\/(ar|en)/, "") || "/";
+for (const next of ["/ar/checkout", "/ar", "/arabic-letters", "/ar//evil.example/x"]) {
+  const out = strip(next);
+  console.log(next.padEnd(22), "→", out.padEnd(20), "المتصفح هيروح:", new URL(out, "https://shop.example/ar/login").href);
+}
+~~~
+
+~~~text node naive.mjs
+/ar/checkout           → /checkout            المتصفح هيروح: https://shop.example/checkout
+/ar                    → /                    المتصفح هيروح: https://shop.example/
+/arabic-letters        → abic-letters         المتصفح هيروح: https://shop.example/ar/abic-letters
+/ar//evil.example/x    → //evil.example/x     المتصفح هيروح: https://evil.example/x
+~~~
+
+- [[/arabic-letters]]: الـ regex مسك [[/ar]] من أول الكلمة وساب [[abic-letters]]. والشرطة راحت، فبقى مسار **نسبي** كمان. تنظيفها [[/^\/(ar|en)(?=\/|$)/]].
+- [[/ar//evil.example/x]]: قبل التنضيف عنوان جوه موقعك، وبعده عنوان موقع تاني.
+
+و [[router.push]] بتاع next-intl جرّبناه بـ [[//evil.example/x]] وطلع [[/ar/evil.example/x]]، فالهجوم ده مبينجحش معاه. بس نفس الناتج لو راح لـ [[location.href]] أو [[Response.redirect]] هيخرج. متعتمدش على إن اللي بعدك بيستر عليك.` },
+            { lvl: 'تطبيق', t: R`**نفس الحارس في مكان تاني:** رابط في إيميل بيفتح [[/api/open?next=/en/orders/7]]، وبيحوّل العميل لـ [[/en/orders/7]]: هنا اللغة **لازم** ترجع، لأن مفيش مكتبة هتزوّدها. اكتب [[openTarget(raw, locales, fallback)]] فوق [[nextPath]] ترجّع المسار الكامل باللغة اللي في الرابط، أو [[fallback]] لو مفيهوش لغة.`, done: R`[[/en/orders/7]] بترجع زي ما هي، و [[/orders/7]] بتاخد [[ar]]، والروابط الخارجية بترجّع [[/ar]].`, sol: R`حطه جنب [[next-path.ts]] في [[src/lib]]، لأنه بيناديه بـ [[./next-path.ts]]:
+
+~~~js src/lib/open-target.mjs
+import { nextPath } from "./next-path.ts";
+
+export function openTarget(raw, locales, fallback) {
+  const first = String(raw ?? "").split(/[/?#]/)[1];
+  const locale = locales.includes(first) ? first : fallback;
+  const path = nextPath(raw, locales);
+  return "/" + locale + (path === "/" ? "" : path);
+}
+
+for (const raw of ["/en/orders/7", "/orders/7?tab=pay", "/en", null, "https://evil.example/x", "/en//evil.example"]) {
+  console.log(String(raw).padEnd(24), "→", openTarget(raw, ["ar", "en"], "ar"));
+}
+~~~
+
+~~~text node src/lib/open-target.mjs
+/en/orders/7             → /en/orders/7
+/orders/7?tab=pay        → /ar/orders/7?tab=pay
+/en                      → /en
+null                     → /ar
+https://evil.example/x   → /ar
+/en//evil.example        → /en
+~~~
+
+- اللغة بتتقري من القطعة الأولى **لو** هي في القايمة، والباقي من [[nextPath]]، فكل الحماية في مكان واحد.
+- [[path === "/" ? "" : path]] عشان [[/ar/]] متطلعش بشرطة زيادة وتعمل تحويلة تانية.
+- الـ route تحت [[/api]] عشان الـ [[matcher]] في [[proxy.ts]] مستثنيها، فمحدش بيزوّد لغة على الطلب نفسه.
+
+**الغلط الشائع:** تحط اللغة بتاعة الـ cookie. اللي اختار إنجليزي على الموبايل وفتح الإيميل على اللابتوب معندوش cookie هناك.` },
+            { lvl: 'تطبيق', t: R`**خلّيه يرجع:** شغّل [[trip-e2e.mjs]] على النسختين (القديمة والجديدة من الملفين)، وزوّد رحلة تالتة: واحد فاتح [[/ar/login]] على طول من غير [[next]]. المفروض يروح فين؟`, done: R`القديمة exit code 1، والجديدة 0، والرحلة التالتة بترجع للرئيسية [[/ar]].`, sol: R`زوّد ده قبل [[browser.close()]]:
+
+~~~js
+const direct = await browser.newPage();
+await direct.goto(base + "/ar/login");
+await direct.getByRole("button", { name: "دخول", exact: true }).click();
+await direct.waitForURL((url) => !url.pathname.endsWith("/login"));
+const home = direct.url() === base + "/ar";
+if (!home) failed++;
+console.log(home ? "PASS" : "FAIL", "من غير next", direct.url().slice(base.length));
+~~~
+
+~~~text القديمة، exit code 1
+FAIL ar /ar/ar/checkout «404»
+FAIL en /en/en/checkout «404»
+PASS من غير next /ar
+~~~
+
+~~~text الجديدة، exit code 0
+PASS ar /ar/checkout?item=vase «الدفع»
+PASS en /en/checkout?item=vase «الدفع»
+PASS من غير next /ar
+~~~
+
+لاحظ إن الرحلة التالتة نجحت على القديمة كمان: الاختبار اللي بيمشي من غير [[next]] مكانش هيمسك المشكلة أبدًا.
+
+[[exact: true]] مهمة: من غيرها «دخول» ممكن تطابق زرار اسمه أطول. و [[waitForURL]] بدل انتظار ثابت: الاختبار بيكمّل أول ما العنوان يتغيّر، وبيقع برسالة واضحة لو متغيّرش.` },
+          ],
+          ref: [
+            { t: "next-intl: Navigation APIs", url: "https://next-intl.dev/docs/routing/navigation" },
+            { t: "Next.js: useSearchParams", url: "https://nextjs.org/docs/app/api-reference/functions/use-search-params" },
+            { t: "OWASP: Unvalidated Redirects and Forwards", url: "https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html" },
+            { t: "MDN: URL.parse()", url: "https://developer.mozilla.org/en-US/docs/Web/API/URL/parse_static" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`const INSIDE = "http://inside.test";
+
+// يرجّع مسار جوه الموقع من غير لغة، أو "/" لو فيه أي شك
+function nextPath(raw, locales) {
+  if (!raw || !raw.startsWith("/") || /[\\\u0000-\u001f]/.test(raw)) return "/";
+  const url = URL.parse(raw, INSIDE);
+  if (!url || url.origin !== INSIDE) return "/";
+  const parts = url.pathname.split("/").slice(1);
+  if (locales.includes(parts[0])) parts.shift();
+  const path = "/" + parts.join("/");
+  return path.startsWith("//") ? "/" : path + url.search + url.hash;
+}
+
+function openTarget(raw, locales, fallback) {
+  const first = String(raw ?? "").split(/[/?#]/)[1];
+  const locale = locales.includes(first) ? first : fallback;
+  const path = nextPath(raw, locales);
+  return "/" + locale + (path === "/" ? "" : path);
+}
+
+for (const raw of ["/en/orders/7", "/orders/7?tab=pay", "/en", null, "https://evil.example/x", "/en//evil.example"]) {
+  console.log(String(raw).padEnd(24), "→", openTarget(raw, ["ar", "en"], "ar"));
+}
+const go = (raw) => nextPath(raw, ["ar", "en"]);
+console.log(go("/ar/checkout?item=vase#pay"), go("/arabic-letters"));
+console.log("evil1", go("/ar//evil.example/x"));
+console.log("evil2", go("/\\evil.example"));`, expect: ["/checkout?item=vase#pay", "/arabic-letters", "evil1 /", "evil2 /", "/en/orders/7"] },
+          ],
+        },
 {
           cmd: "لغتين من غير مكتبة: app/[lang]",
           title: "موقع عربي وإنجليزي بـ ٦ ملفات بتوعك: الفولدر، والـ proxy، والـ RTL، وأخطاء البناء في Next 16",

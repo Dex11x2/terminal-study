@@ -4,6 +4,723 @@ MORE("vps", [
       t: "استضافة مشتركة (cPanel / Hostinger)",
       l: 3,
       n: "مفيش root ولا Docker: SSH و git و PHP و .htaccess، ولوحة التحكم للباقي",
+      projects: [
+        { lvl: 'صغير', t: R`[[outside-check.sh]]: الاستضافة مكشوف فيها إيه؟`, what: R`موقع اترفع بكل اللي كان في الفولدر: [[.git]] و [[.env]] و [[backup.sql]] ونسخة [[.bak]] من الإعدادات، وملف PHP متنكّر في [[uploads/]]. اكتب سكربت بيسأل من بره زي أي غريب، ويقول كل باب مفتوح ولا مقفول، وبعدين [[.htaccess]] يقفلهم. من درسين «.htaccess» و «curl -I .git/config».`, done: R`قبل: ٨ سطور [[OPEN]] وكود خروج 1. بعد: كلهم [[closed]]، والصورة العادية لسه شغالة، وكود 0. ولو الموقع نفسه واقع بيقول [[STOP]] مش «كله مقفول».`, sol: R`## شكله
+
+~~~text bash outside-check.sh http://127.0.0.1:8080   (قبل)
+OPEN    200  /.git/config   [remote "origin"] url = https://git.exam
+OPEN    200  /.env   DB_PASS=lab-only
+OPEN    200  /includes/config.php
+OPEN    200  /includes/config.php.bak   <?php $pass = "lab-only";
+OPEN    200  /backup.sql   INSERT INTO customers VALUES (1);
+OPEN    200  /uploads/   <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML
+OPEN    200  /uploads/photo.php   ran: 42
+OPEN    200  /uploads/photo.php/x.jpg   ran: 42
+works   200  /uploads/rose.jpg
+~~~
+
+~~~text وبعد .htaccess
+closed  404  /.git/config
+closed  404  /.env
+closed  403  /includes/config.php
+closed  404  /includes/config.php.bak
+closed  404  /backup.sql
+closed  403  /uploads/
+closed  403  /uploads/photo.php
+closed  403  /uploads/photo.php/x.jpg
+works   200  /uploads/rose.jpg
+~~~
+
+## المعمل (لكل مشاريع الوحدة)
+
+استضافة مشتركة على جهازك: Apache و PHP و git و ssh، ويوزر عادي من غير root. اعمل فولدر وحط فيه التلات ملفات دي، والمشاريع كلها بتشتغل من نفس الفولدر:
+
+~~~dockerfile Dockerfile
+FROM alpine:3.20
+RUN apk add --no-cache openssh-server git apache2 php83 php83-apache2 php83-session
+RUN ln -sf /usr/bin/php83 /usr/bin/php \
+ && ssh-keygen -A && adduser -D -s /bin/sh u742 && passwd -u u742 \
+ && mkdir -p /home/u742/.ssh /home/u742/public_html && chown -R u742 /home/u742 && chmod 700 /home/u742/.ssh && chmod 755 /home/u742 \
+ && sed -i -e 's#^Listen 80#Listen 8080#' -e 's#^User apache#User u742#' -e 's#/var/www/localhost/htdocs#/home/u742/public_html#g' \
+    -e 's#AllowOverride None#AllowOverride All#' -e 's|^#LoadModule rewrite_module|LoadModule rewrite_module|' -e 's|^#ServerName.*|ServerName localhost|' /etc/apache2/httpd.conf
+CMD ["sh", "-c", "httpd && exec /usr/sbin/sshd -D -e -p 2222"]
+~~~
+
+~~~bash conn.sh
+# conn.sh : إعدادات الاتصال، بتتقري بـ source من باقي السكربتات
+HOST=$__{HOST:-u742@127.0.0.1} PORT=$__{PORT:-2222}
+SSH=(ssh -p "$PORT" -i ./deploy -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 -o UserKnownHostsFile=./known "$HOST")
+~~~
+
+~~~bash host.sh
+#!/usr/bin/env bash
+# host.sh : الاستضافة المشتركة على جهازك. ssh على 2222، والموقع على 8080، واليوزر u742
+set -euo pipefail
+docker build -q -t php-host . > /dev/null
+docker run -d --rm --name php-host -p 127.0.0.1:2222:2222 -p 127.0.0.1:8080:8080 php-host > /dev/null
+[ -f deploy ] || ssh-keygen -t ed25519 -N "" -C site-deploy -f ./deploy -q
+docker exec -i php-host sh -c 'cd /home/u742/.ssh && cat > authorized_keys && chown u742 authorized_keys && chmod 600 authorized_keys' < deploy.pub
+sleep 2; ssh-keyscan -p 2222 127.0.0.1 > known 2> /dev/null
+source ./conn.sh; "$__{SSH[@]}" 'echo "host is up: $(php -r "echo PHP_VERSION;")"' < /dev/null
+~~~
+
+~~~bash
+bash host.sh              # host is up: 8.3.36
+docker rm -f php-host     # لما تخلّص خالص
+~~~
+
+## الكود
+
+~~~bash open-site.sh
+#!/usr/bin/env bash
+# open-site.sh : موقع مخترع اترفع بكل حاجة كانت في الفولدر
+set -euo pipefail
+source ./conn.sh
+rm -rf site; mkdir -p site/uploads site/includes site/.git
+echo '<?php echo "<h1>Flower shop</h1>";' > site/index.php
+echo '[remote "origin"] url = https://git.example/shop.git' > site/.git/config
+echo 'DB_PASS=lab-only' > site/.env
+echo '<?php $pass = "lab-only";' > site/includes/config.php
+cp site/includes/config.php site/includes/config.php.bak
+echo 'INSERT INTO customers VALUES (1);' > site/backup.sql
+echo '<?php echo "ran: " . (6 * 7);' > site/uploads/photo.php        # ملف «صورة» رفعه غريب
+echo 'fake image' > site/uploads/rose.jpg
+tar czf - -C site . | "$__{SSH[@]}" 'tar xzf - -C public_html'
+~~~
+
+~~~bash outside-check.sh
+#!/usr/bin/env bash
+# outside-check.sh <url> : اللي المفروض يبقى مقفول، مقفول فعلًا؟ بيسأل من بره زي أي غريب
+base=$__{1%/}; bad=0
+code() { curl -s -m 10 -o /tmp/body.$$ -w '%{http_code}' "$base$1"; }
+trap 'rm -f /tmp/body.$$' EXIT
+
+# من غير السؤالين دول باقي الفحص ملوش معنى
+[ "$(code /)" = 200 ] || { echo "STOP: the home page does not answer 200, nothing was checked"; exit 2; }
+[ "$(code "/no-such-page-$$")" = 404 ] || { echo "STOP: a missing page does not answer 404, so the codes below would lie"; exit 2; }
+
+for path in /.git/config /.env /includes/config.php /includes/config.php.bak /backup.sql /uploads/ /uploads/photo.php /uploads/photo.php/x.jpg; do
+  c=$(code "$path")
+  case $c in
+    403|404) echo "closed  $c  $path";;
+    000)     echo "BLIND   ---  $path (no answer)"; bad=1;;
+    *)       echo "OPEN    $c  $path   $(head -c 40 /tmp/body.$$ | tr -d '\n')"; bad=1;;
+  esac
+done
+for path in /uploads/rose.jpg; do
+  c=$(code "$path"); [ "$c" = 200 ] && echo "works   $c  $path" || { echo "BROKEN  $c  $path"; bad=1; }
+done
+exit $bad
+~~~
+
+~~~text htaccess
+Options -Indexes
+RewriteEngine On
+RewriteRule (^|/)\.(?!well-known/) - [R=404,L]
+RewriteRule \.(bak|sql|log|old|orig|swp)$ - [R=404,NC,L]
+RewriteRule ^includes/ - [F,L]
+RewriteRule ^uploads/.*\.(php|phtml|phar|php[0-9])(/|$) - [F,NC,L]
+~~~
+
+~~~bash
+bash open-site.sh
+bash outside-check.sh http://127.0.0.1:8080; echo "exit=$?"
+source ./conn.sh; "$__{SSH[@]}" 'cat > public_html/.htaccess' < htaccess
+bash outside-check.sh http://127.0.0.1:8080; echo "exit=$?"
+~~~
+
+## ليه كده
+
+- **أول سؤالين أهم من الباقي.** لو الموقع واقع، كل المسارات هترجع خطأ والفحص هيقول «كله مقفول». ولو الموقع بيرد 200 على أي حاجة، كله هيبان مفتوح. لو واحد من الاتنين غلط السكربت بيقف بـ [[STOP]] وكود 2.
+- بيطبع **أول ٤٠ حرف** من الرد: ده اللي بيفرّق بين [[.env]] الحقيقي وصفحة عادية رجعت 200.
+- [[works]] لصورة سليمة: قفل كل [[uploads/]] كان هيعدّي الفحص ويبوّظ الموقع.
+- [[(?!well-known/)]]: [[/.well-known/]] فولدر أوله نقطة ولازم يفضل مفتوح، شهادات HTTPS بتتجدد منه.
+- [[/includes/config.php]] ظهر [[OPEN]] ومن غير نص: PHP اتنفّذ ومطبعش حاجة. لسه لازم يتقفل، لأن يوم ما PHP يقف Apache هيبعته نص.
+
+## الغلطة اللي حصلت
+
+أول [[.htaccess]] كان آخر سطر فيه [[(php|phtml|phar|php[0-9])$]]، والفحص قال كله مقفول. جرّبت [[/uploads/photo.php/x.jpg]] فطبع [[ran: 42]]: Apache شغّل [[photo.php]] واعتبر الباقي معلومة زيادة، والمسار آخره [[.jpg]] فعدّى من القاعدة. [[(/|$)]] قفلتها، والمسار ده دخل قايمة الفحص. الدرس: فحصك بيمسك اللي انت فكرت فيه بس، فزوّد كل حيلة تعرفها.
+
+والأحسن من كل ده إن الحاجات دي **متترفعش أصلًا**. القفل خط دفاع تاني، مش الحل.` },
+        { lvl: 'صغير', t: R`[[safe-pull.sh]]: نشر بـ git بيرفض كود مكسور`, what: R`[[git pull]] على الاستضافة بيغيّر الموقع الشغال فورًا، ولو فيه [[;]] ناقصة الموقع كله صفحة بيضا. السكربت بيجيب النسخة الجديدة، ويفحص كل ملفات PHP فيها بـ [[php -l]] **بنسخة PHP بتاعة الاستضافة**، وبعدها بس يدمج. من درسين «ssh 'git pull'» و «php -l».`, done: R`نشرة سليمة بتعدّي، ونشرة فيها خطأ بتقف والموقع على القديم، وملف حد عدّله على الاستضافة بيوقف النشر باسمه.`, sol: R`## شكله
+
+~~~text bash safe-pull.sh   (تلات مرات في تلات حالات)
+37d6698 -> 1abdbd1, 2 php file(s) checked
+exit=0
+
+PHP Parse error:  syntax error, unexpected token "}", expecting ";" in ./price.php on line 1
+STOP: 799c050 does not parse on PHP 8.3.36, the site stays at 1abdbd1
+exit=1
+
+STOP: somebody edited files on the host:
+ M index.php
+exit=3
+~~~
+
+## الكود
+
+المعمل من المشروع اللي فات ([[Dockerfile]] و [[conn.sh]] و [[host.sh]]).
+
+~~~bash setup.sh
+#!/usr/bin/env bash
+# setup.sh : ريبو على الاستضافة (مكان GitHub في المعمل)، والموقع clone منه
+set -euo pipefail
+source ./conn.sh
+"$__{SSH[@]}" 'git init -q --bare -b main repo.git' < /dev/null
+rm -rf shop; git init -q -b main shop; cd shop
+echo '<?php echo "<h1>Shop v1</h1>";' > index.php
+echo '<?php function price($n) { return $n * 1.14; }' > price.php
+printf 'RewriteEngine On\nRewriteRule (^|/)\\.git - [R=404,L]\n' > .htaccess
+git add . && git commit -qm "shop v1"
+cd ..; bash push.sh
+"$__{SSH[@]}" 'rm -rf public_html && git clone -q repo.git public_html' < /dev/null
+~~~
+
+~~~bash push.sh
+#!/usr/bin/env bash
+# push.sh : git push بمفتاح المعمل. في الحقيقة: git push عادي لـ GitHub
+export GIT_SSH_COMMAND="ssh -i '$PWD/deploy' -o IdentitiesOnly=yes -o UserKnownHostsFile='$PWD/known'"
+git -C shop push -q ssh://u742@127.0.0.1:2222/home/u742/repo.git main
+~~~
+
+~~~sh on-host.sh
+# on-host.sh : بيشتغل على الاستضافة نفسها، من safe-pull.sh. الموقع مبيتلمسش غير في آخر سطر
+set -eu
+cd ~/public_html
+[ -z "$(git status --porcelain)" ] || { echo "STOP: somebody edited files on the host:"; git status --short; exit 3; }
+git fetch -q origin main
+old=$(git rev-parse --short HEAD) new=$(git rev-parse --short FETCH_HEAD)
+[ "$old" != "$new" ] || { echo "already at $new"; exit 0; }
+git merge-base --is-ancestor HEAD FETCH_HEAD || { echo "STOP: the host has commits that are not in main"; exit 3; }
+
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+git archive FETCH_HEAD | tar x -C "$tmp"
+cd "$tmp"; bad=0 n=0
+find . -name '*.php' > list
+while IFS= read -r f; do
+  n=$((n + 1))
+  php -l "$f" > out 2>&1 || { bad=1; grep -m1 'error' out; }
+done < list
+[ "$bad" -eq 0 ] || { echo "STOP: $new does not parse on PHP $(php -r 'echo PHP_VERSION;'), the site stays at $old"; exit 1; }
+cd ~/public_html
+git merge -q --ff-only FETCH_HEAD
+echo "$old -> $new, $n php file(s) checked"
+~~~
+
+~~~bash safe-pull.sh
+#!/usr/bin/env bash
+# safe-pull.sh : نشر على الاستضافة بأمر واحد، وبيقف لو النسخة الجديدة فيها ملف مبيتقريش
+source ./conn.sh
+"$__{SSH[@]}" 'sh -s' < on-host.sh
+~~~
+
+~~~bash
+bash setup.sh; bash safe-pull.sh                      # already at …
+sed -i 's/v1/v2/' shop/index.php; git -C shop commit -qam v2; bash push.sh; bash safe-pull.sh
+echo '<?php function price($n) { return $n * 1.14 }' > shop/price.php
+git -C shop commit -qam v3; bash push.sh; bash safe-pull.sh; echo "exit=$?"
+curl -s http://127.0.0.1:8080/                        # لسه v2
+~~~
+
+## ليه كده
+
+- **[[fetch]] مش [[pull]].** [[fetch]] بيجيب الـ commits من غير ما يلمس ولا ملف في الموقع. و [[git archive FETCH_HEAD]] بيطلّع الملفات الجديدة في فولدر مؤقت نفحصها هناك.
+- الفحص **على الاستضافة** مش على جهازك: كود بيستخدم حاجة من PHP 8.4 هيعدّي عندك وهيقع هناك على 8.3.
+- [[git status --porcelain]] الأول: حد صلّح حاجة من لوحة التحكم ومكتبهاش في git. [[git pull]] كان هيقف بتعارض أو يخلط. هنا بيقولك أنهي ملف وانت تقرر.
+- [[merge --ff-only]] آخر سطر، وهو الوحيد اللي بيغيّر الموقع.
+- [[sh -s < on-host.sh]] بيبعت السكربت نفسه في الاتصال، فمفيش نسخة منه على الاستضافة تقدم.
+
+**حدوده:** [[php -l]] بيقرا الكود ومبيشغّلوش. نداء لدالة مش موجودة هيعدّي منه. ده اللي مشروع [[ship.sh]] بيمسكه.
+
+الغلطة الشائعة: [[find … -exec php -l {} \;]] وتبص على كود خروج [[find]]: بيرجّع 0 حتى لو [[php]] وقع في كل ملف. عشان كده فيه لفّة [[while]] ومتغير [[bad]].` },
+        { lvl: 'متوسط', t: R`[[reminders.php]]: تذكير بالمواعيد مبيتبعتش مرتين`, what: R`كل يوم الصبح cron بيبعت تذكير لحجوزات بكرة. الصعب مش الإرسال: الـ cron ممكن يتشغّل مرتين، أو يتقتل في النص، أو يلاقي إيميل غلط، أو العميل ينقل ميعاده. من درس «cron PHP».`, done: R`[[try.sh]] بيجرّب الست حالات: تشغيلة تانية بتقول [[sent 0, already sent 2]]، ونسختين مع بعض واحدة بس بتشتغل، وبعد القتل كل عميل عنده رسالة واحدة.`, sol: R`## شكله
+
+~~~text bash try.sh
+--- first
+2026-12-24 21:50:05 FAILED booking 3
+2026-12-24 21:50:05 2027-02-10: sent 2, already sent 0, failed 1
+exit=1
+--- again
+2026-12-24 21:50:05 FAILED booking 3
+2026-12-24 21:50:05 2027-02-10: sent 0, already sent 2, failed 1
+exit=1
+--- two at once
+2026-12-24 21:50:05 another copy is running, nothing to do
+2026-12-24 21:50:05 FAILED booking 3
+2026-12-24 21:50:05 2027-02-10: sent 2, already sent 0, failed 1
+--- killed after the first message
+2026-12-24 21:50:06 FAILED booking 3
+2026-12-24 21:50:06 2027-02-10: sent 1, already sent 1, failed 1
+outbox:
+to mona@mail.example: see you on 2027-02-10 at 18:00
+to omar@mail.example: see you on 2027-02-10 at 19:30
+--- moved to another day
+2026-12-24 21:50:07 2027-02-11: sent 2, already sent 0, failed 0
+to mona@mail.example: see you on 2027-02-11 at 18:00
+to sara@mail.example: see you on 2027-02-11 at 18:00
+--- half a file
+JsonException: Control character error, poss
+~~~
+
+## الكود
+
+المعمل من أول مشروع في الوحدة. وفي فولدر المشروع:
+
+~~~php reminders.php
+<?php
+// reminders.php : رسالة تذكير لكل حجز بكرة، مرة واحدة بس. من cron أو من الترمنال
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }          // اللينك من المتصفح ميشغّلش حاجة
+date_default_timezone_set('Africa/Cairo');
+
+$dir  = __DIR__;
+$say  = fn(string $m) => print(date('Y-m-d H:i:s') . " $m\n");
+
+$lock = fopen("$dir/reminders.lock", 'c');
+if (!flock($lock, LOCK_EX | LOCK_NB)) { $say('another copy is running, nothing to do'); exit(0); }
+
+$read = function (string $file, bool $required) {
+    if (!is_file($file)) { if ($required) { fwrite(STDERR, "missing $file\n"); exit(2); } return []; }
+    return json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+};
+$bookings = $read("$dir/bookings.json", true);
+$sent     = $read("$dir/sent.json", false);
+$tomorrow = $argv[1] ?? date('Y-m-d', strtotime('tomorrow'));
+
+function deliver(string $dir, array $b): bool {                     // في الحقيقة: mail() أو API الرسايل
+    if (!filter_var($b['email'] ?? '', FILTER_VALIDATE_EMAIL)) return false;
+    usleep(300000);
+    return file_put_contents("$dir/outbox.log", "to {$b['email']}: see you on {$b['date']} at {$b['time']}\n", FILE_APPEND) !== false;
+}
+
+$ok = $failed = $skipped = 0;
+foreach ($bookings as $b) {
+    if ($b['date'] !== $tomorrow) continue;
+    $key = "{$b['id']}@{$b['date']}";                               // ميعاد اتنقل = تذكير جديد
+    if (isset($sent[$key])) { $skipped++; continue; }
+    if (!deliver($dir, $b)) { $failed++; $say("FAILED booking {$b['id']}"); continue; }
+    $sent[$key] = date('c');
+    file_put_contents("$dir/sent.json.tmp", json_encode($sent, JSON_PRETTY_PRINT));
+    rename("$dir/sent.json.tmp", "$dir/sent.json");                 // بعد كل رسالة، مش في الآخر
+    $ok++;
+}
+$say("$tomorrow: sent $ok, already sent $skipped, failed $failed");
+exit($failed ? 1 : 0);
+~~~
+
+~~~json bookings.json
+[
+  { "id": 1, "email": "mona@mail.example", "date": "2027-02-10", "time": "18:00" },
+  { "id": 2, "email": "omar@mail.example", "date": "2027-02-10", "time": "19:30" },
+  { "id": 3, "email": "not an email",      "date": "2027-02-10", "time": "20:00" },
+  { "id": 4, "email": "sara@mail.example", "date": "2027-02-11", "time": "18:00" }
+]
+~~~
+
+~~~bash try.sh
+#!/usr/bin/env bash
+# try.sh : مرتين ورا بعض، ونسختين مع بعض، ونسخة اتقتلت في النص
+source ./conn.sh
+"$__{SSH[@]}" 'mkdir -p cron && cd cron && rm -f *' < /dev/null
+tar cf - reminders.php bookings.json | "$__{SSH[@]}" 'tar xf - -C cron'
+"$__{SSH[@]}" 'sh -s' <<'REMOTE'
+cd ~/cron
+echo "--- first";  php reminders.php 2027-02-10; echo "exit=$?"
+echo "--- again";  php reminders.php 2027-02-10; echo "exit=$?"
+rm -f sent.json outbox.log
+echo "--- two at once"; php reminders.php 2027-02-10 & sleep 0.1; php reminders.php 2027-02-10; wait
+rm -f sent.json outbox.log
+echo "--- killed after the first message"; php reminders.php 2027-02-10 & sleep 0.45; kill -9 $!; wait 2> /dev/null
+php reminders.php 2027-02-10; echo "outbox:"; cat outbox.log
+echo "--- moved to another day"; sed -i 's/"id": 1, \(.*\)2027-02-10/"id": 1, \12027-02-11/' bookings.json; php reminders.php 2027-02-11; tail -2 outbox.log
+echo "--- half a file"; head -c 60 bookings.json > x && mv x bookings.json; php reminders.php 2027-02-10 2>&1 | grep -o 'JsonException: [^i]*'
+REMOTE
+~~~
+
+سطر الـ cron في لوحة الاستضافة (من درس «cron PHP»، متشغّلش هنا: المعمل مفيهوش cron):
+
+~~~text
+0 9 * * * /usr/bin/php /home/u742/cron/reminders.php >> /home/u742/cron/reminders.log 2>&1
+~~~
+
+## ليه كده
+
+- **الفولدر [[cron/]] بره [[public_html]]**، وأول سطر بيرفض أي تشغيل من المتصفح. فمحدش يقدر يفتح لينك ويبعت رسايل لعملائك.
+- [[flock]] من نظام التشغيل: لو النسخة ماتت القفل بيتفك لوحده. ملف [[running.txt]] عادي كان هيفضل ويوقّف التذكير للأبد.
+- **[[sent.json]] بيتحفظ بعد كل رسالة، مش في الآخر.** لو اتحفظ في الآخر، القتل بعد الرسالة الأولى كان هيخلّي منى تاخد اتنين.
+- [[rename]] بعد كتابة [[.tmp]]: مفيش لحظة الملف فيها نصه مكتوب.
+- المفتاح [[id@date]] مش [[id]] بس: ميعاد اتنقل ليوم تاني محتاج تذكير جديد.
+- إيميل غلط ميوقّفش الباقيين، بس كود الخروج 1 عشان حد يعرف.
+- ملف مقطوع بيرمي [[JsonException]] ومبيبعتش حاجة. من غير [[JSON_THROW_ON_ERROR]] كان [[json_decode]] هيرجّع [[null]]، والسكربت هيكمّل لحد «sent 0» وكأن مفيش حجوزات.
+
+**اللي لسه ممكن يحصل:** لو اتقتل بالظبط **بين** الإرسال والحفظ، الرسالة دي هتتبعت تاني. مفيش حل كامل من غير مساعدة من خدمة الإرسال نفسها (بعض الخدمات بتقبل مفتاح idempotency). اختارنا «مرة زيادة نادرًا» بدل «مرة ناقصة نادرًا»، وده صح للتذكير وغلط للدفع.
+
+الغلطة الشائعة: تنسى [[date_default_timezone_set]]. سيرفر الاستضافة غالبًا على UTC، فـ «بكرة» عنده بتبدأ متأخرة ساعتين أو تلاتة.` },
+        { lvl: 'متوسط', t: R`[[doctor.php]]: الإعدادات جاهزة للموقع ده؟`, what: R`نقلت الموقع لاستضافة جديدة و«مش شغال» ومفيش رسالة. اكتب أداة بتقرا بس وبتطبع سطر لكل حاجة لازم تبقى مظبوطة: مفاتيح [[config.php]] قصاد النموذج، ومكانه وصلاحياته، ونسخة PHP والإضافات، وفولدر الجلسات، وحماية الرفع. ومن غير ما تطبع ولا سر. من دروس «config.sample.php» و «.user.ini» و «.htaccess».`, done: R`قبل: ٨ حاجات محتاجة تصليح ومعاها التصليح. بعد: [[ready]] وكود 0. والناتج مفيهوش ولا قيمة من [[config.php]].`, sol: R`## شكله
+
+~~~text bash try.sh   (قبل التصليح)
+FIX   config.php is outside the site folder   -> move it to ./config.php
+FIX   config: DB_NAME   -> missing, empty, or still the sample value
+FIX   config: DB_PASS   -> missing, empty, or still the sample value
+FIX   config: CRON_KEY   -> missing, empty, or still the sample value
+ok    php extension json
+ok    php extension session
+ok    php 8.3.36
+FIX   sessions have their own folder   -> session.save_path in .user.ini, and mkdir -p it
+FIX   session cookie is httponly   -> session.cookie_httponly = 1
+FIX   uploads cannot run php   -> the uploads rule in .htaccess
+FIX   nothing is writable by everybody   -> chmod o-w uploads
+8 thing(s) to fix
+exit=1
+~~~
+
+بعد التصليح نفس السطور [[ok]]، وآخر سطر [[ready]] و [[exit=0]].
+
+## الكود
+
+المعمل من أول مشروع في الوحدة. وفي فولدر المشروع:
+
+~~~php doctor.php
+<?php
+// doctor.php : الإعدادات جاهزة للموقع ده؟ php doctor.php <فولدر الموقع>. مبيطبعش ولا قيمة سر
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+$site = rtrim($argv[1] ?? '', '/');
+if (!is_dir($site)) { fwrite(STDERR, "usage: php doctor.php <site folder>\n"); exit(2); }
+$bad = 0;
+$check = function (string $what, bool $ok, string $fix = '') use (&$bad) { echo $ok ? "ok    $what\n" : "FIX   $what   -> $fix\n"; if (!$ok) $bad++; };
+$mode = fn(string $f) => substr(decoct(fileperms($f)), -3);
+
+// ١) كل مفتاح في النموذج موجود في الحقيقي ومليان
+$sample = (require "$site/config.sample.php");
+$file   = dirname($site) . '/config.php';
+$check('config.php is outside the site folder', is_file($file) && !is_file("$site/config.php"), "move it to $file");
+$config = is_file($file) ? require $file : [];
+foreach ($sample as $key => $example) {
+    $check("config: $key", isset($config[$key]) && $config[$key] !== '' && $config[$key] !== $example, 'missing, empty, or still the sample value');
+}
+foreach (array_diff_key($config, $sample) as $key => $_) $check("config: $key", false, 'not in config.sample.php: the next person will not know about it');
+if (is_file($file)) $check('config.php is readable by you only', in_array($mode($file), ['600', '400'], true), "chmod 600 (now {$mode($file)})");
+
+// ٢) الـ PHP نفسه
+foreach (['json', 'session'] as $ext) $check("php extension $ext", extension_loaded($ext), 'turn it on in the panel');
+$check('php ' . PHP_VERSION, version_compare(PHP_VERSION, '8.2', '>='), 'choose 8.2 or newer in the panel');
+
+// ٣) الجلسات والرفع
+$ini  = is_file("$site/.user.ini") ? parse_ini_file("$site/.user.ini") : [];
+$path = $ini['session.save_path'] ?? '';
+$check('sessions have their own folder', $path !== '' && is_dir($path) && is_writable($path), 'session.save_path in .user.ini, and mkdir -p it');
+$check('session cookie is httponly', ($ini['session.cookie_httponly'] ?? '') === '1', 'session.cookie_httponly = 1');
+$ht = is_file("$site/.htaccess") ? file_get_contents("$site/.htaccess") : '';
+$check('uploads cannot run php', !is_dir("$site/uploads") || preg_match('/^\s*RewriteRule\s+\^uploads\/.*php/m', $ht) === 1, 'the uploads rule in .htaccess');
+$loose = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($site, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST) as $f)
+    if ($f->getPerms() & 0002) $loose[] = substr((string) $f, strlen($site) + 1);
+$check('nothing is writable by everybody', !$loose, 'chmod o-w ' . implode(' ', array_slice($loose, 0, 3)));
+echo $bad ? "$bad thing(s) to fix\n" : "ready\n";
+exit($bad ? 1 : 0);
+~~~
+
+~~~bash try.sh
+#!/usr/bin/env bash
+# try.sh : موقع إعداداته ناقصة، والدكتور قبل التصليح وبعده
+source ./conn.sh
+"$__{SSH[@]}" 'cat > doctor.php' < doctor.php
+"$__{SSH[@]}" 'sh -s' <<'REMOTE'
+cd ~; rm -rf shop config.php; mkdir -p shop/uploads
+cat > shop/config.sample.php <<'P'
+<?php return ['DB_NAME' => 'shop', 'DB_PASS' => 'change-me', 'CRON_KEY' => 'change-me'];
+P
+cat > shop/config.php <<'P'
+<?php return ['DB_NAME' => 'flowers', 'DB_PASS' => 'change-me', 'SMTP_PASS' => 'lab-only'];
+P
+chmod 777 shop/uploads
+echo "--- before"; php doctor.php shop; echo "exit=$?"
+mv shop/config.php config.php; chmod 600 config.php
+cat > config.php <<'P'
+<?php return ['DB_NAME' => 'flowers', 'DB_PASS' => 'lab-only-1', 'CRON_KEY' => 'lab-only-2', 'SMTP_PASS' => 'lab-only-3'];
+P
+sed -i "s/'CRON_KEY'/'SMTP_PASS' => 'change-me', 'CRON_KEY'/" shop/config.sample.php
+mkdir -p tmp/sessions; chmod 755 shop/uploads
+printf 'session.save_path = "/home/u742/tmp/sessions"\nsession.cookie_httponly = 1\n' > shop/.user.ini
+printf 'RewriteEngine On\nRewriteRule ^uploads/.*\\.(php|phtml|phar)(/|$) - [F,NC,L]\n' > shop/.htaccess
+echo "--- after"; php doctor.php shop; echo "exit=$?"
+REMOTE
+~~~
+
+## ليه كده
+
+- **[[config.sample.php]] هو المرجع.** الأداة مبتعرفش مشروعك محتاج إيه؛ النموذج اللي في git بيقولها. والمقارنة في الاتجاهين: مفتاح ناقص عندك، ومفتاح عندك ومش في النموذج (اللي بعدك مش هيعرفه).
+- **قيمة زي النموذج = ناقصة.** [[change-me]] مكتوبة في git، يعني باسورد معروف للكل.
+- [[config.php]] بره [[public_html]]: حتى لو PHP وقف وبقى Apache بيبعت الملفات نص، مفيش رابط يوصله. و [[__DIR__ . '/../config.php']] بيجيبه في الكود.
+- كل [[FIX]] معاه أمر أو سطر يتكتب. أداة بتقول «غلط» بس بتسيبك تدوّر.
+- الناتج أسامي مفاتيح مش قيم، فتقدر تبعته لأي حد يساعدك.
+- [[$f->getPerms() & 0002]]: بت الكتابة لأي حد. على استضافة مشتركة «أي حد» فيها جيرانك على نفس السيرفر.
+
+**حدوده:** بيقرا [[.user.ini]] كملف، مش القيمة اللي PHP شغال بيها. و [[.user.ini]] بيشتغل مع PHP-FPM و CGI (زي أغلب الاستضافات)، ومبيشتغلش مع [[mod_php]]، ومعملنا [[mod_php]]. للتأكد على استضافتك: صفحة مؤقتة فيها [[echo ini_get('session.save_path');]] وتمسحها على طول.
+
+الغلطة الشائعة: [[chmod 777 uploads]] «عشان الرفع يشتغل». على الاستضافة المشتركة PHP شغال باليوزر بتاعك، فـ [[755]] كفاية.` },
+        { lvl: 'كبير', t: R`[[ship.sh]]: نشر كامل على استضافة مشتركة، وبيرجع لوحده`, what: R`أداة نشر لموقع PHP من غير git على السيرفر ومن غير [[rsync]] ومن غير root: ترفع نسخة في فولدر جديد، وتقارن كل ملف بـ [[md5sum]]، وتفحص الـ PHP، وتبدّل، وبعدها تفتح الموقع من بره زي الزائر. لو صفحة واحدة مش زي المتوقع، القديم يرجع لوحده. ومعاها [[--back]]، وقفل، ولوج، ومسح النسخ القديمة، وصور العملاء مبتتلمسش. من كل دروس الوحدة.`, done: R`[[test.sh]] بيطلّع ١٢ [[PASS]]: منهم ملف مبيتقريش، وملف بيتقري وبيقع لما يتفتح، واتنين بينشروا مع بعض.`, ext: R`زوّد [[--dry-run]] بيطبع الملفات اللي هتتغيّر بس، ونسخة من الداتابيز قبل التبديل، ورسالة على Telegram فيها آخر سطر من [[ship.log]]. وشغّلها من GitHub Actions والمفتاح في الـ secrets.`, sol: R`## شكله
+
+~~~text ship.log بعد test.sh
+2026-12-24 21:54:10 LIVE 20261224-215407 (2 files)
+2026-12-24 21:54:14 LIVE 20261224-215412 (2 files)
+2026-12-24 21:54:18 STOP: PHP Parse error:  syntax error, unexpected token ";" in ./order.php on line 1
+2026-12-24 21:54:21 SMOKE /order.php: curl: (22) The requested URL returned error: 500
+2026-12-24 21:54:22 ROLLED BACK to 20261224-215412
+2026-12-24 21:54:23 LOCKED: another deploy is running, or there is no connection. Nobody is deploying? rmdir ~/uploading
+2026-12-24 21:54:25 BACK: 20261224-215412 -> 20261224-215407
+~~~
+
+## الملفات
+
+~~~text
+على جهازك                       على الاستضافة (/home/u742)
+  conn.sh   الاتصال                public_html/        النسخة الشغالة
+  ship.sh   الأداة                 releases/<تاريخ>/   النسخ اللي قبلها
+  smoke.txt اللي لازم يبان         shared/uploads/     صور العملاء، بره كل النسخ
+  site/     الموقع                 live.txt            اسم النسخة الشغالة
+~~~
+
+المعمل من أول مشروع في الوحدة، وابدأه جديد: [[docker rm -f php-host; bash host.sh]].
+
+~~~bash ship.sh
+#!/usr/bin/env bash
+# ship.sh <فولدر الموقع> <url> : ارفع، قارن، افحص الـ PHP، بدّل، جرّب من بره، وارجع لوحدك لو التجربة وقعت
+# ship.sh --back <url>         : رجّع النسخة اللي قبل دي
+set -euo pipefail
+export LC_ALL=C
+source ./conn.sh
+KEEP=3; what=$1; url=$__{2%/}; id=$(date +%Y%m%d-%H%M%S)
+say() { echo "$*"; echo "$(date '+%F %T') $*" >> ship.log; }
+host() { "$__{SSH[@]}" "set -eu; cd ~; $1" < /dev/null; }
+
+swap() { host "mv public_html releases/$1; mv releases/$2 public_html; echo $2 > live.txt"; }     # swap <الشغالة> <الجديدة>
+smoke() {                                                 # smoke.txt: مسار، وبعده النص اللي لازم يبان
+  local path want body
+  while IFS='|' read -r path want; do
+    body=$(curl -fsS -m 10 "$url$path" 2>&1) || { say "SMOKE $path: $__{body:0:80}"; return 1; }
+    [[ $body == *"$want"* ]] || { say "SMOKE $path: the page opens but [$want] is not in it"; return 1; }
+  done < smoke.txt
+}
+
+host 'mkdir uploading' 2> /dev/null || { say "LOCKED: another deploy is running, or there is no connection. Nobody is deploying? rmdir ~/uploading"; exit 3; }
+trap 'host "rmdir uploading"' EXIT
+now=$(host 'mkdir -p releases shared public_html
+  if [ ! -f live.txt ]; then                              # أول مرة: صور العملاء تطلع بره النسخ
+    if [ -d public_html/uploads ] && [ ! -L public_html/uploads ]; then mv public_html/uploads shared/uploads; ln -s ../shared/uploads public_html/uploads; fi
+    mkdir -p shared/uploads; echo 00000000-first > live.txt
+  fi
+  cat live.txt')
+
+if [ "$what" = --back ]; then
+  prev=$(host 'ls releases' | sort | awk -v now="$now" '$0 < now' | tail -1)
+  [ -n "$prev" ] || { say "there is nothing before $now"; exit 1; }
+  swap "$now" "$prev"; say "BACK: $now -> $prev"; smoke; exit
+fi
+
+[ -s "$what/index.php" ] || [ -s "$what/index.html" ] || { say "no index file in $what"; exit 2; }
+drop() { say "$1"; host "rm -rf releases/$id"; exit 1; }
+tar czf - -C "$what" . | "$__{SSH[@]}" "mkdir releases/$id && tar xzf - -C releases/$id" || drop "STOP: the upload was cut"
+
+sums='find . -type f -exec md5sum {} +'
+here=$(cd "$what" && eval "$sums" | sed 's/^\([0-9a-f]\{32\}\) \*/\1  /' | sort -k2)
+there=$(host "cd releases/$id && $sums" | sort -k2)
+[ -n "$there" ] && [ "$here" = "$there" ] || drop "STOP: what arrived is not what was sent"
+broken=$(host "cd releases/$id && find . -name '*.php' -exec php -l {} \; 2>&1" | grep -E '(Parse|Fatal) error' || true)
+[ -z "$broken" ] || drop "STOP: $__{broken%%$'\n'*}"
+
+host "rm -rf releases/$id/uploads; ln -s ../shared/uploads releases/$id/uploads"
+swap "$now" "$id"
+if smoke; then
+  say "LIVE $id ($(wc -l <<< "$here" | tr -d ' ') files)"
+  host "ls releases | sort | head -n -$((KEEP - 1)) | while read -r r; do rm -rf \"releases/\$r\"; done"
+else
+  swap "$id" "$now"; drop "ROLLED BACK to $now"
+fi
+~~~
+
+~~~text smoke.txt
+/|<h1>Flower shop
+/order.php|Total: 
+/uploads/rose.jpg|rose
+~~~
+
+~~~bash make-site.sh
+#!/usr/bin/env bash
+# make-site.sh <نسخة> : موقع PHP صغير
+rm -rf site; mkdir -p site/uploads
+echo "<?php echo '<h1>Flower shop $1</h1>';" > site/index.php
+echo '<?php echo "Total: " . 3 * 45;' > site/order.php
+~~~
+
+~~~bash test.sh
+#!/usr/bin/env bash
+# test.sh : كل طريقة ممكن النشر يقع بيها. لازم كله PASS
+U=http://127.0.0.1:8080; source ./conn.sh; fail=0
+check() { if [[ $2 == *"$3"* ]]; then echo "PASS  $1"; else echo "FAIL  $1: got [$2]"; fail=1; fi; }
+# الموقع قبل الأداة: فولدر عادي، وفيه صورة رفعها عميل
+"$__{SSH[@]}" 'rm -rf releases shared public_html uploading live.txt; mkdir -p public_html/uploads; echo "a rose" > public_html/uploads/rose.jpg; echo old > public_html/index.html' < /dev/null
+
+bash make-site.sh v1; check "first deploy"                      "$(bash ship.sh site $U)" "LIVE"
+sleep 1; bash make-site.sh v2; check "second deploy"            "$(bash ship.sh site $U)" "LIVE"
+check "visitors see v2"                                         "$(curl -s $U/)" "v2"
+check "a customer's upload is still there"                      "$(curl -s $U/uploads/rose.jpg)" "a rose"
+
+sleep 1; bash make-site.sh v3; echo '<?php echo "Total: " . ;' > site/order.php
+check "a file that does not parse never goes live"              "$(bash ship.sh site $U)" "STOP: PHP Parse error"
+check "still v2"                                                "$(curl -s $U/)" "v2"
+sleep 1; echo '<?php echo total(3);' > site/order.php
+check "parses, but breaks when opened: back alone"              "$(bash ship.sh site $U)" "ROLLED BACK"
+check "still v2 again"                                          "$(curl -s $U/)" "v2"
+
+"$__{SSH[@]}" 'mkdir uploading' < /dev/null
+check "a second person is refused"                              "$(bash ship.sh site $U)" "LOCKED"
+"$__{SSH[@]}" 'rmdir uploading' < /dev/null
+check "back by hand"                                            "$(bash ship.sh --back $U)" "BACK"
+check "visitors see v1"                                         "$(curl -s $U/)" "v1"
+for v in v4 v5 v6; do sleep 1; bash make-site.sh $v; bash ship.sh site $U > /dev/null; done
+check "old releases are cleaned, 3 stay"                        "$("$__{SSH[@]}" 'ls -d releases/* public_html | wc -l' < /dev/null)" "3"
+exit $fail
+~~~
+
+~~~bash
+bash test.sh; echo "exit=$?"
+bash make-site.sh v7 && bash ship.sh site http://127.0.0.1:8080
+bash ship.sh --back http://127.0.0.1:8080
+~~~
+
+~~~text bash test.sh
+PASS  first deploy
+PASS  second deploy
+PASS  visitors see v2
+PASS  a customer's upload is still there
+PASS  a file that does not parse never goes live
+PASS  still v2
+PASS  parses, but breaks when opened: back alone
+PASS  still v2 again
+PASS  a second person is refused
+PASS  back by hand
+PASS  visitors see v1
+PASS  old releases are cleaned, 3 stay
+~~~
+
+## ليه كده
+
+كل خطوة بتمسك حاجة اللي قبلها مبتشوفهاش:
+
+| الخطوة | بتمسك |
+|---|---|
+| [[md5sum]] للطرفين | ملف وصل مقطوع أو موصلش |
+| [[php -l]] هناك | ملف مبيتقريش على نسخة PHP دي |
+| [[smoke.txt]] من بره | دالة مش موجودة، إعداد ناقص، صفحة بتفتح فاضية |
+
+- **[[smoke.txt]] فيه النص اللي لازم يبان،** مش الكود بس. صفحة بيضا بـ 200 أشهر عطل في PHP، و [[curl -f]] لوحده كان هيعدّيها.
+- **[[shared/uploads]]:** صور العملاء بتتكتب وقت ما الموقع شغال، فمينفعش تبقى جوه نسخة بتتبدّل. كل نسخة فيها رابط ليها. وأول مرة تشغّل الأداة على موقع قديم، الصور بتتنقل هناك.
+- [[mkdir uploading]] قفل بينجح لواحد بس، و [[trap]] بيشيله حتى لو النشر وقع.
+- [[drop]] بيمسح النسخة الفاشلة، فـ [[releases/]] فيه نسخ اشتغلت بس، و [[--back]] عمره ما يرجّعك لواحدة بايظة.
+- بين الـ [[mv]] الأولى والتانية فيه لحظة صغيرة من غير [[public_html]]. الاتنين في أمر واحد على السيرفر، فهي أجزاء من الثانية.
+
+## الغلطات اللي حصلت
+
+**١) الرابط (symlink) و PHP.** أول نسخة كانت بتخلّي [[public_html]] رابط على [[releases/…]] وتبدّل الرابط، زي ما كل الشروحات بتقول. الاختبار قال [[LIVE]] على نسخة **بايظة**، وبعدها الصفحة السليمة رجّعت 500. قستها لوحدها: بدّلت الرابط من v1 لـ v2 وفضلت أطلب الصفحة:
+
+~~~text
+من ٠ لـ ١٢٠ ثانية     v1
+بعد ١٢٠ ثانية         v2
+~~~
+
+PHP بيحفظ «المسار ده بيوصل لأنهي ملف» في ذاكرته (realpath cache) لمدة [[realpath_cache_ttl]]: ١٢٠ ثانية افتراضيًا، ومن وثائق PHP مينفعش تتغيّر من [[.user.ini]]. فالفحص كان بيشوف القديم ويقول تمام. على سيرفر بتاعك بتعمل reload لـ PHP-FPM بعد التبديل. هنا معندكش صلاحية، فالحل إن [[public_html]] يفضل فولدر حقيقي ونبدّل بـ [[mv]].
+
+**٢) [[grep error]].** أول فحص للـ PHP كان [[php -l … | grep error]]، ووقّف **كل** نشرة: لما الملف سليم [[php -l]] بيطبع [[No syntax errors detected]]، وفيها كلمة error. الاختبار مسكها من أول سطر. النمط بقى [[(Parse|Fatal) error]].
+
+**حدوده:** لو النشرة غيّرت جداول الداتابيز، رجوع الملفات مبيرجّعش الجداول. خلّي أي تعديل في الجداول يشتغل مع النسختين القديمة والجديدة.` },
+        { lvl: 'فكرة', t: R`نسخة احتياطية بتثبت إنها نسخة`, what: R`«عندنا backup» جملة محدش بيتأكد منها غير يوم الكارثة. صمّم سحب يومي من الاستضافة لجهازك، بشرط واحد: ملف متفكّش ومتقارنش ميتسمّاش نسخة. وفكّر في الأسئلة: الموقع بيتغيّر وقت النسخ، والموقع نفسه اتمسح ونسختك الجديدة هتمسح القديمة، واحتفظ بكام. ده تصميم واحد.`, done: R`نسخة عادية بتقول [[opened and compared]]، وموقع نصه اتمسح بيتقال عليه [[SUSPICIOUS]] ومبيتحفظش فوق السليم، والقديم بيتمسح لوحده.`, ext: R`زوّد نسخة الداتابيز ([[mysqldump --single-transaction]] على ssh)، ونسخة تانية في مكان تالت، ورسالة لو عدّى يومين من غير نسخة سليمة: السكربت اللي مبيشتغلش مبيشتكيش.`, sol: R`## شكله
+
+~~~text bash try.sh
+--- normal
+saved site-20261224-220213.tgz: 21 files, 601694 bytes, opened and compared
+exit=0
+--- half deleted
+SUSPICIOUS: 11 files, last time 21. Look at the site first. If it is right: FORCE=1
+exit=1
+--- a visitor uploads all the time
+try 1: the site changed while it was being copied
+saved site-20261224-220219.tgz: 12 files, 301036 bytes, opened and compared
+exit=0
+--- keep 2
+saved site-20261224-220222.tgz: 12 files, 301036 bytes, opened and compared
+removed old site-20261224-220213.tgz
+saved site-20261224-220224.tgz: 12 files, 301036 bytes, opened and compared
+removed old site-20261224-220219.tgz
+4
+--- wrong folder
+sh: cd: line 0: can't cd to /home/u742/nothing: No such file or directory
+exit=2
+~~~
+
+## الكود
+
+المعمل من أول مشروع في الوحدة. وفي فولدر المشروع:
+
+~~~bash pull-backup.sh
+#!/usr/bin/env bash
+# pull-backup.sh <فولدر على الاستضافة> : نسخة بتتسحب، وبتتفك، وبتتقارن. لو مثبتتش مبتتسمّاش نسخة
+set -euo pipefail
+export LC_ALL=C
+source ./conn.sh
+src=$1 KEEP=$__{KEEP:-7}; mkdir -p backups
+mkdir backups/.lock 2> /dev/null || { echo "another backup is running, or one died: backups/.lock"; exit 3; }
+tmp=$(mktemp -d); trap 'rm -rf "$tmp" backups/.lock' EXIT
+sums='find . -type f -exec md5sum {} +'
+
+for try in 1 2 3; do
+  "$__{SSH[@]}" "cd ~/$src && $sums" < /dev/null | sort -k2 > "$tmp/before"
+  "$__{SSH[@]}" "tar czf - -C ~/$src ." < /dev/null > "$tmp/site.tgz"
+  rm -rf "$tmp/open"; mkdir "$tmp/open"; tar xzf "$tmp/site.tgz" -C "$tmp/open"           # الاختبار: اتفكت فعلًا؟
+  (cd "$tmp/open" && eval "$sums") | sed 's/^\([0-9a-f]\{32\}\) \*/\1  /' | sort -k2 > "$tmp/copy"
+  [ -s "$tmp/copy" ] || { echo "EMPTY: nothing came from ~/$src"; exit 2; }
+  if cmp -s "$tmp/before" "$tmp/copy"; then ok=1; break; fi
+  ok=0; echo "try $try: the site changed while it was being copied"
+done
+[ "$ok" = 1 ] || { echo "FAILED: no clean copy in 3 tries, nothing was saved"; exit 1; }
+
+files=$(wc -l < "$tmp/copy" | tr -d ' ')
+last=$(ls backups | grep '\.md5$' | tail -1 || true)
+if [ -n "$last" ] && [ -z "$__{FORCE:-}" ]; then
+  was=$(wc -l < "backups/$last" | tr -d ' ')
+  [ $((files * 10)) -ge $((was * 7)) ] || { echo "SUSPICIOUS: $files files, last time $was. Look at the site first. If it is right: FORCE=1"; exit 1; }
+fi
+name=site-$(date +%Y%m%d-%H%M%S)
+mv "$tmp/site.tgz" "backups/$name.tgz"; mv "$tmp/copy" "backups/$name.md5"
+echo "saved $name.tgz: $files files, $(wc -c < "backups/$name.tgz" | tr -d ' ') bytes, opened and compared"
+ls backups | grep '\.tgz$' | sort | awk -v keep="$KEEP" '{ a[NR] = $0 } END { for (i = 1; i <= NR - keep; i++) print a[i] }' |
+  while IFS= read -r old; do rm -f "backups/$old" "backups/$__{old%.tgz}.md5"; echo "removed old $old"; done
+~~~
+
+~~~bash try.sh
+#!/usr/bin/env bash
+# try.sh : نسخة عادية، وموقع نصه اتمسح، وموقع بيتغيّر وقت النسخ
+source ./conn.sh; rm -rf backups
+"$__{SSH[@]}" 'rm -rf shop; mkdir -p shop/img; echo hi > shop/index.html; for i in $(seq 20); do head -c 30000 /dev/urandom > "shop/img/photo $i.jpg"; done' < /dev/null
+echo "--- normal";        bash pull-backup.sh shop; echo "exit=$?"
+echo "--- half deleted";  "$__{SSH[@]}" 'rm -f shop/img/photo\ 1?.jpg' < /dev/null; sleep 1; bash pull-backup.sh shop; echo "exit=$?"; ls backups
+echo "--- a visitor uploads all the time"
+"$__{SSH[@]}" 'touch busy; while [ -e busy ]; do date +%N > shop/counter.txt; sleep 0.05; done' < /dev/null & sleep 1
+FORCE=1 bash pull-backup.sh shop; echo "exit=$?"; "$__{SSH[@]}" 'rm busy' < /dev/null; wait
+echo "--- keep 2";        for i in 1 2; do sleep 1; FORCE=1 KEEP=2 bash pull-backup.sh shop; done; ls backups | wc -l
+echo "--- wrong folder";  bash pull-backup.sh nothing; echo "exit=$?"
+~~~
+
+## ليه التصميم ده
+
+- **سحب من عندك، مش رفع من الاستضافة.** لو حد اخترق الاستضافة ومعاها مفتاح لمكان النسخ، هيمسحهم كمان. هنا الاستضافة متعرفش النسخ فين.
+- **الاختبار جوه النسخ:** الأرشيف بيتفك في فولدر مؤقت، وبصمة كل ملف بتتقارن بالاستضافة. الاسم النهائي بييجي بعد كده بس، فأي [[site-….tgz]] في الفولدر اتفك فعلًا مرة.
+- **القايمة [[before]] بتتاخد قبل السحب.** لو ملف اتغيّر في النص المقارنة بتقع وبيعيد لحد ٣ مرات. ملف بيتغيّر كل لحظة على موقع كبير ممكن يفشّل التلاتة: ساعتها استثنيه بالاسم، ومتلغيش المقارنة.
+- **[[SUSPICIOUS]] هو أهم سطر.** أخطر سيناريو: الموقع اتمسح، والنسخ التلقائي حفظ الفاضي ٧ أيام ورا بعض، ومسح آخر نسخة سليمة. هنا أي نقص أكتر من ٣٠٪ بيوقّف ويستنى عين، ومفيش قديم بيتمسح غير بعد جديد سليم.
+- [[.md5]] جنب كل نسخة: تتأكد منها بعد سنة، وتقارن نسختين من غير ما تفكّهم.
+
+الغلطة الشائعة: تقيس بحجم الملف. أرشيف مقطوع بحجم معقول، وأرشيف كامل لموقع اتخرّب، الاتنين شكلهم سليم. واللي الأداة دي **مبتمسكوش**: ملفات اتغيّر محتواها بس وعددها زي ما هو (موقع اتخرّب). عشان كده بنحتفظ بـ ٧ مش واحدة.` },
+      ],
       items: [
         {
           cmd: "ssh 'git pull'",
@@ -459,8 +1176,8 @@ define("DB_PASS", "s3cret");
           title: "تأمين موقع PHP على Apache من غير صلاحيات سيرفر",
           desc: "أغلب الاستضافات المشتركة Apache، و [[.htaccess]] هو المكان الوحيد اللي تتحكم فيه. الملف ده بيمنع تنفيذ PHP في فولدر الرفع، ويقفل ملفات الإعدادات و [[.git]] و [[.env]]، ويمنع عرض محتوى الفولدرات، ويوحّد الدومين، ويعمل روابط من غير .php بشرط إن الملف موجود.",
           example: R`RewriteEngine On
-RewriteRule ^uploads/.*\.(php|phtml|phar|php[0-9])$ - [NC,F,L]
-RewriteRule ^includes/.*\.php$ - [NC,F,L]
+RewriteRule ^uploads/.*\.(php|phtml|phar|php[0-9])(/|$) - [NC,F,L]
+RewriteRule ^includes/.*\.php(/|$) - [NC,F,L]
 RewriteCond %{HTTP_HOST} ^www\.example\.com$ [NC]
 RewriteRule ^(.*)$ https://example.com/$1 [R=301,L]
 RedirectMatch 404 /\.(git|env)
@@ -530,8 +1247,8 @@ ErrorDocument 404 /404.php
 ## ٢. أول قاعدتين: منع
 
 ~~~bash
-RewriteRule ^uploads/.*\.(php|phtml|phar|php[0-9])$ - [NC,F,L]
-RewriteRule ^includes/.*\.php$ - [NC,F,L]
+RewriteRule ^uploads/.*\.(php|phtml|phar|php[0-9])(/|$) - [NC,F,L]
+RewriteRule ^includes/.*\.php(/|$) - [NC,F,L]
 ~~~
 
 [[RewriteRule]] ليها ٣ أجزاء: الـ pattern (regex على المسار من غير [[/]] الأولانية)، والهدف، والـ flags بين [[[ ]]].
@@ -545,7 +1262,9 @@ RewriteRule ^includes/.*\.php$ - [NC,F,L]
 | [[.*]] | أي حاجة (أي حرف، أي عدد) |
 | [[\.]] | نقطة حقيقية |
 | القوسين وجواهم الامتدادات | واحد منهم: [[php]] أو [[phtml]] أو [[phar]] أو [[php[0-9]]] (يعني php5 و php7 وغيرهم). الخط العمودي بينهم معناه «أو» |
-| [[$]] | آخر المسار |
+| القوس الأخير | بعد الامتداد: [[/]]، أو [[$]] يعني آخر المسار |
+
+ليه مش [[$]] لوحدها؟ لأن Apache بيقبل كلام زيادة بعد اسم الملف (اسمه path info). على Apache 2.4.67 طلب [[/uploads/photo.php/x.jpg]] **نفّذ** [[photo.php]] مع إن القاعدة بـ [[$]] موجودة: المسار آخره [[.jpg]] فمطابقش. بـ [[(/|$)]] رجع 403.
 
 ليه كل الامتدادات؟ لأن السيرفر بينفّذ أكتر من امتداد: في التجربة [[x.phtml]] اتنفذ وطبع [[pwned]] قبل الملف.
 
@@ -2134,7 +2853,412 @@ for n in learn.example.test a.b.example.test example.learn.test myexample.test; 
   case "$n" in *.example.test) echo "$n: under example.test";; *) echo "$n: not yours";; esac
 done`, expect: [R`exact: found`, R`partial: not matched`, R`learn.example.test: under example.test`, R`a.b.example.test: under example.test`, R`example.learn.test: not yours`, R`myexample.test: not yours`] },
           ],
-        }
+        },
+        {
+          cmd: "كل ملف وصل؟ md5sum للطرفين",
+          title: "رفعت الموقع على ssh والعدد مظبوط، وصورة واحدة مقطوعة: قارن محتوى كل ملف على الطرفين، وبدّل الفولدر بعد ما يثبت، واعرف من رسالة ssh المشكلة مفتاح ولا شبكة",
+          learn: R`تفرّق من رسالة [[ssh]] الواحدة بين مفتاح مش متضاف، وبورت غلط، وسيرفر مش بيرد. وتعمل قايمة بصمات [[md5sum]] على الطرفين وتقارنهم بـ [[cmp]]، فتمسك الملف المقطوع والناقص والزيادة بالاسم. وتخلّي التبديل مستحيل قبل ما المقارنة تنجح، وتبعت المتغيّر بس.`,
+          out: R`العدد متساوي و [[comm]] بيقول مفيش فرق، و [[verify.sh]] بيقول [[DIFFERENT ./img/leaf-33.bin]] ويخرج بـ 1. ورفع سليم: [[identical: 63 files]] وبعده [[live now: <h1>Plants v1]]. ورفع مقطوع: الموقع فضل على القديم.`,
+          desc: R`موقع نباتات static على استضافة مشتركة، والرفع بـ [[tar]] على [[ssh]] (درس «موقع ثابت كبير: tar على ssh»). الرفعة خلصت من غير رسالة غلط، وعدد الملفات على السيرفر نفس اللي عندك. تاني يوم حد قال: صورة في المعرض نصها رمادي.
+عدد الملفات بيجاوب على «كام ملف؟»، والسؤال كان «كل ملف وصل **كامل**؟». ملف اتقطع في النص ليه اسم، وبيتعدّ.
+الطريقة:
+1. [[ready.sh]]: ينفع أرفع دلوقتي؟ ولو لأ، مين السبب.
+2. ارفع في فولدر جديد [[next]]، مش فوق الشغال.
+3. [[verify.sh]]: بصمة كل ملف هنا وهناك، ومقارنة.
+4. لو متطابقين بس: بدّل [[next]] مكان [[live]]، والقديم يفضل في [[prev]].`,
+          example: R`bash ready.sh
+find site -type f -exec md5sum {} + | head -2
+tar czf - -C site . | ssh -p 2222 -i ./deploy -o BatchMode=yes -o UserKnownHostsFile=./known u742@127.0.0.1 'mkdir -p site/next && tar xzf - -C site/next'
+bash verify.sh site /home/u742/site/next
+bash put.sh site
+bash put-changed.sh site`,
+          lines: [
+            R`سؤال قبل الرفع: المفتاح مقبول والسيرفر بيرد؟ بيطبع سبب واحد واضح لو لأ.`,
+            R`[[md5sum]] بيقرا الملف كله ويطلّع ٣٢ حرف: بصمة للمحتوى. بايت واحد اتغيّر = بصمة تانية. [[-exec … {} +]] بيبعتله ملفات كتير في نداء واحد.`,
+            R`[[-C site .]] = ادخل الفولدر وخد كل اللي جواه، والفك في [[next]]، فولدر محدش بيزوره. المسار هناك من غير [[/]] في أوله، فبيتحسب من فولدر اليوزر [[/home/u742]].`,
+            R`المقارنة: [[identical]]، أو اسم كل ملف ناقص أو زيادة أو مختلف.`,
+            R`الخطوات كلها مع بعض: ارفع، اثبت، بدّل. لو الإثبات فشل بيقف.`,
+            R`نفس الحكاية، بس بيبعت الملفات اللي **محتواها** اتغيّر، حتى لو بنفس الاسم.`,
+          ],
+          try: R`في المعمل، بعد ما ترفع في [[next]]، اكتب نص صورة بإيدك: [[ssh … 'head -c 4096 > /home/u742/site/next/img/leaf-33.bin' < site/img/leaf-33.bin]]. عدّ الملفات على الطرفين، وبعدين شغّل [[verify.sh]].`,
+          pre: ["vps/موقع ثابت كبير: tar على ssh", { to: "bash/diff <( ) و comm و cmp", why: R`لو لسه ماستخدمتش [[cmp]] و [[comm]]` }],
+          teach: R`## المعمل
+
+الاستضافة container فيه سيرفر SSH ويوزر عادي، والبورت مفتوح على جهازك بس:
+
+~~~dockerfile Dockerfile
+FROM alpine:3.20
+RUN apk add --no-cache openssh-server && ssh-keygen -A && adduser -D -s /bin/sh u742 && passwd -u u742
+RUN mkdir -p /home/u742/.ssh /home/u742/site/live && chown -R u742 /home/u742 && chmod 700 /home/u742/.ssh
+CMD ["/usr/sbin/sshd", "-D", "-e", "-p", "2222"]
+~~~
+
+~~~bash make-site.sh
+#!/usr/bin/env bash
+# make-site.sh : موقع تجربة ٦٣ ملف، منهم اسم فيه مسافة
+mkdir -p site/img site/js
+echo '<h1>Plants v1</h1><script src="js/app.js"></script>' > site/index.html
+echo 'console.log("v1")' > site/js/app.js
+for i in $(seq -w 1 60); do head -c $((3000 + 10#$i * 400)) /dev/urandom > "site/img/leaf-$i.bin"; done
+cp site/img/leaf-01.bin "site/img/leaf 01 copy.bin"
+~~~
+
+~~~bash
+docker build -q -t plants-host . && docker run -d --rm --name plants-host -p 127.0.0.1:2222:2222 plants-host
+bash make-site.sh
+ssh-keygen -t ed25519 -N "" -C plants-deploy -f ./deploy -q      # مفتاح للرفع ده بس، في فولدر المعمل
+~~~
+
+إعدادات الاتصال في ملف واحد، وكل السكربتات بتقراه:
+
+~~~bash conn.sh
+# conn.sh : إعدادات الاتصال، بتتقري بـ source من باقي السكربتات
+HOST=$__{HOST:-u742@127.0.0.1} PORT=$__{PORT:-2222}
+SSH=(ssh -p "$PORT" -i ./deploy -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 -o UserKnownHostsFile=./known "$HOST")
+~~~
+
+| الاختيار | ليه |
+|---|---|
+| [[-i ./deploy]] و [[IdentitiesOnly=yes]] | المفتاح ده بس، متجرّبش مفاتيحي التانية |
+| [[BatchMode=yes]] | ممنوع تسأل عن باسورد: افشل فورًا |
+| [[ConnectTimeout=5]] | السيرفر الساكت ميوقّفنيش دقيقتين |
+| [[UserKnownHostsFile=./known]] | بصمة سيرفر المعمل متدخلش ملفك الحقيقي |
+
+---
+
+## ١. «مش بيرفع»: مفتاح ولا شبكة؟
+
+الاتنين بيخرجوا بنفس الكود، [[255]]، فالكود لوحده مبيقولش حاجة. الفرق في الرسالة:
+
+~~~bash ready.sh
+#!/usr/bin/env bash
+# ready.sh : ينفع أرفع دلوقتي؟ ولو لأ، المشكلة فين
+source ./conn.sh
+if err=$("$__{SSH[@]}" true 2>&1 </dev/null); then echo "ready"; exit 0; fi
+case $err in
+  *"Permission denied"*)             echo "KEY: the server answers, this key is not accepted. Add deploy.pub in the panel";;
+  *"Host key verification failed"*)  echo "HOST KEY: unknown or changed server key. Compare the fingerprint first";;
+  *"refused"*)                       echo "PORT: the machine answers, nothing listens on port $PORT";;
+  *"timed out"*)                     echo "NETWORK: no reply within 5s. Firewall, wrong address, or server down";;
+  *"Could not resolve"*)             echo "NAME: this host name does not exist";;
+  *)                                 echo "OTHER: $err";;
+esac
+exit 1
+~~~
+
+~~~text
+(أول مرة خالص)                          HOST KEY: unknown or changed server key. Compare the fingerprint first
+(بعد known، والمفتاح لسه متضافش)        KEY: the server answers, this key is not accepted. Add deploy.pub in the panel
+(بعد ما ضفته)                           ready
+PORT=2223 bash ready.sh                 PORT: the machine answers, nothing listens on port 2223
+(docker pause plants-host)              NETWORK: no reply within 5s. Firewall, wrong address, or server down
+HOST=u742@hosting.example bash ready.sh NAME: this host name does not exist
+~~~
+
+- **KEY** معناها إن الشبكة والعنوان والبورت **كلهم سليمين**. متلمسش الفايروول.
+- **NETWORK** معناها إنك لسه موصلتش للمفتاح أصلًا. متعملش مفتاح جديد.
+- **HOST KEY** أول مرة طبيعية: [[ssh-keyscan -p 2222 127.0.0.1 > known]]، وبعدها [[ssh-keygen -lf known]] وقارن البصمة باللي في لوحة الاستضافة. لو طلعت بعد شهور من الشغل، السيرفر اتغيّر أو حد في النص: وقف واسأل.
+- لو الاتصال نجح، [[ssh]] بيرجّع كود **الأمر نفسه**: [[ssh … 'exit 7']] رجّع [[7]]. عشان كده [[255]] معناها «الاتصال» مش «الأمر».
+
+إضافة المفتاح في المعمل (في الحقيقة: تلزق [[deploy.pub]] في اللوحة):
+
+~~~bash
+docker exec -i plants-host sh -c 'cat > /home/u742/.ssh/authorized_keys; chown u742 /home/u742/.ssh/authorized_keys; chmod 600 /home/u742/.ssh/authorized_keys' < deploy.pub
+~~~
+
+---
+
+## ٢. العدد مش دليل
+
+رفعت الـ ٦٣ ملف في [[next]] (سطر [[tar]] اللي في المثال)، وبعدها كتبت نص صورة واحدة بس فوق الكاملة، زي نقل وقع في النص:
+
+~~~bash
+source ./conn.sh
+"$__{SSH[@]}" 'head -c 4096 > site/next/img/leaf-33.bin' < site/img/leaf-33.bin
+(cd site; find . -type f | LC_ALL=C sort) > here.txt
+"$__{SSH[@]}" 'cd site/next; find . -type f' < /dev/null | LC_ALL=C sort > there.txt
+wc -l here.txt there.txt; comm -3 here.txt there.txt | wc -l
+~~~
+
+~~~text
+  63 here.txt
+  63 there.txt
+ 126 total
+0
+~~~
+
+نفس العدد، ونفس الأسامي، و [[comm]] بيقول مفيش ولا فرق. والملف بايظ. الحجم الكلي ([[du]]) كمان بيقرّب، وبيختلف بين نظامين من غير أي مشكلة.
+
+---
+
+## ٣. قارن المحتوى: [[verify.sh]]
+
+~~~bash verify.sh
+#!/usr/bin/env bash
+# verify.sh <local dir> <remote dir> : كل ملف وصل بنفس المحتوى؟
+set -euo pipefail
+export LC_ALL=C
+source ./conn.sh
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+list='find . -type f -exec md5sum {} +'
+(cd "$1" && eval "$list") | sed 's/^\([0-9a-f]\{32\}\) \*/\1  /' | sort -k2 > "$tmp/here"
+"$__{SSH[@]}" "cd '$2' && $list" </dev/null | sort -k2 > "$tmp/there"
+[ -s "$tmp/here" ] && [ -s "$tmp/there" ] || { echo "EMPTY LIST: nothing was compared"; exit 2; }
+if cmp -s "$tmp/here" "$tmp/there"; then echo "identical: $(wc -l < "$tmp/here" | tr -d ' ') files"; exit 0; fi
+awk '{ h = substr($0, 1, 32); f = substr($0, 35) }
+     NR == FNR { here[f] = h; next }
+     !(f in here)   { print "EXTRA     " f; next }
+     here[f] != h   { print "DIFFERENT " f }
+     { delete here[f] }
+     END { for (f in here) print "MISSING   " f }' "$tmp/here" "$tmp/there" | sort
+exit 1
+~~~
+
+~~~text bash verify.sh site /home/u742/site/next
+DIFFERENT ./img/leaf-33.bin
+exit=1
+~~~
+
+وبعد ما مسحت ملف هناك وزوّدت واحد:
+
+~~~text
+DIFFERENT ./img/leaf-33.bin
+EXTRA     ./old.txt
+MISSING   ./img/leaf 01 copy.bin
+~~~
+
+حتة حتة:
+
+- [[cd]] الأول وبعده [[find .]]: عشان الأسامي تطلع [[./img/…]] على الطرفين. لو كتبت المسار الكامل كل السطور هتختلف.
+- **الـ [[sed]] ده مش زينة.** نفس الملف، ونفس البصمة، وسطرين مختلفين:
+
+~~~text
+e26d35ce95912f8b8e3c75c7a27eae54 *index.html      (Git Bash على ويندوز)
+e26d35ce95912f8b8e3c75c7a27eae54  index.html      (السيرفر)
+~~~
+
+  النجمة = «قريته binary». من غير ما نشيلها [[cmp]] هيقول إن **كل** الملفات مختلفة. لو فحص قالك «كله غلط»، شك في الفحص الأول.
+- [[sort -k2]] مع [[LC_ALL=C]]: ترتيب بالاسم، ونفس الترتيب على أي جهاز.
+- [[cmp -s]]: الملفين متطابقين بايت ببايت؟ من غير كلام، كود الخروج بس.
+- [[awk]] بيشتغل لو فيه فرق: بيحفظ اللي هنا، ويقارن اللي هناك، واللي فضل في الآخر = ناقص.
+- [[</dev/null]] على [[ssh]]: عشان ميسحبش الـ stdin بتاع السكربت.
+
+**حاول تكسره:** أخطر فحص هو اللي بيقول «تمام» وهو مشافش حاجة. قايمتين فاضيين متطابقين!
+
+~~~text
+bash verify.sh site /home/u742/nothing    sh: cd: line 0: can't cd to /home/u742/nothing: No such file or directory   exit=2
+bash verify.sh فولدر-فاضي …/next          EMPTY LIST: nothing was compared                                            exit=2
+~~~
+
+[[pipefail]] مسك الأولى، وسطر [[-s]] مسك التانية.
+
+---
+
+## ٤. متبدّلش غير بعد الإثبات: [[put.sh]]
+
+~~~bash put.sh
+#!/usr/bin/env bash
+# put.sh <local dir> : يرفع لفولدر جديد، ويثبت إنه وصل، وبعدين يبدّل
+set -euo pipefail
+source ./conn.sh
+R=/home/u742/site
+"$__{SSH[@]}" "mkdir $R/uploading" </dev/null || { echo "LOCKED: another upload is running, or one died. If nobody is uploading: rmdir $R/uploading"; exit 3; }
+trap '"$__{SSH[@]}" "rmdir $R/uploading" </dev/null' EXIT
+"$__{SSH[@]}" "rm -rf $R/next && mkdir -p $R/next" </dev/null
+tar czf - -C "$1" . | "$__{SSH[@]}" "tar xzf - -C $R/next"
+bash verify.sh "$1" "$R/next"
+"$__{SSH[@]}" "set -e; cd $R; rm -rf prev; if [ -e live ]; then mv live prev; fi; mv next live" </dev/null
+echo "live now: $("$__{SSH[@]}" "grep -o '<h1>[^<]*' $R/live/index.html" </dev/null)"
+~~~
+
+~~~text bash put.sh site
+identical: 63 files
+live now: <h1>Plants v1
+~~~
+
+- [[set -e]] هو اللي بيحمي الموقع: [[verify.sh]] لو خرج بـ 1، سطر التبديل مبيتنفذش.
+- [[mkdir $R/uploading]] علامة «فيه رفع شغال». [[mkdir]] بينجح لواحد بس، حتى لو اتنين كتبوه في نفس اللحظة. من غيرها رفعتين مع بعض (انت وزميلك، أو انت والـ CI) هيمسحوا [[next]] من تحت بعض، وممكن التانية تمسح بعد ما الأولى اتأكدت وقبل ما تبدّل. جرّبت الاتنين مع بعض (في آخر التجارب، بعد التمرين التالت، فالموقع كان بقى ٦٤ ملف ونسخة v3):
+
+~~~text
+B mkdir: can't create directory '/home/u742/site/uploading': File exists
+B LOCKED: another upload is running, or one died. If nobody is uploading: rmdir /home/u742/site/uploading
+A identical: 64 files
+A live now: <h1>Plants v3
+~~~
+
+- [[trap … EXIT]] بيشيل العلامة لما السكربت يخلص، نجح أو فشل. لو النت قطع خالص هتفضل، والرسالة بتقولك تشيلها إزاي.
+
+وجرّبت أقطع الـ stream بعد ٩٠ ألف بايت ([[| head -c 90000 |]] في النص، التمرين الرابع):
+
+~~~text
+tar: -: Cannot write: Broken pipe
+tar: Error is not recoverable: exiting now
+tar: unexpected end of file
+tar: short read
+exit=1
+~~~
+
+والموقع فضل على النسخة اللي كانت شغالة. والرجوع للي قبله تبديل عكسي على السيرفر:
+
+~~~bash
+ssh … 'set -e; cd /home/u742/site; mv live bad; mv prev live; mv bad prev'
+~~~
+
+**حدود الطريقة:** بين الـ [[mv]] الأولى والتانية فيه لحظة مفيهاش [[live]]. على موقع static عليه زحمة استخدم رابط (symlink) بيتبدّل مرة واحدة (مشروع «نشر بنسخ ورجوع» في تاب bash). لو الموقع PHP متستخدمش الرابط قبل ما تقرا «الغلطة اللي حصلت» في مشروع [[ship.sh]] آخر الوحدة دي. وفي استضافة مبتسمحش تغيّر اسم [[public_html]] بدّل اللي جواه، زي درس «موقع ثابت كبير».
+
+و [[md5]] هنا لكشف **التلف** بس. لو خايف من حد بيغيّر الملفات قصدًا استخدم [[sha256sum]] (نفس السكربت، والبصمة ٦٤ حرف فـ [[32]] تبقى [[64]] و [[35]] تبقى [[67]]).
+
+---
+
+## ٥. البدايل
+
+| البديل | ليه لأ هنا |
+|---|---|
+| عدد الملفات أو [[du]] | ملف مقطوع بيتعدّ |
+| الحجم لكل ملف | بيمسك المقطوع، ومبيمسكش تعديل بنفس الطول |
+| [[rsync -c]] | ممتاز ومش محتاج كل ده، بس مش موجود في Git Bash ولا في كل استضافة |
+| تفتح الموقع وتبص | هتبص على خمس صور من ستين |
+| [[md5sum -c]] على السيرفر | شغال، بس مبيقولكش على الملفات **الزيادة** |
+
+---
+
+## الخلاصة
+
+| السؤال | الأداة |
+|---|---|
+| مفتاح ولا شبكة؟ | رسالة [[ssh]] مع [[BatchMode]] و [[ConnectTimeout]] |
+| وصل كام ملف؟ | [[find | wc -l]]، ومش كفاية |
+| كل ملف سليم؟ | [[md5sum]] على الطرفين و [[cmp]] |
+| إمتى أبدّل؟ | بعد [[identical]] بس |`,
+          deep: {
+            why: R`«مفيش رسالة غلط» و «العدد مظبوط» الاتنين بيبقوا صح والموقع بايظ. ملف JS مقطوع بيوقّع الصفحة كلها، وصورة مقطوعة بيلاقيها عميل بعد أسبوع. المقارنة الكاملة بتاخد ثواني، ومفيش بعدها «يمكن».`,
+            how: R`البصمة بتتحسب من كل بايت في الملف، على كل طرف لوحده، واللي بيتنقل على الشبكة سطر لكل ملف مش الملف. فمقارنة موقع كبير بتكلّف قراية الديسك بس. والقايمتين بنفس الشكل ونفس الترتيب، فـ [[cmp]] بيقول نعم أو لأ، و [[awk]] بيقول مين.`,
+            when: R`أي نقل ملفات مش بـ [[rsync]]: موقع static، نسخة احتياطية قبل ما تمسح الأصل، نقل صور لسيرفر جديد. وقبل أي [[rm]] للنسخة القديمة.`,
+            mistakes: R`- تعدّ الملفات وتقول «وصل».
+- تقارن بعد ما بدّلت، مش قبل.
+- تنسى نجمة Git Bash فكل حاجة تبان مختلفة.
+- قايمتين فاضيين = «متطابق».
+- تعمل مفتاح جديد والمشكلة في البورت.
+- تفك الأرشيف فوق الموقع الشغال.`,
+          },
+          sol: R`[[find | wc -l]] على الطرفين [[63]]، و [[comm -3]] بيقول صفر فروق. [[verify.sh]] قال [[DIFFERENT ./img/leaf-33.bin]] وخرج بـ 1، ولو كان جوه [[put.sh]] مكانش هيبدّل.
+
+اتجرّب من Git Bash على ويندوز 11 لـ [[alpine:3.20]] فيه OpenSSH (المفتاح في فولدر المعمل). اليوزر والموقع مخترعين.`,
+          ref: [
+            { t: "ssh_config(5): BatchMode, ConnectTimeout, IdentitiesOnly", url: "https://man.openbsd.org/ssh_config" },
+            { t: "ssh(1): exit status (255 on error)", url: "https://man.openbsd.org/ssh" },
+            { t: "md5sum(1)", url: "https://man7.org/linux/man-pages/man1/md5sum.1.html" },
+            { t: "cmp(1)", url: "https://man7.org/linux/man-pages/man1/cmp.1.html" },
+            { t: "comm(1)", url: "https://man7.org/linux/man-pages/man1/comm.1.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا الرسالة:** لكل واحدة قول السبب، وأول حاجة تعملها، وحاجة **متعملهاش**: (أ) [[Permission denied (publickey)]] (ب) [[Connection refused]] (ج) [[Connection timed out during banner exchange]] (د) [[Host key verification failed]] بعد ست شهور شغل.`, done: R`أربع إجابات، وفي كل واحدة «متعملش» منطقية.`, sol: R`~~~text
+(أ) وصلت للسيرفر والمفتاح مش مقبول.   ضيف deploy.pub في اللوحة، واتأكد من اسم اليوزر   |  متلمسش الفايروول
+(ب) الجهاز بيرد ومفيش حاجة على البورت. راجع رقم البورت في اللوحة                       |  متعملش مفتاح جديد
+(ج) الاتصال اتفتح والسيرفر ساكت.       استنى وجرّب، وبعدين اسأل الاستضافة               |  متعيدش الرفع في لوب
+(د) بصمة السيرفر غير اللي عندك.        قارنها باللي في لوحة الاستضافة                  |  متمسحش سطر known_hosts على طول
+~~~
+
+الغلطة الشائعة في (د): تعمل اللي الرسالة بتقترحه وتمسح السطر. لو الاستضافة فعلًا غيّرت السيرفر هتلاقي إعلان أو بصمة جديدة في اللوحة. لو مفيش، ممكن حد في النص بيستقبل ملفاتك.` },
+            { lvl: 'تطبيق', t: R`**صلّح البايظ:** السكربت ده بيقول «upload OK» دايمًا: [[[ "$(find site -type f | wc -l)" = "$(find t2 -type f | wc -l)" ] && echo "upload OK"]]. اثبت إنه غلط بنسخة محلية ([[cp -r site t2]]) فيها ملف مقطوع، وصلّحه بسطر أو اتنين من غير ssh.`, done: R`القديم بيقول OK على النسخة البايظة، والجديد بيقول اسم الملف.`, sol: R`~~~bash
+cp -r site t2; head -c 100 site/img/leaf-10.bin > t2/img/leaf-10.bin
+[ "$(find site -type f | wc -l)" = "$(find t2 -type f | wc -l)" ] && echo "upload OK"
+diff <(cd site && find . -type f -exec md5sum {} + | LC_ALL=C sort -k2) \
+     <(cd t2   && find . -type f -exec md5sum {} + | LC_ALL=C sort -k2) && echo "really OK"
+~~~
+
+~~~text الناتج
+upload OK
+11c11
+< 66be7a64a356a08e842f4f44261654b6 *./img/leaf-10.bin
+---
+> e8150d4897150ba125e97f4c7603bc61 *./img/leaf-10.bin
+~~~
+
+- الاتنين على نفس الجهاز، فمش محتاجين نشيل النجمة.
+- [[<( )]] بيخلي ناتج الأمر يتقري كأنه ملف (درس «diff <( ) و comm و cmp»).
+- [[really OK]] مطلعتش لأن [[diff]] خرج بـ 1. ولو الفولدرين فاضيين هتطلع! ده نفس فخ القايمتين الفاضيين، وعشان كده [[verify.sh]] فيه [[-s]].` },
+            { lvl: 'تطبيق', t: R`**ابني [[put-changed.sh]]:** الموقع ٦٠ صورة وبتعدّل سطر واحد. ابعت الملفات اللي محتواها اتغيّر أو الجديدة بس، فوق **نسخة** من اللي شغال، واثبت، وبدّل. وجرّب حالة ملف اتمسح عندك.`, done: R`بيطبع [[send]] للمتغيّر بس، ومرة تانية [[nothing to send]]، وملف ممسوح عندك بيوقف التبديل بـ [[EXTRA]].`, sol: R`~~~bash put-changed.sh
+#!/usr/bin/env bash
+# put-changed.sh <local dir> : يبعت اللي محتواه اتغيّر أو جديد بس، فوق نسخة من اللي شغال
+set -euo pipefail
+export LC_ALL=C
+source ./conn.sh
+R=/home/u742/site
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+list='find . -type f -exec md5sum {} +'
+(cd "$1" && eval "$list") | sed 's/^\([0-9a-f]\{32\}\) \*/\1  /' | sort > "$tmp/here"
+"$__{SSH[@]}" "cd $R/live && $list" </dev/null | sort > "$tmp/there"
+[ -s "$tmp/here" ] && [ -s "$tmp/there" ] || { echo "EMPTY LIST"; exit 2; }
+comm -23 "$tmp/here" "$tmp/there" | cut -c35- > "$tmp/send"
+[ -s "$tmp/send" ] || { echo "nothing to send"; bash verify.sh "$1" "$R/live"; exit; }
+sed 's/^/send /' "$tmp/send"
+"$__{SSH[@]}" "mkdir $R/uploading" </dev/null || { echo "LOCKED: another upload is running, or one died"; exit 3; }
+trap '"$__{SSH[@]}" "rmdir $R/uploading" </dev/null; rm -rf "$tmp"' EXIT
+"$__{SSH[@]}" "rm -rf $R/next && cp -a $R/live $R/next" </dev/null
+tar czf - -C "$1" -T "$tmp/send" | "$__{SSH[@]}" "tar xzf - -C $R/next"
+bash verify.sh "$1" "$R/next"
+"$__{SSH[@]}" "set -e; cd $R; rm -rf prev; mv live prev; mv next live" </dev/null
+echo "live now: $("$__{SSH[@]}" "grep -o '<h1>[^<]*' $R/live/index.html" </dev/null)"
+~~~
+
+~~~text الناتج (غيّرت صورة وصفحة، وزوّدت ملف)
+send ./img/leaf-20.bin
+send ./img/new leaf.txt
+send ./index.html
+identical: 64 files
+live now: <h1>Plants v2
+~~~
+
+- الترتيب هنا بالسطر كله ([[sort]] من غير [[-k2]]) لأن [[comm]] بيقارن السطر كله: بصمة واسم مع بعض. فملف بنفس الاسم وبصمة تانية بيبان «عندك بس». ده الفرق عن مقارنة الأسامي.
+- [[cut -c35-]] = من الحرف ٣٥: بعد ٣٢ حرف بصمة ومسافتين.
+- [[cp -a live next]] على السيرفر نفسه: الستين صورة مبيتنقلوش على النت.
+- ملف مسحته عندك:
+
+~~~text
+send ./index.html
+EXTRA     ./img/leaf-05.bin
+exit=1
+~~~
+
+السكربت وقف ومبدّلش، ومامسحش من نفسه. القرار ليك: امسحه من [[next]]، أو ارفع كله بـ [[put.sh]]. الغلطة الشائعة: تخلّي السكربت يمسح أي زيادة لوحده، ويوم ما تشغّله من الفولدر الغلط يمسح الموقع.` },
+            { lvl: 'تحدي', t: R`**اكسر [[put.sh]]:** اقطع الـ stream في نص الرفع، واتأكد إن الموقع متلمسش. وبعدين فكّر: لو شلت سطر [[verify.sh]]، إيه القطع اللي لسه [[set -o pipefail]] هيمسكه، وإيه اللي هيعدّي منه؟`, done: R`الموقع على النسخة القديمة بعد القطع، وكتبت مثال واحد على الأقل بيعدّي من [[pipefail]].`, sol: R`~~~bash
+sed 's/tar czf - -C "$1" . |/tar czf - -C "$1" . | head -c 90000 |/' put.sh > put-cut.sh
+bash put-cut.sh site; echo "exit=$?"
+~~~
+
+~~~text الناتج
+tar: -: Cannot write: Broken pipe
+tar: Error is not recoverable: exiting now
+tar: unexpected end of file
+tar: short read
+exit=1
+~~~
+
+[[pipefail]] بيمسك أي أمر في السلسلة خرج بغلط، والـ [[tar]] على الناحيتين خرجوا بغلط هنا. اللي بيعدّي منه: حاجة محدش بلّغ عنها.
+
+- ملف اتعدّل على السيرفر بعد الفك (حد تاني، أو سكربت الاستضافة).
+- ملف نسيت تزوّده في قايمة [[tar]]: مفيش غلط، هو بس مش موجود.
+- أداة بتنقل وبتخرج بـ 0 وهي متخطية ملفات.
+
+[[pipefail]] بيقول «محدش اشتكى». [[verify.sh]] بيقول «هما هما». محتاج الاتنين.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`], sh: R`bash`, run: R`export LC_ALL=C
+mkdir -p site/img; for i in 1 2 3; do head -c $((i * 5000)) /dev/urandom > "site/img/leaf $i.bin"; done; echo hi > site/index.html
+cp -r site there; head -c 4096 "site/img/leaf 2.bin" > "there/img/leaf 2.bin"
+echo "count: $(find site -type f | wc -l | tr -d ' ') $(find there -type f | wc -l | tr -d ' ')"
+rm there/index.html; echo x > there/old.txt
+list() { (cd "$1" && find . -type f -exec md5sum {} +) | sed 's/^\([0-9a-f]\{32\}\) \*/\1  /' | sort -k2; }
+list site > a.txt; list there > b.txt
+awk '{ h = substr($0, 1, 32); f = substr($0, 35) }
+     NR == FNR { here[f] = h; next }
+     !(f in here)   { print "EXTRA     " f; next }
+     here[f] != h   { print "DIFFERENT " f }
+     { delete here[f] }
+     END { for (f in here) print "MISSING   " f }' a.txt b.txt | sort`, expect: [R`count: 4 4`, R`DIFFERENT ./img/leaf 2.bin`, R`EXTRA     ./old.txt`, R`MISSING   ./index.html`] },
+          ],
+        },
       ]
     }
 ]);

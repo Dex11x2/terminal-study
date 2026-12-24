@@ -1305,9 +1305,9 @@
   "on": "Windows 11 pwsh 7 (electron-builder 26.15.3, nsis + portable built, not installed)"
  },
  "apps|keytool": {
-  "hash": "88ad38dabd72",
-  "date": "2026-10-07",
-  "on": "docker ubuntu:24.04 + OpenJDK 21 + git; docs: assembleRelease"
+  "hash": "55964086da84",
+  "date": "2026-12-24",
+  "on": "docs: Play App Signing (lost keys)"
  },
  "apps|launcher": {
   "hash": "996ff6eadb54",
@@ -1363,6 +1363,16 @@
   "hash": "f7309312791e",
   "date": "2026-10-07",
   "on": "docker ubuntu:24.04 (grep/sed); docs: aapt"
+ },
+ "apps|قبل ما تضغط Submit": {
+  "hash": "0ff8133f9172",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows, local sites; docs: every Play Console and App Store Connect step, limit and date; all re-run by the reviewer"
+ },
+ "apps|مكتبة so و 16 KB": {
+  "hash": "b3771c54602d",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows; libraries built in python:3-alpine (clang/lld 23); docs: Play rule and dates, AGP/NDK, zipalign, bundletool, emulator; all re-run by the reviewer"
  },
  "arch|.env لكل بيئة": {
   "hash": "a8d7dc4f1c9d",
@@ -2104,6 +2114,11 @@
   "date": "2026-12-23",
   "on": "Git Bash on Windows (curl 8.23.0, file) + pwsh 7.7.1 Invoke-WebRequest, Node lab server on 127.0.0.1"
  },
+ "bash|curl لملف متشارك: اللي نزل ده الملف؟": {
+  "hash": "f53f5c19d8eb",
+  "date": "2026-12-24",
+  "on": "Git Bash on Windows 11, curl 8.23.0, Node 24; get.sh also in bash:3.2 with a stub curl; docs: Google Drive"
+ },
  "bash|cut": {
   "hash": "3fe165abc6e3",
   "date": "2026-12-24",
@@ -2808,6 +2823,11 @@
   "hash": "ff9e993965cd",
   "date": "2026-12-24",
   "on": "docker ubuntu:24.04 (plain, and bash-lab-man with man pages + manpages-dev 6.7); bl-sd4 Node 18.19 as sara; Git Bash on Windows 11; every teach output fence rerun from one run"
+ },
+ "bash|العدد مش دليل: grep -c وعدّاد تاني": {
+  "hash": "d36d2e71f95e",
+  "date": "2026-12-24",
+  "on": "Git Bash and ubuntu, all re-run by the reviewer"
  },
  "bash|تحديث ملف بيانات: نزّل وتحقق وبدّل": {
   "hash": "dbff6a89fa51",
@@ -5319,6 +5339,11 @@
   "date": "2026-12-24",
   "on": "new drill measured in Chrome headless at 390px"
  },
+ "css|حافة غامقة حوالين صورة شفافة": {
+  "hash": "25d16997c545",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows; all re-run by the reviewer"
+ },
  "css|داشبورد ١: الـ shell والـ sidebar والأرقام": {
   "hash": "6c11bca7bda7",
   "date": "2026-12-24",
@@ -5333,6 +5358,11 @@
   "hash": "2020f0aa5a69",
   "date": "2026-11-04",
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول تمارين بقت بتترسم (live و view) ٢٠ نوفمبر من غير تغيير في الكود"
+ },
+ "css|شريط بـ scroll وسّع الصفحة كلها": {
+  "hash": "d85a5107d531",
+  "date": "2026-12-24",
+  "on": "Chrome 159 headless, Node 24; all re-run by the reviewer"
  },
  "css|صفحات بتفيض على 360": {
   "hash": "2f686e91079f",
@@ -5794,6 +5824,11 @@
   "date": "2026-10-07",
   "on": "postgres:18 in Docker (psql)"
  },
+ "data|أدمن جديد على موقع شغال": {
+  "hash": "c7616cd37f01",
+  "date": "2026-12-24",
+  "on": "postgres:18 in Docker; all re-run by the reviewer"
+ },
  "data|أنواع الأعمدة": {
   "hash": "381c246f3576",
   "date": "2026-10-07",
@@ -5858,6 +5893,11 @@
   "hash": "bddabae30936",
   "date": "2026-10-07",
   "on": "docker postgres:18 (psql)"
+ },
+ "data|رابط تأكيد الإيميل راح localhost": {
+  "hash": "b46d1dd2b65d",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows with @supabase/ssr and a fake auth server; all re-run by the reviewer"
  },
  "data|شامل الضريبة": {
   "hash": "03e8b1f48b43",
@@ -6519,6 +6559,11 @@
   "date": "2026-10-06",
   "on": "inner Docker --memory=20m, dmesg"
  },
+ "diag|الرسالة ظهرت من غير تعديل": {
+  "hash": "714720a106fa",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.22, Playwright 1.66 with Chrome"
+ },
  "diag|الساعة غلط": {
   "hash": "b890723c7352",
   "date": "2026-10-06",
@@ -7064,6 +7109,11 @@
   "date": "2026-10-28",
   "on": "Docker 29.6.1 / WSL2 على ويندوز 11 — كل أمر اتشغّل: ubuntu:24.04 و alpine:3.21، و diff و commit (211MB) مقابل Dockerfile (118MB)، و cp في الاتجاهين، و /dev/kvm مش موجود حتى بـ --privileged"
  },
+ "docker|الكونتينر مش واصل لبره": {
+  "hash": "dfab22566ab9",
+  "date": "2026-12-24",
+  "on": "Docker + Compose on Windows 11: postgres:18, node:24-alpine"
+ },
  "docker|المعاينة في docker": {
   "hash": "ab1dbbe7634e",
   "date": "2026-10-28",
@@ -7098,6 +7148,11 @@
   "hash": "2cd3c770a666",
   "date": "2026-12-22",
   "on": "Git Bash + mysql:8.0 (8.0.46) lab; node hmac demo; docs: mysqladmin ping semantics, skip-networking temp server"
+ },
+ "docker|زوّدت العمّال والوقت مقلّش": {
+  "hash": "344852a6ca56",
+  "date": "2026-12-24",
+  "on": "Docker: python:3-alpine 3.15.3, node:24-alpine, ubuntu:24.04; docs: mmap lock, zlib memory size"
  },
  "docker|شبكة مشتركة": {
   "hash": "74ba85f1caab",
@@ -9769,10 +9824,20 @@
   "date": "2026-12-20",
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
+ "git|تعارض JSON كبير: ادمج بالمفتاح": {
+  "hash": "cff1de64e419",
+  "date": "2026-12-24",
+  "on": "Git Bash and Docker, all re-run by the reviewer"
+ },
  "git|تعارض في ملفات متولّدة بس، وبعده git branch -d رافض": {
   "hash": "e5e63333e8b5",
   "date": "2026-12-22",
   "on": "Git Bash on Windows (git 2.56.1) + node:22-alpine (git 2.56.1), isolated git config"
+ },
+ "git|توقف شغل كبير في النص من غير ما تضيّع حاجة": {
+  "hash": "c27ebfecb49d",
+  "date": "2026-12-24",
+  "on": "Git Bash, all re-run by the reviewer"
  },
  "git|جرّب gh (أو أي CLI) على API وهمي بدل الحقيقي": {
   "hash": "3fbb4a988c56",
@@ -10944,6 +11009,11 @@
   "date": "2026-11-21",
   "on": "Windows, Node 24.22 (single and multi-file sols re-run), Chrome 157 via Playwright for page drills"
  },
+ "js|Ctrl+S واقف على الكيبورد العربي": {
+  "hash": "d1b700d316d1",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows; all re-run by the reviewer"
+ },
  "js|DataView: getUint16 و setFloat32 و endianness": {
   "hash": "e14a73e0c365",
   "date": "2026-11-21",
@@ -11009,6 +11079,11 @@
   "date": "2026-11-21",
   "on": "Windows, Node 24.22, ESLint 10.15.0, Prettier 3.10.1, Vitest 5.1.1, Chrome 158 via Playwright"
  },
+ "js|Enter قفل النافذة وشغّل الفيديو": {
+  "hash": "06857c6ef0a6",
+  "date": "2026-12-24",
+  "on": "Chrome via playwright-core, Node 24; all re-run by the reviewer"
+ },
  "js|Error من جوه: toString و cause و AggregateError و EvalError و captureStackTrace": {
   "hash": "3519b2439bba",
   "date": "2026-11-21",
@@ -11038,6 +11113,11 @@
   "hash": "b04b49098047",
   "date": "2026-11-21",
   "on": "Windows, Node 24.22 and npm 11, and Chrome 157 with fake camera/mic on a local node:http server"
+ },
+ "js|IBAN سليم ولا ناقصه رقم": {
+  "hash": "a41c28a244f4",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows (all scripts); all re-run by the reviewer"
  },
  "js|IndexedDB و BroadcastChannel": {
   "hash": "f43ef77e7ffc",
@@ -11389,6 +11469,11 @@
   "date": "2026-11-21",
   "on": "Windows, Node 24.22, Chrome 157 via Playwright (foreground tab) for page measurements"
  },
+ "js|bookmarklet يدوّر على كلمة في الصفحة": {
+  "hash": "4cfd1894714c",
+  "date": "2026-12-24",
+  "on": "Chrome 159 headless, Node 24, Git Bash, PowerShell 7 and 5.1; bookmark bar click not run; all re-run by the reviewer"
+ },
  "js|boolean literals و null literal و trailing commas": {
   "hash": "9b2a32988541",
   "date": "2026-11-21",
@@ -11548,6 +11633,11 @@
   "hash": "1598e36e4f44",
   "date": "2026-11-21",
   "on": "Windows, Node 24.22 (sols re-run), Chrome 157 via Playwright on a local node:http server for the DOM pages"
+ },
+ "js|findIndex رجّعت ناقص واحد": {
+  "hash": "59df48e297ca",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows (all scripts and tests); all re-run by the reviewer"
  },
  "js|for و while": {
   "hash": "9a7e16e2730b",
@@ -11953,6 +12043,11 @@
   "hash": "c04ed8342906",
   "date": "2026-11-21",
   "on": "Windows, Node 24.22, Chrome 157 via Playwright (foreground tab) for page measurements"
+ },
+ "js|إيميل منسوخ والدخول رفضه": {
+  "hash": "8145499123f1",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows (all scripts and tests); all re-run by the reviewer"
  },
  "js|ابدأ بأبسط حاجة تشتغل": {
   "hash": "85cdbecef71c",
@@ -13029,6 +13124,16 @@
   "date": "2026-10-27",
   "on": "docs: concept"
  },
+ "net|اللوحة غيّرت الـ DNS لوحدها": {
+  "hash": "0a3e75476a3d",
+  "date": "2026-12-24",
+  "on": "Docker lab, all re-run by the reviewer"
+ },
+ "net|انقل لـ subdomain والقديم شغال": {
+  "hash": "c59489fa3686",
+  "date": "2026-12-24",
+  "on": "Docker lab, all re-run by the reviewer"
+ },
  "net|حلقة التضخيم": {
   "hash": "c451a6a05233",
   "date": "2026-12-24",
@@ -13053,6 +13158,11 @@
   "hash": "e1b5c0c215b9",
   "date": "2026-12-24",
   "on": "privileged ubuntu:24.04 netns/TUN lab, xray 26.10 image, openssl; Windows read-only (Get-NetRoute, WinRT read); firewall/ICS from docs | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
+ },
+ "next|404 على ar/ar بعد الدخول": {
+  "hash": "bbaeb97c30ba",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows (next-path tests, naive.mjs, open-target.mjs); all re-run by the reviewer"
  },
  "next|@slot و (.)": {
   "hash": "488e080503e8",
@@ -13403,6 +13513,11 @@
   "hash": "819de8fb6021",
   "date": "2026-12-24",
   "on": "independent review: Next.js app on Windows 11 (Git Bash, pwsh 7, PowerShell 5.1), curl and headless Chrome; all drills"
+ },
+ "nginx|CDN بيقدّم js قديم جنب صفحة جديدة": {
+  "hash": "3e79257e13aa",
+  "date": "2026-12-24",
+  "on": "Docker nginx, all re-run by the reviewer"
  },
  "nginx|Caddy": {
   "hash": "fc9f85060328",
@@ -14038,6 +14153,11 @@
   "hash": "eee945d7590d",
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
+ },
+ "node|فاحص اللينكات الميتة": {
+  "hash": "d582728d48c6",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.22, local server, Git Bash"
  },
  "node|لوج الـ webhooks": {
   "hash": "c6d2f212b2be",
@@ -15954,6 +16074,11 @@
   "date": "2026-12-23",
   "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; Update-Help download/after-state and the interactive Tab/Ctrl+Space key presses from docs, TabExpansion2 run instead)"
  },
+ "ps|الـ pagefile: مكفّي ولا لأ؟": {
+  "hash": "5b20d020890f",
+  "date": "2026-12-24",
+  "on": "Windows 11, pwsh 7.7.1 and PowerShell 5.1, read-only; docs: changing the setting"
+ },
  "ps|المتغيرات": {
   "hash": "8e0f1f8c5e70",
   "date": "2026-12-24",
@@ -16960,9 +17085,9 @@
   "on": "Windows 11 Python 3.14 + ffmpeg 9.0.2; python:3-slim docker for the example; docs: winget install"
  },
  "python|Path(__file__).parent": {
-  "hash": "a85b329b81b8",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "2a94e15441cb",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|Python was not found وهو متسطب": {
   "hash": "c3d413a7881b",
@@ -17050,9 +17175,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|glob و rglob": {
-  "hash": "778204c4bb97",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "17e79a338e34",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|help() و dir()": {
   "hash": "8c06bd491016",
@@ -17060,9 +17185,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|if __name__ == \"__main__\":": {
-  "hash": "ea18a6151a6c",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "b71f1beef72e",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|input() و sys.argv": {
   "hash": "950ce822d3af",
@@ -17100,9 +17225,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|open() و encoding=\"utf-8\"": {
-  "hash": "34e02d3d355b",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "deaaa2f9090f",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|organize_downloads.py": {
   "hash": "bcafb8870a63",
@@ -17125,9 +17250,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|print و f-strings للتقارير": {
-  "hash": "8cac0adf05b8",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "8df807ce9fd8",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|pytest": {
   "hash": "7f796f6299a5",
@@ -17210,9 +17335,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|shutil copy و move و rmtree": {
-  "hash": "00c02a9d3fe5",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "80948981f18f",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|subprocess.run في سكربت": {
   "hash": "36aae824266f",
@@ -17220,9 +17345,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|sys.exit و exit codes": {
-  "hash": "bbe12b1ddc09",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "f2975a2a754c",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|telegram_bot.py": {
   "hash": "ad557c4f2cd7",
@@ -17259,15 +17384,30 @@
   "date": "2026-11-03",
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
+ "python|اتقفل غصب ولا بالراحة؟ ملف قفل": {
+  "hash": "afca0268eb2c",
+  "date": "2026-12-24",
+  "on": "Windows and python:3-alpine, all re-run by the reviewer"
+ },
  "python|اقرا الـ traceback": {
   "hash": "1e2a5d3fce8d",
   "date": "2026-11-03",
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
+ "python|البرنامج واقف ومستني نفسه: faulthandler": {
+  "hash": "083348549138",
+  "date": "2026-12-24",
+  "on": "Windows 11 Python 3.14.3; python:3-alpine 3.15.3"
+ },
  "python|الكلمات الجديدة في نص: مرشحين مش إجابة": {
   "hash": "15086fde770a",
   "date": "2026-12-24",
   "on": "spaCy 3.8.21 with en_core_web_sm 3.8.0 in python:3.12-slim (Docker on Windows, Git Bash and pwsh); ci script run in the same image | wording or box marks edited after, 24 Dec 2026"
+ },
+ "python|خطوط سودا في صورة مقصوصة الخلفية": {
+  "hash": "2f057a8c53f8",
+  "date": "2026-12-24",
+  "on": "Windows 11, Python 3.14.3, Pillow 12.1.1 and 13.0.0; ci commands in python:3-alpine"
  },
  "python|مسار ويندوز في string عادي": {
   "hash": "ef7f73ed5573",
@@ -17459,6 +17599,11 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash, vitest 5.0.3"
  },
+ "quality|toBeVisible مش معناه باين": {
+  "hash": "b31e2df69e62",
+  "date": "2026-12-24",
+  "on": "Windows 11, drills and projects re-run by the reviewer, on the unfixed page"
+ },
  "quality|toEqual و toThrow و rejects": {
   "hash": "b6bc88c1c7b5",
   "date": "2026-10-06",
@@ -17514,10 +17659,25 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash, vitest 5.0.3"
  },
+ "quality|استنى علامة مش مدة": {
+  "hash": "6d0607ac68c9",
+  "date": "2026-12-24",
+  "on": "Windows 11, drills and projects re-run by the reviewer"
+ },
+ "quality|اضغط بالاسم مش بالمكان": {
+  "hash": "60cfe04b7f73",
+  "date": "2026-12-24",
+  "on": "Windows 11, drills and projects re-run by the reviewer"
+ },
  "quality|الاختبار كتب في الداتا الحقيقية": {
   "hash": "01a177c5839f",
   "date": "2026-12-24",
   "on": "Playwright 1.66.1 + Chrome, Node 24.22 (node:sqlite), Git Bash on Windows; reviewed again 24 Dec"
+ },
+ "quality|الخطأ من الإعداد مش من كودك": {
+  "hash": "015337f8cd3d",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.22, Jest 30.5, ts-jest 29.4, ts-node 10.9, TypeScript 5.9; Git Bash, pwsh, PowerShell 5.1"
  },
  "quality|الصورة بايظة والصفحة سليمة": {
   "hash": "404825d02847",
@@ -17528,6 +17688,11 @@
   "hash": "3668aa47a205",
   "date": "2026-12-24",
   "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
+ },
+ "quality|الـ mock لسه شغال": {
+  "hash": "26be369ad0ba",
+  "date": "2026-12-24",
+  "on": "Windows 11, drills and projects re-run by the reviewer"
  },
  "quality|الـ transition واقفة في المتصفح الآلي": {
   "hash": "7dd4cbae5e91",
@@ -17554,10 +17719,20 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash, vitest 5.0.3; docs: playwright"
  },
+ "quality|رحلة دفع كاملة": {
+  "hash": "3db0d56eaa50",
+  "date": "2026-12-24",
+  "on": "Windows 11, drills and projects re-run by the reviewer"
+ },
  "quality|سكربتات الفحص": {
   "hash": "bf6e0c788fd8",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Node 24, npm 11) + node:22-slim"
+ },
+ "quality|صفحة الشكر مش دليل": {
+  "hash": "12d523b1cdc3",
+  "date": "2026-12-24",
+  "on": "Windows 11, Playwright specs on site-2 and site-3, plus check-site.mjs"
  },
  "quality|فحص أسرع": {
   "hash": "fc1730bd0b85",
@@ -18794,6 +18969,11 @@
   "date": "2026-10-06",
   "on": "docker postgres:16"
  },
+ "sec|حساب دفع واحد لموقعين": {
+  "hash": "d72dae4b97b4",
+  "date": "2026-12-24",
+  "on": "Windows, Node 24, stripe 23.4.0, local server, no Stripe connection; docs: session create/expire, retries, secret roll window, endpoint scope; all re-run by the reviewer"
+ },
  "sec|فحص الـ headers": {
   "hash": "cecce18cd0e6",
   "date": "2026-10-06",
@@ -19879,6 +20059,11 @@
   "date": "2026-10-08",
   "on": "docs: concept"
  },
+ "sweng|المتذبذب معلومة": {
+  "hash": "4f4633ef91b5",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.22; failure counts also in node:24-alpine"
+ },
  "sweng|ترتيب المراجعة": {
   "hash": "85c96715c4cb",
   "date": "2026-10-08",
@@ -19894,10 +20079,20 @@
   "date": "2026-10-08",
   "on": "docs: concept"
  },
+ "sweng|متغير محسوب ومحدش بيستخدمه": {
+  "hash": "b70408843692",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.22, TypeScript 7.1; the SQL form on postgres:18"
+ },
  "sweng|هرم الاختبارات": {
   "hash": "f917fa335a33",
   "date": "2026-10-08",
   "on": "Windows: Vitest 5.0 unit + integration (Express 5.2); docs: Playwright line"
+ },
+ "sweng|واجهة من غير شاشة": {
+  "hash": "04823296e390",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.22, TypeScript 6.0 and 7.1, Playwright 1.66 with Chrome"
  },
  "swift|@Observable و @Environment": {
   "hash": "d42a5e23094f",
@@ -21523,6 +21718,11 @@
   "hash": "4eb2d3507f15",
   "date": "2026-12-22",
   "on": "windows-11 git-bash (git 2.x), ubuntu:24.04 free/df"
+ },
+ "vps|كل ملف وصل؟ md5sum للطرفين": {
+  "hash": "9f35f9e39d80",
+  "date": "2026-12-24",
+  "on": "Docker and Git Bash, all re-run by the reviewer"
  },
  "vps|لوجات Nginx": {
   "hash": "170c5401571d",

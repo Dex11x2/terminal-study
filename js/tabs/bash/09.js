@@ -2212,6 +2212,381 @@ got an HTML page, not a file (text/html)
 - [[UA=curl/8]]: عشان نشوف حالة الرفض، شغّلناه بـ UA شكله سكربت.` },
           ],
         },
+        {
+          cmd: "curl لملف متشارك: اللي نزل ده الملف؟",
+          title: "العميل بعت لينك Drive للوجو، و curl نزّل logo.png وقال كله تمام، والصورة مبتفتحش: خمس حاجات ممكن تنزل مكان الملف، وسكربت بيرفضهم",
+          learn: R`تنزّل ملف من لينك مشاركة بـ [[curl]] وتعرف من أول بايتات إنه هو. وتفهم ليه [[-L]] و [[-f]] والاقتباس حوالين اللينك مش زينة. وتكمّل تحميل اتقطع، وتعمل سكربت مبيدّيش الملف اسمه غير لما يتأكد منه.`,
+          out: R`[[not a pdf: 200 text/html …/login]] و [[the page says: Sign in to continue]] بدل ملف اسمه [[prices.pdf]] جواه صفحة تسجيل دخول.`,
+          desc: R`العميل بعت لينك فيه اللوجو. دوست كليك يمين ← Copy link، وكتبت:
+
+~~~bash
+curl -s -o logo.png "https://…/file/logo-9f2/view"; echo $?
+~~~
+
+طبع [[0]]، يعني نجح. حطيت الصورة في الموقع: مربع مكسور. فتحتها ببرنامج الصور: «ملف تالف». العميل بيقول شغالة عنده.
+
+محدش كداب. [[curl]] نزّل اللي اللينك بيشاور عليه، واللينك ده بيشاور على **صفحة فيها الصورة**، مش على الصورة. والامتداد [[.png]] انت اللي كتبته.`,
+          example: R`curl -s -o 1.png "$U/file/logo-9f2/view"; file 1.png
+curl -s -o 2.png "$U/uc?export=download&id=logo-9f2"; file 2.png
+curl -sL -o 3.png "$U/uc?export=download&id=logo-9f2"; file 3.png
+curl -sfL -o 8.png "$U/uc?export=download&id=gone"; echo "exit=$?"
+curl -sSL -C - -o 9.gz "$U/uc?export=download&id=orders-4c1&confirm=t"; gzip -t 9.gz
+bash get.sh "$U/uc?id=logo-9f2" logo.png`,
+          lines: [
+            R`لينك العرض. [[file]] بيقرا أول بايتات ويقول النوع الحقيقي، ومبيبصش على الامتداد.`,
+            R`لينك التحميل من غير [[-L]]: السيرفر قال «روح العنوان التاني» و [[curl]] مراحش. ملف فاضي.`,
+            R`[[-L]] = امشي ورا التحويلات. دي أول مرة الملف ينزل فعلًا.`,
+            R`[[-f]] = لو السيرفر رد بخطأ (404)، متكتبش صفحة الخطأ في الملف واخرج بـ [[22]].`,
+            R`[[-C -]] = كمّل من مكان ما وقفت: بيبص على حجم الملف اللي عندك ويطلب الباقي. وبعدها [[gzip -t]] بيقرا الملف المضغوط لآخره ويتأكد إنه كامل.`,
+            R`السكربت بتاع الدرس: كل ده مع بعض.`,
+          ],
+          try: R`افتح فولدر Downloads وشغّل [[file *]] (Git Bash أو لينكس أو ماك). فيه حاجة اسمها [[.pdf]] أو [[.zip]] و [[file]] بيقول عليها [[HTML document]]؟`,
+          pre: ["bash/curl", { to: "web/الرابط بيرجّع 200 والملف مش موجود", why: R`نفس الفكرة لما بتفحص لينك من غير ما تنزّله` }, { to: "files/magic bytes", why: R`أول بايتات في الملف = نوعه الحقيقي` }],
+          teach: R`## ٠. المعمل
+
+محتاجين خدمة مشاركة نجرّب عليها من غير حساب ولا ملفات حد. دي نسخة صغيرة على جهازك بتتصرف زيهم:
+
+~~~js share.mjs
+// share.mjs : خدمة مشاركة ملفات مخترعة على جهازك، فيها اللي بيقابلك في الخدمات الحقيقية
+import http from "node:http";
+import zlib from "node:zlib";
+
+// صورة PNG حقيقية: لون واحد، 240 في 80
+const chunk = (type, data) => {
+  const body = Buffer.concat([Buffer.from(type), data]), out = Buffer.alloc(body.length + 8);
+  out.writeUInt32BE(data.length, 0); body.copy(out, 4); out.writeUInt32BE(zlib.crc32(body), body.length + 4);
+  return out;
+};
+const size = Buffer.from([0, 0, 0, 240, 0, 0, 0, 80, 8, 2, 0, 0, 0]);
+const rows = Buffer.concat(Array.from({ length: 80 }, () => Buffer.from([0, ...Array(240).fill([30, 110, 90]).flat()])));
+const png = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", size), chunk("IDAT", zlib.deflateSync(rows)), chunk("IEND", Buffer.alloc(0))]);
+// ملف طلبات كبير مضغوط
+const csv = Array.from({ length: 200_000 }, (_, i) => $__bt$__{i},P-$__{(i * 7919) % 100_003},$__{(i * 31) % 97}$__bt).join("\n");
+
+const files = {
+  "logo-9f2": { name: "logo final.png", type: "image/png", body: png },
+  "orders-4c1": { name: "orders.csv.gz", type: "application/gzip", body: zlib.gzipSync(csv), big: true },
+  "prices-77a": { locked: true },
+};
+
+http.createServer((req, res) => {
+  const url = new URL(req.url, "http://localhost"), query = url.searchParams;
+  const file = files[query.get("id") ?? url.pathname.split("/")[2]];
+  const html = (code, title) => { res.writeHead(code, { "content-type": "text/html" }); res.end($__bt<!doctype html><title>$__{title}</title>$__bt); };
+  const go = (to) => { res.writeHead(302, { location: to }); res.end(); };
+
+  if (url.pathname === "/login") return html(200, "Sign in to continue");
+  if (!file) return html(404, "File not found");
+  if (file.locked) return go("/login");
+  if (url.pathname.startsWith("/file/")) return html(200, $__bt$__{file.name} - viewer$__bt);
+  if (url.pathname === "/uc") return go($__bt/download$__{url.search}$__bt);
+  if (file.big && query.get("confirm") !== "t") return html(200, "Too large to scan for viruses. Download anyway?");
+
+  const from = Number(/bytes=(\d+)-/.exec(req.headers.range ?? "")?.[1] ?? 0), rest = file.body.subarray(from);
+  const head = { "content-type": file.type, "content-length": rest.length, "content-disposition": $__btattachment; filename="$__{file.name}"$__bt };
+  if (from) head["content-range"] = $__btbytes $__{from}-$__{file.body.length - 1}/$__{file.body.length}$__bt;
+  res.writeHead(from ? 206 : 200, head);
+  if (!query.has("cut") || from) return res.end(rest);
+  res.write(rest.subarray(0, 500_000));                 // cut: النت قطع في النص
+  setTimeout(() => res.destroy(), 300);
+}).listen(4893, () => console.log("ready"));
+~~~
+
+~~~bash
+node share.mjs                       # ترمنال لوحده. محتاج Node 22.2 أو أحدث (zlib.crc32)
+U=http://localhost:4893              # في الترمنال التاني، في فولدر فاضي
+~~~
+
+مش محتاج تفهم حتة الـ PNG: بتعمل صورة حقيقية من غير مكتبات. المهم اللي تحت: لينك عرض ([[/file/…/view]])، ولينك تحميل ([[/uc]]) بيحوّل لعنوان تاني، وملف كبير بيطلب تأكيد، وملف مقفول بيحوّل لتسجيل الدخول، وملف اتمسح.
+
+---
+
+## ١. خمس حاجات بتنزل مكان الملف
+
+**الأولى: صفحة العرض.**
+
+~~~text
+$ curl -s -o 1.png "$U/file/logo-9f2/view"; file 1.png
+1.png: HTML document, ASCII text, with no line terminators
+~~~
+
+**التانية: ولا حاجة.** عدّلنا للينك التحميل:
+
+~~~text
+$ curl -s -o 2.png "$U/uc?export=download&id=logo-9f2"; file 2.png
+2.png: empty
+~~~
+
+السيرفر رد [[302]]: «الملف في العنوان ده». المتصفح بيروح لوحده، و [[curl]] لأ غير لما تقوله [[-L]]:
+
+~~~text
+$ curl -sL -o 3.png "$U/uc?export=download&id=logo-9f2"; file 3.png
+3.png: PNG image data, 240 x 80, 8-bit/color RGB, non-interlaced
+~~~
+
+ده الملف. [[file]] قال النوع والمقاس كمان.
+
+**التالتة: سؤال.** نفس الشكل مع ملف كبير:
+
+~~~text
+$ curl -sL -o 4.gz "$U/uc?export=download&id=orders-4c1"; file 4.gz; cat 4.gz
+4.gz: HTML document, ASCII text, with no line terminators
+<!doctype html><title>Too large to scan for viruses. Download anyway?</title>
+~~~
+
+الخدمة بتسأل «أنزّله من غير ما أفحصه من الفيروسات؟» وده زرار في صفحة. في معملنا الإجابة [[&confirm=t]] في اللينك. افهم السؤال قبل ما تجاوب: الملف ده محدش فحصه، فاعمله انت.
+
+**الرابعة: صفحة تسجيل دخول.** ملف مش متشارك مع «أي حد معاه اللينك»:
+
+~~~text
+$ curl -sL -o 6.png "$U/uc?export=download&id=prices-77a"; file 6.png
+6.png: HTML document, ASCII text, with no line terminators
+~~~
+
+عند العميل شغال لأنه داخل بحسابه. الحل عنده هو: يغيّر المشاركة. متطلبش باسورده.
+
+**الخامسة: صفحة «مش موجود».** هنا بس فيه خيار بيمسكها:
+
+~~~text
+$ curl -sL  -o 7.png "$U/uc?export=download&id=gone"; echo "exit=$?"    exit=0    وصفحة HTML في 7.png
+$ curl -sfL -o 8.png "$U/uc?export=download&id=gone"; echo "exit=$?"    exit=22   ومفيش ملف
+~~~
+
+**[[-f]] مسكت الخامسة بس.** الأولى والتالتة والرابعة كودهم [[200]]: السيرفر شايف إنه رد صح. اللي بيمسكهم هو محتوى الملف.
+
+---
+
+## ٢. اللينك من غير اقتباس
+
+~~~text
+$ curl -sL -o amp.gz http://localhost:4893/uc?export=download&id=logo-9f2
+exit=0 id=logo-9f2
+amp.gz: HTML document, ASCII text, with no line terminators
+~~~
+
+[[&]] في الشِل معناها «شغّل اللي قبلي في الخلفية». فاللي اتبعت [[…/uc?export=download]] من غير رقم، والباقي [[id=logo-9f2]] بقى **متغير** في الترمنال. (طبعته في السطر التاني.) أي لينك فيه [[?]] أو [[&]] يتحط بين علامتين، دايمًا.
+
+---
+
+## ٣. التحميل اتقطع
+
+~~~text
+$ curl -sSL -o 9.gz "$U/uc?…&id=orders-4c1&confirm=t&cut=1"
+curl: (18) end of response with 828471 bytes missing          exit=18
+$ file 9.gz
+9.gz: gzip compressed data, from TOPS/20, original size modulo 2^32 1686568357
+$ gzip -t 9.gz
+gzip: 9.gz: unexpected end of file
+~~~
+
+- [[file]] قال [[gzip]]، **وهو مقطوع**. أول البايتات سليمة، وهو مبيبصش أبعد. [[file]] بيجاوب «نوعه إيه؟» مش «كامل؟».
+- [[curl]] عرف لأن السيرفر قال الحجم في الأول ([[Content-Length]]). [[-S]] هي اللي خلّته يطبع السبب مع [[-s]].
+- رقم الخروج ١٨. اللي بيتجاهل [[$?]] عنده ملف نصه ضايع.
+
+~~~text
+$ curl -sSL -C - -o 9.gz "$U/uc?…&id=orders-4c1&confirm=t"
+$ gzip -t 9.gz && cmp 9.gz 5.gz && echo same
+same
+~~~
+
+كمّل ونزّل الناقص بس، والناتج زي النسخة الكاملة بالبايت. **متستخدمش [[-C -]] غير لو متأكد إن اللي عندك أول نفس الملف:** لو كان صفحة HTML، هيلزق باقي الملف وراها.
+
+---
+
+## ٤. السكربت
+
+~~~bash get.sh
+#!/usr/bin/env bash
+# get.sh <اللينك> <الملف> : نزّل، واتأكد من النوع من أول بايتات، وبعدها بس سمّيه باسمه
+set -euo pipefail
+url=$1 out=$2 part=$2.$$.part
+[ -e "$out" ] && { echo "$out is already here" >&2; exit 1; }
+case $(printf %s "$out" | tr 'A-Z' 'a-z') in
+  *.png) want=89504e47 ;; *.jpg | *.jpeg) want=ffd8ff ;; *.pdf) want=25504446 ;;
+  *.zip | *.docx | *.xlsx) want=504b0304 ;; *.gz) want=1f8b ;;
+  *) echo "no signature for $out" >&2; exit 2 ;;
+esac
+trap 'rm -f -- "$part"' EXIT
+info=$(curl -fsSL --proto '=http,https' --connect-timeout 10 --retry 2 -o "$part" -w '%{http_code} %{content_type} %{url_effective}' --url "$url")
+got=$(head -c 4 "$part" 2> /dev/null | od -An -tx1 | tr -d ' \n') || true
+if [[ $got != "$want"* ]]; then
+  echo "not a $__{out##*.}: $info" >&2
+  echo "the page says: $(grep -aoiE '<title>[^<]*' "$part" 2> /dev/null | head -1 | cut -c8-)" >&2
+  exit 3
+fi
+mv -- "$part" "$out"
+echo "$out $(wc -c < "$out" | tr -d ' ') bytes, $info"
+~~~
+
+بالترتيب:
+
+1. **[[set -euo pipefail]]**: أي أمر يفشل يوقف السكربت. فلو [[curl]] خرج بـ ١٨ أو ٢٢ مبنكملش.
+2. الاسم موجود؟ ارفض. مبنكتبش فوق ملف عندك.
+3. **[[want]]**: أول بايتات كل نوع، بالـ hex. [[docx]] و [[xlsx]] جواهم zip. ونوع مش في القايمة؟ مش هنخمّن. ([[tr]] بيخلّي الاسم حروف صغيرة عشان [[LOGO.PNG]]. فيه اختصار [[$__{out,,}]] بس مش شغال في bash القديم بتاع الماك.)
+4. **[[$part]]**: التحميل باسم مؤقت، و [[trap]] بيمسحه مهما حصل. **الاسم الحقيقي بيتاخد في الآخر بس**، فوجود [[logo.png]] معناه إنه اتفحص. و [[$$]] رقم التشغيلة دي، فلو شغّلت السكربت مرتين مع بعض كل واحدة بتكتب في ملف لوحدها.
+   - **[[--proto '=http,https']]** و **[[--url "$url"]]**: اللينك جاي من بره. من غيرهم «لينك» زي [[file:///…]] بينسخ ملف من **جهازك انت**، و «لينك» أوله [[-]] بيتقري كأنه خيار لـ [[curl]].
+5. **[[od -An -tx1]]**: أول ٤ بايت بالـ hex، و [[tr]] بيشيل المسافات.
+6. مش مطابق؟ اطبع الكود والنوع والعنوان **الأخير**، وعنوان الصفحة. غالبًا عنوان الصفحة بيقولك تعمل إيه.
+
+~~~text الخمس حالات
+$ bash get.sh "$U/uc?id=logo-9f2" logo.png
+logo.png 301 bytes, 200 image/png http://localhost:4893/download?id=logo-9f2
+
+$ bash get.sh "$U/file/logo-9f2/view" logo2.png
+not a png: 200 text/html http://localhost:4893/file/logo-9f2/view
+the page says: logo final.png - viewer
+
+$ bash get.sh "$U/uc?id=orders-4c1" orders.csv.gz
+not a gz: 200 text/html http://localhost:4893/download?id=orders-4c1
+the page says: Too large to scan for viruses. Download anyway?
+
+$ bash get.sh "$U/uc?id=prices-77a" prices.pdf
+not a pdf: 200 text/html http://localhost:4893/login
+the page says: Sign in to continue
+
+$ bash get.sh "$U/uc?id=gone" gone.pdf
+curl: (22) The requested URL returned error: 404
+~~~
+
+> **حدوده:** بيثبت إن الملف **من النوع ده** ووصل كامل **لو السيرفر قال الحجم**. سيرفر مبيبعتش [[Content-Length]] وقطع في النص، [[curl]] ميعرفش، فاقرا الملف لآخره: [[gzip -t]] أو [[unzip -t]]. مبيثبتش إنه آمن، ولا إنه الملف الصح. ملف zip فيه فيروس هيعدّي. افتحه في فولدر لوحده، ومتشغّلش اللي جواه.
+
+---
+
+## ٥. على Google Drive الحقيقي
+
+اللينك اللي بيتنسخ شكله [[drive.google.com/file/d/<ID>/view]]، والـ [[<ID>]] هو اللي بين [[/d/]] و [[/view]]. والمعروف بين الناس:
+
+~~~bash
+bash get.sh "https://drive.google.com/uc?export=download&id=<ID>" logo.png
+~~~
+
+الشكل ده **مش مكتوب في وثائق جوجل للمطورين**، وممكن يتغيّر في أي يوم. جرّبته برقم مخترع ورجّع [[404]] عادي؛ مجرّبتوش على ملف حقيقي هنا. لسكربت بيشتغل كل يوم، الطريق الرسمي هو Drive API (الرابط تحت). ولملف مرة واحدة: نزّله من المتصفح، وشغّل عليه [[file]] برضه.`,
+          deep: {
+            why: R`ملف غلط بالاسم الصح أسوأ من ملف ناقص. الناقص بيوقف السكربت؛ الغلط بيعدّي، وبيترفع، وبيتعمله backup، ويبان عند الزائر.`,
+            how: R`رقم خروج [[curl]] بيجاوب سؤال واحد: «النقل تم؟». الكود [[200]] بيجاوب: «السيرفر عنده رد؟». ولا واحد فيهم بيقول «ده اللي انت عايزه». دي إجابتها في الملف نفسه، عشان كده بنقرا أول بايتات. PNG بيبدأ دايمًا بـ [[89 50 4e 47]]، وبايتات [[50 4e 47]] هي حروف PNG.`,
+            when: R`أي [[curl]] أو [[wget]] في سكربت، أو Dockerfile، أو CI. ولو صاحب الملف ناشر [[sha256]]، قارن بيه: ده بيثبت إنه **نفس** الملف، وأقوى من كل اللي فوق.`,
+            mistakes: R`- [[curl -O]] على لينك عرض.
+- لينك فيه [[&]] من غير اقتباس.
+- [[-s]] من غير [[-S]]: بيسكّت الأخطاء كمان.
+- تتأكد بالحجم أو بالامتداد.
+- [[-J]] في فولدر شغلك: **السيرفر** هو اللي بيختار الاسم. خد فولدر فاضي (التمرين التاني).`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز 11: curl 8.23.0 و Node 24. وسكربت [[get.sh]] اتجرّب كمان على bash 3.2 (نسخة الماك) في كونتينر بملفات جاهزة بدل التحميل، ومتجرّبش على ماك نفسه. نص رسايل [[curl]] بيختلف بين النسخ، وأرقام الخروج (١٨ و ٢٢ و ٢٣) ثابتة ومكتوبة في الـ man page. واللينكات اللي فيها [[…]] مختصرة عشان الشاشة، والكامل في المثال فوق.`,
+          ref: [
+            { t: "curl man page: -L و -f و -C و -J وأرقام الخروج", url: "https://curl.se/docs/manpage.html" },
+            { t: "Google Drive API: Download files", url: "https://developers.google.com/workspace/drive/api/guides/manage-downloads" },
+            { t: "RFC 6266: Content-Disposition", url: "https://www.rfc-editor.org/info/rfc6266/" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** سكربت قديم فيه [[curl -s -o app.zip $LINK && unzip app.zip]]. قول تلات حالات الجزء الأول «ينجح» فيها و [[unzip]] يقع، وأقل تعديل يمسك كل واحدة.`, done: R`تلات حالات مختلفة، ولكل واحدة خيار أو فحص.`, sol: R`1. **تحويل:** [[app.zip]] فاضي. الحل [[-L]].
+2. **404 أو 500:** صفحة خطأ جوه [[app.zip]]. الحل [[-f]].
+3. **200 وصفحة HTML** (تأكيد أو تسجيل دخول): مفيش خيار في [[curl]] بيمسكها. الحل [[head -c 2 app.zip]] لازم تطلع [[PK]].
+
+~~~bash
+curl -fsSL -o app.zip "$LINK" && [ "$(head -c 2 app.zip)" = PK ] && unzip app.zip
+~~~
+
+و [["$LINK"]] بين علامتين كمان: من غيرهم، لينك فيه مسافة أو [[*]] بيتقسم أو يتفك. ([[&]] جوه **متغير** مبتشتغلش كخلفية، دي بس لما تكتبها بإيدك.)` },
+            { lvl: 'تطبيق', t: R`**خلّي السيرفر يسمّي:** عايز الملف باسمه الأصلي عند العميل. استخدم [[-OJ]] في فولدر جديد، وشغّل الأمر مرتين. إيه اللي بيحصل في التانية؟ وليه لازم فولدر جديد؟`, done: R`ملف اسمه [[logo final.png]]، والمرة التانية [[exit=23]] والملف الأول سليم.`, sol: R`~~~bash
+mkdir in && cd in
+curl -sSL -OJ "$U/uc?export=download&id=logo-9f2"; echo "exit=$?"; ls
+curl -sSL -OJ "$U/uc?export=download&id=logo-9f2"; echo "exit=$?"
+~~~
+
+~~~text الناتج
+exit=0
+logo final.png
+curl: (23) client returned ERROR on write of 60 bytes
+exit=23
+~~~
+
+- [[-O]] = احفظ باسم، و [[-J]] = الاسم من [[Content-Disposition]] اللي السيرفر بعته، مش من آخر اللينك.
+- المرة التانية [[curl]] رفض يكتب فوق ملف موجود. الرسالة مش واضحة، و ٢٣ معناها «معرفتش أكتب».
+- **فولدر جديد** لأن الاسم جاي من بره: ممكن يبقى [[.bashrc]] أو [[.npmrc]]، وفي فولدر شغلك ده ملف بيتقري لوحده. وبعدها اسم فيه مسافة: متنساش العلامتين.` },
+            { lvl: 'تطبيق', t: R`**كمّل المقطوع:** نزّل [[orders-4c1]] بـ [[&cut=1]] (بيقطع عند نص مليون بايت)، واثبت إن [[file]] مبيكشفوش، وكمّله، واثبت إنه بقى زي نسخة نزلت مرة واحدة.`, done: R`[[500000]] وبعدها [[1328471]]، و [[same]].`, sol: R`~~~bash
+curl -sSL -o whole.gz "$U/uc?id=orders-4c1&confirm=t"
+curl -sSL -o part.gz "$U/uc?id=orders-4c1&confirm=t&cut=1"; echo "exit=$?"; wc -c < part.gz
+file part.gz; gzip -t part.gz
+curl -sSL -C - -o part.gz "$U/uc?id=orders-4c1&confirm=t"; wc -c < part.gz
+cmp whole.gz part.gz && echo same
+~~~
+
+~~~text الناتج
+curl: (18) end of response with 828471 bytes missing
+exit=18
+500000
+part.gz: gzip compressed data, from TOPS/20, original size modulo 2^32 1686568357
+gzip: part.gz: unexpected end of file
+1328471
+same
+~~~
+
+وراه: [[curl]] بعت [[Range: bytes=500000-]]، والسيرفر رد [[206]] بالباقي. سيرفر مبيفهمش [[Range]] مش هيعرف يكمّل، وساعتها نزّل من الأول.
+
+[[original size]] في سطر [[file]] رقم خيالي (١٫٦ جيجا)، لأنه بيقرا آخر ٤ بايت في الملف على إنهم الحجم، ودول بقوا بايتات عشوائية من النص. علامة صغيرة إن الملف مقطوع.` },
+            { lvl: 'تحدي', t: R`**قايمة كاملة:** العميل بعت [[links.tsv]]: كل سطر لينك، و TAB، والاسم المطلوب. اكتب [[batch.sh]] ينزّل كله بـ [[get.sh]] في فولدر جديد، وميقفش عند أول غلطة، ويطلع بقايمة تبعتها للعميل.`, done: R`اتنين نزلوا واتنين في قايمة «اسأل عليهم»، والفولدر مفيهوش غير السليم، ورقم الخروج 1.`, sol: R`~~~bash batch.sh
+#!/usr/bin/env bash
+# batch.sh <links.tsv> <فولدر جديد> : كل سطر «لينك TAB اسم». مبيقفش عند أول غلطة
+set -uo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+list=$(cat "$1") || exit 1
+mkdir "$2" && cd "$2" || exit 1
+good=0 bad=0
+while IFS=$'\t' read -r url out; do
+  [ -n "$url" ] || continue
+  case $out in "" | */* | .*) echo "  bad name: $out" >&2; bad=$((bad + 1)); continue ;; esac
+  if bash "$here/get.sh" "$url" "$out" < /dev/null; then good=$((good + 1)); else bad=$((bad + 1)); echo "  ^ $out: $url" >&2; fi
+done <<< "$list"
+echo "$good downloaded, $bad to ask about"
+[ "$bad" -eq 0 ]
+~~~
+
+~~~bash
+printf '%s\t%s\n' "$U/uc?id=logo-9f2" logo.png "$U/uc?id=orders-4c1&confirm=t" orders.csv.gz \
+  "$U/uc?id=prices-77a" prices.pdf "$U/uc?id=gone" old.png > links.tsv
+bash batch.sh links.tsv client-1
+~~~
+
+~~~text الناتج
+logo.png 301 bytes, 200 image/png http://localhost:4893/download?id=logo-9f2
+orders.csv.gz 1328471 bytes, 200 application/gzip http://localhost:4893/download?id=orders-4c1&confirm=t
+not a pdf: 200 text/html http://localhost:4893/login
+the page says: Sign in to continue
+  ^ prices.pdf: http://localhost:4893/uc?id=prices-77a
+curl: (22) The requested URL returned error: 404
+  ^ old.png: http://localhost:4893/uc?id=gone
+2 downloaded, 2 to ask about
+~~~
+
+- هنا **من غير** [[-e]]: عايزين نكمّل بعد الغلطة ونعدّها. جوه [[get.sh]] العكس.
+- [[case $out in]]: الاسم جاي من ملف العميل. [[../site/logo.png]] كان هيتكتب بره الفولدر الجديد، فأي اسم فيه [[/]] أو أوله نقطة بيترفض.
+- [[mkdir "$2"]] من غير [[-p]]: لو الفولدر موجود يقف، فمش هنخلط تسليم بتسليم.
+- [[< /dev/null]]: عشان [[get.sh]] ميبلعش باقي القايمة لو حاجة جواه بتقرا من الـ stdin.
+- [[printf '%s\t%s\n']] مع ٨ قيم بيكرر الشكل ٤ مرات.
+- سطر [[the page says]] هو اللي هتنسخه للعميل: «ملف الأسعار محتاج تفتح المشاركة».` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`cat > s.mjs <<'X'
+import http from "node:http";
+const png = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.alloc(400)]);
+http.createServer((q, r) => {
+  const id = new URL(q.url, "http://x").searchParams.get("id");
+  if (q.url === "/login") { r.writeHead(200, { "content-type": "text/html" }); return r.end("<title>Sign in</title>"); }
+  if (id === "locked" || (id === "logo" && q.url.startsWith("/uc"))) { r.writeHead(302, { location: id === "locked" ? "/login" : "/d?id=logo" }); return r.end(); }
+  if (id === "logo") { r.writeHead(200, { "content-type": "image/png" }); return r.end(png); }
+  r.writeHead(404, { "content-type": "text/html" }); r.end("<title>gone</title>");
+}).listen(4894, "127.0.0.1", () => console.log("ready"));
+X
+node s.mjs > ready.txt & server=$!
+for i in $(seq 1 50); do grep -q ready ready.txt && break; sleep 0.2; done
+U=http://127.0.0.1:4894; first() { head -c 4 "$1" | od -An -tx1 | tr -d ' \n'; }
+curl -s -o a.png "$U/uc?id=logo"; echo "no -L: $(wc -c < a.png | tr -d ' ') bytes"
+curl -sL -o b.png "$U/uc?id=logo"; echo "with -L: $(first b.png)"
+curl -sfL -o c.png "$U/uc?id=locked"; echo "login page: exit=$? $(head -c 7 c.png)"
+curl -sfL -o d.png "$U/uc?id=gone"; echo "gone: exit=$?"
+kill $server`, expect: [R`no -L: 0 bytes`, R`with -L: 89504e47`, R`login page: exit=0 <title>`, R`gone: exit=22`] },
+          ],
+        },
       ]
     }
 ]);
