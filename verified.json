@@ -2800,29 +2800,29 @@
   "on": "ubuntu:24.04 lab container (node 18, bash 5.2) for the example and most drills, plus Git Bash 5.3 + pwsh 7.7 + node 24 on Windows 11 for the safe-x.ps1 and new RegExp drills; every transcript from one run"
  },
  "bash|مشروع ٢ — trap: نضّف مهما حصل": {
-  "hash": "26c9f84d9ece",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "14f53805b127",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 systemd container (bash 5.2.21, nginx 1.24, OpenSSH 9.6, rsync 3.2.8, strace; as a normal user and as root): examples 1-3 as written, examples 4-5 inside the full deploy.sh, all drills and projects run"
  },
  "bash|مشروع ٢ — ابني في مكان مؤقت": {
-  "hash": "3ab9c1b6e258",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "41ee670f07c3",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 systemd container (bash 5.2.21, nginx 1.24, OpenSSH 9.6, rsync 3.2.8, strace; as a normal user and as root): examples 1-3 as written, examples 4-5 inside the full deploy.sh, all drills and projects run"
  },
  "bash|مشروع ٢ — التقليم والخدمة": {
-  "hash": "18d29c94ab00",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "af04aa1fc798",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 systemd container (bash 5.2.21, nginx 1.24, OpenSSH 9.6, rsync 3.2.8, strace; as a normal user and as root): examples 1-3 as written, examples 4-5 inside the full deploy.sh, all drills and projects run"
  },
  "bash|مشروع ٢ — الفحص والرجوع": {
-  "hash": "c19e0d207339",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "9ded08ac6895",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 systemd container (bash 5.2.21, nginx 1.24, OpenSSH 9.6, rsync 3.2.8, strace; as a normal user and as root): examples 1-3 as written, examples 4-5 inside the full deploy.sh, all drills and projects run"
  },
  "bash|مشروع ٢ — شكل النشر: نسخ ورابط": {
-  "hash": "bf0515e1d93f",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "710454d8561e",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 systemd container (bash 5.2.21, nginx 1.24, OpenSSH 9.6, rsync 3.2.8, strace; as a normal user and as root): examples 1-3 as written, examples 4-5 inside the full deploy.sh, all drills and projects run"
  },
  "bash|مشروع — find بشروط الصلاحيات": {
   "hash": "9faccf618806",
