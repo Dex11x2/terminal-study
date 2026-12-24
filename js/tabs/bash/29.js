@@ -587,11 +587,8 @@ root@lab:/# ls /nope 2>/dev/null; echo $?
 
 ## ١. [[man -k "list directory"]]: دوّر بالموضوع
 
-~~~bash
-man -k "list directory"
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ man -k "list directory"
 dir (1)              - list directory contents
 ls (1)               - list directory contents
 vdir (1)             - list directory contents
@@ -617,11 +614,8 @@ vdir (1)             - list directory contents
 
 ## ٢. [[whatis]]: سطر واحد بدل صفحة
 
-~~~bash
-whatis ls printf
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ whatis ls printf
 ls (1)               - list directory contents
 printf (1)           - format and print data
 printf (3)           - formatted output conversion
@@ -645,11 +639,8 @@ printf (3)  ← دالة في لغة C
 
 ## ٣. [[man ls]]: الصفحة الكاملة
 
-~~~bash
-man ls
-~~~
-
-~~~text الناتج (أول ١٢ سطر)
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ MANWIDTH=80 man ls | head -12
 LS(1)                            User Commands                           LS(1)
 
 NAME
@@ -660,7 +651,7 @@ SYNOPSIS
 
 DESCRIPTION
        List  information  about  the FILEs (the current directory by default).
-       Sort entries alphabetically if none of -cftuvSUX nor --sort  is  speci-
+       Sort entries alphabetically if none of -cftuvSUX nor --sort  is  speci‐
        fied.
 ~~~
 
@@ -693,11 +684,8 @@ DESCRIPTION
 
 ## ٤. [[ls --help]]: النسخة المختصرة
 
-~~~bash
-ls --help | head
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ ls --help | head
 Usage: ls [OPTION]... [FILE]...
 List information about the FILEs (the current directory by default).
 Sort entries alphabetically if none of -cftuvSUX nor --sort is specified.
@@ -707,7 +695,7 @@ Mandatory arguments to long options are mandatory for short options too.
   -A, --almost-all           do not list implied . and ..
       --author               with -l, print the author of each file
   -b, --escape               print C-style escapes for nongraphic characters
-  --block-size=SIZE          with -l, scale sizes by SIZE when printing them;
+      --block-size=SIZE      with -l, scale sizes by SIZE when printing them;
 ~~~
 
 | | [[man]] | [[--help]] |
@@ -719,8 +707,17 @@ Mandatory arguments to long options are mandatory for short options too.
 
 ### الحيلة العملية
 
-~~~bash
-ls --help | grep -- "-t"
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ ls --help | grep -- "-t"
+      --file-type            likewise, except do not append '*'
+      --full-time            like -l --time-style=full-iso
+      --dereference-command-line-symlink-to-dir
+                             file-type (--file-type), classify (-F)
+                             time (-t), version (-v), extension (-X), width
+      --time=WORD            select which timestamp used to display or sort;
+      --time-style=TIME_STYLE
+  -t                         sort by time, newest first; see --time
+  -T, --tabsize=COLS         assume tab stops at each COLS instead of 8
 ~~~
 
 [[--]] قبل [[-t]] معناها «اللي بعدي ده نص مش option»، عشان [[grep]] ميفهمش [[-t]] على إنها flag بتاعته.
@@ -729,12 +726,11 @@ ls --help | grep -- "-t"
 
 ## ٥. [[echo $?]]: نجح ولا لأ
 
-~~~bash
-ls /nope 2>/dev/null; echo $?
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ ls /nope 2>/dev/null; echo $?
 2
+$ ls /tmp >/dev/null; echo $?
+0
 ~~~
 
 | الحتة | معناها |
@@ -745,14 +741,6 @@ ls /nope 2>/dev/null; echo $?
 | [[echo $?]] | اطبع كود خروج آخر أمر |
 
 النتيجة [[2]] مش [[0]]، يعني **فشل** — برغم إن الشاشة مفيهاش أي رسالة لأننا رمينا الخطأ.
-
-~~~bash
-ls /tmp >/dev/null; echo $?
-~~~
-
-~~~text الناتج
-0
-~~~
 
 ### جدول الأكواد
 
@@ -771,24 +759,15 @@ ls /tmp >/dev/null; echo $?
 
 ## ٦. والأوامر اللي ملهاش [[man]]
 
-~~~bash
-man cd
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ man cd
 No manual entry for cd
-~~~
-
-مش عطل. [[cd]] **مش برنامج**، دي حاجة جوه bash نفسه. وشرحها:
-
-~~~bash
-help cd
-~~~
-
-~~~text الناتج (أول ٣ سطور)
+$ help cd | head -3
 cd: cd [-L|[-P [-e]] [-@]] [dir]
     Change the shell working directory.
 ~~~
+
+مش عطل. [[cd]] **مش برنامج**، دي حاجة جوه bash نفسه، وشرحها في [[help cd]] (تاني أمر فوق).
 
 تفاصيل ده في درس «help و type -a» في نفس القسم.
 
@@ -798,7 +777,8 @@ cd: cd [-L|[-P [-e]] [-@]] [dir]
 
 جرّبنا الأدوات دي في Git Bash على ويندوز 11:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (Git Bash على ويندوز 11)
+$ for c in man apropos whatis help type compgen; do printf "%-9s : " "$c"; if type -t "$c" >/dev/null; then echo موجود; else echo "مش موجود"; fi; done
 man       : مش موجود
 apropos   : مش موجود
 whatis    : مش موجود
@@ -1119,22 +1099,16 @@ SYNOPSIS
 
 ## ١. الدليل على إن الأقسام حقيقية
 
-~~~bash
-whatis printf
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ whatis printf
 printf (1)           - format and print data
 printf (3)           - formatted output conversion
 ~~~
 
 **اسم واحد، صفحتين.** الرقم بين القوسين هو القسم.
 
-~~~bash
-man -aw printf
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ man -aw printf
 /usr/share/man/man1/printf.1.gz
 /usr/share/man/man3/printf.3.gz
 ~~~
@@ -1152,11 +1126,8 @@ man -aw printf
 
 ## ٢. [[man 1 printf]]: الأمر
 
-~~~bash
-man 1 printf
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ MANWIDTH=80 man 1 printf | head -10
 PRINTF(1)                        User Commands                       PRINTF(1)
 
 NAME
@@ -1176,16 +1147,13 @@ DESCRIPTION
 
 ## ٣. [[man 3 printf]]: الدالة
 
-~~~bash
-man 3 printf
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ MANWIDTH=80 man 3 printf | head -14
 printf(3)                  Library Functions Manual                  printf(3)
 
 NAME
-       printf, fprintf, dprintf, sprintf, snprintf, vprintf, vfprintf,
-       vdprintf, vsprintf, vsnprintf - formatted output conversion
+       printf,  fprintf,  dprintf,  sprintf,  snprintf, vprintf, vfprintf, vd‐
+       printf, vsprintf, vsnprintf - formatted output conversion
 
 LIBRARY
        Standard C library (libc, -lc)
@@ -1271,9 +1239,14 @@ man 5 crontab  →  إيه اللي تكتبه جواه
 
 ## ٦. لما [[man -k]] ميلاقيش
 
-~~~text
-root@lab:/# man -k directory
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man، والفهرس ممسوح بـ rm -rf /var/cache/man/*)
+$ man -k directory
 directory: nothing appropriate.
+$ mandb -q
+$ man -k directory | head -3
+alphasort (3)        - scan a directory for matching entries
+basename (1)         - strip directory and suffix from filenames
+chdir (2)            - change working directory
 ~~~
 
 [[man -k]] مش بيدوّر في الملفات، بيدوّر في **فهرس** اسمه whatis database. ولو الفهرس مش مبني:
@@ -1620,7 +1593,8 @@ HURUF      حروف كبيرة = حط قيمتك هنا
 
 ## ٢. أبسط مثال: [[ls]]
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ MANWIDTH=80 man ls | sed -n '/^SYNOPSIS/,/^$/p'
 SYNOPSIS
        ls [OPTION]... [FILE]...
 ~~~
@@ -1644,22 +1618,18 @@ ls -la /tmp /var
 
 ## ٣. إجباري مقابل اختياري: [[mkdir]]
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ MANWIDTH=80 man mkdir | sed -n '/^SYNOPSIS/,/^$/p'
 SYNOPSIS
        mkdir [OPTION]... DIRECTORY...
 ~~~
 
 [[DIRECTORY...]] **من غير أقواس** = إجباري.
 
-~~~bash
-mkdir
-echo $?
-~~~
-
-~~~text الناتج
-mkdir: missing operand
-Try 'mkdir --help' for more information.
-1
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ MANWIDTH=80 man mkdir | sed -n '/^SYNOPSIS/,/^$/p'
+SYNOPSIS
+       mkdir [OPTION]... DIRECTORY...
 ~~~
 
 **[[missing operand]]** = الحاجة الإجبارية ناقصة. السطر كان بيقولك.
@@ -1676,11 +1646,8 @@ mkdir a b c
 
 ## ٤. أكتر من شكل: [[cp]]
 
-~~~bash
-man cp
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ MANWIDTH=80 man cp | sed -n '/^SYNOPSIS/,/^$/p'
 SYNOPSIS
        cp [OPTION]... [-T] SOURCE DEST
        cp [OPTION]... SOURCE... DIRECTORY
@@ -1711,11 +1678,8 @@ find . -name "*.log" | xargs cp -t /backup
 
 ## ٥. أقواس جوه الكلمة: [[chmod]]
 
-~~~bash
-man chmod
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ MANWIDTH=80 man chmod | sed -n '/^SYNOPSIS/,/^$/p'
 SYNOPSIS
        chmod [OPTION]... MODE[,MODE]... FILE...
        chmod [OPTION]... OCTAL-MODE FILE...
@@ -1754,7 +1718,8 @@ chmod u+x,g-w,o-r file
 
 من [[help cd]]:
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ help cd | head -1
 cd: cd [-L|[-P [-e]] [-@]] [dir]
 ~~~
 
@@ -1773,11 +1738,8 @@ cd: cd [-L|[-P [-e]] [-@]] [dir]
 
 ## ٧. نفس اللغة في [[--help]]
 
-~~~bash
-ls --help | head -1
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ ls --help | head -1
 Usage: ls [OPTION]... [FILE]...
 ~~~
 
@@ -1789,11 +1751,32 @@ Usage: ls [OPTION]... [FILE]...
 
 أوامر زي [[tar]] و [[find]] و [[git]] الـ SYNOPSIS بتاعهم عام:
 
-~~~text
-tar [OPTION...] [FILE]...
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ tar --help | head -1
+Usage: tar [OPTION...] [FILE]...
 ~~~
 
-ده مش بيقولك حاجة. ساعتها:
+ده مش بيقولك حاجة. و [[man tar]] بيروح للناحية التانية: أشكال كتير، كل واحد بحروفه:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man)
+$ MANWIDTH=80 man tar | sed -n '/^SYNOPSIS/,/^DESCRIPTION/p' | head -14
+SYNOPSIS
+   Traditional usage
+       tar {A|c|d|r|t|u|x}[GnSkUWOmpsMBiajJzZhPlRvwo] [ARG...]
+
+   UNIX-style usage
+       tar -A [OPTIONS] -f ARCHIVE ARCHIVE...
+
+       tar -c [-f ARCHIVE] [OPTIONS] [FILE...]
+
+       tar -d [-f ARCHIVE] [OPTIONS] [FILE...]
+
+       tar -r [-f ARCHIVE] [OPTIONS] [FILE...]
+
+       tar -t [-f ARCHIVE] [OPTIONS] [MEMBER...]
+~~~
+
+ساعتها:
 
 | تعمل إيه | إزاي |
 |---|---|
@@ -2118,31 +2101,22 @@ echo -e "a\tb"        # الـ builtin: بيفهم -e
 
 ## ١. ليه [[man cd]] مش شغال
 
-~~~bash
-man cd
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man، bash 5.2.21)
+$ man cd
 No manual entry for cd
 ~~~
 
 **مش عطل.** صفحات man للـ **برامج**، و [[cd]] مش برنامج.
 
-~~~bash
-type -t cd
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man، bash 5.2.21)
+$ type -t cd
 builtin
 ~~~
 
 [[cd]] أمر جوه bash نفسه. وشرحه:
 
-~~~bash
-help cd
-~~~
-
-~~~text الناتج (أول ٣ سطور)
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man، bash 5.2.21)
+$ help cd | head -3
 cd: cd [-L|[-P [-e]] [-@]] [dir]
     Change the shell working directory.
 ~~~
@@ -2155,11 +2129,8 @@ cd: cd [-L|[-P [-e]] [-@]] [dir]
 
 ## ٢. [[type -t]]: النوع في كلمة
 
-~~~bash
-type -t cd ls if
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man، bash 5.2.21)
+$ type -t cd ls if
 builtin
 file
 keyword
@@ -2173,12 +2144,9 @@ keyword
 
 ولو عرّفنا alias:
 
-~~~bash
-alias ll="ls -la"
-type -t ll
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man، bash 5.2.21)
+$ alias ll="ls -la"
+$ type -t ll
 alias
 ~~~
 
@@ -2194,14 +2162,10 @@ alias  →  keyword  →  function  →  builtin  →  ملف في PATH
 
 ## ٣. [[type -a]]: الاكتشاف المهم
 
-~~~bash
-type -a printf
-~~~
-
-~~~text الناتج
-printf is a shell builtin
-printf is /usr/bin/printf
-printf is /bin/printf
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man، bash 5.2.21)
+$ alias ll="ls -la"
+$ type -t ll
+alias
 ~~~
 
 **[[printf]] موجود في تلات أماكن!**
@@ -2252,11 +2216,8 @@ alias ls="ls --color=always"
 
 ## ٥. [[help]] بتفاصيله
 
-~~~bash
-help -d cd pwd
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man، bash 5.2.21)
+$ help -d cd pwd
 cd - Change the shell working directory.
 pwd - Print the name of the current working directory.
 ~~~
@@ -2282,11 +2243,8 @@ help test
 
 ## ٦. [[type]] و [[which]] و [[command -v]]
 
-~~~bash
-command -v ls
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 مع صفحات man، bash 5.2.21)
+$ command -v ls
 /usr/bin/ls
 ~~~
 
@@ -2319,14 +2277,12 @@ fi
 
 جرّبنا في Git Bash:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (Git Bash على ويندوز 11)
+$ for c in help type compgen man; do printf "%-9s : " "$c"; if type -t "$c" >/dev/null; then echo موجود; else echo "مش موجود"; fi; done
 help      : موجود
 type      : موجود
 compgen   : موجود
 man       : مش موجود
-~~~
-
-~~~text
 $ type -t cd
 builtin
 $ type -t ls
@@ -2606,11 +2562,8 @@ bash: complete: git: no completion specification
 
 ## ١. كام أمر داخلي؟
 
-~~~bash
-compgen -b | wc -l
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 فاضية، bash 5.2.21)
+$ compgen -b | wc -l
 61
 ~~~
 
@@ -2625,45 +2578,36 @@ compgen -b | wc -l
 
 ## ٢. كام أمر إجمالًا؟
 
-~~~bash
-compgen -c | wc -l
+~~~text اتشغّل فعلًا (ubuntu:24.04 فاضية، bash 5.2.21)
+$ compgen -c | wc -l
+910
 ~~~
 
-~~~text الناتج
-984
-~~~
-
-٩٨٤ على **صورة أوبونتو فاضية**. على جهاز فيه أدواتك الرقم بيبقى آلاف.
+٩١٠ على **صورة أوبونتو فاضية**. على جهاز فيه أدواتك الرقم بيبقى آلاف.
 
 > ودي الإجابة العملية على «هحفظهم إزاي؟» — **مش هتحفظهم**.
 
 ### مع [[sort -u]]
 
-~~~bash
-compgen -c | sort -u | wc -l
+~~~text اتشغّل فعلًا (ubuntu:24.04 فاضية، bash 5.2.21)
+$ compgen -c | sort -u | wc -l
+489
 ~~~
 
-~~~text الناتج
-525
-~~~
-
-**من ٩٨٤ لـ ٥٢٥.** الفرق تكرار: [[compgen -c]] بيعدّ الاسم مرة لكل فولدر في الـ PATH فيه نسخة منه، و [[/bin]] في أوبونتو الحديثة رابط لـ [[/usr/bin]]، فكل أمر بيتعدّ مرتين.
+**من ٩١٠ لـ ٤٨٩.** الفرق تكرار: [[compgen -c]] بيعدّ الاسم مرة لكل فولدر في الـ PATH فيه نسخة منه، و [[/bin]] في أوبونتو الحديثة رابط لـ [[/usr/bin]]، فكل أمر بيتعدّ مرتين.
 
 ---
 
 ## ٣. كلمات اللغة
-
-~~~bash
-compgen -k | tr '\n' ' '
-~~~
 
 | الحتة | معناها |
 |---|---|
 | [[compgen -k]] | اطبع الكلمات المحجوزة في اللغة، كلمة في كل سطر |
 | [[tr '\n' ' ']] | حوّل السطور لمسافات عشان يبانوا في سطر |
 
-~~~text الناتج
-if then else elif fi case esac for select while until do done in function time { } ! [[ ]] coproc
+~~~text اتشغّل فعلًا (ubuntu:24.04 فاضية، bash 5.2.21)
+$ compgen -k | tr '\n' ' '; echo
+if then else elif fi case esac for select while until do done in function time { } ! [[ ]] coproc 
 ~~~
 
 ### دي مش أوامر
@@ -2678,11 +2622,8 @@ if then else elif fi case esac for select while until do done in function time {
 
 ## ٤. دوّر ببادئة
 
-~~~bash
-compgen -c ch | sort -u | head -8
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 فاضية، bash 5.2.21)
+$ compgen -c ch | sort -u | head -8
 chage
 chattr
 chcon
@@ -2706,11 +2647,8 @@ compgen -c | grep -E 'zip|tar' | sort -u
 
 ## ٥. المتغيرات
 
-~~~bash
-compgen -v | head -5
-~~~
-
-~~~text الناتج (بيختلف حسب الجلسة)
+~~~text اتشغّل فعلًا (ubuntu:24.04 فاضية، bash 5.2.21)
+$ compgen -v | head -5
 BASH
 BASHOPTS
 BASHPID
@@ -2789,12 +2727,9 @@ Tab
 
 عشان كده [[git <Tab>]] بيكمّل [[commit]] و [[push]] مش أسامي ملفات: حزمة [[git]] سجّلت قاعدة خاصة.
 
-~~~bash
-complete -p git
-~~~
-
-~~~text الناتج على صورة أوبونتو فاضية
-bash: complete: git: no completion specification
+~~~text اتشغّل فعلًا (ubuntu:24.04 فاضية، bash 5.2.21)
+$ complete -p git
+environment: line 1: complete: git: no completion specification
 ~~~
 
 مفيش قاعدة، لأن حزمة [[bash-completion]] مش متسطبة في الصورة. على جهاز عادي بتكون متسطبة، والناتج بيبقى سطر [[complete -o bashdefault -o default -o nospace -F __git_wrap__git_main git]].
@@ -2871,7 +2806,8 @@ for (const t of (list.length ? list : tabs)) {
 }
 ~~~
 
-~~~text node check-all.js --help; ls report-*
+~~~text اتشغّل فعلًا (ubuntu:24.04، Node 18.19، يوزر sara)
+$ node check-all.js --help; ls report-*
 checking bash... done (wrote report-bash.txt)
 checking git... done (wrote report-git.txt)
 checking docker... done (wrote report-docker.txt)
@@ -2890,7 +2826,8 @@ report-ps.txt
 
 ## ٢. قبل ما تشغّل: اقرا، أو جرّب في فولدر فاضي
 
-~~~text head -5 check-all.js; grep -n "process.argv" check-all.js
+~~~text اتشغّل فعلًا (ubuntu:24.04، Node 18.19، يوزر sara)
+$ head -5 check-all.js; grep -n "process.argv" check-all.js
 // internal tool: node check-all.js [tab]   (runs the checks for one tab, or for all tabs)
 const fs = require('fs');
 const tabs = ['bash', 'git', 'docker', 'ps'];
@@ -2903,13 +2840,10 @@ const list = only ? tabs.filter(t => t.includes(only) || only.includes(t)) : tab
 
 ولو الملف كبير ومش فاهمه، شغّله في مكان مايضرّش:
 
-~~~bash
-mkdir probe && cp check-all.js probe/ && cd probe && touch .start
+~~~text اتشغّل فعلًا (ubuntu:24.04، Node 18.19، يوزر sara)
+$ mkdir probe && cp check-all.js probe/ && cd probe && touch .start
 node check-all.js --help > /dev/null
 find . -newer .start -type f | sort
-~~~
-
-~~~text
 ./report-bash.txt
 ./report-docker.txt
 ./report-git.txt
@@ -2937,7 +2871,7 @@ for (const t of args.length ? args : tabs) {
 }
 ~~~
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، Node 18.19، يوزر sara)
 $ node check-tab.js --help; echo "exit=$?"
 usage: node check-tab.js [tab]
   tabs: bash, git, docker, ps
@@ -2951,7 +2885,9 @@ usage: node check-tab.js [tab]
 exit=2
 $ node check-tab.js gti; echo "exit=$?"
 unknown argument: gti
-...
+usage: node check-tab.js [tab]
+  tabs: bash, git, docker, ps
+  no tab = all tabs
 exit=2
 $ node check-tab.js git; echo "exit=$?"
 checking git... done
