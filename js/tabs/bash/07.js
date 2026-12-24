@@ -380,6 +380,10 @@ $ bash ps-board.sh
           example: R`ps aux
 ps aux | grep node`,
           try: R`شغّل [[node -e "setInterval(()=>{},1000)"]] في ترمنال، ومن ترمنال تاني لاقي الـ PID بتاعه.`,
+          ref: [
+            { t: R`ps(1)`, url: "https://man7.org/linux/man-pages/man1/ps.1.html" },
+            { t: R`pgrep(1)`, url: "https://man7.org/linux/man-pages/man1/pgrep.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** شغّل [[sleep 600 &]] واطبع رقمه بـ [[echo $!]]، وبعدين دوّر عليه مرة بـ [[ps aux | grep sleep]] ومرة بـ [[pgrep -a sleep]].`, done: R`[[ps aux | grep sleep]] بيطلّع سطرين: الـ sleep، وسطر [[grep sleep]] نفسه. و [[pgrep -a sleep]] بيطلّع سطر واحد بس: نفس الرقم اللي طبعه [[echo $!]] وجنبه [[sleep 600]].`, sol: R`~~~bash
 sleep 600 &
@@ -554,6 +558,93 @@ root      3215  0.0  0.0   3532  1664 ?        S    07:56   0:00 grep node
 
 ---
 
+## flags تانية
+
+في الـ container شغّلنا 3 حاجات في الخلفية: [[sleep 300]]، وسكربت [[worker.sh]] فيه لوب بيعمل [[sleep 1]]، و [[xz -T3]] بيضغط على 3 threads:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الـ flags في الوحدة دي (container أوبونتو 24.04، procps-ng 4.0.4 و psmisc، كيوزر ali)
+ali@lab:~/x$ sleep 300 & ./worker.sh & xz -T3 -c /dev/zero > /dev/null & sleep 0.5
+ali@lab:~/x$ ps -A | wc -l; ps -e | wc -l
+10
+10
+ali@lab:~/x$ ps -C sleep
+    PID TTY          TIME CMD
+     18 ?        00:00:00 sleep
+     23 ?        00:00:00 sleep
+ali@lab:~/x$ ps -q $! -o pid,comm
+    PID COMMAND
+     20 xz
+ali@lab:~/x$ ps -u ali -o pid,euser,ruser,comm | head -4; ps -U ali | wc -l
+    PID EUSER    RUSER    COMMAND
+     13 ali      ali      bash
+     18 ali      ali      sleep
+     19 ali      ali      worker.sh
+8
+ali@lab:~/x$ ps -f -C sleep
+UID          PID    PPID  C STIME TTY          TIME CMD
+ali           18      13  0 09:03 ?        00:00:00 sleep 300
+ali           23      19  0 09:03 ?        00:00:00 sleep 1
+ali@lab:~/x$ ps -F -C sleep
+UID          PID    PPID  C    SZ   RSS PSR STIME TTY          TIME CMD
+ali           18      13  0   783  1992   8 09:03 ?        00:00:00 sleep 300
+ali           23      19  0   783  1940   0 09:03 ?        00:00:00 sleep 1
+ali@lab:~/x$ ps -j -C sleep
+    PID    PGID     SID TTY          TIME CMD
+     18      18      13 ?        00:00:00 sleep
+     23      19      13 ?        00:00:00 sleep
+ali@lab:~/x$ ps -l -C sleep
+F S   UID     PID    PPID  C PRI  NI ADDR SZ WCHAN  TTY          TIME CMD
+4 S  1001      18      13  0  80   0 -   783 hrtime ?        00:00:00 sleep
+0 S  1001      23      19  0  80   0 -   783 hrtime ?        00:00:00 sleep
+ali@lab:~/x$ ps -ly -C sleep
+S   UID     PID    PPID  C PRI  NI   RSS    SZ WCHAN  TTY          TIME CMD
+S  1001      18      13  0  80   0  1992   783 hrtime ?        00:00:00 sleep
+S  1001      23      19  0  80   0  1940   783 hrtime ?        00:00:00 sleep
+ali@lab:~/x$ ps -M -C sleep
+LABEL                               PID TTY          TIME CMD
+kernel                               18 ?        00:00:00 sleep
+kernel                               23 ?        00:00:00 sleep
+ali@lab:~/x$ ps --forest -u ali -o pid,ppid,cmd
+    PID    PPID CMD
+     13      12 bash /tmp/lab.sh
+     18      13  \_ sleep 300
+     19      13  \_ /bin/bash ./worker.sh
+     23      19  |   \_ sleep 1
+     20      13  \_ xz -T3 -c /dev/zero
+     53      13  \_ ps --forest -u ali -o pid,ppid,cmd
+ali@lab:~/x$ ps -H -u ali -o pid,cmd
+    PID CMD
+     13 bash /tmp/lab.sh
+     18   sleep 300
+     19   /bin/bash ./worker.sh
+     23     sleep 1
+     20   xz -T3 -c /dev/zero
+     55   ps -H -u ali -o pid,cmd
+ali@lab:~/x$ ps -L -C xz -o pid,lwp,nlwp,comm
+    PID     LWP NLWP COMMAND
+     20      20    4 xz
+     20      22    4 xz
+     20      24    4 xz
+     20      25    4 xz
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-A]] | كل البروسيسز على الجهاز، نفس [[-e]] بالظبط (الرقم واحد) |
+| [[-C sleep]] | بالاسم: كل اللي اسمه [[sleep]]. أدق من [[ps aux \| grep sleep]] لأن مفيش سطر grep نفسه |
+| [[-q 20]] | quick pid: بروسيس واحد بالرقم، وأسرع من [[-p]] لأنه مبيقراش باقي الجدول |
+| [[-u ali]] | effective user: البروسيسز اللي شغالة **بصلاحيات** ali |
+| [[-U ali]] | real user: اللي **شغّلها** ali. بيفرقوا مع [[sudo]] أو برامج setuid: [[passwd]] مثلًا real ali و effective root |
+| [[-f]] | full: يزوّد [[UID]] و [[PPID]] (مين أبوه) و [[STIME]] (بدأ إمتى) والأمر بالـ arguments ([[sleep 300]] مش [[sleep]] بس) |
+| [[-F]] | أكتر من [[-f]]: [[RSS]] الذاكرة الحقيقية بالكيلوبايت، و [[SZ]] الحجم الافتراضي، و [[PSR]] رقم الـ CPU اللي شغال عليه |
+| [[-j]] | jobs: [[PGID]] (الجروب: [[sleep 1]] في جروب worker رقم 19) و [[SID]] (الـ session). [[kill -- -19]] يقتل الجروب كله |
+| [[-l]] | long: [[S]] الحالة ([[S]] نايم، [[R]] شغال، [[Z]] zombie)، و [[PRI]]/[[NI]] الأولوية، و [[WCHAN]] مستني إيه في الـ kernel ([[hrtime]] = مستني timer، يعني sleep) |
+| [[-y]] | مع [[-l]] بس: يشيل [[F]] و [[ADDR]] اللي ملهمش لازمة ويحط [[RSS]] |
+| [[-M]] | الـ label الأمني (SELinux أو AppArmor). هنا [[kernel]]؛ بيفرق لما سيرفر عليه SELinux بيمنع برنامج وعايز تعرف البروسيس واخد أنهي context |
+| [[--forest]] | شجرة بالخطوط: باين إن [[sleep 1]] ابن [[worker.sh]] اللي ابن الشيل. ده اللي يوريك مين شغّل مين |
+| [[-H]] | نفس الشجرة بالمسافات بس |
+| [[-L]] | threads: كل thread سطر. [[xz]] بروسيس واحد (PID 20) وجواه 4 threads: [[NLWP]] = عددهم، و [[LWP]] رقم كل thread |
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -584,6 +675,13 @@ root      3215  0.0  0.0   3532  1664 ?        S    07:56   0:00 grep node
 free -h
 uptime`,
           try: "افتح htop ورتب بالرام، واعرف أكتر عملية بتاكل ميموري.",
+          ref: [
+            { t: R`top(1)`, url: "https://man7.org/linux/man-pages/man1/top.1.html" },
+            { t: R`htop(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/htop.1.html" },
+          ],
+          pre: [
+            { to: "bash/ps", why: R`top هو ps بيتحدّث كل ثانية` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`خد لقطة واحدة من top من غير الشاشة التفاعلية: [[top -b -n 1 | head -12]]. ده اللي بتحطه في سكربت أو بتبعته لحد.`, done: R`أول ٥ سطور فيهم [[load average]] و [[Tasks:]] و [[%Cpu(s):]] و [[MiB Mem]] و [[MiB Swap]]، وبعد سطر فاضي جدول عناوينه بتبدأ بـ [[PID USER PR NI]]، والأمر خلص لوحده من غير ما تدوس q.`, sol: R`~~~bash
 top -b -n 1 | head -12
@@ -766,6 +864,14 @@ Swap:          4.0Gi          0B       4.0Gi
 kill -9 1234
 pkill -f "node server.js"`,
           try: "اقتل عملية node اللي شغلتها في تجربة ps بالـ PID بتاعها.",
+          ref: [
+            { t: R`kill(1)`, url: "https://man7.org/linux/man-pages/man1/kill.1.html" },
+            { t: R`signal(7)`, url: "https://man7.org/linux/man-pages/man7/signal.7.html" },
+            { t: R`killall(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/killall.1.html" },
+          ],
+          pre: [
+            { to: "bash/ps", why: R`بنجيب رقم البروسيس من ps` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** [[sleep 600 &]]، وبعدين [[kill $!]]، وبعدين [[wait $!; echo $?]] عشان تعرف العملية ماتت بإيه. وكرر نفس الكلام بـ [[kill -9]].`, done: R`مع [[kill]] العادي [[echo $?]] بيطبع 143، يعني 128 + 15 (رقم إشارة TERM). ومع [[kill -9]] بيطبع 137، يعني 128 + 9 (KILL).`, sol: R`~~~bash
 sleep 600 &
@@ -990,6 +1096,58 @@ pkill none rc=1
 
 ---
 
+## [[pgrep]] و [[pkill]] و [[killall]]: بالاسم بدل الرقم
+
+نفس الـ container: [[sleep 300]] و [[worker.sh]] (اللي جواه [[sleep 1]] بيتجدد كل ثانية) و [[xz]]:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ pgrep sleep; pgrep -l sleep
+18
+23
+18 sleep
+23 sleep
+ali@lab:~/x$ pgrep -a -f worker
+19 /bin/bash ./worker.sh
+ali@lab:~/x$ pgrep worker.sh; pgrep -f worker.sh
+19
+19
+ali@lab:~/x$ pgrep -c -u ali .
+5
+ali@lab:~/x$ sleep 400 & pgrep -n sleep; echo "last=$!"
+69
+last=69
+ali@lab:~/x$ pgrep nosuchthing; echo "exit=$?"
+exit=1
+ali@lab:~/x$ killall -s TERM sleep; echo "exit=$?"; pgrep -l sleep
+Terminated
+[1]   Terminated              sleep 300
+[4]+  Terminated              sleep 400
+exit=0
+75 sleep
+ali@lab:~/x$ killall nosuchthing; echo "exit=$?"
+nosuchthing: no process found
+exit=1
+ali@lab:~/x$ killall -w worker.sh; echo "exit=$?"; pgrep -f worker.sh || echo "worker gone"
+[2]-  Terminated              ./worker.sh
+exit=0
+worker gone
+ali@lab:~/x$ pkill xz; wait; pgrep xz || echo "xz gone"
+[3]+  Terminated              xz -T3 -c /dev/zero > /dev/null
+xz gone
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[pgrep sleep]] | أرقام البروسيسز اللي اسمها فيه [[sleep]]. [[-l]] يزوّد الاسم جنب الرقم |
+| [[pgrep -a -f worker]] | [[-f]] يدوّر في الأمر كله مش الاسم بس، و [[-a]] يطبع الأمر كامل. مع السكربتات مهم لأن الاسم ممكن يبقى [[bash]] |
+| [[pgrep -c -u ali .]] | [[-u]] بروسيسز يوزر معيّن، و [[-c]] العدد بدل الأرقام. [[.]] = أي اسم |
+| [[pgrep -n sleep]] | newest: الأحدث بس (طابق [[$!]]). و [[-o]] الأقدم |
+| [[pgrep nosuchthing]] | مالقاش = exit 1 من غير ولا كلمة، فينفع [[if pgrep -x nginx >/dev/null]] |
+| [[killall -s TERM sleep]] | يبعت signal لكل اللي اسمه كده بالظبط. لاحظ إنه قتل كمان [[sleep 1]] اللي جوه worker (هو اللي طبع [[Terminated]] لوحدها) وworker عمل واحد جديد (75). بالاسم = ممكن تضرب حاجات مش قصدك |
+| [[killall nosuchthing]] | مالقاش = رسالة و exit 1 |
+| [[killall -w worker.sh]] | wait: يستنى لحد ما البروسيس يموت فعلًا قبل ما يرجع. مفيد في سكربت قبل ما تشغّل نسخة جديدة على نفس البورت |
+| [[pkill xz]] | زي [[pgrep]] بس بيبعت signal (TERM افتراضي). نفس الـ flags: [[-f]] و [[-u]] و [[-x]] |
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -1021,6 +1179,10 @@ pkill none rc=1
 jobs
 fg %1`,
           try: "شغّل [[sleep 300]]، اضغط Ctrl+Z، اكتب [[bg]] ثم [[jobs]] ثم [[fg]] ثم Ctrl+C.",
+          ref: [
+            { t: R`Bash manual: Job Control Basics`, url: "https://www.gnu.org/software/bash/manual/bash.html#Job-Control-Basics" },
+            { t: R`Bash manual: Bourne Shell Builtins (ulimit)`, url: "https://www.gnu.org/software/bash/manual/bash.html#Bash-Builtins" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** شغّل [[sleep 600 &]] و [[sleep 601 &]]، واعرضهم بـ [[jobs -l]]، واقفل التاني بـ [[kill %2]]، واكتب [[jobs]] مرتين.`, done: R`[[jobs -l]] بيطلّع سطرين [1] و [2] وجنب كل واحد PID وكلمة Running. بعد [[kill %2]] الـ [2] بيختفي من [[jobs]] ومبيفضلش غير [1] (وفي الترمنال bash بيقولك مرة واحدة إن [2] بقى Terminated).`, sol: R`~~~bash
 sleep 600 &
@@ -1230,6 +1392,61 @@ $ jobs
 
 ---
 
+## [[disown]] و [[ulimit]]
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ sleep 500 & sleep 501 & jobs
+[1]-  Running                 sleep 500 &
+[2]+  Running                 sleep 501 &
+ali@lab:~/x$ disown %1; jobs; ps -o pid,cmd -C sleep
+[2]+  Running                 sleep 501 &
+    PID CMD
+     86 sleep 500
+     87 sleep 501
+ali@lab:~/x$ disown -h %2; jobs
+[2]+  Running                 sleep 501 &
+ali@lab:~/x$ ulimit -n; ulimit -u; ulimit -a | head -5
+1024
+unlimited
+real-time non-blocking time  (microseconds, -R) unlimited
+core file size              (blocks, -c) 0
+data seg size               (kbytes, -d) unlimited
+scheduling priority                 (-e) 0
+file size                   (blocks, -f) unlimited
+ali@lab:~/x$ ulimit -S -n; ulimit -H -n
+1024
+1048576
+ali@lab:~/x$ ulimit -S -n 64; ( for i in $(seq 70); do exec {fd}</dev/null || { echo "fail at $i"; break; }; done )
+/tmp/lab.sh: redirection error: cannot duplicate fd: Too many open files
+/tmp/lab.sh: line 1: /dev/null: Too many open files
+fail at 55
+ali@lab:~/x$ ulimit -S -n 1024; ulimit -S -n
+1024
+ali@lab:~/x$ ulimit -n 512; ulimit -S -n; ulimit -H -n; ulimit -n 1024; echo "exit=$?"
+512
+512
+/tmp/lab.sh: line 1: ulimit: open files: cannot modify limit: Operation not permitted
+exit=1
+ali@lab:~/x$ ulimit -v 200000; xz -9 -c /dev/zero | head -c 10 > /dev/null; echo "exit=$__{PIPESTATUS[0]}"
+xz: /dev/zero: Cannot allocate memory
+exit=1
+ali@lab:~/x$ kill %2 2>/dev/null; pkill sleep; jobs
+[2]+  Terminated              sleep 501
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[disown %1]] | يشيل الـ job من جدول الشيل: اختفى من [[jobs]] بس لسه شغال ([[ps]] لسه شايف [[sleep 500]]). لما تقفل الترمنال الشيل مش هيبعتله SIGHUP. حل لما تنسى [[nohup]] وإنت مشغّل حاجة خلاص |
+| [[disown -h %2]] | يفضل في [[jobs]] (تقدر تعمله [[fg]]) بس مش هياخد SIGHUP لما الشيل يقفل |
+| [[ulimit -n]] | أقصى عدد ملفات مفتوحة للبروسيس (1024 هنا). كل اتصال شبكة كمان بيتحسب ملف، فسيرفر عليه زوار كتير بيقع بـ [[Too many open files]] |
+| [[ulimit -a]] | كل الحدود مرة واحدة، وجنب كل واحد الـ flag بتاعه ([[-c]] و [[-f]]...) |
+| [[ulimit -S -n]] و [[ulimit -H -n]] | soft = الحد الشغال دلوقتي، و hard = السقف. اليوزر العادي يقدر يحرك الـ soft لحد الـ hard |
+| [[ulimit -S -n 64]] | قلّلنا الـ soft: اللوب فشل عند 55 لأن [[{fd}]] بيبدأ من 10، و 10 لحد 63 = 54 ملف، والـ 55 كان هيبقى رقم 64 |
+| [[ulimit -n 512]] | من غير [[-S]] أو [[-H]] بيغيّر الاتنين. بعدها رجوع لـ 1024 = [[Operation not permitted]]: اليوزر العادي يقدر **ينزّل** الـ hard بس مايقدرش يرفعه. الرفع بيبقى من root أو [[LimitNOFILE=]] في systemd |
+| [[ulimit -v 200000]] | أقصى ذاكرة (بالكيلوبايت). [[xz -9]] محتاج أكتر فطلع [[Cannot allocate memory]]. طريقة تجرّب بيها برنامجك لما الذاكرة تخلص |
+
+الحدود دي على الشيل ده واللي يتشغّل منه بس، وبتروح لما تقفله.
+
 ## الخلاصة
 
 | عايز | اعمل |
@@ -1264,6 +1481,12 @@ $ jobs
 pm2 start server.js --name api
 pm2 logs api`,
           try: "شغّل حاجة بـ nohup، اقفل الترمنال وافتح واحد جديد، وتأكد إنها لسه شغالة بـ [[ps aux | grep]].",
+          ref: [
+            { t: R`nohup(1)`, url: "https://man7.org/linux/man-pages/man1/nohup.1.html" },
+          ],
+          pre: [
+            { to: "bash/& و jobs و fg", why: R`nohup بيكمّل اللي & بيبدأه` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** في ترمنال عادي شغّل [[nohup sleep 600 &]] من غير أي تحويل، واقرا الرسالة اللي طلعت، وبعدين [[ls nohup.out]].`, done: R`بتطلع رسالة آخرها [[appending output to 'nohup.out']] (وفي ترمنال حقيقي قبلها [[ignoring input]])، والملف [[nohup.out]] اتعمل في الفولدر اللي انت فيه. ولو حوّلت الناتج بنفسك ([[> out.log 2>&1]]) الرسالة دي مبتطلعش.`, sol: R`~~~bash
 nohup sleep 600 &
@@ -1608,6 +1831,10 @@ sudo nginx -t && sudo systemctl reload nginx
 sudo systemctl enable docker
 journalctl -u nginx -n 50 -f`,
           try: "على سيرفرك شوف status بتاع nginx و docker، واعرض آخر 20 سطر لوج لكل واحد.",
+          ref: [
+            { t: R`systemctl(1)`, url: "https://man7.org/linux/man-pages/man1/systemctl.1.html" },
+            { t: R`journalctl(1)`, url: "https://man7.org/linux/man-pages/man1/journalctl.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`اعرض الخدمات الشغالة بـ [[systemctl list-units --type=service --state=running]]، واسأل عن خدمة واحدة بـ [[systemctl is-active cron]] و [[systemctl is-enabled cron]].`, done: R`كل سؤال بيرد بكلمة واحدة ([[active]] أو [[inactive]]، و [[enabled]] أو [[disabled]])، و [[echo $?]] بعد [[is-active]] بيطبع 0 لو الخدمة شغالة وغير صفر لو لأ، فتقدر تحطه في [[if]] على طول.`, sol: R`~~~bash
 systemctl list-units --type=service --state=running --no-pager

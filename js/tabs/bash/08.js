@@ -491,6 +491,9 @@ sudo shutdown -h now
 sudo systemctl reboot
 systemctl suspend`,
           try: R`على جهازك (مش سيرفر): جدول إطفاء بعد ١٠ دقايق برسالة، واتأكد بـ [[shutdown --show]]، وبعدين الغيه واتأكد إنه اتلغى.`,
+          ref: [
+            { t: R`shutdown(8)`, url: "https://man7.org/linux/man-pages/man8/shutdown.8.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`على جهازك (مش سيرفر عليه ناس): جدول إطفاء بعد ٣٠ دقيقة برسالة ([[sudo shutdown -h +30 "test"]])، واتأكد بـ [[shutdown --show]]، والغيه بـ [[sudo shutdown -c]].`, done: R`[[shutdown --show]] بيطبع ميعاد بعد ٣٠ دقيقة من دلوقتي بالظبط. بعد [[-c]] نفس الأمر مبقاش بيطلّع ميعاد، والجهاز فضل شغال.`, sol: R`~~~bash
 date +%T
@@ -738,6 +741,9 @@ atq
 at -c 2 | tail -3
 atrm 2`,
           try: R`سطّبه، وجدول [[date > ~/lab/at-test.txt]] بعد دقيقتين، وبص على [[atq]]، واستنى وافتح الملف. وبعدين جدول حاجة لبكرة، واعرض محتواها بـ [[at -c]]، والغيها.`,
+          ref: [
+            { t: R`at(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/at.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`جدول [[echo hi > ~/lab/at1.txt]] بعد دقيقة ([[echo "..." | at now + 1 minute]])، وبص على [[atq]]، واستنى.`, done: R`[[at]] بيرد بـ [[job N at]] والميعاد، و [[atq]] بيطلّع سطر فيه نفس الرقم والميعاد. بعد الدقيقة [[cat ~/lab/at1.txt]] بيطبع hi، و [[atq]] بقى فاضي.`, sol: R`~~~bash
 echo "echo hi > ~/lab/at1.txt" | at now + 1 minute
@@ -986,6 +992,9 @@ watch -n 2 'docker ps --format "{{.Names}}: {{.Status}}"'
 watch -g 'ls ~/Downloads' && echo "new file arrived"
 timeout --foreground 10 watch -n 1 date`,
           try: R`افتح ترمنالين. في الأول [[watch -n 1 -d 'ls -l ~/lab']]، وفي التاني اعمل ملفات في [[~/lab]] وامسحها واتفرج. وبعدين جرّب [[watch -g -n 1 'ls ~/lab' && echo "new file arrived"]] واعمل ملف من الترمنال التاني.`,
+          ref: [
+            { t: R`watch(1)`, url: "https://man7.org/linux/man-pages/man1/watch.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[watch -n 1 -d date]] وبص على أول سطر وعلى الثواني، واخرج بـ Ctrl+C.`, done: R`أول سطر فيه [[Every 1.0s: date]] واسم الجهاز والوقت، والرقم اللي اتغيّر عليه تظليل كل ثانية، و Ctrl+C بيرجّعك للترمنال زي ما كان.`, sol: R`~~~bash
 watch -n 1 -d date
@@ -1178,6 +1187,9 @@ while read -r f; do
   esac
 done`,
           try: R`في فولدر مشروع شغّل الأمر التاني، وافتح ترمنال تاني: احفظ ملف .js سليم، وبعدين ملف فيه غلطة ([[echo "const = ;" > src/bad.js]])، وبعدين ملف .txt، وراقب الترمنال الأول.`,
+          ref: [
+            { t: R`inotifywait(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/inotifywait.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`في ترمنال [[inotifywait -m ~/lab]]، وفي التاني [[echo x > ~/lab/a.txt]] وبعدين [[rm ~/lab/a.txt]].`, done: R`بعد [[Watches established.]] بيطبع سطر لكل حدث بالترتيب: [[CREATE a.txt]] و [[OPEN]] و [[MODIFY]] و [[CLOSE_WRITE,CLOSE]]، وفي الآخر [[DELETE a.txt]]، وكل سطر أوله مسار الفولدر.`, sol: R`~~~bash
 # ترمنال ١:
@@ -1439,6 +1451,10 @@ sleep 3; alert
 ding() { local rc=$?; notify-send "Finished (exit $rc)" "$*"; printf '\a'; return $rc; }
 ls /nope; ding "ls"`,
           try: R`شغّل [[sleep 10; alert]] واعمل minimize للترمنال واستنى. وبعدين حط فانكشن [[ding]] في [[~/.bashrc]] وجرّبها مع أمر بيفشل: [[ls /nope; ding "ls"]]، وبعدها [[echo $?]].`,
+          ref: [
+            { t: R`notify-send(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/notify-send.1.html" },
+            { t: R`spd-say(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/spd-say.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`على الديسكتوب: [[sleep 5; notify-send "خلص" "sleep 5"]]، واعمل minimize للترمنال على طول.`, done: R`بعد ٥ ثواني بيظهر إشعار من النظام عنوانه «خلص». (على سيرفر من غير شاشة مش هيظهر حاجة: الأمر ده للديسكتوب.)`, sol: R`~~~bash
 sleep 5; notify-send "خلص" "sleep 5"
@@ -1681,6 +1697,10 @@ fastfetch -l ubuntu_small
 fastfetch --gen-config
 echo 'fastfetch -l ubuntu_small -s OS:Uptime:Memory:Disk' >> ~/.bashrc`,
           try: R`سطّبه واعرض الملخص الكامل. وبعدين اعمل ملف إعدادات بلوجو صغير وفيه OS و Kernel و Uptime و Memory و Disk بس، وخلّي [[fastfetch]] يظهر مع كل ترمنال جديد.`,
+          ref: [
+            { t: R`fastfetch (GitHub)`, url: "https://github.com/fastfetch-cli/fastfetch" },
+            { t: R`uname(1)`, url: "https://man7.org/linux/man-pages/man1/uname.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`اعرض ٣ معلومات بس من غير لوجو: [[fastfetch --logo none -s OS:Kernel:Uptime]].`, done: R`٣ سطور بس بالترتيب: [[OS:]] واسم التوزيعة ونسختها، و [[Kernel:]]، و [[Uptime:]] الجهاز شغال بقاله قد إيه.`, sol: R`~~~bash
 fastfetch --logo none -s OS:Kernel:Uptime
@@ -1917,6 +1937,25 @@ looooc            :oo'    Memory: 998.30 MiB / 15.33 GiB (6%)
 ~~~
 
 ---
+
+## [[uname]]: النظام والـ kernel في سطر
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04 فيه sshd و plocate و locale en_US.UTF-8، كيوزر ali)
+ali@lab:~/x$ uname; uname -s -r -m
+Linux
+Linux 6.18.33.2-microsoft-standard-WSL2 x86_64
+ali@lab:~/x$ uname -n; hostname
+lab
+lab
+ali@lab:~/x$ uname -a
+Linux lab 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[uname -s -r -m]] | اسم الـ kernel ([[Linux]]) ونسخته ورقم المعمارية ([[x86_64]]، أو [[aarch64]] على ARM). المعمارية أول حاجة تبص عليها قبل ما تنزّل binary |
+| [[uname -n]] | اسم الجهاز، زي [[hostname]] |
+| [[uname -a]] | كله مرة واحدة. لاحظ إن الـ kernel هنا بتاع جهاز الـ Docker نفسه ([[microsoft-standard-WSL2]]) مش أوبونتو: الـ container بيشارك الـ kernel مع الجهاز اللي شغّاله، فـ [[uname -r]] جوه container مش بيقولك نسخة التوزيعة. للتوزيعة: [[cat /etc/os-release]] |
 
 ## الخلاصة
 

@@ -684,6 +684,112 @@ ali@lab:~$ sort n2.txt | uniq -c | sort -rn
 
 > على الماك [[sort]] و [[uniq]] نسخ BSD، والـ flags دي ([[-n]] و [[-r]] و [[-u]] و [[-c]]) بنفس المعنى حسب الـ man page.
 
+## flags تانية لـ sort
+
+الملفات صغيرة ومقصودة: [[ver.txt]] فيه أرقام إصدارات وسطر بادئ بمسافتين، و [[ages.txt]] اسم وسن، و [[tie.txt]] فيه اتنين سنهم واحد:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الـ flags في الوحدة دي (container أوبونتو 24.04، coreutils 9.4 و sed 4.9 و gawk و diffutils، كيوزر ali في ~/x)
+ali@lab:~/x$ sort -V ver.txt
+v1.9 A
+v1.9 a
+v1.10 b
+  v1.2 c
+ali@lab:~/x$ sort ver.txt | head -1; sort -b ver.txt | head -1
+  v1.2 c
+v1.10 b
+ali@lab:~/x$ sort -t" " -k2,2n ages.txt
+sara 25
+ali 30
+ali 30
+omar 40
+ali@lab:~/x$ sort -k2,2n tie.txt; echo ---; sort -k2,2n -s tie.txt
+omar 25
+ali 30
+zed 30
+---
+omar 25
+zed 30
+ali 30
+ali@lab:~/x$ sort -c ages.txt; echo "exit=$?"
+sort: ages.txt:3: disorder: ali 30
+exit=1
+ali@lab:~/x$ sort -m s1.txt s2.txt
+a
+b
+c
+d
+ali@lab:~/x$ sort -o ages.txt ages.txt; cat ages.txt
+ali 30
+ali 30
+omar 40
+sara 25
+ali@lab:~/x$ printf "b.txt\0a b.txt\0" | sort -z | tr "\0" "\n"
+a b.txt
+b.txt
+ali@lab:~/x$ printf "a-b\nab\na b\n" | sort -d
+a b
+a-b
+ab
+ali@lab:~/x$ seq 1000000 | shuf > big.txt; time sort -n -S 50M --parallel=4 big.txt | tail -1
+1000000
+
+real	0m0.357s
+user	0m0.641s
+sys	0m0.142s
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[sort -V ver.txt]] | version sort: بيفهم إن [[v1.9]] قبل [[v1.10]] (الترتيب العادي بيقارن حرف حرف فيحط [[v1.10]] الأول). السطر اللي بادئ بمسافات راح الآخر: المسافات جزء من السطر |
+| [[sort -b ver.txt]] | ignore leading blanks: يتجاهل المسافات اللي في أول السطر. من غيره [[  v1.2 c]] طلع الأول لأن المسافة أصغر من أي حرف |
+| [[sort -t" " -k2,2n ages.txt]] | [[-t]] الفاصل بين الأعمدة، و [[-k2,2n]] رتّب بالعمود التاني بس ([[2,2]] = من العمود 2 لحد العمود 2) وكأرقام ([[n]]) |
+| [[sort -k2,2n -s tie.txt]] | stable: لو اتنين متساويين في المفتاح يفضلوا بترتيبهم الأصلي. من غير [[-s]] sort بيكسر التعادل بمقارنة السطر كله فحط [[ali]] قبل [[zed]]؛ بـ [[-s]] فضل [[zed]] الأول زي الملف |
+| [[sort -c ages.txt]] | check: مبيرتّبش، بيسأل «الملف مترتب؟». بيقول أول سطر غلط ([[ages.txt:3: disorder]]) ويخرج بـ 1، فينفع في [[if]] جوه سكريبت |
+| [[sort -m s1.txt s2.txt]] | merge: يدمج ملفات **مترتبة أصلًا** من غير ما يرتّب من الأول. أسرع بكتير مع ملفات كبيرة اترتبت قبل كده |
+| [[sort -o ages.txt ages.txt]] | output: يكتب النتيجة في ملف، وينفع يكون نفس الملف. [[sort f > f]] بيفضّي الملف **قبل** ما sort يقراه فتخسره، أما [[-o]] بيكتب بعد ما يخلص قراية |
+| [[sort -z]] | zero-terminated: السطور مفصولة بـ [[\0]] مش [[\n]]. ده اللي تستخدمه مع [[find -print0]] لما أسامي الملفات فيها مسافات أو سطور جديدة |
+| [[sort -d]] | dictionary order: يبص على الحروف والأرقام والمسافات بس. الشرطة اتجاهلت فـ [[a-b]] اتعامل زي [[ab]] |
+| [[sort -S 50M --parallel=4]] | [[-S]] حجم الذاكرة اللي sort يستخدمها قبل ما يلجأ لملفات مؤقتة، و [[--parallel]] عدد الـ threads. مليون رقم اترتبوا في أقل من نص ثانية، و [[user]] أكبر من [[real]] = أكتر من thread اشتغلوا مع بعض |
+
+## flags تانية لـ uniq
+
+[[log.txt]] فيه 5 سطور: أول عمود تاريخ، وفيه سطر [[get]] صغيرة، وآخر سطرين متطابقين:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ uniq log.txt
+2026-01-01 GET /a
+2026-01-02 GET /a
+2026-01-02 get /a
+2026-01-03 GET /b
+ali@lab:~/x$ uniq -d log.txt
+2026-01-03 GET /b
+ali@lab:~/x$ uniq -u log.txt
+2026-01-01 GET /a
+2026-01-02 GET /a
+2026-01-02 get /a
+ali@lab:~/x$ uniq -f1 log.txt
+2026-01-01 GET /a
+2026-01-02 get /a
+2026-01-03 GET /b
+ali@lab:~/x$ uniq -i -f1 log.txt
+2026-01-01 GET /a
+2026-01-03 GET /b
+ali@lab:~/x$ uniq -s11 log.txt
+2026-01-01 GET /a
+2026-01-02 get /a
+2026-01-03 GET /b
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[uniq -d log.txt]] | repeated: يطبع بس السطور اللي اتكررت (نسخة واحدة من كل واحد) |
+| [[uniq -u log.txt]] | unique: العكس، السطور اللي **ماتكررتش** خالص |
+| [[uniq -f1 log.txt]] | skip fields: يتجاهل أول عمود (التاريخ) وهو بيقارن، فسطر [[2026-01-02 GET /a]] اتشال لأنه زي اللي قبله بعد التاريخ. بيسيب أول سطر في كل مجموعة |
+| [[uniq -i -f1 log.txt]] | ignore case: [[GET]] و [[get]] بقوا واحد، فأول 3 سطور بقوا سطر |
+| [[uniq -s11 log.txt]] | skip chars: يتجاهل أول 11 حرف. [[2026-01-01 ]] بالمسافة = 11 حرف، فالنتيجة زي [[-f1]] |
+
+افتكر إن uniq بيقارن كل سطر باللي **قبله بس**، فلازم [[sort]] قبله لو المتكرر مش جنب بعضه.
+
 ## الخلاصة
 
 [[sort | uniq -c | sort -rn | head]] = «أكتر ١٠ حاجات تكرارًا». رتّب الأول دايمًا قبل uniq، ورتّب الأرقام بـ [[-n]].`,
@@ -937,6 +1043,66 @@ b
 | [[-f2-]] | | من التاني للآخر |
 
 > على الماك [[cut]] نسخة BSD و [[-d]] و [[-f]] نفس المعنى (من الـ man page). بس [[/etc/passwd]] هناك فيه يوزرز النظام بس.
+
+## flags تانية، وأدوات أعمدة: [[paste]] و [[join]] و [[column]] و [[fold]] و [[shuf]] و [[numfmt]] و [[seq]]
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ echo "مرحبا" | cut -b 1-2; echo "مرحبا" | cut -c 1-2
+م
+م
+ali@lab:~/x$ echo "مرحبا" | cut -n -b 1-3
+م�
+ali@lab:~/x$ echo "a:b:c:d" | cut -d: -f2 --complement
+a:c:d
+ali@lab:~/x$ paste -d, s1.txt s2.txt
+a,b
+c,d
+ali@lab:~/x$ paste -s -d+ s1.txt
+a+c
+ali@lab:~/x$ printf "1 ali\n2 sara\n" > names; printf "1 cairo\n2 alex\n" > cities; join names cities
+1 ali cairo
+2 sara alex
+ali@lab:~/x$ printf "name,age\nali,30\nsara,7\n" | column -t -s,
+name  age
+ali   30
+sara  7
+ali@lab:~/x$ echo "abcdefghij" | fold -w 4
+abcd
+efgh
+ij
+ali@lab:~/x$ shuf -i 1-10 -n 3 --random-source=<(yes)
+2
+5
+1
+ali@lab:~/x$ numfmt --to=iec 1048576 1536; echo 2K | numfmt --from=iec
+1.0M
+1.5K
+2048
+ali@lab:~/x$ seq -w 8 10; seq -s, 1 5; seq -f "img%03g.png" 1 2
+08
+09
+10
+1,2,3,4,5
+img001.png
+img002.png
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[cut -b 1-2]] | bytes: بايتات مش حروف. الحرف العربي في UTF-8 = 2 بايت، فـ [[1-2]] طلّع [[م]] بس |
+| [[cut -c 1-2]] | characters: المفروض حروف، بس [[cut]] بتاع GNU (coreutils 9.4) لسه بيعامله زي [[-b]]: طلّع [[م]] برضه مش [[مر]]. للعربي استخدم [[awk]] أو [[sed]] |
+| [[cut -n -b 1-3]] | المفروض «ماتقسمش حرف في النص»، بس GNU بيتجاهله: البايت التالت نص حرف فطلع [[�]] |
+| [[cut -d: -f2 --complement]] | complement: كل الأعمدة **ماعدا** اللي اخترته. هنا شال العمود التاني |
+| [[paste -d, s1.txt s2.txt]] | يحط سطور الملفين جنب بعض (سطر 1 مع سطر 1)، بالفاصل اللي في [[-d]] |
+| [[paste -s -d+ s1.txt]] | serial: سطور ملف واحد في سطر واحد. ابعت الناتج ده لـ [[bc]] يجمع عمود أرقام: [[seq 5]] بقى [[1+2+3+4+5]] و bc طلّع [[15]] |
+| [[join names cities]] | يربط ملفين بالعمود الأول المشترك (زي JOIN في SQL). الملفين لازم يكونوا مترتبين بالعمود ده |
+| [[column -t -s,]] | table: يرصّ CSV أو أي نص في أعمدة متساوية عشان يتقري. [[-s,]] الفاصل |
+| [[fold -w 4]] | يكسر السطور الطويلة عند عرض معيّن ([[-s]] يكسر عند المسافات بس عشان الكلمات ماتتقسمش) |
+| [[shuf -i 1-10 -n 3]] | أرقام عشوائية: 3 من 1 لـ 10 من غير تكرار. [[shuf file]] يلخبط سطور ملف. [[--random-source]] هنا عشان النتيجة تبقى ثابتة في الدرس؛ من غيره كل مرة نتيجة |
+| [[numfmt --to=iec 1048576]] | يحوّل بايتات لحجم مقروء ([[1.0M]]). و [[--from=iec]] العكس: [[2K]] → [[2048]] |
+| [[seq -w 8 10]] | equal width: يكمّل بأصفار عشان كله نفس العرض ([[08]] [[09]] [[10]]). مفيد لأسامي ملفات تترتب صح |
+| [[seq -s, 1 5]] | separator: فاصل بدل السطر الجديد |
+| [[seq -f "img%03g.png" 1 2]] | format: قالب printf لكل رقم، هنا [[img001.png]] |
 
 ## الخلاصة
 
@@ -1248,6 +1414,22 @@ ali@lab:~$ awk -F, 'NR > 1 {sum += $3} END {print sum}' sales.csv
 | [[NR]] | رقم السطر اللي awk واقف عليه دلوقتي، بيبدأ من 1 |
 
 > على الماك [[awk]] نسخة BSD، والأساسيات دي كلها بنفس الشكل (من الـ man page).
+
+## flags تانية
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ printf "{ s += \$2 } END { print \"sum\", s }\n" > sum.awk; awk -f sum.awk ages.txt
+sum 125
+ali@lab:~/x$ awk -v min=28 "\$2 >= min" ages.txt
+ali 30
+ali 30
+omar 40
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[awk -f sum.awk ages.txt]] | file: برنامج awk في ملف. مفيش مشكلة quotes جوه الشيل، والبرنامج الطويل يبقى مقروء |
+| [[awk -v min=28 '$2 >= min']] | assign: يدخّل قيمة من برا جوه awk كمتغير. أأمن من إنك تحط [[$var]] جوه نص البرنامج: [[awk -v min="$LIMIT"]] |
 
 ## الخلاصة
 
@@ -1706,6 +1888,36 @@ fetch(API + '/items');
 ## على الماك
 
 sed هناك نسخة BSD، و [[-i]] لازم بعده امتداد للباك أب، ولو مش عايز باك أب تكتب [['']] فاضية: [[sed -i '' 's/3000/4000/g' .env]]. ومن غيرها بيطلع [[invalid command code .]] (من الـ man page بتاعة BSD sed).
+
+## flags تانية
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ printf "s/GET/POST/\n/b$/d\n" > fix.sed; sed -f fix.sed log.txt
+2026-01-01 POST /a
+2026-01-02 POST /a
+2026-01-02 get /a
+ali@lab:~/x$ sed -e "s/a/A/" -e "s/b/B/" s1.txt s2.txt
+A
+c
+B
+d
+ali@lab:~/x$ sed -n "$=" s1.txt s2.txt; sed -s -n "$=" s1.txt s2.txt
+4
+2
+2
+ali@lab:~/x$ printf "x=1\ny=2\n" | sed -z "s/\n/;/g"; echo
+x=1;y=2;
+ali@lab:~/x$ echo "aa1 bb22" | sed -E "s/([a-z]+)([0-9]+)/\2-\1/g"
+1-aa 22-bb
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[sed -f fix.sed log.txt]] | file: الأوامر في ملف، أمر في كل سطر. أوضح من سطر طويل لما التعديلات تكتر، وتتحفظ في git |
+| [[sed -e "s/a/A/" -e "s/b/B/"]] | expression: كذا أمر في نفس الـ sed، بيتنفذوا بالترتيب على كل سطر |
+| [[sed -s -n "$=" s1.txt s2.txt]] | separate: كل ملف لوحده. [[$=]] = «اطبع رقم آخر سطر»: من غير [[-s]] الملفين بقوا ملف واحد فطلع 4، وبـ [[-s]] طلع 2 لكل ملف |
+| [[sed -z "s/\n/;/g"]] | null-data: السطور مفصولة بـ [[\0]]، فالنص كله بقى «سطر» واحد وبقى ينفع تبدّل الـ [[\n]] نفسه |
+| [[sed -E "s/([a-z]+)([0-9]+)/\2-\1/g"]] | extended regex: الأقواس و [[+]] من غير [[\]] قبلهم. [[\1]] و [[\2]] اللي اتمسك في القوسين، فبدّلنا مكانهم |
 
 ## الخلاصة
 
@@ -2207,6 +2419,68 @@ JWT_SECRET
 
 > على الماك [[diff -u]] شغال بنفس الشكل والأرقام نفسها (من الـ man page).
 
+## flags تانية، و [[sha1sum]] و [[cksum]]
+
+[[a.conf]] و [[b.conf]] الفرق بينهم البورت بس. [[c.conf]] فيه سطر فاضي، و [[d.conf]] فيه [[Mode]] بحرف كبير ومسافات في الآخر:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ diff -y a.conf b.conf
+name=app							name=app
+port=80							      |	port=8080
+mode=prod							mode=prod
+ali@lab:~/x$ diff -c a.conf b.conf
+*** a.conf	2026-12-24 08:52:04.747218225 +0000
+--- b.conf	2026-12-24 08:52:04.747218225 +0000
+***************
+*** 1,3 ****
+  name=app
+! port=80
+  mode=prod
+--- 1,3 ----
+  name=app
+! port=8080
+  mode=prod
+ali@lab:~/x$ diff c.conf d.conf
+2d1
+<
+4c3
+< mode=prod
+---
+> Mode=prod
+ali@lab:~/x$ diff -B c.conf d.conf
+4c3
+< mode=prod
+---
+> Mode=prod
+ali@lab:~/x$ diff -B -i -w c.conf d.conf; echo "exit=$?"
+exit=0
+ali@lab:~/x$ mkdir d1 d2; echo x > d1/only.txt; diff -r d1 d2; diff -r -N d1 d2
+Only in d1: only.txt
+diff -r -N d1/only.txt d2/only.txt
+1d0
+< x
+ali@lab:~/x$ diff --color=always a.conf b.conf | cat -v | head -3
+^[[36m2c2^[[0m
+^[[31m< port=80^[[0m
+---
+ali@lab:~/x$ sha1sum a.conf; cksum a.conf; sha256sum a.conf | cut -c1-16
+94382992f60159f9df1a001ae2d08058d68d9741  a.conf
+3426538885 27 a.conf
+90e3ab56fc4d2c7b
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[diff -y a.conf b.conf]] | side by side: الملفين في عمودين، والخط الرأسي في النص = السطر ده اتغير، و [[<]] أو [[>]] = موجود في ناحية واحدة |
+| [[diff -c a.conf b.conf]] | context: الشكل القديم بتاع الـ patches: [[!]] = سطر اتغير، وحواليه سطور من غير تغيير عشان تعرف المكان |
+| [[diff -B c.conf d.conf]] | ignore blank lines: الـ [[2d1]] بتاع السطر الفاضي اختفى، وفضل تغيير [[Mode]] |
+| [[diff -i]] | ignore case: [[mode]] زي [[Mode]] |
+| [[diff -w]] | ignore all whitespace: المسافات في الآخر (أو في أي حتة) ماتتحسبش. [[-B -i -w]] مع بعض = مفيش فرق و exit 0 |
+| [[diff -r -N d1 d2]] | [[-r]] لوحده بيقول [[Only in d1]]. [[-N]] يعتبر الملف الناقص فاضي فيطلع محتواه كفرق: ده اللي بيخلي الـ patch يعمل الملف الجديد |
+| [[diff --color=always]] | ألوان حتى لو الناتج رايح لـ pipe أو ملف. [[cat -v]] بيّن أكواد الألوان: كل كود بيبدأ بـ ESC (اللي ظاهر [[^[]]) وبعده رقم اللون: [[31m]] أحمر للمشال و [[36m]] للعناوين. [[--color=auto]] ألوان على الشاشة بس |
+| [[sha1sum a.conf]] | بصمة للملف: لو بصمتين اتطابقوا يبقى الملفين واحد من غير ما تقارنهم سطر سطر (مفيد لملفات كبيرة أو على جهازين). للأمان استخدم [[sha256sum]] |
+| [[cksum a.conf]] | CRC + الحجم بالبايت ([[28]]). قديم وسريع، لكشف ملف اتقطع أو اتبوّظ في النقل مش للأمان |
+
 ## الخلاصة
 
 [[-]] الملف الأول، و [[+]] التاني، والمسافة سياق. و exit code ١ معناه «فيه فرق» مش «فيه error».`,
@@ -2413,6 +2687,28 @@ godg
 | [[tr -s ' ']] | المكرر يبقى واحد |
 
 > على الماك [[tr]] نسخة BSD وبنفس الـ flags دي (من الـ man page).
+
+## flags تانية، و [[base64]] و [[iconv]]
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ echo "id: 42-A!" | tr -c "0-9\n" "_"
+____42___
+ali@lab:~/x$ echo "id: 42-A!" | tr -cd "0-9\n"
+42
+ali@lab:~/x$ echo -n "ali:secret" | base64; echo YWxpOnNlY3JldA== | base64 -d; echo
+YWxpOnNlY3JldA==
+ali:secret
+ali@lab:~/x$ printf "caf\xe9\n" > latin1.txt; iconv -f ISO-8859-1 -t UTF-8 latin1.txt; file latin1.txt
+café
+latin1.txt: ISO-8859 text
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[tr -c "0-9\n" "_"]] | complement: الحاجات اللي **مش** في المجموعة هي اللي تتبدل. كل حاجة غير الأرقام والسطر الجديد بقت [[_]] (لازم [[\n]] في المجموعة وإلا السطر الجديد نفسه يتبدل) |
+| [[tr -cd "0-9\n"]] | مع [[-d]]: امسح كل حاجة غير الأرقام. أسرع طريقة تطلّع رقم من نص |
+| [[base64]] | يحوّل أي بايتات لحروف عادية تتبعت في JSON أو header أو إيميل، و [[base64 -d]] يرجّعها. ده **ترميز مش تشفير**: أي حد يفكه، فماتعتبرهوش حماية لباسورد |
+| [[iconv -f ISO-8859-1 -t UTF-8]] | يحوّل ملف من encoding قديم لـ UTF-8. [[file]] قال [[ISO-8859 text]]، والـ [[é]] ظهرت صح بعد التحويل. نفس الفكرة مع ملفات عربي قديمة: [[iconv -f CP1256 -t UTF-8]] |
 
 ## الخلاصة
 
@@ -2871,7 +3167,27 @@ A README.md VERSION a app.js b src
 | تقارن من غير ترتيب ([[sort | uniq]] مرة واحدة في الآخر) | بيخبّي مشكلة الترتيب ومش بيحلّها لو الترتيب نفسه جزء من الناتج. |
 | [[LANG=C]] | أي [[LC_ALL]] أو [[LC_COLLATE]] متظبط في البيئة هيغلبه. [[LC_ALL]] هو الأعلى. |
 
-## ٧. المنع
+## ٧. [[LC_COLLATE]] لوحده
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04 فيه sshd و plocate و locale en_US.UTF-8، كيوزر ali)
+ali@lab:~/x$ printf "b\nA\na\nB\n" > n.txt; LC_COLLATE=C sort n.txt | tr "\n" " "; echo; LC_COLLATE=en_US.UTF-8 sort n.txt | tr "\n" " "; echo
+A B a b
+a A b B
+ali@lab:~/x$ LC_ALL=C LC_COLLATE=en_US.UTF-8 sort n.txt | tr "\n" " "; echo
+A B a b
+ali@lab:~/x$ touch apple Banana cherry; LC_COLLATE=C bash -c "echo [A-Z]*"; LC_COLLATE=en_US.UTF-8 bash -c "echo [A-Z]*"
+Banana
+Banana
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[LC_COLLATE=C sort]] | يغيّر ترتيب المقارنة بس ويسيب باقي اللغة (الأرقام والتواريخ والرسايل): [[A B a b]] |
+| [[LC_COLLATE=en_US.UTF-8 sort]] | ترتيب قاموس: [[a A b B]] |
+| [[LC_ALL=C LC_COLLATE=en_US.UTF-8]] | [[LC_ALL]] بيكسب على أي [[LC_*]] تاني، فطلع ترتيب [[C]]. عشان كده [[LC_ALL=C]] هو اللي يثبّت النتيجة مهما كان معرّف على الجهاز |
+| [[[A-Z]*]] في الـ glob | في bash 5.2 الـ ranges بتمشي بترتيب ASCII ([[globasciiranges]] شغال افتراضيًا)، فـ [[Banana]] بس طلعت في اللغتين ومامسكتش [[apple]] ولا [[cherry]] |
+
+## ٨. المنع
 
 - [[LC_ALL=C]] قدام [[sort]] و [[ls]] و [[comm]] و [[join]] و [[uniq]] في كل سكربت أو CI ناتجه هيتحفظ أو يتقارن.
 - وأنت بتكتب الفحص، شغّله مرة بـ [[LC_ALL=en_US.UTF-8]] ومرة بـ [[LC_ALL=C]]: لو الاتنين نجحوا، مش معتمد على لغة الجهاز. بس بص في [[locale -a]] الأول: لو [[en_US.UTF-8]] مش فيها (زي ubuntu:24.04 فوق)، التجربة الأولى هي [[C]] نفسها والفحص هيعدّي من غير ما يختبر حاجة.`,

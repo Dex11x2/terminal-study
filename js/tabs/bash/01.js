@@ -287,6 +287,10 @@ pwd
 اعمله قبل أي أمر مسح أو نقل عشان تتأكد إنك في المكان الصح. ولو أمر قالك «No such file or directory» وانت متأكد إن الملف موجود، أول سؤال: انت واقف فين أصلًا؟`,
           example: "pwd",
           try: "اكتب [[pwd]]، ادخل أي فولدر بـ [[cd]] واكتبه تاني ولاحظ المسار اتغير إزاي.",
+          ref: [
+            { t: R`pwd(1)`, url: "https://man7.org/linux/man-pages/man1/pwd.1.html" },
+            { t: R`Bash manual: Bourne Shell Builtins (pwd)`, url: "https://www.gnu.org/software/bash/manual/bash.html#Bourne-Shell-Builtins" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** افتح ترمنال جديد واكتب [[pwd]]، وبعدين [[cd /tmp]] و [[pwd]]، وبعدين [[cd]] لوحدها و [[pwd]] تالت مرة.`, done: R`الأولى والتالتة طبعوا نفس المسار، وهو الـ home بتاعك (زي [[/home/ali]]، أو [[/root]] لو انت root)، والتانية طبعت [[/tmp]] بالظبط.`, sol: R`~~~bash
 pwd
@@ -479,6 +483,13 @@ ls -la
 ls -lhS
 ls -lt | head`,
           try: "في فولدر أي مشروع Node اكتب [[ls]] وبعدين [[ls -la]] ولاحظ [[.env]] و [[.gitignore]] ظهروا.",
+          ref: [
+            { t: R`ls(1)`, url: "https://man7.org/linux/man-pages/man1/ls.1.html" },
+            { t: R`GNU Coreutils: ls invocation`, url: "https://www.gnu.org/software/coreutils/manual/coreutils.html#ls-invocation" },
+          ],
+          pre: [
+            { to: "bash/pwd", why: R`بنعرف إحنا فين قبل ما نعرض اللي حوالينا` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** اكتب [[ls ~]] وبعدين [[ls -a ~]] وقارن.`, done: R`التانية فيها [[.]] و [[..]] وملفات بتبدأ بنقطة زي [[.bashrc]] و [[.profile]] مكانتش في الأولى خالص.`, sol: R`~~~bash
 ls ~
@@ -710,6 +721,86 @@ total 16
 
 > على الماك [[ls]] نسخة BSD، والفلاجات دي كلها شغالة بنفس المعنى (من الـ man page). الفرق إن الألوان محتاجة [[-G]] بدل [[--color]].
 
+## flags تانية
+
+الفولدر فيه [[.env]] (مخفي) و [[my file.txt]] (فيه مسافة) و [[run.sh]] (عليه x) وفولدرين:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الوحدة دي من سكربت (container أوبونتو 24.04، coreutils 9.4، كيوزر ali في ~/n)
+ali@lab:~/n$ ls
+my file.txt
+notes
+run.sh
+site
+ali@lab:~/n$ ls -A
+.env
+my file.txt
+notes
+run.sh
+site
+ali@lab:~/n$ ls -1
+my file.txt
+notes
+run.sh
+site
+ali@lab:~/n$ ls -F
+my file.txt
+notes/
+run.sh*
+site/
+ali@lab:~/n$ ls -b
+my\ file.txt
+notes
+run.sh
+site
+ali@lab:~/n$ ls -r
+site
+run.sh
+notes
+my file.txt
+ali@lab:~/n$ ls -R site
+site:
+css
+index.html
+js
+
+site/css:
+a.css
+
+site/js:
+ali@lab:~/n$ ls -I "*.txt" -I "*.sh"
+notes
+site
+ali@lab:~/n$ ls -i run.sh
+196466 run.sh
+ali@lab:~/n$ ls -l run.sh; ls -g run.sh; ls -o run.sh
+-rwxrwxr-x 1 ali ali 0 Dec 24 08:46 run.sh
+-rwxrwxr-x 1 ali 0 Dec 24 08:46 run.sh
+-rwxrwxr-x 1 ali 0 Dec 24 08:46 run.sh
+ali@lab:~/n$ ls -l --time-style=long-iso run.sh; ls -l --time-style=+%d/%m/%Y run.sh
+-rwxrwxr-x 1 ali ali 0 2026-12-24 08:46 run.sh
+-rwxrwxr-x 1 ali ali 0 24/12/2026 run.sh
+ali@lab:~/n$ ls -l -D notes | tail -2
+//DIRED// 48 55
+//DIRED-OPTIONS// --quoting-style=literal
+~~~
+
+لاحظ إن [[ls]] العادي هنا طلّع اسم في كل سطر: لما الناتج مش رايح لترمنال (سكربت أو pipe)، ls بيطبع واحد في السطر لوحده عشان البرامج التانية تقراه. في الترمنال بيطبعهم أعمدة، و [[-1]] بيجبره على واحد في السطر.
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-A]] | almost all: المخفي كمان ([[.env]])، من غير [[.]] و [[..]] اللي [[-a]] بيطبعهم |
+| [[-1]] | اسم واحد في كل سطر حتى في الترمنال |
+| [[-F]] | classify: علامة بعد الاسم: [[/]] فولدر، و [[*]] قابل للتشغيل، و [[@]] symlink |
+| [[-b]] | escape: الحروف الغريبة بـ backslash ([[my\ file.txt]])، فتقدر تنسخ الاسم في أمر على طول |
+| [[-r]] | reverse: الترتيب بالمقلوب (مع [[-t]] الأقدم الأول) |
+| [[-R]] | recursive: كل فولدر وجواه |
+| [[-I "*.txt"]] | ignore: خبّي اللي اسمه كده، وتقدر تكرره |
+| [[-i]] | inode: رقم الملف على الديسك. ملفين بنفس الرقم = hard link لنفس البيانات |
+| [[-g]] | زي [[-l]] من غير عمود صاحب الملف |
+| [[-o]] | زي [[-l]] من غير عمود الجروب |
+| [[--time-style=long-iso]] | التاريخ [[2026-12-24 08:46]] بدل [[Dec 24 08:46]]، ومع [[+%d/%m/%Y]] أي صيغة زي [[date]] |
+| [[-D]] | dired: بيزوّد في الآخر مكان كل اسم بالبايت ([[//DIRED//]]) لمحرر Emacs. مش هتحتاجه بإيدك |
+
 ## الخلاصة
 
 [[ls]] لوحده للأسامي، و [[-la]] لما تدوّر على ملف مخفي أو عايز تفاصيل، و [[-lt]] لأحدث حاجة، و [[-lhS]] لأكبر حاجة.`,
@@ -736,6 +827,13 @@ cd ..
 cd /var/log
 cd -`,
           try: "روح [[/var/log]]، بعدين [[cd ~]]، بعدين [[cd -]] مرتين ورا بعض. هتلاقيه بيتنقل بين المكانين، ودي أسرع طريقة للرجوع.",
+          ref: [
+            { t: R`Bash manual: Bourne Shell Builtins (cd)`, url: "https://www.gnu.org/software/bash/manual/bash.html#Bourne-Shell-Builtins" },
+            { t: R`Bash manual: The Directory Stack`, url: "https://www.gnu.org/software/bash/manual/bash.html#The-Directory-Stack" },
+          ],
+          pre: [
+            { to: "bash/ls", why: R`بنشوف الفولدرات اللي هندخلها` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[cd /var/log]]، وبعدين [[cd /etc]]، وبعدين [[cd -]] مرتين ورا بعض.`, done: R`كل [[cd -]] بيطبع المكان اللي راحله: الأولى طبعت [[/var/log]] والتانية [[/etc]]، و [[pwd]] في الآخر بيقول [[/etc]].`, sol: R`~~~bash
 cd /var/log
@@ -915,6 +1013,49 @@ clean.sh
 
 > على الماك نفس الكلام بالظبط في zsh. الفرق الوحيد إن [[~]] بتبقى [[/Users/ali]].
 
+## [[OLDPWD]] و [[pushd]] و [[popd]] و [[CDPATH]]
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/n$ cd site; cd ../notes; echo "$OLDPWD"
+/home/ali/n/site
+ali@lab:~/n/notes$ cd -
+/home/ali/n/site
+ali@lab:~/n/site$ cd ~/n
+ali@lab:~/n$ pushd site/css
+~/n/site/css ~/n
+ali@lab:~/n/site/css$ pushd ~/n/notes
+~/n/notes ~/n/site/css ~/n
+ali@lab:~/n/notes$ dirs -v
+ 0  ~/n/notes
+ 1  ~/n/site/css
+ 2  ~/n
+ali@lab:~/n/notes$ echo "$__{DIRSTACK[@]}"
+/home/ali/n/notes /home/ali/n/site/css /home/ali/n
+ali@lab:~/n/notes$ popd
+~/n/site/css ~/n
+ali@lab:~/n/site/css$ popd
+~/n
+ali@lab:~/n$ popd; echo "exit=$?"
+/tmp/lab.sh: line 1: popd: directory stack empty
+exit=1
+ali@lab:~/n$ CDPATH=.:~/n/site; cd css
+/home/ali/n/site/css
+ali@lab:~/n/site/css$ cd /tmp; cd js
+/home/ali/n/site/js
+ali@lab:~/n/site/js$ CDPATH=; cd ~/n
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[OLDPWD]] | متغير فيه الفولدر اللي كنت فيه قبل آخر [[cd]]. و [[cd -]] بيروحله وبيطبعه |
+| [[pushd site/css]] | يدخل الفولدر ويحط اللي كنت فيه في «ستاك» (كومة): بيطبع الكومة، أولها فين انت دلوقتي |
+| [[dirs -v]] | يطبع الكومة بأرقام: [[0]] انت فين، و [[1]] و [[2]] اللي قبل |
+| [[DIRSTACK]] | نفس الكومة كـ array في bash، بمسارات كاملة |
+| [[popd]] | يشيل أول واحد ويرجعك للي بعده. على كومة فاضية: [[directory stack empty]] و exit 1 |
+| [[CDPATH]] | أماكن [[cd]] يدوّر فيها لو كتبت اسم مش موجود هنا: [[cd js]] من [[/tmp]] راح [[~/n/site/js]] وطبع المسار عشان تعرف. حط [[.]] أوله عشان الفولدر الحالي يكسب، وفضّيه بعدها: في سكربت ممكن يوديك مكان غلط |
+
+[[pushd]] و [[popd]] مفيدين لما تتنقل بين كذا فولدر وترجع بالترتيب. لفولدرين بس [[cd -]] أسهل.
+
 ## الخلاصة
 
 [[cd]] أمر جوه الشيل نفسه (مش برنامج منفصل)، وعشان كده هو اللي يقدر يغيّر مكان الشيل. لو اسم فيه مسافة حطه بين علامات تنصيص، واستخدم Tab يكمّل الأسامي عشان لينكس بيفرق بين الكابيتال والسمول.`,
@@ -939,6 +1080,12 @@ clean.sh
           example: R`tree -L 2
 tree -L 3 -I node_modules`,
           try: "سطّبه واعرض مشروع عندك بعمق 2 من غير node_modules.",
+          ref: [
+            { t: R`tree(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/tree.1.html" },
+          ],
+          pre: [
+            { to: "bash/cd", why: R`بنتنقل بين الفولدرات اللي tree بيرسمها` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** اعرض [[/etc]] بعمق مستوى واحد بس: [[tree -L 1 /etc]]، واقرا آخر سطر.`, done: R`آخر سطر بالشكل [[N directories, M files]] بأرقام حقيقية، وكل اسم في الشجرة جاي مباشرة تحت [[/etc]] من غير اللي جوه الفولدرات.`, sol: R`~~~bash
 tree -L 1 /etc | head -5
@@ -1175,6 +1322,10 @@ echo "Home is $HOME"
 echo 'Home is $HOME'
 echo -n "no newline"; echo " done"`,
           try: R`اطبع [[echo "I am $USER"]] وبعدين نفس الجملة بين single quotes وقارن. وبعدين جرّب [[echo *]] وشوف طبع إيه.`,
+          ref: [
+            { t: R`Bash manual: Bash Builtins (echo)`, url: "https://www.gnu.org/software/bash/manual/bash.html#Bash-Builtins" },
+            { t: R`echo(1)`, url: "https://man7.org/linux/man-pages/man1/echo.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** اكتب [[echo "I am $USER"]] وبعدين [[echo 'I am $USER']].`, done: R`الأول طبع اسمك (زي [[I am ali]])، والتاني طبع [[I am $USER]] حرف بحرف: الـ double quotes بتفك المتغيرات والـ single لأ.`, sol: R`~~~bash
 echo "I am $USER"
