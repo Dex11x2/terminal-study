@@ -1311,7 +1311,632 @@ t=2.5s             url=/403  html=<h1>Forbidden</h1>
   }, [])
   return state
 }`
-        }
+        },
+        {
+          cmd: "textarea بتاكل الـ Enter والمسافات",
+          title: R`خانة «سطر لكل عنصر» بتاكل الـ Enter والمسافات، والاختبار بيقول إنها شغالة`,
+          pre: ["react/controlled input", "react/derived state"],
+          learn: R`تعمل خانة قايمة بتتكتب فيها براحتك وتتحفظ نضيفة، وتعرف ليه [[fill]] في الاختبار بيعدّي على خانة محدش يقدر يكتب فيها.`,
+          out: R`نفس الخانة: [[fill]] بيدّي سطرين سليمين، والكيبورد بيدّي [[2eggsmilk]].`,
+          desc: R`فورم وصفات، وخانة المكوّنات: «كل مكوّن في سطر». اختبار Playwright أخضر من أول يوم. أول واحد جرّب يضيف وصفة كتب [[2 eggs]]، وداس Enter، وكتب [[milk]]. اللي ظهر قدامه: [[2eggsmilk]].
+
+مفيش خطأ في الـ Console. الخانة بتمسح المسافة والـ Enter وانت بتدوسهم.`,
+          example: R`<textarea
+  value={lines.join("\n")}
+  onChange={(e) => onChange(e.target.value.split("\n"))}
+/>`,
+          try: R`في أي فورم عندك فيه [[trim()]] أو [[filter(Boolean)]] أو تنسيق رقم جوه [[onChange]]: اكتب بالكيبورد حرف حرف، وفي النص مسافة وسطر فاضي. اللي كتبته هو اللي ظهر؟`,
+          flag: "script",
+          deep: {
+            why: R`الـ controlled input قيمته بترجع من الـ state مع كل حرف. فأي تنضيف في [[onChange]] مش بيحصل «بعد» الكتابة، بيحصل **في نصها**.`,
+            how: R`وانت بتكتب، النص بيعدّي على حالات ناقصة: سطر لسه فاضي، ومسافة لسه مجاش بعدها حرف. التنضيف شايفهم زبالة وبيشيلهم، و React بترسم الناتج مكان اللي كتبته.
+
+والحل نفس قاعدة السحب والجذب (تاب js): خزّن **المصدر** زي ما اتكتب، واحسب النضيف لما تحتاجه: وقت الحفظ.`,
+            when: R`قوايم سطر بسطر، تاجات بفاصلة، أرقام تليفون، مبالغ بفواصل، أكواد بحروف كبيرة.`,
+            mistakes: R`تختبر بـ [[fill]] بس. تعمل state تانية للنص وتزامنها مع القايمة بـ [[useEffect]]: مصدرين للحقيقة، وواحد هيسبق. وتنسى تنضّف خالص، فيتحفظ سطر فاضي في الآخر.`
+          },
+          teach: R`## الخانتين جنب بعض
+
+~~~js lines.js
+// تنضيف القايمة: بيتنادى وقت الحفظ بس
+export const cleanLines = (lines) => lines.map((line) => line.trim()).filter(Boolean);
+~~~
+
+~~~jsx App.jsx
+import { useState } from "react";
+import { createRoot } from "react-dom/client";
+import { cleanLines } from "./lines.js";
+
+function EatsKeys({ lines, onChange }) {
+  return (
+    <textarea
+      id="bad"
+      rows={4}
+      value={lines.join("\n")}
+      onChange={(e) => onChange(cleanLines(e.target.value.split("\n")))}
+    />
+  );
+}
+
+function KeepsKeys({ lines, onChange }) {
+  return (
+    <textarea
+      id="good"
+      rows={4}
+      value={lines.join("\n")}
+      onChange={(e) => onChange(e.target.value.split("\n"))}
+    />
+  );
+}
+
+function RecipeForm() {
+  const [bad, setBad] = useState([]);
+  const [good, setGood] = useState([]);
+  const [saved, setSaved] = useState("");
+
+  function save(event) {
+    event.preventDefault();
+    setSaved(JSON.stringify({ bad, good: cleanLines(good) }));
+  }
+
+  return (
+    <form onSubmit={save}>
+      <label>بتاكل: <EatsKeys lines={bad} onChange={setBad} /></label>
+      <label>سليمة: <KeepsKeys lines={good} onChange={setGood} /></label>
+      <button>احفظ</button>
+      <output>{saved}</output>
+    </form>
+  );
+}
+
+createRoot(document.querySelector("#root")).render(<RecipeForm />);
+~~~
+
+الفرق بينهم كلمة واحدة في [[onChange]]: الأولى بتنادي [[cleanLines]] مع كل حرف، والتانية بتقسّم بس.
+
+---
+
+## التضييق: الخانة شغالة ولا لأ؟
+
+الاختبار بيقول أيوه واليوزر بيقول لأ. جرّبت الطريقتين على الخانتين:
+
+~~~text
+                      بتاكل                سليمة
+fill("2 eggs\nmilk")  "2 eggs\nmilk"       "2 eggs\nmilk"
+كتابة بالكيبورد       "2eggsmilk"          "2 eggs\nmilk "
+~~~
+
+[[fill]] بيحط النص كله مرة واحدة، فـ [[onChange]] بيتنادى **مرة** على نص كامل ونضيف. الكيبورد بيناديها ١٢ مرة، وكل مرة النص ناقص:
+
+| دست | الخانة فيها | بعد [[cleanLines]] |
+|---|---|---|
+| [[2]] | [[2]] | [[2]] |
+| مسافة | [[2␣]] | [[2]]، المسافة في الآخر راحت |
+| [[e]] | [[2e]] | [[2e]] |
+| … | | |
+| Enter | [[2eggs⏎]] | [[2eggs]]، السطر الفاضي راح |
+
+مفيش طريقة تكتب بيها مسافة: كل مسافة بتبقى آخر حرف لحظة ما بتتكتب.
+
+---
+
+## الحل
+
+- الـ state فيها السطور **زي ما اتكتبت**: [[e.target.value.split("\n")]]. و [[join("\n")]] بيرجّع نفس النص بالحرف، فالخانة مبتحسّش بحاجة.
+- [[cleanLines(good)]] في [[save]]، مرة واحدة.
+
+~~~text بعد «احفظ»
+{"bad":["2eggsmilk"],"good":["2 eggs","milk"]}
+~~~
+
+المسافة اللي بعد [[milk]] راحت في الحفظ، من غير ما تضايق حد وهو بيكتب.
+
+**ولو عايز تعرض العدد وهو بيكتب** («٣ مكوّنات»)، احسبه: [[cleanLines(lines).length]]. متخزّنوش.
+
+**اللي اترفض:** [[useState]] للنص و [[useState]] للقايمة و [[useEffect]] بينهم. شغال، بس لو القايمة اتغيّرت من برّه (زرار «امسح الكل»)، هتلاقي نفسك بتزامن في الاتجاهين.
+
+---
+
+## المنع
+
+اختبار بكيبورد حقيقي لأي خانة فيها منطق في [[onChange]]:
+
+~~~js Playwright
+await page.getByLabel("المكوّنات").click();
+await page.keyboard.type("2 eggs");
+await page.keyboard.press("Enter");
+await page.keyboard.type("milk");
+await expect(page.getByLabel("المكوّنات")).toHaveValue("2 eggs\nmilk");
+~~~
+
+وفي Testing Library نفس الفرق: [[userEvent.type]] بيكتب حرف حرف، و [[fireEvent.change]] زي [[fill]].`,
+          lines: [
+            R`بداية الخانة.`,
+            R`القايمة بتتحوّل لنص، كل عنصر في سطر. لازم ترجّع نفس اللي اتكتب بالحرف.`,
+            R`تقسيم بس. من غير [[trim]] ومن غير [[filter]]: السطر الفاضي ده المستخدم لسه هيكتب فيه.`,
+            R`قفلة الخانة.`,
+          ],
+          sol: R`أشهر واحدة هتلاقيها: خانة سعر فيها [[Number(e.target.value)]] جوه [[onChange]]. اكتب [[12.5]]: لحظة النقطة، [[Number("12.")]] بترجّع [[12]]، والنقطة بتختفي، فبتبقى [[125]].
+
+(في [[type="number"]] المتصفح بيداري الحالة دي شوية. في [[type="text"]] بتبان على طول.)
+
+اتشغّل في React 19.3 مبني بـ esbuild، في Chrome.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** خانة كود خصم: [[onChange={(e) => setCode(e.target.value.trim().toUpperCase())}]]. دي بتكسر الكتابة؟ فكّر في [[trim]] لوحدها و [[toUpperCase]] لوحدها.`, done: R`فرّقت بين الاتنين، وقلت كل واحدة بتضايق إمتى.`, sol: R`كود الخصم مفيهوش مسافات أصلًا، فـ [[trim]] هنا **مبتكسرش**، وبتفيد: اللي نسخ [[" SAVE10"]] من رسالة هيتقبل منه.
+
+[[toUpperCase]] بتغيّر حرف بحرف من غير ما تزوّد أو تشيل، فالمؤشر بيفضل مكانه.
+
+**القاعدة مش «ممنوع تلمس القيمة»:** اسأل «فيه نص ناقص صحيح، التنضيف ده بيمسحه؟». في الكود لأ. في اسم من كلمتين أيوه: المسافة اللي في النص كانت آخر حرف في لحظة ما.
+
+والأنضف للكود الكبير: [[style={{ textTransform: "uppercase" }}]] للشكل، و [[trim().toUpperCase()]] وقت الإرسال.` },
+            { lvl: 'تطبيق', t: R`**ابني:** خانة تاجات بفاصلة: «سفر، أكل، تصوير». تحتها الشارات بتظهر وانت بتكتب، والحفظ من غير فراغات ولا تكرار. القارئ ممكن يكتب الفاصلة العربي [[،]] أو الإنجليزي.`, done: R`بتكتب «سفر، أكل» بالكيبورد براحتك، والشارات اتنين، والفاصلة في الآخر مبتعملش شارة فاضية.`, sol: R`~~~jsx Tags.jsx
+import { useState } from "react";
+
+const toTags = (text) => [...new Set(text.split(/[,،]/).map((t) => t.trim()).filter(Boolean))];
+
+export function Tags({ onSave }) {
+  const [text, setText] = useState("");
+  const tags = toTags(text);
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); onSave(tags); }}>
+      <input aria-label="التاجات" value={text} onChange={(e) => setText(e.target.value)} />
+      {tags.map((tag) => <span key={tag}>{tag}</span>)}
+      <button>احفظ</button>
+    </form>
+  );
+}
+~~~
+
+~~~text toTags على حالات صعبة (Node)
+"سفر، أكل" → [ 'سفر', 'أكل' ]
+"سفر، " → [ 'سفر' ]
+"سفر,سفر ، أكل,," → [ 'سفر', 'أكل' ]
+"  " → []
+~~~
+
+- الـ state هي **النص**، والشارات بتتحسب مع كل render (درس «derived state»).
+- [[[,،]]] في الـ regex: أي واحدة من الفاصلتين.
+- [[new Set]] بيشيل المكرر، ومن غيره الـ [[key]] هيتكرر و React هتشتكي.` },
+            { lvl: 'تحدي', t: R`**لصقة واحدة بدل ٤٠ فورم:** أخصائية عندها استبيان ٤٠ سؤال في ورقة. اكتب [[parseQuestions(text)]]: السطر العادي سؤال، واللي يبدأ بـ [[-]] اختيار للي فوقه، و [[= 3]] في آخره درجته. الترقيم في أول السؤال بيتشال، والأرقام ممكن تبقى عربي. وخد بالك: «أقل من ٥ ساعات» تفضل زي ما هي.`, done: R`السؤالين طلعوا بدرجاتهم، والأخطاء بتقول رقم السطر.`, sol: R`~~~js parse.js
+const NUMBERING = /^[\d٠-٩۰-۹]+\s*[-.)]\s*/;       // "1. " أو "٢- "
+const POINTS = /\s*=\s*([\d٠-٩۰-۹]+)\s*$/;          // "= 3" في آخر السطر
+
+const toNumber = (text) => Number(text.replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, (d) => d.charCodeAt(0) - 0x6f0));
+
+export function parseQuestions(text) {
+  const questions = [];
+  const errors = [];
+  text.split("\n").forEach((raw, i) => {
+    let line = raw.trim();
+    if (!line) return;
+    if (!line.startsWith("-")) {
+      questions.push({ text: line.replace(NUMBERING, ""), options: [] });
+      return;
+    }
+    line = line.slice(1).trim();
+    const question = questions.at(-1);
+    if (!question) return errors.push($__btسطر $__{i + 1}: اختيار من غير سؤال فوقه$__bt);
+    const points = line.match(POINTS);
+    question.options.push({ text: line.replace(POINTS, ""), points: points ? toNumber(points[1]) : 0 });
+  });
+  for (const q of questions) if (q.options.length < 2) errors.push($__bt«$__{q.text}»: محتاج اختيارين على الأقل$__bt);
+  return { questions, errors };
+}
+~~~
+
+~~~js parse-run.mjs
+import { parseQuestions } from "./parse.js";
+const text = $__bt1. بتنام كام ساعة؟
+- أقل من ٥ ساعات = 0
+- من 5 لـ 8 = ٣
+
+٢- بتشرب مية قد إيه؟
+- قليل
+- كتير = 2$__bt;
+console.dir(parseQuestions(text), { depth: null });
+console.log(parseQuestions("- تايه = 1\n٣) سؤال لوحده").errors);
+console.log("٢- بتشرب".replace(/^\d+\s*[-.)]\s*/u, ""), "|", "٢- بتشرب".replace(/^[\d٠-٩۰-۹]+\s*[-.)]\s*/, ""));
+~~~
+
+~~~text node parse-run.mjs
+{
+  questions: [
+    {
+      text: 'بتنام كام ساعة؟',
+      options: [
+        { text: 'أقل من ٥ ساعات', points: 0 },
+        { text: 'من 5 لـ 8', points: 3 }
+      ]
+    },
+    {
+      text: 'بتشرب مية قد إيه؟',
+      options: [ { text: 'قليل', points: 0 }, { text: 'كتير', points: 2 } ]
+    }
+  ],
+  errors: []
+}
+[
+  'سطر 1: اختيار من غير سؤال فوقه',
+  '«سؤال لوحده»: محتاج اختيارين على الأقل'
+]
+٢- بتشرب | بتشرب
+~~~
+
+- **[[\d]] في JavaScript الأرقام الإنجليزي بس**، حتى مع [[u]]. آخر سطر في الناتج بيثبتها: [[٢-]] فضلت مكانها مع [[\d]]، واتشالت مع [[[\d٠-٩۰-۹]]].
+- **التحويل للإنجليزي على الدرجة بس**، بعد ما اتقصّت من السطر. لو حوّلت النص كله الأول، «٥ ساعات» هتبقى «5 ساعات» في السؤال نفسه.
+- الدالة صافية: نص داخل، ونتيجة وأخطاء خارج. فالخانة تفضل بتخزّن النص الخام، والمعاينة تحتها [[parseQuestions(text)]] مع كل render، وزرار الحفظ مقفول طول ما [[errors.length > 0]].
+- وقت الحفظ: ابعت الأسئلة باختياراتها في طلب واحد، والسيرفر يحفظهم في transaction، عشان ميفضلش سؤال من غير اختيارات لو النص التاني وقع.` },
+          ],
+          ref: [
+            { t: "React: <textarea>", url: "https://react.dev/reference/react-dom/components/textarea" },
+            { t: "React: Choosing the state structure", url: "https://react.dev/learn/choosing-the-state-structure" },
+            { t: "Playwright: Text input و Type characters", url: "https://playwright.dev/docs/input" },
+            { t: "Testing Library: user-event", url: "https://testing-library.com/docs/user-event/intro" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`const clean = (text) => text.split("\n").map((s) => s.trim()).filter(Boolean).join("\n");
+const type = (onChange) => [..."2 eggs\nmilk"].reduce((shown, key) => onChange(shown + key), "");
+console.log("one go:", JSON.stringify(clean("2 eggs\nmilk")));
+console.log("key by key:", JSON.stringify(type(clean)));
+console.log("raw state:", JSON.stringify(type((text) => text)));`, expect: ["one go: \"2 eggs\\nmilk\"", "key by key: \"2eggsmilk\"", "raw state: \"2 eggs\\nmilk\""] },
+          ],
+        },
+        {
+          cmd: "باقة جديدة مبتظهرش: خمس أسباب ورا بعض",
+          title: R`«بضيف باقة من لوحة التحكم ومبتظهرش»: خمس أسباب ورا بعض، وكل واحد مخبّي اللي بعده`,
+          pre: ["react/zod مشتركة مع الـ API", "react/lifting state up", "react/useEffect"],
+          learn: R`تمشي ورا البيانات من الزرار للداتابيز وترجع للصفحة، وتعرف تفصل بين «متحفظتش» و «اتحفظت ومش ظاهرة»، وتتعامل مع [[null]] والمفاتيح الزيادة في zod.`,
+          out: R`قبل: [[حصلت مشكلة]] والقايمة زي ما هي. بعد: الباقة في القايمة وفي الصفحة الرئيسية، والحفظ مرتين مبيكررهاش.`,
+          desc: R`منصة كورسات. صاحبها قال جملة واحدة: «باعمل باقة جديدة ومفيش مكان أحط السعر، ولما بوقف باقة قديمة لسه ظاهرة للناس».
+
+الطبيعي تفتح كود الصفحة. بس الجملة فيها على الأقل مشكلتين، ومحدش عارف الباقة وقفت فين في السكة: الفورم؟ الـ API؟ الداتابيز؟ العرض؟`,
+          example: R`const createPlan = z.strictObject({
+  title: z.string().min(1),
+  crown: crown.nullable().optional(),
+  benefits: z.array(z.string()).optional(),
+});
+const updatePlan = createPlan.partial();`,
+          try: R`افتح schema الإنشاء و schema التعديل لنفس الحاجة في مشروعك، وحطهم جنب بعض. فيه مفتاح في واحدة ومش في التانية؟`,
+          flag: "script",
+          deep: {
+            why: R`الأخطاء دي بتتراكم: كل واحد لوحده كان هيبان في دقيقة. بس الأول وقّف الطلب، فالأربعة اللي وراه محدش وصلهم.`,
+            how: R`[[z.object]] ليه عادتين مش باينين:
+
+- [[.optional()]] بتقبل إن المفتاح **مش موجود** أو [[undefined]]. [[null]] حاجة تانية: محتاجة [[.nullable()]]. و JSON مفيهوش [[undefined]] أصلًا، فـ «مفيش» بتوصل غالبًا [[null]].
+- المفتاح اللي مش في الـ schema **بيتشال في صمت**. ده بيحمي من [[role: "admin"]]، وبيخبّي عليك مفتاح نسيته. [[z.strictObject]] بترفضه وتقول اسمه.`,
+            when: R`أي شكوى شكلها «بعمل كذا ومفيش حاجة بتحصل»: طلب، مستخدم، منتج، صورة.`,
+            mistakes: R`تبدأ من الشاشة. تكتب [[catch]] بترمي رسالة السيرفر. تصلّح أول سبب وتقول خلصت. وتجرّب الإنشاء على الداتا الحقيقية وتنسى باقة اسمها «تجربة» قدام الناس.`
+          },
+          teach: R`## السؤال الأول: اتحفظت ولا لأ؟
+
+قبل أي كود، عدّ اللي في الداتابيز. لو الباقة هناك، المشكلة في العرض. لو مش هناك، كل كود العرض بريء. هنا العدد متغيّرش من شهر: **الإنشاء نفسه بيفشل.**
+
+المعمل: سيرفر بداتا في الذاكرة، وصفحة React.
+
+~~~js server.mjs
+import http from "node:http";
+import fs from "node:fs";
+import { z } from "zod";
+
+const crown = z.object({ label: z.string() });
+
+const createPlan = z.object({
+  title: z.string().min(1),
+  crown: crown.optional(),
+});
+const updatePlan = z.object({
+  title: z.string().min(1).optional(),
+  crown: crown.nullable().optional(),
+  benefits: z.array(z.string()).optional(),
+  isActive: z.boolean().optional(),
+});
+
+const plans = [
+  { id: 1, title: "شهري", benefits: ["كل الكورسات"], crown: null, isActive: true, prices: [{ months: 1, price: 150 }] },
+  { id: 2, title: "سنوي", benefits: ["كل الكورسات", "شهادة"], crown: null, isActive: true, prices: [{ months: 12, price: 1200 }] },
+];
+
+async function api(req, id) {
+  let body = "";
+  for await (const chunk of req) body += chunk;
+  if (req.method === "GET") return [200, plans];
+  const parsed = (id ? updatePlan : createPlan).safeParse(JSON.parse(body));
+  if (!parsed.success) return [400, { errors: parsed.error.issues.map((i) => $__bt$__{i.path.join(".")}: $__{i.message}$__bt) }];
+  if (id) return [200, Object.assign(plans.find((p) => p.id === id), parsed.data)];
+  const plan = { id: plans.length + 1, benefits: [], crown: null, isActive: true, prices: [], ...parsed.data };
+  plans.push(plan);
+  return [201, plan];
+}
+
+http.createServer(async (req, res) => {
+  const [, , , id] = req.url.split("/");
+  if (req.url.startsWith("/api/plans")) {
+    const [status, data] = await api(req, Number(id));
+    res.writeHead(status, { "content-type": "application/json" });
+    return res.end(JSON.stringify(data));
+  }
+  const file = req.url === "/out.js" ? "out.js" : "index.html";
+  res.writeHead(200, { "content-type": file === "out.js" ? "text/javascript" : "text/html; charset=utf-8" });
+  res.end(fs.readFileSync(file));
+}).listen(4873, () => console.log("http://localhost:4873"));
+~~~
+
+~~~jsx App.jsx
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+
+async function send(method, url, body) {
+  const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.errors.join("، "));
+  return data;
+}
+
+function PlanModal({ editData, onClose }) {
+  const [title, setTitle] = useState(editData?.title ?? "");
+  const [benefits, setBenefits] = useState(editData?.benefits.join("\n") ?? "");
+  const [error, setError] = useState("");
+  const isEdit = Boolean(editData);
+
+  async function save() {
+    try {
+      const body = { title, crown: null, benefits: benefits.split("\n") };
+      if (isEdit) await send("PATCH", "/api/plans/" + editData.id, body);
+      else await send("POST", "/api/plans", body);
+    } catch {
+      setError("حصلت مشكلة");
+    }
+  }
+
+  return (
+    <dialog open>
+      <input aria-label="الاسم" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <textarea aria-label="المميزات" value={benefits} onChange={(e) => setBenefits(e.target.value)} />
+      {isEdit && <button>زوّد مدة وسعر</button>}
+      <button onClick={save}>احفظ</button>
+      <button onClick={onClose}>اقفل</button>
+      <p role="alert">{error}</p>
+    </dialog>
+  );
+}
+
+function Home({ plans }) {
+  const shown = plans.filter((p) => [1, 2].includes(p.id));
+  return <ul id="home">{shown.map((p) => <li key={p.id}>{p.title}</li>)}</ul>;
+}
+
+function Dashboard() {
+  const [plans, setPlans] = useState([]);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { fetch("/api/plans").then((r) => r.json()).then(setPlans); }, []);
+  return (
+    <main>
+      <button onClick={() => setOpen(true)}>باقة جديدة</button>
+      <ul id="list">{plans.map((p) => <li key={p.id}>{p.title} ({p.benefits.length} مميزات)</li>)}</ul>
+      <h2>الصفحة الرئيسية</h2>
+      <Home plans={plans} />
+      {open && <PlanModal onClose={() => setOpen(false)} />}
+    </main>
+  );
+}
+
+createRoot(document.querySelector("#root")).render(<Dashboard />);
+~~~
+
+~~~bash
+npm i react react-dom zod esbuild
+npx esbuild App.jsx --bundle --jsx=automatic --outfile=out.js
+node server.mjs
+~~~
+
+[[index.html]] فيه [[<div id="root">]] و [[<script src="/out.js">]] بس.
+
+---
+
+## السبب ١: [[null]] مش «مش موجود»
+
+الشاشة بتقول «حصلت مشكلة». الـ [[catch]] رمت الرسالة الحقيقية. ابعت نفس الطلب من غيرها (DevTools › Network › Copy as cURL):
+
+~~~text POST /api/plans   {"title":"3 months","crown":null,"benefits":["certificate"]}
+{"errors":["crown: Invalid input: expected object, received null"]}  400
+~~~
+
+الفورم بيبعت [[crown: null]] يعني «من غير تاج»، والـ schema بتقول [[crown.optional()]].
+
+(في Zod 3 نفس الرسالة: [[Expected object, received null]].)
+
+## السبب ٢: مفتاح اتشال في صمت
+
+شلت [[crown]] من الطلب عشان أكمّل:
+
+~~~text POST /api/plans   {"title":"3 months","benefits":["certificate"]}
+{"id":3,"benefits":[],"crown":null,"isActive":true,"prices":[],"title":"3 months"}  201
+~~~
+
+**٢٠١، نجاح**، و [[benefits]] فاضية! [[createPlan]] مفيهاش [[benefits]] أصلًا، و [[updatePlan]] فيها. اتنين كتبوهم في يومين مختلفين.
+
+لو كنت وقفت عند السبب الأول، كنت هتسلّم شغل بيضيّع المميزات.
+
+**الحل للاتنين:** schema واحدة، والتعديل مشتق منها:
+
+~~~js server-fixed.mjs (الجزء اللي اتغيّر)
+const createPlan = z.strictObject({
+  title: z.string().min(1),
+  crown: crown.nullable().optional(),
+  benefits: z.array(z.string()).optional(),
+  isActive: z.boolean().optional(),
+  prices: z.array(z.strictObject({ months: z.number().int().positive(), price: z.number().positive() })).optional(),
+});
+const updatePlan = createPlan.partial();
+~~~
+
+[[.partial()]] بتخلّي كل المفاتيح اختيارية، فمستحيل واحدة تنسى مفتاح في التانية. و [[strictObject]] بتصرخ لو الفورم بعت اسم غلط:
+
+~~~text POST   {"title":"x","benefitz":["a"]}
+{"errors":[": Unrecognized key: \"benefitz\""]}  400
+~~~
+
+---
+
+## الأسباب ٣ و ٤ و ٥: في React
+
+~~~jsx App-fixed.jsx
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+
+async function send(method, url, body) {
+  const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.errors.join("، "));
+  return data;
+}
+
+function PlanModal({ editData, onClose }) {
+  const [planId, setPlanId] = useState(editData?.id ?? null);
+  const [title, setTitle] = useState(editData?.title ?? "");
+  const [benefits, setBenefits] = useState(editData?.benefits.join("\n") ?? "");
+  const [error, setError] = useState("");
+
+  async function save() {
+    try {
+      const body = { title, crown: null, benefits: benefits.split("\n") };
+      if (planId) await send("PATCH", "/api/plans/" + planId, body);
+      else setPlanId((await send("POST", "/api/plans", body)).id);
+      setError("");
+    } catch (e) {
+      setError("متحفظتش: " + e.message);
+    }
+  }
+
+  return (
+    <dialog open>
+      <input aria-label="الاسم" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <textarea aria-label="المميزات" value={benefits} onChange={(e) => setBenefits(e.target.value)} />
+      {planId && <button onClick={() => send("PATCH", "/api/plans/" + planId, { prices: [{ months: 3, price: 400 }] })}>زوّد مدة وسعر</button>}
+      <button onClick={save}>احفظ</button>
+      <button onClick={onClose}>اقفل</button>
+      <p role="alert">{error}</p>
+    </dialog>
+  );
+}
+
+function Home({ plans }) {
+  const shown = plans.filter((p) => p.isActive && p.prices.length > 0);
+  return <ul id="home">{shown.map((p) => <li key={p.id}>{p.title}</li>)}</ul>;
+}
+
+function Dashboard() {
+  const [plans, setPlans] = useState([]);
+  const [open, setOpen] = useState(false);
+  const load = () => fetch("/api/plans").then((r) => r.json()).then(setPlans);
+  useEffect(() => { load(); }, []);
+  return (
+    <main>
+      <button onClick={() => setOpen(true)}>باقة جديدة</button>
+      <ul id="list">{plans.map((p) => <li key={p.id}>{p.title} ({p.benefits.length} مميزات)</li>)}</ul>
+      <h2>الصفحة الرئيسية</h2>
+      <Home plans={plans} />
+      {open && <PlanModal onClose={() => { setOpen(false); load(); }} />}
+    </main>
+  );
+}
+
+createRoot(document.querySelector("#root")).render(<Dashboard />);
+~~~
+
+**٣. «مفيش مكان أحط السعر».** زرار السعر كان [[isEdit && …]]، و [[isEdit]] جاية من [[editData]] اللي الأب بعتها. الباقة الجديدة بقى ليها id في السيرفر، والـ props متعرفش. الحل [[planId]] في state: بتبدأ من [[editData]]، وبتتملي بعد الإنشاء. ومعاها اتحلت حاجة محدش اشتكى منها: الحفظ مرتين كان هيعمل باقتين، ودلوقتي التانية [[PATCH]].
+
+**٤. القفل من غير تحميل.** القايمة اتجابت مرة لما الصفحة فتحت. [[onClose]] بتنادي [[load()]].
+
+**٥. «بوقفها ولسه ظاهرة».** الصفحة الرئيسية كانت بتختار بـ ids مكتوبة في الكود: [[[1, 2].includes(p.id)]]. فلا الجديدة هتظهر أبدًا، ولا الموقوفة هتختفي. الحل: [[p.isActive && p.prices.length > 0]].
+
+---
+
+## التأكيد: نفس الخطوات قبل وبعد
+
+سكربت متصفح: باقة جديدة، احفظ مرتين، زوّد سعر، اقفل، وبعدين وقّف «سنوي»:
+
+| | قبل | بعد |
+|---|---|---|
+| الرسالة | حصلت مشكلة | (فاضية) |
+| زرار السعر | مش موجود | موجود |
+| القايمة | شهري، سنوي | شهري، سنوي، ٣ شهور |
+| الصفحة الرئيسية | شهري، سنوي | شهري، سنوي، ٣ شهور |
+| بعد وقف «سنوي» | شهري، **سنوي** | شهري، ٣ شهور |
+
+**المنع:** اختبار واحد ماشي السكة كلها: أنشئ من الشاشة، واقراها من الصفحة العامة. لا اختبار الفورم لوحده ولا الـ API لوحده كان هيشوف الخمسة.`,
+          lines: [
+            R`[[strictObject]]: مفتاح مش معروف = خطأ باسمه، مش مسح في صمت.`,
+            R`نص ومش فاضي.`,
+            R`[[nullable]] بتقبل [[null]]، و [[optional]] بتقبل إنه مش موجود. محتاجين الاتنين.`,
+            R`المفتاح اللي كان ناقص.`,
+            R`قفلة.`,
+            R`التعديل = نفس الـ schema وكله اختياري. مكان واحد يتعدّل.`,
+          ],
+          sol: R`لو لقيت فرق، قرّر الأول هو مقصود ولا نسيان. فيه مفاتيح بتتبعت في الإنشاء بس (زي [[ownerId]]): دي بتتشال صراحة: [[createPlan.omit({ ownerId: true }).partial()]].
+
+كل اللي فوق اتشغّل على React 19.3 و Zod 4.6 و Node 24، والخطوات في Chrome.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** لكل schema: هتقبل [[{}]]؟ و [[{ note: null }]]؟ و [[{ note: "" }]]؟ (أ) [[z.string().optional()]] (ب) [[z.string().nullable()]] (ج) [[z.string().nullish()]]`, done: R`جدول ٣ × ٣ كتبته قبل التشغيل.`, sol: R`~~~js nulls.mjs
+import { z } from "zod";
+const schemas = { optional: z.string().optional(), nullable: z.string().nullable(), nullish: z.string().nullish() };
+for (const [name, note] of Object.entries(schemas)) {
+  const row = [{}, { note: null }, { note: "" }].map((body) => (z.object({ note }).safeParse(body).success ? "✓" : "✗"));
+  console.log(name.padEnd(10), "{} " + row[0], " null " + row[1], ' "" ' + row[2]);
+}
+~~~
+
+~~~text
+optional   {} ✓  null ✗  "" ✓
+nullable   {} ✗  null ✓  "" ✓
+nullish    {} ✓  null ✓  "" ✓
+~~~
+
+- [[nullish()]] = الاتنين مع بعض.
+- [[nullable()]] لوحدها بترفض [[{}]]: المفتاح **لازم** يكون موجود، حتى لو [[null]].
+- النص الفاضي نص. لو مش عايزه: [[.min(1)]].` },
+            { lvl: 'تطبيق', t: R`**اختبر من غير ما توسّخ:** عايز تتأكد إن الصفحة الرئيسية بتعرض باقة جديدة وتخفي الموقوفة، والسيرفر عليه داتا حقيقية. اكتب اختبار Playwright بيبدّل رد [[/api/plans]] في المتصفح بس.`, done: R`الصفحة عرضت باقتك الوهمية، والسيرفر معرفش عنها حاجة.`, sol: R`~~~js home.test.mjs
+import { chromium } from "playwright-core";
+
+const browser = await chromium.launch({ channel: "chrome" });
+const page = await browser.newPage();
+const plan = (id, title, isActive) => ({ id, title, isActive, benefits: [], crown: null, prices: [{ months: 1, price: 50 }] });
+
+await page.route("**/api/plans", (route) => route.fulfill({ json: [plan(91, "وهمية شغالة", true), plan(92, "وهمية واقفة", false)] }));
+await page.goto("http://localhost:4873");
+await page.locator("#home li").first().waitFor();
+console.log("الصفحة:", await page.locator("#home li").allTextContents());
+await browser.close();
+
+const real = await fetch("http://localhost:4873/api/plans").then((r) => r.json());
+console.log("السيرفر:", real.map((p) => p.title));
+~~~
+
+~~~text node home.test.mjs
+الصفحة: [ 'وهمية شغالة' ]
+السيرفر: [ 'شهري', 'سنوي' ]
+~~~
+
+- [[page.route]] بيمسك الطلب قبل ما يخرج من المتصفح، و [[fulfill]] بيرد من عندك.
+- **اكتب الـ pattern بعد ما تشوف الرابط الحقيقي.** [["**/api/plans"]] مش هيمسك [[/api/plans?lang=ar&t=…]]. اطبع الأول: [[page.on("request", (r) => console.log(r.url()))]].
+- لو الـ pattern غلط، الاختبار هيشوف الداتا الحقيقية ويقولك «الميزة مكسورة»، وهي سليمة.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** اكتب لصاحب المنصة (مش مبرمج) رد من ٤ سطور: إيه اللي كان بيحصل، واتأكدت إزاي، ويجرّب إيه بنفسه. من غير ولا كلمة تقنية.`, done: R`فيه خطوات يعملها بنفسه، ومفيهوش «اتصلحت» لوحدها.`, sol: R`نموذج:
+
+> الباقة الجديدة ماكانتش بتتحفظ أصلًا، والرسالة اللي كانت بتظهر ماكانتش بتقول السبب. ولما كانت بتوقف باقة، الصفحة الرئيسية ماكانتش بتسأل لوحة التحكم، كانت بتعرض باقتين ثابتين.
+>
+> عملت باقة تجربة، وحطيت لها سعر، وظهرت للزوار، ووقفتها فاختفت، ومسحتها.
+>
+> جرّب: ضيف باقة، واحفظ، ودوس «زوّد مدة وسعر» من نفس الشباك، وافتح الصفحة الرئيسية. وبعدين وقّفها وافتحها تاني.
+
+ليه كده: السطر التاني دليل مش وعد، والتالت بيخليه يكتشف لو فيه سبب **سادس** لسه محدش شافه.` },
+          ],
+          ref: [
+            { t: "Zod: Objects (strictObject, partial)", url: "https://zod.dev/api?id=objects" },
+            { t: "Zod: Nullables", url: "https://zod.dev/api?id=nullables" },
+            { t: "React: useState", url: "https://react.dev/reference/react/useState" },
+            { t: "Playwright: Mock APIs", url: "https://playwright.dev/docs/mock" },
+          ],
+        },
       ]
     }
 ]);
