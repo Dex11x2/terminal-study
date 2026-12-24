@@ -2007,6 +2007,7 @@ export async function openChrome() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "shots-"));       // absolute, new, empty
   const app = spawn(process.env.CHROME ?? places[process.platform],
     ["--headless=new", ...(process.env.CHROME_ARGS?.split(" ") ?? []), "--remote-debugging-port=0", $__bt--user-data-dir=$__{profile}$__bt, "about:blank"], { stdio: "ignore" });
+  const gone = new Promise((r) => app.once("exit", r));                   // listen now: a missed "exit" never comes again
   const port = await until("the port file", () => fs.readFileSync(path.join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]);
   const tab = await until("a page", async () =>
     (await (await fetch($__bthttp://127.0.0.1:$__{port}/json$__bt)).json()).find((t) => t.type === "page"));
@@ -2042,7 +2043,6 @@ export async function openChrome() {
     await run("document.fonts.ready.then(() => true)");
   };
   const close = async () => {
-    const gone = new Promise((r) => app.once("exit", r));
     await send("Browser.close").catch(() => app.kill());
     await gone;
     fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
@@ -2058,6 +2058,15 @@ export async function openChrome() {
 - **استنى الحاجة نفسها.** عندنا عنوان اسمه [[/json/version]] بيرد أول ما Chrome يقوم. بس احنا مش محتاجين Chrome، محتاجين **صفحة**. نسخة قديمة كانت بتستنى الأول وتسأل عن الصفحة مرة واحدة، ووقعت مرة على ubuntu في CI. على جهازي الصفحة كانت جاهزة ٥ مرات من ٥، فمكنتش هعرف. فاللوب بيسأل على [[/json]] لحد ما يلاقي [[type: "page"]].
 - كل أمر ليه [[id]]، والرد بييجي بنفس الـ [[id]]. اللي من غير [[id]] ده حدث، زي [[Page.loadEventFired]].
 - [[ws.onclose]] مهمة: لو Chrome وقع في النص، أي أمر مستني بيرجع بـ error. من غيرها السكربت بيقف للأبد من غير كلام. حصلتلي في التجربة اللي تحت.
+- **[[gone]] مكتوبة أول ما Chrome يتفتح، مش جوه [[close]].** نفس فكرة «استنى الحاجة نفسها»، بس مع حدث بيحصل مرة واحدة. النسخة الأولى كانت بتبدأ تسمع [[exit]] ساعة الإغلاق. اشتغلت ١١٠ مرات، ومرة واحدة وقفت كده:
+
+~~~text
+Warning: Detected unsettled top-level await at file:///C:/lab/shots.mjs:27
+  await page.close();
+  ^
+~~~
+
+الـ exit code بيبقى [[13]]، وفولدر البروفايل بيفضل مكانه. المعنى: Node مابقاش عنده حاجة يستناها، وانت لسه مستني. يعني البرنامج اللي [[spawn]] فتحه كان **خلص قبل ما نسأل**، والـ [[exit]] عدّى ومحدش سامعه. ليه خلص بدري والمتصفح لسه بيرد؟ مش متأكد. بس قلّدت الحالة: فتحت Chrome عن طريق [[cmd /c start]]، وده بيفتح المتصفح ويخرج على طول. النسخة القديمة وقعت ٣ من ٣، والجديدة اشتغلت ٣ من ٣.
 
 لو Chrome عندك في مكان تاني، حط مساره في متغيّر [[CHROME]]. وفي Docker أو CI ممكن تحتاج [[CHROME_ARGS=--no-sandbox]].
 
@@ -2078,7 +2087,7 @@ fs.writeFileSync("site/long.html", short.replace("<h1>Classes</h1>", "<h1>Every 
 
 بس آخر الصورة مكتوب فيه [[Class 70]]، والصفحة آخرها [[Class 900]]! اللي حصل: بعد 16384 بكسل الصورة **بدأت من الأول تاني**: العنوان، و [[Class 1]]، وهكذا.
 
-محدش بيبص على آخر صورة طولها ٧١ ألف بكسل. فخلي سكربت يبص:
+محدش بيبص على آخر صورة طولها ٧١ ألف بكسل. فخلي سكربت يبص. (صورتي اسمها [[big1.png]]، وهتعمل زيها بنفسك بعد [[shots.mjs]].)
 
 ~~~js repeat.mjs
 // node repeat.mjs <image.png>...     does the picture start again after 16384 pixels?
@@ -2162,19 +2171,37 @@ shots\desktop-dark.png 1280x800
 
 والطويلة بقت [[phone-light-1.png]] لحد [[phone-light-9.png]]، وآخر واحدة فيها [[Class 900]].
 
+**شوف الكدب بنفسك:** غيّر [[LIMIT]] لـ [[1_000_000]] (يعني من غير تقسيم) وصوّر الطويلة في فولدر تاني:
+
+~~~bash
+node make.mjs
+node shots.mjs http://127.0.0.1:3421/long.html big
+node repeat.mjs big/phone-light.png
+~~~
+
+~~~text
+big\phone-light.png 780x142476
+big\phone-dark.png 780x142476
+big\desktop-light.png 1265x71181
+big\desktop-dark.png 1265x71181
+big/phone-light.png REPEATED after 16384
+~~~
+
+ورجّع [[LIMIT]] زي ما كان. (العرض 1265 مش 1280 عشان الصفحة الطويلة ليها scrollbar على الديسكتوب.)
+
 ---
 
 ## خلاصة
 
 1. مسار من اليوزر؟ [[path.resolve]] الأول، والمقارنة بـ [[ROOT + path.sep]].
 2. استنى الصفحة، مش البرنامج. وقول كنت مستني إيه لما تيأس.
-3. أي انتظار على اتصال محتاج إجابة لو الاتصال اتقفل.
+3. أي انتظار على اتصال محتاج إجابة لو الاتصال اتقفل. وحدث بيحصل مرة، اسمعه من أول لحظة.
 4. صورة أطول من 16384 بكسل حقيقي؟ قسّمها، أو صوّر العنصر اللي يهمك.`,
           deep: {
             why: "الصور هي الفحص الوحيد اللي بيمسك «شكلها غلط». بس لو السكربت نفسه بيكدب أو بيقف، هتبطّل تستخدمه بعد أسبوع.",
             how: R`Chrome بيرسم الصفحة قطع على كارت الشاشة، وفيه حد أقصى لمقاس القطعة الواحدة. 16384 رقم مشهور للحد ده، وشكل المشكلة (تكرار من الأول بالظبط عنده) بيقول إن الرسم لفّ على نفسه. ده تفسير من اللي شفناه، مش من docs. والتقسيم بيشتغل لأن كل [[clip]] صورة لوحدها جوه الحد.`,
             when: "مراجعة تصميم قبل الـ push، وصور قبل وبعد لـ PR، ومشروع صغير مش عايز تنزّل فيه مكتبة اختبارات.",
-            mistakes: R`تصدّق مقاس الصورة: 71238 كان صح والمحتوى غلط. و [[sleep]] ثابت بدل انتظار. وتقارن مسارات كنص من غير [[resolve]]. وتصوّر صفحة 404 وتفرح بأربع صور (التمرين الأخير). وتسيب Chrome شغال لما السكربت يقع: الإغلاق جوه [[finally]].`
+            mistakes: R`تصدّق مقاس الصورة: 71238 كان صح والمحتوى غلط. و [[sleep]] ثابت بدل انتظار. وتقارن مسارات كنص من غير [[resolve]]. وتصوّر صفحة 404 وتفرح بأربع صور (التمرين الأخير). وتسيب Chrome شغال لما السكربت يقع: الإغلاق جوه [[finally]]. وتبدأ تسمع [[exit]] متأخر.`
           },
           sol: R`لو الصورتين نفس الشكل، جرّب على [[site/index.html]] بتاعة الدرس: الإطار بيبقى دهبي في الغامق. اشتغل عليها؟ يبقى السكربت سليم وصفحتك هي اللي مفيهاش قواعد للوضع الغامق. ولو موقعك بيبدّل الوضع بزرار وكلاس، السكربت محتاج يحط الكلاس بـ [[page.run(...)]] قبل الصورة.`,
           ref: [
@@ -2229,6 +2256,7 @@ export async function openChrome() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), "shots-"));       // absolute, new, empty
   const app = spawn(process.env.CHROME ?? places[process.platform],
     ["--headless=new", ...(process.env.CHROME_ARGS?.split(" ") ?? []), "--remote-debugging-port=0", $__bt--user-data-dir=$__{profile}$__bt, "about:blank"], { stdio: "ignore" });
+  const gone = new Promise((r) => app.once("exit", r));                   // listen now: a missed "exit" never comes again
   const port = await until("the port file", () => fs.readFileSync(path.join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]);
   const tab = await until("a page", async () =>
     (await (await fetch($__bthttp://127.0.0.1:$__{port}/json$__bt)).json()).find((t) => t.type === "page"));
@@ -2264,7 +2292,6 @@ export async function openChrome() {
     await run("document.fonts.ready.then(() => true)");
   };
   const close = async () => {
-    const gone = new Promise((r) => app.once("exit", r));
     await send("Browser.close").catch(() => app.kill());
     await gone;
     fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
@@ -2308,7 +2335,7 @@ function size(file) {                                  // a PNG keeps its width 
 }
 JS
 node serve.mjs ./site & S=$!
-sleep 2
+for i in $(seq 1 100); do curl -sf -o /dev/null http://127.0.0.1:3421/ && break; sleep 0.2; done
 node shots.mjs http://127.0.0.1:3421/ out | tr '\\' '/'
 kill $S`, expect: ["out/phone-dark.png 780x1688", "out/desktop-light.png 1280x800"], timeout: 120 }
           ],
@@ -2358,11 +2385,11 @@ Error: nothing matches #c1870
 
 وطباعة نص العنصر مش زينة: بتأكدلك إنك صوّرت اللي في دماغك من غير ما تفتح الصورة.` },
             { lvl: 'تطبيق', t: R`**افحص أداتك:** عندك Playwright في مشروع؟ خد بيه صورة [[--full-page]] لـ [[long.html]]، وشغّل عليها [[repeat.mjs]]. وبعدين قول: الصفحة لحد كام بكسل [[CSS]] آمنة على موبايل كثافته ٣؟`, done: "نتيجة repeat.mjs على صورتك، ورقم محسوب.", sol: R`~~~bash
-npx playwright screenshot --viewport-size "390,844" --full-page http://127.0.0.1:3421/long.html pw.png
+npx playwright screenshot --channel chrome --viewport-size "390,844" --full-page http://127.0.0.1:3421/long.html pw.png
 node repeat.mjs pw.png
 ~~~
 
-أنا عملتها بـ [[page.screenshot({ fullPage: true })]] من playwright-core 1.66.1 مع Chrome 159:
+[[--channel chrome]] بيستخدم Chrome اللي عندك بدل ما ينزّل متصفح. على playwright-core 1.66.1 مع Chrome 159 (ونفس النتيجة بـ [[page.screenshot({ fullPage: true })]] من سكربت):
 
 ~~~text
 pw.png REPEATED after 16384
