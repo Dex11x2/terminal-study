@@ -455,18 +455,21 @@ $ getent hosts example.com
 
 عشان تفهم [[+short]] بيختصر إيه:
 
-~~~text dig example.com
-;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 33091
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 على شبكة Docker، كيوزر ali، والـ DNS بتاع الجهاز هو 127.0.0.11 بتاع Docker؛ sed بيطبع من سطر HEADER لسطر SERVER بس)
+ali@lab:~$ dig -v
+DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu
+ali@lab:~$ dig example.com | sed -n "/HEADER/,/SERVER/p"
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 25301
 ;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0
 
 ;; QUESTION SECTION:
 ;example.com.			IN	A
 
 ;; ANSWER SECTION:
-example.com.		158	IN	A	172.66.147.243
-example.com.		158	IN	A	104.20.23.154
+example.com.		300	IN	A	104.20.23.154
+example.com.		300	IN	A	172.66.147.243
 
-;; Query time: 4 msec
+;; Query time: 1180 msec
 ;; SERVER: 127.0.0.11#53(127.0.0.11) (UDP)
 ~~~
 
@@ -475,8 +478,9 @@ example.com.		158	IN	A	104.20.23.154
 | [[status: NOERROR]] | السؤال اتجاوب. لو الدومين مش موجود: [[NXDOMAIN]] |
 | [[QUESTION]] | سألت عن [[example.com]] نوع [[A]] (عنوان IPv4) |
 | [[ANSWER]] | الإجابة نفسها: هنا الدومين ليه عنوانين IP |
-| [[158]] | الـ TTL بالثواني: الإجابة دي هتفضل في الكاش ١٥٨ ثانية كمان |
+| [[300]] | الـ TTL بالثواني: الإجابة دي تفضل في الكاش ٣٠٠ ثانية. ولو سألت تاني بعد شوية هتلاقيه بيقل، لأن الكاش بيعد تنازلي |
 | [[IN]] | Internet، دايمًا كده |
+| [[Query time]] | السؤال خد قد إيه: [[1180 msec]] لأن محدش كان سأل عن الاسم ده قبلي فراح لحد بره |
 | [[SERVER]] | مين جاوب. هنا [[127.0.0.11]] الـ DNS بتاع Docker |
 
 ---
@@ -485,7 +489,15 @@ example.com.		158	IN	A	104.20.23.154
 
 [[+short]] الإجابة بس:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ dig +short example.com
+104.20.23.154
+172.66.147.243
+ali@lab:~$ dig @1.1.1.1 +short example.com
+104.20.23.154
+172.66.147.243
+ali@lab:~$ dig @8.8.8.8 +short example.com
+;; communications error to 8.8.8.8#53: timed out
 172.66.147.243
 104.20.23.154
 ~~~
@@ -494,11 +506,12 @@ example.com.		158	IN	A	104.20.23.154
 
 ## ٢ و ٣. [[dig @1.1.1.1 +short]] و [[dig @8.8.8.8 +short]]
 
-[[@]] وبعدها عنوان = اسأل السيرفر ده مباشرة بدل اللي جهازك متظبط عليه. [[1.1.1.1]] بتاع Cloudflare و [[8.8.8.8]] بتاع جوجل. الاتنين ردوا نفس العنوانين. وعلى دومين لسه متغيّر، ممكن واحد يرد بالجديد والتاني بالقديم لحد ما الـ TTL يخلص عنده.
+[[@]] وبعدها عنوان = اسأل السيرفر ده مباشرة بدل اللي جهازك متظبط عليه. [[1.1.1.1]] بتاع Cloudflare و [[8.8.8.8]] بتاع جوجل. الاتنين ردوا نفس العنوانين (الترتيب مش مهم). وأول محاولة لـ [[8.8.8.8]] ضاعت في السكة ([[communications error ... timed out]])، و dig جرّب تاني لوحده ونجح: على UDP مفيش ضمان إن الـ packet توصل، فـ dig بيعيد ([[+tries]] بيتحكم في العدد، من الـ man page). يعني سطر [[timed out]] واحد قبل الإجابة مش مشكلة؛ المشكلة لو مفيش إجابة خالص. وعلى دومين لسه متغيّر، ممكن واحد يرد بالجديد والتاني بالقديم لحد ما الـ TTL يخلص عنده.
 
 و [[dig @8.8.8.8 example.com +noall +answer]] بيطبع سطور الإجابة بالـ TTL من غير الباقي:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ dig @8.8.8.8 example.com +noall +answer
 example.com.		300	IN	A	172.66.147.243
 example.com.		300	IN	A	104.20.23.154
 ~~~
@@ -507,7 +520,8 @@ example.com.		300	IN	A	104.20.23.154
 
 [[NS]] (name server): مين ماسك الدومين وعنده الإجابة الأصلية:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ dig example.com NS +short
 elliott.ns.cloudflare.com.
 hera.ns.cloudflare.com.
 ~~~
@@ -518,18 +532,20 @@ hera.ns.cloudflare.com.
 
 [[MX]] (mail exchanger) سيرفرات الإيميل:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ dig example.com MX +short
 0 .
 ~~~
 
 ده سجل اسمه «null MX»: الدومين ده بيقول صراحة «مفيش إيميل هنا». على دومين عنده إيميل زي gmail.com:
 
-~~~text dig gmail.com MX +short
-5 gmail-smtp-in.l.google.com.
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ dig gmail.com MX +short
 20 alt2.gmail-smtp-in.l.google.com.
+30 alt3.gmail-smtp-in.l.google.com.
 10 alt1.gmail-smtp-in.l.google.com.
 40 alt4.gmail-smtp-in.l.google.com.
-30 alt3.gmail-smtp-in.l.google.com.
+5 gmail-smtp-in.l.google.com.
 ~~~
 
 الرقم الأولوية: الأصغر بيتجرّب الأول.
@@ -538,7 +554,8 @@ hera.ns.cloudflare.com.
 
 [[TXT]] نصوص حرة:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ dig example.com TXT +short
 "v=spf1 -all"
 "_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9"
 ~~~
@@ -547,21 +564,32 @@ hera.ns.cloudflare.com.
 
 ## ٧. [[dig +trace example.com]]
 
-[[+trace]] بيمشي السلسلة بنفسه من الأول. من جوه Docker فشل ([[Received 17 bytes from 127.0.0.11]] من غير إجابة) لأن DNS بتاع Docker مش بيجاوب على سؤال الجذر، فشغّلته بـ [[@1.1.1.1]] و [[+nodnssec]] (يشيل سطور التوقيع الطويلة):
+[[+trace]] بيمشي السلسلة بنفسه من الأول. من جوه Docker فشل ([[Received 17 bytes from 127.0.0.11]] بعد ٤ ثواني ومن غير إجابة) لأن DNS بتاع Docker مش بيجاوب على سؤال الجذر، فشغّلته بـ [[@1.1.1.1]] و [[+nodnssec]] (يشيل سطور التوقيع الطويلة). الناتج أكتر من ٥٠ سطر، فحفظته في [[trace.txt]] وقريته بـ grep: سطور [[Received]] بتقول مين جاوب في كل خطوة، و [[grep -c]] بيعد أسامي السيرفرات (١٣ للجذر و ١٣ لـ [[.com]])، و [[awk "!seen[...]++"]] بيطبع أول سطر بس من كل مجموعة:
 
-~~~text dig @1.1.1.1 +trace +nodnssec example.com (مختصر)
-.			514635	IN	NS	a.root-servers.net.
-... (13 سيرفر من a لـ m)
-;; Received 239 bytes from 1.1.1.1#53(1.1.1.1) in 72 ms
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ الناتج الكامل طويل فحفظته في ملف وطلّعت منه السطور المهمة بـ grep)
+ali@lab:~$ dig +trace example.com | tail -4
+; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> +trace example.com
+;; global options: +cmd
+;; Received 17 bytes from 127.0.0.11#53(127.0.0.11) in 4000 ms
+
+ali@lab:~$ dig @1.1.1.1 +trace +nodnssec example.com > trace.txt; grep Received trace.txt
+;; Received 239 bytes from 1.1.1.1#53(1.1.1.1) in 308 ms
+;; Received 836 bytes from 198.97.190.53#53(h.root-servers.net) in 268 ms
+;; Received 359 bytes from 192.12.94.30#53(e.gtld-servers.net) in 92 ms
+;; Received 72 bytes from 173.245.58.162#53(hera.ns.cloudflare.com) in 252 ms
+ali@lab:~$ grep -cE "^\.\s.*NS" trace.txt; grep -cE "^com\.\s.*NS" trace.txt
+13
+13
+ali@lab:~$ grep -E "^(\.|com\.|example\.com\.)\s" trace.txt | awk "!seen[\$1 \$4]++"
+.			518371	IN	NS	a.root-servers.net.
 com.			172800	IN	NS	a.gtld-servers.net.
-... (13 سيرفر)
-;; Received 836 bytes from 170.247.170.2#53(b.root-servers.net) in 151 ms
+example.com.		172800	IN	NS	hera.ns.cloudflare.com.
+example.com.		300	IN	A	172.66.147.243
+ali@lab:~$ grep -E "^example\.com\." trace.txt
 example.com.		172800	IN	NS	hera.ns.cloudflare.com.
 example.com.		172800	IN	NS	elliott.ns.cloudflare.com.
-;; Received 359 bytes from 192.5.6.30#53(a.gtld-servers.net) in 99 ms
-example.com.		300	IN	A	104.20.23.154
 example.com.		300	IN	A	172.66.147.243
-;; Received 72 bytes from 108.162.195.228#53(elliott.ns.cloudflare.com) in 171 ms
+example.com.		300	IN	A	104.20.23.154
 ~~~
 
 اقراه ٤ خطوات:
@@ -569,9 +597,11 @@ example.com.		300	IN	A	172.66.147.243
 | الخطوة | سأل مين | قاله إيه |
 |---|---|---|
 | ١ | [[1.1.1.1]] | سيرفرات الجذر ([[.]]) أساميهم كذا |
-| ٢ | [[b.root-servers.net]] | [[.com]] مسؤول عنه [[gtld-servers.net]] |
-| ٣ | [[a.gtld-servers.net]] | [[example.com]] مسؤول عنه Cloudflare |
-| ٤ | [[elliott.ns.cloudflare.com]] | العنوان هو كذا (الإجابة النهائية) |
+| ٢ | [[h.root-servers.net]] (واحد من الـ ١٣، dig بيختار) | [[.com]] مسؤول عنه [[gtld-servers.net]] |
+| ٣ | [[e.gtld-servers.net]] | [[example.com]] مسؤول عنه Cloudflare ([[hera]] و [[elliott]]) |
+| ٤ | [[hera.ns.cloudflare.com]] | العنوان هو كذا (الإجابة النهائية، بـ TTL 300) |
+
+والـ TTL بتاع سطور الـ [[NS]] كبير ([[172800]] = يومين) لأن أسامي السيرفرات المسؤولة نادرًا ما بتتغيّر، أما العنوان نفسه ([[300]]) بيتغيّر أسرع.
 
 > على الماك dig موجود من الأول وبنفس الشكل (من الـ man page).
 
@@ -699,20 +729,23 @@ exit=124
           },
           teach: R`## [[ssh -L]] بيفتح بورت على جهازك، وأي حاجة تدخله بتطلع جوه السيرفر
 
-جهّزت شبكة Docker فيها لابتوب ([[192.168.77.5]]، يوزر ali) وسيرفر ([[192.168.77.10]]، يوزر deploy بمفتاح SSH)، والاتنين أوبونتو 24.04. على السيرفر Postgres 16 سامع على [[127.0.0.1:5432]]، وتطبيق ويب صغير على [[127.0.0.1:3000]]. (العنوان [[203.0.113.10]] في المثال للأمثلة، فاستخدمت عنوان السيرفر.)
+جهّزت شبكة Docker فيها لابتوب ([[10.0.0.10]]، يوزر ali) وسيرفر ([[10.0.0.20]]، يوزر deploy بمفتاح SSH)، والاتنين أوبونتو 24.04. على السيرفر Postgres 16.16 سامع على [[127.0.0.1:5432]] (الإعداد الافتراضي بتاعه)، وتطبيق ويب صغير على [[127.0.0.1:3000]]. (العنوان [[203.0.113.10]] في المثال للأمثلة، فاستخدمت عنوان السيرفر.)
 
 قبل الـ tunnel، من اللابتوب:
 
-~~~text curl 192.168.77.10:3000 ثم nc -zv 192.168.77.10 5432
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (لابتوب lab على 10.0.0.10 كيوزر ali بمفتاح SSH، وسيرفر srv على 10.0.0.20 فيه Postgres 16 على 127.0.0.1:5432 وتطبيق على 127.0.0.1:3000)
+ali@lab:~$ curl -sS -m 3 http://10.0.0.20:3000; echo "direct exit=$?"
+curl: (7) Failed to connect to 10.0.0.20 port 3000 after 0 ms: Couldn't connect to server
 direct exit=7
-nc: connect to 192.168.77.10 port 5432 (tcp) failed: Connection refused
+ali@lab:~$ nc -zv -w 3 10.0.0.20 5432
+nc: connect to 10.0.0.20 port 5432 (tcp) failed: Connection refused
 ~~~
 
-مقفولين من بره، وده الصح. ([[exit=7]] في curl يعني مقدرش يتصل.)
+مقفولين من بره، وده الصح. ([[exit=7]] في curl يعني مقدرش يتصل، و [[Connection refused]] يعني الجهاز رد «مفيش حد سامع هنا» لأن البرامج سامعة على [[127.0.0.1]] بس.)
 
 ---
 
-## ١. [[ssh -N -L 5433:127.0.0.1:5432 deploy@192.168.77.10]]
+## ١. [[ssh -N -L 5433:127.0.0.1:5432 deploy@10.0.0.20]]
 
 ### نفك [[-L 5433:127.0.0.1:5432]]
 
@@ -728,25 +761,29 @@ nc: connect to 192.168.77.10 port 5432 (tcp) failed: Connection refused
 | [[127.0.0.1]] | السيرفر يبعت لمين. ده بيتحسب **من ناحية السيرفر**، يعني السيرفر نفسه |
 | [[5432]] | على أنهي بورت هناك |
 | [[-N]] | No command: متفتحش شيل على السيرفر، الممر بس |
-| [[deploy@192.168.77.10]] | اليوزر والسيرفر زي أي ssh |
+| [[deploy@10.0.0.20]] | اليوزر والسيرفر زي أي ssh |
 
-الترمنال بيفضل ساكت. ده طبيعي: [[-N]] معناها مفيش حاجة تطبعها. وفي ترمنال تاني:
+الترمنال بيفضل ساكت. ده طبيعي: [[-N]] معناها مفيش حاجة تطبعها. عادةً بتسيبه وتفتح ترمنال تاني؛ في المعمل حطيت [[&]] في الآخر عشان يشتغل في الخلفية وأكمّل:
 
-~~~text ss -tln | grep 5433
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ & في الآخر عشان أكمّل في نفس الترمنال)
+ali@lab:~$ ssh -N -L 5433:127.0.0.1:5432 deploy@10.0.0.20 &
+ali@lab:~$ ss -tln | grep 5433
 LISTEN 0      128        127.0.0.1:5433       0.0.0.0:*
 LISTEN 0      128            [::1]:5433          [::]:*
 ~~~
 
-ssh نفسه بقى سامع على 5433، وعلى [[127.0.0.1]] بس، فمحدش غيرك على اللابتوب يقدر يستخدمه.
+ssh نفسه بقى سامع على 5433، على [[127.0.0.1]] و [[::1]] (الـ IPv6 بتاع localhost) بس، فمحدش من بره اللابتوب يقدر يستخدمه.
 
 ## ٢. [[psql -h localhost -p 5433 -U postgres]]
 
 [[psql]] برنامج Postgres في الترمنال: [[-h]] host، و [[-p]] port، و [[-U]] user. سألته سؤال يوضح الحكاية:
 
-~~~text psql ... -c "select inet_server_addr(), inet_client_addr(), version();"
- inet_server_addr | inet_client_addr |  version
-------------------+------------------+-------------------------------------
- 127.0.0.1        | 127.0.0.1        | PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, ...
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ باسورد Postgres محفوظ في ~/.pgpass فـ psql مسألش عليه)
+ali@lab:~$ psql -h localhost -p 5433 -U postgres -c "select inet_server_addr(), inet_client_addr(), version();"
+ inet_server_addr | inet_client_addr |                                                                 version
+------------------+------------------+------------------------------------------------------------------------------------------------------------------------------------------
+ 127.0.0.1        | 127.0.0.1        | PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+(1 row)
 ~~~
 
 Postgres شايف الاتصال جاي من [[127.0.0.1]]، يعني من السيرفر نفسه، فقبله. وهو فعلًا جاي من اللابتوب جوه SSH.
@@ -755,11 +792,14 @@ Postgres شايف الاتصال جاي من [[127.0.0.1]]، يعني من ال�
 psql  ->  localhost:5433  ->  [ SSH متشفّر ]  ->  السيرفر  ->  127.0.0.1:5432
 ~~~
 
-## ٣. [[ssh -f -N -L 8080:127.0.0.1:3000 deploy@192.168.77.10]]
+## ٣. [[ssh -f -N -L 8080:127.0.0.1:3000 deploy@10.0.0.20]]
 
 نفس الفكرة للتطبيق، و [[-f]] (fork) يعني بعد ما يتصل يروح للخلفية ويرجّعلك الترمنال:
 
-~~~text curl localhost:8080
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ ssh -f -N -L 8080:127.0.0.1:3000 deploy@10.0.0.20; echo "exit=$?"
+exit=0
+ali@lab:~$ curl -s localhost:8080
 <h1>my app</h1>
 ~~~
 
@@ -771,21 +811,35 @@ psql  ->  localhost:5433  ->  [ SSH متشفّر ]  ->  السيرفر  ->  127.
 
 البورت مشغول عندك (شغّلت نفس الأمر مرتين):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ نفس الأمر للمرة التانية)
+ali@lab:~$ ssh -f -N -L 8080:127.0.0.1:3000 deploy@10.0.0.20; echo "exit=$?"
 bind [127.0.0.1]:8080: Address already in use
 channel_setup_fwd_listener_tcpip: cannot listen to port: 8080
 Could not request local forwarding.
+exit=0
+ali@lab:~$ pgrep -af "ssh -f -N -L 8080"
+1015 ssh -f -N -L 8080:127.0.0.1:3000 deploy@10.0.0.20
+1020 ssh -f -N -L 8080:127.0.0.1:3000 deploy@10.0.0.20
 ~~~
 
-ومع [[-f]] ssh كمّل في الخلفية رغم كده، فاتأكد إن البورت فاضي الأول.
+ومع [[-f]] ssh كمّل في الخلفية رغم كده و exit بـ 0، و [[pgrep]] بيوري نسختين شغالين: واحدة بس اللي ماسكة البورت، والتانية ممر بايظ قاعد على الفاضي. فاتأكد إن البورت فاضي الأول ([[ss -tln | grep 8080]]).
 
-ممر لبورت مفيش عليه حاجة في السيرفر ([[8081:127.0.0.1:3999]]): [[curl]] فشل، و ssh طبع:
+ممر لبورت مفيش عليه حاجة في السيرفر ([[3999]]): مرة بـ [[-f]] ومرة بـ [[&]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ ولا حاجة سامعة على 3999 في السيرفر)
+ali@lab:~$ ssh -f -N -L 8081:127.0.0.1:3999 deploy@10.0.0.20; curl -sS localhost:8081; echo "curl exit=$?"
+curl: (56) Recv failure: Connection reset by peer
+curl exit=56
+ali@lab:~$ ssh -N -L 8082:127.0.0.1:3999 deploy@10.0.0.20 &
+ali@lab:~$ curl -sS localhost:8082; echo "curl exit=$?"
 channel 2: open failed: connect failed: Connection refused
+curl: (56) Recv failure: Connection reset by peer
+curl exit=56
+ali@lab:~$ pkill -f "ssh -f -N -L"; kill %1 %2; sleep 1; ss -tln | grep -E ":(5433|8080|8081|8082) " || echo "no tunnels"
+no tunnels
 ~~~
 
-يعني الممر شغال، والمشكلة في الناحية التانية.
+في الحالتين curl اتصل بالبورت اللي عندي، وبعدين الاتصال اتقفل ([[Connection reset by peer]]، exit 56)، يعني الممر نفسه شغال والمشكلة في الناحية التانية. بس سطر ssh [[channel 2: open failed: connect failed: Connection refused]] ظهر مع [[&]] بس: مع [[-f]] ssh بيبطّل يطبع رسايل زي دي بعد ما يروح الخلفية، فلو بتدوّر على سبب، شغّل الممر من غير [[-f]] الأول.
 
 وتقفل الممر: Ctrl+C لو شغال قدامك، وللي في الخلفية [[pkill -f "ssh -f -N -L"]].
 
@@ -895,17 +949,16 @@ exit=1
           },
           teach: R`## أمرين بـ pipe: الأول يجيب الشهادة من السيرفر، والتاني يقراها
 
-اتشغّل على container أوبونتو 24.04 (OpenSSL 3) على [[example.com]] الحقيقي.
+اتشغّل على container أوبونتو 24.04 (OpenSSL 3) على [[example.com]] الحقيقي. الأمر كله سطر واحد:
 
-~~~bash
-echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | openssl x509 -noout -subject -issuer -dates
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04، OpenSSL 3.0.13، كيوزر ali، على example.com الحقيقي يوم 24 ديسمبر 2026)
+ali@lab:~$ openssl version
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+ali@lab:~$ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | openssl x509 -noout -subject -issuer -dates
 subject=CN = example.com
 issuer=C = US, O = SSL Corporation, CN = Cloudflare TLS Issuing ECC CA 3
-notBefore=Sep 26 22:49:11 2026 GMT
-notAfter=Dec 25 22:56:35 2026 GMT
+notBefore=Nov 24 23:48:34 2026 GMT
+notAfter=Feb 22 23:53:08 2027 GMT
 ~~~
 
 هنفكه بترتيب التنفيذ.
@@ -928,31 +981,40 @@ s_client بعد ما يتصل بيستنى تكتب حاجة تبعتها. [[ech
 
 s_client بيطبع تفاصيل التحقق على الـ stderr (القناة رقم 2). نشوفها من غير ما نخفيها:
 
-~~~text echo | openssl s_client ... 2>&1 >/dev/null
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ 2>&1 >/dev/null = الـ stderr على الشاشة والـ stdout يترمي)
+ali@lab:~$ echo | openssl s_client -connect example.com:443 -servername example.com 2>&1 >/dev/null
 depth=3 C = US, O = SSL Corporation, CN = SSL.com TLS ECC Root CA 2022
 verify return:1
 depth=2 C = US, O = SSL Corporation, CN = SSL.com TLS Transit ECC CA R2
 verify return:1
 depth=1 C = US, O = SSL Corporation, CN = Cloudflare TLS Issuing ECC CA 3
-...
+verify return:1
+depth=0 CN = example.com
+verify return:1
+DONE
 ~~~
 
-دي سلسلة الثقة: depth 3 هو الـ root اللي جهازك بيثق فيه، وكل واحد مضى على اللي تحته لحد شهادة الموقع. و [[verify return:1]] يعني تمام. و [[/dev/null]] مكان بيرمي أي حاجة تتكتب فيه، فـ [[2>/dev/null]] بيرمي الكلام ده.
+دي سلسلة الثقة: depth 3 هو الـ root اللي جهازك بيثق فيه، وكل واحد مضى على اللي تحته لحد depth 0 شهادة الموقع نفسه. و [[verify return:1]] يعني الحلقة دي تمام، و [[DONE]] يعني الاتصال اتقفل بعد ما [[echo]] خلص. و [[/dev/null]] مكان بيرمي أي حاجة تتكتب فيه، فـ [[2>/dev/null]] بيرمي الكلام ده.
 
 واللي على الـ stdout (القناة 1) أول سطوره:
 
-~~~text echo | openssl s_client ... 2>/dev/null | head
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | head
 CONNECTED(00000003)
 ---
 Certificate chain
  0 s:CN = example.com
    i:C = US, O = SSL Corporation, CN = Cloudflare TLS Issuing ECC CA 3
-   v:NotBefore: Sep 26 22:49:11 2026 GMT; NotAfter: Dec 25 22:56:35 2026 GMT
+   a:PKEY: id-ecPublicKey, 256 (bit); sigalg: ecdsa-with-SHA256
+   v:NotBefore: Nov 24 23:48:34 2026 GMT; NotAfter: Feb 22 23:53:08 2027 GMT
  1 s:C = US, O = SSL Corporation, CN = Cloudflare TLS Issuing ECC CA 3
    i:C = US, O = SSL Corporation, CN = SSL.com TLS Transit ECC CA R2
+   a:PKEY: id-ecPublicKey, 256 (bit); sigalg: ecdsa-with-SHA384
+ali@lab:~$ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | grep -c "BEGIN CERTIFICATE"
+1
 ~~~
 
-[[s:]] subject (لمين)، و [[i:]] issuer (مين مضى). ونزولًا في الناتج فيه الشهادة نفسها بين [[-----BEGIN CERTIFICATE-----]] و [[-----END CERTIFICATE-----]].
+[[s:]] subject (لمين)، و [[i:]] issuer (مين مضى)، و [[a:]] نوع المفتاح والتوقيع، و [[v:]] الصلاحية. ونزولًا في الناتج فيه الشهادة نفسها (واحدة بس، [[grep -c]] عدّها) بين [[-----BEGIN CERTIFICATE-----]] و [[-----END CERTIFICATE-----]].
 
 ## ٥. [[| openssl x509 -noout -subject -issuer -dates]]
 
@@ -965,18 +1027,23 @@ Certificate chain
 | [[-issuer]] | مين أصدرها: هنا Cloudflare عن طريق SSL.com |
 | [[-dates]] | [[notBefore]] بتبدأ إمتى و [[notAfter]] بتخلص إمتى |
 
-الشهادة دي مدتها من 26 سبتمبر لـ 25 ديسمبر: ٩٠ يوم تقريبًا، وده شائع في الشهادات الأوتوماتيك.
+الشهادة دي مدتها من 24 نوفمبر 2026 لـ 22 فبراير 2027: ٩٠ يوم تقريبًا، وده شائع في الشهادات الأوتوماتيك. والتواريخ بتوقيت [[GMT]]، فقارنها بـ [[date -u]] مش بساعة جهازك.
 
 ---
 
 ## لو حاجة غلط
 
-~~~text echo | openssl s_client -connect nosuch.invalid:443 2>&1 | head -2
-...:BIO_lookup_ex:system lib:../crypto/bio/bio_addr.c:738:Name or service not known
-connect:errno=0
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ echo | openssl s_client -connect nosuch.invalid:443 2>&1 | head -3
+4057CCFBBC730000:error:10080002:BIO routines:BIO_lookup_ex:system lib:../crypto/bio/bio_addr.c:738:Temporary failure in name resolution
+connect:errno=11
+ali@lab:~$ echo | openssl s_client -connect nosuch.invalid:443 2>/dev/null | openssl x509 -noout -dates; echo "exit=$?"
+Could not read certificate from <stdin>
+Unable to load certificate
+exit=1
 ~~~
 
-الدومين مش موجود. ولو خبّيت ده بـ [[2>/dev/null]]، اللي بيظهر من x509 هو [[Could not read certificate from <stdin>]] و [[Unable to load certificate]]: يعني مفيش شهادة وصلت. شيل [[2>/dev/null]] عشان تعرف ليه.
+[[BIO_lookup_ex]] و [[name resolution]] = الاسم متحوّلش لـ IP، فمفيش اتصال أصلًا ([[.invalid]] امتداد محجوز عمره ما يبقى دومين حقيقي). ولو خبّيت ده بـ [[2>/dev/null]]، اللي بيظهر من x509 هو [[Could not read certificate from <stdin>]] و [[Unable to load certificate]] و exit 1: يعني مفيش شهادة وصلت، بس مش بيقولك ليه. شيل [[2>/dev/null]] عشان تعرف السبب.
 
 > على الماك [[openssl]] الموجود هو LibreSSL، والأوامر دي شغالة بيه (من الـ docs). ولو اتعرضت حاجة غريبة، [[brew install openssl]].
 
@@ -1101,64 +1168,103 @@ scanlab
           },
           teach: R`## [[nmap]] بيخبّط على البورتات من بره ويقولك مين رد
 
-اتشغّل nmap 7.94 من container لابتوب على container سيرفر بتاعي، على شبكة Docker عملتها للتجربة ([[192.168.77.10]] بدل [[203.0.113.10]]). على السيرفر: SSH على 22، وسيرفر ويب على 80، وبرنامج على 8123 سامع على [[0.0.0.0]]، و Postgres على 5432 وتطبيق على 3000 سامعين على [[127.0.0.1]] بس.
+اتشغّل nmap 7.94 من container لابتوب ([[10.0.0.10]]) على container سيرفر بتاعي، على شبكة Docker عملتها للتجربة ([[10.0.0.20]] بدل [[203.0.113.10]]). على السيرفر: SSH على 22، وسيرفر ويب على 80، وبرنامج على 8123 سامع على [[0.0.0.0]]، و Postgres على 5432 وتطبيق على 3000 سامعين على [[127.0.0.1]] بس ([[ss -tln]] على السيرفر في أول الناتج تحت بيوري ده).
 
 ---
 
 ## ١. [[sudo apt install -y nmap]]
 
-## ٢. [[nmap 192.168.77.10]]
+## ٢. [[nmap 10.0.0.20]]
 
-من غير أي flags بيجرّب أشهر ١٠٠٠ بورت:
+من غير أي flags بيجرّب أشهر ١٠٠٠ بورت. جربته مرة كيوزر عادي ومرة بـ [[sudo]]، لأن الفرق بيبان:
 
-~~~text الناتج
-Nmap scan report for b4-srv.b4-lan (192.168.77.10)
-Host is up (0.000027s latency).
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (لابتوب lab على 10.0.0.10 كيوزر ali، بيفحص سيرفر srv على 10.0.0.20 على نفس الشبكة؛ MAC السيرفر من عندنا)
+ali@lab:~$ nmap --version | head -1
+Nmap version 7.94SVN ( https://nmap.org )
+root@srv:~# ss -tln | grep -v 127.0.0.11
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+LISTEN 0      200        127.0.0.1:5432       0.0.0.0:*
+LISTEN 0      5            0.0.0.0:80         0.0.0.0:*
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*
+LISTEN 0      1            0.0.0.0:8123       0.0.0.0:*
+LISTEN 0      5          127.0.0.1:3000       0.0.0.0:*
+LISTEN 0      128             [::]:22            [::]:*
+LISTEN 0      200            [::1]:5432          [::]:*
+ali@lab:~$ nmap 10.0.0.20
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-24 04:43 UTC
+Nmap scan report for bl-srv.bl-a (10.0.0.20)
+Host is up (0.00027s latency).
+Not shown: 998 closed tcp ports (conn-refused)
+PORT   STATE SERVICE
+22/tcp open  ssh
+80/tcp open  http
+
+Nmap done: 1 IP address (1 host up) scanned in 0.07 seconds
+ali@lab:~$ sudo nmap 10.0.0.20
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-24 04:43 UTC
+Nmap scan report for bl-srv.bl-a (10.0.0.20)
+Host is up (0.000018s latency).
 Not shown: 998 closed tcp ports (reset)
 PORT   STATE SERVICE
 22/tcp open  ssh
 80/tcp open  http
-MAC Address: 46:19:83:25:8B:05 (Unknown)
+MAC Address: 02:00:00:00:00:20 (Unknown)
 
-Nmap done: 1 IP address (1 host up) scanned in 0.28 seconds
+Nmap done: 1 IP address (1 host up) scanned in 0.19 seconds
 ~~~
 
 | السطر | معناه |
 |---|---|
 | [[Host is up]] | الجهاز موجود ورد |
 | [[Not shown: 998 closed]] | ٩٩٨ بورت مقفولين ومش هيعرضهم |
-| [[(reset)]] | عرف إنهم مقفولين لأن الجهاز رد بـ RST (يعني «مفيش حد») |
+| [[(reset)]] و [[(conn-refused)]] | عرف إنهم مقفولين لأن الجهاز رد «مفيش حد». من غير sudo nmap بيفتح اتصال كامل بالطريقة العادية ([[conn-refused]])، ومع sudo بيبعت أول packet بس ويقرا الرد ([[reset]]) من غير ما يكمّل الاتصال (SYN scan، من الـ docs بتاعة nmap) |
 | [[PORT]] | رقم البورت والبروتوكول، زي [[22/tcp]] |
 | [[STATE]] | الحالة: [[open]] فيه برنامج سامع، [[closed]] مفيش، [[filtered]] firewall بيرمي الباكتات |
 | [[SERVICE]] | اسم البورت المشهور، مش البرنامج الفعلي |
-| [[MAC Address]] | بيظهر بس لو الجهاز على نفس شبكتك |
+| [[MAC Address]] | بيظهر بس لو الجهاز على نفس شبكتك ومع [[sudo]] (كيوزر عادي مظهرش) |
 
 5432 و 3000 مظهروش أصلًا، لأنهم على [[127.0.0.1]]: من بره كأنهم مش موجودين. و 8123 مظهرش لأنه مش من أشهر ١٠٠٠.
 
-## ٣. [[nmap -p 1-65535 192.168.77.10]]
+## ٣. [[nmap -p 1-65535 10.0.0.20]]
 
 [[-p]] (ports) البورتات دي، و [[1-65535]] كلهم (أعلى رقم بورت ممكن). وتختصرها [[-p-]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sudo nmap -p- 10.0.0.20
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-24 04:43 UTC
+Nmap scan report for bl-srv.bl-a (10.0.0.20)
+Host is up (0.000019s latency).
 Not shown: 65532 closed tcp ports (reset)
 PORT     STATE SERVICE
 22/tcp   open  ssh
 80/tcp   open  http
 8123/tcp open  polipo
+MAC Address: 02:00:00:00:00:20 (Unknown)
+
+Nmap done: 1 IP address (1 host up) scanned in 1.77 seconds
 ~~~
 
-8123 ظهر. و [[polipo]] مجرد اسم برنامج قديم كان بيستخدم الرقم ده، مش اللي شغال فعلًا. الوقت هنا [[3.21 seconds]] لأن الجهاز جنبي؛ على النت بيبقى دقايق.
+8123 ظهر. و [[polipo]] مجرد اسم برنامج قديم كان بيستخدم الرقم ده، مش اللي شغال فعلًا. الوقت هنا [[1.77 seconds]] لأن الجهاز جنبي؛ على النت بيبقى دقايق.
 
-## ٤. [[nmap -sV -p 22,80,443 192.168.77.10]]
+## ٤. [[nmap -sV -p 22,80,443 10.0.0.20]]
 
 [[-sV]] (service version) بيكلّم البرنامج ويحاول يعرف اسمه ونسخته. و [[-p 22,80,443]] لستة بفواصل:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sudo nmap -sV -p 22,80,443 10.0.0.20
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-24 04:43 UTC
+Nmap scan report for bl-srv.bl-a (10.0.0.20)
+Host is up (0.000047s latency).
+
 PORT    STATE  SERVICE VERSION
-22/tcp  open   ssh     OpenSSH 9.6p1 Ubuntu 3ubuntu13.19 (Ubuntu Linux; protocol 2.0)
+22/tcp  open   ssh     OpenSSH 9.6p1 Ubuntu 3ubuntu13.20 (Ubuntu Linux; protocol 2.0)
 80/tcp  open   http    SimpleHTTPServer 0.6 (Python 3.12.3)
 443/tcp closed https
+MAC Address: 02:00:00:00:00:20 (Unknown)
 Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 6.31 seconds
 ~~~
 
 عمود [[VERSION]] بيكشف النسخة بالظبط، ومنها نسخة أوبونتو. ده اللي أي حد على النت يقدر يشوفه.
@@ -1167,13 +1273,27 @@ Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
 
 ## الحالة التالتة: [[filtered]]
 
-حطيت على السيرفر قاعدة فايروول بترمي أي حاجة لـ 8123:
+حطيت على السيرفر قاعدة فايروول بترمي أي حاجة لـ 8123 ([[-j DROP]]، درس nft بيشرح الفكرة)، وفحصت ٣ بورتات، وشلت القاعدة بعدها:
 
-~~~text nmap -p 22,443,8123 192.168.77.10
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ القاعدة اتحطت على srv كـ root، واتشالت في الآخر)
+root@srv:~# iptables -A INPUT -p tcp --dport 8123 -j DROP; iptables -L INPUT -n
+Chain INPUT (policy ACCEPT)
+target     prot opt source               destination
+DROP       6    --  0.0.0.0/0            0.0.0.0/0            tcp dpt:8123
+ali@lab:~$ sudo nmap -p 22,443,8123 10.0.0.20
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-24 04:43 UTC
+Nmap scan report for bl-srv.bl-a (10.0.0.20)
+Host is up (0.000084s latency).
+
 PORT     STATE    SERVICE
 22/tcp   open     ssh
 443/tcp  closed   https
 8123/tcp filtered polipo
+MAC Address: 02:00:00:00:00:20 (Unknown)
+
+Nmap done: 1 IP address (1 host up) scanned in 1.36 seconds
+root@srv:~# iptables -D INPUT -p tcp --dport 8123 -j DROP; iptables -L INPUT -n | tail -n +3 | wc -l
+0
 ~~~
 
 | الحالة | الجهاز عمل إيه | معناها |
@@ -1295,11 +1415,15 @@ reading from file cap.pcap, link-type EN10MB (Ethernet), snapshot length 262144
           },
           teach: R`## [[tcpdump]] بيطبع سطر لكل packet بتعدّي على الكارت
 
-اتشغّل على container سيرفر أوبونتو 24.04 ([[192.168.77.10]]) عليه سيرفر ويب على 80، والطلبات جاية من container لابتوب ([[192.168.77.5]]). جوه الـ container كنت root؛ على جهاز عادي محتاج [[sudo]]، ومن غيره:
+اتشغّل tcpdump 4.99 على container سيرفر أوبونتو 24.04 اسمه [[srv]] ([[10.0.0.20]]) عليه سيرفر ويب على 80، والطلبات جاية من container لابتوب [[lab]] ([[10.0.0.10]]). على السيرفر انا [[ali]] بـ [[sudo]]. tcpdump محتاج صلاحيات root، ومن غيرها:
 
-~~~text tcpdump -i any -c 1 كيوزر عادي
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (tcpdump شغال على srv وفي نفس الوقت lab بيبعت طلبات؛ «srv screen» = اللي ظهر على شاشة srv)
+ali@srv:~$ tcpdump --version | head -1
+tcpdump version 4.99.4
+ali@srv:~$ tcpdump -i any -c 1; echo "exit=$?"
 tcpdump: any: You don't have permission to perform this capture on that device
 (socket: Operation not permitted)
+exit=1
 ~~~
 
 ---
@@ -1313,30 +1437,45 @@ tcpdump: any: You don't have permission to perform this capture on that device
 | [[port 80]] | فلتر: اللي رايح أو جاي من بورت 80 بس |
 | [[-c 20]] | count: وقف بعد ٢٠ packet |
 
-شغّلته، ومن اللابتوب عملت [[curl http://192.168.77.10/]]:
+شغّلته على [[srv]]، ومن [[lab]] عملت [[curl]] مرة واحدة. ولأن الطلب طلع أقل من ٢٠ packet، tcpdump كان هيفضل مستني، فقفلته بعد ٦ ثواني بـ [[timeout -s INT 6]] (نفس Ctrl+C بالظبط):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+########## 1 (srv listens, lab runs curl at the same time; timeout -s INT 6 = Ctrl+C after 6 s)
+ali@srv:~$ sudo timeout -s INT 6 tcpdump -i any -n port 80 -c 20
+ali@lab:~$ curl -s -o /dev/null -w "%{http_code}\n" http://10.0.0.20/
+200
+--- srv screen:
+tcpdump: data link type LINUX_SLL2
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
 listening on any, link-type LINUX_SLL2 (Linux cooked v2), snapshot length 262144 bytes
-08:35:10.656177 eth0  In  IP 192.168.77.5.58348 > 192.168.77.10.80: Flags [S], seq 2282332167, win 64240, ... length 0
-08:35:10.656209 eth0  Out IP 192.168.77.10.80 > 192.168.77.5.58348: Flags [S.], seq 2688387309, ack 2282332168, ... length 0
-08:35:10.656251 eth0  In  IP 192.168.77.5.58348 > 192.168.77.10.80: Flags [.], ack 1, ... length 0
-08:35:10.656458 eth0  In  IP 192.168.77.5.58348 > 192.168.77.10.80: Flags [P.], seq 1:77, ack 1, ... length 76: HTTP: GET / HTTP/1.1
-08:35:10.656474 eth0  Out IP 192.168.77.10.80 > 192.168.77.5.58348: Flags [.], ack 77, ... length 0
-08:35:10.657690 eth0  Out IP 192.168.77.10.80 > 192.168.77.5.58348: Flags [P.], seq 1:186, ack 77, ... length 185: HTTP: HTTP/1.0 200 OK
-...
-08:35:10.657934 eth0  Out IP 192.168.77.10.80 > 192.168.77.5.58348: Flags [F.], seq 202, ack 77, ... length 0
-08:35:10.657985 eth0  In  IP 192.168.77.5.58348 > 192.168.77.10.80: Flags [F.], seq 77, ack 203, ... length 0
-08:35:10.657999 eth0  Out IP 192.168.77.10.80 > 192.168.77.5.58348: Flags [.], ack 78, ... length 0
+04:44:01.316050 eth0  In  IP 10.0.0.10.55924 > 10.0.0.20.80: Flags [S], seq 3507720456, win 64240, options [mss 1460,sackOK,TS val 1722151646 ecr 0,nop,wscale 10], length 0
+04:44:01.316071 eth0  Out IP 10.0.0.20.80 > 10.0.0.10.55924: Flags [S.], seq 2029844540, ack 3507720457, win 65160, options [mss 1460,sackOK,TS val 2127800466 ecr 1722151646,nop,wscale 10], length 0
+04:44:01.316092 eth0  In  IP 10.0.0.10.55924 > 10.0.0.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 1722151646 ecr 2127800466], length 0
+04:44:01.316203 eth0  In  IP 10.0.0.10.55924 > 10.0.0.20.80: Flags [P.], seq 1:73, ack 1, win 63, options [nop,nop,TS val 1722151647 ecr 2127800466], length 72: HTTP: GET / HTTP/1.1
+04:44:01.316209 eth0  Out IP 10.0.0.20.80 > 10.0.0.10.55924: Flags [.], ack 73, win 64, options [nop,nop,TS val 2127800467 ecr 1722151647], length 0
+04:44:01.316821 eth0  Out IP 10.0.0.20.80 > 10.0.0.10.55924: Flags [P.], seq 1:186, ack 73, win 64, options [nop,nop,TS val 2127800467 ecr 1722151647], length 185: HTTP: HTTP/1.0 200 OK
+04:44:01.316857 eth0  In  IP 10.0.0.10.55924 > 10.0.0.20.80: Flags [.], ack 186, win 63, options [nop,nop,TS val 1722151647 ecr 2127800467], length 0
+04:44:01.316883 eth0  Out IP 10.0.0.20.80 > 10.0.0.10.55924: Flags [P.], seq 186:202, ack 73, win 64, options [nop,nop,TS val 2127800467 ecr 1722151647], length 16: HTTP
+04:44:01.316909 eth0  In  IP 10.0.0.10.55924 > 10.0.0.20.80: Flags [.], ack 202, win 63, options [nop,nop,TS val 1722151647 ecr 2127800467], length 0
+04:44:01.316938 eth0  Out IP 10.0.0.20.80 > 10.0.0.10.55924: Flags [F.], seq 202, ack 73, win 64, options [nop,nop,TS val 2127800467 ecr 1722151647], length 0
+04:44:01.316962 eth0  In  IP 10.0.0.10.55924 > 10.0.0.20.80: Flags [F.], seq 73, ack 203, win 63, options [nop,nop,TS val 1722151647 ecr 2127800467], length 0
+04:44:01.316970 eth0  Out IP 10.0.0.20.80 > 10.0.0.10.55924: Flags [.], ack 74, win 64, options [nop,nop,TS val 2127800467 ecr 1722151647], length 0
+
+12 packets captured
+12 packets received by filter
+0 packets dropped by kernel
 ~~~
 
 ### نقرا سطر واحد
 
+السطر الأول، من غير الحتة الطويلة اللي في النص ([[seq]] و [[win]] و [[options]] تفاصيل TCP داخلية، متشغلش بالك بيها دلوقتي):
+
 ~~~text
-08:35:10.656177  eth0  In  IP  192.168.77.5.58348  >  192.168.77.10.80  Flags [S]  length 0
-الوقت            الكارت  داخل      من (IP.بورت)         لـ (IP.بورت)        نوعها       حجم البيانات
+04:44:01.316050  eth0  In  IP  10.0.0.10.55924  >  10.0.0.20.80  Flags [S]  length 0
+الوقت            الكارت  داخل      من (IP.بورت)       لـ (IP.بورت)      نوعها       حجم البيانات
 ~~~
 
-البورت [[58348]] عند اللابتوب رقم عشوائي بيختاره النظام لكل اتصال، و [[80]] عند السيرفر.
+البورت [[55924]] عند اللابتوب رقم عشوائي بيختاره النظام لكل اتصال، و [[80]] عند السيرفر. و [[In]] داخل للسيرفر و [[Out]] خارج منه.
 
 ### الـ Flags
 
@@ -1348,43 +1487,71 @@ listening on any, link-type LINUX_SLL2 (Linux cooked v2), snapshot length 262144
 | [[Flags [P.] ]] | PUSH: فيه بيانات | الطلب [[GET /]] والرد [[200 OK]] |
 | [[Flags [F.] ]] | FIN: خلصت، هقفل | آخر ٣ سطور |
 
-أول ٣ سطور (S، و S.، و .) اسمهم الـ three-way handshake، وأي اتصال TCP بيبدأ بيهم. و [[length]] بعدها حجم البيانات نفسها: صفر في الـ handshake، و ٧٦ بايت للطلب. والطلب كله طلع ١٢ packet، فـ [[-c 20]] موصلش، ووقفته انا.
+أول ٣ سطور (S، و S.، و .) اسمهم الـ three-way handshake، وأي اتصال TCP بيبدأ بيهم. و [[length]] في آخر السطر حجم البيانات نفسها: صفر في الـ handshake، و ٧٢ بايت للطلب، و ١٨٥ لأول حتة من الرد. والطلب كله طلع ١٢ packet، فـ [[-c 20]] موصلش، و Ctrl+C (هنا timeout) هو اللي وقفه وطبع الملخص.
 
 ---
 
-## ٢. [[sudo tcpdump -i any -n host 192.168.77.5]]
+## ٢. [[sudo tcpdump -i any -n host 10.0.0.10]]
 
-[[host]] فلتر بالعنوان: اللي منه أو ليه. عملت [[ping]] مرتين من اللابتوب، وزوّدت [[-c 4]]:
+[[host]] فلتر بالعنوان: اللي منه أو ليه. زوّدت [[-c 4]] وعملت [[ping]] مرتين من اللابتوب:
 
-~~~text الناتج
-08:35:23.627579 eth0  In  IP 192.168.77.5 > 192.168.77.10: ICMP echo request, id 4, seq 1, length 64
-08:35:23.627616 eth0  Out IP 192.168.77.10 > 192.168.77.5: ICMP echo reply, id 4, seq 1, length 64
-08:35:24.630303 eth0  In  IP 192.168.77.5 > 192.168.77.10: ICMP echo request, id 4, seq 2, length 64
-08:35:24.630329 eth0  Out IP 192.168.77.10 > 192.168.77.5: ICMP echo reply, id 4, seq 2, length 64
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+########## 2
+ali@srv:~$ sudo tcpdump -i any -n host 10.0.0.10 -c 4
+ali@lab:~$ ping -c 2 10.0.0.20 | tail -2
+2 packets transmitted, 2 received, 0% packet loss, time 1015ms
+rtt min/avg/max/mdev = 0.070/0.127/0.184/0.057 ms
+--- srv screen:
+tcpdump: data link type LINUX_SLL2
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on any, link-type LINUX_SLL2 (Linux cooked v2), snapshot length 262144 bytes
+04:44:06.500249 eth0  In  ARP, Request who-has 10.0.0.20 tell 10.0.0.10, length 28
+04:44:06.500256 eth0  Out ARP, Reply 10.0.0.20 is-at 02:00:00:00:00:20, length 28
+04:44:08.364976 eth0  In  IP 10.0.0.10 > 10.0.0.20: ICMP echo request, id 20892, seq 1, length 64
+04:44:08.365028 eth0  Out IP 10.0.0.20 > 10.0.0.10: ICMP echo reply, id 20892, seq 1, length 64
 4 packets captured
-17 packets received by filter
+4 packets received by filter
 0 packets dropped by kernel
 ~~~
 
-الـ ping مش TCP، فمفيش بورتات: [[echo request]] رايح و [[echo reply]] راجع. وفي الآخر الملخص: اتمسك ٤ زي ما طلبت، و [[dropped by kernel 0]] يعني مفيش حاجة فاتته.
+مفاجأة: أول ٢ مش ping خالص. [[ARP]] سؤال «مين عنده 10.0.0.20؟» والسيرفر رد بالـ MAC بتاعه (درس «nmap -sn و arp-scan» بيشرحه)، وده كمان من الـ host ده فالفلتر عدّاه. فالـ ٤ خلصوا عند أول ping، والتاني ([[seq 2]]) راح ورجع والـ ping قال [[2 received]] بس tcpdump كان وقف. الدرس: [[host]] بيمسك **أي** حاجة من العنوان، مش البروتوكول اللي في دماغك؛ لو عايز الـ ping بس: [[host 10.0.0.10 and icmp]].
+
+والـ ping مش TCP، فمفيش بورتات: [[echo request]] رايح و [[echo reply]] راجع. وفي الآخر الملخص: اتمسك ٤ زي ما طلبت، و [[dropped by kernel 0]] يعني مفيش حاجة فاتته.
 
 ## ٣. [[sudo tcpdump -i any -n port 443 -w capture.pcap]]
 
-[[-w]] (write) اكتب في ملف بدل الشاشة. جربته على بورت 80 ووقفته:
+[[-w]] (write) اكتب في ملف بدل الشاشة. جربته على بورت 80 ووقفته بعد ٦ ثواني:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+########## 3
+ali@srv:~$ sudo timeout -s INT 6 tcpdump -i any -n port 80 -w capture.pcap
+ali@lab:~$ curl -s -o /dev/null -w "%{http_code}\n" http://10.0.0.20/
+200
+--- srv screen:
+tcpdump: data link type LINUX_SLL2
 tcpdump: listening on any, link-type LINUX_SLL2 (Linux cooked v2), snapshot length 262144 bytes
 13 packets captured
 13 packets received by filter
 0 packets dropped by kernel
+ali@srv:~$ ls -l capture.pcap
+-rw-r--r-- 1 tcpdump tcpdump 1457 Dec 24 04:44 capture.pcap
+ali@srv:~$ tcpdump -r capture.pcap -n | head -3
+reading from file capture.pcap, link-type LINUX_SLL2 (Linux cooked v2), snapshot length 262144
+Warning: interface names might be incorrect
+04:44:12.483923 eth0  In  IP 10.0.0.10.55556 > 10.0.0.20.80: Flags [S], seq 1125523287, win 64240, options [mss 1460,sackOK,TS val 1605885773 ecr 0,nop,wscale 10], length 0
+04:44:12.483947 eth0  Out IP 10.0.0.20.80 > 10.0.0.10.55556: Flags [S.], seq 2009292518, ack 1125523288, win 65160, options [mss 1460,sackOK,TS val 2321677288 ecr 1605885773,nop,wscale 10], length 0
+04:44:12.483971 eth0  In  IP 10.0.0.10.55556 > 10.0.0.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 1605885773 ecr 2321677288], length 0
 ~~~
 
-مفيش سطور packets على الشاشة، راحوا الملف ([[capture.pcap]]، 1461 بايت). و [[tcpdump -r capture.pcap -n]] بيقراه تاني، أو تفتحه في Wireshark. ومع 443 هتشوف نفس الـ handshake، بس البيانات متشفرة.
+- مفيش سطور packets على الشاشة، راحوا الملف ([[capture.pcap]]، 1457 بايت).
+- الملف صاحبه يوزر اسمه [[tcpdump]] مش root: tcpdump بيتنازل عن صلاحيات root بعد ما يفتح الكارت، عشان لو فيه ثغرة في قراءة الـ packets متبقاش بصلاحيات root (من الـ man page، الـ flag [[-Z]] بيحدد اليوزر ده).
+- [[tcpdump -r capture.pcap -n]] بيقراه تاني، ومن غير sudo (قراية ملف مش محتاجة صلاحيات)، أو تفتحه في Wireshark. و [[Warning: interface names]] معناه إن أسامي الكروت في الملف ممكن متطابقش الجهاز اللي بتقرا عليه.
+- ومع 443 هتشوف نفس الـ handshake، بس البيانات متشفرة.
 
 | الفلتر | معناه |
 |---|---|
 | [[port 80]] | أي packet رايحة أو جاية من بورت 80 |
-| [[host IP]] | أي packet من العنوان ده أو ليه |
+| [[host IP]] | أي packet من العنوان ده أو ليه (حتى ARP) |
 | [[host IP and port 80]] | الشرطين مع بعض: العنوان ده وعلى بورت 80 بس |
 | [[udp port 53]] | أسئلة وردود الـ DNS، لأنها UDP على بورت 53 |
 
@@ -1552,7 +1719,7 @@ $ grep -v Refreshing hogs.txt | sort -t$'\t' -k3 -rn | head -1
           },
           teach: R`## [[nethogs]] بيربط كل اتصال بالبرنامج اللي فاتحه، ويعرض كل برنامج بيستهلك كام
 
-اتشغّل nethogs 0.8.7 على container أوبونتو 24.04 وانا بحمّل ملف ١٠ ميجا بـ curl في نفس الوقت.
+اتشغّل nethogs 0.8.7 على container أوبونتو 24.04 اسمه [[lab]] ([[10.0.0.10]]، كيوزر [[ali]] بـ [[sudo]])، وانا بحمّل ملف ١٠ ميجا بـ curl من سيرفر جنبي في نفس الوقت. و [[--limit-rate 1M]] بيبطّأ curl عشان التحميل ياخد كام ثانية وتلحق تشوفه.
 
 ---
 
@@ -1562,7 +1729,7 @@ $ grep -v Refreshing hogs.txt | sort -t$'\t' -k3 -rn | head -1
 
 ## ٢. [[sudo nethogs]]
 
-بيفتح شاشة لايف (زي htop) بتتحدّث كل ثانية، فيها سطر لكل برنامج والأعمدة دي (من الـ docs، لأن الشاشة التفاعلية متتنسخش من جوه Docker):
+بيفتح شاشة لايف (زي htop) بتتحدّث كل ثانية، فيها سطر لكل برنامج والأعمدة دي (من الـ docs، لأن الشاشة التفاعلية متتنسخش كنص):
 
 | العمود | معناه |
 |---|---|
@@ -1573,41 +1740,81 @@ $ grep -v Refreshing hogs.txt | sort -t$'\t' -k3 -rn | head -1
 | [[SENT]] | بيبعت كام كيلوبايت في الثانية |
 | [[RECEIVED]] | بيستقبل كام كيلوبايت في الثانية |
 
-والبرامج مترتبة بالأعلى استهلاكًا فوق، وفي الآخر سطر [[TOTAL]]. والأرقام الحقيقية تحت من الشكل النصي. وجوه الشاشة: [[m]] يبدّل بين KB/sec والإجمالي من ساعة ما فتحته، و [[q]] يخرج.
-
-### الشكل النصي: [[-t]]
-
-[[-t]] (trace) بيطبع سطور بدل الشاشة، ومفيد لو عايز تحفظه أو تشغّله في سكربت:
-
-~~~text sudo nethogs -t -d 2 eth0
-Adding local address: 192.168.77.5
-Ethernet link detected
-
-Refreshing:
-curl/4875/0	0.322852	2.0209
-unknown TCP/0/0	0	0
-
-Refreshing:
-curl/4875/0	28.1912	1091.71
-unknown TCP/0/0	0	0
-
-Refreshing:
-curl/4875/0	54.9092	2174.21
-unknown TCP/0/0	0	0
-~~~
-
-[[-d 2]] (delay) حدّث كل ثانيتين، و [[eth0]] الكارت. وكل سطر: [[البرنامج/PID/UID]] وبعده المبعوت والمستقبَل بالـ KB/sec. فـ curl كان بيستقبل حوالي ٢ ميجا في الثانية، والـ UID [[0]] يعني root.
-
-و [[unknown TCP]] اتصالات nethogs مقدرش يربطها ببرنامج.
+والبرامج مترتبة بالأعلى استهلاكًا فوق، وفي الآخر سطر [[TOTAL]]. وجوه الشاشة: [[m]] يبدّل بين KB/sec والإجمالي من ساعة ما فتحته، و [[q]] يخرج.
 
 ### من غير sudo
 
-~~~text nethogs -t كيوزر عادي
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container lab على 10.0.0.10 كيوزر ali، والملف بيتحمّل من سيرفر 10.0.0.20 جنبه)
+ali@lab:~$ nethogs -V
+ version 0.8.7-2build2
+ali@lab:~$ nethogs -t eth0; echo "exit=$?"
 Error opening handler for device eth0
 To run nethogs without being root, you need to enable capabilities on the program (cap_net_admin, cap_new_raw). See the documentation for details.
+Error opening pcap handlers for all devices.
+Adding local address: 10.0.0.10
+
+exit=1
 ~~~
 
 محتاج صلاحيات root عشان يقرا الـ packets بتاعة كل البرامج.
+
+### الشكل النصي: [[-t]]
+
+[[-t]] (trace) بيطبع سطور بدل الشاشة، ومفيد لو عايز تحفظه أو تشغّله في سكربت. و [[-d 2]] (delay) حدّث كل ثانيتين، و [[eth0]] الكارت. وقفلته بعد ٧ ثواني بـ [[timeout -s INT 7]] (زي [[q]]):
+
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ curl شغال كيوزر ali)
+ali@lab:~$ curl -s --limit-rate 1M -o /dev/null http://10.0.0.20/10mb.bin &
+ali@lab:~$ sudo timeout -s INT 7 nethogs -t -d 2 eth0
+Adding local address: 10.0.0.10
+Ethernet link detected
+
+Refreshing:
+unknown TCP/0/0	0	0
+
+Refreshing:
+10.0.0.10:52320-10.0.0.20:80/0/0	0.285937	483.837
+unknown TCP/0/0	0	0
+
+Refreshing:
+10.0.0.10:52320-10.0.0.20:80/0/0	0.481641	758.594
+unknown TCP/0/0	0	0
+
+Refreshing:
+10.0.0.10:52320-10.0.0.20:80/0/0	0.481641	709.437
+unknown TCP/0/0	0	0
+ali@lab:~$ wait; echo "curl done"
+curl done
+~~~
+
+كل سطر: [[البرنامج/PID/UID]] وبعده المبعوت والمستقبَل بالـ KB/sec. بس هنا مكان اسم البرنامج طلع **الاتصال نفسه** ([[10.0.0.10:52320-10.0.0.20:80]]) و PID صفر: nethogs شاف الترافيك بس معرفش مين صاحبه. السبب إن curl شغال كـ ali و nethogs كـ root، وعشان يربط الاتصال ببرنامج لازم يقرا ملفات [[/proc/PID/fd]] بتاعة البرنامج ده، وده بالنسبة ليوزر تاني محتاج صلاحية اسمها [[CAP_SYS_PTRACE]] (من الـ man page بتاعة proc). Docker بيشيلها من root جوه الـ container. نفس الكلام بـ curl شغال كـ root:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ المرة دي curl كـ root)
+ali@lab:~$ sudo curl -s --limit-rate 1M -o /dev/null http://10.0.0.20/10mb.bin &
+ali@lab:~$ sudo timeout -s INT 5 nethogs -t -d 2 eth0
+Adding local address: 10.0.0.10
+Ethernet link detected
+
+Refreshing:
+unknown TCP/0/0	0	0
+
+Refreshing:
+curl/1142/0	2.11758	2007.43
+unknown TCP/0/0	0	0
+
+Refreshing:
+curl/1142/0	2.11758	2007.43
+unknown TCP/0/0	0	0
+ali@lab:~$ wait; echo "curl done"
+curl done
+ali@lab:~$ grep CapEff /proc/self/status; sudo grep CapEff /proc/self/status
+CapEff:	0000000000000000
+CapEff:	00000000a80435fb
+~~~
+
+- دلوقتي الاسم ظهر: [[curl/1142/0]] = برنامج curl، رقمه 1142، والـ UID [[0]] يعني root.
+- [[CapEff]] الصلاحيات الفعلية: صفر لـ ali، وقيمة تانية لـ root. والـ bit بتاع [[CAP_SYS_PTRACE]] (رقم 19) مش فيها، وده اللي منع الحالة الأولانية. على جهاز عادي root عنده كل الصلاحيات، فهتشوف أسامي كل البرامج.
+- الأرقام تقريبية: [[2007]] KB/sec مع إن curl محدود بـ [[1M]]. خدها مؤشر «مين الأكتر»، مش عدّاد بالظبط.
+- و [[unknown TCP]] اتصالات nethogs مقدرش يربطها ببرنامج (هنا صفر).
 
 | المفتاح أو الفلاج | معناه |
 |---|---|
@@ -1621,7 +1828,7 @@ To run nethogs without being root, you need to enable capabilities on the progra
 
 ## الخلاصة
 
-[[sudo nethogs]] وبص على أول سطر: ده اللي واكل النت. بيوريك البرامج، مش المواقع اللي بتكلّمها.`,
+[[sudo nethogs]] وبص على أول سطر: ده اللي واكل النت. بيوريك البرامج، مش المواقع اللي بتكلّمها. ولو شفت عنوان بدل اسم برنامج، يبقى nethogs معندوش صلاحية يشوف البرنامج ده.`,
           lines: [
             R`[[nethogs]] مش متسطب افتراضيًا. [[-y]] بيوافق على التسطيب من غير ما يسأل.`,
             R`بيفتح شاشة بتتحدث لوحدها فيها كل برنامج وبيبعت ويستقبل كام كيلوبايت في الثانية، والأعلى فوق. الفرق عن أدوات زي [[iftop]] إنه بيجمّع الترافيك على البرنامج نفسه، فتعرف مين اللي خانق النت. محتاج [[sudo]] عشان يشوف اتصالات كل البرامج مش بتاعتك بس، و [[q]] بيخرج.`

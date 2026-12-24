@@ -2115,9 +2115,9 @@
   "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|dig": {
-  "hash": "29f4b7158c0c",
-  "date": "2026-12-23",
-  "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
+  "hash": "45a3cb776e51",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
  },
  "bash|disk-alert.sh": {
   "hash": "d75c273dd444",
@@ -2380,9 +2380,9 @@
   "on": "ubuntu:24.04 Docker lab (bash-lab / bash-lab-net), one-pass reruns of mistake claims"
  },
  "bash|nethogs": {
-  "hash": "08c61448a3b3",
-  "date": "2026-12-23",
-  "on": "Docker lab bl-a, nethogs in tmux + trace mode, and a SYS_PTRACE container"
+  "hash": "98f0e8492dce",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
  },
  "bash|new-project.sh": {
   "hash": "8a90ed22dc9e",
@@ -2400,9 +2400,9 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|nmap": {
-  "hash": "61b36729e126",
-  "date": "2026-12-23",
-  "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
+  "hash": "cb4c9830b820",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
  },
  "bash|nmap -sn و arp-scan": {
   "hash": "d82dd68cb181",
@@ -2430,9 +2430,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
  },
  "bash|openssl s_client": {
-  "hash": "6bda99c0876f",
-  "date": "2026-12-23",
-  "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
+  "hash": "920a704bd2ff",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
  },
  "bash|organize.sh": {
   "hash": "596a6b01190b",
@@ -2605,9 +2605,9 @@
   "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
  },
  "bash|ssh -L": {
-  "hash": "a86517b5b9c0",
-  "date": "2026-12-23",
-  "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
+  "hash": "35af90b9e550",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
  },
  "bash|starship": {
   "hash": "4f3d1e6a6d73",
@@ -2635,9 +2635,9 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|tcpdump": {
-  "hash": "baeaea7dcf46",
-  "date": "2026-12-23",
-  "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
+  "hash": "12ab54366e49",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
  },
  "bash|timeout و retry": {
   "hash": "4036b0d83a7d",
