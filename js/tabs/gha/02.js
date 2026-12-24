@@ -1826,6 +1826,441 @@ updates:
     directory: "/"
     schedule:
       interval: weekly`
+        },
+        {
+          cmd: "فحص بيقع مرة وينجح مرة",
+          title: "الـ CI أحمر والـ push مالوش ذنب: ضيّق لحد الافتراض الغلط اللي جوه الفحص",
+          pre: ["git/gh run", { to: "quality/اختبار flaky بملف مشترك", why: R`لو السبب إن اختبارين بيكتبوا في نفس الملف. الدرس ده عن السبب التاني: فحص بيقيس سرعة الجهاز` }],
+          learn: R`تعرف الفشل ده من الكود ولا من الفحص، وتعيده عندك بدل ما تستناه، وتختار مقياس بيطلع نفس الإجابة على runner بطيء وعلى جهازك.`,
+          out: R`نفس الفحص بـ [[sleep 3]] وقع ٦ من ١٠، وبعد ما بقى بيستنى شرط: ٠ من ١٠. وجدول بيوري مقياس «الشغل» بينقلب من ×0.12 لـ ×1.77 حسب الجهاز، ومقياس تاني ثابت في الـ ٣٦ تجربة.`,
+          desc: R`الـ workflow وقع: ١٧٣ فحص نجحوا وواحد لأ، والـ push كان سطر في الـ README. عملت re-run ونجح. ده اسمه فحص **flaky**: بيقع وينجح على نفس الكود.
+
+إنه نجح في الإعادة مش معناه إن المشكلة راحت. معناه إن الفحص فيه افتراض مش دايمًا صح، وغالبًا واحد من اتنين: «الحاجة دي بتخلص في ٣ ثواني»، أو «الرقم ده دايمًا أصغر من ده». هنمسك الاتنين في المعمل.`,
+          example: R`gh run view 7002 --log-failed | tail -20
+git show --stat --oneline HEAD
+git log --format='%ad %s' --date=short -- tests/ready.sh
+docker run --rm --cpus=1 -v "$PWD:/app:ro" -w /app node:24-alpine sh -c 'cp * /tmp; cd /tmp; sh noisy.sh check-sleep.sh 10'
+gh run rerun 7002 --failed`,
+          try: R`اعمل الملفات الأربعة اللي في الشرح ([[server.js]] و [[check-sleep.sh]] و [[check-wait.sh]] و [[noisy.sh]]) في فولدر، وشغّل أمر [[docker run]] مرة على كل فحص. قبل ما تبص على الناتج: مع كام جار هيبدأ [[check-sleep.sh]] يقع؟`,
+          deep: {
+            why: R`الفحص اللي بيقع من غير سبب بيعلّم الفريق حاجة واحدة: «الأحمر عادي، دوس re-run». وبعد أسبوعين يجي فشل حقيقي ويتعمله re-run برضه. فالضرر مش الخمس دقايق، الضرر إن الـ CI بطّل يقول حاجة.`,
+            how: R`الـ runner جهاز افتراضي على سيرفر مشترك. عدد الـ cores والسرعة والجيران بيتغيروا من تشغيل للتاني، ونسخة الأداة ممكن تتغير لو مش مثبّتها. أي فحص بيقارن **وقت**، أو **كمية شغل في وقت ثابت**، بيقيس الجهاز مع الكود.
+
+الترتيب اللي بيوصّلك:
+١. اللوج: أنهي سطر بالظبط وقع؟ الأمر نفسه، ولا المقارنة اللي بعده؟
+٢. الـ push: غيّر حاجة ليها علاقة بالفحص ده؟
+٣. التاريخ: الفحص ده كان بينجح على نفس الكود قبل كده؟
+٤. كرّره عندك في ظروف أوحش من جهازك، لحد ما يقع قدامك.
+٥. اكتب الافتراض اللي الفحص مبني عليه في جملة، ودوّر على ظرف يكسره.`,
+            when: R`أول مرة فحص يقع والـ diff مالوش علاقة. وقبل ما تكتب أي فحص فيه [[sleep]] أو مقارنة وقت أو سرعة: اسأل «ده هيفضل صح على جهاز نص السرعة؟».`,
+            mistakes: R`تعمل re-run لحد ما يخضر وتقفل الصفحة. تكبّر [[sleep 3]] لـ [[sleep 30]]: كل تشغيل بقى أبطأ ٢٧ ثانية، ولسه ممكن يقع. تمسح الفحص. تحط [[continue-on-error: true]] فالفشل الحقيقي يستخبى كمان. تجرّبه مرة على جهازك (١٦ core فاضيين) وتقول «شغال عندي». وتصلّح المقياس بمقياس تاني من غير ما تجرّبه على عدد cores مختلف: ده حصل في المعمل تحت.`
+          },
+          teach: R`## العَرَض
+
+~~~text آخر اللوج (الأسامي مخترعة)
+✓ 173 checks passed
+✗ ready.sh
+wget: can't connect to remote host (127.0.0.1): Connection refused
+~~~
+
+والـ push اللي شغّل الـ workflow:
+
+~~~bash
+git show --stat --oneline HEAD
+git log --format='%ad %s' --date=short -- tests/ready.sh
+~~~
+
+~~~text الناتج
+e36a247 docs: opening hours
+ README.md | 1 +
+ 1 file changed, 1 insertion(+)
+2026-08-03 ci: ready check
+~~~
+
+- [[git show --stat]]: الـ commit لمس [[README.md]] بس.
+- [[git log -- tests/ready.sh]]: الفحص نفسه آخر مرة اتعدّل من شهور، ومن ساعتها وهو بينجح.
+
+كده عندك معلومتين: الكود متغيرش والفحص متغيرش، والنتيجة اتغيرت. يبقى اللي اتغير هو **الجهاز اللي شغّلهم**.
+
+أمرين [[gh]] في المثال ([[run view --log-failed]] و [[run rerun --failed]]) متشرحين بناتجهم في درس «gh run» في كورس Git. الـ rerun هنا **سؤال** مش حل: لو نجح من غير ولا تعديل، اتأكدت إن الفحص هو المشكلة.
+
+---
+
+## الافتراض الأول: «السيرفر بيقوم في ٣ ثواني»
+
+السيرفر بيجهّز جدول قبل ما يسمع على البورت، حوالي ثانية من وقت المعالج:
+
+~~~js server.js
+const crypto = require("node:crypto");
+const http = require("node:http");
+
+// start-up work: builds a price table, about one second of CPU
+for (let i = 0; i < 20; i++) crypto.pbkdf2Sync("table", String(i), 100_000, 64, "sha512");
+
+http.createServer((req, res) => res.end("ok\n")).listen(3000, () => console.log("listening"));
+~~~
+
+~~~bash check-sleep.sh
+node server.js > server.log & pid=$!
+sleep 3
+wget -q -O- http://127.0.0.1:3000/health; code=$?
+kill $pid
+exit $code
+~~~
+
+[[pid=$!]] رقم البروسس اللي اشتغلت في الخلفية، و [[code=$?]] رقم خروج [[wget]] قبل ما [[kill]] يغيّره. على جهازك هينجح كل مرة، لأن ٣ ثواني كتير على ثانية شغل.
+
+### خلّيه يقع قدامك
+
+مش هتستنى الـ runner يبقى زحمة. اعمل الزحمة بإيدك: core واحد بس ([[--cpus=1]])، وعليه من ٠ لـ ٤ بروسسات شغالين على الفاضي:
+
+~~~bash noisy.sh
+# noisy.sh <check> <runs>: run the check with 0 to 4 busy neighbours on the same CPU
+fails=0
+for i in $(seq 1 "$2"); do
+  n=$((i % 5)); pids=""
+  for k in $(seq 1 $n); do yes > /dev/null & pids="$pids $!"; done
+  s=$(date +%s)
+  if sh "$1" > out.txt 2>&1; then r=ok; else r=FAIL; fails=$((fails + 1)); fi
+  echo "neighbours=$n $r $(($(date +%s) - s))s $(tail -n 1 out.txt)"
+  [ -n "$pids" ] && kill $pids
+  wait 2>/dev/null
+done
+echo "$1: $fails failed out of $2"
+~~~
+
+- [[yes > /dev/null &]]: أمر بيكتب حرف [[y]] للأبد. بياكل core كامل، فهو «الجار».
+- [[n=$((i % 5))]]: عدد الجيران بيلف ١ و ٢ و ٣ و ٤ و ٠، فكل تشغيل ظروفه مختلفة، ونفس الترتيب كل مرة.
+
+~~~text الناتج (docker run --cpus=1، check-sleep.sh)
+neighbours=1 ok 3s ok
+neighbours=2 FAIL 3s wget: can't connect to remote host (127.0.0.1): Connection refused
+neighbours=3 FAIL 3s wget: can't connect to remote host (127.0.0.1): Connection refused
+neighbours=4 FAIL 3s wget: can't connect to remote host (127.0.0.1): Connection refused
+neighbours=0 ok 3s ok
+neighbours=1 ok 3s ok
+neighbours=2 FAIL 3s wget: can't connect to remote host (127.0.0.1): Connection refused
+neighbours=3 FAIL 3s wget: can't connect to remote host (127.0.0.1): Connection refused
+neighbours=4 FAIL 3s wget: can't connect to remote host (127.0.0.1): Connection refused
+neighbours=0 ok 3s ok
+check-sleep.sh: 6 failed out of 10
+~~~
+
+نفس رسالة الـ CI بالحرف، ومن غير ما سطر كود يتغير. وبقى عندك تجربة تقيس بيها أي تصليح.
+
+### الحل: استنى الشرط، مش الوقت
+
+~~~bash check-wait.sh
+node server.js > server.log & pid=$!
+code=1
+for i in $(seq 1 120); do
+  if wget -q -O- http://127.0.0.1:3000/health 2>/dev/null; then code=0; break; fi
+  kill -0 $pid 2>/dev/null || { echo "server died"; cat server.log; break; }
+  sleep 0.5
+done
+[ $code = 0 ] && echo "ready after $i tries" || echo "not ready"
+kill $pid 2>/dev/null
+exit $code
+~~~
+
+| الحتة | بتعمل إيه | من غيرها |
+|---|---|---|
+| [[for i in $(seq 1 120)]] مع [[sleep 0.5]] | مهلة قصوى دقيقة | لو السيرفر علّق، الـ job يفضل واقف لحد ما GitHub يقتله |
+| [[if wget ...; then code=0; break]] | أول ما يرد، كمّل فورًا | هتستنى الوقت كله حتى لو جاهز |
+| [[kill -0 $pid]] | مبيقتلش حاجة، بيسأل «البروسس لسه عايشة؟» | سيرفر وقع في أول ثانية، وانت مستني دقيقة عشان تعرف |
+| [[cat server.log]] | يطبع السبب الحقيقي | تشوف «not ready» وتخمّن |
+
+~~~text الناتج (نفس noisy.sh، check-wait.sh)
+neighbours=1 ok 3s ready after 5 tries
+neighbours=2 ok 3s ready after 7 tries
+neighbours=3 ok 4s ready after 9 tries
+neighbours=4 ok 5s ready after 12 tries
+neighbours=0 ok 2s ready after 3 tries
+neighbours=1 ok 2s ready after 5 tries
+neighbours=2 ok 3s ready after 7 tries
+neighbours=3 ok 4s ready after 10 tries
+neighbours=4 ok 6s ready after 12 tries
+neighbours=0 ok 1s ready after 3 tries
+check-wait.sh: 0 failed out of 10
+~~~
+
+المهلة ٦٠ ثانية ومحدش استناها: لما الجهاز فاضي خلص في ثانية (أسرع من [[sleep 3]])، ولما زحمة أخد ٦. المهلة الطويلة هنا مش بطء، لأنها حد أقصى مش وقت ثابت.
+
+---
+
+## الافتراض التاني: «الرقم ده دايمًا أصغر»
+
+ده أصعب، لأن مفيش [[sleep]] ظاهر. برنامج Go ماسك جدول ٣٠٠ ميجا وبيحجز buffers صغيرة ثانيتين، ويطبع كام مرة الـ garbage collector اشتغل ([[gc_runs]]) وعمل كام لفة ([[work]]). والفحص بيثبت معلومة: «سقف ذاكرة أقل من اللي البرنامج ماسكه بيخلّي الـ GC يشتغل طول الوقت».
+
+~~~go main.go
+// churn: keeps a 300 MB table and allocates short-lived buffers for two seconds
+package main
+
+import (
+	"fmt"
+	"runtime"
+	"time"
+)
+
+var table [][]byte
+var sink []byte
+
+func main() {
+	for i := 0; i < 300; i++ {
+		table = append(table, make([]byte, 1<<20))
+	}
+	var m0, m runtime.MemStats
+	runtime.ReadMemStats(&m0)
+	start, done := time.Now(), 0
+	for time.Since(start) < 2*time.Second {
+		sink = make([]byte, 32<<10)
+		done++
+	}
+	runtime.ReadMemStats(&m)
+	fmt.Printf("gc_runs=%d work=%d\n", m.NumGC-m0.NumGC, done)
+}
+~~~
+
+الفحص كان بيشغّله مرتين، من غير سقف وبـ [[GOMEMLIMIT=200MiB]]، ويقول: «التاني لازم يعمل **شغل أقل**». منطقي، ونجح شهور. وفي يوم وقع على runner، والـ diff مالوش علاقة.
+
+### نفس الخطوات
+
+- اللوج: البرنامج اشتغل وطبع أرقامه في المرتين. اللي وقع سطر **المقارنة**. يبقى مفيش عطل في الأمر، فيه افتراض طلع غلط.
+- اكتب الافتراض: «شغل أقل في ثانيتين». فيه حاجتين ممكن يتغيروا برّه الكود: نسخة Go، وعدد الـ cores.
+- غيّر واحدة واحدة: نسختين × ٣ أحجام × ٦ تكرارات = ٣٦ تجربة.
+
+~~~bash
+for v in 1.25 1.26; do for c in 4 2 1; do
+  docker run --rm --cpus=$c -v "$PWD:/src:ro" golang:$v bash /src/lab.sh
+done; done
+~~~
+
+~~~bash lab.sh
+cd "$(mktemp -d)"; cp /src/main.go .; go build -o churn main.go
+TIMEFORMAT='%U %S'
+for i in 1 2 3 4 5 6; do
+  { time ./churn > a.txt; } 2> ta
+  { time GOMEMLIMIT=200MiB ./churn > b.txt; } 2> tb
+  echo "$(cat a.txt) | $(cat b.txt) | $(awk '{print $1+$2}' ta) $(awk '{print $1+$2}' tb)"
+done
+~~~
+
+[[TIMEFORMAT='%U %S']] بيخلّي [[time]] بتاع bash يطبع رقمين بس: ثواني المعالج في الكود (user) وفي النظام (system). جمعهم = المعالج اشتغل قد إيه فعلًا، مهما كانت الساعة.
+
+النسبة = بالسقف ÷ من غير سقف، من أقل قيمة لأكبر قيمة في الـ ٦ تكرارات:
+
+| Go | cores | الشغل [[work]] | وقت المعالج | مرات الـ GC |
+|---|---|---|---|---|
+| 1.25.14 | 4 | ×0.10 – 0.12 | ×1.30 – 1.37 | ×69 – 86 |
+| 1.25.14 | 2 | ×0.13 – 0.14 | **×1.06 – 1.09** | ×62 – 80 |
+| 1.25.14 | 1 | ×0.11 – 0.13 | **×0.99 – 1.00** | ×73 – 90 |
+| 1.26.12 | 4 | **×1.49 – 1.77** | ×1.47 – 1.51 | ×104 – 112 |
+| 1.26.12 | 2 | **×0.90 – 1.19** | ×1.31 – 1.35 | ×159 – 182 |
+| 1.26.12 | 1 | ×0.61 – 0.83 | **×1.00 – 1.01** | ×119 – 134 |
+
+اقرا كل عمود لوحده:
+
+- **الشغل:** على 1.25 أقل بكتير دايمًا. على 1.26 بأربعة cores بقى **أكتر**، وباتنين cores مرة أكتر ومرة أقل: ده بالظبط الفحص اللي بيقع مرة وينجح مرة. الـ image اتحدّثت لوحدها، والافتراض نفسه بقى غلط.
+- **وقت المعالج:** أول تصليح جه في البال: «زاد ١٠٪ على الأقل». شغال على ٤ cores، وعلى core واحد مفيش زيادة خالص. البرنامج أصلًا واكل الـ core كله في الحالتين، فمفيش core فاضي للـ GC ياخده. يعني بدّلنا فحص معتمد على نسخة Go بفحص معتمد على عدد الـ cores.
+- **مرات الـ GC:** أقل نسبة في الـ ٣٦ تجربة ×62. وده أصلًا اللي الفحص عايز يقوله: «الـ GC بيشتغل طول الوقت».
+
+### الحل
+
+الفحص بقى بيقيس الجملة نفسها، وبحد بعيد عن أقل رقم شفناه:
+
+~~~bash
+a=$(./churn | grep -o 'gc_runs=[0-9]*' | cut -d= -f2)
+b=$(GOMEMLIMIT=200MiB ./churn | grep -o 'gc_runs=[0-9]*' | cut -d= -f2)
+echo "gc_runs: $a -> $b"
+[ "$b" -gt $((a * 10)) ]
+~~~
+
+الحد ×10، وأقل قيمة متقاسة ×62: ستة أضعاف مسافة. لو كنا حطينا ×60 كان هيبقى flaky تاني بعد شهر.
+
+---
+
+## اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| re-run لحد ما ينجح | الافتراض لسه غلط، وهيقع في أسوأ وقت |
+| نمسح الفحص | كنا هنخسر المعلومة اللي هو بيثبتها |
+| [[sleep]] أطول أو timeout أكبر للمقارنة | في الحالة التانية الوقت مش هو المشكلة أصلًا |
+| نثبّت [[golang:1.25]] ونسكت | بيأجّل، والكلام اللي الفحص بيقوله هيفضل غلط على النسخة الجديدة |
+
+---
+
+## إزاي متتكررش
+
+1. أي انتظار في الـ CI: شرط + مهلة + «البروسس لسه عايشة؟».
+2. أي مقارنة رقمية: عدّ الحاجة (مرات، طلبات، صفوف) بدل ما توقّتها.
+3. قبل ما تعتمد مقياس، جرّبه بـ [[--cpus=1]] وبنسختين من الأداة. ٦ تكرارات لكل حالة.
+4. الحد يبقى بعيد عن أقل رقم اتقاس، والأرقام مكتوبة جنبه في comment.
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر | الإجابة هنا |
+|---|---|---|
+| أنهي سطر وقع؟ | [[gh run view --log-failed]] | الانتظار، أو المقارنة |
+| الـ push لمسه؟ | [[git show --stat]] | لأ |
+| بيقع عندي؟ | [[docker run --cpus=1]] وجيران | ٦ من ١٠ |
+| الافتراض إيه؟ | جملة مكتوبة | «في ٣ ثواني» / «شغل أقل» |
+| اتصلح؟ | نفس التجربة تاني | ٠ من ١٠ |`,
+          lines: [
+            R`[[gh run view 7002 --log-failed]]: لوج الـ steps اللي وقعت بس، و [[tail -20]] آخر ٢٠ سطر، لأن السبب غالبًا في الآخر. 7002 رقم الـ run من [[gh run list]].`,
+            R`[[git show --stat --oneline HEAD]]: الملفات اللي آخر commit لمسها. لو الفحص وملفاته مش فيها، ابدأ تشك في الفحص نفسه.`,
+            R`[[git log -- tests/ready.sh]]: تاريخ ملف الفحص لوحده (اللي بعد [[--]] مسار). بيقولك اتغير إمتى، وكام شهر وهو بينجح من غير تعديل.`,
+            R`شغّل الفحص ١٠ مرات على core واحد ومعاه جيران واكلين المعالج. [[:ro]] عشان الكونتينر ميكتبش في فولدرك، وعشان كده بننسخ لـ [[/tmp]] الأول.`,
+            R`[[--failed]] بيعيد الـ jobs اللي وقعت بس. لو نجحت من غير تعديل، ده دليل إن الفحص flaky، ومش معناه إنك خلصت.`,
+          ],
+          sol: R`الفحص بـ [[sleep 3]] بدأ يقع من جارين: السيرفر محتاج حوالي ثانية من وقت المعالج، ومع جارين بياخد تلت الـ core، فالثانية بقت حوالي ٣ على الساعة، ومعاهم تشغيل Node نفسه. ومع جار واحد لسه بيلحق.
+
+~~~text الناتج
+check-sleep.sh: 6 failed out of 10
+check-wait.sh: 0 failed out of 10
+~~~
+
+أرقام المحاولات ([[ready after 5 tries]]) هتختلف عندك حسب سرعة المعالج. اللي لازم يطلع زيها: الأول بيقع مع الزحمة، والتاني لأ. لو الأول مبيقعش عندك، زوّد الجيران أو صغّر [[--cpus]] لـ [[0.5]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** ٣ فحوص وقعوا في ٣ runs مختلفة، والـ diff في التلاتة كان README بس. من آخر سطر في كل لوج، قول «الأمر وقع» ولا «المقارنة وقعت»، والافتراض إيه: (أ) [[expected 200ms, got 214ms]]، (ب) [[cat: report.json: No such file or directory]]، (ج) [[sh: jq: not found]].`, done: R`لكل واحد كتبت النوع والافتراض، وعرفت أنهي واحد فيهم مش flaky أصلًا.`, sol: R`| السطر | النوع | الافتراض |
+|---|---|---|
+| (أ) [[expected 200ms, got 214ms]] | المقارنة وقعت، والأمر نجح | «بيخلص في ٢٠٠ مللي ثانية على أي جهاز» |
+| (ب) [[cat: report.json: No such file or directory]] | الأمر وقع لأن اللي قبله لسه مخلصش | «الملف هيبقى موجود لما أوصل هنا» |
+| (ج) [[sh: jq: not found]] | الأمر وقع | «[[jq]] متسطّب على الـ image» |
+
+(أ) و (ب) flaky: النتيجة بتعتمد على السرعة. أما (ج) هيقع **كل مرة**: الـ image اتغيرت (نسخة جديدة من غير [[jq]])، والـ re-run مش هينفع معاه. ده الفرق اللي بيخلّيك تقرا آخر سطر قبل ما تدوس re-run.` },
+            { lvl: 'تطبيق', t: R`**ابني:** function اسمها [[wait_for <ثواني> <pid> <أمر...>]] في bash. تستنى لحد ما الأمر ينجح، وترجّع ٠ لو نجح، و ١ لو المهلة خلصت، و ٢ لو البروسس ماتت. وجرّبها على التلات حالات.`, done: R`التلات تجارب طبعوا [[exit 0]] و [[exit 2]] و [[exit 1]]، وحالة «ماتت» رجعت فورًا من غير ما تستنى المهلة.`, sol: R`~~~bash wait.sh
+wait_for() {   # wait_for <seconds> <pid> <command...>
+  limit=$1; pid=$2; shift 2
+  start=$SECONDS
+  until "$@" > /dev/null 2>&1; do
+    kill -0 "$pid" 2>/dev/null || { "$@" > /dev/null 2>&1 && break; echo "process $pid died before it was ready"; return 2; }
+    [ $((SECONDS - start)) -ge "$limit" ] && { echo "not ready after $__{limit}s"; return 1; }
+    sleep 0.2
+  done
+  echo "ready"
+}
+
+rm -f report.json
+(sleep 3; echo '{"ok":true}' > report.json; sleep 5) &
+wait_for 30 $! test -s report.json; echo "exit $?"
+(exit 1) &
+wait_for 30 $! test -s missing.json; echo "exit $?"
+sleep 20 & p=$!
+wait_for 2 $p test -s missing.json; echo "exit $?"
+kill $p
+~~~
+
+~~~text الناتج (Git Bash و Ubuntu 24.04)
+ready
+exit 0
+process 27 died before it was ready
+exit 2
+not ready after 2s
+exit 1
+~~~
+
+- [[shift 2]] بيشيل أول معاملين، فاللي فاضل في [["$@"]] هو الأمر نفسه بكل معاملاته ومسافاته.
+- [[$SECONDS]] عدّاد جاهز في bash بثواني السكربت. قياس الوقت بيه أدق من «عدد اللفات × 0.2»، لأن الأمر نفسه بياخد وقت.
+- بعد ما البروسس تموت بنجرّب الأمر **مرة أخيرة**: ممكن تكون كتبت الملف وخلصت بين الفحصين. من غيرها الـ function نفسها هتبقى flaky، ودي أشهر غلطة هنا.
+- [[test -s]] = الملف موجود ومش فاضي. [[test -f]] كانت هتنجح لحظة ما الملف يتفتح وهو لسه فاضي.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** دي ٦ سطور من تجارب الدرس: النسخة، والـ cores، والشغل (من غير سقف وبسقف)، ووقت المعالج (الاتنين)، ومرات الـ GC (الاتنين). اكتب [[awk]] يحكم على التلات مقاييس بحدودهم (الشغل أقل من ×1، والمعالج أكتر من ×1.1، والـ GC أكتر من ×10) ويعدّ كل واحد وقع كام مرة.
+
+~~~text runs.txt
+1.25 4 466525 54223 2.222 2.884 50 3429
+1.25 2 474841 66133 2.216 2.391 50 3622
+1.25 1 397165 50361 2.045 2.020 42 3114
+1.26 4 435474 667745 2.233 3.364 45 5038
+1.26 2 463657 508660 2.221 2.901 49 8929
+1.26 1 466609 285627 2.013 2.009 49 6385
+~~~`, done: R`آخر سطر بيقول الشغل وقع مرتين، والمعالج ٣، والـ GC ولا مرة.`, sol: R`~~~awk judge.awk
+{
+  work = $4 / $3; cpu = $6 / $5; gc = $8 / $7
+  printf "go%s cpus=%s  work x%.2f %s  cpu x%.2f %s  gc x%.0f %s\n", $1, $2, work, (work < 1 ? "ok" : "FAIL"), cpu, (cpu > 1.1 ? "ok" : "FAIL"), gc, (gc > 10 ? "ok" : "FAIL")
+  if (work >= 1) w++; if (cpu <= 1.1) c++; if (gc <= 10) g++
+}
+END { printf "failed: work %d, cpu %d, gc %d of %d\n", w, c, g, NR }
+~~~
+
+~~~text awk -f judge.awk runs.txt
+go1.25 cpus=4  work x0.12 ok  cpu x1.30 ok  gc x69 ok
+go1.25 cpus=2  work x0.14 ok  cpu x1.08 FAIL  gc x72 ok
+go1.25 cpus=1  work x0.13 ok  cpu x0.99 FAIL  gc x74 ok
+go1.26 cpus=4  work x1.53 FAIL  cpu x1.51 ok  gc x112 ok
+go1.26 cpus=2  work x1.10 FAIL  cpu x1.31 ok  gc x182 ok
+go1.26 cpus=1  work x0.61 ok  cpu x1.00 FAIL  gc x130 ok
+failed: work 2, cpu 3, gc 0 of 6
+~~~
+
+البلوك الأول بيشتغل على كل سطر، و [[$4]] العمود الرابع، و [[NR]] في [[END]] عدد السطور. لو كنت بصيت على أول سطر بس (جهازك) كنت هتشوف التلات مقاييس [[ok]] وتختار أي واحد.` },
+            { lvl: 'تطبيق', t: R`**صلّح الاختبار:** اختبار الكاش ده بيقع أحيانًا: [[const t = performance.now(); await get("a"); assert.ok(performance.now() - t < 1);]] بعد أول قراية. خلّيه يثبت نفس المعلومة («التانية جت من الكاش») من غير أي وقت.`, done: R`الاختبار مفيهوش [[performance.now]]، وبيعدّ مرات التحميل، ولو شلت الكاش بيقع كل مرة.`, sol: R`~~~js cache.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+function cached(load) {
+  const seen = new Map();
+  return async (key) => {
+    if (!seen.has(key)) seen.set(key, await load(key));
+    return seen.get(key);
+  };
+}
+
+test("the second read comes from the cache", async () => {
+  let calls = 0;
+  const get = cached(async (key) => { calls++; return key.toUpperCase(); });
+  assert.equal(await get("a"), "A");
+  assert.equal(await get("a"), "A");
+  assert.equal(calls, 1);
+});
+~~~
+
+~~~text node --test cache.test.mjs
+✔ the second read comes from the cache (1.1156ms)
+~~~
+
+«جت من الكاش» معناها إن دالة التحميل **متنادتش تاني**، مش إنها كانت سريعة. فنعدّ النداءات: رقم صحيح، هو هو على أي جهاز. والوقت كان بيقيس حاجة قريبة من المطلوب ومش هي: على runner زحمة القراية من الكاش ممكن تاخد أكتر من مللي ثانية، وعلى جهاز سريع التحميل نفسه ممكن ياخد أقل.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** زميلك فتح PR بيحط [[retry: 3]] على الـ step وكتب «fixes flaky CI». اكتبله رد في ٤ سطور: إيه اللي هيحصل، وإيه اللي ناقص، وإمتى الـ retry يبقى مقبول فعلًا.`, done: R`الرد فيه رقم أو مثال من تجربة، وفيه حالة واحدة على الأقل الـ retry فيها صح.`, sol: R`رد نموذجي:
+
+«الفحص بيقع لما الـ runner يبقى زحمة: أعدتها بـ [[--cpus=1]] وجيران، ووقع ٦ من ١٠. الـ retry هيخبّي ده لأن المحاولة التانية غالبًا هتعدّي، بس لو السيرفر بقى بطيء فعلًا يقوم في ١٠ ثواني مش هنعرف. اقترح نستنى الشرط بدل [[sleep 3]]: نفس التجربة بقت ٠ من ١٠ والـ step أسرع لما الجهاز فاضي. والـ retry أسيبه للخطوات اللي بتكلم سيرفر مش بتاعنا، زي تنزيل package: الفشل هناك من برّه، ومفيش عندنا كود نصلّحه.»
+
+الفكرة في السطر الأخير: الـ retry مقبول لما السبب **برّه سيطرتك**، ومرفوض لما بيخبّي افتراض غلط في كودك. والغلطة الشائعة إنك ترد بـ «الـ retry وحش» من غير تجربة تثبت السبب.` },
+          ],
+          ref: [
+            { t: "GitHub Docs: Re-running workflows and jobs", url: "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs" },
+            { t: "gh run view", url: "https://cli.github.com/manual/gh_run_view" },
+            { t: "Docker Docs: Resource constraints", url: "https://docs.docker.com/engine/containers/resource_constraints/" },
+            { t: "Go: A Guide to the Go Garbage Collector", url: "https://go.dev/doc/gc-guide" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`], sh: R`bash`, run: R`cat > runs.txt <<'EOF'
+1.25 4 466525 54223 2.222 2.884 50 3429
+1.25 2 474841 66133 2.216 2.391 50 3622
+1.25 1 397165 50361 2.045 2.020 42 3114
+1.26 4 435474 667745 2.233 3.364 45 5038
+1.26 2 463657 508660 2.221 2.901 49 8929
+1.26 1 466609 285627 2.013 2.009 49 6385
+EOF
+awk '{ if ($4 / $3 >= 1) w++; if ($6 / $5 <= 1.1) c++; if ($8 / $7 <= 10) g++ } END { printf "failed: work %d, cpu %d, gc %d of %d\n", w, c, g, NR }' runs.txt`, expect: [R`failed: work 2, cpu 3, gc 0 of 6`] },
+            { os: [R`ubuntu`, R`windows`], sh: R`bash`, run: R`wait_for() {
+  limit=$1; pid=$2; shift 2
+  start=$SECONDS
+  until "$@" > /dev/null 2>&1; do
+    kill -0 "$pid" 2>/dev/null || { "$@" > /dev/null 2>&1 && break; echo "died before it was ready"; return 2; }
+    [ $((SECONDS - start)) -ge "$limit" ] && { echo "not ready"; return 1; }
+    sleep 0.2
+  done
+  echo "ready"
+}
+(sleep 1; echo ok > report.txt) &
+wait_for 50 $! test -s report.txt; echo "exit $?"
+(exit 1) &
+wait_for 50 $! test -s missing.txt; echo "exit $?"
+sleep 30 & p=$!
+wait_for 1 $p test -s missing.txt; echo "exit $?"
+kill $p`, expect: [R`exit 0`, R`exit 2`, R`exit 1`] },
+          ],
         }
       ]
     }

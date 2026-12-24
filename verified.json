@@ -5384,6 +5384,11 @@
   "date": "2026-10-07",
   "on": "postgres:18 Docker psql"
  },
+ "data|AFTER UPDATE OF مش بيشتغل": {
+  "hash": "900f962f081d",
+  "date": "2026-12-24",
+  "on": "postgres:18, PGlite"
+ },
  "data|B-tree index": {
   "hash": "b40f1ac8a367",
   "date": "2026-10-07",
@@ -8843,6 +8848,11 @@
   "hash": "cf4f79053799",
   "date": "2026-10-06",
   "on": "act 0.2.89 + actionlint 1.7.12; docs: Run workflow, schedule"
+ },
+ "gha|فحص بيقع مرة وينجح مرة": {
+  "hash": "ad429ec0dbef",
+  "date": "2026-12-24",
+  "on": "docker node:24-alpine, golang 1.25/1.26 (cpus 1/2/4), ubuntu-24.04, Git Bash; docs: gh run"
  },
  "gha|قراية الفشل": {
   "hash": "614f3ca4bb59",
@@ -12824,6 +12834,11 @@
   "date": "2026-10-07",
   "on": "Windows 11, Next.js 16.4.0 next start + curl (forged/expired/alg-none tokens)"
  },
+ "next|Import traces في next build": {
+  "hash": "9c0993006a25",
+  "date": "2026-12-24",
+  "on": "Next 16.5.3 + React 19.3 + TypeScript 7.1 على ويندوز"
+ },
  "next|JSON-LD": {
   "hash": "bb641b87cc2b",
   "date": "2026-10-07",
@@ -12913,6 +12928,11 @@
   "hash": "d7d071c139aa",
   "date": "2026-10-07",
   "on": "Windows 11, Next 16.4 dev + build/start + Chrome + curl (500/404, digest)"
+ },
+ "next|export زيادة في page.tsx": {
+  "hash": "7ae402b55986",
+  "date": "2026-12-24",
+  "on": "Next 16.5.3 (Turbopack و webpack) و Next 15.5.31 على ويندوز"
  },
  "next|generateMetadata": {
   "hash": "1291254d323e",
@@ -13500,9 +13520,9 @@
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
  "node|node --test": {
-  "hash": "e752cf3fffe9",
-  "date": "2026-11-03",
-  "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
+  "hash": "4b2dcd66b119",
+  "date": "2026-12-24",
+  "on": "Node 24.22 على ويندوز (pwsh و Git Bash)؛ §٥ اتشغّل، والباقي من مراجعة سابقة"
  },
  "node|node --watch --env-file": {
   "hash": "4e0dd662e8ed",
@@ -13648,6 +13668,11 @@
   "hash": "2ad9fc9dd5b4",
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
+ },
+ "node|webhook ورا تسجيل الدخول": {
+  "hash": "026e96bbf591",
+  "date": "2026-12-24",
+  "on": "Node 24 + Express 5.3.0, Git Bash"
  },
  "node|worker_threads": {
   "hash": "4226d6a13325",
@@ -16974,6 +16999,11 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash + pwsh 7 / ps 5.1"
  },
+ "quality|401 للسبب الغلط": {
+  "hash": "48eaf7cc9ed3",
+  "date": "2026-12-24",
+  "on": "Node 24 + Express 5.3.0, Git Bash"
+ },
  "quality|@axe-core/playwright": {
   "hash": "40172741f14b",
   "date": "2026-10-06",
@@ -17149,10 +17179,25 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash, vitest 5.0.3"
  },
+ "quality|الصورة بايظة والصفحة سليمة": {
+  "hash": "62c61a7372e0",
+  "date": "2026-12-24",
+  "on": "Chrome 159 headless + Playwright 1.66.1 على ويندوز"
+ },
+ "quality|الضغطة راحت لعنصر تاني": {
+  "hash": "3668aa47a205",
+  "date": "2026-12-24",
+  "on": "Playwright 1.66.1 + Chrome headless على ويندوز"
+ },
  "quality|ترتيب الفحص في CI": {
   "hash": "ea64003ffef9",
   "date": "2026-10-06",
   "on": "win11 local steps (pnpm 12.9.1) + actionlint; docs: Actions run"
+ },
+ "quality|جرّب الإجابة الغلط الأول": {
+  "hash": "b5b40188caa7",
+  "date": "2026-12-24",
+  "on": "Node 24.22 + Playwright 1.66.1 + Chrome على ويندوز؛ ci في node:24-alpine"
  },
  "quality|خريطة الاختبارات": {
   "hash": "77580c16ce3f",
@@ -18244,6 +18289,11 @@
   "date": "2026-10-06",
   "on": "pt server in Docker 127.0.0.1"
  },
+ "sec|SECURITY DEFINER و anon": {
+  "hash": "bf72b6fa17ad",
+  "date": "2026-12-24",
+  "on": "docker postgres:18; docs: Supabase advisors"
+ },
  "sec|SSL Labs": {
   "hash": "12fc6f9afdee",
   "date": "2026-10-06",
@@ -18294,6 +18344,21 @@
   "date": "2026-10-06",
   "on": "sec01 lab (Express 5 + Postgres 16, Docker, 127.0.0.1)"
  },
+ "sec|إشعار دفع مزوّر بيعدّي": {
+  "hash": "e0a6243e3c7f",
+  "date": "2026-12-24",
+  "on": "docker node:24-alpine, Node 24 on Windows"
+ },
+ "sec|إشعار موقّع لطلب تاني": {
+  "hash": "77e0b782a619",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows, docker node:24-alpine (jsonwebtoken 9.0.3), docker compose config"
+ },
+ "sec|اختبرت الصلاحيات بحساب أدمن": {
+  "hash": "c6cb8508a7cc",
+  "date": "2026-12-24",
+  "on": "docker postgres:18; docs: Supabase"
+ },
  "sec|الأساسيات": {
   "hash": "5f5efdd77372",
   "date": "2026-10-06",
@@ -18303,6 +18368,11 @@
   "hash": "45f4ad41e892",
   "date": "2026-10-06",
   "on": "docker nginx + dind lab, Express 5.2 on win11 Node 24"
+ },
+ "sec|التحقق رجّع valid من غير سر": {
+  "hash": "bbda4db357f9",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows, docker node:24-alpine (jsonwebtoken 9.0.3), docker compose config"
  },
  "sec|الجديد في 2025": {
   "hash": "c7b003abc5ee",

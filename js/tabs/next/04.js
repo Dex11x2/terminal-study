@@ -741,6 +741,256 @@ let t="pub_789";o.s(["Show",0,func...
 مع [[import "server-only"]]: الـ build بيقع قبل أي حاجة: [[You're importing a module that depends on "server-only"]]، ومعاه import trace بيوريك السلسلة: [[lib/secret.ts]] ثم [[show.tsx]] (Client Component) ثم [[page.tsx]]. (الرسالة بتقول «Pages Router» غلط، بس الـ trace هو المهم.)
 
 ومع [[NEXT_PUBLIC_MY_SECRET]]: القيمة بتظهر في المتصفح، ولو دوّرت عليها في ملفات [[_next/static/chunks]] هتلاقيها مكتوبة حرفيًا. أي حاجة [[NEXT_PUBLIC_]] عامة لأي زائر.`
+        },
+        {
+          cmd: "Import traces في next build",
+          title: R`tsc نضيف والـ build وقع: كود سيرفر دخل bundle المتصفح`,
+          pre: ["next/server-only", { to: "quality/tsc --noEmit", why: R`بيفحص إيه، ومبيفحصش إيه` }],
+          learn: R`تقرا سلسلة [[Import traces]] وتطلّع منها ملف واحد وسطر واحد يتغيّر، بدل ما تعدّل الملف اللي الخطأ مكتوب فوقه.`,
+          out: R`[[tsc --noEmit]] بيرجع 0 على مشروع [[next build]] بيقع فيه. وبعد نقل ثابت لملف لوحده، الاتنين بيعدّوا.`,
+          desc: R`لوحة تحكم فيها زرار «شارك المتجر» محتاج عنوان الموقع. العنوان ثابت موجود في [[lib/seo.ts]]، فعملنا له import. المحرر ساكت، و [[tsc --noEmit]] نضيف. و [[next build]] وقع، وبيشاور على ملف تالت خالص ملمسناهوش: [[lib/session.ts]].
+
+الاتنين صادقين: [[tsc]] بيسأل «الأنواع راكبة؟»، والـ bundler بيسأل «الملف ده ينفع يتبعت للمتصفح؟». ده سؤال تاني، ومحدش بيسأله غير الـ build.`,
+          example: R`npx tsc --noEmit
+npx next build
+grep -rn "lib/seo" app
+npx next build`,
+          try: R`في مشروعك: [[grep -rn "use client" app components]]، وافتح أول ملف منهم وبص على كل [[import]] فيه. فيه ملف فيهم بيقرا من الداتابيز أو [[next/headers]]، حتى من تاني أو تالت خطوة؟`,
+          deep: {
+            why: R`الخطأ بيشاور على الملف اللي فيه المشكلة **في الآخر**، مش اللي عملها. فأول رد فعل بيبقى تعديل ملف سليم، أو تشيل [[use client]] من ملف محتاجها.`,
+            how: R`لما ملف عليه [[use client]] يعمل import لملف، الملف ده بيدخل bundle المتصفح، واللي هو بيستورده كمان، لحد آخر السلسلة. مش بيفرق إنك محتاج ثابت واحد بس: الـ import بيجيب **الملف**، والملف بيجيب كل اللي هو بيستورده.
+
+عشان كده [[lib/seo.ts]] سليم مع صفحات السيرفر، وبيقع أول ما ملف client يلمسه.`,
+            when: R`أي خطأ build فيه [[Ecmascript file had an error]] أو [[only available in Server Components]] أو [[Import trace]]. ونفس القراية بتنفع لما مكتبة كبيرة تظهر في bundle المتصفح ومش عارف جت منين.`,
+            mistakes: R`تعدّل الملف اللي الخطأ واقف عليه. تشيل [[use client]] (هيقع على [[useState]]). تصدّر كل حاجة من [[lib/index.ts]] واحد. تقول «خلصت» بعد [[tsc]] بس. وتفتكر إن الملف اللي مفيهوش [[use client]] يبقى سيرفر: لو اللي مناديه client، هو كمان client.`
+          },
+          teach: R`## المشروع
+
+~~~ts lib/session.ts
+import { cookies } from "next/headers";
+
+export async function currentUser() {
+  return (await cookies()).get("user")?.value ?? null;
+}
+~~~
+
+~~~ts lib/seo.ts
+import { currentUser } from "./session";
+
+export const SITE_URL = "https://souq.example";
+
+export async function pageTitle(name: string) {
+  const user = await currentUser();
+  return user ? $__bt$__{name} | $__{user}$__bt : name;
+}
+~~~
+
+~~~tsx app/dashboard/page.tsx
+import { Dashboard } from "./dashboard";
+import { pageTitle } from "../../lib/seo";
+
+export async function generateMetadata() {
+  return { title: await pageTitle("لوحة التحكم") };
+}
+
+export default function Page() {
+  return <Dashboard />;
+}
+~~~
+
+~~~tsx app/dashboard/dashboard.tsx
+"use client";
+import { useState } from "react";
+import { ShareLink } from "./share-link";
+
+export function Dashboard() {
+  const [open, setOpen] = useState(false);
+  return <main><button onClick={() => setOpen(!open)}>شارك المتجر</button>{open && <ShareLink />}</main>;
+}
+~~~
+
+~~~tsx app/dashboard/share-link.tsx
+import { SITE_URL } from "../../lib/seo";
+
+export function ShareLink() {
+  return <input readOnly aria-label="رابط المتجر" value={$__bt$__{SITE_URL}/shop/nour$__bt} />;
+}
+~~~
+
+## العرَض
+
+~~~text npx tsc --noEmit
+(مفيش ناتج، والأمر رجع 0)
+~~~
+
+~~~text npx next build
+> Build error occurred
+Error: Turbopack build failed with 1 error:
+./lib/session.ts:1:1
+Error: You're importing a module that depends on "next/headers" into a React Client Component module. This API is only available in Server Components but one of its parents is marked with "use client", so this module is also a Client Component.
+> 1 | import { cookies } from "next/headers";
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Ecmascript file had an error
+
+Import traces:
+  Server Component:
+    ./lib/session.ts
+    ./lib/seo.ts
+    ./app/dashboard/page.tsx
+
+  Client Component Browser:
+    ./lib/session.ts [Client Component Browser]
+    ./lib/seo.ts [Client Component Browser]
+    ./app/dashboard/share-link.tsx [Client Component Browser]
+    ./app/dashboard/dashboard.tsx [Client Component Browser]
+    ./app/dashboard/dashboard.tsx [Server Component]
+    ./app/dashboard/page.tsx [Server Component]
+~~~
+
+[[Ecmascript file had an error]] سطر عام، مبيقولش حاجة. المفيد فوقه وتحته.
+
+---
+
+## تقرا السلسلة إزاي
+
+**١. سيب مجموعة [[Server Component]].** دي طريق سليم: صفحة سيرفر بتستخدم كود سيرفر. ظهرت لأن نفس الملف داخل من طريقين. المشكلة في [[Client Component Browser]].
+
+**٢. اقراها من تحت لفوق.** تحت خالص نقطة البداية، وكل سطر بيعمل import للي فوقه:
+
+~~~text من تحت لفوق
+page.tsx         [Server]
+  └ dashboard.tsx     [Server ثم Client]   ← هنا "use client": من هنا وطالع كله للمتصفح
+      └ share-link.tsx   [Client]          ← آخر ملف المفروض يبقى client
+          └ lib/seo.ts      [Client]       ← أول ملف مكانه مش هنا
+              └ lib/session.ts [Client]    ← اللي الخطأ واقف عليه
+~~~
+
+[[dashboard.tsx]] مكتوب مرتين، مرة Server ومرة Client: ده مكان [[use client]].
+
+**٣. دوّر على السطر اللي بيعدّي الحدود:** بين آخر ملف واجهة وأول ملف سيرفر. هنا الـ import اللي في [[share-link.tsx]]. ولاحظ إن الملف ده **مفيهوش** [[use client]]، وبقى client عشان اللي مناديه client.
+
+**٤. اسأل: هو محتاج إيه من هناك؟** ثابت نص. مش محتاج الجلسة ولا الـ cookies.
+
+السبب: ثابت عام ساكن في نفس ملف كود سيرفر، فاللي عايز الثابت بياخد السيرفر معاه.
+
+---
+
+## التصليح
+
+الثابت في ملف مفيهوش أي import:
+
+~~~ts lib/site.ts
+export const SITE_URL = "https://souq.example";
+~~~
+
+ويتشال من [[lib/seo.ts]]، وفي [[share-link.tsx]] سطر واحد بيتغيّر:
+
+~~~tsx
+import { SITE_URL } from "../../lib/site";
+~~~
+
+~~~text npx next build
+✓ Compiled successfully in 618ms
+  Finished TypeScript in 561ms ...
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+└ ƒ /dashboard
+~~~
+
+### اللي اترفض
+
+| الحل | ليه لأ |
+|---|---|
+| شيل [[use client]] من [[dashboard.tsx]] | جرّبناه: وقع بـ [[You're importing a module that depends on useState]] |
+| عدّل [[lib/session.ts]] اللي الخطأ عليه | ملف سليم. هو شغلته يقرا الـ cookies |
+| اكتب العنوان تاني جوه الزرار | شغال، ونسختين من نفس القيمة: هتغيّر واحدة وتنسى التانية |
+
+---
+
+## ليه [[tsc]] معدّي
+
+[[SITE_URL]] نوعه [[string]]، والـ import صح، والملف موجود. من ناحية الأنواع مفيش غلطة. فكرة «ملف سيرفر» و «ملف متصفح» مش موجودة في TypeScript؛ دي قاعدة Next، والـ bundler هو اللي بيطبّقها.
+
+وفيه حالة أخطر: لو [[lib/session.ts]] مكانش بيستخدم [[next/headers]]، وكان بيقرا سر من [[process.env]] مثلًا، حتى الـ **build كان هيعدّي**. عشان كده أول سطر في أي ملف سيرفر [[import "server-only"]]: بيخلّي الـ build يقع دايمًا، مش بالصدفة (درس «server-only»).
+
+## ميرجعش تاني
+
+- الـ CI والـ deploy يشغّلوا [[next build]]، مش [[tsc]] لوحده. [[tsc]] للسرعة وانت بتكتب، والـ build هو الحكم.
+- الثوابت العامة في ملفات مفيهاش أي import.
+- [[server-only]] في كل ملف بيلمس cookies أو داتابيز أو سر.`,
+          lines: [
+            R`الأنواع بس. هنا بيرجع 0 والمشروع مكسور، فمتعتمدش عليه لوحده.`,
+            R`نفس اللي الـ deploy هيعمله: bundle، وبعده أنواع، وبعده توليد الصفحات.`,
+            R`مين بيستورد من الملف اللي عليه الحدود؟ منهم اللي client هو اللي يتغيّر.`,
+            R`بعد نقل الثابت. لازم توصل لجدول الـ routes في الآخر.`,
+          ],
+          sol: R`لو السلسلة طويلة، دوّر فيها على أول اسم فولدره [[lib]] أو [[server]] أو [[db]] وانت طالع. السطر اللي تحته على طول هو الملف اللي هتعدّله.
+
+اتشغّل على Next 16.5.3 (Turbopack) و React 19.3 و TypeScript 7.1 على ويندوز.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا من غير تشغيل:** أنهي ملف هتعدّل فيه، وفين [[use client]]، ومين فيهم مش client بمزاجه؟
+
+~~~text
+  Client Component Browser:
+    ./lib/db.ts [Client Component Browser]
+    ./lib/orders.ts [Client Component Browser]
+    ./components/status-badge.tsx [Client Component Browser]
+    ./components/orders-table.tsx [Client Component Browser]
+    ./components/orders-table.tsx [Server Component]
+    ./app/orders/page.tsx [Server Component]
+~~~`, done: R`اسم ملف واحد، والسبب في جملة.`, sol: R`- [[use client]] في [[orders-table.tsx]]: هو المكتوب مرتين.
+- [[status-badge.tsx]] بقى client عشان [[orders-table]] بيستخدمه، من غير ما يبقى فيه [[use client]].
+- التعديل في [[status-badge.tsx]]: هو اللي بيستورد من [[lib/orders.ts]]. غالبًا محتاج حاجة صغيرة زي أسماء الحالات ([[paid]]، [[shipped]])، فتتنقل لملف [[lib/order-status.ts]] مفيهوش import.
+- [[lib/db.ts]]، اللي الخطأ واقف عليه، ميتلمسش.
+
+(السلسلة دي مكتوبة للتمرين على نفس شكل الناتج الحقيقي فوق.)` },
+            { lvl: 'تطبيق', t: R`**ملف index واحد لكل [[lib]]:** بعد التصليح، حد عمل [[lib/index.ts]] بيعيد تصدير [[SITE_URL]] من [[./site]] و [[pageTitle]] من [[./seo]]، وخلّى الزرار ياخد [[SITE_URL]] من [[../../lib]]. توقّع: الـ build هيعدّي؟ جرّب.`, done: R`عرفت مين في السلسلة رجّع المشكلة، وصلّحتها من غير ما تمسح [[lib/index.ts]].`, sol: R`~~~ts lib/index.ts
+export { SITE_URL } from "./site";
+export { pageTitle } from "./seo";
+~~~
+
+~~~text npx next build
+Error: Turbopack build failed with 1 error:
+./lib/session.ts:1:1
+...
+  Client Component Browser:
+    ./lib/session.ts [Client Component Browser]
+    ./lib/seo.ts [Client Component Browser]
+    ./lib/index.ts [Client Component Browser]
+    ./app/dashboard/share-link.tsx [Client Component Browser]
+~~~
+
+و [[tsc --noEmit]] رجع 0 برضه. الزرار طلب [[SITE_URL]] بس، لكن [[lib/index.ts]] بيستورد [[./seo]] كمان، فرجعنا لنفس النقطة بخطوة زيادة.
+
+الحل: الزرار يستورد من [[../../lib/site]] مباشرة. ولو عايز ملف تجميع، اعمل واحد للحاجات العامة بس، وواحد للسيرفر أول سطر فيه [[import "server-only"]].` },
+            { lvl: 'تحدي', t: R`**النوع مش كود:** الزرار محتاج **نوع** الناتج بتاع [[pageTitle]] (من ملف السيرفر) عشان الـ props. ينفع تستورده من غير ما الـ build يقع؟ اكتبها، وشغّل، وقول ليه نجحت.`, done: R`الـ build عدّى والملف بيستورد من [[lib/seo]].`, sol: R`~~~tsx app/dashboard/share-link.tsx (بالنوع)
+import type { pageTitle } from "../../lib/seo";
+import { SITE_URL } from "../../lib/site";
+
+type Title = Awaited<ReturnType<typeof pageTitle>>;
+
+export function ShareLink({ title = "المتجر" }: { title?: Title }) {
+  return <input readOnly aria-label={title} value={$__bt$__{SITE_URL}/shop/nour$__bt} />;
+}
+~~~
+
+~~~text npx next build
+✓ Compiled successfully in 2.1s
+  Finished TypeScript in 440ms ...
+~~~
+
+[[import type]] بيتشال كله قبل الـ bundle، فمفيش ملف بيتجاب ولا سلسلة. عشان كده الأنواع بتعدّي الحدود بين السيرفر والمتصفح عادي، والقيم لأ.
+
+- [[typeof pageTitle]] نوع الدالة، و [[ReturnType<…>]] نوع اللي بترجّعه ([[Promise<string>]])، و [[Awaited<…>]] بيفك الـ Promise فيبقى [[string]].
+- اكتب [[type]] بإيدك: هي اللي بتضمن إن السطر مش هيبقى import حقيقي لو حد استخدم الاسم كقيمة بعدين (TypeScript هيقوله لأ).` },
+          ],
+          ref: [
+            { t: "Next.js: Server and Client Components", url: "https://nextjs.org/docs/app/getting-started/server-and-client-components" },
+            { t: "Next.js: use client", url: "https://nextjs.org/docs/app/api-reference/directives/use-client" },
+            { t: "TypeScript: type-only imports", url: "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-8.html#type-only-imports-and-export" },
+          ],
         }
       ]
     }

@@ -1,0 +1,1742 @@
+// تكملة تاب sec: الأقسام دي بتتضاف للتاب اللي اتعرّف في js/tabs/sec/01.js (شرح حقول الدرس في أوله)
+MORE("sec", [
+    {
+      t: "قضايا: الحماية موجودة ومش شغالة",
+      l: 3,
+      n: "خمس حالات من شغل حقيقي، متعادة في متجر ومنصة معمل: الكود فيه فحص توقيع، وفحص توكن، وسياسات صلاحيات، ومع كده الباب مفتوح ومفيش ولا error",
+      goal: [R`تعرف تسأل عن أي حماية سؤالين: «لو الفحص نفسه مقدرش يشتغل، بيرفض ولا بيعدّي؟» و «إيه الاختبار اللي هيقع لو شلت الفحص ده؟». وتكتب الاختبار ده.`],
+      items: [
+        {
+          cmd: "إشعار دفع مزوّر بيعدّي",
+          title: R`التوقيع بيتفحص، والإشعار المزوّر عدّى: NODE_ENV اسمه production1`,
+          pre: [{ to: "node/التحقق من التوقيع", why: R`الـ HMAC بيتحسب ويتقارن إزاي. هنا هنشوف الفحص ده وهو مكتوب صح ومش بيتنفّذ` }],
+          learn: R`تلاقي أي حماية معلّقة على مقارنة نص بيتكتب بإيد، وتقلبها من «بتعدّي لو مش متأكد» لـ «بترفض لو مش متأكد»، وتثبت ده باختبار.`,
+          out: R`نفس الـ POST المزوّر: قبل، [[HTTP 200]] والطلب بقى [[completed]]. بعد، [[HTTP 401]] ولسه [[pending]]، وأربع اختبارات بيقعوا لو رجّعت الكود القديم.`,
+          desc: R`متجر معمل شغال: الناس بتدفع والطلبات بتكتمل، ومفيش ولا error. وفي مراجعة الكود طلع سطر: «لو [[NODE_ENV === "production"]] ارفض التوقيع الغلط، غير كده حذّر وكمّل». والسيرفر الحقيقي متسجّل عليه [[NODE_ENV=production1]].
+
+يعني من يوم ما السيرفر اتعمل، أي حد يبعت POST يقدر يخلّي أي طلب «مدفوع». الدرس عن السبب ([[fail-open]]: الفحص بيعدّي لما يبقى مش متأكد)، وعن باب تاني لنفس الغرفة: صفحة الرجوع من الدفع.`,
+          example: R`curl -s http://127.0.0.1:3000/health
+curl -s http://127.0.0.1:3000/orders/A-2
+curl -s -w 'HTTP %{http_code}\n' -X POST http://127.0.0.1:3000/webhooks/pay -H 'x-signature: abababab' -d '{"orderId":"A-2","success":true}'
+curl -s http://127.0.0.1:3000/orders/A-2
+grep -c 'signature BAD' server.log
+node --test`,
+          try: R`اعمل [[pay.js]] القديم و [[server.js]] في فولدر، وشغّله مرة بـ [[NODE_ENV=production1]] ومرة بـ [[NODE_ENV=production]]، وابعت نفس الـ POST المزوّر في المرتين. وبعدها حط [[pay.js]] الجديد وكرّر. **على جهازك بس**: متبعتش إشعار مزوّر لسيرفر شغال، حتى لو بتاعك.`,
+          deep: {
+            why: R`الثغرة دي ملهاش أي عَرَض. الدفع الحقيقي شغال، والاختبارات على جهاز المطوّر شغالة، والموقع سريع. اللي بيلاقيها واحد من اتنين: مراجعة كود، أو حد خد منتج ببلاش. عشان كده لازم اختبار يفضل يسأل السؤال ده كل يوم.`,
+            how: R`أي فحص أمان ليه تلات إجابات مش اتنين: «سليم»، و «مزوّر»، و «معرفتش أفحص» (السر ناقص، البيئة غريبة، الخدمة واقعة). السؤال كله: التالتة بتروح فين؟
+
+**fail-open:** بتروح مع «سليم». أي غلطة إعداد بتفتح الباب في صمت.
+**fail-closed:** بتروح مع «مزوّر»، أو السيرفر ميقومش أصلًا. نفس الغلطة بتطلع error من أول دقيقة.
+
+المقارنة [[=== "production"]] جوه شرط أمان دايمًا fail-open: فيه قيمة واحدة بتقفل، وكل القيم التانية في الدنيا بتفتح.`,
+            when: R`دوّر على النمط ده في أي مشروع بتستلمه: [[grep -rn "NODE_ENV" src]]، وبص على كل سطر جنبه [[return]] أو [[next()]]. وقبل ما تفرض توقيع على نظام شغال، عدّ من اللوج الأول.`,
+            mistakes: R`تصلّح الاسم لـ [[production]] وتقفل: هيتكرر مع [[staging]] ومع أول سيرفر جديد. تفرض التوقيع من غير ما تعدّ اللوج: لو التحقق نفسه كان بيغلط، هتوقف كل الدفع الحقيقي. تعمل المتغير اللي بيتخطّى الفحص مسموح في أي بيئة. وتختبر رقم الرد بس ([[401]]) من غير ما تتأكد إن الطلب نفسه متغيّرش.`
+          },
+          teach: R`## المتجر
+
+طلبين في الذاكرة ([[A-1]] بـ ٥٠ و [[A-2]] بـ ٤٠٠٠)، وبوابة دفع مخترعة بتبعت إشعار على [[/webhooks/pay]] وتوقيع في header اسمه [[x-signature]].
+
+~~~js pay.js (القديم)
+const crypto = require("node:crypto");
+
+const sign = (raw, secret) => crypto.createHmac("sha256", secret).update(raw).digest("hex");
+
+function handleNotice(raw, signature, orders, env) {
+  const ok = signature === sign(raw, env.PAY_SECRET);
+  const notice = JSON.parse(raw);
+  console.log($__bt[pay] signature $__{ok ? "ok" : "BAD"} order=$__{notice.orderId}$__bt);
+  if (!ok && env.NODE_ENV === "production") return { status: 401, body: { error: "Invalid signature" } };
+  const order = orders.get(notice.orderId);
+  if (order && notice.success) order.status = "completed";
+  return { status: 200, body: { received: true } };
+}
+
+function handleReturn(query, orders) {
+  const order = orders.get(query.get("order"));
+  if (order && query.get("success") === "true") order.status = "completed";
+  return { status: 200, body: { order: query.get("order"), status: order?.status } };
+}
+
+module.exports = { sign, handleNotice, handleReturn };
+~~~
+
+~~~js server.js (القديم)
+const http = require("node:http");
+const { handleNotice, handleReturn } = require("./pay.js");
+
+const orders = new Map([
+  ["A-1", { price: 50, status: "pending" }],
+  ["A-2", { price: 4000, status: "pending" }],
+]);
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, "http://lab-shop.test");
+  let raw = "";
+  for await (const chunk of req) raw += chunk;
+  let out = { status: 404, body: { error: "Not found" } };
+  if (url.pathname === "/health") out = { status: 200, body: { ok: true, env: process.env.NODE_ENV } };
+  if (url.pathname === "/webhooks/pay") out = handleNotice(raw, req.headers["x-signature"], orders, process.env);
+  if (url.pathname === "/pay/return") out = handleReturn(url.searchParams, orders);
+  if (url.pathname.startsWith("/orders/")) out = { status: 200, body: orders.get(url.pathname.slice(8)) };
+  res.writeHead(out.status, { "content-type": "application/json" }).end(JSON.stringify(out.body) + "\n");
+}).listen(3000, () => console.log($__btlab-shop on 3000, env=$__{process.env.NODE_ENV}$__bt));
+~~~
+
+الـ HMAC نفسه محسوب صح. المشكلة في السطر اللي بعده: [[!ok && env.NODE_ENV === "production"]]. الرفض محتاج **الشرطين** مع بعض.
+
+---
+
+## التضييق: من الكود لاسم البيئة
+
+١. اقرا الكود واسأل: «إمتى التوقيع الغلط ميترفضش؟» الإجابة: لما [[NODE_ENV]] ميبقاش بالظبط [[production]].
+٢. يبقى السؤال الجاي: السيرفر الحقيقي متسمّي إيه؟ لو عندك endpoint زي [[/health]] بيقول البيئة، طلب قراية واحد كفاية:
+
+~~~bash
+NODE_ENV=production1 PAY_SECRET=lab-secret node server.js > server.log &
+curl -s http://127.0.0.1:3000/health
+~~~
+
+~~~text الناتج
+{"ok":true,"env":"production1"}
+~~~
+
+حد سمّاها كده عشان يفرّق بين سيرفرين. بالنسبة للكود، [[production1]] زي [[development]] بالظبط.
+
+٣. الإثبات، **على جهازك بس**:
+
+~~~bash
+curl -s http://127.0.0.1:3000/orders/A-2
+curl -s -w 'HTTP %{http_code}\n' -X POST http://127.0.0.1:3000/webhooks/pay \
+  -H 'x-signature: abababab' -d '{"orderId":"A-2","success":true}'
+curl -s http://127.0.0.1:3000/orders/A-2
+~~~
+
+~~~text الناتج (NODE_ENV=production1)
+{"price":4000,"status":"pending"}
+{"received":true}
+HTTP 200
+{"price":4000,"status":"completed"}
+~~~
+
+طلب بـ ٤٠٠٠ بقى مدفوع بتوقيع [[abababab]]. ونفس الطلب بالظبط و [[NODE_ENV=production]]:
+
+~~~text الناتج
+{"error":"Invalid signature"}
+HTTP 401
+{"price":4000,"status":"pending"}
+~~~
+
+ليه متجرّبهاش على السيرفر الحقيقي؟ لأن لو نجحت، غيّرت طلب حقيقي عند عميل حقيقي. الكود واسم البيئة كفاية كدليل، والتجربة مكانها المعمل.
+
+---
+
+## الباب التاني: صفحة الرجوع
+
+بعد الدفع البوابة بترجّع متصفح العميل على [[/pay/return?order=A-1&success=true]]. و [[handleReturn]] القديمة بتصدّق الكلمة اللي في اللينك:
+
+~~~bash
+curl -s "http://127.0.0.1:3000/pay/return?order=A-1&success=true"
+~~~
+
+~~~text الناتج
+{"order":"A-1","status":"completed"}
+~~~
+
+هنا مفيش توقيع خالص، واللينك بيتكتب في شريط العنوان. القاعدة: **الرجوع للعرض، والإشعار الموقّع هو اللي بيغيّر الحالة.** العميل أصلًا ممكن يقفل المتصفح قبل ما يرجع، فالاعتماد على الصفحة دي غلط حتى من غير تزوير.
+
+---
+
+## قبل التصليح: عدّ من اللوج
+
+لو فرضت التوقيع دلوقتي على سيرفر شغال من شهور، هيحصل إيه للإشعارات الحقيقية؟ مش عارف لحد ما تعدّ:
+
+~~~bash
+grep -c 'signature ok' server.log
+grep -c 'signature BAD' server.log
+~~~
+
+- كله [[ok]]: افرض التوقيع وانت مطمن.
+- فيه [[BAD]] كتير وهي دفعات حقيقية: التحقق نفسه مكتوب غلط (سر قديم، ترتيب حقول) ومحدش شافه لأن الكود كان بيكمّل. صلّحه الأول، وإلا التصليح الأمني هيوقف الدفع كله.
+
+---
+
+## الحل
+
+~~~js pay.js (الجديد)
+const crypto = require("node:crypto");
+
+const sign = (raw, secret) => crypto.createHmac("sha256", secret).update(raw).digest("hex");
+
+function loadConfig(env) {
+  if (!env.PAY_SECRET) throw new Error("PAY_SECRET is missing, refusing to start");
+  const skipSignature = env.PAY_SKIP_SIGNATURE === "1";
+  if (skipSignature && env.NODE_ENV !== "development") {
+    throw new Error($__btPAY_SKIP_SIGNATURE is for development only (NODE_ENV=$__{env.NODE_ENV}), refusing to start$__bt);
+  }
+  return { secret: env.PAY_SECRET, skipSignature };
+}
+
+function signatureOk(raw, signature, secret) {
+  if (typeof signature !== "string" || !/^[0-9a-f]{64}$/.test(signature)) return false;
+  return crypto.timingSafeEqual(Buffer.from(sign(raw, secret)), Buffer.from(signature));
+}
+
+function handleNotice(raw, signature, orders, config) {
+  if (!config.skipSignature && !signatureOk(raw, signature, config.secret)) {
+    console.warn("[pay] signature BAD, rejected");
+    return { status: 401, body: { error: "Invalid signature" } };
+  }
+  const notice = JSON.parse(raw);
+  const order = orders.get(notice.orderId);
+  if (!order) return { status: 404, body: { error: "Unknown order" } };
+  if (notice.success) order.status = "completed";
+  return { status: 200, body: { received: true } };
+}
+
+// the browser comes back here after paying: show the status, never change it
+function handleReturn(query, orders) {
+  const order = orders.get(query.get("order"));
+  return { status: 200, body: { order: query.get("order"), status: order?.status ?? "unknown" } };
+}
+
+module.exports = { sign, loadConfig, handleNotice, handleReturn };
+~~~
+
+وفي [[server.js]] سطرين: [[const config = loadConfig(process.env);]] قبل [[orders]]، و [[handleNotice(..., orders, config)]] بدل [[process.env]].
+
+| القرار | ليه |
+|---|---|
+| الرفض مبقاش فيه [[NODE_ENV]] | مفيش اسم بيئة في الدنيا يفتح الباب |
+| التخطّي بمتغير لوحده [[PAY_SKIP_SIGNATURE=1]] | حاجة خطر لازم حد يكتبها بالقصد، مش تحصل لأن كلمة ناقصة |
+| والمتغير ده بيتقبل في [[development]] بس | هنا المقارنة بنص آمنة: القيمة الغريبة بتوقف السيرفر مش بتفتحه |
+| الفحص وقت التشغيل ([[loadConfig]]) | سر ناقص = السيرفر ميقومش، وتعرف وقت الـ deploy مش بعد شهر |
+| [[JSON.parse]] بعد التوقيع | مفيش سبب تفك كلام حد لسه متعرفوش |
+
+~~~text الناتج (السيرفر الجديد، NODE_ENV=production1، نفس الـ POST المزوّر)
+{"error":"Invalid signature"}
+HTTP 401
+{"price":4000,"status":"pending"}
+~~~
+
+~~~text الناتج (تشغيل بإعداد ناقص، أو بالتخطّي برّه التطوير)
+Error: PAY_SECRET is missing, refusing to start
+Error: PAY_SKIP_SIGNATURE is for development only (NODE_ENV=production1), refusing to start
+~~~
+
+---
+
+## الاختبار اللي يمنع رجوعها
+
+~~~js pay.test.js
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { sign, loadConfig, handleNotice, handleReturn } = require("./pay.js");
+
+const env = { NODE_ENV: "production1", PAY_SECRET: "lab-secret" };
+const freshOrders = () => new Map([["A-2", { price: 4000, status: "pending" }]]);
+const raw = JSON.stringify({ orderId: "A-2", success: true });
+
+test("a forged notice changes nothing, whatever NODE_ENV is called", () => {
+  const orders = freshOrders();
+  const res = handleNotice(raw, "ab".repeat(32), orders, loadConfig(env));
+  assert.equal(orders.get("A-2").status, "pending");
+  assert.deepEqual(res, { status: 401, body: { error: "Invalid signature" } });
+});
+
+test("a notice with no signature changes nothing", () => {
+  const orders = freshOrders();
+  assert.equal(handleNotice(raw, undefined, orders, loadConfig(env)).status, 401);
+  assert.equal(orders.get("A-2").status, "pending");
+});
+
+test("a signed notice completes the order", () => {
+  const orders = freshOrders();
+  assert.equal(handleNotice(raw, sign(raw, "lab-secret"), orders, loadConfig(env)).status, 200);
+  assert.equal(orders.get("A-2").status, "completed");
+});
+
+test("the return page shows the status and never changes it", () => {
+  const orders = freshOrders();
+  handleReturn(new URLSearchParams("order=A-2&success=true"), orders);
+  assert.equal(orders.get("A-2").status, "pending");
+});
+
+test("the server refuses to start without a secret or with skip outside development", () => {
+  assert.throws(() => loadConfig({ NODE_ENV: "production" }), /PAY_SECRET is missing/);
+  assert.throws(() => loadConfig({ ...env, PAY_SKIP_SIGNATURE: "1" }), /development only/);
+  assert.equal(loadConfig({ NODE_ENV: "development", PAY_SECRET: "x", PAY_SKIP_SIGNATURE: "1" }).skipSignature, true);
+});
+~~~
+
+الاختبار الأول بيبص على **الطلب نفسه** قبل رقم الرد: المهم إن مفيش حاجة اتغيرت. و [[NODE_ENV]] فيه هي القيمة اللي وقّعتنا.
+
+~~~text الناتج (الكود الجديد)
+✔ a forged notice changes nothing, whatever NODE_ENV is called
+✔ a notice with no signature changes nothing
+✔ a signed notice completes the order
+✔ the return page shows the status and never changes it
+✔ the server refuses to start without a secret or with skip outside development
+~~~
+
+~~~text نفس الاختبارات على الكود القديم (بعد ما زوّدناله loadConfig فاضية عشان الملف يتحمّل)
+✖ a forged notice changes nothing, whatever NODE_ENV is called
+✖ a notice with no signature changes nothing
+✔ a signed notice completes the order
+✖ the return page shows the status and never changes it
+✖ the server refuses to start without a secret or with skip outside development
+~~~
+
+التشغيل التاني هو الدليل إن الاختبارات بتمسك الثغرة فعلًا. واللي نجح في الاتنين هو الدفع الطبيعي: عشان كده محدش كان واخد باله.
+
+---
+
+## الخلاصة
+
+| اللي ميتلخبطش | |
+|---|---|
+| [[if (bad && env === "production") reject]] | fail-open: أي قيمة تانية بتعدّي |
+| [[if (bad) reject]] | fail-closed: مفيش استثناء بالغلط |
+| صفحة الرجوع | للعرض بس |
+| قبل ما تفرض فحص | عدّ في اللوج كام حقيقي هيقع |
+| الدليل | اختبار بيقع على الكود القديم |`,
+          lines: [
+            R`اسأل السيرفر هو شايف البيئة إيه. ده طلب قراية، آمن على أي سيرفر.`,
+            R`حالة الطلب قبل أي تجربة. من غير السطر ده مش هتعرف مين اللي غيّره.`,
+            R`إشعار بتوقيع أي كلام، على المعمل بس. [[-w 'HTTP %{http_code}\n']] بيطبع رقم الرد بعد الـ body، و [[-d]] هي البيانات.`,
+            R`نفس القراية تاني. ده السطر المهم: [[pending]] يعني الحماية شغالة، مهما كان رقم الرد.`,
+            R`[[grep -c]] بيعدّ السطور بدل ما يطبعها. كام إشعار توقيعه غلط لحد دلوقتي؟`,
+            R`شغّل كل ملفات [[*.test.js]] في الفولدر بـ test runner اللي جوه Node.`,
+          ],
+          sol: R`بـ [[production1]] الطلب بيبقى [[completed]] ورد [[HTTP 200]]، وبـ [[production]] بيفضل [[pending]] ورد [[HTTP 401]]. نفس الكود ونفس الـ POST، والفرق حرف في متغير بيئة. بعد [[pay.js]] الجديد: [[401]] و [[pending]] في الحالتين.
+
+اتشغّل كله في [[node:24-alpine]] بـ [[curl]]، والاختبارات بـ [[node --test]] على Node 24.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** الكود القديم، والقيم دي لـ [[NODE_ENV]]: [["production"]]، و [["Production"]]، و [["prod"]]، و [["production "]] (بمسافة في الآخر)، و [["staging"]]، ومش متسجّل خالص. أنهي واحدة بترفض التوقيع المزوّر؟ اكتب توقعك وبعدين شغّلها في loop.`, done: R`واحدة بس من الستة بترفض، والسكربت طبع ده.`, sol: R`~~~js names.js
+const { handleNotice } = require("./pay.js");
+console.log = () => {};
+const raw = JSON.stringify({ orderId: "A-2", success: true });
+for (const NODE_ENV of ["production", "Production", "prod", "production ", "staging", undefined]) {
+  const orders = new Map([["A-2", { status: "pending" }]]);
+  const res = handleNotice(raw, "forged", orders, { NODE_ENV, PAY_SECRET: "lab-secret" });
+  process.stdout.write($__bt$__{JSON.stringify(NODE_ENV) ?? "undefined"} -> $__{res.status} $__{orders.get("A-2").status}\n$__bt);
+}
+~~~
+
+~~~text الناتج
+"production" -> 401 pending
+"Production" -> 200 completed
+"prod" -> 200 completed
+"production " -> 200 completed
+"staging" -> 200 completed
+undefined -> 200 completed
+~~~
+
+أخطرهم [["production "]]: المسافة اللي في آخر السطر في ملف إعدادات مبتبانش بالعين. وآخر واحدة بتحصل لما حد ينسى المتغير خالص. مقارنة بنص بتقفل على قيمة واحدة وبتفتح على كل الباقي.
+
+عطّلنا [[console.log]] عشان لوج الدالة ميدخلش في الجدول، وطبعنا بـ [[process.stdout.write]].` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** ده لوج المتجر قبل فرض التوقيع. كام سليم وكام غلط؟ وإيه أرقام الطلبات اللي توقيعها غلط؟ وإيه اللي تعمله قبل الـ deploy؟
+
+~~~text pay.log
+2026-08-01T09:12:03Z [pay] signature ok order=A-101
+2026-08-01T11:40:19Z [pay] signature ok order=A-102
+2026-08-02T08:05:44Z [pay] signature BAD order=A-103
+2026-08-02T15:22:10Z [pay] signature ok order=A-104
+2026-08-03T02:31:55Z [pay] signature BAD order=A-250
+2026-08-03T10:00:07Z [pay] signature BAD order=A-105
+~~~`, done: R`٣ و ٣، ومعاك التلات أرقام، وقرار مكتوب بيقول هتدوّر على إيه في لوحة البوابة.`, sol: R`~~~bash
+grep -c "signature ok" pay.log
+grep -c "signature BAD" pay.log
+grep "signature BAD" pay.log | sed 's/.*order=//'
+~~~
+
+~~~text الناتج
+3
+3
+A-103
+A-250
+A-105
+~~~
+
+[[sed 's/.*order=//']] بيمسح كل اللي قبل رقم الطلب.
+
+النص غلط، فمتفرضش التوقيع لسه. افتح لوحة البوابة ودوّر على التلات طلبات: اللي موجود هناك كدفعة حقيقية معناه إن **حسبتك** للتوقيع بتغلط في حالات (صلّحها الأول)، واللي مش موجود هناك إشعار مزوّر، والطلب ده لازم يتراجع بإيدك. الغلطة الشائعة إنك تعتبر كل الـ [[BAD]] هجوم وتفرض الفحص، فالدفع الحقيقي يقف.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** نفس النمط في مكان تاني: [[if (env.NODE_ENV !== "production") return true; return user.role === "admin";]] جوه [[canRefund(user, env)]]. خلّيها fail-closed، وسيب للمطوّر طريقة صريحة يتخطّى بيها على جهازه. واكتب الفحوص.`, done: R`عضو عادي بيترفض في الخمس بيئات، والتخطّي بيرمي error برّه [[development]].`, sol: R`~~~js refund.js
+const assert = require("node:assert/strict");
+
+function canRefund(user, env) {
+  if (env.SKIP_ROLE_CHECK === "1") {
+    if (env.NODE_ENV !== "development") throw new Error("SKIP_ROLE_CHECK is for development only");
+    return true;
+  }
+  return user?.role === "admin";
+}
+
+const member = { role: "member" }, admin = { role: "admin" };
+for (const NODE_ENV of ["production", "prod", "staging", undefined, "development"]) {
+  assert.equal(canRefund(member, { NODE_ENV }), false, NODE_ENV);
+  assert.equal(canRefund(undefined, { NODE_ENV }), false, NODE_ENV);
+  assert.equal(canRefund(admin, { NODE_ENV }), true, NODE_ENV);
+}
+assert.throws(() => canRefund(member, { NODE_ENV: "staging", SKIP_ROLE_CHECK: "1" }), /development only/);
+assert.equal(canRefund(member, { NODE_ENV: "development", SKIP_ROLE_CHECK: "1" }), true);
+console.log("ok");
+~~~
+
+~~~text الناتج
+ok
+~~~
+
+[[user?.role]] مهمة: لو مفيش مستخدم خالص الإجابة [[false]] مش error. والكود القديم كان أسوأ من بتاع التوقيع، لأنه بيفتح على **أي** قيمة غير [[production]] ومن غير حتى تحذير في اللوج.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** زميلك شايف إن الحل «نصلّح الاسم لـ production وخلاص، دقيقة شغل». اكتبله رد في ٤ سطور يقنعه، فيه حالة واحدة محددة الثغرة هترجع فيها، والتصليح بتاعك بياخد قد إيه.`, done: R`الرد فيه سيناريو محدد (مين هيعمل إيه)، ومفيهوش «best practice».`, sol: R`رد نموذجي:
+
+«صلّح الاسم دلوقتي فعلًا، ده بيقفل الباب النهارده. بس الشهر الجاي هنعمل سيرفر [[staging]] متوصل بنفس البوابة، والكود هيرجع يقبل أي توقيع هناك من غير ولا error، زي ما حصل المرة دي. التصليح سطر واحد: نشيل [[NODE_ENV]] من شرط الرفض، والتخطّي يبقى بمتغير لوحده مسموح في [[development]] بس. ومعاه اختبار بـ [[NODE_ENV=production1]] عشان لو حد رجّع الشرط، الـ CI يقع قبل العميل.»
+
+الحلوة في الرد إنه بيوافق على الخطوة السريعة وبيقول ليه مش كفاية. والغلطة الشائعة إنك ترفض اقتراحه كله، فالباب يفضل مفتوح لحد ما تتفقوا.` },
+          ],
+          ref: [
+            { t: "OWASP Top 10 2025: A10 Mishandling of Exceptional Conditions", url: "https://owasp.org/Top10/2025/A10_2025-Mishandling_of_Exceptional_Conditions/" },
+            { t: "OWASP: Fail securely", url: "https://owasp.org/www-community/Fail_securely" },
+            { t: "Node.js: crypto.timingSafeEqual", url: "https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`], sh: R`node`, run: R`import crypto from "node:crypto";
+const sign = (raw, s) => crypto.createHmac("sha256", s).update(raw).digest("hex");
+const raw = '{"orderId":"A-2","success":true}';
+const oldAccepts = (sig, env) => sig === sign(raw, "lab-secret") || env !== "production";
+const newAccepts = (sig) => /^[0-9a-f]{64}$/.test(sig) && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(sign(raw, "lab-secret")));
+const envs = ["production", "Production", "prod", "production ", "staging", undefined];
+console.log("old lets a forged notice in for", envs.filter((e) => oldAccepts("forged", e)).length, "of", envs.length);
+console.log("new:", newAccepts("ab".repeat(32)), newAccepts("forged"), newAccepts(sign(raw, "lab-secret")));`, expect: [R`old lets a forged notice in for 5 of 6`, R`new: false false true`] },
+          ],
+        },
+        {
+          cmd: "إشعار موقّع لطلب تاني",
+          title: R`التوقيع سليم والدفعة حقيقية، بس الطلب اللي اكتمل مش هو اللي اتدفع`,
+          pre: ["sec/إشعار دفع مزوّر بيعدّي", { to: "node/إعادة الإرسال والتكرار", why: R`نفس الإشعار لنفس الطلب مرتين. هنا نفس الإشعار لطلب **تاني**` }],
+          learn: R`تعرف أنهي حقول التوقيع بيحميها وأنهي لأ، وتربط كل دفعة بطلب واحد من عندك انت، مش من الكلام اللي جاي في الإشعار.`,
+          out: R`العميل دفع ٥٠ في قلم، ونفس الإشعار بتوقيعه بعد تغيير حقل واحد خلّى كاميرا بـ ٤٠٠٠ [[completed]]. بعد التصليح: [[409 Payment belongs to another order]].`,
+          desc: R`المرة دي الـ webhook بيرفض أي توقيع غلط، من غير استثناءات. ومع كده فيه ثغرة: التوقيع بيغطي **بعض** حقول الإشعار، ورقم الطلب بتاعك ([[merchantRef]]) مش منهم. والعميل بيشوف نفس القيم ونفس التوقيع في لينك الرجوع في متصفحه.
+
+يعني يقدر يدفع حاجة رخيصة بجد، وياخد الإشعار الموقّع بتاعها، ويبعته ليك برقم طلب أغلى. التوقيع هيطلع سليم، لأنه فعلًا سليم.`,
+          example: R`node covered.js
+node demo.js ./old/pay.js
+node demo.js ./new/pay.js
+node --test`,
+          try: R`شغّل [[covered.js]] على الدالة اللي في الشرح، وقبل ما تبص على الناتج اكتب: لو انت العميل، أنهي حقل تغيّره عشان تكسب؟ وبعدين شغّل [[demo.js]] على القديم والجديد.`,
+          deep: {
+            why: R`«التوقيع سليم» بيجاوب سؤال واحد: القيم **دي بالذات** طلعت من البوابة ومتغيرتش. مبيقولش حاجة عن باقي الحقول اللي جت معاها في نفس الـ JSON، ومبيقولش الإشعار ده بتاع أنهي طلب عندك.`,
+            how: R`وقت ما بتطلب من البوابة تعمل دفعة، هي بترجّعلك رقم الدفعة عندها ([[payId]]). الرقم ده من جوه الحقول الموقّعة. فالربط الصح:
+
+١. وقت الإنشاء: [[order.payId = الرقم اللي رجع]]، ويتحفظ في الداتابيز قبل ما تحوّل العميل للدفع.
+٢. وقت الإشعار: رقم الدفعة الموقّع لازم يساوي المحفوظ على الطلب ده.
+
+كده [[merchantRef]] بقى مجرد طريقة تلاقي بيها الطلب، والقرار مبني على قيمة العميل ميقدرش يغيّرها من غير ما التوقيع يتكسر.`,
+            when: R`مع كل بوابة دفع بتوقّع حقول مختارة مش الـ body كله. افتح صفحة الـ webhook في وثائقها، وانقل قايمة الحقول الموقّعة في comment فوق الكود. ولو بتوقّع الـ body الخام كله، حقل [[merchantRef]] محمي، بس اربط بالرقم المحفوظ برضه.`,
+            mistakes: R`تفتكر إن مقارنة المبلغ كفاية: طلبين بنفس السعر بيعدّوا (أول تمرين). تدوّر على الطلب بـ [[merchantRef]] وتصدّقه. تعمل [[order.payId = n.payId]] لما تلاقيه فاضي: ده بيدّي العميل نفسه حق الربط. ترد [[200]] على الرقم الغلط من غير ما تسجّل: لازم حد يشوفه. وتسيب صفحة الرجوع تغيّر الحالة، فكل ده يبقى من غير فايدة.`
+          },
+          teach: R`## الإشعار والتوقيع
+
+بوابة مخترعة اسمها labpay. الإشعار فيه أربع حقول، وصفحة وثائقها بتقول إنها بتوقّع **تلاتة**:
+
+~~~js old/pay.js
+const crypto = require("node:crypto");
+
+// labpay signs these three fields, in this order. merchantRef is NOT in the list.
+const SIGNED = ["amount", "payId", "success"];
+const sign = (n, secret) => crypto.createHmac("sha256", secret).update(SIGNED.map((k) => String(n[k])).join("|")).digest("hex");
+
+function signatureOk(n, signature, secret) {
+  if (typeof signature !== "string" || !/^[0-9a-f]{64}$/.test(signature)) return false;
+  return crypto.timingSafeEqual(Buffer.from(sign(n, secret)), Buffer.from(signature));
+}
+
+function handleNotice(n, signature, orders, secret) {
+  if (!signatureOk(n, signature, secret)) return { status: 401, error: "Invalid signature" };
+  const order = orders.get(n.merchantRef);
+  if (!order) return { status: 404, error: "Unknown order" };
+  if (n.success) order.status = "completed";
+  return { status: 200 };
+}
+
+module.exports = { sign, handleNotice };
+~~~
+
+- [[SIGNED.map(...).join("|")]]: بياخد التلات حقول بترتيبهم ويلزقهم بـ [[|]]، وده النص اللي بيتوقّع.
+- [[payId]]: رقم الدفعة **عند البوابة**. [[merchantRef]]: رقم الطلب **عندك**، انت بعته لها وهي بترجّعهولك.
+- الكود بيلاقي الطلب بـ [[orders.get(n.merchantRef)]]: الحقل الوحيد اللي محدش وقّع عليه.
+
+كل حاجة تانية هنا صح: hex متفحص، و [[timingSafeEqual]]، ومفيش استثناء لبيئة.
+
+---
+
+## أنهي حقول محمية؟ متخمّنش
+
+غيّر كل حقل لوحده وشوف التوقيع بيتغير ولا لأ:
+
+~~~js covered.js
+const { sign } = require("./old/pay.js");
+const notice = { payId: "P-901", amount: 50, success: true, merchantRef: "A-1", currency: "EGP", paidAt: "2026-08-03T10:00:00Z" };
+const base = sign(notice, "lab-secret");
+for (const key of Object.keys(notice)) {
+  const changed = sign({ ...notice, [key]: "changed" }, "lab-secret") !== base;
+  console.log(key.padEnd(12), changed ? "signed" : "NOT signed");
+}
+~~~
+
+~~~text الناتج
+payId        signed
+amount       signed
+success      signed
+merchantRef  NOT signed
+currency     NOT signed
+paidAt       NOT signed
+~~~
+
+أي حقل [[NOT signed]] اعتبره كلام من المتصفح: تعرضه، ومتبنيش عليه قرار. ولو البوابة مش بتوقّع العملة، والمتجر بيبيع بعملتين، يبقى دي كمان تتقارن باللي عندك.
+
+---
+
+## الثغرة
+
+~~~js demo.js
+const { sign, handleNotice } = require(process.argv[2]);
+const SECRET = "lab-secret";
+// payId is what labpay returned when each payment was created
+const orders = new Map([
+  ["A-1", { item: "pen", price: 50, payId: "P-901", status: "pending" }],
+  ["A-2", { item: "camera", price: 4000, payId: "P-902", status: "pending" }],
+]);
+
+// the buyer pays for the pen. labpay signs this, and the buyer sees it all in the return link
+const real = { payId: "P-901", amount: 50, success: true, merchantRef: "A-1" };
+const signature = sign(real, SECRET);
+console.log("real notice        ", handleNotice(real, signature, orders, SECRET), orders.get("A-1").status);
+
+// the same values and the same signature, only merchantRef is different
+const resent = { ...real, merchantRef: "A-2" };
+console.log("resent for camera  ", handleNotice(resent, signature, orders, SECRET), orders.get("A-2").status);
+
+// for contrast: changing a signed field
+console.log("amount changed     ", handleNotice({ ...resent, amount: 4000 }, signature, orders, SECRET));
+~~~
+
+~~~text node demo.js ./old/pay.js
+real notice         { status: 200 } completed
+resent for camera   { status: 200 } completed
+amount changed      { status: 401, error: 'Invalid signature' }
+~~~
+
+السطر التاني هو الثغرة: دفعة ٥٠ خلّصت طلب بـ ٤٠٠٠. لاحظ إن العميل ميعرفش السر ومكسرش أي تشفير. والسطر التالت بيوري إن التوقيع نفسه شغال تمام في اللي بيغطيه.
+
+الـ idempotency (درس «إعادة الإرسال والتكرار») مبتمسكش دي لوحدها لو العميل بعت الإشعار المعدّل **قبل** ما الأصلي يوصل: أول مرة يتشاف فيها [[P-901]] هتبقى مع الطلب الغلط.
+
+---
+
+## الحل: اربط برقم محفوظ عندك
+
+~~~js new/pay.js
+const crypto = require("node:crypto");
+
+// labpay signs these three fields, in this order. merchantRef is NOT in the list.
+const SIGNED = ["amount", "payId", "success"];
+const sign = (n, secret) => crypto.createHmac("sha256", secret).update(SIGNED.map((k) => String(n[k])).join("|")).digest("hex");
+
+function signatureOk(n, signature, secret) {
+  if (typeof signature !== "string" || !/^[0-9a-f]{64}$/.test(signature)) return false;
+  return crypto.timingSafeEqual(Buffer.from(sign(n, secret)), Buffer.from(signature));
+}
+
+function handleNotice(n, signature, orders, secret) {
+  if (!signatureOk(n, signature, secret)) return { status: 401, error: "Invalid signature" };
+  const order = orders.get(n.merchantRef);
+  if (!order) return { status: 404, error: "Unknown order" };
+  if (!order.payId) { order.review = "notice arrived but no payId was saved"; return { status: 202 }; }
+  if (order.payId !== n.payId) return { status: 409, error: "Payment belongs to another order" };
+  if (n.amount !== order.price) return { status: 409, error: "Amount does not match the order" };
+  if (order.status === "completed") return { status: 200 };
+  if (n.success) order.status = "completed";
+  return { status: 200 };
+}
+
+module.exports = { sign, handleNotice };
+~~~
+
+| السطر | بيرد على | ليه الرقم ده |
+|---|---|---|
+| [[!order.payId]] | طلب قديم من قبل التعديل، أو حفظ الرقم فشل | [[202]] = «استلمت، ولسه». بيستنى إنسان، لا بيكمّل ولا بيضيع |
+| [[order.payId !== n.payId]] | الثغرة | [[409 Conflict]]: الطلب مفهوم بس متعارض مع اللي عندي |
+| [[n.amount !== order.price]] | دفع جزئي، أو سعر اتغير | نفس السبب. ده سور تاني مش بديل للأول |
+| [[status === "completed"]] | نفس الإشعار مرتين | [[200]] من غير شغل، عشان البوابة تبطّل تعيد |
+
+~~~text node demo.js ./new/pay.js
+real notice         { status: 200 } completed
+resent for camera   { status: 409, error: 'Payment belongs to another order' } pending
+amount changed      { status: 401, error: 'Invalid signature' }
+~~~
+
+الترتيب مهم: التوقيع الأول قبل أي قراية من الداتابيز، وبعده الربط، وبعده المبلغ.
+
+---
+
+## الاختبار
+
+~~~js pay.test.js
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { sign, handleNotice } = require("./pay.js");
+
+const SECRET = "lab-secret";
+const shop = () => new Map([
+  ["A-1", { price: 50, payId: "P-901", status: "pending" }],
+  ["A-2", { price: 4000, payId: "P-902", status: "pending" }],
+  ["A-3", { price: 50, status: "pending" }],
+]);
+const send = (orders, notice) => handleNotice(notice, sign(notice, SECRET), orders, SECRET);
+
+test("a real signed notice moved to another order is refused", () => {
+  const orders = shop();
+  const res = send(orders, { payId: "P-901", amount: 50, success: true, merchantRef: "A-2" });
+  assert.equal(orders.get("A-2").status, "pending");
+  assert.deepEqual(res, { status: 409, error: "Payment belongs to another order" });
+});
+
+test("the right payment completes its order, and sending it again is harmless", () => {
+  const orders = shop();
+  const notice = { payId: "P-901", amount: 50, success: true, merchantRef: "A-1" };
+  assert.equal(send(orders, notice).status, 200);
+  assert.equal(send(orders, notice).status, 200);
+  assert.equal(orders.get("A-1").status, "completed");
+});
+
+test("a paid amount that differs from our price is refused", () => {
+  const orders = shop();
+  assert.equal(send(orders, { payId: "P-902", amount: 40, success: true, merchantRef: "A-2" }).status, 409);
+  assert.equal(orders.get("A-2").status, "pending");
+});
+
+test("an order with no saved payId waits for a person", () => {
+  const orders = shop();
+  assert.equal(send(orders, { payId: "P-777", amount: 50, success: true, merchantRef: "A-3" }).status, 202);
+  assert.equal(orders.get("A-3").status, "pending");
+  assert.match(orders.get("A-3").review, /no payId/);
+});
+~~~
+
+~~~text الكود الجديد، وبعده نفس الاختبارات على القديم
+✔ a real signed notice moved to another order is refused
+✔ the right payment completes its order, and sending it again is harmless
+✔ a paid amount that differs from our price is refused
+✔ an order with no saved payId waits for a person
+
+✖ a real signed notice moved to another order is refused
+✔ the right payment completes its order, and sending it again is harmless
+✖ a paid amount that differs from our price is refused
+✖ an order with no saved payId waits for a person
+~~~
+
+[[send]] بتوقّع بنفس دالة [[sign]] بتاعتنا، فالاختبارات دي **مبتثبتش** إن ترتيب الحقول زي البوابة. ده ليه اختبار لوحده بمثال من وثائقها، في درس «401 للسبب الغلط» في كورس الجودة.
+
+---
+
+## اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| مقارنة المبلغ بس | طلبين بنفس السعر بيعدّوا |
+| نخبّي التوقيع من لينك الرجوع | مش في إيدك، البوابة هي اللي بتحطه |
+| [[merchantRef]] طويل عشوائي | بيصعّب التخمين، والعميل أصلًا عارف أرقام طلباته هو |
+| نسأل البوابة عن كل دفعة بـ API | صح ومفيد كتأكيد إضافي، بس لازم برضه تقارن الرقم اللي هترجعه بالمحفوظ |
+
+---
+
+## الخلاصة
+
+- التوقيع بيحمي الحقول اللي **جواه** بس. اعرفهم بالاسم.
+- كل دفعة مربوطة بطلب من وقت الإنشاء، والربط محفوظ عندك.
+- رقم غلط = [[409]] وسطر في اللوج، مش [[200]] في صمت.
+- لينك الرجوع للعرض، عمره ما يغيّر حالة.`,
+          lines: [
+            R`بيغيّر كل حقل لوحده ويحسب التوقيع تاني، ويقولك أنهي حقول محمية.`,
+            R`الكود القديم: الإشعار الحقيقي، وبعده نفس الإشعار لطلب تاني، وبعده تغيير حقل موقّع. [[process.argv[2]]] جوه السكربت بياخد المسار ده.`,
+            R`نفس التلات خطوات على الجديد. المفروض السطر التاني بس هو اللي يتغير.`,
+            R`الاختبارات. شغّلها على القديم كمان عشان تتأكد إنها بتقع عليه.`,
+          ],
+          sol: R`الحقل هو [[merchantRef]]: مش موقّع، وهو اللي بيحدد أنهي طلب يكتمل. تغيير [[amount]] كان هيبان على طول ([[401]]) لأنه جوه التوقيع.
+
+اتشغّل على Node 24 في ويندوز وفي [[node:24-alpine]]. labpay بوابة مخترعة؛ قايمة حقول بوابتك من وثائقها.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** زميلك صلّحها بسطر واحد: [[if (n.amount !== order.price) return 409]] من غير [[payId]]. عندك تلات طلبات: [[A-1]] بـ ٥٠ و [[A-2]] بـ ٤٠٠٠ و [[A-7]] بـ ٥٠. العميل دفع [[A-1]] وبعت الإشعار للتلاتة. مين يكتمل؟`, done: R`توقعت الناتج قبل التشغيل، وعندك جملة بتقول ليه المبلغ مش كفاية.`, sol: R`~~~js same.js
+const { sign } = require("./new/pay.js");
+const SECRET = "lab-secret";
+
+// the only defence here is comparing the amount
+function amountOnly(n, signature, orders) {
+  if (signature !== sign(n, SECRET)) return 401;
+  const order = orders.get(n.merchantRef);
+  if (n.amount !== order.price) return 409;
+  order.status = "completed";
+  return 200;
+}
+
+const orders = new Map([
+  ["A-1", { price: 50, status: "pending" }],
+  ["A-7", { price: 50, status: "pending" }],
+  ["A-2", { price: 4000, status: "pending" }],
+]);
+const paid = { payId: "P-901", amount: 50, success: true, merchantRef: "A-1" };
+const signature = sign(paid, SECRET);
+for (const ref of ["A-1", "A-2", "A-7"]) {
+  console.log(ref, amountOnly({ ...paid, merchantRef: ref }, signature, orders), orders.get(ref).status);
+}
+~~~
+
+~~~text الناتج
+A-1 200 completed
+A-2 409 pending
+A-7 200 completed
+~~~
+
+الكاميرا اتحمت، بس دفعة واحدة بـ ٥٠ خلّصت **طلبين** بـ ٥٠. في متجر كل اشتراكاته بنفس السعر، الحماية دي صفر. المبلغ بيقول «الرقم مظبوط»، مش «الدفعة دي بتاعة الطلب ده».` },
+            { lvl: 'تطبيق', t: R`**ابني:** بوابة تانية بتوقّع الـ body كله ومعاه وقت الإرسال: [[HMAC(time + "." + body)]]، والوقت بيوصل بالثواني في header. اكتب [[check(raw, time, signature, secret, now)]] ترجّع [["ok"]] أو [["bad signature"]] أو [["too old"]] (أكتر من ٥ دقايق). [[now]] بيتبعت من برّه عشان تختبرها.`, done: R`خمس حالات عدّت، منهم وقت جديد مع توقيع قديم، وتوقيع فيه حروف مش إنجليزي.`, sol: R`~~~js fresh.js
+const crypto = require("node:crypto");
+const assert = require("node:assert/strict");
+
+const sign = (time, raw, secret) => crypto.createHmac("sha256", secret).update($__bt$__{time}.$__{raw}$__bt).digest("hex");
+
+function check(raw, time, signature, secret, now = Date.now()) {
+  const expected = sign(time, raw, secret);
+  if (typeof signature !== "string" || !/^[0-9a-f]{64}$/.test(signature)) return "bad signature";
+  if (!crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature))) return "bad signature";
+  if (Math.abs(now - Number(time) * 1000) > 5 * 60_000) return "too old";
+  return "ok";
+}
+
+const now = Date.parse("2026-08-03T10:00:00Z");
+const t = (minutes) => String(now / 1000 + minutes * 60);
+const raw = '{"payId":"P-901","merchantRef":"A-1"}';
+assert.equal(check(raw, t(-1), sign(t(-1), raw, "s"), "s", now), "ok");
+assert.equal(check(raw, t(-6), sign(t(-6), raw, "s"), "s", now), "too old");
+assert.equal(check(raw, t(0), sign(t(-6), raw, "s"), "s", now), "bad signature");
+assert.equal(check(raw.replace("A-1", "A-2"), t(-1), sign(t(-1), raw, "s"), "s", now), "bad signature");
+assert.equal(check(raw, t(-1), "é".repeat(64), "s", now), "bad signature");
+console.log("5 cases ok");
+~~~
+
+~~~text الناتج
+5 cases ok
+~~~
+
+الوقت **جوه** التوقيع، فمحدش يقدر يجدد إشعار قديم (الحالة التالتة). و [[Math.abs]] بترفض كمان وقت جاي من المستقبل.
+
+أول نسخة كتبناها كانت بتفحص [[signature.length !== 64]] بدل الـ regex، والحالة الخامسة وقّعتها بـ [[ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH]]: ٦٤ حرف [[é]] طولهم ٦٤ حرف بس ١٢٨ بايت.
+
+وخد بالك: الخمس دقايق بتقلل وقت إعادة الإرسال، ومبتمنعهاش. الربط بـ [[payId]] لسه لازم.` },
+            { lvl: 'تحدي', t: R`**صلّح نظام شغال:** عندك ٢٠٠ طلب [[pending]] من قبل التعديل ومعندهمش [[payId]] محفوظ. اكتب خطة نشر من ٤ خطوات بحيث مفيش دفعة حقيقية تضيع، ومفيش يوم الثغرة فيه مفتوحة.`, done: R`الخطة بتقول الطلب القديم بيحصله إيه لما إشعاره يوصل، ومين بيشوفه، وإمتى السطر المؤقت يتشال.`, sol: R`إجابة نموذجية:
+
+1. **احفظ الأول:** انشر تعديل صغير بيحفظ [[payId]] على كل طلب جديد وقت إنشاء الدفع. من غير أي رفض لسه.
+2. **املا القديم من المصدر:** من لوحة البوابة أو الـ API بتاعها، هات الدفعات المعلّقة وحط [[payId]] لكل طلب منهم. مش من الإشعارات اللي بتوصل، لأن دي اللي مش واثقين فيها.
+3. **ارفض:** انشر [[handleNotice]] الجديدة. طلب مالوش [[payId]] بيروح لقايمة مراجعة ([[202]] و [[review]])، وحد مسؤول بيبص عليها كل يوم.
+4. **اقفل:** لما مفيش [[pending]] من غير [[payId]]، خلّي العمود [[NOT NULL]] للطلبات اللي اتبعتت للدفع، والحالة دي متبقاش ممكنة أصلًا.
+
+الخطوتين ١ و ٣ منفصلين بالقصد: لو نشرتهم مرة واحدة، أي عميل كان في نص الدفع وقت الـ deploy هيترفض. والغلطة الشائعة هي «املا [[payId]] من أول إشعار يوصل»: ده بالظبط اللي الثغرة محتاجاه.
+
+الخطة دي متكتبة مش متشغّلة؛ اللي اتشغّل هو حالة [[202]] في الاختبار الرابع.` },
+          ],
+          ref: [
+            { t: "Stripe Docs: Webhook signatures and replay attacks", url: "https://docs.stripe.com/webhooks#replay-attacks" },
+            { t: "MDN: 409 Conflict", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/409" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`], sh: R`node`, run: R`import crypto from "node:crypto";
+const SIGNED = ["amount", "payId", "success"];
+const sign = (n) => crypto.createHmac("sha256", "lab-secret").update(SIGNED.map((k) => String(n[k])).join("|")).digest("hex");
+const real = { payId: "P-901", amount: 50, success: true, merchantRef: "A-1" };
+const moved = { ...real, merchantRef: "A-2" };
+console.log("moved notice keeps a valid signature:", sign(moved) === sign(real));
+console.log("changed amount keeps it:", sign({ ...real, amount: 4000 }) === sign(real));
+const saved = { "A-1": "P-901", "A-2": "P-902" };
+console.log("bound to the order:", saved[real.merchantRef] === real.payId, saved[moved.merchantRef] === moved.payId);`, expect: [R`moved notice keeps a valid signature: true`, R`changed amount keeps it: false`, R`bound to the order: true false`] },
+          ],
+        },
+        {
+          cmd: "التحقق رجّع valid من غير سر",
+          title: R`JWT_SECRET فاضي، فدالة التحقق قالت valid لأي توكن`,
+          pre: ["sec/إشعار دفع مزوّر بيعدّي", { to: "web/localStorage و JWT", why: R`لو لسه معرفتش الـ JWT شكله إيه وبيتخزن فين` }],
+          learn: R`تصمم دالة تحقق مفيهاش إجابة تتفهم غلط، وتخلّي السر الناقص يوقف السيرفر، وتختبر كل طريق بيوصل لـ «مش متأكد».`,
+          out: R`كلمة [[garbage]] مكان التوكن رجّعت طلبات **كل** العملاء بـ [[200]] لما السر كان فاضي. بعد التصليح: السيرفر مبيقومش، ولو السر اختفى وهو شغال الدالة بترمي error.`,
+          desc: R`دالة تحقق من JWT في منصة معمل بترجّع [[{ valid, decoded }]]. لو متغير السر فاضي، الدالة بتكتب تحذير وترجّع [[{ valid: true, decoded: null }]]: «مفيش سر، يبقى مفيش حاجة أفحصها».
+
+الكود اللي بينادي بيبص على [[valid]] بس. و [[decoded?.sub]] بقت [[undefined]]، والفلتر اللي بعدها فهم «مفيش مستخدم محدد» على إنها «هات الكل». تلات سطور كل واحد فيهم شكله معقول، ومع بعض بيفتحوا الداتا كلها.`,
+          example: R`node demo-old.js
+docker compose config
+docker compose -f strict.yaml config
+node --test`,
+          try: R`شغّل [[demo-old.js]] من الشرح. قبل ما تقرا الناتج: السطر التالت (سر فاضي + [[garbage]]) هيرجّع كام طلب، وليه مش صفر؟`,
+          deep: {
+            why: R`السر الفاضي مش حالة نادرة: ملف [[.env]] متنسخش، أو اسم المتغير اتغيّر، أو [[docker compose]] مالقاهوش فحط نص فاضي وكمّل. المكتبات المعروفة بترمي error في الحالة دي. الثغرة بتيجي من الغلاف الصغير اللي بنكتبه حواليها عشان «مايوقعش على جهاز المطوّر».`,
+            how: R`المشكلة في شكل الإجابة. [[{ valid: true, decoded: null }]] فيها معلومتين بيكدّبوا بعض، واللي بينادي لازم يفتكر يبص على الاتنين.
+
+التصميم الأأمن بيرجّع حاجة واحدة:
+**payload** = اتفحص على سرك وطلع سليم.
+**null** = مرفوض، أيًا كان السبب.
+**throw** = معرفتش أفحص، ودي غلطة إعداد مش غلطة مستخدم.
+
+كده مفيش طريقة تاخد «سليم» من غير ما يبقى معاك مستخدم.`,
+            when: R`أي دالة اسمها [[verify]] أو [[check]] أو [[is...Allowed]] أو [[validate]]: اسأل بترجّع إيه لو الإعداد ناقص، أو الخدمة اللي بتسألها واقعة، أو رمت error جواها. دوّر على [[catch { return true }]] و [[if (!secret) return]].`,
+            mistakes: R`تحط سر افتراضي في الكود: [[process.env.JWT_SECRET || "secret"]]. ده أسوأ من الفاضي، لأن أي حد قرا الكود يقدر يعمل توكن سليم. تعتبر تحذير في اللوج حماية. تفحص وقت التشغيل بس وتسيب الدالة نفسها بتعدّي. تستخدم [[jwt.decode]] مكان [[jwt.verify]]: دي بتفك وبس. وتكتب فلتر معناه «لو مفيش مستخدم هات الكل».`
+          },
+          teach: R`## الكود
+
+~~~js old/auth.js
+const crypto = require("node:crypto");
+
+const b64 = (x) => Buffer.from(x).toString("base64url");
+const mac = (data, secret) => crypto.createHmac("sha256", secret).update(data).digest("base64url");
+
+function signToken(payload, secret) {
+  const data = b64('{"alg":"HS256","typ":"JWT"}') + "." + b64(JSON.stringify(payload));
+  return data + "." + mac(data, secret);
+}
+
+function verifyToken(token, secret) {
+  if (!secret) {
+    console.warn("[auth] JWT_SECRET is not set, skipping check");
+    return { valid: true, decoded: null };
+  }
+  const [head, body, sig] = String(token).split(".");
+  if (sig !== mac($__bt$__{head}.$__{body}$__bt, secret)) return { valid: false, decoded: null };
+  return { valid: true, decoded: JSON.parse(Buffer.from(body, "base64url")) };
+}
+
+module.exports = { signToken, verifyToken };
+~~~
+
+~~~js old/app.js
+const { verifyToken } = require("./auth.js");
+
+const ORDERS = [
+  { id: 1, userId: "sara", total: 120 },
+  { id: 2, userId: "omar", total: 900 },
+];
+
+function listOrders(token, env) {
+  const { valid, decoded } = verifyToken(token, env.JWT_SECRET);
+  if (!valid) return { status: 401 };
+  const userId = decoded?.sub;
+  return { status: 200, orders: ORDERS.filter((o) => !userId || o.userId === userId) };
+}
+
+module.exports = { listOrders };
+~~~
+
+الـ JWT تلات أجزاء بينهم نقطة: الرأس، والبيانات، والتوقيع. كتبنا الـ HMAC بـ [[node:crypto]] عشان تشوف كل خطوة؛ في مشروعك استخدم مكتبة ([[jose]] أو [[jsonwebtoken]]).
+
+---
+
+## التشغيل: تلات حالات
+
+~~~js demo-old.js
+const { signToken } = require("./old/auth.js");
+const { listOrders } = require("./old/app.js");
+const secret = "a-long-lab-secret-of-32-characters!!";
+const sara = signToken({ sub: "sara" }, secret);
+console.log("secret set,   sara's token:", JSON.stringify(listOrders(sara, { JWT_SECRET: secret })));
+console.log("secret set,   garbage     :", JSON.stringify(listOrders("garbage", { JWT_SECRET: secret })));
+console.log("secret empty, garbage     :", JSON.stringify(listOrders("garbage", { JWT_SECRET: "" })));
+~~~
+
+~~~text الناتج
+secret set,   sara's token: {"status":200,"orders":[{"id":1,"userId":"sara","total":120}]}
+secret set,   garbage     : {"status":401}
+[auth] JWT_SECRET is not set, skipping check
+secret empty, garbage     : {"status":200,"orders":[{"id":1,"userId":"sara","total":120},{"id":2,"userId":"omar","total":900}]}
+~~~
+
+أول سطرين هما اللي أي حد هيجرّبهم، والاتنين سليمين. التالت بيحصل بس لما الإعداد ينقص، ومفيش ولا error: تحذير في لوج محدش بيقراه، ورد [[200]].
+
+امشي مع السلسلة:
+
+| الخطوة | القيمة | شكلها لوحدها |
+|---|---|---|
+| [[verifyToken]] | [[{ valid: true, decoded: null }]] | «مفيش سر على جهازي، عدّيها» |
+| [[if (!valid)]] | مدخلش | «فحصنا الـ valid» |
+| [[decoded?.sub]] | [[undefined]] | «[[?.]] عشان مايوقعش» |
+| [[!userId \|\| ...]] | [[true]] لكل الصفوف | «الأدمن بيشوف الكل من غير فلتر» |
+
+[[?.]] هنا خبّت المشكلة: من غيرها الكود كان هيقع بـ [[TypeError]] ومحدش كان هيشوف داتا حد.
+
+---
+
+## السر بيبقى فاضي إزاي؟
+
+~~~yaml compose.yaml
+services:
+  api:
+    image: node:24-alpine
+    environment:
+      JWT_SECRET: $__{JWT_SECRET}
+~~~
+
+والمتغير مش موجود على الجهاز:
+
+~~~text docker compose config
+level=warning msg="The \"JWT_SECRET\" variable is not set. Defaulting to a blank string."
+services:
+  api:
+    environment:
+      JWT_SECRET: ""
+    image: node:24-alpine
+~~~
+
+[[docker compose]] حط نص فاضي وكمّل برقم خروج ٠. خلّيه يقف:
+
+~~~yaml strict.yaml
+services:
+  api:
+    image: node:24-alpine
+    environment:
+      JWT_SECRET: $__{JWT_SECRET:?set it in .env}
+~~~
+
+~~~text docker compose -f strict.yaml config
+error while interpolating services.api.environment.JWT_SECRET: required variable JWT_SECRET is missing a value: set it in .env
+~~~
+
+ورقم الخروج ١. [[:?]] معناها «لازم يبقى موجود ومش فاضي، وإلا اطبع الرسالة دي ووقّف كل حاجة».
+
+---
+
+## المكتبة نفسها بترفض
+
+جرّبنا [[jsonwebtoken]] 9.0.3 بتوكن سليم، مرة بسر [[undefined]] ومرة بنص فاضي:
+
+~~~text الناتج (jwt.verify)
+undefined JsonWebTokenError: secret or public key must be provided
+"" JsonWebTokenError: secret or public key must be provided
+~~~
+
+يعني المكتبة fail-closed من الأول. اللي فتح الباب هو [[if (!secret) return { valid: true }]] اللي اتكتبت قبلها عشان الـ error ده ميظهرش.
+
+---
+
+## الحل
+
+~~~js new/auth.js
+const crypto = require("node:crypto");
+
+const b64 = (x) => Buffer.from(x).toString("base64url");
+const mac = (data, secret) => crypto.createHmac("sha256", secret).update(data).digest("base64url");
+
+function signToken(payload, secret) {
+  const data = b64('{"alg":"HS256","typ":"JWT"}') + "." + b64(JSON.stringify(payload));
+  return data + "." + mac(data, secret);
+}
+
+// one answer means "checked and good": the payload. Everything else is null.
+function verifyToken(token, secret, now = Date.now()) {
+  if (!secret) throw new Error("JWT_SECRET is not set");
+  const parts = String(token).split(".");
+  if (parts.length !== 3) return null;
+  const [head, body, sig] = parts;
+  const expected = Buffer.from(mac($__bt$__{head}.$__{body}$__bt, secret));
+  const given = Buffer.from(sig);
+  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
+  const payload = JSON.parse(Buffer.from(body, "base64url"));
+  if (!payload.sub || !payload.exp || payload.exp * 1000 <= now) return null;
+  return payload;
+}
+
+module.exports = { signToken, verifyToken };
+~~~
+
+~~~js new/app.js
+const { verifyToken } = require("./auth.js");
+
+const ORDERS = [
+  { id: 1, userId: "sara", total: 120 },
+  { id: 2, userId: "omar", total: 900 },
+];
+
+function loadConfig(env) {
+  if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) throw new Error("JWT_SECRET must be set (32+ characters), refusing to start");
+  return { jwtSecret: env.JWT_SECRET };
+}
+
+function listOrders(token, config) {
+  const user = verifyToken(token, config.jwtSecret);
+  if (!user) return { status: 401 };
+  return { status: 200, orders: ORDERS.filter((o) => o.userId === user.sub) };
+}
+
+module.exports = { loadConfig, listOrders };
+~~~
+
+- تلات أسوار، كل واحد كفاية لوحده: السيرفر ميقومش ([[loadConfig]])، والدالة ترمي، والفلتر مفيهوش «هات الكل».
+- الفلتر بقى [[o.userId === user.sub]] بس. صفحة الأدمن تبقى دالة تانية بفحص دور صريح، مش «لو مفيش مستخدم».
+- [[!payload.sub || !payload.exp]]: توكن موقّع صح بس ناقص مالك أو معاد انتهاء بيترفض برضه.
+
+---
+
+## الاختبار: كل طرق «مش متأكد»
+
+~~~js app.test.js
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { signToken } = require("./auth.js");
+const { loadConfig, listOrders } = require("./app.js");
+
+const env = { JWT_SECRET: "a-long-lab-secret-of-32-characters!!" };
+const later = Math.floor(Date.now() / 1000) + 3600;
+
+test("a user sees only their own orders", () => {
+  const res = listOrders(signToken({ sub: "sara", exp: later }, env.JWT_SECRET), loadConfig(env));
+  assert.deepEqual(res.orders.map((o) => o.id), [1]);
+});
+
+test("the server refuses to start without a real secret", () => {
+  for (const JWT_SECRET of [undefined, "", "short"]) assert.throws(() => loadConfig({ JWT_SECRET }), /refusing to start/);
+});
+
+test("anything that was not checked is refused", () => {
+  const config = loadConfig(env);
+  const good = signToken({ sub: "sara", exp: later }, env.JWT_SECRET);
+  const bad = {
+    missing: undefined,
+    empty: "",
+    garbage: "garbage",
+    "other secret": signToken({ sub: "sara", exp: later }, "x".repeat(40)),
+    "no signature": good.split(".").slice(0, 2).join(".") + ".",
+    "no sub": signToken({ exp: later }, env.JWT_SECRET),
+    expired: signToken({ sub: "sara", exp: 1 }, env.JWT_SECRET),
+  };
+  for (const [name, token] of Object.entries(bad)) assert.deepEqual(listOrders(token, config), { status: 401 }, name);
+});
+
+test("if the secret disappears while running, it throws instead of passing", () => {
+  assert.throws(() => listOrders("garbage", { jwtSecret: "" }), /JWT_SECRET is not set/);
+});
+~~~
+
+~~~text الناتج
+✔ a user sees only their own orders
+✔ the server refuses to start without a real secret
+✔ anything that was not checked is refused
+✔ if the secret disappears while running, it throws instead of passing
+~~~
+
+[[name]] آخر معامل في [[deepEqual]] بيبقى رسالة الفشل، فلو حالة وقعت تعرف أنهي واحدة من السبعة.
+
+---
+
+## الخلاصة
+
+| الشكل | المشكلة | بداله |
+|---|---|---|
+| [[{ valid: true, decoded: null }]] | إجابتين بيكدّبوا بعض | payload أو [[null]] |
+| [[if (!secret) return ok]] | إعداد ناقص = باب مفتوح | [[throw]] |
+| [[secret \|\| "secret"]] | سر مكتوب في الكود | السيرفر ميقومش |
+| [[!userId \|\| match]] | «مفيش مستخدم» = «كل المستخدمين» | دالة أدمن لوحدها |
+| [[$__{VAR}]] في compose | فاضي في صمت | [[$__{VAR:?message}]] |`,
+          lines: [
+            R`التلات حالات على الكود القديم: توكن سليم، وكلام فاضي، وكلام فاضي مع سر فاضي.`,
+            R`بيطبع الملف بعد ما المتغيرات تتحط مكانها، من غير ما يشغّل حاجة. هنا بتشوف [[JWT_SECRET: ""]] قبل ما توصل لسيرفر.`,
+            R`نفس الملف بـ [[:?]]: بيقف برسالة ورقم خروج ١. [[-f]] بيختار ملف غير الافتراضي.`,
+            R`الاختبارات الأربعة على الكود الجديد.`,
+          ],
+          sol: R`السطر التالت بيرجّع **الاتنين**. [[decoded]] بقت [[null]]، و [[decoded?.sub]] بقت [[undefined]]، و [[!undefined]] = [[true]]، فالفلتر عدّى كل الصفوف. لو الفلتر كان [[o.userId === userId]] بس كان هيرجّع صفر: برضه غلط ([[200]] من غير دخول)، بس من غير تسريب.
+
+اتشغّل على Node 24، و Docker Compose، و [[jsonwebtoken]] 9.0.3 في [[node:24-alpine]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** أقل تصليح ممكن من غير ما تلمس الدالة: [[if (!valid || !decoded) return 401]] عند اللي بينادي. جرّبه على أربع حالات: توكن سليم و [[garbage]]، كل واحد بسر وبدون سر. إيه اللي اتصلح، وإيه اللي لسه غلط؟`, done: R`الأربع نتايج، وجملة بتقول ليه ده مش كفاية لوحده.`, sol: R`~~~js patch.js
+const { signToken, verifyToken } = require("./old/auth.js");
+console.warn = () => {};
+const guard = (token, secret) => { const { valid, decoded } = verifyToken(token, secret); return !valid || !decoded ? 401 : 200; };
+const s = "a-long-lab-secret-of-32-characters!!";
+console.log("good token       ", guard(signToken({ sub: "sara" }, s), s));
+console.log("garbage          ", guard("garbage", s));
+console.log("garbage, no secret", guard("garbage", ""));
+console.log("good, no secret  ", guard(signToken({ sub: "sara" }, s), ""));
+~~~
+
+~~~text الناتج
+good token        200
+garbage           401
+garbage, no secret 401
+good, no secret   401
+~~~
+
+الباب اتقفل في التلاتة. ده تصليح سليم للنهارده لو الدالة في مكتبة مش بتاعتك. اللي لسه غلط: السطر الرابع، عميل بتوكن سليم بيترفض ومحدش عارف إن السبب إعداد ناقص (كان لازم السيرفر ميقومش)، وأي مكان تاني بينادي الدالة ونسي [[!decoded]] لسه مفتوح.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** قايمة الممنوعين من الإرسال: [[async function isBlocked(email) { try { return (await load()).includes(email); } catch { return false; } }]]. لو الداتابيز واقعة، الممنوع بيتبعتله. خلّيها تفرّق بين «مش ممنوع» و «معرفتش»، والإرسال يتأجّل في الحالة التانية.`, done: R`التلات نتايج [[sent]] و [[refused]] و [[queued]] عدّوا في الفحص.`, sol: R`~~~js spam.js
+const assert = require("node:assert/strict");
+
+// before: catch { return false } meant "the list is down, so nobody is blocked"
+async function isBlocked(email, load) {
+  let list;
+  try {
+    list = await load();
+  } catch (error) {
+    throw new Error("block list is unavailable", { cause: error });
+  }
+  return list.includes(email);
+}
+
+async function send(email, load) {
+  try {
+    return (await isBlocked(email, load)) ? "refused" : "sent";
+  } catch {
+    return "queued";
+  }
+}
+
+(async () => {
+  const up = async () => ["bad@lab.test"], down = async () => { throw new Error("ECONNREFUSED"); };
+  assert.equal(await send("sara@lab.test", up), "sent");
+  assert.equal(await send("bad@lab.test", up), "refused");
+  assert.equal(await send("bad@lab.test", down), "queued");
+  console.log("sent / refused / queued");
+})();
+~~~
+
+~~~text الناتج
+sent / refused / queued
+~~~
+
+الدالة اللي بتفحص بترمي، واللي بينادي هو اللي يقرر يعمل إيه بـ «معرفتش»: هنا يأجّل. [[{ cause: error }]] بيحتفظ بالسبب الأصلي للوج. والغلطة الشائعة إنك تخلّي الـ [[catch]] يرجّع [[true]]: كده الداتابيز لما تقع بتمنع كل الناس، وده برضه إجابة كاذبة.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** في مشروع عندك (أو أي ريبو مفتوح بتستخدمه)، دوّر على الأنماط التلاتة: سر ليه قيمة افتراضية، و [[catch]] بيرجّع إجابة متساهلة، ورجوع مبكر لما الإعداد ناقص. اكتب أوامر [[grep]] وصنّف أول ٥ نتايج: خطر ولا عادي، وليه.`, done: R`تلات أوامر، وخمس نتايج كل واحدة قدامها حكم بسبب.`, sol: R`~~~bash
+grep -rnE 'env\.[A-Z_]*(SECRET|KEY|TOKEN)[A-Z_]* *(\|\||\?\?)' src
+grep -rnE -A2 'catch' src | grep -E 'return (true|\{ *(ok|valid): *true)'
+grep -rnE 'if \(!.*(secret|key|config)' src
+~~~
+
+على فولدر [[src]] تجريبي فيه أربع ملفات صغيرين، النتايج اتصنّفت كده:
+
+| النتيجة | الحكم |
+|---|---|
+| [[process.env.JWT_SECRET \|\| "dev-secret"]] | خطر: أي حد قرا الكود يعمل توكن سليم |
+| [[process.env.MAPS_KEY ?? ""]] والمفتاح للخريطة بس | عادي: الخريطة هتقع، ومفيش صلاحية بتتفتح |
+| [[catch { return true }]] حوالين فحص صلاحية | خطر: الفحص لما يقع كله بيعدّي |
+| [[if (!config.secret) return next()]] | خطر: ده نفس الدرس |
+| [[if (!secret) throw new Error(...)]] | سليم: ده الشكل المطلوب |
+
+السؤال اللي بتحكم بيه: «لو السطر ده اتنفّذ، حد هياخد حاجة مش من حقه؟». الأوامر بتجيب **مرشحين** مش أحكام: كلمة [[key]] هتجيبلك مفاتيح [[Map]] كمان. الغلطة الشائعة إنك تصلّح كل النتايج من غير ما تقراها.` },
+          ],
+          ref: [
+            { t: "RFC 8725: JSON Web Token Best Current Practices", url: "https://www.rfc-editor.org/rfc/rfc8725" },
+            { t: "Docker Docs: Interpolation in Compose files", url: "https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/" },
+            { t: "OWASP Cheat Sheet: JSON Web Token", url: "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`], sh: R`node`, run: R`const ORDERS = [{ id: 1, userId: "sara" }, { id: 2, userId: "omar" }];
+const oldVerify = (token, secret) => (!secret ? { valid: true, decoded: null } : { valid: false, decoded: null });
+const oldList = (token, secret) => { const { valid, decoded } = oldVerify(token, secret); const userId = decoded?.sub; return valid ? ORDERS.filter((o) => !userId || o.userId === userId).length : 401; };
+console.log("old, secret set:", oldList("garbage", "s"), "| old, secret empty:", oldList("garbage", ""));
+const newVerify = (token, secret) => { if (!secret) throw new Error("JWT_SECRET is not set"); return null; };
+try { newVerify("garbage", ""); console.log("passed"); } catch (e) { console.log("new, secret empty:", e.message); }`, expect: [R`old, secret set: 401 | old, secret empty: 2`, R`new, secret empty: JWT_SECRET is not set`] },
+          ],
+        },
+        {
+          cmd: "اختبرت الصلاحيات بحساب أدمن",
+          title: R`كل صفحات المدرب شغالة، لأن اللي بيجرّب أدمن: اختبر السياسة بأضعف حساب`,
+          pre: ["data/policies و auth.uid()", "data/transaction", "sec/1. Broken Access Control"],
+          learn: R`تكتب اختبار صلاحيات بيشتغل جوه transaction بترجع لوحدها، بحساب عادي، وبيعدّ اللي **مينفعش** يتشاف مش بس اللي المفروض يتشاف.`,
+          out: R`بحساب الأدمن مفيش أي مشكلة ظاهرة. وبحساب مدرب مش أدمن: [[other attempts = 2 (want 0)]]، يعني كل مدرب شايف درجات طلاب غيره. وبعد تصليح سطر: [[0]].`,
+          desc: R`منصة كورسات معمل: كل عضو بيشوف محاولاته في الاختبارات، والمدرب بيشوف محاولات طلابه هو بس، والأدمن بيشوف الكل. اتجرّبت كل صفحات المدرب في المتصفح واشتغلت. الحساب اللي اتجرّب بيه كان مدرب **وأدمن** في نفس الوقت.
+
+كل سياسة فيها [[or is_admin()]]، فالتجربة دي كانت هتنجح مهما كان باقي الشرط مكتوب إزاي. وفعلًا كان فيه شرط ناقص.`,
+          example: R`docker run -d --rm --name pg-lab -e POSTGRES_PASSWORD=lab postgres:18
+docker exec -i pg-lab psql -U postgres -q < setup.sql
+docker exec -i pg-lab psql -U postgres -q < test-coach.sql
+docker exec -i pg-lab psql -U postgres -q < fix.sql
+docker exec -i pg-lab psql -U postgres -q < test-coach.sql
+docker stop pg-lab`,
+          try: R`قبل ما تشغّل حاجة: اقرا سياسة [["coach or admin reads"]] في [[setup.sql]] ودوّر على الغلطة بعينك دقيقة. وبعدين شغّل [[test-coach.sql]] وشوف هو لقاها في كام سطر.`,
+          deep: {
+            why: R`تسريب الصلاحيات مالوش شكل. الصفحة بتفتح والجدول مليان والمدرب مبسوط، ومحدش بيقول «أنا شايف زيادة». والحساب اللي بنبني بيه دايمًا أقوى حساب، فهو آخر واحد يكتشفها.`,
+            how: R`أي شرط شكله [[A or B or is_admin()]] مع حساب أدمن بيبقى [[true]] من غير ما Postgres يبص على [[A]] و [[B]]. يعني انت اختبرت [[is_admin()]] ومختبرتش غيرها.
+
+الاختبار الصح فيه تلات حاجات:
+١. **أضعف حساب** يقدر يوصل للصفحة: مدرب ومش أدمن.
+٢. **رقمين لكل قاعدة:** اللي المفروض يشوفه (٢)، واللي مينفعش (٠). الرقم الأول لوحده بينجح مع سياسة مفتوحة للكل.
+٣. **[[row_count]] بعد أي تعديل:** الـ RLS مبترفضش الـ UPDATE، بتخفي الصف، فبيرجع نجاح على صفر صفوف.`,
+            when: R`بعد أي سياسة جديدة أو متعدّلة، وقبل ما تقول «الصلاحيات تمام». وأي مرة جرّبت فيها بحسابك الشخصي: غالبًا هو أدمن.`,
+            mistakes: R`تعمل حساب تجربة وتديله أدمن «عشان أشوف الصفحة». تعدّ المسموح بس. تفهم [[UPDATE 0]] إنها نجحت. تشغّل الاختبار كـ [[postgres]] من غير [[set role]]: الـ superuser بيتخطى الـ RLS كلها. تقرا [[auth.users]] بعد ما بدّلت الدور فيطلع [[permission denied for table users]]. وتسيب صفوف التجربة في القاعدة فالاختبار اللي بعده يطلّع تسريب وهمي (تمرين ٢).`
+          },
+          teach: R`## المعمل: الحاجات اللي Supabase بتديهالك، على Postgres عادي
+
+الدوال والأدوار دي موجودة جاهزة في Supabase ([[anon]] و [[authenticated]] و [[auth.uid()]]). بنيناها بإيدنا عشان المعمل يشتغل في كونتينر واحد:
+
+~~~sql setup.sql
+-- the parts Supabase gives you, rebuilt in plain Postgres
+create role anon nologin; create role authenticated nologin;
+create schema auth;
+create table auth.users (id int primary key, email text);
+create function auth.uid() returns int language sql stable as
+  $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::int $$;
+grant usage on schema auth to anon, authenticated;
+
+create table profiles (id int primary key, role text not null default 'member');
+create table coach_members (coach_id int, member_id int, primary key (coach_id, member_id));
+create table attempts (id int primary key, member_id int, quiz text, score int);
+insert into auth.users values (1,'lina@lab.test'),(2,'karim@lab.test'),(3,'sara@lab.test'),(4,'omar@lab.test');
+insert into profiles values (1,'admin'),(2,'member'),(3,'member'),(4,'member');
+insert into coach_members values (1,3),(2,3);
+insert into attempts values (10,3,'html',80),(11,3,'css',65),(12,4,'html',40),(13,4,'css',95);
+
+create function is_admin() returns boolean language sql stable security definer set search_path = '' as
+  $$ select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin') $$;
+
+alter table attempts enable row level security;
+alter table coach_members enable row level security;
+create policy "own links" on coach_members for select using (coach_id = auth.uid() or is_admin());
+create policy "coach or admin reads" on attempts for select
+  using (member_id = auth.uid() or is_admin() or exists (select 1 from coach_members));
+create policy "owner edits unfinished" on attempts for update
+  using (is_admin() or (member_id = auth.uid() and score is null));
+grant select on profiles, coach_members to authenticated;
+grant select, update on attempts to authenticated;
+~~~
+
+الناس: [[lina]] أدمن ومدربة لسارة، و [[karim]] مدرب لسارة **بس** ومش أدمن، و [[sara]] و [[omar]] أعضاء. في Supabase الأرقام دي [[uuid]] والمنطق هو هو.
+
+---
+
+## التجربة اللي خدعتنا
+
+~~~sql
+begin;
+select set_config('request.jwt.claim.sub', '1', true);   -- lina
+set local role authenticated;
+select id, member_id, quiz, score from attempts order by id;
+rollback;
+~~~
+
+~~~text الناتج
+ id | member_id | quiz | score 
+----+-----------+------+-------
+ 10 |         3 | html |    80
+ 11 |         3 | css  |    65
+ 12 |         4 | html |    40
+ 13 |         4 | css  |    95
+(4 rows)
+~~~
+
+لينا أدمن، فالأربع صفوف صح. الصفحة شغالة، والاختبار ده ميقدرش يقولك أي حاجة عن شرط المدرب.
+
+- [[set_config(..., true)]]: بيحط قيمة لحد آخر الـ transaction بس ([[true]] = local). ودي اللي [[auth.uid()]] بتقراها.
+- [[set local role authenticated]]: من هنا انت مش superuser، والـ RLS بدأت تتطبق.
+- [[rollback]]: مفيش حاجة من التجربة هتفضل.
+
+---
+
+## الاختبار اللي بيشوف
+
+~~~sql test-coach.sql
+do $t$
+declare
+  r text := '';
+  n int;
+begin
+  -- read what you need as the owner, before switching role
+  perform 1 from auth.users where id = 2 and email = 'karim@lab.test';
+  if not found then raise exception 'test user is missing'; end if;
+  r := r || format(E'karim role=%s, coach of member 3 only\n', (select role from profiles where id = 2));
+
+  perform set_config('request.jwt.claim.sub', '2', true);
+  execute 'set local role authenticated';
+
+  select count(*) into n from attempts where member_id = 3;
+  r := r || format(E'my member''s attempts = %s (want 2)\n', n);
+  select count(*) into n from attempts where member_id <> 3;
+  r := r || format(E'other attempts        = %s (want 0)\n', n);
+
+  update attempts set score = 100 where id = 10;
+  get diagnostics n = row_count;
+  r := r || format(E'scores i could change = %s (want 0)\n', n);
+
+  begin
+    insert into attempts values (99, 3, 'js', 100);
+    r := r || E'insert a score        = ALLOWED (want refused)\n';
+  exception when others then
+    r := r || format(E'insert a score        = refused: %s\n', sqlerrm);
+  end;
+
+  raise exception E'RESULTS\n%', r;
+end $t$;
+~~~
+
+~~~text الناتج (قبل التصليح)
+ERROR:  RESULTS
+karim role=member, coach of member 3 only
+my member's attempts = 2 (want 2)
+other attempts        = 2 (want 0)
+scores i could change = 0 (want 0)
+insert a score        = refused: permission denied for table attempts
+~~~
+
+**[[other attempts = 2]]**: كريم شايف محاولات عمر، وهو مش طالب عنده. لو كنا عدّينا السطر اللي فوقه بس ([[2 (want 2)]]) كنا هنقول تمام.
+
+| الحتة | ليه كده |
+|---|---|
+| [[do $t$ ... $t$]] | كود plpgsql بيتنفّذ مرة من غير ما تعمل دالة. و [[$t$]] بديل علامات التنصيص عشان النص جواه [[']] |
+| القراية من [[auth.users]] الأول | بعد ما تبدّل الدور هيطلع [[permission denied for table users]] (جربناها) |
+| [[get diagnostics n = row_count]] | كام صف الـ UPDATE لمسه. الأمر نفسه بينجح حتى لو صفر |
+| [[begin ... exception ... end]] جوه البلوك | savepoint: المحاولة اللي بتقع مبتوقّعش باقي الاختبار |
+| [[raise exception]] في الآخر | بيطبع النتايج **وبيرجّع كل حاجة**. عشان كده كلمة [[ERROR]] هنا هي النجاح |
+
+بعده اتأكدنا إن مفيش حاجة فضلت: [[select count(*), max(score) from attempts]] طلّعت [[4]] و [[95]]، زي الأول.
+
+---
+
+## السبب والتصليح
+
+~~~sql
+exists (select 1 from coach_members)
+~~~
+
+الجملة دي بتسأل «فيه أي صف في [[coach_members]]؟»، مش «العضو **ده** طالب عندي؟». كريم ليه صف واحد (سارة)، فالإجابة [[true]] على كل محاولات كل الناس. اللي ناقص ربط بالصف اللي بيتفحص:
+
+~~~sql fix.sql
+drop policy "coach or admin reads" on attempts;
+create policy "coach or admin reads" on attempts for select using (
+  member_id = auth.uid()
+  or is_admin()
+  or exists (select 1 from coach_members c where c.member_id = attempts.member_id and c.coach_id = auth.uid())
+);
+~~~
+
+~~~text نفس الاختبار بعد التصليح
+karim role=member, coach of member 3 only
+my member's attempts = 2 (want 2)
+other attempts        = 0 (want 0)
+scores i could change = 0 (want 0)
+insert a score        = refused: permission denied for table attempts
+~~~
+
+[[attempts.member_id]] مكتوبة بالاسم الكامل بالقصد: جوه [[exists]] فيه جدولين عندهم [[member_id]]، ولو كتبتها لوحدها Postgres هياخد الأقرب. جربناها، و [[pg_policies]] ورّت الشرط اتحفظ [[c.member_id = c.member_id]]، وكريم رجع يشوف محاولتين مش بتوعه.
+
+---
+
+## [[UPDATE 0]] مش رفض ومش نجاح
+
+عمر حاول يغيّر درجته:
+
+~~~text الناتج (psql كعضو 4)
+update attempts set score = 100 where id = 12;
+UPDATE 0
+select id, score from attempts where id = 12;
+ id | score 
+----+-------
+ 12 |    40
+~~~
+
+مفيش error. شرط [[using]] في سياسة الـ UPDATE بيخفي الصف، فالأمر ملقاش حاجة يعدّلها ورجع نجاح. اللي بيرمي error هو [[with check]]، أو صلاحية جدول ناقصة ([[grant]])، أو trigger. فالاختبار لازم يقرا [[row_count]] أو يقرا الصف تاني. وفي الواجهة: [[.update(...).select()]] في supabase-js بيرجّع الصفوف اللي اتغيرت، ولو رجع [[ [] ]] قول للمستخدم إنها محصلتش (من وثائق supabase-js، متجربتش هنا).
+
+---
+
+## إزاي متتكررش
+
+1. ملف اختبار لكل دور، جنب ملف الـ migration، وبيتشغّل في الـ CI على قاعدة معمل.
+2. حساب التجربة في المتصفح: مدرب بس. والأدمن في متصفح تاني.
+3. أي سياسة فيها [[exists]]: دوّر على اسم الجدول الخارجي جواها. لو مش موجود، غالبًا فيه غلطة.
+
+---
+
+## الخلاصة
+
+| السؤال | الإجابة |
+|---|---|
+| بأنهي حساب أجرّب؟ | أضعف واحد يوصل للصفحة |
+| أعدّ إيه؟ | المسموح، **والممنوع** |
+| الـ UPDATE عدّى من غير error؟ | بص على [[row_count]] |
+| عايز أجرّب من غير ما أسيب أثر؟ | [[do]] وفي آخره [[raise exception]] |
+| [[exists]] في سياسة | لازم تتربط بالصف وبـ [[auth.uid()]] |`,
+          lines: [
+            R`قاعدة معمل في كونتينر. [[--rm]] بتمسحها بكل اللي فيها لما تقف. استنى ثانيتين تلاتة لحد ما تقوم.`,
+            R`[[docker exec -i]] بيبعت الملف على الـ stdin بتاع [[psql]]، و [[-q]] بيسكّت رسايل زي [[CREATE TABLE]].`,
+            R`الاختبار قبل التصليح. هيطلع [[ERROR: RESULTS]]، وده المقصود: الـ error هو اللي بيرجّع كل حاجة.`,
+            R`السياسة الجديدة مكان القديمة.`,
+            R`نفس الاختبار بالحرف. مينفعش تغيّر الاختبار مع التصليح، وإلا مش هتعرف مين فيهم اللي غيّر النتيجة.`,
+            R`وقّف القاعدة، و [[--rm]] هتمسحها.`,
+          ],
+          sol: R`الغلطة في [[exists (select 1 from coach_members)]] من غير [[where]]. الاختبار لقاها في سطر واحد: [[other attempts = 2 (want 0)]].
+
+كله اتشغّل على [[postgres:18]]. في Supabase الحقيقي [[auth.uid()]] بترجّع [[uuid]]، وفي الاختبار بتحط كمان [[request.jwt.claims]] كـ JSON فيه [[sub]] و [[role]] لأن النسخة الجديدة بتقرا منه (من وثائق Supabase، متجربتش هنا).`,
+          check: {
+            lang: "sql",
+            setup: R`CREATE TABLE coach_members (coach_id int, member_id int); INSERT INTO coach_members VALUES (2,3),(5,4);
+CREATE TABLE attempts (id int, member_id int); INSERT INTO attempts VALUES (10,3),(11,3),(12,4),(13,4);
+CREATE FUNCTION me() RETURNS int LANGUAGE sql STABLE AS $$ SELECT 2 $$;`,
+            starter: R`-- me() = المدرب رقم 2، وطالبه رقم 3 بس. الشرط ده بيرجّع محاولات كل الناس: اربطه
+SELECT id FROM attempts a
+WHERE EXISTS (SELECT 1 FROM coach_members)
+ORDER BY id;`,
+            expect: [[10], [11]],
+            solution: R`SELECT id FROM attempts a
+WHERE EXISTS (SELECT 1 FROM coach_members c WHERE c.member_id = a.member_id AND c.coach_id = me())
+ORDER BY id;`,
+            ordered: true
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**اكتب اختبار:** نفس الأسلوب لعضو عادي ([[omar]]، رقم 4) وبعده زائر من غير حساب ([[anon]]). المطلوب: مبيشوفش محاولات غيره، ومبيغيّرش درجة خلصت، والزائر ممنوع من الجدول كله.`, done: R`أربع سطور نتايج، ومنهم سطر الزائر فيه نص الخطأ الحقيقي.`, sol: R`~~~sql test-member.sql
+do $t$
+declare r text := ''; n int;
+begin
+  perform set_config('request.jwt.claim.sub', '4', true);
+  execute 'set local role authenticated';
+  select count(*) into n from attempts where member_id <> 4;
+  r := r || format(E'omar:  others'' attempts = %s (want 0)\n', n);
+  update attempts set score = 100 where id = 12;
+  get diagnostics n = row_count;
+  r := r || format(E'omar:  finished scores changed = %s (want 0)\n', n);
+  select score into n from attempts where id = 12;
+  r := r || format(E'omar:  score is still %s (want 40)\n', n);
+
+  execute 'reset role';
+  perform set_config('request.jwt.claim.sub', '', true);
+  execute 'set local role anon';
+  begin
+    select count(*) into n from attempts;
+    r := r || format(E'guest: sees %s rows (want refused)\n', n);
+  exception when insufficient_privilege then
+    r := r || format(E'guest: %s\n', sqlerrm);
+  end;
+  raise exception E'RESULTS\n%', r;
+end $t$;
+~~~
+
+~~~text الناتج
+ERROR:  RESULTS
+omar:  others' attempts = 0 (want 0)
+omar:  finished scores changed = 0 (want 0)
+omar:  score is still 40 (want 40)
+guest: permission denied for table attempts
+~~~
+
+[[reset role]] بيرجّعك لصاحب الجلسة قبل ما تبدأ دور جديد، فكل جزء في الاختبار بيبدأ من نفس المكان. و [[when insufficient_privilege]] بتمسك نوع الخطأ ده بس: لو كتبنا [[when others]] كانت غلطة إملا في اسم الجدول هتتحسب «ممنوع»، والاختبار ينجح للسبب الغلط.` },
+            { lvl: 'تطبيق', t: R`**حقّق:** بعد التصليح حد شغّل الاختبار وقالك «لسه فيه تسريب: [[other_attempts = 2]]». قبل ما تلمس السياسة: إزاي تعرف إن ده تسريب حقيقي ولا بقايا بيانات من تجربة قديمة؟ أعد الموقف بصف زيادة في [[coach_members]].`, done: R`استعلام واحد بيطبع حالة حساب التجربة **جنب** النتيجة في نفس الصف.`, sol: R`~~~sql
+begin;
+insert into coach_members values (2, 4);   -- left over from yesterday's test
+select set_config('request.jwt.claim.sub', '2', true);
+set local role authenticated;
+select (select string_agg(member_id::text, ',' order by member_id) from coach_members) as my_members,
+       (select count(*) from attempts where member_id <> 3) as other_attempts;
+rollback;
+~~~
+
+~~~text الناتج مع الصف الزيادة، وبعده من غيره
+ my_members | other_attempts 
+------------+----------------
+ 3,4        |              2
+
+ my_members | other_attempts 
+------------+----------------
+ 3          |              0
+~~~
+
+في الأولى كريم **فعلًا** مدرب لعمر (٤)، فالسياسة شغالة صح والبيانات هي اللي مش زي ما الاختبار فاكر. عشان كده أي اختبار صلاحيات يطبع حالة المستخدم في نفس سطر النتيجة.
+
+والأحسن إن الاختبار يعمل حالته بنفسه جوه الـ transaction: [[delete from coach_members where coach_id = 2; insert into coach_members values (2, 3);]] قبل ما يبدّل الدور. كده ميعتمدش على اللي سابه حد امبارح. والغلطة المكلفة هنا إنك «تصلّح» سياسة سليمة.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** زميلك بيقول «أنا فاتح الصفحة قدامك أهو كمدرب وشغالة، عايز إيه تاني؟». اكتبله ٣ أسئلة بالترتيب، كل سؤال إجابته بتغيّر رأيه أو رأيك.`, done: R`كل سؤال ليه إجابة تتجاب بأمر أو نظرة، مش برأي.`, sol: R`إجابة نموذجية:
+
+1. **«الحساب ده أدمن كمان؟»** [[select role from profiles where id = ...]]. لو آه، الصفحة كانت هتفتح حتى لو شرط المدرب مكتوب [[false]].
+2. **«كام صف في الجدول ده مش بتاع طلابك؟»** افتح الصفحة وعدّ، أو [[select count(*) ... where member_id <> 3]] بنفس الدور. الصفحة المليانة ممكن تكون مليانة زيادة.
+3. **«لو شلت شرط المدرب من السياسة، مين فينا هيلاحظ؟»** شيله في المعمل وشغّل التجربة بتاعته. لو لسه «شغالة»، يبقى التجربة مش بتختبر الشرط ده أصلًا.
+
+السؤال التالت ينفع لأي اختبار في الدنيا: اكسر الحاجة بالقصد، ولو الاختبار لسه أخضر يبقى بيختبر حاجة تانية.` },
+          ],
+          ref: [
+            { t: "PostgreSQL Docs: Row Security Policies", url: "https://www.postgresql.org/docs/current/ddl-rowsecurity.html" },
+            { t: "Supabase Docs: Row Level Security", url: "https://supabase.com/docs/guides/database/postgres/row-level-security" },
+            { t: "PostgreSQL Docs: GET DIAGNOSTICS", url: "https://www.postgresql.org/docs/current/plpgsql-statements.html#PLPGSQL-STATEMENTS-DIAGNOSTICS" },
+          ],
+        },
+        {
+          cmd: "SECURITY DEFINER و anon",
+          title: R`الـ linter بيقول «anon يقدر ينادي الدالة دي»: تعمل revoke لمين وتسيب مين`,
+          pre: ["sec/اختبرت الصلاحيات بحساب أدمن", { to: "data/rpc", why: R`الفرق بين [[SECURITY INVOKER]] و [[SECURITY DEFINER]]` }],
+          learn: R`تصنّف كل دالة [[SECURITY DEFINER]] عندك في نوع من أربعة، وتعرف أنهي نوع الـ [[revoke]] فيه لازم، وأنهي نوع الـ [[revoke]] فيه بيوقّع الصفحة العامة.`,
+          out: R`زائر من غير حساب بينادي [[all_emails()]] وياخد إيميلات كل الأعضاء. بعد الـ revoke الصح: [[permission denied for function all_emails]]، والموقع العام لسه شغال.`,
+          desc: R`أداة الفحص بتاعة Supabase طلّعت تحذير على خمس دوال: «[[anon]] يقدر ينادي [[SECURITY DEFINER]] function». [[SECURITY DEFINER]] معناها إن الدالة بتشتغل بصلاحيات **صاحبها** مش اللي بيناديها، فبتتخطى الـ RLS.
+
+أسهل رد فعل: [[revoke]] من [[anon]] على الخمسة. جربناه: واحدة منهم وقّعت صفحة الكورسات العامة، وواحدة الـ revoke عليها معملش أي حاجة. الدرس بيفرّق بينهم.`,
+          example: R`docker exec -i pg-lab psql -U postgres -q < setup.sql
+docker exec -i pg-lab psql -U postgres -q < definer.sql
+docker exec -i pg-lab psql -U postgres < list.sql
+docker exec -i pg-lab psql -U postgres -c "set role anon" -c "select * from all_emails()"
+docker exec -i pg-lab psql -U postgres -c "revoke execute on function all_emails() from public, anon, authenticated"
+docker exec -i pg-lab psql -U postgres -c "set role anon" -c "select id, title from courses"`,
+          try: R`شغّل [[list.sql]] وبص على الخمس دوال. قبل ما تكمّل قراية: اكتب جنب كل واحدة «revoke» أو «سيبها»، وسبب في كلمتين. وبعدين قارن بالجدول اللي في الخلاصة.`,
+          deep: {
+            why: R`في Postgres أي دالة جديدة مسموح لكل الناس ينادوها ([[PUBLIC]]) من غير ما حد يكتب ده. ولو قاعدتك وراها API زي Supabase، كل دالة في [[public]] بتبقى endpoint: [[POST /rest/v1/rpc/<name>]]. دالة كتبتها لنفسك من سنة ممكن تكون مفتوحة للنت دلوقتي.`,
+            how: R`السؤال مش «هل anon يقدر يناديها؟»، السؤال «لو ناداها، هياخد إيه؟ ومين غيره محتاجها؟».
+
+**دالة trigger** (بترجّع [[trigger]]): Postgres بيسأل عن صلاحية [[EXECUTE]] وقت [[create trigger]]، مش كل مرة الـ trigger يشتغل. فالـ revoke آمن.
+
+**دالة جوه سياسة RLS:** بتتنادى **باسم اللي بيقرا الجدول**. الزائر لو ملوش صلاحية عليها، قرايته للجدول نفسه بتقع.
+
+**RPC بتفحص الدور جواها:** مفتوحة بالقصد، والحماية في أول سطر فيها.
+
+**دالة بترجّع داتا من غير ما تسأل مين بينادي:** دي الثغرة.`,
+            when: R`كل ما الـ linter يطلّع التحذير، وبعد أي migration فيه [[security definer]]. واعمل القايمة بالاستعلام اللي في الدرس، متعتمدش على ذاكرتك.`,
+            mistakes: R`[[revoke ... from anon]] بس: الصلاحية جاية من [[PUBLIC]] فمفيش حاجة بتتغير. تعمل revoke على دالة سياسة فالصفحة العامة تقع للزوار، وانت مسجّل دخول فمش شايف. تنسى [[set search_path = '']] في الدالة. تتجاهل التحذير كله لأن «معظمه عادي». وتحوّل الدالة لـ [[SECURITY INVOKER]] من غير ما تجرّب: دالة السياسة ممكن تدخل في لفة على نفسها أو متلاقيش صلاحية على الجدول اللي بتقراه.`
+          },
+          teach: R`## المعمل
+
+نفس [[setup.sql]] بتاع درس «اختبرت الصلاحيات بحساب أدمن» (فيه [[anon]] و [[authenticated]] و [[auth.uid()]] و [[is_admin()]])، وفوقه كورسات وأربع دوال:
+
+~~~sql definer.sql
+create table courses (id int primary key, title text, coach_id int, published boolean);
+insert into courses values (1,'HTML',2,true),(2,'CSS draft',2,false);
+create table course_log (course_id int, at timestamptz default now());
+create function my_coach_id() returns int language sql stable security definer set search_path = '' as
+  $$ select id from public.profiles where id = auth.uid() $$;
+create function log_course() returns trigger language plpgsql security definer set search_path = '' as
+  $$ begin insert into public.course_log(course_id) values (new.id); return new; end $$;
+create trigger courses_log after update on courses for each row execute function log_course();
+create function admin_stats() returns table (members bigint, attempts bigint) language plpgsql security definer set search_path = '' as
+  $$ begin
+    if not public.is_admin() then raise exception 'admins only' using errcode = '42501'; end if;
+    return query select (select count(*) from public.profiles), (select count(*) from public.attempts);
+  end $$;
+create function all_emails() returns setof text language sql security definer set search_path = '' as
+  $$ select email from auth.users $$;
+alter table courses enable row level security;
+create policy "public reads published" on courses for select using (published or coach_id = my_coach_id());
+create policy "coach edits" on courses for update using (coach_id = my_coach_id());
+grant select on courses to anon, authenticated; grant update on courses to authenticated;
+~~~
+
+---
+
+## ١. هات القايمة، ومعاها اللي محتاج تعرفه
+
+~~~sql list.sql
+select p.proname as function, p.prorettype::regtype as returns,
+       has_function_privilege('anon', p.oid, 'execute') as anon_can_call,
+       exists (select 1 from pg_policies where coalesce(qual, '') || coalesce(with_check, '') like '%' || p.proname || '(%') as used_in_policy
+from pg_proc p
+where p.pronamespace = 'public'::regnamespace and p.prosecdef
+order by 1;
+~~~
+
+~~~text الناتج
+  function   | returns | anon_can_call | used_in_policy 
+-------------+---------+---------------+----------------
+ admin_stats | record  | t             | f
+ all_emails  | text    | t             | f
+ is_admin    | boolean | t             | t
+ log_course  | trigger | t             | f
+ my_coach_id | integer | t             | t
+(5 rows)
+~~~
+
+- [[pg_proc]]: جدول النظام اللي فيه كل الدوال، و [[prosecdef]] = الدالة [[SECURITY DEFINER]].
+- [[has_function_privilege]]: السؤال الحقيقي، بعد حساب كل الـ grants (المباشر واللي جاي من [[PUBLIC]]).
+- [[pg_policies]]: نص شروط السياسات. بندوّر على اسم الدالة جواها.
+
+الخمسة [[t]]، ومحدش كتب [[grant]] لحد فيهم: ده الافتراضي. و [[returns]] مع [[used_in_policy]] بيقولولك النوع من غير ما تفتح الكود.
+
+---
+
+## ٢. كزائر: مين فيهم بيسرّب؟
+
+~~~text الناتج (set role anon)
+select * from all_emails();
+   all_emails   
+----------------
+ lina@lab.test
+ karim@lab.test
+ sara@lab.test
+ omar@lab.test
+(4 rows)
+
+select * from admin_stats();
+ERROR:  admins only
+~~~
+
+نفس التحذير على الاتنين، وواحدة بس ثغرة. [[admin_stats]] مفتوحة بس بتسأل «انت أدمن؟» في أول سطر، و [[all_emails]] مبتسألش حد.
+
+---
+
+## ٣. [[revoke from anon]] ومفيش حاجة حصلت
+
+~~~sql
+revoke execute on function all_emails() from anon;
+select has_function_privilege('anon', 'all_emails()', 'execute');
+revoke execute on function all_emails() from public, anon, authenticated;
+select has_function_privilege('anon', 'all_emails()', 'execute');
+~~~
+
+~~~text الناتج
+REVOKE
+ t
+REVOKE
+ f
+~~~
+
+أول [[REVOKE]] نجح ومغيّرش حاجة: [[anon]] مكانش عنده صلاحية باسمه أصلًا، كان بياخدها من [[PUBLIC]] (يعني «كل الناس»). وفي Supabase العكس كمان: فيه grants مكتوبة باسم [[anon]] و [[authenticated]]، فـ [[from public]] لوحدها مش كفاية هناك (من وثائق Supabase). اكتب التلاتة دايمًا، واتأكد بـ [[has_function_privilege]] مش بكلمة [[REVOKE]].
+
+~~~text بعدها، كزائر
+ERROR:  permission denied for function all_emails
+~~~
+
+---
+
+## ٤. دالة الـ trigger: revoke آمن
+
+~~~sql
+revoke execute on function log_course() from public, anon, authenticated;
+select set_config('request.jwt.claim.sub', '2', false);
+set role authenticated;
+update courses set title = 'HTML 5' where id = 1;
+reset role;
+select count(*) as logged from course_log;
+~~~
+
+~~~text الناتج
+REVOKE
+SET
+UPDATE 1
+RESET
+ logged 
+--------
+      1
+~~~
+
+المدرب ملوش أي صلاحية على [[log_course]]، والـ trigger اشتغل وسجّل. الفحص بيحصل عند **إنشاء** الـ trigger بس. وده بيبان لو دور تاني حاول يستخدمها:
+
+~~~text دور جديد اسمه builder، عنده create على public بس
+create trigger notes_log after insert on notes for each row execute function log_course();
+ERROR:  permission denied for function log_course
+~~~
+
+---
+
+## ٥. دالة السياسة: الـ revoke بيوقّع الموقع
+
+~~~sql
+begin;
+revoke execute on function my_coach_id() from public, anon;
+set local role anon;
+select id, title from courses;
+rollback;
+~~~
+
+~~~text الناتج
+ERROR:  permission denied for function my_coach_id
+~~~
+
+الزائر كان بيفتح صفحة الكورسات المنشورة. السياسة فيها [[published or coach_id = my_coach_id()]]، وهي بتتنفّذ باسمه هو، فبقى محتاج صلاحية على الدالة. ومن غير الـ revoke:
+
+~~~text الناتج
+ id | title  
+----+--------
+  1 | HTML 5
+~~~
+
+لو عملت ده على الإنتاج، هتجرّب وانت مسجّل دخول وتلاقيها شغالة (في Supabase [[authenticated]] ليه grant باسمه)، والزوار بس هما اللي شايفين خطأ.
+
+طيب ونسيبها مفتوحة؟ [[my_coach_id()]] بترجّع رقم **اللي بينادي** بس، والزائر بياخد [[null]]. مفيش معلومة بتطلع. لو عايز تسكّت الـ linter، انقل دوال السياسات لـ schema مش معروضة في الـ API (زي [[private]]) مع [[grant usage]] عليها: كده السياسة شغالة ومفيش endpoint.
+
+---
+
+## الخلاصة: الجدول
+
+| نوع الدالة | إزاي تعرفها | revoke؟ | ليه |
+|---|---|---|---|
+| trigger | [[returns = trigger]] | آه، من التلاتة | الصلاحية بتتفحص وقت إنشاء الـ trigger بس |
+| جوه سياسة على جدول عام | [[used_in_policy = t]] | **لأ** من [[anon]] | السياسة بتناديها باسم الزائر |
+| RPC بتفحص الدور جواها | [[admin_stats]] | من [[anon]] آه لو الزائر مش محتاجها، والتحذير على [[authenticated]] متوقع | الحماية جواها، والـ revoke سور تاني |
+| بترجّع داتا من غير فحص | [[all_emails]] | آه، فورًا | دي الثغرة. وبعدها ضيف فحص أو امسحها |
+
+وعشان الدوال الجديدة متبدأش مفتوحة: [[alter default privileges revoke execute on functions from public]] (تمرين ٣).`,
+          lines: [
+            R`الأدوار و [[auth.uid()]] والجداول من الدرس اللي قبله. لو الكونتينر لسه شغال عندك وفيه الجداول دي، عدّي السطر.`,
+            R`الكورسات والأربع دوال الجديدة.`,
+            R`القايمة: كل دالة [[SECURITY DEFINER]]، وبترجّع إيه، والزائر يقدر يناديها ولا لأ، ومستخدمة في سياسة ولا لأ.`,
+            R`كذا [[-c]] في نفس الأمر بيتنفّذوا في نفس الجلسة، فـ [[set role]] بتفضل شغالة للي بعدها. دي تجربة الزائر.`,
+            R`اقفلها على التلاتة: [[public]] (كل الناس) و [[anon]] و [[authenticated]].`,
+            R`والأهم: الصفحة العامة لسه شغالة للزائر بعد التعديل؟`,
+          ],
+          sol: R`[[admin_stats]]: سيبها (بتفحص جواها)، أو revoke من [[anon]] بس. [[all_emails]]: revoke فورًا. [[is_admin]] و [[my_coach_id]]: سيبهم، سياسات بتناديهم. [[log_course]]: revoke، دي trigger.
+
+اتشغّل على [[postgres:18]] بأدوار معمولة بنفس أسامي Supabase. نص تحذير الـ linter والـ grants الافتراضية بتاعة Supabase من وثائقهم.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** زميلك عمل [[revoke execute on function my_coach_id() from public, anon]]، وفتح صفحة الكورسات من حسابه ولقاها شغالة، وعمل deploy. مين اللي هيشوف المشكلة؟ وبأنهي رسالة؟ واكتب الأمرين اللي كان لازم يشغّلهم قبل الـ deploy.`, done: R`عرفت مين اللي مش هيشوفها وليه، والأمرين بيطلّعوا الـ error فعلًا.`, sol: R`~~~bash
+docker exec -i pg-lab psql -U postgres \
+  -c "begin" -c "revoke execute on function my_coach_id() from public, anon" \
+  -c "set local role anon" -c "select id, title from courses" -c "rollback"
+~~~
+
+~~~text الناتج
+BEGIN
+REVOKE
+SET
+ERROR:  permission denied for function my_coach_id
+ROLLBACK
+~~~
+
+الزوار من غير حساب بس. زميلك دخل كـ [[authenticated]]، ولو الـ grant باسم [[authenticated]] موجود (زي Supabase) الصفحة شغالة عنده. الأمرين المهمين هما [[set role anon]] ثم **نفس استعلام الصفحة**. و [[begin]] و [[rollback]] حواليهم عشان تجرّب الـ revoke من غير ما يفضل.` },
+            { lvl: 'تطبيق', t: R`**صلّح:** المدرب محتاج فعلًا إيميلات طلابه. امسح [[all_emails()]] واكتب [[my_member_emails()]]: بترجّع إيميلات طلاب اللي بينادي بس، والزائر ميقدرش يناديها. جرّبها بمدرب وبعضو عادي وبزائر.`, done: R`المدرب: إيميل واحد. العضو: صفر صفوف. الزائر: [[permission denied]].`, sol: R`~~~sql emails.sql
+drop function all_emails();
+create function my_member_emails() returns setof text
+language sql stable security definer set search_path = '' as $$
+  select u.email from auth.users u
+  join public.coach_members c on c.member_id = u.id
+  where c.coach_id = auth.uid()
+$$;
+revoke execute on function my_member_emails() from public, anon;
+grant execute on function my_member_emails() to authenticated;
+begin; select set_config('request.jwt.claim.sub', '2', true);
+set local role authenticated; select * from my_member_emails(); rollback;
+begin; select set_config('request.jwt.claim.sub', '4', true);
+set local role authenticated; select * from my_member_emails(); rollback;
+begin; set local role anon; select * from my_member_emails(); rollback;
+~~~
+
+~~~text الناتج (من غير سطور BEGIN و SET)
+ my_member_emails 
+------------------
+ sara@lab.test
+(1 row)
+
+ my_member_emails 
+------------------
+(0 rows)
+
+ERROR:  permission denied for function my_member_emails
+~~~
+
+لازم [[SECURITY DEFINER]] لأن [[authenticated]] ملوش صلاحية يقرا [[auth.users]]. فالشرط [[c.coach_id = auth.uid()]] هو كل الحماية: الدالة مبتاخدش رقم المدرب كـ parameter. لو كانت [[member_emails(coach_id int)]] كان أي عضو يبعت رقم مدرب تاني. و [[search_path = '']] بتخلّي كل اسم جواها لازم يتكتب بالـ schema، فمحدش يعمل جدول بنفس الاسم ويخدع الدالة.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** خلّي الدوال الجديدة تبدأ مقفولة. اعمل دالة قبل [[alter default privileges]] ودالة بعدها، واسأل عن صلاحية [[anon]] على الاتنين. وقول الأمر ده مبيعملش إيه.`, done: R`[[t]] و [[f]]، وجملة عن الدوال القديمة.`, sol: R`~~~sql
+create function hello() returns int language sql as 'select 1';
+alter default privileges revoke execute on functions from public;
+create function hello2() returns int language sql as 'select 1';
+select has_function_privilege('anon', 'hello()', 'execute') as before,
+       has_function_privilege('anon', 'hello2()', 'execute') as after;
+~~~
+
+~~~text الناتج
+ before | after 
+--------+-------
+ t      | f
+~~~
+
+حاجتين مبيعملهمش:
+
+- مبيلمسش الدوال الموجودة. [[hello()]] لسه مفتوحة، فالقايمة القديمة محتاجة [[revoke]] واحدة واحدة.
+- بينطبق على الدوال اللي **نفس الدور ده** بيعملها. لو الـ migrations بتشتغل بدور تاني، شغّله بـ [[for role <name>]].
+
+وبعده أي دالة سياسة جديدة على جدول عام لازم معاها [[grant execute ... to anon, authenticated]] صريح، وإلا هتقع في غلطة الخطوة ٥. ده تمن مقبول: النسيان بقى بيطلّع error واضح بدل ما يفتح باب.` },
+          ],
+          ref: [
+            { t: "Supabase Docs: Database advisors", url: "https://supabase.com/docs/guides/database/database-advisors" },
+            { t: "PostgreSQL Docs: CREATE FUNCTION, Writing SECURITY DEFINER Functions Safely", url: "https://www.postgresql.org/docs/current/sql-createfunction.html#SQL-CREATEFUNCTION-SECURITY" },
+            { t: "PostgreSQL Docs: CREATE TRIGGER", url: "https://www.postgresql.org/docs/current/sql-createtrigger.html" },
+            { t: "PostgreSQL Docs: ALTER DEFAULT PRIVILEGES", url: "https://www.postgresql.org/docs/current/sql-alterdefaultprivileges.html" },
+          ],
+        }
+      ]
+    }
+]);
