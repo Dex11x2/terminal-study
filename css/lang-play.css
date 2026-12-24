@@ -1,3 +1,4 @@
+@layer site{
 /* Things to do inside a language lesson (js/lang.js, js/steps.js): ~~~quiz, ~~~order, the word cards one at a time
    and the game built from them. The owner (21 Dec): «مفيش تفاعل فعلي طول الوقت بدوس نيكست نيكست». */
 :root{--k-quiz:#2563eb;--k-order:#9333ea;--k-fill:#0d9488}
@@ -61,3 +62,4 @@
 .qz .hq-q > span[dir="ltr"]{display:block;text-align:left;font-family:var(--de);font-size:18px}
 .qz .hq-q > .de-ar{display:block;margin-top:2px}
 .fl-w{white-space:nowrap}
+}

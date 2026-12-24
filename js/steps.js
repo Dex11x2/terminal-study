@@ -198,6 +198,8 @@ function lpBuild(){
   pick('.chk').length && mk('check', 'تمرين بيتصحح لوحده', pick('.chk'));
   const tryBox = art.querySelector(':scope > .try');
   if (tryBox) mk('try', lang ? 'دورك' : shell === 'glossary' ? 'الشرح الكامل' : 'جرّب بإيدك', [tryBox, ...pick('.trysol')]);
+  // js/look.js takes the exercises out of the line of steps and puts them beside the explanation (steps is changed in place)
+  const work = typeof lookSplit === 'function' ? lookSplit(steps, lang) : null;
   // the steps ahead, as a list on the first screen
   if (steps.length > 1) intro.insertAdjacentHTML('beforeend', '<div class="lp-plan"><h4>في الدرس ده</h4><ol>'+steps.slice(1).map(s =>
     '<li class="lpk-'+s.kind+'"><span class="lp-pi">'+lpIcon(s.kind, 16)+'</span>'+esc(s.title)+'</li>').join('')+'</ol></div>');
@@ -243,9 +245,9 @@ function lpBuild(){
   if (!lang) art.style.setProperty('--ut', 'var(--cct)');
   document.body.classList.add('lp-on');
   lpBarH();
-  LP = {art, key, steps, at: 0, cat, idx};
-  const saved = +(store.get('lp:at:'+key) || 0);
-  lpGo(saved > 0 && saved < steps.length - 1 ? saved : 0, true);
+  LP = {art, key, steps, at: 0, cat, idx, work};
+  // a place saved past the last step before the finish goes back to that step, never to the finish (which marks the lesson done)
+  lpGo(Math.max(0, Math.min(+(store.get('lp:at:'+key) || 0), steps.length - 2)), true);
 }
 /* Language courses speak simple Modern Standard Arabic (the owner, 21 Dec: «خلينا ماشين ع اللغة العربية الفصحي عموما ف اللغات»);
    the player's own words are shared with the programming courses, which stay Egyptian, so a language lesson swaps them here.

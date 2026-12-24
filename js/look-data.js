@@ -94,10 +94,10 @@ const LOOK = {
     zsh: '<circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M18.5 4.5l-13 15"/>'
   },
   /* kinds: t a terminal [prompt, lines] · f a file [name, lines] · g git log · l Dockerfile layers · b a block · c steps that passed · m requests ·
-     n components in components · d two people talking · k keys · q a query and its table · a an array · e tables and links · s signs · o a word and its meaning ·
+     n components in components · d two people talking · k keys · q a query and its table · a an array · e tables and links · s signs · o a word and its meaning · p a picture of a page the learner builds ·
      w two sentences · x lines numbered as steps · r a file and the address it makes · h a chart · i a message and its label */
   cover: {
-    js: ['p', 95], css: ['p', 259],
+    js: ['p', 'c-js'], css: ['p', 'c-css'],
     git: ['g', [['d31494b', 'main'], ['a987d1e', ''], ['bcb4820', 'release/1.1'], ['1f4195e', 'v1.1.0']]],
     node: ['f', 'package.json', ['{{"dev"}}: "vite",', '"build": "vite build",', '"preview": "vite preview"']],
     react: ['n', ['<App />', '<Counter />'], '0'],
@@ -158,5 +158,18 @@ const LOOK = {
     os: ['k', [[['Win', 'R'], 'services.msc'], [['Ctrl', 'Alt', 'T'], '']]],
     web: ['t', '> ', ['document.{{title}}', '$$("img:not([alt])").{{length}}', 'res.{{status}}']],
     zsh: ['t', '% ', ['echo $SHELL', '{{zsh}} --version', 'ls {{**/*.js}}']]
-  }
+  },
+  /* the six units a course page opens with (indexes into the course's units); a course without a list shows its first six */
+  can: { css: [0, 5, 15, 16, 20, 25], js: [0, 9, 10, 18, 30, 31], git: [0, 1, 4, 14, 18, 19], node: [0, 1, 4, 5, 8, 12], react: [0, 1, 3, 5, 9, 10], api: [0, 1, 5, 7, 9, 10],
+    ps: [0, 5, 6, 7, 14, 16], cmd: [0, 1, 2, 4, 5, 12], bash: [0, 2, 3, 4, 5, 7], vps: [0, 1, 5, 7, 8, 14], docker: [0, 1, 2, 4, 5, 9], nginx: [0, 1, 2, 3, 4, 5], dea1: [0, 1, 2, 3, 4, 5] },
+  /* pages the learner builds, photographed from the projects' own solutions: img/look/<id>.jpg (and <id>-d.jpg when the project has a dark look).
+     [id, course, unit index, the project's name in the lesson, the same name cut to a tile, has a dark picture] */
+  shots: [
+    [313, 'css', 32, 'الـ dashboard على API حقيقي', 'dashboard على API حقيقي', 1], [309, 'css', 32, 'زرار الثيم للـ portfolio', 'portfolio بثيمين', 1],
+    [230, 'css', 18, 'mockup لوحة تحكم من غير ولا صورة', 'لوحة فلوسك بالـ CSS', 1], [253, 'css', 22, 'landing ثنائية اللغة لاستوديو تصوير متخيل «عدسة»', 'استوديو عدسة بلغتين', 1],
+    [307, 'css', 31, 'نفس الصفحة بـ Tailwind v4 و Vite، وقارن بالأرقام', 'صفحة محمصة حبّة بـ Tailwind', 1],
+    [13, 'js', 10, 'متتبع عادات: جدول آخر ٧ أيام بالكيبورد', 'متتبع عادات أسبوعي', 1], [98, 'js', 44, 'محاكي بنك بطابور وشبابيك', 'محاكي طابور بنك', 0],
+    [8, 'js', 10, 'كارت منتج بعدّاد كمية و «أضف للسلة»', 'كارت منتج بعدّاد', 0], [12, 'js', 10, 'متجر صغير: منتجات من JSON وفلتر وسلة جانبية وطلب', 'متجر فخّار بسلة وطلب', 0]
+  ],
+  hero: 313, home: [309, 230, 253, 307]
 };

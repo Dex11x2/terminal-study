@@ -14,17 +14,20 @@
 <meta name="twitter:title" content="Road maps: مسارات تعلّم كاملة بالمصري">
 <meta name="twitter:description" content="أكثر من 3100 درس وتجربة تفاعلية بالمصري لهندسة البرمجيات والـ Full Stack مع تمارين تصحيح ذاتي بدون نت.">
 <meta name="twitter:image" content="icons/icon-512.png">
-<meta name="theme-color" content="#17191e">
+<meta name="theme-color" content="#1C2330" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700;800&family=Lexend:wght@400;500;600;700&family=Readex+Pro:wght@300..700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/noto-sans-arabic-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/lang-play.css">
+<link rel="stylesheet" href="css/look.css">
 </head>
 <body data-shell="bash">
+<div id="x-top" class="x"></div>
+<div id="x-home" class="x"></div>
 
 <header class="hero wrap">
   <div id="acct" class="acct" hidden></div>
@@ -184,8 +187,7 @@
   </details>
   <details class="path home-fold">
     <summary><h2>ترتيب المذاكرة لكل الكورسات</h2></summary>
-    <p class="path-note">ده الترتيب القديم لكل الكورسات مع بعض. ابدأ بـ «المسار الأول» اللي فوق، وارجع هنا للكورسات اللي برّه المسار.</p>
-    <p class="path-note">الهدف هنا إنك تبني مواقع كاملة وتوصل لأول شغل. المدد تقريبية لحد بيذاكر ساعتين لـ ٣ في اليوم، وكل مرحلة بتخلص بمشروع من <button type="button" data-go="projects" data-lv="0">المشاريع</button>: متنقلش للمرحلة اللي بعدها غير لما مشروعها يشتغل ويتنشر. واختار <b>backend واحد</b> بس (Node أو Python أو PHP) وكمّل بيه، متذاكرش التلاتة.</p>
+        <p class="path-note">الهدف هنا إنك تبني مواقع كاملة وتوصل لأول شغل. المدد تقريبية لحد بيذاكر ساعتين لـ ٣ في اليوم، وكل مرحلة بتخلص بمشروع من <button type="button" data-go="projects" data-lv="0">المشاريع</button>: متنقلش للمرحلة اللي بعدها غير لما مشروعها يشتغل ويتنشر. واختار <b>backend واحد</b> بس (Node أو Python أو PHP) وكمّل بيه، متذاكرش التلاتة.</p>
     <h3 class="path-h">مسار الـ Full Stack</h3>
     <ol class="path-full">
       <li><b>الشهر الأول، الأساس:</b> <button type="button" data-go="start" data-lv="0">ابدأ من هنا</button>، و <button type="button" data-go="files" data-lv="1">الملفات وامتداداتها ١</button>، و <button type="button" data-go="vscode" data-lv="1">VS Code ١</button> و <button type="button" data-go="os" data-lv="1">اختصارات النظام ١</button>، و <button type="button" data-go="wsl" data-lv="1">WSL</button> لو على ويندوز، و <button type="button" data-go="bash" data-lv="1">bash ١</button> و <button type="button" data-go="git" data-lv="1">Git ١</button>، ومعاهم <button type="button" data-go="symbols" data-lv="1">الرموز ١</button> عشان أي رمز زي <code>|</code> و <code>&gt;</code> و <code>&amp;&amp;</code> و <code>~</code> يبقى مفهوم من أول مرة. وفي نفس الوقت <button type="button" data-go="js" data-lv="1">JavaScript ١</button> من أول «أساسيات البرمجة»، و <button type="button" data-go="css" data-lv="1">HTML و CSS ١</button>. المشروع: <button type="button" data-go="projects" data-lv="1">مشروع ١ و ٢</button>. ومن أول يوم <button type="button" data-go="english" data-lv="1">إنجليزي للمبرمج</button> ٢٠ دقيقة كل يوم (خطة الـ ٩٠ يوم في آخر التاب)، ومن الشهر التالت ضيف <button type="button" data-go="speak" data-lv="1">الكلام والانترفيو</button> ١٥ دقيقة كلام بصوت عالي.</li>
@@ -301,6 +303,8 @@
   </section>
 </div>
 
+<div id="x-after" class="x"></div>
+<div id="x-foot" class="x"></div>
 <footer class="wrap">
   <span class="foot-code">لما تنسى أي أمر: <code>man grep</code> في bash، <code>Get-Help Copy-Item -Examples</code> في PowerShell، و <code>xcopy /?</code> في CMD.</span>
   <span class="foot-lang">إذا نسيت كلمة، فابحث عنها في الأعلى، أو افتح «تمرّن» وتدرّب على كلمات الدروس التي أنهيتها. ولكل جملة صوت، فاستمع إليها قبل أن تقولها.</span>
@@ -320,6 +324,8 @@
   <label class="search"><span aria-hidden="true">⌕</span><input id="olQ" type="search" placeholder="دوّر في دروس التاب" aria-label="دوّر في دروس التاب"></label>
   <div id="olBody"></div>
 </dialog>
+
+<dialog id="x-view" class="x" aria-label="عرض المشروع"></dialog>
 
 <dialog id="fc" aria-labelledby="fcQ">
   <div class="fc-head"><span id="fcMeta"></span><button type="button" class="fc-x" id="fcClose" aria-label="قفل">✕</button></div>
@@ -1124,5 +1130,7 @@
 <script src="js/practice.js"></script>
 <script src="js/detap.js"></script>
 <script src="js/sync.js"></script>
+<script src="js/look-data.js"></script>
+<script src="js/look.js"></script>
 </body>
 </html>
