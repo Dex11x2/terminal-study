@@ -8844,6 +8844,11 @@
   "date": "2026-10-06",
   "on": "act 0.2.89 + actionlint 1.7.12; docs: Run workflow, schedule"
  },
+ "gha|فحص بيقع مرة وينجح مرة": {
+  "hash": "ad429ec0dbef",
+  "date": "2026-12-24",
+  "on": "docker node:24-alpine, golang 1.25/1.26 (cpus 1/2/4), ubuntu-24.04, Git Bash; docs: gh run"
+ },
  "gha|قراية الفشل": {
   "hash": "614f3ca4bb59",
   "date": "2026-10-06",
