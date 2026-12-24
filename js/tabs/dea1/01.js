@@ -1660,46 +1660,46 @@ Sprechen Sie Englisch?
             { lvl: 'سريع', t: R`**Konjugieren Sie.** (صرّف الأفعال) (١) [[du ___ (wohnen) in Köln.]] (٢) [[Er ___ (kommen) aus dem Irak.]] (٣) [[Wir ___ (sprechen) Arabisch.]] (٤) [[___ du (sprechen) Englisch?]] (٥) [[Sie ___ (wohnen) in Wien.]] (بصيغة الاحترام) (٦) [[Sara ___ (sprechen) Französisch.]]`,
               done: R`الصيغ الست صحيحة، وفي (٤) و (٦) حرف [[i]]`,
               sol: R`~~~de
-Du wohnst in Köln.
-Er kommt aus dem Irak.
-Wir sprechen Arabisch.
-Sprichst du Englisch?
-Sie wohnen in Wien.
-Sara spricht Französisch.
+Du wohnst in Köln. || (١) أنت تسكن في كولونيا.
+Er kommt aus dem Irak. || (٢) هو من العراق.
+Wir sprechen Arabisch. || (٣) نحن نتكلم العربية.
+Sprichst du Englisch? || (٤) هل تتكلم الإنجليزية؟
+Sie wohnen in Wien. || (٥) أنت تسكن في ڤيينا. (رسمي)
+Sara spricht Französisch. || (٦) سارة تتكلم الفرنسية.
 ~~~
 
 **لماذا:** [[wohnen]] و [[kommen]] فعلان عاديان. و [[sprechen]] يصير [[sprichst]] مع [[du]] و [[spricht]] مع [[er/sie]] (وسارة = [[sie]]). وفي (٤) سؤال جوابه نعم أو لا، فالفعل في أول الجملة. **الخطأ الشائع:** [[du sprechst]].` },
             { lvl: 'تطبيق', t: R`**Ordnen Sie.** (رتّب الكلمات في جملة) (١) [[in Berlin / ich / jetzt / wohne]] (ابدأ بـ [[Jetzt]]) (٢) [[kommen / woher / Sie]] (٣) [[spricht / Deutsch / er / ein bisschen]] (ابدأ بـ [[Er]]) (٤) [[aus Ägypten / Sie / kommen]] (سؤال جوابه نعم أو لا) (٥) [[Sprachen / sprichst / welche / du]]`,
               done: R`الفعل في مكانه في كل جملة: ثانيًا في (١) و (٢) و (٣) و (٥)، وأولًا في (٤)`,
               sol: R`~~~de
-Jetzt wohne ich in Berlin.
-Woher kommen Sie?
-Er spricht ein bisschen Deutsch.
-Kommen Sie aus Ägypten?
-Welche Sprachen sprichst du?
+Jetzt wohne ich in Berlin. || (١) الآن أسكن في برلين.
+Woher kommen Sie? || (٢) من أين أنت؟
+Er spricht ein bisschen Deutsch. || (٣) هو يتكلم قليلًا من الألمانية.
+Kommen Sie aus Ägypten? || (٤) هل أنت من مصر؟
+Welche Sprachen sprichst du? || (٥) ما اللغات التي تتكلمها؟
 ~~~
 
 **لماذا:** في (١) أخذت [[Jetzt]] المكان الأول، فانتقل الفاعل [[ich]] إلى ما بعد الفعل. وفي (٥) [[Welche Sprachen]] كلمتان لكنهما تُحسبان مكانًا واحدًا، والفعل بعدهما. **الخطأ الشائع:** [[Jetzt ich wohne]].` },
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الأخطاء) (١) [[Jetzt ich wohne in Bonn.]] (٢) [[Wo kommst du?]] (٣) [[Ich komme von Syrien.]] (٤) [[Er sprecht Arabisch.]] (٥) [[Ich spreche englisch.]] (٦) [[Sie kommt aus Schweiz.]]`,
               done: R`الجمل الست صحيحة، وتعرف سبب كل خطأ`,
               sol: R`~~~de
-Jetzt wohne ich in Bonn.
-Woher kommst du?
-Ich komme aus Syrien.
-Er spricht Arabisch.
-Ich spreche Englisch.
-Sie kommt aus der Schweiz.
+Jetzt wohne ich in Bonn. || (١) الآن أسكن في بون.
+Woher kommst du? || (٢) من أين أنت؟
+Ich komme aus Syrien. || (٣) أنا من سوريا.
+Er spricht Arabisch. || (٤) هو يتكلم العربية.
+Ich spreche Englisch. || (٥) أتكلم الإنجليزية.
+Sie kommt aus der Schweiz. || (٦) هي من سويسرا.
 ~~~
 
 **لماذا:** (١) الفعل في المكان الثاني. (٢) «من أين» = [[Woher]]. (٣) البلد بعد [[aus]]. (٤) [[spricht]] بحرف [[i]]. (٥) اسم اللغة بحرف كبير. (٦) [[die Schweiz]] بأداة، فنقول [[aus der Schweiz]]. أما [[Syrien]] فبلا أداة مثل أكثر البلاد.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie die Fragen.** (اكتب السؤال لكل جواب، بصيغة [[Sie]]) (١) [[Ich komme aus Marokko.]] (٢) [[Ich wohne in München.]] (٣) [[Ich spreche Arabisch und Französisch.]] (٤) [[Ja, ich spreche ein bisschen Deutsch.]] (٥) [[Ich heiße Ali.]]`,
               done: R`خمسة أسئلة: أربعة منها بكلمة W، والرابع يبدأ بالفعل`,
               sol: R`~~~de
-Woher kommen Sie?
-Wo wohnen Sie?
-Welche Sprachen sprechen Sie?
-Sprechen Sie Deutsch?
-Wie heißen Sie?
+Woher kommen Sie? || (١) من أين أنت؟
+Wo wohnen Sie? || (٢) أين تسكن؟
+Welche Sprachen sprechen Sie? || (٣) ما اللغات التي تتكلمها؟
+Sprechen Sie Deutsch? || (٤) هل تتكلم الألمانية؟
+Wie heißen Sie? || (٥) ما اسمك؟
 ~~~
 
 **لماذا:** الجواب بـ [[Ja]] يعني أن السؤال جوابه نعم أو لا، فلا توجد كلمة W ويأتي الفعل أولًا. والباقي بكلمة W تناسب المعلومة: بلد ← [[Woher]]، ومدينة السكن ← [[Wo]]، ولغات ← [[Welche Sprachen]]، واسم ← [[Wie]]. **الخطأ الشائع:** [[Wo kommen Sie?]] للسؤال عن البلد.` },
@@ -1950,33 +1950,33 @@ f: Wie alt bist du?
             { lvl: 'سريع', t: R`**Schreiben Sie die Zahlen.** (اكتب الأرقام بالحروف) ١٢، ١٦، ١٧، ٢٠، ٢١، ٣٠، ٤٥، ٦٧، ٧٧، ٩٩`,
               done: R`الأرقام العشرة صحيحة، ولا يوجد [[sechs]] داخل ١٦ ولا [[sieben]] داخل ١٧`,
               sol: R`~~~de
-zwölf, sechzehn, siebzehn, zwanzig, einundzwanzig
-dreißig, fünfundvierzig, siebenundsechzig, siebenundsiebzig, neunundneunzig
+zwölf, sechzehn, siebzehn, zwanzig, einundzwanzig || ١٢، ١٦، ١٧، ٢٠، ٢١
+dreißig, fünfundvierzig, siebenundsechzig, siebenundsiebzig, neunundneunzig || ٣٠، ٤٥، ٦٧، ٧٧، ٩٩
 ~~~
 
 **لماذا:** [[sechzehn]] و [[siebzehn]] تسقط منهما حروف، لكن [[siebenundsechzig]] لا: [[sieben]] هنا آحاد كاملة، و «سبعون» وحدها هي التي تقصر ([[siebzig]]). وفي [[einundzwanzig]] نكتب [[ein]] لا [[eins]]. **الخطأ الشائع:** [[siebzigundsieben]] بدل [[siebenundsiebzig]].` },
             { lvl: 'تطبيق', t: R`**Lesen Sie laut.** (اقرأ هذه الأرقام بصوت عالٍ وسجّلها) ٣٣، ٥٨، ٨١، ١٩، ٩٠، ٦٤. ثم استمع إليها في الحل وقارن.`,
               done: R`نطقت الأرقام الستة دون أن تقلب الآحاد والعشرات، وفرّقت بين ١٩ و ٩٠ في النطق`,
               sol: R`~~~de
-dreiunddreißig, achtundfünfzig, einundachtzig
-neunzehn, neunzig, vierundsechzig
+dreiunddreißig, achtundfünfzig, einundachtzig || ٣٣، ٥٨، ٨١
+neunzehn, neunzig, vierundsechzig || ١٩، ٩٠، ٦٤
 ~~~
 
 **لماذا:** [[neunzehn]] (١٩) و [[neunzig]] (٩٠) يختلطان كثيرًا في الاستماع: الفرق في آخر الكلمة فقط، [[-zehn]] «تسين» و [[-zig]] «تسيش». و [[dreißig]] وحدها بحرف [[ß]].` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie die Telefonnummern.** (قل هذه الأرقام رقمًا رقمًا واكتبها بالحروف) (١) 0176 2953 (٢) 0221 840 37`,
               done: R`كتبت كل رقم وحده دون أن تجمع أرقامًا`,
               sol: R`~~~de
-null, eins, sieben, sechs, zwei, neun, fünf, drei
-null, zwei, zwei, eins, acht, vier, null, drei, sieben
+null, eins, sieben, sechs, zwei, neun, fünf, drei || (١) ٠، ١، ٧، ٦، ٢، ٩، ٥، ٣
+null, zwei, zwei, eins, acht, vier, null, drei, sieben || (٢) ٠، ٢، ٢، ١، ٨، ٤، ٠، ٣، ٧
 ~~~
 
 **لماذا:** رقمًا رقمًا هي الطريقة الأسلم في الامتحان وعندما يكتب أحد وراءك. ويمكنك أن تقول [[zwo]] بدل [[zwei]] في الهاتف، والاثنتان صحيحتان.` },
             { lvl: 'تطبيق', t: R`**Fragen und antworten Sie.** (اكتب السؤال والجواب عن العمر لكل شخص) (١) أنت (بـ [[du]] لصديقك) ٢٢ سنة. (٢) السيد براون (بـ [[Sie]]) ٥٤ سنة. (٣) أختك (اسمها لينا) ١٧ سنة: اكتب جملة عنها.`,
               done: R`السؤالان بـ [[Wie alt]] والفعل الصحيح، والأجوبة بـ [[bin]] و [[ist]] و [[Jahre alt]]`,
               sol: R`~~~de
-Wie alt bist du? Ich bin zweiundzwanzig Jahre alt.
-Wie alt sind Sie? Ich bin vierundfünfzig Jahre alt.
-Lina ist siebzehn Jahre alt.
+Wie alt bist du? Ich bin zweiundzwanzig Jahre alt. || (١) كم عمرك؟ عمري ٢٢ سنة.
+Wie alt sind Sie? Ich bin vierundfünfzig Jahre alt. || (٢) كم عمرك؟ (رسمي) عمري ٥٤ سنة.
+Lina ist siebzehn Jahre alt. || (٣) عمر لينا ١٧ سنة.
 ~~~
 
 **لماذا:** العمر دائمًا مع [[sein]]: [[bin]] لـ [[ich]]، و [[bist]] لـ [[du]]، و [[sind]] لـ [[Sie]]، و [[ist]] للينا (هي). و [[siebzehn]] بلا [[en]]. **الخطأ الشائع:** [[Ich habe 22 Jahre]].` },
@@ -2179,11 +2179,11 @@ Rana: Mein Hobby ist Lesen. || هوايتي القراءة.
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح هذا الجواب من طالب في امتحان تجريبي) [[Hallo! Name Ahmed. I am 25 years. Ich komme von Ägypten. Ich wohne Berlin. Ich sprechen Arabisch und english.]]`,
               done: R`صحّحت ٦ أخطاء على الأقل، وصار الجواب كله بالألمانية`,
               sol: R`~~~de Ahmed=m
-Ahmed: Guten Tag! Mein Name ist Ahmed.
-Ahmed: Ich bin 25 Jahre alt.
-Ahmed: Ich komme aus Ägypten.
-Ahmed: Ich wohne in Berlin.
-Ahmed: Ich spreche Arabisch und Englisch.
+Ahmed: Guten Tag! Mein Name ist Ahmed. || طاب يومك! اسمي أحمد.
+Ahmed: Ich bin 25 Jahre alt. || عمري ٢٥ سنة.
+Ahmed: Ich komme aus Ägypten. || أنا من مصر.
+Ahmed: Ich wohne in Berlin. || أسكن في برلين.
+Ahmed: Ich spreche Arabisch und Englisch. || أتكلم العربية والإنجليزية.
 ~~~
 
 **الأخطاء:** (١) [[Hallo]] مع الممتحن ليست خطأً، لكن [[Guten Tag]] أنسب. (٢) [[Name Ahmed]] بلا فعل. (٣) جملة إنجليزية كاملة: لا تلجأ إلى الإنجليزية في الامتحان. (٤) [[von]] بدل [[aus]]. (٥) [[wohne Berlin]] بلا [[in]]. (٦) [[ich sprechen]]: الصحيح [[ich spreche]]. (٧) [[english]]: الصحيح [[Englisch]] بحرف كبير وبالكتابة الألمانية.` },
