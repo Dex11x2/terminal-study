@@ -50,12 +50,12 @@ Sie war erst um zwölf Uhr in der Schule. || لم تصل إلى المدرسة �
         { lvl: 'صغير', t: R`بطاقتك لمكتب الاستشارة`, what: R`جهّز بطاقة تقرؤها قبل أن تدخل مكتب الاستشارة: ٦ جمل عن نفسك (الاسم، ومن أين أنت، ومنذ متى أنت في ألمانيا، وأين تسكن ومع مَن، وما اللغات التي تتكلّمها، ولماذا جئت)، وتحتها ٥ أسئلة قد تُسأل عن ابنك أو ابنتك وإجابتك عن كل منها.`,
           done: R`٦ جمل تعريف فيها [[seit]] + Dativ صحيحة، و ٥ أسئلة مع إجاباتها، والإجابات جمل قصيرة كاملة`,
           sol: R`~~~de Ich
-Mein Name ist Mona Saleh. || اسمي منى صالح.
-Ich komme aus Ägypten, aus Assiut. || أنا من مصر، من أسيوط.
-Ich bin seit einem Jahr in Deutschland. || أنا في ألمانيا منذ سنة.
-Ich wohne mit meinem Mann und zwei Kindern in Köln. || أسكن في كولونيا مع زوجي وطفلين.
-Ich spreche Arabisch und ein bisschen Deutsch. || أتكلّم العربية وقليلًا من الألمانية.
-Ich habe eine Frage zur Schule von meiner Tochter. || لديّ سؤال عن مدرسة ابنتي.
+f: Mein Name ist Mona Saleh. || اسمي منى صالح.
+f: Ich komme aus Ägypten, aus Assiut. || أنا من مصر، من أسيوط.
+f: Ich bin seit einem Jahr in Deutschland. || أنا في ألمانيا منذ سنة.
+f: Ich wohne mit meinem Mann und zwei Kindern in Köln. || أسكن في كولونيا مع زوجي وطفلين.
+f: Ich spreche Arabisch und ein bisschen Deutsch. || أتكلّم العربية وقليلًا من الألمانية.
+f: Ich habe eine Frage zur Schule von meiner Tochter. || لديّ سؤال عن مدرسة ابنتي.
 ~~~
 
 ~~~de Meine Tochter
@@ -73,36 +73,62 @@ Geht sie gern zur Schule? Ja, sehr gern. || هل تحب المدرسة؟ نعم�
           done: R`٣ رسائل، في كل منها التحية والختام المناسبان للشخص، والعنوان الجديد ومنذ متى، والرسالة الرسمية فيها الـ IBAN وموضوع ([[Adressänderung]])`,
           sol: R`~~~text (1) An die Bank
 Ahmed Fathy
+  أحمد فتحي
 Rosenweg 7
+  روزنڤيغ ٧
 50667 Köln
+  ٥٠٦٦٧ كولونيا
 
 Stadtbank Köln
+  بنك المدينة، كولونيا
 Adressänderung, IBAN: DE00 1234 5678 9012 3456 78
+  تغيير العنوان، ورقم الحساب الدولي
 
 Sehr geehrte Damen und Herren,
+  السادة المحترمون،
 
 ab dem 1. Juni wohne ich im Rosenweg 7, 50667 Köln.
+  ابتداءً من ١ يونيو سأسكن في روزنڤيغ ٧،
+  ٥٠٦٦٧ كولونيا.
 Meine alte Adresse war: Schulstraße 3, 50667 Köln.
+  كان عنواني القديم: شارع المدرسة ٣،
+  ٥٠٦٦٧ كولونيا.
 Bitte ändern Sie meine Adresse.
+  من فضلكم غيّروا عنواني.
 
 Mit freundlichen Grüßen
+  مع خالص التحية
 Ahmed Fathy
+  أحمد فتحي
 ~~~
 
 ~~~text (2) An den Chef
 Hallo Herr Wolf,
+  مرحبًا سيد ڤولف،
 ab dem 1. Juni habe ich eine neue Adresse: Rosenweg 7, 50667 Köln.
+  ابتداءً من ١ يونيو لديّ عنوان جديد:
+  روزنڤيغ ٧، ٥٠٦٦٧ كولونيا.
 Meine Handynummer bleibt gleich.
+  رقم هاتفي المحمول لن يتغيّر.
 Viele Grüße
+  مع أطيب التحيات
 Ahmed Fathy
+  أحمد فتحي
 ~~~
 
 ~~~text (3) An die Schule
 Sehr geehrte Frau Becker,
+  السيدة بيكر المحترمة،
 wir sind umgezogen. Seit dem 1. Juni ist die Adresse von meinem Sohn Omar (Klasse 2a): Rosenweg 7, 50667 Köln.
+  انتقلنا إلى سكن جديد.
+  منذ ١ يونيو عنوان ابني عمر (الفصل ٢أ):
+  روزنڤيغ ٧، ٥٠٦٦٧ كولونيا.
 Unsere neue Telefonnummer ist 0221 987654.
+  هذا رقم هاتفنا الجديد.
 Mit freundlichen Grüßen
+  مع خالص التحية
 Ahmed Fathy
+  أحمد فتحي
 ~~~
 
 هذا نموذج للإجابة.
@@ -227,17 +253,33 @@ Bemerkung: Seife fehlt.
           done: R`بجانب كل خانة اسمها الألماني، والتواريخ يوم.شهر.سنة، والعنوان بالترتيب الألماني، والـ IBAN في مجموعات من ٤`,
           sol: R`~~~text Meine Daten (Beispiel)
 Familienname:         Saleh
+  اسم العائلة: صالح
 Vorname:              Mona
+  الاسم الأول: منى
 Geburtsdatum:         14.02.1990
+  تاريخ الميلاد: ١٤ فبراير ١٩٩٠
 Geburtsort:           Assiut, Ägypten
+  مكان الميلاد: أسيوط، مصر
 Straße, Hausnummer:   Lindenweg 5
+  الشارع ورقم البيت: ليندنڤيغ ٥
 PLZ, Ort:             50667 Köln
+  الرمز البريدي والمدينة: ٥٠٦٦٧ كولونيا
 Telefon:              0176 1234567
+  رقم الهاتف
 IBAN:                 DE00 1234 5678 9012 3456 78
+  رقم الحساب الدولي
 Krankenkasse:         Stadt-Krankenkasse
+  شركة التأمين الصحي: Stadt-Krankenkasse
 Versichertennummer:   A123456789
+  رقم التأمين الصحي
 Kind 1:               Nour, geb. 03.09.2017, Grundschule Lindenhof, Klasse 1b, Frau Becker
+  الطفل ١: نور، وُلدت في ٣ سبتمبر ٢٠١٧،
+  مدرسة ليندنهوف الابتدائية، الفصل ١ب،
+  السيدة بيكر
 Kind 2:               Yusuf, geb. 11.05.2015, Grundschule Lindenhof, Klasse 3a, Herr Klein
+  الطفل ٢: يوسف، وُلد في ١١ مايو ٢٠١٥،
+  مدرسة ليندنهوف الابتدائية، الفصل ٣أ،
+  السيد كلاين
 ~~~
 
 **لماذا هكذا:** تسأل الاستمارات الألمانية الأسئلة نفسها دائمًا وبالكلمات نفسها ([[Familienname]]، [[Geburtsdatum]]، [[PLZ, Ort]])، فحين تكون لديك ورقة جاهزة بالشكل الصحيح تنقل منها فقط، ولا تخطئ في ترتيب التاريخ أو العنوان تحت الضغط. و [[PLZ]] = [[Postleitzahl]] (الرمز البريدي، ٥ أرقام قبل المدينة). و [[geb.]] = [[geboren]] (وُلد). والـ IBAN في مجموعات من ٤ ليُقرأ ويُراجع بسهولة. **احتفظ بهذه الورقة لنفسك فقط**، ولا ترسلها لأحد ولا تنشرها، لأن فيها كل بياناتك. والبيانات هنا متخيَّلة.` },
@@ -506,11 +548,11 @@ Karim Nasser
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: war oder hatte.** (أكمل بـ war أو hatte بالصيغة الصحيحة) (١) Mein Sohn ___ gestern krank. (٢) Er ___ Halsschmerzen. (٣) Meine Tochter ___ am Dienstag einen Termin beim Zahnarzt. (٤) Sie ___ erst um elf Uhr in der Schule. (٥) Wir ___ am Freitag nicht in Bonn.`,
               done: R`الخمس صحيحة، وتعرف سبب كل منها`,
               sol: R`~~~de
-Mein Sohn war gestern krank.
-Er hatte Halsschmerzen.
-Meine Tochter hatte am Dienstag einen Termin beim Zahnarzt.
-Sie war erst um elf Uhr in der Schule.
-Wir waren am Freitag nicht in Bonn.
+Mein Sohn war gestern krank. || (١) كان ابني مريضًا أمس.
+Er hatte Halsschmerzen. || (٢) كان عنده ألم في الحلق.
+Meine Tochter hatte am Dienstag einen Termin beim Zahnarzt. || (٣) كان لدى ابنتي موعد عند طبيب الأسنان يوم الثلاثاء.
+Sie war erst um elf Uhr in der Schule. || (٤) لم تصل إلى المدرسة إلا في الساعة الحادية عشرة. (erst = لا قبل ذلك)
+Wir waren am Freitag nicht in Bonn. || (٥) لم نكن في بون يوم الجمعة.
 ~~~
 
 **لماذا:** [[krank sein]] و [[in der Schule sein]] و [[in Bonn sein]] ← [[war]]/[[waren]]. و [[Halsschmerzen haben]] و [[einen Termin haben]] ← [[hatte]]. ومع [[wir]] يصبح الفعل [[waren]] (و [[hatten]]).` },
@@ -528,10 +570,17 @@ Sie müssen das Kind im Sekretariat anmelden. || يجب أن يسجّلوا ال
               done: R`الاسم والفصل، وعلامة على خانة واحدة فقط، والرقم، والتاريخ والتوقيع`,
               sol: R`~~~text Rückmeldung: Ausflug in den Zoo am 21. März
 Name des Kindes: Yusuf Saleh            Klasse: 3a
+  اسم الطفل: يوسف صالح، الفصل: ٣أ
 [X] Mein Kind nimmt am Ausflug teil. Das Geld (8 €) gebe ich mit.
+  [X] سيشارك طفلي في الرحلة.
+  سأرسل معه المبلغ (٨ يورو).
 [ ] Mein Kind nimmt nicht am Ausflug teil.
+  [ ] لن يشارك طفلي في الرحلة.
 Telefon für Notfälle: 0176 5551234
+  هاتف للطوارئ
 Datum, Unterschrift eines Erziehungsberechtigten: 17.03., Mona Saleh
+  التاريخ وتوقيع أحد أولياء الأمر:
+  ١٧ مارس، منى صالح
 ~~~
 
 **لماذا:** اسم الطفل كاملًا (الاسم واسم العائلة)، والفصل كما هو. وعلامة X في الخانة الأولى فقط، لأن الاختيارين متعاكسان. والتاريخ قبل آخر موعد (الأربعاء). والتوقيع من الأب أو الأم، لا من الطفل. والرقم متخيَّل.` },
@@ -874,32 +923,32 @@ Wir sprechen Deutsch, Englisch, Arabisch und Türkisch. || نتكلم الألم
             { lvl: 'سريع', t: R`**Ergänzen Sie: seit + Dativ.** (أكمل) (١) Ich bin seit ___ Jahr in Deutschland. (ein) (٢) Er wohnt seit drei ___ in Bonn. (Monat) (٣) Wir lernen seit zwei ___ Deutsch. (Woche) (٤) Sie arbeitet seit ___ Woche hier. (eine)`,
               done: R`الأربع صحيحة بالـ Dativ`,
               sol: R`~~~de
-Ich bin seit einem Jahr in Deutschland.
-Er wohnt seit drei Monaten in Bonn.
-Wir lernen seit zwei Wochen Deutsch.
-Sie arbeitet seit einer Woche hier.
+Ich bin seit einem Jahr in Deutschland. || (١) أنا في ألمانيا منذ سنة.
+Er wohnt seit drei Monaten in Bonn. || (٢) هو يسكن في بون منذ ثلاثة أشهر.
+Wir lernen seit zwei Wochen Deutsch. || (٣) نحن نتعلّم الألمانية منذ أسبوعين.
+Sie arbeitet seit einer Woche hier. || (٤) هي تعمل هنا منذ أسبوع.
 ~~~
 
 **لماذا:** [[seit]] دائمًا Dativ. [[das Jahr]] ← [[einem Jahr]]، و [[die Woche]] ← [[einer Woche]]. وفي الجمع يضيف الـ Dativ [[-n]] إن لم تكن موجودة: [[Monate]] ← [[Monaten]]. أما [[Wochen]] فهي تنتهي بـ [[-n]] أصلًا، فلا يُضاف شيء.` },
             { lvl: 'تطبيق', t: R`**Antworten Sie.** (أجب عن ابنك) ابنك متخيَّل: Ali، عمره ١١ سنة، في الصف الخامس، في ألمانيا منذ سنتين، يتكلم العربية والألمانية، يحب الرياضة البدنية، والإنجليزية صعبة عليه. أجب عن: (١) Wie alt ist Ihr Sohn? (٢) In welche Klasse geht er? (٣) Seit wann ist er in Deutschland? (٤) Welche Sprachen spricht er? (٥) Hat er Probleme in der Schule?`,
               done: R`٥ إجابات كاملة صحيحة، و [[in die fünfte Klasse]] و [[seit zwei Jahren]]`,
               sol: R`~~~de
-Er ist elf Jahre alt.
-Er geht in die fünfte Klasse.
-Er ist seit zwei Jahren in Deutschland.
-Er spricht Arabisch und Deutsch.
-Englisch ist schwer für ihn, aber er macht gern Sport.
+Er ist elf Jahre alt. || (١) عمره إحدى عشرة سنة.
+Er geht in die fünfte Klasse. || (٢) هو في الصف الخامس.
+Er ist seit zwei Jahren in Deutschland. || (٣) هو في ألمانيا منذ سنتين.
+Er spricht Arabisch und Deutsch. || (٤) يتكلم العربية والألمانية.
+Englisch ist schwer für ihn, aber er macht gern Sport. || (٥) الإنجليزية صعبة عليه، لكنه يحب ممارسة الرياضة.
 ~~~
 
 **لماذا:** [[in die fünfte Klasse]]: حركة ← Akkusativ، والترتيب [[fünfte]]. و [[seit zwei Jahren]] Dativ جمع. و [[schwer für ihn]] = صعب عليه ([[für]] + Akkusativ ← [[ihn]]). و [[aber]] تربط جملتين، والترتيب بعدها عادي.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie im Präteritum oder Perfekt.** (حوّل إلى الماضي) ابنك يتحدث عن مدرسته في بلده: (١) Ich bin in der Schule in Kairo. (٢) Die Schule fängt um acht Uhr an. (٣) In meiner Klasse sind vierzig Kinder. (٤) Ich lerne Englisch. (٥) Ich habe viele Freunde.`,
               done: R`الخمس صحيحة: [[war]]/[[waren]]/[[hatte]] أو Perfekt`,
               sol: R`~~~de
-Ich war in der Schule in Kairo.
-Die Schule hat um acht Uhr angefangen.
-In meiner Klasse waren vierzig Kinder.
-Ich habe Englisch gelernt.
-Ich hatte viele Freunde.
+Ich war in der Schule in Kairo. || (١) كنت في المدرسة في القاهرة.
+Die Schule hat um acht Uhr angefangen. || (٢) كانت المدرسة تبدأ في الساعة الثامنة.
+In meiner Klasse waren vierzig Kinder. || (٣) كان في فصلي أربعون طفلًا.
+Ich habe Englisch gelernt. || (٤) تعلّمت الإنجليزية.
+Ich hatte viele Freunde. || (٥) كان عندي أصدقاء كثيرون.
 ~~~
 
 **لماذا:** [[sein]] و [[haben]] تصبحان [[war]] و [[hatte]] (و [[waren]] مع الجمع: [[vierzig Kinder]]). والأفعال الأخرى في الكلام تأتي في Perfekt: [[hat … angefangen]] ([[anfangen]] فعل منفصل، و [[ge]] في الوسط)، و [[habe … gelernt]].` },
@@ -1231,11 +1280,11 @@ f: Kann ich den Flyer mitnehmen?
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: im, in der oder am.** (أكمل) (١) Ich wohne ___ Gartenstraße 4. (٢) Wir wohnen ___ Rosenweg 9. (٣) Die Bank ist ___ Marktplatz. (٤) Meine Tochter wohnt ___ Bergstraße. (٥) Das Büro ist ___ Kirchweg 2.`,
               done: R`الخمس صحيحة وتعرف السبب`,
               sol: R`~~~de
-Ich wohne in der Gartenstraße 4.
-Wir wohnen im Rosenweg 9.
-Die Bank ist am Marktplatz.
-Meine Tochter wohnt in der Bergstraße.
-Das Büro ist im Kirchweg 2.
+Ich wohne in der Gartenstraße 4. || (١) أسكن في شارع غارتن ٤.
+Wir wohnen im Rosenweg 9. || (٢) نحن نسكن في روزنڤيغ ٩.
+Die Bank ist am Marktplatz. || (٣) البنك في ساحة السوق.
+Meine Tochter wohnt in der Bergstraße. || (٤) ابنتي تسكن في شارع برغ.
+Das Büro ist im Kirchweg 2. || (٥) المكتب في كيرشڤيغ ٢.
 ~~~
 
 **لماذا:** آخر جزء في اسم الشارع هو الذي يحدّد: [[die Straße]] مؤنث ← [[in der]]، و [[der Weg]] مذكر ← [[im]] ([[in dem]]). و [[der Platz]] ميدان مفتوح، فنقول [[am]] ([[an dem]]): على الميدان.` },
@@ -1243,23 +1292,31 @@ Das Büro ist im Kirchweg 2.
               done: R`كل الخانات في مكانها، والمبلغ بالفاصلة، والـ IBAN الثاني لك، والتاريخ والتوقيع`,
               sol: R`~~~text Überweisung
 Zahlungsempfänger:   KITA SONNENSCHEIN
+  المستلم: حضانة زوننشاين
 IBAN:                DE00 3705 0198 0000 1122 33
+  رقم الحساب الدولي للحضانة
 BIC:                 (leer)
+  رمز البنك (BIC): فارغ
 Betrag:              120,00
+  المبلغ: ١٢٠ يورو
 Verwendungszweck:    KIND NOUR SALEH, JUNI
+  الغرض: الطفلة نور صالح، يونيو
 Kontoinhaber:        SALEH, MONA, KÖLN
+  صاحب الحساب: صالح، منى، كولونيا
 IBAN:                DE00 1234 5678 9012 3456 78
+  رقم حسابك الدولي
 Datum, Unterschrift: 28.05., M. Saleh
+  التاريخ والتوقيع: ٢٨ مايو، م. صالح
 ~~~
 
 **لماذا:** كل معلومة من الفاتورة ذهبت إلى خانتها: الحضانة هي المستلم، والـ IBAN الخاص بها في الخانة الأولى. والـ BIC فارغة لأن التحويل داخل ألمانيا. و [[120,00]] بالفاصلة. والـ [[Verwendungszweck]] كما طلبته الحضانة بالضبط، ليعرفوا لأيّ طفل ولأيّ شهر هذا المال. ثم بياناتك والـ IBAN الخاص بك، والتاريخ والتوقيع. والبيانات متخيَّلة.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie vier Fragen.** (اطلب المعلومات) أنت في شركة تأمين. اكتب ٤ جمل: (١) تريد معلومات عن تأمين السيارة ([[die Autoversicherung]]). (٢) تسأل إن كان الكتيّب متوفّرًا بالإنجليزية. (٣) تريد أن تأخذه إلى البيت. (٤) تريد أن يرسلوا المعلومات بالبريد الإلكتروني.`,
               done: R`٤ جمل صحيحة، و [[zur Autoversicherung]] صحيحة`,
               sol: R`~~~de
-Haben Sie Informationen zur Autoversicherung?
-Gibt es die Broschüre auch auf Englisch?
-Kann ich die Broschüre mitnehmen?
-Können Sie mir die Informationen per E-Mail schicken?
+Haben Sie Informationen zur Autoversicherung? || (١) هل لديكم معلومات عن تأمين السيارة؟
+Gibt es die Broschüre auch auf Englisch? || (٢) هل الكتيّب متوفّر بالإنجليزية أيضًا؟
+Kann ich die Broschüre mitnehmen? || (٣) هل يمكنني أن آخذ الكتيّب معي؟
+Können Sie mir die Informationen per E-Mail schicken? || (٤) هل يمكنكم أن ترسلوا إليّ المعلومات بالبريد الإلكتروني؟
 ~~~
 
 **لماذا:** [[die Autoversicherung]] مؤنث (الكلمة الأخيرة [[die Versicherung]] هي التي تحدّد) ← [[zur]]. و [[die Broschüre]] مؤنث، فـ [[die]] في السؤالين. و [[per E-Mail]] = بالبريد الإلكتروني، دون أداة.` },
@@ -1267,43 +1324,75 @@ Können Sie mir die Informationen per E-Mail schicken?
               done: R`رسالتان بكل الأجزاء، و [[ab dem 1. September]]، و [[war]] للعنوان القديم، وفي الثانية طلب البطاقة بـ [[Bitte schicken Sie mir …]]`,
               sol: R`~~~text (1) An die Bank
 Layla Farouk
+  ليلى فاروق
 Am Park 3
+  أم بارك ٣
 04105 Leipzig
+  ٠٤١٠٥ لايبزيغ
 
 Stadtbank Leipzig
+  بنك المدينة، لايبزيغ
 
 Leipzig, 20.08.
+  لايبزيغ، ٢٠ أغسطس
 
 Adressänderung
+  تغيير العنوان
 IBAN: DE00 1234 5678 0000 4455 66
+  رقم الحساب الدولي
 
 Sehr geehrte Damen und Herren,
+  السادة المحترمون،
 ab dem 1. September wohne ich Am Park 3, 04105 Leipzig.
+  ابتداءً من ١ سبتمبر سأسكن في أم بارك ٣،
+  ٠٤١٠٥ لايبزيغ.
 Meine alte Adresse war: Schillerstraße 8, 04109 Leipzig.
+  كان عنواني القديم: شارع شيلر ٨،
+  ٠٤١٠٩ لايبزيغ.
 Bitte ändern Sie meine Adresse.
+  من فضلكم غيّروا عنواني.
 Mit freundlichen Grüßen
+  مع خالص التحية
 Layla Farouk
+  ليلى فاروق
 ~~~
 
 ~~~text (2) An die Krankenkasse
 Layla Farouk
+  ليلى فاروق
 Am Park 3
+  أم بارك ٣
 04105 Leipzig
+  ٠٤١٠٥ لايبزيغ
 
 Stadt-Krankenkasse Leipzig
+  شركة التأمين الصحي، لايبزيغ
 
 Leipzig, 20.08.
+  لايبزيغ، ٢٠ أغسطس
 
 Adressänderung
+  تغيير العنوان
 Versichertennummer: A123456789
+  رقم التأمين الصحي
 
 Sehr geehrte Damen und Herren,
+  السادة المحترمون،
 ab dem 1. September wohne ich Am Park 3, 04105 Leipzig.
+  ابتداءً من ١ سبتمبر سأسكن في أم بارك ٣،
+  ٠٤١٠٥ لايبزيغ.
 Meine alte Adresse war: Schillerstraße 8, 04109 Leipzig.
+  كان عنواني القديم: شارع شيلر ٨،
+  ٠٤١٠٩ لايبزيغ.
 Bitte ändern Sie meine Adresse.
+  من فضلكم غيّروا عنواني.
 Meine Versichertenkarte ist kaputt. Bitte schicken Sie mir eine neue Karte.
+  بطاقتي للتأمين الصحي معطّلة.
+  من فضلكم أرسلوا إليّ بطاقة جديدة.
 Mit freundlichen Grüßen
+  مع خالص التحية
 Layla Farouk
+  ليلى فاروق
 ~~~
 
 هذا نموذج للإجابة.
@@ -1636,22 +1725,22 @@ f: Ich habe alles erledigt.
             { lvl: 'تطبيق', t: R`**Ergänzen Sie die Menge.** (أكمل بالشكل الصحيح) (١) Wir brauchen drei ___ Farbe. (Liter) (٢) Bitte zwei ___ Klebeband. (Rolle) (٣) Ich kaufe fünf ___ Holz. (Meter) (٤) Hol bitte vier ___ Wasser. (Flasche) (٥) Wir haben zwei ___ Schrauben. (Packung)`,
               done: R`الخمس صحيحة، وتعرف لماذا بعضها مفرد وبعضها جمع`,
               sol: R`~~~de
-Wir brauchen drei Liter Farbe.
-Bitte zwei Rollen Klebeband.
-Ich kaufe fünf Meter Holz.
-Hol bitte vier Flaschen Wasser.
-Wir haben zwei Packungen Schrauben.
+Wir brauchen drei Liter Farbe. || (١) نحتاج إلى ثلاثة لترات من الطلاء.
+Bitte zwei Rollen Klebeband. || (٢) لفّتا شريط لاصق من فضلك.
+Ich kaufe fünf Meter Holz. || (٣) سأشتري خمسة أمتار من الخشب.
+Hol bitte vier Flaschen Wasser. || (٤) أحضر أربع زجاجات ماء من فضلك.
+Wir haben zwei Packungen Schrauben. || (٥) لدينا علبتا براغٍ.
 ~~~
 
 **لماذا:** [[der Liter]] و [[der Meter]] وحدات قياس مذكرة، فتبقى مفردة بعد الرقم. أما [[die Rolle]] و [[die Flasche]] و [[die Packung]] فمؤنثة، فتأخذ الجمع بـ [[-n]] / [[-en]]. والشيء يأتي بعدها مباشرة دون أداة.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie die Anweisungen.** (حوّل الأمر إلى شكل ورقة الآلة، والمصدر في الآخر) (١) Tragen Sie Handschuhe. (٢) Schalten Sie die Maschine aus. (٣) Rufen Sie den Meister. (٤) Machen Sie die Tür zu. (٥) Rauchen Sie hier nicht.`,
               done: R`الخمس صحيحة، والمصدر في الآخر، والفعل المنفصل كلمة واحدة`,
               sol: R`~~~de
-Handschuhe tragen.
-Maschine ausschalten.
-Meister rufen.
-Tür zumachen.
-Hier nicht rauchen.
+Handschuhe tragen. || (١) ارتدِ القفازات.
+Maschine ausschalten. || (٢) أطفئ الآلة.
+Meister rufen. || (٣) نادِ المسؤول.
+Tür zumachen. || (٤) أغلق الباب.
+Hier nicht rauchen. || (٥) ممنوع التدخين هنا.
 ~~~
 
 **لماذا:** في التعليمات تحذف [[Sie]] وتضع الفعل في المصدر في **الآخر**. والأفعال المنفصلة ([[schalten … aus]]، [[machen … zu]]) تعود كلمة واحدة ([[ausschalten]]، [[zumachen]]). وغالبًا تُحذف الأداة أيضًا ([[Maschine]] بدل [[die Maschine]]) ليصبح الكلام أقصر.` },
@@ -1659,11 +1748,20 @@ Hier nicht rauchen.
               done: R`لكل مهمة ✓ أو ✗ (وللثلاجة الدرجة) و [[Kürzel]]، وساعة لكل ما أُنجز، وفي الملاحظة المشكلتان بكلام قصير`,
               sol: R`~~~text Reinigungsplan Küche, Donnerstag
 Aufgabe                    Uhrzeit   erledigt   Kürzel
+  المهمة | الساعة | أُنجزت
+  الحروف الأولى من الاسم
 Kühlschrank (max. 7 °C)    08:00     5 °C       LM
+  الثلاجة (٧ درجات على الأكثر)
+  الساعة ٨ | ٥ درجات | LM
 Arbeitsflächen putzen      12:00     ✓          LM
+  تنظيف أسطح العمل | الساعة ١٢ | ✓ | LM
 Boden wischen              16:00     ✓          LM
+  مسح الأرضية | الساعة ٤ عصرًا | ✓ | LM
 Müll rausbringen           -         ✗          LM
+  إخراج القمامة | بلا ساعة | ✗ | LM
 Bemerkung: Container voll. Licht im Lager kaputt.
+  ملاحظة: الحاوية ممتلئة.
+  مصباح المخزن معطّل.
 ~~~
 
 **لماذا:** الثلاجة تُكتب بالدرجة لا بعلامة، و ٥ أقل من ٧ فهي سليمة. والقمامة ✗ لا ✓، والسبب في الملاحظة ليعرف مَن يأتي بعدك. و [[LM]] الحرفان الأولان من [[Lina Malik]]. والملاحظة كلمات قليلة دون جمل طويلة: [[Container voll.]] و [[Licht im Lager kaputt.]]` },
@@ -1671,10 +1769,19 @@ Bemerkung: Container voll. Licht im Lager kaputt.
               done: R`في الورقة المكان والساعة، و [[Material]] و [[Werkzeug]] بكميات صحيحة، و [[je]] مرة، وأين توجد الأشياء، وتعليمتا أمان بالمصدر، و [[zuerst]]`,
               sol: R`~~~text Auftrag: Regale montieren, Raum 5, Dienstag 9 Uhr
 Material:  4 Regalbretter (je 80 cm), 1 Packung Schrauben, 8 Dübel
+  المواد: ٤ ألواح رفوف (كل لوح ٨٠ سم)،
+  علبة براغٍ، ٨ أوتاد بلاستيكية
 Werkzeug:  1 Bohrmaschine, 1 Schraubenzieher, 1 Leiter
+  الأدوات: مثقاب، مفكّ، سلّم
 Das Material ist im Lager, Regal 2. Die Bohrmaschine ist im Schrank in der Werkstatt.
+  المواد في المخزن، الرف ٢.
+  المثقاب في الخزانة في الورشة.
 Sicherheit: Beim Bohren Schutzbrille tragen. Nach der Arbeit Bohrmaschine ausschalten und Stecker ziehen.
+  الأمان: ارتدِ نظارة الحماية عند الثقب.
+  بعد العمل أطفئ المثقاب وانزع القابس.
 Bitte zuerst die Wand kontrollieren: Gibt es dort Kabel?
+  من فضلك افحص الجدار أولًا:
+  هل توجد فيه أسلاك كهرباء؟
 ~~~
 
 هذا نموذج للإجابة.
@@ -1913,11 +2020,18 @@ f: Morgen kann er leider auch nicht kommen.
               done: R`كل نقطة من الثلاث في جملة، وتحية وختام من المستوى نفسه، ونحو ٣٠ كلمة`,
               sol: R`~~~text
 Sehr geehrter Herr Wolf,
+  السيد ڤولف المحترم،
 leider bin ich krank und kann morgen nicht zur Arbeit kommen.
+  للأسف أنا مريض
+  ولا أستطيع أن آتي إلى العمل غدًا.
 Um 9 Uhr habe ich einen Termin beim Arzt.
+  لديّ موعد عند الطبيب في الساعة ٩.
 Wer kann morgen meine Schicht machen?
+  مَن يمكنه أن يعمل مناوبتي غدًا؟
 Mit freundlichen Grüßen
+  مع خالص التحية
 Omar Hassan
+  عمر حسن
 ~~~
 
 هذا نموذج للإجابة.
@@ -1943,12 +2057,22 @@ Ich hätte gern eine Broschüre, bitte. Gern, bitte schön. || أريد كتيّ
               done: R`رسالة فيها ٤ معلومات واضحة، و ٣ جمل واحدة منها على الأقل تبدّل بين معلومتين، وإجابات صحيحة`,
               sol: R`~~~text
 Sehr geehrter Herr Hassan,
+  السيد حسن المحترم،
 Ihre neue Bankkarte ist da.
+  وصلت بطاقتك البنكية الجديدة.
 Bitte holen Sie die Karte in unserer neuen Filiale am Marktplatz 3 ab, nicht in der Bahnhofstraße.
+  من فضلك استلم البطاقة من فرعنا الجديد
+  في ساحة السوق ٣، لا في شارع المحطة.
 Die Filiale ist Montag bis Freitag von 9 bis 16 Uhr geöffnet.
+  الفرع مفتوح من الاثنين إلى الجمعة،
+  من الساعة ٩ حتى ٤ عصرًا.
 Bitte bringen Sie Ihren Ausweis mit. Ihre PIN bekommen Sie mit der Post.
+  من فضلك أحضر معك بطاقة هويتك.
+  سيصلك الرقم السري بالبريد.
 Mit freundlichen Grüßen
+  مع خالص التحية
 Ihre Stadtbank
+  بنك المدينة
 ~~~
 
 | الجملة | الإجابة | لماذا |

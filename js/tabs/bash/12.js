@@ -487,6 +487,15 @@ echo $PATH
 export API_URL=http://localhost:3000
 env | grep NODE`,
           try: "اعمل export لمتغير، اطبعه، اقفل الترمنال وافتح تاني ولاحظ إنه راح.",
+          ref: [
+            { t: R`bash(1): ENVIRONMENT و export`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`Bash Reference Manual: Environment`, url: "https://www.gnu.org/software/bash/manual/html_node/Environment.html" },
+            { t: R`env(1)`, url: "https://man7.org/linux/man-pages/man1/env.1.html" },
+          ],
+          pre: [
+            { to: "bash/echo", why: R`echo $HOME هو أول أمر في الدرس` },
+            { to: "bash/|", why: R`env | grep بيستخدم الـ pipe` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** الفرق بين متغير عادي ومتغير بيئة: [[X=1; bash -c 'echo "<$X>"']]، وبعدين [[export X=1; bash -c 'echo "<$X>"']].`, done: R`الأولى بتطبع [[<>]] (البرنامج الابن مشافش X)، والتانية بتطبع [[<1>]]. يعني [[export]] هو اللي بيخلّي البرامج اللي بتشغّلها (node و python و docker) تشوف المتغير.`, sol: R`~~~bash
 X=1; bash -c 'echo "<$X>"'
@@ -609,7 +618,8 @@ $ X=1 env -u X bash -c 'echo "<$X>"'
 
 [[$]] قبل اسم المتغير معناها «حط قيمته هنا». الشيل بيبدّل [[$HOME]] قبل ما [[echo]] يشتغل، فـ echo بيستلم المسار جاهز:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا: جلسة واحدة لكل الدرس (container أوبونتو 24.04 فيه Node 18، bash تفاعلي حقيقي جوه script كيوزر ali، والـ prompt هو اللي ظهر فعلًا)
+ali@lab:~$ echo $HOME
 /home/ali
 ~~~
 
@@ -617,7 +627,8 @@ $ X=1 env -u X bash -c 'echo "<$X>"'
 
 ## ٢. [[echo $PATH]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~$ echo $PATH
 /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
 ~~~
 
@@ -636,11 +647,9 @@ $ X=1 env -u X bash -c 'echo "<$X>"'
 
 جربنا Node يقراه:
 
-~~~bash
-node -e 'console.log(process.env.API_URL)'
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~$ export API_URL=http://localhost:3000
+ali@lab:~$ node -e 'console.log(process.env.API_URL)'
 http://localhost:3000
 ~~~
 
@@ -648,26 +657,27 @@ http://localhost:3000
 
 ### من غير [[export]]
 
-~~~bash
-NAME=Ali
-node -e 'console.log(process.env.NAME)'
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~$ NAME=Ali
+ali@lab:~$ node -e 'console.log(process.env.NAME)'
 undefined
+ali@lab:~$ echo $NAME
+Ali
+ali@lab:~$ bash -c 'echo "child sees: [$NAME]"'
+child sees: []
+ali@lab:~$ export NAME
+ali@lab:~$ bash -c 'echo "child sees: [$NAME]"'
+child sees: [Ali]
 ~~~
 
 المتغير موجود في الشيل ([[echo $NAME]] يطبع Ali)، بس البرنامج الجديد مشافهوش. ونفس الكلام مع bash جديد: [[bash -c 'echo "child sees: [$NAME]"']] طبع [[child sees: []]]. ولما عملنا [[export NAME]] (من غير قيمة: «صدّر الموجود») وكررنا، طبع [[child sees: [Ali]]].
 
 ### لأمر واحد بس
 
-~~~bash
-NODE_ENV=production node -e 'console.log(process.env.NODE_ENV)'
-echo "after: [$NODE_ENV]"
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~$ NODE_ENV=production node -e 'console.log(process.env.NODE_ENV)'
 production
+ali@lab:~$ echo "after: [$NODE_ENV]"
 after: []
 ~~~
 
@@ -675,9 +685,10 @@ after: []
 
 ### المسافات
 
-~~~text export API_URL = http://x
--bash: export: $__bt=': not a valid identifier
--bash: export: $__bthttp://x': not a valid identifier
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~$ export API_URL = http://x
+bash: export: $__bt=': not a valid identifier
+bash: export: $__bthttp://x': not a valid identifier
 ~~~
 
 الشيل قسم السطر عند المسافات لـ ٣ كلمات، وفهم كل واحدة اسم متغير، و [[=]] مش اسم ينفع.
@@ -688,7 +699,9 @@ after: []
 
 [[env]] من غير حاجة بيطبع كل متغيرات البيئة، سطر لكل واحد [[اسم=قيمة]]:
 
-~~~text env | head -5
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~$ export NODE_OPTIONS=--max-old-space-size=512
+ali@lab:~$ env | head -5
 SHELL=/bin/bash
 API_URL=http://localhost:3000
 NODE_OPTIONS=--max-old-space-size=512
@@ -698,7 +711,8 @@ PWD=/home/ali
 
 و [[| grep NODE]] يسيب السطور اللي فيها NODE:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~$ env | grep NODE
 NODE_OPTIONS=--max-old-space-size=512
 ~~~
 
@@ -708,7 +722,14 @@ NODE_OPTIONS=--max-old-space-size=512
 
 ## بيعيش فين؟
 
-فتحنا شيل جديد بـ [[bash -c]] من نفس الترمنال: شاف [[API_URL]]، لأنه ابن الشيل ده. بس ترمنال جديد خالص (شباك تاني) بيبدأ من الصفر، ومش هيلاقيه. عشان يبقى دايم: سطر [[export]] في [[~/.bashrc]].
+فتحنا شيل جديد بـ [[bash -c]] من نفس الترمنال: شاف [[API_URL]]، لأنه ابن الشيل ده:
+
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~$ bash -c 'echo "new shell sees: [$API_URL]"'
+new shell sees: [http://localhost:3000]
+~~~
+
+بس ترمنال جديد خالص (شباك تاني) بيبدأ من الصفر، ومش هيلاقيه. عشان يبقى دايم: سطر [[export]] في [[~/.bashrc]].
 
 | النظام | اقرا | اعمل للجلسة دي |
 |---|---|---|
@@ -716,6 +737,120 @@ NODE_OPTIONS=--max-old-space-size=512
 | zsh (الماك) | [[echo $HOME]] | [[export X=1]]، ودايم في [[~/.zshrc]] |
 | PowerShell | [[$env:USERPROFILE]] | [[$env:X = "1"]] |
 | CMD | [[echo %USERPROFILE%]] | [[set X=1]] |
+
+## [[printenv]]
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الوحدة دي (container أوبونتو 24.04، bash 5.2.21، كيوزر ali على جهاز اسمه lab)
+ali@lab:~/x$ printenv HOME USER
+/home/ali
+ali
+ali@lab:~/x$ city=cairo; printenv city; echo "exit=$?"; export city; printenv city
+exit=1
+cairo
+ali@lab:~/x$ printenv | wc -l; set | wc -l
+12
+48
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[printenv HOME USER]] | يطبع قيمة متغيرات البيئة بالاسم (من غير [[$]]). من غير أسامي = كلهم زي [[env]] |
+| [[printenv city]] | [[city]] لسه مش [[export]] فـ printenv مش شايفه (exit 1)، وبعد [[export]] ظهر. ده أسرع اختبار «البرامج اللي هشغّلها هتشوف المتغير ده؟» |
+| [[printenv \| wc -l]] و [[set \| wc -l]] | البيئة 12 سطر بس، و [[set]] 48 لأنه بيطبع كمان متغيرات الشيل اللي مش exported والفانكشنز |
+
+## متغيرات جاهزة في bash
+
+bash بيملا المتغيرات دي لوحده. اعرفها عشان ماتعملش متغير بنفس الاسم وعشان توفّر عليك أوامر:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ echo "$BASH_VERSION"; echo "$__{BASH_VERSINFO[0]}.$__{BASH_VERSINFO[1]}"
+5.2.21(1)-release
+5.2
+ali@lab:~/x$ echo "$HOSTNAME $OSTYPE $UID"; echo "$__{GROUPS[@]}"; id -G
+lab linux-gnu 1001
+1001
+1001
+ali@lab:~/x$ echo "$$ $BASHPID $PPID"; ( echo "$$ $BASHPID $BASH_SUBSHELL" )
+13 13 12
+13 30 1
+ali@lab:~/x$ echo "$SHLVL"; bash -c "echo \$SHLVL"
+1
+2
+ali@lab:~/x$ echo "$RANDOM $RANDOM"; echo "$SRANDOM"
+24849 26141
+3736184404
+ali@lab:~/x$ SECONDS=0; sleep 1; echo "$SECONDS"
+1
+ali@lab:~/x$ echo "$EPOCHSECONDS"; echo "$EPOCHREALTIME"
+1798103708
+1798103708.384623
+ali@lab:~/x$ echo "$__{TMPDIR:-/tmp}"; TMPDIR=$HOME/x mktemp
+/tmp
+/home/ali/x/tmp.BsXcVJVVVk
+ali@lab:~/x$ echo "$-"; bash -i -c "echo \$-" 2>/dev/null
+hB
+hiBHc
+ali@lab:~/x$ ls /etc/hostname > /dev/null; echo "$_"
+/etc/hostname
+ali@lab:~/x$ echo "$__{COLUMNS:-not set}"; bash -i -c "shopt checkwinsize" 2>/dev/null
+not set
+checkwinsize   	on
+ali@lab:~/x$ read <<< "hello"; echo "$REPLY"
+hello
+ali@lab:~/x$ printf "a\nb\nc\n" > l.txt; mapfile < l.txt; echo "[$__{MAPFILE[1]}]"; mapfile -t < l.txt; echo "[$__{MAPFILE[1]}] $__{#MAPFILE[@]}"
+[b
+]
+[b] 3
+ali@lab:~/x$ set -- -n 5; getopts n: opt; echo "$opt $OPTARG"
+n 5
+ali@lab:~/x$ TIMEFORMAT="took %R s"; time sleep 0.2
+took 0.202 s
+ali@lab:~/x$ TMOUT=1; read n < <(sleep 3); echo "exit=$?"; unset TMOUT
+exit=142
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[BASH_VERSION]] و [[BASH_VERSINFO]] | نسخة bash كنص، وكـ array أرقام ([[$__{BASH_VERSINFO[0]}]] = 5) عشان تقارن: [[(( BASH_VERSINFO[0] >= 4 ))]] قبل ما تستخدم حاجة جديدة |
+| [[HOSTNAME]] و [[OSTYPE]] و [[UID]] | اسم الجهاز، ونوع النظام ([[linux-gnu]]، وفي Git Bash على ويندوز [[cygwin]] أو [[msys]] حسب النسخة (Git Bash 5.3 اللي جربنا عليه طلّع [[cygwin]])، وماك بيبدأ بـ [[darwin]])، ورقم اليوزر (0 = root) من غير ما تشغّل [[hostname]] أو [[id -u]] |
+| [[GROUPS]] | array بأرقام الجروبات (زي [[id -G]]) |
+| [[BASHPID]] | رقم البروسيس الحالي فعلًا. [[$$]] فضل 13 جوه الـ subshell، بس [[BASHPID]] بقى 30 |
+| [[BASH_SUBSHELL]] | إنت جوه كام subshell: 0 برا، 1 جوه [[( )]] |
+| [[PPID]] | رقم البروسيس الأب (اللي شغّل الشيل) |
+| [[SHLVL]] | كام bash جوه بعض: 1، وفي [[bash -c]] بقى 2. لو عالي بشكل غريب يبقى إنت فاتح شيل جوه شيل ومش واخد بالك |
+| [[RANDOM]] و [[SRANDOM]] | رقم عشوائي: [[RANDOM]] من 0 لـ 32767 (مش للأمان)، و [[SRANDOM]] (bash 5.1+) رقم 32-bit من مصدر عشوائي حقيقي |
+| [[SECONDS]] | ثواني من ساعة ما الشيل بدأ، أو من آخر مرة اديتها قيمة: [[SECONDS=0]] في أول السكربت و [[echo $SECONDS]] في الآخر = مدة التشغيل |
+| [[EPOCHSECONDS]] و [[EPOCHREALTIME]] | الوقت كـ epoch، والتاني بالمايكروثانية، من غير ما تشغّل [[date +%s]] كل مرة |
+| [[TMPDIR]] | الفولدر المؤقت. مش متعرّف افتراضيًا (فـ [[/tmp]])، بس [[mktemp]] وبرامج كتير بتحترمه: الملف اتعمل في [[~/x]] |
+| [[$-]] | الـ options الشغالة كحروف: في السكربت [[hB]]، والتفاعلي فيه [[i]] (interactive) و [[H]] (history expansion). [[[[ $- == *i* ]]]] = «أنا في شيل تفاعلي؟» جوه [[.bashrc]] |
+| [[$_]] | آخر argument في الأمر اللي فات: [[mkdir -p new/dir && cd "$_"]] |
+| [[COLUMNS]] | عرض الترمنال. مش متعرّف في سكربت، وبيتملا في الشيل التفاعلي لأن [[checkwinsize]] شغال هناك |
+| [[REPLY]] | [[read]] من غير اسم متغير بيحط السطر فيه |
+| [[MAPFILE]] | [[mapfile]] من غير اسم بيحط السطور فيه. من غير [[-t]] كل عنصر آخره [[\n]] (القوس اتقفل في السطر اللي بعده)، فاستخدم [[mapfile -t]] دايمًا |
+| [[OPTARG]] | قيمة الـ option الحالي في [[getopts]]: [[-n 5]] → [[$opt]] = [[n]] و [[$OPTARG]] = 5 |
+| [[TIMEFORMAT]] | شكل ناتج [[time]]: [[%R]] الوقت الفعلي. ينفع تطلّعه في لوج بسطر واحد |
+| [[TMOUT]] | مهلة: [[read]] من غير [[-t]] بيستناها وبعدها يفشل (exit 142 = أكبر من 128 = timeout). وفي الشيل التفاعلي بيقفل الترمنال لو سايبه فاضي المدة دي (بيتحط على سيرفرات للأمان) |
+
+## متغيرات للـ debugging
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ echo "echo loaded from BASH_ENV" > ~/env.sh; BASH_ENV=~/env.sh bash -c "echo script runs"
+loaded from BASH_ENV
+script runs
+ali@lab:~/x$ exec 5> trace.log; BASH_XTRACEFD=5; set -x; echo visible; set +x; cat trace.log
+visible
+++ echo visible
+++ set +x
+ali@lab:~/x$ printf "f() { echo \"called from line \$__{BASH_LINENO[0]}\"; }\necho start\nf\n" > s.sh; bash s.sh
+start
+called from line 3
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[BASH_ENV]] | ملف bash بيقراه قبل أي سكربت **غير تفاعلي**. ساعات بيتحط فيه إعدادات للـ cron. ولو سكربت بيتصرف غريب على جهاز معيّن، بص هل [[BASH_ENV]] متعرّف |
+| [[BASH_XTRACEFD]] | رقم fd يروح عليه ناتج [[set -x]] بدل الـ stderr: الشاشة فضل عليها [[visible]] بس والـ trace راح [[trace.log]]. عدد الـ [[+]] = عمق التنفيذ: هنا [[++]] لأن سكربت المعمل بيشغّل كل أمر جوه [[eval]]؛ لو كتبته في الشيل على طول هتشوف [[+]] واحدة |
+| [[BASH_LINENO]] | array: [[$__{BASH_LINENO[0]}]] = رقم السطر اللي نادى الفانكشن الحالية. مفيد في فانكشن [[die]] تقول الخطأ حصل فين |
 
 ## الخلاصة
 
@@ -743,6 +878,15 @@ alias gs='git status'
 echo "alias ll='ls -lah'" >> ~/.bashrc
 source ~/.bashrc`,
           try: "اعمل alias اسمه dc لـ [[docker compose]] وحطه في .bashrc.",
+          ref: [
+            { t: R`bash(1): ALIASES و INVOCATION (.bashrc)`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`Bash Reference Manual: Aliases`, url: "https://www.gnu.org/software/bash/manual/html_node/Aliases.html" },
+            { t: R`Bash Reference Manual: Bash Startup Files`, url: "https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html" },
+          ],
+          pre: [
+            { to: "bash/> و >>", why: R`السطر بيتزوّد في .bashrc بـ >>` },
+            { to: "bash/which / type", why: R`type بيقول الاسم ده alias ولا برنامج` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[alias ll='ls -lah']]، وبعدين [[type ll]]، وبعدين [[unalias ll]] و [[type ll]] تاني.`, done: R`الأولى بتطبع [[ll is aliased to]] وبعدها [[ls -lah]] بين علامتين. بعد [[unalias]] بتطبع [[type: ll: not found]]. و [[type]] ده اللي تستخدمه لما أمر يعمل حاجة غريبة وعايز تعرف هو alias ولا برنامج.`, sol: R`~~~bash
 alias ll='ls -lah'
@@ -847,17 +991,21 @@ notes.txt  src
 
 ميطبعش حاجة. [[type]] بيقولك [[ll]] بقى إيه:
 
-~~~text type ll
+~~~text اتشغّل فعلًا: جلسة واحدة لكل الدرس (container أوبونتو 24.04، bash تفاعلي حقيقي جوه script كيوزر ali، و ~/proj فيه git init فاضي)
+ali@lab:~$ cd ~/proj
+ali@lab:~/proj$ alias ll='ls -lah'
+ali@lab:~/proj$ type ll
 ll is aliased to $__btls -lah'
 ~~~
 
 ولما كتبنا [[ll]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~/proj$ ll
 total 12K
-drwxrwxr-x 3 ali ali 4.0K Oct  6 08:45 .
-drwxr-x--- 3 ali ali 4.0K Oct  6 08:45 ..
-drwxrwxr-x 7 ali ali 4.0K Oct  6 08:45 .git
+drwxrwxr-x 3 ali ali 4.0K Dec 24 06:00 .
+drwxr-x--- 1 ali ali 4.0K Dec 24 06:00 ..
+drwxrwxr-x 7 ali ali 4.0K Dec 24 06:00 .git
 ~~~
 
 ده ناتج [[ls -lah]]: [[-l]] تفاصيل، و [[-a]] حتى المخفي، و [[-h]] أحجام مقروءة. bash شاف إن أول كلمة [[ll]]، بدّلها بالنص، ونفّذ.
@@ -868,7 +1016,9 @@ drwxrwxr-x 7 ali ali 4.0K Oct  6 08:45 .git
 
 نفس الفكرة:
 
-~~~text gs
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~/proj$ alias gs='git status'
+ali@lab:~/proj$ gs
 On branch master
 
 No commits yet
@@ -886,7 +1036,9 @@ nothing to commit (create/copy files and use "git add" to track)
 | [[>>]] | بدل الشاشة، زوّده في **آخر** الملف |
 | [[~/.bashrc]] | الملف اللي bash بيشغّله مع كل ترمنال جديد |
 
-~~~text tail -1 ~/.bashrc
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~/proj$ echo "alias ll='ls -lah'" >> ~/.bashrc
+ali@lab:~/proj$ tail -1 ~/.bashrc
 alias ll='ls -lah'
 ~~~
 
@@ -898,13 +1050,17 @@ alias ll='ls -lah'
 
 عشان نتأكد إنه بيشتغل من الملف، شلنا الـ alias الأول بـ [[unalias ll]]:
 
-~~~text type ll
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~/proj$ unalias ll
+ali@lab:~/proj$ type ll
 bash: type: ll: not found
 ~~~
 
 وبعد [[source ~/.bashrc]]:
 
-~~~text type ll
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~/proj$ source ~/.bashrc
+ali@lab:~/proj$ type ll
 ll is aliased to $__btls -lah'
 ~~~
 
@@ -916,13 +1072,20 @@ ll is aliased to $__btls -lah'
 
 بيعرض كل الـ aliases. على أوبونتو لقينا جاهزين من الأول:
 
-~~~text alias (مختصر)
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~/proj$ alias
+alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
+alias egrep='egrep --color=auto'
+alias fgrep='fgrep --color=auto'
 alias grep='grep --color=auto'
 alias gs='git status'
 alias l='ls -CF'
 alias la='ls -A'
 alias ll='ls -lah'
 alias ls='ls --color=auto'
+ali@lab:~/proj$ grep -n "alias ll" ~/.bashrc
+91:alias ll='ls -alF'
+118:alias ll='ls -lah'
 ~~~
 
 يعني [[.bashrc]] بتاع أوبونتو فيه أصلًا [[alias ll='ls -alF']]، والسطر بتاعنا في الآخر غطّى عليه لأنه اتقري بعده. وعشان كده [[ls]] بيطلع ملوّن من غير ما تكتب حاجة (درس «LS_COLORS و --color»).
@@ -934,6 +1097,102 @@ alias ls='ls --color=auto'
 | bash (لينكس، Git Bash) | [[alias ll='ls -lah']] | [[~/.bashrc]] |
 | zsh (الماك) | نفس الشكل | [[~/.zshrc]] (من الـ docs) |
 | PowerShell | [[Set-Alias]] لأمر واحد من غير flags، أو [[function ll { ls -Force }]] | الملف اللي في [[$PROFILE]] |
+
+## [[unalias]] و [[hash]] و [[complete]]
+
+[[a.in]] بيتبعت لـ [[bash -i]] لأن الـ aliases مش شغالة في السكربتات. أول سطرين تحذير عادي لأن الشيل مش على ترمنال حقيقي:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04، bash 5.2.21، كيوزر ali)
+ali@lab:~/x$ bash -i < a.in 2>&1 | grep -v "^ali@lab"
+bash: cannot set terminal process group (13): Inappropriate ioctl for device
+bash: no job control in this shell
+ll is aliased to $__btls -l'
+bash: type: ll: not found
+removed 'l.txt'
+hash: hash table empty
+hits	command
+   2	/usr/bin/cat
+complete -W 'start stop status' svc
+start
+status
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[unalias ll]] | يمسح alias في الشيل ده ([[type ll]] بعدها: [[not found]]). [[unalias -a]] يمسحهم كلهم |
+| [[\rm -v l.txt]] | الـ [[\]] قبل الاسم = تجاهل الـ alias مرة واحدة: [[rm]] متعرّف [[rm -i]] بس اتمسح من غير ما يسأل |
+| [[hash]] | bash بيفتكر مكان كل أمر دوّر عليه في [[PATH]] وكام مرة استخدمه ([[hits]]). [[hash -r]] يفضّي الذاكرة دي: محتاجها لما تنقل برنامج لمكان تاني وbash لسه بيدوّر في القديم ([[No such file or directory]] لبرنامج موجود) |
+| [[complete -W "start stop status" svc]] | لما تكتب [[svc ]] وتدوس Tab يكمّل من الكلمات دي. [[complete -p svc]] يوريك الإكمال المتسجل |
+| [[compgen -W "..." -- sta]] | نفس منطق الإكمال من غير Tab: اختبره في سكربت. [[sta]] طلّع [[start]] و [[status]] |
+
+## خيارات [[shopt]] للشيل التفاعلي
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04، bash 5.2.21، كيوزر ali)
+ali@lab:~/x$ cat s.in; bash -i < s.in 2>/dev/null
+shopt -s autocd cdspell
+cd ~
+projects
+pwd
+cd ~/projetcs/shop
+pwd
+/home/ali/projects
+/home/ali/projects/shop
+/home/ali/projects/shop
+ali@lab:~/x$ bash -i < h.in 2>/dev/null
+1
+2
+   16  for i in 1 2; do echo $i; done
+   17  history | tail -2
+3
+   19  for i in 3
+   20  do echo $i
+   21  done
+   22  history | tail -4
+ali@lab:~/x$ bash -i -c "shopt checkwinsize histappend" 2>/dev/null; grep -n "histappend\|checkwinsize" ~/.bashrc
+checkwinsize   	on
+histappend     	on
+16:shopt -s histappend
+24:shopt -s checkwinsize
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[shopt -s autocd]] | اكتب اسم فولدر لوحده فيعمل [[cd]] ليه: [[projects]] ودّانا [[/home/ali/projects]] |
+| [[shopt -s cdspell]] | يصلّح غلطة حرف في [[cd]]: [[projetcs]] اتصلحت لـ [[projects]] |
+| [[shopt -s cmdhist]] | أمر على كذا سطر يتسجل في الـ history سطر واحد ([[for i in 1 2; do echo $i; done]]) فتقدر ترجعله بسهم فوق. مقفول = كل سطر لوحده (18 و 19 و 20) |
+| [[shopt -s histappend]] | الشيل يزوّد أوامره على [[~/.bash_history]] لما يقفل بدل ما يكتب الملف من الأول، فلو فاتح كذا ترمنال ماحدش يمسح أوامر التاني (من الدليل). أوبونتو مشغّله في [[.bashrc]] (السطر 16) |
+| [[shopt -s checkwinsize]] | بعد كل أمر يحدّث [[COLUMNS]] و [[LINES]] بحجم الشباك، فلو كبّرت الترمنال البرامج تعرف. مشغّل في [[.bashrc]] (السطر 24) |
+
+## [[~/.bash_profile]] و [[~/.profile]]: الـ login shell
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/x$ ls -a ~ | grep -E "^\.(bash|profile)"
+.bash_history
+.bash_logout
+.bashrc
+.profile
+ali@lab:~/x$ echo "echo from .bash_profile" > ~/.bash_profile; echo "echo from .bashrc" >> ~/.bashrc
+ali@lab:~/x$ bash -l -c "shopt login_shell"; bash -c "shopt login_shell"
+from .bash_profile
+login_shell    	on
+login_shell    	off
+ali@lab:~/x$ bash -l -c true; echo ---; bash -i -c true 2>/dev/null
+from .bash_profile
+---
+from .bashrc
+ali@lab:~/x$ rm ~/.bash_profile; bash -l -c true; echo ---; bash -l -i -c true 2>/dev/null
+---
+from .bashrc
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| login shell | الشيل اللي بيفتح لما تدخل ([[ssh]]، أو [[su -]]، أو [[bash -l]]): [[shopt login_shell]] = [[on]]. بيقرا [[~/.bash_profile]]، ولو مش موجود [[~/.profile]] |
+| [[~/.bashrc]] | بيتقري في الشيل التفاعلي **اللي مش login** (ترمنال جديد على desktop، [[bash -i]]) |
+| [[bash -l -c true]] | قرا [[.bash_profile]] بس، مش [[.bashrc]]. عشان كده لو عملت [[.bash_profile]] ونسيت تعمل جواه [[source ~/.bashrc]] الـ aliases بتاعتك تختفي في ssh |
+| [[rm ~/.bash_profile]] ثم [[bash -l]] | رجع يقرا [[.profile]] بتاع أوبونتو، وده بيعمل source لـ [[.bashrc]]. بس [[.bashrc]] نفسه في أوله ([[case $- in]]، السطور 6 لـ 9) بيعمل [[return]] لو الشيل مش تفاعلي، فطلع [[from .bashrc]] مع [[-l -i]] بس |
+
+القاعدة: الإعدادات بتاعة البيئة ([[PATH]] و [[export]]) في [[~/.profile]]، والـ aliases والـ prompt في [[~/.bashrc]].
 
 ## الخلاصة
 
@@ -960,6 +1219,15 @@ alias ls='ls --color=auto'
 !!
 !42`,
           try: "اضغط Ctrl+R واكتب [[mkdir]]، هيجيبلك آخر mkdir كتبته. اضغط Ctrl+R تاني للي قبله.",
+          ref: [
+            { t: R`bash(1): HISTORY و HISTORY EXPANSION`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`Bash Reference Manual: Bash History Facilities`, url: "https://www.gnu.org/software/bash/manual/html_node/Bash-History-Facilities.html" },
+            { t: R`Bash Reference Manual: History Expansion`, url: "https://www.gnu.org/software/bash/manual/html_node/History-Interaction.html" },
+          ],
+          pre: [
+            { to: "bash/|", why: R`history | tail بيستخدم الـ pipe` },
+            { to: "bash/head / tail", why: R`tail -20 بيسيب آخر سطور` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[cat /etc/shadow]] (هيقول Permission denied)، وبعدين [[sudo !!]].`, done: R`bash بيطبع الأمر كامل [[sudo cat /etc/shadow]] قبل ما ينفّذه (عشان تشوف إيه اللي هيتشغّل)، والمرة دي بيشتغل بعد الباسورد. و [[history | tail -2]] فيه الأمر الكامل مش [[!!]].`, sol: R`~~~bash
 cat /etc/shadow
@@ -1062,12 +1330,21 @@ history | tail -3
 
 [[history]] بيطبع اللستة كلها برقم جنب كل أمر، و [[| tail -20]] بيسيب آخر ٢٠. عندنا كانت ٥ بس:
 
-~~~text history | tail -5
-    1  mkdir -p lab
-    2  cd lab
-    3  echo one
-    4  ls
-    5  history | tail -5
+~~~text اتشغّل فعلًا: جلسة واحدة لكل الدرس (container أوبونتو 24.04، bash تفاعلي حقيقي جوه script كيوزر ali، من غير history قديم)
+ali@lab:~$ mkdir -p lab
+ali@lab:~$ cd lab
+ali@lab:~/lab$ echo one
+one
+ali@lab:~/lab$  echo secret-with-space
+secret-with-space
+ali@lab:~/lab$ ls
+ali@lab:~$ mkdir -p lab
+ali@lab:~$ cd lab
+ali@lab:~/lab$ echo one
+one
+ali@lab:~/lab$  echo secret-with-space
+secret-with-space
+ali@lab:~/lab$ ls
 ~~~
 
 لاحظ حاجتين:
@@ -1075,8 +1352,11 @@ history | tail -3
 - الأمر [[history | tail -5]] نفسه دخل اللستة (رقم 5).
 - [[echo secret-with-space]] **مش موجود**. أوبونتو حاطط [[HISTCONTROL=ignoreboth]]، يعني: الأمر اللي بيبدأ بمسافة ميتسجلش، والأمر المكرر ورا بعضه يتسجل مرة واحدة.
 
-~~~text echo $HISTCONTROL $HISTSIZE $HISTFILESIZE $HISTFILE
+~~~text اتشغّل فعلًا (نفس الجلسة؛ الأمر ده اتكتب في الآخر، بعد !42)
+ali@lab:~/lab$ echo $HISTCONTROL $HISTSIZE $HISTFILESIZE $HISTFILE
 ignoreboth 1000 2000 /home/ali/.bash_history
+ali@lab:~/lab$ exit
+exit
 ~~~
 
 | المتغير | معناه |
@@ -1091,10 +1371,14 @@ ignoreboth 1000 2000 /home/ali/.bash_history
 
 bash بيبدّل [[!!]] بآخر أمر **قبل** التنفيذ، وبيطبع الأمر بعد التبديل عشان تعرف اتنفذ إيه:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~/lab$ !!
 history | tail -5
     1  mkdir -p lab
-    ...
+    2  cd lab
+    3  echo one
+    4  ls
+    5  history | tail -5
 ~~~
 
 أول سطر هو الأمر اللي [[!!]] بقت هو. أشهر استخدام: [[sudo !!]] لما أمر يقولك Permission denied.
@@ -1105,12 +1389,15 @@ history | tail -5
 
 [[!]] ورقم = الأمر رقم كذا في اللستة. عندنا [[!3]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس الجلسة)
+ali@lab:~/lab$ !3
 echo one
 one
+ali@lab:~/lab$ !42
+bash: !42: event not found
 ~~~
 
-السطر الأول الأمر (رقم 3 = [[echo one]])، والتاني ناتجه. ولو الرقم مش موجود: [[bash: !42: event not found]].
+السطر الأول الأمر (رقم 3 = [[echo one]])، والتاني ناتجه. ولو الرقم مش موجود: [[bash: !42: event not found]] (آخر سطرين).
 
 ---
 
@@ -1118,18 +1405,19 @@ one
 
 لما قفلنا الشيل، اتكتب في [[~/.bash_history]]:
 
-~~~text cat ~/.bash_history
+~~~text اتشغّل فعلًا (نفس التشغيلة، بعد ما الجلسة قفلت)
+ali@lab:~$ cat ~/.bash_history
 mkdir -p lab
 cd lab
 echo one
 ls
 history | tail -5
-echo hi
 echo one
 echo $HISTCONTROL $HISTSIZE $HISTFILESIZE $HISTFILE
+exit
 ~~~
 
-[[!!]] و [[!3]] اتسجلوا بالأوامر اللي بقوا هي ([[history | tail -5]] مرة واحدة بس عشان ignoreboth، و [[echo one]]). وده ملف نص عادي: أي حد يقدر يقرا الـ home بتاعك يشوف أوامرك، فمتكتبش باسورد في أمر.
+[[!!]] و [[!3]] اتسجلوا بالأوامر اللي بقوا هي ([[history | tail -5]] مرة واحدة بس عشان ignoreboth، و [[echo one]])، و [[!42]] اللي فشل متسجلش، و [[exit]] نفسه اتسجل. وده ملف نص عادي: أي حد يقدر يقرا الـ home بتاعك يشوف أوامرك، فمتكتبش باسورد في أمر.
 
 ---
 
@@ -1145,6 +1433,59 @@ echo $HISTCONTROL $HISTSIZE $HISTFILESIZE $HISTFILE
 | Ctrl+L | امسح الشاشة |
 
 > zsh على الماك: [[!!]] و [[!42]] و Ctrl+R نفس الكلام، بس [[history]] لوحده بيعرض آخر 16 بس و [[history 1]] الكل (من الـ docs). وفي PowerShell: [[Get-History]] أو [[h]]، و [[r 42]] بينفّذ رقم 42، و Ctrl+R شغال.
+
+## [[HISTCONTROL]] و [[HISTIGNORE]] و [[HISTTIMEFORMAT]]
+
+[[h.in]] فيه أوامر بتتبعت لـ [[bash -i]] (شيل تفاعلي فيه history):
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04، bash 5.2.21، كيوزر ali)
+ali@lab:~/x$ cat h.in
+HISTFILE=~/x/h.hist; HISTCONTROL=ignoreboth; HISTIGNORE="ls*:pwd"; HISTTIMEFORMAT="%H:%M  "
+echo one
+ echo secret
+echo one
+ls -la
+pwd
+echo two
+^two^three
+history
+ali@lab:~/x$ bash -i < h.in 2>/dev/null
+one
+secret
+one
+total 24
+drwxrwxr-x 2 ali ali 4096 Dec 24 09:15 .
+drwxr-x--- 1 ali ali 4096 Dec 24 09:15 ..
+-rw-rw-r-- 1 ali ali  162 Dec 24 09:15 h.in
+-rw-rw-r-- 1 ali ali    6 Dec 24 09:15 l.txt
+-rw-rw-r-- 1 ali ali   64 Dec 24 09:15 s.sh
+-rw------- 1 ali ali    0 Dec 24 09:15 tmp.BsXcVJVVVk
+-rw-rw-r-- 1 ali ali   26 Dec 24 09:15 trace.log
+/home/ali/x
+two
+three
+    1  09:15  HISTFILE=~/x/h.hist; HISTCONTROL=ignoreboth; HISTIGNORE="ls*:pwd"; HISTTIMEFORMAT="%H:%M  "
+    2  09:15  echo one
+    3  09:15  echo two
+    4  09:15  echo three
+    5  09:15  history
+ali@lab:~/x$ bash -c "set -o | grep -E \"histexpand|vi \""; bash -i -c "set -o | grep histexpand" 2>/dev/null
+histexpand     	off
+vi             	off
+histexpand     	on
+ali@lab:~/x$ bash -i -c "set +H; echo \"hi!\"" 2>/dev/null
+hi!
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[HISTCONTROL=ignoreboth]] | [[ignorespace]] (الأمر اللي قبله مسافة مايتسجلش: [[ echo secret]] مش في الـ history) + [[ignoredups]] (التكرار ورا بعضه: [[echo one]] التانية مااتسجلتش). حط مسافة قبل أي أمر فيه باسورد |
+| [[HISTIGNORE="ls*:pwd"]] | patterns مفصولة بـ [[:]] ماتتسجلش: [[ls -la]] و [[pwd]] اختفوا |
+| [[HISTTIMEFORMAT="%H:%M  "]] | [[history]] يطبع وقت كل أمر (صيغة [[date]]). مفيد لما تحاول تفتكر عملت إيه على السيرفر إمتى |
+| [[^two^three]] | history expansion: كرر آخر أمر وبدّل [[two]] بـ [[three]]. الأمر اللي اتنفذ فعلًا ([[echo three]]) هو اللي اتسجل |
+| [[set -o histexpand]] (أو [[set -H]]) | تشغيل الـ [[!]] و [[^]]. مقفول في السكربتات وشغال في التفاعلي |
+| [[set +H]] | قفّله: [[echo "hi!"]] اشتغل عادي. من غيره [[!]] جوه double quotes ممكن يتفسر كـ history |
+| [[set -o vi]] | تعديل سطر الأوامر بمفاتيح vi بدل emacs (من الدليل: محتاج ترمنال حقيقي تجربه فيه). [[set -o emacs]] يرجّع الافتراضي |
 
 ## الخلاصة
 
@@ -1166,6 +1507,15 @@ echo $HISTCONTROL $HISTSIZE $HISTFILESIZE $HISTFILE
 ls --help
 tldr tar`,
           try: "سطّب tldr واقرا أمثلة [[find]].",
+          ref: [
+            { t: R`man(1)`, url: "https://man7.org/linux/man-pages/man1/man.1.html" },
+            { t: R`man-pages(7): أقسام الدليل`, url: "https://man7.org/linux/man-pages/man7/man-pages.7.html" },
+            { t: R`tldr-pages`, url: "https://tldr.sh/" },
+          ],
+          pre: [
+            { to: "bash/less", why: R`man بيفتح الصفحة جوه less` },
+            { to: "bash/grep", why: R`--help | grep -- عشان تلاقي flag` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`لاقي معنى خيار من غير ما تفتح الـ manual كله: [[ls --help | grep -- ' -S ']].`, done: R`سطر واحد: [[-S]] وجنبه [[sort by file size, largest first]]. و [[--]] معناها «اللي بعدي مش خيارات»: هنا الكلمة بادئة بمسافة فـ grep كان هيفهمها من غيرها كمان، لكن لو كتبت [[grep '-S']] من غير مسافة grep بيفتكرها خيار ليه ويقول [[invalid option -- 'S']]. فعوّد نفسك على [[--]] قبل أي كلمة بتدوّر عليها بادئة بـ [[-]].`, sol: R`~~~bash
 ls --help | grep -- ' -S '
@@ -1264,19 +1614,19 @@ $ help cd | grep -E '^ +-(L|P)' -A1
 
 [[man]] = manual. بيفتح الدليل جوه [[less]] (الأسهم و Space تتحرك، و [[/كلمة]] تدوّر، و [[n]] اللي بعدها، و [[q]] تخرج). أوله:
 
-~~~text الناتج (أول الصفحة)
-GREP(1)                          User Commands                         GREP(1)
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04؛ أول جزء كـ root بيرجّع الصفحات، والباقي كيوزر ali بـ MANPAGER=cat و MANWIDTH=80 عشان الصفحة تتطبع بدل less)
+root@lab:~# man grep
+This system has been minimized by removing packages and content that are
+not required on a system that users do not log into.
 
-NAME
-       grep, egrep, fgrep, rgrep - print lines that match patterns
+root@lab:~# rm /etc/dpkg/dpkg.cfg.d/excludes; apt-get install -y -qq --reinstall man-db manpages grep coreutils tar > /dev/null 2>&1
+root setup: /usr/bin/man pipx=/usr/bin/pipx
+root@lab:~# man grep
+This system has been minimized by removing packages and content that are
+not required on a system that users do not log into.
 
-SYNOPSIS
-       grep [OPTION...] PATTERNS [FILE...]
-       grep [OPTION...] -e PATTERNS ... [FILE...]
-       grep [OPTION...] -f PATTERN_FILE ... [FILE...]
-
-DESCRIPTION
-       grep  searches  for  PATTERNS  in  each  FILE.
+root@lab:~# rm /etc/dpkg/dpkg.cfg.d/excludes; apt-get install -y -qq --reinstall man-db manpages grep coreutils tar > /dev/null 2>&1
+root setup: /usr/bin/man pipx=/usr/bin/pipx
 ~~~
 
 ### [[GREP(1)]]
@@ -1298,10 +1648,14 @@ DESCRIPTION
 
 بدل ما تقرا كله: [[/-i]] وانت جوه man. اللي هتلاقيه:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ man grep | grep -A2 -- '-i, --ignore-case'
        -i, --ignore-case
               Ignore  case  distinctions  in  patterns and input data, so that
               characters that differ only in case match each other.
+ali@lab:~$ man 5 passwd | head -1; man passwd | head -1
+PASSWD(5)               File Formats and Configuration               PASSWD(5)
+PASSWD(1)                        User Commands                       PASSWD(1)
 ~~~
 
 الشكل القصير [[-i]] والطويل [[--ignore-case]] نفس الحاجة.
@@ -1312,18 +1666,22 @@ DESCRIPTION
 
 البرنامج نفسه بيطبع ملخص على الشاشة (من غير less):
 
-~~~text ls --help (أوله)
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ ls --help | head -6
 Usage: ls [OPTION]... [FILE]...
 List information about the FILEs (the current directory by default).
+Sort entries alphabetically if none of -cftuvSUX nor --sort is specified.
 
 Mandatory arguments to long options are mandatory for short options too.
   -a, --all                  do not ignore entries starting with .
-  -A, --almost-all           do not list implied . and ..
+ali@lab:~$ ls --help | wc -l
+139
 ~~~
 
 بس هو 139 سطر، فـ [[ls --help | grep -- -h,]] أسرع:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ ls --help | grep -- -h,
   -h, --human-readable       with -l and -s, print sizes like 1K 234M 2G etc.
 ~~~
 
@@ -1342,26 +1700,33 @@ Mandatory arguments to long options are mandatory for short options too.
 | [[npm i -g tldr]] مع Node 18 بتاع apt | وقع بـ [[ERR_REQUIRE_ESM]] |
 | [[pipx install tldr]] (نسخة 3.4.4) | اشتغل ونزّل الصفحات من غير مشاكل |
 
-النسخ القديمة بتنزّل الصفحات من رابط اتغير. وعلى أوبونتو 26.04 [[sudo apt install tealdeer]] (1.8.1) اشتغل بعد [[tldr --update]]. ناتج [[tldr tar]]:
-
-~~~text الناتج (أوله)
-  Archiving utility.
-  Often combined with a compression method, such as $__btgzip$__bt or $__btbzip2$__bt.
-
-  [c]reate an archive and write it to a [f]ile:
-
-      tar cf path/to/target.tar path/to/file1 path/to/file2 ...
-
-  [c]reate a g[z]ipped archive and write it to a [f]ile:
-
-      tar czf path/to/target.tar.gz path/to/file1 path/to/file2 ...
-
-  E[x]tract a (compressed) archive [f]ile into the target directory:
-
-      tar xf path/to/source.tar.ext [-C|--directory] path/to/directory
+~~~text اتشغّل فعلًا: تشغيلة تانية (container أوبونتو 24.04 جديد، أول صفين في الجدول)
+ali@lab:~$ sudo apt-get install -y -qq tldr > /dev/null 2>&1; tldr --version 2>&1 | head -1
+0.9.2
+ali@lab:~$ mkdir -p ~/.local/share; timeout 90 tldr --update 2>&1 | head -3
+Downloading tldr pages to /home/ali/.local/share/tldr
+tldr: Data.Binary.Get.runGet at position 4: Did not find end of central directory signature
+CallStack (from HasCallStack):
+ali@lab:~$ sudo apt-get remove -y -qq tldr > /dev/null 2>&1; sudo apt-get install -y -qq tealdeer > /dev/null 2>&1; tldr --version; timeout 90 tldr --update 2>&1 | tail -2
+tealdeer 1.6.1
+    0: Could not decompress downloaded ZIP archive
+    1: invalid Zip archive: Could not find central directory end
 ~~~
 
-كل مثال: جملة بتقول بيعمل إيه (والحروف بين [[[ ]]] بتشاور على الـ flag جت منين)، وتحتها الأمر. و [[path/to/...]] بتتبدل بمساراتك.
+(صف npm من تجربة قبل كده، متكررش في التشغيلة دي.) النسخ القديمة بتنزّل الصفحات من رابط اتغير. وعلى أوبونتو 26.04 [[sudo apt install tealdeer]] (1.8.1) اشتغل بعد [[tldr --update]] (برضه من تجربة قبل كده). ناتج [[tldr tar]]:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ لحد أول مثال بس. الناتج رايح لـ head، فكل مثال طلع في سطر: الجملة وبعدها الأمر)
+ali@lab:~$ pipx install tldr 2>&1 | tail -2
+  These manual pages are now globally available
+    - man1/tldr.1
+ali@lab:~$ ~/.local/bin/tldr --version; ~/.local/bin/tldr tar | head -14
+tldr 3.4.4 (Client Specification 2.3)
+  tar
+  Archiving utility.  Often combined with a compression method, such as $__btgzip$__bt or $__btbzip2$__bt.  More information: https://www.gnu.org/software/tar/manual/tar.html.
+  - [c]reate an archive and write it to a [f]ile:    tar cf path/to/target.tar path/to/file1 path/to/file2 ...
+~~~
+
+كل مثال: جملة بتقول بيعمل إيه (والحروف بين [[[ ]]] بتشاور على الـ flag جت منين)، وبعدها الأمر. و [[path/to/...]] بتتبدل بمساراتك.
 
 ---
 
@@ -1424,12 +1789,14 @@ for i in $(seq 1 30); do tasklist //FI "IMAGENAME eq PING.EXE" //NH | grep -qi p
 
 سكربت bash بيشتغل في Git Bash على ويندوز، ومحتاج يعرف برنامج شغّال ولا لأ، ويقفله:
 
-~~~text tasklist /FI "IMAGENAME eq explorer.exe"
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس في Git Bash على ويندوز 11 (اسم اليوزر في المسارات اتغيّر لـ ahmed)
+$ tasklist /FI "IMAGENAME eq explorer.exe"
 ERROR: Invalid argument/option - 'C:/Program Files/Git/FI'.
 Type "TASKLIST /?" for usage.
 ~~~
 
-~~~text taskkill /PID 99999 /F
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ taskkill /PID 99999 /F
 ERROR: Invalid argument/option - 'C:/Program Files/Git/PID'.
 Type "TASKKILL /?" for usage.
 ~~~
@@ -1442,8 +1809,12 @@ Type "TASKKILL /?" for usage.
 
 [[cmd //c echo]] بيطبع الـ arguments زي ما وصلته، فبيكشف التحويل:
 
-~~~text cmd //c echo /FI /usr /c/x //PID "a b"
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ cmd //c echo /FI /usr /c/x //PID "a b"
 "C:/Program Files/Git/FI" "C:/Program Files/Git/usr" C:/x /PID "a b"
+$ echo /FI; printf '%s\n' /FI
+/FI
+/FI
 ~~~
 
 | كتبت | وصل | ليه |
@@ -1460,13 +1831,18 @@ Type "TASKKILL /?" for usage.
 
 أمثلة تانية اتجرّبت:
 
-~~~text ipconfig /all
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ مختصر: بعدها طبع صفحة الاستخدام كلها)
+$ ipconfig /all
+
 Error: unrecognized or incomplete command line.
 ~~~
 
-~~~text cmd /c "echo x"
-Microsoft Windows [Version 10.0.26300.9818]
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ < /dev/null عشان CMD يلاقي نهاية الدخل ويقفل)
+$ cmd /c "echo x" < /dev/null
+Microsoft Windows [Version 10.0.26300.10253]
 (c) Microsoft Corporation. All rights reserved.
+
+C:\Users\ahmed\lab>
 ~~~
 
 التانية خطيرة: [[/c]] اتحوّلت لـ [[C:/]]، فـ [[cmd]] ماشافش [[/c]] خالص، وفتح CMD تفاعلي **جوه** Git Bash (وكان هيستنى أوامر لو مفيش EOF). الحل [[cmd //c]].
@@ -1475,16 +1851,22 @@ Microsoft Windows [Version 10.0.26300.9818]
 
 ## ٢. ٣ حلول
 
-~~~text tasklist //FI "IMAGENAME eq explorer.exe" //NH
-explorer.exe                 <pid> Console                    4    208,788 K
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ tasklist //FI "IMAGENAME eq explorer.exe" //NH
+
+explorer.exe                 12680 Console                    1    294,648 K
 ~~~
 
-~~~text MSYS_NO_PATHCONV=1 tasklist /FI "IMAGENAME eq explorer.exe" /NH
-explorer.exe ...
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ MSYS_NO_PATHCONV=1 tasklist /FI "IMAGENAME eq explorer.exe" /NH
+
+explorer.exe                 12680 Console                    1    294,648 K
 ~~~
 
-~~~text MSYS2_ARG_CONV_EXCL='*' tasklist /FI "IMAGENAME eq explorer.exe" /NH
-explorer.exe ...
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ MSYS2_ARG_CONV_EXCL='*' tasklist /FI "IMAGENAME eq explorer.exe" /NH
+
+explorer.exe                 12680 Console                    1    294,648 K
 ~~~
 
 | الحل | إمتى |
@@ -1494,14 +1876,23 @@ explorer.exe ...
 | [[MSYS2_ARG_CONV_EXCL='*']] | الطريقة الرسمية في MSYS2 (بتشتغل في Git Bash كمان). ممكن بدل [['*']] تكتب بدايات معينة متتحوّلش، زي [['/FI;/PID']] |
 | [[export MSYS_NO_PATHCONV=1]] في أول السكربت | سكربت كله أوامر ويندوز. بس خد بالك: أي مسار bash بعدها ([[/c/Users/...]]) مش هيتحوّل، فاكتب مسارات ويندوز ([[C:/Users/...]]) |
 
-> متغيّر اسمه [[MSYS_NO_PCONV]] بيتكتب في أماكن على النت: **مش شغّال**. اتجرّب: [[MSYS_NO_PCONV=1 tasklist /FI ...]] طلّع نفس [[Invalid argument/option - 'C:/Program Files/Git/FI']]. الاسم الصح [[MSYS_NO_PATHCONV]].
+> متغيّر اسمه [[MSYS_NO_PCONV]] بيتكتب في أماكن على النت: **مش شغّال**. اتجرّب: [[MSYS_NO_PCONV=1 tasklist /FI ...]] طلّع نفس [[Invalid argument/option - 'C:/Program Files/Git/FI']]. الاسم الصح [[MSYS_NO_PATHCONV]]:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ MSYS_NO_PCONV=1 tasklist /FI "IMAGENAME eq explorer.exe" /NH
+ERROR: Invalid argument/option - 'C:/Program Files/Git/FI'.
+Type "TASKLIST /?" for usage.
+~~~
 
 ومسار من Git Bash لويندوز أو العكس من غير تخمين: [[cygpath]].
 
-~~~text cygpath
-cygpath -w /usr/bin                → C:\Program Files\Git\usr\bin
-cygpath -u 'C:\Windows\System32'   → /c/Windows/System32
-cygpath -m ~                       → C:/Users/you
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ cygpath -w /usr/bin
+C:\Program Files\Git\usr\bin
+$ cygpath -u 'C:\Windows\System32'
+/c/Windows/System32
+$ cygpath -m ~
+C:/Users/ahmed
 ~~~
 
 [[-w]] شكل ويندوز بـ [[\]]، و [[-u]] شكل Git Bash، و [[-m]] (mixed) شكل ويندوز بـ [[/]] (بيشتغل في أغلب برامج ويندوز ومش محتاج escaping في bash).
@@ -1510,7 +1901,8 @@ cygpath -m ~                       → C:/Users/you
 
 ## ٣. اقفل عملية ويندوز من سكربت bash
 
-~~~text taskkill //PID 99999 //F; echo "exit=$?"
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ taskkill //PID 99999 //F; echo "exit=$?"
 ERROR: The process "99999" not found.
 exit=128
 ~~~
@@ -1519,11 +1911,17 @@ exit=128
 
 وفخ تاني: رقم العملية في bash مش هو رقمها في ويندوز.
 
-~~~text ping -n 30 127.0.0.1 >/dev/null & ...
-winpid=45712 bashpid=11213
-ps: PID=11213 WINPID=45712 /c/WINDOWS/system32/ping
-SUCCESS: The process with PID 45712 has been terminated.
-bash job gone
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ sleep 1 عشان ping يلحق يبان في tasklist)
+$ ping -n 30 127.0.0.1 >/dev/null & sleep 1; pid=$(tasklist //FI "IMAGENAME eq PING.EXE" //NH //FO CSV | head -1 | cut -d, -f2 | tr -d '"'); echo "bash=$! windows=$pid"
+bash=121368 windows=2628
+$ ps | awk 'NR==1 || /ping/'
+      PID    PPID    PGID     WINPID   TTY         UID    STIME COMMAND
+   121368  121336  121320       2628  ?         197609 07:50:33 /c/WINDOWS/system32/ping
+$ taskkill //PID "$pid" //F
+SUCCESS: The process with PID 2628 has been terminated.
+$ sleep 1; jobs; ps | grep -ci ping
+[1]+  Exit 1                     ping -n 30 127.0.0.1 > /dev/null
+0
 ~~~
 
 | الرقم | منين | بيتستخدم في |
@@ -1537,19 +1935,22 @@ bash job gone
 
 ## ٤. استنى لحد ما العملية تخلص
 
-~~~bash
-for i in $(seq 1 30); do tasklist //FI "IMAGENAME eq PING.EXE" //NH | grep -qi ping || break; sleep 2; done; echo "gone (i=$i)"
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ ping -n 1 127.0.0.1 | grep -i loss
+    Packets: Sent = 1, Received = 0, Lost = 1 (100% loss),
+$ ping -n 6 127.0.0.1 >/dev/null &
+$ for i in $(seq 1 30); do tasklist //FI "IMAGENAME eq PING.EXE" //NH | grep -qi ping || break; sleep 2; done; echo "gone (i=$i)"
+gone (i=14)
+$ echo "after ~$SECONDS s"
+after ~31 s
 ~~~
 
-~~~text الناتج (ping -n 6 شغّال في الخلفية، يعني حوالي ٥ ثواني)
-gone (i=3)
-~~~
-
-[[i=3]]: اللفّة شافته موجود مرتين (بعد كل مرة [[sleep 2]])، والمرة التالتة [[grep]] ملقاهوش فخرجت.
+[[i=14]]: اللفّة شافته موجود ١٣ مرة (بعد كل مرة [[sleep 2]])، والمرة الـ ١٤ [[grep]] ملقاهوش فخرجت. و [[ping -n 6]] خد هنا حوالي ٣٠ ثانية مش ٥، لأن الجهاز ده مش بيرد على ping لـ 127.0.0.1 (أول سطر: [[100% loss]])، فكل محاولة بتستنى الـ timeout. ده بالظبط سبب إن اللفّة بتسأل لحد ما العملية تختفي بدل ما تستنى وقت ثابت.
 
 ليه [[grep]] ومش كود [[tasklist]]؟
 
-~~~text tasklist //FI "IMAGENAME eq PING.EXE" //NH; echo "exit=$?"
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ tasklist //FI "IMAGENAME eq PING.EXE" //NH; echo "exit=$?"
 INFO: No tasks are running which match the specified criteria.
 exit=0
 ~~~
@@ -1566,31 +1967,32 @@ for i in $(seq 1 30); do tasklist | grep -qi vpnlab || break; sleep 2; done
 
 التحويل بيحصل للـ **arguments** اللي شكلها مسار بس. لو المسار مكتوب **جوه** نص الكود نفسه، Git Bash مبيلمسوش:
 
-~~~bash
-cd ~/lab/report            # في Git Bash: $PWD = /c/Users/lab/lab/report
-python -c "print(open('$PWD/users.csv').read())"
-~~~
-
-~~~text الناتج (Git Bash، Python 3.14، المسار اتقصّر)
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ الفولدر ~/lab فيه report/users.csv، و python هو Python 3.14 بتاع ويندوز)
+$ cd report; python --version
+Python 3.14.3
+$ python -c "print(open('$PWD/users.csv').read())"
 Traceback (most recent call last):
   File "<string>", line 1, in <module>
-    print(open('/c/Users/lab/lab/report/users.csv').read())
-          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/c/Users/lab/lab/report/users.csv'
+    print(open('/c/Users/ahmed/lab/report/users.csv').read())
+          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/c/Users/ahmed/lab/report/users.csv'
 ~~~
 
-الملف موجود. بس [[$PWD]] في Git Bash شكله [[/c/Users/...]]، و bash حطه جوه النص، والنص كله argument واحد شكله كود مش مسار، فاتبعت زي ما هو. وبايثون على ويندوز برنامج ويندوز عادي، مبيعرفش يعني إيه [[/c/]]. (وبرضه مسار [[/tmp/...]] في Git Bash مش [[C:\tmp]]: ده فولدر جوه Git.)
+الملف موجود. بس [[$PWD]] في Git Bash شكله [[/c/Users/...]]، و bash حطه جوه النص، والنص كله argument واحد شكله كود مش مسار، فاتبعت زي ما هو. وبايثون على ويندوز برنامج ويندوز عادي، مبيعرفش يعني إيه [[/c/]]. (وبرضه مسار [[/tmp/...]] في Git Bash مش [[C:\tmp]]: [[cd /tmp && pwd -W]] طلّع فولدر الـ Temp بتاع اليوزر في ويندوز، مش [[C:\tmp]].)
 
 **الحل:** ابعت المسار كـ argument لوحده، فـ Git Bash يحوّله:
 
-~~~bash
-python -c "import sys; print(sys.argv[1]); print(open(sys.argv[1]).read())" "$PWD/users.csv"
-python -c "print(open(r'$(cygpath -w "$PWD/users.csv")').read())"
-python -c "print(open('users.csv').read())"
-~~~
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ python -c "import sys; print(sys.argv[1]); print(open(sys.argv[1]).read())" "$PWD/users.csv"
+C:/Users/ahmed/lab/report/users.csv
+id,name
+1,mona
 
-~~~text الناتج (التلاتة بيقروا الملف)
-C:/Users/lab/lab/report/users.csv
+$ python -c "print(open(r'$(cygpath -w "$PWD/users.csv")').read())"
+id,name
+1,mona
+
+$ python -c "print(open('users.csv').read())"
 id,name
 1,mona
 ~~~
@@ -1602,6 +2004,13 @@ id,name
 | مسار نسبي ([['users.csv']]) | مفيش [[/c/]] خالص. بس لازم تكون في الفولدر الصح |
 
 ونفس الكلام في متغير بيئة: [[CSV="$PWD/users.csv" python -c "import os; print(os.environ['CSV'])"]] طبع [[C:/Users/...]]: Git Bash حوّل قيمة المتغير لأنها شكلها مسار. ونفس الفخ مع [[node -e]] بس الرسالة شكلها تاني: Node بيقرا [[/c/Users/...]] كمسار من أول الدرايف الحالي، فبيدوّر على [[C:\c\Users\...]] ويقول [[Error: ENOENT: no such file or directory, open 'C:\c\Users\...\users.csv']]. لو شفت [[\c\]] في مسار، ده نفس السبب.
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ CSV="$PWD/users.csv" python -c "import os; print(os.environ['CSV'])"
+C:/Users/ahmed/lab/report/users.csv
+$ node -e "require('fs').readFileSync('$PWD/users.csv')" 2>&1 | grep '^Error'
+Error: ENOENT: no such file or directory, open 'C:\c\Users\ahmed\lab\report\users.csv'
+~~~
 
 ---
 
@@ -1635,6 +2044,16 @@ id,name
           sol: R`[[tasklist /FI ...]]: [[ERROR: Invalid argument/option - 'C:/Program Files/Git/FI'.]] وكود 1، و [[taskkill /PID 99999 /F]]: [[Invalid argument/option - 'C:/Program Files/Git/PID'.]] و [[ipconfig /all]]: [[Error: unrecognized or incomplete command line.]]، و [[cmd /c "echo x"]] فتح CMD تفاعلي. و [[cmd //c echo /FI /usr /c/x //PID "a b"]] طبع [["C:/Program Files/Git/FI" "C:/Program Files/Git/usr" C:/x /PID "a b"]]. و [[//FI]] و [[MSYS_NO_PATHCONV=1]] و [[MSYS2_ARG_CONV_EXCL='*']] طلّعوا سطر [[explorer.exe]]، و [[MSYS_NO_PCONV=1]] طلّع نفس الخطأ. و [[taskkill //PID 99999 //F]]: [[ERROR: The process "99999" not found.]] وكود 128. و [[$!]] = 11213 والـ WINPID = 45712، و [[taskkill //PID 45712 //F]]: [[SUCCESS]]. و [[tasklist]] على اسم مش موجود: [[INFO: No tasks are running which match the specified criteria.]] وكود 0.
 
 اتجرّب في Git Bash (Git 2.56، [[UCRT64]]) على ويندوز 11.`,
+          ref: [
+            { t: R`MSYS2: Filesystem Paths (path conversion و MSYS2_ARG_CONV_EXCL)`, url: "https://www.msys2.org/docs/filesystem-paths/" },
+            { t: R`Cygwin: cygpath`, url: "https://cygwin.com/cygwin-ug-net/cygpath.html" },
+            { t: R`Microsoft: tasklist`, url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tasklist" },
+            { t: R`Microsoft: taskkill`, url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill" },
+          ],
+          pre: [
+            { to: "bash/ps", why: R`رقم العملية في ps (PID و WINPID)` },
+            { to: "bash/&& و || و ;", why: R`اللفّة بتستخدم || break` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`من غير ما تبص: ليه [[tasklist /FI]] بيفشل في Git Bash؟ واكتب ٣ طرق تصلّحه.`, done: R`كتبت إن [[/FI]] بيتحوّل لمسار تحت فولدر Git لأن البرنامج native، والحلول [[//FI]] و [[MSYS_NO_PATHCONV=1]] و [[MSYS2_ARG_CONV_EXCL='*']]، وجرّبت واحد منهم.`, sol: R`~~~bash
 # Git Bash (Windows):
@@ -1893,30 +2312,34 @@ test -L node_modules_site && echo "is symlink" || echo "not a symlink"`,
           try: R`في Git Bash: اعمل فولدر فيه ملف 2MB ([[head -c 2000000 /dev/zero > big.bin]])، وجرّب [[ln -s]] عليه، وشوف [[ls -ld]] و [[du -sh]]. وبعدين جرّبه في [[docker run --rm ubuntu:24.04]] وقارن.`,
           teach: R`## ١. المعمل
 
-~~~bash
-mkdir -p site/node_modules/pkg tool
-head -c 2000000 /dev/zero > site/node_modules/pkg/big.bin
-cd tool
-echo "MSYS=[$MSYS]"
-ln -sf ../site/node_modules node_modules_site; echo "exit=$?"
-ls -ld node_modules_site
-du -sh node_modules_site
-test -L node_modules_site && echo "is symlink" || echo "not a symlink"
-~~~
-
-~~~text Git Bash (MSYS 3.6)
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس في Git Bash على ويندوز 11 من غير Developer Mode (MSYS 3.6، واسم اليوزر اتغيّر لـ ahmed)
+$ uname -r
+3.6.12-d25c02bd.x86_64
+$ mkdir -p site/node_modules/pkg tool
+$ head -c 2000000 /dev/zero > site/node_modules/pkg/big.bin
+$ cd tool
+$ echo "MSYS=[$MSYS]"
 MSYS=[]
+$ ln -sf ../site/node_modules node_modules_site; echo "exit=$?"
 exit=0
-drwxr-xr-x 1 me 197609 0 Dec 22 23:48 node_modules_site
+$ ls -ld node_modules_site
+drwxr-xr-x 1 ahmed 197609 0 Dec 24 07:52 node_modules_site
+$ du -sh node_modules_site
 2.0M	node_modules_site
+$ test -L node_modules_site && echo "is symlink" || echo "not a symlink"
 not a symlink
 ~~~
 
 ونفس الأوامر في [[ubuntu:24.04]]:
 
-~~~text Linux
-lrwxrwxrwx 1 root root 20 Dec 22 21:49 node_modules_site -> ../site/node_modules
+~~~text اتشغّل فعلًا: تشغيلة تانية، نفس الأوامر في container أوبونتو 24.04 كـ root
+root@lab:/tmp/lab-ln/tool# ln -sf ../site/node_modules node_modules_site; echo "exit=$?"
+exit=0
+root@lab:/tmp/lab-ln/tool# ls -ld node_modules_site
+lrwxrwxrwx 1 root root 20 Dec 24 05:52 node_modules_site -> ../site/node_modules
+root@lab:/tmp/lab-ln/tool# du -sh node_modules_site
 0	node_modules_site
+root@lab:/tmp/lab-ln/tool# test -L node_modules_site && echo "is symlink" || echo "not a symlink"
 is symlink
 ~~~
 
@@ -1932,30 +2355,25 @@ symlink حقيقي في ويندوز محتاج صلاحية [[SeCreateSymbolicL
 
 ## ٣. التلاتة على جهاز من غير Developer Mode
 
-~~~bash
-MSYS=winsymlinks:nativestrict ln -sf ../site/node_modules node_modules_site; echo "exit=$?"
-MSYS=winsymlinks:native ln -sf ../site/node_modules node_modules_site; echo "exit=$?"
-ls -ld node_modules_site
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ شلنا النسخة الأول)
+$ rm -rf node_modules_site
+$ MSYS=winsymlinks:nativestrict ln -sf ../site/node_modules node_modules_site; echo "exit=$?"
 ln: failed to create symbolic link 'node_modules_site': Operation not permitted
 exit=1
+$ MSYS=winsymlinks:native ln -sf ../site/node_modules node_modules_site; echo "exit=$?"
 exit=0
-lrwxrwxrwx 1 me 197609 20 Dec 22 23:48 node_modules_site -> ../site/node_modules
+$ ls -ld node_modules_site
+lrwxrwxrwx 1 ahmed 197609 20 Dec 24 07:52 node_modules_site -> ../site/node_modules
 ~~~
 
 [[nativestrict]] رفض بصراحة، وده كويس. [[native]] نجح و [[ls]] بيقول [[lrwx]]. بس اسأل ويندوز:
 
-~~~bash
-cmd //c "dir /a" | grep -i node_modules
-cmd //c "fsutil reparsepoint query node_modules_site" | head -1
-node -e 'try{require("fs").readdirSync("node_modules_site")}catch(e){console.log("node:",e.code)}'
-~~~
-
-~~~text
-12/22/2026  11:48 PM    <JUNCTION>     node_modules_site [...]
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+$ cmd //c "dir /a" | grep -i node_modules
+12/24/2026  07:52 AM    <JUNCTION>     node_modules_site [...]
+$ cmd //c "fsutil reparsepoint query node_modules_site" | head -1
 Reparse Tag Value : 0xa000001d
+$ node -e 'try{require("fs").readdirSync("node_modules_site")}catch(e){console.log("node:",e.code)}'
 node: EACCES
 ~~~
 
@@ -1965,25 +2383,37 @@ node: EACCES
 
 **Junction** نوع link قديم في ويندوز للفولدرات بس، ومش محتاج أدمن:
 
-~~~powershell
-New-Item -ItemType SymbolicLink -Path nm_sym -Target ..\site\node_modules
-New-Item -ItemType Junction -Path nm_junc -Target (Resolve-Path ..\site\node_modules)
-(Get-Item nm_junc).LinkType
-node -e "console.log('node readdir:', require('fs').readdirSync('nm_junc'))"
-~~~
-
-~~~text pwsh 7.7
+~~~text اتشغّل فعلًا (نفس التشغيلة، من pwsh 7.7.1 في نفس الفولدر tool)
+PS> $PSVersionTable.PSVersion.ToString()
+7.7.1
+PS> New-Item -ItemType SymbolicLink -Path nm_sym -Target ..\site\node_modules
 New-Item: Administrator privilege required for this operation.
+PS> New-Item -ItemType Junction -Path nm_junc -Target (Resolve-Path ..\site\node_modules)
+    Directory: C:\Users\ahmed\lab-ln\tool
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+l----          12/24/2026  7:52 AM                nm_junc -> C:\Users\ahmed\lab-ln\site\node_modules
+PS> (Get-Item nm_junc).LinkType
 Junction
+PS> node -e "console.log('node readdir:', require('fs').readdirSync('nm_junc'))"
 node readdir: [ 'pkg' ]
 ~~~
 
 - [[SymbolicLink]] رفض من غير أدمن (نفس سبب MSYS).
 - [[Junction]] اشتغل، و [[node]] قرا اللي جواه.
 - [[Resolve-Path]]: الـ Junction بيتخزّن بمسار كامل، فإدّيله مسار كامل.
-- من Git Bash: [[ls -ld nm_junc]] = [[lrwxrwxrwx ... nm_junc -> /tmp/lab-ln/site/node_modules]] و [[du -sh nm_junc]] = [[29]] بايت (حجم الـ link نفسه).
+- من Git Bash: [[ls -ld]] بيقول link، و [[du -sh]] صفر لأنه مبيدخلش جواه:
 
-**مسح Junction:** [[rm nm_junc]] في Git Bash (من غير [[-r]]) شال الـ link بس، والأصل فضل ([[ls site/node_modules/pkg]] = [[big.bin]]). في pwsh [[Remove-Item nm_junc]] من غير [[-Recurse]].
+~~~text اتشغّل فعلًا (نفس التشغيلة، رجعنا لـ Git Bash)
+$ ls -ld nm_junc
+lrwxrwxrwx 1 ahmed 197609 39 Dec 24 07:52 nm_junc -> /c/Users/ahmed/lab-ln/site/node_modules
+$ du -sh nm_junc
+0	nm_junc
+$ rm nm_junc; ls ../site/node_modules/pkg
+big.bin
+~~~
+
+**مسح Junction:** [[rm nm_junc]] في Git Bash (من غير [[-r]]) شال الـ link بس، والأصل فضل ([[ls site/node_modules/pkg]] = [[big.bin]]). وفي pwsh [[Remove-Item nm_junc]] من غير [[-Recurse]] (من الـ docs).
 
 ## ٥. البدايل اللي اترفضت
 

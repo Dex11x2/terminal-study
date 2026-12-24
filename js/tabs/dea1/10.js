@@ -36,12 +36,20 @@ Einen Hund möchte ich nicht, denn ich habe keinen Garten. || لا أريد كل
           done: R`٧ أيام، وفي كل يوم وسيلة ومدة، و [[fernsehen]] منفصل صحيحًا مرة على الأقل، و ٣ جمل كاملة، منها جملتا رأي بـ [[finden]] أو [[gefallen]]`,
           sol: R`~~~text Meine Medienwoche
 Montag:     eine Stunde Nachrichten im Radio, im Auto
+  الاثنين: ساعة من الأخبار في الراديو،
+  في السيارة
 Dienstag:   eine Serie im Internet, 45 Minuten
+  الثلاثاء: مسلسل في الإنترنت، ٤٥ دقيقة
 Mittwoch:   die Zeitung gelesen, 20 Minuten
+  الأربعاء: قرأت الجريدة، ٢٠ دقيقة
 Donnerstag: kein Fernsehen, ein Buch gelesen, eine Stunde
+  الخميس: لا تلفاز، قرأت كتابًا، ساعة
 Freitag:    mit Freunden einen Film gesehen, zwei Stunden
+  الجمعة: شاهدت فيلمًا مع أصدقاء، ساعتان
 Samstag:    Fußball im Fernsehen, 90 Minuten
+  السبت: كرة القدم في التلفاز، ٩٠ دقيقة
 Sonntag:    Podcast auf Deutsch, 30 Minuten
+  الأحد: بودكاست بالألمانية، ٣٠ دقيقة
 ~~~
 
 ~~~de
@@ -55,12 +63,20 @@ Der Film am Freitag hat mir sehr gut gefallen. || أعجبني فيلم يوم �
           done: R`الاستمارة فيها المنتج والمقاس والعدد والاسم والعنوان والبريد الإلكتروني وطريقة الدفع، والرسالة فيها رقم الطلب والمشكلة والطلب بأدب وتحية وختام رسميان`,
           sol: R`~~~text Bestellung Nr. 48213
 Artikel:      Pullover, grün        Größe: L        Anzahl: 1
+  المنتج: كنزة خضراء،
+  المقاس: L، العدد: ١
 Preis:        39,90 €
+  السعر: ٣٩٫٩٠ يورو
 Vorname:      Omar                  Nachname: Said
+  الاسم الأول: عمر، اسم العائلة: سعيد
 Straße, Nr.:  Lindenweg 4
+  الشارع ورقم البيت: ليندنڤيغ ٤
 PLZ, Ort:     28195 Bremen
+  الرمز البريدي والمدينة: ٢٨١٩٥ بريمن
 E-Mail:       omar.said@example.com
+  البريد الإلكتروني
 Zahlung:      (x) Rechnung   ( ) Karte
+  الدفع: بفاتورة، لا بالبطاقة
 ~~~
 
 ~~~de
@@ -434,42 +450,42 @@ Paul: Ich habe einen Garten. Im Sommer bin ich jedes Wochenende dort und grille 
             { lvl: 'سريع', t: R`**Ergänzen Sie: spielen, gehen oder fahren?** (أكمل) (١) Ich ___ Tennis. (٢) Wir ___ am Samstag tanzen. (٣) Er ___ jeden Tag Rad. (٤) ___ du Klavier? (٥) Im Winter ___ sie Ski. (هي)`,
               done: R`الخمس صحيحة ومصرّفة تصريفًا صحيحًا`,
               sol: R`~~~de
-Ich spiele Tennis.
-Wir gehen am Samstag tanzen.
-Er fährt jeden Tag Rad.
-Spielst du Klavier?
-Im Winter fährt sie Ski.
+Ich spiele Tennis. || (١) ألعب التنس.
+Wir gehen am Samstag tanzen. || (٢) سنذهب للرقص يوم السبت.
+Er fährt jeden Tag Rad. || (٣) هو يركب الدراجة كل يوم.
+Spielst du Klavier? || (٤) هل تعزف على البيانو؟
+Im Winter fährt sie Ski. || (٥) هي تتزلّج في الشتاء.
 ~~~
 
 **لماذا:** التنس والبيانو مع [[spielen]] (رياضة بكرة وآلة موسيقية). و [[tanzen]] نشاط تخرج لتمارسه ← [[gehen]] + الفعل في الآخر. والدراجة والتزلّج مع [[fahren]]، ومع [[er]]/[[sie]] تصبح [[fährt]] (a تصبح ä). و [[Im Winter fährt sie]]: الزمن في البداية فيأتي الفعل ثانيًا مباشرة.` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie den Artikel.** (أكمل بـ mein أو dein بالنهاية الصحيحة مع Lieblings-) (١) ___ (mein) Lieblingsfarbe ist blau. (٢) ___ (mein) Lieblingsessen ist Pizza. (٣) Was ist ___ (dein) Lieblingssport? (٤) ___ (mein) Lieblingsstadt ist Hamburg. (٥) Wer ist ___ (dein) Lieblingssänger?`,
               done: R`الخمس صحيحة حسب أداة الاسم الثاني`,
               sol: R`~~~de
-Meine Lieblingsfarbe ist blau.
-Mein Lieblingsessen ist Pizza.
-Was ist dein Lieblingssport?
-Meine Lieblingsstadt ist Hamburg.
-Wer ist dein Lieblingssänger?
+Meine Lieblingsfarbe ist blau. || (١) لوني المفضّل هو الأزرق.
+Mein Lieblingsessen ist Pizza. || (٢) طعامي المفضّل هو البيتزا.
+Was ist dein Lieblingssport? || (٣) ما رياضتك المفضّلة؟
+Meine Lieblingsstadt ist Hamburg. || (٤) مدينتي المفضّلة هي هامبورغ.
+Wer ist dein Lieblingssänger? || (٥) مَن مغنّيك المفضّل؟
 ~~~
 
 **لماذا:** الأداة من الاسم الذي بعد [[Lieblings-]]: [[die Farbe]] ← [[meine]]، و [[das Essen]] ← [[mein]]، و [[der Sport]] ← [[dein]]، و [[die Stadt]] ← [[meine]]، و [[der Sänger]] (المغنّي) ← [[dein]]. و [[mein]] مع المذكر والمحايد متشابهة في حالة الفاعل.` },
             { lvl: 'تطبيق', t: R`**Ordnen Sie die Sätze.** (رتّب الجمل) (١) oft / ich / schwimmen / gehe (ابدأ بـ Ich). (٢) am Sonntag / wir / wandern / gehen (ابدأ بـ Am Sonntag). (٣) nie / er / fern / sieht (ابدأ بـ Er). (٤) manchmal / spiele / Karten / ich (ابدأ بـ manchmal). (٥) zusammen / wollen / lernen / wir? (سؤال)`,
               done: R`الخمس بترتيب صحيح: الفعل ثانيًا، والمصدر أو الجزء المنفصل في الآخر`,
               sol: R`~~~de
-Ich gehe oft schwimmen.
-Am Sonntag gehen wir wandern.
-Er sieht nie fern.
-Manchmal spiele ich Karten.
-Wollen wir zusammen lernen?
+Ich gehe oft schwimmen. || (١) أذهب للسباحة كثيرًا.
+Am Sonntag gehen wir wandern. || (٢) يوم الأحد سنذهب للتنزّه في الطبيعة.
+Er sieht nie fern. || (٣) هو لا يشاهد التلفاز أبدًا.
+Manchmal spiele ich Karten. || (٤) ألعب الورق أحيانًا.
+Wollen wir zusammen lernen? || (٥) هل ندرس معًا؟
 ~~~
 
 **لماذا:** الفعل المصرّف دائمًا ثانيًا ([[gehe]]، [[gehen]]، [[sieht]]، [[spiele]]). والمصدر ([[schwimmen]]، [[wandern]]، [[lernen]]) أو الجزء المنفصل ([[fern]]) في الآخر. و [[Manchmal]] في البداية فيأتي الفاعل بعد الفعل. وفي السؤال بـ [[Wollen wir]] يأتي الفعل أولًا.` },
             { lvl: 'تطبيق', t: R`**Antworten Sie auf den Post.** (ردّ على المنشور) كتب Tarek: «Ich spiele am Freitag Basketball im Park. Wer kommt mit?» اكتب ٣ ردود: (١) إعجاب وأنك ستأتي. (٢) ليس لديك وقت ولماذا. (٣) سؤال عن الساعة والمكان.`,
               done: R`٣ ردود قصيرة صحيحة، فيها [[mitkommen]] منفصل صحيحًا، و [[leider]] أو [[denn]]، وسؤال بـ [[Um wie viel Uhr]] أو [[Wo]]`,
               sol: R`~~~de
-Super! Ich komme gern mit!
-Leider habe ich am Freitag keine Zeit, denn ich arbeite.
-Um wie viel Uhr? Und wo genau im Park?
+Super! Ich komme gern mit! || (١) رائع! يسرّني أن آتي معك!
+Leider habe ich am Freitag keine Zeit, denn ich arbeite. || (٢) للأسف ليس عندي وقت يوم الجمعة، لأنني أعمل.
+Um wie viel Uhr? Und wo genau im Park? || (٣) في أي ساعة؟ وأين بالضبط في الحديقة؟
 ~~~
 
 هذا نموذج للإجابة.
@@ -480,10 +496,10 @@ Um wie viel Uhr? Und wo genau im Park?
             { lvl: 'تحدي', t: R`**Schreiben Sie einen Post.** (اكتب منشورك) اكتب منشورًا (نحو ٤٠ كلمة) لمجموعة «Neu in Köln»: مَن أنت، وهواياتك، ومتى تمارسها وكم مرة، وفي النهاية اقتراح للناس.`,
               done: R`اسم ومدينة، وهوايتان بفعلين مختلفين ([[spielen]]/[[gehen]]/[[fahren]])، وكلمة «كم مرة»، واقتراح بـ [[Wer …?]] أو [[Wollen wir …?]]، ونحو ٤٠ كلمة`,
               sol: R`~~~de
-Hallo zusammen! Ich heiße Salma und wohne seit zwei Monaten in Köln.
-In meiner Freizeit spiele ich gern Volleyball, und ich gehe oft spazieren.
-Am Wochenende fotografiere ich gern am Rhein.
-Wer spielt auch Volleyball? Wollen wir am Samstag zusammen spielen?
+f: Hallo zusammen! Ich heiße Salma und wohne seit zwei Monaten in Köln. || مرحبًا بالجميع! اسمي سلمى وأسكن في كولونيا منذ شهرين.
+f: In meiner Freizeit spiele ich gern Volleyball, und ich gehe oft spazieren. || في وقت فراغي أحب أن ألعب الكرة الطائرة، وأتمشّى كثيرًا.
+f: Am Wochenende fotografiere ich gern am Rhein. || في عطلة نهاية الأسبوع أحب التصوير عند نهر الراين.
+f: Wer spielt auch Volleyball? Wollen wir am Samstag zusammen spielen? || مَن يلعب الكرة الطائرة أيضًا؟ هل نلعب معًا يوم السبت؟
 ~~~
 
 هذا نموذج للإجابة.
@@ -759,57 +775,57 @@ Bitte rufen Sie an: 0176 3456789. || اتصل (رسمي) من فضلك على ه
             { lvl: 'سريع', t: R`**Schreiben Sie den Artikel und den Plural.** (اكتب الأداة والجمع) (١) Hund (٢) Katze (٣) Vogel (٤) Baum (٥) Blume (٦) Pferd`,
               done: R`الستة بأداتها وجمعها الصحيحين`,
               sol: R`~~~de
-der Hund, die Hunde
-die Katze, die Katzen
-der Vogel, die Vögel
-der Baum, die Bäume
-die Blume, die Blumen
-das Pferd, die Pferde
+der Hund, die Hunde || (١) الكلب، الكلاب
+die Katze, die Katzen || (٢) القطة، القطط
+der Vogel, die Vögel || (٣) الطائر، الطيور
+der Baum, die Bäume || (٤) الشجرة، الأشجار
+die Blume, die Blumen || (٥) الزهرة، الأزهار
+das Pferd, die Pferde || (٦) الحصان، الأحصنة
 ~~~
 
 **لماذا:** الجمع في الألمانية يُحفظ مع الكلمة. لاحظ أن [[Vögel]] و [[Bäume]] تضيفان [[¨]] على الحرف (umlaut)، و [[Katzen]] و [[Blumen]] مؤنثتان تنتهيان بـ [[-e]] فتأخذان [[-n]]، و [[Hunde]] و [[Pferde]] بـ [[-e]].` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: füttern, gießen oder gehen.** (أكمل) (١) Kannst du bitte die Pflanzen ___? (٢) Ich muss den Hund ___. (٣) Am Abend ___ ich mit dem Hund spazieren. (٤) Wer ___ die Katze am Wochenende? (٥) Die Blumen sind trocken. ___ sie bitte! (أمر مع du)`,
               done: R`الخمس صحيحة ومصرّفة تصريفًا صحيحًا`,
               sol: R`~~~de
-Kannst du bitte die Pflanzen gießen?
-Ich muss den Hund füttern.
-Am Abend gehe ich mit dem Hund spazieren.
-Wer füttert die Katze am Wochenende?
-Die Blumen sind trocken. Gieß sie bitte!
+Kannst du bitte die Pflanzen gießen? || (١) هل يمكنك أن تسقي النباتات من فضلك؟
+Ich muss den Hund füttern. || (٢) يجب أن أُطعم الكلب.
+Am Abend gehe ich mit dem Hund spazieren. || (٣) في المساء أتمشّى مع الكلب.
+Wer füttert die Katze am Wochenende? || (٤) مَن يُطعم القطة في عطلة نهاية الأسبوع؟
+Die Blumen sind trocken. Gieß sie bitte! || (٥) الأزهار جافة. اسقِها من فضلك!
 ~~~
 
 **لماذا:** النبات ← [[gießen]]، والحيوان ← [[füttern]]. وبعد [[kannst]] و [[muss]] يأتي المصدر في الآخر. و [[Am Abend gehe ich … spazieren]]: الزمن في البداية والفعل ثانيًا. و [[Wer füttert]]: [[wer]] يأخذ تصريف [[er]]. والأمر مع [[du]] بلا نهاية: [[du gießt]] ← [[Gieß!]].` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: wissen oder kennen.** (أكمل) (١) ___ du Frau Berger? (٢) Ich ___ nicht, wo der Park ist. (٣) ___ du noch? Wir waren zusammen im Zoo. (٤) Wir ___ einen guten Tierarzt. (٥) Er ___ die Telefonnummer nicht.`,
               done: R`الخمس صحيحة، والتصريف صحيح`,
               sol: R`~~~de
-Kennst du Frau Berger?
-Ich weiß nicht, wo der Park ist.
-Weißt du noch? Wir waren zusammen im Zoo.
-Wir kennen einen guten Tierarzt.
-Er weiß die Telefonnummer nicht.
+Kennst du Frau Berger? || (١) هل تعرف السيدة برغر؟
+Ich weiß nicht, wo der Park ist. || (٢) لا أعرف أين الحديقة.
+Weißt du noch? Wir waren zusammen im Zoo. || (٣) هل تتذكّر؟ كنّا معًا في حديقة الحيوانات.
+Wir kennen einen guten Tierarzt. || (٤) نعرف طبيبًا بيطريًا جيدًا.
+Er weiß die Telefonnummer nicht. || (٥) هو لا يعرف رقم الهاتف.
 ~~~
 
 **لماذا:** الشخص ← [[kennen]] (١ و ٤). والمعلومة ← [[wissen]] (٢ و ٥: مكان ورقم)، وفي (٥) [[Er kennt die Telefonnummer nicht]] صحيحة أيضًا. و [[Weißt du noch?]] جملة ثابتة. ولاحظ [[ich weiß]] و [[er weiß]] بلا [[-t]]، لكن [[du weißt]].` },
             { lvl: 'تطبيق', t: R`**Fragen Sie mit «Weißt du, wo …?».** (حوّل السؤال) (١) Wo ist der Zoo? (٢) Wo ist hier eine Apotheke? (٣) Wo wohnt Lea? (٤) Wo ist mein Schlüssel?`,
               done: R`الأربعة صحيحة، والفعل في الآخر`,
               sol: R`~~~de
-Weißt du, wo der Zoo ist?
-Weißt du, wo hier eine Apotheke ist?
-Weißt du, wo Lea wohnt?
-Weißt du, wo mein Schlüssel ist?
+Weißt du, wo der Zoo ist? || (١) هل تعرف أين حديقة الحيوانات؟
+Weißt du, wo hier eine Apotheke ist? || (٢) هل تعرف أين توجد صيدلية هنا؟
+Weißt du, wo Lea wohnt? || (٣) هل تعرف أين تسكن ليا؟
+Weißt du, wo mein Schlüssel ist? || (٤) هل تعرف أين مفتاحي؟
 ~~~
 
 **لماذا:** في السؤال المباشر [[Wo ist …?]] يأتي الفعل ثانيًا. لكن داخل [[Weißt du, …]] تصبح الجملة تابعة، فيذهب الفعل ([[ist]]، [[wohnt]]) إلى الآخر. وهذا أكثر تهذيبًا من السؤال المباشر، وبه تسأل صديقك أو جارك عن مكان أو معلومة.` },
             { lvl: 'تحدي', t: R`**Schreiben Sie eine Nachricht.** (اكتب رسالة) أنت مسافر أسبوعًا. اكتب رسالة (من ٣٠ إلى ٤٥ كلمة) لجارك Herr Klein: تطلب منه أن يُطعم أسماكك ويسقي النباتات، وكم مرة، وأين المفتاح، وتشكره.`,
               done: R`تحية وختام مناسبان لـ [[Sie]]، وطلبان بـ [[Können Sie …?]] أو بأمر مع [[bitte]]، وكم مرة، ومكان المفتاح، وشكر`,
               sol: R`~~~de
-Lieber Herr Klein,
-ich bin ab Montag eine Woche in Kairo.
-Können Sie bitte meine Fische füttern? Einmal am Tag reicht.
-Und gießen Sie bitte die Pflanzen am Mittwoch und am Samstag.
-Der Schlüssel liegt bei Frau Wolf im ersten Stock.
-Vielen Dank!
-Ihr Karim Hassan
+Lieber Herr Klein, || عزيزي السيد كلاين،
+ich bin ab Montag eine Woche in Kairo. || سأكون في القاهرة لمدة أسبوع ابتداءً من يوم الاثنين.
+Können Sie bitte meine Fische füttern? Einmal am Tag reicht. || هل يمكنك أن تُطعم أسماكي من فضلك؟ مرة واحدة في اليوم تكفي.
+Und gießen Sie bitte die Pflanzen am Mittwoch und am Samstag. || واسقِ النباتات من فضلك يوم الأربعاء ويوم السبت.
+Der Schlüssel liegt bei Frau Wolf im ersten Stock. || المفتاح عند السيدة ڤولف في الطابق الأول.
+Vielen Dank! || شكرًا جزيلًا!
+Ihr Karim Hassan || جارك كريم حسن
 ~~~
 
 هذا نموذج للإجابة.
@@ -1152,21 +1168,21 @@ f: Die Nachrichten kommen um acht.
             { lvl: 'سريع', t: R`**Ergänzen Sie: Fernsehen, Fernseher oder fernsehen.** (أكمل) (١) Unser ___ ist neu. (٢) Was kommt heute im ___? (٣) Ich ___ jeden Abend ___. (٤) Im ___ kommt ein Krimi. (٥) Der ___ ist zu laut.`,
               done: R`الخمس صحيحة، و [[fernsehen]] منفصل انفصالًا صحيحًا`,
               sol: R`~~~de
-Unser Fernseher ist neu.
-Was kommt heute im Fernsehen?
-Ich sehe jeden Abend fern.
-Im Fernsehen kommt ein Krimi.
-Der Fernseher ist zu laut.
+Unser Fernseher ist neu. || (١) جهاز التلفاز عندنا جديد.
+Was kommt heute im Fernsehen? || (٢) ماذا يُعرض في التلفاز اليوم؟
+Ich sehe jeden Abend fern. || (٣) أشاهد التلفاز كل مساء.
+Im Fernsehen kommt ein Krimi. || (٤) يُعرض في التلفاز فيلم بوليسي.
+Der Fernseher ist zu laut. || (٥) صوت جهاز التلفاز أعلى من اللازم.
 ~~~
 
 **لماذا:** الجهاز ([[neu]]، [[laut]]) ← [[der Fernseher]]. والبرامج ([[Was kommt]]، [[ein Krimi]]) ← [[im Fernsehen]]. والفعل ← [[sehe … fern]] منفصل.` },
             { lvl: 'تطبيق', t: R`**Lesen Sie das Programm und antworten Sie.** (اقرأ الجدول وأجب) 19.30 Serie: Die Nachbarn / 20.15 Film: Die große Reise / 21.45 Nachrichten / 22.00 Sport. (١) Wann beginnt der Film? (بالكلام العادي) (٢) Was kommt nach dem Film? (٣) Was kommt um halb acht? (٤) Wie lange dauert der Film?`,
               done: R`الأربع صحيحة، والساعات بالكلام العادي`,
               sol: R`~~~de
-Der Film beginnt um Viertel nach acht.
-Nach dem Film kommen die Nachrichten.
-Um halb acht kommt eine Serie, „Die Nachbarn“.
-Der Film dauert eineinhalb Stunden.
+Der Film beginnt um Viertel nach acht. || (١) يبدأ الفيلم في الساعة الثامنة والربع.
+Nach dem Film kommen die Nachrichten. || (٢) بعد الفيلم تأتي الأخبار.
+Um halb acht kommt eine Serie, „Die Nachbarn“. || (٣) في الساعة السابعة والنصف يُعرض مسلسل «الجيران».
+Der Film dauert eineinhalb Stunden. || (٤) مدة الفيلم ساعة ونصف.
 ~~~
 
 **لماذا:** [[20.15]] = [[Viertel nach acht]]. و [[19.30]] = [[halb acht]] (نصف ساعة قبل الثامنة). والفيلم من [[20.15]] إلى [[21.45]] = ساعة ونصف = [[eineinhalb Stunden]]. و [[Nach dem Film]] Dativ بعد [[nach]]، و [[die Nachrichten]] جمع فالفعل [[kommen]].` },
@@ -1184,10 +1200,10 @@ Der Film dauert eineinhalb Stunden.
             { lvl: 'تحدي', t: R`**Schreiben Sie eine Bildergeschichte.** (اكتب قصة مصوّرة) اكتب جملة أو جملتين لكل صورة: (١) رجل يجلس أمام التلفاز. (٢) لا يجد جهاز التحكم. (٣) القطة نائمة على جهاز التحكم. (٤) يضحك ويشاهد المباراة.`,
               done: R`جملة على الأقل لكل صورة من الصور الأربع، بالمضارع، فيها [[fernsehen]] أو [[der Fernseher]]، و Dativ للمكان ([[auf dem Sofa]]/[[auf der Fernbedienung]])، والقصة مفهومة دون الصور`,
               sol: R`~~~de
-Herr Klein sitzt am Abend vor dem Fernseher.
-Aber wo ist die Fernbedienung? Er findet sie nicht.
-Die Katze liegt auf dem Sofa – und schläft auf der Fernbedienung!
-Herr Klein lacht und sieht das Fußballspiel.
+Herr Klein sitzt am Abend vor dem Fernseher. || (١) يجلس السيد كلاين في المساء أمام التلفاز.
+Aber wo ist die Fernbedienung? Er findet sie nicht. || (٢) لكن أين جهاز التحكم؟ لا يجده.
+Die Katze liegt auf dem Sofa – und schläft auf der Fernbedienung! || (٣) القطة مستلقية على الأريكة، وتنام على جهاز التحكم!
+Herr Klein lacht und sieht das Fußballspiel. || (٤) يضحك السيد كلاين ويشاهد مباراة كرة القدم.
 ~~~
 
 هذا نموذج للإجابة.
@@ -1198,8 +1214,8 @@ Herr Klein lacht und sieht das Fußballspiel.
             { lvl: 'تطبيق', t: R`**Wie finden Sie den Film?** (بماذا أشعرك العمل الفني؟) اكتب جملتين بسيطتين عن فيلم شاهدته، وجملتين عن أغنية أو كتاب: هل أعجبك، وبماذا شعرت (فرح، حزن، تشويق، ملل).`,
               done: R`٤ جمل، اثنتان عن فيلم واثنتان عن أغنية أو كتاب، فيها صفة شعور أو وصف صحيحة`,
               sol: R`~~~de
-Der Film hat mir sehr gut gefallen. Er war sehr lustig, ich habe viel gelacht.
-Das Lied macht mich froh. Die Musik ist sehr schön.
+Der Film hat mir sehr gut gefallen. Er war sehr lustig, ich habe viel gelacht. || أعجبني الفيلم كثيرًا. كان مضحكًا جدًا، وضحكت كثيرًا.
+Das Lied macht mich froh. Die Musik ist sehr schön. || هذه الأغنية تُفرحني. الموسيقى جميلة جدًا.
 ~~~
 
 هذا نموذج للإجابة.
@@ -1545,28 +1561,32 @@ f: Bin im Supermarkt, zurück um fünf.
               done: R`الأربعة كلمات لا جمل، وفيها الشيء والمعلومة، والمدينة إن ذُكرت`,
               sol: R`~~~text Suche
 Bürgeramt Bremen Öffnungszeiten
+  (١) البلدية، بريمن، مواعيد العمل
 Schwimmkurs Kinder Leipzig
+  (٢) دورة سباحة، أطفال، لايبزيغ
 Girokonto kostenlos
+  (٣) حساب جارٍ مجاني
 Apotheke Notdienst Hamburg Sonntag
+  (٤) صيدلية مناوبة، هامبورغ، الأحد
 ~~~
 
 **لماذا:** محرّك البحث يبحث عن الكلمات المهمة فقط، فعبارة [[Ich suche bitte …]] تضيّع الوقت. والترتيب: الشيء ([[Bürgeramt]]، [[Apotheke]]) + المكان + ما تريده ([[Öffnungszeiten]]، [[Notdienst]]). و [[Schwimmkurs]] = [[schwimmen]] + [[Kurs]]، و [[Notdienst]] = خدمة الطوارئ (الصيدلية المناوبة).` },
             { lvl: 'تطبيق', t: R`**Antworten Sie mit «für».** (أجب بـ für) (١) Wofür brauchst du den Computer? (العمل) (٢) Wofür ist das Geld? (الإيجار) (٣) Wofür lernst du Deutsch? (الامتحان) (٤) Für wen sind die Blumen? (أمك)`,
               done: R`الأربع صحيحة بـ [[für]] + Akkusativ والأداة الصحيحة`,
               sol: R`~~~de
-Für die Arbeit.
-Für die Miete.
-Für die Prüfung.
-Für meine Mutter.
+Für die Arbeit. || (١) للعمل.
+Für die Miete. || (٢) للإيجار.
+Für die Prüfung. || (٣) للامتحان.
+Für meine Mutter. || (٤) لأمي.
 ~~~
 
 **لماذا:** [[für]] دائمًا مع Akkusativ، والمؤنث [[die]] يبقى [[die]]، و [[meine]] تبقى [[meine]]. وإذا كان الاسم مذكرًا تتغيّر الأداة: [[für den Kurs]]. و [[Für wen?]] = لمن؟ (لشخص)، و [[Wofür?]] = لأيّ شيء؟ (لشيء أو غرض).` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie kurze Nachrichten.** (اكتب رسائل قصيرة) اكتب ٣ رسائل قصيرة لعائلتك بالشكل المختصر: (١) أنت في الصيدلية، وستعود في الرابعة. (٢) أنت في العمل حتى السابعة، والطعام في الثلاجة. (٣) أنت عند ليا، وستأتي بعد ساعة.`,
               done: R`الثلاث قصيرة تبدأ بـ [[Bin …]]، والمكان بحرف الجر الصحيح ([[in der]]، [[bei]])، والوقت`,
               sol: R`~~~de
-Bin in der Apotheke, zurück um vier.
-Bin bis sieben bei der Arbeit. Essen ist im Kühlschrank.
-Bin bei Lea, komme in einer Stunde.
+Bin in der Apotheke, zurück um vier. || (١) في الصيدلية، سأعود في الرابعة.
+Bin bis sieben bei der Arbeit. Essen ist im Kühlschrank. || (٢) في العمل حتى السابعة. الطعام في الثلاجة.
+Bin bei Lea, komme in einer Stunde. || (٣) عند ليا، سآتي بعد ساعة.
 ~~~
 
 هذا نموذج للإجابة.
@@ -1577,13 +1597,13 @@ Bin bei Lea, komme in einer Stunde.
             { lvl: 'تحدي', t: R`**Schreiben Sie Ihrem Freund.** (اكتب لصديقك) وصلت إلى Freiburg حديثًا ومعك ابن عمره ٤ سنوات. اكتب رسالة (نحو ٣٠ كلمة) لصديقك Jonas الذي يسكن هناك: تسأل عن روضة أطفال جيدة، وطبيب أطفال، وأين تجد معلومات عن دورات الألمانية.`,
               done: R`تحية وختام لصديق، و ٣ أسئلة بأشكال مختلفة ([[Kennst du …?]]، و [[In welchen …?]] أو [[Weißt du, wo …?]]، و [[Wo finde ich …?]])، ونحو ٣٠ كلمة`,
               sol: R`~~~de
-Hallo Jonas,
-wir wohnen jetzt in Freiburg! Mein Sohn ist vier.
-Kennst du einen guten Kindergarten?
-Und weißt du, wo hier ein Kinderarzt ist?
-Wo finde ich Informationen über Deutschkurse?
-Danke und liebe Grüße
-Omar
+Hallo Jonas, || مرحبًا يا يوناس،
+wir wohnen jetzt in Freiburg! Mein Sohn ist vier. || نحن نسكن الآن في فرايبورغ! ابني عمره أربع سنوات.
+Kennst du einen guten Kindergarten? || هل تعرف روضة أطفال جيدة؟
+Und weißt du, wo hier ein Kinderarzt ist? || وهل تعرف أين يوجد طبيب أطفال هنا؟
+Wo finde ich Informationen über Deutschkurse? || أين أجد معلومات عن دورات اللغة الألمانية؟
+Danke und liebe Grüße || شكرًا، مع أطيب التحيات
+Omar || عمر
 ~~~
 
 هذا نموذج للإجابة.
@@ -1784,10 +1804,10 @@ f: Das ist eine gute Idee!
             { lvl: 'تطبيق', t: R`**Sprechen Teil 2: Fragen Sie und antworten Sie.** (اسأل وأجب) اكتب سؤالًا وإجابة لكل بطاقة في موضوع «Freizeit»: (١) Sport (٢) Fernsehen (٣) Sonntag (٤) Zeitung`,
               done: R`٤ أسئلة صحيحة عن الكلمة والموضوع، و ٤ إجابات فيها معلومة، لا [[Ja]] أو [[Nein]] وحدها`,
               sol: R`~~~de
-Was für Sport machst du? Ich spiele Basketball.
-Siehst du viel fern? Nein, nur am Abend die Nachrichten.
-Was machst du am Sonntag? Ich schlafe lange und gehe spazieren.
-Liest du jeden Tag die Zeitung? Nein, nur am Wochenende.
+Was für Sport machst du? Ich spiele Basketball. || (١) ما الرياضة التي تمارسها؟ ألعب كرة السلة.
+Siehst du viel fern? Nein, nur am Abend die Nachrichten. || (٢) هل تشاهد التلفاز كثيرًا؟ لا، أشاهد الأخبار في المساء فقط.
+Was machst du am Sonntag? Ich schlafe lange und gehe spazieren. || (٣) ماذا تفعل يوم الأحد؟ أنام طويلًا وأتمشّى.
+Liest du jeden Tag die Zeitung? Nein, nur am Wochenende. || (٤) هل تقرأ الجريدة كل يوم؟ لا، في عطلة نهاية الأسبوع فقط.
 ~~~
 
 هذا نموذج للإجابة.
@@ -1798,13 +1818,13 @@ Liest du jeden Tag die Zeitung? Nein, nur am Wochenende.
             { lvl: 'تحدي', t: R`**Schreiben Teil 2: Schreiben Sie eine Einladung.** (اكتب دعوة) عيد ميلاد صديقك Tarek يوم الجمعة. اكتب له (من ٣٠ إلى ٤٠ كلمة): تريد أن تدعوه إلى السينما يوم السبت بدلًا من الهدية، وفي أيّ ساعة الفيلم، وأين تلتقيان قبله.`,
               done: R`تحية وختام لصديق، وتهنئة، والنقاط الثلاث (السينما يوم السبت، والساعة، ومكان اللقاء)، ومن ٣٠ إلى ٤٠ كلمة`,
               sol: R`~~~de
-Lieber Tarek,
-herzlichen Glückwunsch zum Geburtstag!
-Ich lade dich am Samstag ins Kino ein. Das ist mein Geschenk.
-Der Film beginnt um acht Uhr.
-Wir treffen uns um halb acht vor dem Kino.
-Bis Samstag!
-Dein Karim
+Lieber Tarek, || عزيزي طارق،
+herzlichen Glückwunsch zum Geburtstag! || كل عام وأنت بخير!
+Ich lade dich am Samstag ins Kino ein. Das ist mein Geschenk. || أدعوك يوم السبت إلى السينما. هذه هديتي.
+Der Film beginnt um acht Uhr. || يبدأ الفيلم في الساعة الثامنة.
+Wir treffen uns um halb acht vor dem Kino. || نلتقي في الساعة السابعة والنصف أمام السينما.
+Bis Samstag! || إلى اللقاء يوم السبت!
+Dein Karim || صديقك كريم
 ~~~
 
 هذا نموذج للإجابة.

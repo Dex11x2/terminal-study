@@ -235,6 +235,11 @@ empty
           example: R`cat package.json
 cat a.txt b.txt > all.txt`,
           try: "اكتب حاجة في .env واعرضها بـ [[cat]].",
+          ref: [
+            { t: R`cat(1)`, url: "https://man7.org/linux/man-pages/man1/cat.1.html" },
+            { t: R`tac(1)`, url: "https://man7.org/linux/man-pages/man1/tac.1.html" },
+            { t: R`nl(1)`, url: "https://man7.org/linux/man-pages/man1/nl.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** اعرف التوزيعة اللي انت عليها: [[cat /etc/os-release]].`, done: R`فيه سطر [[NAME=]] باسم التوزيعة وسطر [[VERSION_ID=]] برقم النسخة (على أوبونتو 24.04 بيبقى [[VERSION_ID="24.04"]]).`, sol: R`~~~bash
 cat /etc/os-release
@@ -395,6 +400,46 @@ line B
 
 > على الماك [[cat]] نسخة BSD وبيتصرف نفس الكلام في الاستخدام ده.
 
+## flags تانية، و [[tac]] و [[nl]] و [[od]]
+
+[[app.conf]] هنا فيه [[\r]] في آخر أول سطر (زي ملف جاي من ويندوز)، و tab، وسطر فاضي:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الـ flags في الوحدتين دول (container أوبونتو 24.04، coreutils 9.4 و grep 3.11 و findutils 4.9، كيوزر ali في ~/r)
+ali@lab:~/r$ cat -n app.conf
+     1	name=app
+     2	port=80	# web
+     3
+     4	mode=prod
+ali@lab:~/r$ cat -A app.conf
+name=app^M$
+port=80^I# web$
+$
+mode=prod$
+ali@lab:~/r$ tac nums.txt | head -3
+five
+four
+three
+ali@lab:~/r$ nl nums.txt | head -2
+     1	one
+     2	two
+ali@lab:~/r$ nl app.conf
+     1	name=app
+     2	port=80	# web
+
+     3	mode=prod
+ali@lab:~/r$ printf "Hi\n" | od -c
+0000000   H   i  \n
+0000003
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-n]] | number: رقم قبل كل سطر، حتى الفاضي |
+| [[-A]] | show all: يبيّن اللي مش باين: [[$]] آخر كل سطر، و [[^I]] = tab، و [[^M]] = الـ [[\r]] بتاع ويندوز. أول حاجة تعملها لما ملف config «شكله سليم» ومش شغال |
+| [[tac]] | [[cat]] بالمقلوب: آخر سطر الأول. مفيد للوج: الأحدث فوق |
+| [[nl]] | number lines: زي [[cat -n]] بس **مبيرقّمش** السطور الفاضية (لاحظ [[mode=prod]] بقى 3 مش 4) |
+| [[od -c]] | octal dump: كل بايت لوحده، والحروف الخاصة باسمها ([[\n]]). الرقم على الشمال مكان البايت (بالـ octal) |
+
 ## الخلاصة
 
 [[cat]] للملفات الصغيرة. لو الملف طويل، [[less]] أو [[head]] / [[tail]] أحسن.`,
@@ -416,6 +461,12 @@ line B
 less للقراية بس، مش بيعدّل. ولو اتلخبطت ومش عارف تخرج، الإجابة دايمًا [[q]].`,
           example: "less /var/log/syslog",
           try: "افتح أي ملف لوج كبير، دوّر فيه بـ [[/error]] واتنقل بين النتايج بـ n.",
+          ref: [
+            { t: R`less(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/less.1.html" },
+          ],
+          pre: [
+            { to: "bash/cat", why: R`less لما الملف أطول من الشاشة` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**محاكاة:** افتح [[less /usr/share/common-licenses/GPL-3]] ودوّر بـ [[/warranty]]، واتنقل بـ [[n]] و [[N]]، واخرج بـ [[q]].`, done: R`الكلمة بتتعلّم في الصفحة، و [[n]] بتوديك للي بعدها و [[N]] للي قبلها، وبعد [[q]] الترمنال رجع زي ما كان ومفيش ولا سطر من الملف اتطبع فيه.`, sol: R`~~~bash
 less /usr/share/common-licenses/GPL-3
@@ -567,6 +618,10 @@ grep -n -m1 ERROR app.log
 tail -n 50 app.log
 tail -f app.log`,
           try: R`افتح ترمنالين. في الأول [[tail -f app.log]]، وفي التاني [[echo "hello" >> app.log]] كذا مرة وشوف السطور بتظهر لايف.`,
+          ref: [
+            { t: R`head(1)`, url: "https://man7.org/linux/man-pages/man1/head.1.html" },
+            { t: R`tail(1)`, url: "https://man7.org/linux/man-pages/man1/tail.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** اطبع أول سطر بس من [[/etc/passwd]]: [[head -n 1 /etc/passwd]].`, done: R`طبع [[root:x:0:0:root:/root:/bin/bash]]: أول يوزر في أي لينكس هو root.`, sol: R`~~~bash
 head -n 1 /etc/passwd
@@ -726,6 +781,23 @@ new
 
 > على الماك [[head]] و [[tail]] نسخ BSD، و [[-n]] و [[-f]] و [[-F]] شغالين بنفس المعنى (من الـ man page).
 
+## flags تانية
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/r$ head -c 8 app.conf | od -c | head -1
+0000000   n   a   m   e   =   a   p   p
+ali@lab:~/r$ tail -c 6 nums.txt
+
+five
+ali@lab:~/r$ sleep 3 & tail --pid=$! -f nums.txt > /dev/null; echo "tail خرج لما sleep خلص، exit=$?"
+tail خرج لما sleep خلص، exit=0
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-c 8]] | bytes بدل سطور: أول ٨ بايت ([[head]]) أو آخر ٦ ([[tail]]). [[tail -c 6]] طلّع سطر فاضي و [[five]]: الـ ٦ بايت هم [[\n]] اللي آخر [[four]] و [[five\n]] |
+| [[--pid=PID]] | مع [[-f]]: [[tail]] يقفل لوحده أول ما البروسيس ده يخلص. هنا [[sleep 3]] خلص فـ tail خرج بـ 0 من غير Ctrl+C. مفيد لما تتابع لوج برنامج لحد ما يقفل |
+
 ## الخلاصة
 
 [[head]] تشوف شكل الملف، و [[tail -n 50]] تشوف آخر اللي حصل، و [[tail -f]] تتفرج على اللوج وانت بتجرّب.`,
@@ -749,6 +821,9 @@ new
           example: R`wc -l app.log
 ls | wc -l`,
           try: "اعرف عدد الملفات في فولدر عندك بـ [[ls | wc -l]].",
+          ref: [
+            { t: R`wc(1)`, url: "https://man7.org/linux/man-pages/man1/wc.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** [[wc -l /etc/passwd]].`, done: R`طبع رقم واسم الملف، والرقم ده عدد اليوزرز اللي على الجهاز (سطر لكل يوزر).`, sol: R`~~~bash
 wc -l /etc/passwd
@@ -906,6 +981,31 @@ printf 'a\nb' | wc -l
 
 > على الماك [[wc]] نسخة BSD وبيطبع نفس الأرقام بمسافات أكتر قدامها، و [[-l]] نفس المعنى.
 
+## flags تانية
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/r$ wc -l -w -c nums.txt
+ 5  5 24 nums.txt
+ali@lab:~/r$ printf "شاي\n" | wc -c -m
+      4       7
+ali@lab:~/r$ wc -L nums.txt app.conf
+ 5 nums.txt
+13 app.conf
+13 total
+ali@lab:~/r$ printf "nums.txt\0app.conf\0" > list0; wc -l --files0-from=list0
+ 5 nums.txt
+ 4 app.conf
+ 9 total
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-w]] | words: عدد الكلمات (أي حاجة بين مسافات) |
+| [[-c]] | bytes: عدد البايتات |
+| [[-m]] | chars: عدد الحروف. [[شاي]] + سطر جديد = 4 حروف بس 7 بايت، لأن كل حرف عربي ٢ بايت في UTF-8 |
+| [[-L]] | max line length: طول أطول سطر. ومع كذا ملف بيطبع [[total]] = الأكبر فيهم مش المجموع |
+| [[--files0-from=list0]] | أسامي الملفات من ملف مفصولة بـ [[\0]] بدل ما تتكتب في الأمر: مفيش مشكلة مع المسافات ولا مع آلاف الملفات (زي [[find -print0]]) |
+
 ## الخلاصة
 
 [[wc -l]] لوحده أو في آخر pipe = «كام سطر؟». ولو نسيت [[-l]] أول رقم هو السطور.`,
@@ -928,6 +1028,9 @@ printf 'a\nb' | wc -l
           example: R`nano .env
 sudo nano /etc/nginx/sites-available/default`,
           try: "افتح .env بـ nano، ضيف سطر [[DEBUG=true]]، احفظ واخرج، وبعدين [[cat .env]].",
+          ref: [
+            { t: R`nano(1)`, url: "https://www.nano-editor.org/dist/latest/nano.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**ابني:** [[nano .env]]، ضيف سطر [[DEBUG=true]] في الآخر، [[Ctrl+O]] و Enter للحفظ، و [[Ctrl+X]] للخروج.`, done: R`[[cat .env]] آخر سطر فيه [[DEBUG=true]]، ومفيش ملف [[.env.save]] اتعمل جنبه (يعني خرجت صح).`, sol: R`~~~bash
 nano .env
@@ -1096,6 +1199,10 @@ file deploy.sh
 stat app.log
 stat -c '%a %U %s' app.log`,
           try: "انسخ أي صورة باسم [[fake.txt]] واعمل [[file fake.txt]]، هيقولك إنها صورة رغم الامتداد.",
+          ref: [
+            { t: R`file(1)`, url: "https://man7.org/linux/man-pages/man1/file.1.html" },
+            { t: R`stat(1)`, url: "https://man7.org/linux/man-pages/man1/stat.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** انسخ أي صورة عندك باسم [[fake.txt]] واكتب [[file fake.txt]].`, done: R`طبع [[PNG image data]] أو [[JPEG image data]] (حسب الصورة) ومعاها المقاس، رغم إن الامتداد [[.txt]]: [[file]] بيقرا أول bytes في الملف مش الاسم.`, sol: R`~~~bash
 cp /usr/share/pixmaps/debian-logo.png fake.txt
@@ -1286,6 +1393,29 @@ Change: 2026-10-06 07:55:20.213406175 +0000
 | [[%a]] صلاحيات | [[%OLp]] صلاحيات بالـ octal |
 | [[%U]] مالك | [[%Su]] اسم صاحب الملف |
 | [[%s]] حجم | [[%z]] حجم الملف بالبايت |
+
+## flags تانية
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/r$ stat -c "%n %s bytes" nums.txt
+nums.txt 24 bytes
+ali@lab:~/r$ stat --printf "%n\t%s\n" nums.txt app.conf
+nums.txt	24
+app.conf	35
+ali@lab:~/r$ stat -c "%n" nums.txt app.conf | head -1; stat --printf "%n" nums.txt; echo " <- مفيش سطر جديد"
+nums.txt
+nums.txt <- مفيش سطر جديد
+ali@lab:~/r$ stat -t nums.txt | cut -d" " -f1-3
+nums.txt 24 8
+ali@lab:~/r$ stat -f -c "type=%T free_blocks=%f" . | cut -c1-30
+type=overlayfs free_blocks=260
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[--printf]] | زي [[-c]] بس بيفهم [[\t]] و [[\n]]، و **مبيزوّدش** سطر جديد لوحده. [[-c]] بيزوّد سطر بعد كل ملف |
+| [[-t]] | terse: كل المعلومات في سطر واحد بمسافات، والترتيب ثابت (الاسم، الحجم، البلوكات، …): للسكربتات القديمة. الأوضح [[-c]] بالحقول اللي عايزها |
+| [[-f]] | file system: معلومات الـ filesystem اللي الملف عليه مش الملف: [[%T]] نوعه (هنا [[overlayfs]] بتاع Docker) و [[%f]] البلوكات الفاضية |
 
 ## الخلاصة
 
@@ -1604,6 +1734,13 @@ grep -i "error" app.log
 grep -v "DEBUG" app.log
 grep -c "ERROR" app.log`,
           try: "في مشروع حقيقي دوّر على كل [[console.log]] وأرقام سطورها من غير node_modules.",
+          ref: [
+            { t: R`grep(1)`, url: "https://man7.org/linux/man-pages/man1/grep.1.html" },
+            { t: R`GNU grep manual`, url: "https://www.gnu.org/software/grep/manual/grep.html" },
+          ],
+          pre: [
+            { to: "bash/cat", why: R`بندوّر جوه ملفات بنقراها` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** [[grep -n root /etc/passwd]].`, done: R`أول نتيجة [[1:root:x:0:0:root:/root:/bin/bash]]: الرقم اللي قبل النقطتين هو رقم السطر، والكلمة اتلقت في الحقل الأول والخامس والسادس.`, sol: R`~~~bash
 grep -n root /etc/passwd
@@ -1867,6 +2004,82 @@ grep بيفهم اللي بتدوّر عليه كـ regex. ملف فيه [[v 1.5
 
 > على الماك [[grep]] نسخة BSD، والـ flags دي كلها و [[--exclude-dir]] شغالة بنفس المعنى (من الـ man page). الفرق في regex متقدمة زي [[-P]] اللي مش موجودة هناك.
 
+## flags تانية
+
+الفولدر: [[logs/app.log]] و [[logs/old/a.log]] و [[logs/x.txt]]، و [[pats.txt]] فيه كلمتين، و [[lnk]] symlink لـ [[logs]]:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/r$ grep -n -B1 -A1 "error" logs/app.log
+2-warn: disk
+3:error: db down
+4-retry
+ali@lab:~/r$ grep -C1 "error" logs/app.log
+warn: disk
+error: db down
+retry
+ali@lab:~/r$ grep -r "error" logs
+logs/old/a.log:error: old
+logs/app.log:error: db down
+ali@lab:~/r$ grep -r "error" --include="*.log" --exclude-dir=old logs
+logs/app.log:error: db down
+ali@lab:~/r$ grep -r "note" --exclude="*.log" logs
+logs/x.txt:note
+ali@lab:~/r$ grep -r -l "error" . | sort
+./logs/app.log
+./logs/old/a.log
+./pats.txt
+ali@lab:~/r$ grep -R -l "error" . | sort
+./lnk/app.log
+./lnk/old/a.log
+./logs/app.log
+./logs/old/a.log
+./pats.txt
+ali@lab:~/r$ grep -L "error" logs/*.log logs/x.txt
+logs/x.txt
+ali@lab:~/r$ grep -H "warn" logs/app.log
+logs/app.log:warn: disk
+ali@lab:~/r$ grep -h "error" logs/app.log logs/old/a.log
+error: db down
+error: old
+ali@lab:~/r$ grep -f pats.txt logs/app.log
+warn: disk
+error: db down
+ali@lab:~/r$ grep -e "-x" -e "ok" logs/app.log; echo "exit=$?"
+ok
+exit=0
+ali@lab:~/r$ echo "error errors" | grep -o -w "error"
+error
+ali@lab:~/r$ grep -m1 "o" logs/app.log
+error: db down
+ali@lab:~/r$ grep -s "x" nofile.txt; echo "exit=$?"
+exit=2
+ali@lab:~/r$ echo "id=42 port=8080" | grep -o -P "port=\K\d+"
+8080
+ali@lab:~/r$ printf "a\0error here\0b\0" | grep -z "error" | tr "\0" "\n"
+error here
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-B1]] | before: سطر قبل كل نتيجة. مع [[-n]] رقم السطر اللي فيه النتيجة بعده [[:]] واللي حواليه بعده [[-]] |
+| [[-A1]] | after: سطر بعد كل نتيجة |
+| [[-C1]] | context: سطر قبل وسطر بعد مع بعض |
+| [[-r]] | يدوّر في الفولدر وكل اللي جواه، ومع أكتر من ملف بيكتب اسم الملف قبل كل سطر |
+| [[--include="*.log"]] | مع [[-r]]: الملفات اللي اسمها كده بس |
+| [[--exclude="*.log"]] | العكس: كل الملفات ما عدا دول. و [[--exclude-dir=old]] لفولدر كامل |
+| [[-l]] | أسامي الملفات اللي فيها النتيجة بس، من غير السطور |
+| [[-R]] | زي [[-r]] بس بيمشي ورا الـ symlinks: لقى نفس الملفات تاني من [[./lnk]]. [[-r]] بيتجاهل الـ links اللي جوه الفولدر |
+| [[-L]] | العكس من [[-l]]: الملفات اللي **مفيهاش** النتيجة |
+| [[-H]] | اكتب اسم الملف حتى لو ملف واحد: مفيد في سكربت بيجمع نتايج |
+| [[-h]] | متكتبش اسم الملف حتى لو كذا ملف |
+| [[-f pats.txt]] | الأنماط من ملف، سطر لكل نمط، وأي واحد يطابق يكفي |
+| [[-e]] | النمط بعده صريح، حتى لو بيبدأ بـ [[-]] زي [[-x]]، وتقدر تكرره لكذا نمط |
+| [[-w]] | كلمة كاملة: [[error]] اتطابقت، و [[errors]] لأ |
+| [[-m1]] | max count: وقف بعد أول نتيجة |
+| [[-s]] | silent عن الأخطاء: ملف مش موجود من غير رسالة، بس الـ exit لسه [[2]] |
+| [[-P]] | Perl regex: فيه [[\d]] (رقم) و [[\K]] (انسى اللي قبله)، فـ [[-o]] طلّع الرقم بس |
+| [[-z]] | السطور مفصولة بـ [[\0]] مش [[\n]]: لناتج [[find -print0]] أو لملفات فيها سطور جديدة جوه البيانات |
+
 ## الخلاصة
 
 [[grep "كلمة" ملف]] بيطبع السطور. [[-rn]] لمشروع كامل، و [[-i]] للكابيتال والسمول، و [[-v]] للعكس، و [[-c]] للعدد.`,
@@ -1894,6 +2107,13 @@ find ~ -type d -name node_modules
 find . -type f -size +50M
 find ./logs -name "*.log" -mtime +7 -delete`,
           try: "اعرف فين كل فولدرات node_modules في جهازك، وبعدين اعرف حجمها بـ [[du -sh]] (في قسم المساحة).",
+          ref: [
+            { t: R`find(1)`, url: "https://man7.org/linux/man-pages/man1/find.1.html" },
+            { t: R`plocate(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/plocate.1.html" },
+          ],
+          pre: [
+            { to: "bash/* و ? و [ ]", why: R`find -name بياخد نفس الـ patterns` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** في مشروع Node: [[find . -name "*.js" -not -path "*/node_modules/*"]].`, done: R`كل الملفات اللي طلعت بتبدأ بـ [[./]] ومفيش ولا واحد فيها [[node_modules]]، وملفات [[.js]] اللي في فولدرات فرعية ظاهرة كمان.`, sol: R`~~~bash
 find . -name "*.js" -not -path "*/node_modules/*"
@@ -2104,6 +2324,108 @@ find بيقرا الشروط من الشمال لليمين، وكل ملف بي
 
 > على الماك [[find]] نسخة BSD، والشروط دي كلها شغالة، بس لازم تكتب مكان البداية دايمًا ([[find .]] مش [[find]] لوحدها). و [[mdfind]] بيدوّر بالاسم في فهرس Spotlight فأسرع (من الـ man page).
 
+## flags تانية
+
+الشجرة: [[tree/Readme.MD]] و [[tree/empty.txt]] و [[tree/sub/notes.md]] و [[tree/sub/e.log]] (من ٣ أيام)، و [[tree/.cache]]، و [[tree/link]] symlink لـ [[sub]]:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/r$ find tree -iname "readme*"
+tree/Readme.MD
+ali@lab:~/r$ find tree -name "*.md" -print
+tree/sub/notes.md
+ali@lab:~/r$ find tree -mindepth 2 -type f | sort
+tree/sub/e.log
+tree/sub/notes.md
+ali@lab:~/r$ find tree -empty -type f
+tree/Readme.MD
+tree/sub/e.log
+tree/sub/notes.md
+tree/empty.txt
+ali@lab:~/r$ find tree -mtime +1 -type f
+tree/sub/e.log
+ali@lab:~/r$ find tree -atime -1 -name "*.md" | sort
+tree/sub/notes.md
+ali@lab:~/r$ find tree -mmin -60 -type f | sort
+tree/Readme.MD
+tree/empty.txt
+tree/sub/notes.md
+ali@lab:~/r$ touch -d "1 hour ago" ref; find tree -newer ref -type f | sort
+tree/Readme.MD
+tree/empty.txt
+tree/sub/notes.md
+ali@lab:~/r$ find tree -user ali -name "e.log"
+tree/sub/e.log
+ali@lab:~/r$ find tree -name ".cache" -prune -o -type d -print | sort
+tree
+tree/sub
+ali@lab:~/r$ find tree -name "*.md" -exec wc -c {} \;
+0 tree/sub/notes.md
+ali@lab:~/r$ find tree -name "notes.md" -execdir pwd \;
+/home/ali/r/tree/sub
+ali@lab:~/r$ echo y | find tree -name "e.log" -ok rm {} \; ; echo; ls tree/sub
+< rm ... tree/sub/e.log > ?
+notes.md
+ali@lab:~/r$ find tree -type d | sort; echo ---; find -L tree -type d | sort
+tree
+tree/.cache
+tree/sub
+---
+tree
+tree/.cache
+tree/link
+tree/sub
+ali@lab:~/r$ find / -mount -maxdepth 1 -name "home"
+/home
+ali@lab:~/r$ find tree -name "*.md" -printf "%s %p\n" | sort
+0 tree/sub/notes.md
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-iname]] | زي [[-name]] من غير فرق كابيتال وسمول: [[Readme.MD]] اتلقى، و [[-name "*.md"]] مشافوش |
+| [[-print]] | اطبع المسار. هو الافتراضي، بس لازم تكتبه بعد [[-prune -o]] |
+| [[-mindepth 2]] | متطبعش اللي فوق المستوى ده: ملفات [[sub]] بس |
+| [[-empty]] | ملف حجمه صفر أو فولدر فاضي |
+| [[-mtime +1]] | اتعدّل من أكتر من يوم كامل (هنا [[e.log]] بتاع ٣ أيام) |
+| [[-atime -1]] | اتقرا (access) في آخر يوم |
+| [[-mmin -60]] | اتعدّل في آخر ٦٠ دقيقة |
+| [[-newer ref]] | أحدث من ملف تاني: [[ref]] وقته من ساعة |
+| [[-user ali]] | صاحبه اليوزر ده |
+| [[-prune]] | متدخلش الفولدر ده: [[-name ".cache" -prune -o ... -print]] = «لو اسمه .cache وقف، وإلا اطبع» |
+| [[-exec wc -c {} \;]] | شغّل الأمر على كل نتيجة، و [[{}]] مكان المسار |
+| [[-execdir]] | زي [[-exec]] بس الأمر بيشتغل **جوه فولدر** الملف ([[pwd]] طبع [[tree/sub]]): أأمن مع أسامي غريبة |
+| [[-ok]] | زي [[-exec]] بس بيسأل [[< rm ... > ?]] قبل كل واحد. ردّينا [[y]] فاتمسح |
+| [[-L]] | امشِ ورا الـ symlinks: [[tree/link]] ظهر كفولدر |
+| [[-mount]] | متعدّيش لـ filesystem تاني (زي [[-xdev]]): لو بتدوّر في [[/]] متدخلش [[/proc]] ولا ديسك متركّب |
+| [[-printf "%s %p\n"]] | اطبع بصيغتك: [[%s]] الحجم و [[%p]] المسار |
+
+## [[locate]]: بحث بالاسم في ثانية
+
+[[locate]] مبيلفّش على الديسك زي [[find]]: بيدوّر في قاعدة بيانات بأسامي الملفات بيعملها [[updatedb]] (على أوبونتو بتتحدّث مرة كل يوم بـ timer). في أوبونتو بييجي من باكدج [[plocate]]:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04 فيه sshd و plocate و locale en_US.UTF-8، كيوزر ali)
+ali@lab:~/x$ locate invoice
+/srv/shop/docs/invoice-2026.pdf
+ali@lab:~/x$ touch ~/x/invoice-new.pdf; locate invoice-new; echo "exit=$?"
+exit=1
+ali@lab:~/x$ locate -i INVOICE | head -2; locate -c pdf
+/srv/shop/docs/invoice-2026.pdf
+1
+ali@lab:~/x$ locate -b "\notes.txt"
+/srv/shop/docs/notes.txt
+ali@lab:~/x$ locate -e /srv/shop/docs/notes.txt; echo "exit=$?"
+/srv/shop/docs/notes.txt
+exit=0
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[locate invoice]] | كل مسار فيه الكلمة دي، فورًا حتى على ديسك فيه ملايين ملفات |
+| [[locate invoice-new]] | ملف اتعمل **بعد** آخر [[updatedb]] مش هيظهر (exit 1). اعمل [[sudo updatedb]] الأول، أو استخدم [[find]] للملفات الجديدة |
+| [[locate -i INVOICE]] | من غير فرق بين كابيتال وسمول. و [[-c]] العدد بس |
+| [[locate -b "\notes.txt"]] | [[-b]] يدوّر في اسم الملف بس مش المسار كله، و [[\]] قبل الاسم = الاسم بالظبط |
+| [[locate -e]] | يطبع اللي لسه موجود فعلًا على الديسك (القاعدة ممكن تبقى فيها ملفات اتمسحت) |
+
 ## الخلاصة
 
 [[find مكان شروط فعل]]. النمط بين علامات تنصيص، وجرّب من غير [[-delete]] الأول.`,
@@ -2129,6 +2451,11 @@ find بيقرا الشروط من الشمال لليمين، وكل ملف بي
 which -a python3
 type ll`,
           try: "اعرف مسار node و npm و git عندك.",
+          ref: [
+            { t: R`which(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/which.debianutils.1.html" },
+            { t: R`Bash manual: Bash Builtins (type)`, url: "https://www.gnu.org/software/bash/manual/bash.html#Bash-Builtins" },
+            { t: R`whereis(1)`, url: "https://man7.org/linux/man-pages/man1/whereis.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[which bash]] وبعدين [[which -a bash]].`, done: R`الأول طبع مسار واحد (على أوبونتو [[/usr/bin/bash]])، والتاني ممكن يطبع مسارين ([[/usr/bin/bash]] و [[/bin/bash]]) لأن [[/bin]] اختصار لـ [[/usr/bin]] والاتنين في الـ PATH.`, sol: R`~~~bash
 which bash
@@ -2252,6 +2579,17 @@ ls is aliased to $__btls --color=auto'
 
 > على الماك [[which]] و [[type]] موجودين في zsh. وفي zsh [[which]] نفسه builtin بيعرف الـ aliases كمان (من الـ docs بتاعة zsh)، والمسارات غالبًا [[/opt/homebrew/bin]] على أجهزة Apple Silicon.
 
+## [[whereis]]
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/r$ whereis ls
+ls: /usr/bin/ls
+ali@lab:~/r$ whereis -b bash
+bash: /usr/bin/bash
+~~~
+
+[[whereis]] بيدوّر على البرنامج ومعاه الـ man page والسورس في أماكن النظام الثابتة (مش في [[PATH]] بتاعك زي [[which]]). هنا طلّع البرنامج بس لأن الـ container مفيهوش man pages. و [[-b]] (binary) البرنامج بس حتى لو فيه man page. وفي سطر واحد بيقولك «البرنامج ده متسطب بالـ man بتاعه ولا لأ».
+
 ## الخلاصة
 
 [[which]] = أنهي ملف. [[type]] = ده ملف ولا alias ولا builtin. ولو النسخة غلط، [[which -a]] يوريك الترتيب.`,
@@ -2277,6 +2615,13 @@ zcat /var/log/nginx/access.log.2.gz | tail
 zgrep " 500 " /var/log/nginx/access.log.*.gz
 zless /var/log/nginx/error.log.2.gz`,
           try: "على السيرفر دوّر على كل الـ 500 في لوجات Nginx بتاعة الأسبوع اللي فات.",
+          ref: [
+            { t: R`zgrep(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/zgrep.1.html" },
+            { t: R`gzip(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/gzip.1.html" },
+          ],
+          pre: [
+            { to: "bash/grep", why: R`zgrep هو grep على ملفات مضغوطة` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[echo hello > p.log]] و [[gzip -k p.log]]، وبعدين [[zcat p.log.gz]] و [[file p.log.gz]].`, done: R`[[ls p.log*]] فيه الاتنين ([[-k]] خلّت الأصل)، و [[zcat]] طبع [[hello]]، و [[file]] قال [[gzip compressed data]].`, sol: R`~~~bash
 echo hello > p.log

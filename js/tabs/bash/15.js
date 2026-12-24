@@ -1210,6 +1210,27 @@ listener exit=0
 
 > على الماك nc موجود وهو نفس عيلة OpenBSD، فـ [[-zv]] و [[-w]] و [[-l 9000]] زي ما هم (من الـ man page). على توزيعات فيها netcat القديم (traditional) الـ listen بيبقى [[nc -l -p 9000]].
 
+## [[/dev/tcp/host/port]]: اتصال من bash نفسه من غير nc
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04 فيه sshd و plocate و locale en_US.UTF-8، كيوزر ali)
+ali@lab:~/x$ python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 & sleep 1
+ali@lab:~/x$ exec 3<>/dev/tcp/127.0.0.1/8080; printf "HEAD / HTTP/1.0\r\n\r\n" >&3; head -1 <&3 | tr -d "\r"; exec 3>&-
+HTTP/1.0 200 OK
+ali@lab:~/x$ (echo > /dev/tcp/127.0.0.1/8080) 2>/dev/null && echo "8080 open"; (echo > /dev/tcp/127.0.0.1/8081) 2>/dev/null || echo "8081 closed"
+8080 open
+8081 closed
+ali@lab:~/x$ ls /dev/tcp; echo "exit=$?"
+ls: cannot access '/dev/tcp': No such file or directory
+exit=2
+ali@lab:~/x$ kill %1
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[exec 3<>/dev/tcp/127.0.0.1/8080]] | bash بيفتح اتصال TCP ويديله fd رقم 3: تكتب فيه بـ [[>&3]] وتقرا بـ [[<&3]]. بعتنا طلب HTTP بإيدنا ورجع [[HTTP/1.0 200 OK]]. و [[exec 3>&-]] يقفله |
+| [[(echo > /dev/tcp/HOST/PORT) 2>/dev/null]] | أسرع «البورت ده مفتوح؟» على سيرفر مفيهوش [[nc]] ولا [[curl]]: نجح = مفتوح |
+| [[ls /dev/tcp]] | مش موجود فعلًا كملف: bash بيفهم الاسم ده في التوجيه بس. يعني مش هيشتغل في [[sh]] (dash) ولا مع برنامج تاني بتديله المسار |
+
 ## الخلاصة
 
 [[nc -zv -w 3 عنوان بورت]]: succeeded تمام، refused بص على التطبيق، timed out بص على الفايروول.`,

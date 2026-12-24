@@ -26,16 +26,16 @@ der Handyvertrag           → im Handyladen
         { lvl: 'صغير', t: R`جمل الفصل`, what: R`اكتب ١٠ جمل ستحتاج إليها في الدورة كل يوم (تسأل، وتطلب الإعادة، وتعتذر، وتقول إنك لم تفهم…)، وعلّقها بجانب مكتبك، وقل كل جملة بصوت عالٍ ٣ مرات.`,
           done: R`١٠ جمل مختلفة، فيها سؤال عن معنى كلمة، وسؤال عن الكتابة، وطلب إعادة، واعتذار عن التأخير مع سبب بـ [[denn]]`,
           sol: R`~~~de
-Wie heißt das auf Deutsch?
-Was bedeutet dieses Wort?
-Wie schreibt man das?
-Können Sie das bitte wiederholen?
-Können Sie bitte langsamer sprechen?
-Ich habe eine Frage.
-Ich verstehe die Aufgabe nicht.
-Auf welcher Seite sind wir?
-Entschuldigung, ich bin zu spät, denn mein Bus ist nicht gekommen.
-Bis morgen! Wir sehen uns!
+Wie heißt das auf Deutsch? || ما اسم هذا بالألمانية؟
+Was bedeutet dieses Wort? || ما معنى هذه الكلمة؟
+Wie schreibt man das? || كيف يُكتب هذا؟
+Können Sie das bitte wiederholen? || هل يمكنك أن تعيد هذا من فضلك؟
+Können Sie bitte langsamer sprechen? || هل يمكنك أن تتكلم أبطأ من فضلك؟
+Ich habe eine Frage. || عندي سؤال.
+Ich verstehe die Aufgabe nicht. || لا أفهم المهمة.
+Auf welcher Seite sind wir? || في أي صفحة نحن؟
+Entschuldigung, ich bin zu spät, denn mein Bus ist nicht gekommen. || عفوًا، تأخرت لأن حافلتي لم تأتِ.
+Bis morgen! Wir sehen uns! || أراكم غدًا! نلتقي! (حرفيًا: نرى بعضنا)
 ~~~
 
 هذا نموذج للإجابة.
@@ -64,10 +64,16 @@ Karim: Vielen Dank! Auf Wiedersehen! || شكرًا جزيلًا! إلى اللق
           done: R`الخانات الخمس الأساسية مملوءة (اسم المستلم، و IBAN، والمبلغ، والغرض، والتوقيع)، و ٤ جمل شرح بالألمانية`,
           sol: R`~~~text Überweisung
 Empfänger:          Klaus Wagner
+  المستلم: كلاوس ڤاغنر
 IBAN:               DE00 1234 5678 9012 3456 78
+  رقم الحساب الدولي
 Betrag:             650,00 €
+  المبلغ: ٦٥٠ يورو
 Verwendungszweck:   Miete März, Wohnung 2. OG links
+  الغرض: إيجار مارس،
+  الشقة اليسرى في الطابق الثاني
 Datum, Unterschrift: 01.03., Karim Hassan
+  التاريخ والتوقيع: ١ مارس، كريم حسن
 ~~~
 
 ~~~de
@@ -380,21 +386,21 @@ f: Wer ist Ihr Vermieter?
             { lvl: 'سريع', t: R`**Ergänzen Sie: wer, wen, wem oder was?** (أكمل) (١) ___ ist das? (تسأل عن شخص) (٢) ___ brauche ich für die Anmeldung? (تسأل عن الأوراق) (٣) ___ soll ich fragen? (تسأل عن شخص) (٤) ___ gehört der Pass? (تسأل عن شخص) (٥) ___ hilft mir? (تسأل عن شخص)`,
               done: R`الخمس صحيحة، وتعرف السبب`,
               sol: R`~~~de
-Wer ist das?
-Was brauche ich für die Anmeldung?
-Wen soll ich fragen?
-Wem gehört der Pass?
-Wer hilft mir?
+Wer ist das? || (١) مَن هذا؟
+Was brauche ich für die Anmeldung? || (٢) ماذا أحتاج للتسجيل؟
+Wen soll ich fragen? || (٣) مَن أسأل؟
+Wem gehört der Pass? || (٤) لمن جواز السفر؟
+Wer hilft mir? || (٥) مَن يساعدني؟
 ~~~
 
 **لماذا:** (١) و (٥) مَن يفعل (فاعل) ← [[wer]]. (٢) شيء ← [[was]]. (٣) [[fragen]] تأخذ Akkusativ ← [[wen]]. (٤) [[gehören]] تأخذ Dativ ← [[wem]].` },
             { lvl: 'تطبيق', t: R`**Lesen Sie den Wegweiser und antworten Sie.** (اقرأ اللافتة وأجب) في لافتة الدرس (Bürgeramt Mitte): (١) Wo ist die Information? (٢) Wohin gehen Sie für einen neuen Pass? (٣) Wo bezahlt man? (٤) Wo zieht man eine Nummer?`,
               done: R`الأربع صحيحة بجمل كاملة، و Dativ/Akkusativ صحيح مع الأماكن`,
               sol: R`~~~de
-Die Information ist im Erdgeschoss rechts.
-Für einen neuen Pass gehe ich in den ersten Stock, Zimmer hundertelf bis hundertzwanzig.
-Man bezahlt an der Kasse im zweiten Stock.
-Man zieht im Erdgeschoss eine Nummer, im Wartebereich.
+Die Information ist im Erdgeschoss rechts. || (١) الاستعلامات في الطابق الأرضي على اليمين.
+Für einen neuen Pass gehe ich in den ersten Stock, Zimmer hundertelf bis hundertzwanzig. || (٢) للحصول على جواز سفر جديد أصعد إلى الطابق الأول، الغرف من ١١١ إلى ١٢٠.
+Man bezahlt an der Kasse im zweiten Stock. || (٣) يدفع المرء عند الخزينة في الطابق الثاني.
+Man zieht im Erdgeschoss eine Nummer, im Wartebereich. || (٤) يسحب المرء رقمًا في الطابق الأرضي، في منطقة الانتظار.
 ~~~
 
 **لماذا:** [[im Erdgeschoss]] و [[im zweiten Stock]] مكان (Dativ). و [[in den ersten Stock]] حركة (Akkusativ). و [[an der Kasse]] مكان. وهذه هي مهارة Lesen Teil 3 نفسها: لافتة ومعلومة واحدة.` },
@@ -402,10 +408,15 @@ Man zieht im Erdgeschoss eine Nummer, im Wartebereich.
               done: R`الخانات الخمس صحيحة، والمعلومة وحدها`,
               sol: R`~~~text Anmeldung
 Familienname:              Fawzi
+  اسم العائلة: فوزي
 Geburtsort:                Kairo
+  مكان الميلاد: القاهرة
 Staatsangehörigkeit:       ägyptisch
+  الجنسية: مصرية
 Tag des Einzugs:           01.05.
+  يوم الانتقال إلى السكن: ١ مايو
 Name des Wohnungsgebers:   Peter Klein
+  اسم المؤجّر: بيتر كلاين
 ~~~
 
 **لماذا:** [[Staatsangehörigkeit]] تُكتب صفةً ([[ägyptisch]]) أو اسمَ البلد. و [[Tag des Einzugs]] = يوم الانتقال إلى السكن، لا يوم الميلاد. و [[Wohnungsgeber]] = المؤجّر. وهذه بالضبط طريقة Schreiben Teil 1.` },
@@ -667,31 +678,31 @@ f: Die Bank ist heute geschlossen.
             { lvl: 'سريع', t: R`**Ergänzen Sie: welcher, welche, welches oder welchen?** (أكمل، ومن ١ إلى ٤ في Nominativ) (١) ___ Konto? (٢) ___ Karte? (٣) ___ Schalter? (٤) ___ Unterlagen? (٥) ___ Termin nehme ich? (مذكر، مفعول به)`,
               done: R`الخمس صحيحة`,
               sol: R`~~~de
-Welches Konto?
-Welche Karte?
-Welcher Schalter?
-Welche Unterlagen?
-Welchen Termin nehme ich?
+Welches Konto? || (١) أيّ حساب؟
+Welche Karte? || (٢) أيّ بطاقة؟
+Welcher Schalter? || (٣) أيّ شبّاك؟
+Welche Unterlagen? || (٤) أيّ أوراق؟
+Welchen Termin nehme ich? || (٥) أيّ موعد آخذ؟
 ~~~
 
 **لماذا:** [[welch-]] تأخذ نهاية الأداة: [[das]] ← [[welches]]، و [[die]] ← [[welche]]، و [[der]] ← [[welcher]]، والجمع ← [[welche]]. والمذكر المفعول به ← [[welchen]] (مثل [[den]]).` },
             { lvl: 'تطبيق', t: R`**Sagen Sie es höflich.** (حوّل إلى طلب مهذّب بـ [[Ich würde gern …]]) (١) Ich will Geld abheben. (٢) Ich will mit Herrn Busch sprechen. (٣) Ich will die Miete überweisen. (٤) Ich will ein Konto.`,
               done: R`الأربع مع [[würde gern]] والمصدر في الآخر، و (٤) مع فعل`,
               sol: R`~~~de
-Ich würde gern Geld abheben.
-Ich würde gern mit Herrn Busch sprechen.
-Ich würde gern die Miete überweisen.
-Ich würde gern ein Konto eröffnen.
+Ich würde gern Geld abheben. || (١) أودّ أن أسحب مالًا.
+Ich würde gern mit Herrn Busch sprechen. || (٢) أودّ أن أتحدث مع السيد بوش.
+Ich würde gern die Miete überweisen. || (٣) أودّ أن أحوّل الإيجار.
+Ich würde gern ein Konto eröffnen. || (٤) أودّ أن أفتح حسابًا.
 ~~~
 
 **لماذا:** [[würde gern]] في المكان الثاني والمصدر في الآخر. و (٤) تحتاج إلى فعل ([[eröffnen]])، لأن [[würde gern]] لا تُستعمل وحدها بلا فعل كما تُستعمل [[möchte]].` },
             { lvl: 'تطبيق', t: R`**Lesen Sie den Kontoauszug und antworten Sie.** (اقرأ كشف الحساب وأجب) في كشف الدرس: (١) Wie viel kostet die Miete? (٢) Wie viel Geld kommt von der Firma Becker? (٣) Wie viel hat Karim am Automaten abgehoben? (٤) Wie hoch ist der Kontostand?`,
               done: R`الأرقام الأربعة صحيحة ومكتوبة بالكلمات`,
               sol: R`~~~de
-Die Miete kostet sechshundertfünfzig Euro.
-Von der Firma Becker kommen tausendachthundertfünfzig Euro.
-Karim hat hundert Euro abgehoben.
-Der Kontostand ist tausendvierhundertzwanzig Euro.
+Die Miete kostet sechshundertfünfzig Euro. || (١) الإيجار ٦٥٠ يورو.
+Von der Firma Becker kommen tausendachthundertfünfzig Euro. || (٢) يأتي من شركة بيكر ١٨٥٠ يورو.
+Karim hat hundert Euro abgehoben. || (٣) سحب كريم ١٠٠ يورو.
+Der Kontostand ist tausendvierhundertzwanzig Euro. || (٤) رصيد الحساب ١٤٢٠ يورو.
 ~~~
 
 **لماذا:** [[1.850,00]] = [[tausendachthundertfünfzig]] (الآلاف بنقطة). و [[hat … abgehoben]] Perfekt من [[abheben]] (تأتي [[ge]] في الوسط مثل [[eingekauft]]). و [[-]] خارج و [[+]] داخل.` },
@@ -929,32 +940,32 @@ f: Ich hole das Paket morgen ab.
             { lvl: 'سريع', t: R`**Ergänzen Sie: dieser, diese, dieses oder diesen.** (أكمل) (١) ___ Brief ist für dich. (٢) Ich nehme ___ Karte. (٣) ___ Paket ist schwer. (٤) Ich möchte ___ Brief schicken. (٥) ___ Briefmarken sind schön.`,
               done: R`الخمس صحيحة، و [[diesen]] مع المذكر المفعول به فقط`,
               sol: R`~~~de
-Dieser Brief ist für dich.
-Ich nehme diese Karte.
-Dieses Paket ist schwer.
-Ich möchte diesen Brief schicken.
-Diese Briefmarken sind schön.
+Dieser Brief ist für dich. || (١) هذه الرسالة لك.
+Ich nehme diese Karte. || (٢) سآخذ هذه البطاقة.
+Dieses Paket ist schwer. || (٣) هذا الطرد ثقيل.
+Ich möchte diesen Brief schicken. || (٤) أريد أن أرسل هذه الرسالة.
+Diese Briefmarken sind schön. || (٥) هذه الطوابع جميلة.
 ~~~
 
 **لماذا:** النهاية مثل [[der]]/[[die]]/[[das]]: [[dieser]] (مذكر فاعل)، و [[diesen]] (مذكر مفعول به)، و [[diese]] (مؤنث وجمع)، و [[dieses]] (محايد).` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: etwas, nichts oder alles?** (أكمل) (١) Möchten Sie ___ trinken? (تعرض عليه شرابًا) (٢) Danke, ich brauche ___. (٣) Ist das ___? Ja, danke. (٤) Ich verstehe ___. Bitte langsam! (٥) Hast du ___ für mich? Ja, ein Paket!`,
               done: R`الخمس صحيحة حسب المعنى`,
               sol: R`~~~de
-Möchten Sie etwas trinken?
-Danke, ich brauche nichts.
-Ist das alles? Ja, danke.
-Ich verstehe nichts. Bitte langsam!
-Hast du etwas für mich? Ja, ein Paket!
+Möchten Sie etwas trinken? || (١) هل تودّ أن تشرب شيئًا؟
+Danke, ich brauche nichts. || (٢) شكرًا، لا أحتاج إلى شيء.
+Ist das alles? Ja, danke. || (٣) هل هذا كل شيء؟ نعم، شكرًا.
+Ich verstehe nichts. Bitte langsam! || (٤) لا أفهم شيئًا. ببطء من فضلك!
+Hast du etwas für mich? Ja, ein Paket! || (٥) هل لديك شيء لي؟ نعم، طرد!
 ~~~
 
 **لماذا:** عرض أو سؤال عن شيء ← [[etwas]]. رفض أو لا شيء ← [[nichts]]. الطلب كله ← [[alles]]. و [[Ich verstehe nichts]] = لا أفهم شيئًا (أقوى من [[Ich verstehe das nicht]]).` },
             { lvl: 'تطبيق', t: R`**Lesen Sie die Karte und antworten Sie.** (اقرأ الورقة وأجب) في ورقة البريد التي في الدرس: (١) Wann war die Post da? (٢) Wo ist das Paket? (٣) Ab wann kann man es abholen? (٤) Was muss man mitbringen?`,
               done: R`الأربع صحيحة بجمل كاملة`,
               sol: R`~~~de
-Die Post war um elf Uhr zwanzig da.
-Das Paket ist in der Postfiliale in der Bergstraße fünf.
-Man kann es ab morgen um vierzehn Uhr abholen.
-Man muss die Karte und den Ausweis mitbringen.
+Die Post war um elf Uhr zwanzig da. || (١) جاء ساعي البريد في الساعة ١١:٢٠.
+Das Paket ist in der Postfiliale in der Bergstraße fünf. || (٢) الطرد في فرع البريد في شارع برغ ٥.
+Man kann es ab morgen um vierzehn Uhr abholen. || (٣) يمكن استلامه ابتداءً من الغد في الساعة الثانية ظهرًا.
+Man muss die Karte und den Ausweis mitbringen. || (٤) يجب إحضار الورقة وبطاقة الهوية.
 ~~~
 
 **لماذا:** [[in der Postfiliale]] مكان (Dativ). و [[ab morgen]] = ابتداءً من الغد. و [[man muss … mitbringen]]: [[müssen]] + [[mitbringen]] كلمة واحدة في الآخر. و [[den Ausweis]] مذكر مفعول به.` },
@@ -1186,32 +1197,32 @@ f: Mein Handy ist weg.
             { lvl: 'سريع', t: R`**Ergänzen Sie: mir, dir, ihm, ihr oder Ihnen.** (أكمل) (١) Das Handy gehört ___. (أنا) (٢) Gehört die Tasche ___? (أنت، لصديق) (٣) Der Schlüssel gehört ___. (هو) (٤) Gehört das ___, Frau Klein? (٥) Das Buch gehört ___. (هي)`,
               done: R`الخمس صحيحة`,
               sol: R`~~~de
-Das Handy gehört mir.
-Gehört die Tasche dir?
-Der Schlüssel gehört ihm.
-Gehört das Ihnen, Frau Klein?
-Das Buch gehört ihr.
+Das Handy gehört mir. || (١) الهاتف المحمول لي.
+Gehört die Tasche dir? || (٢) هل الحقيبة لك؟
+Der Schlüssel gehört ihm. || (٣) المفتاح له.
+Gehört das Ihnen, Frau Klein? || (٤) هل هذا لكِ يا سيدة كلاين؟
+Das Buch gehört ihr. || (٥) الكتاب لها.
 ~~~
 
 **لماذا:** بعد [[gehören]] يأتي Dativ: [[mir]]، [[dir]]، [[ihm]]، [[ihr]]، [[Ihnen]]. و [[ihr]] هنا = لها (Dativ من [[sie]])، لا «ـها» للملكية ([[ihr Buch]]).` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie im Perfekt.** (أكمل بالـ Perfekt) (١) Ich ___ meinen Pass ___. (verlieren) (٢) ___ Sie eine Tasche ___? (finden) (٣) Man ___ mir mein Fahrrad ___. (stehlen) (٤) Wo ___ du das Handy ___? (verlieren)`,
               done: R`الأربع صحيحة مع [[haben]] والـ Partizip`,
               sol: R`~~~de
-Ich habe meinen Pass verloren.
-Haben Sie eine Tasche gefunden?
-Man hat mir mein Fahrrad gestohlen.
-Wo hast du das Handy verloren?
+Ich habe meinen Pass verloren. || (١) أضعت جواز سفري.
+Haben Sie eine Tasche gefunden? || (٢) هل وجدت حقيبة؟
+Man hat mir mein Fahrrad gestohlen. || (٣) سُرقت دراجتي.
+Wo hast du das Handy verloren? || (٤) أين أضعت الهاتف المحمول؟
 ~~~
 
 **لماذا:** الثلاثة مع [[haben]]. و [[verloren]] بلا [[ge]] (بسبب [[ver-]]). و [[gefunden]] و [[gestohlen]] شاذان. و [[Man hat mir … gestohlen]] = سُرق مني (حرفيًا «سرق أحدٌ مني»).` },
             { lvl: 'تطبيق', t: R`**Beschreiben Sie Ihr Portemonnaie.** (صِف ما أضعت) اكتب ٥ جمل تبلّغ فيها أنك أضعت محفظتك: أين، ومتى، وكيف تبدو (لون وحجم)، وماذا فيها، ورقم هاتفك.`,
               done: R`٥ جمل، و Perfekt مرة على الأقل، ولون وحجم، و [[In … ist/sind …]]`,
               sol: R`~~~de
-Ich habe gestern Abend mein Portemonnaie verloren.
-Ich glaube, es war in der Straßenbahn Linie drei.
-Es ist braun und klein.
-In dem Portemonnaie sind meine Bankkarte und zwanzig Euro.
-Meine Telefonnummer ist null eins sieben sechs, eins zwei drei vier fünf sechs sieben.
+Ich habe gestern Abend mein Portemonnaie verloren. || أضعت محفظتي مساء أمس.
+Ich glaube, es war in der Straßenbahn Linie drei. || أظن أن ذلك كان في الترام، الخط رقم ثلاثة.
+Es ist braun und klein. || هي بنّية وصغيرة.
+In dem Portemonnaie sind meine Bankkarte und zwanzig Euro. || في المحفظة بطاقتي البنكية وعشرون يورو.
+Meine Telefonnummer ist null eins sieben sechs, eins zwei drei vier fünf sechs sieben. || رقم هاتفي صفر واحد سبعة ستة، واحد اثنان ثلاثة أربعة خمسة ستة سبعة.
 ~~~
 
 هذا نموذج للإجابة.
@@ -1543,34 +1554,34 @@ f: Wir sehen uns morgen.
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: und, aber, oder, denn oder dann.** (أكمل، وكل كلمة مرة واحدة) (١) Ich bin müde, ___ ich habe schlecht geschlafen. (٢) Zuerst esse ich, ___ lerne ich. (٣) Trinkst du Tee ___ Kaffee? (٤) Ich möchte kommen, ___ ich habe keine Zeit. (٥) Ich lerne Deutsch ___ meine Frau lernt Englisch.`,
               done: R`الخمس صحيحة، وترتيب الكلام بعد [[dann]] صحيح`,
               sol: R`~~~de
-Ich bin müde, denn ich habe schlecht geschlafen.
-Zuerst esse ich, dann lerne ich.
-Trinkst du Tee oder Kaffee?
-Ich möchte kommen, aber ich habe keine Zeit.
-Ich lerne Deutsch und meine Frau lernt Englisch.
+Ich bin müde, denn ich habe schlecht geschlafen. || (١) أنا متعب، لأنني نمت نومًا سيئًا.
+Zuerst esse ich, dann lerne ich. || (٢) آكل أولًا، ثم أدرس.
+Trinkst du Tee oder Kaffee? || (٣) هل تشرب الشاي أم القهوة؟
+Ich möchte kommen, aber ich habe keine Zeit. || (٤) أريد أن آتي، لكن ليس عندي وقت.
+Ich lerne Deutsch und meine Frau lernt Englisch. || (٥) أنا أتعلم الألمانية وزوجتي تتعلم الإنجليزية.
 ~~~
 
 **لماذا:** (١) سبب ← [[denn]]. (٢) ترتيب ← [[dann]] والفعل بعدها مباشرة ([[dann lerne ich]]). (٣) اختيار ← [[oder]]. (٤) عكس ← [[aber]]. (٥) إضافة ← [[und]]. والأدوات الأربع غير [[dann]] يكون الترتيب بعدها عاديًا.` },
             { lvl: 'تطبيق', t: R`**Fragen Sie im Kurs.** (اكتب السؤال المناسب) (١) لا تفهم كلمة «Termin». (٢) تريد أن تعرف كلمة «موعد» بالألمانية. (٣) المعلّمة تتكلم بسرعة. (٤) لا تعرف في أيّ صفحة أنتم. (٥) لا تعرف كيف تُكتب الكلمة.`,
               done: R`الأسئلة الخمسة صحيحة ومهذّبة`,
               sol: R`~~~de
-Was bedeutet „Termin“?
-Wie sagt man „موعد“ auf Deutsch?
-Können Sie bitte langsamer sprechen?
-Auf welcher Seite sind wir?
-Wie schreibt man das?
+Was bedeutet „Termin“? || (١) ما معنى «Termin»؟
+Wie sagt man „موعد“ auf Deutsch? || (٢) كيف تُقال كلمة «موعد» بالألمانية؟
+Können Sie bitte langsamer sprechen? || (٣) هل يمكنكِ أن تتكلمي أبطأ من فضلكِ؟
+Auf welcher Seite sind wir? || (٤) في أي صفحة نحن؟
+Wie schreibt man das? || (٥) كيف يُكتب هذا؟
 ~~~
 
 **لماذا:** [[Was bedeutet …?]] لمعنى كلمة ألمانية. و [[Wie sagt man … auf Deutsch?]] لكلمة من لغتك. و [[langsamer]] = أبطأ (مقارنة من [[langsam]]). و [[Auf welcher Seite]]: [[auf]] + Dativ و [[welch-]] بنهاية [[der]].` },
             { lvl: 'تحدي', t: R`**Schreiben Sie eine Nachricht.** (اكتب رسالة) اكتب رسالة قصيرة (نحو ٣٠ كلمة) لمعلّمتك Frau Weber: لن تأتي غدًا ولماذا (بـ [[denn]])، ومتى ستعود، واطلب الواجب.`,
               done: R`تحية وختام مناسبان، و [[denn]] بترتيب صحيح، ويوم العودة، وطلب مهذّب، ونحو ٣٠ كلمة`,
               sol: R`~~~de
-Liebe Frau Weber,
-morgen kann ich leider nicht zum Kurs kommen, denn ich habe einen Termin beim Amt.
-Am Donnerstag bin ich wieder da.
-Können Sie mir bitte die Hausaufgaben schicken?
-Viele Grüße
-Omar Said
+Liebe Frau Weber, || عزيزتي السيدة ڤيبر،
+morgen kann ich leider nicht zum Kurs kommen, denn ich habe einen Termin beim Amt. || للأسف لا أستطيع أن آتي إلى الدورة غدًا، لأن عندي موعدًا في الدائرة الحكومية.
+Am Donnerstag bin ich wieder da. || سأعود يوم الخميس.
+Können Sie mir bitte die Hausaufgaben schicken? || هل يمكنكِ أن ترسلي لي الواجب من فضلكِ؟
+Viele Grüße || مع أطيب التحيات
+Omar Said || عمر سعيد
 ~~~
 
 هذا نموذج للإجابة.
@@ -1863,12 +1874,12 @@ f: Ich bin immer erreichbar.
             { lvl: 'سريع', t: R`**Bilden Sie das Wort mit Artikel.** (ابنِ الكلمة بأداتها) (١) wohnen + -ung (٢) lehren + -er (٣) die Lehrerin للرجل؟ (٤) anmelden + -ung (٥) spielen + -er + -in (٦) besuchen + -er`,
               done: R`الست صحيحة بالأداة: die مع -ung، و der مع -er، و die مع -in`,
               sol: R`~~~text
-die Wohnung
-der Lehrer
-der Lehrer
-die Anmeldung
-die Spielerin
-der Besucher
+die Wohnung     (١) الشقة
+der Lehrer      (٢) المعلّم
+der Lehrer      (٣) المعلّم (للرجل)
+die Anmeldung   (٤) التسجيل
+die Spielerin   (٥) اللاعبة
+der Besucher    (٦) الزائر
 ~~~
 
 **لماذا:** [[-ung]] دائمًا [[die]] ([[die Wohnung]]، [[die Anmeldung]]). و [[-er]] دائمًا [[der]] ([[der Lehrer]]، [[der Besucher]]). و [[-in]] تجعل الكلمة مؤنثة: [[die Spielerin]]. وفي (٣) العكس: [[die Lehrerin]] بلا [[-in]] ← [[der Lehrer]].` },
@@ -1876,33 +1887,44 @@ der Besucher
               done: R`الست صحيحة، والأداة من الكلمة الأخيرة في كل واحدة`,
               sol: R`~~~text
 die Haustür          (die Tür)
+  (١) باب البيت
 der Kindergarten     (der Garten)
+  (٢) روضة الأطفال
 die Bushaltestelle   (die Haltestelle)
+  (٣) محطة الحافلات
 die Telefonnummer    (die Nummer)
+  (٤) رقم الهاتف
 die Handtasche       (die Tasche)
+  (٥) حقيبة اليد
 der Geburtstag       (der Tag)
+  (٦) عيد الميلاد
 ~~~
 
 **لماذا:** الأداة دائمًا من الكلمة **الأخيرة**، والأولى تصفها فقط: [[Kindergarten]] «حديقة» (للأطفال)، لذلك [[der]] مثل [[der Garten]]. و [[Haustür]] «باب» (البيت)، لذلك [[die]] مثل [[die Tür]]. **الخطأ الشائع:** أن تأخذ أداة الكلمة الأولى ([[das Haus]] ← «das Haustür»).` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: un-, -los oder -bar.** (أكمل بالكلمة المناسبة) (١) Das Museum kostet nichts. Der Eintritt ist ___. (٢) Er hat keine Arbeit. Er ist ___. (٣) Den Mann kenne ich nicht. Er ist mir ___. (٤) Du kannst mich immer anrufen. Ich bin immer ___. (٥) Das geht nicht! Das ist ___!`,
               done: R`الخمس صحيحة، وكل واحدة من الجزء المناسب`,
               sol: R`~~~de
-Das Museum kostet nichts. Der Eintritt ist kostenlos.
-Er hat keine Arbeit. Er ist arbeitslos.
-Den Mann kenne ich nicht. Er ist mir unbekannt.
-Du kannst mich immer anrufen. Ich bin immer erreichbar.
-Das geht nicht! Das ist unmöglich!
+Das Museum kostet nichts. Der Eintritt ist kostenlos. || (١) المتحف لا يكلّف شيئًا. الدخول مجاني.
+Er hat keine Arbeit. Er ist arbeitslos. || (٢) ليس لديه عمل. هو عاطل عن العمل.
+Den Mann kenne ich nicht. Er ist mir unbekannt. || (٣) لا أعرف هذا الرجل. هو غير معروف لي.
+Du kannst mich immer anrufen. Ich bin immer erreichbar. || (٤) يمكنك أن تتصل بي دائمًا. يمكن الوصول إليّ في أي وقت.
+Das geht nicht! Das ist unmöglich! || (٥) هذا لا يمكن! هذا مستحيل!
 ~~~
 
 **لماذا:** «بلا تكاليف» ← [[die Kosten]] + [[-los]]. «بلا عمل» ← [[Arbeit]] + [[-los]]. «غير معروف» ← [[un-]] + [[bekannt]]. «يمكن الوصول إليه» ← [[erreichen]] + [[-bar]]. «غير ممكن» ← [[un-]] + [[möglich]].` },
             { lvl: 'تطبيق', t: R`**Teilen Sie die Wörter.** (قسّم الكلمات وافهمها) قسّم كل كلمة، واذكر معناها وأداتها: (١) Abfahrtszeit (٢) Kinderzimmer (٣) Sprachkurs (٤) Wohnungstür (٥) Fahrkartenautomat`,
               done: R`الخمس مقسّمة صحيحًا، والمعنى مفهوم، والأداة من الجزء الأخير`,
               sol: R`~~~text
-die Abfahrtszeit      = Abfahrt + Zeit          موعد المغادرة
-das Kinderzimmer      = Kinder + Zimmer         غرفة الأطفال
-der Sprachkurs        = Sprache + Kurs          دورة لغة
-die Wohnungstür       = Wohnung + Tür           باب الشقة
-der Fahrkartenautomat = Fahrkarte + Automat     آلة التذاكر
+die Abfahrtszeit      = Abfahrt + Zeit
+  موعد المغادرة
+das Kinderzimmer      = Kinder + Zimmer
+  غرفة الأطفال
+der Sprachkurs        = Sprache + Kurs
+  دورة لغة
+die Wohnungstür       = Wohnung + Tür
+  باب الشقة
+der Fahrkartenautomat = Fahrkarte + Automat
+  آلة التذاكر
 ~~~
 
 **لماذا:** في كل كلمة الجزء الأخير هو «الشيء نفسه» وأداته، وما قبله يحدد «أيّ واحد». و [[s]] في [[Abfahrtszeit]] و [[Wohnungstür]] حرف ربط فقط. و [[Sprache]] تفقد [[e]] في [[Sprachkurs]]. لا يلزمك حفظ هذه القواعد، يكفي أن تعرف كيف تقسّم.` },
@@ -2081,22 +2103,22 @@ Sehr geehrte Damen und Herren | السادة المحترمون (بداية ال
             { lvl: 'سريع', t: R`**Formell oder informell?** (اختر البداية والختام) (١) إلى البلدية. (٢) إلى صديقك Jonas. (٣) إلى معلّمتك Frau Weber. (٤) إلى شركة تتقدّم فيها لوظيفة ولا تعرف مَن سيقرأ.`,
               done: R`الأربع صحيحة`,
               sol: R`~~~de
-Sehr geehrte Damen und Herren, … Mit freundlichen Grüßen
-Lieber Jonas, … Viele Grüße
-Liebe Frau Weber, … Viele Grüße
-Sehr geehrte Damen und Herren, … Mit freundlichen Grüßen
+Sehr geehrte Damen und Herren, … Mit freundlichen Grüßen || (١) السادة المحترمون، … مع خالص التحية (رسمي)
+Lieber Jonas, … Viele Grüße || (٢) عزيزي يوناس، … مع أطيب التحيات
+Liebe Frau Weber, … Viele Grüße || (٣) عزيزتي السيدة ڤيبر، … مع أطيب التحيات
+Sehr geehrte Damen und Herren, … Mit freundlichen Grüßen || (٤) السادة المحترمون، … مع خالص التحية (رسمي)
 ~~~
 
 **لماذا:** هذه بدايات وختامات مناسبة، وليست الوحيدة: للصديق مثلًا [[Hallo Jonas]] و [[Liebe Grüße]] صحيحتان أيضًا. جهة لا تعرف فيها أحدًا بالاسم ← [[Sehr geehrte Damen und Herren]] و [[Mit freundlichen Grüßen]]. صديق ← [[Lieber]]. معلّمة تراها كل يوم ← [[Liebe Frau Weber]] مناسبة. وإذا عرفت اسم الموظف في الشركة: [[Sehr geehrte Frau …]] / [[Sehr geehrter Herr …]].` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie eine E-Mail.** (Schreiben Teil 2 مرة أخرى) [[Sie haben Ihren Ausweis verloren. Schreiben Sie eine E-Mail an das Bürgeramt.]] النقاط: ماذا حدث؟ ماذا تحتاج؟ اسأل عن موعد.`,
               done: R`نحو ٣٠ كلمة، والنقاط الثلاث، والشكل الرسمي، و Perfekt في النقطة الأولى`,
               sol: R`~~~de
-Sehr geehrte Damen und Herren,
-ich habe gestern meinen Ausweis verloren.
-Ich brauche einen neuen Ausweis.
-Wann kann ich einen Termin bekommen?
-Mit freundlichen Grüßen
-Nora Fawzi
+f: Sehr geehrte Damen und Herren, || السادة المحترمون،
+f: ich habe gestern meinen Ausweis verloren. || أضعت بطاقة هويتي أمس.
+f: Ich brauche einen neuen Ausweis. || أحتاج إلى بطاقة هوية جديدة.
+f: Wann kann ich einen Termin bekommen? || متى يمكنني أن أحصل على موعد؟
+f: Mit freundlichen Grüßen || مع خالص التحية
+f: Nora Fawzi || نورا فوزي
 ~~~
 
 هذا نموذج للإجابة.
@@ -2120,17 +2142,17 @@ f: Guten Tag, hier ist die Stadtbibliothek. Ihr Buch ist da. Sie können es ab D
             { lvl: 'تحدي', t: R`**Schreiben Sie einen Brief an einen Freund.** (مراجعة A1 كلها في رسالة) اكتب رسالة إلى صديق ألماني (من ٨ إلى ١٠ جمل) تحكي له عن أول شهر لك في ألمانيا: أين سكنت، وأنك سجّلت عنوانك، وفتحت حسابًا، والعمل أو الدورة، وأنك مرضت مرة، وماذا فعلت في عطلة نهاية الأسبوع. استخدم Perfekt و [[denn]] و [[aber]] وحرف جر مع Dativ وحرفًا مع Akkusativ.`,
               done: R`٨ جمل على الأقل، و Perfekt ٣ مرات (واحدة مع [[sein]])، و [[denn]] و [[aber]]، و Dativ ([[mit]]/[[bei]]/[[in der]]) و Akkusativ للحركة ([[in die]]/[[ins]])`,
               sol: R`~~~de
-Lieber Jonas,
-jetzt bin ich schon einen Monat in Köln!
-Ich habe eine kleine Wohnung im dritten Stock gefunden.
-In der ersten Woche habe ich mich beim Bürgeramt angemeldet.
-Dann habe ich ein Konto bei der Bank eröffnet.
-Ich mache jeden Morgen einen Deutschkurs, aber am Nachmittag arbeite ich in einem Café.
-Letzte Woche war ich krank, denn das Wetter war sehr kalt.
-Am Wochenende bin ich mit dem Zug nach Bonn gefahren und ins Museum gegangen.
-Kommst du mich bald besuchen?
-Viele Grüße
-dein Karim
+Lieber Jonas, || عزيزي يوناس،
+jetzt bin ich schon einen Monat in Köln! || مضى عليّ الآن شهر كامل في كولونيا!
+Ich habe eine kleine Wohnung im dritten Stock gefunden. || وجدت شقة صغيرة في الطابق الثالث.
+In der ersten Woche habe ich mich beim Bürgeramt angemeldet. || في الأسبوع الأول سجّلت عنواني في مكتب خدمة المواطنين.
+Dann habe ich ein Konto bei der Bank eröffnet. || ثم فتحت حسابًا في البنك.
+Ich mache jeden Morgen einen Deutschkurs, aber am Nachmittag arbeite ich in einem Café. || أحضر كل صباح دورة لغة ألمانية، لكنني أعمل بعد الظهر في مقهى.
+Letzte Woche war ich krank, denn das Wetter war sehr kalt. || في الأسبوع الماضي كنت مريضًا، لأن الطقس كان باردًا جدًا.
+Am Wochenende bin ich mit dem Zug nach Bonn gefahren und ins Museum gegangen. || في عطلة نهاية الأسبوع سافرت إلى بون بالقطار وذهبت إلى المتحف.
+Kommst du mich bald besuchen? || هل ستزورني قريبًا؟
+Viele Grüße || مع أطيب التحيات
+dein Karim || صديقك كريم
 ~~~
 
 هذا نموذج للإجابة.

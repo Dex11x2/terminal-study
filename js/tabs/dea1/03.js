@@ -450,34 +450,34 @@ Ich habe Hunger.
             { lvl: 'سريع', t: R`**Ergänzen Sie die Verben.** (أكمل بالشكل الصحيح للفعل) [[du]] ___ (essen) Fisch؟ / [[er]] ___ (trinken) Tee. / [[ich]] ___ (mögen) Kaffee. / [[sie]] (هي) ___ (essen) kein Fleisch. / [[ihr]] ___ (essen) gern Reis.`,
               done: R`الخمسة صحيحة، و [[isst]] مع [[du]] و [[sie]] (هي)، و [[esst]] مع [[ihr]]`,
               sol: R`~~~de
-Isst du Fisch?
-Er trinkt Tee.
-Ich mag Kaffee.
-Sie isst kein Fleisch.
-Ihr esst gern Reis.
+Isst du Fisch? || هل تأكل السمك؟
+Er trinkt Tee. || هو يشرب الشاي.
+Ich mag Kaffee. || أحب القهوة.
+Sie isst kein Fleisch. || هي لا تأكل اللحم.
+Ihr esst gern Reis. || أنتم تحبون أكل الأرز.
 ~~~
 
 **لماذا:** يتغيّر [[essen]] مع [[du]] و [[er/sie/es]] فقط ([[isst]])، ومع [[ihr]] يعود [[esst]]. و [[ich mag]] دون أي نهاية. والسؤال دون أداة استفهام يبدأ بالفعل ([[Isst du …?]]).` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie: gern, lieber, am liebsten.** (اكتب عن نفسك) ٣ جمل عن المشروبات، ثم ٣ عن الطعام، بهذا الترتيب: [[gern]]، [[lieber]]، [[am liebsten]].`,
               done: R`٦ جمل، وفي الجملتين اللتين تبدآن بـ [[Am liebsten]] يأتي الفعل بعدها مباشرة`,
               sol: R`~~~de
-Ich trinke gern Wasser.
-Ich trinke lieber Saft.
-Am liebsten trinke ich Tee.
-Ich esse gern Kartoffeln.
-Ich esse lieber Reis.
-Am liebsten esse ich Hähnchen.
+Ich trinke gern Wasser. || أحب شرب الماء.
+Ich trinke lieber Saft. || أفضّل شرب العصير.
+Am liebsten trinke ich Tee. || أكثر ما أحب أن أشربه الشاي.
+Ich esse gern Kartoffeln. || أحب أكل البطاطس.
+Ich esse lieber Reis. || أفضّل أكل الأرز.
+Am liebsten esse ich Hähnchen. || أكثر ما أحب أن آكله الدجاج.
 ~~~
 
 هذا نموذج للإجابة، والأطعمة في جملك قد تختلف. **لماذا:** مكان [[lieber]] و [[am liebsten]] مثل [[gern]]، بعد الفعل. وعندما تبدأ بـ [[Am liebsten]] (للتأكيد) يجب أن يبقى الفعل في المكان الثاني، فينتقل الفاعل [[ich]] إلى ما بعده.` },
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الأخطاء) (١) [[Du esst gern Obst.]] (٢) [[Ich gern trinke Kaffee.]] (٣) [[Ich bin Durst.]] (٤) [[Am liebsten ich esse Fisch.]] (٥) [[Er magt Tee.]]`,
               done: R`الخمسة صحيحة وتعرف السبب`,
               sol: R`~~~de
-Du isst gern Obst.
-Ich trinke gern Kaffee.
-Ich habe Durst.
-Am liebsten esse ich Fisch.
-Er mag Tee.
+Du isst gern Obst. || (١) أنت تحب أكل الفاكهة.
+Ich trinke gern Kaffee. || (٢) أحب شرب القهوة.
+Ich habe Durst. || (٣) أنا عطشان. (حرفيًا: لديّ عطش)
+Am liebsten esse ich Fisch. || (٤) أكثر ما أحب أن آكله السمك.
+Er mag Tee. || (٥) هو يحب الشاي.
 ~~~
 
 **لماذا:** (١) [[du isst]]. (٢) الفعل في المكان الثاني و [[gern]] بعده. (٣) العطش «لديّ»: [[haben]]. (٤) الفعل بعد [[Am liebsten]] مباشرة. (٥) [[er mag]] دون [[-t]].` },
@@ -782,34 +782,34 @@ Sonst noch etwas?
             { lvl: 'سريع', t: R`**Ergänzen Sie: einen, eine oder ein.** (أكمل بـ einen أو eine أو ein) Ich möchte ___ Apfel. / Ich nehme ___ Banane. / Ich hätte gern ___ Ei. / Wir brauchen ___ Tisch. / Er kauft ___ Brot. / Sie möchte ___ Saft.`,
               done: R`الستة صحيحة، وتعرف أداة كل كلمة`,
               sol: R`~~~de
-Ich möchte einen Apfel.
-Ich nehme eine Banane.
-Ich hätte gern ein Ei.
-Wir brauchen einen Tisch.
-Er kauft ein Brot.
-Sie möchte einen Saft.
+Ich möchte einen Apfel. || أريد تفاحة.
+Ich nehme eine Banane. || سآخذ موزة.
+Ich hätte gern ein Ei. || أودّ بيضة.
+Wir brauchen einen Tisch. || نحتاج إلى طاولة.
+Er kauft ein Brot. || هو يشتري رغيف خبز.
+Sie möchte einen Saft. || هي تريد عصيرًا.
 ~~~
 
 **لماذا:** [[der Apfel]] و [[der Tisch]] و [[der Saft]] مذكرة ← [[einen]]. و [[die Banane]] مؤنثة ← [[eine]]. و [[das Ei]] و [[das Brot]] محايدة ← [[ein]].` },
             { lvl: 'تطبيق', t: R`**Nominativ oder Akkusativ? Ergänzen Sie.** (أكمل بـ ein أو einen، والثالثة بـ Der أو Einen) (١) Das ist ___ Kaffee. (٢) Ich trinke ___ Kaffee. (٣) ___ Tee ist heiß. (٤) Hast du ___ Kuli? (٥) Das ist ___ Kuli.`,
               done: R`الخمسة صحيحة، وتعرف لماذا (١) و (٣) و (٥) دون n`,
               sol: R`~~~de
-Das ist ein Kaffee.
-Ich trinke einen Kaffee.
-Der Tee ist heiß.
-Hast du einen Kuli?
-Das ist ein Kuli.
+Das ist ein Kaffee. || (١) هذه قهوة.
+Ich trinke einen Kaffee. || (٢) أشرب قهوة.
+Der Tee ist heiß. || (٣) الشاي ساخن.
+Hast du einen Kuli? || (٤) هل معك قلم؟
+Das ist ein Kuli. || (٥) هذا قلم.
 ~~~
 
 **لماذا:** بعد [[sein]] (ما هذا؟) يكون Nominativ: (١) و (٥). وفي (٣) [[Der Tee]] هو الفاعل (هو الساخن)، فيكون Nominativ. وفي (٢) و (٤) المفعول به بعد [[trinken]] و [[haben]]، وهو مذكر، فنقول [[einen]].` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie die Verben.** (أكمل بالشكل الصحيح للفعل) (١) Was ___ du? (nehmen) (٢) Er ___ einen Tee. (möchten) (٣) Ihr ___ zwei Brötchen. (nehmen) (٤) Sie (هي) ___ eine Suppe. (nehmen) (٥) ___ Sie noch etwas? (möchten)`,
               done: R`الخمسة صحيحة، و [[nimmst]] و [[nimmt]] بحرفي mm`,
               sol: R`~~~de
-Was nimmst du?
-Er möchte einen Tee.
-Ihr nehmt zwei Brötchen.
-Sie nimmt eine Suppe.
-Möchten Sie noch etwas?
+Was nimmst du? || (١) ماذا ستأخذ؟
+Er möchte einen Tee. || (٢) هو يريد شايًا.
+Ihr nehmt zwei Brötchen. || (٣) أنتم ستأخذون رغيفين صغيرين.
+Sie nimmt eine Suppe. || (٤) هي ستأخذ حساءً.
+Möchten Sie noch etwas? || (٥) هل تريد شيئًا آخر؟ (رسمي)
 ~~~
 
 **لماذا:** يتغيّر [[nehmen]] مع [[du]] و [[er/sie]] فقط ([[nimmst]]، [[nimmt]])، ومع [[ihr]] يكون منتظمًا [[nehmt]]. و [[er möchte]] دون نهاية. و [[Sie]] الرسمية مثل الجمع [[möchten]].` },
@@ -1213,23 +1213,23 @@ Ich nehme den Käse.
             { lvl: 'سريع', t: R`**Ergänzen Sie: keinen, keine oder kein.** (أكمل) Ich habe ___ Hunger. / Wir haben ___ Milch. / Er isst ___ Ei. / Ich brauche ___ Kartoffeln. / Es gibt ___ Kuchen mehr. (der Kuchen)`,
               done: R`الخمسة صحيحة`,
               sol: R`~~~de
-Ich habe keinen Hunger.
-Wir haben keine Milch.
-Er isst kein Ei.
-Ich brauche keine Kartoffeln.
-Es gibt keinen Kuchen mehr.
+Ich habe keinen Hunger. || لست جائعًا. (حرفيًا: ليس لديّ جوع)
+Wir haben keine Milch. || ليس لدينا حليب.
+Er isst kein Ei. || هو لا يأكل بيضًا.
+Ich brauche keine Kartoffeln. || لا أحتاج إلى بطاطس.
+Es gibt keinen Kuchen mehr. || نفدت الكعكة. (kein … mehr: «لم يعد يوجد»)
 ~~~
 
 **لماذا:** [[der Hunger]] و [[der Kuchen]] مذكران بعد [[haben]] و [[es gibt]] ← [[keinen]]. و [[die Milch]] ← [[keine]]. و [[das Ei]] ← [[kein]]. و [[Kartoffeln]] جمع ← [[keine]].` },
             { lvl: 'تطبيق', t: R`**Verneinen Sie: kein oder nicht.** (انفِ الجمل) (١) Ich habe Zeit. (٢) Ich koche gern. (٣) Der Tee ist heiß. (٤) Das ist ein Apfel. (٥) Ich nehme den Fisch. (٦) Wir trinken Wein.`,
               done: R`الستة صحيحة، وتعرف لماذا (٢) و (٣) و (٥) بـ [[nicht]]`,
               sol: R`~~~de
-Ich habe keine Zeit.
-Ich koche nicht gern.
-Der Tee ist nicht heiß.
-Das ist kein Apfel.
-Ich nehme den Fisch nicht.
-Wir trinken keinen Wein.
+Ich habe keine Zeit. || (١) ليس لديّ وقت.
+Ich koche nicht gern. || (٢) لا أحب الطبخ.
+Der Tee ist nicht heiß. || (٣) الشاي ليس ساخنًا.
+Das ist kein Apfel. || (٤) هذه ليست تفاحة.
+Ich nehme den Fisch nicht. || (٥) لن آخذ السمك.
+Wir trinken keinen Wein. || (٦) نحن لا نشرب النبيذ.
 ~~~
 
 **لماذا:** (١) و (٦) اسم دون أداة ← [[kein]] ([[die Zeit]] ← [[keine]]، و [[der Wein]] ← [[keinen]]). (٤) [[ein]] ← [[kein]]. (٢) نفي الفعل و [[gern]] ← [[nicht]] قبل [[gern]]. (٣) صفة ← [[nicht]]. (٥) [[den Fisch]] معرّف ← [[nicht]] في الآخر.` },
@@ -1246,11 +1246,11 @@ Wir trinken keinen Wein.
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: ihn, sie oder es.** (أكمل بالضمير) (١) Der Apfel ist rot. Ich esse ___. (٢) Die Milch ist alt. Ich trinke ___ nicht. (٣) Das Brot ist frisch. Ich kaufe ___. (٤) Wo ist der Kuli? Ich finde ___ nicht. (٥) Die Eier sind hier. Ich nehme ___.`,
               done: R`الخمسة صحيحة، والضمير حسب أداة الكلمة الألمانية`,
               sol: R`~~~de
-Der Apfel ist rot. Ich esse ihn.
-Die Milch ist alt. Ich trinke sie nicht.
-Das Brot ist frisch. Ich kaufe es.
-Wo ist der Kuli? Ich finde ihn nicht.
-Die Eier sind hier. Ich nehme sie.
+Der Apfel ist rot. Ich esse ihn. || (١) التفاحة حمراء. سآكلها.
+Die Milch ist alt. Ich trinke sie nicht. || (٢) الحليب قديم. لن أشربه.
+Das Brot ist frisch. Ich kaufe es. || (٣) الخبز طازج. سأشتريه.
+Wo ist der Kuli? Ich finde ihn nicht. || (٤) أين القلم؟ لا أجده.
+Die Eier sind hier. Ich nehme sie. || (٥) البيض هنا. سآخذه.
 ~~~
 
 **لماذا:** [[der]] ← [[ihn]]، و [[die]] ← [[sie]]، و [[das]] ← [[es]]، والجمع ← [[sie]]. و [[das Brot]] محايد في الألمانية، فنقول [[es]] مع أن «الخبز» مذكر في العربية.` },
@@ -1624,35 +1624,35 @@ Zahlen Sie bar oder mit Karte?
             { lvl: 'سريع', t: R`**Sagen Sie die Preise.** (قل الأسعار) 3,50 € / 0,79 € / 12,99 € / 1,00 € / 45,10 € / 8,05 €`,
               done: R`الستة صحيحة، و [[0,79]] مع [[Cent]]`,
               sol: R`~~~de
-drei Euro fünfzig
-neunundsiebzig Cent
-zwölf Euro neunundneunzig
-ein Euro
-fünfundvierzig Euro zehn
-acht Euro fünf
+drei Euro fünfzig || ٣٫٥٠ يورو
+neunundsiebzig Cent || ٧٩ سنتًا
+zwölf Euro neunundneunzig || ١٢٫٩٩ يورو
+ein Euro || يورو واحد
+fünfundvierzig Euro zehn || ٤٥٫١٠ يورو
+acht Euro fünf || ٨٫٠٥ يورو
 ~~~
 
 **لماذا:** اليورو ثم السنتات دون كلمة [[Cent]]، إلا إذا كان السعر أقل من يورو. و [[1,00 €]] = [[ein Euro]] (لا [[eins Euro]]: [[eins]] فقط عندما يكون العدد وحده). و [[8,05]] = [[acht Euro fünf]] (الصفر لا يُقال).` },
             { lvl: 'تطبيق', t: R`**Bestellen Sie auf dem Markt.** (اطلب في السوق) ابدأ كل طلب بـ [[Ich hätte gern …]]: (١) كيلو طماطم (٢) ٥٠٠ جرام جبن بطريقتين (٣) لتر حليب (٤) زجاجتا ماء (٥) قطعة كعك.`,
               done: R`الخمسة صحيحة، و [[einen Liter]]، و [[zwei Flaschen]]، ودون [[von]]`,
               sol: R`~~~de
-Ich hätte gern ein Kilo Tomaten.
-Ich hätte gern ein Pfund Käse.
-Ich hätte gern fünfhundert Gramm Käse.
-Ich hätte gern einen Liter Milch.
-Ich hätte gern zwei Flaschen Wasser.
-Ich hätte gern ein Stück Kuchen.
+Ich hätte gern ein Kilo Tomaten. || (١) أريد كيلو طماطم.
+Ich hätte gern ein Pfund Käse. || (٢) أريد نصف كيلو جبن. (ein Pfund = ٥٠٠ جرام)
+Ich hätte gern fünfhundert Gramm Käse. || (٢) أريد ٥٠٠ جرام جبن. (الطريقة الثانية)
+Ich hätte gern einen Liter Milch. || (٣) أريد لتر حليب.
+Ich hätte gern zwei Flaschen Wasser. || (٤) أريد زجاجتي ماء.
+Ich hätte gern ein Stück Kuchen. || (٥) أريد قطعة كعك.
 ~~~
 
 **لماذا:** [[der Liter]] مذكر ومفعول به ← [[einen Liter]]. و [[Flasche]] تُجمع ([[zwei Flaschen]]) لأنها شيء يُعدّ، أما [[Kilo]] و [[Gramm]] فلا. و [[ein Pfund]] = نصف كيلو في ألمانيا.` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: kostet oder kosten. Rechnen Sie.** (أكمل واحسب) (١) Der Käse ___ drei Euro. (٢) Die Eier ___ zwei Euro. (٣) Was ___ die Schuhe? (٤) Ein Kilo Äpfel ___ zwei Euro fünfzig. ثم: كم مجموع هذه الأشياء الأربعة (الجبن والبيض وكيلو التفاح وحذاء بـ ٣٠)؟ قله بالألمانية.`,
               done: R`الأربعة صحيحة، والمجموع [[siebenunddreißig Euro fünfzig]]`,
               sol: R`~~~de
-Der Käse kostet drei Euro.
-Die Eier kosten zwei Euro.
-Was kosten die Schuhe?
-Ein Kilo Äpfel kostet zwei Euro fünfzig.
-Das macht siebenunddreißig Euro fünfzig.
+Der Käse kostet drei Euro. || (١) سعر الجبن ٣ يوروهات.
+Die Eier kosten zwei Euro. || (٢) سعر البيض يوروان.
+Was kosten die Schuhe? || (٣) كم سعر الحذاء؟ (die Schuhe جمع: فردتا الحذاء)
+Ein Kilo Äpfel kostet zwei Euro fünfzig. || (٤) سعر كيلو التفاح ٢٫٥٠ يورو.
+Das macht siebenunddreißig Euro fünfzig. || المجموع ٣٧٫٥٠ يورو.
 ~~~
 
 **لماذا:** في (١) و (٤) الفاعل مفرد ([[der Käse]]، [[ein Kilo]]: الكيلو هو الفاعل لا التفاح) ← [[kostet]]. وفي (٢) و (٣) جمع ← [[kosten]]. والمجموع: ٣ + ٢ + ٢٫٥٠ + ٣٠ = ٣٧٫٥٠.` },
@@ -1946,20 +1946,20 @@ Gast: Getrennt, bitte. || الزبونة: كلٌّ على حدة، من فضلك
             { lvl: 'تطبيق', t: R`**Was sagen Sie? Geben Sie Trinkgeld.** (ماذا تقول؟ أعطِ بقشيشًا) قل بالألمانية المبلغ الكلي الذي ستدفعه (مع نحو ١٠٪ بقشيشًا، مقرّبًا): (١) ٨٫٥٠ (٢) ١٣٫٢٠ (٣) ٢٧٫٨٠ (٤) ٤٫٦٠`,
               done: R`الأربعة بمبلغ معقول (نحو ١٠٪ مقرّبًا، أي بين ٥ و ١٥٪) وبألمانية صحيحة`,
               sol: R`~~~de
-Neun Euro fünfzig, bitte.
-Fünfzehn, bitte.
-Dreißig, bitte.
-Fünf, bitte. Stimmt so.
+Neun Euro fünfzig, bitte. || (١) ٩٫٥٠ يورو، من فضلك.
+Fünfzehn, bitte. || (٢) ١٥، من فضلك.
+Dreißig, bitte. || (٣) ٣٠، من فضلك.
+Fünf, bitte. Stimmt so. || (٤) ٥، من فضلك. احتفظ بالباقي.
 ~~~
 
 هذا نموذج للإجابة. **لماذا:** (١) ٨٫٥٠ + يورو تقريبًا = ٩٫٥٠ (أو [[Neun, bitte]] إذا أردت ٥٪). (٢) ١٣٫٢٠ ← ١٥ (نحو ١٤٪، مقبول، أو [[Vierzehn, bitte]]). (٣) ٢٧٫٨٠ ← ٣٠. (٤) ٤٫٦٠ ← أعطيت ٥ وقلت [[Stimmt so]]. والمهم أن تقول المبلغ الكلي، لا البقشيش وحده.` },
             { lvl: 'تطبيق', t: R`**Bestellen Sie.** (اطلب بالأداة الصحيحة) في القائمة: [[der Salat]]، [[die Suppe]]، [[das Hähnchen]]، [[der Fisch]]، [[die Kartoffeln]]. اكتب ٤ طلبات بـ [[Ich nehme …]] أو [[Ich hätte gern …]] أو [[Für mich …]]، أحدها بـ [[einen]].`,
               done: R`٤ طلبات، والمذكر المعرّف بـ [[den]]، وطلب واحد بـ [[einen]]`,
               sol: R`~~~de
-Ich nehme den Salat.
-Ich hätte gern die Suppe.
-Für mich das Hähnchen mit Kartoffeln.
-Und noch einen Salat, bitte.
+Ich nehme den Salat. || سآخذ السلطة.
+Ich hätte gern die Suppe. || أريد الحساء.
+Für mich das Hähnchen mit Kartoffeln. || ولي الدجاج بالبطاطس.
+Und noch einen Salat, bitte. || وسلطة أخرى، من فضلك.
 ~~~
 
 **لماذا:** الشيء في القائمة معروف، فنقول [[den Salat]] (مذكر في Akkusativ)، و [[die Suppe]] و [[das Hähnchen]] كما هما. و [[noch einen Salat]] = سلطة أخرى (لا السلطة المعيّنة)، فنقول [[einen]].` },
@@ -2157,20 +2157,20 @@ Isst du gern Obst? || هل تحب أكل الفاكهة؟
             { lvl: 'تطبيق', t: R`**Machen Sie eine Bitte.** (حوّل إلى طلب) هذه الأسئلة لن تأخذ درجة الطلب في Teil 3. حوّل كل واحد منها إلى طلب: (١) [[Hast du einen Kuli?]] (٢) [[Wo ist die Speisekarte?]] (٣) [[Haben Sie Wasser?]] (٤) [[Gibt es Brot?]]`,
               done: R`الأربعة طلبات مع [[bitte]]، والمذكر بـ [[einen]]`,
               sol: R`~~~de
-Gib mir bitte einen Kuli!
-Die Speisekarte, bitte!
-Ein Glas Wasser, bitte!
-Können Sie mir bitte ein Brot geben?
+Gib mir bitte einen Kuli! || (١) أعطني قلمًا، من فضلك!
+Die Speisekarte, bitte! || (٢) قائمة الطعام، من فضلك!
+Ein Glas Wasser, bitte! || (٣) كوب ماء، من فضلك!
+Können Sie mir bitte ein Brot geben? || (٤) هل يمكنك أن تعطيني رغيف خبز، من فضلك؟
 ~~~
 
 **لماذا:** الطلب يقول «أعطني الشيء»، لا يسأل هل هو موجود. و [[der Kuli]] مذكر ومفعول به ← [[einen Kuli]]. و [[Können Sie mir bitte … geben?]] شكلها سؤال لكن معناها طلب، فهي مقبولة.` },
             { lvl: 'تطبيق', t: R`**Fragen und antworten Sie.** (Teil 2 كاملًا) الموضوع «Einkaufen»، والبطاقات: [[Supermarkt]]، [[Geld]]، [[Obst]]، [[Wochenende]]. اكتب سؤالًا وجوابًا لكل بطاقة.`,
               done: R`٤ أسئلة كلها عن التسوّق وفيها فعل، و ٤ أجوبة جمل كاملة`,
               sol: R`~~~de
-Wo ist hier ein Supermarkt? Er ist da hinten links.
-Bezahlst du bar oder mit Karte? Ich bezahle mit Karte.
-Wo kaufst du Obst? Ich kaufe Obst auf dem Markt.
-Kaufst du am Wochenende ein? Ja, ich kaufe am Samstag ein.
+Wo ist hier ein Supermarkt? Er ist da hinten links. || أين يوجد سوبرماركت هنا؟ إنه هناك في الخلف على اليسار.
+Bezahlst du bar oder mit Karte? Ich bezahle mit Karte. || هل تدفع نقدًا أم بالبطاقة؟ أدفع بالبطاقة.
+Wo kaufst du Obst? Ich kaufe Obst auf dem Markt. || أين تشتري الفاكهة؟ أشتري الفاكهة من السوق.
+Kaufst du am Wochenende ein? Ja, ich kaufe am Samstag ein. || هل ستتسوّق في عطلة نهاية الأسبوع؟ نعم، سأتسوّق يوم السبت.
 ~~~
 
 هذا نموذج للإجابة. **لماذا:** كل سؤال يربط كلمة البطاقة بالتسوّق: [[Geld]] ← الدفع، و [[Wochenende]] ← متى تتسوّق. و [[auf dem Markt]] (في السوق) عبارة جاهزة الآن (Dativ لاحقًا). ولو قلت [[Ja, am Samstag]] فقط لكان جوابًا قصيرًا لكنه مفهوم، فيأخذ الدرجة أيضًا.` },

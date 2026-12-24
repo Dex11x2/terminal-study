@@ -1105,6 +1105,81 @@ cut -f1: differ
 - الحل اللي في [[guard.sh]]: [[md5sum < "$1"]]: الملف بيدخل من stdin، فمفيش اسم خالص (السطر [[41785110... *-]])، و [[cut]] بياخد البصمة بس. نفس الرقم مهما كان شكل المسار.
 
 ---
+## باقي خيارات [[set]] و [[shopt]] للسكربتات، و [[time]]
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الوحدة دي (container أوبونتو 24.04، bash 5.2.21، كيوزر ali)
+ali@lab:~/x$ cat e.sh; bash e.sh; echo "exit=$?"
+set -e
+trap 'echo "ERR trap: line $LINENO"' ERR
+f(){ false; echo "after false"; }
+f
+exit=1
+ali@lab:~/x$ sed -i "1s/.*/set -eE/" e.sh; bash e.sh; echo "exit=$?"
+ERR trap: line 3
+exit=1
+ali@lab:~/x$ cat ie.sh; bash ie.sh
+set -e
+v=$(false; echo "kept going inside \$( )")
+echo "v=$v"
+v=kept going inside $( )
+ali@lab:~/x$ sed -i "1s/.*/set -e; shopt -s inherit_errexit/" ie.sh; bash ie.sh; echo "exit=$?"
+exit=1
+ali@lab:~/x$ bash lp.sh
+without lastpipe: n=0
+with lastpipe: n=2
+ali@lab:~/x$ touch a.txt b.txt; set -f; echo *.txt; set +f; echo *.txt
+*.txt
+a.txt b.txt
+ali@lab:~/x$ set -o noglob; echo *.txt; set +o noglob
+*.txt
+ali@lab:~/x$ printf "echo start\nif true; then\n  echo ok\n" > broken.sh; bash -n broken.sh; echo "exit=$?"
+broken.sh: line 4: syntax error: unexpected end of file
+exit=2
+ali@lab:~/x$ bash -n e.sh; echo "exit=$?"
+exit=0
+ali@lab:~/x$ printf "name=ali\necho \"hi \$name\"\n" > v.sh; bash -v v.sh
+name=ali
+echo "hi $name"
+hi ali
+ali@lab:~/x$ printf "name=ali\necho \"hi \$name\"\n" > v.sh; bash -x v.sh
++ name=ali
++ echo 'hi ali'
+hi ali
+ali@lab:~/x$ bash -c "set -o posix; set -o | grep posix"; bash --posix -c "echo \$POSIXLY_CORRECT"
+posix          	on
+y
+ali@lab:~/x$ bash m.sh
+no -m: jobs pgid=     13 script pgid=     13
+[1]   Terminated              sleep 30
+with -m: jobs pgid=     61 script pgid=     13
+ali@lab:~/x$ bash al.sh
+al.sh: line 2: ll: command not found
+a.txt
+ali@lab:~/x$ time sleep 0.3
+
+real	0m0.302s
+user	0m0.000s
+sys	0m0.001s
+ali@lab:~/x$ time (sleep 0.1; seq 300000 | sort -n > /dev/null)
+
+real	0m0.173s
+user	0m0.064s
+sys	0m0.011s
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[set -E]] (أو [[set -o errtrace]]) | الـ [[trap ... ERR]] يشتغل جوه الفانكشنز كمان. من غيره السكربت وقف بـ exit 1 **ساكت** لأن الخطأ كان جوه [[f]]؛ بـ [[-E]] طبع [[ERR trap: line 3]]. حطه جنب [[-e]] لو عندك trap ERR |
+| [[shopt -s inherit_errexit]] | [[set -e]] يتطبق جوه [[$( )]] كمان. من غيره [[false]] جوه [[$( )]] اتجاهل والسكربت كمّل ([[kept going]])؛ معاه وقف بـ exit 1 |
+| [[shopt -s lastpipe]] | آخر أمر في الـ pipe يتنفذ في الشيل نفسه مش subshell، فالمتغيرات اللي اتغيرت في [[while read]] بتفضل ([[n=2]] بدل [[n=0]]). بيشتغل في السكربتات بس (لما job control مقفول) |
+| [[set -f]] (أو [[set -o noglob]]) | يقفل الـ glob: [[*.txt]] فضلت نص. مفيد لما بتعالج نصوص فيها [[*]] من غير quotes. [[set +f]] يرجّعه |
+| [[bash -n]] (أو [[set -n]] و [[set -o noexec]] جوه السكربت) | يقرا السكربت ويدوّر على أخطاء syntax **من غير ما ينفذ**: [[unexpected end of file]] (ناقص [[fi]]) و exit 2. اعمله قبل ما تشغّل سكربت على سيرفر |
+| [[bash -v]] (أو [[set -v]] و [[set -o verbose]] جوه السكربت) | يطبع كل سطر **زي ما هو مكتوب** قبل تنفيذه ([[$name]] زي ما هي). [[-x]] بيطبعه **بعد** التوسيع ([[hi ali]]) |
+| [[set -o posix]] | يخلي bash يمشي على معيار POSIX في الحالات اللي بيختلف فيها. [[bash --posix]] نفس الحاجة وبيعرّف [[POSIXLY_CORRECT]]. مفيد تختبر سكربت هيشتغل على sh |
+| [[set -m]] (أو [[set -o monitor]]) | job control جوه سكربت: كل أمر في الخلفية ياخد process group لوحده (61 بدل 13 بتاع السكربت)، فـ Ctrl+C على السكربت مايوصلوش، و [[kill -- -PGID]] يقتله هو وولاده |
+| [[shopt -s expand_aliases]] | الـ aliases مقفولة في السكربتات ([[ll: command not found]]). الخيار ده يفتحها للأسطر اللي **بعده**. الأحسن فانكشن بدل alias في السكربت |
+| [[time sleep 0.3]] | [[time]] كلمة في bash (مش برنامج): [[real]] الوقت الفعلي، و [[user]]/[[sys]] وقت الـ CPU. [[time ( ... )]] يقيس مجموعة أوامر مع بعض |
+
 ## الخلاصة
 
 - [[set -euo pipefail]] السطر التاني في أي سكربت مهم: يقف عند أول فشل، أو متغير مش متعرّف، أو فشل جوه pipe.
@@ -1405,6 +1480,38 @@ exit=130
 الـ EXIT trap اشتغل حتى هنا. و 130 هو 128 + 2، و 2 رقم إشارة SIGINT.
 
 ---
+
+## أهم 4 إشارات: [[SIGINT]] و [[SIGTERM]] و [[SIGHUP]] و [[SIGKILL]]
+
+[[sig.sh]] عامل trap لكل إشارة وبيلف، وبنبعتله إشارات من برا بـ [[kill]]:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ kill -l | head -2
+ 1) SIGHUP	 2) SIGINT	 3) SIGQUIT	 4) SIGILL	 5) SIGTRAP
+ 6) SIGABRT	 7) SIGBUS	 8) SIGFPE	 9) SIGKILL	10) SIGUSR1
+ali@lab:~/x$ bash sig.sh & sleep 0.5; kill -INT $!; sleep 0.3; kill -HUP $!; sleep 0.3; kill -TERM $!; wait $!; echo "exit=$?"
+pid 82 ready
+got SIGHUP (terminal closed / reload)
+got SIGTERM, cleaning up
+exit=0
+ali@lab:~/x$ set -m; bash sig.sh & sleep 0.5; kill -INT $!; sleep 0.3; kill -TERM $!; wait $!; echo "exit=$?"
+pid 98 ready
+got SIGINT (Ctrl+C)
+got SIGTERM, cleaning up
+exit=0
+ali@lab:~/x$ bash sig.sh & sleep 0.5; kill -KILL $!; wait $!; echo "exit=$?"
+pid 110 ready
+/tmp/lab.sh: line 1:   110 Killed                  bash sig.sh
+exit=137
+~~~
+
+| الإشارة | بتيجي منين وبتعمل إيه |
+|---|---|
+| [[SIGINT]] (2) | Ctrl+C. في التشغيلة الأولى الـ trap **ماشتغلش**: أي أمر بـ [[&]] في سكربت (من غير job control) بيبدأ وهو متجاهل SIGINT، وbash مش بيسمح تعمل trap لإشارة كانت متجاهلة من الأول. مع [[set -m]] اشتغل ([[got SIGINT]]) |
+| [[SIGTERM]] (15) | الطلب المؤدب «اقفل»: [[kill]] من غير رقم، و [[systemctl stop]]، و [[docker stop]]. هنا الـ trap نضّف وخرج بـ 0. ده المكان الصح لحذف الملفات المؤقتة |
+| [[SIGHUP]] (1) | الترمنال اتقفل، أو (لبرامج زي nginx) «اقرا الإعدادات تاني». البرنامج كمّل بعده لأن الـ trap مافيهوش [[exit]] |
+| [[SIGKILL]] (9) | قتل فوري من الـ kernel: **ماينفعش** تعمله trap ولا تتجاهله، فمفيش تنضيف. exit 137 = 128 + 9. استخدمه آخر حل بعد TERM |
+| [[kill -l]] | قايمة كل الإشارات بأرقامها |
 
 ## الخلاصة
 

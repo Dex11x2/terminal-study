@@ -920,6 +920,40 @@ ali@laptop:~/projects/shop$ grep -n 'PS1=' ~/.bashrc
 | zsh (الماك) | [[PROMPT]] | [[%n]] [[%m]] [[%~]] (من الـ docs) |
 | PowerShell | فانكشن اسمها [[prompt]] | [[function prompt { "$(Get-Location)> " }]] |
 
+## [[PROMPT_DIRTRIM]] وألوان الـ prompt جوه [[\[ \]]]
+
+ملفات [[.in]] بتتبعت لـ [[bash -i]] (شيل تفاعلي)، فالـ prompt بيظهر قبل كل أمر:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04، bash 5.2.21، كيوزر ali)
+ali@lab:~/x$ cat p.in; bash -i < p.in 2>&1 | grep -v "job control\|process group"; echo
+PS1="\w\$ "
+cd ~/projects/shop/src/api
+PROMPT_DIRTRIM=2
+:
+exit
+ali@lab:~/x$ PS1="\w\$ "
+~/x$ cd ~/projects/shop/src/api
+~/projects/shop/src/api$ PROMPT_DIRTRIM=2
+~/.../src/api$ :
+~/.../src/api$ exit
+exit
+
+ali@lab:~/x$ cat c.in; bash -i < c.in 2>&1 | grep -v "job control\|process group" | cat -v; echo
+PS1="\[\e[1;32m\]\u\[\e[0m\]:\w\$ "
+:
+exit
+ali@lab:~/x$ PS1="\[\e[1;32m\]\u\[\e[0m\]:\w\$ "
+^[[1;32mali^[[0m:~/x$ :
+^[[1;32mali^[[0m:~/x$ exit
+exit
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[PROMPT_DIRTRIM=2]] | [[\w]] يبيّن آخر فولدرين بس والباقي [[...]]: [[~/projects/shop/src/api]] بقت [[~/.../src/api]]. الـ prompt مايبقاش نص الشاشة في مشروع عميق |
+| [[PS1="\[\e[1;32m\]\u\[\e[0m\]:\w\$ "]] | [[\e[1;32m]] = أخضر عريض، و [[\e[0m]] = رجّع العادي. [[cat -v]] بيّن الأكواد (ESC ظاهر [[^[]] وبعده [[[1;32m]]) اللي الترمنال بيحوّلها ألوان |
+| [[\[ ... \]]] | لازم تلف **كل** كود لون بيهم: بيقولوا لـ bash «دول مش حروف بتاخد مكان». من غيرهم bash بيحسب طول الـ prompt غلط، والسطر الطويل يلف فوق نفسه أو الكتابة تتلخبط لما ترجع في الـ history (من الدليل: محتاج ترمنال حقيقي تشوفه) |
+
 ## الخلاصة
 
 single quotes، وكل كود لون بين [[\[ \]]]، و [[\e[0m]] في الآخر، و [[echo "$__{PS1@P}"]] تجرّب. ودايم في آخر [[.bashrc]].`,

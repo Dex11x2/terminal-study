@@ -244,6 +244,11 @@ grep -c " 500 " access.log
 history | grep docker
 ps aux | grep node`,
           try: "اعرض آخر أوامر استخدمت فيها git بـ [[history | grep git | tail -5]].",
+          ref: [
+            { t: R`Bash manual: Pipelines`, url: "https://www.gnu.org/software/bash/manual/bash.html#Pipelines" },
+            { t: R`mkfifo(1)`, url: "https://man7.org/linux/man-pages/man1/mkfifo.1.html" },
+            { t: R`yes(1)`, url: "https://man7.org/linux/man-pages/man1/yes.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** [[history | grep git | tail -5]].`, done: R`طلع ٥ سطور على الأكتر، وكل واحد فيه [[git]] وجنبه رقمه في الـ history، والأرقام طالعة لتحت (آخر واحد هو أحدث أمر).`, sol: R`~~~bash
 history | grep git | tail -5
@@ -419,6 +424,53 @@ history | grep git | tail -5
 
 > على الماك الـ pipe نفسه بالظبط. الفرق في [[history]] بتاعة zsh: لوحدها بتعرض آخر ١٦ أمر بس، و [[history 1]] بتعرض كله (من الـ docs بتاعة zsh).
 
+## [[|&]] و [[yes]] و [[mkfifo]] و [[/dev/stdin]]
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الوحدة دي (container أوبونتو 24.04، bash 5.2 و coreutils 9.4 و findutils 4.9، كيوزر ali)
+ali@lab:~/x$ ls nofile /etc/hostname | wc -l
+ls: cannot access 'nofile': No such file or directory
+1
+ali@lab:~/x$ ls nofile /etc/hostname |& wc -l
+2
+ali@lab:~/x$ yes | head -3; yes ok | head -2
+y
+y
+y
+ok
+ok
+ali@lab:~/x$ printf "a\nb\n" > f.txt; cp f.txt g.txt; yes | cp -i f.txt g.txt; rc=$?; echo; echo "exit=$rc"
+cp: overwrite 'g.txt'?
+exit=0
+ali@lab:~/x$ echo hi | cat /dev/stdin; echo err > /dev/stderr; echo err >&2
+hi
+/tmp/lab.sh: line 1: /dev/stderr: Permission denied
+err
+ali@lab:~/x$ ls -l /dev/stdin /dev/stdout /dev/stderr | awk "{print \$9, \$10, \$11}"
+/dev/stderr -> /proc/self/fd/2
+/dev/stdin -> /proc/self/fd/0
+/dev/stdout -> /proc/self/fd/1
+ali@lab:~/x$ mkfifo pipe1; ls -l pipe1 | cut -c1-10
+prw-rw-r--
+ali@lab:~/x$ (sleep 0.5; echo "from writer" > pipe1) & cat pipe1; wait
+from writer
+ali@lab:~/x$ diff <(echo a) <(echo b); echo <(true)
+1c1
+< a
+---
+> b
+/dev/fd/63
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[ls nofile /etc/hostname \|& wc -l]] | [[\|&]] = الخرج **والأخطاء** يدخلوا الـ pipe (اختصار [[2>&1 \|]]). بالـ [[\|]] العادي الخطأ طلع على الشاشة و wc عدّ سطر واحد؛ بـ [[\|&]] عدّ الاتنين |
+| [[yes \| head -3]] | [[yes]] بيطبع [[y]] (أو أي كلمة تديهاله) للأبد، لحد ما اللي بعده يقفل الـ pipe |
+| [[yes \| cp -i f.txt g.txt]] | يرد «أيوه» على أي سؤال: [[cp -i]] سأل [[overwrite?]] وyes رد فاستبدل الملف وخرج بـ 0. خطر لو مش عارف الأمر هيسأل على إيه؛ الأحسن flag زي [[-f]] أو [[-y]] لو البرنامج عنده |
+| [[cat /dev/stdin]] | [[/dev/stdin]] و [[/dev/stdout]] و [[/dev/stderr]] أسماء ملفات للـ fd 0 و 1 و 2 ([[ls -l]] بيّن إنهم links لـ [[/proc/self/fd/N]]). مفيدة لبرنامج عايز «اسم ملف» وإنت معاك pipe |
+| [[echo err > /dev/stderr]] | فشل بـ [[Permission denied]]: الـ stderr هنا جاي من root (اتفتح قبل [[su - ali]])، وفتح [[/dev/stderr]] من جديد بيتطلب صلاحية على الملف ده. [[>&2]] بينسخ الـ fd المفتوح أصلًا فاشتغل. في السكربتات استخدم [[>&2]] دايمًا |
+| [[mkfifo pipe1]] | named pipe: ملف نوعه [[p]] في أول [[ls -l]]. اللي يكتب فيه بيستنى لحد ما حد يقرا، والعكس: زي [[\|]] بس بين بروسيسين مش في نفس السطر أو اتشغّلوا في وقت مختلف |
+| [[diff <(echo a) <(echo b)]] | process substitution: كل [[<( )]] بيبقى ملف زي [[/dev/fd/63]] فيه خرج الأمر، فأوامر بتاخد «ملفين» زي diff تاخد خرج أمرين |
+
 ## الخلاصة
 
 [[أ | ب]] = ناتج أ بيبقى دخل ب. الأخطاء مش بتعدّي في الـ pipe، بتفضل على الشاشة.`,
@@ -443,6 +495,12 @@ history | grep git | tail -5
 echo "NODE_ENV=development" >> .env
 ls -la > files.txt`,
           try: "اعمل .env بسطرين بالطريقتين، وبعدين جرب [[>]] تاني ولاحظ السطر القديم راح.",
+          ref: [
+            { t: R`Bash manual: Redirections`, url: "https://www.gnu.org/software/bash/manual/bash.html#Redirections" },
+          ],
+          pre: [
+            { to: "bash/|", why: R`التوجيه والـ pipe بيكمّلوا بعض` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[echo "PORT=3000" > .env]] و [[echo "DEBUG=true" >> .env]] و [[cat .env]]، وبعدين [[echo "PORT=4000" > .env]] و [[cat .env]] تاني.`, done: R`أول [[cat]] فيه سطرين، والتاني فيه سطر واحد بس [[PORT=4000]]: [[>]] فضّى الملف قبل ما يكتب.`, sol: R`~~~bash
 echo "PORT=3000" > .env
@@ -632,6 +690,34 @@ sort data.txt > data.txt
 
 > على الماك نفس الكلام في zsh. والفرق إن zsh بيكتب الرسالة [[zsh: file exists: .env]] لما [[noclobber]] يمنعك (من الـ docs بتاعة zsh).
 
+## [[&>]] و [[<<<]] و [[set -C]]
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ ls nofile /etc/hostname &> both.log; cat both.log
+ls: cannot access 'nofile': No such file or directory
+/etc/hostname
+ali@lab:~/x$ echo again &>> both.log; wc -l both.log
+3 both.log
+ali@lab:~/x$ wc -w <<< "one two three"
+3
+ali@lab:~/x$ read a b <<< "ali 30"; echo "$b"
+30
+ali@lab:~/x$ set -C; echo new > both.log; echo "exit=$?"
+/tmp/lab.sh: line 1: both.log: cannot overwrite existing file
+exit=1
+ali@lab:~/x$ echo forced >| both.log; cat both.log; set +C
+forced
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[ls nofile x &> both.log]] | [[&>]] = الخرج والأخطاء في نفس الملف (زي [[> f 2>&1]] بس أقصر). bash بس، مش sh |
+| [[echo again &>> both.log]] | [[&>>]] نفس الفكرة بس يزوّد على الملف مايمسحهوش |
+| [[wc -w <<< "one two three"]] | here string: النص ده يبقى الـ stdin بتاع الأمر، من غير [[echo ... \|]] |
+| [[read a b <<< "ali 30"]] | ميزته الكبيرة مع [[read]]: [[echo "ali 30" \| read a b]] بيقرا في subshell والمتغيرات بتضيع، [[<<<]] بيقرا في الشيل نفسه فـ [[$b]] فضلت 30 |
+| [[set -C]] | noclobber: [[>]] يرفض يكتب فوق ملف موجود ([[cannot overwrite existing file]]). حماية من [[>]] بالغلط بدل [[>>]]، و [[set +C]] يقفلها |
+| [[echo forced >\| both.log]] | [[>\|]] = «اكتب فوقه وأنا عارف» حتى مع [[set -C]] |
+
 ## الخلاصة
 
 [[>]] = امسح واكتب، [[>>]] = ضيف. والشيل بيجهّز الملف قبل ما الأمر يشتغل.`,
@@ -656,6 +742,12 @@ sort data.txt > data.txt
 ls not-here 2> errors.txt
 find / -name "*.conf" 2>/dev/null`,
           try: "جرب [[ls not-here]] عادي، وبعدين [[ls not-here 2>/dev/null]] ولاحظ الـ error اختفى.",
+          ref: [
+            { t: R`Bash manual: Redirections`, url: "https://www.gnu.org/software/bash/manual/bash.html#Redirections" },
+          ],
+          pre: [
+            { to: "bash/> و >>", why: R`2>&1 توجيه للأخطاء` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[ls not-here]] وبعدين [[ls not-here 2>/dev/null]] و [[echo $?]].`, done: R`الأولى طبعت [[No such file or directory]]، والتانية مطبعتش حاجة بس [[$?]] لسه 2: [[/dev/null]] بيخفي الرسالة مش الفشل.`, sol: R`~~~bash
 ls not-here
@@ -907,6 +999,9 @@ find: ‘/var/cache/ldconfig’: Permission denied
 mkdir app || echo "already exists"
 cd ~/lab; ls`,
           try: "اكتب [[mkdir app && echo done]] مرتين. في المرة التانية هيفشل ومش هيطبع done.",
+          ref: [
+            { t: R`Bash manual: Lists of Commands`, url: "https://www.gnu.org/software/bash/manual/bash.html#Lists" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[mkdir app && echo done]] مرتين ورا بعض.`, done: R`الأولى طبعت [[done]]، والتانية طبعت [[File exists]] بس ومطبعتش [[done]]: [[&&]] بيكمّل بس لو اللي قبله نجح.`, sol: R`~~~bash
 mkdir app && echo done
@@ -1094,6 +1189,10 @@ C ran though A succeeded
 cp app.log app-$(date +%F).log
 echo "Files: $(ls | wc -l)"`,
           try: "انسخ أي ملف بإسم فيه تاريخ النهارده.",
+          ref: [
+            { t: R`Bash manual: Command Substitution`, url: "https://www.gnu.org/software/bash/manual/bash.html#Command-Substitution" },
+            { t: R`expr(1)`, url: "https://man7.org/linux/man-pages/man1/expr.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[echo "Today is $(date +%F)"]].`, done: R`طبع التاريخ بالشكل [[YYYY-MM-DD]] (سنة بـ ٤ أرقام، وبعدها الشهر واليوم برقمين)، وده الشكل اللي بيترتّب صح لو حطيته في أسامي الملفات.`, sol: R`~~~bash
 echo "Today is $(date +%F)"
@@ -1276,6 +1375,34 @@ cd "$(pwd)/my dir" && pwd
 
 > هتلاقي في سكربتات قديمة نفس الفكرة مكتوبة بين علامتين backtick بدل [[$( )]]. وعلى الماك [[$( )]] نفسها في zsh، و [[date +%F]] شغالة في نسخة BSD (من الـ man page).
 
+## [[expr]]: الحساب القديم
+
+هتلاقيه في سكربتات قديمة ومكتوب لـ sh. في bash استخدم [[$(( ))]]:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ expr 7 + 3; expr 7 \* 3; expr 7 / 2
+10
+21
+3
+ali@lab:~/x$ expr 7*3; expr 7 \* 3
+7*3
+21
+ali@lab:~/x$ expr length "hello"; expr "file.tar.gz" : ".*\.\(.*\)"
+5
+gz
+ali@lab:~/x$ echo $((7 * 3)); expr 0 + 0; echo "exit=$?"
+21
+0
+exit=1
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[expr 7 + 3]] | كل رقم وعلامة **كلمة لوحدها** بمسافات. القسمة صحيحة ([[7 / 2]] = 3) |
+| [[expr 7 \* 3]] | الضرب لازم [[\*]] وإلا الشيل يفتكره glob. ومن غير مسافات ([[7*3]]) بيطبع النص زي ما هو |
+| [[expr length "hello"]] | طول نص. و [[expr "file.tar.gz" : ".*\.\(.*\)"]] بيطلّع اللي اتمسك في القوسين ([[gz]]) |
+| [[expr 0 + 0]] | فخ: لو الناتج 0 أو فاضي بيخرج بـ 1، فـ [[set -e]] يقفل السكربت. [[$((7 * 3))]] مفيهوش المشكلة دي وأسرع (مش برنامج منفصل) |
+
 ## الخلاصة
 
 [[$(أمر)]] = ناتج الأمر ده هنا. حطها بين double quotes، وخلي بالك لو الأمر اللي جوه فشل الناتج بيبقى فاضي.`,
@@ -1299,6 +1426,13 @@ cd "$(pwd)/my dir" && pwd
           example: R`find . -name "*.tmp" -print0 | xargs -0 rm
 cat urls.txt | xargs -n1 curl -sI`,
           try: "اعمل 3 ملفات tmp بـ [[touch a.tmp b.tmp c.tmp]] وامسحهم بـ find و xargs.",
+          ref: [
+            { t: R`xargs(1)`, url: "https://man7.org/linux/man-pages/man1/xargs.1.html" },
+          ],
+          pre: [
+            { to: "bash/|", why: R`xargs بياخد من pipe` },
+            { to: "bash/find", why: R`أشهر استخدام: find | xargs` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[touch a.tmp b.tmp c.tmp]] وبعدين [[find . -name "*.tmp" -print0 | xargs -0 rm]].`, done: R`[[ls *.tmp]] بيقول [[No such file or directory]]: التلاتة اتمسحوا في أمر [[rm]] واحد.`, sol: R`~~~bash
 touch a.tmp b.tmp c.tmp
@@ -1493,6 +1627,34 @@ content-type: text/html; charset=utf-8
 | [[-print0 | xargs -0]] | الأسامي اللي فيها مسافات تفضل سليمة |
 
 > على الماك [[xargs]] نسخة BSD، و [[-0]] و [[-n]] شغالين (من الـ man page). الفرق: لو الدخل فاضي، نسخة BSD مش بتشغّل الأمر خالص، ونسخة GNU اللي على لينكس بتشغّله مرة من غير arguments إلا لو كتبت [[-r]].
+
+## flags تانية
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ printf "a\nb\nSTOP\nc\n" | xargs -E STOP echo
+a b
+ali@lab:~/x$ printf "my file.txt,other.txt" | xargs -d, -n1 echo
+my file.txt
+other.txt
+ali@lab:~/x$ printf "it's.txt\n" | xargs echo; printf "it's.txt\n" | xargs -d "\n" echo
+xargs: unmatched single quote; by default quotes are special to xargs unless you use the -0 option
+it's.txt
+ali@lab:~/x$ seq 1 5 | xargs -n 3 -s 10 echo
+1 2
+3 4
+5
+ali@lab:~/x$ seq 1 5 | xargs -x -n 3 -s 10 echo; echo "exit=$?"
+xargs: argument list too long
+exit=1
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-E STOP]] | end of file: يقف أول ما يقابل الكلمة دي ويتجاهل اللي بعدها ([[c]] ماوصلتش) |
+| [[-d,]] | delimiter: الفاصل حرف تختاره بدل المسافات والسطور، فـ [[my file.txt]] فضلت كلمة واحدة |
+| [[-d "\n"]] | كل سطر argument واحد، والـ quotes مالهاش معنى. من غيره [[it's.txt]] وقّع xargs بـ [[unmatched single quote]] لأنه بيفسّر الـ quotes. مع أسامي ملفات: [[-d "\n"]] أو الأحسن [[-0]] |
+| [[-s 10]] | أقصى طول لسطر الأمر بالحروف. [[echo 1 2 3]] = 11 حرف فاتقسمت [[1 2]] و [[3 4]] |
+| [[-x]] | exit: لو [[-n 3]] مش هيدخل في [[-s]] يقف بخطأ ([[argument list too long]] و exit 1) بدل ما يقسّم بهدوء |
 
 ## الخلاصة
 

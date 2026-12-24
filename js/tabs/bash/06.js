@@ -409,6 +409,13 @@ sudo usermod -L sara
 sudo usermod -U sara
 sudo userdel -r olduser`,
           try: R`اعمل يوزر sara بالأمر الأول، وضيفها لجروب docker (لو الجروب مش موجود: [[sudo groupadd docker]]). اعمل جروب devs، وجرّب [[usermod -G devs]] من غير [[-a]] وقارن [[id sara]] قبل وبعد، ورجّع جروباتها. وفي الآخر امسحها بـ [[userdel -r]].`,
+          ref: [
+            { t: R`useradd(8)`, url: "https://man7.org/linux/man-pages/man8/useradd.8.html" },
+            { t: R`usermod(8)`, url: "https://man7.org/linux/man-pages/man8/usermod.8.html" },
+          ],
+          pre: [
+            { to: "bash/sudo", why: R`كل الأوامر دي محتاجة sudo` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`على جهاز تجربة: [[sudo useradd -m -s /bin/bash sara]] و [[getent passwd sara]] و [[ls -ld /home/sara]].`, done: R`سطر [[getent]] آخره [[:/home/sara:/bin/bash]]، والفولدر [[/home/sara]] موجود ومالكه [[sara]].`, sol: R`~~~bash
 sudo useradd -m -s /bin/bash sara
@@ -705,6 +712,12 @@ getent passwd nosuchuser; echo "exit: $?"
 awk -F: '$3 >= 1000 && $3 < 60000 {print $1, $3, $7}' /etc/passwd
 sudo grep -E '^(root|sara):' /etc/shadow`,
           try: R`اعرف جروباتك انت بـ [[id]]، وبعدين اطبع كل اليوزرز «الحقيقيين» على جهازك بالـ awk، وفك سطرك في [[/etc/passwd]] و [[/etc/shadow]] حقل حقل: الـ hash بتاعك نوعه إيه، وآخر مرة غيّرت الباسورد إمتى؟`,
+          ref: [
+            { t: R`id(1)`, url: "https://man7.org/linux/man-pages/man1/id.1.html" },
+            { t: R`groups(1)`, url: "https://man7.org/linux/man-pages/man1/groups.1.html" },
+            { t: R`getent(1)`, url: "https://man7.org/linux/man-pages/man1/getent.1.html" },
+            { t: R`who(1)`, url: "https://man7.org/linux/man-pages/man1/who.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[id]] وبعدين [[id -nG]].`, done: R`الأول فيه [[uid=]] و [[gid=]] و [[groups=]] بالأرقام والأسامي، والتاني أسامي الجروبات بس في سطر واحد، وأول اسم فيه جروبك الأساسي.`, sol: R`~~~bash
 id
@@ -940,6 +953,23 @@ date -d "1970-01-01 +20732 days" +%F
 
 ---
 
+## [[who]]: مين داخل دلوقتي
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04 فيه sshd و plocate و locale en_US.UTF-8، كيوزر ali)
+ali@lab:~/x$ who; echo "lines: $(who | wc -l)"
+lines: 0
+ali@lab:~/x$ ssh -q -o StrictHostKeyChecking=accept-new -tt localhost "who; echo ---; who am i; whoami" 2>&1 | tr -d "\r" | grep -v "^Connection"
+ali      pts/0        2026-12-24 09:51 (::1)
+---
+ali      pts/0        2026-12-24 09:51 (::1)
+ali
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[who]] | كل جلسة login مفتوحة: اليوزر، والـ terminal ([[pts/0]])، وإمتى دخل، ومنين ([[::1]] = localhost). في الأول فاضي، ولما دخلنا بـ [[ssh -tt]] ظهرت الجلسة |
+| [[who am i]] | جلستك إنت بس (مش [[whoami]] اللي بيطبع الاسم بس). على سيرفر: قبل [[reboot]] اعمل [[who]] تشوف حد تاني شغال ولا لأ |
+
 ## الخلاصة
 
 | السؤال | الأمر |
@@ -995,6 +1025,13 @@ sudo chmod 2775 /srv/webteam
 ls -ld /srv/webteam
 sudo gpasswd -d mona webteam`,
           try: R`اعمل اليوزرين ali و mona (درس «useradd و usermod») والجروب والفولدر. ادخل كـ ali بـ [[sudo su - ali]] واعمل [[echo v1 > /srv/webteam/plan.txt]] واخرج، وبعدين ادخل كـ mona وزوّد سطر بـ [[>>]]. وبعدين كرر نفس الكلام في فولدر تاني [[chmod 775]] من غير الـ 2 وقارن.`,
+          ref: [
+            { t: R`groupadd(8)`, url: "https://man7.org/linux/man-pages/man8/groupadd.8.html" },
+            { t: R`gpasswd(1)`, url: "https://man7.org/linux/man-pages/man1/gpasswd.1.html" },
+          ],
+          pre: [
+            { to: "bash/useradd و usermod", why: R`بنضيف يوزرز للجروبات` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[sudo groupadd webteam]] و [[sudo gpasswd -a ali webteam]] و [[getent group webteam]].`, done: R`[[gpasswd]] طبع [[Adding user ali to group webteam]]، و [[getent]] طبع سطر بالشكل [[webteam:x:رقم:ali]].`, sol: R`~~~bash
 sudo groupadd webteam
@@ -1229,6 +1266,10 @@ sudo chage -l ali
 sudo usermod -e 1 ali
 sudo usermod -e "" ali`,
           try: R`على يوزر تجربة: اقفله وشوف [[passwd -S]]، وافتحه. وبعدين [[passwd -e]] وادخل بيه من ترمنال تاني ([[su - ali]] من يوزر عادي، أو ssh) وشوف بيطلب منك إيه. وفي الآخر حط تاريخ انتهاء للحساب واقرا [[chage -l]].`,
+          ref: [
+            { t: R`passwd(1)`, url: "https://man7.org/linux/man-pages/man1/passwd.1.html" },
+            { t: R`chage(1)`, url: "https://man7.org/linux/man-pages/man1/chage.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`على يوزر تجربة ليه باسورد: [[sudo passwd -S ali]]، وبعدين [[sudo passwd -l ali]] و [[-S]] تاني، وبعدين [[sudo passwd -u ali]] و [[-S]].`, done: R`الحرف التاني في السطر بقى [[P]] ثم [[L]] ثم [[P]]: الحساب اتقفل واتفتح والباسورد نفسه متغيّرش.`, sol: R`~~~bash
 sudo passwd -S ali
@@ -1503,6 +1544,13 @@ sudo -u sara whoami
 sudo -l
 sudo passwd -S root`,
           try: R`من فولدر زي [[/tmp]] اعمل [[export MYVAR=hello]]، وبعدين قارن: [[su sara]] و [[su - sara]] و [[sudo -i]] و [[sudo -s]]، وفي كل واحد اكتب [[whoami; pwd; echo $MYVAR]] وبعدين [[exit]].`,
+          ref: [
+            { t: R`su(1)`, url: "https://man7.org/linux/man-pages/man1/su.1.html" },
+            { t: R`sudo(8)`, url: "https://man7.org/linux/man-pages/man8/sudo.8.html" },
+          ],
+          pre: [
+            { to: "bash/sudo", why: R`الفرق بين sudo لأمر و sudo -i` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[sudo -u sara whoami]] و [[sudo whoami]].`, done: R`الأول طبع [[sara]] والتاني [[root]]: [[-u]] بيختار اليوزر اللي الأمر يتنفّذ بيه، ومن غيرها root.`, sol: R`~~~bash
 sudo -u sara whoami
@@ -1729,6 +1777,13 @@ sudo -l -U deploy
 sudo -u deploy sudo -n systemctl restart myapp
 sudo -u deploy sudo -n whoami`,
           try: R`على جهاز تجربة: اعمل يوزر deploy، وادّيله بالقاعدة دي صلاحية [[systemctl restart]] لخدمة واحدة بس من غير باسورد. اتأكد بـ [[sudo -l -U deploy]]، وجرّب كـ deploy أمر مسموح وأمر مش مسموح. وجرّب تحفظ قاعدة غلط (امسح النقطتين بعد NOPASSWD) وشوف visudo بيعمل إيه.`,
+          ref: [
+            { t: R`visudo(8)`, url: "https://man7.org/linux/man-pages/man8/visudo.8.html" },
+            { t: R`sudoers(5)`, url: "https://man7.org/linux/man-pages/man5/sudoers.5.html" },
+          ],
+          pre: [
+            { to: "bash/sudo", why: R`sudoers هو اللي بيقرر مين يعمل sudo` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[sudo visudo -c]] و [[ls -l /etc/sudoers.d/]].`, done: R`كل ملف طلعله سطر [[parsed OK]]، والملفات اللي في [[sudoers.d]] صلاحياتها [[-r--r-----]] (440) ومالكها [[root root]].`, sol: R`~~~bash
 sudo visudo -c
@@ -2007,6 +2062,13 @@ sudo chmod g-s,-t /srv/shared
 sudo find / -xdev -perm -4000 -type f 2>/dev/null
 sudo find / -xdev -perm -2000 -type f 2>/dev/null`,
           try: R`اعمل الفولدر وحط عليه setgid و sticky واقرا الأرقام بـ [[stat]]. وبعدين جرّب [[chmod 755]] عليه وشوف الـ s اتشالت ولا لأ، وجرّب [[chmod 00755]]. وفي الآخر اعمل الـ find على جهازك وقارن باللستة اللي في الحل.`,
+          ref: [
+            { t: R`chmod(1)`, url: "https://man7.org/linux/man-pages/man1/chmod.1.html" },
+            { t: R`inode(7)`, url: "https://man7.org/linux/man-pages/man7/inode.7.html" },
+          ],
+          pre: [
+            { to: "bash/chmod", why: R`البتات دي جزء من chmod` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[ls -l /usr/bin/passwd]] و [[stat -c '%a %A' /usr/bin/passwd]].`, done: R`فيه [[s]] مكان x بتاع المالك ([[-rwsr-xr-x]])، و [[stat]] طبع [[4755]]: الـ 4 هي setuid، وعشان كده اليوزر العادي يقدر يغيّر باسورده في [[/etc/shadow]].`, sol: R`~~~bash
 ls -l /usr/bin/passwd
@@ -2275,6 +2337,13 @@ touch key.txt && ls -l key.txt
 umask 022
 echo 'umask 027' >> ~/.bashrc`,
           try: R`في [[~/lab]] جرّب ٤ قيم (022 و 002 و 027 و 077)، وفي كل مرة اعمل ملف وفولدر واقرا صلاحياتهم. وبعدين جرّب [[umask 033]] وتوقّع النتيجة قبل ما تشوفها.`,
+          ref: [
+            { t: R`Bash manual: Bourne Shell Builtins (umask)`, url: "https://www.gnu.org/software/bash/manual/bash.html#Bourne-Shell-Builtins" },
+            { t: R`umask(2)`, url: "https://man7.org/linux/man-pages/man2/umask.2.html" },
+          ],
+          pre: [
+            { to: "bash/chmod", why: R`umask بيحدد الصلاحيات اللي chmod بيغيّرها` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[umask 027]]، وبعدين [[touch f]] و [[mkdir d]] و [[stat -c '%a %n' f d]].`, done: R`[[f]] بـ [[640]] و [[d]] بـ [[750]]: الملفات بتبدأ من 666 والفولدرات من 777 والـ umask بيشيل منهم.`, sol: R`~~~bash
 umask 027
@@ -2502,6 +2571,14 @@ sudo setfacl -R -m g:webteam:rX /srv/reports
 sudo setfacl -x u:ali /srv/reports/q3.txt
 sudo setfacl -b /srv/reports`,
           try: R`اعمل [[/srv/reports]] ملك mona بـ [[chmod 750]] واتأكد إن ali مش قادر يعمل [[ls]] فيه. ادّيله ACL واتأكد إنه بقى يقدر. وبعدين خلّي mona تعمل ملف جديد جوه وشوف ali عنده صلاحية عليه ولا لأ، قبل [[-d]] وبعدها. وفي الآخر اعمل [[chmod 750]] تاني على الفولدر واقرا [[getfacl]].`,
+          ref: [
+            { t: R`setfacl(1)`, url: "https://man7.org/linux/man-pages/man1/setfacl.1.html" },
+            { t: R`getfacl(1)`, url: "https://man7.org/linux/man-pages/man1/getfacl.1.html" },
+            { t: R`acl(5)`, url: "https://man7.org/linux/man-pages/man5/acl.5.html" },
+          ],
+          pre: [
+            { to: "bash/chmod", why: R`ACL بتكمّل الصلاحيات العادية` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[/srv/reports]] ملك mona و [[750]]. كـ ali [[ls /srv/reports]]، وبعدين [[sudo setfacl -m u:ali:rwx /srv/reports]] وجرّب تاني و [[ls -ld /srv/reports]].`, done: R`الأول [[Permission denied]]، وبعد الـ ACL نجح، و [[ls -ld]] آخر الصلاحيات فيه [[+]] ([[drwxrwx---+]]): العلامة اللي بتقولك «فيه ACL، اقرا [[getfacl]]».`, sol: R`~~~bash
 sudo mkdir -p /srv/reports; sudo chown mona:mona /srv/reports; sudo chmod 750 /srv/reports
@@ -2807,6 +2884,10 @@ echo "started" | sudo tee -a /var/log/myapp.log
 echo "wipe" | sudo tee /var/log/myapp.log
 sudo chattr -a /var/log/myapp.log`,
           try: R`في [[~/lab]]: اعمل ملف وحط عليه [[+i]]، وجرّب تمسحه وتعدّله وتغيّر اسمه وتعمله chmod، حتى بـ sudo. شيلها وامسحه. وبعدين جرّب [[+a]] على ملف لوج: ضيف سطر بـ [[>>]] واكتب فوقه بـ [[>]]. ومتنساش [[-a]] في الآخر.`,
+          ref: [
+            { t: R`chattr(1)`, url: "https://man7.org/linux/man-pages/man1/chattr.1.html" },
+            { t: R`lsattr(1)`, url: "https://man7.org/linux/man-pages/man1/lsattr.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`في [[~/lab]]: [[sudo chattr +i .env]] و [[lsattr .env]] و [[sudo rm -f .env]]، وبعدين [[sudo chattr -i .env]].`, done: R`[[lsattr]] فيه حرف [[i]] وسط الشرطات (على ext4 بيبقى [[----i---------e-------]])، و [[rm]] حتى بـ sudo و [[-f]] طلّع [[Operation not permitted]]، وبعد [[-i]] [[lsattr]] رجع من غير [[i]].`, sol: R`~~~bash
 echo "DB_PASS=secret" > .env

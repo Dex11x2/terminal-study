@@ -818,6 +818,28 @@ $ for f in $(ls); do echo "[$f]"; done
 
 ---
 
+## [[until]] و [[for (( ; ; ))]]
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04، bash 5.2.21، كيوزر ali)
+ali@lab:~/x$ n=0; until (( n >= 3 )); do echo "try $n"; (( n++ )); done
+try 0
+try 1
+try 2
+ali@lab:~/x$ until ping -c1 -W1 db.invalid >/dev/null 2>&1 || (( ++tries > 2 )); do sleep 0.2; done; echo "gave up after $tries"
+gave up after 3
+ali@lab:~/x$ for (( i=0; i<6; i+=2 )); do echo -n "$i "; done; echo
+0 2 4
+ali@lab:~/x$ for (( i=3; i>0; i-- )); do echo -n "$i "; done; echo go
+3 2 1 go
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[until (( n >= 3 ))]] | عكس [[while]]: يلف **طول ما الشرط فاشل** ويقف أول ما ينجح |
+| [[until ping ... \|\| (( ++tries > 2 ))]] | الاستخدام الحقيقي: «استنى لحد ما الخدمة ترد»، ومعاه حد أقصى للمحاولات عشان مايلفش للأبد لو الخدمة مش هتقوم. [[db.invalid]] اسم مش موجود عمدًا فوقف بعد 3 |
+| [[for (( i=0; i<6; i+=2 ))]] | العدّاد بطريقة C: بداية؛ شرط؛ خطوة. هنا بخطوة 2 |
+| [[for (( i=3; i>0; i-- ))]] | عدّ تنازلي. ميزته عن [[{1..10}]] إن الحدود ينفع تبقى متغيرات |
+
 ## الخلاصة
 
 | الشكل | اللستة جاية منين |
@@ -1137,6 +1159,56 @@ ls: cannot access '*.gif': No such file or directory
 النمط اختفى، فالأمر بقى [[ls]] لوحدها وعرض كل الملفات. ولما قفلناه، نفس الأمر اشتكى إن [[*.gif]] مش موجود. في السكربت الاختيار بيموت مع السكربت، إنما في الترمنال بيفضل شغال لحد ما تقفله بـ [[shopt -u nullglob]].
 
 ---
+
+## باقي خيارات الـ glob: [[dotglob]] و [[globstar]] و [[extglob]] و [[failglob]]
+
+فولدر [[g]] فيه [[x.txt]] و [[.hidden.txt]] و [[IMG.JPG]] و [[pic.jpg]]، وجواه [[a/y.txt]] و [[a/b/z.txt]] و [[a/b/z.log]]:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة الجدول اللي فوق)
+ali@lab:~/x$ mkdir -p g/a/b; touch g/x.txt g/a/y.txt g/a/b/z.txt g/a/b/z.log g/.hidden.txt g/IMG.JPG g/pic.jpg
+ali@lab:~/x$ cd g; echo *.txt; shopt -s dotglob; echo *.txt; shopt -u dotglob
+x.txt
+.hidden.txt x.txt
+ali@lab:~/x$ shopt -s globstar; echo **/*.txt; shopt -u globstar; echo **/*.txt
+a/b/z.txt a/y.txt x.txt
+a/y.txt
+ali@lab:~/x$ shopt -s extglob; echo !(*.txt); echo *.@(jpg|JPG); echo a/b/z.+(txt|log)
+/tmp/lab.sh: eval: line 1: syntax error near unexpected token $__bt('
+/tmp/lab.sh: eval: line 1: $__btshopt -s extglob; echo !(*.txt); echo *.@(jpg|JPG); echo a/b/z.+(txt|log)'
+ali@lab:~/x$ shopt -s extglob
+ali@lab:~/x$ echo !(*.txt)
+IMG.JPG a pic.jpg
+ali@lab:~/x$ echo *.@(jpg|JPG); echo a/b/z.+(txt|log)
+IMG.JPG pic.jpg
+a/b/z.log a/b/z.txt
+ali@lab:~/x$ echo ?(x).txt; echo *(a)
+x.txt
+a
+ali@lab:~/x$ shopt -s nocaseglob; echo *.jpg; shopt -u nocaseglob
+IMG.JPG pic.jpg
+ali@lab:~/x$ echo *.pdf; shopt -s failglob; echo *.pdf; echo "same line"
+*.pdf
+/tmp/lab.sh: line 1: no match: *.pdf
+ali@lab:~/x$ shopt -u failglob; echo *.pdf
+*.pdf
+ali@lab:~/x$ shopt -s nocasematch; [[ YES == yes ]] && echo match; shopt -u nocasematch
+match
+ali@lab:~/x$ cd ..
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[shopt -s dotglob]] | [[*]] يمسك الملفات المخفية (اللي بتبدأ بـ [[.]]) كمان: [[.hidden.txt]] ظهر |
+| [[shopt -s globstar]] | [[**/]] = أي عدد فولدرات جوه بعض: [[**/*.txt]] لقى الـ 3. من غيره [[**]] زي [[*]] فلقى [[a/y.txt]] بس. بديل بسيط لـ [[find -name]] |
+| [[shopt -s extglob]] | patterns زيادة. لازم يتفعّل في **سطر قبل** السطر اللي بيستخدمها: نفس السطر = [[syntax error]] لأن bash بيقرا السطر كله الأول |
+| [[!(*.txt)]] | كل حاجة **ماعدا** اللي بيطابق |
+| [[*.@(jpg\|JPG)]] | واحد بالظبط من الاختيارات |
+| [[+(txt\|log)]] | مرة أو أكتر |
+| [[?(x).txt]] | صفر أو مرة: [[x.txt]] (أو [[.txt]] لو موجود) |
+| [[*(a)]] | صفر أو أكتر من [[a]] |
+| [[shopt -s nocaseglob]] | الـ glob مبيفرقش بين كابيتال وسمول: [[*.jpg]] مسك [[IMG.JPG]] |
+| [[shopt -s failglob]] | لو الـ glob مالقاش حاجة = خطأ ([[no match]]) وباقي السطر مابيتنفذش. العادي إنه يسيب [[*.pdf]] نص زي ما هو، فأمر زي [[rm *.pdf]] بيدوّر على ملف اسمه حرفيًا [[*.pdf]] ويطلع خطأ محيّر بدل ما يقولك «مفيش ملفات» |
+| [[shopt -s nocasematch]] | [[[[ == ]]]] و [[case]] مبيفرقوش بين كابيتال وسمول: [[YES == yes]] نجح |
 
 ## الخلاصة
 

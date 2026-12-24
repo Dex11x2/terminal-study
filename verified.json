@@ -1845,14 +1845,14 @@
   "on": "docker ubuntu:24.04 (bl-sd4, GNU Make 4.3, mawk 1.3.4, fake docker in PATH, small Python API on 8080), user sara; every teach output fence rerun from one run"
  },
  "bash|$( )": {
-  "hash": "f4db12b5bfa4",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "e1a56b388b53",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g4 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|$(( ))": {
-  "hash": "aeecda6b04e2",
+  "hash": "03f52dfbfe66",
   "date": "2026-12-24",
-  "on": "fresh ubuntu:24.04 container (bash 5.2.21, root)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
  },
  "bash|$1 و $# و $@": {
   "hash": "94dc3fd0c8cb",
@@ -1860,9 +1860,9 @@
   "on": "fresh ubuntu:24.04 container (bash 5.2.21, root)"
  },
  "bash|$?": {
-  "hash": "9493a31dcbc6",
+  "hash": "6fe0b312cc3a",
   "date": "2026-12-24",
-  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g21 lab"
  },
  "bash|$__{#VAR} و $__{VAR:0:3}": {
   "hash": "334fdb65ce61",
@@ -1875,29 +1875,29 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob) + bash:3.2 image"
  },
  "bash|$__{VAR/old/new} و $__{VAR,,}": {
-  "hash": "ddad28023611",
+  "hash": "eca3b3ebbb26",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (bash 5.2.21, bob) + bash:3.2 image"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
  },
  "bash|$__{VAR:-default}": {
-  "hash": "260724cef8b2",
+  "hash": "56b6219e08ad",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
  },
  "bash|& و jobs و fg": {
-  "hash": "237ffc162e84",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
+  "hash": "312a902335ab",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|&& و || و ;": {
-  "hash": "9b1563732ce6",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "01580abaf738",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|* و ? و [ ]": {
-  "hash": "2dabe4999613",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "93da5c0c2600",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|--help لأداة مبتعرفهاش ممكن يشغّلها": {
   "hash": "d8c20dccc93f",
@@ -1915,9 +1915,9 @@
   "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
  },
  "bash|2>&1": {
-  "hash": "355a88508bff",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "eba7246d49d3",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|=~ و BASH_REMATCH": {
   "hash": "1f89a6110db0",
@@ -1925,14 +1925,14 @@
   "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali) + bash:3.2 image"
  },
  "bash|> و >>": {
-  "hash": "1afacb9d956c",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "40dc4352ffc9",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g4 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|Git Bash و سويتشات ويندوز": {
-  "hash": "02371d24d124",
+  "hash": "74c48a999d76",
   "date": "2026-12-24",
-  "on": "Windows 11 Git Bash (kill $!, /usr/bin/kill -f, tasklist, taskkill run for real)"
+  "on": "Git Bash on the Windows 11 host (MSYS 3.6, Python 3.14.3) + pwsh 7.7.1 + ubuntu:24.04 in Docker"
  },
  "bash|LS_COLORS و --color": {
   "hash": "cf43c56a8baa",
@@ -1940,9 +1940,9 @@
   "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|PS1": {
-  "hash": "bb2c55ef463d",
+  "hash": "35dc1e467b78",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g13 lab (bash -i fed from files)"
  },
  "bash|SYNOPSIS: اقرا سطر الاستخدام": {
   "hash": "685f1e2bf409",
@@ -1950,14 +1950,14 @@
   "on": "docker ubuntu:24.04 (plain, and bash-lab-man with man pages + manpages-dev 6.7); bl-sd4 Node 18.19 as sara; Git Bash on Windows 11; every teach output fence rerun from one run"
  },
  "bash|VAR=value": {
-  "hash": "c1896aaf6b46",
+  "hash": "9de8a8b0c827",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab"
  },
  "bash|alias و .bashrc": {
-  "hash": "773c4e0da6b0",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
+  "hash": "21d29a07ff15",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g13 lab (bash -i fed from files)"
  },
  "bash|arrays": {
   "hash": "c00e3cd926e3",
@@ -1965,9 +1965,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|at": {
-  "hash": "db6121ff3655",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "768c5384e1ba",
+  "date": "2026-12-24",
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs); docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|avahi-browse و .local": {
   "hash": "137fb221e03e",
@@ -1975,9 +1975,9 @@
   "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|awk": {
-  "hash": "48e3a6af02c4",
+  "hash": "d1b49a0ab4ba",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
+  "on": "docker ubuntu:24.04 (bash-lab-net): g14 flags lab"
  },
  "bash|backticks جوه double quotes": {
   "hash": "247dd9a1a18a",
@@ -1995,14 +1995,14 @@
   "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|case": {
-  "hash": "2a44615ae0f9",
+  "hash": "d88265d348c3",
   "date": "2026-12-24",
-  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g21 lab"
  },
  "bash|cat": {
-  "hash": "2630fa4677d1",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
+  "hash": "9400f33ea578",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|cat > (نفس الـ inode)": {
   "hash": "f3e64aa5fce7",
@@ -2010,9 +2010,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
  },
  "bash|cd": {
-  "hash": "e3114ddd5f5f",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "c89e9f3dacce",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 + bash 5.2 (flag tables, pushd/popd, CDPATH run once from a script); rest from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|cd فشل والأمر الخطير اتنفذ في الفولدر الغلط": {
   "hash": "9c6e994bff4f",
@@ -2020,14 +2020,14 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
  },
  "bash|chattr و lsattr": {
-  "hash": "521e351210a3",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "36b86edc5e13",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|chmod": {
-  "hash": "fe036d75c8bb",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
+  "hash": "71ccb4c1fc2f",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g5 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|chmod +x و ./": {
   "hash": "e6effa10f944",
@@ -2035,9 +2035,9 @@
   "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|chown": {
-  "hash": "11241ec435d8",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
+  "hash": "b0960a48fed7",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g5 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|cleanup-old.sh": {
   "hash": "f03ab99d9515",
@@ -2055,9 +2055,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|cp": {
-  "hash": "54bc956e9d10",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "6247d4910ef6",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|cron للسكربت": {
   "hash": "cec73d61789a",
@@ -2065,9 +2065,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run | wording or box marks edited after, 24 Dec 2026"
  },
  "bash|curl": {
-  "hash": "3e59213419ed",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
+  "hash": "8908305ba16b",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g9 curl lab (local echo server, self-signed TLS); docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|curl -w '%{http_code}'": {
   "hash": "5ab80f315757",
@@ -2080,14 +2080,14 @@
   "on": "Git Bash on Windows (curl 8.23.0, file) + pwsh 7.7.1 Invoke-WebRequest, Node lab server on 127.0.0.1"
  },
  "bash|cut": {
-  "hash": "b3d300344cf2",
+  "hash": "3fe165abc6e3",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
+  "on": "docker ubuntu:24.04 (bash-lab-net): g14 flags lab"
  },
  "bash|date +%F": {
-  "hash": "975dca9ac7fb",
+  "hash": "801de8660c63",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (bash 5.2.21, bob, UTC)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g22 date lab"
  },
  "bash|declare -A": {
   "hash": "294dcf0c2f06",
@@ -2100,14 +2100,14 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|df / du": {
-  "hash": "92e54b818fda",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
+  "hash": "f2c975845010",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar: +bzip2 xz-utils): g10 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|diff": {
-  "hash": "751bb4fe5f72",
+  "hash": "927d11cc6a52",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
+  "on": "docker ubuntu:24.04 (bash-lab-net): g14 flags lab"
  },
  "bash|diff <( ) و comm و cmp": {
   "hash": "0bdbae5e7231",
@@ -2115,9 +2115,9 @@
   "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|dig": {
-  "hash": "45a3cb776e51",
+  "hash": "2cfd8c3725a1",
   "date": "2026-12-24",
-  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
+  "on": "re-checked after b113e589: dig awk fence ran on the same trace.txt, nethogs SYS_PTRACE proof ran in a second container, resolvectl statistics run with and without sudo in the bl-dns lab; docs: nmap sudo note from the nmap docs"
  },
  "bash|disk-alert.sh": {
   "hash": "d75c273dd444",
@@ -2125,9 +2125,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|echo": {
-  "hash": "2feb6f2b95f3",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "f41ed12b9a41",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|envsubst": {
   "hash": "919a3b702ab5",
@@ -2150,44 +2150,44 @@
   "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali) | wording or box marks edited after, 24 Dec 2026"
  },
  "bash|export و env": {
-  "hash": "b8f43a096ea2",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
+  "hash": "5d07b8c86925",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g12 lab; OSTYPE also in Git Bash 5.3; xtrace depth rechecked outside eval"
  },
  "bash|fastfetch": {
-  "hash": "119022c86552",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
+  "hash": "120551261e5e",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|fdisk و mkfs و dd": {
-  "hash": "50efd3a62d7f",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
+  "hash": "ce87d5ad2b94",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 Docker containers (bash-lab-hw*), one lab run per lesson + projects run; sensors-detect, real USB/wifi lines and mac commands: docs"
  },
  "bash|ffmpeg": {
-  "hash": "2ac6b59f089a",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
+  "hash": "4d2c1ffb3a82",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container ffmpeg 6.1.1 (lesson) + Git Bash ffmpeg 9.0.2 (drills)"
  },
  "bash|ffmpeg مع برنامجك: صور وصوت خام وفريمات في pipe وقص عند السكتات": {
-  "hash": "4267f2b360ae",
-  "date": "2026-12-23",
-  "on": "Git Bash on Windows, ffmpeg 9.0.2 (Gyan), Node 24; generated testsrc2/sine media; deadlock reproduced with timeout"
+  "hash": "9e3c35e0697a",
+  "date": "2026-12-24",
+  "on": "Windows 11 Git Bash, ffmpeg 9.0.2, Python 3.14, Node; YouTube format ids and Python stdin deadlock: docs"
  },
  "bash|ffmpeg: افحص فيديو من غير ما تتفرج عليه": {
-  "hash": "4b07e0f0b36a",
-  "date": "2026-12-22",
-  "on": "Git Bash on Windows, ffmpeg 9.0.2 (Gyan), testsrc2 lab video"
+  "hash": "3ebcfaf2c777",
+  "date": "2026-12-24",
+  "on": "Windows 11 Git Bash, ffmpeg 9.0.2, Python 3.14, Node; YouTube format ids and Python stdin deadlock: docs"
  },
  "bash|file / stat": {
-  "hash": "e4663f9090c0",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
+  "hash": "be8d4a3ce57f",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|find": {
-  "hash": "861f50d339e3",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "775469acc0a7",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|find -print0 | while read": {
   "hash": "2a474e0a4c37",
@@ -2195,14 +2195,14 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|for": {
-  "hash": "b6f21f04687e",
+  "hash": "894bb3058f5d",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
  },
  "bash|free -h": {
-  "hash": "6f6f938da30c",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
+  "hash": "67613fb3fdeb",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 Docker containers (bash-lab-hw*), one lab run per lesson + projects run; sensors-detect, real USB/wifi lines and mac commands: docs"
  },
  "bash|function": {
   "hash": "3a7da3643387",
@@ -2212,7 +2212,7 @@
  "bash|fzf": {
   "hash": "a18509937184",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
+  "on": "ubuntu:24.04 in Docker (fzf 0.44.1, picks typed in a script pty); docs: key-bindings source in .bashrc, nano \"$(fzf)\", --preview not run"
  },
  "bash|getopts": {
   "hash": "7b8fb6344fc0",
@@ -2220,9 +2220,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|grep": {
-  "hash": "491443aa03ab",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "91e2e4297e3a",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|grep -q || echo >>": {
   "hash": "2a3dcf8a5427",
@@ -2230,14 +2230,14 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|groupadd و gpasswd": {
-  "hash": "0a164f27a582",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "9e04b733c08c",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|head / tail": {
-  "hash": "6a12b0040cd1",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
+  "hash": "5d4d96e314de",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|help و type -a": {
   "hash": "861ac9672ce5",
@@ -2250,24 +2250,24 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|history": {
-  "hash": "89d77b4c3de6",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
+  "hash": "a8a0a60a4fb1",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g12 lab; OSTYPE also in Git Bash 5.3"
  },
  "bash|id و groups و getent": {
-  "hash": "4820f1f578ac",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "602cfb566678",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|if": {
-  "hash": "13ec793401ee",
+  "hash": "8b4f1e5e3151",
   "date": "2026-12-24",
-  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g21 lab; 07 -eq 7 rechecked"
  },
  "bash|inotifywait": {
-  "hash": "dc84d51a187a",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "b12fc679e7f7",
+  "date": "2026-12-24",
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs); docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|ip a / ip route": {
   "hash": "55c3319ff7e1",
@@ -2280,29 +2280,29 @@
   "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|jq": {
-  "hash": "2054132d2022",
+  "hash": "4ccd718eeaee",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
+  "on": "re-checked after the follow-up edits: jq set -e proof re-run in ubuntu:24.04 (jqe lab), LC_ALL locale -a note backed by the ubuntu:24.04 run in the lesson"
  },
  "bash|kill": {
-  "hash": "6664f46918d3",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
+  "hash": "cbe292070966",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|less": {
-  "hash": "1bdeeef15ec7",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
+  "hash": "2784affa6bc8",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|ln -s": {
-  "hash": "94f8e1a69cac",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "da9b2f94f27e",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|ln -s في Git Bash عمل نسخة مش link": {
-  "hash": "83e54406a26a",
-  "date": "2026-12-22",
-  "on": "Git Bash MSYS 3.6 (no Developer Mode) + pwsh 7.7 + ubuntu:24.04 docker"
+  "hash": "b9890cb27d39",
+  "date": "2026-12-24",
+  "on": "Git Bash on the Windows 11 host (MSYS 3.6, Python 3.14.3) + pwsh 7.7.1 + ubuntu:24.04 in Docker"
  },
  "bash|log() والألوان": {
   "hash": "d0daae9798bf",
@@ -2320,19 +2320,19 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|ls": {
-  "hash": "1cf40b967682",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "b3b5f3f6f44e",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 + bash 5.2 (flag tables, pushd/popd, CDPATH run once from a script); rest from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|ls -l": {
-  "hash": "09ff87405b0a",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
+  "hash": "d802794a4de4",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|lsusb و lspci و lshw": {
-  "hash": "5d3a91cbb52d",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "e0e87254da84",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 Docker containers (bash-lab-hw*), one lab run per lesson + projects run; sensors-detect, real USB/wifi lines and mac commands: docs"
  },
  "bash|make": {
   "hash": "9cc4526e23c0",
@@ -2350,14 +2350,14 @@
   "on": "docker ubuntu:24.04 (bl-sd4, GNU Make 4.3, mawk 1.3.4, fake docker in PATH, small Python API on 8080), user sara; every teach output fence rerun from one run"
  },
  "bash|man / --help": {
-  "hash": "056405a4f90f",
+  "hash": "6ceb8189727a",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-man); docs: the man -k 'nothing appropriate' mistake labelled from documentation"
+  "on": "ubuntu:24.04 in Docker (man pages restored, pipx tldr 3.4.4, apt tldr 0.9.2 and tealdeer 1.6.1 failures re-run); docs: npm tldr row and Ubuntu 26.04 row not re-run"
  },
  "bash|mkdir": {
-  "hash": "2fd7b0957695",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "0072cc7ec2a6",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|mktemp": {
   "hash": "949703a62115",
@@ -2365,24 +2365,24 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|mv": {
-  "hash": "1cc2f3218f95",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "d9c6e0ef3b4e",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|nano": {
-  "hash": "87b5105e715a",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
+  "hash": "1482585e7524",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|nc": {
-  "hash": "12570a1a21ce",
+  "hash": "39762a553a72",
   "date": "2026-12-24",
-  "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab"
  },
  "bash|nethogs": {
-  "hash": "98f0e8492dce",
+  "hash": "b80a3c5b1826",
   "date": "2026-12-24",
-  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
+  "on": "re-checked after b113e589: dig awk fence ran on the same trace.txt, nethogs SYS_PTRACE proof ran in a second container, resolvectl statistics run with and without sudo in the bl-dns lab; docs: nmap sudo note from the nmap docs"
  },
  "bash|new-project.sh": {
   "hash": "8a90ed22dc9e",
@@ -2395,14 +2395,14 @@
   "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|nice و renice و ionice": {
-  "hash": "87b852c55a2e",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "ca8f813db1fe",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 Docker containers (bash-lab-hw*), one lab run per lesson + projects run; sensors-detect, real USB/wifi lines and mac commands: docs"
  },
  "bash|nmap": {
-  "hash": "cb4c9830b820",
+  "hash": "00d368f18eb2",
   "date": "2026-12-24",
-  "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
+  "on": "re-checked after b113e589: dig awk fence ran on the same trace.txt, nethogs SYS_PTRACE proof ran in a second container, resolvectl statistics run with and without sudo in the bl-dns lab; docs: nmap sudo note from the nmap docs"
  },
  "bash|nmap -sn و arp-scan": {
   "hash": "d82dd68cb181",
@@ -2415,14 +2415,14 @@
   "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|nohup": {
-  "hash": "d450ea0a2678",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
+  "hash": "528894d5a4c8",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|notify-send و spd-say": {
-  "hash": "bbfaa0b5e33f",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
+  "hash": "52b63c784cb4",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|openssl enc": {
   "hash": "7c6b4a572e16",
@@ -2440,9 +2440,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|passwd -l و chage": {
-  "hash": "8289b690718f",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "ac942ba9fff0",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|pdftotext -layout": {
   "hash": "eed7763ad1f8",
@@ -2450,9 +2450,9 @@
   "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|ping": {
-  "hash": "dd944598cf83",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
+  "hash": "f6354d338bfa",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|preflight.sh": {
   "hash": "d777d474b0c1",
@@ -2465,14 +2465,14 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|ps": {
-  "hash": "bab1d33dcaeb",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
+  "hash": "43f0109d55ef",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|pwd": {
-  "hash": "56418983cd2f",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "d01513258515",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|read": {
   "hash": "cbfbd738ccc1",
@@ -2485,24 +2485,24 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|resolvectl": {
-  "hash": "2ae276d20b81",
+  "hash": "28ed8df1dd68",
   "date": "2026-12-24",
-  "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
+  "on": "re-checked after b113e589: dig awk fence ran on the same trace.txt, nethogs SYS_PTRACE proof ran in a second container, resolvectl statistics run with and without sudo in the bl-dns lab; docs: nmap sudo note from the nmap docs"
  },
  "bash|rm": {
-  "hash": "cbb35ad0a94b",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "ffe832e5792f",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|scp / rsync": {
-  "hash": "1578b8119197",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "c822c8ffd1d4",
+  "date": "2026-12-24",
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs); docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|sed": {
-  "hash": "8f68f453d2a3",
+  "hash": "852d7b870989",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
+  "on": "docker ubuntu:24.04 (bash-lab-net): g14 flags lab"
  },
  "bash|sed -i في Git Bash وملفات CRLF": {
   "hash": "e7f9c9484789",
@@ -2520,9 +2520,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|set -euo pipefail": {
-  "hash": "fc53aab067dd",
+  "hash": "e3e258aed406",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g25 lab"
  },
  "bash|set -x و PS4": {
   "hash": "e776bf374152",
@@ -2530,14 +2530,14 @@
   "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|setfacl و getfacl": {
-  "hash": "9b818e20c140",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "d402b3bf3c7e",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|setuid و setgid و sticky bit": {
-  "hash": "5a7de68c4f49",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "c204c6253da5",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|setup-env.sh": {
   "hash": "0dc4fbc4a665",
@@ -2555,14 +2555,14 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|shopt -s nullglob": {
-  "hash": "d50be3d36a47",
+  "hash": "72eb8273bc62",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
  },
  "bash|shutdown": {
-  "hash": "800c07a4a07f",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "51fc97cf4e80",
+  "date": "2026-12-24",
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs); docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|site-check.sh": {
   "hash": "a9fac2a5271f",
@@ -2580,14 +2580,14 @@
   "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|sort بيرتّب غير على جهاز تاني: LC_ALL=C": {
-  "hash": "8ed34297bef9",
+  "hash": "d6e6bc1d0772",
   "date": "2026-12-24",
-  "on": "Git Bash on Windows (GNU sed 4.10, sort 9.0) + ubuntu:24.04 in Docker + pwsh 7.7.1"
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab"
  },
  "bash|sort و uniq": {
-  "hash": "4a4c73f5c388",
+  "hash": "3c86c415b8a7",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
+  "on": "docker ubuntu:24.04 (bash-lab-net): g14 flags lab"
  },
  "bash|source lib.sh": {
   "hash": "d972bad97c08",
@@ -2595,14 +2595,14 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, ali)"
  },
  "bash|ss / lsof": {
-  "hash": "80051db146f6",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
+  "hash": "63d188afd08f",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|ssh": {
-  "hash": "b749fe3b3c0b",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
+  "hash": "3c3883ec5dec",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): 3-container ssh lab (client/jump/target); docs: ref/pre added later (URLs checked 200)"
  },
  "bash|ssh -L": {
   "hash": "35af90b9e550",
@@ -2615,24 +2615,24 @@
   "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|su - و sudo -i": {
-  "hash": "b6ea038bbf02",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "4b03815623ad",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|sudo": {
-  "hash": "81616d060b9a",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
+  "hash": "f4cd499fc233",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|systemctl": {
-  "hash": "520476502542",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
+  "hash": "0c0c23da3572",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|tar": {
-  "hash": "af7e24440cc9",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "5a63a2a04724",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar: +bzip2 xz-utils): g10 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|tcpdump": {
   "hash": "12ab54366e49",
@@ -2645,19 +2645,19 @@
   "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|top / htop": {
-  "hash": "6f0d3514ab37",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
+  "hash": "448cc5daf9b9",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|touch": {
-  "hash": "b7bc948fae90",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "12196c58c923",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|tr": {
-  "hash": "8db09c8e21e6",
+  "hash": "82c32f94f3d6",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
+  "on": "docker ubuntu:24.04 (bash-lab-net): g14 flags lab"
  },
  "bash|traceroute / mtr": {
   "hash": "22002d20b877",
@@ -2665,34 +2665,34 @@
   "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
  },
  "bash|trap": {
-  "hash": "7220e344b0e7",
+  "hash": "b6b1f88e5185",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g25 lab"
  },
  "bash|tree": {
-  "hash": "1b454f0d1948",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "5fe6dada7318",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|umask": {
-  "hash": "a50d057f08a6",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "ee2ea9d336f4",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|useradd و usermod": {
-  "hash": "284602922237",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "a548499a1f28",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|visudo و sudoers.d": {
-  "hash": "59f2ba28f9b0",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "d0b167fb3f99",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|vmstat و iostat": {
-  "hash": "d8bcab4a812b",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
+  "hash": "9210c4eab622",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 Docker containers (bash-lab-hw*), one lab run per lesson + projects run; sensors-detect, real USB/wifi lines and mac commands: docs"
  },
  "bash|wakeonlan و ethtool": {
   "hash": "1784342653b7",
@@ -2700,14 +2700,14 @@
   "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|watch": {
-  "hash": "e443499ca8c1",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
+  "hash": "0aab65110ad7",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|wc": {
-  "hash": "dbec380c3658",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
+  "hash": "f5f0773060f5",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|wget": {
   "hash": "ffed471708fe",
@@ -2720,9 +2720,9 @@
   "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
  },
  "bash|which / type": {
-  "hash": "02b48a32dd14",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "7795b656a938",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|while read": {
   "hash": "a84450bf00bc",
@@ -2730,9 +2730,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|xargs": {
-  "hash": "1ddc8130acc5",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "53dac8399ea2",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g4 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|xargs -P و wait -n": {
   "hash": "8b0276e6c7ef",
@@ -2740,24 +2740,24 @@
   "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|zgrep / zcat": {
-  "hash": "252ce5c02337",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "84a2661c87cd",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|zip / unzip": {
-  "hash": "ae4290588ecb",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
+  "hash": "4e12e72a525c",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|zoxide": {
   "hash": "432453c21bec",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
+  "on": "ubuntu:24.04 in Docker (zoxide 0.9.3 in a real interactive bash under script); docs: zi not run"
  },
  "bash||": {
-  "hash": "07d887f71191",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "7278d6c8129c",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g4 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|أقسام man": {
   "hash": "58c6a3eb1290",
@@ -2850,9 +2850,9 @@
   "on": "docker run --rm ubuntu:24.04 (bash 5.2.21, findutils 4.9.0); every teach output fence rerun from one run; fake short ls -l replaced with real output"
  },
  "bash|نزّل مقطع وحلّله من الترمنال: yt-dlp في فولدر لوحده و ffprobe و tile": {
-  "hash": "7ae768220169",
-  "date": "2026-12-22",
-  "on": "Git Bash on Windows, py 3.14, yt-dlp 2026.12.12 via pip --target, local http.server with a testsrc2 clip, ffmpeg 9.0.2"
+  "hash": "944de65d28dc",
+  "date": "2026-12-24",
+  "on": "Windows 11 Git Bash, ffmpeg 9.0.2, Python 3.14, Node; YouTube format ids and Python stdin deadlock: docs"
  },
  "career|ATS": {
   "hash": "77260d3a217c",
@@ -5830,19 +5830,19 @@
   "on": "PocketBase 0.40.4 + postgres:16-alpine in Docker; Supabase side docs: not run on a real project"
  },
  "dea1|Ach so! Stimmt genau.": {
-  "hash": "edebeb8ab65c",
+  "hash": "7520f9088d32",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Am Montag um acht": {
-  "hash": "f3e4074d9d34",
+  "hash": "6312311cc7f8",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Bitte Schutzbrille tragen!": {
-  "hash": "15284a0cf3cc",
+  "hash": "8e6218906efa",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Das Alphabet": {
   "hash": "d8e1a507cce1",
@@ -5850,24 +5850,24 @@
   "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Das Sofa steht im Wohnzimmer": {
-  "hash": "fc91f0d63579",
+  "hash": "ceacdfe8e7b1",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Das gefällt mir!": {
-  "hash": "36c4ba22f407",
+  "hash": "43ab9962966c",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Das ist meine Mutter": {
-  "hash": "8a4e07c12a2e",
+  "hash": "233e81e394f5",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Der Zug ist schneller als der Bus": {
-  "hash": "c30f17ff7c1d",
+  "hash": "d94ee267f049",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Die Aussprache": {
   "hash": "6c5339d73eb2",
@@ -5875,34 +5875,34 @@
   "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Die Rechnung, bitte!": {
-  "hash": "b5595ba3c19e",
+  "hash": "5b4bfdcca528",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Die Zahlen 0–100": {
-  "hash": "4c2c9adf10ab",
+  "hash": "53eec3434b2a",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Dieses Paket geht nach Ägypten": {
-  "hash": "514b1bb329e8",
+  "hash": "8482480f2e6b",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Dreimal am Tag nach dem Essen": {
-  "hash": "1c431a0209c8",
+  "hash": "c5a02c44cdcf",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Eine Fahrkarte nach Hamburg, bitte": {
-  "hash": "a33b3d21ad02",
+  "hash": "15185718193d",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Gehört das Ihnen?": {
-  "hash": "1ae79b1906ef",
+  "hash": "40d8ef7f6231",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Grammatik auf einen Blick": {
   "hash": "3e60d07b47f1",
@@ -5915,89 +5915,89 @@
   "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Hast du Geschwister?": {
-  "hash": "71a8fbdf2d05",
+  "hash": "a0ff30435444",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Hast du am Samstag Zeit?": {
-  "hash": "f086ce871fd9",
+  "hash": "44d43f012241",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Hast du ein Haustier?": {
-  "hash": "bee594f3d746",
+  "hash": "6e37b3d7ca24",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Herzlichen Glückwunsch!": {
-  "hash": "96c25846bdce",
+  "hash": "59ae72889a6e",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Hier darf man nicht rauchen": {
-  "hash": "080d3d8e2028",
+  "hash": "8c066150f698",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich arbeite von acht bis fünf": {
-  "hash": "f93718817aa0",
+  "hash": "18c21ca0ee11",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich brauche einen Termin": {
-  "hash": "b5361e5ba05c",
+  "hash": "d45da85a9111",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich esse gern Fisch": {
-  "hash": "e8d6728b6688",
+  "hash": "406435379775",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich fahre mit dem Bus": {
-  "hash": "ab06fa90e8bd",
+  "hash": "5b2af0431e00",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich habe eine neue Adresse": {
-  "hash": "220f757c22d4",
+  "hash": "8d5b655a204a",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich heiße …": {
-  "hash": "92e33515f6a9",
+  "hash": "de4c6df1fc80",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich komme aus …": {
-  "hash": "612ccb3953a3",
+  "hash": "0a3834838433",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich komme zur Beratung": {
-  "hash": "5bcc5653e64e",
+  "hash": "b788d51d135c",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich möchte einen Kaffee": {
-  "hash": "e9a0834c691e",
+  "hash": "cad8c152c898",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich möchte mich anmelden": {
-  "hash": "31261c389d91",
+  "hash": "a02555228984",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich stehe um sieben Uhr auf": {
-  "hash": "38453f48cced",
+  "hash": "77c81ba8045d",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich suche das im Internet": {
-  "hash": "0b6eb9d0b7d6",
+  "hash": "93e984e4b3e8",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich verstehe das Wichtigste": {
   "hash": "5585b054f83b",
@@ -6005,84 +6005,84 @@
   "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Ich will Ärztin werden": {
-  "hash": "cbabad5e6b23",
+  "hash": "0eff45ba5f01",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ich würde gern ein Konto eröffnen": {
-  "hash": "3afaa851723b",
+  "hash": "a345e06a630f",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Im Januar, im Sommer": {
-  "hash": "4226eb86ccc3",
+  "hash": "84a95ff7e1df",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ist die Wohnung noch frei?": {
-  "hash": "34ccea8f5c14",
+  "hash": "19bad0706a6d",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Kannst du das kurz übersetzen?": {
-  "hash": "5fa7db584363",
+  "hash": "f77667ae32ca",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Können Sie mich bitte korrigieren?": {
-  "hash": "4c32848c6ba4",
+  "hash": "3548b50f7879",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Können Sie mir helfen?": {
-  "hash": "39a1036bd770",
+  "hash": "697ef41ea44c",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Mein Sohn ist heute krank": {
-  "hash": "494c79aa8fac",
+  "hash": "fb8bfcce261a",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Meine Wohnung hat drei Zimmer": {
-  "hash": "0534dd28a42e",
+  "hash": "8d1e52d76642",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Mir geht es nicht gut": {
-  "hash": "d31f73a353ff",
+  "hash": "dc7a7d830464",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Modelltest 1": {
-  "hash": "dacaae63eb86",
+  "hash": "a0066511b989",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Modelltest 2": {
-  "hash": "7f9221838564",
+  "hash": "1e8f61992361",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Modelltest 3": {
-  "hash": "d35200ac38da",
+  "hash": "2f4c94db5d56",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Modelltest 4: ÖSD": {
-  "hash": "6185791acb14",
+  "hash": "037eab7f0f9d",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Modelltest 5: telc": {
-  "hash": "ef865524d874",
+  "hash": "e10ae7a9ed45",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Prüfung: Freizeit und Medien": {
-  "hash": "f9527be860b1",
+  "hash": "b5ddeb17df14",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Prüfung: Hören Teil 1, Lesen Teil 3, Sprechen Teil 3": {
   "hash": "2cb7a1cb88db",
@@ -6090,19 +6090,19 @@
   "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: Hören Teil 2, Lesen Teil 2, Schreiben Teil 1": {
-  "hash": "85193b645b62",
+  "hash": "2c28233b2be4",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Prüfung: Hören Teil 3, Schreiben Teil 2": {
-  "hash": "03058be02a9f",
+  "hash": "93ce197abb3c",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Prüfung: Kurs und Lernen": {
-  "hash": "373b784ccb81",
+  "hash": "f8354d4a049f",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Prüfung: Lesen Teil 1, Hören Teil 1": {
   "hash": "0dc9fedf6117",
@@ -6115,129 +6115,129 @@
   "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
  },
  "dea1|Prüfung: Schreiben Teil 2, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "d818b4c55c38",
+  "hash": "562214ab8fa1",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Prüfung: Schule, Bank, Arbeit": {
-  "hash": "59579d8e2a11",
+  "hash": "f21577386c74",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Prüfung: Sprechen Teil 1": {
-  "hash": "2d39e34d9bc2",
+  "hash": "0e3270b2659e",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Prüfung: Sprechen Teil 2 und 3, Hören Teil 2": {
-  "hash": "e6d9e00a644c",
+  "hash": "3bb3de00d686",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "4dd616579e0b",
+  "hash": "aa20c8a739e0",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Ruf schnell einen Krankenwagen!": {
-  "hash": "e30448dd0358",
+  "hash": "208d0878d170",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Rufen Sie bitte an!": {
-  "hash": "fb475d148194",
+  "hash": "c5982f7ec4ae",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Sein Bruder, ihre Schwester": {
-  "hash": "4836011291a8",
+  "hash": "1081828ade0e",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Seit wann haben Sie das?": {
-  "hash": "c4aac37c4dc4",
+  "hash": "eca22a4e6196",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|So lerne ich Wörter und Grammatik": {
-  "hash": "b2b4bd675441",
+  "hash": "e8aa65696f9d",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Was hast du gestern gemacht?": {
-  "hash": "c689039517c3",
+  "hash": "0b86fb50265c",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Was kommt heute im Fernsehen?": {
-  "hash": "e19837bd374e",
+  "hash": "94a136bf3a86",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Was kostet das?": {
-  "hash": "49af8ac75e83",
+  "hash": "48da5b6d0d46",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Was machst du in deiner Freizeit?": {
-  "hash": "ff41ae07a488",
+  "hash": "b333fc1188e1",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Was sind Sie von Beruf?": {
-  "hash": "4f8b9cece0ee",
+  "hash": "5bc45e9635cf",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Wie ist das Wetter?": {
-  "hash": "b3b8bf05bd05",
+  "hash": "0a3a06a0728f",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Wie komme ich zum Bahnhof?": {
-  "hash": "29a7168990b4",
+  "hash": "bd066533fa58",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Wie sagt man das auf Deutsch?": {
-  "hash": "4d673f00ebdf",
+  "hash": "7c5f63ba9866",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Wie sieht sie aus?": {
-  "hash": "b9b5a2d77755",
+  "hash": "4225f25c1c63",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Wie spät ist es?": {
-  "hash": "16d6a0aadd30",
+  "hash": "491bf8116af1",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Wo finde ich Reis?": {
-  "hash": "7d203f861644",
+  "hash": "619bb194cf37",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Wohin gehst du? Ins Kino": {
-  "hash": "1e4b4b367f1d",
+  "hash": "a2f0c9891a81",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Wohin stellen wir das Sofa?": {
-  "hash": "e24cfc574ff2",
+  "hash": "834343f94d34",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Wohnen, die Wohnung, der Bewohner": {
-  "hash": "c41600bde22b",
+  "hash": "56f03f59870a",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "dea1|Wollen wir uns duzen?": {
-  "hash": "482c3fefd077",
+  "hash": "8184f64c1e2d",
   "date": "2026-12-24",
-  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents; every quiz, gap and order solved in Chrome at 400px"
+  "on": "docs: 2026-12-24 second review against the Goethe, telc, OeSD and Rahmencurriculum documents, then the Arabic translation of the solution lines read by a second reviewer (only the changed text)"
  },
  "diag|/health بيقول 200 والدخول بايظ": {
   "hash": "7e417266e1f5",
