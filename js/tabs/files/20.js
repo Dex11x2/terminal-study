@@ -702,18 +702,18 @@ fs.writeFileSync("inbox/logo.png", png);
 fs.writeFileSync("inbox/logo (1).png", png);
 fs.writeFileSync("inbox/team.jpg", jpg);
 fs.writeFileSync("inbox/cover.png", jpg);
-fs.writeFileSync("inbox/gym.png", "<!DOCTYPE html><html><title>Sign in</title><p>You need access</p></html>");
+fs.writeFileSync("inbox/stage.png", "<!DOCTYPE html><html><title>Sign in</title><p>You need access</p></html>");
 fs.writeFileSync("inbox/story.jpg", "");
 ~~~`, done: R`ملفين مش صور خالص، وواحد امتداده غلط، وعرفت السبب المحتمل لصفحة الـ HTML.`, sol: R`~~~text file inbox/*
 inbox/cover.png:    JPEG image data
-inbox/gym.png:      HTML document, ASCII text, with no line terminators
 inbox/logo (1).png: PNG image data, 1 x 1, 8-bit/color RGBA, non-interlaced
 inbox/logo.png:     PNG image data, 1 x 1, 8-bit/color RGBA, non-interlaced
+inbox/stage.png:    HTML document, ASCII text, with no line terminators
 inbox/story.jpg:    empty
 inbox/team.jpg:     JPEG image data
 ~~~
 
-- **[[gym.png]] صفحة HTML:** اللينك مقفول أو الملف كبير، فالموقع رجّع صفحة «سجّل دخول» واتحفظت باسم الصورة. اطلب من العميل يفتح المشاركة لأي حد معاه اللينك.
+- **[[stage.png]] صفحة HTML:** اللينك مقفول أو الملف كبير، فالموقع رجّع صفحة «سجّل دخول» واتحفظت باسم الصورة. اطلب من العميل يفتح المشاركة لأي حد معاه اللينك.
 - **[[story.jpg]] فاضي:** النسخ أو الرفع اتقطع. اطلبه تاني.
 - **[[cover.png]] حقيقته JPEG:** المتصفح هيعرضه عادي. غيّر الامتداد بس. ومتستناش منه خلفية شفافة: JPEG مبيعرفش الشفافية.
 
@@ -758,9 +758,9 @@ process.exitCode = bad ? 1 : 0;
 
 ~~~text node intake.mjs inbox
 ✗ cover.png  206B  الامتداد png والحقيقي jpeg
-✗ gym.png  72B  مش صورة: صفحة HTML
 ✓ logo (1).png  70B
 ✗ logo.png  70B  نسخة من logo (1).png
+✗ stage.png  72B  مش صورة: صفحة HTML
 ✗ story.jpg  0B  مش صورة: فاضي
 ✗ team.jpg  206B  نسخة من cover.png
 5 محتاجين رد من العميل
@@ -772,10 +772,10 @@ process.exitCode = bad ? 1 : 0;
 
 **حدوده:** ده بيقرا العلامة بس. صورة أولها سليم ونصها مقطوع هتعدّي؛ افتحها بمكتبة صور زي sharp لو هتقبل رفع من ناس غريبة.` },
             { lvl: 'تحدي', t: R`**قبل النشر:** صور ناس على موقع تجاري محتاجة إذن، ولو فيهم قُصّر محتاجة موافقة مكتوبة من ولي الأمر. اعمل [[assets.json]] تسجّل فيه كل صورة جت منين وفيها ناس ولا لأ والموافقة، وسكربت يرفض أي صورة في الصفحة ناقصة.`, done: R`السكربت مسك صورة من غير مصدر، وصورة قُصّر من غير موافقة.`, sol: R`~~~html page.html
-<h1>نادي الحركة</h1>
-<img src="inbox/logo.png" alt="نادي الحركة">
-<img src="inbox/team.jpg" alt="فريق السباحة">
-<img src="inbox/coach.jpg" alt="الكابتن">
+<h1>مدرسة النغم</h1>
+<img src="inbox/logo.png" alt="مدرسة النغم">
+<img src="inbox/team.jpg" alt="حفلة آخر السنة">
+<img src="inbox/teacher.jpg" alt="مدرّسة البيانو">
 ~~~
 
 ~~~json assets.json
@@ -807,7 +807,7 @@ process.exitCode = problems.length ? 1 : 0;
 
 ~~~text node publish-check.mjs page.html
 team.jpg: فيها ناس (قُصّر) ومفيش موافقة مكتوبة
-coach.jpg: مش مسجّلة، جاية منين؟
+teacher.jpg: مش مسجّلة، جاية منين؟
 ~~~
 
 الكود سهل. القيمة في إن السؤال بقى بيتسأل قبل النشر، مش بعد شكوى. وبص بعينك على حاجات السكربت مش هيشوفها: لوجو براند تاني في الخلفية، اسم على كارنيه، لوحة عربية. وصورة متعدّلة أو متولّدة متتكتبش «نتيجة حقيقية».
