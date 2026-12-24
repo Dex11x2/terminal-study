@@ -1980,9 +1980,9 @@
   "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
  },
  "bash|backticks جوه double quotes": {
-  "hash": "8301e0584c4c",
-  "date": "2026-12-22",
-  "on": "Git Bash + node:22-alpine with bash (Linux fs, 644 and +x); pwsh 7.7.1"
+  "hash": "da5f861b27b7",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (systemd, inner Docker 29, node 18, Python 3.12, OpenSSL 3): example, drills and projects each run once for the transcripts"
  },
  "bash|backup.sh": {
   "hash": "e5c3470c0a4c",
@@ -2005,9 +2005,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
  },
  "bash|cat > (نفس الـ inode)": {
-  "hash": "f94ab27ef666",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "bb06a148f3ba",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (systemd, inner Docker 29 with alpine and nginx:1.27-alpine, node 18, Python 3.12, OpenSSL 3): every example, drill and project run once for the transcripts; nano in the cat > example replaced by sed on the temp copy; certbot stubbed; example.com for the curl -w loop"
  },
  "bash|cd": {
   "hash": "e3114ddd5f5f",
@@ -2015,9 +2015,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|cd فشل والأمر الخطير اتنفذ في الفولدر الغلط": {
-  "hash": "f2bda0d866f9",
-  "date": "2026-12-22",
-  "on": "node:22-alpine (bash 5.2 + git) and Git Bash 5.3 on Windows; pwsh 7.7 + powershell 5.1"
+  "hash": "b10fa16c8937",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (node 18, bash 5.2) for the example and most drills, plus Git Bash 5.3 + pwsh 7.7 + node 24 on Windows 11 for the safe-x.ps1 and new RegExp drills; every transcript from one run"
  },
  "bash|chattr و lsattr": {
   "hash": "521e351210a3",
@@ -2070,9 +2070,9 @@
   "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
  },
  "bash|curl -w '%{http_code}'": {
-  "hash": "53f64d58779e",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "084c9e38c7c5",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (systemd, inner Docker 29 with alpine and nginx:1.27-alpine, node 18, Python 3.12, OpenSSL 3): every example, drill and project run once for the transcripts; nano in the cat > example replaced by sed on the temp copy; certbot stubbed; example.com for the curl -w loop"
  },
  "bash|curl رجّع 403 للينك سليم": {
   "hash": "fc4311f59043",
@@ -2425,9 +2425,9 @@
   "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
  },
  "bash|openssl enc": {
-  "hash": "17fc0f29bfa3",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "f217f164fb3a",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (systemd, inner Docker 29 with alpine and nginx:1.27-alpine, node 18, Python 3.12, OpenSSL 3): every example, drill and project run once for the transcripts; nano in the cat > example replaced by sed on the temp copy; certbot stubbed; example.com for the curl -w loop"
  },
  "bash|openssl s_client": {
   "hash": "6bda99c0876f",
@@ -2570,9 +2570,9 @@
   "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
  },
  "bash|sleep & wait": {
-  "hash": "f2f5812dbfa2",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "56580c1a058d",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (systemd, inner Docker 29 with alpine and nginx:1.27-alpine, node 18, Python 3.12, OpenSSL 3): every example, drill and project run once for the transcripts; nano in the cat > example replaced by sed on the temp copy; certbot stubbed; example.com for the curl -w loop"
  },
  "bash|smbclient و mount -t cifs": {
   "hash": "6b7435341745",
@@ -2765,9 +2765,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|أمر طويل جدًا: Argument list too long": {
-  "hash": "03092b073114",
-  "date": "2026-12-22",
-  "on": "Git Bash 2.x (Windows) + pwsh 7 + ubuntu:24.04 docker"
+  "hash": "7f9026feb1b5",
+  "date": "2026-12-24",
+  "on": "Git Bash 5.3 on Windows 11 with node 24 (native Windows node/curl/git), pwsh 7.7 for the PowerShell drill; ARG_MAX read in docker ubuntu:24.04"
  },
  "bash|أول سكربت": {
   "hash": "2f37f75a4703",
@@ -2785,19 +2785,19 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|تحديث ملف بيانات: نزّل وتحقق وبدّل": {
-  "hash": "2c9e2104e426",
-  "date": "2026-12-23",
-  "on": "Git Bash on Windows 11 (curl, md5sum, Node 24 source server on 3412, fake curl in PATH); CRLF script in docker ubuntu:24.04"
+  "hash": "81cd0164a4bf",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (systemd, inner Docker 29, node 18, Python 3.12, OpenSSL 3): example, drills and projects each run once for the transcripts"
  },
  "bash|سكربت تعديل وقف والنص شكله مطابق": {
-  "hash": "5d01ce5c9afd",
-  "date": "2026-12-23",
-  "on": "re-verified: Git Bash login shell (LANG=en_US.UTF-8) vs empty LANG; export LC_ALL on its own line"
+  "hash": "e08404a982b6",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (systemd, inner Docker 29, node 18, Python 3.12, OpenSSL 3): example, drills and projects each run once for the transcripts"
  },
  "bash|طبقات الـ escape: الـ backslash بيتاكل في السكة": {
-  "hash": "e87adc2aaa4f",
-  "date": "2026-12-22",
-  "on": "Git Bash + pwsh 7.7 + powershell 5.1 on Windows (Node 24.22.1); ubuntu:24.04 bash 5.2.21; node:22-alpine"
+  "hash": "6c610d70ef35",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (node 18, bash 5.2) for the example and most drills, plus Git Bash 5.3 + pwsh 7.7 + node 24 on Windows 11 for the safe-x.ps1 and new RegExp drills; every transcript from one run"
  },
  "bash|مشروع ٢ — trap: نضّف مهما حصل": {
   "hash": "26c9f84d9ece",
