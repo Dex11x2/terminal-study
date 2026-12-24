@@ -656,7 +656,450 @@ b مش في الدور خالص، وكل طلب ٥٠ ملّي ثانية. بعد
           sol: R`الـ GET اللي وقع على النسخة المتعلقة أخد حوالي ثانيتين ورجع 200، وفي اللوج النسختين في [[$upstream_addr]] (‎.5 ثم ‎.6) والردود 504 ثم 200: اتجربت b وفشلت، ونجح على c. والـ POST اللي وقع على b رجّع 504 بعد ثانيتين ومتعادش، لأنه اتبعت لـ b فعلًا.
 
 بعد الفشلتين: الـ ٦ طلبات راحوا لـ a و c بس (‎.4 و ‎.6) في ٥٠ ملّي ثانية، و error.log فيه [[upstream server temporarily disabled]].`
-        }
+        },
+        {
+          cmd: "CDN بيقدّم js قديم جنب صفحة جديدة",
+          title: "نشرت نسخة جديدة والصفحة بيضا عند الناس: الـ index.html جديد والـ js قديم. اعرف النسخة القديمة واقفة فين (الهارد، الاستضافة، الـ CDN، المتصفح)، وصلّح الهيدر، واعرف ليه الـ purge لوحده مش كفاية",
+          learn: R`تلاقي مين بيقدّم النسخة القديمة بمقارنة نفس الملف في تلات أماكن، وتقرا [[X-Cache]] و [[ETag]] صح، وتفرّق بالقياس بين [[max-age]] و [[no-cache]] و [[no-store]]، وتصلّح بالطريقتين: اسم ثابت بـ [[no-cache]]، أو بصمة في الاسم بـ [[immutable]].`,
+          out: R`[[who.sh]] بيقول [[the cdn still serves an old copy]]. وبعد البصمة في الاسم، حتى الزائر اللي الـ purge منفعش معاه بقى يشوف [[<li>lentil soup (40 min)</li>]].`,
+          desc: R`موقع وصفات صغير على استضافة وقدامها CDN. نشرت v2: الصفحة بتنادي دالة جديدة [[renderRecipes]] موجودة في [[js/app.js]] الجديد. عندك شغال. عند الناس: صفحة فاضية، وفي الـ Console [[ReferenceError: renderRecipes is not defined]].
+الملفات على الاستضافة سليمة. اللي حصل إن الصفحة عدّت من الـ CDN من غير حفظ، والـ [[js]] كان محفوظ من امبارح بـ [[max-age=14400]]: صفحة v2 مع كود v1.
+الفحص بالترتيب:
+1. الـ Console: دالة ناقصة = نسختين مختلطين، مش باج في الكود.
+2. نفس الملف من الهارد، ومن الاستضافة مباشرة، ومن الـ CDN: قارن البصمة.
+3. [[curl -I]] مرتين على الـ CDN: [[HIT]] و [[ETag]] قديم.
+4. الهيدر اللي الاستضافة بتبعته: مين قال للـ CDN «احفظ»؟
+**الحل:** ملف اسمه ثابت = [[no-cache]] (اسأل كل مرة). ملف اسمه فيه بصمة = احفظ سنة. ومسح نسخة الـ CDN (purge) للي اتحفظ خلاص.`,
+          example: R`curl -sI http://127.0.0.1:8097/js/app.js
+curl -s http://127.0.0.1:8097/js/app.js | head -1
+curl -s http://127.0.0.1:8098/js/app.js | head -1
+bash who.sh site/js/app.js http://127.0.0.1:8098/js/app.js http://127.0.0.1:8097/js/app.js
+docker exec cdn-lab find /tmp/edge -type f -delete
+node stamp.mjs site`,
+          lines: [
+            R`الهيدرات من ناحية الـ CDN (بورت 8097). شغّله مرتين: [[X-Cache: HIT]] في التانية = الرد من المخزن، محدش سأل الاستضافة.`,
+            R`أول سطر من الملف اللي الزوار بياخدوه: [[// app v1]].`,
+            R`نفس الملف من الاستضافة على طول (8098): [[// app v2]].`,
+            R`المقارنة في سطر: بصمة الملف على الهارد، وعند الاستضافة، وعند الـ CDN، وحكم.`,
+            R`الـ purge في المعمل: امسح المخزن. في الحقيقة زرار Purge cache في لوحة الـ CDN.`,
+            R`الحل الدايم: اسم الملف بقى فيه بصمة محتواه، والصفحة بتشاور على الاسم الجديد.`,
+          ],
+          try: R`في المعمل: صلّح الهيدر على الاستضافة لـ [[no-cache]] من غير purge، واطلب الملف من الـ CDN. القديم لسه بيطلع؟ ليه؟`,
+          pre: ["nginx/proxy_cache", { to: "nginx/كاش الملفات الثابتة", why: R`[[expires]] و [[immutable]] و الـ 304` }],
+          teach: R`## المعمل: الاستضافة والـ CDN في nginx واحد
+
+الـ CDN في الآخر سيرفر بيسأل استضافتك مرة ويحفظ الرد. nginx بـ [[proxy_cache]] بيعمل نفس الشغلانة. بلوكين في ملف واحد: [[8081]] الاستضافة، و [[8080]] الـ CDN.
+
+~~~text default.conf
+proxy_cache_path /tmp/edge keys_zone=edge:1m max_size=20m inactive=60m;
+log_format origin '$status $request_uri inm=$http_if_none_match';
+
+# الاستضافة: الملفات نفسها
+server {
+    listen 8081;
+    root /site;
+    access_log /tmp/origin.log origin;
+    include /lab/headers.conf;
+}
+
+# الـ CDN: بيسأل الاستضافة مرة، ويحفظ الرد
+server {
+    listen 8080;
+    access_log off;
+    location / {
+        proxy_pass http://127.0.0.1:8081;
+        proxy_cache edge;
+        add_header X-Cache $upstream_cache_status always;
+    }
+}
+~~~
+
+~~~text headers.conf (زي ما كان يوم المشكلة)
+location / {
+    add_header Cache-Control "no-cache";
+}
+location ~ \.js$ {
+    add_header Cache-Control "max-age=14400";
+}
+~~~
+
+النسخة الأولى من الموقع:
+
+~~~html site/index.html (v1)
+<!doctype html>
+<title>Recipes v1</title>
+<ul id="list"></ul>
+<script src="js/app.js"></script>
+<script>showList(["lentil soup"]);</script>
+~~~
+
+~~~js site/js/app.js (v1)
+// app v1
+function showList(items) { document.getElementById("list").textContent = items.join(", "); }
+~~~
+
+~~~bash
+docker run -d --rm --name cdn-lab -p 127.0.0.1:8097:8080 -p 127.0.0.1:8098:8081 -v "$PWD:/lab" -v "$PWD/site:/site" -v "$PWD/default.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine
+~~~
+
+(من Git Bash: [[MSYS_NO_PATHCONV=1]] في الأول و [[$(pwd -W)]] بدل [[$PWD]].)
+
+وعشان نشوف زي الزائر، Chrome من غير شاشة، ولكل زائر [[profile]] (فولدر كاش لوحده):
+
+~~~bash look.sh
+#!/usr/bin/env bash
+# look.sh <url> <chrome profile> : الصفحة زي ما زائر بالـ profile ده شايفها، والأخطاء اللي في الـ Console
+"/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --user-data-dir="$(cygpath -w "$PWD/$2")" \
+  --enable-logging=stderr --v=0 --dump-dom "$1" 2>&1 | grep -oE 'Uncaught [^"]*|<ul.*'
+~~~
+
+~~~text bash look.sh http://127.0.0.1:8097/ sara
+<ul id="list">lentil soup</ul>
+~~~
+
+سارة فتحت الموقع يوم v1. ودلوقتي v2 اتنشر على الاستضافة:
+
+~~~html site/index.html (v2)
+<!doctype html>
+<title>Recipes v2</title>
+<ul id="list"></ul>
+<script src="js/app.js"></script>
+<script>renderRecipes([{ name: "lentil soup", minutes: 40 }]);</script>
+~~~
+
+~~~js site/js/app.js (v2)
+// app v2
+function renderRecipes(items) {
+  document.getElementById("list").innerHTML = items.map(r => "<li>" + r.name + " (" + r.minutes + " min)</li>").join("");
+}
+~~~
+
+---
+
+## ١. العَرَض
+
+~~~text
+bash look.sh http://127.0.0.1:8097/ sara      (زارت قبل كده)
+Uncaught ReferenceError: renderRecipes is not defined
+<ul id="list"></ul>
+bash look.sh http://127.0.0.1:8097/ omar      (أول مرة في حياته)
+Uncaught ReferenceError: renderRecipes is not defined
+<ul id="list"></ul>
+~~~
+
+عمر معندوش أي كاش وبرضه واقع. يبقى «امسح الكاش عندك» مش الحل: القديم واقف **قبل** المتصفح.
+
+---
+
+## ٢. القديم واقف فين؟
+
+الملف بيعدّي على أربع محطات: الهارد عندك ← الاستضافة ← الـ CDN ← المتصفح. اسأل كل واحدة لوحدها:
+
+~~~bash who.sh
+#!/usr/bin/env bash
+# who.sh <file on disk> <origin url> <cdn url> : النسخة القديمة واقفة فين؟
+set -o pipefail
+sum() { md5sum | cut -c1-8; }
+disk=$(sum < "$1")
+origin=$(curl -fsS "$2" | sum) || { echo "origin did not answer"; exit 2; }
+edge=$(curl -fsS "$3" | sum) || { echo "cdn did not answer"; exit 2; }
+echo "disk $disk   origin $origin   cdn $edge"
+if   [ "$disk" != "$origin" ]; then echo "the upload did not reach the host"; exit 1
+elif [ "$origin" != "$edge" ]; then echo "the cdn still serves an old copy"; exit 1
+else echo "same everywhere: if a visitor sees old code, it is in the visitor's browser"; fi
+~~~
+
+~~~text
+disk 45b80ebd   origin 45b80ebd   cdn 1722f835
+the cdn still serves an old copy
+~~~
+
+- **عنوان الاستضافة مباشرة:** في المعمل بورت تاني. في الحقيقة [[curl --resolve shop.example:443:<عنوان الاستضافة> …]] بيتخطى الـ CDN ويفضل بنفس الاسم.
+- [[-f]] في curl: صفحة 404 تبقى خطأ مش «ملف مختلف». و [[pipefail]] لازم معاها: من غيره الـ pipe بيرجّع نجاح [[md5sum]]، وجرّبتها فطلّعت [[origin d41d8cd9]]، ودي بصمة **ملف فاضي**. لو شفت الرقم ده في أي مقارنة، انت بصمت على ولا حاجة.
+
+والهيدرات بتقول ليه (الطلب التاني على كل بورت):
+
+~~~text curl -sI, الـ CDN وبعده الاستضافة
+HTTP/1.1 200 OK | ETag: "6b2d31d3-67" | Cache-Control: max-age=14400 | X-Cache: HIT
+HTTP/1.1 200 OK | ETag: "6b2d31d4-a6" | Cache-Control: max-age=14400
+~~~
+
+- [[HIT]]: الرد من المخزن.
+- [[ETag]] مختلف = محتوى مختلف. (في nginx: وقت التعديل والحجم بالـ hex.)
+- [[max-age=14400]]: **احنا** اللي قلنا للـ CDN «احفظه ٤ ساعات من غير ما تسأل». الـ CDN بيعمل المطلوب بالظبط.
+
+والصفحة نفسها عليها [[no-cache]] فعدّت جديدة. من هنا جه الخليط: لو الاتنين كانوا قدام، الموقع كان هيفضل v1 سليم أربع ساعات.
+
+---
+
+## ٣. تصليح الهيدر مبيصلّحش اللي اتحفظ
+
+~~~text headers.conf (بعد التصليح)
+location / {
+    add_header Cache-Control "no-cache";
+}
+location ~ "\.[0-9a-f]{8}\.js$" {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+}
+~~~
+
+~~~bash
+docker exec cdn-lab sh -c 'nginx -t && nginx -s reload'
+~~~
+
+~~~text
+الاستضافة:  ETag: "6b2d31d4-a6" | Cache-Control: no-cache
+الـ CDN:    ETag: "6b2d31d3-67" | Cache-Control: max-age=14400 | X-Cache: HIT
+~~~
+
+الاستضافة بقت تقول الكلام الصح، والـ CDN لسه ماسك النسخة القديمة **بالهيدر القديم**، ومش هيسأل غير لما الأربع ساعات يخلصوا. لازم purge:
+
+~~~text
+docker exec cdn-lab find /tmp/edge -type f -delete
+HTTP/1.1 200 OK | ETag: "6b2d31d4-a6" | Cache-Control: no-cache | X-Cache: MISS
+~~~
+
+~~~text
+bash look.sh … omar      Uncaught ReferenceError: renderRecipes is not defined
+bash look.sh … mona      <li>lentil soup (40 min)</li>      (زائرة جديدة)
+~~~
+
+**عمر لسه واقع بعد الـ purge!** لما فتح أول مرة، متصفحه حفظ [[app.js]] القديم بـ [[max-age=14400]]، وهو كمان مش هيسأل لأربع ساعات. الـ purge بيمسح مخزن الـ CDN، ومفيش زرار بيمسح متصفحات الناس.
+
+> فخ اتقابل وانا بكتب الـ regex: [[{8}]] في [[location]] من غير علامتين تنصيص بتوقّع nginx بـ [[unknown directive "8}\.js$"]]، لأن [[{]] عنده بداية بلوك. حط النمط كله بين [[" "]].
+
+---
+
+## ٤. الحل اللي بيوصل للكل: اسم جديد
+
+المتصفح والـ CDN الاتنين بيحفظوا **بالعنوان**. عنوان جديد = محدش عنده نسخة قديمة منه.
+
+~~~js stamp.mjs
+// stamp.mjs <site> : ينسخ js/app.js باسم فيه بصمة محتواه، ويخلّي index.html يشاور عليه
+import { readFileSync, writeFileSync, copyFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+const site = process.argv[2];
+const hash = createHash('sha256').update(readFileSync(site + '/js/app.js')).digest('hex').slice(0, 8);
+const name = 'js/app.' + hash + '.js';
+copyFileSync(site + '/js/app.js', site + '/' + name);
+const page = readFileSync(site + '/index.html', 'utf8');
+const next = page.replace(/js\/app(\.[0-9a-f]{8})?\.js/, name);
+if (!next.includes(name)) throw new Error('index.html has no js/app.js');
+writeFileSync(site + '/index.html', next);
+console.log(name);
+~~~
+
+~~~text node stamp.mjs site
+js/app.ee6b6269.js
+bash look.sh … omar      <li>lentil soup (40 min)</li>
+~~~
+
+عمر اتصلح من غير ما يعمل حاجة. والهيدر للاسم ده [[immutable]] سنة، وده آمن لأن أي تعديل في الكود هيطلّع بصمة تانية يعني اسم تاني. شغّل السكربت مرتين على نفس الكود بيدّي نفس الاسم.
+
+ترتيب الرفع مهم: **الملف الجديد الأول، و [[index.html]] آخر واحد.** لو الصفحة وصلت قبل الملف، أول زائر هياخد 404 وممكن الـ CDN يحفظه. ومتمسحش ملفات البصمة القديمة على طول: حد فاتح الصفحة من ساعة ممكن يطلبها.
+
+لو عندك أداة build (Vite وغيره) هي بتعمل ده لوحدها. السكربت ده للمواقع اللي من غير build.
+
+| بديل | بيحل إيه | ناقصه إيه |
+|---|---|---|
+| purge بس | الـ CDN | المتصفحات، وهيتكرر مع كل نشر |
+| [[app.js?v=2]] | الاتنين، لو الـ CDN بيعتبر الـ query جزء من العنوان | لازم حد يفتكر يغيّر الرقم. وبعض الـ CDN بتتظبط تتجاهل الـ query |
+| [[no-cache]] على كل حاجة | الاتنين، من النشرة **الجاية** | سؤال لكل ملف في كل زيارة |
+| [[max-age]] صغير (دقيقة) | العطل يبقى دقيقة | لسه فيه خليط |
+| بصمة في الاسم | الاتنين، ومعاها أسرع كاش | محتاج خطوة قبل الرفع |
+
+---
+
+## ٥. الكلمات التلاتة بالقياس
+
+ملف لكل كلمة، وصفحة بتنادي التلاتة، ونفس الزائر فتحها مرتين. ده لوج الاستضافة:
+
+~~~text headers.conf (للتجربة دي)
+location / {
+    add_header Cache-Control "no-cache";
+}
+location = /js/keep.js  { add_header Cache-Control "max-age=600"; }
+location = /js/ask.js   { add_header Cache-Control "no-cache"; }
+location = /js/never.js { add_header Cache-Control "no-store"; }
+~~~
+
+~~~text /tmp/origin.log
+200 /cmp.html inm=-
+200 /js/keep.js inm=-
+200 /js/ask.js inm=-
+200 /js/never.js inm=-
+--- second visit
+304 /cmp.html inm=\x226b2d31b9-72\x22
+304 /js/ask.js inm=\x226b2d31b9-7\x22
+200 /js/never.js inm=-
+~~~
+
+(شلت سطور [[favicon.ico]].) [[inm]] هو [[If-None-Match]]: المتصفح بيقول «عندي النسخة دي، لسه صح؟».
+
+| الهيدر | معناه | الزيارة التانية |
+|---|---|---|
+| [[max-age=600]] | احفظ، ومتسألش ١٠ دقايق | مفيش طلب خالص ([[keep.js]] مش في اللوج) |
+| [[no-cache]] | احفظ، بس **اسأل** قبل كل استخدام | [[304]]: سؤال صغير من غير جسم |
+| [[no-store]] | متحفظش أصلًا | [[200]]: الملف كله من الأول |
+
+[[no-cache]] اسمها بيخدع: هي **بتحفظ**. للكود اللي اسمه ثابت عايز [[no-cache]]. و [[no-store]] لصفحة فيها بيانات شخص (كشف حساب).
+
+**فرق عن CDN حقيقي:** nginx مبيحفظش رد عليه [[no-cache]] خالص، فكل طلب بيروح للاستضافة ([[MISS]] كل مرة). المواصفة (RFC 9111) بتسمح للـ CDN يحفظه ويسأل الاستضافة بـ 304 كل مرة. في الحالتين الزائر بياخد الجديد. واسم الهيدر بيختلف: [[X-Cache]] ده احنا اللي سميناه، وفيه [[Cache-Status]] (RFC 9211) واسم خاص عند كل شركة.
+
+---
+
+## ٦. متتكررش
+
+بعد كل نشر شغّل [[who.sh]] على ملف الكود. ولو الاستضافة Apache، نفس القواعد بتتكتب في [[.htaccess]] (درس «موقع ثابت كبير: tar على ssh» في تاب VPS فيه الملف كامل).`,
+          deep: {
+            why: R`النشر شكله لحظة واحدة، وهو في الحقيقة كذا ملف كل واحد ليه عمر كاش لوحده. أول ما ملفين بيعتمدوا على بعض ياخدوا عمرين مختلفين، فيه وقت حد هيشوف نص جديد ونص قديم. والعطل ده مبيظهرش عندك، لأنك أول واحد بيعمل refresh.`,
+            how: R`الـ CDN والمتصفح مخزنين منفصلين، مفتاحهم العنوان، وكل نسخة محفوظة معاها الهيدر بتاعها وقت ما اتحفظت. فتغيير الهيدر على الاستضافة بيأثر على اللي **هيتحفظ** بس. والبصمة في الاسم بتتخطى الاتنين لأنها بتغيّر المفتاح.`,
+            when: R`«شغال عندي وصفحة بيضا عند الناس» بعد نشر، أو [[X is not defined]] في دالة موجودة قدامك، أو تعديل CSS «مش بيظهر». ولو الكود القديم طالع من سيرفرك مش من كاش، شوف «نشرت والقديم لسه شغّال» في تاب التشخيص.`,
+            mistakes: R`- «امسح الكاش عندك» والقديم في الـ CDN.
+- تصلّح الهيدر وتستغرب إن مفيش حاجة اتغيّرت.
+- purge وتقفل الموضوع، وزوار امبارح لسه واقعين.
+- [[immutable]] على ملف اسمه ثابت: كده قفلت على نفسك سنة.
+- [[index.html]] عليه [[max-age]]: هو اللي بيشاور على الباقي.
+- تجرّب بـ curl بس: curl معندوش كاش متصفح.`,
+          },
+          sol: R`أيوه، لسه [[X-Cache: HIT]] و [[max-age=14400]]. النسخة اتحفظت **ومعاها هيدرها**، والـ CDN مش هيسأل الاستضافة غير لما الأربع ساعات يخلصوا، فمشافش الهيدر الجديد أصلًا. بعد الـ purge أول طلب [[MISS]] وفيه [[no-cache]].
+
+اتجرّب: nginx 1.27.5 ([[nginx:1.27-alpine]])، و Chrome من غير شاشة على ويندوز 11، و Node 24. سلوك الـ CDN الحقيقي مع [[no-cache]] من RFC 9111. الموقع مخترع.`,
+          ref: [
+            { t: "MDN: Cache-Control", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control" },
+            { t: "RFC 9111: HTTP Caching", url: "https://www.rfc-editor.org/rfc/rfc9111" },
+            { t: "RFC 9211: The Cache-Status header", url: "https://www.rfc-editor.org/rfc/rfc9211" },
+            { t: "nginx: ngx_http_proxy_module (proxy_cache)", url: "https://nginx.org/en/docs/http/ngx_http_proxy_module.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**احكم من سطر:** (أ) [[disk aa11 origin aa11 cdn aa11]] والعميل شايف القديم. (ب) [[disk aa11 origin bb22 cdn bb22]]. (ج) [[disk aa11 origin aa11 cdn bb22]]. (د) [[disk aa11 origin d41d8cd9 cdn aa11]]. القديم فين، والخطوة الجاية إيه؟`, done: R`أربع إجابات، و (د) متفسّرة على إنها مش «نسخة قديمة».`, sol: R`~~~text
+(أ) في متصفح العميل. اسم جديد للملف (بصمة) بيوصله من غير ما يعمل حاجة
+(ب) الرفع موصلش الاستضافة. ارفع تاني وقارن
+(ج) في الـ CDN. purge، وبعده صلّح الهيدر عشان متتكررش
+(د) d41d8cd9 بصمة ملف فاضي: الاستضافة مردتش بالملف (404 أو عنوان غلط). صلّح الأمر الأول
+~~~
+
+الغلطة الشائعة في (أ): purge للـ CDN. هو أصلًا سليم، ومش هيغيّر حاجة عند العميل.` },
+            { lvl: 'تطبيق', t: R`**توقّع وشغّل:** صفحة بتنادي [[keep.js]] ([[max-age=600]]) و [[ask.js]] ([[no-cache]]) و [[never.js]] ([[no-store]]). نفس الزائر فتحها مرتين. اكتب سطور لوج الاستضافة للزيارة التانية قبل ما تشغّل. وبعدين غيّر محتوى التلات ملفات وافتح مرة تالتة: مين هيبان جديد؟`, done: R`التوقع مكتوب، والتالتة: اتنين جداد وواحد قديم.`, sol: R`~~~bash
+for f in keep ask never; do echo "document.title += ' $f:1'" > site/js/$f.js; done
+echo '<script src="js/keep.js"></script><script src="js/ask.js"></script><script src="js/never.js"></script><ul id="t"></ul><script>t.textContent = document.title</script>' > site/cmp.html
+bash look.sh http://127.0.0.1:8098/cmp.html ali; bash look.sh http://127.0.0.1:8098/cmp.html ali
+for f in keep ask never; do echo "document.title += ' $f:two'" > site/js/$f.js; done
+bash look.sh http://127.0.0.1:8098/cmp.html ali
+docker exec cdn-lab cat /tmp/origin.log
+~~~
+
+~~~text الناتج
+<ul id="t">keep:1 ask:1 never:1</ul><script>t.textContent = document.title</script>
+<ul id="t">keep:1 ask:1 never:1</ul><script>t.textContent = document.title</script>
+<ul id="t">keep:1 ask:two never:two</ul><script>t.textContent = document.title</script>
+200 /cmp.html inm=-
+200 /js/never.js inm=-
+200 /js/ask.js inm=-
+200 /js/keep.js inm=-
+404 /favicon.ico inm=-
+304 /cmp.html inm=\x226b2d351a-a6\x22
+200 /js/never.js inm=-
+304 /js/ask.js inm=\x226b2d351a-1b\x22
+404 /favicon.ico inm=-
+304 /cmp.html inm=\x226b2d351a-a6\x22
+200 /js/ask.js inm=\x226b2d351a-1b\x22
+200 /js/never.js inm=-
+404 /favicon.ico inm=-
+~~~
+
+- الزيارة التانية: [[keep.js]] مش موجود في اللوج، و [[ask.js]] بـ 304، و [[never.js]] بـ 200.
+- بعد التعديل [[keep]] لسه [[1]]: المتصفح مسألش. ده بالظبط اللي حصل لعمر. و [[ask]] سأل فخد 200 بالجديد.
+- الغلطة الشائعة: تفتكر [[no-cache]] يعني «متحفظش»، فتستغرب من الـ 304.` },
+            { lvl: 'تطبيق', t: R`**راجع زميلك:** كتب الهيدر ده «عشان السرعة»: [[location ~ \.(js|css|html)$ { add_header Cache-Control "public, max-age=31536000, immutable"; }]] لموقع ملفاته [[index.html]] و [[js/app.js]]. قول هيحصل إيه في النشرة الجاية، واكتب الصح.`, done: R`شرحت ليه مفيش purge هينقذه، والبديل فيه قاعدتين مش واحدة.`, sol: R`النشرة الجاية: أي حد زار الموقع قبل كده هيفضل على النسخة القديمة **سنة**، صفحة وكود. ومفيش اسم جديد ينقذه، لأن الاسم الجديد مكتوب في [[index.html]]، و [[index.html]] نفسه محفوظ. الـ purge بيمسح الـ CDN بس.
+
+~~~text
+location / {
+    add_header Cache-Control "no-cache";
+}
+location ~ "\.[0-9a-f]{8}\.js$" {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+}
+~~~
+
+~~~text اتجرّب
+/                      Cache-Control: no-cache
+/js/app.js             Cache-Control: no-cache
+/js/app.ee6b6269.js    Cache-Control: public, max-age=31536000, immutable
+~~~
+
+القاعدة: **في السلسلة لازم حلقة واحدة على الأقل بتتسأل كل مرة**، وهي الصفحة. الباقي يتحفظ براحته طالما اسمه بيتغيّر مع محتواه. الشبكة مبتزعلش من سؤال واحد صغير بيرجع 304.` },
+            { lvl: 'تحدي', t: R`**قفل على النشر:** اكتب [[check-stamp.mjs <site>]]: بيقرا [[index.html]] ويقع بكود 1 لو فيه ملف [[js]] محلي من غير بصمة، أو بصمة مش مطابقة لمحتوى الملف، أو الملف مش موجود. جرّبه على الأربع حالات.`, done: R`كود 0 للسليم، و 1 مع اسم المشكلة للتلاتة التانيين.`, sol: R`~~~js check-stamp.mjs
+// check-stamp.mjs <site> : كل سكربت محلي في الصفحة لازم اسمه فيه بصمة محتواه
+import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+const site = process.argv[2];
+const page = readFileSync(site + '/index.html', 'utf8');
+const local = [...page.matchAll(/<script[^>]*\ssrc=["']([^"']+)["']/g)].map(m => m[1]).filter(s => !/^(https?:)?\/\//.test(s));
+const bad = [];
+if (local.length === 0) bad.push('no local script found in index.html');
+for (const src of local) {
+  const file = site + '/' + src.replace(/[?#].*$/, '');
+  const stamp = src.match(/\.([0-9a-f]{8})\.js$/)?.[1];
+  if (!existsSync(file)) { bad.push(src + ': file is missing'); continue; }
+  if (!stamp) { bad.push(src + ': no hash in the name'); continue; }
+  const real = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 8);
+  if (real !== stamp) bad.push(src + ': content changed, name did not (now ' + real + ')');
+}
+console.log(bad.length ? bad.join('\n') : 'ok ' + local.length + ' script(s)');
+process.exit(bad.length ? 1 : 0);
+~~~
+
+~~~text الناتج
+$ node check-stamp.mjs site        (قبل stamp.mjs)
+js/app.js: no hash in the name
+exit=1
+(بعد stamp.mjs)
+ok 1 script(s)
+exit=0
+(حد عدّل الملف بإيده)
+js/app.ee6b6269.js: content changed, name did not (now ba5b3b7c)
+exit=1
+(الملف مترفعش)
+js/app.ee6b6269.js: file is missing
+exit=1
+~~~
+
+- مقارنة البصمة بالمحتوى هي أهم سطر: حد عدّل [[app.ee6b6269.js]] بإيده من غير ما يغيّر اسمه، وده عليه [[immutable]] سنة، فالتعديل مش هيوصل لحد.
+- [[http]] و [[//]] بيتسابوا: سكربت من موقع تاني مش بتاعنا نبصمه.
+- صفحة مفيهاش ولا سكربت بتقع كمان: فحص مشافش حاجة ميقولش «تمام».
+- **حدوده:** regex مش محلل HTML، وبيبص على [[<script src>]] بس، مش الـ CSS ولا [[import]] جوه الكود.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`node`, run: R`import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+mkdirSync('site/js', { recursive: true });
+writeFileSync('stamp.mjs', String.raw$__bt// stamp.mjs <site> : ينسخ js/app.js باسم فيه بصمة محتواه، ويخلّي index.html يشاور عليه
+import { readFileSync, writeFileSync, copyFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+const site = process.argv[2];
+const hash = createHash('sha256').update(readFileSync(site + '/js/app.js')).digest('hex').slice(0, 8);
+const name = 'js/app.' + hash + '.js';
+copyFileSync(site + '/js/app.js', site + '/' + name);
+const page = readFileSync(site + '/index.html', 'utf8');
+const next = page.replace(/js\/app(\.[0-9a-f]{8})?\.js/, name);
+if (!next.includes(name)) throw new Error('index.html has no js/app.js');
+writeFileSync(site + '/index.html', next);
+console.log(name);$__bt);
+const page = '<script src="js/app.js"></script>';
+writeFileSync('site/index.html', page); writeFileSync('site/js/app.js', '// app v1\n');
+const run = () => execFileSync(process.execPath, ['stamp.mjs', 'site'], { encoding: 'utf8' }).trim();
+const a = run(), again = run();
+writeFileSync('site/js/app.js', '// app v2\n');
+const b = run();
+console.log('same code same name:', a === again);
+console.log('new code new name:', a !== b);
+console.log('page points to it:', readFileSync('site/index.html', 'utf8').includes(b));`, expect: [R`same code same name: true`, R`new code new name: true`, R`page points to it: true`] },
+          ],
+        },
       ]
     }
 ]);

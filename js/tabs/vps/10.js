@@ -2134,7 +2134,387 @@ for n in learn.example.test a.b.example.test example.learn.test myexample.test; 
   case "$n" in *.example.test) echo "$n: under example.test";; *) echo "$n: not yours";; esac
 done`, expect: [R`exact: found`, R`partial: not matched`, R`learn.example.test: under example.test`, R`a.b.example.test: under example.test`, R`example.learn.test: not yours`, R`myexample.test: not yours`] },
           ],
-        }
+        },
+        {
+          cmd: "كل ملف وصل؟ md5sum للطرفين",
+          title: "رفعت الموقع على ssh والعدد مظبوط، وصورة واحدة مقطوعة: قارن محتوى كل ملف على الطرفين، وبدّل الفولدر بعد ما يثبت، واعرف من رسالة ssh المشكلة مفتاح ولا شبكة",
+          learn: R`تفرّق من رسالة [[ssh]] الواحدة بين مفتاح مش متضاف، وبورت غلط، وسيرفر مش بيرد. وتعمل قايمة بصمات [[md5sum]] على الطرفين وتقارنهم بـ [[cmp]]، فتمسك الملف المقطوع والناقص والزيادة بالاسم. وتخلّي التبديل مستحيل قبل ما المقارنة تنجح، وتبعت المتغيّر بس.`,
+          out: R`العدد متساوي و [[comm]] بيقول مفيش فرق، و [[verify.sh]] بيقول [[DIFFERENT ./img/leaf-33.bin]] ويخرج بـ 1. ورفع سليم: [[identical: 64 files]] وبعده [[live now: <h1>Plants v2]]. ورفع مقطوع: الموقع فضل على القديم.`,
+          desc: R`موقع نباتات static على استضافة مشتركة، والرفع بـ [[tar]] على [[ssh]] (درس «موقع ثابت كبير: tar على ssh»). الرفعة خلصت من غير رسالة غلط، وعدد الملفات على السيرفر نفس اللي عندك. تاني يوم حد قال: صورة في المعرض نصها رمادي.
+عدد الملفات بيجاوب على «كام ملف؟»، والسؤال كان «كل ملف وصل **كامل**؟». ملف اتقطع في النص ليه اسم، وبيتعدّ.
+الطريقة:
+1. [[ready.sh]]: ينفع أرفع دلوقتي؟ ولو لأ، مين السبب.
+2. ارفع في فولدر جديد [[next]]، مش فوق الشغال.
+3. [[verify.sh]]: بصمة كل ملف هنا وهناك، ومقارنة.
+4. لو متطابقين بس: بدّل [[next]] مكان [[live]]، والقديم يفضل في [[prev]].`,
+          example: R`bash ready.sh
+find site -type f -exec md5sum {} + | head -2
+tar czf - -C site . | ssh -p 2222 -i ./deploy -o BatchMode=yes u742@127.0.0.1 'tar xzf - -C /home/u742/site/next'
+bash verify.sh site /home/u742/site/next
+bash put.sh site
+bash put-changed.sh site`,
+          lines: [
+            R`سؤال قبل الرفع: المفتاح مقبول والسيرفر بيرد؟ بيطبع سبب واحد واضح لو لأ.`,
+            R`[[md5sum]] بيقرا الملف كله ويطلّع ٣٢ حرف: بصمة للمحتوى. بايت واحد اتغيّر = بصمة تانية. [[-exec … {} +]] بيبعتله ملفات كتير في نداء واحد.`,
+            R`[[-C site .]] = ادخل الفولدر وخد كل اللي جواه، والفك في [[next]]، فولدر محدش بيزوره.`,
+            R`المقارنة: [[identical]]، أو اسم كل ملف ناقص أو زيادة أو مختلف.`,
+            R`الخطوات كلها مع بعض: ارفع، اثبت، بدّل. لو الإثبات فشل بيقف.`,
+            R`نفس الحكاية، بس بيبعت الملفات اللي **محتواها** اتغيّر، حتى لو بنفس الاسم.`,
+          ],
+          try: R`في المعمل، بعد ما ترفع في [[next]]، اكتب نص صورة بإيدك: [[ssh … 'head -c 4096 > /home/u742/site/next/img/leaf-33.bin' < site/img/leaf-33.bin]]. عدّ الملفات على الطرفين، وبعدين شغّل [[verify.sh]].`,
+          pre: ["vps/موقع ثابت كبير: tar على ssh", { to: "bash/diff <( ) و comm و cmp", why: R`لو لسه ماستخدمتش [[cmp]] و [[comm]]` }],
+          teach: R`## المعمل
+
+الاستضافة container فيه سيرفر SSH ويوزر عادي، والبورت مفتوح على جهازك بس:
+
+~~~dockerfile Dockerfile
+FROM alpine:3.20
+RUN apk add --no-cache openssh-server && ssh-keygen -A && adduser -D -s /bin/sh u742 && passwd -u u742
+RUN mkdir -p /home/u742/.ssh /home/u742/site/live && chown -R u742 /home/u742 && chmod 700 /home/u742/.ssh
+CMD ["/usr/sbin/sshd", "-D", "-e", "-p", "2222"]
+~~~
+
+~~~bash make-site.sh
+#!/usr/bin/env bash
+# make-site.sh : موقع تجربة ٦٣ ملف، منهم اسم فيه مسافة
+mkdir -p site/img site/js
+echo '<h1>Plants v1</h1><script src="js/app.js"></script>' > site/index.html
+echo 'console.log("v1")' > site/js/app.js
+for i in $(seq -w 1 60); do head -c $((3000 + 10#$i * 400)) /dev/urandom > "site/img/leaf-$i.bin"; done
+cp site/img/leaf-01.bin "site/img/leaf 01 copy.bin"
+~~~
+
+~~~bash
+docker build -q -t plants-host . && docker run -d --rm --name plants-host -p 127.0.0.1:2222:2222 plants-host
+bash make-site.sh
+ssh-keygen -t ed25519 -N "" -C plants-deploy -f ./deploy -q      # مفتاح للرفع ده بس، في فولدر المعمل
+~~~
+
+إعدادات الاتصال في ملف واحد، وكل السكربتات بتقراه:
+
+~~~bash conn.sh
+# conn.sh : إعدادات الاتصال، بتتقري بـ source من باقي السكربتات
+HOST=$__{HOST:-u742@127.0.0.1} PORT=$__{PORT:-2222}
+SSH=(ssh -p "$PORT" -i ./deploy -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 -o UserKnownHostsFile=./known "$HOST")
+~~~
+
+| الاختيار | ليه |
+|---|---|
+| [[-i ./deploy]] و [[IdentitiesOnly=yes]] | المفتاح ده بس، متجرّبش مفاتيحي التانية |
+| [[BatchMode=yes]] | ممنوع تسأل عن باسورد: افشل فورًا |
+| [[ConnectTimeout=5]] | السيرفر الساكت ميوقّفنيش دقيقتين |
+| [[UserKnownHostsFile=./known]] | بصمة سيرفر المعمل متدخلش ملفك الحقيقي |
+
+---
+
+## ١. «مش بيرفع»: مفتاح ولا شبكة؟
+
+الاتنين بيخرجوا بنفس الكود، [[255]]، فالكود لوحده مبيقولش حاجة. الفرق في الرسالة:
+
+~~~bash ready.sh
+#!/usr/bin/env bash
+# ready.sh : ينفع أرفع دلوقتي؟ ولو لأ، المشكلة فين
+source ./conn.sh
+if err=$("$__{SSH[@]}" true 2>&1 </dev/null); then echo "ready"; exit 0; fi
+case $err in
+  *"Permission denied"*)             echo "KEY: the server answers, this key is not accepted. Add deploy.pub in the panel";;
+  *"Host key verification failed"*)  echo "HOST KEY: unknown or changed server key. Compare the fingerprint first";;
+  *"refused"*)                       echo "PORT: the machine answers, nothing listens on port $PORT";;
+  *"timed out"*)                     echo "NETWORK: no reply within 5s. Firewall, wrong address, or server down";;
+  *"Could not resolve"*)             echo "NAME: this host name does not exist";;
+  *)                                 echo "OTHER: $err";;
+esac
+exit 1
+~~~
+
+~~~text
+(أول مرة خالص)                          HOST KEY: unknown or changed server key. Compare the fingerprint first
+(بعد known، والمفتاح لسه متضافش)        KEY: the server answers, this key is not accepted. Add deploy.pub in the panel
+(بعد ما ضفته)                           ready
+PORT=2223 bash ready.sh                 PORT: the machine answers, nothing listens on port 2223
+(docker pause plants-host)              NETWORK: no reply within 5s. Firewall, wrong address, or server down
+HOST=u742@hosting.example bash ready.sh NAME: this host name does not exist
+~~~
+
+- **KEY** معناها إن الشبكة والعنوان والبورت **كلهم سليمين**. متلمسش الفايروول.
+- **NETWORK** معناها إنك لسه موصلتش للمفتاح أصلًا. متعملش مفتاح جديد.
+- **HOST KEY** أول مرة طبيعية: [[ssh-keyscan -p 2222 127.0.0.1 > known]]، وبعدها [[ssh-keygen -lf known]] وقارن البصمة باللي في لوحة الاستضافة. لو طلعت بعد شهور من الشغل، السيرفر اتغيّر أو حد في النص: وقف واسأل.
+- لو الاتصال نجح، [[ssh]] بيرجّع كود **الأمر نفسه**: [[ssh … 'exit 7']] رجّع [[7]]. عشان كده [[255]] معناها «الاتصال» مش «الأمر».
+
+إضافة المفتاح في المعمل (في الحقيقة: تلزق [[deploy.pub]] في اللوحة):
+
+~~~bash
+docker exec -i plants-host sh -c 'cat > /home/u742/.ssh/authorized_keys; chown u742 /home/u742/.ssh/authorized_keys; chmod 600 /home/u742/.ssh/authorized_keys' < deploy.pub
+~~~
+
+---
+
+## ٢. العدد مش دليل
+
+رفعت ٦٤ ملف في [[next]]، وواحد منهم اتقطع بعد ٤٠٩٦ بايت (زي نقل وقع في النص):
+
+~~~text
+  64 here.txt
+  64 there.txt
+comm -3 here.txt there.txt | wc -l
+0
+~~~
+
+نفس العدد، ونفس الأسامي، و [[comm]] بيقول مفيش ولا فرق. والملف بايظ. الحجم الكلي ([[du]]) كمان بيقرّب، وبيختلف بين نظامين من غير أي مشكلة.
+
+---
+
+## ٣. قارن المحتوى: [[verify.sh]]
+
+~~~bash verify.sh
+#!/usr/bin/env bash
+# verify.sh <local dir> <remote dir> : كل ملف وصل بنفس المحتوى؟
+set -euo pipefail
+export LC_ALL=C
+source ./conn.sh
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+list='find . -type f -exec md5sum {} +'
+(cd "$1" && eval "$list") | sed 's/^\([0-9a-f]\{32\}\) \*/\1  /' | sort -k2 > "$tmp/here"
+"$__{SSH[@]}" "cd '$2' && $list" </dev/null | sort -k2 > "$tmp/there"
+[ -s "$tmp/here" ] && [ -s "$tmp/there" ] || { echo "EMPTY LIST: nothing was compared"; exit 2; }
+if cmp -s "$tmp/here" "$tmp/there"; then echo "identical: $(wc -l < "$tmp/here" | tr -d ' ') files"; exit 0; fi
+awk '{ h = substr($0, 1, 32); f = substr($0, 35) }
+     NR == FNR { here[f] = h; next }
+     !(f in here)   { print "EXTRA     " f; next }
+     here[f] != h   { print "DIFFERENT " f }
+     { delete here[f] }
+     END { for (f in here) print "MISSING   " f }' "$tmp/here" "$tmp/there" | sort
+exit 1
+~~~
+
+~~~text bash verify.sh site /home/u742/site/next
+DIFFERENT ./img/leaf-33.bin
+exit=1
+~~~
+
+وبعد ما مسحت ملف هناك وزوّدت واحد:
+
+~~~text
+DIFFERENT ./img/leaf-33.bin
+EXTRA     ./old.txt
+MISSING   ./img/leaf 01 copy.bin
+~~~
+
+حتة حتة:
+
+- [[cd]] الأول وبعده [[find .]]: عشان الأسامي تطلع [[./img/…]] على الطرفين. لو كتبت المسار الكامل كل السطور هتختلف.
+- **الـ [[sed]] ده مش زينة.** نفس الملف، ونفس البصمة، وسطرين مختلفين:
+
+~~~text
+e26d35ce95912f8b8e3c75c7a27eae54 *index.html      (Git Bash على ويندوز)
+e26d35ce95912f8b8e3c75c7a27eae54  index.html      (السيرفر)
+~~~
+
+  النجمة = «قريته binary». من غير ما نشيلها [[cmp]] هيقول إن **كل** الملفات مختلفة. لو فحص قالك «كله غلط»، شك في الفحص الأول.
+- [[sort -k2]] مع [[LC_ALL=C]]: ترتيب بالاسم، ونفس الترتيب على أي جهاز.
+- [[cmp -s]]: الملفين متطابقين بايت ببايت؟ من غير كلام، كود الخروج بس.
+- [[awk]] بيشتغل لو فيه فرق: بيحفظ اللي هنا، ويقارن اللي هناك، واللي فضل في الآخر = ناقص.
+- [[</dev/null]] على [[ssh]]: عشان ميسحبش الـ stdin بتاع السكربت.
+
+**حاول تكسره:** أخطر فحص هو اللي بيقول «تمام» وهو مشافش حاجة. قايمتين فاضيين متطابقين!
+
+~~~text
+bash verify.sh site /home/u742/nothing    sh: cd: line 0: can't cd to /home/u742/nothing: No such file or directory   exit=2
+bash verify.sh فولدر-فاضي …/next          EMPTY LIST: nothing was compared                                            exit=2
+~~~
+
+[[pipefail]] مسك الأولى، وسطر [[-s]] مسك التانية.
+
+---
+
+## ٤. متبدّلش غير بعد الإثبات: [[put.sh]]
+
+~~~bash put.sh
+#!/usr/bin/env bash
+# put.sh <local dir> : يرفع لفولدر جديد، ويثبت إنه وصل، وبعدين يبدّل
+set -euo pipefail
+source ./conn.sh
+R=/home/u742/site
+"$__{SSH[@]}" "rm -rf $R/next && mkdir -p $R/next" </dev/null
+tar czf - -C "$1" . | "$__{SSH[@]}" "tar xzf - -C $R/next"
+bash verify.sh "$1" "$R/next"
+"$__{SSH[@]}" "set -e; cd $R; rm -rf prev; if [ -e live ]; then mv live prev; fi; mv next live" </dev/null
+echo "live now: $("$__{SSH[@]}" "grep -o '<h1>[^<]*' $R/live/index.html" </dev/null)"
+~~~
+
+~~~text bash put.sh site
+identical: 64 files
+live now: <h1>Plants v2
+~~~
+
+[[set -e]] هو القفل: [[verify.sh]] لو خرج بـ 1، سطر التبديل مبيتنفذش. جرّبت أقطع الـ stream بعد ٩٠ ألف بايت ([[| head -c 90000 |]] في النص):
+
+~~~text
+tar: -: Cannot write: Broken pipe
+tar: unexpected end of file
+tar: short read
+exit=1
+~~~
+
+والموقع فضل [[Plants v3]] زي ما هو. والرجوع للي قبله تبديل عكسي على السيرفر:
+
+~~~bash
+ssh … 'set -e; cd /home/u742/site; mv live bad; mv prev live; mv bad prev'
+~~~
+
+**حدود الطريقة:** بين الـ [[mv]] الأولى والتانية فيه لحظة مفيهاش [[live]]. على موقع عليه زحمة استخدم رابط (symlink) بيتبدّل مرة واحدة (مشروع «نشر بنسخ ورجوع» في تاب bash). وفي استضافة مبتسمحش تغيّر اسم [[public_html]] بدّل اللي جواه، زي درس «موقع ثابت كبير».
+
+و [[md5]] هنا لكشف **التلف** بس. لو خايف من حد بيغيّر الملفات قصدًا استخدم [[sha256sum]] (نفس السكربت، والبصمة ٦٤ حرف فـ [[32]] تبقى [[64]] و [[35]] تبقى [[67]]).
+
+---
+
+## ٥. البدايل
+
+| البديل | ليه لأ هنا |
+|---|---|
+| عدد الملفات أو [[du]] | ملف مقطوع بيتعدّ |
+| الحجم لكل ملف | بيمسك المقطوع، ومبيمسكش تعديل بنفس الطول |
+| [[rsync -c]] | ممتاز ومش محتاج كل ده، بس مش موجود في Git Bash ولا في كل استضافة |
+| تفتح الموقع وتبص | هتبص على خمس صور من ستين |
+| [[md5sum -c]] على السيرفر | شغال، بس مبيقولكش على الملفات **الزيادة** |
+
+---
+
+## الخلاصة
+
+| السؤال | الأداة |
+|---|---|
+| مفتاح ولا شبكة؟ | رسالة [[ssh]] مع [[BatchMode]] و [[ConnectTimeout]] |
+| وصل كام ملف؟ | [[find | wc -l]]، ومش كفاية |
+| كل ملف سليم؟ | [[md5sum]] على الطرفين و [[cmp]] |
+| إمتى أبدّل؟ | بعد [[identical]] بس |`,
+          deep: {
+            why: R`«مفيش رسالة غلط» و «العدد مظبوط» الاتنين بيبقوا صح والموقع بايظ. ملف JS مقطوع بيوقّع الصفحة كلها، وصورة مقطوعة بيلاقيها عميل بعد أسبوع. المقارنة الكاملة بتاخد ثواني، ومفيش بعدها «يمكن».`,
+            how: R`البصمة بتتحسب من كل بايت في الملف، على كل طرف لوحده، واللي بيتنقل على الشبكة سطر لكل ملف مش الملف. فمقارنة موقع كبير بتكلّف قراية الديسك بس. والقايمتين بنفس الشكل ونفس الترتيب، فـ [[cmp]] بيقول نعم أو لأ، و [[awk]] بيقول مين.`,
+            when: R`أي نقل ملفات مش بـ [[rsync]]: موقع static، نسخة احتياطية قبل ما تمسح الأصل، نقل صور لسيرفر جديد. وقبل أي [[rm]] للنسخة القديمة.`,
+            mistakes: R`- تعدّ الملفات وتقول «وصل».
+- تقارن بعد ما بدّلت، مش قبل.
+- تنسى نجمة Git Bash فكل حاجة تبان مختلفة.
+- قايمتين فاضيين = «متطابق».
+- تعمل مفتاح جديد والمشكلة في البورت.
+- تفك الأرشيف فوق الموقع الشغال.`,
+          },
+          sol: R`[[find | wc -l]] على الطرفين [[64]]، و [[comm -3]] بيقول صفر فروق. [[verify.sh]] قال [[DIFFERENT ./img/leaf-33.bin]] وخرج بـ 1، ولو كان جوه [[put.sh]] مكانش هيبدّل.
+
+اتجرّب من Git Bash على ويندوز 11 لـ [[alpine:3.20]] فيه OpenSSH (المفتاح في فولدر المعمل). اليوزر والموقع مخترعين.`,
+          ref: [
+            { t: "ssh_config(5): BatchMode, ConnectTimeout, IdentitiesOnly", url: "https://man.openbsd.org/ssh_config" },
+            { t: "ssh(1): exit status (255 on error)", url: "https://man.openbsd.org/ssh" },
+            { t: "md5sum(1)", url: "https://man7.org/linux/man-pages/man1/md5sum.1.html" },
+            { t: "cmp(1)", url: "https://man7.org/linux/man-pages/man1/cmp.1.html" },
+            { t: "comm(1)", url: "https://man7.org/linux/man-pages/man1/comm.1.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا الرسالة:** لكل واحدة قول السبب، وأول حاجة تعملها، وحاجة **متعملهاش**: (أ) [[Permission denied (publickey)]] (ب) [[Connection refused]] (ج) [[Connection timed out during banner exchange]] (د) [[Host key verification failed]] بعد ست شهور شغل.`, done: R`أربع إجابات، وفي كل واحدة «متعملش» منطقية.`, sol: R`~~~text
+(أ) وصلت للسيرفر والمفتاح مش مقبول.   ضيف deploy.pub في اللوحة، واتأكد من اسم اليوزر   |  متلمسش الفايروول
+(ب) الجهاز بيرد ومفيش حاجة على البورت. راجع رقم البورت في اللوحة                       |  متعملش مفتاح جديد
+(ج) الاتصال اتفتح والسيرفر ساكت.       استنى وجرّب، وبعدين اسأل الاستضافة               |  متعيدش الرفع في لوب
+(د) بصمة السيرفر غير اللي عندك.        قارنها باللي في لوحة الاستضافة                  |  متمسحش سطر known_hosts على طول
+~~~
+
+الغلطة الشائعة في (د): تعمل اللي الرسالة بتقترحه وتمسح السطر. لو الاستضافة فعلًا غيّرت السيرفر هتلاقي إعلان أو بصمة جديدة في اللوحة. لو مفيش، ممكن حد في النص بيستقبل ملفاتك.` },
+            { lvl: 'تطبيق', t: R`**صلّح البايظ:** السكربت ده بيقول «upload OK» دايمًا: [[[ "$(find site -type f | wc -l)" = "$(find t2 -type f | wc -l)" ] && echo "upload OK"]]. اثبت إنه غلط بنسخة محلية ([[cp -r site t2]]) فيها ملف مقطوع، وصلّحه بسطر أو اتنين من غير ssh.`, done: R`القديم بيقول OK على النسخة البايظة، والجديد بيقول اسم الملف.`, sol: R`~~~bash
+cp -r site t2; head -c 100 site/img/leaf-10.bin > t2/img/leaf-10.bin
+[ "$(find site -type f | wc -l)" = "$(find t2 -type f | wc -l)" ] && echo "upload OK"
+diff <(cd site && find . -type f -exec md5sum {} + | LC_ALL=C sort -k2) \
+     <(cd t2   && find . -type f -exec md5sum {} + | LC_ALL=C sort -k2) && echo "really OK"
+~~~
+
+~~~text الناتج
+upload OK
+9c9
+< a89807f3c1b2ba63cce4db53d6a421fe *./img/leaf-10.bin
+---
+> aef46626c2b835f98b1245d367699fc9 *./img/leaf-10.bin
+~~~
+
+- الاتنين على نفس الجهاز، فمش محتاجين نشيل النجمة.
+- [[<( )]] بيخلي ناتج الأمر يتقري كأنه ملف (درس «diff <( ) و comm و cmp»).
+- [[really OK]] مطلعتش لأن [[diff]] خرج بـ 1. ولو الفولدرين فاضيين هتطلع! ده نفس فخ القايمتين الفاضيين، وعشان كده [[verify.sh]] فيه [[-s]].` },
+            { lvl: 'تطبيق', t: R`**ابني [[put-changed.sh]]:** الموقع ٦٠ صورة وبتعدّل سطر واحد. ابعت الملفات اللي محتواها اتغيّر أو الجديدة بس، فوق **نسخة** من اللي شغال، واثبت، وبدّل. وجرّب حالة ملف اتمسح عندك.`, done: R`بيطبع [[send]] للمتغيّر بس، ومرة تانية [[nothing to send]]، وملف ممسوح عندك بيوقف التبديل بـ [[EXTRA]].`, sol: R`~~~bash put-changed.sh
+#!/usr/bin/env bash
+# put-changed.sh <local dir> : يبعت اللي محتواه اتغيّر أو جديد بس، فوق نسخة من اللي شغال
+set -euo pipefail
+export LC_ALL=C
+source ./conn.sh
+R=/home/u742/site
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+list='find . -type f -exec md5sum {} +'
+(cd "$1" && eval "$list") | sed 's/^\([0-9a-f]\{32\}\) \*/\1  /' | sort > "$tmp/here"
+"$__{SSH[@]}" "cd $R/live && $list" </dev/null | sort > "$tmp/there"
+[ -s "$tmp/here" ] && [ -s "$tmp/there" ] || { echo "EMPTY LIST"; exit 2; }
+comm -23 "$tmp/here" "$tmp/there" | cut -c35- > "$tmp/send"
+[ -s "$tmp/send" ] || { echo "nothing to send"; bash verify.sh "$1" "$R/live"; exit; }
+sed 's/^/send /' "$tmp/send"
+"$__{SSH[@]}" "rm -rf $R/next && cp -a $R/live $R/next" </dev/null
+tar czf - -C "$1" -T "$tmp/send" | "$__{SSH[@]}" "tar xzf - -C $R/next"
+bash verify.sh "$1" "$R/next"
+"$__{SSH[@]}" "set -e; cd $R; rm -rf prev; mv live prev; mv next live" </dev/null
+echo "live now: $("$__{SSH[@]}" "grep -o '<h1>[^<]*' $R/live/index.html" </dev/null)"
+~~~
+
+~~~text الناتج (غيّرت صورة وصفحة، وزوّدت ملف)
+send ./img/leaf-20.bin
+send ./index.html
+send ./img/new leaf.txt
+identical: 65 files
+live now: <h1>Plants v3
+~~~
+
+- الترتيب هنا بالسطر كله ([[sort]] من غير [[-k2]]) لأن [[comm]] بيقارن السطر كله: بصمة واسم مع بعض. فملف بنفس الاسم وبصمة تانية بيبان «عندك بس». ده الفرق عن مقارنة الأسامي.
+- [[cut -c35-]] = من الحرف ٣٥: بعد ٣٢ حرف بصمة ومسافتين.
+- [[cp -a live next]] على السيرفر نفسه: الستين صورة مبيتنقلوش على النت.
+- ملف مسحته عندك:
+
+~~~text
+send ./index.html
+EXTRA     ./img/leaf-05.bin
+exit=1
+~~~
+
+السكربت وقف ومبدّلش، ومامسحش من نفسه. القرار ليك: امسحه من [[next]]، أو ارفع كله بـ [[put.sh]]. الغلطة الشائعة: تخلّي السكربت يمسح أي زيادة لوحده، ويوم ما تشغّله من الفولدر الغلط يمسح الموقع.` },
+            { lvl: 'تحدي', t: R`**اكسر [[put.sh]]:** اقطع الـ stream في نص الرفع، واتأكد إن الموقع متلمسش. وبعدين فكّر: لو شلت سطر [[verify.sh]]، إيه القطع اللي لسه [[set -o pipefail]] هيمسكه، وإيه اللي هيعدّي منه؟`, done: R`الموقع على النسخة القديمة بعد القطع، وكتبت مثال واحد على الأقل بيعدّي من [[pipefail]].`, sol: R`~~~bash
+sed 's/tar czf - -C "$1" . |/tar czf - -C "$1" . | head -c 90000 |/' put.sh > put-cut.sh
+bash put-cut.sh site; echo "exit=$?"
+~~~
+
+~~~text الناتج
+tar: -: Cannot write: Broken pipe
+tar: Error is not recoverable: exiting now
+tar: unexpected end of file
+tar: short read
+exit=1
+~~~
+
+[[pipefail]] بيمسك أي أمر في السلسلة خرج بغلط، والـ [[tar]] على الناحيتين خرجوا بغلط هنا. اللي بيعدّي منه: حاجة محدش بلّغ عنها.
+
+- ملف اتعدّل على السيرفر بعد الفك (حد تاني، أو سكربت الاستضافة).
+- ملف نسيت تزوّده في قايمة [[tar]]: مفيش غلط، هو بس مش موجود.
+- أداة بتنقل وبتخرج بـ 0 وهي متخطية ملفات.
+
+[[pipefail]] بيقول «محدش اشتكى». [[verify.sh]] بيقول «هما هما». محتاج الاتنين.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`], sh: R`bash`, run: R`export LC_ALL=C
+mkdir -p site/img; for i in 1 2 3; do head -c $((i * 5000)) /dev/urandom > "site/img/leaf $i.bin"; done; echo hi > site/index.html
+cp -r site there; head -c 4096 "site/img/leaf 2.bin" > "there/img/leaf 2.bin"
+echo "count: $(find site -type f | wc -l | tr -d ' ') $(find there -type f | wc -l | tr -d ' ')"
+rm there/index.html; echo x > there/old.txt
+list() { (cd "$1" && find . -type f -exec md5sum {} +) | sed 's/^\([0-9a-f]\{32\}\) \*/\1  /' | sort -k2; }
+list site > a.txt; list there > b.txt
+awk '{ h = substr($0, 1, 32); f = substr($0, 35) }
+     NR == FNR { here[f] = h; next }
+     !(f in here)   { print "EXTRA     " f; next }
+     here[f] != h   { print "DIFFERENT " f }
+     { delete here[f] }
+     END { for (f in here) print "MISSING   " f }' a.txt b.txt | sort`, expect: [R`count: 4 4`, R`DIFFERENT ./img/leaf 2.bin`, R`EXTRA     ./old.txt`, R`MISSING   ./index.html`] },
+          ],
+        },
       ]
     }
 ]);
