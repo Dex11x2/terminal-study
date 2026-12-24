@@ -2680,7 +2680,562 @@ PowerShell (ويندوز): [[3 .py]] و [[2 .md]] و [[2 .PNG]] و [[1]] (اسم
 Python: [[[('.py', 3), ('.md', 2), ('.png', 2), ('.jpg', 1)] ]]: الـ [[lower()]] جمع الاتنين، و [[rglob('*.*')]] ساب Makefile، و [[.git]] اتشال بالشرط.
 
 التلاتة صح، بس كل واحد ليه افتراضات مختلفة. وده سبب إنك تختبر سكربت التنضيف على فولدر تجربة الأول، أيًا كانت اللغة.`
-        }
+        },
+        {
+          cmd: "اتقفل غصب ولا بالراحة؟ ملف قفل",
+          title: "البرنامج وهو بيفتح لازم يعرف: المرة اللي فاتت قفل عادي، ولا وقع وساب شغل، ولا فيه نسخة تانية شغّالة دلوقتي؟ ملف قفل ماسكه نظام التشغيل بيجاوب التلاتة",
+          learn: R`تكتب موديول صغير بيمسك قفل على ملف في ويندوز ولينكس، وبيرجّع شغل التشغيلة اللي وقعت، ومبيلمسش شغل نسخة لسه عايشة. وتثبته بقتل البرنامج فعلًا، وبـ ٤٠ نسخة بتفتح وتقفل مع بعض.`,
+          out: R`كاشير بيتقتل وفيه فاتورة مفتوحة، والتشغيلة الجاية بتقول [[CRASHED: saturday left: items=4]]. ومن غير «باب» واحد للأقفال نفس الكود طلّع ١٢ بلاغ كداب من ٤٠.`,
+          desc: R`كاشير بيسجّل الفاتورة وهي مفتوحة. الجهاز وقف في النص. لما البرنامج يفتح تاني عنده تلات احتمالات، وكل واحد ليه تصرّف:
+- قفل بالراحة: ابدأ نضيف.
+- وقع: رجّع الفاتورة.
+- نسخة تانية لسه شغّالة: **متلمسش حاجتها**.
+علامة زي «ملف اسمه running» مبتفرّقش: لما البرنامج يتقتل محدش بيمسحها. الحل: البرنامج يمسك **قفل من نظام التشغيل** على ملف. النظام بيفك القفل لوحده لما البروسس يموت، مهما كانت طريقة موته.
+فـ: ملف موجود + قفل محدش ماسكه = وقع. ملف موجود + قفل ممسوك = شغّال.`,
+          example: R`from runlock import Run
+
+run = Run("runs", "friday")
+for old, work in run.start():
+    print("CRASHED:", old, work)
+run.save("items=3")
+run.finish()`,
+          lines: [
+            R`الموديول اللي هنكتبه تحت.`,
+            R`فولدر الأقفال، واسم التشغيلة دي.`,
+            R`[[start]] بيمسك القفل، وبيرجّع قايمة باللي وقع قبل كده: الاسم وملف الشغل.`,
+            R`انت اللي بتقرر: تعرضه على المستخدم أو ترجّعه لوحده.`,
+            R`بيحفظ الشغل المفتوح. ممكن تتنادى كل تغيير.`,
+            R`القفل العادي: بيشيل ملف الشغل والقفل. لو البرنامج مات قبلها هيفضلوا، وده المطلوب.`,
+          ],
+          try: R`شغّل [[python till.py friday 60]] وفي ترمنال تاني شغّل نفس الأمر. وبعدين اقطع الأول بـ [[Ctrl+C]]، وشغّل تاني.`,
+          pre: ["python/retry و backoff", { to: "bash/exec 9> و flock", why: R`نفس الفكرة من الشِل على لينكس` }],
+          teach: R`## ١. الموديول
+
+~~~python runlock.py
+"""runlock.py : كل تشغيلة ليها ملف قفل، والنظام هو اللي بيقول عايشة ولا ماتت"""
+import os
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+if os.name == "nt":
+    import msvcrt
+
+    def grab(fd):
+        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+else:
+    import fcntl
+
+    def grab(fd):
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def try_lock(path):
+    """رقم الملف وهو مقفول، أو None لو حد تاني ماسكه"""
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        grab(fd)
+        return fd
+    except OSError:
+        os.close(fd)
+        return None
+
+
+class Run:
+    def __init__(self, folder, name):
+        self.folder = Path(folder)
+        self.folder.mkdir(exist_ok=True)
+        self.name = name
+        self.lock = self.folder / f"{name}.lock"
+        self.draft = self.folder / f"{name}.draft"
+
+    @contextmanager
+    def gate(self):
+        """باب واحد: نسخة واحدة بس تبص على الأقفال أو تغيّرها في نفس اللحظة"""
+        for _ in range(100):
+            fd = try_lock(self.folder / "gate")
+            if fd is not None:
+                break
+            time.sleep(0.05)
+        else:
+            raise SystemExit("gate is stuck for 5 seconds")
+        try:
+            yield
+        finally:
+            os.close(fd)
+
+    def start(self):
+        """بيرجّع شغل التشغيلات اللي وقعت: [(الاسم, ملف الشغل أو None)]"""
+        with self.gate():
+            crashed = []
+            for lock in sorted(self.folder.glob("*.lock")):
+                fd = try_lock(lock)
+                if fd is None:
+                    print(f"{lock.name}: another copy is running, leave it")
+                    continue
+                os.close(fd)
+                crashed.append((lock.stem, self.keep(lock.with_suffix(".draft"))))
+                lock.unlink()
+            self.fd = try_lock(self.lock)
+            if self.fd is None:
+                raise SystemExit(f"{self.name} is already running")
+            return crashed
+
+    def keep(self, draft):
+        """الشغل المتساب بيتشال على جنب باسم جديد، ومبيتمسحش"""
+        if not draft.exists():
+            return None
+        saved = draft.with_name(f"{draft.stem}-{time.time_ns()}.recovered")
+        os.replace(draft, saved)
+        return saved
+
+    def save(self, text):
+        """الكتابة في ملف جنبه، وبعدين استبدال في خطوة واحدة"""
+        tmp = self.draft.with_suffix(".tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, self.draft)
+
+    def finish(self):
+        with self.gate():
+            self.draft.unlink(missing_ok=True)
+            os.close(self.fd)
+            self.lock.unlink(missing_ok=True)
+~~~
+
+بالحتة:
+
+- **[[grab]]** ليها نسختين، لأن كل نظام ليه نداء: [[msvcrt.locking]] في ويندوز، و [[fcntl.flock]] في لينكس وماك. [[NB]] في الاتنين = non-blocking: لو مشغول ارجع بخطأ فورًا ومتستناش.
+- **[[try_lock]]** بيرجّع [[fd]]، رقم الملف المفتوح. القفل عايش طول ما الرقم ده مفتوح، فبنحفظه في [[self.fd]]. لو سبته متغيّر محلي وقفلته القفل راح.
+- **[[start]]** بيلف على كل [[.lock]] ويحاول يمسكه. مقدرش؟ صاحبه عايش. قدر؟ صاحبه مات.
+- **[[keep]]** بينقل الشغل المتساب لاسم جديد **ومبيمسحوش**. لو البرنامج وقع تاني وهو بيرجّعه، الملف لسه موجود.
+- **[[save]]** بيكتب في [[.tmp]] وبعدين [[os.replace]]. السبب في الجزء ٣.
+- **[[finish]]** آخر سطر في القفل العادي بس.
+
+---
+
+## ٢. جرّبه بالقتل، مش بالكلام
+
+~~~python till.py
+"""till.py : كاشير مخترع بيسجّل الفاتورة وهي مفتوحة. python till.py <الاسم> <كام ثانية>"""
+import os
+import sys
+import time
+from runlock import Run
+
+name, seconds = sys.argv[1], int(sys.argv[2])
+run = Run("runs", name)
+for old, work in run.start():
+    print(f"CRASHED: {old} left: {work.read_text(encoding='utf-8') if work else 'nothing saved'}")
+
+print(f"{name} open, pid {os.getpid()}", flush=True)
+for second in range(seconds):
+    run.save(f"items={second + 1}")
+    time.sleep(1)
+run.finish()
+print(f"{name} closed normally")
+~~~
+
+~~~bash demo.sh
+#!/usr/bin/env bash
+# demo.sh <python> : قفل عادي، وبعدين قتل، وبعدين نسختين مع بعض
+py=$__{1:-python3}
+rm -rf runs
+echo "--- 1 normal"; "$py" till.py friday 1; ls runs
+echo "--- 2 killed"
+"$py" till.py saturday 60 > out.txt & sleep 3
+pid=$(sed -n 's/.*pid //p' out.txt)
+"$py" -c 'import os, signal, sys; os.kill(int(sys.argv[1]), getattr(signal, "SIGKILL", signal.SIGTERM))' "$pid"
+wait; ls runs
+echo "--- 3 next start"; "$py" till.py sunday 1; ls runs | sed 's/-[0-9]*/-<time>/'
+echo "--- 4 two at once"; "$py" till.py monday 5 > out.txt & sleep 2
+"$py" till.py tuesday 1; "$py" till.py monday 1; echo "exit=$?"; wait
+~~~
+
+[[SIGKILL]] في لينكس و [[os.kill]] في ويندوز بيقفلوا البروسس من غير ما ياخد فرصة ينضّف وراه. الرقم من [[out.txt]] بتاع النسخة اللي **احنا** شغّلناها، مش «كل python».
+
+~~~text bash demo.sh
+--- 1 normal
+friday open, pid 34164
+friday closed normally
+gate
+--- 2 killed
+gate
+saturday.draft
+saturday.lock
+--- 3 next start
+CRASHED: saturday left: items=4
+sunday open, pid 46600
+sunday closed normally
+gate
+saturday-<time>.recovered
+--- 4 two at once
+monday.lock: another copy is running, leave it
+tuesday open, pid 32912
+tuesday closed normally
+monday.lock: another copy is running, leave it
+monday is already running
+exit=1
+~~~
+
+- بعد القفل العادي فاضل [[gate]] بس.
+- بعد القتل القفل والشغل موجودين. ومفيش كود اتنفّذ وقت الموت: النظام فك القفل لوحده.
+- في الرابعة، [[tuesday]] شافت [[monday]] عايشة ومشيت، و [[monday]] تانية اترفضت.
+
+---
+
+## ٣. ليه [[os.replace]]؟
+
+[[open(path, "w")]] بيفضّي الملف **الأول** وبعدين يكتب. لو مات بينهم، راح القديم والجديد. قستها: قتلت برنامج بيكتب ملف حوالي ٤ ميجا ٢٠ مرة:
+
+| الطريقة | ويندوز 11 | لينكس (كونتينر) |
+|---|---|---|
+| [[open("w")]] على الملف نفسه | ١١ و ١٢ ملف باظوا من ٢٠ | ١٨ و ١٧ |
+| [[.tmp]] وبعدين [[os.replace]] | صفر | صفر |
+
+(السكربت [[torn.py]] في التدريب الأخير.) [[replace]] بيبدّل الاسم في خطوة واحدة: اللي بيقرا يا إما يلاقي القديم كامل يا إما الجديد كامل. و [[os.fsync]] بيقول للنظام «اكتبه على الديسك فعلًا» قبل التبديل، عشان قطع الكهربا؛ ده من التوثيق، لأن قتل البروسس لوحده مبيختبرهوش.
+
+---
+
+## ٤. ليه [[gate]]؟ الفخ اللي مبيظهرش وانت لوحدك
+
+أول نسخة كتبتها كانت من غيره، وعدّت التجارب الأربعة. بس فيها لحظتين:
+
+- نسخة عملت ملف القفل **ولسه مقفلتوش**: نسخة تانية بتبص في اللحظة دي بتشوف قفل محدش ماسكه = «وقع».
+- نسخة بتقفل عادي، فكّت القفل **ولسه ممسحتش الملف**: نفس البلاغ الكداب.
+
+~~~python race.py
+"""race.py : ٤٠ نسخة بتفتح وتقفل مع بعض. أي CRASHED هنا كدب"""
+import subprocess, sys
+code = "from runlock import Run; import sys; r = Run('race', sys.argv[1]); print(len(r.start())); r.save('x'); r.finish()"
+total = false = failed = 0
+for _ in range(5):
+    ps = [subprocess.Popen([sys.executable, "-c", code, f"till-{i}"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for i in range(8)]
+    for p in ps:
+        out, err = p.communicate()
+        total += 1
+        failed += p.returncode != 0
+        if p.returncode: print(err.strip().splitlines()[-1])
+        else: false += int(out.strip().splitlines()[-1])
+print(f"{total} runs, {false} false crashes, {failed} failed")
+~~~
+
+كل النسخ هنا بتقفل بالراحة، فأي [[crash]] كدب:
+
+| | ويندوز 11 | لينكس |
+|---|---|---|
+| من غير [[gate]] | ٦ و ٨ و ١٢ بلاغ كداب من ٤٠، و ٣ أو ٤ نسخ وقعت بـ [[PermissionError]] | ٢ و ١ و ٣ |
+| بالـ [[gate]] | صفر | صفر |
+
+[[gate]] ملف قفل واحد لازم تمسكه قبل ما **تبص** على الأقفال أو تغيّرها، وبتسيبه بعد أجزاء من الثانية. و [[gate]] نفسه **مبيتمسحش أبدًا**، عشان ميبقاش عنده نفس المشكلة. ولو نسخة ماتت وهي ماسكاه؟ النظام بيفكه.
+
+---
+
+## ٥. حدوده
+
+- **فولدر على شبكة أو بيتزامن** (NFS، OneDrive، Dropbox): أقفال الملفات هناك مش مضمونة. حط [[runs]] على ديسك الجهاز.
+- **[[multiprocessing]] بطريقة fork على لينكس:** الابن بيورث الملف المفتوح، فالقفل يفضل ممسوك بعد موت الأب. اعمل العمّال الأول وبعدين امسك القفل.
+- **[[flock]] اتفاق:** برنامج تاني مبيسألش على القفل يقدر يكتب في الملف عادي في لينكس.
+- **على ويندوز** البايت المقفول محدش غيرك يقراه، فمتكتبش معلومات في ملف القفل نفسه. الشغل في [[.draft]] لوحده.`,
+          deep: {
+            why: R`«استرجاع الشغل» اللي بتشوفه في المحررات والمتصفحات مبني على السؤال ده. لو جاوبته غلط ناحية، المستخدم بيخسر ساعة شغل. ولو غلط الناحية التانية، بترجّع شغل نسخة شغّالة وتبوّظ الاتنين.`,
+            how: R`القفل مش معلومة مكتوبة في الملف؛ ده سطر في جدول جوه نظام التشغيل مربوط بالملف المفتوح. لما البروسس يموت لأي سبب النظام بيقفل كل ملفاته، فالقفل بيروح معاها. عشان كده مفيش كود لازم يشتغل وقت الموت.`,
+            when: R`أي برنامج ليه شغل مفتوح لازم يعيش بعد الوقوع: محرر، كاشير، تحميل كبير، أو سكربت شغلانته بتاخد ساعات. ولو عايز «نسخة واحدة بس» من سكربت cron على لينكس، [[flock -n]] من الشِل كفاية.`,
+            mistakes: R`- ملف [[running]] من غير قفل: مبيتمسحش لو البرنامج اتقتل.
+- [[finish()]] جوه [[finally]] (التدريب الأول).
+- تكتب رقم البروسس وتسأل عليه (التدريب التاني).
+- تمسح الشغل المسترجع قبل ما المستخدم يشوفه.
+- تكتب فوق الملف الأصلي على طول.`,
+          },
+          sol: R`طول ما الأول شغّال: [[friday is already running]]. بعد [[Ctrl+C]]: [[CRASHED: friday left: items=…]]، لأن [[Ctrl+C]] في بايثون بيرمي [[KeyboardInterrupt]] والبرنامج بيخرج قبل ما يوصل [[finish]].
+
+اتجرّب على Python 3.14 في ويندوز 11، و Python 3.15 في [[python:3-alpine]]. رقم [[items]] بيختلف ثانية بين مرة ومرة.`,
+          ref: [
+            { t: "Python: msvcrt.locking", url: "https://docs.python.org/3/library/msvcrt.html" },
+            { t: "Python: fcntl.flock", url: "https://docs.python.org/3/library/fcntl.html" },
+            { t: "Python: os.replace, os.fsync", url: "https://docs.python.org/3/library/os.html" },
+            { t: "flock(2)", url: "https://man7.org/linux/man-pages/man2/flock.2.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**صلّح البايظ:** زميلك حط [[run.finish()]] جوه [[finally]] «عشان ننضّف دايمًا». البرنامج وقع بـ [[ValueError]] في النص. التشغيلة الجاية هتلاقي إيه؟ اثبتها بتشغيلتين.`, done: R`التشغيلة التانية [[found: []]] مع [[finally]]، و [[items=7]] من غيره.`, sol: R`~~~python with-finally.py
+from runlock import Run
+run = Run("runs-a", "friday")
+print("found:", [(name, work.read_text() if work else None) for name, work in run.start()])
+try:
+    run.save("items=7")
+    raise ValueError("printer is offline")
+finally:
+    run.finish()
+~~~
+
+~~~text python with-finally.py مرتين
+found: []
+ValueError: printer is offline
+found: []
+ValueError: printer is offline
+~~~
+
+[[finally]] بيشتغل وقت الـ exception كمان، فمسح الفاتورة في أكتر لحظة محتاجينها. شيل [[try/finally]] وخلّي [[finish()]] آخر سطر:
+
+~~~text
+found: []
+ValueError: printer is offline
+found: [('friday', 'items=7')]
+ValueError: printer is offline
+~~~
+
+[[finish]] معناها «خلصنا بالراحة»، مش «نضّف». التنضيف بعد الموت شغلة النظام.` },
+            { lvl: 'تطبيق', t: R`**قارن بديل:** كتير بيكتبوا رقم البروسس في ملف ويسألوا «الرقم ده عايش؟». اكتب [[pidfile.py]] بيعمل كده، وهات حالة بيقول فيها [[running]] والبرنامج ميت.`, done: R`نفس السكربت قال [[crashed]] وبعدين [[running]] من غير ما البرنامج يرجع.`, sol: R`~~~python pidfile.py
+"""pidfile.py : القفل برقم البروسس. python pidfile.py <ملف>"""
+import os
+import subprocess
+import sys
+
+
+def alive(pid):
+    if os.name == "nt":
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True).stdout
+        return str(pid) in out
+    try:
+        os.kill(pid, 0)          # 0 = اسأل بس، مبيبعتش حاجة
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+pid = int(open(sys.argv[1]).read())
+print("running" if alive(pid) else "crashed")
+~~~
+
+~~~bash
+python -c 'import os; open("old.pid","w").write(str(os.getpid()))'    # برنامج كتب رقمه ومات
+python pidfile.py old.pid
+python -c 'import subprocess, sys; p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(8)"]); open("old.pid", "w").write(str(p.pid))'
+python pidfile.py old.pid
+~~~
+
+~~~text الناتج
+crashed
+running
+~~~
+
+السطر التالت بيمثّل اللي بيحصل بعد إعادة تشغيل الجهاز: الأرقام بتتوزّع من الأول، وبرنامج **تاني خالص** ياخد نفس الرقم. (مثّلته بإني كتبت رقمه بإيدي، لأن الصدفة مش بتيجي بالطلب.) والنتيجة: الفاتورة مبترجعش أبدًا، والبرنامج يرفض يفتح. القفل مفيهوش رقم يتكرر.` },
+            { lvl: 'تطبيق', t: R`**اثبت إن [[gate]] لازم:** اعمل نسخة من [[runlock.py]] في فولدر تاني من غيره بـ [[sed]]، وشغّل [[race.py]] تلات مرات على كل نسخة.`, done: R`أرقام الاتنين جنب بعض.`, sol: R`~~~bash
+mkdir -p nogate && cp race.py nogate/
+sed 's/        with self\.gate():/        if True:/' runlock.py > nogate/runlock.py
+python race.py
+cd nogate && for i in 1 2 3; do python race.py; done
+~~~
+
+~~~text الناتج على ويندوز (آخر سطر من كل تشغيلة)
+40 runs, 0 false crashes, 0 failed
+40 runs, 6 false crashes, 3 failed
+40 runs, 8 false crashes, 4 failed
+40 runs, 12 false crashes, 3 failed
+~~~
+
+- [[if True:]] بيحافظ على المسافات، فبنلغي الباب من غير ما نعيد كتابة الكود.
+- الأرقام عندك هتختلف، وممكن تشغيلة تطلع صفر. **صفر مرة واحدة مش إثبات** في سباق؛ عشان كده تلات مرات وجنبهم النسخة السليمة بنفس الحمل.` },
+            { lvl: 'تحدي', t: R`**قيس الكتابة المقطوعة:** سكربت بيشغّل برنامج بيكتب JSON كبير في لفّة، ويقتله في لحظات مختلفة ٢٠ مرة، ويعدّ كام ملف مبيتقريش. مرة بـ [[open("w")]] ومرة بـ [[os.replace]].`, done: R`سطرين بالأرقام، والتاني صفر.`, sol: R`~~~python torn.py
+"""torn.py : بنقتل برنامج وهو بيكتب ٢٠ مرة، ونعدّ الملفات اللي مبقتش تتقري"""
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+WRITER = """
+import json, os, sys
+data = json.dumps({str(i): "x" * 50 for i in range(60000)})
+print("go", flush=True)
+while True:
+    if sys.argv[1] == "direct":
+        open("cart.json", "w").write(data)
+    else:
+        with open("cart.tmp", "w") as f:
+            f.write(data)
+        os.replace("cart.tmp", "cart.json")
+"""
+
+for way in ("direct", "replace"):
+    broken = 0
+    for i in range(20):
+        Path("cart.json").write_text("{}")
+        p = subprocess.Popen([sys.executable, "-c", WRITER, way], stdout=subprocess.PIPE)
+        p.stdout.readline()
+        time.sleep(0.05 + i * 0.013)
+        p.kill()
+        p.wait()
+        p.stdout.close()
+        try:
+            json.loads(Path("cart.json").read_text())
+        except ValueError:
+            broken += 1
+    print(f"{way}: {broken} of 20 broken")
+~~~
+
+~~~text الناتج (ويندوز 11)
+direct: 11 of 20 broken
+replace: 0 of 20 broken
+~~~
+
+- بنستنى كلمة [[go]] من البرنامج قبل ما نعدّ الوقت، عشان منقتلوش وهو لسه بيفتح.
+- [[0.05 + i * 0.013]]: كل مرة لحظة مختلفة، فمنقعش كل مرة في نفس الحتة من اللفّة.
+- الملف الأول [[{}]] سليم: لو اتقتل قبل ما يكتب أي حاجة الملف بيتقري، وده صح.
+- على لينكس النسبة طلعت أعلى (١٨ و ١٧). السرعة هي الفرق مش الأمان: [[replace]] صفر في الاتنين.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`py=$(command -v python3 || command -v python)
+"$py" --version > /dev/null 2>&1 || py=$(command -v python)
+cat > runlock.py <<'EOF'
+"""runlock.py : كل تشغيلة ليها ملف قفل، والنظام هو اللي بيقول عايشة ولا ماتت"""
+import os
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+if os.name == "nt":
+    import msvcrt
+
+    def grab(fd):
+        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+else:
+    import fcntl
+
+    def grab(fd):
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def try_lock(path):
+    """رقم الملف وهو مقفول، أو None لو حد تاني ماسكه"""
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        grab(fd)
+        return fd
+    except OSError:
+        os.close(fd)
+        return None
+
+
+class Run:
+    def __init__(self, folder, name):
+        self.folder = Path(folder)
+        self.folder.mkdir(exist_ok=True)
+        self.name = name
+        self.lock = self.folder / f"{name}.lock"
+        self.draft = self.folder / f"{name}.draft"
+
+    @contextmanager
+    def gate(self):
+        """باب واحد: نسخة واحدة بس تبص على الأقفال أو تغيّرها في نفس اللحظة"""
+        for _ in range(100):
+            fd = try_lock(self.folder / "gate")
+            if fd is not None:
+                break
+            time.sleep(0.05)
+        else:
+            raise SystemExit("gate is stuck for 5 seconds")
+        try:
+            yield
+        finally:
+            os.close(fd)
+
+    def start(self):
+        """بيرجّع شغل التشغيلات اللي وقعت: [(الاسم, ملف الشغل أو None)]"""
+        with self.gate():
+            crashed = []
+            for lock in sorted(self.folder.glob("*.lock")):
+                fd = try_lock(lock)
+                if fd is None:
+                    print(f"{lock.name}: another copy is running, leave it")
+                    continue
+                os.close(fd)
+                crashed.append((lock.stem, self.keep(lock.with_suffix(".draft"))))
+                lock.unlink()
+            self.fd = try_lock(self.lock)
+            if self.fd is None:
+                raise SystemExit(f"{self.name} is already running")
+            return crashed
+
+    def keep(self, draft):
+        """الشغل المتساب بيتشال على جنب باسم جديد، ومبيتمسحش"""
+        if not draft.exists():
+            return None
+        saved = draft.with_name(f"{draft.stem}-{time.time_ns()}.recovered")
+        os.replace(draft, saved)
+        return saved
+
+    def save(self, text):
+        """الكتابة في ملف جنبه، وبعدين استبدال في خطوة واحدة"""
+        tmp = self.draft.with_suffix(".tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, self.draft)
+
+    def finish(self):
+        with self.gate():
+            self.draft.unlink(missing_ok=True)
+            os.close(self.fd)
+            self.lock.unlink(missing_ok=True)
+EOF
+cat > till.py <<'EOF'
+"""till.py : كاشير مخترع بيسجّل الفاتورة وهي مفتوحة. python till.py <الاسم> <كام ثانية>"""
+import os
+import sys
+import time
+from runlock import Run
+
+name, seconds = sys.argv[1], int(sys.argv[2])
+run = Run("runs", name)
+for old, work in run.start():
+    print(f"CRASHED: {old} left: {work.read_text(encoding='utf-8') if work else 'nothing saved'}")
+
+print(f"{name} open, pid {os.getpid()}", flush=True)
+for second in range(seconds):
+    run.save(f"items={second + 1}")
+    time.sleep(1)
+run.finish()
+print(f"{name} closed normally")
+EOF
+cat > race.py <<'EOF'
+"""race.py : ٤٠ نسخة بتفتح وتقفل مع بعض. أي CRASHED هنا كدب"""
+import subprocess, sys
+code = "from runlock import Run; import sys; r = Run('race', sys.argv[1]); print(len(r.start())); r.save('x'); r.finish()"
+total = false = failed = 0
+for _ in range(5):
+    ps = [subprocess.Popen([sys.executable, "-c", code, f"till-{i}"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for i in range(8)]
+    for p in ps:
+        out, err = p.communicate()
+        total += 1
+        failed += p.returncode != 0
+        if p.returncode: print(err.strip().splitlines()[-1])
+        else: false += int(out.strip().splitlines()[-1])
+print(f"{total} runs, {false} false crashes, {failed} failed")
+EOF
+cat > demo.sh <<'EOF'
+#!/usr/bin/env bash
+# demo.sh <python> : قفل عادي، وبعدين قتل، وبعدين نسختين مع بعض
+py=$__{1:-python3}
+rm -rf runs
+echo "--- 1 normal"; "$py" till.py friday 1; ls runs
+echo "--- 2 killed"
+"$py" till.py saturday 60 > out.txt & sleep 3
+pid=$(sed -n 's/.*pid //p' out.txt)
+"$py" -c 'import os, signal, sys; os.kill(int(sys.argv[1]), getattr(signal, "SIGKILL", signal.SIGTERM))' "$pid"
+wait; ls runs
+echo "--- 3 next start"; "$py" till.py sunday 1; ls runs | sed 's/-[0-9]*/-<time>/'
+echo "--- 4 two at once"; "$py" till.py monday 5 > out.txt & sleep 2
+"$py" till.py tuesday 1; "$py" till.py monday 1; echo "exit=$?"; wait
+EOF
+bash demo.sh "$py"; "$py" race.py`, expect: [R`friday closed normally`, R`CRASHED: saturday left: items=`, R`monday.lock: another copy is running, leave it`, R`monday is already running`, R`40 runs, 0 false crashes, 0 failed`] },
+          ],
+        },
       ]
     }
 ]);
