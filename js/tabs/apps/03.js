@@ -313,7 +313,7 @@ node store-check.mjs .`,
           },
           teach: R`## شكل المشكلة جوه الملف
 
-عملنا مكتبتين من نفس الـ ٣ سطور C، لمعالج [[arm64]] زي الموبايلات. الفرق رقم واحد وقت الـ build. و [[readelf]] بيطبع الحتت اللي النظام بيحمّلها ([[LOAD]]):
+عملنا مكتبتين من نفس السطرين C، لمعالج [[arm64]] زي الموبايلات. الفرق رقم واحد وقت الـ build. و [[readelf]] بيطبع الحتت اللي النظام بيحمّلها ([[LOAD]]):
 
 ~~~text llvm-readelf -lW old.so (max-page-size=4096)
   Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
@@ -461,8 +461,8 @@ exit 2
 
 ## التصليح بالترتيب
 
-1. **مين صاحب المكتبة؟** في مشروع Capacitor أو React Native: [[find node_modules -name "libscanner.so"]]. وفي Flutter دوّر في [[~/.pub-cache]]. الاسم والمسار بيقولولك الـ plugin.
-2. **حدّثه.** أغلب الـ plugins الحية نزّلت نسخة بـ 16 KB. اقرا الـ changelog بتاعها، وبعدين **ابني وافحص تاني**. كلمة «supports 16 KB» في الـ README مش دليل على ملفك.
+1. **مين صاحب المكتبة؟** في مشروع Capacitor أو React Native: [[find node_modules -name "libscanner.so"]]. وفي Flutter دوّر في [[~/.pub-cache]]. مطلعتش؟ يبقى جاية جوه ملف [[.aar]] (مكتبة أندرويد مضغوطة) نزّله Gradle: [[grep -rl "libscanner.so" ~/.gradle/caches --include="*.aar"]] (أسامي الملفات جوه الـ zip بتبقى مكتوبة زي ما هي، فـ [[grep]] بيشوفها من غير فك). الاسم والمسار بيقولولك الـ plugin.
+2. **حدّثه.** دوّر في الـ changelog على «16 KB»، وحدّث، وبعدين **ابني وافحص تاني**. كلمة «supports 16 KB» في الـ README مش دليل على ملفك.
 3. **بتبنيها انت؟** NDK r28 وأحدث بيعمل ده لوحده. قبله محتاج الاتنين: [[-Wl,-z,max-page-size=16384]] و [[-Wl,-z,common-page-size=16384]].
 4. **الـ plugin ميت؟** بدّله. مفيش طريقة تصلّح [[.so]] جاهز من بره.
 
@@ -482,7 +482,7 @@ exit 2
             R`نفسه على الـ AAB اللي بيترفع لـ Google Play.`,
             R`فحص تاني من ملفات المشروع: أسامي التطبيق ونصوص أذونات iOS (في التمرين الأخير).`,
           ],
-          sol: R`[[BAD … built for 4 KB pages]]: دوّر على اسم الملف في [[node_modules]] أو [[~/.pub-cache]]، وحدّث الـ plugin صاحبه، وابني وافحص تاني.
+          sol: R`[[BAD … built for 4 KB pages]]: دوّر على اسم الملف في [[node_modules]] أو [[~/.pub-cache]] أو ملفات [[.aar]] عند Gradle، وحدّث الـ plugin صاحبه، وابني وافحص تاني.
 
 المكتبات هنا مبنية فعلًا بـ clang و lld لمعالج arm64 جوه Docker، والـ APKs متعملة بـ Python عشان تبقى صغيرة، والفحص اتجرّب عليها بـ Node 24. شرط Google Play ومواعيده، ونسخ AGP و NDK، و [[zipalign]] و [[bundletool]]، والمحاكي: من وثائق أندرويد، ومتجرّبوش هنا. والأرقام دي بتتغيّر، فراجع الصفحة قبل ما ترفع.`,
           practice: [
