@@ -1,33 +1,22 @@
-# منهج PowerShell (ps): 544 من 843 بند متغطي (64٪)
+# منهج PowerShell (ps): 600 من 841 بند متغطي (71٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
 | cmdlets | 241 | 241 | 0 | 0 | 121 |
-| parameters | 399 | 100 | 69 | 230 | 315 |
+| parameters | 397 | 156 | 53 | 188 | 317 |
 | مواضيع about_* | 112 | 112 | 0 | 0 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
-## parameters: ناقص 299
+## parameters: ناقص 241
 
-- **Get-Help** ناقص: `Get-Help -Detailed` `Get-Help -Path` `Get-Help -ShowWindow`. مذكور من غير شرح: `Get-Help -Name` (1) `Get-Help -Parameter` (7)
-- **Get-Command** ناقص: `Get-Command -ArgumentList` `Get-Command -ExcludeModule` `Get-Command -ListImported` `Get-Command -ParameterType` `Get-Command -UseFuzzyMatching`. مذكور من غير شرح: `Get-Command -Name` (1)
-- **Get-Member** ناقص: `Get-Member -Force` `Get-Member -Name` `Get-Member -View`. مذكور من غير شرح: `Get-Member -InputObject` (1)
-- **Set-Location** ناقص: `Set-Location -LiteralPath` `Set-Location -PassThru` `Set-Location -Path` `Set-Location -StackName`
-- **Get-ChildItem** ناقص: `Get-ChildItem -Attributes` `Get-ChildItem -CodeSigningCert` `Get-ChildItem -LiteralPath`. مذكور من غير شرح: `Get-ChildItem -Depth` (2) `Get-ChildItem -Exclude` (3) `Get-ChildItem -Hidden` (1) `Get-ChildItem -Name` (7) `Get-ChildItem -Path` (4)
-- **Get-Item** ناقص: `Get-Item -Exclude` `Get-Item -Force` `Get-Item -LiteralPath`. مذكور من غير شرح: `Get-Item -Stream` (1)
 - **New-Item** ناقص: `New-Item -Name`
-- **Copy-Item** ناقص: `Copy-Item -Container` `Copy-Item -Filter` `Copy-Item -FromSession` `Copy-Item -Include` `Copy-Item -LiteralPath` `Copy-Item -PassThru` `Copy-Item -ToSession`. مذكور من غير شرح: `Copy-Item -Destination` (2) `Copy-Item -Exclude` (1) `Copy-Item -Force` (3) `Copy-Item -Path` (3)
-- **Move-Item** ناقص: `Move-Item -PassThru` `Move-Item -Path`
-- **Rename-Item** ناقص: `Rename-Item -PassThru` `Rename-Item -Path`
-- **Remove-Item** ناقص: `Remove-Item -Exclude` `Remove-Item -Path` `Remove-Item -Stream` `Remove-Item -Confirm`. مذكور من غير شرح: `Remove-Item -Include` (1) `Remove-Item -LiteralPath` (1)
-- **Test-Path** ناقص: `Test-Path -Exclude` `Test-Path -IsValid` `Test-Path -NewerThan` `Test-Path -OlderThan` `Test-Path -Path`. مذكور من غير شرح: `Test-Path -LiteralPath` (3)
 - **Join-Path** ناقص: `Join-Path -AdditionalChildPath` `Join-Path -ChildPath` `Join-Path -Extension` `Join-Path -Path` `Join-Path -Resolve`
 - **Split-Path** ناقص: `Split-Path -Extension` `Split-Path -IsAbsolute` `Split-Path -LeafBase` `Split-Path -Path` `Split-Path -Qualifier` `Split-Path -Resolve`. مذكور من غير شرح: `Split-Path -Parent` (2)
 - **Resolve-Path** ناقص: `Resolve-Path -Force` `Resolve-Path -LiteralPath` `Resolve-Path -Path` `Resolve-Path -RelativeBasePath`. مذكور من غير شرح: `Resolve-Path -Relative` (2)
-- **Get-Content** ناقص: `Get-Content -AsByteStream` `Get-Content -Delimiter` `Get-Content -Filter` `Get-Content -Path` `Get-Content -ReadCount` `Get-Content -Stream`. مذكور من غير شرح: `Get-Content -Encoding` (1) `Get-Content -TotalCount` (2)
+- **Get-Content** ناقص: `Get-Content -AsByteStream` `Get-Content -Delimiter` `Get-Content -Filter` `Get-Content -Path` `Get-Content -ReadCount`. مذكور من غير شرح: `Get-Content -Encoding` (1) `Get-Content -Stream` (1) `Get-Content -TotalCount` (2)
 - **Set-Content** ناقص: `Set-Content -Filter` `Set-Content -Force` `Set-Content -Path`. مذكور من غير شرح: `Set-Content -NoNewline` (1) `Set-Content -Value` (1)
 - **Add-Content** ناقص: `Add-Content -Exclude` `Add-Content -Filter` `Add-Content -Force` `Add-Content -NoNewline` `Add-Content -PassThru` `Add-Content -Path` `Add-Content -Value`
 - **Out-File** ناقص: `Out-File -Append` `Out-File -FilePath` `Out-File -InputObject` `Out-File -NoClobber` `Out-File -Width`
@@ -66,6 +55,11 @@
 - **Set-ExecutionPolicy** ناقص: `Set-ExecutionPolicy -ExecutionPolicy`
 - **Get-Credential** ناقص: `Get-Credential -Credential`
 - **ConvertTo-Json** مذكور من غير شرح: `ConvertTo-Json -AsArray` (2) `ConvertTo-Json -Compress` (4)
+
+## مستبعد بقرار يدوي
+
+- `Get-Help -Path` (parameters): مساعدة خاصة بـ provider. جربته في 7.7 و 5.1: Get-Help Get-ChildItem -Path Cert: طلع نفس الناتج بالظبط من غيره (1413 حرف في 7.7 و 1491 في 5.1) ومفيهوش CodeSigningCert. مش هتفرق مع دارس.
+- `Get-Help -ShowWindow` (parameters): بيفتح نافذة GUI منفصلة فيها نفس المساعدة اللي بتطلع في الترمنال. -Online (صفحة Microsoft Learn) بيغطي نفس الاحتياج وأحدث.
 
 ## مستبعد أوتوماتيك (من حالة المرجع)
 
@@ -165,7 +159,7 @@
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter ExpiringInDays.** (1): `Get-Item -ExpiringInDays`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter Filter.** (1): `Get-Item -Filter`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter Include.** (1): `Get-Item -Include`
-- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter Path.** (1): `Get-Item -Path`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter Path.** (1): `Get-Item -Path`✓
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter SSLServerAuthentication.** (1): `Get-Item -SSLServerAuthentication`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter ApplicationName.** (1): `New-Item -ApplicationName`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter Authentication.** (1): `New-Item -Authentication`

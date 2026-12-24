@@ -408,6 +408,8 @@ Temp              255.76         45.55 FileSystem    C:\Users\ali\AppData\Local\
 
 ## ٦. الريجستري درايف: [[cd HKCU:\]] (registry provider)
 
+> **ممكن تفوّت القسم ده في أول قراية.** التنقل في الفولدرات (الأقسام اللي فوق) هو اللي هتستخدمه كل يوم. الريجستري بتحتاجه لما توصل لوحدة «تحكّم في جهازك من الترمنال»، وساعتها ارجع هنا.
+
 [[Get-PSDrive]] طلّع درايفات مش ديسكات، منها [[HKCU]] و [[HKLM]]: دول الريجستري، وبتتنقل فيه بنفس أوامر الفولدرات. الـ **key** زي الفولدر، والـ **value** (اسم وقيمة) زي خاصية جوه الفولدر. الأمثلة دي قراية بس:
 
 ~~~powershell
@@ -459,6 +461,45 @@ Remove-Item -Path HKCU:\Software\LabTool -Recurse                      # امس�
 | [[Remove-Item -Recurse]] | يمسح الـ key وكل اللي تحته. من غير [[-Recurse]] بيسأل تأكيد لو الـ key فيه keys تانية |
 
 [[-PropertyType]] بيحدد نوع القيمة: [[String]] و [[DWord]] (رقم 32 بت) و [[QWord]] و [[MultiString]] و [[ExpandString]] و [[Binary]]. وقبل أي تعديل في [[HKLM:]] خد نسخة بـ [[reg export]].
+
+---
+
+## ٧. الـ parameters بالاسم: [[-Path]] و [[-LiteralPath]] و [[-PassThru]] و [[-StackName]]
+
+لحد دلوقتي كتبت المسار على طول بعد [[cd]]. ده نفسه [[-Path]]، بس فيه حالات محتاج تكتب الـ parameter بالاسم أو تستخدم واحد تاني:
+
+~~~powershell
+New-Item -ItemType Directory -Path 'nav\[draft]', 'nav\src' -Force | Out-Null
+Set-Location -Path nav
+try { Set-Location -Path '[draft]' -ErrorAction Stop } catch { $_.Exception.Message }
+Set-Location -LiteralPath '[draft]'; (Get-Location).Path | Split-Path -Leaf
+Set-Location ..
+(Set-Location src -PassThru).Path | Split-Path -Leaf
+Set-Location ..
+Push-Location src -StackName work
+Push-Location ..\.. -StackName work
+(Get-Location -StackName work).Path | Split-Path -Leaf
+Pop-Location -StackName work; Pop-Location -StackName work
+(Get-Location).Path | Split-Path -Leaf
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+Cannot find path '[draft]' because it does not exist.
+[draft]
+src
+src
+nav
+nav
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Set-Location -Path src]] | المسار اللي رايحله، وهو الافتراضي فـ [[cd src]] هو هو. بيفهم الـ wildcards: [[*]] و [[?]] و [[[abc]]] | كل يوم، من غير ما تكتب الاسم |
+| [[Set-Location -LiteralPath '[draft]']] | نفس الحكاية بس من غير wildcards: الاسم زي ما هو حرف حرف. مع [[-Path]] الـ [[[draft]]] اتفهم كـ «حرف واحد من d r a f t» فملقاش فولدر وطلع error | أي فولدر أو ملف اسمه فيه [[[ ]]]، زي فولدرات التحميل [[[2024]]] أو [[[draft]]] |
+| [[Set-Location src -PassThru]] | [[cd]] عادةً مبيطبعش حاجة. [[-PassThru]] بيخليه يرجّع المكان الجديد كـ object، فتقدر تقرا [[.Path]] منه | في سكربت عايز يتأكد هو فين بعد ما اتنقل، أو يطبعه في اللوج |
+| [[Push-Location src -StackName work]] | بيحفظ المكان في stack باسم بدل الـ stack الافتراضي. [[Get-Location -StackName work]] بيعرض اللي فيه (الأحدث فوق: [[src]] ثم [[nav]])، و [[Pop-Location -StackName work]] بيرجع منه | سكربت كبير فيه أكتر من رحلة تنقل، كل واحدة بـ stack باسم، عشان [[Pop-Location]] من رحلة ميرجّعكش لمكان رحلة تانية |
+
+الـ stack بيتعمل أول ما تعمل [[Push-Location -StackName]] بالاسم ده. لو استخدمت الاسم قبلها، [[Set-Location -StackName work]] بيقول [[Cannot find path 'work' because it does not exist.]] (جربته في 7.7 و 5.1). وكل أمر بياخد مسار في الدرس الجاي ([[Get-ChildItem]] و [[Copy-Item]] و [[Remove-Item]]) عنده نفس الاتنين [[-Path]] و [[-LiteralPath]] بنفس الفرق.
 
 ---
 
@@ -689,6 +730,68 @@ d----           10/6/2026  9:36 AM                src
 
 ---
 
+## ٥. باقي الـ parameters: فلترة بالخصائص والأسماء والعمق
+
+فولدر تجربة فيه ملفات عادية، وملف مخفي، وفولدر اسمه فيه أقواس مربعة:
+
+~~~powershell
+New-Item -ItemType Directory -Path 'shop\src\lib', 'shop\[old]' -Force | Out-Null
+New-Item -ItemType File -Path shop\app.js, shop\app.test.js, shop\src\main.js, shop\src\lib\util.js, 'shop\[old]\v1.js', shop\.env -Value 'a' -Force | Out-Null
+(Get-Item shop\.env -Force).Attributes = 'Hidden'
+Set-Location shop
+Get-ChildItem -Path . -Name
+Get-ChildItem -Hidden -Name
+Get-ChildItem -Attributes Hidden, Directory -Name
+Get-ChildItem -Attributes !Directory -Name
+Get-ChildItem -Path *.js -Exclude *.test.js -Name
+Get-ChildItem -Recurse -Depth 1 -Name
+Get-ChildItem -Path '[old]' -Name
+Get-ChildItem -LiteralPath '[old]' -Name
+(Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert | Measure-Object).Count -ge 0
+try { Get-ChildItem . -CodeSigningCert -ErrorAction Stop } catch { $_.FullyQualifiedErrorId }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+[old]
+src
+app.js
+app.test.js
+.env
+[old]
+src
+.env
+app.js
+app.test.js
+app.js
+[old]
+src
+app.js
+app.test.js
+[old]\v1.js
+src\lib
+src\main.js
+v1.js
+True
+NamedParameterNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+~~~
+
+في Windows PowerShell 5.1 نفس الناتج، بس الترتيب بيحط [[src]] قبل [[[old]]] (قواعد الترتيب بتاعة النصوص مختلفة بين النسختين)، فمتعتمدش على ترتيب [[Get-ChildItem]] في سكربت: رتّب بـ [[Sort-Object]] لو الترتيب مهم.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-ChildItem -Path .]] | الفولدر (أو الـ pattern) اللي هتعرض محتواه. الافتراضي هو المكان الحالي، وبيقبل wildcard زي [[*.js]] | دايمًا تقريبًا، من غير ما تكتب الاسم |
+| [[Get-ChildItem -Name]] | بيرجّع الأسماء كنصوص بدل objects فيها حجم وتاريخ. مع [[-Recurse]] الاسم بيبقى نسبي ([[src\main.js]]) | لما تكون محتاج لستة أسماء بس، تطبعها أو تحطها في ملف |
+| [[Get-ChildItem -Hidden]] | المخفي **بس** ([[.env]] هنا). ده غير [[-Force]] اللي بيعرض المخفي مع العادي | لما تدوّر على ملفات مخفية بالذات، زي إعدادات أو ملفات اتخبّت بالغلط |
+| [[Get-ChildItem -Attributes Hidden, Directory]] | فلتر بالـ attributes بتاعة الملف. الفاصلة معناها «أو» فطلّع المخفي والفولدرات، و [[!Directory]] معناها «مش فولدر»، و [[+]] معناها «و» زي [[Directory+Hidden]] | لما [[-File]] و [[-Directory]] و [[-Hidden]] مش كفاية، زي «الملفات الـ ReadOnly» ([[-Attributes ReadOnly]]) |
+| [[Get-ChildItem -Exclude *.test.js]] | بيشيل الأسماء اللي بتطابق الـ pattern. بيقارن باسم الملف أو الفولدر نفسه مش المسار كله. جربته كمان من غير [[-Path]] وفي 5.1: شال [[app.test.js]] برضه | تشيل ملفات الاختبار أو [[node_modules]] من النتيجة |
+| [[Get-ChildItem -Recurse -Depth 1]] | ينزل مستوى واحد بس تحت الفولدر. [[util.js]] جوه [[src\lib]] مطلعش لأنه في المستوى التاني | فولدر كبير وعايز نظرة عامة من غير ما تستنى لفة على كل حاجة |
+| [[Get-ChildItem -LiteralPath '[old]']] | الاسم حرف حرف من غير wildcards. مع [[-Path '[old]']] رجّع ولا حاجة لأن [[[old]]] اتفهمت «حرف من o أو l أو d» | أي فولدر اسمه فيه [[[ ]]] |
+| [[Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert]] | بيعرض الشهادات اللي تنفع لتوقيع السكربتات بس. موجود في درايف [[Cert:]] بس، وفي الفولدرات العادية بيطلع [[NamedParameterNotFound]] | لما تختار شهادة لـ [[Set-AuthenticodeSignature]] (درس ExecutionPolicy) |
+
+السطر قبل الأخير بيطبع [[True]] بس عشان ميطلعش شهادات الجهاز. على جهازك شيل [[| Measure-Object).Count -ge 0]] وهتشوف الشهادات نفسها لو عندك.
+
+---
+
 ## الخلاصة
 
 | الإضافة | بتعمل إيه | في bash |
@@ -892,6 +995,8 @@ try {
 ---
 
 ## ٤. درايف بنفسك: [[New-PSDrive]] و [[Get-PSProvider]] و [[Resolve-Path]]
+
+> **ممكن تفوّت القسم ده في أول قراية.** [[Push-Location]] و [[Pop-Location]] (الأقسام اللي فوق) كفاية للدرس ده. فكرة الـ providers بتفيدك بعدين لما تشتغل على الريجستري والمتغيرات كأنها فولدرات.
 
 كل درايف في PowerShell وراه **provider**: البرنامج اللي بيفهم نوع البيانات (ملفات، ريجستري، متغيرات...). وتقدر تعمل درايف باسم قصير لفولدر بتستخدمه كتير.
 
