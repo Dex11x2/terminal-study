@@ -5780,9 +5780,9 @@
   "on": "PocketBase 0.40.4 in Docker (alpine:3.20) on Windows host, Node 24, SDK 0.26.2; realtime SDK subscribe: docs"
  },
  "data|دفتر الأرصدة (ledger)": {
-  "hash": "574cf40f7096",
+  "hash": "52ccf85d613f",
   "date": "2026-12-24",
-  "on": "Docker mysql:8.0 + mysql2 3.27 on Node 24 (24 Dec 2026)"
+  "on": "Docker mysql:8.0.46 + node:24-alpine (mysql2 3.27.0): كل الملفات والتمارين؛ أمر التشغيل من Git Bash و pwsh 7 و powershell 5.1 (٢٤ ديسمبر)"
  },
  "data|دوال التاريخ": {
   "hash": "e31d5bd75d38",
@@ -8385,9 +8385,9 @@
   "on": "Ubuntu 24.04 Docker + Git Bash 2.56 UCRT64 + pwsh 7 / PS 5.1 (Get-FileHash)"
  },
  "files|الامتداد بيكدب": {
-  "hash": "826831ad0ea4",
+  "hash": "40e3adef537b",
   "date": "2026-12-24",
-  "on": "node 24 + file 5.48, windows (new drills)"
+  "on": "التمارين التلاتة: Node 24 و file من Git Bash على ويندوز 11 (٢٤ ديسمبر)؛ باقي الدرس من المراجعة اللي قبلها"
  },
  "files|المحرر": {
   "hash": "5aad895a5f5a",
