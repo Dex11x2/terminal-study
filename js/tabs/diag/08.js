@@ -2704,6 +2704,275 @@ grep -m1 -oE "\[([0-9]{2}/[A-Za-z]{3}/[0-9]{4}:[0-9:]+)" out.log
 echo "hooks=$(grep -cE '"POST /api/payments/webhook' out.log)"`, expect: [R`exit=1`, R`3:NODE_ENV = "production-b"`, R`DB_PASS=<hidden>`, R`[01/Dec/2026:00:00:04`, R`hooks=1`] },
           ],
         },
+        {
+          cmd: "كله شايف القسم إلا حساب واحد",
+          title: R`«القسم الجديد مش ظاهر عندي»: كود قديم، ولا نشر ناقص، ولا بيانات الحساب؟`,
+          pre: ["docker/docker exec -i app node -", "diag/نشرت والقديم لسه شغّال"],
+          learn: R`تفرّق في أربع خطوات بين «الكود ناقص» و «النشر ناقص» و «الحساب نفسه»، من غير ما تفتح صلاحيات للكل عشان تحل مشكلة واحد.`,
+          out: R`سبب بالاسم: الحساب ليه صلاحيات مخصّصة، اتحفظت قبل ما القسم يتعمل.`,
+          desc: R`نظام مكتبة عامة. نزل قسم جديد: «القاعات». المدير شايفه، وكريم الموظف شايفه، ونادية الموظفة لأ. نفس الدور بالظبط. «النظام فيه bug».
+
+الإغراء إنك تفتح كود الصلاحيات وتقعد تقراه. الكود سليم، والإجابة في صف واحد في الداتابيز. الترتيب هو اللي بيوصّلك له في خمس دقايق.`,
+          example: R`git fetch origin
+git status -sb
+git grep -n rooms origin/main -- src
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3181/api/rooms
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3181/api/zzz`,
+          try: R`في مشروع فيه أدوار: اسأل «لو ضفت قسم النهارده، مين مش هيشوفه من غير ما حد يقرر؟». لو مش عارف تجاوب من الكود في دقيقة، التمرين الأول ليك.`,
+          deep: {
+            why: R`شكوى من واحد بس معناها إن أغلب الكود شغال. فالبحث في الكود الأول هو أبطأ طريق. الفرق بينه وبين زميله هو الإجابة، والفرق ده **بيانات**.`,
+            how: R`أنظمة كتير فيها طبقتين: صلاحيات الدور، ومصفوفة مخصّصة للحساب. والسؤال المهم: المصفوفة **بتزوّد** على الدور ولا **بتستبدله**؟
+
+لو بتستبدله، فهي صورة لحظة ما اتحفظت. أي قسم اتعمل بعدها مش فيها، يعني ممنوع. محدش منعه؛ محدش قرر.`,
+            when: R`أي «مش ظاهر عندي» أو «عنده وعندي لأ»: قسم، زرار، تقرير، عرض.`,
+            mistakes: R`تقرا نسختك المحلية وتقول «القسم مش موجود أصلًا». تفتح القسم للدور كله، وهي أصلًا مفتوحة للدور. ترقّي الحساب لمدير. وتجرّب بحسابك انت: حسابك مدير وشايف كله.`
+          },
+          teach: R`## التضييق
+
+### ١. أنا بقرا نفس الكود اللي شغال؟
+
+أول بحث في المشروع:
+
+~~~text git grep -n rooms -- src
+(ولا سطر، exit 1)
+~~~
+
+القسم مش موجود في الكود! قبل ما تصدّق:
+
+~~~text
+git status -sb        ## main...origin/main
+git fetch origin
+git status -sb        ## main...origin/main [behind 2]
+~~~
+
+[[git status]] بيقارن بآخر مرة سألت فيها السيرفر، فبيقول «متطابق» وهو قديم. بعد [[fetch]] ظهر إنك متأخر 2. واقرا الجديد من غير ما تسحبه:
+
+~~~text
+git log --oneline main..origin/main
+e378972 rooms notes
+dee0b01 rooms section for staff
+
+git grep -n rooms origin/main -- src
+origin/main:src/access.js:2:  staff: { books: true, loans: true, rooms: true },
+~~~
+
+القسم موجود، ومفتوح لدور [[staff]]. يعني نادية **المفروض** تشوفه.
+
+### ٢. اتنشر فعلًا؟
+
+من بره، ومن غير تسجيل دخول:
+
+~~~text
+/api/rooms    401
+/api/zzz      404
+~~~
+
+401 معناها «فيه حاجة هنا، سجّل دخول الأول». والمسار الوهمي 404 هو المقارنة اللي بتخلّي الـ 401 ليها معنى. لو الاتنين 401، السيرفر بيرد كده على كله ومعرفناش حاجة. (الواجهة لوحدها: درس «نشرت والقديم لسه شغّال».)
+
+### ٣. مين شايف ومين لأ؟
+
+~~~text /api/me لكل حساب
+manager@lab.test    ["books","loans","rooms"]
+karim@lab.test      ["books","loans","rooms"]
+nadia@lab.test      ["books","loans"]
+~~~
+
+كريم ونادية نفس الدور، ونفس السيرفر، ونفس اللحظة. الكود والنشر خرجوا من القايمة. فاضل حاجة واحدة: السجل بتاعها.
+
+### ٤. الفرق بين السجلين
+
+(القراية من جوه الكونتينر: درس «docker exec -i app node -».)
+
+~~~text
+karim   { role: "staff" }
+nadia   { role: "staff", permissions: [ {books…}, {loans…} ] }
+~~~
+
+والقاعدة في الكود:
+
+~~~js access.js
+const ROLES = {
+  staff: { books: true, loans: true, rooms: true },
+};
+
+// لو الحساب ليه مصفوفة مخصّصة، بتتقري هي بس، والدور ميتبصّش عليه
+function canSee(user, section) {
+  if (user.role === "manager") return true;
+  if (user.permissions?.length) {
+    return user.permissions.some((p) => p.section === section && p.read);
+  }
+  return ROLES[user.role]?.[section] === true;
+}
+
+const SECTIONS = ["books", "loans", "rooms"];
+const menu = (user) => SECTIONS.filter((s) => canSee(user, s));
+
+module.exports = { canSee, menu, SECTIONS, ROLES };
+~~~
+
+**السبب:** نادية عندها مصفوفة مخصّصة من السنة اللي فاتت، لما كان فيه قسمين. المصفوفة بتستبدل الدور، و [[rooms]] مش فيها. مفيش bug، ومفيش حد منعها.
+
+---
+
+## الحل
+
+ضيف [[rooms]] لمصفوفتها، من شاشة الصلاحيات أو بالسكربت المحروس اللي في الدرس اللي فات. وبعدها:
+
+~~~text
+matched: 1 modified: 1
+nadia@lab.test      ["books","loans","rooms"]
+~~~
+
+القايمة اتحدّثت من غير خروج ودخول، لأن السيرفر بيحسب الصلاحية من الداتابيز مع كل طلب. لو الصلاحيات عندك جوه الـ token، هتستنى لحد ما يتجدد.
+
+**اللي اترفض:**
+
+- **تمسح المصفوفة:** نادية هتشوف القاعات، وهيرجع لها كل اللي اتمنع عنها بقصد.
+- **تعملها مدير:** بتحل الشكوى، وبتفتح كل حاجة.
+- **«صلّح» [[canSee]] عشان تجمع الاتنين:** دي مش تصليح، دي قاعدة جديدة لكل الحسابات. التمرين التالت بيوريك مين هيتأثر.
+
+**المنع:** سكربت بعد كل قسم جديد يقول مين عنده مصفوفة ومحدش قرر له:
+
+~~~js audit.js
+const mongoose = require("mongoose");
+const { ROLES, SECTIONS } = require("./access.js");
+
+(async () => {
+  await mongoose.connect(process.env.MONGODB_URI);
+  const users = mongoose.connection.collection("users");
+  const custom = await users.find({ "permissions.0": { $exists: true } }, { projection: { password: 0 } }).toArray();
+  let count = 0;
+  for (const user of custom) {
+    const known = new Set(user.permissions.map((p) => p.section));
+    const unknown = SECTIONS.filter((s) => !known.has(s) && ROLES[user.role]?.[s]);
+    if (!unknown.length) continue;
+    count++;
+    console.log($__bt$__{user.email}: محدش قرر في $__{unknown.join("، ")} (دوره شايفها)$__bt);
+  }
+  console.log($__bt$__{custom.length} حساب بمصفوفة مخصّصة، $__{count} محتاجين قرار$__bt);
+  await mongoose.disconnect();
+  process.exitCode = count ? 1 : 0;
+})();
+~~~
+
+~~~text
+nadia@lab.test: محدش قرر في rooms (دوره شايفها)
+1 حساب بمصفوفة مخصّصة، 1 محتاجين قرار
+~~~
+
+شغّله في نفس الـ PR بتاع القسم، والمدير يقرر قبل ما حد يشتكي.`,
+          lines: [
+            R`هات أخبار السيرفر، من غير ما تغيّر ملفاتك.`,
+            R`دلوقتي بس الرقم في [[behind]] ليه معنى.`,
+            R`دوّر على القسم في النسخة اللي على السيرفر، مش اللي على جهازك.`,
+            R`مسار القسم الجديد من غير دخول: 401 يعني موجود ومحمي.`,
+            R`مسار وهمي للمقارنة: لازم يبقى 404.`,
+          ],
+          sol: R`لو الإجابة «أي حد عنده صلاحيات مخصّصة»، انت عندك نفس الحالة ومستنية أول قسم جديد.
+
+المعمل: mongo:7 و Node 24 في Docker، والبورت 3181 على جهازك بس. و git في ريبو مؤقت بـ remote محلي.`,
+          practice: [
+            { lvl: 'سريع', t: R`**«ليه؟» بدل «آه/لأ»:** اكتب [[explain(user, section)]] ترجّع القرار ومعاه السبب في جملة، وجرّبها على ست حالات، منهم مصفوفة موجودة بس فاضية.`, done: R`ست أسباب مفهومة، والفاضية طلعت ماشية بالدور.`, sol: R`~~~js explain.js
+const { canSee, ROLES } = require("./access.js");
+
+function explain(user, section) {
+  const byRole = ROLES[user.role]?.[section] === true;
+  const can = canSee(user, section);
+  let why;
+  if (user.role === "manager") why = "مدير: شايف كل الأقسام";
+  else if (user.permissions?.length) {
+    const own = user.permissions.find((p) => p.section === section);
+    if (!own) why = $__btعنده مصفوفة مخصّصة ومفيهاش $__{section}، والدور لوحده كان هيقول $__{byRole ? "آه" : "لأ"}$__bt;
+    else why = $__btالمصفوفة المخصّصة بتقول read: $__{own.read}$__bt;
+  } else why = $__btماشي بالدور $__{user.role}: $__{byRole ? "آه" : "لأ"}$__bt;
+  return { can, why };
+}
+
+module.exports = { explain };
+
+if (require.main === module) {
+  const custom = [{ section: "books", read: true }, { section: "loans", read: false }];
+  const cases = [
+    [{ role: "manager" }, "rooms"],
+    [{ role: "staff" }, "rooms"],
+    [{ role: "staff", permissions: custom }, "rooms"],
+    [{ role: "staff", permissions: custom }, "loans"],
+    [{ role: "staff", permissions: [] }, "rooms"],
+    [{ role: "guest" }, "books"],
+  ];
+  for (const [user, section] of cases) {
+    const { can, why } = explain(user, section);
+    console.log(can ? "✓" : "✗", section, why);
+  }
+}
+~~~
+
+~~~text
+✓ rooms مدير: شايف كل الأقسام
+✓ rooms ماشي بالدور staff: آه
+✗ rooms عنده مصفوفة مخصّصة ومفيهاش rooms، والدور لوحده كان هيقول آه
+✗ loans المصفوفة المخصّصة بتقول read: false
+✓ rooms ماشي بالدور staff: آه
+✗ books ماشي بالدور guest: لأ
+~~~
+
+السطر التالت هو الشكوى كلها. لو دي موجودة في شاشة الأدمن جنب كل حساب، مكانش حد كلّمك.
+
+والقرار بييجي من [[canSee]] نفسها، مش منسوخ: لو القاعدة اتغيّرت، الشرح ممكن يبقى ناقص بس القرار مش هيكدب.` },
+            { lvl: 'تطبيق', t: R`**شكوى تانية، ورقمين:** «قسم التقارير مش ظاهر لحد خالص، حتى المدير». من بره: [[/api/reports]] بترجّع 404 و [[/api/zzz]] بترجّع 404. و [[git grep reports origin/main]] بيلاقي القسم. فين المشكلة، وإيه أول أمر على السيرفر؟`, done: R`خرّجت خطوتين من الأربعة من غير ما تفتح الداتابيز.`, sol: R`المشكلة في الخطوة التانية: الكود مكتوب، والسيرفر الشغال ميعرفوش. وعلامتين بيقولوا إن الصلاحيات بريئة: المدير نفسه مش شايفه، والرد 404 مش 401.
+
+على السيرفر اسأل الشغال فعلًا، مش الفولدر:
+
+~~~bash
+docker exec library-api grep -n "SECTIONS =" access.js
+docker inspect library-api --format '{{.Created}}'
+~~~
+
+لو السطر مفيهوش [[reports]]، الصورة قديمة: الـ build أو الـ deploy محصلش. ولو موجود، يبقى الطلب بيوصل لنسخة تانية (proxy قديم أو كونتينر تاني على نفس الاسم).
+
+الفرق بين الشكوتين: **«محدش شايف» كود أو نشر، و «واحد مش شايف» بيانات.**` },
+            { lvl: 'تحدي', t: R`**التصليح اللي بيفتح أبواب:** زميلك عايز يغيّر القاعدة: المصفوفة تبقى استثناءات، واللي مش مكتوب فيها ييجي من الدور. اكتبها، وقارن قبل وبعد لتلات حسابات، واحد منهم متدرّب مسموح له بالكتب بس.`, done: R`نادية اتصلّحت، وعرفت مين خد صلاحية محدش قرّرها.`, sol: R`~~~js merge.js
+const { canSee, ROLES, SECTIONS } = require("./access.js");
+
+// المصفوفة بقت «استثناءات»: اللي مكتوب فيها بيكسب، والباقي من الدور
+function canSeeMerged(user, section) {
+  if (user.role === "manager") return true;
+  const own = user.permissions?.find((p) => p.section === section);
+  return own ? own.read === true : ROLES[user.role]?.[section] === true;
+}
+
+const users = [
+  { email: "karim@lab.test", role: "staff" },
+  { email: "nadia@lab.test", role: "staff", permissions: [{ section: "books", read: true }, { section: "loans", read: true }] },
+  { email: "samir@lab.test", role: "staff", permissions: [{ section: "books", read: true }] }, // متدرّب: الكتب بس
+];
+
+for (const user of users) {
+  const before = SECTIONS.filter((s) => canSee(user, s));
+  const after = SECTIONS.filter((s) => canSeeMerged(user, s));
+  const gained = after.filter((s) => !before.includes(s));
+  console.log(user.email, before.join(","), "->", after.join(","), gained.length ? $__btزاد: $__{gained.join("، ")}$__bt : "");
+}
+~~~
+
+~~~text
+karim@lab.test books,loans,rooms -> books,loans,rooms
+nadia@lab.test books,loans -> books,loans,rooms زاد: rooms
+samir@lab.test books -> books,loans,rooms زاد: loans، rooms
+~~~
+
+سمير متدرّب، وحد كتب له «الكتب» وبس، وقصده «ومفيش غيرها». بالقاعدة الجديدة خد الاستعارات والقاعات. في النظام القديم **السكوت معناه لأ**، وفي الجديد السكوت معناه «زي الدور». نفس الداتا، ومعناها اتقلب.
+
+القاعدة الجديدة أحسن على المدى الطويل. بس قبلها migration: كل قسم ساكت في المصفوفات القديمة يتكتب [[read: false]] صراحة، وبعدها السكربت ده لازم يطلّع صفر «زاد»، وبعدها تغيّر القاعدة، وبعدها المدير يفتح لنادية.
+
+أي تعديل في الصلاحيات، اطبع **مين زاد له إيه** قبل ما تنشره. اللي اتمنع بالغلط هيكلّمك. اللي اتفتح له بالغلط لأ.` },
+          ],
+          ref: [
+            { t: "git status -sb (branch header, behind)", url: "https://git-scm.com/docs/git-status" },
+            { t: "MDN: 401 Unauthorized", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401" },
+            { t: "OWASP: Authorization Cheat Sheet (deny by default)", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
+          ],
+        },
       ],
     }
 ]);

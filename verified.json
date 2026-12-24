@@ -6559,6 +6559,11 @@
   "date": "2026-10-06",
   "on": "docker compose Node 22 + Postgres 16"
  },
+ "diag|كله شايف القسم إلا حساب واحد": {
+  "hash": "dcfe59c0238d",
+  "date": "2026-12-24",
+  "on": "mongo:7 + node:24-alpine, git lab with local remote"
+ },
  "diag|كونسول الاستضافة بيقول login:": {
   "hash": "1e8af4bd39f1",
   "date": "2026-11-03",
@@ -6735,7 +6740,7 @@
   "on": "Docker Desktop 29.6.1 (win11, Git Bash) + pwsh 7"
  },
  "docker|docker exec -i app node -": {
-  "hash": "d3ee0b3ff562",
+  "hash": "ff729e25b651",
   "date": "2026-12-24",
   "on": "mongo:7 + node:24-alpine + mongoose 8.24, Git Bash and PowerShell"
  },
