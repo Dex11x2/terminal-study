@@ -13214,6 +13214,11 @@
   "date": "2026-12-24",
   "on": "Windows 11, Next 16.4.0: npm run build, npm start -- -p, output export + serve; docs: pm2, vercel | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
+ "next|كلاس بيختفي وعنوان بيتأخر: data-in": {
+  "hash": "4ebd3f670656",
+  "date": "2026-12-24",
+  "on": "Next 16.5.3 + React 19.3.1 production build on Windows, playwright-core 1.66.1 with Chrome"
+ },
  "next|لغتين من غير مكتبة: app/[lang]": {
   "hash": "67ae65908ad8",
   "date": "2026-12-24",

@@ -1255,9 +1255,9 @@
   - ✓ خطأ dynamicParams مع cacheComponents: next «لغتين من غير مكتبة: app/[lang]».
   - ✓ (→ next/07 «الكاش من 14 لـ 16»: new Date() أثناء الـ prerender).
   - **فخ CSS: كلاس `hidden` من Tailwind مش بيشتغل.** `.btn{display:inline-flex}` مكتوبة برا أي `@layer` فبتكسب utilities Tailwind v4 (اللي جوه `@layer utilities`): CSS برا الطبقات أقوى من أي طبقة مهما كانت الـ specificity. الحل: `@layer base {…}` و `@layer components {…}`. التشخيص: زرار «Start now» باين وبيخرج برا الشاشة على 390px رغم `hidden sm:inline-flex`.
-  - **فخ React: كلاس بتضيفه بـ JS بيختفي.** `el.classList.add("in")` لظهور العناصر وقت السكرول؛ أي re-render (HMR أو تحديث) بيرجّع `className` زي ما React عارفه فالعناصر ترجع مخفية. الحل: attribute مش في الـ props (`data-in`) و CSS `[data-reveal][data-in]`.
+  - ✓ كلاس بتضيفه بـ JS بيختفي (بيختفي لما `className` تتغيّر، مش مع أي render): next «كلاس بيختفي وعنوان بيتأخر: data-in».
   - **قياس بدل التخمين (Playwright):** عمود العنوان في الـ grid طلع عرضه 369 جوه 335 متاح، لأن الـ grid item عرضه الأدنى = أعرض كلمة (min-content) → في RTL بيتقص من الشمال. القياس: `getBoundingClientRect()` للعنصر وأبوه في `browser_evaluate`، والحل `min-w-0` + خط أصغر. وكمان: `document.documentElement.scrollWidth > innerWidth` = فيه سكرول أفقي.
-  - **قياس توقيت:** `page.addInitScript` + `MutationObserver` على `data-in` طلّع إن نص أول الصفحة بيظهر بعد ١٫١ ثانية (مستني JS) → الجزء اللي فوق اتعمل بـ CSS animation بس. الدرس: اللي فوق الصفحة ميستناش hydration.
+  - ✓ قياس توقيت أول الصفحة بـ addInitScript: next «كلاس بيختفي وعنوان بيتأخر: data-in».
   - ✓ (→ diag/09 «وقفت التاسك والسيرفر القديم لسه ماسك البورت»).
   - ✓ (→ files/17 «جهّز فيديو العميل للموقع بـ ffmpeg»).
   - ✓ (→ css/17 «فخ الـ fixed»: transform و backdrop-filter، و css/31 «containing block»).
