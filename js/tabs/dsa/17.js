@@ -726,7 +726,9 @@ gap 5 hole 1 closed | hole 2 closed | hole 3 closed | hole 4 closed | hole 5 clo
             when: R`جردل في برنامج رسم أو تلوين، وعزل قطع في صورة ممسوحة ضوئيًا، ومسار روبوت لازم يبعد عن الحيطة. ولو الرسمة أشكال فيكتور والخطوط عندك كإحداثيات، ممكن تقفل الفتحة بمد طرف الخط بدل ما تشتغل على البكسلات.`,
             mistakes: R`تقف عند الخطوة ١ وتفتكر إنك خلصت، فالأطراف تطلع فاضية. وتخلي السد شغال دايمًا من غير إعداد، فاللي عنده باب مقصود ميعرفش يلوّن منه. وتنسى حالة الضغط جنب الخط، فالجردل ميعملش حاجة. وتفتكر إن رقم الإعداد عرض الفتحة بالظبط. وتقرّر إن الخط «قسم الشكل» من منتصفه، والمستخدم شايف طرفه المدوّر واصل للحافة.`,
           },
-          teach: R`## العَرَض
+          teach: R`> **عشان تشغّل بلوكات الدرس:** انقل الدالتين من المثال لملف اسمه [[gap-lib.mjs]] (من غير سطور التجربة والطباعة اللي في الآخر)، وآخر سطر فيه [[export { distanceToWall, fillWithGap };]]. أي بلوك بيبدأ بـ [[import]] من الملف ده، احفظه جنبه بأي اسم آخره [[.mjs]] وشغّله بـ [[node]].
+
+## العَرَض
 
 مستخدم رسم أوضة، وضغط بالجردل جواها، فالصفحة كلها اتلوّنت. قال «الجردل بايظ».
 
@@ -767,6 +769,7 @@ gap 5 hole 1 closed | hole 2 closed | hole 3 closed | hole 4 closed | hole 5 clo
 أول محاولة بتبان كفاية: امشي في الخانات اللي مسافتها أكبر من الحد. جرّبها على خيمة مقفولة:
 
 ~~~js
+import { distanceToWall, fillWithGap } from "./gap-lib.mjs";
 function fillCoreOnly(lines, row, col, gap) {
   const d = distanceToWall(lines), limit = 3 * Math.ceil(gap / 2);
   const grid = lines.map(line => [...line]), stack = [[row, col]];
@@ -836,6 +839,7 @@ core, edges, pockets:
 حالة تانية بنفس السبب: خط فاصل بيقسم البطاقة نصين، والجردل بيلوّن النصين. الخط شكله واصل للحافة، بس ناقص خانة:
 
 ~~~js
+import { fillWithGap } from "./gap-lib.mjs";
 const card = [
   "################",
   "#......#.......#",
@@ -880,6 +884,7 @@ gap 1, painted 30
 أهم اختبار مش «الفتحة اتسدت»، لكن «الشكل المقفول مخسرش ولا خانة»:
 
 ~~~js
+import { fillWithGap } from "./gap-lib.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 const count = text => [...text].filter(ch => ch === "o").length;
@@ -891,6 +896,8 @@ test("a closed shape is filled completely, whatever the gap", () => {
 test("without a gap setting the hole leaks: 21 cells and the hole", () => assert.equal(count(fillWithGap(holed, 2, 4, 0)), 22));
 test("a click beside the wall still fills", () => assert.equal(count(fillWithGap(closed, 1, 1, 3)), 21));
 ~~~
+
+وفي نفس الملف:
 
 ~~~js
 const flood = lines => {
@@ -956,6 +963,7 @@ test("300 random closed boxes: every gap paints as many cells as the plain fill"
 | التأكيد | شكل مقفول = نفس عدد خانات الجردل العادي |`,
           practice: [
             { lvl: 'سريع', t: R`**احسب بإيدك:** شبكة ٣ صفوف × ٥ أعمدة، وخط واحد في أول خانة من الصف الأخير. اكتب جدول المسافات بـ 3 و 4 على ورقة، وبعدين قارن بالكود.`, done: R`الجدول اللي كتبته زي ناتج الكود، أو عرفت أنهي خانة غلطت فيها وليه.`, sol: R`~~~js
+import { distanceToWall } from "./gap-lib.mjs";
 const print = lines => console.log(distanceToWall(lines).map(row => row.join(" ")).join("\n"));
 print([".....", ".....", "#...."]);
 ~~~
@@ -968,6 +976,7 @@ print([".....", ".....", "#...."]);
 
 الخانة اللي فوق يمين في الصف الأول [[14]]: ركنين (4 + 4) وخطوتين مستقيمين (3 + 3). الغلطة الشائعة تعدّ خطوات مستقيمة بس، فتطلع 18: الدالة دايمًا بتاخد أقصر طريق، والركن بـ 4 أرخص من خطوتين بـ 6.` },
             { lvl: 'تطبيق', t: R`**ابني حاجة:** [[smallestGap(lines, row, col)]] بترجّع أصغر إعداد بيوقف التسريب، وعدد الخانات قبل وبعد. لو مفيش تسريب أصلًا ترجّع [[null]]. دي تنفع زرار «سد تلقائي».`, done: R`أوضة ببابها 1 رجّعت إعداد، وباب 3 رجّعت إعداد أكبر، والأوضة المقفولة [[null]].`, sol: R`~~~js
+import { fillWithGap } from "./gap-lib.mjs";
 function smallestGap(lines, row, col, most = 8) {
   const count = gap => fillWithGap(lines, row, col, gap).split("o").length - 1;
   const leaking = count(0);
@@ -1003,9 +1012,10 @@ function exact(lines) {
 }
 ~~~
 
-والمقارنة بـ [[distanceToWall]] من المثال (بنقسم على 3 عشان نرجع لوحدة الخانة):
+والمقارنة بـ [[distanceToWall]] من المثال، في نفس الملف (بنقسم على 3 عشان نرجع لوحدة الخانة):
 
 ~~~js
+import { distanceToWall } from "./gap-lib.mjs";
 const size = 60;
 let seed = 5;
 const random = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
@@ -1633,11 +1643,14 @@ edited in place:    (nothing)
             when: R`لما القياس يقول إن إعادة الحساب هي الغالية، والتغييرات صغيرة بالنسبة للكل. لو كل حاجة بتتغير كل مرة (فيديو، لعبة)، الفرق مش هيوفّر حاجة. ولو العملية أصلًا مللي ثانية، سيبها كاملة: كود أبسط ومفيش باجات آثار.`,
             mistakes: R`تحسّن قبل ما تقيس. وترسم مكان الشكل الجديد وتنسى القديم. وتقارن وانت بتعدّل في المكان. وتختبر على مثالين بإيدك. وتنسى إن تعديلين بعيد عن بعض بيعملوا مستطيل بحجم الصفحة. وتخلي كود «الجزء» غير كود «الكل»، فيختلفوا مع الوقت.`,
           },
-          teach: R`## ١. قيس الأول
+          teach: R`> **عشان تشغّل بلوكات الدرس:** انقل الثوابت والدوال من المثال لملف اسمه [[dirty-lib.mjs]] (من غير سطور التجربة والطباعة اللي في الآخر)، وآخر سطر فيه [[export { W, H, PAGE, boxOf, union, clip, draw, changes, update };]]. أي بلوك بيبدأ بـ [[import]] من الملف ده، احفظه جنبه بأي اسم آخره [[.mjs]] وشغّله بـ [[node]].
+
+## ١. قيس الأول
 
 الشكوى: «التحريك بيقطّع». وأول تخمين كان نسخ القايمة، لأنها ٢٠٠٠ object جديدة كل فريم. قبل ما نلمس حاجة، نقيس كل مرحلة لوحدها:
 
 ~~~js
+import { W, H, PAGE, draw } from "./dirty-lib.mjs";
 const shapes = Array.from({ length: 2000 }, (_, i) => ({ x: (i * 97) % W, y: (i * 61) % H, r: 6 + (i % 9), color: 1 + (i % 200) }));
 const pixels = new Uint8Array(W * H);
 const spent = {};
@@ -1673,6 +1686,7 @@ copy the list      0.16 ms per frame 2%
 ## ٢. الفرق بين قايمتين
 
 ~~~js
+import { changes } from "./dirty-lib.mjs";
 const [a, b, c, d, e] = ["a", "b", "c", "d", "e"].map(name => ({ name }));
 const names = list => list.map(s => s.name).join(" ") || "(nothing)";
 const newC = { name: "c2" };
@@ -1718,6 +1732,7 @@ const box = clip(touched.map(boxOf).reduce(union), PAGE);
 والمكسب:
 
 ~~~js
+import { W, H, PAGE, draw, update } from "./dirty-lib.mjs";
 const shapes = Array.from({ length: 2000 }, (_, i) => ({ x: (i * 97) % W, y: (i * 61) % H, r: 6 + (i % 9), color: 1 + (i % 200) }));
 const moved = shapes.with(1000, { ...shapes[1000], x: 210, y: 140 });
 const pixels = new Uint8Array(W * H);
@@ -1745,6 +1760,7 @@ whole page: 6.83 ms | changed box only: 0.28 ms | 24x
 بدل ما نفكر في كل الحالات، نخلي الكمبيوتر يلاقيها: ٥٠٠ تعديل عشوائي (تغيير وحذف وإضافة)، وبعد كل واحد نقارن بالرسم الكامل بايت بايت:
 
 ~~~js
+import { W, H, PAGE, boxOf, union, clip, draw, changes, update } from "./dirty-lib.mjs";
 let seed = 3;
 const random = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n); };
 const shape = () => ({ x: random(W), y: random(H), r: 3 + random(20), color: 1 + random(250) });
@@ -1861,7 +1877,7 @@ console.log(JSON.stringify(boxOf(before)), JSON.stringify(boxOf(after)));
 console.log(JSON.stringify(box), (box.x1 - box.x0) * (box.y1 - box.y0), "pixels of", 400 * 300);
 ~~~
 
-الدالتين [[boxOf]] و [[union]] من المثال.
+الملف [[dirty-lib.mjs]] فيه دوال المثال.
 
 ~~~text الناتج
 {"x0":40,"y0":30,"x1":61,"y1":51} {"x0":70,"y0":30,"x1":91,"y1":51}
@@ -1922,6 +1938,7 @@ new box only: differs at edit 2
 
 اللي بيغلّط هنا إن [[filter]] شكلها منطقي: «ارسم الموجود بس». بس المستطيل مش «هرسم إيه»، هو «**همسح فين**»، والمسح محتاج القديم.` },
             { lvl: 'تحدي', t: R`**قارن وقرر:** في المثال، المكسب حوالي ١٠ لـ ٢٥ مرة. قلل الأشكال لـ ٥٠ بدل ٢٠٠٠ وقيس تاني. هل لسه يستاهل الكود الزيادة؟ اكتب قرارك في سطرين بالأرقام.`, done: R`عندك رقمين بالمللي ثانية للـ ٥٠، وقرار مربوط بميزانية الفريم (حوالي ١٦ مللي).`, sol: R`~~~js
+import { W, H, PAGE, draw, update } from "./dirty-lib.mjs";
 const shapes = Array.from({ length: 50 }, (_, i) => ({ x: (i * 97) % W, y: (i * 61) % H, r: 6 + (i % 9), color: 1 + (i % 200) }));
 const moved = shapes.with(25, { ...shapes[25], x: 210, y: 140 });
 const pixels = new Uint8Array(W * H);

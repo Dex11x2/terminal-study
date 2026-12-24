@@ -719,7 +719,23 @@ function samplesFor(curve, reach) {
 }
 ~~~
 
-التضييق: بدل ما نجرّب بالإيد، ضغطنا على ١٠٠٠ نقطة **على الخط نفسه**، فكلهم لازم يتمسكوا:
+التضييق: بدل ما نجرّب بالإيد، ضغطنا على ١٠٠٠ نقطة **على الخط نفسه**، فكلهم لازم يتمسكوا (في نفس الملف):
+
+~~~js
+const short = [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 40, y: 0 }, { x: 60, y: 0 }];
+const long = [{ x: 0, y: 0 }, { x: 300, y: 0 }, { x: 600, y: 0 }, { x: 900, y: 0 }];
+function missed(curve, samplesOf) {
+  let miss = 0;
+  for (let i = 0; i < 1000; i++) {
+    const on = pointAt(curve, (i + 0.5) / 1000);
+    if (!isHit(curve, on, 6, samplesOf(curve))) miss++;
+  }
+  return miss;
+}
+console.log("20 samples:   short curve missed", missed(short, () => 20), "of 1000, long curve missed", missed(long, () => 20), "of 1000");
+console.log("by length:    short curve missed", missed(short, c => samplesFor(c, 6)), "of 1000, long curve missed", missed(long, c => samplesFor(c, 6)), "of 1000");
+console.log("samples used:", samplesFor(short, 6), "and", samplesFor(long, 6), "| spacing on the long curve at 20 samples:", 900 / 20, "px, reach 6 px");
+~~~
 
 ~~~text الناتج
 20 samples:   short curve missed 0 of 1000, long curve missed 720 of 1000
@@ -812,6 +828,7 @@ size 21 -> height 147.0 | size 22 -> height 154.0 | measured 5 times instead of 
 
 دي نسخة الأعداد الصحيحة: [[Math.ceil]] في النص و [[high = middle - 1]] عشان المدى يصغر كل مرة، ومن غير [[Math.ceil]] كانت هتعلّق لما [[high = low + 1]]. وفي صفحة حقيقية [[heightFor]] بتغيّر الحجم وتقرا [[scrollHeight]]، وده بيكلّف المتصفح حساب للصفحة، فـ ٥ قياسات بدل ٥٣ فرق محسوس.` },
             { lvl: 'تحدي', t: R`**اكتب اختبار:** اختبار بيضغط على ٢٠٠ نقطة على كل منحنى من ٥٠ منحنى عشوائي بأطوال مختلفة، ويفشل لو نقطة واحدة متمسكتش. شغّله على ٢٠ عينة ثابتة وبعدين على [[samplesFor]].`, done: R`الأول فشل، والتاني عدّى على كل المنحنيات.`, sol: R`~~~js
+import { pointAt, isHit, samplesFor } from "./hit-lib.mjs";
 let seed = 21;
 const random = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n); };
 const curves = Array.from({ length: 50 }, (_, i) => Array.from({ length: 4 }, () => ({ x: random(20 + i * 30), y: random(20 + i * 20) })));
@@ -826,7 +843,7 @@ console.log("20 samples: ", failures(() => 20), "of 50 curves have a dead spot")
 console.log("samplesFor: ", failures(curve => samplesFor(curve, 6)), "of 50 curves have a dead spot");
 ~~~
 
-الدوال [[pointAt]] و [[isHit]] و [[samplesFor]] من القسم ٤.
+[[hit-lib.mjs]] فيه التلات دوال من القسم ٤، وآخر سطر فيه [[export { pointAt, isHit, samplesFor };]].
 
 ~~~text الناتج
 20 samples:  44 of 50 curves have a dead spot
@@ -986,7 +1003,9 @@ console.log("and back:              ", JSON.stringify(view));`,
             when: R`لو بترسم على canvas، [[ctx.save()]] و [[translate]] و [[rotate]] و [[scale]] بيعملوا اتجاه الرسم عنك، وفي CSS خاصية [[transform]]. بس اتجاه الضغط ([[toLocal]]) محتاجه بإيدك، أو بـ [[DOMMatrix]] و [[inverse()]] لو السلسلة طويلة أو فيها ميل.`,
             mistakes: R`تعمل النقل قبل اللف. وتركّب عنصر على أب من غير ما تحوّل مكانه، فينط. وتنسى إن الحجم صفر بيخلي القسمة [[Infinity]]. وتقارن الرايح جاي بـ [[===]]. وتجمع الزوايا والأب مقلوب كمراية. وتسمح بأب يتبع ابنه، فالـ loop مبتخلصش.`,
           },
-          teach: R`## المشكلة
+          teach: R`> **عشان تشغّل بلوكات الدرس:** انقل الدالتين من المثال لملف اسمه [[xf-lib.mjs]] (من غير سطور التجربة والطباعة اللي في الآخر)، وآخر سطر فيه [[export { toParent, toLocal };]]. أي بلوك بيبدأ بـ [[import]] من الملف ده، احفظه جنبه بأي اسم آخره [[.mjs]] وشغّله بـ [[node]].
+
+## المشكلة
 
 علم على عربية. مكانه على الصفحة بيتغير كل ما العربية تتحرك أو تلف أو تكبر، بس مكانه **على العربية** ثابت. فنسجّل الثابت، ونحسب المتغير.
 
@@ -1092,6 +1111,8 @@ console.log("=== equal:", exact, "of 1000 | within 1e-6:", close, "of 1000 | wor
 العَرَض: يافطة مرسومة على الصفحة، المستخدم سحبها وقال «ركّبها على العربية»، فاليافطة طارت لآخر الشاشة.
 
 ~~~js
+import { toParent, toLocal } from "./xf-lib.mjs";
+const show = p => "(" + p.x.toFixed(1) + ", " + p.y.toFixed(1) + ")";
 const cart = { x: 200, y: 100, angle: Math.PI / 6, scaleX: 1, scaleY: 1 };
 const sign = { x: 260, y: 80 };
 const wrong = toParent(cart, sign);

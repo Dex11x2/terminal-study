@@ -125,7 +125,7 @@ after one undo: 0
 a click without a move | steps: 1
 ~~~
 
-والإضافتين:
+والإضافتين ([[undo-lib.mjs]] فيه الـ class بتاع المثال، وأول الشرح بيقول تعمله إزاي):
 
 ~~~text الناتج
 5 edits, limit 3, undo as far as it goes: 2
@@ -133,7 +133,8 @@ Escape in the middle of a drag: 2 | steps: 0
 ~~~
 
 مع حد ٣ خطوات، ٥ تعديلات بيرجعوا لحد [[2]] مش [[0]]: أقدم خطوتين اترموا بـ [[shift()]]. و [[cancel]] سهلة لأن «قبل» متسجّلة أصلًا: رجّعها وانسى الحركة. لو كنا بنكتب خطوة مع كل حركة، كان لازم نمسح من التاريخ.`,
-          solCode: R`class LimitedHistory extends History {
+          solCode: R`import { History } from "./undo-lib.mjs";
+class LimitedHistory extends History {
   constructor(state, most) { super(state); this.most = most; }
   commit(name, options) {
     super.commit(name, options);
@@ -161,7 +162,9 @@ console.log("Escape in the middle of a drag:", h.state, "| steps:", h.past.lengt
             when: R`محرر من أي نوع، وفورم طويلة، ولوحة أدمن فيها ترتيب بالسحب. للأفعال اللي بتروح السيرفر (مسح طلب، إرسال رسالة) ده مش كفاية: يا تأخّر التنفيذ ٥ ثواني مع زرار تراجع، يا تعمل soft delete.`,
             mistakes: R`خطوة لكل حركة ماوس. وخطوة فاضية لضغطة من غير سحب. وتعديل الـ state في مكانه، فالقديم والجديد نفس الـ object. وعدّ الخطوات بدل ما تقارن الحالة عشان «محفوظ». ودمج تغيير جديد في خطوة محفوظة. ونسيان تفضية الـ redo بعد تعديل جديد. وتسجيل مكان السكرول والزوم في التاريخ، فالتراجع يحرّك الشاشة بدل ما يرجّع الشغل.`,
           },
-          teach: R`## ١. حالة: ٤٠ ضغطة عشان أرجّع سحبة
+          teach: R`> **عشان تشغّل بلوكات الدرس:** انقل الـ class من المثال لملف اسمه [[undo-lib.mjs]] (من غير سطور التجربة والطباعة اللي في الآخر)، وآخر سطر فيه [[export { History };]]. أي بلوك بيبدأ بـ [[import]] من الملف ده، احفظه جنبه بأي اسم آخره [[.mjs]] وشغّله بـ [[node]].
+
+## ١. حالة: ٤٠ ضغطة عشان أرجّع سحبة
 
 الكود الأول بيكتب خطوة مع كل تغيير:
 
@@ -240,6 +243,7 @@ show();
 ## ٢. حالة: التراجع مش بيعمل حاجة
 
 ~~~js
+import { History } from "./undo-lib.mjs";
 const history = new History({ items: ["a"] });
 history.state.items.push("b");
 history.commit("add b");
@@ -296,6 +300,7 @@ picture 0 is shared: false | picture 1 is shared: true
 عجلة الألوان بتبعت تغييرات ورا بعض ومفيش «رفع زرار» واضح. الحل: لو آخر خطوة ليها نفس الاسم، مدّها بدل ما تضيف واحدة.
 
 ~~~js
+import { History } from "./undo-lib.mjs";
 const history = new History({ color: "#000000" });
 function pick(color) { history.preview({ ...history.state, color }); history.commit("color", { merge: true }); }
 for (const color of ["#200000", "#500000", "#900000"]) pick(color);
@@ -398,6 +403,7 @@ merge the store:   cat dog -> cat dog
 ## ٦. الاختبار
 
 ~~~js
+import { History } from "./undo-lib.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 test("500 random actions: undo everything, redo everything", () => {
@@ -445,6 +451,7 @@ test("undo and redo on an empty history do nothing", () => {
 | الاختبار | أفعال عشوائية، تراجع للآخر، وأعد للآخر |`,
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** الحالة بتبدأ [["a"]]، وبعدين تعديلين ([["b"]] اسمه 1، و [["c"]] اسمه 2)، وتراجع مرتين، وإعادة مرة، وتعديل [["d"]] اسمه 3، وإعادة. الحالة إيه؟ والتاريخ فيه مين؟`, done: R`كتبت الحالة والأسماء وعدد خطوات الإعادة قبل التشغيل، وطلعوا صح.`, sol: R`~~~js
+import { History } from "./undo-lib.mjs";
 const h = new History("a");
 h.preview("b"); h.commit("1");
 h.preview("c"); h.commit("2");
@@ -462,6 +469,7 @@ d 1,3 0
 
 بعد التراجعين إحنا عند [[a]]، والإعادة ودّتنا [[b]]. التعديل [[d]] مسح الإعادة (كان فيها 2)، فآخر [[redo]] مبتعملش حاجة. التاريخ: 1 و 3. الخطوة 2 ضاعت، وده سلوك كل البرامج المعروفة.` },
             { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** تطبيق مهام بيعمل [[history.state.tasks.push(task)]] وبعدين [[history.commit("add task")]]، والتراجع مش شغال. صلّحه، واشرح لزميلك في سطرين ليه [[push]] هي المشكلة.`, done: R`إضافة مهمة بقت خطوة، والتراجع بيشيلها.`, sol: R`~~~js
+import { History } from "./undo-lib.mjs";
 const history = new History({ tasks: ["call the bank"] });
 function addTask(task) {
   history.preview({ ...history.state, tasks: [...history.state.tasks, task] });
@@ -1181,7 +1189,9 @@ for (const text of samples) console.log(JSON.stringify(openFile(text).pages));`,
             when: R`أي بيانات بتعيش أطول من الكود: ملفات، و localStorage و IndexedDB، وتصدير واستيراد، ورسايل في queue. لو التغيير حقل اختياري وغيابه مفهوم، قيمة افتراضية كفاية ومش لازم ترفع الإصدار. ارفعه لما البرنامج القديم لو فتح الملف هيبوّظه.`,
             mistakes: R`تزوّد حقل من غير رقم إصدار وتقول «هبص لو موجود». وتفتح الأجدد وتحفظه فالحقول اللي مش عارفها تضيع. وتعدّل ترقية قديمة بعد ما الناس استخدمتها. وتكتب على الملف نفسه على طول. وتنسى كود الحفظ والتصدير لما تضيف مفهوم جديد. وتختبر بملف كتبته النسخة الجديدة بس.`,
           },
-          teach: R`## المشكلة من الناحيتين
+          teach: R`> **عشان تشغّل بلوكات الدرس:** انقل [[CURRENT]] و [[upgrades]] والدالتين من المثال لملف اسمه [[format-lib.mjs]] (من غير سطور التجربة والطباعة اللي في الآخر)، وآخر سطر فيه [[export { CURRENT, upgrades, openFile, saveFile };]]. أي بلوك بيبدأ بـ [[import]] من الملف ده، احفظه جنبه بأي اسم آخره [[.mjs]] وشغّله بـ [[node]].
+
+## المشكلة من الناحيتين
 
 برنامج ملاحظات: القديم بيحفظ [[notes]]، والجديد بيحفظ [[pages]] جواها [[notes]]. نجرّب كل برنامج على ملف التاني من غير أي احتياط:
 
@@ -1246,6 +1256,7 @@ console.log(careful('{"name":"trip","gridSize":null}'));
 أهم اختبار في الموضوع ده مش محتاج كود كتير: احتفظ بملف **حقيقي** كتبه كل إصدار، ومتعدّلوش أبدًا.
 
 ~~~js
+import { CURRENT, upgrades, openFile, saveFile } from "./format-lib.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 const samples = {
@@ -1429,6 +1440,7 @@ same bytes:   true
 | كتابة | ملف [[.tmp]] وبعدين [[rename]] |`,
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[openFile]] بتاعة المثال على أربع نصوص: ملف من غير [[version]]، وملف إصداره ٢، وملف إصداره [[3.5]]، ونص مقطوع. كل واحد هيرجّع إيه أو هيرمي إيه؟`, done: R`توقعت الأربعة، وعرفت الفرق بين رسالة «أجدد» ورسالة «ملف بايظ».`, sol: R`~~~js
+import { openFile } from "./format-lib.mjs";
 for (const text of ['{"name":"a","notes":[]}', '{"version":2,"name":"b","theme":"dark","notes":["x"]}', '{"version":3.5,"name":"c"}', '{"name":"d"'])
   try { console.log(JSON.stringify(openFile(text))); } catch (error) { console.log(error.name + ":", error.message); }
 ~~~
