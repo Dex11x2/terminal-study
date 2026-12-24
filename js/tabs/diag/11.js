@@ -184,6 +184,10 @@ test("a steady climb is reported once", () => assert.equal(play([100, 130, 160, 
 
 [[sent.includes(…)]] بتبص على كل اللي فات. غيّر [[sent]] لـ [[Set]] و [[includes]] لـ [[has]]، والسطور هتثبت.
 
+## غلطة شائعة
+
+[[every]] صغيرة قوي. جرّبنا نفس اللفّة بـ [[every: 20]]، والإنذار طلع بدري والسطر كله أصفار: [[20 items took 0 ms at the start and take 0 ms now]]. وجرّبنا [[every: 10]] على شغل ثابت مبيبطأش، وزعق برضه. وقت أقل من ملّي أغلبه دوشة. كبّر [[every]] لحد ما كل سطر ياخد ١٠ ملّي على الأقل.
+
 ## حدوده
 
 بيقول **إن** فيه حاجة بتكبر، مش **إيه** هي. الخطوة اللي بعدها [[node --cpu-prof]] زي الدرس.` },
@@ -447,6 +451,14 @@ exit 2
 
 ## الملفات
 
+~~~text
+gate.mjs       البوابة
+gate.json      مين القديم ومين الجديد، والحدود
+prints.json    بصمات القديم (بيتعمل بـ --save)
+inputs/        المدخلات المحفوظة (بيعملها make.mjs مرة واحدة)
+top-old.mjs    الكود الشغّال، و top-new.mjs وإخواته المرشحين
+~~~
+
 ~~~js gate.mjs
 // node gate.mjs [--save]: the same job over the saved inputs, old code against new code: output identical first, then speed
 import fs from "node:fs"; import path from "node:path"; import { createHash } from "node:crypto"; import { pathToFileURL } from "node:url";
@@ -647,6 +659,10 @@ $ node check.mjs set.mjs 4000000
 ~~~
 
 البطيء: اتوقّعت ٢١٠ ثانية وطلع ١٨٦. والـ [[Set]]: اتوقّعت ٥ وطلع ٢٫٥. يعني التوقّع بيقولك «ثواني ولا دقايق»، مش الرقم بالثانية. وده كفاية تاخد بيه قرار: ٣ دقايق على ١٦٠ ألف إيميل مش هينفع.
+
+## غلطة شائعة
+
+تحكم من سطرين. في أول تشغيلة البطيء عمل [[×5.8]] وبعدها [[×5.7]] وبعدها [[×1.8]]، ومفيش واحد فيهم ٤. النسبة الواحدة بتتهز مع زحمة الجهاز، والميل على كل النقط طلع [[2.03]]. خد ٤ أحجام على الأقل.
 
 ## ليه كده
 

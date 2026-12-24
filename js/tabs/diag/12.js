@@ -47,12 +47,13 @@ for (const f of files) fs.readFileSync(path.join(root, f), "utf8").split("\n").f
   for (const [say, re] of rules) {
     const m = line.match(re);
     if (!m) continue;
-    const ok = cfg.allow.find((a) => a.file === f && line.includes(a.text));
+    const ok = cfg.allow.find((a) => a.file === f && a.text?.length >= 4 && line.includes(a.text));
     if (ok) { used.add(ok); continue; }
     found.push($__bt$__{f}:$__{i + 1}  $__{say}: $__{m[0].trim().slice(0, 50)}$__bt);
   }
 });
 for (const a of cfg.allow) {
+  if (!(a.text?.length >= 4)) { found.push($__btdemo-scan.json  the exception for $__{a.file} is too short ("$__{a.text ?? ""}"), it would silence the whole file$__bt); continue; }
   if (!a.why) found.push($__btdemo-scan.json  the exception for $__{a.file} has no "why"$__bt);
   if (!used.has(a)) found.push($__btdemo-scan.json  the exception for $__{a.file} ("$__{a.text}") matches nothing any more, delete it$__bt);
 }
@@ -109,6 +110,10 @@ export const orders = ({ rows, error }) => (error ? { state: "error" } : rows.le
 - **كل استثناء معاه [[why]]:** بعد سنة، «ليه السطر ده مسموح؟» ليها إجابة مكتوبة.
 - **الاستثناء اللي مبقاش بيطابق حاجة بيتبلّغ عنه:** لو سيبته، هيسكّت أول سطر وهمي ييجي في نفس الملف بعدين.
 - **صفر ملفات = [[exit 2]]:** الفولدر اتنقل؟ الفحص يقول «مقريتش حاجة»، مش «مفيش حاجة».
+
+## الغلطة اللي وقعنا فيها
+
+أول نسخة كانت بتقبل استثناء [["text": ""]]. وأي سطر في الدنيا «فيه» نص فاضي، فالملف كله سكت، والأداة قالت [[nothing invented]] وهي شايفة Mona. دلوقتي أي استثناء أقصر من ٤ حروف بيتبلّغ عنه وميتاخدش بيه.
 
 ## حدوده
 
@@ -206,6 +211,10 @@ test("health can say since when", () => { const { seen } = lab(); seen.failed("4
 - **[[state()]] جاهزة لـ [[/health]]:** «واقع من امتى وليه» في مكان واحد، من غير ما حد يدوّر في اللوج.
 - **[[now]] من برّه:** يوم كامل بيتجرّب في جزء من الثانية.
 
+## غلطة شائعة
+
+تكتب [[once("geo", log)]] **جوه** الدالة اللي بتخدم الزيارة. كل زيارة هتعمل عدّاد جديد أول مرة ليه، وهترجع لسطر [[geo DOWN]] لكل زيارة (جرّبناها بـ ٣ زيارات: ٣ سطور). اعمله مرة واحدة فوق، جنب الـ [[require]].
+
 ## حدوده
 
 العدّاد في ذاكرة البرنامج. لو عندك ٤ نسخ من السيرفر هتشوف ٤ سطور، ولو اترستر هيبدأ من الأول. لشركة كبيرة ده شغل Sentry أو Grafana، والفكرة هي هي (بيسمّوها grouping).` },
@@ -253,7 +262,7 @@ test("health can say since when", () => { const { seen } = lab(); seen.failed("4
   <section class="panel" id="panel" aria-live="polite"></section>
 </main>
 <script>
-  // a pretend server: in a real page this is fetch("/api/orders")
+  // a pretend server; a real page asks its own API here
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const servers = {
     async ready() { await wait(500); return [{ customer: "سارة", total: 300 }, { customer: "كريم", total: 120 }, { customer: "نور", total: 90 }]; },
@@ -363,7 +372,7 @@ Running 5 tests using 1 worker
 
 أهم سطر: [[not.toContainText(/\d/)]] في حالة الخطأ. **ولا رقم واحد** على الشاشة، لأن أي رقم هناك هيتقري على إنه حقيقي.
 
-## في صفحة حقيقية
+## الغلطة الشائعة في صفحة حقيقية
 
 شيل [[servers]] والزراير، وحط [[fetch("/api/orders")]]، ومعاها [[if (!res.ok) throw new Error(res.status)]]. من غير السطر ده [[fetch]] بتعتبر رد [[500]] نجاح.` },
         { lvl: 'متوسط', t: R`[[stuck.mjs]]: المهمة شغّالة، بس بتشتغل؟`, what: R`سكربت بيقرا لوج كل مهمة دورية (باك أب، وفواتير، وقفل القديم، وإيميلات) ويقول مين مبطّل، ومين بيرفض كل يوم لنفس السبب، ومين بيصحى في ميعاده ومبيعملش حاجة. من درس «الحماية علّقت للأبد».`, done: R`٤ أعطال في ٤ مهام اتمسكوا بأساميهم، ولوجاتهم كلها مفيهاش كلمة [[error]]. والمهمة السليمة اللي عندها ساعات هادية محدش زعق عليها.`, sol: R`## شكله
@@ -520,7 +529,15 @@ $ node --test inventory.test.js
 - **السؤال «هل القايمة دي تتصدّق؟» بيتسأل عن القايمة نفسها:** فاضية؟ ناقصة صفحات؟ قديمة؟ عمره ما بيتسأل عن «كام واحد من عندي ناقص»، لأن الرقم ده بيكبر لوحده ويقفل الباب للأبد.
 - **الشك بيتحل بالوقت:** اللي اختفى بياخد ختم بتاريخ النهارده، وبيتقفل لما يعدّي ١٤ يوم **و** ٥ قرايات سليمة وهو لسه مختفي.
 
-## الكود
+## الملفات
+
+~~~text
+inventory.js        القواعد كلها: القايمة سليمة؟ مين يتختم؟ مين يتقفل؟
+run.js              الأمر اللي بيتشغّل كل يوم
+inventory.test.js   ١٢ اختبار
+months.js           ٢٠ يوم في لحظة
+seed.js             بيعمل shop.db و list.json و busy.json للتجربة
+~~~
 
 ~~~js inventory.js
 // compares our branches with the partner's list, and closes only what has really been gone for a while
@@ -653,7 +670,7 @@ test("two runs at the same time: the second one stops", () => {
 2. [[broken]] لوحدها، واختبارها بقوايم بايظة.
 3. الأربع [[UPDATE]] **بالترتيب ده**: اللي رجع يتمسح ختمه، واللي كان مقفول ورجع يتفتح، واللي مختفي يتختم، واللي كمّل المدة يتقفل. لو قفلت قبل ما تمسح ختم اللي رجع، هتقفل فرع موجود قدامك في القايمة.
 4. [[apply]]: التجربة بتعمل كل حاجة بجد جوه transaction وبعدها [[ROLLBACK]]. فالكلام اللي بتقوله هو بالظبط اللي هيحصل، مش كود تاني شبهه.
-5. القفل: [[BEGIN IMMEDIATE]] بتاخد حق الكتابة من أول سطر، والتشغيلة التانية بتقف فورًا بـ [[exit 3]].
+5. القفل: [[BEGIN IMMEDIATE]] بتاخد حق الكتابة من أول سطر، والتشغيلة التانية بتقف فورًا بـ [[exit 3]] و [[another run is working right now]] (جرّبناها وواحدة تانية ماسكة القفل).
 
 ## قرارات تستاهل تقف عندها
 
@@ -807,6 +824,10 @@ export function createApp({ log, ...services }) {
 - **٦ زيارات مش واحدة:** عشان نمسك «سطر لكل زيارة».
 - **وبعدها الخدمة بترجع:** تطبيق فضل يقول «واقع» بعد ما كله اشتغل عطل برضه.
 - **في الجديد كل خدمة بتعدّي على [[ask]]:** حد للوقت، وفحص لشكل الرد، واسم في [[/health]]، وسطر واحد. زوّد خدمة رابعة وهتاخد الأربعة دول ببلاش.
+
+## غلطة شائعة
+
+تسأل سؤال واحد: «الصفحة فتحت؟». في التطبيق القديم فتحت في ٦ من ٩، ومنهم اتنين عارضين طلبات مش حقيقية. السؤال اللي بيمسك هو «قالت الحقيقة؟»، وعشان كده بنقارنها بالصفحة السليمة ونبص على [[/health]] واللوج.
 
 ## حدوده
 
