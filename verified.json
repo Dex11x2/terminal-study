@@ -2025,9 +2025,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|chmod": {
-  "hash": "6582bf8e1c4b",
+  "hash": "71ccb4c1fc2f",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g5 flags lab"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|chmod +x و ./": {
   "hash": "e6effa10f944",
@@ -2035,9 +2035,9 @@
   "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|chown": {
-  "hash": "86491fecd07e",
+  "hash": "b0960a48fed7",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g5 flags lab"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|cleanup-old.sh": {
   "hash": "f03ab99d9515",
@@ -2325,9 +2325,9 @@
   "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|ls -l": {
-  "hash": "09ff87405b0a",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
+  "hash": "d802794a4de4",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|lsusb و lspci و lshw": {
   "hash": "e0e87254da84",
@@ -2620,9 +2620,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|sudo": {
-  "hash": "81616d060b9a",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
+  "hash": "f4cd499fc233",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|systemctl": {
   "hash": "520476502542",

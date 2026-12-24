@@ -277,6 +277,13 @@ find app -perm -002 | wc -l
 whoami
 id`,
           try: "اعمل [[ls -l]] على ملف واحسب الرقم بتاعه، مثلًا [[rw-r--r--]] يبقى 644.",
+          ref: [
+            { t: R`ls(1)`, url: "https://man7.org/linux/man-pages/man1/ls.1.html" },
+            { t: R`inode(7)`, url: "https://man7.org/linux/man-pages/man7/inode.7.html" },
+          ],
+          pre: [
+            { to: "bash/ls", why: R`ls -l امتداد لـ ls` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**مسألة:** [[ls -l /etc/passwd]]، واحسب رقم الصلاحيات بإيدك، وبعدين اتأكد بـ [[stat -c %a /etc/passwd]].`, done: R`[[rw-r--r--]] = 6 و 4 و 4، و [[stat]] طبع [[644]] نفس حسابك.`, sol: R`~~~bash
 ls -l /etc/passwd
@@ -486,6 +493,12 @@ chmod 644 index.html
 chmod 600 ~/.ssh/id_ed25519
 chmod -R u=rwX,go=rX public/`,
           try: "اعمل سكربت فيه [[echo hi]]، جرب [[./script.sh]] (هيرفض)، اعمله [[chmod +x]] وجرب تاني.",
+          ref: [
+            { t: R`chmod(1)`, url: "https://man7.org/linux/man-pages/man1/chmod.1.html" },
+          ],
+          pre: [
+            { to: "bash/ls -l", why: R`بنقرا الصلاحيات من ls -l` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعمل [[s.sh]] فيه [[echo hi]]، وجرّب [[./s.sh; echo $?]]، وبعدين [[chmod +x s.sh]] و [[./s.sh]].`, done: R`الأولى طلّعت [[Permission denied]] و [[$?]] بـ 126، وبعد [[chmod +x]] طبع [[hi]] و [[ls -l s.sh]] بقى فيه [[x]].`, sol: R`~~~bash
 echo 'echo hi' > s.sh
@@ -779,6 +792,12 @@ mode of 'a.sh' changed from 0711 (rwx--x--x) to 0640 (rw-r-----)
           example: R`sudo chown -R www-data:www-data /var/www/myapp
 sudo chown $USER:$USER file.txt`,
           try: "على سيرفرك اعمل [[ls -l /var/www]] واعرف مين مالك كل موقع.",
+          ref: [
+            { t: R`chown(1)`, url: "https://man7.org/linux/man-pages/man1/chown.1.html" },
+          ],
+          pre: [
+            { to: "bash/chmod", why: R`الصلاحيات بتتحسب حسب المالك` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[sudo touch rootfile]] و [[ls -l rootfile]]، وبعدين [[sudo chown $USER:$USER rootfile]] و [[ls -l rootfile]] تاني.`, done: R`الأول [[root root]]، والتاني اسمك واسم جروبك: دلوقتي تقدر تعدّله من غير sudo.`, sol: R`~~~bash
 sudo touch rootfile
@@ -1018,6 +1037,9 @@ sara root f3
 sudo systemctl restart nginx
 sudo !!`,
           try: "اكتب [[apt update]] من غير sudo، هيرفض، وبعدين [[sudo !!]].",
+          ref: [
+            { t: R`sudo(8)`, url: "https://man7.org/linux/man-pages/man8/sudo.8.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**محاكاة:** كيوزر عادي: [[apt update]]، وبعدين [[sudo !!]].`, done: R`الأول طلّع [[Could not open lock file /var/lib/apt/lists/lock]] و [[Permission denied]]، و [[sudo !!]] كتب [[sudo apt update]] لوحده واشتغل بعد الباسورد.`, sol: R`~~~bash
 apt update; echo $?
