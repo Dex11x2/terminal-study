@@ -1930,9 +1930,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|Git Bash و سويتشات ويندوز": {
-  "hash": "7f48aa13b95a",
-  "date": "2026-12-23",
-  "on": "Git Bash on Windows 11 (MSYS runtime 3.6, bash 5.3)"
+  "hash": "02371d24d124",
+  "date": "2026-12-24",
+  "on": "Windows 11 Git Bash (kill $!, /usr/bin/kill -f, tasklist, taskkill run for real)"
  },
  "bash|LS_COLORS و --color": {
   "hash": "06cf21e6bd3c",
@@ -2350,9 +2350,9 @@
   "on": "ubuntu:24.04 lab container (GNU Make 4.3, inner Docker 29 + Compose 2.40, app on python:3-alpine, postgres 17 on alpine, Python 3.12 + pytest 7.4): every example run as written against the real stack (make logs stopped with timeout because -f follows), drills and projects each run once for the transcripts; the pytest line changed to python3 after python: command not found"
  },
  "bash|man / --help": {
-  "hash": "d851a2337452",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
+  "hash": "056405a4f90f",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-man); docs: the man -k 'nothing appropriate' mistake labelled from documentation"
  },
  "bash|mkdir": {
   "hash": "2fd7b0957695",
