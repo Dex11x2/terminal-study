@@ -1975,9 +1975,9 @@
   "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|awk": {
-  "hash": "d29d0d6d0975",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
+  "hash": "48e3a6af02c4",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|backticks جوه double quotes": {
   "hash": "247dd9a1a18a",
@@ -2080,9 +2080,9 @@
   "on": "Git Bash on Windows (curl 8.23.0, file) + pwsh 7.7.1 Invoke-WebRequest, Node lab server on 127.0.0.1"
  },
  "bash|cut": {
-  "hash": "0b5ae64dfd6b",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
+  "hash": "b3d300344cf2",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|date +%F": {
   "hash": "975dca9ac7fb",
@@ -2105,9 +2105,9 @@
   "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
  },
  "bash|diff": {
-  "hash": "9de5a220e0db",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
+  "hash": "751bb4fe5f72",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|diff <( ) و comm و cmp": {
   "hash": "0bdbae5e7231",
@@ -2280,9 +2280,9 @@
   "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|jq": {
-  "hash": "621874bd4b66",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
+  "hash": "2054132d2022",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|kill": {
   "hash": "6664f46918d3",
@@ -2500,14 +2500,14 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|sed": {
-  "hash": "be286d4f097b",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker lab (bash-lab / bash-lab-net), one-pass reruns of mistake claims"
+  "hash": "8f68f453d2a3",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|sed -i في Git Bash وملفات CRLF": {
-  "hash": "42ec25a26a1a",
-  "date": "2026-12-22",
-  "on": "Git Bash (GNU sed 4.10) + ubuntu:24.04; recheck of s/$/\\r/ with od -c"
+  "hash": "e7f9c9484789",
+  "date": "2026-12-24",
+  "on": "Git Bash on Windows (GNU sed 4.10, sort 9.0) + ubuntu:24.04 in Docker + pwsh 7.7.1"
  },
  "bash|select و confirm": {
   "hash": "ab3e743c6521",
@@ -2580,14 +2580,14 @@
   "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|sort بيرتّب غير على جهاز تاني: LC_ALL=C": {
-  "hash": "1705622aeb4a",
-  "date": "2026-12-22",
-  "on": "Git Bash + ubuntu:24.04 docker (locale-gen en_US.UTF-8) + pwsh 7.7"
+  "hash": "8ed34297bef9",
+  "date": "2026-12-24",
+  "on": "Git Bash on Windows (GNU sed 4.10, sort 9.0) + ubuntu:24.04 in Docker + pwsh 7.7.1"
  },
  "bash|sort و uniq": {
-  "hash": "4198b716facf",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
+  "hash": "4a4c73f5c388",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|source lib.sh": {
   "hash": "d972bad97c08",
@@ -2655,9 +2655,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|tr": {
-  "hash": "8d633c9ce843",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
+  "hash": "8db09c8e21e6",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali), jq against the real GitHub API, docker inspect on the host"
  },
  "bash|traceroute / mtr": {
   "hash": "22002d20b877",

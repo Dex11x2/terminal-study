@@ -504,7 +504,11 @@ $ sort -h du.txt
 
 المثال ٣ سطور، والتالت هو اللي هتستخدمه كتير: «أكتر IPs زاروا الموقع». كله اتشغّل على أوبونتو 24.04 جوه Docker، على ملف تجربة [[names.txt]] فيه السطور دي بالترتيب:
 
-~~~text names.txt
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 جديد، كيوزر ali؛ اللوج متحط في /var/log/nginx/access.log قبلها)
+ali@lab:~$ echo "LANG=$__{LANG:-(فاضي)}"; locale | head -1
+LANG=C.UTF-8
+LANG=C.UTF-8
+ali@lab:~$ cat names.txt
 Sara
 ali
 Omar
@@ -518,7 +522,8 @@ Sara
 
 ## ١. [[sort names.txt]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sort names.txt
 10
 9
 Ali
@@ -531,21 +536,17 @@ ali
 [[sort]] بيقارن السطور **حرف حرف من الشمال**، زي ترتيب القاموس. فيه ٣ حاجات غريبة في الناتج:
 
 - [[10]] قبل [[9]]: لأنه بيقارن أول حرف بس الأول، و [[1]] أصغر من [[9]]. هو مش فاهم إن دول أرقام.
-- الأرقام قبل الحروف، والكابيتال قبل السمول: ده ترتيب الـ locale اسمه [[C]] (الـ container مفيهوش لغة متظبطة). على أوبونتو Desktop بـ [[en_US.UTF-8]] الترتيب بيتجاهل الكابيتال تقريبًا، فـ [[ali]] هتيجي جنب [[Ali]].
+- الأرقام قبل الحروف، والكابيتال قبل السمول: ده ترتيب الـ locale اسمه [[C.UTF-8]] (أول سطرين في الناتج: ده اللي الجلسة هنا متظبطة عليه)، وللإنجليزي بيرتّب برقم الحرف زي [[C]] بالظبط. على أوبونتو Desktop بـ [[en_US.UTF-8]] الترتيب بيتجاهل الكابيتال تقريبًا، فـ [[ali]] هتيجي جنب [[Ali]].
 - [[Sara]] اتكررت عادي: sort بيرتب بس، مش بيشيل.
 
 ### [[-n]]: رتّب كأرقام
 
-~~~bash
-printf '10\n9\n100\n' | sort
-printf '10\n9\n100\n' | sort -n
-~~~
-
-~~~text الناتج (الأول من غير -n، والتاني بيه)
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ printf '10\n9\n100\n' | sort
 10
 100
 9
----
+ali@lab:~$ printf '10\n9\n100\n' | sort -n
 9
 10
 100
@@ -557,7 +558,8 @@ printf '10\n9\n100\n' | sort -n
 
 [[-u]] (unique) رتّب وشيل التكرار في خطوة واحدة:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sort -u names.txt
 10
 9
 Ali
@@ -578,7 +580,8 @@ awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head
 
 ٥ أوامر متوصلة بـ [[|]]، وكل واحد بياخد ناتج اللي قبله. هنمشي معاه خطوة خطوة على لوج تجربة فيه ٦ زيارات:
 
-~~~text /var/log/nginx/access.log
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ cat /var/log/nginx/access.log
 41.33.10.5 - - [06/Oct/2026:10:00:01 +0000] "GET / HTTP/1.1" 200 612 "-" "curl/8.5"
 41.33.10.5 - - [06/Oct/2026:10:00:02 +0000] "GET /about HTTP/1.1" 200 512 "-" "curl/8.5"
 197.45.2.9 - - [06/Oct/2026:10:00:03 +0000] "GET /login HTTP/1.1" 404 153 "-" "Mozilla/5.0"
@@ -591,7 +594,8 @@ awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head
 
 [[awk]] بيقسم كل سطر عند المسافات، و [[$1]] أول حتة، وهي الـ IP (awk ليه درس لوحده جاي):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ awk '{print $1}' /var/log/nginx/access.log
 41.33.10.5
 41.33.10.5
 197.45.2.9
@@ -604,7 +608,8 @@ awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head
 
 المتشابه بقى جنب بعض:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ awk '{print $1}' /var/log/nginx/access.log | sort
 102.40.7.1
 197.45.2.9
 197.45.2.9
@@ -617,7 +622,8 @@ awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head
 
 [[uniq]] بيشيل السطر لو هو نفس اللي **فوقه مباشرة**، و [[-c]] (count) بيكتب قبله اتكرر كام مرة:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c
       1 102.40.7.1
       2 197.45.2.9
       3 41.33.10.5
@@ -627,7 +633,12 @@ awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head
 
 دلوقتي أول السطر رقم، فـ [[-n]] يرتب بيه كرقم، و [[-r]] (reverse) يعكس فالأكبر فوق:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn
+      3 41.33.10.5
+      2 197.45.2.9
+      1 102.40.7.1
+ali@lab:~$ awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head
       3 41.33.10.5
       2 197.45.2.9
       1 102.40.7.1
@@ -643,7 +654,8 @@ awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head
 
 نفس الملف من غير sort (فيه [[Ali Sara Ali Omar Sara Ali]] كل اسم في سطر):
 
-~~~text uniq -c n2.txt
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ uniq -c n2.txt
       1 Ali
       1 Sara
       1 Ali
@@ -654,7 +666,8 @@ awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head
 
 ولا سطر جنب سطر شبهه، فـ uniq شايف كل واحد لوحده. ومع sort:
 
-~~~text sort n2.txt | uniq -c | sort -rn
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sort n2.txt | uniq -c | sort -rn
       3 Ali
       2 Sara
       1 Omar
@@ -805,7 +818,8 @@ $ echo 'ali,"Cairo, EG",30' | python3 -c 'import csv,sys; print(next(csv.reader(
 
 اتشغّل على أوبونتو 24.04 جوه Docker، على ملف تجربة:
 
-~~~text users.csv
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 جديد، كيوزر ali)
+ali@lab:~$ cat users.csv
 name,age,city
 ali,25,cairo
 sara,31,alex
@@ -821,7 +835,8 @@ sara,31,alex
 | [[-f2]] | field: خد العمود رقم ٢، والعد من ١ |
 | [[users.csv]] | الملف |
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ cut -d',' -f2 users.csv
 age
 25
 31
@@ -831,13 +846,15 @@ age
 
 ### أكتر من عمود
 
-~~~text cut -d',' -f1,3 users.csv
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ cut -d',' -f1,3 users.csv
 name,city
 ali,cairo
 sara,alex
 ~~~
 
-~~~text cut -d',' -f2- users.csv
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ cut -d',' -f2- users.csv
 age,city
 25,cairo
 31,alex
@@ -851,7 +868,8 @@ age,city
 
 [[/etc/passwd]] ملف لينكس فيه كل اليوزرز، سطر لكل يوزر، والأعمدة مفصولة بـ [[:]]:
 
-~~~text head -3 /etc/passwd
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ head -3 /etc/passwd
 root:x:0:0:root:/root:/bin/bash
 daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
 bin:x:2:2:bin:/bin:/usr/sbin/nologin
@@ -859,7 +877,8 @@ bin:x:2:2:bin:/bin:/usr/sbin/nologin
 
 العمود الأول الاسم، والتالت رقم اليوزر (UID). و [[-d:]] لازقة في الحرف شغالة زي [[-d':']]:
 
-~~~text الناتج (في container أوبونتو 24.04)
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ ali آخر سطر لأني عملته في الـ container ده)
+ali@lab:~$ cut -d: -f1 /etc/passwd
 root
 daemon
 bin
@@ -879,6 +898,7 @@ irc
 _apt
 nobody
 ubuntu
+ali
 ~~~
 
 ---
@@ -889,20 +909,23 @@ ubuntu
 
 لو نسيت [[-d]]، cut بيدوّر على Tab، ومفيش Tab في passwd، فبيطبع السطر كامل:
 
-~~~text cut -f1 /etc/passwd | head -2
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ cut -f1 /etc/passwd | head -2
 root:x:0:0:root:/root:/bin/bash
 daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
 ~~~
 
 ### المسافات المتغيرة
 
-~~~text echo "a  b c" | cut -d' ' -f2
-(سطر فاضي)
+~~~text اتشغّل فعلًا (نفس التشغيلة؛ cat -A بيبيّن السطر الفاضي: $ لوحدها = آخر سطر مفيهوش حاجة)
+ali@lab:~$ echo "a  b c" | cut -d" " -f2 | cat -A
+$
 ~~~
 
 بين [[a]] و [[b]] مسافتين، فـ cut شايف عمود فاضي بينهم. هنا [[awk]] أحسن لأنه بيعتبر أي عدد مسافات فاصل واحد:
 
-~~~text echo "a  b c" | awk '{print $2}'
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ echo 'a  b c' | awk '{print $2}'
 b
 ~~~
 
@@ -1094,14 +1117,17 @@ $ awk '/ERROR/ {c[$3]++} END {for (k in c) print c[k], k}' app.log | sort -k2
 
 اتشغّل على أوبونتو 24.04 جوه Docker. هنستخدم ملفين تجربة: لوج Nginx فيه ٦ سطور (أول سطرين منه):
 
-~~~text access.log
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 جديد، كيوزر ali، واللوج متحط في /var/log/nginx/access.log قبلها)
+ali@lab:~$ wc -l access.log; head -2 access.log
+6 access.log
 41.33.10.5 - - [06/Oct/2026:10:00:01 +0000] "GET / HTTP/1.1" 200 612 "-" "curl/8.5"
 41.33.10.5 - - [06/Oct/2026:10:00:02 +0000] "GET /about HTTP/1.1" 200 512 "-" "curl/8.5"
 ~~~
 
 و CSV فيه مبيعات:
 
-~~~text sales.csv
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ cat sales.csv
 name,qty,price
 pen,2,10
 book,1,55.5
@@ -1133,7 +1159,8 @@ awk بيقسم السطر عند المسافات (أي عدد منها)، وي�
 
 [[{print $1, $7}]] معناها «لكل سطر، اطبع العمود الأول والسابع». والفاصلة بينهم بتحط مسافة في الناتج:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ awk '{print $1, $7}' access.log
 41.33.10.5 /
 41.33.10.5 /about
 197.45.2.9 /login
@@ -1144,7 +1171,20 @@ awk بيقسم السطر عند المسافات (أي عدد منها)، وي�
 
 ### ليه single quotes؟
 
-الكود بين [[' ']] عشان الشيل ميلمسوش. لو كتبته بين [[" "]]، bash هيشوف [[$1]] ويحط مكانها متغير الشيل (غالبًا فاضي) قبل ما awk يشوفها.
+الكود بين [[' ']] عشان الشيل ميلمسوش. لو كتبته بين [[" "]]، bash هيشوف [[$1]] ويحط مكانها متغير الشيل (غالبًا فاضي) قبل ما awk يشوفها. جربتها في سكربت صغير (سكربت من غير arguments، فـ [[$1]] فيه فاضي):
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ cat trap.sh
+awk "{print $1, $7}" access.log | head -2
+ali@lab:~$ bash trap.sh
+awk: line 1: syntax error at or near ,
+ali@lab:~$ bash -x trap.sh 2>&1 | head -3
++ awk '{print , }' access.log
++ head -2
+awk: line 1: syntax error at or near ,
+~~~
+
+[[bash -x]] بيوريك الأمر بعد ما الشيل فكّه: [[{print , }]]، فـ awk اشتكى من syntax error.
 
 ---
 
@@ -1154,7 +1194,8 @@ awk بيقسم السطر عند المسافات (أي عدد منها)، وي�
 
 F من field separator: الفاصل فاصلة بدل المسافات. عشان تشوف awk شايف إيه في [[$3]]:
 
-~~~text awk -F, '{print NR": "$3}' sales.csv
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ awk -F, '{print NR": "$3}' sales.csv
 1: price
 2: 10
 3: 55.5
@@ -1171,13 +1212,15 @@ F من field separator: الفاصل فاصلة بدل المسافات. عشا�
 
 [[END]] بلوك بيتنفّذ **مرة واحدة** بعد آخر سطر:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ awk -F, '{sum += $3} END {print sum}' sales.csv
 185.5
 ~~~
 
 ### لو نسيت [[-F,]]
 
-~~~text awk '{sum += $3} END {print sum}' sales.csv
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ awk '{sum += $3} END {print sum}' sales.csv
 0
 ~~~
 
@@ -1185,8 +1228,9 @@ F من field separator: الفاصل فاصلة بدل المسافات. عشا�
 
 ### شرط قبل الأقواس
 
-~~~bash
-awk -F, 'NR > 1 {sum += $3} END {print sum}' sales.csv
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ awk -F, 'NR > 1 {sum += $3} END {print sum}' sales.csv
+185.5
 ~~~
 
 [[NR > 1]] قبل [[{ }]] معناها «نفّذ ده بس على السطور من التاني وطالع»، يعني اتخطّى العناوين. الناتج نفس [[185.5]]، بس كده انت صريح.
@@ -1411,7 +1455,8 @@ FAIL
 
 اتشغّل على أوبونتو 24.04 جوه Docker، على ملف تجربة:
 
-~~~text config.js
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04 جديد، كيوزر ali)
+ali@lab:~$ cat config.js
 const host = "localhost";
 const api = "http://localhost:3000/api"; // localhost
 ~~~
@@ -1434,14 +1479,16 @@ s  /  localhost  /  127.0.0.1  /  g
 | [[127.0.0.1]] | النص الجديد اللي هيتحط مكان اللي لقيته |
 | [[g]] | global: كل مرة في السطر، مش أول مرة بس |
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sed 's/localhost/127.0.0.1/g' config.js
 const host = "127.0.0.1";
 const api = "http://127.0.0.1:3000/api"; // 127.0.0.1
 ~~~
 
 ### من غير [[g]]
 
-~~~text sed 's/localhost/127.0.0.1/' config.js
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sed 's/localhost/127.0.0.1/' config.js
 const host = "127.0.0.1";
 const api = "http://127.0.0.1:3000/api"; // localhost
 ~~~
@@ -1450,7 +1497,8 @@ const api = "http://127.0.0.1:3000/api"; // localhost
 
 ### الملف نفسه؟
 
-~~~text cat config.js بعدها
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ cat config.js
 const host = "localhost";
 const api = "http://localhost:3000/api"; // localhost
 ~~~
@@ -1463,18 +1511,19 @@ const api = "http://localhost:3000/api"; // localhost
 
 [[-i]] (in-place) بيكتب النتيجة جوه الملف نفسه، ومش بيطبع حاجة. على [[.env]] فيه سطرين:
 
-~~~text .env بعد الأمر
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ cat .env
+PORT=3000
+API_URL=http://localhost:3000
+ali@lab:~$ sed -i 's/3000/4000/g' .env; cat .env
 PORT=4000
 API_URL=http://localhost:4000
 ~~~
 
-لاحظ إن [[API_URL]] اتغير هو كمان، لأنه فيه 3000. الأدق:
+لاحظ إن [[API_URL]] اتغير هو كمان، لأنه فيه 3000. الأدق (رجّعنا .env زي ما كان الأول):
 
-~~~bash
-sed -i 's/^PORT=3000$/PORT=4000/' .env
-~~~
-
-~~~text .env بعدها
+~~~text اتشغّل فعلًا (نفس التشغيلة، على .env الأصلي من جديد)
+ali@lab:~$ sed -i 's/^PORT=3000$/PORT=4000/' .env; cat .env
 PORT=4000
 API_URL=http://localhost:3000
 ~~~
@@ -1487,10 +1536,18 @@ API_URL=http://localhost:3000
 
 على ملف فيه ٣٠ سطر ([[line 1]] لـ [[line 30]]):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sed -n '10,20p' app.log
 line 10
 line 11
-...
+line 12
+line 13
+line 14
+line 15
+line 16
+line 17
+line 18
+line 19
 line 20
 ~~~
 
@@ -1500,9 +1557,16 @@ line 20
 
 ومن غير [[-n]]؟ sed بيطبع كل سطر عادي، و [[p]] بتطبع الـ ١٠ لـ ٢٠ **مرة تانية**:
 
-~~~text sed '10,20p' app.log | head -12
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ sed '10,20p' app.log | head -12
 line 1
-...
+line 2
+line 3
+line 4
+line 5
+line 6
+line 7
+line 8
 line 9
 line 10
 line 10
@@ -1513,11 +1577,13 @@ line 11
 
 ## النقطة في اللي بتدوّر عليه معناها «أي حرف»
 
-~~~text echo 127a0b0c1 | sed 's/127.0.0.1/X/'
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ echo 127a0b0c1 | sed 's/127.0.0.1/X/'
 X
 ~~~
 
-~~~text echo 127a0b0c1 | sed 's/127\.0\.0\.1/X/'
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ echo 127a0b0c1 | sed 's/127\.0\.0\.1/X/'
 127a0b0c1
 ~~~
 
@@ -1551,11 +1617,14 @@ sed -i "s#docs: http://old.lab/#docs: https://new.lab/#" c.md
 echo "done"
 ~~~
 
-~~~text الناتج (ريبو تجربة فيه الـ ٣ ملفات)
+~~~text اتشغّل فعلًا (نفس التشغيلة: ريبو تجربة r1 فيه الـ ٣ ملفات)
+ali@lab:~/r1$ bash ~/case/naive.sh; echo "exit=$?"
 done
 exit=0
+ali@lab:~/r1$ git status --short
  M a.js
  M b.js
+ali@lab:~/r1$ cat c.md
 // docs: http://old.lab
 ~~~
 
@@ -1589,16 +1658,21 @@ for e in "$__{todo[@]}"; do
 done
 ~~~
 
-~~~text الناتج: ٣ تشغيلات
+~~~text اتشغّل فعلًا (نفس التشغيلة: ريبو جديد اسمه r2، والسطور اللي بتبدأ بـ === علامات من سكربت المعمل)
 === run 1 (c.md has no trailing slash)
+ali@lab:~/r2$ bash ~/case/safe.sh; echo "exit=$?"
 todo:    a.js
 todo:    b.js
 MISSING: c.md: docs: http://old.lab/
 stopped before writing anything
 exit=1
+ali@lab:~/r2$ git status --short
+ali@lab:~/r2$ sed -i 's#docs: http://old.lab#docs: http://old.lab/#' c.md && git commit -qam 'docs url'
 === simulate interruption: only a.js written
+ali@lab:~/r2$ sed -i "s#const API = 'http://old.lab'#const API = 'https://new.lab'#" a.js; git status --short
  M a.js
 === run 2
+ali@lab:~/r2$ bash ~/case/safe.sh; echo "exit=$?"
 already: a.js
 todo:    b.js
 todo:    c.md
@@ -1606,10 +1680,15 @@ wrote:   b.js
 wrote:   c.md
 exit=0
 === run 3
+ali@lab:~/r2$ bash ~/case/safe.sh; echo "exit=$?"
 already: a.js
 already: b.js
 already: c.md
 exit=0
+ali@lab:~/r2$ cat a.js b.js c.md
+const API = 'https://new.lab';
+fetch(API + '/items');
+// docs: https://new.lab/
 ~~~
 
 - **run 1** (في ريبو جديد زي المعمل، اسمه [[r2]]): [[c.md]] مفيهوش النص، فالسكربت وقف **قبل** ما يكتب ولا ملف ([[git status]] فاضي). صلّحنا العنوان في [[c.md]] وعملنا commit: [[sed -i 's#docs: http://old.lab#docs: http://old.lab/#' c.md && git commit -qam "docs url"]].
@@ -1768,7 +1847,10 @@ jq مش متسطب افتراضيًا. [[-y]] يعني وافق من غير ما
 - [[|]] بيدّي الرد لـ jq.
 - [[.]] لوحدها معناها «الـ JSON كله زي ما هو»، فـ jq بيطبعه منسّق (وملوّن في الترمنال):
 
-~~~text الناتج (أول سطور)
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04، كيوزر ali، والطلبات راحت لـ GitHub API فعلًا)
+ali@lab:~$ jq --version
+jq-1.7
+ali@lab:~$ curl -s https://api.github.com/users/octocat | tee user.json | jq . | head -8
 {
   "login": "octocat",
   "id": 583231,
@@ -1776,7 +1858,7 @@ jq مش متسطب افتراضيًا. [[-y]] يعني وافق من غير ما
   "avatar_url": "https://avatars.githubusercontent.com/u/583231?v=4",
   "gravatar_id": "",
   "url": "https://api.github.com/users/octocat",
-  ...
+  "html_url": "https://github.com/octocat",
 ~~~
 
 الرد نفسه object: أقواس [[{ }]] وجواها أزواج [["مفتاح": قيمة]].
@@ -1785,11 +1867,13 @@ jq مش متسطب افتراضيًا. [[-y]] يعني وافق من غير ما
 
 [[.name]] قيمة المفتاح [[name]]:
 
-~~~text jq '.name'
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ jq '.name' user.json
 "The Octocat"
 ~~~
 
-~~~text jq -r '.name'
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ jq -r '.name' user.json
 The Octocat
 ~~~
 
@@ -1805,7 +1889,8 @@ The Octocat
 | [[.[] ]] | كل عنصر فيه، واحد ورا التاني |
 | [[.name]] | من كل عنصر، هات name |
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ curl -s https://api.github.com/users/octocat/repos | tee repos.json | jq -r '.[].name'
 boysenberry-repo-1
 git-consortium
 hello-worId
@@ -1814,6 +1899,9 @@ linguist
 octocat.github.io
 Spoon-Knife
 test-repo1
+ali@lab:~$ jq 'length' repos.json; jq -r '.[0].name' repos.json
+8
+boysenberry-repo-1
 ~~~
 
 و [[jq 'length']] على نفس الرد طبع [[8]]، و [[.[0].name]] (أول عنصر بس) طبع [[boysenberry-repo-1]].
@@ -1822,18 +1910,24 @@ test-repo1
 
 على [[package.json]] فيه:
 
-~~~text package.json
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ cat package.json
 {"name":"shop","dependencies":{"express":"^4.19.2","pg":"^8.11.3","zod":"^3.23.8"}}
 ~~~
 
 الـ [[|]] هنا **جوه** jq، مش pipe الشيل: «خد dependencies، وبعدين على الناتج نفّذ [[keys]]». و [[keys]] بترجع أسامي المفاتيح:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ jq '.dependencies | keys' package.json
 [
   "express",
   "pg",
   "zod"
 ]
+ali@lab:~$ jq -r '.dependencies | keys[]' package.json
+express
+pg
+zod
 ~~~
 
 ولو عايزهم سطر سطر من غير أقواس: [[jq -r '.dependencies | keys[]' package.json]] طبع [[express]] و [[pg]] و [[zod]].
@@ -1842,8 +1936,13 @@ test-repo1
 
 [[docker inspect]] بيرجّع array فيه object واحد للكونتينر. فـ [[.[0] ]] أول عنصر، وجواه [[.State]]، وجواها [[.Status]]. جربته على كونتينر شغال:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا: تشغيلة تانية على جهاز فيه Docker (jq نفسه من image المعمل، والكونتينر الواقف اتعمل للتجربة واتمسح)
+$ docker inspect bl-files | docker run --rm -i bash-lab-net jq '.[0].State.Status'
 "running"
+$ docker inspect bl-api-stopped | docker run --rm -i bash-lab-net jq -r '.[0].State.Status'
+exited
+$ docker rm bl-api-stopped
+bl-api-stopped
 ~~~
 
 وعلى كونتينر واقف بـ [[-r]]: [[exited]].
@@ -1854,11 +1953,15 @@ test-repo1
 
 يوزر مش موجود بيرجّع object فيه message مش array، فـ [[.[].name]] بيفشل:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ curl -s https://api.github.com/users/no-such-user-xyz-12345/repos | jq -r '.[].name'; echo "exit=$__{PIPESTATUS[1]}"
 jq: error (at <stdin>:5): Cannot index string with string "name"
+exit=5
+ali@lab:~$ curl -s https://api.github.com/users/no-such-user-xyz-12345/repos | jq -c .
+{"message":"Not Found","documentation_url":"https://docs.github.com/rest/repos/repos#list-repositories-for-a-user","status":"404"}
 ~~~
 
-يعني: «انت قلتلي هات name من حاجة طلعت نص مش object».
+يعني: «انت قلتلي هات name من حاجة طلعت نص مش object»: [[.[] ]] على object بيطلّع قيمه (نصوص زي [["Not Found"]])، و [[.name]] على نص بيفشل. و jq خرج بـ [[5]]، فسكربت فيه [[set -o pipefail]] هيقف هنا.
 
 | المسار | معناه |
 |---|---|
@@ -1993,14 +2096,16 @@ Only in d1: only
 
 اتشغّل على أوبونتو 24.04 جوه Docker على الملفين دول:
 
-~~~text .env.example
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04، كيوزر ali)
+ali@lab:~$ cat .env.example
 PORT=3000
 DB_URL=
 JWT_SECRET=
 NODE_ENV=development
 ~~~
 
-~~~text .env
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ cat .env
 PORT=3000
 DB_URL=postgres://localhost/shop
 NODE_ENV=development
@@ -2012,9 +2117,10 @@ NODE_ENV=development
 
 [[-u]] من unified. الملف الأول هو «القديم»، والتاني «الجديد»:
 
-~~~text الناتج
---- .env.example	2026-10-06 08:23:15.069073836 +0000
-+++ .env	2026-10-06 08:23:15.069073836 +0000
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ diff -u .env.example .env
+--- .env.example	2026-12-24 05:16:00.767749333 +0000
++++ .env	2026-12-24 05:16:00.767749333 +0000
 @@ -1,4 +1,3 @@
  PORT=3000
 -DB_URL=
@@ -2039,7 +2145,8 @@ NODE_ENV=development
 
 ### من غير [[-u]]
 
-~~~text diff .env.example .env (على ملفات مختلفة شوية)
+~~~text اتشغّل فعلًا (نفس التشغيلة، بعد ما غيّرنا PORT في .env لـ 4000)
+ali@lab:~$ sed -i 's/^PORT=3000$/PORT=4000/' .env; diff .env.example .env
 1,3c1,2
 < PORT=3000
 < DB_URL=
@@ -2055,13 +2162,14 @@ NODE_ENV=development
 
 ## diff بيرجع رقم
 
-~~~text diff -u .env.example .env; echo "exit=$?"
-...
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ diff -u .env.example .env > /dev/null; echo "exit=$?"
 exit=1
-~~~
-
-~~~text على ملفين متطابقين
+ali@lab:~$ cp .env same.env; diff -u .env same.env; echo "exit=$?"
 exit=0
+ali@lab:~$ diff -u .env nosuch.env; echo "exit=$?"
+diff: nosuch.env: No such file or directory
+exit=2
 ~~~
 
 [[$?]] رقم نتيجة آخر أمر: ٠ متطابقين ومش بيطبع حاجة، و ١ فيه فرق، و ٢ مشكلة (زي ملف مش موجود). فتقدر تستخدمه في [[if]] في سكربت.
@@ -2078,7 +2186,8 @@ comm -23 <(cut -d= -f1 .env.example | sort) <(cut -d= -f1 .env | sort)
 - [[<( ... )]] بيخلي ناتج أمر يبان كأنه ملف.
 - [[comm]] بيطلع ٣ أعمدة: في الأول بس، في التاني بس، في الاتنين. و [[-23]] اخفي التاني والتالت.
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ comm -23 <(cut -d= -f1 .env.example | sort) <(cut -d= -f1 .env | sort)
 JWT_SECRET
 ~~~
 
@@ -2204,7 +2313,8 @@ $ grep -oiw the README.md | wc -l
 
 tr بياخد لستتين حروف. [[a-z]] معناها كل الحروف من a لـ z (٢٦ حرف)، و [[A-Z]] نفس الكلام كابيتال. فكل حرف في الأولى بيتبدّل باللي في نفس مكانه في التانية: a→A، و b→B، وهكذا.
 
-~~~text الناتج
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس (container أوبونتو 24.04، كيوزر ali)
+ali@lab:~$ echo 'hello' | tr 'a-z' 'A-Z'
 HELLO
 ~~~
 
@@ -2214,42 +2324,55 @@ HELLO
 
 [[$PATH]] فيه الفولدرات اللي الشيل بيدوّر فيها على البرامج، مفصولة بـ [[:]]. و [[\n]] حرف السطر الجديد. فكل [[:]] بيبقى سطر جديد:
 
-~~~text الناتج (في container أوبونتو)
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ echo $PATH | tr ':' '\n'
 /usr/local/sbin
 /usr/local/bin
 /usr/sbin
 /usr/bin
 /sbin
 /bin
+/usr/games
+/usr/local/games
+/snap/bin
 ~~~
 
 ## ٣. [[tr -d '\r' < win.txt > unix.txt]]
 
 ويندوز بيختم كل سطر بحرفين: [[\r]] (carriage return) و [[\n]]. ولينكس بـ [[\n]] بس. نشوف البايتات بـ [[od -c]] (بيطبع كل حرف لوحده):
 
-~~~text od -c win.txt
+~~~text اتشغّل فعلًا (نفس التشغيلة، و win.txt متعمل بـ printf فيه \r\n)
+ali@lab:~$ od -c win.txt
 0000000   o   n   e  \r  \n   t   w   o  \r  \n
+0000012
 ~~~
 
 - [[-d]] (delete) امسح أي حرف من اللستة بدل ما تبدّله.
 - [[< win.txt]] خلي الملف هو المدخل.
 - [[> unix.txt]] احفظ الناتج في ملف جديد.
 
-~~~text od -c unix.txt
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ tr -d '\r' < win.txt > unix.txt; od -c unix.txt
 0000000   o   n   e  \n   t   w   o  \n
+0000010
 ~~~
 
 الـ [[\r]] اختفت. ولو كتبت [[tr -d '\r' win.txt]] من غير [[<]]:
 
-~~~text الناتج
-tr: extra operand 'win.txt'
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ tr -d '\r' win.txt; echo "exit=$?"
+tr: extra operand ‘win.txt’
+Only one string may be given when deleting without squeezing repeats.
+Try 'tr --help' for more information.
+exit=1
 ~~~
 
 ## ٤. [[echo "a    b   c" | tr -s ' ']]
 
 [[-s]] (squeeze) أي حرف من اللستة متكرر ورا بعضه يبقى مرة واحدة:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ echo 'a    b   c' | tr -s ' '
 a b c
 ~~~
 
@@ -2257,11 +2380,15 @@ a b c
 
 ## tr مش بيبدّل كلمات
 
-~~~text echo "cat" | tr 'cat' 'dog'
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~$ echo 'cat' | tr 'cat' 'dog'
 dog
+ali@lab:~$ echo 'act' | tr 'cat' 'dog'; echo 'tact' | tr 'cat' 'dog'
+odg
+godg
 ~~~
 
-طلعت صح بالصدفة: c→d و a→o و t→g. بس على [["act"]] هتطلع [[odg]]، وعلى [["tact"]] هتطلع [[godg]]. للكلمات استخدم [[sed]].
+طلعت صح بالصدفة: c→d و a→o و t→g. بس على [["act"]] طلعت [[odg]]، وعلى [["tact"]] طلعت [[godg]]. للكلمات استخدم [[sed]].
 
 | الشكل | بيعمل إيه |
 |---|---|
@@ -2321,23 +2448,19 @@ head -c3 m.dart | od -An -tx1`,
 
 ملف فيه ٣ سطور بنهايات ويندوز (CRLF = [[\r\n]]):
 
-~~~bash
-printf 'void main() {\r\n  print("v1");\r\n}\r\n' > m.dart
-echo "before: $(tr -cd '\r' < m.dart | wc -c) CR, $(wc -l < m.dart) lines"
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس في Git Bash على ويندوز (GNU sed 4.10)
+$ sed --version | head -1
+sed (GNU sed) 4.10
+$ printf 'void main() {\r\n  print("v1");\r\n}\r\n' > m.dart
+$ echo "before: $(tr -cd '\r' < m.dart | wc -c) CR, $(wc -l < m.dart) lines"
 before: 3 CR, 3 lines
 ~~~
 
 عايز تغيّر [[v1]] لـ [[v2]] في السطر ٢، ومحافظ على نهاية السطر، فكتبت [[\r]] في النمط وفي البديل:
 
-~~~bash
-sed -i '2s#"v1");\r$#"v2");\r#' m.dart
-echo "$(tr -cd '\r' < m.dart | wc -c) CR; line2: $(sed -n 2p m.dart | tr -d '\r')"
-~~~
-
-~~~text Git Bash
+~~~text اتشغّل فعلًا (نفس التشغيلة في Git Bash)
+$ sed -i '2s#"v1");\r$#"v2");\r#' m.dart
+$ echo "$(tr -cd '\r' < m.dart | wc -c) CR; line2: $(sed -n 2p m.dart | tr -d '\r')"
 0 CR; line2:   print("v1");
 ~~~
 
@@ -2356,6 +2479,32 @@ echo "$(tr -cd '\r' < m.dart | wc -c) CR; line2: $(sed -n 2p m.dart | tr -d '\r'
 | [[sed -b -i]] | [[3 CR]]، والسطر [[v2]] | [[3 CR]]، والسطر [[v2]] |
 | [[sed ... m.dart > tmp]] (من غير [[-i]]) | [[0 CR]] | [[3 CR]] |
 
+~~~text اتشغّل فعلًا (نفس التشغيلة في Git Bash؛ كل سطر على نسخة جديدة من m.dart، و st بتطبع نفس سطر العد اللي فوق)
+$ sed -i '2s#"v1");#"v2");#' m.dart; st
+0 CR; line2:   print("v2");
+$ sed -b -i '2s#"v1");#"v2");#' m.dart; st
+3 CR; line2:   print("v2");
+$ sed '2s#"v1");#"v2");#' m.dart > tmp; st tmp
+0 CR; line2:   print("v2");
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة تانية، نفس السكربت في container أوبونتو 24.04 (GNU sed 4.9)
+$ sed --version | head -1
+sed (GNU sed) 4.9
+$ printf 'void main() {\r\n  print("v1");\r\n}\r\n' > m.dart
+$ echo "before: $(tr -cd '\r' < m.dart | wc -c) CR, $(wc -l < m.dart) lines"
+before: 3 CR, 3 lines
+$ sed -i '2s#"v1");\r$#"v2");\r#' m.dart
+$ echo "$(tr -cd '\r' < m.dart | wc -c) CR; line2: $(sed -n 2p m.dart | tr -d '\r')"
+3 CR; line2:   print("v2");
+$ sed -i '2s#"v1");#"v2");#' m.dart; st
+3 CR; line2:   print("v2");
+$ sed -b -i '2s#"v1");#"v2");#' m.dart; st
+3 CR; line2:   print("v2");
+$ sed '2s#"v1");#"v2");#' m.dart > tmp; st tmp
+3 CR; line2:   print("v2");
+~~~
+
 يعني المشكلة مش في الأمر، في **sed بتاع Git Bash**. وكمان مش في [[-i]] بس: حتى الكتابة لـ stdout بتشيل الـ [[\r]].
 
 ---
@@ -2366,11 +2515,32 @@ GNU sed المبني لويندوز (اللي جاي مع Git for Windows) بي�
 
 - وهو بيقرا: بيحوّل [[\r\n]] لـ [[\n]]، فالسطر اللي sed بيشوفه مفيهوش [[\r]] أصلًا. عشان كده [[\r$]] في النمط مبيطابقش حاجة، والسطر بيتكتب زي ما هو ([[v1]]).
 - وهو بيكتب: بيكتب السطر زي ما هو في الذاكرة (من غير [[\r]]) وبعده [[\n]]. فكل سطر بيعدّي عليه بيخسر الـ [[\r]] بتاعه، سواء اتعدّل ولا لأ.
-- الكتابة نفسها مش بتشيل حاجة: لو **إنت** حطيت [[\r]] في البديل بيوصل. جرّبت على ملف LF: [[sed 's/$/\r/' f]] و [[sed -i 's/$/\r/' f]] الاتنين طلّعوا [[a \r \n b \r \n]] في [[od -c]]. يعني الضياع في القراية بس.
+- الكتابة نفسها مش بتشيل حاجة: لو **إنت** حطيت [[\r]] في البديل بيوصل. جرّبت على ملف LF: [[sed 's/$/\r/' f]] و [[sed -i 's/$/\r/' f]] الاتنين طلّعوا [[a \r \n b \r \n]] في [[od -c]]. يعني الضياع في القراية بس:
+
+~~~text اتشغّل فعلًا (نفس التشغيلة في Git Bash)
+$ printf 'a\nb\n' > f; sed 's/$/\r/' f | od -c | head -1
+0000000   a  \r  \n   b  \r  \n
+$ sed -i 's/$/\r/' f; od -c f | head -1
+0000000   a  \r  \n   b  \r  \n
+$ printf 'cd /tmp\r\npwd\r\n' > s.sh; bash s.sh; echo "exit=$?"
+/tmp
+exit=0
+~~~
 
 على لينكس مفيش «text mode»: sed بيشوف [[\r]] كحرف عادي آخر السطر، فالنمط بيطابق والملف بيفضل CRLF.
 
-> نفس الملف لو شغّلته كسكربت بـ [[bash]] في Git Bash بيشتغل عادي ([[printf 'cd /tmp\r\npwd\r\n' > s.sh; bash s.sh]] طبع [[/tmp]])، وعلى لينكس بيقع بـ [[$'\r': command not found]]. يعني Git Bash بيتعامل مع [[\r]] بطرق مختلفة حسب البرنامج: bash بيستحمله، و sed بيشيله. متفترضش.
+> نفس الملف لو شغّلته كسكربت بـ [[bash]] في Git Bash بيشتغل عادي ([[printf 'cd /tmp\r\npwd\r\n' > s.sh; bash s.sh]] طبع [[/tmp]])، وعلى لينكس بيقع بـ [[$'pwd\r': command not found]]. يعني Git Bash بيتعامل مع [[\r]] بطرق مختلفة حسب البرنامج: bash بيستحمله، و sed بيشيله. متفترضش.
+
+~~~text اتشغّل فعلًا (التشغيلة التانية في أوبونتو)
+$ printf 'a\nb\n' > f; sed 's/$/\r/' f | od -c | head -1
+0000000   a  \r  \n   b  \r  \n
+$ sed -i 's/$/\r/' f; od -c f | head -1
+0000000   a  \r  \n   b  \r  \n
+$ printf 'cd /tmp\r\npwd\r\n' > s.sh; bash s.sh; echo "exit=$?"
+s.sh: line 1: cd: $'/tmp\r': No such file or directory
+s.sh: line 2: $'pwd\r': command not found
+exit=127
+~~~
 
 ---
 
@@ -2378,12 +2548,11 @@ GNU sed المبني لويندوز (اللي جاي مع Git for Windows) بي�
 
 ريبو فيه الملف ده متسجّل CRLF ([[core.autocrlf false]])، وعدّلت سطر واحد بـ [[sed -i]]:
 
-~~~text git diff --stat
+~~~text اتشغّل فعلًا (نفس التشغيلة في Git Bash: ريبو تجربة فيه m.dart متسجّل CRLF و core.autocrlf false)
+$ sed -i '2s#"v1");#"v2");#' m.dart; git diff --stat
  m.dart | 6 +++---
  1 file changed, 3 insertions(+), 3 deletions(-)
-~~~
-
-~~~text git diff | cat -A (جزء)
+$ git diff | cat -A | sed -n "5,11p"
 @@ -1,3 +1,3 @@$
 -void main() {^M$
 -  print("v1");^M$
@@ -2400,18 +2569,14 @@ GNU sed المبني لويندوز (اللي جاي مع Git for Windows) بي�
 
 ## الحل: [[sed -b]]
 
-~~~bash
-git checkout -- m.dart
-sed -b -i '2s#"v1");#"v2");#' m.dart
-git diff --stat
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة في Git Bash)
+$ git checkout -- m.dart
+$ sed -b -i '2s#"v1");#"v2");#' m.dart
+$ git diff --stat
  m.dart | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
-~~~
-
-~~~text git -c core.whitespace=cr-at-eol diff | cat -A (جزء)
+$ git -c core.whitespace=cr-at-eol diff | cat -A | sed -n "5,9p"
+@@ -1,3 +1,3 @@$
  void main() {^M$
 -  print("v1");^M$
 +  print("v2");^M$
@@ -2435,10 +2600,14 @@ git diff --stat
 
 ## اتأكد
 
-~~~bash
-tr -cd '\r' < m.dart | wc -c
-sed -n 2p m.dart | tr -d '\r'
-git diff --stat
+~~~text اتشغّل فعلًا (نفس التشغيلة في Git Bash)
+$ tr -cd '\r' < m.dart | wc -c
+3
+$ sed -n 2p m.dart | tr -d '\r'
+  print("v2");
+$ git diff --stat
+ m.dart | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 ~~~
 
 عدد الـ [[\r]] زي ما كان قبل التعديل، والسطر فيه القيمة الجديدة، و [[--stat]] فيه السطور اللي قصدتها بس.
@@ -2568,23 +2737,40 @@ LC_ALL=C sort names.txt | tr '\n' ' '; echo`,
           try: R`شغّل [[locale]] (أو [[echo "$LANG"]]) في Git Bash وفي [[docker run --rm ubuntu:24.04]] وعلى أي ماك أو لينكس Desktop عندك. وبعدين رتّب [[b A a]] بـ [[sort]] على كل واحد. مين طلّع [[A a b]] ومين [[a A b]]؟`,
           teach: R`## ١. نفس الأسامي، ترتيبين
 
-~~~bash
-printf 'src\nVERSION\nb\nA\na\nREADME.md\napp.js\n' > names.txt
-sort names.txt | tr '\n' ' '; echo
-LC_ALL=en_US.UTF-8 sort names.txt | tr '\n' ' '; echo
-LC_ALL=C sort names.txt | tr '\n' ' '; echo
+~~~text اتشغّل فعلًا: تشغيلة واحدة لكل الدرس في Git Bash على ويندوز (GNU sort 9.0، و LANG فاضي)
+$ sort --version | head -1; echo "LANG=[$LANG] LC_ALL=[$LC_ALL]"
+sort (GNU coreutils) 9.0
+LANG=[] LC_ALL=[]
+$ printf 'src\nVERSION\nb\nA\na\nREADME.md\napp.js\n' > names.txt
+$ sort names.txt | tr '\n' ' '; echo
+A README.md VERSION a app.js b src 
+$ LC_ALL=en_US.UTF-8 sort names.txt | tr '\n' ' '; echo
+a A app.js b README.md src VERSION 
+$ LC_ALL=C sort names.txt | tr '\n' ' '; echo
+A README.md VERSION a app.js b src 
 ~~~
 
-~~~text Git Bash (GNU sort 9.0، و LANG فاضي)
-A README.md VERSION a app.js b src
-a A app.js b README.md src VERSION
-A README.md VERSION a app.js b src
+- أول ترتيب (من غير ما تحدد لغة) زي [[C]]، لأن [[LANG]] في Git Bash عندي فاضي.
+- التاني ([[LC_ALL=en_US.UTF-8]]): [[VERSION]] بقى **آخر حاجة**، بعد [[src]]. ده بالظبط اللي حصل على الماك.
+
+وفي [[docker run --rm ubuntu:24.04]] (كـ root):
+
+~~~text اتشغّل فعلًا: تشغيلة تانية في container أوبونتو 24.04
+# echo "LANG=[$LANG] LC_ALL=[$LC_ALL]"; locale -a
+LANG=[] LC_ALL=[]
+C
+C.utf8
+POSIX
+# printf 'src\nVERSION\nb\nA\na\nREADME.md\napp.js\n' > names.txt
+# sort names.txt | tr '\n' ' '; echo
+A README.md VERSION a app.js b src 
+# LC_ALL=C.UTF-8 sort names.txt | tr '\n' ' '; echo
+A README.md VERSION a app.js b src 
+# LC_ALL=en_US.UTF-8 sort names.txt | tr '\n' ' '; echo
+A README.md VERSION a app.js b src 
 ~~~
 
-- السطر الأول (من غير ما تحدد لغة) زي [[C]]، لأن [[LANG]] في Git Bash عندي فاضي.
-- السطر التاني: [[VERSION]] بقى **آخر حاجة**، بعد [[src]]. ده بالظبط اللي حصل على الماك.
-
-وفي [[docker run --rm ubuntu:24.04]]: [[LANG]] فاضي، و [[locale -a]] = [[C C.utf8 POSIX]]، و [[sort]] و [[LC_ALL=C.UTF-8 sort]] طلّعوا [[A README.md VERSION a app.js b src]].
+لاحظ آخر سطر: [[en_US.UTF-8]] مش متسطبة في الـ image ده (مش في [[locale -a]])، فـ sort رجع لترتيب [[C]] **من غير أي رسالة**. يعني [[LC_ALL=en_US.UTF-8]] مش بيضمن ترتيب القاموس على أي جهاز؛ الترتيب الوحيد اللي مضمون في كل مكان هو [[C]].
 
 ## ٢. ليه؟
 
@@ -2602,14 +2788,11 @@ A README.md VERSION a app.js b src
 
 ## ٣. الفحص اللي وقع
 
-~~~bash
-printf 'src\nVERSION\nREADME.md\napp.js\n' > files.txt
-LC_ALL=en_US.UTF-8 sort files.txt > expected.txt   # اتعمل على الماك
-ls_out=$(printf 'src\nVERSION\nREADME.md\napp.js\n' | LC_ALL=C sort)
-diff expected.txt <(echo "$ls_out"); echo "diff exit=$?"
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة في Git Bash؛ expected.txt هنا بيقلّد الملف اللي اتعمل على الماك)
+$ printf 'src\nVERSION\nREADME.md\napp.js\n' > files.txt
+$ LC_ALL=en_US.UTF-8 sort files.txt > expected.txt
+$ ls_out=$(printf 'src\nVERSION\nREADME.md\napp.js\n' | LC_ALL=C sort)
+$ diff expected.txt <(echo "$ls_out"); echo "diff exit=$?"
 1d0
 < app.js
 3d1
@@ -2624,7 +2807,9 @@ diff exit=1
 
 والأسوأ [[comm]]: هو **محتاج** المدخل مترتّب بنفس اللغة اللي بيشتغل بيها:
 
-~~~text LC_ALL=C comm -3 a.txt b.txt (a بـ en_US و b بـ C)
+~~~text اتشغّل فعلًا (نفس التشغيلة في Git Bash؛ a.txt بـ en_US و b.txt بـ C)
+$ LC_ALL=en_US.UTF-8 sort files.txt > a.txt; LC_ALL=C sort files.txt > b.txt
+$ LC_ALL=C comm -3 a.txt b.txt; echo "exit=$?"
 	README.md
 	VERSION
 comm: file 1 is not in sorted order
@@ -2636,12 +2821,9 @@ exit=1
 
 ## ٤. الحل
 
-~~~bash
-LC_ALL=C sort files.txt > expected.txt
-diff expected.txt <(echo "$ls_out"); echo "diff exit=$?"
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (نفس التشغيلة في Git Bash)
+$ LC_ALL=C sort files.txt > expected.txt
+$ diff expected.txt <(echo "$ls_out"); echo "diff exit=$?"
 diff exit=0
 ~~~
 
@@ -2649,16 +2831,16 @@ diff exit=0
 
 ## ٥. PowerShell: ترتيب تالت
 
-~~~powershell
-$n = 'src','VERSION','b','A','a','README.md','app.js'
-($n | Sort-Object) -join ' '
-($n | Sort-Object -CaseSensitive) -join ' '
-$a = [string[]]$n; [Array]::Sort($a, [StringComparer]::Ordinal); $a -join ' '
-~~~
-
-~~~text pwsh 7.7، Get-Culture = en-US
+~~~text اتشغّل فعلًا: تشغيلة تالتة في pwsh 7.7.1، و Get-Culture = en-US
+PS> $PSVersionTable.PSVersion.ToString(); (Get-Culture).Name
+7.7.1
+en-US
+PS> $n = 'src','VERSION','b','A','a','README.md','app.js'
+PS> ($n | Sort-Object) -join ' '
 A a app.js b README.md src VERSION
+PS> ($n | Sort-Object -CaseSensitive) -join ' '
 a A app.js b README.md src VERSION
+PS> $a = [string[]]$n; [Array]::Sort($a, [StringComparer]::Ordinal); $a -join ' '
 A README.md VERSION a app.js b src
 ~~~
 
