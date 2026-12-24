@@ -8884,15 +8884,15 @@
   "date": "2026-10-27",
   "on": "zizmor 1.31.1 (pip in python:3.13-slim), --offline/--min-severity/--format sarif/--fix"
  },
+ "gha|أول أحمر بعد آخر أخضر": {
+  "hash": "bc335f3fc08e",
+  "date": "2026-12-24",
+  "on": "Windows: Node 24, gh 2.103.2 on public repos (read only), Git Bash, pwsh 7, PowerShell 5.1, Chrome 159 at 400 and 1280; docs: rulesets, e-mail notices, NTSTATUS names; the runner fault itself was not reproduced | gh api job logs run on a public repo"
+ },
  "gha|الأمان": {
   "hash": "014c5b7ab566",
   "date": "2026-10-06",
   "on": "actionlint + git ls-remote; docs: Dependabot"
- },
- "gha|الـ workflow أحمر من كام commit؟ first-red.mjs": {
-  "hash": "bc335f3fc08e",
-  "date": "2026-12-24",
-  "on": "Windows: Node 24, gh 2.103.2 on public repos (read only), Git Bash, pwsh 7, PowerShell 5.1, Chrome 159 at 400 and 1280; docs: rulesets, e-mail notices, NTSTATUS names; the runner fault itself was not reproduced | gh api job logs run on a public repo"
  },
  "gha|المفاهيم": {
   "hash": "cf4f79053799",
@@ -11943,6 +11943,11 @@
   "hash": "9563787faef7",
   "date": "2026-11-21",
   "on": "Windows, Node 24.22 (sols re-run), Chrome 157 for the prompt projects, node inspect for the debugger drills"
+ },
+ "js|برنامج تنزيل بيخطف الصوت": {
+  "hash": "8215e83ce08e",
+  "date": "2026-12-24",
+  "on": "Windows: Node 24, Chrome 159 with real clicks over CDP (sec-fetch-dest, race, CSP, revoke); cache tests also on node:24-alpine; docs: Safari gesture rule; no download manager in the lab"
  },
  "js|تختار dependency وتفحصها: npm view و audit": {
   "hash": "9d47294b21a4",

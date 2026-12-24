@@ -3760,6 +3760,405 @@ GET /d3/lesson.mp4 bytes=0- 206 bytes 0-133476/133477
           ],
           pre: [{ to: "js/HTMLMediaElement: play و pause و currentTime والصيغ", why: R`[[canPlayType]] و [[networkState]] والأحداث` }, { to: "css/audio و source", why: R`[[<source type>]] من ناحية HTML` }],
         },
+{
+          cmd: "برنامج تنزيل بيخطف الصوت",
+          title: "حالة: كل ما حد يدوس ▶ يطلعله شباك تنزيل، والموقع مفيهوش غلطة",
+          pre: ["js/HTMLMediaElement: play و pause و currentTime والصيغ", { to: "js/أخطاء الميديا: MediaError و source و MIME و Range", why: R`يعني إيه [[Range]] و [[206]]` }],
+          learn: ["تعرف من السيرفر مين طلب الملف: عنصر صوت ولا fetch", "تشغّل صوت من غير ما الطلب يبان كـ media", "تتعامل مع ٣ مشاكل بيجيبها الحل نفسه: ضغطتين ورا بعض، و Safari، و CSP"],
+          out: "صفحة كلمات بأزرار ▶، كل ملف بيتجاب مرة واحدة، وآخر ضغطة هي اللي بتتسمع.",
+          desc: R`موقع كلمات، وجنب كل كلمة ▶. مستخدم بعت صورة: كل ما يدوس، برنامج تنزيل عنده يفتح شباك «تنزيل الملف» للـ mp3. الصوت بيشتغل، بس الشباك بيغطي الصفحة كل مرة.
+
+الشباك مش من الموقع، والبرنامج مش على جهازك. بس الطريقة اللي الصفحة بتطلب بيها الملف في إيدك.`,
+          example: R`const res = await fetch("/station.wav");
+const blob = await res.blob();
+player.src = URL.createObjectURL(blob);
+await player.play();`,
+          lines: [
+            R`طلب عادي، زي طلب JSON. المتصفح مبيقولش للسيرفر إنه صوت.`,
+            "الملف كله بقى في الذاكرة.",
+            R`عنوان مؤقت بيبدأ بـ [[blob:]]، بيشاور على اللي في الذاكرة. مفيش طلب شبكة تاني.`,
+            R`[[play()]] بترجّع promise. لو المتصفح رفض، الـ error بييجي هنا.`
+          ],
+          try: R`في DevTools › Network، دوس على فلتر [[Media]] وشغّل صوت في أي موقع بتذاكر منه. الملف ظهر؟ يبقى بيتطلب كـ media. وبعدين فلتر [[Fetch/XHR]].`,
+          teach: R`## ١. مين اللي بيفتح الشباك؟
+
+الترتيب، من الأرخص:
+
+1. **بيحصل عند كل الناس؟** لأ، عند واحد. ومن نافذة برنامج، مش من المتصفح. يبقى حاجة على جهازه.
+2. **إيه اللي البرنامج شايفه؟** برامج التنزيل بتراقب طلبات المتصفح، وبتمسك اللي شكله ملف صوت أو فيديو. فالسؤال: الطلب بتاعنا شكله إيه؟
+
+المتصفح بيبعت مع كل طلب header اسمه [[sec-fetch-dest]] = «الطلب ده رايح فين». خلي السيرفر يطبعه. الملف ده بيعمل الأصوات بنفسه، فمش محتاج mp3:
+
+~~~js serve.mjs
+// node serve.mjs     http://127.0.0.1:3431  : a page, and three one-second sounds made here
+import http from "node:http";
+import fs from "node:fs";
+
+function wav(hz, seconds = 1, rate = 8000) {
+  const n = rate * seconds, b = Buffer.alloc(44 + n);
+  b.write("RIFF", 0); b.writeUInt32LE(36 + n, 4); b.write("WAVEfmt ", 8);
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);        // 16-byte header, PCM, mono
+  b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34);
+  b.write("data", 36); b.writeUInt32LE(n, 40);
+  for (let i = 0; i < n; i++) b[44 + i] = 128 + 60 * Math.sin((2 * Math.PI * hz * i) / rate);
+  return b;
+}
+const sounds = { "/bakery.wav": wav(330), "/station.wav": wav(440), "/library.wav": wav(550) };
+const slow = { "/bakery.wav": 800 };                   // milliseconds: one file on a bad network
+const pages = { "/": ["index.html", "text/html; charset=utf-8"], "/player.js": ["player.js", "text/javascript"] };
+
+http.createServer((req, res) => {
+  const { pathname } = new URL(req.url, "http://x");
+  if (pages[pathname]) {
+    const [file, type] = pages[pathname];
+    return res.writeHead(200, { "content-type": type }).end(fs.readFileSync(file));
+  }
+  const body = sounds[pathname];
+  if (!body) return res.writeHead(404).end();
+  console.log(pathname.padEnd(13), "dest:", req.headers["sec-fetch-dest"], " range:", req.headers.range ?? "-");
+  setTimeout(() => {
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? "");
+    if (!range) return res.writeHead(200, { "content-type": "audio/wav", "content-length": body.length, "accept-ranges": "bytes" }).end(body);
+    const from = Number(range[1]), to = range[2] ? Number(range[2]) : body.length - 1;
+    res.writeHead(206, { "content-type": "audio/wav", "content-length": to - from + 1, "content-range": $__btbytes $__{from}-$__{to}/$__{body.length}$__bt });
+    res.end(body.subarray(from, to + 1));
+  }, slow[pathname] ?? 0);
+}).listen(3431, "127.0.0.1", () => console.log("http://127.0.0.1:3431"));
+~~~
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>كلمات المدينة</title>
+<h1>كلمات المدينة</h1>
+<p><button data-old="/library.wav">▶ library (الطريقة القديمة)</button></p>
+<p><button data-say="/bakery.wav">▶ bakery</button>
+   <button data-say="/station.wav">▶ station</button>
+   <button data-say="/library.wav">▶ library</button></p>
+<p id="note" role="status"></p>
+<script type="module" src="player.js"></script>
+</html>
+~~~
+
+~~~js player.js
+const player = new Audio();                            // one element for the whole page
+const files = new Map();                               // address -> promise of a blob: address
+const SILENCE = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==";
+let turn = 0, unlocked = false;
+
+function load(url) {
+  if (!files.has(url)) {
+    const job = fetch(url).then((r) => {
+      if (!r.ok) throw new Error($__bt$__{url}: $__{r.status}$__bt);
+      return r.blob();
+    }).then((blob) => URL.createObjectURL(blob));
+    job.catch(() => files.delete(url));                // failed: the next press may try again
+    files.set(url, job);
+  }
+  return files.get(url);
+}
+
+export async function say(url) {
+  const mine = ++turn;
+  if (!unlocked) { player.src = SILENCE; player.play().catch(() => {}); unlocked = true; }   // inside the press itself
+  else player.pause();
+  try {
+    const src = await load(url);
+    if (mine !== turn) return "skipped";               // another button was pressed while this one was loading
+    player.src = src;
+    await player.play();
+    return "playing";
+  } catch (err) {
+    if (mine !== turn) return "skipped";               // the newer press stopped this one: not an error
+    throw err;
+  }
+}
+
+const note = document.querySelector("#note");
+document.addEventListener("click", async (e) => {
+  const old = e.target.closest("[data-old]"), next = e.target.closest("[data-say]");
+  if (old) new Audio(old.dataset.old).play();
+  if (!next) return;
+  const url = next.dataset.say;
+  try {
+    const answer = await say(url);
+    console.log(url, answer);
+    if (answer === "playing") note.textContent = "";
+  } catch (err) {
+    console.log(url, String(err));
+    note.textContent = "الصوت مش راضي يشتغل، جرّب تاني.";
+  }
+});
+~~~
+
+حط التلاتة في فولدر، وشغّل [[node serve.mjs]]، وافتح [[http://127.0.0.1:3431]]. دوس على الزرار القديم، وبعدين على [[bakery]]:
+
+~~~text السيرفر (Chrome 159)
+/library.wav  dest: audio  range: bytes=0-
+/bakery.wav   dest: empty  range: -
+~~~
+
+[[new Audio(url)]] بيقول للكل «أنا صوت»، وبيطلب بـ [[Range]]. أما [[fetch]] فـ [[dest: empty]]: طلب بيانات عادي.
+
+> **الصراحة هنا:** معنديش برنامج تنزيل في المعمل، فاللي أثبتّه هو الفرق في شكل الطلب. إن البرنامج بيسيب النوع التاني، ده اللي حصل مع المستخدم في الحالة الأصلية. برنامج تاني ممكن يبص على امتداد الملف أو [[content-type]] ويمسكه برضه.
+
+**اللي اترفض:**
+
+- «قول للمستخدم يقفل الإضافة»: مش في إيدك، والمستخدم الجاي عنده نفس المشكلة.
+- تغيير [[content-type]] لحاجة غلط: بيكسر الصوت في متصفحات تانية، وعلى استضافة static غالبًا مش متاح أصلًا.
+
+---
+
+## ٢. الحل، والـ ٣ مشاكل اللي جابها
+
+الحل أربع سطور (المثال فوق). بس [[play()]] بقت **بعد انتظار الشبكة**، وده فتح ٣ أبواب. ارجع لـ [[player.js]] وشوف كل واحدة متقفلة فين.
+
+### ضغطتين ورا بعض
+
+[[bakery]] عليها 800ms تأخير في السيرفر. دوس عليها، وبعدها على طول [[station]]. من غير سطر [[if (mine !== turn)]]:
+
+~~~text Console
+/station.wav playing
+/bakery.wav playing
+~~~
+
+المستخدم طلب station آخر حاجة، وسمعها، وفجأة قطعت عليها bakery. الأقدم وصل متأخر وكسب.
+
+[[turn]] عدّاد بيزيد مع كل ضغطة. كل واحدة بتفتكر رقمها ([[mine]])، ولما الملف يوصل بتسأل: «لسه دوري؟»:
+
+~~~text Console
+/station.wav playing
+/bakery.wav skipped
+~~~
+
+ونفس السؤال جوه [[catch]]. لو الاتنين متحمّلين من قبل ودوست بسرعة، الضغطة الجديدة بتوقف القديمة، و [[play()]] القديمة بترفض. دي مش مشكلة تتقال للمستخدم.
+
+### Safari والضغطة
+
+المتصفح بيسمح بالصوت لو المستخدم داس. جرّبها من غير ولا ضغطة:
+
+~~~text
+NotAllowedError: play() failed because the user didn't interact with the document first.
+~~~
+
+في Chrome أي ضغطة قبل كده على الصفحة كفاية. Safari أشد: عايز [[play()]] جوه الضغطة نفسها، واحنا بقينا بعد [[await]]. عشان كده أول ضغطة بتشغّل [[SILENCE]] (ملف wav فيه عيّنتين سكوت، مكتوب جوه الكود) على **نفس العنصر** قبل أي انتظار، وبعدها بنغيّر الـ [[src]] بس.
+
+الجزء ده من docs WebKit، مش متجرّب على iPhone. اللي اتجرّب: إن [[SILENCE]] بيشتغل في Chrome ومدته 0.00025 ثانية.
+
+### CSP
+
+موقعك بيبعت [[default-src 'self']]؟ الصوت هيسكت، والـ Console هيقول:
+
+~~~text
+Loading media from 'blob:http://127.0.0.1:3431/...' violates the following Content Security Policy directive: "default-src 'self'". Note that 'media-src' was not explicitly set, so 'default-src' is used as a fallback.
+/station.wav NotSupportedError: Failed to load because no supported source was found.
+~~~
+
+الـ error بتاع [[play()]] بيقول «مفيش مصدر مدعوم»، وكأن الملف بايظ. السبب في السطر اللي فوقه. الحل:
+
+~~~text
+Content-Security-Policy: default-src 'self'; media-src 'self' blob: data:
+~~~
+
+اتجرّب: [[blob:]] للملفات و [[data:]] للسكوت، والاتنين اشتغلوا.
+
+---
+
+## ٣. كل ملف مرة واحدة
+
+[[files]] عبارة عن [[Map]] من العنوان لـ **promise**، مش للنتيجة. الفرق مهم: لو حد داس مرتين والملف لسه بيتحمّل، التانية بتستنى نفس الطلب بدل ما تبعت واحد جديد. ولو فشل، [[catch]] بيمسحه عشان الضغطة الجاية تجرّب تاني.
+
+---
+
+## امتى **متعملش** كده؟
+
+| | [[new Audio(url)]] | fetch + blob |
+|---|---|---|
+| جملة ثانية أو اتنين | تمام | تمام |
+| بودكاست ساعة | بيبدأ فورًا وبيكمّل تحميل | بيستنى الملف **كله**، وكله في الذاكرة |
+| القفز لنص الملف | [[Range]] بيجيب الحتة | لازم الكل الأول |
+| ملف من دومين تاني | شغال | محتاج CORS |
+
+فالحل ده للمقاطع القصيرة.
+
+---
+
+## خلاصة
+
+1. المشكلة عند واحد وفي نافذة برنامج؟ دوّر على اللي على جهازه، وبعدين على شكل طلبك.
+2. [[sec-fetch-dest]] بيقولك المتصفح طالب إيه.
+3. أي [[await]] بين الضغطة والنتيجة محتاج سؤال «لسه دوري؟».
+4. «no supported source» مش دايمًا ملف بايظ. اقرا اللي فوقه.`,
+          deep: {
+            why: "المستخدم مبيفرقش بين غلطة منك وغلطة من برنامج عنده. الموقع اللي بيفتح شباك كل ضغطة بيتقفل.",
+            how: R`عنصر الصوت بيطلب الملف حتة حتة بـ [[Range]] عشان يبدأ قبل ما يخلص. [[fetch]] بيجيبه كله. و [[URL.createObjectURL]] مبينسخش البيانات، بيدّيها عنوان جوه الصفحة. العنوان ده بيفضل ماسك الذاكرة لحد [[URL.revokeObjectURL]] أو لحد ما الصفحة تتقفل.`,
+            when: "أصوات قصيرة كتير في صفحة: كلمات، ومؤثرات لعبة، وتنبيهات.",
+            mistakes: R`عنصر [[Audio]] جديد لكل ضغطة: صوتين فوق بعض، و Safari بيرجع يرفض. تخزّن النتيجة بدل الـ promise. تعمل [[revokeObjectURL]] وانت ناوي تشغّل العنوان تاني. وتستخدم الحل ده لملف ساعة.`
+          },
+          sol: R`في فلتر [[Media]] هتلاقي المواقع اللي بتستخدم [[<audio>]] أو [[<video>]] بعنوان الملف. لو الملف ظهر في [[Fetch/XHR]]، الموقع بيجيبه بنفسه، يا إما زي الدرس ده يا إما حتت (زي مواقع الفيديو).`,
+          ref: [
+            { t: "MDN: Sec-Fetch-Dest", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Sec-Fetch-Dest" },
+            { t: "MDN: URL.createObjectURL()", url: "https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static" },
+            { t: "WebKit: New video policies for iOS", url: "https://webkit.org/blog/6784/new-video-policies-for-ios/" },
+            { t: "Chrome: Autoplay policy", url: "https://developer.chrome.com/blog/autoplay" },
+            { t: "MDN: CSP media-src", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/media-src" }
+          ],
+          ci: [
+            { os: ["ubuntu", "windows", "macos"], sh: "bash", run: R`cat > cache.mjs <<'JS'
+export class SoundCache {
+  constructor(max) { this.max = max; this.items = new Map(); }        // a Map remembers the order things were added
+  get(url) {
+    let job = this.items.get(url);
+    if (job) this.items.delete(url);                                  // used now: goes back to the end of the line
+    else {
+      job = fetch(url).then((r) => { if (!r.ok) throw new Error($__bt$__{url}: $__{r.status}$__bt); return r.blob(); })
+        .then((blob) => URL.createObjectURL(blob));
+      job.catch(() => this.items.delete(url));
+    }
+    this.items.set(url, job);
+    while (this.items.size > this.max) {
+      const [oldest, address] = this.items.entries().next().value;
+      this.items.delete(oldest);
+      address.then((a) => URL.revokeObjectURL(a), () => {});          // give the memory back
+    }
+    return job;
+  }
+}
+JS
+cat > cache.test.mjs <<'JS'
+import http from "node:http";
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SoundCache } from "./cache.mjs";
+
+const hits = {};
+const server = http.createServer((req, res) => {
+  hits[req.url] = (hits[req.url] ?? 0) + 1;
+  res.writeHead(req.url === "/gone" ? 404 : 200).end("sound " + req.url);
+});
+await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
+test.after(() => server.close());
+const at = (name) => $__bthttp://127.0.0.1:$__{server.address().port}/$__{name}$__bt;
+
+test("keeps the last two, and gives back the memory of the oldest", async () => {
+  const cache = new SoundCache(2);
+  const a = await cache.get(at("a"));
+  await cache.get(at("b"));
+  await cache.get(at("a"));                            // a is now newer than b
+  await cache.get(at("c"));                            // b leaves
+  assert.equal(hits["/a"], 1);
+  assert.equal(await (await fetch(a)).text(), "sound /a");
+  await cache.get(at("b"));                            // fetched again, and a leaves
+  assert.equal(hits["/b"], 2);
+  await assert.rejects(fetch(a));
+});
+
+test("a failed file is not remembered", async () => {
+  const cache = new SoundCache(2);
+  await assert.rejects(cache.get(at("gone")), /404/);
+  await assert.rejects(cache.get(at("gone")), /404/);
+  assert.equal(hits["/gone"], 2);
+});
+JS
+node --test --test-reporter=tap cache.test.mjs | grep -E "^# (pass|fail)"`, expect: ["# pass 2", "# fail 0"] }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**توقّع:** قدام كل واحد اكتب [[sec-fetch-dest]] هيبقى إيه، ومين بيبعت [[Range]]: [[<audio preload="auto">]]، و [[<video preload="auto">]]، و [[<img>]]، و [[fetch()]]، و [[new XMLHttpRequest()]]. وبعدين اتأكد من السيرفر.`, done: "٥ إجابات، ومطابقين لـ console السيرفر.", sol: R`~~~text اتقاس على Chrome 159
+<audio>           audio   bytes=0-
+<video>           video   bytes=0-
+<img>             image   -
+fetch()           empty   -
+XMLHttpRequest    empty   -
+~~~
+
+القاعدة: العنصر اللي بيعرض حاجة بيقول نوعها. والطلب اللي نتيجته رايحة لكود JavaScript [[empty]]، لأن المتصفح نفسه مش عارف هتعمل بيه إيه.
+
+الغلطة الشائعة: تفتكر إن الامتداد [[.wav]] هو اللي بيحدد. نفس الملف طلع [[audio]] مرة و [[empty]] مرة.` },
+            { lvl: 'تطبيق', t: R`**اكسرها بإيدك:** امسح من [[player.js]] السطر الأول من الاتنين اللي فيهم [[if (mine !== turn)]]، ودوس bakery وبعدها station بسرعة. وبعدين رجّعه، وجرّب «حل» تاني: [[disabled]] على كل الأزرار لحد ما الملف يوصل. أنهي أحسن للمستخدم؟`, done: "سمعت الغلط، وعندك سبب مكتوب لاختيارك.", sol: R`من غير السطر: [[station playing]] وبعدها [[bakery playing]]. الأخيرة في الوصول كسبت، مش الأخيرة في الضغط.
+
+[[disabled]] بيمنع المشكلة فعلًا، بس:
+
+- المستخدم اللي غيّر رأيه بيستنى صوت مش عايزه.
+- الزرار اللي عليه الـ focus لما يبقى disabled، بتاع الكيبورد بيتوه.
+- لو الطلب علّق، الصفحة كلها واقفة.
+
+العدّاد أحسن لما الطلب ملوش أثر (قراية). أما «ادفع» أو «احفظ» فالعكس: هناك عايز تمنع الضغطة التانية فعلًا، لأن كل ضغطة بتعمل حاجة على السيرفر.` },
+            { lvl: 'تحدي', t: R`**ذاكرة بحد:** التطبيق فيه ٣ آلاف كلمة، و [[files]] بتكبر ومبتصغرش. اكتب [[SoundCache]] بيحتفظ بآخر [[max]] ملف **مستخدم** (مش آخر متحمّل)، ويرجّع ذاكرة اللي بيشيله بـ [[revokeObjectURL]]، والملف اللي فشل ميتحفظش. واكتب test من غير متصفح.`, done: "الـ tests بتعدّي في Node، وفيهم واحد بيثبت إن الأقدم استخدامًا هو اللي مشي.", sol: R`~~~js cache.mjs
+export class SoundCache {
+  constructor(max) { this.max = max; this.items = new Map(); }        // a Map remembers the order things were added
+  get(url) {
+    let job = this.items.get(url);
+    if (job) this.items.delete(url);                                  // used now: goes back to the end of the line
+    else {
+      job = fetch(url).then((r) => { if (!r.ok) throw new Error($__bt$__{url}: $__{r.status}$__bt); return r.blob(); })
+        .then((blob) => URL.createObjectURL(blob));
+      job.catch(() => this.items.delete(url));
+    }
+    this.items.set(url, job);
+    while (this.items.size > this.max) {
+      const [oldest, address] = this.items.entries().next().value;
+      this.items.delete(oldest);
+      address.then((a) => URL.revokeObjectURL(a), () => {});          // give the memory back
+    }
+    return job;
+  }
+}
+~~~
+
+~~~js cache.test.mjs
+import http from "node:http";
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SoundCache } from "./cache.mjs";
+
+const hits = {};
+const server = http.createServer((req, res) => {
+  hits[req.url] = (hits[req.url] ?? 0) + 1;
+  res.writeHead(req.url === "/gone" ? 404 : 200).end("sound " + req.url);
+});
+await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
+test.after(() => server.close());
+const at = (name) => $__bthttp://127.0.0.1:$__{server.address().port}/$__{name}$__bt;
+
+test("keeps the last two, and gives back the memory of the oldest", async () => {
+  const cache = new SoundCache(2);
+  const a = await cache.get(at("a"));
+  await cache.get(at("b"));
+  await cache.get(at("a"));                            // a is now newer than b
+  await cache.get(at("c"));                            // b leaves
+  assert.equal(hits["/a"], 1);
+  assert.equal(await (await fetch(a)).text(), "sound /a");
+  await cache.get(at("b"));                            // fetched again, and a leaves
+  assert.equal(hits["/b"], 2);
+  await assert.rejects(fetch(a));
+});
+
+test("a failed file is not remembered", async () => {
+  const cache = new SoundCache(2);
+  await assert.rejects(cache.get(at("gone")), /404/);
+  await assert.rejects(cache.get(at("gone")), /404/);
+  assert.equal(hits["/gone"], 2);
+});
+~~~
+
+~~~bash
+node --test cache.test.mjs
+~~~
+
+~~~text
+✔ keeps the last two, and gives back the memory of the oldest
+✔ a failed file is not remembered
+~~~
+
+- [[Map]] بتحافظ على ترتيب الإضافة. فـ «امسح وضيف تاني» = «ده آخر واحد مستخدم»، وأول واحد في الـ [[Map]] هو الأقدم. مش محتاج تواريخ.
+- الـ test مش محتاج متصفح: Node فيه [[fetch]] و [[Blob]] و [[URL.createObjectURL]]، و [[fetch("blob:...")]] بيقرا العنوان. وبعد [[revoke]] بيرفض، وده الدليل إن الذاكرة رجعت.
+- وآخر سطر في الاختبار الأول مقصود: لو نسيت [[revokeObjectURL]] كل حاجة تانية هتفضل ناجحة، والذاكرة بس اللي بتكبر.
+
+**ولو الملف اللي اتشال شغال دلوقتي؟** جرّبتها في Chrome: [[revoke]] في نص التشغيل، والصوت كمّل لآخره، ونفس العنصر اشتغل تاني من أوله. بس عنصر **جديد** بنفس العنوان: [[NotSupportedError]]. فخلي [[max]] أكبر من 1، ومتخزّنش العنوان برا الـ cache.` }
+          ]
+        },
         {
           cmd: "getUserMedia: الكاميرا والميكروفون",
           title: "إزاي تفتح كاميرا اليوزر والميكروفون من الصفحة، وتتعامل مع الرفض، وتقفلهم صح، وتصوّر صورة؟",
