@@ -2275,9 +2275,9 @@
   "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
  },
  "bash|ip link و ip addr add": {
-  "hash": "d0ce84459e20",
-  "date": "2026-12-23",
-  "on": "docker lab: ubuntu:24.04 + systemd 255 + NetworkManager 1.46 (bl-a 10.0.0.0/24, test router netns, dnsmasq) + nftables 1.0.9"
+  "hash": "9651e89e20f6",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|jq": {
   "hash": "621874bd4b66",
@@ -2390,9 +2390,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|nft و iptables -L": {
-  "hash": "ca1e22b89727",
-  "date": "2026-12-23",
-  "on": "docker lab: ubuntu:24.04 + systemd 255 + NetworkManager 1.46 (bl-a 10.0.0.0/24, test router netns, dnsmasq) + nftables 1.0.9"
+  "hash": "39918700e2b3",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|nice و renice و ionice": {
   "hash": "87b852c55a2e",
@@ -2410,9 +2410,9 @@
   "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|nmcli": {
-  "hash": "cf3427a67127",
-  "date": "2026-12-23",
-  "on": "docker lab: ubuntu:24.04 + systemd 255 + NetworkManager 1.46 (bl-a 10.0.0.0/24, test router netns, dnsmasq) + nftables 1.0.9"
+  "hash": "109c02cfe5d1",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|nohup": {
   "hash": "d450ea0a2678",
@@ -2485,9 +2485,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|resolvectl": {
-  "hash": "f537541d3f99",
-  "date": "2026-12-23",
-  "on": "docker lab: ubuntu:24.04 + systemd 255 + NetworkManager 1.46 (bl-a 10.0.0.0/24, test router netns, dnsmasq) + nftables 1.0.9"
+  "hash": "2ae276d20b81",
+  "date": "2026-12-24",
+  "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|rm": {
   "hash": "cbb35ad0a94b",
