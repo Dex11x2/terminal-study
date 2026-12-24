@@ -13520,9 +13520,9 @@
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
  "node|node --test": {
-  "hash": "e752cf3fffe9",
-  "date": "2026-11-03",
-  "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
+  "hash": "4b2dcd66b119",
+  "date": "2026-12-24",
+  "on": "Node 24.22 على ويندوز (pwsh و Git Bash)؛ §٥ اتشغّل، والباقي من مراجعة سابقة"
  },
  "node|node --watch --env-file": {
   "hash": "4e0dd662e8ed",
