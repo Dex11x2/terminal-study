@@ -3039,12 +3039,12 @@ $out | Set-Clipboard`
         },
         {
           cmd: "الـ pagefile: مكفّي ولا لأ؟",
-          title: "«مستخدم ١ جيجا من ١٦، يبقى أصغّره»: إعداد بيبان إنه ملوش لازمة وهو شايل الجهاز. اقراه من PowerShell، واعرف وصلت لفين من سجل ويندوز، وقرّر رقم بدل ما تخمّن",
+          title: "«مستخدم أقل من جيجا من ٨، يبقى أصغّره»: إعداد بيبان إنه ملوش لازمة وهو شايل الجهاز. اقراه من PowerShell، واعرف وصلت لفين من سجل ويندوز، وقرّر رقم بدل ما تخمّن",
           learn: R`تعرف الـ pagefile بيزوّد إيه بالظبط، وليه «المستخدم منه» مش هو الرقم اللي تحكم بيه. وتقرا الإعداد وأعلى [[commit]] من غير Admin، وتطلّع من سجل ويندوز كام مرة الذاكرة خلصت ومين كان حاجزها، وتحسب الحجم، وتحفظ القديم قبل ما تلمس حاجة.`,
-          out: R`[[used 1089 MB, most used 1459 MB]] من ١٦ جيجا، وفي نفس اللحظة [[commit peak 41.7 GB]] على جهاز رامه ٣١٫٤. من غير الـ pagefile الـ ١٠ جيجا الفرق كانوا هيبقوا برامج بتقع.`,
+          out: R`[[used 612 MB, most used 940 MB]] من ٨ جيجا، وفي نفس اللحظة [[commit peak 20.3 GB]] على جهاز رامه ١٥٫٧. من غير الـ pagefile الـ ٤٫٦ جيجا الفرق كانوا هيبقوا برامج بتقع.`,
           desc: R`كام برنامج وقعوا النهارده بـ «out of memory»، والرام فيها مكان. درس «Gradle daemon disappeared» شرح السبب: الحد مش الرام، الحد هو الـ **commit** = الرام + الـ pagefile. فالسؤال الطبيعي: أكبّر الـ pagefile؟
 
-فتحت الأرقام: حجمه ١٦ جيجا، والمستخدم **واحد ونص**. يبقى كبير زيادة، صح؟ ده أشهر استنتاج غلط في الموضوع ده، وناس كتير بتصغّره أو بتقفله بسببه.`,
+فتحت الأرقام: حجمه ٨ جيجا، وأعلى استخدام ليه **أقل من جيجا**. يبقى كبير زيادة، صح؟ ده أشهر استنتاج غلط في الموضوع ده، وناس كتير بتصغّره أو بتقفله بسببه.`,
           example: R`(Get-CimInstance Win32_ComputerSystem).AutomaticManagedPagefile
 Get-CimInstance Win32_PageFileSetting | Select-Object Name, InitialSize, MaximumSize
 Get-CimInstance Win32_PageFileUsage | Select-Object Name, AllocatedBaseSize, CurrentUsage, PeakUsage
@@ -3062,6 +3062,8 @@ Get-CimInstance Win32_PageFileUsage | Select-Object Name, AllocatedBaseSize, Cur
           try: R`شغّل [[pagefile.ps1]] في آخر يوم شغل عادي، قبل ما تقفل الجهاز. [[peak was]] كام؟ تحت ٨٠٪ متلمسش حاجة.`,
           pre: [{ to: "ps/Gradle daemon disappeared: الرام فاضية والـ commit خلصان", why: R`يعني إيه commit، ومين حاجزه دلوقتي` }, "ps/Get-WinEvent"],
           teach: R`كل اللي في الدرس ده **قراية**، ومن شباك عادي. التعديل نفسه في الجزء ٥، من وثائق مايكروسوفت، ومشغّلتوش هنا.
+
+الأرقام اللي هتشوفها في النواتج بتاعة **جهاز مخترع** (١٦ جيجا رام)، عشان تطلع عندك زي اللي هنا بالظبط لو عايز. الملف اللي بيعمله في الجزء ٦. من غيره السكربتات بتقرا جهازك انت.
 
 ## ١. الـ pagefile بيزوّد إيه؟
 
@@ -3109,23 +3111,23 @@ Get-CimInstance Win32_PageFileUsage | ForEach-Object { "  $($_.Name)  size $($_.
 - [[$auto]] و [[$set]] بيقولوا الإعداد. و [[/ 1KB]] لأن [[MaximumSize]] بالميجا.
 
 ~~~text ./pagefile.ps1 (نفس الناتج في pwsh 7.7 و PowerShell 5.1)
-up for        1 hours
-RAM           31.4 GB
-commit now    34.6 GB of 47.4 GB
-commit peak   41.7 GB
-page file     can grow to 32 GB
-  C:\pagefile.sys  size 16384 MB, used 1089 MB, most used 1459 MB
-peak was      88% of the limit
+up for        9 hours
+RAM           15.7 GB
+commit now    17.2 GB of 23.7 GB
+commit peak   20.3 GB
+page file     can grow to 16 GB
+  C:\pagefile.sys  size 8192 MB, used 612 MB, most used 940 MB
+peak was      86% of the limit
 ~~~
 
 اقرا السطرين دول مع بعض:
 
-- [[most used 1459 MB]]: عمره ما اتكتب فيه أكتر من جيجا ونص.
-- [[commit peak 41.7 GB]]: الوعود وصلت ٤١٫٧، والرام ٣١٫٤ بس.
+- [[most used 940 MB]]: عمره ما اتكتب فيه جيجا كاملة.
+- [[commit peak 20.3 GB]]: الوعود وصلت ٢٠٫٣، والرام ١٥٫٧ بس.
 
-الفرق ١٠٫٣ جيجا، والـ pagefile هو اللي ضمنهم وهو شبه فاضي. لو كان جيجا ونص «على قد الاستخدام»، الحد كان هيبقى ٣٣، وبرامج كتير كانت هتقع قبل ما توصل.
+الفرق ٤٫٦ جيجا، والـ pagefile هو اللي ضمنهم وهو شبه فاضي. لو كان جيجا واحدة «على قد الاستخدام»، الحد كان هيبقى ١٦٫٧، وبرامج كانت هتقع قبل ما توصل.
 
-> الجهاز فاتح من ساعة واحدة هنا. [[CommitPeak]] بيتصفّر مع كل restart، فاقراه **آخر** يوم شغل مش أوله.
+> [[CommitPeak]] بيتصفّر مع كل restart. [[up for 9 hours]] يعني يوم شغل كامل، فالرقم له معنى. بعد restart بساعة ملوش.
 
 ---
 
@@ -3154,15 +3156,15 @@ foreach ($day in $events | Group-Object { $_.TimeCreated.ToString('yyyy-MM-dd') 
 - **[[-ErrorAction SilentlyContinue]]**: لو مفيش ولا حدث، [[Get-WinEvent]] بيرمي error. وده عندنا خبر كويس مش غلطة. و [[@( )]] بيضمن إن [[.Count]] يبقى صفر.
 - **[[ToXml()]]** مش [[.Message]]: الرسالة كلام متترجم حسب لغة ويندوز، والـ XML أرقام بأسامي ثابتة.
 
-~~~text ./lowmem.ps1 1 (أسامي البرامج والتاريخ متغيّرين)
-2 low memory events in 1 days
-2026-12-10    2 events   last: commit 63.2 of 63.4 GB
-      5.4 GB  builder.exe
-      5.0 GB  builder.exe
-      4.6 GB  builder.exe
+~~~text ./lowmem.ps1 14
+2 low memory events in 14 days
+2026-12-10    2 events   last: commit 31.5 of 31.7 GB
+      3.1 GB  builder.exe
+      2.9 GB  builder.exe
+      2.7 GB  builder.exe
 ~~~
 
-ده غيّر السؤال. الحد هنا ٦٣٫٤: الـ pagefile كبر لأقصاه (٣١٫٤ + ٣٢)، **وبرضه خلص**. وتلات نسخ من نفس البرنامج شغالين مع بعض. تكبير تاني هيأخّر المشكلة. الحل نسخة واحدة في المرة.
+ده غيّر السؤال. الحد هنا ٣١٫٧: الـ pagefile كبر لأقصاه (١٥٫٧ + ١٦)، **وبرضه خلص**. وتلات نسخ من نفس البرنامج شغالين مع بعض. تكبير تاني هيأخّر المشكلة. الحل نسخة واحدة في المرة.
 
 | سجل الأحداث | [[peak]] | القرار |
 |---|---|---|
@@ -3181,11 +3183,11 @@ foreach ($day in $events | Group-Object { $_.TimeCreated.ToString('yyyy-MM-dd') 
 الـ pagefile      = الحد المطلوب - الرام
 ~~~
 
-على الأرقام فوق: ٤١٫٧ × ١٫٢ = ٥٠. ناقص ٣١٫٤ = حوالي ١٩ جيجا. والأقصى عندنا ٣٢، فكفاية.
+على الأرقام فوق: ٢٠٫٣ × ١٫٢ = ٢٤٫٤. ناقص ١٥٫٧ = حوالي ٩ جيجا. والأقصى عندنا ١٦، فكفاية.
 
 وقبل ما تكتبه:
 
-- **المكان:** بيتخصم من C. قرص ناقصه ٣٠ جيجا مينفعش تاخد منه ٣٢.
+- **المكان:** بيتخصم من C. قرص فاضي فيه ٢٠ جيجا مينفعش تاخد منه ١٦.
 - **السرعة:** مبيسرّعش الجهاز. جهاز الرام فيه مليانة **وبيستخدمها** هيبطأ، وعلاجه رام أو شغل أقل.
 - **[[No paging file]]:** الحد بيبقى الرام بالظبط. وكمان لو ويندوز وقع بشاشة زرقا مش هيعرف يحفظ ملف الـ crash، لأنه بيتكتب هناك.
 - **الأصل:** «System managed». لو [[AutomaticManagedPagefile]] بـ [[True]] ومفيش أحداث، متحطش رقم بإيدك.
@@ -3215,23 +3217,74 @@ if ($old.Boot -eq $now.Boot) { 'no restart yet: a new page file setting has not 
 ~~~text ./snapshot.ps1 before.json
 saved before.json
 Automatic                      False
-Settings                       C:\pagefile.sys 16384-32768 MB
-LimitGB                        47.4
-Boot                           2026-12-24 18:50
+Settings                       C:\pagefile.sys 8192-16384 MB
+LimitGB                        23.7
+Boot                           2026-12-24 11:53
 ~~~
 
 وبعدين من الشاشات: [[Win+R]] ← [[sysdm.cpl]] ← Advanced ← Performance: Settings ← Advanced ← Virtual memory: Change. شيل علامة «Automatically manage»، واختار الدرايف، و Custom size، واكتب الرقمين، ودوس **Set**، وبعدها OK. (من غير [[Set]] الرقم مبيتسجلش.)
+
+ونفس الحاجة بأمر، من شباك **Run as administrator** (من وثائق [[Win32_PageFileSetting]]، متشغّلش هنا، والأرقام بالميجا):
+
+~~~powershell
+Get-CimInstance Win32_PageFileSetting | Set-CimInstance -Property @{ InitialSize = [uint32]8192; MaximumSize = [uint32]20480 }
+~~~
+
+بيشتغل لو فيه رقم متحدد بالإيد قبل كده. لو [[AutomaticManagedPagefile]] بـ [[True]] السطر الأول مبيرجّعش حاجة، فمفيش حاجة تتعدّل ومفيش error: استخدم الشاشات.
 
 وبعد الـ restart شغّل نفس السكربت على نفس الملف، وهيقولك اتغيّر إيه:
 
 ~~~text ./snapshot.ps1 old.json (ملف قديم كتبته بإيدي عشان أوري الشكل)
 same     Automatic
-changed  Settings: C:\pagefile.sys 8192-12288 MB -> C:\pagefile.sys 16384-32768 MB
-changed  LimitGB: 39.4 -> 47.4
-changed  Boot: 2026-12-01 09:00 -> 2026-12-24 18:50
+changed  Settings: C:\pagefile.sys 4096-6144 MB -> C:\pagefile.sys 8192-16384 MB
+changed  LimitGB: 19.7 -> 23.7
+changed  Boot: 2026-12-01 09:00 -> 2026-12-24 11:53
 ~~~
 
-[[LimitGB]] هو الدليل. لو [[Settings]] اتغيّر والحد لأ، يبقى لسه معملتش restart، والسكربت بيقولها. (الحد ٤٧٫٤ مش ٦٣٫٤ لأنه محسوب على الحجم **دلوقتي**، ١٦، وبيزيد لما الملف يكبر.)`,
+[[LimitGB]] هو الدليل. لو [[Settings]] اتغيّر والحد لأ، يبقى لسه معملتش restart، والسكربت بيقولها. (الحد ٢٣٫٧ مش ٣١٫٧ لأنه محسوب على الحجم **دلوقتي**، ٨، وبيزيد لما الملف يكبر.)
+
+---
+
+## ٦. جهاز مخترع، عشان تجرّب من غير ما الذاكرة تخلص عندك
+
+في PowerShell الـ function اسمها بيكسب الأمر الأصلي. فلو عملت function اسمها [[Get-CimInstance]]، أي سكربت في نفس الشباك هياخد أرقامها هي. نفس الحيلة بتاعة الاختبارات: بدّل اللي بيقرا الجهاز، وسيب السكربت زي ما هو.
+
+~~~powershell fake-pc.ps1
+# fake-pc.ps1 : جهاز مخترع. الأوامر اللي بتقرا الجهاز بترجّع الأرقام دي بدل أرقامك
+Microsoft.PowerShell.Utility\Add-Type -TypeDefinition @'
+using System;
+namespace Win { public static class Mem {
+  public struct Info { public uint cb; public UIntPtr CommitTotal, CommitLimit, CommitPeak, PhysicalTotal, PhysicalAvailable, SystemCache,
+    KernelTotal, KernelPaged, KernelNonpaged, PageSize; public uint HandleCount, ProcessCount, ThreadCount; }
+  static UIntPtr GB(double n) { return new UIntPtr((ulong)(n * 262144)); }
+  public static bool GetPerformanceInfo(out Info i, uint size) { i = new Info(); i.PageSize = new UIntPtr(4096);
+    i.PhysicalTotal = GB(15.7); i.CommitTotal = GB(17.2); i.CommitPeak = GB(20.3); i.CommitLimit = GB(23.7); return true; } } }
+'@
+function Add-Type { }                                   # النوع اتعمل فوق خلاص
+function Get-CimInstance([string]$ClassName) {
+  switch ($ClassName) {
+    Win32_ComputerSystem  { [pscustomobject]@{ AutomaticManagedPagefile = $false } }
+    Win32_PageFileSetting { [pscustomobject]@{ Name = 'C:\pagefile.sys'; InitialSize = 8192; MaximumSize = 16384 } }
+    Win32_PageFileUsage   { [pscustomobject]@{ Name = 'C:\pagefile.sys'; AllocatedBaseSize = 8192; CurrentUsage = 612; PeakUsage = 940 } }
+    Win32_OperatingSystem { [pscustomobject]@{ LastBootUpTime = (Get-Date).AddHours(-9); TotalVirtualMemorySize = [uint64](23.7 * 1MB) } }
+  }
+}
+function Get-WinEvent {
+  $gb = { param($n) [uint64]($n * 1GB) }
+  $xml = "<Event><UserData><Info><SystemInfo><SystemCommitLimit>$(& $gb 31.7)</SystemCommitLimit><SystemCommitCharge>$(& $gb 31.5)</SystemCommitCharge></SystemInfo><ProcessInfo>"
+  $n = 0; foreach ($size in 3.1, 2.9, 2.7) { $n++; $xml += "<Process_$n><Name>builder.exe</Name><CommitCharge>$(& $gb $size)</CommitCharge></Process_$n>" }
+  $xml += '</ProcessInfo></Info></UserData></Event>'
+  1..2 | ForEach-Object { [pscustomobject]@{ TimeCreated = [datetime]'2026-12-10 16:00'; Xml = $xml } | Add-Member ScriptMethod ToXml { $this.Xml } -PassThru }
+}
+~~~
+
+~~~powershell
+. ./fake-pc.ps1          # النقطة في الأول: حمّل الـ functions في الشباك ده
+./pagefile.ps1
+./lowmem.ps1 14
+~~~
+
+اقفل الشباك وافتح واحد جديد، والأوامر ترجع تقرا جهازك. و [[Microsoft.PowerShell.Utility\Add-Type]] بالاسم الكامل معناها «الأمر الأصلي، مش الـ function».`,
           deep: {
             why: R`القرار ده الناس بتاخده من نصيحة على يوتيوب: «اقفله هيبقى أسرع»، «خليه مرة ونص». والاتنين مبيبصوش على رقم واحد من الجهاز.`,
             how: R`ويندوز مبيوعدش بأكتر من اللي يقدر عليه، فبيرفض **وقت الحجز**. لينكس افتراضيًا بيوعد بزيادة، ولما الذاكرة تخلص فعلًا بيقتل برنامج (OOM killer). عشان كده نفس الشغل بيقع بشكلين: على ويندوز رسالة [[allocation failed]] في أي برنامج كان حظه وحش، وعلى لينكس [[Killed]].`,
@@ -3242,7 +3295,7 @@ changed  Boot: 2026-12-01 09:00 -> 2026-12-24 18:50
 - تغيّر من غير ما تكتب القديم.
 - تستنى النتيجة من غير restart.`,
           },
-          sol: R`السكربتات التلاتة اتشغّلوا في pwsh 7.7.1 و Windows PowerShell 5.1 على ويندوز 11 من شباك عادي، ومفيش حاجة في الجهاز اتغيّرت. أسامي البرامج وتاريخ الحدث في ناتج [[lowmem.ps1]] متغيّرين، والأرقام زي ما هي. خطوات الشاشات وكلام ملف الـ crash من الوثائق.`,
+          sol: R`السكربتات التلاتة اتشغّلوا في pwsh 7.7.1 و Windows PowerShell 5.1 على ويندوز 11 من شباك عادي: مرة على الجهاز نفسه عشان نتأكد إنهم بيقروا صح، ومرة مع [[fake-pc.ps1]]، والأرقام المكتوبة في الدرس كلها منه. مفيش حاجة في الجهاز اتغيّرت. خطوات الشاشات وأمر [[Set-CimInstance]] وكلام ملف الـ crash من الوثائق.`,
           ref: [
             { t: "Microsoft: How to determine the appropriate page file size", url: "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/how-to-determine-the-appropriate-page-file-size-for-64-bit-versions-of-windows" },
             { t: "Microsoft: Introduction to the page file", url: "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-the-page-file" },
@@ -3256,11 +3309,11 @@ changed  Boot: 2026-12-01 09:00 -> 2026-12-24 18:50
 مع ٢ جيجا الحد هيبقى ١٨. لو أعلى commit عنده ١٢، عنده حق، وفاضله احتياطي. لو ٢٢، كل يوم فيه برامج هتقع عند ١٨، ومن غير رسالة تقول ليه.
 
 ~~~text نفس الفكرة من ناتج الدرس
-commit peak   41.7 GB
-  C:\pagefile.sys  size 16384 MB, used 1089 MB, most used 1459 MB
+commit peak   20.3 GB
+  C:\pagefile.sys  size 8192 MB, used 612 MB, most used 940 MB
 ~~~
 
-مستخدم ١٫٤، ومحتاج ١٠٫٣ على الأقل.` },
+أعلى مستخدم أقل من جيجا، ومحتاج ٤٫٦ على الأقل.` },
             { lvl: 'تطبيق', t: R`**صلّح البايظ:** زميلك كتب السطر ده في [[lowmem.ps1]] وبيطبع عدد الأحداث صح، وأسامي البرامج **فاضية** من غير error: [[$info.ProcessInfo.Process | ForEach-Object { $_.Name }]]. اعرف ليه من شكل الـ XML.`, done: R`الأسامي ظهرت، وتقدر تقول ليه مفيش error.`, sol: R`~~~powershell
 [xml]$x = '<ProcessInfo><Process_1><Name>builder.exe</Name></Process_1><Process_2><Name>api.exe</Name></Process_2></ProcessInfo>'
 "Process:     [$($x.ProcessInfo.Process.Name)]"
