@@ -5,13 +5,649 @@ MORE("bash", [
       l: 3,
       n: "الفرق بين سكربت اشتغل عندك مرة، وسكربت تثق فيه على السيرفر",
       projects: [
-        { lvl: 'صغير', t: R`قالب سكربت جديد`, what: R`[[new-script NAME]] بيعمل [[~/bin/NAME]] فيه [[set -euo pipefail]] (درس ١)، و trap على ERR بيطبع السطر و trap على EXIT بينضّف فولدر [[mktemp -d]] (دروس ٢ و ٣)، و usage، و [[chmod +x]]، ويرفض لو الاسم موجود.`, done: R`[[new-script hello && hello --help]] شغال، و [[shellcheck ~/bin/hello]] مبيطلّعش تحذيرات، وأمر فاشل جواه بيطبع رقم سطره، والفولدر المؤقت مش موجود بعد ما يخلص حتى لو فشل.` },
-        { lvl: 'صغير', t: R`حط القيمة دي في الـ config`, what: R`[[set-key.sh FILE KEY VALUE]]: لو KEY موجود يبدّل قيمته، ولو لأ يزوّده (درس ٥)، والكتابة في ملف [[mktemp]] جنب الأصلي و [[chmod --reference]] و [[mv]] (درس ٣)، فالملف عمره ما يبقى نص مكتوب.`, done: R`٣ تشغيلات بنفس القيمة: [[grep -c '^KEY=' FILE]] بيطبع 1 و [[md5sum]] بعد التانية والتالتة زي ما هو. و [[stat -c %a FILE]] قبل وبعد نفس الرقم. ومفيش ملفات [[FILE.*]] فاضلة حتى لو قفلته بـ Ctrl+C في النص.` },
-        { lvl: 'متوسط', t: R`جهّز المشروع على جهاز جديد`, what: R`[[bootstrap.sh]]: يفحص الأدوات زي preflight (درس ٧)، ويعمل [[.env]] بالأسئلة لو مش موجود (درس ٦)، ويتأكد من الفولدرات والسطور المطلوبة بـ grep -q || (درس ٥)، ويكتب config بـ heredoc (درس ٤)، وفي الآخر ملخص بـ changed و ok لكل خطوة.`, done: R`على فولدر فاضي أول تشغيلة فيها changed وبتسأل، والتانية كلها ok ومبتسألش، و [[md5sum]] لكل الملفات قبل التانية وبعدها زي ما هو. أداة ناقصة بتوقفه في الأول برسالة قبل ما يعمل أي ملف.` },
-        { lvl: 'متوسط', t: R`باك أب بيتأكد من نفسه`, what: R`طوّر [[backup.sh]] (درس ٨): [[gzip -t]] و [[tar -tzf]] بعد الأرشيف، وتجربة استرجاع في [[mktemp -d]] و [[diff -r]] مع الأصل، و trap بينضّف، والمسح بالعدد (آخر N) بعد ما الفحص ينجح بس، وسطر لكل تشغيلة في لوج.`, done: R`تشغيلة عادية بتكتب في اللوج [[verified]]. لو بوّظت الأرشيف بإيدك قبل الفحص (أو خلّيت السكربت يبوّظه للتجربة) بيخرج 1 والنسخ القديمة كلها لسه موجودة. ومفيش فولدرات مؤقتة فاضلة في [[/tmp]] بعد أي تشغيلة.` },
-        { lvl: 'كبير', t: R`provision.sh لسيرفر تجربة`, what: R`على VM أو container (مش جهازك): [[provision.sh]] بيعمل يوزر للتطبيق لو مش موجود ([[id]] قبل [[useradd]])، وفولدرات [[/opt/myapp]] و [[/var/log/myapp]] بصلاحيات وصاحب صح، وملف config بـ [[sudo tee]] و heredoc، وسطر في [[/etc/hosts]] بـ [[grep -qxF || tee -a]]، و preflight في الآخر. [[set -euo pipefail]] و trap ERR بيكتب السطر، وكل خطوة بتتكتب بـ [[tee -a]] في [[/var/log/provision.log]] (دروس ١ و ٢ و ٤ و ٥ و ٧).`, done: R`أول تشغيلة بتعمل كل حاجة والـ preflight كله ok. التانية كل خطواتها ok ومفيش سطر في [[/etc/hosts]] اتكرر ([[grep -c]] بيطبع 1)، و [[stat -c '%U %a' /var/log/myapp]] صح. وخطوة بايظة (اسم باكدج غلط مثلًا) بتوقفه برقم السطر في اللوج، والتشغيلة اللي بعدها بتكمّل من غير ما تعمل حاجة مرتين.`, ext: R`زوّد [[--dry-run]]، وفحص إن السكربت شغال كـ root في الأول، وخليه ياخد اسم التطبيق من argument.` },
-        { lvl: 'كبير', t: R`deploy.sh بيرجع لوحده`, what: R`طوّر [[deploy.sh]] (درس ٩): preflight الأول كبوابة (درس ٧)، وقفل بـ [[mkdir]] و trap EXIT (درس ٢)، وحفظ [[git rev-parse HEAD]] قبل أي حاجة، و health check بيحاول ١٠ مرات، ولو فشل يرجع للـ commit المحفوظ ويعمل build تاني ويكتب [[ROLLED BACK]] في اللوج ويخرج 1. وفي [[DRY=1]] بيطبع بس.`, done: R`نشر commit سليم: [[Deploy OK]] و exit 0. نشر commit بيكسر [[/health]]: اللوج فيه [[ROLLED BACK]] و [[git rev-parse HEAD]] رجع للقديم والموقع بيرد. تشغيلتين مع بعض: التانية بتقول already running. و branch مش موجود بيخرج قبل ما يلمس أي حاجة.`, ext: R`بدل git checkout في نفس الفولدر، انشر كل نسخة في فولدر لوحده وبدّل [[current]] symlink (مشروع ٢ في نفس التاب بيعمل كده).` },
-        { lvl: 'فكرة', t: R`سكربت تثق فيه على سيرفر حد تاني`, what: R`خد أي سكربت كتبته واسأل: «لو اتشغّل مرتين؟ لو الشبكة وقعت في النص؟ لو حد ضغط Ctrl+C؟ لو الديسك مليان؟ لو اتشغّل من cron من غير ترمنال؟». صلّح كل إجابة وحشة بحاجة من الوحدة دي.`, done: R`عندك لستة بالأسئلة دي جنب كل واحدة جرّبتها إزاي وإيه اللي حصل، و [[shellcheck]] نضيف، والسكربت بيعدّي كلهم.`, ext: R`اكتب تست صغير بـ bash بيشغّل السكربت في [[mktemp -d]] بالحالات دي ويتأكد من الـ exit code والملفات.` },
+        { lvl: 'صغير', t: R`قالب سكربت جديد`, what: R`[[new-script NAME]] بيعمل [[~/bin/NAME]] فيه [[set -euo pipefail]] (درس ١)، و trap على ERR بيطبع السطر و trap على EXIT بينضّف فولدر [[mktemp -d]] (دروس ٢ و ٣)، و usage، و [[chmod +x]]، ويرفض لو الاسم موجود.`, done: R`[[new-script hello && hello --help]] شغال، و [[shellcheck ~/bin/hello]] مبيطلّعش تحذيرات، وأمر فاشل جواه بيطبع رقم سطره، والفولدر المؤقت مش موجود بعد ما يخلص حتى لو فشل.`, sol: R`~~~bash ~/bin/new-script
+#!/usr/bin/env bash
+# new-script NAME: make ~/bin/NAME from a safe template (strict mode, traps, usage), executable
+set -euo pipefail
+NAME=$__{1:?Usage: new-script NAME}
+[[ $NAME =~ ^[a-z][a-z0-9-]*$ ]] || { echo "name: lowercase letters, digits and - only" >&2; exit 2; }
+DEST="$HOME/bin/$NAME"
+[[ -e $DEST ]] && { echo "$DEST already exists, not touching it" >&2; exit 1; }
+mkdir -p "$HOME/bin"
+
+cat > "$DEST" <<'EOF'
+#!/usr/bin/env bash
+# __NAME__: what this script does, in one line
+set -Eeuo pipefail
+trap 'echo "__NAME__: failed at line $LINENO: $BASH_COMMAND" >&2' ERR
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+
+usage() {
+  cat <<USAGE
+Usage: __NAME__ [-v] [-h]
+  -v, --verbose   say more (on stderr)
+  -h, --help      show this help
+USAGE
+}
+
+VERBOSE=0
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    -v|--verbose) VERBOSE=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+  esac
+  shift
+done
+
+# your work goes here; temporary files go in "$WORK"
+(( VERBOSE )) && echo "work dir: $WORK" >&2
+echo "__NAME__ ran"
+EOF
+sed -i "s/__NAME__/$NAME/g" "$DEST"
+chmod +x "$DEST"
+echo "created $DEST"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali، ~/bin في PATH؛ TMPDIR=~/lab/tmpcheck عشان نعد الفولدرات المؤقتة؛ بعد التالتة sed حط cp /nosuch في hello عشان أمر فاشل)
+$ new-script hello && hello --help
+created /home/ali/bin/hello
+Usage: hello [-v] [-h]
+  -v, --verbose   say more (on stderr)
+  -h, --help      show this help
+$ shellcheck ~/bin/hello && echo "shellcheck: clean"
+shellcheck: clean
+$ mkdir -p ~/lab/tmpcheck; TMPDIR=~/lab/tmpcheck hello -v; ls -A ~/lab/tmpcheck | wc -l
+work dir: /home/ali/lab/tmpcheck/tmp.FlpBFMcde2
+hello ran
+0
+$ sed -i 's/^echo "hello ran/cp \/nosuch "$WORK"\n&/' ~/bin/hello; grep -n nosuch ~/bin/hello
+28:cp /nosuch "$WORK"
+$ TMPDIR=~/lab/tmpcheck hello; echo "exit=$?"; ls -A ~/lab/tmpcheck | wc -l
+cp: cannot stat '/nosuch': No such file or directory
+hello: failed at line 28: cp /nosuch "$WORK"
+exit=1
+0
+$ new-script hello; echo "exit=$?"; new-script "My Tool"; echo "exit=$?"
+/home/ali/bin/hello already exists, not touching it
+exit=1
+name: lowercase letters, digits and - only
+exit=2
+~~~
+
+**هتشوف إيه:** hello اتعمل وبيطبع الـ help، و shellcheck نضيف. مع [[-v]] بيقول الفولدر المؤقت، وبعد ما خلص [[tmpcheck]] فاضي (0). الأمر الفاشل طبع [[failed at line 28]] بالأمر نفسه، والكود 1، والفولدر المؤقت برضه اتمسح. والاسم الموجود اترفض بـ 1، والاسم اللي فيه مسافة بـ 2.
+
+**كل جزء بيعمل إيه:**
+- **[[cat > "$DEST" <<'EOF']]:** الـ heredoc متنصّص، فكل [[$LINENO]] و [[$WORK]] بيتكتبوا زي ما هم في السكربت الجديد ومبيتفكوش دلوقتي. الاسم بس اتحط بـ [[sed "s/__NAME__/$NAME/g"]] بعد الكتابة.
+- **[[set -Eeuo pipefail]] و trap ERR:** [[-E]] عشان الـ trap يشتغل جوه الفانكشنز كمان (التمرين التالت في «trap»).
+- **[[WORK=$(mktemp -d)]] و trap EXIT:** بيتمسح في أي خروج: نجاح أو فشل أو Ctrl+C.
+- **[[-v]] حقيقية:** من غيرها كل فروع الـ case كانت بتعمل exit، و shellcheck قال إن [[shift]] مش بيتوصله (SC2317). كده القالب فيه مثال option بتكمّل اللوب.
+- **فحص الاسم بـ [[=~]]، و [[-e $DEST]] قبل الكتابة:** عمره ما بيكتب فوق سكربت موجود.
+
+**الغلطة اللي حصلت:** أول نسخة من القالب كان فيها [[-h]] بس، و shellcheck طلّع info على shift والكود 1، فالشرط «مبيطلّعش تحذيرات» مكانش متحقق:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر، new-script.v1 = القالب القديم من غير -v)
+$ HOME=~/oldbin bash new-script.v1 hello > /dev/null; shellcheck ~/oldbin/bin/hello; echo "exit=$?"
+
+In /home/ali/oldbin/bin/hello line 20:
+  shift
+  ^---^ SC2317 (info): Command appears to be unreachable. Check usage (or ignore if invoked indirectly).
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2317 -- Command appears to be unreachable...
+exit=1
+~~~
+
+الحل كان option حقيقية بتعدّي على shift.` },
+        { lvl: 'صغير', t: R`حط القيمة دي في الـ config`, what: R`[[set-key.sh FILE KEY VALUE]]: لو KEY موجود يبدّل قيمته، ولو لأ يزوّده (درس ٥)، والكتابة في ملف [[mktemp]] جنب الأصلي و [[chmod --reference]] و [[mv]] (درس ٣)، فالملف عمره ما يبقى نص مكتوب.`, done: R`٣ تشغيلات بنفس القيمة: [[grep -c '^KEY=' FILE]] بيطبع 1 و [[md5sum]] بعد التانية والتالتة زي ما هو. و [[stat -c %a FILE]] قبل وبعد نفس الرقم. ومفيش ملفات [[FILE.*]] فاضلة حتى لو قفلته بـ Ctrl+C في النص.`, sol: R`~~~bash set-key.sh
+#!/usr/bin/env bash
+# set-key.sh FILE KEY VALUE: KEY=VALUE in FILE (replace the line if KEY is there, else add it). Never leaves FILE half-written.
+set -euo pipefail
+FILE=$__{1:?Usage: set-key.sh FILE KEY VALUE}
+KEY=$__{2:?Usage: set-key.sh FILE KEY VALUE}
+VALUE=$__{3?Usage: set-key.sh FILE KEY VALUE}
+[[ -f $FILE ]] || { echo "no such file: $FILE" >&2; exit 1; }
+
+T=$(mktemp "$FILE.XXXXXX")              # same folder = same disk, so mv is one rename
+trap 'rm -f "$T"' EXIT
+
+awk -v k="$KEY" -v v="$VALUE" '
+  index($0, k "=") == 1 { if (!done) print k "=" v; done = 1; next }
+  { print }
+  END { if (!done) print k "=" v }
+' "$FILE" > "$T"
+[[ -n $__{SLOW:-} ]] && sleep "$SLOW"      # test hook: time to press Ctrl+C before the mv
+chmod --reference="$FILE" "$T"
+mv "$T" "$FILE"
+echo "$KEY set in $FILE"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ app.env صلاحياته 640؛ آخر أمر SLOW=3 بيدّي وقت لـ Ctrl+C اللي timeout بيبعتها بعد ثانية)
+$ printf "NAME=shop\nPORT=3000\n" > app.env; chmod 640 app.env; stat -c %a app.env
+640
+$ for i in 1 2 3; do bash set-key.sh app.env PORT 8080; md5sum app.env; done
+PORT set in app.env
+83d598d25d7eaf53dbef5fd273c36c10  app.env
+PORT set in app.env
+83d598d25d7eaf53dbef5fd273c36c10  app.env
+PORT set in app.env
+83d598d25d7eaf53dbef5fd273c36c10  app.env
+$ grep -c "^PORT=" app.env; stat -c %a app.env; bash set-key.sh app.env MODE prod; cat app.env
+1
+640
+MODE set in app.env
+NAME=shop
+PORT=8080
+MODE=prod
+$ SLOW=3 timeout --preserve-status -s INT 1 bash set-key.sh app.env PORT 9999; echo "exit=$?"; ls -A; cat app.env
+exit=130
+app.env
+set-key.sh
+NAME=shop
+PORT=8080
+MODE=prod
+~~~
+
+**هتشوف إيه:** ٣ تشغيلات بنفس القيمة نفس الـ md5sum، و PORT سطر واحد، والصلاحيات 640 زي ما هي. مفتاح جديد (MODE) اتزوّد في الآخر. و Ctrl+C في النص: الكود 130، ومفيش [[app.env.XXXXXX]] فاضل، والملف زي ما هو (PORT لسه 8080 مش 9999).
+
+**كل جزء بيعمل إيه:**
+- **awk بيكتب النسخة الجديدة كلها في المؤقت:** [[index($0, k "=") == 1]] يعني السطر بيبدأ بـ [[KEY=]] حرفيًا (من غير regex، فمفتاح فيه نقطة ميبوظش). أول سطر بيتبدّل، وأي تكرار بعده بيتشال، ولو ملقاش خالص بيزوّده في [[END]].
+- **[[mktemp "$FILE.XXXXXX"]] جنب الملف:** نفس الديسك، فـ mv عملية واحدة. اللي بيقرا الملف يا يشوف القديم كامل يا الجديد كامل.
+- **[[chmod --reference]] قبل mv:** عشان المؤقت (600) ميغيّرش صلاحيات الأصلي (التمرين التاني في «mktemp»).
+- **[[trap 'rm -f "$T"' EXIT]]:** Ctrl+C قبل الـ mv، فالـ trap مسح المؤقت والأصلي متلمسش.
+- **[[VALUE=$__{3?...}]] من غير [[:]]:** القيمة الفاضية مسموحة ([[KEY=]])، بس لازم تتكتب.
+
+**الغلطة الشائعة:** [[sed -i "s/^$KEY=.*/$KEY=$VALUE/"]]. قيمة فيها [[/]] (مسار أو URL) بتكسر أمر sed، ولو المفتاح مش موجود sed مبيزوّدوش. ده من طريقة sed، متجرّبش هنا.` },
+        { lvl: 'متوسط', t: R`جهّز المشروع على جهاز جديد`, what: R`[[bootstrap.sh]]: يفحص الأدوات زي preflight (درس ٧)، ويعمل [[.env]] بالأسئلة لو مش موجود (درس ٦)، ويتأكد من الفولدرات والسطور المطلوبة بـ grep -q || (درس ٥)، ويكتب config بـ heredoc (درس ٤)، وفي الآخر ملخص بـ changed و ok لكل خطوة.`, done: R`على فولدر فاضي أول تشغيلة فيها changed وبتسأل، والتانية كلها ok ومبتسألش، و [[md5sum]] لكل الملفات قبل التانية وبعدها زي ما هو. أداة ناقصة بتوقفه في الأول برسالة قبل ما يعمل أي ملف.`, sol: R`~~~bash bootstrap.sh
+#!/usr/bin/env bash
+# bootstrap.sh: get this project ready on a new machine. Safe to run again: it only changes what's missing.
+set -euo pipefail
+cd "$(dirname "$0")"
+declare -a SUMMARY=()
+note() { SUMMARY+=("$(printf '%-8s %s' "$1" "$2")"); }
+
+# 1) tools first: stop before touching any file
+missing=()
+for tool in git curl openssl; do command -v "$tool" > /dev/null || missing+=("$tool"); done
+if (( $__{#missing[@]} )); then
+  echo "missing tools: $__{missing[*]}. Install them and run again. Nothing was changed." >&2
+  exit 1
+fi
+note ok "tools: git curl openssl"
+
+# 2) .env by asking, only if it isn't there
+if [[ -f .env ]]; then
+  note ok ".env"
+else
+  read -rp  "Domain: " DOMAIN
+  read -rsp "API key: " API_KEY; echo
+  ( umask 077
+    cat > .env <<EOF
+DOMAIN=$DOMAIN
+API_KEY=$API_KEY
+DB_PASSWORD=$(openssl rand -hex 16)
+EOF
+  )
+  note changed ".env (asked)"
+fi
+
+# 3) folders and required lines
+for d in logs data; do
+  if [[ -d $d ]]; then note ok "$d/"; else mkdir "$d"; note changed "$d/"; fi
+done
+for line in .env logs/ data/; do
+  if grep -qxF "$line" .gitignore 2>/dev/null; then note ok ".gitignore: $line"
+  else echo "$line" >> .gitignore; note changed ".gitignore: $line"; fi
+done
+
+# 4) config from a heredoc: written only if the content is different
+DOMAIN=$(grep '^DOMAIN=' .env | cut -d= -f2-)
+NEW=$(mktemp app.conf.XXXXXX); trap 'rm -f "$NEW"' EXIT
+cat > "$NEW" <<EOF
+server_name $DOMAIN;
+access_log  $PWD/logs/access.log;
+data_dir    $PWD/data;
+EOF
+if cmp -s "$NEW" app.conf 2>/dev/null; then
+  note ok "app.conf"
+else
+  chmod 644 "$NEW"; mv "$NEW" app.conf; note changed "app.conf"
+fi
+
+printf '%s\n' "$__{SUMMARY[@]}"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ فولدر فاضي فيه السكربت بس، والإجابات من printf؛ التانية بـ < /dev/null عشان لو سألت هتقع)
+$ printf 'shop.example.com\nkey-123\n' | bash bootstrap.sh
+
+ok       tools: git curl openssl
+changed  .env (asked)
+changed  logs/
+changed  data/
+changed  .gitignore: .env
+changed  .gitignore: logs/
+changed  .gitignore: data/
+changed  app.conf
+$ ls -A; cat app.conf; md5sum .env .gitignore app.conf > before.md5
+.env
+.gitignore
+app.conf
+bootstrap.sh
+data
+logs
+server_name shop.example.com;
+access_log  /home/ali/lab/p2/logs/access.log;
+data_dir    /home/ali/lab/p2/data;
+$ bash bootstrap.sh < /dev/null; echo "exit=$?"; md5sum -c --quiet before.md5 && echo "all files unchanged"
+ok       tools: git curl openssl
+ok       .env
+ok       logs/
+ok       data/
+ok       .gitignore: .env
+ok       .gitignore: logs/
+ok       .gitignore: data/
+ok       app.conf
+exit=0
+all files unchanged
+~~~
+
+وأداة ناقصة (openssl اتنقل مؤقتًا من مكانه في الكونتينر):
+
+~~~text اتشغّل فعلًا (نفس الكونتينر، فولدر فاضي تاني)
+$ bash bootstrap.sh < /dev/null; echo "exit=$?"; ls -A
+missing tools: openssl. Install them and run again. Nothing was changed.
+exit=1
+bootstrap.sh
+~~~
+
+**هتشوف إيه:** أول تشغيلة سألت وعملت كل حاجة (٧ changed). التانية مسألتش (stdin كان /dev/null) وكلها ok، و [[md5sum -c]] بيقول كل الملفات زي ما هي. ومن غير openssl وقف في الأول، والفولدر فيه السكربت بس.
+
+**التصميم وليه:**
+- **الأدوات الأول، في لستة:** بيجمع كل الناقص ويقول عليهم مرة واحدة قبل ما يلمس أي ملف.
+- **كل خطوة بتفحص قبل ما تعمل:** [[-f .env]] و [[-d]] و [[grep -qxF]]. وكل خطوة بتزوّد سطر في [[SUMMARY]]، والملخص بيتطبع في الآخر.
+- **الـ config بيتكتب في ملف مؤقت، وبعدين [[cmp -s]] مع الموجود:** بيتبدّل بس لو المحتوى اختلف. لو كتبناه كل مرة كان المحتوى هيبقى هو هو، بس تاريخ الملف بيتغير، وأي حاجة بتراقب الملف هتفتكره اتعدّل.
+- **[[umask 077]] للـ .env، و [[openssl rand -hex 16]] للباسورد.**
+
+**الغلطة الشائعة:** تكتب [[cat > app.conf <<EOF]] على طول في كل تشغيلة. الملف هيتكتب كل مرة، والتشغيلة التانية هتقول «اتغيّر» وهي مغيّرتش حاجة حقيقية، فالملخص بيبطّل يقول الحقيقة.` },
+        { lvl: 'متوسط', t: R`باك أب بيتأكد من نفسه`, what: R`طوّر [[backup.sh]] (درس ٨): [[gzip -t]] و [[tar -tzf]] بعد الأرشيف، وتجربة استرجاع في [[mktemp -d]] و [[diff -r]] مع الأصل، و trap بينضّف، والمسح بالعدد (آخر N) بعد ما الفحص ينجح بس، وسطر لكل تشغيلة في لوج.`, done: R`تشغيلة عادية بتكتب في اللوج [[verified]]. لو بوّظت الأرشيف بإيدك قبل الفحص (أو خلّيت السكربت يبوّظه للتجربة) بيخرج 1 والنسخ القديمة كلها لسه موجودة. ومفيش فولدرات مؤقتة فاضلة في [[/tmp]] بعد أي تشغيلة.`, sol: R`~~~bash backup-verify.sh
+#!/usr/bin/env bash
+# backup-verify.sh SRC: archive SRC, prove the archive restores to the same files, then keep the newest KEEP
+set -euo pipefail
+SRC=$(cd "$__{1:?Usage: backup-verify.sh SRC}" && pwd)
+DEST=$__{DEST:-$HOME/backups}
+KEEP=$__{KEEP:-5}
+LOG=$DEST/backup.log
+mkdir -p "$DEST"
+log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
+
+NAME="$(basename "$SRC")-$(date +%F_%H-%M-%S).tar.gz"
+OUT=$DEST/$NAME
+CHECK=$(mktemp -d)
+trap 'rm -rf "$CHECK"' EXIT
+trap 'log "$NAME FAILED at line $LINENO"; rm -f "$OUT"' ERR
+
+tar -czf "$OUT" -C "$(dirname "$SRC")" "$(basename "$SRC")"
+[[ -n $__{BREAK:-} ]] && truncate -s 200 "$OUT"      # test hook: break the archive like a full disk would
+
+gzip -t "$OUT"                                       # is the gzip stream whole?
+tar -tzf "$OUT" > /dev/null                          # can tar read the list?
+tar -xzf "$OUT" -C "$CHECK"                          # restore for real...
+diff -r "$SRC" "$CHECK/$(basename "$SRC")"           # ...and compare with the original
+
+ls -1t "$DEST"/*.tar.gz | tail -n +$((KEEP + 1)) | xargs -r rm -f --
+log "$NAME verified ($(du -h "$OUT" | cut -f1)), kept $(ls "$DEST"/*.tar.gz | wc -l)"
+echo "verified $OUT"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ site فيه index.html و img/logo.png بـ 20 كيلو عشوائي و "my notes.txt"؛ BREAK=1 بيقص الأرشيف قبل الفحص)
+$ ls /tmp | wc -l; for i in 1 2 3; do bash backup-verify.sh ~/lab/site; sleep 1; done
+0
+verified /home/ali/backups/site-2026-12-23_23-10-47.tar.gz
+verified /home/ali/backups/site-2026-12-23_23-10-48.tar.gz
+verified /home/ali/backups/site-2026-12-23_23-10-49.tar.gz
+$ cat ~/backups/backup.log; ls ~/backups
+2026-12-23 23:10:47 site-2026-12-23_23-10-47.tar.gz verified (20K), kept 1
+2026-12-23 23:10:48 site-2026-12-23_23-10-48.tar.gz verified (20K), kept 2
+2026-12-23 23:10:49 site-2026-12-23_23-10-49.tar.gz verified (20K), kept 3
+backup.log
+site-2026-12-23_23-10-47.tar.gz
+site-2026-12-23_23-10-48.tar.gz
+site-2026-12-23_23-10-49.tar.gz
+$ ls ~/backups/*.tar.gz > before.txt; BREAK=1 bash backup-verify.sh ~/lab/site; echo "exit=$?"
+
+gzip: /home/ali/backups/site-2026-12-23_23-10-50.tar.gz: unexpected end of file
+exit=1
+$ ls ~/backups/*.tar.gz | diff before.txt - && echo "old backups all there"; tail -n 1 ~/backups/backup.log; ls /tmp | wc -l
+old backups all there
+2026-12-23 23:10:50 site-2026-12-23_23-10-50.tar.gz FAILED at line 20
+0
+$ for i in 1 2 3; do bash backup-verify.sh ~/lab/site > /dev/null; sleep 1; done; ls ~/backups/*.tar.gz | wc -l
+5
+~~~
+
+**هتشوف إيه:** كل تشغيلة سليمة كتبت سطر [[verified]] في اللوج. الأرشيف المبوّظ: gzip قال unexpected end of file، والكود 1، واللوج فيه [[FAILED at line 20]]، والتلات نسخ القدام موجودين. و [[/tmp]] فاضي قبل وبعد (الفولدر المؤقت بيتمسح). وبعد ٦ نسخ سليمة فضل ٥ بس.
+
+**كل جزء بيعمل إيه:**
+- **أربع فحوصات من الأرخص للأغلى:** [[gzip -t]] (الضغط سليم)، و [[tar -tzf]] (tar قادر يقرا اللستة)، و [[tar -xzf]] في [[mktemp -d]]، و [[diff -r]] مع الأصل. آخر واحدة بس هي اللي بتثبت إن الاسترجاع بيرجّع نفس الملفات، ومنها الملف اللي في اسمه مسافة.
+- **ERR trap بيكتب الفشل ويمسح الأرشيف البايظ:** عشان المسح بالعدد ميعدّش نسخة بايظة كأنها واحدة من الخمسة.
+- **المسح بالعدد آخر خطوة:** لو أي فحص فشل، set -e بيقفل قبلها، فالنسخ القديمة عمرها ما بتتمسح والجديدة بايظة.
+- **[[ls -1t | tail -n +$((KEEP + 1))]]:** الأحدث الأول، والباقي بعد الخمسة يتمسح.
+
+**الغلطة الشائعة:** تمسح القديم الأول «عشان تفضّي مكان» وبعدين تعمل الجديد. لو الجديد طلع بايظ (ديسك مليان مثلًا، وده اللي BREAK بيقلّده) هتلاقي نفسك من غير ولا نسخة سليمة.` },
+        { lvl: 'كبير', t: R`provision.sh لسيرفر تجربة`, what: R`على VM أو container (مش جهازك): [[provision.sh]] بيعمل يوزر للتطبيق لو مش موجود ([[id]] قبل [[useradd]])، وفولدرات [[/opt/myapp]] و [[/var/log/myapp]] بصلاحيات وصاحب صح، وملف config بـ [[sudo tee]] و heredoc، وسطر في [[/etc/hosts]] بـ [[grep -qxF || tee -a]]، و preflight في الآخر. [[set -euo pipefail]] و trap ERR بيكتب السطر، وكل خطوة بتتكتب بـ [[tee -a]] في [[/var/log/provision.log]] (دروس ١ و ٢ و ٤ و ٥ و ٧).`, done: R`أول تشغيلة بتعمل كل حاجة والـ preflight كله ok. التانية كل خطواتها ok ومفيش سطر في [[/etc/hosts]] اتكرر ([[grep -c]] بيطبع 1)، و [[stat -c '%U %a' /var/log/myapp]] صح. وخطوة بايظة (اسم باكدج غلط مثلًا) بتوقفه برقم السطر في اللوج، والتشغيلة اللي بعدها بتكمّل من غير ما تعمل حاجة مرتين.`, ext: R`زوّد [[--dry-run]]، وفحص إن السكربت شغال كـ root في الأول، وخليه ياخد اسم التطبيق من argument.`, sol: R`~~~bash provision.sh
+#!/usr/bin/env bash
+# provision.sh: prepare a test server for myapp. Run it again any time: every step checks before it changes.
+set -Eeuo pipefail
+APP=myapp
+LOG=/var/log/provision.log
+HOSTS_LINE="10.0.0.20 db.internal"
+step() { echo "$(date '+%F %T') $*" | sudo tee -a "$LOG"; }
+trap 'step "FAILED at line $LINENO: $BASH_COMMAND"' ERR
+
+# packages (EXTRA_PKGS lets you add more)
+for pkg in curl $__{EXTRA_PKGS:-}; do
+  if dpkg -s "$pkg" > /dev/null 2>&1; then step "ok      package $pkg"
+  else sudo apt-get install -y -q "$pkg" > /dev/null; step "changed package $pkg"; fi
+done
+
+# the app user: check with id before useradd
+if id "$APP" > /dev/null 2>&1; then step "ok      user $APP"
+else sudo useradd --system --no-create-home --shell /usr/sbin/nologin "$APP"; step "changed user $APP"; fi
+
+# folders: owner and mode are set every time (cheap, and fixes drift)
+for d in /opt/$APP /var/log/$APP; do
+  if [[ -d $d ]]; then step "ok      dir $d"; else sudo mkdir -p "$d"; step "changed dir $d"; fi
+  sudo chown "$APP:$APP" "$d"; sudo chmod 750 "$d"
+done
+
+# config through sudo tee + heredoc, only when the content differs
+NEW=$(mktemp); trap 'rm -f "$NEW"' EXIT
+cat > "$NEW" <<EOF
+port=3000
+log_dir=/var/log/$APP
+db_host=db.internal
+EOF
+if sudo cmp -s "$NEW" /opt/$APP/app.conf; then step "ok      /opt/$APP/app.conf"
+else sudo tee /opt/$APP/app.conf < "$NEW" > /dev/null; sudo chmod 640 /opt/$APP/app.conf; sudo chown root:$APP /opt/$APP/app.conf; step "changed /opt/$APP/app.conf"; fi
+
+# one line in /etc/hosts
+if grep -qxF "$HOSTS_LINE" /etc/hosts; then step "ok      /etc/hosts line"
+else echo "$HOSTS_LINE" | sudo tee -a /etc/hosts > /dev/null; step "changed /etc/hosts line"; fi
+
+# preflight: prove the result, don't assume it
+fail=0
+check() { if eval "$2"; then step "check ok   $1"; else step "check FAIL $1"; fail=1; fi; }
+check "user $APP exists"             'id -u "$APP" > /dev/null'
+check "/var/log/$APP is $APP 750"    '[[ $(stat -c "%U %a" /var/log/$APP) == "$APP 750" ]]'
+check "app.conf readable by $APP"    'sudo -u "$APP" cat /opt/$APP/app.conf > /dev/null'
+check "db.internal resolves"         'getent hosts db.internal > /dev/null'
+exit $fail
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04 في container مش على جهازك، يوزر ali ليه sudo من غير باسورد؛ EXTRA_PKGS=nosuch-pkg عشان خطوة بايظة)
+$ bash provision.sh; echo "exit=$?"
+2026-12-23 23:10:53 ok      package curl
+2026-12-23 23:10:53 changed user myapp
+2026-12-23 23:10:53 changed dir /opt/myapp
+2026-12-23 23:10:53 changed dir /var/log/myapp
+2026-12-23 23:10:53 changed /opt/myapp/app.conf
+2026-12-23 23:10:53 changed /etc/hosts line
+2026-12-23 23:10:53 check ok   user myapp exists
+2026-12-23 23:10:53 check ok   /var/log/myapp is myapp 750
+2026-12-23 23:10:53 check ok   app.conf readable by myapp
+2026-12-23 23:10:53 check ok   db.internal resolves
+exit=0
+$ bash provision.sh; echo "exit=$?"
+2026-12-23 23:10:53 ok      package curl
+2026-12-23 23:10:53 ok      user myapp
+2026-12-23 23:10:53 ok      dir /opt/myapp
+2026-12-23 23:10:53 ok      dir /var/log/myapp
+2026-12-23 23:10:53 ok      /opt/myapp/app.conf
+2026-12-23 23:10:53 ok      /etc/hosts line
+2026-12-23 23:10:53 check ok   user myapp exists
+2026-12-23 23:10:53 check ok   /var/log/myapp is myapp 750
+2026-12-23 23:10:53 check ok   app.conf readable by myapp
+2026-12-23 23:10:53 check ok   db.internal resolves
+exit=0
+$ grep -c 'db.internal' /etc/hosts; stat -c '%U %a' /var/log/myapp /opt/myapp; sudo ls -l /opt/myapp
+1
+myapp 750
+myapp 750
+total 4
+-rw-r----- 1 root myapp 53 Dec 23 23:10 app.conf
+$ EXTRA_PKGS=nosuch-pkg bash provision.sh; echo "exit=$?"
+2026-12-23 23:10:53 ok      package curl
+E: Unable to locate package nosuch-pkg
+2026-12-23 23:10:53 FAILED at line 13: sudo apt-get install -y -q "$pkg" > /dev/null
+exit=100
+$ sudo tail -n 2 /var/log/provision.log
+2026-12-23 23:10:53 ok      package curl
+2026-12-23 23:10:53 FAILED at line 13: sudo apt-get install -y -q "$pkg" > /dev/null
+$ bash provision.sh > /dev/null; echo "exit=$?"; sudo tail -n 10 /var/log/provision.log | grep -c changed; grep -c db.internal /etc/hosts
+exit=0
+0
+1
+~~~
+
+**هتشوف إيه:** أول تشغيلة changed لكل حاجة والـ preflight كله ok. التانية كلها ok، و [[/etc/hosts]] فيه السطر مرة واحدة، و [[/var/log/myapp]] ملك myapp و 750. الباكدج الغلط: apt قال Unable to locate package، والـ ERR trap كتب [[FAILED at line 13]] بالأمر نفسه في اللوج، والكود 100 (كود apt). والتشغيلة اللي بعدها: صفر changed، والسطر لسه مرة واحدة.
+
+**التصميم وليه:**
+- **كل خطوة: فحص، وبعدين فعل، وبعدين سطر في اللوج:** [[dpkg -s]] قبل apt، و [[id]] قبل useradd، و [[-d]] قبل mkdir، و [[cmp -s]] قبل كتابة الـ config، و [[grep -qxF]] قبل [[tee -a /etc/hosts]]. فالتشغيلة بعد الفشل كمّلت من غير ما تكرر حاجة.
+- **chown و chmod بيتعملوا كل مرة:** رخاص، ولو حد غيّر الصلاحيات بإيده بيرجّعوها.
+- **[[sudo tee]] للملفات اللي في [[/etc]] و [[/opt]]:** الـ [[>]] بتاع شيلك مبيقدرش يكتب هناك (التمرين التالت في «heredoc و tee»).
+- **[[step]] بـ [[sudo tee -a "$LOG"]]:** نفس السطر على الشاشة وفي [[/var/log/provision.log]].
+- **[[set -Eeuo pipefail]] و trap ERR بـ [[$LINENO]] و [[$BASH_COMMAND]].**
+- **الـ preflight في الآخر بيثبت النتيجة:** يوزر موجود، وصلاحيات صح، والتطبيق يقدر يقرا الـ config ([[sudo -u myapp cat]])، والاسم بيتحل من [[/etc/hosts]]. والكود 1 لو أي فحص فشل.
+
+**الغلطة الشائعة:** [[echo "$HOSTS_LINE" >> /etc/hosts]] من غير فحص: كل تشغيلة بتزوّد سطر، وبعد شهر الملف فيه نفس السطر عشرين مرة. و [[sed -i]] على [[/etc/hosts]] جوه Docker بيفشل لأنه bind mount (اتشاف في وحدة مفاهيم الشبكات)، أما [[tee -a]] بيكمّل على نفس الملف فشغال.` },
+        { lvl: 'كبير', t: R`deploy.sh بيرجع لوحده`, what: R`طوّر [[deploy.sh]] (درس ٩): preflight الأول كبوابة (درس ٧)، وقفل بـ [[mkdir]] و trap EXIT (درس ٢)، وحفظ [[git rev-parse HEAD]] قبل أي حاجة، و health check بيحاول ١٠ مرات، ولو فشل يرجع للـ commit المحفوظ ويعمل build تاني ويكتب [[ROLLED BACK]] في اللوج ويخرج 1. وفي [[DRY=1]] بيطبع بس.`, done: R`نشر commit سليم: [[Deploy OK]] و exit 0. نشر commit بيكسر [[/health]]: اللوج فيه [[ROLLED BACK]] و [[git rev-parse HEAD]] رجع للقديم والموقع بيرد. تشغيلتين مع بعض: التانية بتقول already running. و branch مش موجود بيخرج قبل ما يلمس أي حاجة.`, ext: R`بدل git checkout في نفس الفولدر، انشر كل نسخة في فولدر لوحده وبدّل [[current]] symlink (مشروع ٢ في نفس التاب بيعمل كده).`, sol: R`~~~bash deploy-safe.sh
+#!/usr/bin/env bash
+# deploy-safe.sh [BRANCH]: deploy, check health, and go back to the previous commit by itself if health fails
+set -euo pipefail
+APP_DIR=$__{APP_DIR:-/var/www/myapp}
+BRANCH=$__{1:-main}
+LOG=$__{LOG:-$HOME/deploy.log}
+TRIES=$__{TRIES:-10}
+WAIT=$__{WAIT:-2}
+LOCK=/tmp/deploy-myapp.lock
+
+log() { echo "[$(date '+%F %T')] $*" | tee -a "$LOG"; }
+run() { if [[ -n $__{DRY:-} ]]; then log "would run: $*"; else "$@"; fi; }
+healthy() {
+  local try
+  for try in $(seq "$TRIES"); do
+    curl -fsS http://127.0.0.1:3000/health > /dev/null 2>&1 && { log "health ok (try $try)"; return 0; }
+    sleep "$WAIT"
+  done
+  log "health failed after $TRIES tries"
+  return 1
+}
+
+# 1) preflight as a gate: nothing is touched if it fails
+for t in git curl docker; do command -v "$t" > /dev/null || { log "preflight: $t missing"; exit 1; }; done
+[[ -d $APP_DIR/.git ]] || { log "preflight: $APP_DIR is not a git checkout"; exit 1; }
+
+# 2) one deploy at a time
+mkdir "$LOCK" 2>/dev/null || { log "another deploy is already running"; exit 1; }
+trap 'rmdir "$LOCK"' EXIT
+trap 'log "Deploy FAILED at line $LINENO"' ERR
+
+cd "$APP_DIR"
+git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null || { log "no branch '$BRANCH' on origin, nothing touched"; exit 2; }
+
+# 3) remember where we are, then deploy
+PREV=$(git rev-parse HEAD)
+log "Deploying $BRANCH (now at $__{PREV:0:7})$__{DRY:+ (dry run)}"
+run git fetch -q origin
+run git checkout -q "$BRANCH"
+run git pull -q --ff-only origin "$BRANCH"
+run docker compose up -d --build
+[[ -n $__{DRY:-} ]] && { log "dry run, nothing changed"; exit 0; }
+
+# 4) health, or roll back
+if healthy; then
+  log "Deploy OK ($(git rev-parse --short HEAD))"
+  exit 0
+fi
+log "rolling back to $__{PREV:0:7}"
+git reset -q --hard "$PREV"
+docker compose up -d --build
+if healthy; then log "ROLLED BACK to $__{PREV:0:7}, site is up"; else log "ROLLED BACK to $__{PREV:0:7}, but health still fails: look now"; fi
+exit 1
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ ريبو bare محلي كـ origin، و /var/www/myapp نسخة منه؛ docker هنا سكربت بديل بيشغّل python http.server على 3000، و /health ملف في الريبو؛ v3 بيمسحه فبيبوّظ الـ health)
+$ cd ~/work/myapp && echo "<h1>shop v2</h1>" > index.html && git commit -qam "v2" && git push -q origin main; cd ~/lab/p5
+$ bash deploy-safe.sh main; echo "exit=$?"; curl -s 127.0.0.1:3000/
+[2026-12-23 23:10:54] Deploying main (now at 91f9b27)
+app restarted (lab stand-in)
+[2026-12-23 23:10:56] health ok (try 2)
+[2026-12-23 23:10:56] Deploy OK (bdc4d3e)
+exit=0
+<h1>shop v2</h1>
+$ cd ~/work/myapp && git rm -q health && echo "<h1>shop v3</h1>" > index.html && git commit -qam "v3 (breaks /health)" && git push -q origin main; git log --oneline | head -3; cd ~/lab/p5
+5972b01 v3 (breaks /health)
+bdc4d3e v2
+91f9b27 v1
+$ bash deploy-safe.sh main; echo "exit=$?"
+[2026-12-23 23:10:56] Deploying main (now at bdc4d3e)
+app restarted (lab stand-in)
+[2026-12-23 23:11:17] health failed after 10 tries
+[2026-12-23 23:11:17] rolling back to bdc4d3e
+app restarted (lab stand-in)
+[2026-12-23 23:11:19] health ok (try 2)
+[2026-12-23 23:11:19] ROLLED BACK to bdc4d3e, site is up
+exit=1
+$ git -C /var/www/myapp log --oneline -1; curl -s 127.0.0.1:3000/; grep -c "ROLLED BACK" ~/deploy.log
+bdc4d3e v2
+<h1>shop v2</h1>
+1
+$ APP_DELAY=3 bash deploy-safe.sh main > /dev/null & sleep 0.5; bash deploy-safe.sh main; echo "exit=$?"; wait; grep -c "ROLLED BACK" ~/deploy.log
+[2026-12-23 23:11:20] another deploy is already running
+exit=1
+2
+$ bash deploy-safe.sh nosuch; echo "exit=$?"; git -C /var/www/myapp log --oneline -1
+[2026-12-23 23:11:44] no branch 'nosuch' on origin, nothing touched
+exit=2
+bdc4d3e v2
+$ DRY=1 bash deploy-safe.sh main; echo "exit=$?"
+[2026-12-23 23:11:44] Deploying main (now at bdc4d3e) (dry run)
+[2026-12-23 23:11:44] would run: git fetch -q origin
+[2026-12-23 23:11:44] would run: git checkout -q main
+[2026-12-23 23:11:44] would run: git pull -q --ff-only origin main
+[2026-12-23 23:11:44] would run: docker compose up -d --build
+[2026-12-23 23:11:44] dry run, nothing changed
+exit=0
+~~~
+
+**هتشوف إيه:**
+- v2 سليم: [[Deploy OK]] والكود 0 والموقع بيرد v2.
+- v3 بيكسر [[/health]]: ١٠ محاولات فشلت (٢٠ ثانية)، وبعدين رجع لـ v2 بنفسه، والـ health نجح، واللوج فيه [[ROLLED BACK]] والكود 1. و [[git log -1]] على v2، والموقع بيرد v2.
+- تشغيلتين مع بعض: التانية قالت [[another deploy is already running]] وخرجت 1. (الأولى اللي في الخلفية نشرت v3 تاني وفشلت ورجعت، عشان كده [[wait]] خد حوالي ٢٥ ثانية، و ROLLED BACK بقت في اللوج مرتين.)
+- branch مش موجود: الكود 2 والـ commit زي ما هو. و [[DRY=1]] طبع الأوامر بس.
+
+**التصميم وليه:**
+- **الترتيب:** preflight، وبعدين القفل، وبعدين ls-remote، وبعدين حفظ [[PREV]]، وبعدين النشر. كل خطوة بتمنع اللي بعدها لو فشلت، وأول حاجة بتغيّر فعلًا هي [[git fetch]].
+- **القفل بـ [[mkdir]] و trap EXIT بيشيله:** بيتسجّل بعد ما القفل اتاخد بس، عشان التشغيلة التانية متشيلش قفل الأولى.
+- **[[healthy]] فانكشن:** بتتنده مرتين، بعد النشر وبعد الرجوع، وجوه [[if]] عشان فشلها ميشغّلش set -e.
+- **الرجوع بـ [[git reset --hard "$PREV"]] وبعدين نفس [[docker compose up]]:** نفس الطريق بالظبط اللي بيشغّل أي نسخة، فمفيش كود رجوع منفصل يبوظ من غير ما تاخد بالك.
+- **الكود 1 حتى لو الرجوع نجح:** النشر نفسه فشل، والـ CI لازم يعرف.
+
+**الغلطة الشائعة:** تفتكر إن الرجوع خلّص المشكلة. origin لسه عليه v3، فأي نشر جاي هيجيبه تاني، وده اللي حصل للتشغيلة اللي في الخلفية. بعد ROLLED BACK لازم [[git revert]] للـ commit البايظ أو تصليح.` },
+        { lvl: 'فكرة', t: R`سكربت تثق فيه على سيرفر حد تاني`, what: R`خد أي سكربت كتبته واسأل: «لو اتشغّل مرتين؟ لو الشبكة وقعت في النص؟ لو حد ضغط Ctrl+C؟ لو الديسك مليان؟ لو اتشغّل من cron من غير ترمنال؟». صلّح كل إجابة وحشة بحاجة من الوحدة دي.`, done: R`عندك لستة بالأسئلة دي جنب كل واحدة جرّبتها إزاي وإيه اللي حصل، و [[shellcheck]] نضيف، والسكربت بيعدّي كلهم.`, ext: R`اكتب تست صغير بـ bash بيشغّل السكربت في [[mktemp -d]] بالحالات دي ويتأكد من الـ exit code والملفات.`, sol: R`مثال واحد للفكرة: [[set-key.sh]] من المشروع التاني، والأسئلة دي اتجاوبت بتست بيشغّله في الحالات الوحشة.
+
+| السؤال | جرّبته إزاي | اللي حصل |
+|---|---|---|
+| لو اتشغّل مرتين؟ | نفس الأمر مرتين و md5sum | نفس الملف، و PORT سطر واحد، والصلاحيات 640 |
+| لو حد ضغط Ctrl+C؟ | [[SLOW=3 timeout --preserve-status -s INT 1]] | الكود 130، والملف متلمسش، ومفيش ملف مؤقت |
+| لو اتشغّل من cron من غير ترمنال؟ | [[< /dev/null]] | اشتغل عادي (مبيسألش حاجة) |
+| لو الديسك مليان؟ | ديسك tmpfs بـ 64 كيلو مليان | الكود 1، والملف متلمسش، ومفيش ملف مؤقت |
+| لو الملف مش موجود؟ | اسم غلط | الكود 1 برسالة |
+| لو الشبكة وقعت؟ | السكربت مبيستخدمش شبكة | مش منطبق، بس update-list.sh في درس mktemp بيعدّيه بـ curl -f والمؤقت |
+
+~~~bash test-set-key.sh
+#!/usr/bin/env bash
+# test-set-key.sh: run set-key.sh through the bad days (twice, Ctrl+C, no terminal, full disk, missing file)
+set -uo pipefail
+SK=$(cd "$(dirname "$0")" && pwd)/set-key.sh
+SMALL=$__{SMALL:-/mnt/small}          # a tiny disk (docker run --tmpfs /mnt/small:size=64k)
+pass=0 fail=0
+expect() {                          # expect "name" COMMAND...: PASS if the command succeeds
+  local name=$1; shift
+  if "$@"; then echo "PASS $name"; pass=$((pass + 1)); else echo "FAIL $name"; fail=$((fail + 1)); fi
+}
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+cd "$T" || exit 1
+
+printf 'NAME=shop\nPORT=3000\n' > a.env; chmod 640 a.env
+bash "$SK" a.env PORT 8080 > /dev/null; sum1=$(md5sum < a.env)
+bash "$SK" a.env PORT 8080 > /dev/null; sum2=$(md5sum < a.env)
+expect "twice: same file"            test "$sum1" = "$sum2"
+expect "twice: one PORT line"        test "$(grep -c '^PORT=' a.env)" = 1
+expect "mode kept (640)"             test "$(stat -c %a a.env)" = 640
+
+before=$(md5sum < a.env)
+SLOW=3 timeout --preserve-status -s INT 1 bash "$SK" a.env PORT 9999 > /dev/null; rc=$?
+expect "Ctrl+C: exit 130 ($rc)"      test "$rc" = 130
+expect "Ctrl+C: file untouched"      test "$(md5sum < a.env)" = "$before"
+expect "Ctrl+C: no temp left"        test "$(find . -mindepth 1 | wc -l)" = 1
+
+bash "$SK" a.env MODE prod < /dev/null > /dev/null 2>&1; rc=$?
+expect "no terminal: works ($rc)"    grep -qx MODE=prod a.env
+
+if [[ -d $SMALL && -w $SMALL ]]; then
+  printf 'PORT=3000\n' > "$SMALL/b.env"
+  head -c 70000 /dev/zero > "$SMALL/filler" 2>/dev/null       # fill the disk
+  before=$(md5sum < "$SMALL/b.env")
+  bash "$SK" "$SMALL/b.env" PORT 8080 > /dev/null 2>"$T/err"; rc=$?
+  expect "full disk: fails ($rc)"     test "$rc" != 0
+  expect "full disk: file untouched"  test "$(md5sum < "$SMALL/b.env")" = "$before"
+  expect "full disk: no temp left"    test "$(find "$SMALL" -mindepth 1 | wc -l)" = 2
+  echo "     (the error was: $(head -c 70 "$T/err"))"
+  rm -f "$SMALL/filler" "$SMALL/b.env"
+else
+  echo "SKIP full disk ($SMALL not there)"
+fi
+
+bash "$SK" nosuch.env PORT 1 > /dev/null 2>&1; rc=$?
+expect "missing file: exit 1 ($rc)"  test "$rc" = 1
+
+echo "passed $pass, failed $fail"
+(( fail == 0 ))
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ الكونتينر اتشغّل بـ docker run --tmpfs /mnt/small:size=64k,mode=1777 عشان ديسك صغير يتملي)
+$ shellcheck set-key.sh test-set-key.sh && echo "shellcheck: clean"
+shellcheck: clean
+$ df -h /mnt/small | tail -1
+tmpfs            64K     0   64K   0% /mnt/small
+$ bash test-set-key.sh; echo "exit=$?"
+PASS twice: same file
+PASS twice: one PORT line
+PASS mode kept (640)
+PASS Ctrl+C: exit 130 (130)
+PASS Ctrl+C: file untouched
+PASS Ctrl+C: no temp left
+PASS no terminal: works (0)
+PASS full disk: fails (1)
+PASS full disk: file untouched
+PASS full disk: no temp left
+     (the error was: awk: (FILENAME=/mnt/small/b.env FNR=1) warning: error writing standard)
+PASS missing file: exit 1 (1)
+passed 11, failed 0
+exit=0
+~~~
+
+**هتشوف إيه:** shellcheck نضيف على الاتنين، و ١١ PASS والكود 0. وفي حالة الديسك المليان awk قال إنه مقدرش يكتب، و set -e وقف السكربت قبل mv، والـ trap مسح المؤقت.
+
+**التصميم وليه:**
+- **[[expect "name" COMMAND...]]:** بتشغّل الأمر زي ما هو ([[test]] أو grep)، من غير eval. أول نسخة كانت بتاخد الشرط كنص وتعمله eval، و shellcheck طلّع SC2016 على كل سطر، وبعدها [[ls | wc -l]] طلّع SC2012، فبقت [[find -mindepth 1]].
+- **كل حاجة في [[mktemp -d]] و trap:** التست مبيسيبش حاجة وراه.
+- **[[--preserve-status]]:** من غيره الكود كان هيبقى 124 بتاع timeout، والتست كان هيفشل غلط (ده اللي حصل في تشغيلة قبل التصليح).
+- **الديسك المليان من [[docker run --tmpfs]]:** ديسك حقيقي صغير من غير صلاحيات زيادة، فالحالة دي بتتجرّب فعلًا مش بتتخمّن.
+
+**ابني بتاعك:** خد سكربت بتشغّله على سيرفر، واكتب الجدول ده ليه، وكل سطر فيه «متجرّبش» حوّله لحالة في تست زي ده.` },
       ],
       items: [
         {
@@ -47,11 +683,165 @@ hash_of: 41785110f322610e7b604051f4cc9963
 **ليه كده:** GNU [[md5sum]] لما اسم الملف فيه [[\]] بيكتبه مضاعف وبيبدأ السطر بـ [[\]]، فالبصمة نفسها بقت [[\4178...]] في سطر و [[4178...]] في التاني، وحتى أخد أول عمود مبيكفيش. [[md5sum < file]] مبيشوفش اسم أصلًا، فالبصمة نضيفة دايمًا. و [[FAILED]]: الكود اللي الـ runner بيرجّعه مش دليل لوحده، فبنقرا الناتج نفسه ([[grep -q 'FAILED' <<<"$out"]]).
 
 الغلطة الشائعة: تشيل [[\]] بـ [[sed 's/^\\//']] وتكمّل: بتشتغل، بس بتعالج العرض مش السبب، وأي تغيير تاني في شكل السطر (اسم فيه مسافة أو سطر جديد) هيبوّظها تاني.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** سكربت فيه [[set -u]] وبعده [[echo "$UNDEFINED_VAR"]] وسطر تاني بيطبع after.`, done: R`بيطبع [[UNDEFINED_VAR: unbound variable]] ومبيطبعش after، و [[echo $?]] بيطبع [[1]]. ومن غير [[set -u]] بيطبع سطر فاضي ويكمّل عادي.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[grep nothing /etc/passwd | wc -l; echo $?]] مرة عادي ومرة بعد [[set -o pipefail]].`, done: R`الاتنين بيطبعوا العدد [[0]]، بس exit code الأول [[0]] والتاني [[1]]. يعني من غير pipefail سكربت بيعمل [[grep ... | wc -l]] عمره ما هيعرف إن grep فشل أو إن الملف مش موجود.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[help set]] (عند [[-e]]) اعرف الأوامر اللي [[set -e]] مبيقفش عندها. وجرّب: [[bash -c 'set -e; false || true; echo still']] و [[bash -c 'set -e; f() { false; echo inside; }; if f; then echo ok; fi']].`, done: R`الأولى طبعت [[still]]: أي أمر في [[||]] أو [[&&]] (ما عدا الأخير) أو في شرط [[if]] مش بيوقف. والتانية طبعت [[inside]] و [[ok]]: الدالة اتنادت جوه [[if]] فـ [[-e]] اتقفل جواها كلها. ونفس الدالة لوحدها ([[f; echo after]]) وقفت والكود 1.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** فخ [[((n++))]]: سكربت فيه [[set -e]] و [[n=0]] ولوب على ٣ حاجات بيعمل [[((n++))]] ويطبع counted، وفي الآخر total.`, done: R`بيخرج بـ [[1]] من غير ما يطبع ولا سطر: أول [[((n++))]] قيمته صفر، وده عند bash فشل. بعد ما تبدّلها بـ [[n=$((n + 1))]] بيطبع التلات سطور و [[total 3]] و exit 0.` },
-            { lvl: 'تحدي', t: R`**refactor:** سكربت قديم فيه بعد كل أمر سطرين [[if [ $? -ne 0 ]; then exit 1; fi]] (٤ أوامر يعني ٨ سطور فحص). اكتبه بـ [[set -euo pipefail]] في أوله، وسيب رسالة بس للأمر اللي محتاج شرح: [[cp a b || { echo "copy failed" >&2; exit 1; }]].`, done: R`النسخة الجديدة أقصر بحوالي ٨ سطور ([[wc -l]] على الاتنين)، ولما [[a]] مش موجود الاتنين بيقفوا عند نفس الأمر بكود 1، والجديدة بتطبع [[copy failed]]. ولو نسيت فحص في القديم كان هيكمّل، في الجديد مستحيل تنسى.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** سكربت فيه [[set -u]] وبعده [[echo "$UNDEFINED_VAR"]] وسطر تاني بيطبع after.`, done: R`بيطبع [[UNDEFINED_VAR: unbound variable]] ومبيطبعش after، و [[echo $?]] بيطبع [[1]]. ومن غير [[set -u]] بيطبع سطر فاضي ويكمّل عادي.`, sol: R`~~~bash unset.sh
+#!/usr/bin/env bash
+set -u
+echo "value: $UNDEFINED_VAR"
+echo "after"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ loose.sh = نفس الملف من غير سطر set -u)
+$ bash unset.sh; echo "exit=$?"
+unset.sh: line 3: UNDEFINED_VAR: unbound variable
+exit=1
+$ sed "/set -u/d" unset.sh > loose.sh; bash loose.sh; echo "exit=$?"
+value: 
+after
+exit=0
+~~~
+
+**ليه كده:** [[set -u]] بيخلّي أي متغير مش معرّف غلطة: bash بيطبع اسم الملف ورقم السطر واسم المتغير، ويخرج بـ 1 قبل ما يوصل لـ after. من غيره المتغير المش معرّف بيتفك لنص فاضي، فطلع [[value: ]] والسكربت كمّل عادي بكود 0.
+
+**الغلطة اللي بتحصل:** غلطة إملائية في اسم متغير ([[$DIRR]] بدل [[$DIR]]) من غير [[set -u]] بتبقى نص فاضي في صمت، زي ما النسخة التانية عملت. ده اللي بيحوّل [[rm -rf "$DIRR/"*]] لـ [[rm -rf /*]]. ولو متغير مسموح يبقى فاضي، اكتبه [[$__{VAR:-}]] عشان set -u يعدّيه.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[grep nothing /etc/passwd | wc -l; echo $?]] مرة عادي ومرة بعد [[set -o pipefail]].`, done: R`الاتنين بيطبعوا العدد [[0]]، بس exit code الأول [[0]] والتاني [[1]]. يعني من غير pipefail سكربت بيعمل [[grep ... | wc -l]] عمره ما هيعرف إن grep فشل أو إن الملف مش موجود.`, sol: R`~~~bash
+grep nothing /etc/passwd | wc -l; echo "exit=$?"
+set -o pipefail; grep nothing /etc/passwd | wc -l; echo "exit=$?"; set +o pipefail
+grep nothing /etc/nosuch | wc -l; echo "exit=$?"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ grep nothing /etc/passwd | wc -l; echo "exit=$?"
+0
+exit=0
+$ set -o pipefail; grep nothing /etc/passwd | wc -l; echo "exit=$?"; set +o pipefail
+0
+exit=1
+$ grep nothing /etc/nosuch | wc -l; echo "exit=$?"
+grep: /etc/nosuch: No such file or directory
+0
+exit=0
+~~~
+
+**ليه كده:** الـ exit code بتاع أي pipe هو بتاع آخر أمر فيه. [[wc -l]] نجح وطبع 0، فالـ pipe كله 0 حتى لو grep ملقاش حاجة (كود 1). مع [[pipefail]] الكود بقى كود آخر أمر فشل في الـ pipe (الأيمن فيهم)، وهنا مفيش غير grep فطلع 1. ولو فيه أكتر من أمر فاشل، الأيمن هو اللي بيكسب:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ set -o pipefail; (exit 3) | (exit 5) | true; echo "exit=$?"; set +o pipefail
+exit=5
+~~~
+
+**الغلطة اللي بتحصل:** التالتة أخطر: الملف مش موجود أصلًا، و grep طبع الغلط وخرج 2، والـ pipe برضه 0. سكربت من غير pipefail هيكمّل على أساس إن «العدد صفر» وهو مقراش حاجة.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** [[help set]] فيه سطر واحد بس عن [[-e]]، فاقرا الباقي في man bash (عند [[set -e]]، أو صفحة bash(1) على man7.org) واعرف الأوامر اللي [[set -e]] مبيقفش عندها. وجرّب: [[bash -c 'set -e; false || true; echo still']] و [[bash -c 'set -e; f() { false; echo inside; }; if f; then echo ok; fi']].`, done: R`الأولى طبعت [[still]]: أي أمر في [[||]] أو [[&&]] (ما عدا الأخير) أو في شرط [[if]] مش بيوقف. والتانية طبعت [[inside]] و [[ok]]: الدالة اتنادت جوه [[if]] فـ [[-e]] اتقفل جواها كلها. ونفس الدالة لوحدها ([[f; echo after]]) وقفت والكود 1.`, sol: R`~~~bash
+help set | grep -- '-e  Exit'
+curl -s https://man7.org/linux/man-pages/man1/bash.1.html | sed -e 's/<[^>]*>//g' -e 's/&amp;/\&/g' | grep -A 10 'The shell does not exit if the'
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ صفحة man bash الرسمية من man7.org لأن الـ image المتصغّرة مفيهاش man pages)
+$ help set | grep -- '-e  Exit'
+      -e  Exit immediately if a command exits with a non-zero status.
+$ curl -s https://man7.org/linux/man-pages/man1/bash.1.html | sed -e 's/<[^>]*>//g' -e 's/&amp;/\&/g' | grep -A 10 'The shell does not exit if the'
+                      non-zero status.  The shell does not exit if the
+                      command that fails is part of the command list
+                      immediately following a while or until reserved
+                      word, part of the test following the if or elif
+                      reserved words, part of any command executed in a
+                      && or || list except the command following the
+                      final && or ||, any command in a pipeline but the
+                      last (subject to the state of the pipefail shell
+                      option), or if the command's return value is being
+                      inverted with !.  If a compound command other than
+                      a subshell returns a non-zero status because a
+$ bash -c 'set -e; false || true; echo still'
+still
+$ bash -c 'set -e; f() { false; echo inside; }; if f; then echo ok; fi'
+inside
+ok
+$ bash -c 'set -e; f() { false; echo inside; }; f; echo after'; echo "exit=$?"
+exit=1
+~~~
+
+**ليه كده:**
+- [[help set]] فيه سطر واحد بس عن [[-e]]. اللستة الكاملة في man bash: set -e مبيقفش لو الأمر الفاشل في شرط while أو until أو if أو elif، أو في [[&&]] و [[||]] ما عدا آخر أمر، أو مش آخر أمر في pipe، أو قبله [[!]].
+- **[[false || true]]:** false جوه [[||]] ومش الأخير، فكمّل وطبع still.
+- **[[if f]]:** الفانكشن كلها اتنفّذت كجزء من شرط if، فـ [[-e]] اتقفل جواها كلها: false عدّت وطبعت inside، والفانكشن رجّعت 0 (كود آخر echo) فطبعت ok.
+- **[[f; echo after]]:** نفس الفانكشن برا أي شرط: وقفت عند false والكود 1.
+
+**الغلطة الشائعة:** تعتمد على set -e جوه فانكشن فيها فحوصات، وبعدين تناديها في [[if]] أو بـ [[f || ...]]. الحماية كلها بتتقفل جواها في صمت، زي التشغيلة التانية. لو الفانكشن لازم تقف، افحص جواها بإيدك: [[cmd || return 1]].` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** فخ [[((n++))]]: سكربت فيه [[set -e]] و [[n=0]] ولوب على ٣ حاجات بيعمل [[((n++))]] ويطبع counted، وفي الآخر total.`, done: R`بيخرج بـ [[1]] من غير ما يطبع ولا سطر: أول [[((n++))]] قيمته صفر، وده عند bash فشل. بعد ما تبدّلها بـ [[n=$((n + 1))]] بيطبع التلات سطور و [[total 3]] و exit 0.`, sol: R`~~~bash count.sh (قبل وبعد)
+# before:
+  ((n++))
+# after:
+  n=$((n + 1))
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ count.v1.sh بـ ((n++)) و count.sh بـ n=$((n + 1)))
+$ bash count.v1.sh; echo "exit=$?"
+exit=1
+$ bash count.sh; echo "exit=$?"
+counted a
+counted b
+counted c
+total 3
+exit=0
+~~~
+
+**ليه كده:** [[(( ))]] بيرجّع 1 لما قيمة الحسبة صفر. [[n++]] بيرجّع القيمة **قبل** الزيادة، وأول مرة كانت 0، فالأمر «فشل» و set -e قفل السكربت قبل أول echo، ومن غير أي رسالة. [[n=$((n + 1))]] أمر تعيين مفيهوش [[$( )]]، وده بيرجّع 0 مهما كانت القيمة، فاللوب كمّل. (التعيين اللي فيه [[$( )]] بيرجّع كود الأمر اللي جواه، زي [[x=$(grep -c ...)]] في وحدة المتغيرات.)
+
+**الغلطة الشائعة:** تصلّحها بـ [[((++n))]]. ده بيعدّي هنا لأن القيمة بعد الزيادة 1، بس نفس الفخ بيرجع لو بدأت من -1، أو لو عملت [[((n--))]] لحد صفر:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ bash -c 'set -e; n=-1; ((++n)); echo "after ++n: n=$n"'; echo "exit=$?"
+exit=1
+$ bash -c 'set -e; n=2; while true; do ((n--)); echo "n=$n"; done'; echo "exit=$?"
+n=1
+n=0
+exit=1
+~~~
+
+في التانية [[n--]] رجّع 2 وبعدين 1 (نجاح)، والمرة التالتة رجّع 0 فالسكربت وقف. التعيين بـ [[$(( ))]] مفيهوش الفخ ده خالص.` },
+            { lvl: 'تحدي', t: R`**refactor:** سكربت قديم فيه بعد كل أمر سطرين [[if [ $? -ne 0 ]; then exit 1; fi]] (٤ أوامر يعني ٨ سطور فحص). اكتبه بـ [[set -euo pipefail]] في أوله، وسيب رسالة بس للأمر اللي محتاج شرح: [[cp a b || { echo "copy failed" >&2; exit 1; }]].`, done: R`النسخة الجديدة أقصر بحوالي ٨ سطور ([[wc -l]] على الاتنين)، ولما [[a]] مش موجود الاتنين بيقفوا عند نفس الأمر بكود 1، والجديدة بتطبع [[copy failed]]. ولو نسيت فحص في القديم كان هيكمّل، في الجديد مستحيل تنسى.`, sol: R`~~~bash old-copy.sh
+#!/usr/bin/env bash
+mkdir -p out
+if [ $? -ne 0 ]; then exit 1; fi
+cp a out/b
+if [ $? -ne 0 ]; then exit 1; fi
+gzip -kf out/b
+if [ $? -ne 0 ]; then exit 1; fi
+ls out
+if [ $? -ne 0 ]; then exit 1; fi
+~~~
+
+~~~bash new-copy.sh
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p out
+cp a out/b || { echo "copy failed" >&2; exit 1; }
+gzip -kf out/b
+ls out
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ الأول من غير ملف a، وبعدين بيه)
+$ wc -l old-copy.sh new-copy.sh
+  9 old-copy.sh
+  6 new-copy.sh
+ 15 total
+$ bash old-copy.sh; echo "exit=$?"; bash new-copy.sh; echo "exit=$?"
+cp: cannot stat 'a': No such file or directory
+exit=1
+cp: cannot stat 'a': No such file or directory
+copy failed
+exit=1
+$ echo hi > a; bash old-copy.sh; echo "exit=$?"; rm -r out; bash new-copy.sh; echo "exit=$?"
+b
+b.gz
+exit=0
+b
+b.gz
+exit=0
+~~~
+
+**ليه كده:** [[set -euo pipefail]] بيعمل نفس فحص الـ [[if [ $? -ne 0 ]; then exit 1; fi]] بعد كل أمر لوحده، فالـ ٤ فحوصات اتشالوا (٩ سطور بقوا ٦). الاتنين وقفوا عند cp بكود 1، والجديد زوّد [[copy failed]] لأن ده الأمر الوحيد اللي محتاج شرح. وفي الحالة السليمة الاتنين طلّعوا نفس الناتج.
+
+**الغلطة الشائعة:** تسيب الفحوصات القديمة جنب set -e. الفحص [[if [ $? -ne 0 ]; then exit 1; fi]] بعد أمر فشل مش هيتنفّذ أصلًا، لأن set -e قفل السكربت قبله، فهو سطر ميت بيوهم اللي بيقرا إن فيه رسالة.` },
           ],
           flag: "script",
           deep: {
@@ -306,7 +1096,16 @@ cut -f1: differ
           ],
           sol: R`مع السطر: [[Start]] وبعده [[cp: cannot stat 'nothing.txt': No such file or directory]] والسكربت بيقف، و [[echo $?]] = 1. من غيره: نفس الـ error بس السكربت بيكمّل ويطبع [[This never prints]]، و [[echo $?]] = 0، يعني السكربت بيقول إنه نجح وهو فشل في النص.
 
-ده أخطر من الـ error نفسه: أي حاجة بتشغّل السكربت (CI أو cron) هتفتكر كله تمام. ولو شغّلته بـ [[sh script.sh]] على أوبونتو، هيقع بـ [[set: Illegal option -o pipefail]]، لأن [[sh]] هناك هو dash مش bash؛ شغّله بـ [[bash script.sh]] أو [[./script.sh]].`
+ده أخطر من الـ error نفسه: أي حاجة بتشغّل السكربت (CI أو cron) هتفتكر كله تمام. ولو شغّلته بـ [[sh script.sh]] على أوبونتو، هيقع بـ [[set: Illegal option -o pipefail]]، لأن [[sh]] هناك هو dash مش bash؛ شغّله بـ [[bash script.sh]] أو [[./script.sh]].`,
+          ref: [
+            { t: R`bash(1): The Set Builtin (-e و -u و -o pipefail) والحالات اللي -e مبيقفش فيها`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`POSIX: set`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" },
+          ],
+          pre: [
+            "bash/$?",
+            "bash/if",
+            "bash/function",
+          ],
         },
         {
           cmd: "trap",
@@ -328,11 +1127,122 @@ curl -fsSL https://example.com -o page.html
 wc -c page.html`,
           try: "غيّر الرابط لرابط غلط، وشوف رسالة الـ ERR، واتأكد إن الفولدر المؤقت اتمسح.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[bash -c 'trap "echo bye" EXIT; exit 3'; echo $?]].`, done: R`بيطبع [[bye]] وبعدين [[3]]: الـ trap اشتغل ومغيّرش exit code.` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** قفل بسيط بـ [[mkdir]]: السكربت يعمل [[/tmp/myjob.lock]] أو يطبع already running ويخرج 1، وبعدها [[trap 'rmdir /tmp/myjob.lock' EXIT]] و [[sleep 30]]. شغّله في ترمنالين.`, done: R`التاني بيطبع already running و [[1]]. ولما تقفل الأول بـ Ctrl+C، [[ls -d /tmp/myjob.lock]] بيقول No such file: الـ EXIT trap اشتغل حتى مع Ctrl+C.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[help trap]] لاقي إزاي تطبع الـ traps المتسجّلة، وإزاي تلغي واحد. جرّب: [[bash -c "trap 'echo bye' EXIT; trap -p"]].`, done: R`[[-p]] للطباعة و [[trap - EXIT]] للإلغاء. طبع [[trap -- 'echo bye' EXIT]] وبعده [[bye]] لما الشيل خلص. و [[trap -l]] بيطبع أسامي الإشارات زي [[kill -l]].` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** trap على ERR بيطبع [[$LINENO]] و [[$BASH_COMMAND]] في سكربت فيه [[set -euo pipefail]]، وفانكشن فيها [[false]] في النص.`, done: R`من غير [[-E]] الـ trap مبيطبعش حاجة خالص والسكربت بيخرج 1 ساكت. بعد [[set -Eeuo pipefail]] بيطبع [[ERR at line N: false]] برقم السطر اللي جوه الفانكشن.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[cnt.sh]]: لوب [[for i in $(seq 100); do sleep 0.5; done]] وفوقه [[trap 'echo "stopped at $i"; exit 130' INT]]. ابعتله Ctrl+C بعد ثانيتين بـ [[timeout --preserve-status -s INT 2 bash cnt.sh; echo $?]].`, done: R`طبع [[stopped at 4]] (أو رقم قريب) و [[$?]] طبع 130، يعني السكربت عرف وقف فين وخرج بالكود الصح. ومن غير [[--preserve-status]] [[timeout]] بيرجّع 124 بتاعه هو حتى لو السكربت خرج بـ 130.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[bash -c 'trap "echo bye" EXIT; exit 3'; echo $?]].`, done: R`بيطبع [[bye]] وبعدين [[3]]: الـ trap اشتغل ومغيّرش exit code.`, sol: R`~~~bash
+bash -c 'trap "echo bye" EXIT; exit 3'; echo $?
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ bash -c 'trap "echo bye" EXIT; exit 3'; echo $?
+bye
+3
+~~~
+
+**ليه كده:** [[exit 3]] بيبدأ الخروج، وقبل ما الشيل يقفل بيشغّل الـ EXIT trap، فطلع bye. وبعدها الشيل خرج بالكود اللي اتطلب (3)، والـ trap مغيّروش لأنه مكتبش exit بنفسه.
+
+**الغلطة الشائعة:** تكتب [[exit 0]] جوه الـ EXIT trap «عشان تخرج نضيف». ساعتها أي سكربت فاشل هيرجّع 0، والـ cron أو الـ CI مش هيعرف إنه فشل. سيب الـ trap ينضّف بس (حسب man bash، متجرّبش هنا).` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** قفل بسيط بـ [[mkdir]]: السكربت يعمل [[/tmp/myjob.lock]] أو يطبع already running ويخرج 1، وبعدها [[trap 'rmdir /tmp/myjob.lock' EXIT]] و [[sleep 30]]. شغّله في ترمنالين.`, done: R`التاني بيطبع already running و [[1]]. ولما تقفل الأول بـ Ctrl+C، [[ls -d /tmp/myjob.lock]] بيقول No such file: الـ EXIT trap اشتغل حتى مع Ctrl+C.`, sol: R`~~~bash lock.sh
+#!/usr/bin/env bash
+LOCK=/tmp/myjob.lock
+mkdir "$LOCK" 2>/dev/null || { echo "already running" >&2; exit 1; }
+trap 'rmdir "$LOCK"' EXIT
+echo "working (pid $$)"
+sleep 30
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، bash تفاعلي على pty؛ الأول في الخلفية بـ &، والتاني في نفس الترمنال، وبعدين fg و Ctrl+C اتبعتت كـ byte 3)
+$ bash lock.sh &
+[1] 99
+$ working (pid 99)
+bash lock.sh; echo "exit=$?"
+already running
+exit=1
+$ fg
+bash lock.sh
+^C
+
+$ 
+$ echo "exit=$?"; ls -d /tmp/myjob.lock
+exit=130
+ls: cannot access '/tmp/myjob.lock': No such file or directory
+~~~
+
+**ليه كده:**
+- **[[mkdir]] كقفل:** mkdir بيفحص وبيعمل في خطوة واحدة في الـ kernel، فلو اتنين حاولوا مع بعض واحد بس هينجح. التاني فشل، فطبع already running وخرج 1.
+- **[[trap 'rmdir "$LOCK"' EXIT]]:** بعد ما القفل اتاخد بس، عشان التشغيلة اللي فشلت متمسحش قفل غيرها.
+- **Ctrl+C:** الـ EXIT trap اشتغل وشال الفولدر، والكود 130 (128 + رقم SIGINT 2)، و [[ls -d]] بيقول مش موجود.
+
+**الغلطة الشائعة:** تعمل القفل بـ [[[ -e lock ] || touch lock]]. ده خطوتين: اتنين ممكن يفحصوا في نفس اللحظة ويلاقوه مش موجود ويكمّلوا الاتنين. ده من المنطق، متجرّبش هنا.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[help trap]] لاقي إزاي تطبع الـ traps المتسجّلة، وإزاي تلغي واحد. جرّب: [[bash -c "trap 'echo bye' EXIT; trap -p"]].`, done: R`[[-p]] للطباعة و [[trap - EXIT]] للإلغاء. طبع [[trap -- 'echo bye' EXIT]] وبعده [[bye]] لما الشيل خلص. و [[trap -l]] بيطبع أسامي الإشارات زي [[kill -l]].`, sol: R`~~~bash
+bash -c "trap 'echo bye' EXIT; trap -p"
+bash -c "trap 'echo bye' EXIT; trap - EXIT; trap -p; echo end"
+trap -l | head -2
+help trap | grep -E '^\s+-[lp]'
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ bash -c "trap 'echo bye' EXIT; trap -p"
+trap -- 'echo bye' EXIT
+bye
+$ bash -c "trap 'echo bye' EXIT; trap - EXIT; trap -p; echo end"
+end
+$ trap -l | head -2
+ 1) SIGHUP	 2) SIGINT	 3) SIGQUIT	 4) SIGILL	 5) SIGTRAP
+ 6) SIGABRT	 7) SIGBUS	 8) SIGFPE	 9) SIGKILL	10) SIGUSR1
+$ help trap | grep -E '^\s+-[lp]'
+      -l	print a list of signal names and their corresponding numbers
+      -p	display the trap commands associated with each SIGNAL_SPEC
+~~~
+
+**ليه كده:** [[trap -p]] بيطبع كل trap متسجّل بشكل تقدر تنسخه وتشغّله تاني. [[trap - EXIT]] (شرطة لوحدها) بيرجّع الإشارة لوضعها الأصلي، فـ trap -p مطبعش حاجة و bye مطلعتش. و [[trap -l]] نفس لستة [[kill -l]]. والسطرين الأخيرين من [[help trap]] نفسه.
+
+**الغلطة الشائعة:** تلغي الـ trap بـ [[trap '' EXIT]] (نص فاضي). ده مش إلغاء، ده معناه «تجاهل الإشارة»، ومع SIGINT مثلًا Ctrl+C مش هيوقف السكربت خالص (حسب help trap، متجرّبش هنا).` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** trap على ERR بيطبع [[$LINENO]] و [[$BASH_COMMAND]] في سكربت فيه [[set -euo pipefail]]، وفانكشن فيها [[false]] في النص.`, done: R`من غير [[-E]] الـ trap مبيطبعش حاجة خالص والسكربت بيخرج 1 ساكت. بعد [[set -Eeuo pipefail]] بيطبع [[ERR at line N: false]] برقم السطر اللي جوه الفانكشن.`, sol: R`~~~bash errtrap.sh
+#!/usr/bin/env bash
+set -Eeuo pipefail
+trap 'echo "ERR at line $LINENO: $BASH_COMMAND" >&2' ERR
+step() {
+  echo "step start"
+  false
+  echo "step end"
+}
+step
+echo "done"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ errtrap.v1.sh = نفس الملف بـ set -euo pipefail من غير -E)
+$ bash errtrap.v1.sh; echo "exit=$?"
+step start
+exit=1
+$ bash errtrap.sh; echo "exit=$?"
+step start
+ERR at line 6: false
+exit=1
+$ grep -n false errtrap.sh
+6:  false
+~~~
+
+**ليه كده:** الـ ERR trap مش بيتورّث جوه الفانكشنز من غير [[-E]] ([[errtrace]]). في النسخة الأولى false فشلت جوه step، و set -e قفل السكربت من جوه الفانكشن، وهناك مفيش trap، فخرج 1 ساكت بعد step start. مع [[-E]] الـ trap اشتغل جوه الفانكشن، و [[$LINENO]] رقم السطر الحقيقي (6، زي grep -n) و [[$BASH_COMMAND]] الأمر نفسه.
+
+**الغلطة الشائعة:** تنسى -E وتفتكر الـ trap شغال لأنه بيطبع لما أمر فاشل يبقى برا الفانكشنز. أغلب السكربتات الكبيرة شغلها كله جوه فانكشنز، فالـ trap بيبقى ساكت في أكتر مكان محتاجه.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[cnt.sh]]: لوب [[for i in $(seq 100); do sleep 0.5; done]] وفوقه [[trap 'echo "stopped at $i"; exit 130' INT]]. ابعتله Ctrl+C بعد ثانيتين بـ [[timeout --preserve-status -s INT 2 bash cnt.sh; echo $?]].`, done: R`طبع [[stopped at 4]] (أو رقم قريب) و [[$?]] طبع 130، يعني السكربت عرف وقف فين وخرج بالكود الصح. ومن غير [[--preserve-status]] [[timeout]] بيرجّع 124 بتاعه هو حتى لو السكربت خرج بـ 130.`, sol: R`~~~bash cnt.sh
+#!/usr/bin/env bash
+trap 'echo "stopped at $i"; exit 130' INT
+for i in $(seq 100); do sleep 0.5; done
+echo "finished"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ timeout --preserve-status -s INT 2 bash cnt.sh; echo $?
+stopped at 4
+130
+$ timeout -s INT 2 bash cnt.sh; echo $?
+stopped at 4
+124
+~~~
+
+**ليه كده:** [[timeout -s INT 2]] بيبعت SIGINT (زي Ctrl+C) بعد ثانيتين. الـ trap طبع [[$i]] اللي وصله (4 = حوالي 4 لفات × نص ثانية) وخرج 130. [[--preserve-status]] بيخلّي timeout يرجّع كود الأمر نفسه (130).
+
+**الغلطة اللي ظهرت:** من غير [[--preserve-status]] الكود بقى 124، ده كود timeout نفسه معناه «الوقت خلص»، حتى لو السكربت خرج بكود تاني. لو بتفحص كود السكربت في تست، لازم الـ flag ده.` },
           ],
           flag: "script",
           deep: {
@@ -481,7 +1391,17 @@ exit=130
           ],
           sol: R`مع رابط غلط زي [[https://nope.invalid]]: [[curl: (6) Could not resolve host: nope.invalid]] وبعدها [[Failed at line 9]] (رقم سطر الـ curl في الملف)، والسكربت بيقف بـ exit code 6. وعشان تتأكد إن الفولدر اتمسح، زوّد مؤقتًا [[echo "TMP is $TMP"]] بعد mktemp، وبعد ما السكربت يقع اعمل [[ls]] على المسار اللي طبعه: No such file or directory. الـ EXIT trap بيشتغل في كل الحالات، نجاح أو فشل.
 
-لو استخدمت رابط موجود بس صفحته 404، من غير [[-f]] curl بيعتبرها نجاح ويحفظ صفحة الـ error، ومش هتشوف رسالة ERR. ولو مظهرتش رسالة curl نفسها، يبقى شلت [[-S]]، و [[-s]] لوحده بيسكّت الأخطاء كمان.`
+لو استخدمت رابط موجود بس صفحته 404، من غير [[-f]] curl بيعتبرها نجاح ويحفظ صفحة الـ error، ومش هتشوف رسالة ERR. ولو مظهرتش رسالة curl نفسها، يبقى شلت [[-S]]، و [[-s]] لوحده بيسكّت الأخطاء كمان.`,
+          ref: [
+            { t: R`bash(1): trap و ERR و EXIT و errtrace (-E)`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`signal(7): أسامي الإشارات وأرقامها`, url: "https://man7.org/linux/man-pages/man7/signal.7.html" },
+            { t: R`timeout(1): -s و --preserve-status`, url: "https://man7.org/linux/man-pages/man1/timeout.1.html" },
+          ],
+          pre: [
+            "bash/set -euo pipefail",
+            "bash/exit 0 و 1 و 2",
+            "bash/function",
+          ],
         },
         {
           cmd: "mktemp",
@@ -506,9 +1426,86 @@ chmod 644 "$NEW"
 mv "$NEW" config.txt`,
           try: R`اعمل [[printf '# comment\nb\na\nb\nc\n' > config.txt]] وشغّل السكربت جنبه، وبعدين [[cat config.txt]] و [[ls -l]]، واتأكد إن الفولدر اللي اتطبع اتمسح. وبعدين شيل سطر chmod وكرر وبص على الصلاحيات.`,
           practice: [
-            { lvl: 'سريع', t: R`[[f=$(mktemp); d=$(mktemp -d); ls -ld "$f" "$d"]].`, done: R`الملف [[-rw-------]] والفولدر [[drwx------]]: محدش غيرك يقدر يقراهم، وده الفرق عن ملف بتعمله بإيدك في [[/tmp]]. على الماك المسار هيبقى جوه [[$TMPDIR]] زي ما الملاحظة بتقول.` },
-            { lvl: 'تطبيق', t: R`غيّر [[PORT=3000]] لـ [[PORT=8080]] في ملف [[config]] صلاحياته 644، عن طريق ملف [[mktemp config.XXXXXX]] و sed و [[mv]].`, done: R`بعد mv، [[stat -c %a config]] بيطبع [[600]] مش 644: mv بياخد صلاحيات الملف المؤقت. بعد ما تزوّد [[chmod --reference=config "$T"]] قبل mv بيفضل [[644]].` },
-            { lvl: 'تحدي', t: R`[[update-list.sh URL FILE]]: نزّل نسخة جديدة بـ [[curl -fsS URL -o "$T"]] في ملف مؤقت جنب FILE، واستبدل القديم بس لو التحميل نجح والملف مش فاضي ([[test -s]])، و trap يمسح المؤقت. جرّب بسيرفر [[python3 -m http.server 8000]].`, done: R`برابط مش موجود curl بيقول [[The requested URL returned error: 404]] ويخرج [[22]]، و [[md5sum FILE]] قبل وبعد زي ما هو، ومفيش ملفات مؤقتة فاضلة جنبه. وبرابط صح المحتوى اتغير.` },
+            { lvl: 'سريع', t: R`[[f=$(mktemp); d=$(mktemp -d); ls -ld "$f" "$d"]].`, done: R`الملف [[-rw-------]] والفولدر [[drwx------]]: محدش غيرك يقدر يقراهم، وده الفرق عن ملف بتعمله بإيدك في [[/tmp]]. على الماك المسار هيبقى جوه [[$TMPDIR]] زي ما الملاحظة بتقول.`, sol: R`~~~bash
+f=$(mktemp); d=$(mktemp -d); ls -ld "$f" "$d"; rm -r "$f" "$d"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ f=$(mktemp); d=$(mktemp -d); ls -ld "$f" "$d"; rm -r "$f" "$d"
+drwx------ 2 ali ali 4096 Dec 23 23:10 /tmp/tmp.5Svst59Z5t
+-rw------- 1 ali ali    0 Dec 23 23:10 /tmp/tmp.P2O16SjoMa
+~~~
+
+**ليه كده:** mktemp بيعمل الملف بصلاحيات 600 والفولدر 700، باسم عشوائي ([[tmp.XXXXXXXXXX]]) مستحيل حد يخمّنه قبلك. الاسم العشوائي والصلاحيات مع بعض بيمنعوا يوزر تاني إنه يقرا ملفاتك المؤقتة أو يحط لينك مكانها في [[/tmp]].
+
+**الغلطة الشائعة:** تستخدم اسم ثابت زي [[/tmp/myscript.tmp]]. تشغيلتين مع بعض بيكتبوا فوق بعض، ويوزر تاني يقدر يعمل الاسم ده قبلك كـ symlink لملف بتاعك. ده من man mktemp (قسم الأمان)، متجرّبش هنا.` },
+            { lvl: 'تطبيق', t: R`غيّر [[PORT=3000]] لـ [[PORT=8080]] في ملف [[config]] صلاحياته 644، عن طريق ملف [[mktemp config.XXXXXX]] و sed و [[mv]].`, done: R`بعد mv، [[stat -c %a config]] بيطبع [[600]] مش 644: mv بياخد صلاحيات الملف المؤقت. بعد ما تزوّد [[chmod --reference=config "$T"]] قبل mv بيفضل [[644]].`, sol: R`~~~bash
+T=$(mktemp config.XXXXXX); sed "s/^PORT=.*/PORT=8080/" config > "$T"; mv "$T" config
+# the fix: copy the mode before mv
+T=$(mktemp config.XXXXXX); sed "s/^PORT=.*/PORT=9090/" config > "$T"; chmod --reference=config "$T"; mv "$T" config
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ printf "NAME=shop\nPORT=3000\n" > config; chmod 644 config; stat -c %a config
+644
+$ T=$(mktemp config.XXXXXX); sed "s/^PORT=.*/PORT=8080/" config > "$T"; mv "$T" config; stat -c %a config; cat config
+600
+NAME=shop
+PORT=8080
+$ chmod 644 config; T=$(mktemp config.XXXXXX); sed "s/^PORT=.*/PORT=9090/" config > "$T"; chmod --reference=config "$T"; mv "$T" config; stat -c %a config; cat config
+644
+NAME=shop
+PORT=9090
+~~~
+
+**ليه كده:** [[mv]] مبيكتبش جوه الملف القديم، ده بيحط الملف الجديد مكانه، بصلاحياته هو. وملف mktemp صلاحياته 600، فـ config بقى 600 وأي برنامج تاني بيقراه (nginx مثلًا) هيقول Permission denied. [[chmod --reference=config "$T"]] بينسخ صلاحيات الأصلي على المؤقت قبل mv، فرجع 644.
+
+**الغلطة اللي ظهرت:** بالظبط أول تشغيلة: الملف اتعدّل صح والصلاحيات اتغيرت من غير ما حد ياخد باله.` },
+            { lvl: 'تحدي', t: R`[[update-list.sh URL FILE]]: نزّل نسخة جديدة بـ [[curl -fsS URL -o "$T"]] في ملف مؤقت جنب FILE، واستبدل القديم بس لو التحميل نجح والملف مش فاضي ([[test -s]])، و trap يمسح المؤقت. جرّب بسيرفر [[python3 -m http.server 8000]].`, done: R`برابط مش موجود curl بيقول [[The requested URL returned error: 404]] ويخرج [[22]]، و [[md5sum FILE]] قبل وبعد زي ما هو، ومفيش ملفات مؤقتة فاضلة جنبه. وبرابط صح المحتوى اتغير.`, sol: R`~~~bash update-list.sh
+#!/usr/bin/env bash
+# update-list.sh URL FILE: replace FILE with the download, only if it worked and isn't empty
+set -euo pipefail
+URL=$__{1:?Usage: update-list.sh URL FILE}
+FILE=$__{2:?Usage: update-list.sh URL FILE}
+T=$(mktemp "$FILE.XXXXXX")          # next to FILE: same disk, so mv is instant
+trap 'rm -f "$T"' EXIT
+curl -fsS "$URL" -o "$T"
+test -s "$T" || { echo "empty download, keeping $FILE" >&2; exit 1; }
+chmod --reference="$FILE" "$T" 2>/dev/null || chmod 644 "$T"
+mv "$T" "$FILE"
+echo "updated $FILE ($(wc -l < "$FILE") lines)"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ python3 -m http.server 8000 بيخدم فولدر فيه list.txt بسطرين و empty.txt فاضي)
+$ printf "old\n" > list.txt; md5sum list.txt
+814fa5ca98406a903e22b43d9b610105  list.txt
+$ bash update-list.sh http://localhost:8000/nosuch.txt list.txt; echo "exit=$?"; md5sum list.txt; ls -A
+curl: (22) The requested URL returned error: 404
+exit=22
+814fa5ca98406a903e22b43d9b610105  list.txt
+list.txt
+update-list.sh
+$ bash update-list.sh http://localhost:8000/list.txt list.txt; echo "exit=$?"; cat list.txt; ls -A
+updated list.txt (2 lines)
+exit=0
+one
+two
+list.txt
+update-list.sh
+$ : > ../srv/empty.txt; bash update-list.sh http://localhost:8000/empty.txt list.txt; echo "exit=$?"; ls -A
+empty download, keeping list.txt
+exit=1
+list.txt
+update-list.sh
+~~~
+
+**ليه كده:**
+- **[[mktemp "$FILE.XXXXXX"]]:** المؤقت جنب الملف في نفس الفولدر، فـ mv بيبقى rename واحد على نفس الديسك: الملف عمره ما بيبقى نص مكتوب.
+- **[[curl -fsS]]:** [[-f]] بيخلّي 404 فشل (كود 22) بدل ما يحفظ صفحة الغلط، و [[-sS]] ساكت إلا في الغلط. و set -e وقف السكربت عندها.
+- **[[test -s]]:** الملف مش فاضي. التحميل الفاضي نجح عند curl، بس استبداله كان هيمسح اللستة.
+- **[[trap 'rm -f "$T"' EXIT]]:** في كل الحالات (404 والفاضي والنجاح) مفيش ملف [[list.txt.XXXXXX]] فاضل، زي ما [[ls -A]] بيبين. و md5sum بعد الـ 404 هو هو.
+
+**الغلطة الشائعة:** [[curl URL -o list.txt]] على الملف نفسه على طول: لو التحميل وقع في النص أو رجع 404، الملف القديم راح. وكمان من غير [[-f]] curl بيحفظ صفحة الـ 404 وبيرجّع 0 (اتشاف في وحدة مفاهيم الشبكات).` },
           ],
           flag: "script",
           mac: ["both", R`[[mktemp]] و [[mktemp -d]] شغالين على الماك، بس بيعملوا الملفات في فولدر مؤقت تاني غير [[/tmp]] (اللي في [[$TMPDIR]]). والقالب اللي فيه X شغال زي ما هو.`],
@@ -667,7 +1664,17 @@ grep رجع 2 (يعني error مش «ملقتش»)، و [[set -e]] وقّف، و
           ],
           sol: R`بيطبع [[working in /tmp/tmp.IEKDGUE5QX]] (اسم عشوائي)، و [[cat config.txt]] بيطبع [[a]] و [[b]] و [[c]] (التعليق اتشال والتكرار راح)، و [[ls -l]] بيبين [[-rw-r--r--]]. و [[ls]] على المسار اللي اتطبع: [[No such file or directory]]، يعني الـ trap مسحه.
 
-ومن غير سطر chmod، config.txt هيطلع [[-rw-------]] حتى لو كان 644 قبل كده، لأن mv بيحط الملف المؤقت نفسه مكان القديم بصلاحياته. ولو مفيش config.txt أصلًا، grep هيفشل و [[set -e]] يوقف السكربت، والـ trap برضه هينضّف.`
+ومن غير سطر chmod، config.txt هيطلع [[-rw-------]] حتى لو كان 644 قبل كده، لأن mv بيحط الملف المؤقت نفسه مكان القديم بصلاحياته. ولو مفيش config.txt أصلًا، grep هيفشل و [[set -e]] يوقف السكربت، والـ trap برضه هينضّف.`,
+          ref: [
+            { t: R`mktemp(1)`, url: "https://man7.org/linux/man-pages/man1/mktemp.1.html" },
+            { t: R`chmod(1): --reference`, url: "https://man7.org/linux/man-pages/man1/chmod.1.html" },
+            { t: R`curl(1): -f و -sS`, url: "https://man7.org/linux/man-pages/man1/curl.1.html" },
+          ],
+          pre: [
+            "bash/trap",
+            "bash/chmod",
+            "bash/curl",
+          ],
         },
         {
           cmd: "heredoc و tee",
@@ -690,9 +1697,75 @@ sudo tee /etc/logrotate.d/myapp > /dev/null <<'EOF'
 EOF`,
           try: "اعمل .env بالطريقة دي وافتحه.",
           practice: [
-            { lvl: 'سريع', t: R`[[cat <<EOF]] فيه سطر [[home=$HOME]]، ونفس الكلام بـ [[<<'EOF']].`, done: R`الأول بيطبع المسار الحقيقي زي [[home=/home/ali]]، والتاني بيطبع [[home=$HOME]] زي ما هو.` },
-            { lvl: 'تطبيق', t: R`سكربت بيولّد سكربت: [[APP=/opt/myapp]]، وheredoc من غير علامات تنصيص بيكتب [[run.sh]] فيه [[cd $APP]] و [[echo "arg: \$1"]].`, done: R`[[cat run.sh]] فيه [[cd /opt/myapp]] (اتبدّل) و [[echo "arg: $1"]] (فضل زي ما هو بسبب [[\$]])، و [[bash -n run.sh]] مبيطبعش أخطاء.` },
-            { lvl: 'تحدي', t: R`كيوزر عادي ليه sudo (في VM أو container مش على جهازك)، اكتب ملف في [[/etc]] مرة بـ [[sudo cat > /etc/myapp.conf <<EOF]] ومرة بـ [[sudo tee /etc/myapp.conf > /dev/null <<EOF]].`, done: R`الأولى بتقول [[/etc/myapp.conf: Permission denied]] و exit 1، لأن الـ [[>]] بيعمله الـ shell بتاعك مش sudo. التانية بتنجح و [[ls -l /etc/myapp.conf]] بيبين root صاحبه. امسحه بعدها بـ [[sudo rm]].` },
+            { lvl: 'سريع', t: R`[[cat <<EOF]] فيه سطر [[home=$HOME]]، ونفس الكلام بـ [[<<'EOF']].`, done: R`الأول بيطبع المسار الحقيقي زي [[home=/home/ali]]، والتاني بيطبع [[home=$HOME]] زي ما هو.`, sol: R`~~~bash heredoc0.sh
+cat <<EOF
+home=$HOME
+EOF
+cat <<'EOF'
+home=$HOME
+EOF
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ bash heredoc0.sh
+home=/home/ali
+home=$HOME
+~~~
+
+**ليه كده:** heredoc من غير تنصيص بيتعامل زي نص بين علامات تنصيص مزدوجة: [[$HOME]] و [[$( )]] بيتفكوا. أي تنصيص على الكلمة نفسها ([[<<'EOF']]) بيقفل التفكيك خالص، فالنص بيطلع زي ما هو.
+
+**الغلطة الشائعة:** تعمل مسافات قبل [[EOF]] اللي بيقفل عشان شكل الكود. bash بيدوّر على سطر فيه [[EOF]] لوحدها بالظبط، فمش هيلاقيه وهيكمّل لآخر الملف. [[<<-]] بيشيل tabs بس مش مسافات (حسب man bash، متجرّبش هنا).` },
+            { lvl: 'تطبيق', t: R`سكربت بيولّد سكربت: [[APP=/opt/myapp]]، وheredoc من غير علامات تنصيص بيكتب [[run.sh]] فيه [[cd $APP]] و [[echo "arg: \$1"]].`, done: R`[[cat run.sh]] فيه [[cd /opt/myapp]] (اتبدّل) و [[echo "arg: $1"]] (فضل زي ما هو بسبب [[\$]])، و [[bash -n run.sh]] مبيطبعش أخطاء.`, sol: R`~~~bash gen.sh
+#!/usr/bin/env bash
+APP=/opt/myapp
+cat > run.sh <<EOF
+#!/usr/bin/env bash
+cd $APP
+echo "arg: \$1"
+EOF
+echo "wrote run.sh"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ bash gen.sh; cat run.sh; bash -n run.sh && echo "syntax ok"
+wrote run.sh
+#!/usr/bin/env bash
+cd /opt/myapp
+echo "arg: $1"
+syntax ok
+~~~
+
+**ليه كده:** الـ heredoc من غير تنصيص، فـ [[$APP]] اتبدّل بقيمته وقت توليد الملف ([[cd /opt/myapp]]). و [[\$1]] الشرطة المايلة بتمنع التفكيك، فاتكتب [[$1]] زي ما هو عشان يتفك لما run.sh نفسه يشتغل. و [[bash -n]] بيقرا الملف من غير ما ينفّذه ويقول لو فيه غلط syntax.
+
+**الغلطة الشائعة:** تنسى الـ [[\]] قبل [[$1]]. ساعتها [[$1]] بيتفك وقت التوليد لأول argument بتاع gen.sh (فاضي غالبًا)، والسطر يتكتب [[echo "arg: "]]. ده نفس قاعدة الـ heredoc اللي في التمرين اللي فات، متجرّبش هنا بالـ $1.` },
+            { lvl: 'تحدي', t: R`كيوزر عادي ليه sudo (في VM أو container مش على جهازك)، اكتب ملف في [[/etc]] مرة بـ [[sudo cat > /etc/myapp.conf <<EOF]] ومرة بـ [[sudo tee /etc/myapp.conf > /dev/null <<EOF]].`, done: R`الأولى بتقول [[/etc/myapp.conf: Permission denied]] و exit 1، لأن الـ [[>]] بيعمله الـ shell بتاعك مش sudo. التانية بتنجح و [[ls -l /etc/myapp.conf]] بيبين root صاحبه. امسحه بعدها بـ [[sudo rm]].`, sol: R`~~~bash
+sudo cat > /etc/myapp.conf <<EOF
+port=80
+EOF
+sudo tee /etc/myapp.conf > /dev/null <<EOF
+port=80
+EOF
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali ليه sudo، bash تفاعلي على pty؛ الـ > في أول السطور هو prompt الـ heredoc)
+$ sudo cat > /etc/myapp.conf <<EOF
+> port=80
+> EOF
+bash: /etc/myapp.conf: Permission denied
+$ echo "exit=$?"
+exit=1
+$ sudo tee /etc/myapp.conf > /dev/null <<EOF
+> port=80
+> EOF
+$ echo "exit=$?"; ls -l /etc/myapp.conf
+exit=0
+-rw-r--r-- 1 root root 8 Dec 23 23:10 /etc/myapp.conf
+$ sudo rm /etc/myapp.conf
+~~~
+
+**ليه كده:** في الأولى، الـ [[>]] بيعمله الشيل بتاعك (يوزر ali) قبل ما sudo يشتغل أصلًا، و ali مش من حقه يكتب في [[/etc]]، فـ Permission denied والكود 1، و cat ما اشتغلش. في التانية tee هو اللي بيفتح الملف، و tee شغال كـ root بسبب sudo، فنجح والملف ملك root. و [[> /dev/null]] عشان tee بيطبع اللي بيكتبه كمان على الشاشة.
+
+**الغلطة الشائعة:** [[sudo echo "x" >> /etc/file]]: نفس المشكلة بالظبط، الـ [[>>]] بتاع شيلك. الصح [[echo "x" | sudo tee -a /etc/file]].` },
             { lvl: 'تطبيق', t: R`**اقرا وتوقّع ثم صلّح:** قبل ما تشغّل الملف ده، قول هيحصل إيه، وبعدين شغّل [[bash -n]] عليه وبعدين شغّله. وبعدين اكتبه بالطريقة الصح بحيث يطبع السطرين زي ما هم بالظبط ([[$USER]] حرفي).
 
 ~~~bash greet.sh
@@ -945,7 +2018,17 @@ it's a note, and $HOME stays as text
           ],
           sol: R`[[cat .env]] بيطبع [[PORT=3000]] و [[NODE_ENV=production]] و [[CREATED=2026-09-30]] (تاريخ النهارده)، لأن [[<<EOF]] من غير تنصيص بيخلي الشيل ينفّذ [[$(date +%F)]] قبل ما يكتب.
 
-لو كتبت [[<<'EOF']] بعلامات تنصيص هتلاقي [[CREATED=$(date +%F)]] حرفيًا في الملف. وأشهر رسالة: [[warning: here-document at line 1 delimited by end-of-file]]، ودي معناها إن سطر [[EOF]] الأخير فيه مسافة قبله أو بعده، أو مش موجود؛ لازم يبقى لوحده في أول السطر.`
+لو كتبت [[<<'EOF']] بعلامات تنصيص هتلاقي [[CREATED=$(date +%F)]] حرفيًا في الملف. وأشهر رسالة: [[warning: here-document at line 1 delimited by end-of-file]]، ودي معناها إن سطر [[EOF]] الأخير فيه مسافة قبله أو بعده، أو مش موجود؛ لازم يبقى لوحده في أول السطر.`,
+          ref: [
+            { t: R`bash(1): Here Documents (التنصيص و <<-)`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`tee(1): -a`, url: "https://man7.org/linux/man-pages/man1/tee.1.html" },
+            { t: R`sudo(8)`, url: "https://man7.org/linux/man-pages/man8/sudo.8.html" },
+          ],
+          pre: [
+            "bash/2>&1",
+            "bash/sudo",
+            "bash/$( )",
+          ],
         },
         {
           cmd: "grep -q || echo >>",
@@ -953,16 +2036,92 @@ it's a note, and $HOME stays as text
           desc: R`سكربت التجهيز لازم يبقى idempotent: تشغّله مرة أو عشرة والنتيجة واحدة. [[grep -qxF 'السطر' file || echo ...]] بيضيف السطر لو مش موجود بس، و [[mkdir -p]] و [[test -f .env || cp ...]] نفس الفكرة. و [[2>/dev/null || true]] لأمر عادي إنه يفشل (زي مسح container مش موجود) عشان [[set -e]] ميوقفش السكربت.`,
           example: R`LINE='/swapfile none swap sw 0 0'
 grep -qxF "$LINE" /etc/fstab || echo "$LINE" | sudo tee -a /etc/fstab
-mkdir -p ~/backups /opt/myapp/logs
+mkdir -p ~/backups ~/myapp/logs
 test -f .env || cp .env.example .env
 docker stop myapp 2>/dev/null || true
 docker rm myapp 2>/dev/null || true
 command -v jq >/dev/null || sudo apt install -y jq`,
           try: "اعمل ملف فيه سطرين، واكتب سطر [[grep -qxF ... || echo ... >>]] يضيف سطر تالت، وشغّله ٣ مرات، واتأكد بـ [[cat]] إنه اتضاف مرة واحدة.",
           practice: [
-            { lvl: 'سريع', t: R`[[grep -qxF "alias gs='git status'" ~/lab/rc || echo "alias gs='git status'" >> ~/lab/rc]] تلات مرات (بعد [[touch ~/lab/rc]]).`, done: R`[[grep -c "alias gs=" ~/lab/rc]] بيطبع [[1]]. ولما يعجبك حطه بنفس الطريقة في [[~/.bashrc]].` },
-            { lvl: 'تطبيق', t: R`«حط القيمة دي» في .env: لو فيه سطر [[PORT=]] بدّل قيمته بـ [[sed -i]]، ولو مفيش زوّده. في سطر واحد: [[grep -q '^PORT=' .env && sed -i 's/^PORT=.*/PORT=8080/' .env || echo 'PORT=8080' >> .env]].`, done: R`شغّله ٣ مرات على ملف فيه [[PORT=3000]] و ٣ مرات على ملف مفيهوش PORT: في الاتنين [[grep -c '^PORT=' .env]] بيطبع [[1]] والقيمة 8080. وعلى الماك [[sed -i]] محتاج [[sed -i '']].` },
-            { lvl: 'تحدي', t: R`[[ensure.sh]] بيتأكد من ٣ حاجات ويطبع لكل واحدة changed أو ok: فولدر [[logs]] موجود، و [[.env]] اتنسخ من [[.env.example]] لو مش موجود، وسطر [[LOG_DIR=./logs]] موجود في .env.`, done: R`أول تشغيلة فيها changed، والتانية كلها ok و exit 0، و [[md5sum .env]] قبل التانية وبعدها زي ما هو.` },
+            { lvl: 'سريع', t: R`[[grep -qxF "alias gs='git status'" ~/lab/rc || echo "alias gs='git status'" >> ~/lab/rc]] تلات مرات (بعد [[touch ~/lab/rc]]).`, done: R`[[grep -c "alias gs=" ~/lab/rc]] بيطبع [[1]]. ولما يعجبك حطه بنفس الطريقة في [[~/.bashrc]].`, sol: R`~~~bash
+for i in 1 2 3; do grep -qxF "alias gs='git status'" ~/lab/rc || echo "alias gs='git status'" >> ~/lab/rc; done
+grep -c 'alias gs=' ~/lab/rc
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، ~/lab/rc فاضي في الأول)
+$ for i in 1 2 3; do grep -qxF "alias gs='git status'" ~/lab/rc || echo "alias gs='git status'" >> ~/lab/rc; done; grep -c 'alias gs=' ~/lab/rc; cat ~/lab/rc
+1
+alias gs='git status'
+~~~
+
+**ليه كده:** أول لفة grep ملقاش السطر (كود 1)، فـ [[||]] شغّل echo. اللفتين التانيين لقاه (كود 0)، فـ echo متنفّذش. [[-q]] ساكت، و [[-x]] السطر كله بالظبط، و [[-F]] الكلام حرفي مش regex (عشان أي [[.]] أو [[*]] في السطر).
+
+**الغلطة الشائعة:** تنسى [[-x]]. [[grep -qF "alias g='git'"]] مثلًا بيدوّر على جزء من سطر، فممكن يلاقيه جوه سطر تاني أطول ويقرر إنه موجود وهو مش موجود. ده من تعريف -x في man grep، متجرّبش هنا.` },
+            { lvl: 'تطبيق', t: R`«حط القيمة دي» في .env: لو فيه سطر [[PORT=]] بدّل قيمته بـ [[sed -i]]، ولو مفيش زوّده. في سطر واحد: [[grep -q '^PORT=' .env && sed -i 's/^PORT=.*/PORT=8080/' .env || echo 'PORT=8080' >> .env]].`, done: R`شغّله ٣ مرات على ملف فيه [[PORT=3000]] و ٣ مرات على ملف مفيهوش PORT: في الاتنين [[grep -c '^PORT=' .env]] بيطبع [[1]] والقيمة 8080. وعلى الماك [[sed -i]] محتاج [[sed -i '']].`, sol: R`~~~bash
+grep -q '^PORT=' .env && sed -i 's/^PORT=.*/PORT=8080/' .env || echo 'PORT=8080' >> .env
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ a.env فيه PORT=3000 و b.env مفيهوش PORT، كل واحد ٣ مرات)
+$ for f in a.env b.env; do for i in 1 2 3; do grep -q '^PORT=' $f && sed -i 's/^PORT=.*/PORT=8080/' $f || echo 'PORT=8080' >> $f; done; echo "== $f: $(grep -c '^PORT=' $f) line(s)"; cat $f; done
+== a.env: 1 line(s)
+NAME=shop
+PORT=8080
+== b.env: 1 line(s)
+NAME=shop
+PORT=8080
+~~~
+
+**ليه كده:** [[A && B || C]]: لو PORT موجود grep بينجح، فـ sed بيبدّل القيمة. لو مش موجود grep بيفشل، فـ sed بيتعدّى و echo بيزوّد السطر. في التشغيلة التانية والتالتة السطر موجود، فبيتبدّل بنفس القيمة، والعدد فضل 1 في الملفين.
+
+**الغلطة الشائعة:** [[A && B || C]] مش if/else. لو B نفسه فشل، C هيتنفّذ كمان. هنا sed فشل لأنه مش قادر يعمل ملفه المؤقت في فولدر read-only، فـ echo زوّد سطر تاني والملف بقى فيه PORT مرتين:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر، ro فولدر صلاحياته 555 فيه c.env بـ PORT=3000)
+$ grep -q '^PORT=' ro/c.env && sed -i 's/^PORT=.*/PORT=8080/' ro/c.env || echo 'PORT=8080' >> ro/c.env; cat ro/c.env
+sed: couldn't open temporary file ro/sedg6mWKi: Permission denied
+PORT=3000
+PORT=8080
+~~~
+
+في سكربت اكتبها [[if grep -q ...; then sed ...; else echo ...; fi]].` },
+            { lvl: 'تحدي', t: R`[[ensure.sh]] بيتأكد من ٣ حاجات ويطبع لكل واحدة changed أو ok: فولدر [[logs]] موجود، و [[.env]] اتنسخ من [[.env.example]] لو مش موجود، وسطر [[LOG_DIR=./logs]] موجود في .env.`, done: R`أول تشغيلة فيها changed، والتانية كلها ok و exit 0، و [[md5sum .env]] قبل التانية وبعدها زي ما هو.`, sol: R`~~~bash ensure.sh
+#!/usr/bin/env bash
+# ensure.sh: make sure logs/, .env and LOG_DIR are there. Prints changed or ok for each.
+set -euo pipefail
+cd "$(dirname "$0")"
+report() { printf '%-8s %s\n' "$1" "$2"; }
+
+if [[ -d logs ]]; then report ok "logs/"; else mkdir logs; report changed "logs/"; fi
+
+if [[ -f .env ]]; then report ok ".env"; else cp .env.example .env; report changed ".env (from .env.example)"; fi
+
+if grep -qxF 'LOG_DIR=./logs' .env; then
+  report ok "LOG_DIR in .env"
+else
+  echo 'LOG_DIR=./logs' >> .env
+  report changed "LOG_DIR in .env"
+fi
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ فولدر فيه .env.example فيه PORT=3000 بس)
+$ bash ensure.sh; echo "exit=$?"
+changed  logs/
+changed  .env (from .env.example)
+changed  LOG_DIR in .env
+exit=0
+$ md5sum .env; bash ensure.sh; echo "exit=$?"; md5sum .env; cat .env
+9c7e2dbfbe40aa52b71e58e3203fa8cd  .env
+ok       logs/
+ok       .env
+ok       LOG_DIR in .env
+exit=0
+9c7e2dbfbe40aa52b71e58e3203fa8cd  .env
+PORT=3000
+LOG_DIR=./logs
+~~~
+
+**ليه كده:** كل خطوة بتسأل «الحاجة دي موجودة؟» الأول، ولو أيوه بتقول ok ومبتلمسش حاجة، ولو لأ بتعملها وتقول changed. فأول تشغيلة ٣ changed، والتانية ٣ ok والـ md5sum هو هو، يعني الملف ما اتكتبش. و [[cd "$(dirname "$0")"]] عشان يشتغل على الملفات اللي جنبه مهما شغّلته منين.
+
+**الغلطة الشائعة:** [[.env.example]] من غير سطر جديد في آخره. ساعتها [[echo ... >> .env]] بيلزق [[LOG_DIR=./logs]] في آخر السطر الأخير ([[PORT=3000LOG_DIR=./logs]]). ده من طريقة [[>>]] (بيكمّل من آخر بايت)، متجرّبش هنا. لو مش ضامن الملف، [[tail -c1 .env | read -r _ || echo >> .env]] بيزوّد سطر جديد لو ناقص.` },
           ],
           mac: ["diff", "[[/etc/fstab]] والـ swap و apt لسيرفر لينكس. الفكرة نفسها ([[grep -q ... ||]]) شغالة على الماك عادي."],
           deep: {
@@ -1043,7 +2202,7 @@ run 2 exit=0
 
 ---
 
-## ٣. [[mkdir -p ~/backups /opt/myapp/logs]]
+## ٣. [[mkdir -p ~/backups ~/myapp/logs]]
 
 [[-p]] (parents) بيعمل الفولدرات اللي في النص كمان، ومبيشتكيش لو موجود:
 
@@ -1128,7 +2287,7 @@ three
           lines: [
             "السطر اللي عايزه يتضاف في [[/etc/fstab]]، في متغير عشان نستخدم نفس النص بالظبط في الفحص وفي الإضافة. لو كتبته مرتين وغيّرت حرف في واحدة، الفحص مش هيلاقيه وهيضيفه تاني.",
             "[[grep -q]] بيدوّر من غير ما يطبع ويرجّع نجاح أو فشل بس، و [[-x]] لازم السطر كله يطابق، و [[-F]] النص حرفي مش regex. لو السطر مش موجود، [[||]] تنفذ اللي بعدها: [[echo]] بيبعت السطر لـ [[sudo tee -a]] اللي بيضيفه في آخر الملف كـ root. ولو موجود محصلش حاجة، فتشغيل السكربت عشر مرات بيسيب سطر واحد بس.",
-            "[[-p]] بيعمل الفولدرات وأي فولدر أب ناقص (زي [[/opt/myapp]])، ومبيشتكيش لو موجودة فعلًا. من غيرها التشغيل التاني كان هيفشل بـ [[File exists]].",
+            "[[-p]] بيعمل الفولدرات وأي فولدر أب ناقص (زي [[~/myapp]])، ومبيشتكيش لو موجودة فعلًا. من غيرها التشغيل التاني كان هيفشل بـ [[File exists]].",
             "[[test -f]] بيسأل «.env موجود كملف؟». لو لأ اعمله من [[.env.example]]، ولو موجود متلمسوش، عشان القيم اللي انت عدّلتها فيه متتمسحش.",
             "وقّف الـ container القديم. لو مش موجود، [[2>/dev/null]] بيخفي رسالة [[No such container]]، و [[|| true]] بيخلي السطر ينجح فـ [[set -e]] ميوقفش السكربت.",
             "امسح الـ container بعد ما وقف، عشان تقدر تعمل واحد جديد بنفس الاسم. ونفس الحماية: الرسالة تتخفي و [[|| true]] يخلي السطر ينجح لو مفيش container أصلًا.",
@@ -1141,7 +2300,16 @@ three
 for _ in 1 2 3; do
   grep -qxF "three" list.txt || echo "three" >> list.txt
 done
-cat list.txt`
+cat list.txt`,
+          ref: [
+            { t: R`grep(1): -q و -x و -F و -c`, url: "https://man7.org/linux/man-pages/man1/grep.1.html" },
+            { t: R`bash(1): Lists (&& و ||)`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+          ],
+          pre: [
+            "bash/grep",
+            "bash/sed",
+            "bash/$?",
+          ],
         },
         {
           cmd: "setup-env.sh",
@@ -1171,9 +2339,134 @@ EOF
 ls -l .env`,
           try: "شغّله في فولدر فاضي، وبص على [[ls -l .env]] (لازم [[-rw-------]])، وبعدين شغّله تاني واتأكد إنه ملمسش الملف.",
           practice: [
-            { lvl: 'سريع', t: R`شغّله من غير أسئلة زي ما هيحصل في CI: [[printf 'example.com\nkey123\n' | bash setup-env.sh]] والسكربت لوحده في فولدر فاضي.`, done: R`[[.env]] اتعمل جنب السكربت فيه [[DOMAIN=example.com]] و [[API_KEY=key123]] و [[DB_PASSWORD]] طويل، و [[ls -l .env]] بيبدأ بـ [[-rw-------]].` },
-            { lvl: 'تطبيق', t: R`ضيف [[--force]]: لو .env موجود خد منه نسخة [[.env.bak-$(date +%F_%H-%M)]] بـ cp واعمل واحد جديد.`, done: R`بعد [[--force]] فيه ملف [[.env.bak-...]] بالقيم القديمة، والاتنين [[-rw-------]] (cp بياخد صلاحيات الملف الأصلي). ومن غير --force لسه بيقول already exists.` },
-            { lvl: 'تحدي', t: R`اسأل تاني لو الإجابة غلط: الدومين لازم يطابق regex بـ =~، والـ API key مينفعش يبقى فاضي، بحد أقصى ٣ محاولات وبعدها exit 1 من غير ما يتعمل .env. وزوّد [[.env]] في [[.gitignore]] لو مش موجود فيه (درس «grep -q || echo >>»).`, done: R`٣ إجابات فاضية للـ key بيخرج [[1]] و [[ls .env]] مبيلاقيهوش. و [[git check-ignore .env]] بيطبع [[.env]]، والـ key مبيظهرش في الترمنال وانت بتكتبه.` },
+            { lvl: 'سريع', t: R`شغّله من غير أسئلة زي ما هيحصل في CI: [[printf 'example.com\nkey123\n' | bash setup-env.sh]] والسكربت لوحده في فولدر فاضي.`, done: R`[[.env]] اتعمل جنب السكربت فيه [[DOMAIN=example.com]] و [[API_KEY=key123]] و [[DB_PASSWORD]] طويل، و [[ls -l .env]] بيبدأ بـ [[-rw-------]].`, sol: R`~~~bash
+printf 'example.com\nkey123\n' | bash setup-env.sh
+printf 'example.com\nkey123\n' | bash setup-env.sh
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، setup-env.sh = سكربت الدرس لوحده في فولدر فاضي؛ الباسورد اتخبى في العرض والطول بس اللي ظاهر)
+$ printf 'example.com\nkey123\n' | bash setup-env.sh
+
+-rw------- 1 ali ali 78 Dec 23 23:10 .env
+$ sed "s/^DB_PASSWORD=.*/DB_PASSWORD=<hidden: $(grep -c . <(grep DB_PASSWORD .env | cut -d= -f2 | fold -w1)) chars>/" .env
+DOMAIN=example.com
+API_KEY=key123
+DB_PASSWORD=<hidden: 31 chars>
+$ printf 'example.com\nkey123\n' | bash setup-env.sh
+.env already exists, not touching it
+~~~
+
+**ليه كده:** read بيقرا سطر لكل سؤال من الـ pipe: الدومين وبعده الـ key. الأسئلة نفسها مظهرتش لأن [[read -p]] مبيطبعش السؤال لما الإدخال مش ترمنال، والسطر الفاضي ده [[echo]] اللي بعد [[read -s]]. [[umask 077]] جوه [[( )]] خلّى الملف يتعمل [[-rw-------]]، وجوه الأقواس عشان الـ umask ميأثرش على باقي السكربت. والباسورد من [[openssl rand -base64 24]] (32 حرف) بعد ما [[tr -d '/+=']] شال الحروف دي، فطوله بيختلف من مرة للتانية (31 في التشغيلة دي). والتشغيلة التانية مبتلمسش الملف.
+
+**الغلطة الشائعة:** تعمل الملف الأول وبعدين [[chmod 600]]. بين السطرين الملف بيبقى 644 فيه الباسورد، وأي يوزر على الجهاز يقدر يقراه في اللحظة دي. umask قبل الكتابة بيقفل الثغرة دي (حسب man bash umask، متجرّبش هنا).` },
+            { lvl: 'تطبيق', t: R`ضيف [[--force]]: لو .env موجود خد منه نسخة [[.env.bak-$(date +%F_%H-%M)]] بـ cp واعمل واحد جديد.`, done: R`بعد [[--force]] فيه ملف [[.env.bak-...]] بالقيم القديمة، والاتنين [[-rw-------]] (cp بياخد صلاحيات الملف الأصلي). ومن غير --force لسه بيقول already exists.`, sol: R`~~~bash setup-env.sh (الجزء اللي اتغير)
+FORCE=0
+[[ $__{1:-} == --force ]] && FORCE=1
+if [ -f .env ]; then
+  if (( ! FORCE )); then
+    echo ".env already exists, not touching it (use --force to replace it)"
+    exit 0
+  fi
+  BAK=".env.bak-$(date +%F_%H-%M)"
+  cp .env "$BAK"
+  echo "old .env saved as $BAK"
+  rm .env
+fi
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali، فولدر فاضي)
+$ printf 'old.example.com\nk1\n' | bash setup-env-force.sh > /dev/null; printf 'new.example.com\nk2\n' | bash setup-env-force.sh; echo "exit=$?"
+.env already exists, not touching it (use --force to replace it)
+exit=0
+$ printf 'x\ny\n' | bash setup-env-force.sh --force
+old .env saved as .env.bak-2026-12-23_23-10
+
+-rw------- 1 ali ali 63 Dec 23 23:10 .env
+$ ls -l .env*; grep DOMAIN .env .env.bak-*
+-rw------- 1 ali ali 63 Dec 23 23:10 .env
+-rw------- 1 ali ali 77 Dec 23 23:10 .env.bak-2026-12-23_23-10
+.env:DOMAIN=x
+.env.bak-2026-12-23_23-10:DOMAIN=old.example.com
+~~~
+
+**ليه كده:** من غير [[--force]] لسه بيرفض. معاه بياخد نسخة بالتاريخ والوقت الأول، وبعدين بيعمل الجديد. النسخة [[-rw-------]] لأن cp بيعمل الملف الجديد بصلاحيات الأصلي (600) بعد الـ umask. و [[grep DOMAIN]] بيبين إن القديم فيه old.example.com والجديد فيه x.
+
+**الغلطة الشائعة:** اسم النسخة بالدقيقة بس: تشغيلتين [[--force]] في نفس الدقيقة بيكتبوا نفس الاسم، والنسخة التانية بتمسح الأولى، يعني القيم الأصلية راحت. لو ده وارد زوّد الثواني ([[%H-%M-%S]]). ده من شكل الاسم، متجرّبش هنا.` },
+            { lvl: 'تحدي', t: R`اسأل تاني لو الإجابة غلط: الدومين لازم يطابق regex بـ =~، والـ API key مينفعش يبقى فاضي، بحد أقصى ٣ محاولات وبعدها exit 1 من غير ما يتعمل .env. وزوّد [[.env]] في [[.gitignore]] لو مش موجود فيه (درس «grep -q || echo >>»).`, done: R`٣ إجابات فاضية للـ key بيخرج [[1]] و [[ls .env]] مبيلاقيهوش. و [[git check-ignore .env]] بيطبع [[.env]]، والـ key مبيظهرش في الترمنال وانت بتكتبه.`, sol: R`~~~bash setup-env.sh
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+if [ -f .env ]; then
+  echo ".env already exists, not touching it"
+  exit 0
+fi
+
+ask() {          # ask VAR "Prompt" CHECK [-s]: up to 3 tries; CHECK is a function that gets the answer
+  local var=$1 prompt=$2 check=$3 flag=$__{4:-} answer try
+  for try in 1 2 3; do
+    read -r $flag -p "$prompt" answer || answer=""
+    [[ $flag == -s ]] && echo
+    if "$check" "$answer"; then printf -v "$var" '%s' "$answer"; return 0; fi
+    echo "  not valid ($try/3)" >&2
+  done
+  echo "giving up, no .env written" >&2
+  exit 1
+}
+is_domain()  { [[ $1 =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]]; }
+not_empty()  { [[ -n $1 ]]; }
+
+ask DOMAIN  "Domain: "  is_domain
+ask API_KEY "API key: " not_empty -s
+DB_PASS="$(openssl rand -base64 24 | tr -d '/+=')"
+
+(
+  umask 077
+  cat > .env <<EOF
+DOMAIN=$DOMAIN
+API_KEY=$API_KEY
+DB_PASSWORD=$DB_PASS
+EOF
+)
+grep -qxF '.env' .gitignore 2>/dev/null || echo '.env' >> .gitignore
+ls -l .env
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali، فولدر فيه git init؛ آخر تشغيلة في ترمنال حقيقي واتكتب فيها secret-key-42)
+$ printf 'example.com\n\n\n\n' | bash setup-env-ask.sh; echo "exit=$?"; ls .env
+
+  not valid (1/3)
+
+  not valid (2/3)
+
+  not valid (3/3)
+giving up, no .env written
+exit=1
+ls: cannot access '.env': No such file or directory
+$ printf 'not a domain\nexample.com\nkey123\n' | bash setup-env-ask.sh; echo "exit=$?"
+  not valid (1/3)
+
+-rw------- 1 ali ali 75 Dec 23 23:10 .env
+exit=0
+$ git check-ignore .env; cat .gitignore
+.env
+.env
+$ bash setup-env-ask.sh
+Domain: shop.example.com
+API key: 
+-rw------- 1 ali ali 91 Dec 23 23:10 .env
+$ grep -c secret-key-42 .env
+1
+~~~
+
+**ليه كده:**
+- **[[ask]] فانكشن واحدة للسؤالين:** بتاخد اسم المتغير والسؤال واسم فانكشن الفحص، وبتلف ٣ مرات. [[printf -v "$var"]] بيحط الإجابة في المتغير اللي اسمه جوه [[$var]].
+- **[[read ... || answer=""]]:** لما الـ input يخلص، read بيفشل، والسطر ده بيمنع set -e يقفل السكربت قبل ما يعد المحاولات.
+- **ولا ملف اتعمل غير بعد ما كل الإجابات عدّت:** فالـ ٣ محاولات الفاضية خرجت 1 و [[ls .env]] ملقاهوش.
+- **[[read -s]]:** في الترمنال الحقيقي الـ key مظهرش وانت بتكتبه (السطر فاضي بعد [[API key:]])، بس اتكتب في الملف (grep -c طبع 1).
+- **[[.gitignore]] بـ grep -qxF || echo:** و [[git check-ignore .env]] طبع الاسم، يعني git هيتجاهله.
+
+**الغلطة الشائعة:** تكتب [[.env]] الأول وبعدين تسأل عن الباقي. لو اليوزر قفل في النص يفضل ملف ناقص، والتشغيلة الجاية تقول already exists وتسيبه كده.` },
           ],
           flag: "script",
           mac: ["both", "شغال زي ما هو، و [[openssl]] موجود على الماك."],
@@ -1354,7 +2647,17 @@ exit=0
           ],
           sol: R`أول مرة هيسألك [[Domain:]] (بيظهر وانت بتكتب) و [[API key:]] (مش بيظهر)، وبعدين يطبع [[-rw------- 1 ali ali 79 ... .env]]. جوه الملف 3 سطور، و [[DB_PASSWORD]] حوالي 30 حرف عشوائي. تاني مرة: [[.env already exists, not touching it]] و exit 0، والملف زي ما هو (تقدر تتأكد بـ [[sha1sum .env]] قبل وبعد).
 
-لو طلعت الصلاحيات [[-rw-r--r--]]، يبقى [[umask 077]] مش جوه نفس القوسين مع [[cat >]]، أو الملف كان موجود من قبل فالسكربت ما عملهوش. ولو السكربت وقف بـ [[openssl: command not found]]، سطّب openssl، و [[set -e]] هو اللي منعه يكمّل بباسورد فاضي.`
+لو طلعت الصلاحيات [[-rw-r--r--]]، يبقى [[umask 077]] مش جوه نفس القوسين مع [[cat >]]، أو الملف كان موجود من قبل فالسكربت ما عملهوش. ولو السكربت وقف بـ [[openssl: command not found]]، سطّب openssl، و [[set -e]] هو اللي منعه يكمّل بباسورد فاضي.`,
+          ref: [
+            { t: R`bash(1): read (-p و -s) و umask`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`openssl-rand(1)`, url: "https://docs.openssl.org/3.0/man1/openssl-rand/" },
+            { t: R`git-check-ignore(1)`, url: "https://git-scm.com/docs/git-check-ignore" },
+          ],
+          pre: [
+            "bash/read",
+            "bash/heredoc و tee",
+            "bash/=~ و BASH_REMATCH",
+          ],
         },
         {
           cmd: "preflight.sh",
@@ -1382,9 +2685,102 @@ echo "passed $PASS, failed $FAIL"
 [ "$FAIL" -eq 0 ]`,
           try: "شغّله على سيرفر التجربة، وبعدين امسح قيمة DOMAIN من .env وشغّله تاني، واطبع [[echo $?]] بعده.",
           practice: [
-            { lvl: 'سريع', t: R`ضيف فحص للرامات: [[awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo]] لازم 1024 ميجا أو أكتر.`, done: R`سطر جديد ok أو FAIL فيه الرقم، والرقم نفس عمود total في [[free -m]].` },
-            { lvl: 'تطبيق', t: R`ضيف فحص إن بورت 80 فاضي ([[ss -ltn | grep -q ':80 ']] معناها مشغول)، وجرّبه وانت شغّال [[sudo python3 -m http.server 80]] في ترمنال تاني.`, done: R`والسيرفر شغال، [[ss -ltn]] فيه [[0.0.0.0:80]] وسطر البورت FAIL و [[echo $?]] بعد السكربت [[1]]. ولما توقفه بيبقى ok.` },
-            { lvl: 'تحدي', t: R`استخدمه كبوابة: [[./preflight.sh && ./deploy.sh]]، وزوّد [[--json]] بيطبع سطر واحد زي [[{"passed":5,"failed":1}]] بدل الألوان.`, done: R`لو فحص فشل، deploy مبيبدأش. و [[./preflight.sh --json | python3 -m json.tool]] بيطلّع JSON صالح، والـ exit code زي ما هو في الوضعين.` },
+            { lvl: 'سريع', t: R`ضيف فحص للرامات: [[awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo]] لازم 1024 ميجا أو أكتر.`, done: R`سطر جديد ok أو FAIL فيه الرقم، والرقم نفس عمود total في [[free -m]].`, sol: R`~~~bash preflight.sh (السطرين الجداد)
+MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+[ "$MEM_MB" -ge 1024 ] && ok "$MEM_MB MB RAM" || bad "only $MEM_MB MB RAM (need 1024)"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ docker هنا ملف بديل في ~/bin عشان المعمل، و .env فيه DOMAIN و POSTGRES_PASSWORD؛ ^[ هو ESC بتاع الألوان)
+$ bash preflight0.sh | cat -v; echo "exit=$?"
+  ^[[32mok^[[0m   16 cores
+  ^[[32mok^[[0m   15697 MB RAM
+  ^[[32mok^[[0m   946 GB free
+  ^[[32mok^[[0m   docker installed
+  ^[[32mok^[[0m   postgres private
+  ^[[32mok^[[0m   .env exists
+  ^[[32mok^[[0m   DOMAIN set
+  ^[[32mok^[[0m   POSTGRES_PASSWORD set
+passed 8, failed 0
+exit=0
+$ free -m | awk 'NR==2 {print "free -m total:", $2}'
+free -m total: 15697
+~~~
+
+**ليه كده:** [[/proc/meminfo]] فيه [[MemTotal]] بالكيلو. awk بيقسم على 1024 ويقرّب لتحت بـ [[int]]، فطلع نفس رقم عمود total في [[free -m]] (15697). وجوه container الرقم ده رامات الجهاز (أو الـ VM بتاعة Docker) كلها، مش حد للكونتينر.
+
+**الغلطة الشائعة:** تقارن بـ [[free -h]] اللي بيطلّع [[15Gi]]: [[-ge]] بيقارن أرقام بس، والنص ده هيطلّع غلط integer expression expected. ده من man test، متجرّبش هنا.` },
+            { lvl: 'تطبيق', t: R`ضيف فحص إن بورت 80 فاضي ([[ss -ltn | grep -q ':80 ']] معناها مشغول)، وجرّبه وانت شغّال [[sudo python3 -m http.server 80]] في ترمنال تاني.`, done: R`والسيرفر شغال، [[ss -ltn]] فيه [[0.0.0.0:80]] وسطر البورت FAIL و [[echo $?]] بعد السكربت [[1]]. ولما توقفه بيبقى ok.`, sol: R`~~~bash preflight.sh (السطر الجديد)
+ss -ltn | grep -q ':80 ' && bad "port 80 is taken" || ok "port 80 free"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ sudo python3 -m http.server 80 شغال في الأول، وبعدين اتقفل قبل آخر أمر)
+$ ss -ltn | grep ":80 "
+LISTEN 0      5            0.0.0.0:80        0.0.0.0:*          
+$ bash preflight1.sh | grep -a -e port -e passed; echo "exit=$__{PIPESTATUS[0]}"
+  [31mFAIL[0m port 80 is taken
+passed 8, failed 1
+exit=1
+$ bash preflight1.sh | grep -a -e port -e passed; echo "exit=$__{PIPESTATUS[0]}"
+  [32mok[0m   port 80 free
+passed 9, failed 0
+exit=0
+~~~
+
+**ليه كده:** [[ss -ltn]] بيطبع البورتات اللي بتسمع، والعنوان [[0.0.0.0:80]] وبعده مسافات. [[':80 ']] بالمسافة عشان ميطابقش [[:8080]] أو [[:801]]. والسيرفر شغال سطر البورت FAIL والكود 1، ولما اتقفل بقى ok والكود 0. و [[$__{PIPESTATUS[0]}]] عشان الكود بتاع السكربت مش بتاع grep اللي بعده.
+
+**الغلطة الشائعة:** تفحص بـ [[grep -q 80]] من غير النقطتين والمسافة: أي بورت أو رقم فيه 80 ([[8080]] أو عمود Recv-Q) هيقول «مشغول». ده من شكل ناتج ss، متجرّبش هنا.` },
+            { lvl: 'تحدي', t: R`استخدمه كبوابة: [[./preflight.sh && ./deploy.sh]]، وزوّد [[--json]] بيطبع سطر واحد زي [[{"passed":5,"failed":1}]] بدل الألوان.`, done: R`لو فحص فشل، deploy مبيبدأش. و [[./preflight.sh --json | python3 -m json.tool]] بيطلّع JSON صالح، والـ exit code زي ما هو في الوضعين.`, sol: R`~~~bash preflight.sh
+#!/usr/bin/env bash
+set -uo pipefail
+JSON=0
+[[ $__{1:-} == --json ]] && JSON=1
+PASS=0; FAIL=0
+ok()  { (( JSON )) || echo -e "  \033[32mok\033[0m   $*"; PASS=$((PASS+1)); }
+bad() { (( JSON )) || echo -e "  \033[31mFAIL\033[0m $*"; FAIL=$((FAIL+1)); }
+
+if [ "$EUID" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
+
+[ "$(nproc)" -ge 2 ] && ok "$(nproc) cores" || bad "need 2+ cores"
+MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+[ "$MEM_MB" -ge 1024 ] && ok "$MEM_MB MB RAM" || bad "only $MEM_MB MB RAM (need 1024)"
+FREE_GB=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
+[ "$FREE_GB" -ge 20 ] && ok "$FREE_GB GB free" || bad "only $FREE_GB GB free"
+command -v docker >/dev/null && ok "docker installed" || bad "docker missing"
+$SUDO ss -ltnp | grep -qE '0\.0\.0\.0:5432|\[::\]:5432' && bad "postgres open to the internet" || ok "postgres private"
+ss -ltn | grep -q ':80 ' && bad "port 80 is taken" || ok "port 80 free"
+test -f .env && ok ".env exists" || bad ".env missing"
+for k in DOMAIN POSTGRES_PASSWORD; do
+  grep -qE "^$k=.+" .env 2>/dev/null && ok "$k set" || bad "$k empty"
+done
+
+if (( JSON )); then
+  printf '{"passed":%d,"failed":%d}\n' "$PASS" "$FAIL"
+else
+  echo "passed $PASS, failed $FAIL"
+fi
+[ "$FAIL" -eq 0 ]
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ آخر أمر شال .env مؤقتًا)
+$ bash preflight2.sh --json | python3 -m json.tool; echo "exit=$__{PIPESTATUS[0]}"
+{
+    "passed": 9,
+    "failed": 0
+}
+exit=0
+$ bash preflight2.sh > /dev/null && echo "deploy would start"
+deploy would start
+$ mv .env .env.off; bash preflight2.sh --json; echo "exit=$?"; bash preflight2.sh > /dev/null && echo "deploy would start"; mv .env.off .env
+{"passed":6,"failed":3}
+exit=1
+~~~
+
+**ليه كده:**
+- **[[--json]]:** نفس الفحوصات بالظبط، بس ok و bad مبيطبعوش ([[(( JSON )) ||]])، وفي الآخر سطر واحد بـ printf. و [[python3 -m json.tool]] قراه وطبعه منسّق، يعني JSON سليم.
+- **آخر سطر (الفحص إن FAIL بصفر):** هو الـ exit code في الوضعين، فـ [[preflight.sh && deploy.sh]] بيبدأ deploy بس لو كله عدّى.
+- من غير .env فشلت ٣ فحوصات والكود 1، و «deploy would start» مطلعتش.
+
+**الغلطة الشائعة:** تطبع JSON بـ echo وتسيب الألوان شغالة. أي escape code في النص بيخلّي json.tool يرفضه، لأن ده مش JSON. ده من التصميم، متجرّبش هنا.` },
           ],
           flag: "script",
           mac: ["diff", "سكربت سيرفر لينكس: [[nproc]] و [[df -BG]] و [[ss]] مش موجودين على الماك (البدايل [[sysctl -n hw.ncpu]] و [[df -g]] و [[lsof -i]])."],
@@ -1567,7 +2963,17 @@ exit=1
           ],
           sol: R`أول مرة كل سطر بـ [[ok]] أو [[FAIL]] وفي الآخر مثلًا [[passed 7, failed 0]] و [[echo $?]] = 0. بعد ما تخلي [[DOMAIN=]] فاضية: [[FAIL DOMAIN empty]] و [[passed 6, failed 1]] و [[echo $?]] = 1، لأن آخر سطر [[[ "$FAIL" -eq 0 ]]] هو اللي بيحدد exit code السكربت.
 
-على سيرفر تجربة صغير ممكن تلاقي FAIL من غير ما تلمس حاجة (زي [[only 11 GB free]] أو [[need 2+ cores]])، وده السكربت شغال صح. ولو لسه طالع [[DOMAIN set]]، غالبًا فضلت مسافة بعد [[=]]، والنمط [[.+]] بيعتبرها قيمة. و [[echo $?]] لازم تبقى أول حاجة بعد السكربت، وإلا هتقرا exit code أمر تاني.`
+على سيرفر تجربة صغير ممكن تلاقي FAIL من غير ما تلمس حاجة (زي [[only 11 GB free]] أو [[need 2+ cores]])، وده السكربت شغال صح. ولو لسه طالع [[DOMAIN set]]، غالبًا فضلت مسافة بعد [[=]]، والنمط [[.+]] بيعتبرها قيمة. و [[echo $?]] لازم تبقى أول حاجة بعد السكربت، وإلا هتقرا exit code أمر تاني.`,
+          ref: [
+            { t: R`proc_meminfo(5): MemTotal`, url: "https://man7.org/linux/man-pages/man5/proc_meminfo.5.html" },
+            { t: R`ss(8): -l و -t و -n و -H`, url: "https://man7.org/linux/man-pages/man8/ss.8.html" },
+            { t: R`df(1): --output و -B`, url: "https://man7.org/linux/man-pages/man1/df.1.html" },
+          ],
+          pre: [
+            "bash/ss / lsof",
+            "bash/df / du",
+            "bash/function",
+          ],
         },
         {
           cmd: "backup.sh",
@@ -1591,9 +2997,88 @@ find "$DEST" -name "*.tar.gz" -mtime +"$KEEP_DAYS" -delete
 echo "Saved $DEST/$NAME"`,
           try: "شغّله على ~/lab/app، وبعدين شغّل shellcheck عليه.",
           practice: [
-            { lvl: 'سريع', t: R`بعد ما تعمل باك أب، [[tar -tzf ~/backups/app-*.tar.gz | head]].`, done: R`المسارات بتبدأ بـ [[app/]] مش [[/home/...]]، بسبب [[-C "$(dirname "$SRC")"]]: لما تفك الأرشيف في أي مكان بيعمل فولدر app بس.` },
-            { lvl: 'تطبيق', t: R`ضيف [[--exclude=node_modules --exclude=.git]] للـ tar، وجرّبه على مشروع فيه الاتنين.`, done: R`[[tar -tzf ... | grep -c node_modules]] بيطبع [[0]]، والأرشيف في [[ls -lh ~/backups]] أصغر بكتير من اللي قبله.` },
-            { lvl: 'تحدي', t: R`اتأكد إن الباك أب سليم قبل ما تمسح القديم: بعد tar شغّل [[gzip -t]] على الأرشيف، ولو فشل امسحه واخرج 1. وبدل [[-mtime]] سيب آخر ٥ نسخ بالعدد ([[ls -1t ... | tail -n +6]]).`, done: R`أرشيف بوّظته بـ [[truncate -s 100]] بيخلّي [[gzip -t]] يقول [[unexpected end of file]] و exit 1، والسكربت مبيمسحش القديم. وبعد ١٠ باك أبات [[ls ~/backups | wc -l]] بيطبع [[5]] والأحدث هم اللي فاضلين.` },
+            { lvl: 'سريع', t: R`بعد ما تعمل باك أب، [[tar -tzf ~/backups/app-*.tar.gz | head]].`, done: R`المسارات بتبدأ بـ [[app/]] مش [[/home/...]]، بسبب [[-C "$(dirname "$SRC")"]]: لما تفك الأرشيف في أي مكان بيعمل فولدر app بس.`, sol: R`~~~bash
+bash backup.sh ~/lab/app
+tar -tzf ~/backups/app-*.tar.gz | head
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، backup.sh سكربت الدرس، app فيه src/index.js و README.md)
+$ bash backup.sh ~/lab/app
+Saved /home/ali/backups/app-2026-12-23_23-10.tar.gz
+$ tar -tzf ~/backups/app-*.tar.gz | head
+app/
+app/src/
+app/src/index.js
+app/README.md
+~~~
+
+**ليه كده:** [[-C "$(dirname "$SRC")"]] بيخلّي tar يدخل [[~/lab]] الأول، وبعدين يضيف [[app]] بالاسم النسبي. فكل المسارات جوه الأرشيف بتبدأ بـ [[app/]]، ولما تفكه في أي مكان بيعمل فولدر app بس.
+
+**الغلطة الشائعة:** [[tar -czf out.tgz ~/lab/app]] من غير [[-C]]: tar بيشيل [[/]] اللي في الأول وبيقول [[Removing leading '/']]، والأرشيف جواه [[home/ali/lab/app/...]]، فلما تفكه بيعمل الشجرة دي كلها (حسب man tar، متجرّبش هنا).` },
+            { lvl: 'تطبيق', t: R`ضيف [[--exclude=node_modules --exclude=.git]] للـ tar، وجرّبه على مشروع فيه الاتنين.`, done: R`[[tar -tzf ... | grep -c node_modules]] بيطبع [[0]]، والأرشيف في [[ls -lh ~/backups]] أصغر بكتير من اللي قبله.`, sol: R`~~~bash backup.sh (سطر tar)
+tar -czf "$DEST/$NAME" --exclude=node_modules --exclude=.git -C "$(dirname "$SRC")" "$(basename "$SRC")"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ app فيه node_modules بـ 3 ميجا و .git بنص ميجا بيانات عشوائية؛ before.tgz = نفس الباك أب من غير exclude)
+$ bash backup.sh ~/lab/app > /dev/null; mv ~/backups/app-*.tar.gz ~/backups/before.tgz; bash backup-ex.sh ~/lab/app
+Saved /home/ali/backups/app-2026-12-23_23-10.tar.gz
+$ ls -lh ~/backups | tail -n +2; tar -tzf ~/backups/app-*.tar.gz | grep -c node_modules
+-rw-r--r-- 1 ali ali  220 Dec 23 23:10 app-2026-12-23_23-10.tar.gz
+-rw-r--r-- 1 ali ali 3.4M Dec 23 23:10 before.tgz
+0
+~~~
+
+**ليه كده:** [[--exclude=PATTERN]] بيشيل أي ملف أو فولدر اسمه بيطابق، في أي عمق. الأرشيف نزل من 3.4M لـ 220 بايت، و [[grep -c node_modules]] صفر. والحاجتين دول بيترجعوا: node_modules بـ [[npm install]] و .git من الريبو.
+
+**الغلطة الشائعة:** تحط [[--exclude]] بعد اسم الفولدر في آخر الأمر. GNU tar بيطبّق الـ exclude على الأسامي اللي بعده بس، فاللي قبله ممكن يدخل كامل (حسب دوكيومنتيشن GNU tar، متجرّبش هنا). خلّيها قبل [[-C]] زي هنا.` },
+            { lvl: 'تحدي', t: R`اتأكد إن الباك أب سليم قبل ما تمسح القديم: بعد tar شغّل [[gzip -t]] على الأرشيف، ولو فشل امسحه واخرج 1. وبدل [[-mtime]] سيب آخر ٥ نسخ بالعدد ([[ls -1t ... | tail -n +6]]).`, done: R`أرشيف بوّظته بـ [[truncate -s 100]] بيخلّي [[gzip -t]] يقول [[unexpected end of file]] و exit 1، والسكربت مبيمسحش القديم. وبعد ١٠ باك أبات [[ls ~/backups | wc -l]] بيطبع [[5]] والأحدث هم اللي فاضلين.`, sol: R`~~~bash backup.sh
+#!/usr/bin/env bash
+set -euo pipefail
+
+SRC="$__{1:?Usage: backup.sh <folder>}"
+DEST="$HOME/backups"
+KEEP=5
+
+mkdir -p "$DEST"
+NAME="$(basename "$SRC")-$(date +%F_%H-%M-%S).tar.gz"
+tar -czf "$DEST/$NAME" --exclude=node_modules --exclude=.git -C "$(dirname "$SRC")" "$(basename "$SRC")"
+[[ -n $__{BREAK:-} ]] && truncate -s 100 "$DEST/$NAME"      # test hook: break the archive on purpose
+
+if ! gzip -t "$DEST/$NAME"; then
+  rm -f "$DEST/$NAME"
+  echo "archive is broken, deleted it, old backups untouched" >&2
+  exit 1
+fi
+ls -1t "$DEST"/*.tar.gz | tail -n +$((KEEP + 1)) | xargs -r rm -f --
+echo "Saved $DEST/$NAME"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ BREAK=1 بيبوّظ الأرشيف بـ truncate عشان التجربة)
+$ for i in $(seq 10); do bash backup2.sh ~/lab/app > /dev/null; sleep 1; done; ls ~/backups | wc -l; ls ~/backups
+5
+app-2026-12-23_23-10-17.tar.gz
+app-2026-12-23_23-10-18.tar.gz
+app-2026-12-23_23-10-19.tar.gz
+app-2026-12-23_23-10-20.tar.gz
+app-2026-12-23_23-10-21.tar.gz
+$ ls ~/backups > before.txt; BREAK=1 bash backup2.sh ~/lab/app; echo "exit=$?"; ls ~/backups | diff before.txt - && echo "old backups untouched"
+
+gzip: /home/ali/backups/app-2026-12-23_23-10-23.tar.gz: unexpected end of file
+archive is broken, deleted it, old backups untouched
+exit=1
+old backups untouched
+$ cp "$(ls -1t ~/backups/*.tar.gz | head -1)" copy.tgz; truncate -s 100 copy.tgz; gzip -t copy.tgz; echo "exit=$?"
+
+gzip: copy.tgz: unexpected end of file
+exit=1
+~~~
+
+**ليه كده:**
+- **الاسم بالثواني:** ١٠ تشغيلات بفرق ثانية = ١٠ أسامي مختلفة، والمسح بالعدد خلّى آخر ٥.
+- **[[gzip -t]]:** بيقرا الأرشيف كله ويتأكد إن الضغط سليم من غير ما يفك حاجة. الأرشيف المقصوص قال [[unexpected end of file]]، فالسكربت مسحه وخرج 1 قبل سطر المسح، و diff بيبين إن الخمسة القدام هم هم.
+- **[[ls -1t ... | tail -n +6 | xargs -r rm -f --]]:** الأحدث الأول، و [[tail -n +6]] من السادس لآخر، و [[-r]] عشان xargs ميشغّلش rm لو مفيش حاجة.
+
+**الغلطة الشائعة:** تسيب الاسم بالدقيقة زي الدرس: كذا تشغيلة في نفس الدقيقة بيكتبوا فوق نفس الملف، فالعدد مبيوصلش ٥ أصلًا. (من شكل الاسم؛ التجربة هنا بالثواني بس.)` },
           ],
           flag: "script",
           deep: {
@@ -1734,7 +3219,17 @@ tar -czf out.tgz $SRC
           ],
           sol: R`بيطبع [[Saved /home/ali/backups/app-2026-09-30_14-05.tar.gz]]، و [[tar -tzf]] على الملف ده بيوريك [[app/]] و [[app/src/...]] من غير المسار الكامل (ده شغل [[-C]]). و [[shellcheck backup.sh]] مش بيطبع حاجة والـ exit code 0، لأن كل متغير متحط بين علامات تنصيص.
 
-جرّب من غير argument: [[line 4: 1: Usage: backup.sh <folder>]] و exit 1، ودي رسالة [[:?]]. ولو شغّلته مرتين في نفس الدقيقة، التانية هتكتب فوق الأولى لأن الاسم بالدقيقة. ولو shellcheck اشتكى بـ SC2086، يبقى نسيت علامات تنصيص في مكان ما.`
+جرّب من غير argument: [[line 4: 1: Usage: backup.sh <folder>]] و exit 1، ودي رسالة [[:?]]. ولو شغّلته مرتين في نفس الدقيقة، التانية هتكتب فوق الأولى لأن الاسم بالدقيقة. ولو shellcheck اشتكى بـ SC2086، يبقى نسيت علامات تنصيص في مكان ما.`,
+          ref: [
+            { t: R`tar(1): -C و --exclude و -t`, url: "https://man7.org/linux/man-pages/man1/tar.1.html" },
+            { t: R`gzip(1): -t`, url: "https://manpages.ubuntu.com/manpages/noble/man1/gzip.1.html" },
+            { t: R`xargs(1): -r`, url: "https://man7.org/linux/man-pages/man1/xargs.1.html" },
+          ],
+          pre: [
+            "bash/tar",
+            "bash/find",
+            "bash/set -euo pipefail",
+          ],
         },
         {
           cmd: "deploy.sh",
@@ -1767,9 +3262,119 @@ else
 fi`,
           try: "اعمل endpoint اسمه /health في تطبيقك، وجرّب السكربت على سيرفر التجربة.",
           practice: [
-            { lvl: 'سريع', t: R`ضيف وضع تجربة: [[run() { if [ -n "$__{DRY:-}" ]; then log "would run: $*"; else "$@"; fi; }]]، وحط [[run]] قبل أوامر git و docker.`, done: R`[[DRY=1 ./deploy.sh]] بيطبع سطر would run لكل أمر، و [[git log -1]] في فولدر التطبيق قبل وبعد زي ما هو.` },
-            { lvl: 'تطبيق', t: R`جرّب طريق الفشل على نسخة تجربة: [[./deploy.sh nosuch]] (branch مش موجود).`, done: R`git بيقول [[pathspec 'nosuch' did not match]]، و [[tail -n 2 ~/deploy.log]] فيه [[Deploying nosuch]] وبعده [[Deploy FAILED at line N]]، و [[echo $?]] بيطبع [[1]]، و docker ماتلمسش.` },
-            { lvl: 'تحدي', t: R`بدل [[sleep 5]] مرة واحدة، الـ health check بيحاول لحد ١٠ مرات كل ثانيتين ويكتب رقم المحاولة. وقبل أي حاجة اتأكد إن الـ branch موجود على الـ remote بـ [[git ls-remote --exit-code --heads origin "$BRANCH"]].`, done: R`branch مش موجود بيخرج قبل ما يلمس الفولدر (ls-remote بيرجع [[2]] لما ميلاقيش). وتطبيق بيقوم بعد ٦ ثواني بيعدّي في محاولة من الأوايل بدل ما النشر يفشل.` },
+            { lvl: 'سريع', t: R`ضيف وضع تجربة: [[run() { if [ -n "$__{DRY:-}" ]; then log "would run: $*"; else "$@"; fi; }]]، وحط [[run]] قبل أوامر git و docker.`, done: R`[[DRY=1 ./deploy.sh]] بيطبع سطر would run لكل أمر، و [[git log -1]] في فولدر التطبيق قبل وبعد زي ما هو.`, sol: R`~~~bash deploy.sh (الإضافة)
+run() { if [ -n "$__{DRY:-}" ]; then log "would run: $*"; else "$@"; fi; }
+run git fetch origin
+run git checkout "$BRANCH"
+run git pull --ff-only origin "$BRANCH"
+run docker compose up -d --build
+run docker image prune -f
+if [ -n "$__{DRY:-}" ]; then log "dry run, nothing changed"; exit 0; fi
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ /var/www/myapp نسخة git من ريبو bare محلي)
+$ git -C /var/www/myapp log -1 --format=%h; DRY=1 bash deploy-dry.sh; git -C /var/www/myapp log -1 --format=%h
+6c1b9b3
+[2026-12-23 23:10:31] Deploying main (dry run)
+[2026-12-23 23:10:31] would run: git fetch origin
+[2026-12-23 23:10:31] would run: git checkout main
+[2026-12-23 23:10:31] would run: git pull --ff-only origin main
+[2026-12-23 23:10:31] would run: docker compose up -d --build
+[2026-12-23 23:10:31] would run: docker image prune -f
+[2026-12-23 23:10:31] dry run, nothing changed
+6c1b9b3
+~~~
+
+**ليه كده:** [[run]] بتاخد الأمر كـ arguments. في DRY بتطبعه بـ [[$*]]، ومن غيره بتنفّذه بـ [[$@]] (كل argument زي ما هو). و [[git log -1]] نفس الـ commit قبل وبعد. وزوّدنا خروج قبل الـ health check، لأن مفيش حاجة اتنشرت عشان تتفحص.
+
+**الغلطة الشائعة:** [[run "git fetch origin"]] (الأمر كله نص واحد). [[$@]] هيدوّر على برنامج اسمه [[git fetch origin]] بالمسافات، ويقول command not found. ده من قواعد [[$@]]، متجرّبش هنا.` },
+            { lvl: 'تطبيق', t: R`جرّب طريق الفشل على نسخة تجربة: [[./deploy.sh nosuch]] (branch مش موجود).`, done: R`git بيقول [[pathspec 'nosuch' did not match]]، و [[tail -n 2 ~/deploy.log]] فيه [[Deploying nosuch]] وبعده [[Deploy FAILED at line N]]، و [[echo $?]] بيطبع [[1]]، و docker ماتلمسش.`, sol: R`~~~bash
+bash deploy.sh nosuch; echo "exit=$?"
+tail -n 2 ~/deploy.log
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، deploy.sh سكربت الدرس، deploy.log فاضي في الأول)
+$ bash deploy.sh nosuch; echo "exit=$?"
+[2026-12-23 23:10:31] Deploying nosuch
+error: pathspec 'nosuch' did not match any file(s) known to git
+[2026-12-23 23:10:31] Deploy FAILED at line 14
+exit=1
+$ tail -n 2 ~/deploy.log; ls /tmp/app.pid 2>&1
+[2026-12-23 23:10:31] Deploying nosuch
+[2026-12-23 23:10:31] Deploy FAILED at line 14
+ls: cannot access '/tmp/app.pid': No such file or directory
+$ grep -n "git checkout" deploy.sh
+14:git checkout "$BRANCH"
+~~~
+
+**ليه كده:** [[git checkout nosuch]] فشل، فالـ ERR trap كتب السطر في اللوج برقم السطر (14، زي grep -n)، و set -e قفل السكربت بـ 1. و [[/tmp/app.pid]] مش موجود، يعني docker (البديل في المعمل) متنداش خالص.
+
+**الغلطة الشائعة:** git fetch اتعمل قبل ما نعرف إن الـ branch مش موجود. هنا مش مشكلة، بس لو فيه خطوات قبل checkout بتغيّر حاجة (زي إيقاف الخدمة) هتبقى اتعملت على الفاضي. عشان كده التمرين الجاي بيفحص بـ ls-remote الأول.` },
+            { lvl: 'تحدي', t: R`بدل [[sleep 5]] مرة واحدة، الـ health check بيحاول لحد ١٠ مرات كل ثانيتين ويكتب رقم المحاولة. وقبل أي حاجة اتأكد إن الـ branch موجود على الـ remote بـ [[git ls-remote --exit-code --heads origin "$BRANCH"]].`, done: R`branch مش موجود بيخرج قبل ما يلمس الفولدر (ls-remote بيرجع [[2]] لما ميلاقيش). وتطبيق بيقوم بعد ٦ ثواني بيعدّي في محاولة من الأوايل بدل ما النشر يفشل.`, sol: R`~~~bash deploy.sh
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR="/var/www/myapp"
+BRANCH="$__{1:-main}"
+LOG="$HOME/deploy.log"
+
+log() { echo "[$(date '+%F %T')] $*" | tee -a "$LOG"; }
+trap 'log "Deploy FAILED at line $LINENO"' ERR
+
+log "Deploying $BRANCH"
+cd "$APP_DIR"
+if ! git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
+  log "no branch '$BRANCH' on origin, nothing touched"
+  exit 2
+fi
+git fetch origin
+git checkout "$BRANCH"
+git pull --ff-only origin "$BRANCH"
+docker compose up -d --build
+docker image prune -f > /dev/null
+
+for try in $(seq 10); do
+  if curl -fsS http://127.0.0.1:3000/health > /dev/null 2>&1; then
+    log "Deploy OK (health passed on try $try)"
+    exit 0
+  fi
+  log "health try $try/10 failed, waiting 2s"
+  sleep 2
+done
+log "Health check failed after 10 tries"
+exit 1
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ docker هنا سكربت بديل بيشغّل python http.server على 3000 بعد APP_DELAY ثانية، و /health ملف في الريبو)
+$ bash deploy2.sh nosuch; echo "exit=$?"; git -C /var/www/myapp log -1 --format=%h
+[2026-12-23 23:10:36] Deploying nosuch
+[2026-12-23 23:10:36] no branch 'nosuch' on origin, nothing touched
+exit=2
+6c1b9b3
+$ APP_DELAY=6 bash deploy2.sh main; echo "exit=$?"
+[2026-12-23 23:10:36] Deploying main
+Already on 'main'
+Your branch is up to date with 'origin/main'.
+From /home/ali/remote/myapp
+ * branch            main       -> FETCH_HEAD
+Already up to date.
+app restarted (lab stand-in)
+[2026-12-23 23:10:36] health try 1/10 failed, waiting 2s
+[2026-12-23 23:10:38] health try 2/10 failed, waiting 2s
+[2026-12-23 23:10:40] health try 3/10 failed, waiting 2s
+[2026-12-23 23:10:42] health try 4/10 failed, waiting 2s
+[2026-12-23 23:10:44] Deploy OK (health passed on try 5)
+exit=0
+$ curl -s 127.0.0.1:3000/
+<h1>shop v1</h1>
+~~~
+
+**ليه كده:**
+- **[[git ls-remote --exit-code --heads origin "$BRANCH"]]:** بيسأل الـ remote من غير ما يغيّر حاجة محلي، وبيرجّع 2 لو ملقاش. جوه [[if !]] عشان set -e والـ ERR trap ميشتغلوش، فطلعت رسالة واضحة والكود 2 والـ commit زي ما هو.
+- **لوب الـ health:** التطبيق قام بعد 6 ثواني، فأول ٤ محاولات فشلت (كل واحدة بعدها ثانيتين) والخامسة نجحت. مع [[sleep 5]] مرة واحدة كان النشر هيفشل على تطبيق سليم.
+- **[[> /dev/null 2>&1]] على curl جوه اللوب:** عشان المحاولات الفاشلة متملاش الشاشة برسايل الاتصال، ورقم المحاولة في اللوج كفاية.
+
+**الغلطة الشائعة:** لوب health من غير حد أقصى ([[until curl ...; do sleep 2; done]]). لو التطبيق مش هيقوم خالص النشر بيفضل معلّق للأبد ومحدش بيعرف. الحد (١٠) بيحوّله لفشل واضح بيتكتب في اللوج.` },
           ],
           flag: "script",
           mac: ["both", "معمول للسيرفر، بس هيشتغل على الماك عادي لو عندك نفس الفولدر و Docker."],
@@ -1970,7 +3575,17 @@ http.createServer((req, res) => {
   }
   res.writeHead(404);
   res.end("not found");
-}).listen(3000);`
+}).listen(3000);`,
+          ref: [
+            { t: R`git-ls-remote: --exit-code و --heads`, url: "https://git-scm.com/docs/git-ls-remote" },
+            { t: R`git-reset: --hard`, url: "https://git-scm.com/docs/git-reset" },
+            { t: R`curl(1): -f`, url: "https://man7.org/linux/man-pages/man1/curl.1.html" },
+          ],
+          pre: [
+            "bash/trap",
+            "bash/preflight.sh",
+            "bash/curl",
+          ],
         }
       ]
     }

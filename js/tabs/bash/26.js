@@ -5,12 +5,510 @@ MORE("bash", [
       l: 3,
       n: "سكربتات كاملة ومجرّبة لمهام بتتكرر: انسخها في ~/bin، وعدّلها على مزاجك، وجدولها بـ cron",
       projects: [
-        { lvl: 'صغير', t: R`جدول الصبح`, what: R`حط [[disk-alert.sh]] و [[site-check.sh]] في crontab: الديسك كل ساعة والموقع كل ٥ دقايق، والناتج في [[~/logs]] (درس cron). جرّب كل سطر بـ [[env -i]] قبل ما تحطه.`, done: R`[[crontab -l]] فيه السطرين، وبعد ١٠ دقايق [[~/logs/site.log]] فيه سطرين على الأقل، و [[env -i HOME="$HOME" PATH=/usr/bin:/bin bash ~/bin/disk-alert.sh 90]] بيشتغل من غير [[command not found]].` },
-        { lvl: 'صغير', t: R`logrotate للوجات سكربتاتك`, what: R`[[/etc/logrotate.d/my-scripts]] لـ [[/home/USER/logs/*.log]]: [[weekly]] و [[rotate 4]] و [[compress]] و [[missingok]] و [[notifempty]] و [[copytruncate]] (لأن cron بيفتح الملف ويقفله كل مرة، بس الأمان أحسن)، وجرّبه بـ [[-d]] وبعدين [[-f]] (درس logrotate).`, done: R`[[sudo logrotate -d /etc/logrotate.d/my-scripts]] مفيهوش [[error]]، وبعد [[-f]] فيه [[.1]] لكل لوج مش فاضي، و [[ls -l ~/logs]] اللوج الأصلي لسه صاحبه انت (copytruncate مبيغيّرش الملف نفسه). ولو الفولدر بتاعك writable للجروب هتشوف رسالة [[insecure permissions]] وهتحتاج [[su USER USER]].` },
-        { lvl: 'متوسط', t: R`مراقب موقع كامل`, what: R`[[site-check.sh]] من cron كل ٥ دقايق على ٣ مواقع من ملف، بتنبيه بعد ٣ مرات فشل ورا بعض وتنبيه لما يرجع، ولوجه بيتلف بـ logrotate، و [[disk-alert.sh]] كل ساعة بتنبيه مرة في اليوم. التنبيه بيتكتب في [[alerts.log]] (أو Telegram لو عملته في تاب VPS).`, done: R`وقّف سيرفر التجربة ١٥ دقيقة: سطر DOWN واحد بس، ولما يرجع سطر RECOVERED واحد. [[crontab -l]] فيه ٣ سطور بالظبط. و [[logrotate -d]] بيقول إنه بيعتبر لوج الموقع.` },
-        { lvl: 'متوسط', t: R`تنضيف أسبوعي للـ Downloads`, what: R`[[weekly-tidy.sh]]: بيشغّل [[organize.sh]] على [[~/Downloads]]، وبعدين [[cleanup-old.sh ~/Downloads/Other 30 --delete]]، و [[rename.sh]] على Images، ويكتب سطر ملخص (اتنقل كام واتمسح كام) في [[~/logs/tidy.log]]. من cron كل جمعة بـ [[flock -n]] عشان ميتشغّلش مرتين.`, done: R`على نسخة تجربة من فولدر Downloads: الملفات في فولدراتها، والقديم في Other اتمسح، والجديد لأ. تشغيلة تانية على طول: السطر في اللوج بيقول صفر. وتشغيلتين مع بعض: التانية بتخرج على طول من غير ما تعمل حاجة.` },
-        { lvl: 'كبير', t: R`ops-kit: تسطيب أدواتك على أي سيرفر`, what: R`[[install.sh]] بينسخ سكربتات الوحدة دي لـ [[~/bin]] لو اتغيرت بس ([[cmp -s]])، ويضيف سطور crontab من غير تكرار ([[crontab -l | grep -qF]] وبعدين [[(crontab -l; echo ...) | crontab -]])، ويكتب config لـ logrotate بـ [[sudo tee]] ويجرّبه بـ [[logrotate -d]]، وكل cron job بـ [[flock -n]] ولوج، و [[--uninstall]] بيشيل كل ده. [[set -euo pipefail]]، و trap ERR، ولوج للتسطيب نفسه.`, done: R`تشغيل [[install.sh]] تلات مرات: [[crontab -l | sort | uniq -d]] مبيطبعش حاجة (مفيش سطر متكرر)، و [[~/bin]] نفس الملفات. [[logrotate -d]] من غير error. و [[install.sh --uninstall]] بيرجّع [[crontab -l]] زي ما كان قبل التسطيب ([[diff]] على نسخة حفظتها). وخطوة فاشلة بتطبع رقم سطرها ومبتسيبش crontab نص متعدّل.`, ext: R`خليه يشتغل على سيرفر تاني بـ [[ssh host 'bash -s' < install.sh]]، وزوّد [[--check]] بيقولك إيه اللي مش متسطب من غير ما يغيّر حاجة.` },
-        { lvl: 'فكرة', t: R`أتمت أكتر حاجة بتزهق منها`, what: R`اختار مهمة بتتكرر عندك كل أسبوع (تنضيف، باك أب، تقارير، تحويل ملفات، فحص حاجة) وحوّلها لسكربت بنفس شكل سكربتات الوحدة: وضع تجربة، ولوج، وآمن لو اتشغّل مرتين، ومتجدول بـ cron، ولوجه بيتلف.`, done: R`السكربت اشتغل لوحده من cron أسبوع كامل من غير ما تلمسه، ولوجه بيقول عمل إيه كل مرة، ولما كسرته بقصد (ديسك مليان، ملف مش موجود) طلع رسالة مفهومة و exit code غير صفر.`, ext: R`زوّد تنبيه لو فشل (إيميل أو Telegram)، و README صغير لزميلك يسطّبه بنفسه.` },
+        { lvl: 'صغير', t: R`جدول الصبح`, what: R`حط [[disk-alert.sh]] و [[site-check.sh]] في crontab: الديسك كل ساعة والموقع كل ٥ دقايق، والناتج في [[~/logs]] (درس cron). جرّب كل سطر بـ [[env -i]] قبل ما تحطه.`, done: R`[[crontab -l]] فيه السطرين، وبعد ١٠ دقايق [[~/logs/site.log]] فيه سطرين على الأقل، و [[env -i HOME="$HOME" PATH=/usr/bin:/bin bash ~/bin/disk-alert.sh 90]] بيشتغل من غير [[command not found]].`, sol: R`~~~text crontab (p0.cron)
+0 * * * * $HOME/bin/disk-alert.sh 90 >> $HOME/logs/disk.log 2>&1
+*/5 * * * * $HOME/bin/site-check.sh http://127.0.0.1:8080/ >> $HOME/logs/site.log 2>&1
+~~~
+
+~~~bash
+cp disk-alert.sh site-check.sh ~/bin/ && chmod +x ~/bin/*.sh
+mkdir -p ~/logs
+env -i HOME="$HOME" PATH=/usr/bin:/bin bash ~/bin/disk-alert.sh 90; echo "exit=$?"
+env -i HOME="$HOME" PATH=/usr/bin:/bin bash ~/bin/site-check.sh http://127.0.0.1:8080/; echo "exit=$?"
+crontab p0.cron
+crontab -l
+# 10 minutes later:
+cat ~/logs/site.log
+~~~
+
+**هتشوف إيه:** السكربتين اشتغلوا في بيئة فاضية زي cron من غير [[command not found]]، والـ crontab فيه السطرين، وبعد ما cron شغّل السطر التاني مرتين لوحده، [[site.log]] فيه سطرين UP:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 بـ systemd و cron، يوزر ali؛ موقع تجربة بـ python3 -m http.server على 8080، والاستنا لحد ما cron يكتب سطرين)
+$ env -i HOME="$HOME" PATH=/usr/bin:/bin bash ~/bin/disk-alert.sh 90; echo "exit=$?"
+All disks below 90%
+exit=0
+$ env -i HOME="$HOME" PATH=/usr/bin:/bin bash ~/bin/site-check.sh http://127.0.0.1:8080/; echo "exit=$?"
+UP 200 http://127.0.0.1:8080/
+exit=0
+$ crontab p0.cron; crontab -l; date +%T
+0 * * * * $HOME/bin/disk-alert.sh 90 >> $HOME/logs/disk.log 2>&1
+*/5 * * * * $HOME/bin/site-check.sh http://127.0.0.1:8080/ >> $HOME/logs/site.log 2>&1
+23:43:03
+$ date +%T; cat ~/logs/site.log; ls ~/logs
+23:50:02
+UP 200 http://127.0.0.1:8080/
+UP 200 http://127.0.0.1:8080/
+app.log
+backup.log
+ops-kit-install.log
+site.log
+tidy.log
+weekly-report.log
+~~~
+
+**كل جزء بيعمل إيه:**
+- **[[env -i HOME="$HOME" PATH=/usr/bin:/bin]]:** بيشغّل السكربت ببيئة أفقر من cron. لو اشتغل هنا، مش هيقع من cron بسبب PATH.
+- **[[$HOME]] جوه السطر:** cron بيشغّل السطر بـ [[/bin/sh]]، و sh بيفك [[$HOME]] من البيئة اللي cron حطها. [[~]] كمان بتشتغل في sh، بس [[$HOME]] أوضح.
+- **[[>> ... 2>&1]]:** الناتج والأخطاء في نفس اللوج. disk.log مش هيظهر غير أول الساعة الجاية، عشان كده مش في [[ls ~/logs]] لسه (اللوجات التانية من المشاريع اللي بعده).
+- **[[*/5]]:** بيشتغل على الدقايق اللي بتقبل القسمة على ٥، مش بعد ٥ دقايق من التسطيب. عشان كده أول سطر ممكن ييجي بعد دقيقة.
+
+**الغلطة الشائعة:** تحط السطر في crontab من غير ما تجرّبه بـ [[env -i]]، وتعرف إنه واقع بعد أسبوع لما تحتاجه. ولو اللوج فاضي خالص، ابدأ بالـ PATH (تمرين بيئة cron في درس cron) وبعدين صلاحية التشغيل ([[chmod +x]]).` },
+        { lvl: 'صغير', t: R`logrotate للوجات سكربتاتك`, what: R`[[/etc/logrotate.d/my-scripts]] لـ [[/home/USER/logs/*.log]]: [[weekly]] و [[rotate 4]] و [[compress]] و [[missingok]] و [[notifempty]] و [[copytruncate]] (لأن cron بيفتح الملف ويقفله كل مرة، بس الأمان أحسن)، وجرّبه بـ [[-d]] وبعدين [[-f]] (درس logrotate).`, done: R`[[sudo logrotate -d /etc/logrotate.d/my-scripts]] مفيهوش [[error]]، وبعد [[-f]] فيه [[.1.gz]] لكل لوج مش فاضي ([[compress]] من غير [[delaycompress]] بيضغط على طول)، و [[ls -l ~/logs]] اللوج الأصلي لسه صاحبه انت (copytruncate مبيغيّرش الملف نفسه). ولو الفولدر بتاعك writable للجروب هتشوف رسالة [[insecure permissions]] وهتحتاج [[su USER USER]].`, sol: R`~~~text /etc/logrotate.d/my-scripts
+/home/ali/logs/*.log {
+    su ali ali
+    weekly
+    rotate 4
+    compress
+    missingok
+    notifempty
+    copytruncate
+}
+~~~
+
+~~~bash
+sudo tee /etc/logrotate.d/my-scripts > /dev/null < my-scripts.conf
+sudo logrotate -d /etc/logrotate.d/my-scripts 2>&1 | grep -ciE "^error"
+sudo logrotate -f /etc/logrotate.d/my-scripts
+ls -l ~/logs
+~~~
+
+**هتشوف إيه:** [[-d]] من غير ولا error، و [[-f]] لف كل لوج فيه كلام: جنبه [[.1.gz]]، واللوج الأصلي لسه صاحبه ali و 0 بايت. [[empty.log]] الفاضي متلفش بسبب [[notifempty]]:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 بـ systemd، يوزر ali بـ sudo؛ ~/logs فيه لوجات من المشاريع اللي فاتت)
+$ cat /etc/logrotate.d/my-scripts; sudo logrotate -d /etc/logrotate.d/my-scripts 2>&1 | grep -ciE "^error"
+/home/ali/logs/*.log {
+    su ali ali
+    weekly
+    rotate 4
+    compress
+    missingok
+    notifempty
+    copytruncate
+}
+0
+$ sudo logrotate -f /etc/logrotate.d/my-scripts; ls -l ~/logs
+total 24
+-rw-r--r-- 1 ali ali   0 Dec 23 23:50 app.log
+-rw-r--r-- 1 ali ali  52 Dec 23 23:43 app.log.1.gz
+-rw-r--r-- 1 ali ali   0 Dec 23 23:50 backup.log
+-rw-r--r-- 1 ali ali  31 Dec 23 23:50 backup.log.1.gz
+-rw-r--r-- 1 ali ali   0 Dec 23 23:50 empty.log
+-rw-r--r-- 1 ali ali   0 Dec 23 23:50 ops-kit-install.log
+-rw-r--r-- 1 ali ali 255 Dec 23 23:43 ops-kit-install.log.1.gz
+-rw-rw-r-- 1 ali ali   0 Dec 23 23:50 site.log
+-rw-rw-r-- 1 ali ali  51 Dec 23 23:50 site.log.1.gz
+-rw-r--r-- 1 ali ali   0 Dec 23 23:50 tidy.log
+-rw-r--r-- 1 ali ali 112 Dec 23 23:43 tidy.log.1.gz
+-rw-r--r-- 1 ali ali   0 Dec 23 23:50 weekly-report.log
+-rw-r--r-- 1 ali ali  73 Dec 23 23:43 weekly-report.log.1.gz
+~~~
+
+**كل جزء بيعمل إيه:**
+- **[[su ali ali]]:** logrotate بيشتغل root، والسطر ده بيخليه يلف الفولدر ده كأنه ali. من غيره، فولدر الجروب يقدر يكتب فيه بيترفض.
+- **[[copytruncate]]:** بينسخ المحتوى لـ [[.1]] ويفضّي الملف نفسه، فالملف مبيتغيرش: نفس الصاحب ونفس الصلاحيات، وأي سكربت فاتحه بيكمّل فيه.
+- **[[compress]] من غير [[delaycompress]]:** النسخة القديمة بتتضغط في نفس اللفة، فطلعت [[.1.gz]] على طول. [[delaycompress]] مهم بس لتطبيق ممكن يكون لسه بيكتب في [[.1]]، وهنا copytruncate مخلّي الكتابة في الملف الأصلي.
+- **[[site.log]] صلاحياته [[rw-rw-r--]]:** cron هو اللي عمله بالـ umask بتاعه، و copytruncate سابه بنفس الصلاحيات.
+- **[[weekly]] و [[rotate 4]]:** شهر تقريبًا من اللوجات، والأقدم بيتمسح.
+
+**الغلطة اللي بتحصل:** فولدر اللوجات بقى 775 (الجروب يكتب فيه)، والـ config من غير [[su]]:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ نسخة من الـ config من غير سطر su، و chmod 775 ~/logs)
+$ ls -ld ~/logs; sudo logrotate -d /etc/logrotate.d/my-scripts-nosu 2>&1 | grep -iE "^error"; sudo logrotate -d /etc/logrotate.d/my-scripts 2>&1 | grep -ciE "^error"
+drwxrwxr-x 2 ali ali 4096 Dec 23 23:50 /home/ali/logs
+error: skipping "/home/ali/logs/app.log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
+error: skipping "/home/ali/logs/backup.log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
+error: skipping "/home/ali/logs/empty.log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
+error: skipping "/home/ali/logs/ops-kit-install.log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
+error: skipping "/home/ali/logs/site.log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
+error: skipping "/home/ali/logs/tidy.log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
+error: skipping "/home/ali/logs/weekly-report.log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
+0
+~~~
+
+logrotate رفض يلف وقال السبب. نفس الفولدر مع [[su ali ali]] عدّى من غير ولا error.` },
+        { lvl: 'متوسط', t: R`مراقب موقع كامل`, what: R`[[site-check.sh]] من cron كل ٥ دقايق على ٣ مواقع من ملف، بتنبيه بعد ٣ مرات فشل ورا بعض وتنبيه لما يرجع، ولوجه بيتلف بـ logrotate، و [[disk-alert.sh]] كل ساعة بتنبيه مرة في اليوم. التنبيه بيتكتب في [[alerts.log]] (أو Telegram لو عملته في تاب VPS).`, done: R`وقّف سيرفر التجربة ١٥ دقيقة: سطر DOWN واحد بس، ولما يرجع سطر RECOVERED واحد. [[crontab -l]] فيه ٣ سطور بالظبط. و [[logrotate -d]] بيقول إنه بيعتبر لوج الموقع.`, sol: R`~~~text crontab (p2.cron)
+PATH=/usr/local/bin:/usr/bin:/bin
+*/5 * * * * flock -n /tmp/site.lock $HOME/bin/check-all.sh $HOME/sites.txt >> $HOME/logs/site.log 2>&1
+0 * * * * $HOME/bin/disk-alert.sh 90 >> $HOME/logs/disk.log 2>&1
+~~~
+
+~~~text sites.txt
+http://127.0.0.1:8080/
+http://127.0.0.1:8081/
+http://127.0.0.1:8083/
+~~~
+
+~~~bash تشغيل سطر cron زي cron بالظبط (بدل ما تستنى ١٥ دقيقة)
+tick() {
+  env -i HOME="$HOME" LOGNAME=ali SHELL=/bin/sh \
+    PATH="$(crontab -l | sed -n 's/^PATH=//p')" \
+    sh -c "$(crontab -l | grep check-all | cut -d' ' -f6-)"
+}
+~~~
+
+السكربتات: [[site-check.sh]] بعداد الـ ٣ مرات (التمرين التالت في درس site-check.sh)، و [[check-all.sh]] (التمرين التاني)، و [[disk-alert.sh]] بتاع «مرة في اليوم» (التمرين التالت في درس disk-alert.sh)، ولوجهم في [[~/logs]] اللي [[my-scripts]] بتاع المشروع اللي فات بيلفه.
+
+**هتشوف إيه:** ٣ مواقع شغالين. وقفنا 8083 وشغّلنا السطر ٣ مرات (يعني ١٥ دقيقة من cron): DOWN واحد بس في alerts.log. رجّعناه: RECOVERED واحد. و [[crontab -l]] ٣ سطور، و logrotate بيعتبر site.log، والديسك بينبّه مرة واحدة:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 بـ systemd و cron، يوزر ali؛ كل «tick» بيشغّل سطر الـ crontab بنفس البيئة اللي cron بيديها)
+$ crontab p2.cron; crontab -l; crontab -l | wc -l
+PATH=/usr/local/bin:/usr/bin:/bin
+*/5 * * * * flock -n /tmp/site.lock $HOME/bin/check-all.sh $HOME/sites.txt >> $HOME/logs/site.log 2>&1
+0 * * * * $HOME/bin/disk-alert.sh 90 >> $HOME/logs/disk.log 2>&1
+3
+$ tick; tail -n 4 ~/logs/site.log
+UP 200 http://127.0.0.1:8080/
+UP 200 http://127.0.0.1:8081/
+UP 200 http://127.0.0.1:8083/
+down: 0
+$ for i in 1 2 3; do tick; done; tail -n 2 ~/logs/site.log; cat ~/.cache/site-check/alerts.log
+DOWN 000 http://127.0.0.1:8083/ (fail 3)
+down: 1
+[2026-12-23 23:50:04] DOWN: http://127.0.0.1:8083/ returned 000 (3 times in a row)
+$ tick; tail -n 4 ~/logs/site.log; cat ~/.cache/site-check/alerts.log; grep -c DOWN ~/.cache/site-check/alerts.log
+UP 200 http://127.0.0.1:8081/
+[2026-12-23 23:50:05] RECOVERED: http://127.0.0.1:8083/ is back (200)
+UP 200 http://127.0.0.1:8083/
+down: 0
+[2026-12-23 23:50:04] DOWN: http://127.0.0.1:8083/ returned 000 (3 times in a row)
+[2026-12-23 23:50:05] RECOVERED: http://127.0.0.1:8083/ is back (200)
+1
+$ sudo logrotate -d /etc/logrotate.d/my-scripts 2>&1 | grep "considering log /home/ali/logs/site.log"
+considering log /home/ali/logs/site.log
+$ env -i HOME="$HOME" PATH=/usr/bin:/bin bash ~/bin/disk-alert.sh 1; env -i HOME="$HOME" PATH=/usr/bin:/bin bash ~/bin/disk-alert.sh 1; echo "exit=$?"; cat ~/.cache/disk-alert/alerts.log
+[2026-12-23 23:50:05] WARNING: /etc/hosts is 2% full (limit 1%)
+exit=1
+[2026-12-23 23:50:05] WARNING: /etc/hosts is 2% full (limit 1%)
+~~~
+
+**التصميم وليه:**
+- **[[PATH=]] في أول الـ crontab:** بيتطبّق على كل السطور اللي تحته، فكل سطر بيلاقي نفس البرامج على أي توزيعة.
+- **[[flock -n /tmp/site.lock]]:** لو موقع بطيء وفحص الـ ٣ أخد أكتر من ٥ دقايق، التشغيلة الجاية بتخرج بدل ما تتراكم.
+- **العداد في ملف لكل موقع:** cron بيشغّل عملية جديدة كل مرة، فالذاكرة الوحيدة بين التشغيلات ملفات. علشان كده [[~/.cache/site-check]] و [[~/.cache/disk-alert]].
+- **الـ tick:** بياخد سطر الـ check-all من [[crontab -l]] نفسه ويشغّله بـ [[sh -c]] بالبيئة اللي cron بيديها، فاللي اتجرّب هو السطر المتسطب مش نسخة منه. وسيرفر واقع ١٥ دقيقة من cron هو نفس ٣ تشغيلات ورا بعض.
+- **disk-alert بحد 1:** عشان يبقى فيه تحذير نجرّب عليه. اتنين ورا بعض، [[alerts.log]] سطر واحد، والكود 1 لأن المشكلة لسه موجودة.
+
+**الغلطة الشائعة:** سطر لكل موقع في الـ crontab. ٣ مواقع يعني ٣ سطور بنفس الشكل، وموقع رابع يعني تعدّل الـ crontab. اللستة في ملف بيخلّي التعديل في [[sites.txt]] بس، و [[crontab -l]] ثابت ٣ سطور.` },
+        { lvl: 'متوسط', t: R`تنضيف أسبوعي للـ Downloads`, what: R`[[weekly-tidy.sh]]: بيشغّل [[organize.sh]] على [[~/Downloads]]، وبعدين [[cleanup-old.sh ~/Downloads/Other 30 --delete]]، و [[rename.sh]] على Images، ويكتب سطر ملخص (اتنقل كام واتمسح كام) في [[~/logs/tidy.log]]. من cron كل جمعة بـ [[flock -n]] عشان ميتشغّلش مرتين.`, done: R`على نسخة تجربة من فولدر Downloads: الملفات في فولدراتها، والقديم في Other اتمسح، والجديد لأ. تشغيلة تانية على طول: السطر في اللوج بيقول صفر. وتشغيلتين مع بعض: التانية بتخرج على طول من غير ما تعمل حاجة.`, sol: R`~~~bash weekly-tidy.sh
+#!/usr/bin/env bash
+# weekly-tidy.sh [DIR]: organize DIR (default ~/Downloads), delete Other/ files older than 30 days,
+# rename Images/, and write one summary line to ~/logs/tidy.log. Only one copy runs at a time.
+set -euo pipefail
+DIR="$__{1:-$HOME/Downloads}"
+BIN="$(cd "$(dirname "$0")" && pwd)"
+LOG="$HOME/logs/tidy.log"
+mkdir -p "$HOME/logs"
+
+exec 9> /tmp/weekly-tidy.lock
+flock -n 9 || { echo "weekly-tidy is already running" >&2; exit 1; }
+[[ -n $__{TIDY_PAUSE:-} ]] && sleep "$TIDY_PAUSE"            # test hook: hold the lock for a while
+
+moved=$(bash "$BIN/organize.sh" "$DIR" 2>/dev/null | wc -l)
+deleted=0
+if [[ -d "$DIR/Other" ]]; then
+  deleted=$(bash "$BIN/cleanup-old.sh" "$DIR/Other" 30 --delete | sed -n 's/^Deleted \([0-9]*\) files.*/\1/p')
+fi
+renamed=0
+if [[ -d "$DIR/Images" ]]; then
+  renamed=$(cd "$DIR/Images" && bash "$BIN/rename.sh" | wc -l)
+fi
+line="$(date '+%F %T') moved=$moved deleted=$__{deleted:-0} renamed=$renamed dir=$DIR"
+echo "$line" >> "$LOG"
+echo "$line"
+~~~
+
+~~~text سطر الـ crontab
+0 10 * * 5 $HOME/bin/weekly-tidy.sh >> $HOME/logs/tidy-cron.log 2>&1
+~~~
+
+**هتشوف إيه:** في الأول الملفات مرمية، وبعد التشغيل كل واحد في فولدره، وصور Images اتغيرت أساميها، و [[old-thing.bin]] (عمره ٦٠ يوم) اتمسح و [[fresh.bin]] لأ. التشغيلة التانية كلها أصفار (أول سطر هو اللي طبعته، وبعده [[tidy.log]] بسطرين). تشغيلتين مع بعض: التانية خرجت على طول بـ 1. وسطر الـ crontab اتجرّب واتشال تاني:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 بـ systemd و cron، يوزر ali؛ نسخة تجربة من Downloads)
+$ find /home/ali/lab/p3/Downloads -type f | sort | sed 's#/home/ali/lab/p3/Downloads/##'
+Beach Day.JPG
+Other/fresh.bin
+Other/old-thing.bin
+README
+Team Photo.png
+notes.xyz
+report.pdf
+setup.deb
+$ bash ~/bin/weekly-tidy.sh /home/ali/lab/p3/Downloads; find /home/ali/lab/p3/Downloads -type f | sort | sed 's#/home/ali/lab/p3/Downloads/##'
+2026-12-23 23:43:03 moved=5 deleted=1 renamed=2 dir=/home/ali/lab/p3/Downloads
+Documents/report.pdf
+Images/2026-10-29_beach-day.jpg
+Images/2026-10-29_team-photo.png
+Installers/setup.deb
+Other/fresh.bin
+Other/notes.xyz
+README
+$ bash ~/bin/weekly-tidy.sh /home/ali/lab/p3/Downloads; cat ~/logs/tidy.log
+2026-12-23 23:43:03 moved=0 deleted=0 renamed=0 dir=/home/ali/lab/p3/Downloads
+2026-12-23 23:43:03 moved=5 deleted=1 renamed=2 dir=/home/ali/lab/p3/Downloads
+2026-12-23 23:43:03 moved=0 deleted=0 renamed=0 dir=/home/ali/lab/p3/Downloads
+$ TIDY_PAUSE=3 bash ~/bin/weekly-tidy.sh /home/ali/lab/p3/Downloads > /dev/null & sleep 0.5; bash ~/bin/weekly-tidy.sh /home/ali/lab/p3/Downloads; echo "exit=$?"; wait
+weekly-tidy is already running
+exit=1
+$ (crontab -l; echo '0 10 * * 5 $HOME/bin/weekly-tidy.sh >> $HOME/logs/tidy-cron.log 2>&1') | crontab -; crontab -l | tail -n 1; crontab ~/lab/p0-saved.cron; crontab -l | wc -l
+0 10 * * 5 $HOME/bin/weekly-tidy.sh >> $HOME/logs/tidy-cron.log 2>&1
+2
+~~~
+
+**كل جزء بيعمل إيه:**
+- **[[BIN="$(cd "$(dirname "$0")" && pwd)"]]:** بيلاقي organize.sh و cleanup-old.sh و rename.sh جنبه في نفس الفولدر، من غير ما يعتمد على PATH.
+- **[[exec 9> /tmp/weekly-tidy.lock]] و [[flock -n 9]]:** القفل جوه السكربت نفسه، فسطر الـ crontab بسيط، وأي حد يشغّله بإيده وهو شغال من cron بيخرج على طول. القفل بيتفك لوحده لما السكربت يخلص، حتى لو وقع.
+- **[[TIDY_PAUSE]]:** باب للتجربة بس: بيمسك القفل ٣ ثواني عشان نلحق نشغّل التانية جنبه. من cron مش موجود فمبيعملش حاجة.
+- **الأعداد:** organize بيطبع سطر لكل ملف اتنقل، فـ [[wc -l]] هو العدد. cleanup-old بيطبع [[Deleted N files]]، و [[sed -n 's/.../\1/p']] بيطلّع الرقم بس. و rename بيطبع سطر لكل اسم اتغير.
+- **README فضل برا:** organize.sh الأصلي بيلف على [[*.*]] بس. لو عايزه يتنقل، استخدم نسخة التمرين التالت في درس organize.sh.
+
+**الغلطة الشائعة:** تحط [[flock -n]] في الـ crontab بس. التشغيلة بإيدك مش هتعدّي على القفل، وهتشتغل جنب بتاعة cron وانت مش واخد بالك.` },
+        { lvl: 'كبير', t: R`ops-kit: تسطيب أدواتك على أي سيرفر`, what: R`[[install.sh]] بينسخ سكربتات الوحدة دي لـ [[~/bin]] لو اتغيرت بس ([[cmp -s]])، ويضيف سطور crontab من غير تكرار ([[crontab -l | grep -qF]] وبعدين [[(crontab -l; echo ...) | crontab -]])، ويكتب config لـ logrotate بـ [[sudo tee]] ويجرّبه بـ [[logrotate -d]]، وكل cron job بـ [[flock -n]] ولوج، و [[--uninstall]] بيشيل كل ده. [[set -euo pipefail]]، و trap ERR، ولوج للتسطيب نفسه.`, done: R`تشغيل [[install.sh]] تلات مرات: [[crontab -l | sort | uniq -d]] مبيطبعش حاجة (مفيش سطر متكرر)، و [[~/bin]] نفس الملفات. [[logrotate -d]] من غير error. و [[install.sh --uninstall]] بيرجّع [[crontab -l]] زي ما كان قبل التسطيب ([[diff]] على نسخة حفظتها). وخطوة فاشلة بتطبع رقم سطرها ومبتسيبش crontab نص متعدّل.`, ext: R`خليه يشتغل على سيرفر تاني بـ [[ssh host 'bash -s' < install.sh]]، وزوّد [[--check]] بيقولك إيه اللي مش متسطب من غير ما يغيّر حاجة.`, sol: R`~~~bash install.sh
+#!/usr/bin/env bash
+# install.sh [--uninstall]: put the ops scripts in ~/bin, their cron jobs in crontab, and a logrotate config.
+# Run it as many times as you like: it only changes what is different. Our crontab lines end with "# ops-kit".
+set -Eeuo pipefail
+KIT="$(cd "$(dirname "$0")" && pwd)/scripts"
+BIN="$HOME/bin"
+LOGS="$HOME/logs"
+TAG="# ops-kit"
+ROT=/etc/logrotate.d/ops-kit-$USER
+ILOG="$LOGS/ops-kit-install.log"
+MANIFEST="$BIN/.ops-kit-files"      # the files this kit put in ~/bin (only these get removed on --uninstall)
+mkdir -p "$BIN" "$LOGS"
+say() { echo "$(date '+%F %T') $*" | tee -a "$ILOG"; }
+trap 'say "FAILED at line $LINENO: $BASH_COMMAND (crontab not touched by this step)"' ERR
+
+JOBS=(
+  "0 * * * * flock -n /tmp/ops-disk.lock $BIN/disk-alert.sh 90 >> $LOGS/disk.log 2>&1 $TAG"
+  "*/5 * * * * flock -n /tmp/ops-site.lock $BIN/check-all.sh $HOME/sites.txt >> $LOGS/site.log 2>&1 $TAG"
+  "30 4 * * * flock -n /tmp/ops-logs.lock $BIN/log-cleanup.sh $HOME/myapp/logs >> $LOGS/log-cleanup.log 2>&1 $TAG"
+)
+
+install_crontab() {                  # install_crontab FILE: replace the whole crontab in one step
+  crontab "$1"
+}
+
+if [[ $__{1:-} == --uninstall ]]; then
+  NEW=$(mktemp); trap 'rm -f "$NEW"' EXIT
+  crontab -l 2>/dev/null | grep -vF "$TAG" > "$NEW" || true
+  if [[ -s $NEW ]]; then install_crontab "$NEW"; else crontab -r 2>/dev/null || true; fi
+  if [[ -f $MANIFEST ]]; then
+    while read -r dest; do
+      if [[ -f "$dest.before-ops-kit" ]]; then mv -f "$dest.before-ops-kit" "$dest"   # put back the user's own copy
+      else rm -f "$dest"; fi
+    done < "$MANIFEST"
+    rm -f "$MANIFEST"
+  fi
+  sudo rm -f "$ROT"
+  say "uninstalled"
+  exit 0
+fi
+
+# 1) scripts: copy only the ones that changed
+for f in "$KIT"/*.sh; do
+  dest="$BIN/$__{f##*/}"
+  if cmp -s "$f" "$dest"; then say "ok      $dest"; continue; fi
+  mine=0; grep -qxF "$dest" "$MANIFEST" 2>/dev/null && mine=1
+  if [[ -e $dest && ! -e $dest.before-ops-kit ]] && (( ! mine )); then   # not ours: keep the first copy
+    cp -p "$dest" "$dest.before-ops-kit"
+  fi
+  cp "$f" "$dest"; chmod 755 "$dest"
+  (( mine )) || echo "$dest" >> "$MANIFEST"
+  say "changed $dest"
+done
+
+# 2) logrotate: write, then let logrotate -d check it
+NEWROT=$(mktemp); trap 'rm -f "$NEWROT" "$__{NEWCRON:-}"' EXIT
+cat > "$NEWROT" <<EOF
+$LOGS/*.log {
+    su $USER $USER
+    weekly
+    rotate 4
+    compress
+    missingok
+    notifempty
+    copytruncate
+}
+EOF
+# shellcheck disable=SC2024  # the redirect reads our own temp file as us: only tee needs root
+if sudo cmp -s "$NEWROT" "$ROT"; then say "ok      $ROT"
+else sudo tee "$ROT" < "$NEWROT" > /dev/null; sudo chmod 644 "$ROT"; say "changed $ROT"; fi
+sudo logrotate -d "$ROT" 2>&1 | grep -q '^error' && { say "logrotate -d found errors in $ROT"; exit 1; }
+
+# 3) crontab last: build the whole new crontab in a file, then install it in one step
+NEWCRON=$(mktemp)
+crontab -l 2>/dev/null > "$NEWCRON" || true
+added=0
+for job in "$__{JOBS[@]}"; do
+  grep -qxF "$job" "$NEWCRON" || { echo "$job" >> "$NEWCRON"; added=$((added + 1)); }
+done
+if (( added )); then install_crontab "$NEWCRON"; say "changed crontab (+$added lines)"; else say "ok      crontab"; fi
+~~~
+
+~~~text الفولدر
+ops-kit/
+├── install.sh
+└── scripts/
+    ├── check-all.sh
+    ├── disk-alert.sh
+    ├── log-cleanup.sh
+    └── site-check.sh
+~~~
+
+**هتشوف إيه:** قبل التسطيب في [[~/bin]] نسخة log-cleanup.sh بتاعة اليوزر نفسه، read-only. أول تشغيلة وقعت عند نسخ الملف ده: الرسالة فيها رقم السطر والأمر، والـ crontab زي ما هو بالظبط. بعد [[chmod 644]] اشتغل، والتشغيلات اللي بعدها كلها ok. مفيش سطر متكرر، والـ manifest فيه الملفات اللي التسطيب حطها بس. و [[--uninstall]] رجّع الـ crontab زي الأول، ورجّع نسخة log-cleanup.sh بتاعة اليوزر، وساب disk-alert.sh و site-check.sh لأنهم كانوا موجودين قبله:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 بـ systemd و cron، يوزر ali بـ sudo؛ الـ crontab فيه سطرين المشروع الأول قبل التسطيب)
+$ crontab -l > before.cron; cat before.cron; ls -l ~/bin/log-cleanup.sh
+0 * * * * $HOME/bin/disk-alert.sh 90 >> $HOME/logs/disk.log 2>&1
+*/5 * * * * $HOME/bin/site-check.sh http://127.0.0.1:8080/ >> $HOME/logs/site.log 2>&1
+-r--r--r-- 1 ali ali 36 Dec 23 23:43 /home/ali/bin/log-cleanup.sh
+$ bash ops-kit/install.sh; echo "exit=$?"; crontab -l | diff before.cron - && echo "crontab untouched"
+2026-12-23 23:43:06 changed /home/ali/bin/check-all.sh
+2026-12-23 23:43:06 ok      /home/ali/bin/disk-alert.sh
+cp: cannot create regular file '/home/ali/bin/log-cleanup.sh': Permission denied
+2026-12-23 23:43:06 FAILED at line 50: cp "$f" "$dest" (crontab not touched by this step)
+exit=1
+crontab untouched
+$ chmod 644 ~/bin/log-cleanup.sh; bash ops-kit/install.sh
+2026-12-23 23:43:06 ok      /home/ali/bin/check-all.sh
+2026-12-23 23:43:06 ok      /home/ali/bin/disk-alert.sh
+2026-12-23 23:43:06 changed /home/ali/bin/log-cleanup.sh
+2026-12-23 23:43:06 ok      /home/ali/bin/site-check.sh
+2026-12-23 23:43:06 changed /etc/logrotate.d/ops-kit-ali
+2026-12-23 23:43:07 changed crontab (+3 lines)
+$ bash ops-kit/install.sh > /dev/null; bash ops-kit/install.sh | tail -n 3
+2026-12-23 23:43:07 ok      /home/ali/bin/site-check.sh
+2026-12-23 23:43:07 ok      /etc/logrotate.d/ops-kit-ali
+2026-12-23 23:43:07 ok      crontab
+$ crontab -l | sort | uniq -d | wc -l; crontab -l | wc -l; cat ~/bin/.ops-kit-files; ls ~/bin
+0
+5
+/home/ali/bin/check-all.sh
+/home/ali/bin/log-cleanup.sh
+check-all.sh
+cleanup-old.sh
+disk-alert.sh
+log-cleanup.sh
+log-cleanup.sh.before-ops-kit
+organize.sh
+rename.sh
+site-check.sh
+weekly-report.sh
+weekly-tidy.sh
+$ sudo logrotate -d /etc/logrotate.d/ops-kit-ali 2>&1 | grep -ciE "^error"; sudo logrotate -d /etc/logrotate.d/ops-kit-ali 2>&1 | grep -m1 "rotating pattern"
+0
+rotating pattern: /home/ali/logs/*.log  weekly (4 rotations)
+$ bash ops-kit/install.sh --uninstall; crontab -l | diff before.cron - && echo "crontab is back to before"; ls /etc/logrotate.d/ | grep -c ops-kit; ls -A ~/bin; cat ~/bin/log-cleanup.sh
+2026-12-23 23:43:07 uninstalled
+crontab is back to before
+0
+cleanup-old.sh
+disk-alert.sh
+log-cleanup.sh
+organize.sh
+rename.sh
+site-check.sh
+weekly-report.sh
+weekly-tidy.sh
+#!/bin/sh
+echo "my own log-cleanup"
+~~~
+
+**التصميم وليه:**
+
+| الجزء | بيعمل إيه | ليه |
+|---|---|---|
+| [[cmp -s]] قبل [[cp]] | بينسخ اللي اتغير بس | التشغيلة التانية متلمسش حاجة، و «ok» بتقول إن كل حاجة زي ما هي |
+| [[.ops-kit-files]] | ملف فيه كل ملف التسطيب حطه | [[--uninstall]] بيمسح اللي في الملف ده بس |
+| [[.before-ops-kit]] | نسخة من ملف اليوزر قبل ما نكتب فوقه | [[--uninstall]] بيرجّعها. أول نسخة بس، عشان تشغيلة تانية متكتبش فوق الأصل |
+| [[sudo tee]] ثم [[logrotate -d]] | الـ config بيتكتب ويتفحص | config غلط يوقف التسطيب قبل الـ crontab |
+| الـ crontab آخر خطوة | الجديد بيتبني في ملف مؤقت وبيتركّب مرة واحدة | لو حاجة قبله وقعت، الـ crontab متلمسش خالص |
+| [[grep -qxF]] و [[# ops-kit]] | السطر بيتزود لو مش موجود بالحرف، وكل سطر عليه علامة | مفيش تكرار، و [[grep -vF]] بيشيل سطورنا بس |
+| [[flock -n]] في كل job | تشغيلة واحدة بس من كل job | فحص بطيء ميتراكمش |
+| [[trap ... ERR]] و [[set -E]] | سطر في اللوج فيه رقم السطر والأمر | [[ops-kit-install.log]] بيقول إيه اللي وقع |
+
+**الغلطة اللي حصلت:** أول نسخة من [[--uninstall]] كانت بتمسح من [[~/bin]] أي ملف اسمه زي ملفات الكيت. جرّبناها على home فيه disk-alert.sh و site-check.sh من قبل التسطيب:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ install-v1.sh = النسخة الأولى، و HOME فولدر تجربة)
+$ ls ~/lab/cp4-home/bin; HOME=~/lab/cp4-home bash ops-kit/install-v1.sh > /dev/null; HOME=~/lab/cp4-home bash ops-kit/install-v1.sh --uninstall; ls ~/lab/cp4-home/bin; crontab -l | diff before.cron - && echo "crontab is back to before"
+disk-alert.sh
+site-check.sh
+2026-12-23 23:43:07 uninstalled
+crontab is back to before
+~~~
+
+الـ crontab رجع صح، بس سكربتين مكانوش بتوع التسطيب اتمسحوا، وسطور المشروع الأول في الـ crontab بقت بتشغّل ملفات مش موجودة. وفيه غلطة تانية لقيناها في التجربة: أول نسخة من الـ backup كانت بتتعمل كل مرة بـ [[cp -p]]، فلما الأصل كان read-only، النسخة طلعت read-only، والتشغيلة اللي بعدها وقعت وهي بتكتب فوقها. الحل: الـ backup بيتعمل مرة واحدة بس. الدرس: uninstall يشيل اللي انت حطيته بس، ويرجّع اللي كان موجود.` },
+        { lvl: 'فكرة', t: R`أتمت أكتر حاجة بتزهق منها`, what: R`اختار مهمة بتتكرر عندك كل أسبوع (تنضيف، باك أب، تقارير، تحويل ملفات، فحص حاجة) وحوّلها لسكربت بنفس شكل سكربتات الوحدة: وضع تجربة، ولوج، وآمن لو اتشغّل مرتين، ومتجدول بـ cron، ولوجه بيتلف.`, done: R`السكربت اشتغل لوحده من cron أسبوع كامل من غير ما تلمسه، ولوجه بيقول عمل إيه كل مرة، ولما كسرته بقصد (ديسك مليان، ملف مش موجود) طلع رسالة مفهومة و exit code غير صفر.`, ext: R`زوّد تنبيه لو فشل (إيميل أو Telegram)، و README صغير لزميلك يسطّبه بنفسه.`, sol: R`مثال: تقرير أسبوعي صغير عن اللوجات (كام سطر وكام ERROR في كل لوج) بدل ما تفتحهم واحد واحد كل اتنين.
+
+~~~bash weekly-report.sh
+#!/usr/bin/env bash
+# weekly-report.sh [-n]: a small weekly report of ~/logs (size, lines, ERROR lines) into ~/reports/report-YEAR-wWEEK.txt
+# Safe to run twice in a week: the report is rewritten only if it changed. -n prints it and writes nothing.
+set -euo pipefail
+DRY=0; [[ "$__{1:-}" == "-n" ]] && DRY=1
+LOGS="$__{LOGS:-$HOME/logs}"
+OUT_DIR="$HOME/reports"
+RUNLOG="$HOME/logs/weekly-report.log"
+[[ -d "$LOGS" ]] || { echo "no logs folder: $LOGS (nothing to report)" >&2; exit 2; }
+
+week=$(date +%G-w%V)
+OUT="$OUT_DIR/report-$week.txt"
+NEW=$(mktemp); trap 'rm -f "$NEW"' EXIT
+{
+  echo "report for $week"
+  printf '%-22s %8s %7s %7s\n' FILE SIZE LINES ERRORS
+  shopt -s nullglob
+  for f in "$LOGS"/*.log; do
+    [[ "$f" == "$RUNLOG" ]] && continue          # this script's own log changes every run
+    printf '%-22s %8s %7d %7d\n' "$__{f##*/}" "$(du -h "$f" | cut -f1)" "$(wc -l < "$f")" "$(grep -c ERROR "$f" || true)"
+  done
+} > "$NEW"
+
+if (( DRY )); then cat "$NEW"; exit 0; fi
+mkdir -p "$OUT_DIR"
+if cmp -s "$NEW" "$OUT"; then
+  result="ok (no change)"
+else
+  cp "$NEW" "$OUT"; result="written"
+fi
+echo "$(date '+%F %T') $week $result" >> "$RUNLOG"
+echo "$OUT: $result"
+~~~
+
+~~~text سطر الـ crontab
+0 8 * * 1 $HOME/bin/weekly-report.sh >> $HOME/logs/weekly-report.log 2>&1
+~~~
+
+**هتشوف إيه:** [[-n]] طبع التقرير ومعملش فولدر. التشغيلة الأولى كتبت الملف، والتانية في نفس الأسبوع قالت [[ok (no change)]]. ولوجات مش موجودة طلّعت رسالة مفهومة وكود 2:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 بـ systemd و cron، يوزر ali؛ ~/logs فيه app.log بسطرين ERROR ولوجات المشاريع اللي فاتت)
+$ bash ~/bin/weekly-report.sh -n; ls ~/reports 2>&1
+report for 2026-w52
+FILE                       SIZE   LINES  ERRORS
+app.log                    4.0K       4       2
+backup.log                 4.0K       1       0
+tidy.log                   4.0K       3       0
+ls: cannot access '/home/ali/reports': No such file or directory
+$ bash ~/bin/weekly-report.sh; bash ~/bin/weekly-report.sh; cat ~/logs/weekly-report.log
+/home/ali/reports/report-2026-w52.txt: written
+/home/ali/reports/report-2026-w52.txt: ok (no change)
+2026-12-23 23:43:06 2026-w52 written
+2026-12-23 23:43:06 2026-w52 ok (no change)
+$ LOGS=/nope bash ~/bin/weekly-report.sh; echo "exit=$?"
+no logs folder: /nope (nothing to report)
+exit=2
+$ (crontab -l; echo '0 8 * * 1 $HOME/bin/weekly-report.sh >> $HOME/logs/weekly-report.log 2>&1') | crontab -; crontab -l | tail -n 1; crontab ~/lab/p0-saved.cron
+0 8 * * 1 $HOME/bin/weekly-report.sh >> $HOME/logs/weekly-report.log 2>&1
+~~~
+
+**التصميم وليه:**
+- **وضع تجربة:** [[-n]] بيبني التقرير في ملف مؤقت ويطبعه، ومبيعملش [[~/reports]].
+- **آمن لو اتشغّل مرتين:** اسم الملف فيه السنة ورقم الأسبوع ([[%G-w%V]])، و [[cmp -s]] بيمنع الكتابة لو مفيش جديد. لوج السكربت نفسه مش في التقرير، لأنه بيتغير كل تشغيلة.
+- **لوج لكل تشغيلة:** سطر في [[weekly-report.log]] بيقول كتب ولا لأ. ولوجه جوه [[~/logs]]، فـ logrotate بتاع [[my-scripts]] بيلفه.
+- **الفشل مفهوم:** فولدر مش موجود يعني رسالة و [[exit 2]]، فـ cron-run.sh أو أي حاجة بتراقب الكود هتشوفه.
+- **[[grep -c ERROR "$f" || true]]:** grep بيخرج 1 لو ملقاش، و [[set -e]] كان هيوقف السكربت عند أول لوج نضيف.
+
+**ابني بتاعك:** اكتب ٣ مهام بتعملها كل أسبوع، واختار أكتر واحدة بتزهقك. اكتبها أوامر الأول وانت بتعملها بإيدك، وبعدين حوّلها لسكربت: [[-n]] الأول، وبعدين لوج، وبعدين جرّب تشغّله مرتين ورا بعض وشوف التانية بتعمل إيه. جرّبه بـ [[env -i]]، وحطه في cron، وخلّي لوجه في [[~/logs]] عشان يتلف. وبعد أسبوع اقرا اللوج: لو فيه يوم مش مفهوم إيه اللي حصل فيه، الرسالة محتاجة تتحسن.` },
       ],
       items: [
         {
@@ -43,9 +541,157 @@ for f in *; do
 done`,
           try: R`في فولدر تجربة اعمل [[touch "My Trip Photo.JPG" "Report Final.PDF" notes.txt]]، وشغّل [[bash ~/bin/rename.sh -n]] الأول، وبعدين من غير [[-n]]، وبعدين تاني وشوف إنه معملش حاجة.`,
           practice: [
-            { lvl: 'سريع', t: R`غيّر شكل التاريخ في أول الاسم لـ [[20261029_]] ([[date -r "$f" +%Y%m%d]])، وغيّر الـ regex اللي بيعدّي الملفات المتغيرة قبل كده بنفس الشكل.`, done: R`التشغيلة التانية مبتطبعش حاجة. ولو نسيت الـ regex، التشغيلة التانية بتزوّد تاريخ تاني قدام الاسم، وده الفخ اللي بتختبره.` },
-            { lvl: 'تطبيق', t: R`undo: كل [[mv]] يكتب سطر في [[rename-undo.sh]] بـ [[printf 'mv -n -- %q %q\n' "$new" "$f"]].`, done: R`[[cat rename-undo.sh]] فيه أسامي زي [[My\ Trip\ Photo.JPG]]، و [[bash rename-undo.sh]] بيرجّع الأسامي الأصلية و [[ls]] زي ما كان قبل خالص. [[%q]] هو اللي بيحمي المسافات وعلامات التنصيص.` },
-            { lvl: 'تحدي', t: R`شغّله على كل الفولدرات اللي جوه (الملفات بس) بـ [[find . -type f -print0]] و [[while read -d '']]، والتغيير على اسم الملف من غير الفولدر ([[$__{p##*/}]] و [[$__{p%/*}]]).`, done: R`[[find . -type f -name '* *']] مبيطبعش حاجة، وعدد الملفات قبل وبعد زي ما هو. وملفين هيبقوا نفس الاسم (زي [["A B.txt"]] و [[a-b.txt]] في نفس الفولدر ونفس اليوم) واحد منهم بيطلع skip ومحدش بيتمسح.` },
+            { lvl: 'سريع', t: R`غيّر شكل التاريخ في أول الاسم لـ [[20261029_]] ([[date -r "$f" +%Y%m%d]])، وغيّر الـ regex اللي بيعدّي الملفات المتغيرة قبل كده بنفس الشكل.`, done: R`التشغيلة التانية مبتطبعش حاجة. ولو نسيت الـ regex، التشغيلة التانية بتزوّد تاريخ تاني قدام الاسم، وده الفخ اللي بتختبره.`, sol: R`~~~bash rename.sh (قبل وبعد)
+# before:
+  [[ "$f" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}_ ]] && continue
+  new="$(date -r "$f" +%F)_$__{new,,}"
+# after:
+  [[ "$f" =~ ^[0-9]{8}_ ]] && continue
+  new="$(date -r "$f" +%Y%m%d)_$__{new,,}"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ الملفين تاريخهم 2026-10-29 بـ touch -d)
+$ bash ~/lab/bin/rename0.sh; ls
+My Trip Photo.JPG  ->  20261029_my-trip-photo.jpg
+Notes 2026.txt  ->  20261029_notes-2026.txt
+20261029_my-trip-photo.jpg
+20261029_notes-2026.txt
+$ bash ~/lab/bin/rename0.sh; ls
+20261029_my-trip-photo.jpg
+20261029_notes-2026.txt
+~~~
+
+**ليه كده:** [[date -r FILE]] بيطبع تاريخ آخر تعديل للملف نفسه مش تاريخ النهارده، و [[+%Y%m%d]] بيطلّعه ٨ أرقام لازقين. الـ regex [[^[0-9]{8}_]] معناه: الاسم بيبدأ بـ ٨ أرقام وبعدهم [[_]]، وده بالظبط الشكل الجديد، فالتشغيلة التانية بتعدّي الملفين ومبتطبعش حاجة.
+
+**الغلطة اللي بتحصل:** تغيّر الشكل وتنسى الـ regex. ده سكربت غيّر سطر التاريخ بس وساب الـ regex القديم بتاع [[2026-10-29_]]، واتشغّل مرتين:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ bash ~/lab/bin/rename0-noregex.sh; bash ~/lab/bin/rename0-noregex.sh; ls
+My Trip Photo.JPG  ->  20261029_my-trip-photo.jpg
+20261029_my-trip-photo.jpg  ->  20261029_20261029_my-trip-photo.jpg
+20261029_20261029_my-trip-photo.jpg
+~~~
+
+الـ regex القديم مبقاش بيعرف الاسم الجديد، فالتشغيلة التانية حطت تاريخ تاني قدام الاسم. أي سكربت بيغيّر أسامي لازم يعرف شغله القديم، وإلا كل تشغيلة بتزوّد.` },
+            { lvl: 'تطبيق', t: R`undo: كل [[mv]] يكتب سطر في [[rename-undo.sh]] بـ [[printf 'mv -n -- %q %q\n' "$new" "$f"]].`, done: R`[[cat rename-undo.sh]] فيه أسامي زي [[My\ Trip\ Photo.JPG]]، و [[bash rename-undo.sh]] بيرجّع الأسامي الأصلية و [[ls]] زي ما كان قبل خالص. [[%q]] هو اللي بيحمي المسافات وعلامات التنصيص.`, sol: R`~~~bash rename.sh
+#!/usr/bin/env bash
+# rename.sh: spaces become -, names lowercase, file date first. -n = dry run. Writes rename-undo.sh to go back.
+set -euo pipefail
+DRY_RUN=0
+[[ "$__{1:-}" == "-n" ]] && DRY_RUN=1
+UNDO=rename-undo.sh
+shopt -s nullglob
+(( DRY_RUN )) || printf '#!/usr/bin/env bash\n' > "$UNDO"
+
+for f in *; do
+  [[ -f "$f" ]] || continue
+  [[ "$f" == "$__{0##*/}" || "$f" == "$UNDO" ]] && continue
+  [[ "$f" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}_ ]] && continue
+  new="$__{f// /-}"
+  new="$(date -r "$f" +%F)_$__{new,,}"
+  if [[ -e "$new" ]]; then
+    echo "skip: $new already exists" >&2
+    continue
+  fi
+  echo "$f  ->  $new"
+  if (( ! DRY_RUN )); then
+    mv -n -- "$f" "$new"
+    printf 'mv -n -- %q %q\n' "$new" "$f" >> "$UNDO"
+  fi
+done
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ before.txt = ناتج ls قبل التشغيل)
+$ bash ~/lab/bin/rename1.sh
+My Trip Photo.JPG  ->  2026-10-29_my-trip-photo.jpg
+Notes 2026.txt  ->  2026-10-29_notes-2026.txt
+it's done.md  ->  2026-10-29_it's-done.md
+$ cat rename-undo.sh
+#!/usr/bin/env bash
+mv -n -- 2026-10-29_my-trip-photo.jpg My\ Trip\ Photo.JPG
+mv -n -- 2026-10-29_notes-2026.txt Notes\ 2026.txt
+mv -n -- 2026-10-29_it\'s-done.md it\'s\ done.md
+$ bash rename-undo.sh; rm rename-undo.sh; ls | diff ../before.txt - && echo "same as before"
+same as before
+~~~
+
+**ليه كده:**
+- [[%q]] في printf بيكتب النص بالشكل اللي bash يقراه تاني زي ما هو: المسافة بقت [[\ ]] والعلامة [[']] بقت [[\']]. فلما [[bash rename-undo.sh]] قرا الملف، كل [[mv]] خد اسمين بالظبط.
+- الملف بيتعمل من الأول في أول كل تشغيلة حقيقية ([[>]] مش [[>>]])، والسطور بتتزود جوه اللوب بـ [[>>]]. ومع [[-n]] مبيتكتبش خالص، لأن مفيش حاجة اتنقلت عشان ترجع.
+- السكربت بيعدّي ملف الـ undo نفسه، وإلا كان هيغيّر اسمه هو كمان.
+- [[diff]] بين ls قبل وبعد مطلعش حاجة، فطبع [[same as before]].
+
+**الغلطة اللي بتحصل:** تكتب السطر بـ [[%s]] بدل [[%q]]:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ printf 'mv -n -- %s %s\n' "2026-10-29_it's-done.md" "it's done.md" > bad-undo.sh; cat bad-undo.sh; bash bad-undo.sh; echo "exit=$?"
+mv -n -- 2026-10-29_it's-done.md it's done.md
+mv: cannot stat '2026-10-29_its-done.md its': No such file or directory
+exit=1
+~~~
+
+العلامتين [[']] اللي في الاسمين قفلوا على بعض: bash اعتبر اللي بينهم نص واحد وشال العلامات، فـ mv دوّر على ملف اسمه [[2026-10-29_its-done.md its]]، ومفيش ملف بالاسم ده، فالـ undo وقع ومرجّعش حاجة. ولو الاسم فيه مسافة بس، المسافة هتقسمه لكلمتين.` },
+            { lvl: 'تحدي', t: R`شغّله على كل الفولدرات اللي جوه (الملفات بس) بـ [[find . -type f -print0]] و [[while read -d '']]، والتغيير على اسم الملف من غير الفولدر ([[$__{p##*/}]] و [[$__{p%/*}]]).`, done: R`[[find . -type f -name '* *']] مبيطبعش حاجة، وعدد الملفات قبل وبعد زي ما هو. وملفين هيبقوا نفس الاسم (زي [["A B.txt"]] و [[a-b.txt]] في نفس الفولدر ونفس اليوم) واحد منهم بيطلع skip ومحدش بيتمسح.`, sol: R`~~~bash rename-tree.sh
+#!/usr/bin/env bash
+# rename-tree.sh [-n]: like rename.sh, but for every file in every folder below here (folder names stay)
+set -euo pipefail
+DRY_RUN=0
+[[ "$__{1:-}" == "-n" ]] && DRY_RUN=1
+self="$__{0##*/}"
+renamed=0 skipped=0
+
+while IFS= read -r -d '' p; do
+  dir="$__{p%/*}" base="$__{p##*/}"
+  [[ "$base" == "$self" ]] && continue
+  [[ "$base" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}_ ]] && continue
+  new="$__{base// /-}"
+  new="$(date -r "$p" +%F)_$__{new,,}"
+  if [[ -e "$dir/$new" ]]; then
+    echo "skip: $dir/$new already exists" >&2
+    skipped=$((skipped + 1))
+    continue
+  fi
+  echo "$p  ->  $dir/$new"
+  [[ $DRY_RUN -eq 1 ]] || mv -n -- "$p" "$dir/$new"
+  renamed=$((renamed + 1))
+done < <(find . -type f -print0)
+echo "renamed $renamed, skipped $skipped"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ ٥ ملفات في ٣ فولدرات، منهم A B.txt و a-b.txt في نفس الفولدر)
+$ find . -type f | wc -l; bash ~/lab/bin/rename2.sh
+5
+./Trip 2026/A B.txt  ->  ./Trip 2026/2026-10-29_a-b.txt
+skip: ./Trip 2026/2026-10-29_a-b.txt already exists
+./Trip 2026/raw/IMG 01.JPG  ->  ./Trip 2026/raw/2026-10-29_img-01.jpg
+./top file.txt  ->  ./2026-10-29_top-file.txt
+./docs/Big File.PDF  ->  ./docs/2026-10-29_big-file.pdf
+renamed 4, skipped 1
+$ find . -type f -name '* *'; find . -type f | wc -l; find . -type f | sort
+5
+./2026-10-29_top-file.txt
+./Trip 2026/2026-10-29_a-b.txt
+./Trip 2026/a-b.txt
+./Trip 2026/raw/2026-10-29_img-01.jpg
+./docs/2026-10-29_big-file.pdf
+~~~
+
+**ليه كده:**
+- [[find . -type f -print0]] بيطبع كل مسار وبعده بايت صفر بدل سطر جديد، و [[read -r -d '']] بيقرا لحد البايت ده. فاسم فيه مسافة أو حتى سطر جديد بيوصل كامل.
+- [[$__{p%/*}]] بيشيل آخر [[/]] وكل اللي بعدها فيفضل الفولدر، و [[$__{p##*/}]] بيشيل كل اللي قبل آخر [[/]] فيفضل اسم الملف. التغيير على الاسم بس، فـ [[Trip 2026]] فضل زي ما هو، و [[find . -type f -name '* *']] مطبعش حاجة لأن [[-type f]] بيدور على ملفات بس.
+- [[A B.txt]] و [[a-b.txt]] الاتنين هيبقوا [[2026-10-29_a-b.txt]]. الأول اتنقل، والتاني لقى الاسم موجود فطلع skip، وعدد الملفات فضل ٥ قبل وبعد.
+- اللوب بياخد الدخل من [[< <(find ...)]] مش من pipe، عشان العدادات تفضل في الشيل الأساسي وتتطبع صح في الآخر.
+
+**الغلطة اللي بتحصل:** تكتبها [[find ... | while read]]. اللوب بيشتغل في subshell، والعداد بيضيع لما يخلص:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ فولدر فيه ملفين)
+$ n=0; find . -type f -print0 | while IFS= read -r -d '' p; do n=$((n + 1)); done; echo "n=$n"
+n=0
+$ n=0; while IFS= read -r -d '' p; do n=$((n + 1)); done < <(find . -type f -print0); echo "n=$n"
+n=2
+~~~
+
+نفس اللوب لفّ على الملفين في الحالتين، بس مع الـ pipe الـ n اللي اتزود كان في subshell ومات معاه.` },
           ],
           flag: "script",
           mac: ["diff", R`[[$__{new,,}]] محتاج bash 4 (على الماك [[brew install bash]]، أو بدّلها بـ [[tr '[:upper:]' '[:lower:]']]). و [[date -r ملف]] موجودة في date بتاع الماك كمان.`],
@@ -216,7 +862,17 @@ sub
           ],
           sol: R`مع [[-n]] بيطبع سطر لكل ملف زي [[My Trip Photo.JPG  ->  2026-10-01_my-trip-photo.jpg]] (تاريخ النهارده لأنك لسه عاملهم بـ touch)، و [[ls]] بعدها بيوريك الأسامي القديمة زي ما هي. من غير [[-n]] نفس السطور، و [[ls]] بيوريك [[2026-10-01_my-trip-photo.jpg]] و [[2026-10-01_notes.txt]] و [[2026-10-01_report-final.pdf]]. والمرة التالتة مبيطبعش حاجة، لأن كل الأسامي بقت بتبدأ بتاريخ.
 
-جرّبته على ملفين [[Report Final.PDF]] و [[report-final.pdf]] بنفس التاريخ: الأول اتسمّى، والتاني طلّع [[skip: 2026-09-29_report-final.pdf already exists]] وفضل زي ما هو. ولو عايز التاريخ يبقى تاريخ الصورة الحقيقي، استخدم [[touch -d 2026-09-28 file]] للتجربة، أو أداة بتقرا بيانات الصورة زي exiftool.`
+جرّبته على ملفين [[Report Final.PDF]] و [[report-final.pdf]] بنفس التاريخ: الأول اتسمّى، والتاني طلّع [[skip: 2026-09-29_report-final.pdf already exists]] وفضل زي ما هو. ولو عايز التاريخ يبقى تاريخ الصورة الحقيقي، استخدم [[touch -d 2026-09-28 file]] للتجربة، أو أداة بتقرا بيانات الصورة زي exiftool.`,
+          ref: [
+            { t: R`date(1): -r (تاريخ الملف) وأشكال التاريخ`, url: "https://man7.org/linux/man-pages/man1/date.1.html" },
+            { t: R`bash(1): Parameter Expansion و printf %q و read -d`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`mv(1): -n و --`, url: "https://man7.org/linux/man-pages/man1/mv.1.html" },
+          ],
+          pre: [
+            "bash/date +%F",
+            "bash/${VAR/old/new} و ${VAR,,}",
+            "bash/=~ و BASH_REMATCH",
+          ],
         },
         {
           cmd: "organize.sh",
@@ -254,9 +910,138 @@ for f in *.*; do
 done`,
           try: R`جرّبه على نسخة الأول: [[mkdir ~/lab/dl]] وجواه [[touch "Cat Pic.JPG" invoice.pdf backup.tar.gz song.mp3 weird.xyz README]]، وشغّل [[bash organize.sh ~/lab/dl]]، وبعدين [[find ~/lab/dl | sort]].`,
           practice: [
-            { lvl: 'سريع', t: R`ضيف فولدر Code لـ [[py|js|json|html|css]].`, done: R`بعد [[touch app.py index.html]] وتشغيله، [[ls Code]] فيه الاتنين.` },
-            { lvl: 'تطبيق', t: R`ضيف [[-n]]: بيطبع [[file -> Folder/]] من غير ما يعمل فولدرات ولا ينقل حاجة.`, done: R`بعد [[bash organize.sh -n ~/lab/dl]]، [[find ~/lab/dl -mindepth 1 -type d]] مبيطبعش حاجة، و [[ls ~/lab/dl]] زي ما هو.` },
-            { lvl: 'تحدي', t: R`بدل skip لو الاسم موجود، سمّيه [[invoice (1).pdf]] وبعده [[invoice (2).pdf]] (الاسم من [[$__{f%.*}]] والامتداد من [[$__{f##*.}]]). شغّله، واعمل [[invoice.pdf]] تاني وشغّله تاني.`, done: R`[[ls Documents]] فيه [[invoice.pdf]] و [[invoice (1).pdf]]، ومحدش اتكتب فوقه (عدد الملفات قبل وبعد زي ما هو). وملف من غير امتداد زي README لسه بيروح Other.` },
+            { lvl: 'سريع', t: R`ضيف فولدر Code لـ [[py|js|json|html|css]].`, done: R`بعد [[touch app.py index.html]] وتشغيله، [[ls Code]] فيه الاتنين.`, sol: R`~~~bash organize.sh (السطر الجديد جوه case، قبل *)
+    py|js|json|html|css) folder="Code" ;;
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ bash ~/lab/bin/organize0.sh .; ls Code
+app.py -> Code/
+index.html -> Code/
+notes.txt -> Documents/
+app.py
+index.html
+~~~
+
+**ليه كده:** [[case]] بيجرّب الأنماط بالترتيب ويقف عند أول واحد ينفع، و [[|]] جوه النمط معناها «أو». الامتداد اتحوّل سمول قبلها بـ [[$__{ext,,}]]، فـ [[APP.PY]] كمان هيروح Code.
+
+**الغلطة اللي بتحصل:** تحط السطر الجديد تحت [[*)]]. النمط [[*]] بيمسك أي حاجة، فاللي بعده عمره ما هيتجرّب:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ ext=py; case $ext in *) echo Other ;; py) echo Code ;; esac
+Other
+~~~` },
+            { lvl: 'تطبيق', t: R`ضيف [[-n]]: بيطبع [[file -> Folder/]] من غير ما يعمل فولدرات ولا ينقل حاجة.`, done: R`بعد [[bash organize.sh -n ~/lab/dl]]، [[find ~/lab/dl -mindepth 1 -type d]] مبيطبعش حاجة، و [[ls ~/lab/dl]] زي ما هو.`, sol: R`~~~bash organize.sh (الإضافات)
+# organize.sh [-n] [DIR]: sort files into folders by extension. -n = only show what would move
+DRY=0
+[[ "$__{1:-}" == "-n" ]] && { DRY=1; shift; }
+# ... and inside the loop, right after esac and BEFORE mkdir:
+  if (( DRY )); then echo "$f -> $folder/"; continue; fi
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ ~/lab/dl فيه ٥ ملفات)
+$ bash ~/lab/bin/organize1.sh -n ~/lab/dl; find ~/lab/dl -mindepth 1 -type d; ls ~/lab/dl
+app.js -> Code/
+data.bin -> Other/
+photo.JPG -> Images/
+report.pdf -> Documents/
+song.mp3 -> Media/
+app.js
+data.bin
+photo.JPG
+report.pdf
+song.mp3
+~~~
+
+**ليه كده:**
+- [[shift]] بيشيل [[-n]] من الـ arguments، فالفولدر رجع [[$1]] تاني، والسطر [[DIR="$__{1:-$HOME/Downloads}"]] شغال من غير تعديل.
+- [[continue]] قبل [[mkdir]] و [[mv]]، فوضع التجربة بيطبع ويروح للملف اللي بعده. [[find -mindepth 1 -type d]] مطبعش حاجة: مفيش فولدر اتعمل، و ls زي ما هو.
+
+**الغلطة اللي بتحصل:** تحط سطر الـ DRY بعد [[mkdir -p]]. ده نفس السكربت والسطرين متبدلين:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ ~/lab/dl2 فيه ملفين)
+$ bash ~/lab/bin/organize1-late.sh -n ~/lab/dl2; find ~/lab/dl2 -mindepth 1 -type d | sort
+photo.JPG -> Images/
+report.pdf -> Documents/
+/home/ali/lab/dl2/Documents
+/home/ali/lab/dl2/Images
+~~~
+
+مفيش ملف اتنقل، بس وضع التجربة ساب فولدرات فاضية. التجربة لازم متغيرش أي حاجة، ولا فولدر.` },
+            { lvl: 'تحدي', t: R`بدل skip لو الاسم موجود، سمّيه [[invoice (1).pdf]] وبعده [[invoice (2).pdf]] (الاسم من [[$__{f%.*}]] والامتداد من [[$__{f##*.}]]). شغّله، واعمل [[invoice.pdf]] تاني وشغّله تاني.`, done: R`[[ls Documents]] فيه [[invoice.pdf]] و [[invoice (1).pdf]]، ومحدش اتكتب فوقه (عدد الملفات قبل وبعد زي ما هو). وملف من غير امتداد زي README لسه بيروح Other.`, sol: R`~~~bash organize.sh
+#!/usr/bin/env bash
+# organize.sh [DIR]: sort files into folders by extension; a name that's taken gets " (1)", " (2)"...
+set -euo pipefail
+DIR="$__{1:-$HOME/Downloads}"
+cd "$DIR"
+shopt -s nullglob
+
+free_name() {            # free_name FOLDER FILE: prints a name in FOLDER that isn't taken
+  local folder=$1 f=$2 base ext n=1 try
+  [[ -e "$folder/$f" ]] || { printf '%s\n' "$f"; return; }
+  base="$__{f%.*}" ext="$__{f##*.}"
+  while :; do
+    try="$base ($n).$ext"
+    [[ -e "$folder/$try" ]] || { printf '%s\n' "$try"; return; }
+    n=$((n + 1))
+  done
+}
+
+for f in *; do
+  [[ -f "$f" ]] || continue
+  [[ "$f" == "$__{0##*/}" ]] && continue
+  if [[ "$f" == *.* ]]; then ext="$__{f##*.}"; else ext=""; fi
+  case "$__{ext,,}" in
+    py|js|json|html|css) folder="Code" ;;
+    jpg|jpeg|png|gif|webp|svg) folder="Images" ;;
+    pdf|doc|docx|txt|md|xlsx|csv|pptx) folder="Documents" ;;
+    zip|tar|gz|tgz|rar|7z) folder="Archives" ;;
+    mp4|mkv|mov|mp3|wav|m4a) folder="Media" ;;
+    deb|rpm|appimage|exe|msi|dmg|sh) folder="Installers" ;;
+    *) folder="Other" ;;
+  esac
+  mkdir -p "$folder"
+  target=$(free_name "$folder" "$f")
+  mv -n -- "$f" "$folder/$target"
+  echo "$f -> $folder/$target"
+done
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ في الأول invoice.pdf و README و photo.png)
+$ bash ~/lab/bin/organize2.sh .; touch invoice.pdf; bash ~/lab/bin/organize2.sh .; touch invoice.pdf; bash ~/lab/bin/organize2.sh .
+README -> Other/README
+invoice.pdf -> Documents/invoice.pdf
+photo.png -> Images/photo.png
+invoice.pdf -> Documents/invoice (1).pdf
+invoice.pdf -> Documents/invoice (2).pdf
+$ ls Documents Other Images; find . -type f | wc -l
+Documents:
+invoice (1).pdf
+invoice (2).pdf
+invoice.pdf
+
+Images:
+photo.png
+
+Other:
+README
+5
+~~~
+
+**ليه كده:**
+- [[free_name]] بيرجّع الاسم زي ما هو لو مش موجود. لو موجود، بيقسمه: [[$__{f%.*}]] الاسم من غير آخر امتداد و [[$__{f##*.}]] الامتداد، ويجرّب [[(1)]] وبعده [[(2)]] لحد ما يلاقي اسم فاضي.
+- [[mv -n]] حماية تانية: لو حاجة ظهرت بالاسم ده بين الفحص والنقل، مش هيكتب فوقها.
+- اللوب بقى [[for f in *]] بدل [[*.*]]، والملف اللي من غير نقطة امتداده فاضي فبيروح Other. عدد الملفات ٥ في الآخر: invoice تلات مرات و photo و README.
+
+**الغلطة اللي بتحصل:** السكربت الأصلي فيه حاجتين بيبانوا هنا: [[*.*]] مبيشوفش README خالص، والاسم الموجود بيطلع skip ويفضل برا:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ Documents فيه invoice.pdf من قبل)
+$ bash ~/lab/bin/organize.sh .; ls
+skip (exists): Documents/invoice.pdf
+Documents
+README
+invoice.pdf
+~~~` },
           ],
           flag: "script",
           mac: ["diff", R`[[$__{ext,,}]] محتاج bash 4 ([[brew install bash]]). وعلى الماك ضيف [[heic]] للصور و [[pkg]] للـ Installers.`],
@@ -423,7 +1208,16 @@ skip (exists): Documents/invoice.pdf
           ],
           sol: R`بيطبع [[backup.tar.gz -> Archives/]] و [[Cat Pic.JPG -> Images/]] و [[invoice.pdf -> Documents/]] و [[song.mp3 -> Media/]] و [[weird.xyz -> Other/]]. و [[find]] بيوريك الفولدرات الجديدة وكل ملف جوه فولدره، و [[README]] لسه برّه لأنه من غير امتداد.
 
-لو شغّلته تاني بعد ما تعمل [[touch ~/lab/dl/invoice.pdf]]، هيطبع [[skip (exists): Documents/invoice.pdf]] ويسيب النسخة الجديدة برّه. ولو طلّع [[bad substitution]]، انت على bash قديم (الماك).`
+لو شغّلته تاني بعد ما تعمل [[touch ~/lab/dl/invoice.pdf]]، هيطبع [[skip (exists): Documents/invoice.pdf]] ويسيب النسخة الجديدة برّه. ولو طلّع [[bad substitution]]، انت على bash قديم (الماك).`,
+          ref: [
+            { t: R`bash(1): case والأنماط`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`mv(1): -n`, url: "https://man7.org/linux/man-pages/man1/mv.1.html" },
+          ],
+          pre: [
+            "bash/case",
+            "bash/${VAR%.*} و ${VAR##*.}",
+            "bash/shopt -s nullglob",
+          ],
         },
         {
           cmd: "cleanup-old.sh",
@@ -456,9 +1250,120 @@ else
 fi`,
           try: R`في [[~/lab]] اعمل فولدر files وجواه ملفات بتواريخ قديمة: [[touch -d "40 days ago" files/old.log]] و [[touch -d "8 days ago" files/eight.log]] و [[touch files/new.log]]. شغّل [[bash cleanup-old.sh files 7]]، وبعدين [[bash cleanup-old.sh files 30 --delete]]، وبعدين [[ls files]].`,
           practice: [
-            { lvl: 'سريع', t: R`جرّب الحمايات: [[bash cleanup-old.sh / 1]] و [[bash cleanup-old.sh files abc]] ومن غير arguments، واطبع [[echo $?]] بعد كل واحد.`, done: R`الأول [[Refusing to touch /]] و [[2]] (وكمان [[/etc/..]] بيترفض لأن cd بيوصل لـ /)، والتاني [[DAYS must be a number]] و [[2]]، والتالت رسالة الـ Usage و [[1]] لأن [[$__{1:?}]] بيخرج بـ 1.` },
-            { lvl: 'تطبيق', t: R`بعد المسح، امسح الفولدرات اللي فضيت: [[find "$DIR" -mindepth 1 -type d -empty -delete]].`, done: R`لملف قديم في [[files/a/b/old.log]]: بعد [[--delete]]، [[find files]] بيطبع [[files]] بس. الفولدر نفسه لسه موجود لأن [[-mindepth 1]] بتحميه.` },
-            { lvl: 'تحدي', t: R`[[shrink.sh DIR MB]]: امسح الأقدم الأول لحد ما الفولدر يبقى MB ميجا أو أقل ([[du -sm]] و [[ls -1tr | head -1]]). جرّبه على ١٠ ملفات كل واحد 1 ميجا بتواريخ مختلفة ([[touch -d]]).`, done: R`بحد 5: [[du -sm DIR]] بعدها 5 أو أقل، والملفات اللي فاضلة هي الأحدث (قارن بـ [[ls -lt]]). وخد بالك إن [[du]] بيقرّب لفوق، فـ ١٠ ملفات 1 ميجا ممكن يطلعوا 11.` },
+            { lvl: 'سريع', t: R`جرّب الحمايات: [[bash cleanup-old.sh / 1]] و [[bash cleanup-old.sh files abc]] ومن غير arguments، واطبع [[echo $?]] بعد كل واحد.`, done: R`الأول [[Refusing to touch /]] و [[2]] (وكمان [[/etc/..]] بيترفض لأن cd بيوصل لـ /)، والتاني [[DAYS must be a number]] و [[2]]، والتالت رسالة الـ Usage و [[1]] لأن [[$__{1:?}]] بيخرج بـ 1.`, sol: R`~~~bash
+bash cleanup-old.sh / 1; echo "exit=$?"
+bash cleanup-old.sh /etc/.. 1; echo "exit=$?"
+bash cleanup-old.sh files abc; echo "exit=$?"
+bash cleanup-old.sh; echo "exit=$?"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ bash ~/lab/bin/cleanup-old.sh / 1; echo "exit=$?"
+Refusing to touch /
+exit=2
+$ bash ~/lab/bin/cleanup-old.sh /etc/.. 1; echo "exit=$?"
+Refusing to touch /
+exit=2
+$ bash ~/lab/bin/cleanup-old.sh files abc; echo "exit=$?"
+DAYS must be a number
+exit=2
+$ bash ~/lab/bin/cleanup-old.sh; echo "exit=$?"
+/home/ali/lab/bin/cleanup-old.sh: line 5: 1: Usage: cleanup-old.sh DIR DAYS [--delete]
+exit=1
+~~~
+
+**ليه كده:**
+- السكربت بيقارن الفولدر بعد [[cd "$DIR" && pwd]]، يعني المسار الحقيقي. [[/etc/..]] بيوصل لـ [[/]]، فاترفض زيه بـ 2.
+- [[DAYS]] لازم يطابق [[^[0-9]+$]]، و abc مش أرقام فخرج 2.
+- من غير arguments، [[$__{1:?MSG}]] بيطبع الرسالة ويخرج 1 قبل أي سطر تاني. الرسالة فيها [[1:]] لأن اسم المتغير اللي ناقص هو [[1]].
+
+**الغلطة اللي بتحصل:** تفحص النص نفسه بدل المسار الحقيقي:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ DIR=/etc/..; [[ "$DIR" == "/" ]] && echo "refused" || echo "string check lets $DIR through"; (cd "$DIR" && pwd)
+string check lets /etc/.. through
+/
+~~~
+
+فحص النص عدّى [[/etc/..]]، مع إنه هو هو [[/]]. أي فحص لمسار خطير يتعمل على الناتج بعد [[cd]] أو [[realpath]].` },
+            { lvl: 'تطبيق', t: R`بعد المسح، امسح الفولدرات اللي فضيت: [[find "$DIR" -mindepth 1 -type d -empty -delete]].`, done: R`لملف قديم في [[files/a/b/old.log]]: بعد [[--delete]]، [[find files]] بيطبع [[files]] بس. الفولدر نفسه لسه موجود لأن [[-mindepth 1]] بتحميه.`, sol: R`~~~bash cleanup-old.sh (السطر الجديد بعد المسح، جوه فرع --delete)
+  find "$DIR" -mindepth 1 -type d -empty -delete
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ files/a/b/old.log عمره ٤٠ يوم، و files/keep/new.log جديد)
+$ bash ~/lab/bin/cleanup1.sh files 30 --delete; find files
+files/a/b/old.log
+Deleted 1 files older than 30 days
+files
+files/keep
+files/keep/new.log
+~~~
+
+**ليه كده:**
+- [[-delete]] بيخلّي find يمشي من جوه لبرا (زي [[-depth]])، فـ [[b]] بيتمسح الأول، وبعدها [[a]] بقى فاضي فبيتمسح في نفس اللفة.
+- [[keep]] متمسحش لأن فيه ملف جديد. التجربة هنا فيها ملف جديد عشان تبين الفرق: من غيره كان [[find files]] هيطبع [[files]] بس.
+- [[-mindepth 1]] معناه «ابدأ من اللي جوه»، فـ [[files]] نفسه مبيتعدّش.
+
+**الغلطة اللي بتحصل:** تنسى [[-mindepth 1]]. لما الفولدر يفضى كله، find بيمسحه هو كمان:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ e/x فولدرين فاضيين)
+$ find e -type d -empty -delete; ls -d e; echo "exit=$?"
+ls: cannot access 'e': No such file or directory
+exit=2
+~~~` },
+            { lvl: 'تحدي', t: R`[[shrink.sh DIR MB]]: امسح الأقدم الأول لحد ما الفولدر يبقى MB ميجا أو أقل ([[du -sm]] و [[ls -1tr | head -1]]). جرّبه على ١٠ ملفات كل واحد 1 ميجا بتواريخ مختلفة ([[touch -d]]).`, done: R`بحد 5: [[du -sm DIR]] بعدها 5 أو أقل، والملفات اللي فاضلة هي الأحدث (قارن بـ [[ls -lt]]). وخد بالك إن [[du]] بيقرّب لفوق، فـ ١٠ ملفات 1 ميجا ممكن يطلعوا 11.`, sol: R`~~~bash shrink.sh
+#!/usr/bin/env bash
+# shrink.sh DIR MB: delete the oldest files in DIR (top level) until DIR is MB megabytes or less
+set -euo pipefail
+DIR="$__{1:?Usage: shrink.sh DIR MB}"
+MAX="$__{2:?Usage: shrink.sh DIR MB}"
+[[ -d "$DIR" ]] || { echo "Not a folder: $DIR" >&2; exit 2; }
+[[ "$MAX" =~ ^[0-9]+$ ]] || { echo "MB must be a number" >&2; exit 2; }
+[[ "$(cd "$DIR" && pwd)" != "/" ]] || { echo "Refusing to touch /" >&2; exit 2; }
+
+size() { du -sm "$DIR" | cut -f1; }
+while (( $(size) > MAX )); do
+  oldest=$(ls -1tr -- "$DIR" | head -1)
+  [[ -n "$oldest" ]] || break
+  [[ -f "$DIR/$oldest" ]] || { echo "oldest entry is not a file: $oldest, stopping" >&2; exit 1; }
+  rm -f -- "$DIR/$oldest"
+  echo "deleted $oldest (now $(size) MB)"
+done
+echo "$DIR is $(size) MB (limit $MAX)"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ ١٠ ملفات كل واحد 1 ميجا، f1 عمره يوم و f10 عمره ١٠ أيام)
+$ du -sm box; bash ~/lab/bin/shrink.sh box 5
+11	box
+deleted f10.bin (now 10 MB)
+deleted f9.bin (now 9 MB)
+deleted f8.bin (now 8 MB)
+deleted f7.bin (now 7 MB)
+deleted f6.bin (now 6 MB)
+deleted f5.bin (now 5 MB)
+box is 5 MB (limit 5)
+$ ls -lt --time-style=+%F box | tail -n +2
+-rw-r--r-- 1 ali ali 1048576 2026-12-22 f1.bin
+-rw-r--r-- 1 ali ali 1048576 2026-12-21 f2.bin
+-rw-r--r-- 1 ali ali 1048576 2026-12-20 f3.bin
+-rw-r--r-- 1 ali ali 1048576 2026-12-19 f4.bin
+~~~
+
+**ليه كده:**
+- [[du -sm]] بيقرّب لفوق، فـ ١٠ ملفات كل واحد 1 ميجا طلعوا 11 (الفولدر نفسه بياخد مساحة صغيرة). عشان كده وقف عند 5 بعد ٦ ملفات مش ٥.
+- [[ls -1tr]] بيرتّب من الأقدم للأحدث، و [[head -1]] بياخد الأقدم. f10 الأول وبعده f9 وهكذا، والباقي f1 لـ f4، وهم الأحدث زي ما [[ls -lt]] بيبين.
+- لو الأقدم فولدر مش ملف بيقف بـ 1 بدل ما يمسح حاجة مش متأكد منها، ولو الفولدر فضي بيخرج من اللوب بـ break.
+
+**الغلطة اللي بتحصل:** [[ls]] بيطبع الأسامي سطر سطر، فاسم فيه سطر جديد بيتقسم:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ ملف اسمه a ثم سطر جديد ثم b.bin، وهو الأقدم)
+$ ls -1tr | head -1; ls -1tr | head -1 | od -c | head -2
+a
+0000000   a  \n
+0000002
+~~~
+
+[[head -1]] خد [[a]] بس، ولو السكربت مسحه هيقول مش موجود ويقف. هنا الأسامي من عندك فمفيش مشكلة. لفولدر فيه أسامي من برا، استخدم [[find "$DIR" -maxdepth 1 -type f -printf '%T@ %p\0' | sort -zn]].` },
           ],
           flag: "script danger",
           mac: ["both", R`[[find -mtime]] و [[-delete]] شغالين على الماك. و [[touch -d]] في التجربة لينكس بس؛ على الماك [[touch -t 202608200000 files/old.log]] (السنة والشهر واليوم والساعة والدقيقة).`],
@@ -616,7 +1521,16 @@ Deleted 2 files older than 30 days
           ],
           sol: R`[[files 7]] بيطبع [[files/old.log]] و [[files/eight.log]] و [[2 files would be deleted. Run again with --delete to delete them.]]، و [[new.log]] مش في القايمة. و [[files 30 --delete]] بيطبع [[files/old.log]] و [[Deleted 1 files older than 30 days]]، و [[ls files]] بعدها: [[eight.log  new.log]].
 
-جرّبته كمان بملف [[touch -d "7 days ago"]]: مطلعش مع [[7]]، لأن عمره ٧ أيام بالظبط و [[+7]] يعني أكتر من ٧. ومن غير arguments: [[cleanup-old.sh: line 5: 1: Usage: cleanup-old.sh DIR DAYS [--delete] ]] و exit 1، وبـ [[files abc]]: [[DAYS must be a number]] و exit 2، وبـ [[/ 1]]: [[Refusing to touch /]].`
+جرّبته كمان بملف [[touch -d "7 days ago"]]: مطلعش مع [[7]]، لأن عمره ٧ أيام بالظبط و [[+7]] يعني أكتر من ٧. ومن غير arguments: [[cleanup-old.sh: line 5: 1: Usage: cleanup-old.sh DIR DAYS [--delete] ]] و exit 1، وبـ [[files abc]]: [[DAYS must be a number]] و exit 2، وبـ [[/ 1]]: [[Refusing to touch /]].`,
+          ref: [
+            { t: R`find(1): -mtime و -empty و -mindepth و -delete`, url: "https://man7.org/linux/man-pages/man1/find.1.html" },
+            { t: R`du(1): -s و -m`, url: "https://man7.org/linux/man-pages/man1/du.1.html" },
+          ],
+          pre: [
+            "bash/find",
+            "bash/exit 0 و 1 و 2",
+            "bash/${VAR:-default}",
+          ],
         },
         {
           cmd: "convert-all.sh",
@@ -646,9 +1560,137 @@ done
 echo "converted $count files"`,
           try: R`سطّب ImageMagick، وحط ٣ صور في فولدر تجربة (واحدة على الأقل اسمها فيه مسافة وامتدادها كابيتال)، وشغّل السكربت، وقارن الأحجام بـ [[du -sh *.* out]]. وبعدين شغّله تاني وشوف [[converted 0 files]].`,
           practice: [
-            { lvl: 'سريع', t: R`غيّر المقاس لـ [[800x800>]] والجودة 70، وجرّب على صورة كبيرة وصورة أصغر من 800.`, done: R`[[identify -format '%f %w %h\n' out/*.jpg]] مفيهوش رقم أكبر من 800، والصورة الصغيرة فضلت بمقاسها بسبب [[>]].` },
-            { lvl: 'تطبيق', t: R`options بـ getopts (الوحدة اللي فاتت): [[-s SIZE]] و [[-o DIR]] و [[-q]].`, done: R`[[bash convert-all.sh -s 640 -o small]] بيعمل [[small/]] فيه صور أكبر ضلع فيها 640، و [[-s abc]] بيخرج [[2]].` },
-            { lvl: 'تحدي', t: R`ملخص و exit code: عدّ converted و skipped و failed، وحط صورة بايظة ([[echo x > bad.png]]). كمّل لو صورة فشلت بدل ما set -e يوقف كله، واخرج 1 لو فيه failed.`, done: R`ImageMagick بيقول [[improper image header]] على bad.png، والسكربت بيعدّها failed ويكمّل الباقي، و [[echo $?]] بيطبع [[1]]. والتشغيلة التانية converted 0 و failed لسه 1.` },
+            { lvl: 'سريع', t: R`غيّر المقاس لـ [[800x800>]] والجودة 70، وجرّب على صورة كبيرة وصورة أصغر من 800.`, done: R`[[identify -format '%f %w %h\n' out/*.jpg]] مفيهوش رقم أكبر من 800، والصورة الصغيرة فضلت بمقاسها بسبب [[>]].`, sol: R`~~~bash convert-all.sh (قبل وبعد)
+# before:
+  "$IM" "$f" -auto-orient -resize "1600x1600>" -quality 85 "$target"
+# after:
+  "$IM" "$f" -auto-orient -resize "800x800>" -quality 70 "$target"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 + ImageMagick 6، يوزر ali؛ big.png مقاسها 2000x1500 و small.png مقاسها 400x300)
+$ bash ~/lab/bin/convert0.sh
+ok: big.png -> out/big.jpg
+ok: small.png -> out/small.jpg
+converted 2 files
+$ identify -format '%f %w %h\n' out/*.jpg
+big.jpg 800 600
+small.jpg 400 300
+~~~
+
+**ليه كده:** [[800x800]] معناه «خلّيها تدخل في مربع 800»، والنسبة بتفضل زي ما هي: 2000x1500 بقت 800x600. و [[>]] معناه «صغّر بس»: الصورة الأصغر من 800 فضلت 400x300.
+
+**الغلطة اللي بتحصل:** تشيل [[>]]. ImageMagick بيكبّر الصورة الصغيرة كمان، وتطلع مفلطحة ومشوشة:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ convert small.png -resize '800x800' big-now.jpg; identify -format '%f %w %h\n' big-now.jpg
+big-now.jpg 800 600
+~~~` },
+            { lvl: 'تطبيق', t: R`options بـ getopts (الوحدة اللي فاتت): [[-s SIZE]] و [[-o DIR]] و [[-q]].`, done: R`[[bash convert-all.sh -s 640 -o small]] بيعمل [[small/]] فيه صور أكبر ضلع فيها 640، و [[-s abc]] بيخرج [[2]].`, sol: R`~~~bash convert-all.sh (الأول لحد التحقق، والسطرين اللي اتغيروا جوه اللوب)
+# convert-all.sh [-s SIZE] [-o DIR] [-q]: every image here becomes a JPG, longest side SIZE, inside DIR
+SIZE=1600 OUT=out QUIET=0
+usage() { echo "Usage: $0 [-s SIZE] [-o DIR] [-q]"; }
+while getopts ":s:o:qh" opt; do
+  case $opt in
+    s) SIZE=$OPTARG ;;
+    o) OUT=$OPTARG ;;
+    q) QUIET=1 ;;
+    h) usage; exit 0 ;;
+    :) echo "-$OPTARG needs a value" >&2; exit 2 ;;
+    *) echo "Unknown option: -$OPTARG" >&2; usage >&2; exit 2 ;;
+  esac
+done
+[[ $SIZE =~ ^[0-9]+$ ]] || { echo "-s must be a number of pixels, got: $SIZE" >&2; exit 2; }
+# inside the loop:
+  "$IM" "$f" -auto-orient -resize "$__{SIZE}x$__{SIZE}>" -quality 85 "$target"
+  (( QUIET )) || echo "ok: $f -> $target"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 + ImageMagick 6، يوزر ali)
+$ bash ~/lab/bin/convert1.sh -s 640 -o small
+ok: big.png -> small/big.jpg
+ok: small.png -> small/small.jpg
+converted 2 files
+$ identify -format '%f %w %h\n' small/*.jpg
+big.jpg 640 480
+small.jpg 400 300
+$ bash ~/lab/bin/convert1.sh -s abc; echo "exit=$?"
+-s must be a number of pixels, got: abc
+exit=2
+~~~
+
+**ليه كده:**
+- في [[":s:o:qh"]]: الـ [[:]] الأولى بتخلّي getopts ساكت ويسيب الرسايل ليك. و [[:]] بعد s و o معناها «الاختيار ده بياخد قيمة» بتيجي في [[$OPTARG]].
+- الفرع [[:)]] بيمسك اختيار جه من غير قيمته، و [[*)]] بيمسك أي اختيار مش معروف.
+- getopts مبيفحصش القيمة نفسها، فالسطر اللي بعد اللوب هو اللي رفض abc وخرج 2 قبل ما يلمس أي صورة.
+
+**الغلطة اللي بتحصل:** تنسى [[:]] بعد الحرف. getopts بيعتبر [[-s]] من غير قيمة، والرقم بيفضل argument عادي:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ getopts بـ ":so:" من غير : بعد s)
+$ f(){ local o OPTIND; while getopts ":so:" o; do echo "opt=$o arg=$__{OPTARG:-none}"; done; shift $((OPTIND - 1)); echo "left: $*"; }; f -s 640
+opt=s arg=none
+left: 640
+~~~` },
+            { lvl: 'تحدي', t: R`ملخص و exit code: عدّ converted و skipped و failed، وحط صورة بايظة ([[echo x > bad.png]]). كمّل لو صورة فشلت بدل ما set -e يوقف كله، واخرج 1 لو فيه failed.`, done: R`ImageMagick بيقول [[improper image header]] على bad.png، والسكربت بيعدّها failed ويكمّل الباقي، و [[echo $?]] بيطبع [[1]]. والتشغيلة التانية converted 0 و failed لسه 1.`, sol: R`~~~bash convert-all.sh
+#!/usr/bin/env bash
+# convert-all.sh: every image here becomes a smaller JPG in out/. A broken image is counted, not fatal.
+set -euo pipefail
+OUT="out"
+if command -v magick > /dev/null; then IM=magick; else IM=convert; fi
+command -v "$IM" > /dev/null || { echo "Install ImageMagick: sudo apt install imagemagick" >&2; exit 1; }
+
+shopt -s nullglob nocaseglob
+mkdir -p "$OUT"
+converted=0 skipped=0 failed=0
+for f in *.png *.jpg *.jpeg *.webp; do
+  target="$OUT/$__{f%.*}.jpg"
+  if [[ -e "$target" ]]; then skipped=$((skipped + 1)); continue; fi
+  if "$IM" "$f" -auto-orient -resize "1600x1600>" -quality 85 "$target"; then
+    echo "ok: $f -> $target"
+    converted=$((converted + 1))
+  else
+    echo "FAILED: $f" >&2
+    rm -f "$target"
+    failed=$((failed + 1))
+  fi
+done
+echo "converted $converted, skipped $skipped, failed $failed"
+(( failed == 0 ))
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 + ImageMagick 6، يوزر ali؛ bad.png فيه حرف x بس)
+$ bash ~/lab/bin/convert2.sh; echo "exit=$?"
+convert-im6.q16: improper image header $__btbad.png' @ error/png.c/ReadPNGImage/4195.
+convert-im6.q16: no images defined $__btout/bad.jpg' @ error/convert.c/ConvertImageCommand/3234.
+FAILED: bad.png
+ok: big.png -> out/big.jpg
+ok: small.png -> out/small.jpg
+converted 2, skipped 0, failed 1
+exit=1
+$ bash ~/lab/bin/convert2.sh; echo "exit=$?"
+convert-im6.q16: improper image header $__btbad.png' @ error/png.c/ReadPNGImage/4195.
+convert-im6.q16: no images defined $__btout/bad.jpg' @ error/convert.c/ConvertImageCommand/3234.
+FAILED: bad.png
+converted 0, skipped 2, failed 1
+exit=1
+~~~
+
+**ليه كده:**
+- الأمر جوه [[if ...; then]] مبيوقفش [[set -e]]، فالفشل بقى فرع [[else]]: بيكتب FAILED، ويمسح أي ملف نص مكتوب، ويزوّد العداد، ويكمّل للصورة اللي بعدها.
+- آخر سطر [[(( failed == 0 ))]] هو اللي بيحدد الـ exit code: صح يعني 0، غلط يعني 1. ده اللي cron أو أي سكربت تاني بيشوفه.
+- في التشغيلة التانية big و small ليهم ملفات في out فاتعدّوا skipped. bad.png ملوش ملف (اتمسح بعد الفشل)، فاتجرّب تاني وفشل تاني: failed لسه 1.
+
+**الغلطة اللي بتحصل:** السكربت الأصلي بيقف عند أول صورة بايظة ويسيب اللي بعدها:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ a.png و bad.png و c.png، بالترتيب ده)
+$ bash ~/lab/bin/convert-all.sh; echo "exit=$?"; ls out
+ok: a.png -> out/a.jpg
+convert-im6.q16: improper image header $__btbad.png' @ error/png.c/ReadPNGImage/4195.
+convert-im6.q16: no images defined $__btout/bad.jpg' @ error/convert.c/ConvertImageCommand/3234.
+exit=1
+a.jpg
+~~~
+
+[[c.png]] متحوّلتش، لأن set -e وقف السكربت عند bad.png.` },
           ],
           flag: "script",
           mac: ["diff", R`على الماك [[brew install imagemagick]]، واسم الأمر هناك [[magick]] والسكربت بيلاقيه لوحده. ولو مش عايز تسطّب حاجة، [[sips]] اللي جاي مع الماك بيصغّر: [[sips -Z 1600 photo.png --out out/]].`],
@@ -810,7 +1852,16 @@ out/b.jpg JPEG 1600x800 ... 147375B
           ],
           sol: R`مع [[Beach Day.PNG]] و [[a.jpg]] و [[b.webp]] بيطبع [[ok: Beach Day.PNG -> out/Beach Day.jpg]] وسطر لكل صورة، وفي الآخر [[converted 3 files]]. و [[du -sh]] بيوريك فولدر out أصغر بكتير لو الصور الأصلية كبيرة: صورة PNG مقاسها 3000x2000 وحجمها 31M طلعت JPG مقاسها 1600x1067 وحجمها أقل من 250K، والصورة اللي أصغر من 1600 فضلت بمقاسها. والمرة التانية: [[converted 0 files]] لأن كل الناتج موجود. على أوبونتو 24.04 الأمر اسمه [[convert]] (ImageMagick 6)، والسكربت بيختاره لوحده.
 
-لو طلّع [[Install ImageMagick]] يبقى لا magick ولا convert موجودين. ولو ImageMagick رفض ملف webp أو heic، النسخة عندك متسطبتش بدعم الصيغة دي؛ [[magick -list format | grep -i webp]] (أو [[convert -list format]]) بيقولك.`
+لو طلّع [[Install ImageMagick]] يبقى لا magick ولا convert موجودين. ولو ImageMagick رفض ملف webp أو heic، النسخة عندك متسطبتش بدعم الصيغة دي؛ [[magick -list format | grep -i webp]] (أو [[convert -list format]]) بيقولك.`,
+          ref: [
+            { t: R`ImageMagick: Command-line Processing (المقاسات و >)`, url: "https://imagemagick.org/script/command-line-processing.php" },
+            { t: R`bash(1): getopts`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+          ],
+          pre: [
+            "bash/for",
+            "bash/getopts",
+            "bash/set -euo pipefail",
+          ],
         },
         {
           cmd: "new-project.sh",
@@ -846,9 +1897,155 @@ echo "Created $NAME:"
 git log --oneline`,
           try: R`حطه في [[~/bin/new-project]] و [[chmod +x]]، وفي [[~/lab]] اكتب [[new-project my-app]]، وبعدين [[cd my-app && git status && cat .gitignore]]. وجرّب نفس الاسم تاني، واسم فيه مسافة.`,
           practice: [
-            { lvl: 'سريع', t: R`ضيف [[.editorconfig]] بـ heredoc للمشروع الجديد.`, done: R`[[git -C my-app show --stat HEAD]] فيه [[.editorconfig]]، و [[git -C my-app status --short]] فاضي.` },
-            { lvl: 'تطبيق', t: R`[[-t node|python]]: node بيزوّد [[package.json]] بسيط، و python بيزوّد [[requirements.txt]] و [[.venv/]] في الـ gitignore.`, done: R`بعد [[new-project -t python api]]، [[grep -c venv api/.gitignore]] بيطبع [[1]] و [[git -C api log --oneline | wc -l]] بيطبع [[1]].` },
-            { lvl: 'تحدي', t: R`لو أي خطوة فشلت، امسح الفولدر اللي اتعمل نصه (trap على ERR). جرّبه في container جديد مفيهوش [[user.name]] لـ git.`, done: R`git commit بيفشل بـ [[Author identity unknown]] و [[unable to auto-detect email address]]، و [[ls my-app]] بيقول No such file (الـ trap مسحه)، و exit code مش 0. بعد [[git config --global user.name]] و [[user.email]] بيشتغل عادي.` },
+            { lvl: 'سريع', t: R`ضيف [[.editorconfig]] بـ heredoc للمشروع الجديد.`, done: R`[[git -C my-app show --stat HEAD]] فيه [[.editorconfig]]، و [[git -C my-app status --short]] فاضي.`, sol: R`~~~bash new-project.sh (بعد سطر الـ .gitignore وقبل git init)
+cat > .editorconfig <<'EOF'
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+EOF
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ bash ~/lab/bin/newproj0.sh my-app > /dev/null; git -C my-app show --stat --format=%s HEAD; git -C my-app status --short | wc -l
+Initial commit
+
+ .editorconfig    | 8 ++++++++
+ .gitignore       | 5 +++++
+ README.md        | 3 +++
+ docs/.gitkeep    | 0
+ scripts/.gitkeep | 0
+ src/.gitkeep     | 0
+ tests/.gitkeep   | 0
+ 7 files changed, 16 insertions(+)
+0
+~~~
+
+**ليه كده:** [[<<'EOF']] بالعلامات معناه إن bash مش هيفك أي حاجة جوه، فالملف بيتكتب زي ما هو. والملف اتعمل قبل [[git add .]]، فدخل في أول commit، و [[status --short]] فاضي (0 سطور).
+
+**الغلطة اللي بتحصل:** تحط الـ heredoc بعد الـ commit. الملف بيتعمل بس بيفضل برا git:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ ريبو فيه commit، وبعده اتعمل .editorconfig)
+$ git status --short
+?? .editorconfig
+~~~` },
+            { lvl: 'تطبيق', t: R`[[-t node|python]]: node بيزوّد [[package.json]] بسيط، و python بيزوّد [[requirements.txt]] و [[.venv/]] في الـ gitignore.`, done: R`بعد [[new-project -t python api]]، [[grep -c venv api/.gitignore]] بيطبع [[1]] و [[git -C api log --oneline | wc -l]] بيطبع [[1]].`, sol: R`~~~bash new-project.sh (الأول، والإضافة قبل git init)
+# new-project.sh [-t node|python] NAME: project folder with structure, README, .gitignore and git
+set -euo pipefail
+TYPE=""
+while getopts ":t:" opt; do
+  case $opt in
+    t) TYPE=$OPTARG ;;
+    :) echo "-$OPTARG needs node or python" >&2; exit 2 ;;
+    *) echo "Usage: new-project.sh [-t node|python] NAME" >&2; exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
+case $TYPE in ""|node|python) ;; *) echo "unknown type: $TYPE (node or python)" >&2; exit 2 ;; esac
+NAME="$__{1:?Usage: new-project.sh [-t node|python] NAME}"
+# ... right before git init:
+case $TYPE in
+  node)   printf '{\n  "name": "%s",\n  "version": "0.1.0",\n  "private": true\n}\n' "$NAME" > package.json ;;
+  python) printf '# one package per line, e.g.\n# requests==2.32.3\n' > requirements.txt
+          printf '.venv/\n__pycache__/\n' >> .gitignore ;;
+esac
+# ... and the last message:
+echo "Created $NAME$__{TYPE:+ ($TYPE)}:"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ bash ~/lab/bin/newproj1.sh -t python api; grep -c venv api/.gitignore; git -C api log --oneline | wc -l
+Created api (python):
+a5474e8 Initial commit
+1
+1
+$ bash ~/lab/bin/newproj1.sh -t node web > /dev/null; cat web/package.json; bash ~/lab/bin/newproj1.sh -t rust x; echo "exit=$?"
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true
+}
+unknown type: rust (node or python)
+exit=2
+~~~
+
+**ليه كده:**
+- [[shift $((OPTIND - 1))]] بيشيل [[-t python]]، فالاسم رجع [[$1]].
+- النوع بيتفحص قبل [[mkdir]]، فـ rust اترفض بـ 2 ومفيش فولدر اتعمل.
+- [[$__{TYPE:+ ($TYPE)}]] معناه: لو TYPE مش فاضي حط [[ (python)]]، ولو فاضي ولا حاجة.
+- ملفات النوع بتتعمل قبل [[git add .]]، فـ commit واحد فيه كل حاجة.
+
+**الغلطة اللي بتحصل:** تشغّل السكربت القديم (من غير getopts) بـ [[-t]]:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ new-project.sh الأصلي)
+$ bash ~/lab/bin/new-project.sh -t python api; echo "exit=$?"; ls -A
+mkdir: invalid option -- 't'
+Try 'mkdir --help' for more information.
+exit=1
+~~~
+
+[[-t]] بقى هو الاسم: الـ regex بيسمح بـ [[-]]، فالسكربت كمّل لحد [[mkdir]]، و mkdir فهم [[-t]] كـ option.` },
+            { lvl: 'تحدي', t: R`لو أي خطوة فشلت، امسح الفولدر اللي اتعمل نصه (trap على ERR). جرّبه في container جديد مفيهوش [[user.name]] لـ git.`, done: R`git commit بيفشل بـ [[Author identity unknown]] و [[unable to auto-detect email address]]، و [[ls my-app]] بيقول No such file (الـ trap مسحه)، و exit code مش 0. بعد [[git config --global user.name]] و [[user.email]] بيشتغل عادي.`, sol: R`~~~bash new-project.sh (الإضافات بعد فحوصات الاسم)
+set -Eeuo pipefail
+# ... after the name checks:
+TOP=$PWD
+cleanup() {
+  echo "failed at line $1, removing the half-made $NAME/" >&2
+  cd "$TOP" && rm -rf -- "$NAME"
+}
+trap 'cleanup $LINENO' ERR
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ HOME=~/lab/np2-home فولدر فاضي، فـ git مش لاقي user.name ولا user.email)
+$ HOME=~/lab/np2-home bash ~/lab/bin/newproj2.sh my-app; echo "exit=$?"; ls my-app
+Author identity unknown
+
+*** Please tell me who you are.
+
+Run
+
+  git config --global user.email "you@example.com"
+  git config --global user.name "Your Name"
+
+to set your account's default identity.
+Omit --global to set the identity only in this repository.
+
+fatal: unable to auto-detect email address (got 'ali@lab.(none)')
+failed at line 29, removing the half-made my-app/
+exit=128
+ls: cannot access 'my-app': No such file or directory
+$ bash ~/lab/bin/newproj2.sh my-app; echo "exit=$?"
+Created my-app:
+5f0de2e Initial commit
+exit=0
+~~~
+
+**ليه كده:**
+- [[trap ... ERR]] بيشتغل لما أمر يفشل و set -e يوقف السكربت. [[$LINENO]] جوه الـ trap بيبقى رقم سطر الأمر اللي فشل (git commit هنا).
+- الـ trap اتحط بعد فحص «الاسم موجود قبل كده»، فلو الفولدر موجود من قبل السكربت بيخرج بـ 1 من غير ما يمسح حاجة مش بتاعته.
+- [[cd "$TOP"]] الأول، لأن السكربت كان جوه الفولدر اللي هيتمسح. و [[-E]] بيخلّي الـ trap يشتغل جوه الفانكشنز كمان.
+- الـ exit code بتاع السكربت [[128]] هو كود git نفسه. ولما الـ identity موجودة، اشتغل عادي و 0.
+
+**الغلطة اللي بتحصل:** من غير الـ trap، السكربت الأصلي بيسيب فولدر نصه معمول:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ new-project.sh الأصلي ونفس الـ HOME الفاضي)
+$ HOME=~/lab/np2-home bash ~/lab/bin/new-project.sh my-app > /dev/null 2>&1; echo "exit=$?"; ls -A my-app; git -C my-app log 2>&1 | head -1
+exit=128
+.git
+.gitignore
+README.md
+docs
+scripts
+src
+tests
+fatal: your current branch 'main' does not have any commits yet
+~~~
+
+[[.git]] موجود ومفيهوش ولا commit. ولو شغّلت السكربت تاني بعد ما تظبط git، هيقول [[my-app already exists]]، ولازم تمسحه بإيدك الأول.` },
           ],
           flag: "script",
           mac: ["both", R`شغال على الماك. [[git init -b]] محتاج git 2.28 أو أحدث (اللي مع Xcode حديث كفاية). و [[.DS_Store]] في الـ gitignore مخصوص للماك.`],
@@ -1018,7 +2215,17 @@ exit=128
           ],
           sol: R`[[new-project my-app]] بيطبع [[Created my-app:]] وتحتها [[70c03d3 Initial commit]] (الرقم هيختلف). وجوه المشروع [[git status]] بيقول [[nothing to commit, working tree clean]]، و [[cat .gitignore]] بيطبع الخمس سطور. ونفس الاسم تاني: [[my-app already exists]] و exit 1. واسم فيه مسافة: [[Use letters, numbers, . _ - only]] و exit 2.
 
-ولو وقف عند الـ commit برسالة [[Please tell me who you are]]، اظبط git مرة واحدة: [[git config --global user.name "Ali"]] و [[git config --global user.email "ali@example.com"]]، وامسح الفولدر اللي اتعمل نص وشغّله تاني.`
+ولو وقف عند الـ commit برسالة [[Please tell me who you are]]، اظبط git مرة واحدة: [[git config --global user.name "Ali"]] و [[git config --global user.email "ali@example.com"]]، وامسح الفولدر اللي اتعمل نص وشغّله تاني.`,
+          ref: [
+            { t: R`git-init(1): -b`, url: "https://git-scm.com/docs/git-init" },
+            { t: R`EditorConfig`, url: "https://editorconfig.org/" },
+            { t: R`bash(1): trap ERR و set -E`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+          ],
+          pre: [
+            "bash/heredoc و tee",
+            "bash/trap",
+            "bash/getopts",
+          ],
         },
         {
           cmd: "site-check.sh",
@@ -1059,9 +2266,138 @@ else
 fi`,
           try: R`شغّل سيرفر تجربة [[python3 -m http.server 8765]] في ترمنال، وفي التاني [[bash site-check.sh http://127.0.0.1:8765/]]. وقّف السيرفر بـ Ctrl+C وشغّل السكربت مرتين، وبعدين شغّل السيرفر تاني وشغّل السكربت، وبص على [[~/.cache/site-check/alerts.log]].`,
           practice: [
-            { lvl: 'سريع', t: R`شغّله على [[http://127.0.0.1:9/]] (مفيش حاجة شغالة على البورت ده).`, done: R`بيطبع [[DOWN 000 http://127.0.0.1:9/]] و exit 1. الكود [[000]] معناه curl موصلش للسيرفر خالص (curl نفسه بيخرج بـ 7)، مش إن السيرفر رد بخطأ.` },
-            { lvl: 'تطبيق', t: R`[[sites.txt]] فيه ٣ URLs منهم واحد واقع، ولوب [[while read]] بيشغّل site-check.sh على كل واحد ويخرج 1 لو أي واحد واقع. امسح [[alerts.log]] قبل التجربة.`, done: R`سطر DOWN واحد و exit 1. وبعد ما تشغّله مرتين، [[grep -c DOWN ~/.cache/site-check/alerts.log]] بيطبع [[1]] مش 2: التنبيه مرة واحدة.` },
-            { lvl: 'تحدي', t: R`متنبّهش غير بعد ٣ مرات فشل ورا بعض (عشان الشبكة ممكن تهنّج ثانية): خلّي ملف الحالة فيه عدّاد.`, done: R`وقّف السيرفر وشغّل السكربت مرتين: مفيش DOWN في alerts.log. التالتة: سطر DOWN واحد. شغّل السيرفر تاني: سطر RECOVERED، والعدّاد رجع صفر.` },
+            { lvl: 'سريع', t: R`شغّله على [[http://127.0.0.1:9/]] (مفيش حاجة شغالة على البورت ده).`, done: R`بيطبع [[DOWN 000 http://127.0.0.1:9/]] و exit 1. الكود [[000]] معناه curl موصلش للسيرفر خالص (curl نفسه بيخرج بـ 7)، مش إن السيرفر رد بخطأ.`, sol: R`~~~bash
+bash site-check.sh http://127.0.0.1:9/; echo "exit=$?"
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:9/; echo "curl exit=$?"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ مفيش حاجة شغالة على بورت 9)
+$ bash ~/lab/bin/site-check.sh http://127.0.0.1:9/; echo "exit=$?"
+[2026-12-23 23:41:49] DOWN: http://127.0.0.1:9/ returned 000
+DOWN 000 http://127.0.0.1:9/
+exit=1
+$ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:9/; echo "curl exit=$?"
+000
+curl exit=7
+~~~
+
+**ليه كده:** أي سيرفر بيرد بكود من 100 لـ 599. [[000]] معناه curl مستلمش رد خالص، و curl نفسه خرج بـ [[7]] (موصلش للبورت). السكربت اعتبره DOWN، وكتب تنبيه في alerts.log مرة واحدة، وخرج 1.
+
+**الغلطة اللي بتحصل:** تقرا [[000]] كأنها خطأ من السيرفر وتدوّر في لوجات التطبيق. هنا الطلب موصلش أصلًا، فدوّر على الشبكة: البورت، والـ firewall، والسيرفر شغال ولا لأ.` },
+            { lvl: 'تطبيق', t: R`[[sites.txt]] فيه ٣ URLs منهم واحد واقع، ولوب [[while read]] بيشغّل site-check.sh على كل واحد ويخرج 1 لو أي واحد واقع. امسح [[alerts.log]] قبل التجربة.`, done: R`سطر DOWN واحد و exit 1. وبعد ما تشغّله مرتين، [[grep -c DOWN ~/.cache/site-check/alerts.log]] بيطبع [[1]] مش 2: التنبيه مرة واحدة.`, sol: R`~~~bash check-all.sh
+#!/usr/bin/env bash
+# check-all.sh [FILE]: run site-check.sh on every URL in FILE (default sites.txt); exit 1 if any is down
+set -uo pipefail
+FILE="$__{1:-sites.txt}"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+down=0
+while read -r url _; do
+  [[ -z "$url" || "$url" == \#* ]] && continue
+  bash "$HERE/site-check.sh" "$url" < /dev/null || down=$((down + 1))
+done < "$FILE"
+echo "down: $down"
+(( down == 0 ))
+~~~
+
+~~~text sites.txt
+http://127.0.0.1:8081/
+http://127.0.0.1:8082/
+# the old one:
+http://127.0.0.1:9/
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ python3 -m http.server شغال على 8081 و 8082، و alerts.log ممسوح قبلها)
+$ bash ~/lab/bin/check-all.sh sites.txt; echo "exit=$?"
+UP 200 http://127.0.0.1:8081/
+UP 200 http://127.0.0.1:8082/
+[2026-12-23 23:41:50] DOWN: http://127.0.0.1:9/ returned 000
+DOWN 000 http://127.0.0.1:9/
+down: 1
+exit=1
+$ bash ~/lab/bin/check-all.sh sites.txt > /dev/null 2>&1; echo "exit=$?"; grep -c DOWN ~/.cache/site-check/alerts.log
+exit=1
+1
+~~~
+
+**ليه كده:**
+- [[read -r url _]] بياخد أول كلمة في السطر بس. والسطور الفاضية واللي بتبدأ بـ [[#]] بتتعدّى.
+- [[< /dev/null]] على site-check عادة كويسة: لو أي أمر جوه اللوب قرا من stdin، هياكل باقي سطور الملف واللوب هيخلص بدري.
+- [[|| down=...]] بيعدّ الواقعين، وآخر سطر بيخرج 1 لو فيه واحد على الأقل.
+- التشغيلة التانية لقت ملف الحالة بتاع بورت 9 موجود، فمكتبتش تنبيه تاني: [[grep -c DOWN]] لسه 1.
+
+**الغلطة اللي بتحصل:** تنسى سطر الـ [[#]]. سطر التعليق بيتبعت كأنه موقع:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ HOME مؤقت عشان التنبيه ميختلطش)
+$ HOME=~/lab/csc1-home bash ~/lab/bin/site-check.sh "# the old one:"; echo "exit=$?"; curl -s -o /dev/null "# the old one:"; echo "curl exit=$?"
+[2026-12-23 23:41:50] DOWN: # the old one: returned 000
+DOWN 000 # the old one:
+exit=1
+curl exit=3
+~~~
+
+curl رفض الـ URL ([[3]] معناها URL مش مظبوط)، والسكربت كتب تنبيه DOWN لموقع مش موجود أصلًا.` },
+            { lvl: 'تحدي', t: R`متنبّهش غير بعد ٣ مرات فشل ورا بعض (عشان الشبكة ممكن تهنّج ثانية): خلّي ملف الحالة فيه عدّاد.`, done: R`وقّف السيرفر وشغّل السكربت مرتين: مفيش DOWN في alerts.log. التالتة: سطر DOWN واحد. شغّل السيرفر تاني: سطر RECOVERED، والعدّاد رجع صفر.`, sol: R`~~~bash site-check.sh
+#!/usr/bin/env bash
+# site-check.sh URL: alert only after 3 failures in a row, and once when it's back
+set -uo pipefail
+URL="$__{1:?Usage: site-check.sh URL}"
+LIMIT=$__{LIMIT:-3}
+STATE_DIR="$HOME/.cache/site-check"
+STATE="$STATE_DIR/$__{URL//[^a-zA-Z0-9]/_}.fails"     # holds the number of failures in a row
+mkdir -p "$STATE_DIR"
+
+alert() { echo "[$(date '+%F %T')] $*" | tee -a "$STATE_DIR/alerts.log" >&2; }
+
+fails=0
+[[ -f "$STATE" ]] && fails=$(< "$STATE")
+code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -L "$URL")
+if [[ "$code" =~ ^[23] ]]; then
+  (( fails >= LIMIT )) && alert "RECOVERED: $URL is back ($code)"
+  rm -f "$STATE"
+  echo "UP $code $URL"
+else
+  fails=$((fails + 1))
+  echo "$fails" > "$STATE"
+  (( fails == LIMIT )) && alert "DOWN: $URL returned $code ($fails times in a row)"
+  echo "DOWN $code $URL (fail $fails)" >&2
+  exit 1
+fi
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ بورت 8083 مقفول، وبعدين python3 -m http.server اشتغل عليه قبل آخر تشغيلة)
+$ for i in 1 2; do bash ~/lab/bin/site-check3.sh http://127.0.0.1:8083/; done; ls ~/.cache/site-check/; cat ~/.cache/site-check/*.fails; grep -c DOWN ~/.cache/site-check/alerts.log 2>/dev/null || echo "no alerts.log yet"
+DOWN 000 http://127.0.0.1:8083/ (fail 1)
+DOWN 000 http://127.0.0.1:8083/ (fail 2)
+http___127_0_0_1_8083_.fails
+2
+no alerts.log yet
+$ bash ~/lab/bin/site-check3.sh http://127.0.0.1:8083/; bash ~/lab/bin/site-check3.sh http://127.0.0.1:8083/; cat ~/.cache/site-check/alerts.log
+[2026-12-23 23:41:50] DOWN: http://127.0.0.1:8083/ returned 000 (3 times in a row)
+DOWN 000 http://127.0.0.1:8083/ (fail 3)
+DOWN 000 http://127.0.0.1:8083/ (fail 4)
+[2026-12-23 23:41:50] DOWN: http://127.0.0.1:8083/ returned 000 (3 times in a row)
+$ bash ~/lab/bin/site-check3.sh http://127.0.0.1:8083/; cat ~/.cache/site-check/alerts.log; ls ~/.cache/site-check/
+[2026-12-23 23:41:51] RECOVERED: http://127.0.0.1:8083/ is back (200)
+UP 200 http://127.0.0.1:8083/
+[2026-12-23 23:41:50] DOWN: http://127.0.0.1:8083/ returned 000 (3 times in a row)
+[2026-12-23 23:41:51] RECOVERED: http://127.0.0.1:8083/ is back (200)
+alerts.log
+~~~
+
+**ليه كده:**
+- ملف الحالة فيه رقم: عدد مرات الفشل ورا بعض. كل فشل بيزوّده، وأي نجاح بيمسحه.
+- التنبيه بيتكتب لما العدد يساوي [[LIMIT]] بالظبط: مرة التالتة كتبت DOWN، والرابعة لأ.
+- RECOVERED بيتكتب بس لو العدد كان وصل LIMIT. فهزّة مرة أو مرتين مبتطلعش لا DOWN ولا RECOVERED.
+- بعد الرجوع الملف اتمسح، و [[ls]] فيه [[alerts.log]] بس.
+
+**الغلطة اللي بتحصل:** تكتب الشرط [[>=]] بدل [[==]]:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ نفس السكربت بعد sed 's/fails == LIMIT/fails >= LIMIT/'، ٥ مرات على بورت 9)
+$ for i in 1 2 3 4 5; do bash sc-ge.sh http://127.0.0.1:9/ 2>/dev/null; done; grep -c DOWN ~/.cache/site-check/alerts.log
+3
+~~~
+
+٣ تنبيهات بدل واحد: من التالتة لحد ما يرجع، كل تشغيلة بتنبّه. من cron كل ٥ دقايق ده تنبيه كل ٥ دقايق طول ما هو واقع.` },
           ],
           flag: "script",
           mac: ["both", R`شغال على الماك. بدل [[notify-send]] استخدم [[osascript -e 'display notification "down" with title "site-check"']].`],
@@ -1231,7 +2567,16 @@ UP 200 http://127.0.0.1:8765/
           ],
           sol: R`والسيرفر شغال: [[UP 200 http://127.0.0.1:8765/]] و exit 0. بعد ما توقفه، أول تشغيلة: [[[2026-10-01 16:16:17] DOWN: http://127.0.0.1:8765/ returned 000]] و [[DOWN 000 ...]] و exit 1، والتانية [[DOWN 000 ...]] بس من غير تنبيه. وبعد ما ترجّعه: [[RECOVERED: http://127.0.0.1:8765/ is back (200)]] و [[UP 200 ...]]. و alerts.log فيه سطرين بس: DOWN و RECOVERED.
 
-الـ 000 معناها curl موصلش خالص (مفيش حاجة على البورت). ولو جرّبت مسار مش موجود زي [[/nope]] هتاخد [[DOWN 404]]، وده صح لأن 404 مش 2xx ولا 3xx. ولو عايز تبدأ من الأول امسح [[~/.cache/site-check]].`
+الـ 000 معناها curl موصلش خالص (مفيش حاجة على البورت). ولو جرّبت مسار مش موجود زي [[/nope]] هتاخد [[DOWN 404]]، وده صح لأن 404 مش 2xx ولا 3xx. ولو عايز تبدأ من الأول امسح [[~/.cache/site-check]].`,
+          ref: [
+            { t: R`curl(1): -w و http_code و EXIT CODES`, url: "https://man7.org/linux/man-pages/man1/curl.1.html" },
+            { t: R`bash(1): read و while`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+          ],
+          pre: [
+            "bash/curl -w '%{http_code}'",
+            "bash/while read",
+            "bash/date +%F",
+          ],
         },
         {
           cmd: "disk-alert.sh",
@@ -1259,9 +2604,135 @@ done < <(df -P | awk 'NR > 1 && $1 ~ /^\/dev\// && $1 !~ /loop/ {print $5, $6}')
 exit $status`,
           try: R`شغّله عادي، وبعدين بحد صغير جدًا زي [[bash disk-alert.sh 5]] عشان تشوف شكل التحذير، واطبع [[echo $?]] بعد كل مرة.`,
           practice: [
-            { lvl: 'سريع', t: R`[[bash disk-alert.sh 100; echo $?]] وبعده [[bash disk-alert.sh 1; echo $?]].`, done: R`الأول [[All disks below 100%]] و [[0]] (إلا لو ديسك مليان على الآخر)، والتاني سطر WARNING لكل ديسك مستخدم ١٪ أو أكتر و [[1]].` },
-            { lvl: 'تطبيق', t: R`نفس الفحص للـ inodes بـ [[df -iP]]: الديسك ممكن يبقى فيه مساحة والـ inodes خلصت من ملايين الملفات الصغيرة.`, done: R`أول سطر في [[df -iP]] بيبين إن العمود الخامس [[IUse%]]، و [[bash disk-alert.sh 1]] بيطبع سطور فيها كلمة inodes جنب سطور المساحة.` },
-            { lvl: 'تحدي', t: R`نبّه مرة واحدة في اليوم لكل mount: ملف حالة باسم الـ mount فيه التاريخ، زي site-check.`, done: R`شغّله مرتين بحد 1: [[alerts.log]] فيه سطر واحد لكل mount مش اتنين، والـ exit code [[1]] في المرتين (الحالة لسه وحشة). ولو غيّرت التاريخ اللي في ملف الحالة لامبارح بينبّه تاني.` },
+            { lvl: 'سريع', t: R`[[bash disk-alert.sh 100; echo $?]] وبعده [[bash disk-alert.sh 1; echo $?]].`, done: R`الأول [[All disks below 100%]] و [[0]] (إلا لو ديسك مليان على الآخر)، والتاني سطر WARNING لكل ديسك مستخدم ١٪ أو أكتر و [[1]].`, sol: R`~~~bash
+bash disk-alert.sh 100; echo "exit=$?"
+bash disk-alert.sh 1; echo "exit=$?"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 في Docker، يوزر ali)
+$ bash ~/lab/bin/disk-alert.sh 100; echo "exit=$?"
+All disks below 100%
+exit=0
+$ bash ~/lab/bin/disk-alert.sh 1; echo "exit=$?"
+WARNING: /etc/hosts is 2% full (limit 1%)
+exit=1
+~~~
+
+**ليه كده:**
+- الحد 100: مفيش ديسك مليان على الآخر، فطبع [[All disks below 100%]] و 0.
+- الحد 1: أي ديسك مستخدم ١٪ أو أكتر بيطلع، و 1.
+- جوه Docker السطر الوحيد اللي بيبدأ بـ [[/dev/]] هو [[/etc/hosts]]: ملف Docker بيركّبه من الديسك الحقيقي. على جهازك هتشوف [[/]] و [[/boot]] وأي ديسك تاني.
+
+**الغلطة اللي بتحصل:** تشيل فلتر [[/dev/]] من awk. ده اللي كان هيدخل:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ أنظمة الملفات اللي مش ديسك حقيقي بس)
+$ df -P -t overlay -t tmpfs | awk 'NR > 1 {print $1, $5, $6}'
+overlay 2% /
+tmpfs 0% /dev
+shm 0% /dev/shm
+tmpfs 1% /run
+tmpfs 0% /run/lock
+~~~
+
+[[tmpfs]] في الرامات وبيتمسح مع الريستارت، و overlay هو طبقات الـ container. تنبيه عليهم بيبقى إزعاج مش مشكلة ديسك.` },
+            { lvl: 'تطبيق', t: R`نفس الفحص للـ inodes بـ [[df -iP]]: الديسك ممكن يبقى فيه مساحة والـ inodes خلصت من ملايين الملفات الصغيرة.`, done: R`أول سطر في [[df -iP]] بيبين إن العمود الخامس [[IUse%]]، و [[bash disk-alert.sh 1]] بيطبع سطور فيها كلمة inodes جنب سطور المساحة.`, sol: R`~~~bash disk-alert.sh
+#!/usr/bin/env bash
+# disk-alert.sh [LIMIT]: warn if any real disk is past LIMIT% full, in space or in inodes (default 85)
+set -euo pipefail
+LIMIT="$__{1:-85}"
+status=0
+
+check() {            # check WHAT DF_FLAGS: one line per real disk over the limit
+  local what=$1 flags=$2 use mount pct
+  while read -r use mount; do
+    pct="$__{use%\%}"
+    [[ "$pct" == "-" ]] && continue                     # some filesystems have no inode count
+    if [[ "$pct" -ge "$LIMIT" ]]; then
+      echo "WARNING: $mount $what is $__{pct}% used (limit $__{LIMIT}%)" >&2
+      status=1
+    fi
+  done < <(df "$flags" | awk 'NR > 1 && $1 ~ /^\/dev\// && $1 !~ /loop/ {print $5, $6}')
+}
+check space  -P
+check inodes -iP
+
+[[ $status -eq 0 ]] && echo "All disks below $__{LIMIT}% (space and inodes)"
+exit $status
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 في Docker، يوزر ali)
+$ df -iP | head -1
+Filesystem       Inodes   IUsed    IFree IUse% Mounted on
+$ df -iP | awk 'NR > 1 && $1 ~ /^\/dev\//'
+/dev/sdd       67108864  149820 66959044    1% /etc/hosts
+$ bash ~/lab/bin/disk-alert1.sh 1; echo "exit=$?"
+WARNING: /etc/hosts space is 2% used (limit 1%)
+WARNING: /etc/hosts inodes is 1% used (limit 1%)
+exit=1
+~~~
+
+**ليه كده:**
+- [[df -iP]] نفس الأعمدة، بس بيعدّ الـ inodes (مكان لكل ملف) بدل البايتات. العمود الخامس [[IUse%]] بنفس شكل [[Use%]]، فنفس الـ awk نافع.
+- اللوب بقى فانكشن بتاخد الـ flags، وبتتنادى مرتين.
+- [[-]] بيتعدّى: بعض أنظمة الملفات مبتعدّش inodes، و df بيطبع [[-]] مكان النسبة.
+
+**الغلطة اللي بتحصل:** تنسى سطر الـ [[-]]:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ pct="-"; [[ "$pct" -ge 85 ]]; echo "exit=$?"
+environment: line 1: [[: -: syntax error: operand expected (error token is "-")
+exit=1
+~~~
+
+bash طبع غلطة syntax وكود 1. جوه [[if]] الغلطة بتتحسب «لأ» والسكربت بيكمّل، بس كل تشغيلة من cron هتكتب الغلطة دي في اللوج على كل نظام ملفات من غير inodes، ومحدش هيعرف إن الفحص ده مبيشتغلش.` },
+            { lvl: 'تحدي', t: R`نبّه مرة واحدة في اليوم لكل mount: ملف حالة باسم الـ mount فيه التاريخ، زي site-check.`, done: R`شغّله مرتين بحد 1: [[alerts.log]] فيه سطر واحد لكل mount مش اتنين، والـ exit code [[1]] في المرتين (الحالة لسه وحشة). ولو غيّرت التاريخ اللي في ملف الحالة لامبارح بينبّه تاني.`, sol: R`~~~bash disk-alert.sh
+#!/usr/bin/env bash
+# disk-alert.sh [LIMIT]: warn once a day per mount (a state file per mount holds the day it last warned)
+set -euo pipefail
+LIMIT="$__{1:-85}"
+STATE_DIR="$HOME/.cache/disk-alert"
+mkdir -p "$STATE_DIR"
+today=$(date +%F)
+status=0
+
+while read -r use mount; do
+  pct="$__{use%\%}"
+  [[ "$pct" -ge "$LIMIT" ]] || continue
+  status=1
+  state="$STATE_DIR/$__{mount//\//_}.day"
+  if [[ -f "$state" && "$(< "$state")" == "$today" ]]; then
+    continue                                     # already warned today
+  fi
+  echo "[$(date '+%F %T')] WARNING: $mount is $__{pct}% full (limit $__{LIMIT}%)" | tee -a "$STATE_DIR/alerts.log" >&2
+  echo "$today" > "$state"
+done < <(df -P | awk 'NR > 1 && $1 ~ /^\/dev\// && $1 !~ /loop/ {print $5, $6}')
+
+[[ $status -eq 0 ]] && echo "All disks below $__{LIMIT}%"
+exit $status
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 في Docker، يوزر ali)
+$ bash ~/lab/bin/disk-alert2.sh 1; echo "exit=$?"; bash ~/lab/bin/disk-alert2.sh 1; echo "exit=$?"
+[2026-12-23 23:41:51] WARNING: /etc/hosts is 2% full (limit 1%)
+exit=1
+exit=1
+$ wc -l < ~/.cache/disk-alert/alerts.log; ls ~/.cache/disk-alert/
+1
+_etc_hosts.day
+alerts.log
+$ date -d yesterday +%F > ~/.cache/disk-alert/_etc_hosts.day; bash ~/lab/bin/disk-alert2.sh 1; echo "exit=$?"; wc -l < ~/.cache/disk-alert/alerts.log
+[2026-12-23 23:41:51] WARNING: /etc/hosts is 2% full (limit 1%)
+exit=1
+2
+~~~
+
+**ليه كده:**
+- لكل mount ملف حالة اسمه من المسار بعد ما الـ [[/]] تبقى [[_]] ([[$__{mount//\//_}]])، وجواه تاريخ آخر تنبيه.
+- لو التاريخ اللي جوه هو النهارده، مفيش تنبيه تاني، و alerts.log فضل سطر واحد.
+- [[status=1]] بيتحط قبل الفحص، فالـ exit code 1 في المرتين. التنبيه اتمنع بس، المشكلة لسه موجودة وأي حاجة بتراقب الكود هتشوفها.
+- لما التاريخ بقى امبارح، نبّه تاني، و alerts.log بقى سطرين.
+
+**الغلطة اللي بتحصل:** تخرج 0 لما التنبيه يتمنع ([[exit 0]] في فرع «نبّهت النهارده»). كده التشغيلة التانية هتقول إن كل حاجة تمام والديسك لسه مليان.` },
           ],
           flag: "script",
           mac: ["both", R`[[df -P]] موجود على الماك والأعمدة نفس الترتيب، والديسكات اسمها زي [[/dev/disk3s1]]. على الماك هتلاقي كذا volume من نفس الديسك، وده طبيعي.`],
@@ -1406,7 +2877,15 @@ exit=1
           ],
           sol: R`عادي (على جهاز ديسكه 69%): [[All disks below 85%]] و exit 0. و [[bash disk-alert.sh 5]]: [[WARNING: / is 69% full (limit 5%)]] و exit 1، وسطر تحذير لكل ديسك عدّى الحد (زي [[/boot/efi]] لو موجود ونسبته فوق 5).
 
-لو مطلعش ولا سطر حتى مع 5، يبقى df عندك مطلّعش ديسكات بتبدأ بـ [[/dev/]]. وجوه Docker container الـ [[/]] اسمه [[overlay]] فمش بيتفحص، والسطر الوحيد اللي بيطلع [[/etc/hosts]] (ملف Docker بيوصّله من الديسك الحقيقي، زي [[WARNING: /etc/hosts is 2% full (limit 1%)]]). وفي WSL الـ [[/]] ديسك حقيقي (زي [[/dev/sdc]]) فبيتفحص عادي، بس ديسكات ويندوز (زي [[C:\]] على [[/mnt/c]]) مش بتتفحص، لأن اسمها مش بيبدأ بـ [[/dev/]].`
+لو مطلعش ولا سطر حتى مع 5، يبقى df عندك مطلّعش ديسكات بتبدأ بـ [[/dev/]]. وجوه Docker container الـ [[/]] اسمه [[overlay]] فمش بيتفحص، والسطر الوحيد اللي بيطلع [[/etc/hosts]] (ملف Docker بيوصّله من الديسك الحقيقي، زي [[WARNING: /etc/hosts is 2% full (limit 1%)]]). وفي WSL الـ [[/]] ديسك حقيقي (زي [[/dev/sdc]]) فبيتفحص عادي، بس ديسكات ويندوز (زي [[C:\]] على [[/mnt/c]]) مش بتتفحص، لأن اسمها مش بيبدأ بـ [[/dev/]].`,
+          ref: [
+            { t: R`df(1): -P و -i`, url: "https://man7.org/linux/man-pages/man1/df.1.html" },
+          ],
+          pre: [
+            "bash/df / du",
+            "bash/awk",
+            "bash/while read",
+          ],
         },
         {
           cmd: "log-cleanup.sh",
@@ -1430,9 +2909,126 @@ find "$LOG_DIR" -type f -name "*.log.gz" -mtime +"$DELETE_AFTER" -print -delete
 echo "after:  $(du -sh "$LOG_DIR" | cut -f1)"`,
           try: R`اعمل لوجات تجربة بتواريخ قديمة: [[for d in 1 3 10 45; do f="logs/app-$d.log"; seq 1 50000 > "$f"; touch -d "$d days ago" "$f"; done]] (بعد [[mkdir logs]])، وشغّل [[bash log-cleanup.sh logs]] وبعدين [[ls -l logs]].`,
           practice: [
-            { lvl: 'سريع', t: R`خلّي المدد تتغير من env: [[COMPRESS_AFTER="$__{COMPRESS_AFTER:-1}"]] و [[DELETE_AFTER="$__{DELETE_AFTER:-30}"]].`, done: R`على لوجات التجربة الجديدة، [[DELETE_AFTER=5 bash log-cleanup.sh logs]] بيمسح [[app-10.log.gz]] كمان، و [[ls logs]] فيه [[app-1.log]] و [[app-3.log.gz]] بس.` },
-            { lvl: 'تطبيق', t: R`ضيف [[-n]]: بيطبع اللي هيتضغط واللي هيتمسح من غير ما يعمل حاجة ([[-print]] من غير [[-exec]] ولا [[-delete]]).`, done: R`[[ls -l logs > /tmp/before.txt]]، وبعد التشغيل بـ [[-n]]، [[ls -l logs | diff /tmp/before.txt -]] مبيطبعش حاجة. وخد بالك إن [[app-45.log]] هيظهر في «هيتضغط» بس مش في «هيتمسح»، لأن المضغوط لسه مااتعملش: اكتب ده في الرسالة.` },
-            { lvl: 'تحدي', t: R`اعتمد على التاريخ اللي في الاسم مش الـ mtime: لوجات اسمها زي [[app-2026-09-01.log]]، اضغط اللي التاريخ في اسمه أقدم من يومين حتى لو حد عمله [[touch]] النهارده (BASH_REMATCH يطلّع التاريخ، و [[date -d "$d" +%s]] للمقارنة).`, done: R`ملف اسمه من شهر و mtime بتاعه النهارده بيتضغط. وملف باسم النهارده ([[app-$(date +%F).log]]) مبيتلمسش، وملف اسمه مش على الشكل ده مبيتلمسش.` },
+            { lvl: 'سريع', t: R`خلّي المدد تتغير من env: [[COMPRESS_AFTER="$__{COMPRESS_AFTER:-1}"]] و [[DELETE_AFTER="$__{DELETE_AFTER:-30}"]].`, done: R`على لوجات التجربة الجديدة، [[DELETE_AFTER=5 bash log-cleanup.sh logs]] بيمسح [[app-10.log.gz]] كمان، و [[ls logs]] فيه [[app-1.log]] و [[app-3.log.gz]] بس.`, sol: R`~~~bash log-cleanup.sh (قبل وبعد)
+# before:
+COMPRESS_AFTER=1
+DELETE_AFTER=30
+# after:
+COMPRESS_AFTER="$__{COMPRESS_AFTER:-1}"
+DELETE_AFTER="$__{DELETE_AFTER:-30}"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ ٤ لوجات عمرهم 1 و 3 و 10 و 45 يوم)
+$ DELETE_AFTER=5 bash ~/lab/bin/logclean0.sh logs; ls logs
+before: 1.2M
+logs/app-10.log
+logs/app-45.log
+logs/app-3.log
+logs/app-10.log.gz
+logs/app-45.log.gz
+after:  292K
+app-1.log
+app-3.log.gz
+~~~
+
+**ليه كده:**
+- [[$__{VAR:-default}]] بياخد قيمة VAR لو موجودة ومش فاضية، وإلا الافتراضي. و [[DELETE_AFTER=5 bash ...]] بيحط المتغير في بيئة الأمر ده بس.
+- app-10 و app-45 اتضغطوا، وبعدها اتمسحوا في نفس التشغيلة: [[gzip]] بيحافظ على تاريخ الملف، فالمضغوط عمره ١٠ و ٤٥ يوم، أكبر من 5.
+- app-1 عمره يوم واحد، و [[-mtime +1]] معناها أكتر من يوم كامل، فمتلمسش.
+
+**الغلطة اللي بتحصل:** تحط المتغير في سطر لوحده قبل الأمر:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ DELETE_AFTER=5; bash -c 'echo "the script sees: $__{DELETE_AFTER:-30}"'; DELETE_AFTER=5 bash -c 'echo "the script sees: $__{DELETE_AFTER:-30}"'
+the script sees: 30
+the script sees: 5
+~~~
+
+[[DELETE_AFTER=5;]] في سطر لوحده بيعمل متغير في الشيل بتاعك بس، والسكربت عملية تانية مبتشوفهوش. يا إما قدام الأمر في نفس السطر، يا إما [[export]].` },
+            { lvl: 'تطبيق', t: R`ضيف [[-n]]: بيطبع اللي هيتضغط واللي هيتمسح من غير ما يعمل حاجة ([[-print]] من غير [[-exec]] ولا [[-delete]]).`, done: R`[[ls -l logs > /tmp/before.txt]]، وبعد التشغيل بـ [[-n]]، [[ls -l logs | diff /tmp/before.txt -]] مبيطبعش حاجة. وخد بالك إن [[app-45.log]] هيظهر في «هيتضغط» بس مش في «هيتمسح»، لأن المضغوط لسه مااتعملش: اكتب ده في الرسالة.`, sol: R`~~~bash log-cleanup.sh (الإضافات)
+# log-cleanup.sh [-n] [DIR]: gzip logs older than COMPRESS_AFTER days, delete .gz older than DELETE_AFTER. -n = show only
+DRY=0
+[[ "$__{1:-}" == "-n" ]] && { DRY=1; shift; }
+# ... after the folder check:
+if (( DRY )); then
+  echo "would compress:"
+  find "$LOG_DIR" -type f -name "*.log" -mtime +"$COMPRESS_AFTER" -print
+  echo "would delete (only .gz that exist now; logs compressed in this run aren't counted):"
+  find "$LOG_DIR" -type f -name "*.log.gz" -mtime +"$DELETE_AFTER" -print
+  exit 0
+fi
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ نفس الأربع لوجات)
+$ ls -l logs > /tmp/before.txt; bash ~/lab/bin/logclean1.sh -n logs; ls -l logs | diff /tmp/before.txt - && echo "nothing changed"
+would compress:
+logs/app-10.log
+logs/app-45.log
+logs/app-3.log
+would delete (only .gz that exist now; logs compressed in this run aren't counted):
+nothing changed
+~~~
+
+**ليه كده:**
+- نفس شروط find بالظبط، بس [[-print]] مكان [[-exec gzip]] و [[-delete]]، و [[exit 0]] قبل الشغل الحقيقي.
+- [[diff]] بين ls قبل وبعد مطلعش حاجة، فطبع [[nothing changed]].
+- «would delete» فاضية مع إن app-45 هيتمسح لو شغّلته بجد: المضغوط بتاعه لسه مااتعملش. الرسالة بتقول ده صراحة عشان التجربة متكدبش.
+
+**الغلطة اللي بتحصل:** وضع تجربة بيقول «مش هيتمسح حاجة» والتشغيلة الحقيقية تمسح. لو مش هتقدر تحسب كل حاجة من غير ما تعملها، اكتب في الرسالة إيه اللي مش محسوب.` },
+            { lvl: 'تحدي', t: R`اعتمد على التاريخ اللي في الاسم مش الـ mtime: لوجات اسمها زي [[app-2026-09-01.log]]، اضغط اللي التاريخ في اسمه أقدم من يومين حتى لو حد عمله [[touch]] النهارده (BASH_REMATCH يطلّع التاريخ، و [[date -d "$d" +%s]] للمقارنة).`, done: R`ملف اسمه من شهر و mtime بتاعه النهارده بيتضغط. وملف باسم النهارده ([[app-$(date +%F).log]]) مبيتلمسش، وملف اسمه مش على الشكل ده مبيتلمسش.`, sol: R`~~~bash log-cleanup-bydate.sh
+#!/usr/bin/env bash
+# log-cleanup-bydate.sh [DIR]: gzip app-YYYY-MM-DD.log files whose NAME date is older than KEEP days (mtime ignored)
+set -euo pipefail
+LOG_DIR="$__{1:-$HOME/myapp/logs}"
+KEEP="$__{KEEP:-2}"
+[[ -d "$LOG_DIR" ]] || { echo "No such folder: $LOG_DIR" >&2; exit 2; }
+limit=$(date -d "$KEEP days ago" +%s)
+
+shopt -s nullglob
+for f in "$LOG_DIR"/*.log; do
+  name="$__{f##*/}"
+  if [[ "$name" =~ ([0-9]{4}-[0-9]{2}-[0-9]{2})\.log$ ]]; then
+    d="$__{BASH_REMATCH[1]}"
+    if (( $(date -d "$d" +%s) < limit )); then
+      gzip -f -- "$f"
+      echo "compressed $name (dated $d)"
+    else
+      echo "kept       $name (dated $d)"
+    fi
+  else
+    echo "ignored    $name (no date in the name)"
+  fi
+done
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ التلات ملفات اتعملوا النهارده، واحد اسمه من ٣٠ يوم)
+$ ls -l --time-style=+%F logs | tail -n +2; bash ~/lab/bin/logclean2.sh logs; ls logs
+-rw-r--r-- 1 ali ali 4 2026-12-23 app-2026-11-23.log
+-rw-r--r-- 1 ali ali 4 2026-12-23 app-2026-12-23.log
+-rw-r--r-- 1 ali ali 2 2026-12-23 app.log
+compressed app-2026-11-23.log (dated 2026-11-23)
+kept       app-2026-12-23.log (dated 2026-12-23)
+ignored    app.log (no date in the name)
+app-2026-11-23.log.gz
+app-2026-12-23.log
+app.log
+~~~
+
+**ليه كده:**
+- الـ mtime بتاع التلاتة النهارده (عمود التاريخ في ls). السكربت مبيبصّش عليه خالص.
+- [[=~]] بيطابق التاريخ في آخر الاسم، والجزء اللي بين القوسين بيتحط في [[$__{BASH_REMATCH[1]}]].
+- [[date -d "$d" +%s]] بيحوّل التاريخ لثواني من 1970، فالمقارنة بقت مقارنة أرقام عادية مع الحد ([[KEEP]] يوم فات).
+- الاسم القديم اتضغط، واسم النهارده فضل، و [[app.log]] اتعدّى لأن مفيهوش تاريخ.
+
+**الغلطة اللي بتحصل:** تحط الـ regex بين علامات تنصيص:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ [[ app-2026-11-23.log =~ "([0-9]{4})" ]] && echo match || echo "no match"; [[ app-2026-11-23.log =~ ([0-9]{4}) ]] && echo "match: $__{BASH_REMATCH[1]}"
+no match
+match: 2026
+~~~
+
+جوه [[[[ ]]]] الجزء اللي بين علامات تنصيص بعد [[=~]] بيتقري نص عادي مش regex. حطه من غير علامات، أو في متغير: [[re='([0-9]{4})'; [[ $f =~ $re ]]]].` },
           ],
           flag: "script danger",
           mac: ["both", R`[[find -exec ... +]] و [[gzip]] و [[du -sh]] زي ما هم على الماك. و [[touch -d]] و [[seq]] في التجربة: [[seq]] موجود، و [[touch -d]] بدّله بـ [[touch -t]].`],
@@ -1561,7 +3157,17 @@ after:  504K
           ],
           sol: R`بيطبع [[before: 1.2M]]، وبعدين أسامي اللوجات اللي اتضغطت ([[logs/app-3.log]] و [[logs/app-10.log]] و [[logs/app-45.log]])، وبعدين [[logs/app-45.log.gz]] اللي اتمسح، وفي الآخر حاجة زي [[after:  504K]] (الترتيب والأرقام ممكن يختلفوا شوية). و [[ls -l logs]] بيوريك [[app-1.log]] زي ما هو (عمره يوم واحد بس) و [[app-3.log.gz]] و [[app-10.log.gz]] بتواريخهم الأصلية.
 
-التشغيلة التانية مبتطبعش أسامي والحجم مبيتغيرش، لأن مفيش جديد. ولو [[app-1.log]] اتضغط، يبقى [[touch -d]] اتكتب غلط والتاريخ أقدم من المقصود.`
+التشغيلة التانية مبتطبعش أسامي والحجم مبيتغيرش، لأن مفيش جديد. ولو [[app-1.log]] اتضغط، يبقى [[touch -d]] اتكتب غلط والتاريخ أقدم من المقصود.`,
+          ref: [
+            { t: R`find(1): -mtime و -exec و -delete`, url: "https://man7.org/linux/man-pages/man1/find.1.html" },
+            { t: R`gzip(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/gzip.1.html" },
+            { t: R`date(1): -d و +%s`, url: "https://man7.org/linux/man-pages/man1/date.1.html" },
+          ],
+          pre: [
+            "bash/find",
+            "bash/zgrep / zcat",
+            "bash/${VAR:-default}",
+          ],
         },
         {
           cmd: "logrotate",
@@ -1592,9 +3198,97 @@ ls -l /var/log/myapp
 sudo cat /var/lib/logrotate/status`,
           try: R`في container ([[docker run --rm -it ubuntu:24.04]] وبعدين [[apt-get update && apt-get install -y logrotate]]) أو سيرفر تجربة: اعمل [[mkdir -p /var/log/myapp]] و [[seq 1 2000 > /var/log/myapp/app.log]] و [[chown www-data:adm /var/log/myapp/app.log]]، واكتب الـ config اللي في المثال. شغّل [[logrotate -d]] الأول، وبعدين [[logrotate -f]]، وبعدين [[echo hi >> /var/log/myapp/app.log]] و [[logrotate -f]] تاني، وبص على [[ls -l]] والـ status بعد كل خطوة.`,
           practice: [
-            { lvl: 'سريع', t: R`[[sudo logrotate -d /etc/logrotate.d/myapp]] على الـ config بتاعك قبل أي حاجة، و [[ls -l /var/log/myapp]] قبله وبعده.`, done: R`الناتج فيه [[considering log /var/log/myapp/app.log]]، و [[ls -l]] قبل وبعد زي ما هو بالظبط: [[-d]] مبيلمسش حاجة. ولو أول مرة هتلاقي [[log does not need rotating (log has already been rotated)]]، لأن logrotate بيعتبر أي لوج جديد عليه كأنه لسه لافف.` },
-            { lvl: 'تطبيق', t: R`تطبيق مبيعرفش يفتح اللوج تاني: شغّل «تطبيق» بيكتب سطر كل نص ثانية بـ [[exec 3>> /var/log/myapp/app.log]] من غير trap، واعمل config فيه [[copytruncate]] بدل postrotate و create، و [[sudo logrotate -f]]. وبعدين جرّب نفس التطبيق على config من غير copytruncate ولا postrotate.`, done: R`مع copytruncate: بعد ثانيتين [[stat -c %s /var/log/myapp/app.log]] بيكبر تاني و [[app.log.1]] فيه السطور القديمة. من غير الاتنين: [[app.log]] بيفضل [[0]] و [[app.log.1]] هو اللي بيكبر، يعني التطبيق بيكتب في الملف القديم.` },
-            { lvl: 'تحدي', t: R`config فيه [[rotate 3]]، ولوب ٦ مرات: [[echo "run $i" > /var/log/myapp/app.log; logrotate -f /etc/logrotate.d/myapp]]. وبعدين خلّي logrotate يلف لوحده من غير [[-f]]: غيّر تاريخ السطر بتاع اللوج في [[/var/lib/logrotate/status]] لامبارح (زي [[2026-10-28-0:0:0]]) وشغّل [[logrotate -v]].`, done: R`بعد اللوب [[ls /var/log/myapp]] فيه [[app.log]] و [[app.log.1]] و [[app.log.2.gz]] و [[app.log.3.gz]] بس، و [[zcat /var/log/myapp/app.log.2.gz]] بيطبع [[run 5]]. وبعد تعديل الـ status الناتج فيه [[Last rotated at 2026-10-28 00:00]] و [[log needs rotating]]: logrotate بيقرر من ملف الحالة مش من تاريخ الملف.` },
+            { lvl: 'سريع', t: R`[[sudo logrotate -d /etc/logrotate.d/myapp]] على الـ config بتاعك قبل أي حاجة، و [[ls -l /var/log/myapp]] قبله وبعده.`, done: R`الناتج فيه [[considering log /var/log/myapp/app.log]]، و [[ls -l]] قبل وبعد زي ما هو بالظبط: [[-d]] مبيلمسش حاجة. ولو أول مرة هتلاقي [[log does not need rotating (log has already been rotated)]]، لأن logrotate بيعتبر أي لوج جديد عليه كأنه لسه لافف.`, sol: R`~~~bash
+ls -l --time-style=+%T /var/log/myapp > /tmp/before.txt
+sudo logrotate -d /etc/logrotate.d/myapp 2>&1 | grep -E "considering|rotating|does not need"
+ls -l --time-style=+%T /var/log/myapp | diff /tmp/before.txt - && echo "-d changed nothing"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 بـ systemd، يوزر ali بـ sudo؛ الـ config بتاع مثال الدرس، و new.log لوج جديد logrotate مشافهوش قبل كده)
+$ ls -l --time-style=+%T /var/log/myapp > /tmp/before.txt; sudo logrotate -d /etc/logrotate.d/myapp 2>&1 | grep -E "considering|rotating|does not need"; ls -l --time-style=+%T /var/log/myapp | diff /tmp/before.txt - && echo "-d changed nothing"
+rotating pattern: /var/log/myapp/*.log  after 1 days (7 rotations)
+considering log /var/log/myapp/app.log
+  log does not need rotating (log has already been rotated)
+considering log /var/log/myapp/new.log
+  log does not need rotating (log has already been rotated)
+-d changed nothing
+~~~
+
+**ليه كده:**
+- [[-d]] بيقرا الـ config ويقول هيعمل إيه في كل لوج، ومبيلمسش حاجة. [[diff]] مطلعش فرق.
+- [[new.log]] قال «already been rotated» مع إنه عمره ما اتلف: logrotate لما يقابل لوج جديد بيكتبه في ملف الحالة بوقت النهارده، ويستنى المدة ([[daily]] هنا) من الوقت ده.
+
+**الغلطة اللي بتحصل:** تجرّب بـ [[-f]] على أساس إنه «تجربة». [[-f]] بيلف بجد (التمرينين اللي جايين بيبينوا ده)، فجرّب بـ [[-d]] الأول.` },
+            { lvl: 'تطبيق', t: R`تطبيق مبيعرفش يفتح اللوج تاني: شغّل «تطبيق» بيكتب سطر كل نص ثانية بـ [[exec 3>> /var/log/myapp/app.log]] من غير trap، واعمل config فيه [[copytruncate]] بدل postrotate و create، و [[sudo logrotate -f]]. وبعدين جرّب نفس التطبيق على config من غير copytruncate ولا postrotate.`, done: R`مع copytruncate: بعد ثانيتين [[stat -c %s /var/log/myapp/app.log]] بيكبر تاني و [[app.log.1]] فيه السطور القديمة. من غير الاتنين: مفيش [[app.log]] خالص (logrotate عمل mv ومحدش عمل ملف جديد)، و [[app.log.1]] هو اللي بيكبر، يعني التطبيق لسه بيكتب في الملف القديم.`, sol: R`~~~bash
+# the "app": opens the log once and keeps writing to it
+sudo bash -c 'exec 3>> /var/log/myapp/app.log; i=0; while :; do i=$((i+1)); echo "line $i" >&3; sleep 0.5; done' &
+# config 1:
+printf '/var/log/myapp/*.log {\n    rotate 3\n    copytruncate\n    missingok\n}\n' | sudo tee /etc/logrotate.d/myapp > /dev/null
+# config 2 (new app, clean folder):
+printf '/var/log/myapp/*.log {\n    rotate 3\n    missingok\n}\n' | sudo tee /etc/logrotate.d/myapp > /dev/null
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 بـ systemd، يوزر ali بـ sudo)
+$ cat /etc/logrotate.d/myapp; sudo logrotate -f /etc/logrotate.d/myapp; sleep 2; stat -c "%n %s" /var/log/myapp/app.log /var/log/myapp/app.log.1; tail -n 1 /var/log/myapp/app.log.1; cat /var/log/myapp/app.log
+/var/log/myapp/*.log {
+    rotate 3
+    copytruncate
+    missingok
+}
+/var/log/myapp/app.log 28
+/var/log/myapp/app.log.1 35
+line 5
+line 6
+line 7
+line 8
+line 9
+$ cat /etc/logrotate.d/myapp; sudo logrotate -f /etc/logrotate.d/myapp; s1=$(stat -c %s /var/log/myapp/app.log.1); sleep 2; ls /var/log/myapp; stat -c "%n %s" /var/log/myapp/app.log.1; echo "app.log.1 grew from $s1"
+/var/log/myapp/*.log {
+    rotate 3
+    missingok
+}
+app.log.1
+/var/log/myapp/app.log.1 63
+app.log.1 grew from 35
+~~~
+
+**ليه كده:**
+- [[exec 3>> FILE]] بيفتح الملف مرة واحدة، والتطبيق بيكتب في الـ file descriptor ده، مش في الاسم.
+- **مع copytruncate:** logrotate نسخ المحتوى لـ [[app.log.1]] وفضّى [[app.log]] نفسه (نفس الملف). التطبيق كمّل كتابة فيه، فبعد ثانيتين بقى 28 بايت، أول سطر فيه [[line 5]].
+- **من غيره:** logrotate عمل [[mv]] لـ app.log وسماه app.log.1. التطبيق لسه ماسك نفس الملف، فكمّل كتابة فيه: [[app.log.1]] كبر من 35 لـ 63. ومفيش [[app.log]] خالص، لأن مفيش [[create]] ولا حد فتحه تاني.
+
+**الغلطة اللي بتحصل:** تلف لوج تطبيق مبيعرفش يفتح الملف تاني من غير copytruncate ولا postrotate. الدسك بيفضل يتملي، واللوج الجديد مش موجود، والكلام كله في ملف اسمه قديم. ولـ copytruncate تمن: حسب man logrotate، السطور اللي تتكتب بين النسخ والتفضية ممكن تضيع (متجرّبش هنا).` },
+            { lvl: 'تحدي', t: R`config فيه [[rotate 3]]، ولوب ٦ مرات: [[echo "run $i" > /var/log/myapp/app.log; logrotate -f /etc/logrotate.d/myapp]]. وبعدين خلّي logrotate يلف لوحده من غير [[-f]]: غيّر تاريخ السطر بتاع اللوج في [[/var/lib/logrotate/status]] لامبارح (زي [[2026-10-28-0:0:0]]) وشغّل [[logrotate -v]].`, done: R`بعد اللوب [[ls /var/log/myapp]] فيه [[app.log.1]] و [[app.log.2.gz]] و [[app.log.3.gz]] بس (مفيش [[app.log]]، لأن الـ config مفيهوش create وآخر لفة عملت mv ليه)، و [[zcat /var/log/myapp/app.log.2.gz]] بيطبع [[run 5]]. وبعد تعديل الـ status الناتج فيه [[Last rotated at]] بتاريخ امبارح و [[log needs rotating]]: logrotate بيقرر من ملف الحالة مش من تاريخ الملف.`, sol: R`~~~bash
+printf '/var/log/myapp/*.log {\n    daily\n    rotate 3\n    compress\n    delaycompress\n    missingok\n}\n' | sudo tee /etc/logrotate.d/myapp > /dev/null
+for i in $(seq 6); do echo "run $i" | sudo tee /var/log/myapp/app.log > /dev/null; sudo logrotate -f /etc/logrotate.d/myapp; done
+ls /var/log/myapp; zcat /var/log/myapp/app.log.2.gz
+echo "run 7" | sudo tee /var/log/myapp/app.log > /dev/null
+sudo sed -i "s#\(\"/var/log/myapp/app.log\"\) .*#\1 $(date -d yesterday +%Y-%m-%d)-0:0:0#" /var/lib/logrotate/status
+sudo logrotate -v /etc/logrotate.d/myapp 2>&1 | grep -E "Last rotated|needs rotating|does not need"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 بـ systemd، يوزر ali بـ sudo)
+$ for i in $(seq 6); do echo "run $i" | sudo tee /var/log/myapp/app.log > /dev/null; sudo logrotate -f /etc/logrotate.d/myapp; done; ls /var/log/myapp; zcat /var/log/myapp/app.log.2.gz
+app.log.1
+app.log.2.gz
+app.log.3.gz
+run 5
+$ echo "run 7" | sudo tee /var/log/myapp/app.log > /dev/null; sudo grep myapp /var/lib/logrotate/status
+"/var/log/myapp/app.log" 2026-12-23-23:42:1
+$ sudo sed -i "s#\(\"/var/log/myapp/app.log\"\) .*#\1 $(date -d yesterday +%Y-%m-%d)-0:0:0#" /var/lib/logrotate/status; sudo grep myapp /var/lib/logrotate/status; sudo logrotate -v /etc/logrotate.d/myapp 2>&1 | grep -E "Last rotated|needs rotating|does not need"
+"/var/log/myapp/app.log" 2026-12-22-0:0:0
+  Last rotated at 2026-12-22 00:00
+  log needs rotating
+~~~
+
+**ليه كده:**
+- [[rotate 3]] بيسيب ٣ نسخ قديمة بس: [[.1]] و [[.2.gz]] و [[.3.gz]]، والأقدم بيتمسح.
+- [[delaycompress]] بيسيب [[.1]] من غير ضغط لحد اللفة الجاية، فهو الوحيد اللي مش gz.
+- [[.1]] فيه run 6 (آخر لفة)، فـ [[.2.gz]] فيه run 5.
+- مفيش [[app.log]] في الآخر: الـ config مفيهوش [[create]]، وكل لفة بتعمل mv للملف. اللوب كان بيعمله تاني بـ tee قبل كل لفة.
+- ملف الحالة فيه وقت آخر لفة لكل لوج. لما الوقت بقى امبارح، [[-v]] (من غير [[-f]]) قال [[log needs rotating]]: logrotate بيقرر من الملف ده، مش من تاريخ اللوج.
+
+**الغلطة اللي بتحصل:** تستنى [[app.log]] جديد بعد اللف وانت مش حاطط [[create]] ولا التطبيق بيفتح الملف تاني. أي برنامج بيكتب بـ [[>>]] بعد كده هيعمله، بس صلاحياته هتبقى صلاحيات البرنامج ده مش اللي انت عايزها.` },
           ],
           flag: "script",
           mac: ["linux", R`logrotate لسيرفرات لينكس. الماك فيه أداة تانية اسمها [[newsyslog]] بإعدادات في [[/etc/newsyslog.conf]] و [[/etc/newsyslog.d]] (من الـ docs الرسمية، مش مجرّبة هنا). جرّب الدرس ده في Docker أو على السيرفر.`],
@@ -1879,14 +3573,22 @@ logrotate -f /etc/logrotate.d/myapp
 echo hi >> /var/log/myapp/app.log
 logrotate -f /etc/logrotate.d/myapp
 ls -l /var/log/myapp
-cat /var/lib/logrotate/status`
+cat /var/lib/logrotate/status`,
+          ref: [
+            { t: R`logrotate(8): copytruncate و create و delaycompress و su و ملف الحالة`, url: "https://manpages.ubuntu.com/manpages/noble/man8/logrotate.8.html" },
+          ],
+          pre: [
+            "bash/sudo",
+            "bash/heredoc و tee",
+            "bash/log-cleanup.sh",
+          ],
         },
         {
           cmd: "cron للسكربت",
           title: "شغّل سكربتاتك لوحدها بمواعيد",
           desc: R`آخر خطوة في الأتمتة إن السكربت يشتغل لوحده: الباك أب كل يوم الساعة ٣، وفحص الموقع كل ٥ دقايق. ده شغل cron: [[crontab -e]] بيفتح جدول مهامك، وكل سطر فيه ٥ خانات للوقت (دقيقة، ساعة، يوم في الشهر، شهر، يوم في الأسبوع) وبعدين الأمر. [[0 3 * * *]] كل يوم ٣:٠٠، و [[*/5 * * * *]] كل ٥ دقايق، و [[0 * * * *]] أول كل ساعة. والصيغة بالتفصيل في دروس crontab في تاب VPS.
 
-cron بيشغّل سكربتك في بيئة فقيرة: الـ PATH فيه [[/usr/bin:/bin]] بس، ومن غير [[.bashrc]]، والفولدر الحالي هو الـ home. فاكتب مسارات كاملة، وجرّب السكربت الأول في بيئة شبهها: [[env -i]] بيشغّل الأمر بمتغيرات البيئة اللي انت تحددها بس.
+cron بيشغّل سكربتك في بيئة فقيرة: ٦ متغيرات بس، والـ PATH مفيهوش [[~/bin]] ولا أي حاجة من [[.bashrc]] (على أوبونتو بياخده من [[/etc/environment]]، وعلى أنظمة تانية [[/usr/bin:/bin]] بس)، والشيل [[/bin/sh]]، والفولدر الحالي هو الـ home. فاكتب مسارات كاملة، وجرّب السكربت الأول في بيئة شبهها: [[env -i]] بيشغّل الأمر بمتغيرات البيئة اللي انت تحددها بس.
 
 و [[>> ملف 2>&1]] في آخر كل سطر بيحفظ الناتج والأخطاء في لوج، لأن مفيش شاشة. و [[flock -n ملف.lock]] بيمنع تشغيلتين من نفس السكربت في نفس الوقت: لو القديمة لسه شغالة، الجديدة بتخرج على طول.`,
           example: R`mkdir -p ~/logs
@@ -1900,9 +3602,115 @@ crontab -l
 tail -n 20 ~/logs/backup.log`,
           try: R`جرّب backup.sh بـ [[env -i]] الأول. وبعدين ضيف سطر مؤقت [[* * * * * $HOME/bin/disk-alert.sh 5 >> $HOME/logs/disk.log 2>&1]]، واستنى دقيقتين، و [[cat ~/logs/disk.log]]، وبعدين امسح السطر من [[crontab -e]].`,
           practice: [
-            { lvl: 'سريع', t: R`اكتب الخمس خانات لـ: كل يوم اتنين ٩:٣٠ الصبح، وكل ربع ساعة، وأول يوم في الشهر الساعة ٢ بالليل.`, done: R`[[30 9 * * 1]] و [[*/15 * * * *]] و [[0 2 1 * *]]. لو حطيت أي واحد فيهم في [[crontab -e]] للتجربة، امسحه بعدها و [[crontab -l]] يأكد.` },
-            { lvl: 'تطبيق', t: R`[[cron-run.sh NAME CMD...]]: غلاف لأي أمر في cron، بيظبط [[PATH]]، ويكتب في [[~/logs/NAME.log]] سطر بداية وسطر نهاية فيه [[exit=N]] والمدة.`, done: R`[[env -i HOME="$HOME" bash cron-run.sh test false]] وبعدين [[tail -n 1 ~/logs/test.log]] فيه [[exit=1]]، ونفس الكلام بـ [[true]] فيه [[exit=0]].` },
-            { lvl: 'تحدي', t: R`شوف بيئة cron الحقيقية: سطر مؤقت [[* * * * * env > /tmp/cron-env.txt]]، استنى دقيقة، وقارن [[wc -l /tmp/cron-env.txt]] بـ [[env | wc -l]] في الترمنال بتاعك.`, done: R`ملف cron فيه سطور قليلة جدًا (حوالي ٦)، و [[grep ^PATH /tmp/cron-env.txt]] بيطبع [[PATH=/usr/bin:/bin]] على أوبونتو، و [[SHELL=/bin/sh]] مش bash. امسح السطر بعدها و [[crontab -l]] مفيهوش.` },
+            { lvl: 'سريع', t: R`اكتب الخمس خانات لـ: كل يوم اتنين ٩:٣٠ الصبح، وكل ربع ساعة، وأول يوم في الشهر الساعة ٢ بالليل.`, done: R`[[30 9 * * 1]] و [[*/15 * * * *]] و [[0 2 1 * *]]. لو حطيت أي واحد فيهم في [[crontab -e]] للتجربة، امسحه بعدها و [[crontab -l]] يأكد.`, sol: R`~~~text try.cron
+30 9 * * 1 echo monday
+*/15 * * * * echo quarter
+0 2 1 * * echo first
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 بـ cron، يوزر ali)
+$ crontab try.cron; crontab -l
+30 9 * * 1 echo monday
+*/15 * * * * echo quarter
+0 2 1 * * echo first
+$ echo '60 9 * * 1 echo bad' | crontab -; echo "exit=$?"; crontab -l | wc -l
+"-":0: bad minute
+errors in crontab file, can't install.
+exit=1
+3
+$ crontab -r; crontab -l; echo "exit=$?"
+no crontab for ali
+exit=1
+~~~
+
+**ليه كده:**
+- الخانات بالترتيب: دقيقة، ساعة، يوم في الشهر، شهر، يوم في الأسبوع (0 أو 7 الحد، 1 الاتنين).
+- [[*/15]] معناها «كل ١٥ دقيقة» من صفر: 0 و 15 و 30 و 45.
+- [[crontab FILE]] بيركّب الملف وبيفحصه قبلها: سطر بدقيقة 60 اترفض بـ [[bad minute]] وكود 1، والقديم فضل (3 سطور).
+- [[crontab -r]] مسح الكل، و [[crontab -l]] بيقول [[no crontab for ali]] وكود 1.
+
+**الغلطة اللي بتحصل:** تفتكر إن [[crontab FILE]] أو [[... | crontab -]] بيزوّد على اللي موجود. هو بيحط الملف مكان الـ crontab كله:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر؛ crontab فيه سطرين قبلها)
+$ crontab -l | wc -l; echo '0 1 * * * echo one' | crontab -; crontab -l
+2
+0 1 * * * echo one
+~~~
+
+عشان تزوّد سطر: [[(crontab -l; echo 'LINE') | crontab -]].` },
+            { lvl: 'تطبيق', t: R`[[cron-run.sh NAME CMD...]]: غلاف لأي أمر في cron، بيظبط [[PATH]]، ويكتب في [[~/logs/NAME.log]] سطر بداية وسطر نهاية فيه [[exit=N]] والمدة.`, done: R`[[env -i HOME="$HOME" bash cron-run.sh test false]] وبعدين [[tail -n 1 ~/logs/test.log]] فيه [[exit=1]]، ونفس الكلام بـ [[true]] فيه [[exit=0]].`, sol: R`~~~bash cron-run.sh
+#!/usr/bin/env bash
+# cron-run.sh NAME CMD...: run CMD the way cron should: a known PATH, and log lines with start, end, exit code and time
+set -uo pipefail
+NAME=$__{1:?Usage: cron-run.sh NAME CMD...}; shift
+(( $# )) || { echo "Usage: cron-run.sh NAME CMD..." >&2; exit 2; }
+export PATH="$HOME/bin:/usr/local/bin:/usr/bin:/bin"
+LOG="$HOME/logs/$NAME.log"
+mkdir -p "$HOME/logs"
+start=$(date +%s)
+echo "[$(date '+%F %T')] start: $*" >> "$LOG"
+"$@" >> "$LOG" 2>&1
+rc=$?
+echo "[$(date '+%F %T')] end: exit=$rc took=$(( $(date +%s) - start ))s" >> "$LOG"
+exit $rc
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ env -i HOME="$HOME" bash ~/lab/bin/cron-run.sh test false; echo "exit=$?"; tail -n 1 ~/logs/test.log
+exit=1
+[2026-12-23 23:42:01] end: exit=1 took=0s
+$ env -i HOME="$HOME" bash ~/lab/bin/cron-run.sh test true; tail -n 1 ~/logs/test.log; cat ~/logs/test.log
+[2026-12-23 23:42:01] end: exit=0 took=0s
+[2026-12-23 23:42:01] start: false
+[2026-12-23 23:42:01] end: exit=1 took=0s
+[2026-12-23 23:42:01] start: true
+[2026-12-23 23:42:01] end: exit=0 took=0s
+~~~
+
+**ليه كده:**
+- [[env -i HOME="$HOME"]] بيشغّل الغلاف ببيئة فاضية، زي cron وأفقر. الغلاف بيحط PATH بنفسه، فـ [[false]] و [[date]] اتلقوا.
+- [[shift]] بيشيل الاسم، و [[$@]] بين علامات تنصيص بيشغّل الأمر بالـ arguments بتاعته زي ما هي، حتى لو فيها مسافات.
+- [[rc=$?]] على طول بعد الأمر، قبل أي echo، و [[exit $rc]] بيرجّع نفس الكود للي شغّله.
+
+**الغلطة اللي بتحصل:** تاخد [[$?]] بعد سطر اللوج بدل بعد الأمر. ساعتها هتسجل كود echo، وهو 0 دايمًا تقريبًا:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ false; echo "logging..." > /dev/null; echo "rc=$?"
+rc=0
+~~~` },
+            { lvl: 'تحدي', t: R`شوف بيئة cron الحقيقية: سطر مؤقت [[* * * * * env > /tmp/cron-env.txt]]، استنى دقيقة، وقارن [[wc -l /tmp/cron-env.txt]] بـ [[env | wc -l]] في الترمنال بتاعك.`, done: R`ملف cron فيه سطور قليلة جدًا (على أوبونتو 24.04: [[HOME LANG LOGNAME PATH PWD SHELL]])، و [[SHELL=/bin/sh]] مش bash. و [[grep ^PATH /tmp/cron-env.txt]] مفيهوش [[~/bin]]: على أوبونتو cron بياخد PATH من [[/etc/environment]] (عن طريق pam_env)، ولو النظام مفيهوش ده هيبقى [[/usr/bin:/bin]]. امسح السطر بعدها و [[crontab -l]] مفيهوش.`, sol: R`~~~bash
+(crontab -l 2>/dev/null; echo '* * * * * env > /tmp/cron-env.txt') | crontab -
+# wait a minute, then:
+wc -l < /tmp/cron-env.txt; env | wc -l
+grep -E "^(PATH|SHELL)=" /tmp/cron-env.txt
+crontab -l | grep -v cron-env.txt | crontab -
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 بـ systemd و cron، يوزر ali؛ الترمنال هنا docker exec فبيئته صغيرة أصلًا، في ترمنال عادي env بيطبع عشرات السطور)
+$ (crontab -l 2>/dev/null; echo '* * * * * env > /tmp/cron-env.txt') | crontab -; crontab -l
+* * * * * env > /tmp/cron-env.txt
+$ cat /etc/environment; grep -n "^session.*pam_env" /etc/pam.d/cron
+PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin"
+10:session       required   pam_env.so
+13:session       required   pam_env.so envfile=/etc/default/locale
+$ wc -l < /tmp/cron-env.txt; env | wc -l; grep -E "^(PATH|SHELL)=" /tmp/cron-env.txt; cut -d= -f1 /tmp/cron-env.txt | sort | tr "\n" " "; echo
+6
+9
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+SHELL=/bin/sh
+HOME LANG LOGNAME PATH PWD SHELL 
+$ crontab -l | grep -v cron-env.txt | crontab -; crontab -l; echo "lines left: $(crontab -l 2>/dev/null | wc -l)"
+lines left: 0
+~~~
+
+**ليه كده:**
+- بيئة cron ٦ متغيرات بس: [[HOME LANG LOGNAME PATH PWD SHELL]]. مفيش أي حاجة من [[.bashrc]].
+- [[SHELL=/bin/sh]]: السطر نفسه بيتنفذ بـ sh مش bash.
+- PATH هنا طويل ومش [[/usr/bin:/bin]]: على أوبونتو 24.04، [[/etc/pam.d/cron]] فيه [[pam_env]]، وده بيقرا [[/etc/environment]]، فـ cron خد الـ PATH اللي هناك. على نظام مفيهوش ده، الـ PATH بيبقى [[/usr/bin:/bin]].
+- في الحالتين مفيش [[~/bin]] ولا [[~/.local/bin]] ولا مسار nvm. ده سبب [[command not found]] اللي بيحصل من cron بس.
+- السطر الأخير شال سطر التجربة: [[grep -v]] طلّع كل السطور ما عدا ده، و [[crontab -]] ركّب الباقي (صفر سطور هنا).
+
+**الغلطة اللي بتحصل:** تبني على PATH الترمنال بتاعك، أو على PATH جهاز تاني. اكتب المسارات كاملة، أو حط [[PATH=...]] في أول الـ crontab أو أول السكربت، وجرّب بـ [[env -i]] قبل ما تجدول.` },
           ],
           flag: "script",
           mac: ["diff", R`crontab موجود على الماك، بس macOS ممكن يمنع cron من فولدرات زي Documents و Desktop إلا لو اديته Full Disk Access، والطريقة الرسمية هناك launchd. و [[flock]] مش موجود على الماك افتراضيًا.`],
@@ -2001,13 +3809,26 @@ third ran
 
 ## ٥. البيئة جوه cron فعلًا
 
-حطينا سطر بيطبع البيئة:
+حطينا سطر مؤقت بيكتب البيئة في ملف، واستنينا دقيقة، وبعدين شلناه:
 
-~~~text env.log
-env: /home/ali /usr/bin:/bin /bin/sh
+~~~text اتشغّل فعلًا (ubuntu:24.04 بـ systemd و cron، يوزر ali؛ الترمنال هنا docker exec فبيئته صغيرة أصلًا)
+$ (crontab -l 2>/dev/null; echo '* * * * * env > /tmp/cron-env.txt') | crontab -; crontab -l
+* * * * * env > /tmp/cron-env.txt
+$ cat /etc/environment; grep -n "^session.*pam_env" /etc/pam.d/cron
+PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin"
+10:session       required   pam_env.so
+13:session       required   pam_env.so envfile=/etc/default/locale
+$ wc -l < /tmp/cron-env.txt; env | wc -l; grep -E "^(PATH|SHELL)=" /tmp/cron-env.txt; cut -d= -f1 /tmp/cron-env.txt | sort | tr "\n" " "; echo
+6
+9
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+SHELL=/bin/sh
+HOME LANG LOGNAME PATH PWD SHELL 
+$ crontab -l | grep -v cron-env.txt | crontab -; crontab -l; echo "lines left: $(crontab -l 2>/dev/null | wc -l)"
+lines left: 0
 ~~~
 
-الفولدر الحالي الـ home، والـ PATH [[/usr/bin:/bin]]، والشيل [[/bin/sh]] (مش bash). و [[$HOME]] في السطر اتفكت عادي.
+٦ متغيرات بس، والشيل [[/bin/sh]] (مش bash). الـ PATH هنا طويل لأن أوبونتو بيخلّي cron يقرا [[/etc/environment]] (السطر [[pam_env.so]] في [[/etc/pam.d/cron]])، بس مفيهوش [[~/bin]] ولا أي حاجة من [[.bashrc]]. على نظام مفيهوش pam_env، الـ PATH بيبقى [[/usr/bin:/bin]] بس.
 
 ---
 
@@ -2061,7 +3882,19 @@ pct: 2026-10-06
           ],
           sol: R`[[env -i ... bash ~/bin/backup.sh ~/projects]] بيطبع [[Saved /home/ali/backups/projects-2026-10-01_16-30.tar.gz]] لو كله تمام في البيئة الصغيرة. وبعد دقيقتين من السطر المؤقت، [[cat ~/logs/disk.log]] فيه سطرين أو أكتر زي [[WARNING: / is 69% full (limit 5%)]]، سطر كل دقيقة. بعدها امسح السطر عشان ميفضلش يكتب.
 
-لو اللوج فاضي خالص بعد دقيقتين: اتأكد إن cron شغال ([[systemctl status cron]])، وبص في [[grep CRON /var/log/syslog]] هل الأمر اتنفذ (تاب VPS). ولو فيه [[Permission denied]] يبقى السكربت من غير [[chmod +x]]، ولو [[No such file or directory]] يبقى المسار غلط.`
+لو اللوج فاضي خالص بعد دقيقتين: اتأكد إن cron شغال ([[systemctl status cron]])، وبص في [[grep CRON /var/log/syslog]] هل الأمر اتنفذ (تاب VPS). ولو فيه [[Permission denied]] يبقى السكربت من غير [[chmod +x]]، ولو [[No such file or directory]] يبقى المسار غلط.`,
+          ref: [
+            { t: R`crontab(5): شكل السطر والمتغيرات اللي cron بيحطها`, url: "https://manpages.ubuntu.com/manpages/noble/man5/crontab.5.html" },
+            { t: R`crontab(1): -e و -l و -r`, url: "https://manpages.ubuntu.com/manpages/noble/man1/crontab.1.html" },
+            { t: R`pam_env(8): /etc/environment`, url: "https://man7.org/linux/man-pages/man8/pam_env.8.html" },
+            { t: R`flock(1): -n`, url: "https://man7.org/linux/man-pages/man1/flock.1.html" },
+            { t: R`env(1): -i`, url: "https://man7.org/linux/man-pages/man1/env.1.html" },
+          ],
+          pre: [
+            "bash/export و env",
+            "bash/2>&1",
+            "bash/disk-alert.sh",
+          ],
         }
       ]
     }
