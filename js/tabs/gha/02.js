@@ -2382,7 +2382,16 @@ grep "✗" log.txt | sed -E 's/^.*✗ [^:]+: //; s/ \([0-9]+\)//' | sort | uniq 
       1 image without alt
 ~~~
 
-نوعين. والأول جه مع الـ commit بتاع [[style: keep the bracket next to the command]]. (الأمر ده bash: على ويندوز شغّله في Git Bash.)
+**اللوج مش راضي يطلع؟** لو job واحد وقع وباقي الـ jobs لسه شغالة، [[gh run view --log-failed]] ممكن يقول إن الـ run لسه شغال. (حصل في شغل سابق، مش في المعمل ده.) هات لوج الـ job لوحده برقمه:
+
+~~~bash
+gh run view 7310 --json jobs -q '.jobs[] | select(.conclusion=="failure") | "\(.databaseId) \(.name)"'
+gh api --allow-escape-sequences repos/clay-studio/notes/actions/jobs/9921/logs > job.log
+~~~
+
+من غير [[--allow-escape-sequences]] الأمر بيرفض، لأن اللوج فيه أكواد ألوان: [[the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway]]. (gh 2.103.2)
+
+نرجع للعدّ: طلعوا نوعين. والأول جه مع الـ commit بتاع [[style: keep the bracket next to the command]]. (الأمر ده bash: على ويندوز شغّله في Git Bash.)
 
 ---
 

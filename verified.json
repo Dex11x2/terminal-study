@@ -8890,9 +8890,9 @@
   "on": "actionlint + git ls-remote; docs: Dependabot"
  },
  "gha|الـ workflow أحمر من كام commit؟ first-red.mjs": {
-  "hash": "ee086f7df315",
+  "hash": "bc335f3fc08e",
   "date": "2026-12-24",
-  "on": "Windows: Node 24, gh 2.103.2 on public repos (read only), Git Bash, pwsh 7, PowerShell 5.1, Chrome 159 at 400 and 1280; docs: rulesets, e-mail notices, NTSTATUS names; the runner fault itself was not reproduced"
+  "on": "Windows: Node 24, gh 2.103.2 on public repos (read only), Git Bash, pwsh 7, PowerShell 5.1, Chrome 159 at 400 and 1280; docs: rulesets, e-mail notices, NTSTATUS names; the runner fault itself was not reproduced | gh api job logs run on a public repo"
  },
  "gha|المفاهيم": {
   "hash": "cf4f79053799",
@@ -13860,9 +13860,9 @@
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
  "node|رفع ملف من غير مكتبة": {
-  "hash": "e8cc8bda4b87",
-  "date": "2026-12-09",
-  "on": "windows node 24.22.1 + docker node:22-slim (ci x10, final.mjs x2)"
+  "hash": "d8aa7e1b676d",
+  "date": "2026-12-24",
+  "on": "windows node 24.22.1 + docker node:22-slim (ci x10, final.mjs x2) | 2026-12-24: new drill compare.mjs run on Windows Node 24.22.1 and node:22/24-alpine"
  },
  "node|سكربت Node كأداة": {
   "hash": "eee945d7590d",
