@@ -877,11 +877,16 @@ selbst | بنفسه (بنفسك) | m: Das mache ich selbst. | سأفعل هذا 
             { lvl: 'سريع', t: R`**Schreiben Teil 1: Korrigieren Sie.** (صحّح خاناتك الخمس)`,
               done: R`الخانات الخمس صحيحة، ولكل خانة نقطة`,
               sol: R`~~~text Anmeldung Deutschkurs
-(1) Alter:          31                           العمر
-(2) Herkunftsland:  Spanien                      بلد الأصل: إسبانيا
-(3) Kurszeit:       ☒ Abend                      وقت الدورة: المساء
-(4) Adresse:        Gartenstraße 8, 53111 Bonn   العنوان: شارع غارتن ٨، ٥٣١١١ بون
-(5) Zahlung:        ☒ Überweisung                الدفع: تحويل بنكي
+(1) Alter:          31
+  العمر
+(2) Herkunftsland:  Spanien
+  بلد الأصل: إسبانيا
+(3) Kurszeit:       ☒ Abend
+  وقت الدورة: المساء
+(4) Adresse:        Gartenstraße 8, 53111 Bonn
+  العنوان: شارع غارتن ٨، ٥٣١١١ بون
+(5) Zahlung:        ☒ Überweisung
+  الدفع: تحويل بنكي
 ~~~
 
 **لماذا:** كل معلومة موجودة في النص بالضبط. و [[Herkunftsland]] = البلد الذي جاءت منه. والفخ: يتحدث النص عن Paul (الذي يدفع) و Anna (التي ستدرس)، والاستمارة لـ Anna، فالعمر ٣١ عمرها هي.` },
@@ -1238,11 +1243,16 @@ rund um die Uhr | على مدار ٢٤ ساعة | m: Die Apotheke ist rund um di
             { lvl: 'سريع', t: R`**Schreiben Teil 1: Korrigieren Sie.** (صحّح خاناتك الخمس)`,
               done: R`الخانات الخمس صحيحة`,
               sol: R`~~~text Fahrradverleih · Reservierung
-(1) Geburtsdatum:      03.07.1990            تاريخ الميلاد: ٣ يوليو ١٩٩٠
-(2) Anzahl Fahrräder:  2                     عدد الدراجات
-(3) Mietzeit:          Samstag und Sonntag   مدة الإيجار: السبت والأحد
-(4) Helm:              ☒ ja                  الخوذة: نعم
-(5) Telefon:           0176 5544332          الهاتف
+(1) Geburtsdatum:      03.07.1990
+  تاريخ الميلاد: ٣ يوليو ١٩٩٠
+(2) Anzahl Fahrräder:  2
+  عدد الدراجات
+(3) Mietzeit:          Samstag und Sonntag
+  مدة الإيجار: السبت والأحد
+(4) Helm:              ☒ ja
+  الخوذة: نعم
+(5) Telefon:           0176 5544332
+  الهاتف
 ~~~
 
 **لماذا:** [[für sich und ihren Mann]] = لها ولزوجها، أي دراجتان. و [[Mietzeit]] = مدة الإيجار. و [[Sie bezahlen bar]] معلومة ليست لها خانة (هذا هو الفخ). والتاريخ بالشكل الألماني: يوم.شهر.سنة.` },
@@ -1671,23 +1681,28 @@ die Auswahl | الاختيارات، التشكيلة | Der Laden hat eine groß
             { lvl: 'سريع', t: R`**Schreiben Teil 1: Korrigieren Sie.** (صحّح خاناتك الخمس)`,
               done: R`الخانات الخمس صحيحة`,
               sol: R`~~~text Sommerkurs für Kinder · Anmeldung
-(1) Alter:     8                       العمر
-(2) Deutsch:   ☒ ein bisschen          الألمانية: قليلًا
-(3) Kurszeit:  ☒ Vormittag             وقت الدورة: قبل الظهر
-(4) Monat:     August                  الشهر: أغسطس
-(5) Kontakt:   omar.said@example.com   للتواصل: البريد الإلكتروني
+(1) Alter:     8
+  العمر
+(2) Deutsch:   ☒ ein bisschen
+  الألمانية: قليلًا
+(3) Kurszeit:  ☒ Vormittag
+  وقت الدورة: قبل الظهر
+(4) Monat:     August
+  الشهر: أغسطس
+(5) Kontakt:   omar.said@example.com
+  للتواصل: البريد الإلكتروني
 ~~~
 
 **لماذا:** الاستمارة للابن Adam، فالعمر ٨ (لا عمر Omar). و [[spricht schon ein bisschen Deutsch]] ← [[ein bisschen]]. والبريد الإلكتروني متخيَّل ([[example.com]] نطاق مخصّص للأمثلة فقط).` },
             { lvl: 'تطبيق', t: R`**Schreiben Teil 2: Vergleichen Sie.** (قارن رسالتك بالنموذج وأعطِ نفسك درجة من ١٠)`,
               done: R`النقاط الثلاث (المشكلة، ومنذ متى، وطلب موعد) وشكل مناسب لمالك الشقة`,
               sol: R`~~~de
-Sehr geehrter Herr Wagner, || السيد ڤاغنر المحترم،
-in meiner Wohnung funktioniert die Heizung nicht. || التدفئة في شقتي لا تعمل.
-Das Problem gibt es seit Montag. Es ist sehr kalt. || المشكلة موجودة منذ يوم الاثنين. الجو بارد جدًا.
-Kann der Techniker bitte diese Woche kommen? Am Nachmittag bin ich zu Hause. || هل يمكن أن يأتي الفنّي هذا الأسبوع من فضلك؟ أكون في البيت بعد الظهر.
-Mit freundlichen Grüßen || مع خالص التحية
-Mona Adel || منى عادل
+f: Sehr geehrter Herr Wagner, || السيد ڤاغنر المحترم،
+f: in meiner Wohnung funktioniert die Heizung nicht. || التدفئة في شقتي لا تعمل.
+f: Das Problem gibt es seit Montag. Es ist sehr kalt. || المشكلة موجودة منذ يوم الاثنين. الجو بارد جدًا.
+f: Kann der Techniker bitte diese Woche kommen? Am Nachmittag bin ich zu Hause. || هل يمكن أن يأتي الفنّي هذا الأسبوع من فضلك؟ أكون في البيت بعد الظهر.
+f: Mit freundlichen Grüßen || مع خالص التحية
+f: Mona Adel || منى عادل
 ~~~
 
 هذا نموذج للإجابة.
@@ -2169,17 +2184,28 @@ herrlich | رائع | Das Wetter ist herrlich! | الطقس رائع!
             { lvl: 'سريع', t: R`**Schreiben Aufgabe 1: Korrigieren Sie.** (صحّح خاناتك العشر، ثم خذ درجتك من جدول «احسب درجتك»)`,
               done: R`الخانات العشر صحيحة، والتاريخ والبلد والشهر بالألمانية`,
               sol: R`~~~text Anmeldung: Sprachschule Donau
-Nachname:        Petrova      اسم العائلة: بيتروفا
-Vorname:         Elena        الاسم الأول: إيلينا
-Geburtsdatum:    03.03.1994   تاريخ الميلاد: ٣ مارس ١٩٩٤
-Geburtsort:      Sofia        مكان الميلاد: صوفيا
-Land:            Bulgarien    البلد: بلغاريا
-Kursbeginn:      September    بداية الدورة: سبتمبر
-Kurszeit:        ☒ Abend      وقت الدورة: المساء
-Deutsch:         ☒ wenig      الألمانية: قليلًا
-Wohnen:          ☒ Familie    السكن: لدى عائلة
-Bezahlung:       ☒ bar        الدفع: نقدًا
-Hobby:           Schwimmen    الهواية: السباحة
+Nachname:        Petrova
+  اسم العائلة: بيتروفا
+Vorname:         Elena
+  الاسم الأول: إيلينا
+Geburtsdatum:    03.03.1994
+  تاريخ الميلاد: ٣ مارس ١٩٩٤
+Geburtsort:      Sofia
+  مكان الميلاد: صوفيا
+Land:            Bulgarien
+  البلد: بلغاريا
+Kursbeginn:      September
+  بداية الدورة: سبتمبر
+Kurszeit:        ☒ Abend
+  وقت الدورة: المساء
+Deutsch:         ☒ wenig
+  الألمانية: قليلًا
+Wohnen:          ☒ Familie
+  السكن: لدى عائلة
+Bezahlung:       ☒ bar
+  الدفع: نقدًا
+Hobby:           Schwimmen
+  الهواية: السباحة
 ~~~
 
 **لماذا:** [[Geburtsort]] هو المدينة ([[Sofia]])، و [[Land]] هو الدولة ([[Bulgarien]])، وكثيرًا ما يختلطان. و [[Sie kann schon ein bisschen Deutsch]] = [[wenig]] لا [[keine Kenntnisse]]. والتاريخ بالشكل الألماني: يوم.شهر.سنة. و [[Hobby: Schwimmen]] اسم بحرف كبير (من [[schwimmt gern]]). أخطاء الإملاء في الكلمات العادية لا تُحتسب، لكن الأسماء والأرقام يجب أن تُنقل صحيحة.` },
@@ -2645,12 +2671,18 @@ die Nähe | القُرب: in der Nähe = قريب | Die Schule ist in der Nähe.
             { lvl: 'سريع', t: R`**Schreiben Teil A: Korrigieren Sie.** (صحّح الخانات الخمس)`,
               done: R`الخمس صحيحة، والتاريخ والشارع والرقم منقولة بالضبط`,
               sol: R`~~~text Anmeldung: Sportverein Mannheim, Kinder und Jugend
-Name des Kindes:     Nasser, Lina     اسم الطفل: ناصر، لينا
-Geburtsdatum:        09.05.2016       تاريخ الميلاد: ٩ مايو ٢٠١٦
-Sportart:            Schwimmen        نوع الرياضة: السباحة
-Straße, Hausnummer:  Rosenstraße 21   الشارع ورقم البيت: شارع روزن ٢١
-PLZ, Ort:            68159 Mannheim   الرمز البريدي والمدينة: ٦٨١٥٩ مانهايم
-Telefon:             0621 457 330     الهاتف
+Name des Kindes:     Nasser, Lina
+  اسم الطفل: ناصر، لينا
+Geburtsdatum:        09.05.2016
+  تاريخ الميلاد: ٩ مايو ٢٠١٦
+Sportart:            Schwimmen
+  نوع الرياضة: السباحة
+Straße, Hausnummer:  Rosenstraße 21
+  الشارع ورقم البيت: شارع روزن ٢١
+PLZ, Ort:            68159 Mannheim
+  الرمز البريدي والمدينة: ٦٨١٥٩ مانهايم
+Telefon:             0621 457 330
+  الهاتف
 ~~~
 
 **لماذا:** الاستمارة للبنت لا للأم: [[Lina]] لا [[Samira]]، وهذا هو الفخ الأساسي (Samira هي التي تسجّل). و [[Sportart]] = نوع الرياضة ([[schwimmen]] ← [[Schwimmen]] اسم بحرف كبير). و [[Straße, Hausnummer]] الشارع والرقم فقط، دون المدينة.` },
