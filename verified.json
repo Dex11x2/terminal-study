@@ -15510,9 +15510,9 @@
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (+ Git Bash, node) in temp lab; follow-up reruns (Get-Help output, DPI awareness)"
  },
  "ps|screenshots.ps1": {
-  "hash": "1c3bd0078edc",
+  "hash": "866ae5aa5a03",
   "date": "2026-12-24",
-  "on": "Windows 11 pwsh 7.7 + 5.1 + 2026-12-24 (Chrome 159): example rerun against a local lab site on 3000 with the narrow size 540, the new width drill, the 390 iframe phone shot and the unit project rerun in pwsh 7.7.1 and powershell 5.1; سريع and تحدي drills from the 2026-12-23 run"
+  "on": "Windows 11 pwsh 7.7 + 5.1 + 2026-12-24 (Chrome 159): example rerun against a local lab site on 3000 with the narrow size 540, the width drill, the part 5 edge table and innerWidth/viewport measurements, the 390 iframe phone shot and the unit project, all in pwsh 7.7.1 and powershell 5.1; the direct 390 shot of the lab site in pwsh 7.7.1 only; سريع and تحدي drills from the 2026-12-23 run"
  },
  "ps|shutdown /s /t": {
   "hash": "bc0690cdf26f",
