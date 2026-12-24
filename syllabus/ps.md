@@ -1,24 +1,17 @@
-# منهج PowerShell (ps): 713 من 841 بند متغطي (84٪)
+# منهج PowerShell (ps): 760 من 839 بند متغطي (90٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
 | cmdlets | 241 | 241 | 0 | 0 | 121 |
-| parameters | 397 | 269 | 24 | 104 | 317 |
+| parameters | 395 | 316 | 15 | 64 | 319 |
 | مواضيع about_* | 112 | 112 | 0 | 0 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
-## parameters: ناقص 128
+## parameters: ناقص 79
 
-- **Get-Process** ناقص: `Get-Process -FileVersionInfo` `Get-Process -IncludeUserName` `Get-Process -Module`. مذكور من غير شرح: `Get-Process -Name` (1)
-- **Stop-Process** ناقص: `Stop-Process -InputObject` `Stop-Process -PassThru` `Stop-Process -Confirm`
-- **Start-Process** ناقص: `Start-Process -WorkingDirectory`. مذكور من غير شرح: `Start-Process -Environment` (1) `Start-Process -FilePath` (1) `Start-Process -NoNewWindow` (2) `Start-Process -RedirectStandardError` (1) `Start-Process -RedirectStandardOutput` (1)
-- **Get-Service** ناقص: `Get-Service -DependentServices` `Get-Service -Exclude` `Get-Service -RequiredServices`. مذكور من غير شرح: `Get-Service -DisplayName` (1)
-- **Invoke-RestMethod** ناقص: `Invoke-RestMethod -ConnectionTimeoutSeconds` `Invoke-RestMethod -Credential` `Invoke-RestMethod -FollowRelLink` `Invoke-RestMethod -Form` `Invoke-RestMethod -HttpVersion` `Invoke-RestMethod -MaximumFollowRelLink` `Invoke-RestMethod -MaximumRetryCount` `Invoke-RestMethod -OutFile` `Invoke-RestMethod -SkipCertificateCheck` `Invoke-RestMethod -SkipHeaderValidation` `Invoke-RestMethod -SkipHttpErrorCheck` `Invoke-RestMethod -StatusCodeVariable` `Invoke-RestMethod -UnixSocket`. مذكور من غير شرح: `Invoke-RestMethod -Headers` (1)
-- **Invoke-WebRequest** ناقص: `Invoke-WebRequest -Body` `Invoke-WebRequest -ConnectionTimeoutSeconds` `Invoke-WebRequest -Form` `Invoke-WebRequest -Headers` `Invoke-WebRequest -HttpVersion` `Invoke-WebRequest -SkipHeaderValidation` `Invoke-WebRequest -SkipHttpErrorCheck` `Invoke-WebRequest -UnixSocket` `Invoke-WebRequest -Uri` `Invoke-WebRequest -WebSession`. مذكور من غير شرح: `Invoke-WebRequest -Method` (1) `Invoke-WebRequest -UseBasicParsing` (1)
-- **Test-Connection** ناقص: `Test-Connection -BufferSize` `Test-Connection -Delay` `Test-Connection -Detailed` `Test-Connection -IPv4` `Test-Connection -MaxHops` `Test-Connection -TargetName` `Test-Connection -Traceroute`
 - **Start-Job** ناقص: `Start-Job -ArgumentList` `Start-Job -Credential` `Start-Job -FilePath` `Start-Job -InitializationScript` `Start-Job -InputObject` `Start-Job -PSVersion` `Start-Job -WorkingDirectory`. مذكور من غير شرح: `Start-Job -Name` (1)
 - **Receive-Job** ناقص: `Receive-Job -Job` `Receive-Job -Keep`. مذكور من غير شرح: `Receive-Job -AutoRemoveJob` (1) `Receive-Job -Name` (2) `Receive-Job -Wait` (1)
 - **Invoke-Command** ناقص: `Invoke-Command -ArgumentList` `Invoke-Command -AsJob` `Invoke-Command -FilePath` `Invoke-Command -HideComputerName` `Invoke-Command -HostName` `Invoke-Command -KeyFilePath` `Invoke-Command -Options` `Invoke-Command -SSHConnection`. مذكور من غير شرح: `Invoke-Command -Credential` (1)
@@ -35,11 +28,14 @@
 - **Get-Credential** ناقص: `Get-Credential -Credential`
 - **Set-Content** مذكور من غير شرح: `Set-Content -NoNewline` (1)
 - **ConvertTo-Json** مذكور من غير شرح: `ConvertTo-Json -AsArray` (2) `ConvertTo-Json -Compress` (4)
+- **Invoke-RestMethod** مذكور من غير شرح: `Invoke-RestMethod -Headers` (1)
 
 ## مستبعد بقرار يدوي
 
 - `Get-Help -Path` (parameters): مساعدة خاصة بـ provider. جربته في 7.7 و 5.1: Get-Help Get-ChildItem -Path Cert: طلع نفس الناتج بالظبط من غيره (1413 حرف في 7.7 و 1491 في 5.1) ومفيهوش CodeSigningCert. مش هتفرق مع دارس.
 - `Get-Help -ShowWindow` (parameters): بيفتح نافذة GUI منفصلة فيها نفس المساعدة اللي بتطلع في الترمنال. -Online (صفحة Microsoft Learn) بيغطي نفس الاحتياج وأحدث.
+- `Invoke-RestMethod -UnixSocket` (parameters): بيكلم سيرفر على Unix domain socket بدل TCP (زي Docker Engine على لينكس عن طريق /var/run/docker.sock). نادر في شغل ويندوز اليومي، ولو احتجته: docker CLI بيعمل نفس الشغل.
+- `Invoke-WebRequest -UnixSocket` (parameters): نفس سبب Invoke-RestMethod -UnixSocket: سيرفرات على Unix domain socket زي Docker Engine على لينكس، نادر لدارس ويندوز.
 
 ## مستبعد أوتوماتيك (من حالة المرجع)
 

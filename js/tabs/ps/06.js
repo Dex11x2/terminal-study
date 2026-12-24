@@ -415,6 +415,47 @@ Cannot find a process with the process identifier 39080.
 
 ---
 
+## ٤. parameters تانية: صاحب العملية، وملفها، والـ DLLs، والإيقاف بالـ object
+
+المعمل ده بيشغّل [[ping]] في الخلفية (تفاصيل [[Start-Process]] في الدرس الجاي) وبيوقفه، وبعدين بيسأل عن عملية PowerShell نفسها:
+
+~~~powershell
+New-Item -ItemType Directory work | Out-Null
+$p = Start-Process -FilePath ping.exe -ArgumentList '-n', '30', '127.0.0.1' -WorkingDirectory work -NoNewWindow -RedirectStandardOutput work\out.txt -RedirectStandardError work\err.txt -PassThru
+Start-Sleep -Seconds 2
+(Get-Content work\out.txt | Select-Object -First 2 | Where-Object { $_ }) -join ' | '
+$gone = Stop-Process -InputObject $p -PassThru
+"$($gone.ProcessName) stopped: $($gone.HasExited)"
+(Get-Process -Name pwsh, powershell -ErrorAction SilentlyContinue | Measure-Object).Count -ge 1
+$me = Get-Process -Id $PID -IncludeUserName
+$me.UserName -like "*\$env:USERNAME"
+(Get-Process -Id $PID -FileVersionInfo).FileDescription
+(Get-Process -Id $PID -Module | Where-Object ModuleName -like 'ntdll*').ModuleName
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Pinging 127.0.0.1 with 32 bytes of data:
+PING stopped: True
+True
+True
+PowerShell 7
+ntdll.dll
+~~~
+
+في Windows PowerShell 5.1 الفرق في [[-IncludeUserName]]: [[The 'IncludeUserName' parameter requires elevated user rights. Try running the command again in a session that has been opened with elevated user rights (that is, Run as Administrator).]] فالسطر اللي بعده طلع [[False]]. و [[-FileVersionInfo]] طلّع [[Windows PowerShell 5.1]]. باقي السطور زي 7.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-Process -Name pwsh, powershell]] | العمليات بالاسم (من غير [[.exe]])، وبيقبل أكتر من اسم و wildcard. ده اللي بيتملي في [[Get-Process pwsh]] | «البرنامج ده شغال؟» |
+| [[Get-Process -IncludeUserName]] | بيزوّد عمود [[UserName]] بصاحب كل عملية. في 7.7 اشتغل من غير أدمن على عملية اليوزر نفسه، وفي 5.1 محتاج أدمن | جهاز عليه أكتر من يوزر: مين اللي مشغّل البرنامج التقيل؟ |
+| [[Get-Process -FileVersionInfo]] | بدل العملية: معلومات ملف الـ exe بتاعها (الوصف، النسخة، الشركة، المسار) | عملية اسمها غريب: مين عاملها ونسختها إيه؟ |
+| [[Get-Process -Module]] | الـ DLLs اللي العملية محمّلاها. [[ntdll.dll]] موجودة في كل عملية على ويندوز | برنامج بيقع ومحتاج تعرف محمّل نسخة أنهي مكتبة، أو مش قادر تمسح DLL لأن عملية ماسكاها |
+| [[Stop-Process -InputObject $p]] | بيوقف العملية اللي في الـ object نفسه بدل الـ Id أو الاسم. هو اللي بيحصل لما تعمل [[$p \| Stop-Process]] | عندك الـ object من [[Start-Process -PassThru]] أو [[Get-Process]]: ابعته على طول |
+| [[Stop-Process -PassThru]] | [[Stop-Process]] عادةً مبيرجّعش حاجة. ده بيرجّع العملية اللي وقفت، و [[HasExited]] بقى [[True]] | تكتب في اللوج «وقّفت كذا» أو تتأكد إنها وقفت فعلًا |
+| [[Stop-Process -Confirm]] | بيسأل قبل ما يوقف. جربته ببعت الرد من برّه في 7.7 و 5.1: بعد [[N]] العملية لسه شغالة (العدد [[1]])، وبعد [[Y]] وقفت ([[0]]). من غير حد يرد، زي سكربت بـ [[-File]]، وقع بـ [[Object reference not set to an instance of an object.]] | في الترمنال لما توقف بالاسم أو بـ wildcard ([[Stop-Process -Name chrom* -Confirm]]) عشان متقفلش حاجة غلط |
+
+---
+
 ## الخلاصة
 
 | عايز | PowerShell | bash |
@@ -810,6 +851,34 @@ ProcessNotTerminated,Microsoft.PowerShell.Commands.WaitProcessCommand
 الفرق عن [[Start-Process -Wait]]: [[Wait-Process]] بيستنى برنامج **شغّال من قبل** (حتى لو مش انت اللي شغّلته)، وبالاسم كمان: [[Wait-Process -Name setup]].
 
 **فخ اتشاف في التجربة:** في محاولة أولى البرنامج كان [[cmd /c ping -n 30 ...]]. [[Stop-Process]] على الـ [[cmd]] قفله هو بس، والـ [[ping]] اللي شغّله فضل شغّال لوحده، وكان لازم نوقّفه بالـ Id بتاعه. [[Stop-Process]] مبيقفلش البرامج اللي البرنامج شغّلها.
+
+---
+
+## ٦. شغّل برنامج بإعداداته: الفولدر، والمتغيرات، والخرج في ملفات
+
+~~~powershell
+New-Item -ItemType Directory job | Out-Null
+Start-Process -FilePath cmd.exe -ArgumentList '/c', 'echo mode=%MODE% & cd & dir nothing.txt' -WorkingDirectory job -Environment @{ MODE = 'test' } -NoNewWindow -Wait -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+Get-Content out.txt | Select-Object -First 2
+Get-Content err.txt
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+mode=test 
+C:\Users\student\lab\job
+File Not Found
+~~~
+
+في Windows PowerShell 5.1 [[-Environment]] مش موجود ([[A parameter cannot be found that matches parameter name 'Environment'.]]) فالأمر كله موقعش ومفيش ملفات اتعملت. في 5.1 حط المتغير في [[$env:MODE = 'test']] قبل [[Start-Process]] (البرنامج الجديد بيورث متغيرات PowerShell).
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Start-Process -FilePath cmd.exe]] | البرنامج (أو الملف أو اللينك) اللي هيتشغّل. ده اللي بيتملي في [[Start-Process notepad]] | دايمًا |
+| [[Start-Process -WorkingDirectory job]] | الفولدر اللي البرنامج هيبدأ فيه: [[cd]] جوه cmd طبع [[...\job]] مش فولدر PowerShell | أدوات بتدوّر على ملفات إعداداتها في الفولدر الحالي ([[npm]]، [[git]]، سكربتات build) |
+| [[Start-Process -Environment @{ MODE = 'test' }]] | متغيرات بيئة للبرنامج ده بس، من غير ما تغيّر متغيرات جلستك. PowerShell 7 بس | تشغّل نفس البرنامج بإعدادات مختلفة ([[NODE_ENV]]، [[PORT]]) من غير ما تلوّث الترمنال |
+| [[Start-Process -NoNewWindow]] | البرنامج بيشتغل جوه نفس الترمنال بدل نافذة جديدة | أدوات سطر أوامر عايز تشوف خرجها أو تحوّله لملف |
+| [[Start-Process -RedirectStandardOutput out.txt]] | الخرج العادي (stdout) بيتكتب في الملف ده. **خد بالك:** المسار النسبي بيتحسب من فولدر PowerShell مش من [[-WorkingDirectory]]، فـ [[out.txt]] اتعمل في [[lab]] مش في [[job]] | تحفظ خرج برنامج طويل وتقراه بعدين |
+| [[Start-Process -RedirectStandardError err.txt]] | رسايل الأخطاء (stderr) في ملف لوحدها: [[File Not Found]] بتاعة [[dir]] راحت هنا مش في [[out.txt]] | تفصل الأخطاء عن الخرج العادي عشان تعرف بسرعة البرنامج اشتكى من إيه |
 
 ---
 
@@ -1512,6 +1581,42 @@ StartType   : Automatic
 | [[Stop-Service اسم]] | وقّف خدمة شغالة (أدمن) |
 | [[Restart-Service اسم]] | وقّفها وشغّلها تاني في أمر واحد (أدمن) |
 | [[Set-Service اسم -StartupType Manual]] | غيّر إمتى تقوم |
+
+---
+
+## ٤. مين بيعتمد على مين: [[-RequiredServices]] و [[-DependentServices]]
+
+خدمات ويندوز بتعتمد على بعض: لو خدمة وقفت، كل اللي بيعتمدوا عليها بيقفوا معاها. ده قراية بس:
+
+~~~powershell
+(Get-Service -Name LanmanWorkstation -RequiredServices).Name -join ', '
+(Get-Service -Name LanmanWorkstation -DependentServices | Measure-Object).Count -ge 0
+(Get-Service -Name RpcSs -DependentServices | Measure-Object).Count -gt 10
+(Get-Service -DisplayName 'Windows Event Log').Name
+(Get-Service -Name Win* -Exclude WinRM, Winmgmt).Name -contains 'WinRM'
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+MRxSmb20, NSI, Bowser
+True
+Get-Service: C:\Users\student\lab\b-gsv.ps1:3
+Line |
+   3 |  (Get-Service -Name RpcSs -DependentServices | Measure-Object).Count - …
+     |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot open 'RpcSs' service on computer '.'.
+
+EventLog
+False
+~~~
+
+Windows PowerShell 5.1 نفس النتايج (أول سطر بترتيب تاني: [[NSI, MRxSmb20, Bowser]]، ونفس الخطأ في السطر التالت).
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-Service -RequiredServices]] | الخدمات اللي الخدمة دي **محتاجاها** عشان تشتغل. خدمة مشاركة الملفات [[LanmanWorkstation]] محتاجة 3 | خدمة مش راضية تبدأ: اتأكد إن اللي محتاجاها شغالين الأول |
+| [[Get-Service -DependentServices]] | الخدمات اللي **بتعتمد** على الخدمة دي. لما تحاول تقرا اعتماديات خدمة أساسية زي [[RpcSs]] طلع في التجربة (من غير أدمن) [[Cannot open 'RpcSs' service on computer '.'.]]: فيه خدمات ويندوز مبيسمحش ليوزر عادي يفتح بياناتها كلها، فالأمر بيقع بدل ما يرجّع نتيجة ناقصة | قبل ما توقف خدمة: شوف مين هيقف معاها |
+| [[Get-Service -DisplayName 'Windows Event Log']] | بيدوّر بالاسم اللي بيظهر في شاشة Services بدل الاسم القصير. هنا اسمها القصير [[EventLog]] | شايف الخدمة في الشاشة ومش عارف اسمها اللي تكتبه في الأوامر |
+| [[Get-Service -Name Win* -Exclude WinRM, Winmgmt]] | بيشيل الأسماء دي من النتيجة: [[WinRM]] مبقاش موجود ([[False]]) | تراقب مجموعة خدمات ما عدا واحدة أو اتنين |
 
 ---
 
