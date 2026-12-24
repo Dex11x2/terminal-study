@@ -29,9 +29,11 @@ if (!srcs.length) throw new Error('مفيش <script src> في index.html');
 // the project pictures (img/look) go in as data: addresses right after the file that lists them; js/look.js reads LOOK.img first
 const pics = fs.readdirSync(path.join(ROOT, 'img', 'look')).filter(f => f.endsWith('.jpg'));
 const picsJS = '\nLOOK.img = {' + pics.map(f => JSON.stringify(f.slice(0, -4)) + ':"data:image/jpeg;base64,' + fs.readFileSync(path.join(ROOT, 'img', 'look', f)).toString('base64') + '"').join(',') + '};\n';
-const js = srcs.map(f => '/* ===== ' + f + ' ===== */\n' + (f.startsWith('js/tabs/') ? read(f).replace(/<(?=\/script)/gi, '$__lt') : read(f) + (f === 'js/look-data.js' ? picsJS : ''))).join('\n');
-if (/<\/script/i.test(js)) throw new Error('فيه </script> جوه الكود، هيكسر الملف الواحد');
-html = html.replace(/(?:<script src="[^"]+"><\/script>\n?)+/, () => '<script>\n' + js + '</script>\n');
+// one <script> per file, as on the page: in a single script every function is visible from the first line while a later file's const isn't ready yet,
+// so app.js called syncMark() before sync.js had run and the file opened with no lessons
+const parts = srcs.map(f => '/* ===== ' + f + ' ===== */\n' + (f.startsWith('js/tabs/') ? read(f).replace(/<(?=\/script)/gi, '$__lt') : read(f) + (f === 'js/look-data.js' ? picsJS : '')));
+if (parts.some(p => /<\/script/i.test(p))) throw new Error('فيه </script> جوه الكود، هيكسر الملف الواحد');
+html = html.replace(/(?:<script src="[^"]+"><\/script>\n?)+/, () => parts.map(p => '<script>\n' + p + '</script>\n').join(''));
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, html);
