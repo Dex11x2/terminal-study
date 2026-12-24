@@ -1699,6 +1699,397 @@ $ node bank.mjs cut.txt      (من غير آخر سطر)
 
 والحساب بالقروش كأرقام صحيحة، لأن [[0.1 + 0.2]] مش [[0.3]] في JavaScript، والمقارنة كانت هتقع من غير غلطة.` }
           ]
+        },
+        {
+          cmd: "هات القايمة من مصدرها مش من دماغك",
+          title: "قايمة كل دوال Object: من الذاكرة ١٩ واتنين منهم مش موجودين، ومن بيانات MDN خمسة وتلاتين",
+          pre: ["node/افحص القارئ بأرقام الوثيقة نفسها", { to: "js/regex: classes و quantifiers", why: R`هنفرّق بين نوعين من الأسامي بـ regex` }],
+          learn: ["تلاقي نسخة JSON من مرجع رسمي بدل ما تنقل من الصفحة", R`تنزّل ملف بـ [[curl]] وتبقى متأكد إنه الملف، مش صفحة خطأ`, "تكشف غلطات قرايتك للبيانات الرسمية بمصدر تاني مستقل", "تعرف كل أسامي الملفات في ريبو بطلب واحد"],
+          out: "official.txt فيه ٣٥ اسم، وكل واحد فيهم موجود فعلًا في Node اللي عندك.",
+          desc: R`بتعمل ورقة مراجعة لكل دوال [[Object]]، أو منهج، أو قايمة اختيارات في برنامج. أسهل طريقة: تكتب اللي فاكره، أو تسأل AI. النتيجة هتبقى شكلها كاملة، وناقصها النص، وفيها أسامي مش موجودة.
+
+الأسامي دي مكتوبة في مكان رسمي، وغالبًا بصيغة JSON. هنجيبها، ونقارن، ونتأكد إننا قرينا صح.`,
+          example: R`curl -sfL -o data.json https://unpkg.com/@mdn/browser-compat-data/data.json
+node official.mjs Object
+node exists.mjs
+node compare.mjs`,
+          lines: [
+            R`بيانات التوافق بتاعة MDN كملف واحد، ٢١ ميجا، من غير [[npm install]]. وكل حرف في [[-sfL]] ليه لازمة.`,
+            R`بيكتب official.txt: كل اسم، ومكانه (على [[Object]] نفسها ولا على الـ prototype).`,
+            "بيسأل Node نفسه: الأسامي دي موجودة عندك؟",
+            "بيقارن باللي كتبته من دماغك."
+          ],
+          try: R`قبل ما تكمّل: اكتب في [[memory.txt]] كل دوال [[Object]] اللي فاكرها، اسم في كل سطر ([[Object.keys]] و [[Object.prototype.toString]])، من غير ما تبص في حتة.`,
+          teach: R`## ١. القايمة اللي من الدماغ
+
+~~~text memory.txt
+Object.keys
+Object.values
+Object.entries
+Object.assign
+Object.freeze
+Object.isFrozen
+Object.seal
+Object.create
+Object.defineProperty
+Object.getPrototypeOf
+Object.setPrototypeOf
+Object.getOwnPropertyNames
+Object.fromEntries
+Object.clone
+Object.merge
+Object.prototype.hasOwnProperty
+Object.prototype.toString
+Object.prototype.valueOf
+Object.prototype.isPrototypeOf
+~~~
+
+١٩ اسم، وشكلها محترمة. افتكرها، هنرجعلها.
+
+---
+
+## ٢. فين النسخة اللي بيقراها الكمبيوتر؟
+
+قبل ما تنسخ من صفحة ويب، دوّر على البيانات اللي وراها:
+
+| المصدر | إيه فيه | منين |
+|---|---|---|
+| [[@mdn/browser-compat-data]] | كل اسم في JavaScript و CSS و HTML والـ Web APIs: لينك المواصفة، وقديم ولا لأ، ومن أنهي نسخة | ملف واحد من [[unpkg.com]] |
+| أي صفحة MDN + [[/index.json]] | العنوان، وملخص في سطرين، والأقسام | نفس لينك الصفحة |
+| أي ريبو على GitHub | كل مسارات الملفات | [[api.github.com/repos/…/git/trees/HEAD?recursive=1]] |
+
+حزم npm كلها موجودة ملف ملف على [[unpkg.com]]، فمش محتاج تعمل مشروع وتنزّل الحزمة عشان ملف.
+
+**فخ الـ curl.** نفس الأمر بأربع أشكال، واتجرّبوا:
+
+| الأمر | الاسم في اللينك | exit | اللي اتحفظ في الملف |
+|---|---|---|---|
+| [[curl -s]] | [[data.json]] | 0 | [[Redirecting to /@mdn/…@8.1.14/data.json]] |
+| [[curl -sf]] | [[data.json]] | 0 | نفس الجملة! |
+| [[curl -sL]] | [[dataa.json]] (غلطة) | 0 | [[Not found: /@mdn/…@8.1.14/dataa.json]] |
+| [[curl -sfL]] | [[dataa.json]] (غلطة) | 22 | مفيش ملف |
+
+- [[-L]]: امشي ورا التحويل. من غيرها بتحفظ جملة «Redirecting»، و [[-f]] مبتشتكيش، لأن 302 مش error.
+- [[-f]]: ‏404 يبقى فشل، مش ملف.
+- الاتنين مع بعض، وإلا هتكتشف بعدين إن [[JSON.parse]] واقع على كلمة [[Not found]].
+
+في PowerShell اكتب [[curl.exe]] مش [[curl]].
+
+---
+
+## ٣. القراية الأولى، وغلطتها
+
+في الملف [[javascript.builtins.Object]] تحته مفتاح لكل اسم. عايزين نعرف: دي [[Object.keys]] ولا [[Object.prototype.toString]]؟ لينك المواصفة بيقول: [[#sec-object.keys]] و [[#sec-object.prototype.tostring]].
+
+~~~js official1.mjs
+// first try
+import fs from "node:fs";
+const data = JSON.parse(fs.readFileSync("data.json", "utf8"));
+const names = Object.entries(data.javascript.builtins.Object).filter(([key]) => key !== "__compat")
+  .map(([key, { __compat: c }]) => (/prototype/i.test(c.spec_url) ? "Object.prototype." : "Object.") + key);
+fs.writeFileSync("official.txt", names.join("\n") + "\n");
+console.log(names.length, "names");
+~~~
+
+~~~text
+36 names
+~~~
+
+البيانات رسمية، والسكربت ٧ سطور. هتصدّق؟ عندنا مصدر تاني مستقل خالص: **Node نفسه**. الدوال دي موجودة جواه، فنسأله:
+
+~~~js exists.mjs
+// node exists.mjs     is every name in the list really there, in this Node?
+import fs from "node:fs";
+const names = fs.readFileSync("official.txt", "utf8").trim().split("\n").map((l) => l.split(" ")[0]);
+const missing = names.filter((name) => {
+  const path = name.split("."), last = path.pop();
+  const owner = path.reduce((o, k) => o[k], globalThis);
+  return !Object.hasOwn(owner, last);
+});
+const [builtin] = names[0].split("."), listed = new Set(names);
+const extra = [["", globalThis[builtin]], ["prototype.", globalThis[builtin].prototype]].filter(([, o]) => o)
+  .flatMap(([p, o]) => Object.getOwnPropertyNames(o).map((k) => $__bt$__{builtin}.$__{p}$__{k}$__bt))
+  .filter((n) => !listed.has(n));
+console.log("in the list, not in Node:", missing.join(", ") || "none");
+console.log("in Node, not in the list:", extra.join(", ") || "none");
+~~~
+
+~~~text node exists.mjs
+in the list, not in Node: Object.Object, Object.prototype.defineGetter, Object.prototype.defineSetter, Object.prototype.getPrototypeOf, Object.prototype.lookupGetter, Object.prototype.lookupSetter, Object.prototype.proto, Object.prototype.setPrototypeOf
+in Node, not in the list: Object.length, Object.name, Object.prototype, Object.getPrototypeOf, Object.setPrototypeOf, Object.prototype.__defineGetter__, Object.prototype.__defineSetter__, Object.prototype.__lookupGetter__, Object.prototype.__lookupSetter__, Object.prototype.__proto__
+~~~
+
+السكربت بيعمل اتجاهين. السطر الأول: لكل اسم في القايمة، [[path.reduce]] بيمشي من [[globalThis]] خطوة خطوة ([[Object]] وبعدها [[prototype]])، و [[Object.hasOwn]] بيسأل آخر خطوة: الاسم ده عندك إنت، مش موروث؟ السطر التاني بالعكس: [[getOwnPropertyNames]] بيجيب كل اللي في Node، ونشيل منه اللي في القايمة.
+
+٨ غلط من ٣٦، والبيانات بريئة. **القراية** هي الغلط:
+
+1. [[Object.prototype.getPrototypeOf]]: الـ regex كان [[/prototype/i]]، واللينك [[#sec-object.getprototypeof]] فيه كلمة prototype جوه الاسم نفسه! المطلوب [[.prototype.]] بنقطتين.
+2. [[Object.Object]]: ده الـ constructor، ليه صفحة لوحده. مش دالة.
+3. [[defineGetter]]: المفتاح في الملف اسم مختصر. الاسم الحقيقي [[__defineGetter__]]، ومكتوب في اللينك.
+
+---
+
+## ٤. النسخة الصح
+
+~~~js official.mjs
+// node official.mjs Object     every method and property of a built-in object, from MDN's data
+import fs from "node:fs";
+const builtin = process.argv[2] ?? "Object";
+const { __meta, javascript } = JSON.parse(fs.readFileSync("data.json", "utf8"));
+const names = [];
+for (const [key, { __compat: c }] of Object.entries(javascript.builtins[builtin])) {
+  if (key === "__compat" || key === builtin || key.startsWith("@@")) continue;      // the object itself, its constructor, symbols
+  const anchor = [c.spec_url].flat()[0]?.split("#")[1] ?? "";                         // sec-object.prototype.valueof
+  const onPrototype = /^sec-\w+\.prototype[.-]|-instances-/.test(anchor);
+  const real = anchor.match(/__\w+__$/)?.[0] ?? key;                                  // the key is "proto", the name is "__proto__"
+  names.push({ name: $__bt$__{builtin}.$__{onPrototype ? "prototype." : ""}$__{real}$__bt, old: c.status.deprecated });
+}
+fs.writeFileSync("official.txt", names.map((n) => n.name + (n.old ? " (deprecated)" : "")).join("\n") + "\n");
+console.log($__bt$__{names.length} names, data $__{__meta.version} from $__{__meta.timestamp.slice(0, 10)}$__bt);
+~~~
+
+- [[[c.spec_url].flat()[0]]]: اللينك ساعات نص وساعات قايمة. كده الاتنين واحد.
+- [[/^sec-\w+\.prototype[.-]/]]: لازم [[.prototype]] ييجي بعد اسم الـ object على طول. والنص التاني من الـ regex، [[-instances-]]، عشان حاجات زي [[length]] بتاعة الـ Array: لينكها [[#sec-properties-of-array-instances-length]].
+- بيطبع نسخة البيانات وتاريخها. القايمة دي بتتغير، والرقم من غير تاريخ ملوش معنى.
+
+~~~text
+35 names, data 8.1.14 from 2026-12-17
+in the list, not in Node: none
+in Node, not in the list: Object.length, Object.name, Object.prototype
+~~~
+
+التلاتة اللي في Node ومش في القايمة موجودين على **أي** function، مش بتوع [[Object]]. كده كل فرق ليه تفسير.
+
+---
+
+## ٥. والذاكرة عملت إيه؟
+
+~~~js compare.mjs
+import fs from "node:fs";
+const read = (f) => fs.readFileSync(f, "utf8").trim().split(/\r?\n/).map((l) => l.split(" ")[0]);
+const mine = read("memory.txt"), official = read("official.txt");
+console.log("I invented:", mine.filter((n) => !official.includes(n)).join(", "));
+const forgot = official.filter((n) => !mine.includes(n));
+console.log($__btI forgot $__{forgot.length} of $__{official.length}:$__bt, forgot.join(", "));
+~~~
+
+~~~text
+I invented: Object.clone, Object.merge
+I forgot 18 of 35: Object.prototype.constructor, Object.prototype.__defineGetter__, Object.defineProperties, ...
+~~~
+
+(سطر [[I forgot]] أطول من كده، قصّيته.) نسيت النص، ومنهم [[Object.groupBy]] و [[Object.hasOwn]]، اللي الناس بتستخدمهم كل يوم. أما [[clone]] و [[merge]] فدوال مشهورة في مكتبات زي lodash، مش في [[Object]] نفسه. لو كنت حطيتهم في درس، القارئ هياخد [[TypeError]].
+
+**عايز سطر شرح لكل اسم؟** خده من MDN برضه:
+
+~~~js pages.mjs
+// node pages.mjs Object.groupBy Object.hasOwn     the official one-line description of each
+for (const name of process.argv.slice(2)) {
+  const page = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/" + name.replace("prototype.", "").replace(".", "/");
+  const res = await fetch(page + "/index.json");
+  if (!res.ok) { console.log(name, "->", res.status); continue; }
+  const { doc } = await res.json();
+  console.log(doc.title, "|", doc.summary.replace(/\s+/g, " ").slice(0, 110));
+  await new Promise((r) => setTimeout(r, 300));
+}
+~~~
+
+~~~text node pages.mjs Object.groupBy Object.hasOwn Object.prototype.valueOf Object.clone
+Object.groupBy() | The Object.groupBy() static method groups the elements of a given iterable according to the string values retu
+Object.hasOwn() | The Object.hasOwn() static method returns true if the specified object has the indicated property as its own p
+Object.prototype.valueOf() | The valueOf() method of Object instances converts the this value to an object. This method is meant to be over
+Object.clone -> 404
+~~~
+
+الـ 404 في الآخر فحص مجاني لاسم مش موجود.
+
+**عايز فهرس قسم كامل؟** نفس الـ JSON فيه [[doc.sidebarHTML]]، القايمة الجانبية بكل لينكاتها وعناوينها الرسمية:
+
+~~~js section.mjs
+// node section.mjs Web/HTML/Reference/Elements     every page under a section of MDN, with its official title
+const section = process.argv[2];
+const res = await fetch($__bthttps://developer.mozilla.org/en-US/docs/$__{section}/index.json$__bt);
+if (!res.ok) throw new Error($__bt$__{res.status} $__{section}$__bt);
+const { doc } = await res.json();
+const text = (html) => html.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const all = new Map([...doc.sidebarHTML.matchAll(/<a [^>]*href="([^"#]+)"[^>]*>(.*?)<\/a>/gs)].map((m) => [m[1], text(m[2])]));
+const mine = [...all].filter(([url]) => url.startsWith($__bt/en-US/docs/$__{section}/$__bt));
+console.log($__bt$__{mine.length} pages here, $__{all.size} in the whole menu$__bt);
+for (const [url, title] of mine.slice(0, 5)) console.log(" ", title, "|", url.split("/").pop());
+~~~
+
+~~~text
+$ node section.mjs Web/HTML/Reference/Elements
+163 pages here, 260 in the whole menu
+  <a> | a
+  <abbr> | abbr
+  <acronym> | acronym
+  <address> | address
+  <area> | area
+~~~
+
+العناوين جاية HTML، فـ [[text()]] بتشيل الـ tags، وبعدها تفك [[&lt;]] و [[&gt;]] (وإلا اسم العنصر يبان [[&lt;a&gt;]])، و [[&amp;]] آخر واحدة. والـ [[Map]] بيشيل اللينك المتكرر. والفلتر مهم: القايمة الجانبية بتاعة **كل** HTML، مش القسم بس.
+
+ولو هتنشر النص نفسه: كلام MDN رخصته CC-BY-SA، يعني لازم تذكر المصدر.
+
+---
+
+## خلاصة
+
+1. القايمة الكاملة ليها مصدر. دوّر على JSON قبل ما تنسخ من صفحة.
+2. [[curl -sfL]]، وبص على حجم الملف.
+3. بيانات رسمية + قراية غلط = قايمة غلط شكلها رسمي. لازم مصدر تاني.
+4. اكتب نسخة البيانات وتاريخها جنب الرقم.`,
+          deep: {
+            why: "الذاكرة (وأي AI) بتطلّع اللي متكرر، مش الكامل. والنقص مبيبانش: محدش بيشتكي من سطر مش موجود.",
+            how: R`[[__compat]] جوه كل مفتاح فيه: [[mdn_url]]، و [[spec_url]]، و [[status]] ([[deprecated]] و [[experimental]] و [[standard_track]])، و [[support]] لكل متصفح و Node. الموقع نفسه بيرسم جدول التوافق منها. وفيه مفاتيح مش أسامي أصلًا، ملاحظات عن سلوك (تمرين ٢). وساعات [[mdn_url]] فيه [[#]]، يعني قسم جوه صفحة تانية، زي [[JSON.json_superset]]. لو بتعمل درس لكل مفتاح، دي مش درس لوحدها.`,
+            when: "منهج، أو ورقة مراجعة، أو autocomplete، أو قايمة دول أو عملات أو مناطق زمنية، أو «ندعم كل كذا».",
+            mistakes: R`تنسخ من صفحة فتاخد نص القايمة اللي ظاهر. تعمل regex واسع على لينك. تثق في عدد لأنه «شكله معقول». وتجيب البيانات مرة وتنساها سنتين: احفظ السكربت جنب القايمة، مش القايمة بس.`
+          },
+          sol: R`قارن ملفك بـ [[compare.mjs]]. المهم مش الرقم، المهم **نوع** اللي نسيته: غالبًا الجديد ([[groupBy]] و [[hasOwn]]) والنادر ([[isExtensible]]). ولو سطر [[I invented]] طلع فاضي، برافو.`,
+          ref: [
+            { t: "MDN browser-compat-data: schema", url: "https://github.com/mdn/browser-compat-data/blob/main/schemas/compat-data-schema.md" },
+            { t: "GitHub REST: get a tree", url: "https://docs.github.com/en/rest/git/trees#get-a-tree" },
+            { t: "curl: --fail and --location", url: "https://curl.se/docs/manpage.html" },
+            { t: "MDN: attributions and licensing", url: "https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Attrib_copyright_license" }
+          ],
+          ci: [
+            { os: ["ubuntu", "windows", "macos"], sh: "bash", run: R`cat > data.json <<'J'
+{ "__meta": { "version": "lab", "timestamp": "2026-01-01T00:00:00Z" }, "javascript": { "builtins": { "Object": {
+  "__compat": { "spec_url": "x#sec-object-objects", "status": { "deprecated": false } },
+  "Object": { "__compat": { "spec_url": "x#sec-object-constructor", "status": { "deprecated": false } } },
+  "getPrototypeOf": { "__compat": { "spec_url": "x#sec-object.getprototypeof", "status": { "deprecated": false } } },
+  "valueOf": { "__compat": { "spec_url": "x#sec-object.prototype.valueof", "status": { "deprecated": false } } },
+  "proto": { "__compat": { "spec_url": "x#sec-object.prototype.__proto__", "status": { "deprecated": true } } }
+} } } }
+J
+cat > official1.mjs <<'JS'
+// first try
+import fs from "node:fs";
+const data = JSON.parse(fs.readFileSync("data.json", "utf8"));
+const names = Object.entries(data.javascript.builtins.Object).filter(([key]) => key !== "__compat")
+  .map(([key, { __compat: c }]) => (/prototype/i.test(c.spec_url) ? "Object.prototype." : "Object.") + key);
+fs.writeFileSync("official.txt", names.join("\n") + "\n");
+console.log(names.length, "names");
+JS
+cat > official.mjs <<'JS'
+// node official.mjs Object     every method and property of a built-in object, from MDN's data
+import fs from "node:fs";
+const builtin = process.argv[2] ?? "Object";
+const { __meta, javascript } = JSON.parse(fs.readFileSync("data.json", "utf8"));
+const names = [];
+for (const [key, { __compat: c }] of Object.entries(javascript.builtins[builtin])) {
+  if (key === "__compat" || key === builtin || key.startsWith("@@")) continue;      // the object itself, its constructor, symbols
+  const anchor = [c.spec_url].flat()[0]?.split("#")[1] ?? "";                         // sec-object.prototype.valueof
+  const onPrototype = /^sec-\w+\.prototype[.-]|-instances-/.test(anchor);
+  const real = anchor.match(/__\w+__$/)?.[0] ?? key;                                  // the key is "proto", the name is "__proto__"
+  names.push({ name: $__bt$__{builtin}.$__{onPrototype ? "prototype." : ""}$__{real}$__bt, old: c.status.deprecated });
+}
+fs.writeFileSync("official.txt", names.map((n) => n.name + (n.old ? " (deprecated)" : "")).join("\n") + "\n");
+console.log($__bt$__{names.length} names, data $__{__meta.version} from $__{__meta.timestamp.slice(0, 10)}$__bt);
+JS
+cat > exists.mjs <<'JS'
+// node exists.mjs     is every name in the list really there, in this Node?
+import fs from "node:fs";
+const names = fs.readFileSync("official.txt", "utf8").trim().split("\n").map((l) => l.split(" ")[0]);
+const missing = names.filter((name) => {
+  const path = name.split("."), last = path.pop();
+  const owner = path.reduce((o, k) => o[k], globalThis);
+  return !Object.hasOwn(owner, last);
+});
+const [builtin] = names[0].split("."), listed = new Set(names);
+const extra = [["", globalThis[builtin]], ["prototype.", globalThis[builtin].prototype]].filter(([, o]) => o)
+  .flatMap(([p, o]) => Object.getOwnPropertyNames(o).map((k) => $__bt$__{builtin}.$__{p}$__{k}$__bt))
+  .filter((n) => !listed.has(n));
+console.log("in the list, not in Node:", missing.join(", ") || "none");
+console.log("in Node, not in the list:", extra.join(", ") || "none");
+JS
+node official1.mjs; node exists.mjs | head -1
+node official.mjs; node exists.mjs | head -1; cat official.txt`, expect: ["not in Node: Object.Object, Object.prototype.getPrototypeOf, Object.prototype.proto", "3 names, data lab from 2026-01-01", "in the list, not in Node: none", "Object.prototype.__proto__ (deprecated)"] }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**توقّع:** زميلك كتب في سكربت [[curl -s -o countries.json https://…/countries.json]]، وبعده بأسبوع الموقع نقل الملف. اكتب إيه اللي هيحصل في ٣ حالات: الموقع بيرد 301 للمكان الجديد، والموقع بيرد 404، والموقع بيرد 200 بصفحة HTML. وأنهي حالة [[-sfL]] **مش** هتمسكها؟`, done: "٣ إجابات، والحالة اللي محتاجة فحص زيادة.", sol: R`| الحالة | [[-s]] بس | [[-sfL]] |
+|---|---|---|
+| 301 | بيحفظ جسم التحويل، و exit 0 | بينزّل من المكان الجديد |
+| 404 | بيحفظ صفحة الخطأ **فوق الملف القديم السليم**، و exit 0 | exit 22، والملف القديم زي ما هو |
+| 200 بـ HTML | بيحفظ HTML | **بيحفظ HTML برضه** |
+
+التالتة محتاجة تبص على المحتوى. والآمن تنزّل في ملف مؤقت، وتتأكد، وبعدين تبدّل:
+
+~~~bash
+curl -sfL -o new.json "$URL" && node -e 'JSON.parse(require("fs").readFileSync("new.json", "utf8"))' && mv new.json countries.json
+~~~
+
+أي خطوة تفشل، [[&&]] بتوقف، والملف القديم لسه شغال.` },
+            { lvl: 'تطبيق', t: R`**الفروق ليها أنواع:** شغّل [[official.mjs]] و [[exists.mjs]] على [[Map]]. هيطلع ٤ أسامي «مش في Node». صنّفهم من [[data.json]]: غلطة في الـ regex بتاعنا، ولا مش اسم أصلًا، ولا دالة جديدة لسه مجتش عندك؟ واكتب نسخة بتقول ده لوحدها.`, done: "كل واحد من الأربعة ليه سبب، والسكربت بيقول الدالة الجديدة جاية في Node كام.", sol: R`~~~text node official.mjs Map && node exists.mjs     (Node 24.22.1)
+14 names, data 8.1.14 from 2026-12-17
+in the list, not in Node: Map.prototype.getOrInsert, Map.prototype.getOrInsertComputed, Map.key_equality_for_zeros, Map.size
+in Node, not in the list: Map.length, Map.name, Map.prototype, Map.prototype.constructor, Map.prototype.size
+~~~
+
+- [[Map.size]] و [[Map.prototype.size]] في السطرين: **الـ regex**. اللينك [[#sec-get-map.prototype.size]]، فيه [[get-]] زيادة لأنها getter.
+- [[key_equality_for_zeros]]: **مش اسم**. ملحوظة عن سلوك، ومكتوبة بـ [[_]].
+- [[getOrInsert]] و [[getOrInsertComputed]]: **جديدة**. [[support.nodejs]] بيقول 26.
+
+~~~js official2.mjs
+// node official2.mjs Map     the same list, with the version of Node that has each name
+import fs from "node:fs";
+const builtin = process.argv[2] ?? "Map";
+const { javascript } = JSON.parse(fs.readFileSync("data.json", "utf8"));
+const here = process.versions.node.split(".").map(Number);
+const older = (v) => { const [a, b = 0] = v.split(".").map(Number); return a < here[0] || (a === here[0] && b <= here[1]); };
+for (const [key, { __compat: c }] of Object.entries(javascript.builtins[builtin])) {
+  if (key === "__compat" || key === builtin || key.startsWith("@@")) continue;
+  const anchor = [c.spec_url].flat()[0]?.split("#")[1] ?? "";
+  if (/^[a-z]+(_[a-z]+)+$/.test(key)) { console.log("a note, not a name: ", key, "|", c.description); continue; }
+  const onPrototype = /^sec-(get-)?\w+\.prototype[.-]|-instances-/.test(anchor);
+  const since = [c.support.nodejs].flat()[0]?.version_added;
+  const ready = typeof since === "string" && older(since.replace("≤", ""));
+  if (!ready) console.log("not in this Node yet:", $__bt$__{builtin}.$__{onPrototype ? "prototype." : ""}$__{key}$__bt, "| Node", since || "none so far");
+  if (key === "size") console.log("fixed:               ", $__bt$__{builtin}.$__{onPrototype ? "prototype." : ""}$__{key}$__bt);
+}
+~~~
+
+~~~text node official2.mjs Map
+not in this Node yet: Map.prototype.getOrInsert | Node 26.0.0
+not in this Node yet: Map.prototype.getOrInsertComputed | Node 26.0.0
+a note, not a name:  key_equality_for_zeros | Key equality for -0 and 0
+fixed:                Map.prototype.size
+~~~
+
+الغلطة الشائعة إنك تشيل الأربعة عشان الفحص يخضر. اتنين منهم أهم حاجة في القايمة: دوال رسمية، ولو كتبتها في درس من غير رقم النسخة، القارئ هيجربها ومش هتشتغل.` },
+            { lvl: 'تحدي', t: R`**كل ملفات ريبو بطلب واحد:** اكتب [[files.mjs]] بياخد [[owner/repo]] و pattern، ويطبع عدد الملفات المطابقة وأول ٥. وخد بالك من الريبوهات الضخمة: الرد فيه علامة بتقول إنه ناقص. لاقي ريبو العلامة فيه [[true]].`, done: "بيشتغل على ريبو عادي، وبيحذّرك مع ريبو ضخم، وبيقول 404 بوضوح مع اسم غلط.", sol: R`~~~js files.mjs
+// node files.mjs owner/repo "<pattern>"     every matching path in a repo, with one request
+const [repo, pattern] = process.argv.slice(2);
+const res = await fetch($__bthttps://api.github.com/repos/$__{repo}/git/trees/HEAD?recursive=1$__bt);
+if (!res.ok) throw new Error($__bt$__{res.status} $__{(await res.json()).message}$__bt);
+const { tree, truncated } = await res.json();
+if (truncated) console.error("WARNING: the list is cut, GitHub did not send every path");
+const found = tree.filter((t) => t.type === "blob" && new RegExp(pattern).test(t.path));
+console.log($__bt$__{found.length} of $__{tree.length} entries$__bt);
+for (const { path } of found.slice(0, 5)) console.log(" ", path);
+~~~
+
+~~~text
+$ node files.mjs mdn/browser-compat-data '^css/properties/.*grid.*\.json$'
+16 of 3456 entries
+  css/properties/-webkit-line-grid.json
+  css/properties/grid-area.json
+  css/properties/grid-auto-columns.json
+  css/properties/grid-auto-flow.json
+  css/properties/grid-auto-rows.json
+$ node files.mjs torvalds/linux '^Documentation/.*\.rst$'
+WARNING: the list is cut, GitHub did not send every path
+4119 of 71340 entries
+  ...
+~~~
+
+- [[recursive=1]] بيجيب كل المستويات. الـ endpoint التاني [[/contents/<folder>]] بيجيب فولدر واحد، فهتبعت طلب لكل فولدر.
+- **[[truncated]] هي أهم سطر.** ريبو Linux أكبر من اللي GitHub بيبعته في رد واحد. من غير الفحص، ٤١١٩ كان هيبان رقم نهائي، وهو أقل من الحقيقة. نفس فكرة الدرس: الرد شكله كامل ومش كامل.
+- [[type === "blob"]] يعني ملف. الفولدر نوعه [[tree]].
+
+من غير تسجيل دخول، GitHub بيسمح بعدد محدود من الطلبات في الساعة (٦٠ حسب الـ docs). هنا طلب واحد بيكفي.` }
+          ]
         }]
     }
 ]);
