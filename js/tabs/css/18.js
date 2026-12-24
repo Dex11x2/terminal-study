@@ -5703,6 +5703,320 @@ scrollWidth: 528   clientWidth: 360   العنصر العريض: header.promo (5
 ولاحظ في الـ overlay إن الخط **1** على **اليمين**: الصفحة عربي، فأول خط في أول السطر. أرقام الخطوط والألوان من الـ overlay نفسه (وثائق «Inspect CSS grid»)، والأرقام اللي فوق من [[getBoundingClientRect]].` }
           ]
         },
+        {
+          cmd: "القاعدة مكتوبة ومش بتبان",
+          title: R`القاعدة مكتوبة صح ومش بتبان: أربع قضايا وطريقة واحدة`,
+          pre: ["css/specificity", "css/CSS variables"],
+          learn: R`لما استايل ميشتغلش، تسأل أربع أسئلة بالترتيب بدل ما تكتب [[!important]]، وتلاقي القاعدة اللي كسبت باسمها.`,
+          out: R`جدول من الـ Console فيه كل القواعد اللي لمست الخاصية دي على العنصر ده.`,
+          desc: R`كتبت قاعدة، حفظت، ومفيش حاجة اتغيّرت. تتأكد من الإملاء، تعمل Ctrl+F5، وبعدها [[!important]]. ساعات بتظبط، وبعد أسبوع تلاقي حتة تانية اتكسرت.
+
+الأربع قضايا دي شكلها مختلف خالص: اختيارات سؤال اختفت، وشارة خصم مظهرتش، ودرس اتعصر في عمود ضيق، وزرار بقى شفاف. وكلهم بيتحلّوا بنفس الأربع أسئلة.`,
+          example: R`const el = document.querySelector("#sale");
+console.log(el.matches(".sale"));
+console.log(getComputedStyle(el).display);`,
+          try: R`اعمل كليك يمين على أي عنصر › Inspect › تاب **Computed**. اكتب اسم خاصية، وافتح السهم جنبها: هتلاقي كل القواعد اللي حاولت، واللي خسر عليه خط، واسم الملف ورقم السطر.`,
+          flag: "script",
+          deep: {
+            why: R`[[!important]] بيرد على سؤال «إزاي أكسب؟» من غير ما تعرف مين اللي كان كسبان. واللي كان كسبان ليه سبب، وهيتكسر في صفحة تانية انت مش فاتحها.`,
+            how: R`قيمة أي خاصية بتعدّي أربع بوابات: العنصر **بيطابق** الـ selector؟ القاعدة **كسبت** على غيرها ([[!important]]، وبعدها specificity، وبعدها الترتيب)؟ القيمة **صالحة** هنا؟ وفيه حاجة **فوقه** بتخبّيه؟ كل بوابة ليها علامة مختلفة في DevTools، فلو مشيت بالترتيب مش هتخمّن، وكل إجابة بتقفل نص الاحتمالات.`,
+            when: R`أي استايل مكتوب ومش باين، وأي استايل ظهر ومحدش كتبه للعنصر ده. وقبل كل [[!important]].`,
+            mistakes: R`تبص في ملف الـ CSS بدل Computed. تجرّب القاعدة على عنصر تاني شبهه. تكتب [[!important]] فوق [[!important]]. وتستخدم أسامي عامة زي [[done]] و [[open]] و [[active]] من غير ما تدوّر عليها الأول.`
+          },
+          teach: R`## الأربع أسئلة
+
+| السؤال | لو الإجابة «لأ» هتشوف إيه |
+|---|---|
+| ١. العنصر بيطابق الـ selector؟ | قاعدتك مش موجودة في تاب Styles أصلًا |
+| ٢. قاعدتك كسبت؟ | موجودة وعليها **خط** |
+| ٣. القيمة صالحة في المكان ده؟ | موجودة ومن غير خط، و Computed بيقول حاجة تانية |
+| ٤. مفيش حاجة فوقه مخبّياه؟ | Computed سليم، والعنصر مش باين |
+
+وده نفس الجدول من الـ Console، ينفع في اختبار أو على جهاز حد تاني:
+
+~~~js who.js
+function who(el, prop) {
+  const found = [];
+  const walk = (rules) => {
+    for (const rule of rules) {
+      if (rule.media && !matchMedia(rule.media.mediaText).matches) continue;
+      if (rule.selectorText && el.matches(rule.selectorText) && rule.style.getPropertyValue(prop)) {
+        found.push({
+          rule: rule.selectorText,
+          value: rule.style.getPropertyValue(prop),
+          important: rule.style.getPropertyPriority(prop) === "important",
+        });
+      } else if (rule.cssRules && !rule.selectorText) walk(rule.cssRules);
+    }
+  };
+  for (const sheet of document.styleSheets) walk(sheet.cssRules);
+  console.table(found);
+  return $__btالنتيجة: $__{getComputedStyle(el).getPropertyValue(prop)}$__bt;
+}
+~~~
+
+بيلف على كل قاعدة في الصفحة، ويطلّع اللي بتطابق العنصر **و** بتغيّر الخاصية دي. ترتيبه هو ترتيب الملف. (ملفات CSS من موقع تاني من غير CORS بترمي error، واسأل بالاسم المكتوب في القاعدة: لو مكتوب [[background]] اسأل عن [[background]].)
+
+---
+
+## القضية ١: الاختيارات اختفت بعد الإجابة
+
+~~~live 230 260 one.html
+<style>
+  body { margin: 0; padding: 16px; font: 16px system-ui; }
+  .done { display: flex; gap: 8px; white-space: nowrap; color: #047857; }
+  .question { border: 1px solid #d1d5db; border-radius: 12px; padding: 16px; max-width: 300px; }
+  .question p { margin: 0 0 10px; }
+  .question label { display: block; padding: 6px 0; }
+</style>
+<div class="question" id="q">
+  <p>عاصمة البرازيل اسمها إيه؟ فكّر كويس قبل ما تختار.</p>
+  <label><input type="radio" name="a"> ساو باولو</label>
+  <label><input type="radio" name="a"> ريو دي جانيرو</label>
+  <label><input type="radio" name="a" checked> برازيليا</label>
+</div>
+<script>q.classList.add("done");</script>
+~~~
+
+السؤال اتجاوب صح، والتلات اختيارات راحوا. [[querySelectorAll("label")]] بيلاقيهم.
+
+~~~text who(q, "display")
+'.done'   'flex'   important: false
+النتيجة: flex
+~~~
+
+محدش كتب [[flex]] للسؤال. الـ JavaScript ضاف class اسمها [[done]]، وفي نفس الملف [[.done]] عامة معمولة لعلامة «خلّصت الدرس»: صف واحد من غير كسر سطر. فالاختيارات وقفت جنب السؤال، برّه الشاشة.
+
+**التصليح:** اسم مخصوص: [[question-answered]]. مش [[.question.done { display: block }]]: دي بتصلّح [[display]]، وتسيب [[white-space]] واللون.
+
+---
+
+## القضية ٢: [[!important]] ومظهرش
+
+~~~live 150 150 two.html
+<style>
+  body { margin: 0; padding: 16px; font: 16px system-ui; }
+  .card { border: 1px solid #d1d5db; border-radius: 12px; padding: 16px; max-width: 300px; }
+  .card > span { display: block; }
+  .card > span:not(.name):not(.price) { display: none !important; }
+  .sale { display: inline-block !important; background: #b91c1c; color: #fff; padding: 2px 10px; border-radius: 8px; }
+</style>
+<div class="card">
+  <span class="name">شنطة قماش</span>
+  <span class="price">١٨٠ جنيه</span>
+  <span class="sale" id="sale">خصم</span>
+</div>
+~~~
+
+فيه شارة «خصم» مكتوبة ومش باينة. وقاعدتها فيها [[!important]].
+
+~~~text who(sale, "display")
+'.card > span'                          'block'          false
+'.card > span:not(.name):not(.price)'   'none'           true
+'.sale'                                 'inline-block'   true
+النتيجة: none
+~~~
+
+الاتنين [[!important]]، فالحكم للـ specificity. وكل [[:not(.x)]] بتتحسب بوزن اللي جواها: التانية (0,3,1) والتالتة (0,1,0). الأولى كسبت بفرق كبير، مع إنها مكتوبة **قبل**.
+
+**التصليح:** ضيف [[.sale]] للاستثناء: [[.card > span:not(.name, .price, .sale)]]. القاعدة دي بتقول «خبّي أي حاجة معرفهاش»، فالصح إنها تعرفها.
+
+---
+
+## القضية ٣: وضعين على الـ body
+
+~~~live 240 260 three.html
+<style>
+  body { margin: 0; font: 16px system-ui; }
+  .shell { display: grid; grid-template-columns: 160px minmax(0, 1fr); min-height: 170px; }
+  body.reading .shell { grid-template-columns: minmax(0, 1fr) !important; }
+  body.reading nav { display: none; }
+  body.menu-small .shell { grid-template-columns: 56px minmax(0, 1fr) !important; }
+  nav { background: #1f2937; color: #fff; padding: 12px; }
+  main { padding: 12px; }
+</style>
+<div class="shell">
+  <nav>القايمة</nav>
+  <main id="main"><b>الفصل الأول</b><br>كان البيت في آخر الشارع، وشباكه على البحر.</main>
+</div>
+<script>document.body.className = "menu-small reading";</script>
+~~~
+
+الدرس محشور في عمود 56 بكسل، والباقي فاضي. بيحصل بس لو القايمة كانت مطوية **و** دخلت وضع القراية.
+
+~~~text who(shell, "grid-template-columns")
+'.shell'                  '160px minmax(0px, 1fr)'   false
+'body.reading .shell'     'minmax(0px, 1fr)'         true
+'body.menu-small .shell'  '56px minmax(0px, 1fr)'    true
+النتيجة: 56px 304px
+~~~
+
+نفس الوزن بالظبط، فاللي مكتوب في الآخر كسب. يعني النتيجة ماشية بترتيب الملف، ومحدش قصد ده. وكل وضع لوحده اتجرّب وكان سليم.
+
+**التصليح:** قولها صراحة: [[body.menu-small:not(.reading) .shell]]. لو نقلت القاعدتين مكان بعض هتشتغل برضه، لحد ما حد يرتّب الملف.
+
+---
+
+## القضية ٤: نفس الزرار، شفاف
+
+~~~live 160 170 four.html
+<style>
+  body { margin: 0; padding: 16px; font: 16px system-ui; }
+  .store { --brand: #1d4ed8; }
+  .buy { background: var(--brand); color: #fff; border: 0; border-radius: 12px; padding: 10px 18px; font: inherit; }
+  footer { margin-top: 20px; border-top: 1px solid #d1d5db; padding-top: 14px; }
+</style>
+<div class="store"><button class="buy">اشتري دلوقتي</button></div>
+<footer>آخر الكلام: <button class="buy" id="last">اشتري دلوقتي</button></footer>
+~~~
+
+تحت الخط فيه زرار تاني بنفس الـ class. كلامه أبيض على أبيض.
+
+~~~text who(last, "background")
+'.buy'   'var(--brand)'   false
+النتيجة: rgba(0, 0, 0, 0) …
+~~~
+
+القاعدة طابقت، وكسبت، ومن غير خط. البوابة التالتة هي اللي وقعت: [[--brand]] متعرّف على [[.store]]، والزرار التاني برّاه. متغيّر مش موجود بيخلّي القيمة كلها **invalid**، فالخلفية رجعت شفافة. ومفيش error ولا تحذير.
+
+**التصليح:** عرّفه على [[:root]]. أو قيمة احتياطية: [[var(--brand, #1d4ed8)]].
+
+---
+
+**اللي اترفض في الأربعة:** [[!important]]. في الأولى والرابعة مكانش هيعمل حاجة، وفي التانية كان موجود أصلًا، وفي التالتة هو نص المشكلة.`,
+          lines: [
+            R`امسك العنصر نفسه اللي قدامك، مش واحد شبهه.`,
+            R`السؤال الأول: الـ selector بتاعي بيطابقه؟ [[false]] يعني المشكلة في الـ HTML أو الاسم.`,
+            R`القيمة اللي اترسمت فعلًا. لو غير اللي كتبته، حد كسبك أو القيمة مش صالحة.`,
+          ],
+          sol: R`في Computed السهم بيودّيك لتاب Styles عند القاعدة اللي كسبت، ورقم السطر جنبها. لو الرقم في ملف متولّد (Tailwind أو Sass) محتاج source maps عشان توصل للأصل.
+
+الأربع صفحات اتقاسوا في Chrome 159 على عرض 360. وفيه حالة خامسة شبههم في درس «hidden و inert»: عنصر عليه [[hidden]] ولسه باين.`,
+          practice: [
+            { lvl: 'سريع', t: R`**مين يكسب؟** لون «الرئيسية» إيه؟ رتّب الأربع قواعد من الأقوى للأضعف قبل ما تفتح الصفحة.
+
+~~~html win.html
+<style>
+  #menu a { color: gray; }
+  .active { color: red !important; }
+  .menu a.active { color: blue !important; }
+  a { color: green !important; }
+</style>
+<nav id="menu" class="menu"><a class="active" href="#">الرئيسية</a></nav>
+~~~`, done: R`لون واحد، وعارف ليه الـ [[id]] خسر.`, sol: R`أزرق: [[rgb(0, 0, 255)]].
+
+1. [[.menu a.active]] عليها [[!important]] ووزنها (0,2,1).
+2. [[.active]] عليها [[!important]] ووزنها (0,1,0).
+3. [[a]] عليها [[!important]] ووزنها (0,0,1). الترتيب في الآخر مفادهاش: الوزن قبل الترتيب.
+4. [[#menu a]] وزنها (1,0,1)، الأعلى في الأربعة، بس من غير [[!important]]. اللي عليه [[!important]] في ملعب لوحده، وبيتحكّم فيه الأول.` },
+            { lvl: 'تطبيق', t: R`**قضيتين في صفحة واحدة:** كلمة «قطعتين» جوه المربع من غير خلفية، وخطها صغير مع إن فيه قاعدة بتقول 16. صلّح الاتنين من غير ما تكتب [[!important]] جديدة ومن غير ما تكرّر اللون.`, done: R`الشروط تحت خضرا.`, work: { start: R`<style>
+  body { margin: 0; padding: 16px; font: 16px system-ui; }
+  .page { --accent: #0f766e; }
+  .tag { background: var(--accent); color: #fff; padding: 4px 12px; border-radius: 8px; }
+  .toast > *:not(b) { font-size: 12px !important; }
+  .toast .tag { font-size: 16px; }
+  .toast { margin-top: 20px; border: 1px solid #d1d5db; border-radius: 12px; padding: 14px; }
+</style>
+<div class="page"><span class="tag">جديد</span></div>
+<div class="toast"><b>اتضاف للسلة</b> <span class="tag">قطعتين</span></div>`, h: 200, checks: [
+              { say: R`الشارتين بنفس الخلفية`, q: `.tag`, n: 2, style: [`background-color`, `rgb(15, 118, 110)`] },
+              { say: R`الشارتين بخط 16px`, q: `.tag`, n: 2, style: [`font-size`, `16px`] },
+              { say: R`اللون مكتوب مرة واحدة (متغيّر)`, src: `var(--accent)` },
+              { say: R`مفيش استايل على العنصر نفسه`, nosrc: `style="` },
+            ] }, sol: R`~~~live 200 200 toast.html
+<style>
+  body { margin: 0; padding: 16px; font: 16px system-ui; }
+  :root { --accent: #0f766e; }
+  .tag { background: var(--accent); color: #fff; padding: 4px 12px; border-radius: 8px; }
+  .toast > *:not(b, .tag) { font-size: 12px !important; }
+  .toast { margin-top: 20px; border: 1px solid #d1d5db; border-radius: 12px; padding: 14px; }
+</style>
+<div class="page"><span class="tag">جديد</span></div>
+<div class="toast"><b>اتضاف للسلة</b> <span class="tag">قطعتين</span></div>
+~~~
+
+- **الخلفية (السؤال ٣):** [[--accent]] كان على [[.page]]، والمربع برّاها. اتنقل لـ [[:root]].
+- **الخط (السؤال ٢):** [[.toast > *:not(b)]] عليها [[!important]]، و [[.toast .tag]] من غيرها، فخسرت. بدل ما نزوّد [[!important]] تانية، القاعدة نفسها اتقال لها إن [[.tag]] مش من بتوعها، وسطر [[.toast .tag]] اتشال لأنه مبقاش ليه لازمة.
+
+لو كنت كتبت [[font-size: 16px !important]] كانت هتشتغل، لأن وزنها أعلى. وبعد شهر حد يحتاج يكبّرها، فيكتب التالتة.` },
+            { lvl: 'تحدي', t: R`**امسك القضية ١ قبل ما تحصل:** سكربت Node ياخد ملف CSS وكام ملف JavaScript، ويطلّع كل class بيضيفها الـ JavaScript وليها قاعدة **عامة** (مكتوبة لوحدها) في الـ CSS. جرّبه على اسم مخصوص وعلى [[done]] و [[open]].`, done: R`التصادم بيطلع باسم الملف والسطر ونص القاعدة، وبيخرج بـ 1.`, sol: R`~~~js audit.mjs
+import fs from "node:fs";
+
+const [cssFile, ...jsFiles] = process.argv.slice(2);
+const css = fs.readFileSync(cssFile, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+
+// كل class من كلمة واحدة ومكتوبة لوحدها: .done { … }
+const general = new Map();
+for (const m of css.matchAll(/(?<=^|[}{;])\s*\.([\w-]+)\s*\{([^}]*)\}/g)) {
+  if (m[1].includes("-")) continue; // اسم مخصوص من كلمتين
+  general.set(m[1], m[2].trim().replace(/\s+/g, " "));
+}
+
+let bad = 0;
+for (const file of jsFiles) {
+  const js = fs.readFileSync(file, "utf8");
+  for (const m of js.matchAll(/classList\.(?:add|toggle)\(([^)]*)\)/g)) {
+    for (const [, name] of m[1].matchAll(/["']([\w-]+)["']/g)) {
+      if (!general.has(name)) continue;
+      const line = js.slice(0, m.index).split("\n").length;
+      console.log($__bt$__{file}:$__{line} بيضيف «$__{name}»، وفيه قاعدة عامة: { $__{general.get(name)} }$__bt);
+      bad++;
+    }
+  }
+}
+console.log(bad ? $__bt$__{bad} تصادم محتمل$__bt : "مفيش تصادم");
+process.exitCode = bad ? 1 : 0;
+~~~
+
+~~~css site.css
+.done { display: flex; white-space: nowrap; }
+.question-answered { border-color: #047857; }
+.menu.open { display: block; }
+.open { transform: rotate(180deg); }
+~~~
+
+~~~js quiz.js
+export function answered(question) {
+  question.classList.add("done");
+}
+~~~
+
+~~~js menu.js
+export function toggle(menu, arrow) {
+  menu.classList.toggle("open");
+  arrow.classList.toggle("open");
+}
+~~~
+
+~~~text
+node audit.mjs site.css quiz.js menu.js
+quiz.js:2 بيضيف «done»، وفيه قاعدة عامة: { display: flex; white-space: nowrap; }
+menu.js:2 بيضيف «open»، وفيه قاعدة عامة: { transform: rotate(180deg); }
+menu.js:3 بيضيف «open»، وفيه قاعدة عامة: { transform: rotate(180deg); }
+3 تصادم محتمل                                    (exit 1)
+~~~
+
+~~~js quiz-fixed.js
+export function answered(question) {
+  question.classList.add("question-answered");
+}
+~~~
+
+~~~text
+node audit.mjs site.css quiz-fixed.js
+مفيش تصادم                                       (exit 0)
+~~~
+
+- **اسم من كلمتين بيعدّي** ([[question-answered]])، حتى لو ليه قاعدة عامة: محدش هيكتبه بالصدفة لحاجة تانية. الخطر في الكلمة الواحدة.
+- **«محتمل» مش «أكيد»:** [[open]] على القايمة بتلفّها 180 درجة (غلطة حقيقية)، وعلى السهم ده المطلوب. السكربت بيقولك تبص فين.
+- **[[(?<=^|[}{;])]] مش [[(?:^|[}{;])]]:** أول نسخة كانت بتاكل القوس بتاع القاعدة اللي قبلها، فكانت بتفوّت كل قاعدة ورا قاعدة، ولو [[.open]] جاية بعد [[.done]] على طول تقول «مفيش تصادم». الـ lookbehind بيبص على القوس من غير ما ياخده.` },
+          ],
+          ref: [
+            { t: "MDN: Specificity", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity" },
+            { t: "MDN: Invalid custom properties", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties" },
+            { t: "Chrome DevTools: View and change CSS", url: "https://developer.chrome.com/docs/devtools/css" },
+          ],
+        },
       ]
     }
 ]);
