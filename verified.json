@@ -13659,6 +13659,11 @@
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
+ "node|webhook ورا تسجيل الدخول": {
+  "hash": "026e96bbf591",
+  "date": "2026-12-24",
+  "on": "Node 24 + Express 5.3.0, Git Bash"
+ },
  "node|worker_threads": {
   "hash": "4226d6a13325",
   "date": "2026-11-03",
