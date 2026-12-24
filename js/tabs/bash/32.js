@@ -20,13 +20,468 @@ MORE("bash", [
       lab: R`# Linux (and WSL):
 mkdir -p ~/lab/power && cd ~/lab/power`,
       projects: [
-        { lvl: 'صغير', t: R`prompt أحمر للـ root`, what: R`في [[~/.bashrc]] خلّي [[PS1]] يتلوّن أحمر ويخلص بـ [[#]] لو [[$EUID]] بصفر (درس ١)، عشان تعرف من نظرة إنك root.`, done: R`[[sudo -i]] بيطلّع prompt أحمر، و [[exit]] بيرجّعك للـ prompt العادي، و [[bash -n ~/.bashrc]] مبيطلّعش أخطاء.` },
-        { lvl: 'صغير', t: R`شوف الباسورد بيتسرّب بعينك`, what: R`في ترمنال شغّل أمر طويل والباسورد الوهمي في الـ arguments (زي [[sleep 300 --pass=demo123]] جوه [[bash -c]])، ومن ترمنال تاني دوّر عليه بـ [[ps -ef]]. وبعدين اكتبه تاني بالباسورد من ملف أو stdin (درس ٢).`, done: R`[[ps -ef | grep demo123]] بيلاقيه في النسخة الأولى، ومبيلاقيش غير سطر الـ grep نفسه في النسخة التانية.` },
-        { lvl: 'متوسط', t: R`مقارنة سيرفرين`, what: R`سكربت بياخد ملفين فيهم ناتج [[dpkg-query]] (أو [[pip freeze]]) من سيرفرين، ويطبع تلات أقسام: في الاتنين، وناقص في التاني، وزيادة فيه. من درس ٦.`, done: R`ملفين بينهم ٣ باكدجات مختلفة بيطلعوا في القسم الصح، والسكربت بيرتّب الملفين بنفسه قبل [[comm]] فمفيش تحذير «not in sorted order».` },
-        { lvl: 'متوسط', t: R`فاحص سيرفرات بالتوازي`, what: R`لستة hosts في ملف، وكل واحد بيتفحص بـ [[timeout 5 curl]]، بحد أقصى ٨ في نفس الوقت، وفي الآخر تقرير بالواقعين بس وكود خروج 1 لو فيه واحد واقع. من دروس ٣ و ٤.`, done: R`٢٠ host بيخلصوا في وقت قريب من أبطأ واحد، والـ host اللي مبيردش بيتقفل بعد ٥ ثواني بالظبط، و [[echo $?]] بيطبع 1 لو فيه واحد واقع و 0 لو كلهم شغالين.` },
-        { lvl: 'كبير', t: R`سكربت تجهيز سيرفر`, what: R`[[setup.sh]] بيرفع نفسه بـ sudo لو مش root، ويطلب باسورد قاعدة البيانات بـ [[read -rs]] ويكتبه في [[.env]] بصلاحيات 600، ويقفل نفسه بـ [[flock]] عشان ميتشغّلش مرتين، وكل خطوة بتعدّي لو متعملة قبل كده. من دروس ١ و ٢ و ٥.`, done: R`تشغيلتين في نفس الوقت: التانية بتطبع «شغال بالفعل» وتخرج. و [[stat -c %a .env]] بيطبع 600. والباسورد مش في [[history]] ولا في [[ps]]. وتشغيله مرة تانية بعد ما خلص مبيغيّرش حاجة.`, ext: R`زوّد [[--dry-run]] بيطبع كل خطوة كانت هتتعمل من غير ما يغيّر حاجة، ولوج في [[/var/log/setup.log]] بالوقت، و [[timeout]] على أي تحميل من الشبكة.` },
-        { lvl: 'كبير', t: R`نشر بأمان`, what: R`خد [[deploy.sh]] من «مشروع ٢» وزوّد عليه: قفل [[flock -w 60]]، و [[retry]] حوالين الـ health check، و [[timeout]] على كل خطوة شبكة، ورجوع للنسخة القديمة لو الـ health check فشل.`, done: R`لو السيرفر الجديد مردّش ٣ مرات، النشر بيرجع للنسخة القديمة لوحده والموقع فضل شغال. تشغيلتين مع بعض: واحدة بتستنى أو بتقف برسالة. وخطوة شبكة علّقت بتتقفل بالـ timeout ومبتعلّقش السكربت.`, ext: R`خليه ينشر على أكتر من سيرفر بالتوازي بـ [[xargs -P]] (درس ٣)، ويقف على أول سيرفر فشل فيه الـ health check قبل ما يكمّل على الباقي.` },
-        { lvl: 'فكرة', t: R`سكربت cron بتاعك بمستوى سيرفر`, what: R`اختار شغلانة حقيقية بتتعمل عندك بشكل دوري (باك أب، أو مزامنة فولدر، أو تقرير، أو تنضيف) وخليها سكربت محترم بكل اللي في الوحدة: يرفع نفسه لو محتاج root، والأسرار من برا الـ arguments، والشغل المستقل بالتوازي بحد أقصى، و [[timeout]] و retry على أي شبكة، و [[flock]] جوه السكربت، وفي الآخر [[diff]] أو [[comm]] بيقولك اتغيّر إيه من آخر تشغيلة. انت اللي تختار الشغلانة.`, done: R`اشتغل من cron أسبوع من غير ما تتدخل، وتشغيلتين فوق بعض عمرهم ما اشتغلوا مع بعض، و [[ps]] و [[history]] واللوج مفيهمش أي سر، وكل تشغيلة سطر في اللوج فيه «اتغيّر إيه».`, ext: R`حوّله لـ systemd timer بدل cron، وزوّد إشعار بس لما حاجة تفشل أو تتغيّر، وحطه على GitHub بـ README بيشرح كل خيار.` },
+        { lvl: 'صغير', t: R`prompt أحمر للـ root`, what: R`في [[~/.bashrc]] خلّي [[PS1]] يتلوّن أحمر ويخلص بـ [[#]] لو [[$EUID]] بصفر (درس ١)، عشان تعرف من نظرة إنك root.`, done: R`[[sudo -i]] بيطلّع prompt أحمر، و [[exit]] بيرجّعك للـ prompt العادي، و [[bash -n ~/.bashrc]] مبيطلّعش أخطاء.`, sol: R`الكود اللي بيتضاف في آخر [[.bashrc]] بتاع root، وبعدين بيتضاف بـ [[sudo tee -a]] وبيتفحص. ولأن المعمل مفيهوش ترمنال تفاعلي، الـ prompt بيتعرض بـ [[$__{PS1@P}]] (بيوسّع الـ prompt زي ما bash هيرسمه)، و [[cat -v]] بيبيّن الحروف الخفية:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر sara بـ sudo بباسورد)
+$ cat red-prompt.txt
+# red prompt for root
+if [ "$EUID" -eq 0 ]; then
+    PS1='\[\e[1;31m\]\u@\h:\w#\[\e[0m\] '
+fi
+$ sudo tee -a /root/.bashrc < red-prompt.txt > /dev/null && sudo bash -n /root/.bashrc && echo "bash -n: مفيش أخطاء"
+bash -n: مفيش أخطاء
+$ sudo -i bash -ic 'printf "%s\n" "$__{PS1@P}"' 2>/dev/null | cat -v
+^A^[[1;31m^Broot@lab:~#^A^[[0m^B 
+$ bash -ic 'printf "%s\n" "$__{PS1@P}"' 2>/dev/null | cat -v
+sara@lab:~$ 
+~~~
+
+**هتشوف إيه:** [[bash -n]] عدّى من غير أخطاء. تحت [[sudo -i]] الـ prompt بقى [[root@lab:~#]] ومتغلّف بكود اللون: [[^[]] (ده حرف ESC زي ما [[cat -v]] بيعرضه) وبعده [[1;31m]] (أحمر عريض) في الأول، و ESC وبعده [[0m]] (رجّع اللون العادي) في الآخر. والـ prompt بتاع sara فضل [[sara@lab:~$]] من غير لون، وده اللي [[exit]] بيرجّعك ليه.
+
+**كل جزء بيعمل إيه:**
+- **[[if [ "$EUID" -eq 0 ]]:** [[EUID]] رقم اليوزر الفعلي، و root رقمه 0. الكود ده في ملف root بس، بس الشرط بيحميك لو نسخته لملف تاني.
+- **[[\[\e[1;31m\]]]:** [[\e[1;31m]] بيبدأ اللون. و [[\[ ... \]]] بيقولوا لـ bash «الحروف دي مبتاخدش مكان على الشاشة». في الناتج ظهروا [[^A]] و [[^B]]: دول العلامات اللي readline بيستعملها عشان يحسب طول السطر.
+- **[[\u@\h:\w#]]:** اسم اليوزر، والجهاز، والفولدر، و [[#]] بإيدك عشان تبقى علامة root واضحة.
+- **[[sudo tee -a /root/.bashrc < red-prompt.txt > /dev/null]]:** [[tee]] هو اللي بيكتب في الملف، وهو اللي شغال بـ sudo. [[-a]] = زوّد في الآخر ومتمسحش. و [[> /dev/null]] عشان [[tee]] بيطبع اللي كتبه كمان.
+- **[[sudo bash -n /root/.bashrc]]:** بيقرا الملف ويفحص الـ syntax من غير ما ينفذه. غلطة في [[.bashrc]] بتاع root معناها كل [[sudo -i]] بيطلع رسالة خطأ.
+
+**الغلطة الشائعة:** تكتب الألوان من غير [[\[ \]]]. bash هيحسب حروف كود اللون كأنها بتاخد مكان، فالسطر الطويل بيلف في مكان غلط والكتابة بتركب على بعض لما تتحرك بالأسهم. ده حسب bash manual (قسم Controlling the Prompt)، متجرّبش هنا لأنه محتاج ترمنال حقيقي.` },
+        { lvl: 'صغير', t: R`شوف الباسورد بيتسرّب بعينك`, what: R`في ترمنال شغّل أمر طويل والباسورد الوهمي في الـ arguments (زي [[sleep 300 --pass=demo123]] جوه [[bash -c]])، ومن ترمنال تاني دوّر عليه بـ [[ps -ef]]. وبعدين اكتبه تاني بالباسورد من ملف أو stdin (درس ٢).`, done: R`[[ps -ef | grep demo123]] بيلاقيه في النسخة الأولى، ومبيلاقيش غير سطر الـ grep نفسه في النسخة التانية.`, sol: R`نفس الأمر مرتين: مرة الباسورد في الـ arguments، ومرة جاي من stdin. و [[ps -ef]] من نفس الترمنال بعد [[0.3]] ثانية:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر sara)
+$ bash -c 'sleep 3; :' job --pass=demo123 & sleep 0.3; ps -ef | grep demo123
+sara      195945  195884  0 01:59 ?        00:00:00 bash -c sleep 3; : job --pass=demo123
+sara      195949  195884  0 01:59 ?        00:00:00 grep demo123
+$ bash -c 'read -r P; sleep 3' <<< demo123 & sleep 0.3; ps -ef | grep demo123
+sara      195954  195884  0 01:59 ?        00:00:00 grep demo123
+~~~
+
+**هتشوف إيه:** في الأولى [[ps]] طلّع السطر كله: [[bash -c sleep 3; : job --pass=demo123]]. أي يوزر على الجهاز يقدر يشوفه. في التانية ملقاش غير سطر الـ [[grep]] نفسه (لأن [[demo123]] مكتوبة في أمر الـ grep).
+
+**كل جزء بيعمل إيه:**
+- **[[bash -c 'sleep 3; :' job --pass=demo123]]:** الكلمة بعد السكربت ([[job]]) بتبقى [[$0]]، والباقي [[$1]]. و [[; :]] في الآخر عشان bash ميعملش exec لـ [[sleep]] على طول ويختفي من [[ps]].
+- **[[read -r P <<< demo123]]:** الباسورد دخل من stdin، فمبقاش جزء من الـ arguments. [[ps]] بيعرض الـ arguments بس، مبيعرضش اللي البرنامج قراه.
+- **[[& sleep 0.3]]:** الأمر في الخلفية، وفرصة صغيرة إنه يبدأ قبل [[ps]].
+
+**الغلطة الشائعة:** تفتكر إن [[export PASS=...]] هو الحل. البيئة مش في [[ps -ef]]، بس [[/proc/PID/environ]] بيتقري لنفس اليوزر ولـ root. شفناها في تمرين درس «الأسرار في السكربت»: bob أخد [[Permission denied]]، بس ali (صاحب العملية) قراها. الملف بصلاحيات 600 أو stdin أحسن من الاتنين.` },
+        { lvl: 'متوسط', t: R`مقارنة سيرفرين`, what: R`سكربت بياخد ملفين فيهم ناتج [[dpkg-query]] (أو [[pip freeze]]) من سيرفرين، ويطبع تلات أقسام: في الاتنين، وناقص في التاني، وزيادة فيه. من درس ٦.`, done: R`ملفين بينهم ٣ باكدجات مختلفة بيطلعوا في القسم الصح، والسكربت بيرتّب الملفين بنفسه قبل [[comm]] فمفيش تحذير «not in sorted order».`, sol: R`~~~bash compare.sh
+#!/usr/bin/env bash
+# compare.sh A B: two package lists (one name per line) -> in both, missing in B, extra in B
+set -euo pipefail
+[ $# -eq 2 ] || { echo "usage: compare.sh A B" >&2; exit 2; }
+a=$1 b=$2
+both=$(comm -12 <(sort -u "$a") <(sort -u "$b") | wc -l)
+echo "== في الاتنين: $both"
+echo "== في $a ومش في $b:"
+comm -23 <(sort -u "$a") <(sort -u "$b") | sed 's/^/  /'
+echo "== في $b ومش في $a:"
+comm -13 <(sort -u "$a") <(sort -u "$b") | sed 's/^/  /'
+~~~
+
+ملفين من [[dpkg-query]] على جهاز المعمل: [[server-b.txt]] نفس الجهاز من غير [[jq]] و [[curl]] وزيادة [[redis-server]]، والاتنين متلخبطين بـ [[shuf]]:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، comm و sort من GNU coreutils 9.4، يوزر sara)
+$ wc -l server-a.txt server-b.txt; head -3 server-a.txt
+ 328 server-a.txt
+ 327 server-b.txt
+ 655 total
+libargon2-1
+wget
+xml-core
+$ ./compare.sh server-a.txt server-b.txt; echo "exit=$?"
+== في الاتنين: 326
+== في server-a.txt ومش في server-b.txt:
+  curl
+  jq
+== في server-b.txt ومش في server-a.txt:
+  redis-server
+exit=0
+~~~
+
+**هتشوف إيه:** المشترك عدده (مش الأسامي كلها، لأنهم مئات)، و [[curl]] و [[jq]] في «ناقص»، و [[redis-server]] في «زيادة». ومفيش تحذير ترتيب رغم إن الملفين متلخبطين، لأن السكربت بيرتّب بنفسه.
+
+**التصميم وليه:**
+- **[[<(sort -u "$a")]]:** [[comm]] محتاج الملفين مترتبين. بدل ما تعمل ملفات مؤقتة وتمسحها، [[<( )]] بيدّي [[comm]] اسم ملف وهمي ناتجه هو الترتيب. و [[-u]] بيشيل التكرار.
+- **[[comm -12]] / [[-23]] / [[-13]]:** [[comm]] بيطلّع ٣ أعمدة (في الأول بس، في التاني بس، في الاتنين). [[-12]] بيخفي العمودين الأولانيين فيفضل المشترك، [[-23]] يفضل اللي في الأول بس، و [[-13]] اللي في التاني بس.
+- **[[wc -l]] للمشترك:** المشترك عادة كبير، والمهم الفرق.
+- **[[sed 's/^/  /']]:** مسافتين قبل كل اسم عشان يبان تحت عنوانه.
+- **[[set -euo pipefail]] و [[exit 2]] للاستعمال الغلط:** لو ملف مش موجود [[sort]] هيفشل والسكربت يقف.
+
+**الغلطة الشائعة:** [[comm]] على الملفين زي ما هم:
+
+~~~text اتشغّل فعلًا (نفس الفولدر)
+$ comm -3 server-a.txt server-b.txt > diff.txt; echo "exit=$?"; wc -l < diff.txt
+comm: file 2 is not in sorted order
+comm: file 1 is not in sorted order
+comm: input is not in sorted order
+exit=1
+653
+$ comm -3 <(sort server-a.txt) <(sort server-b.txt); echo "exit=$?"
+curl
+jq
+	redis-server
+exit=0
+~~~
+
+[[comm]] اشتكى إن الملفين مش مترتبين، وطلّع كود 1 و 653 سطر بدل ٣، لأنه بيمشي في الملفين مع بعض على أساس إنهم مترتبين. ومع [[sort]] قبله طلّع التلات باكدجات بس. ولو رتّبت الملفين على جهاز و [[comm]] على جهاز تاني بـ locale تاني، الترتيب ممكن يختلف (درس «sort بيرتّب غير على جهاز تاني: LC_ALL=C»)، فخلي الترتيب والمقارنة في نفس السكربت.` },
+        { lvl: 'متوسط', t: R`فاحص سيرفرات بالتوازي`, what: R`لستة hosts في ملف، وكل واحد بيتفحص بـ [[timeout 5 curl]]، بحد أقصى ٨ في نفس الوقت، وفي الآخر تقرير بالواقعين بس وكود خروج 1 لو فيه واحد واقع. من دروس ٣ و ٤.`, done: R`٢٠ host بيخلصوا في وقت قريب من أبطأ واحد، والـ host اللي مبيردش بيتقفل بعد ٥ ثواني بالظبط، و [[echo $?]] بيطبع 1 لو فيه واحد واقع و 0 لو كلهم شغالين.`, sol: R`~~~bash checkhosts.sh
+#!/usr/bin/env bash
+# checkhosts.sh FILE: check every host:port in FILE, 8 at a time, report only the down ones
+set -uo pipefail
+list=$__{1:?usage: checkhosts.sh FILE}
+results=$(grep -v '^#' "$list" | xargs -P 8 -I{} sh -c \
+    'if timeout 5 curl -fsS -o /dev/null "http://$1/" 2>/dev/null; then echo "OK $1"; else echo "DOWN $1 (exit $?)"; fi' _ {})
+total=$(printf '%s\n' "$results" | grep -c .)
+down=$(printf '%s\n' "$results" | grep '^DOWN' || true)
+if [ -z "$down" ]; then
+    echo "كله شغال ($total)"
+    exit 0
+fi
+printf '%s\n' "$down" | sort
+echo "واقع: $(printf '%s\n' "$down" | grep -c .) من $total"
+exit 1
+~~~
+
+في المعمل: ٣ سيرفرات [[python3 -m http.server]] على [[8611]] لـ [[8613]] (١٨ سطر)، وبورت [[8619]] مقفول، و [[8620]] سيرفر بيقبل الاتصال ومبيردش خالص ([[slow.py]]):
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU findutils xargs، timeout من coreutils 9.4، curl 8.5، يوزر sara)
+$ wc -l < hosts.txt; sort hosts.txt | uniq -c
+20
+      6 127.0.0.1:8611
+      6 127.0.0.1:8612
+      6 127.0.0.1:8613
+      1 127.0.0.1:8619
+      1 127.0.0.1:8620
+$ time ./checkhosts.sh hosts.txt; echo "exit=$?"
+DOWN 127.0.0.1:8619 (exit 7)
+DOWN 127.0.0.1:8620 (exit 124)
+واقع: 2 من 20
+
+real	0m5.041s
+user	0m0.083s
+sys	0m0.101s
+exit=1
+$ time ./checkhosts.sh good.txt; echo "exit=$?"
+كله شغال (18)
+
+real	0m0.041s
+user	0m0.075s
+sys	0m0.087s
+exit=0
+~~~
+
+**هتشوف إيه:** ٢٠ host خلصوا في 5.04 ثانية، يعني وقت أبطأ واحد (اللي بيعلّق واتقفل بعد ٥ ثواني). المقفول خرج بـ 7 (curl: مقدرش يتصل)، والمعلّق بـ 124 (الكود اللي [[timeout]] بيرجّعه لما يقتل). والكود 1. ومن غير الاتنين: «كله شغال (18)» في 0.041 ثانية وكود 0.
+
+**التصميم وليه:**
+- **[[xargs -P 8 -I{}]]:** ٨ في نفس الوقت بالكتير. من غير [[-P]] كانوا هيتفحصوا واحد ورا التاني.
+- **[[sh -c '...' _ {}]]:** اسم الـ host بيدخل كـ [[$1]] ومش جوه نص السكربت. لو كتبته [[sh -c "curl http://{}/"]] وفي الملف سطر فيه [[;]] أو [[$( )]]، هيتنفذ كأمر.
+- **[[timeout 5 curl]]:** الاتصال بـ [[8620]] نجح والسيرفر مبيردش، و curl مالوش حد للوقت الكلي لوحده (حسب man curl: من غير [[--max-time]] مفيش حد)، فمن غير [[timeout]] السكربت كله كان هيعلّق.
+- **[[else echo "DOWN $1 (exit $?)"]]:** جوه [[else]]، [[$?]] لسه كود الشرط (يعني كود [[timeout]] أو [[curl]])، فبيقولك ليه وقع.
+- **النتايج في متغير وبعدين [[sort]]:** الـ ٨ بيخلصوا بأي ترتيب، فالتقرير بيترتّب في الآخر. و [[grep -c .]] بيعد السطور اللي مش فاضية.
+- **[[grep -v '^#']]:** سطور الكومنت في الملف متتفحصش.
+
+**الغلطة الشائعة:** تطبع النتيجة من جوه كل [[sh -c]] على طول من غير ما تجمعها وترتّبها. مع [[-P]] السطور بتطلع بترتيب اللي خلص الأول. نفس الأرقام من ١ لـ ٨، كل واحد بيستنى وقت عشوائي صغير، تلات مرات:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU findutils xargs، يوزر sara)
+$ for run in 1 2 3; do seq 1 8 | xargs -P 8 -I{} sh -c 'sleep 0.$(shuf -i 1-9 -n 1); echo $1' _ {} | tr '\n' ' '; echo; done
+7 2 1 4 5 3 8 6 
+5 6 4 8 2 7 1 3 
+2 5 1 7 6 4 3 8 
+~~~
+
+كل مرة ترتيب، فالتقرير صعب تقارنه بالمرة اللي فاتت. وتنسى إن [[xargs]] نفسه بيرجّع 123 لو أي أمر فشل (تمرين درس «xargs -P و wait -n»)، فهنا [[sh -c]] بيرجّع 0 دايمًا والقرار في الآخر بعدد الـ DOWN.` },
+        { lvl: 'كبير', t: R`سكربت تجهيز سيرفر`, what: R`[[setup.sh]] بيرفع نفسه بـ sudo لو مش root، ويطلب باسورد قاعدة البيانات بـ [[read -rs]] ويكتبه في [[.env]] بصلاحيات 600، ويقفل نفسه بـ [[flock]] عشان ميتشغّلش مرتين، وكل خطوة بتعدّي لو متعملة قبل كده. من دروس ١ و ٢ و ٥.`, done: R`تشغيلتين في نفس الوقت: التانية بتطبع «شغال بالفعل» وتخرج. و [[stat -c %a .env]] بيطبع 600. والباسورد مش في [[history]] ولا في [[ps]]. وتشغيله مرة تانية بعد ما خلص مبيغيّرش حاجة.`, ext: R`زوّد [[--dry-run]] بيطبع كل خطوة كانت هتتعمل من غير ما يغيّر حاجة، ولوج في [[/var/log/setup.log]] بالوقت، و [[timeout]] على أي تحميل من الشبكة.`, sol: R`~~~bash setup.sh
+#!/usr/bin/env bash
+# setup.sh: prepare the box for myapp. Re-runs itself with sudo, asks for the DB password,
+# locks itself, and every step skips when it is already done.
+set -euo pipefail
+
+if [ "$EUID" -ne 0 ]; then
+    exec sudo -- "$0" "$@"
+fi
+
+exec 9>/run/lock/setup.lock
+flock -n 9 || { echo "setup.sh: شغال بالفعل (pid تاني ماسك القفل)" >&2; exit 1; }
+
+APP=/srv/myapp
+step() { printf '%-28s %s\n' "$1" "$2"; }
+
+if id myapp >/dev/null 2>&1; then
+    step "يوزر myapp" "موجود، عدّيت"
+else
+    useradd --system --home-dir "$APP" --shell /usr/sbin/nologin myapp
+    step "يوزر myapp" "اتعمل"
+fi
+
+if [ -d "$APP" ]; then
+    step "فولدر $APP" "موجود، عدّيت"
+else
+    install -d -m 750 -o myapp -g myapp "$APP"
+    step "فولدر $APP" "اتعمل"
+fi
+
+if [ -f "$APP/.env" ]; then
+    step ".env" "موجود، عدّيت (مش هسأل تاني)"
+else
+    read -rsp "DB password: " DB_PASS; echo >&2
+    [ -n "$DB_PASS" ] || { echo "setup.sh: الباسورد فاضي" >&2; exit 1; }
+    ( umask 077; printf 'DB_PASS=%s\n' "$DB_PASS" > "$APP/.env" )
+    chown myapp:myapp "$APP/.env"
+    unset DB_PASS
+    step ".env" "اتكتب (600)"
+fi
+
+echo "خلص"
+~~~
+
+sara يوزر عادي وبيدخل باسورده لـ sudo. أول تشغيلة على جهاز نضيف، وبعدين القفل ماسكه برنامج تاني ([[sudo -b flock ... sleep 3]] بيمثّل setup شغال)، وبعدين تشغيلة تانية بعد ما كله خلص:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، sudo 1.9.15p5، flock من util-linux 2.39.3، يوزر sara)
+$ printf 'db-pass-7\n' | ./setup.sh; echo "exit=$?"
+يوزر myapp               اتعمل
+فولدر /srv/myapp        اتعمل
+
+.env                         اتكتب (600)
+خلص
+exit=0
+$ sudo stat -c "%a %U %n" /srv/myapp/.env; sudo cat /srv/myapp/.env
+600 myapp /srv/myapp/.env
+DB_PASS=db-pass-7
+$ sudo -b flock /run/lock/setup.lock sleep 3; sleep 0.3; ./setup.sh; echo "exit=$?"
+setup.sh: شغال بالفعل (pid تاني ماسك القفل)
+exit=1
+$ ./setup.sh; echo "exit=$?"
+يوزر myapp               موجود، عدّيت
+فولدر /srv/myapp        موجود، عدّيت
+.env                         موجود، عدّيت (مش هسأل تاني)
+خلص
+exit=0
+$ sudo stat -c "%a %U %n" /srv/myapp/.env; sudo cat /srv/myapp/.env
+600 myapp /srv/myapp/.env
+DB_PASS=db-pass-7
+~~~
+
+**هتشوف إيه:** أول مرة اليوزر والفولدر و [[.env]] اتعملوا، و [[.env]] بـ 600 وصاحبه [[myapp]]. والقفل ممسوك: «شغال بالفعل» وكود 1. وتالت مرة كل خطوة «موجود، عدّيت» ومسألش عن الباسورد، والملف زي ما هو.
+
+**كل جزء بيعمل إيه:**
+- **[[exec sudo -- "$0" "$@"]]:** لو مش root، السكربت بيستبدل نفسه بنفسه تحت sudo بنفس الـ arguments. stdin بيعدّي، فالباسورد اللي جاي من [[printf |]] وصل لـ [[read]].
+- **[[exec 9>/run/lock/setup.lock]] و [[flock -n 9]]:** القفل بعد الرفع، في فولدر بتاع root بيتمسح مع الريستارت. [[-n]] = لو حد ماسكه اخرج على طول برسالة.
+- **كل خطوة بـ [[if]]:** [[id myapp]]، [[-d]]، [[-f]]. اللي اتعمل قبل كده بيتعدّى، فتشغيله ١٠ مرات زي مرة.
+- **[[read -rsp]]:** [[-s]] الكتابة متظهرش، و [[-p]] السؤال. السؤال مظهرش في المعمل لأن bash بيطبعه بس لو الإدخال من ترمنال (bash manual)، والسطر الفاضي هو [[echo >&2]] اللي بعده.
+- **[[( umask 077; printf ... > "$APP/.env" )]]:** الملف بيتعمل بـ 600 من أول لحظة. و [[umask]] جوه [[( )]] فمبيأثرش على باقي السكربت.
+- **[[unset DB_PASS]]:** الباسورد ميفضلش في الذاكرة لباقي الخطوات.
+
+**الباسورد مش في [[history]] ولا [[ps]]:** بيتكتب عند السؤال، مش جزء من الأمر، فـ [[history]] بيسجّل [[./setup.sh]] بس. و [[ps]] بيعرض الـ arguments بس، واللي جاي من stdin مبيظهرش فيه (اتشاف فعلًا في مشروع «شوف الباسورد بيتسرّب بعينك»: نسخة [[read]] ملقاش فيها غير سطر الـ grep). وفي المعمل [[printf]] أمر جوه bash نفسه (builtin)، فمفيش عملية جديدة الباسورد في الـ arguments بتاعتها.
+
+**الغلطة الشائعة:** تكتب [[echo "DB_PASS=$p" > .env]] وبعدين [[chmod 600 .env]]. بين السطرين الملف بيتعمل بالـ umask العادي:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر sara)
+$ umask; echo "DB_PASS=db-pass-7" > .env; stat -c "%a %n" .env; chmod 600 .env; stat -c "%a %n" .env
+0022
+644 .env
+600 .env
+$ rm .env; ( umask 077; echo "DB_PASS=db-pass-7" > .env ); stat -c "%a %n" .env; umask
+600 .env
+0022
+~~~
+
+بالـ umask العادي [[0022]] الملف اتعمل 644، يعني أي يوزر يقدر يقراه لحد ما [[chmod]] يشتغل. و [[umask 077]] جوه [[( )]] عمله 600 من أول لحظة، والـ umask برا فضل [[0022]].` },
+        { lvl: 'كبير', t: R`نشر بأمان`, what: R`خد [[deploy.sh]] من «مشروع ٢» وزوّد عليه: قفل [[flock -w 60]]، و [[retry]] حوالين الـ health check، و [[timeout]] على كل خطوة شبكة، ورجوع للنسخة القديمة لو الـ health check فشل.`, done: R`لو السيرفر الجديد مردّش ٣ مرات، النشر بيرجع للنسخة القديمة لوحده والموقع فضل بيرد طول الوقت (بس عرض النسخة الجديدة لحد ما الفحص خلص، حوالي ٣ ثواني في المعمل). تشغيلتين مع بعض: واحدة بتستنى أو بتقف برسالة. وخطوة شبكة علّقت بتتقفل بالـ timeout ومبتعلّقش السكربت.`, ext: R`خليه ينشر على أكتر من سيرفر بالتوازي بـ [[xargs -P]] (درس ٣)، ويقف على أول سيرفر فشل فيه الـ health check قبل ما يكمّل على الباقي.`, sol: R`الإضافة على [[deploy.sh]] من «مشروع ٢»، بالظبط زي ما [[diff]] طلّعها، والتشغيلة كلها مرة واحدة:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، curl 8.5، timeout من coreutils 9.4، flock من util-linux، يوزر sara)
+$ diff deploy.sh deploy-safe.sh
+2c2
+< # deploy.sh: releases + a current link, build in a hidden temp folder, check before and after, rollback, prune
+---
+> # deploy-safe.sh: deploy.sh + a waiting lock, a real HTTP check with timeout and retry, rollback when it fails
+9a10,11
+> HEALTH_URL=$__{HEALTH_URL:-}      # e.g. http://127.0.0.1:8075/health; empty = no HTTP check
+> LOCK_WAIT=$__{LOCK_WAIT:-60}
+58a61,76
+> retry() {   # retry MAX DELAY CMD...: the delay doubles after every failed try
+>     local max=$1 delay=$2 n=1
+>     shift 2
+>     until "$@"; do
+>         if [ "$n" -ge "$max" ]; then log "فشل بعد $n محاولات: $*"; return 1; fi
+>         log "محاولة $n فشلت، هستنى $__{delay}s"
+>         sleep "$delay"
+>         n=$((n + 1)); delay=$((delay * 2))
+>     done
+> }
+> 
+> http_ok() {   # the running site answers HEALTH_URL (each try capped at 5s)
+>     [ -n "$HEALTH_URL" ] || return 0
+>     retry 3 1 timeout 5 curl -fsS -o /dev/null "$HEALTH_URL"
+> }
+> 
+93c111
+<     if ! health "$APP_DIR/current"; then
+---
+>     if ! health "$APP_DIR/current" || ! http_ok; then
+153a172,180
+> 
+> if [ "$cmd" = deploy ] || [ "$cmd" = rollback ] || [ "$cmd" = prune ]; then
+>     mkdir -p "$APP_DIR"
+>     exec 9>"$APP_DIR/.deploy.lock"
+>     if ! flock -n 9; then
+>         log "فيه نشر شغال، هستنى لحد $LOCK_WAIT ثانية"
+>         flock -w "$LOCK_WAIT" 9 || die "النشر التاني لسه شغال بعد $LOCK_WAIT ثانية"
+>     fi
+> fi
+$ curl -s http://127.0.0.1:8075/
+version v1
+$ HEALTH_URL=http://127.0.0.1:8075/health ./deploy-safe.sh deploy -s broken -d $A; echo "exit=$?"
+02:03:53  ببني في /home/sara/lab/p5/app/releases/.tmp-nk2VhD
+curl: (22) The requested URL returned error: 404
+02:03:54  محاولة 1 فشلت، هستنى 1s
+curl: (22) The requested URL returned error: 404
+02:03:55  محاولة 2 فشلت، هستنى 2s
+curl: (22) The requested URL returned error: 404
+02:03:57  فشل بعد 3 محاولات: timeout 5 curl -fsS -o /dev/null http://127.0.0.1:8075/health
+02:03:57  الفحص بعد التبديل فشل، برجّع
+02:03:57  خرج بالكود 1
+exit=1
+$ sort seen.txt | uniq -c
+     11 version broken
+     15 version v1
+$ curl -s http://127.0.0.1:8075/; ./deploy-safe.sh list -d $A
+version v1
+20261224-020349 *
+20261224-020353
+العدد: 2
+~~~
+
+في المعمل [[python3 -m http.server]] على [[8075]] بيعرض [[current]]. النسخة [[broken]] فيها [[app.sh]] بيعدّي الـ selftest، بس مفيهاش ملف [[health]]. ولوب في الخلفية كان بيسأل الموقع كل ربع ثانية وبيحط الرد في [[seen.txt]].
+
+**هتشوف إيه:** [[curl]] أخد 404 تلات مرات، والاستنى بين المحاولات اتضاعف (1 وبعدين 2)، وبعدين رجوع وكود 1. الموقع رجع [[version v1]]، والنسخة المكسورة لسه في [[releases]] بس من غير نجمة.
+
+وبعدين نشر تاني والقفل ماسكه حد (مرة بيستنى ٦٠ ثانية ومرة بـ [[LOCK_WAIT=1]])، وفحص لسيرفر معلّق:
+
+~~~text اتشغّل فعلًا (نفس المعمل)
+$ flock $A/.deploy.lock sleep 3 & sleep 0.3; time HEALTH_URL=http://127.0.0.1:8075/health ./deploy-safe.sh deploy -s v2 -d $A; echo "exit=$?"; wait
+02:04:01  فيه نشر شغال، هستنى لحد 60 ثانية
+02:04:04  ببني في /home/sara/lab/p5/app/releases/.tmp-MFbCy2
+02:04:04  اتنشرت 20261224-020401
+
+real	0m2.746s
+user	0m0.017s
+sys	0m0.019s
+exit=0
+$ curl -s http://127.0.0.1:8075/
+version v2
+$ flock $A/.deploy.lock sleep 3 & sleep 0.3; LOCK_WAIT=1 ./deploy-safe.sh deploy -s v1 -d $A; echo "exit=$?"; wait
+02:04:04  فيه نشر شغال، هستنى لحد 1 ثانية
+02:04:05  خطأ: النشر التاني لسه شغال بعد 1 ثانية
+02:04:05  خرج بالكود 1
+exit=1
+~~~
+
+~~~text اتشغّل فعلًا (نفس المعمل)
+$ time HEALTH_URL=http://127.0.0.1:8620/health ./deploy-safe.sh deploy -s v2 -d $A; echo "exit=$?"
+02:04:08  ببني في /home/sara/lab/p5/app/releases/.tmp-YAq5Bd
+02:04:13  محاولة 1 فشلت، هستنى 1s
+02:04:19  محاولة 2 فشلت، هستنى 2s
+02:04:26  فشل بعد 3 محاولات: timeout 5 curl -fsS -o /dev/null http://127.0.0.1:8620/health
+02:04:26  الفحص بعد التبديل فشل، برجّع
+02:04:26  خرج بالكود 1
+
+real	0m18.058s
+user	0m0.027s
+sys	0m0.032s
+exit=1
+$ curl -s http://127.0.0.1:8075/
+version v2
+~~~
+
+**كل جزء بيعمل إيه:**
+- **[[retry MAX DELAY CMD...]]:** [[until "$@"]] بيجرّب الأمر لحد ما ينجح، وكل فشل بيستنى [[delay]] ويضاعفها. بعد [[max]] مرات يرجّع 1. الأمر بيدخل كـ [[$@]] من غير [[eval]]، فالـ URL مبيتفسّرش.
+- **[[timeout 5 curl -fsS]]:** [[-f]] يخلي 404 فشل (من غيره curl بيرجّع 0 لأي رد). و [[timeout 5]] بيقفل كل محاولة. مع السيرفر المعلّق: ٣ مرات × ٥ ثواني + ١ + ٢ استنى = 18 ثانية، ومخدش أكتر من كده.
+- **[[|| ! http_ok]]:** الفحص بعد التبديل بقى اتنين: الـ selftest القديم والرد الحقيقي من الموقع. أي واحد يفشل = رجوع.
+- **القفل:** [[flock -n]] الأول عشان لو فاضي ميطبعش حاجة. لو ممسوك يطبع «هستنى» و [[flock -w]] يستنى. في المعمل القفل كان ممسوك ٣ ثواني، فالنشر استنى حوالي 2.75 ثانية ونشر v2. و [[LOCK_WAIT=1]] وقف بعد ثانية برسالة وكود 1.
+- **القفل بعد ما [[cmd]] يتعرف:** [[list]] بيشتغل وقت النشر عادي.
+
+**الغلطة الشائعة:** تفتكر إن الرجوع معناه إن محدش شاف المكسور. [[seen.txt]] بيقول إن الموقع رد بـ [[version broken]] مرات كتير (حوالي ٣ ثواني، وقت المحاولات) قبل الرجوع. الفحص بعد التبديل بيقلّل الضرر بس مبيمنعوش. عشان محدش يشوفه خالص، افحص النسخة الجديدة على بورت جانبي **قبل** التبديل (blue-green من «مشروع ٢»).` },
+        { lvl: 'فكرة', t: R`سكربت cron بتاعك بمستوى سيرفر`, what: R`اختار شغلانة حقيقية بتتعمل عندك بشكل دوري (باك أب، أو مزامنة فولدر، أو تقرير، أو تنضيف) وخليها سكربت محترم بكل اللي في الوحدة: يرفع نفسه لو محتاج root، والأسرار من برا الـ arguments، والشغل المستقل بالتوازي بحد أقصى، و [[timeout]] و retry على أي شبكة، و [[flock]] جوه السكربت، وفي الآخر [[diff]] أو [[comm]] بيقولك اتغيّر إيه من آخر تشغيلة. انت اللي تختار الشغلانة.`, done: R`اشتغل من cron أسبوع من غير ما تتدخل، وتشغيلتين فوق بعض عمرهم ما اشتغلوا مع بعض، و [[ps]] و [[history]] واللوج مفيهمش أي سر، وكل تشغيلة سطر في اللوج فيه «اتغيّر إيه».`, ext: R`حوّله لـ systemd timer بدل cron، وزوّد إشعار بس لما حاجة تفشل أو تتغيّر، وحطه على GitHub بـ README بيشرح كل خيار.`, sol: R`مثال واحد بس من شغلانة ممكن تختارها: باك أب لفولدر ملاحظات كل ليلة، وبينغ لعنوان بيتأكد إن الجهاز عايش بتوكن سري، وسطر في اللوج بـ «اتضاف كام واتشال كام» من آخر مرة:
+
+~~~bash nightly.sh
+#!/usr/bin/env bash
+# nightly.sh: back up ~/notes, ping a health URL with a token from a file, log what changed since last run
+set -euo pipefail
+
+SRC=$HOME/notes
+DST=$HOME/backups
+STATE=$HOME/.local/state/nightly
+LOG=$STATE/nightly.log
+TOKEN_FILE=$HOME/.config/nightly/token
+PING=$__{PING_URL:-http://127.0.0.1:8099/ping}
+mkdir -p "$DST" "$STATE"
+
+exec 9>"$STATE/lock"
+flock -n 9 || { echo "$(date '+%F %T') skipped: another run holds the lock" >> "$LOG"; exit 0; }
+
+retry() {   # retry MAX CMD...: 1s, 2s, 4s between tries
+    local max=$1 n=1 delay=1; shift
+    until "$@"; do
+        [ "$n" -ge "$max" ] && return 1
+        sleep "$delay"; n=$((n + 1)); delay=$((delay * 2))
+    done
+}
+
+# what changed since the last run (names only)
+find "$SRC" -type f -printf '%P\n' | sort > "$STATE/now.list"
+touch "$STATE/last.list"
+added=$(comm -13 "$STATE/last.list" "$STATE/now.list" | wc -l)
+removed=$(comm -23 "$STATE/last.list" "$STATE/now.list" | wc -l)
+
+out="$DST/notes-$(date +%Y%m%d-%H%M%S).tar.gz"
+tar -czf "$out" -C "$SRC" .
+mv "$STATE/now.list" "$STATE/last.list"
+
+# the token never goes on the command line: curl reads it from a here-made config on a pipe
+ping="ok"
+retry 3 timeout 5 curl -fsS -o /dev/null -K <(printf 'header = "X-Token: %s"\n' "$(cat "$TOKEN_FILE")") "$PING" || ping="failed"
+
+echo "$(date '+%F %T') backup=$(basename "$out") added=$added removed=$removed ping=$ping" >> "$LOG"
+~~~
+
+في المعمل [[ping.py]] على [[8099]] بيرد 200 بس لو التوكن صح وبيكتب «token-ok» أو «token-bad». وبعدين السكربت اتحط في cron كل دقيقة واستنينا دقيقتين:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، cron 3.0، bash 5.2.21، يوزر sara)
+$ stat -c "%a %n" ~/.config/nightly/token
+600 /home/sara/.config/nightly/token
+$ ./nightly.sh; echo "exit=$?"; cat ~/.local/state/nightly/nightly.log
+exit=0
+2026-12-24 02:00:35 backup=notes-20261224-020035.tar.gz added=2 removed=0 ping=ok
+$ (crontab -l 2>/dev/null; echo "* * * * * $HOME/lab/p6/nightly.sh") | crontab - && crontab -l
+* * * * * /home/sara/lab/p6/nightly.sh
+$ cat ~/.local/state/nightly/nightly.log
+2026-12-24 02:00:35 backup=notes-20261224-020035.tar.gz added=2 removed=0 ping=ok
+2026-12-24 02:01:02 backup=notes-20261224-020102.tar.gz added=1 removed=0 ping=ok
+2026-12-24 02:02:01 backup=notes-20261224-020201.tar.gz added=0 removed=0 ping=ok
+$ flock ~/.local/state/nightly/lock sleep 3 & sleep 0.3; ./nightly.sh; echo "exit=$?"; wait; tail -1 ~/.local/state/nightly/nightly.log
+exit=0
+2026-12-24 02:02:40 skipped: another run holds the lock
+$ cat ~/lab/p6/ping.log
+ping token-ok
+ping token-ok
+ping token-ok
+$ grep -c tok-123 ~/.local/state/nightly/nightly.log; ls ~/backups | wc -l
+0
+3
+~~~
+
+**هتشوف إيه:** ملف التوكن 600. أول تشغيلة بإيدك: [[added=2]] (الملفين الموجودين). cron شغّله في أول الدقيقتين اللي بعدها ([[02:01:02]] و [[02:02:01]]): [[added=1]] (الملف التالت اللي اتضاف) وبعدين [[added=0]]. والتشغيلة اللي جت والقفل ممسوك كتبت «skipped» وخرجت. السيرفر شاف التوكن صح ٣ مرات، والتوكن مش في اللوج ([[grep -c]] بيطبع 0)، و ٣ باك أبات.
+
+**التصميم وليه:**
+- **[[flock -n 9]] جوه السكربت:** لو الباك أب طوّل أكتر من الفترة بين التشغيلتين، التانية تكتب سطر وتخرج بـ 0 (مش فشل، فـ cron ميبعتش إيميل خطأ).
+- **[[comm -13]] و [[comm -23]] على لستتين مترتبين:** آخر لستة محفوظة في [[last.list]]، واللستة الجديدة بتتحفظ بعد ما الباك أب ينجح بس.
+- **التوكن من ملف لـ [[curl -K <( )]]:** الـ header بيتكتب في ملف config وهمي، فالتوكن مش في الـ arguments بتاعة [[curl]]. لو كتبته [[curl -H "X-Token: $(cat token)"]] هيبان في [[ps]] (درس «الأسرار في السكربت»).
+- **[[retry 3 timeout 5 curl]]:** الشبكة ممكن تقع لحظة، فتلات محاولات بحد ٥ ثواني لكل واحدة. لو فشلت، [[ping=failed]] في اللوج والباك أب نفسه اتعمل.
+- **كل المسارات كاملة بـ [[$HOME]]:** cron بيشغّل السكربت من فولدر تاني وببيئة صغيرة.
+
+**الغلطة الشائعة:** تجرّب السكربت بإيدك وتفتكر إنه هيشتغل في cron بنفس الشكل. cron مفيهوش متغيراتك ولا [[PATH]] بتاعك (درس «cron للسكربت»)، فلازم تشوفه اشتغل من cron فعلًا (زي سطري [[02:01:02]] و [[02:02:01]] هنا) قبل ما تعتمد عليه.
+
+**ابني بتاعك:** اختار الشغلانة اللي بتعملها بإيدك (مزامنة، تقرير، تنضيف). اكتب الأول إيه اللي لازم يحصل لو اشتغلت مرتين فوق بعض، ولو الشبكة وقعت، وفين السر. وبعدين ابنيها خطوة خطوة بنفس الترتيب: قفل، أسرار من ملف 600، [[timeout]] و retry، سطر لوج فيه «اتغيّر إيه». سيبها في cron وبص في اللوج كل يوم لحد ما أسبوع يعدّي من غير ما تتدخل.` },
       ],
       n: R`الحاجات اللي بتحتاجها لما السكربت يبقى بيتشغّل على سيرفر حقيقي: الصلاحيات، والأسرار، والتوازي، والوقت، والقفل، والمقارنة. وكل حاجة هنا اتشغّلت على أوبونتو 24.04 جوه Docker، كـ root وكيوزر عادي ليه sudo`,
       items: [
@@ -69,9 +524,98 @@ sudo -n true || echo "الكاش اتمسح"`,
           ],
           try: R`احفظ أول ٦ سطور في [[fix-perms.sh]] واعمله [[chmod +x]]. شغّله كيوزر عادي بـ [[APP_ENV=prod ./fix-perms.sh "a b" c]] وشوف الـ args و [[SUDO_USER]]. وبعدين جرّب [[bash fix-perms.sh]] بعد ما تشيل الـ [[+x]] وشوف إيه اللي بيحصل.`,
           practice: [
-            { lvl: 'سريع', t: R`كيوزر عادي ليه sudo: [[sudo -k]] وبعدها [[sudo -n true; echo $?]]، وبعدين [[sudo -v]] وكرّر.`, done: R`بعد [[-k]] طبع [[sudo: a password is required]] و [[echo $?]] طبع 1 من غير ما يسألك. وبعد [[sudo -v]] (والباسورد) نفس الأمر طبع 0 من غير أي رسالة.` },
-            { lvl: 'تطبيق', t: R`على جهاز تجربة جرّب [[sudo echo "port=8080" > /etc/myapp.conf]]، وبعدين اكتبه صح بـ [[echo "port=8080" | sudo tee /etc/myapp.conf >/dev/null]].`, done: R`الأولى طبعت [[Permission denied]] و [[echo $?]] طبع 1، لأن الـ [[>]] بيعمله الشيل بتاعك انت قبل sudo. التانية نجحت و [[ls -l /etc/myapp.conf]] بيبيّن إن صاحبه [[root]].` },
-            { lvl: 'تحدي', t: R`سكربت بيرفض يشتغل من غير root برسالة وكود 1 (من غير ما يرفع نفسه)، وبيكتب تقرير في home اليوزر اللي طلبه ([[/home/$SUDO_USER/out.txt]])، وبعدين يرجّع ملكيته بـ [[chown "$SUDO_USER": ...]].`, done: R`[[./mk.sh; echo $?]] من غير sudo بيطبع رسالتك و 1. و [[sudo ./mk.sh]] بيعمل الملف، و [[ls -l ~/out.txt]] بيبيّن إن صاحبه انت مش [[root]]، فتقدر تعدّله من غير sudo.` },
+            { lvl: 'سريع', t: R`كيوزر عادي ليه sudo: [[sudo -k]] وبعدها [[sudo -n true; echo $?]]، وبعدين [[sudo -v]] وكرّر.`, done: R`بعد [[-k]] طبع [[sudo: a password is required]] و [[echo $?]] طبع 1 من غير ما يسألك. وبعد [[sudo -v]] (والباسورد) نفس الأمر طبع 0 من غير أي رسالة.`, sol: R`اليوزر هنا [[sara]]، في جروب [[sudo]] وبيتسأل عن الباسورد. المعمل مفيهوش ترمنال حقيقي، فالباسورد بيتبعت بـ [[-S]] (من stdin) و [[-p ""]] بيشيل سطر السؤال. في ترمنالك اكتب [[sudo -v]] بس وهيسألك:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، sudo 1.9.15p5، يوزر sara)
+$ sudo --version | head -1; timeout --version | head -1; flock --version; bash --version | head -1
+Sudo version 1.9.15p5
+timeout (GNU coreutils) 9.4
+flock from util-linux 2.39.3
+GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)
+$ sudo -k
+$ sudo -n true; echo "exit=$?"
+sudo: a password is required
+exit=1
+$ sudo -S -p "" -v <<< "$LAB_PASS"; echo "exit=$?"
+exit=0
+$ sudo -n true; echo "exit=$?"
+exit=0
+~~~
+
+**ليه كده:**
+- [[sudo -k]] بيمسح الكاش، فالمرة الجاية لازم باسورد.
+- [[sudo -n]] = non-interactive: لو محتاج باسورد ميسألش، يطبع [[a password is required]] ويرجّع 1 على طول. وده اللي سكربت أو cron محتاجه بدل ما يعلّق مستني حد يكتب.
+- [[sudo -v]] بيجدّد الكاش من غير ما يشغّل أمر. بعدها [[sudo -n true]] رجّع 0 بصمت، يعني أي [[sudo]] في الدقايق الجاية (١٥ دقيقة افتراضيًا، حسب [[timestamp_timeout]] في [[man sudoers]]؛ المدة نفسها متقاستش هنا) مش هيسأل.
+
+**الغلطة الشائعة:** تحط [[sudo]] جوه سكربت هيشتغل من cron أو CI وتنسى إن مفيش حد يكتب الباسورد. السكربت هيعلّق، أو يقع بالرسالة اللي في مثال الدرس ([[a terminal is required to read the password]]). اعمل [[sudo -n true || { echo "محتاج sudo من غير باسورد"; exit 1; }]] في الأول.` },
+            { lvl: 'تطبيق', t: R`على جهاز تجربة جرّب [[sudo echo "port=8080" > /etc/myapp.conf]]، وبعدين اكتبه صح بـ [[echo "port=8080" | sudo tee /etc/myapp.conf >/dev/null]].`, done: R`الأولى طبعت [[Permission denied]] و [[echo $?]] طبع 1، لأن الـ [[>]] بيعمله الشيل بتاعك انت قبل sudo. التانية نجحت و [[ls -l /etc/myapp.conf]] بيبيّن إن صاحبه [[root]].`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر sara وكاش sudo متجدّد)
+$ sudo echo "port=8080" > /etc/myapp.conf; echo "exit=$?"
+environment: line 1: /etc/myapp.conf: Permission denied
+exit=1
+$ echo "port=8080" | sudo tee /etc/myapp.conf >/dev/null; echo "exit=$?"
+exit=0
+$ stat -c "%U %a %n" /etc/myapp.conf; cat /etc/myapp.conf
+root 644 /etc/myapp.conf
+port=8080
+$ sudo sh -c 'echo "workers=4" >> /etc/myapp.conf'; cat /etc/myapp.conf
+port=8080
+workers=4
+~~~
+
+**ليه كده:**
+- في [[sudo echo "port=8080" > /etc/myapp.conf]]، الـ [[>]] بيعملها الشيل بتاعك (كـ [[sara]]) **قبل** ما [[sudo]] يشتغل. فتح الملف للكتابة في [[/etc]] اتمنع، و [[echo]] نفسه عمره ما اتشغّل. الرسالة جاية من الشيل ([[environment: line 1]]) مش من sudo.
+- [[| sudo tee]]: [[tee]] هو اللي بيفتح الملف، وهو شغال كـ root. و [[>/dev/null]] عشان [[tee]] بيطبع اللي كتبه كمان.
+- [[stat]] بيقول [[root 644]]: الملف اتعمل بيوزر root.
+- [[sudo sh -c '... >> ...']] حل تاني: الشيل كله (والتوجيه معاه) شغال كـ root. و [[tee -a]] بيعمل نفس الإضافة.
+
+**الغلطة الشائعة:** تعمل [[sudo tee]] من غير [[-a]] وانت عايز تزوّد سطر. [[tee]] لوحده بيفضّي الملف ويكتب من الأول، فالإعداد كله يروح ويفضل سطرك بس:
+
+~~~text اتشغّل فعلًا (نفس المعمل)
+$ printf "port=8080\nworkers=4\n" | sudo tee /etc/myapp.conf >/dev/null; echo "log=on" | sudo tee /etc/myapp.conf >/dev/null; cat /etc/myapp.conf
+log=on
+~~~` },
+            { lvl: 'تحدي', t: R`سكربت بيرفض يشتغل من غير root برسالة وكود 1 (من غير ما يرفع نفسه)، وبيكتب تقرير في home اليوزر اللي طلبه ([[/home/$SUDO_USER/out.txt]])، وبعدين يرجّع ملكيته بـ [[chown "$SUDO_USER": ...]].`, done: R`[[./mk.sh; echo $?]] من غير sudo بيطبع رسالتك و 1. و [[sudo ./mk.sh]] بيعمل الملف، و [[ls -l ~/out.txt]] بيبيّن إن صاحبه انت مش [[root]]، فتقدر تعدّله من غير sudo.`, sol: R`~~~bash mk.sh
+#!/usr/bin/env bash
+# mk.sh: needs root (no self-elevation), writes a report into the home of the user who ran sudo
+if [ "$EUID" -ne 0 ]; then
+    echo "mk.sh: لازم يتشغّل بـ sudo: sudo $0" >&2
+    exit 1
+fi
+if [ -z "$__{SUDO_USER:-}" ]; then
+    echo "mk.sh: شغّله بـ sudo من يوزرك، مش من root على طول" >&2
+    exit 1
+fi
+home=$(getent passwd "$SUDO_USER" | cut -d: -f6)
+out="$home/out.txt"
+printf 'تقرير اتعمل كـ %s لـ %s\n' "$(id -un)" "$SUDO_USER" > "$out"
+chown "$SUDO_USER": "$out"
+echo "اتكتب $out"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر sara)
+$ ./mk.sh; echo "exit=$?"
+mk.sh: لازم يتشغّل بـ sudo: sudo ./mk.sh
+exit=1
+$ sudo ./mk.sh; echo "exit=$?"
+اتكتب /home/sara/out.txt
+exit=0
+$ stat -c "%U %a %n" ~/out.txt; cat ~/out.txt
+sara 644 /home/sara/out.txt
+تقرير اتعمل كـ root لـ sara
+$ echo "سطر زيادة" >> ~/out.txt && echo "اتعدّل من غير sudo"
+اتعدّل من غير sudo
+$ sudo -i /home/sara/lab/sd2/mk.sh; echo "exit=$?"
+اتكتب /home/sara/out.txt
+exit=0
+~~~
+
+**ليه كده:**
+- [[$EUID]] رقم اليوزر الفعلي. 0 = root. ومن غير sudo رجّع رسالة فيها الأمر الصح و 1.
+- [[sudo]] بيحط [[SUDO_USER]] باسم اللي طلبه ([[sara]]). و [[getent passwd]] بيجيب الـ home الحقيقي بدل ما نفترض [[/home/$SUDO_USER]] (يوزرز السيستم ممكن يبقى الـ home بتاعهم في مكان تاني).
+- الملف اتعمل كـ root، و [[chown "$SUDO_USER":]] رجّعه لـ [[sara]] (الـ [[:]] من غير جروب = الجروب الأساسي بتاعها). فـ [[sara]] عدّلته من غير sudo.
+- حتى [[sudo -i]] (login shell كامل) [[SUDO_USER]] فيه نفس القيمة.
+
+**الغلطة الشائعة:** تكتب في [[~/out.txt]] جوه السكربت. تحت sudo، [[~]] و [[$HOME]] بقوا [[/root]] (شوف تمرين «diff» لما قارنّا البيئة)، فالملف هيروح لـ root ومش هتلاقيه.` },
           ],
           sol: R`اتشغّل على أوبونتو 24.04 جوه Docker، كيوزر [[ali]] (رقمه 1001، وفي جروب sudo):
 
@@ -117,7 +661,7 @@ thinks root
           },
           teach: R`## الفكرة
 
-السكربت بيسأل نفسه في أول سطر: «أنا root؟». لو لأ، بيعيد تشغيل نفسه بـ sudo ويختفي. ولو السكربت لازم يفضل يوزر عادي، بيطلب الباسورد مرة في الأول ويحافظ عليه. كل اللي تحت اتشغّل على أوبونتو 24.04 جوه Docker، كـ root وكيوزر اسمه [[ali]] في جروب sudo وليه باسورد.
+السكربت بيسأل نفسه في أول سطر: «أنا root؟». لو لأ، بيعيد تشغيل نفسه بـ sudo ويختفي. ولو السكربت لازم يفضل يوزر عادي، بيطلب الباسورد مرة في الأول ويحافظ عليه. كل اللي تحت اتشغّل على أوبونتو 24.04 جوه Docker، كـ root وكيوزر اسمه [[sara]] في جروب sudo وليه باسورد.
 
 ---
 
@@ -127,16 +671,18 @@ thinks root
 id -u; echo "EUID=$EUID"; whoami
 ~~~
 
-~~~text الناتج: كـ root
+~~~text اتشغّل فعلًا: كـ root
+$ sudo bash -c 'id -u; echo "EUID=$EUID"; whoami'
 0
 EUID=0
 root
 ~~~
 
-~~~text الناتج: كـ ali
-1001
-EUID=1001
-ali
+~~~text اتشغّل فعلًا: كـ sara
+$ id -u; echo "EUID=$EUID"; whoami
+1003
+EUID=1003
+sara
 ~~~
 
 | الطريقة | بيطلّع | ملاحظة |
@@ -161,22 +707,36 @@ ali
 | [[$0]] | اسم السكربت زي ما اتكتب ([[./fix-perms.sh]]) |
 | [[$@]] بين تنصيص | كل الـ arguments، وكل واحد في مكانه حتى لو فيه مسافة |
 
-~~~text الناتج: ./fix-perms.sh "a b" c
-مش root (EUID=1001)، هرجع أشغّل نفسي بـ sudo
-[sudo] password for ali:
-شغال كـ root، EUID=0، args: a b c
-SUDO_USER=ali
+~~~bash fix-perms.sh
+#!/usr/bin/env bash
+# fix-perms.sh: needs root. Re-runs itself with sudo, with the same arguments.
+if [ "$EUID" -ne 0 ]; then
+  echo "مش root (EUID=$EUID)، هرجع أشغّل نفسي بـ sudo"
+  exec sudo -- "$0" "$@"
+fi
+echo "شغال كـ $(whoami)، EUID=$EUID، args:$(printf ' [%s]' "$@")"
+echo "SUDO_USER=$SUDO_USER"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر sara، و script بيعمل ترمنال عشان sudo يسأل عن الباسورد)
+$ (sleep 1; echo lab-pass-1; sleep 2) | script -qec './fix-perms.sh "a b" c' /dev/null
+مش root (EUID=1003)، هرجع أشغّل نفسي بـ sudo
+[sudo] password for sara: 
+شغال كـ root، EUID=0، args: [a b] [c]
+SUDO_USER=sara
 ~~~
 
 ### من غير [[exec]]
 
 بدّلت [[exec sudo]] بـ [[sudo]] بس:
 
-~~~text الناتج: ./fp3.sh z
-مش root (EUID=1001)، هرجع أشغّل نفسي بـ sudo
-شغال كـ root، EUID=0، args: z
-SUDO_USER=ali
-شغال كـ ali، EUID=1001، args: z
+~~~text اتشغّل فعلًا (fp3.sh نفس السكربت بـ sudo من غير exec)
+$ (sleep 1; echo lab-pass-1; sleep 2) | script -qec './fp3.sh z' /dev/null
+مش root (EUID=1003)، هرجع أشغّل نفسي بـ sudo
+[sudo] password for sara: 
+شغال كـ root، EUID=0، args: [z]
+SUDO_USER=sara
+شغال كـ sara، EUID=1003، args: [z]
 SUDO_USER=
 ~~~
 
@@ -184,11 +744,15 @@ SUDO_USER=
 
 ### بـ [[bash script.sh]] والملف مش executable
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (fp2.sh نفس السكربت من غير صلاحية تشغيل)
+$ ls -l fp2.sh; bash fp2.sh; echo "exit=$?"
+-rw-r--r-- 1 sara sara 312 Dec 24 02:17 fp2.sh
+مش root (EUID=1003)، هرجع أشغّل نفسي بـ sudo
 sudo: fp2.sh: command not found
+exit=1
 ~~~
 
-[[$0]] هنا [[fp2.sh]] من غير مسار، و sudo بيدوّر عليه كأمر. لو السكربت ممكن يتشغّل كده، اكتب [[exec sudo -- "$BASH" "$0" "$@"]]: [[$BASH]] فيه المسار الكامل لـ bash، فـ sudo يشغّل bash ويدّيله السكربت يقراه.
+[[$0]] هنا [[fp2.sh]] من غير مسار، و sudo بيدوّر عليه كأمر في الـ PATH ومش لاقيه. لو السكربت ممكن يتشغّل كده، اكتب [[exec sudo -- "$BASH" "$0" "$@"]]: [[$BASH]] فيه المسار الكامل لـ bash، فـ sudo يشغّل bash ويدّيله السكربت يقراه.
 
 ---
 
@@ -203,20 +767,30 @@ sudo APP_ENV=staging printenv APP_ENV
 sudo -E bash -c 'echo "PATH under -E: $PATH"'
 ~~~
 
-~~~text الناتج
-(فاضي، و exit=1)
+~~~text اتشغّل فعلًا (ubuntu:24.04، sudo 1.9.15p5، يوزر sara)
+$ export APP_ENV=prod
+$ sudo printenv APP_ENV; echo "exit=$?"
+exit=1
+$ sudo -E printenv APP_ENV
 prod
+$ sudo --preserve-env=APP_ENV printenv APP_ENV
 prod
+$ sudo APP_ENV=staging printenv APP_ENV
 staging
+$ sudo -E bash -c 'echo "PATH under -E: $PATH"'
 PATH under -E: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+$ sudo -E bash -c 'echo "HOME under -E: $HOME"; touch ~/made-by-root'; ls -l ~/made-by-root; echo hi >> ~/made-by-root
+HOME under -E: /home/sara
+-rw-r--r-- 1 root root 0 Dec 24 02:17 /home/sara/made-by-root
+environment: line 1: /home/sara/made-by-root: Permission denied
 ~~~
 
 | الشكل | اللي بيعدّي | امتى |
 |---|---|---|
 | [[sudo أمر]] | ولا متغير من بتوعك (غير شوية زي [[TERM]]) | الافتراضي، وهو الأأمن |
 | [[sudo --preserve-env=A,B أمر]] | [[A]] و [[B]] بس | ده اللي تستخدمه في السكربت |
-| [[sudo A=x أمر]] | [[A]] بالقيمة اللي كتبتها | لما القيمة معروفة. مسموح لأن [[ali]] قاعدته [[ALL]]، ولقاعدة أضيق محتاج [[SETENV]] |
-| [[sudo -E أمر]] | كل متغيراتك، حتى [[HOME]] | نادرًا. اتجرّب: [[HOME]] فضل [[/home/ali]]، فـ [[sudo -E bash -c 'touch ~/made-by-root']] عمل ملف في فولدر ali **ملك root**، و ali مش هيقدر يعدّله بعد كده |
+| [[sudo A=x أمر]] | [[A]] بالقيمة اللي كتبتها | لما القيمة معروفة. مسموح لأن [[sara]] قاعدته [[ALL]]، ولقاعدة أضيق محتاج [[SETENV]] |
+| [[sudo -E أمر]] | كل متغيراتك، حتى [[HOME]] | نادرًا. اتجرّب: [[HOME]] فضل [[/home/sara]]، فـ [[sudo -E bash -c 'touch ~/made-by-root']] عمل ملف في فولدر sara **ملك root**، و sara مش هتقدر تكتب فيه ([[Permission denied]] في التجربة فوق) |
 
 ولاحظ إن الـ [[PATH]] حتى مع [[-E]] هو [[secure_path]] بتاع sudo، مش بتاعك. فأمر في [[~/.local/bin]] مش هيتلاقي مع sudo؛ اكتب مساره الكامل.
 
@@ -230,8 +804,11 @@ sudo -k
 sudo -n true; echo "after -k exit=$?"
 ~~~
 
-~~~text الناتج (بعد ما الباسورد اتكتب مرة)
+~~~text اتشغّل فعلًا (بعد ما الباسورد اتكتب مرة)
+$ sudo -n true && echo "cached: yes"
 cached: yes
+$ sudo -k
+$ sudo -n true; echo "after -k exit=$?"
 sudo: a password is required
 after -k exit=1
 ~~~
@@ -248,16 +825,36 @@ while true; do sudo -n true; sleep 60; kill -0 "$$" 2>/dev/null || exit; done 2>
 - [[sudo -n true]] كل ٦٠ ثانية بيجدّد الكاش من غير ما يسأل.
 - [[kill -0 "$$"]] مبيبعتش إشارة: بيسأل «السكربت الأصلي ([[$$]]) لسه عايش؟». لو لأ، اللوب يخرج، فمبيفضلش شغال لوحده.
 
-جرّبتها بكاش مدته ٦ ثواني بس ([[Defaults:ali timestamp_timeout=0.1]] في ملف جوه [[sudoers.d]]) والتجديد كل ٣ ثواني:
+جرّبتها بكاش مدته ٦ ثواني بس ([[Defaults:sara timestamp_timeout=0.1]] في ملف جوه [[sudoers.d]]) والتجديد كل ٣ ثواني بدل ٦٠:
 
-~~~text الناتج
---- sudo -v then wait 8s
+~~~bash keep.sh
+#!/usr/bin/env bash
+# keep.sh: the sudo cache with and without a keepalive loop (cache = 6s here, see sudoers.d/sara-short)
+echo "--- sudo -v ثم استنى 8 ثواني"
+sudo -v && echo "v ok"
+sleep 8
+sudo -n true; echo "بعد 8 ثواني exit=$?"
+sudo -k
+echo "--- ومعاه لوب بيجدّد كل 3 ثواني"
+sudo -v && echo "v ok"
+while true; do sudo -n true; sleep 3; kill -0 "$$" 2>/dev/null || exit; done 2>/dev/null &
+sleep 8
+sudo -n true; echo "بعد 8 ثواني مع اللوب exit=$?"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، sudo 1.9.15p5، يوزر sara، والباسورد داخل من script كأنه ترمنال)
+$ sudo cat /etc/sudoers.d/sara-short
+Defaults:sara timestamp_timeout=0.1
+$ (sleep 1; echo lab-pass-1; sleep 10; echo lab-pass-1; sleep 12) | script -qec ./keep.sh /dev/null
+--- sudo -v ثم استنى 8 ثواني
+[sudo] password for sara: 
 v ok
 sudo: a password is required
-after 8s exit=1
---- with keepalive
+بعد 8 ثواني exit=1
+--- ومعاه لوب بيجدّد كل 3 ثواني
+[sudo] password for sara: 
 v ok
-after 8s with keepalive exit=0
+بعد 8 ثواني مع اللوب exit=0
 ~~~
 
 من غير اللوب الكاش خلص بعد ٨ ثواني. ومعاه فضل شغال.
@@ -268,9 +865,15 @@ after 8s with keepalive exit=0
 
 [[sudo echo x > /root/f]] بتفشل لأن [[>]] بيعمله شيلك انت (درس «sudo» ودرس «heredoc و tee»):
 
-~~~text الناتج
-./t_sudo2.sh: line 21: /root/f: Permission denied
+~~~text اتشغّل فعلًا (ubuntu:24.04، sudo 1.9.15p5، يوزر sara)
+$ sudo echo x > /root/f; echo "exit=$?"
+environment: line 1: /root/f: Permission denied
 exit=1
+$ sudo sh -c 'echo x > /root/f'; echo "exit=$?"; sudo cat /root/f
+exit=0
+x
+$ echo y | sudo tee /root/f > /dev/null; sudo cat /root/f
+y
 ~~~
 
 الحل المعروف [[echo x | sudo tee /root/f >/dev/null]]. وفيه حل تاني: [[sudo sh -c 'echo x > /root/f']]، هنا الـ [[>]] جوه شيل شغال كـ root، فنجح ([[exit=0]] و [[sudo cat /root/f]] طبع [[x]]). الـ [[tee]] أسهل لما فيه متغيرات، لأن [[sh -c '...']] بعلامات مفردة مش هيفك متغيراتك.
@@ -288,7 +891,17 @@ exit=1
 | جرّب من غير ما تسأل (cron و CI) | [[sudo -n]] |
 | انسى الباسورد | [[sudo -k]] |
 
-> [[exec]] مش اختياري، و [[$EUID]] مش موجود في [[sh]].`
+> [[exec]] مش اختياري، و [[$EUID]] مش موجود في [[sh]].`,
+          ref: [
+            { t: R`sudo(8): -v و -k و -n و -S و --preserve-env`, url: "https://www.sudo.ws/docs/man/sudo.man/" },
+            { t: R`sudoers(5): env_reset و secure_path و timestamp_timeout`, url: "https://www.sudo.ws/docs/man/sudoers.man/" },
+            { t: R`Bash manual: Bourne Shell Builtins (exec)`, url: "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html" },
+          ],
+          pre: [
+            "bash/sudo",
+            "bash/su - و sudo -i",
+            "bash/export و env",
+          ],
         },
         {
           cmd: "الأسرار في السكربت",
@@ -329,9 +942,104 @@ DB_PASS=$(pass show prod/db | head -n 1)`,
           ],
           try: R`على جهاز تجربة فيه يوزرين: من الأول شغّل [[bash -c "sleep 30" --password=S3cret &]] (ده bash بيستنى ٣٠ ثانية، والـ argument الزيادة مالوش لازمة غير إنه يبان)، ومن التاني [[ps -eo user,args | grep -- --password]]. وبعدين اعمل [[.env]] بـ [[umask 077]] وشوف [[ls -l]] وقارن بملف اتعمل من غيره.`,
           practice: [
-            { lvl: 'سريع', t: R`[[read -rsp "DB password: " DB_PASS; echo]] واكتب أي حاجة، وبعدين [[echo "$__{#DB_PASS}"]] و [[history | tail -3]].`, done: R`اللي كتبته مظهرش على الشاشة، و [[$__{#DB_PASS}]] طبع عدد الحروف صح، و [[history]] فيه سطر [[read]] بس من غير الباسورد.` },
-            { lvl: 'تطبيق', t: R`كيوزر [[ali]] شغّل [[DB_PASS=S3cret sleep 30 &]]. اقرا [[/proc/PID/environ]] منه هو، وبعدين من يوزر تاني [[bob]]، ومن [[bob]] كمان [[ps -eo user,args | grep sleep]].`, done: R`[[ali]] شاف [[DB_PASS=S3cret]] بـ [[tr '\0' '\n' < /proc/PID/environ]]. [[bob]] خد [[Permission denied]]، و [[ps]] عنده بيبيّن [[sleep 30]] بس من غير الباسورد. يعني متغير البيئة مخفي عن اليوزرز التانيين، والـ argument لأ.` },
-            { lvl: 'تحدي', t: R`سكربت فيه [[set -x]] وسطر [[printf 'user = "admin:%s"\n' "$DB_PASS"]] (اللي بيتبعت لـ [[curl -K]]). شغّله و [[grep -c]] على الباسورد في الـ stderr. وبعدين لف السطر ده بـ [[{ set +x; } 2>/dev/null]] قبله و [[set -x]] بعده.`, done: R`قبل التصليح [[bash ./leak.sh 2>&1 | grep -c S3cret]] طبع 1 أو أكتر: [[set -x]] بيطبع السطر بعد ما المتغير اتفك. بعد التصليح طبع 0، وباقي السكربت لسه بيتطبع في الـ trace.` },
+            { lvl: 'سريع', t: R`[[read -rsp "DB password: " DB_PASS; echo]] واكتب أي حاجة، وبعدين [[echo "$__{#DB_PASS}"]] و [[history | tail -3]].`, done: R`اللي كتبته مظهرش على الشاشة، و [[$__{#DB_PASS}]] طبع عدد الحروف صح، و [[history]] فيه سطر [[read]] بس من غير الباسورد.`, sol: R`في ترمنال حقيقي، [[read -s]] بيقفل الـ echo. المعمل مفيهوش ترمنال، فـ [[script]] بيعمل واحد (pty) والحروف بتتبعت بعد ثانية (بعد ما [[read]] يبدأ يستنى، زي ما بتكتب انت):
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، script من util-linux، يوزر sara)
+$ (sleep 1; printf "hunter2\n") | script -qec "bash --norc -c 'read -rsp \"DB password: \" DB_PASS; echo; echo \"\$__{#DB_PASS} حروف\"'" /dev/null
+DB password: 
+7 حروف
+$ { sleep 1; echo 'read -rsp "DB password: " DB_PASS; echo'; sleep 1; echo hunter2; sleep 1; echo 'echo "$__{#DB_PASS}"'; sleep 0.5; echo 'history | tail -3'; sleep 0.5; echo exit; } | script -qec 'bash --norc -i' /dev/null
+bash-5.2$ read -rsp "DB password: " DB_PASS; echo
+DB password: 
+bash-5.2$ echo "$__{#DB_PASS}"
+7
+bash-5.2$ history | tail -3
+    1  read -rsp "DB password: " DB_PASS; echo
+    2  echo "$__{#DB_PASS}"
+    3  history | tail -3
+bash-5.2$ exit
+exit
+~~~
+
+**ليه كده:**
+- [[-s]] = silent: الترمنال مبيعرضش اللي بتكتبه. [[hunter2]] مظهرش في الحالتين، وطلع سطر فاضي بعد [[DB password:]].
+- [[-p "DB password: "]] بيطبع السؤال على stderr، و [[echo]] بعدها بينزّل سطر لأن Enter نفسه مبيظهرش مع [[-s]].
+- [[$__{#DB_PASS}]] = 7، عدد حروف [[hunter2]]: القيمة وصلت كاملة.
+- [[history]] فيه الأوامر بس ([[read]] و [[echo]] و [[history]])، لأن اللي كتبته لـ [[read]] مدخلات للأمر مش سطر أوامر.
+
+**الغلطة الشائعة:** تكتب [[DB_PASS=hunter2 ./setup.sh]] أو [[./setup.sh --password hunter2]] عشان «أسرع». الأمر كله بالباسورد بيتحفظ في [[~/.bash_history]]، والتاني كمان بيظهر في [[ps]] لأي يوزر على الجهاز (التمرين الجاي).` },
+            { lvl: 'تطبيق', t: R`كيوزر [[ali]] شغّل [[DB_PASS=S3cret sleep 30 &]]. اقرا [[/proc/PID/environ]] منه هو، وبعدين من يوزر تاني [[bob]]، ومن [[bob]] كمان [[ps -eo user,args | grep sleep]].`, done: R`[[ali]] شاف [[DB_PASS=S3cret]] بـ [[tr '\0' '\n' < /proc/PID/environ]]. [[bob]] خد [[Permission denied]]، و [[ps]] عنده بيبيّن [[sleep 30]] بس من غير الباسورد. يعني متغير البيئة مخفي عن اليوزرز التانيين، والـ argument لأ.`, sol: R`اتعمل كـ root بيشغّل [[su ali]] و [[su bob]] (يوزرين عاديين). الـ [[\\0]] متضاعفة عشان الأمر جوه علامتين [["]] بتوع [[su -c]]؛ في ترمنالك كـ [[ali]] هتكتب [[tr '\0' '\n' < /proc/PID/environ]] على طول:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، root بيشغّل su ali و su bob)
+$ su ali -c 'DB_PASS=S3cret sleep 30 & echo $! > /tmp/s.pid'
+$ su ali -c "tr '\\0' '\\n' < /proc/194575/environ | grep DB_PASS"
+DB_PASS=S3cret
+$ su bob -c "tr '\\0' '\\n' < /proc/194575/environ | grep DB_PASS"; echo "exit=$?"
+bash: line 1: /proc/194575/environ: Permission denied
+exit=1
+$ su bob -c 'ps -eo user,args | grep [s]leep'
+ali      sleep 30
+--- the same secret as an argument instead
+$ su ali -c 'bash -c "sleep 30; :" job --pass=S3cret & echo $! > /tmp/s2.pid'
+$ su bob -c 'ps -eo user,args | grep [S]3cret'
+ali      bash -c sleep 30; : job --pass=S3cret
+~~~
+
+**ليه كده:**
+- [[/proc/PID/environ]] فيه متغيرات البيئة بتاعة العملية مفصولة بـ byte صفر، و [[tr]] بيحوّله لسطور. صاحب العملية ([[ali]]) يقدر يقراه.
+- [[bob]] خد [[Permission denied]]: الـ kernel بيقفل [[environ]] على صاحب العملية (و root).
+- [[ps]] عند [[bob]] بيبيّن [[sleep 30]] بس: الـ args عامة، والبيئة لأ.
+- نفس السر كـ argument ([[--pass=S3cret]]): [[bob]] شافه في [[ps]] على طول.
+
+**الغلطة الشائعة:** تفتكر إن متغير البيئة سري تمامًا. هو مستخبي عن اليوزرز التانيين، بس أي عملية بتشغّلها بتورثه (وممكن تطبعه في لوج أو رسالة خطأ)، و root بيشوفه. للحاجات الحساسة جدًا: ملف 600 أو stdin زي [[curl -K]] في الدرس.` },
+            { lvl: 'تحدي', t: R`سكربت فيه [[set -x]] وسطر [[printf 'user = "admin:%s"\n' "$DB_PASS"]] (اللي بيتبعت لـ [[curl -K]]). شغّله و [[grep -c]] على الباسورد في الـ stderr. وبعدين لف السطر ده بـ [[{ set +x; } 2>/dev/null]] قبله و [[set -x]] بعده.`, done: R`قبل التصليح [[bash ./leak.sh 2>&1 | grep -c S3cret]] طبع 1 أو أكتر: [[set -x]] بيطبع السطر بعد ما المتغير اتفك. بعد التصليح طبع 0، وباقي السكربت لسه بيتطبع في الـ trace.`, sol: R`الباسورد بيتقرا من ملف ([[read -r DB_PASS < secret.txt]])، عشان السطر ده نفسه ميطلّعش القيمة في الـ trace:
+
+~~~bash leak-fixed.sh
+#!/usr/bin/env bash
+set -x
+read -r DB_PASS < secret.txt
+echo "بيتصل..."
+{ set +x; } 2>/dev/null
+printf 'user = "admin:%s"\n' "$DB_PASS" > /dev/null
+set -x
+echo "خلص"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر sara)
+$ bash ./leak.sh 2>&1 | grep -c S3cret
+1
+$ bash ./leak.sh 2>&1
++ read -r DB_PASS
++ echo بيتصل...
+بيتصل...
++ printf 'user = "admin:%s"\n' S3cret
++ echo خلص
+خلص
+$ bash ./leak-fixed.sh 2>&1 | grep -c S3cret
+0
+$ bash ./leak-fixed.sh 2>&1
++ read -r DB_PASS
++ echo بيتصل...
+بيتصل...
++ echo خلص
+خلص
+~~~
+
+**ليه كده:**
+- [[set -x]] بيطبع كل أمر **بعد** فك المتغيرات، فسطر [[printf]] طلع فيه [[S3cret]] صريح.
+- [[{ set +x; } 2>/dev/null]]: [[set +x]] نفسه بيتطبع في الـ trace ([[+ set +x]]) قبل ما يقفل، والأقواس مع [[2>/dev/null]] بيخفوا السطر ده. فمفيش أي أثر.
+- [[set -x]] بعد السطر الحساس رجّع الـ trace، و [[echo خلص]] اتطبع عادي.
+- [[read -r DB_PASS]] ظاهر في الـ trace من غير قيمة، لأن [[read]] بياخد القيمة من الملف مش من سطر الأمر.
+
+**الغلطة الشائعة:** تفتكر إن [[DB_PASS=$(cat secret.txt)]] آمن عشان الباسورد مش مكتوب في السكربت. الـ trace بيطبع سطر الإسناد بعد الفك، فالقيمة بتبان:
+
+~~~text اتشغّل فعلًا (نفس الفولدر)
+$ bash -c 'set -x; DB_PASS=$(cat secret.txt)' 2>&1
+++ cat secret.txt
++ DB_PASS=S3cret
+~~~
+
+ والـ trace ده بيروح لوج الـ CI اللي فريق كامل بيشوفه.` },
           ],
           sol: R`اتشغّل على أوبونتو 24.04 جوه Docker: يوزر [[ali]] شغّل [[curl -u]] و [[wget --password]] على سيرفر صغير بيقبل ومبيردش، ويوزر تاني [[bob]] عمل [[ps -eo user,args]]:
 
@@ -381,7 +1089,8 @@ touch other.txt; ls -l other.txt`,
 ps -eo user,args | grep -E "curl|wget"
 ~~~
 
-~~~text الناتج (من bob)
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، GNU Wget، و ps من bob)
+$ su bob -c 'ps -eo user,args | grep -E "[c]url|[w]get"'
 root     runuser -u ali -- curl -s -u admin:S3cret-curl http://127.0.0.1:9000/
 root     runuser -u ali -- wget -q --password=S3cret-wget --user=admin http://127.0.0.1:9000/ -O /dev/null
 ali      curl -s -u                   http://127.0.0.1:9000/
@@ -398,9 +1107,14 @@ ali      wget -q --password=S3cret-wget --user=admin http://127.0.0.1:9000/ -O /
 
 ### ليه؟
 
-~~~text ls -l /proc/PID/cmdline /proc/PID/environ
--r--r--r-- 1 ali ali 0 Oct 29 16:20 /proc/8118/cmdline
--r-------- 1 ali ali 0 Oct 29 16:20 /proc/8118/environ
+~~~text اتشغّل فعلًا (sleep شغال كـ ali و DB_PASS في البيئة بتاعته)
+$ ls -l /proc/198680/cmdline /proc/198680/environ
+-r--r--r-- 1 ali ali 0 Dec 24 02:20 /proc/198680/cmdline
+-r-------- 1 ali ali 0 Dec 24 02:20 /proc/198680/environ
+$ su bob -c 'tr "\\0" "\\n" < /proc/198680/environ | grep DB_PASS'
+bash: line 1: /proc/198680/environ: Permission denied
+$ su ali -c 'tr "\\0" "\\n" < /proc/198680/environ | grep DB_PASS'
+DB_PASS=S3cret-env
 ~~~
 
 | الملف | فيه | مين يقراه |
@@ -439,9 +1153,13 @@ read -rsp "DB password: " DB_PASS; echo
 curl -s -o /dev/null -w '%{http_code}\n' -K <(printf 'user = "admin:%s"\n' "$DB_PASS") http://127.0.0.1:8765/
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، سيرفر Python على 8765)
+$ su ali -c 'bash /tmp/k.sh'
 200
 401
+--- ps وقت التشغيل: كام بروسس فيها السر
+$ echo "مرات ما ps لقى S3cret-db في 40 لقطة: 0"
+مرات ما ps لقى S3cret-db في 40 لقطة: 0
 ~~~
 
 الأول بالباسورد الصح، والتاني بكلمة غلط. و [[ps]] وقت التشغيل لقى السر **صفر** مرات، لأن [[printf]] builtin جوه bash ومبيبقاش بروسس ليه arguments.
@@ -456,13 +1174,14 @@ ls -l .env
 umask
 ~~~
 
-~~~text الناتج
--rw------- 1 ali ali 10 Oct 29 16:20 .env
-0022
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ su ali -c 'cd ~/lab/t1; DB_PASS=S3cret-db; ( umask 077; printf "DB_PASS=%s\n" "$DB_PASS" > .env ); ls -l .env; umask'
+-rw------- 1 ali ali 18 Dec 24 02:20 .env
+0002
 ~~~
 
 - [[umask 077]]: أي ملف جديد يتشال منه كل صلاحيات الجروب والباقيين، فيطلع [[600]].
-- [[( )]]: ده كله في subshell، فلما خلص الـ umask رجع [[0022]] (الافتراضي) للسكربت.
+- [[( )]]: ده كله في subshell، فلما خلص الـ umask رجع زي ما كان قبلها ([[0002]] هنا: أوبونتو بيدّي اليوزر اللي ليه جروب باسمه 0002، وغيره بياخد 0022).
 - والبديل: [[install -m 600 /dev/null token.txt]] بيعمل ملف فاضي [[-rw-------]] من الأول، وبعدين اكتب فيه بـ [[>>]].
 
 وتحميل [[.env]] في السكربت: درس «set -a و .env».
@@ -471,7 +1190,8 @@ umask
 
 ## ٤. اللوج: [[set -x]]
 
-~~~text الناتج: set -x ثم curl -u "admin:$P"
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ su ali -c 'P="S3cret!"; set -x; curl -s -o /dev/null -u "admin:$P" http://127.0.0.1:1/'
 + curl -s -o /dev/null -u 'admin:S3cret!' http://127.0.0.1:1/
 ~~~
 
@@ -496,12 +1216,18 @@ echo one >/dev/null
 history
 ~~~
 
-~~~text الناتج
-    1  echo one >/dev/null
-    2  history
+~~~text اتشغّل فعلًا (bash تفاعلي جوه script من غير .bashrc، والـ grep بيسيب سطور history بس)
+$ { sleep 0.5; echo 'HISTCONTROL=ignorespace'; sleep 0.3; echo 'echo one >/dev/null'; sleep 0.3; echo ' export API_TOKEN=abc123'; sleep 0.3; echo 'history'; sleep 0.5; echo exit; } | su ali -c 'script -qec "bash --norc -i" /dev/null' | grep -v '^.*\$ ' | grep -E '^ +[0-9]'
+    1  HISTCONTROL=ignorespace
+    2  echo one >/dev/null
+    3  history
+    4  exit
+    5  HISTCONTROL=ignorespace
+    6  echo one >/dev/null
+    7  history
 ~~~
 
-السطر اللي أوله **مسافة** متسجلش. أوبونتو بيحط [[ignoreboth]] افتراضيًا (مسافة + التكرار)، فالحيلة دي شغالة من غير إعداد (درس «history»).
+السطر اللي أوله **مسافة** متسجلش، والباقي اتسجّل بالترتيب. أوبونتو بيحط [[ignoreboth]] افتراضيًا في [[~/.bashrc]] (مسافة + التكرار)، فالحيلة دي شغالة من غير إعداد (درس «history»).
 
 ---
 
@@ -517,15 +1243,26 @@ pass show prod/db | head -n 1
 ls -l ~/.password-store/prod/
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، pass 1.7.4، GnuPG 2.4.4، يوزر ali بمفتاح تجربة)
+$ su ali -c 'bash /tmp/p.sh'
+$ pass init lab@example.com
+mkdir: created directory '/home/ali/.password-store/'
 Password store initialized for lab@example.com
+$ printf '%s\n' 'S3cret-db' 'user: app' | pass insert -m prod/db
+mkdir: created directory '/home/ali/.password-store/prod'
 Enter contents of prod/db and press Ctrl+D when finished:
 
+$ pass ls
 Password Store
-$__bt-- prod
-    $__bt-- db
+└── prod
+    └── db
+$ pass show prod/db | head -n 1
 S3cret-db
--rw------- 1 ali ali 177 Oct 29 16:20 db.gpg
+$ ls -l ~/.password-store/prod/
+total 4
+-rw------- 1 ali ali 177 Dec 24 02:20 db.gpg
+$ file ~/.password-store/prod/db.gpg
+/home/ali/.password-store/prod/db.gpg: data
 ~~~
 
 | الأمر | بيعمل |
@@ -550,7 +1287,18 @@ S3cret-db
 | اللوج | [[set -x]] بيطبع القيم | [[{ set +x; } 2>/dev/null]] حوالين السطور دي |
 | الملف | [[644]] افتراضيًا | [[umask 077]] قبل الكتابة |
 
-> البرنامج اللي بيخبّي الباسورد من [[ps]] (زي curl) مش بيخبّيه من البروسس اللي شغّله.`
+> البرنامج اللي بيخبّي الباسورد من [[ps]] (زي curl) مش بيخبّيه من البروسس اللي شغّله.`,
+          ref: [
+            { t: R`Bash manual: Bash Builtins (read -s -p)`, url: "https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html" },
+            { t: R`proc_pid_environ(5)`, url: "https://man7.org/linux/man-pages/man5/proc_pid_environ.5.html" },
+            { t: R`curl(1): -K, --config`, url: "https://curl.se/docs/manpage.html" },
+            { t: R`pass(1): password store`, url: "https://www.passwordstore.org/" },
+          ],
+          pre: [
+            "bash/read",
+            "bash/ps",
+            "bash/set -x و PS4",
+          ],
         },
         {
           cmd: "xargs -P و wait -n",
@@ -591,9 +1339,102 @@ parallel -j 3 --tag ./check.sh {} :::: hosts.txt`,
           ],
           try: R`اعمل [[check.sh]] بيعمل [[sleep 1]] ويطبع [[$1: up]]، ولستة فيها ٦ أسامي في [[hosts.txt]]. قارن الوقت: [[time (while read -r h; do ./check.sh "$h"; done < hosts.txt)]] و [[time (xargs -P 3 -I{} ./check.sh {} < hosts.txt)]]. وبعدين خلي [[check.sh]] يفشل بـ [[exit 3]] لاسم معيّن وشوف [[echo $?]] بعد [[xargs]].`,
           practice: [
-            { lvl: 'سريع', t: R`[[time (seq 1 6 | xargs -P 3 -I{} sh -c 'sleep 1; echo {}')]].`, done: R`الأرقام من 1 لـ 6 اتطبعت (ممكن بترتيب مختلف)، و [[real]] حوالي ثانيتين مش ٦: دفعتين، كل دفعة ٣ في نفس الوقت.` },
-            { lvl: 'تطبيق', t: R`اعمل ٣ ملفات لوج كبيرة منهم واحد اسمه فيه مسافة ([[my app.log]])، واضغطهم كلهم بالتوازي بـ [[find . -name '*.log' -print0 | xargs -0 -P 4 -n 1 gzip]].`, done: R`[[ls]] فيه [[a.log.gz]] و [[b.log.gz]] و [[my app.log.gz]]، و [[ls *.log 2>/dev/null | wc -l]] بيطبع 0. ولو شلت [[-print0]] و [[-0]]، الملف اللي فيه مسافة بيطلّع [[No such file or directory]].` },
-            { lvl: 'تحدي', t: R`عايز تعرف **مين** فشل. شغّل ٣ مهام في الخلفية (واحدة منهم [[exit 3]])، واحفظ اسم كل واحدة في مصفوفة associative بالـ PID ([[host[$!]=$h]])، ولف بـ [[wait -n -p pid]] (bash 5.1 أو أحدث) لحد ما يخلصوا.`, done: R`طبع سطر واحد بس [[bad: exit 3]] والباقيين مطبعوش حاجة، والسكربت خرج و [[echo $?]] طبع 1. وده اللي [[xargs]] مبيقولهوش: هو بيرجّع 123 من غير اسم.` },
+            { lvl: 'سريع', t: R`[[time (seq 1 6 | xargs -P 3 -I{} sh -c 'sleep 1; echo {}')]].`, done: R`الأرقام من 1 لـ 6 اتطبعت (ممكن بترتيب مختلف)، و [[real]] حوالي ثانيتين مش ٦: دفعتين، كل دفعة ٣ في نفس الوقت.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، GNU findutils xargs، يوزر sara)
+$ time (seq 1 6 | xargs -P 3 -I{} sh -c 'sleep 1; echo {}')
+1
+2
+3
+4
+5
+6
+
+real	0m2.007s
+user	0m0.011s
+sys	0m0.002s
+~~~
+
+**ليه كده:**
+- [[-P 3]]: لحد ٣ عمليات في نفس الوقت. ٦ مهام كل واحدة ثانية = دفعتين، فـ [[real 0m2.007s]] بدل ٦.
+- [[-I{}]]: كل سطر بيتحط مكان [[{}]]، ومعناها ضمنيًا مهمة لكل سطر.
+- الترتيب هنا طلع 1 لـ 6، بس مش مضمون: اللي يخلص الأول يطبع الأول.
+
+**الغلطة الشائعة:** تعمل [[-P 0]] (يعني «من غير حد») على ١٠٠٠ سيرفر أو ملف. ١٠٠٠ عملية في نفس اللحظة بتقفل الجهاز أو السيرفر اللي بتكلمه. حط رقم قريب من عدد الأنوية للشغل التقيل، أو عدد معقول للشبكة.` },
+            { lvl: 'تطبيق', t: R`اعمل ٣ ملفات لوج كبيرة منهم واحد اسمه فيه مسافة ([[my app.log]])، واضغطهم كلهم بالتوازي بـ [[find . -name '*.log' -print0 | xargs -0 -P 4 -n 1 gzip]].`, done: R`[[ls]] فيه [[a.log.gz]] و [[b.log.gz]] و [[my app.log.gz]]، و [[ls *.log 2>/dev/null | wc -l]] بيطبع 0. ولو شلت [[-print0]] و [[-0]]، الملف اللي فيه مسافة بيطلّع [[No such file or directory]].`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر sara)
+$ ls
+a.log
+b.log
+my app.log
+$ find . -name '*.log' -print0 | xargs -0 -P 4 -n 1 gzip; echo "exit=$?"
+exit=0
+$ ls; ls *.log 2>/dev/null | wc -l
+a.log.gz
+b.log.gz
+my app.log.gz
+0
+$ find . -name '*.log' | xargs -P 4 -n 1 gzip; echo "exit=$?"
+gzip: ./my: No such file or directory
+gzip: app.log: No such file or directory
+exit=123
+$ ls
+a.log.gz
+b.log.gz
+my app.log
+~~~
+
+**ليه كده:**
+- [[-print0]] بيفصل الأسامي بـ byte صفر، و [[xargs -0]] بيقسم على نفس الحرف، فـ [[./my app.log]] فضل اسم واحد واتضغط.
+- [[-n 1]]: ملف واحد لكل [[gzip]]، عشان [[-P 4]] يلاقي حاجات منفصلة يوزّعها.
+- من غيرهم، [[xargs]] بيقسم على المسافات: [[gzip]] خد [[./my]] و [[app.log]] كملفين منفصلين، والاتنين مش موجودين. والكود 123 = واحد على الأقل من الأوامر فشل. [[my app.log]] فضل من غير ضغط.
+
+**الغلطة الشائعة:** تجرّب على فولدر أساميه كلها من غير مسافات، فتفتكر إن [[find | xargs]] تمام. أول ملف فيه مسافة (وده بيحصل في ملفات رفعها يوزر) هيتعدّى بصمت لو مش بتبص على الكود.` },
+            { lvl: 'تحدي', t: R`عايز تعرف **مين** فشل. شغّل ٣ مهام في الخلفية (واحدة منهم [[exit 3]])، واحفظ اسم كل واحدة في مصفوفة associative بالـ PID ([[host[$!]=$h]])، ولف بـ [[wait -n -p pid]] (bash 5.1 أو أحدث) لحد ما يخلصوا.`, done: R`طبع سطر واحد بس [[bad: exit 3]] والباقيين مطبعوش حاجة، والسكربت خرج و [[echo $?]] طبع 1. وده اللي [[xargs]] مبيقولهوش: هو بيرجّع 123 من غير اسم.`, sol: R`~~~bash waitn.sh
+#!/usr/bin/env bash
+# waitn.sh: run 3 jobs in the background, report which one failed by name
+declare -A host
+fails=0
+for h in web1 bad web3; do
+    if [ "$h" = bad ]; then
+        ( sleep 1; exit 3 ) &
+    else
+        ( sleep 2; exit 0 ) &
+    fi
+    host[$!]=$h
+done
+while [ "$__{#host[@]}" -gt 0 ]; do
+    code=0
+    wait -n -p pid || code=$?
+    if [ "$code" -ne 0 ]; then
+        echo "$__{host[$pid]}: exit $code"
+        fails=$((fails + 1))
+    fi
+    unset "host[$pid]"
+done
+[ "$fails" -eq 0 ]
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر sara)
+$ ./waitn.sh; echo "exit=$?"
+bad: exit 3
+exit=1
+$ printf 'a\nb\n' | xargs -I{} sh -c 'exit 3'; echo "xargs exit=$?"
+xargs exit=123
+~~~
+
+**ليه كده:**
+- [[declare -A host]] مصفوفة بمفاتيح نصية. المفتاح رقم العملية ([[$!]]) والقيمة الاسم.
+- [[wait -n -p pid]]: استنى **أي** عملية تخلص (مش كلهم)، وحط رقمها في [[pid]] (bash 5.1+)، وكوده هو كود [[wait]].
+- [[|| code=$?]] عشان الكود اللي مش صفر ميوقّفش اللوب، وبعدها بنطبع الاسم بس للي فشل. و [[unset "host[$pid]"]] بيشيله، فاللوب بيخلص لما المصفوفة تفضى.
+- [[xargs]] على نفس الموقف رجّع 123 بس، من غير ما يقول مين.
+
+**الغلطة الشائعة:** تعمل [[wait]] من غير أي arguments في الآخر وتبص على [[$?]]. [[wait]] لوحدها بترجّع 0 لما الكل يخلص، مهما فشل منهم:
+
+~~~text اتشغّل فعلًا (نفس المعمل)
+$ (exit 3) & wait; echo "wait من غير PID: $?"
+wait من غير PID: 0
+$ (exit 3) & wait $!; echo "wait PID: $?"
+wait PID: 3
+~~~
+ لازم [[wait PID]] أو [[wait -n]] لكل واحدة عشان تشوف كودها.` },
           ],
           sol: R`اتشغّل على أوبونتو 24.04 جوه Docker. ورا بعض: ٦ ثواني (ثانية لكل واحد). و [[xargs -P 3]]: [[real 0m2.009s]]، دفعتين كل واحدة ٣ في نفس الوقت. ولما اسم [[bad]] فشل بـ [[exit 3]]:
 
@@ -655,15 +1496,18 @@ cache1
 | [[-P 3]] | لحد ٣ في نفس الوقت (P = processes) |
 | [[./check.sh {}]] | الأمر نفسه |
 
-~~~text الناتج
-web1: up
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU findutils 4.9.0)
+$ time xargs -P 3 -I{} ./check.sh {} < hosts.txt; echo "exit=$?"
 web2: up
+web1: up
 web3: up
-db1: up
 db2: up
+db1: up
 cache1: up
 
-real	0m2.009s
+real	0m2.014s
+user	0m0.013s
+sys	0m0.015s
 exit=0
 ~~~
 
@@ -671,9 +1515,10 @@ exit=0
 
 ### لما واحد يفشل
 
-~~~text الناتج: لستة فيها bad
-bad: DOWN
+~~~text اتشغّل فعلًا (لستة فيها bad)
+$ printf "%s\n" web1 bad web3 | xargs -P 3 -I{} ./check.sh {}; echo "xargs exit=$?"
 web1: up
+bad: DOWN
 web3: up
 xargs exit=123
 ~~~
@@ -684,7 +1529,14 @@ xargs exit=123
 
 ## ٢. [[find ... -print0 | xargs -0 -P 4 -n 1 gzip]]
 
-~~~text الناتج: ls logs (قبل: app 1.log ... app 4.log)
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU findutils 4.9.0، ٤ ملفات اسمها فيه مسافة)
+$ ls logs
+app 1.log
+app 2.log
+app 3.log
+app 4.log
+$ find logs -name '*.log' -print0 | xargs -0 -P 4 -n 1 gzip
+$ ls logs
 app 1.log.gz
 app 2.log.gz
 app 3.log.gz
@@ -712,10 +1564,11 @@ wait
 
 ### [[jobs -rp]]
 
-~~~text الناتج: sleep 2 & sleep 2 & jobs -rp | wc -l; jobs -rp
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ bash -c 'sleep 2 & sleep 2 & jobs -rp | wc -l; jobs -rp'
 2
-8690
-8691
+199482
+199483
 ~~~
 
 [[-r]] (running) الشغالين بس، و [[-p]] (pid) الأرقام بس. و [[wc -l]] بيعدّ.
@@ -724,21 +1577,45 @@ wait
 
 بيستنى **أول** واحد يخلص، ويرجّع كوده:
 
-~~~text الناتج: (sleep 0.2; exit 3) & sleep 1 & wait -n; echo "wait -n=$?"
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ bash -c '(sleep 0.2; exit 3) & sleep 1 & wait -n; echo "wait -n=$?"'
 wait -n=3
 ~~~
 
-فاللوب الداخلي معناه: «طول ما فيه ٣ شغالين، استنى واحد يخلص». النتيجة: نفس [[real 0m2.014s]] بتاع [[xargs]].
+فاللوب الداخلي معناه: «طول ما فيه ٣ شغالين، استنى واحد يخلص». اللوب كله في ملف [[loop.sh]]:
+
+~~~text اتشغّل فعلًا (نفس الفولدر)
+$ time bash loop.sh
+web1: up
+web3: up
+web2: up
+db1: up
+db2: up
+cache1: up
+
+real	0m2.027s
+user	0m0.029s
+sys	0m0.025s
+~~~
+
+نفس الثانيتين بتاع [[xargs]].
 
 ### فخ [[< /dev/null]]
 
 جرّبت سكربت بيقرا stdin (زي [[ssh]] بالظبط) جوه [[while read]]:
 
-~~~text الناتج: من غير < /dev/null
-checked a
+~~~bash eat.sh
+#!/usr/bin/env bash
+# eat.sh: reads stdin like ssh does
+echo "checked $1"
+cat > /dev/null
 ~~~
 
-~~~text الناتج: مع < /dev/null
+~~~text اتشغّل فعلًا (ubuntu:24.04، items.txt فيه a لـ f)
+$ while read -r x; do ./eat.sh "$x"; done < items.txt
+checked a
+--- مع < /dev/null
+$ while read -r x; do ./eat.sh "$x" < /dev/null; done < items.txt
 checked a
 checked b
 checked c
@@ -753,7 +1630,15 @@ checked f
 
 هنا [[work.sh]] نسخة من [[check.sh]] بتطبع [[done اسم (pid رقم)]] لو نجح و [[fail اسم]] لو فشل، والرقم التاني ثواني الانتظار:
 
-~~~bash
+~~~bash work.sh
+#!/usr/bin/env bash
+# work.sh NAME SECONDS: waits, then fails for "bad" and succeeds for the rest
+sleep "$2"
+if [ "$1" = bad ]; then echo "fail $1"; exit 3; fi
+echo "done $1 (pid $$)"
+~~~
+
+~~~bash who.sh
 declare -A pids
 for x in a bad c; do ./work.sh "$x" 1 & pids[$x]=$!; done
 for x in "$__{!pids[@]}"; do
@@ -761,10 +1646,11 @@ for x in "$__{!pids[@]}"; do
 done
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ bash who.sh
 fail bad
-done a (pid 8369)
-done c (pid 8371)
+done c (pid 199512)
+done a (pid 199510)
 ok c
 ok a
 FAILED bad (code 3)
@@ -776,7 +1662,8 @@ FAILED bad (code 3)
 
 ## ٤. GNU [[parallel]]
 
-~~~text الناتج: parallel -j 3 --tag ./check.sh {} :::: hosts.txt
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU parallel 20231122)
+$ time parallel -j 3 --tag ./check.sh {} :::: hosts.txt; echo "exit=$?"
 web1	web1: up
 web2	web2: up
 web3	web3: up
@@ -784,8 +1671,15 @@ db1	db1: up
 db2	db2: up
 cache1	cache1: up
 
-real	0m2.119s
+real	0m2.206s
+user	0m0.146s
+sys	0m0.106s
 exit=0
+$ printf "%s\n" web1 bad web3 | parallel -j 3 --tag ./check.sh {}; echo "parallel exit=$?"
+web1	web1: up
+bad	bad: DOWN
+web3	web3: up
+parallel exit=1
 ~~~
 
 | الحتة | معناها |
@@ -808,7 +1702,17 @@ exit=0
 | [[&]] + [[wait -n]] | لما محتاج منطق جوه اللوب | [[wait PID]] لكل واحد |
 | [[parallel -j N --tag]] | ناتج مقروء، وكود بعدد الفاشلين | عدد اللي فشلوا |
 
-> جوه [[while read]]: [[< /dev/null]] لأي أمر ممكن يقرا stdin.`
+> جوه [[while read]]: [[< /dev/null]] لأي أمر ممكن يقرا stdin.`,
+          ref: [
+            { t: R`xargs(1): -P و -0 و -n و -I`, url: "https://man7.org/linux/man-pages/man1/xargs.1.html" },
+            { t: R`Bash manual: Job Control Builtins (wait -n -p)`, url: "https://www.gnu.org/software/bash/manual/html_node/Job-Control-Builtins.html" },
+            { t: R`GNU parallel`, url: "https://www.gnu.org/software/parallel/" },
+          ],
+          pre: [
+            "bash/xargs",
+            "bash/& و jobs و fg",
+            "bash/find -print0 | while read",
+          ],
         },
         {
           cmd: "timeout و retry",
@@ -865,9 +1769,98 @@ retry 5 1 timeout 5 curl -fsS -o /dev/null http://127.0.0.1:3000/health`,
           ],
           try: R`شغّل [[timeout 2 sleep 10; echo $?]] و [[timeout 5 sleep 1; echo $?]] وقارن. وبعدين انسخ دالة [[retry]] في الترمنال وجرّب [[retry 3 1 false]] وشوف الرسايل والوقت.`,
           practice: [
-            { lvl: 'سريع', t: R`[[timeout 2 sleep 10; echo $?]] وبعدها [[timeout -s KILL 1 sleep 5; echo $?]].`, done: R`الأولى طبعت 124 بعد ثانيتين (اتقطع بـ TERM)، والتانية 137 بعد ثانية (128 + 9 بتاع KILL)، فتقدر تفرّق بين «اتقطع» و «فشل لوحده».` },
-            { lvl: 'تطبيق', t: R`[[flaky.sh]] بيفشل أول مرتين وينجح في التالتة (بعدّاد في ملف). شغّله بـ [[retry 5 1 ./flaky.sh]] وقيس الوقت.`, done: R`ظهرت رسالتين «محاولة 1 فشلت» و «محاولة 2 فشلت»، وبعدين نجح و [[echo $?]] طبع 0 بعد حوالي ٣ ثواني (ثانية + ثانيتين انتظار).` },
-            { lvl: 'تحدي', t: R`عايز حد زمني على الـ retry كله، مش على كل محاولة. جرّب [[timeout 5 retry 3 1 false]]، وبعدين [[export -f retry]] و [[timeout 4 bash -c 'retry 10 1 false']].`, done: R`الأولى طبعت [[timeout: failed to run command 'retry': No such file or directory]] و [[echo $?]] طبع 127: [[timeout]] برنامج منفصل ومبيشوفش دوال الشيل. التانية اتقطعت بعد ٤ ثواني و [[echo $?]] طبع 124.` },
+            { lvl: 'سريع', t: R`[[timeout 2 sleep 10; echo $?]] وبعدها [[timeout -s KILL 1 sleep 5; echo $?]].`, done: R`الأولى طبعت 124 بعد ثانيتين (اتقطع بـ TERM)، والتانية 137 بعد ثانية (128 + 9 بتاع KILL)، فتقدر تفرّق بين «اتقطع» و «فشل لوحده».`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، timeout من GNU coreutils 9.4، يوزر sara)
+$ time timeout 2 sleep 10; echo "exit=$?"
+
+real	0m2.002s
+user	0m0.002s
+sys	0m0.000s
+exit=124
+$ time timeout -s KILL 1 sleep 5; echo "exit=$?"
+environment: line 1: 196948 Killed                  timeout -s KILL 1 sleep 5
+
+real	0m1.002s
+user	0m0.000s
+sys	0m0.002s
+exit=137
+~~~
+
+**ليه كده:**
+- [[timeout 2]] بعت [[TERM]] لـ [[sleep]] بعد ثانيتين ([[real 0m2.002s]])، و [[timeout]] نفسه رجّع **124**: كود خاص معناه «أنا اللي قطعته».
+- [[-s KILL]]: بدل [[TERM]] بيبعت [[KILL]]. والـ KILL بيقتل [[timeout]] نفسه، فالشيل شاف 137 (128 + 9) وطبع سطر [[Killed]].
+- فـ 124 = اتقطع بالوقت، و 137 = اتقتل بالقوة، وأي رقم تاني = الأمر خلص لوحده بالكود ده.
+
+**الغلطة الشائعة:** تستخدم [[-s KILL]] على طول «عشان مضمون». البرنامج مبياخدش فرصة ينضّف (ملفات مؤقتة، أقفال، اتصال قاعدة بيانات). الأحسن [[timeout -k 5 30]]: [[TERM]] بعد ٣٠، ولو لسه شغال [[KILL]] بعد ٥ كمان.` },
+            { lvl: 'تطبيق', t: R`[[flaky.sh]] بيفشل أول مرتين وينجح في التالتة (بعدّاد في ملف). شغّله بـ [[retry 5 1 ./flaky.sh]] وقيس الوقت.`, done: R`ظهرت رسالتين «محاولة 1 فشلت» و «محاولة 2 فشلت»، وبعدين نجح و [[echo $?]] طبع 0 بعد حوالي ٣ ثواني (ثانية + ثانيتين انتظار).`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، retry من مثال الدرس، يوزر sara)
+$ cat flaky.sh
+#!/usr/bin/env bash
+# flaky.sh: fails the first two times, succeeds the third (counter in a file)
+f=/tmp/flaky.count
+n=$(( $(cat "$f" 2>/dev/null || echo 0) + 1 ))
+echo "$n" > "$f"
+[ "$n" -ge 3 ]
+$ time retry 5 1 ./flaky.sh; echo "exit=$?"
+محاولة 1 فشلت، هستنى 1s
+محاولة 2 فشلت، هستنى 2s
+
+real	0m3.018s
+user	0m0.005s
+sys	0m0.009s
+exit=0
+~~~
+
+**ليه كده:**
+- [[flaky.sh]] بيزوّد عدّاد في [[/tmp/flaky.count]] كل مرة، وبينجح بس لما يوصل 3.
+- [[retry 5 1]]: لحد ٥ محاولات، أول انتظار ثانية وبيتضاعف. فشل مرتين (ثانية ثم ثانيتين)، ونجح في التالتة: [[real 0m3.018s]] و 0.
+- [[until "$@"]] بيشغّل الأمر زي ما هو بكل الـ arguments.
+
+**الغلطة الشائعة:** تعمل retry على حاجة مش بتتعاد بأمان، زي «اعمل order» أو «ابعت إيميل». لو أول محاولة نجحت فعلًا والرد بس اتأخر، الـ retry هيعملها مرتين. الـ retry للحاجات اللي تكرارها مبيضرّش (فحص، تحميل، قراية).` },
+            { lvl: 'تحدي', t: R`عايز حد زمني على الـ retry كله، مش على كل محاولة. جرّب [[timeout 5 retry 3 1 false]]، وبعدين [[export -f retry]] و [[timeout 4 bash -c 'retry 10 1 false']].`, done: R`الأولى طبعت [[timeout: failed to run command 'retry': No such file or directory]] و [[echo $?]] طبع 127: [[timeout]] برنامج منفصل ومبيشوفش دوال الشيل. التانية اتقطعت بعد ٤ ثواني و [[echo $?]] طبع 124.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر sara)
+$ timeout 5 retry 3 1 false; echo "exit=$?"
+timeout: failed to run command ‘retry’: No such file or directory
+exit=127
+$ export -f retry; time timeout 4 bash -c "retry 10 1 false"; echo "exit=$?"
+محاولة 1 فشلت، هستنى 1s
+محاولة 2 فشلت، هستنى 2s
+محاولة 3 فشلت، هستنى 4s
+
+real	0m4.002s
+user	0m0.003s
+sys	0m0.005s
+exit=124
+~~~
+
+**ليه كده:**
+- [[timeout]] برنامج منفصل (في [[/usr/bin]])، بيدوّر على [[retry]] كملف في الـ PATH، ومش عارف حاجة عن دوال الشيل. فـ [[failed to run command]] و 127 (الكود بتاع «الأمر مش موجود»).
+- [[export -f retry]] بيحط الدالة في البيئة، و [[bash -c]] جديد بيقراها من هناك. فبقى عندنا [[timeout 4]] حوالين الـ retry **كله**: ٣ محاولات وانتظار، واتقطع عند ٤ ثواني بالظبط و 124.
+
+**الغلطة الشائعة:** تحط [[timeout]] جوه الـ retry بس ([[retry 5 1 timeout 5 curl ...]]) وتفتكر إن ده حد للكل. ده حد لكل محاولة؛ مع الانتظار المتضاعف الكل ممكن يوصل لدقايق. في مثال الدرس ٥ محاولات على بورت مقفول خدت ١٥ ثانية:
+
+~~~text اتشغّل فعلًا (مثال الدرس)
+$ timeout 5 curl -fsS -o /dev/null http://127.0.0.1:3000/health; echo "exit=$?"
+curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
+exit=7
+$ timeout -k 5 30 ./backup.sh; echo "exit=$?"
+backup: شغال
+backup: خلص
+exit=0
+$ time retry 5 1 timeout 5 curl -fsS -o /dev/null http://127.0.0.1:3000/health; echo "exit=$?"
+curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
+محاولة 1 فشلت، هستنى 1s
+curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
+محاولة 2 فشلت، هستنى 2s
+curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
+محاولة 3 فشلت، هستنى 4s
+curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
+محاولة 4 فشلت، هستنى 8s
+curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
+فشل بعد 5 محاولات: timeout 5 curl -fsS -o /dev/null http://127.0.0.1:3000/health
+
+real	0m15.046s
+user	0m0.012s
+sys	0m0.034s
+exit=1
+~~~` },
           ],
           ci: [
             { os: [R`ubuntu`], sh: R`bash`, run: R`timeout 1 sleep 5
@@ -913,9 +1906,12 @@ timeout 5 sleep 1; echo "exit=$?"
 timeout 2 bash -c 'exit 7'; echo "exit=$?"
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، timeout من GNU coreutils 9.4)
+$ timeout 2 sleep 10; echo "exit=$?"
 exit=124
+$ timeout 5 sleep 1; echo "exit=$?"
 exit=0
+$ timeout 2 bash -c 'exit 7'; echo "exit=$?"
 exit=7
 ~~~
 
@@ -938,19 +1934,33 @@ time (timeout -k 2 1 bash -c 'trap "" TERM; sleep 5'; echo "exit=$?")
 
 [[trap "" TERM]] معناها «تجاهل إشارة TERM» (درس «trap»)، و [[sleep]] اللي جوه بيورث التجاهل ده.
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، timeout من GNU coreutils 9.4)
+$ time (timeout 1 bash -c 'trap "" TERM; sleep 5'; echo "exit=$?")
 exit=124
-real	0m5.003s
 
-Killed                  timeout -k 2 1 bash -c 'trap "" TERM; sleep 5'
+real	0m5.005s
+user	0m0.004s
+sys	0m0.002s
+$ time (timeout -k 2 1 bash -c 'trap "" TERM; sleep 5'; echo "exit=$?")
+environment: line 1: 199707 Killed                  timeout -k 2 1 bash -c 'trap "" TERM; sleep 5'
 exit=137
+
 real	0m3.002s
+user	0m0.002s
+sys	0m0.000s
 ~~~
 
 - الأولى: [[timeout 1]] بعت TERM بعد ثانية، والبرنامج تجاهله، فكمّل **٥ ثواني**. يعني [[timeout]] من غير [[-k]] مش ضمان.
 - التانية: بعد الثانية بعت TERM، وبعد ثانيتين كمان ([[-k 2]]) بعت KILL. المجموع ٣ ثواني، والكود 137.
 
-وتقدر تغيّر الإشارة الأولى: [[timeout -s INT 1 sleep 5]] بيبعت INT (زي Ctrl+C) ورجّع برضه 124. و [[--preserve-status]] بيرجّع كود الأمر الحقيقي بدل 124 (رجّع 143 = 128 + 15، رقم TERM).
+وتقدر تغيّر الإشارة الأولى: [[timeout -s INT 1 sleep 5]] بيبعت INT (زي Ctrl+C) ورجّع برضه 124. و [[--preserve-status]] بيرجّع كود الأمر الحقيقي بدل 124 (رجّع 143 = 128 + 15، رقم TERM):
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، timeout من GNU coreutils 9.4)
+$ timeout -s INT 1 sleep 5; echo "exit=$?"
+exit=124
+$ timeout --preserve-status 1 sleep 5; echo "exit=$?"
+exit=143
+~~~
 
 ---
 
@@ -961,16 +1971,23 @@ f() { sleep 1; }
 timeout 2 f
 ~~~
 
-~~~text الناتج
-timeout: failed to run command 'f': No such file or directory
+~~~text اتشغّل فعلًا (ubuntu:24.04، timeout من GNU coreutils 9.4)
+$ f() { sleep 1; }
+$ timeout 2 f; echo "exit=$?"
+timeout: failed to run command ‘f’: No such file or directory
+exit=127
+$ timeout 1 read x; echo "exit=$?"
+timeout: failed to run command ‘read’: No such file or directory
 exit=127
 ~~~
 
 [[timeout]] برنامج في [[/usr/bin]] مش جزء من bash، فبيدوّر على [[f]] كملف. ونفس الخطأ مع [[timeout 1 read x]]. والحل:
 
-~~~bash
-export -f f
-timeout 3 bash -c f
+~~~text اتشغّل فعلًا (نفس الشيل، f متعرّفة فوق)
+$ export -f f
+$ timeout 3 bash -c "f; echo f ran"; echo "exit=$?"
+f ran
+exit=0
 ~~~
 
 [[export -f]] بيبعت الدالة للبروسسات اللي جاية، و [[bash -c f]] بيشغّل bash جديد بيناديها. اتجرّب: طبع [[f ran]] و [[exit=0]].
@@ -981,7 +1998,9 @@ timeout 3 bash -c f
 
 اتجرّبت على دالة [[flaky]] بتفشل أول مرتين وتنجح التالتة:
 
-~~~text retry 5 1 flaky
+~~~text اتشغّل فعلًا (ubuntu:24.04، retry من المثال)
+$ c=0; flaky() { c=$((c + 1)); [ "$c" -ge 3 ]; }
+$ retry 5 1 flaky; echo "exit=$?"
 محاولة 1 فشلت، هستنى 1s
 محاولة 2 فشلت، هستنى 2s
 exit=0
@@ -989,7 +2008,8 @@ exit=0
 
 وعلى أمر بيفشل دايمًا:
 
-~~~text retry 2 1 false
+~~~text اتشغّل فعلًا (أمر بيفشل دايمًا)
+$ retry 2 1 false; echo "exit=$?"
 محاولة 1 فشلت، هستنى 1s
 فشل بعد 2 محاولات: false
 exit=1
@@ -1010,7 +2030,8 @@ exit=1
 
 ### الخدمة واقفة خالص
 
-~~~text الناتج: timeout 5 curl -fsS -o /dev/null http://127.0.0.1:3000/health
+~~~text اتشغّل فعلًا (مفيش حاجة على 3000)
+$ timeout 5 curl -fsS -o /dev/null http://127.0.0.1:3000/health; echo "exit=$?"
 curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
 exit=7
 ~~~
@@ -1019,22 +2040,30 @@ exit=7
 
 ### سيرفر بيقبل ومبيردش (الأخطر)
 
-عملت سيرفر Python صغير بيقبل الاتصال ويسكت ٢٠ ثانية:
+عملت سيرفر Python صغير بيقبل الاتصال ومبيردش خالص:
 
-~~~text الناتج: timeout 3 curl ... وبعدين curl --max-time 3 ...
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، سيرفر على 8620 بيقبل ومبيردش)
+$ time timeout 3 curl -fsS -o /dev/null http://127.0.0.1:8620/health; echo "exit=$?"
+
+real	0m3.002s
+user	0m0.002s
+sys	0m0.006s
 exit=124
-real	0m3.003s
-
+$ time curl --max-time 3 -fsS -o /dev/null http://127.0.0.1:8620/health; echo "exit=$?"
 curl: (28) Operation timed out after 3002 milliseconds with 0 bytes received
+
+real	0m3.007s
+user	0m0.005s
+sys	0m0.000s
 exit=28
-real	0m3.009s
 ~~~
 
-من غير أي حد، curl كان هيستنى الـ ٢٠ ثانية كلها (وسيرفر حقيقي ممكن يسيبك أكتر). [[timeout 3]] قطعه بـ 124، و [[--max-time 3]] بتاع curl نفسه قطعه بـ 28 ومعاه رسالة أوضح. لـ curl لوحده [[--max-time]] أدق؛ و [[timeout]] للأوامر اللي ملهاش حد زمني جواها.
+من غير أي حد، curl كان هيفضل مستني لحد ما السيرفر يقفل (والسيرفر ده مبيقفلش). [[timeout 3]] قطعه بـ 124، و [[--max-time 3]] بتاع curl نفسه قطعه بـ 28 ومعاه رسالة أوضح. لـ curl لوحده [[--max-time]] أدق؛ و [[timeout]] للأوامر اللي ملهاش حد زمني جواها.
 
 ### [[retry]] والخدمة بتقوم بعد ٤ ثواني
 
-~~~text الناتج: retry 5 1 timeout 5 curl -fsS -o /dev/null http://127.0.0.1:3000/health
+~~~text اتشغّل فعلًا (الخدمة بتقوم على 3000 بعد ٤ ثواني من بداية الأمر)
+$ time retry 5 1 timeout 5 curl -fsS -o /dev/null http://127.0.0.1:3000/health; echo "retry exit=$?"
 curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
 محاولة 1 فشلت، هستنى 1s
 curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
@@ -1042,15 +2071,35 @@ curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect 
 curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
 محاولة 3 فشلت، هستنى 4s
 
-real	0m7.034s
+real	0m7.040s
+user	0m0.028s
+sys	0m0.009s
 retry exit=0
 ~~~
 
-المحاولة الرابعة نجحت (بعد ١ + ٢ + ٤ = ٧ ثواني) فمطبعتش حاجة، والدالة رجّعت 0. ولو الخدمة مقامتش خالص (بورت 3999 مع [[retry 3 1]]): تلات محاولات، وبعدين [[فشل بعد 3 محاولات: timeout 5 curl -fsS -o /dev/null http://127.0.0.1:3999/health]] و [[retry exit=1]] بعد ٣ ثواني.
+المحاولة الرابعة نجحت (بعد ١ + ٢ + ٤ = ٧ ثواني) فمطبعتش حاجة، والدالة رجّعت 0. ولو الخدمة مقامتش خالص (بورت 3999 مع [[retry 3 1]]):
+
+~~~text اتشغّل فعلًا (مفيش حاجة على 3999)
+$ time retry 3 1 timeout 5 curl -fsS -o /dev/null http://127.0.0.1:3999/health; echo "retry exit=$?"
+curl: (7) Failed to connect to 127.0.0.1 port 3999 after 0 ms: Couldn't connect to server
+محاولة 1 فشلت، هستنى 1s
+curl: (7) Failed to connect to 127.0.0.1 port 3999 after 0 ms: Couldn't connect to server
+محاولة 2 فشلت، هستنى 2s
+curl: (7) Failed to connect to 127.0.0.1 port 3999 after 0 ms: Couldn't connect to server
+فشل بعد 3 محاولات: timeout 5 curl -fsS -o /dev/null http://127.0.0.1:3999/health
+
+real	0m3.029s
+user	0m0.020s
+sys	0m0.008s
+retry exit=1
+~~~
+
+تلات محاولات، وبعدين «فشل بعد 3 محاولات» و [[retry exit=1]] بعد ٣ ثواني.
 
 ### مع [[set -e]]
 
-~~~text الناتج: bash -c 'set -e; timeout 1 sleep 3; echo "not reached"'
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ bash -c 'set -e; timeout 1 sleep 3; echo "not reached"'; echo "outer exit=$?"
 outer exit=124
 ~~~
 
@@ -1067,7 +2116,16 @@ outer exit=124
 | تعيد بعدد | [[retry 5 1 أمر]] |
 | الاتنين | [[retry 5 1 timeout 5 أمر]] |
 
-> [[timeout]] على دالة مش هيشتغل (127). و retry بس للحاجات اللي إعادتها آمنة.`
+> [[timeout]] على دالة مش هيشتغل (127). و retry بس للحاجات اللي إعادتها آمنة.`,
+          ref: [
+            { t: R`timeout(1): -s و -k والكود 124`, url: "https://man7.org/linux/man-pages/man1/timeout.1.html" },
+            { t: R`Bash manual: Bourne Shell Builtins (export -f)`, url: "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html" },
+            { t: R`Bash manual: Looping Constructs (until)`, url: "https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html" },
+          ],
+          pre: [
+            "bash/curl",
+            "bash/&& و || و ;",
+          ],
         },
         {
           cmd: "exec 9> و flock",
@@ -1110,9 +2168,65 @@ sleep 30 9>&- &`,
           ],
           try: R`احفظ المثال في [[job.sh]] (غيّر المسار لـ [[/tmp/job.lock]] لو مش على لينكس فيه [[/run/lock]]) واعمله [[chmod +x]]. شغّل [[./job.sh & sleep 0.5; ./job.sh; echo "exit=$?"; wait]]. وبعدين بدّل [[-n]] بـ [[-w 5]] وجرّب تاني.`,
           practice: [
-            { lvl: 'سريع', t: R`[[flock -n /tmp/x.lock sleep 3 &]]، وبعدها على طول [[flock -n /tmp/x.lock echo hi; echo $?]] و [[flock -E 75 -n /tmp/x.lock echo hi; echo $?]].`, done: R`مطبعش [[hi]] في الاتنين، والكود 1 في الأولى و 75 في التانية. [[-E]] بيخليك تفرّق في cron بين «القفل مشغول» وبين إن الأمر نفسه فشل بـ 1.` },
-            { lvl: 'تطبيق', t: R`وانت ماسك القفل من ترمنال، جرّب [[time flock -w 1 /tmp/x.lock echo hi; echo $?]].`, done: R`استنى ثانية واحدة بالظبط تقريبًا، مطبعش [[hi]]، و [[echo $?]] طبع 1. ولو القفل اتفك قبل الثانية كان هيطبع [[hi]] على طول.` },
-            { lvl: 'تحدي', t: R`[[job.sh]] بيمسك القفل بـ [[exec 9>]] ويشغّل [[sleep 20 &]] ويخلص. شغّله مرتين ورا بعض. وبعدين صلّحه بـ [[sleep 20 9>&- &]] وكرّر.`, done: R`قبل التصليح: الأولى خلصت على طول، والتانية طبعت «فيه نسخة تانية» و [[echo $?]] طبع 1 رغم إن السكربت الأول مات، لأن الـ [[sleep]] ورث الـ fd 9 وماسك القفل. بعد [[9>&-]]: التانية مسكت القفل على طول.` },
+            { lvl: 'سريع', t: R`[[flock -n /tmp/x.lock sleep 3 &]]، وبعدها على طول [[flock -n /tmp/x.lock echo hi; echo $?]] و [[flock -E 75 -n /tmp/x.lock echo hi; echo $?]].`, done: R`مطبعش [[hi]] في الاتنين، والكود 1 في الأولى و 75 في التانية. [[-E]] بيخليك تفرّق في cron بين «القفل مشغول» وبين إن الأمر نفسه فشل بـ 1.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، flock من util-linux 2.39.3، يوزر sara)
+$ flock -n /tmp/x.lock sleep 3 & sleep 0.3; flock -n /tmp/x.lock echo hi; echo "exit=$?"; flock -E 75 -n /tmp/x.lock echo hi; echo "exit=$?"
+exit=1
+exit=75
+~~~
+
+**ليه كده:**
+- أول [[flock -n /tmp/x.lock sleep 3 &]] مسك القفل لمدة ٣ ثواني في الخلفية.
+- التاني بـ [[-n]]: القفل مشغول، فمشغّلش [[echo hi]] خالص ورجّع 1.
+- [[-E 75]]: نفس الموقف بس الكود 75 بدل 1. فلو [[echo]] (أو أي أمر) فشل لوحده بـ 1، تقدر تفرّق.
+
+**الغلطة الشائعة:** cron بيشغّل [[flock -n lock backup.sh || mail ...]] وانت فاكر إن الإيميل معناه إن الباك أب فشل. هو ممكن يكون «القفل مشغول» بس. بـ [[-E]] تفرّق بين الاتنين.` },
+            { lvl: 'تطبيق', t: R`وانت ماسك القفل من ترمنال، جرّب [[time flock -w 1 /tmp/x.lock echo hi; echo $?]].`, done: R`استنى ثانية واحدة بالظبط تقريبًا، مطبعش [[hi]]، و [[echo $?]] طبع 1. ولو القفل اتفك قبل الثانية كان هيطبع [[hi]] على طول.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر sara، والقفل ماسكه sleep 3 في الخلفية)
+$ time flock -w 1 /tmp/x.lock echo hi; echo "exit=$?"
+
+real	0m1.002s
+user	0m0.001s
+sys	0m0.000s
+exit=1
+$ flock -w 1 /tmp/x.lock echo hi; echo "exit=$?"
+hi
+exit=0
+~~~
+
+**ليه كده:**
+- [[-w 1]]: استنى لحد ثانية. القفل فضل مشغول، فبعد [[real 0m1.002s]] رجّع 1 من غير ما يشغّل [[echo]].
+- التشغيلة التانية بعد ما الـ [[sleep 3]] خلص: القفل فاضي، فـ [[hi]] على طول و 0.
+
+**الغلطة الشائعة:** تستخدم [[flock]] من غير [[-n]] ولا [[-w]] في cron. لو نسخة علّقت، كل تشغيلة جديدة هتقف مستنية للأبد، وبعد يوم يبقى عندك مئات العمليات واقفة طابور.` },
+            { lvl: 'تحدي', t: R`[[job.sh]] بيمسك القفل بـ [[exec 9>]] ويشغّل [[sleep 20 &]] ويخلص. شغّله مرتين ورا بعض. وبعدين صلّحه بـ [[sleep 20 9>&- &]] وكرّر.`, done: R`قبل التصليح: الأولى خلصت على طول، والتانية طبعت «فيه نسخة تانية» و [[echo $?]] طبع 1 رغم إن السكربت الأول مات، لأن الـ [[sleep]] ورث الـ fd 9 وماسك القفل. بعد [[9>&-]]: التانية مسكت القفل على طول.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر sara)
+$ ./job.sh; echo "exit=$?"
+[197019] مسكت القفل
+[197019] خلصت
+exit=0
+$ ./job.sh; echo "exit=$?"
+[197023] فيه نسخة تانية شغالة
+exit=1
+$ pgrep -u sara -fa "^sleep 20$"
+197021 sleep 20
+$ diff job.sh job-fixed.sh
+5c5
+< sleep 20 &
+---
+> sleep 20 9>&- &
+$ ./job-fixed.sh; echo "exit=$?"
+[197032] مسكت القفل
+[197032] خلصت
+exit=0
+$ ./job-fixed.sh; echo "exit=$?"
+[197036] مسكت القفل
+[197036] خلصت
+exit=0
+~~~
+
+**ليه كده:**
+- [[job.sh]] خلص على طول، بس [[sleep 20 &]] ورث كل الـ fds المفتوحة ومنها 9. القفل مربوط بالملف المفتوح، مش بالعملية اللي فتحته، فطول ما [[sleep]] عايش القفل مسكوك. [[pgrep]] لقاه.
+- [[9>&-]] على [[sleep]] بس: بيقفل fd 9 عنده قبل ما يشتغل. فالتانية مسكت القفل على طول.
+
+**الغلطة الشائعة:** السكربت بيشغّل حاجة في الخلفية (سيرفر، أو [[tail -f]]) وبعدها بتلاقي cron بيقول «فيه نسخة تانية» لساعات. دوّر بـ [[lsof /tmp/job.lock]] أو [[fuser]] على مين ماسك الملف (متجرّبوش هنا)، واقفل الـ fd عند أي حاجة بتتشغّل في الخلفية.` },
           ],
           sol: R`اتشغّل على أوبونتو 24.04 جوه Docker:
 
@@ -1155,9 +2269,10 @@ second exit=1
 | [[>]] | افتح للكتابة، واعمل الملف فاضي لو مش موجود |
 | [[/run/lock]] | فولدر النظام لملفات القفل، وبيتمسح مع كل restart |
 
-~~~text ls -ld /run/lock /var/lock
-drwxrwxrwt 2 root root 4096 Oct 24 14:05 /run/lock
-lrwxrwxrwx 1 root root    9 Oct 24 14:05 /var/lock -> /run/lock
+~~~text اتشغّل فعلًا (ubuntu:24.04)
+$ ls -ld /run/lock /var/lock
+drwxrwxrwt 3 root root 100 Dec 24 01:59 /run/lock
+lrwxrwxrwx 1 root root   9 Dec 14 16:56 /var/lock -> /run/lock
 ~~~
 
 [[drwxrwxrwt]]: أي يوزر يقدر يعمل ملف جواه، والـ [[t]] في الآخر (sticky bit، درس «setuid و setgid و sticky bit») معناها محدش يمسح ملف حد تاني. و [[/var/lock]] رابط ليه.
@@ -1174,18 +2289,32 @@ lrwxrwxrwx 1 root root    9 Oct 24 14:05 /var/lock -> /run/lock
 
 ### نسختين في نفس الوقت
 
-~~~bash
-./job.sh & sleep 0.5; ./job.sh; echo "second exit=$?"; wait
+~~~bash job.sh
+#!/usr/bin/env bash
+# job.sh: only one copy at a time
+exec 9>/run/lock/t4.lock
+if ! flock -n 9; then
+  echo "[$$] فيه نسخة تانية شغالة، خارج" >&2
+  exit 1
+fi
+echo "[$$] مسكت القفل، شغال"
+sleep 3
+echo "[$$] خلصت"
 ~~~
 
-~~~text الناتج
-[270] مسكت القفل، شغال
-[274] فيه نسخة تانية شغالة، خارج
+~~~text اتشغّل فعلًا (ubuntu:24.04، flock من util-linux 2.39.3)
+$ ./job.sh & sleep 0.5; ./job.sh; echo "second exit=$?"; wait
+[199797] مسكت القفل، شغال
+[199801] فيه نسخة تانية شغالة، خارج
 second exit=1
-[270] خلصت
+[199797] خلصت
+$ ./job.sh; echo "exit=$?"
+[199804] مسكت القفل، شغال
+[199804] خلصت
+exit=0
 ~~~
 
-الأولى (رقمها 270) مسكت، والتانية (274) لقت القفل ماسوك ورفضت في نفس اللحظة. ولما شغّلتها تاني بعد ما الأولى خلصت، مسكته عادي و [[exit=0]].
+الأولى (رقمها 199797) مسكت، والتانية (199801) لقت القفل ماسوك ورفضت في نفس اللحظة. ولما شغّلتها تاني بعد ما الأولى خلصت، مسكته عادي و [[exit=0]].
 
 ### [[-w 30]] بدل [[-n]]: استنى
 
@@ -1193,12 +2322,15 @@ second exit=1
 flock -w 5 9 || { echo "استنيت 5 ثواني ومفيش فايدة" >&2; exit 1; }
 ~~~
 
-~~~text الناتج
-[281] مسكت القفل، شغال
-[281] خلصت
-[285] مسكته بعد ما استنيت
+~~~text اتشغّل فعلًا (jobw.sh نفس القفل بـ flock -w 5 9)
+$ ./job.sh & sleep 0.5; time ./jobw.sh; wait
+[199808] مسكت القفل، شغال
+[199808] خلصت
+[199812] مسكته بعد ما استنيت
 
-real	0m2.504s
+real	0m2.507s
+user	0m0.005s
+sys	0m0.006s
 ~~~
 
 التانية استنت ٢.٥ ثانية (اللي فاضل من شغل الأولى) ومسكته. ولو الأولى خدت أكتر من ٥ ثواني، التانية كانت هتخرج بالرسالة.
@@ -1215,13 +2347,19 @@ real	0m2.504s
 
 ### [[kill -9]] على السكربت
 
-~~~text الناتج
-[328] مسكت القفل، شغال
-killed parent 328
-    331       1 sleep 3
-[334] فيه نسخة تانية شغالة، خارج
-exit right after kill9=1
-[337] مسكت القفل، شغال
+~~~text اتشغّل فعلًا (ubuntu:24.04، نفس job.sh)
+$ ./job.sh & sleep 0.5; kill -9 $!; echo "killed parent $!"; sleep 0.2; ps -o pid,ppid,args -u sara | grep "[s]leep 3"
+[199815] مسكت القفل، شغال
+killed parent 199815
+environment: line 1: 199815 Killed                  ./job.sh
+ 199818       1 sleep 3
+$ ./job.sh; echo "exit right after kill -9=$?"
+[199824] فيه نسخة تانية شغالة، خارج
+exit right after kill -9=1
+$ ./job.sh; echo "exit after 3s=$?"
+[199828] مسكت القفل، شغال
+[199828] خلصت
+exit after 3s=0
 ~~~
 
 ده كان مفاجأة: السكربت اتقتل، بس [[sleep 3]] اللي كان شغّله لسه عايش (الـ PPID بتاعه بقى [[1]]، يعني اتبنّى)، وهو **وارث رقم 9**. فالقفل فضل ماسك، والنسخة الجديدة رفضت. وبعد ٣ ثواني [[sleep]] خلص والقفل اتفك لوحده من غير ما حد يمسح أي حاجة.
@@ -1233,12 +2371,16 @@ sleep 30 &          # من غير 9>&-
 sleep 30 9>&- &     # مع 9>&-
 ~~~
 
-~~~text الناتج
-[340] parent exiting, child 342 still running
-[344] فيه نسخة تانية شغالة، خارج
-...
-[355] parent exiting, child 357 closed fd 9
-[359] مسكت القفل، شغال
+~~~text اتشغّل فعلًا (jobbg.sh بيسيب sleep 30 في الخلفية، و jobbg-fixed.sh نفسه بـ 9>&-)
+$ ./jobbg.sh; ./job.sh; echo "exit=$?"
+[199832] خارج، والابن 199834 لسه شغال
+[199835] فيه نسخة تانية شغالة، خارج
+exit=1
+$ ./jobbg-fixed.sh; ./job.sh; echo "exit=$?"
+[199839] خارج، والابن 199841 شغال ومقفول عنده 9
+[199842] مسكت القفل، شغال
+[199842] خلصت
+exit=0
 ~~~
 
 من غير [[9>&-]]: السكربت خلص والقفل لسه ماسك بسبب الابن. ومع [[9>&-]] (اقفل رقم 9 عند الأمر ده بس): القفل اتفك مع السكربت.
@@ -1253,7 +2395,13 @@ sleep 30 9>&- &     # مع 9>&-
 | [[exec 9>...]] + [[flock -n 9]] | أول السكربت | بيحمي من أي حد يشغّله بأي طريقة |
 | [[flock -n -E 75 ملف أمر]] | أي مكان | كود خروج مختلف لما يكون مقفول، عشان تفرّقه عن فشل الأمر نفسه |
 
-اتجرّب: [[flock -n ملف echo hi]] وهو مقفول رجّع [[1]]، ومع [[-E 75]] رجّع [[75]].
+اتجرّب: [[flock -n ملف echo hi]] وهو مقفول رجّع [[1]]، ومع [[-E 75]] رجّع [[75]]:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، flock من util-linux 2.39.3)
+$ flock /run/lock/t4.lock sleep 2 & sleep 0.3; flock -n /run/lock/t4.lock echo hi; echo "exit=$?"; flock -n -E 75 /run/lock/t4.lock echo hi; echo "exit=$?"; wait
+exit=1
+exit=75
+~~~
 
 ---
 
@@ -1261,7 +2409,16 @@ sleep 30 9>&- &     # مع 9>&-
 
 - [[exec 9>ملف]] مرة في الأول، و [[flock -n 9 || exit 1]].
 - متمسحش ملف القفل، ومتفحصش وجوده: القفل في النواة مش في الملف.
-- أي حاجة في الخلفية: [[9>&-]].`
+- أي حاجة في الخلفية: [[9>&-]].`,
+          ref: [
+            { t: R`flock(1): -n و -w و -E`, url: "https://man7.org/linux/man-pages/man1/flock.1.html" },
+            { t: R`flock(2): القفل مربوط بالملف المفتوح`, url: "https://man7.org/linux/man-pages/man2/flock.2.html" },
+            { t: R`Bash manual: Redirections (exec 9> و 9>&-)`, url: "https://www.gnu.org/software/bash/manual/html_node/Redirections.html" },
+          ],
+          pre: [
+            "bash/cron للسكربت",
+            "bash/& و jobs و fg",
+          ],
         },
         {
           cmd: "diff <( ) و comm و cmp",
@@ -1296,9 +2453,118 @@ diff -rq releases/old releases/new`,
           ],
           try: R`اعمل ملفين: [[printf '%s\n' curl git nginx htop jq > server-a.txt]] و [[printf '%s\n' git nginx jq vim > server-b.txt]]. طلّع بـ [[comm]] اللي متسطب في الاتنين، واللي ناقص في b. وبعدين جرّب [[comm -12 server-a.txt server-b.txt]] من غير [[sort]] وشوف الناتج والرسالة.`,
           practice: [
-            { lvl: 'سريع', t: R`اعمل [[c1]] و [[c2]] متطابقين و [[c3]] مختلف، وشغّل [[cmp -s c1 c2; echo $?]] و [[cmp -s c1 c3; echo $?]] و [[cmp -s c1 nope; echo $?]].`, done: R`التلاتة طبعوا 0 و 1 و 2 بالترتيب: متطابقين، ومختلفين، وخطأ (ملف مش موجود). ومفيش أي حاجة تانية اتطبعت.` },
-            { lvl: 'تطبيق', t: R`كيوزر ليه sudo شوف sudo بيغيّر إيه في البيئة: [[diff <(env | sort) <(sudo env | sort)]].`, done: R`على ubuntu:24.04: [[HOME]] اتغيّر من [[/home/ali]] لـ [[/root]]، و [[USER]] و [[LOGNAME]] بقوا [[root]]، و [[PATH]] اتبدّل بالـ secure_path (من غير [[/usr/games]])، وظهر [[> SUDO_USER=ali]]. وده بيفسّر ليه أمر بيشتغل عندك وميشتغلش بـ sudo.` },
-            { lvl: 'تحدي', t: R`سكربت بيولّد كونفيج في ملف مؤقت، ولو [[cmp -s]] قال إنه زي الشغال يطبع «مفيش تغيير» ويخرج 0 من غير ما يلمسه، ولو مختلف ياخد [[.bak]] ويكتبه بـ [[cat tmp > live]] (عشان الـ inode، من وحدة «سكربتات السيرفر»).`, done: R`التشغيلة التانية بنفس القيم بتطبع «مفيش تغيير» و [[stat -c %Y]] على الملف (وقت التعديل) هو هو. ولما تغيّر قيمة، الملف بيتحدّث و [[stat -c %i]] (الـ inode) فاضل نفس الرقم، و [[.bak]] فيه القديم.` },
+            { lvl: 'سريع', t: R`اعمل [[c1]] و [[c2]] متطابقين و [[c3]] مختلف، وشغّل [[cmp -s c1 c2; echo $?]] و [[cmp -s c1 c3; echo $?]] و [[cmp -s c1 nope; echo $?]].`, done: R`التلاتة طبعوا 0 و 1 و 2 بالترتيب: متطابقين، ومختلفين، وخطأ (ملف مش موجود). ومفيش أي حاجة تانية اتطبعت.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، cmp من GNU diffutils، يوزر sara)
+$ cmp -s c1 c2; echo $?
+0
+$ cmp -s c1 c3; echo $?
+1
+$ cmp -s c1 nope; echo $?
+2
+$ cmp c1 c3; echo $?
+c1 c3 differ: byte 3, line 2
+1
+~~~
+
+**ليه كده:**
+- [[cmp -s]] = silent: مبيطبعش حاجة، والكود هو الإجابة: 0 متطابقين، 1 مختلفين، 2 مشكلة (ملف مش موجود).
+- من غير [[-s]]، [[cmp]] بيقول فين أول اختلاف ([[byte 3, line 2]]).
+- [[cmp]] بيقارن bytes وبيقف عند أول فرق، فأسرع من [[diff]] لسؤال «اتغيّر ولا لأ» على ملفات كبيرة.
+
+**الغلطة الشائعة:** تكتب [[if ! cmp -s a b; then تحديث; fi]]. لو [[b]] مش موجود أصلًا (2)، ده بيتحسب «مختلف» وده غالبًا اللي انت عايزه. بس لو [[a]] هو اللي مش موجود (مثلًا التوليد فشل)، هتكتب فوق الملف الشغال بحاجة فاضية أو مش موجودة. افحص إن [[a]] اتعمل الأول.` },
+            { lvl: 'تطبيق', t: R`كيوزر ليه sudo شوف sudo بيغيّر إيه في البيئة: [[diff <(env | sort) <(sudo env | sort)]].`, done: R`على ubuntu:24.04: [[HOME]] اتغيّر من [[/home/sara]] لـ [[/root]]، و [[USER]] و [[LOGNAME]] بقوا [[root]]، و [[PATH]] اتبدّل بالـ secure_path (فيه [[/snap/bin]])، وظهر [[> SUDO_USER=sara]] (اسم اليوزر بتاعك). وده بيفسّر ليه أمر بيشتغل عندك وميشتغلش بـ sudo.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، sudo 1.9.15p5، يوزر sara)
+$ sudo -n true; echo "هنا: exit=$?"; cat <(sudo -n true 2>&1; echo "جوه <( ): exit=$?")
+هنا: exit=0
+sudo: a password is required
+جوه <( ): exit=1
+$ diff <(env | sort) <(sudo -S -p "" env <<< "$LAB_PASS" | sort)
+1c1
+< HOME=/home/sara
+---
+> HOME=/root
+4,9c4,13
+< OLDPWD=/home/sara/lab/exd
+< PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+< PWD=/home/sara/lab/d0
+< SHLVL=1
+< USER=sara
+< _=/usr/bin/env
+---
+> LOGNAME=root
+> MAIL=/var/mail/root
+> PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+> SHELL=/bin/bash
+> SUDO_COMMAND=/usr/bin/env
+> SUDO_GID=1003
+> SUDO_UID=1003
+> SUDO_USER=sara
+> TERM=unknown
+> USER=root
+~~~
+
+**ليه كده:**
+- أول سطر بيبيّن حاجة غريبة: [[sudo -n true]] نجح في الشيل، وفشل جوه [[<( )]]. أوبونتو بيحفظ كاش sudo لكل ترمنال؛ ومن غير ترمنال (زي المعمل ده) بيحفظه للعملية الأب. والـ [[<( )]] عملية فرعية ليها أب تاني، فالكاش مش ليها. في ترمنال حقيقي [[sudo env]] جوه [[<( )]] هيشتغل عادي. عشان كده التانية بـ [[-S]].
+- [[HOME]] بقى [[/root]]، و [[USER]] و [[LOGNAME]] بقوا [[root]]، و [[MAIL]] و [[SHELL]] بتوع root.
+- [[PATH]] اتبدّل بالـ [[secure_path]] اللي في [[/etc/sudoers]] (هنا زاد [[/snap/bin]]). فبرنامج في PATH بتاعك ممكن ميبقاش موجود تحت sudo.
+- [[SUDO_USER=sara]] و [[SUDO_UID]] و [[SUDO_COMMAND]]: من دول السكربت بيعرف مين طلبه (تمرين [[mk.sh]]).
+- [[OLDPWD]] و [[SHLVL]] و [[_]] اختفوا: [[env_reset]] بيبدأ من بيئة نضيفة.
+
+**الغلطة الشائعة:** تعمل [[export API_KEY=...]] وبعدين [[sudo ./script.sh]] وتستغرب إن المتغير فاضي. [[env_reset]] شاله. يا إما [[sudo --preserve-env=API_KEY]] (زي مثال الدرس مع [[APP_ENV]])، يا إما السكربت يقراه من ملف.` },
+            { lvl: 'تحدي', t: R`سكربت بيولّد كونفيج في ملف مؤقت، ولو [[cmp -s]] قال إنه زي الشغال يطبع «مفيش تغيير» ويخرج 0 من غير ما يلمسه، ولو مختلف ياخد [[.bak]] ويكتبه بـ [[cat tmp > live]] (عشان الـ inode، من وحدة «سكربتات السيرفر»).`, done: R`التشغيلة التانية بنفس القيم بتطبع «مفيش تغيير» و [[stat -c %Y]] على الملف (وقت التعديل) هو هو. ولما تغيّر قيمة، الملف بيتحدّث و [[stat -c %i]] (الـ inode) فاضل نفس الرقم، و [[.bak]] فيه القديم.`, sol: R`~~~bash genconf.sh
+#!/usr/bin/env bash
+# genconf.sh PORT WORKERS: build app.conf in a temp file, write it only when it changed
+set -euo pipefail
+live=app.conf
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+cat > "$tmp" <<EOF
+port=$__{1:?usage: genconf.sh PORT WORKERS}
+workers=$__{2:?usage: genconf.sh PORT WORKERS}
+log=/var/log/app.log
+EOF
+if [ -f "$live" ] && cmp -s "$tmp" "$live"; then
+    echo "مفيش تغيير"
+    exit 0
+fi
+[ ! -f "$live" ] || cp -p "$live" "$live.bak"
+cat "$tmp" > "$live"
+echo "اتحدّث $live"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر sara)
+$ ./genconf.sh 8080 4
+اتحدّث app.conf
+$ stat -c "%i %Y %n" app.conf
+196718 1798077816 app.conf
+$ ./genconf.sh 8080 4; stat -c "%i %Y %n" app.conf
+مفيش تغيير
+196718 1798077816 app.conf
+$ ./genconf.sh 8080 8; stat -c "%i %Y %n" app.conf
+اتحدّث app.conf
+196718 1798077818 app.conf
+$ cat app.conf.bak; echo ---; cat app.conf
+port=8080
+workers=4
+log=/var/log/app.log
+---
+port=8080
+workers=8
+log=/var/log/app.log
+~~~
+
+**ليه كده:**
+- الكونفيج بيتبني في [[mktemp]] الأول، و [[cmp -s]] بيقارنه بالشغال. نفس القيم: «مفيش تغيير» و [[%Y]] (وقت التعديل بالثواني) فضل [[...816]]: الملف متلمسش خالص.
+- قيمة جديدة ([[workers=8]]): [[cp -p]] خد [[.bak]] بنفس الوقت والصلاحيات، و [[cat "$tmp" > "$live"]] كتب **جوه** نفس الملف. [[%i]] (الـ inode) فضل [[196718]]، والوقت اتغيّر.
+- [[trap 'rm -f "$tmp"' EXIT]] بيمسح المؤقت في الحالتين.
+
+**الغلطة الشائعة:** تعمل [[mv "$tmp" app.conf]]. ده بيدّي inode جديد، وصلاحيات المؤقت (600 من [[mktemp]]):
+
+~~~text اتشغّل فعلًا (نفس الفولدر)
+$ stat -c "%i %a %n" app.conf; tmp=$(mktemp); cat app.conf > "$tmp"; mv "$tmp" app.conf; stat -c "%i %a %n" app.conf
+196718 644 app.conf
+196716 600 app.conf
+~~~
+
+ لو الخدمة بتقرا الملف بيوزر تاني، هتلاقي [[Permission denied]] بعد أول تحديث.` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`], sh: R`bash`, run: R`comm -12 <(printf "a\nb\nc\n") <(printf "b\nc\nd\n") | tr "\n" " "; echo
@@ -1359,15 +2625,19 @@ vim
 echo <(true)
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21)
+$ echo <(true)
 /dev/fd/63
+$ echo <(true) <(true)
+/dev/fd/63 /dev/fd/62
 ~~~
 
 يعني bash شغّل [[true]]، وحط مكانها **اسم** بيتقري منه ناتجها. [[diff]] مش عارف إن ده ناتج أمر؛ هو شايف ملف وبيفتحه. وكل [[<( )]] بتاخد رقم ([[63]] و [[62]]).
 
 ### الناتج
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU diffutils 3.10)
+$ diff <(sort server-a.txt) <(sort server-b.txt); echo "exit=$?"
 1d0
 < curl
 3d1
@@ -1389,8 +2659,10 @@ exit=1
 
 جرّبت على ملفين فيهم نفس السطرين بترتيب مختلف:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (p.txt فيه one و two، و q.txt نفسهم بالعكس)
+$ diff p.txt q.txt > /dev/null; echo "diff unsorted exit=$?"
 diff unsorted exit=1
+$ diff <(sort p.txt) <(sort q.txt) > /dev/null; echo "sorted exit=$?"
 sorted exit=0
 ~~~
 
@@ -1402,14 +2674,16 @@ sorted exit=0
 
 من غير [[--label]] أول سطرين بيطلعوا كده:
 
-~~~text الناتج
---- /dev/fd/63	2026-10-29 15:59:52.145488874 +0000
-+++ /dev/fd/62	2026-10-29 15:59:52.145488874 +0000
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU diffutils 3.10)
+$ diff -u <(sort server-a.txt) <(sort server-b.txt) | head -2
+--- /dev/fd/63	2026-12-24 02:27:01.455519270 +0000
++++ /dev/fd/62	2026-12-24 02:27:01.455519270 +0000
 ~~~
 
 ومع [[--label]] (أول واحد للملف الأول، والتاني للتاني):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU diffutils 3.10)
+$ diff -u --label server-a --label server-b <(sort server-a.txt) <(sort server-b.txt)
 --- server-a
 +++ server-b
 @@ -1,5 +1,4 @@
@@ -1429,7 +2703,8 @@ sorted exit=0
 
 من غير خيارات (حوّلت كل TAB لـ [[<TAB>]] عشان يبان):
 
-~~~text الناتج: comm <(sort server-a.txt) <(sort server-b.txt)
+~~~text اتشغّل فعلًا (ubuntu:24.04، comm من GNU coreutils 9.4)
+$ comm <(sort server-a.txt) <(sort server-b.txt) | sed 's/\t/<TAB>/g'
 curl
 <TAB><TAB>git
 htop
@@ -1455,12 +2730,13 @@ htop
 
 ### الفخ: من غير [[sort]]
 
-~~~text الناتج: comm -12 server-a.txt server-b.txt; echo "exit=$?"
+~~~text اتشغّل فعلًا (ubuntu:24.04، comm من GNU coreutils 9.4)
+$ comm -12 server-a.txt server-b.txt; echo "exit=$?"
 git
 nginx
-jq
 comm: file 1 is not in sorted order
 comm: file 2 is not in sorted order
+jq
 comm: input is not in sorted order
 exit=1
 ~~~
@@ -1471,14 +2747,20 @@ exit=1
 
 ## ٤. [[cmp -s]]: زي بعض ولا لأ؟
 
-~~~text كل أمر ونتيجته (اتشغّلوا فعلًا)
-cmp x y            → (مفيش ناتج) exit=0
-cmp x z            → x z differ: char 2, line 1   exit=1
-cmp -s x z         → (مفيش ناتج) exit=1
-cmp x nofile       → cmp: nofile: No such file or directory   exit=2
+~~~text اتشغّل فعلًا (ubuntu:24.04، cmp من GNU diffutils 3.10)
+$ cmp x y; echo "exit=$?"
+exit=0
+$ cmp x z; echo "exit=$?"
+x z differ: byte 2, line 1
+exit=1
+$ cmp -s x z; echo "exit=$?"
+exit=1
+$ cmp x nofile; echo "exit=$?"
+cmp: nofile: No such file or directory
+exit=2
 ~~~
 
-[[x]] و [[y]] فيهم [[hello]]، و [[z]] فيه [[hallo]]، فأول فرق في الحرف التاني. و [[-s]] بيسكّت الطباعة ويسيب الـ exit code بس، وده اللي السكربت محتاجه:
+[[x]] و [[y]] فيهم [[hello]]، و [[z]] فيه [[hallo]]، فأول فرق في البايت التاني ([[cmp]] بيعدّ بايتات، مش حروف). و [[-s]] بيسكّت الطباعة ويسيب الـ exit code بس، وده اللي السكربت محتاجه:
 
 ~~~bash
 cmp -s app.conf.new /etc/app/app.conf && echo "مفيش تغيير"
@@ -1490,7 +2772,8 @@ cmp -s app.conf.new /etc/app/app.conf && echo "مفيش تغيير"
 
 ## ٥. [[diff -rq]]: فولدرين
 
-~~~text الناتج: diff -rq d1 d2
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU diffutils 3.10)
+$ diff -rq d1 d2; echo "exit=$?"
 Files d1/b and d2/b differ
 Only in d1: only
 exit=1
@@ -1509,7 +2792,9 @@ comm -3 pk-old.txt pk-now.txt
 
 [[dpkg-query -W -f]] بيطبع اسم كل باكدج متسطب بالشكل اللي بعد [[-f]]. وفي التجربة كان [[pk-old.txt]] نسخة قديمة فيها [[nano]] ومش فيها [[tar]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (pk-old.txt نسخة قديمة فيها nano ومش فيها tar)
+$ dpkg-query -W -f='$__{Package}\n' | sort > pk-now.txt
+$ comm -3 pk-old.txt pk-now.txt
 nano
 	tar
 ~~~
@@ -1527,7 +2812,18 @@ nano
 | زي بعض؟ في شرط | [[cmp -s]] (أي ملف حتى binary) |
 | فولدرين، أنهي ملفات مختلفة | [[diff -rq]] |
 
-> [[comm]] من غير [[sort]] بيطلع ناتج غلط وبيكمّل. و [[<( )]] bash بس، مش [[sh]].`
+> [[comm]] من غير [[sort]] بيطلع ناتج غلط وبيكمّل. و [[<( )]] bash بس، مش [[sh]].`,
+          ref: [
+            { t: R`cmp(1): -s والأكواد 0 و 1 و 2`, url: "https://man7.org/linux/man-pages/man1/cmp.1.html" },
+            { t: R`comm(1): -1 و -2 و -3`, url: "https://man7.org/linux/man-pages/man1/comm.1.html" },
+            { t: R`diff(1): -u و -r و -q و --label`, url: "https://man7.org/linux/man-pages/man1/diff.1.html" },
+            { t: R`Bash manual: Process Substitution`, url: "https://www.gnu.org/software/bash/manual/html_node/Process-Substitution.html" },
+          ],
+          pre: [
+            "bash/diff",
+            "bash/sort و uniq",
+            "bash/sort بيرتّب غير على جهاز تاني: LC_ALL=C",
+          ],
         },
         {
           cmd: "pdftotext -layout",
@@ -1601,15 +2897,19 @@ print("wrote", sys.argv[1], len(out), "bytes")
 - المعنى بتاع [[Bescheinigung]] متقسم على سطرين بشَرطة، و [[der Ausländer, -]] فيه شَرطة ليها معنى، و [[bicycle Ich fahre Rad.]] معنى ومثال لازقين.
 - [[\xc4]] و [[\xe4]] = [[Ä]] و [[ä]] في ترميز WinAnsi اللي الخط متعرّف بيه.
 
-~~~text Ubuntu أو Alpine
-$ apt-get install -y poppler-utils     # Alpine: apk add poppler-utils
+~~~bash
+sudo apt-get install -y poppler-utils     # Alpine: apk add poppler-utils
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، Python 3.12)
 $ python3 gen_pdf.py words.pdf
 wrote words.pdf 1675 bytes
 ~~~
 
 ## ٢. من غير [[-layout]] ومعاه
 
-~~~text pdftotext words.pdf - | head -14
+~~~text اتشغّل فعلًا (ubuntu:24.04، poppler-utils 24.02)
+$ pdftotext words.pdf - | head -14
 Wort
 
 Plural
@@ -1628,7 +2928,8 @@ apple juice
 
 الأداة جمّعت كل عمود في كتلة وطلّعتهم ورا بعض. ربط [[der Apfel]] بـ [[apple]] ضاع.
 
-~~~text pdftotext -layout words.pdf - | cat -A
+~~~text اتشغّل فعلًا (ubuntu:24.04، poppler-utils 24.02)
+$ pdftotext -layout words.pdf - | cat -A
 Wort                Plural                Bedeutung$
 $
 der Apfel           die M-CM-^Dpfel             apple$
@@ -1699,18 +3000,24 @@ for r in rows:
 
 ## ٤. القاعدة الساذجة: صفّين اتخلطوا
 
-~~~text python3 parse.py words.txt --naive
+~~~text اتشغّل فعلًا (ubuntu:24.04، Python 3.12)
+$ python3 parse.py words.txt --naive
 columns start at [0, 20, 42]
 {"word": "der Apfel", "plural": "die Äpfel", "meaning": "apple", "sub": false}
 {"word": "der Apfelsaft", "plural": "die Apfelsäfte", "meaning": "apple juice", "sub": true}
 {"word": "der Ausländer, die Bescheinigung", "plural": "die Ausländer", "meaning": "foreigner mation from an office", "sub": false}
 {"word": "das Rad", "plural": "die Räder", "meaning": "wheel; bike", "sub": false}
-...
+{"word": "das Fahrrad", "plural": "die Fahrräder", "meaning": "bicycle Ich fahre Rad.", "sub": true}
+{"word": "der Zug", "plural": "die Züge", "meaning": "train", "sub": false}
 ~~~
 
 [[der Ausländer, -]] اتفهم «كلمة مقسومة»، فالصف اللي بعده ([[die Bescheinigung]]) اتلزق فيه واختفى، وتكملة معناه ([[mation from an office]]) راحت لـ [[foreigner]]. غلطة واحدة في قاعدة ضيّعت صف وبوّظت التاني، **من غير أي error**.
 
-~~~text python3 parse.py words.txt
+~~~text اتشغّل فعلًا (ubuntu:24.04، Python 3.12)
+$ python3 parse.py words.txt | tee rows.jsonl
+columns start at [0, 20, 42]
+{"word": "der Apfel", "plural": "die Äpfel", "meaning": "apple", "sub": false}
+{"word": "der Apfelsaft", "plural": "die Apfelsäfte", "meaning": "apple juice", "sub": true}
 {"word": "der Ausländer, -", "plural": "die Ausländer", "meaning": "foreigner", "sub": false}
 {"word": "die Bescheinigung", "plural": "die Bescheinigungen", "meaning": "a written confirmation from an office", "sub": false}
 {"word": "das Rad", "plural": "die Räder", "meaning": "wheel; bike", "sub": false}
@@ -1729,7 +3036,8 @@ echo "--- IFS= read -r:"
 while IFS= read -r line; do case $line in " "*) echo "SUB: $line";; esac; done < "$1"
 ~~~
 
-~~~text sh subs.sh words.txt   (Alpine و Git Bash نفس الناتج)
+~~~text اتشغّل فعلًا (ubuntu:24.04، sh هنا dash)
+$ sh subs.sh words.txt
 --- read -r:
 --- IFS= read -r:
 SUB:   der Apfelsaft     die Apfelsäfte        apple juice
@@ -1743,12 +3051,34 @@ SUB:   das Fahrrad       die Fahrräder         bicycle Ich fahre Rad.
 
 ## ٦. وليه مش awk؟
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، awk هنا gawk)
+$ readlink -f "$(command -v awk)"
+/usr/bin/gawk
+$ printf "die \303\204pfel\n" | awk '{print length($0)}'
+9
+$ printf "die \303\204pfel\n" | LC_ALL=C awk '{print length($0)}'
+10
+$ printf "die \303\204pfel\n" | python3 -c 'import sys; print(len(sys.stdin.readline().rstrip()))'
+9
+~~~
+
+~~~text اتشغّل فعلًا (alpine، awk بتاع busybox)
+$ awk 2>&1 | head -1
+BusyBox v1.38.0 (2026-12-01 09:52:13 UTC) multi-call binary.
 $ printf "die \303\204pfel\n" | awk '{print length($0)}'
 10
 ~~~
 
-[[die Äpfel]] ٩ حروف، و [[awk]] (busybox في Alpine، و gawk في Git Bash لما [[LANG]] فاضي) قال ١٠: بيعدّ بايتات، و [[Ä]] بايتين. (في شباك Git Bash العادي [[LANG=en_US.UTF-8]] و gawk قال ٩، فالنتيجة بتتغيّر حسب المكان اللي السكربت بيشتغل فيه، وده سبب كفاية تبعد عنه هنا.) [[pdftotext -layout]] بيرصّ الأعمدة بالحروف، فأي صف فيه umlaut أو عربي هيتقطع في المكان الغلط. Python بيعدّ حروف ([[str]]).
+~~~text اتشغّل فعلًا (Git Bash على ويندوز، gawk)
+$ awk --version | head -1
+GNU Awk 5.4.2, API 4.1, PMA Avon 8-g1, (GNU MPFR 4.2.2, GNU MP 6.3.0)
+$ printf 'die \303\204pfel\n' | LANG= awk '{print length($0)}'
+10
+$ printf 'die \303\204pfel\n' | LANG=en_US.UTF-8 awk '{print length($0)}'
+9
+~~~
+
+[[die Äpfel]] ٩ حروف. gawk قال ٩ لما الـ locale UTF-8، وقال ١٠ مع [[LC_ALL=C]] أو [[LANG]] فاضي (زي Git Bash من غير إعداد)، و busybox awk في Alpine قال ١٠ دايمًا: بيعدّ بايتات، و [[Ä]] بايتين. فالنتيجة بتتغيّر حسب المكان اللي السكربت بيشتغل فيه، وده سبب كفاية تبعد عنه هنا. [[pdftotext -layout]] بيرصّ الأعمدة بالحروف، فأي صف فيه umlaut أو عربي هيتقطع في المكان الغلط. Python بيعدّ حروف ([[str]]).
 
 ## ٧. راجع بعينك اللي شكله غريب
 
@@ -1765,7 +3095,8 @@ for n, line in enumerate(open(sys.argv[1], encoding="utf-8"), 1):
     if why: print(f"row {n}: {r['word']!r} | {r['meaning']!r}  <- {', '.join(why)}")
 ~~~
 
-~~~text python3 review.py rows.jsonl
+~~~text اتشغّل فعلًا (ubuntu:24.04، Python 3.12)
+$ python3 review.py rows.jsonl
 row 3: 'der Ausländer, -' | 'foreigner'  <- word ends with -
 row 4: 'die Bescheinigung' | 'a written confirmation from an office'  <- meaning > 4 words
 row 6: 'das Fahrrad' | 'bicycle Ich fahre Rad.'  <- capital letter inside meaning

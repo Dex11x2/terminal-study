@@ -820,15 +820,24 @@ cur2 -> /t/b
 
 اتفرّجنا بـ [[strace]] على [[ln -sfn v2 current]] في نوعين من [[ln]]:
 
-~~~text GNU ln (ubuntu:24.04، coreutils 9.4) — ونفس الحاجة في 8.32
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU ln من coreutils 9.4)
+$ strace -e trace=symlink,symlinkat,unlink,unlinkat,rename,renameat,renameat2 ln -sfn v2 current 2>&1 | grep -v "^+++"
 symlinkat("v2", AT_FDCWD, "current")    = -1 EEXIST (File exists)
-symlinkat("v2", AT_FDCWD, "CuslObUC")   = 0
-renameat(AT_FDCWD, "CuslObUC", AT_FDCWD, "current") = 0
+symlinkat("v2", AT_FDCWD, "CutlZwz2")   = 0
+renameat(AT_FDCWD, "CutlZwz2", AT_FDCWD, "current") = 0
+$ readlink current
+v2
 ~~~
 
-~~~text busybox ln (alpine:3.21)
-unlink("current")                       = 0     <-- هنا current مش موجود
+~~~text اتشغّل فعلًا (alpine 3.25، ln بتاع busybox)
+$ cat /etc/alpine-release; readlink -f "$(command -v ln)"
+3.25.1
+/bin/busybox
+$ strace -e trace=symlink,symlinkat,unlink,unlinkat,rename,renameat,renameat2 ln -sfn v2 current 2>&1 | grep -v "^+++"
+unlink("current")                       = 0
 symlink("v2", "current")                = 0
+$ readlink current
+v2
 ~~~
 
 GNU بيعمل رابط مؤقت وبعدين [[rename]] فوق القديم، فمفيش فجوة. busybox بيمسح وبعدين يعمل، فيه لحظة [[current]] فيها مش موجود. اللحظة دي صغيرة، بس على سيرفر بياخد ألف request في الثانية، «صغيرة» مش معناها «مستحيلة». والسكربت بتاعك ممكن يشتغل في كونتينر Alpine بكرة، فمتعتمدش على نوع [[ln]].
@@ -876,16 +885,18 @@ name="$(date +%Y%m%d-%H%M%S)"     # 20261028-173706
 
 ## ٦. الناتج من السكربت الحقيقي
 
-~~~text اتشغّل فعلًا · Debian 12 · bash 5.2
-17:37:06  النسخة جاهزة: 20261028-173706
-17:37:06  current -> 20261028-173706
-17:37:07  النسخة جاهزة: 20261028-173707
-17:37:07  current -> 20261028-173707
-~~~
-
-~~~text ls -l /srv/app
-lrwxrwxrwx 1 root root   33 Oct 28 17:37 current -> /srv/app/releases/20261028-173707
-drwxr-xr-x 4 root root 4096 Oct 28 17:37 releases
+~~~text اتشغّل فعلًا (ubuntu:24.04، release.sh هو المثال اللي فوق، يوزر ali، ومرتين بينهم ثانية)
+$ ./release.sh
+20261224-023248
+$ ./release.sh
+20261224-023249
+$ ls -l /srv/app
+total 4
+lrwxrwxrwx 1 ali ali   33 Dec 24 02:32 current -> /srv/app/releases/20261224-023249
+drwxr-xr-x 4 ali ali 4096 Dec 24 02:32 releases
+$ ls /srv/app/releases
+20261224-023248
+20261224-023249
 ~~~
 
 ---
