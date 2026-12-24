@@ -1850,14 +1850,14 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|$(( ))": {
-  "hash": "a38b5a94cd4e",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "aeecda6b04e2",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, root)"
  },
  "bash|$1 و $# و $@": {
-  "hash": "432f6661bce1",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "94dc3fd0c8cb",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, root)"
  },
  "bash|$?": {
   "hash": "9493a31dcbc6",
@@ -1880,9 +1880,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob) + bash:3.2 image"
  },
  "bash|$__{VAR:-default}": {
-  "hash": "72e76549fbd9",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "260724cef8b2",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|& و jobs و fg": {
   "hash": "237ffc162e84",
@@ -1950,9 +1950,9 @@
   "on": "docker ubuntu:24.04 (plain, and bash-lab-man with man pages + manpages-dev 6.7); bl-sd4 Node 18.19 as sara; Git Bash on Windows 11; every teach output fence rerun from one run"
  },
  "bash|VAR=value": {
-  "hash": "1d0101a81e7d",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "c1896aaf6b46",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|alias و .bashrc": {
   "hash": "773c4e0da6b0",
@@ -2130,9 +2130,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|envsubst": {
-  "hash": "b6bee91693f3",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "919a3b702ab5",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, root)"
  },
  "bash|exec 9> و flock": {
   "hash": "156b2f668adc",
@@ -2460,9 +2460,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|printf": {
-  "hash": "2ee701c7d2a8",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "fbfd6bb1b8c6",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|ps": {
   "hash": "bab1d33dcaeb",
@@ -2475,9 +2475,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|read": {
-  "hash": "0a131143c9eb",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "cbfbd738ccc1",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|rename.sh": {
   "hash": "f2bdee12be79",
@@ -2515,9 +2515,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|set -a و .env": {
-  "hash": "351ba1617533",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
+  "hash": "1c6c2038d127",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|set -euo pipefail": {
   "hash": "fc53aab067dd",
