@@ -6519,6 +6519,11 @@
   "date": "2026-10-06",
   "on": "inner Docker --memory=20m, dmesg"
  },
+ "diag|الرسالة ظهرت من غير تعديل": {
+  "hash": "714720a106fa",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.22, Playwright 1.66 with Chrome"
+ },
  "diag|الساعة غلط": {
   "hash": "b890723c7352",
   "date": "2026-10-06",
@@ -14039,6 +14044,11 @@
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
+ "node|فاحص اللينكات الميتة": {
+  "hash": "d582728d48c6",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.22, local server, Git Bash"
+ },
  "node|لوج الـ webhooks": {
   "hash": "c6d2f212b2be",
   "date": "2026-11-03",
@@ -16960,9 +16970,9 @@
   "on": "Windows 11 Python 3.14 + ffmpeg 9.0.2; python:3-slim docker for the example; docs: winget install"
  },
  "python|Path(__file__).parent": {
-  "hash": "a85b329b81b8",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "2a94e15441cb",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|Python was not found وهو متسطب": {
   "hash": "c3d413a7881b",
@@ -17050,9 +17060,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|glob و rglob": {
-  "hash": "778204c4bb97",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "17e79a338e34",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|help() و dir()": {
   "hash": "8c06bd491016",
@@ -17060,9 +17070,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|if __name__ == \"__main__\":": {
-  "hash": "ea18a6151a6c",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "b71f1beef72e",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|input() و sys.argv": {
   "hash": "950ce822d3af",
@@ -17100,9 +17110,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|open() و encoding=\"utf-8\"": {
-  "hash": "34e02d3d355b",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "deaaa2f9090f",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|organize_downloads.py": {
   "hash": "bcafb8870a63",
@@ -17125,9 +17135,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|print و f-strings للتقارير": {
-  "hash": "8cac0adf05b8",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "8df807ce9fd8",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|pytest": {
   "hash": "7f796f6299a5",
@@ -17210,9 +17220,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|shutil copy و move و rmtree": {
-  "hash": "00c02a9d3fe5",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "80948981f18f",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|subprocess.run في سكربت": {
   "hash": "36aae824266f",
@@ -17220,9 +17230,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|sys.exit و exit codes": {
-  "hash": "bbe12b1ddc09",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "f2975a2a754c",
+  "date": "2026-12-24",
+  "on": "ubuntu 24.04 (Python 3.12.3) in Docker"
  },
  "python|telegram_bot.py": {
   "hash": "ad557c4f2cd7",
@@ -17459,6 +17469,11 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash, vitest 5.0.3"
  },
+ "quality|toBeVisible مش معناه باين": {
+  "hash": "b31e2df69e62",
+  "date": "2026-12-24",
+  "on": "Windows 11, drills and projects re-run by the reviewer, on the unfixed page"
+ },
  "quality|toEqual و toThrow و rejects": {
   "hash": "b6bc88c1c7b5",
   "date": "2026-10-06",
@@ -17514,10 +17529,25 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash, vitest 5.0.3"
  },
+ "quality|استنى علامة مش مدة": {
+  "hash": "6d0607ac68c9",
+  "date": "2026-12-24",
+  "on": "Windows 11, drills and projects re-run by the reviewer"
+ },
+ "quality|اضغط بالاسم مش بالمكان": {
+  "hash": "60cfe04b7f73",
+  "date": "2026-12-24",
+  "on": "Windows 11, drills and projects re-run by the reviewer"
+ },
  "quality|الاختبار كتب في الداتا الحقيقية": {
   "hash": "01a177c5839f",
   "date": "2026-12-24",
   "on": "Playwright 1.66.1 + Chrome, Node 24.22 (node:sqlite), Git Bash on Windows; reviewed again 24 Dec"
+ },
+ "quality|الخطأ من الإعداد مش من كودك": {
+  "hash": "015337f8cd3d",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.22, Jest 30.5, ts-jest 29.4, ts-node 10.9, TypeScript 5.9; Git Bash, pwsh, PowerShell 5.1"
  },
  "quality|الصورة بايظة والصفحة سليمة": {
   "hash": "404825d02847",
@@ -17528,6 +17558,11 @@
   "hash": "3668aa47a205",
   "date": "2026-12-24",
   "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
+ },
+ "quality|الـ mock لسه شغال": {
+  "hash": "26be369ad0ba",
+  "date": "2026-12-24",
+  "on": "Windows 11, drills and projects re-run by the reviewer"
  },
  "quality|الـ transition واقفة في المتصفح الآلي": {
   "hash": "7dd4cbae5e91",
@@ -17554,10 +17589,20 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash, vitest 5.0.3; docs: playwright"
  },
+ "quality|رحلة دفع كاملة": {
+  "hash": "3db0d56eaa50",
+  "date": "2026-12-24",
+  "on": "Windows 11, drills and projects re-run by the reviewer"
+ },
  "quality|سكربتات الفحص": {
   "hash": "bf6e0c788fd8",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Node 24, npm 11) + node:22-slim"
+ },
+ "quality|صفحة الشكر مش دليل": {
+  "hash": "12d523b1cdc3",
+  "date": "2026-12-24",
+  "on": "Windows 11, Playwright specs on site-2 and site-3, plus check-site.mjs"
  },
  "quality|فحص أسرع": {
   "hash": "fc1730bd0b85",
@@ -19879,6 +19924,11 @@
   "date": "2026-10-08",
   "on": "docs: concept"
  },
+ "sweng|المتذبذب معلومة": {
+  "hash": "4f4633ef91b5",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.22; failure counts also in node:24-alpine"
+ },
  "sweng|ترتيب المراجعة": {
   "hash": "85c96715c4cb",
   "date": "2026-10-08",
@@ -19894,10 +19944,20 @@
   "date": "2026-10-08",
   "on": "docs: concept"
  },
+ "sweng|متغير محسوب ومحدش بيستخدمه": {
+  "hash": "b70408843692",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.22, TypeScript 7.1; the SQL form on postgres:18"
+ },
  "sweng|هرم الاختبارات": {
   "hash": "f917fa335a33",
   "date": "2026-10-08",
   "on": "Windows: Vitest 5.0 unit + integration (Express 5.2); docs: Playwright line"
+ },
+ "sweng|واجهة من غير شاشة": {
+  "hash": "04823296e390",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.22, TypeScript 6.0 and 7.1, Playwright 1.66 with Chrome"
  },
  "swift|@Observable و @Environment": {
   "hash": "d42a5e23094f",
