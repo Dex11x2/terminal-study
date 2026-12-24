@@ -659,7 +659,11 @@ npx ts-node -P tsconfig.json ../side/try-tag.ts`,
           },
           teach: R`## المشروع
 
+فولدرين جنب بعض: [[shop]] المشروع، و [[side]] لتجارب سريعة. كل الأوامر من جوه [[shop]].
+
 ~~~bash
+mkdir shop side
+cd shop
 npm init -y
 npm i -D jest ts-jest ts-node typescript@5.9 @types/node @types/jest
 ~~~
@@ -783,7 +787,7 @@ npx jest --config '{"preset":"ts-jest","testEnvironment":"node","rootDir":"."}' 
 ~~~
 
 ~~~ts ../side/try-tag.ts
-import { priceTag } from "../js/src/price-tag";
+import { priceTag } from "../shop/src/price-tag";
 
 console.log(priceTag(900));
 ~~~

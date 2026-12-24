@@ -582,7 +582,8 @@ export class Route {
 |---|---|
 | بدل المعادلة، نكبّر [[REACH]] لـ 20 | ٣ اختبارات وقعت: لسه السريع بيفلت، وبقى يمسك الخط وانت بعيد عنه |
 | نشيل [[length2 === 0]] | ٢ وقعوا: نقطة لوحدها، ونقطتين فوق بعض (قسمة على صفر بترجّع [[NaN]]، و [[NaN <= 8]] بـ [[false]]) |
-| [[retries]] في الـ CI | الاختبار يخضر، والمستخدم زي ما هو |
+
+و [[retries]] في الـ CI؟ مش محتاجة تجربة: بتغيّر لون الاختبار ومبتلمسش [[touches]]، فالمستخدم زي ما هو. وتاني تمرين بيحسب بتخبّي قد إيه.
 
 والاختبار القديم؟ سيبه أو امسحه، مبقاش بيضيف. لو سبته متعتمدش عليه.
 
@@ -761,6 +762,7 @@ drop: 41 -> 2
             { t: "Martin Fowler: Eradicating Non-Determinism in Tests", url: "https://martinfowler.com/articles/nonDeterminism.html" },
             { t: "Google Testing Blog: Flaky Tests at Google", url: "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html" },
             { t: "Playwright: Retries", url: "https://playwright.dev/docs/test-retries" },
+            { t: "GitHub Docs: Re-running workflows and jobs", url: "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs" },
             { t: "Node.js: Mocking timers and dates", url: "https://nodejs.org/api/test.html" },
           ],
           ci: [
@@ -797,7 +799,7 @@ node --test renewed-until.test.mjs`,
             why: R`العيب ده مبيوقّعش حاجة ومبيطلّعش error. المشترك بيلاحظ لو عدّ على صوابعه، وأغلبهم مبيعدّوش. واللي بياخد باله بيخسر ثقته، لأن التجديد البدري **عقابه** أيام أقل.`,
             how: R`القاعدة: البداية هي الأبعد بين «دلوقتي» و «آخر يوم مدفوع». [[Math.max]] بين رقمين.
 
-حد كتب نص القاعدة: حسب [[currentEnd]]، وبعدين السطر اللي تحته بدأ من [[now]]. التعليق بيقول extends، والمتغير موجود، فاللي بيراجع الكود بعينه بيشوف كل الكلام الصح ويعدّي. والقاعدة متكررة في ٣ ملفات، فواحد اتكتب صح واتنين لأ، ومفيش حاجة بتقارنهم ببعض.`,
+حد كتب نص القاعدة: حسب [[oldEnd]]، وبعدين السطر اللي تحته بدأ من [[now]]. التعليق بيقول extends، والمتغير موجود، فاللي بيراجع الكود بعينه بيشوف كل الكلام الصح ويعدّي. والقاعدة متكررة في ٣ ملفات، فواحد اتكتب صح واتنين لأ، ومفيش حاجة بتقارنهم ببعض.`,
             when: R`أي حاجة بتتمدّ: اشتراك، ضمان، حجز، صلاحية token، مهلة. وأي وقت رقمين من بابين مختلفين يطلعوا مش زي بعض.`,
             mistakes: R`تصلّح الباب اللي اشتكوا منه بس. تمسح المتغير عشان التحذير يسكت. تختبر بمشترك **خلصان** بس، والاتنين بيدّوا نفس الرقم معاه. و [[new Date()]] جوه الدالة، فالاختبار نتيجته بتتغيّر كل يوم.`
           },
@@ -839,7 +841,7 @@ import { DAY, type Member } from "./member.ts";
 
 // renewing the same plan extends what is left
 export function renewAtDesk(member: Member, days: number): Member {
-  const currentEnd = member.paidUntil ?? new Date();
+  const oldEnd = member.paidUntil ?? new Date();
   return { ...member, paidUntil: new Date(Date.now() + days * DAY) };
 }
 ~~~
@@ -850,7 +852,7 @@ import { DAY, type Member } from "./member.ts";
 // renewing the same plan extends what is left
 export function renewOnline(member: Member, days: number): Member {
   const now = new Date();
-  const currentEnd = member.paidUntil && member.paidUntil > now ? member.paidUntil : now;
+  const oldEnd = member.paidUntil && member.paidUntil > now ? member.paidUntil : now;
   const paidUntil = new Date(now.getTime() + days * DAY);
   return { ...member, paidUntil };
 }
@@ -915,8 +917,8 @@ src/online.ts:3:// renewing the same plan extends what is left
 ## ٣. الدليل: متغير اتحسب ومحدش قراه
 
 ~~~text npx tsc --noUnusedLocals
-src/desk.ts(5,9): error TS6133: 'currentEnd' is declared but its value is never read.
-src/online.ts(6,9): error TS6133: 'currentEnd' is declared but its value is never read.
+src/desk.ts(5,9): error TS6133: 'oldEnd' is declared but its value is never read.
+src/online.ts(6,9): error TS6133: 'oldEnd' is declared but its value is never read.
 ~~~
 
 الملفين البايظين، وبس. و [[npx tsc]] من غير الفلاج كان بيقول تمام.
