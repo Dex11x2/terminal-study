@@ -61,7 +61,7 @@ Omar: Es ist leider dringend. Es geht mir sehr schlecht. || الأمر للأس�
 Praxis: Gut, dann kommen Sie heute um elf Uhr. Sie müssen aber ein bisschen warten. || حسنًا، تعال إذن اليوم في الحادية عشرة. لكن عليك أن تنتظر قليلًا.
 Omar: Kein Problem. Vielen Dank! || لا مشكلة. شكرًا جزيلًا!
 Praxis: Bringen Sie bitte Ihre Versichertenkarte mit. || أحضر بطاقة التأمين معك من فضلك.
-Omar: Ja, mache ich. Bis später! || نعم، سأفعل. إلى اللقاء!
+Omar: Ja, mache ich. Bis später! || نعم، سأفعل. إلى اللقاء لاحقًا!
 ~~~
 
 هذا نموذج للإجابة.
@@ -1074,7 +1074,7 @@ Wenn ich Zeit habe, gehe ich schwimmen. || إن كان لدي وقت، أذهب 
 1. بعد [[wenn]] **يذهب الفعل إلى آخر الجملة**: [[Wenn Sie Fieber haben]]، [[wenn ich Zeit habe]].
 2. بعد الفاصلة **تبدأ الجملة الثانية بالفعل**: [[…, nehmen Sie eine Tablette]]، [[…, gehe ich schwimmen]].
 
-في امتحان A1 يكفي أن تفهم [[wenn]]، وتكوين هذه الجمل بنفسك من مستوى A2. لكنك ستسمعها من أول يوم عند الطبيب وفي التعليمات، فاحفظها الآن جملًا جاهزة.
+[[wenn]] مذكورة في قائمة قواعد Goethe A1، لكن ترتيب جملتها يُشرح عادة في A2. ومع ذلك ستسمعها من أول يوم عند الطبيب وفي التعليمات، فاحفظها الآن جملًا جاهزة.
 
 ~~~order Ordnen Sie. (رتّب الكلمات)
 Wenn / Sie / Schmerzen / haben, / nehmen / Sie / eine Tablette. || إن كان عندك ألم، فتناول قرصًا. (ابدأ بـ Wenn)
@@ -1287,7 +1287,7 @@ Mir geht es heute besser. || أنا اليوم أفضل.
 Am besten schläfst du acht Stunden. || الأفضل أن تنام ٨ ساعات.
 ~~~
 
-[[gut]] و [[viel]] و [[gern]] شاذة (كما في العربية «جيد ← أفضل»)، وهذه الصيغ موجودة في قائمة كلمات Goethe A1. أما بقية الصفات (مثل [[schneller]]) ففي درس المقارنة في الوحدة القادمة.
+[[gut]] و [[viel]] و [[gern]] شاذة (كما في العربية «جيد ← أفضل»)، وفي قائمة كلمات Goethe A1 منها [[besser]] و [[am besten]] و [[mehr]] و [[lieber]]. أما بقية الصفات (مثل [[schneller]]) ففي درس المقارنة في الوحدة القادمة.
 
 ~~~fill Ergänzen Sie: mehr, besser oder lieber. (أكمل)
 Ich trinke [lieber] Tee als Kaffee. (gern) || أفضّل الشاي على القهوة.
