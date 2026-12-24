@@ -1840,14 +1840,22 @@ f: Ich trinke am liebsten Tee.
             { lvl: 'سريع', t: R`**Ergänzen Sie die Tabelle.** (اكتب «أكثر» و«الأكثر») (١) klein (٢) alt (٣) groß (٤) gut (٥) viel (٦) kalt (٧) teuer (٨) gern`,
               done: R`الثمانية صحيحة، مع النقطتين في alt و groß و kalt، والشاذة gut و viel و gern، و teurer بلا e`,
               sol: R`~~~text
-klein   kleiner   am kleinsten   (١) صغير
-alt     älter     am ältesten    (٢) قديم، كبير في السن
-groß    größer    am größten     (٣) كبير
-gut     besser    am besten      (٤) جيد
-viel    mehr      am meisten     (٥) كثير
-kalt    kälter    am kältesten   (٦) بارد
-teuer   teurer    am teuersten   (٧) غالٍ
-gern    lieber    am liebsten    (٨) بكل سرور (يحبّ)
+klein   kleiner   am kleinsten
+  (١) صغير
+alt     älter     am ältesten
+  (٢) قديم، كبير في السن
+groß    größer    am größten
+  (٣) كبير
+gut     besser    am besten
+  (٤) جيد
+viel    mehr      am meisten
+  (٥) كثير
+kalt    kälter    am kältesten
+  (٦) بارد
+teuer   teurer    am teuersten
+  (٧) غالٍ
+gern    lieber    am liebsten
+  (٨) بكل سرور (يحبّ)
 ~~~
 
 **لماذا:** [[klein]] عادية. [[alt]] و [[groß]] و [[kalt]] قصيرة وفيها a/o ← النقطتان. و [[ältesten]] و [[kältesten]] بـ [[-esten]] لأنهما تنتهيان بـ t. و [[größten]] تنتهي بـ ß ولا تحتاج e زائدة (هذا أشهر استثناء). و [[gut]] و [[viel]] و [[gern]] شاذة. و [[teuer]] تسقط منها e: [[teurer]] لا «teuerer».` },
@@ -2062,11 +2070,16 @@ m: Wegen eines Unfalls fährt die Straßenbahn Linie drei heute nicht. Bitte neh
             { lvl: 'تطبيق', t: R`**Füllen Sie das Formular aus.** (املأ الاستمارة) [[Karim Hassan, 28 Jahre, möchte eine Monatskarte für den Bus kaufen. Er wohnt in der Lindenstraße 7 in 50667 Köln. Die Karte soll ab dem 1. März gelten. Er ist Student. Seine E-Mail ist k.hassan@example.com.]] املأ: (١) Adresse (٢) Gültig ab (٣) Ermäßigung (تخفيض): ☐ Student ☐ Rentner ☐ keine (٤) E-Mail (٥) Alter`,
               done: R`الخانات الخمس صحيحة، والمعلومة وحدها بلا جمل`,
               sol: R`~~~text Monatskarte · Antrag
-Adresse:      Lindenstraße 7, 50667 Köln   العنوان
-Gültig ab:    01.03.                       صالحة ابتداءً من ١ مارس
-Ermäßigung:   ☒ Student                    تخفيض: طالب جامعي
-E-Mail:       k.hassan@example.com         البريد الإلكتروني
-Alter:        28                           العمر
+Adresse:      Lindenstraße 7, 50667 Köln
+  العنوان
+Gültig ab:    01.03.
+  صالحة ابتداءً من ١ مارس
+Ermäßigung:   ☒ Student
+  تخفيض: طالب جامعي
+E-Mail:       k.hassan@example.com
+  البريد الإلكتروني
+Alter:        28
+  العمر
 ~~~
 
 **لماذا:** [[gültig ab]] = صالحة ابتداءً من. و [[Ermäßigung]] = تخفيض، وللطالب تخفيض. والعنوان في ألمانيا: الشارع ورقم البيت، ثم الرمز البريدي والمدينة. أما [[eine Monatskarte für den Bus]] فهي موضوع الاستمارة نفسه، وليست لها خانة.` },
