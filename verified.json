@@ -2160,24 +2160,24 @@
   "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
  },
  "bash|fdisk و mkfs و dd": {
-  "hash": "50efd3a62d7f",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
+  "hash": "ce87d5ad2b94",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 Docker containers (bash-lab-hw*), one lab run per lesson + projects run; sensors-detect, real USB/wifi lines and mac commands: docs"
  },
  "bash|ffmpeg": {
-  "hash": "2ac6b59f089a",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
+  "hash": "4d2c1ffb3a82",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container ffmpeg 6.1.1 (lesson) + Git Bash ffmpeg 9.0.2 (drills)"
  },
  "bash|ffmpeg مع برنامجك: صور وصوت خام وفريمات في pipe وقص عند السكتات": {
-  "hash": "4267f2b360ae",
-  "date": "2026-12-23",
-  "on": "Git Bash on Windows, ffmpeg 9.0.2 (Gyan), Node 24; generated testsrc2/sine media; deadlock reproduced with timeout"
+  "hash": "9e3c35e0697a",
+  "date": "2026-12-24",
+  "on": "Windows 11 Git Bash, ffmpeg 9.0.2, Python 3.14, Node; YouTube format ids and Python stdin deadlock: docs"
  },
  "bash|ffmpeg: افحص فيديو من غير ما تتفرج عليه": {
-  "hash": "4b07e0f0b36a",
-  "date": "2026-12-22",
-  "on": "Git Bash on Windows, ffmpeg 9.0.2 (Gyan), testsrc2 lab video"
+  "hash": "3ebcfaf2c777",
+  "date": "2026-12-24",
+  "on": "Windows 11 Git Bash, ffmpeg 9.0.2, Python 3.14, Node; YouTube format ids and Python stdin deadlock: docs"
  },
  "bash|file / stat": {
   "hash": "e4663f9090c0",
@@ -2200,9 +2200,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|free -h": {
-  "hash": "6f6f938da30c",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
+  "hash": "67613fb3fdeb",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 Docker containers (bash-lab-hw*), one lab run per lesson + projects run; sensors-detect, real USB/wifi lines and mac commands: docs"
  },
  "bash|function": {
   "hash": "3a7da3643387",
@@ -2330,9 +2330,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
  },
  "bash|lsusb و lspci و lshw": {
-  "hash": "5d3a91cbb52d",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "e0e87254da84",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 Docker containers (bash-lab-hw*), one lab run per lesson + projects run; sensors-detect, real USB/wifi lines and mac commands: docs"
  },
  "bash|make": {
   "hash": "9cc4526e23c0",
@@ -2395,9 +2395,9 @@
   "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|nice و renice و ionice": {
-  "hash": "87b852c55a2e",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "ca8f813db1fe",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 Docker containers (bash-lab-hw*), one lab run per lesson + projects run; sensors-detect, real USB/wifi lines and mac commands: docs"
  },
  "bash|nmap": {
   "hash": "00d368f18eb2",
@@ -2690,9 +2690,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|vmstat و iostat": {
-  "hash": "d8bcab4a812b",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
+  "hash": "9210c4eab622",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 Docker containers (bash-lab-hw*), one lab run per lesson + projects run; sensors-detect, real USB/wifi lines and mac commands: docs"
  },
  "bash|wakeonlan و ethtool": {
   "hash": "1784342653b7",
@@ -2850,9 +2850,9 @@
   "on": "docker run --rm ubuntu:24.04 (bash 5.2.21, findutils 4.9.0); every teach output fence rerun from one run; fake short ls -l replaced with real output"
  },
  "bash|نزّل مقطع وحلّله من الترمنال: yt-dlp في فولدر لوحده و ffprobe و tile": {
-  "hash": "7ae768220169",
-  "date": "2026-12-22",
-  "on": "Git Bash on Windows, py 3.14, yt-dlp 2026.12.12 via pip --target, local http.server with a testsrc2 clip, ffmpeg 9.0.2"
+  "hash": "944de65d28dc",
+  "date": "2026-12-24",
+  "on": "Windows 11 Git Bash, ffmpeg 9.0.2, Python 3.14, Node; YouTube format ids and Python stdin deadlock: docs"
  },
  "career|ATS": {
   "hash": "77260d3a217c",
