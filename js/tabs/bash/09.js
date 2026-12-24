@@ -434,6 +434,9 @@ curl -I https://google.com
 curl -X POST http://localhost:3000/api/users -H "Content-Type: application/json" -d '{"name":"test"}'
 curl -o logo.png https://example.com/logo.png`,
           try: "هات بيانات يوزر GitHub بتاعك، وبعدين اعرض الهيدرز بس لموقع من مواقعك.",
+          ref: [
+            { t: R`curl(1)`, url: "https://curl.se/docs/manpage.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعرف كود الرد بس من غير الصفحة: [[curl -s -o /dev/null -w '%{http_code}\n' https://example.com]].`, done: R`بيطبع 200 لوحده في سطر، من غير HTML. وجرّب نفس الأمر على [[https://example.com/nope]] وشوف الكود اتغيّر لإيه.`, sol: R`~~~bash
 curl -s -o /dev/null -w '%{http_code}\n' https://example.com
@@ -852,6 +855,9 @@ exit=28
 مفيش رد مش معناه إن السيرفر واقع: سيرفرات وفايروولات كتير بتقفل ping عن قصد. اتأكد بـ [[curl]] أو [[nc -zv]].`,
           example: "ping -c 4 google.com",
           try: "اعمل ping على IP السيرفر بتاعك وشوف الـ time.",
+          ref: [
+            { t: R`ping(8)`, url: "https://man7.org/linux/man-pages/man8/ping.8.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[ping -c 4 127.0.0.1]] واقرا آخر سطرين.`, done: R`الأمر بيقف لوحده بعد ٤ ردود، وآخر سطرين: [[4 packets transmitted, 4 received, 0% packet loss]] وسطر [[rtt min/avg/max/mdev]] بأرقام صغيرة جدًا (أقل من ملّي ثانية) لأنك بتكلّم جهازك.`, sol: R`~~~bash
 ping -c 4 127.0.0.1
@@ -1038,6 +1044,10 @@ rtt min/avg/max/mdev = 44.977/110.826/214.978/65.123 ms
 sudo ss -tulpn | grep 3000
 lsof -i :3000`,
           try: "شغّل [[python3 -m http.server 3000]] واعرف الـ PID بتاعه من البورت.",
+          ref: [
+            { t: R`ss(8)`, url: "https://man7.org/linux/man-pages/man8/ss.8.html" },
+            { t: R`lsof(8)`, url: "https://manpages.ubuntu.com/manpages/noble/man8/lsof.8.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[python3 -m http.server 8000 &]]، وبعدين [[ss -tlnp | grep 8000]] وقارن الرقم بـ [[echo $!]].`, done: R`سطر فيه [[LISTEN]] و [[0.0.0.0:8000]] وفي آخره [[users:(("python3",pid=...]] بنفس الرقم اللي طبعه [[echo $!]]. (من غير sudo [[ss]] بيوريك اسم البرنامج للبرامج بتاعتك انت بس.)`, sol: R`~~~bash
 python3 -m http.server 8000 > /dev/null 2>&1 &
@@ -1265,6 +1275,10 @@ ssh-copy-id root@203.0.113.10
 ssh root@203.0.113.10
 ssh -p 2222 user@203.0.113.10`,
           try: "اعمل مفتاح وادخل سيرفرك بيه، وبعدين اعمل alias في [[~/.ssh/config]] (Host، HostName، User) وادخل بـ [[ssh myvps]].",
+          ref: [
+            { t: R`ssh(1)`, url: "https://man7.org/linux/man-pages/man1/ssh.1.html" },
+            { t: R`ssh_config(5)`, url: "https://man7.org/linux/man-pages/man5/ssh_config.5.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**ابني:** اعمل مفتاح للتجربة من غير باسورد: [[ssh-keygen -t ed25519 -f ~/.ssh/lab_key -N '' -C lab]]، وبعدين اعرض بصمته بـ [[ssh-keygen -lf ~/.ssh/lab_key.pub]].`, done: R`فيه ملفين [[lab_key]] و [[lab_key.pub]]، و [[stat -c %a ~/.ssh/lab_key]] بيطبع 600 (انت بس اللي تقراه)، والبصمة سطر أوله [[256 SHA256:]] وآخره [[lab (ED25519)]].`, sol: R`~~~bash
 ssh-keygen -t ed25519 -f ~/.ssh/lab_key -N '' -C lab
@@ -1682,6 +1696,13 @@ scp root@203.0.113.10:/var/log/nginx/error.log .
 rsync -avz --exclude node_modules ./ root@203.0.113.10:/var/www/app/
 rsync -avz --dry-run ./ root@203.0.113.10:/var/www/app/`,
           try: "اعمل rsync بـ [[--dry-run]] لفولدر lab على السيرفر وشوف هينقل إيه.",
+          ref: [
+            { t: R`scp(1)`, url: "https://man7.org/linux/man-pages/man1/scp.1.html" },
+            { t: R`rsync(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/rsync.1.html" },
+          ],
+          pre: [
+            { to: "bash/ssh", why: R`scp و rsync بيشتغلوا فوق ssh` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`الشَرطة اللي في الآخر: اعمل [[src]] فيه ملفين، وبعدين [[rsync -a src/ dst1/]] و [[rsync -a src dst2/]]، وبص على الاتنين بـ [[ls]].`, done: R`[[ls dst1]] بيطلّع الملفين على طول، و [[ls dst2]] بيطلّع فولدر اسمه [[src]] والملفين جواه. يعني [[src/]] معناها «اللي جوه src» و [[src]] معناها «الفولدر نفسه».`, sol: R`~~~bash
 mkdir src && echo a > src/a && echo b > src/b

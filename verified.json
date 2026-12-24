@@ -2065,9 +2065,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|curl": {
-  "hash": "6150f3b978c7",
+  "hash": "8908305ba16b",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-tar): g9 curl lab (local echo server, self-signed TLS)"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|curl -w '%{http_code}'": {
   "hash": "5ab80f315757",
@@ -2450,9 +2450,9 @@
   "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|ping": {
-  "hash": "dd944598cf83",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
+  "hash": "f6354d338bfa",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|preflight.sh": {
   "hash": "d777d474b0c1",
@@ -2495,9 +2495,9 @@
   "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|scp / rsync": {
-  "hash": "1578b8119197",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "c822c8ffd1d4",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|sed": {
   "hash": "852d7b870989",
@@ -2595,14 +2595,14 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, ali)"
  },
  "bash|ss / lsof": {
-  "hash": "80051db146f6",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
+  "hash": "63d188afd08f",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|ssh": {
-  "hash": "ddf44a02a3f6",
+  "hash": "c4cb5106c7c5",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-tar): g9 curl lab (local echo server, self-signed TLS) + 3-container ssh lab (client/jump/target)"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|ssh -L": {
   "hash": "35af90b9e550",
