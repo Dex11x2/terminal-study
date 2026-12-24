@@ -11785,9 +11785,9 @@
   "on": "Windows, Node 24.22 (multi-file sols run with their entry file), Chromium for the parseint-trap page"
  },
  "js|احسب قبل ما تكبّر الداتا": {
-  "hash": "c0a6dcd8c766",
+  "hash": "e82ea039fa1f",
   "date": "2026-12-24",
-  "on": "windows + node:24-alpine"
+  "on": "Chrome 159 headless, node 24, windows"
  },
  "js|اختار التركيبة الصح": {
   "hash": "f0d370b86e4d",
@@ -11848,6 +11848,11 @@
   "hash": "4ad25519b361",
   "date": "2026-11-21",
   "on": "Chrome 158 via Playwright on local node:http servers, Node 24.22, axe for the projects"
+ },
+ "js|الصفحة بتعرض مشروع تاني": {
+  "hash": "570fa5418856",
+  "date": "2026-12-24",
+  "on": "Chrome 159 headless, node 24, windows"
  },
  "js|الـ DOM مش مكان الحالة": {
   "hash": "f68befe1186f",
