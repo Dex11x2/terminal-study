@@ -97,7 +97,7 @@ shed     <- shade
 
 [[gates]] و [[shade]] اتطابقوا مع [[gate]] و [[shed]] رغم الاختلاف، و [[a]] و [[and]] اتفوّتوا. ولاحظ إن [[the]] الأولى ملهاش سطر: اتسمعت [[a]]، ومفيش بينهم أي شبه.
 
-والمقارنة (بتستخدم [[toWords]] من القسم ٢):
+والمقارنة (بتستورد [[toWords]] و [[align]] من ملفات القسمين ١ و ٢):
 
 ~~~text الناتج
 {"score":"100%","missing":"-","extra":"-","changed":"-"}
@@ -107,7 +107,9 @@ shed     <- shade
 ~~~
 
 التسجيل التالت نتيجته ١٠٠٪ وفيه مشكلة: [[thank you for watching]]. فالنسبة لوحدها مش كفاية، [[extra]] لازم تتبص. ولو الجملة مش هي خالص (السطر الأخير) النسبة ١٣٪ من كلمة واحدة بالصدفة، فحط حد زي ٨٠٪ وراجع اللي تحته.`,
-          solCode: R`function compare(expected, heard) {
+          solCode: R`import { toWords } from "./words-lib.mjs";
+import { align } from "./align-lib.mjs";
+function compare(expected, heard) {
   const a = toWords(expected), b = toWords(heard), pairs = align(a, b);
   const usedA = new Set(pairs.map(p => p[0])), usedB = new Set(pairs.map(p => p[1]));
   return {
@@ -135,9 +137,9 @@ for (const heard of ["The train to the harbour leaves at nine.", "The train to t
 
 عايزين نعرف كل جملة بدأت وخلصت فين.
 
-البيانات دي متولّدة بكود، فاحنا عارفين الأوقات الحقيقية ([[truth]]) ونقدر نقيس بيها. لو هتشغّل معانا، احفظها في [[align-data.mjs]]. والدوال اللي جاية كل واحدة بتستورد اللي قبلها:
+البيانات دي متولّدة بكود، فاحنا عارفين الأوقات الحقيقية ([[truth]]) ونقدر نقيس بيها. لو هتشغّل معانا، اعمل فولدر وحط فيه الملفات دي، وكل ملف اسمه مكتوب فوق الكود بتاعه. وأي بلوك فيه [[console.log]] من غير اسم، احفظه بأي اسم آخره [[.mjs]] في نفس الفولدر وشغّله بـ [[node]].
 
-~~~js
+~~~js align-data.mjs
 export const lines = ["The small door opens at seven", "Call the office on zero one two five five", "There are twenty four chairs in the hall", "The heater", "The heater is broken", "Please close the window"];
 const spoken = lines.map(line => line.toLowerCase().split(" "));
 export const truth = [];
@@ -178,13 +180,19 @@ for (const [text, covers = 1, line] of typed) {
 
 التشابه بيتحسب بعدد التعديلات. [[shed]] و [[shade]]: نبدّل [[e]] بـ [[a]]، ونضيف [[e]] في الآخر. تعديلين على أطول كلمة (٥ حروف): [[1 - 2/5 = 0.6]]. والحد [[0.5]] بيقبلها. لو الحد عالي ([[0.9]])، كل كلمة اتسمعت غلط شوية هتضيع، والكلمة دي لسه بتقول «انت هنا».
 
+الكود هو كود المثال. انقل منه الدالتين [[similarity]] و [[align]] لملف اسمه [[align-lib.mjs]]، وآخر سطر فيه:
+
+~~~js align-lib.mjs (آخر سطر)
+export { similarity, align };
+~~~
+
 ---
 
 ## ٢. الأرقام
 
-جرّبنا على التسجيل، مرة والأرقام زي ما هي ومرة بعد ما حوّلناها لكلام:
+الأداة بتكتب [[24]]، والنص عندنا [[twenty four]]، ومفيش أي تشابه حروف بينهم. فقبل المقارنة حوّل الاتنين لنفس الشكل:
 
-~~~js
+~~~js words-lib.mjs
 const ones = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 function numberWords(digits) {
@@ -196,6 +204,16 @@ function numberWords(digits) {
 function toWords(text) {
   return text.toLowerCase().replace(/[^a-z0-9' ]/g, " ").split(/\s+/).filter(Boolean).flatMap(w => (/^\d+$/.test(w) ? numberWords(w) : [w]));
 }
+export { numberWords, toWords };
+~~~
+
+وتجربته:
+
+~~~js
+import { toWords } from "./words-lib.mjs";
+console.log(toWords("Room 24, please."));
+console.log(toWords("Call 01255"));
+console.log(toWords("It's 7 o'clock"));
 ~~~
 
 ~~~text الناتج
@@ -208,7 +226,9 @@ function toWords(text) {
 
 وبعدين كلمات كل الجمل في قايمة واحدة، وكل كلمة فاكرة جملتها:
 
-~~~js
+~~~js match-lib.mjs
+import { align } from "./align-lib.mjs";
+import { toWords } from "./words-lib.mjs";
 export function matchLines(lines, heard, words = toWords) {
   const script = lines.flatMap((text, line) => toWords(text).map(word => ({ line, word })));
   const spoken = heard.flatMap(h => words(h.text).map(word => ({ word, start: h.start, end: h.end })));
@@ -216,6 +236,13 @@ export function matchLines(lines, heard, words = toWords) {
   for (const [i, j] of align(script.map(s => s.word), spoken.map(s => s.word))) found[script[i].line].hits.push(spoken[j]);
   return found;
 }
+~~~
+
+ونجرّب على التسجيل مرتين: مرة والأرقام زي ما هي، ومرة بعد ما حوّلناها لكلام:
+
+~~~js
+import { matchLines } from "./match-lib.mjs";
+import { lines, heard } from "./align-data.mjs";
 const report = found => found.map(f => {
   const span = f.hits.length > 0 ? f.hits[0].start.toFixed(2) + " - " + f.hits.at(-1).end.toFixed(2) : "not heard";
   return String(f.line + 1) + "  " + (f.hits.length + "/" + f.total).padEnd(5) + span.padEnd(15) + (f.hits.length < f.total ? "CHECK  " : "ok     ") + f.text;
@@ -254,6 +281,8 @@ numbers turned into words:
 نشوف السكتات الطويلة في المنطقة دي:
 
 ~~~js
+import { matchLines } from "./match-lib.mjs";
+import { lines, heard, loudness } from "./align-data.mjs";
 const quiet = [];
 for (let i = 0; i < loudness.length; i++) {
   const from = i;
@@ -276,6 +305,8 @@ long pauses between line 3 and line 6:
 بين نهاية الجملة ٣ وبداية ٦ فيه تلات سكتات، يعني قطعتين كلام: هما ٤ و ٥. فنكتب الأوقات بالإيد في ملف تصليحات، منفصل عن الناتج، عشان يعيش لو أعدنا التشغيل:
 
 ~~~js
+import { matchLines } from "./match-lib.mjs";
+import { lines, heard } from "./align-data.mjs";
 const fixes = { 4: [10.88, 12.24], 5: [12.24, 14.36] };
 const clips = matchLines(lines, heard).map(f => {
   const number = f.line + 1;
@@ -304,10 +335,12 @@ fixes for lines that do not exist: 0
 
 ## ٤. تقطع فين؟
 
-أوقات الكلمات من الأداة تقريبية، ممكن تغلط بأعشار الثانية. فالقطع عليها بيبلع آخر حرف. السكتة نفسها بتتقاس من الصوت: كل ١٠ مللي ثانية مستوى، وأي ١٢٠ مللي أو أكتر تحت حد معيّن = سكتة.
+أوقات الكلمات من الأداة تقريبية، ممكن تغلط بأعشار الثانية. فالقطع عليها بيبلع آخر حرف. السكتة نفسها بتتقاس من الصوت: كل ١٠ مللي ثانية مستوى، وأي ١٥٠ مللي أو أكتر تحت حد معيّن = سكتة. (بين الكلمات هنا ٨٠ مللي بس، فمش بتتحسب.)
 
 ~~~js
-function silences(loudness, quiet = -40, shortest = 0.12) {
+import { matchLines } from "./match-lib.mjs";
+import { lines, heard, truth, loudness } from "./align-data.mjs";
+function silences(loudness, quiet = -40, shortest = 0.15) {
   const list = [];
   for (let i = 0; i < loudness.length; i++) {
     if (loudness[i] > quiet) continue;
@@ -327,7 +360,6 @@ function cutBetween(before, after, gaps) {
 const insideWord = t => truth.some(w => t > w.start && t < w.end);
 const found = matchLines(lines, heard).filter(f => f.hits.length === f.total);
 const gaps = silences(loudness);
-let byWord = 0, bySilence = 0;
 for (let i = 0; i + 1 < found.length; i++) {
   if (found[i + 1].line !== found[i].line + 1) continue;
   const end = found[i].hits.at(-1).end, start = found[i + 1].hits[0].start;
@@ -351,7 +383,7 @@ after line 3 | word time 10.33 CUTS A WORD | silence 10.88 clear
 ~~~bash
 ffmpeg -v error -y -f lavfi -i "aevalsrc='0.3*sin(2*PI*440*t)*(lt(mod(t,2),1.4))':s=16000:d=6" beeps.wav
 ffmpeg -hide_banner -i beeps.wav -af silencedetect=noise=-40dB:d=0.3 -f null - 2>&1 | grep silence_
-ffmpeg -v error -y -ss 1.7 -to 3.7 -i beeps.wav -af "afade=t=in:d=0.015,areverse,afade=t=in:d=0.03,areverse" part2.wav
+ffmpeg -v error -y -ss 1.7 -to 3.7 -i beeps.wav -af "afade=t=in:d=0.01,areverse,afade=t=in:d=0.02,areverse" part2.wav
 ffprobe -v error -show_entries format=duration -of csv=p=0 part2.wav
 ffmpeg -v error -i part2.wav -f s16le -ac 1 -ar 16000 - | wc -c
 ~~~
@@ -372,8 +404,8 @@ ffmpeg -v error -i part2.wav -f s16le -ac 1 -ar 16000 - | wc -c
 | [[silencedetect=noise=-40dB:d=0.3]] | يطبع كل سكتة أهدى من ٤٠- dB وأطول من ٠.٣ ثانية |
 | [[-f null -]] | اقرا الملف كله ومتكتبش ناتج |
 | [[-ss 1.7 -to 3.7]] | من نص السكتة الأولى لنص التانية |
-| [[afade=t=in:d=0.015]] | دخول ناعم في أول ١٥ مللي، عشان ميبقاش فيه طقة |
-| [[areverse,afade...,areverse]] | اقلب، ودخول ناعم ٣٠ مللي، واقلب تاني = خروج ناعم من غير ما نعرف طول الملف |
+| [[afade=t=in:d=0.01]] | دخول ناعم في أول ١٠ مللي، عشان ميبقاش فيه طقة |
+| [[areverse,afade...,areverse]] | اقلب، ودخول ناعم ٢٠ مللي، واقلب تاني = خروج ناعم من غير ما نعرف طول الملف |
 | [[-f s16le -ac 1 -ar 16000 -]] | أرقام الصوت خام على stdout: قناة واحدة و ١٦ ألف رقم في الثانية، وكل رقم ٢ بايت. ثانيتين = ٦٤٠٠٠ بايت |
 
 السطر الأخير هو اللي بيدّيك الأرقام اللي بتحسب منها المستوى في كودك.
@@ -430,6 +462,7 @@ print(repair(row([[4, 4], [0, 5], [0, 5], [0, 5], [0, 5], [0, 5], [1, 8]])));
 اقتراح منطقي: «من غير أداة خالص. وزّع وقت الملف على الجمل حسب طول النص». نجرّبه على التسجيل ده، لأننا **عارفين إجابته**:
 
 ~~~js
+import { lines, truth } from "./align-data.mjs";
 const starts = lines.map((_, line) => truth.find(w => w.line === line).start);
 const total = truth.at(-1).end + 0.6;
 const letters = lines.map(text => text.length), all = letters.reduce((a, b) => a + b);
@@ -495,6 +528,7 @@ the / a:      0
 
 [[gates]] زيادة حرف واحد على ٥. و [[the]] و [[a]]: ٣ تعديلات على ٣ حروف، صفر. لو الحد صفر أي كلمتين هيتقبلوا، والمحاذاة هتملا الفراغات بأزواج ملهاش معنى، فالتقرير هيقول إن كل حاجة اتسمعت.` },
             { lvl: 'تطبيق', t: R`**ابني حاجة:** الأداة ممكن تكتب [[1st]] و [[22nd]] و [[1987]]. اكتب [[ordinalWords]] و [[yearWords]] يحوّلوهم لكلام. خد بالك من [[twelfth]] و [[thirtieth]] و [[1905]] و [[1900]].`, done: R`السبع حالات طلعوا صح.`, sol: R`~~~js
+import { numberWords } from "./words-lib.mjs";
 const special = { first: 1, second: 2, third: 3, fifth: 5, eighth: 8, ninth: 9, twelfth: 12 };
 function ordinalWords(text) {
   const words = numberWords(text.replace(/(st|nd|rd|th)$/, ""));
@@ -512,7 +546,7 @@ for (const text of ["1st", "22nd", "30th", "12th"]) console.log(text, "->", ordi
 for (const year of ["1987", "1905", "1900"]) console.log(year, "->", yearWords(year).join(" "));
 ~~~
 
-الدالة [[numberWords]] من القسم ٢.
+الملف [[words-lib.mjs]] من القسم ٢.
 
 ~~~text الناتج
 1st -> first
