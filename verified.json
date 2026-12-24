@@ -5379,6 +5379,11 @@
   "date": "2026-12-24",
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
+ "css|مكتوب ومش بيتطبّق: اقرا out.css": {
+  "hash": "d04e9df9416d",
+  "date": "2026-12-24",
+  "on": "Tailwind 4.3.3 CLI + Next 16.5.3 on Windows, Chrome headless at 390 and 900"
+ },
  "css|ملخص الأخطاء": {
   "hash": "1df2755ed4a3",
   "date": "2026-12-24",
