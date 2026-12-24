@@ -351,7 +351,7 @@ article.cmd blockquote,article.cmd :is(.note,.tip,.callout){border:0;background:
   @layer xforce{.lp-intro .cmd-h .name,body:not(.lang) .lp-intro .cmd-h .name{font-size:26px!important}}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media print{#x-top,#x-foot,#x-after,.x-cside,.x-cbar,.x-cqs,#x-rev,#x-proj,#x-can,.x-more,.lp-top,.lp-foot,.lp-side,.x-div,.x-lsw,.x-wt{display:none!important}.x-cwrap{display:block}.x-lp{position:static;display:block}.x-lp .lp-body,.x-wb{overflow:visible}.x-lp .lp-step[hidden]{display:block!important}.x-ub{padding:0}}
+@media print{#x-top,#x-foot,#x-after,.x-cside,.x-cbar,.x-cqs,#x-rev,#x-proj,#x-can,.x-more,.lp-top,.lp-foot,.lp-side,.x-div,.x-lsw,.x-wt{display:none!important}.x-cwrap{display:block}.x-lp{position:static;display:block}.x-lp .lp-body,.x-wb{overflow:visible}.x-lp .lp-step[hidden]{display:block!important}.x-ub{padding:12px 18px}.x-cbox .x-seg,.x-seg,.x-left{display:none!important}}
 
 /* ---------- the solution button: easy to find, quiet next to the exercise ---------- */
 .psol--sol{margin:16px 0 8px;box-shadow:none;overflow:visible}
