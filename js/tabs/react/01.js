@@ -795,6 +795,19 @@ body { margin: 0; background: #fff; }
 </html>
 ~~~
 
+~~~tsx src/main.tsx
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.tsx'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+~~~
+
 ~~~ts vite.config.ts
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
@@ -814,7 +827,54 @@ export default defineConfig({
 ~~~
 
 
-و [[.github/workflows/deploy.yml]] هو الملف الكامل اللي في درس «أول نشر»، من غير أي تغيير. وامسح [[public/icons.svg]] و [[src/assets]] بتوع القالب، محدش بيستخدمهم.
+~~~yaml .github/workflows/deploy.yml
+name: Deploy static content to Pages
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: $__{{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Setup Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: './dist'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+~~~
+
+
+وامسح [[public/icons.svg]] و [[src/assets]] بتوع القالب، محدش بيستخدمهم.
 
 **ترتيب البناء:**
 
@@ -1494,6 +1554,7 @@ setInterval(() => { waiting += 1; root.render(<App />); }, 1000);
                 checks: [
                   { say: R`[[PageHeader]] و [[PageFooter]] اترسموا مرة، و [[ClinicCard]] مرتين`, run: R`return renders('PageHeader') === 1 && renders('PageFooter') === 1 && renders('ClinicCard') === 2` },
                   { say: R`الصفحة نفس العناصر بنفس الترتيب`, run: R`return [...$('main').children].map(e => e.tagName).join() === 'HEADER,SECTION,SECTION,FOOTER'` },
+                  { say: R`التعريفات برّه [[App]] مش جواها`, run: R`const m = src.match(/function App\([^]*?\n\}/); return !!m && !/function (?!App)[A-Z]|const [A-Z]\w* =/.test(m[0])` },
                   { say: R`ونفس الكلام`, run: R`return text('main').replace(/\s+/g, '') === 'دورك احجز وانت في البيت عيادة النخيل أقرب ميعاد: بكرة عيادة النخيل أقرب ميعاد: بكرة مفتوح من السبت للخميس'.replace(/\s+/g, '')` }
                 ] },
               sol: R`~~~react 260 App.tsx
@@ -1531,7 +1592,7 @@ export default function App() {
 > الاتنين في الآخر بيعدّلوا نفس الـ DOM. الفرق مين بيفتكر. مع [[textContent]] كل مرة حد يدخل أو يخرج من الطابور لازم أكتب ٣ سطور تعديل، ولو بعد شهر زوّدنا الرقم في مكان رابع ونسينا سطره، الصفحة هتعرض رقمين مختلفين ومفيش error يقولنا. مع React بكتب الشاشة مرة واحدة كوصف: هنا الرقم، وهنا الرقم. لما الرقم يتغير React بتقارن وتعدّل الأماكن دي هي.
 
 - **ليه من غير «أسرع»؟** React بتعمل شغل زيادة (تنادي الـ components وتقارن) قبل ما تعدّل. سطر [[textContent]] واحد مكتوب صح أسرع منها. الفايدة إن الكود مبيتلخبطش لما الشاشة تكبر.
-- **وإمتى زميلك عنده حق؟** صفحة فيها رقم واحد بيتغيّر في مكان واحد: سطر JavaScript كفاية (درس «إمتى framework غلط» في كورس JavaScript).` }
+- **وإمتى زميلك عنده حق؟** صفحة فيها رقم واحد بيتغيّر في مكان واحد: سطر JavaScript كفاية (درس «إمتى framework غلط: الحجم والصيانة والـ accessibility» في كورس JavaScript).` }
           ],
           sol: R`على الصفحة هتلاقي سطرين بخط عنوان كبير، الاتنين: «أهلًا يا عبد الرحمن!».
 
@@ -1704,7 +1765,7 @@ found 0 vulnerabilities
 يعني [[npm run dev]] = [[vite]]:
 
 ~~~text الناتج
-  VITE v8.4.6  ready in 1874 ms
+  VITE v8.4.6  ready in 794 ms
 
   ➜  Local:   http://localhost:5173/
   ➜  Network: use --host to expose
@@ -1744,10 +1805,10 @@ dist/assets/index-BJp7vQGc.js   221.01 kB │ gzip: 69.02 kB
 [[dist/index.html]] قدامك، فبتدوس عليه دبل كليك. **توقّع:** هيفتح؟ لأ، صفحة بيضا. وده الـ Console:
 
 ~~~text الـ Console (Chrome 159)
-Access to script at 'file:///D:/assets/index-BJp7vQGc.js' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: chrome, chrome-extension, chrome-untrusted, data, http, https, isolated-app.
+Access to script at 'file:///D:/assets/index-BJp7vQGc.js' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: chrome, chrome-experimental-site-token-provider, chrome-extension, chrome-untrusted, data, http, https, isolated-app.
 ~~~
 
-(قصّرنا آخر القايمة.) الـ script مكتوب [[<script type="module" crossorigin src="/assets/...">]]، والمتصفح بيمنع أي module يتحمّل من [[file://]]. ده **CORS**: قواعد «مين يقدر يجيب ملف من مين»، وصفحة من [[file://]] ملهاش عنوان يتوثق فيه، فبيقول [[origin 'null']].
+الـ script مكتوب [[<script type="module" crossorigin src="/assets/...">]]، والمتصفح بيمنع أي module يتحمّل من [[file://]]. ده **CORS**: قواعد «مين يقدر يجيب ملف من مين»، وصفحة من [[file://]] ملهاش عنوان يتوثق فيه، فبيقول [[origin 'null']].
 
 ناس كتير بتقول السبب إن المسار بيبدأ بـ [[/]]. جرّبنا: غيّرنا المسارات لـ [[./assets/...]] فبقت بتشاور على الملف الصح، والصفحة لسه بيضا بنفس الرسالة. المشكلة في [[file://]] نفسه. الحل سيرفر:
 
@@ -2068,7 +2129,7 @@ npx prettier --write .`,
           },
           teach: R`## المشكلة: غلطة والصفحة شغالة
 
-في درس «مقدمة React» شفت إن component متعرّف جوه component بيمسح كلام المستخدم. بس بص على ده:
+في درس «مقدمة React والـ Components» شفت إن component متعرّف جوه component بيمسح كلام المستخدم. بس بص على ده:
 
 ~~~tsx src/App.tsx
 export default function App() {
@@ -2354,7 +2415,7 @@ export default function App() {
 
 [[({ name }: { name: string })]] معناها «الـ component بياخد قيمة اسمها name، ونوعها نص» (شرحها في درس «props»). افتح تاب Components، واختار [[BranchCard]] الأول، وغيّر قيمة [[name]]. **قبلها توقّع:** الكارت التاني هيتغير؟ والملف على الديسك؟
 
-الكارت الأول بس يتغير، والملف زي ما هو، ولما تعمل Refresh يرجع الاسم القديم: انت غيّرت القيمة اللي في ذاكرة الصفحة، مش الكود. ومتجرّبهاش من تاب Elements وتقول «نفس الحاجة»: هناك بتعدّل نص في الـ DOM من ورا React، وهنا بتقول لـ React «القيمة بقت كده» وهي بترسم.
+اللي مفروض تشوفه (احنا مجربناهاش بالإضافة، ده المتوقع من كلام الوثائق): الكارت الأول بس يتغير، والملف على الديسك زي ما هو، وبعد Refresh يرجع الاسم القديم. لأنك بتغيّر القيمة اللي في ذاكرة الصفحة، مش الكود. ومتجرّبهاش من تاب Elements وتقول «نفس الحاجة»: هناك بتعدّل نص في الـ DOM من ورا React، وهنا بتقول لـ React «القيمة بقت كده» وهي بترسم.
 
 الصندوق ده فيه نفس الفكرة من غير الإضافة: الخانة بره React خالص، وبتغيّر الـ prop، والـ component بيترسم بالقيمة الجديدة:
 
@@ -2424,7 +2485,7 @@ export default function App() {
 
 - **سطر ١:** [[branch]] متعرّف ومحدش بيستخدمه. دي قاعدة TypeScript عامة، ملهاش علاقة بـ React.
 - **سطر ٩:** [[visits]] متغير برّه الـ component، والـ component بيزوّده وهو بيترسم. React ممكن تنادي [[App]] أي عدد مرات، فالرقم مش هيبقى عدد الزيارات. (في التطوير مع StrictMode بيزيد باتنين.) رقم زي ده مكانه السيرفر.
-- [[Header]] سليم: متعرّف برّه [[App]]. لو عدّيته مشكلة، ارجع لدرس «مقدمة React».` },
+- [[Header]] سليم: متعرّف برّه [[App]]. لو عدّيته مشكلة، ارجع لدرس «مقدمة React والـ Components».` },
             { lvl: "تطبيق", t: R`**صلّح بعد ما تقرا الرسالة:** ده كود «تذكرة الدور»، و ESLint قال عليه:
 
 ~~~text npx eslint .
@@ -3293,7 +3354,7 @@ export default function App() {
           },
           teach: R`## المشكلة: تلات كروت، ونفس الكلام
 
-في مشروع الدرس الأول كان عندنا [[<ClinicCard />]] مرتين، والاتنين «عيادة النخيل»، لأن الاسم مكتوب جوه الـ component. محتاج نفس الكارت باسم وسعر مختلف كل مرة. اعمل الاسم **مدخل** زي أي دالة:
+في تمرين الـ refactor في أول درس كان عندنا [[<ClinicCard />]] مرتين، والاتنين «عيادة النخيل»، لأن الاسم مكتوب جوه الـ component. محتاج نفس الكارت باسم وسعر مختلف كل مرة. اعمل الاسم **مدخل** زي أي دالة:
 
 ~~~react 260 كارت واحد، تلات خدمات App.tsx
 import './App.css';
@@ -5544,8 +5605,8 @@ npx vite preview --outDir gh-test
 
 ~~~text تاب Network على localhost:4173/dork/
 200  /dork/
-404  /assets/index-D64VDMd1.css
-404  /assets/index-BhyiOLGd.js
+404  /assets/index-DGNrK5qb.css
+404  /assets/index-6v5uHBVG.js
 404  /favicon.svg
 ~~~
 
@@ -5577,12 +5638,12 @@ npm run preview
 ~~~text تاب Network على localhost:4173/dork/
 200  /dork/
 200  /dork/assets/index-DGNrK5qb.css
-200  /dork/assets/index-C8749bu2.js
+200  /dork/assets/index-xtVanThk.js
 200  /dork/assets/hero-CLDdwZDr.png
 200  /dork/favicon.svg
 ~~~
 
-كله 200. و Vite عدّل كمان مسار الـ favicon اللي مكتوب في [[index.html]] لوحده. ومن هنا [[npm run dev]] و [[preview]] الاتنين بيفتحوا على [[/dork/]].
+كله 200، وصورة الصفحة ([[hero]]، القسم الجاي) ظهرت كمان: قبل كده محدش طلبها أصلًا، لأن الكود اللي بيرسمها موصلش. و Vite عدّل كمان مسار الـ favicon اللي مكتوب في [[index.html]] لوحده. ومن هنا [[npm run dev]] و [[preview]] الاتنين بيفتحوا على [[/dork/]].
 
 | الموقع هيبقى على | [[base]] |
 |---|---|
@@ -5764,7 +5825,10 @@ React بتشيل الكلام من نسخة الإنتاج عشان الزائر
 | Surge | [[npm i -g surge]] وبعدها [[surge dist]]. أقصر طريق لصفحة تجربة |
 | Azure Static Web Apps | إضافة في VS Code بتعملك الـ workflow |
 | Render | New ← Static Site، والـ Publish Directory هو [[dist]] |
-| Flightcontrol و xmit و Zephyr Cloud و EdgeOne Pages | كل واحد ليه دليل Vite عنده، ولينكه في صفحة المرجع |
+| Flightcontrol | ليه دليل Vite عنده، ولينكه في صفحة المرجع |
+| xmit | استضافة ملفات static، وليها دليل Vite سريع |
+| Zephyr Cloud | بيركب في خطوة الـ build نفسها، فكل build (أو تشغيل dev) بيتنشر لوحده |
+| EdgeOne Pages | استضافة صفحات static، وليها دليل Vite |
 
 > لما تطبيقك يبقى فيه صفحات ([[/doctors/5]])، الاستضافة لازم ترجّع [[index.html]] لأي مسار. ده موضوع درس «React Router»، ودلوقتي عندك صفحة واحدة.
 
@@ -5809,8 +5873,8 @@ npx vite preview --outDir gh-test
 
 ~~~text قبل
 200  /dork/
-404  /assets/index-D64VDMd1.css
-404  /assets/index-BhyiOLGd.js
+404  /assets/index-DGNrK5qb.css
+404  /assets/index-6v5uHBVG.js
 404  /favicon.svg
 ~~~
 
@@ -5824,7 +5888,8 @@ npm run preview
 ~~~text بعد
 200  /dork/
 200  /dork/assets/index-DGNrK5qb.css
-200  /dork/assets/index-C8749bu2.js
+200  /dork/assets/index-xtVanThk.js
+200  /dork/assets/hero-CLDdwZDr.png
 200  /dork/favicon.svg
 ~~~
 
@@ -5882,8 +5947,8 @@ process.exit(bad.length ? 1 : 0)
 ~~~text الناتج
 node check-base.mjs dist      (من غير base)
 غلط: /favicon.svg
-غلط: /assets/index-DSmCXGNo.js
-غلط: /assets/index-D64VDMd1.css
+غلط: /assets/index-6v5uHBVG.js
+غلط: /assets/index-DGNrK5qb.css
 3 مسار برّه /dork/            كود الخروج 1
 
 node check-base.mjs dist      (بعد base)
