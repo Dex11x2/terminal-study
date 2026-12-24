@@ -1134,7 +1134,7 @@ test("the server refuses to start without a secret or with skip outside developm
             R`[[grep -c]] بيعدّ السطور بدل ما يطبعها. كام إشعار توقيعه غلط لحد دلوقتي؟`,
             R`شغّل كل ملفات [[*.test.js]] في الفولدر بـ test runner اللي جوه Node.`,
           ],
-          sol: R`بـ [[production-b]] الطلب بيبقى [[completed]] ورد [[HTTP 200]]، وبـ [[production]] بيفضل [[pending]] ورد [[HTTP 401]]. نفس الكود ونفس الـ POST، والفرق حرف في متغير بيئة. بعد [[pay.js]] الجديد: [[401]] و [[pending]] في الحالتين.
+          sol: R`بـ [[production-b]] الطلب بيبقى [[completed]] ورد [[HTTP 200]]، وبـ [[production]] بيفضل [[pending]] ورد [[HTTP 401]]. نفس الكود ونفس الـ POST، والفرق كام حرف زيادة في متغير بيئة. بعد [[pay.js]] الجديد: [[401]] و [[pending]] في الحالتين.
 
 اتشغّل كله في [[node:24-alpine]] بـ [[curl]]، والاختبارات بـ [[node --test]] على Node 24.`,
           practice: [

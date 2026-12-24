@@ -2013,7 +2013,7 @@ Get-PnpDevice -Status ERROR | Select-Object Status, Class, FriendlyName, Instanc
 Status       : Error
 Class        : Camera
 FriendlyName : Iriun Webcam
-InstanceId   : ROOT\DEVGEN\{D246C079-D974-9541-B014-3D6608C24BC6}
+InstanceId   : ROOT\DEVGEN\{1A2B3C4D-5E6F-4A1B-8C2D-0123456789AB}
 ~~~
 
 | الخاصية | معناها |
@@ -2058,7 +2058,7 @@ Get-PnpDeviceProperty -InstanceId (Get-NetAdapter -Name "Wi-Fi").PnPDeviceID -Ke
 [[Get-NetAdapter]] بيجيب الكارت باسمه في إعدادات الشبكة، و [[.PnPDeviceID]] هو نفسه الـ InstanceId:
 
 ~~~text الناتج
-PCI\VEN_8086&DEV_2723&SUBSYS_00848086&REV_1A\4&120d21cb&0&0012
+PCI\VEN_8086&DEV_2723&SUBSYS_00848086&REV_1A\4&1a2b3c4d&0&0012
 ~~~
 
 [[PCI]] متركّب على اللوحة الأم، و [[VEN_8086]] رقم الشركة (8086 = Intel)، و [[DEV_2723]] رقم الموديل.
@@ -2072,7 +2072,7 @@ KeyName                       Data
 -------                       ----
 DEVPKEY_Device_DriverVersion  23.40.0.4
 DEVPKEY_Device_DriverProvider Intel
-DEVPKEY_Device_DriverDate     4/7/2025 2:00:00 AM
+DEVPKEY_Device_DriverDate     2/10/2025 2:00:00 AM
 ~~~
 
 نسخة الدرايفر، ومين عامله، وتاريخه. قارنها بآخر نسخة على موقع الشركة قبل ما تحدّث.

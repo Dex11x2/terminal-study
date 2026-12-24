@@ -431,7 +431,7 @@ Ethernet adapter Ethernet:
 Wireless LAN adapter Wi-Fi:
 
    Connection-specific DNS Suffix  . :
-   Link-local IPv6 Address . . . . . : fe80::84e:34ec:cd48:1b6e%13
+   Link-local IPv6 Address . . . . . : fe80::1c2d:3e4f:5a6b:7c8d%13
    IPv4 Address. . . . . . . . . . . : 192.168.1.65
    Subnet Mask . . . . . . . . . . . : 255.255.255.0
    Default Gateway . . . . . . . . . : 192.168.1.1

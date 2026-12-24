@@ -1235,9 +1235,9 @@
   "on": "win11 Node 24.19 Express 5.2.1 helmet 8.3 cors 2.8 (stub auth/limiter), Git Bash curl"
  },
  "api|تصدير CSV و Excel": {
-  "hash": "b0f0d6cdf524",
-  "date": "2026-10-07",
-  "on": "Windows 11, Node 24.19, Express 5.2, exceljs 4.4, curl; docs: Prisma cursor (fake db), opening in Excel"
+  "hash": "d5d11cc41dd5",
+  "date": "2026-12-24",
+  "on": "Windows 11, Node 24.19, Express 5.2, exceljs 4.4, curl; docs: Prisma cursor (fake db), opening in Excel | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "api|فاتورة PDF": {
   "hash": "434449dde033",
@@ -1475,9 +1475,9 @@
   "on": "postgres:18 Docker pg_dump/pg_restore/psql; docs: rclone"
  },
  "arch|booking system": {
-  "hash": "8739ba213b0d",
-  "date": "2026-10-08",
-  "on": "Windows 11 Node 24 pg + PostgreSQL 18 (exclusion constraint)"
+  "hash": "f6a6a65018b2",
+  "date": "2026-12-24",
+  "on": "Windows 11 Node 24 pg + PostgreSQL 18 (exclusion constraint) | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "arch|cache-aside + TTL": {
   "hash": "089dd770d192",
@@ -1490,9 +1490,9 @@
   "on": "Windows 11 Node 24 (arithmetic); docs: design"
  },
  "arch|consistency و read-your-writes": {
-  "hash": "9935776ee3c7",
-  "date": "2026-10-08",
-  "on": "Windows 11 Node 24, Express 5 + Prisma 7 read replicas, PostgreSQL 18 primary/replica"
+  "hash": "c457814789a2",
+  "date": "2026-12-24",
+  "on": "Windows 11 Node 24, Express 5 + Prisma 7 read replicas, PostgreSQL 18 primary/replica | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "arch|core loop": {
   "hash": "a8d8f3dfa487",
@@ -2260,9 +2260,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|if": {
-  "hash": "64f05f4dcc9c",
-  "date": "2026-12-23",
-  "on": "docs: ref titles only (lab run unchanged, unit 22)"
+  "hash": "6d66c42b458b",
+  "date": "2026-12-24",
+  "on": "docs: ref titles only (lab run unchanged, unit 22) | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "bash|inotifywait": {
   "hash": "dc84d51a187a",
@@ -3660,9 +3660,9 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|ipconfig": {
-  "hash": "163ba123c8d3",
-  "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
+  "hash": "f015d7cb711d",
+  "date": "2026-12-24",
+  "on": "Windows 11 cmd.exe; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "cmd|ipconfig /release /renew": {
   "hash": "f46c61b5f3cc",
@@ -4290,9 +4290,9 @@
   "on": "docker gcc:14 (g++ 14.4.0)"
  },
  "css|#id و mailto و tel": {
-  "hash": "62dd19a43206",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11 (file:/// and local Node servers), nginx:alpine in Docker, validator.nu; docs: screen readers, SEO, mail/phone app launch, other browsers"
+  "hash": "209ce31ed6cc",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 (file:/// and local Node servers), nginx:alpine in Docker, validator.nu; docs: screen readers, SEO, mail/phone app launch, other browsers | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|(id, class, type)": {
   "hash": "2896e5a2330f",
@@ -4420,9 +4420,9 @@
   "on": "Chrome 157 headless on Windows 11 (computed values, sampled animations, screenshots); docs: W3C WAI, MDN, Google Search Central, assistive technology behaviour, other browsers"
  },
  "css|SVG": {
-  "hash": "a9c294050f44",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
+  "hash": "1b912853e5b0",
+  "date": "2026-12-24",
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|Tailwind v4": {
   "hash": "ba835d903858",
@@ -4430,9 +4430,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ صفحة تجربة اتضافت تحت حل تمرين CSS ٢٠ نوفمبر من غير تغيير في الحل"
  },
  "css|View Source و validator": {
-  "hash": "f113c15ff236",
-  "date": "2026-11-18",
-  "on": "PowerShell 7.6 + 5.1 + Git Bash on Windows 11, Chrome 157 headless, Nu Html Checker, VS Code 1.147 (code . once); docs: VS Code UI steps, Emmet expansions, Live Server, Mac open, Linux xdg-open"
+  "hash": "ca68c7bb3102",
+  "date": "2026-12-24",
+  "on": "PowerShell 7.6 + 5.1 + Git Bash on Windows 11, Chrome 157 headless, Nu Html Checker, VS Code 1.147 (code . once); docs: VS Code UI steps, Emmet expansions, Live Server, Mac open, Linux xdg-open | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|View Transitions": {
   "hash": "2e704b70658d",
@@ -4455,9 +4455,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|abbr و dfn و time": {
-  "hash": "f76b27c7ac92",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11; docs: screen reader speech, validator, Firefox/Safari"
+  "hash": "40af7a1aa8b7",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11; docs: screen reader speech, validator, Firefox/Safari | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|accessibility: لحد axe صفر": {
   "hash": "722f38edbe34",
@@ -4500,9 +4500,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|autofocus و accesskey و draggable": {
-  "hash": "34ea7378286a",
-  "date": "2026-11-19",
-  "on": "Chrome 157 headless on Windows 11 (DevTools Protocol, local Node server); docs: other browsers, screen readers, mobile keyboards, licensing"
+  "hash": "8a32e0d4dc07",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 (DevTools Protocol, local Node server); docs: other browsers, screen readers, mobile keyboards, licensing | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|axe و Lighthouse": {
   "hash": "8fc108033e70",
@@ -4510,9 +4510,9 @@
   "on": "Windows: Chrome 157 + axe-core 4.14.0 (Playwright 1.64.1): الفقرة لوحدها violations 1، ومع هيدر عربي inapplicable، و isIconLigature بالترتيب؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|background-color و background-image": {
-  "hash": "9ff29cc280f7",
-  "date": "2026-11-19",
-  "on": "Chrome 157 headless on Windows 11 (computed values and screenshots); docs: Safari/Firefox, wide-gamut rendering, Forced Colors, EXIF orientation"
+  "hash": "6e84b6800095",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 (computed values and screenshots); docs: Safari/Firefox, wide-gamut rendering, Forced Colors, EXIF orientation | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|background-size و background-position": {
   "hash": "8575ca5eb922",
@@ -4520,14 +4520,14 @@
   "on": "Chrome 157 headless on Windows 11 (computed values and screenshots); docs: Safari/Firefox, wide-gamut rendering, Forced Colors, EXIF orientation"
  },
  "css|blockquote و q و cite": {
-  "hash": "5de6c4b632fd",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11; Nu Html Checker; docs: screen reader speech (W3C WAI, MDN)"
+  "hash": "70a9ce2c60d3",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11; Nu Html Checker; docs: screen reader speech (W3C WAI, MDN) | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|border و border-radius": {
-  "hash": "2e4d04240625",
-  "date": "2026-11-19",
-  "on": "Chrome 157 headless on Windows 11 (computed values and screenshots); docs: Safari/Firefox, wide-gamut rendering, Forced Colors, EXIF orientation"
+  "hash": "ec23d429c936",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 (computed values and screenshots); docs: Safari/Firefox, wide-gamut rendering, Forced Colors, EXIF orientation | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|box model": {
   "hash": "d2130dc740ea",
@@ -4555,14 +4555,14 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ صفحة تجربة اتضافت تحت حل تمرين CSS ٢٠ نوفمبر من غير تغيير في الحل"
  },
  "css|code . و Emmet !": {
-  "hash": "901dd6d91649",
-  "date": "2026-11-18",
-  "on": "PowerShell 7.6 + 5.1 + Git Bash on Windows 11, Chrome 157 headless, Nu Html Checker, VS Code 1.147 (code . once); docs: VS Code UI steps, Emmet expansions, Live Server, Mac open, Linux xdg-open"
+  "hash": "3369c143268e",
+  "date": "2026-12-24",
+  "on": "PowerShell 7.6 + 5.1 + Git Bash on Windows 11, Chrome 157 headless, Nu Html Checker, VS Code 1.147 (code . once); docs: VS Code UI steps, Emmet expansions, Live Server, Mac open, Linux xdg-open | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|code و pre و kbd": {
-  "hash": "0a8ff79d957b",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11; docs: screen reader speech, validator, Firefox/Safari"
+  "hash": "5d83a89058bf",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11; docs: screen reader speech, validator, Firefox/Safari | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|color-mix و currentColor": {
   "hash": "73971be6acc6",
@@ -4650,14 +4650,14 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|dl و dt و dd": {
-  "hash": "cf51522e43ac",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11; Nu Html Checker; docs: screen reader speech (W3C WAI, MDN)"
+  "hash": "9d79ef64fa71",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11; Nu Html Checker; docs: screen reader speech (W3C WAI, MDN) | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|download و نص اللينك": {
-  "hash": "9d3d7319cc4d",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11 (file:/// and local Node servers), nginx:alpine in Docker, validator.nu; docs: screen readers, SEO, mail/phone app launch, other browsers"
+  "hash": "7b9c952a914b",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 (file:/// and local Node servers), nginx:alpine in Docker, validator.nu; docs: screen readers, SEO, mail/phone app launch, other browsers | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|dvh": {
   "hash": "6ffa850c9a17",
@@ -4670,9 +4670,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|figure و figcaption": {
-  "hash": "0905a72738b7",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11; Nu Html Checker; docs: screen reader speech (W3C WAI, MDN)"
+  "hash": "99b35b9170f5",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11; Nu Html Checker; docs: screen reader speech (W3C WAI, MDN) | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|file و accept و multiple": {
   "hash": "d30c3ae795c1",
@@ -4685,9 +4685,9 @@
   "on": "Chrome 157 headless on Windows 11 (computed values and screenshots); docs: Safari/Firefox, wide-gamut rendering, Forced Colors, EXIF orientation؛ لينك ref اتنقل ٢٠ نوفمبر"
  },
  "css|flex-flow و grid-template": {
-  "hash": "a53292844fca",
-  "date": "2026-11-19",
-  "on": "Chrome 157 headless on Windows 11 (computed values, rects, screenshots), W3C CSS validator; docs: DevTools UI steps, touch behaviour, other browsers"
+  "hash": "3f31b710c176",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 (computed values, rects, screenshots), W3C CSS validator; docs: DevTools UI steps, touch behaviour, other browsers | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|flex: 1": {
   "hash": "026e42355486",
@@ -4740,14 +4740,14 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود؛ حلول تمارين اتضاف لها عرض حي (view من ملفات الحل أو live للحتة) ٢٠ نوفمبر من غير تغيير في الكود؛ صفحة تجربة اتضافت تحت حل تمرين CSS ٢٠ نوفمبر من غير تغيير في الحل"
  },
  "css|group و peer": {
-  "hash": "55ffd157218e",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
+  "hash": "6471372023dd",
+  "date": "2026-12-24",
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|h1 لحد h6": {
-  "hash": "a4d11dbd7e20",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11 (file:/// and local Node servers), nginx:alpine in Docker, validator.nu; docs: screen readers, SEO, mail/phone app launch, other browsers"
+  "hash": "c85d116bbfda",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 (file:/// and local Node servers), nginx:alpine in Docker, validator.nu; docs: screen readers, SEO, mail/phone app launch, other browsers | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|hidden و inert": {
   "hash": "b93086dd77ae",
@@ -4870,9 +4870,9 @@
   "on": "Chrome 157 headless on Windows 11 (computed values, rects, screenshots), W3C CSS validator; docs: DevTools UI steps, touch behaviour, other browsers"
  },
  "css|mark و small و del و ins": {
-  "hash": "6e1a7a31059c",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11; docs: screen reader speech, validator, Firefox/Safari"
+  "hash": "fa929b5362ca",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11; docs: screen reader speech, validator, Firefox/Safari | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|mask": {
   "hash": "6cf9459e61d2",
@@ -4890,9 +4890,9 @@
   "on": "Chrome 157 headless on Windows 11 (local Node server with delays, CDP network and accessibility tree); docs: search engines, PWA install, screen readers, dns-prefetch, theme-color"
  },
  "css|meta و Open Graph": {
-  "hash": "4f1f71f47af3",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
+  "hash": "0eb490247571",
+  "date": "2026-12-24",
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|min-width و max-width": {
   "hash": "45cce0c078aa",
@@ -4935,9 +4935,9 @@
   "on": "Chrome 157 headless on Windows 11 (DevTools Protocol, local Node server); docs: other browsers, screen readers, mobile keyboards, licensing"
  },
  "css|object-fit": {
-  "hash": "6fd2926be086",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
+  "hash": "4157b664723c",
+  "date": "2026-12-24",
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|offset-path": {
   "hash": "80756010b518",
@@ -4950,9 +4950,9 @@
   "on": "Chrome 157 headless on Windows 11 (computed values and screenshots); docs: Safari/Firefox, wide-gamut rendering, Forced Colors, EXIF orientation"
  },
  "css|overflow": {
-  "hash": "72585d99c0bd",
-  "date": "2026-11-19",
-  "on": "Chrome 157 headless on Windows 11 (computed values, rects, screenshots), W3C CSS validator; docs: DevTools UI steps, touch behaviour, other browsers"
+  "hash": "29e58b17035d",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 (computed values, rects, screenshots), W3C CSS validator; docs: DevTools UI steps, touch behaviour, other browsers | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|perspective و rotateX": {
   "hash": "4775d3d4a624",
@@ -4990,9 +4990,9 @@
   "on": "Chrome 157 headless on Windows 11 + local Node echo server; docs: mobile keyboards, other browsers, screen readers"
  },
  "css|readonly و disabled و checked": {
-  "hash": "c59a30f9e478",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11 + local Node echo server; docs: mobile keyboards, other browsers, screen readers"
+  "hash": "4f23d0e4f570",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 + local Node echo server; docs: mobile keyboards, other browsers, screen readers | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|rem من الـ root": {
   "hash": "4ff5a928d523",
@@ -5015,14 +5015,14 @@
   "on": "Chrome 157 headless on Windows 11 (computed values and screenshots); docs: Safari/Firefox, wide-gamut rendering, Forced Colors, EXIF orientation"
  },
  "css|round() و sin() و pow()": {
-  "hash": "8b676afa5f8e",
-  "date": "2026-11-19",
-  "on": "Chrome 157 headless on Windows 11 (computed values, CSS.supports, screenshots); docs: Firefox/Safari support, :fullscreen, :autofill, screen readers, Baseline years"
+  "hash": "e7d8e6809bf1",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 (computed values, CSS.supports, screenshots); docs: Firefox/Safari support, :fullscreen, :autofill, screen readers, Baseline years | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|roving tabindex": {
-  "hash": "e8ecd5160fd5",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
+  "hash": "57a5425cc5b3",
+  "date": "2026-12-24",
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|scope و headers و aside": {
   "hash": "771801cbc99d",
@@ -5045,9 +5045,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|search": {
-  "hash": "1045e545e65e",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11 (file:/// and local Node servers), nginx:alpine in Docker, validator.nu; docs: screen readers, SEO, mail/phone app launch, other browsers"
+  "hash": "4fde56894436",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 (file:/// and local Node servers), nginx:alpine in Docker, validator.nu; docs: screen readers, SEO, mail/phone app launch, other browsers | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|selectors": {
   "hash": "958531a019bf",
@@ -5095,19 +5095,19 @@
   "on": "Chrome 157 headless on Windows 11 (computed values, sampled animations, screenshots); docs: W3C WAI, MDN, Google Search Central, assistive technology behaviour, other browsers"
  },
  "css|strong و em": {
-  "hash": "ff5cb76962a4",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11; docs: screen reader speech, validator, Firefox/Safari"
+  "hash": "6133976c7905",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11; docs: screen reader speech, validator, Firefox/Safari | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|sub و sup و br": {
-  "hash": "51b68b239bbc",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11; docs: screen reader speech, validator, Firefox/Safari"
+  "hash": "a2be46fc9d6d",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11; docs: screen reader speech, validator, Firefox/Safari | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|subgrid": {
-  "hash": "f690ae46f99c",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
+  "hash": "a343881934d8",
+  "date": "2026-12-24",
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|table": {
   "hash": "ec0ef914d32d",
@@ -5120,9 +5120,9 @@
   "on": "Chrome 157 headless on Windows 11 (computed values, rects, screenshots), W3C CSS validator; docs: DevTools UI steps, touch behaviour, other browsers"
  },
  "css|target و rel": {
-  "hash": "8954fea22bc0",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11 (file:/// and local Node servers), nginx:alpine in Docker, validator.nu; docs: screen readers, SEO, mail/phone app launch, other browsers"
+  "hash": "44cb0e8ae41b",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 (file:/// and local Node servers), nginx:alpine in Docker, validator.nu; docs: screen readers, SEO, mail/phone app launch, other browsers | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|text-align و text-transform": {
   "hash": "6c5928b8092c",
@@ -5165,9 +5165,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|ul و ol": {
-  "hash": "1526de52d052",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11; Nu Html Checker; docs: screen reader speech (W3C WAI, MDN)"
+  "hash": "52639a0514d3",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11; Nu Html Checker; docs: screen reader speech (W3C WAI, MDN) | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|variants": {
   "hash": "d776c77d2870",
@@ -5200,9 +5200,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود؛ صفحة تجربة اتضافت تحت حل تمرين CSS ٢٠ نوفمبر من غير تغيير في الحل"
  },
  "css|أنواع input كلها": {
-  "hash": "d38f72851b35",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11 + local Node echo server; docs: mobile keyboards, other browsers, screen readers"
+  "hash": "65ffa4ea2c78",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 + local Node echo server; docs: mobile keyboards, other browsers, screen readers | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|أنواع القيم: length و percentage": {
   "hash": "3e700a2c0178",
@@ -5230,9 +5230,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس"
  },
  "css|المسارات: مطلق ونسبي": {
-  "hash": "592663d90e6b",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11 (file:/// and local Node servers), nginx:alpine in Docker, validator.nu; docs: screen readers, SEO, mail/phone app launch, other browsers"
+  "hash": "3019dbc55830",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11 (file:/// and local Node servers), nginx:alpine in Docker, validator.nu; docs: screen readers, SEO, mail/phone app launch, other browsers | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|الوحدات كلها": {
   "hash": "3e579d57ccf8",
@@ -5250,9 +5250,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول تمارين بقت بتترسم (live و view) ٢٠ نوفمبر من غير تغيير في الكود؛ صفحة تجربة اتضافت تحت حل تمرين CSS ٢٠ نوفمبر من غير تغيير في الحل"
  },
  "css|بورتفوليو ٣: دراسة الحالة والطباعة و OG": {
-  "hash": "b3dabc07d977",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
+  "hash": "9ba976b15691",
+  "date": "2026-12-24",
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|بُعد واحد وبُعدين": {
   "hash": "05262cd44fce",
@@ -5285,9 +5285,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|داشبورد ١: الـ shell والـ sidebar والأرقام": {
-  "hash": "270476fa7a52",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
+  "hash": "6c11bca7bda7",
+  "date": "2026-12-24",
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|داشبورد ٢: جدول الأعضاء والحالة في الرابط": {
   "hash": "3a1250f54bb7",
@@ -5325,9 +5325,9 @@
   "on": "PowerShell 7.6 + 5.1 + Git Bash on Windows 11, Chrome 157 headless, Nu Html Checker, VS Code 1.147 (code . once); docs: VS Code UI steps, Emmet expansions, Live Server, Mac open, Linux xdg-open"
  },
  "css|قوايم جوه قوايم": {
-  "hash": "dc3e5e631616",
-  "date": "2026-11-18",
-  "on": "Chrome 157 headless on Windows 11; Nu Html Checker; docs: screen reader speech (W3C WAI, MDN)"
+  "hash": "b760c73335eb",
+  "date": "2026-12-24",
+  "on": "Chrome 157 headless on Windows 11; Nu Html Checker; docs: screen reader speech (W3C WAI, MDN) | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|قيس دوشة الصفحة": {
   "hash": "90ce045cfb09",
@@ -5375,14 +5375,14 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود؛ حلول تمارين اتضاف لها عرض حي (view من ملفات الحل أو live للحتة) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|مقدمة HTML والـ Tags": {
-  "hash": "ef952f4770bb",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
+  "hash": "2e0a69ec7a9c",
+  "date": "2026-12-24",
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|ملخص الأخطاء": {
-  "hash": "59f197809592",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
+  "hash": "1df2755ed4a3",
+  "date": "2026-12-24",
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "data|$queryRaw": {
   "hash": "16ad9e141bae",
@@ -5815,419 +5815,419 @@
   "on": "PocketBase 0.40.4 + postgres:16-alpine in Docker; Supabase side docs: not run on a real project"
  },
  "dea1|Ach so! Stimmt genau.": {
-  "hash": "afcbab8097a6",
-  "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "hash": "455bad199c98",
+  "date": "2026-12-24",
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Am Montag um acht": {
-  "hash": "8672a0bfcff4",
-  "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "hash": "731f5f87562d",
+  "date": "2026-12-24",
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Bitte Schutzbrille tragen!": {
-  "hash": "6cce2679eb17",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "1e3381958708",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Das Alphabet": {
-  "hash": "dc4f57e0bfe1",
-  "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "hash": "349246ffc318",
+  "date": "2026-12-24",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Das Sofa steht im Wohnzimmer": {
-  "hash": "22145f584c9d",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "f4503350fe2a",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Das gefällt mir!": {
-  "hash": "10a06f327bd9",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "7c34048a0034",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Das ist meine Mutter": {
-  "hash": "631d4b5a0c0a",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "f69a4da84efb",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Der Zug ist schneller als der Bus": {
-  "hash": "13d49635b9fe",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "744332b96a88",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Die Aussprache": {
-  "hash": "355845d1c425",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "cfcb4dec8ef1",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Die Rechnung, bitte!": {
-  "hash": "91e4de762724",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "a1b8ff84ca06",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Die Zahlen 0–100": {
-  "hash": "0bf7d555e799",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "c21bccc4d10c",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Dieses Paket geht nach Ägypten": {
-  "hash": "95e1f7dc5be6",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "2c57e38dea2b",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Dreimal am Tag nach dem Essen": {
-  "hash": "352f71260a38",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "28901721afe8",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Eine Fahrkarte nach Hamburg, bitte": {
-  "hash": "7c6c79027be7",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "c10b93ddba20",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Gehört das Ihnen?": {
-  "hash": "82e94543429f",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "84cda006d572",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Grammatik auf einen Blick": {
-  "hash": "dad3269e99fc",
-  "date": "2026-12-09",
-  "on": "LanguageTool على كل جملة ألماني جديدة (مفيش غلط)، والصوت كله من تسجيلات صاحب المشروع الموجودة، و npm run check، و Chrome headless"
+  "hash": "839fa7771f91",
+  "date": "2026-12-24",
+  "on": "LanguageTool على كل جملة ألماني جديدة (مفيش غلط)، والصوت كله من تسجيلات صاحب المشروع الموجودة، و npm run check، و Chrome headless | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Hallo! Guten Tag!": {
-  "hash": "922a84366569",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "9f5a9338c536",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Hast du Geschwister?": {
-  "hash": "82c848304929",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "73464a0b4a40",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Hast du am Samstag Zeit?": {
-  "hash": "2373c4902bcd",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "62d30e61bdfb",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Hast du ein Haustier?": {
-  "hash": "aa2f317cb26d",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "344cd3ffa07c",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Herzlichen Glückwunsch!": {
-  "hash": "204a95acc43e",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "34ce2838bdd3",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Hier darf man nicht rauchen": {
-  "hash": "06fe814a04c6",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "a591e00d37f2",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich arbeite von acht bis fünf": {
-  "hash": "01ced65b064c",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "af817879ef92",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich brauche einen Termin": {
-  "hash": "34a3957955ea",
-  "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "hash": "0aadf6887147",
+  "date": "2026-12-24",
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich esse gern Fisch": {
-  "hash": "48b37df0cde5",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "f67b7394adce",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich fahre mit dem Bus": {
-  "hash": "5c3710f94077",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "97c9c0d387a0",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich habe eine neue Adresse": {
-  "hash": "6d94209e0515",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "68f90e568753",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich heiße …": {
-  "hash": "54305abcc350",
-  "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "hash": "77172dd25fa9",
+  "date": "2026-12-24",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich komme aus …": {
-  "hash": "0674816f908f",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "e74358f8d074",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich komme zur Beratung": {
-  "hash": "3addf09167f1",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "61a15532bf41",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich möchte einen Kaffee": {
-  "hash": "4b5437f813d3",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "499d0fd6b833",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich möchte mich anmelden": {
-  "hash": "7ab854a61667",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "0c8885174287",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich stehe um sieben Uhr auf": {
-  "hash": "1d09b6f2911a",
-  "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "hash": "d1a3d96ef965",
+  "date": "2026-12-24",
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich suche das im Internet": {
-  "hash": "eb380949a91a",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "5a6b1e797419",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich verstehe das Wichtigste": {
-  "hash": "754f51da260f",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "90a223f88069",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich will Ärztin werden": {
-  "hash": "d865dde1faab",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "223110df7548",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ich würde gern ein Konto eröffnen": {
-  "hash": "4af1b4506f41",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "cdebf6ab05da",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Im Januar, im Sommer": {
-  "hash": "28c781c38478",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "21886aaded19",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ist die Wohnung noch frei?": {
-  "hash": "83d08c3cebf4",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "6204f8c98c86",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Kannst du das kurz übersetzen?": {
-  "hash": "158f04a67612",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "ea3aab45c6d3",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Können Sie mich bitte korrigieren?": {
-  "hash": "d3c29209c9ca",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "b2a8fcea9160",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Können Sie mir helfen?": {
-  "hash": "a4e6b1e4702c",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "56b6521356a9",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Mein Sohn ist heute krank": {
-  "hash": "2c646d035301",
-  "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "hash": "434300d48fa8",
+  "date": "2026-12-24",
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Meine Wohnung hat drei Zimmer": {
-  "hash": "7074720cf1a6",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "6021b8d4a768",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Mir geht es nicht gut": {
-  "hash": "44f54bd30905",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "806444dd4fce",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Modelltest 1": {
-  "hash": "1f735bdecd01",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "cdf4cff66476",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Modelltest 2": {
-  "hash": "af3c212b488b",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "5abb708e9907",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Modelltest 3": {
-  "hash": "a1f5cb697316",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "0a8c91e5052d",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Modelltest 4: ÖSD": {
-  "hash": "f07de292a999",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "31a5e762b396",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Modelltest 5: telc": {
-  "hash": "05932a228185",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "f13e0ef813ae",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Prüfung: Freizeit und Medien": {
-  "hash": "46b1c0465a90",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "51204a53965f",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Prüfung: Hören Teil 1, Lesen Teil 3, Sprechen Teil 3": {
-  "hash": "a28dd5fdb873",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "ce1d0169da58",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Prüfung: Hören Teil 2, Lesen Teil 2, Schreiben Teil 1": {
-  "hash": "5939f3970921",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "2dff232a038b",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Prüfung: Hören Teil 3, Schreiben Teil 2": {
-  "hash": "a906b41b2c72",
-  "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "hash": "f01c9916e38e",
+  "date": "2026-12-24",
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Prüfung: Kurs und Lernen": {
-  "hash": "43ade689e239",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "258af615b5d4",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Prüfung: Lesen Teil 1, Hören Teil 1": {
-  "hash": "32fa80990983",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "3c23bdb688c9",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Prüfung: Lesen Teil 2 und 3": {
-  "hash": "e82bfffcc627",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "33fc3f30311b",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Prüfung: Schreiben Teil 2, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "9ec50301d09b",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "69d43e3d173b",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Prüfung: Schule, Bank, Arbeit": {
-  "hash": "83a890532a99",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "b5aba1c8b9c3",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Prüfung: Sprechen Teil 1": {
-  "hash": "adc9d85fa275",
-  "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "hash": "112bf3bf1183",
+  "date": "2026-12-24",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Prüfung: Sprechen Teil 2 und 3, Hören Teil 2": {
-  "hash": "b9e9b170d4ac",
-  "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "hash": "d15f9cfb5131",
+  "date": "2026-12-24",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "42a03968fa09",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "9c2b51fc742f",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Ruf schnell einen Krankenwagen!": {
-  "hash": "f7688e7649fd",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "d230ba766ef6",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Rufen Sie bitte an!": {
-  "hash": "1decf0b25c43",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "24b93f0b5f5b",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Sein Bruder, ihre Schwester": {
-  "hash": "0e52d3d80144",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "52fae6ea723d",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Seit wann haben Sie das?": {
-  "hash": "5fc24515943c",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "eb416e29a6c9",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|So lerne ich Wörter und Grammatik": {
-  "hash": "3694f02f68be",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "ecf36bca2c54",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Was hast du gestern gemacht?": {
-  "hash": "b417719ee9a1",
-  "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "hash": "2faeb816a898",
+  "date": "2026-12-24",
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Was kommt heute im Fernsehen?": {
-  "hash": "4727ab46a0a1",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "08cd09636e5d",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Was kostet das?": {
-  "hash": "88fed2ece620",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "6e511ccef9c2",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Was machst du in deiner Freizeit?": {
-  "hash": "e6bc51c90f6a",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "7a71161ef7e4",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Was sind Sie von Beruf?": {
-  "hash": "cb54e8d4cfb5",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "948bc20ea3a6",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Wie ist das Wetter?": {
-  "hash": "3cddbd03b488",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "95242ad73a8c",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Wie komme ich zum Bahnhof?": {
-  "hash": "fb7853b0b5ae",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "4925d3ca222d",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Wie sagt man das auf Deutsch?": {
-  "hash": "4ac0060d277b",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "465e20412739",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Wie sieht sie aus?": {
-  "hash": "5ba287508e80",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "652ec0e56289",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Wie spät ist es?": {
-  "hash": "f08d3b27c721",
-  "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "hash": "a31b04210fee",
+  "date": "2026-12-24",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing) | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Wo finde ich Reis?": {
-  "hash": "d3e56624b852",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "edb4f2d6d4d2",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Wohin gehst du? Ins Kino": {
-  "hash": "d4a54976d7a2",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "2da9cbe718f8",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Wohin stellen wir das Sofa?": {
-  "hash": "197e8cb6e58e",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "dc8733ddc47d",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Wohnen, die Wohnung, der Bewohner": {
-  "hash": "eccd85490021",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "9af79fdccdc8",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "dea1|Wollen wir uns duzen?": {
-  "hash": "d113cae53b91",
-  "date": "2026-12-10",
-  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
+  "hash": "e80a30d96746",
+  "date": "2026-12-24",
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes | 2026-12-24: all exercises clicked in Chrome (443 quizzes, 429 fills, 45 orders), 82 lessons rendered at 400px"
  },
  "diag|/health بيقول 200 والدخول بايظ": {
-  "hash": "76dcafffbad3",
-  "date": "2026-11-03",
-  "on": "Docker lab: Pebble, CoreDNS, systemd ubuntu:24.04, nginx 1.24/1.27, tc netem; Windows OpenSSH; flush-dns commands from docs"
+  "hash": "7e417266e1f5",
+  "date": "2026-12-24",
+  "on": "Docker lab: Pebble, CoreDNS, systemd ubuntu:24.04, nginx 1.24/1.27, tc netem; Windows OpenSSH; flush-dns commands from docs | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "diag|500 من التطبيق": {
   "hash": "620aa28e5e51",
@@ -6255,14 +6255,14 @@
   "on": "headless Chrome 156 via CDP, nginx/postgres containers, pgbench, ss; cloud timeouts and SRE practice from docs"
  },
  "diag|Chrome headless و --user-data-dir نسبي": {
-  "hash": "5d8a772fa295",
-  "date": "2026-12-09",
-  "on": "Windows 11 pwsh 7 + Node 24.22.1 + Chrome 158 (C:\\lab\\shot); Linux: debian:bookworm-slim Chromium 156 in Docker; docs: chrome_result_codes.h, user_data_dir.md"
+  "hash": "696b3d4241eb",
+  "date": "2026-12-24",
+  "on": "Windows 11 pwsh 7 + Node 24.22.1 + Chrome 158 (C:\\lab\\shot); Linux: debian:bookworm-slim Chromium 156 in Docker; docs: chrome_result_codes.h, user_data_dir.md | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "diag|GOMEMLIMIT والـ CPU": {
-  "hash": "4a24cd8129c9",
-  "date": "2026-12-23",
-  "on": "ci: docker golang 1.25 و 1.26"
+  "hash": "1a4e3810a475",
+  "date": "2026-12-24",
+  "on": "ci: docker golang 1.25 و 1.26 | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "diag|Grafana provisioning": {
   "hash": "09e3e9782c15",
@@ -6375,9 +6375,9 @@
   "on": "docker node:24-alpine + strace 6.19 (alpine); docs: Ubuntu ptrace_scope, macOS dtruss"
  },
  "diag|ts-node تحت pm2 بيقع كل ثانية": {
-  "hash": "04d616ec0c42",
-  "date": "2026-11-03",
-  "on": "systemd ubuntu:24.04 lab + pm2 + TypeORM app, compose postgres, php:8.3-cli; hosting web console from docs"
+  "hash": "87621dc7f948",
+  "date": "2026-12-24",
+  "on": "systemd ubuntu:24.04 lab + pm2 + TypeORM app, compose postgres, php:8.3-cli; hosting web console from docs | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "diag|webhook مش واصل": {
   "hash": "92ccfa9a9064",
@@ -6410,9 +6410,9 @@
   "on": "ubuntu-24.04 systemd container lab + client (ufw, iptables, tcpdump)"
  },
  "diag|الدفع مش بيتم: اللوج والداتابيز قبل الكود": {
-  "hash": "8c5633f3395c",
-  "date": "2026-12-23",
-  "on": "Windows 11: mysql:8.0 in Docker, Git Bash grep/awk/sed, Node 24.22 process.loadEnvFile; invented shop data and log"
+  "hash": "e94f34eb8e0c",
+  "date": "2026-12-24",
+  "on": "Windows 11: mysql:8.0 in Docker, Git Bash grep/awk/sed, Node 24.22 process.loadEnvFile; invented shop data and log | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "diag|الدومين بيشاور على مين": {
   "hash": "18752a7594da",
@@ -6495,9 +6495,9 @@
   "on": "ubuntu-24.04 container (real DNS)"
  },
  "diag|تجديد الشهادة واقف": {
-  "hash": "0da39c6cf203",
-  "date": "2026-12-22",
-  "on": "docker nginx:1.27-alpine + alpine:3.20 compose lab; Git Bash (openssl, cert-days.sh); docs: certbot renew/--dry-run/--deploy-hook, LE emails"
+  "hash": "90ca8eaa7a82",
+  "date": "2026-12-24",
+  "on": "docker nginx:1.27-alpine + alpine:3.20 compose lab; Git Bash (openssl, cert-days.sh); docs: certbot renew/--dry-run/--deploy-hook, LE emails | 2026-12-24: on-failure row from Docker docs (restart policies)"
  },
  "diag|خدمة واقعة من أسبوعين": {
   "hash": "a08fe0ef02a0",
@@ -6505,9 +6505,9 @@
   "on": "systemd ubuntu:24.04 lab + pm2 + TypeORM app, compose postgres, php:8.3-cli; hosting web console from docs"
  },
  "diag|ديدلوك الـ DNS": {
-  "hash": "a7fac028ddf7",
-  "date": "2026-11-03",
-  "on": "privileged ubuntu:24.04 netns/TUN + dnsmasq lab, golang image, read-only Windows event log/mutex; netsh/route changes from docs"
+  "hash": "406673a10359",
+  "date": "2026-12-24",
+  "on": "privileged ubuntu:24.04 netns/TUN + dnsmasq lab, golang image, read-only Windows event log/mutex; netsh/route changes from docs | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "diag|سرّع nginx على سيرفر شغّال": {
   "hash": "f670ec4b43cb",
@@ -6530,9 +6530,9 @@
   "on": "ubuntu-24.04 systemd container lab (expired cert via openssl ca)"
  },
  "diag|عملية يتيمة و routes": {
-  "hash": "b11d2fedd0c6",
-  "date": "2026-11-03",
-  "on": "privileged ubuntu:24.04 netns/TUN + dnsmasq lab, golang image, read-only Windows event log/mutex; netsh/route changes from docs"
+  "hash": "765465bc7a54",
+  "date": "2026-12-24",
+  "on": "privileged ubuntu:24.04 netns/TUN + dnsmasq lab, golang image, read-only Windows event log/mutex; netsh/route changes from docs | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "diag|غيّر إعداد في الداتابيز من السيرفر": {
   "hash": "c3e5103a5440",
@@ -6580,9 +6580,9 @@
   "on": "Docker lab: Pebble, CoreDNS, systemd ubuntu:24.04, nginx 1.24/1.27, tc netem; Windows OpenSSH; flush-dns commands from docs"
  },
  "diag|نسختين بعد الصحيان": {
-  "hash": "c52498597592",
-  "date": "2026-11-03",
-  "on": "privileged ubuntu:24.04 netns/TUN + dnsmasq lab, golang image, read-only Windows event log/mutex; netsh/route changes from docs"
+  "hash": "4b20a3dcf7b5",
+  "date": "2026-12-24",
+  "on": "privileged ubuntu:24.04 netns/TUN + dnsmasq lab, golang image, read-only Windows event log/mutex; netsh/route changes from docs | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "diag|نشرت والقديم لسه شغّال": {
   "hash": "4e0e54ae7990",
@@ -7330,9 +7330,9 @@
   "on": "Node 24.19.0 (Windows 11): example + solCode run, loops instrumented"
  },
  "dsa|Dijkstra": {
-  "hash": "aafa0c7f633b",
-  "date": "2026-10-07",
-  "on": "Node 24.19.0 on Windows (example + solCode + instrumented trace)"
+  "hash": "f91350fb8a10",
+  "date": "2026-12-24",
+  "on": "Node 24.19.0 on Windows (example + solCode + instrumented trace) | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "dsa|LCS (2D table)": {
   "hash": "12e631d914ff",
@@ -7350,9 +7350,9 @@
   "on": "Node 24.19.0 on Windows (example + solCode + instrumented trace)"
  },
  "dsa|adjacency list": {
-  "hash": "e02ad7a1b289",
-  "date": "2026-10-07",
-  "on": "Node 24.19.0 on Windows (example + solCode + instrumented trace)"
+  "hash": "e4cc7cf68606",
+  "date": "2026-12-24",
+  "on": "Node 24.19.0 on Windows (example + solCode + instrumented trace) | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "dsa|amortized O(1)": {
   "hash": "ab3448afc0d2",
@@ -7570,9 +7570,9 @@
   "on": "exercise redone: node runJsCheck: solution passes; example renamed/starter/old fail"
  },
  "dsa|shortest path in grid (BFS)": {
-  "hash": "ff585b75a27a",
-  "date": "2026-10-07",
-  "on": "Node 24.19.0 on Windows (example + solCode + instrumented trace)"
+  "hash": "23f4b18419c8",
+  "date": "2026-12-24",
+  "on": "Node 24.19.0 on Windows (example + solCode + instrumented trace) | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "dsa|sort comparator": {
   "hash": "8d965922869e",
@@ -7600,9 +7600,9 @@
   "on": "Node 24.19.0 on Windows (example + solCode + instrumented trace)"
  },
  "dsa|topological sort (course schedule)": {
-  "hash": "f078c07762dc",
-  "date": "2026-10-07",
-  "on": "Node 24.19.0 on Windows (example + solCode + instrumented trace)"
+  "hash": "941b38c8d94e",
+  "date": "2026-12-24",
+  "on": "Node 24.19.0 on Windows (example + solCode + instrumented trace) | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "dsa|tree DFS (pre/in/post)": {
   "hash": "689554ff09c5",
@@ -8220,9 +8220,9 @@
   "on": "Python 3.14 Windows (XML parse checks); docs: AAPT2 build errors, Android 12 exported rule"
  },
  "files|CSV إلى JSON": {
-  "hash": "60c495c1ce99",
-  "date": "2026-10-07",
-  "on": "ubuntu-24.04 (docker, python3 csv/json + jq 1.7) + Windows Import-Csv (pwsh 7 & 5.1)"
+  "hash": "cd7e7d487433",
+  "date": "2026-12-24",
+  "on": "ubuntu-24.04 (docker, python3 csv/json + jq 1.7) + Windows Import-Csv (pwsh 7 & 5.1) | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "files|Dockerfile": {
   "hash": "e650188024c2",
@@ -8275,9 +8275,9 @@
   "on": "docs: concept lesson, nothing to run"
  },
  "files|UTF-8": {
-  "hash": "cca7fb17a83c",
-  "date": "2026-10-07",
-  "on": "ubuntu-24.04 (docker) + windows pwsh 7.6/powershell 5.1 + node 24"
+  "hash": "1f7276c78dbf",
+  "date": "2026-12-24",
+  "on": "ubuntu-24.04 (docker) + windows pwsh 7.6/powershell 5.1 + node 24 | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "files|XML entities و CDATA": {
   "hash": "f776b5b0ef52",
@@ -9650,9 +9650,9 @@
   "on": "Windows 11 Git Bash git 2.56.1 + Node 24, isolated git config; powershell 5.1 + pwsh 7.7.1 for the redirect trap; ci checks in alpine:3.20 + git"
  },
  "git|قبل الـ push والريبو ليه أكتر من remote": {
-  "hash": "65d9a2675e23",
-  "date": "2026-12-22",
-  "on": "Git Bash, git 2.56.1, local bare remotes lab; safe-push.sh run; docs: remote.pushDefault"
+  "hash": "8e9c59751e60",
+  "date": "2026-12-24",
+  "on": "Git Bash, git 2.56.1, local bare remotes lab; safe-push.sh run; docs: remote.pushDefault | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "git|مشروع — الشجرة جاهزة؟": {
   "hash": "95c3f6ddbe21",
@@ -12635,9 +12635,9 @@
   "on": "win11 Git Bash + docker mongo:8; docs: ssh/scp/Atlas"
  },
  "net|IP": {
-  "hash": "2f703f0fde83",
-  "date": "2026-10-29",
-  "on": "docs: تغيير أسماء بس (اسم الـ VPN الحقيقي بقى DemoVPN، والكارت tun0، والعناوين 10.66.0.x). مااتعادش التشغيل؛ المراجعة الأصلية للسلوك سارية"
+  "hash": "591d2cfaf802",
+  "date": "2026-12-24",
+  "on": "docs: تغيير أسماء بس (اسم الـ VPN الحقيقي بقى DemoVPN، والكارت tun0، والعناوين 10.66.0.x). مااتعادش التشغيل؛ المراجعة الأصلية للسلوك سارية | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "net|MTU والـ black hole": {
   "hash": "1f9688dffe3b",
@@ -12650,9 +12650,9 @@
   "on": "Docker 29.6.1 (Docker Desktop، ويندوز) من Git Bash: معمل pc-a/router/web-b على alpine 3.21 بـ iptables nf_tables و tcpdump 4.99. docs: --ctorigdstport، ufw، policy routing، أرقام ويندوز، tcp_syn_retries"
  },
  "net|SNI واسم الشهادة": {
-  "hash": "f91b2f6a5b34",
-  "date": "2026-11-03",
-  "on": "privileged ubuntu:24.04 netns/TUN lab, xray 26.10 image, openssl; Windows read-only (Get-NetRoute, WinRT read); firewall/ICS from docs"
+  "hash": "b9d9f99395bf",
+  "date": "2026-12-24",
+  "on": "privileged ubuntu:24.04 netns/TUN lab, xray 26.10 image, openssl; Windows read-only (Get-NetRoute, WinRT read); firewall/ICS from docs | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "net|allowed_ips": {
   "hash": "66cb8cb33793",
@@ -12695,9 +12695,9 @@
   "on": "docs: تغيير أسماء بس (اسم الـ VPN الحقيقي بقى DemoVPN، والكارت tun0، والعناوين 10.66.0.x). مااتعادش التشغيل؛ المراجعة الأصلية للسلوك سارية"
  },
  "net|ipv6": {
-  "hash": "7c56d2c8845e",
-  "date": "2026-10-29",
-  "on": "docs: تغيير أسماء بس (اسم الـ VPN الحقيقي بقى DemoVPN، والكارت tun0، والعناوين 10.66.0.x). مااتعادش التشغيل؛ المراجعة الأصلية للسلوك سارية"
+  "hash": "21867b35becf",
+  "date": "2026-12-24",
+  "on": "docs: تغيير أسماء بس (اسم الـ VPN الحقيقي بقى DemoVPN، والكارت tun0، والعناوين 10.66.0.x). مااتعادش التشغيل؛ المراجعة الأصلية للسلوك سارية | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "net|journey": {
   "hash": "992befdaf6b7",
@@ -12800,9 +12800,9 @@
   "on": "Docker 29.6.1 (Docker Desktop، ويندوز) من Git Bash: معمل pc-a/router/web-b على alpine 3.21 بـ iptables nf_tables و tcpdump 4.99. docs: --ctorigdstport، ufw، policy routing، أرقام ويندوز، tcp_syn_retries"
  },
  "net|الاسم بيتحل فين": {
-  "hash": "ba26cad59e5c",
-  "date": "2026-11-03",
-  "on": "privileged ubuntu:24.04 netns/TUN lab, xray 26.10 image, openssl; Windows read-only (Get-NetRoute, WinRT read); firewall/ICS from docs"
+  "hash": "c8eac55dce55",
+  "date": "2026-12-24",
+  "on": "privileged ubuntu:24.04 netns/TUN lab, xray 26.10 image, openssl; Windows read-only (Get-NetRoute, WinRT read); firewall/ICS from docs | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "net|الرد رجع من طريق تاني": {
   "hash": "5fd442f851d1",
@@ -12820,9 +12820,9 @@
   "on": "docs: concept"
  },
  "net|حلقة التضخيم": {
-  "hash": "824f634752f8",
-  "date": "2026-11-03",
-  "on": "privileged ubuntu:24.04 netns/TUN lab, xray 26.10 image, openssl; Windows read-only (Get-NetRoute, WinRT read); firewall/ICS from docs"
+  "hash": "c451a6a05233",
+  "date": "2026-12-24",
+  "on": "privileged ubuntu:24.04 netns/TUN lab, xray 26.10 image, openssl; Windows read-only (Get-NetRoute, WinRT read); firewall/ICS from docs | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "net|سجلات DNS لخدمة إيميل: كل سجل بنوعه ومن سيرفر الدومين نفسه": {
   "hash": "e52c6f81285c",
@@ -12835,14 +12835,14 @@
   "on": "Docker 29.6.1 (Docker Desktop، ويندوز) من Git Bash: معمل pc-a/router/web-b على alpine 3.21 بـ iptables nf_tables و tcpdump 4.99. docs: --ctorigdstport، ufw، policy routing، أرقام ويندوز، tcp_syn_retries"
  },
  "net|مشاركة النفق على الـ LAN": {
-  "hash": "e8751206249e",
-  "date": "2026-11-03",
-  "on": "privileged ubuntu:24.04 netns/TUN lab, xray 26.10 image, openssl; Windows read-only (Get-NetRoute, WinRT read); firewall/ICS from docs"
+  "hash": "918c0df8c270",
+  "date": "2026-12-24",
+  "on": "privileged ubuntu:24.04 netns/TUN lab, xray 26.10 image, openssl; Windows read-only (Get-NetRoute, WinRT read); firewall/ICS from docs | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "net|هوت سبوت من النفق": {
-  "hash": "37e13104d138",
-  "date": "2026-11-03",
-  "on": "privileged ubuntu:24.04 netns/TUN lab, xray 26.10 image, openssl; Windows read-only (Get-NetRoute, WinRT read); firewall/ICS from docs"
+  "hash": "e1b5c0c215b9",
+  "date": "2026-12-24",
+  "on": "privileged ubuntu:24.04 netns/TUN lab, xray 26.10 image, openssl; Windows read-only (Get-NetRoute, WinRT read); firewall/ICS from docs | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "next|@slot و (.)": {
   "hash": "488e080503e8",
@@ -12940,9 +12940,9 @@
   "on": "Windows 11, Next 16.4 build/start/dev + Chrome, react-query 5 + next-themes 0.4"
  },
  "next|create-next-app": {
-  "hash": "ebdb695e90ce",
-  "date": "2026-10-07",
-  "on": "Windows 11, create-next-app/next 16.4.0, Node 24.19 (Git Bash + pwsh): create, dev, Fast Refresh in Chrome, build, next info; docs: interactive prompts from CLI source"
+  "hash": "47f70859fd96",
+  "date": "2026-12-24",
+  "on": "Windows 11, create-next-app/next 16.4.0, Node 24.19 (Git Bash + pwsh): create, dev, Fast Refresh in Chrome, build, next info; docs: interactive prompts from CLI source | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "next|createNavigation": {
   "hash": "e11abc81db08",
@@ -13175,9 +13175,9 @@
   "on": "Windows 11, Next 16.4.0, build/start, curl TTFB (waterfall vs Promise.all), experimental-analyze"
  },
  "next|فين تنشر": {
-  "hash": "bee9a2eb294d",
-  "date": "2026-10-07",
-  "on": "Windows 11, Next 16.4.0: npm run build, npm start -- -p, output export + serve; docs: pm2, vercel"
+  "hash": "3a925cc506cd",
+  "date": "2026-12-24",
+  "on": "Windows 11, Next 16.4.0: npm run build, npm start -- -p, output export + serve; docs: pm2, vercel | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "nginx|Caddy": {
   "hash": "fc9f85060328",
@@ -13370,9 +13370,9 @@
   "on": "Windows 11 node 24 + Docker node:24-alpine/22-alpine (6 runs each)"
  },
  "node|--host و Network URL": {
-  "hash": "7c2188637606",
-  "date": "2026-11-03",
-  "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
+  "hash": "b2b5e8533faf",
+  "date": "2026-12-24",
+  "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "node|.env و متغيرات البيئة": {
   "hash": "200a94c29325",
@@ -14405,9 +14405,9 @@
   "on": "docker php:8.4-cli 8.4.26 + PHPMailer 7.1.1 + axllent/mailpit; docs: real delivery/SPF/DKIM"
  },
  "php|POST → Redirect → GET": {
-  "hash": "897dfa4be829",
-  "date": "2026-10-07",
-  "on": "docker php:8.4-cli (PHP 8.4.26) php -S + curl (Git Bash), curl.exe (pwsh)"
+  "hash": "d965592ff9fa",
+  "date": "2026-12-24",
+  "on": "docker php:8.4-cli (PHP 8.4.26) php -S + curl (Git Bash), curl.exe (pwsh) | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "php|PSR-4 autoload": {
   "hash": "ce3ab762c542",
@@ -14730,9 +14730,9 @@
   "on": "Windows 11 Git Bash, Node 24.19, Git 2.56 (done-check.mjs on a test repo)"
  },
  "projects|قبل أي مشروع: موبايل وكيبورد وقارئ شاشة": {
-  "hash": "0d08d534a306",
-  "date": "2026-10-08",
-  "on": "Windows 11 serve + Lighthouse 13.5 + Playwright 1.64, ip in ubuntu:24.04, ipconfig in pwsh; docs: macOS ipconfig, NVDA/phone test"
+  "hash": "02f5a99a1894",
+  "date": "2026-12-24",
+  "on": "Windows 11 serve + Lighthouse 13.5 + Playwright 1.64, ip in ubuntu:24.04, ipconfig in pwsh; docs: macOS ipconfig, NVDA/phone test | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "projects|مشروع ١: accessibility و Lighthouse": {
   "hash": "840603503665",
@@ -15185,9 +15185,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|Get-PnpDevice": {
-  "hash": "6f30e9583d92",
-  "date": "2026-12-23",
-  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent)"
+  "hash": "2c019914bf7b",
+  "date": "2026-12-24",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent) | 2026-12-24: read-only commands rerun on pwsh 7.7; identifiers invented"
  },
  "ps|Get-Process / Stop-Process": {
   "hash": "b891d9cc3103",
@@ -15205,9 +15205,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed)"
  },
  "ps|Gradle daemon disappeared: الرام فاضية والـ commit خلصان": {
-  "hash": "6fff00d1a090",
-  "date": "2026-12-23",
-  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: CIM/Get-Counter/Get-Process measured, VirtualAlloc commit lab, taskkill own PID, gradle.properties backup/restore; Gradle/hs_err text from original case"
+  "hash": "545b5287e190",
+  "date": "2026-12-24",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: CIM/Get-Counter/Get-Process measured, VirtualAlloc commit lab, taskkill own PID, gradle.properties backup/restore; Gradle/hs_err text from original case | 2026-12-24: reserve/commit measurement rerun on pwsh 7.7; -Xmx/-Xms behaviour from HotSpot docs"
  },
  "ps|Group-Object": {
   "hash": "37a71d100d69",
@@ -15365,9 +15365,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above) + 2026-12-24 table wording edits only (no command or output changed)"
  },
  "ps|Set-Clipboard / Get-Clipboard": {
-  "hash": "cbed01b5e9a2",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "10d6f5bead53",
+  "date": "2026-12-24",
+  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي | 2026-12-24: clipboard solutions from docs, not run (they overwrite the clipboard)"
  },
  "ps|Set-Content / Add-Content": {
   "hash": "deb1b5a2b58d",
@@ -15705,9 +15705,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes) + sections added 2026-12-23/24 run in pwsh 7.7.1 and powershell 5.1 lab folders (lesson not rerun whole; remainder unchanged since the run above)"
  },
  "ps|الهارد اتملا: مين واخد المساحة؟ (حجم كل فولدر بسرعة)": {
-  "hash": "7a5ce6142e23",
-  "date": "2026-12-22",
-  "on": "Windows pwsh 7.7 + powershell 5.1 (scratchpad lab labC)"
+  "hash": "cd1b9344b3c9",
+  "date": "2026-12-24",
+  "on": "Windows pwsh 7.7 + powershell 5.1 (scratchpad lab labC) | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "ps|تجربة أدمن بتغيّر الشبكة": {
   "hash": "4d2e12034278",
@@ -15715,9 +15715,9 @@
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 in temp lab folders (netsh/route via stub, docs: real route changes, Task Manager reading)"
  },
  "ps|تنضيف الهارد بأمان: كل كاش بأمر أداته، والفولدرات اللي بتتبني تاني بعلامة جنبها": {
-  "hash": "9f1c8f7618ec",
-  "date": "2026-12-22",
-  "on": "Windows pwsh 7.7 + Git Bash (cargo); isolated uv/pip/npm caches in scratchpad lab"
+  "hash": "06e4ffcff30b",
+  "date": "2026-12-24",
+  "on": "Windows pwsh 7.7 + Git Bash (cargo); isolated uv/pip/npm caches in scratchpad lab | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "ps|رموز PowerShell": {
   "hash": "7e2edc1d247f",
@@ -15790,9 +15790,9 @@
   "on": "Windows 11: pwsh 7.7.1 و powershell 5.1 (فولدر تجربة، LOCALAPPDATA و TEMP متوجّهين للمعمل)"
  },
  "ps|مشروع ٢ — اختبر أداتك": {
-  "hash": "9109894f1ec6",
-  "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 و powershell 5.1 (فولدر تجربة، LOCALAPPDATA و TEMP متوجّهين للمعمل)"
+  "hash": "d59a32ec4008",
+  "date": "2026-12-24",
+  "on": "Windows 11: pwsh 7.7.1 و powershell 5.1 (فولدر تجربة، LOCALAPPDATA و TEMP متوجّهين للمعمل) | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "ps|مشروع ٢ — التصميم والتخزين": {
   "hash": "8d78273aa6cf",
@@ -15815,9 +15815,9 @@
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders, PSModulePath per session, shutdown.exe stubbed)"
  },
  "ps|مشروع ٣ — الـ manifest": {
-  "hash": "b1e22df854d2",
-  "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders, PSModulePath per session, shutdown.exe stubbed)"
+  "hash": "97b0ee3d7887",
+  "date": "2026-12-24",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders, PSModulePath per session, shutdown.exe stubbed) | 2026-12-24: misspelled export rerun on pwsh 7.7 + 5.1"
  },
  "ps|مشروع ٣ — المساعدة بتتكتب في الكود": {
   "hash": "06727377ef13",
@@ -15835,9 +15835,9 @@
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders, PSModulePath per session, shutdown.exe stubbed)"
  },
  "ps|مشروع ٤ — إشعار من غير إزعاج": {
-  "hash": "3c9e15e3aa74",
-  "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders; task objects built in memory, Register-ScheduledTask/Start-Service from docs; service stubbed)"
+  "hash": "90482a53865c",
+  "date": "2026-12-24",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders; task objects built in memory, Register-ScheduledTask/Start-Service from docs; service stubbed) | 2026-12-24: Save-State rerun on pwsh 7.7 + 5.1"
  },
  "ps|مشروع ٤ — الفحوصات كبيانات": {
   "hash": "a6439b0442d0",
@@ -15855,9 +15855,9 @@
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1, Read-Host -NonInteractive statement-terminating recheck"
  },
  "ps|مشروع ٤ — لوج بيتقلّم لوحده": {
-  "hash": "14da3959727f",
-  "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders; task objects built in memory, Register-ScheduledTask/Start-Service from docs; service stubbed)"
+  "hash": "e858534a7f26",
+  "date": "2026-12-24",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders; task objects built in memory, Register-ScheduledTask/Start-Service from docs; service stubbed) | 2026-12-24: relative path with and without Resolve-Path rerun on pwsh 7.7 + 5.1"
  },
  "ps|مشروع ٥ — الإعدادات بـ git config": {
   "hash": "b8ee32193fbc",
@@ -16650,9 +16650,9 @@
   "on": "Docker python:3.13-slim (pandas 3.1, numpy 2.5)"
  },
  "pydata|vectorized و broadcasting": {
-  "hash": "ffe4696f0a03",
-  "date": "2026-10-27",
-  "on": "Docker python:3.13-slim (numpy 2.5)"
+  "hash": "78d26fa36dea",
+  "date": "2026-12-24",
+  "on": "Docker python:3.13-slim (numpy 2.5) | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "pydata|تنضيف داتا حقيقية": {
   "hash": "1360ac77cb99",
@@ -16915,9 +16915,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|python3 script.py": {
-  "hash": "d4a1a2805830",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "b75cb908ea51",
+  "date": "2026-12-24",
+  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "python|re في السكربتات": {
   "hash": "67df4c9524c9",
@@ -16960,9 +16960,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|telegram_bot.py": {
-  "hash": "987591191329",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+  "hash": "ad557c4f2cd7",
+  "date": "2026-12-24",
+  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "python|tmp_path": {
   "hash": "fb1efd89edc2",
@@ -18390,9 +18390,9 @@
   "on": "sec01 lab (Express 5 + Postgres 16, Docker, 127.0.0.1)"
  },
  "sec|إشعار دفع مزوّر بيعدّي": {
-  "hash": "e0a6243e3c7f",
+  "hash": "a90e8c86308d",
   "date": "2026-12-24",
-  "on": "docker node:24-alpine, Node 24 on Windows"
+  "on": "docker node:24-alpine, Node 24 on Windows | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "sec|إشعار موقّع لطلب تاني": {
   "hash": "77e0b782a619",
@@ -19275,9 +19275,9 @@
   "on": "ubuntu-24.04; win11 pwsh7 + ps5.1"
  },
  "start|الـ prompt": {
-  "hash": "2338dc457e42",
-  "date": "2026-11-03",
-  "on": "Git Bash + bash in ubuntu:24.04 (pasted prompt errors)"
+  "hash": "d813122a0c70",
+  "date": "2026-12-24",
+  "on": "Git Bash + bash in ubuntu:24.04 (pasted prompt errors) | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
  },
  "start|الـ stack trace": {
   "hash": "d8c0bb55d2bb",
@@ -21905,9 +21905,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
  },
  "web|playwright screenshot": {
-  "hash": "12593bc99b67",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
+  "hash": "977ac25f44ec",
+  "date": "2026-12-24",
+  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "web|أدوات جوجل": {
   "hash": "37f1f91d4f01",
@@ -22010,9 +22010,9 @@
   "on": "win11 Home read-only wsl commands; docs: set-default/set-version"
  },
  "wsl|أوامر ويندوز من لينكس": {
-  "hash": "83c50b66eafa",
-  "date": "2026-10-06",
-  "on": "win11 from Git Bash + ubuntu-24.04 docker; docs: clip.exe, notepad, wslview"
+  "hash": "d8d7fdcaede6",
+  "date": "2026-12-24",
+  "on": "win11 from Git Bash + ubuntu-24.04 docker; docs: clip.exe, notepad, wslview | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "wsl|أول دخول": {
   "hash": "604eede731e5",
@@ -22025,9 +22025,9 @@
   "on": "docs: all five commands (wsl --help run)"
  },
  "wsl|الشبكة والبورتات": {
-  "hash": "a69ccbf3438f",
-  "date": "2026-10-06",
-  "on": "ubuntu-24.04 + node:22-slim docker, win11 pwsh; docs: portproxy, mirrored"
+  "hash": "6eb47c1845bf",
+  "date": "2026-12-24",
+  "on": "ubuntu-24.04 + node:22-slim docker, win11 pwsh; docs: portproxy, mirrored | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
  },
  "wsl|تشخيص WSL": {
   "hash": "74964e8c0dc3",
