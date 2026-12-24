@@ -4718,7 +4718,264 @@ camelCase:     مفاتيح styles = plan-card , planCard
 :global في الملف الناتج: .lib-tooltip{color:teal}
 ~~~` },
           ]
-        }
+        },
+        {
+          cmd: "تلبّس موقع قديم شكل جديد بـ @layer",
+          title: R`الشكل الجديد مبيظهرش فوق القديم: حط القديم كله في طبقة، وخد بالك إن الـ !important بيتعكس`,
+          pre: ["css/cascade", "css/specificity"],
+          learn: R`تركّب تصميم جديد على موقع شغال من غير ما تمسح سطر من القديم ومن غير حرب [[!important]]، وتعرف ليه [[!important]] جديدة بتخسر قدام [[!important]] قديمة.`,
+          out: R`نفس الـ CSS الجديد: خسر في ٣ من ٤ خصايص، وبعد سطرين كسب فيهم كلهم.`,
+          desc: R`موقع مكتبة شغال من سنين، وملف CSS فيه آلاف السطور محدش عايز يلمسه. كتبت شكل جديد في [[new.css]]، وحطيته بعد القديم. الكروت فضلت بيضا بإطار رمادي، واللينكات زرقا، والأزرار زرقا.
+
+تزوّد [[!important]] على الجديد؟ هتشتغل في الكروت، وهتخسر في الزراير، وبعد شهر كل ملفك الجديد هيبقى [[!important]].`,
+          example: R`@layer force, site;
+@import url("old.css") layer(site);
+.book { background: #fffbeb; padding: 16px; }
+@layer force {
+  .btn { background: #92400e !important; }
+}`,
+          try: R`في الصفحة الأخيرة تحت، اقلب أول سطر لـ [[@layer site, force;]] بزرار «عدّل وجرّب». أنهي حاجة واحدة اتغيّرت؟`,
+          deep: {
+            why: R`الملف القديم اتكتب على مراحل، وكل مرحلة رفعت الـ specificity شوية عشان تكسب اللي قبلها. لو دخلت نفس الحرب هتخلّص المشروع بـ selectors أطول من القديمة، ومحدش هيقدر يعدّل بعدك.`,
+            how: R`المتصفح بيقارن الطبقات **قبل** الـ specificity. في القواعد العادية: اللي برّه أي طبقة بيغلب اللي جوه، والطبقة المتأخرة بتغلب اللي قبلها.
+
+مع [[!important]] الترتيب كله **بيتقلب**: الطبقة الأولى هي الأقوى، واللي برّه الطبقات هو الأضعف. القصد منها إن الأساس يقدر يحمي حاجة مهمة من أي حد ييجي بعده.`,
+            when: R`إعادة تصميم على موقع شغال، أو CSS مكتبة بيغلب على كلامك، أو نقل تدريجي صفحة صفحة.`,
+            mistakes: R`تحط الجديد في طبقة والقديم برّه: العكس بالظبط. تكتب [[!important]] برّه الطبقات وتستنى تكسب. تنسى سطر الترتيب فوق، فالترتيب يبقى حسب مين ظهر الأول. وتستعمل اسم class عام زي [[.card]] في الجديد من غير ما تدوّر عليه في القديم.`
+          },
+          teach: R`## الصفحة قبل أي حاجة
+
+الملفين في صفحة واحدة: القديم فوق والجديد تحته.
+
+~~~live 190 القديم وبعده الجديد
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة الحي</title>
+<style>
+.page .books .book { background: #ffffff; border: 1px solid #cbd5e1; padding: 8px; }
+#menu a { color: #1d4ed8; }
+.book .btn { background: #1d4ed8 !important; color: #ffffff; padding: 6px 12px; border: 0; }
+.book { background: #fffbeb; border: 0; border-radius: 14px; padding: 16px; }
+.link { color: #92400e; }
+.btn  { background: #92400e; border-radius: 999px; }
+</style>
+</head>
+<body class="page">
+<nav id="menu"><a class="link" href="#">الكتب</a></nav>
+<main class="books">
+  <article class="book"><h2>ليالي الشتا</h2><button class="btn">استعير</button></article>
+</main>
+</body>
+</html>
+~~~
+
+الجديد نزل **بعده**، ومع ذلك خسر:
+
+| العنصر | القديم | الجديد | مين كسب وليه |
+|---|---|---|---|
+| خلفية الكارت | [[.page .books .book]] وزنه (٠،٣،٠) | [[.book]] وزنه (٠،١،٠) | القديم: وزنه أكبر |
+| لون اللينك | [[#menu a]] وزنه (١،٠،١) | [[.link]] وزنه (٠،١،٠) | القديم: فيه id |
+| خلفية الزرار | [[!important]] | عادي | القديم |
+| استدارة الزرار | مكتبهاش | [[999px]] | الجديد: مفيش منافس |
+
+---
+
+## الخطوة ١: القديم كله في طبقة
+
+~~~live 210 القديم جوه @layer site
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة الحي</title>
+<style>
+@layer site {
+  .page .books .book { background: #ffffff; border: 1px solid #cbd5e1; padding: 8px; }
+  #menu a { color: #1d4ed8; }
+  .book .btn { background: #1d4ed8 !important; color: #ffffff; padding: 6px 12px; border: 0; }
+}
+.book { background: #fffbeb; border: 0; border-radius: 14px; padding: 16px; }
+.link { color: #92400e; }
+.btn  { background: #92400e; border-radius: 999px; }
+</style>
+</head>
+<body class="page">
+<nav id="menu"><a class="link" href="#">الكتب</a></nav>
+<main class="books">
+  <article class="book"><h2>ليالي الشتا</h2><button class="btn">استعير</button></article>
+</main>
+</body>
+</html>
+~~~
+
+الكروت واللينك اتغيّروا من غير ما نلمس ولا selector. [[.book]] الضعيفة كسبت [[#menu]] ورفاقه، لأن الطبقة بتحسم قبل ما حد يعدّ الأوزان.
+
+ومش لازم تفتح الملف القديم وتلفّه بقوسين. من ملفك الجديد:
+
+~~~css
+@import url("old.css") layer(site);
+~~~
+
+الزرار لسه أزرق.
+
+---
+
+## الخطوة ٢: الفخ
+
+الطبيعي تكتب [[!important]] على الزرار الجديد:
+
+~~~text getComputedStyle(btn).backgroundColor
+.btn { background: #92400e !important; }   برّه الطبقات   →   rgb(29, 78, 216)   لسه أزرق
+~~~
+
+[[!important]] قدام [[!important]]، والجديد **خسر**، مع إنه برّه الطبقات. الترتيب اتقلب:
+
+| | من الأضعف للأقوى |
+|---|---|
+| قواعد عادية | [[force]] ثم [[site]] ثم **برّه الطبقات** |
+| قواعد [[!important]] | برّه الطبقات ثم [[site]] ثم **[[force]]** |
+
+---
+
+## الخطوة ٣: طبقة قبل القديم
+
+~~~live 210 الشكل النهائي
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة الحي</title>
+<style>
+@layer force, site;
+@layer site {
+  .page .books .book { background: #ffffff; border: 1px solid #cbd5e1; padding: 8px; }
+  #menu a { color: #1d4ed8; }
+  .book .btn { background: #1d4ed8 !important; color: #ffffff; padding: 6px 12px; border: 0; }
+}
+.book { background: #fffbeb; border: 0; border-radius: 14px; padding: 16px; }
+.link { color: #92400e; }
+.btn  { background: #92400e; border-radius: 999px; }
+@layer force {
+  .btn { background: #92400e !important; }
+}
+</style>
+</head>
+<body class="page">
+<nav id="menu"><a class="link" href="#">الكتب</a></nav>
+<main class="books">
+  <article class="book"><h2>ليالي الشتا</h2><button class="btn">استعير</button></article>
+</main>
+</body>
+</html>
+~~~
+
+- **[[@layer force, site;]]** أول سطر في الملف كله. بيحدد الترتيب بس، ومفيهوش قواعد. [[force]] الأولى، يعني الأضعف في العادي، والأقوى في [[!important]].
+- **[[force]]** بتتكتب فيها الردود على [[!important]] القديمة، **وبس**. باقي الجديد برّه الطبقات.
+- كل [[!important]] جديدة بقت في مكان واحد. لما القديم يتمسح، تمسح البلوك ده كله معاه.
+
+~~~text القياس في Chrome (خلفية الكارت، لون اللينك، خلفية الزرار)
+القديم وبعده الجديد       rgb(255, 255, 255)   rgb(29, 78, 216)   rgb(29, 78, 216)
+القديم في site            rgb(255, 251, 235)   rgb(146, 64, 14)   rgb(29, 78, 216)
+force, site               rgb(255, 251, 235)   rgb(146, 64, 14)   rgb(146, 64, 14)
+site, force (مقلوبة)      rgb(255, 251, 235)   rgb(146, 64, 14)   rgb(29, 78, 216)
+~~~
+
+**التأكد:** Inspect › Styles: اسم الطبقة مكتوب فوق كل قاعدة جاية من طبقة، فتعرف مين جاي منين.
+
+**اللي اترفض:** تمسح القديم وتبدأ من الأول (كل صفحة هتتكسر في نفس اليوم)، وتزوّد [[body.new]] قدام كل selector (نفس حرب الأوزان، والـ [[!important]] لسه كسبانة).`,
+          lines: [
+            R`ترتيب الطبقات، قبل أي حاجة. [[force]] قبل [[site]] عشان تكسب في [[!important]].`,
+            R`الملف القديم كله جوه [[site]] من غير ما تعدّله. لازم قبل أي قاعدة.`,
+            R`الجديد العادي برّه الطبقات: بيغلب [[site]] مهما كان وزنها.`,
+            R`بلوك الردود على [[!important]] القديمة.`,
+            R`[[!important]] في أول طبقة: الأقوى.`,
+            R`قفلة البلوك.`,
+          ],
+          sol: R`لون الزرار بس رجع أزرق. الكروت واللينك مش فارق معاهم الترتيب، لأنهم برّه الطبقات أصلًا، ومفيهمش [[!important]].
+
+ده بيقولك إن سطر الترتيب شغلته هنا حاجة واحدة: مين يكسب لما الاتنين [[!important]].
+
+القياسات كلها من Chrome على ويندوز.`,
+          practice: [
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** لوحة مواعيد. الكلام اتظبط، والشارة لسه حمرا ومكتوب عليها «مفتوح». خليها خضرا [[#15803d]] من غير ما تلمس اللي جوه [[@layer site]].`, done: R`الشارة خضرا، واللي جوه [[site]] زي ما هو، وكل الشروط ✓.`, work: { h: 130, start: R`<style>
+@layer site {
+  #hours p { color: #64748b; font-size: 12px; }
+  .badge { background: #dc2626 !important; color: #ffffff; padding: 4px 10px; }
+}
+.hours-text { color: #1c1917; font-size: 18px; }
+.badge { background: #15803d; border-radius: 999px; }
+</style>
+<div id="hours"><p class="hours-text">من ٩ لـ ٥</p></div>
+<span class="badge">مفتوح</span>`, checks: [
+              { say: R`الشارة خلفيتها [[#15803d]]`, q: ".badge", style: ["background-color", "rgb(21, 128, 61)"] },
+              { say: R`الكلام لسه 18px`, q: ".hours-text", style: ["font-size", "18px"] },
+              { say: R`القاعدة القديمة لسه موجودة`, src: "#dc2626 !important" },
+            ] }, sol: R`~~~live 130 الحل
+<style>
+@layer force, site;
+@layer site {
+  #hours p { color: #64748b; font-size: 12px; }
+  .badge { background: #dc2626 !important; color: #ffffff; padding: 4px 10px; }
+}
+.hours-text { color: #1c1917; font-size: 18px; }
+.badge { background: #15803d; border-radius: 999px; }
+@layer force {
+  .badge { background: #15803d !important; }
+}
+</style>
+<div id="hours"><p class="hours-text">من ٩ لـ ٥</p></div>
+<span class="badge">مفتوح</span>
+~~~
+
+- زوّد طبقة **قبل** [[site]] في سطر الترتيب، وحط فيها الرد بـ [[!important]].
+- **الغلط الشائع:** [[.badge { background: #15803d !important; }]] برّه الطبقات. جرّبها: لسه حمرا، لأن برّه الطبقات هو أضعف مكان لـ [[!important]].
+- لو كتبت [[@layer force]] من غير سطر الترتيب، [[site]] ظهرت الأول في الملف فبقت هي الأولى، وهتخسر برضه.` },
+            { lvl: 'تطبيق', t: R`**٤ كروت بدل ٥:** صفحة العروض فيها [[.offers .cards]] بخمس أعمدة، والصفحة بتستورد كمان [[home.css]] اللي فيه [[.home .cards]] بأربعة. على جهازك ٥، وبعد الـ build بقوا ٤ والخامس لوحده تحت. ليه؟ وصلّحها من غير ما تعتمد على ترتيب الملفات.`, done: R`الصفحة ٥ أعمدة حتى و [[home.css]] نازل بعد [[offers.css]].`, sol: R`~~~html index.html
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>x</title>
+<style>/* offers.css */ .home.offers .cards { display: grid; grid-template-columns: repeat(5, 1fr); }</style>
+<style>/* home.css: نزل بعده */ .home .cards { display: grid; grid-template-columns: repeat(4, 1fr); }</style></head>
+<body class="home offers"><div class="cards"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i></div></body></html>
+~~~
+
+~~~text getComputedStyle(cards).gridTemplateColumns.split(' ').length
+.offers .cards         4
+.home.offers .cards    5
+~~~
+
+**السبب:** الوزنين متساويين (٠،٢،٠)، فاللي ينزل **آخر** يكسب. والـ bundler بيقسّم الـ CSS لملفات، وبيحمّلها بترتيب مش دايمًا زي ترتيب الـ [[import]].
+
+**الحل:** ارفع الوزن بحاجة حقيقية: العنصر عليه الاتنين [[home]] و [[offers]]، فـ [[.home.offers .cards]] وزنه (٠،٣،٠) ومش فارق معاه الترتيب. أو كل ملف في طبقة باسمه.
+
+**الغلط الشائع:** تقلب سطرين الـ [[import]]. هيشتغل النهارده، ويرجع لما الـ bundler يقسّم الملفات بشكل تاني.` },
+            { lvl: 'تحدي', t: R`**مكوّن مش بتاعك:** مشغّل فيديو مشترك كاتب خلفيته جوه الـ HTML: [[<section class="player" style="background: #ffffff">]]. في صفحة العرض الغامقة عايزها شفافة، وصفحات تانية بتستعمله زي ما هو. إيه أقل تعديل؟ وليه الـ class لوحده مش كفاية؟`, done: R`شفافة في صفحة العرض بس، والمكوّن متلمسش.`, sol: R`~~~html index.html
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>x</title><style>
+.player { background: #0f172a; }
+.promo .player { background: transparent !important; }
+</style></head><body><div class="promo"><section class="player" id="a" style="background: #ffffff">فيديو</section></div></body></html>
+~~~
+
+~~~text getComputedStyle(player).backgroundColor
+.promo .player { background: transparent; }              rgb(255, 255, 255)
+.promo .player { background: transparent !important; }   rgba(0, 0, 0, 0)
+~~~
+
+- الـ inline style بيغلب أي selector وأي طبقة، حتى الـ id. اللي بيغلبه [[!important]] بس.
+- [[.promo]] لفّة حوالين المكوّن في الصفحة دي لوحدها، فباقي الصفحات زي ما هي.
+- ده من الأماكن القليلة اللي [[!important]] فيها ليها سبب: الكود التاني مش بتاعك، والـ inline مالوش حل تاني من CSS.
+- **الأحسن لو تقدر تعدّل المكوّن:** يكتب [[background: var(--player-bg, #ffffff)]]، وكل صفحة تغيّر المتغير.` },
+          ],
+          ref: [
+            { t: "MDN: @layer", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer" },
+            { t: "MDN: !important", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/important" },
+            { t: "MDN: @import", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@import" },
+            { t: "MDN Learn: Cascade layers", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Cascade_layers" },
+          ],
+        },
       ]
     }
 ]);

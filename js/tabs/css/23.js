@@ -3933,7 +3933,438 @@ for (const [name, range] of Object.entries(deps)) {
 }
 console.log("needs decision: " + bad);`, expect: [R`lucide-react: ^0.577.0 -> 1.67.0 (major)`, R`react: ^19.2.0 -> 19.3.1 ok`, R`simple-icons: 16.36.0 -> 16.36.0 ok`, R`needs decision: 1`] },
           ],
-        }
+        },
+        {
+          cmd: "غيّرت لون البراند والشكل باظ",
+          title: R`غيّرت لون البراند لبرتقالي: التوهج بقى بني، واللوجو اختفى في الفاتح، والزرار مبيتقريش`,
+          pre: ["css/dark mode", "css/contrast ratio", "css/rgb و hsl و oklch"],
+          learn: R`تعرف أنهي حاجات في الثيم مينفعش تتشد من [[--brand]] لوحدها (التوهج، والكلام فوق البراند، واللوجو)، وتقيس كل زرار بسكربت، وتفحص لوجو «شفاف» قبل ما يبان وسخه.`,
+          out: R`الكلام على الزرار: ٣٫٥٦ قبل و ٥٫٢٦ بعد. واللوجو: صفر بكسل غلط على الأبيض و ٣٠٣١ من ١٠ آلاف على الكحلي.`,
+          desc: R`فرن الحارة كان بنفسجي على كحلي. طلب واحد: «خليه برتقالي». الموقع معمول بـ توكنز، فغيّرت سطر: [[--brand: #ea580c]].
+
+تلات شكاوي في نفس اليوم: «فيه بقعة بنّي ورا العنوان»، و «اللوجو ناقص حتة في الوضع الفاتح»، و «كلمة اطلب مش باينة».
+
+التوكنز عملت شغلها. المشكلة إن تلات قرارات مختلفة كانوا متعلقين في سطر واحد.`,
+          example: R`[data-theme="dark"] {
+  --glow: rgb(59 130 246 / 0.35);
+  --logo-mark: url("logo-dark.svg");
+}
+.logo { background: var(--logo-mark) center / contain no-repeat; }`,
+          try: R`في الصفحة الأولى تحت غيّر [[--brand]] و [[--glow]] للأصفر [[#facc15]]. التوهج بقى لونه إيه على الكحلي؟ والكلام الأبيض على الزرار؟`,
+          deep: {
+            why: R`لون البراند بيتغيّر مرة كل كام سنة، فمحدش بيجرّب. وكل اللي معتمد عليه من غير ما يقول، بيبان كله في نفس اليوم.`,
+            how: R`لون شفاف فوق خلفية **بيتخلط** معاها: كل قناة = اللون × الشفافية + الخلفية × الباقي. بنفسجي فوق كحلي الاتنين فيهم أزرق، فالناتج كحلي منوّر. البرتقالي مفيهوش أزرق تقريبًا، فالناتج أحمر غامق وأخضر قليل: **بني**.
+
+ونفس الفكرة في التباين: الأبيض على البنفسجي كان ٤٫٤٧ وماشي بالعافية، وعلى البرتقالي ٣٫٥٦.`,
+            when: R`قبل أي تغيير براند، أو ثيم جديد، أو لوجو جاي من مصمم أو من أداة «شيل الخلفية».`,
+            mistakes: R`تصلّح التوهج بـ [[opacity]] أقل: بني أخف. تحط مربع أبيض ورا اللوجو في الفاتح: اللوجو أبيض، هيختفي أكتر. تستبدل [[text-white]] في كل الملفات مرة واحدة. وتجرّب الوضع اللي إنت فاتحه بس.`
+          },
+          teach: R`## المعمل: سطر واحد اتغيّر
+
+~~~live 240 غامق بعد تغيير البراند
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فرن الحارة</title>
+<style>
+  :root { --brand: #ea580c; --on-brand: #ffffff; --glow: rgb(234 88 12 / 0.35); --logo-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M6 32q16-30 32 0z' fill='%23ea580c'/%3E%3Cpath d='M12 38h20' stroke='%23fff' stroke-width='5'/%3E%3C/svg%3E"); }
+  [data-theme="dark"]  { --bg: #0b1220; --text: #f1f5f9; }
+  [data-theme="light"] { --bg: #ffffff; --text: #0f172a; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+  .hero { padding: 20px; background: radial-gradient(circle at 80% 0, var(--glow), transparent 60%); }
+  .logo { width: 56px; height: 56px; background: var(--logo-mark) center / contain no-repeat; }
+  .btn { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--brand); color: var(--on-brand); font: inherit; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="logo" role="img" aria-label="فرن الحارة"></div>
+  <h1>عيش بلدي سخن</h1>
+  <button class="btn">اطلب</button>
+</div>
+</body>
+</html>
+~~~
+
+~~~view 240 نفس الصفحة في الفاتح
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فرن الحارة</title>
+<style>
+  :root { --brand: #ea580c; --on-brand: #ffffff; --glow: rgb(234 88 12 / 0.35); --logo-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M6 32q16-30 32 0z' fill='%23ea580c'/%3E%3Cpath d='M12 38h20' stroke='%23fff' stroke-width='5'/%3E%3C/svg%3E"); }
+  [data-theme="dark"]  { --bg: #0b1220; --text: #f1f5f9; }
+  [data-theme="light"] { --bg: #ffffff; --text: #0f172a; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+  .hero { padding: 20px; background: radial-gradient(circle at 80% 0, var(--glow), transparent 60%); }
+  .logo { width: 56px; height: 56px; background: var(--logo-mark) center / contain no-repeat; }
+  .btn { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--brand); color: var(--on-brand); font: inherit; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="logo" role="img" aria-label="فرن الحارة"></div>
+  <h1>عيش بلدي سخن</h1>
+  <button class="btn">اطلب</button>
+</div>
+</body>
+</html>
+~~~
+
+في التانية، الخط الأبيض تحت الرغيف اختفى: أبيض على أبيض.
+
+---
+
+## ١. التوهج البني: احسبه
+
+~~~js mix.mjs
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const over = (top, alpha, bottom) => top.map((c, i) => Math.round(c * alpha + bottom[i] * (1 - alpha)));
+const show = (rgb) => "#" + rgb.map((c) => c.toString(16).padStart(2, "0")).join("");
+
+const lum = (rgb) => {
+  const [r, g, b] = rgb.map((c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return ((hi + 0.05) / (lo + 0.05)).toFixed(2);
+};
+
+const navy = hex("#0b1220");
+for (const [name, color] of [["بنفسجي", "#6366f1"], ["برتقالي", "#ea580c"], ["توكن التوهج", "#3b82f6"]]) {
+  for (const a of [0.2, 0.35]) console.log(name, a, show(over(hex(color), a, navy)));
+}
+console.log("أبيض على #6366f1:", contrast(hex("#ffffff"), hex("#6366f1")));
+for (const c of ["#ea580c", "#c2410c"]) console.log("أبيض على " + c + ":", contrast(hex("#ffffff"), hex(c)), " كحلي على " + c + ":", contrast(hex("#0b1220"), hex(c)));
+~~~
+
+~~~text node mix.mjs
+بنفسجي 0.2 #1d234a
+بنفسجي 0.35 #2a2f69
+برتقالي 0.2 #38201c
+برتقالي 0.35 #592b19
+توكن التوهج 0.2 #15284b
+توكن التوهج 0.35 #1c396b
+أبيض على #6366f1: 4.47
+أبيض على #ea580c: 3.56  كحلي على #ea580c: 5.26
+أبيض على #c2410c: 5.18  كحلي على #c2410c: 3.62
+~~~
+
+- **[[over]]** هي معادلة الخلط لكل قناة. الأحمر في [[#38201c]]: ‏٢٣٤ × ٠٫٢ + ١١ × ٠٫٨ = ٥٦، وهو [[38]] في الـ hex.
+- [[#592b19]] ده بني، مش برتقالي منوّر.
+
+**الحل:** التوهج توكن لوحده [[--glow]]، بيتاخد من **الخلفية** مش من البراند: على كحلي أزرق منوّر، وعلى أبيض برتقالي خفيف جدًا.
+
+---
+
+## ٢. اللوجو: نسخة لكل وضع
+
+[[--logo-mark]] متغير فيه [[url()]]، وكل ثيم بيديه ملفه. ومن غير أي JavaScript، الزرار اللي بيقلب [[data-theme]] بيقلب اللوجو معاه.
+
+والمتصفح بينزّل نسخة الوضع الشغال بس. اتأكدت من طلبات الشبكة:
+
+~~~text
+فتحت الصفحة (غامق):   theme.html logo-dark.svg
+قلبت للفاتح:           theme.html logo-dark.svg logo-light.svg
+~~~
+
+و [[role="img"]] و [[aria-label]] على الـ [[div]]: الخلفية مش صورة عند قارئ الشاشة.
+
+---
+
+## ٣. الكلام فوق البراند: قيس الكل
+
+[[--on-brand]] يعني «لون الكلام اللي بيتكتب فوق البراند». البرتقالي ده فاتح، فالكحلي عليه ٥٫٢٦ والأبيض ٣٫٥٦. والحد الأدنى في WCAG ‏٤٫٥ للكلام العادي.
+
+ومش هتلفّ على الزراير بعينك. الصق ده في الـ Console:
+
+~~~js audit.js
+// الصق في الـ Console: كل عنصر خلفيته لون البراند، وتباين كلامه معاها
+function auditBrand(brand) {
+  const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const rgb = (color) => {
+    probe.clearRect(0, 0, 1, 1);
+    probe.fillStyle = color;
+    probe.fillRect(0, 0, 1, 1);
+    return [...probe.getImageData(0, 0, 1, 1).data];
+  };
+  const lum = (color) => {
+    const [r, g, b] = rgb(color).map((c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const target = String(rgb(brand));
+  const rows = [];
+  for (const el of document.querySelectorAll("body *")) {
+    const css = getComputedStyle(el);
+    if (String(rgb(css.backgroundColor)) !== target) continue;
+    const [hi, lo] = [lum(css.color), lum(css.backgroundColor)].sort((a, b) => b - a);
+    const ratio = (hi + 0.05) / (lo + 0.05);
+    rows.push({ el: el.tagName + "." + el.className, text: el.textContent.trim().slice(0, 20), ratio: +ratio.toFixed(2), ok: ratio >= 4.5 });
+  }
+  return rows;
+}
+~~~
+
+~~~text console.table(auditBrand("#ea580c"))
+قبل:  BUTTON.btn   اطلب   3.56   ok: false
+بعد:  BUTTON.btn   اطلب   5.26   ok: true
+~~~
+
+- **الـ [[canvas]] الصغير** بيحوّل أي شكل لون ([[#ea580c]] أو [[rgb()]] أو [[oklch()]]) لأرقام، فالمقارنة بالأرقام مش بالكتابة.
+- شغّله في الوضعين، وعلى كل صفحة فيها حالات: فورم فيه خطأ، ونافذة تأكيد.
+
+**الفخ في التصليح الجماعي:** عندك كود زي [[cancel ? "bg-red-600 text-white" : "bg-brand text-white"]]. لو استبدلت [[text-white]] في الملف كله، زرار الإلغاء الأحمر هيبقى كلامه كحلي. دوّر بـ [[grep -rn "bg-brand" src]] وعدّل كل واحد بإيدك.
+
+---
+
+## الشكل النهائي
+
+~~~live 240 غامق
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فرن الحارة</title>
+<style>
+  :root { --brand: #ea580c; --on-brand: #0b1220; }
+  [data-theme="dark"] {
+    --bg: #0b1220; --text: #f1f5f9; --glow: rgb(59 130 246 / 0.35);
+    --logo-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M6 32q16-30 32 0z' fill='%23ea580c'/%3E%3Cpath d='M12 38h20' stroke='%23fff' stroke-width='5'/%3E%3C/svg%3E");
+  }
+  [data-theme="light"] {
+    --bg: #ffffff; --text: #0f172a; --glow: rgb(234 88 12 / 0.12);
+    --logo-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M6 32q16-30 32 0z' fill='%23ea580c'/%3E%3Cpath d='M12 38h20' stroke='%230f172a' stroke-width='5'/%3E%3C/svg%3E");
+  }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+  .hero { padding: 20px; background: radial-gradient(circle at 80% 0, var(--glow), transparent 60%); }
+  .logo { width: 56px; height: 56px; background: var(--logo-mark) center / contain no-repeat; }
+  .btn { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--brand); color: var(--on-brand); font: inherit; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="logo" role="img" aria-label="فرن الحارة"></div>
+  <h1>عيش بلدي سخن</h1>
+  <button class="btn">اطلب</button>
+</div>
+</body>
+</html>
+~~~
+
+~~~view 240 فاتح
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فرن الحارة</title>
+<style>
+  :root { --brand: #ea580c; --on-brand: #0b1220; }
+  [data-theme="dark"] {
+    --bg: #0b1220; --text: #f1f5f9; --glow: rgb(59 130 246 / 0.35);
+    --logo-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M6 32q16-30 32 0z' fill='%23ea580c'/%3E%3Cpath d='M12 38h20' stroke='%23fff' stroke-width='5'/%3E%3C/svg%3E");
+  }
+  [data-theme="light"] {
+    --bg: #ffffff; --text: #0f172a; --glow: rgb(234 88 12 / 0.12);
+    --logo-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M6 32q16-30 32 0z' fill='%23ea580c'/%3E%3Cpath d='M12 38h20' stroke='%230f172a' stroke-width='5'/%3E%3C/svg%3E");
+  }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+  .hero { padding: 20px; background: radial-gradient(circle at 80% 0, var(--glow), transparent 60%); }
+  .logo { width: 56px; height: 56px; background: var(--logo-mark) center / contain no-repeat; }
+  .btn { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--brand); color: var(--on-brand); font: inherit; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="logo" role="img" aria-label="فرن الحارة"></div>
+  <h1>عيش بلدي سخن</h1>
+  <button class="btn">اطلب</button>
+</div>
+</body>
+</html>
+~~~
+
+**المنع:** التوكنز على مستويين: لون خام ([[--brand]])، ووظيفة ([[--on-brand]] و [[--glow]] و [[--logo-mark]]). والوظيفة هي اللي بتتقاس في الوضعين.`,
+          lines: [
+            R`كل اللي جوه ده للوضع الغامق بس.`,
+            R`لون التوهج: وظيفة مستقلة عن لون البراند.`,
+            R`متغير فيه ملف. الصورة مبتنزلش غير لما الوضع ده يشتغل.`,
+            R`قفلة.`,
+            R`مكان اللوجو واحد، والمتغير بيقول أنهي ملف. [[center / contain]] = في النص وعلى قد المكان.`,
+          ],
+          sol: R`الأصفر على الكحلي بيدّي زيتوني معتّم. نفس المشكلة: أي لون دافي شفاف على أزرق غامق بيتوسّخ.
+
+والأبيض على [[#facc15]] تباينه ١٫٥٣: مش باين تقريبًا. الأصفر دايمًا كلامه غامق.
+
+الأرقام من Node 24 و Chrome، واللوجو من Pillow 13 في كونتينر.`,
+          practice: [
+            { lvl: 'سريع', t: R`**قرّر بالأرقام:** المصمم مصمم على كلام **أبيض** فوق البرتقالي. من ناتج [[mix.mjs]]، تقترح عليه إيه من غير ما تضحّي بالقراية؟`, done: R`اقتراح برقم، والرقم فوق ٤٫٥.`, sol: R`درجة أغمق من نفس اللون: [[#c2410c]]. الأبيض عليها **٥٫١٨**.
+
+~~~css
+:root { --brand: #c2410c; --on-brand: #ffffff; }
+~~~
+
+الاختيارين صح، والاختيار شكل مش صح وغلط:
+
+| | تباين |
+|---|---|
+| [[#ea580c]] وكلام كحلي | ٥٫٢٦ |
+| [[#c2410c]] وكلام أبيض | ٥٫١٨ |
+
+الغلط الشائع: «نخلي الخط أتخن». التخانة بتنزّل الحد لـ ٣ لو الكلام كبير فعلًا (18.66px وتقيل)، مش لزرار 16px.` },
+            { lvl: 'تطبيق', t: R`**ابني:** نفس فكرة [[--logo-mark]] للي **ماختارش** حاجة: لو مفيش [[data-theme]]، الصفحة تمشي ورا الجهاز. اكتب الـ CSS، وجرّب بـ DevTools › Rendering › [[prefers-color-scheme]].`, done: R`من غير [[data-theme]] اللوجو بيتبع الجهاز، ومع [[data-theme]] الاختيار بيكسب.`, sol: R`~~~css
+:root,
+[data-theme="light"] { --bg: #ffffff; --logo-mark: url("logo-light.svg"); }
+[data-theme="dark"]  { --bg: #0b1220; --logo-mark: url("logo-dark.svg"); }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --bg: #0b1220; --logo-mark: url("logo-dark.svg"); }
+}
+
+.logo { background: var(--logo-mark) center / contain no-repeat; }
+~~~
+
+~~~text خلفية .logo حسب الجهاز والاختيار (Chrome)
+الجهاز light  data-theme -      logo-light.svg
+الجهاز light  data-theme light  logo-light.svg
+الجهاز light  data-theme dark   logo-dark.svg
+الجهاز dark   data-theme -      logo-dark.svg
+الجهاز dark   data-theme light  logo-light.svg
+الجهاز dark   data-theme dark   logo-dark.svg
+~~~
+
+- [[:root:not([data-theme])]]: «مفيش اختيار». من غيرها، قاعدة الجهاز ممكن تغلب اختيار اليوزر.
+- **الغلط الشائع:** تكتب الغامق مرتين بقيم مختلفة، وتعدّل واحدة وتنسى التانية. لو القيم كتير، [[light-dark()]] بتكتبهم في سطر واحد للألوان (مبتقبلش [[url()]]).` },
+            { lvl: 'تحدي', t: R`**لوجو «شفاف» عليه نقط:** المصمم بعت PNG خلفيته متشالة بأداة. على الأبيض نضيف، وعلى الكحلي حواليه غبار. أثبت المشكلة بالأرقام، ونضّفه لأيقونة ٤٤ بكسل. (Python و Pillow في كونتينر)`, done: R`قبل: ٢٤٪ من الصورة ألفا بين ١ و ٢٣. بعد: أقل من ١٪، والقص على اللوجو نفسه.`, sol: R`**١. لوجو معمل** فيه نفس العيب:
+
+~~~python make.py
+# بيعمل لوجو معمل: علامة نضيفة، وحواليها شوائب زي اللي أدوات «شيل الخلفية» بتسيبها
+import random
+from PIL import Image, ImageDraw
+
+random.seed(7)
+SIZE = 512
+im = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 0))
+px = im.load()
+for y in range(SIZE):
+    for x in range(SIZE):
+        if random.random() < 0.3:
+            px[x, y] = (255, 255, 255, random.randint(1, 20))
+mark = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 0))
+d = ImageDraw.Draw(mark)
+d.ellipse((130, 130, 382, 382), fill=(234, 88, 12, 255))
+d.rectangle((236, 60, 276, 150), fill=(234, 88, 12, 255))
+im.alpha_composite(mark)
+im.save("logo.png")
+~~~
+
+**٢. الأرقام:**
+
+~~~python look.py
+import sys
+from PIL import Image
+
+im = Image.open(sys.argv[1])
+print("mode:", im.mode, im.size)
+hist = im.convert("RGBA").getchannel("A").histogram()
+total = sum(hist)
+for name, lo, hi in [("0 شفاف", 0, 0), ("1-23 شوائب", 1, 23), ("24-254 حواف", 24, 254), ("255 مليان", 255, 255)]:
+    n = sum(hist[lo:hi + 1])
+    print(f"{name:12} {n:7} {n / total:6.1%}")
+print("bbox:", im.getchannel("A").getbbox())
+~~~
+
+~~~text python look.py logo.png
+mode: RGBA (512, 512)
+0 شفاف        146195  55.8%
+1-23 شوائب     62838  24.0%
+24-254 حواف        0   0.0%
+255 مليان      53111  20.3%
+bbox: (0, 0, 512, 512)
+~~~
+
+ربع الصورة «شفاف تقريبًا». و [[bbox]] (أصغر مستطيل فيه حاجة) طلع الصورة كلها، يعني أي قص تلقائي مش هيقص حاجة.
+
+**٣. ليه مابانش؟** ركّبتها على الخلفيتين وعدّيت بكسلات الركن اللي مش لون الخلفية:
+
+~~~text
+أبيض بكسلات مش لون الخلفية في الركن: 0 من 10000
+كحلي بكسلات مش لون الخلفية في الركن: 3031 من 10000
+~~~
+
+أبيض شفاف على أبيض = أبيض.
+
+**٤. التنضيف:**
+
+~~~python clean.py
+import sys
+from PIL import Image
+
+src, dst, size = sys.argv[1], sys.argv[2], int(sys.argv[3])
+im = Image.open(src).convert("RGBA")
+alpha = im.getchannel("A").point(lambda a: 0 if a < 24 else a)
+im.putalpha(alpha)
+im = im.crop(alpha.getbbox())
+im.thumbnail((size, size))
+canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+canvas.paste(im, ((size - im.width) // 2, (size - im.height) // 2))
+canvas.save(dst)
+~~~
+
+~~~text python clean.py logo.png small.png 44 && python look.py small.png
+mode: RGBA (44, 44)
+0 شفاف           903  46.6%
+1-23 شوائب        11   0.6%
+24-254 حواف      136   7.0%
+255 مليان        886  45.8%
+bbox: (5, 0, 39, 44)
+~~~
+
+- [[point(lambda …)]]: أي ألفا أقل من ٢٤ بقت صفر. و [[putalpha]] بيركّب القناع الجديد.
+- **القص من القناع** ([[alpha.getbbox()]]) بعد التنضيف، مش قبله.
+- الـ ٧٪ «حواف» دي مطلوبة: نعومة الدواير بعد التصغير. والـ ٠٫٦٪ منها.
+- **المرفوض:** [[mix-blend-mode]] أو مربع لون ورا اللوجو. بيخبّوا المشكلة في وضع واحد.
+- اتأكد **بالمقاس الحقيقي** ٤٤ بكسل على الخلفيتين، مش بالصورة الكبيرة.
+
+~~~text تشغيل الأدوات من غير تسطيب على جهازك (PowerShell)
+docker run --rm -it -v "$__{PWD}:/w" -w /w python:3-alpine sh
+pip install pillow
+~~~` },
+          ],
+          ref: [
+            { t: "WCAG 2.2: Contrast (Minimum)", url: "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" },
+            { t: "MDN: Using CSS custom properties", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties" },
+            { t: "MDN: light-dark()", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/light-dark" },
+            { t: "Pillow: Image module", url: "https://pillow.readthedocs.io/en/stable/reference/Image.html" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const over = (top, alpha, bottom) => top.map((c, i) => Math.round(c * alpha + bottom[i] * (1 - alpha)));
+const show = (rgb) => "#" + rgb.map((c) => c.toString(16).padStart(2, "0")).join("");
+
+const lum = (rgb) => {
+  const [r, g, b] = rgb.map((c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return ((hi + 0.05) / (lo + 0.05)).toFixed(2);
+};
+
+const navy = hex("#0b1220");
+for (const [name, color] of [["بنفسجي", "#6366f1"], ["برتقالي", "#ea580c"], ["توكن التوهج", "#3b82f6"]]) {
+  for (const a of [0.2, 0.35]) console.log(name, a, show(over(hex(color), a, navy)));
+}
+console.log("أبيض على #6366f1:", contrast(hex("#ffffff"), hex("#6366f1")));
+for (const c of ["#ea580c", "#c2410c"]) console.log("أبيض على " + c + ":", contrast(hex("#ffffff"), hex(c)), " كحلي على " + c + ":", contrast(hex("#0b1220"), hex(c)));`, expect: ["برتقالي 0.35 #592b19", "أبيض على #ea580c: 3.56  كحلي على #ea580c: 5.26"] },
+          ],
+        },
       ]
     }
 ]);
