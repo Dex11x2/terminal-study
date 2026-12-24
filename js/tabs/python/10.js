@@ -3236,6 +3236,462 @@ EOF
 bash demo.sh "$py"; "$py" race.py`, expect: [R`friday closed normally`, R`CRASHED: saturday left: items=`, R`monday.lock: another copy is running, leave it`, R`monday is already running`, R`40 runs, 0 false crashes, 0 failed`] },
           ],
         },
+        {
+          cmd: "البرنامج واقف ومستني نفسه: faulthandler",
+          title: "بيشتغل مع ٣ فروع ويعلّق للأبد مع ٤، من غير error: تلات برامج كل واحد فيهم مستني نفسه (قفل، pool، أنبوبة)، وسطر واحد بيقولك واقف على أنهي سطر",
+          learn: R`تخلّي برنامج معلّق يقولك واقف على أنهي سطر، من غير debugger ومن غير ما تعدّل فيه. وتتعرف على تلات أشكال لبرنامج مستني نفسه، وتحسب قبل ما تشغّل هيعلّق عند كام، وتصلّح السبب مش العَرَض.`,
+          out: R`[[File "stock.py", line 10 in refill]] بعد ٣ ثواني بدل ساعة تخمين. ونفس السكربت بيعدّي على لينكس بـ ٣٠٠٠ سطر وبيعلّق على ويندوز بـ ٢١٦، والرقم محسوب.`,
+          desc: R`تقرير الفروع شغال من شهر. فتحنا الفرع الرابع، والتقرير قعد. مفيش رسالة، والمعالج صفر، وكل اللي على الشاشة مؤشر بيرعش.
+
+لما برنامج بيقف والمعالج فاضي، هو **مستني حاجة**. وأغرب حالة إن الحاجة دي مش هتيجي أبدًا، لأن اللي المفروض يجيبها هو البرنامج نفسه، وهو واقف مستني. اسمها **deadlock**، وهنا في أبسط صورة: من غير طرف تاني.`,
+          example: R`python watch.py 3 stock.py baladi=10 fino=12
+python watch.py 3 report.py 4
+python watch.py 3 report.py 4 2>&1 | grep -o 'report.py", line.*' | sort | uniq -c
+python watch.py 3 listing.py 5000
+python pipe-size.py`,
+          lines: [
+            R`شغّل [[stock.py]] بمهلة ٣ ثواني: لو خلص عادي مش هتحس بحاجة، ولو لأ هيطبع واقف فين ويقفل بـ [[exit 1]].`,
+            R`نفس الحاجة على التقرير بـ ٤ فروع. فيه خيوط كتير، فالناتج طويل.`,
+            R`السطور بتاعة ملفنا احنا بس، ومعدودة. ([[2>&1]] لأن التقرير بيطلع على [[stderr]]. [[grep]] ده في Git Bash أو لينكس.)`,
+            R`برنامج مستني برنامج تاني.`,
+            R`الأنبوبة بين برنامجين بتشيل كام؟ الرقم مختلف بين ويندوز ولينكس.`,
+          ],
+          try: R`خد أي سكربت عندك بيكلّم شبكة أو بيستخدم خيوط، وشغّله بـ [[python watch.py 2 script.py]]. هتشوف كان بيعمل إيه عند الثانية التانية بالظبط، حتى لو مش معلّق.`,
+          pre: ["python/concurrent.futures", { to: "diag/واقف من غير رسالة خطأ", why: R`بيلف ولا مستني؟ السؤال الأول قبل الدرس ده` }],
+          teach: R`## ١. خلّيه يتكلم
+
+~~~python watch.py
+"""watch.py : شغّل سكربت، ولو عدّى المهلة اطبع كل خيط واقف فين واقفل. python watch.py <ثواني> <سكربت> [...]"""
+import faulthandler
+import runpy
+import sys
+
+faulthandler.dump_traceback_later(float(sys.argv[1]), exit=True)
+sys.argv = sys.argv[2:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+faulthandler.cancel_dump_traceback_later()
+~~~
+
+- **[[faulthandler]]** مكتبة جوه بايثون شغلتها تطبع كل خيط واقف على أنهي سطر.
+- **[[dump_traceback_later(3, exit=True)]]**: «بعد ٣ ثواني اطبع واقفل». بتشتغل من بره الخيوط بتاعتنا، فمهما كانوا واقفين هتطبع.
+- **[[runpy.run_path]]** بيشغّل ملف تاني كأنك كتبت [[python stock.py]]. و [[sys.argv = sys.argv[2:]]] بيشيل المهلة، عشان السكربت يشوف الـ arguments بتاعته بس.
+- خلص قبل المهلة؟ السطر الأخير بيلغيها.
+
+---
+
+## ٢. الشكل الأول: قفل بيتقفل مرتين
+
+~~~python stock.py
+"""stock.py : مخزن فرن. البيع بيقفل المخزن وهو بيعدّل"""
+import sys
+import threading
+
+door = threading.Lock()
+stock = {"baladi": 40, "fino": 5}
+
+
+def refill(item):
+    with door:
+        stock[item] += 50
+        print("refilled", item, flush=True)
+
+
+def sell(item, count):
+    with door:
+        if stock[item] < count:
+            refill(item)
+        stock[item] -= count
+        print("sold", count, item, flush=True)
+
+
+for order in sys.argv[1:]:
+    name, count = order.split("=")
+    sell(name, int(count))
+print("day closed", stock)
+~~~
+
+[[Lock]] معناه: خيط واحد بس جوه. واللي يوصل والباب مقفول **يستنى** لحد ما يتفتح.
+
+~~~text بيع عادي، وبعدين بيع محتاج تموين
+$ python watch.py 3 stock.py baladi=10 fino=3
+sold 10 baladi
+sold 3 fino
+day closed {'baladi': 30, 'fino': 2}
+
+$ python watch.py 3 stock.py baladi=10 fino=12
+sold 10 baladi
+Timeout (0:00:03)!
+Thread 0x00008c24 (most recent call first):
+  File "stock.py", line 10 in refill
+  File "stock.py", line 18 in sell
+  File "stock.py", line 25 in <module>
+~~~
+
+(شلت ٤ سطور في الآخر بتوع [[runpy]] و [[watch.py]] نفسهم.) اقراها من تحت لفوق: السطر ٢٥ نادى [[sell]]، والسطر ١٨ جواها نادى [[refill]]، وهي واقفة عند ١٠: [[with door]].
+
+مين ماسك [[door]]؟ [[sell]]. وهتسيبه إمتى؟ لما [[refill]] تخلص. و [[refill]] مستنية [[door]]. نفس الخيط ماسك الباب ومستنيه.
+
+ليه عدّى شهر من غير مشكلة؟ لأن [[refill]] مبتتناداش غير لما الكمية تخلص. **الغلطة في طريق نادر.**
+
+### التصليح
+
+~~~python stock2.py
+"""stock2.py : اللي بيقفل بره، واللي بيعدّل جوه من غير قفل"""
+import sys
+import threading
+
+door = threading.Lock()
+stock = {"baladi": 40, "fino": 5}
+
+
+def _refill(item):                      # الشَرطة في الأول: متتنادىش غير وانت ماسك door
+    stock[item] += 50
+    print("refilled", item, flush=True)
+
+
+def refill(item):
+    with door:
+        _refill(item)
+
+
+def sell(item, count):
+    with door:
+        if stock[item] < count:
+            _refill(item)
+        stock[item] -= count
+        print("sold", count, item, flush=True)
+
+
+for order in sys.argv[1:]:
+    name, count = order.split("=")
+    sell(name, int(count))
+print("day closed", stock)
+~~~
+
+القاعدة: القفل بيتاخد في **باب واحد من بره**، واللي جوه بيشتغل وهو عارف إنه مقفول. [[_refill]] من غير قفل، والشَرطة بتقول «للاستخدام الداخلي». واللي بره ينادي [[refill]].
+
+~~~text python stock2.py baladi=10 fino=12
+sold 10 baladi
+refilled fino
+sold 12 fino
+day closed {'baladi': 30, 'fino': 43}
+~~~
+
+| البديل | رأيي |
+|---|---|
+| [[threading.RLock]]: نفس الخيط يدخل كذا مرة | بيشتغل بتغيير كلمة، ومقبول. بس بيخفي سؤال: [[refill]] بتشتغل والمخزن **نص متعدّل** في إيد [[sell]]، ده سليم؟ هنا آه، ومش دايمًا |
+| تفك القفل قبل ما تنادي وتاخده تاني بعدها | لأ. بين الفك والأخد خيط تاني يبيع اللي انت لسه مموّنه |
+| [[door.acquire(timeout=2)]] | بيرجّع [[False]] بدل ما يعلّق. كويس كإنذار، بس لازم تقرر تعمل إيه لو رجع [[False]] |
+
+---
+
+## ٣. الشكل التاني: مهمة مستنية زميلتها في نفس الطابور
+
+~~~python report.py
+"""report.py : تقرير لكل فرع، وكل فرع بيجمع أيامه. python report.py <كام فرع>"""
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+pool = ThreadPoolExecutor(max_workers=4)
+
+
+def day_total(branch, day):
+    time.sleep(0.1)                     # قراية من قاعدة البيانات
+    return branch * 100 + day
+
+
+def branch_total(branch):
+    days = [pool.submit(day_total, branch, day) for day in range(3)]
+    return sum(d.result() for d in days)
+
+
+count = int(sys.argv[1])
+start = time.perf_counter()
+totals = list(pool.map(branch_total, range(1, count + 1)))
+print(count, "branches", totals, f"{time.perf_counter() - start:.1f}s", flush=True)
+~~~
+
+[[pool]] فيه ٤ عمّال. كل فرع مهمة، وكل فرع بيبعت ٣ مهام (أيام) **لنفس الـ pool** ويستنى نتيجتها ([[d.result()]]).
+
+~~~text
+$ python report.py 1        1 branches [303] 0.1s
+$ python report.py 2        2 branches [303, 603] 0.3s
+$ python report.py 3        3 branches [303, 603, 903] 0.6s
+$ python watch.py 3 report.py 4
+Timeout (0:00:03)!
+~~~
+
+~~~text السطور بتاعتنا بس، معدودة
+      4 report.py", line 16 in <genexpr>
+      4 report.py", line 16 in branch_total
+      1 report.py", line 21 in <module>
+~~~
+
+أربع عمّال، والأربعة على السطر ١٦: مستنيين نتيجة أيام. الأيام في الطابور مستنية عامل يفضى. ومفيش عامل هيفضى.
+
+**والإنذار كان موجود قبل التعليق:** بص على الأوقات. ٣ فروع = ٩ أيام × ٠٫١، ومعانا ٤ عمّال، فالمفروض ٠٫٣ ثانية. خدت ٠٫٦، لأن ٣ عمّال واقفين يستنوا وواحد بس بيشتغل. البرنامج كان بيقرب من الحيطة وكل اللي بان «بقى أبطأ شوية».
+
+### التصليح: محدش جوه الـ pool يستنى الـ pool
+
+~~~python report2.py
+"""report2.py : الشغل كله بيتبعت من بره الـ pool. python report2.py <كام فرع>"""
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+
+def day_total(branch, day):
+    time.sleep(0.1)                     # قراية من قاعدة البيانات
+    return branch * 100 + day
+
+
+count = int(sys.argv[1])
+start = time.perf_counter()
+with ThreadPoolExecutor(max_workers=4) as pool:
+    jobs = {branch: [pool.submit(day_total, branch, day) for day in range(3)] for branch in range(1, count + 1)}
+    totals = [sum(job.result() for job in days) for days in jobs.values()]
+print(count, "branches", totals, f"{time.perf_counter() - start:.1f}s", flush=True)
+~~~
+
+كل الأيام بتتبعت من الخيط الأساسي، وهو اللي بيستنى. ومفيش مهمة بتنادي [[result()]].
+
+~~~text
+$ python report2.py 3       3 branches [303, 603, 903] 0.3s
+$ python report2.py 4       4 branches [303, 603, 903, 1203] 0.3s
+$ python report2.py 40      40 branches [303, …, 12003] 3.0s
+~~~
+
+**البديل المرفوض:** [[max_workers=20]]. هيحل الفرع الرابع، ويعلّق عند العشرين. الرقم اتنقل، والغلطة مكانها. (Pool تاني للأيام حل سليم، لأن اللي بيستنى في واحد واللي بيشتغل في التاني.)
+
+---
+
+## ٤. الشكل التالت: بتستنى برنامج، وهو مستنيك تقرا
+
+~~~python listing.py
+"""listing.py : بيشغّل برنامج تاني ويستناه يخلص، وبعدين يقرا اللي طبعه. python listing.py <كام سطر>"""
+import subprocess
+import sys
+
+child = "import sys\nfor i in range(int(sys.argv[1])): print(f'order {i:06} paid')"
+p = subprocess.Popen([sys.executable, "-c", child, sys.argv[1]], stdout=subprocess.PIPE, text=True)
+p.wait()
+print("lines:", len(p.stdout.read().splitlines()))
+~~~
+
+~~~text على ويندوز
+$ python watch.py 3 listing.py 100
+lines: 100
+$ python watch.py 3 listing.py 5000
+Timeout (0:00:03)!
+  File "…\Lib\subprocess.py", line 1604 in _wait
+  File "…\Lib\subprocess.py", line 1278 in wait
+  File "listing.py", line 7 in <module>
+~~~
+
+(من غير سطور [[runpy]] برضه.) السطر ٧ هو [[p.wait()]]. اللي الابن بيطبعه بيروح في **أنبوبة** ([[PIPE]])، والأنبوبة ليها حجم. لما تتملي، [[print]] جوه الابن بيقف يستنى حد يقرا. واحنا هنقرا… بعد ما يخلص.
+
+حجمها كام؟
+
+~~~python pipe-size.py
+"""pipe-size.py : الأنبوبة بتشيل كام بايت قبل ما اللي بيكتب يقف؟"""
+import os
+import threading
+
+read_end, write_end = os.pipe()
+wrote = 0
+
+
+def fill():
+    global wrote
+    while True:
+        os.write(write_end, b"x")
+        wrote += 1
+
+
+threading.Thread(target=fill, daemon=True).start()
+last = -1
+while last != wrote:                    # العدّاد وقف؟ يبقى الأنبوبة اتملت
+    last = wrote
+    threading.Event().wait(1)
+line = len("order 000000 paid" + os.linesep)
+print("the pipe holds", wrote, "bytes =", wrote // line, "lines")
+~~~
+
+بيكتب بايت بايت في أنبوبة محدش بيقرا منها، ولما العدّاد يقف ثانية كاملة تبقى اتملت.
+
+| | حجم الأنبوبة | كام سطر من بتوعنا | آخر رقم بيعدّي | أول رقم بيعلّق |
+|---|---|---|---|---|
+| ويندوز 11 | ٤٠٩٦ بايت | ٢١٥ | ٢١٥ | ٢١٦ |
+| لينكس (كونتينر) | ٦٥٥٣٦ بايت | ٣٦٤٠ | ٣٦٤٠ | ٣٦٤١ |
+
+العمودين الأخيرين من تشغيل [[listing.py]] نفسه، وطلعوا زي الحساب بالظبط. (سطر ويندوز أطول ببايت، لأنه بينتهي بـ [[\r\n]].) يعني سكربت بـ ٣٠٠٠ سطر بيعدّي على السيرفر وبيعلّق على جهازك، والكود واحد.
+
+### التصليح
+
+~~~python listing2.py
+"""listing2.py : اللي بيستنى هو نفسه اللي بيقرا. python listing2.py <كام سطر>"""
+import subprocess
+import sys
+
+child = "import sys\nfor i in range(int(sys.argv[1])): print(f'order {i:06} paid')"
+done = subprocess.run([sys.executable, "-c", child, sys.argv[1]], stdout=subprocess.PIPE, text=True, timeout=60, check=True)
+print("lines:", len(done.stdout.splitlines()))
+~~~
+
+[[subprocess.run]] بيقرا **وهو** بيستنى. ومعاه [[timeout=60]] يقتل الابن لو طوّل، و [[check=True]] يرمي error لو خرج برقم غير صفر. لو محتاج [[Popen]] لسبب، [[p.communicate()]] بيعمل نفس القراية. وثائق بايثون كاتبة التحذير ده جنب [[wait()]] بالنص.
+
+---
+
+## ٥. ميحصلش تاني
+
+- **مهلة على كل انتظار:** [[result(timeout=30)]]، و [[subprocess.run(timeout=60)]]، و [[join(timeout=5)]]. تعليق للأبد يبقى error فيه رقم سطر.
+- **في الـ CI:** [[python watch.py 120 script.py]]. بدل job واقف لحد ما GitHub يقفله واللوج فاضي، بتاخد السطر.
+- **اختبر عند الحد:** عدد مهام = عدد العمّال، وناتج أكبر من ٦٤ كيلو، ومخزن فاضي. التلات غلطات هنا عدّوا الاختبار لأن العيّنة كانت صغيرة.`,
+          deep: {
+            why: R`البرنامج اللي بيقع بيسيب traceback. اللي بيعلّق مبيسيبش حاجة، وإعادة التشغيل «بتصلّحه» لحد المرة الجاية، فبيعيش في الإنتاج شهور.`,
+            how: R`أي انتظار ليه سؤالين: مستني **إيه**؟ و **مين** هيجيبه؟ ارسم سهم من كل واقف للي مستنيه. لو السهام عملت دايرة، محدش هيتحرك. هنا الدايرة طولها واحد أو اتنين. المعالج صفر لأن الخيط الواقف نظام التشغيل شايله من الدور خالص.`,
+            when: R`وقف + معالج فاضي. لو المعالج شغال ١٠٠٪ يبقى بيلف، ودي حالة تانية (درس «واقف من غير رسالة خطأ» في تاب التشخيص). و [[faulthandler]] بينفع في الاتنين.`,
+            mistakes: R`- تزوّد العمّال أو حجم الأنبوبة: بتنقل الحد وبس.
+- تنادي [[result()]] جوه مهمة شغالة في نفس الـ pool.
+- تجرّب بـ ١٠ سطور وتقول شغال.
+- [[time.sleep]] «عشان ندّيله وقت»: مفيش وقت بيكفي للأبد.
+- تقفل القفل بـ [[acquire()]] من غير [[with]]: أول exception بيسيبه مقفول.`,
+          },
+          sol: R`اتجرّب على Python 3.14.3 في ويندوز 11، و Python 3.15.3 في [[python:3-alpine]]. رقم الخيط ([[0x00008c24]]) وأرقام السطور جوه مكتبات بايثون بتتغير بين النسخ، وسطور ملفاتك ثابتة. على لينكس، بعد [[Timeout]] في الحالة التالتة هتشوف كمان [[BrokenPipeError]] من الابن: الأب اتقفل وهو لسه بيكتب.`,
+          ref: [
+            { t: "Python: faulthandler.dump_traceback_later", url: "https://docs.python.org/3/library/faulthandler.html" },
+            { t: "Python: threading.Lock و RLock", url: "https://docs.python.org/3/library/threading.html" },
+            { t: "Python: ThreadPoolExecutor (مثالين deadlock في الوثائق نفسها)", url: "https://docs.python.org/3/library/concurrent.futures.html" },
+            { t: "Python: Popen.wait والتحذير من PIPE", url: "https://docs.python.org/3/library/subprocess.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**احسب قبل ما تشغّل:** زميلك غيّر [[report.py]] لـ [[max_workers=6]] وقال «اتحلت». هيعلّق عند كام فرع؟ و [[listing.py]] لو السطر بقى ١٠٠ حرف، آخر رقم بيعدّي على لينكس كام؟ جرّبهم.`, done: R`رقمين متوقعين، ورقمين من التشغيل، زي بعض.`, sol: R`- **٦ فروع.** بيعلّق أول ما عدد اللي بيستنوا يساوي عدد العمّال، فـ ٥ آخر رقم بيعدّي.
+- **٦٥٥٣٦ ÷ ١٠١ = ٦٤٨ سطر** (١٠٠ حرف و [[\n]]).
+
+~~~bash
+sed 's/max_workers=4/max_workers=6/' report.py > six.py
+sed "s/print(f'order {i:06} paid')/print('x' * 100)/" listing.py > wide.py
+python watch.py 5 six.py 5; python watch.py 5 six.py 6      # على جهازك
+python watch.py 5 wide.py 648; python watch.py 5 wide.py 649  # لينكس
+~~~
+
+~~~text الناتج (أول سطر من كل واحد)
+5 branches [303, 603, 903, 1203, 1503] 0.8s
+Timeout (0:00:05)!
+lines: 648
+Timeout (0:00:05)!
+~~~
+
+لما تعرف تحسب الحد، تبقى فهمت السبب. ولو توقعك طلع غلط، ده أهم من التصليح: معناه السبب حاجة تانية.` },
+            { lvl: 'تطبيق', t: R`**اقرا التقرير ده** من برنامج معرفوش: [[Thread-1: File "shop.py", line 41 in save_order]] و [[Thread-2: File "shop.py", line 88 in monthly_report]]، والسطرين الاتنين [[with db_lock:]]. مين الغلطان؟ وإيه المعلومة اللي ناقصة؟`, done: R`إجابة بتفرّق بين اللي مستني واللي ماسك.`, sol: R`ولا واحد فيهم بالضرورة. الاتنين **مستنيين** القفل، والتقرير بيوريك الواقفين بس. السؤال: **مين ماسكه؟** وده مش مكتوب.
+
+طرق تعرفه:
+
+1. دوّر في التقرير على خيط **تالت** واقف جوه [[with db_lock]] على سطر تاني (بيكلّم الشبكة مثلًا). ده غالبًا الماسك.
+2. مفيش تالت؟ يبقى واحد منهم ماسكه من فوق: بص على السطور **تحت** سطر ٤١ في نفس الخيط. لو فيه دالة أعلى جوه [[with db_lock]]، دي حالة [[stock.py]].
+3. ولا ده؟ حد عمل [[acquire()]] ومعملش [[release()]]، وخيطه خلص أو وقع. دوّر على [[acquire(]] في الكود.
+
+الغلطة الشائعة: تصلّح سطر ٤١ لأنه مكتوب في التقرير. ده الضحية.` },
+            { lvl: 'تطبيق', t: R`**صلّح البايظ:** [[move.py]] بينقل كراتين بين مخزنين، كل واحد بقفله، في الاتجاهين مع بعض. شغّله بـ [[watch.py]]، وارسم مين ماسك إيه ومستني إيه، وصلّحه من غير قفل واحد كبير.`, done: R`الأصلي بيعلّق، والمتصلّح بيخلّص تلات مرات ورا بعض والمجموع ١٠٠٠.`, sol: R`~~~python move.py
+"""move.py : نقل كراتين بين مخزنين، في الاتجاهين مع بعض. python move.py [ordered]"""
+import sys
+import threading
+
+stock = {"port": 500, "town": 500}
+doors = {name: threading.Lock() for name in stock}
+ordered = "ordered" in sys.argv
+
+
+def move(source, target, times):
+    for _ in range(times):
+        first, second = sorted((source, target)) if ordered else (source, target)
+        with doors[first]:
+            with doors[second]:
+                stock[source] -= 1
+                stock[target] += 1
+
+
+trucks = [threading.Thread(target=move, args=pair) for pair in (("port", "town", 200000), ("town", "port", 200000))]
+for t in trucks:
+    t.start()
+for t in trucks:
+    t.join()
+print("done", stock)
+~~~
+
+~~~text python watch.py 5 move.py
+Timeout (0:00:05)!
+Thread 0x00004528 [Thread-2 (move)] (most recent call first):
+  File "move.py", line 14 in move
+Thread 0x000087ec [Thread-1 (move)] (most recent call first):
+  File "move.py", line 14 in move
+~~~
+
+الاتنين على السطر ١٤: القفل **التاني**. الأولى ماسكة [[port]] ومستنية [[town]]، والتانية ماسكة [[town]] ومستنية [[port]]. الدايرة هنا طولها اتنين.
+
+~~~text python move.py ordered (تلات مرات)
+done {'port': 500, 'town': 500}
+done {'port': 500, 'town': 500}
+done {'port': 500, 'town': 500}
+~~~
+
+[[sorted((source, target))]]: كله بياخد الأقفال **بنفس الترتيب** مهما كان الاتجاه، فاللي خد الأول هو بس اللي بيوصل للتاني، والدايرة مستحيلة. القاعدة دي هي هي في قواعد البيانات لما تقفل صفين.
+
+علّق في تلات مرات من تلاتة عندي عشان فيه ٢٠٠ ألف نقلة. في برنامج حقيقي ممكن تحصل مرة في الأسبوع، فالإثبات هو الترتيب نفسه مش «شغّلته ومعلّقش».` },
+            { lvl: 'تحدي', t: R`**أداة:** [[watch.py]] بيقفل البرنامج. اكتب [[peek.py]]: سكربت يطبع حالة خيوطه كل ٣ ثواني **ويكمّل**، ويكتبها في [[stuck.log]] مش على الشاشة، ولو خلص عادي الملف يفضل فاضي. جرّبه على [[report.py 2]] و [[report.py 4]].`, done: R`مع ٢ الملف صفر بايت. مع ٤ فيه نفس التقرير أكتر من مرة، والبرنامج لسه عايش لحد ما تقفله.`, sol: R`~~~python peek.py
+"""peek.py : كل كام ثانية اكتب كل خيط بيعمل إيه في stuck.log، والبرنامج مكمّل. python peek.py <ثواني> <سكربت> [...]"""
+import faulthandler
+import runpy
+import sys
+
+log = open("stuck.log", "w")
+faulthandler.dump_traceback_later(float(sys.argv[1]), repeat=True, file=log)
+sys.argv = sys.argv[2:]
+try:
+    runpy.run_path(sys.argv[0], run_name="__main__")
+finally:
+    faulthandler.cancel_dump_traceback_later()
+    log.close()
+~~~
+
+~~~bash
+python peek.py 3 report.py 2; wc -c < stuck.log
+timeout 10 python peek.py 3 report.py 4; echo "exit=$?"; grep -c 'Timeout' stuck.log; grep -c 'report.py", line 16 in branch_total' stuck.log
+~~~
+
+~~~text الناتج
+2 branches [303, 603] 0.3s
+0
+exit=124
+3
+12
+~~~
+
+- [[exit=124]] من أمر [[timeout]]: هو اللي قفل البرنامج بعد ١٠ ثواني، مش [[peek.py]]. وقبلها اتكتبت ٣ تقارير، في كل واحد الأربع عمّال على السطر ١٦ (٣ × ٤ = ١٢).
+- [[repeat=True]] بدل [[exit=True]]: كل ٣ ثواني.
+- [[file=log]] لازم ملف حقيقي **مفتوح طول الوقت**. لو استخدمت [[with open]] وخرجت منها، الرقم بتاع الملف ممكن يتعاد استخدامه والتقرير يتكتب في ملف تاني.
+- نفس السطر في كل مرة = واقف. سطور بتتغير = بطيء بس شغال. ده الفرق اللي مهلة واحدة متقدرش تقوله.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`python`, timeout: 90, run: R`import os, pathlib, subprocess, sys
+def script(name, text):
+    pathlib.Path(name).write_text(text, encoding="utf-8")
+script("watch.py", "import faulthandler, runpy, sys\nfaulthandler.dump_traceback_later(float(sys.argv[1]), exit=True)\nsys.argv = sys.argv[2:]\nrunpy.run_path(sys.argv[0], run_name='__main__')\nfaulthandler.cancel_dump_traceback_later()\n")
+script("stock.py", "import threading\ndoor = threading.Lock()\ndef refill():\n    with door: pass\ndef sell():\n    with door: refill()\nsell()\n")
+script("report.py", "import sys\nfrom concurrent.futures import ThreadPoolExecutor\npool = ThreadPoolExecutor(4)\nimport time\ndef day(d):\n    time.sleep(0.2)\n    return d\ndef branch(b):\n    time.sleep(0.2)\n    return pool.submit(day, b).result()\nprint(sum(pool.map(branch, range(int(sys.argv[1])))), 'total')\n")
+script("listing.py", "import subprocess, sys\np = subprocess.Popen([sys.executable, '-c', 'print(\"x\" * int(__import__(\"sys\").argv[1]))', sys.argv[1]], stdout=subprocess.PIPE)\np.wait()\nprint('read', len(p.stdout.read()) > 0)\n")
+def watch(*args):
+    r = subprocess.run([sys.executable, "watch.py", "6", *args], capture_output=True, text=True, timeout=30)
+    print(args, "stuck" if "Timeout" in r.stderr else "finished", "exit", r.returncode)
+    return r.stderr
+print("line named:", 'line 4 in refill' in watch("stock.py"))
+watch("report.py", "3")
+watch("report.py", "4")
+watch("listing.py", "100")
+watch("listing.py", "300000")`, expect: [R`('stock.py',) stuck exit 1`, R`line named: True`, R`('report.py', '3') finished exit 0`, R`('report.py', '4') stuck exit 1`, R`('listing.py', '100') finished exit 0`, R`('listing.py', '300000') stuck exit 1`] },
+          ],
+        },
       ]
     }
 ]);
