@@ -409,6 +409,731 @@ const envs = ["production", "Production", "prod", "production ", "staging", unde
 console.log("old lets a forged notice in for", envs.filter((e) => oldAccepts("forged", e)).length, "of", envs.length);
 console.log("new:", newAccepts("ab".repeat(32)), newAccepts("forged"), newAccepts(sign(raw, "lab-secret")));`, expect: [R`old lets a forged notice in for 5 of 6`, R`new: false false true`] },
           ],
+        },
+        {
+          cmd: "إشعار موقّع لطلب تاني",
+          title: R`التوقيع سليم والدفعة حقيقية، بس الطلب اللي اكتمل مش هو اللي اتدفع`,
+          pre: ["sec/إشعار دفع مزوّر بيعدّي", { to: "node/إعادة الإرسال والتكرار", why: R`نفس الإشعار لنفس الطلب مرتين. هنا نفس الإشعار لطلب **تاني**` }],
+          learn: R`تعرف أنهي حقول التوقيع بيحميها وأنهي لأ، وتربط كل دفعة بطلب واحد من عندك انت، مش من الكلام اللي جاي في الإشعار.`,
+          out: R`العميل دفع ٥٠ في قلم، ونفس الإشعار بتوقيعه بعد تغيير حقل واحد خلّى كاميرا بـ ٤٠٠٠ [[completed]]. بعد التصليح: [[409 Payment belongs to another order]].`,
+          desc: R`المرة دي الـ webhook بيرفض أي توقيع غلط، من غير استثناءات. ومع كده فيه ثغرة: التوقيع بيغطي **بعض** حقول الإشعار، ورقم الطلب بتاعك ([[merchantRef]]) مش منهم. والعميل بيشوف نفس القيم ونفس التوقيع في لينك الرجوع في متصفحه.
+
+يعني يقدر يدفع حاجة رخيصة بجد، وياخد الإشعار الموقّع بتاعها، ويبعته ليك برقم طلب أغلى. التوقيع هيطلع سليم، لأنه فعلًا سليم.`,
+          example: R`node covered.js
+node demo.js ./old/pay.js
+node demo.js ./new/pay.js
+node --test`,
+          try: R`شغّل [[covered.js]] على الدالة اللي في الشرح، وقبل ما تبص على الناتج اكتب: لو انت العميل، أنهي حقل تغيّره عشان تكسب؟ وبعدين شغّل [[demo.js]] على القديم والجديد.`,
+          deep: {
+            why: R`«التوقيع سليم» بيجاوب سؤال واحد: القيم **دي بالذات** طلعت من البوابة ومتغيرتش. مبيقولش حاجة عن باقي الحقول اللي جت معاها في نفس الـ JSON، ومبيقولش الإشعار ده بتاع أنهي طلب عندك.`,
+            how: R`وقت ما بتطلب من البوابة تعمل دفعة، هي بترجّعلك رقم الدفعة عندها ([[payId]]). الرقم ده من جوه الحقول الموقّعة. فالربط الصح:
+
+١. وقت الإنشاء: [[order.payId = الرقم اللي رجع]]، ويتحفظ في الداتابيز قبل ما تحوّل العميل للدفع.
+٢. وقت الإشعار: رقم الدفعة الموقّع لازم يساوي المحفوظ على الطلب ده.
+
+كده [[merchantRef]] بقى مجرد طريقة تلاقي بيها الطلب، والقرار مبني على قيمة العميل ميقدرش يغيّرها من غير ما التوقيع يتكسر.`,
+            when: R`مع كل بوابة دفع بتوقّع حقول مختارة مش الـ body كله. افتح صفحة الـ webhook في وثائقها، وانقل قايمة الحقول الموقّعة في comment فوق الكود. ولو بتوقّع الـ body الخام كله، حقل [[merchantRef]] محمي، بس اربط بالرقم المحفوظ برضه.`,
+            mistakes: R`تفتكر إن مقارنة المبلغ كفاية: طلبين بنفس السعر بيعدّوا (أول تمرين). تدوّر على الطلب بـ [[merchantRef]] وتصدّقه. تعمل [[order.payId = n.payId]] لما تلاقيه فاضي: ده بيدّي العميل نفسه حق الربط. ترد [[200]] على الرقم الغلط من غير ما تسجّل: لازم حد يشوفه. وتسيب صفحة الرجوع تغيّر الحالة، فكل ده يبقى من غير فايدة.`
+          },
+          teach: R`## الإشعار والتوقيع
+
+بوابة مخترعة اسمها labpay. الإشعار فيه أربع حقول، وصفحة وثائقها بتقول إنها بتوقّع **تلاتة**:
+
+~~~js old/pay.js
+const crypto = require("node:crypto");
+
+// labpay signs these three fields, in this order. merchantRef is NOT in the list.
+const SIGNED = ["amount", "payId", "success"];
+const sign = (n, secret) => crypto.createHmac("sha256", secret).update(SIGNED.map((k) => String(n[k])).join("|")).digest("hex");
+
+function signatureOk(n, signature, secret) {
+  if (typeof signature !== "string" || !/^[0-9a-f]{64}$/.test(signature)) return false;
+  return crypto.timingSafeEqual(Buffer.from(sign(n, secret)), Buffer.from(signature));
+}
+
+function handleNotice(n, signature, orders, secret) {
+  if (!signatureOk(n, signature, secret)) return { status: 401, error: "Invalid signature" };
+  const order = orders.get(n.merchantRef);
+  if (!order) return { status: 404, error: "Unknown order" };
+  if (n.success) order.status = "completed";
+  return { status: 200 };
+}
+
+module.exports = { sign, handleNotice };
+~~~
+
+- [[SIGNED.map(...).join("|")]]: بياخد التلات حقول بترتيبهم ويلزقهم بـ [[|]]، وده النص اللي بيتوقّع.
+- [[payId]]: رقم الدفعة **عند البوابة**. [[merchantRef]]: رقم الطلب **عندك**، انت بعته لها وهي بترجّعهولك.
+- الكود بيلاقي الطلب بـ [[orders.get(n.merchantRef)]]: الحقل الوحيد اللي محدش وقّع عليه.
+
+كل حاجة تانية هنا صح: hex متفحص، و [[timingSafeEqual]]، ومفيش استثناء لبيئة.
+
+---
+
+## أنهي حقول محمية؟ متخمّنش
+
+غيّر كل حقل لوحده وشوف التوقيع بيتغير ولا لأ:
+
+~~~js covered.js
+const { sign } = require("./old/pay.js");
+const notice = { payId: "P-901", amount: 50, success: true, merchantRef: "A-1", currency: "EGP", paidAt: "2026-08-03T10:00:00Z" };
+const base = sign(notice, "lab-secret");
+for (const key of Object.keys(notice)) {
+  const changed = sign({ ...notice, [key]: "changed" }, "lab-secret") !== base;
+  console.log(key.padEnd(12), changed ? "signed" : "NOT signed");
+}
+~~~
+
+~~~text الناتج
+payId        signed
+amount       signed
+success      signed
+merchantRef  NOT signed
+currency     NOT signed
+paidAt       NOT signed
+~~~
+
+أي حقل [[NOT signed]] اعتبره كلام من المتصفح: تعرضه، ومتبنيش عليه قرار. ولو البوابة مش بتوقّع العملة، والمتجر بيبيع بعملتين، يبقى دي كمان تتقارن باللي عندك.
+
+---
+
+## الثغرة
+
+~~~js demo.js
+const { sign, handleNotice } = require(process.argv[2]);
+const SECRET = "lab-secret";
+// payId is what labpay returned when each payment was created
+const orders = new Map([
+  ["A-1", { item: "pen", price: 50, payId: "P-901", status: "pending" }],
+  ["A-2", { item: "camera", price: 4000, payId: "P-902", status: "pending" }],
+]);
+
+// the buyer pays for the pen. labpay signs this, and the buyer sees it all in the return link
+const real = { payId: "P-901", amount: 50, success: true, merchantRef: "A-1" };
+const signature = sign(real, SECRET);
+console.log("real notice        ", handleNotice(real, signature, orders, SECRET), orders.get("A-1").status);
+
+// the same values and the same signature, only merchantRef is different
+const resent = { ...real, merchantRef: "A-2" };
+console.log("resent for camera  ", handleNotice(resent, signature, orders, SECRET), orders.get("A-2").status);
+
+// for contrast: changing a signed field
+console.log("amount changed     ", handleNotice({ ...resent, amount: 4000 }, signature, orders, SECRET));
+~~~
+
+~~~text node demo.js ./old/pay.js
+real notice         { status: 200 } completed
+resent for camera   { status: 200 } completed
+amount changed      { status: 401, error: 'Invalid signature' }
+~~~
+
+السطر التاني هو الثغرة: دفعة ٥٠ خلّصت طلب بـ ٤٠٠٠. لاحظ إن العميل ميعرفش السر ومكسرش أي تشفير. والسطر التالت بيوري إن التوقيع نفسه شغال تمام في اللي بيغطيه.
+
+الـ idempotency (درس «إعادة الإرسال والتكرار») مبتمسكش دي لوحدها لو العميل بعت الإشعار المعدّل **قبل** ما الأصلي يوصل: أول مرة يتشاف فيها [[P-901]] هتبقى مع الطلب الغلط.
+
+---
+
+## الحل: اربط برقم محفوظ عندك
+
+~~~js new/pay.js
+const crypto = require("node:crypto");
+
+// labpay signs these three fields, in this order. merchantRef is NOT in the list.
+const SIGNED = ["amount", "payId", "success"];
+const sign = (n, secret) => crypto.createHmac("sha256", secret).update(SIGNED.map((k) => String(n[k])).join("|")).digest("hex");
+
+function signatureOk(n, signature, secret) {
+  if (typeof signature !== "string" || !/^[0-9a-f]{64}$/.test(signature)) return false;
+  return crypto.timingSafeEqual(Buffer.from(sign(n, secret)), Buffer.from(signature));
+}
+
+function handleNotice(n, signature, orders, secret) {
+  if (!signatureOk(n, signature, secret)) return { status: 401, error: "Invalid signature" };
+  const order = orders.get(n.merchantRef);
+  if (!order) return { status: 404, error: "Unknown order" };
+  if (!order.payId) { order.review = "notice arrived but no payId was saved"; return { status: 202 }; }
+  if (order.payId !== n.payId) return { status: 409, error: "Payment belongs to another order" };
+  if (n.amount !== order.price) return { status: 409, error: "Amount does not match the order" };
+  if (order.status === "completed") return { status: 200 };
+  if (n.success) order.status = "completed";
+  return { status: 200 };
+}
+
+module.exports = { sign, handleNotice };
+~~~
+
+| السطر | بيرد على | ليه الرقم ده |
+|---|---|---|
+| [[!order.payId]] | طلب قديم من قبل التعديل، أو حفظ الرقم فشل | [[202]] = «استلمت، ولسه». بيستنى إنسان، لا بيكمّل ولا بيضيع |
+| [[order.payId !== n.payId]] | الثغرة | [[409 Conflict]]: الطلب مفهوم بس متعارض مع اللي عندي |
+| [[n.amount !== order.price]] | دفع جزئي، أو سعر اتغير | نفس السبب. ده سور تاني مش بديل للأول |
+| [[status === "completed"]] | نفس الإشعار مرتين | [[200]] من غير شغل، عشان البوابة تبطّل تعيد |
+
+~~~text node demo.js ./new/pay.js
+real notice         { status: 200 } completed
+resent for camera   { status: 409, error: 'Payment belongs to another order' } pending
+amount changed      { status: 401, error: 'Invalid signature' }
+~~~
+
+الترتيب مهم: التوقيع الأول قبل أي قراية من الداتابيز، وبعده الربط، وبعده المبلغ.
+
+---
+
+## الاختبار
+
+~~~js pay.test.js
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { sign, handleNotice } = require("./pay.js");
+
+const SECRET = "lab-secret";
+const shop = () => new Map([
+  ["A-1", { price: 50, payId: "P-901", status: "pending" }],
+  ["A-2", { price: 4000, payId: "P-902", status: "pending" }],
+  ["A-3", { price: 50, status: "pending" }],
+]);
+const send = (orders, notice) => handleNotice(notice, sign(notice, SECRET), orders, SECRET);
+
+test("a real signed notice moved to another order is refused", () => {
+  const orders = shop();
+  const res = send(orders, { payId: "P-901", amount: 50, success: true, merchantRef: "A-2" });
+  assert.equal(orders.get("A-2").status, "pending");
+  assert.deepEqual(res, { status: 409, error: "Payment belongs to another order" });
+});
+
+test("the right payment completes its order, and sending it again is harmless", () => {
+  const orders = shop();
+  const notice = { payId: "P-901", amount: 50, success: true, merchantRef: "A-1" };
+  assert.equal(send(orders, notice).status, 200);
+  assert.equal(send(orders, notice).status, 200);
+  assert.equal(orders.get("A-1").status, "completed");
+});
+
+test("a paid amount that differs from our price is refused", () => {
+  const orders = shop();
+  assert.equal(send(orders, { payId: "P-902", amount: 40, success: true, merchantRef: "A-2" }).status, 409);
+  assert.equal(orders.get("A-2").status, "pending");
+});
+
+test("an order with no saved payId waits for a person", () => {
+  const orders = shop();
+  assert.equal(send(orders, { payId: "P-777", amount: 50, success: true, merchantRef: "A-3" }).status, 202);
+  assert.equal(orders.get("A-3").status, "pending");
+  assert.match(orders.get("A-3").review, /no payId/);
+});
+~~~
+
+~~~text الكود الجديد، وبعده نفس الاختبارات على القديم
+✔ a real signed notice moved to another order is refused
+✔ the right payment completes its order, and sending it again is harmless
+✔ a paid amount that differs from our price is refused
+✔ an order with no saved payId waits for a person
+
+✖ a real signed notice moved to another order is refused
+✔ the right payment completes its order, and sending it again is harmless
+✖ a paid amount that differs from our price is refused
+✖ an order with no saved payId waits for a person
+~~~
+
+[[send]] بتوقّع بنفس دالة [[sign]] بتاعتنا، فالاختبارات دي **مبتثبتش** إن ترتيب الحقول زي البوابة. ده ليه اختبار لوحده بمثال من وثائقها، في درس «401 للسبب الغلط» في كورس الجودة.
+
+---
+
+## اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| مقارنة المبلغ بس | طلبين بنفس السعر بيعدّوا |
+| نخبّي التوقيع من لينك الرجوع | مش في إيدك، البوابة هي اللي بتحطه |
+| [[merchantRef]] طويل عشوائي | بيصعّب التخمين، والعميل أصلًا عارف أرقام طلباته هو |
+| نسأل البوابة عن كل دفعة بـ API | صح ومفيد كتأكيد إضافي، بس لازم برضه تقارن الرقم اللي هترجعه بالمحفوظ |
+
+---
+
+## الخلاصة
+
+- التوقيع بيحمي الحقول اللي **جواه** بس. اعرفهم بالاسم.
+- كل دفعة مربوطة بطلب من وقت الإنشاء، والربط محفوظ عندك.
+- رقم غلط = [[409]] وسطر في اللوج، مش [[200]] في صمت.
+- لينك الرجوع للعرض، عمره ما يغيّر حالة.`,
+          lines: [
+            R`بيغيّر كل حقل لوحده ويحسب التوقيع تاني، ويقولك أنهي حقول محمية.`,
+            R`الكود القديم: الإشعار الحقيقي، وبعده نفس الإشعار لطلب تاني، وبعده تغيير حقل موقّع. [[process.argv[2]]] جوه السكربت بياخد المسار ده.`,
+            R`نفس التلات خطوات على الجديد. المفروض السطر التاني بس هو اللي يتغير.`,
+            R`الاختبارات. شغّلها على القديم كمان عشان تتأكد إنها بتقع عليه.`,
+          ],
+          sol: R`الحقل هو [[merchantRef]]: مش موقّع، وهو اللي بيحدد أنهي طلب يكتمل. تغيير [[amount]] كان هيبان على طول ([[401]]) لأنه جوه التوقيع.
+
+اتشغّل على Node 24 في ويندوز وفي [[node:24-alpine]]. labpay بوابة مخترعة؛ قايمة حقول بوابتك من وثائقها.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** زميلك صلّحها بسطر واحد: [[if (n.amount !== order.price) return 409]] من غير [[payId]]. عندك تلات طلبات: [[A-1]] بـ ٥٠ و [[A-2]] بـ ٤٠٠٠ و [[A-7]] بـ ٥٠. العميل دفع [[A-1]] وبعت الإشعار للتلاتة. مين يكتمل؟`, done: R`توقعت الناتج قبل التشغيل، وعندك جملة بتقول ليه المبلغ مش كفاية.`, sol: R`~~~js same.js
+const { sign } = require("./new/pay.js");
+const SECRET = "lab-secret";
+
+// the only defence here is comparing the amount
+function amountOnly(n, signature, orders) {
+  if (signature !== sign(n, SECRET)) return 401;
+  const order = orders.get(n.merchantRef);
+  if (n.amount !== order.price) return 409;
+  order.status = "completed";
+  return 200;
+}
+
+const orders = new Map([
+  ["A-1", { price: 50, status: "pending" }],
+  ["A-7", { price: 50, status: "pending" }],
+  ["A-2", { price: 4000, status: "pending" }],
+]);
+const paid = { payId: "P-901", amount: 50, success: true, merchantRef: "A-1" };
+const signature = sign(paid, SECRET);
+for (const ref of ["A-1", "A-2", "A-7"]) {
+  console.log(ref, amountOnly({ ...paid, merchantRef: ref }, signature, orders), orders.get(ref).status);
+}
+~~~
+
+~~~text الناتج
+A-1 200 completed
+A-2 409 pending
+A-7 200 completed
+~~~
+
+الكاميرا اتحمت، بس دفعة واحدة بـ ٥٠ خلّصت **طلبين** بـ ٥٠. في متجر كل اشتراكاته بنفس السعر، الحماية دي صفر. المبلغ بيقول «الرقم مظبوط»، مش «الدفعة دي بتاعة الطلب ده».` },
+            { lvl: 'تطبيق', t: R`**ابني:** بوابة تانية بتوقّع الـ body كله ومعاه وقت الإرسال: [[HMAC(time + "." + body)]]، والوقت بيوصل بالثواني في header. اكتب [[check(raw, time, signature, secret, now)]] ترجّع [["ok"]] أو [["bad signature"]] أو [["too old"]] (أكتر من ٥ دقايق). [[now]] بيتبعت من برّه عشان تختبرها.`, done: R`خمس حالات عدّت، منهم وقت جديد مع توقيع قديم، وتوقيع فيه حروف مش إنجليزي.`, sol: R`~~~js fresh.js
+const crypto = require("node:crypto");
+const assert = require("node:assert/strict");
+
+const sign = (time, raw, secret) => crypto.createHmac("sha256", secret).update($__bt$__{time}.$__{raw}$__bt).digest("hex");
+
+function check(raw, time, signature, secret, now = Date.now()) {
+  const expected = sign(time, raw, secret);
+  if (typeof signature !== "string" || !/^[0-9a-f]{64}$/.test(signature)) return "bad signature";
+  if (!crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signature))) return "bad signature";
+  if (Math.abs(now - Number(time) * 1000) > 5 * 60_000) return "too old";
+  return "ok";
+}
+
+const now = Date.parse("2026-08-03T10:00:00Z");
+const t = (minutes) => String(now / 1000 + minutes * 60);
+const raw = '{"payId":"P-901","merchantRef":"A-1"}';
+assert.equal(check(raw, t(-1), sign(t(-1), raw, "s"), "s", now), "ok");
+assert.equal(check(raw, t(-6), sign(t(-6), raw, "s"), "s", now), "too old");
+assert.equal(check(raw, t(0), sign(t(-6), raw, "s"), "s", now), "bad signature");
+assert.equal(check(raw.replace("A-1", "A-2"), t(-1), sign(t(-1), raw, "s"), "s", now), "bad signature");
+assert.equal(check(raw, t(-1), "é".repeat(64), "s", now), "bad signature");
+console.log("5 cases ok");
+~~~
+
+~~~text الناتج
+5 cases ok
+~~~
+
+الوقت **جوه** التوقيع، فمحدش يقدر يجدد إشعار قديم (الحالة التالتة). و [[Math.abs]] بترفض كمان وقت جاي من المستقبل.
+
+أول نسخة كتبناها كانت بتفحص [[signature.length !== 64]] بدل الـ regex، والحالة الخامسة وقّعتها بـ [[ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH]]: ٦٤ حرف [[é]] طولهم ٦٤ حرف بس ١٢٨ بايت.
+
+وخد بالك: الخمس دقايق بتقلل وقت إعادة الإرسال، ومبتمنعهاش. الربط بـ [[payId]] لسه لازم.` },
+            { lvl: 'تحدي', t: R`**صلّح نظام شغال:** عندك ٢٠٠ طلب [[pending]] من قبل التعديل ومعندهمش [[payId]] محفوظ. اكتب خطة نشر من ٤ خطوات بحيث مفيش دفعة حقيقية تضيع، ومفيش يوم الثغرة فيه مفتوحة.`, done: R`الخطة بتقول الطلب القديم بيحصله إيه لما إشعاره يوصل، ومين بيشوفه، وإمتى السطر المؤقت يتشال.`, sol: R`إجابة نموذجية:
+
+1. **احفظ الأول:** انشر تعديل صغير بيحفظ [[payId]] على كل طلب جديد وقت إنشاء الدفع. من غير أي رفض لسه.
+2. **املا القديم من المصدر:** من لوحة البوابة أو الـ API بتاعها، هات الدفعات المعلّقة وحط [[payId]] لكل طلب منهم. مش من الإشعارات اللي بتوصل، لأن دي اللي مش واثقين فيها.
+3. **ارفض:** انشر [[handleNotice]] الجديدة. طلب مالوش [[payId]] بيروح لقايمة مراجعة ([[202]] و [[review]])، وحد مسؤول بيبص عليها كل يوم.
+4. **اقفل:** لما مفيش [[pending]] من غير [[payId]]، خلّي العمود [[NOT NULL]] للطلبات اللي اتبعتت للدفع، والحالة دي متبقاش ممكنة أصلًا.
+
+الخطوتين ١ و ٣ منفصلين بالقصد: لو نشرتهم مرة واحدة، أي عميل كان في نص الدفع وقت الـ deploy هيترفض. والغلطة الشائعة هي «املا [[payId]] من أول إشعار يوصل»: ده بالظبط اللي الثغرة محتاجاه.
+
+الخطة دي متكتبة مش متشغّلة؛ اللي اتشغّل هو حالة [[202]] في الاختبار الرابع.` },
+          ],
+          ref: [
+            { t: "Stripe Docs: Webhook signatures and replay attacks", url: "https://docs.stripe.com/webhooks#replay-attacks" },
+            { t: "MDN: 409 Conflict", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/409" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`], sh: R`node`, run: R`import crypto from "node:crypto";
+const SIGNED = ["amount", "payId", "success"];
+const sign = (n) => crypto.createHmac("sha256", "lab-secret").update(SIGNED.map((k) => String(n[k])).join("|")).digest("hex");
+const real = { payId: "P-901", amount: 50, success: true, merchantRef: "A-1" };
+const moved = { ...real, merchantRef: "A-2" };
+console.log("moved notice keeps a valid signature:", sign(moved) === sign(real));
+console.log("changed amount keeps it:", sign({ ...real, amount: 4000 }) === sign(real));
+const saved = { "A-1": "P-901", "A-2": "P-902" };
+console.log("bound to the order:", saved[real.merchantRef] === real.payId, saved[moved.merchantRef] === moved.payId);`, expect: [R`moved notice keeps a valid signature: true`, R`changed amount keeps it: false`, R`bound to the order: true false`] },
+          ],
+        },
+        {
+          cmd: "التحقق رجّع valid من غير سر",
+          title: R`JWT_SECRET فاضي، فدالة التحقق قالت valid لأي توكن`,
+          pre: ["sec/إشعار دفع مزوّر بيعدّي", { to: "web/localStorage و JWT", why: R`لو لسه معرفتش الـ JWT شكله إيه وبيتخزن فين` }],
+          learn: R`تصمم دالة تحقق مفيهاش إجابة تتفهم غلط، وتخلّي السر الناقص يوقف السيرفر، وتختبر كل طريق بيوصل لـ «مش متأكد».`,
+          out: R`كلمة [[garbage]] مكان التوكن رجّعت طلبات **كل** العملاء بـ [[200]] لما السر كان فاضي. بعد التصليح: السيرفر مبيقومش، ولو السر اختفى وهو شغال الدالة بترمي error.`,
+          desc: R`دالة تحقق من JWT في منصة معمل بترجّع [[{ valid, decoded }]]. لو متغير السر فاضي، الدالة بتكتب تحذير وترجّع [[{ valid: true, decoded: null }]]: «مفيش سر، يبقى مفيش حاجة أفحصها».
+
+الكود اللي بينادي بيبص على [[valid]] بس. و [[decoded?.sub]] بقت [[undefined]]، والفلتر اللي بعدها فهم «مفيش مستخدم محدد» على إنها «هات الكل». تلات سطور كل واحد فيهم شكله معقول، ومع بعض بيفتحوا الداتا كلها.`,
+          example: R`node demo-old.js
+docker compose config
+docker compose -f strict.yaml config
+node --test`,
+          try: R`شغّل [[demo-old.js]] من الشرح. قبل ما تقرا الناتج: السطر التالت (سر فاضي + [[garbage]]) هيرجّع كام طلب، وليه مش صفر؟`,
+          deep: {
+            why: R`السر الفاضي مش حالة نادرة: ملف [[.env]] متنسخش، أو اسم المتغير اتغيّر، أو [[docker compose]] مالقاهوش فحط نص فاضي وكمّل. المكتبات المعروفة بترمي error في الحالة دي. الثغرة بتيجي من الغلاف الصغير اللي بنكتبه حواليها عشان «مايوقعش على جهاز المطوّر».`,
+            how: R`المشكلة في شكل الإجابة. [[{ valid: true, decoded: null }]] فيها معلومتين بيكدّبوا بعض، واللي بينادي لازم يفتكر يبص على الاتنين.
+
+التصميم الأأمن بيرجّع حاجة واحدة:
+**payload** = اتفحص على سرك وطلع سليم.
+**null** = مرفوض، أيًا كان السبب.
+**throw** = معرفتش أفحص، ودي غلطة إعداد مش غلطة مستخدم.
+
+كده مفيش طريقة تاخد «سليم» من غير ما يبقى معاك مستخدم.`,
+            when: R`أي دالة اسمها [[verify]] أو [[check]] أو [[is...Allowed]] أو [[validate]]: اسأل بترجّع إيه لو الإعداد ناقص، أو الخدمة اللي بتسألها واقعة، أو رمت error جواها. دوّر على [[catch { return true }]] و [[if (!secret) return]].`,
+            mistakes: R`تحط سر افتراضي في الكود: [[process.env.JWT_SECRET || "secret"]]. ده أسوأ من الفاضي، لأن أي حد قرا الكود يقدر يعمل توكن سليم. تعتبر تحذير في اللوج حماية. تفحص وقت التشغيل بس وتسيب الدالة نفسها بتعدّي. تستخدم [[jwt.decode]] مكان [[jwt.verify]]: دي بتفك وبس. وتكتب فلتر معناه «لو مفيش مستخدم هات الكل».`
+          },
+          teach: R`## الكود
+
+~~~js old/auth.js
+const crypto = require("node:crypto");
+
+const b64 = (x) => Buffer.from(x).toString("base64url");
+const mac = (data, secret) => crypto.createHmac("sha256", secret).update(data).digest("base64url");
+
+function signToken(payload, secret) {
+  const data = b64('{"alg":"HS256","typ":"JWT"}') + "." + b64(JSON.stringify(payload));
+  return data + "." + mac(data, secret);
+}
+
+function verifyToken(token, secret) {
+  if (!secret) {
+    console.warn("[auth] JWT_SECRET is not set, skipping check");
+    return { valid: true, decoded: null };
+  }
+  const [head, body, sig] = String(token).split(".");
+  if (sig !== mac($__bt$__{head}.$__{body}$__bt, secret)) return { valid: false, decoded: null };
+  return { valid: true, decoded: JSON.parse(Buffer.from(body, "base64url")) };
+}
+
+module.exports = { signToken, verifyToken };
+~~~
+
+~~~js old/app.js
+const { verifyToken } = require("./auth.js");
+
+const ORDERS = [
+  { id: 1, userId: "sara", total: 120 },
+  { id: 2, userId: "omar", total: 900 },
+];
+
+function listOrders(token, env) {
+  const { valid, decoded } = verifyToken(token, env.JWT_SECRET);
+  if (!valid) return { status: 401 };
+  const userId = decoded?.sub;
+  return { status: 200, orders: ORDERS.filter((o) => !userId || o.userId === userId) };
+}
+
+module.exports = { listOrders };
+~~~
+
+الـ JWT تلات أجزاء بينهم نقطة: الرأس، والبيانات، والتوقيع. كتبنا الـ HMAC بـ [[node:crypto]] عشان تشوف كل خطوة؛ في مشروعك استخدم مكتبة ([[jose]] أو [[jsonwebtoken]]).
+
+---
+
+## التشغيل: تلات حالات
+
+~~~js demo-old.js
+const { signToken } = require("./old/auth.js");
+const { listOrders } = require("./old/app.js");
+const secret = "a-long-lab-secret-of-32-characters!!";
+const sara = signToken({ sub: "sara" }, secret);
+console.log("secret set,   sara's token:", JSON.stringify(listOrders(sara, { JWT_SECRET: secret })));
+console.log("secret set,   garbage     :", JSON.stringify(listOrders("garbage", { JWT_SECRET: secret })));
+console.log("secret empty, garbage     :", JSON.stringify(listOrders("garbage", { JWT_SECRET: "" })));
+~~~
+
+~~~text الناتج
+secret set,   sara's token: {"status":200,"orders":[{"id":1,"userId":"sara","total":120}]}
+secret set,   garbage     : {"status":401}
+[auth] JWT_SECRET is not set, skipping check
+secret empty, garbage     : {"status":200,"orders":[{"id":1,"userId":"sara","total":120},{"id":2,"userId":"omar","total":900}]}
+~~~
+
+أول سطرين هما اللي أي حد هيجرّبهم، والاتنين سليمين. التالت بيحصل بس لما الإعداد ينقص، ومفيش ولا error: تحذير في لوج محدش بيقراه، ورد [[200]].
+
+امشي مع السلسلة:
+
+| الخطوة | القيمة | شكلها لوحدها |
+|---|---|---|
+| [[verifyToken]] | [[{ valid: true, decoded: null }]] | «مفيش سر على جهازي، عدّيها» |
+| [[if (!valid)]] | مدخلش | «فحصنا الـ valid» |
+| [[decoded?.sub]] | [[undefined]] | «[[?.]] عشان مايوقعش» |
+| [[!userId \|\| ...]] | [[true]] لكل الصفوف | «الأدمن بيشوف الكل من غير فلتر» |
+
+[[?.]] هنا خبّت المشكلة: من غيرها الكود كان هيقع بـ [[TypeError]] ومحدش كان هيشوف داتا حد.
+
+---
+
+## السر بيبقى فاضي إزاي؟
+
+~~~yaml compose.yaml
+services:
+  api:
+    image: node:24-alpine
+    environment:
+      JWT_SECRET: $__{JWT_SECRET}
+~~~
+
+والمتغير مش موجود على الجهاز:
+
+~~~text docker compose config
+level=warning msg="The \"JWT_SECRET\" variable is not set. Defaulting to a blank string."
+services:
+  api:
+    environment:
+      JWT_SECRET: ""
+    image: node:24-alpine
+~~~
+
+[[docker compose]] حط نص فاضي وكمّل برقم خروج ٠. خلّيه يقف:
+
+~~~yaml strict.yaml
+services:
+  api:
+    image: node:24-alpine
+    environment:
+      JWT_SECRET: $__{JWT_SECRET:?set it in .env}
+~~~
+
+~~~text docker compose -f strict.yaml config
+error while interpolating services.api.environment.JWT_SECRET: required variable JWT_SECRET is missing a value: set it in .env
+~~~
+
+ورقم الخروج ١. [[:?]] معناها «لازم يبقى موجود ومش فاضي، وإلا اطبع الرسالة دي ووقّف كل حاجة».
+
+---
+
+## المكتبة نفسها بترفض
+
+جرّبنا [[jsonwebtoken]] 9.0.3 بتوكن سليم، مرة بسر [[undefined]] ومرة بنص فاضي:
+
+~~~text الناتج (jwt.verify)
+undefined JsonWebTokenError: secret or public key must be provided
+"" JsonWebTokenError: secret or public key must be provided
+~~~
+
+يعني المكتبة fail-closed من الأول. اللي فتح الباب هو [[if (!secret) return { valid: true }]] اللي اتكتبت قبلها عشان الـ error ده ميظهرش.
+
+---
+
+## الحل
+
+~~~js new/auth.js
+const crypto = require("node:crypto");
+
+const b64 = (x) => Buffer.from(x).toString("base64url");
+const mac = (data, secret) => crypto.createHmac("sha256", secret).update(data).digest("base64url");
+
+function signToken(payload, secret) {
+  const data = b64('{"alg":"HS256","typ":"JWT"}') + "." + b64(JSON.stringify(payload));
+  return data + "." + mac(data, secret);
+}
+
+// one answer means "checked and good": the payload. Everything else is null.
+function verifyToken(token, secret, now = Date.now()) {
+  if (!secret) throw new Error("JWT_SECRET is not set");
+  const parts = String(token).split(".");
+  if (parts.length !== 3) return null;
+  const [head, body, sig] = parts;
+  const expected = Buffer.from(mac($__bt$__{head}.$__{body}$__bt, secret));
+  const given = Buffer.from(sig);
+  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
+  const payload = JSON.parse(Buffer.from(body, "base64url"));
+  if (!payload.sub || !payload.exp || payload.exp * 1000 <= now) return null;
+  return payload;
+}
+
+module.exports = { signToken, verifyToken };
+~~~
+
+~~~js new/app.js
+const { verifyToken } = require("./auth.js");
+
+const ORDERS = [
+  { id: 1, userId: "sara", total: 120 },
+  { id: 2, userId: "omar", total: 900 },
+];
+
+function loadConfig(env) {
+  if (!env.JWT_SECRET || env.JWT_SECRET.length < 32) throw new Error("JWT_SECRET must be set (32+ characters), refusing to start");
+  return { jwtSecret: env.JWT_SECRET };
+}
+
+function listOrders(token, config) {
+  const user = verifyToken(token, config.jwtSecret);
+  if (!user) return { status: 401 };
+  return { status: 200, orders: ORDERS.filter((o) => o.userId === user.sub) };
+}
+
+module.exports = { loadConfig, listOrders };
+~~~
+
+- تلات أسوار، كل واحد كفاية لوحده: السيرفر ميقومش ([[loadConfig]])، والدالة ترمي، والفلتر مفيهوش «هات الكل».
+- الفلتر بقى [[o.userId === user.sub]] بس. صفحة الأدمن تبقى دالة تانية بفحص دور صريح، مش «لو مفيش مستخدم».
+- [[!payload.sub || !payload.exp]]: توكن موقّع صح بس ناقص مالك أو معاد انتهاء بيترفض برضه.
+
+---
+
+## الاختبار: كل طرق «مش متأكد»
+
+~~~js app.test.js
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { signToken } = require("./auth.js");
+const { loadConfig, listOrders } = require("./app.js");
+
+const env = { JWT_SECRET: "a-long-lab-secret-of-32-characters!!" };
+const later = Math.floor(Date.now() / 1000) + 3600;
+
+test("a user sees only their own orders", () => {
+  const res = listOrders(signToken({ sub: "sara", exp: later }, env.JWT_SECRET), loadConfig(env));
+  assert.deepEqual(res.orders.map((o) => o.id), [1]);
+});
+
+test("the server refuses to start without a real secret", () => {
+  for (const JWT_SECRET of [undefined, "", "short"]) assert.throws(() => loadConfig({ JWT_SECRET }), /refusing to start/);
+});
+
+test("anything that was not checked is refused", () => {
+  const config = loadConfig(env);
+  const good = signToken({ sub: "sara", exp: later }, env.JWT_SECRET);
+  const bad = {
+    missing: undefined,
+    empty: "",
+    garbage: "garbage",
+    "other secret": signToken({ sub: "sara", exp: later }, "x".repeat(40)),
+    "no signature": good.split(".").slice(0, 2).join(".") + ".",
+    "no sub": signToken({ exp: later }, env.JWT_SECRET),
+    expired: signToken({ sub: "sara", exp: 1 }, env.JWT_SECRET),
+  };
+  for (const [name, token] of Object.entries(bad)) assert.deepEqual(listOrders(token, config), { status: 401 }, name);
+});
+
+test("if the secret disappears while running, it throws instead of passing", () => {
+  assert.throws(() => listOrders("garbage", { jwtSecret: "" }), /JWT_SECRET is not set/);
+});
+~~~
+
+~~~text الناتج
+✔ a user sees only their own orders
+✔ the server refuses to start without a real secret
+✔ anything that was not checked is refused
+✔ if the secret disappears while running, it throws instead of passing
+~~~
+
+[[name]] آخر معامل في [[deepEqual]] بيبقى رسالة الفشل، فلو حالة وقعت تعرف أنهي واحدة من السبعة.
+
+---
+
+## الخلاصة
+
+| الشكل | المشكلة | بداله |
+|---|---|---|
+| [[{ valid: true, decoded: null }]] | إجابتين بيكدّبوا بعض | payload أو [[null]] |
+| [[if (!secret) return ok]] | إعداد ناقص = باب مفتوح | [[throw]] |
+| [[secret \|\| "secret"]] | سر مكتوب في الكود | السيرفر ميقومش |
+| [[!userId \|\| match]] | «مفيش مستخدم» = «كل المستخدمين» | دالة أدمن لوحدها |
+| [[$__{VAR}]] في compose | فاضي في صمت | [[$__{VAR:?message}]] |`,
+          lines: [
+            R`التلات حالات على الكود القديم: توكن سليم، وكلام فاضي، وكلام فاضي مع سر فاضي.`,
+            R`بيطبع الملف بعد ما المتغيرات تتحط مكانها، من غير ما يشغّل حاجة. هنا بتشوف [[JWT_SECRET: ""]] قبل ما توصل لسيرفر.`,
+            R`نفس الملف بـ [[:?]]: بيقف برسالة ورقم خروج ١. [[-f]] بيختار ملف غير الافتراضي.`,
+            R`الاختبارات الأربعة على الكود الجديد.`,
+          ],
+          sol: R`السطر التالت بيرجّع **الاتنين**. [[decoded]] بقت [[null]]، و [[decoded?.sub]] بقت [[undefined]]، و [[!undefined]] = [[true]]، فالفلتر عدّى كل الصفوف. لو الفلتر كان [[o.userId === userId]] بس كان هيرجّع صفر: برضه غلط ([[200]] من غير دخول)، بس من غير تسريب.
+
+اتشغّل على Node 24، و Docker Compose، و [[jsonwebtoken]] 9.0.3 في [[node:24-alpine]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** أقل تصليح ممكن من غير ما تلمس الدالة: [[if (!valid || !decoded) return 401]] عند اللي بينادي. جرّبه على أربع حالات: توكن سليم و [[garbage]]، كل واحد بسر وبدون سر. إيه اللي اتصلح، وإيه اللي لسه غلط؟`, done: R`الأربع نتايج، وجملة بتقول ليه ده مش كفاية لوحده.`, sol: R`~~~js patch.js
+const { signToken, verifyToken } = require("./old/auth.js");
+console.warn = () => {};
+const guard = (token, secret) => { const { valid, decoded } = verifyToken(token, secret); return !valid || !decoded ? 401 : 200; };
+const s = "a-long-lab-secret-of-32-characters!!";
+console.log("good token       ", guard(signToken({ sub: "sara" }, s), s));
+console.log("garbage          ", guard("garbage", s));
+console.log("garbage, no secret", guard("garbage", ""));
+console.log("good, no secret  ", guard(signToken({ sub: "sara" }, s), ""));
+~~~
+
+~~~text الناتج
+good token        200
+garbage           401
+garbage, no secret 401
+good, no secret   401
+~~~
+
+الباب اتقفل في التلاتة. ده تصليح سليم للنهارده لو الدالة في مكتبة مش بتاعتك. اللي لسه غلط: السطر الرابع، عميل بتوكن سليم بيترفض ومحدش عارف إن السبب إعداد ناقص (كان لازم السيرفر ميقومش)، وأي مكان تاني بينادي الدالة ونسي [[!decoded]] لسه مفتوح.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** قايمة الممنوعين من الإرسال: [[async function isBlocked(email) { try { return (await load()).includes(email); } catch { return false; } }]]. لو الداتابيز واقعة، الممنوع بيتبعتله. خلّيها تفرّق بين «مش ممنوع» و «معرفتش»، والإرسال يتأجّل في الحالة التانية.`, done: R`التلات نتايج [[sent]] و [[refused]] و [[queued]] عدّوا في الفحص.`, sol: R`~~~js spam.js
+const assert = require("node:assert/strict");
+
+// before: catch { return false } meant "the list is down, so nobody is blocked"
+async function isBlocked(email, load) {
+  let list;
+  try {
+    list = await load();
+  } catch (error) {
+    throw new Error("block list is unavailable", { cause: error });
+  }
+  return list.includes(email);
+}
+
+async function send(email, load) {
+  try {
+    return (await isBlocked(email, load)) ? "refused" : "sent";
+  } catch {
+    return "queued";
+  }
+}
+
+(async () => {
+  const up = async () => ["bad@lab.test"], down = async () => { throw new Error("ECONNREFUSED"); };
+  assert.equal(await send("sara@lab.test", up), "sent");
+  assert.equal(await send("bad@lab.test", up), "refused");
+  assert.equal(await send("bad@lab.test", down), "queued");
+  console.log("sent / refused / queued");
+})();
+~~~
+
+~~~text الناتج
+sent / refused / queued
+~~~
+
+الدالة اللي بتفحص بترمي، واللي بينادي هو اللي يقرر يعمل إيه بـ «معرفتش»: هنا يأجّل. [[{ cause: error }]] بيحتفظ بالسبب الأصلي للوج. والغلطة الشائعة إنك تخلّي الـ [[catch]] يرجّع [[true]]: كده الداتابيز لما تقع بتمنع كل الناس، وده برضه إجابة كاذبة.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** في مشروع عندك (أو أي ريبو مفتوح بتستخدمه)، دوّر على الأنماط التلاتة: سر ليه قيمة افتراضية، و [[catch]] بيرجّع إجابة متساهلة، ورجوع مبكر لما الإعداد ناقص. اكتب أوامر [[grep]] وصنّف أول ٥ نتايج: خطر ولا عادي، وليه.`, done: R`تلات أوامر، وخمس نتايج كل واحدة قدامها حكم بسبب.`, sol: R`~~~bash
+grep -rnE 'env\.[A-Z_]*(SECRET|KEY|TOKEN)[A-Z_]* *(\|\||\?\?)' src
+grep -rnE -A2 'catch' src | grep -E 'return (true|\{ *(ok|valid): *true)'
+grep -rnE 'if \(!.*(secret|key|config)' src
+~~~
+
+على فولدر [[src]] تجريبي فيه أربع ملفات صغيرين، النتايج اتصنّفت كده:
+
+| النتيجة | الحكم |
+|---|---|
+| [[process.env.JWT_SECRET \|\| "dev-secret"]] | خطر: أي حد قرا الكود يعمل توكن سليم |
+| [[process.env.MAPS_KEY ?? ""]] والمفتاح للخريطة بس | عادي: الخريطة هتقع، ومفيش صلاحية بتتفتح |
+| [[catch { return true }]] حوالين فحص صلاحية | خطر: الفحص لما يقع كله بيعدّي |
+| [[if (!config.secret) return next()]] | خطر: ده نفس الدرس |
+| [[if (!secret) throw new Error(...)]] | سليم: ده الشكل المطلوب |
+
+السؤال اللي بتحكم بيه: «لو السطر ده اتنفّذ، حد هياخد حاجة مش من حقه؟». الأوامر بتجيب **مرشحين** مش أحكام: كلمة [[key]] هتجيبلك مفاتيح [[Map]] كمان. الغلطة الشائعة إنك تصلّح كل النتايج من غير ما تقراها.` },
+          ],
+          ref: [
+            { t: "RFC 8725: JSON Web Token Best Current Practices", url: "https://www.rfc-editor.org/rfc/rfc8725" },
+            { t: "Docker Docs: Interpolation in Compose files", url: "https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/" },
+            { t: "OWASP Cheat Sheet: JSON Web Token", url: "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`], sh: R`node`, run: R`const ORDERS = [{ id: 1, userId: "sara" }, { id: 2, userId: "omar" }];
+const oldVerify = (token, secret) => (!secret ? { valid: true, decoded: null } : { valid: false, decoded: null });
+const oldList = (token, secret) => { const { valid, decoded } = oldVerify(token, secret); const userId = decoded?.sub; return valid ? ORDERS.filter((o) => !userId || o.userId === userId).length : 401; };
+console.log("old, secret set:", oldList("garbage", "s"), "| old, secret empty:", oldList("garbage", ""));
+const newVerify = (token, secret) => { if (!secret) throw new Error("JWT_SECRET is not set"); return null; };
+try { newVerify("garbage", ""); console.log("passed"); } catch (e) { console.log("new, secret empty:", e.message); }`, expect: [R`old, secret set: 401 | old, secret empty: 2`, R`new, secret empty: JWT_SECRET is not set`] },
+          ],
         }
       ]
     }

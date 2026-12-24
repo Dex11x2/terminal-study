@@ -18304,6 +18304,11 @@
   "date": "2026-12-24",
   "on": "docker node:24-alpine, Node 24 on Windows"
  },
+ "sec|إشعار موقّع لطلب تاني": {
+  "hash": "77e0b782a619",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows, docker node:24-alpine (jsonwebtoken 9.0.3), docker compose config"
+ },
  "sec|الأساسيات": {
   "hash": "5f5efdd77372",
   "date": "2026-10-06",
@@ -18313,6 +18318,11 @@
   "hash": "45f4ad41e892",
   "date": "2026-10-06",
   "on": "docker nginx + dind lab, Express 5.2 on win11 Node 24"
+ },
+ "sec|التحقق رجّع valid من غير سر": {
+  "hash": "bbda4db357f9",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows, docker node:24-alpine (jsonwebtoken 9.0.3), docker compose config"
  },
  "sec|الجديد في 2025": {
   "hash": "c7b003abc5ee",
