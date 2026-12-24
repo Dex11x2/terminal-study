@@ -1860,9 +1860,9 @@
   "on": "fresh ubuntu:24.04 container (bash 5.2.21, root)"
  },
  "bash|$?": {
-  "hash": "9493a31dcbc6",
+  "hash": "6fe0b312cc3a",
   "date": "2026-12-24",
-  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g21 lab"
  },
  "bash|$__{#VAR} و $__{VAR:0:3}": {
   "hash": "334fdb65ce61",
@@ -1995,9 +1995,9 @@
   "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|case": {
-  "hash": "2a44615ae0f9",
+  "hash": "d88265d348c3",
   "date": "2026-12-24",
-  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g21 lab"
  },
  "bash|cat": {
   "hash": "64ee0d15edb0",
@@ -2260,9 +2260,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|if": {
-  "hash": "39786160493a",
+  "hash": "5600af3af8cf",
   "date": "2026-12-24",
-  "on": "docs: only the ref title changed after the unit 22 run"
+  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g21 lab"
  },
  "bash|inotifywait": {
   "hash": "dc84d51a187a",

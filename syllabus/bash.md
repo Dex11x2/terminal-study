@@ -1,19 +1,18 @@
-# منهج bash والترمنال (bash): 658 من 758 بند متغطي (86٪)
+# منهج bash والترمنال (bash): 683 من 758 بند متغطي (90٪)
 
 اتبنى 2026-12-23 من: [GNU Bash Reference Manual (5.3)](https://www.gnu.org/software/bash/manual/bash.html)، [GNU Coreutils manual](https://www.gnu.org/software/coreutils/manual/coreutils.html)، [POSIX.1-2024: Shell Command Language و Utilities](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)، [man pages (Ubuntu 24.04)](https://manpages.ubuntu.com/manpages/noble/). الكورس فيه 204 درس. الملف ده بيتولّد بـ `node tools/syllabus.js bash --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
-| builtins | 49 | 45 | 4 | 0 | 12 |
+| builtins | 49 | 47 | 2 | 0 | 12 |
 | برامج | 160 | 157 | 2 | 1 | 42 |
 | flags | 314 | 287 | 2 | 25 | 693 |
 | متغيرات الشيل | 60 | 58 | 2 | 0 | 63 |
-| صيغ (اقتباس وتوسيعات وتوجيه وشروط…) | 175 | 111 | 41 | 23 | 89 |
+| صيغ (اقتباس وتوسيعات وتوجيه وشروط…) | 175 | 134 | 23 | 18 | 89 |
 
-## builtins: ناقص 4
+## builtins: ناقص 2
 
 - **تشغيل الأوامر** مذكور من غير شرح: `eval` (7)
-- **الشروط واللوب** مذكور من غير شرح: `false` (24) `true` (30)
 - **المتغيرات والبيئة** مذكور من غير شرح: `readonly` (3)
 
 ## برامج: ناقص 3
@@ -32,21 +31,20 @@
 - **اللغة والـ locale** مذكور من غير شرح: `LC_COLLATE` (1)
 - **الـ prompt** مذكور من غير شرح: `PROMPT_DIRTRIM` (1)
 
-## صيغ (اقتباس وتوسيعات وتوجيه وشروط…): ناقص 64
+## صيغ (اقتباس وتوسيعات وتوجيه وشروط…): ناقص 41
 
 - **التوسيعات (Shell Expansions)** ناقص: `quote removal (ترتيب التوسيعات)`. مذكور من غير شرح: `extglob: ?() *() +() @() !()` (2) `** (globstar)` (2)
 - **التوجيه (Redirections)** ناقص: `/dev/tcp/host/port`
 - **الحساب (Shell Arithmetic)** ناقص: `cond ? a : b و += جوه (( ))`
 - **parameter expansion** ناقص: `${!prefix*}` `${parameter,pattern}`. مذكور من غير شرح: `${parameter:+word}` (2) `${parameter^pattern}` (1) `${parameter^^pattern}` (1)
-- **الشروط: test و [ ] و [[ ]]** ناقص: `-w file` `-O file` `file1 -ef file2` `file1 -ot file2` `arg1 -le arg2`. مذكور من غير شرح: `-h file` (1) `-p file` (3) `-r file` (3) `-t fd` (6) `-x file` (1) `-L file` (3) `-S file` (1) `file1 -nt file2` (1) `-z string` (11) `string1 == string2` (25) `string1 != string2` (4) `string1 < string2` (1) `string1 > string2` (1) `arg1 -ne arg2` (6) `arg1 -lt arg2` (1) `arg1 -gt arg2` (7) `arg1 -ge arg2` (8)
 - **set (إعدادات الشيل)** ناقص: `set -m` `set -n` `set -o monitor` `set -o noexec` `set -o posix` `set -o verbose` `set -v`. مذكور من غير شرح: `set -f` (1) `set -o errtrace` (2) `set -o noglob` (1) `set -E` (1)
 - **shopt** ناقص: `shopt autocd` `shopt cdspell` `shopt cmdhist` `shopt extglob` `shopt failglob` `shopt inherit_errexit`. مذكور من غير شرح: `shopt checkwinsize` (1) `shopt dotglob` (1) `shopt expand_aliases` (1) `shopt globstar` (2) `shopt histappend` (1) `shopt lastpipe` (1) `shopt nocasematch` (1)
 - **الأوامر (Shell Commands)** مذكور من غير شرح: `time (قياس وقت أمر)` (31)
 - **اللوب (Looping Constructs)** مذكور من غير شرح: `until` (13) `for (( ; ; )) (عدّاد بطريقة C)` (6)
-- **الشروط (Conditional Constructs)** مذكور من غير شرح: `case: ;& و ;;& (الكمّل للي بعده)` (4) `[[ ]] (الشرط بتاع bash)` (194)
 - **تشغيل الأوامر** مذكور من غير شرح: `الإشارات: SIGINT و SIGTERM و SIGHUP و SIGKILL` (9)
 - **ملفات البداية (Startup Files)** مذكور من غير شرح: `login shell: ~/.bash_profile و ~/.profile` (6)
 - **الـ prompt** مذكور من غير شرح: `ألوان الـ prompt: \[ \] و \e[..m` (1)
+- **الشروط: test و [ ] و [[ ]]** مذكور من غير شرح: `string1 > string2` (1)
 
 ## مستبعد أوتوماتيك (من حالة المرجع)
 
@@ -74,7 +72,7 @@
 - **الشيل بيستخدم الـ builtin echo: بيتشرح هناك.** (1): `echo`✓
 - **بيحوّل tabs لمسافات: نادر، و sed و column بيغطّوه.** (1): `expand`
 - **تحليل أعداد لعوامل: مش شغل ترمنال.** (1): `factor`
-- **الـ builtin false بيتشرح.** (1): `false`
+- **الـ builtin false بيتشرح.** (1): `false`✓
 - **تنسيق فقرات نص: fold بيغطي الفكرة.** (1): `fmt`
 - **رقم قديم للجهاز: مش مستخدم.** (1): `hostid`
 - **cp + chmod + chown في أمر: للـ Makefiles والحزم.** (1): `install`
@@ -92,7 +90,7 @@
 - **إعدادات الترمنال الخام: نادر، و reset بيصلّح.** (1): `stty`
 - **checksum قديم: sha256sum مكانه.** (1): `sum`
 - **الـ builtin test بيتشرح.** (1): `test`✓
-- **الـ builtin true بيتشرح.** (1): `true`
+- **الـ builtin true بيتشرح.** (1): `true`✓
 - **ترتيب topological: أكاديمي.** (1): `tsort`
 - **اسم الترمنال: نادر.** (1): `tty`
 - **عكس expand: نادر.** (1): `unexpand`

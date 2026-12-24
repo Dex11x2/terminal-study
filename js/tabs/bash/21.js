@@ -811,6 +811,28 @@ $ nosuchcmd; echo $?
 
 ---
 
+## [[true]] و [[false]] و [[:]]
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الوحدة دي (container أوبونتو 24.04، bash 5.2.21، كيوزر ali ومعاه sudo)
+ali@lab:~/x$ true; echo $?; false; echo $?
+0
+1
+ali@lab:~/x$ while true; do echo once; break; done
+once
+ali@lab:~/x$ grep -q x /etc/hostname || true; echo "exit=$?"
+exit=0
+ali@lab:~/x$ : > empty.log; ls -l empty.log | cut -c1-30
+-rw-rw-r-- 1 ali ali 0 Dec 24
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[true]] | مبيعملش حاجة وبيخرج بـ 0 (نجاح) |
+| [[false]] | مبيعملش حاجة وبيخرج بـ 1 (فشل). مفيد تجرّب بيه فرع الفشل في سكربتك |
+| [[while true]] | لوب لا نهائي، بتخرج منه بـ [[break]] أو [[exit]] |
+| [[cmd \|\| true]] | «لو فشل عادي»: [[grep -q]] مالقاش (1) بس السطر كله خرج بـ 0، فـ [[set -e]] مش هيقفل السكربت |
+| [[: > empty.log]] | [[:]] زي [[true]] بالظبط بس builtin قديم. [[: > file]] بيفضّي ملف أو يعمله فاضي |
+
 ## الخلاصة
 
 ~~~text
@@ -1209,6 +1231,122 @@ $ command -v docker; echo $?
 ~~~
 
 ---
+
+## كل اختبارات [[[[ ]]]]: ملفات ونصوص وأرقام
+
+[[[[ ]]]] بتاع bash هو اللي تستخدمه: مبيقسمش المتغيرات على المسافات، وفيه patterns و [[=~]]. [[[ ]]] (أو [[test]]) القديم موجود في sh كمان. الاختبارات نفسها واحدة.
+
+### الملفات
+
+ملفات التجربة: [[roots.txt]] صاحبه root، و [[link]] symlink لـ [[mine.txt]]، و [[fifo]] named pipe:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ echo hi > mine.txt; : > empty.txt; ln -s mine.txt link; mkfifo fifo; sudo touch roots.txt; sudo chmod 644 roots.txt
+ali@lab:~/x$ stat -c "%A %U %s %N" *
+-rw-rw-r-- ali 0 'empty.log'
+-rw-rw-r-- ali 0 'empty.txt'
+prw-rw-r-- ali 0 'fifo'
+lrwxrwxrwx ali 8 'link' -> 'mine.txt'
+-rw-rw-r-- ali 3 'mine.txt'
+-rw-r--r-- root 0 'roots.txt'
+ali@lab:~/x$ [[ -s mine.txt ]] && echo "has data"; [[ -s empty.txt ]] || echo "empty"
+has data
+empty
+ali@lab:~/x$ [[ -r roots.txt ]] && echo readable; [[ -w roots.txt ]] || echo "not writable"
+readable
+not writable
+ali@lab:~/x$ [[ -O mine.txt ]] && echo "mine"; [[ -O roots.txt ]] || echo "not mine"
+mine
+not mine
+ali@lab:~/x$ [[ -x /bin/ls ]] && echo "can run ls"
+can run ls
+ali@lab:~/x$ [[ -h link ]] && echo "symlink"; [[ -L link ]] && echo "symlink too"; [[ -f link ]] && echo "and -f follows it"
+symlink
+symlink too
+and -f follows it
+ali@lab:~/x$ [[ -p fifo ]] && echo "named pipe"; [[ -S /dev/log ]] || echo "no /dev/log socket here"
+named pipe
+no /dev/log socket here
+ali@lab:~/x$ [[ -t 1 ]] && echo "terminal" || echo "stdout is not a terminal"
+stdout is not a terminal
+ali@lab:~/x$ touch -d "2026-01-01" old.txt; [[ mine.txt -nt old.txt ]] && echo "mine is newer"; [[ old.txt -ot mine.txt ]] && echo "old is older"
+mine is newer
+old is older
+ali@lab:~/x$ [[ link -ef mine.txt ]] && echo "same file"; cp mine.txt copy.txt; [[ copy.txt -ef mine.txt ]] || echo "copy is another file"
+same file
+copy is another file
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[[[ -s mine.txt ]]]] | موجود **وفيه بيانات** (حجمه أكبر من 0). [[-e]] موجود وبس، فملف لوج فاضي ينجح في [[-e]] ويفشل في [[-s]] |
+| [[[[ -r roots.txt ]]]] | اليوزر الحالي يقدر يقرأه |
+| [[[[ -w roots.txt ]]]] | يقدر يكتب فيه: لأ، لأنه بتاع root و [[644]]. اختبره قبل ما سكربت يكتب لوج بدل ما يقع في النص |
+| [[[[ -O mine.txt ]]]] | Owner: الملف ملكك إنت |
+| [[[[ -x /bin/ls ]]]] | تقدر تشغّله |
+| [[[[ -h link ]]]] و [[[[ -L link ]]]] | الاتنين نفس الحاجة: symlink. و [[-f]] بيعدّي للملف اللي الـ link بيشاور عليه فنجح كمان |
+| [[[[ -p fifo ]]]] | named pipe (اتعمل بـ [[mkfifo]]) |
+| [[[[ -S /dev/log ]]]] | socket. مافيش في الـ container، وعلى سيرفر عادي ده الـ socket اللي برامج اللوج بتكتب فيه |
+| [[[[ -t 1 ]]]] | الـ fd ده ترمنال؟ هنا لأ لأن الخرج رايح لملف. سكربتات كتير بتلوّن الكلام بس لما [[-t 1]] ينجح عشان ماتحطش أكواد ألوان في ملف |
+| [[[[ mine.txt -nt old.txt ]]]] | newer than: أحدث في التعديل. أساس «ابني تاني لو السورس اتغير» |
+| [[[[ old.txt -ot mine.txt ]]]] | older than: العكس |
+| [[[[ link -ef mine.txt ]]]] | equal file: نفس الملف على الديسك (نفس inode). الـ link نجح، والنسخة لأ حتى لو المحتوى واحد |
+
+### النصوص
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ v=""; [[ -z $v ]] && echo "empty"; [[ -n $v ]] || echo "not -n"
+empty
+not -n
+ali@lab:~/x$ a=apple; [[ $a == apple ]] && echo eq; [[ $a != pear ]] && echo ne; [[ $a == app* ]] && echo "pattern"
+eq
+ne
+pattern
+ali@lab:~/x$ [[ apple < banana ]] && echo "apple first"; [[ b > A ]] && echo "b after A"
+apple first
+b after A
+ali@lab:~/x$ [ apple < banana ] && echo hmm
+/tmp/lab.sh: line 1: banana: No such file or directory
+ali@lab:~/x$ [ apple \< banana ] && echo "escaped works"
+escaped works
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[[[ -z $v ]]]] | zero length: فاضي (أو مش متعرّف). و [[-n]] العكس: فيه حاجة |
+| [[[[ $a == apple ]]]] | يساوي. وجوه [[[[ ]]]] الناحية اليمين pattern لو مش بين quotes: [[$a == app*]] نجح |
+| [[[[ $a != pear ]]]] | مش بيساوي |
+| [[[[ apple < banana ]]]] | ترتيب أبجدي (حسب الـ locale): [[apple]] قبل [[banana]]. و [[>]] بعد |
+| [[[ apple < banana ]]] | فخ: جوه [[[ ]]] الـ [[<]] توجيه، فالشيل دوّر على ملف اسمه [[banana]] يقرا منه. لازم [[\<]] أو استخدم [[[[ ]]]] |
+
+### الأرقام
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ n=7; [[ $n -eq 7 ]] && echo eq; [[ $n -ne 3 ]] && echo ne; [[ $n -lt 10 ]] && echo lt; [[ $n -le 7 ]] && echo le; [[ $n -gt 5 ]] && echo gt; [[ $n -ge 8 ]] || echo "not ge 8"
+eq
+ne
+lt
+le
+gt
+not ge 8
+ali@lab:~/x$ [[ 10 -lt 9 ]] || echo "numeric: 10 is not less"; [[ 10 < 9 ]] && echo "text: 10 < 9"
+numeric: 10 is not less
+text: 10 < 9
+ali@lab:~/x$ [ "" -lt 5 ]; echo "exit=$?"
+/tmp/lab.sh: line 1: [: : integer expression expected
+exit=2
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[[[ $n -eq 7 ]]]] | equal |
+| [[[[ $n -ne 3 ]]]] | not equal |
+| [[[[ $n -lt 10 ]]]] | less than |
+| [[[[ $n -le 7 ]]]] | less or equal |
+| [[[[ $n -gt 5 ]]]] | greater than |
+| [[[[ $n -ge 8 ]]]] | greater or equal |
+| [[[[ 10 < 9 ]]]] | نجح! لأن [[<]] بيقارن **نصوص** ([[1]] قبل [[9]]). للأرقام [[-lt]] أو [[(( 10 < 9 ))]] |
+| [[[ "" -lt 5 ]]] | قيمة فاضية في اختبار أرقام = [[integer expression expected]] و exit 2. اديله default: [[$__{n:-0}]] |
 
 ## الخلاصة
 
@@ -1907,6 +2045,29 @@ no match: case sensitive
 [[*.log)]] نمط wildcards، و [[|]] «أو» بين نمطين، والمقارنة بتفرق بين الكابيتال والسمول.
 
 ---
+
+## [[;&]] و [[;;&]]: كمّل بعد أول تطابق
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ f(){ case $1 in start) echo "starting";& restart) echo "restart path";; stop) echo stop;; esac; }; f start; echo ---; f restart
+starting
+restart path
+---
+restart path
+ali@lab:~/x$ g(){ case $1 in *.tar.gz) echo "tarball";;& *.gz) echo "gzip";;& *) echo "file";; esac; }; g a.tar.gz; echo ---; g b.gz
+tarball
+gzip
+file
+---
+gzip
+file
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[;;]] | العادي: نفّذ الفرع ده واخرج من الـ case |
+| [[;&]] | نفّذ الفرع **اللي بعده** كمان من غير ما تختبره: [[start]] عمل [[starting]] وبعدين [[restart path]]. مفيد لما خطوة بتتعمل قبل خطوات حالة تانية |
+| [[;;&]] | كمّل **اختبر** باقي الفروع: [[a.tar.gz]] طابق [[*.tar.gz]] و [[*.gz]] و [[*]] فطبع التلاتة، و [[b.gz]] طابق آخر اتنين بس |
 
 ## الخلاصة
 
