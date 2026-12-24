@@ -1,4 +1,4 @@
-# منهج bash والترمنال (bash): 692 من 758 بند متغطي (91٪)
+# منهج bash والترمنال (bash): 701 من 758 بند متغطي (92٪)
 
 اتبنى 2026-12-23 من: [GNU Bash Reference Manual (5.3)](https://www.gnu.org/software/bash/manual/bash.html)، [GNU Coreutils manual](https://www.gnu.org/software/coreutils/manual/coreutils.html)، [POSIX.1-2024: Shell Command Language و Utilities](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)، [man pages (Ubuntu 24.04)](https://manpages.ubuntu.com/manpages/noble/). الكورس فيه 204 درس. الملف ده بيتولّد بـ `node tools/syllabus.js bash --write`، متعدّلوش بإيدك.
 
@@ -8,7 +8,7 @@
 | برامج | 160 | 157 | 2 | 1 | 42 |
 | flags | 314 | 287 | 2 | 25 | 693 |
 | متغيرات الشيل | 60 | 58 | 2 | 0 | 63 |
-| صيغ (اقتباس وتوسيعات وتوجيه وشروط…) | 175 | 141 | 19 | 15 | 89 |
+| صيغ (اقتباس وتوسيعات وتوجيه وشروط…) | 175 | 150 | 12 | 13 | 89 |
 
 ## برامج: ناقص 3
 
@@ -26,14 +26,13 @@
 - **اللغة والـ locale** مذكور من غير شرح: `LC_COLLATE` (1)
 - **الـ prompt** مذكور من غير شرح: `PROMPT_DIRTRIM` (1)
 
-## صيغ (اقتباس وتوسيعات وتوجيه وشروط…): ناقص 34
+## صيغ (اقتباس وتوسيعات وتوجيه وشروط…): ناقص 25
 
-- **التوسيعات (Shell Expansions)** ناقص: `quote removal (ترتيب التوسيعات)`. مذكور من غير شرح: `extglob: ?() *() +() @() !()` (2) `** (globstar)` (2)
+- **التوسيعات (Shell Expansions)** ناقص: `quote removal (ترتيب التوسيعات)`
 - **التوجيه (Redirections)** ناقص: `/dev/tcp/host/port`
 - **set (إعدادات الشيل)** ناقص: `set -m` `set -n` `set -o monitor` `set -o noexec` `set -o posix` `set -o verbose` `set -v`. مذكور من غير شرح: `set -f` (1) `set -o errtrace` (2) `set -o noglob` (1) `set -E` (1)
-- **shopt** ناقص: `shopt autocd` `shopt cdspell` `shopt cmdhist` `shopt extglob` `shopt failglob` `shopt inherit_errexit`. مذكور من غير شرح: `shopt checkwinsize` (1) `shopt dotglob` (1) `shopt expand_aliases` (1) `shopt globstar` (2) `shopt histappend` (1) `shopt lastpipe` (1) `shopt nocasematch` (1)
+- **shopt** ناقص: `shopt autocd` `shopt cdspell` `shopt cmdhist` `shopt inherit_errexit`. مذكور من غير شرح: `shopt checkwinsize` (1) `shopt expand_aliases` (1) `shopt histappend` (1) `shopt lastpipe` (1)
 - **الأوامر (Shell Commands)** مذكور من غير شرح: `time (قياس وقت أمر)` (31)
-- **اللوب (Looping Constructs)** مذكور من غير شرح: `until` (13) `for (( ; ; )) (عدّاد بطريقة C)` (7)
 - **تشغيل الأوامر** مذكور من غير شرح: `الإشارات: SIGINT و SIGTERM و SIGHUP و SIGKILL` (9)
 - **ملفات البداية (Startup Files)** مذكور من غير شرح: `login shell: ~/.bash_profile و ~/.profile` (6)
 - **الـ prompt** مذكور من غير شرح: `ألوان الـ prompt: \[ \] و \e[..m` (1)

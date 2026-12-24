@@ -2195,9 +2195,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|for": {
-  "hash": "b6f21f04687e",
+  "hash": "894bb3058f5d",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
  },
  "bash|free -h": {
   "hash": "67613fb3fdeb",
@@ -2555,9 +2555,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|shopt -s nullglob": {
-  "hash": "d50be3d36a47",
+  "hash": "72eb8273bc62",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
  },
  "bash|shutdown": {
   "hash": "800c07a4a07f",
