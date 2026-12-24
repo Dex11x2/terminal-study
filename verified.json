@@ -1840,9 +1840,9 @@
   "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
  },
  "bash|$$ في Makefile": {
-  "hash": "7a80d288d58f",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "f99ce0659871",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (GNU Make 4.3, inner Docker 29 + Compose 2.40, app on python:3-alpine, postgres 17 on alpine, Python 3.12 + pytest 7.4): every example run as written against the real stack (make logs stopped with timeout because -f follows), drills and projects each run once for the transcripts; the pytest line changed to python3 after python: command not found"
  },
  "bash|$( )": {
   "hash": "f4db12b5bfa4",
@@ -1900,9 +1900,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|--help لأداة مبتعرفهاش ممكن يشغّلها": {
-  "hash": "0fec333dc224",
-  "date": "2026-12-23",
-  "on": "Git Bash on Windows, Node 24 (util.parseArgs), bash 5; invented tools"
+  "hash": "413617410c22",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with node 18 and bash 5.2: example (the case line inside a small script), drills each run once; Git Bash + node 24 earlier"
  },
  "bash|/etc/hosts": {
   "hash": "485e9c81ead7",
@@ -1945,9 +1945,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash|SYNOPSIS: اقرا سطر الاستخدام": {
-  "hash": "d7d6eade50eb",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "f8dc87390f60",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 after unminimize + man-db (man 2.12, bash 5.2) as root, the find drill also as user ubuntu with openssl installed, manpages-dev installed at the end for the section 3 drill; Git Bash 5.3 on Windows 11 for man missing, help -d and ln -s; examples run as written (man pages read through head because the output goes to a pipe); the hash drill reworded after the run showed a PATH change clears the hash"
  },
  "bash|VAR=value": {
   "hash": "1d0101a81e7d",
@@ -2045,9 +2045,9 @@
   "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
  },
  "bash|compgen": {
-  "hash": "0e68f8061569",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "c59530e65f18",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 after unminimize + man-db (man 2.12, bash 5.2) as root, the find drill also as user ubuntu with openssl installed, manpages-dev installed at the end for the section 3 drill; Git Bash 5.3 on Windows 11 for man missing, help -d and ln -s; examples run as written (man pages read through head because the output goes to a pipe); the hash drill reworded after the run showed a PATH change clears the hash"
  },
  "bash|convert-all.sh": {
   "hash": "4d8d3951e7d0",
@@ -2240,9 +2240,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
  },
  "bash|help و type -a": {
-  "hash": "64245c513304",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "778778165fca",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 after unminimize + man-db (man 2.12, bash 5.2) as root, the find drill also as user ubuntu with openssl installed, manpages-dev installed at the end for the section 3 drill; Git Bash 5.3 on Windows 11 for man missing, help -d and ln -s; examples run as written (man pages read through head because the output goes to a pipe); the hash drill reworded after the run showed a PATH change clears the hash"
  },
  "bash|heredoc و tee": {
   "hash": "c76a1cf5ee0c",
@@ -2335,19 +2335,19 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|make": {
-  "hash": "6adb86518e93",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "b40b2a3ca2b2",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (GNU Make 4.3, inner Docker 29 + Compose 2.40, app on python:3-alpine, postgres 17 on alpine, Python 3.12 + pytest 7.4): every example run as written against the real stack (make logs stopped with timeout because -f follows), drills and projects each run once for the transcripts; the pytest line changed to python3 after python: command not found"
  },
  "bash|make VAR=value": {
-  "hash": "5a5e5424c3c5",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "5cc13fefdaf4",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (GNU Make 4.3, inner Docker 29 + Compose 2.40, app on python:3-alpine, postgres 17 on alpine, Python 3.12 + pytest 7.4): every example run as written against the real stack (make logs stopped with timeout because -f follows), drills and projects each run once for the transcripts; the pytest line changed to python3 after python: command not found"
  },
  "bash|make help": {
-  "hash": "2ee22f92fbb2",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "430697a0aa29",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (GNU Make 4.3, inner Docker 29 + Compose 2.40, app on python:3-alpine, postgres 17 on alpine, Python 3.12 + pytest 7.4): every example run as written against the real stack (make logs stopped with timeout because -f follows), drills and projects each run once for the transcripts; the pytest line changed to python3 after python: command not found"
  },
  "bash|man / --help": {
   "hash": "d851a2337452",
@@ -2760,9 +2760,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|أقسام man": {
-  "hash": "d25815ce481e",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "3a26b674a631",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 after unminimize + man-db (man 2.12, bash 5.2) as root, the find drill also as user ubuntu with openssl installed, manpages-dev installed at the end for the section 3 drill; Git Bash 5.3 on Windows 11 for man missing, help -d and ln -s; examples run as written (man pages read through head because the output goes to a pipe); the hash drill reworded after the run showed a PATH change clears the hash"
  },
  "bash|أمر طويل جدًا: Argument list too long": {
   "hash": "7f9026feb1b5",
@@ -2780,9 +2780,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|الطريقة: من مهمة لأمر": {
-  "hash": "2b1c78800453",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "11625d30241f",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 after unminimize + man-db (man 2.12, bash 5.2) as root, the find drill also as user ubuntu with openssl installed, manpages-dev installed at the end for the section 3 drill; Git Bash 5.3 on Windows 11 for man missing, help -d and ln -s; examples run as written (man pages read through head because the output goes to a pipe); the hash drill reworded after the run showed a PATH change clears the hash"
  },
  "bash|تحديث ملف بيانات: نزّل وتحقق وبدّل": {
   "hash": "81cd0164a4bf",
@@ -2825,29 +2825,29 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|مشروع — find بشروط الصلاحيات": {
-  "hash": "df26c6d3ab0e",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "9faccf618806",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
  },
  "bash|مشروع — set -euo pipefail": {
-  "hash": "e07d5b55ea36",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "56746057237d",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
  },
  "bash|مشروع — التقرير والإصلاح": {
-  "hash": "bfb8b3a22268",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "5ec6d019f75a",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
  },
  "bash|مشروع — الواجهة و --help": {
-  "hash": "12bbe10a72bc",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "7caf1c270e92",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
  },
  "bash|مشروع — حلّل الـ arguments بإيدك": {
-  "hash": "3cc87f8c7793",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "faa3e3663375",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
  },
  "bash|نزّل مقطع وحلّله من الترمنال: yt-dlp في فولدر لوحده و ffprobe و tile": {
   "hash": "7ae768220169",
