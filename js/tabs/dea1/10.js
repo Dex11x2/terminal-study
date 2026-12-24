@@ -798,7 +798,7 @@ Die Blumen sind trocken. Gieß sie bitte! || (٥) الأزهار جافة. اس�
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: wissen oder kennen.** (أكمل) (١) ___ du Frau Berger? (٢) Ich ___ nicht, wo der Park ist. (٣) ___ du noch? Wir waren zusammen im Zoo. (٤) Wir ___ einen guten Tierarzt. (٥) Er ___ die Telefonnummer nicht.`,
               done: R`الخمس صحيحة، والتصريف صحيح`,
               sol: R`~~~de
-Kennst du Frau Berger? || (١) هل تعرف السيدة برغر؟
+Kennst du Frau Berger? || (١) هل تعرف السيدة بيرغر؟
 Ich weiß nicht, wo der Park ist. || (٢) لا أعرف أين الحديقة.
 Weißt du noch? Wir waren zusammen im Zoo. || (٣) هل تتذكّر؟ كنّا معًا في حديقة الحيوانات.
 Wir kennen einen guten Tierarzt. || (٤) نعرف طبيبًا بيطريًا جيدًا.

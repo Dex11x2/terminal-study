@@ -2090,7 +2090,7 @@ Frau_Berger: Danke, gleichfalls! || شكرًا، ولك أيضًا!
 **النموذج:**
 
 ~~~de
-Liebe Frau Berger, || عزيزتي السيدة برغر،
+Liebe Frau Berger, || عزيزتي السيدة بيرغر،
 leider bin ich krank und kann morgen nicht zur Arbeit kommen. || للأسف أنا مريض ولا أستطيع أن آتي إلى العمل غدًا.
 Der Arzt sagt, ich muss bis Freitag zu Hause bleiben. || يقول الطبيب إن عليّ أن أبقى في البيت حتى الجمعة.
 Mein Kollege Herr Klein kann meine Termine machen. || يستطيع زميلي السيد كلاين أن يتولّى مواعيدي.
@@ -2140,7 +2140,7 @@ Leider / bin / ich / heute / krank. || للأسف أنا مريض اليوم. (�
 تُسمع **مرتين**، وعلى كل رسالة سؤال و ٣ اختيارات. اقرأ السؤال قبل الصوت، واجعل السماع الأول للموقف، والثاني للتفاصيل (الساعة، اليوم، الرقم).
 
 ~~~hear Hören Teil 3
-f: Hallo Karim, hier ist Frau Berger. Morgen müssen Sie nicht um acht kommen, sondern erst um zehn. Wir haben am Morgen ein Meeting. Bis morgen! || مرحبًا كريم، معك السيدة برغر. غدًا لا يلزمك أن تأتي في الثامنة، بل في العاشرة. لدينا اجتماع في الصباح. إلى اللقاء غدًا!
+f: Hallo Karim, hier ist Frau Berger. Morgen müssen Sie nicht um acht kommen, sondern erst um zehn. Wir haben am Morgen ein Meeting. Bis morgen! || مرحبًا كريم، معك السيدة بيرغر. غدًا لا يلزمك أن تأتي في الثامنة، بل في العاشرة. لدينا اجتماع في الصباح. إلى اللقاء غدًا!
 ? Wann soll Karim morgen kommen? || متى يجب أن يأتي كريم غدًا؟
 - um acht Uhr || في الثامنة
 - um zehn Uhr * || في العاشرة
@@ -2215,7 +2215,7 @@ die Schicht | المناوبة | m: Meine Schicht beginnt um sechs. | مناوب
             { lvl: 'سريع', t: R`**Schreiben Sie Anrede und Gruß.** (اكتب التحية والختام) اكتب البداية والختام لكل حالة: (١) لمديرتك Frau Berger التي تراها كل يوم. (٢) لشركة تتقدّم إليها لوظيفة، والمسؤول Herr Busch. (٣) لزميلك Jonas.`,
               done: R`الثلاث صحيحة، و [[Liebe]]/[[Lieber]]/[[Sehr geehrter]] مضبوطة على الرجل والمرأة`,
               sol: R`~~~de
-Liebe Frau Berger, … Viele Grüße || (١) عزيزتي السيدة برغر، … مع أطيب التحيات
+Liebe Frau Berger, … Viele Grüße || (١) عزيزتي السيدة بيرغر، … مع أطيب التحيات
 Sehr geehrter Herr Busch, … Mit freundlichen Grüßen || (٢) السيد بوش المحترم، … مع خالص التحية (رسمي)
 Lieber Jonas, … Viele Grüße || (٣) عزيزي يوناس، … مع أطيب التحيات
 ~~~
@@ -2253,7 +2253,7 @@ m: Hallo, hier ist Jonas aus dem Büro. Das Meeting ist nicht am Dienstag, sonde
             { lvl: 'تحدي', t: R`**Sprechen Sie auf den Anrufbeantworter.** (بلّغ بالهاتف) اكتب ما ستقوله على المجيب الآلي لمديرتك (من ٦ إلى ٨ جمل) حين تكون مريضًا: من أنت، والمشكلة، وكم المدة، والعمل المهم اليوم، ورقمك.`,
               done: R`من ٦ إلى ٨ جمل، فيها [[hier ist …]]، و [[leider]]، ومدة، وشيء واحد على الأقل بالـ Perfekt أو [[war]]، وطلب، والرقم مقسّم أرقامًا`,
               sol: R`~~~de Karim=m
-Karim: Guten Morgen, Frau Berger, hier ist Karim Hassan. || صباح الخير يا سيدة برغر، معك كريم حسن.
+Karim: Guten Morgen, Frau Berger, hier ist Karim Hassan. || صباح الخير يا سيدة بيرغر، معك كريم حسن.
 Karim: Leider bin ich krank. Ich war heute Morgen beim Arzt. || للأسف أنا مريض. كنت عند الطبيب هذا الصباح.
 Karim: Ich muss bis Mittwoch zu Hause bleiben. || يجب أن أبقى في البيت حتى الأربعاء.
 Karim: Heute um elf habe ich einen Termin mit Herrn Busch. Können Sie ihn bitte anrufen? || اليوم في الحادية عشرة لدي موعد مع السيد بوش. هل يمكنك أن تتصلي به من فضلك؟

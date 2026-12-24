@@ -2001,7 +2001,7 @@ Beamtin: Welches Wort? || أيّ كلمة؟
 Karim: „Einzugsdatum“. Was bedeutet das? || «Einzugsdatum». ماذا تعني؟
 Beamtin: Das ist der erste Tag in der neuen Wohnung. || هذا أول يوم في الشقة الجديدة.
 Karim: Ah, der dritte Mai! Und was muss ich hier schreiben? || آه، الثالث من مايو! وماذا يجب أن أكتب هنا؟
-Beamtin: Da schreiben Sie Ihre alte Adresse. Und unten rechts bitte unterschreiben. || هنا تكتب عنوانك القديم. والتوقيع في الأسفل على اليمين من فضلك.
+Beamtin: Hier schreiben Sie Ihre alte Adresse. Und unten rechts bitte unterschreiben. || هنا تكتب عنوانك القديم. والتوقيع في الأسفل على اليمين من فضلك.
 Karim: Gut, fertig! || حسنًا، انتهيت!
 Beamtin: Danke. Und hier ist Ihre Meldebescheinigung. || شكرًا. وهذه هي شهادة التسجيل.
 Karim: Einen Moment, ich lese sie schnell. … Entschuldigung, hier ist ein Fehler. Da steht „Karin“! || لحظة، سأقرؤها بسرعة. … عفوًا، هنا خطأ. مكتوب «Karin»!
@@ -2029,7 +2029,7 @@ Karim: Ah, der dritte Mai! Und was muss ich hier schreiben? || آه، الثال
 - 3. März || 3 مارس
 - 3. Mai * || 3 مايو
 - 13. Mai || 13 مايو
-Beamtin: Da schreiben Sie Ihre alte Adresse. Und unten rechts bitte unterschreiben. || هنا تكتب عنوانك القديم. والتوقيع في الأسفل على اليمين من فضلك.
+Beamtin: Hier schreiben Sie Ihre alte Adresse. Und unten rechts bitte unterschreiben. || هنا تكتب عنوانك القديم. والتوقيع في الأسفل على اليمين من فضلك.
 ? Wo unterschreibt Karim? || أين يوقّع كريم؟
 - oben links || في الأعلى على اليسار
 - oben rechts || في الأعلى على اليمين
