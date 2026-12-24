@@ -597,7 +597,7 @@ Gibt es hier ein [Sprachcafé]? Ich möchte mit Leuten sprechen. || هل يوج�
 والرد: [[Ja, das ist klar.]] أو [[Nein, das verstehe ich nicht. Können Sie noch ein Beispiel geben?]]
 
 ~~~hear
-f: Passen Sie auf: Im Deutschen steht das Verb immer auf Position zwei. Zum Beispiel: Am Montag gehe ich ins Kino. „Gehe“ ist auf Position zwei. || انتبهوا: في الألمانية يكون الفعل دائمًا في الموضع الثاني. مثلًا: Am Montag gehe ich ins Kino (يوم الاثنين أذهب إلى السينما). «gehe» في الموضع الثاني.
+f: Passen Sie auf: Im Aussagesatz steht das Verb immer auf Position zwei. Zum Beispiel: Am Montag gehe ich ins Kino. „Gehe“ ist auf Position zwei. || انتبهوا: في الجملة الخبرية يكون الفعل دائمًا في الموضع الثاني. مثلًا: Am Montag gehe ich ins Kino (يوم الاثنين أذهب إلى السينما). «gehe» في الموضع الثاني.
 ? Wo steht das Verb? || أين يكون الفعل؟
 - auf Position eins || في الموضع الأول
 - auf Position zwei * || في الموضع الثاني
@@ -1465,7 +1465,7 @@ f: Dort arbeitet sie in einem Krankenhaus.
 ~~~de Sara=f Karim=m Mitarbeiter=m
 Sara: Karim, was steht da auf dem Schild? || يا كريم، ماذا كُتب على هذه اللافتة؟
 Karim: Moment: Der Zug nach Köln fährt heute nicht von Gleis drei, sondern von Gleis sieben! || لحظة: قطار كولونيا لا يغادر اليوم من الرصيف ٣، بل من الرصيف ٧!
-Sara: Gut, dass du gefragt hast! Kannst du mir das aufschreiben? || جيد أنك سألت! هل يمكنك أن تكتبه لي؟
+Sara: Gut, dass du das lesen kannst! Kannst du mir das aufschreiben? || جيد أنك تستطيع قراءة هذا! هل يمكنك أن تكتبه لي؟
 Karim: Klar. Und ich frage noch den Mitarbeiter nach dem Ticket. || طبعًا. وسأسأل الموظف أيضًا عن التذكرة.
 Karim: Entschuldigung! Meine Freundin versteht noch kein Deutsch. Kann sie dieses Ticket nehmen? || عفوًا! صديقتي لا تفهم الألمانية بعد. هل يمكنها أن تستخدم هذه التذكرة؟
 Mitarbeiter: Ja, das Ticket ist heute gültig. Herzlich willkommen in Deutschland! || نعم، التذكرة صالحة اليوم. أهلًا وسهلًا بكم في ألمانيا!
@@ -1634,7 +1634,7 @@ spannend | مشوّق | Der Film ist sehr spannend. | الفيلم مشوّق ج
 
 ~~~words من جمل الدرس
 das Zentrum | وسط المدينة (المركز) | m: Mein Hotel ist im Zentrum, direkt am Hafen. | فندقي في وسط المدينة، على الميناء مباشرةً.
-aufschreiben | يكتب (حتى لا يُنسى) | Gut, dass du gefragt hast! Kannst du mir das aufschreiben? | جيد أنك سألت! هل يمكنك أن تكتبه لي؟
+aufschreiben | يكتب (حتى لا يُنسى) | Gut, dass du das lesen kannst! Kannst du mir das aufschreiben? | جيد أنك تستطيع قراءة هذا! هل يمكنك أن تكتبه لي؟
 ~~~
 
 ## تكلّم بصوتك

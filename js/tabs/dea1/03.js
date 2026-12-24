@@ -1325,7 +1325,7 @@ Verkäufer: Das macht fünf Euro zwanzig. || المجموع ٥٫٢٠ يورو.
 - في جملة كاملة بعد [[kosten]] اكتب [[einen Euro]] (كلمة [[der Euro]] مذكر، والسعر في Akkusativ): [[Das kostet einen Euro]]. وقد تسمع في الكلام [[ein Euro]] كما يُقرأ السعر وحده.
 
 ~~~de
-Das kostet ein Euro. || سعره يورو واحد.
+Das kostet einen Euro. || سعره يورو واحد.
 Das kostet zwei Euro fünfzig. || سعره يوروان ونصف.
 Das kostet neunundneunzig Cent. || سعره ٩٩ سنتًا.
 Das kostet neunzehn Euro neunzig. || سعره ١٩٫٩٠.

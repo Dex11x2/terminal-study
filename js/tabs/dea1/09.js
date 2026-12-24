@@ -123,7 +123,7 @@ Drei Briefmarken, bitte! Das macht zweieinhalb Euro. || ثلاثة طوابع م
 | الرسوم | التسجيل مجاني غالبًا ([[gebührenfrei]]) |
 
 ~~~de
-Man muss sich in zwei Wochen anmelden. || يجب على المرء أن يسجّل عنوانه خلال أسبوعين. (الأوضح في الكتابة innerhalb von zwei Wochen، لأن in zwei Wochen تعني غالبًا «بعد أسبوعين»)
+Man muss sich innerhalb von zwei Wochen anmelden. || يجب على المرء أن يسجّل عنوانه خلال أسبوعين.
 Man braucht den Pass und die Wohnungsgeberbestätigung. || يحتاج المرء إلى جواز السفر وورقة إقرار المؤجّر.
 Die Anmeldung kostet nichts. || التسجيل مجاني.
 ~~~

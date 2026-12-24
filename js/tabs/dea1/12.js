@@ -1423,7 +1423,7 @@ Meister: Hier in der Werkstatt tragen Sie immer Sicherheitsschuhe. || هنا ف�
 Omar: Okay. Und was bedeutet das blaue Schild? || حسنًا. وما معنى هذه اللافتة الزرقاء؟
 Meister: An der Säge brauchen Sie eine Schutzbrille und einen Gehörschutz. || عند المنشار تحتاج إلى نظارة حماية وواقٍ للأذنين.
 Omar: Muss ich auch Handschuhe tragen? || هل يجب أن أرتدي قفّازات أيضًا؟
-Meister: Ja, bei der Arbeit mit Holz immer. || نعم، في العمل بالخشب دائمًا.
+Meister: Beim Tragen von Holz ja, aber an der Säge nie! || عند حمل الخشب نعم، لكن عند المنشار أبدًا!
 Meister: Hier ist der Notausgang, und dort hängt der Feuerlöscher. || هنا مخرج الطوارئ، وهناك طفّاية الحريق معلّقة.
 Meister: Der Erste-Hilfe-Kasten ist neben der Tür. || صندوق الإسعافات الأولية بجانب الباب.
 Omar: Alles klar. Und wo ist die Sammelstelle? || واضح. وأين نقطة التجمّع؟

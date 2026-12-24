@@ -966,7 +966,7 @@ Apotheker: Danke. Hier sind Ihre Tabletten. Nehmen Sie dreimal am Tag eine Table
 Mona: Vor oder nach dem Essen? || قبل الأكل أم بعده؟
 Apotheker: Nach dem Essen, mit einem Glas Wasser. Und nehmen Sie sie bitte für sieben Tage. || بعد الأكل، مع كوب ماء. وتناوليها لمدة ٧ أيام من فضلك.
 Mona: Und haben Sie auch etwas gegen Husten? || وهل لديك شيء للسعال أيضًا؟
-Apotheker: Ja, diesen Saft. Zweimal täglich einen Löffel, vor dem Schlafen. || نعم، هذا الشراب. ملعقة مرتين يوميًا، قبل النوم.
+Apotheker: Ja, diesen Saft. Zweimal täglich einen Löffel, morgens und abends. || نعم، هذا الشراب. ملعقة مرتين يوميًا، صباحًا ومساءً.
 Mona: Was kostet das? || كم ثمنه؟
 Apotheker: Mit Rezept zahlen Sie fünf Euro. Gute Besserung! || مع الوصفة تدفعين ٥ يورو. أتمنى لك الشفاء!
 ~~~

@@ -307,6 +307,7 @@ Bürgeramt Bürgeramts | das Bürgeramt | مكتب خدمة المواطنين (
 Gitarre Gitarren | die Gitarre | الجيتار
 Krimi Krimis | der Krimi | فيلم أو رواية بوليسية
 Position Positionen | die Position | المكان / الترتيب: Position zwei = المكان الثاني
+Aussagesatz Aussagesätze | der Aussagesatz | الجملة الخبرية (ليست سؤالًا ولا أمرًا)
 Verb Verben | das Verb | الفعل (في القواعد)
 Schraube Schrauben | die Schraube | المسمار الملولب
 spazieren | - | يتمشّى: spazieren gehen = يذهب للتمشية

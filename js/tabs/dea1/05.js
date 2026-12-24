@@ -332,7 +332,7 @@ der Zentimeter, die Zentimeter | السنتيمتر | Das Bett ist neunzig Zenti
 der Kilometer, die Kilometer | الكيلومتر | m: Der Bahnhof ist zwei Kilometer weit. | المحطة على بُعد كيلومترين.
 der Quadratmeter, die Quadratmeter | المتر المربع | Die Wohnung hat siebzig Quadratmeter. | مساحة الشقة ٧٠ مترًا مربعًا. (حرفيًا: الشقة لديها ٧٠ مترًا مربعًا)
 lang | طويل، بطول | m: Der Tisch ist zwei Meter lang. | طول الطاولة متران.
-breit | عريض، بعرض | Das Fenster ist ein Meter breit. | عرض النافذة متر واحد. (والأصح: einen Meter breit، لأن المقاس قبل الصفة في حالة Akkusativ)
+breit | عريض، بعرض | Das Fenster ist einen Meter breit. | عرض النافذة متر واحد.
 ~~~
 
 ## الكلمات: البيت والغرف
