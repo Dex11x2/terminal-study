@@ -1826,7 +1826,371 @@ services:
 docker run --rm --entrypoint sh postgres:16-alpine -c "grep -n listen_addresses /usr/local/bin/docker-entrypoint.sh"
 #   292:	set -- "$@" -c listen_addresses='' -p "$__{PGPORT:-5432}"
 # (ومن غير -h: 3 تجارب، والـ API اتصل في التلاتة — احتياط مش باج اتشاف)`
-        }
+        },
+        {
+          cmd: "الكونتينر مش واصل لبره",
+          title: "الربط مع شركة الشحن شغال على جهازك وبيقع في الكونتينر بـ EAI_AGAIN: مش DNS، ده internal: true. افتح باب خروج لخدمة واحدة، والقاعدة تفضل مقفولة",
+          learn: R`تفرّق من جوه الكونتينر بين «مفيش طريق لبره» و «الـ DNS بطيء» و «السيرفر رافض». وتدّي خدمة واحدة طريق للإنترنت من غير ما تفتح القاعدة ولا بورت. وتعرف ليه [[docker compose restart]] مبيطبّقش التعديل، وليه [[internal]] ممكن يقفل بورت الموقع من غير ولا كلمة.`,
+          out: R`[[ip route]] من غير سطر [[default]] = مفيش باب أصلًا. بعد شبكة [[egress]]: [[outside: 200]]، والقاعدة لسه [[Network is unreachable]].`,
+          desc: R`زوّدت في الـ API طلب لشركة شحن. على جهازك بـ [[node]] تمام. في الـ compose:
+
+~~~text
+outside:  EAI_AGAIN - getaddrinfo EAI_AGAIN example.com
+~~~
+
+[[getaddrinfo]] هي الدالة اللي بتحوّل الاسم لـ IP، فأي بحث هيقولك «مشكلة DNS، حط [[8.8.8.8]]». هتجرّبها ومش هتنفع. الاسم متعرفش لأن **مفيش طريق للخروج أصلًا**، والاسم أول حاجة بتخبط في الحيطة.`,
+          example: R`docker compose exec -T api node /app/ship.mjs
+docker compose exec -T api wget -T 5 -qO- http://1.1.1.1/
+docker compose exec -T api ip route
+docker network inspect ship-lab_inside -f 'internal={{.Internal}}'
+docker compose up -d
+bash nets.sh ship-lab`,
+          lines: [
+            R`السكربت بيجرّب حاجتين: القاعدة جوه، وموقع بره. الفرق بينهم هو المعلومة.`,
+            R`نفس السؤال **من غير اسم**: عنوان IP على طول. لو ده كمان وقع، الـ DNS بريء. ([[-T 5]] = ٥ ثواني مهلة.)`,
+            R`خريطة الطرق جوه الكونتينر. السطر اللي أوله [[default]] هو باب الخروج.`,
+            R`الشبكة دي متعلّم عليها [[internal]]؟`,
+            R`بيطبّق ملف الـ compose الجديد. [[restart]] لأ.`,
+            R`جدول: كل خدمة على أنهي شبكات، ومين ليه طريق لبره.`,
+          ],
+          try: R`شغّل [[docker compose exec -T <خدمة> ip route]] على القاعدة في أي مشروع عندك. فيه [[default]]؟ يبقى القاعدة تقدر تكلّم الإنترنت كله. محتاجة ده؟`,
+          pre: ["docker/مشروعين على شبكة واحدة", "docker/البورت المفتوح للدنيا"],
+          teach: R`## ١. المعمل
+
+~~~js ship.mjs
+// ship.mjs : بيقول الكونتينر ده واصل لمين. example.com هنا مكان شركة الشحن
+import net from "node:net";
+
+const db = await new Promise((done) => {
+  const s = net.connect({ host: "db", port: 5432, timeout: 3000 });
+  s.on("connect", () => done("connected")).on("error", (e) => done(e.code)).on("timeout", () => done("timeout"));
+});
+console.log("db:      ", db);
+
+try {
+  const res = await fetch("https://example.com/", { signal: AbortSignal.timeout(15000) });
+  console.log("outside: ", res.status);
+} catch (e) {
+  console.log("outside: ", e.cause?.code ?? e.name, "-", e.cause?.message ?? e.message);
+}
+process.exit(0);
+~~~
+
+~~~yaml compose.yaml
+name: ship-lab
+services:
+  db:
+    image: postgres:18
+    environment: { POSTGRES_PASSWORD: lab-only }
+    networks: [inside]
+    mem_limit: 300m
+  api:
+    image: node:24-alpine
+    volumes: ["./ship.mjs:/app/ship.mjs:ro"]
+    command: sleep infinity
+    init: true
+    networks: [inside]
+    mem_limit: 300m
+networks:
+  inside: { internal: true }
+~~~
+
+- شبكة واحدة اسمها [[inside]]، وعليها [[internal: true]]. حد حطها زمان عشان القاعدة متبقاش مكشوفة، وده قرار سليم.
+- [[command: sleep infinity]]: الكونتينر فاضل صاحي واحنا بنجرّب جواه. في مشروعك هيبقى السيرفر.
+- [[example.com]] مكان شركة الشحن: موقع معمول للأمثلة.
+
+~~~bash
+docker compose up -d
+docker compose exec -T api node /app/ship.mjs
+~~~
+
+~~~text
+db:       connected
+outside:  EAI_AGAIN - getaddrinfo EAI_AGAIN example.com
+~~~
+
+(من Git Bash على ويندوز شغّل [[export MSYS_NO_PATHCONV=1]] الأول، عشان [[/app/ship.mjs]] ميتحوّلش لمسار ويندوز.)
+
+---
+
+## ٢. التضييق: سؤالين وتعرف
+
+**شيل الاسم من المعادلة:**
+
+~~~text docker compose exec -T api wget -T 5 -qO- http://1.1.1.1/
+wget: can't connect to remote host (1.1.1.1): Network unreachable
+~~~
+
+رجع **في ساعتها**، ومن غير DNS خالص. [[Network unreachable]] مش «السيرفر مردش»، دي «معنديش طريق أبعت منه».
+
+**بص على الطريق:**
+
+~~~text docker compose exec -T api ip route
+172.23.0.0/16 dev eth0 scope link  src 172.23.0.3
+~~~
+
+سطر واحد: «اللي عنوانه [[172.23]] هتلاقيه على الشبكة دي». مفيش سطر [[default]]، يعني أي عنوان تاني في الدنيا ملوش طريق.
+
+| اللي بتشوفه | معناه | تبص فين |
+|---|---|---|
+| مفيش [[default]] في [[ip route]] | الشبكة مقفولة ([[internal]]) | [[networks:]] في الـ compose |
+| فيه [[default]]، والـ IP شغال، والاسم [[EAI_AGAIN]] | الـ DNS بجد | [[/etc/resolv.conf]]، والنت |
+| فيه [[default]]، و [[ETIMEDOUT]] | طلب خرج ومحدش رد: firewall | السيرفر أو الشركة |
+| [[ECONNREFUSED]] | وصلت، والبورت مقفول | العنوان والبورت |
+
+---
+
+## ٣. التصليح: شبكة تانية، للخدمة دي بس
+
+~~~yaml compose.yaml
+name: ship-lab
+services:
+  db:
+    image: postgres:18
+    environment: { POSTGRES_PASSWORD: lab-only }
+    networks: [inside]
+    mem_limit: 300m
+  api:
+    image: node:24-alpine
+    volumes: ["./ship.mjs:/app/ship.mjs:ro"]
+    command: sleep infinity
+    init: true
+    networks: [inside, egress]
+    mem_limit: 300m
+networks:
+  inside: { internal: true }
+  egress: {}
+~~~
+
+سطرين اتغيّروا: [[egress]] (خروج) شبكة عادية، والـ [[api]] عليها هي و [[inside]]. **من غير [[ports:]]**: البورتات للي **داخل**، واحنا خارجين.
+
+### [[restart]] مبيعملش حاجة
+
+~~~text docker compose restart api
+db:       connected
+outside:  EAI_AGAIN - getaddrinfo EAI_AGAIN example.com
+~~~
+
+[[restart]] بيقفل ويفتح **نفس** الكونتينر بنفس شبكاته. الملف الجديد محدش قراه. [[up -d]] بيقارن، ويلاقي فرق، ويعمل كونتينر جديد:
+
+~~~text docker compose up -d
+ Container ship-lab-api-1 Recreate
+ Container ship-lab-api-1 Started
+~~~
+
+~~~text وبعدها
+db:       connected
+outside:  200
+
+default via 172.24.0.1 dev eth0
+172.23.0.0/16 dev eth1 scope link  src 172.23.0.3
+172.24.0.0/16 dev eth0 scope link  src 172.24.0.2
+~~~
+
+> أول محاولة عندي بعد التصليح طلعت [[EAI_AGAIN]] **برضه**، والتانية والتالتة ٢٠٠. النت كان بطيء ساعتها والـ DNS اتأخر بجد. نفس الرسالة، وسببين. لو كنت حكمت بمحاولة واحدة كنت هقول «التصليح منفعش». [[ip route]] مبيتأثرش بسرعة النت، فهو الحكم.
+
+### القاعدة لسه مقفولة؟
+
+~~~text من جوه db
+bash: line 1: /dev/tcp/1.1.1.1/443: Network is unreachable
+~~~
+
+ده المهم في الموضوع كله. لو حد سرق باسورد القاعدة أو لقى ثغرة فيها، مش هيعرف يبعت البيانات لبره منها.
+
+| البديل | رأيي |
+|---|---|
+| تشيل [[internal: true]] | بيشتغل في ثانية، وبيفتح القاعدة كمان |
+| [[dns: [1.1.1.1]]] على الخدمة | جرّبته: نفس [[EAI_AGAIN]]. عنوان الـ DNS نفسه ملوش طريق |
+| [[network_mode: host]] | الكونتينر يبقى على شبكة الجهاز كلها، ويخسر اسم [[db]] |
+
+---
+
+## ٤. الفخ التاني: [[internal]] بيقفل بورتات الداخل كمان
+
+في مشروع بأربع خدمات، قلت أقفل كل حاجة مش محتاجة تخرج. خلّيت شبكة الموقع [[internal]]، والموقع ليه [[ports: ["127.0.0.1:8088:80"]]]:
+
+~~~text docker compose ps بعد ما front بقت internal
+SERVICE   PORTS
+api
+courier
+db
+web       80/tcp
+~~~
+
+[[docker compose up]] عدّى من غير تحذير. بس [[127.0.0.1:8088->80/tcp]] اختفت، والموقع مش بيفتح. البورت المنشور محتاج شبكة عادية. فاللي بيستقبل زوار لازم يبقى على واحدة، واللي وراه يتقفل بشبكة في النص:
+
+~~~yaml compose.yaml
+name: ship-four
+x-node: &node
+  image: node:24-alpine
+  command: sleep infinity
+  init: true
+  mem_limit: 128m
+services:
+  web:                                  # nginx في الحقيقة: بيستقبل الزوار، ومبيكلّمش حد بره
+    <<: *node
+    ports: ["127.0.0.1:8088:80"]
+    networks: [front, middle]
+  api:                                  # بيسأل القاعدة، ومبيكلّمش حد بره
+    <<: *node
+    networks: [middle, inside]
+  courier:                              # الوحيد اللي بيكلّم شركة الشحن
+    <<: *node
+    networks: [inside, egress]
+  db:
+    <<: *node
+    networks: [inside]
+networks:
+  front: {}
+  middle: { internal: true }
+  inside: { internal: true }
+  egress: {}
+~~~
+
+[[x-node: &node]] كلام مشترك متكتب مرة، و [[<<: *node]] بيحطه في كل خدمة. ودي أداة بتوري النتيجة:
+
+~~~bash nets.sh
+#!/usr/bin/env bash
+# nets.sh <مشروع compose> : كل خدمة على أنهي شبكات، ومين فيهم ليه طريق لبره
+for c in $(docker ps -q --filter "label=com.docker.compose.project=$1"); do
+  out=closed; list=""
+  for net in $(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}} {{end}}' "$c"); do
+    if [ "$(docker network inspect -f '{{.Internal}}' "$net")" = true ]; then list="$list $net(internal)"; else list="$list $net"; out=open; fi
+  done
+  printf '%-8s %-7s%s\n' "$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}' "$c")" "$out" "$list"
+done | sort
+~~~
+
+~~~text bash nets.sh ship-four
+api      closed  ship-four_inside(internal) ship-four_middle(internal)
+courier  open    ship-four_egress ship-four_inside(internal)
+db       closed  ship-four_inside(internal)
+web      open    ship-four_front ship-four_middle(internal)
+~~~
+
+- [[--filter "label=com.docker.compose.project=$1"]]: كونتينرات المشروع ده بس. الـ compose بيحط العلامة دي لوحده.
+- لكل كونتينر بنجيب شبكاته، ولكل شبكة [[.Internal]]. شبكة عادية واحدة كفاية عشان يبقى [[open]].
+- [[web]] بيوصل لـ [[api]] ومبيشوفش [[db]] أصلًا (اتجرّبت بـ [[getent hosts]]).
+
+---
+
+## ٥. حدود الحل
+
+- **[[egress]] بتفتح على كل الإنترنت،** مش شركة الشحن بس. عشان كده [[courier]] خدمة صغيرة لوحدها: لو حصل فيها حاجة، اللي يخرج منها هو اللي في إيدها بس. عايز عنوان واحد بالظبط؟ محتاج proxy أو firewall، وده بره الدرس.
+- [[courier]] لسه على [[inside]] مع القاعدة. لو مش محتاجها، حط بينهم شبكة تانية.
+- **المفتاح:** شركة الشحن هتدّيك مفتاح. مكانه [[.env]] مش الـ compose، بـ [[$__{CARRIER_KEY:?}]] عشان الـ compose يقف لو ناقص. الشرح في درس «متغيرات في compose.yml».`,
+          deep: {
+            why: R`الناس بتحط [[internal: true]] مرة وبتنساه، وبعد شهور حد يزوّد إيميل أو دفع أو شحن. الرسالة بتقول DNS، فالحل اللي بيتطبّق غالبًا إن حد يشيل [[internal]] كله، والحماية بتروح من غير ما حد ياخد باله.`,
+            how: R`الشبكة العادية في Docker ليها بوابة (gateway)، والكونتينر بيتحط فيه [[default via …]] عليها، والجهاز بيمرّر الطلب لبره. في [[internal]] مفيش [[default]]. والأسماء بيرد عليها DNS جوه Docker نفسه ([[127.0.0.11]]): [[db]] بيعرفها لوحده، و [[example.com]] لازم يسأل بره.`,
+            when: R`أي خدمة بتكلّم API خارجي: دفع، شحن، إيميل، ذكاء اصطناعي. واسأل السؤال بالعكس كمان: مين عنده طريق لبره ومش محتاجه؟`,
+            mistakes: R`- تغيّر الـ DNS قبل ما تجرّب بـ IP.
+- [[docker compose restart]] بعد تعديل الملف.
+- تنشر بورت عشان الخدمة «تخرج».
+- تحكم من محاولة واحدة على نت بطيء.
+- تقفل شبكة الموقع نفسه وتستغرب ليه البورت مش بيرد.`,
+          },
+          sol: R`اتجرّب على Docker 29.6.1 و Compose 5.3.0 (Docker Desktop على ويندوز 11)، بـ [[postgres:18]] و [[node:24-alpine]]. عناوين [[172.x]] هتختلف عندك. لما تخلّص: [[docker compose down -v]] في الفولدرين. من غير [[-v]] بيفضل volume من غير اسم وراه بتاع postgres.`,
+          ref: [
+            { t: "Docker Compose: networks (internal)", url: "https://docs.docker.com/reference/compose-file/networks/" },
+            { t: "Docker Compose: Networking", url: "https://docs.docker.com/compose/how-tos/networking/" },
+            { t: "Docker Compose: variable interpolation", url: "https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**شخّص من الناتج:** تلات خدمات مش واصلة لـ [[api.pay.test]]. (أ) [[ip route]] فيه [[default]]، و [[wget http://1.1.1.1]] شغال، والاسم [[EAI_AGAIN]]. (ب) مفيش [[default]]. (ج) فيه [[default]]، والاسم اتعرف، و [[ECONNREFUSED]]. أنهي واحدة تصليحها في الـ compose؟`, done: R`سبب وخطوة لكل واحدة.`, sol: R`**(ب) بس.** ضيف للخدمة شبكة عادية و [[up -d]].
+
+- **(أ) DNS فعلًا.** الطريق موجود والاسم لأ. غالبًا الاسم نفسه مكتوب غلط أو لسه متنشرش: اسأل عنه من بره الكونتينر بـ [[nslookup]]. اسم مش موجود خالص بيطلع [[ENOTFOUND]]، و [[EAI_AGAIN]] معناها «معرفتش أسأل دلوقتي».
+- **(ج) وصلت.** جهاز على العنوان ده رد وقال البورت مقفول. راجع الرقم، أو إنك مش بتكلّم [[localhost]]: جوه الكونتينر دي الكونتينر نفسه.
+
+الغلطة الشائعة: نفس العلاج للتلاتة، لأن الشكوى واحدة: «الـ API مش واصل».` },
+            { lvl: 'تطبيق', t: R`**اثبت قبل ما تعدّل:** على سيرفر شغال، عايز تتأكد إن الشبكة هي السبب **من غير** ما تلمس ملف الـ compose ولا تعيد تشغيل حاجة. وصّل الكونتينر بشبكة [[bridge]] الجاهزة، وجرّب. وبعدين شوف التوصيلة بتعيش بعد [[restart]]؟ وبعد كونتينر جديد؟`, done: R`٤ أرقام: قبل، وبعد التوصيل، وبعد [[restart]]، وبعد [[--force-recreate]].`, sol: R`~~~bash
+door() { docker compose exec -T api ip route | grep -c default; }
+door
+docker network connect bridge ship-lab-api-1; door
+docker compose exec -T api node /app/ship.mjs
+docker compose restart api; door
+docker compose up -d --force-recreate api; door
+~~~
+
+~~~text الناتج (من غير رسايل compose)
+0
+1
+db:       connected
+outside:  200
+1
+0
+~~~
+
+- التوصيل حصل والكونتينر شغال، من غير ثانية وقوف. دليل كامل في سطر.
+- عاش بعد [[restart]]، **وراح** مع كونتينر جديد. ده فخ لو سبته «حل»: هيشتغل لحد أول deploy، وساعتها محدش فاكر الأمر اللي اتكتب بالليل.
+- بعد الإثبات: [[docker network disconnect bridge ship-lab-api-1]]، واكتبها في الملف.` },
+            { lvl: 'تطبيق', t: R`**راجع مشروع:** شغّل [[nets.sh]] على مشروع compose عندك (من غيره: على [[ship-lab]] قبل التصليح وبعده). اكتب جنب كل خدمة [[open]] هي بتكلّم مين بره. اللي ملهاش إجابة تتقفل إزاي؟`, done: R`جدول قبل وبعد، والقاعدة [[closed]] في الاتنين.`, sol: R`~~~text قبل
+api      closed  ship-lab_inside(internal)
+db       closed  ship-lab_inside(internal)
+~~~
+
+~~~text بعد
+api      open    ship-lab_egress ship-lab_inside(internal)
+db       closed  ship-lab_inside(internal)
+~~~
+
+مشروع من غير [[networks:]] خالص؟ كله هيطلع [[open]] على شبكة [[default]]، والقاعدة معاهم. أصغر تعديل: شبكة [[internal]] للقاعدة، واللي محتاجها يبقى على الاتنين:
+
+~~~yaml
+services:
+  api: { networks: [default, inside] }
+  db:  { networks: [inside] }
+networks:
+  inside: { internal: true }
+~~~
+
+خد بالك من حاجة قبل ما تقفل: القاعدة ساعات بتخرج لسبب، زي backup بيترفع لـ storage من جواها. اسأل الأول.` },
+            { lvl: 'تحدي', t: R`**صلّح البايظ:** زميلك خد ملف الأربع خدمات وخلّى [[front]] كمان [[internal: true]] «عشان الأمان». [[docker compose up -d]] عدّى. الموقع واقع. اكتب فحص بيمسك ده لوحده: أي خدمة ليها [[ports:]] في الملف وملهاش بورت منشور فعلًا.`, done: R`الفحص بيقول [[web]] على الملف البايظ ويخرج بـ 1، وساكت بـ 0 على السليم.`, sol: R`~~~bash ports-check.sh
+#!/usr/bin/env bash
+# ports-check.sh : أي خدمة طالبة بورت في الملف ومخدتوش. بيشتغل من فولدر المشروع
+bad=0
+while read -r service port; do
+  real=$(docker compose port "$service" "$port" 2> /dev/null)
+  if [[ $real =~ :[1-9][0-9]*$ ]]; then echo "ok    $service $port -> $real"; else echo "LOST  $service $port is in the file and not published"; bad=1; fi
+done < <(docker compose config --format json | node -e '
+  const { services } = JSON.parse(require("fs").readFileSync(0, "utf8"));
+  for (const [name, s] of Object.entries(services)) for (const p of s.ports ?? []) console.log(name, p.target);')
+exit $bad
+~~~
+
+~~~text الناتج
+$ bash ports-check.sh        # السليم
+ok    web 80 -> 127.0.0.1:8088
+exit=0
+$ bash ports-check.sh        # بعد front: { internal: true }
+LOST  web 80 is in the file and not published
+exit=1
+~~~
+
+- [[docker compose config --format json]] بيطلّع الملف بعد ما الـ compose فهمه (المشترك اتفرد، والمتغيرات اتحطت)، فمش محتاجين نقرا YAML بإيدينا.
+- [[docker compose port web 80]] بيجاوب من **الكونتينر**، مش من الملف. الفحص كله هو المقارنة دي: اللي طلبناه قصاد اللي حصل.
+- لما البورت ضايع، الأمر رجّع عندي [[invalid IP:0]]، مش فاضي. فالشرط بيدوّر على رقم بورت حقيقي (أوله من ١ لـ ٩) بدل ما يسأل «فيه ناتج ولا لأ؟».` },
+          ],
+          ci: [
+            { os: [R`ubuntu`], sh: R`bash`, timeout: 240, run: R`cat > compose.yaml <<'X'
+name: ci-egress
+services:
+  api:
+    image: alpine:3.20
+    command: sleep 200
+    init: true
+    networks: [inside]
+networks:
+  inside: { internal: true }
+X
+door() { docker compose exec -T api ip route | grep -c default; }
+docker compose up -d 2> /dev/null; echo "closed: $(door)"
+docker compose exec -T api wget -T 5 -qO- http://1.1.1.1/ 2>&1 | grep -o 'Network unreachable'
+sed -i 's/\[inside\]/[inside, egress]/; $a\  egress: {}' compose.yaml
+docker compose restart api 2> /dev/null; echo "after restart: $(door)"
+docker compose up -d 2> /dev/null; echo "after up: $(door)"
+docker compose down -v 2> /dev/null; echo done`, expect: [R`closed: 0`, R`Network unreachable`, R`after restart: 0`, R`after up: 1`] },
+          ],
+        },
       ]
     }
 ]);
