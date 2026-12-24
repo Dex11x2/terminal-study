@@ -17179,6 +17179,11 @@
   "date": "2026-10-06",
   "on": "win11 local steps (pnpm 12.9.1) + actionlint; docs: Actions run"
  },
+ "quality|جرّب الإجابة الغلط الأول": {
+  "hash": "576c7e7b3bd7",
+  "date": "2026-12-24",
+  "on": "Node 24.22 + Playwright 1.66.1 + Chrome على ويندوز"
+ },
  "quality|خريطة الاختبارات": {
   "hash": "77580c16ce3f",
   "date": "2026-10-06",
