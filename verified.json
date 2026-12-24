@@ -1985,9 +1985,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
  },
  "bash|backup.sh": {
-  "hash": "e5c3470c0a4c",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "7366ebe81911",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|bat و eza": {
   "hash": "31ffb3b70caf",
@@ -2095,9 +2095,9 @@
   "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
  },
  "bash|deploy.sh": {
-  "hash": "334a2f9603b3",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "3c8af59e6e86",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|df / du": {
   "hash": "92e54b818fda",
@@ -2225,9 +2225,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|grep -q || echo >>": {
-  "hash": "9480c8379d3a",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "2a3dcf8a5427",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|groupadd و gpasswd": {
   "hash": "0a164f27a582",
@@ -2245,9 +2245,9 @@
   "on": "docker ubuntu:24.04 (plain, and bash-lab-man with man pages + manpages-dev 6.7); bl-sd4 Node 18.19 as sara; Git Bash on Windows 11; every teach output fence rerun from one run"
  },
  "bash|heredoc و tee": {
-  "hash": "c76a1cf5ee0c",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "7a4c2a56947f",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|history": {
   "hash": "89d77b4c3de6",
@@ -2360,9 +2360,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|mktemp": {
-  "hash": "7219aef78c42",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "949703a62115",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|mv": {
   "hash": "1cc2f3218f95",
@@ -2455,9 +2455,9 @@
   "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
  },
  "bash|preflight.sh": {
-  "hash": "3fedeffeb56e",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "d777d474b0c1",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|printf": {
   "hash": "2ee701c7d2a8",
@@ -2520,9 +2520,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
  },
  "bash|set -euo pipefail": {
-  "hash": "c0d20b04436c",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "fc53aab067dd",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|set -x و PS4": {
   "hash": "fb82b1a0a711",
@@ -2540,9 +2540,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|setup-env.sh": {
-  "hash": "7e6ebaeebfc8",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "0dc4fbc4a665",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|shellcheck": {
   "hash": "60b8e569ff34",
@@ -2665,9 +2665,9 @@
   "on": "docs: ref URL fixed (checked with curl)"
  },
  "bash|trap": {
-  "hash": "089b6d4fd354",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "hash": "7220e344b0e7",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|tree": {
   "hash": "1b454f0d1948",
