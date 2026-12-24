@@ -2522,46 +2522,37 @@ npm run lint; echo "exit $?"`, expect: ['template ok', 'react-hooks/static-compo
         {
           cmd: "JSX",
           title: "قواعد كتابة الـ HTML جوه JavaScript",
-          learn: R`تاخد HTML جاهز وتحوّله لـ JSX من غير ولا رسالة حمرا، وتعرف الأقواس [[{ }]] بتشتغل فين، وتكتب CSS بـ [[className]] و [[style]] وتعرف كل واحدة إمتى.`,
-          out: R`كارت فرع كامل من HTML حقيقي (label و input و أيقونة SVG) شغال في React والـ Console فاضي.`,
+          learn: R`تاخد HTML جاهز وتحوّله لـ JSX من غير ولا رسالة حمرا، وتعرف الأقواس [[{ }]] بتشتغل فين وبتقبل إيه، وتقرا أشهر رسالة بتوقّع الصفحة.`,
+          out: R`كارت فرع كامل من HTML حقيقي (label و input وأيقونة SVG) شغال في React والـ Console فاضي.`,
           pre: [{ to: "react/مقدمة React والـ Components", why: R`هناك اتقال JSX بيتحوّل لإيه، وليه الحرف الكبير` }],
-          desc: R`JSX شكله HTML بس هو JavaScript: كل tag بيتحول لنداء دالة بيرجع object. عشان كده ليه ٣ قواعد: عنصر واحد من برا، وكل tag لازم يتقفل حتى [[<img />]]، وأغلب الأسامي camelCase زي [[onClick]] و [[className]] بدل [[class]].
+          desc: R`JSX شكله HTML بس هو JavaScript، عشان كده ليه قواعد أشد: عنصر واحد من برّه، وكل tag يتقفل، وأغلب الأسامي camelCase. وفيه حاجة مش في HTML: [[{ }]]، شباك بتحط منه أي قيمة JavaScript جوه الصفحة.`,
+          example: R`const branch = { name: 'فرع المعادي', isOpen: true }
 
-أي JavaScript بتحطه بين [[{ }]]: متغير، أو حساب، أو نداء دالة. بس لازم يبقى expression (حاجة ليها قيمة)، فـ [[if]] و [[for]] مينفعوش جوه.
-
-والشكل بييجي من مكانين: [[className]] مع ملف CSS للشكل الثابت، و [[style={{ ... }}]] للقيمة اللي بتتحسب من الداتا بس.`,
-          example: R`type User = { name: string; avatar: string; isAdmin: boolean }
-function Profile({ user }: { user: User }) {
-  const initials = user.name.slice(0, 2).toUpperCase()
+export default function App() {
   return (
-    <>
-      <img src={user.avatar} alt={user.name} className="avatar" />
-      <label htmlFor="bio">Bio</label>
-      <textarea id="bio" defaultValue="" />
-      <p style={{ color: 'gray', fontSize: 14 }}>{initials}</p>
-      {user.isAdmin ? <span>Admin</span> : null}
-    </>
+    <section>
+      <h2>{branch.name}</h2>
+      <label htmlFor="phone">الموبايل</label>
+      <input id="phone" type="tel" maxLength={11} />
+      <p style={{ color: 'teal' }}>{branch.isOpen ? 'مفتوح دلوقتي' : 'قافل'}</p>
+    </section>
   )
 }`,
-          try: R`في الصندوق اللي في قسم «المثال كله سطر سطر»: غيّر [[className]] لـ [[class]] وشوف الـ Console. وبعدين اكتب [[{user}]] بدل [[{initials}]] جوه الـ [[<p>]]، واقرا الـ error. قبل كل واحدة قول: الصفحة هتفضل شغالة ولا لأ؟`,
+          try: R`في صندوق قسم ١ رجّع سطر سطر لشكله القديم: [[class]] بدل [[className]]، وبعدين [[<input>]] من غير قفلة. قبل كل واحدة قول: الصفحة هتفضل شغالة ولا لأ؟`,
           flag: "script",
           deep: {
-            why: R`بدل ما تكتب الـ HTML في ملف والمنطق في ملف تاني وتربطهم بـ ids، JSX بيخلي شكل الـ component ومنطقه في مكان واحد، و TypeScript بيفحص الاتنين مع بعض: prop غلط أو متغير مش موجود بيطلع error وانت بتكتب.`,
-            how: R`Vite بيحوّل كل tag لنداء دالة: [[<img src={a} />]] بتبقى [[jsx('img', { src: a })]] من [[react/jsx-runtime]]، عشان كده مش محتاج [[import React]] في كل ملف. النتيجة object عادي فيه [[type]] و [[props]]. و JSX حاجة و React حاجة: JSX طريقة كتابة، وفيه مكتبات تانية بتستخدمها من غير React.
+            why: R`شكل الـ component ومنطقه بيبقوا في مكان واحد، والمحرر بيفحص الاتنين مع بعض: متغير مش موجود أو خاصية اسمها غلط بيبانوا وانت بتكتب.`,
+            how: R`كل tag بيتحوّل لنداء دالة، والـ attributes بتبقى خانات في object: [[<img src={a} />]] بقت [[jsx('img', { src: a })]]. ومن هنا كل القواعد. و JSX طريقة كتابة بس، وفيه مكتبات تانية بتستخدمها من غير React.
 
-ليه [[className]]؟ لأن الـ attributes بتبقى أسامي خانات في object، و [[class]] كلمة محجوزة في JavaScript، واسم الخاصية في الـ DOM نفسه [[className]]. ونفس الكلام لـ [[htmlFor]]. و [[style]] بياخد object مش string، والأسماء camelCase، والرقم بيتزوّد عليه [[px]] إلا في الخصائص اللي ملهاش وحدة زي [[opacity]] و [[lineHeight]] و [[zIndex]].
-
-وجوه [[{ }]]: النصوص والأرقام بتظهر، و [[null]] و [[undefined]] و [[false]] و [[true]] مبيظهروش، والـ array بتتعرض عناصرها ورا بعض. وأي نص بيتعمله escape لوحده، فلو المستخدم كتب [[<script>]] هيظهر كنص ومش هيشتغل. الاستثناء [[dangerouslySetInnerHTML]] (درس «dangerouslySetInnerHTML»).`,
-            when: R`في كل component. والتعليق جوه JSX بيتكتب [[{/* كده */}]] لأن [[//]] هيظهر كنص. ولو معاك HTML كبير جاهز (تصميم أو أيقونات)، محوّل زي [[transform.tools/html-to-jsx]] بيعمل التبديلات المملة، وانت بتراجع.`,
-            mistakes: R`ترجّع عنصرين جنب بعض من غير Fragment ([[Adjacent JSX elements must be wrapped]]). وتعرض object مباشرة [[{user}]] بدل خاصية منه. وتنسى تقفل [[<input>]] أو [[<br>]]. وتكتب [[if]] جوه [[{ }]]، والصح ternary أو تحسب القيمة قبل الـ return في متغير. وتكتب [[src="{user.avatar}"]] بعلامات تنصيص حوالين الأقواس: كده بعتّ النص نفسه. وتحط كل الشكل في [[style]]: مفيهاش [[:hover]] ولا media queries.`
+وأي نص جاي من [[{ }]] بيتعرض كنص: لو المستخدم كتب [[<script>]] في اسمه هيظهر مكتوب قدامك، ومش هيشتغل.`,
+            when: R`في كل component. والتعليق جوه JSX بيتكتب [[{/* كده */}]]، لأن [[//]] هيظهر كنص في الصفحة.`,
+            mistakes: R`علامات تنصيص حوالين الأقواس ([[src="{photo}"]])، فبتبعت النص نفسه ومفيش رسالة. و [[{branch}]] بدل [[{branch.name}]]، فالصفحة تقع. و [[if]] جوه [[{ }]]: المكان ده بياخد قيمة، فاستخدم [[? :]] أو احسب قبل الـ [[return]].`
           },
           teach: R`## ليه الشكل والمنطق في مكان واحد؟
 
-اتعلمت تفصل: HTML في ملف، و CSS في ملف، و JavaScript في ملف. وده كان منطقي لما الصفحة كلام ثابت والـ JavaScript بتزوّد حركة. لكن في تطبيق زي الحجز، **المنطق هو اللي بيقرر الـ HTML**: الزرار «احجز» ولا «محجوز»؟ الكارت فيه علامة «مفتوح» ولا لأ؟ فلو الاتنين في ملفين، كل تعديل بتعمله مرتين وبتنسى واحدة.
+اتعلمت تفصل: HTML في ملف، و JavaScript في ملف. وده منطقي لما الصفحة كلام ثابت. لكن في تطبيق حجز، **المنطق هو اللي بيقرر الـ HTML**: الزرار «احجز» ولا «محجوز»؟ الكارت عليه «مفتوح» ولا لأ؟ لو الاتنين في ملفين، كل تعديل بتعمله مرتين وبتنسى واحدة.
 
-React بتقسم بطريقة تانية: مش HTML لوحده و JS لوحده، لأ: **زرار الحجز لوحده** (شكله ومنطقه)، و**القايمة الجانبية لوحدها**. اللي ليه علاقة ببعض بيتغيّر مع بعض، واللي ملوش علاقة مبيتلمسش.
-
-JSX هو اللي بيخليك تكتب الشكل جوه الـ JavaScript. وأحسن طريقة تتعلم قواعده إنك تاخد HTML سليم وتلزقه وتشوف إيه اللي هيزعل.
+React بتقسم بطريقة تانية: **زرار الحجز لوحده** (شكله ومنطقه)، و**القايمة الجانبية لوحدها**. اللي ليه علاقة ببعض بيتغيّر مع بعض، واللي ملوش علاقة مبيتلمسش. و JSX هو اللي بيخليك تكتب الشكل جوه الـ JavaScript.
 
 ---
 
@@ -2576,34 +2567,24 @@ JSX هو اللي بيخليك تكتب الشكل جوه الـ JavaScript. و�
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="teal" stroke-width="2" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg>
 ~~~
 
-لزقناه جوه [[return (...)]] زي ما هو في مشروع Vite 8.4، وصلّحنا رسالة رسالة.
+لزقناه جوه [[return (...)]] زي ما هو في مشروع Vite، وصلّحنا رسالة رسالة.
 
-### القاعدة ١: عنصر واحد من برا
-
-أول رسالة، والصفحة كلها مغطّيها شاشة خطأ:
+### القاعدة ١: عنصر واحد من برّه
 
 ~~~text Vite
 [PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
- 4 │     <label for="phone">الموبايل</label>
-   │     ┬
-   │ Help: Did you want a JSX fragment $__bt<>...</>$__bt?
+Help: Did you want a JSX fragment $__bt<>...</>$__bt?
 ~~~
 
-[[Adjacent]] يعني جنب بعض. كل tag بيتحوّل لنداء دالة بيرجّع object، و [[return]] بترجّع **قيمة واحدة**، زي ما مينفعش تكتب [[return a b]]. الحل تلفّهم في عنصر: [[<section>]] لو ليه معنى، أو [[<>...</>]] (اسمه **Fragment**) لو مش عايز عنصر زيادة في الصفحة. احنا هنلفّ بـ [[<section class="branch" style="border: 1px solid teal; padding: 12px">]].
+[[Adjacent]] يعني جنب بعض. [[return]] بترجّع **قيمة واحدة**. فلفّهم في عنصر ليه معنى زي [[<section>]]، أو في [[<>...</>]] (اسمه **Fragment**) لو مش عايز عنصر زيادة في الصفحة. احنا هنلفّ بـ [[<section class="branch" style="border: 1px solid teal; padding: 12px">]].
 
 ### القاعدة ٢: كل tag لازم يتقفل
 
 ~~~text Vite
 [PARSE_ERROR] Expected corresponding JSX closing tag for 'input'.
- 6 │       <input id="phone" type="tel" maxlength="11">
-   │        ──┬──
-   │          ╰──── Opened here
- 8 │     </section>
-   │       ───┬───
-   │          ╰───── Expected $__bt</input>$__bt
 ~~~
 
-HTML بيسامح: [[<input>]] و [[<img>]] و [[<br>]] ملهمش قفلة، و [[<li>]] ممكن تسيبها مفتوحة. JSX لأ. اللي ملوش محتوى بيتقفل في نفسه: [[<input ... />]].
+HTML بيسامح في [[<input>]] و [[<img>]] و [[<br>]]. JSX لأ: اللي ملوش محتوى بيتقفل في نفسه، [[<input ... />]].
 
 ### القاعدة ٣: أغلب الأسامي camelCase
 
@@ -2617,9 +2598,9 @@ Invalid DOM property $__btstroke-width$__bt. Did you mean $__btstrokeWidth$__bt?
 Invalid DOM property $__btstroke-linecap$__bt. Did you mean $__btstrokeLinecap$__bt?
 ~~~
 
-الـ attributes بتبقى **أسامي خانات في object**، وبتتقري كمتغيرات. اسم المتغير مينفعش فيه شرطة، ولا يبقى كلمة محجوزة زي [[class]] و [[for]]. فاتكتبوا camelCase بأسامي الـ DOM نفسها. والرسالة بتقولك الاسم الصح، فانسخه.
+الـ attributes بتبقى **أسامي خانات في object**. والاسم ده مينفعش فيه شرطة، و [[class]] و [[for]] كلمتين محجوزين في JavaScript. والرسالة كاتبالك الاسم الصح، فانسخه.
 
-والغريب إن الصفحة طلعت صح برضه: React 19 حطت [[class="name"]] في الـ HTML. بس متسيبهاش: [[npm run build]] بيقع عليها ([[Property 'class' does not exist on type ... Did you mean 'className'?]]).
+والغريب إن الصفحة طلعت صح برضه. متسيبهاش: [[npm run build]] بيقع عليها ([[Property 'class' does not exist on type ... Did you mean 'className'?]]).
 
 ### والـ [[style]] مش نص
 
@@ -2631,7 +2612,7 @@ The $__btstyle$__bt prop expects a mapping from style properties to values, not 
 
 [[style]] بتاخد object. وده الكارت بعد ما بقى صفر رسايل:
 
-~~~react 190 كارت الفرع: JSX App.tsx
+~~~react 190 كارت الفرع: JSX App.jsx
 export default function App() {
   return (
     <section className="branch" style={{ border: '1px solid teal', padding: 12 }}>
@@ -2646,27 +2627,15 @@ export default function App() {
 }
 ~~~
 
-ارجّع أي سطر لشكله القديم في «عدّل وجرّب» وشوف رسالته. و [[{' '}]] مسافة مكتوبة بإيدك: JSX بيرمي السطر الجديد والمسافات اللي بين عنصرين على سطرين، فلو عايز مسافة بينهم قولها.
-
-> **HTML كبير؟** فيه محوّلات بتعمل التبديلات دي ([[transform.tools/html-to-jsx]] اللي وثائق React بترشّحه). استخدمها، بس لازم تفهم الناتج عشان تصلّحه.
+و [[{' '}]] مسافة مكتوبة بإيدك: JSX بيرمي المسافة اللي بين عنصرين على سطرين. و HTML كبير؟ وثائق React بترشّح محوّل: [[transform.tools/html-to-jsx]]. استخدمه وراجع وراه.
 
 ---
 
 ## ٢. [[{ }]]: شباك على JavaScript
 
-### نص ثابت بعلامات تنصيص، وقيمة بأقواس
+علامات تنصيص = النص ده حرفيًا ([[id="phone"]]). وأقواس = قيمة JavaScript ([[src={photo}]]). والأقواس بتشتغل في مكانين بس: **جوه الـ tag كنص** ([[<h1>{name}</h1>]])، و**بعد [[=]] على طول**. شوف اللي بيحصل لما تخلط:
 
-| الكتابة | بتبعت إيه |
-|---|---|
-| [[className="avatar"]] | النص [[avatar]] حرفيًا |
-| [[src={photo}]] | قيمة المتغير [[photo]] |
-| [[maxLength={11}]] | الرقم 11 |
-
-### مكانين بس
-
-الأقواس بتشتغل في مكانين: **جوه الـ tag كنص** ([[<h1>{name}</h1>]])، و**بعد [[=]] على طول** ([[src={photo}]]). الاتنين دول غلط:
-
-~~~react 150 اقرا الـ Console والصفحة App.tsx
+~~~react 100 صورة ظهرت وصورة لأ App.jsx
 const photo = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="teal"/%3E%3C/svg%3E';
 
 export default function App() {
@@ -2679,37 +2648,37 @@ export default function App() {
 }
 ~~~
 
-الصورة التانية بتدوّر على ملف اسمه حرفيًا [[{photo}]]، ومش هيلاقيه، ومفيش أي رسالة من React لأن ده نص سليم. والغلطة التانية [[<{tag}>]]: اسم الـ tag نفسه مينفعش يبقى جوه أقواس، ودي بتطلع خطأ كتابة. لو محتاج tag متغيّر حطه في متغير أول حرف فيه كبير: [[const Tag = 'h2']] وبعدها [[<Tag>...</Tag>]].
+التانية بتدوّر على ملف اسمه حرفيًا [[{photo}]]، ومفيش أي رسالة من React لأن ده نص سليم. والغلطة التانية [[<{tag}>]]: اسم الـ tag نفسه مينفعش يبقى جوه أقواس، ودي خطأ كتابة.
 
 ### نادي دالة جوه الأقواس
 
-أي expression ينفع: حساب، أو دالة جاهزة، أو دالة انت كاتبها:
+أي حاجة ليها **قيمة** (اسمها expression) بتنفع: حساب، أو [[? :]]، أو دالة انت كاتبها. و [[if]] لأ، لأنها جملة مش قيمة.
 
-~~~react 150 App.tsx
+~~~react 130 App.jsx
 const visit = new Date('2027-01-14T17:30:00');
 
-function formatVisit(date: Date) {
-  return date.toLocaleString('ar-EG', { weekday: 'long', hour: 'numeric', minute: '2-digit' });
+function formatDay(date) {
+  return date.toLocaleDateString('ar-EG', { weekday: 'long' });
 }
 
 export default function App() {
   const price = 300;
   return (
     <main>
-      <h3>ميعادك: {formatVisit(visit)}</h3>
+      <h3>ميعادك يوم {formatDay(visit)}</h3>
       <p>الكشف {price} جنيه، ومع التحليل {price + 150}</p>
     </main>
   );
 }
 ~~~
 
-ركّز في [[{formatVisit(visit)}]]: قوسين الدالة موجودين، فاللي بيتحط هو **ناتجها**. لو كتبت [[{formatVisit}]] تبقى بعتّ الدالة نفسها، و React هتقول [[Functions are not valid as a React child]] ومش هتعرض حاجة.
+ركّز في قوسين [[formatDay(visit)]]: اللي بيتحط هو **ناتجها**. من غيرهم ([[{formatDay}]]) بعتّ الدالة نفسها، و React بتقول [[Functions are not valid as a React child]] ومبتعرضش حاجة.
 
 ### [[{{ }}]] مش رمز جديد
 
-القوس اللي برّه معناه «هنا JavaScript»، واللي جوه object عادي. أوضح لما تكتبهم على سطور:
+القوس اللي برّه معناه «هنا JavaScript»، واللي جوه object عادي:
 
-~~~react 170 object فيه الكلام والشكل App.tsx
+~~~react 150 object فيه الكلام والشكل App.jsx
 const branch = {
   name: 'صالون ورد',
   theme: { backgroundColor: '#fde8ef', color: '#8a1c4a' },
@@ -2719,38 +2688,476 @@ export default function App() {
   return (
     <div style={branch.theme}>
       <h3>{branch.name}</h3>
-      <p style={
-        {
-          fontWeight: 'bold',
-          margin: 0
-        }
-      }>أول ميعاد فاضي: ٤ العصر</p>
+      <p style={{ fontWeight: 'bold', margin: 0 }}>أول ميعاد فاضي: 4 العصر</p>
     </div>
   );
 }
 ~~~
 
-[[style={branch.theme}]] قوس واحد لأن الـ object موجود في متغير. و [[style={{ ... }}]] قوسين لأنك كتبت الـ object في مكانه. وده اللي بيخلي JSX بسيط: كل الترتيب والتجميع بتعمله بـ JavaScript العادي.
+[[style={branch.theme}]] قوس واحد لأن الـ object موجود في متغير، و [[style={{ ... }}]] قوسين لأنك كتبته في مكانه.
 
 ### إيه بيظهر وإيه لأ
 
 | القيمة | بتظهر؟ |
 |---|---|
-| [[{'نص'}]] و [[{5}]] | آه |
-| [[{0}]] | آه، بيظهر [[0]] |
-| [[{true}]] و [[{false}]] و [[{null}]] و [[{undefined}]] | لأ، ومفيش error |
+| نص أو رقم، حتى [[{0}]] | آه |
+| [[{true}]] و [[{false}]] و [[{null}]] و [[{undefined}]] | لأ، ومفيش رسالة |
 | [[{[1, 2, 3]}]] | العناصر ورا بعض: [[123]] |
-| [[{user}]] وهو object | لأ، والصفحة بتقع (قسم ٦) |
+| [[{branch}]] وهو object | لأ، والصفحة بتقع (قسم ٤) |
 
 ---
 
-## ٣. الشكل: [[className]] ولا [[style]]؟
+## ٣. خصائص هتقابلها
 
-### ملف CSS و [[className]]
+### [[hidden]]
 
-[[className]] زي [[class]] في HTML بالظبط، والقواعد في ملف CSS عادي. React مبتفرضش طريقة للـ CSS. في Vite بتعمل import للملف من الـ component وخلاص:
+[[<p hidden>]] العنصر موجود في الـ DOM ومش ظاهر، لا للعين ولا لقارئ الشاشة. وبتقبل قيمة: [[<p hidden={!isOpen}>]]. خد بالك من التنصيص: [[hidden="false"]] **بتخبّي** العنصر، لأن أي نص مش فاضي بيتحسب «آه». والـ Console بيقولها:
 
-~~~react 190 App.tsx
+~~~text الـ Console
+Received the string $__btfalse$__bt for the boolean attribute $__bthidden$__bt. The browser will interpret it as a truthy value. Did you mean hidden={false}?
+~~~
+
+### [[data-*]] و [[aria-*]]: الشرطة بتفضل
+
+دول الاستثناء من camelCase، بيتكتبوا زي HTML: [[data-branch="maadi"]] و [[aria-label="إغلاق"]]. و [[data-*]] بيعلّق نص على العنصر عشان كود برّه React (اختبار، أو أداة إحصائيات) يقراه بـ [[dataset]]. جوه React نادر ما تحتاجه: الـ component عارف بياناته أصلًا، فميخزنهاش في الـ DOM ويرجع يقراها.
+
+### SVG جوه JSX
+
+كل عناصر SVG شغالة ([[<svg>]] و [[<path>]] و [[<linearGradient>]] وغيرهم) بنفس القاعدة: [[text-anchor]] بقت [[textAnchor]]. واللي فيها [[:]] كمان: [[xlink:href]] بقت [[xlinkHref]] (قديمة، و [[href]] بتكفي). ولما الأيقونة تبقى component، ترسمها مرة وتستخدمها في كل حتة:
+
+~~~react 110 App.jsx
+function Tick() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+      <path d="M4 12l5 5L20 6" />
+    </svg>
+  );
+}
+
+export default function App() {
+  return (
+    <main>
+      <p style={{ color: 'teal' }}><Tick /> اتأكد الحجز</p>
+      <p style={{ color: 'crimson' }}><Tick /> اتأكد الإلغاء</p>
+    </main>
+  );
+}
+~~~
+
+[[stroke="currentColor"]] معناها «خدي لون الكلام اللي حواليكي»، فنفس الأيقونة طلعت بلونين. و [[aria-hidden]] لأن الكلام جنبها بيقول نفس المعنى.
+
+---
+
+## ٤. الـ error اللي هتشوفه كتير: Objects are not valid
+
+~~~react 170 crash اقرا الرسالة وصلّحها App.jsx
+const branch = { name: 'فرع المعادي', area: 'المعادي' };
+
+export default function App() {
+  return <h2>{branch}</h2>;
+}
+~~~
+
+~~~text الـ Console
+Objects are not valid as a React child (found: object with keys {name, area}). If you meant to render a collection of children, use an array instead.
+~~~
+
+React بتعرف ترسم نص ورقم وعناصر و arrays منهم. object عادي مش عارفة تحوّله لإيه، فالصفحة كلها بتختفي. والرسالة كاتبالك خاناته ([[keys {name, area}]])، فتعرف هو مين. الحل تختار الخانة: [[{branch.name}]]. ونفس الرسالة بتطلع مع [[Date]]: حوّله لنص الأول، زي [[formatDay]].
+
+---
+
+## الخلاصة
+
+| HTML | JSX | ليه |
+|---|---|---|
+| [[class]] و [[for]] | [[className]] و [[htmlFor]] | كلمتين محجوزين |
+| [[maxlength]] و [[stroke-width]] | [[maxLength]] و [[strokeWidth]] | أسامي خانات في object |
+| [[data-x]] و [[aria-x]] | زي ما هما | استثناء |
+| [[style="color: teal"]] | [[style={{ color: 'teal' }}]] | object |
+| [[<img>]] | [[<img />]] | أي tag لازم يتقفل |
+| أكتر من عنصر | [[<>...</>]] | الـ [[return]] قيمة واحدة |`,
+          lines: [
+            R`بيانات الفرع في object واحد برّه الـ component.`,
+            R`الـ component نفسه.`,
+            R`القوس عشان الـ JSX على كذا سطر.`,
+            R`عنصر واحد من برّه، بيلم الباقي.`,
+            R`خانة من الـ object. من غير [[.name]] الصفحة بتقع.`,
+            R`[[htmlFor]] بتوصل للصفحة [[for]]: الضغط على الكلمة بيودّي للخانة اللي [[id]] بتاعها [[phone]].`,
+            R`النص بين علامات تنصيص والرقم بين أقواس، و [[/>]] في الآخر.`,
+            R`[[style]] object، والكلام بييجي من [[? :]] لأن [[if]] مش قيمة.`,
+            R`قفلة [[<section>]].`,
+            R`قفلة قوس الـ [[return]].`,
+            R`قفلة [[App]].`
+          ],
+          practice: [
+            { lvl: "تطبيق", t: R`**صلّح الكود البايظ:** ده HTML متلزّق جوه component. شغّله واقرا، وصلّح لحد ما الكارت يظهر والـ Console يبقى فاضي. (من قسم ١)`,
+              done: R`الكارت ظاهر بخانة التاريخ والخط، والـ Console مفيهوش أحمر، والضغط على «اليوم» بيودّي للخانة.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`export default function App() {
+  return (
+    <h3 class="title">احجز ميعاد</h3>
+    <label for="day">اليوم</label>
+    <input id="day" type="date" readonly>
+    <hr>
+    <p style="color: teal; font-weight: bold">الكشف 300 جنيه</p>
+  );
+}`,
+                checks: [
+                  { say: R`العنوان والخانة والخط والسعر ظاهرين`, run: R`return !!$('h3.title') && !!$('#day') && !!$('hr') && text().includes('300 جنيه')` },
+                  { say: R`الـ label مربوط بالخانة، والخانة للقراية بس`, run: R`return !!$('label') && $('label').htmlFor === 'day' && $('#day').readOnly === true` },
+                  { say: R`السعر لونه teal وخطه تقيل`, run: R`const p = $$('p').find(x => x.textContent.includes('300')); return !!p && getComputedStyle(p).color === 'rgb(0, 128, 128)' && getComputedStyle(p).fontWeight === '700'` },
+                  { say: R`الـ Console من غير أحمر`, run: R`return !!$('h3') && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "class و for و readonly فضلوا زي HTML، والصفحة شكلها صح", code: R`export default function App() {
+  return (<>
+    <h3 class="title">احجز ميعاد</h3>
+    <label for="day">اليوم</label>
+    <input id="day" type="date" readonly />
+    <hr />
+    <p style={{ color: 'teal', fontWeight: 'bold' }}>الكشف 300 جنيه</p>
+  </>);
+}` },
+                  { why: "style اتشالت بدل ما تتحوّل", code: R`export default function App() {
+  return (<>
+    <h3 className="title">احجز ميعاد</h3>
+    <label htmlFor="day">اليوم</label>
+    <input id="day" type="date" readOnly />
+    <hr />
+    <p>الكشف 300 جنيه</p>
+  </>);
+}` }
+                ],
+                also: [R`const priceStyle = { color: 'rgb(0, 128, 128)', fontWeight: 700 };
+
+export default function App() {
+  return (
+    <section>
+      <h3 className="title">احجز ميعاد</h3>
+      <label htmlFor="day">اليوم</label>
+      <input id="day" type="date" readOnly={true}></input>
+      <hr></hr>
+      <p style={priceStyle}>الكشف 300 جنيه</p>
+    </section>
+  );
+}`] },
+              sol: R`~~~react 220 App.jsx
+export default function App() {
+  return (
+    <>
+      <h3 className="title">احجز ميعاد</h3>
+      <label htmlFor="day">اليوم</label>
+      <input id="day" type="date" readOnly />
+      <hr />
+      <p style={{ color: 'teal', fontWeight: 'bold' }}>الكشف 300 جنيه</p>
+    </>
+  );
+}
+~~~
+
+- بالترتيب اللي الرسايل بتطلع بيه: [[<>]] حوالين الكل، ثم قفل [[<input />]] و [[<hr />]]، ثم [[className]] و [[htmlFor]] و [[readOnly]]، ثم [[style]] كـ object.
+- **الغلطة الشائعة:** [[style={ color: 'teal' }]] بقوس واحد: خطأ كتابة، لأن القوس الواحد مستني قيمة.` },
+            { lvl: "تطبيق", t: R`**ابني:** كارت خدمة من الـ object ده: الاسم في [[h3]]، والمدة ومعاها «دقيقة»، والسعر بعد الخصم من دالة [[finalPrice]] بتناديها جوه الأقواس. كل كلمة ورقم ييجوا من [[service]]. سطرين الـ [[console.log]] بيجرّبوا دالتك، سيبهم. (من قسم ٢)`,
+              done: R`الشروط ✓، ولما تغيّر أي رقم في [[service]] الكارت بيتغير لوحده.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+
+function finalPrice(price, discount) {
+  // رجّع السعر بعد ما تشيل منه discount في المية
+}
+
+console.log('200 ناقص 10% =', finalPrice(200, 10));
+console.log('80 ناقص 50% =', finalPrice(80, 50));
+
+export default function App() {
+  return (
+    <article>
+      <h3>الاسم هنا</h3>
+      <p id="time"></p>
+      <p id="price"></p>
+    </article>
+  );
+}`,
+                checks: [
+                  { say: R`الاسم والمدة ومعاها «دقيقة» ظاهرين`, run: R`return text('h3') === 'تنضيف أسنان' && /40/.test(text('#time')) && /دقيقة/.test(text('#time'))` },
+                  { say: R`السعر بعد الخصم [[400]]`, run: R`return /(^|\D)400(\D|$)/.test(text('#price'))` },
+                  { say: R`الدالة صح مع أرقام تانية: [[180]] و [[40]] في الـ Console`, run: R`const l = logs().join('\n'); if (!/200 ناقص 10%/.test(l)) throw new Error('رجّع سطرين الـ console.log'); return /200 ناقص 10% = 180\b/.test(l) && /80 ناقص 50% = 40\b/.test(l)` },
+                  { say: R`الاسم والمدة والسعر جايين من [[service]]، مش مكتوبين تاني`, run: R`const c = src.replace(/\/\*[^]*?\*\/|\/\/.*/g, ''), n = re => (c.match(re) || []).length; return n(/تنضيف أسنان/g) === 1 && n(/\b40\b/g) === 1 && n(/\b500\b/g) === 1 && n(/\b400\b/g) === 0` }
+                ],
+                bad: [
+                  { why: "الكلام والأرقام مكتوبين بالإيد", code: R`const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+function finalPrice(price, discount) { return price - (price * discount) / 100; }
+console.log('200 ناقص 10% =', finalPrice(200, 10));
+console.log('80 ناقص 50% =', finalPrice(80, 50));
+export default function App() {
+  return <article><h3>تنضيف أسنان</h3><p id="time">40 دقيقة</p><p id="price">{finalPrice(500, 20)} جنيه</p></article>;
+}` },
+                  { why: "بتشيل 100 جنيه مش نسبة", code: R`const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+function finalPrice(price, discount) { return price - 100; }
+console.log('200 ناقص 10% =', finalPrice(200, 10));
+console.log('80 ناقص 50% =', finalPrice(80, 50));
+export default function App() {
+  return <article><h3>{service.name}</h3><p id="time">{service.minutes} دقيقة</p><p id="price">{finalPrice(service.price, service.discount)} جنيه</p></article>;
+}` },
+                  { why: "الدالة ناقصها return", code: R`const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+function finalPrice(price, discount) { price - (price * discount) / 100; }
+console.log('200 ناقص 10% =', finalPrice(200, 10));
+console.log('80 ناقص 50% =', finalPrice(80, 50));
+export default function App() {
+  return <article><h3>{service.name}</h3><p id="time">{service.minutes} دقيقة</p><p id="price">{finalPrice(service.price, service.discount)} جنيه</p></article>;
+}` }
+                ],
+                also: [R`const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+// 500 ناقص 20% يعني 400
+const finalPrice = (price, discount) => price * (1 - discount / 100);
+console.log('200 ناقص 10% =', finalPrice(200, 10));
+console.log('80 ناقص 50% =', finalPrice(80, 50));
+export default function App() {
+  const { name, minutes, price, discount } = service;
+  return <article><h3>{name}</h3><p id="time">{$__bt$__{minutes} دقيقة$__bt}</p><p id="price">{$__bt$__{finalPrice(price, discount)} جنيه$__bt}</p></article>;
+}`] },
+              sol: R`~~~react 190 App.jsx
+const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
+
+function finalPrice(price, discount) {
+  return price - (price * discount) / 100;
+}
+
+console.log('200 ناقص 10% =', finalPrice(200, 10));
+console.log('80 ناقص 50% =', finalPrice(80, 50));
+
+export default function App() {
+  return (
+    <article>
+      <h3>{service.name}</h3>
+      <p id="time">{service.minutes} دقيقة</p>
+      <p id="price">{finalPrice(service.price, service.discount)} جنيه بدل {service.price}</p>
+    </article>
+  );
+}
+~~~
+
+- سطرين الـ [[console.log]] مهمين: [[price - 100]] بتطلّع 400 هنا بالصدفة، وبتقع مع أول رقم تاني.
+- **الغلطة الشائعة:** تنسى [[return]] جوه [[finalPrice]]، فترجّع [[undefined]] والمكان يفضى من غير رسالة.` },
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** اكتب اللي هيظهر في الصفحة بالظبط لكل سطر، وبعدين شغّل الحل. و [[n]] قيمتها صفر. (من «إيه بيظهر وإيه لأ»)
+
+~~~jsx
+<p>{n}</p>
+<p>{n > 0}</p>
+<p>{null}{undefined}</p>
+<p>{[1, 2, 3]}</p>
+<p>{'{n}'}</p>
+<p>{n + 1} {'+'} 1</p>
+~~~`,
+              done: R`٦ إجابات مكتوبة قبل التشغيل، وعرفت أول سطر ليه مش فاضي.`,
+              sol: R`~~~react 230 App.jsx
+const n = 0;
+
+export default function App() {
+  return (
+    <ol>
+      <li>{n}</li>
+      <li>{n > 0}</li>
+      <li>{null}{undefined}</li>
+      <li>{[1, 2, 3]}</li>
+      <li>{'{n}'}</li>
+      <li>{n + 1} {'+'} 1</li>
+    </ol>
+  );
+}
+~~~
+
+| السطر | ظهر | ليه |
+|---|---|---|
+| ١ | [[0]] | الصفر رقم، فبيظهر. ده أصل باج مشهور هتقابله لما تعرض حاجة بشرط |
+| ٢ | فاضي | [[n > 0]] قيمتها [[false]] |
+| ٣ | فاضي | [[null]] و [[undefined]] مبيظهروش |
+| ٤ | [[123]] | عناصر الـ array ورا بعض |
+| ٥ | [[{n}]] | جوه علامات تنصيص، فده نص. كده بتكتب أقواس حقيقية في الصفحة |
+| ٦ | [[1 + 1]] | [[n + 1]] اتحسبت، والباقي نص |` },
+            { lvl: "تطبيق", t: R`**٣ غلطات، وكل واحدة بصوت:** واحدة وقّعت الصفحة، وواحدة في الـ Console بس، وواحدة ساكتة خالص. صلّحهم. (من قسم ٢ و ٤)`,
+              done: R`الاسم واليوم والصورة ظاهرين، والـ Console فاضي.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`const branch = {
+  name: 'صالون ورد',
+  photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E',
+};
+
+function openDay() {
+  return new Date('2027-01-16').toLocaleDateString('ar-EG', { weekday: 'long' });
+}
+
+export default function App() {
+  return (
+    <article>
+      <img src="{branch.photo}" alt="لوجو الصالون" width={40} />
+      <h3>{branch}</h3>
+      <p>بيفتح يوم {openDay}</p>
+    </article>
+  );
+}`,
+                checks: [
+                  { say: R`اسم الصالون ظاهر`, run: R`return !!$('h3') && text('h3') === 'صالون ورد'` },
+                  { say: R`اليوم ظاهر`, run: R`return !!$('p') && /يوم السبت/.test(text('p'))` },
+                  { say: R`الصورة وصلت للمتصفح`, run: R`return !!$('img') && await until(() => $('img').complete && $('img').naturalWidth > 0, 1000)` },
+                  { say: R`الـ Console من غير أحمر`, run: R`return !!$('h3') && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "الصورة الساكتة محدش خد باله منها", code: R`const branch = { name: 'صالون ورد', photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E' };
+function openDay() { return new Date('2027-01-16').toLocaleDateString('ar-EG', { weekday: 'long' }); }
+export default function App() {
+  return <article><img src="{branch.photo}" alt="لوجو الصالون" width={40} /><h3>{branch.name}</h3><p>بيفتح يوم {openDay()}</p></article>;
+}` },
+                  { why: "الدالة لسه من غير أقواس", code: R`const branch = { name: 'صالون ورد', photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E' };
+function openDay() { return new Date('2027-01-16').toLocaleDateString('ar-EG', { weekday: 'long' }); }
+export default function App() {
+  return <article><img src={branch.photo} alt="لوجو الصالون" width={40} /><h3>{branch.name}</h3><p>بيفتح يوم {openDay}</p></article>;
+}` }
+                ],
+                also: [R`const branch = { name: 'صالون ورد', photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E' };
+function openDay() { return new Date('2027-01-16').toLocaleDateString('ar-EG', { weekday: 'long' }); }
+export default function App() {
+  const { name, photo } = branch, day = openDay();
+  return <article><img src={photo} alt="" width="40" /><h3>{name}</h3><p>{'بيفتح يوم ' + day}</p></article>;
+}`] },
+              sol: R`~~~react 190 App.jsx
+const branch = {
+  name: 'صالون ورد',
+  photo: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="crimson"/%3E%3C/svg%3E',
+};
+
+function openDay() {
+  return new Date('2027-01-16').toLocaleDateString('ar-EG', { weekday: 'long' });
+}
+
+export default function App() {
+  return (
+    <article>
+      <img src={branch.photo} alt="لوجو الصالون" width={40} />
+      <h3>{branch.name}</h3>
+      <p>بيفتح يوم {openDay()}</p>
+    </article>
+  );
+}
+~~~
+
+- **اللي وقّعت:** [[{branch}]] وهو object. الرسالة كاتبة خاناته، فاخترت [[name]].
+- **اللي في الـ Console بس:** [[{openDay}]] من غير قوسين. مبانتش غير بعد ما صلّحت الأولى.
+- **الساكتة:** علامات التنصيص حوالين الأقواس. [[alt]] ظهر مكان الصورة، وده الدليل الوحيد. «الـ Console فاضي» لوحده مش كفاية.` },
+            { lvl: "تحدي", t: R`**أيقونة من HTML لـ JSX:** المصمم بعتلك SVG ده. حوّله لـ component اسمه [[ClockIcon]]، واعرضه مرتين جوه الـ [[<p>]] الموجودين، بحيث كل ساعة تاخد لون السطر بتاعها. (من «SVG جوه JSX»)`,
+              done: R`ساعتين بلونين مختلفين، والـ Console فاضي، والرسمة مكتوبة مرة واحدة.`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`/* ملف المصمم:
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="9">
+  <path d="M12 7v5l3 3">
+</svg>
+*/
+
+export default function App() {
+  return (
+    <main>
+      <p style={{ color: 'teal' }}>بنفتح 9 الصبح</p>
+      <p style={{ color: 'crimson' }}>بنقفل 9 بالليل</p>
+    </main>
+  );
+}`,
+                checks: [
+                  { say: R`[[ClockIcon]] اترسم مرتين، مرة في كل سطر، وفيه الدايرة والعقارب`, run: R`return renders('ClockIcon') === 2 && $$('p').length === 2 && $$('p').every(p => p.querySelectorAll('svg circle').length === 1 && p.querySelectorAll('svg path').length === 1)` },
+                  { say: R`كل ساعة بلون الكلام اللي جنبها`, run: R`return $$('svg').length === 2 && $$('svg').every(s => getComputedStyle(s).stroke === getComputedStyle(s.closest('p')).color)` },
+                  { say: R`سُمك الخط وصل للمتصفح`, run: R`return $$('svg').length === 2 && $$('svg').every(s => s.getAttribute('stroke-width') === '2')` },
+                  { say: R`الـ Console من غير أحمر`, run: R`return $$('svg').length === 2 && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "stroke-width بالشرطة: الشكل صح والـ Console أحمر", code: R`function ClockIcon() {
+  return <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></svg>;
+}
+export default function App() {
+  return <main><p style={{ color: 'teal' }}><ClockIcon /> بنفتح 9 الصبح</p><p style={{ color: 'crimson' }}><ClockIcon /> بنقفل 9 بالليل</p></main>;
+}` },
+                  { why: "اللون فضل أسود زي ملف المصمم", code: R`function ClockIcon() {
+  return <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></svg>;
+}
+export default function App() {
+  return <main><p style={{ color: 'teal' }}><ClockIcon /> بنفتح 9 الصبح</p><p style={{ color: 'crimson' }}><ClockIcon /> بنقفل 9 بالليل</p></main>;
+}` }
+                ],
+                also: [R`const ClockIcon = ({ color }) => (
+  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="9"></circle>
+    <path d="M12 7v5l3 3"></path>
+  </svg>
+);
+export default function App() {
+  return <main><p style={{ color: 'teal' }}>بنفتح 9 الصبح <ClockIcon color="teal" /></p><p style={{ color: 'crimson' }}>بنقفل 9 بالليل <ClockIcon color="crimson" /></p></main>;
+}`] },
+              sol: R`~~~react 170 App.jsx
+function ClockIcon() {
+  return (
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 3" />
+    </svg>
+  );
+}
+
+export default function App() {
+  return (
+    <main>
+      <p style={{ color: 'teal' }}><ClockIcon /> بنفتح 9 الصبح</p>
+      <p style={{ color: 'crimson' }}><ClockIcon /> بنقفل 9 بالليل</p>
+    </main>
+  );
+}
+~~~
+
+- ٣ أسامي اتغيرت لـ camelCase، و [[<circle>]] و [[<path>]] اتقفلوا في نفسهم. [[viewBox]] كانت camelCase من الأول في SVG نفسه.
+- [[#000]] بقت [[currentColor]]: من غيرها الساعتين سود مهما كان لون السطر.` }
+          ],
+          sol: R`**[[class]]:** الصفحة بتفضل شغالة، والـ Console فيه [[Invalid DOM property $__btclass$__bt. Did you mean $__btclassName$__bt?]].
+
+**[[<input>]] من غير قفلة:** الصفحة بتقف خالص، لأن الكود نفسه متحوّلش. دي غلطة كتابة، مش تحذير.`,
+          ref: [{ t: "React: Writing Markup with JSX", url: "https://react.dev/learn/writing-markup-with-jsx" }, { t: "React: JavaScript in JSX with Curly Braces", url: "https://react.dev/learn/javascript-in-jsx-with-curly-braces" }, { t: "React DOM: Common components (hidden, data-*)", url: "https://react.dev/reference/react-dom/components/common" }, { t: "React DOM: All SVG components", url: "https://react.dev/reference/react-dom/components#all-svg-components" }]
+        },
+        {
+          cmd: "className و style",
+          title: "الشكل في React: ملف CSS بـ className، ولا style؟",
+          learn: R`تكتب CSS في ملف وتوصّله بالـ component، وتستخدم [[style]] للقيمة اللي جاية من البيانات بس، وتعرف الرقم فيها بيبقى px إمتى، وتزوّد class بشرط.`,
+          out: R`شريط «نسبة الحجز» عرضه محسوب من الأرقام، ولونه بيتغيّر لوحده لما العيادة تزحم.`,
+          pre: [{ to: "react/JSX", why: R`[[className]] والـ object جوه [[style={{ }}]] اتشرحوا هناك` }, { to: "css", why: R`القواعد نفسها CSS عادي زي ما خدته` }],
+          desc: R`الشكل بييجي من مكانين. **[[className]] مع ملف CSS** لكل اللي معروف وانت بتكتب: الألوان، والمسافات، والـ [[:hover]]. و **[[style]]** للقيمة اللي مش معروفة غير لما البيانات توصل، زي عرض شريط من عدد الحجوزات. الدرس ده بيخليك تختار صح، وتجمع الاتنين.`,
+          example: R`import './App.css'
+
+const booked = 14
+const total = 20
+
+export default function App() {
+  const percent = (booked / total) * 100
+  return (
+    <div className="track">
+      <div className={percent >= 80 ? 'fill busy' : 'fill'} style={{ width: percent + '%' }} />
+    </div>
+  )
+}`,
+          try: R`في صندوق «نسبة الحجز» غيّر [[booked]] لـ 5، وبعدها امسح [[+ '%']] من العرض. قبل كل واحدة قول الشريط هيبقى عرضه كام.`,
+          flag: "script",
+          deep: {
+            why: R`لو كل الشكل في [[style]]، مش هتعرف تكتب [[:hover]] ولا media queries، ونفس اللون هيتكرر في ٢٠ مكان. ولو كل الشكل في classes، هتحتاج class لكل عرض من ٠ لـ ١٠٠.`,
+            how: R`[[className="fill"]] بتوصل للصفحة [[class="fill"]]، والمتصفح بيدوّر على القاعدة في ملف الـ CSS. و [[style]] بتتكتب على العنصر نفسه كـ inline style، فبتغلب أي class.`,
+            when: R`اسأل: «القيمة دي معروفة وانا بكتب الـ CSS؟» آه: class. لأ، بتتحسب من البيانات: [[style]]. وحالتين أو تلاتة معروفين (مفتوح، زحمة، قافل) دول classes، حتى لو البيانات هي اللي بتختار.`,
+            mistakes: R`تنسى المسافة بين اسمين ([['fill' + 'busy']])، فتطلع class واحدة اسمها [[fillbusy]] ومفيش رسالة. وتكتب [[width: 70]] وانت عايز ٧٠٪، فتطلع 70px. وتفتكر إن [[import './App.css']] بيخلي القواعد للـ component ده بس: بتتطبق على الصفحة كلها.`
+          },
+          teach: R`## المشكلة: عرض محدش يعرفه
+
+عيادة حجزت ١٤ ميعاد من ٢٠، وعايز شريط متلوّن لحد النسبة دي. لون الشريط واستدارته تعرفهم وانت بتكتب الـ CSS. عرضه لأ: النهارده ٧٠٪، وبكرة حاجة تانية. فمحتاج مكانين للشكل: واحد للثابت، وواحد للي جاي من البيانات.
+
+---
+
+## ١. ملف CSS و [[className]]
+
+[[className]] هي [[class]] بتاعة HTML، والقواعد في ملف CSS عادي. React مبتفرضش طريقة للـ CSS. في Vite بتعمل import للملف من الـ component وخلاص:
+
+~~~react 190 App.jsx
 import './App.css';
 
 export default function App() {
@@ -2768,11 +3175,13 @@ export default function App() {
 .badge { background: #dff3ee; color: #0b5c53; padding: 2px 10px; border-radius: 99px; font-size: 14px; }
 ~~~
 
-[[import './App.css']] من غير [[from]]: «حمّل الملف ده»، مش «هات منه حاجة». وخد بالك: القواعد دي بتتطبق على **الصفحة كلها** مش على الـ component ده بس، فاسم زي [[.title]] ممكن يتخانق مع component تاني. (في مشروع من غير أداة build، بتحط [[<link rel="stylesheet">]] في [[index.html]] عادي.)
+[[import './App.css']] من غير [[from]]: «حمّل الملف ده»، مش «هات منه حاجة». وخد بالك: القواعد بتتطبق على **الصفحة كلها** مش على الـ component ده بس، فاسم عام زي [[.title]] ممكن يتخانق مع component تاني. (في صفحة من غير أداة build بتحط [[<link rel="stylesheet">]] في الـ HTML زي زمان.)
 
-### [[style]]: للقيمة اللي جاية من الداتا
+---
 
-~~~react 200 نسبة الحجز من الداتا، والباقي CSS App.tsx
+## ٢. [[style]]: للقيمة اللي جاية من الداتا
+
+~~~react 120 نسبة الحجز App.jsx
 import './App.css';
 
 const booked = 14;
@@ -2793,13 +3202,13 @@ export default function App() {
 .fill { background: #0b7a6f; border-radius: 99px; height: 100%; }
 ~~~
 
-عرض الشريط محدش يعرفه وهو بيكتب الـ CSS، فمكانه [[style]]. اللون والاستدارة معروفين من الأول، فمكانهم [[className]]. ده كلام وثائق React: [[style]] للقيم اللي مش معروفة مقدمًا بس، والباقي classes أكفأ. وكمان [[style]] مفيهاش [[:hover]] ولا media queries.
+العرض بس هو اللي في [[style]]، والباقي في الـ class. ده كلام وثائق React: [[style]] للقيم اللي مش معروفة مقدمًا، والـ classes أكفأ لكل حاجة تانية.
 
 ### الرقم بيبقى [[px]]… إلا لما ميبقاش
 
 **توقّع:** الـ object ده فيه ٤ أرقام. كام واحد هياخد [[px]]؟
 
-~~~react 150 بص على الـ Console App.tsx
+~~~react 90 بص على الـ Console App.jsx
 export default function App() {
   return (
     <div id="box" style={{ width: 200, opacity: 0.5, lineHeight: 2, zIndex: 3 }}>
@@ -2809,284 +3218,112 @@ export default function App() {
 }
 
 // بنقرا الـ HTML بعد ما React ترسمه
-setTimeout(() => console.log(document.querySelector('#box')!.getAttribute('style')), 100);
+setTimeout(() => console.log(document.querySelector('#box').getAttribute('style')), 100);
 ~~~
 
 ~~~text الـ Console
 width: 200px; opacity: 0.5; line-height: 2; z-index: 3;
 ~~~
 
-واحد بس. React بتزوّد [[px]] على الأرقام، **إلا** في الخصائص اللي مالهاش وحدة أصلًا: [[opacity]] و [[lineHeight]] و [[zIndex]] و [[fontWeight]] و [[flexGrow]] وأخواتهم. ولو عايز وحدة تانية اكتبها نص: [[padding: '1rem']].
+واحد بس. React بتزوّد [[px]] على الأرقام، **إلا** في الخصائص اللي ملهاش وحدة أصلًا: [[opacity]] و [[lineHeight]] و [[zIndex]] و [[fontWeight]] و [[flexGrow]] وأخواتهم. وأي وحدة تانية بتتكتب نص: [[padding: '1rem']] و [[width: '70%']].
 
-### class بشرط، وكذا class
+---
 
-[[className]] نص، فلو عايز class يتزوّد بشرط ابني النص بـ JavaScript:
+## ٣. class بشرط، وكذا class
 
-~~~react 190 App.tsx
+[[className]] نص، فلو عايز class يتزوّد بشرط، ابني النص بـ JavaScript. ميعاد ٤ محجوز، و ٥ فاضي وهو آخر ميعاد في اليوم:
+
+~~~react 150 App.jsx
 import './App.css';
 
-const slots = { four: 'محجوز', five: 'فاضي' };
+const fourBooked = true;
+const fiveBooked = false;
 
 export default function App() {
-  const isBooked = slots.four === 'محجوز';
-  const isLast = true;
   return (
     <main>
-      <p className={'slot ' + (isBooked ? 'booked' : '')}>٤:٠٠</p>
-      <p className={['slot', !isBooked && 'booked', isLast && 'last'].filter(Boolean).join(' ')}>٥:٠٠</p>
+      <p className={'slot ' + (fourBooked ? 'booked' : '')}>4:00</p>
+      <p className={['slot', fiveBooked && 'booked', 'last'].filter(Boolean).join(' ')}>5:00</p>
     </main>
   );
 }
 //// App.css
 .slot { border: 1px solid #0b7a6f; border-radius: 8px; padding: 8px 14px; max-width: 160px; margin: 0 0 8px; }
-.booked { background: #eceff0; border-color: #b9c4c2; color: #6a7775; text-decoration: line-through; }
+.booked { background: #eceff0; border-color: #b9c4c2; color: #5b6866; text-decoration: line-through; }
 .last { border-style: dashed; }
 ~~~
 
-- الأول شرط واحد: [[slot booked]] أو [[slot ]].
-- التاني لما الشروط تكتر: array فيها الأسامي، و [[filter(Boolean)]] بيشيل اللي طلع [[false]]، و [[join(' ')]] بيلزق الباقي. طلعوا [[slot booked]] و [[slot last]].
+**الأول شرط واحد:** [['slot ' + ...]] طلع [[slot booked]]. المسافة اللي بعد [[slot]] مهمة، هي اللي بتفصل الاسمين.
 
-ولو ده بيتكرر في كل حتة، فيه مكتبة صغيرة اسمها [[classnames]] وثائق React بتذكرها: [[cn('slot', { booked: isBooked, last: isLast })]].
+**التاني لما الشروط تكتر.** امشي معاه خطوة خطوة:
 
----
-
-## ٤. خصائص هتقابلها
-
-### [[hidden]]
-
-[[<p hidden>]] العنصر موجود في الـ DOM ومش ظاهر، لا للعين ولا لقارئ الشاشة. وبتقبل قيمة: [[<p hidden={!isOpen}>]]. الفرق بينها وبين إنك متعرضش العنصر أصلًا في درس «conditional rendering».
-
-### [[data-*]] و [[aria-*]]: الشرطة بتفضل
-
-دول الاستثناء من camelCase، بيتكتبوا زي HTML: [[data-branch="maadi"]] و [[aria-label="إغلاق"]].
-
-~~~react 130 App.tsx
-export default function App() {
-  return <button data-branch="maadi" aria-label="احجز في فرع المعادي">احجز</button>;
-}
-
-setTimeout(() => console.log(document.querySelector('button')!.dataset.branch), 100);
-~~~
-
-[[data-*]] بيعلّق نص على العنصر، والكود اللي بره React (اختبار، أو أداة إحصائيات) يقراه بـ [[dataset]]. جوه React نادر ما تحتاجه: الـ component عارف الداتا بتاعته من الـ props والـ state، فميخزنهاش في الـ DOM ويرجع يقراها.
-
-### SVG جوه JSX
-
-كل عناصر SVG شغالة: [[<svg>]] و [[<path>]] و [[<circle>]] و [[<linearGradient>]] وغيرهم، بنفس القاعدة: [[stroke-width]] بقت [[strokeWidth]]، و [[text-anchor]] بقت [[textAnchor]]. واللي فيها [[:]] كمان: [[xlink:href]] بقت [[xlinkHref]] (قديمة، و [[href]] لوحدها بتكفي في المتصفحات الحديثة). ولأن الأيقونة بقت JSX، تاخد لونها من الداتا:
-
-~~~react 150 App.tsx
-function Tick({ color }: { color: string }) {
-  return (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" aria-hidden="true">
-      <path d="M4 12l5 5L20 6" />
-    </svg>
-  );
-}
-
-export default function App() {
-  return <p><Tick color="teal" /> اتأكد الحجز <Tick color="crimson" /></p>;
-}
-~~~
-
-### «React does not recognize the ... prop»
-
-~~~text الـ Console
-React does not recognize the $__btisOpen$__bt prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase $__btisopen$__bt instead. If you accidentally passed it from a parent component, remove it from the DOM element.
-~~~
-
-معناها: حطيت على عنصر HTML خاصية ملهاش معنى عند المتصفح. أسبابها الأربعة:
-
-| السبب | الحل |
+| الخطوة | الناتج |
 |---|---|
-| عدّيت كل الـ props لعنصر بـ [[<div {...props}>]]، ومنهم واحدة بتاعتك | خد اللي يخصك الأول: [[const { isOpen, ...rest } = props]]، وبعدها [[<div {...rest}>]] (درس «props») |
-| عايز تعلّق داتا على العنصر | [[data-open="true"]] |
-| خاصية جديدة في المتصفح و React لسه متعرفهاش | اكتبها بحروف صغيرة كلها |
-| كتبت الـ component بحرف صغير | [[<MyButton />]] مش [[<myButton />]] |
+| [[['slot', fiveBooked && 'booked', 'last'] ]] | [[['slot', false, 'last'] ]] |
+| [[.filter(Boolean)]] بيشيل اللي مش «آه» | [[['slot', 'last'] ]] |
+| [[.join(' ')]] بيلزقهم بمسافة | [['slot last']] |
 
----
+ولو ده بيتكرر في كل حتة، وثائق React بتذكر مكتبة صغيرة بتعمله: [[classnames]]. مش متاحة في الصندوق، فجرّبها في [[react-lab]]:
 
-## ٥. المثال كله سطر سطر
-
-~~~react 230 App.tsx
-type User = { name: string; avatar: string; isAdmin: boolean };
-
-function Profile({ user }: { user: User }) {
-  const initials = user.name.slice(0, 2).toUpperCase();
-  return (
-    <>
-      <img src={user.avatar} alt={user.name} className="avatar" />
-      <label htmlFor="bio">Bio</label>
-      <textarea id="bio" defaultValue="" />
-      <p style={{ color: 'gray', fontSize: 14 }}>{initials}</p>
-      {user.isAdmin ? <span>Admin</span> : null}
-    </>
-  );
-}
-
-const circle = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="40" height="40"%3E%3Ccircle cx="20" cy="20" r="20" fill="teal"/%3E%3C/svg%3E';
-
-export default function App() {
-  return <Profile user={{ name: 'sara', avatar: circle, isAdmin: true }} />;
-}
+~~~bash
+npm install classnames
 ~~~
 
-- [[type User = {...}]]: TypeScript بس. بيوصف شكل الـ object: [[name]] نص، و [[avatar]] نص (لينك الصورة)، و [[isAdmin]] صح أو غلط.
-- [[({ user }: { user: User })]]: الـ component بياخد object واحد (الـ props) و [[{ user }]] بتطلّع منه خانة [[user]]، واللي بعد [[:]] نوعها. التفاصيل في درس «props».
-- [[slice(0, 2)]] بتاخد أول حرفين: [[sa]]، و [[toUpperCase()]] بتكبّرهم: [[SA]]. أي حساب مكانه هنا قبل الـ [[return]]، مش جوه الـ JSX.
-- [[<>]]: عايزين نرجّع ٥ حاجات من غير [[<div>]] زيادة.
-- [[htmlFor="bio"]]: بتربط الـ label بالعنصر اللي [[id]] بتاعه [[bio]]، فلو ضغطت على كلمة Bio المؤشر يروح للخانة.
-- [[defaultValue]]: قيمة أولى والمتصفح يمسك الباقي (الفرق بينها وبين [[value]] في درس «controlled input»).
-- [[{user.isAdmin ? <span>Admin</span> : null}]]: مفيش [[if]] جوه [[{ }]]، لأن [[{ }]] بتاخد **expression** (حاجة ليها قيمة) و [[if]] جملة. فبنستخدم الـ ternary: [[شرط ? لو صح : لو غلط]]. و [[null]] معناها «متعرضش حاجة».
+~~~jsx
+import cn from 'classnames'
 
-وده اللي وصل للمتصفح (قسمناه سطور، ومن غير لينك الصورة):
-
-~~~text الناتج (Chrome)
-<img alt="sara" class="avatar" src="...">
-<label for="bio">Bio</label>
-<textarea id="bio"></textarea>
-<p style="color: gray; font-size: 14px;">SA</p>
-<span>Admin</span>
+<p className={cn('slot', fourBooked && 'booked')}>4:00</p>
+<p className={cn('slot', { booked: fiveBooked, last: true })}>5:00</p>
 ~~~
 
-React رجّعت [[className]] لـ [[class]]، و [[htmlFor]] لـ [[for]]، و [[fontSize: 14]] لـ [[font-size: 14px]]. ومفيش أي عنصر حوالين الكل: الـ Fragment مبيظهرش.
-
----
-
-## ٦. الـ error اللي هتشوفه كتير: Objects are not valid
-
-اكتب [[{user}]] بدل [[{initials}]] في الصندوق اللي فوق. الصفحة كلها بتختفي، والرسالة:
-
-~~~text الـ Console
-Objects are not valid as a React child (found: object with keys {name, avatar, isAdmin}). If you meant to render a collection of children, use an array instead.
-~~~
-
-React بتعرف ترسم نص ورقم وعناصر و arrays منهم، لكن object عادي مش عارفة تحوّله لإيه. والرسالة بتقولك الـ object فيه إيه ([[keys {name, avatar, isAdmin}]])، فتعرف هو مين. الحل تختار الخانة: [[{user.name}]]. ونفس الرسالة مع [[Date]]: حوّله لنص الأول، زي [[formatVisit]].
+الأول طلع [[slot booked]]، والتاني [[slot last]]: كل خانة في الـ object اسمها class، وقيمتها «يتحط ولا لأ».
 
 ---
 
 ## الخلاصة
 
-| HTML | JSX | ليه |
-|---|---|---|
-| [[class]] و [[for]] | [[className]] و [[htmlFor]] | كلمتين محجوزين |
-| [[maxlength]] و [[stroke-width]] | [[maxLength]] و [[strokeWidth]] | أسامي خانات في object |
-| [[data-x]] و [[aria-x]] | زي ما هما | استثناء قديم |
-| [[style="font-size: 14px"]] | [[style={{ fontSize: 14 }}]] | object، camelCase، والرقم px إلا في اللي من غير وحدة |
-| [[<img>]] | [[<img />]] | أي tag لازم يتقفل |
-| أكتر من عنصر | [[<>...</>]] | الـ return قيمة واحدة |
-| [[if]] | [[? :]] أو متغير قبل الـ return | [[{ }]] بتاخد expression بس |`,
+| عايز | تكتب |
+|---|---|
+| شكل ثابت، أو [[:hover]]، أو media query | [[className]] وملف CSS |
+| قيمة بتتحسب من البيانات | [[style={{ width: percent + '%' }}]] |
+| رقم من غير وحدة | [[px]]، إلا في [[opacity]] و [[lineHeight]] وأخواتهم |
+| class بشرط | [['slot ' + (isBooked ? 'booked' : '')]] |`,
           lines: [
-            R`بيوصف شكل بيانات المستخدم لـ TypeScript: الاسم والصورة نصوص، و [[isAdmin]] صح أو غلط. لو حد بعت user ناقصه حاجة، المحرر هيعلّم عليه قبل ما تشغّل.`,
-            R`component بياخد prop اسمها [[user]]. الـ [[{ user }]] destructuring: بنطلّع [[user]] من object الـ props على طول بدل ما نكتب [[props.user]] كل مرة.`,
-            R`حساب JavaScript عادي قبل الـ [[return]]: أول حرفين من الاسم بحروف كبيرة. بيتحسب من جديد في كل render، فلو الاسم اتغير الحروف تتغير معاه.`,
-            R`القوس عشان الـ JSX على كذا سطر؛ من غيره JavaScript هتحط [[;]] بعد [[return]] وترجّع [[undefined]].`,
-            R`Fragment: الـ component بيرجّع حاجة واحدة من بره، و [[<>]] بيلم الصورة والـ label والباقي من غير ما يضيف [[div]] زيادة في الـ DOM (اللي ممكن يبوّظ تنسيق flex أو grid).`,
-            R`الأقواس [[{user.avatar}]] بتحط قيمة JavaScript في الـ attribute بدل نص ثابت. [[className]] بدل [[class]] لأن [[class]] كلمة محجوزة في JavaScript، والـ [[/>]] لازم لأن JSX مبتقبلش [[<img>]] من غير قفلة زي HTML.`,
-            R`[[htmlFor]] بدل [[for]] (برضه كلمة محجوزة)، وبتطلع في الـ DOM [[for="bio"]]: بتربط الـ label بالعنصر اللي [[id]] بتاعه [[bio]]، فالضغط على الكلمة يحط الـ focus في الخانة وقارئ الشاشة يقرا اسمها.`,
-            R`[[defaultValue]] قيمة أولى بس، وبعدها المتصفح هو اللي ماسك النص اللي بيتكتب (uncontrolled). لو كتبت [[value=""]] من غير [[onChange]] الخانة هتتقفل ومحدش يقدر يكتب فيها، و React هتطلع warning.`,
-            R`[[style]] في JSX بياخد object مش نص: القوس الأول معناه «JavaScript جاي»، والتاني هو الـ object نفسه. أسامي الخصائص camelCase ([[fontSize]] مش [[font-size]])، و [[14]] هنا بتطلع [[14px]]. (مش كل رقم: [[opacity]] و [[lineHeight]] بيفضلوا من غير وحدة.)`,
-            R`مفيش [[if]] جوه JSX لأن المكان ده مستني قيمة مش جملة، فبنستخدم [[? :]]: لو أدمن اعرض الـ span، غير كده [[null]] اللي React مبترسمش منها حاجة.`,
-            R`قفلة الـ Fragment: كل اللي جواه اترسم من غير عنصر زيادة.`,
-            R`قفلة قوس الـ JSX اللي بعد [[return]].`,
-            R`قفلة الـ component [[Profile]].`
+            R`بيحمّل ملف الـ CSS مع الـ component.`,
+            R`عدد المحجوز.`,
+            R`عدد المواعيد كلها.`,
+            R`الـ component.`,
+            R`النسبة بتتحسب مرة، وهتتستخدم مرتين تحت.`,
+            R`القوس عشان الـ JSX على كذا سطر.`,
+            R`الخلفية الرمادي: شكلها ثابت، فـ class بس.`,
+            R`اللون من class بتتختار بشرط، والعرض من البيانات في [[style]].`,
+            R`قفلة [[track]].`,
+            R`قفلة قوس الـ [[return]].`,
+            R`قفلة [[App]].`
           ],
           practice: [
-            { lvl: "تطبيق", t: R`**صلّح الكود البايظ:** ده HTML متلزّق جوه component. شغّله واقرا، وصلّح لحد ما الكارت يظهر والـ Console يبقى فاضي. (من قسم ١)`,
-              done: R`الكارت ظاهر بخانة التاريخ والخط، والـ Console مفيهوش أحمر، والضغط على «اليوم» بيودّي للخانة.`,
-              work: { react: true, h: 220, file: "App.jsx",
-                start: R`export default function App() {
-  return (
-    <h3 class="title">احجز ميعاد</h3>
-    <label for="day">اليوم</label>
-    <input id="day" type="date" readonly>
-    <hr>
-    <p style="color: teal; font-weight: bold">الكشف ٣٠٠ جنيه</p>
-  );
-}`,
-                checks: [
-                  { say: R`العنوان والخانة والسعر ظاهرين`, run: R`return !!$('h3.title') && !!$('#day') && text().includes('٣٠٠ جنيه')` },
-                  { say: R`الـ label مربوط بالخانة`, run: R`return !!$('label') && $('label').htmlFor === 'day'` },
-                  { say: R`السعر لونه teal وخطه تقيل`, run: R`const p = $$('p').find(x => x.textContent.includes('٣٠٠')); return !!p && getComputedStyle(p).color === 'rgb(0, 128, 128)' && getComputedStyle(p).fontWeight === '700'` },
-                  { say: R`الخانة للقراية بس، وفيه خط فاصل`, run: R`return !!$('#day') && $('#day').readOnly === true && !!$('hr')` },
-                  { say: R`الـ Console من غير أحمر`, run: R`return !!$('h3') && logs('error').length === 0` }
-                ] },
-              sol: R`~~~react 220 App.jsx
-export default function App() {
-  return (
-    <>
-      <h3 className="title">احجز ميعاد</h3>
-      <label htmlFor="day">اليوم</label>
-      <input id="day" type="date" readOnly />
-      <hr />
-      <p style={{ color: 'teal', fontWeight: 'bold' }}>الكشف ٣٠٠ جنيه</p>
-    </>
-  );
-}
-~~~
-
-- بالترتيب اللي الرسايل بتطلع بيه: [[<>]] حوالين الكل، ثم قفل [[<input />]] و [[<hr />]]، ثم [[className]] و [[htmlFor]] و [[readOnly]]، ثم [[style]] كـ object.
-- [[readonly]] بحروف صغيرة الصفحة كانت شغالة بيها، بس فيه رسالة في الـ Console. متكتفيش بإن «شكلها صح».
-- **الغلطة الشائعة:** [[style={ color: 'teal' }]] بقوس واحد: خطأ كتابة، لأن القوس الواحد مستني expression.` },
-            { lvl: "تطبيق", t: R`**ابني:** كارت خدمة من الـ object ده، من غير ما تكتب أي كلمة أو رقم منه بإيدك في الـ JSX: الاسم في [[h3]]، والمدة، والسعر بعد الخصم محسوب بدالة [[finalPrice]] بتناديها جوه الأقواس. (من قسم ٢)`,
-              done: R`الشروط ✓، ولما تغيّر أي رقم في [[service]] الكارت بيتغير لوحده.`,
-              work: { react: true, h: 190, file: "App.jsx",
-                start: R`const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
-
-function finalPrice(price, discount) {
-  // رجّع السعر بعد ما تشيل منه discount في المية
-}
-
-export default function App() {
-  return (
-    <article>
-      <h3>الاسم هنا</h3>
-      <p id="time"></p>
-      <p id="price"></p>
-    </article>
-  );
-}`,
-                checks: [
-                  { say: R`الاسم من الـ object`, run: R`return text('h3').trim() === 'تنضيف أسنان'` },
-                  { say: R`المدة ظاهرة ومعاها كلمة «دقيقة»`, run: R`return /40/.test(text('#time')) && /دقيقة/.test(text('#time'))` },
-                  { say: R`السعر بعد الخصم [[400]]`, run: R`return /(^|\D)400(\D|$)/.test(text('#price'))` },
-                  { say: R`الرقم [[400]] مش مكتوب في الكود، والدالة بتتنادى جوه الأقواس`, run: R`return !/400/.test(src) && /\{\s*finalPrice\(/.test(src)` }
-                ] },
-              sol: R`~~~react 190 App.jsx
-const service = { name: 'تنضيف أسنان', minutes: 40, price: 500, discount: 20 };
-
-function finalPrice(price, discount) {
-  return price - (price * discount) / 100;
-}
-
-export default function App() {
-  return (
-    <article>
-      <h3>{service.name}</h3>
-      <p id="time">{service.minutes} دقيقة</p>
-      <p id="price">{finalPrice(service.price, service.discount)} جنيه بدل {service.price}</p>
-    </article>
-  );
-}
-~~~
-
-- [[{finalPrice(...)}]] بتتنادى وقت الرسم، والناتج رقم فبيظهر.
-- **الغلطة الشائعة:** تنسى [[return]] جوه [[finalPrice]]، فترجّع [[undefined]] والمكان يفضى من غير رسالة.
-- لو كتبت [[<h3>service.name</h3>]] من غير أقواس هتشوف الكلمة نفسها.` },
-            { lvl: "تطبيق", t: R`**class بشرط و style من الداتا:** شريط «نسبة الإشغال» لعيادة: عرض [[.fill]] = المحجوز من الكل، ولو النسبة ٨٠٪ أو أكتر الشريط ياخد class زيادة اسمها [[busy]]. (من قسم ٣)`,
-              done: R`العرض ٨٥٪ والشريط أحمر، ولو غيّرت [[booked]] لـ 5 يبقى ٢٥٪ ومن غير [[busy]].`,
-              work: { react: true, h: 170, file: "App.jsx",
+            { lvl: "تطبيق", t: R`**class بشرط و style من البيانات:** دالة [[bar]] بترسم شريط لكل عيادة، وبتتنادى ٣ مرات بأرقام مختلفة. خلّي عرض [[.fill]] = المحجوز من الكل، ولو النسبة ٨٠٪ أو أكتر ياخد كمان class اسمها [[busy]]. (من قسم ٢ و ٣)`,
+              done: R`الشريط الأول والتالت أحمر، والتاني قصير وأخضر، من غير ما تكتب رقم العرض بإيدك.`,
+              work: { react: true, h: 210, file: "App.jsx",
                 start: R`import './App.css';
 
-const booked = 17;
-const total = 20;
+function bar(booked, total) {
+  return (
+    <div className="track">
+      <div className="fill" />
+    </div>
+  );
+}
 
 export default function App() {
   return (
     <main>
-      <p>محجوز {booked} من {total}</p>
-      <div className="track">
-        <div className="fill" />
-      </div>
+      <p>عيادة النخيل: 17 من 20</p>
+      {bar(17, 20)}
+      <p>صالون ورد: 3 من 12</p>
+      {bar(3, 12)}
+      <p>مركز خطوة: 8 من 10</p>
+      {bar(8, 10)}
     </main>
   );
 }
@@ -3095,25 +3332,77 @@ export default function App() {
 .fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
 .busy { background: #c0392b; }`,
                 checks: [
-                  { say: R`عرض الشريط ٨٥٪ من ٣٠٠`, run: R`const w = $('.fill').getBoundingClientRect().width; return Math.abs(w - 255) < 1` },
-                  { say: R`الشريط واخد [[busy]] ولونه أحمر`, run: R`return $('.fill').classList.contains('busy') && getComputedStyle($('.fill')).backgroundColor === 'rgb(192, 57, 43)'` },
-                  { say: R`لسه واخد [[fill]]`, run: R`return !!$('.track > .fill')` },
-                  { say: R`الـ class والعرض محسوبين من [[booked]] و [[total]]، مش مكتوبين`, run: R`return !/85|255/.test(src) && /booked\s*\/\s*total/.test(src) && !/className="[^"]*busy/.test(src)` }
-                ] },
-              sol: R`~~~react 170 App.jsx
+                  { say: R`العرض ٨٥٪ و ٢٥٪ و ٨٠٪ من الشريط`, run: R`const w = $$('.track > .fill').map(e => Math.round(e.getBoundingClientRect().width)); return w.join() === '255,75,240'` },
+                  { say: R`الأول أحمر والتاني لأ`, run: R`const c = $$('.track > .fill').map(e => getComputedStyle(e).backgroundColor); return c[0] === 'rgb(192, 57, 43)' && c[1] === 'rgb(11, 122, 111)'` },
+                  { say: R`والتالت أحمر: ٨٠٪ بالظبط محسوبة`, run: R`const f = $$('.track > .fill'); return f.length === 3 && getComputedStyle(f[2]).backgroundColor === 'rgb(192, 57, 43)'` },
+                  { say: R`اللون جاي من class اسمها [[busy]]، مش من [[style]]`, run: R`const f = $$('.fill'); return f.length === 3 && f[0].classList.contains('busy') && !f[1].classList.contains('busy') && f.every(e => !e.style.background && !e.style.backgroundColor)` }
+                ],
+                bad: [
+                  { why: "busy مكتوبة على طول من غير شرط", code: R`import './App.css';
+function bar(booked, total) {
+  return <div className="track"><div className="fill busy" style={{ width: (booked / total) * 100 + '%' }} /></div>;
+}
+export default function App() { return <main>{bar(17, 20)}{bar(3, 12)}{bar(8, 10)}</main>; }
+//// App.css
+.track { background: #e3eae8; border-radius: 99px; height: 14px; width: 300px; }
+.fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
+.busy { background: #c0392b; }` },
+                  { why: "أكبر من 80 بدل أكبر من أو يساوي", code: R`import './App.css';
+function bar(booked, total) {
+  const percent = (booked / total) * 100;
+  return <div className="track"><div className={'fill ' + (percent > 80 ? 'busy' : '')} style={{ width: percent + '%' }} /></div>;
+}
+export default function App() { return <main>{bar(17, 20)}{bar(3, 12)}{bar(8, 10)}</main>; }
+//// App.css
+.track { background: #e3eae8; border-radius: 99px; height: 14px; width: 300px; }
+.fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
+.busy { background: #c0392b; }` },
+                  { why: "العرض رقم، فطلع px مش نسبة", code: R`import './App.css';
+function bar(booked, total) {
+  const percent = (booked / total) * 100;
+  return <div className="track"><div className={'fill ' + (percent >= 80 ? 'busy' : '')} style={{ width: percent }} /></div>;
+}
+export default function App() { return <main>{bar(17, 20)}{bar(3, 12)}{bar(8, 10)}</main>; }
+//// App.css
+.track { background: #e3eae8; border-radius: 99px; height: 14px; width: 300px; }
+.fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
+.busy { background: #c0392b; }` }
+                ],
+                also: [R`import './App.css';
+const bar = (booked, total) => {
+  const isBusy = booked >= total * 0.8;
+  return (
+    <div className="track">
+      <div className={['fill', isBusy && 'busy'].filter(Boolean).join(' ')} style={{ width: $__bt$__{(100 * booked) / total}%$__bt }}></div>
+    </div>
+  );
+};
+export default function App() { return <main>{bar(17, 20)}{bar(3, 12)}{bar(8, 10)}</main>; }
+//// App.css
+.track { background: #e3eae8; border-radius: 99px; height: 14px; width: 300px; }
+.fill { background: #0b7a6f; border-radius: 99px; height: 100%; width: 0; }
+.busy { background: #c0392b; }`] },
+              sol: R`~~~react 210 App.jsx
 import './App.css';
 
-const booked = 17;
-const total = 20;
-
-export default function App() {
+function bar(booked, total) {
   const percent = (booked / total) * 100;
   return (
+    <div className="track">
+      <div className={'fill ' + (percent >= 80 ? 'busy' : '')} style={{ width: percent + '%' }} />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
     <main>
-      <p>محجوز {booked} من {total}</p>
-      <div className="track">
-        <div className={'fill ' + (percent >= 80 ? 'busy' : '')} style={{ width: percent + '%' }} />
-      </div>
+      <p>عيادة النخيل: 17 من 20</p>
+      {bar(17, 20)}
+      <p>صالون ورد: 3 من 12</p>
+      {bar(3, 12)}
+      <p>مركز خطوة: 8 من 10</p>
+      {bar(8, 10)}
     </main>
   );
 }
@@ -3123,102 +3412,123 @@ export default function App() {
 .busy { background: #c0392b; }
 ~~~
 
-- [[percent]] محسوب مرة قبل الـ return ومستخدم مرتين، بدل ما الحساب يتكرر جوه الـ JSX.
-- [[width: percent + '%']] نص، عشان لو سبته رقم React هتكتب [[85px]].
-- المسافة في [['fill ']] مهمة: من غيرها هتطلع class واحدة اسمها [[fillbusy]].
-- اللون مكانه الـ class مش [[style]]: عندك حالتين معروفين، مش قيمة من الداتا.` },
-            { lvl: "سريع", t: R`**اقرا وتوقّع:** اكتب اللي هيظهر في الصفحة بالظبط لكل سطر، وبعدين شغّل الحل. (من «إيه بيظهر وإيه لأ» و «مكانين بس»)
+- [[percent]] محسوبة مرة ومستخدمة مرتين: للشرط وللعرض.
+- [[percent + '%']] نص. لو سبته رقم React هتكتب [[85px]].
+- اللون class مش [[style]]: عندك حالتين معروفين، مش قيمة من البيانات.
+- [[bar]] دالة عادية بترجّع JSX وبتتنادى جوه الأقواس. الدرس الجاي هتبقى component حقيقي بياخد الأرقام props.` },
+            { lvl: "تطبيق", t: R`**صلّح الساكت:** المواعيد المحجوزة مش باينة إنها محجوزة، والـ Console فاضي. وكمان كل ميعاد المفروض يبقى نص عرض الصفحة. فيه غلطة في الـ class وغلطة في العرض. افتح تاب Elements لو احتجت. (من «class بشرط» و «الرقم بيبقى px»)`,
+              done: R`المحجوز عليه خط، والاتنين بنص العرض.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import './App.css';
 
-~~~jsx
-const n = 0;
-<p>أ: {n}</p>
-<p>ب: {n > 0}</p>
-<p>ج: {null}{undefined}</p>
-<p>د: {[1, 2, 3]}</p>
-<p>هـ: {'{n}'}</p>
-<p>و: {n + 1} {'+'} 1</p>
-~~~`,
-              done: R`٦ إجابات مكتوبة قبل التشغيل، وعرفت سطر «أ» ليه مش فاضي.`,
-              sol: R`~~~react 230 App.jsx
-const n = 0;
+function slot(time, isBooked) {
+  return <p className={'slot' + (isBooked ? 'booked' : '')} style={{ width: 50 }}>{time}</p>;
+}
 
 export default function App() {
   return (
     <main>
-      <p>أ: {n}</p>
-      <p>ب: {n > 0}</p>
-      <p>ج: {null}{undefined}</p>
-      <p>د: {[1, 2, 3]}</p>
-      <p>هـ: {'{n}'}</p>
-      <p>و: {n + 1} {'+'} 1</p>
+      {slot('4:00', true)}
+      {slot('5:00', false)}
     </main>
   );
 }
-~~~
-
-~~~text الناتج
-أ: 0
-ب:
-ج:
-د: 123
-هـ: {n}
-و: 1 + 1
-~~~
-
-- **أ:** الصفر رقم، فبيظهر. دي أصل باج مشهور هتقابله في درس «conditional rendering».
-- **ب:** [[n > 0]] قيمتها [[false]]، ومبتظهرش.
-- **هـ:** النص [[{n}]] نفسه، لأنه جوه علامات تنصيص. كده بتكتب أقواس حقيقية في الصفحة.` },
-            { lvl: "تحدي", t: R`**أيقونة من HTML لـ JSX:** المصمم بعتلك SVG ده. حوّله لـ component اسمه [[ClockIcon]] بياخد لونه من prop اسمها [[color]]، واعرضه مرتين بلونين. (من «SVG جوه JSX»)`,
-              done: R`ساعتين بلونين مختلفين، والـ Console فاضي، والرسمة مكتوبة مرة واحدة.`,
-              work: { react: true, h: 170, file: "App.jsx",
-                start: R`/* ملف المصمم:
-<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="12" cy="12" r="9">
-  <path d="M12 7v5l3 3">
-</svg>
-*/
-
-export default function App() {
-  return (
-    <p>
-      مواعيد العمل
-    </p>
-  );
-}`,
+//// App.css
+.slot { box-sizing: border-box; border: 1px solid #0b7a6f; border-radius: 8px; padding: 8px 14px; margin: 0 0 8px; }
+.booked { color: #5b6866; text-decoration: line-through; }`,
                 checks: [
-                  { say: R`[[ClockIcon]] اترسم مرتين`, run: R`return renders('ClockIcon') === 2` },
-                  { say: R`كل ساعة فيها الدايرة والعقارب`, run: R`return $$('svg').length === 2 && $$('svg').every(s => s.querySelector('circle') && s.querySelector('path'))` },
-                  { say: R`اللونين مختلفين`, run: R`const c = $$('svg').map(s => getComputedStyle(s).stroke); return c.length === 2 && c[0] !== c[1] && !c.includes('none')` },
-                  { say: R`سُمك الخط وصل للمتصفح`, run: R`return $$('svg').length === 2 && $$('svg').every(s => s.getAttribute('stroke-width') === '2')` },
-                  { say: R`الـ Console من غير أحمر`, run: R`return $$('svg').length === 2 && logs('error').length === 0` }
-                ] },
-              sol: R`~~~react 170 App.jsx
-function ClockIcon({ color }) {
-  return (
-    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 3" />
-    </svg>
-  );
+                  { say: R`الاتنين واخدين شكل الميعاد: الإطار والاستدارة`, run: R`return $$('main p').length === 2 && $$('main p').every(p => getComputedStyle(p).borderTopLeftRadius === '8px')` },
+                  { say: R`المحجوز عليه خط، والفاضي لأ`, run: R`const t = $$('main p').map(p => getComputedStyle(p).textDecorationLine); return t.join() === 'line-through,none'` },
+                  { say: R`العرض نص الصفحة`, run: R`const w = $('main').getBoundingClientRect().width; return $$('main p').length === 2 && $$('main p').every(p => Math.abs(p.getBoundingClientRect().width - w / 2) < 1)` }
+                ],
+                bad: [
+                  { why: "المسافة اتزوّدت والعرض لسه 50px", code: R`import './App.css';
+function slot(time, isBooked) {
+  return <p className={'slot ' + (isBooked ? 'booked' : '')} style={{ width: 50 }}>{time}</p>;
+}
+export default function App() { return <main>{slot('4:00', true)}{slot('5:00', false)}</main>; }
+//// App.css
+.slot { box-sizing: border-box; border: 1px solid #0b7a6f; border-radius: 8px; padding: 8px 14px; margin: 0 0 8px; }
+.booked { color: #5b6866; text-decoration: line-through; }` },
+                  { why: "booked لوحدها من غير slot", code: R`import './App.css';
+function slot(time, isBooked) {
+  return <p className={isBooked ? 'booked' : 'slot'} style={{ width: '50%' }}>{time}</p>;
+}
+export default function App() { return <main>{slot('4:00', true)}{slot('5:00', false)}</main>; }
+//// App.css
+.slot { box-sizing: border-box; border: 1px solid #0b7a6f; border-radius: 8px; padding: 8px 14px; margin: 0 0 8px; }
+.booked { color: #5b6866; text-decoration: line-through; }` }
+                ],
+                also: [R`import './App.css';
+function slot(time, isBooked) {
+  return <p className={isBooked ? 'slot booked' : 'slot'}>{time}</p>;
+}
+export default function App() { return <main>{slot('4:00', true)}{slot('5:00', false)}</main>; }
+//// App.css
+.slot { box-sizing: border-box; width: 50%; border: 1px solid #0b7a6f; border-radius: 8px; padding: 8px 14px; margin: 0 0 8px; }
+.booked { color: #5b6866; text-decoration: line-through; }`] },
+              sol: R`~~~react 150 App.jsx
+import './App.css';
+
+function slot(time, isBooked) {
+  return <p className={'slot ' + (isBooked ? 'booked' : '')} style={{ width: '50%' }}>{time}</p>;
 }
 
 export default function App() {
   return (
-    <p>
-      <ClockIcon color="teal" /> مواعيد العمل <ClockIcon color="orange" />
-    </p>
+    <main>
+      {slot('4:00', true)}
+      {slot('5:00', false)}
+    </main>
   );
 }
+//// App.css
+.slot { box-sizing: border-box; border: 1px solid #0b7a6f; border-radius: 8px; padding: 8px 14px; margin: 0 0 8px; }
+.booked { color: #5b6866; text-decoration: line-through; }
 ~~~
 
-- ٣ أسامي اتغيرت لـ camelCase، و [[<circle>]] و [[<path>]] اتقفلوا في نفسهم. [[viewBox]] كانت camelCase من الأول في SVG نفسه.
-- [[aria-hidden="true"]]: الأيقونة زينة جنب كلام، فقارئ الشاشة يعدّيها. وبالشرطة، لأن [[aria-*]] مستثناة.
-- في مشروعك بـ TypeScript الـ parameter هيبقى [[({ color }: { color: string })]].` }
-          ],
-          sol: R`**[[class]]:** الصفحة بتفضل شغالة، والـ Console فيه [[Invalid DOM property $__btclass$__bt. Did you mean $__btclassName$__bt?]]. في مشروعك المحرر كمان هيعلّم عليها، و [[npm run dev]] شغال بالصدفة، والـ build ([[tsc -b]]) هيقع.
+- كانت طالعة class واحدة اسمها [[slotbooked]]، ومفيش قاعدة بالاسم ده. المتصفح مش بيشتكي من class ملهاش قاعدة، فمفيش رسالة.
+- [[width: 50]] بقت [[50px]]. النسبة نص: [['50%']].
+- النسبة دي معروفة من الأول، فمكانها الأحسن [[width: 50%]] في ملف الـ CSS نفسه. الاتنين صح هنا.` },
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** كل عنصر هيوصل للصفحة بـ [[class]] و [[style]] شكلهم إيه بالظبط؟ (من قسم ٢ و ٣)
 
-**[[{user}]]:** الصفحة كلها بتختفي، والرسالة [[Objects are not valid as a React child (found: object with keys {name, avatar, isAdmin})]]. React بترسم نصوص وأرقام و elements و arrays منهم، لكن object عادي متعرفش ترسمه إزاي. الحل إنك تختار الحقل اللي عايزه: [[{user.name}]]. ولو شفت نفس الـ error مع [[Date]]، نفس السبب: حوّله لنص الأول.`,
-          ref: [{ t: "React: Writing Markup with JSX", url: "https://react.dev/learn/writing-markup-with-jsx" }, { t: "React: JavaScript in JSX with Curly Braces", url: "https://react.dev/learn/javascript-in-jsx-with-curly-braces" }, { t: "React: Quick Start, Adding styles", url: "https://react.dev/learn#adding-styles" }, { t: "React DOM: Common components (style, hidden, data-*)", url: "https://react.dev/reference/react-dom/components/common" }, { t: "React DOM: Applying CSS styles", url: "https://react.dev/reference/react-dom/components/common#applying-css-styles" }, { t: "React DOM: All SVG components", url: "https://react.dev/reference/react-dom/components#all-svg-components" }, { t: "React: Unknown Prop Warning", url: "https://react.dev/warnings/unknown-prop" }]
+~~~jsx
+<p className={'a ' + (false ? 'b' : '')} />
+<p className={['a', 0 && 'b', 'c'].filter(Boolean).join(' ')} />
+<p style={{ marginTop: 8, fontWeight: 700 }} />
+<p style={{ width: '50%', padding: 0 }} />
+~~~`,
+              done: R`٤ إجابات قبل التشغيل، ومنهم أنهي رقم خد [[px]] وأنهي لأ.`,
+              sol: R`~~~react 100 App.jsx
+export default function App() {
+  return (
+    <main>
+      <p className={'a ' + (false ? 'b' : '')} />
+      <p className={['a', 0 && 'b', 'c'].filter(Boolean).join(' ')} />
+      <p style={{ marginTop: 8, fontWeight: 700 }} />
+      <p style={{ width: '50%', padding: 0 }} />
+    </main>
+  );
+}
+
+setTimeout(() => document.querySelectorAll('main p').forEach(p => console.log(p.outerHTML)), 100);
+~~~
+
+~~~text الـ Console
+<p class="a "></p>
+<p class="a c"></p>
+<p style="margin-top: 8px; font-weight: 700;"></p>
+<p style="width: 50%; padding: 0px;"></p>
+~~~
+
+- الأول فيه مسافة زيادة في الآخر، ومش بتفرق: المتصفح بيقسم الأسامي على المسافات.
+- التاني: [[0 && 'b']] قيمتها [[0]]، و [[filter(Boolean)]] شالتها.
+- [[fontWeight]] من الخصائص اللي ملهاش وحدة، فـ [[700]] فضلت زي ما هي.` }
+          ],
+          sol: R`مع 5: العرض ٢٥٪، يعني ربع الشريط.
+
+من غير [[+ '%']]: القيمة بقت رقم [[25]]، فـ React كتبت [[25px]]. الشريط قصير، ومش مربوط بعرض الصفحة، ومفيش أي رسالة.`,
+          ref: [{ t: "React: Quick Start, Adding styles", url: "https://react.dev/learn#adding-styles" }, { t: "React DOM: Applying CSS styles", url: "https://react.dev/reference/react-dom/components/common#applying-css-styles" }, { t: "React DOM: How to apply multiple CSS classes conditionally?", url: "https://react.dev/reference/react-dom/components/common#how-to-apply-multiple-css-classes-conditionally" }, { t: "classnames", url: "https://github.com/JedWatson/classnames" }]
         },
         {
           cmd: "props",
