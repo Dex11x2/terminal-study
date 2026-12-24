@@ -2280,6 +2280,288 @@ nobody in the list answers for this address
           ]
         },
         {
+          cmd: "الرابط بيرجّع 200 والملف مش موجود",
+          title: R`كل اللينكات 200 وواحد منهم ميت، وأداة التحقق من الدومين بتقول «الملف مش موجود»: الـ 200 مش دليل`,
+          pre: ["web/Status codes", "nginx/SPA"],
+          learn: R`تفحص رابط بأربع علامات بدل واحدة (الكود، والنوع، والعنوان الأخير، وأول بايتات)، وتفرّق بين 403 و 404 وصفحة خطأ بـ 200، وتخلّي ملف تحقق يشتغل على موقع SPA.`,
+          out: R`نفس الرابط: [[200]] بس لوحده، و [[200 text/html …/404.html]] لما تسأل صح.`,
+          desc: R`حاجتين في نفس الأسبوع.
+
+**الأولى:** صفحة مراجع فيها ٥ لينكات، وسكربت بيفحصهم كل يوم: كله [[200]]. واحد كتبلك إن لينك «قايمة الأسعار PDF» بيفتح صفحة «مش موجودة».
+
+**التانية:** خدمة إعلانات عايزة تتأكد إن الدومين بتاعك. حطيت الكود في [[<meta>]] في الصفحة الرئيسية زي ما قالوا، والرد: «فشل التحقق».
+
+الاتنين نفس السبب: سيرفر بيقول 200 على حاجة مش عنده.`,
+          example: R`curl -sL -r 0-99 -o body.tmp -w '%{http_code} %{content_type} %{url_effective}\n' "$url"
+head -c 5 body.tmp
+grep "VerifyBot" /var/log/nginx/access.log
+curl -s "https://shop.test/k7Qm2x.txt"`,
+          try: R`خد أي موقع معمول بـ React أو Vue واطلب منه [[/zz-كلام-عشوائي]] بـ [[curl -s -o /dev/null -w '%{http_code}']]. رجّع كام؟`,
+          flag: "script",
+          deep: {
+            why: R`الكود بيقول «السيرفر رد»، مش «رد باللي طلبته». وأي أداة بتقف عند الكود هتفضل خضرا وانت بتخسر زوار.`,
+            how: R`فيه طريقين بيوصلوا لـ 200 كدابة:
+
+- **صفحة خطأ مكتوبة غلط** (اسمها soft 404): السيرفر بيحوّلك لـ [[/404.html]]، والصفحة دي نفسها موجودة، فكودها 200.
+- **الـ SPA fallback:** [[try_files $uri /index.html]] بيرجّع الصفحة الرئيسية لأي مسار، عشان JavaScript يتصرف. مقصود ومفيد للناس، ومضلّل للأدوات.`,
+            when: R`فحص لينكات، ملفات تحقق (إعلانات، شهادات، تطبيقات)، [[robots.txt]] و [[sitemap.xml]]، وقبل ما تقول «الصفحة دي موجودة» أو «مش موجودة».`,
+            mistakes: R`تقول على 403 «ميت» (السيرفر رافضك إنت، ممكن يكون شغال للناس). تصلّح بلوك [[80]] وتنسى [[443]]. تمسح ملف التحقق بعد ما ينجح (بيعيدوا الفحص). وتنزّل ملف ٢ جيجا عشان تتأكد إنه موجود.`
+          },
+          teach: R`## المعمل
+
+سيرفر واحد بموقعين. [[docs.localhost]] موقع مستندات قديم، و [[shop.localhost]] متجر SPA:
+
+~~~js lab.mjs
+import http from "node:http";
+
+const HOME = "<!doctype html><title>المتجر</title><div id=root></div><script src=/app.js></script>";
+const PDF = Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.alloc(400_000, 32)]);
+
+function old(url, req) {                                   // موقع مستندات قديم
+  if (url === "/docs/guide.pdf") {
+    const range = /bytes=(\d+)-(\d+)/.exec(req.headers.range ?? "");
+    if (!range) return [200, { "content-type": "application/pdf" }, PDF];
+    const [from, to] = [Number(range[1]), Number(range[2])];
+    return [206, { "content-type": "application/pdf", "content-range": $__btbytes $__{from}-$__{to}/$__{PDF.length}$__bt }, PDF.subarray(from, to + 1)];
+  }
+  if (url === "/docs/") return [200, { "content-type": "text/html" }, "docs"];
+  if (url === "/404.html") return [200, { "content-type": "text/html" }, "<h1>الصفحة مش موجودة</h1>"];
+  if (url.startsWith("/docs/en/")) return [404, { "content-type": "text/html" }, "404"];
+  return [302, { location: "/404.html" }, ""];
+}
+
+http.createServer((req, res) => {
+  const isShop = req.headers.host.startsWith("shop.");
+  const [status, headers, body] = isShop ? [200, { "content-type": "text/html" }, HOME] : old(req.url, req);
+  res.writeHead(status, headers);
+  res.end(body);
+}).listen(4891, () => console.log("ready"));
+~~~
+
+~~~text links.txt
+http://docs.localhost:4891/docs/guide.pdf
+http://docs.localhost:4891/docs/price-list.pdf
+http://docs.localhost:4891/docs/en/course/a1.html
+http://shop.localhost:4891/terms
+http://shop.localhost:4891/any-word-at-all
+~~~
+
+---
+
+## الفحص اللي كان شغال
+
+~~~bash
+while read -r u; do echo "$(curl -s -o /dev/null -L -w '%{http_code}' "$u")  $u"; done < links.txt
+~~~
+
+~~~text
+200  http://docs.localhost:4891/docs/guide.pdf
+200  http://docs.localhost:4891/docs/price-list.pdf
+404  http://docs.localhost:4891/docs/en/course/a1.html
+200  http://shop.localhost:4891/terms
+200  http://shop.localhost:4891/any-word-at-all
+~~~
+
+آخر سطر لينك أنا اخترعته. ده بيقول إن الـ 200 هنا معناها «مفيش معلومة».
+
+---
+
+## أربع علامات بدل واحدة
+
+~~~bash look.sh
+look() { curl -sL -r 0-99 -o body.tmp -w '%{http_code} %{content_type} %{url_effective}\n' "$1"; head -c 5 body.tmp | tr -d '\n'; echo; }
+~~~
+
+~~~text
+206 application/pdf http://docs.localhost:4891/docs/guide.pdf
+%PDF-
+200 text/html http://docs.localhost:4891/404.html
+<h1>
+404 text/html http://docs.localhost:4891/docs/en/course/a1.html
+404
+200 text/html http://shop.localhost:4891/terms
+<!doc
+200 text/html http://shop.localhost:4891/any-word-at-all
+<!doc
+~~~
+
+| العلامة | بتقول إيه | هنا |
+|---|---|---|
+| [[%{http_code}]] | السيرفر رد إزاي | التاني 200 |
+| [[%{content_type}]] | نوع الرد | طلبت [[.pdf]] وجالي [[text/html]] ✗ |
+| [[%{url_effective}]] | العنوان **الأخير** بعد كل التحويلات | بقى [[/404.html]] ✗ |
+| [[head -c 5]] | أول بايتات في الملف | [[%PDF-]] للـ PDF، و [[PK]] للـ zip و docx |
+
+و [[-r 0-99]] بيطلب أول ١٠٠ بايت بس. السيرفر اللي بيفهمها بيرد [[206]] (جزء من الملف). الفرق على نفس الـ PDF:
+
+~~~text
+من غير -r      200 400009
+-r 0-2000      206 2001
+~~~
+
+يعني تتأكد من فيديو ٢ جيجا بـ ٢ كيلو. ولو السيرفر رد [[200]]، يبقى تجاهل الطلب وبعت الملف كله: مش غلط، بس حط [[--max-time]].
+
+---
+
+## الـ 404 الحقيقي: اتمسح ولا اتنقل؟
+
+[[/docs/en/course/a1.html]] رجّع 404 بجد. قبل ما تشيله:
+
+1. الصفحة الرئيسية لنفس الموقع بترجّع 200؟ يبقى الموقع شغال ومش حاجبك. (لو كله 403، ده حجب: درس «curl رجّع 403 للينك سليم» في تاب bash.)
+2. اطلع بالمسار خطوة خطوة: [[/docs/en/]] ثم [[/docs/]]. أول واحد بيرجّع 200 هو آخر حتة لسه صح.
+3. دوّر على **عنوان** الصفحة، مش الرابط. المواقع بتغيّر اسم فولدر، والعنوان بيفضل.
+
+| الكود | معناه | تعمل إيه |
+|---|---|---|
+| 403 | رافضني أنا | جرّب متصفح. اللينك غالبًا سليم |
+| 404 | المسار مش موجود | دوّر على العنوان |
+| 200 والنوع غلط | صفحة خطأ مستخبية | عامله زي 404 |
+
+---
+
+## التانية: أداة التحقق
+
+**١. اسأل السيرفر الأداة طلبت إيه،** ومتخمّنش:
+
+~~~text grep k7Qm2x /var/log/nginx/access.log
+172.17.0.1 - - [24/Dec/2026:12:57:59 +0000] "GET /k7Qm2x.txt HTTP/1.1" 200 112 "-" "VerifyBot/1.0" "-"
+~~~
+
+هي مبصّتش على الـ [[<meta>]] أصلًا. طلبت **ملف** اسمه الكود، وخدت 200. طب ليه فشلت؟
+
+**٢. اطلب نفس الطلب:**
+
+~~~text curl -sI https://shop.test/k7Qm2x.txt
+HTTP/1.1 200 OK
+Content-Type: text/html
+Content-Length: 112
+~~~
+
+١١٢ بايت: نفس حجم [[index.html]]. ده الـ SPA fallback.
+
+**٣. location للملف ده بس:**
+
+~~~nginx
+location = /k7Qm2x.txt { default_type text/plain; return 200 "k7Qm2x"; }
+~~~
+
+[[=]] يعني المسار ده بالحرف، وبتكسب على [[location /]]. و [[default_type]] عشان النوع يبقى نص. أو حط ملف حقيقي في الـ root: [[$uri]] هتلاقيه قبل الـ fallback.
+
+**٤. الفخ:** حطيته في بلوك [[listen 80]]، وعملت reload، وجرّبت الاتنين:
+
+~~~text بعد التعديل في بلوك 80 بس
+http    k7Qm2x  [200 text/plain]
+https   <!doctype html><title>المتجر</title>…  [200 text/html]
+~~~
+
+كل بلوك [[server]] ليه الـ locations بتاعته. زوّدت نفس السطر في [[listen 443]]:
+
+~~~text
+http    k7Qm2x  [200 text/plain]
+https   k7Qm2x  [200 text/plain]
+~~~
+
+جرّب كمان [[www]] لو عندك، وسيب الملف بعد ما التحقق ينجح.
+
+**المنع:** سكربت الفحص يكتب **النوع المتوقع** جنب كل رابط. ده التمرين التاني.`,
+          lines: [
+            R`امشي ورا التحويلات، هات ١٠٠ بايت بس، واطبع الكود والنوع والعنوان الأخير.`,
+            R`أول ٥ حروف من الرد: النوع الحقيقي مهما الـ header قال.`,
+            R`الأداة الغريبة طلبت إيه بالظبط؟ الإجابة في اللوج.`,
+            R`المفروض يطبع الكود لوحده. لو طلع HTML، ده الـ fallback.`,
+          ],
+          sol: R`غالبًا [[200]]. ده مش عيب في الموقع: صفحة «مش موجودة» بترسمها JavaScript بعدها.
+
+بس معناه إن السؤال «الصفحة دي موجودة؟» لازم يتسأل بطريقة تانية: محتوى الصفحة، أو [[sitemap.xml]]، أو الكود نفسه.
+
+اتشغّل على Node 24 و [[nginx:1.27-alpine]] و curl في Git Bash. (الـ 443 في المعمل بشهادة معمولة باليد، فكان فيه [[-k]].)`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** ٤ ردود من [[look.sh]]. مين سليم، ومين ميت، ومين محتاج متصفح؟
+
+~~~text
+أ) 200 application/zip  https://files.test/kit.zip          PK
+ب) 200 text/html        https://files.test/login?next=…     <!doc
+ج) 403 text/html        https://gov.test/form.pdf           <html
+د) 200 application/pdf  https://files.test/cv.pdf           <!doc
+~~~`, done: R`حكم وسبب لكل واحد، و (د) مش سليم.`, sol: R`- **أ** سليم: النوع وأول حرفين متفقين.
+- **ب** الملف موجود بس ورا تسجيل دخول. العنوان الأخير هو اللي قال.
+- **ج** مش ميت: السيرفر رافض curl. افتحه في متصفح.
+- **د** ميت أو بايظ: الـ header بيقول PDF، والمحتوى HTML. السيرفر بيحدد النوع من **امتداد** الرابط ومبعتش الملف. عشان كده أول بايتات أصدق من الـ header.` },
+            { lvl: 'تطبيق', t: R`**أداة:** سكربت بياخد ملف فيه «النوع المتوقع ثم الرابط»، وبيقول ✓ أو ✗ **ومعاها السبب**، وبيخرج بـ 1 لو فيه مشكلة.`, done: R`على لينكات المعمل: قايمة الأسعار اتمسكت بسبب النوع، والـ 404 اتمسك بالكود.`, sol: R`~~~bash check-links.sh
+# الاستعمال: bash check-links.sh links.txt      كل سطر: النوع المتوقع ثم الرابط
+bad=0; body=$(mktemp); trap 'rm -f "$body"' EXIT
+while read -r want url; do
+  read -r code final type < <(curl -sL --max-time 20 -r 0-999 -o "$body" -w '%{http_code} %{url_effective} %{content_type}\n' "$url" | tr -d '\r')
+  why=""
+  case $code in 200|206) ;; 403) why="ممنوع: افتحه في متصفح قبل ما تحكم" ;; *) why="كود $code" ;; esac
+  [ -z "$why" ] && [[ $type != "$want"* ]] && why="النوع $__{type%%;*} مش $want"
+  [ -z "$why" ] && [ "$final" != "$url" ] && why="اتحوّل لـ $final"
+  if [ -n "$why" ]; then bad=$((bad + 1)); echo "✗ $url  ($why)"; else echo "✓ $url"; fi
+done < "$1"
+echo "مشاكل: $bad"; [ "$bad" -eq 0 ]
+~~~
+
+~~~text want.txt
+application/pdf http://docs.localhost:4891/docs/guide.pdf
+application/pdf http://docs.localhost:4891/docs/price-list.pdf
+text/html http://docs.localhost:4891/docs/en/course/a1.html
+text/html http://shop.localhost:4891/terms
+~~~
+
+~~~text bash check-links.sh want.txt
+✓ http://docs.localhost:4891/docs/guide.pdf
+✗ http://docs.localhost:4891/docs/price-list.pdf  (النوع text/html مش application/pdf)
+✗ http://docs.localhost:4891/docs/en/course/a1.html  (كود 404)
+✓ http://shop.localhost:4891/terms
+مشاكل: 2
+exit=1
+~~~
+
+- [[content_type]] **في الآخر**: ممكن يبقى فيه مسافة ([[text/html; charset=utf-8]])، و [[read]] بيدّي آخر متغير كل اللي فاضل.
+- [[tr -d '\r']]: curl بتاع ويندوز بيكتب [[\r\n]]، ومن غيرها العنوان الأخير عمره ما هيساوي الأصلي. وقعت فيها: كل اللينكات طلعت «اتحوّل».
+- [[bad]] بتزيد جوه الـ [[while]] وتفضل، لأن الملف داخل بـ [[< "$1"]] مش بـ pipe.` },
+            { lvl: 'تحدي', t: R`**صفحة الشروط موجودة ولا لأ؟** السكربت قال ✓ على [[/terms]] في متجر الـ SPA، وإنت عارف إنه بيقول 200 لأي حاجة. اكتب فحص يكشف ده من غير ما تعرف شكل الصفحة. وبعدين قول: لو الفحص قال ✗، هل ده يثبت إن الصفحة مش موجودة؟`, done: R`✗ على [[/terms]] و ✓ على الـ PDF، ومعاهم إجابة السؤال التاني.`, sol: R`~~~bash same-as-junk.sh
+# لو رابط اخترعته بيرجّع نفس الصفحة بالحرف، يبقى الـ 200 مش دليل
+url=$1; origin=$(printf %s "$url" | cut -d/ -f1-3)
+real=$(curl -sL "$url" | sha256sum); junk=$(curl -sL "$origin/zz-$RANDOM-$RANDOM" | sha256sum)
+if [ "$real" = "$junk" ]; then echo "✗ $url زي أي رابط مخترع"; exit 1; fi
+echo "✓ $url ليه محتوى خاص بيه"
+~~~
+
+~~~text
+✗ http://shop.localhost:4891/terms زي أي رابط مخترع
+✓ http://docs.localhost:4891/docs/guide.pdf ليه محتوى خاص بيه
+~~~
+
+الفكرة: اعمل **مقارنة بالعشوائي**. لو رابط مخترع بيدّي نفس الهاش بالظبط، الرد مبيقولش حاجة عن رابطك.
+
+**ولأ، ✗ مش إثبات إنها مش موجودة.** معناها «HTML السيرفر مش هيقولك». مكان الإجابة في SPA:
+
+1. افتحها في متصفح (أو Playwright) واقرا اللي اترسم.
+2. دوّر على المسار في كود الموقع: [[grep -rn '"/terms"' src/]].
+3. ولو كود الموقع مش عندك على الجهاز، ده سبب كفاية إنك متقولش «مش موجودة». قول «مش لاقيها في الريبوهات اللي عندي»، ودوّر في الباقي ([[gh api]] بيقرا ملفات ريبو من غير ما تنزّله، تاب git).
+
+«مش لاقيه» و «مش موجود» جملتين مختلفتين.` },
+          ],
+          ref: [
+            { t: "Google: Soft 404 errors", url: "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors" },
+            { t: "MDN: HTTP range requests", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Range_requests" },
+            { t: "curl: --write-out", url: "https://curl.se/docs/manpage.html#-w" },
+            { t: "nginx: location", url: "https://nginx.org/en/docs/http/ngx_http_core_module.html#location" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`import http from "node:http";
+const server = http.createServer((req, res) => {
+  if (req.url === "/404.html") { res.writeHead(200, { "content-type": "text/html" }); return res.end("not here"); }
+  res.writeHead(302, { location: "/404.html" }); res.end();
+}).listen(0, async () => {
+  const res = await fetch($__bthttp://localhost:$__{server.address().port}/price-list.pdf$__bt);
+  console.log(res.status, res.headers.get("content-type"), new URL(res.url).pathname, res.redirected);
+  server.close();
+});`, expect: ["200 text/html /404.html true"] },
+          ],
+        },
+        {
           cmd: "مشروع تشخيص موقع بطيء ومكسور",
           title: "ابني موقع فيه ٨ أخطاء بإيدك وشخّصها بـ DevTools واحدة واحدة: LCP من ٢٤٠٠ لـ ٨٩٦ms، و CLS من ٠٫٤٧ لصفر، و INP من ٣١٢ لـ ٢٤ms",
           desc: R`مشروع كامل بيجمع التاب كله: بتبني موقع صغير لمخبز (اسمه مخترع) **فيه أخطاء متعمّدة** من اللي بتتقابل في مواقع حقيقية، وبتشخّصه زي ما هتشخّص موقع زبون بيقول «الموقع بطيء، وبيتنطط، والزرار بيعلّق، والـ modal تحت الـ menu، وعلى الموبايل فيه سكرول جانبي، وبعد شوية بيتقل». الأخطاء: صورة hero من غير مقاس (CLS)، وخط في ملف CSS بطيء بيمنع الرسم، و z-index بيخسر عشان [[transform]] على الأب، وعنصر أعرض من الشاشة على الموبايل، و memory leak من listener، و [[fetch]] لـ [[http://]] من صفحة https (mixed content)، وسكربت inline ضد الـ CSP، و handler تقيل (INP).
