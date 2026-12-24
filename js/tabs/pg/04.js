@@ -5,6 +5,716 @@ MORE("pg", [
       l: 3,
       n: "قاعدة عليها ناس وبيانات قديمة، وعايز تغيّر فيها: إزاي تجرّب من غير أثر، وتعرف مين بيشاور على إيه، وتعدّل بالجملة من غير ما القديم يتكسر، وتتأكد إن الأمر عمل حاجة أصلًا",
       goal: [R`قبل أي تعديل على قاعدة حقيقية عندك تلات حاجات: تجربة بترجع لوحدها، ونسخة تتقارن بيها، ورقم بيقول اتغير إيه بالظبط.`],
+      projects: [
+        { lvl: 'صغير', t: R`السكريبت ده هيلمس أنهي جداول؟`, what: R`أمر [[./touched.sh change.sql]] بيشغّل ملف SQL جوه transaction، ويقارن **كل** جداول القاعدة قبل وبعد، ويقول أنهي جدول اتلمس، وبعدين يرجّع كل حاجة. من درس «جرّب ورجّع».`, done: R`بيمسك جدول انت مش متوقعه (حذف بالـ cascade)، وبيقول [[NOTHING changed]] لو الشرط غلط، والقاعدة بعده زي ما كانت.`, sol: R`## شكله وهو شغال
+
+~~~text الناتج
+$ ./touched.sh clean.sql
+orders: 3 -> 1 rows
+plans: 3 -> 2 rows
+2 tables touched (rolled back)
+$ ./touched.sh typo.sql
+NOTHING changed
+$ ./touched.sh bad.sql
+bad.sql ends the transaction itself: remove that line first
+$ ./touched.sh err.sql
+ERROR:  relation "plan" does not exist
+LINE 1: delete from plan;
+                    ^
+the change failed, nothing was applied
+exit code: 1
+~~~
+
+الملف الأول بيمسح باقة قديمة، والأمر كشف إن **طلبين** هيتمسحوا معاها. والتاني فيه حرف مقلوب في الـ id.
+
+## الكود
+
+~~~sql setup.sql
+create table plans (id text primary key, title text, price_cents int);
+create table orders (id int generated always as identity primary key, plan_id text not null references plans on delete cascade, buyer text);
+create table settings (id int primary key, data jsonb);
+create table notes (id int primary key, body text);
+insert into plans values ('start', 'Starter', 9900), ('plus', 'Plus', 19900), ('old', 'Old offer', 100);
+insert into orders (plan_id, buyer) values ('start', 'mai'), ('old', 'adel'), ('old', 'huda');
+insert into settings values (1, '{"title": "Maps shop"}');
+~~~
+
+~~~sql clean.sql
+delete from plans where id = 'old';
+update plans set price_cents = 10900 where id = 'start';
+~~~
+
+~~~sql typo.sql
+update plans set price_cents = 10900 where id = 'strat';
+~~~
+
+~~~sql fingerprint.sql
+select format('select %L, count(*), left(md5(coalesce(string_agg(t::text, chr(10) order by t::text), %L)), 8) from %s t', oid::regclass, '', oid::regclass)
+from pg_class where relkind = 'r' and relnamespace = 'public'::regnamespace order by relname
+\gexec
+~~~
+
+~~~bash touched.sh
+#!/usr/bin/env bash
+# ./touched.sh change.sql : run it, see every table it touched, undo it
+set -euo pipefail
+file=$__{1:?usage: ./touched.sh change.sql}
+if grep -qiE '^[[:space:]]*(commit|rollback)[[:space:]]*;' "$file"; then echo "$file ends the transaction itself: remove that line first" >&2; exit 1; fi
+
+{ echo 'begin;'; cat fingerprint.sql; echo '\echo =='; echo '\o /dev/null'; cat "$file"; echo; echo '\o'; cat fingerprint.sql; echo '\echo end'; echo 'rollback;'; } |
+  docker exec -i "$__{DB:-pg-lab}" psql -U postgres -qAtF ' ' -v ON_ERROR_STOP=1 |
+  awk '
+    $1 == "=="  { after = 1; next }
+    $1 == "end" { done = 1; next }
+    !after     { rows[$1] = $2; sum[$1] = $3; next }
+               { seen[$1] = 1 }
+    !($1 in rows)      { print $1 ": new table, " $2 " rows"; n++; next }
+    rows[$1] != $2     { print $1 ": " rows[$1] " -> " $2 " rows"; n++; next }
+    sum[$1] != $3      { print $1 ": same " $2 " rows, different content"; n++ }
+    END {
+      if (!done) { print "the change failed, nothing was applied"; exit 1 }
+      for (t in rows) if (!(t in seen)) { print t ": dropped"; n++ }
+      print n ? n " tables touched (rolled back)" : "NOTHING changed"
+    }'
+~~~
+
+## الشرح
+
+- **[[\gexec]]** أمر من [[psql]]: بياخد كل خانة في ناتج الاستعلام وينفّذها هي كأمر SQL. فبنكتب استعلام بيكتب استعلامات، واحد لكل جدول.
+- البصمة: عدد الصفوف، و [[md5]] لنصوصها كلها مترتبة. العدد لوحده مبيمسكش [[update]].
+- [[%L]] بتحط النص بين علامات تنصيص، و [[%s]] بتحطه زي ما هو.
+- [[\o /dev/null]] بيرمي ناتج ملفك عشان ميتخلطش بالبصمات، و [[\echo ==]] علامة بين الـ «قبل» والـ «بعد».
+- [[\echo end]]: لو ملفك وقع في النص، [[ON_ERROR_STOP]] بيوقّف قبل ما العلامة دي تتطبع. من غيرها أول نسخة عندنا قالت إن **كل الجداول اتمسحت**، لأنها ملقتش بصمات «بعد».
+- [[DB]] متغيّر اختياري لاسم الكونتينر، والعادي [[pg-lab]] (معمل الدرس).
+
+**حدوده:** بيقرا كل الجداول كلها مرتين، فهو لنسخة تجربة، مش لقاعدة فيها ملايين. والـ sequences بتتقدم حتى مع [[rollback]].
+
+**الغلطة الشائعة:** ملف جواه [[commit;]]. الـ [[rollback]] اللي بعده مش هيلاقي حاجة يرجّعها، فالسكريبت بيرفضه من الأول.` },
+        { lvl: 'صغير', t: R`كشف على كل العدّادات`, what: R`استعلام واحد يلف على كل عمود بيترقّم لوحده في القاعدة، ويقارن الرقم الجاي بأكبر رقم موجود، ويكتبلك أمر الإصلاح. من درس «نجح ومعملش حاجة».`, done: R`لقى العدّادين الواقفين ورا البيانات، وبعد تشغيل اللي كتبه الإضافة نجحت وكله بقى [[ok]].`, sol: R`## شكله وهو شغال
+
+~~~text الناتج
+      col       | next | biggest |                        fix
+----------------+------+---------+---------------------------------------------------
+ members.number | 1000 |    1001 | select setval('public.members_number_seq', 1001);
+ orders.id      |    3 |       4 | select setval('public.orders_id_seq', 4);
+ notes.id       |    1 |         | ok
+(3 rows)
+~~~
+
+وبعد الإصلاح:
+
+~~~text run health.sql تاني
+      col       | next | biggest | fix
+----------------+------+---------+-----
+ members.number | 1003 |    1002 | ok
+ notes.id       |    1 |         | ok
+ orders.id      |    6 |       5 | ok
+(3 rows)
+~~~
+
+## الكود
+
+~~~sql setup.sql
+create table orders (id serial primary key, item text);
+create table members (number int generated by default as identity (start with 1000) primary key, name text);
+create table notes (id int generated always as identity primary key, body text);
+create table codes (code text primary key);
+insert into orders (item) values ('atlas'), ('globe');
+insert into orders values (3, 'moved from the old site'), (4, 'moved from the old site');
+insert into members values (1000, 'Mai'), (1001, 'Adel');
+~~~
+
+~~~sql health.sql
+create temp table health (col text, seq text, next bigint, biggest bigint);
+
+select format($q$insert into health
+  select %L, %L, coalesce(last_value + increment_by, start_value), (select max(%I) from %I)
+  from pg_sequences where format('%%I.%%I', schemaname, sequencename)::regclass = %L::regclass$q$,
+  table_name || '.' || column_name, seq, column_name, table_name, seq)
+from (
+  select table_name, column_name, pg_get_serial_sequence(quote_ident(table_name), column_name) as seq
+  from information_schema.columns where table_schema = 'public'
+) c
+where seq is not null order by 1
+\gexec
+
+select col, next, biggest,
+       case when biggest is null or next > biggest then 'ok' else format('select setval(%L, %s);', seq, biggest) end as fix
+from health order by biggest is null or next > biggest, col;
+~~~
+
+~~~sql fix.sql
+insert into orders (item) values ('new order');
+select setval('public.members_number_seq', 1001);
+select setval('public.orders_id_seq', 4);
+insert into orders (item) values ('new order') returning id;
+insert into members (name) values ('Huda') returning number;
+~~~
+
+~~~text الناتج
+ERROR:  duplicate key value violates unique constraint "orders_pkey"
+DETAIL:  Key (id)=(3) already exists.
+ setval
+--------
+   1001
+(1 row)
+
+ setval
+--------
+      4
+(1 row)
+
+ id
+----
+  5
+(1 row)
+
+ number
+--------
+   1002
+(1 row)
+~~~
+
+## الشرح
+
+- نقل بيانات من موقع قديم بيكتب الـ id بإيده، والعدّاد ميعرفش. فأول إضافة عادية بتقع في [[duplicate key]]، ودي أول رسالة في الناتج.
+- [[pg_get_serial_sequence]]: اسم العدّاد بتاع العمود ده، أو [[null]] لو العمود عادي. فجدول [[codes]] مظهرش.
+- [[last_value]] بيبقى [[null]] لو العدّاد عمره ما اتسحب منه، وساعتها الرقم الجاي هو [[start_value]].
+- [[$q$ ... $q$]] طريقة تانية لكتابة نص من غير ما تهرّب كل علامة تنصيص. و [[%%I]] جوه [[format]] بتطلع [[%I]] للـ [[format]] اللي جواها.
+- الترتيب بيحط المشاكل فوق.
+
+**الغلطة الشائعة:** تشغّل [[setval(..., (select max(id) from t))]] على جدول فاضي: [[max]] بترجّع [[null]]، والأمر مبيعملش حاجة ومبيقولش. هنا الجدول الفاضي مكتوب قدامه [[ok]] أصلًا.` },
+        { lvl: 'متوسط', t: R`نتيجة استبيان ردوده رسايل حرة`, what: R`مدربة سألت عملاءها في الشات «تقيّم الخطة كام من ١٠؟»، والردود رسايل عادية مش فورم. طلّع: كام اتسأل، وكام كتب، وكام **قيّم** فعلًا، والمتوسط، وملف لـ Excel.`, done: R`كل رسالة اتقرت واتسجّل حكمها في جدول، والمتوسط مكتوب جنبه عدد اللي قيّموا، والرقم اتقارن بمتابعة عادية بنفس المهلة.`, sol: R`## شكله وهو شغال
+
+~~~text الناتج
+ not_read_yet
+--------------
+            0
+(1 row)
+
+ asked | wrote | rated | average |   scores   | regex_average
+-------+-------+-------+---------+------------+---------------
+     8 |     6 |     4 |     9.0 | 10 10 10 6 |          25.2
+(1 row)
+~~~
+
+من ٨ اتسألوا: ٦ كتبوا، و ٤ قيّموا، والمتوسط ٩. وآخر عمود هو اللي كان هيطلع لو سبنا regex يقرا الأرقام: ٢٥ من ١٠.
+
+## ١. البيانات
+
+~~~sql setup.sql
+create table clients (id int primary key, code text, name text not null);
+create table sends (id int primary key, client_id int references clients, kind text, at timestamptz);
+create table messages (id int primary key, client_id int references clients, from_client boolean, body text, at timestamptz);
+insert into clients values (1,'A1','Mai'),(2,'A2','Adel'),(3,'A3','Huda'),(4,'A4','Omar'),(5,null,'Lina'),(6,'A6','Sara'),(7,'A7','Karim'),(8,'A8','Noha');
+insert into sends select id, id, 'check-in', '2026-12-01 10:00+02' from clients;
+insert into sends select 10 + id, id, 'survey', '2026-12-10 10:00+02' from clients;
+insert into sends values (19, 1, 'survey', '2026-12-11 10:00+02');     -- sent to Mai twice
+insert into messages values
+  (1, 1, true, 'fine', '2026-12-01 12:00+02'), (2, 2, true, 'ok', '2026-12-01 13:00+02'), (3, 4, true, 'all good', '2026-12-02 09:00+02'),
+  (4, 5, true, 'yes', '2026-12-02 20:00+02'), (5, 8, true, 'going well', '2026-12-03 11:00+02'),
+  (11, 1, true, '10/10 thank you', '2026-12-11 12:00+02'),
+  (12, 2, true, 'I trained 7 days this week', '2026-12-10 15:00+02'),
+  (13, 3, true, '🔟', '2026-12-10 18:00+02'),
+  (14, 4, true, '100 out of 10', '2026-12-11 09:00+02'),
+  (15, 5, true, '=)  lost 3 kilos already', '2026-12-12 21:00+02'),
+  (16, 8, true, 'hi', '2026-12-10 11:00+02'), (17, 8, false, 'hello Noha', '2026-12-10 11:05+02'), (18, 8, true, 'good, but the app is slow. 6', '2026-12-10 11:20+02'),
+  (19, 7, true, '9', '2026-12-13 19:00+02');                           -- 81 hours later
+~~~
+
+## ٢. النسبة، ومقارنتها بالعادي
+
+~~~sql rate.sql
+with asked as (
+  select distinct on (kind, client_id) kind, client_id, at from sends order by kind, client_id, at
+)
+select kind, count(*) as asked,
+       count(*) filter (where exists (
+         select 1 from messages m where m.client_id = a.client_id and m.from_client and m.at > a.at and m.at <= a.at + interval '72 hours')) as wrote
+from asked a group by kind order by kind;
+~~~
+
+~~~text الناتج
+   kind   | asked | wrote
+----------+-------+-------
+ check-in |     8 |     5
+ survey   |     8 |     6
+(2 rows)
+~~~
+
+- [[distinct on (kind, client_id)]] مع [[order by ... at]]: أول إرسال لكل عميل. مي اتبعتلها مرتين، ولو عدّيت الصفوف كنت هتقول ٩.
+- [[count(*) filter (where exists ...)]]: عدّ العملاء اللي **ليهم** رسالة في المهلة، مش الرسايل. نهى كتبت مرتين واتعدّت مرة.
+- «٦ من ٨» كويسة ولا وحشة؟ المتابعة العادية بنفس الـ ٧٢ ساعة جابت ٥. من غير السطر ده مفيش حكم.
+
+## ٣. اقرا الرسايل
+
+~~~sql read.sql
+create view survey_replies as
+with asked as (
+  select distinct on (client_id) client_id, at from sends where kind = 'survey' order by client_id, at
+)
+select m.id, m.client_id, m.body, m.at - a.at as after
+from asked a join messages m on m.client_id = a.client_id and m.from_client and m.at > a.at and m.at <= a.at + interval '72 hours';
+
+select r.id, r.client_id as client, r.body, substring(r.body from '\d+') as regex_says from survey_replies r order by r.id;
+
+select c.name, f.body as first_reply, f.after
+from clients c left join lateral (select body, after from survey_replies r where r.client_id = c.id order by r.after limit 1) f on true
+order by c.id;
+~~~
+
+~~~text الناتج
+ id | client |             body             | regex_says
+----+--------+------------------------------+------------
+ 11 |      1 | 10/10 thank you              | 10
+ 12 |      2 | I trained 7 days this week   | 7
+ 13 |      3 | 🔟                           |
+ 14 |      4 | 100 out of 10                | 100
+ 15 |      5 | =)  lost 3 kilos already     | 3
+ 16 |      8 | hi                           |
+ 18 |      8 | good, but the app is slow. 6 | 6
+(7 rows)
+
+ name  |        first_reply         |      after
+-------+----------------------------+-----------------
+ Mai   | 10/10 thank you            | 1 day 02:00:00
+ Adel  | I trained 7 days this week | 05:00:00
+ Huda  | 🔟                         | 08:00:00
+ Omar  | 100 out of 10              | 23:00:00
+ Lina  | =)  lost 3 kilos already   | 2 days 11:00:00
+ Sara  |                            |
+ Karim |                            |
+ Noha  | hi                         | 01:00:00
+(8 rows)
+~~~
+
+- عمود [[regex_says]] غلط في أربعة من سبعة: ٧ أيام، و ٣ كيلو، و ١٠٠ من ١٠، والإيموجي مالوش رقم أصلًا.
+- [[left join lateral (... limit 1)]]: لكل عميل، أول رسالة ليه. والـ [[left]] بيسيب اللي مردّش بخانة فاضية.
+- وأول رسالة من نهى «hi»، وتقييمها في التانية. فاللي بيتقري كل الرسايل، مش الأولى بس.
+- كريم كتب 9 بعد ٨١ ساعة، فبره المهلة. القاعدة اتحددت **قبل** ما نشوف الأرقام، ومبنمدّهاش عشان رقم عاجبنا.
+
+## ٤. سجّل حكمك في جدول
+
+~~~sql score.sql
+create table ratings (message_id int primary key references messages, score int check (score between 0 and 10), note text);
+insert into ratings values
+  (11, 10, null), (12, null, 'days, not a rating'), (13, 10, 'emoji'), (14, 10, 'joking: 100 out of 10'),
+  (15, null, 'kilos, not a rating'), (16, null, 'greeting'), (18, 6, 'the app is slow');
+
+select (select count(*) from survey_replies r left join ratings g on g.message_id = r.id where g.message_id is null) as not_read_yet;
+
+select (select count(distinct client_id) from sends where kind = 'survey') as asked, count(distinct r.client_id) as wrote, count(g.score) as rated,
+       round(avg(g.score), 1) as average, string_agg(g.score::text, ' ' order by g.score desc) as scores,
+       round(avg(substring(r.body from '\d+')::int), 1) as regex_average
+from survey_replies r join ratings g on g.message_id = r.id;
+~~~
+
+سبع رسايل بتتقري بالعين في دقيقة. الحكم بيتكتب في [[ratings]] ومعاه السبب، والحساب بيفضل على الكود، فأي حد يقدر يراجعك. و [[not_read_yet]] بتقول لو رسالة جديدة لسه محدش قراها.
+
+## ٥. ملف لـ Excel
+
+~~~sql excel.sql
+copy (
+  select c.code || '/' || c.id as broken_label, concat_ws('/', c.code, c.id) as label, c.name,
+         case when r.body ~ '^[=+@-]' then '''' || r.body else r.body end as body, g.score
+  from survey_replies r join clients c on c.id = r.client_id join ratings g on g.message_id = r.id order by r.id
+) to stdout with (format csv, header);
+~~~
+
+~~~bash
+{ printf '\xEF\xBB\xBF'; docker exec -i pg-lab psql -U postgres -q < excel.sql; } > replies.csv
+~~~
+
+~~~text أول ٣ بايت من replies.csv، وبعدين الباقي
+ ef bb bf
+broken_label,label,name,body,score
+A1/1,A1/1,Mai,10/10 thank you,10
+A2/2,A2/2,Adel,I trained 7 days this week,
+A3/3,A3/3,Huda,🔟,10
+A4/4,A4/4,Omar,100 out of 10,10
+,5,Lina,'=)  lost 3 kilos already,
+A8/8,A8/8,Noha,hi,
+A8/8,A8/8,Noha,"good, but the app is slow. 6",6
+~~~
+
+- [[||]] مع [[null]] نتيجتها [[null]]: لينا مالهاش كود، فأول خانة عندها فاضية خالص. [[concat_ws]] بتعدّي الـ [[null]].
+- الـ ٣ بايت الأولانيين (BOM) علامة بيعرف منها Excel إن الملف UTF-8، ومن غيرها العربي بيطلع رموز.
+- خانة بتبدأ بـ [[=]] أو [[+]] أو [[-]] أو [[@]] ممكن Excel يفهمها معادلة، والنص ده كاتبه حد من بره. فبنحط قبلها [[']].
+
+(الملف نفسه متفتحش في Excel هنا. النقطتين الأخيرتين من توصية OWASP عن CSV Injection ومن سلوك Excel المعروف.)
+
+**الغلطة الشائعة:** تكتب «المتوسط ٩ من ١٠» وتسكت. اكتب معاها «٤ قيّموا من ٨».` },
+        { lvl: 'متوسط', t: R`تقرير الروابط: ناقص index، وناقص foreign key`, what: R`ملف SQL تشغّله على أي قاعدة يطلّع قايمتين: foreign keys من غير index، وأعمدة شكلها رابط ومش مربوطة، ومعاها عدد الصفوف اللي بتشاور على حد مش موجود. من درس «مين بيشاور على الصف ده».`, done: R`لقى شهادتين لمستخدمين اتمسحوا، وتذكير لإيميل مش موجود، وكتب أمر الـ index لكل عمود ناقص.`, sol: R`## شكله وهو شغال
+
+~~~text الناتج
+1. foreign keys with no index behind them
+    table     |  column   | rows |                          fix
+--------------+-----------+------+--------------------------------------------------------
+ lessons      | course_id | 5000 | create index concurrently on lessons (course_id);
+ enrolments   | course_id |    3 | create index concurrently on enrolments (course_id);
+ certificates | course_id |    3 | create index concurrently on certificates (course_id);
+(3 rows)
+
+2. columns that look like a link and are not one
+    table     | column  | should point at | rows pointing at nobody
+--------------+---------+-----------------+-------------------------
+ certificates | user_id | users.id        |                       2
+ reminders    | email   | users.email     |                       1
+(2 rows)
+~~~
+
+## الكود
+
+~~~sql setup.sql
+create table users (id int primary key, email text unique);
+create table courses (id int primary key, title text);
+create table lessons (id int primary key, course_id int not null references courses on delete cascade, title text);
+create table enrolments (user_id int references users on delete cascade, course_id int references courses, primary key (user_id, course_id));
+create table certificates (id int primary key, user_id int, course_id int references courses, issued date);
+create table reminders (id int primary key, email text, body text);
+insert into users values (1, 'mai@lab.test'), (2, 'adel@lab.test');
+insert into courses values (1, 'Bread'), (2, 'Cakes');
+insert into lessons select g, 1 + g % 2, 'lesson ' || g from generate_series(1, 5000) g;
+insert into enrolments values (1, 1), (2, 1), (2, 2);
+insert into certificates values (1, 1, 1, '2026-11-01'), (2, 9, 1, '2026-10-01'), (3, 8, 2, '2026-10-01');
+insert into reminders values (1, 'mai@lab.test', 'Lesson 3 is waiting'), (2, 'gone@lab.test', 'We miss you');
+analyze;
+~~~
+
+~~~sql links.sql
+\echo 1. foreign keys with no index behind them
+select c.conrelid::regclass as "table", a.attname as "column", t.reltuples::int as rows,
+       format('create index concurrently on %s (%I);', c.conrelid::regclass, a.attname) as fix
+from pg_constraint c join pg_class t on t.oid = c.conrelid
+join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+where c.contype = 'f' and c.connamespace = 'public'::regnamespace
+  and not exists (select 1 from pg_index i where i.indrelid = c.conrelid and i.indkey[0] = c.conkey[1])
+order by rows desc, 1, 2;
+
+\echo 2. columns that look like a link and are not one
+create temp table loose as
+select t.oid::regclass as tab, a.attname as col,
+       case when a.attname = 'email' then 'users' else replace(a.attname, '_id', 's') end as parent,
+       case when a.attname = 'email' then 'email' else 'id' end as parent_col, null::int as strays
+from pg_class t join pg_attribute a on a.attrelid = t.oid and a.attnum > 0 and not a.attisdropped
+where t.relkind = 'r' and t.relnamespace = 'public'::regnamespace and (a.attname like '%\_id' or a.attname = 'email')
+  and not exists (select 1 from pg_constraint c where c.conrelid = t.oid and c.contype = 'f' and a.attnum = any (c.conkey));
+delete from loose where to_regclass(parent) is null or tab = to_regclass(parent);
+
+select format('update loose set strays = (select count(*) from %s x where x.%I is not null and not exists (select 1 from %s p where p.%I = x.%I)) where tab = %L::regclass and col = %L',
+              tab, col, parent, parent_col, col, tab, col) from loose
+\gexec
+select tab as "table", col as "column", parent || '.' || parent_col as "should point at", strays as "rows pointing at nobody" from loose order by strays desc, 1;
+~~~
+
+## الشرح
+
+- **القايمة الأولى:** [[i.indkey[0] ]] أول عمود في الـ index. الـ primary key بتاع [[enrolments]] هو [[(user_id, course_id)]]، فبيخدم البحث بـ [[user_id]] بس، و [[course_id]] ظهر في القايمة.
+- [[reltuples]] عدد تقريبي بيتحدّث مع [[analyze]]. كفاية للترتيب: ابدأ بـ [[lessons]]، وجدول فيه ٣ صفوف ممكن يستنى.
+- [[create index concurrently]] مبيوقفش الكتابة على الجدول، ومينفعش جوه transaction.
+- **القايمة التانية:** تخمين بالاسم: [[user_id]] يبقى [[users.id]]. لو جدول بالاسم ده مش موجود، السطر بيتشال ([[to_regclass]] بترجّع [[null]] بدل خطأ).
+- [[%\_id]]: الـ [[_]] في [[like]] معناها «أي حرف»، والـ [[\]] بيخليها شرطة عادية.
+- [[\gexec]] بينفّذ عدّ لكل عمود، ويحط الرقم في مكانه.
+
+بعد التقرير: قرّر الصفوف الضايعة الأول (تتمسح ولا تتربط؟)، وبعدين حط الـ foreign key. لو عكست، هيترفض: القاعدة بتراجع الصفوف القديمة كلها.
+
+**الغلطة الشائعة:** تعامل القايمة كأنها أحكام. [[reminders.email]] ممكن يكون مقصود (تذكير لحد لسه مسجّلش). التقرير بيسأل، وانت بتجاوب. والاسم اللي مش ماشي على القاعدة (زي [[owner]]) مش هيظهر.` },
+        { lvl: 'كبير', t: R`[[safe-change]]: تعديل على قاعدة شغالة وليه رجوع`, what: R`أداة سطر أوامر: [[try]] تجرّب ملف SQL وتوريك الفرق صف بصف وترجّع، و [[apply]] تنفّذ وتحتفظ بنسخة، و [[undo]] ترجّع الجدول، و [[keep]] تقفل الموضوع. ومينفعش تمسح شغل حد عدّل بعدك.`, done: R`شرط غلط بيترفض بدل ما ينجح من غير أثر، و [[undo]] رجّع الجدول زي ما كان، ولما الأدمن عدّل صف بعد التعديل، [[undo]] رفض وقال أنهي صف.`, ext: R`خلّيها تاخد كذا جدول مرة واحدة، وتقبل primary key من عمودين، وزوّد [[undo --row team]] لصف واحد.`, sol: R`## شكله وهو شغال
+
+~~~text الناتج
+$ ./safe-change.sh apply plans typo.sql
+ERROR:  nothing changed in plans: check the where
+
+$ ./safe-change.sh try plans prices.sql
+  id   |            what
+-------+-----------------------------
+ old   | deleted
+ plus  | price_cents: 19900 -> 21890
+ start | price_cents: 9900 -> 10890
+ team  | price_cents: 49900 -> 54890
+ year  | added
+
+tried and rolled back
+
+$ ./safe-change.sh apply plans prices.sql
+  id   |            what
+-------+-----------------------------
+ old   | deleted
+ plus  | price_cents: 19900 -> 21890
+ start | price_cents: 9900 -> 10890
+ team  | price_cents: 49900 -> 54890
+ year  | added
+
+applied. next: undo plans, or keep plans
+
+$ ./safe-change.sh apply plans prices.sql
+ERROR:  plans has an open change: undo it or keep it first
+
+$ ./safe-change.sh undo plans
+plans is back as it was
+
+$ select * from plans order by price_cents;
+  id   |   title   | price_cents
+-------+-----------+-------------
+ old   | Old offer |         900
+ start | Starter   |        9900
+ plus  | Plus      |       19900
+ team  | Team      |       49900
+~~~
+
+والأهم: حد عدّل بعدك.
+
+~~~text الناتج
+$ ./safe-change.sh apply plans prices.sql
+  id   |            what
+-------+-----------------------------
+ old   | deleted
+ plus  | price_cents: 19900 -> 21890
+ start | price_cents: 9900 -> 10890
+ team  | price_cents: 49900 -> 54890
+ year  | added
+
+applied. next: undo plans, or keep plans
+
+$ update plans set title = 'Team of five' where id = 'team';
+$ ./safe-change.sh undo plans
+ERROR:  someone edited plans after you: team (title: Team -> Team of five)
+
+$ ./safe-change.sh diff plans
+  id   |                           what
+-------+----------------------------------------------------------
+ old   | deleted
+ plus  | price_cents: 19900 -> 21890
+ start | price_cents: 9900 -> 10890
+ team  | title: Team -> Team of five, price_cents: 49900 -> 54890
+ year  | added
+
+
+$ ./safe-change.sh keep plans
+kept, copies dropped
+~~~
+
+## الملفات
+
+~~~text
+safe-change/
+  safe.sql          الدوال، بتتشغّل مرة واحدة على القاعدة
+  safe-change.sh    الأمر اللي بتكتبه
+  setup.sql         جدول التجربة
+  prices.sql        تعديل حقيقي: زيادة، وحذف، وإضافة
+  typo.sql          تعديل الشرط بتاعه غلط
+~~~
+
+~~~sql setup.sql
+create table plans (id text primary key, title text not null, price_cents int not null check (price_cents > 0));
+insert into plans values ('start', 'Starter', 9900), ('plus', 'Plus', 19900), ('team', 'Team', 49900), ('old', 'Old offer', 900);
+~~~
+
+~~~sql prices.sql
+update plans set price_cents = round(price_cents * 1.1) where id <> 'old';
+delete from plans where id = 'old';
+insert into plans values ('year', 'Whole year', 99900);
+~~~
+
+~~~sql typo.sql
+update plans set price_cents = 10900 where id = 'strat';
+~~~
+
+~~~sql safe.sql
+create schema safe;            -- not public: the API never sees these copies
+
+create function safe.pk(t regclass) returns text language sql stable as $$
+  select min(a.attname) from pg_index i join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any (i.indkey)
+  where i.indrelid = t and i.indisprimary having count(*) = 1
+$$;
+create function safe.name(t regclass, part text) returns text language sql stable as $$
+  select format('safe.%I', relname || '_' || part) from pg_class where oid = t
+$$;
+
+-- row by row difference between two copies of one table
+create function safe.diff(was text, now text, pk text) returns table (id text, what text) language plpgsql as $$
+begin
+  return query execute format($q$
+    select coalesce(a.k, b.k),
+           case when a.k is null then 'added' when b.k is null then 'deleted'
+                else (select string_agg(format('%%s: %%s -> %%s', n.key, a.r ->> n.key, n.value), ', ') from jsonb_each_text(b.r) n where a.r ->> n.key is distinct from n.value) end
+    from (select x.%1$I::text as k, to_jsonb(x) as r from %2$s x) a
+    full join (select x.%1$I::text as k, to_jsonb(x) as r from %3$s x) b on a.k = b.k
+    where a.r is distinct from b.r order by 1 $q$, pk, was, now);
+end $$;
+
+create procedure safe.start(t regclass) language plpgsql as $$
+begin
+  if safe.pk(t) is null then raise exception '% needs a primary key of one column', t; end if;
+  if to_regclass(safe.name(t, 'before')) is not null then raise exception '% has an open change: undo it or keep it first', t; end if;
+  execute format('lock table %s in share row exclusive mode', t);      -- nobody else writes until commit
+  execute format('create table %s as table %s', safe.name(t, 'before'), t);
+end $$;
+
+create procedure safe.finish(t regclass) language plpgsql as $$
+begin
+  if not exists (select 1 from safe.diff(safe.name(t, 'before'), t::text, safe.pk(t))) then raise exception 'nothing changed in %: check the where', t; end if;
+  execute format('create table %s as table %s', safe.name(t, 'after'), t);
+end $$;
+
+create procedure safe.undo(t regclass) language plpgsql as $$
+declare
+  k text := safe.pk(t);
+  edited text;
+  cols text;
+begin
+  execute format('lock table %s in share row exclusive mode', t);
+  select string_agg(d.id || ' (' || d.what || ')', '; ') into edited from safe.diff(safe.name(t, 'after'), t::text, k) d;
+  if edited is not null then raise exception 'someone edited % after you: %', t, edited; end if;
+
+  select string_agg(format('%1$I = excluded.%1$I', attname), ', ') into cols
+  from pg_attribute where attrelid = t and attnum > 0 and not attisdropped and attgenerated = '';
+  execute format('delete from %1$s x where not exists (select 1 from %2$s b where b.%3$I = x.%3$I)', t, safe.name(t, 'before'), k);
+  execute format('insert into %1$s overriding system value select * from %2$s on conflict (%3$I) do update set %4$s', t, safe.name(t, 'before'), k, cols);
+  if exists (select 1 from safe.diff(safe.name(t, 'before'), t::text, k)) then raise exception 'undo did not bring everything back'; end if;
+  call safe.keep(t);
+end $$;
+
+create procedure safe.keep(t regclass) language plpgsql as $$
+begin
+  execute format('drop table %s, %s', safe.name(t, 'before'), safe.name(t, 'after'));
+end $$;
+~~~
+
+~~~bash safe-change.sh
+#!/usr/bin/env bash
+# ./safe-change.sh try|apply <table> <change.sql>     ./safe-change.sh diff|undo|keep <table>
+set -euo pipefail
+usage() { sed -n 2p "$0" >&2; exit 2; }
+[ $# -ge 2 ] || usage
+cmd=$1 table=$2
+sql() { docker exec -i "$__{DB:-pg-lab}" psql -U postgres -q -P footer=off -v ON_ERROR_STOP=1 -v SHOW_CONTEXT=never -v t="$table"; }
+changes="select * from safe.diff(safe.name(:'t', 'before'), :'t', safe.pk(:'t'));"
+
+case $cmd in
+  try|apply)
+    file=$__{3:-}; [ -f "$file" ] || usage
+    if grep -qiE '^[[:space:]]*(commit|rollback)[[:space:]]*;' "$file"; then echo "$file ends the transaction itself: remove that line" >&2; exit 1; fi
+    [ "$cmd" = apply ] && last='commit;' || last='rollback;'
+    { echo "begin; call safe.start(:'t');"; cat "$file"; echo; echo "call safe.finish(:'t'); $changes $last"; } | sql
+    [ "$cmd" = apply ] && echo "applied. next: undo $table, or keep $table" || echo "tried and rolled back" ;;
+  diff) echo "$changes" | sql ;;
+  undo) echo "call safe.undo(:'t');" | sql; echo "$table is back as it was" ;;
+  keep) echo "call safe.keep(:'t');" | sql; echo "kept, copies dropped" ;;
+  *) usage ;;
+esac
+~~~
+
+~~~bash
+run setup.sql; run safe.sql      # run من معمل الوحدة
+./safe-change.sh try plans prices.sql
+~~~
+
+## الشرح
+
+1. **[[safe.start]]** بتقفل الجدول على الكتابة لحد آخر الـ transaction، وتاخد نسخة. القراية شغالة عادي، فالموقع مبيقفش.
+2. ملفك بيتنفّذ بعدها في **نفس** الـ transaction. لو وقع في النص، النسخة نفسها بتختفي معاه.
+3. **[[safe.finish]]** بتقارن، ولو مفيش فرق ترمي خطأ. وبعدين تاخد نسخة تانية: «شكل الجدول بعدي».
+4. **[[safe.diff]]** بتحوّل كل صف لـ [[jsonb]]، فتقارن أي جدول من غير ما تعرف أعمدته. و [[full join]] بيجيب الصفوف اللي في ناحية واحدة بس، ودي المضاف والمحذوف.
+5. **[[safe.undo]]** بتقارن الجدول دلوقتي بنسخة «بعدي». لو مختلفين، يبقى حد عدّل، وترفض. غير كده: تمسح المضاف، وترجّع المحذوف، وتعدّل المتغيّر، وتقارن بالأصل قبل ما تخلص.
+6. النسخ في schema اسمه [[safe]] مش [[public]]، عشان متبقاش مفتوحة من الـ API.
+
+**ليه نسختين مش واحدة؟** بنسخة «قبل» بس، الأداة مش هتعرف تفرّق بين تعديلك وتعديل الأدمن، و [[undo]] كان هيمسح «Team of five» من غير ما يقول.
+
+**حدودها:** بترجّع جدول واحد. لو الحذف مسح صفوف في جداول تانية بالـ [[cascade]]، دي مش هترجع. جرّب بـ [[touched.sh]] (المشروع الأول) الأول. ودي مش بديل عن نسخة احتياطية كاملة.
+
+**الغلطة الشائعة:** تنسى [[keep]]. النسخة بتفضل، وفيها بيانات ناس، والتعديل الجاي هيترفض لحد ما تقفل القديم. وده مقصود.` },
+        { lvl: 'فكرة', t: R`مين غيّر السعر ده؟`, what: R`trigger واحد ينفع مع أي جدول: بيسجّل مين غيّر إيه وإمتى، القيم اللي اتغيّرت بس. وتسأله: الصف ده كان شكله إيه قبل كده؟`, done: R`أربع تعديلات اتسجّل منهم تلاتة (واحد مغيّرش حاجة)، ورجّعت صف ممسوح من السجل.`, ext: R`صفحة «تاريخ الباقة» في لوحة الأدمن، وزرار يرجّع قيمة قديمة. وقاعدة بتمسح السجل الأقدم من سنة.`, sol: R`## شكله وهو شغال
+
+~~~text الناتج
+ n |   who    |  tab  | row_id |   op   |                          was                          |                  now
+---+----------+-------+--------+--------+-------------------------------------------------------+----------------------------------------
+ 1 | noha     | plans | team   | UPDATE | {"price_cents": 49900}                                | {"price_cents": 54900}
+ 2 | adel     | plans | team   | UPDATE | {"title": "Team", "price_cents": 54900}               | {"title": "Team!", "price_cents": 100}
+ 3 | postgres | plans | plus   | DELETE | {"id": "plus", "title": "Plus", "price_cents": 19900} |
+(3 rows)
+
+the team plan as it was right after line 1
+                      then_it_was
+-------------------------------------------------------
+ {"id": "team", "title": "Team", "price_cents": 54900}
+(1 row)
+
+bring back a deleted row
+  id  | title | price_cents
+------+-------+-------------
+ plus | Plus  |       19900
+ team | Team! |         100
+(2 rows)
+~~~
+
+## الكود
+
+~~~sql history.sql
+create schema audit;
+create table audit.history (
+  n bigint generated always as identity primary key, at timestamptz not null default clock_timestamp(), who text not null,
+  tab regclass not null, row_id text not null, op text not null, was jsonb, now jsonb
+);
+create index on audit.history (tab, row_id, n);
+
+create function audit.log() returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  o jsonb := case when tg_op <> 'INSERT' then to_jsonb(old) end;
+  w jsonb := case when tg_op <> 'DELETE' then to_jsonb(new) end;
+  id text := coalesce(w, o) ->> 'id';
+begin
+  if tg_op = 'UPDATE' then           -- keep only the columns that moved
+    select jsonb_object_agg(key, o -> key), jsonb_object_agg(key, value) into o, w from jsonb_each(w) where o -> key is distinct from value;
+    if w is null then return null; end if;
+  end if;
+  insert into audit.history (who, tab, row_id, op, was, now)
+  values (coalesce(nullif(current_setting('app.who', true), ''), session_user), tg_relid, id, tg_op, o, w);
+  return null;
+end $$;
+~~~
+
+~~~sql demo.sql
+create table plans (id text primary key, title text, price_cents int);
+insert into plans values ('team', 'Team', 49900), ('plus', 'Plus', 19900);
+create trigger z_history after insert or update or delete on plans for each row execute function audit.log();
+
+set app.who = 'noha';
+update plans set price_cents = 54900 where id = 'team';
+update plans set price_cents = price_cents;                     -- nothing moved: no lines
+set app.who = 'adel';
+update plans set price_cents = 100, title = 'Team!' where id = 'team';
+reset app.who;
+delete from plans where id = 'plus';
+~~~
+
+~~~sql ask.sql
+select n, who, tab, row_id, op, was, now from audit.history order by n;
+
+\echo the team plan as it was right after line 1
+select to_jsonb(p) || coalesce((select jsonb_object_agg(key, value) from (
+         select distinct on (key) key, value from audit.history h, jsonb_each(h.was)
+         where h.tab = 'plans'::regclass and h.row_id = p.id and h.n > 1 order by key, h.n) first_old), '{}') as then_it_was
+from plans p where p.id = 'team';
+
+\echo bring back a deleted row
+insert into plans select r.* from audit.history h, jsonb_populate_record(null::plans, h.was) r where h.op = 'DELETE' and h.row_id = 'plus';
+select * from plans order by id;
+~~~
+
+## الشرح
+
+- [[to_jsonb(old)]] بيخلّي الدالة متعرفش أعمدة الجدول، فنفس الدالة على كل الجداول. الشرط الوحيد: عمود اسمه [[id]].
+- في التعديل بنسجّل الأعمدة اللي اتحركت بس. ولو مفيش، مفيش سطر.
+- «كان شكله إيه»: ابدأ من الصف دلوقتي، ولكل عمود اتغيّر **بعد** اللحظة دي خد أول قيمة قديمة ليه، وحطها فوقه بـ [[||]].
+- [[jsonb_populate_record]] بتحوّل الـ [[jsonb]] لصف من نوع الجدول، فيرجع بأمر [[insert]] عادي.
+- «مين»: السيرفر بيقولها بـ [[set app.who]]. مع Supabase استخدم [[auth.uid()]]. اسم مستخدم القاعدة لوحده مش كفاية، لأن كل الناس بتدخل بيه.
+- اسم الـ trigger بيبدأ بـ [[z]]: الـ triggers من نفس النوع بتشتغل بترتيب الاسم.
+
+**حدوده:** [[truncate]] مبيتسجّلش (محتاج trigger لوحده)، وصاحب القاعدة يقدر يعدّل السجل. وفيه بيانات ناس، فحذف الحساب لازم يعدّي عليه هو كمان.
+
+**الغلطة الشائعة:** تحطه على جدول بيتكتب فيه كل ثانية. كل تعديل بقى كتابتين.` },
+      ],
       items: [
         {
           cmd: "نجح ومعملش حاجة",
@@ -977,7 +1687,7 @@ order by 1, 2;
 (6 rows)
 ~~~
 
-تلاتة جداد مكانوش في القايمة الأولى... قارن: [[mail_log.email_to]] و [[newsletter.email]] مفيش عليهم foreign key، والباقي كان موجود. دول مربوطين بالإيميل كنص، فمفيش [[cascade]] هيوصل لهم.
+قارن بالقايمة الأولى، هتلاقي جدولين جداد: [[mail_log.email_to]] و [[newsletter.email]]. مربوطين بالإيميل كنص من غير foreign key، فمفيش [[cascade]] هيوصل لهم.
 
 وفي [[orders]] نفسه: [[paid_from]] (رقم اللي حوّل) و [[note]] بيانات شخصية جوه صف هيفضل، و [[receipt_path]] مسار ملف على التخزين. دي بتلاقيها بقراية أعمدة كل جدول في القايمة، مش باستعلام.
 
@@ -1137,7 +1847,7 @@ select * from points_at('reviews', 90);
 (1 row)
 ~~~
 
-حرف [[c]] = [[cascade]]: الإعجاب هيتمسح مع الرأي. نفس الدالة، وجدول تاني. و (سكّتنا هنا على اللي بيشاور على [[review_likes]] نفسها: السلسلة ممكن تطول، فاسأل عن كل [[c]] تطلع.)` },
+حرف [[c]] = [[cascade]]: الإعجاب هيتمسح مع الرأي. نفس الدالة، وجدول تاني. ولو كان فيه جدول بيشاور على [[review_likes]] كان هيتأثر هو كمان، فكل ما تطلعلك [[c]] اسأل نفس السؤال عن الجدول ده.` },
             { lvl: 'تطبيق', t: R`**ابني:** عندك صفحة دليل [[slug]] بتاعها [[packing]] ومكتوب بالإيد في زرار الصفحة الرئيسية، وعملت نسخة جديدة منها. بدّل الجديدة مكان القديمة من غير ما اللينك يتغيّر، ومن غير ما تلمس الكود. خد بالك من [[unique]].`, done: R`نفس الـ slug بيفتح الجديدة، والقديمة لسه موجودة ومخفية.`, sol: R`~~~sql swap.sql
 create table guides (id int primary key, slug text unique not null, title text, is_live boolean not null);
 insert into guides values (1, 'packing', 'Packing (old)', true), (2, 'packing-2027', 'Packing 2027', false);
