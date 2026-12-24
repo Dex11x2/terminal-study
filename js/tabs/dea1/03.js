@@ -2198,7 +2198,7 @@ m: Unser Supermarkt ist am Sonntag geschlossen. Von Montag bis Samstag sind wir 
 **لماذا:** (١) المغلقة هي الخزينة رقم ٣، والخامسة هي التي تذهب إليها. (٢) [[nicht … sondern …]]: السعر الجديد ١٫٢٩. (٣) الأحد [[geschlossen]]. وفي ألمانيا فعلًا أغلب المحلات مغلقة يوم الأحد بحكم القانون، وهذه معلومة ستحتاج إليها في الحياة أيضًا.` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Sprechen، الأجزاء والتقييم (ص ٤٥–٥٣)، و Hören Teil 2 (ص ٢٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Sprechen، الأجزاء والتقييم (من ص ٤٥ إلى ٥٣)، و Hören Teil 2 (ص ٢٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Goethe-Zertifikat A1: Übungssatz 01 (امتحان تجريبي رسمي مجاني)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
             { t: "telc Deutsch A1 für Zuwanderer: Übungstest (Sprechen Teil B و C)", url: "https://shop.telc.net/media/catalog/product/file//2/0/20201225_5069-b00-010104_web.pdf" },
             { t: "CEFR Companion volume: Obtaining goods and services، A1", url: "https://rm.coe.int/16809ea0d4" },
