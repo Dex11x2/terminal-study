@@ -12885,9 +12885,9 @@
   "on": "Windows 11, Next.js 16.4.0 next start + curl (forged/expired/alg-none tokens)"
  },
  "next|Import traces في next build": {
-  "hash": "9c0993006a25",
+  "hash": "a5c20d090142",
   "date": "2026-12-24",
-  "on": "Next 16.5.3 + React 19.3 + TypeScript 7.1 على ويندوز"
+  "on": "Next 16.5.3 (Turbopack) و React 19.3 و TypeScript 5.9 من create-next-app على ويندوز 11: الخطأ والتصليح والبديل والتمارين (٢٤ ديسمبر)"
  },
  "next|JSON-LD": {
   "hash": "bb641b87cc2b",
@@ -12980,9 +12980,9 @@
   "on": "Windows 11, Next 16.4 dev + build/start + Chrome + curl (500/404, digest)"
  },
  "next|export زيادة في page.tsx": {
-  "hash": "9b4b10a20823",
+  "hash": "f32076b8759f",
   "date": "2026-12-24",
-  "on": "Next 16.5.3 (Turbopack و webpack) و Next 15.5.31 على ويندوز"
+  "on": "Next 16.5.3 (Turbopack و webpack) مع TypeScript 5.9 و 7.1، و Next 15.5.31 مع 5.9، على ويندوز 11، بكل التمارين (٢٤ ديسمبر)"
  },
  "next|generateMetadata": {
   "hash": "1291254d323e",
