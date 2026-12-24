@@ -5,7 +5,7 @@ MORE("dea1", [
       pre: ["dea1/Ich würde gern ein Konto eröffnen", "dea1/Rufen Sie bitte an!", "dea1/Was hast du gestern gemacht?"],
       n: R`هذه الوحدة عن الأوراق والمعاملات التي تقابلك كل أسبوع حين تعيش في ألمانيا. في المدرسة: تُبلغ أن ابنك مريض، وتكتب ورقة الغياب ([[Entschuldigung]])، وتقرأ رسالة المدرسة وتملأ الجزء الذي يُعاد إليها. وفي مكتب الاستشارة: تعرّف بنفسك، وتتحدث عن مدرسة أولادك في بلدك، وتجيب عن أسئلة عنهم، وتسأل عن سكن أرخص ومساعدة في الإيجار. وفي البنك: تُبلغ بعنوانك الجديد كتابةً، وتملأ استمارة تحويل ([[Überweisung]])، وتطلب أوراق معلومات. وفي العمل: تفهم لافتات السلامة من لونها وشكلها، وتقرأ قائمة الأدوات والمواد، وتملأ قائمة تحقّق (checklist). والقواعد هنا: [[war]] و [[hatte]] في ورقة الغياب، و [[seit]] + Dativ، والتعليمات بالمصدر في الآخر ([[Schutzbrille tragen!]])، والكميات بعد الأرقام ([[drei Liter]] لكن [[drei Flaschen]]). وتنتهي الوحدة بتدريب امتحان على هذه المواضيع.`,
       goal: [R`تُبلغ المدرسة بالهاتف أن ابنك مريض، وتكتب ورقة غياب فيها مَن ومتى ولماذا، وتملأ الجزء الذي يُعاد من رسالة المدرسة`, R`تعرّف بنفسك في مكتب الاستشارة، وتتحدث ببساطة عن مدرسة ابنك في بلدك، وتجيب عن أسئلة عنه`, R`تسأل عن سكن أرخص ومساعدة في الإيجار ([[Wohnberechtigungsschein]] و [[Wohngeld]])، وتعرف إلى أين تذهب`, R`تكتب للبنك أن عنوانك تغيّر، وتملأ استمارة تحويل ملئًا صحيحًا خانةً خانة، وتطلب أوراق معلومات من البنك أو التأمين`, R`تفهم لافتات السلامة في العمل من لونها وشكلها، وتقرأ قائمة الأدوات والمواد والكميات، وتملأ قائمة تحقّق أو ورقة متابعة`, R`تحل Lesen Teil 1 و 3، و Hören Teil 3، و Schreiben Teil 2، و Sprechen Teil 3 في مواضيع المدرسة والبنك والعمل`],
-      time: "نحو ٧ ساعات",
+      time: "نحو ٨ ساعات",
       projects: [
         { lvl: 'صغير', t: R`ورقتا غياب لأولادك`, what: R`ابنك (اسم متخيَّل) في الصف الثالث. اكتب ورقتي غياب للمعلّمة: (١) كان مريضًا يومين (الاثنين والثلاثاء) ولديه سعال وحمّى. (٢) كان لابنتك موعد عند طبيب الأسنان يوم الخميس في الساعة ١٠، فذهبت إلى المدرسة في الساعة ١٢. في كل ورقة: المكان والتاريخ، والتحية، ومَن وفي أيّ فصل، ومتى، ولماذا، وطلب قبول عذر الغياب، والختام والتوقيع.`,
           done: R`ورقتان، في كل منهما الأجزاء السبعة بالترتيب، والتاريخ بالشكل الألماني، و [[war]] أو [[hatte]] صحيحة، و [[sein Fehlen]] للولد و [[ihr Fehlen]] للبنت`,
@@ -1882,7 +1882,7 @@ Karim: Das ist leider zu lange. Ich muss heute einkaufen. Gibt es eine andere L�
 ? Warum kann Karim nicht fünf Tage warten? || لماذا لا يستطيع كريم أن ينتظر خمسة أيام؟
 - Er muss die Miete bezahlen. || يجب أن يدفع الإيجار.
 - Er muss heute einkaufen. * || يجب أن يتسوّق اليوم.
-- Er fährt morgen nach Kairo. || سيسافر غدًا إلى القاهرة.
+- Er fliegt morgen nach Kairo. || سيسافر غدًا إلى القاهرة.
 Berger: Ja. Kommen Sie mit Ihrem Pass in die Filiale. Dann bekommen Sie hier Geld. || نعم. تعالَ إلى الفرع ومعك جواز سفرك، وستحصل على نقود هنا.
 ? Was soll Karim mitbringen? || ماذا يجب أن يُحضر كريم معه؟
 - den Pass * || جواز السفر
@@ -1955,7 +1955,7 @@ Am Montag bin ich nicht da. Gibt es eine andere [Lösung]? || لست موجود�
 ~~~order Ordnen Sie. (رتّب الكلمات)
 Ich / habe / ein Problem / mit / meinem Konto. || لديّ مشكلة في حسابي.
 Seit / wann / ist / der Drucker / kaputt? || منذ متى والطابعة معطّلة؟
-Das / ist / für mich / leider / zu teuer. || هذا أغلى من اللازم بالنسبة إليّ للأسف.
+Das / ist / für mich leider / zu teuer. || هذا أغلى من اللازم بالنسبة إليّ للأسف.
 ~~~
 
 ## إذا ضاعت بطاقتك
@@ -2072,7 +2072,7 @@ f: Kein Problem. Aber wo ist dann Ihre Bankkarte?
 - (٥) [[mit dem Formular]]
 
 **لماذا:** بعد [[mit]] يأتي Dativ دائمًا: المذكر والمحايد [[dem / meinem]]، والمؤنث [[der / meiner]]، والجمع [[den]] ويزيد الاسم [[n]] في آخره: [[die Schlüssel ← den Schlüsseln]].` },
-            { lvl: 'تطبيق', t: R`**Ordnen Sie das Telefongespräch.** (رتّب المكالمة: نورة تتصل بالمسؤول عن العمارة) (أ) [[Seit gestern Abend. Können Sie heute kommen?]] (ب) [[Ja, um siebzehn Uhr bin ich zu Hause. Vielen Dank!]] (ج) [[Guten Tag, hier ist Nora Khalil. Ich habe ein Problem mit der Heizung. Sie ist kalt.]] (د) [[Heute geht es leider nicht. Morgen um neun?]] (هـ) [[Oh, seit wann denn?]] (و) [[Gut, dann komme ich nach der Arbeit, um siebzehn Uhr.]] (ز) [[Morgen früh arbeite ich leider. Geht es auch anders?]]`,
+            { lvl: 'تطبيق', t: R`**Ordnen Sie das Telefongespräch.** (رتّب المكالمة: نورا تتصل بالمسؤول عن العمارة) (أ) [[Seit gestern Abend. Können Sie heute kommen?]] (ب) [[Ja, um siebzehn Uhr bin ich zu Hause. Vielen Dank!]] (ج) [[Guten Tag, hier ist Nora Khalil. Ich habe ein Problem mit der Heizung. Sie ist kalt.]] (د) [[Heute geht es leider nicht. Morgen um neun?]] (هـ) [[Oh, seit wann denn?]] (و) [[Gut, dann komme ich nach der Arbeit, um siebzehn Uhr.]] (ز) [[Morgen früh arbeite ich leider. Geht es auch anders?]]`,
               done: R`سبعة أسطر فيها الخطوات الخمس`,
               sol: R`**الترتيب:** ج ← هـ ← أ ← د ← ز ← و ← ب
 

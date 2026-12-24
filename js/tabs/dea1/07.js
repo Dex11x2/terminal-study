@@ -5,7 +5,7 @@ MORE("dea1", [
       pre: ["dea1/Rufen Sie bitte an!", "dea1/Können Sie mir helfen?"],
       n: R`تقول ما الذي يؤلمك وبماذا تشعر، وتحجز موعدًا عند الطبيب وتملأ بياناتك، وتفهم كلام الطبيب وتعليماته، وتشتري الدواء من الصيدلية وتفهم متى تتناوله، وتعيش حياة صحية، وتطلب الإسعاف إن حدث شيء. والقواعد هنا: [[mir]] و [[dir]] مع [[wehtun]] و [[es geht]]، و [[seit]] ([[seit drei Tagen]])، و [[sollen]] ([[Sie sollen viel trinken]])، وحروف الوقت [[nach]] و [[vor]] و [[für]] ([[nach dem Essen]]، [[für eine Woche]])، و [[gut]]/[[besser]]/[[am besten]]. وتنتهي الوحدة بتدريب على Hören Teil 1 و Lesen Teil 3 و Sprechen Teil 3 في موضوع الصحة.`,
       goal: [R`تقول بماذا تشعر وما الذي يؤلمك ([[Mir geht es nicht gut]]، [[Mein Kopf tut weh]]، [[Ich habe Fieber]])، وتسمّي أجزاء الجسم`, R`تحجز موعدًا عند الطبيب بالهاتف، وتعطي بياناتك في الاستقبال وتملأ الاستمارة`, R`تفهم أسئلة الطبيب وتجيب عنها ([[Seit wann?]] ← [[Seit drei Tagen]])، وتفهم المطلوب منك بـ [[sollen]]`, R`تشتري دواءً وتفهم متى وكيف تتناوله ([[dreimal am Tag nach dem Essen]]، [[für eine Woche]])، وتقرأ أهم ما في نشرة الدواء`, R`تتحدث عن عاداتك الصحية ([[oft]]، [[manchmal]]، [[nie]]، [[besser]])، وتطلب الإسعاف وتقول أين أنت وماذا حدث`, R`تحل Hören Teil 1 و Lesen Teil 3 و Sprechen Teil 3 في موضوع الصحة`],
-      time: "نحو ١٠ ساعات",
+      time: "نحو ١١ ساعة",
       projects: [
         { lvl: 'صغير', t: R`خريطة الجسم`, what: R`ارسم شكل إنسان بسيطًا واكتب عليه ١٢ جزءًا من الجسم مع أداتها وجمعها. ثم اكتب ٤ جمل بـ [[tut weh]] و [[tun weh]] عن أشياء تؤلم الناس كثيرًا.`,
           done: R`١٢ جزءًا بالأداة والجمع، وجملتان بـ [[tut weh]] (مفرد) وجملتان بـ [[tun weh]] (جمع)`,
@@ -1594,7 +1594,7 @@ Nora: Das freut mich! Und was siehst du da? || يسعدني ذلك! وماذا �
 Omar: Fußball! Köln spielt gegen Hamburg. … Tor! Tor! || كرة القدم! كولونيا تلعب ضد هامبورغ. … هدف! هدف!
 Nora: Omar! Du stehst! Und dein Fuß? || عمر! أنت واقف! وقدمك؟
 Omar: Mein Fuß? Oh! Er tut nicht mehr weh! || قدمي؟ أوه! لم تعد تؤلمني!
-Nora: Das ist meine Suppe! … Hatschi! || إنه حسائي! … هاتشي!
+Nora: Meine Suppe hilft! … Hatschi! || حسائي نافع! … هاتشي!
 Omar: Gesundheit! Bist du erkältet? || صحة! هل أنتِ مصابة بالزكام؟
 Nora: Ich glaube, ja. Mein Hals tut auch weh. || أظن ذلك. وحلقي يؤلمني أيضًا.
 Omar: Oje, du Arme! Dann koche ich morgen für dich. || يا إلهي، مسكينة! إذن سأطبخ أنا لك غدًا.
@@ -1699,7 +1699,7 @@ Du Armer! / Du Arme! | يا مسكين! / يا مسكينة! | m: Du Arme! Bist 
 Gesundheit! | صحة! (لمن يعطس) | Hatschi! – Gesundheit! | هاتشي! – صحة!
 gebrochen | مكسور | m: Mein Arm ist gebrochen. | ذراعي مكسورة.
 das Tor, die Tore | الهدف (في كرة القدم)، والبوابة | m: Tor! Köln hat ein Tor! | هدف! لكولونيا هدف!
-Herzliches Beileid! | أحرّ التعازي! | m: Mein herzliches Beileid, Frau Berger. | أحرّ التعازي يا سيدة Berger.
+Herzliches Beileid! | أحرّ التعازي! | m: Mein herzliches Beileid, Frau Berger. | أحرّ التعازي يا سيدة بيرغر.
 ~~~
 
 ## اقرأ: عمر ونورا في اليوم التالي
@@ -1818,12 +1818,12 @@ Bleib im Bett und trink viel Tee. Gute Besserung! Sami || ابقي في السر
 ~~~
 
 **قيّم نفسك:** هل بدأت بالأسف لا بالنصيحة؟ هل العرض محدد؟ هل في جملة الـ Perfekt [[haben]] ثانيًا والفعل في الآخر؟ هل ختمت بـ [[Gute Besserung!]]؟` },
-            { lvl: 'تحدي', t: R`**Sprechen Sie: drei Nachrichten, drei Reaktionen.** (تكلّم: ثلاثة أخبار وثلاثة ردود) سجّل ثلاث محادثات قصيرة (٤ أسطر لكل واحدة) بالدورين: (١) صديق عنده زكام. (٢) زميلة تقول لها [[Sie]] وقعت بالدراجة. (٣) صديقة لم تنجح في امتحان القيادة. غيّر الجمل والنغمة حسب وزن الخبر.`,
+            { lvl: 'تحدي', t: R`**Sprechen Sie: drei Nachrichten, drei Reaktionen.** (تكلّم: ثلاثة أخبار وثلاثة ردود) سجّل ثلاث محادثات قصيرة (٤ أسطر لكل واحدة) بالدورين: (١) صديق عنده زكام. (٢) زميلة تقول لها [[Sie]] وقعت عن الدراجة. (٣) صديقة لم تنجح في امتحان القيادة. غيّر الجمل والنغمة حسب وزن الخبر.`,
               done: R`ثلاثة تسجيلات، وفي كل منها أسف وسؤال وعرض أو تشجيع، ولا جملة مكررة فيها كلها إلا [[Das tut mir leid]]`,
               sol: R`**هيكل تتكلم منه:**
 
 1. الزكام: [[Hatschi!]] ← [[Gesundheit! Oje, du Armer! Soll ich dir einen Tee machen?]] ← [[Ja, gern, danke!]] ← [[Gute Besserung!]]
-2. الدراجة: [[Ich bin mit dem Fahrrad gefallen.]] ← [[Oh, das tut mir sehr leid! Waren Sie schon beim Arzt?]] ← [[Ja, zum Glück ist nichts gebrochen.]] ← [[Zum Glück! Gute Besserung, Frau …!]]
+2. الدراجة: [[Ich bin vom Fahrrad gefallen.]] ← [[Oh, das tut mir sehr leid! Waren Sie schon beim Arzt?]] ← [[Ja, zum Glück ist nichts gebrochen.]] ← [[Zum Glück! Gute Besserung, Frau …!]]
 3. الامتحان: [[Ich habe die Prüfung nicht geschafft.]] ← [[Oh, schade! Das tut mir leid.]] ← [[Ich bin so traurig.]] ← [[Das nächste Mal schaffst du es! Lernen wir zusammen?]]
 
 **قيّم نفسك:**

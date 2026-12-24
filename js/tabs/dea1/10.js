@@ -5,7 +5,7 @@ MORE("dea1", [
       pre: ["dea1/Hast du am Samstag Zeit?", "dea1/Das gefällt mir!"],
       n: R`ماذا تفعل في وقت فراغك، وهل عندك حيوان أليف، وماذا تشاهد وماذا تقرأ، وكيف تبحث عن معلومة في الإنترنت وتفهم صفحة أو قائمة في الهاتف وتطلب شيئًا عبر الإنترنت. ومعها: تكتب منشورًا عن هواياتك وتردّ على منشورات الناس، وتسأل معارفك عن طبيب أو بنك أو حضانة جيدة، وتترك رسالة قصيرة على الهاتف ([[Bin im Supermarkt, zurück um fünf]])، وتقول لأي غرض هذا الشيء بـ [[für]] ([[Wofür ist das?]]). وتنتهي الوحدة بتدريب على Lesen Teil 2 بمواقع وقت الفراغ، و Hören Teil 2 بإعلانات صوتية والإذاعة، و Sprechen Teil 2 بموضوع «Freizeit»، و Schreiben Teil 2 برسالة دعوة.`,
       goal: [R`تتحدث عن هواياتك وتسأل غيرك ([[Was machst du in deiner Freizeit?]])، وتفرّق بين [[spielen]] و [[gehen]] + فعل و [[fahren]]، وتقول كم مرة تمارسها`, R`تكتب منشورًا قصيرًا عن هواياتك، وتردّ على منشورات الناس بجمل جاهزة، وتتفق مع شخص على نشاط مشترك`, R`تتحدث عن الحيوانات والنباتات وتعتني بحيوان شخص أو نباتاته ([[Können Sie meine Katze füttern?]])، وتستخدم [[Weißt du noch?]] و [[Du weißt ja …]]`, R`تقرأ جدول برامج التلفاز، وتفهم إعلانًا وعنوان خبر وقصة مصوّرة من الصور والكلمات التي تعرفها`, R`تبحث عن معلومة في الإنترنت بكلمات بحث، وتفهم أزرار الصفحة وقائمة الهاتف، وتملأ طلبًا عبر الإنترنت، وتقرأ ما هو مكتوب على المنتج`, R`تسأل معارفك عن طبيب أو بنك أو حضانة ([[Kennst du einen guten Arzt?]])، وتترك رسالة قصيرة، وتذكر الغرض بـ [[für]]`, R`تحلّ Lesen Teil 2 و Hören Teil 2 و Sprechen Teil 2 و Schreiben Teil 2 عن موضوع وقت الفراغ`],
-      time: "نحو ٨ ساعات",
+      time: "نحو ٩ ساعات",
       projects: [
         { lvl: 'صغير', t: R`ملف هواياتك`, what: R`اكتب منشورًا (من ٣٥ إلى ٥٠ كلمة) تعرّف فيه بنفسك وبهواياتك لمجموعة ألمانية على الإنترنت، ثم اكتب ٣ ردود مختلفة كأنها من أشخاص قرؤوه، وردّ أنت على واحد منها.`,
           done: R`منشور فيه اسمك ومدينتك وهوايتان على الأقل و [[oft]] أو [[am Wochenende]] وسؤال للناس في النهاية، و ٣ ردود من أنواع مختلفة (إعجاب، عدم موافقة، سؤال)، وردّ واحد منك`,
@@ -1640,7 +1640,7 @@ Omar || عمر
 Lea: Was machen wir am Sonntag? Hast du Lust auf ein Museum? || ماذا نفعل يوم الأحد؟ هل لديك رغبة في متحف؟
 Omar: Ach, ich weiß nicht. Das Wetter ist so schön! Wollen wir lieber Fußball spielen? || آه، لا أدري. الطقس جميل جدًا! ما رأيك أن نلعب كرة القدم بدلًا من ذلك؟
 Lea: Fußball finde ich langweilig. Aber draußen ist gut! Wie wäre es mit einem Picknick? || كرة القدم مملة في رأيي. لكن في الخارج فكرة جيدة! ما رأيك في نزهة نأكل فيها في الهواء الطلق؟
-Omar: Ein Picknick? Super, ich bin dabei! Fragen wir auch Tarek? || نزهة؟ رائع، أنا معكم! هل نسأل طارقًا أيضًا؟
+Omar: Ein Picknick? Super, ich bin dabei! Fragen wir auch Tarek? || نزهة؟ رائع، أنا معك! هل نسأل طارقًا أيضًا؟
 Lea: Klar! Treffen wir uns um eins? || طبعًا! هل نلتقي في الواحدة؟
 Omar: Um eins habe ich Training. Geht es auch um drei? || في الواحدة عندي تدريب. هل يمكن في الثالثة؟
 Lea: Ja, um drei passt gut. Und wo? || نعم، الثالثة مناسبة. وأين؟
@@ -1696,7 +1696,7 @@ Lea: Fußball finde ich langweilig. Aber draußen ist gut! Wie wäre es mit eine
 ? Welche Idee hat Lea? || ما فكرة ليا؟
 - Fußball spielen || لعب كرة القدم
 - draußen essen * || الأكل في الخارج
-- einen Film sehen || مشاهدة فيلم
+- im See schwimmen || السباحة في البحيرة
 Omar: Drei Kartoffelsalate, kein Brot und keine Getränke! || ثلاث سلطات بطاطس، ولا خبز ولا مشروبات!
 ? Was haben die drei mitgebracht? || ماذا أحضر الثلاثة؟
 - Brot und Obst || خبزًا وفاكهة
@@ -1750,7 +1750,7 @@ Lea: Gut, und ich suche einen Film. Habt ihr Lust auf eine Komödie? || حسنً
 ? „Hast du Lust auf Kino?“ – Sie möchten lieber zu Hause bleiben und kochen. || لا تريد السينما، وتفضّل أن تطبخوا في البيت. ما أفضل ردّ؟
 - Nein, Kino ist langweilig.
 - Ich weiß nicht.
-- Heute nicht so. Wollen wir lieber zusammen kochen? *
+- Ach, heute nicht. Wollen wir lieber zusammen kochen? *
 > تعتذر بلطف وتقدّم فكرة أخرى، فتستمر الخطة. أما الجوابان الآخران فيوقفانها.
 ? Alle kommen am Samstag. Welche Frage fehlt noch? „Samstag, 19 Uhr, bei Mona, wir grillen.“ || عندكم اليوم والساعة والمكان والفكرة. أيّ سؤال ناقص؟
 - Wer bringt was mit? *
@@ -1768,7 +1768,7 @@ Eine Party am Freitag? Ich bin [dabei]! || حفلة يوم الجمعة؟ أنا
 ~~~
 
 ~~~order Ordnen Sie. (رتّب الكلمات)
-Wollen / wir / am Samstag / zusammen / grillen? || ما رأيك أن نشوي معًا يوم السبت؟
+Wollen / wir / am Samstag zusammen / grillen? || ما رأيك أن نشوي معًا يوم السبت؟
 Wie / wäre / es / mit / einem Film? || ما رأيك في فيلم؟
 Wer / bringt / den Salat / mit? || من يُحضر السلطة؟
 ~~~
@@ -1794,8 +1794,8 @@ der Spaziergang, die Spaziergänge | الجولة على الأقدام | Machen
 
 ~~~read Chat: Picknick 2.0 (محادثة المجموعة)
 Tarek: Danke für den schönen Sonntag! Aber ich esse einen Monat keine Kartoffeln! || شكرًا على يوم الأحد الجميل! لكنني لن آكل البطاطس شهرًا!
-Lea: Ich auch nicht! Wollen wir am nächsten Sonntag noch einmal in den Park gehen? || ولا أنا! ما رأيكم أن نذهب مرة أخرى إلى الحديقة يوم الأحد القادم؟
-Omar: Ich bin dabei! Um drei am See, wie immer? || أنا معكم! في الثالثة عند البحيرة، كالعادة؟
+Lea: Ich auch nicht! Wollen wir am nächsten Sonntag in den Park gehen? || ولا أنا! ما رأيكم أن نذهب إلى الحديقة يوم الأحد القادم؟
+Omar: Ich bin dabei! Um drei am See? || أنا معكم! في الثالثة عند البحيرة؟
 Lea: Ja. Und jetzt die wichtige Frage: Wer bringt was mit? || نعم. والآن السؤال المهم: من يُحضر ماذا؟
 Tarek: Ich bringe Brot und Käse mit. || أنا أُحضر خبزًا وجبنًا.
 Omar: Ich nehme Wasser, Saft und einen Ball mit. || أنا أُحضر ماءً وعصيرًا وكرة.
@@ -1896,7 +1896,7 @@ f: Super Idee! Und was habt ihr mitgebracht?
 - أ: [[Gut, dann bringe ich die Getränke mit. Bis Freitag!]]
 
 **لماذا:** [[dann]] في (أ) تعني «بما أنك تُعدّ البيتزا»، فتأتي بعد (هـ). و [[der Spieleabend]] = سهرة ألعاب.` },
-            { lvl: 'تطبيق', t: R`**Schreiben Sie in die Gruppe.** (اكتب رسالة للمجموعة) زميلتكم سارة ستترك الدورة، وتريد أن تنظّموا لها حفلة وداع صغيرة. اكتب رسالة من ٤٠ إلى ٥٠ كلمة للمجموعة ([[ihr]]): الفكرة، واليوم والساعة والمكان، وفكرة للهدية، وسؤال عن توزيع المهام.`,
+            { lvl: 'تطبيق', t: R`**Schreiben Sie in die Gruppe.** (اكتب رسالة للمجموعة) زميلتكم سارة ستترك الدورة، وتريد أن تنظّموا لها حفلة وداع صغيرة. اكتب رسالة من ٤٥ إلى ٥٥ كلمة للمجموعة ([[ihr]]): الفكرة، واليوم والساعة والمكان، وفكرة للهدية، وسؤال عن توزيع المهام.`,
               done: R`الأسئلة الخمسة كلها مجاب عنها أو مطروحة، والمخاطبة بصيغة [[ihr]]`,
               sol: R`**نموذج للإجابة:**
 

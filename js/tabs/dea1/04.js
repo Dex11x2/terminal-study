@@ -5,7 +5,7 @@ MORE("dea1", [
       pre: ["dea1/Ich möchte einen Kaffee", "dea1/Wo finde ich Reis?"],
       n: R`مَن في عائلتك، وكم أخًا وأختًا لديك وكم أعمارهم، وهل أنت متزوج أم لا، وكيف تصف شخصًا (شكله وطبعه)، وتهنّئ في عيد ميلاد أو عرس، وتدعو شخصًا أو تردّ على دعوة. ثم رأيك وشعورك (يعجبني أو لا يعجبني، راضٍ، مهتم، أتمنى، قلق، والمجاملة والوعد)، والكلمات الصغيرة التي تمسك الحوار (Stimmt و Doch و Ach so و Also و Übrigens، و «لا أعرف»، و «هل فهمت صحيحًا؟»). والقاعدة الكبيرة هنا أدوات الملكية ([[mein]] و [[dein]] و [[sein]] و [[ihr]]…: لي، لك، له، لها)، ومعها الجمع. وتنتهي الوحدة بجزأين من الامتحان: Lesen Teil 1 (رسالة إلكترونية وملاحظة: صحيح أم خطأ) و Hören Teil 1 (حوارات قصيرة: تختار من ٣).`,
       goal: [R`تعرّف بعائلتك من صورة: [[Das ist meine Mutter]]، [[Das sind meine Eltern]]، وتسأل [[Wer ist das?]]`, R`تقول كم أخًا وكم طفلًا لديك وكم أعمارهم ([[Ich habe einen Bruder und zwei Schwestern]]، [[Er ist zwanzig]])، وحالتك الاجتماعية ([[verheiratet]]، [[ledig]])، وتجمع الأسماء جمعًا صحيحًا`, R`تستعمل أدوات الملكية كلها ([[sein]]، [[ihr]]، [[unser]]، [[euer]]، [[Ihr]]) مع الفاعل ومع المفعول به ([[meinen Bruder]])، وتقول [[Annas Bruder]]`, R`تصف شخصًا: شكله ([[groß]]، [[Seine Haare sind kurz]]) وطبعه ([[nett]]، [[lustig]])، وتفرّق بين [[ein Freund]] و [[mein Freund]]`, R`تهنّئ وتدعو وتردّ على دعوة ([[Herzlichen Glückwunsch!]]، [[Ich lade dich ein]])`, R`تقول رأيك وشعورك: [[Das gefällt mir]]، [[Ich finde den Film langweilig]]، [[Das interessiert mich nicht]]، [[Ich hoffe, …]]، [[Schade!]]، وتجامل وتردّ بـ [[Danke!]]`, R`توافق وتعترض بتهذيب ([[Stimmt]]، [[Ich sehe das anders]])، وتردّ بـ [[Doch]] على سؤال منفي، وتقول [[Ich weiß es nicht]]، وتبدأ الموضوع وتغيّره وتختمه، وتتأكد أنك فهمت`, R`تحلّ Lesen Teil 1 و Hören Teil 1 بطريقة الامتحان نفسها`],
-      time: "نحو ١١ ساعة",
+      time: "نحو ١٢ ساعة",
       projects: [
         { lvl: 'صغير', t: R`شجرة عائلتك (Stammbaum)`, what: R`ارسم شجرة عائلتك على ورقة: أجدادك، ووالداك، وإخوتك، وأنت. واكتب بجانب كل واحد اسمه وعمره. ثم اكتب ٨ جمل عن الشجرة بـ [[Das ist mein …]] و [[Das ist meine …]] و [[Das sind meine …]]، وقلها بصوتك وأنت تشير إلى الرسم.`,
           done: R`٨ جمل، و [[mein]] قبل المذكر والمحايد، و [[meine]] قبل المؤنث والجمع، وجملتان على الأقل فيهما العمر ([[Er ist …]])، وجملة بـ [[Das sind]]`,
@@ -2812,7 +2812,7 @@ f: Ich bin Salma. Nadia ist im Kurs.
 - (٤) [[In Kanada?]]
 - (٥) [[Im Mai?]] وتصحّ أيضًا [[Du heiratest?]] إن كان الزواج نفسه هو المفاجأة.
 
-**لماذا:** تختار المعلومة **الجديدة** في الجملة، وهي غالبًا آخرها. وحرف الجر يبقى مع كلمته: [[In Kanada?]] لا [[Kanada?]]` },
+**لماذا:** تختار المعلومة **الجديدة** في الجملة، وهي غالبًا آخرها. وحرف الجر يبقى مع كلمته في الغالب: [[In Kanada?]]` },
             { lvl: 'تطبيق', t: R`**Fragen Sie weiter.** (اسأل عن الخبر) اكتب لكل خبر تفاعلًا وسؤالًا بكلمة استفهام مختلفة: [[wo]] و [[wie]] و [[wann]] و [[was]] و [[wer]]. (١) [[Ich habe eine kleine Tochter.]] (٢) [[Mein Bruder heiratet.]] (٣) [[Meine Familie wohnt jetzt in Deutschland.]] (٤) [[Ich mache am Samstag eine Party.]] (٥) [[Ich koche heute Abend.]]`,
               done: R`خمسة ردود، وفي كل ردّ تفاعل وسؤال جوابه غير موجود في الخبر`,
               sol: R`**نموذج للإجابة:**
@@ -2841,7 +2841,7 @@ f: Ich bin Salma. Nadia ist im Kurs.
 
 ~~~de Omar=m Lea=f
 Omar: Am Wochenende war ich in Hamburg. || كنت في هامبورغ في عطلة نهاية الأسبوع.
-Lea: In Hamburg? Wie schön! Und was machst du dort? || في هامبورغ؟ ما أجمل ذلك! وماذا تفعل هناك؟
+Lea: In Hamburg? Wie schön! Warst du im Hotel? || في هامبورغ؟ ما أجمل ذلك! هل كنت في فندق؟
 Omar: Mein Onkel wohnt dort. || عمّي يسكن هناك.
 Lea: Ach so! Und was macht dein Onkel? || آه، فهمت! وماذا يعمل عمّك؟
 Omar: Er ist Taxifahrer. || إنه سائق سيارة أجرة.

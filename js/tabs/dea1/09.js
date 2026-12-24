@@ -5,7 +5,7 @@ MORE("dea1", [
       pre: ["dea1/Ich brauche einen Termin", "dea1/Wohin gehst du? Ins Kino"],
       n: R`تسجّل عنوانك في البلدية، وتفتح حسابًا في البنك وتستخدم الصرّاف الآلي وتحوّل المال، وترسل رسالة وطردًا من البريد، وتبلّغ عن شيء ضاع وتتعامل مع خط الهاتف المحمول، وتفهم كلام المعلّم وتعليمات التمارين والامتحان. ومعها آخر القواعد في قائمة A1: [[wer]]/[[wen]]/[[wem]]، و [[dieser]] و [[welcher]]، و [[etwas]]/[[nichts]]/[[alles]]، و [[gehören]] + Dativ، و [[ich würde gern]]، و [[denn]]، و [[sich]] ([[Wir sehen uns morgen]]). وتنتهي الوحدة بتدريب رسمي على Schreiben Teil 2 و Hören Teil 3 و Sprechen Teil 2 عن الدوائر الحكومية، وكيف تتصرف يوم الامتحان.`,
       goal: [R`تسجّل عنوانك ([[Ich möchte mich anmelden]])، وتفهم لافتات المبنى، وتسأل في مكتب الاستعلامات، وتجيب عن أسئلة الموظف`, R`تفتح حسابًا، وتسحب المال من الصرّاف الآلي خطوة خطوة، وتملأ استمارة تحويل ([[IBAN]]، [[Betrag]])، وتطلب بأدب ([[Ich würde gern …]])`, R`ترسل رسالة وطردًا وتستلم طردًا من البريد، وتستخدم [[dieser]] و [[etwas]]/[[nichts]]/[[alles]]`, R`تبلّغ أن شيئًا ضاع وتصفه، وتسأل [[Gehört das Ihnen?]]، وتتعامل مع خط الهاتف والإنترنت`, R`تفهم المعلّم وتعليمات التمارين والامتحان ([[Kreuzen Sie an]]، [[Ergänzen Sie]])، وتسأل وتعتذر، وتربط جملتين بـ [[denn]]`, R`تكتب رسالة رسمية (Schreiben Teil 2)، وتفهم رسائل الدوائر الحكومية (Hören Teil 3)، وتعرف كيف تتصرف يوم الامتحان`],
-      time: "نحو ١٠ ساعات",
+      time: "نحو ١١ ساعة",
       projects: [
         { lvl: 'صغير', t: R`ملف أوراقك`, what: R`اكتب بالألمانية قائمة بكل الأوراق التي ستحتاج إليها في أول شهر في ألمانيا (٨ أوراق)، وبجانب كل واحدة من أين تحصل عليها أو أين تقدّمها.`,
           done: R`٨ أوراق بأداتها، وبجانب كل واحدة من أين تأتي أو أين هي، وفي ٤ منها على الأقل مكان بـ [[beim]]/[[bei der]] أو [[im]]/[[in der]] (Dativ)`,
@@ -1959,7 +1959,7 @@ Wir sind ab acht Uhr telefonisch erreichbar. || يمكن الاتصال بنا �
 الجمل الأهم: [[Können Sie mir bitte helfen?]] و [[Mit Doppel-S, nicht mit einem S.]] و [[Entschuldigung, hier ist ein Fehler.]]`,
           teach: R`## الموقف
 
-كريم انتقل إلى شقة جديدة، ومعه موعد في مكتب البلدية. تكتب الموظفة اسمه في الحاسوب، فتظهر لها معلومات غريبة جدًا. وفي النهاية يقرأ كريم الورقة قبل أن يخرج، ولحسن حظه أنه فعل. بعد الدرس ستستطيع أن تطلب المساعدة في أيّ استمارة، وأن تصحّح اسمك وتاريخ ميلادك.
+كريم انتقل إلى شقة جديدة، ولديه موعد في مكتب البلدية. تكتب الموظفة اسمه في الحاسوب، فتظهر لها معلومات غريبة جدًا. وفي النهاية يقرأ كريم الورقة قبل أن يخرج، ولحسن حظه أنه فعل. بعد الدرس ستستطيع أن تطلب المساعدة في أيّ استمارة، وأن تصحّح اسمك وتاريخ ميلادك.
 
 ## المحادثة: من أنت؟
 
@@ -2001,7 +2001,7 @@ Beamtin: Welches Wort? || أيّ كلمة؟
 Karim: „Einzugsdatum“. Was bedeutet das? || «Einzugsdatum». ماذا تعني؟
 Beamtin: Das ist der erste Tag in der neuen Wohnung. || هذا أول يوم في الشقة الجديدة.
 Karim: Ah, der dritte Mai! Und was muss ich hier schreiben? || آه، الثالث من مايو! وماذا يجب أن أكتب هنا؟
-Beamtin: Da kommt Ihre alte Adresse. Und unten rechts bitte unterschreiben. || هنا يأتي عنوانك القديم. والتوقيع في الأسفل على اليمين من فضلك.
+Beamtin: Da schreiben Sie Ihre alte Adresse. Und unten rechts bitte unterschreiben. || هنا تكتب عنوانك القديم. والتوقيع في الأسفل على اليمين من فضلك.
 Karim: Gut, fertig! || حسنًا، انتهيت!
 Beamtin: Danke. Und hier ist Ihre Meldebescheinigung. || شكرًا. وهذه هي شهادة التسجيل.
 Karim: Einen Moment, ich lese sie schnell. … Entschuldigung, hier ist ein Fehler. Da steht „Karin“! || لحظة، سأقرؤها بسرعة. … عفوًا، هنا خطأ. مكتوب «Karin»!
@@ -2029,7 +2029,7 @@ Karim: Ah, der dritte Mai! Und was muss ich hier schreiben? || آه، الثال
 - 3. März || 3 مارس
 - 3. Mai * || 3 مايو
 - 13. Mai || 13 مايو
-Beamtin: Da kommt Ihre alte Adresse. Und unten rechts bitte unterschreiben. || هنا يأتي عنوانك القديم. والتوقيع في الأسفل على اليمين من فضلك.
+Beamtin: Da schreiben Sie Ihre alte Adresse. Und unten rechts bitte unterschreiben. || هنا تكتب عنوانك القديم. والتوقيع في الأسفل على اليمين من فضلك.
 ? Wo unterschreibt Karim? || أين يوقّع كريم؟
 - oben links || في الأعلى على اليسار
 - oben rechts || في الأعلى على اليمين
@@ -2095,7 +2095,7 @@ Mein Name ist Hammad mit [Doppel-M]. || اسمي Hammad بحرفَي M.
 
 ~~~order Ordnen Sie. (رتّب الكلمات)
 Was / muss / ich / hier / schreiben? || ماذا يجب أن أكتب هنا؟
-Können / Sie / das / bitte / korrigieren? || هل يمكنك أن تصحّح ذلك من فضلك؟
+Können / Sie / das bitte / korrigieren? || هل يمكنك أن تصحّح ذلك من فضلك؟
 Mit M / wie München, / nicht / mit N. || بحرف M كما في München، لا بحرف N.
 ~~~
 
@@ -2125,7 +2125,7 @@ Meine Straße heißt Lindenstraße, nicht Lindenweg. || شارعي اسمه Lind
 Mein Name ist jetzt richtig: Hassan mit Doppel-S. || اسمي صحيح الآن: Hassan بحرفَي S.
 Können Sie mir bitte eine neue Meldebescheinigung schicken? || هل يمكنكم أن ترسلوا إليّ شهادة تسجيل جديدة من فضلكم؟
 Oder muss ich noch einmal kommen? || أم يجب أن آتي مرة أخرى؟
-Ich brauche sie bis Freitag für die Bank. || أحتاج إليها حتى يوم الجمعة من أجل البنك.
+Ich brauche sie bis Freitag für die Bank. || أحتاج إليها للبنك يوم الجمعة على أبعد تقدير.
 Mit freundlichen Grüßen || مع التحية
 Karim Hassan || كريم حسن
 ? Der Name ist noch falsch. || الاسم ما زال خطأً.

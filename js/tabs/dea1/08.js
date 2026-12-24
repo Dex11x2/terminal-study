@@ -5,7 +5,7 @@ MORE("dea1", [
       pre: ["dea1/Das Sofa steht im Wohnzimmer", "dea1/Rufen Sie bitte an!"],
       n: R`تسأل عن الطريق وتفهم الوصف، وتركب الحافلة والمترو والقطار، وتشتري تذكرة وتقرأ جدول المواعيد وتفهم إعلانات المحطة، وتقول إلى أين أنت ذاهب ومن أين أنت آتٍ، وتتحدث عن الطقس والعطلة والفندق. والقواعد هنا تكمل الـ Dativ: [[mit]] و [[zu]] و [[von]] و [[aus]] ([[mit dem Bus]]، [[zum Bahnhof]])، والفرق بين **أين** و **إلى أين**: [[in der Stadt]] (Dativ) و [[in die Stadt]] (Akkusativ). وتنتهي الوحدة بتدريب على Hören Teil 2 (إعلانات المحطة) و Lesen Teil 2 (مواقع السفر) و Schreiben Teil 1 (استمارة حجز).`,
       goal: [R`تسأل عن الطريق وتفهم الوصف ([[Wie komme ich zum Bahnhof?]] ← [[Gehen Sie geradeaus und dann links]])`, R`تقول بأي وسيلة تذهب وكم يستغرق ذلك ([[Ich fahre mit dem Bus]]، [[Es dauert zwanzig Minuten]])`, R`تشتري تذكرة وتقرأ جدول القطار وتفهم الرصيف والتأخير وتغيير القطار ([[Gleis 5]]، [[umsteigen]]، [[Verspätung]])`, R`تفرّق بين أين وإلى أين ومن أين ([[in der Stadt]] / [[in die Stadt]]، [[nach Hause]] / [[zu Hause]]، [[aus Ägypten]])`, R`تتحدث عن الطقس وتحجز غرفة في فندق`, R`تحل Hören Teil 2 و Lesen Teil 2 و Schreiben Teil 1 في موضوع السفر`, R`تقارن بين وسائل مواصلات وأماكن وطقس ([[Der Zug ist schneller als der Bus]]، [[so teuer wie]]، [[am billigsten]])`],
-      time: "نحو ١٠ ساعات",
+      time: "نحو ١١ ساعة",
       projects: [
         { lvl: 'صغير', t: R`الطريق من بيتك`, what: R`اكتب وصف الطريق من بيتك إلى أقرب سوبرماركت أو محطة (من ٥ إلى ٦ جمل) كأنك تصفه لجار ألماني جديد. وارسم بجانبه خريطة صغيرة.`,
           done: R`٥ جمل فيها أمر مع [[Sie]]، و [[geradeaus]] و [[links]]/[[rechts]]، ومكان بـ [[an]] + Dativ ([[an der Ampel]])، ومسافة أو وقت`,
@@ -2178,7 +2178,7 @@ f: Und was steht da auf dem Schild, direkt hinter Ihnen?
 - ج: [[Ja, genau. Es ist nicht weit.]]
 
 **لماذا:** (أ) إعادة خطوة واحدة، و (د) إعادة الكل، ولذلك (د) بعد آخر خطوة.` },
-            { lvl: 'تطبيق', t: R`**Schreiben Sie eine Nachricht.** (اكتب رسالة) صديقتك نورا ستأتي إليك يوم السبت أول مرة. اكتب لها الطريق من محطة الحافلة إلى بيتك في ٣٥ إلى ٤٥ كلمة: ثلاث خطوات، وعلامة تراها، ورقم البيت، واطلب منها أن تتصل إن لم تجد الطريق.`,
+            { lvl: 'تطبيق', t: R`**Schreiben Sie eine Nachricht.** (اكتب رسالة) صديقتك نورا ستأتي إليك يوم السبت أول مرة. اكتب لها الطريق من محطة الحافلة إلى بيتك في ٤٥ إلى ٥٥ كلمة: ثلاث خطوات، وعلامة تراها، ورقم البيت، واطلب منها أن تتصل إن لم تجد الطريق.`,
               done: R`ثلاث خطوات بكلمات ترتيب مختلفة، والأمر بصيغة [[du]]`,
               sol: R`**نموذج للإجابة:**
 

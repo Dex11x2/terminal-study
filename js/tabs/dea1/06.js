@@ -5,7 +5,7 @@ MORE("dea1", [
       pre: ["dea1/Hier darf man nicht rauchen", "dea1/Prüfung: Sprechen Teil 1"],
       n: R`ما مهنتك وأين تعمل، وكيف يسير يوم عملك، وكيف تفهم تعليمات المدير وتحذيرات السلامة، وتقرأ إعلان وظيفة وتقول ماذا تريد أن تعمل، وتحكي ماذا فعلت أمس، وتبلّغ أنك مريض. والقواعد الكبيرة هنا ثلاث: **الأمر** ([[Rufen Sie bitte an!]]، [[Komm bitte!]])، و [[wollen]] و [[werden]]، وأول **ماضٍ** حقيقي، وهو الـ Perfekt ([[Ich habe viel gearbeitet]]، [[Ich bin nach Hause gefahren]]). وتنتهي الوحدة بتدريب على Schreiben Teil 2 (رسالة اعتذار للعمل) و Hören Teil 3 (رسائل الهاتف) و Sprechen Teil 2 في موضوع «Arbeit».`,
       goal: [R`تقول مهنتك وأين تعمل ([[Ich bin Krankenpfleger]]، [[Ich arbeite als Fahrer bei einer Firma]])، وتفرّق بين المذكر والمؤنث ([[Lehrer]] / [[Lehrerin]])`, R`تصف يوم عملك ومواعيده ([[Ich arbeite von acht bis fünf]]، [[Ich habe dreißig Minuten Pause]])، وتفهم جدول المناوبات`, R`تفهم التعليمات والتحذيرات بصيغة الأمر وترد عليها ([[Schicken Sie bitte die E-Mail!]] ← [[Okay, mache ich.]])، وتطلب الإعادة`, R`تقرأ إعلان وظيفة، وتقول ماذا تريد أن تصبح ([[Ich will Ärztin werden]]) وما الذي تجيده`, R`تحكي ماذا فعلت بالـ Perfekt ([[Gestern habe ich lange gearbeitet]]، [[Ich bin zu Hause geblieben]])`, R`تكتب رسالة اعتذار للعمل (Schreiben Teil 2)، وتفهم رسائل الهاتف (Hören Teil 3)، وتسأل وتجيب عن العمل (Sprechen Teil 2)`],
-      time: "نحو ١٠ ساعات",
+      time: "نحو ١١ ساعة",
       projects: [
         { lvl: 'صغير', t: R`بطاقة مهن عائلتك`, what: R`اكتب ٦ جمل عن عمل أشخاص من عائلتك وأصدقائك: ماذا يعمل كل واحد، وأين ([[bei]] أو [[in]]). ويجب أن يكون بينهم رجلان وامرأتان على الأقل لتستخدم [[-in]].`,
           done: R`٦ جمل، والمهنة بلا أداة بعد [[sein]]، و [[-in]] مع النساء، وجملة بـ [[als]] وجملة بـ [[bei]] + Dativ`,
@@ -191,7 +191,7 @@ Ich bin Verkäufer von Beruf. || مهنتي بائع.
 
 ~~~fill Ergänzen Sie die Form für Frauen. (أكمل بصيغة المؤنث)
 Meine Tante ist [Köchin] in einem Hotel. (der Koch) || عمتي طبّاخة في فندق.
-Frau Berger ist meine [Kollegin]. (der Kollege) || السيدة برغر زميلتي.
+Frau Berger ist meine [Kollegin]. (der Kollege) || السيدة بيرغر زميلتي.
 Unsere Nachbarin ist [Ärztin]. (der Arzt) || جارتنا طبيبة.
 ~~~
 
@@ -1780,7 +1780,7 @@ Sandra: Danke, Herr Hassan! Bis gleich! || شكرًا يا سيد حسن! أرا
 ~~~
 
 ~~~quiz Was meinen Sie? (ما رأيك؟)
-? Wer ist Sandra? Hören Sie noch einmal: „Ist sie nett?“ – „Ja, hoffentlich!“ || من تكون ساندرا في رأيك؟
+? Wer ist Sandra? Hören Sie noch einmal: „Hoffentlich ist sie nett!“ – „Ja, hoffentlich!“ || من تكون ساندرا في رأيك؟
 - Eine Freundin von Karim.
 - Eine neue Verkäuferin.
 - Die neue Chefin. *
@@ -1881,7 +1881,7 @@ Es ist Freitag! Ich [wünsche] Ihnen ein schönes Wochenende! || اليوم ال
 ~~~
 
 ~~~order Ordnen Sie. (رتّب الكلمات)
-Ich / habe / am Samstag / meine Eltern / besucht. || زرت والديّ يوم السبت.
+Ich / habe am Samstag / meine Eltern / besucht. || زرت والديّ يوم السبت.
 So, / ich / muss / wieder / an die Arbeit. || حسنًا، يجب أن أعود إلى العمل.
 Ich / wünsche / Ihnen / ein schönes / Wochenende! || أتمنى لك عطلة أسبوع جميلة!
 ~~~
@@ -2013,7 +2013,7 @@ f: Dann kaufen wir heute eine neue Maschine!
               sol: R`**نموذج للإجابة:**
 
 ~~~de Sami=m Frau_Berger=f
-Sami: Guten Appetit, Frau Berger! Schmeckt die Suppe? || شهية طيبة يا سيدة Berger! هل الحساء لذيذ؟
+Sami: Guten Appetit, Frau Berger! Schmeckt die Suppe? || شهية طيبة يا سيدة بيرغر! هل الحساء لذيذ؟
 Frau_Berger: Ja, sehr gut, danke! Und wie war Ihr Urlaub? || نعم، جيد جدًا، شكرًا! وكيف كانت إجازتك؟
 Sami: Toll! Ich habe meine Familie in Alexandria besucht. || رائعة! زرت عائلتي في الإسكندرية.
 Frau_Berger: Wie schön! Waren Sie auch am Meer? || ما أجمل ذلك! هل كنت عند البحر أيضًا؟

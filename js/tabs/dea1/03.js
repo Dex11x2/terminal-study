@@ -5,7 +5,7 @@ MORE("dea1", [
       pre: ["dea1/Die Zahlen 0–100"],
       n: R`ماذا تحب أن تأكل وتشرب، وكيف تطلب في المخبز والمقهى والمطعم، وتجد ما تريد في السوبرماركت، وتسأل عن السعر وتدفع. وهنا أول قاعدة كبيرة في الألمانية: حالة **Akkusativ** ([[Ich möchte einen Kaffee]])، ومعها [[kein]]. وتنتهي الوحدة بالجزأين الثاني والثالث من امتحان الكلام في Goethe (تسأل وتجيب، وتطلب شيئًا)، وبإعلانات السوبرماركت في الاستماع.`,
       goal: [R`تقول ماذا تحب أن تأكل وتشرب وماذا تفضّل ([[Ich esse gern Fisch]]، [[Ich trinke lieber Tee]])`, R`تطلب في المخبز والمقهى بـ [[Ich möchte]] و [[Ich hätte gern]] و [[Ich nehme]]، وتعرف متى تقول [[einen]] ومتى [[eine]] و [[ein]]`, R`تسأل في السوبرماركت عن شيء، وتقول «لا يوجد» بـ [[kein]] وتفرّقها عن [[nicht]]`, R`تسأل عن السعر وتقوله وتفهمه ([[zwei Euro neunundvierzig]])، وتطلب كمية ([[ein Kilo]]، [[200 Gramm]])، وتدفع نقدًا أو بالبطاقة`, R`تطلب في المطعم وتدفع، وتعرف [[zusammen oder getrennt]] والبقشيش`, R`تحلّ Sprechen Teil 2 و Teil 3 و Hören Teil 2 بالمعايير`],
-      time: "نحو ٩ ساعات",
+      time: "نحو ١٠ ساعات",
       projects: [
         { lvl: 'صغير', t: R`الثلاجة وقائمة المشتريات`, what: R`افتح ثلاجتك (أو تخيّلها) واكتب عن ٥ أشياء فيها بـ [[noch]] ([[Ich habe noch Milch und Butter]]) و ٣ جمل عمّا نفد ([[Ich habe keinen Käse mehr]]). ثم اكتب قائمة مشتريات (Einkaufszettel) بالكميات.`,
           done: R`٥ أشياء موجودة بـ [[noch]]، و ٣ جمل بـ [[kein … mehr]] والأداة صحيحة ([[keinen]] / [[keine]] / [[kein]])، وقائمة مشتريات فيها ٥ أشياء بكمياتها`,
@@ -2047,6 +2047,11 @@ Kellnerin: Ja, natürlich! || نعم، طبعًا!
 Tarek: Aber sie ist nicht rot. Und hier ist Speck drin! || لكنه ليس أحمر. وفيه Speck!
 Kellnerin: Oh, Entschuldigung! Das ist die Suppe für Tisch vier! Ich bringe sofort Ihre Suppe. || أوه، عفوًا! هذا حساء الطاولة الرابعة! سأُحضر حساءك حالًا.
 Tarek: Kein Problem. || لا مشكلة.
+~~~
+
+وبعد أن انتهى طارق من الطعام:
+
+~~~de Kellnerin=f Tarek=m Nach dem Essen
 Kellnerin: Hat es Ihnen geschmeckt? || هل أعجبك الطعام؟
 Tarek: Ja, der Fisch war sehr lecker! Ich möchte bitte zahlen. || نعم، كان السمك لذيذًا جدًا! أودّ أن أدفع، من فضلك.
 Kellnerin: Gern. Möchten Sie noch einen Kaffee? Der Kaffee geht aufs Haus. || بكل سرور. هل تودّ قهوة أيضًا؟ القهوة على حساب المطعم.
@@ -2130,7 +2135,7 @@ Entschuldigung, ist das [wirklich] Fisch? || عفوًا، هل هذا سمك ح�
 ~~~
 
 ~~~order Ordnen Sie. (رتّب الكلمات)
-Könnte / ich / bitte / einen Salat / haben? || هل يمكنني أن آخذ سلطة من فضلك؟
+Könnte / ich bitte / einen Salat / haben? || هل يمكنني أن آخذ سلطة من فضلك؟
 Geht / das / auch / ohne Fleisch? || هل يمكن ذلك بلا لحم؟
 Entschuldigung, / das / ist / nicht / meine Suppe. || عفوًا، هذا ليس حسائي.
 ~~~
@@ -2164,7 +2169,7 @@ Zuerst war meine Suppe falsch, aber das war kein Problem: || في البداية
 Die richtige Suppe war nach zwei Minuten da! || فالحساء الصحيح وصل بعد دقيقتين!
 Der Fisch mit Salat kostet 16 Euro und schmeckt super. || السمك مع السلطة بـ 16 يورو، وطعمه رائع.
 Am Ende hatte ich noch einen Kaffee, und er war kostenlos. || وفي النهاية كانت لي قهوة أيضًا، وكانت مجانية.
-Am Samstag komme ich mit Hana noch einmal. || يوم السبت سآتي مرة أخرى مع هنا.
+Am Samstag komme ich mit Hana noch einmal. || يوم السبت سآتي مرة أخرى مع هناء.
 Tarek || طارق
 ? Tarek findet das Restaurant gut. || المطعم أعجب طارقًا.
 - Richtig *
