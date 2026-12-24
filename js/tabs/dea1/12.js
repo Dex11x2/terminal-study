@@ -1694,7 +1694,7 @@ Bitte zuerst die Wand kontrollieren: Gibt es dort Kabel?
           ref: [
             { t: "Rahmencurriculum für Integrationskurse: 2.1 (Werkzeug, Material, Mengen ص ٨٤، و Sicherheitsvorschriften ص ٨٥)، و 2.2 (Checklisten und Kontrollformulare) (ص ٨٨)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "BAuA: ASR A1.3 Sicherheits- und Gesundheitsschutzkennzeichnung", url: "https://www.baua.de/DE/Angebote/Regelwerk/ASR/ASR-A1-3.html" },
-            { t: "KomNet NRW (خدمة استشارة السلامة في العمل): القفّازات عند المنشار الدائري والشريطي", url: "https://www.komnet.nrw.de/_sitetools/dialog/29206" },
+            { t: "top agrar (بقلم خبير من AUVA Wien): العمل الآمن عند المنشار الدائري، ومنه منع القفّازات", url: "https://www.topagrar.com/technik/news/so-arbeiten-sie-sicher-an-der-kreissaege-12372049.html" },
             { t: "DWDS: Schutzbrille", url: "https://www.dwds.de/wb/Schutzbrille" },
           ],
         },
