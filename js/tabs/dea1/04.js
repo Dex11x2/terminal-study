@@ -1133,7 +1133,7 @@ Mein Bruder ist lustig. || أخي مرح.
 Meine Oma ist ruhig und lieb. || جدتي هادئة وحنون.
 ~~~
 
-ولتقوية الوصف أو تخفيفه: [[sehr nett]] (لطيف جدًا)، [[nicht so nett]] (ليس لطيفًا كثيرًا)، [[ziemlich groß]] (طويل إلى حدّ ما). و [[nett]] أكثر صفة تُقال عن الأشخاص في ألمانيا، مثل قولنا «طيّب» أو «ابن حلال».
+ولتقوية الوصف أو تخفيفه: [[sehr nett]] (لطيف جدًا)، [[nicht so nett]] (ليس لطيفًا كثيرًا)، [[ziemlich groß]] (طويل إلى حدّ ما). و [[nett]] أكثر صفة تُقال عن الأشخاص في ألمانيا، مثل قولنا «طيّب».
 
 وللسؤال سؤالان مختلفان: [[Wie sieht er aus?]] عن الشكل، و [[Wie ist er?]] عن الطبع.
 
@@ -1351,7 +1351,7 @@ Er ist ruhig und sehr freundlich. || هو هادئ وبشوش جدًا.
         },
         {
           cmd: "Herzlichen Glückwunsch!",
-          title: "التهنئة والدعوة: عيد الميلاد والزفاف والدعوات",
+          title: "التهنئة والدعوة: عيد الميلاد والزفاف ودعوة الطعام",
           pre: ["dea1/Im Januar, im Sommer", "dea1/Hast du am Samstag Zeit?"],
           desc: R`[[Herzlichen Glückwunsch zum Geburtstag!]] (كل عام وأنت بخير)، [[Alles Gute!]]، و [[Vielen Dank, das ist lieb von dir!]] (شكرًا جزيلًا، هذا لطف منك). وفي الألمانية لكل مناسبة جملتها، وليست هناك جملة واحدة لكل شيء مثل «كل عام وأنت بخير».
 
