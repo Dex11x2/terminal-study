@@ -1791,8 +1791,8 @@ Sag mir bitte Bescheid. Viele Grüße! || أخبريني من فضلك. تحيا
 | هل جاء الفعل بعد [[Da]] مباشرة؟ | |` },
           ],
           ref: [
-            { t: "Rahmencurriculum für Integrationskurse: D 2.5 (ص ٥٨) و D 2.6 (ص ٥٩): أن تتفق على موعد، وأن تعتذر عن نشاط مشترك", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
-            { t: "Goethe-Zertifikat A1: Sprechhandlungen (Vorschlag و Verabredung و Entschuldigung، ص ٥٥–٥٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: D 2.5 (ص ٥٧) و D 2.6 (ص ٥٨): أن تتفق على موعد، وأن تعتذر عن نشاط مشترك", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Goethe-Zertifikat A1: Vorschlag (ص ٦١) و Verabredung (ص ٦٢) و Entschuldigung (ص ٦٤)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "DWDS: verschieben", url: "https://www.dwds.de/wb/verschieben" },
             { t: "DWDS: abgemacht", url: "https://www.dwds.de/wb/abgemacht" },
           ],

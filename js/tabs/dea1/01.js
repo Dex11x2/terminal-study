@@ -2331,8 +2331,8 @@ Paul: Auf Wiedersehen! || إلى اللقاء!
 **إن توقفت في مكان:** أعد تلك الخطوة وحدها ثلاث مرات، ثم سجّل الكل من جديد.` },
           ],
           ref: [
-            { t: "Rahmencurriculum für Integrationskurse: D 1.3 و D 1.4 و D 1.5 (ص ٥٦) و D 1.6 (ص ٥٧): أن تبدأ حديثًا، وتردّ على عرض du، وتنهي الحديث، وتودّع", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
-            { t: "Goethe-Zertifikat A1: Sprechhandlungen (Kontaktaufnahme و Verabschiedung، ص ٥٥–٥٦) و Strategien (Redeorganisation، ص ٦٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: D 1.3 و D 1.4 و D 1.5 (ص ٥٥) و D 1.6 (ص ٥٦): أن تبدأ حديثًا، وتردّ على عرض du، وتنهي الحديث، وتودّع", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Goethe-Zertifikat A1: Kontaktaufnahme (ص ٦٣) و Verabschiedung (ص ٦٥) و Strategien: Redeorganisation (ص ٦٦–٦٧)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "CEFR Companion Volume 2020: Conversation, A1 (ص ٧٤): التعارف وعبارات اللقاء والوداع الأساسية", url: "https://rm.coe.int/16809ea0d4" },
             { t: "DWDS: gleichfalls", url: "https://www.dwds.de/wb/gleichfalls" },
           ],
