@@ -1832,6 +1832,46 @@ hello       true        false
 uppercase لحرف i:  tr = İ   en = I
 hyphens: auto: ارتفاع الفقرة بـ lang = 18px ومن غيره 18px (مفيش قاموس في الجهاز ده، فمتساويين)
 ~~~` },
+            { lvl: 'تطبيق', t: R`**حالتين في عنوان درس:** عندك [[شغّل السيرفر (Node Basics)]] في عمود عرضه 210px. (١) الاسم الإنجليزي بيتقسم على سطرين. (٢) ولما العنوان بقى [[display: flex]] عشان أيقونة جنبه، المسافات حوالين الاسم اختفت. صلّح الاتنين، وقيس [[getClientRects().length]] للـ [[<bdi>]] في الأولى.`, done: R`الاسم وأقواسه على سطر واحد، والمسافات رجعت مع الـ flex.`, sol: R`~~~live 330 نفس العنوان ٥ مرات
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>العناوين</title>
+<style>
+  body { font: 22px/1.5 system-ui; margin: .5rem; }
+  p { margin: 0 0 .5rem; border: 1px solid #94a3b8; }
+  .narrow { width: 210px; }
+  .one { display: inline-block; }
+  .flex { display: flex; align-items: center; }
+</style>
+</head>
+<body>
+<p class="narrow" id="a">شغّل السيرفر (<bdi>Node Basics</bdi>)</p>
+<p class="narrow" id="b">شغّل السيرفر (<bdi class="one">Node Basics</bdi>)</p>
+<p class="narrow" id="c">شغّل السيرفر <bdi class="one">(Node Basics)</bdi></p>
+<p class="flex" id="d">شغّل السيرفر <bdi>Node</bdi> دلوقتي</p>
+<p class="flex" id="e"><span>شغّل السيرفر <bdi>Node</bdi> دلوقتي</span></p>
+</body>
+</html>
+~~~
+
+~~~text عدد السطور اللي الـ bdi متوزّع عليها
+a  bdi عادي                       2    Node في سطر و Basics في اللي بعده
+b  inline-block                   1    بس القوس «(» لوحده في آخر السطر الأول
+c  inline-block والأقواس جواه      1    كله على سطر
+~~~
+
+**الأولى:** [[<bdi>]] بيعزل الاتجاه بس، ومش بيمنع الكسر. [[display: inline-block]] بيخلي الاسم صندوق واحد بيتنقل كله. والقوسين يدخلوا جواه، وإلا القوس الأول يفضل لوحده فوق.
+
+لو الاسم أطول من العمود نفسه، الـ inline-block بيكسر جواه عادي. وده فرق مهم عن [[white-space: nowrap]]، اللي هيخرج برا الموبايل.
+
+**التانية:** أي أب [[display: flex]] بيعامل كل حتة كلام وكل عنصر كـ item لوحده. فالجملة بقت ٣ items، والمسافة اللي في آخر كل حتة بتتشال. اتقاس: عرض الجملة 238px بدل 250px.
+
+**الحل:** لف العنوان كله في [[<span>]] واحد (السطر الأخير). الـ flex بيشوف item واحد، والجملة جواه كلام عادي. و [[gap]] مش حل: هيحط مسافة ثابتة حتى قبل النقطة أو الفاصلة.
+
+**الغلطة الشائعة:** تزوّد [[&nbsp;]] حوالين الاسم. هيرجّع المسافة، بس هيلزق الكلمات في بعض ويمنع الكسر في مكان انت عايزه يكسر.` }
           ],
           title: "صفحة عربي بتتقري من اليمين صح",
           desc: R`[[lang="ar"]] بيقول لغة الصفحة، و [[dir="rtl"]] بيقلب اتجاهها كلها: النص يبدأ من اليمين، والـ flex بيرص من اليمين، والـ grid بيبدأ من اليمين. الاتنين على [[<html>]].
