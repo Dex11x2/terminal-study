@@ -1885,9 +1885,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
  },
  "bash|& و jobs و fg": {
-  "hash": "d6183c7f35fd",
+  "hash": "312a902335ab",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|&& و || و ;": {
   "hash": "01580abaf738",
@@ -2285,9 +2285,9 @@
   "on": "re-checked after the follow-up edits: jq set -e proof re-run in ubuntu:24.04 (jqe lab), LC_ALL locale -a note backed by the ubuntu:24.04 run in the lesson"
  },
  "bash|kill": {
-  "hash": "71fa0f916c37",
+  "hash": "cbe292070966",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|less": {
   "hash": "2784affa6bc8",
@@ -2415,9 +2415,9 @@
   "on": "Docker: ubuntu 24.04 lab (systemd + NetworkManager 1.46 + systemd-resolved, DHCP router netns; NET_ADMIN box; nft on a second container), user ali with sudo"
  },
  "bash|nohup": {
-  "hash": "d450ea0a2678",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
+  "hash": "528894d5a4c8",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|notify-send و spd-say": {
   "hash": "bbfaa0b5e33f",
@@ -2465,9 +2465,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|ps": {
-  "hash": "d0bbc051ffe9",
+  "hash": "43f0109d55ef",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|pwd": {
   "hash": "d01513258515",
@@ -2625,9 +2625,9 @@
   "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|systemctl": {
-  "hash": "520476502542",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
+  "hash": "0c0c23da3572",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|tar": {
   "hash": "35a3727ede4c",
@@ -2645,9 +2645,9 @@
   "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|top / htop": {
-  "hash": "6f0d3514ab37",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
+  "hash": "448cc5daf9b9",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|touch": {
   "hash": "12196c58c923",

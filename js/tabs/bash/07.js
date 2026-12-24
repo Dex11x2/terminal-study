@@ -380,6 +380,10 @@ $ bash ps-board.sh
           example: R`ps aux
 ps aux | grep node`,
           try: R`شغّل [[node -e "setInterval(()=>{},1000)"]] في ترمنال، ومن ترمنال تاني لاقي الـ PID بتاعه.`,
+          ref: [
+            { t: R`ps(1)`, url: "https://man7.org/linux/man-pages/man1/ps.1.html" },
+            { t: R`pgrep(1)`, url: "https://man7.org/linux/man-pages/man1/pgrep.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** شغّل [[sleep 600 &]] واطبع رقمه بـ [[echo $!]]، وبعدين دوّر عليه مرة بـ [[ps aux | grep sleep]] ومرة بـ [[pgrep -a sleep]].`, done: R`[[ps aux | grep sleep]] بيطلّع سطرين: الـ sleep، وسطر [[grep sleep]] نفسه. و [[pgrep -a sleep]] بيطلّع سطر واحد بس: نفس الرقم اللي طبعه [[echo $!]] وجنبه [[sleep 600]].`, sol: R`~~~bash
 sleep 600 &
@@ -671,6 +675,13 @@ ali@lab:~/x$ ps -L -C xz -o pid,lwp,nlwp,comm
 free -h
 uptime`,
           try: "افتح htop ورتب بالرام، واعرف أكتر عملية بتاكل ميموري.",
+          ref: [
+            { t: R`top(1)`, url: "https://man7.org/linux/man-pages/man1/top.1.html" },
+            { t: R`htop(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/htop.1.html" },
+          ],
+          pre: [
+            { to: "bash/ps", why: R`top هو ps بيتحدّث كل ثانية` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`خد لقطة واحدة من top من غير الشاشة التفاعلية: [[top -b -n 1 | head -12]]. ده اللي بتحطه في سكربت أو بتبعته لحد.`, done: R`أول ٥ سطور فيهم [[load average]] و [[Tasks:]] و [[%Cpu(s):]] و [[MiB Mem]] و [[MiB Swap]]، وبعد سطر فاضي جدول عناوينه بتبدأ بـ [[PID USER PR NI]]، والأمر خلص لوحده من غير ما تدوس q.`, sol: R`~~~bash
 top -b -n 1 | head -12
@@ -853,6 +864,14 @@ Swap:          4.0Gi          0B       4.0Gi
 kill -9 1234
 pkill -f "node server.js"`,
           try: "اقتل عملية node اللي شغلتها في تجربة ps بالـ PID بتاعها.",
+          ref: [
+            { t: R`kill(1)`, url: "https://man7.org/linux/man-pages/man1/kill.1.html" },
+            { t: R`signal(7)`, url: "https://man7.org/linux/man-pages/man7/signal.7.html" },
+            { t: R`killall(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/killall.1.html" },
+          ],
+          pre: [
+            { to: "bash/ps", why: R`بنجيب رقم البروسيس من ps` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** [[sleep 600 &]]، وبعدين [[kill $!]]، وبعدين [[wait $!; echo $?]] عشان تعرف العملية ماتت بإيه. وكرر نفس الكلام بـ [[kill -9]].`, done: R`مع [[kill]] العادي [[echo $?]] بيطبع 143، يعني 128 + 15 (رقم إشارة TERM). ومع [[kill -9]] بيطبع 137، يعني 128 + 9 (KILL).`, sol: R`~~~bash
 sleep 600 &
@@ -1160,6 +1179,10 @@ xz gone
 jobs
 fg %1`,
           try: "شغّل [[sleep 300]]، اضغط Ctrl+Z، اكتب [[bg]] ثم [[jobs]] ثم [[fg]] ثم Ctrl+C.",
+          ref: [
+            { t: R`Bash manual: Job Control Basics`, url: "https://www.gnu.org/software/bash/manual/bash.html#Job-Control-Basics" },
+            { t: R`Bash manual: Bourne Shell Builtins (ulimit)`, url: "https://www.gnu.org/software/bash/manual/bash.html#Bash-Builtins" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** شغّل [[sleep 600 &]] و [[sleep 601 &]]، واعرضهم بـ [[jobs -l]]، واقفل التاني بـ [[kill %2]]، واكتب [[jobs]] مرتين.`, done: R`[[jobs -l]] بيطلّع سطرين [1] و [2] وجنب كل واحد PID وكلمة Running. بعد [[kill %2]] الـ [2] بيختفي من [[jobs]] ومبيفضلش غير [1] (وفي الترمنال bash بيقولك مرة واحدة إن [2] بقى Terminated).`, sol: R`~~~bash
 sleep 600 &
@@ -1458,6 +1481,12 @@ ali@lab:~/x$ kill %2 2>/dev/null; pkill sleep; jobs
 pm2 start server.js --name api
 pm2 logs api`,
           try: "شغّل حاجة بـ nohup، اقفل الترمنال وافتح واحد جديد، وتأكد إنها لسه شغالة بـ [[ps aux | grep]].",
+          ref: [
+            { t: R`nohup(1)`, url: "https://man7.org/linux/man-pages/man1/nohup.1.html" },
+          ],
+          pre: [
+            { to: "bash/& و jobs و fg", why: R`nohup بيكمّل اللي & بيبدأه` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** في ترمنال عادي شغّل [[nohup sleep 600 &]] من غير أي تحويل، واقرا الرسالة اللي طلعت، وبعدين [[ls nohup.out]].`, done: R`بتطلع رسالة آخرها [[appending output to 'nohup.out']] (وفي ترمنال حقيقي قبلها [[ignoring input]])، والملف [[nohup.out]] اتعمل في الفولدر اللي انت فيه. ولو حوّلت الناتج بنفسك ([[> out.log 2>&1]]) الرسالة دي مبتطلعش.`, sol: R`~~~bash
 nohup sleep 600 &
@@ -1802,6 +1831,10 @@ sudo nginx -t && sudo systemctl reload nginx
 sudo systemctl enable docker
 journalctl -u nginx -n 50 -f`,
           try: "على سيرفرك شوف status بتاع nginx و docker، واعرض آخر 20 سطر لوج لكل واحد.",
+          ref: [
+            { t: R`systemctl(1)`, url: "https://man7.org/linux/man-pages/man1/systemctl.1.html" },
+            { t: R`journalctl(1)`, url: "https://man7.org/linux/man-pages/man1/journalctl.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`اعرض الخدمات الشغالة بـ [[systemctl list-units --type=service --state=running]]، واسأل عن خدمة واحدة بـ [[systemctl is-active cron]] و [[systemctl is-enabled cron]].`, done: R`كل سؤال بيرد بكلمة واحدة ([[active]] أو [[inactive]]، و [[enabled]] أو [[disabled]])، و [[echo $?]] بعد [[is-active]] بيطبع 0 لو الخدمة شغالة وغير صفر لو لأ، فتقدر تحطه في [[if]] على طول.`, sol: R`~~~bash
 systemctl list-units --type=service --state=running --no-pager
