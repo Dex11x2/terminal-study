@@ -2473,6 +2473,7 @@ render();
           ref: [
             { t: "MDN: EventTarget.addEventListener()", url: "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener" },
             { t: "MDN: EventTarget.removeEventListener()", url: "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener" },
+            { t: "MDN: Event.isTrusted", url: "https://developer.mozilla.org/en-US/docs/Web/API/Event/isTrusted" },
             { t: "MDN: Element input event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/input_event" },
             { t: "MDN: Event.stopPropagation()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation" },
             { t: "MDN: Event.preventDefault()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault" },
@@ -2596,6 +2597,35 @@ ab string
 ~~~
 
 [[e.target]] هو الـ input، و [[.value]] اللي مكتوب فيه، ونوعها دايمًا string حتى لو كتبت أرقام. أما [[change]] فبتشتغل مرة لما تخرج من الـ input بعد ما غيّرته.
+
+---
+
+## ٧. [[isTrusted]]: مين اللي داس، المستخدم ولا الكود؟
+
+الكود يقدر يدوس على زرار بـ [[el.click()]]. وكل حدث معاه [[e.isTrusted]]: بـ [[true]] لو المتصفح هو اللي عمله، و [[false]] لو سكريبت الصفحة هو اللي عمله.
+
+~~~js تجربة
+btn.addEventListener("click", (e) => console.log("click", e.isTrusted));
+box.addEventListener("change", (e) => console.log("change", e.isTrusted));
+
+btn.click();                             // من الكود
+box.click();                             // checkbox من الكود
+box.dispatchEvent(new Event("change"));  // حدث معمول بالإيد
+~~~
+
+~~~text الناتج
+click false
+change true
+change false
+~~~
+
+وبعدها دوسنا على الزرار بالماوس، فطلع [[click true]].
+
+السطر التاني هو المفاجأة: [[box.click()]] من الكود، بس المتصفح نفسه هو اللي غيّر العلامة وبعت [[change]]، فطلعت [[true]]. يعني [[isTrusted]] مش دليل أكيد إن فيه إنسان داس.
+
+**حالة:** زرار في لعبة بيدّي 10 نقط، وجواه [[if (!e.isTrusted) return]]. الاختبار بيدوس بـ [[btn.click()]] والنقط فاضلة صفر، فشكله إن الزرار بايظ. اللي عمل الاختبار بص على الـ handler قبل ما يغيّر فيه، ولقى الشرط. الزرار سليم والاختبار هو اللي غلط. الحل: الاختبار يدوس ضغطة حقيقية، زي [[page.click("#btn")]] في Playwright، وطلعت [[true]]. والحل اللي اترفض: نشيل الشرط من الكود عشان الاختبار ينجح.
+
+**مش حماية:** اللي معاه الصفحة يقدر يغيّر كودها. أي نقط أو فلوس ليها قيمة تتحسب على السيرفر.
 
 ---
 
@@ -3137,6 +3167,213 @@ focusin: qty
           sol: R`الضغط على delete في العنصر الأخير بيشيله فورًا، مع إن الـ listener اتحط على الـ [[<ul>]] قبل ما العنصر يتعمل: الـ click بيطلع (bubbling) من الزرار للـ ul، والـ listener هناك بيعرف مين اتضغط من [[e.target]].
 
 لما تحط [[<span>x</span>]] جوه الزرار وتضغط على الـ x: [[e.target]] بيبقى الـ SPAN مش الـ BUTTON، و [[e.target.dataset.action]] بـ undefined، فمفيش حاجة بتحصل. [[closest("button[data-action]")]] بتطلع من الـ span لأقرب زرار فوقيه، فبتشتغل مهما ضغطت على أي حاجة جوه. ده بالظبط سبب إنها موجودة، وسؤال انترفيو مشهور: «ليه e.target مش دايمًا العنصر اللي حاطط عليه البيانات؟».`
+        },
+        {
+          cmd: "زرار بيكتب جوه الخانة",
+          title: R`زراير حروف تحت خانة الكتابة: عند المؤشر، ومن غير ما الخانة تفقد الـ focus`,
+          pre: ["js/event delegation", "css/أنواع input كلها"],
+          learn: R`تعمل زراير بتكتب حرف مش موجود على الكيبورد (× أو √ أو é) في مكان المؤشر، والكيبورد يفضل مفتوح على الموبايل، والكود اللي بيسمع للكتابة يعرف.`,
+          out: R`المؤشر بين 3 و 4، تدوس ×، يبقى [[3× 4]] والمؤشر لسه جوه الخانة.`,
+          desc: R`خانة لكتابة معادلة، وتحتها زراير: × و ÷ و √. أول نسخة سطر واحد: [[eq.value += "×"]]. جرّبتها، اشتغلت.
+
+اليوزر بيكتب [[3 4]]، ويرجع يحط المؤشر في النص، ويدوس ×. الحرف راح في **الآخر**. والكيبورد قفل على الموبايل. وعدّاد الحروف متحركش. تلات مشاكل من سطر واحد.`,
+          example: R`keys.addEventListener("mousedown", (e) => e.preventDefault());
+keys.addEventListener("click", (e) => {
+  const key = e.target.closest("button");
+  if (!key) return;
+  eq.setRangeText(key.textContent, eq.selectionStart, eq.selectionEnd, "end");
+  eq.dispatchEvent(new Event("input", { bubbles: true }));
+});`,
+          try: R`في أي موقع فيه محرر (بولد، إيموجي)، حدّد كلمة ودوس زرار البولد. التحديد فضل؟ هو عامل نفس الحكاية. افتح Console واكتب [[document.activeElement]] بعد الضغطة.`,
+          flag: "script",
+          deep: {
+            why: R`الكيبورد الحقيقي بيعمل أربع حاجات مع كل حرف: بيكتب عند المؤشر، بيحرّك المؤشر، بيبعت حدث [[input]]، وبيتسجّل في Ctrl+Z. لما تكتب انت بـ JavaScript، ولا واحدة منهم بتحصل لوحدها.`,
+            how: R`الـ focus بينتقل عند **[[mousedown]]**، قبل [[click]]. فلو منعت السلوك الافتراضي هناك، الخانة تفضل ماسكة الـ focus والمؤشر والكيبورد، والـ click بيحصل عادي بعدها.
+
+و [[setRangeText]] بتبدّل من [[selectionStart]] لـ [[selectionEnd]]. لو مفيش تحديد، الاتنين نفس الرقم، فالتبديل بيبقى إضافة.`,
+            when: R`حروف لغة تانية، رموز رياضية، إيموجي، بولد وإيطاليك في محرر نص، ومتغيرات في قالب رسالة ([[{الاسم}]]).`,
+            mistakes: R`[[value +=]]. [[preventDefault]] على [[click]]: متأخر، الـ focus راح خلاص. تنسى حدث [[input]] فالحفظ التلقائي ميشوفش الحرف. وزرار من غير [[type="button"]] جوه فورم: بيبعت الفورم.`
+          },
+          teach: R`## النسخة الأولى
+
+~~~html old.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معادلة</title>
+<style>
+  body { margin: 0; padding: 16px; font: 16px/1.9 system-ui; }
+  input { width: 100%; box-sizing: border-box; padding: 10px; font: inherit; direction: ltr; }
+  .keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .keys button { min-width: 44px; padding: 8px; font: inherit; }
+</style>
+</head>
+<body>
+  <label>المعادلة <input id="eq" value="3 4"></label>
+  <div class="keys" id="keys">
+    <button type="button">×</button><button type="button">÷</button><button type="button">√</button><button type="button">²</button><button type="button">π</button>
+  </div>
+  <p>الحروف: <output id="count">3</output></p>
+  <script>
+    eq.addEventListener("input", () => { count.value = eq.value.length; });
+    keys.addEventListener("click", (e) => {
+      const key = e.target.closest("button");
+      if (key) eq.value += key.textContent;
+    });
+  </script>
+</body>
+</html>
+~~~
+
+## نقيسها بدل ما نبص عليها
+
+نفس خطوات اليوزر بـ Playwright: المؤشر بعد الـ 3، دوسة على ×، وبعدها يكتب 5 من الكيبورد، وبعدها Ctrl+Z. (مرة واحدة في الفولدر: [[npm i -D @playwright/test]]. السكربت بيشغّل Chrome اللي متسطب عندك.)
+
+~~~js keys.mjs
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { chromium } from "@playwright/test";
+
+const browser = await chromium.launch({ channel: "chrome" });
+for (const file of process.argv.slice(2)) {
+  const page = await browser.newPage({ viewport: { width: 360, height: 400 } });
+  await page.goto(pathToFileURL(path.resolve(file)).href);
+  const eq = page.locator("#eq");
+  await eq.focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowRight"); // المؤشر بعد الـ 3
+  await page.getByRole("button", { name: "×" }).click();
+  const after = await page.evaluate(() => ({
+    value: eq.value, caret: eq.selectionStart, focus: document.activeElement.tagName, count: count.value,
+  }));
+  await page.keyboard.type("5");
+  after.typed5 = await eq.inputValue();
+  await eq.focus();
+  await page.keyboard.press("Control+z");
+  after.ctrlZ = await eq.inputValue();
+  console.log(file, JSON.stringify(after));
+  await page.close();
+}
+await browser.close();
+~~~
+
+~~~text node keys.mjs old.html
+{"value":"3 4×","caret":4,"focus":"BUTTON","count":"3","typed5":"3 4×","ctrlZ":"3 4×"}
+~~~
+
+- [[value]]: الحرف في الآخر مش عند المؤشر.
+- [[focus]]: على الزرار. فالـ 5 اللي اتكتبت بعدها **ضاعت** ([[typed5]] زي ما هي).
+- [[count]]: لسه 3، مع إن الحروف 4.
+
+---
+
+## التصليح: تلات سطور، كل سطر لمشكلة
+
+~~~js new.html (السكربت)
+eq.addEventListener("input", () => { count.value = eq.value.length; });
+keys.addEventListener("mousedown", (e) => e.preventDefault());
+keys.addEventListener("click", (e) => {
+  const key = e.target.closest("button");
+  if (!key) return;
+  eq.setRangeText(key.textContent, eq.selectionStart, eq.selectionEnd, "end");
+  eq.dispatchEvent(new Event("input", { bubbles: true }));
+});
+~~~
+
+~~~text node keys.mjs new.html
+{"value":"3× 4","caret":2,"focus":"INPUT","count":"4","typed5":"3×5 4","ctrlZ":"3× 4"}
+~~~
+
+**١. [[mousedown]] + [[preventDefault]]:** الخانة متفقدش الـ focus. على الموبايل ده الفرق بين كيبورد ثابت وكيبورد بيقفل ويفتح مع كل حرف. والزرار لسه بيوصله الـ focus بـ Tab، فاللي بيستخدم كيبورد بس مش متأثر.
+
+**٢. [[setRangeText(حرف, من, لـ, "end")]]:** لو اليوزر محدّد كلام، الحرف بييجي مكانه. و [["end"]] بتحط المؤشر بعد الحرف الجديد؛ من غيرها هيفضل قبله والحرف التاني يتكتب بالمقلوب.
+
+**٣. حدث [[input]]:** تغيير القيمة من JavaScript مبيبعتش أحداث. أي كود بيسمع (عدّاد، حفظ، بحث فوري، React) مش هيعرف. [[bubbles: true]] عشان اللي بيسمع على الفورم كله يوصله.
+
+**اللي اترفض:** نسيب الـ focus يروح ونرجّعه بـ [[eq.focus()]] بعد الكتابة. بتشتغل على الديسكتوب، وعلى الموبايل الكيبورد بيرمش.
+
+> لسه فيه مشكلة رابعة ومش باينة: Ctrl+Z. التمرين التالت.`,
+          lines: [
+            R`امنع الزرار ياخد الـ focus. على الصندوق كله مرة واحدة، مش على كل زرار.`,
+            R`event delegation: مستمع واحد لكل الزراير، حتى اللي هتتضاف بعدين.`,
+            R`الزرار اللي اتداس، حتى لو الضغطة جت على حاجة جواه.`,
+            R`الضغطة جت في الفراغ بين الزراير: متعملش حاجة.`,
+            R`اكتب الحرف مكان المؤشر أو التحديد، وسيب المؤشر بعده.`,
+            R`قول لباقي الصفحة إن اليوزر كتب.`,
+            R`قفلة المستمع.`,
+          ],
+          sol: R`المحررات الكبيرة ([[contenteditable]]) بتعمل نفس حيلة [[mousedown]] على شريط الأدوات كله. ولو الضغطة شالت التحديد في موقع، غالبًا دي الحتة الناقصة.
+
+اتقاس في Chrome 159 بضغطات حقيقية من Playwright. الكيبورد على الموبايل اتشرح من الوثائق، مش من تليفون.`,
+          practice: [
+            { lvl: 'سريع', t: R`**خانة عليها [[maxlength="4"]]** وفيها [[3 4]]، واليوزر داس على × و ÷ و π. القيمة إيه؟ و [[checkValidity()]] هتقول إيه؟`, done: R`6 حروف، و [[true]]. وعندك سطرين بيقفلوها.`, sol: R`~~~text
+القيمة: 3 4×÷π     maxLength: 4     checkValidity: true
+~~~
+
+[[maxlength]] بيوقف **الكتابة**، مش القيمة. والفحص مبيحسبهاش طويلة إلا لو اليوزر هو اللي كتبها. فالفورم هيتبعت بـ 6 حروف والسيرفر يرفضها.
+
+~~~js قبل setRangeText
+const room = eq.maxLength < 0 ? Infinity : eq.maxLength - (eq.value.length - (eq.selectionEnd - eq.selectionStart));
+if (key.textContent.length > room) return;
+~~~
+
+[[maxLength]] بـ 1- لو مش مكتوبة، وبنطرح التحديد لأنه هيتشال. بالسطرين دول القيمة وقفت عند [[3 4×]].` },
+            { lvl: 'تطبيق', t: R`**زرار القوسين:** لو فيه كلام محدّد، يلفّه: [[3 4]] تبقى [[(3 4)]]. ولو مفيش، يكتب [[()]] ويسيب المؤشر **في النص**. نفس الزرار ده هو «بولد» في أي محرر Markdown.`, done: R`الحالتين، وبعد الفاضي لما تكتب 7 تطلع [[(7)]].`, sol: R`~~~html الزرار
+<button type="button" data-open="(" data-close=")">( )</button>
+~~~
+
+~~~js جوه مستمع click، مكان السطرين
+const { selectionStart: from, selectionEnd: to } = eq;
+if (key.dataset.open) {
+  const inside = eq.value.slice(from, to);
+  eq.setRangeText(key.dataset.open + inside + key.dataset.close, from, to, "end");
+  const caret = inside ? eq.selectionEnd : from + key.dataset.open.length;
+  eq.setSelectionRange(caret, caret);
+} else {
+  eq.setRangeText(key.textContent, from, to, "end");
+}
+eq.dispatchEvent(new Event("input", { bubbles: true }));
+~~~
+
+~~~text | مكان المؤشر
+محدّد «3 4» ودوسة        (3 4)|
+دوسة تانية من غير تحديد   (3 4)(|)
+كتب 7                    (3 4)(7|)
+~~~
+
+[[from]] و [[to]] اتاخدوا **قبل** التعديل، لأن [[setRangeText]] بتغيّرهم. و [[data-open]] بتخلّي الكود واحد: حط نجمتين في الناحيتين وبقى زرار بولد، من غير سطر JavaScript زيادة.` },
+            { lvl: 'تحدي', t: R`**Ctrl+Z ميت:** اكتب [[+1]] من الكيبورد في النسخة المتصلّحة، ودوس ×، وبعدها Ctrl+Z تلات مرات. إيه اللي رجع؟ خلّيها ترجع خطوة خطوة.`, done: R`قبل: ولا حاجة رجعت، حتى اللي اتكتب من الكيبورد. وبعد: × ثم 1 ثم +.`, sol: R`~~~text new.html: ولا ضغطة عملت حاجة
+3 4+1×|     3 4+1×|     3 4+1×|
+~~~
+
+[[setRangeText]] بتغيّر القيمة من ورا المتصفح، فهو بيرمي **كل** تاريخ التراجع بتاع الخانة، مش حرفك بس. لليوزر دي أسوأ من إن الزرار ميشتغلش.
+
+الحل طريق بيعدّي على المتصفح نفسه، كأن الحرف اتكتب:
+
+~~~js undo.html (مكان السطرين)
+eq.focus();
+const typed = document.execCommand("insertText", false, key.textContent);
+if (typed) return;
+eq.setRangeText(key.textContent, eq.selectionStart, eq.selectionEnd, "end");
+eq.dispatchEvent(new Event("input", { bubbles: true }));
+~~~
+
+~~~text undo.html
+3 4+1|     3 4+|     3 4|
+~~~
+
+- [[insertText]] بيبعت [[input]] لوحده، وبيحترم [[maxlength]] كمان: على خانة التمرين الأول وقف عند [[3 4×]]. عشان كده [[return]] على طول.
+- **[[execCommand]] مكتوب عليها deprecated في MDN،** ومفيش بديل ليها لحد دلوقتي في الخانات العادية. عشان كده بنسأل رجّعت إيه، ولو [[false]] بنكمّل بالطريقة التانية: الحرف يتكتب، والتراجع بس هو اللي يضيع.
+
+في مشروع حقيقي ابدأ بالنسخة دي. الأولى كانت عشان تفهم الأربع حاجات.` },
+          ],
+          ref: [
+            { t: "MDN: setRangeText()", url: "https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/setRangeText" },
+            { t: "MDN: mousedown event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/mousedown_event" },
+            { t: "MDN: Document.execCommand()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand" },
+          ],
         },
         {
           cmd: "اعرض داتا من fetch",

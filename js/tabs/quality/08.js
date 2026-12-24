@@ -1030,6 +1030,381 @@ late:    10 of 400 frames
           ],
           sol: R`مع [[60]] بدل [[240]]: [[worst 29.4 ms]] و [[late 0 of 400]]، يعني مفيش مشكلة. ومع [[frame % 5]]: [[average 25.6]] و [[p95 107.1]] و [[worst 118.5]] و [[late 80 of 400]]. مشاهد الزحمة بقت ٢٠٪ من الفريمات، فـ p95 شافها، والمتوسط لسه أقل من الميزانية بكتير رغم إن خُمس الفريمات متأخرة.`,
         },
+        {
+          cmd: "401 للسبب الغلط",
+          title: R`الاختبار أخضر والثغرة موجودة: الـ 401 جاي من مكان تاني`,
+          pre: [{ to: "quality/اختبار كويس", why: R`شكل الاختبار الواضح. هنا اختبار واضح ومبيختبرش اللي مكتوب في اسمه` }, "git/git diff"],
+          learn: R`تكتب شرط بيفرّق بين «اترفض» و «اترفض للسبب ده»، وتثبت إن الاختبار بيمسك الغلطة فعلًا بإنك ترجّع الكود القديم وتشوفه بيقع.`,
+          out: R`اختبار «التوقيع الغلط بيترفض» بيعدّي على كود **مفيهوش** فحص توقيع أصلًا. وبعد تعديل سطر في الشرط: بيقع على القديم، وبيعدّي على الجديد.`,
+          desc: R`متجر معمل فيه webhook دفع من غير فحص توقيع. كتبنا الفحص، ومعاه اختبار: «ابعت توقيع غلط، توقّع [[401]]». أخضر. وبعدين شغّلنا نفس الاختبار على الكود القديم اللي مفيهوش فحص: **أخضر برضه**.
+
+الـ 401 مكانش من فحص التوقيع، كان من شاشة الدخول اللي واقفة قدام الـ webhook بالغلط. الاختبار كان بيقول «حد ما رفض»، وانت قريتها «التوقيع اترفض».`,
+          example: R`git diff > fix.patch
+git checkout -- src
+node --test
+git apply fix.patch
+node --test`,
+          try: R`على أي تصليح عملته وليه اختبار (والتصليح لسه مش commit): شغّل الخمس أوامر. أول [[node --test]] **لازم** يقع، وبالرسالة اللي انت متوقعها. لو عدّى، الاختبار ده مش بتاع التصليح ده.`,
+          deep: {
+            why: R`اختبار بينجح للسبب الغلط أسوأ من مفيش اختبار: هو اللي بيخلّيك تقفل الموضوع. وبيحصل أكتر في اختبارات الرفض ([[401]] و [[403]] و [[rejects]])، لأن فيه عشرين سبب مختلف يخلّي الطلب يترفض، وواحد بس هو اللي تقصده.`,
+            how: R`أي اختبار فيه افتراض مستخبي: «لو الكود غلط، أنا هقع». الافتراض ده بيتجرّب بطريقة واحدة: خلّي الكود غلط وشوف.
+
+تلات أدوات بترتيب السرعة:
+١. **شرط أضيق:** قارن نص الخطأ مع الرقم، وحالة البيانات بعدها.
+٢. **الكود القديم:** [[git diff > fix.patch]] و [[git checkout -- src]]، والاختبار لازم يقع.
+٣. **كسر سطر بالقصد:** غيّر سطر في الكود وشغّل. ده اسمه mutation testing، وفيه سكربت صغير في التمرين.`,
+            when: R`مع كل اختبار أمان من غير استثنا، ومع كل اختبار لباج اتصلح. وأول ما تشوف اختبار جديد عدّى **من أول مرة**: ده الوقت اللي تشك فيه.`,
+            mistakes: R`[[assert.equal(res.status, 401)]] لوحدها. [[assert.rejects(fn)]] من غير رسالة: [[TypeError]] من غلطة إملا بيعدّيها. توقّع الاختبار بنفس دالة التوقيع بتاعتك وتفتكر إنك أثبت إنها زي البوابة. تعمل [[git checkout -- .]] فالاختبار الجديد نفسه يترجع (حدد [[src]] بس). وتقارن بـ «مش بيساوي كذا»: كل حاجة تانية في الدنيا بتعدّي.`
+          },
+          teach: R`## المتجر
+
+Express، وراوتر حسابات ورا تسجيل دخول، وراوتر webhooks:
+
+~~~js src/session.js
+export function requireSession(req, res, next) {
+  const id = req.get("x-session-id");
+  if (!id) return res.status(401).json({ message: "Please log in first" });
+  if (id !== "sara-session") return res.status(401).json({ message: "Invalid session" });
+  next();
+}
+~~~
+
+~~~js src/account.routes.js
+import { Router } from "express";
+import { requireSession } from "./session.js";
+
+export const account = Router();
+account.use(requireSession);
+account.get("/me", (req, res) => res.json({ name: "Sara" }));
+~~~
+
+~~~js src/webhooks.routes.js (القديم: مفيش فحص)
+import { Router } from "express";
+
+export const webhooks = Router();
+export const paid = new Set();
+
+webhooks.post("/webhooks/pay", (req, res) => {
+  paid.add(req.body.payId);
+  res.json({ received: true });
+});
+~~~
+
+~~~js src/app.js
+import express from "express";
+import { account } from "./account.routes.js";
+import { webhooks } from "./webhooks.routes.js";
+
+export const app = express();
+app.use(express.json());
+app.get("/health", (req, res) => res.json({ ok: true }));
+app.use("/api/v1", account);
+app.use("/api/v1", webhooks);
+~~~
+
+جهّز الفولدر في Git Bash، وحط الأربع ملفات اللي فوق في [[src]] **قبل** سطر [[git add]]:
+
+~~~bash
+mkdir shop && cd shop
+npm init -y
+npm pkg set type=module            # عشان import يشتغل في ملفات .js
+npm i express                      # اتجرّب على 5.3.0
+mkdir src test
+echo node_modules > .gitignore
+git init
+git add .
+git commit -m "old webhook"        # الكود القديم متسجّل: هنرجعله في الخطوة ٢
+~~~
+
+---
+
+## الاختبار الأول، والمفاجأة
+
+~~~js test/webhook.test.js (النسخة الضعيفة)
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { app } from "../src/app.js";
+
+let server, url;
+before(() => new Promise((ready) => { server = app.listen(0, () => { url = $__bthttp://127.0.0.1:$__{server.address().port}/api/v1/webhooks/pay$__bt; ready(); }); }));
+after(() => server.close());
+
+const send = (body, signature) => fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-signature": signature }, body: JSON.stringify(body) });
+
+test("a wrong signature is refused", async () => {
+  const res = await send({ payId: "P-901", amount: 50 }, "wrong");
+  assert.equal(res.status, 401);
+});
+~~~
+
+[[listen(0)]] بيختار بورت فاضي لوحده، فالاختبارات مبتتخانقش على بورت.
+
+~~~text على الكود القديم (من غير أي فحص توقيع)
+✔ a wrong signature is refused
+~~~
+
+~~~text على الكود الجديد (فيه فحص)
+✔ a wrong signature is refused
+~~~
+
+نفس الناتج في الحالتين = الاختبار ده **مش شايف** الفرق بينهم. لو حد شال الفحص بكرة، هيفضل أخضر.
+
+---
+
+## الخطوة ١: اسأل «مين اللي رفض؟»
+
+قارن الرد كله، مش الرقم بس، وقارن أثره:
+
+~~~js test/webhook.test.js
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { app } from "../src/app.js";
+import { paid } from "../src/webhooks.routes.js";
+
+let server, url;
+before(() => new Promise((ready) => { server = app.listen(0, () => { url = $__bthttp://127.0.0.1:$__{server.address().port}/api/v1/webhooks/pay$__bt; ready(); }); }));
+after(() => server.close());
+
+const send = async (body, signature) => {
+  const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-signature": signature }, body: JSON.stringify(body) });
+  return { status: res.status, ...(await res.json()) };
+};
+
+test("a wrong signature is refused because of the signature", async () => {
+  const res = await send({ payId: "P-901", amount: 50 }, "wrong");
+  assert.deepEqual(res, { status: 401, message: "Invalid signature" });
+  assert.equal(paid.has("P-901"), false);
+});
+
+// computed with openssl from the gateway's documented rule, not with our own code
+test("the gateway's own example is accepted", async () => {
+  const res = await send({ payId: "P-901", amount: 50 }, "e217aa6251637bc76d5551701165e112d7987e53b7eaecde861575f30337f7cb");
+  assert.deepEqual(res, { status: 200, received: true });
+});
+~~~
+
+~~~text على الكود الجديد
+✖ a wrong signature is refused because of the signature
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  +   message: 'Please log in first',
+  -   message: 'Invalid signature',
+✖ the gateway's own example is accepted
+~~~
+
+الاختبار الأضيق كشف باج تاني خالص: الـ webhook ورا تسجيل الدخول، والبوابة الحقيقية نفسها كانت هتترفض. السبب والحل في درس «webhook ورا تسجيل الدخول» في كورس Node؛ هنا التصليح تبديل آخر سطرين في [[app.js]].
+
+~~~js src/webhooks.routes.js (الجديد)
+import crypto from "node:crypto";
+import { Router } from "express";
+
+export const webhooks = Router();
+export const paid = new Set();
+
+export const sign = ({ payId, amount }) =>
+  crypto.createHmac("sha256", process.env.PAY_SECRET).update($__bt$__{amount}|$__{payId}$__bt).digest("hex");
+
+webhooks.post("/webhooks/pay", (req, res) => {
+  if (req.get("x-signature") !== sign(req.body)) return res.status(401).json({ message: "Invalid signature" });
+  paid.add(req.body.payId);
+  res.json({ received: true });
+});
+~~~
+
+~~~text PAY_SECRET=lab-secret node --test
+✔ a wrong signature is refused because of the signature
+✔ the gateway's own example is accepted
+~~~
+
+(المقارنة بـ [[!==]] هنا عشان المثال يفضل قصير. في مشروعك [[timingSafeEqual]] زي درس «التحقق من التوقيع».)
+
+---
+
+## الخطوة ٢: رجّع القديم، لازم يقع
+
+~~~bash
+export PAY_SECRET=lab-secret   # sign() reads it
+git add test                # the new test stays
+git diff > fix.patch        # the fix, as a file
+git checkout -- src         # back to the old code
+node --test                 # must fail
+git apply fix.patch         # the fix again
+node --test                 # must pass
+~~~
+
+~~~text الناتج
+✖ a wrong signature is refused because of the signature
+✖ the gateway's own example is accepted
+...
+✔ a wrong signature is refused because of the signature
+✔ the gateway's own example is accepted
+~~~
+
+- [[export PAY_SECRET]] مرة واحدة لكل اللي جاي في نفس الترمنال. من غيره [[sign]] بترمي error، والسيرفر بيرد بصفحة 500، والاختبارين بيقعوا بعد التصليح كمان بـ [[SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON]]. وفي PowerShell: [[$env:PAY_SECRET = "lab-secret"]].
+- [[git add test]] الأول: بيحط الاختبار في الـ index، فـ [[git diff]] (من غير [[--staged]]) بيطلّع التصليح لوحده.
+- [[git checkout -- src]] بيمسح أي تعديل مش محفوظ في [[src]]. الـ patch هو نسختك الوحيدة: اتأكد إن الملف اتكتب قبل السطر ده ([[wc -l fix.patch]]).
+
+وبص على الرسالة كمان، مش الأحمر بس. هنا القديم وقع بـ [[Please log in first]]، يعني بسبب **الترتيب** مش بسبب الفحص الناقص! لو عايز دليل على الفحص نفسه، رجّع الملف ده لوحده (أول تمرين).
+
+---
+
+## الخطوة ٣: متصحّحش ورقتك بنفسك
+
+ضيف الاختبار ده في الآخر، وزوّد [[sign]] جنب [[paid]] في سطر الـ [[import]]:
+
+~~~js
+test("our signature matches our signature", () => {
+  assert.equal(sign({ payId: "P-901", amount: 50 }), sign({ payId: "P-901", amount: 50 }));
+});
+~~~
+
+بدّلنا ترتيب الحقول في [[sign]] ([[payId]] قبل [[amount]])، وده غلط عن اللي البوابة بتعمله:
+
+~~~text الناتج
+✔ our signature matches our signature
+✔ a wrong signature is refused because of the signature
+✖ the gateway's own example is accepted
+~~~
+
+الاختبار اللي بيوقّع ويتحقق بنفس الدالة عمره ما هيقع. اللي مسكها هو قيمة جاية من **برّه الكود**: مثال من وثائق البوابة، أو توقيع إشعار حقيقي من بيئة التجربة، أو أداة تانية:
+
+~~~bash
+printf '50|P-901' | openssl dgst -sha256 -hmac lab-secret -r
+~~~
+
+~~~text الناتج
+e217aa6251637bc76d5551701165e112d7987e53b7eaecde861575f30337f7cb *stdin
+~~~
+
+---
+
+## الخلاصة
+
+| بدل | اكتب | عشان |
+|---|---|---|
+| [[status === 401]] | الرقم **والرسالة** | فيه كذا حاجة بترد 401 |
+| الرد بس | الرد وحالة البيانات | ممكن يرفض بعد ما يكتب |
+| [[rejects(fn)]] | [[rejects(fn, { message })]] | غلطة إملا بترمي برضه |
+| توقيعي = توقيعي | قيمة من الوثائق أو [[openssl]] | الغلطة موجودة في الناحيتين |
+| «عدّى» | عدّى على الجديد **ووقع على القديم** | ده الدليل |`,
+          lines: [
+            R`احفظ التصليح كملف patch. [[git diff]] بيطلّع اللي اتغيّر ولسه متعملوش [[git add]]، فخلّي الاختبارات في الـ index الأول.`,
+            R`رجّع [[src]] بس للي في الـ index (الكود القديم). السطر ده بيمسح تعديلاتك من الملفات، فاتأكد من [[fix.patch]] قبله.`,
+            R`لازم يقع. ولو وقع، اقرا الرسالة: هي دي الغلطة اللي قصدك عليها؟`,
+            R`رجّع التصليح من الملف. لو مفيش أي ناتج يبقى اتطبق كله.`,
+            R`لازم يعدّي. كده معاك إثباتين: من غير التصليح أحمر، وبيه أخضر.`,
+          ],
+          sol: R`لو أول تشغيل عدّى، غالبًا واحد من تلاتة: الشرط واسع (رقم بس)، أو الاختبار بينده على نسخة تانية من الكود (build قديم في [[dist]])، أو التصليح في مكان والاختبار في مكان.
+
+اتشغّل على Node 24 و Express 5.3.0 و git في Git Bash، وتوقيع المثال اتحسب بـ [[openssl]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**دقّق الدليل:** بعد الـ commit، رجّع ملف [[src/webhooks.routes.js]] **لوحده** للنسخة اللي قبلها وسيب [[app.js]] المتصلّح. أنهي اختبار هيقع؟ وبأنهي رسالة؟ وليه ده دليل أقوى من ترجيع [[src]] كله؟`, done: R`اختبار واحد وقع، والـ actual فيه [[status: 200]].`, sol: R`~~~bash
+git checkout HEAD~1 -- src/webhooks.routes.js
+node --test
+git checkout HEAD -- src
+~~~
+
+~~~text الناتج
+✖ a wrong signature is refused because of the signature
+✔ the gateway's own example is accepted
+  + actual - expected
+  +   received: true,
+  +   status: 200
+  -   message: 'Invalid signature',
+  -   status: 401
+~~~
+
+دلوقتي الـ actual بيقول الثغرة بالكلام: توقيع [["wrong"]] اتقبل بـ [[200]]. لما رجّعنا [[src]] كله، شاشة الدخول كانت بترد قبل ما نوصل للكود ده، فالفشل كان بيثبت حاجة تانية.
+
+والتاني عدّى لأن الكود القديم بيقبل أي حاجة، والصح منهم. [[HEAD~1]] = الـ commit اللي قبل الأخير، والسطر التالت بيرجّع كل حاجة. [[git checkout <commit> -- <ملف>]] بيغيّر الـ index كمان، فمتنساهوش.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** الدالة دي فيها باجين. أنهي اختبار من التلاتة هيمسك حاجة؟
+
+~~~js rejects.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+const stock = { pen: 0, book: 3 };
+async function buy(item, qty) {
+  if (qty > stock.item) throw new Error("Out of stock");   // bug: stock.item, not stock[item]
+  stock[item.name] -= qty;                                  // bug: item is a string
+  return stock[item];
+}
+
+test("weak: buying an empty item is refused", async () => {
+  await assert.rejects(() => buy(null, 1));
+});
+test("weak: selling more than we have never reports success", async () => {
+  assert.notEqual(await buy("pen", 1), "sold");
+});
+test("strong: buying an empty item is refused because it is out of stock", async () => {
+  await assert.rejects(() => buy("pen", 1), { message: "Out of stock" });
+});
+~~~`, done: R`التوقع اتأكد: اتنين أخضر وهما مش شايفين، وواحد أحمر.`, sol: R`~~~text node --test rejects.mjs
+✔ weak: buying an empty item is refused
+✔ weak: selling more than we have never reports success
+✖ strong: buying an empty item is refused because it is out of stock
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+~~~
+
+- الأول عدّى لأن [[null.name]] رمت [[TypeError]]. رفض فعلًا، بس من غلطة برمجة مش من نفاد الكمية.
+- التاني بيقول «مش بيساوي sold»، والدالة رجّعت [[0]]. أي قيمة في الدنيا غير [["sold"]] كانت هتعدّي.
+- التالت وحده محدد: عنصر حقيقي، ورسالة محددة. و [[Missing expected rejection]] معناها إن الدالة **مرمتش** خالص: [[1 > undefined]] بتطلع [[false]].` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[mutate.sh <ملف> <تعبير sed>]] يكسر سطر في الكود، ويشغّل الاختبارات، ويقول «اتمسك» أو «محدش أخد باله»، ويرجّع الملف زي ما كان. جرّبه على ٤ سطور في [[webhooks.routes.js]]. ولو حاجة محدش أخد باله منها، اكتب الاختبار الناقص.`, done: R`لقيت سطر واحد على الأقل مالوش اختبار، والملف في الآخر مفيهوش تغيير ([[git status --short src]] مبيطبعش حاجة).`, sol: R`~~~bash mutate.sh
+# mutate.sh <file> <sed expression>: break one line on purpose, the tests must fail
+node --test > /dev/null 2>&1 || { echo "the tests already fail: fix that first"; exit 2; }
+cp "$1" "$1.bak"
+sed -i "$2" "$1"
+if cmp -s "$1" "$1.bak"; then echo "nothing changed: check the expression"; code=2
+elif node --test > /dev/null 2>&1; then echo "SURVIVED: no test noticed   $2"; code=1
+else echo "caught                      $2"; code=0; fi
+mv "$1.bak" "$1"
+exit $code
+~~~
+
+~~~bash
+F=src/webhooks.routes.js
+bash mutate.sh $F 's/!== sign(req.body)/=== "never"/'
+bash mutate.sh $F 's/status(401)/status(400)/'
+bash mutate.sh $F 's/"sha256"/"sha512"/'
+bash mutate.sh $F 's/paid.add(req.body.payId);//'
+bash mutate.sh $F 's/nope/x/'
+~~~
+
+~~~text الناتج
+caught                      s/!== sign(req.body)/=== "never"/
+caught                      s/status(401)/status(400)/
+caught                      s/"sha256"/"sha512"/
+SURVIVED: no test noticed   s/paid.add(req.body.payId);//
+nothing changed: check the expression
+~~~
+
+الرابعة مفاجأة: لو شلنا السطر اللي **بيسجّل الدفعة** محدش هيلاحظ. اختبرنا إن الغلط ميتسجّلش، ونسينا نختبر إن الصح بيتسجّل. السطر الناقص في آخر اختبار المثال: [[assert.equal(paid.has("P-901"), true);]]
+
+وأول سطر مهم: لو الاختبارات واقعة أصلًا (نسيت [[PAY_SECRET]] مثلًا)، كل كسر هيبان [[caught]]. جرّبناها من غير السطر ده ومن غير السر: الأربعة طلعوا [[caught]]، ومنهم اللي محدش بيمسكه.
+
+وفحص [[cmp]] مهم: من غيره تعبير [[sed]] غلط مبيغيّرش حاجة، والاختبارات بتعدّي، والسكربت يقول [[SURVIVED]] وهو مكسرش أي سطر. يعني نفس فخ الدرس في أداة الاختبار نفسها. وفيه أدوات جاهزة بتعمل ده على كل السطور، زي Stryker.` },
+          ],
+          ref: [
+            { t: "Node.js: assert.rejects", url: "https://nodejs.org/api/assert.html#assertrejectsasyncfn-error-message" },
+            { t: "git apply", url: "https://git-scm.com/docs/git-apply" },
+            { t: "Stryker: What is mutation testing?", url: "https://stryker-mutator.io/docs/" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`], sh: R`bash`, run: R`export GIT_CONFIG_GLOBAL="$PWD/gc"; git config --global user.name nour; git config --global user.email nour@example.com
+git init -q shop && cd shop && mkdir src
+echo 'exports.pay = (sig) => ({ status: 401, message: "Please log in first" });' > src/pay.js
+printf 'const { pay } = require("./src/pay.js");\nrequire("node:assert").equal(pay("wrong").status, 401);\n' > weak.js
+printf 'const { pay } = require("./src/pay.js");\nrequire("node:assert").equal(pay("wrong").message, "Invalid signature");\n' > strong.js
+git add . && git commit -qm old
+echo 'exports.pay = (sig) => (sig === "good" ? { status: 200 } : { status: 401, message: "Invalid signature" });' > src/pay.js
+r() { node "$1" > /dev/null 2>&1 && echo pass || echo fail; }
+echo "new code: weak=$(r weak.js) strong=$(r strong.js)"
+git diff > fix.patch; git checkout -- src
+echo "old code: weak=$(r weak.js) strong=$(r strong.js)"
+git apply fix.patch
+echo "again:    weak=$(r weak.js) strong=$(r strong.js)"`, expect: [R`new code: weak=pass strong=pass`, R`old code: weak=pass strong=fail`, R`again:    weak=pass strong=pass`] },
+          ],
+        },
       ]
     },
 ]);

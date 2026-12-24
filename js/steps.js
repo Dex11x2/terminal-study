@@ -23,6 +23,9 @@ const LP_KIND = {
   dictate: ['اسمع واكتب', 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'],
   speak: ['قول بصوتك', 'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3'],
   yt: ['فيديو', 'M5 3l14 9-14 9z'],
+  quiz: ['اختر الإجابة الصحيحة', 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
+  order: ['رتّب الكلمات', 'M3 6h7M3 12h11M3 18h5M17 8l3-3 3 3M20 5v14'],
+  fill: ['أكمل الجمل', 'M4 20h16M6 16l9-9 3 3-9 9H6v-3z'],
   info: ['اعرف', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01'],
   code: ['بالكود', 'M16 18l6-6-6-6M8 6l-6 6 6 6'],
   view: ['شوف النتيجة', 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
@@ -144,6 +147,9 @@ function lpKind(el){
   if (has('.de-read')) return 'read';
   if (has('.de-hear')) return 'hear';
   if (has('.de-yt')) return 'yt';
+  if (has('.de-order') && !has('.tbl')) return 'order';
+  if (has('.de-quiz') && !has('.tbl')) return 'quiz';
+  if (has('.de-fill') && !has('.tbl')) return 'fill';
   if (has('.de-say')) return has('.tbl') ? 'rule' : 'de';
   if (has('.tbl')) return isLang(shell) ? 'rule' : 'table';
   if (has('.live, .show')) return 'view';
@@ -222,11 +228,13 @@ function lpBuild(){
       '<li class="lpk-'+s.kind+'"><button type="button" data-step="'+i+'"><span class="lp-pi">'+lpIcon(s.kind, 15)+'</span><span>'+esc(s.kind === 'intro' ? 'البداية' : s.title)+'</span></button></li>').join('')+'</ol></nav>'+
     '<div class="lp-body"></div>'+
     '<div class="lp-foot"><button type="button" class="lp-back">'+lpSvg('M9 18l6-6-6-6', 20)+'<span>رجوع</span></button><button type="button" class="lp-next"><span>كمّل</span>'+lpSvg('M15 18l-6-6 6-6', 20)+'</button></div>';
+  if (lang) lpMsa(lp, fin, intro);
   steps.forEach(s => {
-    if (s.kind !== 'intro' && s.kind !== 'done') s.el.insertAdjacentHTML('afterbegin', '<div class="lp-sh"><span class="lp-k">'+lpIcon(s.kind)+'</span><div><small>'+(s.kind === 'try' && !lang ? 'جرّب' : LP_KIND[s.kind][0])+'</small><h3>'+esc(s.title)+'</h3></div></div>');
+    if (s.kind !== 'intro' && s.kind !== 'done') s.el.insertAdjacentHTML('afterbegin', '<div class="lp-sh"><span class="lp-k">'+lpIcon(s.kind)+'</span><div><small>'+(s.kind === 'try' && !lang ? 'جرّب' : lang ? lpMsaS(LP_KIND[s.kind][0]) : LP_KIND[s.kind][0])+'</small><h3>'+esc(s.title)+'</h3></div></div>');
     s.el.hidden = true;
     lp.querySelector('.lp-body').appendChild(s.el);
   });
+  if (lang) steps.forEach(st => st.el.querySelectorAll('.de-words').forEach(lpCards));
   if (!lang) intro.insertAdjacentHTML('afterbegin', '<span class="lp-emb">'+lpMark(shell, 30)+'</span>');
   art.prepend(lp);
   art.classList.toggle('lp-arn', !lang && lpAr(c));
@@ -238,6 +246,56 @@ function lpBuild(){
   LP = {art, key, steps, at: 0, cat, idx};
   const saved = +(store.get('lp:at:'+key) || 0);
   lpGo(saved > 0 && saved < steps.length - 1 ? saved : 0, true);
+}
+/* Language courses speak simple Modern Standard Arabic (the owner, 21 Dec: «خلينا ماشين ع اللغة العربية الفصحي عموما ف اللغات»);
+   the player's own words are shared with the programming courses, which stay Egyptian, so a language lesson swaps them here.
+   Only whole strings in the player's frame change, never the lesson's text. */
+const LP_MSA = {
+  'اسمع': 'استمع', 'اسمع وجاوب': 'استمع وأجب', 'اقرا وجاوب': 'اقرأ وأجب', 'اسمع واكتب': 'استمع واكتب', 'قول بصوتك': 'قلها بصوتك',
+  'اعرف': 'تعرّف', 'تمرّن': 'تدرّب', 'تمرين بيتصحح لوحده': 'تمرين يُصحَّح تلقائيًا', 'بيتصحح لوحده': 'يُصحَّح تلقائيًا',
+  'الخلاصة والغلطات الشائعة': 'الخلاصة والأخطاء الشائعة', 'في الدرس ده': 'في هذا الدرس', 'خلّصت الدرس': 'أنهيت الدرس',
+  'خلّصت': 'أنهيت', 'عاش! خلّصت الدرس': 'أحسنت! أنهيت الدرس', 'الوحدة الجاية': 'الوحدة التالية', 'الدرس الجاي': 'الدرس التالي',
+  'ارجع لخريطة الوحدة': 'ارجع إلى خريطة الوحدة', 'المراجع وملاحظتك': 'المراجع وملاحظاتك', 'ارجع للخريطة': 'ارجع إلى الخريطة',
+  'نقط النهارده': 'نقاط اليوم', 'كمّل': 'تابِع', 'البداية': 'البداية'
+};
+const lpMsaS = t => LP_MSA[t.trim()] || t;
+function lpMsa(...roots){
+  const sel = '.lp-top, .lp-foot, .lp-side li, .lp-plan, .lp-win, .lp-more > summary';
+  roots.forEach(r => [...(r.matches(sel) ? [r] : []), ...r.querySelectorAll(sel)].forEach(el => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());){
+      const t = n.nodeValue.trim(), c = t.replace(/:$/, '');
+      if (LP_MSA[t]) n.nodeValue = n.nodeValue.replace(t, LP_MSA[t]);
+      else if (c !== t && LP_MSA[c]) n.nodeValue = n.nodeValue.replace(c, LP_MSA[c]);
+    }
+    [el, ...el.querySelectorAll('[aria-label], [title]')].forEach(x => ['aria-label', 'title'].forEach(a => { const v = x.getAttribute(a); if (v && LP_MSA[v]) x.setAttribute(a, LP_MSA[v]); }));
+  }));
+}
+/* a word box in the player: one card at a time (big, with its sound), then the game made from the cards.
+   «كل الكروت» shows the list as before. The owner (21 Dec): «طول الوقت بدوس نيكست نيكست» and twenty cards in one list. */
+function lpCards(box){
+  const ul = box.querySelector('.de-wl'), cards = ul ? [...ul.children] : [];
+  if (cards.length < 2 || box.querySelector('.wc-nav')) return;
+  ul.classList.add('wc-one');
+  const game = box.querySelector('.wg-box');
+  if (game) game.hidden = true;
+  box.insertAdjacentHTML('beforeend', '<div class="wc-nav"><button type="button" class="wc-b wc-prev" aria-label="البطاقة السابقة">'+lpSvg('M9 18l6-6-6-6', 18)+'</button>'+
+    '<span class="wc-n" aria-live="polite"></span><button type="button" class="wc-b wc-next">'+lpSvg('M15 18l-6-6 6-6', 18)+'<span>البطاقة التالية</span></button>'+
+    '<button type="button" class="wc-all">كل البطاقات</button></div>');
+  if (game) box.appendChild(game);
+  box.dataset.i = 0;
+  lpCard1(box);
+}
+function lpCard1(box, d = 0){
+  const cards = [...box.querySelector('.de-wl').children], n = cards.length;
+  let i = Math.max(0, Math.min(n - 1, +box.dataset.i + d));
+  box.dataset.i = i;
+  cards.forEach((c, j) => c.classList.toggle('wc-cur', j === i));
+  box.querySelector('.wc-n').textContent = AR(i + 1)+' من '+AR(n);
+  box.querySelector('.wc-prev').disabled = i === 0;
+  const last = i === n - 1, next = box.querySelector('.wc-next');
+  next.querySelector('span').textContent = last ? 'اختبر نفسك' : 'البطاقة التالية';
+  if (d && typeof deSay === 'function'){ const s = cards[i].querySelector('.de-wd .say'); if (s) deSay(s.dataset.de, s.dataset.v, false, null, s.dataset.l || 'de'); }
 }
 function lpGo(i, quiet){
   if (!LP) return;
@@ -257,7 +315,7 @@ function lpGo(i, quiet){
   lp.querySelector('.lp-back').hidden = i === 0;
   const nx = lp.querySelector('.lp-next');
   nx.hidden = s.kind === 'done';
-  nx.querySelector('span').textContent = i === 0 ? 'ابدأ الدرس' : i === n - 2 ? 'خلّص الدرس' : 'كمّل';
+  nx.querySelector('span').textContent = isLang(shell) ? (i === 0 ? 'ابدأ الدرس' : i === n - 2 ? 'أنهِ الدرس' : 'تابِع') : i === 0 ? 'ابدأ الدرس' : i === n - 2 ? 'خلّص الدرس' : 'كمّل';
   if (s.kind !== 'done') store.set('lp:at:'+key, String(i));
   // points the first time a step is reached
   if (i > lpNum('lp:max:'+key)){ store.set('lp:max:'+key, String(i)); lpXP(5); }
@@ -322,7 +380,7 @@ function lpPath(cat, items){
       return '<li class="lpn'+(d ? ' is-done' : '')+(now ? ' is-now' : '')+(exam ? ' is-exam' : '')+'">'+
         '<button type="button" class="lpn-b" data-open="'+esc(c)+'" aria-label="الدرس '+AR(n)+': '+esc(c)+(d ? ' (خلّصته)' : now ? ' (الدرس الجاي)' : '')+'">'+
         (d ? '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : exam ? lpIcon('done', 28) : '<b>'+AR(n)+'</b>')+'</button>'+
-        (now ? '<span class="lpn-now">'+(at ? 'كمّل من مكانك' : 'ابدأ هنا')+'</span>' : '')+
+        (now ? '<span class="lpn-now">'+(at ? (isLang(shell) ? 'تابِع من مكانك' : 'كمّل من مكانك') : 'ابدأ هنا')+'</span>' : '')+
         '<span class="lpn-t"><span class="lpn-de" lang="'+langCode()+'" dir="ltr">'+esc(c)+'</span><span class="lpn-ar">'+esc(t || '')+'</span></span></li>';
     }).join('')+'</ol>';
 }
@@ -348,7 +406,7 @@ function lpStats(){
   const next = lpNext(), lang = isLang(shell);
   return '<div class="lps">'+
     '<div class="lps-c lps-fire'+(st.n ? ' on' : '')+'"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg><b>'+AR(st.n || 0)+'</b><span>'+(st.n === 1 ? 'يوم' : 'أيام ورا بعض')+'</span></div>'+
-    '<div class="lps-c lps-goal" style="--p:'+pct+'%"><span class="lps-ring"><b>'+AR(today)+'</b></span><span>من '+AR(LP_GOAL)+' نقطة النهارده</span></div>'+
+    '<div class="lps-c lps-goal" style="--p:'+pct+'%"><span class="lps-ring"><b>'+AR(today)+'</b></span><span>من '+AR(LP_GOAL)+(isLang(shell) ? ' نقطة اليوم' : ' نقطة النهارده')+'</span></div>'+
     '<div class="lps-c"><b>'+AR(done)+'<small>/'+AR(total)+'</small></b><span>درس خلّصته</span></div>'+
     (next ? '<button type="button" class="lps-go" data-open="'+esc(next[1][0])+'"><small>'+(done ? 'كمّل' : 'ابدأ')+'</small><b'+(lang ? ' lang="'+langCode()+'" dir="ltr"' : lpAr(next[1][0]) ? ' class="ar"' : ' dir="ltr"')+'>'+esc(next[1][0])+'</b></button>' : '')+
   '</div>';
@@ -452,7 +510,7 @@ function lpHomeStats(){
   let box = document.querySelector('.hero .hs');
   const today = lpNum('lp:xpd:'+day()), st = lpStreak(), pct = Math.min(100, today / LP_GOAL * 100);
   const html = '<div class="hs-c lps-fire'+(st.n ? ' on' : '')+'"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg><b>'+AR(st.n || 0)+'</b><span>'+(st.n === 1 ? 'يوم مذاكرة' : 'أيام ورا بعض')+'</span></div>'+
-    '<div class="hs-c lps-goal" style="--p:'+pct+'%"><span class="lps-ring"><b>'+AR(today)+'</b></span><span>من '+AR(LP_GOAL)+' نقطة النهارده</span></div>'+
+    '<div class="hs-c lps-goal" style="--p:'+pct+'%"><span class="lps-ring"><b>'+AR(today)+'</b></span><span>من '+AR(LP_GOAL)+(isLang(shell) ? ' نقطة اليوم' : ' نقطة النهارده')+'</span></div>'+
     '<div class="hs-c"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><b>'+AR(lpNum('lp:xp'))+'</b><span>نقطة كلها</span></div>';
   if (!box){
     hh.insertAdjacentHTML('afterend', '<div class="hs" aria-label="مذاكرتك"><div class="hs-n"></div><div class="hs-c hs-all"><span class="hs-all-t"></span><span class="hs-bar"><i></i></span></div></div>');
@@ -512,7 +570,7 @@ if (typeof renderReader === 'function'){
       if (!h || !about.length) return;
       const d = document.createElement('details');
       d.className = 'lpu-about';
-      d.innerHTML = '<summary>'+(lang ? 'عن الوحدة دي: هتتعلّم إيه وهتقدر تعمل إيه' : 'عن القسم ده: هتتعلّم إيه وهتقدر تعمل إيه')+'</summary>';
+      d.innerHTML = '<summary>'+(lang ? 'عن هذه الوحدة: ماذا ستتعلّم وماذا ستستطيع أن تفعل' : 'عن القسم ده: هتتعلّم إيه وهتقدر تعمل إيه')+'</summary>';
       about.forEach(n => d.appendChild(n));
       const path = s.querySelector(':scope > .lpath, :scope > .lpt-grid');
       (path || h).after(d);
@@ -547,8 +605,20 @@ document.addEventListener('click', e => {
   if (t.closest('.lp-full')) return lpFullToggle(true);
   const sb = t.closest('.lp-side [data-step]');
   if (sb) return lpGo(+sb.dataset.step);
+  const wb = t.closest('.wc-b, .wc-all');
+  if (wb){
+    const box = wb.closest('.de-words'), game = box.querySelector('.wg-box'), cards = box.querySelector('.de-wl');
+    if (wb.classList.contains('wc-all')){ const all = cards.classList.toggle('wc-one'); wb.textContent = all ? 'كل البطاقات' : 'بطاقة بطاقة'; if (game && !all) game.hidden = false; return; }
+    const n = cards.children.length;
+    if (wb.classList.contains('wc-next') && +box.dataset.i === n - 1){ if (game){ game.hidden = false; game.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } return; }
+    return lpCard1(box, wb.classList.contains('wc-next') ? 1 : -1);
+  }
   const ho = t.closest('.hq-o');
   if (ho && ho.classList.contains('right')) return lpAnswer(ho.closest('.hq').dataset.k, ho);
+  const ot = t.closest('.ord-t');
+  if (ot){ const li = ot.closest('.ord'); setTimeout(() => { if (li && li.classList.contains('ok')) lpAnswer(li.dataset.k, ot); }); }
+  const fg = t.closest('.fl-go');
+  if (fg){ const li = fg.closest('.fl'); if (li.classList.contains('ok')) lpAnswer(li.dataset.k, fg); }
   const dg = t.closest('.dict-go');
   if (dg){ const li = dg.closest('.dict'); if (li.classList.contains('ok')) lpAnswer(li.dataset.k, dg); }
 });

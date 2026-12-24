@@ -190,7 +190,7 @@ const solBox = (sol, first) => {
   // previews into the course page, about 2 MB for the projects alone. tools/render-check.js sets EAGER_SOLS to read every one
   const eager = typeof window !== 'undefined' && window.EAGER_SOLS;
   if (!eager) SOLS.push(sol);
-  return '<details class="psol psol--sol"'+(eager ? '' : ' data-sol="'+(SOLS.length - 1)+'"')+'><summary><span class="psol-t">'+what+'</span><span class="psol-h">'+first+'، وبعدين افتحه وقارن</span></summary><div class="psol-b">'+(eager ? mdHTML(sol) : '')+'</div></details>';
+  return '<details class="psol psol--sol"'+(eager ? '' : ' data-sol="'+(SOLS.length - 1)+'"')+'><summary><span class="psol-t">'+what+'</span><span class="psol-h">'+first+(isLang(shell) ? '، ثم افتح الحل وقارن' : '، وبعدين افتحه وقارن')+'</span></summary><div class="psol-b">'+(eager ? mdHTML(sol) : '')+'</div></details>';
 };
 const SOLS = [];
 // toggle doesn't bubble, so listen in the capture phase for every solution box on the page
@@ -355,7 +355,7 @@ function deepHTML(c){
   const d = DEEP[shell+'|'+c];
   if (!d) return '';
   const part = (h, t) => t ? '<section><h4>'+h+'</h4>'+mdHTML(t)+'</section>' : '';
-  return '<div class="deep">'+part('ليه موجود؟', d.why)+part('بيحصل إيه من جوه؟', d.how)+part('هتستخدمه إمتى؟', d.when)+part('غلطات شائعة', d.mistakes)+'</div>';
+  return '<div class="deep">'+part((isLang(shell) ? 'لماذا نتعلّم هذا؟' : 'ليه موجود؟'), d.why)+part((isLang(shell) ? 'كيف يعمل؟' : 'بيحصل إيه من جوه؟'), d.how)+part((isLang(shell) ? 'متى تستخدمه؟' : 'هتستخدمه إمتى؟'), d.when)+part((isLang(shell) ? 'أخطاء شائعة' : 'غلطات شائعة'), d.mistakes)+'</div>';
 }
 /* reference solution for the try task: hidden until the learner opens it.
    When the lesson also has an auto-checked exercise, this solution usually solves it too,
@@ -422,7 +422,7 @@ function searchText(sh, it){
 function noteHTML(c){
   const nk = 'note:'+shell+':'+c, v = store.get(nk) || '';
   return '<div class="notes"><button type="button" class="note-btn'+(v?' has':'')+'" aria-expanded="'+(v?'true':'false')+'">'+(v?'ملاحظتي':'اكتب ملاحظة')+'</button>'+
-    '<textarea class="note'+(v?' open':'')+'" data-n="'+esc(nk)+'" placeholder="اكتب بكلامك انت: الأمر ده بيعمل إيه، وإمتى هتحتاجه، وأي غلطة وقعت فيها." aria-label="ملاحظتك على '+esc(c)+'">'+esc(v)+'</textarea>'+(isLang(shell) && typeof deKeys === 'function' ? deKeys() : '')+'</div>';
+    '<textarea class="note'+(v?' open':'')+'" data-n="'+esc(nk)+'" placeholder="'+(isLang(shell) ? 'اكتب بأسلوبك: ماذا تعلّمت من هذا الدرس، ومتى ستستخدمه، وأي خطأ وقعت فيه.' : 'اكتب بكلامك انت: الأمر ده بيعمل إيه، وإمتى هتحتاجه، وأي غلطة وقعت فيها.')+'" aria-label="ملاحظتك على '+esc(c)+'">'+esc(v)+'</textarea>'+(isLang(shell) && typeof deKeys === 'function' ? deKeys() : '')+'</div>';
 }
 /* ---------- the course view: a unit map first, then one lesson at a time ----------
    #list holds either the map (level headers + a compact table per category) or the reader
@@ -475,7 +475,7 @@ function articleHTML(it){
     preHTML(typeof PRE !== 'undefined' && PRE[shell+'|'+c])+nameHTML(c)+(d?descHTML(d):'')+teachHTML(c)+deepHTML(c)+useHTML(c)+osNote(c)+
     (ex ? termBlock(ex, c, flag)+exShowHTML(ex) : '')+breakHTML(c, ex)+
     '<button type="button" class="reveal">اكشف الإجابة</button>'+
-    '<div class="try"><span class="lbl">'+(shell==='glossary'?'الشرح الكامل في':lang?'دورك':'جرّب')+'</span><p>'+fmt(tr)+labHint(tr)+'</p><label class="done"><input type="checkbox" data-k="'+esc(key)+'"'+(done?' checked':'')+'> '+(lang?'خلّصت الدرس (كلماته تدخل «تمرّن»)':'جربتها')+'</label></div>'+
+    '<div class="try"><span class="lbl">'+(shell==='glossary'?'الشرح الكامل في':lang?'دورك':'جرّب')+'</span><p>'+fmt(tr)+labHint(tr)+'</p><label class="done"><input type="checkbox" data-k="'+esc(key)+'"'+(done?' checked':'')+'> '+(lang?'أنهيت الدرس (كلماته تدخل «تمرّن»)':'جربتها')+'</label></div>'+
     practiceHTML(c)+chkHTML(c)+solHTML(c)+noteHTML(c)+refHTML(c)+reportHTML(c, t)+
   '</article>';
 }
@@ -485,7 +485,7 @@ function reportHTML(c, t){
   const title = '['+shell+'] '+c+(t ? ' — '+t : '');
   const body = 'الدرس: '+shell+' › '+c+'\nالرابط: '+location.origin+location.pathname+'#'+shell+'/'+encodeURIComponent(c)+
     '\n\nإيه اللي ناقص أو مش واضح أو غلط؟\n\n\nلو أمر طلّع ناتج مختلف: النظام إيه، والأمر، والناتج اللي طلعلك:\n';
-  return '<p class="report"><a href="'+REPO+'/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body)+'" target="_blank" rel="noopener">في حاجة ناقصة أو مش واضحة أو غلط هنا؟ قولّنا</a></p>';
+  return '<p class="report"><a href="'+REPO+'/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body)+'" target="_blank" rel="noopener">'+(isLang(shell) ? 'هل يوجد هنا شيء ناقص أو غير واضح أو خطأ؟ أخبرنا' : 'في حاجة ناقصة أو مش واضحة أو غلط هنا؟ قولّنا')+'</a></p>';
 }
 /* a drill's task: one line as before, or (when it carries code to read or fix) the same mini-markdown as teach */
 const ptHTML = t => t.includes('\n') ? '<div class="pt">'+mdHTML(t)+'</div>' : '<span class="pt">'+fmt(t)+'</span>';
@@ -497,7 +497,8 @@ const DRILL_LV = {'سريع': 1, 'تطبيق': 2, 'تحدي': 3};
    has = the match's text holds this; attr = the match has this attribute (and value); src / nosrc = the typed code holds / doesn't hold this text. */
 const workNorm = s => String(s).replace(/\s+/g, ' ').trim();
 /* a CSS condition: style: [property, computed value] (and optional pseudo: "::before") is read with getComputedStyle from `live`,
-   the same code rendered in a hidden frame that runs no scripts; every element q matches has to have that value */
+   the same code rendered in a hidden frame that runs no scripts; every element q matches has to have that value. More values after
+   the first are accepted too: browsers do not all write the same computed value (Chrome 159 says flow-end for flex-end) */
 function workEval(code, checks, live){
   const doc = new DOMParser().parseFromString(liveDoc(code), 'text/html');
   return checks.map(c => {
@@ -509,7 +510,7 @@ function workEval(code, checks, live){
       let le;
       try { le = [...live.querySelectorAll(c.q)]; } catch (e) { return false; }
       if (c.has !== undefined) le = le.filter(e => workNorm(e.textContent).includes(workNorm(c.has)));
-      return le.length > 0 && le.every(e => workNorm(live.defaultView.getComputedStyle(e, c.pseudo || null).getPropertyValue(c.style[0])) === workNorm(c.style[1]));
+      return le.length > 0 && le.every(e => c.style.slice(1).map(workNorm).includes(workNorm(live.defaultView.getComputedStyle(e, c.pseudo || null).getPropertyValue(c.style[0]))));
     }
     let els;
     try { els = [...doc.querySelectorAll(c.q)]; } catch (e) { return false; }
@@ -559,11 +560,11 @@ function practiceHTML(c){
   const rows = list.map((p, i) => [p, i]).sort((a, b) => (DRILL_LV[a[0].lvl] || 2) - (DRILL_LV[b[0].lvl] || 2)).map(([p, i]) => {
     const k = 'drill:'+shell+':'+c+':'+i, on = store.get(k) === '1';
     return '<li'+(on?' class="on"':'')+'>'+(p.lvl?'<em class="lv lv'+(DRILL_LV[p.lvl]||2)+'">'+esc(p.lvl)+'</em>':'')+ptHTML(p.t)+
-      (p.done?'<span class="pdone"><b>تعرف إنك خلصت لما:</b> '+fmt(p.done)+'</span>':'')+
+      (p.done?'<span class="pdone"><b>'+(isLang(shell) ? 'أنجزت التمرين عندما:' : 'تعرف إنك خلصت لما:')+'</b> '+fmt(p.done)+'</span>':'')+
       drillShowHTML(p)+workHTML(p.work, shell+':'+c+':'+i)+
       // the solution stays closed until asked for: try first, then compare
-      solBox(p.sol, 'جرّبه الأول')+
-      '<label class="ptick"><input type="checkbox" data-d="'+esc(k)+'"'+(on?' checked':'')+'> عملته</label></li>';
+      solBox(p.sol, isLang(shell) ? 'حاول وحدك أولًا' : 'جرّبه الأول')+
+      '<label class="ptick"><input type="checkbox" data-d="'+esc(k)+'"'+(on?' checked':'')+'> '+(isLang(shell) ? 'أنجزته' : 'عملته')+'</label></li>';
   }).join('');
   return '<div class="practice"><span class="lbl">تمارين عملية</span><ol class="projlist">'+rows+'</ol></div>';
 }
@@ -571,7 +572,7 @@ function practiceHTML(c){
 const GOAL_F = [['prog','البرمجة'], ['net','الشبكات والسيرفرات'], ['cs','علوم الحاسب'], ['work','الشغل اليومي']];
 function unitHead(cat){
   if (!cat.goal && !cat.use) return '';
-  const g = cat.goal ? '<div class="goal"><h4>هتقدر تعمل إيه لما تخلص</h4><ul>'+cat.goal.map(x => '<li>'+fmt(x)+'</li>').join('')+'</ul></div>' : '';
+  const g = cat.goal ? '<div class="goal"><h4>'+(isLang(shell) ? 'ماذا ستستطيع أن تفعل بعد هذه الوحدة' : 'هتقدر تعمل إيه لما تخلص')+'</h4><ul>'+cat.goal.map(x => '<li>'+fmt(x)+'</li>').join('')+'</ul></div>' : '';
   const u = cat.use ? '<div class="goal gu"><h4>وهتستخدمها فين؟</h4><ul>'+GOAL_F.filter(([k]) => cat.use[k]).map(([k, l]) => '<li><b>'+l+':</b> '+fmt(cat.use[k])+'</li>').join('')+'</ul></div>' : '';
   return '<div class="unit-two">'+g+u+'</div>';
 }
@@ -583,12 +584,12 @@ function unitFoot(cat, id){
   // ext: ways to make it your own; a كبير project also says how to put it in your portfolio
   const LV = {'صغير': 1, 'متوسط': 2, 'كبير': 3, 'فكرة': 4}, lang = typeof LANG_TABS !== 'undefined' && LANG_TABS.includes(shell);
   const projs = cat.projects ? cat.projects.slice().sort((a, b) => (LV[a.lvl] || 2) - (LV[b.lvl] || 2)) : [];
-  const pr = cat.projects ? '<div class="projbox"><h4 class="uf-h">مشاريع القسم</h4><p class="uf-p">'+(lang ? 'بعد ما تخلص الدروس، دي مهام حقيقية تعملها '+LANG_INFO[shell].by+' (تكتبها أو تقولها وتسجّلها)، من الصغير للكبير. و«فكرة» مهمة مفتوحة: انت اللي بتقرر تفاصيلها.' : 'بعد ما تخلص الدروس، دي حاجات تبنيها بإيدك من اللي اتعلمته، من الصغير للكبير. و«فكرة» مشروع مفتوح: انت اللي بتقرر تفاصيله.')+'</p><ol class="projlist">'+
+  const pr = cat.projects ? '<div class="projbox"><h4 class="uf-h">مشاريع القسم</h4><p class="uf-p">'+(lang ? 'بعد أن تُنهي الدروس، هذه مهام حقيقية تؤديها '+LANG_INFO[shell].by+' (تكتبها أو تقولها وتسجّلها)، من الصغيرة إلى الكبيرة. و«فكرة» مهمة مفتوحة: أنت من يقرر تفاصيلها.' : 'بعد ما تخلص الدروس، دي حاجات تبنيها بإيدك من اللي اتعلمته، من الصغير للكبير. و«فكرة» مشروع مفتوح: انت اللي بتقرر تفاصيله.')+'</p><ol class="projlist">'+
     projs.map(p => '<li>'+(p.lvl?'<em class="lv lv'+(LV[p.lvl]||2)+'">'+esc(p.lvl)+'</em>':'')+'<b>'+fmt(p.t)+'</b>'+(p.what?'<span>'+(p.dir?'<b class="plbl">المطلوب:</b> ':'')+fmt(p.what)+'</span>':'')+
       projShowHTML(p)+projStartHTML(p)+
-      (p.done?'<span class="pdone"><b>تعرف إنك خلصت لما:</b> '+fmt(p.done)+'</span>':'')+
-      (p.ext?'<span class="pdone"><b>خليه بتاعك:</b> '+fmt(p.ext)+'</span>':'')+
-      solBox(p.sol, lang ? 'اعمله الأول' : 'ابنيه الأول')+
+      (p.done?'<span class="pdone"><b>'+(isLang(shell) ? 'أنجزت المهمة عندما:' : 'تعرف إنك خلصت لما:')+'</b> '+fmt(p.done)+'</span>':'')+
+      (p.ext?'<span class="pdone"><b>'+(lang ? 'أضف لمستك:' : 'خليه بتاعك:')+'</b> '+fmt(p.ext)+'</span>':'')+
+      solBox(p.sol, lang ? 'حاول وحدك أولًا' : 'ابنيه الأول')+
       (lang ? '' : p.lvl==='كبير'||p.lvl==='فكرة'?'<span class="pfolio">ينفع يتحط في الـ portfolio: ارفعه repo على GitHub فيه README بيقول بيعمل إيه وإزاي يتشغّل، وصورة أو ناتج حقيقي.</span>':'')+
       '</li>').join('')+'</ol></div>' : '';
   return '<div class="unit-two uf" id="'+id+'-foot">'+lab+pr+'</div>';
@@ -629,7 +630,7 @@ function renderMap(q, rawQ){
     if (!shownHint){ shownHint = 1;
       // what the tab's own name means (js/names.js), once, above the first unit
       if (!q && typeof TAB_ABOUT !== 'undefined' && TAB_ABOUT[shell]) html += '<div class="tab-about"><b>'+esc(SHELLS[shell].label)+' يعني إيه؟</b><p>'+fmt(TAB_ABOUT[shell])+'</p></div>';
-      html += '<p class="maphint">دوس على أي درس يفتح لوحده في صفحته، وتتنقل منه للي بعده بالسهم أو بزرار «الدرس الجاي».</p>'; }
+      html += '<p class="maphint">'+(isLang(shell) ? 'اضغط على أي درس ليفتح في صفحته، وانتقل إلى الدرس التالي بالسهم أو بزر «الدرس التالي».' : 'دوس على أي درس يفتح لوحده في صفحته، وتتنقل منه للي بعده بالسهم أو بزرار «الدرس الجاي».')+'</p>'; }
     const id = shell+'-c'+cat.i;
     chips += '<button class="chip" type="button" data-t="'+id+'">'+escT(cat.t)+'</button>';
     html += '<section class="cat" id="'+id+'"><h3>'+escT(cat.t)+'<small>'+countLabel(cat.items.length)+(cat.time?' · '+esc(cat.time):'')+'</small></h3>'+
@@ -883,7 +884,7 @@ function updateProgress(){
   let total = 0, done = 0;
   DATA[shell].filter(c => !level || c.l === level).forEach(c => c.items.forEach(it => { total++; if (store.get('done:'+shell+':'+it[0])==='1') done++; }));
   $('#doneN').textContent = AR(done);
-  $('#progVerb').textContent = isLang(shell) ? 'خلّصت' : 'جربت';
+  $('#progVerb').textContent = isLang(shell) ? 'أنهيت' : 'جربت';
   $('#allN').textContent = AR(total);
   $('#shellName').textContent = ({web:'المتصفح', sec:'أمان الموقع', start:'ابدأ من هنا', docker:'Docker', node:'Node و npm', pg:'PostgreSQL', diag:'التشخيص', gha:'GitHub Actions', wsl:'WSL', nginx:'Nginx', sshc:'ssh config', glossary:'القاموس', symbols:'الرموز', files:'الملفات وامتداداتها'}[shell] || SHELLS[shell].label) + (level ? ' المستوى '+AR(level) : '');
   $('#meter').style.width = (total ? done/total*100 : 0)+'%';
@@ -901,7 +902,7 @@ function setShell(s, cmd){
   // a language course reads as a course, not a terminal: its own look (body.lang), words in the search box, and the practice button
   const lang = isLang(s);
   document.body.classList.toggle('lang', lang);
-  $('#q').placeholder = lang ? 'دوّر على كلمة أو درس… مثلًا '+LANG_INFO[s].q : 'دوّر على أمر أو شرح… مثلًا grep أو بورت';
+  $('#q').placeholder = lang ? 'ابحث عن كلمة أو درس… مثلًا '+LANG_INFO[s].q : 'دوّر على أمر أو شرح… مثلًا grep أو بورت';
   $('#q').setAttribute('aria-label', lang ? 'بحث في الدروس' : 'بحث في الأوامر');
   $('#prBtn').hidden = !lang;
   $('#quizBtn').hidden = lang;
@@ -1006,7 +1007,7 @@ function fcNext(){
   const st = fcStats(x.key), cross = fc.mode==='weak' || fc.mode==='due', N = AR(fc.pool.length);
   $('#fcMeta').textContent = fc.mode==='exam' ? 'امتحان المستوى '+AR(fc.exam)+' · سؤال '+AR(fc.n+1)+' من '+N : (cross ? tabName(x.tab)+' › ' : '') + x.cat + (st.m ? ' · نسيتها '+AR(st.m)+' مرة' : '');
   $('#fcQ').textContent = x.t || x.c;
-  $('#fcHint').textContent = x.word ? 'قول الكلمة '+LANG_INFO[x.tab].by+' بصوت عالي'+langOf(langCode(x.tab)).sayHint+'، وبعدين اكشف واسمعها.'
+  $('#fcHint').textContent = x.word ? 'قل الكلمة '+LANG_INFO[x.tab].by+' بصوت عالٍ'+langOf(langCode(x.tab)).sayHint+'، ثم اكشف الإجابة واستمع إليها.'
     : x.tab==='glossary' ? 'إيه المصطلح ده، وبيعمل إيه؟' : 'إيه الأمر اللي بيعمل كده؟ قوله بصوت عالي أو اكتبه في دماغك، وبعدين اكشف.';
   $('#fcAns').hidden = true; $('#fcShow').hidden = false; $('#fcKnow').hidden = $('#fcMiss').hidden = true;
   const keys = 'مسافة تكشف، و 1 عرفتها، و 2 لسه.';
@@ -1077,7 +1078,7 @@ const examScore = r => esc(AR(r.score)+'/'+AR(r.n));
 function examHTML(l){
   const r = examGet(shell, l), n = Math.min(10, cards(shell, c => c.l === l).length);
   return '<div class="exam-row" data-l="'+l+'"><button type="button" class="quiz-btn exam-btn" data-exam="'+l+'">امتحان المستوى '+AR(l)+'</button>'+
-    '<span class="exam-last">'+(r ? (r.pass ? '<b class="exam-ok">✓ عدّيته</b> ' : '')+'آخر نتيجة '+examScore(r.last)+' يوم '+esc(String(r.last.date)) : AR(n)+' أسئلة من المستوى ده، وتعدّي بـ '+AR(Math.ceil(n*.8)))+'</span></div>';
+    '<span class="exam-last">'+(r ? (r.pass ? '<b class="exam-ok">✓ عدّيته</b> ' : '')+'آخر نتيجة '+examScore(r.last)+' يوم '+esc(String(r.last.date)) : AR(n)+(isLang(shell) ? ' أسئلة من هذا المستوى، وتنجح إذا أجبت عن ' : ' أسئلة من المستوى ده، وتعدّي بـ ')+AR(Math.ceil(n*.8)))+'</span></div>';
 }
 function lvBadges(){
   document.querySelectorAll('.lv').forEach(b => {

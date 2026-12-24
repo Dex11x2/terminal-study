@@ -3328,6 +3328,239 @@ loads after first visit: 1 1 x GET /
 ولو الشريط ظهر في أول زيارة خالص: نسيت شرط [[navigator.serviceWorker.controller]].`
         },
         {
+          cmd: "الصفحة بتعرض مشروع تاني",
+          title: R`السيرفر بيبعت الجديد والمتصفح بيعرض القديم: طبقتين كاش`,
+          pre: ["js/استراتيجيات الكاش", "js/نسخة جديدة، حدّث"],
+          learn: R`تعرف في دقيقة مين اللي رد على طلبك: الـ service worker، ولا الـ HTTP cache، ولا السيرفر. وتشيل كل طبقة، وتشيلها من أجهزة الزوار كمان.`,
+          out: R`نفس العنوان: [[curl]] بيقول «محل النور»، والمتصفح بيقول «كشكول».`,
+          desc: R`بدأت مشروع جديد وشغّلته على [[http://127.0.0.1:8123]]. فتحته لقيت **مشروع قديم** خالص، بعنوانه وألوانه. قفلت السيرفر القديم من شهر، والفولدر بتاعه يمكن ممسوح.
+
+لقيت كلام على النت: «امسح الـ service worker». مسحته. العنوان اتصلّح، والألوان لسه بتاعة القديم. يعني كان فيه كاشين مش واحد، وكل واحد عايز حل لوحده.`,
+          example: R`const regs = await navigator.serviceWorker.getRegistrations();
+for (const r of regs) await r.unregister();
+for (const k of await caches.keys()) await caches.delete(k);`,
+          try: R`افتح أي موقع بتستخدمه كل يوم › DevTools › Application › Service workers. فيه واحد مسجّل؟ وفي Network بص على عمود Size بعد F5: كام طلب مراحش للسيرفر أصلًا؟`,
+          flag: "script",
+          deep: {
+            why: R`الغلطة دي بتخلّيك تصلّح كود سليم. بتغيّر سطر CSS ومفيش حاجة بتحصل، فتغيّر غيره، وبعد ساعة تكتشف إن الملف ده ماوصلش المتصفح ولا مرة.`,
+            how: R`الـ service worker مربوط بالـ **origin**: البروتوكول + العنوان + البورت. المتصفح ميعرفش «مشروع». أي حاجة تتفتح على [[127.0.0.1:8123]] بتورث الـ SW اللي اتسجّل عليه.
+
+وتحته طبقة تانية: الـ HTTP cache. لو السيرفر مبعتش [[Cache-Control]]، المتصفح بيخمّن مدة من عمر الملف: حوالي عُشر الوقت من آخر تعديل. ملف متعدّلش من ١٠٠ يوم ممكن يعيش عنده ١٠ أيام من غير ما يسأل.`,
+            when: R`صفحة قديمة مش راضية تتغيّر، أو مشروع تاني ظهر مكان مشروعك، أو موقع شلت منه الـ PWA والزوار لسه شايفين النسخة القديمة.`,
+            mistakes: R`تغيّر الكود قبل ما تعرف مين اللي رد. تمسح الـ SW وتنسى الـ HTTP cache. تمسح [[sw.js]] من السيرفر وتفتكر إنه اتشال من عند الناس. وتعمل Ctrl+Shift+R وتقول «اتحلّت»: دي بتعدّي الكاش للمرة دي بس.`
+          },
+          teach: R`## المعمل
+
+سيرفر صغير بيتصرف زي سيرفرات ملفات كتير: بيبعت [[Last-Modified]]، ومبيبعتش [[Cache-Control]].
+
+~~~js serve.mjs
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+
+const [dir, port] = process.argv.slice(2);
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript" };
+
+http.createServer((req, res) => {
+  const name = new URL(req.url, "http://x").pathname;
+  const file = path.join(dir, path.basename(name) || "index.html");
+  if (!fs.existsSync(file)) return res.writeHead(404).end("not found");
+  const modified = new Date(Math.floor(fs.statSync(file).mtimeMs / 1000) * 1000);
+  const headers = { "Content-Type": TYPES[path.extname(file)], "Last-Modified": modified.toUTCString() };
+  const since = req.headers["if-modified-since"];
+  if (since && new Date(since) >= modified) return res.writeHead(304, headers).end();
+  res.writeHead(200, headers).end(fs.readFileSync(file));
+}).listen(Number(port), "127.0.0.1", () => console.log($__bt$__{dir} على http://127.0.0.1:$__{port}$__bt));
+~~~
+
+المشروع القديم، فيه service worker بيرد من الكاش:
+
+~~~html notes/index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>كشكول</title><link rel="stylesheet" href="app.css"></head>
+<body>
+  <h1>كشكول الملاحظات</h1>
+  <script>navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
+~~~
+
+~~~css notes/app.css
+h1 { color: purple; }
+~~~
+
+~~~js notes/sw.js
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open("notes-v1").then((c) => c.addAll(["./", "app.css"])));
+  self.skipWaiting();
+});
+self.addEventListener("activate", (e) => e.waitUntil(clients.claim()));
+self.addEventListener("fetch", (e) => {
+  if (e.request.mode === "navigate") e.respondWith(caches.match("./"));
+  else e.respondWith(caches.match(e.request).then((hit) => hit ?? fetch(e.request)));
+});
+~~~
+
+والجديد، صفحة عادية من غير أي SW:
+
+~~~html shop/index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>محل النور</title><link rel="stylesheet" href="app.css"></head>
+<body><h1>محل النور</h1></body>
+</html>
+~~~
+
+~~~css shop/app.css
+h1 { color: green; }
+~~~
+
+~~~bash
+touch -d "100 days ago" notes/*     # ملفات قديمة، زي مشروع مركون
+node serve.mjs notes 8123           # افتح العنوان في المتصفح، وبعدها Ctrl+C
+node serve.mjs shop 8123            # نفس البورت، وافتح نفس العنوان
+~~~
+
+في PowerShell مفيش [[touch]]. السطر الأول يبقى: [[Get-ChildItem notes | ForEach-Object { $_.LastWriteTime = (Get-Date).AddDays(-100) }]]
+
+---
+
+## التضييق
+
+**١. السيرفر بيبعت إيه؟** [[curl]] مالوش كاش ولا SW، فهو الشاهد المحايد:
+
+~~~text
+curl -s http://127.0.0.1:8123/     <title>محل النور</title>
+المتصفح                            كشكول
+~~~
+
+السيرفر سليم. المشكلة كلها جوه المتصفح، فمتلمسش الكود.
+
+**٢. مين رد؟** DevTools › Network › عمود **Size**، أو العمود ده من الـ Console:
+
+~~~js
+performance.getEntriesByType("resource").map((r) => [r.name, r.deliveryType, r.transferSize]);
+~~~
+
+| Size في Network | [[deliveryType]] | مين رد |
+|---|---|---|
+| [[(ServiceWorker)]] | [[cache-storage]] | الـ SW من الـ [[caches]] |
+| [[(disk cache)]] أو [[(memory cache)]] | [[cache]] | الـ HTTP cache |
+| رقم بالـ B أو kB | فاضي | السيرفر |
+
+([[cache-storage]] اتقاست في Chrome 159، وصفحة MDN لسه مش كاتباها. في متصفح تاني اعتمد على عمود Size.)
+
+**٣. مين الـ SW ده؟** Application › Service workers، أو [[navigator.serviceWorker.controller.scriptURL]]:
+
+~~~text
+http://127.0.0.1:8123/sw.js
+~~~
+
+والمشروع الجديد مفيهوش [[sw.js]] أصلًا. ده ورث من القديم.
+
+---
+
+## الحل على جهازك: طبقة طبقة
+
+ده اللي اتقاس في كل خطوة:
+
+| بعد إيه | العنوان | لون العنوان | الـ CSS جه منين |
+|---|---|---|---|
+| فتحت المشروع الجديد | كشكول (قديم) | بنفسجي (قديم) | [[cache-storage]] |
+| [[unregister]] ومسح [[caches]]، وفتحت العنوان تاني | كشكول (قديم) | بنفسجي (قديم) | [[cache]] |
+| F5 | محل النور | بنفسجي (قديم) | [[cache]] |
+| Disable cache و F5 | محل النور | أخضر | الشبكة |
+
+- **الصف التاني هو المفاجأة:** الـ SW راح، والصفحة القديمة كلها لسه بتطلع، المرة دي من الـ HTTP cache.
+- **F5 بيسأل السيرفر على الصفحة نفسها بس.** الملفات اللي جواها بتتاخد من الكاش عادي. عشان كده شفت كلام جديد بألوان قديمة، وده أكتر شكل بيلخبط.
+
+الأسرع، زرارين مش واحد:
+
+1. DevTools › Application › Storage › **Clear site data**: بيشيل الـ SW ومخازن [[caches]]. **ومبيمسحش الـ HTTP cache**: جرّبنا نفس اللي بيمسحه وبعده F5، والكلام اتجدد واللون فضل بنفسجي.
+2. DevTools › Network › كليك يمين على أي طلب › **Clear browser cache**: دي الطبقة التانية (لكل المواقع). بعدها اللون بقى أخضر.
+
+وفي الشغل سيب **Disable cache** متعلّم عليها طول ما DevTools مفتوحة.
+
+~~~js الصقه في الـ Console: مين مسجّل، وامسحه
+const regs = await navigator.serviceWorker.getRegistrations();
+const keys = await caches.keys();
+console.table(regs.map((r) => ({ scope: r.scope, script: r.active?.scriptURL })));
+console.log("caches:", keys);
+for (const r of regs) await r.unregister();
+for (const k of keys) await caches.delete(k);
+~~~
+
+**اللي اترفض:** تغيّر البورت وتمشي. المشروع الجديد هيشتغل، والقديم مستني أول واحد يستخدم 8123.
+
+**المنع:** بورت ثابت لكل مشروع. وسيرفر التطوير يبعت [[Cache-Control: no-cache]] (التمرين التاني). ومتسجّلش SW في التطوير غير لما تكون بتجرّبه هو.`,
+          lines: [
+            R`كل الـ service workers المسجّلة على الـ origin ده، حتى لو من مشروع تاني.`,
+            R`الغي تسجيل كل واحد. اللي ماسك صفحة مفتوحة بيسيبها لما تتقفل أو تتفتح من الأول.`,
+            R`وامسح مخازن [[caches]] بالاسم. دي بتاعة الـ SW، ومالهاش علاقة بالـ HTTP cache.`,
+          ],
+          sol: R`لو لقيت طلبات كتير مكتوب قدامها [[(disk cache)]] في موقع كبير، ده مقصود: أسامي الملفات فيها hash زي [[app.3f9c.js]]، فأي تعديل بيغيّر الاسم والمتصفح بيطلب ملف جديد. الكاش الطويل آمن **بس** مع الطريقة دي.
+
+الأرقام اتاخدت بسكربت Playwright بيعمل نفس الخطوات على Chrome 159 بـ profile مؤقت. بناء الـ SW من الأول في درس «دورة حياة الـ SW».`,
+          practice: [
+            { lvl: 'سريع', t: R`**مين رد؟** زميلك بعتلك تلات سطور من الـ Console، كل واحد من مرة فتح فيها الصفحة. قول في كل مرة مين رد، وإيه أول حاجة تعملها لو الشكل قديم.
+
+~~~text
+app.css   deliveryType "cache-storage"   transferSize 0
+app.css   deliveryType "cache"           transferSize 0
+app.css   deliveryType ""                transferSize 321
+~~~`, done: R`تلات إجابات، وواحدة منهم معناها «دوّر في الكود».`, sol: R`1. **الـ SW** رد من [[caches]]. Application › Service workers، وامسح المسجّل والمخازن.
+2. **الـ HTTP cache.** مسح الـ SW مش هيعمل حاجة. Disable cache واعمل F5، وبعدها صلّح الـ [[Cache-Control]] في السيرفر.
+3. **السيرفر** رد بنفسه (321 بايت عدّوا على الشبكة). لو الشكل لسه قديم، الملف اللي على السيرفر هو القديم: راجع الـ build أو الـ deploy.
+
+[[transferSize]] بصفر لوحده مش كفاية للتفرقة بين الأول والتاني. [[deliveryType]] هو اللي بيفرّق.` },
+            { lvl: 'تطبيق', t: R`**سيرفر تطوير مبيلخبطش:** عدّل سطر واحد في [[serve.mjs]] عشان بعد [[unregister]] الصفحة تطلع جديدة من أول مرة، من غير Disable cache. وليه [[no-cache]] مش [[no-store]]؟`, done: R`بعد [[unregister]] العنوان واللون الاتنين جداد، والـ CSS من الشبكة.`, sol: R`~~~js serve.mjs (السطر)
+const headers = { "Content-Type": TYPES[path.extname(file)], "Last-Modified": modified.toUTCString(), "Cache-Control": "no-cache" };
+~~~
+
+~~~text
+بعد unregister، من غير no-cache:   كشكول      بنفسجي   cache
+بعد unregister، مع no-cache:       محل النور   أخضر     الشبكة
+~~~
+
+[[no-cache]] اسمه بيضحك: معناه «خزّن، بس **اسألني** قبل ما تستخدمه». السيرفر بيرد 304 من غير جسم لو الملف متغيّرش، فالسرعة مش بتضيع. [[no-store]] معناه متخزّنش خالص، وده للصفحات اللي فيها بيانات خاصة.
+
+والمشروع القديم لازم يكون هو كمان اتخدم بـ [[no-cache]]: الكاش بيمشي بكلام الرد اللي **اتخزّن**، مش الرد الجديد.` },
+            { lvl: 'تحدي', t: R`**عند الناس مش عندك:** موقعك كان فيه PWA وشلتها. مسحت [[sw.js]] من السيرفر، والزوار القدام لسه شايفين القديم. متقدرش تفتح DevTools عندهم. ابعت لهم حاجة تشيله لوحدها.`, done: R`زائر قديم فتح الموقع مرة، ومن غير ما يلمس حاجة بقى على الجديد و [[workers: 0]].`, sol: R`مسح [[sw.js]] مبيشيلوش: المتصفح بيطلب الملف، بياخد 404، وبيفضل على النسخة اللي عنده. ده اللي حصل في المعمل: [[shop]] مفيهوش [[sw.js]]، والـ SW القديم فضل ماسك.
+
+الحل ملف **بنفس الاسم والمكان** شغلته يشيل نفسه:
+
+~~~js sw.js (بيمسح نفسه)
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => {
+  e.waitUntil((async () => {
+    for (const key of await caches.keys()) await caches.delete(key);
+    await self.registration.unregister();
+    for (const tab of await self.clients.matchAll({ type: "window" })) tab.navigate(tab.url);
+  })());
+});
+~~~
+
+~~~text زائر قديم، فتح العنوان واستنى ٥ ثواني
+workers: 0   caches: []   العنوان: محل النور
+~~~
+
+المتصفح مع كل زيارة بيقارن [[sw.js]] باللي عنده. اتغيّر؟ يسطّب الجديد. [[skipWaiting]] عشان ميستناش القديم، وفي [[activate]]: يمسح المخازن، ويلغي نفسه، ويفتح التابات من الأول.
+
+- **سيبه شهور.** الزائر اللي بيرجع بعد نص سنة لازم يلاقيه.
+- **الـ CSS القديم ممكن يفضل** لحد ما مدة الـ HTTP cache تخلص، لو كان متخزّن من غير [[Cache-Control]]. في المعمل التبديل حصل بعد ٣ ثواني تقريبًا من فتح الصفحة، والـ CSS القديم فضل فعلًا: العنوان جديد واللون بنفسجي. اسم ملف جديد ([[app.2.css]]) بيحلّها.
+
+**الغلطة الشائعة:** تنقل الملف لمسار تاني ([[/pwa/sw.js]]). المتصفح بيسأل على العنوان اللي اتسجّل بيه بالظبط.` },
+          ],
+          ref: [
+            { t: "MDN: ServiceWorkerRegistration.unregister()", url: "https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/unregister" },
+            { t: "MDN: HTTP caching (heuristic caching, no-cache)", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching" },
+            { t: "MDN: PerformanceResourceTiming.deliveryType", url: "https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming/deliveryType" },
+            { t: "Chrome DevTools: Network reference (Clear browser cache, Disable cache)", url: "https://developer.chrome.com/docs/devtools/network/reference" },
+            { t: "Chrome for Developers: Removing buggy service workers", url: "https://developer.chrome.com/docs/workbox/remove-buggy-service-workers" },
+          ],
+        },
+        {
           cmd: "vite-plugin-pwa و Serwist",
           title: "تعمل PWA في مشروع Vite أو Next.js من غير ما تكتب SW بإيدك",
           desc: R`كتابة SW بإيدك مفيدة عشان تفهم، بس في المشاريع الحقيقية فيه مشكلة: الـ build بيطلّع ملفات بأسماء فيها hashes بتتغير كل مرة، ولازم قايمة الـ precache تبقى مظبوطة. الأدوات بتعمل ده لوحدها: بتولّد القايمة من الـ build وبتحطها في الـ SW، وبتدّيك الاستراتيجيات والـ update prompt جاهزين. الاتنين مبنيين على أفكار Workbox بتاعة Google.

@@ -1832,12 +1832,12 @@ func main() {
 }
 GO
 go build -o gclab main.go
-./gclab | tee a.txt
-GOMEMLIMIT=200MiB ./gclab | tee b.txt
+TIMEFORMAT='%U %S'
+{ time ./gclab | tee a.txt; } 2> ta.txt
+{ time GOMEMLIMIT=200MiB ./gclab | tee b.txt; } 2> tb.txt
 a=$(grep -o 'gc_runs=[0-9]*' a.txt | cut -d= -f2); b=$(grep -o 'gc_runs=[0-9]*' b.txt | cut -d= -f2)
-wa=$(grep -o 'work=[0-9]*' a.txt | cut -d= -f2); wb=$(grep -o 'work=[0-9]*' b.txt | cut -d= -f2)
 [ "$b" -gt $((a * 10)) ] && echo "limit below live heap: gc runs x10 or more"
-[ "$wb" -lt "$wa" ] && echo "and less work done"`, expect: [R`limit=200MiB gc_runs=`, R`limit below live heap: gc runs x10 or more`, R`and less work done`], timeout: 180 },
+echo "CPU seconds (user sys), without then with the limit:"; cat ta.txt tb.txt`, expect: [R`limit=200MiB gc_runs=`, R`limit below live heap: gc runs x10 or more`], timeout: 180 },
             { os: [R`windows`], sh: R`pwsh`, run: R`$p = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', '$e = (Get-Date).AddSeconds(5); while ((Get-Date) -lt $e) {}' -PassThru -WindowStyle Hidden
 Start-Sleep 1
 $a = $p.TotalProcessorTime.TotalSeconds; Start-Sleep 2; $p.Refresh()

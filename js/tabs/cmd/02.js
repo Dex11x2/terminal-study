@@ -2,10 +2,11 @@
 MORE("cmd", [
     {
       t: "ملفات وفولدرات",
+      pre: ["cmd/cd", "cmd/dir"],
       l: 1,
       n: "",
       time: R`حوالي ساعة`,
-      goal: [R`تعمل وتنسخ وتنقل وتمسح ملفات وفولدرات من سطر الأوامر.`, R`تختار بين [[copy]] و [[xcopy]] و [[robocopy]] حسب الحجم والمطلوب.`, R`تمسح بأمان: تشوف قبل ما تمسح، وتعرف إن [[del]] مبيروحش سلة المحذوفات.`],
+      goal: [R`تعمل وتنسخ وتنقل وتمسح ملفات وفولدرات من سطر الأوامر.`, R`تختار بين [[copy]] و [[xcopy]] و [[robocopy]] حسب الحجم والمطلوب.`, R`تمسح بأمان: تشوف قبل ما تمسح، وتعرف إن [[del]] مبيروحش سلة المحذوفات.`, R`تضغط وتفك zip و tar.gz بـ [[tar]]، وتفك cab بـ [[expand]]، وتوفّر مساحة بـ [[compact]]، وتنظّف ملفات بتاريخها بـ [[forfiles]].`],
       use: { prog: R`سكربتات البناء والنشر كلها نسخ ونقل ومسح.`, work: R`نسخ فولدر كبير وقف في النص؟ [[robocopy]] لو اتعاد بينسخ الناقص بس.` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
@@ -297,6 +298,7 @@ Wed 12/23/2026 deleted C:\lab\projects\blog\cache.tmp
       items: [
         {
           cmd: "mkdir",
+          ref: [{ t: "Microsoft Learn: mkdir", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mkdir" }],
           title: "اعمل فولدر",
           desc: R`[[mkdir]] (أو اختصاره [[md]]) بيعمل فولدر جديد، زي bash. ميزتين في CMD: لو كتبت مسار فيه كذا فولدر مش موجودين ([[app\src\components]])، بيعملهم كلهم في السكة لوحده من غير [[-p]]. وتقدر تكتب كذا مسار مفصولين بمسافة في أمر واحد، زي السطر التاني اللي بيعمل public و logs مع بعض.
 
@@ -442,7 +444,7 @@ mkdir app\public app\logs
 tree /a app
 ~~~
 
-~~~text الناتج (بعد سطر الهيدر)
+~~~text الناتج (بعد سطر الهيدر، اتشغّل فعلًا)
 +---logs
 +---public
 \---src
@@ -460,7 +462,7 @@ mkdir app\src\components
 echo %errorlevel%
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 A subdirectory or file app\src\components already exists.
 1
 ~~~
@@ -487,7 +489,8 @@ mkdir "My Folder"
 dir /b
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
+app
 Folder
 My
 My Folder
@@ -503,11 +506,19 @@ My Folder
 mkdir app/src
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 The syntax of the command is incorrect.
 ~~~
 
 في CMD [[/]] بداية option (زي [[dir /b]])، فـ [[/src]] اتقرت option مش معروفة. المسارات في CMD بـ [[\]] دايمًا.
+
+---
+
+### اسم تاني لنفس الأمر
+
+| الأمر | هو هو | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[md]] | [[mkdir]] بالظبط | [[md "shop\img\icons"]] عمل الفولدرات الناقصة كلها في سطر واحد، و [[dir /b /s shop]] طلع [[C:\lab\shop\img]] و [[C:\lab\shop\img\icons]] |
 
 ---
 
@@ -532,6 +543,7 @@ The syntax of the command is incorrect.
         },
         {
           cmd: "type nul / echo >",
+          ref: [{ t: "Microsoft Learn: type", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/type" }, { t: "Microsoft Learn: echo", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/echo" }, { t: "Microsoft Learn: Using command redirection operators", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb490982(v=technet.10)" }],
           title: "اعمل ملف",
           desc: R`مفيش [[touch]] في CMD، فبتعمل الملف بالتوجيه. [[type nul > index.js]]: [[type]] بيطبع ملف، و [[nul]] هو «الملف الفاضي» بتاع ويندوز (زي [[/dev/null]])، و [[>]] بتوجّه الناتج لملف جديد بدل الشاشة. فالنتيجة ملف فاضي اسمه index.js. خلي بالك إن [[>]] لو الملف موجود بتفضّيه.
 
@@ -688,8 +700,8 @@ type nul > index.js
 dir index.js
 ~~~
 
-~~~text الناتج (السطر المهم)
-10/06/2026  10:36 AM                 0 index.js
+~~~text الناتج (السطر المهم، اتشغّل فعلًا)
+12/23/2026  11:21 AM                 0 index.js
 ~~~
 
 > [[>]] لو الملف موجود **بتفضّيه** الأول. فـ [[type nul > index.js]] على ملف فيه كود بتمسح الكود كله من غير سؤال.
@@ -707,8 +719,8 @@ echo PORT=3000 > bad.env
 dir bad.env
 ~~~
 
-~~~text الناتج (السطر المهم)
-10/06/2026  10:36 AM                12 bad.env
+~~~text الناتج (السطر المهم، اتشغّل فعلًا)
+12/23/2026  11:21 AM                12 bad.env
 ~~~
 
 12 byte؟ [[PORT=3000]] تسع حروف، وآخر السطر في ويندوز حرفين ([[\r\n]])، يعني المفروض 11. الحرف الزيادة **مسافة**: [[echo]] بيطبع كل حاجة لحد [[>]]، ومنها المسافة اللي قبلها. فالقيمة بقت [["3000 "]]، ومش هتشوفها بعينك.
@@ -720,7 +732,7 @@ echo DEBUG=1> bad2.env
 type bad2.env
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 DEBUG=
 ~~~
 
@@ -733,7 +745,7 @@ DEBUG=
 type good2.env
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 DEBUG=1
 ~~~
 
@@ -749,7 +761,7 @@ DEBUG=1
 type .env
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 PORT=3000
 NODE_ENV=development
 ~~~
@@ -765,6 +777,38 @@ echo.>> .env
 ~~~
 
 [[echo.]] بنقطة لازقة فيه بيطبع سطر فاضي. و [[echo]] لوحده من غير نقطة مش بيطبع سطر فاضي، بيطبع حالة الـ echo ([[ECHO is on.]]).
+
+---
+
+## [[fsutil]]: ملف بحجم معيّن، ومعلومات الدرايفات
+
+[[type nul >]] بيعمل ملف صفر بايت. ولو محتاج ملف **بحجم معيّن** (تجرّب رفع ملفات، أو تملا مساحة في اختبار، أو تتأكد إن سكربت بيتعامل مع ملف كبير)، [[fsutil file createnew]] بيعمله في لحظة. [[fsutil]] أداة كبيرة لنظام الملفات، وأغلب أوامرها محتاجة أدمن، بس فيه حتت بتشتغل من نافذة عادية. اتجرّب في CMD على ويندوز 11 (اتشغّل فعلًا):
+
+~~~cmd
+fsutil file createnew big.bin 1048576
+for %f in (big.bin) do @echo size=%~zf
+fsutil file createnew big.bin 10
+fsutil file seteof big.bin 2048
+~~~
+
+~~~text الناتج
+File C:\lab\big.bin is created
+size=1048576
+Error 80: The file exists.
+File C:\lab\big.bin eof set
+~~~
+
+| الأمر | بيعمل إيه | اللي طلع (اتشغّل فعلًا) |
+|---|---|---|
+| [[fsutil file createnew]] | ملف جديد بالحجم ده بالبايت، مليان أصفار | [[1048576]] = 1 ميجا بالظبط. ولو الملف موجود: [[Error 80: The file exists.]] وكود 1، مش بيكتب فوقه |
+| [[fsutil file seteof]] | غيّر حجم ملف موجود (يكبّره بأصفار أو يقصّه) | [[size=2048]] بعده. القص بيرمي اللي بعد الحجم ده |
+| [[fsutil fsinfo drives]] | الدرايفات اللي ليها حرف | [[Drives: C:\ D:\ E:\]] |
+| [[fsutil fsinfo drivetype]] | نوع الدرايف | [[fsutil fsinfo drivetype C:]] طبع [[C: - Fixed Drive]]. الفلاشة [[Removable Drive]] والشبكة [[Remote/Network Drive]] |
+| [[fsutil behavior query]] | إعدادات نظام الملفات | [[fsutil behavior query disablelastaccess]] طبع [[DisableLastAccess = 2  (System Managed, Last Access Time Updates ENABLED)]]: ويندوز بيحدّث «آخر مرة اتفتح» للملفات |
+| [[fsutil volume diskfree]] و [[fsutil fsinfo volumeinfo]] | المساحة الفاضية، ومعلومات الدرايف | من نافذة عادية الاتنين طلّعوا [[Error 5: Access is denied.]] وكود 1. المساحة من غير أدمن: [[dir C:\]] آخر سطر ([[bytes free]]) |
+| [[fsutil 8dot3name query]] | الأسامي القصيرة 8.3 شغالة على الدرايف ده ولا لأ | [[Failed to open the volume.]] و [[Error 5: Access is denied.]]: أدمن |
+
+و [[fsutil hardlink list]] (كل أسامي الملف الواحد) في درس mklink. و [[fsutil]] لوحده بيطبع لستة أقسامه ([[8dot3name]] و [[behavior]] و [[dirty]] و [[file]] و [[fsInfo]] و [[hardlink]] و [[volume]] ...): ابدأ منها لما تدوّر على حاجة.
 
 ---
 
@@ -796,6 +840,7 @@ echo.>> .env
         },
         {
           cmd: "copy / xcopy",
+          ref: [{ t: "Microsoft Learn: copy", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/copy" }, { t: "Microsoft Learn: xcopy", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/xcopy" }],
           title: "انسخ",
           desc: R`[[copy]] بينسخ ملفات (مش فولدرات)، زي [[cp]] في bash: المصدر الأول والهدف بعده. لو الهدف اسم ملف بيتعمل بالاسم ده، ولو فولدر موجود بيتحط جواه. و [[*.txt]] يعني كل ملفات txt، و [[backup\]] بالـ [[\]] في الآخر عشان يبان إنه فولدر (ولازم يبقى موجود).
 
@@ -961,7 +1006,7 @@ errorlevel=0
 copy .env.example .env
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
         1 file(s) copied.
 ~~~
 
@@ -975,7 +1020,7 @@ copy .env.example .env
 copy *.txt backup\
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 a.txt
 b.txt
         2 file(s) copied.
@@ -992,7 +1037,7 @@ b.txt
 xcopy src src_backup /E /I
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 src\app.js
 src\utils\date.js
 2 File(s) copied
@@ -1002,7 +1047,7 @@ src\utils\date.js
 dir /s /b src_backup
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\lab\src_backup\app.js
 C:\lab\src_backup\empty
 C:\lab\src_backup\utils
@@ -1043,13 +1088,59 @@ copy src src_copy
 type src_copy
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 src\app.js
         1 file(s) copied.
 app
 ~~~
 
 [[copy]] نسخ الملفات اللي في أول مستوى من [[src]] بس، ولزقهم في **ملف واحد** اسمه [[src_copy]] (مش فولدر). فاتحه بـ [[type]] لقيت جواه محتوى [[app.js]]. وفولدر [[utils]] اتجاهل خالص.
+
+---
+
+### switches تانية لـ [[xcopy]]
+
+اتجربت على [[src]] فيه [[a.txt]] و [[b.log]] و [[ro.txt]] (read-only) و [[h.txt]] (مخفي)، والهدف [[dst]]:
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[xcopy /l]] | اعرض اللي هيتنسخ من غير ما تنسخ | [[xcopy src dst /l /y]] طبع 3 أسامي و [[3 File(s)]] من غير كلمة copied، و dst فضل زي ما هو. ومن غير [[/y]] ولو فيه ملف بنفس الاسم، سأل [[Overwrite ... (Yes/No/All)?]] حتى في وضع /l |
+| [[xcopy /q]] | متطبعش أسامي الملفات | طلع سطر واحد: [[3 File(s) copied]] |
+| [[xcopy /u]] | انسخ بس الملفات اللي ليها نسخة في الهدف أصلًا (تحديث) | dst كان فيه a.txt بس، فاتنسخ هو لوحده: [[1 File(s) copied]] |
+| [[xcopy /h]] | انسخ الملفات المخفية وملفات النظام كمان | من غيره h.txt متنسخش (3 ملفات)، ومعاه اتنسخوا 4 |
+| [[xcopy /k]] | خلّي علامة read-only زي ما هي | من غيره ro.txt وصل من غير R، ومعاه [[attrib]] طلع عليه R |
+| [[xcopy /exclude]] | [[/exclude:ex.txt]]: ملف فيه أجزاء أسامي تتشال، سطر لكل واحد | ex.txt فيه [[.log]]: اتنسخ a.txt و ro.txt بس |
+| [[xcopy /p]] | اسأل قبل كل ملف | [[echo n| xcopy src\a.txt dst /p]] طلع [[src\a.txt (Y/N)? n]] و [[0 File(s) copied]] |
+| [[xcopy /c]] | كمّل حتى لو ملف فشل | b.log مفتوح ومقفول من برنامج تاني: من غير /c وقف عند [[Sharing violation]] بـ errorlevel 4 ومنسخش ro.txt. ومعاه كمّل و [[2 File(s) copied]]، بس errorlevel طلع 0 |
+
+خد بالك من آخر سطر: [[/c]] بيخبّي الفشل عن [[errorlevel]]، فسكربت backup بيعتمد على الرقم ده هيفتكر كله تمام. عشان كده [[robocopy]] أحسن للسكربتات.
+
+---
+
+### switches تانية لـ [[copy]]
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[copy /b]] | binary: انسخ الملف بايت ببايت لحد آخره | [[copy /b t.txt + t.txt both_b.txt]] (و [[t.txt]] فيه [[abc]] 5 bytes) عمل ملف 10 bytes بالظبط. ده الشكل الصح لما تلزق ملفات مع بعض ([[+]])، خصوصًا الصور والـ zip والأجزاء المقسومة |
+| [[copy /a]] | ASCII: اعتبر الملف نص، و [[Ctrl+Z]] (بايت [[0x1A]]) آخره | [[copy /a t.txt + t.txt both_a.txt]] عمل 11 bytes: زوّد بايت [[0x1A]] في الآخر. وملف 3 bytes ([[A]] ثم [[0x1A]] ثم [[B]]) بـ [[copy /a]] طلع 2 bytes: وقف عند الـ [[0x1A]] ورمى [[B]]. وبـ [[copy /b]] فضل 3. فـ [[/a]] بيبوّظ أي ملف مش نص؛ الافتراضي للنسخ العادي [[/b]]، وللـ [[+]] [[/a]] (من [[copy /?]]؛ عشان كده اكتب [[/b]] بنفسك وانت بتلزق) |
+| [[copy /v]] | verify: اتأكد إن النسخة اتكتبت صح | [[copy /v t.txt v.txt]] طبع [[1 file(s) copied.]] زي العادي. على NTFS الديسك نفسه بيتأكد، فمش هتشوف فرق غير إنه أبطأ مع الملفات الكبيرة |
+| [[copy /z]] | restartable: لو النسخ على الشبكة اتقطع، يكمّل من مكانه | [[copy /z t.txt z.txt]] طبع [[0% copied]] وبعدين [[100% copied]] و [[1 file(s) copied.]]: بيكتب نسبة التقدم. مفيد لملف كبير على share بيقطع. لفولدرات كاملة [[robocopy /z]] |
+
+---
+
+### [[replace]]: بدّل الملفات اللي موجودة بس، أو ضيف الناقص بس
+
+[[replace]] أمر قديم بيعمل حاجة واحدة كويس: ياخد ملفات من مكان ويحطها مكان تاني **حسب هي موجودة هناك ولا لأ**. اتجرب على فولدر [[new]] فيه [[app.cfg]] و [[extra.cfg]] (نسخة v2)، وفولدر [[dst]] فيه [[app.cfg]] و [[sub\app.cfg]] (نسخة v1):
+
+| الشكل | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[replace new\*.cfg dst]] | بدّل **بس** الملفات اللي ليها نفس الاسم في الهدف | طبع [[Replacing C:\lab\dst\app.cfg]] بس، و [[extra.cfg]] متنسخش لأنه مش موجود في [[dst]]. و [[type dst\app.cfg]] بقى [[v2]] |
+| [[replace /s]] | دوّر في الفولدرات اللي جوه الهدف كمان | [[replace new\app.cfg dst /s]] بدّل [[dst\app.cfg]] و [[dst\sub\app.cfg]] الاتنين: تحديث ملف إعدادات في كل نسخ مشروع مرة واحدة |
+| [[replace /a]] | العكس: ضيف **بس** الملفات اللي **مش** موجودة في الهدف | [[replace new\*.cfg dst /a]] طبع [[Adding C:\lab\dst\extra.cfg]] بس، ومقربش من [[app.cfg]]. ينفع تكمّل بيه الملفات الناقصة من غير ما تلمس اللي اتعدّل |
+| [[replace /u]] | بدّل بس لو الملف في الهدف **أقدم** من المصدر | [[dst\app.cfg]] تاريخه 2030 (أحدث): [[replace new\app.cfg dst /u]] مطبعش حاجة وفضل [[v1]]. ده بيحمي تعديل اتعمل في الهدف |
+| [[replace /p]] | اسأل قبل كل ملف | [[echo n| replace new\app.cfg dst /p]] طبع [[Replace C:\lab\dst\app.cfg? (Y/N) n]] ومبدّلش |
+
+و [[/a]] مبيمشيش مع [[/s]] ولا [[/u]]: [[replace new\app.cfg dst /a /s]] طلّع [[Invalid parameter combination]] وكود 11. وخد بالك: مصدر مش موجود ([[replace new\nothere.cfg dst]]) مطبعش حاجة ورجّع 0 على Build 26300، فمتعتمدش على الكود لوحده.
 
 ---
 
@@ -1082,6 +1173,7 @@ app
         },
         {
           cmd: "robocopy",
+          ref: [{ t: "Microsoft Learn: robocopy", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy" }],
           title: "نسخ قوي للفولدرات الكبيرة",
           desc: R`[[robocopy]] (من Robust Copy) أقوى أداة نسخ في ويندوز: بينسخ فولدرات كاملة، وبيعيد المحاولة لو ملف مشغول، وبيكمّل من مكان ما وقف، وفي التشغيلة التانية بينسخ اللي اتغير بس. الشكل: المصدر، والهدف، والإضافات (وكلها فولدرات، مش ملفات). المقابل في لينكس [[rsync]].
 
@@ -1295,7 +1387,7 @@ robocopy src backup\src /E
 
 ### الملخص
 
-~~~text الجزء التالت
+~~~text الجزء التالت (اتشغّل فعلًا)
                Total    Copied   Skipped  Mismatch    FAILED    Extras
     Dirs :         4         4         0         0         0         0
    Files :         3         3         0         0         0         0
@@ -1314,7 +1406,7 @@ robocopy src backup\src /E
 
 ## ٢. نفس الأمر تاني
 
-~~~text الملخص في المرة التانية
+~~~text الملخص في المرة التانية (اتشغّل فعلًا)
                Total    Copied   Skipped  Mismatch    FAILED    Extras
     Dirs :         4         0         4         0         0         0
    Files :         3         0         3         0         0         0
@@ -1364,6 +1456,70 @@ robocopy src backup\src /MIR /XD node_modules /L
 
 ---
 
+## ٥. باقي الـ switches: اتجرّبت واحد واحد
+
+اتجربت في CMD على ويندوز 11 من غير أدمن، على فولدر [[src]] فيه [[one.txt]] و [[a\two.txt]] و [[a\deep\three.log]] وفولدر فاضي [[empty]]. وكل [[errorlevel]] اتطبع **على سطر لوحده** بعد الأمر: لو كتبت [[robocopy src d1 /S >nul & echo %errorlevel%]] على سطر واحد هتشوف الرقم القديم، لأن CMD بيفك [[%errorlevel%]] للسطر كله قبل ما robocopy يشتغل (أول تشغيلة للمعمل ده طلّعت [[rc=0]] في كل حتة بسبب كده).
+
+### إيه اللي يتنسخ
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[robocopy /s]] | الفولدرات اللي جوه **ما عدا الفاضية** | [[robocopy src d1 /S]]: كود 1 و [[empty]] متعملش، ونفس الأمر بـ [[/E]] عمله |
+| [[robocopy /copy]] | إيه اللي يتنسخ من كل ملف: [[D]] البيانات، [[A]] الـ attributes، [[T]] الوقت، و [[S]] الصلاحيات، و [[O]] المالك، و [[U]] الـ auditing. الافتراضي [[/COPY:DAT]] | [[robocopy src e6 one.txt /COPY:D]] على ملف مخفي: الملف وصل **برضه** [[H]] وبوقته القديم (2020-01-02)، زي [[/COPY:DAT]] بالظبط. يعني على ويندوز 11 الملف العادي بيتنسخ بالـ attributes والوقت مهما كتبت، والفرق الحقيقي في [[S]] و [[O]] و [[U]] ([[/COPYALL]] = [[DATSOU]])، و [[O]] و [[U]] محتاجين صلاحيات أدمن |
+| [[robocopy /dcopy]] | نفس الفكرة للفولدرات: [[D]] و [[A]] و [[T]]، والافتراضي [[/DCOPY:DA]] | [[robocopy src g1 /E /DCOPY:DAT]]: فولدر [[a]] وصل بتاريخه 2020-01-02. ولما جربت [[/NODCOPY]] الفولدر وصل برضه بنفس التاريخ، لأن الفولدر بياخد وقت آخر ملف اتكتب فيه وقت النسخ لما الملفات قديمة. فمتعتمدش على الفرق ده من غير ما تجرّبه على بياناتك |
+| [[robocopy /a+]] | ضيف attribute للملفات اللي اتنسخت: [[/A+:R]] | [[robocopy src d10 one.txt /A+:R]]: [[attrib d10\one.txt]] طلّع [[A    R]]: النسخة بقت read-only والأصل زي ما هو. مفيد لأرشيف محدش يعدّل فيه بالغلط |
+| [[robocopy /a-]] | شيل attribute من النسخ: [[/A-:R]] | الأصل [[+r]] و [[robocopy src d11 one.txt /A-:R]]: النسخة طلعت [[A]] بس، من غير R |
+| [[robocopy /xj]] | متدخلش في الـ junctions والـ symbolic links | فولدر [[withj]] فيه junction اسمه [[link]] رايح لفولدر تاني (اتعمل بـ [[mklink /J]] من غير أدمن). من غير [[/XJ]] نسخ [[withj\link\r.txt]] كأنه فولدر عادي، ومعاه نسخ [[w.txt]] بس. ومن غيره ممكن junction يشاور على فولدر فوقه فـ robocopy يلف في دايرة |
+
+### نقل بدل نسخ، ومسح الزيادة
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[robocopy /mov]] | انقل **الملفات**: امسحها من المصدر بعد ما تتنسخ | [[robocopy m1src m1dst /E /MOV]]: كود 1، و [[dir /s /b m1src]] طلّع الفولدرات بس ([[a]] و [[empty]] و [[a\deep]]) من غير ولا ملف |
+| [[robocopy /move]] | انقل الملفات **والفولدرات** | [[robocopy m2src m2dst /E /MOVE]]: كود 1، و [[m2src]] نفسه اختفى |
+| [[robocopy /purge]] | امسح من الهدف اللي مش في المصدر، من غير ما يلزم [[/MIR]] | [[robocopy src d2 /PURGE]] لوحده: مسح [[d2\extra.txt]] (كود 2)، بس ساب [[d2\a\old]]، لأن من غير [[/S]] أو [[/E]] هو بيبص على أول مستوى بس. [[/E /PURGE]] = [[/MIR]] |
+
+### هينسخ إيه لو الملف موجود في الهدف
+
+اتجربت بـ [[/L]] على 3 ملفات موجودة في الاتنين: [[changed.txt]] بنفس الوقت وحجم مختلف، و [[newer.txt]] المصدر أحدث، و [[older.txt]] المصدر أقدم. [[robocopy s d /L]] من غير حاجة طبع التلاتة: [[Changed]] و [[Newer]] و [[Older]]:
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[robocopy /xc]] | سيب الملفات اللي **اتغيّر حجمها** ووقتها زي ما هو | [[Changed]] اختفى وفضل [[Newer]] و [[Older]] |
+| [[robocopy /xn]] | سيب الملفات اللي **المصدر فيها أحدث** | [[Newer]] اختفى |
+| [[robocopy /xo]] | سيب الملفات اللي **المصدر فيها أقدم** من الهدف | [[Older]] اختفى: النسخة الأحدث في الهدف (حد عدّل فيها هناك) مش هتتكتب فوقها بالقديم. ده أهم واحد فيهم لما فولدرين بيتعدّلوا من الناحيتين |
+| [[robocopy /maxage]] | انسخ الملفات الأحدث من [[n]] يوم بس ([[/MAXAGE:30]])، أو تاريخ [[YYYYMMDD]] | [[old.txt]] اتعدّل من 40 يوم و [[fresh.txt]] النهارده: [[/MAXAGE:30]] نسخ [[fresh.txt]] بس |
+| [[robocopy /minage]] | العكس: الأقدم من [[n]] يوم بس | [[/MINAGE:30]] نسخ [[old.txt]] بس. مفيد لأرشفة الحاجات القديمة: [[/MINAGE:90 /MOV]] |
+| [[robocopy /fft]] | اعتبر أوقات الملفات بدقة ثانيتين (زي FAT) | على NTFS مفيش فرق في الناتج. فايدته لما الهدف فلاشة FAT32 أو NAS: من غيره كل ملف بيبان [[Newer]] في كل تشغيلة (فرق ثانية) فبيتنسخ تاني على الفاضي |
+
+### السرعة والملفات الكبيرة
+
+| الـ switch | بيعمل إيه | جربته |
+|---|---|---|
+| [[robocopy /z]] | restartable mode: لو النسخ اتقطع في نص ملف كبير، المرة الجاية يكمّل منه مش من الأول | [[robocopy src d3 /E /Z]] (اتشغّل فعلًا): نسخ عادي وكود 1. أبطأ شوية على الملفات الصغيرة، فاستخدمه للملفات الكبيرة على شبكة بتقطع |
+| [[robocopy /b]] | backup mode: بيقرا الملفات حتى لو الصلاحيات بتمنعك، بصلاحية Backup بتاعة الأدمن | (اتشغّل فعلًا) من نافذة عادية: [[ERROR : You do not have the Backup and Restore Files user rights.]] وكود 16 |
+| [[robocopy /zb]] | [[/Z]]، ولو اترفض الوصول لملف يجرّب [[/B]] | (اتشغّل فعلًا) من نافذة عادية: نفس رسالة [[/B]] وكود 16، لأنه بيتأكد من الصلاحية في الأول. في نافذة أدمن بيشتغل (من الوثائق) |
+| [[robocopy /mt]] | انسخ بأكتر من thread ([[/MT:16]])، والافتراضي لو كتبته من غير رقم 8 | (اتشغّل فعلًا) [[robocopy src d12 /E /MT:4]]: سطر [[Options]] فيه [[/MT:4]] والـ 3 ملفات اتنسخوا. بيفرق مع آلاف الملفات الصغيرة، ومبيمشيش مع [[/IPG]] |
+| [[robocopy /iorate]] | حدّ أقصى للسرعة ([[/IoRate:1M]] = 1 ميجا في الثانية) عشان النسخ ميخنقش الديسك أو الشبكة | (اتشغّل فعلًا) [[robocopy src d13 /E /IoRate:1M]]: [[Options]] كتب [[/IoRate:1048576]]. موجود في ويندوز 11 الجديد بس، والقديم بيقول [[Invalid Parameter]] |
+
+### الناتج واللوج
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[robocopy /np]] | شيل نسبة التقدم [[100%]] | من غيره كل ملف وراه سطر [[100%]]، ومعاه لأ. ولما الناتج رايح لوج لازم تحطه، وإلا اللوج يتملي نِسب |
+| [[robocopy /eta]] | اطبع الوقت المتوقع لكل ملف وهو بيتنسخ | على ملفات صغيرة الناتج زي العادي بالظبط، لأن الملف بيخلص قبل ما يتحسب وقت. بيبان مع ملفات بالجيجا |
+| [[robocopy /nfl]] | متطبعش أسامي الملفات | [[robocopy src nf1 /E /NJH /NJS /NFL]] طبع سطور [[New Dir]] الأربعة بس |
+| [[robocopy /ndl]] | متطبعش أسامي الفولدرات | نفس الأمر بـ [[/NDL]] طبع سطور [[New File]] التلاتة بس |
+| [[robocopy /log]] | اكتب الناتج في ملف بدل الشاشة، و**امسح** اللي كان فيه | الشاشة طبعت [[Log File : C:\lab\run.log]] بس. أول تشغيلة 32 سطر، والتانية (مفيش جديد) 25 سطر: الملف اتكتب من الأول |
+| [[robocopy /log+]] | زي [[/LOG]] بس **ضيف** على الملف | بعد التشغيلة التانية بـ [[/LOG+:run.log]] بقى 51 سطر. ده اللي ينفع لباك أب يومي عايز تاريخه كله |
+| [[robocopy /tee]] | مع [[/LOG]]: اطبع على الشاشة **وكمان** في الملف | [[robocopy s lg2 /LOG:tee.log /TEE /NJH /NJS]]: الشاشة فيها الملفات وسطور [[100%]]، و [[tee.log]] فيه 5 سطور من غير النِّسب |
+
+### بيتجمّعوا إزاي
+
+باك أب يومي لفولدر شغل (كل switch فيه من الجداول اللي فوق): [[robocopy work bk\work /E /XO /R:1 /W:1 /NP /LOG+:bk\work.log]]. [[/XO]] عشان لو عدّلت حاجة في الباك أب نفسه متتكتبش فوقها، و [[/LOG+]] عشان كل يوم يتضاف للوج، و [[/NP]] عشان اللوج يفضل نضيف.
+
+---
+
 ## الخلاصة
 
 | الإضافة | معناها |
@@ -1386,6 +1542,7 @@ robocopy src backup\src /MIR /XD node_modules /L
         },
         {
           cmd: "move / ren",
+          ref: [{ t: "Microsoft Learn: move", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/move" }, { t: "Microsoft Learn: ren", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ren" }],
           title: "انقل وغيّر الاسم",
           desc: R`[[move]] بينقل ملف أو فولدر لمكان تاني، و [[ren]] (أو [[rename]]) بيغيّر الاسم في نفس المكان. في bash الاتنين [[mv]]. الشكل: القديم الأول وبعده الجديد. و [[move *.log logs\]] بينقل كل ملفات .log لفولدر logs، والـ [[\]] في الآخر بتوضح إنه فولدر.
 
@@ -1558,7 +1715,7 @@ C:\lab\images\logo.png
 move *.log logs\
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\lab\a.log
 C:\lab\b.log
         2 file(s) moved.
@@ -1567,6 +1724,24 @@ C:\lab\b.log
 - [[*.log]] كل ملف بيخلص بـ [[.log]].
 - [[logs\]] الهدف، والـ [[\]] في الآخر بتوضح إنه فولدر.
 - move بيطبع كل ملف نقله بمساره الكامل وبعدين العدد.
+
+### [[move /y]] و [[move /-y]]: لو الاسم موجود في الهدف
+
+جوه ملف .bat، [[n.txt]] فيه [[new]] و [[o.txt]] فيه [[old]] (اتشغّل فعلًا):
+
+~~~text move n.txt o.txt ثم move /y n.txt o.txt ثم type o.txt
+        1 file(s) moved.
+The system cannot find the file specified.
+new
+~~~
+
+| الشكل | بيعمل إيه |
+|---|---|
+| [[move n.txt o.txt]] | جوه سكربت: كتب فوق [[o.txt]] **من غير ما يسأل** (أول سطر). وفي النافذة وانت كاتبه بإيدك بيسأل [[Overwrite o.txt? (Yes/No/All):]] |
+| [[move /y]] | متسألش أبدًا، حتى في النافذة. التاني فشل هنا بـ [[The system cannot find the file specified.]] لأن [[n.txt]] كان اتنقل خلاص |
+| [[move /-y]] | اسأل دايمًا، حتى جوه سكربت. ده الأمان في سكربت بيرتّب ملفات ممكن أساميها تتكرر |
+
+يعني [[o.txt]] القديم ضاع من أول سطر. وده نفس سلوك [[copy]]، ومتغيّر بمتغير [[COPYCMD]] لو حد ظبطه (من [[move /?]]).
 
 ---
 
@@ -1584,7 +1759,7 @@ ren old.js new.js
 ren new.js src\x.js
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 The syntax of the command is incorrect.
 ~~~
 
@@ -1599,7 +1774,7 @@ ren *.txt *.md
 dir /b
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 a.md
 b.md
 logs
@@ -1617,7 +1792,7 @@ src
 ren *.txt *.md
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 A duplicate file name exists, or the file
 cannot be found.
 ~~~
@@ -1631,6 +1806,14 @@ ren *.txt md
 ~~~
 
 كان فيه ٣ ملفات txt. أول واحد ([[a.txt]]) اتسمى [[md]] بالظبط (من غير امتداد)، والاتنين التانيين ([[d.txt]] و [[e.txt]]) طلع لكل واحد [[A duplicate file name exists]]، لأن الاسم [[md]] خلاص اتاخد.
+
+---
+
+### اسم تاني لنفس الأمر
+
+| الأمر | هو هو | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[rename]] | [[ren]] بالظبط | [[rename shop\a.txt b.txt]] وبعدها [[dir /b shop]] طلع [[b.txt]]. الاسم التاني اسم بس من غير مسار، زي [[ren]] |
 
 ---
 
@@ -1660,6 +1843,7 @@ ren *.txt md
         },
         {
           cmd: "del / rd",
+          ref: [{ t: "Microsoft Learn: del", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/del" }, { t: "Microsoft Learn: rd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/rd" }],
           title: "امسح",
           desc: R`[[del]] (أو [[erase]]) بيمسح ملفات، و [[rd]] (أو [[rmdir]]) بيمسح فولدرات. المسح نهائي: مفيش سلة محذوفات، ومفيش undo.
 
@@ -1836,7 +2020,7 @@ del notes.txt
 
 مش بيطبع حاجة لو نجح. ولو الملف مش موجود:
 
-~~~text الناتج (لما كررته)
+~~~text الناتج (لما كررته، اتشغّل فعلًا)
 Could Not Find C:\lab\notes.txt
 ~~~
 
@@ -1860,7 +2044,7 @@ C:\lab\a.tmp, Delete (Y/N)? n
 del /s /q *.tmp
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Deleted file - C:\lab\a.tmp
 Deleted file - C:\lab\sub\b.tmp
 ~~~
@@ -1880,7 +2064,7 @@ Deleted file - C:\lab\sub\b.tmp
 rd app_copy
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 The directory is not empty.
 ~~~
 
@@ -1919,7 +2103,7 @@ C:\lab\dd\*, Are you sure (Y/N)? y
 
 ### الملف الـ read-only
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\lab\ro.txt
 Access is denied.
 ~~~
@@ -1929,6 +2113,26 @@ Access is denied.
 ### الملف المخفي
 
 [[del secret.txt]] على ملف مخفي طلع [[Could Not Find]] مع إن الملف موجود: [[del]] بيتجاهل الملفات المخفية.
+
+---
+
+### أسامي تانية لنفس الأوامر
+
+| الأمر | هو هو | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[erase]] | [[del]] بالظبط، بنفس الـ switches | [[erase shop\b.txt]] مسح الملف، و [[dir /b /a-d shop]] بعدها طبع [[File Not Found]] |
+| [[rmdir]] | [[rd]] بالظبط | [[rmdir shop]] على فولدر فيه حاجة طلع [[The directory is not empty.]] و errorlevel [[145]]، و [[rmdir /s /q shop]] مسحه باللي فيه |
+| [[erase /a]] | امسح ملفات بـ attribute معيّن، زي [[del /a]] | ملف مخفي: [[erase h.txt]] طلّع [[Could Not Find C:\lab\h.txt]] (المخفي مش بيبان من غير [[/a]])، و [[erase /a:h h.txt]] مسحه. وملف read-only: [[erase r.txt]] طلّع [[Access is denied.]]، و [[erase /a:r r.txt]] مسحه (اتشغّل فعلًا) |
+| [[rmdir /s]] | امسح الفولدر بكل اللي جواه، وبيسأل الأول | [[echo n| rmdir /s tree]] طبع [[tree, Are you sure (Y/N)? n]] وساب الفولدر (اتشغّل فعلًا) |
+| [[rmdir /q]] | متسألش، مع [[/s]] | [[rmdir /s /q tree]] مسح [[tree\a\b\f.txt]] والفولدرات من غير سؤال. ده اللي في السكربتات، ومعاه مفيش رجوع ولا Recycle Bin |
+
+---
+
+### [[del /a]]: امسح حسب العلامة
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[del /a]] | امسح الملفات اللي عليها علامة معينة: [[/a:h]] المخفية | [[del src\h.txt]] على ملف مخفي طلع [[Could Not Find C:\lab\src\h.txt]] رغم إنه موجود، و [[del /a:h src\h.txt]] مسحه، و [[dir /b /a src]] بعدها مطلعهوش |
 
 ---
 
@@ -1956,6 +2160,7 @@ Access is denied.
         },
         {
           cmd: "attrib",
+          ref: [{ t: "Microsoft Learn: attrib", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/attrib" }],
           title: "خبّي أو أظهر ملف",
           desc: R`كل ملف في ويندوز عليه علامات (attributes) غير الاسم والمحتوى: [[H]] مخفي (hidden)، و [[R]] قراءة بس (read-only)، و [[S]] ملف نظام (system)، و [[A]] اتعدل من آخر باك أب (archive). [[attrib]] بيعرضهم ويغيّرهم.
 
@@ -2083,7 +2288,7 @@ File Not Found
 attrib secret.txt
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 A                    C:\lab\secret.txt
 ~~~
 
@@ -2100,7 +2305,7 @@ attrib +h secret.txt
 attrib secret.txt
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 A   H                C:\lab\secret.txt
 ~~~
 
@@ -2124,7 +2329,7 @@ A   H                C:\lab\secret.txt
 attrib +r secret.txt
 ~~~
 
-~~~text الناتج (والملف لسه مخفي)
+~~~text الناتج (والملف لسه مخفي، اتشغّل فعلًا)
 Not resetting hidden file - C:\lab\secret.txt
 ~~~
 
@@ -2135,7 +2340,7 @@ attrib -h -r secret.txt
 attrib secret.txt
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 A                    C:\lab\secret.txt
 ~~~
 
@@ -2151,6 +2356,31 @@ A                    C:\lab\secret.txt
 - ملف عليه [[H]]: [[del]] قال [[Could Not Find]] كأنه مش موجود.
 
 فلما ملف «مش راضي يتمسح»، شوف علاماته بـ [[attrib file]]، وشيلها: [[attrib -r -s -h file]].
+
+---
+
+### علامة الـ archive
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[attrib -a]] | شيل علامة A (معناها «الملف اتغيّر من آخر backup») | [[attrib -a fruits.txt]] وبعدها [[attrib fruits.txt]]: أول العمود بقى فاضي |
+| [[attrib +a]] | رجّعها | [[attrib +a fruits.txt]] رجّع [[A]] في أول السطر |
+
+برامج الـ backup القديمة و [[xcopy /m]] (من الوثائق) بتنسخ الملفات اللي عليها A بس وبعدين تشيلها، فأي تعديل جديد يرجّعها لوحده.
+
+---
+
+### على فولدر كامل: [[/s]] و [[/d]]، وباقي العلامات
+
+اتجرب على فولدر [[proj]] فيه [[b.js]] وفولدر [[src]] فيه [[a.js]]:
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[attrib +r]] | read-only: محدش يعدّل أو يمسح من غير ما يشيلها | [[attrib +r proj\*.js /s]] حطّها على الاتنين، و [[attrib proj\*.js /s]] طبع [[A    R               C:\lab\proj\src\a.js]] و [[A    R               C:\lab\proj\b.js]] |
+| [[attrib -r]] | شيلها | [[attrib -r proj\*.js /s]] رجّع الاتنين [[A]] بس. ده أول حاجة تعملها لما ملف بيقول [[Access is denied.]] وانت صاحبه |
+| [[attrib /s]] | طبّق على الملفات اللي بتطابق الاسم في الفولدر ده **وكل اللي تحته** | من غير [[/s]]، [[attrib +r proj\*.js]] كان هيمسك [[b.js]] بس. و [[/s]] لوحده بيمسك **ملفات** بس، مش فولدرات |
+| [[attrib /d]] | مع [[/s]]: طبّق على الفولدرات كمان | [[attrib +h proj\* /s /d]] خبّى [[b.js]] وفولدر [[src]] نفسه، و [[attrib proj\* /d]] طبع [[A   HR               C:\lab\proj\b.js]] و [[H                C:\lab\proj\src]]. من غير [[/d]] الفولدر مكانش هيتخبّى |
+| [[attrib +s]] | علامة ملف نظام | [[attrib +s proj\b.js]] وبعدها [[attrib proj\b.js]] طبع [[A  S                 C:\lab\proj\b.js]]. ملف عليه [[S]] و [[H]] مبيبانش حتى لو Explorer مظبوط يوري المخفي، وده اللي فيروسات الفلاشات بتعمله في الفولدرات، فالتصليح [[attrib -s -h -r X:\* /s /d]] |
 
 ---
 
@@ -2173,7 +2403,709 @@ A                    C:\lab\secret.txt
           sol: R`[[attrib +h secret.txt]] مش بيطبع حاجة. [[dir]] مش هيعرض secret.txt خالص، و [[dir /a]] هيعرضه. و [[attrib secret.txt]] بيوريك حروف الـ attributes قبل المسار، وهتلاقي فيها [[H]].
 
 [[dir /ah]] بيعرض المخفي بس. ده «إخفاء» شكلي: أي حد يكتب dir /a أو يفعّل Show hidden files في Explorer هيشوفه، فمش حماية. ولو [[attrib -h]] رفض وقال Not resetting system file، يبقى الملف عليه [[+s]] كمان، شيلهم مع بعض: [[attrib -h -s secret.txt]].`
-        }
+        },
+        {
+          cmd: "tar",
+          title: "اضغط وفك zip و tar.gz بـ tar اللي جاي مع ويندوز",
+          desc: R`من ويندوز 10 (1803) فيه [[tar.exe]] في System32: نسخة [[bsdtar]] من libarchive، نفس فكرة tar في لينكس والماك. بيعمل ويفك [[.tar]] و [[.tar.gz]] (أو [[.tgz]])، وبيفك [[.zip]] كمان، وبيعمل zip بـ [[-a]].
+
+الحروف الأساسية: [[-c]] اعمل أرشيف، [[-x]] فك، [[-t]] اعرض اللي جوه، و [[-f]] اسم الأرشيف (لازم)، و [[-z]] gzip، و [[-v]] اطبع كل ملف، و [[-C]] الفولدر اللي يشتغل فيه. فـ [[tar -czf site.tgz site]] يضغط، و [[tar -xf site.tgz -C out]] يفك جوه [[out]].
+
+الحروف حساسة لـ capital و small: [[-C]] فولدر و [[-c]] إنشاء.`,
+          example: R`tar -cf site.tar site
+tar -tf site.tar
+tar -czf site.tgz site
+tar -xf site.tgz -C out
+tar -a -cf site.zip site
+tar -czf noimg.tgz --exclude=img site`,
+          try: R`اعمل فولدر [[site]] فيه [[index.html]] وفولدر [[css]]، واضغطه [[site.tgz]]، واعرض اللي جواه بـ [[tar -tvf]]، وفكّه في فولدر [[out]] جديد. قارن حجم [[site.tar]] بـ [[site.tgz]].`,
+          teach: R`## الفكرة
+
+**tar** بيلم ملفات وفولدرات كتير في ملف واحد (أرشيف) ومعاهم الأسامي والتواريخ، و **gzip** بيضغط الملف ده. [[.tar.gz]] = الاتنين. ده الشكل الشائع في لينكس وفي ملفات المشاريع المفتوحة، و zip الشائع في ويندوز. [[tar.exe]] بيتعامل مع الاتنين.
+
+جهّزت فولدر [[site]] في [[C:\lab]] فيه [[index.html]] و [[css\style.css]] و [[img\logo.txt]]. اتشغّل في cmd.exe على ويندوز 11، [[tar --version]] = [[bsdtar 3.8.9]].
+
+---
+
+## ١. [[tar -c]] و [[tar -f]]: اعمل أرشيف
+
+~~~cmd
+tar -cf site.tar site
+~~~
+
+مبيطبعش حاجة لو نجح (errorlevel 0). [[-c]] = create، و [[-f site.tar]] = اسم الملف اللي هيتعمل. **[[-f]] لازم يكون آخر حرف في المجموعة** لأن اللي بعده هو الاسم: [[-cf site.tar]] صح، و [[tar -fc x.tar site]] طلّع [[tar: Must specify one of -c, -r, -t, -u, -x]] لأنه اعتبر [[c]] اسم الأرشيف ففضل من غير أمر.
+
+---
+
+## ٢. [[tar -t]]: اعرض اللي جوه من غير ما تفك
+
+~~~text الناتج (اتشغّل فعلًا: tar -tf site.tar)
+site/
+site/css/
+site/img/
+site/index.html
+site/img/logo.txt
+site/css/style.css
+~~~
+
+المسارات بـ [[/]] مش [[\]] لأن الصيغة جاية من لينكس، و tar على ويندوز بيحوّلها لما يفك.
+
+---
+
+## ٣. [[tar -v]]: بالتفاصيل
+
+~~~text الناتج (اتشغّل فعلًا: tar -tvf site.tar)
+drwxrwxrwx  0 0      0           0 Dec 23 11:48 site/
+-rw-rw-rw-  0 0      0          15 Dec 23 11:48 site/index.html
+-rw-rw-rw-  0 0      0          16 Dec 23 11:48 site/css/style.css
+~~~
+
+(شلت سطرين.) الصلاحيات بشكل لينكس ([[d]] = فولدر)، والحجم بالبايت، والتاريخ. ومع [[-c]] بيطبع [[a site/index.html]] لكل ملف بيضيفه ([[a]] = added).
+
+---
+
+## ٤. [[tar -z]]: اضغط بـ gzip
+
+~~~text الناتج (اتشغّل فعلًا: tar -czf site.tgz site ثم الحجم)
+site.tar 5632
+site.tgz 255
+~~~
+
+[[.tar]] من غير ضغط بيحجز 512 بايت لكل ملف وفولدر وأكتر، فبقى 5632 لـ 37 بايت نص. [[-z]] نزّله لـ 255. ولما تفك مش محتاج [[-z]]: bsdtar بيعرف نوع الضغط لوحده.
+
+---
+
+## ٥. [[tar -x]] و [[tar -C]]: فك في فولدر معين
+
+~~~cmd
+mkdir out
+tar -xf site.tgz -C out
+dir /s /b out
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+C:\lab\out\site
+C:\lab\out\site\css
+C:\lab\out\site\img
+C:\lab\out\site\index.html
+C:\lab\out\site\css\style.css
+C:\lab\out\site\img\logo.txt
+~~~
+
+- من غير [[-C]] بيفك في الفولدر الحالي، و **بيكتب فوق** أي ملف بنفس الاسم من غير ما يسأل.
+- [[-C]] لفولدر مش موجود: [[tar: could not chdir to 'nothere']] وكود 1. اعمله بـ [[mkdir]] الأول.
+- ملف واحد بس: اكتب مساره زي ما [[-t]] طبعه: [[tar -xf site.tar -C out site/css/style.css]] فك الملف ده وفولدراته بس.
+
+و [[-C]] مع [[-c]] معناه «ادخل الفولدر ده قبل ما تجمع»: [[tar -czf inner.tgz -C site .]] بيعمل أرشيف مساراته [[./index.html]] من غير [[site/]] في الأول.
+
+---
+
+## ٦. zip: [[tar -a]]
+
+~~~cmd
+tar -a -cf site.zip site
+~~~
+
+[[-a]] بيختار الصيغة من امتداد الاسم: [[.zip]] يبقى zip حقيقي يتفتح في File Explorer. ومن غير [[-a]] بيعمل tar عادي حتى لو سميته [[.zip]]. والفك: [[tar -xf ps.zip -C out]] فك zip عمله [[Compress-Archive]] في PowerShell عادي.
+
+---
+
+## ٧. استثني حاجة: [[--exclude]]
+
+~~~text الناتج (اتشغّل فعلًا: tar -czf noimg.tgz --exclude=img site ثم tar -tf)
+site/
+site/css/
+site/index.html
+site/css/style.css
+~~~
+
+مفيد لـ [[--exclude=node_modules]] و [[--exclude=.git]] لما تبعت مشروع.
+
+---
+
+## الأخطاء اللي قابلتها
+
+| الأمر | الرسالة | الحل |
+|---|---|---|
+| [[tar -xf none.tar]] | [[tar: Error opening archive: Failed to open 'none.tar']] | اسم الملف غلط أو مش في الفولدر ده |
+| [[tar -xf site.tar -C nothere]] | [[tar: could not chdir to 'nothere']] | [[mkdir nothere]] الأول |
+| [[tar -XF site.tar]] | [[tar: Failed to open 'F']] | الحروف small: [[-xf]] |
+
+كلهم errorlevel 1.
+
+---
+
+## الخلاصة
+
+| عايز | اكتب |
+|---|---|
+| اضغط فولدر tar.gz | [[tar -czf name.tgz folder]] |
+| اضغط zip | [[tar -a -cf name.zip folder]] |
+| شوف اللي جوه | [[tar -tf name.tgz]] |
+| فك في فولدر | [[tar -xf name.tgz -C out]] |
+| من غير فولدر | [[--exclude=node_modules]] |
+
+في PowerShell فيه [[Compress-Archive]] و [[Expand-Archive]] لـ zip بس.`,
+          lines: [
+            R`[[-c]] بيعمل أرشيف جديد و [[-f site.tar]] اسمه، و [[site]] الفولدر اللي جواه بكل اللي فيه. مفيش ضغط هنا، فالحجم أكبر من الملفات نفسها.`,
+            R`[[-t]] بيعرض أسامي اللي جوه الأرشيف من غير ما يفك حاجة، بمسارات فيها [[/]]. اعملها قبل أي فك عشان تعرف هيطلع فين.`,
+            R`[[-z]] بيضغط بـ gzip، فـ [[site.tgz]] طلع 255 بايت بدل 5632 للـ tar العادي.`,
+            R`[[-x]] بيفك، و [[-C out]] بيخليه يفك جوه [[out]] بدل الفولدر الحالي. [[out]] لازم يكون موجود، ومش محتاج [[-z]] لأن tar بيعرف الضغط لوحده.`,
+            R`[[-a]] بيختار الصيغة من الامتداد، فـ [[site.zip]] بقى zip حقيقي يتفتح في File Explorer.`,
+            R`[[--exclude=img]] بيشيل أي ملف أو فولدر اسمه [[img]] من الأرشيف، فـ [[tar -tf noimg.tgz]] طلع من غيره.`,
+          ],
+          deep: {
+            why: R`ملفات المشاريع المفتوحة والسيرفرات بتيجي [[.tar.gz]]، والباك أب ونقل مشروع من جهاز لجهاز أسهل في ملف واحد مضغوط. قبل [[tar.exe]] كان لازم 7-Zip أو WSL، دلوقتي موجود في كل ويندوز 10 و 11 ومن سكربت batch عادي.`,
+            how: R`[[tar.exe]] هو bsdtar من مكتبة libarchive (نفس اللي في الماك)، فبيقرا صيغ كتير (tar و gzip و bzip2 و xz و zstd و zip و 7z للقراية) ويعرف الصيغة من أول بايتات الملف مش من الامتداد. وهو بيكتب بيقرا الفولدر بالترتيب ويكتب header لكل ملف (اسمه وحجمه وتاريخه) وبعده المحتوى، و [[-z]] بيعدّي كل ده على gzip. وبيكتب المسارات بـ [[/]] ويحوّلها لما يفك.`,
+            when: R`تبعت مشروع من غير [[node_modules]]، أو تفك ملف [[.tar.gz]] نزل من GitHub Releases، أو تعمل باك أب يومي بتاريخ في الاسم (درس [[backup-date.bat]])، أو تفك zip من سكربت من غير PowerShell.`,
+            mistakes: R`[[-fc]] بدل [[-cf]] (الاسم لازم بعد [[f]] على طول، وإلا [[Must specify one of -c, -r, -t, -u, -x]]). [[-X]] أو [[-F]] capital. تفك من غير [[-C]] فيكتب فوق ملفات بنفس الاسم. تسمي tar عادي [[.zip]] من غير [[-a]] فـ File Explorer يرفضه. تنسى إن [[-C]] لازم فولدر موجود.`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**مراجعة:** اعرض محتوى [[site.tgz]] بالأحجام والتواريخ من غير ما تفكه.`, done: R`كتبت [[tar -tvf site.tgz]] وطلع سطر لكل ملف بحجمه.`, sol: R`~~~cmd
+tar -tvf site.tgz
+~~~
+
+~~~text الناتج (اتشغّل فعلًا، أول 4 سطور)
+drwxrwxrwx  0 0      0           0 Dec 23 11:48 site/
+drwxrwxrwx  0 0      0           0 Dec 23 11:48 site/css/
+drwxrwxrwx  0 0      0           0 Dec 23 11:48 site/img/
+-rw-rw-rw-  0 0      0          15 Dec 23 11:48 site/index.html
+~~~
+
+[[-t]] للعرض و [[-v]] للتفاصيل و [[-f]] لاسم الملف، ومش محتاج [[-z]] مع ملف مضغوط لأن tar بيعرف لوحده.` },
+            { lvl: 'تطبيق', t: R`**ابني سكربت:** [[pack.bat]] بيضغط فولدر المشروع الحالي في [[..\project-YYYYMMDD.tgz]] من غير [[node_modules]] و [[.git]]، ويطبع عدد الملفات اللي دخلت.`, done: R`الأرشيف اتعمل جنب الفولدر، و [[tar -tf]] عليه مفيهوش [[node_modules]]، والعدد اتطبع.`, sol: R`~~~bat pack.bat
+@echo off
+setlocal
+for /f %%d in ('powershell -NoProfile -c "Get-Date -f yyyyMMdd"') do set "D=%%d"
+for %%p in ("%CD%") do set "NAME=%%~nxp"
+set "OUT=..\%NAME%-%D%.tgz"
+tar -czf "%OUT%" --exclude=node_modules --exclude=.git .
+if errorlevel 1 echo pack failed& exit /b 1
+for /f %%n in ('tar -tf "%OUT%" ^| find /c /v ""') do echo %OUT%: %%n entries
+tar -tf "%OUT%" | findstr /i node_modules >nul && echo WARNING: node_modules inside
+exit /b 0
+~~~
+
+~~~text الناتج (اتشغّل فعلًا في فولدر shop فيه src و node_modules و .git)
+..\shop-20261223.tgz: 6 entries
+~~~
+
+- التاريخ من PowerShell بصيغة ثابتة، لأن [[%date%]] شكله بيختلف من جهاز لجهاز (درس [[%time%]] فيه مسافة).
+- [[%%~nxp]] على [["%CD%"]] بيطلّع اسم الفولدر الحالي بس ([[shop]]).
+- الأرشيف برّه الفولدر ([[..\]])، وإلا tar هيحاول يضيف الأرشيف لنفسه وهو بيتكتب.
+- العدد 6 = [[./]] و [[./src/]] و [[./src/app.js]] و [[./package.json]] و [[./README.md]] و [[./pack.bat]] نفسه (لو مش عايزه زوّد [[--exclude=pack.bat]]). مفيش ولا سطر [[node_modules]] ولا [[.git]].` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[tar -cf site.zip site]] (من غير [[-a]]). هيتفتح في File Explorer كـ zip؟ اعرف بـ [[tar -tvf]] وبأول بايتات الملف.`, done: R`لقيت إنه tar مش zip (أول بايتات مش [[PK]])، وإن [[-a]] هو اللي بيخليه zip.`, sol: R`~~~cmd
+tar -cf fake.zip site
+tar -a -cf real.zip site
+powershell -NoProfile -c "foreach($f in 'fake.zip','real.zip'){ $b=[IO.File]::ReadAllBytes($f)[0..1]; '{0}: {1}' -f $f,[Text.Encoding]::ASCII.GetString($b) }"
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+fake.zip: si
+real.zip: PK
+~~~
+
+ملف zip لازم يبدأ بـ [[PK]] (اسم صاحب الصيغة). [[fake.zip]] بيبدأ باسم أول ملف ([[site/]]) لأنه tar عادي، فـ File Explorer هيقول إنه مش zip صالح. [[-a]] بيقرا الامتداد ويختار الصيغة.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: tar", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tar" },
+            { t: "bsdtar(1) manual (libarchive)", url: "https://man.freebsd.org/cgi/man.cgi?query=bsdtar" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`cmd`, run: R`@echo off
+mkdir site\css
+> site\index.html echo hi
+> site\css\a.css echo body{}
+tar -czf site.tgz site
+tar -tf site.tgz
+mkdir out
+tar -xf site.tgz -C out
+if exist out\site\css\a.css echo extracted-ok
+tar -xf site.tgz -C nothere 2>nul
+echo el=%errorlevel%`, expect: [R`site/index.html`, R`site/css/a.css`, R`extracted-ok`, R`el=1`] },
+          ],
+          sol: R`[[tar -czf site.tgz site]] ثم [[tar -tvf site.tgz]] طلّع سطر لكل ملف وفولدر بالحجم والتاريخ، و [[mkdir out]] ثم [[tar -xf site.tgz -C out]] عمل [[out\site\index.html]] و [[out\site\css\style.css]]. الحجم: [[site.tar]] 5632 بايت و [[site.tgz]] 255، لأن tar العادي بيحجز 512 بايت لكل header وكل ملف، و gzip بيضغط الفراغات دي.`
+        },
+        {
+          cmd: "expand / compact",
+          title: "فك ملفات cab بـ expand، واضغط على الديسك بـ compact",
+          desc: R`أمرين بأسامي شبه بعض وشغل مختلف:
+
+- [[expand]] بيفك ملفات **cab** (صيغة الضغط بتاعة مايكروسوفت في الدرايفرات والتحديثات، وملفات بتنتهي بـ [[_]] زي [[app.lo_]]). [[expand -d pack.cab]] يعرض اللي جوه، و [[expand pack.cab -f:* out]] يفكه كله.
+- [[compact]] بيضغط ملفات **على NTFS نفسه**: الملف يفضل بنفس اسمه ويتفتح عادي، بس بياخد مساحة أقل على الديسك. [[compact /c logs\a.log]] يضغط، و [[compact /u]] يرجّعه، و [[compact]] لوحده يقولك اتضغط ولا لأ.
+
+الاتنين من غير Admin على ملفاتك، والاتنين مش zip: لـ zip استخدم [[tar]].`,
+          example: R`expand -d pack.cab
+expand pack.cab -f:* out
+expand -r app.lo_ out
+compact logs\a.log
+compact /c logs\a.log
+compact /c /s:logs /i /q
+compact /u logs\a.log`,
+          try: R`اعمل ملف لوج كبير شوية ([[for /l %i in (1,1,400) do @echo line %i ok>>app.log]])، وانسخه في فولدر [[logs]]، واضغطه بـ [[compact /c]]. قارن «stored in» قبل وبعد، وافتح الملف في notepad: اتغيّر؟`,
+          teach: R`## الفكرة
+
+| | [[expand]] | [[compact]] |
+|---|---|---|
+| بيشتغل على | ملف [[.cab]] أو [[.xx_]] | أي ملف أو فولدر على NTFS |
+| الناتج | ملفات جديدة متفكوكة | نفس الملف، مساحته على الديسك أقل |
+| بتشوفه إزاي | فولدر الخرج | [[compact]] أو حرف [[C]] في القايمة |
+
+جهّزت في [[C:\lab]] ملف [[app.log]] (400 سطر، 12692 بايت) و [[readme.txt]]، وعملت منهم [[app.lo_]] و [[pack.cab]] بأداة [[makecab]] (أداة التغليف المقابلة، مش موضوع الدرس). اتشغّل في cmd.exe على ويندوز 11 من غير Admin.
+
+---
+
+## ١. [[expand -d]]: إيه اللي جوه الـ cab؟
+
+~~~text الناتج (اتشغّل فعلًا: expand -d pack.cab)
+Microsoft (R) File Expansion Utility
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+pack.cab: app.log
+pack.cab: readme.txt
+
+2 files total.
+~~~
+
+[[-d]] بيعرض (display) من غير ما يفك. اعملها الأول دايمًا.
+
+---
+
+## ٢. [[expand -f]]: فك ملف معين أو الكل
+
+~~~text الناتج (اتشغّل فعلًا: expand pack.cab -f:* out)
+Adding out\app.log to Extraction Queue
+Adding out\readme.txt to Extraction Queue
+
+Expanding Files ....
+
+Expanding Files Complete ...
+2 files total.
+~~~
+
+- الشكل: [[expand <cab> -f:<اسم أو *> <فولدر الخرج>]]. [[-f:readme.txt]] فك ملف واحد بس.
+- الفولدر لازم يكون موجود ([[mkdir out]]).
+- من غير [[-f]] مع cab فيه أكتر من ملف مش هيعرف يفك إيه، فاكتب [[-f:*]].
+
+---
+
+## ٣. [[expand -r]]: ملف [[.xx_]] باسمه الأصلي
+
+الملفات اللي بتنتهي بـ [[_]] (زي [[app.lo_]]) دي cab فيها ملف واحد، والحرف الأخير من الامتداد اتبدل بـ [[_]]:
+
+~~~text الناتج (اتشغّل فعلًا: expand -r app.lo_ out ثم dir /b out)
+Adding out\app.log to Extraction Queue
+
+Expanding Files ....
+
+Expanding Files Complete ...
+app.log
+~~~
+
+[[-r]] (rename) رجّع الاسم الأصلي [[app.log]] اللي متخزّن جوه. ومن غير [[-r]] لازم تكتب اسم الخرج بنفسك: [[expand app.lo_ out\app.log]].
+
+---
+
+## ٤. أخطاء [[expand]]
+
+| الأمر | الرسالة | الكود |
+|---|---|---|
+| [[expand none.cab out]] | [[Can't open input file: none.cab.]] | -1 |
+| [[expand app.lo_ nothere\app.log]] | [[Expanding File app.lo_ Incomplete, Error Code=0x80070003]] و [[The system cannot find the path specified.]] | 1 |
+
+---
+
+## ٥. [[compact]] لوحده: الملف ده مضغوط؟
+
+~~~text الناتج (اتشغّل فعلًا: compact logs\a.log)
+ Listing C:\lab\logs\
+ New files added to this directory will not be compressed.
+
+    12692 :     12692 = 1.0 to 1   a.log
+
+Of 1 files within 1 directories
+0 are compressed and 1 are not compressed.
+~~~
+
+السطر: الحجم الحقيقي [[:]] الحجم على الديسك [[=]] نسبة الضغط، وبعدين حرف الحالة ([[C]] مضغوط، فاضي يعني لأ) والاسم. والسطر اللي فوق بيقولك الفولدر نفسه بيضغط الملفات الجديدة ولا لأ.
+
+---
+
+## ٦. [[compact /c]]: اضغط
+
+~~~text الناتج (اتشغّل فعلًا: compact /c logs\a.log)
+ Compressing files in C:\lab\logs\
+
+a.log                   12692 :      4096 = 3.1 to 1 [OK]
+
+1 files within 1 directories were compressed.
+12,692 total bytes of data are stored in 4,096 bytes.
+~~~
+
+12692 بايت بقوا 4096 على الديسك (اللوج نص متكرر فبيتضغط كويس). **الملف نفسه ماتغيّرش**: [[dir]] لسه بيقول 12,692، و notepad بيفتحه عادي. ويندوز بيفك وهو بيقرا وبيضغط وهو بيكتب.
+
+---
+
+## ٧. فولدر كامل: [[compact /s]] و [[/i]] و [[/q]]
+
+~~~cmd
+compact /c /s:logs /i /q
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+ Setting the directory C:\lab\logs\ to compress new files
+ Compressing files in C:\lab\logs\
+ Compressing files in C:\lab\logs\old\
+
+4 files within 3 directories were compressed.
+~~~
+
+- [[/s:logs]]: الفولدر ده وكل اللي تحته، **ومعلّم الفولدر** إن أي ملف جديد يتضغط لوحده ([[New files added to this directory will be compressed.]]).
+- [[/i]]: كمّل لو ملف فيه مشكلة.
+- [[/q]]: الملخص بس، من غير سطر لكل ملف.
+
+---
+
+## ٨. [[compact /u]] و [[/f]] و [[/exe]]
+
+| الـ switch | بيعمل إيه | اللي طلع عندي |
+|---|---|---|
+| [[compact /u]] | يفك الضغط (uncompress) | [[a.log]] و OK ورجع [[12692 : 12692]] |
+| [[compact /f]] | يضغط حتى لو معلّم مضغوط | من غيره [[0 files ... were compressed]] على ملف متعلّم، ومعاه [[b.log ... 3.1 to 1]] و OK |
+| [[compact /exe]] | ضغط أقوى للملفات اللي بتتقري بس (برامج): [[/exe:xpress4k]] و [[xpress8k]] و [[xpress16k]] و [[lzx]] | [[/exe:lzx]] نزّل الملف لـ 4096، وحرف الحالة بقى [[l]] مش [[C]] |
+| [[compact /c]] | الضغط العادي (LZNT1) | [[3.1 to 1]] |
+| [[compact /s]] | الفولدر واللي تحته | [[4 files within 3 directories]] |
+| [[compact /i]] | يكمّل بعد الأخطاء | |
+| [[compact /q]] | ملخص بس | |
+
+و [[/exe]] للملفات اللي مش بتتعدّل: لو اتكتب فيها، ويندوز بيشيل الضغط ده.
+
+---
+
+## الفخ: اسم غلط ومفيش خطأ
+
+~~~text الناتج (اتشغّل فعلًا: compact /c nothere.log ثم echo %errorlevel%)
+ Compressing files in C:\lab\
+
+0 files within 1 directories were compressed.
+0
+~~~
+
+[[compact]] بيعامل الاسم كـ pattern، فلو ملقاش حاجة بيقول «0 files» والكود 0. في سكربت اتأكد بـ [[if exist]] الأول، أو دوّر على [[0 files]] في الناتج.
+
+---
+
+## إمتى متضغطش
+
+- ملفات مضغوطة أصلًا (zip و jpg و mp4): [[r.zip]] فضل [[94 : 94 = 1.0 to 1]]، يعني شغل CPU على الفاضي.
+- ملفات بتتكتب كتير جدًا (قواعد بيانات، VM): الضغط وقت الكتابة بيبطّأ.
+- [[compact /compactos]] (يضغط ويندوز نفسه) محتاج Admin وبيغيّر النظام كله: من الوثائق بس.`,
+          lines: [
+            R`[[-d]] بيعرض أسامي الملفات اللي جوه [[pack.cab]] من غير ما يفكها: [[pack.cab: app.log]] و [[pack.cab: readme.txt]] و [[2 files total.]].`,
+            R`[[-f:*]] بيقوله يفك كل الملفات، و [[out]] الفولدر اللي هيتحطوا فيه (لازم يكون موجود). بيطبع [[Adding out\app.log to Extraction Queue]] لكل ملف.`,
+            R`[[app.lo_]] ملف cab فيه ملف واحد، و [[-r]] بيرجّعله اسمه الأصلي [[app.log]] جوه [[out]] بدل ما تكتب الاسم بنفسك.`,
+            R`[[compact]] من غير switch بيعرض حالة الضغط بس: [[12692 : 12692 = 1.0 to 1]] يعني مش مضغوط، والحجم على الديسك زي الحقيقي.`,
+            R`[[/c]] بيضغط الملف على NTFS: [[12692 : 4096 = 3.1 to 1]] وبعدها OK. الاسم والمحتوى زي ما هم، والمساحة على الديسك بس اللي قلت.`,
+            R`[[/s:logs]] الفولدر وكل اللي تحته وبيعلّمه يضغط الملفات الجديدة، و [[/i]] يكمّل لو ملف فشل، و [[/q]] يطبع الملخص بس.`,
+            R`[[/u]] بيشيل الضغط ويرجّع الملف [[12692 : 12692]]. مفيش فقد بيانات في أي اتجاه.`,
+          ],
+          deep: {
+            why: R`[[expand]] بتقابله لما تفك درايفر أو ملف من CD تسطيب قديم أو تحديث، وملفات [[.cab]] مش بتتفتح بـ [[tar]] دايمًا. و [[compact]] بيوفّر مساحة على لابتوب ديسكه صغير لفولدرات لوجات أو أرشيف بتقراه بس، من غير ما تحوّلها zip وتفكها كل مرة.`,
+            how: R`الـ cab صيغة أرشيف من مايكروسوفت (ضغط MSZIP أو LZX). الملف اللي بيخلص بـ [[_]] ده cab فيه ملف واحد، واسمه الأصلي متخزّن جواه، وده اللي [[-r]] بيقراه. أما [[compact]] فبيشغّل خاصية في NTFS: الملف بيتقسم أجزاء 64KB وكل جزء بيتضغط لوحده (LZNT1)، والنظام بيفك الجزء اللي بيتقري بس. [[/exe]] بيستخدم ضغط تاني (WOF) أقوى بس مخصص للملفات اللي مش بتتغيّر.`,
+            when: R`[[expand]]: ملف [[.cab]] أو [[.xx_]] من درايفر أو تحديث. [[compact /c /s:folder]]: فولدر لوجات أو أرشيف قديم على ديسك قرب يتملي. [[compact]] لوحده: تعرف ليه حجم ملف على الديسك أقل من حجمه.`,
+            mistakes: R`تحاول تفك zip بـ [[expand]] (استخدم [[tar -xf]]). تنسى [[-f:*]] مع cab فيه أكتر من ملف. تفك لفولدر مش موجود. تفتكر [[compact]] بيعمل ملف مضغوط جديد زي zip. تضغط jpg و mp4 وتستنى توفير. تعتمد على errorlevel [[compact]] مع اسم غلط (بيرجّع 0).`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**مراجعة:** عندك [[driver.cab]]. اعرض اللي جواه، وبعدين فك ملف [[readme.txt]] منه بس في فولدر [[x]].`, done: R`[[expand -d driver.cab]] عرض الأسامي، و [[mkdir x]] ثم [[expand driver.cab -f:readme.txt x]] فك الملف ده بس.`, sol: R`~~~cmd
+expand -d pack.cab
+mkdir x
+expand pack.cab -f:readme.txt x
+dir /b x
+~~~
+
+~~~text الناتج (اتشغّل فعلًا على pack.cab)
+pack.cab: app.log
+pack.cab: readme.txt
+
+2 files total.
+Adding x\readme.txt to Extraction Queue
+
+Expanding Files ....
+
+Expanding Files Complete ...
+readme.txt
+~~~
+
+(شلت سطرين الـ Copyright.) [[-d]] الأول عشان تعرف الاسم بالظبط، وبعدين [[-f:]] بالاسم ده. الفولدر [[x]] لازم يتعمل قبلها.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** اضغط نسخة من [[app.log]] بـ [[compact /c]] ونسخة بـ [[tar -czf]]. مين وفّر أكتر؟ ومين ينفع تفتحه في notepad على طول؟`, done: R`[[compact]] نزّله لـ 4096 على الديسك والملف بيتفتح عادي، و [[tar.gz]] طلع أصغر بكتير بس لازم يتفك الأول.`, sol: R`~~~cmd
+mkdir cmp & copy /y app.log cmp\a.log >nul & copy /y app.log cmp\b.log >nul
+compact /c cmp\a.log | findstr a.log
+tar -czf cmp\b.tgz -C cmp b.log
+for %f in (cmp\b.tgz) do @echo b.tgz %~zf
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+a.log                   12692 :      4096 = 3.1 to 1 [OK]
+b.tgz 1082
+~~~
+
+gzip بيضغط الملف كله مرة واحدة فبيلاقي التكرار في كل الـ 400 سطر (1082 بايت)، و NTFS بيضغط على أجزاء وبيحجز المساحة بوحدات 4096 فمش هينزل تحت كده. بس [[a.log]] بيتفتح وبيتكتب فيه عادي، و [[b.tgz]] لازم [[tar -xf]] الأول. اختار [[compact]] للي بتستخدمه، و [[tar]] للي هتبعته أو تأرشفه.` },
+            { lvl: 'تحدي', t: R`**صلّح:** سكربت بيعمل [[compact /c %1]] و [[if errorlevel 1 echo FAILED]]، وكتبت اسم ملف غلط ومطلعش FAILED. ليه؟ وصلّحه.`, done: R`عرفت إن [[compact]] بيرجّع 0 حتى لو ملقاش الملف، وضفت [[if not exist]] قبله.`, sol: R`~~~bat squeeze.bat
+@echo off
+if "%~1"=="" echo usage: squeeze file& exit /b 2
+if not exist "%~1" echo FAILED: %~1 not found& exit /b 1
+compact /c "%~1" | findstr /c:"[OK]" >nul || (echo FAILED: not compressed& exit /b 1)
+echo compressed %~1
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+> squeeze.bat nothere.log
+FAILED: nothere.log not found
+> squeeze.bat logs\a.log
+compressed logs\a.log
+~~~
+
+[[compact]] بيعامل اللي بتكتبه كـ pattern، فمفيش ملفات = «0 files were compressed» والكود 0. فالسكربت لازم يتأكد بنفسه: [[if not exist]] للاسم، و [[findstr /c:"[OK]"]] إن الضغط حصل فعلًا. [[/c:]] عشان الأقواس المربعة متتفهمش كـ regex.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: expand", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/expand" },
+            { t: "Microsoft Learn: compact", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/compact" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`cmd`, run: R`@echo off
+for /l %%i in (1,1,300) do @echo line %%i ok>>app.log
+makecab app.log >nul
+mkdir out
+expand -r app.lo_ out >nul
+fc /b app.log out\app.log >nul && echo expand-ok
+compact /c app.log | findstr /c:"[OK]"
+compact /u app.log >nul
+compact /c nothere.log >nul
+echo el=%errorlevel%`, expect: [R`expand-ok`, R`[OK]`, R`el=0`] },
+          ],
+          sol: R`[[compact /c logs\app.log]] طبع [[12692 :      4096 = 3.1 to 1]] وبعدها OK و [[12,692 total bytes of data are stored in 4,096 bytes.]]: الملف بياخد تلت المساحة على الديسك. notepad فتحه عادي بنفس الكلام، و [[dir]] لسه بيقول 12,692، لأن الضغط في NTFS نفسه مش في الملف. و [[compact logs\app.log]] بعدها بيحط [[C]] قبل الاسم.`
+        },
+        {
+          cmd: "forfiles",
+          title: "شغّل أمر على كل ملف بشرط: الاسم والتاريخ",
+          desc: R`[[forfiles]] بيلف على ملفات فولدر (وتحته لو عايز)، ويشغّل أمر على كل ملف بيطابق الشرط. ميزته عن [[for]] إنه بيفلتر **بالتاريخ**: [[/d -30]] يعني الملفات اللي آخر تعديل ليها من 30 يوم أو أقدم.
+
+الشكل: [[forfiles /p logs /s /m *.log /d -30 /c "cmd /c echo @path"]]. [[/p]] الفولدر، [[/s]] الفولدرات اللي تحته، [[/m]] الاسم (الافتراضي [[*]])، [[/d]] التاريخ، و [[/c]] الأمر. وجوه الأمر متغيرات زي [[@path]] و [[@file]] و [[@fdate]] و [[@fsize]].
+
+القاعدة: [[/c]] لازم يبدأ بـ [[cmd /c]] لأي أمر داخلي ([[echo]] و [[del]] و [[if]])، وإلا [[ERROR: The system cannot find the file specified.]]`,
+          example: R`forfiles /p logs /m *.log
+forfiles /p logs /s /m *.log /c "cmd /c echo @relpath @fdate @fsize"
+forfiles /p logs /s /m *.log /d -30 /c "cmd /c echo old: @path"
+forfiles /p logs /s /d +11/01/2026 /c "cmd /c echo @file"
+forfiles /p logs /c "cmd /c if @isdir==TRUE echo dir: @file"`,
+          try: R`اعمل فولدر [[logs]] فيه 3 ملفات [[.log]]، وغيّر تاريخ واحد منهم لشهرين فاتوا بـ [[powershell -c "(Get-Item logs\old.log).LastWriteTime='2026-10-01'"]]. اطبع بـ [[forfiles]] الملفات الأقدم من 30 يوم بس.`,
+          teach: R`## الفكرة
+
+[[for %f in (*.log)]] بيلف على الأسامي بس. [[forfiles]] بيعرف كمان **تاريخ آخر تعديل** و **الحجم** وهل ده فولدر، وبيلف في الفولدرات اللي تحت. ده اللي بيخليه الأداة المعتادة لـ «امسح اللوجات الأقدم من أسبوعين».
+
+جهّزت في [[C:\lab]]:
+
+~~~text logs
+logs\web.log      النهارده
+logs\old.log      2026-10-01
+logs\notes.txt    النهارده
+logs\api\api.log  2026-11-01
+~~~
+
+(التواريخ اتغيّرت بـ PowerShell [[LastWriteTime]] على ملفات المعمل.) اتشغّل في cmd.exe على ويندوز 11، والتاريخ عندي بصيغة [[M/D/YYYY]].
+
+---
+
+## ١. [[forfiles /p]] و [[forfiles /m]]
+
+~~~text الناتج (اتشغّل فعلًا: forfiles /p logs /m *.log)
+
+"old.log"
+"web.log"
+~~~
+
+- [[/p logs]] (path): الفولدر اللي يدوّر فيه. من غيره الفولدر الحالي.
+- [[/m *.log]] (mask): الأسامي. من غيره [[*]] يعني كل حاجة، **حتى الفولدرات** ([[forfiles /p logs]] طلّع [["api"]] كمان).
+- من غير [[/c]] الأمر الافتراضي [[cmd /c echo @file]]: الاسم بين تنصيص. وأول سطر فاضي دايمًا.
+
+---
+
+## ٢. [[forfiles /s]] و [[forfiles /c]] والمتغيرات
+
+~~~text الناتج (اتشغّل فعلًا)
+".\old.log" 10/1/2026 5
+".\web.log" 12/23/2026 5
+".\api\api.log" 11/1/2026 5
+~~~
+
+ده من [[forfiles /p logs /s /m *.log /c "cmd /c echo @relpath @fdate @fsize"]]. [[/s]] نزل جوه [[api]]، و [[/c]] شغّل الأمر لكل ملف بعد ما بدّل المتغيرات:
+
+| المتغير | معناه | مثال من الناتج |
+|---|---|---|
+| [[@file]] | الاسم بالامتداد، بتنصيص | [["web.log"]] |
+| [[@fname]] | الاسم من غير امتداد | [["notes"]] |
+| [[@ext]] | الامتداد من غير نقطة | [["txt"]] |
+| [[@path]] | المسار الكامل | [["C:\lab\logs\old.log"]] |
+| [[@relpath]] | المسار من [[/p]] | [[".\api\api.log"]] |
+| [[@isdir]] | [[TRUE]] لو فولدر | [[dir: "api"]] |
+| [[@fsize]] | الحجم بالبايت | [[5]] |
+| [[@fdate]] و [[@ftime]] | تاريخ ووقت آخر تعديل | [[10/1/2026]] |
+
+---
+
+## ٣. [[forfiles /d]]: بالتاريخ
+
+| الشكل | معناه |
+|---|---|
+| [[/d -30]] | آخر تعديل من **30 يوم أو أقدم** |
+| [[/d +11/01/2026]] | آخر تعديل في التاريخ ده **أو بعده** |
+| [[/d -11/01/2026]] | في التاريخ ده أو **قبله** |
+
+~~~text الناتج (اتشغّل فعلًا: /d -30 /c "cmd /c echo old: @path")
+
+old: "C:\lab\logs\old.log"
+old: "C:\lab\logs\api\api.log"
+~~~
+
+و [[/d +11/01/2026]] طلّع [["api"]] و [["notes.txt"]] و [["web.log"]] و [["api.log"]]. التاريخ الصريح مكتوب **بصيغة الجهاز** ([[MM/DD/YYYY]] هنا)، فعلى جهاز بصيغة [[DD/MM/YYYY]] نفس السطر معناه حاجة تانية. في سكربت هتشتغل على أجهزة مختلفة، استخدم عدد الأيام ([[-30]]).
+
+---
+
+## ٤. [[cmd /c]] جوه [[/c]]
+
+~~~text الناتج (اتشغّل فعلًا: forfiles /p logs /m web.log /c "echo @file")
+
+ERROR: The system cannot find the file specified.
+~~~
+
+[[forfiles]] بيشغّل الأمر كبرنامج، و [[echo]] مش برنامج (جوه cmd.exe). فاكتب [[cmd /c echo @file]]. ونفس الحكاية لـ [[del]] و [[copy]] و [[if]] و [[move]].
+
+والتنصيص جوه الأمر: [[0x22]] بيتحوّل لـ [["]]. [[/c "cmd /c echo 0x22quoted0x22"]] طبع [["quoted"]].
+
+---
+
+## ٥. المسح بأمان: اطبع الأول
+
+~~~cmd
+forfiles /p logs /s /m *.log /d -30 /c "cmd /c echo del @path"
+~~~
+
+لما تتأكد إن اللستة صح، شيل [[echo]] من قدام [[del]]. ده نفس الأسلوب اللي في درس [[clean-temp.bat]].
+
+---
+
+## الأخطاء
+
+| الحالة | الرسالة | الكود |
+|---|---|---|
+| مفيش ملفات بالاسم | [[ERROR: Files of type "*.bak" not found.]] | 1 |
+| مفيش ملفات بالتاريخ | [[ERROR: No files found with the specified search criteria.]] | 1 |
+| الفولدر مش موجود | [[ERROR: The specified directory does not exist.]] | 1 |
+| أمر داخلي من غير [[cmd /c]] | [[ERROR: The system cannot find the file specified.]] | 1 (إلا لو فيه [[echo.exe]] في الـ PATH، شوف تحت) |
+
+الكود 1 لما مفيش ملفات مش مشكلة في سكربت تنظيف («مفيش حاجة قديمة»)، فمتوقفش السكربت عليه، وخفي الرسالة بـ [[2>nul]] لو عايز.
+
+## فخ: [[echo.exe]] بتاع Git
+
+فحص الدرس ده وقع على runner ويندوز في GitHub Actions: [[forfiles /p logs /m a.log /c "echo @file"]] مطلّعش الـ ERROR، وطبع سطر فاضي، والكود 0. ونفس الحاجة حصلت على جهازنا لما شغّلنا الـ batch من Git Bash، ومحصلتش لما شغّلناه من PowerShell. الفرق كان الـ PATH:
+
+~~~text الناتج (اتشغّل فعلًا: where echo من cmd اتفتح من Git Bash)
+C:\Program Files\Git\usr\bin\echo.exe
+~~~
+
+Git for Windows بيحط فولدر [[usr\bin]] في الـ PATH، وفيه برنامج اسمه [[echo.exe]]. و [[forfiles]] بيدوّر على أول كلمة في [[/c]] كبرنامج، فلقاه وشغّله بدل ما يفشل. ولما شلنا الفولدر ده من الـ PATH رجع [[ERROR: The system cannot find the file specified.]] والكود 1.
+
+الدرس: [[/c "echo ..."]] من غير [[cmd /c]] نتيجته بتتغير حسب الجهاز (اللي مركب عليه Git أو لأ)، فاكتب [[cmd /c]] دايمًا. ولو سكربت بيتصرف مختلف من terminal للتاني، اعمل [[where <اسم الأمر>]] من نفس الـ terminal وشوف مين اللي بيشتغل فعلًا.`,
+          lines: [
+            R`بيعرض أسامي ملفات [[.log]] في [[logs]] (من غير الفولدرات اللي تحته)، كل اسم بين تنصيص، وقبلهم سطر فاضي. ده الأمر الافتراضي [[cmd /c echo @file]].`,
+            R`[[/s]] بيدخل الفولدرات اللي تحت، و [[/c]] بيشغّل [[echo]] لكل ملف بالمسار من [[logs]] وتاريخ آخر تعديل والحجم بالبايت.`,
+            R`[[/d -30]] بيسيب الملفات اللي آخر تعديل ليها من 30 يوم أو أكتر بس، و [[@path]] المسار الكامل بين تنصيص. بدّل [[echo old:]] بـ [[del]] لما تتأكد.`,
+            R`[[/d +11/01/2026]] الملفات اللي اتعدّلت في 1 نوفمبر أو بعده، بصيغة تاريخ الجهاز. من غير [[/m]] بيطلع فولدرات كمان ([["api"]]).`,
+            R`[[@isdir]] بيبقى [[TRUE]] للفولدر و [[FALSE]] للملف، فـ [[if]] بيطبع الفولدرات بس: [[dir: "api"]]. [[if]] أمر داخلي فلازم [[cmd /c]].`,
+          ],
+          deep: {
+            why: R`أشهر سكربت صيانة في ويندوز: «امسح اللوجات والباك أب الأقدم من N يوم» عشان الديسك ميتمليش. [[for]] مش بيعرف التاريخ، و [[forfiles /d]] بيعمل ده في سطر واحد، وبيتحط في Task Scheduler يشتغل كل يوم (درس [[schtasks]]).`,
+            how: R`[[forfiles.exe]] برنامج منفصل بيقرا الفولدر (ومع [[/s]] كل اللي تحته)، ولكل ملف بيطابق [[/m]] و [[/d]] بيبدّل المتغيرات [[@...]] في نص [[/c]] ويشغّله كعملية جديدة. عشان كده الأوامر الداخلية محتاجة [[cmd /c]]، وكل ملف بيكلّف تشغيل [[cmd.exe]] جديد (بطيء مع آلاف الملفات). والتاريخ اللي بيقارن بيه هو LastWriteTime.`,
+            when: R`تنظيف لوجات وباك أب قديم بـ [[/d -N]]، أو تقرير بأحجام وتواريخ الملفات، أو تطبيق أمر على كل ملف في شجرة فولدرات. لو الملفات بالآلاف أو محتاج شروط معقدة: PowerShell ([[Get-ChildItem -Recurse | Where-Object LastWriteTime -lt ...]]).`,
+            mistakes: R`تنسى [[cmd /c]]. تكتب تاريخ صريح بصيغة جهاز تاني. تنسى [[/m]] فالأمر يشتغل على الفولدرات كمان ([[del]] على فولدر بيمسح الملفات اللي جواه). تمسح على طول من غير [[echo]] تجريبي. تعتبر الكود 1 (مفيش ملفات) فشل وتوقف السكربت.`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**مراجعة:** اطبع أسامي ملفات [[.txt]] في [[logs]] من غير امتداد، وجنب كل واحد امتداده.`, done: R`طلع [["notes" "txt"]].`, sol: R`~~~cmd
+forfiles /p logs /m *.txt /c "cmd /c echo @fname @ext"
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+
+"notes" "txt"
+~~~
+
+[[@fname]] الاسم من غير امتداد و [[@ext]] الامتداد من غير نقطة، والاتنين بتنصيص. ده مفيد لما تغيّر امتداد ([[ren @file @fname.bak]]).` },
+            { lvl: 'تطبيق', t: R`**ابني سكربت:** [[purge-logs.bat <days>]] بيطبع كل ملف [[.log]] في [[logs]] وتحته أقدم من عدد الأيام ده، ولو اتشغّل بـ [[--yes]] تاني بيمسحهم فعلًا. ولو مفيش ملفات يطبع [[nothing to purge]] وكود 0.`, done: R`[[purge-logs.bat 30]] طبع ملفين، و [[purge-logs.bat 30 --yes]] مسحهم، والتشغيل التالت طبع [[nothing to purge]].`, sol: R`~~~bat purge-logs.bat
+@echo off
+setlocal
+if "%~1"=="" echo usage: purge-logs days [--yes]& exit /b 2
+set "ACT=echo would delete"
+if /i "%~2"=="--yes" set "ACT=del /q"
+forfiles /p logs /s /m *.log /d -%~1 /c "cmd /c %ACT% @path" 2>nul || echo nothing to purge
+exit /b 0
+~~~
+
+~~~text الناتج (اتشغّل فعلًا: 3 مرات)
+> purge-logs.bat 30
+
+would delete "C:\lab\logs\old.log"
+would delete "C:\lab\logs\api\api.log"
+> purge-logs.bat 30 --yes
+
+> purge-logs.bat 30
+nothing to purge
+~~~
+
+- [[ACT]] متغير فيه الأمر: [[echo would delete]] افتراضي، و [[del /q]] بس لو [[--yes]]. فأول تشغيل دايمًا تجريبي.
+- [[%ACT%]] بيتبدّل **قبل** ما forfiles يشتغل، فالأمر اللي بيوصله فيه [[del /q @path]] جاهز.
+- [[2>nul ||]]: لو مفيش ملفات forfiles بيرجّع 1 ويطبع ERROR، فبنخفي الرسالة ونطبع رسالتنا.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[forfiles /p logs /c "del @path"]] مش بيمسح حاجة وبيطبع ERROR لكل ملف. ولو اتصلّح بالشكل ده بالظبط هيمسح حاجة مكنتش عايزها. إيه المشكلتين؟`, done: R`المشكلة الأولى ناقص [[cmd /c]]، والتانية مفيش [[/m]] فـ [[del]] هيشتغل على فولدر [[api]] كمان ويمسح اللي جواه.`, sol: R`~~~cmd
+forfiles /p logs /c "cmd /c echo del @path"
+forfiles /p logs /m *.log /c "cmd /c echo del @path"
+~~~
+
+~~~text الناتج (اتشغّل فعلًا، بـ echo بدل del)
+
+del "C:\lab\logs\api"
+del "C:\lab\logs\notes.txt"
+del "C:\lab\logs\old.log"
+del "C:\lab\logs\web.log"
+
+del "C:\lab\logs\old.log"
+del "C:\lab\logs\web.log"
+~~~
+
+- من غير [[cmd /c]]: [[ERROR: The system cannot find the file specified.]] لأن [[del]] جوه cmd.exe مش برنامج.
+- من غير [[/m]]: [[@path]] بيبقى الفولدر [["C:\lab\logs\api"]] كمان، و [[del]] على فولدر بيسأل «Are you sure» ويمسح الملفات اللي جواه. [[/m *.log]] بيحدد.
+- وطلّعت [[echo]] قبل [[del]] عشان أشوف اللستة الأول.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: forfiles", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/forfiles" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`cmd`, run: R`@echo off
+mkdir logs\api
+> logs\a.log echo a
+> logs\api\b.log echo b
+> logs\n.txt echo n
+forfiles /p logs /s /m *.log /c "cmd /c echo found @file"
+forfiles /p logs /m *.bak 2>nul
+echo el=%errorlevel%
+rem Git بيحط usr\bin (وفيه echo.exe) في الـ PATH على الـ runner، و forfiles بيلاقيه. بنشيله عشان نشوف الغلطة الحقيقية
+setlocal
+set "PATH=%SystemRoot%\System32;%SystemRoot%"
+forfiles /p logs /m a.log /c "echo @file" 2>&1
+echo nocmd=%errorlevel%
+endlocal
+where echo 2>nul | findstr /i "git" >nul && echo git-echo-on-path`, expect: [R`found "a.log"`, R`found "b.log"`, R`el=1`, R`cannot find the file specified`, R`nocmd=1`] },
+          ],
+          sol: R`[[forfiles /p logs /s /m *.log /d -30 /c "cmd /c echo @path @fdate"]] طبع [["C:\lab\logs\old.log" 10/1/2026]] بس (والملفات اللي تحت لو أقدم). الملفات اللي اتعدّلت النهارده مطلعتش لأن [[/d -30]] معناها «من 30 يوم أو أقدم». ولو مفيش ولا ملف قديم بيطبع [[ERROR: No files found with the specified search criteria.]] وكود 1.`
+        },
       ]
     }
 ]);

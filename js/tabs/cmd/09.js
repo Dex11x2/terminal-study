@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "تحكّم في الجهاز وصيانته",
+      pre: ["cmd/tasklist / taskkill", "cmd/systeminfo / whoami"],
       l: 2,
       n: R`إيقاف ومهام مجدولة وطاقة وتحميل وتحديث وصيانة وفلاشات ودرايفرات وخدمات ووقت. كتير منها محتاج CMD كأدمن، والخطير عليه علامة`,
       time: R`حوالي ٣ ساعات`,
@@ -511,6 +512,7 @@ every script writes one line per action to kit.log.
       items: [
         {
           cmd: "shutdown",
+          ref: [{ t: "Microsoft Learn: shutdown", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/shutdown" }],
           title: "اقفل الجهاز أو اعمل restart بميعاد",
           desc: R`[[shutdown]] بيقفل الجهاز أو يعمل restart أو sign out، فورًا أو بعد عدد ثواني. أشهر استخدام: «اقفل الجهاز بعد ساعة» وانت سايب حاجة بتنزل، و [[shutdown /a]] بيلغي لو غيّرت رأيك.
 
@@ -672,7 +674,7 @@ shutdown /s /t 3600
 
 السطر ده مش بيطبع حاجة في CMD لو نجح، وويندوز بيطلّع إشعار إن الجهاز هيقفل. والمهم اللي مكتوب في [[shutdown /?]]:
 
-~~~text من shutdown /?
+~~~text من shutdown /? (اتشغّل فعلًا)
 /t xxx     Set the time-out period before shutdown to xxx seconds.
            The valid range is 0-315360000 (10 years), with a default of 30.
            If the timeout period is greater than 0, the /f parameter is
@@ -723,7 +725,7 @@ shutdown /s /t 0
 
 وليه ده مختلف عن زرار Shut down في Start؟ الزرار بيستخدم **Fast Startup**: بيحفظ الـ kernel والدرايفرات في ملف عشان الفتح الجاي يبقى أسرع. [[shutdown /s]] من CMD بيعمل قفلة كاملة إلا لو كتبت [[/hybrid]]:
 
-~~~text من shutdown /?
+~~~text من shutdown /? (اتشغّل فعلًا)
 /hybrid    Performs a shutdown of the computer and prepares it for fast startup.
            Must be used with /s option.
 ~~~
@@ -765,6 +767,14 @@ shutdown /r /fw /t 0
 | [[/c "..."]] | رسالة | لحد 512 حرف |
 | [[/fw]] | ادخل UEFI | مع [[/r]]، أدمن |
 
+### switches تانية (من الوثائق: كلها بتطفي أو بتسجّل، فمتشغّلتش)
+
+| الـ switch | بيعمل إيه | إمتى |
+|---|---|---|
+| [[shutdown /hybrid]] | مع [[/s]]: اطفي وجهّز Fast Startup، فالفتح الجاي أسرع | [[shutdown /s /hybrid /t 0]] = زرار Shut down العادي لما Fast Startup شغال. أما [[/s]] لوحدها = إطفاء كامل نضيف (مفيد بعد تسطيب درايفر). على جهاز التجربة Fast Startup مش متاح (درس powercfg)، فـ [[/hybrid]] ملهوش أثر هناك |
+| [[shutdown /o]] | مع [[/r]]: أعد التشغيل على قايمة Advanced Startup (Safe Mode، System Restore، Command Prompt) | [[shutdown /r /o /t 0]]: لما الويندوز بيفتح بس محتاج تدخل Safe Mode من غير ما تدوس F8 |
+| [[shutdown /e]] | سجّل **سبب** إطفاء مفاجئ حصل (الشاشة اللي بتسأل «ليه الجهاز اتقفل؟») | على Windows Server بالأساس، وبيكتب في [[Event Viewer]] (درس wevtutil). مع [[/d p:4:1]] للسبب |
+
 ---
 
 ## الخلاصة
@@ -786,6 +796,7 @@ shutdown /r /fw /t 0
         },
         {
           cmd: "schtasks",
+          ref: [{ t: "Microsoft Learn: schtasks", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks" }],
           title: "شغّل أمر لوحده في ميعاد",
           desc: R`[[schtasks]] هو Task Scheduler من سطر الأوامر: بيخلي ويندوز يشغّل أمر أو سكربت لوحده في ميعاد، مرة واحدة أو كل يوم أو كل أسبوع، زي [[cron]] في لينكس. وبيعرض المهام ويشغّلها ويعطّلها ويمسحها.
 
@@ -1076,6 +1087,65 @@ SUCCESS: The scheduled task "HelloOnce" was successfully deleted.
 
 ---
 
+## ٩. اقرا مهام ويندوز نفسها: [[schtasks /query]] من غير ما تغيّر حاجة
+
+الأقسام اللي فاتت بتعمل وتمسح. الأمان إنك تتعلم القراية الأول على المهام اللي ويندوز عاملها لوحده (مفيش أي تغيير هنا):
+
+~~~text الناتج (اتشغّل فعلًا: schtasks /query /fo csv /nh | find /c /v "")
+284
+~~~
+
+يعني 284 مهمة على جهاز ويندوز 11 جديد تقريبًا. واحدة منهم بالاسم الكامل (فولدر + اسم):
+
+~~~text الناتج (اتشغّل فعلًا: schtasks /query /tn "\Microsoft\Windows\Defrag\ScheduledDefrag")
+
+Folder: \Microsoft\Windows\Defrag
+TaskName                                 Next Run Time          Status         
+======================================== ====================== ===============
+ScheduledDefrag                          N/A                    Ready          
+~~~
+
+و [[/v /fo list]] عليها (سطور مختارة، واسم الجهاز متغيّر):
+
+~~~text الناتج (اتشغّل فعلًا)
+HostName:                             LAB-PC
+TaskName:                             \Microsoft\Windows\Defrag\ScheduledDefrag
+Last Run Time:                        12/19/2026 7:06:14 PM
+Last Result:                          0
+Author:                               Microsoft Corporation
+Task To Run:                          %windir%\system32\defrag.exe -c -h -o -$
+Run As User:                          SYSTEM
+Schedule Type:                        On demand only
+~~~
+
+[[Task To Run]] بيقولك المهمة بتشغّل إيه بالظبط، و [[Run As User: SYSTEM]] إنها بصلاحيات النظام، و [[On demand only]] إن ويندوز بيشغّلها من الصيانة التلقائية مش بميعاد ثابت.
+
+| الـ switch | بيعمل إيه | اللي طلع عندي |
+|---|---|---|
+| [[schtasks /query]] | يعرض المهام (من غير [[/tn]] كلهم) | 284 سطر بـ [[/fo csv /nh]] |
+| [[schtasks /fo csv]] | الشكل: [[table]] أو [[list]] أو [[csv]] | [["\Microsoft\Windows\Defrag\ScheduledDefrag","N/A","Ready"]] |
+| [[schtasks /nh]] | من غير سطر العناوين (مع table و csv بس) | السطر فوق من غير [["TaskName","Next Run Time","Status"]] |
+| [[schtasks /v]] | كل الخانات | 28 خانة للمهمة دي |
+| [[schtasks /xml]] | المهمة كـ XML زي ما Task Scheduler بيخزنها | أول سطر [[<?xml version="1.0" encoding="UTF-16"?>]] |
+| [[schtasks /end]] | يوقف مهمة شغالة دلوقتي (من غير ما يعطلها) | على اسم مش موجود: [[ERROR: The system cannot find the file specified.]] وكود 1 |
+
+واسم مش موجود في [[/query]] بيطلّع نفس [[ERROR: The system cannot find the file specified.]] وكود 1، فـ [[schtasks /query /tn "X" >nul 2>&1 && echo exists]] اختبار جاهز قبل [[/create]].
+
+### switches تانية لـ [[/create]] (من الوثائق)
+
+دي بتغيّر الجدولة، فمن صفحة Microsoft Learn مش متجرّبة هنا:
+
+| الـ switch | معناه | مثال |
+|---|---|---|
+| [[schtasks /mo]] | التكرار (modifier): كل كام وحدة من [[/sc]] | [[/sc minute /mo 15]] كل ربع ساعة، [[/sc daily /mo 2]] يوم آه ويوم لأ |
+| [[schtasks /et]] | ساعة النهاية للتكرار في اليوم | [[/sc minute /mo 30 /st 09:00 /et 17:00]] كل نص ساعة في ساعات الشغل |
+| [[schtasks /k]] | يوقف المهمة لما توصل [[/et]] أو [[/du]] لو لسه شغالة | مع [[/et]] |
+| [[schtasks /it]] | تشتغل بس واليوزر داخل (interactive) | مهمة بتفتح نافذة |
+| [[schtasks /du]] | مدة التكرار بدل [[/et]] | [[/du 02:00]] ساعتين |
+| [[schtasks /f]] | force: في [[/create]] اكتب فوق مهمة بنفس الاسم من غير تحذير، وفي [[/delete]] امسح من غير «Are you sure» | [[schtasks /create /?]] (اتشغّل) بيقول [[Forcefully creates the task and suppresses warnings if the specified task already exists.]]. في سكربت تسطيب: [[schtasks /create /tn LabBackup ... /f]] عشان التشغيل التاني ميقفش يسأل |
+
+---
+
 ## الخلاصة
 
 | العملية | الشكل |
@@ -1103,6 +1173,7 @@ SUCCESS: The scheduled task "HelloOnce" was successfully deleted.
         },
         {
           cmd: "powercfg",
+          ref: [{ t: "Microsoft Learn: powercfg", url: "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options" }],
           title: "صحة البطارية والنوم والطاقة",
           desc: R`[[powercfg]] أداة ويندوز لكل حاجة ليها علاقة بالطاقة: تقرير عن صحة البطارية، وأنواع النوم اللي جهازك بيدعمها، ومين مانع الجهاز ينام، ومواعيد قفل الشاشة والنوم.
 
@@ -1357,6 +1428,19 @@ Power Scheme GUID: 27fa6203-3987-4dcc-918d-748559d549ec  (Performance)
 
 ([[GUID]] رقم تعريف ثابت للخطة، والاسم بين القوسين.)
 
+### switches تانية
+
+اتجربت من CMD عادي على ويندوز 11 (اللي بيغيّر الإعدادات من الوثائق):
+
+| الـ switch | بيعمل إيه | جربته |
+|---|---|---|
+| [[powercfg /list]] | لستة الخطط، والـ [[*]] جنب الشغالة | (اتشغّل فعلًا) [[Existing Power Schemes (* Active)]] وتحته 3 خطط، و [[(Performance) *]] هي الشغالة. [[/l]] اختصاره |
+| [[powercfg /setactive]] | شغّل خطة بالـ GUID بتاعها (أو [[SCHEME_BALANCED]] و [[SCHEME_MIN]] و [[SCHEME_MAX]]) | من الوثائق: [[powercfg /setactive 381b4222-f694-41f0-9685-ff5bb260df2e]] رجّع Balanced. بيغيّر إعداد الجهاز فمتشغّلش؛ بس الـ GUID ده نفسه على كل أجهزة ويندوز |
+| [[powercfg /lastwake]] | إيه اللي صحّى الجهاز آخر مرة (الماوس، الكارت، مهمة مجدولة) | (اتشغّل فعلًا) [[Wake History Count - 0]]: الجهاز متصحّاش من sleep من ساعة ما اشتغل. لو جهازك بيصحى لوحده بالليل، ده أول أمر، وبعده [[powercfg /waketimers]] |
+| [[powercfg /batteryreport]] | تقرير HTML عن البطارية: السعة الأصلية والحالية ودورات الشحن | (اتشغّل فعلًا) [[powercfg /batteryreport /output "C:\lab\br.html"]] طبع [[Battery life report saved to file path C:\lab\br.html.]] وكود 0 من غير أدمن. افتحه في المتصفح وقارن [[DESIGN CAPACITY]] بـ [[FULL CHARGE CAPACITY]] |
+| [[powercfg /sleepstudy]] | تقرير عن كل sleep: مين صرف بطارية وانت قافل الشاشة | (اتشغّل فعلًا) من نافذة عادية: [[This command requires administrator privileges and must be executed from an elevated command prompt.]] وكود 1 |
+| [[powercfg /hibernate]] | [[/hibernate on]] أو [[off]]: شغّل أو اقفل الـ hibernate وملف [[hiberfil.sys]] | من الوثائق، محتاج أدمن. [[off]] بيوفّر مساحة على الديسك قد جزء كبير من الرامات، وبيقفل Fast Startup معاه |
+
 ---
 
 ## الخلاصة
@@ -1385,6 +1469,7 @@ Power Scheme GUID: 27fa6203-3987-4dcc-918d-748559d549ec  (Performance)
         },
         {
           cmd: "curl.exe",
+          ref: [{ t: "curl man page", url: "https://curl.se/docs/manpage.html" }],
           title: "نزّل ملف واتأكد إنه سليم",
           desc: R`[[curl]] موجود جوه ويندوز 10 (من نسخة 1803) و 11 من غير تسطيب، وبينزّل أي ملف من لينك من سطر الأوامر. ومعاه [[certutil -hashfile]] تتأكد إن الملف اللي نزل هو نفسه اللي صاحبه رفعه.
 
@@ -1727,6 +1812,74 @@ certutil -hashfile node-v22.20.0-win-x64.zip SHA256
 
 ---
 
+## ٧. curl مع API: الـ switches اللي هتحتاجها
+
+التحميل نص شغل curl، والنص التاني إنك تكلّم API: تبعت method و headers وبيانات وتقرا الرد. الجداول دي اتجربت من CMD على ويندوز 11 (curl 8.23 اللي في [[System32]]) على **سيرفر معمل** على نفس الجهاز: سكربت Node صغير شغال على [[127.0.0.1:8080]] بيرجّع الطلب اللي وصله كـ JSON (الـ method والمسار والـ headers والـ body)، وفيه صفحة [[/missing]] بترد 404، و [[/secret]] محتاجة يوزر وباسورد، و [[/flaky]] بترد 503 مرتين وبعدين 200، و [[/slow]] بتستنى ٥ ثواني، ونسخة HTTPS على [[8443]] بشهادة self-signed. ليه محلي؟ عشان الناتج يبقى ثابت ومفيش بيانات حقيقية ولا VPN بيغيّر الرد.
+
+### شوف الطلب والرد
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[curl -s]] | silent: شيل جدول التقدم ورسايل الخطأ | [[curl.exe http://127.0.0.1:8080/ -o out1.json]] طبع جدول [[% Total % Received...]] على الشاشة، ونفس الأمر بـ [[-s]] مطبعش حاجة وكود 0. وفي سكربت استخدم [[-sS]]: ساكت، بس لو فيه خطأ يطبعه |
+| [[curl -I]] | هات الـ headers بس (طلب HEAD) من غير الصفحة | [[curl.exe -I http://127.0.0.1:8080/missing]] طبع [[HTTP/1.1 404 Not Found]] و [[Content-Type: text/plain]] و [[Date]] ومن غير جسم الصفحة |
+| [[curl -v]] | verbose: اطبع كل حاجة اتبعتت ورجعت | السطور اللي بتبدأ بـ [[>]] هي اللي curl بعته، و [[<]] اللي السيرفر رد بيه، و [[*]] كلام curl نفسه (الاتصال وTLS). شوف الـ fence تحت الجدول |
+| [[curl -w]] | اطبع معلومة بعد ما يخلص: [[%{http_code}]] و [[%{time_total}]] وغيرهم | [[curl.exe -s -o nul -w "code=%%{http_code} time=%%{time_total}\n" http://127.0.0.1:8080/]] جوه ملف .bat طبع [[code=200 time=0.001005]]. جوه .bat الـ [[%]] لازم تبقى [[%%]]، وفي الكونسول مباشرة [[%]] واحدة |
+
+~~~text curl.exe -v http://127.0.0.1:8080/ (اتشغّل فعلًا، من غير جدول التقدم)
+*   Trying 127.0.0.1:8080...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8080) from 127.0.0.1 port 56094
+* using HTTP/1.x
+> GET / HTTP/1.1
+> Host: 127.0.0.1:8080
+> User-Agent: curl/8.23.0
+> Accept: */*
+>
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Content-Type: application/json
+< Date: Wed, 23 Dec 2026 10:48:43 GMT
+< Connection: keep-alive
+< Keep-Alive: timeout=5
+< Transfer-Encoding: chunked
+<
+{ [90 bytes data]
+* Connection #0 to host 127.0.0.1:8080 left intact
+{"method":"GET","url":"/","accept":"*/*","token":null,"type":null,"body":null}
+~~~
+
+كلام [[-v]] بيطلع على stderr، فعشان تدوّر فيه بـ [[findstr]] لازم [[2>&1]] قبل الـ pipe (درس [[| > >> 2>&1]]).
+
+### ابعت طلب
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[curl -X]] | غيّر الـ method: [[DELETE]] و [[PUT]] و [[PATCH]] | [[curl.exe -s -X DELETE http://127.0.0.1:8080/items/7]] والسيرفر رد [[{"method":"DELETE","url":"/items/7",...}]] |
+| [[curl -H]] | ضيف header، وتكرره لكل واحد | [[curl.exe -s -H "X-Token: abc123" -H "Accept: application/json" http://127.0.0.1:8080/]]: السيرفر شاف [["accept":"application/json","token":"abc123"]]. وده مكان الـ API key عادة، فمتحطوش في سكربت بيترفع على git: خده من متغير [[%API_TOKEN%]] |
+| [[curl -d]] | ابعت بيانات في الـ body، والـ method بيبقى [[POST]] لوحده | [[curl.exe -s -d "name=Mona&age=30" http://127.0.0.1:8080/users]] وصل [[POST]] بـ [[application/x-www-form-urlencoded]]. ولـ JSON لازم تقوله النوع: [[curl.exe -s -H "Content-Type: application/json" -d "{\"name\":\"Mona\"}" ...]] وصل [[{"name":"Mona"}]]. في CMD التنصيص جوه التنصيص بيتكتب [[\"]]، والأسهل [[-d @body.json]] من ملف |
+| [[curl -u]] | يوزر وباسورد (Basic auth) | من غيره [[/secret]] رد [[login first]]، و [[curl.exe -s -u lab:pass123 ...]] رد [[welcome lab]]، وباسورد غلط [[-w "%%{http_code}"]] طبع [[401]]. ولو كتبت [[-u lab]] من غير باسورد curl بيسألك عليه، فمبيتسجلش في الـ history |
+
+### لما الدنيا تبوظ
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[curl --fail]] | هو [[-f]] باسمه الطويل: رد 400 وطالع = فشل بكود 22 | [[curl.exe -s http://127.0.0.1:8080/missing]] طبع [[no such page]] وكود **0** (curl شايف إنه جاب رد). بـ [[--fail]] مطبعش حاجة وكود 22، وبـ [[-sS --fail]] طبع [[curl: (22) The requested URL returned error: 404]] |
+| [[curl --retry]] | لو الرد خطأ مؤقت (زي 503 أو timeout) حاول تاني لحد [[n]] مرة | [[curl.exe -s --retry 3 --retry-delay 1 http://127.0.0.1:8080/flaky]] طبع [[busy]] (جسم الرد الفاشل اتكتب برضه!) وبعدين [[ok after 3 tries]] وكود 0. فلو بتحفظ في ملف بـ [[-o]]، curl بيكتب فوقه في كل محاولة والأخير هو اللي بيفضل |
+| [[curl --connect-timeout]] | أقصى وقت لـ **فتح** الاتصال بالثواني | [[curl.exe -s --connect-timeout 2 http://127.0.0.1:8099/]] (بورت مقفول) رجع على طول بكود 7 ([[Failed to connect]])، لأن الجهاز رفض فورًا. الـ timeout بيفرق لما السيرفر مبيردش خالص (فايروول بيرمي الباكتات): من غيره ممكن يستنى دقيقتين. ولوقت الطلب كله استخدم [[-m]]: [[curl.exe -sS -m 2 http://127.0.0.1:8080/slow]] طلّع [[curl: (28) Operation timed out after 2011 milliseconds with 0 bytes received]] |
+| [[curl -k]] | كمّل حتى لو شهادة HTTPS مش موثوقة | [[curl.exe -sS https://127.0.0.1:8443/]] (شهادة self-signed) طلّع [[curl: (60) schannel: SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.]]، وبـ [[-k]] جاب الرد. استخدمه على سيرفر معمل بتاعك بس: على النت معناه «أي حد في النص يقدر يقرا ويغيّر» |
+| [[curl -x]] | ابعت الطلب عن طريق proxy | [[curl.exe -s -x http://127.0.0.1:8080 http://shop.example/prices]]: الطلب راح للسيرفر المحلي، والمسار اللي وصله كان الرابط كامل [[http://shop.example/prices]]، وده شكل الطلب اللي أي proxy بيستقبله. في الشركات بيبقى [[-x http://proxy.company:3128]] |
+
+### الأكواد اللي ظهرت
+
+| الكود | معناه |
+|---|---|
+| 0 | تمام (حتى لو الرد 404، من غير [[--fail]]) |
+| 7 | معرفش يتصل (البورت مقفول أو السيرفر واقف) |
+| 22 | الرد 400 أو أكتر، مع [[--fail]] |
+| 28 | timeout |
+| 60 | الشهادة مش موثوقة |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -1763,6 +1916,7 @@ certutil -hashfile node-v22.20.0-win-x64.zip SHA256`
         },
         {
           cmd: "winget upgrade",
+          ref: [{ t: "Microsoft Learn: winget", url: "https://learn.microsoft.com/en-us/windows/package-manager/winget/" }],
           title: "حدّث كل البرامج بأمر واحد",
           desc: R`[[winget upgrade]] بيقارن البرامج المتسطبة على جهازك بآخر نسخة في مصادر winget، ويوريك اللي ليه تحديث، ويحدّثه واحد واحد أو كله مرة واحدة. ومعاه [[winget export]] و [[winget import]] بتنقل لستة برامجك لجهاز جديد.
 
@@ -2022,6 +2176,41 @@ winget import -i "%USERPROFILE%\apps.json" --accept-package-agreements
 
 ---
 
+## ٦. باقي أوامر winget: [[winget show]] و [[winget list]] و [[winget install]]
+
+اتجربت من CMD عادي بـ [[--disable-interactivity]] (عشان ميقفش يسأل). اللي بيسطّب أو بيشيل برامج من الوثائق ومتشغّلش:
+
+| الأمر | بيعمل إيه | جربته |
+|---|---|---|
+| [[winget show --id Git.Git -e]] | كل تفاصيل برنامج في المصدر قبل ما تسطّبه | (اتشغّل فعلًا) طبع [[Found Git [Git.Git]]] و [[Version: 2.56.1.2]] و [[Publisher:]] و [[License: GPL-2.0]] وملاحظات النسخة، وفي الآخر قسم [[Installer:]] فيه [[Installer Type: inno]] و [[Installer Url:]] و [[Installer SHA256: 4666c082...]]. يعني تعرف هينزل منين وبصمته قبل ما تسطّب. و [[winget show --id Lab.NoSuchApp -e]] طبع [[No package found matching input criteria.]] وكود [[-1978335212]] |
+| [[winget list --id Git.Git -e]] | البرنامج ده متسطّب على جهازك؟ وبأنهي نسخة | (اتشغّل فعلًا) جدول [[Name Id      Version  Source]] وتحته [[Git  Git.Git 2.56.1.2 winget]] وكود 0. [[winget list]] لوحده بيعرض كل البرامج، حتى اللي متسطّبتش بـ winget |
+| [[winget --id]] | دوّر بالـ Id (زي [[Git.Git]]) مش بالاسم | الاسم ممكن يطابق برامج كتير، الـ Id فريد. في أي سكربت اكتب [[--id]] |
+| [[winget -e]] | exact: تطابق كامل مش جزء من الكلمة | من غيره [[--id Git]] بيطابق [[Git.Git]] و [[GitHub.cli]] وأي Id فيه Git. [[--id X -e]] = البرنامج ده بالظبط |
+| [[winget search]] | دوّر في المصدر | (درس التمرين ٣) على جهاز التجربة علّق ورا الـ VPN. الشكل: [[winget search --id Git.Git -e]] |
+| [[winget install]] | سطّب برنامج | من الوثائق: [[winget install --id Git.Git -e --silent --accept-package-agreements --accept-source-agreements]]. [[--silent]] من غير نوافذ، و [[--scope user]] ليوزرك بس من غير أدمن لو البرنامج بيدعمه، و [[--version 2.55.0]] نسخة معيّنة |
+| [[winget uninstall]] | شيل برنامج | من الوثائق: [[winget uninstall --id Git.Git -e --silent]] |
+| [[winget export]] | اكتب لستة برامجك في JSON (الخطوة ٤) | [[winget export -o apps.json]] |
+| [[winget import]] | سطّب اللي في ملف [[export]] (الخطوة ٥) | [[winget import -i apps.json --accept-package-agreements]] |
+
+---
+
+## ٧. [[msiexec]]: لما المثبّت ملف .msi (من الوثائق)
+
+برامج كتير (خصوصًا في الشركات) بتيجي ملف [[.msi]] بدل [[.exe]]، و [[msiexec]] هو اللي بيسطّبه. حتى [[msiexec /?]] بيفتح **شباك** مش نص في الكونسول، عشان كده الجدول ده كله من صفحة Microsoft Learn ومتشغّلش (التسطيب بيغيّر الجهاز):
+
+| الـ switch | بيعمل إيه | مثال |
+|---|---|---|
+| [[msiexec /i]] | install: سطّب الملف | [[msiexec /i "C:\lab\tool.msi"]] |
+| [[msiexec /x]] | uninstall: شيله (بالملف أو بالـ Product Code بتاعه) | [[msiexec /x "C:\lab\tool.msi"]] أو [[msiexec /x {GUID}]] |
+| [[msiexec /qn]] | من غير أي شباك خالص (quiet, no UI) | [[msiexec /i tool.msi /qn]] في سكربت تسطيب على أجهزة كتير. لو محتاج أدمن ومش أدمن بيفشل ساكت، فلازم اللوج |
+| [[msiexec /passive]] | شريط تقدّم بس، من غير أسئلة | للي عايز يشوف إنه شغال |
+| [[msiexec /norestart]] | متعملش restart لوحدك حتى لو التسطيب محتاجه | دايمًا مع [[/qn]] في الشغل، عشان الجهاز ميقفلش في وش حد. كود 3010 = «اتسطّب ومحتاج restart» |
+| [[msiexec /l*v]] | لوج مفصّل لكل حاجة ([[*]] كل الأنواع، و [[v]] verbose) | [[msiexec /i tool.msi /qn /l*v "C:\lab\install.log"]]. لما التسطيب يفشل دوّر في اللوج على [[return value 3]] |
+
+والأكواد المشهورة: 0 تمام، و 1602 اليوزر لغى، و 1603 فشل عام (افتح اللوج)، و 3010 محتاج restart. [[net helpmsg 1603]] بيطبع معناها. والفرق عن winget: winget بيدوّر وينزّل ويتأكد من البصمة، و [[msiexec]] بيسطّب ملف عندك أصلًا.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -2050,6 +2239,7 @@ winget import -i "%USERPROFILE%\apps.json" --accept-package-agreements
         },
         {
           cmd: "mklink",
+          ref: [{ t: "Microsoft Learn: mklink", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mklink" }],
           title: "فولدر بيشاور على مكان تاني (junction)",
           desc: R`[[mklink]] بيعمل «لينك» في نظام الملفات: اسم شكله فولدر أو ملف عادي، بس محتواه في مكان تاني. أي برنامج يفتح اللينك بيشتغل على الأصل من غير ما يعرف، فتقدر تنقل فولدر تقيل من C لدرايف تاني من غير ما تبوّظ البرامج اللي بتدوّر عليه في مكانه القديم.
 
@@ -2357,6 +2547,14 @@ rmdir shortcut
 | symlink ملف | [[mklink link file]] | ملف | زي اللي فوقه |
 | hard link | [[mklink /H link file]] | ملف، نفس الدرايف | لأ |
 
+### الـ switches واحد واحد (اتشغّل فعلًا من نافذة عادية)
+
+| الـ switch | جربته | يعني إيه |
+|---|---|---|
+| [[mklink /d]] | [[mklink /d dlink realdir]] طلّع [[You do not have sufficient privilege to perform this operation.]] وكود 1 | symlink لفولدر محتاج أدمن أو Developer Mode. الحروف مش فارقة: [[/d]] زي [[/D]] |
+| [[mklink /h]] | [[mklink /h hlink.txt realfile.txt]] طبع [[Hardlink created for hlink.txt <<===>> realfile.txt]]. وبعد [[echo more>>hlink.txt]]، [[type realfile.txt]] طبع [[f]] و [[more]]: نفس البيانات | عشان تعرف كل أسامي الملف: [[fsutil hardlink list realfile.txt]] طبع [[\lab\realfile.txt]] و [[\lab\hlink.txt]] (المسار من غير حرف الدرايف). و [[dir]] بيوري الـ hard link ملف عادي بحجمه، مش [[<SYMLINK>]] |
+| [[mklink /j]] | [[mklink /j jlink realdir]] طبع [[Junction created for jlink <<===>> realdir]]، و [[dir]] طبع [[<JUNCTION>     jlink [C:\lab\realdir]]] | ده اللي بيشتغل من غير أدمن للفولدرات |
+
 ---
 
 ## كود الحل: نقل فولدر تقيل
@@ -2398,6 +2596,7 @@ dir /al`
         },
         {
           cmd: "sfc و DISM",
+          ref: [{ t: "Microsoft Learn: sfc", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sfc" }, { t: "Microsoft Learn: dism", url: "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/what-is-dism" }],
           title: "صلّح ملفات ويندوز البايظة",
           desc: R`[[sfc /scannow]] بيفحص ملفات ويندوز المحمية ويرجّع أي ملف بايظ أو ناقص من نسخة سليمة، و [[DISM]] بيصلّح المخزن اللي sfc بياخد منه النسخ السليمة. الترتيب اللي Microsoft بتقوله: DISM الأول وبعده sfc، والاتنين من CMD كأدمن.
 
@@ -2613,6 +2812,22 @@ findstr /c:"[SR]" %windir%\Logs\CBS\CBS.log > "%USERPROFILE%\sfcdetails.txt"
 
 ---
 
+## switches تانية لـ sfc و DISM
+
+اتجرّبت من نافذة عادية عشان أشوف الرفض (اتشغّل فعلًا)، والشغل الحقيقي من الوثائق لأنه محتاج أدمن وبيصلّح ملفات النظام:
+
+| الـ switch | بيعمل إيه | اللي حصل / من الوثائق |
+|---|---|---|
+| [[sfc /scanfile]] | افحص **وصلّح** ملف واحد بس بدل الويندوز كله | [[sfc /scanfile=C:\Windows\System32\notepad.exe]]: ثواني بدل ربع ساعة لما عارف الملف البايظ |
+| [[sfc /verifyfile]] | افحص ملف واحد من غير تصليح | [[sfc /verifyfile=C:\Windows\System32\notepad.exe]] من نافذة عادية طبع [[You must be an administrator running a console session in order to use the sfc utility.]] (بمسافات بين الحروف لما اتحوّل، لأنه UTF-16) وكود 1 |
+| [[sfc /offwindir]] | فولدر الويندوز **التاني** اللي هتصلّحه (مش الشغال) | من Command Prompt بتاع Advanced Startup ([[shutdown /r /o]]) لما الويندوز مش بيفتح: [[sfc /scannow /offbootdir=C:\ /offwindir=C:\Windows]]. هناك حرف الدرايف ممكن يبقى [[D:]]، فاتأكد بـ [[dir]] الأول |
+| [[sfc /offbootdir]] | الدرايف اللي عليه ملفات الإقلاع للويندوز ده | دايمًا مع [[/offwindir]] |
+| [[dism /get-features]] | لستة features الويندوز وحالة كل واحدة ([[Enabled]] و [[Disabled]]) | [[dism /online /get-features]] من نافذة عادية: [[Error: 740]] و [[Elevated permissions are required to run DISM.]] وكود 740. من نافذة أدمن: [[dism /online /get-features /format:table]] |
+| [[dism /enable-feature]] | شغّل feature باسمها | [[dism /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all]] (WSL مثلًا). بيسطّب حاجات وممكن يطلب restart: [[/norestart]] يأجّله |
+| [[dism /startcomponentcleanup]] | امسح النسخ القديمة من ملفات التحديثات في [[WinSxS]] | [[dism /online /cleanup-image /startcomponentcleanup]] بيرجّع مساحة. ومع [[/resetbase]] مش هتقدر تشيل تحديث قديم بعدها |
+
+---
+
 ## الخلاصة
 
 | الترتيب | الأمر | ليه |
@@ -2637,6 +2852,7 @@ findstr /c:"[SR]" %windir%\Logs\CBS\CBS.log > "%USERPROFILE%\sfcdetails.txt"
         },
         {
           cmd: "chkdsk",
+          ref: [{ t: "Microsoft Learn: chkdsk", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk" }],
           title: "افحص الديسك وصلّح نظام الملفات",
           desc: R`[[chkdsk]] (check disk) بيفحص نظام الملفات على درايف (NTFS أو FAT) ويقولك فيه أخطاء ولا لأ، ومع [[/f]] أو [[/r]] بيصلّحها. محتاج CMD كأدمن في كل الحالات.
 
@@ -2847,6 +3063,94 @@ Cannot query state of drive C:
 
 ---
 
+## switches الفحص الأسرع
+
+[[chkdsk C: /i /c]] من نافذة عادية (اتشغّل فعلًا) طبع [[Access Denied as you do not have sufficient privileges or the disk may be locked by another process.]] و errorlevel 3. الباقي من الوثائق:
+
+| الـ switch | بيعمل إيه | إمتى |
+|---|---|---|
+| [[chkdsk /i]] | NTFS بس: فحص أخف للـ index entries | فحص أسرع على درايف كبير، على حساب إنه ممكن يفوّت مشاكل |
+| [[chkdsk /c]] | NTFS بس: متفحصش الدواير جوه شجرة الفولدرات | نفس فكرة [[/i]]، وغالبًا الاتنين مع بعض |
+| [[chkdsk /spotfix]] | صلّح المشاكل اللي اتسجّلت قبل كده بس، في ثواني بدل فحص كامل | بعد [[chkdsk C: /scan]] (اللي بيشتغل والدرايف شغال): [[chkdsk C: /spotfix]] بيصلّح اللي اتلقى. على [[C:]] بيتعمل في الإقلاع الجاي |
+
+---
+
+## [[defrag]]: ترتيب الديسك (Optimize Drives)
+
+chkdsk بيصلّح الأخطاء، و [[defrag]] بيرتّب: على الهارد العادي (HDD) بيجمّع أجزاء الملف المتفرّقة جنب بعض فالقراية تبقى أسرع، وعلى الـ SSD بيعمل [[retrim]] (بيقول للـ SSD أنهي أماكن فاضية) ومبيعملش defrag. ويندوز بيعمله لوحده كل أسبوع (شباك Optimize Drives)، فنادرًا ما هتحتاجه بإيدك.
+
+جربت التحليل بس من نافذة عادية (اتشغّل فعلًا):
+
+~~~text defrag C: /A
+The storage optimizer cannot start because you have insufficient privileges to perform this operation. (0x89000024)
+~~~
+
+و errorlevel **0** رغم إنه معملش حاجة، فسكربت بيعتمد على الكود هيفتكره نجح. الـ switches من [[defrag /?]] (اتشغّل) والتشغيل الحقيقي محتاج أدمن:
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[defrag /a]] | analyze: حلّل بس وقول نسبة التفتت، من غير ما ترتّب. ابدأ بيه دايمًا |
+| [[defrag /o]] | optimize: اعمل الصح لنوع الديسك (defrag للهارد، retrim للـ SSD). ده اللي تستخدمه بدل ما تختار بنفسك |
+| [[defrag /l]] | retrim بس (SSD) |
+| [[defrag /c]] | كل الدرايفات مرة واحدة ([[/AllVolumes]]) |
+| [[defrag /h]] | أولوية عادية بدل المنخفضة (الافتراضي low عشان ميبطّأش شغلك) |
+| [[defrag /m]] | كل الدرايفات بالتوازي في الخلفية |
+| [[defrag /u]] | اطبع نسبة التقدم على الشاشة |
+| [[defrag /v]] | verbose: إحصائيات التفتت بالتفصيل |
+
+في نافذة أدمن: [[defrag C: /A /V]] (تحليل مفصّل) وبعدين [[defrag C: /O /U]] لو محتاج.
+
+---
+
+## [[cleanmgr]]: تنضيف الديسك (من الوثائق)
+
+[[cleanmgr]] هو شباك Disk Cleanup: بيمسح ملفات مؤقتة وكاش التحديثات وسلة المهملات. كله شبابيك، فالجدول من صفحة Microsoft Learn ومتشغّلش (بيمسح فعلًا):
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[cleanmgr /sageset]] | [[cleanmgr /sageset:1]] بيفتح الشباك تختار فيه أنواع الملفات، ويحفظ اختيارك تحت الرقم 1 (من 0 لـ 9999) |
+| [[cleanmgr /sagerun]] | [[cleanmgr /sagerun:1]] ينضّف باختيار رقم 1 من غير أسئلة: ده اللي بتحطه في مهمة مجدولة ([[schtasks]]) |
+| [[cleanmgr /tuneup]] | زي [[/sageset]] و [[/sagerun]] مع بعض بنفس الرقم |
+
+والبديل اللي يتشاف في سكربت: [[del /q /s "%TEMP%\*"]] (درس clean-temp.bat) أو Storage Sense في الإعدادات.
+
+---
+
+## [[format]] و [[label]]: الفلاشة من غير diskpart
+
+لو الفلاشة ليها حرف أصلًا ومحتاج بس تمسحها أو تغيّر اسمها، مش محتاج diskpart (درس diskpart). وبعد format شغّل [[chkdsk E:]] لو شاكك في الفلاشة.
+
+### [[format]] (من الوثائق)
+
+[[format]] بيمسح الدرايف **كله** ويعمل نظام ملفات جديد، ومفيش رجوع. عشان كده متشغّلش في المعمل خالص، حتى [[format /?]]:
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[format /fs]] | نظام الملفات: [[NTFS]] للديسكات، و [[exFAT]] لفلاشة بتتنقل بين ويندوز وماك، و [[FAT32]] لأجهزة قديمة (ملف أكبر من 4GB ممنوع) |
+| [[format /v]] | الاسم (label) الجديد |
+| [[format /q]] | quick: يمسح جدول الملفات بس من غير ما يفحص كل sector. ثواني بدل ساعات |
+
+المثال: [[format E: /fs:exFAT /v:LABUSB /q]]. بيسأل [[Proceed with Format (Y/N)?]] وبيقول الحرف تاني، فاقرا الحرف كويس: [[C:]] هنا معناها ويندوز نفسه.
+
+### [[label]]
+
+[[label]] بيغيّر اسم الدرايف اللي بيظهر في Explorer وفي [[vol]]:
+
+~~~text label /? (اتشغّل فعلًا، جزء)
+Creates, changes, or deletes the volume label of a disk.
+
+LABEL [drive:][label]
+LABEL [/MP] [volume] [label]
+~~~
+
+- [[label E: LABUSB]] بيغيّر الاسم على طول من غير سؤال.
+- [[label E:]] من غير اسم **بيسألك** على الاسم الجديد، و Enter فاضي بيسأل «امسح الاسم؟». فمتكتبهاش في سكربت.
+- [[vol E:]] (درس ver / vol) يعرض الاسم من غير ما يغيّر حاجة.
+
+تغيير الاسم بيغيّر الجهاز فمتجرّبش هنا، وعلى [[C:]] محتاج أدمن.
+
+---
+
 ## الخلاصة
 
 | الإضافة | بتعمل إيه | الدرايف بيقف؟ |
@@ -2872,6 +3176,7 @@ Cannot query state of drive C:
         },
         {
           cmd: "diskpart",
+          ref: [{ t: "Microsoft Learn: diskpart", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/diskpart" }],
           title: "صلّح فلاشة: حجم غلط أو write protected أو RAW",
           desc: R`[[diskpart]] أداة الديسكات والبارتيشنات في ويندوز، وبتشتغل في نافذة لوحدها بـ prompt [[DISKPART>]] ومحتاجة أدمن. أشهر استخدام: فلاشة بتقول حجمها 32 ميجا وهي 32 جيجا، أو «The disk is write protected»، أو ويندوز بيقولك «You need to format the disk» (RAW)، فتمسح جدولها خالص وتعملها من الأول.
 
@@ -3101,6 +3406,10 @@ DISKPART> exit
 
 [[assign]] من غير حرف بيدّي أول حرف فاضي، والفلاشة تظهر في Explorer. و [[exit]] يخرج ويقفل النافذة.
 
+### [[diskpart /s]]: سكربت بدل الكتابة (من الوثائق)
+
+[[diskpart /s steps.txt]] بيقرا الأوامر من ملف نصي، سطر لكل أمر، بدل ما تكتبهم في [[DISKPART>]]. وده بيتستخدم في تجهيز أجهزة كتير بنفس الشكل. بس كل غلطة بتتنفّذ من غير ما تشوفها، فالملف لازم يبدأ بـ [[list disk]] وتراجع رقم الديسك بإيدك قبل أي [[clean]]. و [[diskpart]] محتاج أدمن (بيطلّع UAC حتى مع [[/?]]، عشان كده مشغّلتهوش في المعمل). و errorlevel بعده: 0 تمام، وغير كده فيه أمر فشل.
+
 ---
 
 ## الخلاصة
@@ -3132,6 +3441,7 @@ DISKPART> exit
         },
         {
           cmd: "pnputil و driverquery",
+          ref: [{ t: "Microsoft Learn: pnputil", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/pnputil" }, { t: "Microsoft Learn: driverquery", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/driverquery" }],
           title: "الدرايفرات: اعرضها واعملها باك أب قبل الفرمتة",
           desc: R`[[driverquery]] بيعرض كل الدرايفرات المسجلة على الجهاز، و [[pnputil]] بيدير «مخزن الدرايفرات» (driver store): يعرض الدرايفرات اللي اتسطبت من برا ويندوز، ويصدّرها لفولدر، ويسطّبها من فولدر. أهم استخدام: قبل ما تفرمت خد نسخة من كل درايفرات جهازك، وبعد الفرمتة سطّبها بأمر واحد.
 
@@ -3352,11 +3662,11 @@ pnputil /enum-devices /problem
 [[/enum-devices]] الأجهزة نفسها مش الدرايفرات، و [[/class Display]] كروت الشاشة بس.
 
 ~~~text الناتج (مختصر)
-Device Description:         AMD Radeon(TM) Graphics
+Device Description:         LAB Integrated Graphics
 Status:                     Started
 Driver Name:                oem54.inf
 
-Device Description:         NVIDIA GeForce RTX 3070 Laptop GPU
+Device Description:         LAB Discrete GPU
 Status:                     Started
 Driver Name:                oem71.inf
 ~~~
@@ -3406,6 +3716,36 @@ pnputil /add-driver D:\DriversBackup\*.inf /subdirs /install
 
 ---
 
+## كل الـ switches في جدولين
+
+اتجربت من نافذة عادية. أسامي الأجهزة والدرايفرات الحقيقية مش متكتبة هنا: اتكتبت العناوين وشكل الناتج بس.
+
+### pnputil
+
+| الـ switch | بيعمل إيه | جربته |
+|---|---|---|
+| [[pnputil /enum-devices]] | لستة الأجهزة | (اتشغّل فعلًا) [[pnputil /enum-devices /class Volume]] طبع لكل جهاز [[Instance ID:]] و [[Device Description:]] و [[Class Name:]] و [[Class GUID:]] و [[Manufacturer Name:]] و [[Status:                     Started]]. ومعاه [[/problem]] بيوريك الأجهزة اللي فيها مشكلة بس |
+| [[pnputil -e]] | الشكل القديم لـ [[/enum-drivers]]: الدرايفرات المتسطّبة | (اتشغّل فعلًا) طلّع 1040 سطر، لكل درايفر [[Published name]] و [[Driver package provider]] و [[Class]] و [[Driver date and version]] و [[Signer name]]. و [[/enum-drivers]] الجديد فيه تفاصيل أكتر (1310 سطر) |
+| [[pnputil /scan-devices]] | دوّر على أجهزة جديدة اتركّبت (زي Scan for hardware changes) | (اتشغّل فعلًا) من نافذة عادية: [[Failed to scan for devices.]] و [[Access is denied.]] وكود 5 |
+| [[pnputil /export-driver]] | انسخ درايفر متسطّب لفولدر | من الوثائق: [[pnputil /export-driver * C:\lab\drivers]] قبل ما تعيد تسطيب الويندوز، وبعدين [[/add-driver ... /subdirs /install]] |
+| [[pnputil /delete-driver]] | امسح درايفر من مخزن الدرايفرات باسمه [[oemNN.inf]] | من الوثائق، أدمن: [[pnputil /delete-driver oem12.inf]]، ولو جهاز لسه بيستخدمه لازم [[/uninstall]] أو [[/force]] |
+| [[pnputil -a]] | الشكل القديم لـ [[/add-driver]] | [[pnputil -a driver.inf]] (من الوثائق) |
+| [[pnputil -i]] | مع [[-a]] في الشكل القديم: وسطّبه كمان | [[pnputil -i -a driver.inf]] = [[/add-driver driver.inf /install]] |
+| [[pnputil -d]] | الشكل القديم لـ [[/delete-driver]] | [[pnputil -d oem12.inf]] |
+
+الأشكال القديمة ([[-a]] و [[-d]] و [[-e]] و [[-i]]) لسه شغالة عشان سكربتات قديمة، بس اكتب الجديدة.
+
+### driverquery
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[driverquery /fo]] | الشكل: [[table]] (الافتراضي) أو [[list]] أو [[csv]] | [[driverquery /fo csv]] أول سطر [["Module Name","Display Name","Driver Type","Link Date"]] |
+| [[driverquery /nh]] | من غير العناوين | [[driverquery /fo csv /nh \| find /c ","]] عدّ 466 درايفر |
+| [[driverquery /v]] | تفاصيل: الحالة وطريقة التشغيل والمسار | العناوين بقت [["Module Name","Display Name","Description","Driver Type","Start Mode","State","Status",...,"Path",...]]. [[State]] بيقولك [[Running]] ولا [[Stopped]] |
+| [[driverquery /si]] | معلومات التوقيع: الدرايفر موقّع ولا لأ ومين عمله | العناوين [["DeviceName","InfName","IsSigned","Manufacturer"]]. درايفر [[IsSigned]] بتاعه [[FALSE]] يستاهل تسأل جه منين |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -3433,12 +3773,13 @@ pnputil /add-driver D:\DriversBackup\*.inf /subdirs /install
 [[Class Name: System]]
 [[Driver Version: 08/01/2024 6.0.0.79]]
 [[Signer Name: Microsoft Windows Hardware Compatibility Publisher]]
-و [[/enum-devices /class Display]] عرض [[AMD Radeon(TM) Graphics]] بـ [[Driver Name: oem54.inf]] و [[NVIDIA GeForce RTX 3070 Laptop GPU]] بـ [[oem71.inf]]، والاتنين [[Status: Started]]. و [[/enum-devices /problem]] طلّع [[No devices were found on the system.]] (مفيش جهاز فيه مشكلة). و [[driverquery]] أول سطوره [[Module Name  Display Name  Driver Type  Link Date]] وتحتها [[1394ohci  1394 OHCI Compliant Ho  Kernel]] (العمود بيقص الاسم الطويل، و [[/fo list]] بيعرضه كامل).
+و [[/enum-devices /class Display]] عرض [[LAB Integrated Graphics]] بـ [[Driver Name: oem54.inf]] و [[LAB Discrete GPU]] بـ [[oem71.inf]]، والاتنين [[Status: Started]]. و [[/enum-devices /problem]] طلّع [[No devices were found on the system.]] (مفيش جهاز فيه مشكلة). و [[driverquery]] أول سطوره [[Module Name  Display Name  Driver Type  Link Date]] وتحتها [[1394ohci  1394 OHCI Compliant Ho  Kernel]] (العمود بيقص الاسم الطويل، و [[/fo list]] بيعرضه كامل).
 
 (تصدير الكل والـ add مشغّلتهمش هنا: الـ add محتاج أدمن وبيسطّب درايفرات. جرّبت تصدير درايفر واحد بس من CMD عادي، وطبع [[Driver package exported successfully.]].) الـ export بيعمل فولدر لكل درايفر وبيطبع سطر لكل واحد وهو بيصدّره، وبعد الفرمتة الـ add بيطبع كل inf اتضاف وهل اتسطب على جهاز.`
         },
         {
           cmd: "sc و net start",
+          ref: [{ t: "Microsoft Learn: sc", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-query" }, { t: "Microsoft Learn: Net commands", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh875576(v=ws.11)" }],
           title: "الخدمات: اعرض وشغّل ووقّف",
           desc: R`الخدمات (services) برامج بتشتغل في الخلفية من غير نافذة: Windows Update، والطباعة، و Docker، وقواعد البيانات اللي بتسطّبها. [[sc]] و [[net start]] بيعرضوها ويشغّلوها ويوقفوها، وبيغيّروا هل تشتغل لوحدها مع الجهاز.
 
@@ -3595,12 +3936,14 @@ NoSuchLabSvc: not installed (1060)
 net start
 ~~~
 
-~~~text الناتج (أوله)
+~~~text الناتج (سطور منه، اتشغّل فعلًا)
 These Windows services are started:
 
-   AMD Crash Defender Service
-   AMD External Events Utility
-   AMD User Experience Program Data Uploader
+   Application Information
+   Background Tasks Infrastructure Service
+   Base Filtering Engine
+   DHCP Client
+   DNS Client
 ~~~
 
 لستة بالأسامي **الظاهرة** للخدمات الشغالة بس، وعندي كانت 149.
@@ -3613,7 +3956,7 @@ These Windows services are started:
 sc query Spooler
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 SERVICE_NAME: Spooler
         TYPE               : 110  WIN32_OWN_PROCESS  (interactive)
         STATE              : 4  RUNNING
@@ -3656,7 +3999,7 @@ sc qc Spooler
 
 [[qc]] = query config: الإعدادات مش الحالة.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا، سطور منه)
 [SC] QueryServiceConfig SUCCESS
 
 SERVICE_NAME: Spooler
@@ -3686,7 +4029,7 @@ SERVICE_NAME: Spooler
 sc getkeyname "Print Spooler"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 [SC] GetServiceKeyName SUCCESS
 Name = Spooler
 ~~~
@@ -3711,6 +4054,17 @@ Access is denied.
 ~~~
 
 [[5]] هو كود Access is denied في ويندوز كله، و [[%errorlevel%]] بعد [[net]] بيطلع [[2]].
+
+نفس الشغل بـ [[sc]] (من وثائق Microsoft، مااتشغّلش هنا لأنه بيوقف خدمة أو يعمل خدمة أو يمسحها):
+
+| الأمر | بيعمل إيه | الفرق عن [[net]] |
+|---|---|---|
+| [[sc stop Spooler]] | يبعت أمر الإيقاف ويرجع **على طول** بحالة [[STOP_PENDING]] | [[net stop]] بيستنى لحد ما الخدمة تقف فعلًا، وبيوقف الخدمات المعتمدة عليها بعد ما يسأل |
+| [[sc start Spooler]] | يبدأ الخدمة ويرجع بحالة [[START_PENDING]] | [[net start]] بيستنى، و [[sc start]] بيقبل arguments للخدمة |
+| [[sc create LabSvc binPath= "C:\lab\svc.exe"]] | يسجّل خدمة جديدة. المسافة **بعد** [[=]] لازمة زي [[start= demand]] | مفيش مقابل في [[net]] |
+| [[sc delete LabSvc]] | يعلّم الخدمة للمسح (بتتمسح فعلًا لما تقف وكل اللي فاتحها يقفله) | مفيش مقابل في [[net]] |
+
+في سكربت بيوقف خدمة ويكمّل شغل عليها، [[net stop]] أأمن لأنه بيستنى. ولو استخدمت [[sc stop]]، لف بـ [[sc query]] لحد ما [[STATE]] يبقى [[STOPPED]] (القسم ٢ فوق).
 
 ---
 
@@ -3742,11 +4096,11 @@ sc query state= all type= service | find /c "SERVICE_NAME"
 - [[sc query]] من غير اسم بيعرض الشغالة بس، و [[state= all]] كمان المتوقفة، و [[type= service]] خدمات بس من غير الدرايفرات.
 - [[| find /c "SERVICE_NAME"]] عدّ السطور اللي فيها الكلمة دي، وكل خدمة ليها سطر واحد منها.
 
-~~~text الناتج
-308
+~~~text الناتج (اتشغّل فعلًا: الرقم بيختلف من جهاز لجهاز ومن تحديث لتحديث)
+312
 ~~~
 
-308 خدمة متسطبة، منهم 149 شغالين.
+312 خدمة متسطبة، منهم 141 شغالين (في تشغيلة ٢٣ ديسمبر؛ كانوا 308 و 149 في جولة قبلها: الأرقام بتتغير مع التحديثات والبرامج).
 
 ---
 
@@ -3779,6 +4133,7 @@ sc query state= all type= service | find /c "SERVICE_NAME"
         },
         {
           cmd: "w32tm",
+          ref: [{ t: "Microsoft Learn: w32tm", url: "https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings" }],
           title: "ساعة الجهاز غلط؟ اعرف وزامن",
           desc: R`[[w32tm]] أداة خدمة الوقت في ويندوز (Windows Time): بتقولك آخر مرة الساعة اتزامنت إمتى ومن أنهي سيرفر، وتقيس الفرق بين ساعتك وسيرفر وقت، وتطلب مزامنة دلوقتي.
 
@@ -3908,12 +4263,15 @@ FAKE_OFF=-12.0000000s  → offset=-12.0000000s  clock is off by more than a seco
 w32tm /query /status
 ~~~
 
-~~~text الناتج
-Leap Indicator: 3(not synchronized)
-Stratum: 0 (unspecified)
+~~~text الناتج (اتشغّل فعلًا، ٢٣ ديسمبر)
+Leap Indicator: 0(no warning)
+Stratum: 5 (secondary reference - syncd by (S)NTP)
 Precision: -23 (119.209ns per tick)
-Last Successful Sync Time: unspecified
-Source: Local CMOS Clock
+Root Delay: 0.0744901s
+Root Dispersion: 8.3021853s
+ReferenceId: 0x14653909 (source IP:  20.101.57.9)
+Last Successful Sync Time: 12/23/2026 1:13:04 PM
+Source: time.windows.com,0x9
 Poll Interval: 10 (1024s)
 ~~~
 
@@ -3933,12 +4291,16 @@ Poll Interval: 10 (1024s)
 w32tm /query /peers
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 #Peers: 1
 
 Peer: time.windows.com,0x9
-State: Pending
-Time Remaining: 14369.9324478s
+State: Active
+Time Remaining: 15697.5811443s
+Mode: 3 (Client)
+Stratum: 4 (secondary reference - syncd by (S)NTP)
+PeerPoll Interval: 17 (out of valid range)
+HostPoll Interval: 10 (1024s)
 ~~~
 
 سيرفر واحد ([[time.windows.com]])، وحالته [[Pending]] (مستني)، وفاضل حوالي 4 ساعات على المحاولة الجاية. و [[0x9]] أعلام: [[0x1]] زامن كل فترة ثابتة + [[0x8]] اشتغل كـ client.
@@ -3980,8 +4342,8 @@ The current time is 10/6/2026 10:30:06 AM.
 w32tm /tz
 ~~~
 
-~~~text الناتج
-Time zone: Current:TIME_ZONE_ID_DAYLIGHT Bias: -120min (UTC=LocalTime+Bias)
+~~~text الناتج (اتشغّل فعلًا، في الشتا)
+Time zone: Current:TIME_ZONE_ID_STANDARD Bias: -120min (UTC=LocalTime+Bias)
   [Standard Name:"Egypt Standard Time" Bias:0min Date:(M:10 D:5 DoW:4)]
   [Daylight Name:"Egypt Daylight Time" Bias:-60min Date:(M:4 D:5 DoW:5)]
 ~~~
@@ -4075,6 +4437,7 @@ w32tm /config /manualpeerlist:"time.windows.com,0x9 pool.ntp.org,0x9" /syncfromf
         },
         {
           cmd: "wmic",
+          ref: [{ t: "Microsoft Learn: wmic", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wmic" }],
           title: "wmic اتشال: البديل من CMD",
           desc: R`[[wmic]] كان أمر في CMD بيجيب معلومات الجهاز (البروسيسور والديسكات والـ BIOS والعمليات)، وهتلاقيه في إجابات وسكربتات قديمة كتير. Microsoft شالته: من ويندوز 11 22H2 بقى ميزة اختيارية (Feature on Demand)، ومش موجود في التسطيبات الجديدة من 24H2، وبيتشال مع الترقية لـ 25H2. البديل [[Get-CimInstance]] في PowerShell، وبيتشغّل من CMD بسطر واحد.
 
@@ -4171,7 +4534,7 @@ Microsoft Windows 11 Home Single Language
 wmic cpu get name
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا، Build 26300)
 'wmic' is not recognized as an internal or external command,
 operable program or batch file.
 ~~~
@@ -4200,7 +4563,7 @@ powershell -NoProfile -Command "Get-CimInstance Win32_Processor | Select-Object 
 powershell -NoProfile -Command Get-CimInstance Win32_Processor | Select-Object Name
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 'Select-Object' is not recognized as an internal or external command,
 operable program or batch file.
 ~~~
@@ -4215,10 +4578,10 @@ CMD شاف [[|]] الأول، فاعتبرها pipe بتاعته وحاول يش
 
 خد الأعمدة دي بس، زي [[get name,numberofcores]] في wmic.
 
-~~~text الناتج
-Name                                    NumberOfCores NumberOfLogicalProcessors
-----                                    ------------- -------------------------
-AMD Ryzen 7 5800H with Radeon Graphics             8                        16
+~~~text الناتج (اتشغّل فعلًا، واسم المعالج متغيّر)
+Name                                            NumberOfCores NumberOfLogicalProcessors
+----                                            ------------- -------------------------
+LAB-CPU 8-Core Processor                                    8                        16
 ~~~
 
 8 cores حقيقية، وكل واحد بيشغّل اتنين في نفس الوقت (SMT)، فويندوز شايف 16.
@@ -4248,10 +4611,10 @@ LABSSD-B-1TB    1000202273280 OK
 powershell -NoProfile -Command "Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, LastBootUpTime"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Caption                                   Version    LastBootUpTime
 -------                                   -------    --------------
-Microsoft Windows 11 Home Single Language 10.0.26300 10/6/2026 9:23:44 AM
+Microsoft Windows 11 Home Single Language 10.0.26300 12/23/2026 11:02:52 AM
 ~~~
 
 [[Caption]] اسم النسخة، و [[Version]] رقمها (ويندوز 11 لسه رقمه 10.0، والـ build بعده)، و [[LastBootUpTime]] آخر مرة الجهاز فتح؛ لو تاريخ قديم، الجهاز معملش restart من زمان.
@@ -4290,7 +4653,7 @@ powershell -NoProfile -Command "(Get-CimInstance Win32_BIOS).SerialNumber"
             R`الـ serial بتاع الجهاز (للضمان).`
           ],
           sol: R`على ويندوز 11 (build 26300): [[wmic cpu get name]] طلّع [['wmic' is not recognized as an internal or external command,]] و errorlevel 9009. والبدايل اشتغلت من CMD:
-البروسيسور: [[AMD Ryzen 7 5800H with Radeon Graphics]] و [[8]] cores و [[16]] logical processors (في شكل جدول).
+البروسيسور: [[LAB-CPU 8-Core Processor]] و [[8]] cores و [[16]] logical processors (في شكل جدول).
 الديسكات: [[LABSSD-A-1TB  1024203640320  OK]] و [[LABSSD-B-1TB  1000202273280  OK]] (أسامي الموديلات اتغيّرت، والأحجام زي ما طلعت. الحجم بالبايت: حوالي 1 تيرا بحساب الشركات).
 ويندوز: [[Microsoft Windows 11 Home Single Language]] و [[10.0.26300]] ووقت آخر boot.
 والـ serial سطر واحد (مش هكتبه هنا).
@@ -4299,6 +4662,7 @@ powershell -NoProfile -Command "(Get-CimInstance Win32_BIOS).SerialNumber"
         },
         {
           cmd: "reg query / reg add",
+          ref: [{ t: "Microsoft Learn: reg query", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-query" }, { t: "Microsoft Learn: reg add", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-add" }, { t: "Microsoft Learn: reg export", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-export" }, { t: "Microsoft Learn: reg compare", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-compare" }],
           title: "اقرا الريجستري واعمله باك أب قبل ما تلمسه",
           learn: R`تقرا أي قيمة من الريجستري بـ [[reg query]] وتطلّعها لمتغير في سكربت، وتدوّر جواه بـ [[/f]]، وتاخد نسخة بـ [[reg export]] وتقارن بـ [[reg compare]]، وتعرف [[reg add]] و [[reg delete]] و [[reg import]] بيتكتبوا إزاي وإمتى.`,
           out: R`أي إجابة على النت بتقولك «غيّر القيمة دي في الريجستري» هتعرف تقراها الأول، وتاخد نسخة منها، وترجّعها لو حاجة باظت.`,
@@ -4463,6 +4827,23 @@ errorlevel 0. ولو مفيش نتايج ([[/f "zzzlab"]]): [[End of search: 0 m
 - [[/t REG_DWORD]] نوع واحد بس.
 - [[/ve]] القيمة الافتراضية اللي ملهاش اسم: [[reg query "HKCU\Environment" /ve]] طبع [[(Default)    REG_SZ    (value not set)]].
 
+### كل switches البحث على مفتاح معمل
+
+عملت مفتاح تجربة [[HKCU\Software\LabCourse]] فيه [[App]] (قيم [[Name=Shop]] و [[name2=shop]]) و [[AppData]] (قيمة [[Port]] DWORD = 3000) و [[Shop]] فاضي، وجربت ([[reg delete HKCU\Software\LabCourse /f]] في الآخر):
+
+| الـ switch | بيعمل إيه | اللي طلع عندي |
+|---|---|---|
+| [[reg query /f]] | الكلمة، في كل حاجة (أسامي مفاتيح وقيم وبيانات)، من غير capital | [[/f shop /s]]: [[Name]] و [[name2]] والمفتاح [[Shop]]، [[3 match(es)]] |
+| [[reg /k]] | في أسامي المفاتيح بس | [[/f app /k /s]]: [[App]] و [[AppData]]، [[2 match(es)]] |
+| [[reg /c]] | يفرّق capital و small | [[/f Shop /s /c]]: [[Name]] (بياناته Shop) والمفتاح [[Shop]] بس، من غير [[name2]] |
+| [[reg /e]] | تطابق كامل مش جزء من الاسم | [[/f App /s /k /e]]: [[App]] بس من غير [[AppData]] |
+| [[reg /d]] | في البيانات بس | [[/f 3000 /s /d]] لقى [[Port    REG_DWORD    0xbb8]]: بيدوّر في الرقم العشري رغم إنه بيتطبع hex |
+| [[reg /se]] | حرف الفصل لما يطبع [[REG_MULTI_SZ]] | [[a.lab\0b.lab]] من غيره، و [[/se ,]] طبع [[a.lab,b.lab]] |
+| [[reg /z]] | يطبع رقم النوع جنب اسمه | للي بيقرا الناتج ببرنامج |
+| [[reg /ve]] | القيمة الافتراضية للمفتاح (اللي اسمها فاضي، وبتبان [[(Default)]]) في [[query]] و [[add]] و [[delete]] | (اتشغّل فعلًا) [[reg add HKCU\Software\LabCourse /ve /d "default text" /f]] وبعدها [[reg query HKCU\Software\LabCourse /ve]] طبع [[(Default)    REG_SZ    default text]]. ارتباطات الملفات وأوامر كليك يمين كلها شغالة بالقيمة دي، زي [[HKCU\Software\Classes\.txt]] |
+
+**فخ اتشاف:** صفحة Microsoft Learn لـ [[reg add]] بتقول [[/se]] لحرف الفصل وانت **بتكتب** [[REG_MULTI_SZ]]، بس [[reg add]] على ويندوز 11 رفضها: [[ERROR: Invalid syntax.]]. الـ help بتاعه ([[reg add /?]]) بيقول [[/s Separator]]، و [[reg add ... /t REG_MULTI_SZ /d "a.lab#b.lab" /s # /f]] اشتغل. يعني [[/se]] للقراية في [[reg query]]، و [[/s]] للكتابة في [[reg add]]. لما الوثائق والـ [[/?]] يختلفوا، صدّق [[/?]] اللي على جهازك.
+
 ### نسختين من [[HKLM\SOFTWARE]]: [[/reg:32]]
 
 ~~~cmd
@@ -4558,6 +4939,30 @@ reg import console-backup.reg
 | [[reg export]] | مفيش بديل مباشر | بيستخدموا [[reg export]] نفسه من PowerShell |
 
 PowerShell بيرجّع القيمة نفسها (رقم أو نص) فمش محتاج [[for /f]] و [[tokens]].
+
+---
+
+## نسخ المفاتيح وحفظها: [[reg copy]] و [[reg save]] و [[reg restore]]
+
+اتجربت على مفتاح معمل [[HKCU\Software\LabCourse\A]] (فيه [[Port]] = 3000 ومفتاح جوه [[Sub]] فيه [[Name]] = shop)، واتمسح كله في الآخر (اتشغّل فعلًا):
+
+~~~text reg copy HKCU\Software\LabCourse\A HKCU\Software\LabCourse\B /s /f ثم reg query HKCU\Software\LabCourse\B /s
+The operation completed successfully.
+
+HKEY_CURRENT_USER\Software\LabCourse\B
+    Port    REG_DWORD    0xbb8
+
+HKEY_CURRENT_USER\Software\LabCourse\B\Sub
+    Name    REG_SZ    shop
+~~~
+
+| الأمر | بيعمل إيه | اللي حصل |
+|---|---|---|
+| [[reg copy]] | انسخ مفتاح لمكان تاني، و [[/s]] باللي جواه، و [[/f]] من غير سؤال | [[B]] اتعمل نسخة من [[A]] بالمفتاح اللي جوه. مفيد قبل ما تجرّب تعديل: انسخ المفتاح، عدّل، ولو باظ ارجع للنسخة |
+| [[reg save]] | احفظ مفتاح في ملف hive (بايناري، مش [[.reg]] نصي) | [[reg save HKCU\Software\LabCourse\A lab.hiv]] من نافذة عادية طلّع [[ERROR: A required privilege is not held by the client.]] وكود 1: محتاج صلاحية Backup بتاعة الأدمن حتى على مفتاح بتاعك. من غير أدمن استخدم [[reg export]] (نص) |
+| [[reg restore]] | اكتب ملف hive فوق مفتاح موجود (بيمسح اللي فيه الأول) | نفس الرسالة وكود 1: صلاحية Restore بتاعة الأدمن. وفي نافذة أدمن خطير لأنه بيبدّل المفتاح كله مش بيدمج زي [[reg import]] |
+
+الفرق: [[reg export]] و [[reg import]] نص بتقراه وبيتدمج مع الموجود، ومن غير أدمن على HKCU. و [[reg save]] و [[reg restore]] نسخة كاملة بايناري بتبدّل المفتاح، للأدمن والباك أب.
 
 ---
 
@@ -4745,6 +5150,7 @@ exit /b 0`, expect: [R`build-ok`, R`missing-ok`, R`find-none=1`, R`export-ok`, R
         },
         {
           cmd: "wevtutil",
+          ref: [{ t: "Microsoft Learn: wevtutil", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil" }],
           title: "اقرا Event Viewer من سطر الأوامر",
           learn: R`تعرض اللوجات اللي ويندوز بيكتبها، وتطلّع آخر الأخطاء أو حدث معيّن بالـ ID أو آخر ٢٤ ساعة بفلتر XPath، وتصدّر لوج لملف [[.evtx]] تبعته لحد، وتقرا التاريخ صح.`,
           out: R`«الجهاز عمل restart لوحده» أو «الخدمة وقعت إمتى» هتجاوبها بسطر واحد بدل ما تقلّب في Event Viewer، ومن سكربت يشتغل على أي جهاز.`,
@@ -4920,7 +5326,15 @@ wevtutil qe errors.evtx /lf:true /c:2 /f:text
 
 ## ٥. اللي متعملوش: [[cl]]
 
-[[wevtutil cl System]] بيمسح اللوج كله (clear log)، ومحتاج أدمن. متشغّلش هنا. الوثائق بتقول [[/bu:backup.evtx]] معاه بياخد نسخة قبل المسح. بس في الشغل: المسح بيضيّع الدليل اللي محتاجه، وبرامج الحماية بتعتبر مسح Security log علامة إن حد بيخبّي حاجة (Event ID 1102 بيتكتب لما ده يحصل).
+[[wevtutil cl System]] بيمسح اللوج كله (clear log)، ومحتاج أدمن. متشغّلش هنا.
+
+| الـ switch | بيعمل إيه | جربته؟ |
+|---|---|---|
+| [[wevtutil /bu]] | مع [[cl]]: [[/bu:backup.evtx]] ياخد نسخة قبل المسح | لأ: من الوثائق (المسح ممنوع هنا) |
+| [[wevtutil /ge]] | مع [[gp]] (get publisher): يطبع كل أحداث المصدر وأرقامها | [[wevtutil gp Microsoft-Windows-Kernel-Power /ge:true | find /c "value:"]] طبع [[707]] (أرقام الأحداث والمهام والمستويات)، ومن ضمنهم [[value: 41]]: الحدث المشهور بتاع «الجهاز اتقفل فجأة» |
+
+[[gp]] من غير [[/ge]] بيطبع بيانات المصدر بس (اسمه و GUID وملف الرسايل)، و [[/ge:true /gm:true]] بيزوّد نص الرسالة لكل حدث: طلع [[message: The system has rebooted without cleanly shutting down first. ...]] (ومن غير [[/gm]] السطر ده مبيطلعش خالص)، فتعرف معنى رقم Event ID من غير ما تدوّر على النت.
+ الوثائق بتقول [[/bu:backup.evtx]] معاه بياخد نسخة قبل المسح. بس في الشغل: المسح بيضيّع الدليل اللي محتاجه، وبرامج الحماية بتعتبر مسح Security log علامة إن حد بيخبّي حاجة (Event ID 1102 بيتكتب لما ده يحصل).
 
 ---
 
@@ -4931,6 +5345,35 @@ Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} -MaxEvents 5
 ~~~
 
 بيرجّع objects فيها [[TimeCreated]] بالوقت الصح كـ DateTime، وبتقدر تعمل [[| Export-Csv]] على طول. [[wevtutil]] أحسن لما تكون في CMD أو محتاج [[epl]].
+
+### الشكل والترتيب في [[qe]]
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[wevtutil /f]] | شكل الناتج: [[/f:text]] أو [[/f:xml]] (الافتراضي) أو [[/f:RenderedXml]] | [[wevtutil qe System /c:1 /rd:true /f:text]] طبع [[Event[0]]] وتحته [[Log Name: System]] و [[Date: 2026-12-23T13:07:41.7270000Z]] وباقي الحقول سطر سطر. الـ xml (الافتراضي) كل حدث على سطر واحد طويل، كويس للبرامج ووحش للعين |
+| [[wevtutil /rd]] | [[/rd:true]] الأحدث الأول، و [[false]] (الافتراضي) الأقدم الأول | من غير [[/rd:true]]، [[/c:1]] بيجيب **أقدم** حدث في اللوج من شهور، مش آخر حاجة حصلت. فدايمًا [[/c:N /rd:true]] لما عايز آخر N حدث |
+
+---
+
+## [[eventcreate]]: اكتب حدث بنفسك (من الوثائق)
+
+wevtutil بيقرا، و [[eventcreate]] بيكتب: سكربت الباك أب مثلًا يسجّل «نجحت» أو «فشلت» في Event Viewer جنب أحداث ويندوز، فتشوفها مع باقي المشاكل أو تعمل عليها تنبيه. الكتابة بتغيّر لوج الجهاز وغالبًا محتاجة أدمن، فالجدول من [[eventcreate /?]] (اتشغّل) وصفحة Microsoft Learn:
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[eventcreate /t]] | النوع: [[SUCCESS]] أو [[ERROR]] أو [[WARNING]] أو [[INFORMATION]] (لازم) |
+| [[eventcreate /id]] | رقم الحدث من 1 لـ 1000 (لازم). اختار رقم لكل نوع مشكلة في سكربتك عشان تفلتر بيه |
+| [[eventcreate /d]] | الوصف (لازم)، بين تنصيص |
+| [[eventcreate /l]] | اللوج: [[APPLICATION]] أو [[SYSTEM]] |
+| [[eventcreate /so]] | المصدر: اسم البرنامج اللي هيظهر (الافتراضي [[eventcreate]]). أول مرة باسم جديد بيتسجّل المصدر، وده محتاج أدمن |
+
+المثال: [[eventcreate /t ERROR /id 501 /l APPLICATION /so LabBackup /d "backup failed: rc=16"]]، وبعدين تقراه بالدرس ده:
+
+~~~cmd
+wevtutil qe Application /q:"*[System[(EventID=501)]]" /c:1 /rd:true /f:text
+~~~
+
+(الأمر ده اتشغّل فعلًا على الجهاز ورجع فاضي وكود 0، لأن مفيش حدث 501 لسه.)
 
 ---
 

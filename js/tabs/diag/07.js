@@ -1853,7 +1853,7 @@ grep -cE "HANDOFFS|format_price" tools.py`, expect: [R`server: M tools.py`, R`-H
           out: R`[[/ready]] بيرجّع 503 لما الداتابيز مش جاهزة فعلًا، والدخول 200 بعد التصليح.`,
           desc: R`السيرفر رجع بعد مشكلة، و [[curl /health]] بيرجّع [[200 {"status":"ok","db":true}]]، والمراقبة خضرا. بس اليوزرز بيشتكوا إن الدخول مش شغّال: [[POST /login]] بيرجّع 500، واللوج فيه [[EntityMetadataNotFoundError: No metadata for "User" was found.]].
 
-السبب: التطبيق بيختار ملفات الـ entities حسب [[NODE_ENV === "production"]]، والقيمة على السيرفر كانت [[production1]] (حرف زيادة)، فدوّر على ملفات [[.ts]] مش موجودة، واشتغل من غير ولا جدول. و [[/health]] مبيلمسش الجداول خالص، فقال «تمام». الدرس: الـ health check بيقول «البروسس عايش» بس. الدليل الحقيقي إنك تجرّب اللي اليوزر بيعمله، وإن [[/ready]] يعمل query حقيقي.`,
+السبب: التطبيق بيختار ملفات الـ entities حسب [[NODE_ENV === "production"]]، والقيمة على السيرفر كانت [[production-b]] (فيها زيادة في الآخر)، فدوّر على ملفات [[.ts]] مش موجودة، واشتغل من غير ولا جدول. و [[/health]] مبيلمسش الجداول خالص، فقال «تمام». الدرس: الـ health check بيقول «البروسس عايش» بس. الدليل الحقيقي إنك تجرّب اللي اليوزر بيعمله، وإن [[/ready]] يعمل query حقيقي.`,
           example: R`curl -s -w '  HTTP %{http_code}\n' http://127.0.0.1:3000/health
 curl -s -X POST http://127.0.0.1:3000/login -H 'Content-Type: application/json' -d '{"email":"demo@shop.example","password":"demo123"}' -w '  HTTP %{http_code}\n'
 docker logs api --since 10m 2>&1 | grep -iE "error|entities" | tail -5
@@ -1868,7 +1868,7 @@ curl -s -w '  HTTP %{http_code}\n' http://127.0.0.1:3000/ready`,
             R`القيمة **الحقيقية** في البروسس الشغّال (مش في الـ shell بتاعك): [[/proc/1/environ]] فيه متغيرات البيئة بتاعة البروسس رقم 1 في الـ container، ومفصولة بحرف [[\0]]، فـ [[tr]] بيحوّلها سطور.`,
             R`بعد التصليح (أو كفحص دائم): [[/ready]] بيعمل query حقيقي على الجدول، فيرجّع 503 لو الداتابيز أو الـ entities مش جاهزين، و 200 لو كله تمام.`,
           ],
-          try: R`ابني المعمل اللي في الشرح (Node 22 و TypeORM 0.3 و sql.js في كونتينر [[node:22-slim]])، وشغّله مرة بـ [[NODE_ENV=production1]] ومرة بـ [[production]]. في كل مرة اسأل [[/health]] و [[/ready]] و [[/login]] واكتب الأكواد التلاتة في جدول.`,
+          try: R`ابني المعمل اللي في الشرح (Node 22 و TypeORM 0.3 و sql.js في كونتينر [[node:22-slim]])، وشغّله مرة بـ [[NODE_ENV=production-b]] ومرة بـ [[production]]. في كل مرة اسأل [[/health]] و [[/ready]] و [[/login]] واكتب الأكواد التلاتة في جدول.`,
           teach: R`## العَرَض
 
 السيرفر رجع بعد مشكلة (في الحالة الحقيقية: reboot وخدمة اتشغّلت تاني بطريقة غير الأولانية). المراقبة بتسأل [[/health]] كل دقيقة، وكله أخضر:
@@ -1919,7 +1919,7 @@ const user = await db.getRepository("User").findOneBy({ email });
 والتشغيل بالقيمة اللي كانت على السيرفر:
 
 ~~~bash
-docker run -d --name api -e NODE_ENV=production1 -v "$PWD:/app" -w /app node:22-slim node dist/index.js
+docker run -d --name api -e NODE_ENV=production-b -v "$PWD:/app" -w /app node:22-slim node dist/index.js
 ~~~
 
 ---
@@ -1937,14 +1937,14 @@ docker run -d --name api -e NODE_ENV=production1 -v "$PWD:/app" -w /app node:22-
 ## ٢. اللوج في نفس اللحظة
 
 ~~~text docker logs api 2>&1 | tail -3
-api listening on 3000, NODE_ENV=production1
+api listening on 3000, NODE_ENV=production-b
 db ready, entities: (none)
 2026-11-03T08:48:48.868Z POST /login EntityMetadataNotFoundError: No metadata for "User" was found.
 ~~~
 
 - [[No metadata for "User" was found.]]: TypeORM مش عارف أي جدول اسمه User. مش «اليوزر مش موجود»، ده «**الجدول نفسه** مش معرّف».
 - والدليل كان موجود من أول ما التطبيق قام: [[entities: (none)]]. التطبيق قام واشتغل وفتح الداتابيز، ومحمّلش ولا entity. وكل [[/health]] بعدها قال تمام.
-- و [[NODE_ENV=production1]] مطبوعة في أول سطر! أي سطر بيطبعه التطبيق وهو بيقوم يستاهل تقراه.
+- و [[NODE_ENV=production-b]] مطبوعة في أول سطر! أي سطر بيطبعه التطبيق وهو بيقوم يستاهل تقراه.
 
 ---
 
@@ -1954,7 +1954,7 @@ db ready, entities: (none)
 5:const isProd = process.env.NODE_ENV === "production";
 ~~~
 
-[[===]] مقارنة بالظبط: [[production1]] مش [[production]]، فـ [[isProd]] بقت [[false]] والتطبيق دوّر على [[src/entity/*.ts]]:
+[[===]] مقارنة بالظبط: [[production-b]] مش [[production]]، فـ [[isProd]] بقت [[false]] والتطبيق دوّر على [[src/entity/*.ts]]:
 
 ~~~text ls dist/entity src
 ls: cannot access 'src': No such file or directory
@@ -1971,7 +1971,7 @@ User.js
 ليه منكتبش [[echo $NODE_ENV]]؟ لأن ده الـ shell **بتاعك**، مش البروسس اللي شغّال. البروسس ممكن يكون واخد القيمة من ملف [[.env]] أو من الـ systemd unit أو من pm2 أو من compose، وكل واحد ممكن يختلف:
 
 ~~~text docker exec api sh -c 'tr "\0" "\n" < /proc/1/environ | grep NODE_ENV'
-NODE_ENV=production1
+NODE_ENV=production-b
 ~~~
 
 [[/proc/<PID>/environ]] فيه المتغيرات زي ما البروسس استلمها وهو بيبدأ. ولو التطبيق شغّال كخدمة systemd، نفس الفكرة:
@@ -1982,8 +1982,8 @@ sudo tr '\0' '\n' < /proc/$(systemctl show api -p MainPID --value)/environ | gre
 ~~~
 
 ~~~text الناتج (اتجرّب بخدمة تجربة في المعمل)
-Environment=NODE_ENV=production1
-NODE_ENV=production1
+Environment=NODE_ENV=production-b
+NODE_ENV=production-b
 ~~~
 
 - [[systemctl show -p Environment]]: اللي مكتوب في الـ unit.
@@ -2027,7 +2027,7 @@ if (req.url === "/ready") {
 
 | [[NODE_ENV]] | [[/health]] | [[/ready]] | [[/login]] |
 |---|---|---|---|
-| [[production1]] | 200 | **503** [[not ready: No metadata for "User" was found.]] | 500 |
+| [[production-b]] | 200 | **503** [[not ready: No metadata for "User" was found.]] | 500 |
 | [[production]] | 200 | 200 | 200 |
 
 [[/ready]] كان هيمسك المشكلة من أول دقيقة. الفرق بين الاتنين:
@@ -2069,7 +2069,7 @@ if (req.url === "/ready") {
 | ٢ | [[curl -X POST /login]] | 500: الحاجة الحقيقية بايظة |
 | ٣ | [[docker logs --since]] | [[No metadata for "User"]] و [[entities: (none)]] |
 | ٤ | [[grep -n NODE_ENV]] | الشرط [[=== "production"]] |
-| ٥ | [[/proc/1/environ]] | [[production1]] |
+| ٥ | [[/proc/1/environ]] | [[production-b]] |
 | حل | القيمة الصح وإعادة تشغيل | الدخول 200 |
 | منع | [[/ready]] بـ query حقيقي | 503 لما الجداول مش موجودة |`,
           deep: {
@@ -2078,7 +2078,7 @@ if (req.url === "/ready") {
             when: R`بعد أي reboot أو نقل أو تغيير طريقة تشغيل (systemd لـ pm2 لـ docker)، وأي وقت المراقبة خضرا والشكاوي جاية. وكمان وانت بتصمّم الفحوصات لتطبيق جديد: [[/health]] رخيص للـ liveness، و [[/ready]] فيه query حقيقي، و smoke test بعد كل نشر.`,
             mistakes: R`تصدّق المراقبة وتقول للعميل «عندنا شغّال». و [[echo $NODE_ENV]] في الـ shell بتاعك وتفتكره هو اللي في البروسس. وتعمل restart كذا مرة. وتصلّح بشرط أوسع ([[startsWith]]) يخبّي الغلطة. وتشغّل الإنتاج بطريقة مختلفة (ts-node بدل dist) عشان «يشتغل وخلاص». وتخلّي [[/health]] يلمس كل حاجة فيعمل restarts مع أي مشكلة لحظية في الداتابيز. وتتجاهل سطر [[entities: (none)]] في لوج القيام.`
           },
-          sol: R`بـ [[NODE_ENV=production1]]: [[/health]] بيرجّع [[{"status":"ok","db":true}  HTTP 200]]، و [[/login]] بيرجّع [[{"error":"internal"}  HTTP 500]]، واللوج فيه [[db ready, entities: (none)]] و [[EntityMetadataNotFoundError: No metadata for "User" was found.]]، و [[/proc/1/environ]] فيه [[NODE_ENV=production1]]، و [[/ready]] بيرجّع 503 و [[not ready: No metadata for "User" was found.]].
+          sol: R`بـ [[NODE_ENV=production-b]]: [[/health]] بيرجّع [[{"status":"ok","db":true}  HTTP 200]]، و [[/login]] بيرجّع [[{"error":"internal"}  HTTP 500]]، واللوج فيه [[db ready, entities: (none)]] و [[EntityMetadataNotFoundError: No metadata for "User" was found.]]، و [[/proc/1/environ]] فيه [[NODE_ENV=production-b]]، و [[/ready]] بيرجّع 503 و [[not ready: No metadata for "User" was found.]].
 
 بـ [[NODE_ENV=production]]: [[db ready, entities: User]]، و [[/health]] و [[/ready]] 200، و [[/login]] [[{"token":"demo-token"}  HTTP 200]].
 
@@ -2086,10 +2086,10 @@ if (req.url === "/ready") {
           practice: [
             { lvl: 'سريع', t: R`من غير ما تبص: إيه الفرق بين [[/health]] و [[/ready]]؟ ولما كل واحد فيهم يفشل، المفروض يحصل إيه (restart ولا وقف الزوار)؟ اكتب مثال لحاجة تخلّي [[/ready]] يفشل و [[/health]] لأ.`, done: R`كتبت: liveness بيقول البروسس عايش وفشله = restart، و readiness بيقول يقدر يخدم وفشله = متبعتلوش زوار، ومثال زي «الداتابيز واقعة» أو «entities مش متحمّلة» أو «migration لسه شغّالة».` },
             { lvl: 'تطبيق', t: R`ابني المعمل وشغّله بالقيمتين، واملا الجدول ده لكل واحدة: [[/health]] و [[/ready]] و [[/login]] بحساب صح و [[/login]] بباسورد غلط. وبعدين جرّب قيمة تالتة: من غير [[NODE_ENV]] خالص.`, done: R`الجدول فيه ٣ صفوف × ٤ أكواد، وبـ [[production]]: 200 و 200 و 200 و 401، وبالقيمتين التانيين: 200 و 503 و 500 و 500، وكتبت ليه الـ 401 مابيظهرش غير لما الجداول موجودة.` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: فيه خدمة systemd مكتوب فيها [[Environment=NODE_ENV=production]]، وفي فولدر التطبيق ملف [[.env]] فيه [[NODE_ENV=production1]]، والتطبيق بيعمل [[require("dotenv").config()]] في أوله. القيمة الحقيقية جوه البروسس هتبقى إيه؟ وبعدين اعملها في المعمل واتأكد من [[/proc/<PID>/environ]] ومن [[process.env]] جوه التطبيق.`, done: R`توقعت إن dotenv **مبيكتبش فوق** متغير موجود أصلًا، فالقيمة [[production]]، وإن [[/proc/<PID>/environ]] بيوري اللي systemd بعته بس (مش اللي dotenv قراه)، والتجربة أكدت الاتنين، وكتبت ليه [[/proc]] ممكن يختلف عن [[process.env]] لما dotenv يضيف متغيرات.` },
-            { lvl: 'تطبيق', t: R`صلّح الكود: اكتب أول ١٠ سطور في [[dist/index.js]] تخلّي التطبيق **يرفض يقوم** لو [[NODE_ENV]] مش واحدة من [[production]] و [[development]] و [[test]]، أو لو بعد [[initialize()]] عدد [[db.entityMetadatas]] صفر. الرسالة لازم تقول القيمة الغلط.`, done: R`بـ [[production1]] التطبيق بيخرج بكود غير صفر ورسالة فيها [[production1]] قبل ما يفتح البورت، و [[docker ps -a]] بيقول [[Exited (1)]]، وبـ [[production]] بيقوم عادي، وكتبت ليه وقوع واضح أحسن من شغل ناقص.` },
-            { lvl: 'تحدي', t: R`ابني [[smoke.sh <base-url>]]: بيسأل [[/health]] و [[/ready]] ويعمل دخول حقيقي بحساب تجربة من متغيرات بيئة ([[SMOKE_EMAIL]] و [[SMOKE_PASSWORD]]، مش مكتوبين في السكربت)، ويطبع جدول ويخرج بكود مختلف لكل فشل (2 للـ health، و 3 للـ ready، و 4 للدخول). وجرّبه على المعمل بالقيمتين.`, done: R`بـ [[production]] كله [[OK]] وكود 0، وبـ [[production1]] [[health OK]] و [[ready FAIL]] و [[login FAIL]] وكود 3، ومن غير المتغيرات بيطبع إنهم ناقصين وكود غير صفر من غير ما يبعت طلب دخول فاضي، والباسورد مش ظاهر في أي ناتج.` },
-            { lvl: 'تحدي', t: R`اكتب اختبار: اختبار (Node [[node:test]] أو أي إطار) بيشغّل التطبيق بـ [[NODE_ENV=production1]] على بورت عشوائي، ويتأكد إن [[/ready]] بيرجّع 503، وبـ [[production]] إنه 200 وإن الدخول 200. يتشغّل في CI.`, done: R`[[node --test]] بيطبع ٢ pass، والاختبار بيقفل السيرفر في الآخر (مفيش بروسس معلّق بعده)، ولو شلت الـ [[try/catch]] من [[/ready]] الاختبار بيفشل.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: فيه خدمة systemd مكتوب فيها [[Environment=NODE_ENV=production]]، وفي فولدر التطبيق ملف [[.env]] فيه [[NODE_ENV=production-b]]، والتطبيق بيعمل [[require("dotenv").config()]] في أوله. القيمة الحقيقية جوه البروسس هتبقى إيه؟ وبعدين اعملها في المعمل واتأكد من [[/proc/<PID>/environ]] ومن [[process.env]] جوه التطبيق.`, done: R`توقعت إن dotenv **مبيكتبش فوق** متغير موجود أصلًا، فالقيمة [[production]]، وإن [[/proc/<PID>/environ]] بيوري اللي systemd بعته بس (مش اللي dotenv قراه)، والتجربة أكدت الاتنين، وكتبت ليه [[/proc]] ممكن يختلف عن [[process.env]] لما dotenv يضيف متغيرات.` },
+            { lvl: 'تطبيق', t: R`صلّح الكود: اكتب أول ١٠ سطور في [[dist/index.js]] تخلّي التطبيق **يرفض يقوم** لو [[NODE_ENV]] مش واحدة من [[production]] و [[development]] و [[test]]، أو لو بعد [[initialize()]] عدد [[db.entityMetadatas]] صفر. الرسالة لازم تقول القيمة الغلط.`, done: R`بـ [[production-b]] التطبيق بيخرج بكود غير صفر ورسالة فيها [[production-b]] قبل ما يفتح البورت، و [[docker ps -a]] بيقول [[Exited (1)]]، وبـ [[production]] بيقوم عادي، وكتبت ليه وقوع واضح أحسن من شغل ناقص.` },
+            { lvl: 'تحدي', t: R`ابني [[smoke.sh <base-url>]]: بيسأل [[/health]] و [[/ready]] ويعمل دخول حقيقي بحساب تجربة من متغيرات بيئة ([[SMOKE_EMAIL]] و [[SMOKE_PASSWORD]]، مش مكتوبين في السكربت)، ويطبع جدول ويخرج بكود مختلف لكل فشل (2 للـ health، و 3 للـ ready، و 4 للدخول). وجرّبه على المعمل بالقيمتين.`, done: R`بـ [[production]] كله [[OK]] وكود 0، وبـ [[production-b]] [[health OK]] و [[ready FAIL]] و [[login FAIL]] وكود 3، ومن غير المتغيرات بيطبع إنهم ناقصين وكود غير صفر من غير ما يبعت طلب دخول فاضي، والباسورد مش ظاهر في أي ناتج.` },
+            { lvl: 'تحدي', t: R`اكتب اختبار: اختبار (Node [[node:test]] أو أي إطار) بيشغّل التطبيق بـ [[NODE_ENV=production-b]] على بورت عشوائي، ويتأكد إن [[/ready]] بيرجّع 503، وبـ [[production]] إنه 200 وإن الدخول 200. يتشغّل في CI.`, done: R`[[node --test]] بيطبع ٢ pass، والاختبار بيقفل السيرفر في الآخر (مفيش بروسس معلّق بعده)، ولو شلت الـ [[try/catch]] من [[/ready]] الاختبار بيفشل.` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`node`, run: R`import http from "node:http";
@@ -2104,14 +2104,14 @@ function start(env) {
   });
   return new Promise((ok) => srv.listen(0, "127.0.0.1", () => ok(srv)));
 }
-for (const env of ["production1", "production"]) {
+for (const env of ["production-b", "production"]) {
   const srv = await start(env);
   const base = "http://127.0.0.1:" + srv.address().port;
   const codes = [];
   for (const p of ["/health", "/ready", "/login"]) codes.push(p + "=" + (await fetch(base + p, { method: p === "/login" ? "POST" : "GET" })).status);
   console.log(env.padEnd(12), codes.join(" "));
   srv.close();
-}`, expect: [R`production1  /health=200 /ready=503 /login=500`, R`production   /health=200 /ready=200 /login=200`] },
+}`, expect: [R`production-b /health=200 /ready=503 /login=500`, R`production   /health=200 /ready=200 /login=200`] },
           ],
         },
         {

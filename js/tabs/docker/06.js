@@ -910,6 +910,312 @@ ok
 لو التانية طلعت [[nc: bad address 'db']]: الاتنين مش على نفس الشبكة، أو اسم الخدمة غلط، أو container القاعدة واقف (الواقف اسمه بيختفي من الشبكة). ولو مطبعش حاجة خالص وخرج بـ 1: الاسم اتحل بس مفيش حد سامع على البورت (Postgres لسه بيقوم أو على بورت تاني)، لأن [[nc]] بتاع busybox مبيطبعش رسالة في الحالة دي. والغلط الشائع: [[nc: not found]] في بعض الصور؛ استخدم [[docker run --rm -it --network myapp_default alpine sh]] وجرّب من هناك.`
         },
         {
+          cmd: "docker exec -i app node -",
+          title: R`اقرا وعدّل في داتابيز السيرفر من جوه كونتينر التطبيق، من غير ما تشوف كلمة السر`,
+          pre: ["docker/docker exec", "mongo/updateOne"],
+          learn: R`تبعت سكربت صغير لكونتينر شغال على الـ stdin، يستخدم الاتصال اللي التطبيق عنده أصلًا، وتعدّل صف واحد بفلتر ميعملش التعديل مرتين.`,
+          out: R`أول تشغيل: [[matched: 1 modified: 1]]، والتاني: [[matched: 0 modified: 0]].`,
+          desc: R`عايز تبص على سجل يوزر واحد في داتابيز السيرفر. الطرق المعتادة: تفتح بورت الداتابيز بره (خطر)، أو تنسخ الـ [[MONGODB_URI]] على جهازك (كلمة السر بقت في الـ history)، أو تسطّب [[mongosh]] في الكونتينر.
+
+التطبيق نفسه متصل بيها دلوقتي: عنده المكتبة، وعنده اللينك في الـ environment. ابعت له سكربت يشغّله هو.`,
+          example: R`docker exec -i library-api node - <<'EOF'
+const mongoose = require("mongoose");
+(async () => {
+  await mongoose.connect(process.env.MONGODB_URI);
+  const user = await mongoose.connection.collection("users").findOne({ email: "nadia@lab.test" }, { projection: { password: 0 } });
+  console.log(user);
+  process.exit(0);
+})();
+EOF`,
+          try: R`على أي كونتينر Node عندك: [[echo 'console.log(process.cwd(), process.version)' | docker exec -i <الاسم> node -]]. الناتج فولدر التطبيق جوه الكونتينر، ونسخة Node بتاعته هو.`,
+          flag: "script",
+          deep: {
+            why: R`كل نسخة من كلمة السر بره السيرفر مكان جديد ممكن تتسرّب منه: history، وملف [[.env]] على الديسكتوب، ولقطة شاشة. هنا هي متتحركش: بتتقري جوه الكونتينر، ومبتظهرش في أي أمر.`,
+            how: R`[[node -]] معناها «اقرا البرنامج من الـ stdin». و [[docker exec -i]] بيوصّل الـ stdin بتاعك للكونتينر. فالسكربت بيعدّي في الأنبوبة، ومبيتكتبش على أي هارد.
+
+والبرنامج بيشتغل من فولدر التطبيق ([[WORKDIR]])، عشان كده [[require("mongoose")]] بتلاقي نسخة التطبيق نفسها، ومش محتاج تسطّب حاجة في الكونتينر.`,
+            when: R`تقرا سجل عشان تفهم شكوى، تعدّل صف واحد، تعدّ حاجة. لو التعديل على آلاف الصفوف أو هيتكرر، ده migration ومكانه في الكود.`,
+            mistakes: R`تنسى [[-i]]. تكتب [[<<EOF]] من غير علامات تنصيص. تطبع السجل كله ومعاه الـ hash. تعدّل من غير ما تقرا الأول. وتقفل بـ Ctrl+C وتفتكر إن السكربت وقف.`
+          },
+          teach: R`## المعمل
+
+نظام مكتبة عامة: API بـ mongoose، و Mongo 7.
+
+~~~js server.js
+const http = require("node:http");
+const mongoose = require("mongoose");
+const { canSee, menu, SECTIONS } = require("./access.js");
+
+const users = () => mongoose.connection.collection("users");
+
+const server = http.createServer(async (req, res) => {
+  const send = (status, body) => {
+    res.writeHead(status, { "Content-Type": "application/json" });
+    res.end(JSON.stringify(body));
+  };
+  const section = req.url.match(/^\/api\/(\w+)$/)?.[1];
+  if (section !== "me" && !SECTIONS.includes(section)) return send(404, { error: "not found" });
+  // المعمل بيعرف اليوزر من هيدر. الحقيقي: session أو token
+  const user = await users().findOne({ email: req.headers["x-user"] ?? "" });
+  if (!user) return send(401, { error: "login first" });
+  if (section === "me") return send(200, { email: user.email, menu: menu(user) });
+  if (!canSee(user, section)) return send(403, { error: "no access" });
+  send(200, { section });
+});
+
+mongoose.connect(process.env.MONGODB_URI).then(() => {
+  server.listen(3000, () => console.log("library api on 3000"));
+});
+~~~
+
+~~~js access.js
+// القسم الجديد «rooms» اتضاف لأدوار الموظفين بـ false: المدير يديه للي محتاجه
+const ROLES = {
+  staff: { books: true, loans: true, rooms: false },
+};
+
+// لو الحساب ليه مصفوفة مخصّصة، بتتقري هي بس، والدور ميتبصّش عليه
+function canSee(user, section) {
+  if (user.role === "manager") return true;
+  if (user.permissions?.length) {
+    return user.permissions.some((p) => p.section === section && p.read);
+  }
+  return ROLES[user.role]?.[section] === true;
+}
+
+const SECTIONS = ["books", "loans", "rooms"];
+const menu = (user) => SECTIONS.filter((s) => canSee(user, s));
+
+module.exports = { canSee, menu, SECTIONS };
+~~~
+
+~~~js seed.js (٣ حسابات)
+const mongoose = require("mongoose");
+
+(async () => {
+  await mongoose.connect(process.env.MONGODB_URI);
+  const users = mongoose.connection.collection("users");
+  await users.deleteMany({});
+  const both = [{ section: "books", read: true, write: true }, { section: "loans", read: true, write: false }];
+  await users.insertMany([
+    { email: "manager@lab.test", name: "المدير", role: "manager", password: "$2b$10$lab.hash.one" },
+    { email: "karim@lab.test", name: "كريم", role: "staff", password: "$2b$10$lab.hash.two" },
+    { email: "nadia@lab.test", name: "نادية", role: "staff", password: "$2b$10$lab.hash.three", permissions: both },
+  ]);
+  await mongoose.disconnect();
+})();
+~~~
+
+~~~dockerfile Dockerfile
+FROM node:24-alpine
+WORKDIR /app
+COPY . .
+CMD ["node", "server.js"]
+~~~
+
+~~~bash
+npm init -y && npm install mongoose@8
+docker network create library
+docker run -d --rm --name library-db --network library \
+  -e MONGO_INITDB_ROOT_USERNAME=root -e MONGO_INITDB_ROOT_PASSWORD=lab-only mongo:7
+docker build -t library-api .
+docker run -d --rm --name library-api --network library \
+  -e MONGODB_URI='mongodb://root:lab-only@library-db:27017/library?authSource=admin' library-api
+docker exec library-api node seed.js
+~~~
+
+[[seed.js]] بيمسح اليوزرز ويرجّع التلاتة زي أول مرة، فشغّله كل ما تحب تبدأ من الأول. ولما تخلص الدرس كله: [[docker stop library-api library-db]]، وبعدها [[docker network rm library]] و [[docker rmi library-api]].
+
+---
+
+## القراية
+
+احفظ السكربت في ملف عندك وابعته. أسهل من heredoc لما يطول:
+
+~~~js read.js
+const mongoose = require("mongoose");
+
+(async () => {
+  await mongoose.connect(process.env.MONGODB_URI);
+  const users = mongoose.connection.collection("users");
+  const user = await users.findOne({ email: "nadia@lab.test" }, { projection: { password: 0 } });
+  console.log(JSON.stringify(user, null, 2));
+  process.exit(0);
+})();
+~~~
+
+~~~bash
+docker exec -i library-api node - < read.js
+~~~
+
+~~~text (كل صلاحية متجمّعة هنا في سطر، وعندك كل خاصية في سطر)
+{
+  "_id": "6b2c88e3bd55b75e07efec61",
+  "email": "nadia@lab.test",
+  "name": "نادية",
+  "role": "staff",
+  "permissions": [
+    { "section": "books", "read": true, "write": true },
+    { "section": "loans", "read": true, "write": false }
+  ]
+}
+~~~
+
+[[projection: { password: 0 }]] بتشيل الـ hash من الرد **في الداتابيز**. لو شلته بعد الطباعة، يبقى اتطبع خلاص.
+
+لو الكونتينر على سيرفر: [[ssh user@host 'docker exec -i library-api node -' < read.js]]. الأنبوبة بتعدّي من جهازك لـ ssh للكونتينر. وفي PowerShell مفيش [[<]]: [[Get-Content -Raw read.js | docker exec -i library-api node -]].
+
+---
+
+## أربع حاجات بتقع فيها
+
+كل واحدة اتجرّبت لوحدها:
+
+| الغلطة | اللي بتشوفه |
+|---|---|
+| من غير [[-i]] | **ولا حاجة**، و exit 0. Node قرا ملف فاضي ونجح |
+| [[<<EOF]] من غير تنصيص | [[SyntaxError: Unexpected token ':']]. الشل شاف [[$ne]] و [[$push]] متغيرين فاضيين ومسحهم، فوصلت [[{ : "rooms" }]] |
+| [[-w /tmp]] أو صورة من غير [[WORKDIR]] | [[Cannot find module 'mongoose']] |
+| من غير [[process.exit(0)]] | الناتج بيظهر والأمر مبيرجعش: الاتصال لسه مفتوح، و Node مستنيه |
+
+وفخين بتوع ويندوز:
+
+- **[[-w]] من Git Bash:** بيحوّل [[/app]] لمسار ويندوز قبل ما يوصل لـ docker، فبتقع بـ [[OCI runtime exec failed: exec failed: Cwd must be an absolute path]]. اكتبها بشرطتين: [[-w //app]].
+- **PowerShell 5.1 والعربي:** كل حرف عربي في السكربت بيوصل [[?]]. لو السكربت **بيكتب** اسم عربي في الداتابيز، علامات الاستفهام هي اللي هتتسجّل. شغّل الأول [[$OutputEncoding = [Text.UTF8Encoding]::new($false)]]، واقرا الملف بـ [[Get-Content -Raw -Encoding UTF8]]. (PowerShell 7 سليم من غير حاجة.)
+
+**والخامسة أهدى:** قفلت الأمر المعلّق بـ Ctrl+C أو timeout، ورجعلك الترمنال. جوه الكونتينر السكربت **لسه شغال** وماسك اتصال:
+
+~~~text docker exec library-api ps
+PID   USER     TIME  COMMAND
+    1 root      0:00 {MainThread} node server.js
+  159 root      0:00 {MainThread} node -
+~~~
+
+[[docker exec library-api kill 159]] بيقفله هو بس. (رقم 1 هو التطبيق، متلمسوش.)
+
+---
+
+## التعديل
+
+~~~js grant.js
+const mongoose = require("mongoose");
+
+(async () => {
+  await mongoose.connect(process.env.MONGODB_URI);
+  const users = mongoose.connection.collection("users");
+  const result = await users.updateOne(
+    { email: "nadia@lab.test", "permissions.section": { $ne: "rooms" } },
+    { $push: { permissions: { section: "rooms", read: true, write: false } } },
+  );
+  console.log("matched:", result.matchedCount, "modified:", result.modifiedCount);
+  process.exit(0);
+})();
+~~~
+
+~~~text
+docker exec -i library-api node - < grant.js     matched: 1 modified: 1
+docker exec -i library-api node - < grant.js     matched: 0 modified: 0
+~~~
+
+الحماية في الفلتر: [["permissions.section": { $ne: "rooms" }]] يعني «هات نادية، **لو** معندهاش القسم ده». في المرة التانية الشرط مش متحقق، فمفيش حاجة اتعدّلت. من غيره هيبقى عندها نفس القسم مرتين.
+
+**الترتيب كل مرة:** اقرا واحفظ الناتج (ده طريق الرجوع)، عدّل، بص على [[matched]] و [[modified]]، واقرا تاني.
+
+**اللي اترفض:** [[docker exec library-api printenv MONGODB_URI]] ونسخها لبرنامج على جهازك. بتشتغل، وكلمة سر الإنتاج بقت على شاشتك وفي برنامج تاني بيحفظها.`,
+          lines: [
+            R`[[-i]] توصّل الـ stdin، و [[node -]] تقرا البرنامج منه. و [['EOF']] بالتنصيص: الشل ميلمسش أي [[$]] جوه.`,
+            R`نسخة mongoose بتاعة التطبيق نفسه، من فولدره.`,
+            R`دالة async عشان نقدر نكتب [[await]].`,
+            R`اللينك من environment الكونتينر. مكتوبش في الأمر، ومظهرش على الشاشة.`,
+            R`يوزر واحد بالإيميل، وكل خاناته إلا الباسورد.`,
+            R`اطبع السجل على شاشتك. الـ stdout بتاع السكربت بيرجع لك في نفس الأنبوبة.`,
+            R`اقفل. من غيرها الاتصال المفتوح بيعلّق الأمر.`,
+            R`شغّل الدالة على طول.`,
+            R`نهاية السكربت. لازم تبقى لوحدها في أول السطر.`,
+          ],
+          sol: R`لو طلعلك [[/]] مكان فولدر التطبيق، الصورة مفيهاش [[WORKDIR]]: زوّد [[-w /app]] في [[docker exec]] (وفي Git Bash [[-w //app]]).
+
+اتجرّب على mongo:7 و mongoose 8.24 و node:24-alpine، من Git Bash و PowerShell 7 و 5.1. الجزء بتاع [[ssh]] نفس الأنبوبة، ومتجربش هنا على سيرفر.`,
+          practice: [
+            { lvl: 'سريع', t: R`**زميلك بعت أربع رسايل**، كل واحدة بعد [[docker exec]] مختلف. قوله السبب والتصليح في سطر لكل واحدة:
+1. «مطبعش حاجة، بس مفيش error.»
+2. «[[Cannot find module 'mongoose']]، مع إن التطبيق شغال بيها.»
+3. «النتيجة ظهرت والترمنال واقف.»
+4. «[[matched: 1 modified: 0]].»`, done: R`أربع أسباب، والرابعة مش موجودة في الدرس.`, sol: R`1. نسي [[-i]].
+2. السكربت شغال من فولدر تاني. [[-w]] بفولدر التطبيق.
+3. نسي [[process.exit(0)]]. ويقفل السكربت اللي لسه جوه بـ [[ps]] و [[kill]].
+4. لقى الصف، والقيمة الجديدة هي نفس القديمة، فمفيش حاجة اتغيّرت. بتحصل مع [[$set]]. دي مش مشكلة. اللي يقلق [[matched: 0]] وانت متوقع 1: الفلتر مطابقش حد (إيميل غلط، أو داتابيز تانية).` },
+            { lvl: 'تطبيق', t: R`**سكربت ينفع يتعاد:** [[change.js]] ياخد الإيميل والقسم من environment، ويطبع قبل، وميعدّلش غير لو [[APPLY=1]]، وبعدها يطبع بعد. (رجّع الحسابات الأول بـ [[docker exec library-api node seed.js]]، عشان نادية خدت القسم فوق. وتلميح: [[docker exec -e]].)`, done: R`تجربة من غير تنفيذ، وبعدها تنفيذ، وبعدها تنفيذ تاني مبيغيّرش حاجة.`, sol: R`~~~js change.js
+const mongoose = require("mongoose");
+
+const { EMAIL, SECTION, APPLY } = process.env;
+
+(async () => {
+  await mongoose.connect(process.env.MONGODB_URI);
+  const users = mongoose.connection.collection("users");
+  const show = async (label) => {
+    const user = await users.findOne({ email: EMAIL }, { projection: { password: 0, _id: 0 } });
+    console.log(label, JSON.stringify(user));
+    return user;
+  };
+
+  const before = await show("قبل:");
+  if (!before) process.exit(1);
+  if (!before.permissions?.length) {
+    console.log("الحساب ماشي بصلاحيات الدور. مش هعمله مصفوفة مخصّصة.");
+    process.exit(1);
+  }
+  if (APPLY !== "1") {
+    console.log("تجربة بس. للتنفيذ: APPLY=1");
+    process.exit(0);
+  }
+
+  const result = await users.updateOne(
+    { email: EMAIL, "permissions.0": { $exists: true }, "permissions.section": { $ne: SECTION } },
+    { $push: { permissions: { section: SECTION, read: true, write: false } } },
+  );
+  console.log("matched:", result.matchedCount, "modified:", result.modifiedCount);
+  await show("بعد: ");
+  process.exit(0);
+})();
+~~~
+
+~~~text
+docker exec -i -e EMAIL=nadia@lab.test -e SECTION=rooms library-api node - < change.js
+قبل: {"email":"nadia@lab.test","name":"نادية","role":"staff","permissions":[…books…,…loans…]}
+تجربة بس. للتنفيذ: APPLY=1
+
+… -e APPLY=1 …
+قبل: {…books…,…loans…}
+matched: 1 modified: 1
+بعد:  {…books…,…loans…,{"section":"rooms","read":true,"write":false}}
+
+… -e APPLY=1 … تاني مرة
+matched: 0 modified: 0
+~~~
+
+القيم بتدخل بـ [[-e]] مش بتتلزق في نص السكربت: إيميل فيه [["]] مش هيكسر الكود، ونفس الملف بيخدم أي حساب. و «تجربة» هي الافتراضي، والتنفيذ محتاج كلمة زيادة.` },
+            { lvl: 'تحدي', t: R`**نفس السكربت، حساب تاني:** شغّل [[grant.js]] على [[karim@lab.test]]، اللي ماشي بصلاحيات الدور ومالوش [[permissions]]. الرد [[matched: 1 modified: 1]]. افتح القايمة بتاعته قبل وبعد: [[docker exec library-api wget -qO- --header 'x-user: karim@lab.test' http://127.0.0.1:3000/api/me]]. حصل إيه؟`, done: R`كريم خسر الكتب والاستعارات، وعرفت أنهي شرط كان ناقص.`, sol: R`~~~text قبل وبعد، من /api/me
+{"email":"karim@lab.test","menu":["books","loans"]}
+{"email":"karim@lab.test","menu":["rooms"]}
+~~~
+
+حاجتين اتجمّعوا:
+
+- [[$ne]] بتطابق كمان السجل اللي **مفيهوش الخانة أصلًا**. «القسم مش rooms» صح لو مفيش أقسام خالص. فالفلتر طابق كريم.
+- [[$push]] على خانة مش موجودة بيعمل array جديدة. فبقى عنده مصفوفة مخصّصة فيها [[rooms]] بس، و [[access.js]] بيقول: لو فيه مصفوفة، الدور ميتبصّش عليه.
+
+الشرط الناقص: [["permissions.0": { $exists: true }]]، يعني «عنده مصفوفة فيها حاجة». وده اللي في [[change.js]].
+
+الرجوع: [[{ $unset: { permissions: "" } }]] على الحساب ده، ونقدر نعملها بثقة لأننا كنا قارينه قبل التعديل. والدرس: [[modified: 1]] معناها إن الداتابيز عملت اللي طلبته. مش معناها إن اللي طلبته كان صح.` },
+          ],
+          ref: [
+            { t: "Docker: docker container exec", url: "https://docs.docker.com/reference/cli/docker/container/exec/" },
+            { t: "MongoDB: $ne (matches documents without the field)", url: "https://www.mongodb.com/docs/manual/reference/operator/query/ne/" },
+            { t: "Node.js: command line, the - option", url: "https://nodejs.org/api/cli.html" },
+          ],
+        },
+        {
           cmd: "الأمان",
           title: "٥ حاجات قبل الإنتاج",
           desc: "البورتات على 127.0.0.1 بس (Docker بيعدّي من الفايروول). التطبيق مش root. الصورة بنسخة محددة. الأسرار في env file مش في الـ image. وفحص الصورة بـ trivy قبل الرفع.",

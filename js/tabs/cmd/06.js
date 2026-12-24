@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "الشبكات بعمق",
+      pre: ["cmd/ipconfig", "cmd/ping / tracert / nslookup"],
       l: 2,
       n: "",
       time: R`حوالي ساعة`,
@@ -345,6 +346,7 @@ gave up after 2 rounds
       items: [
         {
           cmd: "ipconfig /release /renew",
+          ref: [{ t: "Microsoft Learn: ipconfig", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" }],
           title: "جدد الـ IP",
           desc: R`الجهاز بياخد الـ IP بتاعه من الراوتر أوتوماتيك (اسمها DHCP). [[ipconfig /release]] بيسيب العنوان الحالي (النت بيقطع)، و [[ipconfig /renew]] بيطلب عنوان جديد من الراوتر. مع بعض بيحلوا مشاكل زي IP بيبدأ بـ 169.254، أو اتصال واقف بعد ما غيّرت الراوتر أو الشبكة.
 
@@ -425,11 +427,11 @@ ipconfig /? | findstr /i "release6 renew6"
 
 من [[ipconfig /all]] على الجهاز ده، تحت كارت الواي فاي:
 
-~~~text الناتج (جزء)
+~~~text الناتج (اتشغّل فعلًا، جزء؛ الـ IP متغيّر)
    DHCP Enabled. . . . . . . . . . . : Yes
    IPv4 Address. . . . . . . . . . . : 192.168.1.65(Preferred)
-   Lease Obtained. . . . . . . . . . : Tuesday, October 6, 2026 9:24:09 AM
-   Lease Expires . . . . . . . . . . : Wednesday, October 7, 2026 9:24:08 AM
+   Lease Obtained. . . . . . . . . . : Wednesday, December 23, 2026 11:03:19 AM
+   Lease Expires . . . . . . . . . . : Thursday, December 24, 2026 11:03:19 AM
    DHCP Server . . . . . . . . . . . : 192.168.1.1
 ~~~
 
@@ -492,6 +494,7 @@ The requested operation requires elevation.
         },
         {
           cmd: "nslookup",
+          ref: [{ t: "Microsoft Learn: nslookup", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/nslookup" }],
           title: "DNS بالتفصيل",
           desc: R`[[nslookup]] بيسأل الـ DNS عن دومين ويوريك الرد، زي [[dig]] في لينكس. أول جزء في الناتج ([[Server]] و [[Address]]) هو سيرفر الـ DNS اللي سألته، والجزء التاني [[Name]] و [[Address]] هو الرد. و «Non-authoritative answer» معناها إن الرد جه من كاش سيرفر وسيط، ودي حاجة عادية.
 
@@ -701,6 +704,18 @@ example.com	text =
 *** UnKnown can't find nosuchdomain-zz9.com: Non-existent domain
 ~~~
 
+وفيه رسالة تانية شبهها ومعناها مختلف خالص. جرّب تسأل عنوان مفيش عليه سيرفر DNS أصلًا، زي جهازك نفسه:
+
+~~~text nslookup nosuchdomain-zz9.invalid 127.0.0.1 (اتشغّل فعلًا)
+Server:  UnKnown
+Address:  127.0.0.1
+
+*** UnKnown can't find nosuchdomain-zz9.invalid: No response from server
+~~~
+
+- [[Non-existent domain]]: السيرفر **رد** وقال «الاسم ده مش موجود». المشكلة في الاسم.
+- [[No response from server]]: محدش رد خالص (مفيش DNS على [[127.0.0.1]]). المشكلة في السيرفر أو الطريق ليه، مش في الاسم. وده نفس اللي هتشوفه لو الـ DNS بتاع الراوتر واقع.
+
 ---
 
 ## الخلاصة
@@ -728,6 +743,7 @@ example.com	text =
         },
         {
           cmd: "arp / route",
+          ref: [{ t: "Microsoft Learn: arp", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/arp" }, { t: "Microsoft Learn: route", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/route_ws2008" }],
           title: "الأجهزة اللي حواليك والطريق",
           desc: R`[[arp -a]] بيعرض الأجهزة اللي جهازك اتكلم معاها على نفس الشبكة المحلية مؤخرًا: لكل واحد الـ IP بتاعه والـ MAC (العنوان الثابت لكارت الشبكة). مفيد تعرف IP جهاز تاني في البيت (طابعة أو Raspberry Pi) أو تتأكد إن الراوتر شايفك.
 
@@ -882,7 +898,7 @@ Interface: 192.168.1.65 --- 0xd
 
 ~~~text الناتج (جزء)
 Interface List
- 13...84 1b 77 xx xx xx ......Intel(R) Wi-Fi 6 AX200 160MHz
+ 13...84 1b 77 xx xx xx ......Intel(R) Wi-Fi Adapter
   1...........................Software Loopback Interface 1
  53...00 15 5d xx xx xx ......Hyper-V Virtual Ethernet Adapter
 ~~~
@@ -916,6 +932,24 @@ Network Destination        Netmask          Gateway       Interface  Metric
 
 ---
 
+## ٣. switches وأوامر التعديل
+
+العرض اتجرّب؛ التعديل كله محتاج أدمن وبيغيّر جدول الشبكة الحقيقي (وممكن يقطع النت أو الـ VPN)، فمن [[arp /?]] و [[route /?]] وصفحات Microsoft Learn، بعناوين وهمية من [[192.0.2.0/24]] (عناوين محجوزة للأمثلة):
+
+| الأمر | بيعمل إيه | مثال / اللي حصل |
+|---|---|---|
+| [[arp -N]] | اعرض جدول ARP لكارت واحد بس (بعنوانه)، مع [[-a]] | (اتشغّل فعلًا) [[arp -a -N 127.0.0.1]] طبع [[No ARP Entries Found.]] وكود 0: الكارت الوهمي بتاع الجهاز نفسه مفيهوش جيران. على كارت الواي فاي بتكتب عنوانه بدل [[127.0.0.1]] |
+| [[arp -s]] | ضيف سطر ثابت (static): العنوان ده = الـ MAC ده | [[arp -s 192.0.2.10 00-11-22-33-44-55]]، أدمن. بيتستخدم لجهاز مبيردش على ARP، أو ضد ARP spoofing على شبكة صغيرة. بيتمسح مع restart |
+| [[arp -d]] | امسح سطر (أو [[arp -d *]] الكل) | لما جهاز اتغيّر كارته والجدول لسه فاكر الـ MAC القديم فالاتصال بيفشل: [[arp -d 192.0.2.10]] والجدول يتعلّم من جديد |
+| [[route add]] | ضيف طريق: الشبكة دي روحلها من الـ gateway ده | [[route add 192.0.2.0 mask 255.255.255.0 192.0.2.1 metric 5]]. أشهر استخدام: شبكة الشغل تمشي من الـ VPN والباقي من النت العادي |
+| [[route /p]] | مع [[add]]: خلّي الطريق **دايم** (بيعيش بعد restart) | [[route -p add 192.0.2.0 mask 255.255.255.0 192.0.2.1]]، وبيظهر تحت [[Persistent Routes:]] في [[route print]]. من غير [[-p]] بيروح مع أول restart، وده أأمن وانت بتجرّب |
+| [[route change]] | عدّل طريق موجود (الـ gateway أو الـ metric) | [[route change 192.0.2.0 mask 255.255.255.0 192.0.2.254]] |
+| [[route delete]] | امسح طريق | [[route delete 192.0.2.0]]. وخطر: [[route delete 0.0.0.0]] بيمسح الطريق الافتراضي والنت كله يقف لحد restart أو [[ipconfig /renew]] |
+
+وأي واحد فيهم من نافذة عادية بيرفض ([[The requested operation requires elevation.]] حسب الوثائق)، فمش هيبوّظ حاجة بالغلط.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب | بص على |
@@ -935,6 +969,7 @@ Network Destination        Netmask          Gateway       Interface  Metric
         },
         {
           cmd: "pathping",
+          ref: [{ t: "Microsoft Learn: pathping", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/pathping" }],
           title: "traceroute مع نسبة الخسارة",
           desc: R`[[pathping]] بيجمع tracert و ping: الأول بيرسم الطريق للسيرفر راوتر راوتر، وبعدين بيبعت باكتات كتير لكل راوتر لمدة دقايق، وفي الآخر يطلع جدول فيه نسبة الضياع (packet loss) عند كل واحد. ده المقابل لـ [[mtr]] في لينكس.
 
@@ -1078,6 +1113,33 @@ hops [[3]] و [[4]] و [[5]] عليهم **100%**، وده يخض. بس بص عل
 
 في التجربة دي: hop 1 و 2 و 6 و 7 بـ [[0%]]، يعني الاتصال سليم.
 
+### [[pathping -p]] وصحابه: خلّيه أسرع
+
+pathping بيبعت 100 ping لكل hop ويستنى ربع ثانية بينهم، فبياخد دقايق. على الجهاز نفسه (اتشغّل فعلًا):
+
+~~~text pathping -n -h 1 -q 2 -p 100 127.0.0.1
+Tracing route to 127.0.0.1 over a maximum of 1 hops
+
+  0  127.0.0.1
+  1  127.0.0.1
+
+Computing statistics for 0 seconds...
+            Source to Here   This Node/Link
+Hop  RTT    Lost/Sent = Pct  Lost/Sent = Pct  Address
+  0                                           127.0.0.1
+                                0/   2 =  0%   |
+  1    0ms     0/   2 =  0%     0/   2 =  0%  127.0.0.1
+
+Trace complete.
+~~~
+
+| الـ switch | معناه |
+|---|---|
+| [[pathping -p]] | كام millisecond بين كل ping والتاني (الافتراضي 250). [[-p 100]] أسرع، بس راوترات بتحدّ عدد الردود فممكن تبان «خسارة» مش حقيقية |
+| [[pathping -q]] | كام ping لكل hop (الافتراضي 100). [[-q 2]] للتجربة بس، لأن 2 مش كفاية تحسب نسبة خسارة |
+| [[pathping -h]] | أقصى عدد hops |
+| [[pathping -n]] | من غير أسامي، زي [[tracert -d]] |
+
 ---
 
 ## الخلاصة
@@ -1098,6 +1160,7 @@ hops [[3]] و [[4]] و [[5]] عليهم **100%**، وده يخض. بس بص عل
         },
         {
           cmd: "netsh",
+          ref: [{ t: "Microsoft Learn: netsh", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh" }],
           title: "إعدادات الشبكة",
           desc: R`[[netsh]] أداة كبيرة لإعدادات الشبكة من سطر الأوامر، مقسومة لأقسام (contexts): [[interface]] للكروت والـ IP، و [[wlan]] للواي فاي، و [[advfirewall]] للفايروول. كل أمر بيبدأ باسم القسم وبعده [[show]] للعرض أو [[set]] للتغيير.
 
@@ -1283,6 +1346,20 @@ Profile "NoSuchNet123" is not found on the system.
 
 ---
 
+## ٤. أجزاء netsh تانية: اقرا بس
+
+netsh فيه أجزاء ([[contexts]]) كتير غير [[interface]] و [[wlan]]. دول اتجرّبوا من نافذة عادية بأوامر [[show]] بس (مبيغيّروش حاجة)، والباقي من الوثائق:
+
+| الأمر | بيعمل إيه | جربته |
+|---|---|---|
+| [[netsh dnsclient show state]] | إعدادات عميل الـ DNS المتقدمة (DNSSEC و DirectAccess) | (اتشغّل فعلًا) [[Name Resolution Policy Table Options]] وتحته [[Direct Access Settings                : Not Configured]] و [[DNSSEC Settings                       : Not Configured]]: جهاز بيتي عادي. و [[netsh dnsclient]] بيقدر كمان يظبط DNS لكارت ([[set dnsservers]])، وده من الوثائق وأدمن (درس netsh interface ip set address) |
+| [[netsh winhttp show proxy]] | الـ proxy اللي خدمات ويندوز بتستخدمه (Windows Update و BITS)، وده **غير** proxy المتصفح | (اتشغّل فعلًا) [[Current WinHTTP proxy settings:]] و [[Direct access (no proxy server).]]. لو Windows Update مش بينزّل في شركة فيها proxy، ده أول حاجة تتشاف. التظبيط [[netsh winhttp set proxy proxy.lab:3128]] و [[reset proxy]] أدمن (من الوثائق) |
+| [[netsh http show urlacl]] | الـ URLs اللي محجوزة لبرامج تسمع عليها من غير أدمن (HTTP.sys) | (اتشغّل فعلًا) [[URL Reservations:]] وتحته 13 سطر [[Reserved URL            : http://*:5357/]] وغيره. لو برنامج .NET بيقول [[Access is denied]] وهو بيفتح بورت، الحل [[netsh http add urlacl]] (أدمن، من الوثائق) |
+| [[netsh trace show scenarios]] | تسجيل باكتات الشبكة ولوجاتها من غير Wireshark: لستة السيناريوهات الجاهزة | (اتشغّل فعلًا) [[Available scenarios (18):]] منها [[AddressAcquisition       : Troubleshoot address acquisition related issues]]. التسجيل نفسه [[netsh trace start capture=yes tracefile=C:\lab\net.etl]] ثم [[netsh trace stop]] محتاج أدمن (من الوثائق)، والملف بيتفتح في أدوات تحليل |
+| [[netsh dump]] | اطبع إعدادات netsh كلها كسكربت تقدر ترجّعه بـ [[netsh -f]] | (اتشغّل فعلًا) [[netsh dump > dump.txt]] طلّع 300 سطر: لكل جزء [[pushd interface ipv4]] وتحته الأوامر وبعدين [[popd]]. فيه إعدادات الجهاز (عناوين وأسامي كروت)، فمتنشرهوش؛ هنا اتكتب شكله بس |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -1306,6 +1383,7 @@ Profile "NoSuchNet123" is not found on the system.
         },
         {
           cmd: "hosts",
+          ref: [{ t: "Microsoft Learn: ipconfig", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" }, { t: "Microsoft Learn: nslookup", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/nslookup" }, { t: "Microsoft Learn: ping", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping" }],
           title: "ملف hosts",
           desc: R`ملف [[hosts]] بيخلّي جهازك يربط اسم دومين بـ IP بنفسه قبل ما يسأل أي DNS، زي [[/etc/hosts]] في لينكس. مكانه [[C:\Windows\System32\drivers\etc\hosts]] (من غير امتداد). كل سطر فيه IP ومسافة واسم، واللي بيبدأ بـ [[#]] تعليق.
 
@@ -1447,7 +1525,7 @@ Successfully processed 1 files; Failed processing 0 files
 
 المسار ده ثابت في كل ويندوز، والملف اسمه [[hosts]] من غير امتداد.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا: أول سطور الملف على ويندوز 11)
 # Copyright (c) 1993-2009 Microsoft Corp.
 #
 # This is a sample HOSTS file used by Microsoft TCP/IP for Windows.

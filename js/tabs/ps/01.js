@@ -468,6 +468,33 @@ Major  Minor  Build  Revision
 
 ---
 
+## ٤. رسالة «نسخة جديدة متاحة»: [[POWERSHELL_UPDATECHECK]]
+
+> **ممكن تفوّت القسم ده في أول قراية.** هو مهم بس لو الرسالة دي بتضايقك أو بتظهر في لوجات سكربت. كمّل الدرس اللي بعده وارجعله وقت ما تحتاجه.
+
+PowerShell 7 بيفحص لوحده لو فيه نسخة أحدث، ولو لقى بيكتب سطر تحت الـ banner أول ما تفتحه. الفحص بيتحكم فيه متغير بيئة اسمه [[POWERSHELL_UPDATECHECK]]:
+
+~~~powershell
+"[$([Environment]::GetEnvironmentVariable('POWERSHELL_UPDATECHECK', 'User'))]"
+$env:POWERSHELL_UPDATECHECK = 'Off'
+pwsh -NoProfile -Command '"child sees: $env:POWERSHELL_UPDATECHECK"'
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+[]
+child sees: Off
+~~~
+
+| القيمة (من about_Update_Notifications) | يعني |
+|---|---|
+| مش موجود أو [[Default]] | يبلّغ عن أي نسخة أحدث (الحالة هنا: [[[]]] فاضي) |
+| [[LTS]] | يبلّغ عن نسخ الـ LTS بس |
+| [[Off]] | ميفحصش خالص |
+
+السطر التاني غيّر المتغير للجلسة دي واللي بتفتحه منها بس ([[child sees: Off]])، و PowerShell بيقرا المتغير أول ما يفتح، فلازم يبقى متظبط **قبل** تشغيل [[pwsh]]. عشان يبقى دايم: [[[Environment]::SetEnvironmentVariable('POWERSHELL_UPDATECHECK', 'Off', 'User')]] (مااتشغّلش هنا عشان بيغيّر إعدادات اليوزر). Windows PowerShell 5.1 مفيهوش الخاصية دي.
+
+---
+
 ## الخلاصة
 
 | الخطوة | الأمر | بيعمل إيه |
@@ -672,6 +699,46 @@ Alias           ls -> Get-ChildItem
 
 ---
 
+## ٣. اعمل alias بنفسك وامسحه: [[New-Alias]] و [[Remove-Alias]]
+
+> **ممكن تفوّت القسم ده في أول قراية.** فيه [[try]] و [[catch]]، ودول بيتشرحوا بالتفصيل في وحدة «سكربتات زي المحترفين» (درس [[try / catch]]). اللي محتاجه دلوقتي هو القسمين اللي فوق: إزاي تعرف الـ alias بيشاور على إيه.
+
+~~~powershell
+New-Alias -Name gh2 -Value Get-Help -Description 'lab alias'
+(Get-Alias gh2).Definition
+try { New-Alias -Name gh2 -Value Get-Date -ErrorAction Stop } catch { $_.Exception.Message }
+Set-Alias -Name gh2 -Value Get-Date
+(Get-Alias gh2).Definition
+Remove-Alias gh2
+Test-Path alias:gh2
+$h = Get-Host
+"$($h.Name) $($h.Version.Major)"
+(Get-Command Clear-Host).CommandType
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Get-Help
+The alias is not allowed, because an alias with the name 'gh2' already exists.
+Get-Date
+False
+ConsoleHost 7
+Function
+~~~
+
+في Windows PowerShell 5.1 [[Remove-Alias]] مش موجود ([[The term 'Remove-Alias' is not recognized]]) فـ [[Test-Path]] فضل [[True]]، و [[Get-Host]] قال [[ConsoleHost 5]]. البديل في 5.1: [[Remove-Item alias:gh2]].
+
+| الأمر | الفرق |
+|---|---|
+| [[New-Alias]] | يعمل alias **جديد** بس، ولو الاسم موجود يرفض (السطر التالت) |
+| [[Set-Alias]] | يعمل أو يغيّر، من غير ما يسأل |
+| [[Remove-Alias]] | يمسحه (PowerShell 6 وما بعده) |
+| [[Get-Host]] | البرنامج اللي شايل PowerShell ونسخته: هنا [[ConsoleHost]] (الترمنال العادي)، والـ editors اللي فيها PowerShell بيبقى ليها host باسم تاني |
+| [[Clear-Host]] | يمسح الشاشة، و [[cls]] و [[clear]] الاتنين alias ليه (جربناها في 7.7 و 5.1). دالة مش cmdlet |
+
+الـ alias بيعيش في الجلسة بس: عشان يفضل، حط [[Set-Alias]] في الـ [[$PROFILE]].
+
+---
+
 ## الخلاصة
 
 - اسم أي cmdlet = فعل-اسم، والكابيتال مش مهم.
@@ -873,6 +940,37 @@ SYNTAX
 
 ---
 
+## ٣. باقي الـ parameters اللي هتحتاجها
+
+~~~powershell
+$a = (Get-Help Rename-Item | Out-String).Split("$__btn").Count
+$b = (Get-Help Rename-Item -Detailed | Out-String).Split("$__btn").Count
+"$a -> $b"
+(Get-Help Rename-Item | Out-String) -cmatch '(?m)^PARAMETERS'
+(Get-Help Rename-Item -Detailed | Out-String) -cmatch '(?m)^PARAMETERS'
+(Get-Help -Name Rename-Item -Parameter *Path*).name
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (من غير Update-Help)
+23 -> 47
+False
+True
+LiteralPath
+Path
+~~~
+
+في Windows PowerShell 5.1 الأرقام [[26 -> 52]] وباقي السطور زي ما هي. يعني [[-Detailed]] ضاعف الناتج تقريبًا، والزيادة أغلبها قسم [[PARAMETERS]] اللي مكانش موجود في العرض العادي: [[-cmatch '(?m)^PARAMETERS']] بيدوّر على الكلمة دي في أول سطر وبالكابيتال بالظبط، عشان كلمة [[CommonParameters]] اللي في SYNTAX متتحسبش.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-Help -Name Rename-Item]] | اسم الأمر اللي عايز مساعدته. ده الـ parameter الافتراضي، فـ [[Get-Help Rename-Item]] هو نفسه من غير ما تكتب [[-Name]]. وبيقبل wildcard: [[Get-Help *-Item]] بيطلع لستة بالأوامر اللي بتخلص بـ Item بدل صفحة واحدة | دايمًا تقريبًا، بس من غير ما تكتب الاسم. اكتبه صريح جوه سكربت عشان اللي يقرا يفهم |
+| [[Get-Help -Detailed]] | العرض العادي + شرح كل parameter + الأمثلة (لو الـ help متحمّل). أقل من [[-Full]] اللي بيزوّد تفاصيل تقنية زي نوع الـ input والـ output | لما تكون عارف الأمر وعايز تشوف كل الـ parameters بتاعته مرة واحدة من غير الكلام التقني بتاع [[-Full]] |
+| [[Get-Help -Parameter *Path*]] | بيطلع parameter واحد بس بتفاصيله: Required ولا لأ، الـ Position، وبيقبل pipeline ولا لأ. والـ wildcard بيجيب كل اللي اسمه فيه الكلمة، زي [[LiteralPath]] و [[Path]] هنا | لما تشوف parameter في سكربت حد ومش فاهمه، أو عايز تعرف تقدر تبعتله من الـ pipe ولا لأ |
+
+سطر [[Accept pipeline input?       true (ByPropertyName)]] اللي بيطلع مع [[-Parameter NewName]] معناه إن أي object جاي في الـ pipe وفيه خاصية اسمها [[NewName]] هيتربط بالـ parameter ده لوحده، ودي فكرة هتقابلها في درس الـ pipeline.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -1067,6 +1165,48 @@ Cmdlet      Get-ItemPropertyValue     7.0.0.0 Microsoft.PowerShell.Management
 ~~~
 
 ده أدق من [[*Item*]] لوحدها، لأنه بيدوّر في الجزء الصح من الاسم وبس.
+
+---
+
+## ٣. parameters تانية بتضيّق البحث
+
+~~~powershell
+(Get-Command -Name Get-Ch*).Name
+"{0} of {1}" -f (Get-Command -ListImported | Measure-Object).Count, (Get-Command | Measure-Object).Count
+(Get-Command -ParameterType System.Diagnostics.Process -Module Microsoft.PowerShell.Management).Name
+(Get-Command Get-ChildItem -ArgumentList 'Cert:').Parameters.ContainsKey('CodeSigningCert')
+(Get-Command Get-ChildItem).Parameters.ContainsKey('CodeSigningCert')
+(Get-Command -Name *-Item -ExcludeModule Microsoft.PowerShell.Management | Measure-Object).Count
+(Get-Command -Name Get-Chlditem -UseFuzzyMatching | Select-Object -First 3).Name
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Get-ChildItem
+215 of 1811
+Debug-Process
+Get-Process
+Stop-Process
+Wait-Process
+True
+False
+0
+Get-ChildItem
+Get-Item
+Get-Culture
+~~~
+
+في Windows PowerShell 5.1 أول سطور طلعت زيها (العدد [[207 of 1741]])، والسطرين الأخيرين طلعوا error لأن الـ parameter-ين دول مش موجودين في 5.1. [[-ExcludeModule]] طلّع الرسالة المتوقعة [[A parameter cannot be found that matches parameter name 'ExcludeModule'.]]، بس [[-UseFuzzyMatching]] طلّع رسالة تانية خالص: [[The term 'Get-Chlditem' is not recognized]]. جربت تاني: [[Get-Command -Name Get-ChildItem -UseFuzzyMatching]] (اسم صح) في 5.1 طلّع [[A parameter cannot be found that matches parameter name 'UseFuzzyMatching'.]] عادي. يعني مع اسم غلط، [[Get-Command]] اشتكى إنه مش لاقي الأمر قبل ما يوصل للـ parameter الغلط. الرسالة اللي بتشوفها مش دايمًا أول غلطة في السطر: لو parameter مش شغال معاك، اتأكد إنه موجود في نسختك بـ [[(Get-Command Get-Command).Parameters.Keys]].
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-Command -Name Get-Ch*]] | بيدوّر بالاسم، وبيقبل wildcard. ده الافتراضي: [[Get-Command Get-Ch*]] هو هو | لما تكون فاكر أول الاسم أو جزء منه |
+| [[Get-Command -ListImported]] | بيعرض الأوامر اللي **متحمّلة دلوقتي** في الجلسة بس (215 هنا) بدل كل اللي على الجهاز (1811). الموديول بيتحمّل أول ما تستخدم أمر منه | لما تبقى عايز تعرف الجلسة دي فيها إيه فعلًا، أو تتأكد إن موديول اتحمّل بعد [[Import-Module]] |
+| [[Get-Command -ParameterType System.Diagnostics.Process]] | بيلاقي الأوامر اللي عندها parameter بياخد النوع ده. هنا طلّع الأوامر اللي تقدر تبعتلها عملية من [[Get-Process]] في الـ pipe | لما يكون في إيدك object ومش عارف تعمل بيه إيه: «إيه الأوامر اللي بتقبل ده؟» |
+| [[Get-Command Get-ChildItem -ArgumentList 'Cert:']] | بيوريك الأمر زي ما هيكون لو اديته المسار ده، ومعاه الـ parameters اللي بتظهر في الدرايف ده بس (dynamic parameters). [[CodeSigningCert]] بيظهر مع [[Cert:]] بس | لما parameter من الـ docs ميظهرش معاك في Tab: غالبًا بيظهر في provider معيّن بس |
+| [[Get-Command -ExcludeModule Microsoft.PowerShell.Management]] | بيشيل أوامر موديول معيّن من النتيجة. الـ 0 هنا معناها إن كل أوامر [[*-Item]] على الجهاز ده جاية من الموديول ده. PowerShell 7 بس | لما اسم أمر يتكرر في أكتر من موديول وانت عايز تشوف التاني |
+| [[Get-Command -UseFuzzyMatching]] | بيدوّر بالتقريب: [[Get-Chlditem]] (غلط في حرف) جاب [[Get-ChildItem]] الأول. PowerShell 7 بس | لما تكون فاكر الاسم غلط ومش عارف فين الحرف الغلط |
+
+العدد [[215]] و [[1811]] هيختلف عندك، وهيختلف كمان على نفس الجهاز حسب اللي اتنفّذ قبله: نفس السطر في سكربت تاني فيه أوامر [[Get-Help]] قبله طلّع [[277 of 1783]]، لأن كل أمر بتشغّله بيحمّل الموديول بتاعه.
 
 ---
 
@@ -1304,6 +1444,48 @@ Tuesday, October 6, 2026 9:36:39 AM
 ~~~
 
 الأقواس [[( )]] معناها «نفّذ الأمر الأول»، والنقطة بعدها «هات الخانة دي من الناتج».
+
+---
+
+## ٤. parameters بتفلتر الناتج
+
+~~~powershell
+Get-Item . | Get-Member -Name Name, Parent | Format-Table Name, MemberType -AutoSize
+(Get-Member -InputObject @(1,2,3) | Select-Object -First 1).TypeName
+(@(1,2,3) | Get-Member | Select-Object -First 1).TypeName
+('x' | Get-Member -Name pstypenames, psobject -Force).Name
+@('x' | Get-Member -Name psobject).Count
+$p = Get-Process -Id $PID
+(($p | Get-Member -View Extended -MemberType ScriptProperty, AliasProperty).Name | Select-Object -First 4) -join ', '
+"{0} {1} {2}" -f @($p | Get-Member -View Base).Count, @($p | Get-Member -View Extended).Count, @($p | Get-Member).Count
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+
+Name   MemberType
+----   ----------
+Name     Property
+Parent   Property
+
+System.Object[]
+System.Int32
+pstypenames
+psobject
+0
+Handles, Name, NPM, PM
+85 19 104
+~~~
+
+في Windows PowerShell 5.1 كل السطور زي ما هي ما عدا الأخير: [[75 17 92]]، لأن عملية 5.1 عندها خصائص أقل.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-Member -Name Name, Parent]] | بيعرض الأعضاء اللي بالأسماء دي بس بدل اللستة الطويلة كلها، وبيقبل wildcard زي [[-Name *Time*]] | لما تكون عايز تتأكد إن خاصية معيّنة موجودة أو تعرف نوعها بسرعة |
+| [[Get-Member -InputObject @(1,2,3)]] | بيوصف الـ object نفسه زي ما هو: هنا الـ array كلها ([[System.Object[]]]). لكن لما تبعت نفس الـ array في الـ pipe، الـ pipe بيفكّها عنصر عنصر فـ [[Get-Member]] بيوصف العنصر ([[System.Int32]]) | لما تكون عايز methods الـ array نفسها ([[Count]] و [[Contains]]) مش methods العناصر اللي جواها |
+| [[Get-Member -Force]] | بيظهر أعضاء مخفية بيضيفها PowerShell لكل object، زي [[psobject]] و [[pstypenames]]. من غيره [[-Name psobject]] رجّع 0 | نادر: لما تشوف كود فيه [[.psobject.Properties]] وعايز تعرف جاية منين |
+| [[Get-Member -View Extended]] | بيفصل الأعضاء حسب مصدرها: [[Base]] اللي في الـ .NET class نفسه، و [[Extended]] اللي PowerShell زوّدها (زي [[Name]] و [[Handles]] على العملية، ودي اختصارات لخصائص .NET أطول)، و [[Adapted]] اللي جاية من مصادر زي WMI و XML | لما خاصية تشتغل في PowerShell ومتلاقيهاش في docs الـ .NET: غالبًا هي Extended |
+
+الأرقام في آخر سطر بتقول إن عملية PowerShell 7 فيها 85 عضو من .NET و 19 زوّدهم PowerShell، والمجموع 104 هو اللي بيطلع من [[Get-Member]] العادي.
 
 ---
 

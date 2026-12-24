@@ -24,7 +24,7 @@ docker run -d --name svccase --hostname vps1 --privileged --cgroupns=host -v /sy
 docker exec -it svccase bash`,
       projects: [
         { lvl: 'صغير', t: R`[[orphan-units.sh]]: خدمات يوزرها مش موجود`, what: R`سكربت بيلف على كل الـ units في [[/etc/systemd/system]] (و [[systemctl show -p User --value]] لكل خدمة)، ولكل واحدة فيها [[User=]] بيعمل [[getent passwd]] ويطبع [[ORPHAN <unit> <user>]] لو اليوزر مش موجود. وكمان بيطبع الفولدرات اللي في [[/home]] و [[/srv]] و [[/opt]] وصاحبها رقم من غير اسم. من درس «خدمة واقعة من أسبوعين».`, done: R`في معمل الدرس بعد [[userdel -f deployer]] بيطبع [[ORPHAN pm2-deployer.service deployer]] و [[/home/deployer 1001]]، وبعد [[useradd -u 1001]] مبيطبعش حاجة وكود الخروج 0، ولو فيه orphan كود الخروج 1، ومبيغيّرش أي ملف.` },
-        { lvl: 'صغير', t: R`[[env-get]]: اقرا قيمة من .env صح`, what: R`أداة صغيرة (bash function أو سكربت Node) بتاخد ملف [[.env]] واسم متغير وترجّع القيمة: بتتجاهل المسافات حوالين [[=]]، والعلامات [[" "]] و [[' ']] حوالين القيمة، والتعليقات، و [[export ]] في أول السطر، وبتطلّع خطأ واضح لو المتغير متكرر مرتين بقيمتين. من دروس «ts-node تحت pm2 بيقع كل ثانية» و «غيّر إعداد في الداتابيز من السيرفر».`, done: R`على ملف تجربة فيه [[NODE_ENV   = production1]] و [[POSTGRES_USER = "shopadmin"]] و [[export PORT=3000]] و [[# DB_PASS=old]] بترجّع [[production1]] و [[shopadmin]] و [[3000]]، ومبترجّعش القيمة المتعلّق عليها، ولو متغير متكرر بتخرج بكود 2 ورسالة فيها رقمين السطرين.` },
+        { lvl: 'صغير', t: R`[[env-get]]: اقرا قيمة من .env صح`, what: R`أداة صغيرة (bash function أو سكربت Node) بتاخد ملف [[.env]] واسم متغير وترجّع القيمة: بتتجاهل المسافات حوالين [[=]]، والعلامات [[" "]] و [[' ']] حوالين القيمة، والتعليقات، و [[export ]] في أول السطر، وبتطلّع خطأ واضح لو المتغير متكرر مرتين بقيمتين. من دروس «ts-node تحت pm2 بيقع كل ثانية» و «غيّر إعداد في الداتابيز من السيرفر».`, done: R`على ملف تجربة فيه [[NODE_ENV   = production-b]] و [[POSTGRES_USER = "shopadmin"]] و [[export PORT=3000]] و [[# DB_PASS=old]] بترجّع [[production-b]] و [[shopadmin]] و [[3000]]، ومبترجّعش القيمة المتعلّق عليها، ولو متغير متكرر بتخرج بكود 2 ورسالة فيها رقمين السطرين.` },
         { lvl: 'متوسط', t: R`[[signup-doctor.sh]]: ليه التسجيل مش شغّال؟`, what: R`سكربت بيتشغّل في فولدر مشروع (فرونت + باك) ويطبع تقرير: الفرونت بيكلّم أنهي عنوان (من الكود ومن [[.env]] ومن الـ fallback)، والباك بيسمع على أنهي بورت (من الكود ومن [[env.example]])، ومين فعلًا بيسمع، وطلب تجربة على [[/auth/register]] بإيميل [[example.invalid]] وكوده، والداتابيز متسطّبة وشغّالة ولا لأ، ومتغيرات SMTP ناقصة ولا لأ. ويشتغل على Git Bash وعلى Linux. من درس «بسجّل في الداشبورد ومش بيسجّل».`, done: R`على معمل الدرس بيطبع ٣ مشاكل بالترتيب: [[port mismatch: frontend 8000, backend env 3000]] و [[db: not installed]] و [[smtp: SMTP_HOST empty]]، وبعد ما تصلّحهم واحدة واحدة كل سطر بيقلب [[OK]]، والسكربت مبيبعتش أي طلب لعنوان مش localhost إلا لو اديته [[--remote]].` },
         { lvl: 'متوسط', t: R`[[verify-live.sh]]: التعديل وصل ولا لأ؟`, what: R`بياخد دومين ولستة صفحات ونص قديم ونص جديد (أو regex لرقم بكل أشكاله)، ولكل صفحة بيطلب بـ [[?nocache=]] عشوائي ويعدّ القديم والجديد، ويطبع جدول وحكم: [[DONE]] لو القديم صفر في كل الصفحات، و [[PARTIAL]] لو فيه صفحات لسه فيها القديم (ويقول أنهي). وكمان بيعمل نفس الفحص على الكود المحلي بـ [[grep -rn]]. من درسي «غيّرت الرقم ولسه القديم ظاهر» و «مفيش نشر تلقائي».`, done: R`على معمل الدرس قبل النشر بيطبع [[PARTIAL]] و [[/about/ old=2 new=0]]، وبعد النشر [[DONE]]، ولو صفحة رجّعت 403 أو 5xx بيعيدها مرة بعد ثانيتين قبل ما يحكم، ومبيعتبرش الرقم التجريبي [[201000000000]] قديم ولا جديد.` },
         { lvl: 'كبير', t: R`[[restore-service]]: رجّع خدمة واقعة بعد reboot بخطة مكتوبة`, what: R`أداة بتتشغّل على السيرفر (قراية بس في الأول): بتلاقي الخدمات الـ failed، ولكل واحدة بتجمع [[Result]] و [[NRestarts]] و [[ExecMainStatus]] و [[User=]] وآخر ٥ سطور لوج، وبتعرف السبب من قايمة معروفة (217/USER، و 203/EXEC، و EADDRINUSE، و TS1240، و ECONNREFUSED). ولو السبب يوزر ممسوح: بتقرا الـ UID القديم من [[/etc/passwd-]] أو من صاحب الملفات، وبتقرا [[dump.pm2]] لو موجود، وتطبع خطة الحل الأول والتاني بالأوامر. مبتنفذش حاجة غير بـ [[--apply 1]] أو [[--apply 2]]، وبعد التنفيذ بتعمل [[reset-failed]] و start وفحص [[/health]] و endpoint حقيقي. كل خطوة في لوج بالوقت.`, done: R`في معمل الدرس: من غير [[--apply]] بتطبع [[cause: user deployer missing (uid 1001)]] والخطتين ومبتغيّرش ولا ملف ([[sha256sum /etc/passwd]] قبل وبعد نفس الرقم). وبـ [[--apply 1]] الخدمة [[active]] و [[NRestarts=0]] والدخول 200، وتشغيلها تاني بتقول [[nothing to do]]. وبعد [[docker restart]] للمعمل الخدمة بترجع لوحدها.`, ext: R`زوّد [[--dry-run]] بيطبع الأوامر بالظبط، وتقرير markdown للـ postmortem فيه الخط الزمني من [[last -x]] و [[journalctl -t userdel]]، وتنبيه لو [[systemctl --failed]] مش فاضي بعد أي reboot (systemd timer كل ٥ دقايق).` },
@@ -474,8 +474,8 @@ for (const p of JSON.parse(dump)) console.log([p.name, p.pm_exec_path, p.exec_in
           out: R`[[pm2 list]] فيه [[↺ 0]] والـ uptime بيزيد، والدخول 200، وبعد reboot التطبيق راجع لوحده تحت [[pm2-webadmin.service]].`,
           desc: R`ده الحل التاني للقضية اللي فاتت («خدمة واقعة من أسبوعين»): اليوزر [[deployer]] اتمسح عن قصد ومش هيرجع، فالتطبيق هيشتغل تحت [[webadmin]] (يوزر موجود). الخطوات بسيطة: [[systemctl disable --now]] للخدمة القديمة، و [[chown -R]]، و [[pm2 start]] و [[pm2 save]] و [[pm2 startup]]. بس في الطريق ٣ فخاخ حصلت فعلًا:
 
-١. [[grep "^NODE_ENV=" .env]] مالقاش حاجة، لأن السطر مكتوب [[NODE_ENV   = production1]] بمسافات.
-٢. التطبيق من [[dist/]] قام و [[/health]] قال 200 والدخول 500 (لأن [[NODE_ENV]] = [[production1]]). ولما شغّلناه «زي ما كان» بـ ts-node، بقى يقع ويقوم كل ثانية بمئات [[error TS1240]]، لأن ts-node تحت pm2 ملقاش [[tsconfig.json]]. الحل [[TS_NODE_PROJECT]]، مش [[--transpile-only]].
+١. [[grep "^NODE_ENV=" .env]] مالقاش حاجة، لأن السطر مكتوب [[NODE_ENV   = production-b]] بمسافات.
+٢. التطبيق من [[dist/]] قام و [[/health]] قال 200 والدخول 500 (لأن [[NODE_ENV]] = [[production-b]]). ولما شغّلناه «زي ما كان» بـ ts-node، بقى يقع ويقوم كل ثانية بمئات [[error TS1240]]، لأن ts-node تحت pm2 ملقاش [[tsconfig.json]]. الحل [[TS_NODE_PROJECT]]، مش [[--transpile-only]].
 ٣. [[pm2 logs]] بيعرض سطور من تشغيلة قديمة، و [[pm2 flush]] بعد [[pm2 delete]] مبيمسحهاش.
 
 وكمان: كل تجربة دخول بتتسجّل في اللوج بالباسورد، فبنجرّب بإيميل وهمي وباسورد غلط.`,
@@ -495,7 +495,7 @@ pm2 save && pm2 startup`,
             R`[[disable]] بيشيل الخدمة القديمة من «اللي يقوم بعد reboot»، و [[--now]] بيوقفها كمان دلوقتي. من غيرها، لو حد رجّع اليوزر بعدين، هيبقى فيه pm2 اتنين بيتخانقوا على بورت 3000.`,
             R`[[chown -R]] بيغيّر صاحب الفولدر وكل اللي جواه ([[-R]] = recursive) لـ [[webadmin]]. قبله [[cd]] نفسه بيفشل بـ [[Permission denied]] لأن [[/home/deployer]] صلاحياته [[drwxr-x---]] لصاحبه بس.`,
             R`فخ الـ [[.env]]: [[^\s*]] مسافات اختيارية في أول السطر، و [[\s*=]] مسافات قبل [[=]]. [[grep "^NODE_ENV="]] العادي مالقاش السطر خالص لأن فيه مسافات. [[-n]] رقم السطر.`,
-            R`تشغيل من الكود المبني بـ node. التطبيق قام، و [[/health]] قال 200، والدخول 500 بـ [[No metadata for "User"]]، لأن [[NODE_ENV]] = [[production1]] (القضية كلها في درس «/health بيقول 200 والدخول بايظ»).`,
+            R`تشغيل من الكود المبني بـ node. التطبيق قام، و [[/health]] قال 200، والدخول 500 بـ [[No metadata for "User"]]، لأن [[NODE_ENV]] = [[production-b]] (القضية كلها في درس «/health بيقول 200 والدخول بايظ»).`,
             R`«شغّله زي ما كان» من [[dump.pm2]]: [[--interpreter]] بيقول لـ pm2 يشغّل الملف بـ ts-node بدل node، و [[--name]] الاسم. هنا بيبدأ يقع ويقوم.`,
             R`عمود [[↺]] = عدد مرات الـ restart. لو بيزيد كل كام ثانية و [[uptime]] دايمًا [[0s]] أو [[1s]]، يبقى crash loop.`,
             R`[[grep -o]] بيطبع الحتة اللي ماتشت بس ([[error TS1240]] مثلًا)، و [[sort]] و [[uniq -c]] بيعدّوا كل نوع. مئات السطور بقت ٣ أنواع.`,
@@ -556,21 +556,21 @@ exit=1
 
 ~~~text cat -A .env | head -3
 PORT=3000$
-NODE_ENV   = production1$
+NODE_ENV   = production-b$
 SYNCHRONIZE=1$
 ~~~
 
-السطر موجود بمسافات حوالين [[=]]. مكتبة [[dotenv]] بتقبل ده عادي وبتقرا القيمة [[production1]]، بس [[grep "^NODE_ENV="]] بيدوّر على [[NODE_ENV=]] لازقين في بعض. الصح:
+السطر موجود بمسافات حوالين [[=]]. مكتبة [[dotenv]] بتقبل ده عادي وبتقرا القيمة [[production-b]]، بس [[grep "^NODE_ENV="]] بيدوّر على [[NODE_ENV=]] لازقين في بعض. الصح:
 
 ~~~text grep -nE '^\s*NODE_ENV\s*=' .env
-2:NODE_ENV   = production1
+2:NODE_ENV   = production-b
 ~~~
 
 - [[-E]] regex موسّع، و [[\s*]] صفر أو أكتر من المسافات.
 - ولو عايز القيمة بس من غير مسافات: [[sed -nE 's/^\s*NODE_ENV\s*=\s*//p' .env]].
-- نفس الفخ بيقابلك في [[cut -d= -f2]]: هيرجّع [[ production1]] بمسافة في الأول. (ودرس «غيّر إعداد في الداتابيز من السيرفر» فيه نسخة تانية من الفخ بعلامات [[" "]].)
+- نفس الفخ بيقابلك في [[cut -d= -f2]]: هيرجّع [[ production-b]] بمسافة في الأول. (ودرس «غيّر إعداد في الداتابيز من السيرفر» فيه نسخة تانية من الفخ بعلامات [[" "]].)
 
-[[production1]] دي غلطة لوحدها، والدرس اللي بيشرحها كاملة «/health بيقول 200 والدخول بايظ» في نفس التاب. هنا هتشوف بس إزاي ظهرت.
+[[production-b]] دي غلطة لوحدها، والدرس اللي بيشرحها كاملة «/health بيقول 200 والدخول بايظ» في نفس التاب. هنا هتشوف بس إزاي ظهرت.
 
 ---
 
@@ -592,14 +592,14 @@ curl -s -X POST localhost/login -H "Content-Type: application/json" -d '{"email"
 ~~~text pm2 logs api --lines 6 --nostream
 /home/webadmin/.pm2/logs/api-out.log last 6 lines:
 0|api      | db ready, entities: (none)
-0|api      | api listening on 3000 NODE_ENV=production1
+0|api      | api listening on 3000 NODE_ENV=production-b
 0|api      | POST /login {"email":"nobody-test@example.invalid","password":"wrong-on-purpose"}
 
 /home/webadmin/.pm2/logs/api-error.log last 6 lines:
 0|api      | 2026-11-03T09:39:48.078Z POST /login EntityMetadataNotFoundError: No metadata for "User" was found.
 ~~~
 
-ده بالظبط سيناريو درس «/health بيقول 200 والدخول بايظ»: الكود بيختار [[entity/*.js]] لو [[NODE_ENV === "production"]] بس، والقيمة [[production1]]، فدوّر على [[.ts]] جوه [[dist/]] وملقاش. التفاصيل والـ [[/ready]] هناك.
+ده بالظبط سيناريو درس «/health بيقول 200 والدخول بايظ»: الكود بيختار [[entity/*.js]] لو [[NODE_ENV === "production"]] بس، والقيمة [[production-b]]، فدوّر على [[.ts]] جوه [[dist/]] وملقاش. التفاصيل والـ [[/ready]] هناك.
 
 ### بص على السطر التالت: الباسورد في اللوج!
 
@@ -684,7 +684,7 @@ pm2 مبيشغّلش [[ts-node src/index.ts]] مباشرة. بيشغّل [[ts-no
 
 ~~~text
 0|api      | db ready, entities: (none)
-0|api      | api listening on 3000 NODE_ENV=production1
+0|api      | api listening on 3000 NODE_ENV=production-b
 ~~~
 
 ده من التشغيلة اللي فاتت (من [[dist/]])! pm2 بيكتب اللوج في ملف باسم التطبيق ([[api-out.log]] و [[api-error.log]])، و [[pm2 delete]] بيشيل التطبيق من اللستة **ومبيمسحش الملفات**. التطبيق الجديد بنفس الاسم بيكمّل في نفس الملف.
@@ -729,7 +729,7 @@ TS_NODE_PROJECT=$PWD/tsconfig.json pm2 start src/index.ts --interpreter ./node_m
 
 ~~~text pm2 logs api ; pm2 env 0 | grep TS_NODE_PROJECT
 0|api      | db ready, entities: User
-0|api      | api listening on 3000 NODE_ENV=production1
+0|api      | api listening on 3000 NODE_ENV=production-b
 TS_NODE_PROJECT: /home/deployer/api/tsconfig.json
 ~~~
 
@@ -816,7 +816,7 @@ root     PM2 v5.4.3: God Daemon (/root/.pm2)
 
 ## اللي فاضل (ومش جزء من إنقاذ الموقع)
 
-التطبيق رجع **زي ما كان**: ts-node و [[NODE_ENV=production1]]. ده كان القرار الصح وقت العطل (أقل تغيير). بعدها، بهدوء وفي وقت مخطط: صلّح [[NODE_ENV=production]]، وشغّل [[dist/index.js]] بـ node (أسرع في القيام وأقل رامات: 285 ميجا بـ ts-node في المعمل)، وانقل التطبيق لـ [[/srv]] بحساب خدمة، وسجّل ecosystem file في git.
+التطبيق رجع **زي ما كان**: ts-node و [[NODE_ENV=production-b]]. ده كان القرار الصح وقت العطل (أقل تغيير). بعدها، بهدوء وفي وقت مخطط: صلّح [[NODE_ENV=production]]، وشغّل [[dist/index.js]] بـ node (أسرع في القيام وأقل رامات: 285 ميجا بـ ts-node في المعمل)، وانقل التطبيق لـ [[/srv]] بحساب خدمة، وسجّل ecosystem file في git.
 
 ---
 
@@ -855,7 +855,7 @@ root     PM2 v5.4.3: God Daemon (/root/.pm2)
 |---|---|---|
 | ١ | [[systemctl disable --now pm2-deployer]] | القديمة مش هتقوم تاني |
 | ٢ | [[chown -R webadmin:webadmin]] | [[cd]] بقى يشتغل |
-| ٣ | [[grep -nE '^\s*NODE_ENV\s*=']] | [[NODE_ENV   = production1]] |
+| ٣ | [[grep -nE '^\s*NODE_ENV\s*=']] | [[NODE_ENV   = production-b]] |
 | ٤ | [[pm2 start dist/index.js]] | [[/health]] 200 والدخول 500 |
 | ٥ | [[pm2 start src/index.ts --interpreter ts-node]] | crash loop و [[TS1240]] |
 | ٦ | [[--showConfig --dir pm2/lib]] | ts-node مش لاقي tsconfig |
@@ -868,7 +868,7 @@ root     PM2 v5.4.3: God Daemon (/root/.pm2)
             when: R`أي وقت بتنقل تطبيق لـ pm2 بيوزر تاني أو سيرفر تاني، أو بتشغّل TypeScript تحت pm2، أو [[pm2 list]] فيه [[↺]] بيزيد. وأي وقت بتقرا [[pm2 logs]] بعد [[delete]] و [[start]] بنفس الاسم. وأي وقت بتجرّب دخول على سيرفر إنتاج.`,
             mistakes: R`تصدّق [[online]] في [[pm2 list]] وتنسى عمود [[↺]]. وتقرا سطور لوج من تشغيلة قديمة وتفتكرها الحالية. و [[pm2 flush]] بعد [[delete]] وتفتكر اللوج اتمسح. و [[--transpile-only]] عشان الأخطاء تختفي. و [[TS_NODE_PROJECT=tsconfig.json]] من غير مسار كامل. و [[pm2 save]] وهو في crash loop. و [[sudo pm2 list]] فتشغّل daemon تحت root. وتجرّب بحسابك الحقيقي والباسورد يتسجّل. و [[grep "^KEY="]] على [[.env]] فيه مسافات وتقول «المتغير مش موجود».`
           },
-          sol: R`[[grep "^NODE_ENV=" .env]] كود خروجه 1، و [[grep -nE '^\s*NODE_ENV\s*=' .env]] بيطبع [[2:NODE_ENV   = production1]]. من [[dist/]]: [[/health]] 200 و [[/login]] 500 و [[No metadata for "User" was found.]]. بـ ts-node من غير [[TS_NODE_PROJECT]]: [[↺]] من 1 لـ 3 في ٦ ثواني، و [[3 error TS1238]] و [[9 error TS1240]] و [[9 error TS2564]]. بـ [[TS_NODE_PROJECT]]: [[↺ 0]] و [[entities: User]] والدخول بإيميل وهمي 401 [[bad credentials]] وبحساب التجربة 200. [[pm2 flush]] بعد [[delete]] ساب [[api-error.log]] بـ 6005 بايت. و [[--transpile-only]]: [[design:type]] بقى [[Object]] بدل [[Number]] و [[DataTypeNotSupportedError]]. وبعد [[pm2 startup]] و reboot: الدخول 200 تحت [[webadmin]].
+          sol: R`[[grep "^NODE_ENV=" .env]] كود خروجه 1، و [[grep -nE '^\s*NODE_ENV\s*=' .env]] بيطبع [[2:NODE_ENV   = production-b]]. من [[dist/]]: [[/health]] 200 و [[/login]] 500 و [[No metadata for "User" was found.]]. بـ ts-node من غير [[TS_NODE_PROJECT]]: [[↺]] من 1 لـ 3 في ٦ ثواني، و [[3 error TS1238]] و [[9 error TS1240]] و [[9 error TS2564]]. بـ [[TS_NODE_PROJECT]]: [[↺ 0]] و [[entities: User]] والدخول بإيميل وهمي 401 [[bad credentials]] وبحساب التجربة 200. [[pm2 flush]] بعد [[delete]] ساب [[api-error.log]] بـ 6005 بايت. و [[--transpile-only]]: [[design:type]] بقى [[Object]] بدل [[Number]] و [[DataTypeNotSupportedError]]. وبعد [[pm2 startup]] و reboot: الدخول 200 تحت [[webadmin]].
 
 اتجرّب على Ubuntu 24.04 جوه Docker بـ systemd، مع Node 18.19 و pm2 5.4.3 و ts-node 10.9.2 و TypeScript 5.4 و TypeORM 0.3.31 و sql.js و dotenv 16. ملحوظة: مع TypeScript 5.9 و ts-node 10.9.2 من غير tsconfig الخطأ اللي بيظهر الأول [[SyntaxError: Cannot use import statement outside a module]] بدل [[TS1240]]، والسبب واحد (tsconfig مش متقري) والحل واحد.`,
           practice: [
@@ -888,11 +888,11 @@ root     PM2 v5.4.3: God Daemon (/root/.pm2)
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`], sh: R`bash`, run: R`d=$(mktemp -d); cd "$d"
-printf 'PORT=3000\nNODE_ENV   = production1\n# NODE_ENV=development\n' > .env
+printf 'PORT=3000\nNODE_ENV   = production-b\n# NODE_ENV=development\n' > .env
 grep "^NODE_ENV=" .env; echo "plain grep exit=$?"
 grep -nE '^ *NODE_ENV *=' .env
 sed -nE 's/^ *NODE_ENV *= *//p' .env
-cd /; rm -rf "$d"`, expect: [R`plain grep exit=1`, R`2:NODE_ENV   = production1`, R`production1`] },
+cd /; rm -rf "$d"`, expect: [R`plain grep exit=1`, R`2:NODE_ENV   = production-b`, R`production-b`] },
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`node`, run: R`const log = [
   "0|api | src/entity/User.ts(3,2): error TS1238: Unable to resolve signature of class decorator",
   "0|api | src/entity/User.ts(5,4): error TS1240: Unable to resolve signature of property decorator",
@@ -2375,14 +2375,14 @@ rm -rf "$d"`, expect: [R`Connection refused`, R`exit=255`, R`sshpass -p '***' ss
           cmd: "الدفع مش بيتم: اللوج والداتابيز قبل الكود",
           title: "«صفر أخطاء توقيع في اللوج» طلع معناها «تلات إشعارات في أسبوعين»: اعرف اللوج مغطّي من إمتى، وعدّ الطلبات من سطور الـ access log، وقارنها بجدول المدفوعات مجمّع بالشهر والحالة وسبب الرفض، ولاقي الدفعة اليتيمة (اتخصمت ومفيش طلب). وفخين: NODE_ENV مكتوب بمسافات، وإزاي تقرا الداتابيز من غير ما تطبع الباسورد",
           learn: R`تبدأ أي شكوى دفع من البيانات: أول وآخر وقت في اللوج ([[grep -m1 -oE]] على شكل وقت nginx)، وعدد طلبات الـ webhook من الـ access log مش من رسايل الكود، وأنواع الإشعارات ([[TOKEN]] حفظ كارت مش دفع، [[TRANSACTION]] العملية نفسها)، وسطور حوالين عملية معيّنة بـ [[awk '/id/{n=NR} n && NR<n+3']]. وبعدين الجدول: [[GROUP BY gateway, status, DATE_FORMAT(created_at, '%Y-%m')]] بيبيّن إن مفيش ولا نجاح من شهرين، و [[GROUP BY country, status, error_message]] بيبيّن إن الرفض من البنك المُصدِر ([[Restricted card]] و [[Do not honour]]) مش من الكود. وتلاقي الدفعة اليتيمة بالمبلغ بعد تحويل العملة وآخر ٤ أرقام و [[paymentable_id IS NULL]]. وتقرا [[.env]] صح ([[grep "^NODE_ENV="]] مجابش حاجة لأن السطر فيه مسافات، و node بيقبله و [[docker --env-file]] بيرفضه)، وتسأل الداتابيز من غير ما الباسورد يظهر في الأمر ولا في الشاشة.`,
-          out: R`اللوج من [[[01/Dec/2026:00:00:04]]] لـ [[[16/Dec/2026:08:00:00]]]، و [[signature]] = [[0]]، و webhook = [[3]] بس ([[2 type=TRANSACTION]] و [[1 type=TOKEN]]). الجدول: [[SUCCESS 2026-09 2]] و [[SUCCESS 2026-10 1]] وبعدين [[FAILED 2026-11 3]]. وبالسبب: [[EG FAILED Restricted card 2]] و [[EG FAILED Do not honour 2]]. واليتيمة: [[9 SUCCESS 45.00 3317 ORDER NULL 2026-12-05 18:01:00]] و طلبات الأيام دي [[0]]. و [[grep "^NODE_ENV=" .env]] → exit [[1]]، و [[grep -n NODE_ENV]] → [[6:NODE_ENV = "production1"]]، و node: [[process.env.NODE_ENV]] = [["production1"]]، و docker: [[invalid env file (.env): variable 'NODE_ENV ' contains whitespaces]].`,
+          out: R`اللوج من [[[01/Dec/2026:00:00:04]]] لـ [[[16/Dec/2026:08:00:00]]]، و [[signature]] = [[0]]، و webhook = [[3]] بس ([[2 type=TRANSACTION]] و [[1 type=TOKEN]]). الجدول: [[SUCCESS 2026-09 2]] و [[SUCCESS 2026-10 1]] وبعدين [[FAILED 2026-11 3]]. وبالسبب: [[EG FAILED Restricted card 2]] و [[EG FAILED Do not honour 2]]. واليتيمة: [[9 SUCCESS 45.00 3317 ORDER NULL 2026-12-05 18:01:00]] و طلبات الأيام دي [[0]]. و [[grep "^NODE_ENV=" .env]] → exit [[1]]، و [[grep -n NODE_ENV]] → [[6:NODE_ENV = "production-b"]]، و node: [[process.env.NODE_ENV]] = [["production-b"]]، و docker: [[invalid env file (.env): variable 'NODE_ENV ' contains whitespaces]].`,
           desc: R`متجر [[shop-backend]] وبوابة دفع (في المعمل اسمها [[cardpay]]). اتقال «الدفع شغال، صفر أخطاء توقيع في اللوج». بعد ما اتعدّ: الصفر معناه إن الإشعارات نفسها قليلة جدًا، والدفع نفسه بايظ من شهور.
 1. **اللوج مغطّي من إمتى:** اللوج بيتلف (rotate)، فـ «مفيش أخطاء» في ١٦ يوم مش «مفيش أخطاء من سبتمبر».
 2. **عدّ الطلبات نفسها** من سطور الـ access log ([[POST /api/payments/webhook]])، مش من رسايل الكود اللي ممكن متتكتبش.
 3. **الجدول مجمّع بالشهر والحالة:** آخر نجاح من شهرين، وكل اللي بعده [[FAILED]] أو [[PENDING]].
 4. **صنّف قبل ما تصلّح:** بالبلد وسبب الرفض: [[Restricted card]] و [[Do not honour]] = البنك المُصدِر رافض (في الحالة الأصلية البوابة كانت حساب دولة تانية فالكارت المحلي اتعامل كعملية دولية). الحل قرار تجاري (حساب بوابة محلي) مش تعديل كود.
 5. **«اتخصم ومفيش طلب»:** الدفعة لقيناها بالمبلغ بعد تحويل العملة وآخر ٤ أرقام، و [[paymentable_id]] فاضي: الـ checkout مكانش بيعمل الطلب قبل ما يحوّل للبوابة.
-6. **وفخ:** [[grep "^NODE_ENV=" .env]] مجابش حاجة، والسطر موجود بمسافات وبقيمة غريبة ([[production1]])، والقيمة الغريبة دي كانت معمولة عن قصد عشان تهرب من فرع في الكود: متصححهاش من غير ما تقرا كل مكان بيقارنها.`,
+6. **وفخ:** [[grep "^NODE_ENV=" .env]] مجابش حاجة، والسطر موجود بمسافات وبقيمة غريبة ([[production-b]])، والقيمة الغريبة دي كانت معمولة عن قصد عشان تهرب من فرع في الكود: متصححهاش من غير ما تقرا كل مكان بيقارنها.`,
           example: R`grep -m1 -oE "\[([0-9]{2}/[A-Za-z]{3}/[0-9]{4}:[0-9:]+)" out.log
 grep -cE '"POST /api/payments/webhook' out.log
 grep -oE "type=[A-Z]+" out.log | sort | uniq -c
@@ -2396,7 +2396,7 @@ sed -E '/PASS|SECRET|KEY|TOKEN/ s/=.*/=<hidden>/' .env`,
             R`أنواع الإشعارات وعدد كل نوع: [[sort | uniq -c]] بيجمّع.`,
             R`سطر العملية واللي بعده بسطرين: [[n=NR]] لما يلاقي الـ id، وبعدين يطبع لحد [[n+3]]. أحسن من [[grep -A]] لما محتاج تكمّل منطق.`,
             R`الباسورد بيتقرا من [[.env]] لمتغير على السطر ده بس، و [[-e MYSQL_PWD]] من غير قيمة بينقله للكونتينر. مبيظهرش في الأمر ولا في [[ps]] ولا في الشاشة. [[-t]] جدول بحدود.`,
-            R`[[-n]] رقم السطر، ومن غير [[^]]: السطر الحقيقي [[NODE_ENV = "production1"]] بمسافات.`,
+            R`[[-n]] رقم السطر، ومن غير [[^]]: السطر الحقيقي [[NODE_ENV = "production-b"]] بمسافات.`,
             R`اعرض الملف من غير الأسرار: أي سطر فيه [[PASS]] أو [[SECRET]] أو [[KEY]] أو [[TOKEN]] قيمته تبقى [[<hidden>]]، والباقي (زي الـ ref بتاع المشروع) يفضل باين عشان تقارنه.`,
           ],
           try: R`ابني المعمل (MySQL 8 في Docker و [[out.log]])، وقبل ما تقرا الحل: كام webhook وصل؟ وآخر دفعة ناجحة إمتى؟ وفيه دفعة ناجحة من غير طلب؟`,
@@ -2409,7 +2409,7 @@ DB_HOST=shop-db
 DB_USER=shop
 DB_PASS=Lab-Only-Pass-7f3k
 DB_NAME=shop
-NODE_ENV = "production1"
+NODE_ENV = "production-b"
 GATEWAY_PROJECT_REF=prj_lab_42aa
 ~~~
 
@@ -2558,16 +2558,16 @@ $ … -e "SELECT id, amount, currency, card_last4, created_at FROM payments WHER
 $ grep "^NODE_ENV=" .env; echo "exit=$?"
 exit=1
 $ grep -n NODE_ENV .env
-6:NODE_ENV = "production1"
+6:NODE_ENV = "production-b"
 $ node -e 'process.loadEnvFile(".env"); console.log(JSON.stringify(process.env.NODE_ENV), JSON.stringify(process.env["NODE_ENV "]))'
-"production1" undefined
+"production-b" undefined
 $ docker run --env-file .env …
 docker: --env-file: invalid env file (.env): variable 'NODE_ENV ' contains whitespaces
 ~~~
 
 - [[^NODE_ENV=]] مطابقش لأن فيه مسافة قبل [[=]]. لو وقفت هنا كنت هتقول «مفيش NODE_ENV».
-- Node 24 ([[process.loadEnvFile]]) قبل السطر وشال المسافات والعلامات: [["production1"]]. (و dotenv قبله برضه في الحالة الأصلية.) Docker رفضه. **نفس الملف، تلات قرايات.**
-- [[production1]] شكلها غلطة إملائية. في الحالة الأصلية كانت معمولة عن قصد: الكود فيه [[if (NODE_ENV === 'production')]] بيحمّل ملفات [[.js]] متجمّعة مش موجودة، فالقيمة الغريبة بتهرب من الفرع ده. «تصليحها» كان هيوقّع السيرفر. اقرا كل مكان بيقارنها الأول ([[grep -rn "NODE_ENV" src]]).
+- Node 24 ([[process.loadEnvFile]]) قبل السطر وشال المسافات والعلامات: [["production-b"]]. (و dotenv قبله برضه في الحالة الأصلية.) Docker رفضه. **نفس الملف، تلات قرايات.**
+- [[production-b]] شكلها غلطة إملائية. في الحالة الأصلية كانت معمولة عن قصد: الكود فيه [[if (NODE_ENV === 'production')]] بيحمّل ملفات [[.js]] متجمّعة مش موجودة، فالقيمة الغريبة بتهرب من الفرع ده. «تصليحها» كان هيوقّع السيرفر. اقرا كل مكان بيقارنها الأول ([[grep -rn "NODE_ENV" src]]).
 
 ## ٧. اعرض [[.env]] من غير الأسرار
 
@@ -2578,7 +2578,7 @@ DB_HOST=shop-db
 DB_USER=shop
 DB_PASS=<hidden>
 DB_NAME=shop
-NODE_ENV = "production1"
+NODE_ENV = "production-b"
 GATEWAY_PROJECT_REF=prj_lab_42aa
 $ grep -E '^\s*GATEWAY_PROJECT_REF\s*=' .env | cut -d= -f2-
 prj_lab_42aa
@@ -2594,7 +2594,7 @@ prj_lab_42aa
 | «صفر أخطاء توقيع» = تمام | الصفر من قلة الإشعارات، واللوج مغطّي ١٦ يوم بس |
 | تصلّح كود الدفع على طول | الرفض من البنك المُصدِر، والحل حساب بوابة |
 | تدوّر على الدفعة بالمبلغ اللي في كشف البنك | عملة الكشف غير عملة البوابة |
-| تصحّح [[production1]] | كانت بتهرب من فرع بيوقّع السيرفر |
+| تصحّح [[production-b]] | كانت بتهرب من فرع بيوقّع السيرفر |
 | [[mysql -p<pass>]] | الباسورد في الـ history و [[ps]] |`,
           deep: {
             why: R`«مفيش أخطاء» جملة عن اللوج مش عن الدنيا: ممكن اللوج قصير، أو الطلبات مش بتوصل، أو الكود مبيكتبش. والداتابيز بتقول اللي حصل فعلًا: كام محاولة، وكام نجحت، وليه اترفضت. التصنيف بيحوّل «الدفع مش شغال» لـ «البنوك المحلية رافضة لأن الحساب أجنبي»، وده قرار تاني خالص.`,
@@ -2653,15 +2653,15 @@ GROUP BY paymentable_type;
 - [[IS NULL]] مش [[= NULL]]: [[= NULL]] عمره ما بيبقى true. اتجرّب: [[SELECT COUNT(*) FROM payments WHERE paymentable_id = NULL]] رجّع [[0]]، و [[IS NULL]] رجّع [[8]].
 - [[type = 'TRANSACTION']]: صف الـ [[TOKEN]] كمان [[SUCCESS]] ومش مربوط، ومش دفعة.
 - الاشتراكات مش ظاهرة لأن الكود كان بيعملها قبل التحويل، وده بالظبط الفرق اللي كشف السبب.` },
-            { lvl: 'تطبيق', t: R`**صلّح الأمر البايظ:** زميل كتب ده عشان يشوف قيمة [[NODE_ENV]] على السيرفر، وطلّع فاضي. صلّحه بحيث يطلع القيمة نظيفة ([[production1]]) سواء فيه مسافات أو علامات تنصيص أو لأ.
+            { lvl: 'تطبيق', t: R`**صلّح الأمر البايظ:** زميل كتب ده عشان يشوف قيمة [[NODE_ENV]] على السيرفر، وطلّع فاضي. صلّحه بحيث يطلع القيمة نظيفة ([[production-b]]) سواء فيه مسافات أو علامات تنصيص أو لأ.
 ~~~bash
 grep "^NODE_ENV=" .env | cut -d= -f2
-~~~`, done: R`[[production1]] من السطر اللي فيه مسافات، ومن سطر [[NODE_ENV=production]] من غير مسافات.`, sol: R`~~~bash
+~~~`, done: R`[[production-b]] من السطر اللي فيه مسافات، ومن سطر [[NODE_ENV=production]] من غير مسافات.`, sol: R`~~~bash
 grep -E '^\s*NODE_ENV\s*=' .env | tail -1 | sed -E 's/^[^=]*=\s*//; s/^"(.*)"\s*$/\1/'
 ~~~
 
 ~~~text الناتج
-production1
+production-b
 $ printf 'NODE_ENV=production\n' > t.env && grep -E '^\s*NODE_ENV\s*=' t.env | tail -1 | sed -E 's/^[^=]*=\s*//; s/^"(.*)"\s*$/\1/'
 production
 ~~~
@@ -2695,13 +2695,314 @@ exit=1
 - الصفر بيتقال **مع** المدة، فمحدش يقرا «مفيش طلبات» من غير ما يعرف «في أنهي فترة».` },
           ],
           ci: [
-            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`printf 'PORT=4000\nDB_PASS=secret-123456\nNODE_ENV = "production1"\nAPI_REF=prj_lab_1\n' > .env
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`printf 'PORT=4000\nDB_PASS=secret-123456\nNODE_ENV = "production-b"\nAPI_REF=prj_lab_1\n' > .env
 grep "^NODE_ENV=" .env; echo "exit=$?"
 grep -n NODE_ENV .env
 sed -E '/PASS|SECRET|KEY|TOKEN/ s/=.*/=<hidden>/' .env | grep DB_PASS
 printf '1.2.3.4 - - [01/Dec/2026:00:00:04 +0000] "GET / HTTP/1.1" 200 1\n1.2.3.4 - - [03/Dec/2026:10:00:09 +0000] "POST /api/payments/webhook HTTP/1.1" 200 2\n[app] Received webhook type=TOKEN\n' > out.log
 grep -m1 -oE "\[([0-9]{2}/[A-Za-z]{3}/[0-9]{4}:[0-9:]+)" out.log
-echo "hooks=$(grep -cE '"POST /api/payments/webhook' out.log)"`, expect: [R`exit=1`, R`3:NODE_ENV = "production1"`, R`DB_PASS=<hidden>`, R`[01/Dec/2026:00:00:04`, R`hooks=1`] },
+echo "hooks=$(grep -cE '"POST /api/payments/webhook' out.log)"`, expect: [R`exit=1`, R`3:NODE_ENV = "production-b"`, R`DB_PASS=<hidden>`, R`[01/Dec/2026:00:00:04`, R`hooks=1`] },
+          ],
+        },
+        {
+          cmd: "كله شايف القسم إلا حساب واحد",
+          title: R`«القسم الجديد مش ظاهر عندي»: كود قديم، ولا نشر ناقص، ولا بيانات الحساب؟`,
+          pre: ["docker/docker exec -i app node -", "diag/نشرت والقديم لسه شغّال"],
+          learn: R`تفرّق في أربع خطوات بين «الكود ناقص» و «النشر ناقص» و «الحساب نفسه»، من غير ما تفتح صلاحيات للكل عشان تحل مشكلة واحد.`,
+          out: R`سبب بالاسم: الحساب ليه صلاحيات مخصّصة، اتحفظت قبل ما القسم يتعمل.`,
+          desc: R`نظام مكتبة عامة. نزل قسم جديد: «القاعات». المدير شايفه، وكريم الموظف شايفه، ونادية الموظفة لأ. نفس الدور بالظبط. «النظام فيه bug».
+
+الإغراء إنك تفتح كود الصلاحيات وتقعد تقراه. الكود سليم، والإجابة في صف واحد في الداتابيز. الترتيب هو اللي بيوصّلك له في خمس دقايق.`,
+          example: R`git fetch origin
+git status -sb
+git grep -n rooms origin/main -- src
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3181/api/rooms
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:3181/api/zzz`,
+          try: R`في مشروع فيه أدوار: اسأل «لو ضفت قسم النهارده، مين مش هيشوفه من غير ما حد يقرر؟». لو مش عارف تجاوب من الكود في دقيقة، التمرين الأول ليك.`,
+          deep: {
+            why: R`شكوى من واحد بس معناها إن أغلب الكود شغال. فالبحث في الكود الأول هو أبطأ طريق. الفرق بينه وبين زميله هو الإجابة، والفرق ده **بيانات**.`,
+            how: R`أنظمة كتير فيها طبقتين: صلاحيات الدور، ومصفوفة مخصّصة للحساب. والسؤال المهم: المصفوفة **بتزوّد** على الدور ولا **بتستبدله**؟
+
+لو بتستبدله، فهي صورة لحظة ما اتحفظت. أي قسم اتعمل بعدها مش فيها، يعني ممنوع. محدش منعه؛ محدش قرر.`,
+            when: R`أي «مش ظاهر عندي» أو «عنده وعندي لأ»: قسم، زرار، تقرير، عرض.`,
+            mistakes: R`تقرا نسختك المحلية وتقول «القسم مش موجود أصلًا». تفتح القسم للدور كله، وهي أصلًا مفتوحة للدور. ترقّي الحساب لمدير. وتجرّب بحسابك انت: حسابك مدير وشايف كله.`
+          },
+          teach: R`## التضييق
+
+### ١. أنا بقرا نفس الكود اللي شغال؟
+
+أول بحث في المشروع:
+
+~~~text git grep -n rooms -- src
+(ولا سطر، exit 1)
+~~~
+
+القسم مش موجود في الكود! قبل ما تصدّق:
+
+~~~text
+git status -sb        ## main...origin/main
+git fetch origin
+git status -sb        ## main...origin/main [behind 2]
+~~~
+
+[[git status]] بيقارن بآخر مرة سألت فيها السيرفر، فبيقول «متطابق» وهو قديم. بعد [[fetch]] ظهر إنك متأخر 2. واقرا الجديد من غير ما تسحبه:
+
+~~~text
+git log --oneline main..origin/main
+e378972 rooms notes
+dee0b01 rooms section for staff
+
+git grep -n rooms origin/main -- src
+origin/main:src/access.js:2:  staff: { books: true, loans: true, rooms: true },
+origin/main:src/access.js:14:const SECTIONS = ["books", "loans", "rooms"];
+~~~
+
+القسم موجود، ومفتوح لدور [[staff]]. يعني نادية **المفروض** تشوفه.
+
+### ٢. اتنشر فعلًا؟
+
+من بره، ومن غير تسجيل دخول:
+
+~~~text
+/api/rooms    401
+/api/zzz      404
+~~~
+
+401 معناها «فيه حاجة هنا، سجّل دخول الأول». والمسار الوهمي 404 هو المقارنة اللي بتخلّي الـ 401 ليها معنى. لو الاتنين 401، السيرفر بيرد كده على كله ومعرفناش حاجة. (الواجهة لوحدها: درس «نشرت والقديم لسه شغّال».)
+
+### ٣. مين شايف ومين لأ؟
+
+~~~text /api/me لكل حساب
+manager@lab.test    ["books","loans","rooms"]
+karim@lab.test      ["books","loans","rooms"]
+nadia@lab.test      ["books","loans"]
+~~~
+
+كريم ونادية نفس الدور، ونفس السيرفر، ونفس اللحظة. الكود والنشر خرجوا من القايمة. فاضل حاجة واحدة: السجل بتاعها.
+
+### ٤. الفرق بين السجلين
+
+(القراية من جوه الكونتينر: درس «docker exec -i app node -».)
+
+~~~text
+karim   { role: "staff" }
+nadia   { role: "staff", permissions: [ {books…}, {loans…} ] }
+~~~
+
+والقاعدة في الكود:
+
+~~~js access.js
+const ROLES = {
+  staff: { books: true, loans: true, rooms: true },
+};
+
+// لو الحساب ليه مصفوفة مخصّصة، بتتقري هي بس، والدور ميتبصّش عليه
+function canSee(user, section) {
+  if (user.role === "manager") return true;
+  if (user.permissions?.length) {
+    return user.permissions.some((p) => p.section === section && p.read);
+  }
+  return ROLES[user.role]?.[section] === true;
+}
+
+const SECTIONS = ["books", "loans", "rooms"];
+const menu = (user) => SECTIONS.filter((s) => canSee(user, s));
+
+module.exports = { canSee, menu, SECTIONS, ROLES };
+~~~
+
+**السبب:** نادية عندها مصفوفة مخصّصة من السنة اللي فاتت، لما كان فيه قسمين. المصفوفة بتستبدل الدور، و [[rooms]] مش فيها. مفيش bug، ومفيش حد منعها.
+
+**عايز تشوفها بنفسك؟** معمل درس «docker exec -i app node -» بكل ملفاته، ما عدا [[access.js]] اللي فوق (فيه [[rooms: true]] للموظفين). ابني الصورة تاني، وافتح البورت على جهازك بس:
+
+~~~bash
+docker build -t library-api .
+docker run -d --rm --name library-api --network library -p 127.0.0.1:3181:3000 \
+  -e MONGODB_URI='mongodb://root:lab-only@library-db:27017/library?authSource=admin' library-api
+docker exec library-api node seed.js
+curl -s -H "x-user: nadia@lab.test" http://127.0.0.1:3181/api/me
+~~~
+
+(لو [[library-api]] القديم لسه شغّال: [[docker stop library-api]] الأول. ولو كنت قفلت [[library-db]]، شغّل الشبكة والداتابيز تاني بأوامر الدرس ده. و [[seed.js]] بيمسح اليوزرز ويحطّهم من الأول، في المعمل بس.)
+
+والخطوة الأولى (نسختك القديمة) بتتعمل بريبوهات محلية. حط [[access.js]] في فولدر فاضي، ومن جواه (Git Bash أو Linux):
+
+~~~bash
+git init -q --bare -b main library.git
+git clone -q library.git colleague
+cd colleague && mkdir src && echo "// access rules" > src/access.js
+git add src && git commit -qm "first version" && git push -q origin HEAD:main
+git clone -q ../library.git ../mine
+cp ../access.js src/ && git commit -qam "rooms section for staff"
+echo "// checked with the manager" >> src/access.js && git commit -qam "rooms notes"
+git push -q origin HEAD:main
+cd ../mine
+~~~
+
+[[library.git]] مكان السيرفر، و [[colleague]] زميلك اللي نشر، و [[mine]] نسختك اللي اتاخدت قبل ما ينشر. دلوقتي شغّل أوامر الخطوة ١ من جوه [[mine]]، وهتشوف نفس الناتج بأرقام commits مختلفة.
+
+---
+
+## الحل
+
+ضيف [[rooms]] لمصفوفتها، من شاشة الصلاحيات أو بالسكربت المحروس اللي في الدرس اللي فات. وبعدها:
+
+~~~text
+matched: 1 modified: 1
+nadia@lab.test      ["books","loans","rooms"]
+~~~
+
+القايمة اتحدّثت من غير خروج ودخول، لأن السيرفر بيحسب الصلاحية من الداتابيز مع كل طلب. لو الصلاحيات عندك جوه الـ token، هتستنى لحد ما يتجدد.
+
+**اللي اترفض:**
+
+- **تمسح المصفوفة:** نادية هتشوف القاعات، وهيرجع لها كل اللي اتمنع عنها بقصد.
+- **تعملها مدير:** بتحل الشكوى، وبتفتح كل حاجة.
+- **«صلّح» [[canSee]] عشان تجمع الاتنين:** دي مش تصليح، دي قاعدة جديدة لكل الحسابات. التمرين التالت بيوريك مين هيتأثر.
+
+**المنع:** سكربت بعد كل قسم جديد يقول مين عنده مصفوفة ومحدش قرر له:
+
+~~~js audit.js
+const mongoose = require("mongoose");
+const { ROLES, SECTIONS } = require("./access.js");
+
+(async () => {
+  await mongoose.connect(process.env.MONGODB_URI);
+  const users = mongoose.connection.collection("users");
+  const custom = await users.find({ "permissions.0": { $exists: true } }, { projection: { password: 0 } }).toArray();
+  let count = 0;
+  for (const user of custom) {
+    const known = new Set(user.permissions.map((p) => p.section));
+    const unknown = SECTIONS.filter((s) => !known.has(s) && ROLES[user.role]?.[s]);
+    if (!unknown.length) continue;
+    count++;
+    console.log($__bt$__{user.email}: محدش قرر في $__{unknown.join("، ")} (دوره شايفها)$__bt);
+  }
+  console.log($__bt$__{custom.length} حساب بمصفوفة مخصّصة، $__{count} محتاجين قرار$__bt);
+  await mongoose.disconnect();
+  process.exitCode = count ? 1 : 0;
+})();
+~~~
+
+~~~text
+nadia@lab.test: محدش قرر في rooms (دوره شايفها)
+1 حساب بمصفوفة مخصّصة، 1 محتاجين قرار
+~~~
+
+في المعمل: [[docker exec -i library-api node - < audit.js]]. وفي الشغل، شغّله في نفس الـ PR بتاع القسم، والمدير يقرر قبل ما حد يشتكي.`,
+          lines: [
+            R`هات أخبار السيرفر، من غير ما تغيّر ملفاتك.`,
+            R`دلوقتي بس الرقم في [[behind]] ليه معنى.`,
+            R`دوّر على القسم في النسخة اللي على السيرفر، مش اللي على جهازك.`,
+            R`مسار القسم الجديد من غير دخول: 401 يعني موجود ومحمي.`,
+            R`مسار وهمي للمقارنة: لازم يبقى 404.`,
+          ],
+          sol: R`لو الإجابة «أي حد عنده صلاحيات مخصّصة»، انت عندك نفس الحالة ومستنية أول قسم جديد.
+
+المعمل: mongo:7 و Node 24 في Docker، والبورت 3181 على جهازك بس. و git في ريبو مؤقت بـ remote محلي.`,
+          practice: [
+            { lvl: 'سريع', t: R`**«ليه؟» بدل «آه/لأ»:** اكتب [[explain(user, section)]] ترجّع القرار ومعاه السبب في جملة، وجرّبها على ست حالات، منهم مصفوفة موجودة بس فاضية.`, done: R`ست أسباب مفهومة، والفاضية طلعت ماشية بالدور.`, sol: R`~~~js explain.js
+const { canSee, ROLES } = require("./access.js");
+
+function explain(user, section) {
+  const byRole = ROLES[user.role]?.[section] === true;
+  const can = canSee(user, section);
+  let why;
+  if (user.role === "manager") why = "مدير: شايف كل الأقسام";
+  else if (user.permissions?.length) {
+    const own = user.permissions.find((p) => p.section === section);
+    if (!own) why = $__btعنده مصفوفة مخصّصة ومفيهاش $__{section}، والدور لوحده كان هيقول $__{byRole ? "آه" : "لأ"}$__bt;
+    else why = $__btالمصفوفة المخصّصة بتقول read: $__{own.read}$__bt;
+  } else why = $__btماشي بالدور $__{user.role}: $__{byRole ? "آه" : "لأ"}$__bt;
+  return { can, why };
+}
+
+module.exports = { explain };
+
+if (require.main === module) {
+  const custom = [{ section: "books", read: true }, { section: "loans", read: false }];
+  const cases = [
+    [{ role: "manager" }, "rooms"],
+    [{ role: "staff" }, "rooms"],
+    [{ role: "staff", permissions: custom }, "rooms"],
+    [{ role: "staff", permissions: custom }, "loans"],
+    [{ role: "staff", permissions: [] }, "rooms"],
+    [{ role: "guest" }, "books"],
+  ];
+  for (const [user, section] of cases) {
+    const { can, why } = explain(user, section);
+    console.log(can ? "✓" : "✗", section, why);
+  }
+}
+~~~
+
+~~~text
+✓ rooms مدير: شايف كل الأقسام
+✓ rooms ماشي بالدور staff: آه
+✗ rooms عنده مصفوفة مخصّصة ومفيهاش rooms، والدور لوحده كان هيقول آه
+✗ loans المصفوفة المخصّصة بتقول read: false
+✓ rooms ماشي بالدور staff: آه
+✗ books ماشي بالدور guest: لأ
+~~~
+
+السطر التالت هو الشكوى كلها. لو دي موجودة في شاشة الأدمن جنب كل حساب، مكانش حد كلّمك.
+
+والقرار بييجي من [[canSee]] نفسها، مش منسوخ: لو القاعدة اتغيّرت، الشرح ممكن يبقى ناقص بس القرار مش هيكدب.` },
+            { lvl: 'تطبيق', t: R`**شكوى تانية، ورقمين:** «قسم التقارير مش ظاهر لحد خالص، حتى المدير». من بره: [[/api/reports]] بترجّع 404 و [[/api/zzz]] بترجّع 404. و [[git grep reports origin/main]] بيلاقي القسم. فين المشكلة، وإيه أول أمر على السيرفر؟`, done: R`خرّجت خطوتين من الأربعة من غير ما تفتح الداتابيز.`, sol: R`المشكلة في الخطوة التانية: الكود مكتوب، والسيرفر الشغال ميعرفوش. وعلامتين بيقولوا إن الصلاحيات بريئة: المدير نفسه مش شايفه، والرد 404 مش 401.
+
+على السيرفر اسأل الشغال فعلًا، مش الفولدر:
+
+~~~bash
+docker exec library-api grep -n "SECTIONS =" access.js
+docker inspect library-api --format '{{.Created}}'
+~~~
+
+لو السطر مفيهوش [[reports]]، الصورة قديمة: الـ build أو الـ deploy محصلش. ولو موجود، يبقى الطلب بيوصل لنسخة تانية (proxy قديم أو كونتينر تاني على نفس الاسم).
+
+الفرق بين الشكوتين: **«محدش شايف» كود أو نشر، و «واحد مش شايف» بيانات.**` },
+            { lvl: 'تحدي', t: R`**التصليح اللي بيفتح أبواب:** زميلك عايز يغيّر القاعدة: المصفوفة تبقى استثناءات، واللي مش مكتوب فيها ييجي من الدور. اكتبها، وقارن قبل وبعد لتلات حسابات، واحد منهم متدرّب مسموح له بالكتب بس.`, done: R`نادية اتصلّحت، وعرفت مين خد صلاحية محدش قرّرها.`, sol: R`~~~js merge.js
+const { canSee, ROLES, SECTIONS } = require("./access.js");
+
+// المصفوفة بقت «استثناءات»: اللي مكتوب فيها بيكسب، والباقي من الدور
+function canSeeMerged(user, section) {
+  if (user.role === "manager") return true;
+  const own = user.permissions?.find((p) => p.section === section);
+  return own ? own.read === true : ROLES[user.role]?.[section] === true;
+}
+
+const users = [
+  { email: "karim@lab.test", role: "staff" },
+  { email: "nadia@lab.test", role: "staff", permissions: [{ section: "books", read: true }, { section: "loans", read: true }] },
+  { email: "samir@lab.test", role: "staff", permissions: [{ section: "books", read: true }] }, // متدرّب: الكتب بس
+];
+
+for (const user of users) {
+  const before = SECTIONS.filter((s) => canSee(user, s));
+  const after = SECTIONS.filter((s) => canSeeMerged(user, s));
+  const gained = after.filter((s) => !before.includes(s));
+  console.log(user.email, before.join(","), "->", after.join(","), gained.length ? $__btزاد: $__{gained.join("، ")}$__bt : "");
+}
+~~~
+
+~~~text
+karim@lab.test books,loans,rooms -> books,loans,rooms
+nadia@lab.test books,loans -> books,loans,rooms زاد: rooms
+samir@lab.test books -> books,loans,rooms زاد: loans، rooms
+~~~
+
+سمير متدرّب، وحد كتب له «الكتب» وبس، وقصده «ومفيش غيرها». بالقاعدة الجديدة خد الاستعارات والقاعات. في النظام القديم **السكوت معناه لأ**، وفي الجديد السكوت معناه «زي الدور». نفس الداتا، ومعناها اتقلب.
+
+القاعدة الجديدة أحسن على المدى الطويل. بس قبلها migration: كل قسم ساكت في المصفوفات القديمة يتكتب [[read: false]] صراحة، وبعدها السكربت ده لازم يطلّع صفر «زاد»، وبعدها تغيّر القاعدة، وبعدها المدير يفتح لنادية.
+
+أي تعديل في الصلاحيات، اطبع **مين زاد له إيه** قبل ما تنشره. اللي اتمنع بالغلط هيكلّمك. اللي اتفتح له بالغلط لأ.` },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: "const ROLES = { staff: { books: true, rooms: true } };\nconst canSee = (user, s) => user.permissions?.length\n  ? user.permissions.some((p) => p.section === s && p.read)\n  : ROLES[user.role]?.[s] === true;\nconst old = [{ section: 'books', read: true }];\nconsole.log(canSee({ role: 'staff' }, 'rooms'), canSee({ role: 'staff', permissions: old }, 'rooms'), canSee({ role: 'staff', permissions: [] }, 'rooms'));", expect: ["true false true"] },
+          ],
+          ref: [
+            { t: "git status -sb (branch header, behind)", url: "https://git-scm.com/docs/git-status" },
+            { t: "MDN: 401 Unauthorized", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401" },
+            { t: "OWASP: Authorization Cheat Sheet (deny by default)", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
           ],
         },
       ],

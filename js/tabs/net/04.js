@@ -109,7 +109,7 @@ fd00:0077:0000:0000:0000:0000:0000:0002 True False
 ~~~text Get-NetIPAddress -AddressFamily IPv6 | Format-Table IPAddress, InterfaceAlias, PrefixOrigin, SuffixOrigin (جزء، ويندوز 11)
 IPAddress                                InterfaceAlias  PrefixOrigin        SuffixOrigin
 ---------                                --------------  ------------        ------------
-fe80::84e:34ec:cd48:1b6e%13              Wi-Fi           WellKnown           Link
+fe80::1c2d:3e4f:5a6b:7c8d%13              Wi-Fi           WellKnown           Link
 fdxx:xxxx:xxxx:e500:acc5:2bf2:dc9e:23aa  Wi-Fi           RouterAdvertisement Random
 fdxx:xxxx:xxxx:e500:11eb:20a6:8aba:3c1   Wi-Fi           RouterAdvertisement Link
 fd00:255::2                              tun0       Manual              Manual

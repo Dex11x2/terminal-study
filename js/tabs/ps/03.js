@@ -404,6 +404,49 @@ Could not find a part of the path 'C:\...\lab\x\y\z.txt'.
 
 ---
 
+## ٥. ملف مؤقت باسم مضمون: [[New-TemporaryFile]]
+
+~~~powershell
+$tmp = New-TemporaryFile
+$tmp.GetType().Name
+$tmp.Extension
+$tmp.DirectoryName -eq [IO.Path]::GetTempPath().TrimEnd('\')
+$tmp.Length
+Remove-Item $tmp
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+FileInfo
+.tmp
+True
+0
+~~~
+
+[[New-TemporaryFile]] بيعمل ملف **فاضي** ([[Length]] = [[0]]) باسم عشوائي امتداده [[.tmp]] في فولدر الـ temp بتاع اليوزر، ويرجّعه كـ [[FileInfo]]. أحسن من إنك تختار اسم بنفسك ([[$env:TEMP\out.txt]]) لأن مفيش سكربتين هيكتبوا في نفس الملف. وامسحه بنفسك في الآخر ([[Remove-Item $tmp]]، والأحسن جوه [[finally]])، وإلا هيفضل في الـ temp.
+
+---
+
+## ٦. الفولدر لوحده والاسم لوحده: [[-Path]] مع [[-Name]]
+
+~~~powershell
+New-Item -Path . -Name 'reports' -ItemType Directory | Select-Object -ExpandProperty Name
+New-Item -Path reports -Name 'jan.txt' -ItemType File -Value 'total: 5' | Select-Object -ExpandProperty FullName
+Get-Content reports\jan.txt
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+reports
+C:\Users\student\lab\reports\jan.txt
+total: 5
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[New-Item -Path reports -Name 'jan.txt']] | [[-Path]] هنا الفولدر اللي هيتعمل جواه، و [[-Name]] اسم العنصر الجديد. النتيجة زي [[New-Item reports\jan.txt]] بالظبط | في سكربت الفولدر جاي من متغير والاسم من متغير تاني: [[New-Item -Path $outDir -Name "$day.txt"]] من غير ما تركّب المسار بإيدك |
+| [[New-Item -Value 'total: 5']] | بيكتب المحتوى في الملف وهو بيتعمل | ملف إعدادات صغير في سطر واحد بدل [[New-Item]] وبعده [[Set-Content]] |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب | في bash |
@@ -624,6 +667,48 @@ What if: Performing the operation "Copy File" on target "Item: C:\...\lab\.env.e
 ~~~
 
 بيقولك هيعمل إيه ومش بيعمله. مهم هنا لأن [[.env]] موجود، و Copy-Item كان هيكتب فوقه من غير ما يسأل.
+
+---
+
+## ٤. الفلترة والتسطيح والنسخ لجهاز تاني
+
+~~~powershell
+New-Item -ItemType File -Path site\index.html, site\app.js, site\app.test.js, site\css\main.css, 'site\[old].html' -Value 'x' -Force | Out-Null
+New-Item -ItemType Directory out1, out2, out3, out4 | Out-Null
+Copy-Item -Path site\* -Destination out1 -Filter *.js
+(Get-ChildItem out1 -Recurse -Name) -join ', '
+Copy-Item -Path site\* -Destination out2 -Include *.js, *.css -Exclude *.test.js -Recurse
+(Get-ChildItem out2 -Recurse -Name) -join ', '
+Copy-Item -Path site\* -Destination out3 -Recurse -Container:$false
+(Get-ChildItem out3 -Recurse -Name) -join ', '
+Copy-Item -LiteralPath 'site\[old].html' -Destination out4 -PassThru | Select-Object -ExpandProperty Name
+Copy-Item site\index.html -Destination out4 -Force -PassThru | Select-Object -ExpandProperty Name
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+app.js, app.test.js
+app.js
+[old].html, app.js, app.test.js, index.html, main.css
+[old].html
+index.html
+~~~
+
+Windows PowerShell 5.1 طلّع نفس الملفات (الترتيب بس في السطر التالت مختلف).
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Copy-Item -Path site\* -Destination out1]] | [[-Path]] المصدر وبيقبل wildcard، و [[-Destination]] المكان الجديد. دول الأول والتاني لو كتبتهم من غير أسماء | كل مرة. اكتبهم بالاسم في السكربتات عشان الأمر يتقري من غير لخبطة |
+| [[Copy-Item -Filter *.js]] | فلتر بيطبّقه نظام الملفات نفسه وهو بيجيب الملفات، فأسرع من [[-Include]]. بياخد pattern واحد بس | تنسخ نوع واحد من الملفات، زي كل [[*.js]] |
+| [[Copy-Item -Include *.js, *.css]] | بيقبل أكتر من pattern. **فخ:** بيفلتر أول مستوى من [[-Path]] بس. الفولدر [[css]] اسمه مش [[*.css]] فاتشال كله، و [[main.css]] اللي جواه متنسخش | لما تكون الملفات كلها في نفس الفولدر. لو جوه فولدرات فرعية: [[Get-ChildItem -Recurse -Include ... \| Copy-Item]] بدل كده |
+| [[Copy-Item -Exclude *.test.js]] | بيشيل اللي بيطابق، وبنفس الفخ: أول مستوى بس | تنسخ كل حاجة ما عدا ملفات الاختبار |
+| [[Copy-Item -Recurse -Container:$false]] | [[-Container]] شغال افتراضيًا وبيحافظ على شكل الفولدرات. لما تقفله، الملفات كلها بتتحط في فولدر الهدف مباشرة: [[main.css]] بقى جنب [[app.js]] من غير [[css\]] | تلم ملفات متفرقة في فولدر واحد. خد بالك: لو ملفين بنفس الاسم في فولدرين، التاني بيكتب فوق الأول |
+| [[Copy-Item -LiteralPath 'site\[old].html']] | الاسم حرف حرف من غير wildcards | أسماء فيها [[[ ]]] |
+| [[Copy-Item -PassThru]] | [[Copy-Item]] عادةً مبيطبعش حاجة. ده بيرجّع النسخة الجديدة كـ object | تطبع اللي اتنسخ في لوج، أو تبعته لأمر بعده |
+| [[Copy-Item -Force]] | بيكتب فوق ملف read-only في الهدف، وبينسخ ملفات مخفية. النسخ فوق ملف عادي بيحصل من غيره أصلًا | سكربت نشر بيبدّل ملفات ممكن تكون read-only |
+| [[Copy-Item -ToSession $s]] | بينسخ من جهازك لجهاز تاني عن طريق جلسة remoting ([[$s = New-PSSession -ComputerName X]])، و [[-Destination]] هنا مسار على الجهاز التاني | توصّل سكربت أو ملف إعدادات لسيرفر من غير مشاركة فولدرات |
+| [[Copy-Item -FromSession $s]] | العكس: [[-Path]] مسار على الجهاز التاني، والنسخة بتنزل عندك | تجيب لوج من سيرفر |
+
+[[-ToSession]] و [[-FromSession]] من دليل Microsoft (صفحة Copy-Item، أمثلة 5 و 9: [[Copy-Item "D:\Folder001\test.log" -Destination "C:\Folder001_Copy\" -ToSession $Session]])، ومتجربوش هنا لأن الـ remoting محتاج WinRM شغال ومش شغال على الجهاز ده. شوف درس [[Enter-PSSession]] لإزاي تعمل الجلسة.
 
 ---
 
@@ -851,6 +936,40 @@ notes.md
 
 ---
 
+## ٤. [[-Path]] بالاسم و [[-PassThru]]: اعرف الملف راح فين
+
+~~~powershell
+New-Item -ItemType File -Path draft.txt, old.log -Value 'x' | Out-Null
+New-Item -ItemType Directory archive | Out-Null
+(Move-Item -Path old.log -Destination archive -PassThru).FullName
+(Rename-Item -Path draft.txt -NewName final.txt -PassThru).Name
+Move-Item -Path draft.txt -Destination archive
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+C:\Users\student\lab\archive\old.log
+final.txt
+Move-Item: C:\Users\student\lab\b-mv.ps1:5
+Line |
+   5 |  Move-Item -Path draft.txt -Destination archive
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path 'C:\Users\student\lab\draft.txt'
+     | because it does not exist.
+~~~
+
+Windows PowerShell 5.1 نفس الكلام، والخطأ بشكله القديم ([[Move-Item : Cannot find path ...]] ومعاه [[PathNotFound]]).
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Move-Item -Path old.log]] | الملف أو الفولدر اللي هيتنقل، وبيقبل wildcard ([[*.log]]). ده أول حاجة بتكتبها من غير اسم | دايمًا. ولأسماء فيها [[[ ]]] استخدم [[-LiteralPath]] |
+| [[Move-Item -PassThru]] | بيرجّع الملف في مكانه الجديد، فـ [[.FullName]] بيقولك المسار الكامل بعد النقل | سكربت بيرتّب ملفات وعايز يكتب في اللوج كل ملف راح فين |
+| [[Rename-Item -Path draft.txt]] | الملف اللي هيتغيّر اسمه. [[-NewName]] اسم بس، مش مسار | كل مرة. لو عايز تغيّر الاسم وتنقل في نفس الوقت استخدم [[Move-Item]] |
+| [[Rename-Item -PassThru]] | بيرجّع الملف باسمه الجديد | لما تكمّل شغل على الملف بعد ما تسمّيه، من غير ما تكتب الاسم الجديد تاني |
+
+السطر الأخير بيوريك حاجة مهمة: بعد [[Rename-Item]]، الاسم القديم [[draft.txt]] مبقاش موجود، فأي أمر بعده بيستخدم الاسم القديم بيقع. ودي فايدة [[-PassThru]]: تشيل الـ object الجديد في متغير وتكمّل بيه.
+
+---
+
 ## الخلاصة
 
 | الخطوة | الحتة | بتعمل إيه |
@@ -1040,6 +1159,64 @@ PowerShell is in NonInteractive mode. Read and Prompt functionality is not avail
 
 ---
 
+## ٤. سلة المحذوفات: [[Clear-RecycleBin]]
+
+[[Remove-Item]] بيمسح **على طول** من غير ما يعدّي على سلة المحذوفات. السلة بتتملي من الحذف بالماوس في File Explorer، وده الأمر اللي بيفضّيها:
+
+~~~powershell
+Clear-RecycleBin -DriveLetter C -WhatIf
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطر)
+What if: Performing the operation "Clear-RecycleBin" on target "All of the contents of the Recycle Bin for the 'C:\' drive".
+~~~
+
+[[-WhatIf]] قال هيعمل إيه ومسحش حاجة. من غيره بيسأل تأكيد، و [[-Force]] (حسب التوثيق) بيمسح من غير سؤال. و [[-DriveLetter]] لسلة درايف واحد؛ من غيره كل الدرايفات. اللي بيتمسح من السلة مبيرجعش، فشغّله بـ [[-WhatIf]] الأول.
+
+---
+
+## ٥. فلترة المسح، والأسماء الغريبة، والـ streams، والتأكيد
+
+~~~powershell
+New-Item -ItemType File -Path logs\a.log, logs\b.log, logs\keep.log, logs\notes.txt -Value 'x' -Force | Out-Null
+Remove-Item -Path logs\* -Include *.log -Exclude keep.log
+(Get-ChildItem logs -Name) -join ', '
+New-Item -ItemType File -Path 'logs\[x].log' -Value 'x' | Out-Null
+Remove-Item -Path 'logs\[x].log'
+Test-Path -LiteralPath 'logs\[x].log'
+Remove-Item -LiteralPath 'logs\[x].log'
+Test-Path -LiteralPath 'logs\[x].log'
+Set-Content logs\notes.txt -Stream Zone.Identifier -Value '[ZoneTransfer]', 'ZoneId=3'
+(Get-Item logs\notes.txt -Stream *).Stream -join ', '
+Remove-Item -Path logs\notes.txt -Stream Zone.Identifier
+(Get-Item logs\notes.txt -Stream *).Stream -join ', '
+Remove-Item -Path logs\keep.log -Confirm
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (و 5.1 نفس السطور)
+keep.log, notes.txt
+True
+False
+:$DATA, Zone.Identifier
+:$DATA
+Remove-Item: C:\Users\student\lab\b-rm.ps1:13
+Line |
+  13 |  Remove-Item -Path logs\keep.log -Confirm
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Object reference not set to an instance of an object.
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Remove-Item -Path logs\*]] | اللي هيتمسح، وبيقبل wildcard. ده الافتراضي فـ [[rm logs\*]] هو هو | دايمًا. شغّله بـ [[-WhatIf]] الأول لو فيه wildcard |
+| [[Remove-Item -Include *.log]] | من اللي طابق [[-Path]]، امسح اللي بيطابق ده بس. محتاج wildcard في [[-Path]] ([[logs\*]]) عشان يشتغل | تمسح نوع ملفات معيّن من فولدر فيه أنواع كتير |
+| [[Remove-Item -Exclude keep.log]] | سيب اللي بيطابق ده. هنا [[keep.log]] فضل و [[notes.txt]] فضل لأنه مش [[*.log]] | تنضّف لوجات وتسيب ملف واحد مهم |
+| [[Remove-Item -LiteralPath 'logs\[x].log']] | الاسم حرف حرف. مع [[-Path]] الأمر عدّى **من غير error ومن غير ما يمسح حاجة** ([[Test-Path]] لسه [[True]])، وده أخطر من الـ error: السكربت فاكر إنه مسح | أي اسم فيه [[[ ]]] |
+| [[Remove-Item -Stream Zone.Identifier]] | بيمسح stream واحد من الملف والملف نفسه بيفضل. ده اللي [[Unblock-File]] بيعمله بالظبط | تشيل علامة «نازل من النت» من ملف، أو stream زوّده برنامج |
+| [[Remove-Item -Confirm]] | بيسألك قبل كل عنصر. جربته ببعت الرد من برّه ([[N]] فضل الملف موجود، و [[Y]] مسحه) في الاتنين. ولو مفيش حد يرد، زي سكربت شغال بـ [[-File]] في الخلفية، بيقع بالخطأ اللي فوق | في الترمنال لما تمسح بـ wildcard ومش متأكد. في السكربتات استخدم [[-WhatIf]] بدله |
+
+---
+
 ## الخلاصة
 
 | الخطوة | الأمر |
@@ -1214,6 +1391,120 @@ no logs
 ~~~
 
 [[-not]] بيقلب: True تبقى False والعكس. والأقواس حوالين [[(Test-Path logs)]] لازمة عشان [[-not]] تتطبق على الناتج.
+
+---
+
+## ٥. اسأل أسئلة أدق: بالتاريخ، وبالاستبعاد، وهل الاسم نفسه ينفع
+
+~~~powershell
+New-Item -ItemType File -Path backup\db.bak, backup\db.log, 'backup\[1].bak' -Value 'x' -Force | Out-Null
+(Get-Item backup\db.bak).LastWriteTime = (Get-Date).AddDays(-10)
+Test-Path -Path backup\*.bak
+Test-Path -Path backup\*.log -Exclude *.log
+Test-Path -Path backup\db.bak -OlderThan (Get-Date).AddDays(-7)
+Test-Path -Path backup\db.log -NewerThan (Get-Date).AddHours(-1)
+Test-Path -Path 'backup\[1].bak'
+Test-Path -LiteralPath 'backup\[1].bak'
+Test-Path -Path 'C:\nothing\report.txt' -IsValid
+Test-Path -Path 'Z:\nothing\report.txt' -IsValid
+Test-Path -Path 'C:\bad|name.txt' -IsValid
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+True
+False
+True
+True
+False
+True
+True
+False
+False
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Test-Path -Path backup\*.bak]] | المسار اللي بتسأل عليه، وبيقبل wildcard: [[True]] لو أي حاجة طابقت | «فيه أي backup في الفولدر؟» قبل ما سكربت يكمّل |
+| [[Test-Path -Exclude *.log]] | بيشيل اللي بيطابق من النتيجة قبل ما يجاوب. كل اللي طابق [[*.log]] اتشال فبقى [[False]] | «فيه ملفات غير اللوجات؟» |
+| [[Test-Path -OlderThan (Get-Date).AddDays(-7)]] | [[True]] لو الملف موجود **و** آخر تعديل فيه أقدم من التاريخ ده. خليت [[db.bak]] عمره 10 أيام بـ [[LastWriteTime]] | سكربت تنضيف: الـ backup ده قديم ولازم يتعمل تاني؟ |
+| [[Test-Path -NewerThan (Get-Date).AddHours(-1)]] | العكس: موجود واتعدّل بعد التاريخ ده | تتأكد إن مهمة الليل عملت ملف جديد فعلًا، مش إن الملف القديم لسه موجود وخلاص |
+| [[Test-Path -LiteralPath 'backup\[1].bak']] | الاسم حرف حرف. مع [[-Path]] قال [[False]] والملف موجود، لأن [[[1]]] اتفهمت wildcard | أي اسم فيه [[[ ]]]. ودي أخطر حالة: [[False]] غلط ممكن يخلي سكربت يعمل الملف تاني أو يكتب فوقه |
+| [[Test-Path -IsValid]] | مبيدوّرش على الملف خالص: بيسأل «الاسم ده مكتوب صح كمسار؟». [[C:\nothing\report.txt]] مش موجود بس [[True]]، و [[\|]] ممنوع في أسماء ويندوز فـ [[False]]، و [[Z:]] قال [[False]] لأن الدرايف ده مش موجود على الجهاز | تتأكد من اسم ملف كتبه اليوزر أو جاي من ملف إعدادات قبل ما تحاول تعمله |
+
+---
+
+## ٦. ركّب المسار وفكّه: [[Join-Path]] و [[Split-Path]] و [[Resolve-Path]]
+
+قبل ما تسأل [[Test-Path]] لازم يبقى معاك المسار نفسه. التلات أوامر دول بيركّبوه ويفكّوه من غير ما تلزق نصوص بإيدك وتنسى [[\]]:
+
+~~~powershell
+New-Item -ItemType File -Path app\src\main.js, 'app\[v1]\old.js', app\.cache\x.tmp -Value 'x' -Force | Out-Null
+(Get-Item app\.cache -Force).Attributes = 'Directory, Hidden'
+Join-Path -Path app -ChildPath src
+Join-Path app src main.js
+Join-Path -Path app -ChildPath src -AdditionalChildPath lib, util.js
+Join-Path -Path app\src -ChildPath *.js -Resolve | Split-Path -Leaf
+Join-Path -Path report -ChildPath jan -Extension .csv
+$f = 'C:\work\app\src\main.test.js'
+Split-Path -Path $f -Parent
+Split-Path -Path $f -Leaf
+Split-Path -Path $f -LeafBase
+Split-Path -Path $f -Extension
+Split-Path -Path $f -Qualifier
+Split-Path -Path $f -IsAbsolute
+Split-Path -Path 'src\main.js' -IsAbsolute
+Split-Path -Path app\src\*.js -Resolve | Split-Path -Leaf
+Resolve-Path -Path app\src | Split-Path -Leaf
+Resolve-Path -LiteralPath 'app\[v1]' | Split-Path -Leaf
+Resolve-Path -Path app\src\main.js -Relative
+(Resolve-Path -Path src\main.js -RelativeBasePath app).Path
+Resolve-Path -Path src\main.js -RelativeBasePath app -Relative
+@(Resolve-Path -Path app\* | Split-Path -Leaf) -join ', '
+@(Resolve-Path -Path app\* -Force | Split-Path -Leaf) -join ', '
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+app\src
+app\src\main.js
+app\src\lib\util.js
+main.js
+report\jan.csv
+C:\work\app\src
+main.test.js
+main.test
+.js
+C:
+True
+False
+src
+src
+[v1]
+.\app\src\main.js
+C:\Users\student\lab\app\src\main.js
+.\src\main.js
+[v1], src
+.cache, [v1], src
+~~~
+
+في Windows PowerShell 5.1 السطور العادية طلعت زيها، وكل parameter من دول طلّع [[A parameter cannot be found that matches parameter name ...]] لأنه مش موجود هناك: [[-AdditionalChildPath]] و [[-Extension]] (في الاتنين) و [[-LeafBase]] و [[-RelativeBasePath]] و [[-Force]] بتاع [[Resolve-Path]]. و [[Join-Path app src main.js]] (تلات أجزاء من غير أسماء) طلّع [[A positional parameter cannot be found that accepts argument 'main.js'.]]، لأن 5.1 بياخد جزئين بس.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Join-Path -Path app -ChildPath src]] | بيلزق الجزئين بالفاصل الصح ([[\]] على ويندوز و [[/]] على لينكس)، وبيشيل الفاصل الزيادة لو الجزء الأول خلصان بـ [[\]] | أي مسار بتركّبه في سكربت: [[Join-Path $PSScriptRoot logs]] بدل [["$PSScriptRoot\logs"]] |
+| [[Join-Path -AdditionalChildPath lib, util.js]] | أجزاء زيادة بعد [[-ChildPath]]. في PowerShell 7 تقدر تكتبهم ورا بعض من غير أسماء: [[Join-Path app src main.js]] | مسار عميق في سطر واحد بدل [[Join-Path (Join-Path a b) c]] اللي لازم في 5.1 |
+| [[Join-Path -Resolve]] | بعد ما يركّب، بيحوّل المسار لملفات موجودة فعلًا، وبيفهم wildcard: [[app\src\*.js]] رجّع [[main.js]]. لو اسم صريح مش موجود بيطلع [[Cannot find path ... because it does not exist.]]، لكن wildcard ملهاش تطابق بترجّع ولا حاجة من غير error (جربتها: [[0]] عناصر) | تتأكد إن المسار اللي ركّبته موجود، أو تجيب الملفات اللي بتطابق في خطوة واحدة |
+| [[Join-Path -Extension .csv]] | بيحط امتداد في آخر المسار (أو بيبدّل الامتداد اللي موجود). PowerShell 7 بس | تعمل اسم ملف تقرير من اسم واحد: [[jan]] → [[jan.csv]] |
+| [[Split-Path -Path $f -Parent]] | الفولدر اللي فيه الملف. ده الافتراضي لو مكتبتش حاجة | تعرف فولدر الملف عشان تحط جنبه ملف تاني |
+| [[Split-Path -LeafBase]] | اسم الملف من غير الامتداد الأخير: [[main.test.js]] → [[main.test]]. PowerShell 7 بس | تعمل اسم جديد من اسم قديم: [[report.csv]] → [[report.json]] |
+| [[Split-Path -Extension]] | الامتداد الأخير بس بالنقطة: [[.js]]. PowerShell 7 بس. في 5.1 استخدم [[(Get-Item $f).Extension]] أو [[[IO.Path]::GetExtension($f)]] | تفرز ملفات حسب نوعها |
+| [[Split-Path -Qualifier]] | الدرايف بس من أول المسار: [[C:]] | تعرف الملف على أنهي ديسك قبل ما تحسب المساحة |
+| [[Split-Path -IsAbsolute]] | [[True]] لو المسار كامل من الدرايف، و [[False]] لو نسبي زي [[src\main.js]] | سكربت بياخد مسار من اليوزر: لو نسبي، ركّبه على [[$PSScriptRoot]] أو المكان الحالي |
+| [[Split-Path -Resolve]] | بيفك المسار بعد ما يحوّله لملفات موجودة، فبيقبل wildcard | نادر: لستة ملفات بتطابق pattern، بس [[Get-ChildItem]] بيعمل نفس الحكاية وأوضح |
+| [[Resolve-Path -Path app\src]] | بيحوّل مسار نسبي أو فيه wildcard لمسار كامل موجود فعلًا، وبيطلع error لو مش موجود | قبل ما تبعت مسار لبرنامج برّه PowerShell (البرامج دي مبتفهمش [[~]] ولا المسارات النسبية بتاعة PowerShell) |
+| [[Resolve-Path -LiteralPath 'app\[v1]']] | الاسم حرف حرف من غير wildcards | أسماء فيها [[[ ]]] |
+| [[Resolve-Path -Relative]] | بيرجّع المسار نسبي للمكان الحالي ([[.\app\src\main.js]]) بدل الكامل | تطبع مسارات قصيرة في تقرير، أو تحطها في ملف إعدادات ينفع ينتقل لجهاز تاني |
+| [[Resolve-Path -RelativeBasePath app]] | بيحسب المسار النسبي من الفولدر ده بدل المكان الحالي، ومع [[-Relative]] الناتج بيبقى نسبي ليه ([[.\src\main.js]]). PowerShell 7 بس | سكربت بيلف على مشروع ومحتاج مسارات نسبية لجذر المشروع، مش للمكان اللي اتشغّل منه |
+| [[Resolve-Path -Force]] | بيشوف العناصر المخفية كمان مع الـ wildcard: [[.cache]] ظهرت. PowerShell 7 بس | تلف على كل محتوى فولدر بما فيه المخفي |
 
 ---
 
@@ -1405,6 +1696,81 @@ Attributes          : Archive
 ## فخ: [[.Length]] على فولدر
 
 جربت [[(Get-Item .\src).Length]] على فولدر فطلع [[1]] (في 7.6 و 5.1). الفولدر معندوش خاصية Length أصلًا، فـ PowerShell بيرجّع «عدد الحاجات» اللي في إيدك: object واحد = 1. يعني الرقم ده **مش** حجم. و [[Get-Item .\src | Select-Object Name, Length]] بيوريها صح: عمود Length فاضي. حجم الفولدر بيتحسب بـ Measure-Object.
+
+---
+
+## ٤. [[Set-Item]] و [[Invoke-Item]]
+
+[[Set-Item]] بيغيّر **قيمة** العنصر نفسه، وده معناه حاجة مختلفة حسب الدرايف. على [[C:]] الملفات ملهاش «قيمة» فبيرفض ([[Set-Item notes.txt -Value 'y']] طلّع [[Provider operation stopped because the provider does not support this operation.]] في 7.7 و 5.1)، لكن على [[env:]] و [[variable:]] و [[function:]] بيشتغل:
+
+~~~powershell
+Set-Item -Path env:LAB_MODE -Value 'test'
+$env:LAB_MODE
+Set-Item -Path variable:count -Value 5
+$count
+Set-Item -Path function:Get-Lab -Value { 'lab function' }
+Get-Lab
+'x' | Set-Content notes.txt
+Invoke-Item notes.txt -WhatIf
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+test
+5
+lab function
+What if: Performing the operation "Invoke Item" on target "Item: C:\Users\student\lab\notes.txt".
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Set-Item env:LAB_MODE]] | يعمل متغير بيئة أو يغيّره للجلسة دي، بالظبط زي [[$env:LAB_MODE = 'test']]، وطبعناه بعدها فطلع [[test]] |
+| [[Set-Item variable:count]] | يعمل متغير PowerShell عادي أو يغيّره، بالظبط زي [[$count = 5]]، وطبعناه فطلع [[5]] |
+| [[Set-Item function:Get-Lab]] | يعمل دالة من script block، ونديناها فرجّعت [[lab function]]. مفيد لما اسم الدالة جاي في متغير ومش مكتوب في السكربت |
+| [[Invoke-Item]] | يفتح الملف بالبرنامج المربوط بامتداده، زي الدبل كليك ([[ii]] اختصاره). [[Invoke-Item .]] بيفتح الفولدر في File Explorer. هنا [[-WhatIf]] عشان ميفتحش حاجة |
+
+---
+
+## ٥. parameters الـ [[Get-Item]]: المخفي، والاستبعاد، والأسماء الغريبة، والـ streams
+
+~~~powershell
+New-Item -ItemType File -Path 'docs\[v2] notes.txt', docs\a.log, docs\b.txt, docs\.secret -Value 'x' -Force | Out-Null
+(Get-Item docs\.secret).Attributes = 'Hidden'
+Set-Content docs\b.txt -Value 'source: web' -Stream origin
+Set-Location docs
+try { Get-Item .secret -ErrorAction Stop } catch { $_.FullyQualifiedErrorId }
+(Get-Item .secret -Force).Name
+(Get-Item -Path *.* -Exclude *.log).Name
+(Get-Item -LiteralPath '[v2] notes.txt').Name
+@(Get-Item -Path '[v2] notes.txt').Count
+Get-Item b.txt -Stream * | Select-Object Stream, Length
+Get-Content b.txt -Stream origin
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+ItemNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+.secret
+[v2] notes.txt
+b.txt
+[v2] notes.txt
+0
+
+Stream Length
+------ ------
+:$DATA      1
+origin     13
+source: web
+~~~
+
+Windows PowerShell 5.1 طلّع نفس السطور، بس [[b.txt]] قبل [[[v2] notes.txt]] في السطر التالت والرابع (فرق في الترتيب بس).
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-Item .secret -Force]] | من غيره [[Get-Item]] مبيشوفش الملفات المخفية خالص وبيقول [[ItemNotFound]] كأنها مش موجودة. [[-Force]] بيجيبها | ملفات مخفية زي [[.env]] أو [[desktop.ini]]، أو لما سكربت يقول «مش موجود» وانت شايف الملف بـ [[ls -Force]] |
+| [[Get-Item -Path *.* -Exclude *.log]] | مع wildcard، بيشيل الأسماء اللي بتطابق الـ pattern. هنا جاب كل حاجة فيها نقطة ما عدا [[a.log]] (والمخفي مطلعش لأن مفيش [[-Force]]) | تجيب «كل الملفات ما عدا نوع معيّن» عشان تعدّل خصائصها |
+| [[Get-Item -LiteralPath '[v2] notes.txt']] | الاسم حرف حرف. مع [[-Path]] رجّع [[0]] عناصر من غير error، لأن [[[v2]]] اتفهمت wildcard ملهاش تطابق | أي اسم فيه [[[ ]]]: ملفات متحمّلة من النت، نسخ [[[1]]]، فولدرات مشاريع |
+| [[Get-Item b.txt -Stream *]] | على NTFS الملف ممكن يبقى فيه أكتر من «stream». المحتوى العادي اسمه [[:$DATA]]، وأي برنامج يقدر يضيف streams تانية جنبه. [[*]] بيعرضهم كلهم بأحجامهم | ويندوز بيحط stream اسمه [[Zone.Identifier]] على الملفات اللي اتحمّلت من النت، وده اللي بيخلي SmartScreen يسألك. [[Get-Item ملف -Stream *]] بيوريك هو موجود ولا لأ |
+
+[[Set-Content -Stream origin]] كتب stream تاني جنب المحتوى العادي، و [[Get-Content -Stream origin]] قراه. الـ [[Length]] بتاع الملف في [[ls]] بيعدّ [[:$DATA]] بس (1 بايت)، فالـ streams مبتظهرش في الحجم. وده سبب إن [[Unblock-File]] (بيمسح [[Zone.Identifier]]) بيشتغل من غير ما الملف يتغيّر.
 
 ---
 

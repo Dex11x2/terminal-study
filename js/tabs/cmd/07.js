@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "تحكّم في الشبكة والأجهزة اللي معاك",
+      pre: ["cmd/netsh", "cmd/arp / route"],
       l: 2,
       n: R`فايروول و IP ثابت وواي فاي وتصليح النت وشير و Remote Desktop وأجهزة تانية على شبكتك. أغلب التغيير محتاج CMD كأدمن والخطير عليه علامة، واللي بيدوّر على أجهزة: على شبكتك انت بس أو بإذن صاحبها`,
       time: R`حوالي ساعة ونص`,
@@ -500,6 +501,7 @@ if /i not "%~1"=="/nostart" start "" "%OUT%"
       items: [
         {
           cmd: "netsh advfirewall firewall",
+          ref: [{ t: "Microsoft Learn: netsh advfirewall", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-advfirewall" }],
           title: "افتح بورت أو امنع برنامج في الفايروول",
           desc: R`[[netsh advfirewall firewall]] بيعرض قواعد Windows Firewall ويضيف قواعد جديدة ويمسحها، و [[netsh advfirewall]] لوحده بيعرض حالة الفايروول نفسه. أشهر استخدام: «الموبايل مش شايف السيرفر اللي شغال على جهازي»، فتفتح بورت واحد على الشبكات الخاصة بس.
 
@@ -678,7 +680,7 @@ netsh بيسمح بقاعدتين بنفس الاسم، فلو شغّلت add م
 netsh advfirewall show currentprofile
 ~~~
 
-~~~text الناتج (أول جزء)
+~~~text الناتج (أول جزء، اتشغّل فعلًا)
 Public Profile Settings:
 ----------------------------------------------------------------------
 State                                 ON
@@ -728,12 +730,12 @@ netsh advfirewall firewall show rule name=all dir=in | findstr /c:"Rule Name:"
 - [[findstr]] بيطبع السطور اللي فيها كلام معين بس (درس findstr).
 - [[/c:"Rule Name:"]] دوّر على الكلام ده **كجملة واحدة بالمسافة**. من غير [[/c:]]، [[findstr "Rule Name:"]] بيعتبر المسافة فاصل ويطبع أي سطر فيه Rule **أو** Name:.
 
-~~~text الناتج (أول ٥ سطور من مئات)
-Rule Name:                            HNS Container Networking - DNS (UDP-In) - 790E58B4-...
-Rule Name:                            HNS Container Networking - ICS DNS (TCP-In) - 790E58B4-...
+~~~text الناتج (سطور من 433، اتشغّل فعلًا؛ أسامي برامج الجهاز اتشالت)
+Rule Name:                            Microsoft Edge (mDNS-In)
 Rule Name:                            Google Chrome (mDNS-In)
-Rule Name:                            ARMOURY CRATE Service
-Rule Name:                            AnyDesk
+Rule Name:                            Core Networking - Dynamic Host Configuration Protocol (DHCP-In)
+Rule Name:                            Core Networking - Internet Group Management Protocol (IGMP-In)
+Rule Name:                            Core Networking - IPv6 (IPv6-In)
 ~~~
 
 ولو عايز العدد بس: [[netsh advfirewall firewall show rule name=all dir=in | find /c "Rule Name:"]]. [[find /c]] (c = count) بيعدّ السطور اللي فيها الكلام بدل ما يطبعها، وطلّع هنا [[367]]: قواعد ويندوز والبرامج اللي اتسطبت (Docker و WSL و Chrome وغيرهم).
@@ -746,7 +748,7 @@ Rule Name:                            AnyDesk
 netsh advfirewall firewall show rule name="Google Chrome (mDNS-In)"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Rule Name:                            Google Chrome (mDNS-In)
 ----------------------------------------------------------------------
 Enabled:                              Yes
@@ -805,7 +807,7 @@ netsh advfirewall firewall add rule name="Dev 5173" dir=in action=allow protocol
 
 نفس أمر العرض بتاع الخطوة ٢ على الاسم الجديد. بعد الإضافة بيطبع القاعدة بنفس شكل جدول Chrome اللي فوق. وقبلها (جرّبته هنا):
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 No rules match the specified criteria.
 ~~~
 
@@ -887,6 +889,7 @@ netsh advfirewall firewall delete rule name="Dev 8000"`
         },
         {
           cmd: "netsh interface ip set address",
+          ref: [{ t: "Microsoft Learn: netsh interface", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-interface" }],
           title: "IP ثابت و DNS من سطر الأوامر",
           desc: R`[[netsh interface ip set address]] بيدّي كارت الشبكة IP ثابت بدل اللي الراوتر بيوزّعه، و [[set dns]] بيغيّر سيرفر الـ DNS، و [[dhcp]] بيرجّع الاتنين أوتوماتيك. مفيد لجهاز شغال كسيرفر في البيت (NAS أو جهاز بتعمله SSH أو طابعة) عشان عنوانه ميتغيّرش.
 
@@ -1013,11 +1016,11 @@ exit=1
 netsh interface show interface
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا، واسم كارت الـ VPN متغيّر)
 Admin State    State          Type             Interface Name
 -------------------------------------------------------------------------
 Enabled        Disconnected   Dedicated        Ethernet
-Enabled        Disconnected   Dedicated        HotspotShield Network Adapter
+Enabled        Disconnected   Dedicated        LabVPN Network Adapter
 Enabled        Disconnected   Dedicated        Ethernet 2
 Enabled        Connected      Dedicated        Wi-Fi
 ~~~
@@ -1063,7 +1066,7 @@ Configuration for interface "Wi-Fi"
 | [[DNS servers configured through DHCP]] | سيرفرات الـ DNS، وجاية من الراوتر بردو |
 | [[InterfaceMetric]] | أولوية الكارت لو متوصل بأكتر من كارت (الأقل يكسب) |
 
-اكتب الأرقام دي قبل أي تغيير، عشان ترجعلها لو حاجة باظت. ولاحظ إن الأرقام دي بتتغيّر: في تجربة قبل كده على نفس الجهاز كان العنوان [[192.168.1.2]] والـ DNS غير ده (اللي في الحل تحت). ده بالظبط معنى DHCP: الراوتر بيدّيك اللي فاضي وقتها.
+اكتب الأرقام دي قبل أي تغيير، عشان ترجعلها لو حاجة باظت. ولاحظ إن الأرقام دي بتتغيّر: في تجربة قبل كده على نفس الجهاز كان العنوان [[192.168.1.65]] والـ DNS غير ده (اللي في الحل تحت). ده بالظبط معنى DHCP: الراوتر بيدّيك اللي فاضي وقتها.
 
 ولو الاسم غلط: جرّبت [[name="NoSuchAdapter"]] وطلع [[The filename, directory name, or volume label syntax is incorrect.]]. الرسالة بتتكلم عن ملف بس الغلطة في اسم الكارت، فانسخه من الخطوة ١.
 
@@ -1168,7 +1171,7 @@ netsh interface ip set dns name="Wi-Fi" dhcp
           ],
           sol: R`[[netsh interface show interface]] طلّع عندي جدول [[Admin State  State  Type  Interface Name]]، وفيه [[Enabled  Connected  Dedicated  Wi-Fi]]، وكروت تانية [[Disconnected]] ([[Ethernet]] و [[Ethernet 2]] وكارت VPN). و [[netsh interface ipv4 show config name="Wi-Fi"]] طلّع:
 [[DHCP enabled: Yes]]
-[[IP Address: 192.168.1.2]]
+[[IP Address: 192.168.1.65]]
 [[Subnet Prefix: 192.168.1.0/24 (mask 255.255.255.0)]]
 [[Default Gateway: 192.168.1.1]]
 [[DNS servers configured through DHCP: 94.140.14.15]] و [[94.140.15.16]] (الراوتر بيوزّع DNS بتاع AdGuard).
@@ -1178,6 +1181,7 @@ netsh interface ip set dns name="Wi-Fi" dhcp
         },
         {
           cmd: "netsh wlan connect",
+          ref: [{ t: "Microsoft Learn: netsh wlan", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan" }],
           title: "الواي فاي من الترمنال: الإشارة والقنوات والاتصال",
           desc: R`[[netsh wlan]] بيتحكم في الواي فاي من سطر الأوامر: بيعرض قوة الإشارة والقناة اللي انت عليها، والشبكات اللي حواليك وقنواتها، ويتصل ويفصل، وينقل الشبكات المحفوظة لجهاز جديد. (عرض باسورد شبكة محفوظة في درس netsh.)
 
@@ -1310,7 +1314,7 @@ ERROR: Input redirection is not supported, exiting the process immediately.
           },
           teach: R`## الأول: [[wlan]] قسم الواي فاي في netsh
 
-[[netsh wlan]] (wlan = wireless LAN، يعني شبكة محلية لاسلكية) قسم في netsh خاص بالواي فاي. نصه عرض (إشارتك، والشبكات اللي حواليك، والمحفوظ عندك)، ونصه تغيير (اتصل، صدّر، ضيف، امسح). العرض اتشغّل هنا في CMD على لابتوب ويندوز 11 فيه كارت Intel AX200، وغيّرت اسم الشبكة لـ HomeNet وخبّيت الـ MAC.
+[[netsh wlan]] (wlan = wireless LAN، يعني شبكة محلية لاسلكية) قسم في netsh خاص بالواي فاي. نصه عرض (إشارتك، والشبكات اللي حواليك، والمحفوظ عندك)، ونصه تغيير (اتصل، صدّر، ضيف، امسح). العرض اتشغّل هنا في CMD على لابتوب ويندوز 11 فيه كارت واي فاي Intel، وغيّرت اسم الشبكة لـ HomeNet وخبّيت الـ MAC.
 
 ---
 
@@ -1322,7 +1326,7 @@ netsh wlan show interfaces
 
 ~~~text الناتج (أهم السطور)
     Name                   : Wi-Fi
-    Description            : Intel(R) Wi-Fi 6 AX200 160MHz
+    Description            : Intel(R) Wi-Fi Adapter
     Physical address       : 84:1b:77:xx:xx:xx
     State                  : connected
     SSID                   : HomeNet
@@ -1433,6 +1437,21 @@ User profiles
 
 [[connect]] بيطلب من الكارت يتصل، و [[name=]] اسم الـ profile من الخطوة ٣ (لازم يكون محفوظ قبل كده، عشان الباسورد جواه). حسب التوثيق بيطبع [[Connection request was completed successfully.]]، وده معناه إن الطلب اتبعت مش إن الاتصال نجح، فاتأكد بـ [[show interfaces]]. مشغّلتهوش هنا عشان ميقطعش اتصال الجهاز.
 
+اللي اتشغّل فعلًا هو المساعدة بتاعته، وهي بتقول قواعد مهمة:
+
+~~~text من netsh wlan connect ? (اتشغّل فعلًا، الجزء المهم)
+    Parameter profile name is required but ssid is optional. If only one
+    SSID exists in the profile, then this SSID is used to connect.
+
+    If the specified interface is already connected to a wireless network,
+    this command will first disconnect from the currently connected network,
+    then attempt to connect to the new network.
+~~~
+
+- [[name=]] لازم، و [[ssid=]] اختياري (إلا لو الـ profile فيه أكتر من SSID).
+- [[interface=]] لازم لو عندك أكتر من كارت واي فاي.
+- لو انت متصل بشبكة تانية، هيفصلها الأول. عشان كده متجرّبهوش على جهاز بعيد انت داخل عليه بالشبكة دي.
+
 ---
 
 ## ٥. انقل الشبكات لجهاز تاني: [[export]] و [[add profile]]
@@ -1486,7 +1505,7 @@ You must run this command from a command prompt with administrator privilege.
             R`[[delete profile]] بيمسح الشبكة دي من المحفوظ، فالجهاز ميحاولش يتصل بيها لوحده تاني. مفيد لشبكة كافيه قديمة الجهاز بيتعلق فيها بدل شبكة البيت. ولو احتجتها تاني هتكتب الباسورد من الأول.`,
             R`[[show wlanreport]] بيعمل تقرير HTML فيه اتصالات وانقطاعات الواي فاي في آخر 3 أيام ومعاها الأسباب، وبيطبع مسار الملف في الآخر. محتاج CMD أدمن، وافتح الملف بـ [[start]] والمسار اللي طلع.`,
           ],
-          sol: R`[[netsh wlan show interfaces]] طلّع عندي (غيّرت اسم الشبكة): [[Description : Intel(R) Wi-Fi 6 AX200 160MHz]] و [[SSID : HomeNet]] و [[Band : 2.4 GHz]] و [[Channel : 7]] و [[Radio type : 802.11n]] و [[Receive rate (Mbps) : 130]] و [[Signal : 94%]] و [[Rssi : -42]]. الإشارة ممتازة، بس الكارت Wi-Fi 6 ([[show drivers]] قال [[Radio types supported : 802.11b 802.11g 802.11n 802.11a 802.11ac 802.11ax]]) وشغال 802.11n على 2.4 GHz، يعني الراوتر هو اللي محدد السرعة مش اللابتوب.
+          sol: R`[[netsh wlan show interfaces]] طلّع عندي (غيّرت اسم الشبكة): [[Description : Intel(R) Wi-Fi Adapter]] و [[SSID : HomeNet]] و [[Band : 2.4 GHz]] و [[Channel : 7]] و [[Radio type : 802.11n]] و [[Receive rate (Mbps) : 130]] و [[Signal : 94%]] و [[Rssi : -42]]. الإشارة ممتازة، بس الكارت Wi-Fi 6 ([[show drivers]] قال [[Radio types supported : 802.11b 802.11g 802.11n 802.11a 802.11ac 802.11ax]]) وشغال 802.11n على 2.4 GHz، يعني الراوتر هو اللي محدد السرعة مش اللابتوب.
 
 [[show networks mode=bssid]] طلّع [[There are 10 networks currently visible.]]، كلهم 2.4 GHz على القنوات 1 و 4 و 5 و 7 و 8 و 9 و 10 و 11، وواحدة منهم على قناتي 7، وشبكة مخفية (من غير اسم) [[Authentication : Open]] و [[Encryption : None]]. أفضى قناة هنا 11: عليها 3 شبكات إشاراتهم ضعيفة (من 18% لـ 35%)، و 1 عليها شبكة واحدة بس قوية (70%). و [[show wlanreport]] من CMD عادي طلّع [[You must run this command from a command prompt with administrator privilege.]]. (الموقع كان مسموح على الجهاز ده، فـ show networks اشتغل.)
 
@@ -1494,6 +1513,7 @@ You must run this command from a command prompt with administrator privilege.
         },
         {
           cmd: "netsh winsock reset",
+          ref: [{ t: "Microsoft Learn: netsh winsock", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-winsock" }],
           title: "النت بايظ على جهاز واحد: التصليح بالترتيب",
           desc: R`لما النت مش شغال على جهازك بس (الموبايل على نفس الواي فاي شغال)، فيه ترتيب أوامر بيصلّح أغلب الحالات من الأخف للأتقل. [[netsh winsock reset]] و [[netsh int ip reset]] هما الأتقل: بيرجّعوا إعدادات الشبكة في ويندوز لأصلها ومحتاجين restart.
 
@@ -1611,7 +1631,7 @@ Winsock (من Windows Sockets) هو الطبقة اللي أي برنامج بي
 - [[show catalog]] اعرض اللستة. الناتج طويل (حوالي ١٥ سطر لكل مزوّد).
 - [[| findstr /c:"Description:"]] خد سطر الاسم بس من كل واحد (درس findstr).
 
-~~~text الناتج على ويندوز 11 هنا
+~~~text الناتج على ويندوز 11 هنا (أوله، اتشغّل فعلًا)
 Description:                        Hyper-V RAW
 Description:                        AF_UNIX
 Description:                        MSAFD Tcpip [TCP/IPv6]
@@ -1729,6 +1749,7 @@ You must restart the computer in order to complete the reset.
         },
         {
           cmd: "net share / net use",
+          ref: [{ t: "Microsoft Learn: Net commands", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh875576(v=ws.11)" }],
           title: "شير فولدر ووصّل درايف شبكة",
           desc: R`[[net share]] بيعرض الفولدرات اللي جهازك عاملها شير على الشبكة، وبيعمل شير جديد أو يشيله. و [[net use]] الناحية التانية: بيوصّل فولدر متشير على جهاز تاني كدرايف بحرف (زي Z:)، ويعرض الدرايفات دي ويفصلها.
 
@@ -2021,6 +2042,33 @@ net share Docs /delete
 
 ---
 
+## [[net statistics]]: الشبكة اشتغلت قد إيه
+
+اتجرّب من نافذة عادية (اسم الجهاز متخبّي، اتشغّل فعلًا):
+
+~~~text net statistics
+Statistics are available for the following running services:
+
+   Workstation
+
+The command completed successfully.
+~~~
+
+~~~text net statistics workstation (سطور منه)
+Statistics since 12/23/2026 11:03:05 AM
+  Bytes received                               1822
+  Server Message Blocks (SMBs) received        10
+  Connections made                             0
+~~~
+
+| الشكل | بيعمل إيه |
+|---|---|
+| [[net statistics]] | الخدمات اللي ليها إحصائيات دلوقتي. هنا [[Workstation]] بس (الجزء اللي بيوصلك بشيرات غيرك) |
+| [[net statistics workstation]] | من إمتى الجهاز شغال ([[Statistics since]]: أسهل طريقة تعرف آخر restart)، وكام بايت و SMB اتبعتوا واستقبلوا، وكام اتصال بشيرات اتعمل وفشل |
+| [[net statistics server]] | نفس الكلام لجهازك كسيرفر شير. هنا طبع [[The syntax of this command is:]] وكود 1، لأن خدمة Server مش من ضمن اللي في اللستة فوق |
+
+---
+
 ## الخلاصة
 
 | على أنهي جهاز | عايز | الأمر |
@@ -2055,6 +2103,7 @@ net share Docs /delete
         },
         {
           cmd: "ping -a و nbtstat -A",
+          ref: [{ t: "Microsoft Learn: ping", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping" }, { t: "Microsoft Learn: nbtstat", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/nbtstat" }],
           title: "مين الأجهزة دي؟ اسم الجهاز من الـ IP",
           desc: R`بعد ما [[arp -a]] يوريك IPs الأجهزة اللي على شبكتك (درس arp / route)، الأوامر دي بتحاول تعرف اسم كل جهاز: [[ping -a]] و [[nbtstat -A]] و [[nslookup]]. كل واحد بيسأل بطريقة مختلفة وكتير منهم مش هيلاقي، فجرّب التلاتة. واستخدمهم على شبكتك انت أو بإذن صاحبها بس.
 
@@ -2296,6 +2345,22 @@ The list of servers for this workgroup is not currently available
 
 ---
 
+## ٧. باقي switches nbtstat
+
+اتجربت من نافذة عادية. الناتج بيتكرر لكل كارت شبكة على الجهاز (الحقيقي، والوهمي بتاع WSL و VPN)، فهنا اسم كارت واحد وعنوانه وهمي:
+
+| الـ switch | بيعمل إيه | جربته |
+|---|---|---|
+| [[nbtstat -a]] | جدول الأسامي بتاع جهاز تاني **باسمه** (بـ [[-A]] الكابيتال بعنوانه، اللي فوق) | [[nbtstat -a office-pc]]: نفس جدول [[-A]]. الحرف الصغير والكبير بيفرقوا في nbtstat بالذات |
+| [[nbtstat -c]] | الأسامي اللي الجهاز فاكرها (الكاش) وعناوينها | (اتشغّل فعلًا) لكل كارت [[Wi-Fi:]] وتحته [[Node IpAddress: [192.168.1.20] ]] (وبعده [[Scope Id]] فاضي) و [[No names in cache]]. بيتملي بعد [[nbtstat -a]] أو [[net view \\جهاز]] لجهاز بيرد على NetBIOS |
+| [[nbtstat -r]] | إحصائيات: كام اسم اتحل بالـ broadcast وكام من سيرفر WINS | (اتشغّل فعلًا) [[NetBIOS Names Resolution and Registration Statistics]] و [[Resolved By Broadcast     = 0]] و [[Resolved By Name Server   = 0]] |
+| [[nbtstat -s]] | الجلسات المفتوحة مع أجهزة تانية، بأساميهم | (اتشغّل فعلًا) [[No Connections]] تحت كل كارت. لو فاتح شير على جهاز تاني بالـ NetBIOS بيظهر هنا |
+| [[nbtstat -S]] | نفس [[-s]] بس بالعناوين بدل الأسامي | أسرع لأنه مبيدوّرش على أسامي |
+| [[nbtstat -R]] | امسح الكاش واقرا ملف [[lmhosts]] من جديد | من الوثائق، أدمن: بعد ما تعدّل [[lmhosts]] أو جهاز غيّر عنوانه |
+| [[nbtstat -RR]] | ابعت «أنا سايب الاسم» وسجّل الاسم من جديد عند سيرفر WINS | من الوثائق، أدمن، لشبكات فيها WINS (شركات قديمة) |
+
+---
+
 ## الخلاصة
 
 | الأمر | بيسأل مين | بينجح إمتى |
@@ -2321,10 +2386,11 @@ The list of servers for this workgroup is not currently available
 
 [[ping -a 192.168.1.4]] طبع [[Pinging host.docker.internal [192.168.1.4]]]! الاسم ده من ملف hosts: Docker Desktop كتب فيه عنوان اللابتوب لما كان [[.4]] ([[192.168.1.4 host.docker.internal]])، وبعدين الراوتر ادّى نفس العنوان للموبايل. يعني [[ping -a]] ممكن يدّيك اسم غلط تمامًا (درس hosts). و [[nbtstat -A 192.168.1.4]] طبع [[Host not found.]] تحت كل كارت، و [[nslookup 192.168.1.4]] طبع [[*** UnKnown can't find 192.168.1.4: Non-existent domain]] و [[Server: UnKnown]] و [[Address: fe80::1]] (الراوتر نفسه هو الـ DNS، بعنوان IPv6)، و [[net view \\192.168.1.4]] طبع [[System error 53 has occurred.]]. وعلى الراوتر نفس النتيجة: [[ping -a 192.168.1.1]] من غير اسم.
 
-اللي اشتغل: [[ping -a 192.168.1.2]] (اللابتوب نفسه) طبع [[Pinging ALI-PC.home [192.168.1.2]]] ([[.home]] الدومين اللي الراوتر بيوزّعه)، و [[nbtstat -n]] طبع [[ALI-PC <00> UNIQUE Registered]] و [[ALI-PC <20> UNIQUE Registered]] و [[WORKGROUP <00> GROUP Registered]]. و [[net view]] لوحده طبع [[System error 6118 has occurred.]]. الخلاصة: على شبكات البيت الحديثة غالبًا مش هتلاقي أسماء بالأوامر دي، وصفحة الراوتر (Connected devices أو DHCP clients) هي اللي فيها اسم كل جهاز والـ MAC.`
+اللي اشتغل: [[ping -a 192.168.1.65]] (اللابتوب نفسه) طبع [[Pinging ALI-PC.home [192.168.1.65]]] ([[.home]] الدومين اللي الراوتر بيوزّعه)، و [[nbtstat -n]] طبع [[ALI-PC <00> UNIQUE Registered]] و [[ALI-PC <20> UNIQUE Registered]] و [[WORKGROUP <00> GROUP Registered]]. و [[net view]] لوحده طبع [[System error 6118 has occurred.]]. الخلاصة: على شبكات البيت الحديثة غالبًا مش هتلاقي أسماء بالأوامر دي، وصفحة الراوتر (Connected devices أو DHCP clients) هي اللي فيها اسم كل جهاز والـ MAC.`
         },
         {
           cmd: "mstsc",
+          ref: [{ t: "Microsoft Learn: mstsc", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc" }],
           title: "Remote Desktop: افتح جهاز ويندوز تاني",
           desc: R`[[mstsc]] هو برنامج Remote Desktop Connection: بيفتح شاشة جهاز ويندوز تاني في نافذة عندك، وتشتغل عليه كأنك قدامه. الإضافات بتتكتب بـ [[/]] وبعدها [[:]] والقيمة.
 
@@ -2446,6 +2512,17 @@ desktopwidth:i:1600
 
 ---
 
+### [[mstsc /span]] و [[mstsc /admin]] (من الوثائق)
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[mstsc /span]] | الشاشات كلها صورة واحدة عريضة، وده بيشتغل بس لو الشاشات جنب بعض وبنفس الدقة. لو مختلفين استخدم [[/multimon]] |
+| [[mstsc /admin]] | جلسة إدارة على Windows Server: بتدخل حتى لو كل رخص Remote Desktop مستخدمة، ومن غير ما الجلسة تتحسب. على جهاز ويندوز 10/11 عادي ملهوش فرق تقريبًا |
+
+مشغّلتش mstsc في المعمل عشان بيفتح نافذة، والـ [[.rdp]] اتجرّب في الخطوة اللي بعد كده.
+
+---
+
 ## ٥. [[mstsc /edit "%USERPROFILE%\Documents\office.rdp"]]
 
 أي إعدادات بتظبطها في النافذة (Show Options) تقدر تحفظها بـ Save As في ملف [[.rdp]]: ملف نص فيه اسم الجهاز والحجم والإعدادات. و [[/edit]] افتح الملف ده للتعديل بدل ما يتصل على طول.
@@ -2472,7 +2549,7 @@ reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnec
 
 الاسم بالنفي: «Deny = 0» يعني «مسموح». عشان تشوف القيمة من غير ما تغيّرها: [[reg query]] بنفس المفتاح و [[/v]]. جرّبته على الجهاز هنا:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Terminal Server
     fDenyTSConnections    REG_DWORD    0x1
 ~~~
@@ -2499,7 +2576,7 @@ netsh advfirewall firewall set rule group="remote desktop" new enable=Yes
 
 جرّبت على الجهاز هنا (Home): [[sc query TermService]] (الخدمة اللي بتستقبل Remote Desktop) طلّع:
 
-~~~text الناتج
+~~~text الناتج (أوله، اتشغّل فعلًا)
 SERVICE_NAME: TermService
         TYPE               : 20  WIN32_SHARE_PROCESS
         STATE              : 1  STOPPED
@@ -2537,6 +2614,7 @@ SERVICE_NAME: TermService
         },
         {
           cmd: "shutdown /m",
+          ref: [{ t: "Microsoft Learn: shutdown", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/shutdown" }],
           title: "restart أو إيقاف لجهاز تاني على الشبكة",
           desc: R`[[shutdown /m \\PC]] بيبعت أمر الإيقاف أو الـ restart لجهاز تاني على شبكتك بدل جهازك، بنفس إضافات درس shutdown. و [[shutdown /i]] بيفتح نافذة Remote Shutdown تختار منها أكتر من جهاز.
 
@@ -2713,7 +2791,7 @@ shutdown /r /m \\192.168.1.50 /t 60 /c "Restarting for updates in 1 minute"
 
 الأرقام كلها في [[shutdown /?]]. ده جزء منها من الجهاز هنا:
 
-~~~text من ناتج shutdown /?
+~~~text من ناتج shutdown /? (اتشغّل فعلًا، سطور منه)
 E P     0       0       Other (Planned)
 E P     1       1       Hardware: Maintenance (Planned)
 E P     2       4       Operating System: Reconfiguration (Planned)
@@ -2776,6 +2854,7 @@ E P     5       19      Security issue (Planned)
         },
         {
           cmd: "netsh: The object already exists",
+          ref: [{ t: "Microsoft Learn: netsh", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh" }, { t: "Microsoft Learn: netsh advfirewall", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-advfirewall" }],
           title: "The object already exists: أوامر إعداد وتراجع تتشغّل مرتين من غير ما تبوظ (idempotent)",
           learn: R`تفهم ليه [[add]] بيفشل في التشغيلة التانية، وتكتب خطوات إعداد بتعتبر «موجود أصلًا» نجاح، وتسجّل أمر التراجع لكل خطوة نجحت، وترجع بالعكس عند أول فشل، وتخلي [[netsh]] يعمل routes مؤقتة بـ [[store=active]].`,
           out: R`تشغيل [[up]] مرتين ورا بعض الاتنين [[ok]]، و [[down]] بيرجّع كل خطوة مرة واحدة بس، وفشل خطوة بيرجّع اللي قبلها و [[exit=1]].`,
@@ -2875,7 +2954,7 @@ ip route replace 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 → exit=0  (موجود)
 
 ## ٣. [[store=active]]: الـ route الدائم
 
-~~~text netsh interface ipv4 add route /? | findstr /c:"default" (قراية بس)
+~~~text netsh interface ipv4 add route /? | findstr /c:"default" (اتشغّل فعلًا، قراية بس)
                                          the default.
 ~~~
 
@@ -2888,7 +2967,7 @@ ip route replace 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 → exit=0  (موجود)
 
 يعني [[netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1]] من غير [[store=]] بيعمل route **بيرجع بعد الـ restart**، والكارت ممكن ميكونش موجود ساعتها، فالنت يروح لكارت مش موجود. ده بيبان في [[route print]] تحت [[Persistent Routes]]:
 
-~~~text route print -4 (جهاز سليم)
+~~~text route print -4 (اتشغّل فعلًا، جهاز سليم)
 Persistent Routes:
   None
 ~~~

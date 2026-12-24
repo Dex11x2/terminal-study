@@ -43,10 +43,10 @@ exam:osd-hoeren-1 | 13.5 | ÖSD Hören Aufgabe 1
 exam:osd-hoeren-2 | 13.5 | ÖSD Hören Aufgabe 2
 exam:osd-hoeren-3 | 13.5 | ÖSD Hören Aufgabe 3
 exam:osd-schreiben-1 | 13.5 | Aufgabe 1: استمارة
-exam:osd-schreiben-2 | 13.5 | Aufgabe 2: رد على إيميل
+exam:osd-schreiben-2 | 13.5 | Aufgabe 2: رد على إيميل|Aufgabe 2: ردّ على رسالة
 exam:osd-sprechen-1 | 13.5 | ٤ مواضيع من ٦
-exam:osd-sprechen-2 | 13.5 | Aufgabe 2 \(اوصف صورة\)
-exam:osd-sprechen-3 | 13.5 | Aufgabe 3 \(رول بلاي\)
+exam:osd-sprechen-2 | 13.5 | Aufgabe 2 \(اوصف صورة\)|Aufgabe 2 \(صِف صورة\)
+exam:osd-sprechen-3 | 13.5 | Aufgabe 3 \(رول بلاي\)|Aufgabe 3 \(لعب أدوار\)
 exam:osd-bestehen | 13.5 | ٣٨ من ٧٥
 exam:osd-plurizentrik | 13.5 | Jänner
 exam:telc-sprachbausteine | 13.6 | telc Sprachbausteine
@@ -57,11 +57,11 @@ exam:telc-hoeren-antworten-b | 13.6 | telc Hören und antworten Teil B
 exam:telc-lesen-a | 13.6 | telc Lesen Teil A
 exam:telc-lesen-b | 13.6 | telc Lesen Teil B
 exam:telc-lesen-c | 13.6 | telc Lesen Teil C
-exam:telc-schreiben-a | 13.6 | Teil A: استمارة لحد تاني
-exam:telc-schreiben-b | 13.6 | Teil B: إيميل
-exam:telc-sprechen-a | 13.6 | Teil A \(٦ نقط\)
-exam:telc-sprechen-b | 13.6 | Teil B \(٧ نقط\)
-exam:telc-sprechen-c | 13.6 | Teil C \(٧ نقط\)
+exam:telc-schreiben-a | 13.6 | Teil A: استمارة لحد تاني|Teil A: استمارة لشخص آخر
+exam:telc-schreiben-b | 13.6 | Teil B: إيميل|Teil B: رسالة إلكترونية
+exam:telc-sprechen-a | 13.6 | Teil A \(٦ نقط\)|Teil A \(٦ نقاط\)
+exam:telc-sprechen-b | 13.6 | Teil B \(٧ نقط\)|Teil B \(٧ نقاط\)
+exam:telc-sprechen-c | 13.6 | Teil C \(٧ نقط\)|Teil C \(٧ نقاط\)
 exam:telc-bestehen | 13.6 | ١٠٠، والنجاح ٦٠
 
 # ── grammar ──
@@ -124,7 +124,7 @@ grammar:syntax-negation-mit-nicht-und-kein | 3.3 | nicht
 grammar:syntax-entscheidungsfrage-ja-nein | 1.5 | Kommst du|Sprechen Sie
 grammar:syntax-erganzungsfrage-w-fragen | 1.2 | Wie heißen
 grammar:syntax-satzverbindungen-und-oder-aber-denn-dann | 9.5 | \bdenn\b
-grammar:wortbildung-nomen-auf-er-arbeiter-und-ung-wohnung | 9.6 | -ung: الحاجة أو العملية
+grammar:wortbildung-nomen-auf-er-arbeiter-und-ung-wohnung | 9.6 | -ung: الحاجة أو العملية|-ung: الشيء أو العملية
 grammar:wortbildung-feminine-formen-auf-in-kollegin | 6.1 | -in
 grammar:wortbildung-komposita-reisegruppe-zahnarzt-passfoto | 9.6 | Reisegruppe
 grammar:wortbildung-partizip-als-nomen-reisender | 9.6 | der Reisende
@@ -208,7 +208,7 @@ act:informationsaustausch-benennen-definieren-identifizieren | 4.1 | Das ist
 act:informationsaustausch-beschreiben | 4.4 | sieht .{0,20} aus
 act:informationsaustausch-erklaren | 9.5 | Das heißt|bedeutet
 act:informationsaustausch-berichten | 6.5 | gestern
-act:informationsaustausch-mitteilung-ankundigung | 2.6 | رسايل صوتية
+act:informationsaustausch-mitteilung-ankundigung | 2.6 | رسايل صوتية|رسائل صوتية
 act:informationsaustausch-nachfrage | 1.3 | Wie bitte
 act:informationsaustausch-zweck-und-bestimmung-angeben | 10.4 | Wofür
 act:informationsaustausch-wissen-unwissen | 4.7 | weiß es nicht
@@ -355,32 +355,32 @@ rc:e-1-1-2 | 11.2 | Können Sie mich bitte korrigieren
 rc:e-1-1-3 | 11.2 | Gibt es noch mehr Übungen
 rc:e-1-1-4 | 10.4 | Gibt es hier in der Nähe einen Deutschkurs
 rc:e-2-1-1 | 9.5 | احفظ الاسم بأداته وجمعه
-rc:e-2-1-2 | 9.5 | رتّب الكلمات بمواضيع
+rc:e-2-1-2 | 9.5 | رتّب الكلمات بمواضيع|رتّب الكلمات حسب المواضيع
 rc:e-2-1-3 | 9.5 | راجع بانتظام
-rc:e-2-1-4 | 9.5 | اكتب الكلمة بإيدك
+rc:e-2-1-4 | 9.5 | اكتب الكلمة بإيدك|اكتب الكلمة بيدك
 rc:e-2-1-5 | 11.3 | قاموسك الشخصي
-rc:e-2-2-1 | 11.4 | تتمرّن على السمع لوحدك
-rc:e-2-2-2 | 11.4 | امسك في الجزر
-rc:e-2-2-3 | 11.4 | اتوقّع قبل ما تسمع
-rc:e-2-3-1 | 9.5 | اتفرّج بترجمة ألماني
-rc:e-2-3-2 | 9.5 | والصورة بتساعدك تفهم
+rc:e-2-2-1 | 11.4 | تتمرّن على السمع لوحدك|تتمرّن على الاستماع وحدك
+rc:e-2-2-2 | 11.4 | امسك في الجزر|تمسّك بالجزر
+rc:e-2-2-3 | 11.4 | اتوقّع قبل ما تسمع|توقّع قبل أن تستمع
+rc:e-2-3-1 | 9.5 | اتفرّج بترجمة ألماني|شاهد بترجمة ألمانية
+rc:e-2-3-2 | 9.5 | والصورة بتساعدك تفهم|والصورة تساعدك على الفهم
 rc:e-2-3-3 | 11.4 | الفكرة العامة من الفيديو
 rc:e-2-4-1 | 5.7 | Anzeige
 rc:e-2-4-2 | 9.5 | خمّن من السياق والكلمات الدولية
 rc:e-2-4-3 | 11.4 | شكل النص
 rc:e-2-4-4 | 11.4 | كلمات الربط
-rc:e-2-5-1 | 9.5 | احفظ جمل كاملة
-rc:e-2-5-2 | 11.3 | كروت التعبيرات
+rc:e-2-5-1 | 9.5 | احفظ جمل كاملة|احفظ جملًا كاملة
+rc:e-2-5-2 | 11.3 | كروت التعبيرات|بطاقات العبارات
 rc:e-2-5-3 | 9.5 | Wie sagt man
 rc:e-2-5-4 | 8.1 | إشارة|شاور
-rc:e-2-6-1 | 11.3 | انقل بإيدك
+rc:e-2-6-1 | 11.3 | انقل بإيدك|انقل بيدك
 rc:e-2-6-2 | 11.3 | المدقق الإملائي
 rc:e-2-7-1 | 1.2 | بالإنجليزي|زي الإنجليزي
 rc:e-2-7-2 | 11.3 | ارسم القاعدة
 rc:e-2-7-3 | 11.3 | اكتشف القاعدة بنفسك
 rc:e-2-7-4 | 11.3 | Merkverse
 rc:e-2-7-5 | 11.3 | بالحركة واللمس
-rc:e-2-7-6 | 11.3 | اعمل تمرين لزميلك
+rc:e-2-7-6 | 11.3 | اعمل تمرين لزميلك|اصنع تمرينًا لزميلك
 rc:1-1-1-1 | 10.4 | Bürgeramt Köln Anmeldung
 rc:1-2-2-1 | 9.1 | Formular
 rc:1-3-1-1 | 9.1 | Stock
@@ -448,9 +448,9 @@ rc:9-1-1-1 | 10.3 | Fernsehprogramm
 rc:9-1-1-2 | 10.2 | Weißt du, wo
 rc:9-1-1-3 | 8.4 | Kino
 rc:9-2-1-1 | 5.7 | Anzeige
-rc:9-3-1-1 | 10.4 | كلمات، مش جمل
+rc:9-3-1-1 | 10.4 | كلمات، مش جمل|كلمات لا جمل
 rc:9-3-1-2 | 10.4 | Klicken Sie hier
-rc:9-3-1-3 | 10.4 | قايمة الموبايل
+rc:9-3-1-3 | 10.4 | قايمة الموبايل|قائمة الهاتف
 rc:10-1-1-1 | 8.1 | Wie komme ich
 rc:10-1-1-2 | 8.3 | Gleis
 rc:10-1-1-3 | 8.3 | Abfahrt|Fahrplan
@@ -463,7 +463,7 @@ rc:11-1-1-1 | 2.2 | Kurs
 rc:11-1-1-2 | 11.2 | Aushänge in der Sprachschule
 rc:11-1-2-1 | 9.5 | Hören Sie|Lesen Sie
 rc:11-1-2-2 | 9.5 | Kreuzen Sie|Ergänzen Sie
-rc:11-1-3-1 | 11.2 | شرح المدرسة
+rc:11-1-3-1 | 11.2 | شرح المدرسة|شرح المعلّمة
 rc:11-1-3-2 | 9.5 | Was bedeutet
 rc:11-1-3-3 | 1.3 | noch einmal
 rc:11-1-4-1 | 6.6 | krank
@@ -499,7 +499,7 @@ cefr:80 | 2.6 | Hören Teil 3
 cefr:95 | 10.3 | Neu! Der Joghurt
 cefr:105 | 4.8 | Lesen Teil 1
 cefr:121 | 8.5 | Postkarte aus Hamburg
-cefr:122 | 4.8 | إيميل
+cefr:122 | 4.8 | إيميل|رسالة إلكترونية
 cefr:141 | 5.7 | Teil 3
 cefr:142 | 9.1 | Stock
 cefr:143 | 8.5 | Frühstück
@@ -508,14 +508,14 @@ cefr:170 | 10.3 | Bildergeschichte
 cefr:171 | 10.3 | Fußball: Köln gewinnt
 cefr:186 | 8.1 | geradeaus
 cefr:204 | 10.3 | Bildergeschichte
-cefr:205 | 10.3 | بص على الصور الأول
+cefr:205 | 10.3 | بص على الصور الأول|انظر إلى الصور أولًا
 cefr:223 | 9.5 | خمّن من السياق
 cefr:224 | 1.2 | بالإنجليزي|زي الإنجليزي
 cefr:232 | 4.4 | sieht
 cefr:258 | 1.7 | Sprechen Teil 1
 cefr:259 | 2.4 | stehe
 cefr:272 | 3.4 | Farbe
-cefr:314 | 4.5 | كلمة قصيرة متحضّرة
+cefr:314 | 4.5 | كلمة قصيرة متحضّرة|كلمة قصيرة مُعدّة
 cefr:322 | 6.6 | Schreiben
 cefr:323 | 2.6 | Schreiben
 cefr:346 | 4.3 | Sein Bruder
@@ -546,7 +546,7 @@ cefr:599 | 9.1 | Wie ist Ihr
 cefr:600 | 7.1 | tut .{0,12}weh
 cefr:621 | 8.7 | Schreiben Teil 1
 cefr:647 | 10.1 | Meine Hobbys sind Fotografieren
-cefr:648 | 8.5 | كارت بوستال من الأجازة
+cefr:648 | 8.5 | كارت بوستال من الأجازة|بطاقة بريدية من الإجازة
 cefr:649 | 2.6 | Schreiben Teil 2
 cefr:661 | 8.7 | Schreiben Teil 1
 cefr:662 | 10.4 | Bin im Supermarkt, zurück um fünf
@@ -556,23 +556,23 @@ cefr:708 | 10.4 | In den Warenkorb
 cefr:747 | 6.5 | verstehe (das )?nicht|nicht verstanden
 cefr:748 | 6.5 | verstehe (das )?nicht|nicht verstanden
 cefr:758 | 11.5 | Overall mediation
-cefr:771 | 11.5 | مواعيد وأرقام وتنقلها
+cefr:771 | 11.5 | مواعيد وأرقام وتنقلها|مواعيد وأرقامًا وتنقلها
 cefr:787 | 11.5 | Notiz für meinen Freund
-cefr:833 | 11.5 | بوستر ويافطة: انقل لصاحبك
+cefr:833 | 11.5 | بوستر ويافطة: انقل لصاحبك|ملصق ولافتة: انقلهما لصديقك
 cefr:850 | 11.5 | بالقاموس
-cefr:851 | 11.5 | تنقل نص مطبوع بإيدك
-cefr:861 | 11.5 | ترجم شفوي لصاحبك
-cefr:870 | 9.5 | القاموس بيكتب الكلمة كده
-cefr:904 | 10.3 | عمل فني حسّسك بإيه
+cefr:851 | 11.5 | تنقل نص مطبوع بإيدك|تنقل نصًا مطبوعًا بيدك
+cefr:861 | 11.5 | ترجم شفوي لصاحبك|ترجم شفهيًا لصديقك
+cefr:870 | 9.5 | القاموس بيكتب الكلمة كده|يكتب القاموس الكلمة
+cefr:904 | 10.3 | عمل فني حسّسك بإيه|بماذا أشعرك العمل الفني
 cefr:936 | 4.7 | Verstehst du
 cefr:955 | 4.6 | Wie findest du
-cefr:984 | 11.5 | تبيّن اهتمامك بفكرة حد
+cefr:984 | 11.5 | تبيّن اهتمامك بفكرة حد|تُظهر اهتمامك بفكرة شخص
 cefr:1001 | 11.5 | تسهّل التعارف بين ثقافتين
-cefr:1012 | 11.5 | وسيط لصاحبك في موقف يومي
+cefr:1012 | 11.5 | وسيط لصاحبك في موقف يومي|وسيط لصديقك في موقف يومي
 cefr:1028 | 11.5 | Alles gut\?
 cefr:1103 | 2.1 | halb
 cefr:1117 | 9.5 | الكلمات الدولية
-cefr:1136 | 11.5 | لما الكلام يخلص
+cefr:1136 | 11.5 | لما الكلام يخلص|حين تنفد الكلمات
 cefr:1149 | 1.2 | Ich heiße
 cefr:1150 | 2.2 | Am Montag
 cefr:1167 | 3.1 | ~~~words
@@ -580,7 +580,7 @@ cefr:1177 | 1.2 | ~~~de
 cefr:1193 | 1.3 | نطق
 cefr:1201 | 1.3 | نطق
 cefr:1202 | 1.3 | نطق
-cefr:1210 | 2.4 | Betonung|نبرة|الضغط على
+cefr:1210 | 2.4 | Betonung|نبرة|نبر|الضغط على
 cefr:1220 | 1.3 | ~~~dictate
 cefr:1221 | 1.3 | buchstabier
 cefr:1222 | 1.3 | علامة الاستفهام|Fragezeichen|النقطة

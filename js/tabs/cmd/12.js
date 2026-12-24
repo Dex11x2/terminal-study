@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "batch بعمق",
+      pre: ["cmd/if و errorlevel", "cmd/setlocal / endlocal"],
       l: 3,
       n: R`اللوب على الملفات وناتج الأوامر، والـ subroutines، ومسارات السكربت، والانتظار`,
       time: R`حوالي ساعتين`,
@@ -412,6 +413,7 @@ fails=1                         (exit 1)
       items: [
         {
           cmd: "for و delayed expansion",
+          ref: [{ t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }, { t: "Microsoft Learn: setlocal", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setlocal" }],
           title: "اللوب وأغرب حاجة في batch",
           desc: R`[[for %%f in (*.log) do ( ... )]] بيلف على كل ملف log، و [[%%f]] اسم الملف في كل لفة (بعلامتين في ملف bat، و [[%f]] لو كتبته في الشاشة). والأنواع التانية (فولدرات وأرقام وناتج أوامر) في دروس «for على الملفات» و «for /f».
 
@@ -643,7 +645,7 @@ set COUNT=0
 
 غيّرت سطر الطباعة لـ [[echo %COUNT%: %%f]]:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 0: a.log
 0: b.log
 0: c.log
@@ -666,7 +668,7 @@ setlocal enabledelayedexpansion
 - [[setlocal enabledelayedexpansion]]: فعّل «القراية المتأخرة» (delayed expansion).
 - [[!COUNT!]] بعلامات تعجب: اقرا القيمة وقت تنفيذ السطر في كل لفة، مش وقت قراية البلوك.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 1: a.log
 2: b.log
 3: c.log
@@ -703,6 +705,7 @@ Total: 4
         },
         {
           cmd: "for على الملفات",
+          ref: [{ t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }],
           title: "لف على ملفات وفولدرات وأرقام: for و /r و /d و /l",
           desc: R`[[for %%f in (*.txt) do ...]] بيلف على كل ملف بيطابق الـ wildcard اللي بين الأقواس، وفي كل لفة [[%%f]] بيبقى اسم الملف. وتقدر تحط كذا pattern: [[(*.jpg *.png)]]. ولازم تعرف الفرق: جوه ملف bat متغير اللوب [[%%f]] بعلامتين، ولو كتبت الأمر في CMD مباشرة [[%f]] بعلامة واحدة. والاسم حرف واحد، وبيفرّق بين الكابيتال والسمول.
 
@@ -863,7 +866,7 @@ for %%f in (*.txt) do echo text file: %%f
 
 [[%%f]] في كل لفة اسم ملف بيطابق [[*.txt]]. ومن غير أقواس بعد [[do]] لأنه أمر واحد.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 text file: a.txt
 text file: b c.txt
 ~~~
@@ -882,7 +885,7 @@ for %%f in (*.jpg *.png) do echo image: %%~nf (%%~zf bytes)
 - [[%%~nf]]: الـ [[~n]] بين [[%%]] واسم المتغير معناها «الاسم من غير امتداد» (n من name).
 - [[%%~zf]]: الحجم بالبايت (z من size).
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 image: p1 (4 bytes)
 image: my pic (2 bytes)
 ~~~
@@ -899,7 +902,7 @@ for /r %%f in (*.log) do echo log: %%f
 
 [[/r]] من recursive: ادخل الفولدر الحالي وكل فولدر جواه. و [[%%f]] هنا المسار الكامل:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 log: C:\lab\logs\y.log
 log: C:\lab\sub\x.log
 ~~~
@@ -914,7 +917,7 @@ for /d %%d in (*) do echo folder: %%d
 
 [[/d]] من directory. و [[(*)]] كل حاجة، بس [[/d]] بيخليها الفولدرات بس:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 folder: logs
 folder: sub
 ~~~
@@ -939,7 +942,7 @@ for %%x in (dev staging prod) do echo deploying to %%x
 
 مفيش [[*]] ولا [[?]]، فـ for مش بيدوّر على ملفات، بيلف على الكلمات زي ما هي:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 deploying to dev
 deploying to staging
 deploying to prod
@@ -955,14 +958,14 @@ deploying to prod
 for %f in (*.txt) do @echo %f
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 a.txt
 b c.txt
 ~~~
 
 نفس السطر في ملف bat:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 f was unexpected at this time.
 ~~~
 
@@ -995,6 +998,7 @@ CMD وهو بيقرا ملف bat بيعامل [[%]] كبداية متغير زي
         },
         {
           cmd: "for /f",
+          ref: [{ t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }],
           title: "اقرا ملف سطر سطر، أو قطّع ناتج أمر",
           desc: R`[[for /f]] بيلف على سطور: سطور ملف لو كتبت اسمه بين الأقواس، أو سطور ناتج أمر لو كتبته بين [[' ']] (single quotes). وبيقطّع كل سطر لأجزاء (tokens) حسب فاصل. ده المقابل لـ [[while read]] و [[cut]] و [[$(command)]] في bash، وهو الطريقة الوحيدة تحط ناتج أمر في متغير.
 
@@ -1243,7 +1247,7 @@ for /f "delims=" %%L in (servers.txt) do echo server: %%L
 | [["delims="]] | الإعدادات بين علامات تنصيص. [[delims]] الفاصل اللي بيقطّع بيه، وفاضي يعني «متقطّعش، خد السطر كله» |
 | [[(servers.txt)]] | اسم ملف من غير علامات تنصيص = اقرا الملف ده |
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 server: web01
 server: api01
 server: db 01
@@ -1266,7 +1270,7 @@ for /f "skip=1 tokens=1,3 delims=," %%a in (users.csv) do echo %%a is %%b
 - [[tokens=1,3]]: خد الحتة الأولى والتالتة.
 - [[%%a]]: أول token بيروح للمتغير اللي انت كتبته. والتاني بيروح **أوتوماتيك** للحرف اللي بعده: [[%%b]].
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Ali is 31
 Sara is 24
 ~~~
@@ -1284,8 +1288,8 @@ echo %GITVER%
 
 الأمر بين **single quotes** [[' ']] معناها «شغّل الأمر ده ولف على سطور ناتجه». ده الطريقة الوحيدة في batch تحط ناتج أمر في متغير، زي [[$(git --version)]] في bash.
 
-~~~text الناتج
-git version 2.56.0.windows.1
+~~~text الناتج (اتشغّل فعلًا)
+git version 2.56.1.windows.2
 ~~~
 
 ---
@@ -1296,10 +1300,10 @@ git version 2.56.0.windows.1
 for /f "tokens=3" %%w in ('git --version') do echo just the number: %%w
 ~~~
 
-الفاصل الافتراضي المسافة، فالناتج اتقطّع: [[git]] (1) و [[version]] (2) و [[2.56.0.windows.1]] (3).
+الفاصل الافتراضي المسافة، فالناتج اتقطّع: [[git]] (1) و [[version]] (2) و [[2.56.1.windows.2]] (3).
 
-~~~text الناتج
-just the number: 2.56.0.windows.1
+~~~text الناتج (اتشغّل فعلًا)
+just the number: 2.56.1.windows.2
 ~~~
 
 ---
@@ -1312,7 +1316,7 @@ for /f "usebackq delims=" %%L in ("my list.txt") do echo [%%L]
 
 المشكلة: [[("my list.txt")]] بعلامات تنصيص for /f بيعتبره **نص** مش ملف. [[usebackq]] بيغيّر القواعد: علامات التنصيص العادية بقت = اسم ملف.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 [line with spaces]
 ~~~
 
@@ -1327,7 +1331,7 @@ echo branch: %BRANCH%
 
 [[2>nul]] يخفي رسالة git لو مش في ريبو. بس جوه [[' ']] لازم [[^]] قبل [[>]]، وإلا CMD بيفهمها توجيه لسطر الـ for نفسه. جربت من غيرها:
 
-~~~text الناتج من غير ^
+~~~text الناتج من غير ^ (اتشغّل فعلًا)
 2> was unexpected at this time.
 ~~~
 
@@ -1368,6 +1372,7 @@ echo branch: %BRANCH%
         },
         {
           cmd: "call :label",
+          ref: [{ t: "Microsoft Learn: call", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/call" }, { t: "Microsoft Learn: goto", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/goto" }],
           title: "subroutines في batch: نادي جزء من الملف بـ arguments",
           desc: R`batch مفيهوش functions، بس فيه حاجة شبهها: [[call :name]] بينادي label جوه نفس الملف كأنه سكربت صغير، ولما يوصل لـ [[exit /b]] بيرجع للسطر اللي بعد الـ call ويكمّل. والكلام بعد اسم الـ label بيوصل arguments: جوه الـ subroutine [[%1]] و [[%2]] بتاعتها هي مش بتاعة السكربت، و [[%~1]] نفس الحاجة من غير علامات التنصيص (فـ [["Ahmed Ali"]] توصل Ahmed Ali).
 
@@ -1563,7 +1568,7 @@ exit /b 0
 
 - [[:]] في [[call :greet]] لازمة: معناها «label في نفس الملف». من غيرها CMD دوّر على برنامج اسمه greet:
 
-~~~text الناتج: call greet Sara
+~~~text الناتج: call greet Sara (اتشغّل فعلًا)
 'greet' is not recognized as an internal or external command,
 operable program or batch file.
 ~~~
@@ -1572,7 +1577,7 @@ operable program or batch file.
 - [[%~2]] بيشيل علامات التنصيص.
 - [[exit /b 0]] ارجع للي ناداك برقم 0.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Hello, Sara and Ahmed Ali
 ~~~
 
@@ -1601,7 +1606,7 @@ exit /b 0
 | [[set /a R=7 + 5]] | R = 12 |
 | [[endlocal & set "%~3=%R%"]] | CMD بيبدّل السطر كله الأول، فيبقى [[endlocal & set "SUM=12"]]، وبعدين ينفّذ: يقفل المنطقة (R يختفي) ويعمل SUM |
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 7 + 5 = 12
 ~~~
 
@@ -1619,7 +1624,7 @@ if exist "%~1" (exit /b 0) else (exit /b 1)
 
 [[exit /b 1]] بيخلّي errorlevel = 1 بعد الـ call، و [[if errorlevel 1]] بيقراه. في الفولدر الفاضي:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 package.json is missing
 ~~~
 
@@ -1631,7 +1636,7 @@ package.json is missing
 
 CMD بينفّذ الملف من فوق لتحت، والـ labels مجرد علامات. مسحت السطر ده:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Hello, Sara and Ahmed Ali
 7 + 5 = 12
 package.json is missing
@@ -1676,6 +1681,7 @@ Hello,  and
         },
         {
           cmd: "%~dp0 و %~nx1",
+          ref: [{ t: "Microsoft Learn: call", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/call" }, { t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }],
           title: "فولدر السكربت، وتفكيك أي مسار لأجزاء",
           desc: R`[[%0]] هو السكربت نفسه زي ما اتشغّل، و [[%1]] لـ [[%9]] الـ arguments، و [[%*]] كلهم مرة واحدة. وبين [[%]] والرقم تقدر تحط [[~]] وحروف تاخد جزء معين من المسار: [[%~1]] من غير علامات التنصيص، و [[%~f1]] المسار الكامل، و [[%~d1]] الدرايف (C:)، و [[%~p1]] الفولدرات من غير الدرايف، و [[%~n1]] الاسم من غير امتداد، و [[%~x1]] الامتداد، و [[%~z1]] الحجم بالبايت، و [[%~t1]] تاريخ آخر تعديل. والحروف بتتجمع: [[%~nx1]] الاسم بالامتداد، و [[%~dp1]] الدرايف والفولدر.
 
@@ -1837,7 +1843,7 @@ info.bat "C:\lab\My Files\report.pdf" second
 
 ## ٢. الـ arguments: [[%*]] و [[%1]] و [[%~1]]
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 All args: "C:\lab\My Files\report.pdf" second
 Arg1 raw: "C:\lab\My Files\report.pdf"
 Arg1 no quotes: C:\lab\My Files\report.pdf
@@ -1851,11 +1857,11 @@ Arg1 no quotes: C:\lab\My Files\report.pdf
 
 ## ٣. تفكيك المسار
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Full path: C:\lab\My Files\report.pdf
 Drive: C:  Path: \lab\My Files\
 Name: report  Ext: .pdf
-Size: 6 bytes  Modified: 10/06/2026 10:55 AM
+Size: 6 bytes  Modified: 12/23/2026 11:28 AM
 ~~~
 
 | الكتابة | الحرف من | الناتج |
@@ -1874,13 +1880,40 @@ Size: 6 bytes  Modified: 10/06/2026 10:55 AM
 
 [[info.bat nothere.txt]] وأنا واقف في فولدر اسمه [[t12]]:
 
-~~~text الناتج (السطور المهمة)
+~~~text الناتج (السطور المهمة، اتشغّل فعلًا)
 Full path: C:\lab\t12\nothere.txt
 Name: nothere  Ext: .txt
 Size:  bytes  Modified:
 ~~~
 
 [[f]] و [[d]] و [[p]] و [[n]] و [[x]] مجرد حساب على النص، فبيشتغلوا حتى لو الملف مش موجود (المسار اتحسب من الفولدر الحالي). أما [[z]] و [[t]] محتاجين يقروا الملف، فطلعوا فاضيين.
+
+### اتنين كمان: الـ attributes والدوَران في PATH
+
+اتجربوا في ملف [[mod.bat]] فيه subroutines بتاخد الاسم كـ [[%1]]، على ملف [[ro.txt]] معمول [[attrib +r]]:
+
+~~~bat mod.bat (الأجزاء المهمة)
+echo %~1 attrs=[%~a1] time=[%~t1] size=[%~z1]
+set "A=%~a1"
+if "%A:~1,1%"=="r" echo   %~1 is read-only
+echo %~1 -^> [%~$PATH:1]
+echo %~1 folder -^> [%~dp$PATH:1]
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+ro.txt attrs=[-ra--------] time=[12/23/2026 12:56 PM] size=[3]
+  ro.txt is read-only
+mod.bat attrs=[--a--------] time=[12/23/2026 12:56 PM] size=[391]
+where.exe -> [C:\Windows\System32\where.exe]
+nothere.exe -> []
+git.exe folder -> [C:\Program Files\Git\cmd\]
+~~~
+
+| الكتابة | بيرجّع إيه | ملاحظة |
+|---|---|---|
+| [[%~a1]] | الـ attributes كـ 11 خانة: [[d]] فولدر، [[r]] read-only، [[a]] archive، [[h]] مخفي، [[s]] system... و [[-]] للخانة الفاضية | الخانة التانية هي [[r]]، فـ [[%A:~1,1%]] (حرف واحد من مكان 1) بيقولك الملف read-only ولا لأ. وأول خانة [[d]] = فولدر: أسهل طريقة تفرّق ملف من فولدر |
+| [[%~$PATH:1]] | المسار الكامل لأول ملف بالاسم ده في فولدرات [[PATH]] | زي [[where]] بس جوه متغير، ولو مش موجود بيرجّع **فاضي** من غير خطأ: [[if "%~$PATH:1"=="" echo not installed]]. لازم الاسم بالامتداد ([[where.exe]] مش [[where]]) |
+| [[%~dp$PATH:1]] | الفولدر بس | الحروف بتتجمع مع [[$PATH:]] زي أي modifier |
 
 ---
 
@@ -1893,16 +1926,33 @@ echo After shift, arg1 is: %1
 
 [[shift]] بيزحلق الـ arguments خطوة: التاني يبقى [[%1]]، والتالت [[%2]].
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 After shift, arg1 is: second
 ~~~
 
 و [[%*]] مش بيتأثر بيه. جربت سكربت صغير بيطبع [[%*]] و [[%1]] قبل shift وبعده، بـ [[a b c]]:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 all=[a b c] one=[a]
 all=[a b c] one=[b]
 ~~~
+
+### [[shift /n]]: ابدأ الزحلقة من argument معيّن
+
+[[shift /2]] بيسيب [[%1]] زي ما هو ويزحلق من [[%2]] وطالع. جربته في subroutine اتنادت بـ [[call :sh one two three four]]:
+
+~~~bat
+:sh
+shift /2
+echo 1=%1 2=%2 3=%3
+exit /b
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+1=one 2=three 3=four
+~~~
+
+[[two]] اختفت و [[one]] فضلت مكانها. ده مفيد لما أول argument «أمر» ([[deploy]] أو [[build]]) والباقي لستة ملفات بتلف عليها بـ [[shift]]. الرقم من 0 لـ 8، وبيشتغل بس لو امتدادات CMD شغالة (الافتراضي؛ شوف [[cmd /e]] في درس «رموز CMD»).
 
 ---
 
@@ -1940,6 +1990,7 @@ all=[a b c] one=[b]
         },
         {
           cmd: "timeout و ping",
+          ref: [{ t: "Microsoft Learn: timeout", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/timeout" }, { t: "Microsoft Learn: ping", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping" }],
           title: "استنى ثواني، أو استنى لحد ما حاجة تجهز",
           desc: R`[[timeout /t 5]] بيستنى ٥ ثواني وبيعد تنازلي على الشاشة، وأي زرار بيوقف الانتظار بدري. [[/nobreak]] بيخلي الزراير متقطعهوش (Ctrl+C بس)، و [[>nul]] بيخفي العداد. ده المقابل لـ [[sleep 5]] في bash.
 
@@ -2084,7 +2135,7 @@ Waiting for 1 seconds, press CTRL+C to quit ...0
 
 [[timeout]] لازم نافذة حقيقية يقرا منها الكيبورد. لما شغّلته من أداة الـ input بتاعها متوجّه:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 ERROR: Input redirection is not supported, exiting the process immediately.
 ~~~
 
@@ -2096,7 +2147,7 @@ ERROR: Input redirection is not supported, exiting the process immediately.
 
 الطريقة القديمة. [[127.0.0.1]] جهازك نفسه، و [[-n 3]] ابعت 3 pings. ping بيستنى ثانية بين كل واحد والتاني، فـ 3 = ثانيتين:
 
-~~~text الناتج من غير >nul (مختصر)
+~~~text الناتج من غير >nul (مختصر، اتشغّل فعلًا)
 Reply from 127.0.0.1: bytes=32 time<1ms TTL=128
 Reply from 127.0.0.1: bytes=32 time<1ms TTL=128
 Reply from 127.0.0.1: bytes=32 time<1ms TTL=128
@@ -2187,7 +2238,180 @@ Server did not start in time
 على بورت مفيش عليه حاجة: [[Server did not start in time]] و errorlevel 1، بس بعد حوالي دقيقة (66 ثانية عندي من أول السكربت) مش 30 ثانية. السبب إن curl على ويندوز بياخد حوالي ثانيتين لوحده عشان يقول إن البورت مقفول (exit code 7)، فكل محاولة بقت حوالي 4 ثواني. ولو السكربت اتشغّل و الـ input متوجّه، timeout بيطلع رسالة الـ error ومش بيستنى خالص.`
         },
         {
+          cmd: "waitfor",
+          title: "سكربت يستنى إشارة من سكربت تاني",
+          desc: R`[[waitfor]] بيخلي سكربت **يستنى إشارة بالاسم**، وسكربت تاني (أو نفس الجهاز من نافذة تانية) يبعتها: [[waitfor LabReady]] بيقف، و [[waitfor /si LabReady]] بيصحّيه. و [[/t 30]] حد أقصى للاستنا بالثواني، بعده بيكمّل بكود 1.
+
+الفكرة زي [[timeout]] بس بيخلص **بدري** لو الإشارة وصلت: «استنى السيرفر يقوم، بحد أقصى دقيقة». الاسم حروف وأرقام بس من غير مسافات.
+
+مهم: الإشارة بتتبعت كـ broadcast على الشبكة (mailslot)، وعلى أجهزة كتير (VPN أو firewall) الإرسال بيفشل بـ [[ERROR: Cannot send the specified signal.]]. وده اللي حصل على جهاز التجربة، فجزء [[/si]] هنا من الوثائق، والباقي اتجرّب.`,
+          example: R`waitfor /t 2 LabReady
+echo %errorlevel%
+waitfor /si LabReady
+waitfor /t 1 "bad name"`,
+          try: R`شغّل [[waitfor /t 5 LabReady]] واستنى: هيطبع إيه بعد 5 ثواني؟ وبعدين اطبع [[%errorlevel%]]. وجرّب [[waitfor /si LabReady]] لوحده من غير حد مستني: نجح ولا فشل عندك؟`,
+          teach: R`## الفكرة
+
+عندك سكربتين: واحد بيشغّل سيرفر ويجهّز قاعدة بيانات، والتاني لازم يستنى لحد ما الأول يخلص. الحلول:
+
+| الطريقة | المشكلة |
+|---|---|
+| [[timeout /t 60]] | بيستنى 60 ثانية حتى لو الأول خلص في 5 |
+| لوب بيدوّر على ملف كل ثانية | شغال، بس كود أكتر (درس [[timeout و ping]]) |
+| [[waitfor]] | بيخلص أول ما الإشارة توصل، وبحد أقصى |
+
+اتشغّل في cmd.exe على ويندوز 11 من غير Admin.
+
+---
+
+## ١. [[waitfor /t]]: استنى بحد أقصى
+
+~~~text الناتج (اتشغّل فعلًا: waitfor /t 2 LabReady ثم echo %errorlevel%)
+ERROR: Timed out waiting for 'LabReady'.
+1
+~~~
+
+- [[LabReady]] اسم الإشارة: أي اسم تختاره، والتاني لازم يبعت نفس الاسم.
+- [[/t 2]] أقصى وقت بالثواني. لو الوقت خلص: الرسالة دي وكود 1.
+- من غير [[/t]] بيستنى **للأبد**، فمتكتبهوش من غيره في سكربت بيشتغل لوحده.
+- لو الإشارة وصلت قبل الوقت: بيكمّل فورًا بكود 0 (من الوثائق).
+
+---
+
+## ٢. [[waitfor /si]]: ابعت الإشارة
+
+~~~cmd
+waitfor /si LabReady
+~~~
+
+[[/si]] (signal) بيبعت الإشارة لكل اللي مستنيين الاسم ده على الجهاز وعلى الشبكة المحلية (من الوثائق). على جهاز التجربة:
+
+~~~text الناتج (اتشغّل فعلًا: سكربت مستني LabReady في الخلفية بـ start /b، وبعدها /si)
+ERROR: Cannot send the specified signal.
+~~~
+
+كود 1، والمستني فضل لحد ما الـ [[/t]] خلص. نفس الرسالة طلعت لما مكانش فيه حد مستني، ومع [[/s %COMPUTERNAME%]] و [[/s 127.0.0.1]]. السبب: الإشارة بتتبعت بـ mailslot (نفس بروتوكول مشاركة الملفات القديم)، والـ VPN اللي على الجهاز بيقفله. خدمة Workstation كانت شغالة ([[sc query LanmanWorkstation]] طلّع [[RUNNING]])، فمش هي المشكلة.
+
+يعني: [[waitfor]] ينفع على جهاز في شبكة عادية أو دومين، **ومتعتمدش عليه** في سكربت هيشتغل على أجهزة متعرفش شبكتها. البديل الأأمن ملف «جاهز»:
+
+~~~bat wait-file.bat
+@echo off
+rem the first script does: echo ok> ready.flag
+for /l %%i in (1,1,30) do (
+  if exist ready.flag goto :go
+  timeout /t 1 /nobreak >nul
+)
+echo timed out& exit /b 1
+:go
+echo ready
+~~~
+
+~~~text الناتج (اتشغّل فعلًا: مرة من غير ready.flag ومرة بعد ما عملته)
+timed out
+ready
+~~~
+
+---
+
+## ٣. الأسامي والأخطاء
+
+| الحالة | الرسالة | الكود |
+|---|---|---|
+| الوقت خلص | [[ERROR: Timed out waiting for 'LabReady'.]] | 1 |
+| مسافة أو رمز في الاسم | [[ERROR: The signal cannot contain characters other than a-z, A-Z, 0-9]] | 1 |
+| حد تاني مستني نفس الاسم على الجهاز | [[ERROR: Cannot wait for the specified signal.]] | 1 |
+| الإرسال اتقفل | [[ERROR: Cannot send the specified signal.]] | 1 |
+
+التالتة مهمة: على نفس الجهاز **مستني واحد بس** لكل اسم. جربت سكربتين يستنوا [[Dup]]، التاني فشل على طول. فلو عندك كذا سكربت مستنيين، كل واحد باسم.
+
+---
+
+## الخلاصة
+
+| عايز | اكتب |
+|---|---|
+| استنى إشارة بحد أقصى | [[waitfor /t 60 Name]] |
+| ابعت إشارة | [[waitfor /si Name]] |
+| تعرف إنه الوقت خلص | errorlevel 1 |
+| بديل شغال في أي شبكة | ملف [[ready.flag]] + لوب بـ [[timeout]] |`,
+          lines: [
+            R`بيستنى إشارة اسمها [[LabReady]] بحد أقصى ثانيتين. محدش بعتها، فطبع [[ERROR: Timed out waiting for 'LabReady'.]] بعد ثانيتين وكمّل.`,
+            R`بيطبع [[1]]: الوقت خلص من غير إشارة. لو الإشارة وصلت كان هيبقى 0، فالسكربت يقرر يكمّل ولا يقف.`,
+            R`بيبعت إشارة [[LabReady]] لأي سكربت مستنيها. على جهاز التجربة طلّع [[ERROR: Cannot send the specified signal.]] لأن الـ VPN بيقفل طريقة الإرسال.`,
+            R`اسم فيه مسافة مرفوض: [[The signal cannot contain characters other than a-z, A-Z, 0-9]] وكود 1. الأسامي حروف وأرقام بس.`,
+          ],
+          deep: {
+            why: R`سكربتات بتشتغل مع بعض (واحد بيبني وواحد بيختبر، أو سيرفر لازم يقوم قبل الاختبارات) محتاجة تنسّق. [[timeout]] بوقت ثابت يا بيضيّع وقت يا قصير زيادة، و [[waitfor]] بيستنى بالظبط لحد ما اللي قبله يقول «خلصت».`,
+            how: R`[[waitfor.exe]] اللي مستني بيفتح mailslot باسم الإشارة على الجهاز (عشان كده مستني واحد بس لكل اسم). و [[/si]] بيكتب رسالة لـ mailslot بنفس الاسم بـ broadcast على الدومين أو الشبكة المحلية (أو جهاز واحد بـ [[/s]])، فأي جهاز عليه مستني بالاسم ده بيصحى. لأنه بيعدّي على بروتوكولات الشبكة (SMB mailslots)، أي حاجة بتقفلها (VPN أو firewall) بتبوّظ الإرسال حتى على نفس الجهاز.`,
+            when: R`شبكة شركة أو معمل عادي: سكربت مستني ملف يتنسخ من جهاز تاني، أو مرحلة deploy مستنية مرحلة. على جهازك الشخصي ورا VPN، أو في سكربت هيتوزّع على ناس: ملف علامة ([[ready.flag]]) أو انتظار بورت أأمن.`,
+            mistakes: R`[[waitfor Name]] من غير [[/t]] فيعلّق للأبد لو الإشارة مجتش. اسم بمسافة. سكربتين مستنيين نفس الاسم على نفس الجهاز. تفترض إن [[/si]] نجح من غير ما تبص على الكود. تعتمد عليه في سكربت هيشتغل ورا VPN.`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**مراجعة:** سطر يستنى إشارة [[BuildDone]] بحد أقصى 10 ثواني، ولو الوقت خلص يطبع [[build did not finish]].`, done: R`كتبت [[waitfor /t 10 BuildDone >nul 2>&1 || echo build did not finish]]، وبعد 10 ثواني طبع الرسالة.`, sol: R`~~~cmd
+waitfor /t 10 BuildDone >nul 2>&1 || echo build did not finish
+~~~
+
+~~~text الناتج (اتشغّل فعلًا: بعد 10 ثواني)
+build did not finish
+~~~
+
+[[>nul 2>&1]] بيخفي رسالة [[ERROR: Timed out]] الإنجليزي، و [[||]] بيشغّل رسالتك بس لو الكود مش 0. لو الإشارة وصلت قبل الـ 10 ثواني، مفيش حاجة هتتطبع والسكربت يكمّل.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** فتحت نافذتين على نفس الجهاز، وكتبت في الاتنين [[waitfor /t 30 Deploy]]. هيحصل إيه في التانية؟`, done: R`التانية فشلت على طول بـ [[Cannot wait for the specified signal.]] لأن الاسم محجوز للأولى.`, sol: R`~~~cmd
+start "" /b waitfor /t 5 Dup
+waitfor /t 5 Dup
+echo %errorlevel%
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+ERROR: Cannot wait for the specified signal.
+1
+~~~
+
+المستني بيحجز mailslot بالاسم ده على الجهاز، والتاني مقدرش يحجزه. فلو عندك كذا سكربت محتاجين يستنوا نفس الحدث، كل واحد يستنى باسم مختلف، واللي بيبعت يبعت الأسامي كلها.` },
+            { lvl: 'تحدي', t: R`**ابني سكربت:** [[wait-ready.bat <seconds>]] بيستنى ملف [[ready.flag]] في الفولدر بحد أقصى عدد الثواني ده، ويطبع بعد كام ثانية لقاه، ويمسحه عشان المرة الجاية. ولو الوقت خلص كود 1.`, done: R`من غير الملف: [[timed out after 3s]] وكود 1. ولما عملت الملف في نافذة تانية بعد ثانيتين: [[ready after 2s]] والملف اتمسح.`, sol: R`~~~bat wait-ready.bat
+@echo off
+setlocal
+set "MAX=%~1"
+if not defined MAX set "MAX=30"
+set /a n=0
+:loop
+if exist ready.flag goto :found
+if %n% GEQ %MAX% (echo timed out after %MAX%s& exit /b 1)
+timeout /t 1 /nobreak >nul
+set /a n+=1
+goto :loop
+:found
+del ready.flag
+echo ready after %n%s
+exit /b 0
+~~~
+
+~~~text الناتج (اتشغّل فعلًا: مرة من غير الملف، ومرة الملف اتعمل في الخلفية بعد ثانيتين)
+> wait-ready.bat 3
+timed out after 3s
+> start "" /b cmd /c "timeout /t 2 /nobreak >nul & echo ok> ready.flag" & wait-ready.bat 10
+ready after 2s
+~~~
+
+- لوب بـ [[goto]] بدل [[for /l]] عشان نعدّ الثواني اللي فاتت فعلًا ونخرج بدري.
+- [[timeout /t 1 /nobreak]] بيستنى ثانية من غير ما زرار يقطعه (درس [[timeout و ping]]).
+- [[del ready.flag]] بعد ما نلاقيه، وإلا التشغيل الجاي هيلاقيه على طول من المرة اللي فاتت.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: waitfor", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/waitfor" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`cmd`, run: R`@echo off
+waitfor /t 1 CiLabSignal
+echo el=%errorlevel%
+waitfor /t 1 "bad name"
+echo bad=%errorlevel%`, expect: [R`Timed out waiting for 'CiLabSignal'.`, R`el=1`, R`The signal cannot contain characters`, R`bad=1`] },
+          ],
+          sol: R`[[waitfor /t 5 LabReady]] طبع بعد 5 ثواني [[ERROR: Timed out waiting for 'LabReady'.]] و [[%errorlevel%]] بقى [[1]]. و [[waitfor /si LabReady]] على جهاز التجربة طلّع [[ERROR: Cannot send the specified signal.]] (الإرسال بيعدّي على mailslots والـ VPN بيقفلها)؛ على جهاز شبكته مش قافلة الـ mailslots المفروض الإرسال ينجح ويصحّي أي حد مستني الاسم ده (من الوثائق).`
+        },
+        {
           cmd: "chcp 65001",
+          ref: [{ t: "Microsoft Learn: chcp", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chcp" }],
           title: "خلّي العربي يظهر صح في ملف bat",
           desc: R`cmd افتراضيًا بيقرا ملف الـ bat بصفحة ترميز قديمة (غالبًا 437، أو 720 على ويندوز عربي)، فالعربي يطلع رموز غريبة. [[chcp 65001]] في أول الملف بيحوّل النافذة لـ UTF-8، و [[>nul]] يخفي رسالة «Active code page». والملف نفسه لازم يتحفظ UTF-8 من غير BOM.`,
           example: R`@echo off
@@ -2317,7 +2541,7 @@ C:\scratch\u14>@echo off
 chcp
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Active code page: 65001
 ~~~
 
@@ -2329,14 +2553,14 @@ Active code page: 65001
 
 كلمة [[جاري]] في ملف UTF-8 هي البايتات دي (بصيت عليها بـ [[Format-Hex]] في PowerShell):
 
-~~~text البايتات
+~~~text البايتات (اتشغّل فعلًا)
 D8 AC  D8 A7  D8 B1  D9 8A
  ج      ا      ر      ي
 ~~~
 
 كل حرف عربي = بايتين. جدول 437 مبيعرفش كده، فبيرسم كل بايت لوحده حرف من عنده. نفس البايتات اتقرت بـ 437:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 ╪¼╪º╪▒┘è ╪▒┘ü╪╣ ╪º┘ä┘å╪│╪«╪⌐ ╪º┘ä╪º╪¡╪¬┘è╪º╪╖┘è╪⌐...
 ~~~
 
@@ -2352,7 +2576,7 @@ D8 AC  D8 A7  D8 B1  D9 8A
 
 من السطر اللي بعده:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 جاري رفع النسخة الاحتياطية...
 تم.
 ~~~
@@ -2365,9 +2589,9 @@ D8 AC  D8 A7  D8 B1  D9 8A
 
 بعض المحررات بتحط ٣ بايتات مخفية في أول الملف اسمها **BOM** (Byte Order Mark): [[EF BB BF]]. CMD مبيعرفهاش، فبيلزقها في أول أمر. حفظت الملف بـ BOM وشغّلته بـ [[cmd /c bom.bat]] (نفس طريقة الدبل كليك) والنافذة على 437:
 
-~~~text الناتج (المسار متختصر)
-C:\lab>@echo off
-'@echo' is not recognized as an internal or external command,
+~~~text الناتج (المسار متختصر، اتشغّل فعلًا)
+C:\lab>∩╗┐@echo off
+'∩╗┐@echo' is not recognized as an internal or external command,
 operable program or batch file.
 
 C:\lab>chcp 65001  1>nul
@@ -2376,7 +2600,7 @@ C:\lab>echo جاري رفع النسخة الاحتياطية...
 جاري رفع النسخة الاحتياطية...
 ~~~
 
-قبل [[@echo]] في السطرين الأولانيين فيه البايتات التلاتة دي، بس مش باينة هنا. [[@echo off]] نفسه فشل، فكل أمر بقى بيتطبع قبل ما يتنفذ. نفس الكلام حصل على 720 و 850 و 1252، وعلى 65001 عدّى. ولما شغّلته بطرق تانية النتيجة اختلفت، يعني ممكن يشتغل عندك ويبوظ عند غيرك. الحل: في VS Code بص تحت على اليمين، لازم تبقى **UTF-8** مش **UTF-8 with BOM**.
+الـ [[∩╗┐]] اللي قبل [[@echo]] في السطرين الأولانيين هي البايتات التلاتة دي ([[EF BB BF]]) مقرية بجدول 437. وبعد ما [[chcp 65001]] اشتغل، السطور اللي بعده اتعرضت عربي صح. [[@echo off]] نفسه فشل، فكل أمر بقى بيتطبع قبل ما يتنفذ. نفس الكلام حصل على 720 و 850 و 1252، وعلى 65001 عدّى. ولما شغّلته بطرق تانية النتيجة اختلفت، يعني ممكن يشتغل عندك ويبوظ عند غيرك. الحل: في VS Code بص تحت على اليمين، لازم تبقى **UTF-8** مش **UTF-8 with BOM**.
 
 ---
 

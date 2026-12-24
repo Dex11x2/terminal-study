@@ -668,6 +668,326 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST "http://localhost:3000/webhooks
 curl -s -o /dev/null -w "%{http_code}\n" -X POST "http://localhost:3000/webhooks/paymob?hmac=$H" -H "Content-Type: application/json" -d "$BODY"`
         },
         {
+          cmd: "webhook ورا تسجيل الدخول",
+          title: R`مكتوب فوقه public والبوابة بتاخد 401: راوتر تاني واقف قدامه`,
+          pre: ["node/المشكلة", { to: "api/ترتيب الـ middleware", why: R`الـ middleware في Express بيتنفّذ بترتيب كتابته` }],
+          learn: R`تعرف من نص الرد مين اللي رفض، وتطبع ترتيب الراوترات زي ما Express شايفه، وتختار بين تصليحين وانت عارف تمن كل واحد.`,
+          out: R`نفس الإشعار بتوقيع سليم: قبل، [[401 Please log in first]]. بعد تبديل سطرين، [[200 received]]، و [[/me]] لسه محمي.`,
+          desc: R`بوابة الدفع بتبعت الإشعارات، وكلها بترجع [[401]]. الراوتر بتاع الـ webhooks مفيهوش أي middleware، وفوقه comment بيقول [[// public: the payment gateway has no session]].
+
+بس في [[app.js]] فيه راوتر تاني متركّب **قبله** على نفس المسار [[/api]]، وجواه [[router.use(requireLogin)]]. أي طلب بيبدأ بـ [[/api]] بيعدّي عليه الأول، حتى لو مش بتاعه.`,
+          example: R`curl -s -w ' HTTP %{http_code}\n' -X POST http://127.0.0.1:3000/api/webhooks/pay
+curl -s -w ' HTTP %{http_code}\n' http://127.0.0.1:3000/api/nothing-here
+grep -rn '\.use(require' src
+grep -n 'app.use' src/app.js
+node routes.mjs`,
+          try: R`في مشروع Express عندك: اطلب مسار مش موجود تحت الـ API من غير دخول (زي [[/api/nothing-here]]). رجع [[404]] ولا [[401]]؟ لو [[401]]، اكتب مين اللي رد، واسأل نفسك أنهي مسار «عام» متركّب بعده.`,
+          deep: {
+            why: R`البوابات بتعيد المحاولة كام مرة وبعدين تبطّل، فالطلبات بتفضل «مستنية الدفع» والعميل دافع. وانت بتجرّب بـ curl أو Postman ومعاك session، فبتلاقيه شغال.`,
+            how: R`Express عنده قايمة طبقات، والطلب بيمشي عليها من فوق لتحت. [[app.use("/api", account)]] معناها: أي مسار بيبدأ كده يدخل راوتر [[account]]. جواه أول طبقة [[router.use(requireLogin)]] من غير مسار، فبتشتغل على كل اللي دخل.
+
+لو معاه session: بتنادي [[next()]]، والراوتر ميلاقيش المسار، فالطلب **يخرج** ويكمّل للراوتر اللي بعده. عشان كده مع session كل حاجة شغالة.
+من غير session: بترد [[401]] وخلاص. الطلب ميوصلش للي بعده أبدًا.`,
+            when: R`أي مسار المفروض يبقى عام وبيرجع 401 أو 403 أو redirect لصفحة الدخول: webhooks، و health checks، ورابط تأكيد الإيميل، و [[/.well-known]]، وملفات الـ CORS preflight.`,
+            mistakes: R`تصدّق الـ comment. تبص على رقم الرد بس: فحص التوقيع بيرد 401 برضه. تجرّب ومعاك session. تدّي البوابة session ثابتة «عشان تعدّي»: بقى فيه مفتاح حساب عايش في إعدادات خدمة برّه. وتشيل [[requireLogin]] من الراوتر من غير ما تحطها على كل مسار جواه.`
+          },
+          teach: R`## المشروع
+
+~~~js src/login.js
+export function requireLogin(req, res, next) {
+  const id = req.get("x-login");
+  if (!id) return res.status(401).json({ message: "Please log in first" });
+  if (id !== "sara-login") return res.status(401).json({ message: "Unknown login" });
+  next();
+}
+~~~
+
+~~~js src/account.routes.js
+import { Router } from "express";
+import { requireLogin } from "./login.js";
+
+export const account = Router();
+account.use(requireLogin);
+account.get("/me", (req, res) => res.json({ name: "Sara" }));
+~~~
+
+~~~js src/webhooks.routes.js
+import crypto from "node:crypto";
+import { Router } from "express";
+
+export const webhooks = Router();
+
+// public: the payment gateway has no session
+webhooks.post("/webhooks/pay", (req, res) => {
+  const { payId, amount } = req.body ?? {};
+  const expected = crypto.createHmac("sha256", process.env.PAY_SECRET).update($__bt$__{amount}|$__{payId}$__bt).digest("hex");
+  if (req.get("x-signature") !== expected) return res.status(401).json({ message: "Invalid signature" });
+  res.json({ received: true });
+});
+~~~
+
+~~~js src/app.js
+import express from "express";
+import { account } from "./account.routes.js";
+import { webhooks } from "./webhooks.routes.js";
+
+export const app = express();
+app.use(express.json());
+app.get("/health", (req, res) => res.json({ ok: true }));
+app.use("/api", account);
+app.use("/api", webhooks);
+~~~
+
+~~~js src/server.js
+import { app } from "./app.js";
+app.listen(process.env.PORT ?? 3000, () => console.log("lab-shop is up"));
+~~~
+
+جهّز الفولدر وشغّل السيرفر (Git Bash أو Linux، وسيبه شغال وافتح ترمنال تاني للـ [[curl]]):
+
+~~~bash
+npm init -y && npm pkg set type=module && npm install express@5
+PAY_SECRET=lab-secret node src/server.js
+~~~
+
+[[type=module]] عشان ملفات [[.js]] فيها [[import]]. و [[PAY_SECRET]] سر المعمل اللي التوقيع بيتحسب بيه. بعد أي تعديل في الكود: Ctrl+C وشغّله تاني. اتجرّب بـ Express 5.3.0.
+
+---
+
+## ١. اقرا الرد، مش الرقم
+
+إشعار بتوقيع **سليم**:
+
+~~~bash
+sig=$(printf '50|P-901' | openssl dgst -sha256 -hmac lab-secret -r | cut -d' ' -f1)
+curl -s -w ' HTTP %{http_code}\n' -X POST http://127.0.0.1:3000/api/webhooks/pay \
+  -H "x-signature: $sig" -H 'content-type: application/json' -d '{"payId":"P-901","amount":50}'
+~~~
+
+~~~text الناتج
+{"message":"Please log in first"} HTTP 401
+~~~
+
+لو بصيت على [[401]] بس، هتروح تدوّر في كود التوقيع ساعة: هو كمان بيرد [[401]]. النص بيقول إن اللي رد هو **الـ session**، وكود التوقيع مشتغلش أصلًا.
+
+## ٢. اختبار بيفرّق في ثانية: مسار وهمي
+
+~~~bash
+curl -s -w ' HTTP %{http_code}\n' http://127.0.0.1:3000/api/nothing-here
+curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://127.0.0.1:3000/nothing-here
+~~~
+
+~~~text الناتج
+{"message":"Please log in first"} HTTP 401
+HTTP 404
+~~~
+
+مسار مش موجود في أي ملف، وتحت [[/api]] بيطلب session. يبقى فيه بوابة على **الفولدر كله**، مش على مسار الـ webhook. وبرّه [[/api]] الرد [[404]] عادي.
+
+## ٣. مين البوابة دي، وقبل مين؟
+
+~~~bash
+grep -rn '\.use(require' src
+grep -n 'app.use' src/app.js
+~~~
+
+~~~text الناتج
+src/account.routes.js:5:account.use(requireLogin);
+6:app.use(express.json());
+8:app.use("/api", account);
+9:app.use("/api", webhooks);
+~~~
+
+[[account.use(requireLogin)]] من غير مسار، و [[account]] في سطر 8 قبل [[webhooks]] في سطر 9، والاتنين على نفس [[/api]]. دي كل القصة.
+
+في مشروع كبير الراوترات متوزعة على ملفات. خلّي Express نفسه يقولك الترتيب:
+
+~~~js routes.mjs
+import { app } from "./src/app.js";
+app.router.stack.forEach((layer, i) => {
+  const inner = layer.handle.stack?.map((l) => l.route ? Object.keys(l.route.methods) + " " + l.route.path : "use " + l.name).join(", ");
+  console.log(i, layer.route ? Object.keys(layer.route.methods) + " " + layer.route.path : layer.name, inner ? $__bt[$__{inner}]$__bt : "");
+});
+~~~
+
+~~~text الناتج
+0 jsonParser 
+1 get /health 
+2 router [use requireLogin, get /me]
+3 router [post /webhooks/pay]
+~~~
+
+اقراها من فوق: الطلب بيقابل [[use requireLogin]] في رقم 2 قبل ما يوصل لرقم 3. ([[app.router.stack]] مش API موثّق، فهو للتشخيص بس. في Express 4 اسمه [[app._router.stack]].)
+
+---
+
+## الحل: تصليحين، وتمن كل واحد
+
+**(أ) الـ webhooks قبل أي راوتر بيقفل على الكل:**
+
+~~~js src/app.js (آخر سطرين)
+app.use("/api", webhooks);   // public first: account protects everything after it
+app.use("/api", account);
+~~~
+
+**(ب) الحماية على كل مسار بدل الراوتر كله:**
+
+~~~js src/account.routes.js (بديل)
+import { Router } from "express";
+import { requireLogin } from "./login.js";
+
+export const account = Router();
+account.get("/me", requireLogin, (req, res) => res.json({ name: "Sara" }));
+~~~
+
+| | (أ) الترتيب | (ب) على كل مسار |
+|---|---|---|
+| الـ webhook | شغال | شغال |
+| حد نسي حاجة | مسار جديد في [[account]] محمي لوحده | مسار جديد من غير [[requireLogin]] **مفتوح للنت** |
+| بتتكسر لما | حد يرتّب السطور أبجدي | حد يضيف مسار |
+
+جربنا الغلطة في (ب): ضفنا [[account.get("/invoices", ...)]] ونسينا الـ middleware:
+
+~~~text curl من غير session
+[{"id":1,"total":900}] HTTP 200
+~~~
+
+عشان كده اخترنا (أ): لما حد ينسى، النتيجة باب مقفول زيادة (بيبان بسرعة) مش باب مفتوح (مبيبانش). ومعاها اختبار يمسك الترتيب.
+
+~~~text بعد (أ)
+{"message":"Invalid signature"} HTTP 401       ← من غير توقيع
+{"received":true} HTTP 200                     ← بالتوقيع السليم
+~~~
+
+لسه [[401]] في الأول، بس الرسالة اتغيرت: دلوقتي اللي بيرفض هو الكود الصح.
+
+---
+
+## إزاي متتكررش: قايمة العام في اختبار
+
+~~~js test/public.test.js
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { app } from "../src/app.js";
+
+let server, base;
+before(() => new Promise((ready) => { server = app.listen(0, () => { base = $__bthttp://127.0.0.1:$__{server.address().port}$__bt; ready(); }); }));
+after(() => server.close());
+
+// every path here must answer without a session; the answer itself may still be a refusal
+const PUBLIC = [["GET", "/health"], ["POST", "/api/webhooks/pay"]];
+const PRIVATE = [["GET", "/api/me"]];
+
+for (const [method, path] of PUBLIC) test($__bt$__{method} $__{path} is reachable without a session$__bt, async () => {
+  const body = await (await fetch(base + path, { method })).text();
+  assert.doesNotMatch(body, /log in/i);
+});
+
+for (const [method, path] of PRIVATE) test($__bt$__{method} $__{path} still needs a session$__bt, async () => {
+  const res = await fetch(base + path, { method });
+  assert.equal(res.status, 401);
+  assert.match(await res.text(), /Please log in first/);
+});
+~~~
+
+~~~text PAY_SECRET=lab-secret node --test (قبل التصليح)
+✔ GET /health is reachable without a session
+✖ POST /api/webhooks/pay is reachable without a session
+✔ GET /api/me still needs a session
+~~~
+
+بعد (أ) التلاتة [[✔]]. الـ comment اللي كان بيقول «public» بقى سطر في قايمة بتتجرّب مع كل push.
+
+---
+
+## الخلاصة
+
+- [[401]] مش معلومة. **نص** الـ 401 معلومة.
+- مسار وهمي تحت نفس الفولدر بيقولك فيه بوابة عامة ولا لأ.
+- [[router.use(x)]] من غير مسار بيقفل على كل اللي بييجي بعده تحت نفس الـ prefix.
+- العام الأول، والمحمي بعده، واختبار بيثبت الاتنين.`,
+          lines: [
+            R`من غير session زي البوابة بالظبط. [[-w]] بيطبع رقم الرد جنب النص، والنص هو اللي بيقول مين رفض.`,
+            R`مسار مش موجود. [[404]] = مفيش بوابة عامة، و [[401]] = فيه.`,
+            R`كل راوتر بيقفل على نفسه بالكامل. غيّر [[require]] لأول اسم الـ middleware عندك ([[authenticate]] أو [[auth]]).`,
+            R`ترتيب التركيب في [[app.js]]. اقرا الأرقام: مين قبل مين على نفس الـ prefix؟`,
+            R`نفس السؤال من جوه Express بعد ما كل الملفات اتحمّلت، فمفيش ملف هتنساه.`,
+          ],
+          sol: R`لو رجع [[401]] على مسار وهمي، فيه [[router.use]] أو [[app.use]] من غير مسار محدد بيرد قبل ما الـ 404 ييجي. ده مش غلط لوحده (ساعات بيتعمل بالقصد عشان ميبانش أنهي مسارات موجودة)، بس معناه إن أي مسار عام لازم يتركّب قبله.
+
+اتشغّل على Node 24 و Express 5.3.0، والتوقيع بـ [[openssl]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** زميلك بيقول «أنا بعت نفس الطلب ورجّعلي [[{"received":true}]]، المشكلة عند البوابة». هو بيجرّب من Postman وعليه header [[x-login: sara-login]] من تجربة قديمة. اشرح ليه شغال عنده، وابعت الطلبين اللي بيثبتوا.`, done: R`نفس الطلب مرتين والفرق header واحد: [[200]] و [[401]].`, sol: R`~~~bash
+U=http://127.0.0.1:3000/api/webhooks/pay
+sig=$(printf '50|P-901' | openssl dgst -sha256 -hmac lab-secret -r | cut -d' ' -f1)
+send() { curl -s -w ' HTTP %{http_code}\n' -X POST $U -H "x-signature: $sig" -H 'content-type: application/json' -d '{"payId":"P-901","amount":50}' "$@"; }
+send -H 'x-login: sara-login'
+send
+~~~
+
+~~~text الناتج (قبل التصليح)
+{"received":true} HTTP 200
+{"message":"Please log in first"} HTTP 401
+~~~
+
+بالـ session، [[requireLogin]] نادت [[next()]]، وراوتر الحسابات ملقاش [[/webhooks/pay]] عنده، فالطلب كمّل للراوتر اللي بعده وراح لمكانه. البوابة معندهاش الـ header ده وعمرها ما هيبقى عندها.
+
+القاعدة: جرّب بنفس اللي الطرف التاني بيبعته بالظبط. لما تنسخ طلب من Postman أو المتصفح، شيل الـ cookies والـ headers بتاعتك الأول.` },
+            { lvl: 'تطبيق', t: R`**صلّح:** التصليح (أ) بيعتمد على إن محدش يبدّل السطرين. اعمل حماية تالتة: راوتر الحسابات يتركّب على [[/api/account]] بدل [[/api]]. إيه اللي هيتكسر، وإيه اللي مبقاش يهم؟`, done: R`الـ webhook شغال **بأي ترتيب** للسطرين، وعارف مين اللي لازم يعرف إن المسار اتغير.`, sol: R`~~~js src/app.js
+import express from "express";
+import { account } from "./account.routes.js";
+import { webhooks } from "./webhooks.routes.js";
+
+export const app = express();
+app.use(express.json());
+app.get("/health", (req, res) => res.json({ ok: true }));
+app.use("/api/account", account);
+app.use("/api", webhooks);
+~~~
+
+~~~text الناتج (من غير session)
+POST /api/webhooks/pay   {"message":"Invalid signature"} HTTP 401
+GET  /api/account/me     {"message":"Please log in first"} HTTP 401
+GET  /api/me             HTTP 404
+~~~
+
+الراوتر المقفول مبقاش بياخد غير اللي تحت [[/account]]، فالترتيب مبقاش مهم حتى والحسابات مكتوبة الأول. ده أنضف تصميم، وتمنه إن [[/api/me]] اتغيّر لـ [[/api/account/me]]: كل واجهة أو تطبيق موبايل بينادي القديم هيقع. في مشروع جديد ابدأ بيه؛ وفي مشروع شغال، (أ) دلوقتي وده مع نسخة API جديدة.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت [[blocked.mjs]] بيقرا [[app.router.stack]] ويطلّع كل مسار متركّب **بعد** راوتر فيه middleware عام (زي [[use requireLogin]]) على prefix ممكن يمسكه. جرّبه على [[app.js]] القديم وبعد (أ).`, done: R`القديم: سطر واحد [[/webhooks/pay]]. بعد التصليح: [[nothing is behind a router-wide guard]].`, sol: R`~~~js blocked.mjs
+import { app } from "./src/app.js";
+
+const guards = [];
+let found = 0;
+for (const layer of app.router.stack) {
+  const inner = layer.handle.stack;
+  if (!inner) continue;
+  for (const l of inner) {
+    if (!l.route) { if (/^(require|auth)/i.test(l.name)) guards.push({ layer, name: l.name }); continue; }
+    const url = "/api" + l.route.path;
+    for (const g of guards) if (g.layer !== layer && g.layer.match(url)) {
+      console.log($__bt$__{Object.keys(l.route.methods)} $__{url} is behind $__{g.name}$__bt);
+      found++;
+    }
+  }
+}
+if (!found) console.log("nothing is behind a router-wide guard");
+process.exitCode = found ? 1 : 0;
+~~~
+
+~~~text الناتج (القديم، وبعده المتصلّح)
+post /api/webhooks/pay is behind requireLogin
+nothing is behind a router-wide guard
+~~~
+
+بيمشي على الطبقات بالترتيب، وأي [[use]] اسمها بيبدأ بـ [[require]] أو [[auth]] بتتحفظ كحارس. وكل مسار بعدها بنسأل طبقة الحارس نفسها [[layer.match(url)]]: «كنتي هتمسكي ده؟».
+
+حدوده مكتوبة قدامك: بيفترض prefix واحد ([[/api]])، وبيعتمد على **اسم** الدالة (arrow function من غير اسم مش هتبان)، وبيستخدم حاجات داخلية في Express ممكن تتغير. عشان كده الاختبار اللي في الشرح هو الحماية، والسكربت ده للبحث في مشروع كبير.` },
+          ],
+          ref: [
+            { t: "Express: Using middleware", url: "https://expressjs.com/en/guide/using-middleware.html" },
+            { t: "Express: Routing", url: "https://expressjs.com/en/guide/routing.html" },
+          ],
+        },
+        {
           cmd: "إعادة الإرسال والتكرار",
           title: "idempotency",
           desc: "البوابة بتعيد إرسال الـ webhook لو سيرفرك مردّش بـ 200 في ثواني. فنفس الدفعة ممكن توصلك ٣ مرات. الحل: رد 200 بسرعة، واعمل الشغل بعدين، وسجّل id الدفعة عشان متنفّذش مرتين.",

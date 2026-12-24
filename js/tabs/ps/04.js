@@ -375,6 +375,52 @@ Get-Content app.log -Tail 2
 
 ---
 
+## ٥. parameters بتغيّر **إزاي** الملف بيتقري
+
+~~~powershell
+'one', 'two', 'three', 'four', 'five' | Set-Content -Path nums.txt
+Get-Content -Path nums.txt -TotalCount 2
+Get-Content nums.txt -ReadCount 2 | ForEach-Object { "batch: $($_ -join '+')" }
+'a;b;c' | Set-Content -Path parts.txt -NoNewline
+Get-Content parts.txt -Delimiter ';'
+Get-Content -Path .\* -Filter n*.txt -TotalCount 1
+(Get-Content nums.txt -AsByteStream -TotalCount 4) -join ' '
+Set-Content nums.txt -Stream note -Value 'checked'
+Get-Content nums.txt -Stream note
+'سلام' | Set-Content ar.txt -Encoding utf8
+Get-Content ar.txt -Encoding utf8
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+one
+two
+batch: one+two
+batch: three+four
+batch: five
+a
+b
+c
+one
+111 110 101 13
+checked
+سلام
+~~~
+
+Windows PowerShell 5.1 فرق في حاجتين: [[-Delimiter]] رجّع [[a;]] و [[b;]] (الفاصل بيفضل في آخر كل حتة، و 7 بيشيله)، و [[-AsByteStream]] مش موجود ([[A parameter cannot be found that matches parameter name 'AsByteStream'.]]). البديل في 5.1 [[Get-Content nums.txt -Encoding Byte -TotalCount 4]] وطلّع نفس الأرقام.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-Content -Path nums.txt]] | الملف اللي هيتقري، وبيقبل wildcard ([[*.log]] بيقرا كل اللوجات ورا بعض). الافتراضي، فـ [[cat nums.txt]] هو هو | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
+| [[Get-Content -TotalCount 2]] | أول N سطر بس وبيقف، مبيقراش باقي الملف. اختصاره [[-Head]] | تبص على أول ملف كبير (لوج، CSV) من غير ما تستنى |
+| [[Get-Content -ReadCount 2]] | بيبعت السطور في الـ pipe كل 2 مع بعض كـ array بدل سطر سطر. [[0]] معناها الملف كله مرة واحدة | ملفات فيها ملايين السطور: الـ pipe بيبقى أسرع بكتير لما يستلم حزم |
+| [[Get-Content -Delimiter ';']] | بيقطّع الملف عند الحرف ده بدل نهاية السطر | ملف كله سطر واحد مفصول بـ [[;]] أو بأي علامة |
+| [[Get-Content -Path .\* -Filter n*.txt]] | فلتر بيطبّقه نظام الملفات وهو بيجيب الملفات، ومحتاج [[-Path]] فيه wildcard. مع [[-Path .]] لوحده 7 قال إنه فولدر ([[Unable to get content because it is a directory]]) و 5.1 قال [[Access to the path ... is denied.]] | تقرا كل الملفات اللي بتطابق اسم من فولدر فيه أنواع كتير |
+| [[Get-Content -AsByteStream]] | بيقرا بايتات (أرقام 0 لـ 255) بدل نص. [[111 110 101]] هي [[o]] و [[n]] و [[e]]، و [[13]] أول نهاية السطر بتاعة ويندوز. PowerShell 7 بس | تشوف الملف بيبدأ بإيه فعلًا: BOM، نوع ملف، حروف مخفية |
+| [[Get-Content -Stream note]] | بيقرا stream تاني من الملف غير المحتوى العادي (شوف درس [[Get-Item]]) | تقرا [[Zone.Identifier]] وتعرف الملف نازل من أنهي موقع |
+| [[Get-Content -Encoding utf8]] | بيقول للقراية الملف مكتوب بأنهي encoding. 7 بيفترض UTF-8 أصلًا، و 5.1 بيفترض الـ encoding القديم بتاع الجهاز لو الملف مفيهوش BOM | ملف عربي بيطلع حروف غريبة: جرّب [[-Encoding utf8]] |
+
+---
+
 ## الخلاصة
 
 | عايز | PowerShell | bash |
@@ -562,6 +608,107 @@ NODE_ENV=development
 ~~~
 
 يعني الملف فيه الجدول كنص، مش بيانات تقدر تقراها تاني كـ objects. للبيانات استخدم Export-Csv أو ConvertTo-Json (درس «صدّر الناتج»).
+
+---
+
+## ٥. فضّي الملف من غير ما تمسحه: [[Clear-Content]]
+
+~~~powershell
+'line 1', 'line 2' | Set-Content notes.txt
+(Get-Item notes.txt).Length -gt 0
+Clear-Content notes.txt
+(Get-Item notes.txt).Length
+Test-Path notes.txt
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+True
+0
+True
+~~~
+
+[[Clear-Content]] بيشيل المحتوى ويسيب الملف موجود بحجم [[0]]. الفرق عن [[Remove-Item]]: الملف نفسه بصلاحياته وتاريخ إنشائه فاضل، ومحتاجش تعمله تاني. مفيد للّوجات: [[Clear-Content .\app.log]] بدل ما تمسحه وتعمله تاني.
+
+---
+
+## ٦. parameters الكتابة: كام ملف، وملفات read-only، ومن غير سطر جديد
+
+~~~powershell
+New-Item -ItemType File -Path conf\a.ini, conf\b.ini, conf\c.txt, conf\lock.ini -Force | Out-Null
+Set-Content -Path conf\* -Filter *.ini -Value 'debug=false'
+(Get-ChildItem conf | ForEach-Object { "$($_.Name)=$((Get-Content $_.FullName) -join '')" }) -join ' | '
+Add-Content -Path conf\*.ini -Exclude lock.ini -Value 'port=80'
+@(Get-Content conf\a.ini).Count, @(Get-Content conf\lock.ini).Count -join ' '
+Add-Content -Path conf\* -Filter c.txt -Value 'x' -PassThru
+(Get-Item conf\lock.ini).IsReadOnly = $true
+try { Set-Content conf\lock.ini -Value 'new' -ErrorAction Stop } catch { $_.FullyQualifiedErrorId }
+Set-Content conf\lock.ini -Value 'new' -Force; Get-Content conf\lock.ini
+Add-Content conf\line.txt -Value 'a' -NoNewline; Add-Content conf\line.txt -Value 'b' -NoNewline
+Get-Content conf\line.txt
+(Get-Item conf\lock.ini).IsReadOnly
+Add-Content conf\lock.ini -Value 'more' -Force; (Get-Content conf\lock.ini) -join ','
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+a.ini=debug=false | b.ini=debug=false | c.txt= | lock.ini=debug=false
+2 1
+x
+System.UnauthorizedAccessException,Microsoft.PowerShell.Commands.SetContentCommand
+new
+ab
+True
+new,more
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Set-Content -Path conf\*]] | الملف (أو الملفات) اللي هيتكتب فيها، وبيقبل wildcard: سطر واحد كتب في 3 ملفات | دايمًا. خد بالك إن الـ wildcard بيكتب فوق **كل** اللي طابق |
+| [[Set-Content -Value 'debug=false']] | المحتوى. لو بعتّه في الـ pipe ([['x' \| Set-Content f.txt]]) مش محتاج تكتبه | لما المحتوى في متغير: [[Set-Content f.txt -Value $text]] |
+| [[Set-Content -Filter *.ini]] | من اللي طابق [[-Path]]، اكتب في اللي بيطابق الفلتر ده بس. [[c.txt]] فضل فاضي | تعدّل نوع ملفات واحد في فولدر فيه أنواع كتير |
+| [[Add-Content -Path conf\*.ini]] | زي [[Set-Content]] بس بيزوّد في الآخر. [[a.ini]] بقى فيه سطرين | لوجات وملفات بتكبر مع الوقت |
+| [[Add-Content -Value 'port=80']] | السطر (أو السطور، لو array) اللي هيتزوّد في الآخر | كل مرة تستخدم [[Add-Content]] من غير pipe: [[Add-Content log.txt -Value "$(Get-Date) done"]] |
+| [[Add-Content -Exclude lock.ini]] | سيب الملفات دي. [[lock.ini]] فضل سطر واحد | تزوّد إعداد لكل الملفات ما عدا واحد |
+| [[Add-Content -Filter c.txt]] | زي [[-Filter]] بتاع [[Set-Content]]: محتاج [[-Path]] فيه wildcard | ملفات من نوع واحد في فولدر فيه أنواع كتير: تزوّد سطر في كل [[*.txt]] بس |
+| [[Add-Content -PassThru]] | بيرجّع اللي اتكتب ([[x]]) عشان تشوفه أو تبعته لأمر بعده | تطبع في الشاشة وتكتب في اللوج في نفس الوقت |
+| [[Set-Content -Force]] | بيكتب في ملف read-only. من غيره الخطأ [[UnauthorizedAccessException]]. والملف بيفضل read-only بعدها ([[True]]) | سكربت بيحدّث ملف إعدادات حد قفله read-only عشان محدش يعدّله بالغلط |
+| [[Add-Content -Force]] | نفس الكلام للزيادة: [[more]] اتزوّدت في الملف الـ read-only، والملف فضل read-only | لوج اتقفل read-only بالغلط والسكربت لازم يكمل يكتب فيه |
+| [[Add-Content -NoNewline]] | مبيحطش سطر جديد بعد الكلام، فالمرتين بقوا [[ab]] على سطر واحد | تبني سطر على مراحل: «جاري الفحص...» وبعدين «تمام» جنبها |
+
+### [[Out-File]]: اكتب اللي بيظهر في الشاشة زي ما هو
+
+[[Out-File]] (والـ [[>]] اللي بيستخدمه من ورا) بيكتب الشكل اللي PowerShell كان هيطبعه، مش القيمة الخام زي [[Set-Content]]:
+
+~~~powershell
+$rows = [pscustomobject]@{ Name = 'backup-job'; Status = 'ok'; Note = 'finished copying all project folders to the external disk' }
+$rows | Out-File -FilePath wide.txt -Width 40
+(Get-Content wide.txt | Where-Object { $_ }) -join "$__btn"
+Out-File -FilePath list.txt -InputObject 'first run'
+'second run' | Out-File -FilePath list.txt -Append
+Get-Content list.txt
+try { 'oops' | Out-File -FilePath list.txt -NoClobber -ErrorAction Stop } catch { $_.FullyQualifiedErrorId }
+Out-File -FilePath arr.txt -InputObject @(1, 2, 3)
+@(Get-Content arr.txt).Count
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Name       Status Note
+----       ------ ----
+backup-job ok     finished copying all …
+first run
+second run
+NoClobber,Microsoft.PowerShell.Commands.OutFileCommand
+3
+~~~
+
+Windows PowerShell 5.1 نفس السطور، بس الاختصار في آخر الجدول بتلات نقط [[...]] بدل [[…]]، وكل سطر في الجدول فيه مسافات زيادة لحد العرض.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Out-File -FilePath wide.txt]] | الملف اللي هيتكتب. الافتراضي، فـ [[... \| Out-File wide.txt]] هو هو | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
+| [[Out-File -Width 40]] | عرض السطر في الملف. اللي أطول بيتقص بـ [[…]]: الـ Note اتقصّت. الافتراضي عرض الترمنال، ولو مفيش ترمنال 120 | جداول عريضة بتتقص في التقرير: كبّر العرض ([[-Width 300]]) بدل ما تخسر الكلام |
+| [[Out-File -Append]] | بيزوّد في آخر الملف بدل ما يمسحه. هو اللي ورا [[>>]] | لوج بيكبر مع كل تشغيل |
+| [[Out-File -NoClobber]] | يرفض يكتب فوق ملف موجود ويطلع [[NoClobber]] error | تقرير مش عايز تخسر نسخته القديمة بالغلط |
+| [[Out-File -InputObject 'first run']] | اللي هيتكتب، بدل الـ pipe. الـ array [[@(1, 2, 3)]] اتكتبت 3 سطور | لما القيمة في متغير ومش عايز pipe |
 
 ---
 
@@ -778,6 +925,94 @@ myapp@1.2.0
 ~~~
 
 جوه نص بين double quotes، [[$( )]] معناها «نفّذ اللي جوّا وحط ناتجه هنا». لازمة لأن [["$pkg.name"]] من غيرها بتحط [[$pkg]] كله وبعده كلمة [[.name]].
+
+---
+
+## ٤. اتأكد من الـ JSON قبل ما تقراه، وصيغ تانية: [[Test-Json]] و [[ConvertFrom-StringData]] و [[Export-Clixml]]
+
+~~~powershell
+'{"name":"lab","port":8080}' | Test-Json
+try { '{"name":"lab",}' | Test-Json -ErrorAction Stop } catch { $_.Exception.Message }
+$schema = '{"type":"object","properties":{"port":{"type":"integer"}},"required":["port"]}'
+'{"port":8080}' | Test-Json -Schema $schema
+'{"port":"x"}' | Test-Json -Schema $schema -ErrorAction SilentlyContinue
+$t = @'
+greeting = hello
+farewell = bye
+# comment
+path = C:\\lab\\out
+'@ | ConvertFrom-StringData
+$t.GetType().Name
+$t.greeting
+$t.path
+$obj = [pscustomobject]@{ Name = 'lab'; When = [datetime]'2026-12-24'; Tags = 'a', 'b' }
+$obj | Export-Clixml obj.xml
+$back = Import-Clixml obj.xml
+$back.When.GetType().Name
+$back.Tags.Count
+$back.PSObject.TypeNames[0]
+(Get-Content obj.xml -TotalCount 1)
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+True
+Cannot parse the JSON.
+True
+False
+Hashtable
+hello
+C:\lab\out
+DateTime
+2
+Deserialized.System.Management.Automation.PSCustomObject
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+~~~
+
+في Windows PowerShell 5.1 [[Test-Json]] مش موجود ([[The term 'Test-Json' is not recognized]])، والبديل هناك [[try { $x | ConvertFrom-Json -ErrorAction Stop } catch { ... }]]. والباقي نفس النتايج.
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Test-Json]] | [[True]] لو النص JSON سليم. الـ comma الزيادة طلّعت [[Cannot parse the JSON.]] |
+| [[Test-Json -Schema]] | سليم **وشكله صح**: [[port]] لازم رقم وموجود. [["x"]] رجّعت [[False]] |
+| [[ConvertFrom-StringData]] | سطور [[key = value]] تبقى [[Hashtable]]. سطور [[#]] بتتجاهل، و [[\\]] بتبقى [[\]] لأن الـ [[\]] حرف escape هنا. بيتستخدم لنصوص الرسايل المترجمة |
+| [[Export-Clixml]] و [[Import-Clixml]] | يحفظ object PowerShell كامل في XML ويرجّعه: التاريخ رجع [[DateTime]] مش نص، واللستة رجعت لستة. بس رجع **نسخة** ([[Deserialized]]) من غير methods |
+
+امتى إيه: JSON لأي برنامج تاني، و [[.psd1]] لإعدادات تكتبها بإيدك، و Clixml لما PowerShell نفسه هو اللي هيقرا الـ object تاني (cache، أو [[Get-Credential | Export-Clixml]] اللي بيشفّر الباسورد لليوزر والجهاز ده بس).
+
+---
+
+## ٥. parameters القراية: hashtable، والـ array اللي فيها عنصر واحد، والعمق
+
+~~~powershell
+$h = '{"name":"api","Name":"web","port":80}' | ConvertFrom-Json -AsHashtable
+$h.Keys.Count
+try { '{"name":"api","Name":"web"}' | ConvertFrom-Json -ErrorAction Stop } catch { $_.FullyQualifiedErrorId }
+$one = '[{"id":1}]' | ConvertFrom-Json -NoEnumerate
+$one.GetType().Name
+$two = '[{"id":1}]' | ConvertFrom-Json
+$two.GetType().Name
+try { '{"a":{"b":{"c":1}}}' | ConvertFrom-Json -Depth 2 -ErrorAction Stop } catch { $_.Exception.Message }
+('{"a":{"b":{"c":1}}}' | ConvertFrom-Json -Depth 3).a.b.c
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+3
+KeysWithDifferentCasingInJsonString,Microsoft.PowerShell.Commands.ConvertFromJsonCommand
+Object[]
+PSCustomObject
+Conversion from JSON failed with error: The reader's MaxDepth of 2 has been exceeded. Path 'a.b', line 1, position 11.
+1
+~~~
+
+في Windows PowerShell 5.1 التلاتة [[-AsHashtable]] و [[-NoEnumerate]] و [[-Depth]] مش موجودين ([[A parameter cannot be found that matches parameter name ...]]). والأهم: السطر [[$two.GetType().Name]] طلع هناك [[Object[]]] مش [[PSCustomObject]]، يعني 5.1 بيرجّع الـ array زي ما هي و 7 بيفكّها.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[ConvertFrom-Json -AsHashtable]] | بيرجّع hashtable بدل [[PSCustomObject]]. والـ hashtable بتفرق بين [[name]] و [[Name]] فقبلت الاتنين (3 مفاتيح)، لكن من غيره الـ JSON ده بيقع بـ [[KeysWithDifferentCasingInJsonString]] (وفي 5.1 [[DuplicateKeysInJsonString]]) | JSON جاي من API فيه مفاتيح متكررة بكابيتال مختلف، أو ملف كبير والـ hashtable أسرع، أو هتضيف وتشيل مفاتيح |
+| [[ConvertFrom-Json -NoEnumerate]] | بيرجّع الـ array كـ array حتى لو فيها عنصر واحد ([[Object[]]]). من غيره PowerShell 7 بيبعت العناصر في الـ pipe واحد واحد، فالعنصر الوحيد بيوصلك لوحده ([[PSCustomObject]]) | API ممكن يرجّع لستة فيها عنصر واحد، وكودك بيعمل [[.Count]] أو [[[0]]]: من غيره ممكن تتلخبط. و [[@(...)]] حوالين النتيجة حل تاني بيشتغل في الاتنين |
+| [[ConvertFrom-Json -Depth 3]] | أقصى عمق مسموح بيه في الـ JSON. لو أعمق بيقع بـ [[MaxDepth of 2 has been exceeded]]. الافتراضي 1024 فنادرًا بتوصله | تحمي سكربت من JSON غريب متداخل جدًا، أو JSON فعلًا أعمق من 1024 |
+
+خد بالك إن [[-Depth]] في [[ConvertFrom-Json]] غير [[-Depth]] في [[ConvertTo-Json]]: في القراية بيقع لو عدّى العمق، وفي الكتابة بيقص اللي بعد العمق ويحطه نص (شوف درس [[ConvertTo-Json -Depth]]).
 
 ---
 
@@ -1177,6 +1412,61 @@ a.js:1:console.log("a") // TODO: rename
 
 ---
 
+## ٤. parameters البحث: الكابيتال، وكل التطابقات، والعكس، وسؤال آه أو لأ
+
+~~~powershell
+New-Item -ItemType Directory logs | Out-Null
+'INFO start', 'error: disk', 'ERROR: net ERROR again', 'INFO done' | Set-Content logs\app.log
+'error: one', 'error: two' | Set-Content logs\web.log
+'error in notes' | Set-Content logs\notes.txt
+Select-String -Path logs\* -Pattern error -Include *.log | ForEach-Object { "$($_.Filename):$($_.LineNumber)" }
+(Select-String -Path logs\app.log -Pattern error -CaseSensitive).Line
+(Select-String -Path logs\app.log -Pattern ERROR -AllMatches -CaseSensitive).Matches.Count
+(Select-String -Path logs\*.log -Pattern error -List).Filename
+(Select-String -Path logs\app.log -Pattern error -NotMatch).Line
+Select-String -Path logs\app.log -Pattern panic -Quiet
+Select-String -Path logs\app.log -Pattern disk -Raw
+Select-String -InputObject 'v1.2.3 build' -Pattern '\d+\.\d+' | ForEach-Object { $_.Matches[0].Value }
+(Select-String -Path logs\app.log -Pattern disk -Context 1, 1).Context.PostContext
+'سلام error' | Set-Content logs\ar.log -Encoding utf8
+(Select-String -Path logs\ar.log -Pattern error -Encoding utf8).Line
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+app.log:2
+app.log:3
+web.log:1
+web.log:2
+error: disk
+2
+app.log
+web.log
+INFO start
+INFO done
+False
+error: disk
+1.2
+ERROR: net ERROR again
+سلام error
+~~~
+
+Windows PowerShell 5.1 نفس السطور ما عدا [[-Raw]]: [[A parameter cannot be found that matches parameter name 'Raw'.]] لأنه اتضاف في PowerShell 7. البديل هناك [[(Select-String ...).Line]].
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Select-String -Include *.log]] | من الملفات اللي طابقت [[-Path]]، دوّر في دول بس. [[notes.txt]] فيه [[error]] ومطلعش | فولدر فيه لوجات وملفات تانية، وعايز اللوجات بس |
+| [[Select-String -CaseSensitive]] | الافتراضي إن البحث مش فارق بين [[error]] و [[ERROR]]. ده بيخليه يفرق: [[error: disk]] بس طلع | لوجات بتكتب [[ERROR]] للأخطاء الحقيقية و [[error]] في كلام عادي |
+| [[Select-String -AllMatches]] | الافتراضي أول تطابق في كل سطر بس. ده بيجيب كلهم: السطر التالت فيه [[ERROR]] مرتين فـ [[Matches.Count]] بقى 2 | تعدّ كام مرة كلمة اتكررت، مش كام سطر فيه الكلمة |
+| [[Select-String -List]] | أول تطابق في كل ملف وبيقف ويروح للملف اللي بعده | «أنهي ملفات فيها الكلمة؟» بسرعة، زي [[grep -l]] |
+| [[Select-String -NotMatch]] | العكس: السطور اللي **مفيهاش** الكلمة، زي [[grep -v]] | تشيل السطور المزعجة ([[INFO]]) وتشوف الباقي |
+| [[Select-String -Quiet]] | بيرجّع [[True]] أو [[False]] بس بدل السطور، فـ [[panic]] مش موجودة طلعت [[False]] | جوه [[if]]: [[if (Select-String -Path app.log -Pattern panic -Quiet) { ... }]] |
+| [[Select-String -Raw]] | بيرجّع نص السطر بس بدل object فيه اسم الملف ورقم السطر. PowerShell 7 بس | لما هتبعت السطور لأمر تاني أو تكتبها في ملف وانت مش محتاج غير الكلام |
+| [[Select-String -InputObject 'v1.2.3 build']] | بيدوّر في النص ده بدل ملف أو pipe | تطلّع رقم نسخة أو جزء من نص في متغير |
+| [[Select-String -Context 1, 1]] | سطر قبل وسطر بعد كل تطابق. [[PostContext]] هو اللي بعده ([[ERROR: net ERROR again]]) | تشوف الخطأ وسط اللي حصل قبله وبعده |
+| [[Select-String -Encoding utf8]] | بيقول للبحث الملف مكتوب بأنهي encoding | ملفات مكتوبة بـ encoding قديم من غير BOM. جربت ملف UTF-8 عربي من غير BOM: [[Select-String]] لقى الكلمة في 7.7 و 5.1 من غير [[-Encoding]]، فمش هتحتاجه مع الملفات العادية |
+
+---
+
 ## الخلاصة
 
 | عايز | PowerShell | bash |
@@ -1253,6 +1543,33 @@ no
 ~~~
 
 **ليه:** [[Get-Command]] بيرجّع object لو لقى (True في الـ if)، ولا حاجة لو ملقاش (False). [[-ErrorAction SilentlyContinue]] بيخفي رسالة الـ error بس النتيجة نفسها فاضية، فالـ if بيشتغل صح. من غيره الرسالة بتطلع (نوعها [[CommandNotFoundException]]) وبعدين [[no]]. استخدمت [[git]] كأداة موجودة لأن [[docker]] مش متسطب على جهاز التجربة، وده نفسه اللي السطر ده بيكشفه.` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** في نافذة واحدة شيل فولدرات PowerShell 7 من PATH للجلسة دي بس ([[$env:Path = ($env:Path -split ';' | Where-Object { $_ -notmatch '\\PowerShell\\7' }) -join ';']])، وبعدين اسأل [[Get-Command pwsh]] و [[where.exe pwsh]]. هيلاقوا pwsh ولا لأ؟`, done: R`لسه بيلاقوه، بس في [[%LOCALAPPDATA%\Microsoft\WindowsApps\]]: ده App Execution Alias (ملف حجمه ٠ وهو reparse point)، وفولدره في PATH لوحده فشيل فولدر PowerShell 7 مبيأثرش عليه. عشان تعرف بيشغّل إيه فعلًا، شغّله واطبع [[$PSHOME]] ونسخته، في 7 و 5.1.`, sol: R`~~~powershell
+$env:Path = ($env:Path -split ';' | Where-Object { $_ -notmatch '\\PowerShell\\7' }) -join ';'
+(Get-Command pwsh).Source
+where.exe pwsh
+$i = Get-Item (Get-Command pwsh).Source
+'length: ' + $i.Length + '; reparse: ' + [bool]($i.Attributes -band [IO.FileAttributes]::ReparsePoint)
+pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString(); $PSHOME -like ''*WindowsApps*'''
+~~~
+
+~~~text الناتج (5.1 على جهاز التجربة؛ التغيير في PATH للنافذة دي بس)
+C:\Users\student\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe
+C:\Users\student\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe
+C:\Users\student\AppData\Local\Microsoft\WindowsApps\pwsh.exe
+length: 0; reparse: True
+7.7.1
+True
+~~~
+
+(السطر الأخير اتكتب من غير [["]] جوه الـ [[']] عن قصد: أول نسخة كان فيها [["version " + ...]]، واشتغلت في 7.7 ووقعت في 5.1 بـ [[You must provide a value expression following the '-like' operator.]]، لأن 5.1 بيشيل علامات [["]] اللي جوه الكلام اللي بيبعته لبرنامج خارجي. 7.3 وأحدث بيبعتها زي ما هي.)
+
+**ليه:** [[%LOCALAPPDATA%\Microsoft\WindowsApps]] فولدر لوحده في PATH بتاع اليوزر، وفيه «App Execution Aliases»: ملفات حجمها صفر (reparse points) ويندوز بيحوّلها لبرنامج من Microsoft Store. شيل فولدر PowerShell 7 من PATH مبيلمسش الفولدر ده، فـ [[Get-Command]] و [[where.exe]] لسه بيلاقوا [[pwsh.exe]]. على جهاز التجربة PowerShell 7 متسطّب من الـ Store ([[Get-AppxPackage Microsoft.PowerShell]] موجود)، فالـ alias بيشغّل 7.7.1 حقيقي و [[$PSHOME]] جوه WindowsApps.
+
+**مش دايمًا نفس البرنامج:** نفس الشكل موجود لـ [[python.exe]] من غير ما Python يكون متسطّب: الـ alias ساعتها بيفتح صفحة الـ Store بدل ما يشغّل حاجة (درس متغيرات البيئة). فالـ [[Source]] لوحده مش دليل؛ شغّل البرنامج واسأله عن نفسه ([[$PSHOME]] أو [[--version]]).
+
+**إزاي تقفله:** Settings ← Apps ← Advanced app settings ← App execution aliases، وتقفل الـ alias اللي مش عايزه (من التوثيق؛ متجرّبش على جهاز التجربة عشان ده إعداد للجهاز).
+
+**الغلطة الشائعة:** تشيل برنامج من PATH وتتأكد بـ [[Get-Command]] إنه «اختفى»، ويطلع لسه موجود فتفتكر التغيير متطبقش. بص على [[Source]]: لو جوه WindowsApps يبقى ده الـ alias مش النسخة اللي شلتها.` },
           ],
           deep: {
             why: "إيجاد مكان برنامج أو الـ alias اللي بيستخدمه. زي [[which]] أو [[type]] في bash.",

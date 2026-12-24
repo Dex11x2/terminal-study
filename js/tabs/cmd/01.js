@@ -25,6 +25,7 @@ cd /d %USERPROFILE%\lab`,
   categories: [
     {
       t: "التنقل",
+      pre: [{ to: "start", why: R`لو أول مرة تفتح ترمنال أو تكتب أمر` }],
       l: 1,
       n: "",
       time: R`حوالي نص ساعة`,
@@ -327,6 +328,7 @@ gs=git status -sb
       items: [
         {
           cmd: "cd",
+          ref: [{ t: "Microsoft Learn: cd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cd" }],
           title: "اتنقل واعرف انت فين",
           desc: R`[[cd]] (أو [[chdir]]) بيغيّر الفولدر اللي انت واقف فيه، والـ prompt بيوريك انت فين ([[C:\lab>]]). لوحدها من غير أي حاجة بتطبع المكان الحالي زي [[pwd]] في bash. و [[..]] الفولدر اللي فوق، و [[\]] لوحدها جذر الدرايف ([[C:\]]). والمسار اللي فيه مسافات حطه بين علامات تنصيص: [[cd "C:\Program Files"]].
 
@@ -540,7 +542,7 @@ D:\
 cd
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\lab
 ~~~
 
@@ -555,7 +557,7 @@ cd \
 cd
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\
 ~~~
 
@@ -573,7 +575,7 @@ cd D:\
 cd
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\lab
 ~~~
 
@@ -595,7 +597,7 @@ cd /d D:\
 cd
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 D:\
 ~~~
 
@@ -611,11 +613,21 @@ cd ..
 cd
 ~~~
 
-~~~text الناتج (كنا في C:\lab\app)
+~~~text الناتج (كنا في C:\lab\app، اتشغّل فعلًا)
 C:\lab
 ~~~
 
 [[..]] (نقطتين) اسم جاهز في كل فولدر معناه «الفولدر اللي أنا جواه». ونقطة واحدة [[.]] معناها الفولدر الحالي نفسه.
+
+---
+
+### اسم تاني لنفس الأمر
+
+| الأمر | هو هو | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[chdir]] | [[cd]] بالظبط، بنفس الـ switches | [[chdir shop]] وبعدها [[chdir]] لوحدها طبعت [[C:\lab\shop]]، و [[chdir /d C:\Windows]] نقل الدرايف والفولدر مرة واحدة زي [[cd /d]] |
+
+هتشوف [[chdir]] في سكربتات قديمة. اكتب [[cd]] لأنه أقصر وأشهر.
 
 ---
 
@@ -646,6 +658,7 @@ C:\lab
         },
         {
           cmd: "pushd / popd",
+          ref: [{ t: "Microsoft Learn: pushd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/pushd" }, { t: "Microsoft Learn: popd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/popd" }],
           title: "روح فولدر وارجع مكانك",
           learn: R`تروح لفولدر وانت فاكر انت كنت فين، وترجع بأمر واحد، حتى لو الفولدر على درايف تاني، وتستخدمها في سكربت يرجّع اللي شغّله مكانه.`,
           out: R`مش هتكتب المسار الطويل تاني عشان ترجع، وسكربتاتك مش هتسيب النافذة في فولدر غريب بعد ما تخلص.`,
@@ -1055,6 +1068,7 @@ pushd nofolder 2>nul || echo pushd-failed`, expect: [R`pushed-ok`, R`popped-ok`,
         },
         {
           cmd: "subst",
+          ref: [{ t: "Microsoft Learn: subst", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/subst" }],
           title: "حرف درايف لفولدر طويل",
           learn: R`تخلي فولدر عميق زي [[C:\Users\ali\Documents\very long project name]] يبان كدرايف [[W:]]، وتعرف تعرض وتشيل الحرف، وحدوده: لحد إمتى بيعيش ومين بيشوفه.`,
           out: R`مسارات قصيرة في الترمنال والسكربتات، وطريقة سريعة تتفادى حد طول المسار القديم في أدوات قديمة.`,
@@ -1334,6 +1348,7 @@ if not exist W:\src echo gone`, expect: [R`subst-ok`, R`seen-through-W`, R`secon
         },
         {
           cmd: "dir",
+          ref: [{ t: "Microsoft Learn: dir", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dir" }],
           title: "اعرض الملفات",
           desc: R`[[dir]] بيعرض اللي جوه فولدر، زي [[ls -l]] في bash. لكل ملف التاريخ والوقت والحجم بالبايت، وقدام الفولدرات [[<DIR>]]، وفي الآخر عدد الملفات والمساحة الفاضية على الدرايف.
 
@@ -1508,19 +1523,19 @@ small.log
 dir
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
  Volume in drive C has no label.
- Volume Serial Number is BEFF-044A
+ Volume Serial Number is 1A2B-3C4D
 
  Directory of C:\lab
 
-10/06/2026  10:33 AM    <DIR>          .
-10/06/2026  10:33 AM    <DIR>          ..
-10/06/2026  10:33 AM                16 index.js
-10/06/2026  10:33 AM                 4 package.json
-10/06/2026  10:33 AM    <DIR>          src
+12/23/2026  11:19 AM    <DIR>          .
+12/23/2026  11:20 AM    <DIR>          ..
+12/23/2026  11:20 AM                16 index.js
+12/23/2026  11:19 AM                 4 package.json
+12/23/2026  11:19 AM    <DIR>          src
                2 File(s)             20 bytes
-               3 Dir(s)  47,376,674,816 bytes free
+               3 Dir(s)  62,893,637,632 bytes free
 ~~~
 
 ### نقرا الناتج
@@ -1546,11 +1561,11 @@ dir
 
 [[/a]] من attributes، يعني «اعرض بكل الـ attributes» ومنها المخفي:
 
-~~~text الناتج (الجزء المهم)
-10/06/2026  10:33 AM                10 .env
-10/06/2026  10:33 AM                16 index.js
-10/06/2026  10:33 AM                 4 package.json
-10/06/2026  10:33 AM    <DIR>          src
+~~~text الناتج (الجزء المهم، اتشغّل فعلًا)
+12/23/2026  11:19 AM                10 .env
+12/23/2026  11:20 AM                16 index.js
+12/23/2026  11:19 AM                 4 package.json
+12/23/2026  11:19 AM    <DIR>          src
                3 File(s)             30 bytes
 ~~~
 
@@ -1570,7 +1585,7 @@ dir
 dir /s /b *.js
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\lab\index.js
 C:\lab\src\app.js
 C:\lab\src\utils\date.js
@@ -1598,7 +1613,7 @@ C:\lab\src\utils\date.js
 dir /b /o-s
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 index.js
 package.json
 src
@@ -1614,13 +1629,30 @@ src
 dir *.xyz
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
  Directory of C:\lab
 
 File Not Found
 ~~~
 
 ومعاه [[errorlevel]] بـ 1، فـ [[dir *.xyz && echo found]] مش هتطبع found.
+
+---
+
+### switches تانية
+
+اتجربت في فولدر معمل فيه [[fruits.txt]] (اتعمل من 10 أيام، واتعدّل من 5، واتفتح امبارح) وفولدر [[src]] فيه 3 ملفات:
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[dir /t]] | أنهي تاريخ يتعرض: [[/t:c]] الإنشاء، و [[/t:w]] آخر تعديل (الافتراضي)، و [[/t:a]] آخر فتح | نفس الملف طلع [[12/13/2026]] ثم [[12/18/2026]] ثم [[12/22/2026]]. ومع [[/o:d]] الترتيب بيمشي على التاريخ اللي [[/t]] اختاره |
+| [[dir /w]] | عرض عريض: الأسامي بس جنب بعض | [[dir /w src]] حط النقطتين والـ 3 ملفات في سطر واحد، والفولدرات بين قوسين مربعين، وتحتهم سطري العدد زي العادي |
+| [[dir /x]] | الاسم القصير (8.3) جنب الاسم الطويل | [[a long name.txt]] طلع جنبه [[ALONGN~1.TXT]]. لو الأسامي القصيرة مقفولة على الدرايف، العمود ده بيبقى فاضي |
+| [[dir /q]] | صاحب الملف (owner) | طلع [[LAB-PC\ali]] قبل اسم الملف |
+| [[dir /r]] | الـ alternate data streams: بيانات مستخبية جوه ملف على NTFS | بعد [[echo secret> fruits.txt:note.txt]] الحجم فضل 34 bytes في [[dir]] العادي، و [[dir /r]] طلع تحته سطر [[fruits.txt:note.txt:$DATA]] بـ 9 bytes |
+| [[dir /p]] | يقف بعد كل شاشة ويستنى زرار | من الوثائق: بيبان بس في نافذة حقيقية والملفات أكتر من طول الشاشة، واستخدام [[dir \| more]] بيعمل نفس الحكاية |
+
+[[dir /r]] مهم للأمان: ملف شكله صغير ممكن يكون شايل بيانات في stream مش باينة في الـ Explorer.
 
 ---
 
@@ -1649,6 +1681,7 @@ File Not Found
         },
         {
           cmd: "tree",
+          ref: [{ t: "Microsoft Learn: tree", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tree" }],
           title: "شجرة الفولدرات",
           desc: R`[[tree]] بيرسم شجرة الفولدرات اللي جوه الفولدر الحالي، كل مستوى بمسافة وخطوط، فتشوف هيكل المشروع كله مرة واحدة. من غير إضافات بيعرض الفولدرات بس.
 
@@ -1781,9 +1814,9 @@ TREE [drive:][path] [/F] [/A]
 tree
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Folder PATH listing
-Volume serial number is BEFF-044A
+Volume serial number is 1A2B-3C4D
 C:.
 └───app
     ├───logs
@@ -1807,9 +1840,9 @@ C:.
 tree /f
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Folder PATH listing
-Volume serial number is BEFF-044A
+Volume serial number is 1A2B-3C4D
 C:.
 │   .env
 │   index.js
@@ -1835,9 +1868,9 @@ C:.
 tree /f /a
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Folder PATH listing
-Volume serial number is BEFF-044A
+Volume serial number is 1A2B-3C4D
 C:.
 |   .env
 |   index.js
@@ -1873,6 +1906,7 @@ C:.
         },
         {
           cmd: "cls",
+          ref: [{ t: "Microsoft Learn: cls", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cls" }],
           title: "امسح الشاشة",
           desc: R`[[cls]] (من clear screen) بيمسح كل اللي على الشاشة ويرجّع الـ prompt لوحده فوق، زي [[clear]] في bash و PowerShell. مش بياخد أي إضافات، ومش بيمسح حاجة غير العرض: الأوامر اللي فاتت لسه بتتجاب بسهم فوق، والملفات زي ما هي.
 
@@ -1967,7 +2001,7 @@ cls
 cls /x
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 The syntax of the command is incorrect.
 ~~~
 
@@ -1981,7 +2015,7 @@ The syntax of the command is incorrect.
 clear
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 'clear' is not recognized as an internal or external command,
 operable program or batch file.
 ~~~
@@ -2010,6 +2044,7 @@ operable program or batch file.
         },
         {
           cmd: "رموز CMD",
+          ref: [{ t: "Microsoft Learn: cmd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd" }, { t: "Microsoft Learn: dir", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dir" }],
           title: "كل رمز في CMD معناه إيه",
           desc: R`CMD قديم وفيه رموز معناها مختلف عن bash و PowerShell. دي كلها في مكان واحد (والرموز العامة في تاب «الرموز»):
 
@@ -2182,7 +2217,7 @@ echo !LINE:~1!
 echo %USERNAME% is in %CD%
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 ali is in C:\lab
 ~~~
 
@@ -2215,7 +2250,7 @@ MSG = hi
 echo "%MSG%"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 "Tom & Jerry"
 ~~~
 
@@ -2225,7 +2260,7 @@ echo "%MSG%"
 echo %MSG%
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Tom
 'Jerry' is not recognized as an internal or external command,
 operable program or batch file.
@@ -2246,7 +2281,7 @@ echo Tom ^& Jerry
 echo 5 ^> 3 and 100%% done
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Tom & Jerry
 5 > 3 and 100% done
 ~~~
@@ -2264,7 +2299,7 @@ Tom & Jerry
 dir /b *.bat | find /c ".bat"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 3
 ~~~
 
@@ -2284,7 +2319,7 @@ dir /b *.bat | find /c ".bat"
 copy nothing.txt x.txt >nul 2>&1 && echo copied || echo copy failed
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 copy failed
 ~~~
 
@@ -2309,11 +2344,73 @@ echo first part ^
 second part
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 first part second part
 ~~~
 
 [[^]] لو جت **آخر حرف** في السطر، معناها «الأمر مكمّل في السطر اللي تحت». فالسطرين اتقروا أمر واحد. لو فيه مسافة بعد [[^]] مش هتشتغل.
+
+---
+
+## ٩. [[cmd.exe]] نفسه: الـ switches بتاعته
+
+CMD برنامج زي أي برنامج ([[%COMSPEC%]] تحت)، وبتشغّل نسخة جديدة منه بـ [[cmd]] و switches. [[cmd /c]] (شغّل الأمر واقفل) و [[cmd /k]] (شغّل وسيب النافذة مفتوحة) اتشرحوا في درس [[cd]]. الباقي اتجرّب في CMD على ويندوز 11 من جوه ملف .bat:
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[cmd /q]] | اقفل الـ echo من الأول، كأن كل سكربت بيبدأ بـ [[@echo off]] | ملف [[noecho.bat]] فيه [[ver]] و [[echo done]] من غير [[@echo off]]: [[cmd /d /c .\noecho.bat]] طبع كل أمر قبل ناتجه ([[C:\lab>ver]] ...)، و [[cmd /d /q /c .\noecho.bat]] طبع الناتج بس |
+| [[cmd /d]] | متشغّلش أوامر الـ AutoRun اللي في الريجستري | مفتاح AutoRun بيتحط في [[HKCU\Software\Microsoft\Command Processor]] وبيشتغل مع **كل** cmd، حتى اللي سكربتات بتفتحها. على جهاز التجربة [[reg query "HKCU\Software\Microsoft\Command Processor" /v AutoRun]] طلّع [[ERROR: The system was unable to find the specified registry key or value.]] يعني مفيش. [[/d]] بيحمي السكربت لو حد حط هناك [[cd]] أو [[cls]] (متجرّبش تعديل المفتاح: بيأثر على كل نوافذ الجهاز) |
+| [[cmd /s]] | شيل أول وآخر علامة تنصيص من الأمر بعد [[/c]] دايمًا | [[cmd /d /c "my tools\t.bat"]] اشتغل ([[args=[]]]) لأن CMD بيسيب التنصيص لو هو اسم برنامج فيه مسافة. و [[cmd /d /s /c "my tools\t.bat"]] شال التنصيص فطلع [['my' is not recognized as an internal or external command]]. الشكل الآمن لما فيه تنصيص جوه الأمر: تنصيص زيادة حوالين كله، [[cmd /d /s /c ""my tools\t.bat" "a b""]] طبع [[args=["a b"]]] |
+| [[cmd /u]] | ناتج الأوامر الداخلية (زي [[echo]] و [[dir]]) للملف أو الـ pipe يبقى Unicode (UTF-16) | [[cmd /d /c echo hi> a.txt]] عمل ملف 4 bytes، و [[cmd /d /u /c echo hi> u.txt]] عمل 8 bytes (كل حرف 2 byte). مفيد لما أسامي ملفات عربي بتتحول لـ [[?]] في ملف، بس برامج كتير مش بتقرا UTF-16 |
+| [[cmd /e]] | [[/e:off]] اقفل «امتدادات CMD»، و [[/e:on]] (الافتراضي) شغّلها | [[cmd /d /e:off /c set /a 1+1]] طلّع [[The syntax of the command is incorrect.]] وكود 1، لأن [[set /a]] و [[if /i]] و [[for /f]] و [[pushd]] على مسار شبكة كلهم امتدادات. ومع [[/e:on]] طبع [[2]]. لو سكربت قديم بايظ بشكل غريب جرّبه بـ [[/e:on]] |
+| [[cmd /v:on]] | شغّل الـ delayed expansion ([[!VAR!]]) للنافذة دي كلها | [[cmd /d /c "set x=1&set x=2&echo bang=!x!"]] طبع [[bang=!x!]] زي ما هي، ومع [[/v:on]] طبع [[bang=2]]. جوه السكربت الأحسن [[setlocal enabledelayedexpansion]] (درس [[for و delayed expansion]]) |
+| [[cmd /f]] | [[/f:on]] بيشغّل إكمال أسامي بـ [[Ctrl+F]] و [[Ctrl+D]] | من الوثائق ([[cmd /?]]): ده من أيام ما الإكمال مكانش شغال بـ Tab. النهارده Tab شغال لوحده (تحت) |
+
+## ١٠. متغيرات جاهزة في كل جهاز
+
+| المتغير | فيه إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[%COMSPEC%]] | المسار الكامل لـ [[cmd.exe]] | [[C:\WINDOWS\system32\cmd.exe]]. سكربت عايز يفتح CMD جديد يكتب [[%COMSPEC% /c ...]] بدل ما يفترض المكان |
+| [[%ProgramFiles%]] | فولدر البرامج 64-bit | [[C:\Program Files]]، و [[%ProgramFiles(x86)%]] = [[C:\Program Files (x86)]] للبرامج 32-bit. اكتبه بين تنصيص دايمًا عشان المسافة: [[cd /d "%ProgramFiles%"]] |
+| [[%APPDATA%]] و [[%LOCALAPPDATA%]] | إعدادات البرامج بتاعة اليوزر | [[C:\Users\lab\AppData\Roaming]] و [[C:\Users\lab\AppData\Local]] (اسم اليوزر عندك هيختلف). Roaming بيتنقل مع حساب الدومين، و Local للجهاز ده بس (كاش وحاجات كبيرة) |
+| [[%OS%]] و [[%PROCESSOR_ARCHITECTURE%]] | نوع النظام والمعالج | [[Windows_NT AMD64]]. على جهاز ARM بيطلع [[ARM64]]، فسكربت تسطيب بيختار الملف الصح بـ [[if "%PROCESSOR_ARCHITECTURE%"=="ARM64"]] |
+| [[%RANDOM%]] | رقم عشوائي من 0 لـ 32767، جديد كل مرة | [[echo %RANDOM% %RANDOM%]] طبع [[20585 16813]]. لاسم ملف مؤقت: [[set "T=%TEMP%\job%RANDOM%.txt"]] |
+
+## ١١. قصّ واستبدال جوه المتغير
+
+على [[set "V=report-2026-12.csv"]]، السطر [[echo [%V:~0,6%] [%V:~-4%] [%V:~7,7%] [%V:.csv=.txt%] [%V:-=_%]]] طبع (اتشغّل فعلًا):
+
+~~~text الناتج
+[report] [.csv] [2026-12] [report-2026-12.txt] [report_2026_12.csv]
+~~~
+
+| الشكل | معناه |
+|---|---|
+| [[%V:~0,6%]] | جزء من المتغير: من الحرف رقم 0، و 6 حروف |
+| [[%V:~-4%]] | آخر 4 حروف (السالب من الآخر) |
+| [[%V:~7,7%]] | من الحرف 7، و 7 حروف: [[2026-12]] |
+| [[%V:.csv=.txt%]] | استبدال جوه المتغير: كل [[.csv]] تبقى [[.txt]] |
+| [[%V:-=_%]] | كل [[-]] تبقى [[_]]. والمتغير نفسه مبيتغيّرش: ده بيطلّع نسخة |
+
+جوه [[for]] أو بلوك [[( )]] نفس الشكل بـ [[!V:~0,6!]] مع الـ delayed expansion.
+
+## ١٢. أسامي محجوزة، وأسامي 8.3، والتنصيص
+
+| الحاجة | معناها | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| أسامي محجوزة: [[con]] و [[prn]] و [[aux]] و [[nul]] (و [[com1]] و [[lpt1]]) | أسامي أجهزة من أيام DOS، مش ملفات | [[md con]] طلّع [[The directory name is invalid.]]، و [[echo y> aux]] طلّع [[The system cannot find the file specified.]]، و [[echo hi > con]] طبع على الشاشة. أما [[aux.txt]] و [[nul.txt]] على ويندوز 11 اتعملوا ملفات عادي (وفي ويندوز 10 كانوا محجوزين برضه، من الوثائق)، فمتسمّيش ملفات بيهم عشان الجهاز التاني |
+| الأسامي القصيرة 8.3 | كل ملف أو فولدر اسمه طويل ليه اسم قصير قديم 8 حروف ونقطة و 3 | [[dir /x C:\]] طلّع [[PROGRA~1     Program Files]] و [[PROGRA~2     Program Files (x86)]]. بتشوفها في مسارات قديمة ([[C:\PROGRA~1\...]]) وفي [[%~s1]]، وممكن تبقى مقفولة على درايفات تانية |
+| علامات التنصيص والمسافات في المسارات | المسافة بتفصل الـ arguments، فأي مسار فيه مسافة لازم بين [[" "]] | [[cd C:\Program Files]] اشتغلت (cd لوحده بيستحمل المسافة)، بس [[dir /b C:\Program Files]] دوّر على حاجتين، [[C:\Program]] و [[Files]]، وطبع [[File Not Found]] مرتين. والقاعدة: التنصيص حوالين المسار كله [["C:\Program Files\x.txt"]]، و [[set "NAME=value"]] حوالين الاسم والقيمة مع بعض |
+
+## ١٣. لوحة المفاتيح
+
+| المفتاح | بيعمل إيه |
+|---|---|
+| إكمال الأسامي بـ Tab | اكتب أول حروف اسم ملف أو فولدر ودوس [[Tab]]: CMD بيكمّله، ولو فيه مسافة بيحطه بين تنصيص لوحده. [[Tab]] تاني يجيب الاسم اللي بعده، و [[Shift+Tab]] اللي قبله |
+| [[Ctrl+C]] | يوقف الأمر اللي شغال. ولو في نص ملف .bat بيسأل [[Terminate batch job (Y/N)?]]: [[Y]] يوقف السكربت كله، و [[N]] يوقف الأمر ده بس ويكمّل |
+| [[↑]] و [[F7]] | الأوامر اللي فاتت، و [[F7]] لستة بيهم (درس [[doskey]]) |
+
+(الجدول ده من الاستخدام في نافذة CMD عادية، مش من سكربت: مفيش طريقة سكربت تدوس Tab.)
 
 ---
 

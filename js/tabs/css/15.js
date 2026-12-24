@@ -3401,6 +3401,37 @@ oklch(0.4675 0.17 265)
 
 ---
 
+## ٦. فخ: متغيرات بتلف حوالين بعض
+
+موقع محل بن اسمه «ركوة»، والحدود اللي حوالين الكروت كلها اختفت مرة واحدة بعد ما اتضاف ملف ثيم جديد. مفيش خطأ في الـ Console، والسطر [[border: 2px solid var(--line)]] ماتغيّرش.
+
+~~~text الملف القديم + الملف الجديد
+body { --line: var(--card-line); --card-line: var(--box-line); }   /* القديم */
+body { --box-line: var(--line); }                                  /* الجديد */
+.card { border: 2px solid var(--line); }
+~~~
+
+كل سطر لوحده سليم. بس لو مشيت وراهم: [[--line]] بياخد من [[--card-line]]، اللي بياخد من [[--box-line]]، اللي بياخد من [[--line]] تاني. حلقة ملهاش أول. المتصفح بيعتبر **التلاتة** من غير قيمة، والـ [[border]] كله بيرجع لأصله، يعني مفيش حدود.
+
+**تلاقيها إزاي؟** اسأل عن قيمة المتغير على نفس العنصر:
+
+~~~text Console
+getComputedStyle(document.body).getPropertyValue("--line")
+""
+~~~
+
+نص فاضي مع إن المتغير مكتوب قدامك = يا إما اسمه غلط يا إما في حلقة. اكتب كل متغير وبياخد من مين لحد ما ترجع لنقطة البداية.
+
+**الحل:** واحد في الحلقة ياخد قيمة حقيقية بدل [[var()]]، زي [[--line: #c9ced5]]. الحدود رجعت على طول.
+
+**حل جرّبناه ومش كفاية:** [[var(--line, red)]] رجّع الحدود، بس بالأحمر الاحتياطي. ده بيداري المشكلة، والمتغير لسه من غير قيمة في باقي الصفحة.
+
+**لاحظ:** الحلقة لازم تبقى على **نفس العنصر**. لو [[--card-line: var(--line)]] على [[:root]]، و [[--line: var(--card-line)]] على [[body]]، مفيش حلقة: الأول اتحسب خلاص على [[<html>]]، والـ body بيورث قيمته الجاهزة.
+
+**عشان ماتتكررش:** خلي السهم في اتجاه واحد: ألوان أساسية بقيم حقيقية، ومتغيرات المكوّنات تاخد منها، والعكس لأ.
+
+---
+
 ## التجربة: قلب الثيم من JavaScript
 
 ~~~text Console
@@ -3445,6 +3476,305 @@ document.documentElement.dataset.theme = "dark"
 لما تغيّر [[--brand]] على [[:root]] من Styles (مثلًا لـ [[oklch(0.6 0.2 30)]] برتقاني): كل الزراير اتغيرت مرة واحدة، ولون الـ hover كمان اتغير لوحده لأن [[color-mix]] بيحسبه من [[--brand]]. والـ [[.card]] بياخد [[1rem]] padding لأن [[--card-padding]] مش متعرّف فبيستخدم القيمة الاحتياطية.
 
 لو الصفحة متقلبتش: اتأكد إن القيمة [["dark"]] بالظبط زي اللي في الـ selector (من غير مسافة ولا حرف كابيتال)، وإن مفيش لون ثابت مكتوب مباشرة على عنصر بيغطي على [[var(--fg)]]. ولو الزراير متغيرتش لما عدّلت [[--brand]]، غالبًا عدّلته على عنصر تاني مش [[:root]].`
+        },
+        {
+          cmd: "قيس دوشة الصفحة",
+          title: R`«الصفحة دوشة»: عدّ الألوان والمقاسات اللي باينة، وحط ميزانية`,
+          pre: ["css/CSS variables"],
+          learn: R`تحوّل كلمة «دوشة» لخمس أرقام من الصفحة نفسها، وتعرف منهم تبدأ التصليح منين، وتثبّت حد ميتعداهوش التصميم بعد كده.`,
+          out: R`نفس الصفحة ونفس الكلام: قبل ١٠ ألوان كلام و ١٢ مقاس خط و ٧ أركان، وبعد ٤ و ٤ و ١.`,
+          desc: R`عرضت الصفحة على حد، وقالك: «حاسسها دوشة، كل حاجة داخلة في بعض». ده رأي صح، بس مش بيقولك تغيّر إيه. هتبدأ تلعب في لون هنا ومقاس هناك، وتطلع دوشة تانية.
+
+الدوشة غالبًا ليها سبب يتعدّ: كل حتة في الصفحة خدت قرار لوحدها. لون عنوان لكل كارت، وركن مختلف لكل زرار، ومقاس خط زيادة ٢ بكسل. الكونسول يقدر يعدّهم في الشاشة الأولى، اللي هي أول انطباع.`,
+          example: R`const sizes = new Map();
+for (const el of document.body.querySelectorAll("*")) {
+  if (![...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) continue;
+  const size = getComputedStyle(el).fontSize;
+  sizes.set(size, (sizes.get(size) ?? 0) + 1);
+}
+console.table([...sizes].sort((a, b) => b[1] - a[1]));`,
+          try: R`افتح أي موقع بتحبه وشكله هادي، والصق السكربت الكامل (تحت) في الـ Console. وبعده موقعك. قارن سطر سطر: أنهي رقم أبعد؟ ابدأ منه.`,
+          flag: "script",
+          deep: {
+            why: R`من غير أرقام، النقاش بيبقى ذوق: انت شايفها حلوة وهو شايفها زحمة. الرقم بيقول **فين** الزحمة، وبيخلّيك تتأكد إن التعديل قلّلها مش نقلها.`,
+            how: R`العين بتسأل عن كل فرق: «ليه الكارت ده أخضر وده أحمر؟ معناها إيه؟». لو الفرق ليه معنى (المتأخر أحمر) بيساعد. لو مالوش، بيستهلك انتباه وخلاص. لما كل حاجة مختلفة، مفيش حاجة بتبان مهمة.
+
+[[getComputedStyle]] بيرجّع القيمة **النهائية** اللي اترسمت، مهما كانت مكتوبة فين وبأنهي وحدة. فبيعدّ اللي اليوزر شايفه، مش اللي في ملف الـ CSS.`,
+            when: R`لما حد يقولك زحمة، أو دوشة، أو «مش مريحة». وقبل وبعد أي إعادة تصميم. وفي مشروع كبير بيشتغل فيه كذا حد، كحد في الـ CI.`,
+            mistakes: R`تعتبر الرقم الصغير هدف: صفحة بلون واحد ومقاس واحد هادية وممكن متتفهمش. تعدّ ملف الـ CSS بدل الصفحة. تقيس الصفحة كلها لآخرها. تمسح لون ليه معنى (المتأخر، الخطأ) عشان تنزّل الرقم. وتقلّل الألوان وتسيب التباين ضعيف.`
+          },
+          teach: R`## الصفحة
+
+~~~live 420 760 before.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>كورساتي</title>
+<style>
+  body { margin: 0; font: 16px system-ui; background: #fff7ed; color: #1f2937; }
+  header { padding: 14px 24px; background: linear-gradient(90deg, #7c3aed, #db2777); color: #fff; font-weight: 900; font-size: 22px; }
+  main { padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  h1 { grid-column: 1 / -1; margin: 0; font-size: 34px; font-weight: 800; color: #7c3aed; }
+  h2 { margin: 0 0 6px; }
+  p { margin: 0 0 10px; }
+  .a { background: #ecfdf5; border: 2px solid #10b981; border-radius: 22px; padding: 18px; }
+  .a h2 { color: #047857; font-size: 21px; font-weight: 800; }
+  .b { background: #eff6ff; border: 1px dashed #3b82f6; border-radius: 8px; padding: 14px; }
+  .b h2 { color: #1d4ed8; font-size: 19px; font-weight: 600; }
+  .c { background: #fef2f2; border-radius: 14px; padding: 16px; box-shadow: 0 6px 20px #ef444455; }
+  .c h2 { color: #b91c1c; font-size: 23px; font-weight: 700; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: #fde047; color: #713f12; }
+  .tag.x { background: #c7d2fe; color: #3730a3; border-radius: 5px; font-size: 11px; }
+  .small { font-size: 13px; color: #6b7280; }
+  .note { font-size: 14px; color: #9333ea; font-weight: 500; }
+  button { border: 0; font: inherit; padding: 9px 18px; border-radius: 99px; background: #10b981; color: #fff; font-weight: 700; }
+  .b button { background: #3b82f6; border-radius: 6px; font-size: 15px; }
+  .c button { background: #ef4444; border-radius: 12px; font-size: 17px; }
+</style>
+</head>
+<body>
+<header>كورساتي</header>
+<main>
+  <h1>كمّل من حيث وقفت</h1>
+  <section class="a"><span class="tag">جديد</span><h2>أساسيات الشبكات</h2><p>١٢ درس، خلصت ٤</p><p class="note">فاضل ساعتين</p><button>كمّل</button></section>
+  <section class="b"><span class="tag x">متوسط</span><h2>قواعد البيانات</h2><p>٢٠ درس، خلصت ٩</p><p class="small">آخر مرة: امبارح</p><button>كمّل</button></section>
+  <section class="c"><span class="tag">مطلوب</span><h2>أمان الويب</h2><p>٨ دروس، خلصت ١</p><p class="small">آخر مرة: من أسبوع</p><button>كمّل</button></section>
+</main>
+</body>
+</html>
+~~~
+
+كل كارت لوحده شكله مقبول. المشكلة في وقفتهم جنب بعض: ٣ أشكال للحدود، و ٣ ألوان عناوين، و ٣ أركان مختلفة للزرار اللي بيعمل نفس الحاجة.
+
+---
+
+## العدّاد
+
+~~~js noise.js
+// noise: what is really visible in the first screen. paste in the console
+(() => {
+  const seen = { "text colors": new Map(), backgrounds: new Map(), sizes: new Map(), weights: new Map(), radius: new Map() };
+  const add = (kind, value) => seen[kind].set(value, (seen[kind].get(value) ?? 0) + 1);
+  for (const el of document.body.querySelectorAll("*")) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || r.top >= innerHeight || r.bottom <= 0) continue;
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const s = getComputedStyle(el);
+    const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+    if (ownText) { add("text colors", s.color); add("sizes", s.fontSize); add("weights", s.fontWeight); }
+    if (s.backgroundImage !== "none") add("backgrounds", "image or gradient");
+    else if (s.backgroundColor !== "rgba(0, 0, 0, 0)") add("backgrounds", s.backgroundColor);
+    if (s.borderTopLeftRadius !== "0px") add("radius", s.borderTopLeftRadius);
+  }
+  console.table(Object.fromEntries(Object.entries(seen).map(([k, m]) => [k, { count: m.size, values: [...m].sort((a, b) => b[1] - a[1]).map(([v, n]) => $__bt$__{v} ×$__{n}$__bt).join("  ") }])));
+  return Object.fromEntries(Object.entries(seen).map(([k, m]) => [k, m.size]));
+})();
+~~~
+
+الصقه في الـ Console. اللي بيعمله:
+
+- **الشاشة الأولى بس:** [[r.top >= innerHeight]] بيعدّي أي حاجة تحت. و [[checkVisibility]] بيشيل المخفي.
+- **لون الخط ومقاسه للعنصر اللي فيه كلام بإيده:** [[ownText]] بيدوّر على نص مباشر ([[nodeType === 3]]). من غيرها كل [[div]] بيتعدّ، حتى اللي مفيهوش كلمة.
+- **الخلفية لو مرسومة:** [[rgba(0, 0, 0, 0)]] معناها شفاف، فمتتعدّش. والـ gradient بيتحسب واحد.
+- [[console.table]] بيعرض جنب كل رقم القيم وعدد مراتها. اللي مكتوب جنبها [[×1]] هي أول مرشحة للشيل: قيمة اتعملت لعنصر واحد.
+
+~~~text شاشة 1000 × 420
+              قبل    بعد
+text colors    10      4
+backgrounds     9      2
+sizes          12      4
+weights         6      2
+radius          7      1
+~~~
+
+(عدّ على نفس مقاس الشاشة قبل وبعد. شاشة أطول بتبيّن عناصر أكتر.)
+
+---
+
+## التصليح: قرار واحد لكل نوع
+
+**١. اكتب القرارات فوق، كمتغيرات.** لون كلام، ولون كلام هادي، ولون كارت، ولون مميّز **واحد**. وأربع مقاسات. وركن واحد.
+
+**٢. قالب كارت واحد** بدل [[.a]] و [[.b]] و [[.c]].
+
+**٣. اسأل على كل فرق: معناه إيه؟** «جديد» و «متوسط» و «مطلوب» كانوا شارات بألوان، بقوا كلمة في سطر هادي. والزرار المليان بقى واحد بس: الكورس اللي عليه الدور.
+
+~~~live 420 760 after.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>كورساتي</title>
+<style>
+  :root {
+    --ink: #1f2937; --soft: #5b6472; --page: #ffffff; --card: #f6f7f9; --accent: #1d4ed8;
+    --s: 14px; --m: 16px; --l: 20px; --xl: 32px;
+    --radius: 12px;
+  }
+  body { margin: 0; font: var(--m) system-ui; background: var(--page); color: var(--ink); }
+  header { padding: 14px 24px; border-bottom: 1px solid #e5e7eb; font-weight: 700; font-size: var(--l); }
+  main { padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  h1 { grid-column: 1 / -1; margin: 0; font-size: var(--xl); font-weight: 700; }
+  h2 { margin: 0 0 6px; font-size: var(--l); font-weight: 700; }
+  p { margin: 0 0 10px; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 18px; }
+  .soft { font-size: var(--s); color: var(--soft); }
+  button { border: 1px solid var(--accent); font: inherit; padding: 9px 18px; border-radius: var(--radius); background: transparent; color: var(--accent); }
+  .next button { background: var(--accent); color: #fff; }
+</style>
+</head>
+<body>
+<header>كورساتي</header>
+<main>
+  <h1>كمّل من حيث وقفت</h1>
+  <section class="card next"><h2>أساسيات الشبكات</h2><p>١٢ درس، خلصت ٤</p><p class="soft">جديد · فاضل ساعتين</p><button>كمّل</button></section>
+  <section class="card"><h2>قواعد البيانات</h2><p>٢٠ درس، خلصت ٩</p><p class="soft">متوسط · آخر مرة: امبارح</p><button>كمّل</button></section>
+  <section class="card"><h2>أمان الويب</h2><p>٨ دروس، خلصت ١</p><p class="soft">مطلوب · آخر مرة: من أسبوع</p><button>كمّل</button></section>
+</main>
+</body>
+</html>
+~~~
+
+الكلام هو هو، وعدد الكروت هو هو. اللي اتشال فروق مالهاش معنى، والعين بقت تروح على طول للزرار الأزرق.
+
+### مكسب مكانش في الحسبة: التباين
+
+الألوان الكتير بتتختار بالعين، ومحدش بيقيسها كلها. أبيض على الأخضر [[#10b981]] في زرار الصفحة القديمة تباينه **2.54**، والمطلوب 4.5 للكلام العادي. في الجديدة: الكلام الهادي 5.58، والأزرق على الكارت 6.25. أربع ألوان تقدر تقيسهم كلهم؛ عشرة لأ.
+
+---
+
+## الميزانية
+
+نقطة بداية معقولة لشاشة واحدة، مش قانون:
+
+| النوع | الحد | ليه |
+|---|---|---|
+| ألوان الكلام | ٤ لـ ٥ | أساسي، وهادي، ومميّز، وأبيض فوق المميّز، وأحمر للخطأ |
+| مقاسات الخط | ٦ | أكتر من كده الفرق بين مقاسين مبيبانش كترتيب، بيبان كغلطة |
+| الأوزان | ٢ | عادي وعريض |
+| الأركان | ٢ | الكروت والحاجات المدوّرة |
+| لون مميّز | ١ | لو كل حاجة مميّزة، مفيش حاجة مميّزة |
+
+**الرقم بيدلّك على السبب، والحكم الأخير بالعين.** بعد ما الأرقام تنزل، ابعد عن الشاشة وضيّق عينك: أول حاجة شفتها هي أهم حاجة في الصفحة؟
+
+**اللي اترفض:** نزوّد مسافات وبس. بتساعد، بس ١٢ مقاس خط متباعدين لسه ١٢ مقاس. و [[filter: saturate(.6)]] على الصفحة كلها: بيبهّت، ومبيشيلش ولا فرق.`,
+          lines: [
+            R`[[Map]] هنجمع فيه: المقاس، وظهر كام مرة.`,
+            R`لفّ على كل عناصر الصفحة واحد واحد، بأي عمق.`,
+            R`عدّي أي عنصر مفيهوش نص مباشر جواه، زي [[div]] بيلفّ عناصر بس.`,
+            R`المقاس النهائي بالبكسل، سواء كان مكتوب [[rem]] أو [[em]] أو جاي من عنصر فوق.`,
+            R`زوّد واحد على عدّاد المقاس ده. [[?? 0]] لأول مرة نشوفه.`,
+            R`قفلة اللفّة.`,
+            R`جدول مترتب من الأكتر للأقل. آخر السطور هي المقاسات اليتيمة.`,
+          ],
+          sol: R`في مواقع كتير هتلاقي مقاسين قريبين زي [[14px]] و [[13.3333px]]. التاني غالبًا مش قرار حد: ده المقاس الافتراضي لـ [[button]] و [[input]] في المتصفح، وسطر [[button, input { font: inherit }]] بيشيله. و [[small]] جوه نص 16px بيطلع نفس الرقم من سبب تاني ([[font-size: smaller]])، ومحتاج مقاس صريح.
+
+اتقاس في Chrome 159 على شاشة 1000 × 420، والتباين بمعادلة WCAG.`,
+          practice: [
+            { lvl: 'سريع', t: R`**عدّاد قال ٤ ألوان، وانت شايف ٢.** شغّل السكربت على الصفحة دي واقرا القيم مش العدد. إيه اللي حصل، وتصلّحه إزاي من غير ما الشكل يتغيّر؟
+
+~~~html near.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<style>
+  body { font: 16px system-ui; background: #fff; }
+  .a { color: #6b7280; } .b { color: #6c7381; } .c { color: rgb(107 114 130); } .d { color: #1f2937; }
+</style>
+<p class="a">آخر مرة: امبارح</p><p class="b">فاضل ساعتين</p><p class="c">٣ تمارين</p><p class="d">كمّل الدرس</p>
+~~~`, done: R`اللون الهادي مكتوب مرة واحدة، والعدّاد بيقول ٢.`, sol: R`~~~text القيم
+rgb(107, 114, 128) ×1   rgb(108, 115, 129) ×1   rgb(107, 114, 130) ×1   rgb(31, 41, 55) ×1
+~~~
+
+٣ رماديات بينهم درجة أو اتنين: محدش قصد كده. كل واحد نسخ اللون من مكان مختلف (صورة، أو تصميم، أو كود قديم). العين مش شايفاهم، بس اللي هيغيّر اللون بعد شهر هيغيّر واحد ويسيب اتنين.
+
+~~~css
+:root { --soft: #6b7280; }
+.a, .b, .c { color: var(--soft); }
+~~~
+
+عشان كده اقرا العمود التاني دايمًا. العدد بيقول فيه مشكلة، والقيم بتقول نوعها: قرارات كتير، ولا قرار واحد اتكتب غلط كذا مرة.` },
+            { lvl: 'تطبيق', t: R`**قالب واحد:** كارتين فواتير، كل واحد باستايل لوحده. خليهم class واحدة اسمها [[card]] بركن 12px وعنوان 20px، و «اتدفعت» رمادي [[#5b6472]] أو [[#6b7280]]. والفرق الوحيد اللي يفضل: المتأخرة كلمتها حمرا، لأن ده فرق ليه معنى.`, done: R`الشروط تحت كلها خضرا.`, work: { start: R`<style>
+  body { margin: 0; padding: 16px; font: 16px system-ui; color: #1f2937; }
+  .one { background: #ecfdf5; border: 2px solid #10b981; border-radius: 22px; padding: 18px; }
+  .one h2 { color: #047857; font-size: 23px; font-weight: 800; }
+  .two { background: #fef2f2; border-radius: 6px; padding: 12px; margin-top: 12px; }
+  .two h2 { color: #b91c1c; font-size: 18px; font-weight: 600; }
+  .one small { color: #9333ea; }
+  .two small { color: #6b7280; }
+</style>
+<section class="one"><h2>فاتورة يناير</h2><small>اتدفعت</small></section>
+<section class="two"><h2>فاتورة فبراير</h2><small>متأخرة أسبوع</small></section>`, h: 260, checks: [
+              { say: R`الكارتين بنفس الـ class`, q: `.card`, n: 2 },
+              { say: R`الركن 12px في الاتنين`, q: `.card`, n: 2, style: [`border-top-left-radius`, `12px`] },
+              { say: R`العنوانين 20px`, q: `.card h2`, n: 2, style: [`font-size`, `20px`] },
+              { say: R`المتأخرة بس كلمتها حمرا`, q: `small`, has: `متأخرة`, style: [`color`, `rgb(185, 28, 28)`] },
+              { say: R`«اتدفعت» مش حمرا ولا خضرا: رمادي هادي`, q: `small`, has: `اتدفعت`, style: [`color`, `rgb(91, 100, 114)`, `rgb(107, 114, 128)`] },
+              { say: R`مفيش لون بنفسجي`, nosrc: `#9333ea` },
+            ] }, sol: R`~~~live 260 260 invoices.html
+<style>
+  :root { --ink: #1f2937; --soft: #5b6472; --card: #f6f7f9; --radius: 12px; }
+  body { margin: 0; padding: 16px; font: 16px system-ui; color: var(--ink); }
+  .card { background: var(--card); border-radius: var(--radius); padding: 16px; }
+  .card + .card { margin-top: 12px; }
+  .card h2 { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
+  .card small { color: var(--soft); }
+  .late small { color: #b91c1c; font-weight: 700; }
+</style>
+<section class="card"><h2>فاتورة يناير</h2><small>اتدفعت</small></section>
+<section class="card late"><h2>فاتورة فبراير</h2><small>متأخرة أسبوع</small></section>
+~~~
+
+- [[.card]] فيها كل المشترك، و [[.late]] فيها الفرق بس. لو بكرة فيه حالة «اتلغت»، هتكتب سطر مش كارت جديد.
+- الأخضر حوالين «اتدفعت» اتشال: الطبيعي مش محتاج لون. لما المدفوع أخضر والمتأخر أحمر، الاتنين بيصرخوا.
+- [[.card + .card]] المسافة بين كارتين بس، من غير ما أول واحد ياخد مسافة فوقه.
+
+العدّاد: ألوان الكلام من ٤ لـ ٣، والخلفيات من ٢ لـ ١، والأوزان من ٣ لـ ٢، والأركان من ٢ لـ ١.
+
+**الغلطة الشائعة:** تكتب «متأخرة» بالأحمر وبس. اللي مش بيفرّق الألوان محتاج الكلمة نفسها، وهي موجودة هنا.` },
+            { lvl: 'تحدي', t: R`**حد في الـ CI:** اكتب [[budget.mjs]] بـ Playwright: يفتح كام صفحة على مقاس ثابت، يشغّل [[noise.js]] جواهم، ويقارن بالميزانية، ويخرج بـ 1 لو حد عدّى. ليه المقاس لازم يبقى ثابت؟`, done: R`[[before.html]] وقعت بالأرقام، و [[after.html]] عدّت.`, sol: R`~~~js budget.mjs
+import fs from "node:fs";
+import { chromium } from "@playwright/test";
+import { pathToFileURL } from "node:url";
+
+const BUDGET = { "text colors": 5, backgrounds: 5, sizes: 6, weights: 2, radius: 2 };
+const count = fs.readFileSync("noise.js", "utf8");
+
+const browser = await chromium.launch({ channel: "chrome" });
+const page = await browser.newPage({ viewport: { width: 1000, height: 420 } });
+let over = 0;
+for (const file of process.argv.slice(2)) {
+  await page.goto(pathToFileURL(file).href);
+  const got = await page.evaluate(count);
+  const bad = Object.keys(BUDGET).filter((k) => got[k] > BUDGET[k]);
+  over += bad.length;
+  console.log(file, bad.length ? bad.map((k) => $__bt$__{k} $__{got[k]} (max $__{BUDGET[k]})$__bt).join(", ") : "ok");
+}
+await browser.close();
+process.exitCode = over ? 1 : 0;
+~~~
+
+~~~text node budget.mjs before.html after.html
+before.html text colors 10 (max 5), backgrounds 9 (max 5), sizes 12 (max 6), weights 6 (max 2), radius 7 (max 2)
+after.html ok
+~~~
+
+قبله مرة واحدة في الفولدر: [[npm i -D @playwright/test]] (بيشغّل Chrome اللي متسطب عندك).
+
+[[noise.js]] بيرجّع الأرقام في آخره، فنفس الملف شغال في الـ Console وهنا: [[page.evaluate]] بياخد نصّه ويشغّله جوه الصفحة.
+
+المقاس ثابت لأننا بنعدّ «أول شاشة»، وعدد العناصر فيها بيتغيّر مع الطول. من غير [[viewport]] ثابت نفس الصفحة ممكن تعدّي عندك وتقع في الـ CI.
+
+لو مشروعك قديم وأرقامه عالية: حط الحد على الرقم **الحالي**، ونزّله كل ما تصلّح. كده محدش يزوّد، وانت مش مضطر تصلّح كله النهارده.` },
+          ],
+          ref: [
+            { t: "MDN: getComputedStyle()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/getComputedStyle" },
+            { t: "MDN: Element.checkVisibility()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility" },
+            { t: "WCAG 2.2: Contrast (Minimum)", url: "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" },
+          ],
         }
       ]
     }

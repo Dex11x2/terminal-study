@@ -432,6 +432,42 @@ Running  AnyDesk            AnyDesk Service
 
 ---
 
+## ٤. الشكلين بالأسماء الكاملة: [[-FilterScript]] و [[-Property]] / [[-Value]]
+
+[[Where-Object]] ليه شكلين، وكل واحد وراه parameters بأسماء. لما تفهمهم هتفهم ليه السطرين دول بيعملوا نفس الحاجة:
+
+~~~powershell
+$apps = @(
+  [pscustomobject]@{ Name = 'api'; Port = 3000; Up = $true }
+  [pscustomobject]@{ Name = 'web'; Port = 8080; Up = $false }
+  [pscustomobject]@{ Name = 'db';  Port = 5432; Up = $true }
+)
+($apps | Where-Object -FilterScript { $_.Port -gt 4000 }).Name -join ', '
+($apps | Where-Object -Property Port -GT -Value 4000).Name -join ', '
+($apps | Where-Object -Property Up -EQ -Value $true).Name -join ', '
+($apps | Where-Object -Not Up).Name -join ', '
+($apps | Where-Object Up).Name -join ', '
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+web, db
+web, db
+api, db
+web
+api, db
+~~~
+
+في Windows PowerShell 5.1 كل السطور زيها ما عدا [[-Not]]: [[Parameter cannot be processed because the parameter name 'Not' is ambiguous. Possible matches include: -NotLike -NotMatch -NotContains -NotIn.]] لأن [[-Not]] اتضاف في PowerShell 7، فـ 5.1 فهمه أول حروف من parameters تانية. البديل هناك [[Where-Object { -not $_.Up }]].
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Where-Object -FilterScript { $_.Port -gt 4000 }]] | الـ scriptblock اللي بين [[{ }]]. لما تكتب [[Where-Object { ... }]] ده هو اللي بيتملي من غير ما تكتب اسمه | أي شرط فيه أكتر من خاصية، أو [[-and]] و [[-or]]، أو حسابات |
+| [[Where-Object -Property Port -GT -Value 4000]] | الشكل المختصر بأسماءه: [[-Property]] اسم الخاصية، والمقارنة ([[-GT]] و [[-EQ]] و [[-Like]]...) parameter، و [[-Value]] القيمة. [[Where-Object Port -gt 4000]] هو نفسه | شرط واحد بسيط. أسرع في الكتابة وأوضح |
+| [[Where-Object Up]] | خاصية لوحدها من غير مقارنة: اللي قيمتها «true-ish» (مش [[$false]] ولا [[0]] ولا فاضية) | «اللي شغالين بس» |
+| [[Where-Object -Not Up]] | العكس: اللي الخاصية بتاعتهم false أو فاضية أو مش موجودة. PowerShell 7 بس | «اللي واقفين»، أو العناصر اللي ناقصها خاصية |
+
+---
+
 ## الخلاصة: عوامل المقارنة
 
 | العامل | معناه | مثال |
@@ -614,6 +650,155 @@ src
 | [[-Skip 2]] | عدّي أول ٢ | [[tail -n +3]] |
 | [[-Unique]] | شيل المكرر | [[uniq]] |
 | [[Name, Length]] | أعمدة بالاسم | [[cut]] بالرقم |
+
+---
+
+## ٣. شكل تاني للعرض: [[Format-Wide]] و [[Join-String]] و [[Out-Host]]
+
+~~~powershell
+'one', 'two', 'three', 'four', 'five' | ForEach-Object { [pscustomobject]@{ Name = $_ } } | Format-Wide -Property Name -Column 3
+1..3 | Join-String -FormatString 'item{0}' -Separator ' | ' -OutputPrefix '[' -OutputSuffix ']'
+'a', 'b' | Join-String -Separator ', ' -SingleQuote
+'visible' | Out-Host
+$x = 'hidden' | Out-Host
+"x=[$x]"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+one                                     two                                     three
+four                                    five
+[item1 | item2 | item3]
+'a', 'b'
+visible
+hidden
+x=[]
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Format-Wide -Property Name -Column 3]] | خاصية واحدة بس، في أعمدة جنب بعض (زي [[ls]] العادي في لينكس). من غير [[-Column]] جربناه طلع عمودين، و [[-AutoSize]] بيحط أكتر عدد يساع الشاشة (الخمسة جنب بعض) |
+| [[Join-String]] | يجمع الـ pipeline في نص واحد: [[-Separator]] بين العناصر، و [[-FormatString]] شكل كل عنصر ([[{0}]] مكانه)، و [[-OutputPrefix]] و [[-OutputSuffix]] في الأول والآخر، و [[-SingleQuote]] يحط كل عنصر بين [[' ']]. و [[-Property Name]] ياخد خاصية من كل object |
+| [[Out-Host]] | يطبع على الشاشة **على طول** ومبيرجّعش حاجة للـ pipeline: [[$x]] فضل فاضي رغم إن [[hidden]] اتطبعت |
+
+[[Join-String]] في 7 بس، و 5.1 بيقول [[The term 'Join-String' is not recognized]]؛ البديل هناك [[(1..3 | ForEach-Object { "item$_" }) -join ' | ']]. و [[Format-Wide]] و [[Out-Host]] زي ما هم في 5.1. ولأن [[Format-*]] بيطلّع objects للعرض بس، خليه آخر حاجة في السطر: بعده مفيش [[Where-Object]] ولا [[Export-Csv]].
+
+---
+
+## ٤. parameters تانية: [[-Property]] بالاسم، و [[-Index]]، والكابيتال، و [[-Wait]]
+
+~~~powershell
+$tags = 'Web', 'web', 'API', 'db', 'WEB'
+($tags | Select-Object -Unique) -join ', '
+($tags | Select-Object -Unique -CaseInsensitive) -join ', '
+($tags | Select-Object -Index 0, 2) -join ', '
+New-Item -ItemType Directory site | Select-Object -Property Name, @{ Name = 'Kind'; Expression = { 'folder' } } | Format-List
+Get-Process -Id $PID | Select-Object -Property Id, ProcessName, CPU -ExcludeProperty CPU | Get-Member -MemberType NoteProperty | ForEach-Object Name
+$seen = [System.Collections.Generic.List[int]]::new()
+1..3 | ForEach-Object { $seen.Add($_); $_ } | Select-Object -First 1 | Out-Null
+"without -Wait: $($seen.Count) made"
+$seen.Clear()
+1..3 | ForEach-Object { $seen.Add($_); $_ } | Select-Object -First 1 -Wait | Out-Null
+"with -Wait: $($seen.Count) made"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Web, web, API, db, WEB
+Web, API, db
+Web, API
+
+Name : site
+Kind : folder
+
+Id
+ProcessName
+without -Wait: 1 made
+with -Wait: 3 made
+~~~
+
+في Windows PowerShell 5.1 كله زيه ما عدا [[-CaseInsensitive]]: [[A parameter cannot be found that matches parameter name 'CaseInsensitive'.]] (اتضاف في PowerShell 7). البديل هناك [[Sort-Object -Unique]] اللي مبيفرقش بين الكابيتال والصغير أصلًا.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Select-Object -Property Name, @{...}]] | الخصائص اللي هتفضل. ده اللي بيتملي لما تكتب [[Select-Object Name, Port]]، وبيقبل خاصية محسوبة [[@{ Name = ...; Expression = { ... } }]] زي [[Kind]] هنا | دايمًا، وبالاسم لما تحط خصائص محسوبة عشان السطر يبقى مقروء |
+| [[Select-Object -ExcludeProperty CPU]] | بيشيل خاصية من اللي اختارتهم. هنا فضل [[Id]] و [[ProcessName]] بس | [[Select-Object * -ExcludeProperty Password]]: كل حاجة ما عدا واحدة |
+| [[Select-Object -Unique -CaseInsensitive]] | [[-Unique]] لوحده بيفرق بين [[Web]] و [[web]] و [[WEB]] فسابهم التلاتة. [[-CaseInsensitive]] بيعتبرهم واحد ويسيب أول واحد | تاجز أو أسماء كتبها ناس مختلفين بكابيتال مختلف |
+| [[Select-Object -Index 0, 2]] | العناصر اللي في الأماكن دي (العدّ من 0) | تاخد عناصر معيّنة بمكانها: أول عنصر والتالت. الأرقام السالبة مش مسموحة ([[-Index 0, -1]] بيقول [[The -1 argument is less than the minimum allowed range of 0.]])، فللأخير استخدم [[-Last 1]] |
+| [[Select-Object -First 1 -Wait]] | [[-First 1]] لوحده بيوقف الـ pipeline كله أول ما ياخد عنصر، فالأمر اللي قبله اتنفّذ مرة واحدة ([[1 made]]). [[-Wait]] بيخليه يستنى الأوامر اللي قبله تخلص للآخر ([[3 made]]) | لما الأوامر اللي قبله ليها أثر لازم يكمل (بتكتب لوج، أو بتعدّ) وانت عايز أول نتيجة بس |
+
+---
+
+## ٥. [[Format-Table]] بالتفصيل: شكل الجدول اللي في الشاشة
+
+[[Select-Object]] بيختار البيانات، و [[Format-Table]] بيتحكم في **شكلها** في الشاشة بس (ومينفعش بعده تصدير، شوف «الغلطة الكبيرة» في درس [[Export-Csv]]). الـ [[Out-String -Width 50]] في آخر كل سطر بيثبّت عرض الجدول عشان الناتج يبقى زي ما هو عندك:
+
+~~~powershell
+$svc = @(
+  [pscustomobject]@{ Name = 'api'; Team = 'core'; Note = 'handles login, payments and the public search endpoints' }
+  [pscustomobject]@{ Name = 'web'; Team = 'front'; Note = 'site' }
+  [pscustomobject]@{ Name = 'db';  Team = 'core'; Note = 'main store' }
+)
+$svc | Format-Table -Property Name, Note -HideTableHeaders | Out-String -Width 50
+$svc | Format-Table -Property Name, Note -Wrap | Out-String -Width 50
+$svc | Sort-Object Team | Format-Table -Property Name, Note -GroupBy Team | Out-String -Width 50
+$svc | Format-Table -Property Name, @{ Name = 'Len'; Expression = { 1 / 0 } } -DisplayError | Out-String -Width 50
+$svc | Format-Table -Property Name, @{ Name = 'Len'; Expression = { 1 / 0 } } -ShowError | Out-String -Width 50
+(Get-Process -Id $PID | Format-Table -View StartTime | Out-String) -match 'StartTime.ToShortDateString'
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (السطور الفاضية المتكررة اتشالت)
+api  handles login, payments and the public searc…
+web  site
+db   main store
+
+Name Note
+---- ----
+api  handles login, payments and the public
+     search endpoints
+web  site
+db   main store
+
+   Team: core
+
+Name Note
+---- ----
+api  handles login, payments and the public searc…
+db   main store
+
+   Team: front
+
+Name Note
+---- ----
+web  site
+
+Name Len
+---- ---
+api  #ERR
+web  #ERR
+db   #ERR
+
+Name Len
+---- ---
+api  
+InvalidArgument: Failed to evaluate expression " 1 / 0 ".
+web  
+InvalidArgument: Failed to evaluate expression " 1 / 0 ".
+db   
+InvalidArgument: Failed to evaluate expression " 1 / 0 ".
+
+True
+~~~
+
+في Windows PowerShell 5.1 نفس الجداول بفرقين: الاختصار بتلات نقط [[...]]، و [[-ShowError]] بيطبع الخطأ كامل بـ [[CategoryInfo]] و [[FullyQualifiedErrorId : mshExpressionError]]. وفي [[-GroupBy]] طلع [[db]] قبل [[api]] لأن [[Sort-Object]] في 5.1 مبيحافظش على الترتيب الأصلي للمتساوي (شوف [[-Stable]] في درس [[Sort-Object]]).
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Format-Table -Property Name, Note]] | الأعمدة اللي هتظهر، وبيقبل أعمدة محسوبة [[@{ Name = ...; Expression = { ... } }]]. ده اللي بيتملي في [[Format-Table Name, Note]] | دايمًا لما الجدول الافتراضي مش بيوريك اللي محتاجه |
+| [[Format-Table -HideTableHeaders]] | بيشيل سطر العناوين وسطر الشرط | ناتج هتنسخه أو هتقراه بعينك ومش محتاج عناوين |
+| [[Format-Table -Wrap]] | الكلام الطويل بيكمل في السطر اللي تحته بدل ما يتقص بـ [[…]] | عمود فيه رسالة خطأ أو وصف طويل ومش عايز تخسر آخره |
+| [[Format-Table -GroupBy Team]] | جدول صغير لكل قيمة من الخاصية دي، وفوقه [[Team: core]]. لازم ترتّب بنفس الخاصية الأول وإلا هيعمل جدول جديد كل ما القيمة تتغيّر | تعرض خدمات حسب الفريق، ملفات حسب الامتداد |
+| [[Format-Table -DisplayError]] | لو العمود المحسوب وقع، بيكتب [[#ERR]] مكانه بدل ما يسيبه فاضي | تكتشف إن العمود المحسوب فيه غلطة |
+| [[Format-Table -ShowError]] | بيطبع رسالة الخطأ نفسها تحت الصف ([[Failed to evaluate expression " 1 / 0 ".]]) | تعرف ليه العمود المحسوب وقع |
+| [[Format-Table -View StartTime]] | بيستخدم شكل جدول جاهز معرّف لنوع الـ object. العملية عندها view اسمه [[StartTime]] بيجمّع العمليات بتاريخ البداية (السطر طلع [[True]] لأن الناتج فيه [[StartTime.ToShortDateString()]]) | نادر: لما تعرف إن النوع ليه view جاهز يوفّر عليك اختيار الأعمدة |
 
 ---
 
@@ -837,6 +1022,78 @@ Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5
 
 ---
 
+## ٣. شيل المكرر: [[Get-Unique]] و [[Sort-Object -Unique]]
+
+~~~powershell
+1, 1, 2, 2, 2, 3, 1 | Get-Unique
+1, 1, 2, 2, 2, 3, 1 | Sort-Object | Get-Unique
+1, 1, 2, 3, 1 | Sort-Object -Unique
+'b', 'a', 'B' | Sort-Object | Get-Unique
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+1
+2
+3
+1
+1
+2
+3
+1
+2
+3
+a
+b
+B
+~~~
+
+| السطر | ليه |
+|---|---|
+| [[Get-Unique]] لوحده | بيشيل التكرار **اللي جنب بعض** بس، فالـ [[1]] الأخيرة فضلت |
+| [[Sort-Object \| Get-Unique]] | بعد الترتيب المكرر بقى جنب بعض، فاتشال كله |
+| [[Sort-Object -Unique]] | نفس النتيجة في خطوة |
+| [[Get-Unique]] على [[b]] و [[B]] | بيفرّق الكابيتال، فالاتنين فضلوا. [[Sort-Object -Unique]] مبيفرّقش (إلا بـ [[-CaseSensitive]]) |
+
+في Windows PowerShell 5.1 نفس النتايج، بس آخر سطر اترتّب [[a B b]] بدل [[a b B]] (ترتيب الكابيتال مختلف بين الاتنين).
+
+---
+
+## ٤. الترتيب بالتفصيل: [[-Property]] و [[-Stable]] و [[-Top]] و [[-Bottom]]
+
+~~~powershell
+$files = @(
+  [pscustomobject]@{ Name = 'b.log'; Size = 30 }
+  [pscustomobject]@{ Name = 'a.log'; Size = 10 }
+  [pscustomobject]@{ Name = 'c.log'; Size = 30 }
+  [pscustomobject]@{ Name = 'd.log'; Size = 20 }
+)
+($files | Sort-Object -Property Size -Descending).Name -join ', '
+($files | Sort-Object -Property Size -Stable).Name -join ', '
+($files | Sort-Object -Property Size -Top 2).Name -join ', '
+($files | Sort-Object -Property Size -Bottom 1).Name -join ', '
+('b', 'B', 'a' | Sort-Object -CaseSensitive) -join ', '
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+b.log, c.log, d.log, a.log
+a.log, d.log, b.log, c.log
+a.log, d.log
+c.log
+a, b, B
+~~~
+
+Windows PowerShell 5.1 أول سطر طلّع [[c.log, b.log, d.log, a.log]]: الملفين اللي حجمهم 30 اتبدّلوا عن ترتيبهم الأصلي. و [[-Stable]] و [[-Top]] و [[-Bottom]] مش موجودين هناك ([[A parameter cannot be found that matches parameter name ...]]). البديل [[Sort-Object Size | Select-Object -First 2]].
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Sort-Object -Property Size]] | الخاصية اللي هيرتّب بيها (أو أكتر من واحدة بفاصلة: [[Size, Name]]). ده اللي بيتملي في [[Sort-Object Size]] | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
+| [[Sort-Object -Stable]] | العناصر المتساوية (b و c حجمهم 30) بتفضل بنفس ترتيبها الأصلي. PowerShell 7 بس | لما الترتيب الأصلي ليه معنى، زي لوج مترتب بالوقت وانت بترتّب بالنوع: الوقت يفضل مترتب جوه كل نوع |
+| [[Sort-Object -Top 2]] | بيرتّب ويرجّع أول 2 بس (هنا الأصغر): نفس نتيجة [[Sort-Object Size \| Select-Object -First 2]] في أمر واحد. PowerShell 7 بس | «أصغر 5» أو مع [[-Descending]] «أكبر 5 ملفات» |
+| [[Sort-Object -Bottom 1]] | آخر N بعد الترتيب (هنا الأكبر). PowerShell 7 بس | «أكبر واحد» من غير [[-Descending]] |
+| [[Sort-Object -CaseSensitive]] | بيفرق بين الصغير والكابيتال: [[b]] قبل [[B]]. من غيره الاتنين واحد | أسماء ملفات على لينكس، أو أكواد [[a]] و [[A]] ليهم معنى مختلف |
+
+---
+
 ## الخلاصة
 
 | الخطوة | الحتة |
@@ -1015,6 +1272,45 @@ Minimum           : 3
 ~~~
 
 الأقواس جابت الـ object، و [[.Sum]] خدت المجموع، و [[/ 1MB]] قسمت على 1048576. وعشان رقمين بس بعد العلامة: [[[math]::Round(..., 2)]] (زي الـ solCode).
+
+---
+
+## ٣. كل الإحصائيات مرة واحدة: [[-AllStats]] و [[-StandardDeviation]]
+
+~~~powershell
+$t = 12, 15, 9, 30, 14
+$t | Measure-Object -AllStats | Select-Object Count, Average, Sum, Maximum, Minimum, StandardDeviation | Format-List
+($t | Measure-Object -StandardDeviation).StandardDeviation
+'one line here', 'two' | Measure-Object -Line -Word -Character | Format-List Lines, Words, Characters
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+
+Count             : 5
+Average           : 16
+Sum               : 80
+Maximum           : 30
+Minimum           : 9
+StandardDeviation : 8.15475321515004
+
+8.15475321515004
+
+Lines      : 2
+Words      : 4
+Characters : 16
+~~~
+
+في Windows PowerShell 5.1 أول سطرين طلعوا [[A parameter cannot be found that matches parameter name 'AllStats'.]] و [['StandardDeviation']]، والتالت زيه. في 5.1 اكتب [[-Sum -Average -Maximum -Minimum]] بإيدك.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Measure-Object -AllStats]] | العدد والمتوسط والمجموع والأكبر والأصغر والانحراف المعياري مرة واحدة. PowerShell 7 بس | ملخص سريع لأرقام: أحجام ملفات، أوقات استجابة، درجات حرارة |
+| [[Measure-Object -StandardDeviation]] | الانحراف المعياري: الأرقام بعيدة عن المتوسط قد إيه في المتوسط. هنا 8.15 لأن 30 بعيدة عن الباقي. PowerShell 7 بس | تعرف الأرقام ثابتة ولا متذبذبة، زي سرعة سيرفر: المتوسط كويس بس الانحراف كبير يعني فيه أوقات بطيئة جدًا |
+| [[Measure-Object -Average]] | المتوسط: المجموع على العدد (هنا 80 على 5 = 16). ومع [[-Property Length]] بيحسب متوسط خاصية بدل الأرقام نفسها | متوسط حجم الملفات أو وقت تشغيل |
+| [[Measure-Object -Maximum]] و [[Measure-Object -Minimum]] | أكبر وأصغر قيمة (30 و 9 هنا). بيشتغلوا على أرقام وتواريخ ونصوص، ومع [[-Property]] على خاصية معيّنة | أكبر ملف، أقدم تاريخ |
+| [[Measure-Object -Line]] | عدد السطور في النص (هنا 2) | زي [[wc -l]]: كام سطر في ملف لوج |
+| [[Measure-Object -Word]] | عدد الكلمات المفصولة بمسافات (4) | عدد كلمات مقال أو ملف |
+| [[Measure-Object -Character]] | عدد الحروف بالمسافات ([[one line here]] 13 + [[two]] 3 = 16) | طول رسالة قبل ما تبعتها لمكان ليه حد أقصى |
 
 ---
 
@@ -1199,6 +1495,37 @@ WEB.LOG
 
 ---
 
+## ٣. التلات مراحل بأسماءها، و [[-MemberName]]
+
+~~~powershell
+1..4 | ForEach-Object -Begin { $sum = 0 } -Process { $sum += $_ } -End { "sum = $sum" }
+'api', 'web' | ForEach-Object -MemberName ToUpper
+'a.txt', 'b.log' | ForEach-Object -MemberName Replace -ArgumentList '.', '_'
+New-Item -ItemType File a.txt, b.log | ForEach-Object -MemberName GetType | ForEach-Object Name
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+sum = 10
+API
+WEB
+a_txt
+b_log
+FileInfo
+FileInfo
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[ForEach-Object -Begin { $sum = 0 }]] | بيتنفّذ **مرة واحدة** قبل أول عنصر | تجهّز عدّاد أو لستة أو تفتح ملف قبل اللفة |
+| [[ForEach-Object -Process { $sum += $_ }]] | بيتنفّذ مع كل عنصر، و [[$_]] هو العنصر. ده اللي بيتملي لما تكتب [[ForEach-Object { ... }]] | الشغل نفسه على كل عنصر |
+| [[ForEach-Object -End { "sum = $sum" }]] | بيتنفّذ **مرة واحدة** بعد آخر عنصر | تطبع النتيجة النهائية: مجموع، عدد، ملخص |
+| [[ForEach-Object -MemberName ToUpper]] | بدل scriptblock: نادي method أو اقرا خاصية بالاسم على كل عنصر. [[ForEach-Object Name]] (اللي استخدمناه في آخر سطر) هو هو | method أو خاصية واحدة من غير [[{ $_.Name }]] |
+| [[ForEach-Object -MemberName Replace -ArgumentList '.', '_']] | نفس الحكاية، و [[-ArgumentList]] هي الـ arguments اللي هتتبعت للـ method: [[.Replace('.', '_')]] | method محتاجة قيم |
+
+لو كتبت 3 scriptblocks ورا بعض من غير أسماء ([[ForEach-Object { } { } { }]]) PowerShell بيفهمهم Begin و Process و End بالترتيب. الأسماء أوضح بكتير.
+
+---
+
 ## الخلاصة
 
 | الشكل | معناه |
@@ -1380,6 +1707,36 @@ Count Name
     1 .json
     1 .ts
 ~~~
+
+---
+
+## [[-Property]] بالاسم، والكابيتال، والنتيجة كـ hashtable
+
+~~~powershell
+$ev = 'Error', 'warn', 'error', 'Info', 'ERROR'
+($ev | Group-Object | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ", "
+($ev | Group-Object -CaseSensitive | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ", "
+$files = @([pscustomobject]@{ Name = 'a.js'; Ext = '.js' }, [pscustomobject]@{ Name = 'b.css'; Ext = '.css' }, [pscustomobject]@{ Name = 'c.js'; Ext = '.js' })
+$byExt = $files | Group-Object -Property Ext -AsHashTable -AsString
+$byExt['.js'].Name -join ', '
+$byExt.Keys.Count
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Error=3, Info=1, warn=1
+error=1, Error=1, ERROR=1, Info=1, warn=1
+a.js, c.js
+2
+~~~
+
+Windows PowerShell 5.1 نفس المجموعات بس بترتيب أول ظهور ([[Error=3, warn=1, Info=1]])، و 7 بيرتّبهم بالاسم. يعني متعتمدش على ترتيب [[Group-Object]]، ورتّب بـ [[Sort-Object Count -Descending]] لو محتاج.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Group-Object -Property Ext]] | الخاصية اللي هيجمّع بيها. من غيرها بيجمّع بالقيمة نفسها (زي النصوص في أول سطر). ده اللي بيتملي في [[Group-Object Ext]] | دايمًا تقريبًا: «الملفات حسب الامتداد»، «العمليات حسب الاسم» |
+| [[Group-Object -CaseSensitive]] | بيفرق بين [[Error]] و [[error]] و [[ERROR]] فعمل 3 مجموعات بدل واحدة | لوجات مكتوب فيها مستوى الخطأ بأشكال مختلفة وعايز تعرف مين بيكتب إيه |
+| [[Group-Object -AsHashTable]] | بدل لستة مجموعات، بيرجّع hashtable: المفتاح قيمة المجموعة، والقيمة العناصر | لما هتدوّر على مجموعة بالاسم كتير: [[$byExt['.js']]] أسرع وأوضح من [[Where-Object Name -eq '.js']] |
+| [[Group-Object -AsString]] | مع [[-AsHashTable]]: بيحوّل المفاتيح لنصوص. لما تجمّع بخاصيتين ([[Group-Object Extension, Length -AsHashTable]]) من غيره الأمر بيقع بـ [[The command cannot be run because using the AsHashTable parameter with more than one property requires adding the AsString parameter.]]. مع خاصية واحدة قيمتها نص (زي [[Ext]]) [[$byExt['.js']]] اشتغل في التجربة من غيره | لما تجمّع بأكتر من خاصية، أو الخاصية مش نص (تاريخ، رقم) وعايز تدوّر بالنص |
 
 ---
 
@@ -1610,6 +1967,126 @@ AMDRSSrcExt         14972
 ~~~
 
 [[Format-Table]] مش بيطلّع بيانات، بيطلّع **تعليمات رسم** للشاشة. فـ Export-Csv كتب التعليمات دي. القاعدة: [[Format-*]] آخر حاجة في السطر، ومفيش بعدها غير الشاشة.
+
+---
+
+## ٤. CSV من غير ملف: [[ConvertFrom-Csv]] و [[ConvertTo-Csv]]، و HTML بـ [[ConvertTo-Html]]
+
+[[Import-Csv]] و [[Export-Csv]] بيقروا ويكتبوا **ملف**. أخواتهم [[ConvertFrom-Csv]] و [[ConvertTo-Csv]] بيشتغلوا على **نص** في الذاكرة: نص جاي من برنامج تاني، أو هتبعته في رسالة.
+
+~~~powershell
+$rows = @'
+name,size
+a.txt,120
+b.txt,80
+'@ | ConvertFrom-Csv
+$rows | ForEach-Object { "$($_.name) $($_.size.GetType().Name)" }
+($rows | Sort-Object { [int]$_.size } | Select-Object -First 1).name
+$rows | ConvertTo-Csv
+$rows | ConvertTo-Csv -NoTypeInformation -Delimiter ';' | Select-Object -Skip 1
+$html = $rows | ConvertTo-Html -Title 'Files' -PreContent '<h1>Files</h1>' -Property name, size
+$html.GetType().Name
+($html | Select-String '<tr>|<th>|<td>' | Select-Object -First 3).Line.Trim()
+$rows | ConvertTo-Html -Fragment | Select-Object -First 4
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+a.txt String
+b.txt String
+b.txt
+"name","size"
+"a.txt","120"
+"b.txt","80"
+WARNING: Parameter 'NoTypeInformation' is obsolete. This parameter is obsolete and has no effect. The default behavior is to not include type information. Use -IncludeTypeInformation to include type information.
+"a.txt";"120"
+"b.txt";"80"
+Object[]
+<tr><th>name</th><th>size</th></tr>
+<tr><td>a.txt</td><td>120</td></tr>
+<tr><td>b.txt</td><td>80</td></tr>
+<table>
+<colgroup><col/><col/></colgroup>
+<tr><th>name</th><th>size</th></tr>
+<tr><td>a.txt</td><td>120</td></tr>
+~~~
+
+في Windows PowerShell 5.1 فرقين: [[ConvertTo-Csv]] من غير parameters بيطلّع سطر زيادة في الأول [[#TYPE System.Management.Automation.PSCustomObject]]، ومفيش التحذير (هناك [[-NoTypeInformation]] لسه لازم عشان يشيل السطر ده).
+
+| اللي اتشاف | معناه |
+|---|---|
+| [[size]] نوعه [[String]] | CSV كله نص. عشان كده الترتيب كان بـ [[{ [int]$_.size }]]: من غيره [["120"]] قبل [["80"]] (ترتيب حروف) |
+| [[-Delimiter ';']] | فاصل غير الـ comma |
+| [[Select-Object -Skip 1]] | يشيل سطر العناوين لو هتلزق الصفوف في ملف موجود |
+| [[ConvertTo-Html]] | صفحة HTML كاملة (لستة سطور [[Object[]]]) فيها جدول. [[-Title]] و [[-PreContent]] و [[-Property]] بيتحكموا فيها |
+| [[ConvertTo-Html -Fragment]] | الجدول بس من غير [[<html>]]، عشان تحطه جوه صفحة أو إيميل |
+
+تقرير HTML في سطر: [[Get-Service | Select-Object Name, Status | ConvertTo-Html | Set-Content report.html]]، وافتحه بـ [[Invoke-Item report.html]].
+
+---
+
+## ٥. parameters الـ CSV: الكتابة والقراية بالتفصيل
+
+~~~powershell
+$rows = @([pscustomobject]@{ Name = 'api'; Port = 3000 }, [pscustomobject]@{ Name = 'web'; Port = 8080 })
+$rows | Export-Csv -Path s.csv
+Get-Content s.csv
+$rows | Export-Csv -Path t.csv -IncludeTypeInformation
+(Get-Content t.csv)[0]
+$rows | Export-Csv -Path q.csv -UseQuotes AsNeeded
+Get-Content q.csv
+$rows | Export-Csv -Path f.csv -QuoteFields Name
+Get-Content f.csv
+try { [pscustomobject]@{ Name = 'db' } | Export-Csv -Path s.csv -Append -ErrorAction Stop } catch { $_.Exception.Message }
+[pscustomobject]@{ Name = 'db' } | Export-Csv -Path s.csv -Append -Force
+Get-Content s.csv
+(Get-Culture).TextInfo.ListSeparator
+$rows | Export-Csv -Path u.csv -UseCulture
+(Import-Csv -Path u.csv -UseCulture)[0].Name
+'api;3000', 'web;8080' | Set-Content semi.csv
+(Import-Csv -Path semi.csv -Delimiter ';' -Header Name, Port)[1].Port
+'Name,City', 'Ali,القاهرة' | Set-Content ar.csv -Encoding utf8
+(Import-Csv -Path ar.csv -Encoding utf8).City
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+"Name","Port"
+"api","3000"
+"web","8080"
+#TYPE System.Management.Automation.PSCustomObject
+Name,Port
+api,3000
+web,8080
+"Name",Port
+"api",3000
+"web",8080
+Cannot append CSV content to the following file: s.csv. The appended object does not have a property that corresponds to the following column: Port. To continue with mismatched properties, add the -Force parameter, and then retry the command.
+"Name","Port"
+"api","3000"
+"web","8080"
+"db",
+,
+api
+8080
+القاهرة
+~~~
+
+في Windows PowerShell 5.1 فرقين مهمين: أول سطر في أي ملف بيطلع [[#TYPE System.Management.Automation.PSCustomObject]] من غير ما تطلبه، و [[-IncludeTypeInformation]] و [[-UseQuotes]] و [[-QuoteFields]] مش موجودين. عشان كده هتلاقي سكربتات قديمة كتير فيها [[-NoTypeInformation]]: في 5.1 بيشيل السطر ده، وفي 7.7 بقى ملوش لازمة وبيطلع [[WARNING: Parameter 'NoTypeInformation' is obsolete.]]
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Export-Csv -Path s.csv]] | الملف اللي هيتكتب. كل خاصية عمود، وكل object سطر | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
+| [[Export-Csv -IncludeTypeInformation]] | بيزوّد سطر [[#TYPE]] فوق باسم نوع الـ object. PowerShell 7 بس (في 5.1 ده الافتراضي) | نادر: برنامج قديم بيقرا الملف ومستني السطر ده |
+| [[Export-Csv -UseQuotes AsNeeded]] | علامات التنصيص بس لما القيمة محتاجاها (فيها فاصلة أو تنصيص أو سطر جديد). القيم: [[Always]] (الافتراضي) و [[AsNeeded]] و [[Never]]. PowerShell 7 بس | ملف هيتقري ببرنامج بيعتبر [["3000"]] نص مش رقم |
+| [[Export-Csv -QuoteFields Name]] | التنصيص للأعمدة دي بس | عمود واحد ممكن يبقى فيه فواصل (أسماء، عناوين) والباقي أرقام |
+| [[Export-Csv -Append]] | بيزوّد سطور في آخر ملف موجود بدل ما يمسحه. لو الـ object ناقصه عمود موجود في الملف بيرفض بالرسالة اللي فوق | تقرير يومي بيتجمّع في ملف واحد |
+| [[Export-Csv -Force]] | مع [[-Append]]: يكتب حتى لو الأعمدة مش متطابقة، والعمود الناقص بيتساب فاضي ([["db",]]). ومن غير [[-Append]] بيكتب فوق ملف read-only | لما الـ objects عندها أعمدة مختلفة شوية وانت موافق على الخانات الفاضية |
+| [[Export-Csv -UseCulture]] | بيستخدم فاصل اللستة بتاع إعدادات ويندوز بدل الفاصلة. الجهاز ده عليه [[,]] فمتغيّرش حاجة، لكن أجهزة كتير (ألماني، فرنسي) عليها [[;]] | ملف هيتفتح في Excel على جهاز إعداداته فاصلها [[;]]: من غير الـ parameter ده Excel هيحط كل السطر في خانة واحدة |
+| [[Export-Csv -Encoding utf8]] | الـ encoding بتاع الملف. 7 بيكتب UTF-8 من غير BOM افتراضيًا، و 5.1 بيكتب ASCII: جربت [[القاهرة]] من غير [[-Encoding]] في 5.1 فاتكتبت [["???????"]] | أي بيانات فيها عربي في 5.1: [[-Encoding utf8]] دايمًا. وفي 7 فيه كمان [[utf8BOM]] لو البرنامج اللي هيفتح الملف محتاج BOM |
+| [[Import-Csv -Path ar.csv]] | الملف اللي هيتقري. السطر الأول بيبقى أسماء الخصائص | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
+| [[Import-Csv -Delimiter ';']] | الفاصل بين الخانات لو مش فاصلة | ملفات من برامج أو أجهزة أوروبية فاصلها [[;]] |
+| [[Import-Csv -Header Name, Port]] | أسماء الأعمدة لو الملف مفيهوش سطر عناوين. من غيره أول سطر بيتاكل كعناوين | ملفات لوج أو تصدير من غير عناوين |
+| [[Import-Csv -UseCulture]] | بيقرا بفاصل إعدادات ويندوز. نفس الملف اللي اتكتب بـ [[-UseCulture]] اتقري صح ([[api]]) | تقرا ملف اتحفظ من Excel على نفس الجهاز |
+| [[Import-Csv -Encoding utf8]] | بيقول للقراية الملف بأنهي encoding، فالعربي ([[القاهرة]]) طلع صح. جربت كمان ملف UTF-8 من غير BOM من غير [[-Encoding]]: اتقري صح في 7.7 و 5.1 | ملفات بـ encoding غير UTF-8، زي [[unicode]] أو encoding قديم. اكتبه صريح في السكربتات عشان متعتمدش على التخمين |
 
 ---
 

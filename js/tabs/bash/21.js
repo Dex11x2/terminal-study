@@ -1253,7 +1253,7 @@ else
   echo "node_modules already there"
 fi`,
           ref: [
-            { t: R`Compound Commands (if، والاختبار بالأقواس المزدوجة)`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`bash(1): Compound Commands (if، والاختبار بالأقواس المزدوجة) و CONDITIONAL EXPRESSIONS`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
             { t: R`POSIX: test ([ ])`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/test.html" },
             { t: R`find(1): -size و التقريب لفوق`, url: "https://man7.org/linux/man-pages/man1/find.1.html" },
           ],

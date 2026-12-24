@@ -1854,7 +1854,7 @@ const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   let file = path.join(root, decodeURIComponent(url.pathname));
-  if (!file.startsWith(root)) { res.writeHead(403).end(); return; }      // no ../ out of the folder
+  if (!file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }      // no ../ out of the folder
   if (file.endsWith(path.sep)) file = path.join(file, "index.html");
   try {
     const body = await fs.readFile(file);

@@ -2,10 +2,11 @@
 MORE("cmd", [
     {
       t: "المتغيرات والاختصارات",
+      pre: ["cmd/where", "cmd/&& و || و &"],
       l: 2,
       n: "",
       time: R`حوالي نص ساعة`,
-      goal: [R`تعمل متغيرات للجلسة، وتعرف الفرق بين [[set]] و [[setx]].`, R`تعمل اختصارات لأوامرك الطويلة بـ [[doskey]]، وتخليها تتحمّل مع كل نافذة.`],
+      goal: [R`تعمل متغيرات للجلسة، وتعرف الفرق بين [[set]] و [[setx]].`, R`تعمل اختصارات لأوامرك الطويلة بـ [[doskey]]، وتخليها تتحمّل مع كل نافذة.`, R`تزوّد فولدر للـ PATH في النافذة دي بس بـ [[path]]، وتعرف ليه برنامج بيكسب على التاني.`],
       use: { prog: R`[[PATH]] متغير. و«الأمر مش موجود» بعد تسطيب برنامج سببها غالبًا إن النافذة المفتوحة لسه شايفة [[PATH]] القديم.`, work: R`سكربتات البناء بتقرا إعداداتها من متغيرات.` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
@@ -265,6 +266,7 @@ C:\Users\ali
       items: [
         {
           cmd: "set / setx",
+          ref: [{ t: "Microsoft Learn: set", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/set_1" }, { t: "Microsoft Learn: setx", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setx" }],
           title: "متغيرات البيئة",
           desc: R`متغيرات البيئة قيم بيشوفها أي برنامج بتشغّله، زي [[PATH]] (الفولدرات اللي بيدوّر فيها على البرامج) و [[USERPROFILE]] و [[TEMP]]. [[set]] لوحده بيعرضهم كلهم، و [[set PORT=3000]] بيعمل متغير للنافذة دي بس، ومن غير مسافات حوالين [[=]]. وبتقرا القيمة بالمتغير بين علامتين [[%]]: [[echo %PORT%]]، زي [[$PORT]] في bash.
 
@@ -453,7 +455,7 @@ set
 
 بيطبع كل المتغيرات بالشكل [[اسم=قيمة]]، مترتبين أبجديًا، وهما كتير. سطرين منهم:
 
-~~~text الناتج (جزء)
+~~~text الناتج (جزء، اتشغّل فعلًا)
 ALLUSERSPROFILE=C:\ProgramData
 APPDATA=C:\Users\ali\AppData\Roaming
 ...
@@ -461,7 +463,7 @@ APPDATA=C:\Users\ali\AppData\Roaming
 
 ولو كتبت بعده بداية اسم بيطبع اللي بيبدأوا بيها بس. [[set USER]]:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 USERDOMAIN=MYPC
 USERDOMAIN_ROAMINGPROFILE=MYPC
 USERNAME=ali
@@ -484,7 +486,7 @@ USERPROFILE=C:\Users\ali
 
 في CMD المسافة جزء من الاسم والقيمة. جرّبت [[set PORT = 3000]] وبعدها [[set PORT]]:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 PORT = 3000
 ~~~
 
@@ -496,17 +498,17 @@ PORT = 3000
 
 [[%PORT%]]: الاسم بين علامتين [[%]] معناه «حط القيمة هنا». CMD بيبدّل [[%PORT%]] بـ [[3000]] **قبل** ما ينفّذ السطر، فـ [[echo]] بيشوف [[echo 3000]]:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 3000
 ~~~
 
 ولو المتغير مش موجود (افتح نافذة جديدة وجرّب)، CMD بيسيب الكلام زي ما هو:
 
-~~~text الناتج في نافذة جديدة
+~~~text الناتج في نافذة جديدة (اتشغّل فعلًا)
 %PORT%
 ~~~
 
-> «قبل ما ينفّذ السطر» دي مهمة: جرّبت [[set PORT=3000& echo %PORT%]] **في سطر واحد** وطبع [[%PORT%]]، لأن CMD بدّل [[%PORT%]] في السطر كله قبل ما [[set]] يشتغل. لما تكتبهم في سطرين بيشتغل عادي. وده بالظبط موضوع درس «%errorlevel% و !errorlevel!».
+> «قبل ما ينفّذ السطر» دي مهمة: جرّبت [[set PORT=3000& echo %PORT%]] **في سطر واحد** وطبع [[%PORT%]]، لأن CMD بدّل [[%PORT%]] في السطر كله قبل ما [[set]] يشتغل. لما تكتبهم في سطرين بيشتغل عادي. وجوه ملف [[.bat]] نفس السطر طبع [[ECHO is off.]]: المتغير اللي مش موجود جوه ملف بيبقى فاضي مش الاسم زي ما هو، فبقى [[echo]] لوحده. وده بالظبط موضوع درس «%errorlevel% و !errorlevel!».
 
 ---
 
@@ -514,8 +516,8 @@ PORT = 3000
 
 [[PATH]] أهم متغير: لستة فولدرات مفصولة بـ [[;]]، ولما تكتب اسم برنامج ([[git]] مثلًا)، CMD بيدوّر عليه فيهم بالترتيب (درس where). الناتج سطر واحد طويل جدًا، أوله هنا:
 
-~~~text الناتج (أول ٦٠ حرف)
-C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.6.0_x6
+~~~text الناتج (أول ٦٠ حرف، اتشغّل فعلًا)
+C:\Users\ali\AppData\Local\Microsoft\WindowsApps\Microsoft
 ~~~
 
 (طلّعت أول ٦٠ حرف بـ [[%PATH:~0,60%]]: [[:~0,60]] بعد الاسم معناها «من الحرف رقم 0، خد 60 حرف».)
@@ -529,9 +531,63 @@ C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.6.0_x6
 - [[API_URL]] الاسم، **من غير [[=]]**: في setx الاسم والقيمة مفصولين بمسافة.
 - [[" "]] حوالين القيمة عشان فيها رموز زي [[:]] و [[/]]، وأي قيمة فيها مسافة لازم كده.
 
-حسب توثيق setx بيطبع [[SUCCESS: Specified value was saved.]]. بس النافذة اللي انت فيها **مش بتتغيّر**: [[echo %API_URL%]] فيها هيطبع [[%API_URL%]]. النوافذ اللي هتفتحها بعد كده بس هي اللي هتلاقيه، لأن كل نافذة بتاخد نسختها من المتغيرات وهي بتفتح. ومشغّلتهوش هنا لأنه بيغيّر إعدادات اليوزر بشكل دايم.
+جربته على متغير تجربة اسمه [[LAB_COURSE_URL]] ومسحته بعدها:
+
+~~~cmd
+setx LAB_COURSE_URL "http://localhost:3000"
+echo here=%LAB_COURSE_URL%
+reg query HKCU\Environment /v LAB_COURSE_URL
+reg delete HKCU\Environment /v LAB_COURSE_URL /f
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+
+SUCCESS: Specified value was saved.
+here=
+
+HKEY_CURRENT_USER\Environment
+    LAB_COURSE_URL    REG_SZ    http://localhost:3000
+
+The operation completed successfully.
+~~~
+
+- النافذة اللي انت فيها **مش بتتغيّر**: [[here=]] فاضي (جوه ملف .bat؛ في النافذة مباشرة [[echo %LAB_COURSE_URL%]] بيطبع الاسم زي ما هو). النوافذ اللي هتفتحها بعد كده من Start أو Explorer بس هي اللي هتلاقيه، لأن كل نافذة بتاخد نسختها من المتغيرات وهي بتفتح.
+- اتكتب في [[HKCU\Environment]]: ده مكان متغيرات اليوزر الدايمة، و [[reg query]] بيأكده.
+- [[reg delete ... /f]] بيشيله تاني. (setx مالوش أمر مسح؛ [[setx NAME ""]] بيسيبه موجود بقيمة فاضية.)
 
 و [[setx ... /m]] (machine) لكل اليوزرز، ومحتاج أدمن.
+
+---
+
+## ٦. setx بيقرا القيمة من ملف أو من الريجستري
+
+setx مش بس [[الاسم القيمة]]: يقدر يطلّع القيمة من ملف نصي (سطر كذا، كلمة كذا) أو من قيمة في الريجستري. اتجرّب على متغيرات معمل اسمها كلها بيبدأ بـ [[LAB_COURSE_]] ومفتاح [[HKCU\Software\LabCourse]]، واتمسحوا كلهم في الآخر بـ [[reg delete]]، وعلى ملف [[app.cfg]] ده:
+
+~~~text app.cfg
+name shop-api
+version 2.4.1
+port 3000
+db host=127.0.0.1,user=lab
+~~~
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[setx /f]] | الملف اللي هتقرا منه، ومعاه لازم [[/a]] أو [[/r]] أو [[/x]] | [[setx /f app.cfg]] لوحده مش كفاية: لازم تقوله أنهي حتة |
+| [[setx /x]] | اعرض الملف بإحداثيات كل كلمة، من غير ما تحفظ حاجة | [[setx /f app.cfg /x]] طبع [[(0,0 name)(0,1 shop-api)]] و [[(1,0 version)(1,1 2.4.1)]] و [[(2,0 port)(2,1 3000)]]: السطر الأول رقمه **0** مش 1، والكلمة الأولى 0. شغّله الأول دايمًا عشان تعرف الأرقام |
+| [[setx /a]] | خد الكلمة اللي في السطر [[x]] والمكان [[y]] بالظبط | [[setx LAB_COURSE_VER /f app.cfg /a 1,1]] طبع [[Extracted value: 2.4.1.]] و [[SUCCESS: Specified value was saved.]]، و [[reg query HKCU\Environment /v LAB_COURSE_VER]] لقاه [[2.4.1]] |
+| [[setx /r]] | زي [[/a]] بس الإحداثيات من مكان كلمة بتدوّر عليها | [[setx LAB_COURSE_PORT /f app.cfg /r 0,1 port]]: لقى [[port]]، ونفس السطر (0) والكلمة اللي بعدها (1)، فحفظ [[3000]]. أحسن من [[/a]] لو ترتيب السطور بيتغير. ولو الكلمة مش موجودة: [[ERROR: Coordinates (0,1) do not exist or specified text not found.]] وكود 1 |
+| [[setx /d]] | فواصل زيادة غير المسافة والـ tab | من غيره [[host=127.0.0.1,user=lab]] كلمة واحدة [[(3,1 ...)]]. بـ [[/x /d "=,"]] اتقسمت [[(3,1 host)(3,2 127.0.0.1)(3,3 user)(3,4 lab)]]، و [[setx LAB_COURSE_DBUSER /f app.cfg /a 3,4 /d "=,"]] حفظ [[lab]] |
+| [[setx /k]] | خد القيمة من الريجستري: المسار كامل وآخره اسم القيمة | بعد [[reg add HKCU\Software\LabCourse /v Channel /d stable /f]]، [[setx LAB_COURSE_CH /k HKEY_CURRENT_USER\Software\LabCourse\Channel]] طبع [[Extracted value: "stable".]] واتحفظ [[stable]]. المسار لازم مكتوب [[HKEY_CURRENT_USER]] بالاسم الطويل |
+| [[setx /m]] | احفظ للجهاز كله ([[HKLM]]) مش لليوزر بس | من نافذة عادية [[setx LAB_COURSE_M test /m]] طلّع [[ERROR: Access to the registry path is denied.]] وكود 1، ومتحفظش حاجة. محتاج نافذة أدمن |
+
+ليه ده مفيد؟ سكربت تسطيب ممكن يقرا رقم النسخة من ملف الإعدادات ويحفظه متغير من غير ما تكتب [[for /f]]. بس افتكر إن setx بيكتب للنوافذ **الجديدة** بس، فالسكربت نفسه مش هيشوف المتغير؛ وجوه السكربت [[for /f]] و [[set]] أنسب.
+
+والمسح بعد التجربة (متغيرات اليوزر في [[HKCU\Environment]]):
+
+~~~cmd
+for %v in (LAB_COURSE_VER LAB_COURSE_PORT LAB_COURSE_DBUSER LAB_COURSE_CH) do reg delete HKCU\Environment /v %v /f
+reg delete HKCU\Software\LabCourse /f
+~~~
 
 ---
 
@@ -559,6 +615,7 @@ C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.6.0_x6
         },
         {
           cmd: "doskey",
+          ref: [{ t: "Microsoft Learn: doskey", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/doskey" }],
           title: "اختصارات",
           desc: R`[[doskey]] بيعمل اختصارات (macros) للأوامر الطويلة، زي [[alias]] في bash. الشكل: الاسم الجديد، و [[=]]، والأمر الحقيقي. فـ [[doskey gs=git status]] بيخلي [[gs]] تشغّل git status.
 
@@ -716,7 +773,7 @@ ll src /s    ←  dir /a src /s
 
 [[/macros]] اعرض الاختصارات اللي عملتها. جرّبته بعد السطرين:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 ll=dir /a $*
 gs=git status
 ~~~
@@ -727,12 +784,29 @@ gs=git status
 
 الاختصار بيتبدّل بس لما **انت** تكتبه بالكيبورد في نافذة CMD، لأن doskey قاعد على الكيبورد مش جوه CMD. جرّبت أبعت نفس الأوامر لـ CMD من غير كيبورد (بـ pipe من برنامج تاني): [[doskey /macros]] عرضهم، بس [[ll]] طلّع:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 'll' is not recognized as an internal or external command,
 operable program or batch file.
 ~~~
 
 ونفس السبب بيخلّيه مش شغال جوه ملفات bat ولا في PowerShell. والاختصارات بتروح لما تقفل النافذة. عشان تفضل: حطهم في ملف نص (كل سطر [[gs=git status]]) وحمّلهم بـ [[doskey /macrofile=macros.txt]]، أو في ملف بيشتغل مع كل نافذة (درس title و mode con).
+
+---
+
+## باقي الـ switches
+
+جربتهم في نافذة كونسول حقيقية (doskey مبيشتغلش من غير كونسول)، والناتج في ملف:
+
+| الـ switch | بيعمل إيه | اللي طلع عندي |
+|---|---|---|
+| [[doskey /macros]] | يعرض اختصارات cmd.exe | [[ll=dir /a ]] و [[gs=git status]] |
+| [[doskey /exename]] | الاختصار لبرنامج تاني غير cmd.exe | [[doskey /exename=powershell.exe gs=git status -sb]] وبعدها [[/macros:all]] طبع قسم cmd.exe بالاتنين وقسم powershell.exe بـ [[gs=git status -sb]] |
+| [[doskey /macrofile]] | يحمّل اختصارات من ملف (سطر لكل [[name=command]]) | [[/macrofile=macros.txt]] حمّل [[gs]] و [[ll]] |
+| [[doskey /history]] | الأوامر اللي كتبتها بإيدك في النافذة دي | جوه ملف bat طلع فاضي: بيسجّل الكتابة بالإيد بس |
+| [[doskey /listsize]] | عدد الأوامر اللي التاريخ بيحفظها | [[/listsize=5]] مطبعش حاجة وكود 0 |
+| [[doskey /reinstall]] | يركّب doskey من جديد (الوثائق بتقول بيمسح التاريخ) | الاختصارات فضلت زي ما هي بعده على ويندوز 11 |
+
+وتعريف غلط زي [[doskey /x]] طبع [[Invalid macro definition.]] بس الكود فضل 0، فمتعتمدش على errorlevel مع doskey.
 
 ---
 
@@ -754,11 +828,195 @@ operable program or batch file.
           sol: R`[[doskey ll=dir /a $*]] مش بيطبع حاجة. [[ll]] بعدها بيطبع dir بالملفات المخفية، و [[ll src]] بيعرض src لأن [[$*]] بتاخد أي حاجة بعد ll.
 
 الـ alias بيروح لما تقفل النافذة، ومش بيشتغل في PowerShell ولا جوه ملفات bat. لو [[ll]] قالك is not recognized، يبقى انت في نافذة جديدة أو في PowerShell. و [[doskey /macros]] بيعرض كل الـ aliases اللي عملتها.`
-        }
+        },
+        {
+          cmd: "path",
+          title: "أمر path: اعرض وغيّر الـ PATH للنافذة دي بس",
+          desc: R`[[path]] أمر داخلي في CMD بيعرض أو بيغيّر متغير [[PATH]]: لستة الفولدرات اللي CMD بيدوّر فيها لما تكتب اسم برنامج من غير مساره.
+
+- [[path]] لوحده: يطبع [[PATH=...]].
+- [[path C:\tools;%PATH%]]: يحط فولدر **قدام** الموجود، فبرامجه تكسب.
+- [[path ;]]: يفضّي الـ PATH (مفيش برامج خارجية خالص غير بالمسار الكامل).
+
+التغيير ده للنافذة دي بس، وبيروح لما تقفلها. التغيير الدائم بـ [[setx]] أو من إعدادات ويندوز (درس [[set / setx]]).`,
+          example: R`path
+path %CD%\tools;%PATH%
+path
+where mytool
+path ;`,
+          try: R`اعمل فولدر [[tools]] فيه [[mytool.bat]] بيطبع [[hello from mytool]]. اكتب [[mytool]] (هيقول not recognized)، وبعدين [[path %CD%\tools;%PATH%]] وجرّب تاني. افتح نافذة CMD جديدة وجرّب: لسه شغال؟`,
+          teach: R`## الفكرة
+
+لما تكتب [[git]]، CMD بيدوّر على [[git.exe]] (أو [[.bat]] أو [[.cmd]]...) في الفولدر الحالي الأول، وبعدين في كل فولدر في [[PATH]] بالترتيب، وأول واحد يلاقيه هو اللي بيشتغل. [[path]] بيعرض اللستة دي ويغيّرها للنافذة الحالية.
+
+جهّزت [[C:\lab\tools\mytool.bat]] فيه [[@echo hello from mytool]]، وعشان الناتج يبقى قصير بدأت بـ PATH صغير ([[set "PATH=C:\Windows\System32;C:\Windows"]] جوه [[setlocal]]). اتشغّل في cmd.exe على ويندوز 11.
+
+---
+
+## ١. [[path]]: اعرض
+
+~~~text الناتج (اتشغّل فعلًا)
+PATH=C:\Windows\System32;C:\Windows
+~~~
+
+نفس [[echo %PATH%]] بس بكلمة [[PATH=]] قدامه. الفولدرات مفصولة بـ [[;]]. على جهازك الحقيقي هيطلع سطر طويل جدًا، فاعرضه سطر لكل فولدر:
+
+~~~cmd
+for %p in ("%PATH:;=" "%") do @echo %~p
+~~~
+
+[[%PATH:;=" "%]] بيبدّل كل [[;]] بـ [[" "]]، فكل فولدر بقى بين تنصيص لوحده، و [[for]] بيلف عليهم.
+
+---
+
+## ٢. [[path %CD%\tools;%PATH%]]: زوّد فولدر
+
+~~~text الناتج (اتشغّل فعلًا)
+'mytool' is not recognized as an internal or external command,
+operable program or batch file.
+PATH=C:\lab\tools;C:\Windows\System32;C:\Windows
+hello from mytool
+~~~
+
+(من [[call mytool]] ثم [[path %CD%\tools;%PATH%]] ثم [[path]] ثم [[call mytool]].)
+
+- [[%PATH%]] في الآخر **مهم**: هو اللي بيحط القديم بعد الجديد. لو كتبت [[path C:\lab\tools]] لوحده، الـ PATH بقى الفولدر ده بس، و [[where]] و [[findstr]] وكل حاجة تانية وقفت.
+- **قدام ولا ورا؟** [[path C:\tools;%PATH%]] الجديد يكسب لو فيه برنامج بنفس الاسم في مكان تاني. [[path %PATH%;C:\tools]] القديم يكسب. للتجربة السريعة لنسخة جديدة من أداة: قدام.
+- [[call]] قبل اسم ملف [[.bat]] جوه سكربت، وإلا السكربت بيتنقل له ومبيرجعش (درس [[call :label]]).
+
+---
+
+## ٣. [[path ;]]: فضّيه
+
+~~~text الناتج (اتشغّل فعلًا)
+PATH=(null)
+'where' is not recognized as an internal or external command,
+operable program or batch file.
+~~~
+
+PATH فاضي = CMD مش لاقي أي برنامج خارجي ([[where.exe]] نفسه برنامج). الأوامر الداخلية ([[dir]] و [[echo]] و [[cd]]) شغالة عادي لأنها جوه cmd.exe. مفيد تختبر سكربت إنه مش معتمد على حاجة في الـ PATH، بس استخدمه جوه [[setlocal]].
+
+---
+
+## ٤. التغيير بيعيش قد إيه؟
+
+| | النافذة دي | نافذة جديدة | بعد ما تقفل |
+|---|---|---|---|
+| [[path ...]] أو [[set PATH=...]] | اتغيّر | زي الأول | راح |
+| جوه [[setlocal]] | لحد [[endlocal]] | | |
+| [[setx PATH ...]] | زي الأول | اتغيّر | فضل |
+
+جربت [[path ;]] جوه [[setlocal]]، وبعد [[endlocal]] رجع زي ما كان ([[path | find /c "System32"]] طبع [[1]]). و [[cmd /d /c "path C:\only & path"]] غيّره جوه نافذة جديدة بس، والنافذة الأصلية مااتأثرتش.
+
+**متعملش [[setx PATH "%PATH%;C:\x"]]**: [[%PATH%]] في النافذة = PATH بتاع النظام + بتاعك متلزقين، فـ setx بيكتب الاتنين في بتاعك، وبيقص أي حاجة بعد 1024 حرف. التغيير الدائم من Settings › «Edit environment variables for your account» أسلم.
+
+---
+
+## ٥. [[PATHEXT]]: ليه [[mytool]] من غير [[.bat]] اشتغل؟
+
+~~~text الناتج (اتشغّل فعلًا: echo %PATHEXT%)
+.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL
+~~~
+
+لما الاسم من غير امتداد، CMD بيجرّب الامتدادات دي بالترتيب في كل فولدر. فلو فيه [[mytool.exe]] و [[mytool.bat]] في نفس الفولدر، الـ [[.exe]] يكسب.
+
+---
+
+## الخلاصة
+
+| عايز | اكتب |
+|---|---|
+| تشوف الـ PATH | [[path]] |
+| سطر لكل فولدر | [[for %p in ("%PATH:;=" "%") do @echo %~p]] |
+| فولدر قدام للنافذة دي | [[path C:\tools;%PATH%]] |
+| مين هيشتغل | [[where mytool]] |
+| تفضّيه للتجربة | [[setlocal & path ;]] |
+
+في PowerShell: [[$env:Path]]، والتغيير بـ [[$env:Path = "C:\tools;" + $env:Path]].`,
+          lines: [
+            R`بيطبع [[PATH=]] وبعده كل الفولدرات اللي CMD بيدوّر فيها، مفصولة بـ [[;]].`,
+            R`بيحط فولدر [[tools]] جوه الفولدر الحالي قدام الـ PATH القديم كله ([[%PATH%]] في الآخر). من دلوقتي [[mytool]] بيشتغل من أي مكان في النافذة دي بس.`,
+            R`تتأكد إن التغيير حصل: أول فولدر بقى [[C:\lab\tools]].`,
+            R`[[where]] بيقولك المسار اللي هيشتغل فعلًا لما تكتب [[mytool]]: [[C:\lab\tools\mytool.bat]].`,
+            R`بيفضّي الـ PATH خالص: [[path]] بعدها طبع [[PATH=(null)]]، وأي برنامج خارجي (حتى [[where]]) بقى not recognized. استخدمه جوه [[setlocal]] بس.`,
+          ],
+          deep: {
+            why: R`أداة نزّلتها في فولدر ومش عايز تحطها في الـ PATH الدائم، أو نسختين من Node أو Python وعايز تجرّب واحدة في النافذة دي بس، أو سكربت بناء محتاج أدوات من فولدر المشروع. [[path]] بيعمل ده من غير ما يلمس إعدادات الجهاز.`,
+            how: R`[[path]] أمر داخلي بيغيّر متغير [[PATH]] في بيئة cmd.exe الحالية، زي [[set PATH=]] بالظبط. أي برنامج تشغّله بعدها بياخد نسخة من البيئة دي، لكن النوافذ التانية والجهاز مش بيتأثروا. والبحث: الفولدر الحالي الأول (إلا لو [[NoDefaultCurrentDirectoryInExePath]] متعرّف)، بعدين فولدرات PATH بالترتيب، وفي كل فولدر امتدادات [[PATHEXT]] بالترتيب.`,
+            when: R`في أول سكربت بناء ([[path %~dp0tools;%PATH%]] عشان أدوات المشروع تكسب)، أو تجرّب نسخة أداة، أو تكتشف ليه نسخة غلط بتشتغل (مع [[where]])، أو تختبر سكربت بـ PATH فاضي.`,
+            mistakes: R`تنسى [[;%PATH%]] فالـ PATH يبقى فولدر واحد وكل الأوامر تقف. تحط الفولدر ورا وتستغرب إن النسخة القديمة لسه بتشتغل. تستخدم [[setx PATH %PATH%;...]] فتلزق PATH النظام في بتاعك وتقصه عند 1024. تفتكر إن [[path]] في نافذة بيأثر على نافذة تانية مفتوحة.`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**مراجعة:** اطبع فولدرات الـ PATH بتاعك سطر لكل فولدر، وعدّهم.`, done: R`طلع سطر لكل فولدر، و [[find /c /v ""]] طلّع العدد.`, sol: R`~~~cmd
+for %p in ("%PATH:;=" "%") do @echo %~p
+(for %p in ("%PATH:;=" "%") do @echo %~p) | find /c /v ""
+~~~
+
+~~~text الناتج (اتشغّل فعلًا بـ PATH المعمل الصغير)
+C:\Windows\System32
+C:\Windows
+2
+~~~
+
+على جهازك الحقيقي العدد هيبقى أكبر بكتير (عشرات). لو الـ PATH فيه [[;;]] أو بيخلص بـ [[;]] هيطلع سطر فاضي، وده مش مشكلة بس علامة إن حد عدّله بإيده.` },
+            { lvl: 'تطبيق', t: R`**ابني سكربت:** [[dev.bat]] جنب فولدر [[tools]] بيحط [[tools]] قدام الـ PATH ويفتح نافذة CMD جديدة جاهزة (من غير ما يغيّر النافذة اللي شغّلته منها).`, done: R`النافذة الجديدة فيها [[mytool]] شغال، والنافذة القديمة لسه بتقول not recognized.`, sol: R`~~~bat dev.bat
+@echo off
+setlocal
+path %~dp0tools;%PATH%
+title dev shell
+start "dev shell" cmd /k "echo tools ready: & where mytool"
+~~~
+
+~~~text الناتج (اتشغّل فعلًا: نفس السطر بـ cmd /d /c بدل start عشان يطبع في نفس النافذة)
+tools ready:
+C:\lab\tools\mytool.bat
+~~~
+
+- [[%~dp0]] فولدر السكربت نفسه، فبيشتغل من أي مكان (درس [[%~dp0 و %~nx1]]).
+- [[setlocal]] بيخلي التغيير ميطلعش برّه السكربت للنافذة الأصلية.
+- [[start ... cmd /k]] بيفتح نافذة جديدة بتورث الـ PATH الجديد وتفضل مفتوحة ([[/k]]).` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** في فولدر [[a]] فيه [[hi.bat]] بيطبع [[A]]، وفي [[b]] فيه [[hi.bat]] بيطبع [[B]]. [[path %CD%\a;%CD%\b;%PATH%]] ثم [[call hi]]. وبعدين [[path %CD%\b;%PATH%]] ثم [[call hi]]. هيطبع إيه في كل مرة؟`, done: R`توقعت [[A]] ثم [[B]] وطلع كده، وعرفت إن أول فولدر في الترتيب يكسب.`, sol: R`~~~bat order.bat
+@echo off
+setlocal
+cd /d "%~dp0"
+path %CD%\a;%CD%\b;%PATH%
+call hi
+path %CD%\b;%PATH%
+call hi
+where hi
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+A
+B
+C:\lab\b\hi.bat
+C:\lab\a\hi.bat
+~~~
+
+المرة التانية [[b]] بقى أول فولدر، فـ [[hi]] بتاعه كسب. و [[where]] بيطبع كل نسخة بترتيب البحث: [[b]] الأول. [[b]] بقى في الـ PATH مرتين (قدام وبعد [[a]])، و [[where]] طبعه مرة واحدة، بس الـ PATH نفسه بيطول كل ما تزوّد نفس الفولدر في نفس النافذة.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: path", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/path" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`cmd`, run: R`@echo off
+setlocal
+mkdir tools
+> tools\mytool.bat echo @echo hello from mytool
+path %CD%\tools;%PATH%
+call mytool
+path ;
+path
+endlocal
+path | find /c "System32"`, expect: [R`hello from mytool`, R`PATH=(null)`, R`1`] },
+          ],
+          sol: R`أول [[mytool]] طلّع [['mytool' is not recognized as an internal or external command,]]، وبعد [[path %CD%\tools;%PATH%]] طبع [[hello from mytool]]. في نافذة CMD جديدة رجع not recognized: [[path]] بيغيّر النافذة دي بس. ولو عايزه دايمًا، زوّد الفولدر من «Edit environment variables for your account».`
+        },
       ]
     },
     {
       t: "شكّل CMD بتاعك",
+      pre: ["cmd/set / setx", "cmd/doskey"],
       l: 2,
       n: R`الألوان والـ prompt والعنوان والحجم، وإزاي تخليهم يفتحوا معاك في كل نافذة`,
       time: R`حوالي ربع ساعة`,
@@ -936,6 +1194,7 @@ Wed 12/23/2026  5:48:24
       items: [
         {
           cmd: "color",
+          ref: [{ t: "Microsoft Learn: color", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/color" }],
           title: "لوّن شاشة CMD",
           desc: R`[[color]] بيغيّر لون الخلفية ولون الكلام في نافذة CMD كلها مرة واحدة. بياخد رقمين لازقين في بعض: الأول للخلفية والتاني للكلام، فـ [[color 0A]] يعني خلفية سودا وكلام أخضر فاتح.
 
@@ -1080,7 +1339,7 @@ Windows Terminal: [[color]] شغال فيه، بس فيه نسخ كان فيها
 
 [[/?]] مع أي أمر في CMD معناها «اعرض المساعدة». ودي اللي اتطبعت هنا:
 
-~~~text الناتج (جزء)
+~~~text الناتج (جزء، اتشغّل فعلًا)
 Color attributes are specified by TWO hex digits -- the first
 corresponds to the background; the second the foreground.  Each digit
 can be any of the following values:
@@ -1120,7 +1379,7 @@ can be any of the following values:
 
 الرقمين زي بعض يعني الكلام هيبقى بنفس لون الخلفية ومش هيتقري. فـ [[color]] بيرفض ومش بيغيّر حاجة، والمساعدة نفسها بتقول كده:
 
-~~~text من color /?
+~~~text من color /? (اتشغّل فعلًا)
 The COLOR command sets ERRORLEVEL to 1 if an attempt is made to execute
 the COLOR command with a foreground and background color that are the
 same.
@@ -1128,7 +1387,7 @@ same.
 
 [[errorlevel]] متغير CMD بيحط فيه كل أمر «خلصت إزاي»: [[0]] تمام، وأي رقم تاني مشكلة (درس if و errorlevel). و [[echo %errorlevel%]] بيطبعه، فهنا بيطبع:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 1
 ~~~
 
@@ -1169,6 +1428,7 @@ same.
         },
         {
           cmd: "prompt",
+          ref: [{ t: "Microsoft Learn: prompt", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/prompt" }],
           title: "غيّر شكل الـ prompt",
           desc: R`[[prompt]] بيغيّر الكلام اللي CMD بيكتبه قبل كل أمر (الافتراضي [[C:\lab>]]). بتكتب النص اللي عايزه، وجواه أكواد بتبدأ بـ [[$]] بتتبدّل كل مرة الـ prompt بيتطبع: المسار، والوقت، وسطر جديد، وألوان.
 
@@ -1309,9 +1569,9 @@ Environment variable PROMPT not defined
 | [[$P]] | الدرايف والمسار (Path) |
 | [[$G]] | علامة [[>]] (Greater than) |
 
-~~~text الناتج: الـ prompt قبل وبعد cd ..
-[10:26:23.93] C:\Windows>
-[10:26:23.93] C:\>
+~~~text الناتج: الـ prompt قبل وبعد cd .. (اتشغّل فعلًا)
+[12:14:46.19] C:\Windows>
+[12:14:46.19] C:\>
 ~~~
 
 الوقت ساعات:دقايق:ثواني وبعد النقطة أجزاء من مية من الثانية، وده وقت **طباعة الـ prompt**، مش وقت تنفيذ الأمر اللي بعده. وبعد [[cd ..]] المسار اتحدّث لوحده لـ [[C:\]].
@@ -1320,7 +1580,7 @@ Environment variable PROMPT not defined
 
 لأن [[>]] في CMD معناها «ابعت الناتج لملف» (درس | > >> 2>&1). لو كتبت [[prompt C:>]] هيفهمها توجيه. فعشان كده كل رمز ليه معنى في CMD ليه كود. جرّبتهم كلهم مرة واحدة: [[prompt $N$Q$B$A$C$F$L$$$G]] طبع:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C=|&()<$>
 ~~~
 
@@ -1339,7 +1599,7 @@ C=|&()<$>
 
 [[$_]] سطر جديد. فالمسار في سطر، و [[> ]] في السطر اللي تحته، وانت بتكتب بعدها:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\
 >
 ~~~
@@ -1361,7 +1621,7 @@ C:\
 
 عشان أتأكد إن [[$E]] بيطبع حرف حقيقي، بصيت على البايتات اللي CMD طبعها:
 
-~~~text البايتات بالـ hex
+~~~text البايتات بالـ hex (اتشغّل فعلًا)
 1B 5B 33 32 6D 43 3A 5C ...      ESC [ 3 2 m C : \ ...
 ~~~
 
@@ -1393,13 +1653,13 @@ prompt $E[1;36m%USERNAME%$E[0m@%COMPUTERNAME% $E[33m$P$E[0m$_$$$S
 
 بترجّع الافتراضي [[$P$G]]. ليه؟ لأن [[prompt]] بيحط النص في متغير بيئة اسمه [[PROMPT]]، و [[prompt]] لوحدها بتمسحه. جرّبت [[set PROMPT]] بعد ما عملت prompt:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 PROMPT=$N$Q$B$A$C$F$L$$$G
 ~~~
 
 وبعد [[prompt]] لوحدها:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Environment variable PROMPT not defined
 ~~~
 
@@ -1439,6 +1699,7 @@ Environment variable PROMPT not defined
         },
         {
           cmd: "title و mode con",
+          ref: [{ t: "Microsoft Learn: title", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/title" }, { t: "Microsoft Learn: mode", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mode" }],
           title: "عنوان النافذة وحجمها",
           desc: R`[[title]] بيغيّر العنوان اللي فوق النافذة (أو اسم التاب في Windows Terminal)، و [[mode con]] بيعرض حجم النافذة ويغيّره بعدد الأعمدة والسطور. الاتنين بيخلّوك تعرف كل نافذة فيها إيه من أول نظرة.
 
@@ -1566,7 +1827,7 @@ Windows Terminal بيرسم النافذة بنفسه والـ shell اللي ج
 mode con
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Status for device CON:
 ----------------------
     Lines:          9001
@@ -1595,7 +1856,14 @@ Status for device CON:
 
 في نافذة CMD القديمة (conhost) ده بيغيّر النافذة **والـ buffer** مع بعض: بعد [[cols=100 lines=30]]، [[mode con]] بقى بيقول [[Lines: 30]] و [[Columns: 100]] (التجربة في الحل). يعني الـ 9001 سطر بقوا 30، والـ scroll لفوق راح.
 
-وفي كونسول مش بيقدر يتغيّر حجمه، الأمر بيرفض. جرّبته هنا في كونسول مستخبي من غير نافذة حقيقية وطلع:
+جربته تاني في كونسول conhost مستخبي ([[Start-Process -WindowStyle Hidden]]) والناتج في ملف:
+
+~~~text الناتج (اتشغّل فعلًا: mode con: cols=100 lines=30 ثم mode con | findstr Lines Columns)
+    Lines:          30
+    Columns:        100
+~~~
+
+وفي كونسول مش بيقدر يتغيّر حجمه، الأمر بيرفض. في تشغيل أقدم للدرس في كونسول من غير نافذة طلع:
 
 ~~~text الناتج
 The screen cannot be set to the number of lines and columns specified.
@@ -1621,10 +1889,10 @@ The screen cannot be set to the number of lines and columns specified.
 
 جرّبته، وطبع:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Welcome ali
 
-C:\Windows>
+C:\lab>
 ~~~
 
 وبعدها CMD الجديد مستني أوامرك. [[exit]] بيقفله ويرجّعك للي قبله.

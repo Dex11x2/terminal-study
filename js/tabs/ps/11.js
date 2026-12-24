@@ -5,12 +5,385 @@ MORE("ps", [
       l: 2,
       n: R`ألوان، و prompt بيوريك الفولدر والـ branch، واقتراحات من أوامرك القديمة، وأيقونات للملفات: الترمنال اللي قاعد قدامه كل يوم يبقى مريح ويديك المعلومة من غير ما تسأل عليها`,
       projects: [
-        { lvl: 'صغير', t: R`ألوان الحالة`, what: R`٣ فانكشنز [[Write-Ok]] و [[Write-Fail]] و [[Write-Info]] بتطبع رسالة بلون وعلامة قدامها ([[OK]] و [[FAIL]] و [[..]])، بـ [[$PSStyle]] في 7 وبأكواد [[[char]27]] في 5.1. من درس $PSStyle.`, done: R`السكربت اللي بيستخدمهم بيطلع نفس الشكل في pwsh و powershell، ولو حوّلت الناتج لملف مفيهوش حرف ESC ([[.Contains([char]27)]] بيرجّع False).` },
-        { lvl: 'صغير', t: R`الـ prompt بتاعك`, what: R`prompt فيه اسم الفولدر، والـ git branch لو فيه، و [[[admin]]] لو النافذة أدمن، وسهم أخضر أو أحمر حسب آخر أمر، ومحفوظ في [[$PROFILE]]. من درس function prompt.`, done: R`في repo بيبين الـ branch وبره مبيبينش، و [[Get-Item nosuchfile]] بيخلي السهم أحمر والأمر اللي بعده الناجح بيرجّعه أخضر، و [[cmd /c exit 5]] وبعده [[$LASTEXITCODE]] بيطبع 5.` },
-        { lvl: 'متوسط', t: R`ثيم واحد لكل حاجة`, what: R`ملف [[theme.json]] فيه ألوان بالـ hex لكل حاجة: الأوامر والـ parameters والنصوص (PSReadLine)، والفولدرات والامتدادات ([[$PSStyle.FileInfo]])، وألوان الـ prompt. البروفايل بيقراه بـ [[ConvertFrom-Json]] ويطبّق كله، و [[Set-Theme]] بيبدّل بين ملفين. من دروس $PSStyle و function prompt و Set-PSReadLineOption -Colors.`, done: R`تغيير لون واحد في الملف وفتح نافذة جديدة بيغيّره في كل مكان بيستخدمه، ولو الملف مش موجود أو JSON بايظ البروفايل بيكمّل بألوان افتراضية وبيطبع سطر تحذير واحد بس.` },
-        { lvl: 'متوسط', t: R`بروفايل سريع`, what: R`قيس وقت فتح الترمنال بـ [[Measure-Command { pwsh -c exit }]] (٥ مرات، المتوسط) قبل أي تعديل، وبعدين خلّي كل حاجة تقيلة تتحمّل بشرط: Terminal-Icons في Windows Terminal بس، و oh-my-posh لو موجود، والاقتراحات لو PSReadLine 2.2 أو أحدث. من دروس Terminal-Icons و oh-my-posh و PredictionViewStyle.`, done: R`عندك رقمين (قبل وبعد) مكتوبين في تعليق أول البروفايل، والبعد أقل من أو زي القبل، والبروفايل بيفتح من غير error في Windows Terminal وفي VS Code وفي powershell 5.1.` },
-        { lvl: 'كبير', t: R`سكربت تسطيب الترمنال`, what: R`[[shell-setup.ps1]] بيجهّز شكل الترمنال على أي جهاز: بياخد [[-ProfilePath]] (افتراضيًا [[$PROFILE]]) عشان تجرّبه على ملف تجارب الأول، ويعمل الملف لو مش موجود، ويعمل نسخة باك أب بالتاريخ والساعة قبل أي تعديل، ويحط إعداداتك بين سطرين علامة ([[# >>> my-shell >>>]] و [[# <<< my-shell <<<]]): لو البلوك موجود يبدّله، ولو مش موجود يزوّده في الآخر، ومبيلمسش أي حاجة بره البلوك. وبيكتب كل خطوة في لوج. من كل دروس الوحدة ودرس $PROFILE.`, done: R`على ملف تجارب فيه سطور قديمة: شغّلته ٣ مرات و [[(Select-String -Path $p -Pattern '>>> my-shell' -SimpleMatch).Count]] بيطلع 1، والسطور القديمة اللي بره البلوك زي ما هي، وفيه ٣ نسخ باك أب. وبعد ما تشغّله على البروفايل الحقيقي، pwsh و powershell بيفتحوا من غير ولا سطر أحمر.` },
-        { lvl: 'فكرة', t: R`ترمنال فريقك`, what: R`صمّم انت شكل ترمنال يتشارك مع ناس تانية: ثيم، و prompt بيبين حاجة مهمة لشغلكم (البيئة dev ولا prod، أو المشروع، أو النسخة)، واختصارات أزرار. اختار انت إيه اللي يتحط وإيه اللي يتساب لكل واحد.`, done: R`حد تاني سطّبه على جهازه بسكربت التسطيب من غير ما يسألك، وقالك إن حاجة واحدة على الأقل في الـ prompt وفّرت عليه وقت.`, ext: R`زوّد تحذير واضح في الـ prompt لما تكون في فولدر production، وخلّي الثيم يتحدّث لوحده من repo مشترك، ونسخة لـ bash و zsh بنفس الألوان عشان اللي على لينكس.` },
+        { lvl: 'صغير', t: R`ألوان الحالة`, what: R`٣ فانكشنز [[Write-Ok]] و [[Write-Fail]] و [[Write-Info]] بتطبع رسالة بلون وعلامة قدامها ([[OK]] و [[FAIL]] و [[..]])، بـ [[$PSStyle]] في 7 وبأكواد [[[char]27]] في 5.1. من درس $PSStyle.`, done: R`السكربت اللي بيستخدمهم بيطلع نفس الشكل في pwsh و powershell، ولو حوّلت الناتج لملف مفيهوش حرف ESC ([[.Contains([char]27)]] بيرجّع False).`, sol: R`**هتشوف إيه:** ٣ أنواع سطور ([[..]] و [[OK]] و [[FAIL]]) ملوّنة على الشاشة في pwsh و powershell، ولو الناتج رايح لملف من غير أي حرف ESC.
+
+~~~powershell status.ps1
+# status.ps1: Write-Ok و Write-Fail و Write-Info بلون في 7 و 5.1، ومن غير ألوان لو الناتج رايح لملف
+$e = [char]27
+$useColor = -not [Console]::IsOutputRedirected -and -not ($PSStyle -and $PSStyle.OutputRendering -eq 'PlainText')
+function Get-Paint([int]$code) { if ($useColor) { "$e[$__{code}m" } else { '' } }
+function Write-Line([int]$code, [string]$tag, [string]$msg) {
+    $reset = if ($useColor) { "$e[0m" } else { '' }
+    '{0}{1,-4}{2} {3}' -f (Get-Paint $code), $tag, $reset, $msg
+}
+function Write-Ok([string]$msg)   { Write-Line 32 'OK' $msg }
+function Write-Fail([string]$msg) { Write-Line 31 'FAIL' $msg }
+function Write-Info([string]$msg) { Write-Line 36 '..' $msg }
+~~~
+
+~~~powershell use-status.ps1
+. "$PSScriptRoot\status.ps1"
+Write-Info 'checking tools'
+Write-Ok 'git found'
+Write-Fail 'docker not found'
+~~~
+
+~~~text الناتج: pwsh -File .\use-status.ps1 > out.txt; Get-Content out.txt (7.7 و 5.1)
+..   checking tools
+OK   git found
+FAIL docker not found
+~~~
+
+و [[(Get-Content out.txt -Raw).Contains([char]27)]] رجّع [[False]] في الاتنين. وعلى الشاشة (لما [[$useColor]] يبقى True) الأكواد بتبقى كده:
+
+~~~text الناتج (5.1، بعد -replace [char]27, 'ESC')
+ESC[32mOK  ESC[0m git found
+ESC[31mFAILESC[0m docker not found
+~~~
+
+**كل حتة مهمة:**
+- **أكواد [[[char]27]] في الاتنين بدل [[$PSStyle]]:** ملف واحد من غير [[if]] على النسخة. الأرقام 32 و 31 و 36 نفس اللي [[$PSStyle]] بيستخدمها.
+- **[[[Console]::IsOutputRedirected]]:** True لما الناتج رايح لملف أو لبرنامج تاني. ده اللي بيحل مشكلة التمرين التاني في درس [[$PSStyle]] من الأساس: بدل ما تشيل الأكواد بعدين، متحطهاش.
+- **[[{1,-4}]]:** الكلمة في ٤ خانات من الشمال، فالرسايل كلها بتبدأ من نفس العمود ([[OK  ]] و [[FAIL]]).
+- **ليه [[Write-Line]] بترجّع نص مش [[Write-Host]]:** النص يتحوّل لملف أو يتجمّع في متغير. [[Write-Host]] بيروح للشاشة بس.
+
+**اتشاف في التجربة:** لما حاولت أجبر الألوان ([[$useColor = $true]]) والناتج رايح لبرنامج تاني، 7.7 شال الأكواد برضه ([[OutputRendering = Host]])، و 5.1 سابها. فالسطر التاني في [[$useColor]] بيحترم اختيار اليوزر لو حط [[PlainText]] بنفسه.` },
+        { lvl: 'صغير', t: R`الـ prompt بتاعك`, what: R`prompt فيه اسم الفولدر، والـ git branch لو فيه، و [[[admin]]] لو النافذة أدمن، وسهم أخضر أو أحمر حسب آخر أمر، ومحفوظ في [[$PROFILE]]. من درس function prompt.`, done: R`في repo بيبين الـ branch وبره مبيبينش، و [[Get-Item nosuchfile]] بيخلي السهم أحمر والأمر اللي بعده الناجح بيرجّعه أخضر، و [[cmd /c exit 5]] وبعده [[$LASTEXITCODE]] بيطبع 5.`, sol: R`**هتشوف إيه:** اسم الفولدر، و [[(main)]] لو انت في repo، و [[[admin]]] لو النافذة أدمن، وسهم أخضر بعد أمر نجح وأحمر بعد أمر فشل، و [[$LASTEXITCODE]] متبوّظش.
+
+~~~powershell Microsoft.PowerShell_profile.ps1
+# prompt.ps1: الفولدر + branch + [admin] + سهم أخضر/أحمر حسب آخر أمر
+$global:IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+function global:prompt {
+    $ok = $?                      # لازم أول سطر: أي أمر جوه الفانكشن هيغيّره
+    $code = $global:LASTEXITCODE
+    $e = [char]27
+    $branch = ''
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        $b = git branch --show-current 2>$null
+        if ($b) { $branch = " $e[35m($b)$e[0m" }
+    }
+    $admin = if ($global:IsAdmin) { " $e[31m[admin]$e[0m" } else { '' }
+    $arrow = if ($ok) { "$e[32m>$e[0m" } else { "$e[31m>$e[0m" }
+    $global:LASTEXITCODE = $code
+    "$(Split-Path -Leaf $PWD)$branch$admin $arrow "
+}
+~~~
+
+~~~text الناتج (الأكواد مكتوبة ESC؛ 7.7 و 5.1)
+in repo:    repo ESC[35m(main)ESC[0m ESC[32m>ESC[0m
+outside:    lab ESC[32m>ESC[0m
+after fail: lab ESC[31m>ESC[0m
+after ok:   lab ESC[32m>ESC[0m
+LASTEXITCODE: 5
+~~~
+
+السطر التالت بعد [[Get-Item nosuchfile -ErrorAction SilentlyContinue]] (فشل حتى لو الرسالة متسكّتة)، والرابع بعد [[Get-Date]]، والأخير بعد [[cmd /c exit 5]] وبعدين الـ prompt اشتغل. [[[admin]]] مظهرش لأن التجربة من نافذة عادية؛ من Terminal أدمن هيظهر بالأحمر.
+
+**كل حتة مهمة:**
+- **[[$ok = $?]] أول سطر:** [[$?]] بيقول آخر أمر نجح ولا لأ، وأي أمر جوه الـ prompt (حتى [[Get-Command]]) بيغيّره. لو اتقرا بعد سطر git كان هيبقى True دايمًا.
+- **[[git branch --show-current 2>$null]]:** برّه repo git بيطبع error؛ [[2>$null]] بيرميه، والناتج الفاضي معناه «مفيش branch».
+- **[[$IsAdmin]] برّه الفانكشن:** بيتحسب مرة واحدة لما البروفايل يتحمّل (مش بيتغيّر طول عمر النافذة)، بدل كل سطر.
+- **[[$LASTEXITCODE]]:** [[git]] نفسه برنامج وبيكتب فوقه، عشان كده بيتحفظ ويرجع زي تمرين الدرس.
+
+**الغلطة الشائعة:** الـ prompt بيشغّل [[git status]] كامل عشان يعرف فيه تعديلات ولا لأ. في repo كبير ده بيبطّأ كل سطر ثانية. [[branch --show-current]] سريع جدًا.` },
+        { lvl: 'متوسط', t: R`ثيم واحد لكل حاجة`, what: R`ملف [[theme.json]] فيه ألوان بالـ hex لكل حاجة: الأوامر والـ parameters والنصوص (PSReadLine)، والفولدرات والامتدادات ([[$PSStyle.FileInfo]])، وألوان الـ prompt. البروفايل بيقراه بـ [[ConvertFrom-Json]] ويطبّق كله، و [[Set-Theme]] بيبدّل بين ملفين. من دروس $PSStyle و function prompt و Set-PSReadLineOption -Colors.`, done: R`تغيير لون واحد في الملف وفتح نافذة جديدة بيغيّره في كل مكان بيستخدمه، ولو الملف مش موجود أو JSON بايظ البروفايل بيكمّل بألوان افتراضية وبيطبع سطر تحذير واحد بس.`, sol: R`**هتشوف إيه:** ملف JSON لكل ثيم، والبروفايل بيطبّقه على PSReadLine وألوان الملفات والـ prompt. [[Set-Theme light]] بيبدّل ويحفظ، والنافذة الجديدة بتفتكر. والملف البايظ أو المش موجود = سطر تحذير واحد والباقي شغّال.
+
+~~~text
+shell\
+  theme.ps1          الكود (بيتعمله dot-source من البروفايل)
+  themes\dark.json
+  themes\light.json
+  .shell-theme       بيتعمل لوحده: اسم الثيم المختار
+~~~
+
+~~~json themes\dark.json
+{
+  "name": "dark",
+  "psreadline": { "Command": "#FFD700", "Parameter": "#87CEEB", "String": "#98FB98", "Comment": "#7F8C8D", "Variable": "#F5A623" },
+  "files": { "Directory": "#4FC3F7", ".ps1": "#FFD700", ".json": "#98FB98" },
+  "prompt": { "path": "#4FC3F7", "ok": "#2ECC71", "fail": "#E74C3C" }
+}
+~~~
+
+~~~json themes\light.json
+{
+  "name": "light",
+  "psreadline": { "Command": "#8B4513", "Parameter": "#00008B", "String": "#006400", "Comment": "#696969", "Variable": "#8B008B" },
+  "files": { "Directory": "#00008B", ".ps1": "#8B4513", ".json": "#006400" },
+  "prompt": { "path": "#00008B", "ok": "#006400", "fail": "#B22222" }
+}
+~~~
+
+~~~powershell theme.ps1
+# theme.ps1: ثيم واحد من JSON لـ PSReadLine و $PSStyle.FileInfo والـ prompt
+$ThemeDir = Join-Path $PSScriptRoot 'themes'
+$ThemeChoice = Join-Path $PSScriptRoot '.shell-theme'
+function ConvertTo-Ansi([string]$hex) {
+    $h = $hex.TrimStart('#')
+    "$([char]27)[38;2;{0};{1};{2}m" -f [Convert]::ToInt32($h.Substring(0, 2), 16), [Convert]::ToInt32($h.Substring(2, 2), 16), [Convert]::ToInt32($h.Substring(4, 2), 16)
+}
+$script:Default = [pscustomobject]@{ prompt = [pscustomobject]@{ path = '#FFFFFF'; ok = '#00FF00'; fail = '#FF0000' } }
+function Import-Theme {
+    $name = if (Test-Path $ThemeChoice) { (Get-Content $ThemeChoice -Raw).Trim() } else { 'dark' }
+    $file = Join-Path $ThemeDir "$name.json"
+    try { $t = Get-Content $file -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop }
+    catch { Write-Warning "الثيم '$name' مش متاح ($($_.Exception.Message.Split([Environment]::NewLine)[0])). هكمّل بالافتراضي."; $global:Theme = $script:Default; return }
+    if (Get-Command Set-PSReadLineOption -ErrorAction SilentlyContinue) {
+        $colors = @{}; foreach ($p in $t.psreadline.PSObject.Properties) { $colors[$p.Name] = $p.Value }
+        Set-PSReadLineOption -Colors $colors
+    }
+    if ($PSStyle) {
+        foreach ($p in $t.files.PSObject.Properties) {
+            if ($p.Name -eq 'Directory') { $PSStyle.FileInfo.Directory = ConvertTo-Ansi $p.Value }
+            else { $PSStyle.FileInfo.Extension[$p.Name] = ConvertTo-Ansi $p.Value }
+        }
+    }
+    $global:Theme = $t
+}
+function global:Set-Theme([ValidateSet('dark', 'light')][string]$Name) { Set-Content $ThemeChoice $Name; Import-Theme; "الثيم: $Name" }
+function global:prompt {
+    $ok = $?
+    $c = if ($ok) { $global:Theme.prompt.ok } else { $global:Theme.prompt.fail }
+    "$(ConvertTo-Ansi $global:Theme.prompt.path)$(Split-Path -Leaf $PWD)$([char]27)[0m $(ConvertTo-Ansi $c)>$([char]27)[0m "
+}
+Import-Theme
+~~~
+
+~~~text الناتج: . .\theme.ps1 ثم Set-Theme light (7.7)
+theme: dark
+CommandColor: ESC[38;2;255;215;0m
+Directory: ESC[38;2;79;195;247m  .ps1: ESC[38;2;255;215;0m
+prompt: ESC[38;2;79;195;247mlabESC[0m ESC[38;2;46;204;113m>ESC[0m
+الثيم: light
+CommandColor: ESC[38;2;139;69;19m
+saved: light
+~~~
+
+~~~text الناتج: نافذة جديدة، وبعدين light.json بايظ، وبعدين اسم ثيم مش موجود
+theme: light
+WARNING: الثيم 'light' مش متاح (Conversion from JSON failed with error: Unexpected end when deserializing object. Path 'name', line 3, position 0.). هكمّل بالافتراضي.
+prompt still works: ESC[38;2;255;255;255mlabESC[0m ESC[38;2;0;255;0m>ESC[0m
+WARNING: الثيم 'neon' مش متاح (Cannot find path '...\themes\neon.json' because it does not exist.). هكمّل بالافتراضي.
+~~~
+
+في 5.1 نفس النتايج من غير سطر [[Directory]] (مفيش [[$PSStyle]])، ورسالة الـ JSON البايظ بشكل 5.1 ([[Invalid object passed in, ':' or '}' expected. (21)]]).
+
+**كل حتة مهمة:**
+- **[[ConvertTo-Ansi]]:** [[$PSStyle.FileInfo]] عايز كود ESC جاهز مش hex، فبنحوّل [[#4FC3F7]] لـ [[38;2;79;195;247]] بـ [[[Convert]::ToInt32(..., 16)]] (من hex لرقم) لكل لونين حرف.
+- **[[try]] حوالين القراية والـ JSON مع بعض:** أي واحدة فيهم تقع (ملف مش موجود أو JSON بايظ) = تحذير واحد و [[$script:Default]]، والـ prompt لسه بيشتغل لأنه بيقرا من [[$global:Theme]].
+- **[[Split([Environment]::NewLine)[0]]]:** رسالة 5.1 للـ JSON البايظ بتطبع الملف كله؛ بناخد أول سطر بس عشان التحذير يفضل سطر واحد.
+- **[[if (Get-Command Set-PSReadLineOption ...)]]:** لو البروفايل اتحمّل من مكان من غير PSReadLine (زي ISE أو سكربت)، الجزء ده بيتعدّى بدل error.
+- **[[ValidateSet]] على [[Set-Theme]]:** مش هتقدر تحفظ اسم ثيم مش موجود بالغلط.` },
+        { lvl: 'متوسط', t: R`بروفايل سريع`, what: R`قيس وقت فتح الترمنال بـ [[Measure-Command { pwsh -c exit }]] (٥ مرات، المتوسط) قبل أي تعديل، وبعدين خلّي كل حاجة تقيلة تتحمّل بشرط: Terminal-Icons في Windows Terminal بس، و oh-my-posh لو موجود، والاقتراحات لو PSReadLine 2.2 أو أحدث. من دروس Terminal-Icons و oh-my-posh و PredictionViewStyle.`, done: R`عندك رقمين (قبل وبعد) مكتوبين في تعليق أول البروفايل، والبعد أقل من أو زي القبل، والبروفايل بيفتح من غير error في Windows Terminal وفي VS Code وفي powershell 5.1.`, sol: R`**هتشوف إيه:** رقمين (قبل وبعد) في تعليق أول البروفايل، والبعد أقل بكتير برّه Windows Terminal، ومفيش ولا error في 7 ولا 5.1.
+
+**القياس قبل أي تعديل** (بروفايل «قبل» بيحمّل كل حاجة دايمًا):
+
+~~~powershell before.ps1
+# before.ps1: كل حاجة بتتحمّل دايمًا
+Import-Module Terminal-Icons
+oh-my-posh init pwsh --config "$PSScriptRoot\mytheme.omp.json" | Invoke-Expression
+Set-PSReadLineOption -PredictionSource History -ErrorAction SilentlyContinue
+~~~
+
+~~~powershell after.ps1
+# after.ps1: كل حاجة تقيلة بشرط (فاضي ~290 ms، قبل ~1550، بعد ~790 برّه Windows Terminal، متوسط 5 مرات)
+if ($env:WT_SESSION -and (Get-Module Terminal-Icons -ListAvailable)) { Import-Module Terminal-Icons }
+if ($PSVersionTable.PSVersion.Major -ge 7 -and (Get-Command oh-my-posh -ErrorAction SilentlyContinue)) {
+    oh-my-posh init pwsh --config "$PSScriptRoot\mytheme.omp.json" | Invoke-Expression
+} else {
+    function global:prompt { "$(Split-Path -Leaf $PWD)> " }
+}
+if ((Get-Module PSReadLine).Version -ge [version]'2.2' -and -not [Console]::IsOutputRedirected) {
+    Set-PSReadLineOption -PredictionSource History -PredictionViewStyle ListView
+}
+~~~
+
+~~~powershell
+function Avg($cmd) { $r = 1..5 | ForEach-Object { (Measure-Command { pwsh -NoProfile -Command $cmd }).TotalMilliseconds }; [int]($r | Measure-Object -Average).Average }
+'empty:          ' + (Avg 'exit')
+'before:         ' + (Avg '. .\before.ps1; exit')
+'after (no WT):  ' + (Avg '. .\after.ps1; exit')
+'after (WT tab): ' + (Avg '$env:WT_SESSION = [guid]::NewGuid(); . .\after.ps1; exit')
+~~~
+
+~~~text الناتج (pwsh 7.7؛ Terminal-Icons و oh-my-posh من فولدرات تجربة)
+empty:          297
+before:         1377
+after (no WT):  636
+after (WT tab): 1200
+~~~
+
+وتشغيلتين قبلها: 343 و 1557 و 737 و 1347، و 293 و 1548 و 790 و 1650. يعني برّه Windows Terminal البروفايل بقى أسرع بحوالي ٧٥٠ لـ ٨٠٠ ملي، وجوّاه نفس التمن تقريبًا (لأن ده المكان اللي الأيقونات فيه بتستاهل). و [[powershell -NoProfile -Command ". .\after.ps1; (Get-Command prompt).CommandType"]] طبع [[Function]] من غير ولا سطر أحمر (oh-my-posh اتعدّى في 5.1 والـ prompt البسيط اشتغل).
+
+**اللي التشغيل علّمه:** [[before.ps1]] طبع في كل تشغيلة [[The predictive suggestion feature cannot be enabled because the console output doesn't support virtual terminal processing or it's redirected]]، حتى مع [[-ErrorAction SilentlyContinue]] (الـ error ده بيوقف الأمر، و SilentlyContinue مبيسكّتش النوع ده). ده بيحصل لأن القياس شغّال والناتج رايح لبرنامج مش لشاشة، فـ [[after.ps1]] بيشترط [[-not [Console]::IsOutputRedirected]].
+
+**كل حتة مهمة:**
+- **Terminal-Icons بشرطين:** Windows Terminal ومتسطّب. كان أغلى حاجة (حوالي ثانية في تمرين الدرس).
+- **oh-my-posh في 7 بس هنا:** اختيار؛ لو عايزه في 5.1 كمان شيل شرط الإصدار (التوثيق بيقول بيدعمها) واقبل التمن.
+- **الاقتراحات بشرط النسخة:** 5.1 بيعدّيها بدل error.
+- **القياس بـ [[pwsh -NoProfile -Command ". .\file"]]:** بيقيس الملف لوحده من غير بروفايلك الحالي، فالمقارنة عادلة.` },
+        { lvl: 'كبير', t: R`سكربت تسطيب الترمنال`, what: R`[[shell-setup.ps1]] بيجهّز شكل الترمنال على أي جهاز: بياخد [[-ProfilePath]] (افتراضيًا [[$PROFILE]]) عشان تجرّبه على ملف تجارب الأول، ويعمل الملف لو مش موجود، ويعمل نسخة باك أب بالتاريخ والساعة قبل أي تعديل، ويحط إعداداتك بين سطرين علامة ([[# >>> my-shell >>>]] و [[# <<< my-shell <<<]]): لو البلوك موجود يبدّله، ولو مش موجود يزوّده في الآخر، ومبيلمسش أي حاجة بره البلوك. وبيكتب كل خطوة في لوج. من كل دروس الوحدة ودرس $PROFILE.`, done: R`على ملف تجارب فيه سطور قديمة: شغّلته ٣ مرات و [[(Select-String -Path $p -Pattern '>>> my-shell' -SimpleMatch).Count]] بيطلع 1، والسطور القديمة اللي بره البلوك زي ما هي، وفيه ٣ نسخ باك أب. وبعد ما تشغّله على البروفايل الحقيقي، pwsh و powershell بيفتحوا من غير ولا سطر أحمر.`, sol: R`**هتشوف إيه:** كل تشغيلة بتعمل باك أب بالتاريخ والساعة، وبتحط البلوك بين العلامتين (أو تبدّله لو موجود)، والسطور القديمة برّه البلوك زي ما هي، وكل خطوة في لوج.
+
+~~~text
+shell-setup\
+  shell-setup.ps1    السكربت
+  my-shell.ps1       الإعدادات اللي هتتحط في البلوك
+  shell-setup.log    بيتعمل لوحده
+~~~
+
+~~~powershell shell-setup.ps1
+# shell-setup.ps1: يحط إعداداتك في البروفايل بين علامتين، بباك أب ولوج، ومن غير ما يلمس أي حاجة برّه البلوك
+[CmdletBinding(SupportsShouldProcess)]
+param(
+    [string]$ProfilePath = $PROFILE,
+    [string]$BlockFile = (Join-Path $PSScriptRoot 'my-shell.ps1'),
+    [string]$Log = (Join-Path $PSScriptRoot 'shell-setup.log')
+)
+$start = '# >>> my-shell >>>'
+$end   = '# <<< my-shell <<<'
+function Write-Log($m) { Add-Content $Log "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $m" -WhatIf:$false; $m }
+
+if (-not (Test-Path $BlockFile)) { Write-Log "STOP: مفيش $BlockFile"; exit 1 }
+$block = @($start) + @(Get-Content $BlockFile) + @($end)
+
+$exists = Test-Path $ProfilePath
+$old = @(if ($exists) { Get-Content $ProfilePath })   # @() برّه الـ if: لستة فاضية مش $null
+
+$i = [array]::IndexOf($old, $start)
+$j = [array]::IndexOf($old, $end)
+if ($i -ge 0 -and $j -gt $i) {
+    $before = if ($i -gt 0) { $old[0..($i - 1)] } else { @() }
+    $after  = if ($j -lt $old.Count - 1) { $old[($j + 1)..($old.Count - 1)] } else { @() }
+    $new = @($before) + $block + @($after)
+    $what = 'اتبدّل البلوك الموجود'
+} elseif ($i -ge 0 -or $j -ge 0) {
+    Write-Log "STOP: علامة واحدة بس موجودة في $ProfilePath (حد عدّل بإيده؟). صلّحها الأول. متغيّرش حاجة."; exit 2
+} else {
+    $new = if ($exists) { $old + @('') + $block } else { $block }
+    $what = if ($exists) { 'اتزوّد البلوك في الآخر' } else { 'اتعمل الملف وفيه البلوك' }
+}
+if ($PSCmdlet.ShouldProcess($ProfilePath, $what)) {
+    if ($exists) {
+        $backup = "$ProfilePath.$(Get-Date -Format 'yyyyMMdd-HHmmss-fff').bak"
+        Copy-Item $ProfilePath $backup
+        Write-Log "باك أب: $backup"
+    } else { New-Item -ItemType Directory (Split-Path $ProfilePath) -Force | Out-Null }
+    Set-Content $ProfilePath $new -Encoding utf8
+    Write-Log "$what ($($block.Count - 2) سطر)"
+}
+~~~
+
+~~~powershell my-shell.ps1
+function mkcd([string]$Path) { New-Item -ItemType Directory $Path -Force | Out-Null; Set-Location $Path }
+if ($PSVersionTable.PSVersion.Major -ge 7) { $PSStyle.FileInfo.Directory = "$__bte[34;1m" }
+~~~
+
+**التجربة على ملف تجارب فيه ٣ سطور قديمة، ٣ مرات ورا بعض:**
+
+~~~text الناتج (7.7 و 5.1)
+--- run 1
+باك أب: C:\Users\student\lab\test-profile.ps1.20261223-114228-669.bak
+اتزوّد البلوك في الآخر (2 سطر)
+--- run 2
+باك أب: C:\Users\student\lab\test-profile.ps1.20261223-114228-711.bak
+اتبدّل البلوك الموجود (2 سطر)
+--- run 3
+باك أب: C:\Users\student\lab\test-profile.ps1.20261223-114228-741.bak
+اتبدّل البلوك الموجود (2 سطر)
+start markers: 1
+old lines kept: 2
+backups: 3
+~~~
+
+~~~text الناتج: الملف بعد التلات مرات
+# سطور قديمة كتبتها بإيدي
+Set-Alias ll Get-ChildItem
+$env:EDITOR = 'code'
+
+# >>> my-shell >>>
+function mkcd([string]$Path) { New-Item -ItemType Directory $Path -Force | Out-Null; Set-Location $Path }
+if ($PSVersionTable.PSVersion.Major -ge 7) { $PSStyle.FileInfo.Directory = "$__bte[34;1m" }
+# <<< my-shell <<<
+~~~
+
+**حالات تانية اتجرّبت:**
+
+~~~text الناتج
+> Add-Content my-shell.ps1 'Set-Alias g git'; .\shell-setup.ps1 -ProfilePath $p
+اتبدّل البلوك الموجود (3 سطر)          ← البلوك اتحدّث، والسطور القديمة زي ما هي
+> .\shell-setup.ps1 -ProfilePath .\sub\new-profile.ps1 -WhatIf
+What if: Performing the operation "اتعمل الملف وفيه البلوك" on target "C:\Users\student\lab\sub\new-profile.ps1".
+> (ملف فيه علامة البداية بس) .\shell-setup.ps1 -ProfilePath .\half.ps1; $LASTEXITCODE
+STOP: علامة واحدة بس موجودة في C:\Users\student\lab\half.ps1 (حد عدّل بإيده؟). صلّحها الأول. متغيّرش حاجة.
+2
+~~~
+
+وبعد الـ WhatIf فولدر [[sub]] مش موجود. والملف النهائي اتحمّل في pwsh و powershell و [[Get-Command mkcd]] رجّع [[Function]] في الاتنين.
+
+**باجين التشغيل كشفهم:**
+
+١. أول نسخة كانت بتعمل الملف وبتعمل الباك أب **قبل** [[ShouldProcess]]. مع [[-WhatIf]] على ملف مش موجود: [[New-Item]] اتعمل WhatIf (فالملف متعملش)، وبعده [[Get-Content]] و [[Copy-Item]] وقعوا بـ [[Cannot find path]]، واللوج كتب «اتعمل ملف جديد» وهو متعملش. التصليح: كل حاجة بتغيّر (الفولدر، والباك أب، والكتابة) جوه بلوك [[ShouldProcess]] واحد، وقبله قراية بس.
+
+٢. النسخة التانية كان فيها [[$old = if ($exists) { @(Get-Content $ProfilePath) } else { @() }]]. على ملف جديد (بروفايل زميلك لسه متعملش، أو [[-WhatIf]]) طلّع في 7.7 و 5.1:
+
+~~~text
+Exception calling "IndexOf" with "2" argument(s): "Value cannot be null. (Parameter 'array')"
+~~~
+
+السبب: [[if]] لما بيرجّع قيمة بيفرد اللستة، واللستة الفاضية بتتفرد لولا حاجة = [[$null]]، فـ [[$old]] بقى [[$null]] مش لستة فاضية. السكربت كمّل وعمل الملف صح بالصدفة، بس بعد سطرين أحمر. التصليح: [[@(...)]] **برّه** الـ [[if]]، فالناتج لستة دايمًا حتى لو فاضية. وبعد التصليح الحالتين اتعادوا من غير ولا سطر أحمر.
+
+**كل حتة مهمة:**
+- **[[[array]::IndexOf]]:** رقم السطر اللي فيه العلامة بالظبط (مقارنة سطر كامل)، فسطر فيه كلمة [[my-shell]] في نص كلام مبيتلخبطش معاها.
+- **3 حالات:** العلامتين موجودين بالترتيب = بدّل، واحدة بس = وقّف (حد عدّل بإيده، والتخمين ممكن يمسح سطوره)، ولا واحدة = زوّد.
+- **الباك أب بالملي ثانية ([[-fff]]):** التلات تشغيلات حصلوا في نفس الثانية، وبالثواني بس كانوا هيكتبوا فوق بعض.
+- **اللوج بـ [[-WhatIf:$false]]:** اللوج بيتكتب حتى في التجربة.` },
+        { lvl: 'فكرة', t: R`ترمنال فريقك`, what: R`صمّم انت شكل ترمنال يتشارك مع ناس تانية: ثيم، و prompt بيبين حاجة مهمة لشغلكم (البيئة dev ولا prod، أو المشروع، أو النسخة)، واختصارات أزرار. اختار انت إيه اللي يتحط وإيه اللي يتساب لكل واحد.`, done: R`حد تاني سطّبه على جهازه بسكربت التسطيب من غير ما يسألك، وقالك إن حاجة واحدة على الأقل في الـ prompt وفّرت عليه وقت.`, ext: R`زوّد تحذير واضح في الـ prompt لما تكون في فولدر production، وخلّي الثيم يتحدّث لوحده من repo مشترك، ونسخة لـ bash و zsh بنفس الألوان عشان اللي على لينكس.`, sol: R`**هتشوف إيه:** prompt الفريق بيبين البيئة في أوله بلون واضح (local أخضر، و staging أصفر، و prod أحمر)، واسم المشروع من الـ repo، والـ branch، وتحذير لما تدخل prod. والتسطيب بنفس [[shell-setup.ps1]] بتاع المشروع الكبير.
+
+**التصميم اللي اخترته وليه:**
+- **البيئة أول حاجة وبخلفية ملوّنة:** أغلى غلطة في فريق هي أمر اتكتب على prod وانت فاكر نفسك على local. الخلفية الحمرا بتتشاف حتى لو مش مركّز.
+- **المشروع من [[git rev-parse --show-toplevel]]:** حتى لو انت في [[src\components]]، الـ prompt بيقول [[shop-api]]، فتعرف انت في أنهي repo من غير ما تبص للمسار.
+- **[[Use-Env]] بـ [[ValidateSet]]:** البيئة بتتغيّر من مكان واحد بأسامي ثابتة، مش كل واحد يكتب [[$env:APP_ENV = 'Prod']] بطريقته.
+- **اللي اتساب لكل واحد:** الألوان التانية والاختصارات الشخصية برّه البلوك؛ سكربت التسطيب مبيلمسش أي حاجة برّه العلامتين.
+
+~~~powershell team-shell.ps1
+# team-shell.ps1: الـ prompt بتاع الفريق: البيئة بلون (prod أحمر)، والمشروع، والـ branch
+function global:prompt {
+    $ok = $?; $code = $global:LASTEXITCODE; $e = [char]27
+    $envName = if ($env:APP_ENV) { $env:APP_ENV } else { 'local' }
+    $envColor = switch ($envName) { 'prod' { '41;97' } 'staging' { '43;30' } default { '42;30' } }
+    $proj = Split-Path -Leaf (git rev-parse --show-toplevel 2>$null)
+    if (-not $proj) { $proj = Split-Path -Leaf $PWD }
+    $branch = git branch --show-current 2>$null
+    $b = if ($branch) { " ($branch)" } else { '' }
+    $arrow = if ($ok) { "$e[32m>$e[0m" } else { "$e[31m>$e[0m" }
+    $global:LASTEXITCODE = $code
+    "$e[$__{envColor}m $envName $e[0m $proj$b $arrow "
+}
+function global:Use-Env([ValidateSet('local', 'staging', 'prod')][string]$Name) {
+    $env:APP_ENV = $Name
+    if ($Name -eq 'prod') { Write-Warning 'انت على prod دلوقتي. أي أمر هنا حقيقي.' }
+}
+~~~
+
+~~~text الناتج: جوه shop-api\src (repo على branch اسمه feature/cart)، 7.7 و 5.1
+local:   ESC[42;30m local ESC[0m shop-api (feature/cart) ESC[32m>ESC[0m
+staging: ESC[43;30m staging ESC[0m shop-api (feature/cart) ESC[32m>ESC[0m
+WARNING: انت على prod دلوقتي. أي أمر هنا حقيقي.
+prod:    ESC[41;97m prod ESC[0m shop-api (feature/cart) ESC[32m>ESC[0m
+~~~
+
+**التسطيب عند زميل:** نفس سكربت المشروع الكبير بملف بلوك تاني:
+
+~~~text الناتج: .\shell-setup.ps1 -ProfilePath $tp -BlockFile .\team-shell.ps1 (مرتين)
+اتعمل الملف وفيه البلوك (17 سطر)
+باك أب: C:\Users\student\lab\teammate-profile.ps1.20261223-114230-604.bak
+اتبدّل البلوك الموجود (17 سطر)
+markers: 1
+~~~
+
+**الألوان:** [[42;30]] = خلفية خضرا وحروف سودا، و [[43;30]] خلفية صفرا، و [[41;97]] خلفية حمرا وحروف بيضا ساطعة. الخلفية ([[4x]]) أوضح من لون الحروف ([[3x]]) في حاجة لازم متتنسيش.
+
+**خليه بتاعك:** لو فريقك بيستخدم Kubernetes، البيئة الحقيقية هي الـ context ([[kubectl config current-context]])؛ بدّل [[$env:APP_ENV]] بيه، بس خليه سريع (الـ prompt بيتنادى كل سطر).` },
       ],
       items: [
         {
@@ -32,9 +405,77 @@ Get-ChildItem
 $PSStyle.OutputRendering`,
           try: R`خلّي ملفات [[.json]] تظهر أصفر في [[ls]]، واطبع [[$PSStyle.FileInfo.Extension.Keys]] عشان تشوف الامتدادات اللي ليها لون من الأول.`,
           practice: [
-            { lvl: 'سريع', t: R`اطبع [[PASS]] أخضر و [[FAIL]] أحمر في نفس السطر، وبعدين شوف الأكواد المخفية: [["$($PSStyle.Foreground.Green)PASS$($PSStyle.Reset)" -replace [char]27, 'ESC']].`, done: R`الكلمتين بس ملونين وباقي السطر عادي، والسطر التاني بيطبع [[ESC[32mPASSESC[0m]]: يعني الأخضر هو [[[32m]] والـ Reset هو [[[0m]] وقبل كل واحد حرف ESC.` },
-            { lvl: 'تطبيق', t: R`فانكشن [[Format-Status]] بتاخد [[$ok]] ورسالة وترجّع النص ملوّن (أخضر أو أحمر). اكتب ناتجها في ملف بـ [[Out-File log.txt]] وافحص: [[(Get-Content log.txt -Raw).Contains([char]27)]]، وجرّب تاني بعد [[$PSStyle.OutputRendering = 'PlainText']].`, done: R`على الشاشة ملوّن، والفحص بيرجّع [[True]] في المرتين: النص اللي انت حاطط فيه الأكواد بنفسك بيتكتب في الملف بأكواده حتى مع [[PlainText]] (اتجرّب في 7.6). فشيلها قبل ما تكتب: [[-replace "$([char]27)\[\d*(;\d+)*m", '']]، وبعدها الفحص بيرجّع [[False]].` },
-            { lvl: 'تحدي', t: R`خلّي نفس السكربت يلوّن في 5.1 كمان: لو [[$PSStyle]] موجود استخدمه، ولو لأ اعمل الأكواد بنفسك من [[$e = [char]27]] (زي [["$e[32m"]] و [["$e[0m"]]).`, done: R`[[pwsh -NoProfile -File .\colors.ps1]] و [[powershell -NoProfile -File .\colors.ps1]] بيطلعوا نفس الألوان في Windows Terminal، و [[-replace [char]27, 'ESC']] على الناتج بيطلع نفس الحروف في الاتنين، و 5.1 مبيطلعش ولا error (فيه [[$PSStyle]] بيبقى [[$null]]).` },
+            { lvl: 'سريع', t: R`اطبع [[PASS]] أخضر و [[FAIL]] أحمر في نفس السطر، وبعدين شوف الأكواد المخفية: [["$($PSStyle.Foreground.Green)PASS$($PSStyle.Reset)" -replace [char]27, 'ESC']].`, done: R`الكلمتين بس ملونين وباقي السطر عادي، والسطر التاني بيطبع [[ESC[32mPASSESC[0m]]: يعني الأخضر هو [[[32m]] والـ Reset هو [[[0m]] وقبل كل واحد حرف ESC.`, sol: R`~~~powershell
+"$($PSStyle.Foreground.Green)PASS$($PSStyle.Reset) and $($PSStyle.Foreground.Red)FAIL$($PSStyle.Reset)"
+"$($PSStyle.Foreground.Green)PASS$($PSStyle.Reset) and $($PSStyle.Foreground.Red)FAIL$($PSStyle.Reset)" -replace [char]27, 'ESC'
+~~~
+
+~~~text الناتج (pwsh 7.7؛ السطر الأول ملوّن على الشاشة)
+PASS and FAIL
+ESC[32mPASSESC[0m and ESC[31mFAILESC[0m
+~~~
+
+**اقرا الأكواد:** كل لون هو حرف ESC (رقمه 27، مبيتطبعش) وبعده [[[]] ورقم وحرف [[m]]. [[32]] = أخضر، و [[31]] = أحمر، و [[0]] = رجّع كل حاجة للعادي. [[$PSStyle.Foreground.Green]] مجرد نص فيه [[ESC[32m]] جاهز، فمش محتاج تحفظ الأرقام.
+
+**ليه [[Reset]] بعد كل كلمة:** اللون بيفضل شغّال لحد ما حاجة تقفله. من غير [[$PSStyle.Reset]] كلمة [[and]] كانت هتطلع خضرا، ولو السطر خلص من غيره الـ prompt نفسه ممكن يطلع ملوّن.
+
+**في 5.1:** [[$PSStyle]] مش موجود ([[$null -eq $PSStyle]] رجّع [[True]])، فالسطر هيطبع [[PASS and FAIL]] من غير ألوان. التمرين التالت بيحل ده.` },
+            { lvl: 'تطبيق', t: R`فانكشن [[Format-Status]] بتاخد [[$ok]] ورسالة وترجّع النص ملوّن (أخضر أو أحمر). اكتب ناتجها في ملف بـ [[Out-File log.txt]] وافحص: [[(Get-Content log.txt -Raw).Contains([char]27)]]، وجرّب تاني بعد [[$PSStyle.OutputRendering = 'PlainText']].`, done: R`على الشاشة ملوّن، والفحص بيرجّع [[True]] في المرتين: النص اللي انت حاطط فيه الأكواد بنفسك بيتكتب في الملف بأكواده حتى مع [[PlainText]] (اتجرّب في 7.7). فشيلها قبل ما تكتب: [[-replace "$([char]27)\[\d*(;\d+)*m", '']]، وبعدها الفحص بيرجّع [[False]].`, sol: R`~~~powershell
+function Format-Status([bool]$ok, [string]$msg) {
+    $c = if ($ok) { $PSStyle.Foreground.Green } else { $PSStyle.Foreground.Red }
+    "$c$msg$($PSStyle.Reset)"
+}
+Format-Status $true 'build ok' | Out-File log.txt
+(Get-Content log.txt -Raw).Contains([char]27)
+$PSStyle.OutputRendering = 'PlainText'
+Format-Status $false 'tests failed' | Out-File log.txt
+(Get-Content log.txt -Raw).Contains([char]27)
+(Format-Status $false 'tests failed') -replace "$([char]27)\[\d*(;\d+)*m", '' | Out-File log.txt
+(Get-Content log.txt -Raw).Contains([char]27)
+Get-Content log.txt
+~~~
+
+~~~text الناتج (7.7)
+True
+True
+False
+tests failed
+~~~
+
+**ليه [[PlainText]] مشالش الأكواد:** [[OutputRendering]] بيتحكم في الألوان اللي **PowerShell نفسه** بيحطها (جداول [[Get-ChildItem]] وأسامي الـ errors). النص بتاعك فيه حرف ESC حقيقي جوّاه، و PowerShell شايفه نص عادي فبيكتبه زي ما هو. لو فتحت [[log.txt]] في Notepad هتلاقي حروف غريبة زي [[←[31m]].
+
+**الـ regex:** [[ESC]] وبعده [[\[]] (القوس نفسه، لازم \ لأنه رمز في regex)، وبعده أرقام ([[\d*]])، ويمكن [[;]] وأرقام تاني ([[(;\d+)*]]، زي [[38;2;255;0;0]])، وآخر حاجة [[m]].
+
+**الحل الأنضف:** متحطش الألوان أصلًا لو الناتج رايح لملف. المشروع الصغير بيعمل كده بـ [[[Console]::IsOutputRedirected]].` },
+            { lvl: 'تحدي', t: R`خلّي نفس السكربت يلوّن في 5.1 كمان: لو [[$PSStyle]] موجود استخدمه، ولو لأ اعمل الأكواد بنفسك من [[$e = [char]27]] (زي [["$e[32m"]] و [["$e[0m"]]).`, done: R`[[pwsh -NoProfile -File .\colors.ps1]] و [[powershell -NoProfile -File .\colors.ps1]] بيطلعوا نفس الألوان في Windows Terminal، و 5.1 مبيطلعش ولا error (فيه [[$PSStyle]] بيبقى [[$null]]).`, sol: R`~~~powershell colors.ps1
+# colors.ps1: نفس الألوان في 7 و 5.1
+if ($PSStyle) {
+    $green = $PSStyle.Foreground.Green; $red = $PSStyle.Foreground.Red; $reset = $PSStyle.Reset
+} else {
+    $e = [char]27
+    $green = "$e[32m"; $red = "$e[31m"; $reset = "$e[0m"
+}
+"$__{green}PASS$__{reset} build"
+"$__{red}FAIL$__{reset} tests"
+~~~
+
+~~~text الناتج: powershell -NoProfile -File .\colors.ps1 | ForEach-Object { $_ -replace [char]27, 'ESC' }
+ESC[32mPASSESC[0m build
+ESC[31mFAILESC[0m tests
+~~~
+
+~~~text الناتج: نفس الأمر بـ pwsh
+PASS build
+FAIL tests
+~~~
+
+في Windows Terminal الاتنين بيطلعوا ملوّنين بنفس الشكل، ومفيش ولا error في 5.1.
+
+**الفرق اللي ظهر في التجربة:** لما ناتج [[pwsh]] بيروح لبرنامج تاني (هنا [[ForEach-Object]] في نافذة تانية) مش للشاشة، 7.x بيشيل أكواد الألوان لوحده ([[OutputRendering]] افتراضيًا [[Host]] = «لوّن بس لو الناتج رايح لشاشة»)، و 5.1 بيسيبها زي ما هي. فالـ [[ESC]] ظهر في 5.1 بس.
+
+**ليه [[$__{green}]] بالأقواس:** [["$greenPASS"]] كان هيدوّر على متغير اسمه [[greenPASS]]. القوسين بيقولوا فين اسم المتغير بيخلص.
+
+**ليه [[if ($PSStyle)]] بيشتغل في 5.1:** متغير مش موجود = [[$null]]، و [[if]] بيعتبره False من غير error (طول ما مش مفعّل [[Set-StrictMode]]).` },
           ],
           deep: {
             why: R`الألوان مش زينة وبس: سطر [[OK]] أخضر وسطر [[FAIL]] أحمر بتلاحظهم من غير ما تقرا، والفولدرات بلون مختلف بتفرّقها عن الملفات بنظرة. وقبل 7.2 كنت لازم تحفظ أكواد زي [[[32m]] أو تستخدم [[Write-Host -ForegroundColor]] اللي مش بيدخل الـ pipeline.`,
@@ -228,9 +669,69 @@ function prompt {
 }`,
           try: R`الصق الكود في النافذة، وادخل فولدر فيه git repo وفولدر مفيهوش، واكتب [[Get-Item nosuchfile]] وشوف السهم بقى أحمر. وبعدين احفظه في [[$PROFILE]].`,
           practice: [
-            { lvl: 'سريع', t: R`أقصر prompt مفيد: [[function prompt { "$(Split-Path -Leaf $PWD)> " }]].`, done: R`الـ prompt بقى اسم الفولدر الحالي بس وبعده [[> ]]، وبيتغيّر لما تعمل [[cd ..]]، ولما تفتح نافذة جديدة بيرجع زي ما كان لأنك محفظتوش في [[$PROFILE]].` },
-            { lvl: 'تطبيق', t: R`زوّد على الـ prompt مدة آخر أمر: [[$last = Get-History -Count 1]]، ولو [[$last.Duration.TotalSeconds]] أكتر من 1 زوّد [[{0:N1}s]] على النص.`, done: R`بعد [[Start-Sleep 2]] الـ prompt بيبين حاجة زي [[2.0s]]، وبعد أمر سريع مبيبينش حاجة. وده في 7 بس: في 5.1 الـ [[HistoryInfo]] مفيهوش [[Duration]] (اتجرّب)، فهناك اطرح [[EndExecutionTime - StartExecutionTime]] بنفسك.` },
-            { lvl: 'تحدي', t: R`prompt بيقصّر المسار: [[$HOME]] يبقى [[~]]، ولو المسار أعمق من فولدرين يبين آخر اتنين بس وقبلهم [[...]]، ومن غير ما يبوّظ [[$LASTEXITCODE]] (احفظه أول سطر ورجّعه آخر سطر زي الدرس).`, done: R`في [[C:\Users\you\projects\shop\src\components]] بيبين [[~\...\src\components]]، وفي [[C:\Windows]] بيبين المسار كامل، و [[cmd /c exit 3]] وبعده [[$LASTEXITCODE]] لسه بيطبع 3 رغم إن الـ prompt اشتغل بينهم.` },
+            { lvl: 'سريع', t: R`أقصر prompt مفيد: [[function prompt { "$(Split-Path -Leaf $PWD)> " }]].`, done: R`الـ prompt بقى اسم الفولدر الحالي بس وبعده [[> ]]، وبيتغيّر لما تعمل [[cd ..]]، ولما تفتح نافذة جديدة بيرجع زي ما كان لأنك محفظتوش في [[$PROFILE]].`, sol: R`~~~powershell
+function prompt { "$(Split-Path -Leaf $PWD)> " }
+~~~
+
+~~~text الناتج (الـ prompt بعد السطر، وبعد cd ..)
+labps11> cd ..
+scratchpad>
+~~~
+
+**ليه بيشتغل:** PowerShell بينادي فانكشن اسمها [[prompt]] قبل كل سطر، واللي بترجّعه هو اللي بيتكتب. [[$PWD]] الفولدر الحالي، و [[Split-Path -Leaf]] آخر جزء فيه. وبما إنها بتتنادى كل مرة، القيمة بتتحدّث لوحدها بعد [[cd]].
+
+**ليه بيرجع بعد ما تقفل:** الفانكشن اتعرّفت في النافذة دي بس. عشان تفضل، حطها في [[$PROFILE]].
+
+**الغلطة الشائعة:** [[function prompt { Write-Host "$PWD> " }]]: [[Write-Host]] بيطبع بس مبيرجّعش حاجة، فـ PowerShell بيزوّد [[PS>]] الافتراضي بعدها والسطر يبقى فيه prompt مرتين. رجّع النص.` },
+            { lvl: 'تطبيق', t: R`زوّد على الـ prompt مدة آخر أمر: [[$last = Get-History -Count 1]]، ولو [[$last.Duration.TotalSeconds]] أكتر من 1 زوّد [[{0:N1}s]] على النص.`, done: R`بعد [[Start-Sleep 2]] الـ prompt بيبين حاجة زي [[2.0s]]، وبعد أمر سريع مبيبينش حاجة. وده في 7 بس: في 5.1 الـ [[HistoryInfo]] مفيهوش [[Duration]] (اتجرّب)، فهناك اطرح [[EndExecutionTime - StartExecutionTime]] بنفسك.`, sol: R`~~~powershell
+function prompt {
+    $last = Get-History -Count 1
+    $d = if ($last.PSObject.Properties['Duration']) { $last.Duration } elseif ($last) { $last.EndExecutionTime - $last.StartExecutionTime }
+    $t = if ($d -and $d.TotalSeconds -gt 1) { ' {0:N1}s' -f $d.TotalSeconds } else { '' }
+    "$(Split-Path -Leaf $PWD)$t> "
+}
+~~~
+
+~~~text الناتج (أمر خد 2.04 ثانية، وبعده أمر خد 30 ملي؛ 7.7 و 5.1)
+labps11 2.0s>
+labps11>
+~~~
+
+**إزاي اتجرّب:** في سكربت [[Get-History]] فاضي، فالأمرين اتحطوا بـ [[Add-History]] بوقت بداية ونهاية، وبعدين اتنادت [[prompt]] مباشرة.
+
+**ليه السطر التاني فيه [[elseif]]:** [[$last.PSObject.Properties['Duration']]] رجّع موجود في 7.7 ومش موجود في 5.1 (اتجرّب). فالسطر ده بيشتغل في الاتنين: لو فيه [[Duration]] خده، وإلا اطرح [[EndExecutionTime - StartExecutionTime]] (طرح تاريخين بيطلّع [[TimeSpan]] فيه [[TotalSeconds]]).
+
+**ليه أكتر من ثانية بس:** لو المدة بتظهر بعد كل [[ls]] الـ prompt هيبقى زحمة على الفاضي. الهدف تلاحظ الأوامر البطيئة.` },
+            { lvl: 'تحدي', t: R`prompt بيقصّر المسار: [[$HOME]] يبقى [[~]]، ولو المسار أعمق من فولدرين يبين آخر اتنين بس وقبلهم [[...]]، ومن غير ما يبوّظ [[$LASTEXITCODE]] (احفظه أول سطر ورجّعه آخر سطر زي الدرس).`, done: R`في [[C:\Users\you\projects\shop\src\components]] بيبين [[~\...\src\components]]، وفي [[C:\Windows]] بيبين المسار كامل، و [[cmd /c exit 3]] وبعده [[$LASTEXITCODE]] لسه بيطبع 3 رغم إن الـ prompt اشتغل بينهم.`, sol: R`~~~powershell
+function prompt {
+    $code = $LASTEXITCODE
+    $p = $PWD.Path
+    if ($p.StartsWith($HOME, [StringComparison]::OrdinalIgnoreCase)) { $p = '~' + $p.Substring($HOME.Length) }
+    $parts = $p -split '\\' | Where-Object { $_ }
+    if ($parts.Count -gt 3) { $p = '{0}\...\{1}\{2}' -f $parts[0], $parts[-2], $parts[-1] }
+    $global:LASTEXITCODE = $code
+    "$p> "
+}
+~~~
+
+نفس منطق التقصير على مسارات مختلفة:
+
+~~~text الناتج (7.7 و 5.1)
+C:\Users\student\projects\shop\src\components  ->  ~\...\src\components
+C:\Windows                                     ->  C:\Windows
+C:\Windows\System32\drivers\etc                ->  C:\...\drivers\etc
+C:\Users\student                               ->  ~
+~~~
+
+~~~text الناتج: cmd /c exit 3، وبعده الـ prompt اشتغل، وبعده $LASTEXITCODE
+3
+~~~
+
+**كل حتة:**
+- **[[OrdinalIgnoreCase]]:** [[C:\users\student]] و [[C:\Users\student]] نفس الفولدر على ويندوز، فالمقارنة من غير حالة الحروف.
+- **[[Where-Object { $_ }]]:** [[~\a]] بعد [[-split]] ممكن يطلّع عنصر فاضي (لو المسار بيخلص بـ [[\]])، فبنشيله قبل ما نعدّ.
+- **أكتر من ٣ أجزاء:** [[~\a\b]] ٣ أجزاء فبيبان كامل؛ أعمق من كده أول جزء + [[...]] + آخر اتنين.
+- **[[$LASTEXITCODE]]:** لو الـ prompt بيشغّل برنامج (زي [[git]] في المشروع الصغير)، البرنامج ده بيكتب فوق [[$LASTEXITCODE]] وانت مش واخد بالك، فبنحفظه أول سطر ونرجّعه في [[$global:]] آخر سطر.` },
           ],
           flag: "script",
           deep: {
@@ -425,9 +926,96 @@ Set-PSReadLineOption -Colors @{ Error = $PSStyle.Foreground.BrightRed; InlinePre
 (Get-PSReadLineOption).CommandColor -replace [char]27, 'ESC'`,
           try: R`لوّن الأوامر بلون VS Code ([["#DCDCAA"]]) والـ parameters رمادي، واكتب [[Get-ChildItem -Path . -Filter "*.json" # test]] من غير Enter وشوف كل حتة بلونها.`,
           practice: [
-            { lvl: 'سريع', t: R`اطبع كل ألوان PSReadLine الحالية بشكل مقروء: [[(Get-PSReadLineOption).PSObject.Properties | Where-Object Name -like '*Color' | ForEach-Object { '{0,-24} {1}' -f $_.Name, ($_.Value -replace [char]27, 'ESC') }]].`, done: R`لستة كل سطر فيها اسم زي [[CommandColor]] وجنبه كود زي [[ESC[93m]]: في 7.6 (PSReadLine 2.4.5) ١٩ لون، وفي 5.1 (2.0.0) ١٥ بس، والفرق ألوان جت في نسخ أحدث زي [[InlinePredictionColor]].` },
-            { lvl: 'تطبيق', t: R`حط ثيمك في hashtable اسمه [[$theme]] وطبّقه بـ [[Set-PSReadLineOption -Colors $theme]]، وجرّب نفس السطر في powershell 5.1 ومعاه مفتاح [[InlinePrediction]].`, done: R`في 7 بيشتغل. وفي 5.1 بيطلع [['InlinePrediction' is not a valid color property]]، فالمفتاح ده يتحط بس لو [[(Get-Module PSReadLine).Version]] 2.1 أو أحدث. والألوان بالـ hex زي [["#FFD700"]] شغالة في الاتنين، و [[CommandColor]] بعدها بيبقى [[ESC[38;2;255;215;0m]].` },
-            { lvl: 'تحدي', t: R`فانكشن [[Set-Theme]] بتاخد dark أو light: كل ثيم hashtable لألوان PSReadLine ولون الفولدرات في [[$PSStyle.FileInfo.Directory]]، والاختيار بيتحفظ في ملف [[$HOME\.shell-theme]]، والبروفايل بيقراه ويطبّقه أول ما النافذة تفتح.`, done: R`بعد [[Set-Theme light]] وفتح نافذة جديدة الثيم لسه light، و [[Get-Content $HOME\.shell-theme]] بيطبع light، ولو مسحت الملف البروفايل بيرجع لـ dark من غير error.` },
+            { lvl: 'سريع', t: R`اطبع كل ألوان PSReadLine الحالية بشكل مقروء: [[(Get-PSReadLineOption).PSObject.Properties | Where-Object Name -like '*Color' | ForEach-Object { '{0,-24} {1}' -f $_.Name, ($_.Value -replace [char]27, 'ESC') }]].`, done: R`لستة كل سطر فيها اسم زي [[CommandColor]] وجنبه كود زي [[ESC[93m]]: في 7.7 (PSReadLine 2.4.5) ١٩ لون، وفي 5.1 (2.0.0) ١٥ بس، والفرق ألوان جت في نسخ أحدث زي [[InlinePredictionColor]].`, sol: R`~~~powershell
+(Get-PSReadLineOption).PSObject.Properties | Where-Object Name -like '*Color' |
+    ForEach-Object { '{0,-24} {1}' -f $_.Name, ($_.Value -replace [char]27, 'ESC') }
+~~~
+
+~~~text الناتج (7.7، PSReadLine 2.4.5: ١٩ لون)
+ContinuationPromptColor  ESC[37m
+DefaultTokenColor        ESC[37m
+CommentColor             ESC[32m
+KeywordColor             ESC[92m
+StringColor              ESC[36m
+OperatorColor            ESC[90m
+VariableColor            ESC[92m
+CommandColor             ESC[93m
+ParameterColor           ESC[90m
+TypeColor                ESC[37m
+NumberColor              ESC[97m
+MemberColor              ESC[37m
+EmphasisColor            ESC[96m
+ErrorColor               ESC[91m
+SelectionColor           ESC[30;47m
+InlinePredictionColor    ESC[97;2;3m
+ListPredictionColor      ESC[33m
+ListPredictionSelectedColor ESC[48;5;238m
+ListPredictionTooltipColor ESC[97;2;3m
+~~~
+
+في 5.1 (PSReadLine 2.0.0) أول ١٥ بس، من غير الأربعة بتوع الاقتراحات (Prediction)، و [[MemberColor]] هناك [[ESC[97m]].
+
+**اقرا الأكواد:** [[93]] أصفر فاتح (الأوامر)، [[90]] رمادي (الـ parameters)، [[36]] سماوي (النصوص). [[30;47]] = حروف سودا على خلفية بيضا (التحديد). [[97;2;3]] = أبيض، و [[2]] باهت، و [[3]] مايل: ده شكل الاقتراح الرمادي اللي بيظهر وانت بتكتب. و [[48;5;238]] = خلفية رقم 238 من جدول الـ 256 لون.
+
+**ليه [[PSObject.Properties]]:** بيدّيك كل خصايص الـ object كلستة (اسم وقيمة)، فتقدر تفلترهم بالاسم بدل ما تكتب ١٩ سطر.` },
+            { lvl: 'تطبيق', t: R`حط ثيمك في hashtable اسمه [[$theme]] وطبّقه بـ [[Set-PSReadLineOption -Colors $theme]]، وجرّب نفس السطر في powershell 5.1 ومعاه مفتاح [[InlinePrediction]].`, done: R`في 7 بيشتغل. وفي 5.1 بيطلع [['InlinePrediction' is not a valid color property]]، فالمفتاح ده يتحط بس لو [[(Get-Module PSReadLine).Version]] 2.1 أو أحدث. والألوان بالـ hex زي [["#FFD700"]] شغالة في الاتنين، و [[CommandColor]] بعدها بيبقى [[ESC[38;2;255;215;0m]].`, sol: R`~~~powershell
+$theme = @{ Command = '#FFD700'; Parameter = '#87CEEB'; String = '#98FB98'; Comment = '#808080' }
+Set-PSReadLineOption -Colors $theme
+(Get-PSReadLineOption).CommandColor -replace [char]27, 'ESC'
+Set-PSReadLineOption -Colors @{ InlinePrediction = '#606060' }
+~~~
+
+~~~text الناتج (7.7)
+ESC[38;2;255;215;0m
+~~~
+
+~~~text الناتج (5.1، PSReadLine 2.0.0)
+ESC[38;2;255;215;0m
+Set-PSReadLineOption : 'InlinePrediction' is not a valid color property
+~~~
+
+**ليه:** مفاتيح الـ hashtable أسامي الألوان من غير كلمة [[Color]] ([[Command]] مش [[CommandColor]]). اللون بالـ hex اتحوّل لكود [[38;2;R;G;B]] (لون كامل 24-bit): [[FF]]=255 و [[D7]]=215 و [[00]]=0. والـ hex شغّال في الاتنين.
+
+**[[InlinePrediction]] اتضاف في 2.1**، فـ 2.0.0 مش عارفه. في بروفايل للنسختين:
+
+~~~powershell
+if ((Get-Module PSReadLine).Version -ge [version]'2.1') { $theme.InlinePrediction = '#606060' }
+~~~
+
+**الغلطة الشائعة:** تكتب [["FFD700"]] من غير [[#]]. PSReadLine بيقبل الـ hex بس لو بيبدأ بـ [[#]]، وإلا بيفتكره كود ESC جاهز.` },
+            { lvl: 'تحدي', t: R`فانكشن [[Set-Theme]] بتاخد dark أو light: كل ثيم hashtable لألوان PSReadLine ولون الفولدرات في [[$PSStyle.FileInfo.Directory]]، والاختيار بيتحفظ في ملف [[$HOME\.shell-theme]]، والبروفايل بيقراه ويطبّقه أول ما النافذة تفتح.`, done: R`بعد [[Set-Theme light]] وفتح نافذة جديدة الثيم لسه light، و [[Get-Content $HOME\.shell-theme]] بيطبع light، ولو مسحت الملف البروفايل بيرجع لـ dark من غير error.`, sol: R`~~~powershell theme-switch.ps1
+# theme-switch.ps1 (جزء البروفايل)
+$ThemeFile = if ($env:LAB_THEME_FILE) { $env:LAB_THEME_FILE } else { "$HOME\.shell-theme" }
+$Themes = @{
+    dark  = @{ Colors = @{ Command = '#FFD700'; Parameter = '#87CEEB'; String = '#98FB98' }; Dir = "$([char]27)[38;2;79;195;247m" }
+    light = @{ Colors = @{ Command = '#8B4513'; Parameter = '#00008B'; String = '#006400' }; Dir = "$([char]27)[38;2;0;0;139m" }
+}
+function Set-Theme {
+    param([ValidateSet('dark', 'light')][string]$Name, [switch]$NoSave)
+    Set-PSReadLineOption -Colors $Themes[$Name].Colors
+    if ($PSStyle) { $PSStyle.FileInfo.Directory = $Themes[$Name].Dir }
+    if (-not $NoSave) { Set-Content $ThemeFile $Name }
+}
+$saved = if (Test-Path $ThemeFile) { (Get-Content $ThemeFile -Raw).Trim() } else { '' }
+if ($Themes.ContainsKey($saved)) { Set-Theme $saved -NoSave } else { Set-Theme dark -NoSave }
+~~~
+
+~~~text الناتج (كل سطر نافذة جديدة بتحمّل الملف، و CommandColor بيبين الثيم؛ 7.7 و 5.1)
+start: ESC[38;2;255;215;0m
+after Set-Theme light: ESC[38;2;139;69;19m
+saved: light
+new window: ESC[38;2;139;69;19m
+file deleted: ESC[38;2;255;215;0m
+garbage in file: ESC[38;2;255;215;0m
+~~~
+
+**اتجرّب على ملف تجربة:** [[$env:LAB_THEME_FILE]] بيخلي الملف في فولدر التجربة بدل [[$HOME]]، والسطر ده ملوش لازمة في البروفايل الحقيقي (من غيره بيروح لـ [[$HOME\.shell-theme]]).
+
+**كل حتة:**
+- **[[-NoSave]] وقت التحميل:** البروفايل بيطبّق الثيم المحفوظ من غير ما يكتب الملف تاني في كل نافذة.
+- **[[ContainsKey($saved)]]:** الملف ممسوح ([['']]) أو فيه كلام غلط ([[neon]]): الاتنين رجعوا dark من غير error.
+- **[[if ($PSStyle)]]:** لون الفولدرات في 7 بس؛ في 5.1 ألوان PSReadLine بس اللي بتتغيّر.
+- **[[ValidateSet]]:** [[Set-Theme blue]] بيطلع error واضح فيه الاختيارات الصح، و Tab بيكمّل الاسم.` },
           ],
           deep: {
             why: R`الألوان الافتراضية معمولة لخلفية سودا، فعلى ثيم فاتح ممكن الـ parameters الرمادي متتقريش. ولما ألوان الترمنال تبقى زي ألوان الـ editor بتاعك، عينك بتتعود على نفس المعنى في المكانين. والتلوين نفسه بيكشف الغلط بدري: لو النص فضل بلون الـ String لآخر السطر، يبقى نسيت تقفل علامة التنصيص.`,
@@ -570,9 +1158,75 @@ Set-PSReadLineKeyHandler -Key DownArrow -Function HistorySearchForward
 (Get-Module PSReadLine).Version`,
           try: R`شغّل السطور، واكتب [[git]] بس وشوف القايمة واتحرك فيها بالأسهم. وبعدين اضغط F2 وارجع للشكل الـ Inline واقبل الاقتراح بالسهم يمين. وبعدين جرّب Tab بعد [[Get-Net]].`,
           practice: [
-            { lvl: 'سريع', t: R`[[Get-Module PSReadLine -ListAvailable | Select-Object Version, ModuleBase]] من pwsh ومن powershell.`, done: R`من pwsh غالبًا نسختين: واحدة 2.2 أو أحدث (7.6 جاي بـ 2.4.5) و 2.0.0 بتاعة 5.1، ومن powershell نسخة 2.0.0 بس. والنسخة دي هي اللي بتقرر الاقتراحات شغالة ولا لأ.` },
-            { lvl: 'تطبيق', t: R`اقبل الاقتراح كلمة كلمة بدل ما تقبله كله: [[Set-PSReadLineKeyHandler -Chord Ctrl+f -Function AcceptNextSuggestionWord]]، واتأكد بـ [[Get-PSReadLineKeyHandler -Chord Ctrl+f]].`, done: R`التاني بيطبع الزرار وجنبه [[AcceptNextSuggestionWord]] (لو الكيبورد على عربي ممكن يكتب اسم الزرار بالحرف العربي اللي في نفس المكان)، ولما تكتب [[git]] ويظهر اقتراح طويل كل Ctrl+f بيقبل كلمة واحدة. وفي 5.1 الوظيفة دي مش موجودة، و [[-Chord]] مش parameter في [[Get-PSReadLineKeyHandler]].` },
-            { lvl: 'تحدي', t: R`بروفايل آمن للنسختين: كل سطور الاقتراحات جوه [[if ((Get-Module PSReadLine).Version -ge [version]'2.2') { }]]، وزوّد [[-AddToHistoryHandler]] بيرفض أي سطر بيبدأ بمسافة (زي bash)، وللباقي يرجّع [[[Microsoft.PowerShell.PSConsoleReadLine]::GetDefaultAddToHistoryOption($line)]] عشان فلتر الأسرار الافتراضي ميضيعش.`, done: R`powershell 5.1 بيفتح من غير ولا سطر أحمر. وفي 7: سطر بيبدأ بمسافة مبيظهرش بسهم فوق، و [[(Get-PSReadLineOption).AddToHistoryHandler.Invoke('echo token1')]] لسه بيرجّع [[MemoryOnly]] و [[Invoke('git status')]] بيرجّع [[MemoryAndFile]].` },
+            { lvl: 'سريع', t: R`[[Get-Module PSReadLine -ListAvailable | Select-Object Version, ModuleBase]] من pwsh ومن powershell.`, done: R`من pwsh غالبًا نسختين: واحدة 2.2 أو أحدث (7.7 جاي بـ 2.4.5) و 2.0.0 بتاعة 5.1، ومن powershell نسخة 2.0.0 بس. والنسخة دي هي اللي بتقرر الاقتراحات شغالة ولا لأ.`, sol: R`~~~powershell
+Get-Module PSReadLine -ListAvailable | Select-Object Version, ModuleBase
+~~~
+
+~~~text الناتج من pwsh 7.7 (مسطّب من الـ Store)
+Version ModuleBase
+------- ----------
+2.4.5   C:\program files\windowsapps\microsoft.powershell_7.7.1.0_x64__8wekyb3d8bbwe\Modules\PSReadLine
+2.0.0   C:\Program Files\WindowsPowerShell\Modules\PSReadLine\2.0.0
+~~~
+
+~~~text الناتج من powershell 5.1
+Version ModuleBase
+------- ----------
+2.0.0   C:\Program Files\WindowsPowerShell\Modules\PSReadLine\2.0.0
+~~~
+
+**ليه 7 بيشوف نسختين:** PSModulePath بتاع 7 فيه فولدر الموديولات بتاعه **وكمان** فولدر 5.1 (عشان تقدر تستخدم موديولات قديمة)، فبيلاقي الاتنين ويحمّل الأحدث. 5.1 مبيشوفش فولدر 7.
+
+**ليه ده مهم:** الاقتراحات (Prediction) جت في 2.1 وبقت [[ListView]] في 2.2. يعني نفس سطر البروفايل بيشتغل في 7 وبيطلع error في 5.1، إلا لو حطيته جوه [[if]] على النسخة (التمرين التالت).
+
+لو عايز الاقتراحات في 5.1 كمان: [[Install-Module PSReadLine -Scope CurrentUser -Force]] بيسطّب نسخة أحدث لليوزر (من التوثيق؛ متسطّبش هنا).` },
+            { lvl: 'تطبيق', t: R`اقبل الاقتراح كلمة كلمة بدل ما تقبله كله: [[Set-PSReadLineKeyHandler -Chord Ctrl+f -Function AcceptNextSuggestionWord]]، واتأكد بـ [[Get-PSReadLineKeyHandler -Chord Ctrl+f]].`, done: R`التاني بيطبع الزرار وجنبه [[AcceptNextSuggestionWord]] (لو الكيبورد على عربي ممكن يكتب اسم الزرار بالحرف العربي اللي في نفس المكان)، ولما تكتب [[git]] ويظهر اقتراح طويل كل Ctrl+f بيقبل كلمة واحدة. وفي 5.1 الوظيفة دي مش موجودة، و [[-Chord]] مش parameter في [[Get-PSReadLineKeyHandler]].`, sol: R`~~~powershell
+Set-PSReadLineKeyHandler -Chord Ctrl+f -Function AcceptNextSuggestionWord
+Get-PSReadLineKeyHandler -Chord Ctrl+f
+~~~
+
+~~~text الناتج (7.7، والكيبورد كان على عربي)
+Key    Function
+---    --------
+Ctrl+ب AcceptNextSuggestionWord
+~~~
+
+**[[Ctrl+ب]]:** PSReadLine بيطبع اسم الزرار حسب لغة الكيبورد الحالية، و [[ب]] هي الحرف اللي على زرار F في الكيبورد العربي. الربط نفسه على الزرار الفعلي، فشغّال بأي لغة.
+
+**إزاي بيشتغل:** وانت بتكتب [[git]] ويظهر اقتراح رمادي زي [[git commit -m "fix login"]]، السهم اليمين ([[→]]) بيقبله كله، و Ctrl+f بيقبل كلمة واحدة بس ([[commit]])، فتاخد أول الأمر وتكمّل الباقي بإيدك.
+
+~~~text الناتج في 5.1
+Set-PSReadLineKeyHandler : Cannot validate argument on parameter 'Function'. The argument "AcceptNextSuggestionWord" does not belong to the set "Abort,AcceptAndGetNext,..." ...
+Get-PSReadLineKeyHandler : A parameter cannot be found that matches parameter name 'Chord'.
+~~~
+
+الرسالة الأولى فيها لستة كل الوظايف اللي 2.0.0 يعرفها، ومفيهاش أي حاجة فيها [[Suggestion]]. و [[-Chord]] مش موجود في [[Get-PSReadLineKeyHandler]] بتاع 2.0.0؛ هناك [[Get-PSReadLineKeyHandler -Bound | Where-Object Key -eq 'Ctrl+f']].` },
+            { lvl: 'تحدي', t: R`بروفايل آمن للنسختين: كل سطور الاقتراحات جوه [[if ((Get-Module PSReadLine).Version -ge [version]'2.2') { }]]، وزوّد [[-AddToHistoryHandler]] بيرفض أي سطر بيبدأ بمسافة (زي bash)، وللباقي يرجّع [[[Microsoft.PowerShell.PSConsoleReadLine]::GetDefaultAddToHistoryOption($line)]] عشان فلتر الأسرار الافتراضي ميضيعش.`, done: R`powershell 5.1 بيفتح من غير ولا سطر أحمر. وفي 7: سطر بيبدأ بمسافة مبيظهرش بسهم فوق، و [[(Get-PSReadLineOption).AddToHistoryHandler.Invoke('echo token1')]] لسه بيرجّع [[MemoryOnly]] و [[Invoke('git status')]] بيرجّع [[MemoryAndFile]].`, sol: R`~~~powershell
+# predictions.ps1 (جزء البروفايل)
+if ((Get-Module PSReadLine).Version -ge [version]'2.2') {
+    Set-PSReadLineOption -PredictionSource History -PredictionViewStyle ListView
+}
+Set-PSReadLineOption -AddToHistoryHandler {
+    param([string]$line)
+    if ($line.StartsWith(' ')) { return $false }
+    [Microsoft.PowerShell.PSConsoleReadLine]::GetDefaultAddToHistoryOption($line)
+}
+~~~
+
+~~~text الناتج: (Get-PSReadLineOption).AddToHistoryHandler.Invoke(...) بعد ما الجزء ده اتحمّل (7.7 و 5.1)
+[ ls -la]     -> False
+[echo token1] -> MemoryOnly
+[git status]  -> MemoryAndFile
+~~~
+
+وفي 5.1 الـ [[if]] اتعدّى (2.0.0 أقل من 2.2) والملف اتحمّل من غير ولا سطر أحمر.
+
+**كل حتة:**
+- **[[return $false]]:** السطر اللي بيبدأ بمسافة مبيتحفظش خالص، لا في الملف ولا في سهم فوق. ده نفس عادة bash ([[HISTCONTROL=ignorespace]]): لما تكتب حاجة حساسة، ابدأها بمسافة.
+- **[[GetDefaultAddToHistoryOption]]:** أول ما تحط handler بتاعك، الافتراضي (اللي بيمسك [[token]] و [[password]]) بيتشال. السطر ده بينادي الافتراضي للباقي، فـ [[echo token1]] لسه [[MemoryOnly]]. ومن غير السطر ده كان هيبقى [[MemoryAndFile]] ويتكتب في الملف.
+- **ليه الاختبار بـ [[' ls -la']] مش بحاجة فيها كلمة سر:** الافتراضي لوحده بيرجّع [[MemoryAndFile]] لـ [[' ls -la']] (اتجرّب)، فلما يرجع [[False]] نعرف إن قاعدة المسافة بتاعتنا هي اللي اشتغلت.
+
+**ملحوظة من التجربة:** سطر [[-PredictionSource]] في سكربت ناتجه رايح لملف بيطلع [[The predictive suggestion feature cannot be enabled because the console output doesn't support virtual terminal processing or it's redirected]]. في نافذة عادية مبيحصلش، بس لو البروفايل بيتحمّل في سياق من غير شاشة، زوّد [[-and -not [Console]::IsOutputRedirected]] على الشرط (المشروع المتوسط التاني بيعمل كده).` },
           ],
           deep: {
             why: R`أغلب اللي بتكتبه في الترمنال كتبته قبل كده: [[npm run dev]] و [[git push origin main]] و [[docker compose up -d]]. الاقتراحات بتكمّلهولك من أول حرفين، والـ ListView بيوريك كذا أمر قديم مرة واحدة بدل ما تفضل تضغط فوق عشرين مرة. و Tab بالقايمة بيوريك كل الاختيارات بدل ما تخمّن.`,
@@ -731,9 +1385,63 @@ Add-Content $PROFILE "Import-Module Terminal-Icons"
 Show-TerminalIconsTheme`,
           try: R`سطّبه، واعرض فولدر مشروع فيه ملفات js و json و md، وقيس وقت التحميل. لو أكتر من نص ثانية فكّر يستاهل ولا لأ.`,
           practice: [
-            { lvl: 'سريع', t: R`اعرف هو متسطب فين ونسخته كام: [[Get-Module Terminal-Icons -ListAvailable | Select-Object Name, Version, ModuleBase]].`, done: R`لو متسطب بـ [[-Scope CurrentUser]] الـ [[ModuleBase]] بيبقى جوه فولدر [[Documents\PowerShell\Modules]] بتاعك. ولو مش متسطب الأمر مبيطبعش حاجة خالص ومن غير error، فينفع تستخدمه كشرط في البروفايل.` },
-            { lvl: 'تطبيق', t: R`حمّله بس في Windows Terminal: [[if ($env:WT_SESSION) { Import-Module Terminal-Icons }]] في البروفايل، لأن Windows Terminal بيحط المتغير [[WT_SESSION]] في كل تاب بيفتحه.`, done: R`في Windows Terminal [[$env:WT_SESSION]] فيه قيمة (GUID) و [[ls]] بالأيقونات. وفي ترمنال VS Code المتغير فاضي فمفيش أيقونات ولا وقت تحميل، إلا لو VS Code نفسه اتفتح من Windows Terminal (ساعتها بيورث المتغير).` },
-            { lvl: 'تحدي', t: R`اعرف الموديول بيكلّف كام بالظبط: [[(Measure-Command { pwsh -NoProfile -c 'Import-Module Terminal-Icons' }).TotalMilliseconds]] مقابل [[(Measure-Command { pwsh -NoProfile -c exit }).TotalMilliseconds]]، ٥ مرات لكل واحد وخد المتوسط بـ [[Measure-Object -Average]]. وخلي البروفايل يتخطاه لو مش متسطب: [[if (Get-Module Terminal-Icons -ListAvailable) { Import-Module Terminal-Icons }]].`, done: R`عندك متوسطين بالملي ثانية، والفرق بينهم هو تمن الأيقونات في كل نافذة جديدة، وقررت يستاهل ولا لأ. وعلى جهاز مش متسطب عليه البروفايل بيفتح من غير ولا error. (الأرقام بتاعتك انت، والموديول متسطبش هنا.)` },
+            { lvl: 'سريع', t: R`اعرف هو متسطب فين ونسخته كام: [[Get-Module Terminal-Icons -ListAvailable | Select-Object Name, Version, ModuleBase]].`, done: R`لو متسطب بـ [[-Scope CurrentUser]] الـ [[ModuleBase]] بيبقى جوه فولدر [[Documents\PowerShell\Modules]] بتاعك. ولو مش متسطب الأمر مبيطبعش حاجة خالص ومن غير error، فينفع تستخدمه كشرط في البروفايل.`, sol: R`~~~powershell
+Get-Module Terminal-Icons -ListAvailable | Select-Object Name, Version, ModuleBase
+~~~
+
+~~~text الناتج على جهاز التجربة (مش متسطّب)
+(ولا حاجة، ومن غير error)
+~~~
+
+ونفس الأمر بعد ما نزّلته في فولدر تجربة بـ [[Save-Module -Name Terminal-Icons -Path .\mods]] وزوّدت الفولدر ده لـ [[$env:PSModulePath]] للجلسة:
+
+~~~text الناتج (7.7 و 5.1)
+Name           Version ModuleBase
+----           ------- ----------
+Terminal-Icons 0.11.0  C:\Users\student\lab\mods\Terminal-Icons\0.11.0
+~~~
+
+**اقرا الناتج:** [[ModuleBase]] هو الفولدر اللي الموديول متحمّل منه. لو اتسطّب بـ [[Install-Module Terminal-Icons -Scope CurrentUser]] هيبقى جوه [[Documents\PowerShell\Modules]] (من التوثيق)؛ هنا جوه فولدر التجربة لأنه متنزّل مش متسطّب.
+
+**ليه «ولا حاجة من غير error» مهمة:** ده اللي بيخلي [[if (Get-Module Terminal-Icons -ListAvailable) { Import-Module Terminal-Icons }]] آمن في البروفايل: على جهاز مفيهوش الموديول الشرط False وخلاص.` },
+            { lvl: 'تطبيق', t: R`حمّله بس في Windows Terminal: [[if ($env:WT_SESSION) { Import-Module Terminal-Icons }]] في البروفايل، لأن Windows Terminal بيحط المتغير [[WT_SESSION]] في كل تاب بيفتحه.`, done: R`في Windows Terminal [[$env:WT_SESSION]] فيه قيمة (GUID) و [[ls]] بالأيقونات. وفي ترمنال VS Code المتغير فاضي فمفيش أيقونات ولا وقت تحميل، إلا لو VS Code نفسه اتفتح من Windows Terminal (ساعتها بيورث المتغير).`, sol: R`~~~powershell Microsoft.PowerShell_profile.ps1
+if ($env:WT_SESSION) { Import-Module Terminal-Icons }
+~~~
+
+~~~text الناتج: "WT_SESSION=[$env:WT_SESSION]" من ترمنال مش Windows Terminal
+WT_SESSION=[]
+~~~
+
+فالسطر اتعدّى ومحمّلش الموديول. في تاب Windows Terminal المتغير فيه GUID (زي [[3f2c...-...]])، والأيقونات بتظهر.
+
+**ليه الشرط ده بالذات:** Terminal-Icons بيحتاج خط Nerd Font عشان الأيقونات تبان، والخط ده متظبّط في Windows Terminal بس غالبًا. في ترمنال VS Code أو conhost القديم هتطلع مربعات، وكمان بتدفع وقت التحميل (التمرين الجاي) على الفاضي.
+
+**الفخ المكتوب في التمرين:** المتغير بيتورث. لو فتحت VS Code بكتابة [[code .]] من تاب Windows Terminal، ترمنال VS Code هيلاقي [[WT_SESSION]] موجود ويحمّل الموديول. لو ده بيضايقك: [[if ($env:WT_SESSION -and $env:TERM_PROGRAM -ne 'vscode')]].` },
+            { lvl: 'تحدي', t: R`اعرف الموديول بيكلّف كام بالظبط: [[(Measure-Command { pwsh -NoProfile -c 'Import-Module Terminal-Icons' }).TotalMilliseconds]] مقابل [[(Measure-Command { pwsh -NoProfile -c exit }).TotalMilliseconds]]، ٥ مرات لكل واحد وخد المتوسط بـ [[Measure-Object -Average]]. وخلي البروفايل يتخطاه لو مش متسطب: [[if (Get-Module Terminal-Icons -ListAvailable) { Import-Module Terminal-Icons }]].`, done: R`عندك متوسطين بالملي ثانية، والفرق بينهم هو تمن الأيقونات في كل نافذة جديدة، وقررت يستاهل ولا لأ. وعلى جهاز مش متسطب عليه البروفايل بيفتح من غير ولا error. (اتقاس هنا بنسخة متنزّلة بـ [[Save-Module]] في فولدر تجربة من غير تسطيب: حوالي ثانية زيادة في كل نافذة، في 7.7 و 5.1.)`, sol: R`~~~powershell
+$mods = '.\mods'   # فولدر التجربة اللي فيه الموديول؛ على جهازك لو متسطّب امسح السطر ده والجزء بتاعه
+$with = 1..5 | ForEach-Object { (Measure-Command { pwsh -NoProfile -Command "$__bt$env:PSModulePath = '$mods;' + $__bt$env:PSModulePath; Import-Module Terminal-Icons" }).TotalMilliseconds }
+$wo   = 1..5 | ForEach-Object { (Measure-Command { pwsh -NoProfile -Command 'exit' }).TotalMilliseconds }
+'with:    ' + (($with | ForEach-Object { [int]$_ }) -join ', ') + '  avg ' + [int]($with | Measure-Object -Average).Average
+'without: ' + (($wo | ForEach-Object { [int]$_ }) -join ', ') + '  avg ' + [int]($wo | Measure-Object -Average).Average
+~~~
+
+~~~text الناتج (pwsh 7.7)
+with:    1612, 1281, 1279, 1320, 1277  avg 1354
+without: 401, 379, 385, 374, 362  avg 380
+~~~
+
+~~~text الناتج (powershell 5.1، نفس السكربت بـ powershell بدل pwsh)
+with:    1470, 1416, 1383, 1304, 1466  avg 1408
+without: 315, 294, 295, 285, 282  avg 294
+~~~
+
+**القرار بالأرقام:** الموديول بيزوّد حوالي **ثانية** (1354 − 380 ≈ 970 ملي في 7.7، و 1110 في 5.1) على كل نافذة بتفتحها. لو بتفتح ٣٠ نافذة في اليوم ده نص دقيقة استنّى. عشان كده الدرس بيحمّله بشرط (Windows Terminal بس).
+
+**ليه ٥ مرات:** أول مرة أبطأ (1612) لأن ويندوز لسه بيقرا الملفات من الديسك، والباقي من الكاش. المتوسط بيدّيك رقم تعتمد عليه.
+
+**الأيقونات اتشافت فعلًا:** [[Get-ChildItem]] بعد [[Import-Module]] طلّع جنب [[readme.md]] حرف أيقونة من Nerd Font، وفي 5.1 كمان لون لكل امتداد ([[ESC[38;2;240;230;140m]] قبل [[app.js]]).
+
+والشرط في البروفايل: [[if (Get-Module Terminal-Icons -ListAvailable) { Import-Module Terminal-Icons }]] على جهاز مش متسطّب عليه بيعدّي من غير error (التمرين الأول).` },
           ],
           deep: {
             why: R`في فولدر فيه 40 ملف، الأيقونة واللون بيخلوك تلاقي الـ [[.env]] أو الـ [[Dockerfile]] أو الصور بنظرة من غير ما تقرا كل اسم. نفس فكرة الأيقونات في VS Code، وفي [[lsd]] و [[eza]] على لينكس.`,
@@ -847,6 +1555,42 @@ Add-TerminalIconsColorTheme, Add-TerminalIconsIconTheme, Format-TerminalIcons, G
 
 الموديول بيشتغل في PowerShell 7 هناك برضه، والمقابل في bash و zsh برامج زي [[eza --icons]] و [[lsd]]. (من الـ docs.)
 
+## ٧. دوّر في الـ Gallery قبل ما تسطّب: [[Find-Module]] و [[Find-PSResource]] و [[Get-InstalledModule]]
+
+~~~powershell
+$m = Find-Module -Name Pester -Repository PSGallery
+"$($m.Name) $($m.Version -ge [version]'5.0') $($m.Repository)"
+(Find-Module -Name Pester -AllVersions | Measure-Object).Count -gt 10
+$r = Find-PSResource -Name Pester -Repository PSGallery
+"$($r.Name) $($r.Type) $($r.Version -ge [version]'5.0')"
+(Get-InstalledModule -ErrorAction SilentlyContinue | Measure-Object).Count -ge 0
+Get-InstalledModule -Name Pester -ErrorAction SilentlyContinue | ForEach-Object { 'installed' }
+(Get-Module -ListAvailable Pester | Sort-Object Version -Descending | Select-Object -First 1).Version.ToString()
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (محتاج نت)
+Pester True PSGallery
+True
+Pester Module True
+True
+3.4.0
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Find-Module]] | يدوّر في PowerShell Gallery من غير ما يسطّب: الاسم وآخر نسخة والمخزن. [[-AllVersions]] كل النسخ |
+| [[Find-PSResource]] | نفس الفكرة من PSResourceGet، الموديول الأحدث اللي جاي مع 7.4 وما بعده (مش في 5.1). بيقول النوع ([[Module]] أو [[Script]]) |
+| [[Get-InstalledModule]] | الموديولات اللي اتسطّبت **بـ** [[Install-Module]] بس. Pester مطلعش فيه رغم إنه موجود |
+| [[Get-Module -ListAvailable]] | كل الموديولات اللي PowerShell شايفها، أيًا كان جت منين: Pester [[3.4.0]] جاي مع ويندوز نفسه، وعشان كده [[Get-InstalledModule]] مش شايفه |
+
+الأوامر اللي بتغيّر (من التوثيق، مااتشغّلتش هنا عشان متسطّبش ولا تشيل حاجة من الجهاز):
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Install-PSResource Pester -Scope CurrentUser]] | يسطّب لليوزر بس، البديل الجديد لـ [[Install-Module]] |
+| [[Update-Module Pester]] | يجيب نسخة أحدث، وبيشتغل بس على موديول اتسطّب بـ [[Install-Module]] (غير كده بيطلّع خطأ)، وبيسأل تأكيد إلا بـ [[-Force]] |
+| [[Uninstall-Module Pester -RequiredVersion 5.5.0]] | يشيل نسخة معيّنة، و [[-AllVersions]] يشيل كل النسخ |
+
 ## الخلاصة
 
 ~~~text
@@ -888,9 +1632,77 @@ Add-Content $PROFILE 'oh-my-posh init pwsh --config "$HOME\.mytheme.omp.json" | 
 winget upgrade JanDeDobbeleer.OhMyPosh --source winget`,
           try: R`جرّب 3 ثيمات في نفس النافذة بالسطر التالت (غيّر الاسم بس)، واختار واحد واحفظه، وقيس وقت فتح الترمنال قبل وبعد بـ [[Measure-Command { pwsh -c exit }]].`,
           practice: [
-            { lvl: 'سريع', t: R`[[oh-my-posh version]] و [[(Get-Command oh-my-posh).Source]].`, done: R`الأول بيطبع رقم نسخة، والتاني مسار الـ exe اللي winget سطّبه. ولو بيقولك [[is not recognized]] افتح نافذة جديدة عشان الـ PATH يتحدّث.` },
-            { lvl: 'تطبيق', t: R`صدّر الثيم ([[oh-my-posh config export --config 'jandedobbeleer' --output "$HOME\.mytheme.omp.json"]])، وغيّر فيه حاجة صغيرة (لون segment أو شيل segment)، واتأكد إن الملف لسه JSON سليم قبل ما تحمّله: [[Get-Content $HOME\.mytheme.omp.json -Raw | ConvertFrom-Json]].`, done: R`[[ConvertFrom-Json]] بيرجّع object من غير error (ولو نسيت فاصلة بيطلع error بيقولك مكانها)، وبعد سطر الـ init بالملف ده الـ prompt بيبين التغيير اللي عملته.` },
-            { lvl: 'تحدي', t: R`بروفايل بيرجع لوحده: لو [[Get-Command oh-my-posh -ErrorAction SilentlyContinue]] لقاه يحمّل الثيم، ولو لأ يستخدم [[function prompt]] بتاعتك من الدرس التاني. واختبر الحالة التانية من غير ما تمسح البرنامج: في [[pwsh -NoProfile]] شيل فولدره من PATH بـ [[$env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notlike '*oh-my-posh*' }) -join ';']] وبعدين [[. $PROFILE]].`, done: R`في الحالتين مفيش ولا سطر أحمر: مع oh-my-posh الثيم بتاعه بيظهر، ومن غيره الـ prompt بتاعك. و [[Measure-Command { pwsh -c exit }]] بيقولك كل واحد بياخد كام. (oh-my-posh متسطبش هنا، فده من الدرس والـ docs.)` },
+            { lvl: 'سريع', t: R`[[oh-my-posh version]] و [[(Get-Command oh-my-posh).Source]].`, done: R`الأول بيطبع رقم نسخة، والتاني مسار الـ exe اللي winget سطّبه. ولو بيقولك [[is not recognized]] افتح نافذة جديدة عشان الـ PATH يتحدّث.`, sol: R`~~~powershell
+oh-my-posh version
+(Get-Command oh-my-posh).Source
+~~~
+
+~~~text الناتج (oh-my-posh.exe متنزّل في فولدر تجربة ومضاف لـ PATH الجلسة)
+33.4.4
+C:\Users\student\lab\omp\oh-my-posh.exe
+~~~
+
+**إزاي اتجرّب من غير تسطيب:** نزّلت الملف التنفيذي من صفحة الإصدارات ([[posh-windows-amd64.exe]]) في فولدر تجربة، وسمّيته [[oh-my-posh.exe]]، وزوّدت الفولدر لـ [[$env:PATH]] للجلسة بس. التسطيب الحقيقي بـ [[winget install JanDeDobbeleer.OhMyPosh -s winget]] بيحطه في [[AppData\Local\Programs\oh-my-posh\bin]] وبيزوّده لـ PATH اليوزر (من التوثيق).
+
+**ليه [[is not recognized]] بعد التسطيب:** winget بيكتب PATH الجديد في الإعدادات، والنافذة المفتوحة معاها نسختها القديمة من PATH (درس [[$env:]]). افتح نافذة جديدة.
+
+**ملحوظة:** oh-my-posh بيعمل فولدر كاش في [[$env:LOCALAPPDATA\oh-my-posh]] أول ما يشتغل. في التجربة خلّيت [[LOCALAPPDATA]] يشاور على فولدر التجربة، فالكاش اتعمل هناك.` },
+            { lvl: 'تطبيق', t: R`صدّر الثيم ([[oh-my-posh config export --config 'jandedobbeleer' --output "$HOME\.mytheme.omp.json"]])، وغيّر فيه حاجة صغيرة (لون segment أو شيل segment)، واتأكد إن الملف لسه JSON سليم قبل ما تحمّله: [[Get-Content $HOME\.mytheme.omp.json -Raw | ConvertFrom-Json]].`, done: R`[[ConvertFrom-Json]] بيرجّع object من غير error (ولو نسيت فاصلة بيطلع error بيقولك مكانها)، وبعد سطر الـ init بالملف ده الـ prompt بيبين التغيير اللي عملته.`, sol: R`~~~powershell
+oh-my-posh config export --config 'jandedobbeleer' --output "$HOME\.mytheme.omp.json"
+$j = Get-Content $HOME\.mytheme.omp.json -Raw | ConvertFrom-Json
+"blocks: $($j.blocks.Count), segments in block 1: $($j.blocks[0].segments.Count)"
+($j.blocks[0].segments | Select-Object -First 3 | ForEach-Object { $_.type + ' ' + $_.background }) -join ' | '
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ الملف اتكتب في فولدر التجربة)
+blocks: 2, segments in block 1: 13
+session #c386f1 | path #ff479c | git #fffb38
+~~~
+
+**التعديل:** غيّر [["background": "#ff479c"]] بتاع الـ segment اللي [[type]] بتاعه [[path]] لأي لون تاني، أو امسح segment كامل من [[{]] لـ [[},]] بتاعه.
+
+**غلطة متعمّدة عشان تشوف الفحص بيمسكها** (شيلت الفاصلة بعد [["type": "path"]]):
+
+~~~text الناتج في 7.7
+Conversion from JSON failed with error: After parsing a value an unexpected character was encountered: ". Path 'blocks[0].segments[1].type', line 35, position 10.
+~~~
+
+~~~text الناتج في 5.1
+Invalid object passed in, ':' or '}' expected. (977): {  "$schema": ... (وبعدها الملف كله)
+~~~
+
+7.7 بيقولك السطر والمكان بالظبط (السطر 35، بعد [[type]] في الـ segment التاني)، و 5.1 بيقول رقم الحرف (977) ويطبع الملف كله. في الحالتين الفحص منع إنك تحمّل ثيم بايظ، اللي كان هيخلي oh-my-posh يطلع prompt افتراضي أو error في كل نافذة.
+
+**بعد ما الفحص يعدّي:** [[oh-my-posh init pwsh --config "$HOME\.mytheme.omp.json" | Invoke-Expression]] في البروفايل.` },
+            { lvl: 'تحدي', t: R`بروفايل بيرجع لوحده: لو [[Get-Command oh-my-posh -ErrorAction SilentlyContinue]] لقاه يحمّل الثيم، ولو لأ يستخدم [[function prompt]] بتاعتك من الدرس التاني. واختبر الحالة التانية من غير ما تمسح البرنامج: في [[pwsh -NoProfile]] شيل فولدره من PATH بـ [[$env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notlike '*oh-my-posh*' }) -join ';']] وبعدين [[. $PROFILE]].`, done: R`في الحالتين مفيش ولا سطر أحمر: مع oh-my-posh الثيم بتاعه بيظهر، ومن غيره الـ prompt بتاعك. و [[Measure-Command { pwsh -c exit }]] بيقولك كل واحد بياخد كام. (اتجرّب بـ [[oh-my-posh.exe]] متنزّل في فولدر تجربة من غير تسطيب.)`, sol: R`~~~powershell Microsoft.PowerShell_profile.ps1
+# oh-my-posh لو موجود، وإلا prompt بتاعي
+if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
+    $omp = Join-Path $PSScriptRoot 'mytheme.omp.json'
+    oh-my-posh init pwsh --config $omp | Invoke-Expression
+} else {
+    function global:prompt { "$(Split-Path -Leaf $PWD)> " }
+}
+~~~
+
+~~~text الناتج: نافذة pwsh -NoProfile بتحمّل الملف وتنادي prompt (oh-my-posh في PATH)
+prompt length 748
+oh-my-posh-core
+has ESC True
+~~~
+
+~~~text الناتج: نفس الحاجة بعد ما شلت فولدره من PATH
+labps11>
+~~~
+
+~~~text الوقت (متوسط ٣ مرات، 7.7)
+omp avg 932 ms, fallback avg 549 ms
+~~~
+
+**اقرا الناتج:** مع oh-my-posh الـ prompt بقى نص طوله 748 حرف (أغلبه أكواد ألوان وأيقونات)، و [[(Get-Command prompt).Source]] بيقول إن الفانكشن جاية من موديول [[oh-my-posh-core]] اللي سطر الـ init عمله. ومن غيره الـ prompt بتاعك، ومن غير ولا سطر أحمر في الحالتين.
+
+**ليه [[$PSScriptRoot]]:** مسار الثيم جنب ملف البروفايل نفسه، فلو نقلت الفولدر كله لجهاز تاني المسار بيفضل صح. (في البروفايل الحقيقي [[$PSScriptRoot]] = فولدر [[$PROFILE]].)
+
+**التمن:** oh-my-posh زوّد حوالي 380 ملي على كل نافذة على جهاز التجربة. في 5.1 سطر [[init pwsh]] اتجرّب في 7 بس هنا؛ التوثيق بيقول إنه بيدعم Windows PowerShell كمان.` },
           ],
           deep: {
             why: R`كتابة prompt بإيدك (درس «function prompt») بتعلّمك الفكرة، لكن oh-my-posh بيديك من غير مجهود حاجات صعب تعملها بنفسك: حالة الـ git كاملة (ملفات متعدلة، commits مستنية push)، ونسخة اللغة حسب المشروع، ووقت تنفيذ آخر أمر، والـ exit code، وبنفس الشكل في PowerShell و bash على WSL.`,

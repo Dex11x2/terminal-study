@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "مشروع: مشغّل مهام بتدوس عليه",
+      pre: ["cmd/call :label", "cmd/for /f", "cmd/set /p و choice"],
       l: 3,
       time: R`حوالي ساعة ونص`,
       goal: [
@@ -583,6 +584,7 @@ exit=2
       items: [
         {
           cmd: "مشروع — ملف بيتداس عليه ويشتغل من أي مكان",
+          ref: [{ t: "Microsoft Learn: goto", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/goto" }, { t: "Microsoft Learn: if", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/if" }, { t: "Microsoft Learn: setlocal", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setlocal" }],
           title: "%~dp0 و setlocal و choice، وفخ نهايات السطور",
           learn: R`تخلي الملف يشتغل من أي مجلد، ويعرض قايمة لو اتداس عليه، وياخد arguments لو اتنادى.`,
           out: R`ملف تدوس عليه مرتين فيشتغل، ومن الترمنال [[run.bat all]].`,
@@ -1058,6 +1060,7 @@ echo وصلت لـ run
 
         {
           cmd: "مشروع — errorlevel: الفخ اللي بيضيّع وقت",
+          ref: [{ t: "Microsoft Learn: if", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/if" }, { t: "Microsoft Learn: exit", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/exit" }, { t: "Microsoft Learn: cmd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd" }],
           title: "%errorlevel% بيتفك وقت القراية، و !errorlevel! وقت التنفيذ",
           learn: R`تعرف ليه [[%errorlevel%]] جوه بلوك بيدّي قيمة قديمة، وتقرا الكود صح.`,
           out: R`السكربت بيقف عند الخطوة اللي فشلت فعلًا، وبيقول كودها الصح.`,
@@ -1496,6 +1499,7 @@ exit /b 0
 
         {
           cmd: "مشروع — for /f: اقرا ملف الخطوات",
+          ref: [{ t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }, { t: "Microsoft Learn: set", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/set_1" }],
           title: "tokens و delims و eol، وناتج أمر كمان",
           learn: R`تقرا ملف مقسوم بفاصل وتاخد منه عمودين، وتقرا ناتج أمر كمان.`,
           out: R`الخطوات بقت في ملف نص، فتضيف خطوة من غير ما تلمس السكربت.`,
@@ -1846,6 +1850,7 @@ for /f "usebackq delims=" %%g in ($__btwhere git$__bt) do echo     git في %%g
 
         {
           cmd: "مشروع — إمتى تسيب batch",
+          ref: [{ t: "Microsoft Learn: powershell", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/powershell" }, { t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }],
           title: "جرّب تقرا JSON بـ batch، وبعدين ناديها",
           learn: R`تعرف حدود batch بالتجربة، وتنادي PowerShell وترجّع منها قيمة وكود خروج.`,
           out: R`أداتك تفضل [[.bat]] بيتداس عليه، والشغل الصعب بيروح للمكان المناسب.`,

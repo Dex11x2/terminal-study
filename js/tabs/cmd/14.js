@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "توصل للأمر بنفسك",
+      pre: ["cmd/findstr", "cmd/| > >> 2>&1"],
       l: 1,
       n: R`CMD مفيهوش [[man]] ولا [[Get-Help]]، بس فيه فهرس كامل بأوامره و [[/?]] لكل برنامج. القسم ده بيوريك توصل بيهم لأي أمر، وامتى تسيب CMD وتروح لـ PowerShell`,
       time: R`حوالي نص ساعة`,
@@ -431,6 +432,7 @@ System Boot Time:              12/22/2026, 6:40:41 PM
       items: [
         {
           cmd: "help و /?",
+          ref: [{ t: "Microsoft Learn: help", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/help" }, { t: "Microsoft Learn: cmd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd" }],
           title: "فهرس أوامر CMD، والفرق بين الاتنين",
           desc: R`[[help]] لوحده بيطبع **فهرس كامل** بكل أوامر CMD الداخلية مع سطر وصف لكل واحد. على ويندوز 11 بيطلّع ٨٣ أمر. ودي أسرع طريقة تعرف CMD بيقدّم إيه أصلًا.
 
@@ -719,7 +721,7 @@ help > commands.txt
 dir /?
 ~~~
 
-~~~text الناتج (أول ١٤ سطر)
+~~~text الناتج (أول ١٤ سطر، اتشغّل فعلًا)
 Displays a list of files and subdirectories in a directory.
 
 DIR [drive:][path][filename] [/A[[:]attributes]] [/B] [/C] [/D] [/L] [/N]
@@ -748,7 +750,7 @@ DIR [drive:][path][filename] [/A[[:]attributes]] [/B] [/C] [/D] [/L] [/N]
 help ping
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 This command is not supported by the help utility.  Try "ping /?".
 ~~~
 
@@ -777,7 +779,7 @@ CMD فيه **نوعين** من الأوامر:
 ping /?
 ~~~
 
-~~~text الناتج (أول ٥ سطور)
+~~~text الناتج (أول ٥ سطور، اتشغّل فعلًا)
 Usage: ping [-t] [-a] [-n count] [-l size] [-f] [-i TTL] [-v TOS]
             [-r count] [-s count] [[-j host-list] | [-k host-list]]
             [-w timeout] [-R] [-S srcaddr] [-c compartment] [-p]
@@ -800,7 +802,7 @@ Usage: ping [-t] [-a] [-n count] [-l size] [-f] [-i TTL] [-v TOS]
 where ping
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\Windows\System32\PING.EXE
 ~~~
 
@@ -808,7 +810,7 @@ C:\Windows\System32\PING.EXE
 where dir
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 INFO: Could not find files for the given pattern(s).
 ~~~
 
@@ -843,7 +845,8 @@ C:\Windows\System32\AggregatorHost.exe
 dir /? | find "/S"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
+  [/O[[:]sortorder]] [/P] [/Q] [/R] [/S] [/T[[:]timefield]] [/W] [/X] [/4]
   /S          Displays files in specified directory and all subdirectories.
 ~~~
 
@@ -893,6 +896,7 @@ dir /? | find /i "subdirect"
 
         {
           cmd: "سطر الاستخدام في CMD",
+          ref: [{ t: "Microsoft Learn: Command-line syntax key", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/command-line-syntax-key" }, { t: "Microsoft Learn: help", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/help" }],
           title: "الأقواس والشرطة المايلة والنقطتين",
           desc: R`سطر الـ [[Usage]] في ويندوز بيستخدم نفس فكرة لينكس بس بعلامات مختلفة شوية. وأغرب واحدة فيهم موجودة في [[dir /?]]:
 
@@ -1094,7 +1098,7 @@ dir /? | find /i "sort"
 dir /?
 ~~~
 
-~~~text الناتج (السطر الأهم)
+~~~text الناتج (السطر الأهم، اتشغّل فعلًا)
 DIR [drive:][path][filename] [/A[[:]attributes]] [/B] [/C] [/D] [/L] [/N]
   [/O[[:]sortorder]] [/P] [/Q] [/R] [/S] [/T[[:]timefield]] [/W] [/X] [/4]
 ~~~
@@ -1157,7 +1161,7 @@ dir /AH
 ping /?
 ~~~
 
-~~~text الناتج (أول ٥ سطور)
+~~~text الناتج (أول ٥ سطور، اتشغّل فعلًا)
 Usage: ping [-t] [-a] [-n count] [-l size] [-f] [-i TTL] [-v TOS]
             [-r count] [-s count] [[-j host-list] | [-k host-list]]
             [-w timeout] [-R] [-S srcaddr] [-c compartment] [-p]
@@ -1193,7 +1197,7 @@ Usage: ping [-t] [-a] [-n count] [-l size] [-f] [-i TTL] [-v TOS]
 where /?
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 WHERE [/R dir] [/Q] [/F] [/T] pattern...
 
 Description:
@@ -1312,6 +1316,7 @@ Get-Process chrome | Select-Object Id, WorkingSet
 
         {
           cmd: "الطريقة: من مهمة لأمر في CMD",
+          ref: [{ t: "Microsoft Learn: Windows commands", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands" }, { t: "Microsoft Learn: help", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/help" }],
           title: "الدورة، وامتى تسيب CMD",
           desc: R`الدورة في CMD أقصر من لينكس و PowerShell، لأن أدوات الاكتشاف أقل:
 
@@ -1575,7 +1580,7 @@ powershell -NoProfile -Command "Get-Process | Where-Object WS -gt 100MB | Select
 help | find /i "disk"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 CHKDSK         Checks a disk and displays a status report.
 CHKNTFS        Displays or modifies the checking of disk at boot time.
 DISKPART       Displays or configures Disk Partition properties.
@@ -1601,7 +1606,7 @@ VOL            Displays a disk volume label and serial number.
 help | find /i "attrib"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 ATTRIB         Displays or changes file attributes.
 ~~~
 
@@ -1624,7 +1629,7 @@ dir C:\nope >nul 2>&1
 echo %errorlevel%
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 1
 ~~~
 
@@ -1642,7 +1647,7 @@ echo %errorlevel%
 dir C:\nope >nul 2>&1 & echo %errorlevel%
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 0
 ~~~
 
@@ -1664,7 +1669,7 @@ CMD بيقراه:          dir C:\nope & echo 0        ← القيمة القد
 cmd /v:on /c "dir C:\nope >nul 2>&1 & echo !errorlevel!"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 1
 ~~~
 

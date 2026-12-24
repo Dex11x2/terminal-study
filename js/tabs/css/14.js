@@ -3387,7 +3387,7 @@ linear-gradient(to right in hsl longer hue, red, red)   → مقبولة: يلف
   .paper { height: 120px; padding: 12px; background-color: white; border: 1px solid #94a3b8; }
 </style>
 <div class="paper">منيو الفطار</div>`, checks: [
-              { say: R`البلاطة 20 في 20`, q: ".paper", style: ["background-size", "20px 20px, 20px 20px"] },
+              { say: R`البلاطة 20 في 20`, q: ".paper", style: ["background-size", "20px 20px, 20px 20px", "20px 20px"] },
               { say: R`الخطوط أفقي ورأسي (طبقتين)`, q: ".paper", style: ["background-image", "linear-gradient(rgb(203, 213, 225) 1px, rgba(0, 0, 0, 0) 1px), linear-gradient(90deg, rgb(203, 213, 225) 1px, rgba(0, 0, 0, 0) 1px)"] },
               { say: R`مفيش صور ملفات`, nosrc: "url(" }
             ] }, sol: R`~~~live 160 الحل

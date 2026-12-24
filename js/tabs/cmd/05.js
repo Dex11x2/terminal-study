@@ -2,10 +2,11 @@
 MORE("cmd", [
     {
       t: "الشبكة والنظام",
+      pre: ["cmd/findstr", "cmd/| > >> 2>&1"],
       l: 2,
       n: "",
       time: R`حوالي نص ساعة`,
-      goal: [R`تعرف IP جهازك والـ DNS والـ gateway.`, R`تجرّب توصل لجهاز أو دومين، وتعرف الطريق.`, R`تعرف معلومات الجهاز واليوزر بسرعة.`],
+      goal: [R`تعرف IP جهازك والـ DNS والـ gateway.`, R`تجرّب توصل لجهاز أو دومين، وتعرف الطريق.`, R`تعرف معلومات الجهاز واليوزر بسرعة: نسخة ويندوز بـ [[ver]]، والديسك بـ [[vol]]، والساعة والمنطقة الزمنية بـ [[time /t]] و [[tzutil /g]].`],
       use: { net: R`أول تلات أوامر في أي تشخيص شبكة. بس ping مش دليل لوحده (درس «ping نجح ومفيش جهاز»).`, work: R`«النت مش شغال» — [[ipconfig]] و [[nslookup]] بيفرّقوا بين «مفيش شبكة» و«DNS واقع».` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
@@ -281,6 +282,7 @@ goto loop
       items: [
         {
           cmd: "ipconfig",
+          ref: [{ t: "Microsoft Learn: ipconfig", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" }],
           title: "إعدادات الشبكة",
           desc: R`[[ipconfig]] بيعرض إعدادات الشبكة لكل كارت (Wi-Fi و Ethernet والكروت الافتراضية)، زي [[ip a]] في لينكس. أهم سطرين تحت الكارت اللي انت متوصل بيه: [[IPv4 Address]] ده عنوان جهازك على شبكة البيت، و [[Default Gateway]] ده الراوتر.
 
@@ -429,7 +431,7 @@ Ethernet adapter Ethernet:
 Wireless LAN adapter Wi-Fi:
 
    Connection-specific DNS Suffix  . :
-   Link-local IPv6 Address . . . . . : fe80::84e:34ec:cd48:1b6e%13
+   Link-local IPv6 Address . . . . . : fe80::1c2d:3e4f:5a6b:7c8d%13
    IPv4 Address. . . . . . . . . . . : 192.168.1.65
    Subnet Mask . . . . . . . . . . . : 255.255.255.0
    Default Gateway . . . . . . . . . : 192.168.1.1
@@ -453,7 +455,7 @@ Wireless LAN adapter Wi-Fi:
 [[/all]] بيضيف لكل كارت سطور كتير. ده الجزء الزيادة في كارت الواي فاي (الـ MAC متخبي جزء منه):
 
 ~~~text الناتج (جزء)
-   Description . . . . . . . . . . . : Intel(R) Wi-Fi 6 AX200 160MHz
+   Description . . . . . . . . . . . : Intel(R) Wi-Fi Adapter
    Physical Address. . . . . . . . . : 84-1B-77-XX-XX-XX
    DHCP Enabled. . . . . . . . . . . : Yes
    Lease Obtained. . . . . . . . . . : Tuesday, October 6, 2026 9:24:09 AM
@@ -484,6 +486,14 @@ Wireless LAN adapter Wi-Fi:
 Successfully flushed the DNS Resolver Cache.
 ~~~
 
+### switches تانية
+
+| الـ switch | بيعمل إيه | جربته |
+|---|---|---|
+| [[ipconfig /registerdns]] | سجّل اسم الجهاز وعنوانه عند سيرفر الـ DNS تاني، وجدّد الـ DHCP | من الوثائق، أدمن. بيفرق في شبكة شركة لما زمايلك مش لاقيين جهازك بالاسم بعد ما الـ IP اتغيّر. في البيت مالوش لازمة |
+| [[ipconfig /showclassid]] | اعرض الـ DHCP class IDs اللي كارت معيّن مسموحله بيها | (اتشغّل فعلًا) [[ipconfig /showclassid nosuchadapter]] طبع [[The operation failed as no adapter is in the state permissible for this operation.]] و errorlevel **0** رغم الفشل. الصح [[ipconfig /showclassid "Wi-Fi"]] بالاسم اللي ظاهر في [[ipconfig]] |
+| [[ipconfig /setclassid]] | حط الكارت في class معيّن، فسيرفر الـ DHCP يدّيله إعدادات مختلفة (DNS أو gateway) | من الوثائق، أدمن وبيغيّر الكارت: [[ipconfig /setclassid "Wi-Fi" LabClass]]، و [[ipconfig /setclassid "Wi-Fi"]] من غير اسم بيشيله. محتاج سيرفر DHCP متظبط على الـ class ده، فده شغل شبكات شركات |
+
 ---
 
 ## الخلاصة
@@ -507,6 +517,7 @@ Successfully flushed the DNS Resolver Cache.
         },
         {
           cmd: "ping / tracert / nslookup",
+          ref: [{ t: "Microsoft Learn: ping", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping" }, { t: "Microsoft Learn: tracert", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tracert" }, { t: "Microsoft Learn: nslookup", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/nslookup" }],
           title: "اختبار الاتصال",
           desc: R`تلات أوامر لتشخيص «النت مش شغال» أو «الموقع مش بيفتح». [[ping]] بيبعت رسايل صغيرة للجهاز ويقيس الوقت لحد ما يرد: لو رد يبقى واصل. و [[-n 4]] عدد المرات (في ويندوز الافتراضي 4 وبيقف لوحده، و [[-t]] يفضل لحد Ctrl+C). خلي بالك: [[-n]] في لينكس معناها حاجة تانية، والعدد هناك [[-c]].
 
@@ -766,6 +777,35 @@ Addresses:  2606:4700:10::ac42:93f3
 
 ---
 
+## ٤. switches ping و tracert، اتجرّبت على الجهاز نفسه
+
+اتجربوا على [[127.0.0.1]] و [[localhost]] و [[::1]] (الجهاز بيكلّم نفسه)، عشان الناتج يبقى ثابت ومن غير VPN الجهاز ولا عناوين حقيقية. اسم الجهاز في الناتج اتكتب [[lab-pc]]. على جهاز تاني أو موقع، نفس الـ switches بالظبط بس الأرقام هتختلف.
+
+### ping
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[ping -t]] | فضل ابعت لحد ما توقفه بـ [[Ctrl+C]] (والـ [[Ctrl+Break]] يطبع الإحصائيات ويكمّل) | [[ping -t 127.0.0.1]] فضل يطبع [[Reply from 127.0.0.1: bytes=32 time<1ms TTL=128]] كل ثانية لحد ما اتقفل بعد ٤ ثواني (٤ ردود). مفيد وانت بتشيل وتركّب كابل أو بتعيد تشغيل راوتر: تشوف إمتى الرد رجع |
+| [[ping -l]] | حجم البيانات في كل باكت بالبايت (الافتراضي 32، والحد 65500) | [[ping -n 1 -l 1500 127.0.0.1]] طبع [[Pinging 127.0.0.1 with 1500 bytes of data:]] و [[bytes=1500]] |
+| [[ping -f]] | ممنوع الباكت يتقسم في الطريق (Don't Fragment) | مع [[-l]] بيكشف أكبر باكت الطريق بيستحمله (MTU): [[ping -n 1 -f -l 1472 127.0.0.1]] رد عادي. على طريق حقيقي MTU بتاعه 1500، [[-l 1473]] بيطلّع [[Packet needs to be fragmented but DF set.]] (من الوثائق: الجهاز نفسه مفيهوش حد 1500). و [[-f]] لـ IPv4 بس: [[ping -n 1 -f ::1]] طلّع [[Ping request could not find host ::1.]] |
+| [[ping -i]] | الـ TTL: أقصى عدد راوترات يعدّي عليها قبل ما يترمي | [[ping -n 1 -i 1 127.0.0.1]] رد عادي لأن مفيش راوتر في النص. على عنوان بعيد، [[-i 1]] بيرجّع [[TTL expired in transit]] من أول راوتر، وده بالظبط اللي tracert بيعمله وهو بيزوّد الرقم واحد واحد |
+| [[ping -w]] | استنى كل رد كام **millisecond** (الافتراضي 4000) | [[ping -n 1 -w 500 127.0.0.1]] رد عادي. على جهاز مش بيرد بيخلي كل محاولة نص ثانية بدل ٤ ثواني، فالسكربت اللي بيفحص 20 جهاز يخلص أسرع |
+| [[ping -4]] | استخدم IPv4 بس | [[ping -n 1 -4 localhost]] طبع [[Pinging lab-pc [127.0.0.1] with 32 bytes of data:]] |
+| [[ping -6]] | استخدم IPv6 بس | [[ping -n 1 -6 localhost]] طبع [[Pinging lab-pc [::1] with 32 bytes of data:]] و [[Reply from ::1: time<1ms]] (من غير [[TTL=]]: رد IPv6 شكله كده، فسكربت بيدوّر على [[TTL=]] هيفتكره فشل) |
+
+### tracert
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[tracert -d]] | متدوّرش على أسامي الراوترات، اكتب أرقام | [[tracert -d -h 3 -w 500 127.0.0.1]] طبع [[1    <1 ms    <1 ms    <1 ms  127.0.0.1]]. من غير [[-d]] نفس السطر طلع باسم من ملف [[hosts]]، وعلى طريق حقيقي البحث عن الأسامي بياخد ثواني لكل hop |
+| [[tracert -h]] | أقصى عدد hops (الافتراضي 30) | [[Tracing route to 127.0.0.1 over a maximum of 3 hops]] |
+| [[tracert -w]] | استنى كل رد كام ms | مع [[-w 500]] الـ hop اللي مبيردش ([[*]]) بياخد نص ثانية بدل ٤ |
+| [[tracert -4]] | IPv4 بس | [[tracert -4 -h 2 localhost]] طبع [[Tracing route to lab-pc [127.0.0.1]]] |
+| [[tracert -6]] | IPv6 بس | [[tracert -6 -h 2 localhost]] طبع [[Tracing route to lab-pc [::1]]] و [[1    <1 ms    <1 ms    <1 ms  lab-pc [::1]]] |
+| [[tracert -j]] | loose source route: عدّي على الراوترات دي في الطريق | [[tracert -j 127.0.0.1 -h 2 127.0.0.1]] طلّع [[1  General failure.]]، و [[tracert -6 -j 127.0.0.1 ::1]] طلّع [[The option -j is only supported for IPv4.]]. أغلب الراوترات بترفض source routing لأسباب أمان، فعمليًا مش هتستخدمه |
+
+---
+
 ## الخلاصة
 
 | عايز تعرف | اكتب | بص على |
@@ -786,6 +826,7 @@ Addresses:  2606:4700:10::ac42:93f3
         },
         {
           cmd: "systeminfo / whoami",
+          ref: [{ t: "Microsoft Learn: systeminfo", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/systeminfo" }, { t: "Microsoft Learn: whoami", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/whoami" }],
           title: "معلومات الجهاز",
           desc: R`[[systeminfo]] بيطلع تقرير كامل عن الجهاز: اسم الجهاز، ونسخة ويندوز ورقم الـ build، والرام الكلية والفاضية، وتاريخ التسطيب، وآخر مرة اشتغل فيها (System Boot Time)، والتحديثات المتسطبة. بياخد ثواني قبل ما يطبع، وده طبيعي.
 
@@ -909,12 +950,12 @@ Disabled معناها «موجودة بس مش متفعّلة دلوقتي». أ
 بياخد ثواني قبل ما يطبع (بيجمع معلومات من حتت كتير)، وبعدين بيطلع حوالي ٤٠ سطر. دي أهم السطور (شلت منها سطور فيها بيانات شخصية زي الإيميل ورقم الترخيص):
 
 ~~~text الناتج (جزء)
-Host Name:                     ALI-PC
+Host Name:                     LAB-PC
 OS Name:                       Microsoft Windows 11 Home Single Language
 OS Version:                    10.0.26300 N/A Build 26300
 Original Install Date:         2/28/2026, 1:45:48 AM
 System Boot Time:              10/6/2026, 9:23:44 AM
-System Manufacturer:           ASUSTeK COMPUTER INC.
+System Manufacturer:           LAB Computer Maker
 System Type:                   x64-based PC
 Processor(s):                  1 Processor(s) Installed.
 Total Physical Memory:         32,175 MB
@@ -941,7 +982,7 @@ Hotfix(s):                     9 Hotfix(s) Installed.
 systeminfo | findstr /B /C:"OS Name" /C:"Total Physical"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 OS Name:                       Microsoft Windows 11 Home Single Language
 Total Physical Memory:         32,175 MB
 ~~~
@@ -959,8 +1000,8 @@ Total Physical Memory:         32,175 MB
 whoami
 ~~~
 
-~~~text الناتج
-ali-pc\ali
+~~~text الناتج (اتشغّل فعلًا)
+lab-pc\ali
 ~~~
 
 الشكل [[اسم-الجهاز\اسم-اليوزر]]، بحروف سمول. الجزء الأول هنا اسم الجهاز لأنه يوزر محلي، ولو جهاز شركة متوصل بـ domain بيبقى اسم الدومين.
@@ -973,11 +1014,53 @@ ali-pc\ali
 hostname
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 LAB-PC
 ~~~
 
-اسم الجهاز بس، بالحروف زي ما اتكتب. ([[systeminfo]] كتبه [[ALI-PC]] كابيتال، و [[whoami]] كتبه سمول، والتلاتة نفس الاسم.) و [[hostname]] نفس الأمر في لينكس والماك.
+اسم الجهاز بس، بالحروف زي ما اتكتب. ([[systeminfo]] كتبه [[LAB-PC]] كابيتال، و [[whoami]] كتبه سمول، والتلاتة نفس الاسم.) و [[hostname]] نفس الأمر في لينكس والماك.
+
+---
+
+## ٤. switches الشكل والتفاصيل
+
+اتجربت في CMD على ويندوز 11 بيوزر محلي (مش في domain) من نافذة عادية. اسم الجهاز واليوزر اتكتبوا [[lab-pc\ali]]، وأرقام الـ SID اتبدّلت بأرقام وهمية بنفس الشكل.
+
+### systeminfo
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[systeminfo /fo]] | شكل الناتج: [[table]] أو [[list]] (الافتراضي) أو [[csv]] | [[systeminfo /fo csv]] طلّع سطرين بس: سطر عناوين [["Host Name","OS Name","OS Version","OS Manufacturer",...]] وسطر القيم. و [[/fo table]] طلّع 4 سطور (عناوين وخط وقيم عريضة جدًا). [[csv]] هو اللي يتفتح في Excel أو يتقرا في سكربت |
+| [[systeminfo /nh]] | من غير سطر العناوين، مع [[table]] أو [[csv]] بس | [[systeminfo /fo csv /nh]] طلّع سطر واحد: القيم بس. مفيد لما بتجمّع أجهزة كتير في ملف واحد بـ [[>>]]: العناوين مرة واحدة في الأول وبعدين كل جهاز سطر |
+
+### whoami
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[whoami /user]] | اسمك ومعاه الـ SID: الرقم اللي ويندوز بيعرفك بيه فعلًا | طبع [[USER INFORMATION]] وجدول فيه [[lab-pc\ali]] و [[S-1-5-21-1111111111-2222222222-3333333333-1001]]. آخر رقم (الـ RID) [[1001]] لأول يوزر اتعمل على الجهاز، و [[500]] للأدمن الأصلي. الصلاحيات في [[icacls]] بتتربط بالرقم ده، فلو مسحت اليوزر وعملته تاني بنفس الاسم مش هياخد صلاحياته القديمة |
+| [[whoami /fo]] | شكل الناتج: [[table]] و [[list]] و [[csv]] | [[whoami /user /fo csv]] طبع [["User Name","SID"]] وتحته [["lab-pc\ali","S-1-5-21-...-1001"]]، و [[/fo list]] طبع [[User Name: lab-pc\ali]] و [[SID:       S-1-5-21-...]] كل واحد في سطر |
+| [[whoami /nh]] | من غير سطر العناوين ([[table]] و [[csv]] بس) | [[whoami /user /fo csv /nh]] طبع سطر القيم بس، فـ [[for /f "tokens=2 delims=," %s in ('whoami /user /fo csv /nh') do @echo %~s]] بيطلّع الـ SID لوحده |
+| [[whoami /logonid]] | رقم الجلسة (logon session) اللي انت فيها دلوقتي | طبع [[S-1-5-5-0-123456]]. بيتغير كل مرة تعمل تسجيل دخول، فمفيد في اللوجات تفرّق بيه جلستين لنفس اليوزر |
+| [[whoami /upn]] | اسمك بشكل [[user@company.com]]: حسابات الدومين بس | [[ERROR: Unable to get User Principal Name (UPN) as the current logged-on user is not a domain user.]] |
+| [[whoami /fqdn]] | اسمك الكامل في Active Directory ([[CN=ali,OU=...,DC=company,DC=com]]): الدومين بس | [[ERROR: Unable to get Fully Qualified Distinguished Name (FQDN) as the current logged-on user is not a domain user.]] وكود 1. سكربت يعرف بيه هو على جهاز شركة ولا لأ |
+| [[whoami /claims]] | الـ claims (خصائص زي القسم والبلد) اللي سيرفر الدومين بيحطها في التوكن | طبع ولا حاجة وكود 0 على جهاز مش في دومين. بيفرق بس في شركات مفعّلة Dynamic Access Control (من الوثائق) |
+
+و [[whoami /groups]] و [[whoami /priv]] ليهم درس لوحدهم في وحدة اليوزرز والصلاحيات.
+
+---
+
+## ٥. [[msinfo32]]: نفس المعلومات بشباك وتقرير (من الوثائق)
+
+[[msinfo32]] هو شباك System Information: كل اللي في [[systeminfo]] وأكتر بكتير (الدرايفرات والأجهزة والـ IRQs والبرامج اللي بتشتغل مع الويندوز). بيفتح شباك، فالـ switches من صفحة Microsoft Learn ومتشغّلتش في المعمل (والتقرير بيبقى فيه بيانات الجهاز كلها، فمتبعتهوش لحد غير الـ IT اللي محتاجه):
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[msinfo32 /nfo]] | احفظ كل حاجة في ملف [[.nfo]] بيتفتح في نفس الشباك على أي جهاز: [[msinfo32 /nfo C:\lab\pc.nfo]]. ده اللي بيطلبه منك الدعم الفني |
+| [[msinfo32 /categories]] | اختار أقسام بعينها بدل الكل (أسرع بكتير)، بـ [[+]] و [[-]]: [[msinfo32 /nfo C:\lab\sum.nfo /categories +SystemSummary]] |
+| [[msinfo32 /showcategories]] | اعرض أسامي الأقسام اللي ينفع تكتبها في [[/categories]] |
+| [[msinfo32 /report]] | نفس الفكرة بس ملف نص عادي: [[msinfo32 /report C:\lab\pc.txt]] |
+
+ولو عايز نص في الكونسول على طول: [[systeminfo]] (فوق)، أو [[driverquery]] للدرايفرات (درس pnputil و driverquery).
 
 ---
 
@@ -1002,6 +1085,7 @@ LAB-PC
         },
         {
           cmd: "getmac",
+          ref: [{ t: "Microsoft Learn: getmac", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/getmac" }],
           title: "الـ MAC لكل كارت",
           learn: R`تطلّع الـ MAC address لكل كارت شبكة في سطر واحد، وتعرف أنهي كارت متوصل، وتاخد الناتج CSV لسكربت، وتعرف ليه [[getmac]] بيطلّع كروت أقل من [[ipconfig /all]].`,
           out: R`لما الراوتر أو الـ IT يطلب «الـ MAC بتاع جهازك» (حجز IP، أو فلتر MAC، أو Wake-on-LAN) تديله الرقم الصح للكارت الصح من غير ما تقلّب في Settings.`,
@@ -1316,7 +1400,232 @@ getmac /fo xml
 echo xml=%errorlevel%
 exit /b 0`, expect: [R`/NH option is allowed only for TABLE and CSV formats.`, R`nh-with-list=1`, R`'xml' value is not allowed for '/fo' option.`, R`xml=1`] },
           ],
-        }
+        },
+        {
+          cmd: "ver / vol / date / time",
+          title: "نسخة ويندوز، واسم الديسك، والتاريخ والساعة، والمنطقة الزمنية",
+          desc: R`أوامر صغيرة بتجاوب على أسئلة سريعة:
+
+- [[ver]]: نسخة ويندوز ورقم الـ build ([[Version 10.0.26300.10253]]).
+- [[vol]]: اسم الديسك (label) ورقمه التسلسلي.
+- [[date /t]] و [[time /t]]: التاريخ والساعة من غير ما يسألك تغيّرهم.
+- [[tzutil /g]]: المنطقة الزمنية ([[Egypt Standard Time]])، و [[tzutil /l]] كل المناطق.
+
+المهم: [[date]] و [[time]] **من غير** [[/t]] بيطبعوا القيمة وبعدين يستنوك تكتب قيمة جديدة، فسكربت فيه [[date]] لوحده يقف. وتغيير التاريخ والمنطقة محتاج Admin وبيغيّر الجهاز كله، فهنا بنقرا بس.`,
+          example: R`ver
+vol C:
+date /t
+time /t
+echo %date% %time%
+tzutil /g
+tzutil /l | findstr /n "Egypt"`,
+          try: R`اطبع نسخة ويندوز عندك، ورقم الـ build بس في متغير بـ [[for /f]]. وبعدين قارن [[time /t]] بـ [[echo %time%]]: مين فيه ثواني؟`,
+          teach: R`## الفكرة
+
+لما تكتب سكربت أو تبلّغ عن مشكلة، أول سؤال «ويندوز إيه؟ والجهاز ساعته كام؟ وفي أنهي منطقة زمنية؟». الأوامر دي داخلية في cmd.exe ([[ver]] و [[vol]] و [[date]] و [[time]]) وواحد برنامج ([[tzutil.exe]]). اتشغّل في cmd.exe على ويندوز 11 من غير Admin.
+
+---
+
+## ١. [[ver]]
+
+~~~text الناتج (اتشغّل فعلًا)
+
+Microsoft Windows [Version 10.0.26300.10253]
+~~~
+
+- قبله سطر فاضي دايمًا.
+- [[10.0]] لويندوز 10 و 11 الاتنين. اللي بيفرّق هو الـ **build**: من 22000 وطالع = ويندوز 11. هنا [[26300]].
+- الرقم الأخير ([[10253]]) رقم التحديث الشهري.
+
+الـ build لوحده في متغير:
+
+~~~bat build.bat
+@echo off
+for /f "tokens=4-6 delims=[]. " %%a in ('ver') do set "MAJOR=%%a" & set "BUILD=%%c"
+echo major=%MAJOR% build=%BUILD%
+if %BUILD% GEQ 22000 (echo Windows 11) else echo Windows 10
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+major=10 build=26300
+Windows 11
+~~~
+
+[[delims=[]. ]] بيقطّع السطر عند القوس المربع اللي بيفتح واللي بيقفل والنقطة والمسافة، فالقطعة الرابعة [[10]] والسادسة [[26300]]. ولو عايز اسم النسخة (Home ولا Pro): [[systeminfo]] (درس [[systeminfo / whoami]]).
+
+---
+
+## ٢. [[vol]]
+
+~~~text الناتج (اتشغّل فعلًا: vol C:)
+ Volume in drive C has no label.
+ Volume Serial Number is 5C2E-91A7
+~~~
+
+- **label** = الاسم اللي بيظهر جنب الحرف في File Explorer. هنا مفيش اسم.
+- **Serial Number** = رقم اتعمل لما الديسك اتعمله format (مش رقم الهارد من المصنع). بيتغيّر لو اتعمل format تاني. (الرقم هنا متغيّر للخصوصية.)
+- حرف مش موجود: [[vol Q:]] طلّع [[The system cannot find the path specified.]] وكود 1، فـ [[vol X: >nul 2>&1 && echo found]] اختبار سريع إن فلاشة متركبة.
+
+تغيير الاسم بـ [[label C: Data]] محتاج Admin (من الوثائق، متجرّبش هنا).
+
+---
+
+## ٣. [[date /t]] و [[time /t]]
+
+~~~text الناتج (اتشغّل فعلًا)
+Wed 12/23/2026
+11:54 AM
+Wed 12/23/2026 / 11:54:42.44
+~~~
+
+السطر التالت من [[echo %date% / %time%]]. الفرق:
+
+| | [[date /t]] / [[time /t]] | [[%date%]] / [[%time%]] |
+|---|---|---|
+| النوع | أمر بيطبع | متغير تحطه جوه أي أمر |
+| الساعة | [[11:54 AM]] من غير ثواني | [[11:54:42.44]] بالثواني وأجزاء الثانية |
+| في اسم ملف | محتاج [[for /f]] | مباشرة، بس فيه [[/]] و [[:]] |
+
+والشكل حسب إعدادات المنطقة في الجهاز: على جهاز تاني ممكن يطلع [[23/12/2026]]. عشان كده تاريخ في اسم ملف بياخد من PowerShell بشكل ثابت (درس «[[%time%]] فيه مسافة و [[%date%]] فيه /»).
+
+---
+
+## ٤. [[date]] و [[time]] من غير [[/t]]: بيستنوك
+
+~~~text الناتج (اتشغّل فعلًا: echo.| date)
+The current date is: Wed 12/23/2026
+Enter the new date: (mm-dd-yy)
+~~~
+
+لو كتبت [[date]] لوحده بيقف مستني تاريخ جديد. Enter فاضي بيسيبه زي ما هو (وده اللي [[echo.|]] عمله هنا). ولو كتبت تاريخ من غير Admin بيرفض. **في السكربت اكتب [[/t]] دايمًا.**
+
+---
+
+## ٥. [[tzutil]]: المنطقة الزمنية
+
+~~~text الناتج (اتشغّل فعلًا)
+tzutil /g
+Egypt Standard Time
+
+tzutil /l | find /c "("
+146
+~~~
+
+| الـ switch | بيعمل إيه | جربته |
+|---|---|---|
+| [[tzutil /g]] | get: الـ ID بتاع المنطقة الحالية | (اتشغّل فعلًا) طبع [[Egypt Standard Time]]، ومفيش سطر جديد في آخره، فاللي بعده بيلزق فيه لو مكتبتش [[echo.]] |
+| [[tzutil /l]] | list: كل المناطق، كل واحدة سطرين (الاسم اللي بيظهر وتحته الـ ID) | (اتشغّل فعلًا) [[tzutil /l \| find /c "("]] عدّ 146 منطقة، وجزء من الناتج تحت الجدول |
+| [[tzutil /s]] | set: غيّر منطقة الجهاز | من الوثائق: [[tzutil /s "Egypt Standard Time"]]، ومعاه [[_dstoff]] في آخر الـ ID بيقفل التوقيت الصيفي. بيغيّر الجهاز كله فمتجرّبش هنا |
+
+~~~text الناتج (اتشغّل فعلًا: tzutil /l، جزء)
+(UTC+02:00) Cairo
+Egypt Standard Time
+
+(UTC+02:00) Chisinau
+~~~
+
+- [[tzutil /s]] محتاج Admin.
+- switch غلط: [[TZUTIL: Invalid command line parameter /x.]] وكود 87.
+
+---
+
+## الخلاصة
+
+| عايز | اكتب |
+|---|---|
+| نسخة ويندوز والـ build | [[ver]] |
+| اسم الديسك ورقمه | [[vol C:]] |
+| التاريخ أو الساعة من غير سؤال | [[date /t]] و [[time /t]] |
+| بالثواني جوه أمر | [[%time%]] |
+| المنطقة الزمنية | [[tzutil /g]] |
+| كل المناطق | [[tzutil /l]] |
+
+وفي PowerShell: [[[Environment]::OSVersion]] و [[Get-Date]] و [[Get-TimeZone]].`,
+          lines: [
+            R`بيطبع سطر فاضي وبعده نسخة ويندوز: [[Version 10.0.26300.10253]]. الـ build ([[26300]]) هو اللي بيفرّق ويندوز 11 (22000 وطالع) عن 10.`,
+            R`بيطبع اسم الديسك [[C:]] ([[has no label]] لو مالوش اسم) ورقمه التسلسلي اللي اتعمل مع الـ format. حرف مش موجود بيطلع [[The system cannot find the path specified.]].`,
+            R`[[/t]] بيطبع التاريخ بس ([[Wed 12/23/2026]]) من غير ما يسأل عن تاريخ جديد. الشكل حسب إعدادات المنطقة في الجهاز.`,
+            R`الساعة من غير ثواني ([[11:54 AM]])، ومن غير ما يستنى. من غير [[/t]] كان هيقف مستني [[Enter the new time:]].`,
+            R`[[%date%]] و [[%time%]] متغيرات، فبتتحط جوه أي أمر. [[%time%]] فيه ثواني وأجزاء ثانية ([[11:54:42.44]])، ومفيد تقيس بيه وقت أمر.`,
+            R`بيطبع الـ ID بتاع المنطقة الزمنية ([[Egypt Standard Time]]) من غير سطر جديد في الآخر.`,
+            R`[[tzutil /l]] بيطبع كل المناطق (اسم وتحته ID)، و [[findstr /n]] بيلاقي السطر اللي فيه [[Egypt]] برقمه ([[182:Egypt Standard Time]]).`,
+          ],
+          deep: {
+            why: R`أي سكربت بيعتمد على نسخة ويندوز (أمر موجود في 11 بس) أو على التاريخ (اسم باك أب) أو على المنطقة (سيرفر ساعته غلط بساعتين) لازم يعرف القيم دي. وفي تقرير مشكلة أو سؤال في منتدى، [[ver]] أول سطر تكتبه.`,
+            how: R`[[ver]] و [[vol]] و [[date]] و [[time]] جوه cmd.exe نفسه. [[ver]] بيقرا النسخة من النظام، و [[vol]] بيقرا label و serial الـ volume من نظام الملفات. [[date]] و [[time]] بيطبعوا ساعة الجهاز بشكل إعدادات المنطقة (Region)، ومن غير [[/t]] بيحاولوا يغيّروها (صلاحية [[SeSystemtimePrivilege]] بتاعة الأدمن). [[tzutil.exe]] بيقرا ويكتب إعداد المنطقة الزمنية بتاع الجهاز، والـ IDs من الـ registry ([[HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Time Zones]]).`,
+            when: R`سكربت بيشتغل على ويندوز 11 بس ([[ver]] والـ build)، أو بيتأكد إن فلاشة متركبة ([[vol E:]])، أو بيكتب وقت في لوج ([[%time%]])، أو سيرفر ساعته غلط وعايز تعرف منطقته ([[tzutil /g]]) قبل ما تتصل بالأدمن، وساعتها [[w32tm]] لمزامنة الساعة.`,
+            mistakes: R`[[date]] لوحده في سكربت فيقف مستني. تعتمد على شكل [[%date%]] اللي بيتغيّر من جهاز لجهاز. تقرا [[10.0]] في [[ver]] وتفتكره ويندوز 10. تفتكر الـ serial بتاع [[vol]] رقم الهارد (ده رقم الـ format). تجرب [[tzutil /s]] على جهاز شغل وتغيّر ساعة كل حاجة.`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**مراجعة:** سطر واحد يطبع التاريخ والساعة (من غير ثواني) والمنطقة الزمنية، من غير ما حاجة تستنى إدخال.`, done: R`طلع سطرين أو تلاتة بالتاريخ والساعة والمنطقة، والأمر خلص لوحده.`, sol: R`~~~cmd
+date /t & time /t & tzutil /g & echo.
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+Wed 12/23/2026
+11:54 AM
+Egypt Standard Time
+~~~
+
+[[/t]] في الاتنين عشان ميستنوش، و [[echo.]] في الآخر لأن [[tzutil /g]] مبيحطش سطر جديد، فالـ prompt كان هيلزق في آخره.` },
+            { lvl: 'تطبيق', t: R`**ابني سكربت:** [[need-win11.bat]] يطبع [[OK: build 26300]] ويخرج بكود 0 لو ويندوز 11، أو يطبع رسالة ويخرج بكود 1 لو أقدم.`, done: R`على جهاز ويندوز 11 طلع [[OK: build 26300]] وكود 0، ولما غيّرت الحد لـ 30000 للتجربة طلع الرسالة وكود 1.`, sol: R`~~~bat need-win11.bat
+@echo off
+setlocal
+set "MIN=%~1"
+if not defined MIN set "MIN=22000"
+for /f "tokens=6 delims=[]. " %%b in ('ver') do set "BUILD=%%b"
+if not defined BUILD echo cannot read build& exit /b 2
+if %BUILD% GEQ %MIN% (echo OK: build %BUILD%& exit /b 0)
+echo This needs Windows 11 ^(build %MIN%+^), you have %BUILD%.
+exit /b 1
+~~~
+
+~~~text الناتج (اتشغّل فعلًا: need-win11.bat ثم need-win11.bat 30000)
+OK: build 26300
+This needs Windows 11 (build 30000+), you have 26300.
+~~~
+
+- [[%~1]] حد اختياري (عشان تجرّب الحالة التانية من غير ويندوز قديم)، والافتراضي 22000.
+- [[tokens=6]] مع [[delims=[]. ]] بياخد الـ build بس.
+- [[GEQ]] مقارنة **أرقام** لأن الطرفين أرقام من غير صفر في الأول (درس [[if و errorlevel]]).
+- الأقواس في الرسالة متهرّبة [[^(]] و [[^)]] عشان متقفلش بلوك.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[tzutil /l]] اعرف الـ ID بتاع منطقة «(UTC+03:00) Riyadh» من غير ما تقرا اللستة كلها.`, done: R`طلع [[Arab Standard Time]] (السطر اللي بعد Riyadh).`, sol: R`~~~bat tzid.bat
+@echo off
+setlocal enabledelayedexpansion
+set "NEXT="
+for /f "delims=" %%L in ('tzutil /l') do (
+  if defined NEXT (echo %%L& goto :eof)
+  set "LINE=%%L"
+  if not "!LINE:Riyadh=!"=="!LINE!" set "NEXT=1"
+)
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+Arab Standard Time
+~~~
+
+اللستة سطرين لكل منطقة، فبنلف على السطور، ولما نلاقي [[Riyadh]] نعلّم إن السطر الجاي هو الـ ID ونطبعه ونخرج. [[!LINE:Riyadh=!]] بيشيل كلمة Riyadh من السطر، فلو النتيجة اختلفت عن السطر الأصلي يبقى الكلمة كانت فيه.
+
+أول نسخة كتبتها كانت [[echo %%L | find "Riyadh"]]، وطلّعت [['Canada)' is not recognized as an internal or external command]] أربع مرات: فيه مناطق اسمها [[(US & Canada)]]، و [[&]] جوه [[echo]] قسم السطر لأمرين. المقارنة جوه متغير بـ delayed expansion مبتتأثرش بـ [[&]]. [[for /f]] بيتخطى السطور الفاضية لوحده، فالسطر اللي بعده على طول هو الـ ID.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: ver", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ver" },
+            { t: "Microsoft Learn: vol", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/vol" },
+            { t: "Microsoft Learn: date", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/date" },
+            { t: "Microsoft Learn: time", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/time" },
+            { t: "Microsoft Learn: tzutil", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tzutil" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`cmd`, run: R`@echo off
+ver | find "Microsoft Windows [Version 10.0." >nul && echo ver-ok
+vol Q: >nul 2>&1
+echo vol-missing=%errorlevel%
+tzutil /x >nul 2>&1
+echo tz-bad=%errorlevel%
+tzutil /g >nul && echo tz-ok`, expect: [R`ver-ok`, R`tz-bad=87`, R`tz-ok`] },
+          ],
+          sol: R`[[for /f "tokens=6 delims=[]. " %b in ('ver') do @set BUILD=%b]] ثم [[echo %BUILD%]] طبع [[26300]]. و [[time /t]] طلّع [[11:54 AM]] من غير ثواني، و [[echo %time%]] طلّع [[11:54:42.44]] بالثواني وأجزاء الثانية: [[%time%]] هو اللي تقيس بيه وقت أمر.`
+        },
       ]
     }
 ]);

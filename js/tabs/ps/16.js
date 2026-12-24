@@ -5,12 +5,483 @@ MORE("ps", [
       l: 3,
       n: R`مواصفات الجهاز، والحافظة، والتحميل، وتحديث البرامج، والشغل في الخلفية، ومراقبة الفولدرات، والتنبيهات، والقفل والإطفاء في معاد: حاجات بتعملها بالماوس كل يوم وتقدر تعملها بسطر أو تحطها في سكربت`,
       projects: [
-        { lvl: 'صغير', t: R`بطاقة جهازك في الحافظة`, what: R`سكربت بيجمع بـ [[Get-CimInstance]] اسم الويندوز والبروسيسور والرام والـ uptime ونسبة الفاضي في كل درايف في جدول، ويحطه في الحافظة بـ [[Out-String | Set-Clipboard]] عشان تبعته لحد بيساعدك. من درسين Get-CimInstance و Set-Clipboard.`, done: R`لما تلصق في شات أو إيميل بيظهر جدول مقروء بالعناوين، مش سطور زي [[@{Name=...}]]، والأرقام مطابقة لـ Settings ← About.` },
-        { lvl: 'صغير', t: R`تايمر بيكلمك`, what: R`[[timer.ps1]] بتاع درس Write-Progress، ولما يخلص يقول [[Break time]] بـ SAPI ويعمل Beep، ومعاه [[-Silent]] يلغي الصوت. من درسين Write-Progress و SAPI.SpVoice.`, done: R`[[.\timer.ps1 -Minutes 0.1]] بيخلص في حوالي ٦ ثواني وبتسمع الجملة، و [[-Silent]] مفيهوش صوت، والشريط بيختفي في الحالتين.` },
-        { lvl: 'متوسط', t: R`downloader مضمون`, what: R`[[downloads.csv]] فيه Url و Sha256 و Name، وسكربت بينزّلهم واحد واحد ([[Invoke-WebRequest]] أو [[Start-BitsTransfer]])، ومعاه [[Write-Progress]] بعدد الملفات، ويقارن الهاش، واللي هاشه غلط يتمسح ويتكتب في تقرير. من دروس Invoke-WebRequest و Start-BitsTransfer و Write-Progress.`, done: R`لينك 404 بيتكتب فشل في التقرير والباقي بيكمّل، وملف هاشه غلط مش موجود في الآخر، والتشغيل التاني مبينزّلش اللي نزل صح قبل كده (بيشيك الهاش الأول)، والكود في الآخر ١ لو فيه أي فشل.` },
-        { lvl: 'متوسط', t: R`مرتّب Downloads`, what: R`[[FileSystemWatcher]] على فولدر تجربة (بعدين Downloads)، وكل ملف جديد بيتنقل لفولدر حسب امتداده (pdf و images و zips و others)، والملفات اللي أكبر من 100 ميجا تطلّع إشعار أو MessageBox. من دروس FileSystemWatcher و MessageBox / BurntToast.`, done: R`١٠ ملفات بامتدادات مختلفة بيروحوا كلهم للفولدر الصح، وملف [[.crdownload]] مبيتنقلش غير بعد ما اسمه يتغيّر، وملف اسمه موجود قبل كده مبيتكتبش فوقه (بيزوّد رقم).` },
-        { lvl: 'كبير', t: R`صيانة بالليل`, what: R`[[nightly.ps1]] بيشتغل كمهمة مجدولة: ياخد نسخة من [[winget export]] بالتاريخ، ويكتب لستة التحديثات المتاحة في اللوج، وينضّف ملفات TEMP الأقدم من ٧ أيام (بـ [[SupportsShouldProcess]] عشان [[-WhatIf]])، ويقيس وقت كل خطوة بـ [[Measure-Command]]، ويشغّل الخطوات المستقلة بـ [[Start-Job]]، وكله جوه [[Start-Transcript]] و [[try / catch]]، ويبعت إشعار بالنتيجة، ومعاه [[-ShutdownAfter]] بيجدول قفل بعد ١٠ دقايق برسالة. من الوحدة دي و «سكربتات زي المحترفين» و «ملفات البيانات والجدولة».`, done: R`اللوج فيه كل خطوة ووقتها، وخطوة بتفشل مبتوقّفش الباقي بس الكود في الآخر ١، و [[-WhatIf]] مبيمسحش ولا ملف، و [[shutdown /a]] بيلغي القفل، والتشغيل مرتين ورا بعض مبيعملش مشاكل (نسخة export جديدة باسم مختلف ومفيش job معلّق في [[Get-Job]]).`, ext: R`زوّد تقرير صباحي في الحافظة أو إشعار بأهم ٣ حاجات، وخلّي التنضيف ياخد الفولدرات من config.json، وقارن export النهارده باللي قبله وقولك برنامج جديد اتسطّب.` },
-        { lvl: 'فكرة', t: R`لوحة تحكم جهازك`, what: R`منيو ([[Out-GridView -OutputMode Single]] أو أرقام في الترمنال) فيه أوامر انت بتختارها من الوحدة: مواصفات الجهاز، تحميل ملف مضمون، تحديث البرامج، تايمر، قفل الشاشة، قفل الجهاز في معاد. انت اللي بتقرر الأوامر وشكل المنيو.`, done: R`كل اختيار بيشتغل لوحده ويرجعك للمنيو، و Cancel أو 0 بيخرج، والأوامر اللي بتقفل أو بتمسح بتسأل قبلها (MessageBox أو [[-Confirm]]).`, ext: R`خلّي المنيو يتبني من ملف JSON بدل ما يبقى مكتوب في الكود، وزوّد أمر بيعرض آخر ١٠ عمليات من لوج، واعمله اختصار على الـ Desktop بيفتحه في Terminal.` },
+        { lvl: 'صغير', t: R`بطاقة جهازك في الحافظة`, what: R`سكربت بيجمع بـ [[Get-CimInstance]] اسم الويندوز والبروسيسور والرام والـ uptime ونسبة الفاضي في كل درايف في جدول، ويحطه في الحافظة بـ [[Out-String | Set-Clipboard]] عشان تبعته لحد بيساعدك. من درسين Get-CimInstance و Set-Clipboard.`, done: R`لما تلصق في شات أو إيميل بيظهر جدول مقروء بالعناوين، مش سطور زي [[@{Name=...}]]، والأرقام مطابقة لـ Settings ← About.`, sol: R`**هتشوف إيه:** بطاقة فيها ٤ سطور عن الجهاز وجدول للديسكات، ولما تلصقها في شات بتفضل جدول بعناوين.
+
+~~~powershell pc-card.ps1
+param([switch]$NoClipboard)
+$os = Get-CimInstance Win32_OperatingSystem
+$cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name.Trim()
+$up = (Get-Date) - $os.LastBootUpTime
+$card = [ordered]@{
+    Windows = "$($os.Caption) ($($os.Version))"
+    CPU     = $cpu
+    RAM     = '{0:N1} GB' -f ($os.TotalVisibleMemorySize / 1MB)
+    Uptime  = '{0}d {1}h' -f $up.Days, $up.Hours
+}
+$drives = Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | ForEach-Object {
+    [pscustomobject]@{ Drive = $_.DeviceID; SizeGB = [math]::Round($_.Size / 1GB); FreeGB = [math]::Round($_.FreeSpace / 1GB); FreePct = '{0}%' -f [math]::Round($_.FreeSpace / $_.Size * 100) }
+}
+$text = ([pscustomobject]$card | Format-List | Out-String).Trim() + "$__btr$__btn$__btr$__btn" + ($drives | Format-Table -AutoSize | Out-String).Trim()
+if (-not $NoClipboard) { $text | Set-Clipboard; 'اتنسخ للحافظة' }
+$text
+~~~
+
+~~~text الناتج (7.7؛ اسم البروسيسور متغيّر، و -NoClipboard عشان التجربة)
+> .\pc-card.ps1 -NoClipboard
+Windows : Microsoft Windows 11 Home Single Language (10.0.26300)
+CPU     : LabCPU 8-Core Processor
+RAM     : 31.4 GB
+Uptime  : 0d 1h
+
+Drive SizeGB FreeGB FreePct
+----- ------ ------ -------
+C:    301.00  58.00 19%
+D:    629.00 133.00 21%
+E:    954.00  10.00 1%
+~~~
+
+في 5.1 نفس البطاقة، بس الأرقام بتطلع [[301]] مش [[301.00]]: الاتنين نفس القيمة، والفرق في طريقة عرض الـ double في الجدول.
+
+**كل جزء بيعمل إيه:**
+- [[Win32_OperatingSystem]] فيه اسم الويندوز ونسخته والرام ([[TotalVisibleMemorySize]] بالكيلوبايت، فـ [[/ 1MB]] بيحوّله لجيجا) ووقت آخر تشغيل.
+- [[Win32_Processor | Select-Object -First 1]] لأن الأجهزة اللي فيها أكتر من بروسيسور بترجّع أكتر من object. و [[.Trim()]] لأن الاسم ساعات فيه مسافات في الآخر.
+- [[(Get-Date) - $os.LastBootUpTime]] بيدّي TimeSpan، ومنه [[.Days]] و [[.Hours]].
+- [[[ordered]@{}]] بيحافظ على ترتيب السطور، و [[[pscustomobject]]] بيخلّي [[Format-List]] يطبعه «اسم : قيمة».
+- [[Out-String]] بيحوّل الجدول لنص زي اللي بيظهر على الشاشة بالظبط. ده المهم: [[Set-Clipboard]] بيكتب نص.
+
+**ليه [[Out-String]] لازم:** ده اللي بيحصل لما تحوّل object لنص من غيره (اتشغّل في 7.7 و 5.1):
+
+~~~text الناتج
+@{Drive=C:; FreePct=19%}
+~~~
+
+وده بالظبط شكل [[@{Name=...}]] اللي الـ done بيقول مش عايزينه.
+
+**الحافظة:** [[Set-Clipboard]] مشغّلتوش في التجربة (عشان مكتبش فوق حافظة الجهاز)، فالسكربت فيه [[-NoClipboard]] بيطبع بس. من غيره بيكتب في الحافظة ويطبع [[اتنسخ للحافظة]]، والصق في شات بـ Ctrl+V (من التوثيق). والأرقام قارنها بـ Settings ← System ← About و Settings ← System ← Storage.
+
+**الغلطة الشائعة:** [[Format-Table]] من غير [[Out-String]] ثم [[Set-Clipboard]]. [[Set-Clipboard]] بيحوّل اللي جاله لنصوص، وده اللي [[Format-Table]] بيطلّعه لما يتحوّل لنص (اتشغّل في 7.7 و 5.1 من غير حافظة):
+
+~~~text الناتج
+Microsoft.PowerShell.Commands.Internal.Format.FormatStartData
+Microsoft.PowerShell.Commands.Internal.Format.GroupStartData
+Microsoft.PowerShell.Commands.Internal.Format.FormatEntryData
+Microsoft.PowerShell.Commands.Internal.Format.GroupEndData
+Microsoft.PowerShell.Commands.Internal.Format.FormatEndData
+~~~
+
+يعني أسامي objects التنسيق الداخلية مش الجدول. وخلّي بالك إن الشات بخط مش ثابت العرض ممكن يلخبط محاذاة الأعمدة؛ حطّه في بلوك كود لو الشات بيدعمه.` },
+        { lvl: 'صغير', t: R`تايمر بيكلمك`, what: R`[[timer.ps1]] بتاع درس Write-Progress، ولما يخلص يقول [[Break time]] بـ SAPI ويعمل Beep، ومعاه [[-Silent]] يلغي الصوت. من درسين Write-Progress و SAPI.SpVoice.`, done: R`[[.\timer.ps1 -Minutes 0.1]] بيخلص في حوالي ٦ ثواني وبتسمع الجملة، و [[-Silent]] مفيهوش صوت، والشريط بيختفي في الحالتين.`, sol: R`**هتشوف إيه:** شريط تقدّم بالوقت الفاضل، وفي الآخر سطر [[Break done at 13:40]]، ومعاه صوت وجملة إلا لو [[-Silent]].
+
+~~~powershell timer.ps1
+param([double]$Minutes = 25, [string]$Label = 'Focus', [switch]$Silent)
+$total = $Minutes * 60
+$end = (Get-Date).AddSeconds($total)
+while ((Get-Date) -lt $end) {
+    $left = ($end - (Get-Date)).TotalSeconds
+    $pct = [math]::Min(100, 100 - [math]::Round($left / $total * 100))
+    Write-Progress -Activity $Label -Status ('{0:mm\:ss} left' -f [timespan]::FromSeconds($left)) -PercentComplete $pct
+    Start-Sleep -Milliseconds 500
+}
+Write-Progress -Activity $Label -Completed
+if (-not $Silent) {
+    [console]::Beep(880, 300)
+    $voice = New-Object -ComObject SAPI.SpVoice
+    $voice.Speak('Break time') | Out-Null
+}
+"$Label done at $(Get-Date -Format HH:mm)"
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ 0.05 دقيقة = 3 ثواني)
+> Measure-Command { .\timer.ps1 -Minutes 0.05 -Label Test -Silent }
+Test done at HH:mm | seconds: 3.4      (5.1: 3.5)
+~~~
+
+الـ 3.4 = الـ 3 ثواني بتوع التايمر + وقت فتح PowerShell جديد (التجربة شغّلته بـ [[pwsh -File]]). يعني [[-Minutes 0.1]] هيبقى حوالي ٦ ثواني زي ما الـ done بيقول.
+
+**كل جزء بيعمل إيه:**
+- [[$end]] وقت النهاية بيتحسب مرة واحدة. كل لفة بتحسب الفاضل من الساعة الحقيقية، فلو الجهاز اتأخر في لفة، التايمر مبيتأخرش معاه.
+- [[[math]::Min(100, ...)]] بيمنع [[-PercentComplete]] يعدّي 100 في آخر لفة (وده بيوقف الأمر، شفناه في drill الشريط).
+- [[{0:mm\:ss}]] تنسيق TimeSpan: [[\:]] لأن النقطتين جوه تنسيق TimeSpan لازم تتهرّب.
+- [[-Completed]] بيشيل الشريط قبل السطر الأخير.
+- [[if (-not $Silent)]]: [[[console]::Beep(880, 300)]] نغمة 880 هرتز لمدة 300 مللي، وبعدها SAPI بيقول الجملة.
+
+**الصوت من التوثيق:** شغّلت [[-Silent]] بس، لأن الـ Beep والكلام بيطلعوا من سمّاعات الجهاز. نطق SAPI نفسه اتجرّب في drill الـ SAPI على ملف WAV.
+
+**الغلطة الشائعة:** [[Start-Sleep -Seconds ($Minutes * 60)]] واحدة بدل اللوب: مفيش شريط، ومتقدرش توقّفه بنظافة. ونسيان [[| Out-Null]] بعد [[Speak]] بيطبع [[1]] تحت السطر الأخير.` },
+        { lvl: 'متوسط', t: R`downloader مضمون`, what: R`[[downloads.csv]] فيه Url و Sha256 و Name، وسكربت بينزّلهم واحد واحد ([[Invoke-WebRequest]] أو [[Start-BitsTransfer]])، ومعاه [[Write-Progress]] بعدد الملفات، ويقارن الهاش، واللي هاشه غلط يتمسح ويتكتب في تقرير. من دروس Invoke-WebRequest و Start-BitsTransfer و Write-Progress.`, done: R`لينك 404 بيتكتب فشل في التقرير والباقي بيكمّل، وملف هاشه غلط مش موجود في الآخر، والتشغيل التاني مبينزّلش اللي نزل صح قبل كده (بيشيك الهاش الأول)، والكود في الآخر ١ لو فيه أي فشل.`, sol: R`**هتشوف إيه:** جدول فيه كل ملف ونتيجته، وملف [[report.csv]] بنفس الجدول، وكود خروج 1 لو فيه فشل.
+
+~~~text downloads.csv (السطر التاني هاشه غلط عن قصد، والتالت لينك مش موجود)
+Url,Sha256,Name
+https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-windows-amd64.exe,a6fc67fedaf9128a3309a1e2ebb8b986aeccf70122ee46d2cb4849e423f0c627,jq.exe
+https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-windows-amd64.exe,06fc67fedaf9128a3309a1e2ebb8b986aeccf70122ee46d2cb4849e423f0c627,jq-copy.exe
+https://github.com/jqlang/jq/releases/download/jq-1.8.2/nope.exe,a6fc67fedaf9128a3309a1e2ebb8b986aeccf70122ee46d2cb4849e423f0c627,nope.exe
+~~~
+
+~~~powershell get-files.ps1
+param(
+    [string]$List = (Join-Path $PSScriptRoot 'downloads.csv'),
+    [string]$OutDir = (Join-Path $PSScriptRoot 'files')
+)
+New-Item -ItemType Directory $OutDir -Force | Out-Null
+$rows = @(Import-Csv $List)
+$report = foreach ($r in $rows) {
+    $i = [array]::IndexOf($rows, $r) + 1
+    Write-Progress -Activity 'Downloading' -Status "$i of $($rows.Count): $($r.Name)" -PercentComplete ($i / $rows.Count * 100)
+    $dest = Join-Path $OutDir $r.Name
+    $result = ''
+    if ((Test-Path $dest) -and (Get-FileHash $dest).Hash -eq $r.Sha256) { $result = 'already ok' }
+    else {
+        $part = "$dest.part"
+        try {
+            $old = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
+            try { Invoke-WebRequest $r.Url -OutFile $part -UseBasicParsing -ErrorAction Stop } finally { $ProgressPreference = $old }
+            $hash = (Get-FileHash $part).Hash
+            if ($hash -eq $r.Sha256) { Move-Item $part $dest -Force; $result = 'downloaded' }
+            else { Remove-Item $part; $result = "FAILED: hash $($hash.Substring(0, 12))..." }
+        } catch {
+            Remove-Item $part -ErrorAction SilentlyContinue
+            $result = "FAILED: $($_.Exception.Message)"
+        }
+    }
+    [pscustomobject]@{ Name = $r.Name; Result = $result }
+}
+Write-Progress -Activity 'Downloading' -Completed
+$csvArgs = @{ Path = (Join-Path $PSScriptRoot 'report.csv'); Encoding = 'utf8' }
+if ($PSVersionTable.PSEdition -eq 'Desktop') { $csvArgs.NoTypeInformation = $true }
+$report | Export-Csv @csvArgs
+$report | Format-Table -AutoSize | Out-String -Width 160
+if ($report.Result -like 'FAILED*') { exit 1 } else { exit 0 }
+~~~
+
+~~~text الناتج (7.7)
+> .\get-files.ps1; "exit $LASTEXITCODE"
+
+Name        Result
+----        ------
+jq.exe      downloaded
+jq-copy.exe FAILED: hash A6FC67FEDAF9...
+nope.exe    FAILED: Response status code does not indicate success: 404 (Not Found).
+exit 1
+> Get-ChildItem files -Name
+jq.exe
+> .\get-files.ps1; "exit $LASTEXITCODE"
+
+Name        Result
+----        ------
+jq.exe      already ok
+jq-copy.exe FAILED: hash A6FC67FEDAF9...
+nope.exe    FAILED: Response status code does not indicate success: 404 (Not Found).
+exit 1
+~~~
+
+في 5.1 نفس النتايج، والفرق رسالة الـ 404 بس: [[The remote server returned an error: (404) Not Found.]]
+
+**كل جزء بيعمل إيه:**
+- أول [[if]]: لو الملف موجود وهاشه صح، [[already ok]] ومفيش تنزيل. ده اللي خلّى التشغيل التاني مينزّلش [[jq.exe]] تاني.
+- التنزيل بيروح لـ [[.part]] الأول، ومبيتنقلش للاسم الحقيقي غير لما الهاش يطابق. فملف هاشه غلط مبيظهرش أبدًا باسمه ([[files]] فيه [[jq.exe]] بس).
+- [[$ProgressPreference = 'SilentlyContinue']] حوالين [[Invoke-WebRequest]] بس: شريط التنزيل بتاعه بيبطّأ 5.1 جدًا (شفناه في درسه)، وشريطنا احنا بعدد الملفات فاضل شغال. و [[finally]] بيرجّع القيمة حتى لو التنزيل فشل.
+- [[catch]] بيمسك الـ 404 أو أي مشكلة نت، بيمسح الـ [[.part]] ويكتب السبب، واللوب بيكمّل للملف اللي بعده.
+- [[$report.Result -like 'FAILED*']] على array بيرجّع العناصر اللي بتطابق؛ لو فيه ولو واحد الـ [[if]] بيبقى true و [[exit 1]].
+- [[Export-Csv]] بالـ splat ومعاه [[-NoTypeInformation]] في 5.1 بس (في 7.7 بيطلّع تحذير إنه obsolete، فاكره من وحدة ملفات البيانات).
+
+**ليه [[[array]::IndexOf]] للعدّاد:** عشان [[Write-Progress]] يكتب «2 of 3». عدّاد [[$i++]] عادي كان هيشتغل برضه.
+
+**[[Start-BitsTransfer]] بدل [[Invoke-WebRequest]]:** ينفع في السطر ده بالظبط ([[Start-BitsTransfer -Source $r.Url -Destination $part]])، وهيكمّل لوحده لو النت قطع. الهاش والتقرير زي ما هم. (التجربة هنا كانت بـ [[Invoke-WebRequest]]؛ [[Start-BitsTransfer]] اتجرّب في درسه بنفس الملف.)
+
+**الغلطة الشائعة:** تنزّل على الاسم النهائي على طول وتمسحه لو الهاش غلط: لو السكربت وقع في النص، فاضل ملف ناقص باسم صحيح، والتشغيل الجاي ممكن يفتكره خلاص اتنزّل لو مكنتش بتشيك الهاش.` },
+        { lvl: 'متوسط', t: R`مرتّب Downloads`, what: R`[[FileSystemWatcher]] على فولدر تجربة (بعدين Downloads)، وكل ملف جديد بيتنقل لفولدر حسب امتداده (pdf و images و zips و others)، والملفات اللي أكبر من 100 ميجا تطلّع إشعار أو MessageBox. من دروس FileSystemWatcher و MessageBox / BurntToast.`, done: R`١٠ ملفات بامتدادات مختلفة بيروحوا كلهم للفولدر الصح، وملف [[.crdownload]] مبيتنقلش غير بعد ما اسمه يتغيّر، وملف اسمه موجود قبل كده مبيتكتبش فوقه (بيزوّد رقم).`, sol: R`**هتشوف إيه:** كل ملف بيوصل الفولدر بيختفي ويظهر في فولدر نوعه، وسطر بيقول راح فين.
+
+~~~powershell organize.ps1
+param([string]$Watch, [int]$Seconds = 8, [int]$BigMB = 100, [switch]$NoPopup)
+$map = @{ '.pdf' = 'pdf'; '.jpg' = 'images'; '.jpeg' = 'images'; '.png' = 'images'; '.gif' = 'images'; '.zip' = 'zips'; '.7z' = 'zips'; '.rar' = 'zips' }
+$skip = '.crdownload', '.part', '.tmp'
+function Get-FreeName([string]$dir, [string]$name) {
+    $base = [IO.Path]::GetFileNameWithoutExtension($name); $ext = [IO.Path]::GetExtension($name)
+    $dest = Join-Path $dir $name; $n = 2
+    while (Test-Path $dest) { $dest = Join-Path $dir "$base ($n)$ext"; $n++ }
+    $dest
+}
+function Move-One([string]$path) {
+    $ext = [IO.Path]::GetExtension($path).ToLower()
+    if ($ext -in $skip -or -not (Test-Path $path -PathType Leaf)) { return }
+    $folder = if ($map.ContainsKey($ext)) { $map[$ext] } else { 'others' }
+    $dir = Join-Path $Watch $folder
+    New-Item -ItemType Directory $dir -Force | Out-Null
+    for ($i = 0; $i -lt 20; $i++) {
+        try {
+            $size = (Get-Item -LiteralPath $path).Length
+            $dest = Get-FreeName $dir (Split-Path -Leaf $path)
+            Move-Item -LiteralPath $path -Destination $dest -ErrorAction Stop
+            "$(Split-Path -Leaf $path) -> $folder\$(Split-Path -Leaf $dest)"
+            if ($size -gt $BigMB * 1MB) {
+                $msg = "ملف كبير: $(Split-Path -Leaf $dest) ($([math]::Round($size / 1MB)) MB)"
+                if ($NoPopup) { Write-Warning $msg } else { Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show($msg, 'Downloads') | Out-Null }
+            }
+            return
+        } catch { Start-Sleep -Milliseconds 150 }
+    }
+    Write-Warning "مقدرتش أنقل $path"
+}
+$w = [System.IO.FileSystemWatcher]::new($Watch)
+$w.EnableRaisingEvents = $true
+Register-ObjectEvent $w Created -SourceIdentifier orgCreated | Out-Null
+Register-ObjectEvent $w Renamed -SourceIdentifier orgRenamed | Out-Null
+$end = (Get-Date).AddSeconds($Seconds)
+try {
+    while ((Get-Date) -lt $end) {
+        $e = Wait-Event -Timeout 1
+        if (-not $e) { continue }
+        Move-One $e.SourceEventArgs.FullPath
+        Remove-Event -EventIdentifier $e.EventIdentifier
+    }
+} finally {
+    Unregister-Event orgCreated; Unregister-Event orgRenamed; $w.Dispose()
+}
+~~~
+
+**التجربة:** فولدر [[drop]] فاضي، و [[Start-Job]] بيحط فيه بعد ثانيتين: ٨ ملفات بامتدادات مختلفة، و [[big.zip]] ٢ ميجا، و [[movie.mp4.crdownload]] اللي بيتغيّر اسمه لـ [[movie.mp4]] بعد ثانية، وبعدين [[a.pdf]] تاني بنفس الاسم. والسكربت شغال بـ [[-BigMB 1]] عشان الـ ٢ ميجا تتحسب «كبير» و [[-NoPopup]] عشان التحذير يطلع كسطر بدل نافذة.
+
+~~~text الناتج (7.7 و 5.1؛ السطور مترتبة أبجدي)
+> .\organize.ps1 -Watch .\drop -Seconds 9 -BigMB 1 -NoPopup
+a.pdf -> pdf\a (2).pdf
+a.pdf -> pdf\a.pdf
+b.jpg -> images\b.jpg
+big.zip -> zips\big.zip
+c.png -> images\c.png
+d.zip -> zips\d.zip
+e.txt -> others\e.txt
+f.docx -> others\f.docx
+g.gif -> images\g.gif
+h.7z -> zips\h.7z
+movie.mp4 -> others\movie.mp4
+WARNING: ملف كبير: big.zip (2 MB)
+> (Get-ChildItem .\drop -File).Count
+0
+~~~
+
+**قراءة الناتج:**
+- ١٠ ملفات بامتدادات مختلفة (+ [[a.pdf]] التاني) راحوا كلهم لفولدرهم، والفولدر الأصلي فاضي.
+- [[movie.mp4.crdownload]] مفيش له سطر: [[Move-One]] تجاهله لأن امتداده في [[$skip]]. لما اسمه اتغيّر، حدث [[Renamed]] جاب الاسم الجديد [[movie.mp4]] فاتنقل.
+- [[a.pdf]] التانية لقت [[pdf\a.pdf]] موجود، فـ [[Get-FreeName]] زوّد [[(2)]] بدل ما يكتب فوقه.
+
+**كل جزء بيعمل إيه:**
+- [[$map]] hashtable من الامتداد للفولدر. أي امتداد مش فيه بيروح [[others]].
+- [[Register-ObjectEvent]] على [[Created]] و [[Renamed]] من غير [[-Action]]، و [[Wait-Event -Timeout 1]] بياخد الأحداث واحد واحد (نفس طريقة drill صندوق الوارد: مفيش حدث بيضيع).
+- [[for ($i = 0; $i -lt 20; $i++)]] مع [[try]]: لو المتصفح لسه ماسك الملف، [[Move-Item]] بيفشل ونستنى 150 مللي ونحاول تاني.
+- [[-LiteralPath]] لأن أسامي التحميلات ساعات فيها [[[ ]]] واللي هي wildcards في [[-Path]].
+- [[finally]] بيلغي الاشتراكين ويقفل الـ watcher حتى مع Ctrl+C.
+
+**الإشعار من التوثيق:** من غير [[-NoPopup]] بيفتح MessageBox. مفتحتهاش في التجربة لأنها بتستنى حد يدوس. ولو عايز toast بدلها استخدم [[Send-Done]] بتاع drill الـ BurntToast.
+
+**على Downloads الحقيقي:** [[-Watch "$HOME\Downloads" -Seconds 86400]]، وجرّبه الأول على فولدر تجربة زي هنا. Chrome بيكتب [[.crdownload]] و Firefox بيكتب [[.part]]، والاتنين في [[$skip]].
+
+**الغلطة الشائعة:** تراقب [[Created]] بس: الملف اللي بينزل من المتصفح بيتعمل باسم مؤقت ويتغيّر اسمه في الآخر، فمش هتشوفه أبدًا باسمه الحقيقي. و [[Move-Item]] من غير فحص الاسم بيكتب فوق ملف قديم أو بيرمي error.` },
+        { lvl: 'كبير', t: R`صيانة بالليل`, what: R`[[nightly.ps1]] بيشتغل كمهمة مجدولة: ياخد نسخة من [[winget export]] بالتاريخ، ويكتب لستة التحديثات المتاحة في اللوج، وينضّف ملفات TEMP الأقدم من ٧ أيام (بـ [[SupportsShouldProcess]] عشان [[-WhatIf]])، ويقيس وقت كل خطوة بـ [[Measure-Command]]، ويشغّل الخطوات المستقلة بـ [[Start-Job]]، وكله جوه [[Start-Transcript]] و [[try / catch]]، ويبعت إشعار بالنتيجة، ومعاه [[-ShutdownAfter]] بيجدول قفل بعد ١٠ دقايق برسالة. من الوحدة دي و «سكربتات زي المحترفين» و «ملفات البيانات والجدولة».`, done: R`اللوج فيه كل خطوة ووقتها، وخطوة بتفشل مبتوقّفش الباقي بس الكود في الآخر ١، و [[-WhatIf]] مبيمسحش ولا ملف، و [[shutdown /a]] بيلغي القفل، والتشغيل مرتين ورا بعض مبيعملش مشاكل (نسخة export جديدة باسم مختلف ومفيش job معلّق في [[Get-Job]]).`, ext: R`زوّد تقرير صباحي في الحافظة أو إشعار بأهم ٣ حاجات، وخلّي التنضيف ياخد الفولدرات من config.json، وقارن export النهارده باللي قبله وقولك برنامج جديد اتسطّب.`, sol: R`**هتشوف إيه:** سطر لكل خطوة [[[OK]]] أو [[[FAIL]]] ووقتها، وسطر نتيجة في الآخر، وملف transcript لكل تشغيل، ونسخة [[winget export]] باسم فيه التاريخ والوقت.
+
+~~~powershell nightly.ps1
+<#
+.SYNOPSIS
+صيانة بالليل: نسخة winget export، لستة التحديثات، تنضيف TEMP القديم، وتقرير.
+#>
+[CmdletBinding(SupportsShouldProcess)]
+param(
+    [string]$TempPath = $env:TEMP,
+    [int]$Days = 7,
+    [string]$ExportDir,
+    [switch]$ShutdownAfter,
+    [string]$ShutdownCommand = 'shutdown.exe',
+    [switch]$NoPopup
+)
+$ErrorActionPreference = 'Stop'
+if (-not $ExportDir) { $ExportDir = Join-Path $PSScriptRoot 'exports' }
+$logDir = Join-Path $PSScriptRoot 'logs'
+New-Item -ItemType Directory $logDir -Force -WhatIf:$false | Out-Null
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
+Start-Transcript -Path (Join-Path $logDir "nightly_$stamp.log") -WhatIf:$false | Out-Null
+$failed = @()
+function Invoke-Step([string]$Name, [scriptblock]$Body) {
+    $ok = $true
+    $t = Measure-Command { try { & $Body } catch { $script:stepError = $_.Exception.Message; $ok = $false } }
+    if ($ok) { Write-Host ('[OK]   {0} ({1:N1}s)' -f $Name, $t.TotalSeconds) }
+    else { Write-Host ('[FAIL] {0} ({1:N1}s): {2}' -f $Name, $t.TotalSeconds, $script:stepError); $script:failed += $Name }
+}
+try {
+    Invoke-Step 'winget export + upgrades (2 jobs)' {
+        $exportFile = Join-Path $ExportDir "apps_$stamp.json"
+        $doExport = $PSCmdlet.ShouldProcess($exportFile, 'winget export')
+        $jobs = @(
+            if ($doExport) { Start-Job -Name export { param($f) New-Item -ItemType Directory (Split-Path $f) -Force -ErrorAction Stop | Out-Null; winget export -o $f --accept-source-agreements --disable-interactivity *> $null; if ($LASTEXITCODE -ne 0) { throw "winget export exit $LASTEXITCODE" }; "export ok" } -ArgumentList $exportFile }
+            Start-Job -Name upgrades { winget list --upgrade-available --accept-source-agreements --disable-interactivity 2>&1 | ForEach-Object { "$_" } }
+        )
+        $jobs | Wait-Job | Out-Null
+        $errs = foreach ($j in $jobs) { if ($j.State -eq 'Failed') { "$($j.Name): $($j.ChildJobs[0].JobStateInfo.Reason.Message)" } }
+        $up = Receive-Job -Name upgrades
+        Add-Content (Join-Path $logDir "upgrades_$stamp.txt") $up -WhatIf:$false
+        Write-Host ("       upgrades line: " + (($up | Where-Object { $_ -match 'upgrades available' }) -join ''))
+        $jobs | Remove-Job -Force -WhatIf:$false
+        if ($errs) { throw ($errs -join '; ') }
+    }
+    Invoke-Step "clean $TempPath (older than $Days days)" {
+        $limit = (Get-Date).AddDays(-$Days)
+        $old = Get-ChildItem $TempPath -File -ErrorAction SilentlyContinue | Where-Object LastWriteTime -lt $limit
+        $n = 0
+        foreach ($f in $old) {
+            if ($PSCmdlet.ShouldProcess($f.FullName, 'Delete old temp file')) {
+                try { Remove-Item -LiteralPath $f.FullName -ErrorAction Stop; $n++ } catch { Write-Host "       skip $($f.Name): in use" }
+            }
+        }
+        Write-Host "       deleted $n of $(@($old).Count)"
+    }
+} finally {
+    $msg = if ($failed) { "nightly: $($failed.Count) step(s) failed: $($failed -join ', ')" } else { 'nightly: all steps ok' }
+    Write-Host $msg
+    if (-not $NoPopup -and -not $WhatIfPreference) { Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show($msg, 'Nightly') | Out-Null }
+    if ($ShutdownAfter -and $PSCmdlet.ShouldProcess('this PC', 'Shutdown in 10 minutes')) {
+        & $ShutdownCommand /s /t 600 /c "Nightly maintenance finished. shutdown /a to cancel."
+    }
+    $WhatIfPreference = $false
+    Stop-Transcript | Out-Null
+}
+if ($failed) { exit 1 } else { exit 0 }
+~~~
+
+**التجربة:** [[-TempPath]] بيشاور على فولدر تجربة فيه ٣ ملفات، اتنين منهم [[LastWriteTime]] بتاعهم من ١٠ أيام. و [[-ShutdownCommand Fake-Shutdown]] function بتطبع بس، عشان الجهاز ميتجدولّهوش قفل. و [[-NoPopup]] عشان مفيش نافذة.
+
+~~~text الناتج 1: -WhatIf مع -ShutdownAfter (7.7؛ المسارات مختصرة)
+What if: Performing the operation "winget export" on target "...\nightly\exports\apps_20261223-125615-121.json".
+       upgrades line: 23 upgrades available.
+[OK]   winget export + upgrades (2 jobs) (5.2s)
+What if: Performing the operation "Delete old temp file" on target "...\faketemp\old1.tmp".
+What if: Performing the operation "Delete old temp file" on target "...\faketemp\old2.log".
+       deleted 0 of 2
+[OK]   clean ...\faketemp (older than 7 days) (0.0s)
+nightly: all steps ok
+What if: Performing the operation "Shutdown in 10 minutes" on target "this PC".
+exit 0
+> (Get-ChildItem faketemp -File).Count
+3
+~~~
+
+~~~text الناتج 2: تشغيل حقيقي (القفل بالأمر البديل)
+       upgrades line: 23 upgrades available.
+[OK]   winget export + upgrades (2 jobs) (4.0s)
+       deleted 2 of 2
+[OK]   clean ...\faketemp (older than 7 days) (0.0s)
+nightly: all steps ok
+FAKE shutdown /s /t 600 /c Nightly maintenance finished. shutdown /a to cancel.
+exit 0
+> Get-ChildItem faketemp -Name
+new.tmp
+~~~
+
+~~~text الناتج 3: خطوة بتفشل (-ExportDir على درايف مش موجود) وخطوة جوه job بتفشل (-ExportDir تحت ملف)
+[FAIL] winget export + upgrades (2 jobs) (0.0s): Cannot find drive. A drive with the name 'Q' does not exist.
+       deleted 0 of 0
+[OK]   clean ...\faketemp (older than 7 days) (0.0s)
+nightly: 1 step(s) failed: winget export + upgrades (2 jobs)
+exit 1
+
+       upgrades line: 23 upgrades available.
+[FAIL] winget export + upgrades (2 jobs) (6.0s): export: winget export exit -2147024893
+       deleted 0 of 0
+[OK]   clean ...\faketemp (older than 7 days) (0.0s)
+nightly: 1 step(s) failed: winget export + upgrades (2 jobs)
+exit 1
+~~~
+
+وبعد التشغيلات الأربعة: نسخة export واحدة بس (من التشغيل الحقيقي)، و ٤ ملفات transcript بأسامي مختلفة، و [[Get-Job]] مفيهوش ولا job. في 5.1 نفس السطور بالظبط (الأوقات بس اختلفت).
+
+**قراءة الناتج:**
+- الخطوة اللي فشلت مكمّلتش لوحدها، بس خطوة التنضيف اللي بعدها اشتغلت، والكود في الآخر 1. ده اللي [[Invoke-Step]] عامله: [[try/catch]] لكل خطوة لوحدها.
+- [[-WhatIf]] مسحش ولا ملف (3 لسه موجودين) ومعملش export، وقال إنه كان هيجدول القفل.
+- [[-2147024893]] هو [[0x80070003]] («المسار مش موجود») اللي winget رجّعه، والـ job رماه كـ error فحالته بقت Failed.
+
+**كل جزء بيعمل إيه:**
+- [[[CmdletBinding(SupportsShouldProcess)]]] بيدّي السكربت [[-WhatIf]] و [[-Confirm]]، و [[$PSCmdlet.ShouldProcess(...)]] قبل كل حاجة بتغيّر: المسح، الـ export، القفل.
+- [[$stamp]] فيه المللي ثانية، فتشغيلين ورا بعض مبيكتبوش على نفس الملف.
+- [[Start-Job]] لـ export ولستة التحديثات مع بعض، لأنهم مستقلين وكل واحد بياخد ثواني. [[Wait-Job]] بيستنى الاتنين، وبعدين بنشوف لو فيه job حالته Failed، و [[Remove-Job -Force]] بينضّف (مفيش job فاضل).
+- [[Measure-Command]] جوه [[Invoke-Step]] بيقيس كل خطوة، و [[Write-Host]] بيكتب السطر فيروح للشاشة وللـ transcript.
+- [[finally]] بيكتب النتيجة ويجدول القفل ويقفل الـ transcript مهما حصل.
+- [[-ShutdownCommand]] بيخليك تختبر [[-ShutdownAfter]] بأمر بديل. الافتراضي [[shutdown.exe]] و [[/t 600]] = ١٠ دقايق، و [[shutdown /a]] بيلغيه (من التوثيق: مشغّلتش shutdown الحقيقي).
+
+**فخين ظهروا في أول تشغيل واتصلّحوا في الكود فوق:**
+1. **[[-WhatIf]] بيتسرّب لكل cmdlet:** في أول نسخة، [[-WhatIf]] خلّى [[New-Item]] بتاع فولدر اللوج و [[Add-Content]] و [[Remove-Job]] كمان يطبعوا What if ومايعملوش حاجة، والـ jobs مامسحتش. وفي نفس الوقت الـ export اشتغل فعلًا، لأن الـ job شلّ جديد مبيورثش [[-WhatIf]]. الحل: [[-WhatIf:$false]] على الحاجات اللي لازم تحصل (اللوج والتنضيف)، و [[ShouldProcess]] صريح قبل [[Start-Job]] بتاع الـ export.
+2. **error مش بيوصل للـ catch:** [[Join-Path]] على درايف مش موجود بيرمي error «non-terminating»، فطلع أحمر والخطوة اتكتبت [[[OK]]]. الحل [[$ErrorActionPreference = 'Stop']] في أول السكربت، فأي error بيوقف الخطوة ويروح للـ [[catch]]. ده الفرق اللي في الناتج 3.
+
+**كمهمة مجدولة:** سجّله بـ [[Register-ScheduledTask]] زي وحدة الجدولة، والـ action [[pwsh -NoProfile -File C:\Users\student\nightly\nightly.ps1 -NoPopup]]. التسجيل نفسه من التوثيق (مسجّلتش مهام على جهاز التجربة). و [[-NoPopup]] مهم هناك: نافذة في مهمة من غير حد قاعد هتوقف السكربت.
+
+**الغلطة الشائعة:** تمسح TEMP بـ [[Remove-Item -Recurse -Force]] من غير شرط العمر ومن غير [[try]]: ملفات برامج شغالة دلوقتي بتطلّع errors، وممكن تمسح حاجة برنامج محتاجها.` },
+        { lvl: 'فكرة', t: R`لوحة تحكم جهازك`, what: R`منيو ([[Out-GridView -OutputMode Single]] أو أرقام في الترمنال) فيه أوامر انت بتختارها من الوحدة: مواصفات الجهاز، تحميل ملف مضمون، تحديث البرامج، تايمر، قفل الشاشة، قفل الجهاز في معاد. انت اللي بتقرر الأوامر وشكل المنيو.`, done: R`كل اختيار بيشتغل لوحده ويرجعك للمنيو، و Cancel أو 0 بيخرج، والأوامر اللي بتقفل أو بتمسح بتسأل قبلها (MessageBox أو [[-Confirm]]).`, ext: R`خلّي المنيو يتبني من ملف JSON بدل ما يبقى مكتوب في الكود، وزوّد أمر بيعرض آخر ١٠ عمليات من لوج، واعمله اختصار على الـ Desktop بيفتحه في Terminal.`, sol: R`**هتشوف إيه:** منيو بالأرقام، كل اختيار بيشتغل ويرجعك له، و 0 أو Enter فاضي بيخرج، وقفل الشاشة بيسأل قبلها.
+
+ده حل واحد ممكن (الفكرة مفتوحة، انت اللي بتختار الأوامر):
+
+~~~powershell pc-menu.ps1
+param([string[]]$Choices)   # للتجربة الأوتوماتيك: لستة اختيارات بدل الكتابة
+$items = [ordered]@{
+    '1' = @{ Name = 'مواصفات الجهاز'; Run = { Get-CimInstance Win32_OperatingSystem | ForEach-Object { "$($_.Caption) $($_.Version)" } } }
+    '2' = @{ Name = 'مساحة الديسكات'; Run = { Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object { '{0} {1}% free' -f $_.DeviceID, [math]::Round($_.FreeSpace / $_.Size * 100) } } }
+    '3' = @{ Name = 'تايمر دقيقة'; Run = { & (Join-Path $PSScriptRoot '..\timer.ps1') -Minutes 1 -Label Break } }
+    '4' = @{ Name = 'قفل الشاشة'; Danger = $true; Run = { rundll32.exe user32.dll,LockWorkStation } }
+}
+$queue = [System.Collections.Queue]::new()
+foreach ($c in $Choices) { $queue.Enqueue($c) }
+function Read-Choice([string]$prompt) { if ($queue.Count) { $c = $queue.Dequeue(); "$prompt$c" | Write-Host; $c } else { Read-Host $prompt } }
+while ($true) {
+    Write-Host ''
+    foreach ($k in $items.Keys) { Write-Host "  $k) $($items[$k].Name)" }
+    Write-Host '  0) خروج'
+    $c = Read-Choice 'اختار: '
+    if ($c -eq '0' -or [string]::IsNullOrWhiteSpace($c)) { Write-Host 'باي'; break }
+    if (-not $items.Contains($c)) { Write-Host "مفيش اختيار '$c'"; continue }
+    $it = $items[$c]
+    if ($it.Danger) {
+        $ans = Read-Choice "متأكد ($($it.Name))؟ y/n: "
+        if ($ans -ne 'y') { Write-Host 'اتلغى'; continue }
+    }
+    try { & $it.Run | Write-Host } catch { Write-Host "فشل: $($_.Exception.Message)" }
+}
+~~~
+
+**التجربة:** بدل ما أكتب بإيدي، [[-Choices]] بيدّي السكربت الإجابات بالترتيب: [[2]] (الديسكات)، [[9]] (مش موجود)، [[4]] (القفل) ثم [[n]] (لأ)، ثم [[0]].
+
+~~~text الناتج (7.7 و 5.1؛ المنيو بيتكرر قبل كل سؤال، وهنا مكتوب أول مرة بس)
+
+  1) مواصفات الجهاز
+  2) مساحة الديسكات
+  3) تايمر دقيقة
+  4) قفل الشاشة
+  0) خروج
+اختار: 2
+C: 19% free
+D: 21% free
+E: 1% free
+اختار: 9
+مفيش اختيار '9'
+اختار: 4
+متأكد (قفل الشاشة)؟ y/n: n
+اتلغى
+اختار: 0
+باي
+~~~
+
+**كل جزء بيعمل إيه:**
+- [[$items]] hashtable مرتّب: كل رقم ليه اسم و scriptblock، و [[Danger]] للأوامر اللي محتاجة تأكيد. تزوّد أمر = سطر واحد.
+- [[Read-Choice]] بياخد من [[$Choices]] لو فيه، وإلا [[Read-Host]]. ده اللي بيخلّي المنيو يتختبر من غير ما حد يكتب.
+- [[$items.Contains($c)]] بيمسك الأرقام الغلط من غير error. و [[try/catch]] حوالين كل أمر بيخلّي أمر فاشل يرجعك للمنيو بدل ما يقفل السكربت.
+- قفل الشاشة في التجربة اتسأل عليه واتقال [[n]]، فمتقفلتش. لو قلت [[y]] بيشغّل [[rundll32.exe user32.dll,LockWorkStation]] (من التوثيق).
+
+**فخ تمرير array لسكربت (ظهر في التجربة):** بـ [[pwsh -File .\pc-menu.ps1 -Choices 2,9,4,n,0]] الـ array وصل نص واحد:
+
+~~~text الناتج
+اختار: 2,9,4,n,0
+مفيش اختيار '2,9,4,n,0'
+~~~
+
+مع [[-File]] كل argument بيوصل نص زي ما هو ومبيتفهمش كـ PowerShell. الحل [[-Command "& '.\pc-menu.ps1' -Choices 2, 9, 4, n, 0"]] (ده اللي طلع الناتج الكبير فوق)، أو تشغّله من جوه PowerShell على طول. ولما الـ queue خلص وكان الشل [[-NonInteractive]]، [[Read-Host]] رمى «PowerShell is in NonInteractive mode. Read and Prompt functionality is not available.».
+
+**نسخة النافذة:** بدل اللوب بالأرقام: [[$pick = $items.Values | ForEach-Object { [pscustomobject]$_ } | Out-GridView -OutputMode Single]] وبعدين [[& $pick.Run]]، و Cancel = [[$null]] = خروج (زي drill منيو السكربتات). النافذة من التوثيق.
+
+**الغلطة الشائعة:** أوامر الخطر من غير سؤال، أو سؤال بيقبل أي حاجة غير [[n]] كموافقة. هنا [[y]] بس هي الموافقة، وأي حاجة تانية (حتى Enter) = اتلغى.` },
       ],
       items: [
         {
@@ -22,7 +493,7 @@ MORE("ps", [
 
 [[@{ n = "RAM_GB"; e = { ... } }]] اسمها calculated property: عمود جديد [[n]] اسمه و [[e]] كود بيحسب قيمته، و [[$_]] جواه هو الـ object الحالي. و [[[math]::Round(x, 1)]] تقريب لرقم واحد بعد العلامة. وآخر سطرين: [[powercfg /batteryreport]] بيعمل تقرير HTML عن البطارية (السعة الأصلية والسعة دلوقتي وتاريخ الاستخدام)، و [[/output]] مكان الملف، و [[ii]] بيفتحه في المتصفح.
 
-ده ويندوز بس، وشغال في 5.1 و 7. ولو شفت في شرح قديم [[Get-WmiObject]]، ده الأمر القديم اللي اتشال من PowerShell 7، و [[Get-CimInstance]] بديله في الاتنين.`,
+ده ويندوز بس، وشغال في 5.1 و 7. ولو شفت في شرح قديم [[Get-WmiObject]]، ده الأمر القديم اللي مش جزء من PowerShell 7 (لو ناديته هناك بيتحمّل من 5.1 بالـ compatibility، §١٠)، و [[Get-CimInstance]] بديله في الاتنين.`,
           example: R`Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, LastBootUpTime
 (Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
 Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
@@ -32,9 +503,92 @@ powercfg /batteryreport /output "$env:TEMP\battery.html"
 ii "$env:TEMP\battery.html"`,
           try: R`اعرف الجهاز شغال بقاله كام يوم من غير restart، وطلّع تقرير البطارية وقارن DESIGN CAPACITY بـ FULL CHARGE CAPACITY.`,
           practice: [
-            { lvl: 'سريع', t: R`[[Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer, Model, @{ n = "RAM_GB"; e = { [math]::Round($_.TotalPhysicalMemory / 1GB, 1) } }]]`, done: R`الشركة والموديل هما نفس اللي في Settings ← System ← About، والرام قريب من الرقم اللي هناك (أقل شوية، لأن جزء منه محجوز لكارت الشاشة أو الـ BIOS).` },
-            { lvl: 'تطبيق', t: R`نسبة الفاضي في كل درايف ثابت: [[Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3"]] وحسبة [[FreeSpace / Size * 100]]، واطبع بالأصفر أي درايف أقل من 15٪.`, done: R`سطر لكل درايف بالحرف والنسبة، والأرقام قريبة من اللي في This PC. ولو غيّرت الحد مؤقتًا لـ 99 كل الدرايفات بتطلع بالأصفر، فتعرف إن الشرط شغال.` },
-            { lvl: 'تحدي', t: R`[[sysinfo.ps1]] بيجمع في object واحد: اسم الويندوز ونسخته، والأيام من آخر boot، والبروسيسور، والرام، والدرايفات (array من objects)، والبطارية، ويحفظه [[sysinfo.json]] بـ [[ConvertTo-Json -Depth 3]].`, done: R`[[Get-Content sysinfo.json -Raw | ConvertFrom-Json]] بيرجّعه من غير error، والدرايفات array حتى لو عندك درايف واحد، وعلى ديسكتوب من غير بطارية الخانة [[null]] مش error ولا السكربت وقف.` },
+            { lvl: 'سريع', t: R`[[Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer, Model, @{ n = "RAM_GB"; e = { [math]::Round($_.TotalPhysicalMemory / 1GB, 1) } }]]`, done: R`الشركة والموديل هما نفس اللي في Settings ← System ← About، والرام قريب من الرقم اللي هناك (أقل شوية، لأن جزء منه محجوز لكارت الشاشة أو الـ BIOS).`, sol: R`~~~powershell
+Get-CimInstance Win32_ComputerSystem |
+    Select-Object Manufacturer, Model, @{ n = "RAM_GB"; e = { [math]::Round($_.TotalPhysicalMemory / 1GB, 1) } }
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ اسم الشركة والموديل متغيّرين)
+Manufacturer Model      RAM_GB
+------------ -----      ------
+LabVendor    LabBook 14   31.4
+~~~
+
+ولمقارنة الرام بالرقم اللي في Settings:
+
+~~~powershell
+[math]::Round(((Get-CimInstance Win32_PhysicalMemory | Measure-Object Capacity -Sum).Sum / 1GB), 1)
+~~~
+
+~~~text الناتج
+32
+~~~
+
+**ليه 31.4 مش 32:** [[TotalPhysicalMemory]] هو الرام اللي ويندوز يقدر يستخدمه، و [[Win32_PhysicalMemory]] بيعدّ شرايح الرام نفسها (٣٢). الفرق محجوز لكارت الشاشة المدمج والـ firmware، وده نفس الفرق اللي بتشوفه في Settings ← System ← About (المكتوب جنب الرام «usable»).
+
+**[[@{ n = ...; e = { ... } }]]:** عمود محسوب: [[n]] اسمه و [[e]] scriptblock بيتحسب لكل صف. [[/ 1GB]] بيحوّل البايتات لجيجا (1GB في PowerShell = 1073741824).
+
+**الغلطة الشائعة:** [[Get-WmiObject]] من شروحات قديمة: مش جزء من PowerShell 7، وفيه بيشتغل بس عن طريق جلسة 5.1 في الخلفية وبيرجّع نسخ من غير methods (§١٠). [[Get-CimInstance]] شغال في الاتنين.` },
+            { lvl: 'تطبيق', t: R`نسبة الفاضي في كل درايف ثابت: [[Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3"]] وحسبة [[FreeSpace / Size * 100]]، واطبع بالأصفر أي درايف أقل من 15٪.`, done: R`سطر لكل درايف بالحرف والنسبة، والأرقام قريبة من اللي في This PC. ولو غيّرت الحد مؤقتًا لـ 99 كل الدرايفات بتطلع بالأصفر، فتعرف إن الشرط شغال.`, sol: R`~~~powershell
+$limit = 15
+foreach ($d in Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3") {
+    $pct = [math]::Round($d.FreeSpace / $d.Size * 100, 1)
+    $line = '{0} {1}% free' -f $d.DeviceID, $pct
+    if ($pct -lt $limit) { Write-Host $line -ForegroundColor Yellow } else { Write-Host $line }
+}
+~~~
+
+~~~text الناتج (جهاز التجربة، 7.7 و 5.1؛ E: هو اللي بالأصفر)
+C: 19.5% free
+D: 21.1% free
+E: 1% free
+~~~
+
+ولما غيّرت [[$limit = 99]] التلاتة طلعوا بالأصفر (في التجربة اتطبعت علامة [[YELLOW]] جنب كل سطر بدل اللون عشان الناتج اتحفظ في ملف).
+
+**ليه:** [[-Filter "DriveType=3"]] بيجيب الديسكات الثابتة بس (٢ فلاشة، ٤ شبكة، ٥ CD). الفلتر بيتنفّذ جوه WMI نفسه، فأسرع من [[Where-Object]] بعدين. [[FreeSpace / Size * 100]] النسبة، و [[[math]::Round(..., 1)]] رقم عشري واحد.
+
+**ليه تجرّب بـ 99:** شرط مبيتحققش أبدًا على جهازك شكله زي شرط بايظ. تغيير الحد مؤقتًا بيثبت إن فرع الأصفر شغال فعلًا.
+
+**الغلطة الشائعة:** [[Write-Host]] بالألوان وانت عايز الناتج يتحفظ في ملف أو يروح لأمر تاني: Write-Host للشاشة بس. لو محتاج الاتنين، رجّع objects وخلّي اللون في سكربت العرض.` },
+            { lvl: 'تحدي', t: R`[[sysinfo.ps1]] بيجمع في object واحد: اسم الويندوز ونسخته، والأيام من آخر boot، والبروسيسور، والرام، والدرايفات (array من objects)، والبطارية، ويحفظه [[sysinfo.json]] بـ [[ConvertTo-Json -Depth 3]].`, done: R`[[Get-Content sysinfo.json -Raw | ConvertFrom-Json]] بيرجّعه من غير error، والدرايفات array حتى لو عندك درايف واحد، وعلى ديسكتوب من غير بطارية الخانة [[null]] مش error ولا السكربت وقف.`, sol: R`~~~powershell sysinfo.ps1
+$os = Get-CimInstance Win32_OperatingSystem
+$cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+$bat = Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue | Select-Object -First 1
+$info = [pscustomobject]@{
+    OS         = $os.Caption
+    Version    = $os.Version
+    UptimeDays = [math]::Round(((Get-Date) - $os.LastBootUpTime).TotalDays, 1)
+    CPU        = $cpu.Name.Trim()
+    RAM_GB     = [math]::Round($os.TotalVisibleMemorySize / 1MB, 1)
+    Drives     = @(Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | ForEach-Object {
+        [pscustomobject]@{ Drive = $_.DeviceID; SizeGB = [math]::Round($_.Size / 1GB); FreePct = [math]::Round($_.FreeSpace / $_.Size * 100) }
+    })
+    Battery    = if ($bat) { [pscustomobject]@{ Charge = $bat.EstimatedChargeRemaining; Status = $bat.BatteryStatus } } else { $null }
+}
+$info | ConvertTo-Json -Depth 3 | Set-Content (Join-Path $PSScriptRoot 'sysinfo.json') -Encoding utf8
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+> .\sysinfo.ps1
+> $j = Get-Content sysinfo.json -Raw | ConvertFrom-Json
+> $j.PSObject.Properties.Name -join ','
+OS,Version,UptimeDays,CPU,RAM_GB,Drives,Battery
+> $j.Drives -is [array]; @($j.Drives).Count
+True
+3
+~~~
+
+جهاز التجربة لابتوب فالبطارية object. حالة الديسكتوب اتجرّبت بـ object فيه [[Battery = $null]] ودرايف واحد:
+
+~~~text الناتج
+> [pscustomobject]@{ Battery = $null; Drives = @([pscustomobject]@{ Drive = 'C:' }) } | ConvertTo-Json -Depth 3 -Compress
+{"Battery":null,"Drives":[{"Drive":"C:"}]}
+~~~
+
+**ليه:** [[-ErrorAction SilentlyContinue]] على [[Win32_Battery]] و [[if ($bat) ... else { $null }]] بيخلّوا الديسكتوب يكتب [[null]] بدل ما السكربت يقع. [[@(...)]] حوالين الدرايفات بيضمن array حتى لو درايف واحد. [[TotalVisibleMemorySize]] بالكيلوبايت، فـ [[/ 1MB]] بيدّي جيجا. و [[-Depth 3]] عشان الدرايفات (عمق ٢) وخصايصها تتكتب.
+
+**الغلطة الشائعة:** [[Drives = Get-CimInstance ... | ForEach-Object {...}]] من غير [[@()]]: على جهاز فيه درايف واحد هيبقى object مش array، وأي حد بيعمل loop على [[Drives]] في JSON هيتلخبط.` },
           ],
           deep: {
             why: R`«الجهاز ده فيه رام كام؟ البروسيسور إيه؟ البطارية حالتها إيه؟ آخر restart إمتى؟» أسئلة بتتسأل في الدعم الفني، وقبل ما تسطّب برنامج تقيل، ولما تشتري لابتوب مستعمل. بدل ما تلف في Settings و Task Manager و Device Manager، كله من مكان واحد وتقدر تحفظه في ملف أو تبعته.`,
@@ -46,7 +600,7 @@ ii "$env:TEMP\battery.html"`,
 
 [[BatteryStatus]] أرقام: [[1]] شغال على البطارية، و [[2]] على الكهربا (مش لازم بيشحن)، و [[6]] بيشحن. و [[Get-ComputerInfo]] بيرجع حاجات كتير مرة واحدة بس بياخد ثواني، فاستخدمه لما تحتاج صورة كاملة.`,
             when: R`لما تحتاج مواصفات الجهاز بسرعة أو تحطها في تقرير، أو قبل ما تشتري لابتوب مستعمل (تقرير البطارية بيقولك فاضل فيها كام في المية من سعتها)، أو في سكربت بيقرر حاجة حسب الرام أو نوع الجهاز.`,
-            mistakes: R`تقسم [[TotalVisibleMemorySize]] على [[1GB]] فيطلع رقم صغير جدًا، لأنه أصلًا بالكيلوبايت. أو تستخدم [[Get-WmiObject]] من شرح قديم في PowerShell 7 فيطلع «is not recognized». أو تصدّق [[EstimatedRunTime]] والجهاز على الشاحن (بيطلع رقم ضخم معناه «مش معروف»). أو تبعت ناتج [[Win32_BIOS]] لحد وفيه الـ serial number بتاع جهازك.`
+            mistakes: R`تقسم [[TotalVisibleMemorySize]] على [[1GB]] فيطلع رقم صغير جدًا، لأنه أصلًا بالكيلوبايت. أو تستخدم [[Get-WmiObject]] من شرح قديم في PowerShell 7 فيشتغل من جلسة 5.1 في الخلفية ويرجّع objects من غير methods، و [[.Terminate()]] تفشل. أو تصدّق [[EstimatedRunTime]] والجهاز على الشاحن (بيطلع رقم ضخم معناه «مش معروف»). أو تبعت ناتج [[Win32_BIOS]] لحد وفيه الـ serial number بتاع جهازك.`
           },
           teach: R`## الفكرة: نسأل ويندوز عن الجهاز
 
@@ -183,6 +737,203 @@ Battery life report saved to file path C:\...\battery.html.
 
 ---
 
+## ٧. اسأل بلغة الاستعلام: WQL و [[-Filter]]
+
+[[Get-CimInstance]] بيقبل سؤال بلغة شبه SQL اسمها **WQL**، والفلترة بتحصل جوه ويندوز قبل ما النتايج توصلك، فأسرع من [[Where-Object]] بعدين.
+
+~~~powershell
+(Get-CimInstance -Query "SELECT * FROM Win32_Process WHERE Name = 'pwsh.exe' OR Name = 'powershell.exe'" | Measure-Object).Count -ge 1
+Get-CimInstance -Query "SELECT Name, ProcessId FROM Win32_Process WHERE ProcessId = $PID" | ForEach-Object Name
+Get-CimInstance Win32_Process -Filter "ProcessId = $PID" | ForEach-Object Name
+Get-CimInstance Win32_Service -Filter "Name LIKE 'Win%' AND State = 'Running'" | Select-Object -First 1 -ExpandProperty Name
+try { Get-CimInstance -Query "SELECT * FROM Win32_Process WHERE Name == 'x'" -ErrorAction Stop } catch { $_.Exception.Message.Trim() }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+True
+pwsh.exe
+pwsh.exe
+WinDefend
+The query is not valid for the specified query language.
+~~~
+
+في Windows PowerShell 5.1 السطرين التاني والتالت [[powershell.exe]]، وآخر سطر [[Invalid query]].
+
+| الجزء | WQL بيقول |
+|---|---|
+| [[SELECT * FROM Win32_Process]] | هات كل الخصايص من الـ class ده. [[SELECT Name, ProcessId]] يجيب الخصايص دي بس |
+| [[WHERE Name = 'pwsh.exe']] | المساواة بـ [[=]] واحدة، والنص بين [[' ']] |
+| [[LIKE 'Win%']] | [[%]] أي حروف (زي [[*]] في PowerShell) و [[_]] حرف واحد |
+| [[AND]] و [[OR]] | زي [[-and]] و [[-or]] |
+| [[-Filter "..."]] | جزء الـ [[WHERE]] بس، والـ class في parameter لوحده: الأسهل في الاستعمال اليومي |
+| [[==]] | مش WQL: الخطأ اللي في آخر سطر |
+
+الفخ اللي بيوقع ناس كتير: [[-Filter "Name = pwsh.exe"]] من غير [[' ']] غلط، و [[-eq]] جوه الـ filter غلط. الـ filter بيتبعت لويندوز زي ما هو، فلازم يبقى WQL مش PowerShell.
+
+---
+
+## ٨. الوقت: [[Get-Uptime]] و [[New-TimeSpan]] و [[Get-TimeZone]] و [[Get-Culture]] و [[Get-Random]]
+
+~~~powershell
+(Get-Uptime).GetType().Name
+(Get-Uptime -Since) -lt (Get-Date)
+(Get-TimeZone -ListAvailable).Count -gt 100
+$utc = Get-TimeZone -Id 'UTC'
+"$($utc.Id) offset=$($utc.BaseUtcOffset)"
+$d = [datetime]'2026-12-24 18:30'
+$d.ToString('D', (Get-Culture -Name ar-EG))
+$d.ToString('D', (Get-Culture -Name en-US))
+$span = New-TimeSpan -Start '2026-12-24 08:00' -End '2026-12-24 17:45'
+"$($span.Hours)h $($span.Minutes)m total=$($span.TotalMinutes)"
+(New-TimeSpan -Days 1 -Hours 2).TotalHours
+$r = Get-Random -Minimum 1 -Maximum 7
+$r -ge 1 -and $r -le 6
+(Get-Random -InputObject 'a', 'b', 'c' -Count 3 | Sort-Object) -join ','
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+TimeSpan
+True
+True
+UTC offset=00:00:00
+الخميس، 24 ديسمبر 2026
+Thursday, December 24, 2026
+9h 45m total=585
+26
+True
+a,b,c
+~~~
+
+| الأمر | بيرجّع | ملاحظة |
+|---|---|---|
+| [[Get-Uptime]] | [[TimeSpan]]: الجهاز شغّال بقاله قد إيه. و [[-Since]] وقت آخر تشغيل كـ [[DateTime]] | 7 بس. في 5.1: [[(Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime]] (§٢) |
+| [[New-TimeSpan -Start -End]] | المدة بين وقتين | [[Hours]] و [[Minutes]] أجزاء، و [[TotalMinutes]] المدة كلها بالدقايق ([[585]]) |
+| [[New-TimeSpan -Days 1 -Hours 2]] | مدة تبنيها بنفسك | [[TotalHours]] = [[26]] |
+| [[Get-TimeZone]] | المنطقة الزمنية للجهاز، و [[-ListAvailable]] كل المناطق، و [[-Id]] واحدة بالاسم | تغييرها بـ [[Set-TimeZone]] بيغيّر إعداد الجهاز كله، فمااتشغّلش هنا |
+| [[Get-Culture]] | لغة وتنسيق اليوزر (التاريخ والأرقام) | [[-Name ar-EG]] يجيب أي ثقافة (7 بس)، فنفس التاريخ اتكتب بالعربي وبالإنجليزي |
+| [[Get-Random]] | رقم عشوائي، و [[-Maximum]] **مش داخل** في الرينج | [[1..6]] زي زهر الطاولة. و [[-InputObject -Count]] يختار من لستة من غير تكرار |
+
+في Windows PowerShell 5.1 السطرين الأولانين بيقولوا [[The term 'Get-Uptime' is not recognized]]، و [[Get-Culture -Name]] بيقول [[A parameter cannot be found that matches parameter name 'Name'.]]؛ البديل هناك [[[cultureinfo]'ar-EG']]، وطلّع [[24 ديسمبر, 2026]] (بيانات اللغات في .NET Framework أقدم من 7). والباقي زي ما هو.
+
+---
+
+## ٩. أبعد من القراية: [[Get-CimClass]] و [[Invoke-CimMethod]] و [[Get-HotFix]] و [[Get-ComputerInfo]]
+
+~~~powershell
+(Get-HotFix | Measure-Object).Count -gt 0
+(Get-HotFix | Select-Object -First 1).PSObject.Properties.Name -contains 'HotFixID'
+$ci = Get-ComputerInfo -Property OsArchitecture, OsType, CsNumberOfLogicalProcessors
+"$($ci.OsArchitecture) $($ci.OsType) cpus>0=$($ci.CsNumberOfLogicalProcessors -gt 0)"
+(Get-CimClass -ClassName Win32_Process).CimClassMethods.Name -join ', '
+(Get-CimClass -ClassName Win32_Process).CimClassMethods['Create'].Parameters.Name -join ', '
+(Get-CimClass -ClassName Win32_Bat*).CimClassName -join ', '
+$res = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = 'cmd.exe /c exit 0' }
+"ReturnValue=$($res.ReturnValue) pid>0=$($res.ProcessId -gt 0)"
+Stop-Computer -WhatIf
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور، واسم الجهاز في آخر سطر اتغيّر)
+True
+True
+64-bit WINNT cpus>0=True
+Create, Terminate, GetOwner, GetOwnerSid, SetPriority, AttachDebugger, GetAvailableVirtualSize
+CommandLine, CurrentDirectory, ProcessStartupInformation, ProcessId
+Win32_Battery
+ReturnValue=0 pid>0=True
+What if: Performing the operation "Stop-Computer" on target "localhost (LAB-PC)".
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Get-HotFix]] | تحديثات ويندوز المتسطّبة: [[HotFixID]] (رقم KB) و [[InstalledOn]]. مفيد تسأل «التحديث الفلاني نزل؟»: [[Get-HotFix -Id KB5000000]] |
+| [[Get-ComputerInfo]] | تقرير كبير عن الجهاز والويندوز بخصايص كتير. [[-Property]] بيجيب اللي انت عايزه بس |
+| [[Get-CimClass]] | يوصف الـ class نفسه: خصايصه و **methods** بتاعته وكل method بتاخد إيه. وبيقبل [[*]] |
+| [[Invoke-CimMethod]] | ينادي method من دول. [[Create]] شغّلت [[cmd.exe /c exit 0]] (بيقفل لوحده)، و [[ReturnValue=0]] معناها نجح |
+| [[Stop-Computer -WhatIf]] | بيقفل الجهاز. [[-WhatIf]] قال بس هيعمل إيه ومقفلش حاجة. و [[Restart-Computer]] أخوه للـ restart |
+
+**[[ReturnValue]] مش استثناء:** لو [[Create]] فشلت [[Invoke-CimMethod]] مش بيرمي خطأ، بيرجّع رقم غير الصفر. جربنا [[CommandLine = 'C:\nope\missing.exe']] ورجع [[9]] (يعني المسار مش موجود) في 7.7 و 5.1 من غير ولا رسالة. افحصه دايمًا.
+
+---
+
+## ١٠. الأمر القديم: [[Get-WmiObject]]
+
+هتلاقي [[Get-WmiObject]] في سكربتات قديمة كتير. هو اللي كان قبل [[Get-CimInstance]]، وجزء من Windows PowerShell 5.1 بس:
+
+~~~powershell
+(Get-WmiObject -Class Win32_OperatingSystem).GetType().Name
+(Get-WmiObject -Class Win32_OperatingSystem).OSArchitecture
+(Get-WmiObject -Query "SELECT * FROM Win32_Process WHERE ProcessId = $PID").Name
+(Get-Command Get-WmiObject).Source
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1
+ManagementObject
+64-bit
+powershell.exe
+Microsoft.PowerShell.Management
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+PSObject
+64-bit
+pwsh.exe
+Microsoft.PowerShell.Management
+~~~
+
+المفاجأة إنه اشتغل في 7.7 كمان، بس النوع [[PSObject]] مش [[ManagementObject]]. تشغيل تاني في 7.7 وضّح السبب: [[(Get-PSSession).Count]] كان [[0]] قبل النداء، وبعده [[Get-PSSession]] طلّع [[WinPSCompatSession Opened]]، و [[(Get-Command Get-WmiObject).CommandType]] بقى [[Function]]. يعني PowerShell 7 مالقاش الأمر، فحمّل [[Microsoft.PowerShell.Management]] بتاع 5.1 في جلسة في الخلفية (زي [[-UseWindowsPowerShell]] في درس «Import-Module»)، والنتيجة رجعت **نسخة** من غير methods.
+
+| القديم ([[Get-WmiObject]]) | الجديد ([[Get-CimInstance]]) |
+|---|---|
+| [[-Class Win32_OperatingSystem]]: اسم الـ parameter القديم | [[-ClassName Win32_OperatingSystem]]: نفس الـ class بالظبط، الاسم بس اتغيّر |
+| بيرجّع objects حية فيها methods تناديها على طول: [[$o.Terminate()]] | بيرجّع بيانات بس، والـ methods بتتنادى بـ [[Invoke-CimMethod]] (§٩) |
+| DCOM للأجهزة التانية (بيتقفل في الـ firewall كتير) | WS-Man، أو DCOM بـ [[New-CimSessionOption -Protocol Dcom]] |
+| موجود في Windows PowerShell 5.1 بس (وفي 7 عن طريق الـ compatibility زي ما شفنا) | موجود في 5.1 و 7 من غير أي لفّة |
+
+في كود جديد استخدم [[Get-CimInstance]] دايمًا. ولو بتحوّل سكربت قديم: [[Get-WmiObject Win32_X -Filter ...]] تبقى [[Get-CimInstance Win32_X -Filter ...]] بنفس الـ WQL.
+
+---
+
+## ١١. parameters الـ CIM: الخصائص اللي تجيبها، والـ namespace، وجهاز تاني
+
+~~~powershell
+(Get-CimInstance -ClassName Win32_OperatingSystem).Caption -like 'Microsoft Windows*'
+$p = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $PID" -Property Name, ProcessId
+"$($p.Name) $($null -eq $p.CommandLine)"
+$k = Get-CimInstance -ClassName Win32_Service -KeyOnly | Select-Object -First 1
+"$($null -ne $k.Name) $($null -eq $k.State)"
+@(Get-CimInstance -Query "SELECT Name FROM Win32_Service WHERE StartMode = 'Disabled'").Count -ge 0
+@(Get-CimInstance -Namespace root/StandardCimv2 -ClassName MSFT_NetAdapter).Count -ge 1
+try { Get-CimInstance -ClassName Win32_BIOS -ComputerName localhost -ErrorAction Stop | Out-Null; 'ok' } catch { $_.Exception.Message.Split("$__btn")[0] }
+$s = New-CimSession -ComputerName localhost -SessionOption (New-CimSessionOption -Protocol Dcom) -ErrorAction SilentlyContinue
+if ($s) { (Get-CimInstance -CimSession $s -ClassName Win32_OperatingSystem).CSName -ne $null; Remove-CimSession $s } else { 'no session' }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+True
+pwsh.exe True
+True True
+True
+True
+The client cannot connect to the destination specified in the request. Verify that the service on the destination is running and is accepting requests. Consult the logs and documentation for the WS-Management service running on the destination, most commonly IIS or WinRM. If the destination is the WinRM service, run the following command on the destination to analyze and configure the WinRM service: "winrm quickconfig".
+True
+~~~
+
+Windows PowerShell 5.1 نفس السطور (بس [[powershell.exe]] بدل [[pwsh.exe]]).
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-CimInstance -ClassName Win32_OperatingSystem]] | الـ class اللي هتقرا منه. ده اللي بيتملي في [[Get-CimInstance Win32_OperatingSystem]] | كل مرة تستخدم الأمر. اكتب الاسم صريح في السكربتات عشان اللي يقرا يفهم كل قيمة رايحة فين |
+| [[Get-CimInstance -Property Name, ProcessId]] | بيجيب الخصائص دي بس من WMI، والباقي بيرجع فاضي ([[CommandLine]] طلع [[$null]]). أسرع مع classes تقيلة | لما محتاج خاصيتين من class فيه 50، خصوصًا على جهاز بعيد |
+| [[Get-CimInstance -KeyOnly]] | المفاتيح بس (الخصائص اللي بتعرّف كل عنصر، زي [[Name]] في الخدمات)، والباقي فاضي ([[State]] طلع [[$null]]) | تجيب لستة أسماء بسرعة وبعدين تقرا التفاصيل لعنصر واحد |
+| [[Get-CimInstance -Query "SELECT ..."]] | استعلام WQL كامل بدل [[-ClassName]] و [[-Filter]] (شوف قسم WQL فوق) | شروط معقدة أو استعلام جاهز من مقال أو سكربت قديم |
+| [[Get-CimInstance -Namespace root/StandardCimv2]] | الـ namespace اللي فيه الـ class. الافتراضي [[root/cimv2]]، وكروت الشبكة الحديثة ([[MSFT_NetAdapter]]) في [[root/StandardCimv2]] | class مش لاقيه: [[Get-CimInstance -ClassName MSFT_NetAdapter]] من غير namespace طلع [[The specified Class does not exist.]] في 7.7 و [[Invalid class]] في 5.1، والسبب إنه في namespace تاني |
+| [[Get-CimInstance -ComputerName localhost]] | بيقرا من جهاز تاني عن طريق WinRM. حتى مع [[localhost]] الاسم ده بيعدّي على WinRM، وهو واقف على الجهاز ده، فطلع الخطأ اللي فوق | أجهزة شركة عليها WinRM شغال |
+| [[Get-CimInstance -CimSession $s]] | بيستخدم جلسة جاهزة. الجلسة هنا اتعملت بـ [[New-CimSession -SessionOption (New-CimSessionOption -Protocol Dcom)]]، و DCOM اشتغل مع إن WinRM واقف | استعلامات كتير على نفس الجهاز البعيد (جلسة واحدة أسرع من اتصال لكل أمر)، أو أجهزة قديمة مفيهاش WinRM |
+
+[[Remove-CimSession $s]] في الآخر بيقفل الجلسة. الجلسات المفتوحة بتفضل ماسكة اتصال لحد ما تقفلها أو تقفل PowerShell.
+
+---
+
 ## الخلاصة
 
 | عايز | الـ class | الخانات |
@@ -228,9 +979,55 @@ Get-Clipboard -Raw | Measure-Object -Line -Word -Character
 Get-Clipboard | Sort-Object -Unique | Set-Clipboard`,
           try: R`انسخ من أي مكان كذا سطر فيهم تكرار (مثلًا banana و apple و banana و cherry و apple كل واحد في سطر)، وشغّل آخر سطر، والصق في Notepad.`,
           practice: [
-            { lvl: 'سريع', t: R`[[(Get-Location).Path | Set-Clipboard]] والصقه في خانة العنوان فوق في Explorer.`, done: R`Explorer بيفتح نفس الفولدر اللي الترمنال واقف فيه.` },
-            { lvl: 'تطبيق', t: R`في فولدر فيه ملفات: [[Get-ChildItem -Name | Set-Clipboard]] والصق في Notepad.`, done: R`كل اسم في سطر لوحده، وعدد السطور في Notepad بيساوي [[(Get-ChildItem).Count]].` },
-            { lvl: 'تحدي', t: R`«منضّف الحافظة»: انسخ من أي مكان نص فيه مسافات زيادة في أول وآخر السطور وسطور فاضية وتكرار، واكتب سكربت بيقرا [[Get-Clipboard]] ويعمل [[.Trim()]] لكل سطر ويشيل الفاضي والمتكرر ويرجّعه للحافظة.`, done: R`بعد السكربت [[(Get-Clipboard) -eq '']] مبيرجّعش حاجة (مفيش سطر فاضي)، ومفيش سطر بيبدأ بمسافة، وعدد السطور بقى عدد الحاجات المختلفة بس. والـ paste في أي برنامج بيطلع نفس النتيجة.` },
+            { lvl: 'سريع', t: R`[[(Get-Location).Path | Set-Clipboard]] والصقه في خانة العنوان فوق في Explorer.`, done: R`Explorer بيفتح نفس الفولدر اللي الترمنال واقف فيه.`, sol: R`~~~powershell
+(Get-Location).Path | Set-Clipboard
+~~~
+
+وبعدين في Explorer: اضغط على خانة العنوان (أو Alt+D) والصق بـ Ctrl+V و Enter. Explorer بيفتح نفس الفولدر.
+
+**من التوثيق:** الخطوة دي متجرّبتش على جهاز التجربة عشان منكتبش فوق حافظة صاحب الجهاز ومنفتحش نوافذ. [[Set-Clipboard]] بيحط النص اللي جاله في الحافظة (موجود في 7 و 5.1).
+
+**ليه [[.Path]]:** [[Get-Location]] بيرجّع object من نوع PathInfo؛ [[.Path]] بيدّي النص بس، وده اللي عايزه في الحافظة.
+
+**الغلطة الشائعة:** [[Set-Clipboard]] جوه سكربت بيتشغّل من Task Scheduler: الحافظة تبع جلسة اليوزر اللي قدام الشاشة، والمهمة اللي شغالة في الخلفية ممكن متوصلهاش.` },
+            { lvl: 'تطبيق', t: R`في فولدر فيه ملفات: [[Get-ChildItem -Name | Set-Clipboard]] والصق في Notepad.`, done: R`كل اسم في سطر لوحده، وعدد السطور في Notepad بيساوي [[(Get-ChildItem).Count]].`, sol: R`~~~powershell
+Get-ChildItem -Name | Set-Clipboard
+(Get-ChildItem).Count
+~~~
+
+**من التوثيق (نفس السبب):** [[Set-Clipboard]] لما يستلم أكتر من عنصر بيحطهم سطر لكل عنصر، فالـ paste في Notepad بيدّي سطر لكل اسم وعدد السطور = [[(Get-ChildItem).Count]].
+
+اللي اتجرّب: [[Get-ChildItem -Name]] بيرجّع نصوص (أسامي بس)، وده اللي بيروح للحافظة. من غير [[-Name]] هيروح [[FileInfo]] objects، و Set-Clipboard بيحوّل كل واحد لنص.
+
+**الغلطة الشائعة:** [[Get-ChildItem | Set-Clipboard]] وانت عايز الجدول بالأعمدة: لازم [[Get-ChildItem | Out-String | Set-Clipboard]] عشان يتنسخ شكل الجدول زي ما بتشوفه.` },
+            { lvl: 'تحدي', t: R`«منضّف الحافظة»: انسخ من أي مكان نص فيه مسافات زيادة في أول وآخر السطور وسطور فاضية وتكرار، واكتب سكربت بيقرا [[Get-Clipboard]] ويعمل [[.Trim()]] لكل سطر ويشيل الفاضي والمتكرر ويرجّعه للحافظة.`, done: R`بعد السكربت [[(Get-Clipboard) -eq '']] مبيرجّعش حاجة (مفيش سطر فاضي)، ومفيش سطر بيبدأ بمسافة، وعدد السطور بقى عدد الحاجات المختلفة بس. والـ paste في أي برنامج بيطلع نفس النتيجة.`, sol: R`~~~powershell clean-clip.ps1
+$lines = Get-Clipboard
+$clean = $lines | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Unique
+$clean | Set-Clipboard
+"اتنضّف: $(@($lines).Count) سطر بقوا $(@($clean).Count)"
+~~~
+
+الحتة اللي بتنضّف اتجرّبت على array بنفس شكل اللي [[Get-Clipboard]] بيرجّعه (سطر لكل عنصر):
+
+~~~powershell
+$lines = @('  milk  ', '', 'bread', 'milk', '   ', '  eggs', 'bread  ')
+$clean = $lines | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Unique
+$clean -join '|'
+'empty: ' + @($clean | Where-Object { $_ -eq '' }).Count + '; leading space: ' + @($clean | Where-Object { $_ -match '^\s' }).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+milk|bread|eggs
+empty: 0; leading space: 0
+~~~
+
+**من التوثيق:** القراية من الحافظة الحقيقية والرجوع ليها ([[Get-Clipboard]] و [[Set-Clipboard]]) عشان منلمسش حافظة جهاز التجربة.
+
+**ليه:** [[.Trim()]] بيشيل المسافات من الأول والآخر، و [[Where-Object { $_ }]] بيشيل السطور الفاضية (النص الفاضي = False)، و [[Select-Object -Unique]] بيشيل التكرار وبيحافظ على ترتيب أول ظهور.
+
+**فرق اتشاف في التجربة:** [[Select-Object -Unique]] حساس للحروف: [[@('Milk', 'milk')]] بيفضلوا الاتنين. لو عايز تعتبرهم واحد استخدم [[Sort-Object -Unique]] (بيرتّب كمان): طلّع [[Milk]] في 7.7 و [[milk]] في 5.1، يعني أنهي نسخة بتفضل مش مضمون.
+
+**الغلطة الشائعة:** [[Get-Clipboard -Raw]] هنا: بيرجّع النص كله حتة واحدة، فـ [[.Trim()]] هيشيل من أول وآخر النص كله بس، والتكرار مش هيتشال.` },
           ],
           deep: {
             why: R`شغل كتير في الترمنال بيخلص بإنك تنقل حاجة لمكان تاني: مسار تبعته لزميل، أو هاش ملف، أو الـ public key لـ GitHub، أو جدول في issue. التحديد بالماوس في الترمنال بيلخبط السطور الطويلة وبيزوّد مسافات، و [[Set-Clipboard]] بينقل النص بالظبط.`,
@@ -401,11 +1198,128 @@ Invoke-WebRequest $url -OutFile $out -Resume
 curl.exe -L -o jq.exe $url`,
           try: R`نزّل الملف وقارن الهاش، وبعدين غيّر حرف في الهاش المتوقع وشوف False. وجرّب [[curl.exe -o test.exe $url]] من غير [[-L]] وشوف حجم الملف.`,
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[Invoke-WebRequest https://example.com -OutFile $env:TEMP\ex.html]] وبعدين [[Select-String -Path $env:TEMP\ex.html -Pattern '<title>']].`, done: R`الملف موجود وحجمه أكبر من صفر، والسطر اللي اتلقط فيه [[Example Domain]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** اطلب لينك مش موجود ([[https://github.com/jqlang/jq/releases/download/jq-1.8.2/nope.exe]]) جوه try / catch واطبع نوع الـ error و [[[int]$_.Exception.Response.StatusCode]]. وفي 7 جرّب كمان [[-SkipHttpErrorCheck]] من غير try.`, done: R`الكود [[404]] في الاتنين، بس النوع [[HttpResponseException]] في 7 و [[WebException]] في 5.1 (لو بتمسك نوع معيّن خلي بالك). و [[-SkipHttpErrorCheck]] في 7 بيرجّع الرد من غير error و [[.StatusCode]] = [[404]]، وفي 5.1 بيطلع [[A parameter cannot be found that matches parameter name 'SkipHttpErrorCheck']].` },
-            { lvl: 'تحدي', t: R`**ابني:** function [[Save-Verified -Url -Sha256 -Path]]: بتنزّل لملف [[.part]]، وتقارن [[Get-FileHash]] بالهاش اللي اتبعت، ولو مطابق تغيّر الاسم للاسم النهائي، ولو لأ تمسح الـ part وتعمل [[throw]] برسالة فيها الهاشين. جرّبها على jq بالهاش الصح وبعدين بهاش غيّرت فيه حرف.`, done: R`بالهاش الصح الملف النهائي موجود و [[& $out --version]] بيطبع [[jq-1.8.2]]. وبالغلط مفيش لا ملف نهائي ولا [[.part]] فاضل، والرسالة فيها الهاش المتوقع واللي طلع فعلًا.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Invoke-WebRequest https://example.com -OutFile .\downloads\ex.html]] وفولدر [[downloads]] مش موجود. اقرا الرسالة وصلّحه بحيث يشتغل أول مرة وتاني مرة.`, done: R`الرسالة [[Could not find a part of the path '...\downloads\ex.html'.]] (في 7 و 5.1): [[-OutFile]] مبيعملش فولدرات. والتصليح سطر قبله [[New-Item -ItemType Directory downloads -Force | Out-Null]]، وبعده الملف موجود والتشغيلة التانية بتكتب فوقه من غير error.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** شريط التقدّم اللي بيظهر وقت التنزيل بيتحكّم فيه متغير. لاقيه من [[Get-Help about_Preference_Variables]] (أو [[-Online]])، واعرف القيم المسموحة من غير ما تخمّن: [[[enum]::GetNames([System.Management.Automation.ActionPreference])]].`, done: R`لقيت [[$ProgressPreference]] وقيمته الافتراضية [[Continue]]، و [[SilentlyContinue]] بتخفي الشريط (ده الشائع في السكربتات، وفي 5.1 بيخلي التنزيل أسرع بشكل ملحوظ). واللستة فيها [[Break]] في 7 بس.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[Invoke-WebRequest https://example.com -OutFile $env:TEMP\ex.html]] وبعدين [[Select-String -Path $env:TEMP\ex.html -Pattern '<title>']].`, done: R`الملف موجود وحجمه أكبر من صفر، والسطر اللي اتلقط فيه [[Example Domain]].`, sol: R`~~~powershell
+Invoke-WebRequest https://example.com -OutFile $env:TEMP\ex.html
+(Get-Item $env:TEMP\ex.html).Length -gt 0
+(Get-Content $env:TEMP\ex.html -Raw) -match '<title>(.*?)</title>' | Out-Null; $Matches[1]
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+True
+Example Domain
+~~~
+
+و [[Select-String -Path $env:TEMP\ex.html -Pattern '<title>']] لقى السطر اللي فيه [[<title>Example Domain</title>]]، بس الصفحة كلها سطر واحد طويل (الـ HTML متضغط)، فالسطر اللي اتطبع هو الصفحة كلها تقريبًا. عشان كده السطر التالت بيطلّع العنوان بس بـ regex.
+
+**ليه:** [[-OutFile]] بيكتب الرد في ملف بدل ما يرجّعه object. [[Select-String]] بيدوّر سطر سطر، فلو الملف سطر واحد بيرجّعه كله. [[(.*?)]] بياخد أقل نص بين العلامتين، و [[$Matches[1]]] هو اللي جوه القوسين.
+
+**الغلطة الشائعة:** في 5.1 على أجهزة قديمة، من غير [[-UseBasicParsing]] الأمر ممكن يحتاج محرك Internet Explorer ويقع. في 7 الـ parameter موجود ومالوش تأثير.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** اطلب لينك مش موجود ([[https://github.com/jqlang/jq/releases/download/jq-1.8.2/nope.exe]]) جوه try / catch واطبع نوع الـ error و [[[int]$_.Exception.Response.StatusCode]]. وفي 7 جرّب كمان [[-SkipHttpErrorCheck]] من غير try.`, done: R`الكود [[404]] في الاتنين، بس النوع [[HttpResponseException]] في 7 و [[WebException]] في 5.1 (لو بتمسك نوع معيّن خلي بالك). و [[-SkipHttpErrorCheck]] في 7 بيرجّع الرد من غير error و [[.StatusCode]] = [[404]]، وفي 5.1 بيطلع [[A parameter cannot be found that matches parameter name 'SkipHttpErrorCheck']].`, sol: R`~~~powershell
+$bad = 'https://github.com/jqlang/jq/releases/download/jq-1.8.2/nope.exe'
+try { Invoke-WebRequest $bad | Out-Null }
+catch { 'type: ' + $_.Exception.GetType().Name + '; status: ' + [int]$_.Exception.Response.StatusCode }
+$r = Invoke-WebRequest $bad -SkipHttpErrorCheck     # 7 بس
+'SkipHttpErrorCheck StatusCode: ' + $r.StatusCode
+~~~
+
+~~~text الناتج (7.7)
+type: HttpResponseException; status: 404
+SkipHttpErrorCheck StatusCode: 404
+~~~
+
+~~~text الناتج (5.1)
+type: WebException; status: 404
+SkipHttpErrorCheck: A parameter cannot be found that matches parameter name 'SkipHttpErrorCheck'.
+~~~
+
+**ليه:** أي رد 4xx أو 5xx بيتحوّل error بيوقف. نوعه مختلف بين النسختين لأن 7 مبني على [[HttpClient]] و 5.1 على [[WebRequest]] القديم، بس الاتنين فيهم [[.Response.StatusCode]]. [[-SkipHttpErrorCheck]] (7 بس) بيرجّع الرد عادي وانت اللي تفحص الكود.
+
+**الغلطة الشائعة:** [[catch [System.Net.WebException] { ... }]] في سكربت لازم يشتغل في الاتنين: في 7 الـ catch ده مش هيمسك. استخدم catch عام واقرا [[StatusCode]].` },
+            { lvl: 'تحدي', t: R`**ابني:** function [[Save-Verified -Url -Sha256 -Path]]: بتنزّل لملف [[.part]]، وتقارن [[Get-FileHash]] بالهاش اللي اتبعت، ولو مطابق تغيّر الاسم للاسم النهائي، ولو لأ تمسح الـ part وتعمل [[throw]] برسالة فيها الهاشين. جرّبها على jq بالهاش الصح وبعدين بهاش غيّرت فيه حرف.`, done: R`بالهاش الصح الملف النهائي موجود و [[& $out --version]] بيطبع [[jq-1.8.2]]. وبالغلط مفيش لا ملف نهائي ولا [[.part]] فاضل، والرسالة فيها الهاش المتوقع واللي طلع فعلًا.`, sol: R`~~~powershell
+function Save-Verified {
+    param([Parameter(Mandatory)][string]$Url, [Parameter(Mandatory)][string]$Sha256, [Parameter(Mandatory)][string]$Path)
+    $part = "$Path.part"
+    $old = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
+    try { Invoke-WebRequest $Url -OutFile $part -UseBasicParsing } finally { $ProgressPreference = $old }
+    $actual = (Get-FileHash $part -Algorithm SHA256).Hash
+    if ($actual -ne $Sha256) {
+        Remove-Item $part
+        throw "hash mismatch for $(Split-Path -Leaf $Path): expected $($Sha256.ToLower()) got $($actual.ToLower())"
+    }
+    Move-Item $part $Path -Force
+    Get-Item $Path
+}
+$url  = 'https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-windows-amd64.exe'
+$good = 'a6fc67fedaf9128a3309a1e2ebb8b986aeccf70122ee46d2cb4849e423f0c627'
+$out  = Join-Path $PWD 'jq.exe'
+$f = Save-Verified -Url $url -Sha256 $good -Path $out
+'saved: ' + $f.Name + ' ' + $f.Length
+& $out --version
+$bad = 'b' + $good.Substring(1)
+try { Save-Verified -Url $url -Sha256 $bad -Path (Join-Path $PWD 'jq2.exe') | Out-Null } catch { 'ERR: ' + $_.Exception.Message }
+'jq2.exe exists: ' + (Test-Path .\jq2.exe) + '; part exists: ' + (Test-Path .\jq2.exe.part)
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+saved: jq.exe 1035264
+jq-1.8.2
+ERR: hash mismatch for jq2.exe: expected b6fc67fedaf9128a3309a1e2ebb8b986aeccf70122ee46d2cb4849e423f0c627 got a6fc67fedaf9128a3309a1e2ebb8b986aeccf70122ee46d2cb4849e423f0c627
+jq2.exe exists: False; part exists: False
+~~~
+
+**ليه:** التنزيل في [[.part]] الأول، فلو اتقطع أو الهاش غلط، الاسم النهائي عمره ما بيتكتب بملف بايظ. [[-ne]] على النصوص مش حساس للحروف، فهاش بحروف صغيرة أو كبيرة الاتنين ماشيين. [[Move-Item]] بعد التأكد بس. و [[$ProgressPreference]] بيرجع لقيمته في [[finally]] حتى لو التنزيل وقع.
+
+**الغلطة الشائعة:** تنزّل على الاسم النهائي وبعدين تفحص: لو الهاش غلط ونسيت تمسح، أو السكربت وقع قبل المسح، الملف البايظ هيفضل مكانه بالاسم الصح.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Invoke-WebRequest https://example.com -OutFile .\downloads\ex.html]] وفولدر [[downloads]] مش موجود. اقرا الرسالة وصلّحه بحيث يشتغل أول مرة وتاني مرة.`, done: R`الرسالة [[Could not find a part of the path '...\downloads\ex.html'.]] (في 7 و 5.1): [[-OutFile]] مبيعملش فولدرات. والتصليح سطر قبله [[New-Item -ItemType Directory downloads -Force | Out-Null]]، وبعده الملف موجود والتشغيلة التانية بتكتب فوقه من غير error.`, sol: R`~~~powershell
+try { Invoke-WebRequest https://example.com -OutFile .\downloads\ex.html -ErrorAction Stop } catch { 'ERR: ' + $_.Exception.Message }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+ERR: Could not find a part of the path 'C:\Users\student\lab\downloads\ex.html'.
+~~~
+
+التصليح:
+
+~~~powershell
+New-Item -ItemType Directory downloads -Force | Out-Null
+Invoke-WebRequest https://example.com -OutFile .\downloads\ex.html
+Test-Path .\downloads\ex.html
+~~~
+
+~~~text الناتج (مرتين ورا بعض، كل مرة)
+True
+~~~
+
+**ليه:** [[-OutFile]] بيكتب ملف، ومبيعملش فولدرات. [[New-Item -Force]] بيعمل الفولدر لو مش موجود، ولو موجود مبيعملش error ومبيمسحش اللي جواه، فالسطر آمن يتكرر. والتنزيل التاني بيكتب فوق الملف عادي.
+
+**الغلطة الشائعة:** [[if (-not (Test-Path downloads)) { mkdir downloads }]]: بيشتغل، بس [[-Force]] أقصر وبيعمل كل الفولدرات اللي في النص كمان ([[a\b\c]]).` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** شريط التقدّم اللي بيظهر وقت التنزيل بيتحكّم فيه متغير. لاقيه من [[Get-Help about_Preference_Variables]] (أو [[-Online]])، واعرف القيم المسموحة من غير ما تخمّن: [[[enum]::GetNames([System.Management.Automation.ActionPreference])]].`, done: R`لقيت [[$ProgressPreference]] وقيمته الافتراضية [[Continue]]، و [[SilentlyContinue]] بتخفي الشريط (ده الشائع في السكربتات، وفي 5.1 بيخلي التنزيل أسرع بشكل ملحوظ). واللستة فيها [[Break]] في 7 بس.`, sol: R`~~~powershell
+$ProgressPreference
+[enum]::GetNames([System.Management.Automation.ActionPreference]) -join ','
+~~~
+
+~~~text الناتج (7.7)
+Continue
+SilentlyContinue,Stop,Continue,Inquire,Ignore,Suspend,Break
+~~~
+
+~~~text الناتج (5.1)
+Continue
+SilentlyContinue,Stop,Continue,Inquire,Ignore,Suspend
+~~~
+
+على جهاز التجربة [[Get-Help about_Preference_Variables]] طلّع [[Get-Help could not find about_Preference_Variables in a help file in this session. To download updated help topics type: "Update-Help".]]: ملفات الـ help مش متنزّلة. يا إما [[Update-Help -Scope CurrentUser]] مرة، يا إما [[Get-Help about_Preference_Variables -Online]] بيفتح نفس الصفحة في المتصفح. (الصفحة على Microsoft Learn بتقول إن [[$ProgressPreference]] افتراضه [[Continue]].)
+
+وقياس تنزيل jq (حوالي ١ ميجا) بالشريط ومن غيره:
+
+~~~text الناتج (مللي ثانية، مرة واحدة لكل واحد)
+7.7: with progress 1323; silent 1078
+5.1: with progress 4311; silent 1712
+~~~
+
+**ليه:** [[$ProgressPreference]] بيتحكم في كل [[Write-Progress]]، ومنهم الشريط بتاع [[Invoke-WebRequest]]. في 5.1 رسم الشريط بطيء فالفرق كبير (أكتر من الضعف هنا)، وفي 7 الفرق صغير. [[[enum]::GetNames]] بيطلّع القيم المسموحة من النوع نفسه، و [[Break]] موجودة في 7 بس.
+
+**الغلطة الشائعة:** [[$ProgressPreference = 'SilentlyContinue']] في أول سكربت ومن غير ما ترجّعه: لو السكربت اتعمله dot-source، الجلسة كلها هتفضل من غير شرايط.` },
           ],
           deep: {
             why: R`تسطيب أداة على سيرفر أو جهاز جديد من غير متصفح، أو سكربت setup بينزّل اللي محتاجه، أو تحميل backup من رابط. والتحقق بالهاش مش رفاهية: لو التحميل اتقطع، أو حد عدّل الملف في السكة، أو نزلت من mirror مضروب، الهاش بيكشفه قبل ما تشغّل حاجة.`,
@@ -603,9 +1517,70 @@ Complete-BitsTransfer $job
 Get-Item "$env:TEMP\jq-async.exe"`,
           try: R`ابدأ تحميل ملف كبير (installer أو ISO) بـ [[-Asynchronous]]، واقفل PowerShell، وافتح نافذة جديدة واكتب [[Get-BitsTransfer]].`,
           practice: [
-            { lvl: 'سريع', t: R`نزّل jq بـ [[Start-BitsTransfer -Source $url -Destination $env:TEMP\jq-b.exe -DisplayName jq]] (نفس [[$url]] بتاع الدرس)، وبعدين [[(Get-Item $env:TEMP\jq-b.exe).Length]].`, done: R`[[1035264]] بايت، نفس الحجم اللي نزل بـ Invoke-WebRequest، والترمنال كان واقف لحد ما التحميل خلص (من غير [[-Asynchronous]]).` },
-            { lvl: 'تطبيق', t: R`ابدأ تحميل [[-Asynchronous]] واعمل loop بيطبع النسبة كل ثانية من [[BytesTransferred]] و [[BytesTotal]]، وبعده [[Complete-BitsTransfer]]. خلّي بالك إن [[BytesTotal]] في الأول ممكن يبقى [[18446744073709551615]] (يعني «لسه مش معروف»).`, done: R`النسبة بتتطبع من غير رقم غريب ولا قسمة بايظة في الأول (لما الحجم مش معروف بتطبع «unknown»)، وبتوصل 100، والملف موجود بعد [[Complete-BitsTransfer]] بس.` },
-            { lvl: 'تحدي', t: R`ابدأ تحميل [[-Asynchronous]] من لينك 404 (زي اللي في درس Invoke-WebRequest)، واعمل سكربت بيستنى لحد ما الحالة تبقى مش Queued ولا Connecting ولا Transferring، ولو [[Error]] يطبع [[ErrorDescription]] ويشيله بـ [[Remove-BitsTransfer]].`, done: R`الحالة بتوصل [[Error]] في ثواني، والوصف فيه [[HTTP status 404]]، وبعد [[Remove-BitsTransfer]] الأمر [[Get-BitsTransfer]] مفيهوش الـ job ده. من غير الشيل كان هيفضل معلّق في القايمة حتى بعد ما تقفل PowerShell.` },
+            { lvl: 'سريع', t: R`نزّل jq بـ [[Start-BitsTransfer -Source $url -Destination $env:TEMP\jq-b.exe -DisplayName jq]] (نفس [[$url]] بتاع الدرس)، وبعدين [[(Get-Item $env:TEMP\jq-b.exe).Length]].`, done: R`[[1035264]] بايت، نفس الحجم اللي نزل بـ Invoke-WebRequest، والترمنال كان واقف لحد ما التحميل خلص (من غير [[-Asynchronous]]).`, sol: R`~~~powershell
+$url = 'https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-windows-amd64.exe'
+Start-BitsTransfer -Source $url -Destination $env:TEMP\jq-b.exe -DisplayName jq
+(Get-Item $env:TEMP\jq-b.exe).Length
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+1035264
+~~~
+
+**ليه:** من غير [[-Asynchronous]] الأمر بيستنى لحد ما التحميل يخلص (وبيطلّع شريط تقدّم)، والحجم نفس اللي نزل بـ [[Invoke-WebRequest]]. BITS خدمة ويندوز بتنزّل في الخلفية وبتكمّل بعد انقطاع النت، والـ jobs بتاعتها تبع اليوزر فمحتاجتش أدمن.
+
+**الغلطة الشائعة:** [[-Destination]] جوه فولدر مش موجود: اعمله الأول بـ [[New-Item -ItemType Directory -Force]] زي [[-OutFile]].` },
+            { lvl: 'تطبيق', t: R`ابدأ تحميل [[-Asynchronous]] واعمل loop بيطبع النسبة كل ثانية من [[BytesTransferred]] و [[BytesTotal]]، وبعده [[Complete-BitsTransfer]]. خلّي بالك إن [[BytesTotal]] في الأول ممكن يبقى [[18446744073709551615]] (يعني «لسه مش معروف»).`, done: R`النسبة بتتطبع من غير رقم غريب ولا قسمة بايظة في الأول (لما الحجم مش معروف بتطبع «unknown»)، وبتوصل 100، والملف موجود بعد [[Complete-BitsTransfer]] بس.`, sol: R`~~~powershell
+$job = Start-BitsTransfer -Source $url -Destination "$PWD\jq-async.exe" -Asynchronous -DisplayName jqasync
+while ($job.JobState -in 'Queued', 'Connecting', 'Transferring', 'TransientError') {
+    if ($job.BytesTotal -eq [uint64]::MaxValue) { 'unknown' }
+    else { '{0}%' -f [math]::Round($job.BytesTransferred / $job.BytesTotal * 100) }
+    Start-Sleep -Seconds 1
+}
+"state: $($job.JobState)"
+Test-Path .\jq-async.exe
+Complete-BitsTransfer $job
+Test-Path .\jq-async.exe
+~~~
+
+~~~text الناتج (7.7؛ العينات كانت كل 200 مللي في التجربة عشان التنزيل سريع)
+unknown
+0%
+7%
+26%
+51%
+83%
+state: Transferred
+False
+True
+~~~
+
+(في 5.1: [[unknown]] و [[0%]] و [[25%]] وبعدين [[Transferred]]، ونفس False ثم True.)
+
+**ليه:** [[BytesTotal]] قبل ما BITS يعرف الحجم بيبقى أكبر رقم في [[uint64]] ([[18446744073709551615]] = [[[uint64]::MaxValue]])، فالقسمة عليه بتدّي ٠ مضلل؛ الشرط بيطبع unknown بدلها. الـ loop بيقف لما الحالة تبقى حاجة غير الحالات «لسه شغال». والملف مبيظهرش باسمه لحد [[Complete-BitsTransfer]]، عشان كده [[Test-Path]] الأول False.
+
+**الغلطة الشائعة:** تنسى [[Complete-BitsTransfer]]: الـ job بيفضل [[Transferred]] في القايمة والملف عمره ما بيظهر.` },
+            { lvl: 'تحدي', t: R`ابدأ تحميل [[-Asynchronous]] من لينك 404 (زي اللي في درس Invoke-WebRequest)، واعمل سكربت بيستنى لحد ما الحالة تبقى مش Queued ولا Connecting ولا Transferring، ولو [[Error]] يطبع [[ErrorDescription]] ويشيله بـ [[Remove-BitsTransfer]].`, done: R`الحالة بتوصل [[Error]] في ثواني، والوصف فيه [[HTTP status 404]]، وبعد [[Remove-BitsTransfer]] الأمر [[Get-BitsTransfer]] مفيهوش الـ job ده. من غير الشيل كان هيفضل معلّق في القايمة حتى بعد ما تقفل PowerShell.`, sol: R`~~~powershell
+$job = Start-BitsTransfer -Source 'https://github.com/jqlang/jq/releases/download/jq-1.8.2/nope.exe' -Destination "$PWD\nope.exe" -Asynchronous -DisplayName jq404
+while ($job.JobState -in 'Queued', 'Connecting', 'Transferring') { Start-Sleep -Milliseconds 300 }
+"state: $($job.JobState)"
+if ($job.JobState -eq 'Error') {
+    'desc: ' + ($job.ErrorDescription -replace '\s+', ' ').Trim()
+    $id = $job.JobId
+    Remove-BitsTransfer $job
+    'still listed: ' + @(Get-BitsTransfer | Where-Object JobId -eq $id).Count
+}
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+state: Error
+desc: HTTP status 404: The requested URL does not exist on the server.
+still listed: 0
+~~~
+
+**ليه:** BITS مبيرميش error في الـ async؛ الـ job بيقلب [[Error]] (هنا في أقل من ثانيتين) والسبب في [[ErrorDescription]]. [[-replace '\s+', ' ']] بيلم الرسالة في سطر لأنها جاية بسطور. [[Remove-BitsTransfer]] بيشيله، و [[Get-BitsTransfer]] بعدها مفيهوش الـ [[JobId]] ده.
+
+**الغلطة الشائعة:** تسيب الـ job: الـ jobs اللي في [[Error]] بتفضل في قايمة BITS بتاعتك بعد ما تقفل PowerShell، لحد ما تشيلها.` },
           ],
           deep: {
             why: R`ملف كبير على نت بيقطع: Invoke-WebRequest لو اتقطع بيفشل (إلا لو انت على 7 واستخدمت [[-Resume]] بنفسك). BITS بيكمّل لوحده من مكان ما وقف، حتى بعد restart، وتقدر تخليه يستخدم النت الفاضي بس عشان ميبطّأش شغلك.`,
@@ -768,9 +1743,72 @@ winget export -o "$HOME\apps.json"
 winget import -i "$HOME\apps.json" --accept-package-agreements --ignore-unavailable`,
           try: R`اعرض البرامج اللي محتاجة تحديث، وطلّع لستة برامجك في ملف وافتحه. (متشغّلش [[--all]] غير وانت فاضي ومقفّل برامجك.)`,
           practice: [
-            { lvl: 'سريع', t: R`[[winget list --upgrade-available]] (نفس فكرة [[winget upgrade]] من غير حاجة).`, done: R`جدول بالبرامج اللي ليها نسخة أحدث بس، وفيه عمود Id وعمود Available بالنسخة الجديدة. اختار Id واحد منهم عشان الـ [[--id]] في التمرين الجاي.` },
-            { lvl: 'تطبيق', t: R`[[winget export -o $env:TEMP\apps.json]]، وعدّ البرامج اللي اتكتبت: [[(Get-Content $env:TEMP\apps.json -Raw | ConvertFrom-Json).Sources.Packages.Count]]، واطبع المصادر من [[.Sources.SourceDetails.Name]].`, done: R`الرقم أقل من عدد سطور [[winget list]]، لأن البرامج اللي مش في أي مصدر بتتطبع [[Installed package is not available from any source]] ومبتدخلش الملف. والمصادر [[winget]] وغالبًا [[msstore]]، وكل عنصر جوه Packages فيه [[PackageIdentifier]].` },
-            { lvl: 'تحدي', t: R`سكربت بيشيل من ملف الـ export برامج مش عايزها على الجهاز الجديد (لستة IDs في أول السكربت)، ويكتب [[apps-clean.json]] بـ [[-Depth 10]].`, done: R`[[.Sources.Packages.Count]] في الجديد أقل بعدد اللي شلتهم بالظبط، و [[Select-String]] على أي ID منهم مبيلاقيش حاجة، والملف لسه فيه [[$schema]] و [[SourceDetails]] (لو [[-Depth]] صغير كانوا هيبقوا نص).` },
+            { lvl: 'سريع', t: R`[[winget list --upgrade-available]] (نفس فكرة [[winget upgrade]] من غير حاجة).`, done: R`جدول بالبرامج اللي ليها نسخة أحدث بس، وفيه عمود Id وعمود Available بالنسخة الجديدة. اختار Id واحد منهم عشان الـ [[--id]] في التمرين الجاي.`, sol: R`~~~powershell
+winget list --upgrade-available --accept-source-agreements
+~~~
+
+~~~text شكل الناتج (winget v1.30؛ الأسامي متغيّرة، العدد من جهاز التجربة)
+Name            Id                   Version  Available  Source
+-----------------------------------------------------------------
+LabNotes        Lab.Notes            2.1.0    2.3.1      winget
+LabZip          Lab.Zip              24.07    25.01      winget
+...
+23 upgrades available.
+~~~
+
+**ليه:** [[--upgrade-available]] بيفلتر [[winget list]] على البرامج اللي ليها نسخة أحدث في مصدر من المصادر. عمود [[Available]] النسخة الجديدة، و [[Id]] هو اللي بتستخدمه في [[winget upgrade --id <Id>]]. [[--accept-source-agreements]] بيوافق على شروط المصادر من غير سؤال (مهم في السكربتات).
+
+**الغلطة الشائعة:** تعتمد على عمود [[Name]] في سكربت: ممكن يتقص لو الشاشة ضيقة. الـ [[Id]] ثابت.` },
+            { lvl: 'تطبيق', t: R`[[winget export -o $env:TEMP\apps.json]]، وعدّ البرامج اللي اتكتبت: [[(Get-Content $env:TEMP\apps.json -Raw | ConvertFrom-Json).Sources.Packages.Count]]، واطبع المصادر من [[.Sources.SourceDetails.Name]].`, done: R`الرقم أقل من عدد سطور [[winget list]]، لأن البرامج اللي مش في أي مصدر بتتطبع [[Installed package is not available from any source]] ومبتدخلش الملف. والمصادر [[winget]] وغالبًا [[msstore]]، وكل عنصر جوه Packages فيه [[PackageIdentifier]].`, sol: R`~~~powershell
+winget export -o $env:TEMP\apps.json --accept-source-agreements
+$j = Get-Content $env:TEMP\apps.json -Raw | ConvertFrom-Json
+$j.Sources.Packages.Count
+$j.Sources.SourceDetails.Name
+($j.Sources.Packages | Select-Object -First 1).PSObject.Properties.Name
+~~~
+
+~~~text الناتج (جهاز التجربة)
+65
+msstore
+winget
+PackageIdentifier
+~~~
+
+وأثناء الـ export اتطبع [[Installed package is not available from any source]] ١٣٥ مرة (مع اسم كل برنامج)، و [[winget list]] كان ٢٢٦ سطر.
+
+**ليه الرقم أقل:** الملف فيه البرامج اللي winget يقدر يسطّبها تاني من مصدر بس. البرامج اللي اتسطّبت من برا (installer من موقع، أو جزء من ويندوز) بتظهر في [[list]] ومبتدخلش الـ export. [[.Sources.Packages]] بيلم الـ Packages من المصدرين في لستة واحدة (member enumeration).
+
+**الغلطة الشائعة:** تفتكر إن [[winget import]] على الجهاز الجديد هيرجّع كل البرامج: هيرجّع اللي في الملف بس، فراجع البرامج اللي اتطبع عليها «not available» وسطّبها بإيدك.` },
+            { lvl: 'تحدي', t: R`سكربت بيشيل من ملف الـ export برامج مش عايزها على الجهاز الجديد (لستة IDs في أول السكربت)، ويكتب [[apps-clean.json]] بـ [[-Depth 10]].`, done: R`[[.Sources.Packages.Count]] في الجديد أقل بعدد اللي شلتهم بالظبط، و [[Select-String]] على أي ID منهم مبيلاقيش حاجة، والملف لسه فيه [[$schema]] و [[SourceDetails]] (لو [[-Depth]] صغير كانوا هيبقوا نص).`, sol: R`~~~powershell clean-export.ps1
+param(
+    [string]$In = (Join-Path $PSScriptRoot 'apps.json'),
+    [string]$Out = (Join-Path $PSScriptRoot 'apps-clean.json'),
+    [string[]]$Drop = @('Lab.GameLauncher', 'Lab.OldEditor')
+)
+$data = Get-Content $In -Raw | ConvertFrom-Json
+foreach ($src in $data.Sources) {
+    $src.Packages = @($src.Packages | Where-Object { $_.PackageIdentifier -notin $Drop })
+}
+$data | ConvertTo-Json -Depth 10 | Set-Content $Out -Encoding utf8
+~~~
+
+~~~text الناتج (جهاز التجربة بـ ID-ين حقيقيين مكان الأمثلة؛ 7.7 و 5.1)
+> .\clean-export.ps1
+> $c = Get-Content apps-clean.json -Raw | ConvertFrom-Json
+> "$($j.Sources.Packages.Count) -> $($c.Sources.Packages.Count)"
+65 -> 63
+> @(Select-String -Path apps-clean.json -Pattern 'Lab.GameLauncher', 'Lab.OldEditor').Count
+0
+> [bool]$c.'$schema'; $c.Sources[0].SourceDetails.GetType().Name
+True
+PSCustomObject
+~~~
+
+**ليه:** الفلتر على كل مصدر لوحده لأن الـ Packages جوه كل source. [[@(...)]] بيخلّي Packages تفضل array حتى لو فضل برنامج واحد. [[$c.'$schema']] بتنصيص لأن الاسم فيه [[$]].
+
+**ليه [[-Depth 10]] (اتجرّب):** نفس الملف بـ [[ConvertTo-Json]] من غير [[-Depth]] وقراية تانية: [[SourceDetails]] بقت نص [[@{Argument=https://...; Id...]] و [[Packages]] بقت نص برضه، والملف كده مينفعش لـ [[winget import]].
+
+**الغلطة الشائعة:** تعمل [[-replace]] على النص عشان تشيل الـ ID: هيسيب [[{ }]] فاضية أو فاصلة زيادة، والـ JSON يبوظ.` },
           ],
           flag: "danger",
           deep: {
@@ -952,9 +1990,62 @@ $b = Measure-Command { $arr = foreach ($i in 1..20000) { $i } }
 "+= : {0:N2}s   foreach = : {1:N2}s" -f $a.TotalSeconds, $b.TotalSeconds`,
           try: R`قارن [[1..100000 | ForEach-Object { $_ * 2 }]] بـ [[foreach ($n in 1..100000) { $n * 2 }]] بـ Measure-Command، وشغّل كل واحد مرتين.`,
           practice: [
-            { lvl: 'سريع', t: R`قيس [[Get-ChildItem C:\Windows\System32 -File]] ٣ مرات ورا بعض واطبع [[.TotalMilliseconds]]، وبعدين جرّب [[Measure-Command { $x = 5 }; $x]].`, done: R`٣ أرقام، والأولى غالبًا أبطأ (ويندوز بيحفظ الفولدر في الذاكرة بعد أول قراية)، فتعرف ليه بنقيس أكتر من مرة. وآخر سطر بيطبع [[5]]: المتغيرات اللي بتتعمل جوه Measure-Command بتفضل بعده.` },
-            { lvl: 'تطبيق', t: R`اعمل ملف ١٠٠ ألف سطر في TEMP ([[1..100000 | ForEach-Object { "line $_" } | Set-Content big.txt]])، وقارن [[Get-Content big.txt]] و [[Get-Content big.txt -Raw]] و [[[IO.File]::ReadAllLines("$PWD\big.txt")]].`, done: R`[[-Raw]] و ReadAllLines أسرع من Get-Content العادي بفرق كبير. على جهازي في 7.6: حوالي 270 مللي للعادي، و 12 لـ [[-Raw]]، و 22 لـ ReadAllLines. أرقامك هتختلف بس الترتيب نفسه.` },
-            { lvl: 'تحدي', t: R`function [[Measure-Average]] بتاخد scriptblock و [[-Times]] وترجّع object فيه Min و Avg و Max بالمللي ثانية، وجرّبها على [[{ Start-Sleep -Milliseconds 100 }]] خمس مرات.`, done: R`Min أصغر من أو بيساوي Avg، و Avg أصغر من أو بيساوي Max في كل تشغيلة، والـ Avg بتاع الـ sleep أكبر شوية من 100 (مش أقل أبدًا).` },
+            { lvl: 'سريع', t: R`قيس [[Get-ChildItem C:\Windows\System32 -File]] ٣ مرات ورا بعض واطبع [[.TotalMilliseconds]]، وبعدين جرّب [[Measure-Command { $x = 5 }; $x]].`, done: R`٣ أرقام، والأولى غالبًا أبطأ (ويندوز بيحفظ الفولدر في الذاكرة بعد أول قراية)، فتعرف ليه بنقيس أكتر من مرة. وآخر سطر بيطبع [[5]]: المتغيرات اللي بتتعمل جوه Measure-Command بتفضل بعده.`, sol: R`~~~powershell
+1..3 | ForEach-Object { [int](Measure-Command { Get-ChildItem C:\Windows\System32 -File }).TotalMilliseconds }
+Measure-Command { $x = 5 } | Out-Null; $x
+~~~
+
+~~~text الناتج (7.7)
+55
+44
+47
+5
+~~~
+
+(5.1: [[92]] و [[95]] و [[86]] ثم [[5]].)
+
+**ليه:** هنا الأولى كانت أبطأ في 7 بس بفرق صغير، لأن الفولدر كان اتقري قبلها (ويندوز حافظه في الذاكرة). على جهاز لسه فاتح، أول قراية غالبًا أبطأ بوضوح. عشان كده القياس مرة واحدة مش كفاية. و [[$x]] طبع [[5]]: الـ scriptblock بتاع [[Measure-Command]] بيشتغل في نفس الـ scope بتاعك، فأي متغير جواه بيفضل.
+
+**الغلطة الشائعة:** [[Measure-Command { Get-ChildItem ... }]] وتستنى تشوف الملفات: [[Measure-Command]] بيرمي الناتج وبيرجّع الوقت بس.` },
+            { lvl: 'تطبيق', t: R`اعمل ملف ١٠٠ ألف سطر في TEMP ([[1..100000 | ForEach-Object { "line $_" } | Set-Content big.txt]])، وقارن [[Get-Content big.txt]] و [[Get-Content big.txt -Raw]] و [[[IO.File]::ReadAllLines("$PWD\big.txt")]].`, done: R`[[-Raw]] و ReadAllLines أسرع من Get-Content العادي بفرق كبير. على جهاز التجربة في 7.7: حوالي 181 مللي للعادي، و 11 لـ [[-Raw]]، و 20 لـ ReadAllLines. أرقامك هتختلف بس الترتيب نفسه.`, sol: R`~~~powershell
+1..100000 | ForEach-Object { "line $_" } | Set-Content big.txt
+'Get-Content:  ' + [int](Measure-Command { Get-Content big.txt }).TotalMilliseconds
+'-Raw:         ' + [int](Measure-Command { Get-Content big.txt -Raw }).TotalMilliseconds
+'ReadAllLines: ' + [int](Measure-Command { [IO.File]::ReadAllLines("$PWD\big.txt") }).TotalMilliseconds
+~~~
+
+~~~text الناتج (7.7)
+Get-Content:  181
+-Raw:         11
+ReadAllLines: 20
+~~~
+
+(5.1: [[369]] و [[7]] و [[9]].)
+
+**ليه:** [[Get-Content]] العادي بيعمل object لكل سطر وبيلزق فيه معلومات زيادة (اسم الملف ورقم السطر)، وده تمنه ١٠٠ ألف مرة. [[-Raw]] بيقرا الملف نص واحد، و [[ReadAllLines]] بيرجّع array نصوص عادية من غير الزيادات. و [[$PWD\big.txt]] مسار كامل لأن .NET بيحسب المسار النسبي من مكان تاني.
+
+**الغلطة الشائعة:** تستخدم [[-Raw]] وانت محتاج سطور: هتاخد نص واحد، و [[.Count]] هيبقى ١. لو محتاج سطور بسرعة: [[ReadAllLines]].` },
+            { lvl: 'تحدي', t: R`function [[Measure-Average]] بتاخد scriptblock و [[-Times]] وترجّع object فيه Min و Avg و Max بالمللي ثانية، وجرّبها على [[{ Start-Sleep -Milliseconds 100 }]] خمس مرات.`, done: R`Min أصغر من أو بيساوي Avg، و Avg أصغر من أو بيساوي Max في كل تشغيلة، والـ Avg بتاع الـ sleep أكبر شوية من 100 (مش أقل أبدًا).`, sol: R`~~~powershell
+function Measure-Average {
+    param([Parameter(Mandatory)][scriptblock]$ScriptBlock, [int]$Times = 5)
+    $ms = 1..$Times | ForEach-Object { (Measure-Command $ScriptBlock).TotalMilliseconds }
+    $m = $ms | Measure-Object -Minimum -Average -Maximum
+    [pscustomobject]@{ Min = [math]::Round($m.Minimum, 1); Avg = [math]::Round($m.Average, 1); Max = [math]::Round($m.Maximum, 1) }
+}
+Measure-Average { Start-Sleep -Milliseconds 100 } -Times 5
+~~~
+
+~~~text الناتج (7.7)
+   Min    Avg    Max
+   ---    ---    ---
+107.00 109.80 118.40
+~~~
+
+(5.1: [[105.2]] و [[111.1]] و [[123.1]].)
+
+**ليه:** [[Measure-Object -Minimum -Average -Maximum]] بيحسب التلاتة مرة واحدة. Min ≤ Avg ≤ Max دايمًا، والمتوسط أكبر من 100 لأن [[Start-Sleep]] بيستنى **على الأقل** الوقت ده، وفوقه وقت تشغيل الأمر نفسه.
+
+**الغلطة الشائعة:** تقيس بـ [[Get-Date]] قبل وبعد: دقته أقل من الـ Stopwatch اللي [[Measure-Command]] بيستخدمه.` },
           ],
           deep: {
             why: R`«ده بطيء» إحساس، و Measure-Command بيحوّله رقم. قبل ما تعدّل سكربت عشان تسرّعه، قيس: يمكن البطء في حتة تانية خالص. وبعد التعديل قيس تاني عشان تتأكد إنه اتحسّن فعلًا. ونفس الحكاية للـ profile: كل إضافة شكلها حلو بس بتاخد من وقت فتح كل نافذة.`,
@@ -1110,9 +2201,69 @@ $j | Receive-Job -Wait -AutoRemoveJob
 Start-ThreadJob { Invoke-RestMethod https://api.github.com/zen } | Receive-Job -Wait -AutoRemoveJob`,
           try: R`ابدأ job بيحسب حجم فولدر كبير (زي [[C:\Windows]] مع [[-ErrorAction SilentlyContinue]])، وفي نفس الوقت اشتغل عادي في الترمنال، وبعدين هات الناتج.`,
           practice: [
-            { lvl: 'سريع', t: R`[[$j = Start-Job { Start-Sleep 3; 'done' }]]، واكتب [[$j.State]] على طول، وبعد ٥ ثواني تاني، وبعدين [[Receive-Job $j]].`, done: R`الأول [[Running]] والتاني [[Completed]]، و [[Receive-Job]] بيطبع [[done]]، والترمنال كان فاضي ليك طول الوقت.` },
-            { lvl: 'تطبيق', t: R`٣ jobs كل واحد بيعدّ ملفات فولدر مختلف (المسار بيوصل بـ [[$using:]])، وبعدين [[Wait-Job]] و [[Receive-Job]]، وقيس الكل بـ [[Measure-Command]] قدّام نفس العدّ ورا بعض من غير jobs.`, done: R`الأرقام هي هي في الطريقتين. ولو الفولدرات صغيرة الـ jobs أبطأ، لأن كل [[Start-Job]] بيفتح PowerShell جديد وده لوحده بياخد وقت. التوازي بيكسب بس لما الشغل نفسه تقيل.` },
-            { lvl: 'تحدي', t: R`[[$a = Start-Job { throw 'boom' }]] و [[$b = Start-Job { Get-Item C:\nope }]]، و [[Wait-Job $a, $b]]، وقارن [[.State]] بتاع الاتنين، وبعدين [[Receive-Job $b]].`, done: R`الأول [[Failed]] والتاني [[Completed]] رغم إن فيه error، لأن error بتاع Get-Item مش بيوقف. و [[Receive-Job $b]] بيطلّع الـ error الأحمر. يعني [[State]] لوحده مش كفاية تعرف الشغل نجح: افحص الـ errors كمان (اتجرب على 7.6 و 5.1).` },
+            { lvl: 'سريع', t: R`[[$j = Start-Job { Start-Sleep 3; 'done' }]]، واكتب [[$j.State]] على طول، وبعد ٥ ثواني تاني، وبعدين [[Receive-Job $j]].`, done: R`الأول [[Running]] والتاني [[Completed]]، و [[Receive-Job]] بيطبع [[done]]، والترمنال كان فاضي ليك طول الوقت.`, sol: R`~~~powershell
+$j = Start-Job { Start-Sleep 3; 'done' }
+$j.State
+Start-Sleep 5
+$j.State
+Receive-Job $j
+Remove-Job $j
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Running
+Completed
+done
+~~~
+
+**ليه:** [[Start-Job]] بيشغّل الـ scriptblock في PowerShell تاني في الخلفية وبيرجّع على طول، فأول [[State]] [[Running]]. بعد ٥ ثواني الـ ٣ ثواني بتوع الـ job خلصوا. [[Receive-Job]] بيجيب الناتج، و [[Remove-Job]] بيشيله من [[Get-Job]].
+
+**الغلطة الشائعة:** [[Receive-Job]] مرتين: التانية فاضية، لأن الناتج بيتشال بعد ما بيتقري (إلا لو [[-Keep]]).` },
+            { lvl: 'تطبيق', t: R`٣ jobs كل واحد بيعدّ ملفات فولدر مختلف (المسار بيوصل بـ [[$using:]])، وبعدين [[Wait-Job]] و [[Receive-Job]]، وقيس الكل بـ [[Measure-Command]] قدّام نفس العدّ ورا بعض من غير jobs.`, done: R`الأرقام هي هي في الطريقتين. ولو الفولدرات صغيرة الـ jobs أبطأ، لأن كل [[Start-Job]] بيفتح PowerShell جديد وده لوحده بياخد وقت. التوازي بيكسب بس لما الشغل نفسه تقيل.`, sol: R`~~~powershell
+$dirs = "$PWD\f1", "$PWD\f2", "$PWD\f3"     # فيهم 30 و 20 و 10 ملفات
+$tj = Measure-Command {
+    $jobs = foreach ($d in $dirs) { Start-Job { '{0}={1}' -f (Split-Path -Leaf $using:d), @(Get-ChildItem $using:d -File).Count } }
+    $script:res = $jobs | Wait-Job | Receive-Job
+    $jobs | Remove-Job
+}
+$ts = Measure-Command { $script:res2 = foreach ($d in $dirs) { '{0}={1}' -f (Split-Path -Leaf $d), @(Get-ChildItem $d -File).Count } }
+'jobs:   ' + ($res -join ' ') + '  ms=' + [int]$tj.TotalMilliseconds
+'serial: ' + ($res2 -join ' ') + '  ms=' + [int]$ts.TotalMilliseconds
+~~~
+
+~~~text الناتج (7.7)
+jobs:   f1=30 f2=20 f3=10  ms=700
+serial: f1=30 f2=20 f3=10  ms=18
+~~~
+
+(5.1: [[441]] مقابل [[5]]، ونفس الأرقام.)
+
+**ليه:** [[$using:d]] بيبعت قيمة المتغير للـ job، لأن الـ job عملية تانية متشوفش متغيراتك. الأرقام هي هي، بس الـ jobs أبطأ بكتير: كل [[Start-Job]] بيفتح [[pwsh]] أو [[powershell]] جديد (مئات المللي)، والعدّ نفسه مللي ثواني. التوازي بيكسب لما كل حتة شغل تاخد ثواني (تنزيل، ضغط، اختبارات).
+
+**بديل أخف في 7:** [[Start-ThreadJob]] أو [[ForEach-Object -Parallel]] بيشتغلوا في نفس العملية، فالبداية أسرع بكتير.
+
+**الغلطة الشائعة:** [[Start-Job { Get-ChildItem $d }]] من غير [[$using:]]: [[$d]] جوه الـ job فاضي، فـ [[Get-ChildItem]] هيعدّ الفولدر الافتراضي للـ job.` },
+            { lvl: 'تحدي', t: R`[[$a = Start-Job { throw 'boom' }]] و [[$b = Start-Job { Get-Item C:\nope }]]، و [[Wait-Job $a, $b]]، وقارن [[.State]] بتاع الاتنين، وبعدين [[Receive-Job $b]].`, done: R`الأول [[Failed]] والتاني [[Completed]] رغم إن فيه error، لأن error بتاع Get-Item مش بيوقف. و [[Receive-Job $b]] بيطلّع الـ error الأحمر. يعني [[State]] لوحده مش كفاية تعرف الشغل نجح: افحص الـ errors كمان (اتجرب على 7.7 و 5.1).`, sol: R`~~~powershell
+$a = Start-Job { throw 'boom' }
+$b = Start-Job { Get-Item C:\nope }
+Wait-Job $a, $b | Out-Null
+'a: ' + $a.State + '; b: ' + $b.State
+$b.ChildJobs[0].Error.Count
+Receive-Job $b 2>&1 | ForEach-Object { "$_" }
+Remove-Job $a, $b
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+a: Failed; b: Completed
+1
+Cannot find path 'C:\nope' because it does not exist.
+~~~
+
+**ليه:** [[throw]] بيوقف الـ job فالحالة [[Failed]]. أما [[Get-Item]] على ملف مش موجود error مش بيوقف، فالـ job كمّل للآخر وبقى [[Completed]] رغم إن فيه error. [[ChildJobs[0].Error]] فيها الأخطاء، فعددها هو اللي يقولك. و [[Receive-Job $b]] بيطلّع الخطأ (هنا اتحوّل نص بـ [[2>&1]] عشان يبان في سطر).
+
+**فحص كامل:** [[if ($j.State -eq 'Failed' -or $j.ChildJobs[0].Error.Count) { 'problem' }]]، أو جوه الـ job استخدم [[-ErrorAction Stop]] فأي خطأ يخلّيه Failed.
+
+**الغلطة الشائعة:** [[if ($b.State -eq 'Completed') { 'ok' }]]: هيقول ok والملف مش موجود.` },
           ],
           deep: {
             why: R`حاجات بتاخد وقت ومش محتاج تتفرج عليها: حساب حجم فولدرات، أو ping طويل، أو تحميل، أو build. بدل ما تفتح تاب تاني وتنسى فيه إيه، Start-Job بيشغّلها في الخلفية وتجيب النتيجة لما تحتاجها. وفي سكربت تقدر تشغّل كذا حاجة مع بعض وتستناهم كلهم بـ [[Wait-Job]].`,
@@ -1249,6 +2400,63 @@ Half measures are as bad as nothing at all.
 
 ---
 
+## ٦. parameters الـ jobs: تبعت قيم، تشغّل ملف، تجهّز الجلسة، وتقرا من غير ما تمسح
+
+كل job بيشتغل في عملية PowerShell منفصلة، فمبيشوفش متغيراتك ولا دوالك ولا فولدرك. الـ parameters دي هي الطريقة اللي بتديله بيها اللي محتاجه:
+
+~~~powershell
+New-Item -ItemType Directory jobs | Out-Null
+'param($n) "file job got $n"' | Set-Content jobs\task.ps1
+$j1 = Start-Job -Name sq -ScriptBlock { param($a, $b) $a * $b } -ArgumentList 6, 7
+$j2 = Start-Job -FilePath jobs\task.ps1 -ArgumentList 5
+$j3 = Start-Job -ScriptBlock { "got: $input" } -InputObject 'report.csv'
+$j4 = Start-Job -InitializationScript { function Get-Greeting { 'hi from init' } } -ScriptBlock { Get-Greeting }
+$j5 = Start-Job -ScriptBlock { (Get-Location).Path | Split-Path -Leaf } -WorkingDirectory (Resolve-Path jobs).Path
+$j6 = Start-Job -ScriptBlock { $PSVersionTable.PSEdition } -PSVersion 5.1
+Wait-Job $j1, $j2, $j3, $j4, $j5, $j6 | Out-Null
+Receive-Job -Name sq -Keep
+Receive-Job -Job $j1
+@(Receive-Job -Job $j1).Count
+Receive-Job -Job $j2, $j3, $j4, $j5, $j6
+$j7 = Start-Job { Start-Sleep 1; 'done late' }
+Receive-Job -Job $j7 -Wait -AutoRemoveJob
+@(Get-Job -Id $j7.Id -ErrorAction SilentlyContinue).Count
+Get-Job | Remove-Job
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+42
+42
+0
+file job got 5
+got: report.csv
+hi from init
+jobs
+Desktop
+done late
+0
+~~~
+
+في Windows PowerShell 5.1 [[-WorkingDirectory]] مش موجود ([[A parameter cannot be found that matches parameter name 'WorkingDirectory'.]]) فالسطور اللي بعده وقعت. في 5.1 ابعت الفولدر كـ argument واعمل [[Set-Location]] كأول سطر جوه الـ scriptblock: [[$j5 = Start-Job -ScriptBlock { param($d) Set-Location $d; (Get-Location).Path | Split-Path -Leaf } -ArgumentList (Resolve-Path jobs).Path]]. شغّلت البلوك كله في 5.1 بالسطر ده بدل [[-WorkingDirectory]]، وطلّع نفس العشر سطور اللي فوق بالظبط، ومنهم [[jobs]] و [[Desktop]]. يعني [[-PSVersion 5.1]] موجود في 5.1 كمان واشتغل.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Start-Job -Name sq]] | اسم للـ job بدل رقم، فتقدر تقول [[Receive-Job -Name sq]] | أكتر من job شغالين وعايز تعرف مين مين |
+| [[Start-Job -ArgumentList 6, 7]] | قيم بتتبعت للـ [[param()]] اللي جوه الـ scriptblock بالترتيب. ده الطريق الوحيد تقريبًا تدي الـ job قيمة من متغيراتك (أو [[$using:]]) | دايمًا لما الـ job محتاج قيمة من برّه |
+| [[Start-Job -FilePath jobs\task.ps1]] | بيشغّل سكربت من ملف كـ job بدل scriptblock، ومعاه [[-ArgumentList]] للـ [[param()]] بتاعه | سكربت جاهز عايزه يشتغل في الخلفية |
+| [[Start-Job -InputObject 'report.csv']] | قيمة بتوصل للـ job في [[$input]] كأنها جاية من pipe | الـ scriptblock مكتوب يقرا من الـ pipe |
+| [[Start-Job -InitializationScript { ... }]] | كود بيتنفّذ في عملية الـ job **قبل** الـ scriptblock، زي تعريف دوال أو [[Import-Module]] | الـ job محتاج دالة أو موديول عندك، لأنه مش بيشوف دوال جلستك |
+| [[Start-Job -WorkingDirectory (Resolve-Path jobs).Path]] | الفولدر اللي الـ job هيبدأ فيه. اديله مسار كامل: لما اديته [[jobs]] نسبي وقع بـ [[Cannot find path 'jobs' because it does not exist.]] لأن الـ job بيبدأ في مكان تاني ويحسب منه. PowerShell 7 بس | الـ job هيقرا أو يكتب ملفات بمسارات نسبية |
+| [[Start-Job -PSVersion 5.1]] | في PowerShell 7 على ويندوز: بيشغّل الـ job في Windows PowerShell 5.1، فـ [[PSEdition]] طلع [[Desktop]] (7 بيقول [[Core]]) | أمر أو موديول شغال في 5.1 بس، وانت شغال في 7 |
+| [[Start-Job -Credential $cred]] | بيشغّل الـ job بيوزر تاني. من غيره الـ job بيشتغل باليوزر الحالي، ولو كتبت اسم يوزر بس بيسألك على الباسورد (من صفحة Start-Job في دليل Microsoft، متجربتش هنا لأنها محتاجة يوزر تاني على الجهاز) | مهمة لازم تشتغل بصلاحيات حساب خدمة أو أدمن |
+| [[Receive-Job -Keep]] | بيقرا النتيجة ويسيبها في الـ job. من غيره النتيجة بتتمسح بعد أول قراية: [[Receive-Job -Job $j1]] التانية لسه رجّعت [[42]] لأن الأولى كانت [[-Keep]]، والتالتة رجّعت ولا حاجة ([[0]]) | تبص على نتيجة job شغال وترجعله تاني |
+| [[Receive-Job -Job $j2, $j3]] | الـ job نفسه كـ object (أو أكتر من واحد). ده اللي بيحصل لما تعمل [[$j \| Receive-Job]] | معاك الـ object من [[Start-Job]] |
+| [[Receive-Job -Name sq]] | بيقرا نتيجة الـ job بالاسم اللي اديته في [[Start-Job -Name]] بدل الرقم أو الـ object | سكربت بيشغّل كذا job متسمية ([[backup]] و [[report]]) وبيقرا كل واحد باسمه |
+| [[Receive-Job -Wait]] | يستنى الـ job يخلص الأول وبعدين يقرا. من غيره بيرجّع اللي خلص لحد دلوقتي بس | سكربت محتاج النتيجة قبل ما يكمل |
+| [[Receive-Job -AutoRemoveJob]] | مع [[-Wait]]: يمسح الـ job بعد ما يقراه، فـ [[Get-Job -Id]] مبقاش لاقيه ([[0]]) | متسيبش jobs خلصانة متكومة في الجلسة |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -1290,9 +2498,82 @@ Get-ChildItem $HOME\Downloads -File | Sort-Object LastWriteTime -Descending | Ou
 Import-Csv .\disk-report.csv | Out-GridView -Title "Disk report" -Wait`,
           try: R`اعرض العمليات، وفلتر بكلمة [[chrome]] أو [[code]]، ورتّب بـ RAM_MB، واختار اتنين ودوس OK، وشوف سطور What if.`,
           practice: [
-            { lvl: 'سريع', t: R`[[Get-Service | Out-GridView]]، واكتب [[Running]] في خانة Filter.`, done: R`الصفوف اللي فاضلة كلها Status بتاعها Running، والعدد اللي تحت بيقل وانت بتكتب.` },
-            { lvl: 'تطبيق', t: R`اعمل فولدر [[ogv-lab]] في TEMP فيه ٥ ملفات، وبعدين [[Get-ChildItem $env:TEMP\ogv-lab -File | Out-GridView -PassThru | Remove-Item -WhatIf]] واختار ٢ بـ Ctrl.`, done: R`سطرين [[What if:]] بالظبط بأسامي الملفين اللي اخترتهم، والـ ٥ ملفات لسه موجودين.` },
-            { lvl: 'تحدي', t: R`«منيو سكربتات»: اعرض ملفات [[.ps1]] في فولدر سكربتاتك بـ [[Out-GridView -OutputMode Single]]، وشغّل اللي تختاره بـ [[&]]، ولو دوست Cancel يطبع [[cancelled]] ومايشغّلش حاجة.`, done: R`اختيار سكربت بيشغّله، و Cancel أو قفل النافذة بيخلي المتغير [[$null]] فبيطبع [[cancelled]] بس، ومفيش error أحمر في الحالتين.` },
+            { lvl: 'سريع', t: R`[[Get-Service | Out-GridView]]، واكتب [[Running]] في خانة Filter.`, done: R`الصفوف اللي فاضلة كلها Status بتاعها Running، والعدد اللي تحت بيقل وانت بتكتب.`, sol: R`~~~powershell
+Get-Service | Out-GridView
+~~~
+
+بتفتح نافذة فيها كل الخدمات. اكتب [[Running]] في خانة Filter اللي فوق: الجدول بيخبّي أي صف مفيهوش الكلمة دي في أي عمود، والعدد اللي تحت بيقل مع كل حرف.
+
+**ده من التوثيق مش من تشغيلي:** النافذة بتفتح على الشاشة فمفتحتهاش وأنا بكتب الحل. اللي اتأكدت منه بالتشغيل في 7.7 و 5.1:
+
+~~~powershell
+[bool](Get-Command Out-GridView -ErrorAction SilentlyContinue)
+(Get-Command Out-GridView).Parameters.ContainsKey('PassThru')
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+True
+True
+~~~
+
+**ليه الكلمة في أي عمود:** خانة Filter بتدوّر في كل الأعمدة مرة واحدة. لو عايز عمود واحد بس، دوس **Add criteria** واختار [[Status]]، أو فلتر قبل النافذة: [[Get-Service | Where-Object Status -eq Running | Out-GridView]].
+
+**الغلطة الشائعة:** تشغيله على PowerShell 7 على Linux أو Mac، أو على Windows Server Core: مفيش نافذة هناك (من التوثيق). على ويندوز موجود في الاتنين، زي ما الناتج فوق بيقول.` },
+            { lvl: 'تطبيق', t: R`اعمل فولدر [[ogv-lab]] في TEMP فيه ٥ ملفات، وبعدين [[Get-ChildItem $env:TEMP\ogv-lab -File | Out-GridView -PassThru | Remove-Item -WhatIf]] واختار ٢ بـ Ctrl.`, done: R`سطرين [[What if:]] بالظبط بأسامي الملفين اللي اخترتهم، والـ ٥ ملفات لسه موجودين.`, sol: R`~~~powershell
+$dir = New-Item -ItemType Directory "$env:TEMP\ogv-lab" -Force
+1..5 | ForEach-Object { Set-Content "$dir\file$_.txt" x }
+Get-ChildItem $env:TEMP\ogv-lab -File | Out-GridView -PassThru | Remove-Item -WhatIf
+(Get-ChildItem $env:TEMP\ogv-lab -File).Count
+~~~
+
+النافذة بتطلع بالـ ٥ ملفات. دوس على [[file2.txt]] وبعدين Ctrl+Click على [[file3.txt]] ودوس **OK**: الصفين دول بس بيكمّلوا في الـ pipeline لـ [[Remove-Item]].
+
+~~~text الناتج (7.7 و 5.1؛ النافذة اتبدّلت بـ Select-Object -Skip 1 -First 2 في التجربة، شرحه تحت)
+What if: Performing the operation "Remove File" on target "C:\Users\student\AppData\Local\Temp\ogv-lab\file2.txt".
+What if: Performing the operation "Remove File" on target "C:\Users\student\AppData\Local\Temp\ogv-lab\file3.txt".
+5
+~~~
+
+**ليه:** من غير [[-PassThru]] النافذة بتعرض وبس ومبترجّعش حاجة. معاه، اللي بتختاره بيرجع objects حقيقية (FileInfo) فـ [[Remove-Item]] بياخدها زي ما تكون جاية من [[Get-ChildItem]] على طول. و [[-WhatIf]] بيقول هيمسح إيه من غير ما يمسح، فالعدد لسه ٥.
+
+**إزاي جربته من غير نافذة:** حطيت [[Select-Object -Skip 1 -First 2]] مكان [[Out-GridView -PassThru]]: نفس الشغلانة (صفين من الخمسة يكمّلوا). ده كمان أسلوب كويس تختبر بيه سكربت فيه اختيار من نافذة.
+
+**الغلطة الشائعة:** تنسى [[-WhatIf]] في أول تجربة، أو تدوس OK من غير ما تختار حاجة: ساعتها مفيش ولا سطر بيطلع (مفيش objects عدّت)، ودي مش مشكلة.
+
+نضّف بعدها: [[Remove-Item $env:TEMP\ogv-lab -Recurse]].` },
+            { lvl: 'تحدي', t: R`«منيو سكربتات»: اعرض ملفات [[.ps1]] في فولدر سكربتاتك بـ [[Out-GridView -OutputMode Single]]، وشغّل اللي تختاره بـ [[&]]، ولو دوست Cancel يطبع [[cancelled]] ومايشغّلش حاجة.`, done: R`اختيار سكربت بيشغّله، و Cancel أو قفل النافذة بيخلي المتغير [[$null]] فبيطبع [[cancelled]] بس، ومفيش error أحمر في الحالتين.`, sol: R`~~~powershell menu.ps1
+param([string]$Folder = (Join-Path $HOME 'scripts'))
+$pick = Get-ChildItem $Folder -Filter *.ps1 -File |
+    Select-Object Name, LastWriteTime, FullName |
+    Out-GridView -Title 'اختار سكربت' -OutputMode Single
+if ($null -eq $pick) { 'cancelled'; return }
+& $pick.FullName
+~~~
+
+جرّبه بفولدر فيه سكربت صغير:
+
+~~~powershell
+New-Item -ItemType Directory "$HOME\scripts" -Force | Out-Null
+Set-Content "$HOME\scripts\hello.ps1" '"hello from menu"'
+.\menu.ps1
+~~~
+
+~~~text الناتج لما تختار hello.ps1 ولما تدوس Cancel (7.7 و 5.1؛ النافذة اتبدّلت في التجربة بـ $pick = أول سكربت أو $null)
+hello from menu
+cancelled
+~~~
+
+**ليه:** [[-OutputMode Single]] بيخلّي النافذة تسمح بصف واحد بس، ويرجّعه. Cancel أو قفل النافذة بـ X بيرجّع ولا حاجة، والمتغير بيبقى [[$null]]. [[if ($null -eq $pick)]] بيمسك الحالة دي قبل ما [[&]] يحاول يشغّل [[$null.FullName]]. و [[return]] بيخرج من السكربت من غير error.
+
+**ليه [[$null]] على الشمال:** [[$pick -eq $null]] لو [[$pick]] array بيبقى فلتر مش مقارنة. العادة في PowerShell إن [[$null]] يتحط شمال.
+
+**ليه [[& $pick.FullName]] مش [[& $pick.Name]]:** الاسم لوحده بيدوّر في الفولدر الحالي، ومع [[NoDefaultCurrentDirectoryInExePath]] أو لو انت في فولدر تاني مش هيلاقيه. المسار الكامل بيشتغل من أي مكان.
+
+**الغلطة الشائعة:** من غير الـ [[if]]، Cancel بيخلّي [[& $pick.FullName]] يشتغل على [[$null]]، وده الـ error اللي طلع لما جربته في 7.7 و 5.1:
+
+~~~text الناتج
+The expression after '&' in a pipeline element produced an object that was not valid. It must result in a command name, a script block, or a CommandInfo object.
+~~~` },
           ],
           deep: {
             why: R`ساعات عايز تبص على بيانات كتير وتدوّر فيها بإيدك: مئات العمليات أو الخدمات أو صفوف CSV. الجدول في الترمنال بيتقطع وصعب تفلتره، و Excel كتير عليه. و [[-PassThru]] بيحل مشكلة «عايز أختار كام حاجة من لستة وأعمل فيهم حاجة» من غير ما تكتب [[Where-Object]] بشروط.`,
@@ -1431,9 +2712,125 @@ while ($true) {
 }`,
           try: R`شغّله، ومن نافذة تانية اعمل [[New-Item "$HOME\Downloads\test.pdf"]]، وبعدين نزّل أي PDF من المتصفح. وبعدين خليه ينقل كل PDF جديد لفولدر [[Documents\PDFs]].`,
           practice: [
-            { lvl: 'سريع', t: R`[[$w = [System.IO.FileSystemWatcher]::new("$env:TEMP\fsw", "*.txt")]] (اعمل الفولدر الأول)، وبعدين [[$w.WaitForChanged('Created', 5000)]] من غير ما تعمل أي ملف، وبعدين تاني وانت بتعمل [[a.txt]] من نافذة تانية.`, done: R`الأولى بعد ٥ ثواني بترجّع [[TimedOut]] = [[True]]. والتانية بترجّع على طول [[Name]] = [[a.txt]] و [[ChangeType]] = [[Created]] و [[TimedOut]] = [[False]].` },
-            { lvl: 'تطبيق', t: R`«صندوق وارد»: راقب فولدر [[inbox]]، وأي [[.csv]] يوصل انقله لـ [[processed]] وقبل اسمه الوقت ([[14-05-09_data.csv]] مثلًا).`, done: R`٣ ملفات تحطهم ورا بعض بسرعة بيتنقلوا التلاتة، و inbox بيفضل فاضي، والأسامي في processed فيها الوقت. (لو ملف ضاع، ارجع لملاحظة النقل في شرح الدرس.)` },
-            { lvl: 'تحدي', t: R`نفس المراقبة بالأحداث بدل الـ loop: [[$w.EnableRaisingEvents = $true]] و [[Register-ObjectEvent $w Created -SourceIdentifier inbox -Action { ... }]]، والـ action بيزوّد الاسم في لستة global. وفي الآخر [[Unregister-Event inbox]].`, done: R`في الترمنال التفاعلي الملفات بتتسجّل وانت بتكتب أوامر تانية، وبعد [[Unregister-Event]] الأمر [[Get-EventSubscriber]] مبيطلّعش حاجة والملفات الجديدة مبتتسجّلش. وجوه سكربت: في 7 الـ action بيشتغل حتى والسكربت في [[Start-Sleep]]، لكن في 5.1 جرّبت [[Start-Sleep]] واحد ١.٥ ثانية والملف ماتسجّلش، ولما خليتها sleep قصير في loop أو [[Wait-Event -Timeout 1]] اتسجّل.` },
+            { lvl: 'سريع', t: R`[[$w = [System.IO.FileSystemWatcher]::new("$env:TEMP\fsw", "*.txt")]] (اعمل الفولدر الأول)، وبعدين [[$w.WaitForChanged('Created', 5000)]] من غير ما تعمل أي ملف، وبعدين تاني وانت بتعمل [[a.txt]] من نافذة تانية.`, done: R`الأولى بعد ٥ ثواني بترجّع [[TimedOut]] = [[True]]. والتانية بترجّع على طول [[Name]] = [[a.txt]] و [[ChangeType]] = [[Created]] و [[TimedOut]] = [[False]].`, sol: R`~~~powershell
+New-Item -ItemType Directory "$env:TEMP\fsw" -Force | Out-Null
+$w = [System.IO.FileSystemWatcher]::new("$env:TEMP\fsw", "*.txt")
+$w.WaitForChanged('Created', 5000)
+# دلوقتي شغّلها تاني، وفي نافذة تانية: Set-Content $env:TEMP\fsw\a.txt x
+$w.WaitForChanged('Created', 5000)
+$w.Dispose()
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ في التجربة الملف اتعمل من Start-Job بعد 0.8 ثانية بدل نافذة تانية)
+ChangeType : 0
+Name       :
+OldName    :
+TimedOut   : True
+
+ChangeType : Created
+Name       : a.txt
+OldName    :
+TimedOut   : False
+~~~
+
+(التجربة طبعت الخصائص في سطر: [[TimedOut=True after ~5s]] للأولى و [[Name=a.txt ChangeType=Created TimedOut=False]] للتانية.)
+
+**ليه:** [[WaitForChanged]] بيوقف السكربت لحد ما حدث من النوع ده يحصل أو المهلة تخلص (5000 مللي = ٥ ثواني). لو المهلة خلصت [[TimedOut]] بيبقى [[True]] والاسم فاضي. لو حصل حدث بيرجع على طول باسم الملف ونوع التغيير. و [[*.txt]] هو الفلتر: ملف [[a.csv]] مكانش هيصحّيه.
+
+**[[Dispose()]]:** بيقفل المراقبة ويرجّع الموارد لويندوز. في الترمنال التفاعلي ممكن تنساه، في سكربت طويل لأ.
+
+**الغلطة الشائعة:** الفولدر مش موجود. [[::new()]] بيرمي error، ونصّه مختلف بين الشلّين:
+
+~~~text الناتج
+7.7: The directory name 'C:\Users\student\AppData\Local\Temp\fsw' does not exist. (Parameter 'path')
+5.1: The directory name C:\Users\student\AppData\Local\Temp\fsw is invalid.
+~~~
+
+عشان كده [[New-Item -Force]] الأول.` },
+            { lvl: 'تطبيق', t: R`«صندوق وارد»: راقب فولدر [[inbox]]، وأي [[.csv]] يوصل انقله لـ [[processed]] وقبل اسمه الوقت ([[14-05-09_data.csv]] مثلًا).`, done: R`٣ ملفات تحطهم ورا بعض بسرعة بيتنقلوا التلاتة، و inbox بيفضل فاضي، والأسامي في processed فيها الوقت. (لو ملف ضاع، ارجع لملاحظة النقل في شرح الدرس.)`, sol: R`~~~powershell inbox.ps1
+param([string]$Inbox = "$env:TEMP\inbox", [string]$Done = "$env:TEMP\processed", [int]$Seconds = 60)
+New-Item -ItemType Directory $Inbox, $Done -Force | Out-Null
+$w = [System.IO.FileSystemWatcher]::new($Inbox, '*.csv')
+$w.EnableRaisingEvents = $true
+Register-ObjectEvent $w Created -SourceIdentifier inboxCsv | Out-Null
+function Move-Arrived([string]$path) {
+    for ($i = 0; $i -lt 20; $i++) {
+        try {
+            $name = '{0}_{1}' -f (Get-Date -Format 'HH-mm-ss'), (Split-Path -Leaf $path)
+            Move-Item -LiteralPath $path -Destination (Join-Path $Done $name) -ErrorAction Stop
+            "moved $(Split-Path -Leaf $path)"; return
+        } catch { Start-Sleep -Milliseconds 100 }
+    }
+    Write-Warning "could not move $path"
+}
+$end = (Get-Date).AddSeconds($Seconds)
+try {
+    while ((Get-Date) -lt $end) {
+        $e = Wait-Event -SourceIdentifier inboxCsv -Timeout 1
+        if ($e) { Move-Arrived $e.SourceEventArgs.FullPath; Remove-Event -EventIdentifier $e.EventIdentifier }
+    }
+    Get-ChildItem $Inbox -Filter *.csv -File | ForEach-Object { Move-Arrived $_.FullName }
+} finally { Unregister-Event inboxCsv; $w.Dispose() }
+~~~
+
+جرّبه: شغّل [[.\inbox.ps1 -Seconds 6]]، وفي نافذة تانية (أو [[Start-Job]] زي التجربة) حط ٣ ملفات ورا بعض على طول: [[1..3 | ForEach-Object { Set-Content "$env:TEMP\inbox\data$_.csv" 'a,b' }]].
+
+~~~text الناتج (7.7 و 5.1)
+moved data1.csv
+moved data2.csv
+moved data3.csv
+> (Get-ChildItem $env:TEMP\inbox -File).Count
+0
+> Get-ChildItem $env:TEMP\processed -Name
+13-05-09_data1.csv
+13-05-09_data2.csv
+13-05-09_data3.csv
+~~~
+
+(الوقت في الأسامي هو وقت التشغيل؛ التجربة اتأكدت إن التلاتة على شكل [[^\d\d-\d\d-\d\d_data\d\.csv$]].)
+
+**ليه بالأحداث مش [[WaitForChanged]]:** [[WaitForChanged]] بيشوف الأحداث وهو مستني بس. لو ملف وصل وانت مشغول بنقل اللي قبله بيضيع. [[Register-ObjectEvent]] من غير [[-Action]] بيحط كل حدث في طابور، و [[Wait-Event]] بياخد منه واحد واحد، فمفيش حاجة بتضيع. [[Remove-Event]] بيشيل الحدث بعد ما تخلص منه، وإلا [[Wait-Event]] هيرجّع نفس الحدث تاني.
+
+**ليه الإعادة ٢٠ مرة:** حدث [[Created]] بيوصل أول ما الملف اتعمل، والبرنامج اللي بيكتبه ممكن يكون لسه فاتحه. [[Move-Item]] ساعتها بيفشل بـ «being used by another process»، فبنستنى 100 مللي ونحاول تاني.
+
+**ليه السطر اللي بعد اللوب:** أي ملف وصل في آخر لحظة أو قبل التسجيل بيتنقل برضه. و [[finally]] بيضمن إن الاشتراك بيتشال حتى لو دوست Ctrl+C.
+
+**الغلطة الشائعة:** نفس الوقت لملفين بنفس الاسم في نفس الثانية بيعمل تعارض. لو ده ممكن يحصل عندك زوّد [[fff]] (المللي ثانية) في الفورمات.` },
+            { lvl: 'تحدي', t: R`نفس المراقبة بالأحداث بدل الـ loop: [[$w.EnableRaisingEvents = $true]] و [[Register-ObjectEvent $w Created -SourceIdentifier inbox -Action { ... }]]، والـ action بيزوّد الاسم في لستة global. وفي الآخر [[Unregister-Event inbox]].`, done: R`في الترمنال التفاعلي الملفات بتتسجّل وانت بتكتب أوامر تانية، وبعد [[Unregister-Event]] الأمر [[Get-EventSubscriber]] مبيطلّعش حاجة والملفات الجديدة مبتتسجّلش. وجوه سكربت (7.7 و 5.1 الاتنين): [[Start-Sleep]] واحد طويل (جرّبت ١.٥ و ٤ ثواني) الملف ماتسجّلش، لأن الـ action بيستنى لحظة فاضية بين الأوامر. ولما خليتها sleep قصير في loop أو [[Wait-Event -Timeout 1]] اتسجّل.`, sol: R`~~~powershell
+New-Item -ItemType Directory "$env:TEMP\ev" -Force | Out-Null
+$global:seen = [System.Collections.Generic.List[string]]::new()
+$w = [System.IO.FileSystemWatcher]::new("$env:TEMP\ev")
+$w.EnableRaisingEvents = $true
+Register-ObjectEvent $w Created -SourceIdentifier inbox -Action { $global:seen.Add($Event.SourceEventArgs.Name) } | Out-Null
+# اعمل ملفات من نافذة تانية، وبعدين:
+$global:seen
+Unregister-Event inbox
+Get-EventSubscriber
+~~~
+
+في الترمنال التفاعلي: كل ملف بتعمله بيتضاف لـ [[$global:seen]] وانت بتكتب أوامر تانية، لأن PowerShell بيشغّل الـ action بين كل أمر والتاني. بعد [[Unregister-Event]]، [[Get-EventSubscriber]] مبيطلّعش حاجة، والملفات الجديدة مبتتضافش.
+
+**جوه سكربت (اللي الـ done بيسأل عنه):** شغّلت نفس الكود كسكربت بـ [[-File]] بتلات طرق للاستنى، والملف اتعمل من [[Start-Job]] بعد 300 مللي:
+
+~~~powershell
+if ($Mode -eq 'sleep') { Start-Sleep -Milliseconds 1500 }
+elseif ($Mode -eq 'loop') { for ($i = 0; $i -lt 15; $i++) { Start-Sleep -Milliseconds 100 } }
+else { Wait-Event -Timeout 1 | Out-Null; Start-Sleep -Milliseconds 300; Wait-Event -Timeout 1 | Out-Null }
+"$Mode -> seen: [$($global:seen -join ',')]"
+~~~
+
+~~~text الناتج (7.7 و 5.1 نفس الحاجة)
+sleep -> seen: []
+subscribers left: 0
+loop -> seen: [f-loop.txt]
+subscribers left: 0
+waitevent -> seen: [f-waitevent.txt]
+subscribers left: 0
+~~~
+
+**ليه [[Start-Sleep]] الواحد مسجّلش حاجة:** الـ action مبيشتغلش في thread لوحده، بيستنى لحظة «فاضية» بين الأوامر. [[Start-Sleep]] واحد طويل أمر واحد، فالـ action مالقاش فرصة لحد ما السكربت عدّى السطر اللي بيطبع. جربتها بثانية ونص وبأربع ثواني، والنتيجة فاضية في 7.7 و 5.1 الاتنين، والملف [[f-sleep.txt]] كان موجود فعلًا في الفولدر. sleep قصير في loop بيدّي فرصة بين كل لفة، و [[Wait-Event]] بيشغّل الأحداث وهو مستني.
+
+**الغلطة الشائعة:** تفتكر إن الـ action «بيشتغل في الخلفية» زي job، فتحط [[Start-Sleep -Seconds 3600]] في آخر السكربت تستنى. استخدم [[while ($true) { Wait-Event -Timeout 1 | Out-Null }]] بدلها. وانسى [[Unregister-Event]] = الاشتراك فاضل لحد ما الترمنال يتقفل.` },
           ],
           flag: "script",
           deep: {
@@ -1635,9 +3032,94 @@ Write-Progress -Activity $Label -Completed
 Write-Host "$Label done at $(Get-Date -Format HH:mm)" -ForegroundColor Green`,
           try: R`احفظه [[timer.ps1]] وشغّله بـ [[-Minutes 0.1 -Label Test]]، وبعدين اعمل سكربت جنبه بيشغّل 4 جلسات 25 دقيقة وبينهم راحة 5 دقايق.`,
           practice: [
-            { lvl: 'سريع', t: R`[[1..20 | ForEach-Object { Write-Progress -Activity Test -PercentComplete ($_ * 5); Start-Sleep -Milliseconds 100 }]]، وبعدها [[Write-Progress -Activity Test -Completed]].`, done: R`الشريط بيتملي لحد 100 في حوالي ثانيتين، وبعد [[-Completed]] بيختفي.` },
-            { lvl: 'تطبيق', t: R`انسخ ملفات فولدر تجربة (١٠ ملفات) لفولدر تاني واحد واحد، ومعاك [[Write-Progress]] بـ [[-Status "3 of 10"]] و [[-CurrentOperation]] باسم الملف.`, done: R`الشريط بيكتب الرقم واسم الملف اللي بيتنسخ دلوقتي، وفي الآخر عدد الملفات في الفولدرين واحد والشريط اختفى.` },
-            { lvl: 'تحدي', t: R`شريطين: برّاني بالفولدرات ([[-Id 1]]) وجوّاني بالملفات اللي جوه كل فولدر ([[-Id 2 -ParentId 1]]). وبعدين نفس السكربت بعد [[$ProgressPreference = 'SilentlyContinue']].`, done: R`الجوّاني ظاهر تحت البرّاني ومتزحزح لجوه، وبيتصفّر مع كل فولدر جديد. ومع SilentlyContinue مفيش ولا شريط والسكربت بيخلص في نفس الوقت أو أسرع.` },
+            { lvl: 'سريع', t: R`[[1..20 | ForEach-Object { Write-Progress -Activity Test -PercentComplete ($_ * 5); Start-Sleep -Milliseconds 100 }]]، وبعدها [[Write-Progress -Activity Test -Completed]].`, done: R`الشريط بيتملي لحد 100 في حوالي ثانيتين، وبعد [[-Completed]] بيختفي.`, sol: R`~~~powershell
+1..20 | ForEach-Object { Write-Progress -Activity Test -PercentComplete ($_ * 5); Start-Sleep -Milliseconds 100 }
+Write-Progress -Activity Test -Completed
+~~~
+
+الشريط بيتملي ٥٪ كل 100 مللي لحد 100٪، وبعد [[-Completed]] بيختفي. قِسته بـ [[Measure-Command]]:
+
+~~~text الناتج (الوقت بالثواني)
+7.7: 2.2
+5.1: 2.4
+~~~
+
+**ليه حوالي ثانيتين:** ٢٠ لفة × 100 مللي = ٢ ثانية، والزيادة وقت رسم الشريط نفسه (5.1 أبطأ شوية في الرسم).
+
+**ليه [[$_ * 5]]:** [[-PercentComplete]] رقم من 0 لـ 100، و ٢٠ × ٥ = 100.
+
+**الغلطة الشائعة:** تنسى سطر [[-Completed]]، فالشريط ممكن يفضل ظاهر فوق الناتج. أو [[-PercentComplete]] يعدّي 100 (لو حسبت [[$_ * 6]] مثلًا)، وده بيوقف الأمر في 7.7 و 5.1:
+
+~~~text الناتج
+Cannot validate argument on parameter 'PercentComplete'. The 105 argument is greater than the maximum allowed range of 100. Supply an argument that is less than or equal to 100 and then try the command again.
+~~~` },
+            { lvl: 'تطبيق', t: R`انسخ ملفات فولدر تجربة (١٠ ملفات) لفولدر تاني واحد واحد، ومعاك [[Write-Progress]] بـ [[-Status "3 of 10"]] و [[-CurrentOperation]] باسم الملف.`, done: R`الشريط بيكتب الرقم واسم الملف اللي بيتنسخ دلوقتي، وفي الآخر عدد الملفات في الفولدرين واحد والشريط اختفى.`, sol: R`~~~powershell
+New-Item -ItemType Directory src10, dst10 -Force | Out-Null
+1..10 | ForEach-Object { Set-Content "src10\f$_.txt" x }
+$files = Get-ChildItem src10 -File; $n = $files.Count; $i = 0
+foreach ($f in $files) {
+    $i++
+    Write-Progress -Activity 'Copying' -Status "$i of $n" -CurrentOperation $f.Name -PercentComplete ($i / $n * 100)
+    Copy-Item $f.FullName dst10
+}
+Write-Progress -Activity 'Copying' -Completed
+'src=' + (Get-ChildItem src10 -File).Count + ' dst=' + (Get-ChildItem dst10 -File).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+src=10 dst=10
+~~~
+
+وانت شغال الشريط بيبان كده (في 5.1 في البلوك اللي فوق، و [[-CurrentOperation]] سطر لوحده تحته؛ في 7 سطر واحد ملوّن):
+
+~~~text شكل الشريط في 5.1 وقت الملف التالت (من التوثيق: بيتشال قبل ما الناتج يتحفظ)
+Copying
+    3 of 10
+    [ooooooooooooooooooooo                                      ]
+    f3.txt
+~~~
+
+**ليه:** [[-Status]] بيقول انت فين، و [[-CurrentOperation]] بيقول بتعمل إيه دلوقتي. [[$i / $n * 100]] النسبة. والعدّاد [[$i]] بيزيد قبل [[Write-Progress]] عشان أول ملف يبقى «1 of 10» مش «0 of 10».
+
+**ترتيب الأسامي:** [[f10.txt]] بييجي بعد [[f1.txt]] مش في الآخر، لأن الترتيب أبجدي. ده مش بيأثر على العدد.
+
+**الغلطة الشائعة:** تزوّد [[$i++]] بعد [[Write-Progress]] مش قبله: أول ملف بيطلع «0 of 10» وآخر ملف «9 of 10» والشريط بيوقف عند 90٪.` },
+            { lvl: 'تحدي', t: R`شريطين: برّاني بالفولدرات ([[-Id 1]]) وجوّاني بالملفات اللي جوه كل فولدر ([[-Id 2 -ParentId 1]]). وبعدين نفس السكربت بعد [[$ProgressPreference = 'SilentlyContinue']].`, done: R`الجوّاني ظاهر تحت البرّاني ومتزحزح لجوه، وبيتصفّر مع كل فولدر جديد. ومع SilentlyContinue مفيش ولا شريط والسكربت بيخلص في نفس الوقت أو أسرع.`, sol: R`~~~powershell
+New-Item -ItemType Directory tree\a, tree\b, tree\c -Force | Out-Null
+foreach ($d in 'a', 'b', 'c') { 1..15 | ForEach-Object { Set-Content "tree\$d\$_.txt" x } }
+$work = {
+    $dirs = Get-ChildItem tree -Directory; $di = 0
+    foreach ($d in $dirs) {
+        $di++
+        Write-Progress -Id 1 -Activity 'Folders' -Status $d.Name -PercentComplete ($di / $dirs.Count * 100)
+        $fs = Get-ChildItem $d.FullName -File; $fi = 0
+        foreach ($f in $fs) {
+            $fi++
+            Write-Progress -Id 2 -ParentId 1 -Activity 'Files' -Status $f.Name -PercentComplete ($fi / $fs.Count * 100)
+            Start-Sleep -Milliseconds 5
+        }
+    }
+    Write-Progress -Id 2 -Activity 'Files' -Completed
+    Write-Progress -Id 1 -Activity 'Folders' -Completed
+}
+'with bars ms: ' + [int](Measure-Command $work).TotalMilliseconds
+$ProgressPreference = 'SilentlyContinue'
+'silent ms:    ' + [int](Measure-Command $work).TotalMilliseconds
+$ProgressPreference = 'Continue'
+~~~
+
+~~~text الناتج (٣ فولدرات × ١٥ ملف)
+7.7: with bars ms: 725   silent ms: 745
+5.1: with bars ms: 880   silent ms: 729
+~~~
+
+**اللي هتشوفه:** شريط [[Files]] تحت [[Folders]] ومتزحزح لجوه، وبيرجع من الأول مع كل فولدر لأن [[$fi]] بيتصفّر. ومع [[SilentlyContinue]] مفيش ولا شريط.
+
+**قراءة الأرقام:** في 7.7 الفرق صغير جدًا (ده تذبذب عادي، مش إن الصامت أبطأ)، لأن 7 بيرسم الشريط كل فترة مش مع كل نداء. في 5.1 الشريط كلّف حوالي 150 مللي زيادة، لأنه بيرسم كل مرة. وده نفس اللي شفناه في درس Invoke-WebRequest: شريط 5.1 بيبطّأ التنزيل.
+
+**ليه [[-ParentId 1]]:** بيقول إن ده شريط ابن للي [[-Id]] بتاعه 1، فبيترسم تحته. من غير [[-Id]] مختلفة، الاتنين بيكتبوا على نفس الشريط ويمسحوا بعض.
+
+**الغلطة الشائعة:** تقفل الأب قبل الابن، أو تنسى تقفل الابن: في 5.1 الشريط الجوّاني بيفضل ظاهر. اقفل الابن الأول. ورجّع [[$ProgressPreference = 'Continue']] في الآخر وإلا كل الشرايط في الجلسة هتختفي.` },
           ],
           flag: "script",
           deep: {
@@ -1833,9 +3315,71 @@ $voice.Rate = 2
 npm run build; if ($LASTEXITCODE -eq 0) { $voice.Speak("Build passed") | Out-Null } else { [console]::Beep(300, 800); $voice.Speak("Build failed") | Out-Null }`,
           try: R`اعرض الأصوات اللي عندك، وخلّي الجهاز يقول جملة عربي لو عندك صوت عربي.`,
           practice: [
-            { lvl: 'سريع', t: R`خلّي الجهاز يقول الساعة: [[$voice.Speak("It is $(Get-Date -Format 'h:mm tt')") | Out-Null]].`, done: R`بتسمع نفس الساعة اللي في الـ taskbar. ومن غير [[| Out-Null]] بيتطبع رقم بعد الكلام، ده رقم بيرجّعه [[Speak]] مش جزء من الكلام.` },
-            { lvl: 'تطبيق', t: R`function [[Invoke-AndSay]] بتاخد scriptblock وتشغّله، وتقول [[passed]] لو [[$LASTEXITCODE]] صفر و [[failed]] لو لأ، وتطبع الكود. جرّبها بـ [[{ cmd /c exit 0 }]] و [[{ cmd /c exit 1 }]].`, done: R`بتسمع passed للأولى و failed للتانية، والترمنال بيطبع [[0]] و [[1]]. ودي اللي تلفّ بيها أي build أو test طويل.` },
-            { lvl: 'تحدي', t: R`[[$voice.Speak("This is a long sentence to test async speech", 1)]] (الـ 1 معناه async) جوه [[Measure-Command]]، قدّام نفس الجملة من غير الـ 1، وبعدين [[$voice.WaitUntilDone(-1)]].`, done: R`العادي بياخد ثواني (طول الجملة)، والـ async بيرجع في مللي ثواني والكلام لسه شغال، و [[WaitUntilDone(-1)]] بيوقف السكربت لحد ما الكلام يخلص. (الـ flag ده [[SVSFlagsAsync]] من توثيق SAPI.)` },
+            { lvl: 'سريع', t: R`خلّي الجهاز يقول الساعة: [[$voice.Speak("It is $(Get-Date -Format 'h:mm tt')") | Out-Null]].`, done: R`بتسمع نفس الساعة اللي في الـ taskbar. ومن غير [[| Out-Null]] بيتطبع رقم بعد الكلام، ده رقم بيرجّعه [[Speak]] مش جزء من الكلام.`, sol: R`~~~powershell
+$voice = New-Object -ComObject SAPI.SpVoice
+$voice.Speak("It is $(Get-Date -Format 'h:mm tt')") | Out-Null
+$voice.Speak("Test")
+~~~
+
+~~~text الناتج (السطر الأول مبيطبعش حاجة؛ التاني بيطبع رقم بعد الكلام)
+1
+~~~
+
+**ليه الرقم:** [[Speak]] بيرجّع رقم تسلسلي للجملة دي في الطابور (stream number)، ومش جزء من الكلام. [[| Out-Null]] بيرميه. في التجربة الرقم كان [[1]] في 7.7 و 5.1.
+
+**إزاي اتأكدت من غير سمّاعات:** وجّهت الصوت لملف WAV بدل السمّاعة ([[SAPI.SpFileStream]] و [[$voice.AudioOutputStream]])، والملف اتعمل وحجمه أكبر من صفر في الشلّين. السماع نفسه وإنه نفس ساعة الـ taskbar من التوثيق، لأني مشغّلتش صوت على الجهاز.
+
+**[[h:mm tt]]:** ساعة من 1 لـ 12 من غير صفر قدامها، ودقايق برقمين، و [[tt]] = AM أو PM. الصوت الإنجليزي بيقراها «It is three forty PM».
+
+**الغلطة الشائعة:** [[Get-Date -Format 'HH:mm']] بيطلع «15:40» بنظام ٢٤ ساعة، ومش هتعرف من الصوت إن ده الضهر. [[h:mm tt]] هو اللي بيطابق ساعة الـ taskbar لو الـ taskbar بنظام ١٢ ساعة.` },
+            { lvl: 'تطبيق', t: R`function [[Invoke-AndSay]] بتاخد scriptblock وتشغّله، وتقول [[passed]] لو [[$LASTEXITCODE]] صفر و [[failed]] لو لأ، وتطبع الكود. جرّبها بـ [[{ cmd /c exit 0 }]] و [[{ cmd /c exit 1 }]].`, done: R`بتسمع passed للأولى و failed للتانية، والترمنال بيطبع [[0]] و [[1]]. ودي اللي تلفّ بيها أي build أو test طويل.`, sol: R`~~~powershell
+$voice = New-Object -ComObject SAPI.SpVoice
+function Invoke-AndSay([scriptblock]$Block) {
+    & $Block
+    $code = $LASTEXITCODE
+    $word = if ($code -eq 0) { 'passed' } else { 'failed' }
+    $voice.Speak($word) | Out-Null
+    "$code ($word)"
+}
+Invoke-AndSay { cmd /c exit 0 }
+Invoke-AndSay { cmd /c exit 1 }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+0 (passed)
+1 (failed)
+~~~
+
+**ليه [[$code = $LASTEXITCODE]] على طول:** [[$LASTEXITCODE]] بيتغيّر مع أي برنامج خارجي بعده. لو استنيت لحد بعد [[Speak]] أو أي أمر تاني ممكن تقرا رقم غلط. احفظه في متغير أول سطر بعد البلوك.
+
+**ليه [[& $Block]]:** [[&]] بيشغّل الـ scriptblock، والناتج بتاعه (لو فيه) بيطلع عادي. [[cmd /c exit 1]] برنامج خارجي بيخرج بكود 1، فـ [[$LASTEXITCODE]] = 1.
+
+**الصوت:** في التجربة الكلمتين اتسجّلوا في ملف WAV (SpFileStream) بدل السمّاعة. السماع نفسه من التوثيق.
+
+**الغلطة الشائعة:** تستخدم [[$?]] بدل [[$LASTEXITCODE]]: [[$?]] بيقول آخر أمر PowerShell نجح ولا لأ، ولو آخر حاجة في البلوك cmdlet مش برنامج مش هيعكس كود الخروج. ولو البلوك كله cmdlets من غير برنامج خارجي، [[$LASTEXITCODE]] بيفضل بقيمته القديمة؛ صفّره الأول بـ [[$global:LASTEXITCODE = 0]] لو ده ممكن.` },
+            { lvl: 'تحدي', t: R`[[$voice.Speak("This is a long sentence to test async speech", 1)]] (الـ 1 معناه async) جوه [[Measure-Command]]، قدّام نفس الجملة من غير الـ 1، وبعدين [[$voice.WaitUntilDone(-1)]].`, done: R`العادي بياخد ثواني (طول الجملة)، والـ async بيرجع في مللي ثواني والكلام لسه شغال، و [[WaitUntilDone(-1)]] بيوقف السكربت لحد ما الكلام يخلص. (الـ flag ده [[SVSFlagsAsync]] من توثيق SAPI.)`, sol: R`~~~powershell
+$voice = New-Object -ComObject SAPI.SpVoice
+$s = 'This is a long sentence to test async speech'
+(Measure-Command { $voice.Speak($s) | Out-Null }).TotalMilliseconds
+(Measure-Command { $voice.Speak($s, 1) | Out-Null }).TotalMilliseconds
+(Measure-Command { $voice.WaitUntilDone(-1) | Out-Null }).TotalMilliseconds
+~~~
+
+على السمّاعات (من التوثيق): الأول بياخد قد طول الجملة (حوالي ٣ ثواني)، والتاني بيرجع في مللي ثواني والكلام لسه شغال، والتالت بيوقف لحد ما الكلام يخلص.
+
+**اللي اتشغّل فعلًا:** مشغّلتش صوت على الجهاز، فوجّهت الصوت لملف WAV. الكتابة لملف أسرع بكتير من الكلام الحقيقي، فالأرقام صغيرة:
+
+~~~text الناتج مع ملف WAV بدل السمّاعة (مللي)
+7.7: sync 23   async 15   wait 11
+5.1: sync 9    async 6    wait 7
+wav: 149938 بايت للاتنين
+~~~
+
+الملفين نفس الحجم بالظبط، يعني الـ async قال الجملة كلها برضه، بس من غير ما يوقّف السكربت. الفرق في الوقت هيبان على السمّاعة بس، لأن الكلام هناك بياخد وقته الحقيقي.
+
+**ليه الـ 1:** ده [[SVSFlagsAsync]] في توثيق SAPI: «ارجع على طول وكمّل في الخلفية». و [[WaitUntilDone(-1)]] = استنى من غير حد أقصى (رقم موجب = مللي ثانية).
+
+**الغلطة الشائعة:** async في آخر سكربت من غير [[WaitUntilDone]]: السكربت بيخلص، الـ object بيتمسح، والكلام بيتقطع في النص أو مبيتسمعش خالص.` },
           ],
           deep: {
             why: R`build أو تست أو تحميل بياخد 10 دقايق، فبتروح تعمل حاجة وترجع كل شوية تبص، أو تنساه خالص. صوت أو جملة مسموعة بتقولك النتيجة وانت بعيد عن الشاشة. ونفس الفكرة في آخر أي سكربت طويل: «Backup done».`,
@@ -2005,9 +3549,96 @@ Install-Module BurntToast -Scope CurrentUser
 New-BurntToastNotification -Text "Build finished", "All tests passed"`,
           try: R`اعمل سؤال YesNo: لو دوست Yes اطبع [[OK]] بالأخضر، ولو No اطبع [[Cancelled]] بالأصفر. وبعدين ابعت إشعار بعد [[Start-Sleep 5]] وانت في برنامج تاني.`,
           practice: [
-            { lvl: 'سريع', t: R`[[[System.Windows.MessageBox]::Show("Continue?", "Test", "OKCancel")]] (بعد [[Add-Type -AssemblyName PresentationFramework]]) ودوس كل زرار مرة.`, done: R`بيطبع [[OK]] أو [[Cancel]] حسب الزرار، فتقدر تحطه في [[if]] زي مثال الدرس.` },
-            { lvl: 'تطبيق', t: R`في فولدر تجربة فيه ٤ ملفات: لكل ملف سؤال [[YesNoCancel]] فيه اسمه: Yes يمسحه، و No يسيبه، و Cancel يوقّف اللوب كله.`, done: R`الملفات اللي قلت عليها Yes بس اتمسحت، وبعد Cancel مفيش ولا سؤال تاني ظهر، والباقيين موجودين.` },
-            { lvl: 'تحدي', t: R`function [[Send-Done -Text]]: لو [[Get-Module -ListAvailable BurntToast]] لاقي الموديول تبعت toast، ولو لأ تطلع MessageBox، وفي الحالتين تكتب سطر في لوج بالوقت والطريقة اللي اتبعت بيها.`, done: R`على جهاز من غير BurntToast بيطلع MessageBox من غير أي error واللوج بيقول MessageBox، وبعد ما تسطّبه بنفس الأمر بيطلع toast واللوج بيقول toast.` },
+            { lvl: 'سريع', t: R`[[[System.Windows.MessageBox]::Show("Continue?", "Test", "OKCancel")]] (بعد [[Add-Type -AssemblyName PresentationFramework]]) ودوس كل زرار مرة.`, done: R`بيطبع [[OK]] أو [[Cancel]] حسب الزرار، فتقدر تحطه في [[if]] زي مثال الدرس.`, sol: R`~~~powershell
+Add-Type -AssemblyName PresentationFramework
+$r = [System.Windows.MessageBox]::Show("Continue?", "Test", "OKCancel")
+$r
+if ($r -eq 'OK') { 'going on' } else { 'stopped' }
+~~~
+
+~~~text الناتج لما تدوس OK، ولما تدوس Cancel (من التوثيق: النافذة بتستنى حد يدوس فمفتحتهاش)
+OK
+going on
+
+Cancel
+stopped
+~~~
+
+**اللي اتشغّل فعلًا:** [[Add-Type]] اتحمّل في 7.7 و 5.1، والقيم اللي ممكن [[Show]] يرجّعها:
+
+~~~powershell
+[enum]::GetNames([System.Windows.MessageBoxResult]) -join ','
+~~~
+
+~~~text الناتج
+7.7: None,OK,Cancel,Abort,Retry,Ignore,Yes,No,TryAgain,Continue
+5.1: None,OK,Cancel,Yes,No
+~~~
+
+يعني [[OK]] و [[Cancel]] و [[Yes]] و [[No]] موجودين في الاتنين. الباقي جديد في .NET بتاع 7 بس.
+
+**ليه [[-eq 'OK']] شغال:** الناتج enum، و PowerShell بيحوّل النص [['OK']] لنفس الـ enum وهو بيقارن. و [[X]] بتاع النافذة بيرجّع [[Cancel]] في OKCancel.
+
+**الغلطة الشائعة:** تنسى [[Add-Type -AssemblyName PresentationFramework]]. في ترمنال جديد ده اللي طلع في 7.7 و 5.1:
+
+~~~text الناتج
+Unable to find type [System.Windows.MessageBox].
+~~~
+ وفي سكربت شغال كمهمة مجدولة من غير يوزر logged in، النافذة مش هتظهر لحد والسكربت هيفضل مستني.` },
+            { lvl: 'تطبيق', t: R`في فولدر تجربة فيه ٤ ملفات: لكل ملف سؤال [[YesNoCancel]] فيه اسمه: Yes يمسحه، و No يسيبه، و Cancel يوقّف اللوب كله.`, done: R`الملفات اللي قلت عليها Yes بس اتمسحت، وبعد Cancel مفيش ولا سؤال تاني ظهر، والباقيين موجودين.`, sol: R`~~~powershell
+Add-Type -AssemblyName PresentationFramework
+$dir = New-Item -ItemType Directory "$env:TEMP\mb-lab" -Force
+'a', 'b', 'c', 'd' | ForEach-Object { Set-Content "$dir\$_.txt" x }
+foreach ($f in Get-ChildItem $dir -File) {
+    $ans = [System.Windows.MessageBox]::Show("Delete $($f.Name)?", 'Cleanup', 'YesNoCancel')
+    if ($ans -eq 'Cancel') { break }
+    if ($ans -eq 'Yes') { Remove-Item $f.FullName }
+}
+Get-ChildItem $dir -Name
+~~~
+
+جرّبت المنطق بإجابات متجهّزة بدل النافذة (function بترجّع Yes ثم No ثم Cancel ثم Yes بنفس الترتيب):
+
+~~~text الناتج (7.7 و 5.1)
+asked: 3; left: b.txt,c.txt,d.txt
+~~~
+
+**قراءة الناتج:** [[a.txt]] اتقال عليه Yes فاتمسح. [[b.txt]] No فاتساب. [[c.txt]] Cancel فاللوب وقف، و [[d.txt]] ماتسألش عليه خالص (الأسئلة ٣ مش ٤) رغم إن الإجابة الجاية كانت Yes.
+
+**ليه [[Cancel]] قبل [[Yes]] في الكود:** [[break]] لازم يحصل قبل أي مسح. والترتيب ده بيوضّح إن Cancel = «وقّف كل حاجة» مش «سيب الملف ده».
+
+**النافذة نفسها من التوثيق** (مفتحتهاش وأنا بكتب الحل). عشان تختبر سكربت فيه أسئلة من غير ما تدوس كل مرة، خلّي السؤال في function واحدة وبدّلها في التجربة، زي ما عملت هنا.
+
+**الغلطة الشائعة:** [[Get-ChildItem]] جوه شرط الـ [[foreach]] بيتحسب مرة واحدة في الأول، فالمسح في النص مش بيلخبط اللوب. لكن لو كنت بتعمل [[while]] وبتقرا الفولدر كل لفة، هتسأل على نفس الملف مرتين لما تقول No.` },
+            { lvl: 'تحدي', t: R`function [[Send-Done -Text]]: لو [[Get-Module -ListAvailable BurntToast]] لاقي الموديول تبعت toast، ولو لأ تطلع MessageBox، وفي الحالتين تكتب سطر في لوج بالوقت والطريقة اللي اتبعت بيها.`, done: R`على جهاز من غير BurntToast بيطلع MessageBox من غير أي error واللوج بيقول MessageBox، وبعد ما تسطّبه بنفس الأمر بيطلع toast واللوج بيقول toast.`, sol: R`~~~powershell
+function Send-Done {
+    param([Parameter(Mandatory)][string]$Text, [string]$Log = (Join-Path $PWD 'notify.log'), [switch]$DryRun)
+    if (Get-Module -ListAvailable BurntToast) {
+        $how = 'toast'
+        if (-not $DryRun) { New-BurntToastNotification -Text 'Done', $Text }
+    } else {
+        $how = 'MessageBox'
+        if (-not $DryRun) { Add-Type -AssemblyName PresentationFramework; [System.Windows.MessageBox]::Show($Text, 'Done') | Out-Null }
+    }
+    Add-Content $Log ('{0} {1} {2}' -f (Get-Date -Format 'HH:mm:ss'), $how, $Text)
+    $how
+}
+Send-Done -Text 'backup finished' -DryRun
+Get-Content notify.log
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ الجهاز مفيهوش BurntToast)
+MessageBox
+13:15:02 MessageBox backup finished
+~~~
+
+**ليه [[Get-Module -ListAvailable]]:** بيدوّر على الموديول في كل فولدرات [[$env:PSModulePath]] من غير ما يحمّله. لو موجود بيرجّع object (يعني true في [[if]])، ولو لأ مبيرجّعش حاجة ومن غير error.
+
+**ليه [[-DryRun]]:** عشان تختبر الاختيار واللوج من غير ما نافذة تفتح وتوقّف السكربت. التشغيل من غير [[-DryRun]] بيفتح MessageBox فعلًا، وده من التوثيق (مفتحتهاش).
+
+**النص التاني من الـ done:** بعد [[Install-Module BurntToast -Scope CurrentUser]] نفس الأمر بيبعت toast واللوج بيقول toast. مسطّبتش الموديول على جهاز التجربة، فالجزء ده من توثيق BurntToast.
+
+**الغلطة الشائعة:** تحط [[Import-Module BurntToast]] من غير ما تشيك: على جهاز تاني مفيهوش الموديول السكربت بيقع، وده بالظبط اللي الـ fallback بيمنعه.` },
           ],
           deep: {
             why: R`السكربت ساعات بيشتغل والترمنال متصغّر أو ورا برامج تانية، فمحدش بيشوف سؤال [[Read-Host]] ولا رسالة «خلصت». النافذة بتطلع قدام كل حاجة، والإشعار بيوصلك وانت في المتصفح. ومفيد كمان لسكربت بتعمله لحد مش بيستخدم الترمنال (يدبل كليك على shortcut فيطلعله سؤال بسيط).`,
@@ -2160,9 +3791,97 @@ shutdown /r /t 600 /c "Restarting in 10 minutes for updates"
 shutdown /a`,
           try: R`اعمل shutdown بعد ساعة بـ [[/t 3600]]، وشوف التنبيه اللي بيظهر، وبعدين الغيه بـ [[shutdown /a]] (واتأكد إنك لغيته!).`,
           practice: [
-            { lvl: 'سريع', t: R`[[Stop-Computer -WhatIf]] و [[Restart-Computer -WhatIf]] على جهازك.`, done: R`كل واحد بيطبع سطر أوله [[What if:]] ومفيش حاجة حصلت، والجهاز لسه شغال والبرامج مفتوحة. ده أأمن طريقة تتأكد إن سكربتك هيقفل الجهاز الصح قبل ما تشيل [[-WhatIf]].` },
-            { lvl: 'تطبيق', t: R`function [[Get-SecondsUntil "23:30"]] بترجّع الثواني لحد الساعة دي (ولو الساعة عدّت النهارده تحسب لبكرة)، وسكربت بيطبع أمر الـ shutdown اللي هيتشغّل بالرقم من غير ما يشغّله.`, done: R`لأي ساعة (جاية أو عدّت) الرقم أكبر من صفر وأقل من [[86400]]، والساعة اللي عدّت من دقيقة بتطلع قريب من [[86400]]، والسطر المطبوع زي [[shutdown /s /t 36988]].` },
-            { lvl: 'تحدي', t: R`[[sleep-after.ps1 -Minutes 60]] بيجدول shutdown ويكتب في لوج إمتى، وفيه [[-Cancel]] بيعمل [[shutdown /a]] ويقولك اتلغى فعلًا ولا مكانش فيه حاجة متجدولة، من [[$LASTEXITCODE]].`, done: R`[[-Cancel]] بعد الجدولة بيقول «اتلغى» والكود [[0]]، و [[-Cancel]] تاني بيقول «مفيش حاجة متجدولة» (الكود [[1116]]) من غير ما الرسالة الحمرا تبان، واللوج فيه سطر لكل عملية.` },
+            { lvl: 'سريع', t: R`[[Stop-Computer -WhatIf]] و [[Restart-Computer -WhatIf]] على جهازك.`, done: R`كل واحد بيطبع سطر أوله [[What if:]] ومفيش حاجة حصلت، والجهاز لسه شغال والبرامج مفتوحة. ده أأمن طريقة تتأكد إن سكربتك هيقفل الجهاز الصح قبل ما تشيل [[-WhatIf]].`, sol: R`~~~powershell
+Stop-Computer -WhatIf
+Restart-Computer -WhatIf
+~~~
+
+كل أمر بيطبع سطر واحد أوله [[What if: Performing the operation]] وفيه اسم العملية واسم جهازك، ومفيش حاجة بتحصل.
+
+**ده من التوثيق مش من تشغيلي:** القاعدة في الكورس إن أي أمر بيقفل الجهاز مبيتشغّلش على جهاز التجربة، حتى بـ [[-WhatIf]]. اللي اتشغّل فعلًا إن الاتنين عندهم [[-WhatIf]]:
+
+~~~powershell
+(Get-Command Stop-Computer).Parameters.ContainsKey('WhatIf')
+(Get-Command Restart-Computer).Parameters.ContainsKey('WhatIf')
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+True
+True
+~~~
+
+**ليه [[-WhatIf]] آمن:** الأمر بيبني الوصف («هعمل كذا على كذا») ويطبعه بدل ما ينفّذ. ده جزء من [[SupportsShouldProcess]] اللي اتعلمناه في «سكربتات زي المحترفين».
+
+**الغلطة الشائعة:** تعتمد على [[-WhatIf]] مع [[shutdown.exe]]: ده برنامج مش cmdlet، معندوش [[-WhatIf]] وهيقفل الجهاز. وكمان متتكلش على [[$WhatIfPreference = $true]] مع برامج خارجية؛ بيأثر على cmdlets بس.` },
+            { lvl: 'تطبيق', t: R`function [[Get-SecondsUntil "23:30"]] بترجّع الثواني لحد الساعة دي (ولو الساعة عدّت النهارده تحسب لبكرة)، وسكربت بيطبع أمر الـ shutdown اللي هيتشغّل بالرقم من غير ما يشغّله.`, done: R`لأي ساعة (جاية أو عدّت) الرقم أكبر من صفر وأقل من [[86400]]، والساعة اللي عدّت من دقيقة بتطلع قريب من [[86400]]، والسطر المطبوع زي [[shutdown /s /t 36988]].`, sol: R`~~~powershell
+function Get-SecondsUntil([string]$Time, [datetime]$Now = (Get-Date)) {
+    $target = [datetime]::ParseExact($Time, 'HH:mm', [cultureinfo]::InvariantCulture)
+    $target = $Now.Date.Add($target.TimeOfDay)
+    if ($target -le $Now) { $target = $target.AddDays(1) }
+    [int][math]::Ceiling(($target - $Now).TotalSeconds)
+}
+$now = Get-Date '2026-12-23 13:15:00'
+foreach ($t in '23:30', '13:14', '13:16', '00:00') {
+    '{0} -> {1}  shutdown /s /t {1}' -f $t, (Get-SecondsUntil $t -Now $now)
+}
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ الساعة متثبتة 13:15 عشان الأرقام تتكرر)
+23:30 -> 36900  shutdown /s /t 36900
+13:14 -> 86340  shutdown /s /t 86340
+13:16 -> 60  shutdown /s /t 60
+00:00 -> 38700  shutdown /s /t 38700
+~~~
+
+ومن غير [[-Now]] (الساعة الحقيقية) [[Get-SecondsUntil '23:30']] طلع رقم أكبر من صفر وأقل من 86400.
+
+**ليه:** [[ParseExact]] بيحوّل [[23:30]] لوقت، و [[$Now.Date.Add(...TimeOfDay)]] بيركّبه على تاريخ النهارده. لو الوقت ده عدّى ([[-le $Now]]) نزوّد يوم. و [[Ceiling]] بيقرّب لفوق عشان منقفلش قبل المعاد بكسر ثانية.
+
+**قراءة الأرقام:** [[13:14]] عدّت من دقيقة، فالرقم 86400 − 60 = 86340 (بكرة). [[00:00]] بتاعة بالليل = 10 ساعات و 45 دقيقة = 38700.
+
+**ليه [[-Now]] parameter:** عشان تختبر الـ function على أي ساعة تحبها، من غير ما تستنى الوقت الحقيقي. ده نفس أسلوب «حقن» القيم اللي بيخلّي الكود قابل للاختبار.
+
+**الغلطة الشائعة:** تحسب [[([datetime]'23:30' - (Get-Date)).TotalSeconds]] على طول: [[[datetime]'23:30']] بيركّب الساعة على النهارده، فلو الساعة عدّت الرقم بيطلع سالب، و [[/t]] محتاج رقم من 0 لفوق (من توثيق shutdown).` },
+            { lvl: 'تحدي', t: R`[[sleep-after.ps1 -Minutes 60]] بيجدول shutdown ويكتب في لوج إمتى، وفيه [[-Cancel]] بيعمل [[shutdown /a]] ويقولك اتلغى فعلًا ولا مكانش فيه حاجة متجدولة، من [[$LASTEXITCODE]].`, done: R`[[-Cancel]] بعد الجدولة بيقول «اتلغى» والكود [[0]]، و [[-Cancel]] تاني بيقول «مفيش حاجة متجدولة» (الكود [[1116]]) من غير ما الرسالة الحمرا تبان، واللوج فيه سطر لكل عملية.`, sol: R`~~~powershell sleep-after.ps1
+param([int]$Minutes = 60, [switch]$Cancel,
+      [string]$Log = (Join-Path $PSScriptRoot 'sleep-after.log'),
+      [string]$ShutdownCommand = 'shutdown.exe')
+function Write-Line($t) { Add-Content $Log ('{0} {1}' -f (Get-Date -Format 's'), $t) }
+if ($Cancel) {
+    & $ShutdownCommand /a 2>$null
+    switch ($LASTEXITCODE) {
+        0       { 'اتلغى'; Write-Line 'cancelled' }
+        1116    { 'مفيش حاجة متجدولة'; Write-Line 'nothing to cancel' }
+        default { "shutdown /a رجّع $LASTEXITCODE"; Write-Line "cancel failed $LASTEXITCODE" }
+    }
+    exit 0
+}
+$at = (Get-Date).AddMinutes($Minutes)
+& $ShutdownCommand /s /t ($Minutes * 60) /c "The PC will shut down at $($at.ToString('HH:mm'))"
+if ($LASTEXITCODE -eq 0) { "متجدول الساعة $($at.ToString('HH:mm'))"; Write-Line "scheduled for $($at.ToString('HH:mm'))" }
+else { "الجدولة فشلت ($LASTEXITCODE)"; exit 1 }
+~~~
+
+**إزاي جربته من غير ما الجهاز يتجدول له قفل:** [[-ShutdownCommand]] بيخليك تدّي السكربت أمر بديل. عملت function اسمها [[Fake-Shutdown]] بتتصرف زي [[shutdown.exe]]: [[/s]] بيحط «فيه قفل متجدول» ويرجّع 0، و [[/a]] بيرجّع 0 لو فيه حاجة ويمسحها، أو 1116 لو مفيش. وشغّلت: جدولة ثم [[-Cancel]] ثم [[-Cancel]] تاني.
+
+~~~text الناتج (7.7؛ الأوقات اتبدّلت بـ HH:mm)
+FAKE: shutdown /s /t 3600 /c The PC will shut down at HH:mm
+متجدول الساعة HH:mm
+اتلغى
+مفيش حاجة متجدولة
+> Get-Content sleep-after.log
+TIME scheduled for HH:mm
+TIME cancelled
+TIME nothing to cancel
+~~~
+
+**الجزء اللي من التوثيق:** [[shutdown /s]] و [[shutdown /a]] الحقيقيين مشغّلتهمش. الكود 1116 والرسالة «Unable to abort the system shutdown because no shutdown was in progress.(1116)» من توثيق أكواد أخطاء ويندوز ([[ERROR_NO_SHUTDOWN_IN_PROGRESS]]). [[2>$null]] بيخبّي الرسالة دي (بتطلع على stderr)، والسكربت بيقرا الكود بس.
+
+**ليه [[switch ($LASTEXITCODE)]]:** فيه ٣ حالات مش اتنين: اتلغى، مكانش فيه حاجة، أو حاجة تانية غلط (صلاحيات مثلًا). [[default]] بيمنع إنك تقول «اتلغى» وهو ماتلغاش.
+
+**فخ 5.1 اللي ظهر في التجربة:** لما مرّرت الـ function البديلة لـ [[powershell -Command "..."]] من جوه 5.1، علامات [[" "]] اللي جوه النص اتشالت (نفس فخ تمرير الـ quotes للبرامج الخارجية في 5.1)، فالسطر [[FAKE:]] طلع error. منطق الجدولة والإلغاء واللوج اشتغل زي 7.7 بالظبط.
+
+**الغلطة الشائعة:** تجرّب سكربت قفل الجهاز بالأمر الحقيقي «بس مرة». خلّي الأمر parameter من الأول، وجرّب بالبديل.` },
           ],
           flag: "danger",
           deep: {
@@ -2314,9 +4033,110 @@ Start-Sleep -Seconds 300; rundll32.exe user32.dll,LockWorkStation
 # rundll32.exe powrprof.dll,SetSuspendState 0,1,0`,
           try: R`شغّل [[powercfg /a]] واعرف جهازك بيدعم إيه، وبعدين جرّب القفل بعد 10 ثواني: [[Start-Sleep 10; rundll32.exe user32.dll,LockWorkStation]].`,
           practice: [
-            { lvl: 'سريع', t: R`[[powercfg /a]] واكتب الحالات المتاحة عندك.`, done: R`تقدر تقول جهازك Modern Standby ([[Standby (S0 Low Power Idle)]]) ولا [[S3]]، و Hibernate متاح ولا لأ، وده بيحدد أنهي سطر في المثال هيشتغل عندك.` },
-            { lvl: 'تطبيق', t: R`بعد تايمر درس Write-Progress ما يخلص، اقفل الشاشة لوحدها: [[.\timer.ps1 -Minutes 0.1 -Label Break; rundll32.exe user32.dll,LockWorkStation]].`, done: R`الشاشة بتقفل بعد حوالي ٦ ثواني والصوت، ولما تدخل الترمنال مفتوح والسطر الأخضر بتاع التايمر موجود.` },
-            { lvl: 'تحدي', t: R`اعرف الجهاز «فاضي» بقاله قد إيه بـ [[GetLastInputInfo]] من [[user32.dll]] عن طريق [[Add-Type]]، واكتب سكربت بيقفل الشاشة لو مفيش لمس للكيبورد والماوس ١٠ دقايق، وفيه [[-WhatIf]] بيطبع «would lock» بس.`, done: R`وانت بتحرّك الماوس الرقم أقل من ثانية، ولو سبته دقيقة بيبقى حوالي 60000 مللي، و [[-WhatIf]] بيطبع ومبيقفلش. و [[Add-Type]] نفسه شغال في 7.6 و 5.1.` },
+            { lvl: 'سريع', t: R`[[powercfg /a]] واكتب الحالات المتاحة عندك.`, done: R`تقدر تقول جهازك Modern Standby ([[Standby (S0 Low Power Idle)]]) ولا [[S3]]، و Hibernate متاح ولا لأ، وده بيحدد أنهي سطر في المثال هيشتغل عندك.`, sol: R`~~~powershell
+powercfg /a
+~~~
+
+~~~text الناتج على جهاز التجربة (7.7 و 5.1 نفس الحاجة، لأنه برنامج مش cmdlet)
+The following sleep states are available on this system:
+    Standby (S0 Low Power Idle) Network Connected
+The following sleep states are not available on this system:
+    Standby (S1)
+	The system firmware does not support this standby state.
+	This standby state is disabled when S0 low power idle is supported.
+    Standby (S2)
+	...
+    Standby (S3)
+	The system firmware does not support this standby state.
+	This standby state is disabled when S0 low power idle is supported.
+    Hibernate
+	Hibernation has not been enabled.
+    Hybrid Sleep
+	Standby (S3) is not available.
+	Hibernation is not available.
+	The hypervisor does not support this standby state.
+    Fast Startup
+	Hibernation is not available.
+~~~
+
+**قراءة الناتج:** الجهاز ده **Modern Standby** ([[S0 Low Power Idle]]): الـ sleep بيفضل متصل بالنت زي الموبايل، و S3 (السليب القديم) مش متاح. و Hibernate مش مفعّل.
+
+**ده بيحدد إيه في المثال:** سطر الـ sleep بيدخّل الجهاز S0. وسطر الـ hibernate مش هيشتغل هنا غير لو اتفعّل بـ [[powercfg /hibernate on]]، وده أمر بيغيّر الجهاز ومحتاج Administrator، فمشغّلتوش (من التوثيق).
+
+**ليه [[powercfg /a]] آمن:** بيقرا بس. مبيغيّرش أي إعداد ومش محتاج Administrator.
+
+**الغلطة الشائعة:** تفتكر إن «Sleep» واحد على كل الأجهزة. على Modern Standby الجهاز ممكن يصحى ويحمّل تحديثات وهو «نايم»، فلو سكربتك بيستنى إن الجهاز يكون واقف، اعمل hibernate أو shutdown.` },
+            { lvl: 'تطبيق', t: R`بعد تايمر درس Write-Progress ما يخلص، اقفل الشاشة لوحدها: [[.\timer.ps1 -Minutes 0.1 -Label Break; rundll32.exe user32.dll,LockWorkStation]].`, done: R`الشاشة بتقفل بعد حوالي ٦ ثواني والصوت، ولما تدخل الترمنال مفتوح والسطر الأخضر بتاع التايمر موجود.`, sol: R`~~~powershell
+.\timer.ps1 -Minutes 0.1 -Label Break; rundll32.exe user32.dll,LockWorkStation
+~~~
+
+**التايمر اتجرّب، القفل لأ:** [[timer.ps1]] بتاع درس Write-Progress اتشغّل بـ [[-Minutes 0.05 -Silent]] وخلص في حوالي 3.4 ثانية (الـ 3 ثواني + وقت فتح PowerShell) وطبع [[Test done at HH:mm]]. يعني [[-Minutes 0.1]] = ٦ ثواني.
+
+قفل الشاشة نفسه من التوثيق: مشغّلتوش لأنه بيقفل شاشة الجهاز اللي شغال عليه. اللي بيحصل: بعد التايمر والصوت الشاشة بتروح لشاشة الدخول، ولما تدخل بالباسورد أو PIN الترمنال لسه مفتوح والسطر الأخضر موجود، لأن القفل مش بيقفل البرامج.
+
+**ليه [[;]] مش [[&&]]:** [[;]] بيشغّل التاني بعد الأول مهما حصل. [[&&]] (موجود في 7 بس) بيشغّله لو الأول نجح. هنا الاتنين ينفعوا في 7، بس [[;]] شغال في 5.1 كمان.
+
+**ليه [[user32.dll,LockWorkStation]] كتلة واحدة:** [[rundll32]] بياخد «الملف,الدالة» كـ argument واحد، فاكتبه زي ما هو من غير مسافة (من توثيق rundll32).
+
+**الغلطة الشائعة:** تحط القفل في سكربت شغال كمهمة مجدولة «whether user is logged on or not»: الجلسة دي مش جلسة الشاشة، فالقفل مش هيأثر على شاشتك.` },
+            { lvl: 'تحدي', t: R`اعرف الجهاز «فاضي» بقاله قد إيه بـ [[GetLastInputInfo]] من [[user32.dll]] عن طريق [[Add-Type]]، واكتب سكربت بيقفل الشاشة لو مفيش لمس للكيبورد والماوس ١٠ دقايق، وفيه [[-WhatIf]] بيطبع «would lock» بس.`, done: R`وانت بتحرّك الماوس الرقم أقل من ثانية، ولو سبته دقيقة بيبقى حوالي 60000 مللي، و [[-WhatIf]] بيطبع ومبيقفلش. و [[Add-Type]] نفسه شغال في 7.7 و 5.1.`, sol: R`~~~powershell idle-lock.ps1
+[CmdletBinding(SupportsShouldProcess)]
+param([int]$Minutes = 10)
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class LabIdle {
+    [StructLayout(LayoutKind.Sequential)] struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
+    [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
+    public static uint IdleMs() {
+        var i = new LASTINPUTINFO(); i.cbSize = (uint)Marshal.SizeOf(i);
+        GetLastInputInfo(ref i);
+        return (uint)Environment.TickCount - i.dwTime;
+    }
+}
+'@
+$idle = [LabIdle]::IdleMs()
+"idle ms: $idle"
+if ($idle -ge $Minutes * 60 * 1000) {
+    if ($PSCmdlet.ShouldProcess('this session', 'Lock workstation')) { rundll32.exe user32.dll,LockWorkStation }
+} else { 'stay' }
+~~~
+
+~~~text اللي اتشغّل (7.7 و 5.1)
+idle ms is number: True; >= 0: True
+idle 5000 ms -> stay
+idle 700000 ms -> would lock
+~~~
+
+[[Add-Type]] اتعمل في 7.7 و 5.1، و [[IdleMs()]] رجّع رقم [[uint32]] حقيقي. السطرين التانيين من نفس الشرط بأرقام «فاضي» متحطّة باليد (٥ ثواني و ١١ دقيقة ونص)، عشان أشوف الفرعين من غير ما أستنى ١٠ دقايق.
+
+وبعدين شغّلت السكربت نفسه بعد ما بدّلت سطر [[rundll32]] بسطر بيطبع [[LOCK CALLED]] (عشان الشاشة متتقفلش وأنا بجرّب):
+
+~~~text الناتج (7.7 و 5.1؛ الرقم N متغيّر)
+> .\idle-lock.ps1 -Minutes 0 -WhatIf
+idle ms: N
+What if: Performing the operation "Lock workstation" on target "this session".
+> .\idle-lock.ps1 -Minutes 0
+idle ms: N
+LOCK CALLED
+> .\idle-lock.ps1 -Minutes 600 -WhatIf
+idle ms: N
+stay
+~~~
+
+[[-Minutes 0]] يعني «أي فراغ كفاية»، فالشرط بيتحقق على طول، وده بيخليك تختبر الفرع بتاع القفل في ثانية.
+
+**وانت بتجرّب بنفسك:** شغّل [[.\idle-lock.ps1 -WhatIf]] وانت بتحرّك الماوس: الرقم أقل من ثانية. شغّله بـ [[Start-Sleep 60; .\idle-lock.ps1 -Minutes 1 -WhatIf]] ومتلمسش حاجة: الرقم حوالي 60000 والسطر What if بيطلع.
+
+**ليه C#:** [[GetLastInputInfo]] دالة في [[user32.dll]] مش cmdlet. [[Add-Type]] بيكومبايل كود C# صغير بيعرّف الـ struct اللي الدالة محتاجاه ويناديها. [[Environment.TickCount]] الوقت من ساعة ما الجهاز اشتغل، والفرق بينه وبين آخر لمسة = مدة الفراغ.
+
+**الغلطة الشائعة:** تعدّل الـ C# وتشغّل [[Add-Type]] تاني في نفس الجلسة. ده اللي طلع لما جربت نفس اسم الـ class بكود مختلف (7.7 و 5.1):
+
+~~~text الناتج
+Cannot add type. The type name 'LabDup' already exists.
+~~~
+
+الـ type اللي اتحمّل مبيتشالش غير لما الجلسة تتقفل. قفل وافتح الترمنال، أو غيّر اسم الـ class.` },
           ],
           flag: "danger",
           deep: {

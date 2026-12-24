@@ -1696,7 +1696,7 @@ npx playwright screenshot --device "Pixel 7" --color-scheme dark --wait-for-time
 
 [[--device "Pixel 7"]]: مقاس الجهاز وكثافة البكسل والـ user agent واللمس، زي Device Toolbar في DevTools. أجهزة آيفون (زي [[--device "iPhone 13"]]) بتشتغل على WebKit مش Chromium، فمحتاجة [[npx playwright install webkit]] الأول. [[--color-scheme dark]]: يختبر [[prefers-color-scheme: dark]]. [[--wait-for-timeout 1000]]: استنى ثانية بعد التحميل عشان الخطوط والأنيميشن يخلصوا.
 
-من غير Playwright، Chrome نفسه بيعمل ده: [[chrome --headless --screenshot=out.png --window-size=390,844 URL]] (على ويندوز المسار الكامل لـ chrome.exe).
+من غير Playwright، Chrome نفسه بيعمل ده: [[chrome --headless --screenshot=out.png --window-size=390,844 URL]] (على ويندوز المسار الكامل لـ chrome.exe). بس خد بالك: الشباك مبيصغرش عن حوالي 500، فصورة الـ 390 دي بتطلع مقصوصة من صفحة مرسومة على عرض أكبر. السبب والحل في درس «الصورة بايظة والصفحة سليمة» في كورس «فحص الكود».
 
 والخطوة الجاية: اختبار visual regression في Playwright Test ([[toHaveScreenshot]]) بيقارن الصور لوحده ويفشل لو حاجة اتغيرت.`,
             when: "بعد أي تعديل في التصميم، وقبل ما تبعت PR فيه CSS.",
