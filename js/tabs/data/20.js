@@ -49,7 +49,10 @@ export function build(order) {
   });
   const off = share(gross, order.discount ?? 0);
   const net = gross.reduce((a, b) => a + b, 0) - off.reduce((a, b) => a + b, 0);
-  return { lines: order.items.map((it, i) => ({ ...it, gross: gross[i], off: off[i], net: gross[i] - off[i] })), net, tax: taxOf(net, order.rate), total: withTax(net, order.rate) };
+  const lines = order.items.map((it, i) => ({ ...it, off: off[i], net: gross[i] - off[i] }));
+  const inv = { lines, net, tax: taxOf(net, order.rate), total: withTax(net, order.rate) };
+  if (lines.reduce((a, l) => a + l.net, 0) !== inv.net || inv.net + inv.tax !== inv.total) throw new Error("numbers don't add up");
+  return inv;
 }
 if (process.argv[2]) {
   try {
@@ -57,7 +60,6 @@ if (process.argv[2]) {
     for (const l of inv.lines) console.log(l.name.padEnd(12), String(l.qty).padStart(2), "x", money(l.price).padStart(8), "-", money(l.off).padStart(6), "=", money(l.net).padStart(9));
     console.log("-".repeat(46));
     for (const [k, v] of [["net", inv.net], [$__bttax $__{order.rate}%$__bt, inv.tax], ["TOTAL", inv.total]]) console.log(k.padEnd(36), money(v).padStart(9));
-    if (inv.lines.reduce((a, l) => a + l.net, 0) !== inv.net || inv.net + inv.tax !== inv.total) throw new Error("numbers don't add up");
   } catch (e) { console.error("refused:", e.message); process.exitCode = 1; }
 }
 ~~~
@@ -74,7 +76,7 @@ if (process.argv[2]) {
 
 - [[share]] بتوزّع الخصم على السطور بنسبة أسعارها، والقروش الباقية بتروح لأكبر كسر. فمجموع الخصومات = الخصم بالظبط.
 - الضريبة بتتحسب **مرة** على الصافي، مش على كل سطر.
-- آخر سطر قبل الـ [[catch]]: البرنامج بيراجع نفسه. فاتورة أرقامها مش بتقفل متتطبعش أصلًا كأنها سليمة.
+- [[numbers don't add up]]: [[build]] بتراجع نفسها **قبل** الطباعة، ففاتورة أرقامها مش بتقفل متتطبعش أصلًا.
 - [[order.discount ?? 0]]: الخصم اختياري. [[??]] بتاخد البديل لو القيمة ناقصة بس، ولو صفر بتفضل صفر.
 
 **الغلطة الشائعة:** تطبع كل رقم بـ [[toFixed(2)]] من حسابات بكسور، والأرقام المطبوعة لو اتجمعت بإيدك تطلع قرش زيادة.` },
@@ -149,7 +151,7 @@ insert into pay_methods values ('wallet', false) returning code, enabled;
 - الـ [[null]] بيعدّي من الـ [[check]] بالقصد، والقيد التالت هو اللي بيقول «لو مفعّلة لازم حساب».
 
 **حدود الحل:** رقم سليم الشكل ممكن يبقى بتاع حد تاني. مفيش بديل عن إن صاحب الشغل يبعت لنفسه تحويل صغير قبل الافتتاح. (رقم الـ IBAN هنا هو المثال المنشور لشكل IBAN مصر، مش حساب حد.)` },
-        { lvl: 'متوسط', t: R`مواعيد عيادة متزامنة مع الحجوزات`, what: R`عيادة بيطرية: جدول مواعيد منشورة وجدول زيارات. لما زيارة تتحجز أو تتنقل أو تتلغي، الموعد يتحجز أو يفضى لوحده، ومفيش زيارتين متداخلتين لنفس الدكتور. من درس «منع نشر حاجة ناقصة».`, done: R`تمن خطوات ورا بعض، وبعد كل واحدة حالة المواعيد مكتوبة، والقاعدة في الآخر فاضية زي ما كانت.`, sol: R`## شكله وهو شغال
+        { lvl: 'متوسط', t: R`مواعيد عيادة متزامنة مع الحجوزات`, what: R`عيادة بيطرية: جدول مواعيد منشورة وجدول زيارات. لما زيارة تتحجز أو تتنقل أو تتلغي، الموعد يتحجز أو يفضى لوحده، ومفيش زيارتين متداخلتين لنفس الدكتور. من درس «منع نشر حاجة ناقصة».`, done: R`تسع خطوات ورا بعض، وبعد كل واحدة حالة المواعيد مكتوبة، والقاعدة في الآخر فاضية زي ما كانت.`, sol: R`## شكله وهو شغال
 
 ~~~text الناتج
 ERROR:  RESULTS
@@ -159,6 +161,7 @@ book 10:30        ok               10:00=1 10:30=3 11:00=- 11:30=-
 move 1 to 11:00   ok               10:00=- 10:30=3 11:00=1 11:30=-
 only a note       ok               10:00=- 10:30=3 11:00=1 11:30=-
 move 3 onto 1     visit_conflict   10:00=- 10:30=3 11:00=1 11:30=-
+make 3 an hour    visit_conflict   10:00=- 10:30=3 11:00=1 11:30=-
 cancel 1          ok               10:00=- 10:30=3 11:00=- 11:30=-
 evening, no slot  ok               10:00=- 10:30=3 11:00=- 11:30=-
 
@@ -182,7 +185,7 @@ create function sync_slot() returns trigger language plpgsql as $$
 declare
   s slots;
 begin
-  if tg_op = 'UPDATE' and new.starts_at = old.starts_at and new.status = old.status and new.vet = old.vet then return new; end if;
+  if tg_op = 'UPDATE' and new.starts_at = old.starts_at and new.minutes = old.minutes and new.status = old.status and new.vet = old.vet then return new; end if;
 
   update slots set taken_by = null where taken_by = new.id;       -- let the old time go
   if new.status = 'cancelled' then return new; end if;
@@ -217,6 +220,7 @@ begin
     'move 1 to 11:00|update visits set starts_at = ''2027-01-04 11:00+02'' where id = 1',
     'only a note|update visits set note = ''bring papers'' where id = 1',
     'move 3 onto 1|update visits set starts_at = ''2027-01-04 11:00+02'' where id = 3',
+    'make 3 an hour|update visits set minutes = 60 where id = 3',
     'cancel 1|update visits set status = ''cancelled'' where id = 1',
     'evening, no slot|insert into visits values (4, 1, ''2027-01-04 20:00+02'', 30)'
   ] loop
@@ -236,12 +240,12 @@ select count(*) as visits_left from visits;
 ## الشرح
 
 - [[span]] بتعمل مدة من بداية وعدد دقايق. و [[&&]] = «المدتين بيتداخلوا»، و [[@>]] = «الأولى جواها التانية». المدة بتشمل البداية ومبتشملش النهاية، فزيارة ١٠:٠٠ وزيارة ١٠:٣٠ مش متداخلتين.
-- أول سطر في الدالة: لو الوقت والحالة والدكتور متغيروش، اخرج. تعديل الملاحظة ملوش دعوة بالمواعيد.
+- أول سطر في الدالة: لو الوقت والمدة والحالة والدكتور متغيروش، اخرج. نسيان **المدة** هنا غلطة سهلة: زيارة نص ساعة تتمد لساعة فوق اللي بعدها، والدالة تخرج من غير ما تفحص. تعديل الملاحظة ملوش دعوة بالمواعيد.
 - الترتيب: سيب القديم، وبعدين افحص، وبعدين خد الجديد. ولو الفحص رمى خطأ، القديم بيرجع معاه لأن الكل أمر واحد. بص على «move 3 onto 1»: الزيارة ٣ فضلت في ١٠:٣٠.
 - زيارة المسا مالهاش موعد منشور، واتقبلت: الأدمن مسموحله يحجز بره المواعيد. لو عندك ممنوع، زوّد [[else raise exception 'no_slot']].
 - الاختبار قايمة نصوص [[الاسم|الأمر]]، و [[execute]] بينفذها، فزيادة حالة = سطر.
 
-**الغلطة الشائعة:** الفحص بـ [[exists]] مبيمسكش طلبين في نفس اللحظة. لو المواعيد بتتحجز من موقع عام، زوّد قيد [[EXCLUDE]] على المدة (درس الحجز في تاب «بناء مشروع كامل»). وكمان المسح: [[delete from visits]] محتاج trigger يفضّي الموعد.` },
+**الغلطة الشائعة:** الفحص بـ [[exists]] مبيمسكش طلبين في نفس اللحظة. لو المواعيد بتتحجز من موقع عام، زوّد قيد [[EXCLUDE]] على المدة (تاب «بناء مشروع كامل»، وحدة «تدريب system design»). وكمان المسح: [[delete from visits]] محتاج trigger يفضّي الموعد.` },
         { lvl: 'متوسط', t: R`آراء العملاء بموافقة قبل النشر`, what: R`كل حساب ليه رأي واحد. بيتكتب «مستني»، والأدمن ينشره، ولو صاحبه عدّله يرجع مستني. والزائر يشوف المنشور بس ومعاه المتوسط وعلامة «اشترى». من درس «جزء من الصف للزوار».`, done: R`صاحب الرأي مقدرش ينشره لنفسه، والزائر شاف المنشور من غير أي رقم حساب، والتعديل شال النشر، ومسح الحساب مسح الرأي.`, sol: R`## شكله وهو شغال
 
 ~~~text الناتج
