@@ -2399,7 +2399,7 @@ same
 #!/usr/bin/env bash
 # get.sh <اللينك> <الملف> : نزّل، واتأكد من النوع من أول بايتات، وبعدها بس سمّيه باسمه
 set -euo pipefail
-url=$1 out=$2 part=$2.part
+url=$1 out=$2 part=$2.$$.part
 [ -e "$out" ] && { echo "$out is already here" >&2; exit 1; }
 case $(printf %s "$out" | tr 'A-Z' 'a-z') in
   *.png) want=89504e47 ;; *.jpg | *.jpeg) want=ffd8ff ;; *.pdf) want=25504446 ;;
@@ -2407,8 +2407,8 @@ case $(printf %s "$out" | tr 'A-Z' 'a-z') in
   *) echo "no signature for $out" >&2; exit 2 ;;
 esac
 trap 'rm -f -- "$part"' EXIT
-info=$(curl -fsSL --connect-timeout 10 --retry 2 -o "$part" -w '%{http_code} %{content_type} %{url_effective}' "$url")
-got=$(head -c 4 "$part" 2> /dev/null | od -An -tx1 | tr -d ' \n')
+info=$(curl -fsSL --proto '=http,https' --connect-timeout 10 --retry 2 -o "$part" -w '%{http_code} %{content_type} %{url_effective}' --url "$url")
+got=$(head -c 4 "$part" 2> /dev/null | od -An -tx1 | tr -d ' \n') || true
 if [[ $got != "$want"* ]]; then
   echo "not a $__{out##*.}: $info" >&2
   echo "the page says: $(grep -aoiE '<title>[^<]*' "$part" 2> /dev/null | head -1 | cut -c8-)" >&2
@@ -2423,7 +2423,8 @@ echo "$out $(wc -c < "$out" | tr -d ' ') bytes, $info"
 1. **[[set -euo pipefail]]**: أي أمر يفشل يوقف السكربت. فلو [[curl]] خرج بـ ١٨ أو ٢٢ مبنكملش.
 2. الاسم موجود؟ ارفض. مبنكتبش فوق ملف عندك.
 3. **[[want]]**: أول بايتات كل نوع، بالـ hex. [[docx]] و [[xlsx]] جواهم zip. ونوع مش في القايمة؟ مش هنخمّن. ([[tr]] بيخلّي الاسم حروف صغيرة عشان [[LOGO.PNG]]. فيه اختصار [[$__{out,,}]] بس مش شغال في bash القديم بتاع الماك.)
-4. **[[$part]]**: التحميل باسم مؤقت، و [[trap]] بيمسحه مهما حصل. **الاسم الحقيقي بيتاخد في الآخر بس**، فوجود [[logo.png]] معناه إنه اتفحص.
+4. **[[$part]]**: التحميل باسم مؤقت، و [[trap]] بيمسحه مهما حصل. **الاسم الحقيقي بيتاخد في الآخر بس**، فوجود [[logo.png]] معناه إنه اتفحص. و [[$$]] رقم التشغيلة دي، فلو شغّلت السكربت مرتين مع بعض كل واحدة بتكتب في ملف لوحدها.
+   - **[[--proto '=http,https']]** و **[[--url "$url"]]**: اللينك جاي من بره. من غيرهم «لينك» زي [[file:///…]] بينسخ ملف من **جهازك انت**، و «لينك» أوله [[-]] بيتقري كأنه خيار لـ [[curl]].
 5. **[[od -An -tx1]]**: أول ٤ بايت بالـ hex، و [[tr]] بيشيل المسافات.
 6. مش مطابق؟ اطبع الكود والنوع والعنوان **الأخير**، وعنوان الصفحة. غالبًا عنوان الصفحة بيقولك تعمل إيه.
 
@@ -2447,7 +2448,7 @@ $ bash get.sh "$U/uc?id=gone" gone.pdf
 curl: (22) The requested URL returned error: 404
 ~~~
 
-> **حدوده:** بيثبت إن الملف **من النوع ده** ووصل كامل. مبيثبتش إنه آمن، ولا إنه الملف الصح. ملف zip فيه فيروس هيعدّي. افتحه في فولدر لوحده، ومتشغّلش اللي جواه.
+> **حدوده:** بيثبت إن الملف **من النوع ده** ووصل كامل **لو السيرفر قال الحجم**. سيرفر مبيبعتش [[Content-Length]] وقطع في النص، [[curl]] ميعرفش، فاقرا الملف لآخره: [[gzip -t]] أو [[unzip -t]]. مبيثبتش إنه آمن، ولا إنه الملف الصح. ملف zip فيه فيروس هيعدّي. افتحه في فولدر لوحده، ومتشغّلش اللي جواه.
 
 ---
 
@@ -2533,6 +2534,7 @@ mkdir "$2" && cd "$2" || exit 1
 good=0 bad=0
 while IFS=$'\t' read -r url out; do
   [ -n "$url" ] || continue
+  case $out in "" | */* | .*) echo "  bad name: $out" >&2; bad=$((bad + 1)); continue ;; esac
   if bash "$here/get.sh" "$url" "$out" < /dev/null; then good=$((good + 1)); else bad=$((bad + 1)); echo "  ^ $out: $url" >&2; fi
 done <<< "$list"
 echo "$good downloaded, $bad to ask about"
@@ -2557,6 +2559,7 @@ curl: (22) The requested URL returned error: 404
 ~~~
 
 - هنا **من غير** [[-e]]: عايزين نكمّل بعد الغلطة ونعدّها. جوه [[get.sh]] العكس.
+- [[case $out in]]: الاسم جاي من ملف العميل. [[../site/logo.png]] كان هيتكتب بره الفولدر الجديد، فأي اسم فيه [[/]] أو أوله نقطة بيترفض.
 - [[mkdir "$2"]] من غير [[-p]]: لو الفولدر موجود يقف، فمش هنخلط تسليم بتسليم.
 - [[< /dev/null]]: عشان [[get.sh]] ميبلعش باقي القايمة لو حاجة جواه بتقرا من الـ stdin.
 - [[printf '%s\t%s\n']] مع ٨ قيم بيكرر الشكل ٤ مرات.
