@@ -1044,7 +1044,11 @@ options { directory "/run/lab"; listen-on { 127.0.0.2; }; listen-on-v6 { none; }
 controls { };
 ~~~
 
-[[res3.conf]] نفس الملف بالظبط، وبدل كل [[2]] في [[127.0.0.2]] و [[res2]] اكتب [[3]].
+[[res3.conf]] نفس الملف، والعنوان والاسم بس بيتغيّروا. اعمله بالأمر ده:
+
+~~~bash
+sed 's/127\.0\.0\.2/127.0.0.3/; s/res2/res3/g' res2.conf > res3.conf
+~~~
 
 ~~~text sites.conf
 events {}
@@ -1139,7 +1143,12 @@ _oldhost-challenge.bakery.example TXT
 server=$__{1:-127.0.0.1}
 while read -r name type; do
   [ -n "$name" ] || continue
-  dig @"$server" +noall +answer +time=3 +tries=1 "$name" "$type" </dev/null | awk -v t="$type" '$4==t { $2=""; print }'
+  reply=$(dig @"$server" +noall +comments +answer +time=3 +tries=1 "$name" "$type" </dev/null)
+  case $reply in
+    *"status: NOERROR"*|*"status: NXDOMAIN"*) ;;
+    *) echo "NO REPLY for $name $type: this snapshot is incomplete" >&2; continue;;
+  esac
+  printf '%s\n' "$reply" | awk -v t="$type" '$4==t { $2=""; print }'
 done | tr -s ' ' | LC_ALL=C sort
 ~~~
 
@@ -1147,6 +1156,7 @@ done | tr -s ' ' | LC_ALL=C sort
 |---|---|
 | [[while read -r name type]] | كل سطر في [[names.txt]] = اسم ونوع |
 | [[</dev/null]] | عشان [[dig]] ميسحبش باقي القايمة من الـ stdin |
+| [[case $reply in]] | سؤال محدش رد عليه غير سؤال إجابته «مفيش». لو السكربت سكت هنا هتبقى معاك نسخة ناقصة وانت فاكرها كاملة، فبيقول [[NO REPLY]] على الـ stderr |
 | [[$4==t]] | خد السطور اللي نوعها هو اللي طلبته بس |
 | [[$2=""]] | شيل الـ TTL: بيتغيّر كل ثانية وهيبوّظ المقارنة |
 | [[LC_ALL=C sort]] | السيرفر بيلف ترتيب العناوين كل مرة، فلازم نرتّب |
@@ -1207,7 +1217,7 @@ curl exit=6
 /lab # sh zone.sh add menu.bakery.example CNAME sites.new-host.example.
 /lab # dig @127.0.0.2 +noall +comments +authority menu.bakery.example | grep -E 'status|SOA'
 ;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 4467
-bakery.example.		59	IN	SOA	ns1.dns-shop.example. admin.dns-shop.example. 1 3600 600 86400 60
+bakery.example.		59	IN	SOA	ns1.dns-shop.example. admin.dns-shop.example. 2 3600 600 86400 60
 /lab # dig @127.0.0.3 +short menu.bakery.example
 sites.new-host.example.
 198.51.100.40
@@ -1629,7 +1639,8 @@ done
 اللوحة عايزة الجذر يشاور على **اسم** (الـ CDN بتاعها) مش على رقم. الطريقة المعتادة [[CNAME]]، بس الجذر مينفعش عليه:
 
 ~~~text named-checkzone (zone فيها CNAME على @)
-dns_master_load: /tmp/z:12: bakery.example: CNAME and other data
+dns_master_load: /tmp/z:11: bakery.example: CNAME and other data
+zone bakery.example/IN: loading from master file /tmp/z failed: CNAME and other data
 zone bakery.example/IN: not loaded due to errors.
 ~~~
 
@@ -1654,6 +1665,7 @@ export LC_ALL=C
 [ -s "$1" ] && [ -s "$2" ] || { echo "empty or missing snapshot" >&2; exit 2; }
 { comm -13 "$1" "$2" | sed 's/^/1 del /'; comm -23 "$1" "$2" | sed 's/^/2 add /'; } |
 awk '{ order=$1; op=$2; name=$3; type=$5; $1=$2=$3=$4=$5=""; sub(/^ +/, "")
+       gsub(/\047/, "\047\"\047\"\047")
        print name, type, order "\t" "sh zone.sh " op " " name " " type " \047" $0 "\047" }' |
 sort | cut -f2
 ~~~
@@ -1668,7 +1680,7 @@ sh zone.sh add www.bakery.example. CNAME 'bakery.old-host.example.'
 ~~~
 
 - [[comm -13]] = الموجود دلوقتي ومكانش موجود: يتمسح. و [[comm -23]] = كان موجود وراح: يرجع.
-- [[awk]] بيرتّب عشان كل اسم مسحه ييجي قبل إضافته، و [[\047]] هي علامة [[']].
+- [[awk]] بيرتّب عشان كل اسم مسحه ييجي قبل إضافته، و [[\047]] هي علامة [[']]. وسطر [[gsub]] بيأمّن القيمة اللي جواها [[']] (سجل TXT زي [[it's ours]])، لأن الناتج ده هيتنفّذ في shell: من غيره العلامة بتقفل النص بدري والباقي بيتقري كأنه أمر.
 - السكربت **بيطبع بس**. اقرا الخطة: لو حد ضاف سجل سليم بعد النسخة، هيبان هنا كـ [[del]]، وانت اللي تقرر.
 
 وفي لوحة حقيقية هتعمل نفس السطور بإيدك. تلات حاجات تاخد بالك منها:

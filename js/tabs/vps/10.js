@@ -2139,7 +2139,7 @@ done`, expect: [R`exact: found`, R`partial: not matched`, R`learn.example.test: 
           cmd: "كل ملف وصل؟ md5sum للطرفين",
           title: "رفعت الموقع على ssh والعدد مظبوط، وصورة واحدة مقطوعة: قارن محتوى كل ملف على الطرفين، وبدّل الفولدر بعد ما يثبت، واعرف من رسالة ssh المشكلة مفتاح ولا شبكة",
           learn: R`تفرّق من رسالة [[ssh]] الواحدة بين مفتاح مش متضاف، وبورت غلط، وسيرفر مش بيرد. وتعمل قايمة بصمات [[md5sum]] على الطرفين وتقارنهم بـ [[cmp]]، فتمسك الملف المقطوع والناقص والزيادة بالاسم. وتخلّي التبديل مستحيل قبل ما المقارنة تنجح، وتبعت المتغيّر بس.`,
-          out: R`العدد متساوي و [[comm]] بيقول مفيش فرق، و [[verify.sh]] بيقول [[DIFFERENT ./img/leaf-33.bin]] ويخرج بـ 1. ورفع سليم: [[identical: 64 files]] وبعده [[live now: <h1>Plants v2]]. ورفع مقطوع: الموقع فضل على القديم.`,
+          out: R`العدد متساوي و [[comm]] بيقول مفيش فرق، و [[verify.sh]] بيقول [[DIFFERENT ./img/leaf-33.bin]] ويخرج بـ 1. ورفع سليم: [[identical: 63 files]] وبعده [[live now: <h1>Plants v1]]. ورفع مقطوع: الموقع فضل على القديم.`,
           desc: R`موقع نباتات static على استضافة مشتركة، والرفع بـ [[tar]] على [[ssh]] (درس «موقع ثابت كبير: tar على ssh»). الرفعة خلصت من غير رسالة غلط، وعدد الملفات على السيرفر نفس اللي عندك. تاني يوم حد قال: صورة في المعرض نصها رمادي.
 عدد الملفات بيجاوب على «كام ملف؟»، والسؤال كان «كل ملف وصل **كامل**؟». ملف اتقطع في النص ليه اسم، وبيتعدّ.
 الطريقة:
@@ -2149,14 +2149,14 @@ done`, expect: [R`exact: found`, R`partial: not matched`, R`learn.example.test: 
 4. لو متطابقين بس: بدّل [[next]] مكان [[live]]، والقديم يفضل في [[prev]].`,
           example: R`bash ready.sh
 find site -type f -exec md5sum {} + | head -2
-tar czf - -C site . | ssh -p 2222 -i ./deploy -o BatchMode=yes u742@127.0.0.1 'tar xzf - -C /home/u742/site/next'
+tar czf - -C site . | ssh -p 2222 -i ./deploy -o BatchMode=yes -o UserKnownHostsFile=./known u742@127.0.0.1 'mkdir -p site/next && tar xzf - -C site/next'
 bash verify.sh site /home/u742/site/next
 bash put.sh site
 bash put-changed.sh site`,
           lines: [
             R`سؤال قبل الرفع: المفتاح مقبول والسيرفر بيرد؟ بيطبع سبب واحد واضح لو لأ.`,
             R`[[md5sum]] بيقرا الملف كله ويطلّع ٣٢ حرف: بصمة للمحتوى. بايت واحد اتغيّر = بصمة تانية. [[-exec … {} +]] بيبعتله ملفات كتير في نداء واحد.`,
-            R`[[-C site .]] = ادخل الفولدر وخد كل اللي جواه، والفك في [[next]]، فولدر محدش بيزوره.`,
+            R`[[-C site .]] = ادخل الفولدر وخد كل اللي جواه، والفك في [[next]]، فولدر محدش بيزوره. المسار هناك من غير [[/]] في أوله، فبيتحسب من فولدر اليوزر [[/home/u742]].`,
             R`المقارنة: [[identical]]، أو اسم كل ملف ناقص أو زيادة أو مختلف.`,
             R`الخطوات كلها مع بعض: ارفع، اثبت، بدّل. لو الإثبات فشل بيقف.`,
             R`نفس الحكاية، بس بيبعت الملفات اللي **محتواها** اتغيّر، حتى لو بنفس الاسم.`,
@@ -2251,12 +2251,20 @@ docker exec -i plants-host sh -c 'cat > /home/u742/.ssh/authorized_keys; chown u
 
 ## ٢. العدد مش دليل
 
-رفعت ٦٤ ملف في [[next]]، وواحد منهم اتقطع بعد ٤٠٩٦ بايت (زي نقل وقع في النص):
+رفعت الـ ٦٣ ملف في [[next]] (سطر [[tar]] اللي في المثال)، وبعدها كتبت نص صورة واحدة بس فوق الكاملة، زي نقل وقع في النص:
+
+~~~bash
+source ./conn.sh
+"$__{SSH[@]}" 'head -c 4096 > site/next/img/leaf-33.bin' < site/img/leaf-33.bin
+(cd site; find . -type f | LC_ALL=C sort) > here.txt
+"$__{SSH[@]}" 'cd site/next; find . -type f' < /dev/null | LC_ALL=C sort > there.txt
+wc -l here.txt there.txt; comm -3 here.txt there.txt | wc -l
+~~~
 
 ~~~text
-  64 here.txt
-  64 there.txt
-comm -3 here.txt there.txt | wc -l
+  63 here.txt
+  63 there.txt
+ 126 total
 0
 ~~~
 
@@ -2335,6 +2343,8 @@ bash verify.sh فولدر-فاضي …/next          EMPTY LIST: nothing was com
 set -euo pipefail
 source ./conn.sh
 R=/home/u742/site
+"$__{SSH[@]}" "mkdir $R/uploading" </dev/null || { echo "LOCKED: another upload is running, or one died. If nobody is uploading: rmdir $R/uploading"; exit 3; }
+trap '"$__{SSH[@]}" "rmdir $R/uploading" </dev/null' EXIT
 "$__{SSH[@]}" "rm -rf $R/next && mkdir -p $R/next" </dev/null
 tar czf - -C "$1" . | "$__{SSH[@]}" "tar xzf - -C $R/next"
 bash verify.sh "$1" "$R/next"
@@ -2343,20 +2353,33 @@ echo "live now: $("$__{SSH[@]}" "grep -o '<h1>[^<]*' $R/live/index.html" </dev/n
 ~~~
 
 ~~~text bash put.sh site
-identical: 64 files
-live now: <h1>Plants v2
+identical: 63 files
+live now: <h1>Plants v1
 ~~~
 
-[[set -e]] هو القفل: [[verify.sh]] لو خرج بـ 1، سطر التبديل مبيتنفذش. جرّبت أقطع الـ stream بعد ٩٠ ألف بايت ([[| head -c 90000 |]] في النص):
+- [[set -e]] هو اللي بيحمي الموقع: [[verify.sh]] لو خرج بـ 1، سطر التبديل مبيتنفذش.
+- [[mkdir $R/uploading]] علامة «فيه رفع شغال». [[mkdir]] بينجح لواحد بس، حتى لو اتنين كتبوه في نفس اللحظة. من غيرها رفعتين مع بعض (انت وزميلك، أو انت والـ CI) هيمسحوا [[next]] من تحت بعض، وممكن التانية تمسح بعد ما الأولى اتأكدت وقبل ما تبدّل. جرّبت الاتنين مع بعض:
+
+~~~text
+B mkdir: can't create directory '/home/u742/site/uploading': File exists
+B LOCKED: another upload is running, or one died. If nobody is uploading: rmdir /home/u742/site/uploading
+A identical: 64 files
+A live now: <h1>Plants v3
+~~~
+
+- [[trap … EXIT]] بيشيل العلامة لما السكربت يخلص، نجح أو فشل. لو النت قطع خالص هتفضل، والرسالة بتقولك تشيلها إزاي.
+
+وجرّبت أقطع الـ stream بعد ٩٠ ألف بايت ([[| head -c 90000 |]] في النص، التمرين الرابع):
 
 ~~~text
 tar: -: Cannot write: Broken pipe
+tar: Error is not recoverable: exiting now
 tar: unexpected end of file
 tar: short read
 exit=1
 ~~~
 
-والموقع فضل [[Plants v3]] زي ما هو. والرجوع للي قبله تبديل عكسي على السيرفر:
+والموقع فضل على النسخة اللي كانت شغالة. والرجوع للي قبله تبديل عكسي على السيرفر:
 
 ~~~bash
 ssh … 'set -e; cd /home/u742/site; mv live bad; mv prev live; mv bad prev'
@@ -2399,7 +2422,7 @@ ssh … 'set -e; cd /home/u742/site; mv live bad; mv prev live; mv bad prev'
 - تعمل مفتاح جديد والمشكلة في البورت.
 - تفك الأرشيف فوق الموقع الشغال.`,
           },
-          sol: R`[[find | wc -l]] على الطرفين [[64]]، و [[comm -3]] بيقول صفر فروق. [[verify.sh]] قال [[DIFFERENT ./img/leaf-33.bin]] وخرج بـ 1، ولو كان جوه [[put.sh]] مكانش هيبدّل.
+          sol: R`[[find | wc -l]] على الطرفين [[63]]، و [[comm -3]] بيقول صفر فروق. [[verify.sh]] قال [[DIFFERENT ./img/leaf-33.bin]] وخرج بـ 1، ولو كان جوه [[put.sh]] مكانش هيبدّل.
 
 اتجرّب من Git Bash على ويندوز 11 لـ [[alpine:3.20]] فيه OpenSSH (المفتاح في فولدر المعمل). اليوزر والموقع مخترعين.`,
           ref: [
@@ -2427,10 +2450,10 @@ diff <(cd site && find . -type f -exec md5sum {} + | LC_ALL=C sort -k2) \
 
 ~~~text الناتج
 upload OK
-9c9
-< a89807f3c1b2ba63cce4db53d6a421fe *./img/leaf-10.bin
+11c11
+< 66be7a64a356a08e842f4f44261654b6 *./img/leaf-10.bin
 ---
-> aef46626c2b835f98b1245d367699fc9 *./img/leaf-10.bin
+> e8150d4897150ba125e97f4c7603bc61 *./img/leaf-10.bin
 ~~~
 
 - الاتنين على نفس الجهاز، فمش محتاجين نشيل النجمة.
@@ -2451,6 +2474,8 @@ list='find . -type f -exec md5sum {} +'
 comm -23 "$tmp/here" "$tmp/there" | cut -c35- > "$tmp/send"
 [ -s "$tmp/send" ] || { echo "nothing to send"; bash verify.sh "$1" "$R/live"; exit; }
 sed 's/^/send /' "$tmp/send"
+"$__{SSH[@]}" "mkdir $R/uploading" </dev/null || { echo "LOCKED: another upload is running, or one died"; exit 3; }
+trap '"$__{SSH[@]}" "rmdir $R/uploading" </dev/null; rm -rf "$tmp"' EXIT
 "$__{SSH[@]}" "rm -rf $R/next && cp -a $R/live $R/next" </dev/null
 tar czf - -C "$1" -T "$tmp/send" | "$__{SSH[@]}" "tar xzf - -C $R/next"
 bash verify.sh "$1" "$R/next"
@@ -2460,10 +2485,10 @@ echo "live now: $("$__{SSH[@]}" "grep -o '<h1>[^<]*' $R/live/index.html" </dev/n
 
 ~~~text الناتج (غيّرت صورة وصفحة، وزوّدت ملف)
 send ./img/leaf-20.bin
-send ./index.html
 send ./img/new leaf.txt
-identical: 65 files
-live now: <h1>Plants v3
+send ./index.html
+identical: 64 files
+live now: <h1>Plants v2
 ~~~
 
 - الترتيب هنا بالسطر كله ([[sort]] من غير [[-k2]]) لأن [[comm]] بيقارن السطر كله: بصمة واسم مع بعض. فملف بنفس الاسم وبصمة تانية بيبان «عندك بس». ده الفرق عن مقارنة الأسامي.

@@ -688,7 +688,7 @@ node stamp.mjs site`,
           pre: ["nginx/proxy_cache", { to: "nginx/كاش الملفات الثابتة", why: R`[[expires]] و [[immutable]] و الـ 304` }],
           teach: R`## المعمل: الاستضافة والـ CDN في nginx واحد
 
-الـ CDN في الآخر سيرفر بيسأل استضافتك مرة ويحفظ الرد. nginx بـ [[proxy_cache]] بيعمل نفس الشغلانة. بلوكين في ملف واحد: [[8081]] الاستضافة، و [[8080]] الـ CDN.
+الـ CDN في الآخر سيرفر بيسأل استضافتك مرة ويحفظ الرد. nginx بـ [[proxy_cache]] بيعمل نفس الشغلانة. بلوكين في ملف واحد: [[8081]] الاستضافة، و [[8080]] الـ CDN. اعمل فولدر فاضي وجواه [[mkdir -p site/js]]، وحط الملفات دي فيه بأساميها.
 
 ~~~text default.conf
 proxy_cache_path /tmp/edge keys_zone=edge:1m max_size=20m inactive=60m;
@@ -800,7 +800,7 @@ Uncaught ReferenceError: renderRecipes is not defined
 # who.sh <file on disk> <origin url> <cdn url> : النسخة القديمة واقفة فين؟
 set -o pipefail
 sum() { md5sum | cut -c1-8; }
-disk=$(sum < "$1")
+disk=$(sum < "$1") || { echo "no such file on disk"; exit 2; }
 origin=$(curl -fsS "$2" | sum) || { echo "origin did not answer"; exit 2; }
 edge=$(curl -fsS "$3" | sum) || { echo "cdn did not answer"; exit 2; }
 echo "disk $disk   origin $origin   cdn $edge"
@@ -913,7 +913,7 @@ bash look.sh … omar      <li>lentil soup (40 min)</li>
 
 ## ٥. الكلمات التلاتة بالقياس
 
-ملف لكل كلمة، وصفحة بتنادي التلاتة، ونفس الزائر فتحها مرتين. ده لوج الاستضافة:
+ملف لكل كلمة، وصفحة بتنادي التلاتة، ونفس الزائر فتحها مرتين (الصفحة والملفات بالأوامر كاملة في التمرين التاني). ده لوج الاستضافة:
 
 ~~~text headers.conf (للتجربة دي)
 location / {
@@ -981,7 +981,7 @@ location = /js/never.js { add_header Cache-Control "no-store"; }
 ~~~
 
 الغلطة الشائعة في (أ): purge للـ CDN. هو أصلًا سليم، ومش هيغيّر حاجة عند العميل.` },
-            { lvl: 'تطبيق', t: R`**توقّع وشغّل:** صفحة بتنادي [[keep.js]] ([[max-age=600]]) و [[ask.js]] ([[no-cache]]) و [[never.js]] ([[no-store]]). نفس الزائر فتحها مرتين. اكتب سطور لوج الاستضافة للزيارة التانية قبل ما تشغّل. وبعدين غيّر محتوى التلات ملفات وافتح مرة تالتة: مين هيبان جديد؟`, done: R`التوقع مكتوب، والتالتة: اتنين جداد وواحد قديم.`, sol: R`~~~bash
+            { lvl: 'تطبيق', t: R`**توقّع وشغّل:** صفحة بتنادي [[keep.js]] ([[max-age=600]]) و [[ask.js]] ([[no-cache]]) و [[never.js]] ([[no-store]]). نفس الزائر فتحها مرتين. (الـ [[headers.conf]] بتاع التجربة دي في القسم ٥: حطه مكان القديم واعمل reload.) اكتب سطور لوج الاستضافة للزيارة التانية قبل ما تشغّل. وبعدين غيّر محتوى التلات ملفات وافتح مرة تالتة: مين هيبان جديد؟`, done: R`التوقع مكتوب، والتالتة: اتنين جداد وواحد قديم.`, sol: R`~~~bash
 for f in keep ask never; do echo "document.title += ' $f:1'" > site/js/$f.js; done
 echo '<script src="js/keep.js"></script><script src="js/ask.js"></script><script src="js/never.js"></script><ul id="t"></ul><script>t.textContent = document.title</script>' > site/cmp.html
 bash look.sh http://127.0.0.1:8098/cmp.html ali; bash look.sh http://127.0.0.1:8098/cmp.html ali
