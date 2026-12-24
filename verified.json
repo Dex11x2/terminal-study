@@ -18299,6 +18299,11 @@
   "date": "2026-10-06",
   "on": "sec01 lab (Express 5 + Postgres 16, Docker, 127.0.0.1)"
  },
+ "sec|إشعار دفع مزوّر بيعدّي": {
+  "hash": "e0a6243e3c7f",
+  "date": "2026-12-24",
+  "on": "docker node:24-alpine, Node 24 on Windows"
+ },
  "sec|الأساسيات": {
   "hash": "5f5efdd77372",
   "date": "2026-10-06",
