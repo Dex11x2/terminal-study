@@ -244,6 +244,11 @@ grep -c " 500 " access.log
 history | grep docker
 ps aux | grep node`,
           try: "اعرض آخر أوامر استخدمت فيها git بـ [[history | grep git | tail -5]].",
+          ref: [
+            { t: R`Bash manual: Pipelines`, url: "https://www.gnu.org/software/bash/manual/bash.html#Pipelines" },
+            { t: R`mkfifo(1)`, url: "https://man7.org/linux/man-pages/man1/mkfifo.1.html" },
+            { t: R`yes(1)`, url: "https://man7.org/linux/man-pages/man1/yes.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** [[history | grep git | tail -5]].`, done: R`طلع ٥ سطور على الأكتر، وكل واحد فيه [[git]] وجنبه رقمه في الـ history، والأرقام طالعة لتحت (آخر واحد هو أحدث أمر).`, sol: R`~~~bash
 history | grep git | tail -5
@@ -490,6 +495,12 @@ ali@lab:~/x$ diff <(echo a) <(echo b); echo <(true)
 echo "NODE_ENV=development" >> .env
 ls -la > files.txt`,
           try: "اعمل .env بسطرين بالطريقتين، وبعدين جرب [[>]] تاني ولاحظ السطر القديم راح.",
+          ref: [
+            { t: R`Bash manual: Redirections`, url: "https://www.gnu.org/software/bash/manual/bash.html#Redirections" },
+          ],
+          pre: [
+            { to: "bash/|", why: R`التوجيه والـ pipe بيكمّلوا بعض` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[echo "PORT=3000" > .env]] و [[echo "DEBUG=true" >> .env]] و [[cat .env]]، وبعدين [[echo "PORT=4000" > .env]] و [[cat .env]] تاني.`, done: R`أول [[cat]] فيه سطرين، والتاني فيه سطر واحد بس [[PORT=4000]]: [[>]] فضّى الملف قبل ما يكتب.`, sol: R`~~~bash
 echo "PORT=3000" > .env
@@ -731,6 +742,12 @@ forced
 ls not-here 2> errors.txt
 find / -name "*.conf" 2>/dev/null`,
           try: "جرب [[ls not-here]] عادي، وبعدين [[ls not-here 2>/dev/null]] ولاحظ الـ error اختفى.",
+          ref: [
+            { t: R`Bash manual: Redirections`, url: "https://www.gnu.org/software/bash/manual/bash.html#Redirections" },
+          ],
+          pre: [
+            { to: "bash/> و >>", why: R`2>&1 توجيه للأخطاء` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[ls not-here]] وبعدين [[ls not-here 2>/dev/null]] و [[echo $?]].`, done: R`الأولى طبعت [[No such file or directory]]، والتانية مطبعتش حاجة بس [[$?]] لسه 2: [[/dev/null]] بيخفي الرسالة مش الفشل.`, sol: R`~~~bash
 ls not-here
@@ -982,6 +999,9 @@ find: ‘/var/cache/ldconfig’: Permission denied
 mkdir app || echo "already exists"
 cd ~/lab; ls`,
           try: "اكتب [[mkdir app && echo done]] مرتين. في المرة التانية هيفشل ومش هيطبع done.",
+          ref: [
+            { t: R`Bash manual: Lists of Commands`, url: "https://www.gnu.org/software/bash/manual/bash.html#Lists" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[mkdir app && echo done]] مرتين ورا بعض.`, done: R`الأولى طبعت [[done]]، والتانية طبعت [[File exists]] بس ومطبعتش [[done]]: [[&&]] بيكمّل بس لو اللي قبله نجح.`, sol: R`~~~bash
 mkdir app && echo done
@@ -1169,6 +1189,10 @@ C ran though A succeeded
 cp app.log app-$(date +%F).log
 echo "Files: $(ls | wc -l)"`,
           try: "انسخ أي ملف بإسم فيه تاريخ النهارده.",
+          ref: [
+            { t: R`Bash manual: Command Substitution`, url: "https://www.gnu.org/software/bash/manual/bash.html#Command-Substitution" },
+            { t: R`expr(1)`, url: "https://man7.org/linux/man-pages/man1/expr.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[echo "Today is $(date +%F)"]].`, done: R`طبع التاريخ بالشكل [[YYYY-MM-DD]] (سنة بـ ٤ أرقام، وبعدها الشهر واليوم برقمين)، وده الشكل اللي بيترتّب صح لو حطيته في أسامي الملفات.`, sol: R`~~~bash
 echo "Today is $(date +%F)"
@@ -1402,6 +1426,13 @@ exit=1
           example: R`find . -name "*.tmp" -print0 | xargs -0 rm
 cat urls.txt | xargs -n1 curl -sI`,
           try: "اعمل 3 ملفات tmp بـ [[touch a.tmp b.tmp c.tmp]] وامسحهم بـ find و xargs.",
+          ref: [
+            { t: R`xargs(1)`, url: "https://man7.org/linux/man-pages/man1/xargs.1.html" },
+          ],
+          pre: [
+            { to: "bash/|", why: R`xargs بياخد من pipe` },
+            { to: "bash/find", why: R`أشهر استخدام: find | xargs` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[touch a.tmp b.tmp c.tmp]] وبعدين [[find . -name "*.tmp" -print0 | xargs -0 rm]].`, done: R`[[ls *.tmp]] بيقول [[No such file or directory]]: التلاتة اتمسحوا في أمر [[rm]] واحد.`, sol: R`~~~bash
 touch a.tmp b.tmp c.tmp
