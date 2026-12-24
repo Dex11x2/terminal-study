@@ -2828,12 +2828,12 @@ $ python3 -c "print(SystemExit.__mro__)"
 **الغلطة الشائعة:** سكربت بيلف على ملفات وفيه [[except: continue]]. مش هتعرف توقفه بـ Ctrl+C: كل دوسة بتتمسك ويروح للملف اللي بعده.` },
             { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[users.csv]] فيه [[name,email,age]] و ٦ صفوف، منهم صف إيميله من غير [[@]] وصف السن فيه [[abc]]. اكتب [[validate.py]] بيطبع على stdout عدد الصفوف السليمة، وعلى stderr كل صف غلط برقم سطره، ويخرج بـ ١ لو فيه غلط.`, done: R`stdout فيه [[4 valid rows]] بس، و stderr فيه سطرين برقم السطر والسبب، و [[python validate.py users.csv > ok.txt]] خلّى الملف فيه السطر السليم بس والأخطاء ظهرت على الشاشة، والـ exit code ١.`, sol: R`~~~csv users.csv
 name,email,age
-سارة,sara@example.com,29
-كريم,karim.example.com,31
-منى,mona@example.com,42
-علي,ali@example.com,abc
-هدى,hoda@example.com,35
-عمر,omar@example.com,27
+sara,sara@example.com,29
+karim,karim.example.com,31
+mona,mona@example.com,42
+ali,ali@example.com,abc
+hoda,hoda@example.com,35
+omar,omar@example.com,27
 ~~~
 
 ~~~python validate.py
@@ -3292,8 +3292,8 @@ for row in range(1, 4):
 **الغلطة الشائعة:** تحط [[:^7]] على المتغير الغلط، زي [[f"{'*':^7}" * n]]، فتتكرر الخانة كلها مش النجمة. اعمل النص الأول ([['*' * n]]) وبعدين وسّطه. ولو العرض متغير: [[{text:^{width}}]]، القوس جوه القوس.` },
             { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** بيانات جاية من CSV: [[price = row["price"]]] وبعدها [[print(f"{price:.2f}")]]. شغّله.`, done: R`[[ValueError: Unknown format code 'f' for object of type 'str']] لأن كل حاجة من CSV نص، وصلّحته بـ [[float(price)]] (أو [[Decimal]] للفلوس)، وبقى بيطبع [[12.50]].`, sol: R`~~~csv items.csv
 item,price
-قهوة,12.5
-شاي,7
+coffee,12.5
+tea,7
 ~~~
 
 ~~~python prices.py
@@ -3313,7 +3313,7 @@ Traceback (most recent call last):
             ^^^^^^^^^^^
 ValueError: Unknown format code 'f' for object of type 'str'
 $ python3 -c "import csv; print(next(csv.DictReader(open('items.csv', encoding='utf-8'))))"
-{'item': 'قهوة', 'price': '12.5'}
+{'item': 'coffee', 'price': '12.5'}
 ~~~
 
 الأمر التاني بيوري السبب: [['12.5']] بين علامات تنصيص. ملف CSV نص كله، ومفيش فيه حاجة بتقول «ده رقم». و [[f]] (كسور ثابتة) شكل للأرقام بس، فـ Python بيقول: مش عارف أطبّق [['f']] على [['str']].
@@ -3332,8 +3332,8 @@ print(f"الإجمالي: {total:.2f}")
 ~~~
 
 ~~~text الناتج: python3 prices.py
-قهوة: 12.50
-شاي: 7.00
+coffee: 12.50
+tea: 7.00
 الإجمالي: 19.50
 ~~~
 
