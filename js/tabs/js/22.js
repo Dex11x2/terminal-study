@@ -2609,7 +2609,290 @@ console.log(format(addMonths(new Date(2026, 0, 31), 1), "yyyy-MM-dd"));
 console.log(differenceInCalendarDays(new Date(2026, 11, 25), new Date(2026, 8, 29)));
 console.log(new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date("2026-09-29T21:30:00Z")));
 console.log(dayjs("2026-01-31").add(1, "month").format("YYYY-MM-DD"));`
-        }
+        },
+        {
+          cmd: "العرض ينزل لوحده يوم واحد فبراير",
+          title: R`العرض الجديد يبدأ لوحده نص الليل بتوقيت القاهرة، والسيرفر UTC: ميعاد في الكود بتوقيت صريح`,
+          pre: ["js/UTC و Intl.DateTimeFormat"],
+          learn: R`تكتب ميعاد مبيتغيّرش من جهاز لجهاز، وتنشر النهارده حاجة بتشتغل بعد أسبوع، وتشوفها بعينك قبل ميعادها بساعة مزيفة.`,
+          out: R`نفس الكود: [[عرض الشتا]] قبل بعشر ثواني، و [[أسبوع الكتاب]] بعد بخمسة.`,
+          desc: R`خلّصت صفحة «أسبوع الكتاب» لمكتبة، ونشرتها. بعد ساعة صاحب المكتبة قال: «لأ، مش النهارده. يوم واحد فبراير، ١٢ بالليل، ولوحدها. وأنا هبقى نايم».
+
+كتبت [[new Date("2027-02-01")]] وجرّبت على جهازك وتمام. العرض هيبدأ في القاهرة الساعة **اتنين** بالليل.`,
+          example: R`const OPENS_AT = Date.parse("2027-02-01T00:00:00+02:00");
+const isLive = (now = Date.now()) => now >= OPENS_AT;
+console.log(isLive() ? "أسبوع الكتاب" : "عرض الشتا");`,
+          try: R`شغّل [[when.mjs]] بـ [[TZ=UTC]] وبتوقيت القاهرة (في PowerShell: [[$env:TZ="UTC"; node when.mjs]]). أنهي سطر بس ثابت في الاتنين؟`,
+          flag: "script",
+          deep: {
+            why: R`الميعاد بيعدّي على تلات ساعات: جهازك، والسيرفر، وجهاز الزائر. لو كل واحد فهم الميعاد بتوقيته، الصفحة هتتغيّر في تلات أوقات، والدفع في وقت رابع.`,
+            how: R`الميعاد **لحظة** واحدة في الدنيا كلها. [[+02:00]] بتقول «نص الليل ده بتوقيت سابق UTC بساعتين»، فالنص كامل ومش محتاج يعرف هو شغال فين. من غيرها JavaScript بيخمّن: تاريخ لوحده = UTC، وتاريخ ومعاه ساعة = توقيت الجهاز.
+
+و [[now]] بتدخل كـ parameter بقيمة افتراضية. في الموقع محدش بيبعتها، وفي الاختبار بتبعت الثانية اللي عايزها.`,
+            when: R`عرض بيبدأ أو بينتهي، تسجيل بيقفل، سعر بيتغيّر أول الشهر، امتحان بيتفتح في ميعاد.`,
+            mistakes: R`تكتب [[+02:00]] طول السنة في بلد فيها توقيت صيفي (القاهرة في الصيف [[+03:00]]). تنشر الكود وتنسى الداتا اللي بيعتمد عليها. تتأكد بإنك تغيّر ساعة الكمبيوتر. وتحوّل اللينك القديم وتضيّع [[?utm_source]].`
+          },
+          teach: R`## الميعاد بيتقري إزاي
+
+~~~js when.mjs
+const forms = ["2027-02-01", "2027-02-01T00:00", "2027-02-01T00:00+02:00"];
+const cairo = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", dateStyle: "short", timeStyle: "short" });
+for (const form of forms) console.log(form.padEnd(24), "بيفتح في القاهرة:", cairo.format(new Date(form)));
+~~~
+
+~~~text
+TZ=UTC (السيرفر)
+2027-02-01               بيفتح في القاهرة: 01/02/2027, 02:00
+2027-02-01T00:00         بيفتح في القاهرة: 01/02/2027, 02:00
+2027-02-01T00:00+02:00   بيفتح في القاهرة: 01/02/2027, 00:00
+
+TZ=Africa/Cairo (جهازك)
+2027-02-01               بيفتح في القاهرة: 01/02/2027, 02:00
+2027-02-01T00:00         بيفتح في القاهرة: 01/02/2027, 00:00
+2027-02-01T00:00+02:00   بيفتح في القاهرة: 01/02/2027, 00:00
+~~~
+
+السطر التاني هو الفخ: على جهازك صح، وعلى السيرفر متأخر ساعتين. آخر سطر بس واحد في الاتنين.
+
+---
+
+## الكود
+
+~~~js offer.js
+// أول فبراير، نص الليل بتوقيت القاهرة. الـ +02:00 جزء من الميعاد
+export const OPENS_AT = Date.parse("2027-02-01T00:00:00+02:00");
+
+export const isLive = (now = Date.now()) => now >= OPENS_AT;
+
+// الخطة القديمة بتختفي من العرض بعد الميعاد، حتى لو الداتابيز لسه متحدّثتش
+export function visiblePlans(plans, now = Date.now()) {
+  return plans.filter((p) => (p.id === "winter" ? !isLive(now) : p.id === "book-week" ? isLive(now) : true));
+}
+
+// بيرجّع العنوان اللي المفروض يتفتح، أو null لو إنت في المكان الصح
+export function redirectFor(href, now = Date.now()) {
+  const url = new URL(href, "https://shop.test");
+  if (url.pathname === "/winter" && isLive(now)) url.pathname = "/book-week";
+  else if (url.pathname === "/book-week" && !isLive(now) && !url.searchParams.has("preview")) url.pathname = "/winter";
+  else return null;
+  return url.pathname + url.search;
+}
+~~~
+
+- **[[OPENS_AT]]** في مكان واحد. الصفحة الرئيسية والدفع واللينكات القديمة كلهم بيسألوا [[isLive]].
+- **[[visiblePlans]]** بتخفي الخطة القديمة من **العرض**، حتى لو لسه مفتوحة في الداتابيز.
+- **[[redirectFor]]** بترجّع [[url.search]] مع المسار: من غيرها كل زوار الإعلان هيبانوا «من غير مصدر».
+- **[[?preview]]** لصاحب المكتبة يراجع الصفحة قبل الميعاد. الصفحة في الحالة دي تحط لنفسها [[<meta name="robots" content="noindex">]] عشان جوجل ميحفظش عرض لسه منزلش.
+
+---
+
+## ليه كده؟ البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| ترجّع النسخة القديمة من الموقع وتنشر يومها | حد لازم يصحى. والرجوع بيرجّع كمان أي تصليح نزل معاها |
+| نسخة جاهزة، و cron يبدّلها يوم ١ | أي نشر في الأسبوع ده هيتمسح لما النسخة القديمة تتبدّل مكانه |
+| ميعاد في الكود | الكود والتصليحات اللي بعده ماشيين مع بعض |
+
+---
+
+## الداتا ليها ميعاد هي كمان
+
+رجّعت الصفحة القديمة، ومكان «عرض الشتا» طلع فاضي. السبب: لما نشرت أول مرة، قفلت خطة [[winter]] في الداتابيز. الكود القديم رجع، والداتا اللي محتاجها لأ.
+
+القاعدة: **أي تعديل في الداتا الكود الشغال معتمد عليه ينزل مع الكود أو بعده، مش قبله.** فهنا: افتح [[winter]] تاني النهارده، واقفلها يوم ١.
+
+والمتصفح ميقدرش يقفل حاجة في الداتابيز، فده سكربت على السيرفر، وفيه حارس:
+
+~~~js guard.mjs
+import { OPENS_AT } from "./offer.js";
+
+const now = Number(process.env.NOW ? Date.parse(process.env.NOW) : Date.now());
+const go = process.argv.includes("--go");
+
+if (now < OPENS_AT) {
+  console.log("لسه بدري:", new Date(OPENS_AT).toISOString());
+  process.exit(0);
+}
+console.log(go ? "قفلت خطة winter في الداتابيز" : "تجربة: كنت هقفل خطة winter");
+~~~
+
+~~~text
+node guard.mjs                                       لسه بدري: 2027-01-31T22:00:00.000Z
+NOW=2027-02-01T00:05+02:00 node guard.mjs            تجربة: كنت هقفل خطة winter
+NOW=2027-02-01T00:05+02:00 node guard.mjs --go       قفلت خطة winter في الداتابيز
+~~~
+
+لو حد شغّله بدري بالغلط، بيمشي من غير ما يلمس حاجة. ومن غير [[--go]] بيقول كان هيعمل إيه بس. وبعدها سطر cron بيشغّله ٢٢:٠٠ بتوقيت UTC يوم ٣١ يناير، يعني نص الليل في القاهرة (تاب bash، دروس cron).
+
+---
+
+## شوفه قبل ميعاده
+
+**١. في Node** الوقت parameter، فالاختبار جدول: لينك × وقت.
+
+~~~js offer.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isLive, visiblePlans, redirectFor } from "./offer.js";
+
+const before = Date.parse("2027-01-31T23:59:59+02:00");
+const after = Date.parse("2027-02-01T00:00:00+02:00");
+
+test("الثانية اللي قبل، والثانية نفسها", () => {
+  assert.equal(isLive(before), false);
+  assert.equal(isLive(after), true);
+});
+
+test("خطة واحدة ظاهرة في كل وقت", () => {
+  const plans = [{ id: "monthly" }, { id: "winter" }, { id: "book-week" }];
+  const ids = (now) => visiblePlans(plans, now).map((p) => p.id);
+  assert.deepEqual(ids(before), ["monthly", "winter"]);
+  assert.deepEqual(ids(after), ["monthly", "book-week"]);
+});
+
+const table = [
+  ["/winter?utm_source=ad", before, null],
+  ["/winter?utm_source=ad", after, "/book-week?utm_source=ad"],
+  ["/book-week", before, "/winter"],
+  ["/book-week?preview", before, null],
+  ["/book-week", after, null],
+];
+for (const [href, now, want] of table) {
+  test($__bt$__{href} $__{now === before ? "قبل" : "بعد"} ← $__{want ?? "افضل مكانك"}$__bt, () => {
+    assert.equal(redirectFor(href, now), want);
+  });
+}
+~~~
+
+~~~text node --test offer.test.mjs   (نفس النتيجة بـ TZ=UTC وبتوقيت القاهرة)
+✔ الثانية اللي قبل، والثانية نفسها
+✔ خطة واحدة ظاهرة في كل وقت
+✔ /winter?utm_source=ad قبل ← افضل مكانك
+✔ /winter?utm_source=ad بعد ← /book-week?utm_source=ad
+✔ /book-week قبل ← /winter
+✔ /book-week?preview قبل ← افضل مكانك
+✔ /book-week بعد ← افضل مكانك
+~~~
+
+**٢. في المتصفح** بساعة مزيفة. الملف ده لنسخة التجربة بس، قبل أي سكربت:
+
+~~~js clock.js
+// يتحط قبل أي سكربت تاني: كل الصفحة تفتكر إن الوقت هو اللي في ?now=
+const fake = new URLSearchParams(location.search).get("now");
+if (fake) {
+  const RealDate = Date;
+  const offset = RealDate.parse(fake) - RealDate.now();
+  globalThis.Date = class extends RealDate {
+    constructor(...args) {
+      if (args.length) super(...args);
+      else super(RealDate.now() + offset);
+    }
+    static now() { return RealDate.now() + offset; }
+  };
+}
+~~~
+
+[[class extends Date]]: [[new Date()]] من غير حاجة بيرجّع الوقت المزيف، و [[new Date("2027-…")]] بيفضل زي ما هو. و [[offset]] بدل رقم ثابت عشان الساعة تفضل **ماشية**. ومتغيّرش ساعة الكمبيوتر نفسه: شهادات HTTPS والدخول هيقعوا معاها.`,
+          lines: [
+            R`اللحظة كاملة: تاريخ وساعة وفرق التوقيت. [[Date.parse]] بترجّعها رقم مللي ثانية.`,
+            R`«الوقت دلوقتي» قيمة افتراضية: الموقع مبيبعتهاش، والاختبار بيبعت اللي عايزه.`,
+            R`نفس السؤال في كل مكان في الموقع، بدل ما كل صفحة تكتب الميعاد.`,
+          ],
+          sol: R`آخر سطر بس: [[2027-02-01T00:00+02:00]] بيفتح ٠٠:٠٠ في الاتنين.
+
+الأول ثابت كمان، بس ثابت على **غلط**: تاريخ من غير ساعة بيتقري UTC، يعني ٢ بالليل في القاهرة.
+
+اتشغّل في Node 24 بالتوقيتين، والصفحة في Chrome.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** التسجيل في كورس بيقفل «١٥ يوليو نص الليل بتوقيت القاهرة». زميلك كتب [["2027-07-15T00:00:00+02:00"]]. فيه مشكلة؟ أكّدها بسطر.`, done: R`طلع الفرق ساعة، وعرفت الرقم الصح.`, sol: R`~~~js
+const cairo = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", dateStyle: "short", timeStyle: "short" });
+console.log(cairo.format(new Date("2027-07-15T00:00:00+02:00")));
+console.log(cairo.format(new Date("2027-07-15T00:00:00+03:00")));
+~~~
+
+~~~text
+15/07/2027, 01:00
+15/07/2027, 00:00
+~~~
+
+في يوليو القاهرة على التوقيت الصيفي: [[+03:00]]. الـ [[+02:00]] صح في الشتا بس.
+
+**القاعدة:** بعد ما تكتب أي ميعاد، اطبعه بـ [[timeZone]] بتاعت البلد واقراه بعينك. ولو المواعيد كتير وبتتغيّر، سيب المكتبة تحسب الفرق (درس «date-fns و dayjs و Temporal»).` },
+            { lvl: 'تطبيق', t: R`**صلّح التجربة:** الصفحة دي بتخزّن بلد الزائر ٣ أيام. البلد المتخزّنة SA. جرّبت بـ [[?now=2027-02-01T00:00:05+02:00]] فالبلد اتنسيت و «سأل من جديد». الموقع مكسور؟ صلّح **التجربة** من غير ما تلمس الصفحة.
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>العرض</title>
+<h1></h1>
+<p id="country"></p>
+<script src="clock.js"></script>
+<script type="module">
+  import { isLive } from "./offer.js";
+  document.querySelector("h1").textContent = isLive() ? "أسبوع الكتاب" : "عرض الشتا";
+
+  // البلد متخزّنة بصلاحية ٣ أيام. لو خلصت، بيسأل من جديد
+  const saved = JSON.parse(localStorage.getItem("country") ?? "null");
+  const fresh = saved && Date.now() - saved.at < 3 * 86_400_000;
+  document.querySelector("#country").textContent = fresh ? "من المتخزّن: " + saved.code : "سأل من جديد";
+</script>
+</html>
+~~~`, done: R`الساعة المزيفة شغالة، والصفحة كاتبة [[من المتخزّن: SA]].`, sol: R`~~~text
+من غير now                          عرض الشتا / من المتخزّن: SA
+?now=2027-01-31T23:59:50%2B02:00    عرض الشتا / سأل من جديد
+?now=2027-02-01T00:00:05%2B02:00    أسبوع الكتاب / سأل من جديد
+~~~
+
+الموقع سليم. [[at]] اتكتبت بالساعة **الحقيقية**، والصفحة دلوقتي فاكرة إنها بعدها بشهر ونص، فالـ ٣ أيام خلصوا.
+
+الحل: اكتب المتخزّن والساعة المزيفة شغالة. افتح الصفحة بـ [[?now=…]]، ومن الـ Console:
+
+~~~js
+localStorage.setItem("country", JSON.stringify({ code: "SA", at: Date.now() }));
+location.reload();
+~~~
+
+~~~text
+أسبوع الكتاب / من المتخزّن: SA
+~~~
+
+[[Date.now()]] هنا بترجّع الوقت المزيف، فالاتنين على نفس الساعة. و [[%2B]] هي [[+]]: في الـ query، [[+]] لوحدها بتتقري مسافة.
+
+**امسح [[country]] بعد التجربة**، لأن تاريخها دلوقتي في المستقبل.` },
+            { lvl: 'تحدي', t: R`**الترتيب:** صفحة إعلان قديمة لسه مفتوحة وبتبيع «باقة ٣ شهور» كده: [[plan.durations[Math.max(0, plan.durations.findIndex((d) => d.months === 3 && d.active))]]]. إنت ناوي تقفل الـ ٣ شهور في الداتابيز الصبح، والكود الجديد ينزل بالليل. اليوم ده فيه إيه؟ وإيه الترتيب الصح؟`, done: R`قلت الزائر هيشتري إيه بالظبط، وكتبت ترتيب خطوتين.`, sol: R`~~~js
+const plan = { durations: [{ months: 6, price: 700, active: true }, { months: 3, price: 420, active: false }] };
+const i = plan.durations.findIndex((d) => d.months === 3 && d.active);
+console.log(i, plan.durations[Math.max(0, i)]);
+~~~
+
+~~~text
+-1 { months: 6, price: 700, active: true }
+~~~
+
+طول اليوم، الصفحة كاتبة «٣ شهور» وبتبيع **٦ شهور بـ ٧٠٠**. [[findIndex]] رجّعت [[-1]]، و [[Math.max(0, -1)]] حوّلتها لأول باقة، أيًا كانت.
+
+**الترتيب الصح:**
+
+1. الكود الجديد الأول، ويستحمل الحالتين: لو المدة مش موجودة يقول «العرض خلص» ويقفل الزرار.
+2. بعده الداتابيز.
+
+ولو اضطريت تعدّل الداتا الأول، الكود ينزل وراها على طول، مش آخر اليوم.
+
+**الدرس التاني:** [[Math.max(0, …)]] و [[?? list[0]]] شكلهم «حماية»، وفي الفلوس بيبيعوا حاجة تانية في صمت. [[-1]] معناها «مش موجود»، فقول كده.` },
+          ],
+          ref: [
+            { t: "MDN: Date time string format", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#date_time_string_format" },
+            { t: "MDN: Date.parse()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse" },
+            { t: "Google: Block indexing with noindex", url: "https://developers.google.com/search/docs/crawling-indexing/block-indexing" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`const at = (form) => new Date(form).toISOString();
+process.env.TZ = "UTC"; console.log("server:", at("2027-02-01T00:00"), at("2027-02-01T00:00+02:00"));
+process.env.TZ = "Africa/Cairo"; console.log("laptop:", at("2027-02-01T00:00"), at("2027-02-01T00:00+02:00"));`, expect: ["server: 2027-02-01T00:00:00.000Z 2027-01-31T22:00:00.000Z", "laptop: 2027-01-31T22:00:00.000Z 2027-01-31T22:00:00.000Z"] },
+          ],
+        },
       ]
     }
 ]);
