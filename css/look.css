@@ -379,7 +379,6 @@ article.cmd blockquote,article.cmd :is(.note,.tip,.callout){border:0;background:
 /* listen buttons wear the platform's blue; the slow one stays quiet */
 :is(.lp-step,.cmd,.projbox) .say-b{background:var(--blue);color:var(--on-blue);box-shadow:none}
 :is(.lp-step,.cmd,.projbox) .say-b.say-slow{background:var(--sf);color:var(--ink);box-shadow:none;border:1px solid var(--field)}
-.x-lp .lp-xp .lp-fx{color:var(--lp-gold)}
 .term .pr,.term .cm{color:var(--sub)}
 :is(.lp-step,.cmd,.projbox) .dict-go{background:var(--blue);color:var(--on-blue);box-shadow:none;border-radius:var(--r);min-height:44px}
 /* the cover is drawn for a card; the search results show it at two thirds */
@@ -390,4 +389,8 @@ article.cmd blockquote,article.cmd :is(.note,.tip,.callout){border:0;background:
 .lp-steps-btn,.lp-step .try .done:has(input:checked){background:none;color:var(--ok);box-shadow:none}
 /* single lines (no speaker): the translation starts under its sentence */
 .de-l:not([class*="de-who-"])>.de-ar{text-align:left;padding-left:90px}
-.x-lp .lp-xp .lp-fx{top:0;inset-inline-start:calc(100% + 2px)}
+.x-lp .lp-xp .lp-fx{top:48px;inset-inline-start:0}
+/* the points that pop up carry their own background, so they read over an answer, a card or the bar */
+.lp-fx,.dict .lp-fx,.hq-o .lp-fx,.x-lp .lp-xp .lp-fx{direction:ltr;background:var(--ok);color:var(--on-ok);border-radius:6px;padding:2px 8px;font:700 var(--t1)/1.5 var(--sans);z-index:30}
+.yt-f{background:var(--sf2)}
+.x-lp :is(.hq-o,.hq,.dict,.ord){position:relative}
