@@ -246,7 +246,7 @@ test("every video has a title", () => {
 exit 0
 ~~~
 
-صفر اختبار، وخروج بـ 0. لو السطر ده في الـ CI، العلامة خضرا للأبد. (اتشغّل على Node 24.22. وغيرها بيتصرّف غير كده: Vitest و Jest بيقعوا لو ملقوش ولا ملف، إلا لو كتبت [[--passWithNoTests]].)
+صفر اختبار، وخروج بـ 0. لو السطر ده في الـ CI، العلامة خضرا للأبد. (اتشغّل على Node 24.22. وغيرها بيتصرّف غير كده، من الوثائق ومجرّبناهوش هنا: Vitest و Jest بيقعوا لو ملقوش ولا ملف، إلا لو كتبت [[--passWithNoTests]].)
 
 ---
 
@@ -562,7 +562,8 @@ function open(file) {
   const version = data.version ?? 1;
   if (version > VERSION) throw new Error($__btmade by a newer version (file version $__{version}, this app reads up to $__{VERSION})$__bt);
   const board = newBoard(data.title), skipped = [];
-  for (const c of data.cards) {
+  const list = version === 1 ? [] : data.cards;   // version 1 wrote its cards as {}: they were never in the file
+  for (const c of list) {
     try { board.cards.set(...readCard(c)); }
     catch (e) { skipped.push({ id: c?.id, why: e.message }); }
   }
@@ -577,7 +578,7 @@ module.exports = { newBoard, addCard, view, save, open };
 | ترجمة صريحة | [[[...board.cards].map(…)]] | قايمة عادية JSON بيعرفها، بدل [[Map]] |
 | التاريخ نص ثابت | [[toISOString()]] | وبيرجع [[Date]] في [[readCard]] |
 | رقم نسخة | [[version: 2]] | عشان الفتح يعرف بيقرا إيه |
-| ملف من غير رقم | [[data.version ?? 1]] | ملفات زمان لسه بتتفتح |
+| ملف من غير رقم = نسخة ١ | [[data.version ?? 1]] | ملفات زمان لسه بتتفتح، بعنوانها ومن غير كروت |
 | ملف أجدد = رفض | [[throw new Error("made by a newer version…")]] | أحسن من إنه يفتحه ناقص ويحفظ فوقه |
 | كارت تالف | [[skipped.push(…)]] | عنصر واحد ميضيّعش اللوحة كلها |
 
@@ -614,8 +615,8 @@ test("open, edit, save, open: the source is still there", () => {
   assert.equal(view(open(file).board.cards.get("c1")), "كلّم <b>السباك</b> <b>النهارده</b>");
 });
 test("a version 1 file still opens", () => {
-  fs.writeFileSync(file, '{"title":"قديم","cards":[{"id":"a","text":"كارت"}]}');
-  assert.deepEqual(open(file).board.cards.get("a"), { text: "كارت", due: null });
+  fs.writeFileSync(file, '{"title":"شغل البيت","cards":{}}');
+  assert.deepEqual(open(file), { board: newBoard("شغل البيت"), skipped: [] });
 });
 test("a file from a newer app is refused, with the reason", () => {
   fs.writeFileSync(file, '{"version":3,"title":"جديد","cards":[]}');
@@ -639,7 +640,15 @@ test("one bad card does not lose the board", () => {
 ℹ fail 0
 ~~~
 
-[[full()]] بترجّع لوحة فيها كل الاحتمالات: كارت بميعاد وكارت من غير. ملف النسخة الأولى مكتوب **بالنص** جوه الاختبار، مش متولّد من [[save]]، لأن [[save]] الجديدة عمرها ما هتطلّع نسخة ١.
+[[full()]] بترجّع لوحة فيها كل الاحتمالات: كارت بميعاد وكارت من غير. ملف النسخة الأولى مكتوب **بالنص** جوه الاختبار، مش متولّد من [[save]]، لأن [[save]] الجديدة عمرها ما هتطلّع نسخة ١. والنص ده منسوخ بالحرف من [[cat]] اللي فوق، مش من دماغنا. وده فرق بيوجع: لو كنا ألّفنا «ملف قديم» شكله معقول ([["cards":[…]]])، الاختبار كان هيبقى أخضر من غير سطر [[version === 1]]، وأول مستخدم عنده ملف قديم بجد كان هيشوف:
+
+~~~text
+TypeError: data.cards is not iterable
+~~~
+
+[[{}]] مش قايمة، فـ [[for…of]] مبتعرفش تلف عليها.
+
+وخد بالك من حدود التصليح: كروت النسخة الأولى **مش هترجع**، لأنها عمرها ما دخلت الملف. احنا وقّفنا الخسارة، ومرجّعناش اللي ضاع، ولازم المستخدم يتقاله كده بصراحة.
 
 **بديل مرفوض:** نصلّح الـ [[Map]] ونسيب الباقي. كان هيقفل البلاغ ده، والبلاغ اللي بعده كان هيبقى «مش عارف أعدّل الكارت».
 
@@ -1002,6 +1011,8 @@ after: notes = 0
 
 **التاني، الملاحظة:** [[mousedown]] على الصورة فتح الخانة وحط فيها الـ focus ([[focusin on note]]). وبعد ما الـ handler خلص، المتصفح عمل شغله هو: دوست على مكان مش بيتكتب فيه، يبقى الـ focus يتشال من الخانة. [[blur]] اشتغل والخانة فاضية، فاتشالت. [[notes = 0]].
 
+ليه مفيش سطر [[focusout on note]] في الناتج؟ لأن [[blur]] بييجي قبل [[focusout]]، والـ handler بتاعنا شال الخانة من الصفحة في [[blur]]، فالحدث اللي بعده حصل لعنصر مبقاش في الصفحة ومطلعش لـ [[window]]. زوّد [["blur"]] في قايمة الأحداث في [[trace.mjs]] وهتشوف السطر الناقص: [[blur on note]]، قبل [[mouseup]] على طول.
+
 الاختبار المتألّف مشافش أي واحدة، لأن [[dispatchEvent("click")]] مفيش قبله [[mousedown]]، و [[dispatchEvent("mousedown")]] مفيش بعده default action.
 
 ---
@@ -1042,6 +1053,8 @@ test("a press on the picture while playing only pauses", async ({ page }) => {
   ok 3 › a press on the picture while playing only pauses
   3 passed
 ~~~
+
+(الأول والتاني من [[real.spec.mjs]] زي ما هم. غيّر سطر الـ [[script]] في [[player.html]] لـ [[player-fixed.js]] وشغّلهم.)
 
 ### الفخ اللي وقعنا فيه واحنا بنكتبه
 
@@ -1176,7 +1189,18 @@ for (const file of ["menu.html", "menu-fixed.html"]) {
 [[<button>]] بيديك ببلاش: بياخد focus بـ Tab، وبيشتغل بـ Enter و Space، وقارئ الشاشة بيقول عليه «زرار». عشان تعمل ده بـ [[div]] محتاج [[tabindex]] و [[role]] و handler للكيبورد، ولسه هتنسى حاجة.
 
 والاختبار الأول أخضر على النسختين، يعني مبيفرّقش بين صفحة ناس بتعرف تستخدمها وصفحة لأ.` },
-            { lvl: 'تحدي', t: R`**قارن بالدليل:** زميلك اقترح يحل باج الملاحظة بـ [[setTimeout(() => document.querySelector(".note")?.focus(), 50)]] مكان [[e.preventDefault()]]. شغّل عليه نفس الاختبارات التلاتة، واكتبله رد في ٣ سطور.`, done: R`عندك ناتج الاختبارات على نسخته، والرد فيه السبب مش «مبحبش الـ setTimeout».`, sol: R`~~~text npx playwright test click/late.spec.mjs
+            { lvl: 'تحدي', t: R`**قارن بالدليل:** زميلك اقترح يحل باج الملاحظة بـ [[setTimeout(() => document.querySelector(".note")?.focus(), 50)]] مكان [[e.preventDefault()]]. شغّل عليه نفس الاختبارات التلاتة، واكتبله رد في ٣ سطور.`, done: R`عندك ناتج الاختبارات على نسخته، والرد فيه السبب مش «مبحبش الـ setTimeout».`, sol: R`النسخة بتاعته، والباقي زي [[player-fixed.js]] بالظبط:
+
+~~~js late.js (الجزء اللي اتغيّر)
+  if (adding) {
+    openNote(e.offsetX, e.offsetY);
+    setTimeout(() => document.querySelector(".note")?.focus(), 50);
+  }
+~~~
+
+و [[late.html]] نسخة من الصفحة بتنده [[late.js]]، و [[late.spec.mjs]] نفس الاختبارات التلاتة على [[late.html]].
+
+~~~text npx playwright test click/late.spec.mjs
   ok 1 › pause stops the player
   x  2 › a note opens where I press, and takes what I type
   ok 3 › a press on the picture while playing only pauses
