@@ -404,6 +404,28 @@ Could not find a part of the path 'C:\...\lab\x\y\z.txt'.
 
 ---
 
+## ٥. ملف مؤقت باسم مضمون: [[New-TemporaryFile]]
+
+~~~powershell
+$tmp = New-TemporaryFile
+$tmp.GetType().Name
+$tmp.Extension
+$tmp.DirectoryName -eq [IO.Path]::GetTempPath().TrimEnd('\')
+$tmp.Length
+Remove-Item $tmp
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+FileInfo
+.tmp
+True
+0
+~~~
+
+[[New-TemporaryFile]] بيعمل ملف **فاضي** ([[Length]] = [[0]]) باسم عشوائي امتداده [[.tmp]] في فولدر الـ temp بتاع اليوزر، ويرجّعه كـ [[FileInfo]]. أحسن من إنك تختار اسم بنفسك ([[$env:TEMP\out.txt]]) لأن مفيش سكربتين هيكتبوا في نفس الملف. وامسحه بنفسك في الآخر ([[Remove-Item $tmp]]، والأحسن جوه [[finally]])، وإلا هيفضل في الـ temp.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب | في bash |
@@ -1040,6 +1062,22 @@ PowerShell is in NonInteractive mode. Read and Prompt functionality is not avail
 
 ---
 
+## ٤. سلة المحذوفات: [[Clear-RecycleBin]]
+
+[[Remove-Item]] بيمسح **على طول** من غير ما يعدّي على سلة المحذوفات. السلة بتتملي من الحذف بالماوس في File Explorer، وده الأمر اللي بيفضّيها:
+
+~~~powershell
+Clear-RecycleBin -DriveLetter C -WhatIf
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطر)
+What if: Performing the operation "Clear-RecycleBin" on target "All of the contents of the Recycle Bin for the 'C:\' drive".
+~~~
+
+[[-WhatIf]] قال هيعمل إيه ومسحش حاجة. من غيره بيسأل تأكيد، و [[-Force]] (حسب التوثيق) بيمسح من غير سؤال. و [[-DriveLetter]] لسلة درايف واحد؛ من غيره كل الدرايفات. اللي بيتمسح من السلة مبيرجعش، فشغّله بـ [[-WhatIf]] الأول.
+
+---
+
 ## الخلاصة
 
 | الخطوة | الأمر |
@@ -1405,6 +1443,37 @@ Attributes          : Archive
 ## فخ: [[.Length]] على فولدر
 
 جربت [[(Get-Item .\src).Length]] على فولدر فطلع [[1]] (في 7.6 و 5.1). الفولدر معندوش خاصية Length أصلًا، فـ PowerShell بيرجّع «عدد الحاجات» اللي في إيدك: object واحد = 1. يعني الرقم ده **مش** حجم. و [[Get-Item .\src | Select-Object Name, Length]] بيوريها صح: عمود Length فاضي. حجم الفولدر بيتحسب بـ Measure-Object.
+
+---
+
+## ٤. [[Set-Item]] و [[Invoke-Item]]
+
+[[Set-Item]] بيغيّر **قيمة** العنصر نفسه، وده معناه حاجة مختلفة حسب الدرايف. على [[C:]] الملفات ملهاش «قيمة» فبيرفض ([[Set-Item notes.txt -Value 'y']] طلّع [[Provider operation stopped because the provider does not support this operation.]] في 7.7 و 5.1)، لكن على [[env:]] و [[variable:]] و [[function:]] بيشتغل:
+
+~~~powershell
+Set-Item -Path env:LAB_MODE -Value 'test'
+$env:LAB_MODE
+Set-Item -Path variable:count -Value 5
+$count
+Set-Item -Path function:Get-Lab -Value { 'lab function' }
+Get-Lab
+'x' | Set-Content notes.txt
+Invoke-Item notes.txt -WhatIf
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+test
+5
+lab function
+What if: Performing the operation "Invoke Item" on target "Item: C:\Users\student\lab\notes.txt".
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Set-Item env:LAB_MODE]] | يعمل متغير بيئة أو يغيّره للجلسة دي، بالظبط زي [[$env:LAB_MODE = 'test']]، وطبعناه بعدها فطلع [[test]] |
+| [[Set-Item variable:count]] | يعمل متغير PowerShell عادي أو يغيّره، بالظبط زي [[$count = 5]]، وطبعناه فطلع [[5]] |
+| [[Set-Item function:Get-Lab]] | يعمل دالة من script block، ونديناها فرجّعت [[lab function]]. مفيد لما اسم الدالة جاي في متغير ومش مكتوب في السكربت |
+| [[Invoke-Item]] | يفتح الملف بالبرنامج المربوط بامتداده، زي الدبل كليك ([[ii]] اختصاره). [[Invoke-Item .]] بيفتح الفولدر في File Explorer. هنا [[-WhatIf]] عشان ميفتحش حاجة |
 
 ---
 

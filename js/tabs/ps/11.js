@@ -1555,6 +1555,42 @@ Add-TerminalIconsColorTheme, Add-TerminalIconsIconTheme, Format-TerminalIcons, G
 
 الموديول بيشتغل في PowerShell 7 هناك برضه، والمقابل في bash و zsh برامج زي [[eza --icons]] و [[lsd]]. (من الـ docs.)
 
+## ٧. دوّر في الـ Gallery قبل ما تسطّب: [[Find-Module]] و [[Find-PSResource]] و [[Get-InstalledModule]]
+
+~~~powershell
+$m = Find-Module -Name Pester -Repository PSGallery
+"$($m.Name) $($m.Version -ge [version]'5.0') $($m.Repository)"
+(Find-Module -Name Pester -AllVersions | Measure-Object).Count -gt 10
+$r = Find-PSResource -Name Pester -Repository PSGallery
+"$($r.Name) $($r.Type) $($r.Version -ge [version]'5.0')"
+(Get-InstalledModule -ErrorAction SilentlyContinue | Measure-Object).Count -ge 0
+Get-InstalledModule -Name Pester -ErrorAction SilentlyContinue | ForEach-Object { 'installed' }
+(Get-Module -ListAvailable Pester | Sort-Object Version -Descending | Select-Object -First 1).Version.ToString()
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (محتاج نت)
+Pester True PSGallery
+True
+Pester Module True
+True
+3.4.0
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Find-Module]] | يدوّر في PowerShell Gallery من غير ما يسطّب: الاسم وآخر نسخة والمخزن. [[-AllVersions]] كل النسخ |
+| [[Find-PSResource]] | نفس الفكرة من PSResourceGet، الموديول الأحدث اللي جاي مع 7.4 وما بعده (مش في 5.1). بيقول النوع ([[Module]] أو [[Script]]) |
+| [[Get-InstalledModule]] | الموديولات اللي اتسطّبت **بـ** [[Install-Module]] بس. Pester مطلعش فيه رغم إنه موجود |
+| [[Get-Module -ListAvailable]] | كل الموديولات اللي PowerShell شايفها، أيًا كان جت منين: Pester [[3.4.0]] جاي مع ويندوز نفسه، وعشان كده [[Get-InstalledModule]] مش شايفه |
+
+الأوامر اللي بتغيّر (من التوثيق، مااتشغّلتش هنا عشان متسطّبش ولا تشيل حاجة من الجهاز):
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Install-PSResource Pester -Scope CurrentUser]] | يسطّب لليوزر بس، البديل الجديد لـ [[Install-Module]] |
+| [[Update-Module Pester]] | يجيب نسخة أحدث، وبيشتغل بس على موديول اتسطّب بـ [[Install-Module]] (غير كده بيطلّع خطأ)، وبيسأل تأكيد إلا بـ [[-Force]] |
+| [[Uninstall-Module Pester -RequiredVersion 5.5.0]] | يشيل نسخة معيّنة، و [[-AllVersions]] يشيل كل النسخ |
+
 ## الخلاصة
 
 ~~~text

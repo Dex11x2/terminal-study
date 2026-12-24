@@ -778,6 +778,80 @@ Skipping checks
 
 ---
 
+## ٨. خلّي [[Get-Help]] يشرح سكربتك (comment-based help)
+
+بلوك تعليق [[<# #>]] جوه الدالة أو في أول السكربت، فيه كلمات مفتاحية زي [[.SYNOPSIS]]، و [[Get-Help]] بيقراه زي help الـ cmdlets بالظبط.
+
+~~~powershell
+function Get-LabSize {
+  <#
+  .SYNOPSIS
+  Sums the size of the files in a folder.
+  .PARAMETER Path
+  The folder to measure.
+  .EXAMPLE
+  Get-LabSize -Path .\lab
+  #>
+  param([string]$Path = '.')
+  (Get-ChildItem $Path -File | Measure-Object Length -Sum).Sum
+}
+(Get-Help Get-LabSize).Synopsis
+(Get-Help Get-LabSize -Parameter Path).Description.Text
+(Get-Help Get-LabSize -Examples).Examples.Example.Code
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+Sums the size of the files in a folder.
+The folder to measure.
+Get-LabSize -Path .\lab
+~~~
+
+| الكلمة | بتكتب فيها |
+|---|---|
+| [[.SYNOPSIS]] | سطر واحد: الدالة بتعمل إيه |
+| [[.DESCRIPTION]] | الشرح الطويل |
+| [[.PARAMETER Path]] | شرح parameter واحد، باسمه بالظبط |
+| [[.EXAMPLE]] | مثال: أول سطر هو الأمر، واللي تحته شرحه. ينفع تكرّرها |
+
+البلوك لازم يبقى أول حاجة جوه الدالة (أو قبل [[function]] على طول، أو أول السكربت قبل [[param()]]). لو حطيت سطر كود قبله ([[$x = 1]] مثلًا)، [[Get-Help]] بيتجاهله: جربناها و [[.Synopsis]] رجّع اسم الدالة بس ([[Get-Bad]]).
+
+---
+
+## ٩. اقتراحات Tab للـ parameter (argument completion)
+
+[[ValidateSet]] بيقفل القيم. لو عايز **تقترح** قيم بالـ Tab من غير ما تمنع غيرها، استخدم [[ArgumentCompleter]]:
+
+~~~powershell
+function Get-LabEnv {
+  param(
+    [ArgumentCompleter({ param($cmd, $param, $word) 'dev', 'test', 'prod' | Where-Object { $_ -like "$word*" } })]
+    [string]$Name
+  )
+  "env: $Name"
+}
+(TabExpansion2 -inputScript 'Get-LabEnv -Name ' -cursorColumn 17).CompletionMatches.CompletionText -join ', '
+(TabExpansion2 -inputScript 'Get-LabEnv -Name p' -cursorColumn 18).CompletionMatches.CompletionText -join ', '
+Register-ArgumentCompleter -CommandName Get-LabEnv -ParameterName Name -ScriptBlock { 'alpha', 'beta' }
+(TabExpansion2 -inputScript 'Get-LabEnv -Name ' -cursorColumn 17).CompletionMatches.CompletionText -join ', '
+Get-LabEnv -Name anything
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+dev, test, prod
+prod
+alpha, beta
+env: anything
+~~~
+
+| الجزء | بيعمل إيه |
+|---|---|
+| [[[ArgumentCompleter({ ... })]]] | بلوك بيرجّع الاقتراحات. [[$word]] هو اللي اليوزر كتبه لحد دلوقتي، فبنفلتر بـ [[-like "$word*"]] |
+| [[TabExpansion2]] | الدالة اللي الـ Tab نفسه بيناديها. بنستخدمها هنا عشان نشوف الاقتراحات من غير ما ندوس Tab |
+| [[Register-ArgumentCompleter]] | نفس الفكرة من **برّه** الدالة: لدالة مش بتاعتك، أو لبرنامج خارجي بـ [[-Native]]. واللي اتسجّل كده كسب اللي جوه الدالة ([[alpha, beta]]) |
+| [[Get-LabEnv -Name anything]] | اشتغلت: الاقتراحات مش قيود. لو عايز ترفض، ضيف [[ValidateSet]] أو [[ValidateScript]] |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب فوق الـ parameter أو جنبه |
@@ -1022,6 +1096,95 @@ clear-logs.ps1: A parameter cannot be found that matches parameter name 'Extra'.
 ~~~
 
 من غير [[CmdletBinding]]، الـ [[-Extra b]] كانت هتتحط في [[$args]] بسكات والسكربت يكمّل.
+
+---
+
+## ٧. مين بيقرّر الرسالة تظهر ولا لأ: متغيرات الـ preference
+
+[[Write-Verbose]] و [[Write-Warning]] وأخواتهم مش بيطبعوا دايمًا: كل نوع ليه متغير بيقول يتعمل فيه إيه. [[-Verbose]] و [[-WhatIf]] على الأمر بيغيّروا القرار للأمر ده بس، والمتغير بيغيّره للجلسة كلها.
+
+~~~powershell
+function Test-Streams { [CmdletBinding()] param()
+  Write-Warning 'تحذير'; Write-Information 'معلومة'; Write-Verbose 'تفاصيل'; Write-Debug 'ديباج'; 'الخرج'
+}
+"Warning=$WarningPreference Information=$InformationPreference Verbose=$VerbosePreference Debug=$DebugPreference Progress=$ProgressPreference"
+Test-Streams
+$WarningPreference = 'SilentlyContinue'
+$InformationPreference = 'Continue'
+$VerbosePreference = 'Continue'
+Test-Streams
+$InformationPreference = 'SilentlyContinue'
+Test-Streams 6>&1
+function Remove-Lab { [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')] param()
+  if ($PSCmdlet.ShouldProcess('lab.txt', 'Remove')) { 'اتمسح' } else { 'ممسحش' }
+}
+$ConfirmPreference
+Remove-Lab -WhatIf
+$ConfirmPreference = 'None'
+Remove-Lab
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+Warning=Continue Information=SilentlyContinue Verbose=SilentlyContinue Debug=SilentlyContinue Progress=Continue
+WARNING: تحذير
+الخرج
+معلومة
+VERBOSE: تفاصيل
+الخرج
+معلومة
+VERBOSE: تفاصيل
+الخرج
+High
+What if: Performing the operation "Remove" on target "lab.txt".
+ممسحش
+اتمسح
+~~~
+
+| المتغير | الافتراضي | اللي حصل فوق |
+|---|---|---|
+| [[$WarningPreference]] | [[Continue]]: يطبع ويكمّل | أول مرة طبع [[WARNING]]، وبعد [[SilentlyContinue]] اختفى خالص |
+| [[$InformationPreference]] | [[SilentlyContinue]]: ميطبعش | بعد [[Continue]] ظهرت [[معلومة]] |
+| [[$VerbosePreference]] | [[SilentlyContinue]] | بعد [[Continue]] ظهر [[VERBOSE]] من غير [[-Verbose]] على كل أمر |
+| [[$DebugPreference]] | [[SilentlyContinue]] | [[ديباج]] مظهرش ولا مرة لأننا مغيّرناهوش |
+| [[$ProgressPreference]] | [[Continue]]: يرسم شريط التقدّم | خليه [[SilentlyContinue]] في سكربت بيتشغّل لوحده: مفيش حد قاعد يشوف الشريط |
+| [[$ConfirmPreference]] | [[High]]: أي أمر [[ConfirmImpact]] بتاعه [[High]] يسأل قبل ما ينفّذ | [[-WhatIf]] قال اللي هيحصل بس ([[ممسحش]])، و [[None]] خلاه ينفّذ من غير سؤال ([[اتمسح]]) |
+
+**الفرق اللي يلخبط:** آخر تشغيل وجّه stream المعلومات ([[6>&1]]) وهو [[SilentlyContinue]]، فرجعت [[معلومة]] برضه: رسايل [[Write-Information]] بتتسجّل في الـ stream دايمًا والمتغير بيقرّر تتعرض ولا لأ بس. أما [[Write-Warning]] مع [[SilentlyContinue]] فمبيتكتبش خالص، والتوجيه مش هيلاقي حاجة.
+
+**وخلي بالك:** [[$ConfirmPreference = 'None']] بيشيل السؤال عن **كل** حاجة في الجلسة، فرجّعه [[High]] بعد ما تخلص، أو استخدم [[-Confirm:$false]] على الأمر الواحد بدل كده.
+
+---
+
+## ٨. [[Write-Debug]] و [[Write-Information]] من جوه الدالة
+
+~~~powershell
+function Test-Log { [CmdletBinding()] param()
+  Write-Debug 'debug: داخل الدالة'
+  Write-Information 'info: بدأنا' -Tags Start
+  'result'
+}
+Test-Log
+Test-Log -Debug
+Test-Log -InformationAction Continue
+$out = Test-Log -InformationVariable iv
+"out=$out tags=$($iv[0].Tags -join ',') msg=$($iv[0].MessageData)"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+result
+DEBUG: debug: داخل الدالة
+result
+info: بدأنا
+result
+out=result tags=Start msg=info: بدأنا
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Write-Debug]] | رسالة للي بيصلّح السكربت. مبتظهرش إلا مع [[-Debug]] (أو [[$DebugPreference]]) |
+| [[Write-Information]] | رسالة معلومة ليها [[-Tags]]. بتظهر مع [[-InformationAction Continue]]، و [[-InformationVariable iv]] بيحفظها في متغير من غير ما تظهر ومن غير ما تدخل في الخرج ([[out=result]] بس) |
+
+**فرق 5.1:** في Windows PowerShell 5.1 [[-Debug]] بيخلّي [[$DebugPreference]] = [[Inquire]]: بيطبع الرسالة ويسأل «Continue?». في سكربت من غير ترمنال السؤال فشل وطلّع [[Write-Debug : Object reference not set to an instance of an object.]] تحت سطر الـ DEBUG. في 7 [[-Debug]] بقى [[Continue]] من غير سؤال.
 
 ---
 
@@ -1829,6 +1992,115 @@ shop
 
 ---
 
+## ٦. PowerShell بيلاقي الموديول منين؟ [[$env:PSModulePath]]
+
+[[Import-Module .\tools\MyTools.psm1]] محتاج المسار. الموديولات اللي بتتحمّل **بالاسم بس** (وأوتوماتيك أول ما تنادي دالة منها) لازم تبقى في فولدر بنفس اسمها جوه واحد من فولدرات [[PSModulePath]].
+
+~~~powershell
+($env:PSModulePath -split [IO.Path]::PathSeparator).Count
+New-Item -ItemType Directory mods\LabTools -Force | Out-Null
+'function Get-LabHello { "hello from LabTools" }' | Set-Content mods\LabTools\LabTools.psm1
+Get-Module -ListAvailable LabTools | Measure-Object | ForEach-Object Count
+$env:PSModulePath = (Resolve-Path mods).Path + [IO.Path]::PathSeparator + $env:PSModulePath
+Get-Module -ListAvailable LabTools | ForEach-Object Name
+Get-LabHello
+(Get-Module LabTools).Name
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+5
+0
+LabTools
+hello from LabTools
+LabTools
+~~~
+
+في Windows PowerShell 5.1 أول سطر طلع [[3]] (فولدرات أقل) والباقي زي ما هو.
+
+| السطر | ليه |
+|---|---|
+| [[-split [IO.Path]::PathSeparator]] | الفولدرات مفصولة بـ [[;]] على ويندوز و [[:]] على لينكس، و [[PathSeparator]] بيجيب الصح |
+| أول [[Get-Module -ListAvailable LabTools]] | [[0]]: فولدر [[mods]] لسه مش في المسار |
+| بعد ما ضفناه في الأول | الموديول ظهر، و [[Get-LabHello]] اشتغلت **من غير** [[Import-Module]]: ده الـ auto-loading، و [[Get-Module]] بعدها بيقول إنه اتحمّل |
+
+التغيير في [[$env:PSModulePath]] جوه الجلسة بيعيش لحد ما تقفلها. عشان يبقى دايم، حط الموديول في فولدر اليوزر (أول فولدر في اللستة: [[Documents\PowerShell\Modules]] في 7 و [[Documents\WindowsPowerShell\Modules]] في 5.1، وعلى الجهاز ده الاتنين جوه [[OneDrive]] لأنه بينقل Documents)، أو ضيف السطر في الـ [[$PROFILE]].
+
+---
+
+## ٧. موديول بتاع 5.1 بس من جوه PowerShell 7: [[-UseWindowsPowerShell]]
+
+فيه موديولات ويندوز قديمة مبتشتغلش جوه 7 (مبنية على .NET Framework). [[Import-Module -UseWindowsPowerShell]] بيشغّل Windows PowerShell 5.1 في الخلفية، يحمّل الموديول **هناك**، ويديك أوامره في 7 كـ proxy (ده الـ compatibility feature).
+
+~~~powershell
+$m = Import-Module PKI -UseWindowsPowerShell -PassThru -WarningAction SilentlyContinue
+$m.ModuleType
+(Get-PSSession | Where-Object Name -eq WinPSCompatSession).Name
+Invoke-Command -Session (Get-PSSession -Name WinPSCompatSession) { $PSVersionTable.PSEdition }
+(Get-Command Get-Certificate).CommandType
+Remove-Module PKI
+Get-PSSession -Name WinPSCompatSession -ErrorAction SilentlyContinue | Remove-PSSession
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Script
+WinPSCompatSession
+Desktop
+Function
+~~~
+
+| السطر | بيوريك إيه |
+|---|---|
+| [[$m.ModuleType]] = [[Script]] | اللي اتحمّل في 7 مش الموديول الأصلي، ده موديول proxy اتولّد |
+| [[WinPSCompatSession]] | جلسة remoting محلية اسمها كده، فيها 5.1 |
+| [[PSEdition]] = [[Desktop]] | الكود جوه الجلسة دي بيتنفّذ في 5.1 فعلًا |
+| [[Get-Certificate]] بقى [[Function]] | الأمر في 7 دالة بتبعت الطلب للجلسة وترجّع النتيجة |
+
+الفخ: النتيجة بتعدّي من جلسة لجلسة، فبترجع **نسخة**: جربنا [[(Invoke-Command -Session $s { Get-Item C:\Windows }).PSObject.TypeNames[0]]] ورجع [[Deserialized.System.IO.DirectoryInfo]]، يعني خصايص بس من غير methods. ولو الأمر محتاج object حي، اشتغل في 5.1 مباشرة.
+
+وفيه موديولات PowerShell 7 **مش** هيحمّلها بالطريقة دي أبدًا، مكتوبة في [[powershell.config.json]] جنب [[pwsh.exe]] تحت [[WindowsPowerShellCompatibilityModuleDenyList]]. على الجهاز ده: [[PSScheduledJob, BestPractices, UpdateServices]].
+
+---
+
+## ٨. الـ manifest: [[New-ModuleManifest]] و [[Test-ModuleManifest]] و [[Remove-Module]]
+
+~~~powershell
+New-Item -ItemType Directory LabKit -Force | Out-Null
+'function Get-Kit { "kit" }' | Set-Content LabKit\LabKit.psm1
+New-ModuleManifest -Path LabKit\LabKit.psd1 -RootModule LabKit.psm1 -ModuleVersion 1.2.0 -Author 'Lab' -FunctionsToExport Get-Kit
+$m = Test-ModuleManifest LabKit\LabKit.psd1
+"$($m.Name) $($m.Version) $($m.ExportedFunctions.Keys -join ',')"
+(Get-Content LabKit\LabKit.psd1 | Where-Object { $_ -match '^\s*(RootModule|ModuleVersion|FunctionsToExport)' }).Trim()
+Import-Module .\LabKit
+Get-Kit
+Remove-Module LabKit
+(Get-Command Get-Kit -ErrorAction SilentlyContinue).Count
+'@{ ModuleVersion = ''abc'' }' | Set-Content bad.psd1
+try { Test-ModuleManifest bad.psd1 -ErrorAction Stop } catch { $_.Exception.Message }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+LabKit 1.2.0 Get-Kit
+RootModule = 'LabKit.psm1'
+ModuleVersion = '1.2.0'
+FunctionsToExport = 'Get-Kit'
+kit
+0
+The 'ModuleVersion' member is not valid in the module manifest file 'C:\Users\student\lab\bad.psd1': Cannot convert value "abc" to type "System.Version". Error: "Version string portion was too short or too long. (Parameter 'input')"
+~~~
+
+في Windows PowerShell 5.1 نفس السطور، وآخر رسالة من غير [[(Parameter 'input')]].
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[New-ModuleManifest]] | يكتب ملف [[.psd1]] جنب الـ [[.psm1]]: النسخة والمؤلف والملف الأساسي ([[RootModule]]) والدوال اللي تطلع برّه ([[FunctionsToExport]]) |
+| [[Test-ModuleManifest]] | يقرا الـ manifest ويتأكد إنه سليم، ويرجّع الموديول بنسخته ودواله. [['abc']] كنسخة اترفضت |
+| [[Import-Module .\LabKit]] | الفولدر فيه [[LabKit.psd1]] بنفس اسمه، فاتحمّل من الـ manifest |
+| [[Remove-Module LabKit]] | يشيل الموديول من الجلسة (الملفات بتفضل)، فـ [[Get-Kit]] اختفت ([[0]]). مفيد بعد ما تعدّل الـ [[.psm1]]: [[Remove-Module]] ثم [[Import-Module]]، أو [[Import-Module -Force]] |
+
+[[FunctionsToExport]] صريحة أحسن من [[*]]: PowerShell يعرف دوال الموديول من غير ما يحمّله، والـ auto-loading يبقى أسرع. مشروع ٣ في وحدة «من سكربت لموديول» بيبني manifest كامل.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -2104,6 +2376,97 @@ PowerShell بيحفظ الرقم ده في [[$LASTEXITCODE]] بعد كل برن�
 ### [[exit 1]]
 
 بيقفل السكربت ويرجّع [[1]] للي شغّله. بعد التشغيل، [[$LASTEXITCODE]] في الترمنال بقى [[1]]. وده اللي بيخلي CMD أو Task Scheduler أو CI يعرفوا إن السكربت فشل.
+
+---
+
+## ٤. [[trap]]: الطريقة القديمة لمسك الأخطاء
+
+هتقابل [[trap]] في سكربتات قديمة. هو بلوك بيمسك أي خطأ يقف السكربت في الـ scope اللي هو فيه، من غير ما تحوّط سطر معيّن.
+
+~~~powershell
+function Test-Trap {
+  trap { "trap مسك: $($_.Exception.Message)"; continue }
+  'قبل'
+  1 / $null
+  'بعد (continue كمّل من السطر اللي بعده)'
+}
+Test-Trap
+function Test-TrapBreak {
+  trap { "trap مسك: $($_.Exception.Message)"; break }
+  'قبل'
+  [int]'abc'
+  'بعد'
+}
+try { Test-TrapBreak } catch { "وصل لبرّه: $($_.Exception.GetType().Name)" }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+قبل
+trap مسك: Attempted to divide by zero.
+بعد (continue كمّل من السطر اللي بعده)
+قبل
+trap مسك: Cannot convert value "abc" to type "System.Int32". Error: "The input string 'abc' was not in a correct format."
+وصل لبرّه: RuntimeException
+~~~
+
+في Windows PowerShell 5.1 نفس السطور، والفرق الوحيد في رسالة .NET: [[Error: "Input string was not in a correct format."]].
+
+| آخر كلمة في الـ [[trap]] | اللي بيحصل |
+|---|---|
+| [[continue]] | الخطأ اتبلع، والسكربت كمّل من السطر اللي بعد الغلط ([[بعد]] اتطبع) |
+| [[break]] | الخطأ اترمى تاني لبرّه الـ scope، فالـ [[catch]] اللي برّه مسكه، و [[بعد]] مااتطبعش |
+| ولا حاجة | بيطبع الخطأ ويكمّل، زي [[continue]] بس الخطأ بيظهر |
+
+**في الكود الجديد استخدم [[try / catch]]:** بيبيّن بالظبط أنهي سطور محمية، و [[trap]] بيمسك من أي مكان في الـ scope حتى لو مكتوب في الآخر.
+
+---
+
+## ٥. وقّف السكربت عند سطر: [[Set-PSBreakpoint]] (الـ debugger)
+
+لما النتيجة غلط ومفيش خطأ، عايز تشوف القيم **وهو شغّال**. الـ breakpoint بيوقّف السكربت عند سطر، أو لما متغير يتكتب، أو لما أمر يتنادى.
+
+~~~powershell
+'function Get-Total($list) {
+  $sum = 0
+  foreach ($n in $list) {
+    $sum += $n
+  }
+  $sum
+}
+Get-Total 1, 2, 3' | Set-Content calc.ps1
+$bp = Set-PSBreakpoint -Script .\calc.ps1 -Line 4 -Action { Write-Host "line 4: sum=$sum n=$n" }
+.\calc.ps1
+"line=$($bp.Line) hits=$($bp.HitCount)"
+$bp | Remove-PSBreakpoint
+$null = Set-PSBreakpoint -Script .\calc.ps1 -Variable sum -Mode Write -Action { Write-Host "sum اتكتب: $sum" }
+.\calc.ps1
+Get-PSBreakpoint | Remove-PSBreakpoint
+(Get-PSBreakpoint).Count
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+line 4: sum=0 n=1
+line 4: sum=1 n=2
+line 4: sum=3 n=3
+6
+line=4 hits=3
+sum اتكتب: 0
+sum اتكتب: 1
+sum اتكتب: 3
+sum اتكتب: 6
+6
+0
+~~~
+
+| الجزء | بيعمل إيه |
+|---|---|
+| [[-Line 4]] | يقف **قبل** ما سطر 4 يتنفّذ: عشان كده أول مرة [[sum=0]] |
+| [[-Action { }]] | بدل ما يوقّف، ينفّذ البلوك ويكمّل. اكتب فيه [[Write-Host]]: جربنا نرجّع نص عادي من البلوك ومظهرش |
+| [[-Variable sum -Mode Write]] | يقف كل مرة [[$sum]] يتكتب: 4 مرات (الـ [[= 0]] وتلات [[+=]]) |
+| [[HitCount]] | السطر اتوصله كام مرة |
+| [[Get-PSBreakpoint \| Remove-PSBreakpoint]] | امسح كله، والعدد بقى [[0]] |
+
+**من غير [[-Action]]** السكربت بيقف فعلًا والـ prompt بيبقى [[[DBG]]]. من هناك (حسب about_Debuggers، مش متجرّب هنا لأنه تفاعلي): [[s]] سطر سطر داخل الدوال، و [[v]] سطر سطر من غير ما يدخل، و [[o]] يكمّل لحد ما يخرج من الدالة، و [[c]] يكمّل لحد الـ breakpoint الجاي، و [[k]] الـ call stack، و [[q]] يوقّف السكربت. وتقدر تكتب أي متغير ([[$sum]]) تشوف قيمته، و [[l]] يعرض الكود حوالين السطر الحالي.
 
 ---
 
@@ -3493,6 +3856,26 @@ FAILED: boom
 ~~~
 
 و [[FAILED: boom]] اتسجّلت في اللوج قبل [[PowerShell transcript end]]، و [[$LASTEXITCODE]] بقى [[1]]. (العدد بقى 3 لأني كنت ضفت ملفات في الفولدر.)
+
+---
+
+## ٨. اقفل التسجيل: [[Stop-Transcript]]
+
+~~~powershell
+Start-Transcript -Path t.log | Out-Null
+'inside transcript'
+Stop-Transcript | Out-Null
+(Get-Content t.log | Select-String 'inside transcript' | Measure-Object).Count -ge 1
+try { Stop-Transcript -ErrorAction Stop } catch { $_.Exception.Message }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+inside transcript
+True
+An error occurred stopping transcription: The host is not currently transcribing.
+~~~
+
+[[Stop-Transcript]] بيقفل الملف ويكتب الـ footer بتاعه، وبعدها السطر اتلاقى في [[t.log]]. لو ناديته ومفيش تسجيل شغّال بيرمي الخطأ اللي في آخر سطر، فلو السكربت ممكن يوصل للمكان ده من طريقين حطه في [[try]] أو في [[finally]] بـ [[-ErrorAction SilentlyContinue]].
 
 ---
 

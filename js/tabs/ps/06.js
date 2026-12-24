@@ -575,6 +575,26 @@ No matching MSFT_NetTCPConnection objects found by CIM query for instances of th
 
 ---
 
+## ٤. نفس الفكرة لـ UDP: [[Get-NetUDPEndpoint]]
+
+TCP فيه اتصال وحالة ([[Listen]] و [[Established]]). UDP مفيهوش اتصال، فـ [[Get-NetUDPEndpoint]] بيوريك البورتات المفتوحة بس ومين فاتحها:
+
+~~~powershell
+(Get-NetUDPEndpoint | Measure-Object).Count -gt 0
+(Get-NetUDPEndpoint | Select-Object -First 1).PSObject.Properties.Name -contains 'OwningProcess'
+(Get-NetUDPEndpoint | Group-Object LocalAddress | Measure-Object).Count -gt 0
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+True
+True
+True
+~~~
+
+الناتج هنا أعداد بس عشان ميطلعش بورتات وبرامج الجهاز. على جهازك شغّل [[Get-NetUDPEndpoint | Select-Object LocalAddress, LocalPort, OwningProcess]] وهتلاقي أعمدة زي [[Get-NetTCPConnection]] من غير [[State]]. وعشان تعرف البرنامج: [[Get-Process -Id <OwningProcess>]]. البورت [[53]] DNS، و [[5353]] mDNS، و [[1900]] اكتشاف أجهزة الشبكة (SSDP).
+
+---
+
 ## الخلاصة
 
 | الخطوة | الكود | الناتج |
@@ -759,6 +779,37 @@ $r.ExitCode
 | [[-PassThru]] | رجّع الـ object وحطه في [[$r]] |
 | [[-WindowStyle Hidden]] | من غير نافذة |
 | [[$r.ExitCode]] | رقم الخروج. 0 = نجح، غيره = فيه مشكلة |
+
+---
+
+## ٥. استنى برنامج يخلص: [[Wait-Process]]
+
+~~~powershell
+$exe = (Get-Process -Id $PID).Path
+$p = Start-Process $exe -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 2' -WindowStyle Hidden -PassThru
+$sw = [Diagnostics.Stopwatch]::StartNew()
+Wait-Process -Id $p.Id
+"waited>1s=$($sw.Elapsed.TotalSeconds -gt 1) exited=$($p.HasExited)"
+$p2 = Start-Process $exe -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 30' -WindowStyle Hidden -PassThru
+try { Wait-Process -Id $p2.Id -Timeout 1 -ErrorAction Stop } catch { $_.FullyQualifiedErrorId }
+Stop-Process -Id $p2.Id
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+waited>1s=True exited=True
+ProcessNotTerminated,Microsoft.PowerShell.Commands.WaitProcessCommand
+~~~
+
+| الجزء | ليه |
+|---|---|
+| [[(Get-Process -Id $PID).Path]] | نفس PowerShell اللي شغّال (7 أو 5.1)، كبرنامج تاني نجرّب عليه |
+| [[Wait-Process -Id]] | السكربت وقف لحد ما البرنامج خلص (أكتر من ثانية) |
+| [[-Timeout 1]] | استنى ثانية بس. لو البرنامج لسه شغّال بيرمي [[ProcessNotTerminated]]، فتقرر انت: تستنى تاني ولا توقّفه |
+| [[Stop-Process -Id $p2.Id]] | نضّفنا البرنامج اللي فضل شغّال |
+
+الفرق عن [[Start-Process -Wait]]: [[Wait-Process]] بيستنى برنامج **شغّال من قبل** (حتى لو مش انت اللي شغّلته)، وبالاسم كمان: [[Wait-Process -Name setup]].
+
+**فخ اتشاف في التجربة:** في محاولة أولى البرنامج كان [[cmd /c ping -n 30 ...]]. [[Stop-Process]] على الـ [[cmd]] قفله هو بس، والـ [[ping]] اللي شغّله فضل شغّال لوحده، وكان لازم نوقّفه بالـ Id بتاعه. [[Stop-Process]] مبيقفلش البرامج اللي البرنامج شغّلها.
 
 ---
 

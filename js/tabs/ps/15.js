@@ -1155,6 +1155,46 @@ WARNING: Resulting JSON is truncated as serialization has exceeded the set depth
 
 ---
 
+## ٥. ملف إعدادات بلغة PowerShell: [[.psd1]] و [[Import-PowerShellDataFile]]
+
+جنب JSON، فيه شكل إعدادات خاص بـ PowerShell: ملف [[.psd1]] فيه hashtable واحد، تقراه بـ [[Import-PowerShellDataFile]]. ميزته إنه بيرفض أي كود جوه الملف.
+
+~~~powershell
+@'
+@{
+  Name    = 'lab-backup'
+  Keep    = 7
+  Folders = @('docs', 'photos')
+}
+'@ | Set-Content settings.psd1
+$cfg = Import-PowerShellDataFile settings.psd1
+$cfg.GetType().Name
+"$($cfg.Name) keep=$($cfg.Keep) folders=$($cfg.Folders -join ',')"
+"@{ Name = (Get-Date) }" | Set-Content bad.psd1
+try { Import-PowerShellDataFile bad.psd1 } catch { $_.Exception.Message }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Hashtable
+lab-backup keep=7 folders=docs,photos
+Cannot generate a PowerShell object for a ScriptBlock evaluating dynamic expressions. Dynamic expression: @{ Name = (Get-Date) }.
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1 (آخر سطر بس اللي بيفرق)
+Exception calling "SafeGetValue" with "0" argument(s): "Cannot generate a Windows PowerShell object for a ScriptBlock evaluating dynamic expressions. Dynamic expression: @{ Name = (Get-Date) }."
+~~~
+
+| | [[.psd1]] | JSON |
+|---|---|---|
+| بيرجع | [[Hashtable]] | [[PSCustomObject]] |
+| تعليقات | [[#]] مسموحة في 7.7 و 5.1 (جربناها) | [[//]] اتقبلت في [[ConvertFrom-Json]] بتاع 7.7، و 5.1 رفضها: [[Invalid object passed in, ':' or '}' expected.]] |
+| كود جوه الملف | مرفوض: [[(Get-Date)]] طلّع الخطأ اللي فوق، فمحدش يقدر يحط أمر في ملف إعداداتك ويتنفّذ | مفيش كود أصلًا |
+| يتقري من برّه PowerShell | لأ | أي لغة |
+
+الـ manifest بتاع الموديول ([[MyTools.psd1]]) هو نفس الشكل. واستخدم [[.psd1]] لإعدادات سكربت PowerShell بس، و JSON لو برنامج تاني هيقرا الملف.
+
+---
+
 ## الخلاصة
 
 | الخطوة | الكود |
@@ -1434,6 +1474,43 @@ web.config:5:    <add key="Debug" value="false" />
 $api = $doc.SelectSingleNode("//add[@key='ApiUrl']")
 $api.value = "https://api.example.com"
 ~~~
+
+---
+
+## ٧. دوّر جوه XML بمسار: [[Select-Xml]] و XPath
+
+[[[xml]]] بيحمّل الملف كله وتمشي فيه بالنقط. [[Select-Xml]] بيدوّر بمسار XPath، فمش لازم تعرف الشجرة كلها:
+
+~~~powershell
+@'
+<config>
+  <server name="web" port="80" />
+  <server name="api" port="8080" />
+  <owner>lab</owner>
+</config>
+'@ | Set-Content cfg.xml
+Select-Xml -Path cfg.xml -XPath '//server' | ForEach-Object { $_.Node.name + ':' + $_.Node.port }
+(Select-Xml -Path cfg.xml -XPath "//server[@port='8080']").Node.name
+(Select-Xml -Path cfg.xml -XPath '/config/owner').Node.InnerText
+(Select-Xml -Path cfg.xml -XPath '//server' | Select-Object -First 1).GetType().Name
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+web:80
+api:8080
+api
+lab
+SelectXmlInfo
+~~~
+
+| XPath | معناه |
+|---|---|
+| [[//server]] | كل عنصر [[server]] في أي مكان |
+| [[//server[@port='8080']]] | اللي الـ attribute [[port]] بتاعه [['8080']]. الـ [[@]] = attribute |
+| [[/config/owner]] | مسار كامل من الأول |
+| [[.Node]] | النتيجة [[SelectXmlInfo]]: فيها [[Node]] (العنصر نفسه) و [[Path]] (الملف). العنصر بتقرا منه [[.name]] و [[.InnerText]] |
+
+[[Select-Xml]] بيقبل [[-Path]] بكذا ملف مرة واحدة ([[-Path *.csproj]] مثلًا)، و [[-Content]] لنص، و [[-Namespace]] لو الملف فيه [[xmlns]].
 
 ---
 

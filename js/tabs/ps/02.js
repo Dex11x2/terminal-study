@@ -406,6 +406,62 @@ Temp              255.76         45.55 FileSystem    C:\Users\ali\AppData\Local\
 
 ---
 
+## ٦. الريجستري درايف: [[cd HKCU:\]] (registry provider)
+
+[[Get-PSDrive]] طلّع درايفات مش ديسكات، منها [[HKCU]] و [[HKLM]]: دول الريجستري، وبتتنقل فيه بنفس أوامر الفولدرات. الـ **key** زي الفولدر، والـ **value** (اسم وقيمة) زي خاصية جوه الفولدر. الأمثلة دي قراية بس:
+
+~~~powershell
+Get-PSDrive -PSProvider Registry | ForEach-Object Name
+Set-Location HKCU:\
+(Get-Location).Path
+Set-Location 'HKCU:\Control Panel\Desktop'
+(Get-ChildItem | Measure-Object).Count -gt 0
+Get-ItemPropertyValue . -Name WheelScrollLines
+Test-Path 'HKCU:\Software\LabDoesNotExist'
+(Get-Item .).GetType().Name
+Set-Location C:\
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+HKCU
+HKLM
+HKCU:\
+True
+3
+False
+RegistryKey
+~~~
+
+| الأمر | في الريجستري معناه |
+|---|---|
+| [[Set-Location HKCU:\]] | ادخل فرع اليوزر الحالي ([[HKEY_CURRENT_USER]]). [[HKLM:]] فرع الجهاز كله، والكتابة فيه محتاجة أدمن |
+| [[Get-ChildItem]] | الـ keys اللي جوه (زي الفولدرات الفرعية) |
+| [[Get-ItemPropertyValue . -Name X]] | قيمة value واحدة. [[3]] هنا = عدد سطور سكرول الماوس |
+| [[Get-ItemProperty .]] | كل الـ values في الـ key كـ object واحد |
+| [[Test-Path]] | الـ key موجود؟ قبل ما تقرا منه |
+| [[Registry::HKEY_CLASSES_ROOT\...]] | أي فرع مالوش درايف ([[HKCR]] مثلًا) بتوصله بالمسار الكامل بالشكل ده |
+
+**الكتابة** (من التوثيق about_Registry_Provider، مش متشغّلة على الجهاز ده عشان متغيّرش إعداداته):
+
+~~~powershell
+New-Item -Path HKCU:\Software\LabTool                                  # key جديد
+New-ItemProperty -Path HKCU:\Software\LabTool -Name Level -Value 3 -PropertyType DWord
+Set-ItemProperty -Path HKCU:\Software\LabTool -Name Level -Value 5     # غيّر القيمة
+Remove-ItemProperty -Path HKCU:\Software\LabTool -Name Level           # امسح value
+Remove-Item -Path HKCU:\Software\LabTool -Recurse                      # امسح الـ key باللي فيه
+~~~
+
+| الأمر | بيعمل إيه في الريجستري |
+|---|---|
+| [[New-ItemProperty]] | يضيف value جديدة جوه key، بنوعها في [[-PropertyType]] (التوثيق بيكتبه [[-Type]] كمان) |
+| [[Set-ItemProperty]] | يغيّر قيمة value موجودة، ومثال التوثيق بيغيّر بيه [[Start]] بتاع خدمة |
+| [[Remove-ItemProperty]] | يمسح value واحدة ويسيب الـ key |
+| [[Remove-Item -Recurse]] | يمسح الـ key وكل اللي تحته. من غير [[-Recurse]] بيسأل تأكيد لو الـ key فيه keys تانية |
+
+[[-PropertyType]] بيحدد نوع القيمة: [[String]] و [[DWord]] (رقم 32 بت) و [[QWord]] و [[MultiString]] و [[ExpandString]] و [[Binary]]. وقبل أي تعديل في [[HKLM:]] خد نسخة بـ [[reg export]].
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -832,6 +888,53 @@ try {
 ~~~
 
 [[try]] و [[finally]]: الكود اللي في [[finally]] بيتنفذ في كل الأحوال، حتى لو حصل error في النص (درس try / catch في المستوى التالت).
+
+---
+
+## ٤. درايف بنفسك: [[New-PSDrive]] و [[Get-PSProvider]] و [[Resolve-Path]]
+
+كل درايف في PowerShell وراه **provider**: البرنامج اللي بيفهم نوع البيانات (ملفات، ريجستري، متغيرات...). وتقدر تعمل درايف باسم قصير لفولدر بتستخدمه كتير.
+
+~~~powershell
+Get-PSProvider | ForEach-Object Name
+New-Item -ItemType Directory projects\site -Force | Out-Null
+New-PSDrive -Name Lab -PSProvider FileSystem -Root (Resolve-Path projects).Path | Out-Null
+Set-Location Lab:\site
+(Get-Location).Path
+Convert-Path .
+Set-Location Lab:\
+Resolve-Path .\site | ForEach-Object { $_.GetType().Name }
+(Resolve-Path .\site -Relative)
+try { Resolve-Path .\nope -ErrorAction Stop } catch { $_.Exception.Message }
+Set-Location C:\
+Remove-PSDrive Lab
+Test-Path Lab:\
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+Registry
+Alias
+Environment
+FileSystem
+Function
+Variable
+Lab:\site
+C:\Users\student\lab\projects\site
+PathInfo
+.\site
+Cannot find path 'Lab:\nope' because it does not exist.
+False
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Get-PSProvider]] | الـ providers المتحمّلة. كل واحد ليه درايفات: [[Registry]] ليه [[HKCU:]] و [[HKLM:]]، و [[Environment]] ليه [[env:]] |
+| [[New-PSDrive -Name Lab -Root ...]] | درايف [[Lab:]] بيشاور على الفولدر. بيعيش في الجلسة بس |
+| [[Convert-Path .]] | يحوّل مسار PowerShell ([[Lab:\site]]) للمسار الحقيقي اللي أي برنامج خارجي يفهمه |
+| [[Resolve-Path]] | يتأكد إن المسار موجود ويرجّعه كامل ([[PathInfo]])، وبـ [[-Relative]] نسبي. لو مش موجود يرمي خطأ، فبيتستخدم كفحص |
+| [[Remove-PSDrive Lab]] | يشيل الدرايف (الفولدر نفسه بيفضل) |
+
+ليه [[Convert-Path]] مهم: برنامج زي [[git]] أو [[notepad]] ميعرفش [[Lab:]]، فلو هتبعتله مسار من جوه درايف PowerShell ابعت [[(Convert-Path .)]].
 
 ---
 

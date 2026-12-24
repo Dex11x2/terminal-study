@@ -617,6 +617,37 @@ src
 
 ---
 
+## ٣. شكل تاني للعرض: [[Format-Wide]] و [[Join-String]] و [[Out-Host]]
+
+~~~powershell
+'one', 'two', 'three', 'four', 'five' | ForEach-Object { [pscustomobject]@{ Name = $_ } } | Format-Wide -Property Name -Column 3
+1..3 | Join-String -FormatString 'item{0}' -Separator ' | ' -OutputPrefix '[' -OutputSuffix ']'
+'a', 'b' | Join-String -Separator ', ' -SingleQuote
+'visible' | Out-Host
+$x = 'hidden' | Out-Host
+"x=[$x]"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+one                                     two                                     three
+four                                    five
+[item1 | item2 | item3]
+'a', 'b'
+visible
+hidden
+x=[]
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Format-Wide -Property Name -Column 3]] | خاصية واحدة بس، في أعمدة جنب بعض (زي [[ls]] العادي في لينكس). من غير [[-Column]] جربناه طلع عمودين، و [[-AutoSize]] بيحط أكتر عدد يساع الشاشة (الخمسة جنب بعض) |
+| [[Join-String]] | يجمع الـ pipeline في نص واحد: [[-Separator]] بين العناصر، و [[-FormatString]] شكل كل عنصر ([[{0}]] مكانه)، و [[-OutputPrefix]] و [[-OutputSuffix]] في الأول والآخر، و [[-SingleQuote]] يحط كل عنصر بين [[' ']]. و [[-Property Name]] ياخد خاصية من كل object |
+| [[Out-Host]] | يطبع على الشاشة **على طول** ومبيرجّعش حاجة للـ pipeline: [[$x]] فضل فاضي رغم إن [[hidden]] اتطبعت |
+
+[[Join-String]] في 7 بس، و 5.1 بيقول [[The term 'Join-String' is not recognized]]؛ البديل هناك [[(1..3 | ForEach-Object { "item$_" }) -join ' | ']]. و [[Format-Wide]] و [[Out-Host]] زي ما هم في 5.1. ولأن [[Format-*]] بيطلّع objects للعرض بس، خليه آخر حاجة في السطر: بعده مفيش [[Where-Object]] ولا [[Export-Csv]].
+
+---
+
 ## الخلاصة
 
 - [[Select-Object]] أعمدة وعدد، [[Where-Object]] صفوف بشرط.
@@ -834,6 +865,42 @@ Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5
 ~~~
 
 النصوص بتترتب حرف حرف ("1" قبل "9")، فـ 100 جت قبل 9. الحل: script block يحوّل كل قيمة لرقم قبل المقارنة.
+
+---
+
+## ٣. شيل المكرر: [[Get-Unique]] و [[Sort-Object -Unique]]
+
+~~~powershell
+1, 1, 2, 2, 2, 3, 1 | Get-Unique
+1, 1, 2, 2, 2, 3, 1 | Sort-Object | Get-Unique
+1, 1, 2, 3, 1 | Sort-Object -Unique
+'b', 'a', 'B' | Sort-Object | Get-Unique
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+1
+2
+3
+1
+1
+2
+3
+1
+2
+3
+a
+b
+B
+~~~
+
+| السطر | ليه |
+|---|---|
+| [[Get-Unique]] لوحده | بيشيل التكرار **اللي جنب بعض** بس، فالـ [[1]] الأخيرة فضلت |
+| [[Sort-Object \| Get-Unique]] | بعد الترتيب المكرر بقى جنب بعض، فاتشال كله |
+| [[Sort-Object -Unique]] | نفس النتيجة في خطوة |
+| [[Get-Unique]] على [[b]] و [[B]] | بيفرّق الكابيتال، فالاتنين فضلوا. [[Sort-Object -Unique]] مبيفرّقش (إلا بـ [[-CaseSensitive]]) |
+
+في Windows PowerShell 5.1 نفس النتايج، بس آخر سطر اترتّب [[a B b]] بدل [[a b B]] (ترتيب الكابيتال مختلف بين الاتنين).
 
 ---
 
@@ -1610,6 +1677,60 @@ AMDRSSrcExt         14972
 ~~~
 
 [[Format-Table]] مش بيطلّع بيانات، بيطلّع **تعليمات رسم** للشاشة. فـ Export-Csv كتب التعليمات دي. القاعدة: [[Format-*]] آخر حاجة في السطر، ومفيش بعدها غير الشاشة.
+
+---
+
+## ٤. CSV من غير ملف: [[ConvertFrom-Csv]] و [[ConvertTo-Csv]]، و HTML بـ [[ConvertTo-Html]]
+
+[[Import-Csv]] و [[Export-Csv]] بيقروا ويكتبوا **ملف**. أخواتهم [[ConvertFrom-Csv]] و [[ConvertTo-Csv]] بيشتغلوا على **نص** في الذاكرة: نص جاي من برنامج تاني، أو هتبعته في رسالة.
+
+~~~powershell
+$rows = @'
+name,size
+a.txt,120
+b.txt,80
+'@ | ConvertFrom-Csv
+$rows | ForEach-Object { "$($_.name) $($_.size.GetType().Name)" }
+($rows | Sort-Object { [int]$_.size } | Select-Object -First 1).name
+$rows | ConvertTo-Csv
+$rows | ConvertTo-Csv -NoTypeInformation -Delimiter ';' | Select-Object -Skip 1
+$html = $rows | ConvertTo-Html -Title 'Files' -PreContent '<h1>Files</h1>' -Property name, size
+$html.GetType().Name
+($html | Select-String '<tr>|<th>|<td>' | Select-Object -First 3).Line.Trim()
+$rows | ConvertTo-Html -Fragment | Select-Object -First 4
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+a.txt String
+b.txt String
+b.txt
+"name","size"
+"a.txt","120"
+"b.txt","80"
+WARNING: Parameter 'NoTypeInformation' is obsolete. This parameter is obsolete and has no effect. The default behavior is to not include type information. Use -IncludeTypeInformation to include type information.
+"a.txt";"120"
+"b.txt";"80"
+Object[]
+<tr><th>name</th><th>size</th></tr>
+<tr><td>a.txt</td><td>120</td></tr>
+<tr><td>b.txt</td><td>80</td></tr>
+<table>
+<colgroup><col/><col/></colgroup>
+<tr><th>name</th><th>size</th></tr>
+<tr><td>a.txt</td><td>120</td></tr>
+~~~
+
+في Windows PowerShell 5.1 فرقين: [[ConvertTo-Csv]] من غير parameters بيطلّع سطر زيادة في الأول [[#TYPE System.Management.Automation.PSCustomObject]]، ومفيش التحذير (هناك [[-NoTypeInformation]] لسه لازم عشان يشيل السطر ده).
+
+| اللي اتشاف | معناه |
+|---|---|
+| [[size]] نوعه [[String]] | CSV كله نص. عشان كده الترتيب كان بـ [[{ [int]$_.size }]]: من غيره [["120"]] قبل [["80"]] (ترتيب حروف) |
+| [[-Delimiter ';']] | فاصل غير الـ comma |
+| [[Select-Object -Skip 1]] | يشيل سطر العناوين لو هتلزق الصفوف في ملف موجود |
+| [[ConvertTo-Html]] | صفحة HTML كاملة (لستة سطور [[Object[]]]) فيها جدول. [[-Title]] و [[-PreContent]] و [[-Property]] بيتحكموا فيها |
+| [[ConvertTo-Html -Fragment]] | الجدول بس من غير [[<html>]]، عشان تحطه جوه صفحة أو إيميل |
+
+تقرير HTML في سطر: [[Get-Service | Select-Object Name, Status | ConvertTo-Html | Set-Content report.html]]، وافتحه بـ [[Invoke-Item report.html]].
 
 ---
 

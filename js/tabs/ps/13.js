@@ -694,6 +694,41 @@ Write-Output "Hello, $Name! It's $now"
 
 ---
 
+## ٨. الكلمات المحجوزة (language keywords)
+
+فيه كلمات هي اللغة نفسها، مش أوامر: [[if]] و [[foreach]] و [[function]] وغيرهم. PowerShell بيعرف يطلّع اللستة بنفسه من الـ tokenizer بتاعه:
+
+~~~powershell
+$T = [System.Management.Automation.Language.TokenTraits]
+$kw = [enum]::GetValues([System.Management.Automation.Language.TokenKind]) |
+  Where-Object { $T::HasTrait($_, 'Keyword') } | ForEach-Object { $T::Text($_) }
+$kw.Count
+$kw -join ' '
+$tok = $null
+$null = [System.Management.Automation.Language.Parser]::ParseInput('foreach ($x in 1) { if ($x) { break } else { return } }', [ref]$tok, [ref]$null)
+($tok | Where-Object { $_.TokenFlags -band 'Keyword' } | ForEach-Object Text) -join ' '
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+52
+begin break catch class continue data define do dynamicparam else elseif end exit filter finally for foreach from function if in param process return switch throw trap try until using var while workflow parallel sequence inlinescript configuration <dynamic keyword> public private static interface enum namespace module type assembly command hidden base default clean
+foreach in if break else return
+~~~
+
+في Windows PowerShell 5.1 طلع [[50]]: نفس اللستة من غير [[default]] و [[clean]] (اتضافوا في 7).
+
+| المجموعة | الكلمات | هتتعلمها في |
+|---|---|---|
+| القرار والتكرار | [[if]] [[elseif]] [[else]] [[switch]] [[foreach]] [[for]] [[while]] [[do]] [[until]] [[break]] [[continue]] | دروس [[if / switch]] و [[foreach / for / while]] |
+| الدوال | [[function]] [[filter]] [[param]] [[begin]] [[process]] [[end]] [[clean]] [[dynamicparam]] [[return]] [[exit]] | [[function]] و [[pipeline function]] |
+| الأخطاء | [[try]] [[catch]] [[finally]] [[throw]] [[trap]] | [[try / catch]] |
+| الأنواع | [[class]] [[enum]] [[hidden]] [[static]] [[using]] | [[enum]] و [[class]] في «array و hashtable» |
+| خاصة أو محجوزة | [[workflow]] [[parallel]] [[sequence]] [[inlinescript]] [[configuration]] [[data]] [[define]] [[from]] [[var]] | الأربعة الأولانين لـ workflows اللي كانت في 5.1 بس، و [[configuration]] لـ DSC، و [[data]] لقسم بيانات في سكربت، و [[define]] و [[from]] و [[var]] محجوزة من غير استخدام (من التوثيق about_Language_Keywords) |
+
+السطر الأخير في الخرج بيوريك الـ parser بيعلّم الكلمات المحجوزة جوه سطر حقيقي. الفايدة العملية: متسمّيش متغيرات أو دوال بالكلمات دي، والـ editor بيلوّنها بلون مختلف عن الأوامر.
+
+---
+
 ## الخلاصة
 
 | الخطوة | الأمر | ليه |
@@ -977,6 +1012,149 @@ Int32
 ~~~
 
 وده مهم لأن أي قيمة جاية من ملف أو من [[Read-Host]] بتيجي نص.
+
+---
+
+## ٧. متغيرات PowerShell بيملاها لوحده (automatic variables)
+
+فيه متغيرات انت مبتعملهاش: PowerShell بيحط فيها قيمة لوحده، وانت بتقراها بس.
+
+~~~powershell
+"PSEdition=$PSEdition IsWindows=$IsWindows IsLinux=$IsLinux IsMacOS=$IsMacOS"
+if ($IsWindows -or $PSEdition -eq 'Desktop') { 'ويندوز' } else { 'مش ويندوز' }
+$PSHOME
+1..3 | ForEach-Object { $PSItem * 10 }
+function Get-Sum { $t = 0; foreach ($n in $input) { $t += $n }; $t }
+1..4 | Get-Sum
+$box = [pscustomobject]@{ W = 3; H = 4 }
+$box | Add-Member -MemberType ScriptMethod -Name Area -Value { $this.W * $this.H }
+$box.Area()
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+PSEdition=Core IsWindows=True IsLinux=False IsMacOS=False
+ويندوز
+C:\Program Files\WindowsApps\Microsoft.PowerShell_7.7.1.0_x64__8wekyb3d8bbwe
+10
+20
+30
+10
+12
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1
+PSEdition=Desktop IsWindows= IsLinux= IsMacOS=
+ويندوز
+C:\Windows\System32\WindowsPowerShell\v1.0
+10
+20
+30
+10
+12
+~~~
+
+| المتغير | فيه إيه | اتشاف فوق |
+|---|---|---|
+| [[$PSEdition]] | [[Core]] (PowerShell 6 وما بعده) أو [[Desktop]] (Windows PowerShell 5.1) | السطر الأول |
+| [[$IsWindows]] | [[True]] لو الجهاز ويندوز | في 5.1 **فاضي**: المتغير مش موجود هناك، فـ [[if ($IsWindows)]] لوحدها تقول «مش ويندوز» على ويندوز |
+| [[$IsLinux]] و [[$IsMacOS]] | [[True]] على لينكس أو ماك | عشان كده السطر التاني بيسأل [[$PSEdition -eq 'Desktop']] كمان: 5.1 ويندوز دايمًا |
+| [[$PSHOME]] | الفولدر اللي PowerShell نفسه متسطّب فيه | مختلف بين 7.7 (من الـ Store هنا) و 5.1 |
+| [[$PSItem]] | الـ object اللي في الـ pipeline دلوقتي، وهو هو [[$_]] باسم أطول | [[1..3]] بقوا [[10 20 30]] |
+| [[$input]] | كل اللي داخل الدالة من الـ pipeline، تلفّ عليه بـ [[foreach]] | [[1..4]] جمعهم [[10]] |
+| [[$this]] | جوه method بتاعة object (أو class): الـ object نفسه | [[3 * 4]] = [[12]] |
+
+**الفخ:** متعملش متغير بالأسماء دي. جربنا [[$input = 'mine']] جوه دالة جايلها [[1, 2]] من الـ pipeline (في 7.7 و 5.1): PowerShell قبلها من غير أي خطأ، والـ [[foreach ($i in $input)]] لفّ على [[mine]] بس، فقيمة الـ pipeline ضاعت في صمت. التوثيق بيقول نفس الكلام عن كل المتغيرات التلقائية: متكتبش فيها.
+
+---
+
+## ٨. متغيرات بتغيّر سلوك PowerShell (preference variables)
+
+النوع التاني موجود من الأول بقيمة افتراضية، وانت **بتغيّره** عشان PowerShell يتصرّف بشكل تاني. التغيير بيعيش لحد ما تقفل الجلسة (ولو عايزه دايم، حطه في الـ [[$PROFILE]]).
+
+~~~powershell
+$a = 'x', 'y', 'z'
+"$a"
+$OFS = '-'
+"$a"
+Remove-Variable OFS
+$o = [pscustomobject]@{ Name = 'lab'; Items = 1..10 }
+$FormatEnumerationLimit
+$o | Format-List
+$FormatEnumerationLimit = 2
+$o | Format-List
+$MaximumHistoryCount
+$OutputEncoding.WebName
+"[$PSNativeCommandArgumentPassing]"
+New-Item -ItemType Directory lab -Force | Out-Null
+'a' | Set-Content lab\one.txt
+$PSDefaultParameterValues['Get-ChildItem:Name'] = $true
+Get-ChildItem lab
+$PSDefaultParameterValues.Clear()
+(Get-ChildItem lab).GetType().Name
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (الأسطر الفاضية حوالين Format-List اتشالت)
+x y z
+x-y-z
+4
+Name  : lab
+Items : {1, 2, 3, 4…}
+Name  : lab
+Items : {1, 2…}
+4096
+utf-8
+[Windows]
+one.txt
+FileInfo
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1 (الأسطر الفاضية اتشالت)
+x y z
+x-y-z
+4
+Name  : lab
+Items : {1, 2, 3, 4...}
+Name  : lab
+Items : {1, 2...}
+4096
+us-ascii
+[]
+one.txt
+FileInfo
+~~~
+
+| المتغير | بيتحكّم في إيه | الافتراضي هنا |
+|---|---|---|
+| [[$OFS]] | الفاصل لما array تتحط جوه نص [["$a"]] | مسافة. خليناه [[-]] فبقى [[x-y-z]]، و [[Remove-Variable]] رجّعه |
+| [[$FormatEnumerationLimit]] | كام عنصر من لستة يتعرض في [[Format-List]] و [[Format-Table]] قبل [[…]] | [[4]]. لو عايز الكل: [[-1]] |
+| [[$MaximumHistoryCount]] | كام أمر [[Get-History]] يفتكره في الجلسة | [[4096]] |
+| [[$OutputEncoding]] | الـ encoding اللي PowerShell بيبعت بيه نص لبرنامج خارجي في الـ pipe | 7.7 [[utf-8]] و 5.1 [[us-ascii]]: في 5.1 العربي بيوصل علامات استفهام (التجربة تحت الجدول) |
+| [[$PSNativeCommandArgumentPassing]] | إزاي الـ arguments تتبعت للبرامج الخارجية | 7.7 [[Windows]]، و 5.1 مش موجود (فاضي) |
+| [[$PSDefaultParameterValues]] | قيمة افتراضية لـ parameter في cmdlet، بالشكل [['Cmdlet:Parameter']] | فاضي. حطينا [[Get-ChildItem:Name]] فرجع اسم بس، وبعد [[Clear()]] رجع [[FileInfo]] |
+
+تجربة [[$OutputEncoding]]: بعتنا [['سلام']] لـ [[node]] يطبع الـ bytes اللي وصلته بالـ hex:
+
+~~~powershell
+$hex = "let b=[];process.stdin.on('data',d=>b.push(d)).on('end',()=>console.log(Buffer.concat(b).toString('hex')))"
+$OutputEncoding.WebName
+'سلام' | node -e $hex
+$OutputEncoding = [Text.Encoding]::UTF8
+'سلام' | node -e $hex
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+utf-8
+d8b3d984d8a7d9850d0a
+efbbbfd8b3d984d8a7d9850d0a
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1 على الجهاز ده
+us-ascii
+efbbbf3f3f3f3f0d0a
+efbbbfefbbbfd8b3d984d8a7d9850d0a
+~~~
+
+[[d8b3 d984 d8a7 d985]] هي «سلام» في UTF-8، و [[3f]] هي [[?]]: فـ 5.1 بعت [[????]]. بعد [[[Text.Encoding]::UTF8]] الحروف وصلت صح، بس قدامها [[efbbbf]] (BOM) لأن الـ encoding ده بيكتب BOM، وفي 5.1 على الجهاز ده ظهر BOM زيادة في أول الـ pipe في الحالتين. برنامج بيقرا أول byte (زي parser JSON) ممكن يتلخبط منه، فجرّب على برنامجك.
 
 ---
 
@@ -1442,6 +1620,48 @@ $v -replace '^v(\d+)\.(\d+)\.(\d+)$', '$2'
 
 ---
 
+## ١٠. نفس الكلام بيتقري إزاي؟ argument mode و expression mode (parsing)
+
+PowerShell بيقرا السطر بطريقتين. لو أوله اسم أمر، الباقي **arguments** (كلام). لو أوله رقم أو متغير أو قوس، يبقى **expression** (حساب).
+
+~~~powershell
+Write-Output 2+3
+Write-Output (2+3)
+Write-Output $(2+3)
+Write-Output -5
+2+3
+cmd /c echo a;b
+cmd /c echo 'a;b'
+cmd /c echo --% a;b %OS%
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (السطر السادس طلّع خطأ، وده مختصره)
+2+3
+5
+5
+-5
+5
+a
+The term 'b' is not recognized as a name of a cmdlet, function, script file, or executable program. ...
+a;b
+ a;b Windows_NT
+~~~
+
+وفي Windows PowerShell 5.1 نفس النتايج، ورسالة الخطأ بصيغة 5.1: [[b : The term 'b' is not recognized as the name of a cmdlet, function, script file, or operable program.]]
+
+| السطر | الوضع | ليه طلع كده |
+|---|---|---|
+| [[Write-Output 2+3]] | argument | [[2+3]] بعد اسم أمر = نص، فاتطبع زي ما هو |
+| [[Write-Output (2+3)]] | الأقواس بتفتح expression | اتحسب [[5]]. ونفس الكلام [[$( )]] |
+| [[Write-Output -5]] | argument | [[-5]] رقم سالب، مش اسم parameter، لأنه بيبدأ برقم |
+| [[2+3]] | expression | السطر بيبدأ برقم، فاتحسب |
+| [[cmd /c echo a;b]] | الـ [[;]] بتقفل الأمر | PowerShell بعت [[a]] بس، وحاول يشغّل [[b]] كأمر لوحده |
+| [[--%]] (stop-parsing) | كل اللي بعده يتبعت زي ما هو | [[;]] وصلت لـ cmd، و [[%OS%]] اتفكّت جوه cmd مش PowerShell |
+
+القاعدة: لو قيمة فيها [[;]] أو [[|]] أو [[$]] رايحة لبرنامج خارجي، حطها بين [['...']]. و [[--%]] للحالات اللي فيها سطر cmd جاهز عايز تبعته من غير ما PowerShell يلمسه (ومينفعش تحط بعده متغيرات PowerShell).
+
+---
+
 ## الخلاصة
 
 | عايز | استخدم |
@@ -1819,6 +2039,102 @@ Get-Content services.csv
 
 ---
 
+## ٧. [[enum]] و [[class]]: أنواع بتعملها بنفسك
+
+الـ [[PSCustomObject]] بيقبل أي قيمة في أي خاصية. لو عايز PowerShell **يرفض** القيمة الغلط بنفسه، اعمل نوع: [[enum]] لقايمة كلمات ثابتة، و [[class]] لشكل object بخصايص ليها أنواع و methods.
+
+~~~powershell
+enum Level { Low = 1; Medium = 2; High = 3 }
+[Level]::High
+[int][Level]::High
+[Level]'Medium'
+[Level]2
+[enum]::GetNames([Level]) -join ', '
+try { [Level]'Huge' } catch { $_.Exception.Message }
+class Task {
+  [string]$Name
+  [Level]$Level = 'Low'
+  Task([string]$name) { $this.Name = $name }
+  [string] Show() { return "$($this.Name) [$($this.Level)]" }
+}
+$t = [Task]::new('backup')
+$t.Show()
+$t.Level = 'High'
+$t.Show()
+try { $t.Level = 'Huge' } catch { $_.Exception.Message }
+$t | Get-Member -MemberType Property | Select-Object -ExpandProperty Name
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+High
+3
+Medium
+Medium
+Low, Medium, High
+Cannot convert value "Huge" to type "Level". Error: "Unable to match the identifier name Huge to a valid enumerator name. Specify one of the following enumerator names and try again:
+Low, Medium, High"
+backup [Low]
+backup [High]
+Exception setting "Level": "Cannot convert value "Huge" to type "Level". Error: "Unable to match the identifier name Huge to a valid enumerator name. Specify one of the following enumerator names and try again:
+Low, Medium, High""
+Level
+Name
+~~~
+
+| الجزء | بيعمل إيه |
+|---|---|
+| [[enum Level { Low = 1; ... }]] | نوع قيمه كلمات ثابتة، وكل كلمة ليها رقم. [[[Level]'Medium']] و [[[Level]2]] الاتنين بقوا [[Medium]] |
+| [[[enum]::GetNames([Level])]] | يطلّع الكلمات المسموحة، مفيد في رسالة خطأ أو [[ValidateSet]] |
+| [[class Task { }]] | شكل object: كل خاصية بنوعها ([[[string]$Name]]) وقيمة افتراضية لو عايز ([[= 'Low']]) |
+| [[Task([string]$name) { }]] | الـ constructor: بيتنفّذ مع [[[Task]::new('backup')]] |
+| [[[string] Show() { return ... }]] | method: لازم تكتب نوع اللي بترجّعه و [[return]]، وجوهها [[$this]] هو الـ object |
+| [[$t.Level = 'Huge']] | اترفضت بخطأ، لأن الخاصية نوعها [[Level]]. مع PSCustomObject كانت هتتقبل في صمت |
+
+---
+
+## ٨. خاصية على لستة كاملة: member-access enumeration
+
+لو كتبت خاصية على **array**، PowerShell بيجيبها من كل عنصر ويرجّع لستة، من غير ما تكتب لوب.
+
+~~~powershell
+New-Item -ItemType Directory lab -Force | Out-Null
+'a' | Set-Content lab\one.txt; 'bb' | Set-Content lab\two.txt
+$files = Get-ChildItem lab
+$files.GetType().Name
+$files.Name
+$files | ForEach-Object Name
+$files.Length
+$files.Count
+(Get-Item lab\one.txt).Name.Count
+@('a','bb').Length
+@('a','bb').ForEach('Length')
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+Object[]
+one.txt
+two.txt
+one.txt
+two.txt
+2
+2
+1
+2
+1
+2
+~~~
+
+| السطر | طلع | ليه |
+|---|---|---|
+| [[$files.Name]] | الاسمين | [[$files]] نوعه [[Object[]]] ومفيهوش [[Name]]، فـ PowerShell جابها من كل ملف. هي هي [[ForEach-Object Name]] |
+| [[$files.Length]] | [[2]] مش حجم الملفات! | الـ array **نفسها** ليها خاصية [[Length]] (عدد العناصر)، وخاصية اللستة بتكسب. عايز الأحجام: [[$files \| ForEach-Object Length]] |
+| [[(Get-Item ...).Name.Count]] | [[1]] | object واحد مش لستة، و PowerShell بيدّي أي قيمة [[Count]] = [[1]] عشان كودك يشتغل في الحالتين |
+| [[@('a','bb').ForEach('Length')]] | [[1]] و [[2]] | [[.ForEach('اسم')]] بيجيبها من كل عنصر حتى لو الـ array عندها خاصية بنفس الاسم |
+
+القاعدة: member-access enumeration مريحة للقراية السريعة، بس لو اسم الخاصية ممكن يبقى موجود على الـ array نفسها ([[Length]] و [[Count]] و [[Rank]])، استخدم [[ForEach-Object]] أو [[.ForEach()]].
+
+---
+
 ## الخلاصة
 
 | عايز | استخدم |
@@ -2161,6 +2477,82 @@ True
 
 - [[-in]] مع لستة الامتدادات: True رغم إن [[.JPG]] كابيتال، لأن [[-in]] مش بيفرّق.
 - الـ regex: [[^\.]] بيبدأ بنقطة، و [[jpe?g]] يعني jpg أو jpeg ([[?]] في regex يعني الحرف اللي قبلي اختياري)، و [[|]] يعني «أو»، و [[$]] آخر النص.
+
+## ٨. عوامل تانية: الكابيتال، والنوع، واختصارات PowerShell 7
+
+~~~powershell
+'ABC' -eq 'abc'; 'ABC' -ceq 'abc'; 'ABC' -ieq 'abc'
+5 -is [int]; '5' -is [int]; '5' -isnot [int]
+'5' -as [int]; ('5' -as [int]).GetType().Name
+$null -eq ('abc' -as [int])
+$name = $null
+$name ?? 'guest'
+$name ??= 'guest'; $name
+$name ??= 'admin'; $name
+$n = 7
+$n % 2 -eq 0 ? 'زوجي' : 'فردي'
+$o = $null
+"null-conditional رجّع: [$($__{o}?.Name)]"
+$list = $null
+"index: [$($__{list}?[0])]"
+$p = [pscustomobject]@{ Name = 'lab' }
+$__{p}?.Name
+$j = Start-Sleep 1 &
+$j.GetType().Name
+$j | Wait-Job | Select-Object -ExpandProperty State
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+True
+False
+True
+True
+False
+True
+5
+Int32
+True
+guest
+guest
+guest
+فردي
+null-conditional رجّع: []
+index: []
+lab
+PSRemotingJob
+Completed
+~~~
+
+| الـ operator | بيعمل إيه | من السطور فوق |
+|---|---|---|
+| [[-ceq]] و [[-ieq]] | [[c]] = فرّق الكابيتال، و [[i]] = متفرّقش (ده الافتراضي، فـ [[-ieq]] هو [[-eq]] بس مكتوب صريح) | [['ABC' -ceq 'abc']] False، و [[-ieq]] True |
+| [[-is]] و [[-isnot]] | القيمة من النوع ده؟ بيشوف النوع الحقيقي، مش «ينفع يتحوّل» | [['5' -is [int]]] False، لأن [['5']] نص |
+| [[-as]] | حوّل للنوع، ولو منفعش رجّع [[$null]] بدل خطأ | [['5' -as [int]]] بقى [[Int32]]، و [['abc' -as [int]]] بقى [[$null]] |
+| [[$a ?? 'x']] | لو الشمال [[$null]] خد اليمين (null-coalescing) | [[$name ?? 'guest']] |
+| [[$a ??= 'x']] | حط القيمة **لو** المتغيّر [[$null]] بس | التاني ([['admin']]) مااتحطّش، لأن [[$name]] بقى فيه قيمة |
+| [[$c ? 'yes' : 'no']] | ternary: شرط، وقيمة لو صح، وقيمة لو غلط، في سطر | [[7]] فردي |
+| [[$__{o}?.Name]] و [[$__{a}?[0]]] | null-conditional: لو الـ object [[$null]] رجّع [[$null]] بدل خطأ | [[$o]] و [[$list]] [[$null]] فرجعوا فاضي |
+| [[Start-Sleep 1 &]] | الـ [[&]] في **آخر** السطر = شغّله في الخلفية كـ job (زي [[Start-Job]]) | رجع [[PSRemotingJob]] وخلص [[Completed]] |
+
+**ليه [[$__{o}]] بالأقواس:** اسم المتغيّر في PowerShell ممكن يكون فيه [[?]]، فـ [[$o?.Name]] بيتقري متغيّر اسمه [[o?]]. مع [[Set-StrictMode -Version Latest]] ده بيبان:
+
+~~~text اتشغّل فعلًا · $o?.Name تحت StrictMode (PowerShell 7.7)
+The variable '$o?' cannot be retrieved because it has not been set.
+~~~
+
+**وفي Windows PowerShell 5.1 الخمسة الأخيرين مش موجودين.** الـ parser نفسه بيرفضهم، فالسكربت كله مبيشتغلش:
+
+~~~text اتشغّل فعلًا · [Parser]::ParseInput في Windows PowerShell 5.1
+$x ?? 1          -> Unexpected token '??' in expression or statement.
+$x ??= 1         -> Unexpected token '??=' in expression or statement.
+$true ? 1 : 2    -> Unexpected token '?' in expression or statement.
+$__{x}?.Name       -> Unexpected token '?.Name' in expression or statement.
+Start-Sleep 1 &  -> The ampersand (&) character is not allowed. The & operator is reserved for future use; wrap an ampersand in double quotation marks ("&") to pass it as part of a string.
+~~~
+
+فلو السكربت لازم يشتغل على 5.1: [[if ($null -eq $a) { 'x' } else { $a }]] بدل [[??]]، و [[if/else]] بدل [[? :]]، و [[Start-Job]] بدل [[&]] في الآخر. ولو 7 بس، حط [[#Requires -Version 7]] في أول السكربت، عشان 5.1 يقول السبب بوضوح بدل [[Unexpected token]].
+
+---
 
 ---
 
@@ -2932,6 +3324,35 @@ $r = foreach ($n in 1..5) { $n * 10 }; $r | Select-Object -Last 2
 
 ---
 
+## ٨. [[do { } while]] و [[do { } until]]: اللوب اللي بيلف مرة على الأقل
+
+[[while]] بيسأل الأول، فلو الشرط غلط من البداية مبيلفّش خالص. [[do]] بيلف الأول وبعدين يسأل، فبيتنفّذ مرة على الأقل.
+
+~~~powershell
+$n = 10
+while ($n -lt 3) { "while: $n"; $n++ }
+do { "do-while: $n"; $n++ } while ($n -lt 3)
+$try = 0
+do { $try++; "محاولة $try" } until ($try -ge 3)
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+do-while: 10
+محاولة 1
+محاولة 2
+محاولة 3
+~~~
+
+| اللوب | بيلف طول ما | لو الشرط غلط من الأول |
+|---|---|---|
+| [[while (شرط) { }]] | الشرط صح | مبيلفّش ولا مرة (سطر [[while]] مطبعش حاجة) |
+| [[do { } while (شرط)]] | الشرط صح | بيلف مرة ([[do-while: 10]]) وبعدين يقف |
+| [[do { } until (شرط)]] | الشرط **غلط**، ويقف أول ما يبقى صح | بيلف مرة برضه |
+
+[[until]] مريحة لـ «حاول لحد ما تنجح»: [[do { ... } until ($ok -or $try -ge 3)]]. وخلي بالك إن [[until]] عكس [[while]]: نفس الشرط بيعمل عكس الحاجة.
+
+---
+
 ## الخلاصة
 
 | اللوب | امتى |
@@ -3303,6 +3724,99 @@ $x.Count
 
 ---
 
+## ٨. [[[ref]]]: دالة تغيّر متغير بتاع اللي ناداها
+
+الـ parameter العادي بياخد **نسخة** من القيمة. لو عايز الدالة تغيّر المتغير نفسه، ابعته [[[ref]]].
+
+~~~powershell
+function Add-One($x) { $x++ }
+function Add-OneRef([ref]$x) { $x.Value++ }
+$count = 5
+Add-One $count; $count
+Add-OneRef ([ref]$count); $count
+$num = 0
+[int]::TryParse('42', [ref]$num)
+$num
+[int]::TryParse('abc', [ref]$num)
+$num
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+5
+6
+True
+42
+False
+0
+~~~
+
+| السطر | ليه |
+|---|---|
+| [[Add-One $count]] | [[$x]] نسخة، فـ [[$count]] فضل [[5]] |
+| [[Add-OneRef ([ref]$count)]] | [[$x]] بقى «عنوان» [[$count]]، وتقرا وتكتب جواه بـ [[.Value]]، فبقى [[6]] |
+| [[[int]::TryParse('42', [ref]$num)]] | methods كتير في .NET بترجّع النتيجة في متغير [[[ref]]]: الـ [[True]] معناه نجح، والرقم في [[$num]] |
+
+الأقواس في [[([ref]$count)]] لازمة: جربنا [[Add-OneRef [ref]$count]] من غيرها (في 7.7 و 5.1) ورفضت بـ [[Cannot process argument transformation on parameter 'x'. Reference type is expected in argument.]]، لأن في argument mode [[[ref]$count]] بقى نص مش ref. وفي سكربتاتك، الأوضح إن الدالة **ترجّع** القيمة الجديدة ([[$count = Add-One $count]])، و [[[ref]]] سيبه لـ methods .NET اللي محتاجاه.
+
+---
+
+## ٩. اسمين لنفس الأمر: مين يكسب؟ (command precedence)
+
+لو عملت دالة بنفس اسم cmdlet أو برنامج، PowerShell بيدوّر بترتيب ثابت وأول واحد يلاقيه هو اللي يشتغل.
+
+~~~powershell
+function Get-Date { 'دالة اسمها Get-Date' }
+Get-Date
+Get-Command Get-Date -All | Select-Object CommandType, Name, Source
+Microsoft.PowerShell.Utility\Get-Date -Year 2030 -Month 1 -Day 1 -Format yyyy-MM-dd
+Remove-Item function:Get-Date
+Set-Alias ping Get-Date
+(Get-Command ping).CommandType
+Remove-Item alias:ping
+(Get-Command ping).CommandType
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور، وعرض الجدول بس اللي بيفرق)
+دالة اسمها Get-Date
+
+CommandType Name     Source
+----------- ----     ------
+   Function Get-Date
+     Cmdlet Get-Date Microsoft.PowerShell.Utility
+2030-01-01
+Alias
+Application
+~~~
+
+| الترتيب | النوع | اللي حصل فوق |
+|---|---|---|
+| ١ | [[Alias]] | [[ping]] بقى alias، فكسب [[ping.exe]] |
+| ٢ | [[Function]] | دالتنا [[Get-Date]] كسبت الـ cmdlet |
+| ٣ | [[Cmdlet]] | الـ cmdlet الأصلي لسه موجود، و [[Get-Command -All]] بيوريك الاتنين بالترتيب |
+| ٤ | برنامج خارجي ([[Application]]) | بعد ما شلنا الـ alias رجع [[ping]] يبقى [[ping.exe]] |
+
+عايز الـ cmdlet الأصلي غصب عن أي دالة؟ اكتبه باسم الموديول: [[Microsoft.PowerShell.Utility\Get-Date]]. وعشان كده متسمّيش دوالك بأسماء cmdlets موجودة: الأحسن تستخدم بادئة ليك ([[Get-LabDate]]).
+
+---
+
+## ١٠. مين نادى مين؟ [[Get-PSCallStack]]
+
+~~~powershell
+function Inner { Get-PSCallStack | Select-Object -ExpandProperty Command }
+function Outer { Inner }
+Outer
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (من سكربت اسمه misc.ps1)
+Inner
+Outer
+misc.ps1
+~~~
+
+[[Get-PSCallStack]] بيرجّع سلسلة النداءات من الأحدث للأقدم: [[Inner]] اتنادت من [[Outer]]، و [[Outer]] اتنادت من السكربت. كل عنصر فيه كمان [[Location]] (الملف ورقم السطر) و [[Arguments]]. مفيد في دالة لوج: [[(Get-PSCallStack)[1].Command]] = اسم الدالة اللي نادت دالة اللوج.
+
+---
+
 ## الخلاصة
 
 | الحتة | معناها |
@@ -3559,6 +4073,32 @@ $b = Get-Greeting
 ~~~
 
 بس ده ترقيع. الصح إن الفانكشن ترجّع output من الأول.
+
+---
+
+## ٦. اسأل اليوزر: [[Read-Host]]
+
+[[Write-Host]] بيكتب لليوزر، و [[Read-Host]] بيقرا منه سطر:
+
+~~~powershell
+$name = Read-Host 'Project name'
+"got: [$name]"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 بالأمر echo 'site-a' | pwsh -NoProfile -File rh.ps1
+site-a
+got: [site-a]
+~~~
+
+في الترمنال العادي بيطبع [[Project name: ]] ويستنى لحد ما تكتب وتدوس Enter. هنا بعتنا الإجابة من الـ pipe عشان نقدر نسجّل الناتج، فظهرت الإجابة نفسها مكان السؤال.
+
+| الشكل | امتى |
+|---|---|
+| [[Read-Host 'سؤال']] | نص عادي. دايمًا بيرجّع **نص**، فلو عايز رقم: [[[int](Read-Host 'Count')]] |
+| [[Read-Host -AsSecureString]] | باسورد: بيطبع [[*]] مكان الحروف ويرجّع [[SecureString]] |
+| [[param([Parameter(Mandatory)]$Name)]] | الأحسن في السكربتات: PowerShell يسأل لوحده لو الـ parameter ناقص، والسكربت يشتغل من غير سؤال لو اتبعت |
+
+**الفخ:** سكربت فيه [[Read-Host]] بيقف ويستنى للأبد لو اشتغل من Task Scheduler أو من غير ترمنال. السكربتات اللي بتشتغل لوحدها خد قيمها من parameters أو ملف إعدادات.
 
 ---
 

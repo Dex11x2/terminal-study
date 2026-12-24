@@ -468,6 +468,31 @@ Major  Minor  Build  Revision
 
 ---
 
+## ٤. رسالة «نسخة جديدة متاحة»: [[POWERSHELL_UPDATECHECK]]
+
+PowerShell 7 بيفحص لوحده لو فيه نسخة أحدث، ولو لقى بيكتب سطر تحت الـ banner أول ما تفتحه. الفحص بيتحكم فيه متغير بيئة اسمه [[POWERSHELL_UPDATECHECK]]:
+
+~~~powershell
+"[$([Environment]::GetEnvironmentVariable('POWERSHELL_UPDATECHECK', 'User'))]"
+$env:POWERSHELL_UPDATECHECK = 'Off'
+pwsh -NoProfile -Command '"child sees: $env:POWERSHELL_UPDATECHECK"'
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+[]
+child sees: Off
+~~~
+
+| القيمة (من about_Update_Notifications) | يعني |
+|---|---|
+| مش موجود أو [[Default]] | يبلّغ عن أي نسخة أحدث (الحالة هنا: [[[]]] فاضي) |
+| [[LTS]] | يبلّغ عن نسخ الـ LTS بس |
+| [[Off]] | ميفحصش خالص |
+
+السطر التاني غيّر المتغير للجلسة دي واللي بتفتحه منها بس ([[child sees: Off]])، و PowerShell بيقرا المتغير أول ما يفتح، فلازم يبقى متظبط **قبل** تشغيل [[pwsh]]. عشان يبقى دايم: [[[Environment]::SetEnvironmentVariable('POWERSHELL_UPDATECHECK', 'Off', 'User')]] (مااتشغّلش هنا عشان بيغيّر إعدادات اليوزر). Windows PowerShell 5.1 مفيهوش الخاصية دي.
+
+---
+
 ## الخلاصة
 
 | الخطوة | الأمر | بيعمل إيه |
@@ -669,6 +694,44 @@ Alias           ls -> Get-ChildItem
 ## ليه الـ alias مش بيخلي [[ls -la]] تشتغل؟
 
 الـ alias بيغيّر **الاسم** بس. الـ parameters بتفضل بتاعة Get-ChildItem، و [[-la]] مش واحد منهم. المقابل في PowerShell: [[ls -Force]].
+
+---
+
+## ٣. اعمل alias بنفسك وامسحه: [[New-Alias]] و [[Remove-Alias]]
+
+~~~powershell
+New-Alias -Name gh2 -Value Get-Help -Description 'lab alias'
+(Get-Alias gh2).Definition
+try { New-Alias -Name gh2 -Value Get-Date -ErrorAction Stop } catch { $_.Exception.Message }
+Set-Alias -Name gh2 -Value Get-Date
+(Get-Alias gh2).Definition
+Remove-Alias gh2
+Test-Path alias:gh2
+$h = Get-Host
+"$($h.Name) $($h.Version.Major)"
+(Get-Command Clear-Host).CommandType
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Get-Help
+The alias is not allowed, because an alias with the name 'gh2' already exists.
+Get-Date
+False
+ConsoleHost 7
+Function
+~~~
+
+في Windows PowerShell 5.1 [[Remove-Alias]] مش موجود ([[The term 'Remove-Alias' is not recognized]]) فـ [[Test-Path]] فضل [[True]]، و [[Get-Host]] قال [[ConsoleHost 5]]. البديل في 5.1: [[Remove-Item alias:gh2]].
+
+| الأمر | الفرق |
+|---|---|
+| [[New-Alias]] | يعمل alias **جديد** بس، ولو الاسم موجود يرفض (السطر التالت) |
+| [[Set-Alias]] | يعمل أو يغيّر، من غير ما يسأل |
+| [[Remove-Alias]] | يمسحه (PowerShell 6 وما بعده) |
+| [[Get-Host]] | البرنامج اللي شايل PowerShell ونسخته: هنا [[ConsoleHost]] (الترمنال العادي)، والـ editors اللي فيها PowerShell بيبقى ليها host باسم تاني |
+| [[Clear-Host]] | يمسح الشاشة، و [[cls]] و [[clear]] الاتنين alias ليه (جربناها في 7.7 و 5.1). دالة مش cmdlet |
+
+الـ alias بيعيش في الجلسة بس: عشان يفضل، حط [[Set-Alias]] في الـ [[$PROFILE]].
 
 ---
 

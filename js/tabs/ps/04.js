@@ -565,6 +565,26 @@ NODE_ENV=development
 
 ---
 
+## ٥. فضّي الملف من غير ما تمسحه: [[Clear-Content]]
+
+~~~powershell
+'line 1', 'line 2' | Set-Content notes.txt
+(Get-Item notes.txt).Length -gt 0
+Clear-Content notes.txt
+(Get-Item notes.txt).Length
+Test-Path notes.txt
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+True
+0
+True
+~~~
+
+[[Clear-Content]] بيشيل المحتوى ويسيب الملف موجود بحجم [[0]]. الفرق عن [[Remove-Item]]: الملف نفسه بصلاحياته وتاريخ إنشائه فاضل، ومحتاجش تعمله تاني. مفيد للّوجات: [[Clear-Content .\app.log]] بدل ما تمسحه وتعمله تاني.
+
+---
+
 ## الخلاصة
 
 | عايز | PowerShell | bash |
@@ -778,6 +798,59 @@ myapp@1.2.0
 ~~~
 
 جوه نص بين double quotes، [[$( )]] معناها «نفّذ اللي جوّا وحط ناتجه هنا». لازمة لأن [["$pkg.name"]] من غيرها بتحط [[$pkg]] كله وبعده كلمة [[.name]].
+
+---
+
+## ٤. اتأكد من الـ JSON قبل ما تقراه، وصيغ تانية: [[Test-Json]] و [[ConvertFrom-StringData]] و [[Export-Clixml]]
+
+~~~powershell
+'{"name":"lab","port":8080}' | Test-Json
+try { '{"name":"lab",}' | Test-Json -ErrorAction Stop } catch { $_.Exception.Message }
+$schema = '{"type":"object","properties":{"port":{"type":"integer"}},"required":["port"]}'
+'{"port":8080}' | Test-Json -Schema $schema
+'{"port":"x"}' | Test-Json -Schema $schema -ErrorAction SilentlyContinue
+$t = @'
+greeting = hello
+farewell = bye
+# comment
+path = C:\\lab\\out
+'@ | ConvertFrom-StringData
+$t.GetType().Name
+$t.greeting
+$t.path
+$obj = [pscustomobject]@{ Name = 'lab'; When = [datetime]'2026-12-24'; Tags = 'a', 'b' }
+$obj | Export-Clixml obj.xml
+$back = Import-Clixml obj.xml
+$back.When.GetType().Name
+$back.Tags.Count
+$back.PSObject.TypeNames[0]
+(Get-Content obj.xml -TotalCount 1)
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+True
+Cannot parse the JSON.
+True
+False
+Hashtable
+hello
+C:\lab\out
+DateTime
+2
+Deserialized.System.Management.Automation.PSCustomObject
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
+~~~
+
+في Windows PowerShell 5.1 [[Test-Json]] مش موجود ([[The term 'Test-Json' is not recognized]])، والبديل هناك [[try { $x | ConvertFrom-Json -ErrorAction Stop } catch { ... }]]. والباقي نفس النتايج.
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Test-Json]] | [[True]] لو النص JSON سليم. الـ comma الزيادة طلّعت [[Cannot parse the JSON.]] |
+| [[Test-Json -Schema]] | سليم **وشكله صح**: [[port]] لازم رقم وموجود. [["x"]] رجّعت [[False]] |
+| [[ConvertFrom-StringData]] | سطور [[key = value]] تبقى [[Hashtable]]. سطور [[#]] بتتجاهل، و [[\\]] بتبقى [[\]] لأن الـ [[\]] حرف escape هنا. بيتستخدم لنصوص الرسايل المترجمة |
+| [[Export-Clixml]] و [[Import-Clixml]] | يحفظ object PowerShell كامل في XML ويرجّعه: التاريخ رجع [[DateTime]] مش نص، واللستة رجعت لستة. بس رجع **نسخة** ([[Deserialized]]) من غير methods |
+
+امتى إيه: JSON لأي برنامج تاني، و [[.psd1]] لإعدادات تكتبها بإيدك، و Clixml لما PowerShell نفسه هو اللي هيقرا الـ object تاني (cache، أو [[Get-Credential | Export-Clixml]] اللي بيشفّر الباسورد لليوزر والجهاز ده بس).
 
 ---
 

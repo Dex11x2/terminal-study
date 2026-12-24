@@ -617,6 +617,35 @@ DriveLetter FileSystem HealthStatus FreeGB  GB
 
 ---
 
+## ٦. الطبقات التلاتة: [[Get-Disk]] و [[Get-Partition]] و [[Get-Volume]]
+
+~~~powershell
+$d = Get-Disk | Select-Object -First 1
+"$($d.PartitionStyle) $($d.OperationalStatus)"
+(Get-Partition -DiskNumber $d.Number | Measure-Object).Count -gt 0
+(Get-Partition -DriveLetter C).Type
+$v = Get-Volume -DriveLetter C
+"$($v.DriveLetter) $($v.FileSystem) $($v.HealthStatus) free>0=$($v.SizeRemaining -gt 0)"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+GPT Online
+True
+Basic
+C NTFS Healthy free>0=True
+~~~
+
+| الأمر | الطبقة |
+|---|---|
+| [[Get-PhysicalDisk]] | الهارد نفسه كجهاز (الصحة والنوع)، الدرس ده |
+| [[Get-Disk]] | الديسك زي ما ويندوز شايفه: رقمه و [[PartitionStyle]] ([[GPT]] في الأجهزة الجديدة، [[MBR]] القديم) و [[OperationalStatus]] |
+| [[Get-Partition]] | الأقسام جوه الديسك، و [[-DriveLetter C]] القسم اللي عليه C. النوع [[Basic]] = قسم بيانات عادي |
+| [[Get-Volume]] | اللي فوق القسم: نظام الملفات ([[NTFS]]) والمساحة الفاضية ([[SizeRemaining]]) و [[HealthStatus]] |
+
+الترتيب ده هو اللي هتمشي بيه لو فلاشة مش ظاهرة: [[Get-Disk]] (الديسك موجود؟) ← [[Get-Partition]] (فيه قسم؟) ← [[Get-Volume]] (القسم مفرمت وليه حرف؟). الأحجام والسيريالات مش معروضة هنا عشان بيانات الجهاز.
+
+---
+
 ## الخلاصة
 
 | الطبقة | الأمر | بتعرف منه |
@@ -1297,6 +1326,19 @@ Get-PSSession                     →  WinPSCompatSession  localhost
 
 ---
 
+## ٦. فحص يدوي: [[Start-MpScan]]
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Start-MpScan -ScanType QuickScan]] | فحص سريع (القيم المسموحة في التوثيق: [[QuickScan]] و [[FullScan]] و [[CustomScan]]) |
+| [[Start-MpScan -ScanType FullScan]] | فحص كامل لكل الملفات، أطول بكتير من السريع |
+| [[Start-MpScan -ScanType CustomScan -ScanPath D:\Downloads]] | فولدر واحد: الأنسب لملف لسه نازل |
+| [[Update-MpSignature]] | يحدّث تعريفات الفيروسات قبل الفحص |
+
+الأوامر دي من التوثيق ومااتشغّلتش هنا: الفحص بيشغّل Defender على الجهاز كله ومش تجربة معمل. بعد الفحص، [[Get-MpThreatDetection]] بيعرض اللي اتلقى، و [[(Get-MpComputerStatus).QuickScanEndTime]] بيقول آخر فحص سريع خلص امتى.
+
+---
+
 ## الخلاصة
 
 | عايز | الأمر | أدمن؟ |
@@ -1512,6 +1554,21 @@ SystemRestorePointCreationFrequency
 ~~~
 
 يعني حد أو برنامج غيّرها لدقيقة واحدة. ولو القيمة مش موجودة وعملت نقطتين في يوم، التانية مش بتتعمل وبيطلع تحذير إن فيه نقطة اتعملت خلال 24 ساعة (حسب التوثيق).
+
+---
+
+## ٧. اقرا نقط الاستعادة: [[Get-ComputerRestorePoint]]
+
+~~~powershell
+try { Get-ComputerRestorePoint -ErrorAction Stop } catch { $_.Exception.Message; $_.FullyQualifiedErrorId }
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1 و PowerShell 7.7 من غير أدمن (نفس السطرين)
+Access denied 
+GetWMIManagementException,Microsoft.PowerShell.Commands.GetComputerRestorePointCommand
+~~~
+
+[[Get-ComputerRestorePoint]] بيعرض نقط الاستعادة اللي [[Checkpoint-Computer]] عملها (أو ويندوز لوحده قبل تحديث): [[SequenceNumber]] و [[Description]] و [[CreationTime]] و [[RestorePointType]]. بس محتاج **أدمن** حتى للقراية. وهو مش جزء من 7، لكن زي [[Get-WmiObject]] بيشتغل فيه بالـ compatibility: جربناه في 7.7 ورجّع نفس [[Access denied]]، و [[(Get-Command Get-ComputerRestorePoint).CommandType]] هناك [[Function]]. من نافذة أدمن: [[Get-ComputerRestorePoint | Select-Object SequenceNumber, Description, CreationTime]] (الأعمدة من التوثيق؛ مااتشغّلش هنا كأدمن). و [[Restore-Computer -RestorePoint <رقم>]] بيرجّع الجهاز لنقطة وبيعمل restart، فده للطوارئ بس.
 
 ---
 
@@ -1774,6 +1831,33 @@ IDMan                                   False
 ~~~
 
 يعني Docker و Discord **ظاهرين** في [[Win32_StartupCommand]] بس فعلًا متقفلين. القايمة الأولى «المتسجّل»، مش «اللي بيشتغل».
+
+---
+
+## ٦. [[Get-ScheduledTask]]: المهام المجدولة كـ objects
+
+~~~powershell
+(Get-ScheduledTask | Measure-Object).Count -gt 50
+(Get-ScheduledTask | Group-Object State | Sort-Object Name | ForEach-Object Name) -join ','
+(Get-ScheduledTask -TaskPath '\Microsoft\Windows\*' | Measure-Object).Count -gt 0
+(Get-ScheduledTask | Select-Object -First 1).Actions.GetType().Name
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+True
+Disabled,Ready,Running
+True
+CimInstance[]
+~~~
+
+| الجزء | بيوريك |
+|---|---|
+| [[Get-ScheduledTask]] | كل المهام (ويندوز لوحده عنده أكتر من 50)، كل واحدة object |
+| [[State]] | [[Ready]] مستنية ميعادها، و [[Running]] شغّالة دلوقتي، و [[Disabled]] متوقفة |
+| [[-TaskPath '\Microsoft\Windows\*']] | الفولدر جوه Task Scheduler: مهام ويندوز نفسه. مهامك انت غالبًا في [[\]] |
+| [[.Actions]] | لستة: المهمة ممكن تشغّل أكتر من برنامج. كل action فيها [[Execute]] (البرنامج) و [[Arguments]] |
+
+الأعداد بس هنا عشان مهام الجهاز. على جهازك: [[Get-ScheduledTask -TaskPath '\' | Select-Object TaskName, State]] بيوريك المهام اللي برامجك والسكربتات عملتها.
 
 ---
 
