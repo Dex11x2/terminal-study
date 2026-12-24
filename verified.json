@@ -1850,9 +1850,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-tar): g4 lab"
  },
  "bash|$(( ))": {
-  "hash": "aeecda6b04e2",
+  "hash": "03f52dfbfe66",
   "date": "2026-12-24",
-  "on": "fresh ubuntu:24.04 container (bash 5.2.21, root)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
  },
  "bash|$1 و $# و $@": {
   "hash": "94dc3fd0c8cb",
@@ -1880,9 +1880,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob) + bash:3.2 image"
  },
  "bash|$__{VAR:-default}": {
-  "hash": "260724cef8b2",
+  "hash": "56b6219e08ad",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
  },
  "bash|& و jobs و fg": {
   "hash": "d6183c7f35fd",
@@ -1950,9 +1950,9 @@
   "on": "docker ubuntu:24.04 (plain, and bash-lab-man with man pages + manpages-dev 6.7); bl-sd4 Node 18.19 as sara; Git Bash on Windows 11; every teach output fence rerun from one run"
  },
  "bash|VAR=value": {
-  "hash": "c1896aaf6b46",
+  "hash": "b623afea8f1a",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
  },
  "bash|alias و .bashrc": {
   "hash": "0af70ad08083",
@@ -2260,7 +2260,7 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|if": {
-  "hash": "5600af3af8cf",
+  "hash": "7ed35cd7d786",
   "date": "2026-12-24",
   "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g21 lab"
  },
