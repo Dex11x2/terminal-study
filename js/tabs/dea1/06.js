@@ -211,14 +211,14 @@ Ich arbeite im Büro. || أعمل في المكتب.
 ~~~
 
 - بعد [[bei]] و [[in]] تأتي حالة Dativ كما تعلمت في وحدة السكن: [[einer Firma]] (مؤنث)، و [[einem Büro]] (محايد)، و [[im]] = [[in dem]].
-- **مقارنة بالعربية:** نقول «أعمل **في** شركة» و «في مكتب» بالكلمة نفسها. أما في الألمانية فالشركة (بوصفها مؤسسة) مع [[bei]]، والمكان مع [[in]].
+- **مقارنة بالعربية:** نقول «أعمل **في** شركة» و «في مكتب» بالكلمة نفسها. أما في الألمانية فالشركة (بوصفها مؤسسة) مع [[bei]]، والمكان مع [[in]]. ومع اسم الشركة [[bei]] فقط ([[bei Siemens]])، أما مع كلمة [[Firma]] نفسها فتسمع أيضًا [[in einer Firma]]، وهي صحيحة.
 - لا تعمل؟ [[Ich bin arbeitslos.]] (لا أجد عملًا)، [[Ich bin Hausfrau.]]، [[Ich bin Rentner.]] (متقاعد)، [[Ich studiere.]] (أدرس في الجامعة).
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
-? Herr Schulz arbeitet ___ einer Bank. || السيد شولتس يعمل لدى بنك.
+? Herr Schulz arbeitet ___ einer Bank. || السيد شولتس يعمل ___ بنك.
 - bei *
 - als
-- auf
+- um
 > البنك هنا مؤسسة تعمل لديها ← [[bei einer Bank]].
 ? Lina arbeitet ___ Kellnerin. || لينا تعمل نادلة.
 - in
@@ -387,7 +387,7 @@ Ich arbeite in einem Büro.
 Mona arbeitet als Lehrerin in einer Schule.
 ~~~
 
-**لماذا:** الشركة أو العائلة التي تعمل لديها ← [[bei]]. المكان ← [[in]] ([[im]] = [[in dem]]). المهنة ← [[als]] بلا أداة. وفي (٦) الاثنان معًا: في أي وظيفة، وأين.` },
+**لماذا:** الشركة أو العائلة التي تعمل لديها ← [[bei]]. وفي (١) [[in einer Firma]] صحيحة أيضًا. المكان ← [[in]] ([[im]] = [[in dem]]). المهنة ← [[als]] بلا أداة. وفي (٦) الاثنان معًا: في أي وظيفة، وأين.` },
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الخطأ) (١) [[Ich bin eine Ärztin.]] (٢) [[Sie ist Verkäufer.]] (٣) [[Er arbeitet in Siemens.]] (٤) [[Ich studiere Deutsch in der Volkshochschule.]] (٥) [[Was bist du Beruf?]]`,
               done: R`الخمس صحيحة وتعرف السبب`,
               sol: R`~~~de
@@ -937,10 +937,10 @@ bitten | يطلب بأدب | Ich bitte Sie um Hilfe. | من فضلك ساعدن�
 ~~~
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
-? Ich rufe an, aber die Leitung ist ___. || أتصل، لكن الخط مشغول.
+? Ich rufe an, aber die Leitung ist ___. || أتصل، لكن الخط ___.
 - besetzt *
 - automatisch
-- kaputt
+- leicht
 > الخط مشغول ← [[besetzt]].
 ? Niemand ist da. Ich spreche auf den ___. || لا أحد موجود. أترك رسالة على ___.
 - Drucker
@@ -1812,7 +1812,7 @@ Karim Hassan || كريم حسن
 
 ~~~fill Ergänzen Sie: Liebe, Lieber oder Sehr geehrter. (أكمل)
 [Lieber] Herr Klein, ich komme heute später. || عزيزي السيد كلاين، سآتي اليوم متأخرًا.
-[Liebe] Frau Wolf, mein Sohn ist krank. || عزيزتي السيدة فولف، ابني مريض.
+[Liebe] Frau Wolf, mein Sohn ist krank. || عزيزتي السيدة ڤولف، ابني مريض.
 [Sehr geehrter] Herr Becker, ich habe Ihre Anzeige gelesen. || السيد بيكر المحترم، قرأت إعلانكم.
 ~~~
 
@@ -1827,7 +1827,7 @@ Mein Kind ist krank. Ich muss zu Hause bleiben. || طفلي مريض. يجب أ�
 Der Bus ist nicht gekommen. Ich komme zwanzig Minuten später. || الحافلة لم تأتِ. سأتأخر ٢٠ دقيقة.
 ~~~
 
-**عادة مهمة:** في ألمانيا إن كنت مريضًا فعليك أن **تبلّغ قبل موعد العمل** (بالهاتف أو بالبريد الإلكتروني)، وإن استمر المرض أكثر من ثلاثة أيام فأنت تحتاج إلى شهادة من الطبيب، وقد يطلبها صاحب العمل قبل ذلك ([[die Krankmeldung]] أو [[die Arbeitsunfähigkeitsbescheinigung]]، وستجد هذه الكلمة الطويلة مكتوبة هكذا بالضبط). وهذه أهداف مذكورة بالاسم في منهج الاندماج: يبلّغ شفهيًا وكتابيًا أنه مريض.
+**عادة مهمة:** في ألمانيا إن كنت مريضًا فعليك أن **تبلّغ قبل موعد العمل** (بالهاتف أو بالبريد الإلكتروني)، وإن استمر المرض أكثر من ثلاثة أيام فأنت تحتاج إلى شهادة من الطبيب ([[die Krankmeldung]] أو [[die Arbeitsunfähigkeitsbescheinigung]]، وستجد هذه الكلمة الطويلة مكتوبة هكذا بالضبط)، وقد يطلبها صاحب العمل قبل ذلك. وهذه أهداف مذكورة بالاسم في منهج الاندماج: يبلّغ شفهيًا وكتابيًا أنه مريض.
 
 ~~~order Ordnen Sie. (رتّب الكلمات)
 Leider / bin / ich / heute / krank. || للأسف أنا مريض اليوم. (ابدأ بـ Leider)
@@ -1856,7 +1856,7 @@ f: Hallo Omar, hier ist Lea. Ich bin heute krank. Kannst du bitte meine Spätsch
 - Omar soll ihre Schicht machen. * || أن يعمل عمر مناوبتها.
 - Omar soll eine E-Mail schreiben. || أن يكتب عمر رسالة.
 
-m: Hier ist die Praxis Doktor Wolf. Ihre Krankmeldung ist fertig. Sie können sie heute bis achtzehn Uhr abholen. || معك عيادة الدكتور فولف. شهادتك المرضية جاهزة. يمكنك استلامها اليوم حتى الساعة السادسة مساءً.
+m: Hier ist die Praxis Doktor Wolf. Ihre Krankmeldung ist fertig. Sie können sie heute bis achtzehn Uhr abholen. || معك عيادة الدكتور ڤولف. شهادتك المرضية جاهزة. يمكنك استلامها اليوم حتى الساعة السادسة مساءً.
 ? Bis wann kann man die Krankmeldung abholen? || حتى متى يمكن استلام الشهادة المرضية؟
 - bis acht Uhr || حتى الثامنة
 - bis sechzehn Uhr || حتى الرابعة عصرًا (١٦)
@@ -1876,7 +1876,7 @@ Arbeitest du gern im Team? || هل تحب العمل ضمن فريق؟ (بطاق
 Was machst du nach der Arbeit? || ماذا تفعل بعد العمل؟ (بطاقة Feierabend)
 ~~~
 
-القاعدة نفسها التي في الوحدة الثالثة: سؤال بفعل (W-Frage أو الفعل أولًا)، في الموضوع، والإجابة واضحة ومفهومة.
+القاعدة نفسها التي في الوحدة الثالثة: سؤال بفعل (W-Frage أو الفعل أولًا)، في الموضوع، والأفضل أن تكون الإجابة جملة كاملة، لكن الإجابة القصيرة المفهومة مقبولة.
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? Thema «Arbeit», Karte «Urlaub». Welche Frage ist gut? || الموضوع «Arbeit»، والبطاقة «Urlaub». أي سؤال جيد؟
