@@ -2010,9 +2010,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
  },
  "bash|cd": {
-  "hash": "083e2f2c6fa1",
+  "hash": "c89e9f3dacce",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container coreutils 9.4 + bash 5.2 (flag tables, pushd/popd, CDPATH run once from a script); rest from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|cd فشل والأمر الخطير اتنفذ في الفولدر الغلط": {
   "hash": "9c6e994bff4f",
@@ -2125,9 +2125,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|echo": {
-  "hash": "2feb6f2b95f3",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "f41ed12b9a41",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|envsubst": {
   "hash": "919a3b702ab5",
@@ -2320,9 +2320,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|ls": {
-  "hash": "cfe548e65f29",
+  "hash": "b3b5f3f6f44e",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container coreutils 9.4 + bash 5.2 (flag tables, pushd/popd, CDPATH run once from a script); rest from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|ls -l": {
   "hash": "09ff87405b0a",
@@ -2470,9 +2470,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab"
  },
  "bash|pwd": {
-  "hash": "56418983cd2f",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "d01513258515",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|read": {
   "hash": "cbfbd738ccc1",
@@ -2670,9 +2670,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-tar): g25 lab"
  },
  "bash|tree": {
-  "hash": "1b454f0d1948",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "5fe6dada7318",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|umask": {
   "hash": "a50d057f08a6",

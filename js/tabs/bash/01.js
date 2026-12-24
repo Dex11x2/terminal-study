@@ -287,6 +287,10 @@ pwd
 اعمله قبل أي أمر مسح أو نقل عشان تتأكد إنك في المكان الصح. ولو أمر قالك «No such file or directory» وانت متأكد إن الملف موجود، أول سؤال: انت واقف فين أصلًا؟`,
           example: "pwd",
           try: "اكتب [[pwd]]، ادخل أي فولدر بـ [[cd]] واكتبه تاني ولاحظ المسار اتغير إزاي.",
+          ref: [
+            { t: R`pwd(1)`, url: "https://man7.org/linux/man-pages/man1/pwd.1.html" },
+            { t: R`Bash manual: Bourne Shell Builtins (pwd)`, url: "https://www.gnu.org/software/bash/manual/bash.html#Bourne-Shell-Builtins" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** افتح ترمنال جديد واكتب [[pwd]]، وبعدين [[cd /tmp]] و [[pwd]]، وبعدين [[cd]] لوحدها و [[pwd]] تالت مرة.`, done: R`الأولى والتالتة طبعوا نفس المسار، وهو الـ home بتاعك (زي [[/home/ali]]، أو [[/root]] لو انت root)، والتانية طبعت [[/tmp]] بالظبط.`, sol: R`~~~bash
 pwd
@@ -479,6 +483,13 @@ ls -la
 ls -lhS
 ls -lt | head`,
           try: "في فولدر أي مشروع Node اكتب [[ls]] وبعدين [[ls -la]] ولاحظ [[.env]] و [[.gitignore]] ظهروا.",
+          ref: [
+            { t: R`ls(1)`, url: "https://man7.org/linux/man-pages/man1/ls.1.html" },
+            { t: R`GNU Coreutils: ls invocation`, url: "https://www.gnu.org/software/coreutils/manual/coreutils.html#ls-invocation" },
+          ],
+          pre: [
+            { to: "bash/pwd", why: R`بنعرف إحنا فين قبل ما نعرض اللي حوالينا` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** اكتب [[ls ~]] وبعدين [[ls -a ~]] وقارن.`, done: R`التانية فيها [[.]] و [[..]] وملفات بتبدأ بنقطة زي [[.bashrc]] و [[.profile]] مكانتش في الأولى خالص.`, sol: R`~~~bash
 ls ~
@@ -816,6 +827,13 @@ cd ..
 cd /var/log
 cd -`,
           try: "روح [[/var/log]]، بعدين [[cd ~]]، بعدين [[cd -]] مرتين ورا بعض. هتلاقيه بيتنقل بين المكانين، ودي أسرع طريقة للرجوع.",
+          ref: [
+            { t: R`Bash manual: Bourne Shell Builtins (cd)`, url: "https://www.gnu.org/software/bash/manual/bash.html#Bourne-Shell-Builtins" },
+            { t: R`Bash manual: The Directory Stack`, url: "https://www.gnu.org/software/bash/manual/bash.html#The-Directory-Stack" },
+          ],
+          pre: [
+            { to: "bash/ls", why: R`بنشوف الفولدرات اللي هندخلها` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[cd /var/log]]، وبعدين [[cd /etc]]، وبعدين [[cd -]] مرتين ورا بعض.`, done: R`كل [[cd -]] بيطبع المكان اللي راحله: الأولى طبعت [[/var/log]] والتانية [[/etc]]، و [[pwd]] في الآخر بيقول [[/etc]].`, sol: R`~~~bash
 cd /var/log
@@ -1062,6 +1080,12 @@ ali@lab:~/n/site/js$ CDPATH=; cd ~/n
           example: R`tree -L 2
 tree -L 3 -I node_modules`,
           try: "سطّبه واعرض مشروع عندك بعمق 2 من غير node_modules.",
+          ref: [
+            { t: R`tree(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/tree.1.html" },
+          ],
+          pre: [
+            { to: "bash/cd", why: R`بنتنقل بين الفولدرات اللي tree بيرسمها` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** اعرض [[/etc]] بعمق مستوى واحد بس: [[tree -L 1 /etc]]، واقرا آخر سطر.`, done: R`آخر سطر بالشكل [[N directories, M files]] بأرقام حقيقية، وكل اسم في الشجرة جاي مباشرة تحت [[/etc]] من غير اللي جوه الفولدرات.`, sol: R`~~~bash
 tree -L 1 /etc | head -5
@@ -1298,6 +1322,10 @@ echo "Home is $HOME"
 echo 'Home is $HOME'
 echo -n "no newline"; echo " done"`,
           try: R`اطبع [[echo "I am $USER"]] وبعدين نفس الجملة بين single quotes وقارن. وبعدين جرّب [[echo *]] وشوف طبع إيه.`,
+          ref: [
+            { t: R`Bash manual: Bash Builtins (echo)`, url: "https://www.gnu.org/software/bash/manual/bash.html#Bash-Builtins" },
+            { t: R`echo(1)`, url: "https://man7.org/linux/man-pages/man1/echo.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** اكتب [[echo "I am $USER"]] وبعدين [[echo 'I am $USER']].`, done: R`الأول طبع اسمك (زي [[I am ali]])، والتاني طبع [[I am $USER]] حرف بحرف: الـ double quotes بتفك المتغيرات والـ single لأ.`, sol: R`~~~bash
 echo "I am $USER"
