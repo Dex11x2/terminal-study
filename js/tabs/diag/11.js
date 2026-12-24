@@ -5,6 +5,655 @@ MORE("diag", [
       l: 3,
       n: "كود اتسرّع والبصمة كشفت إنه غيّر الناتج، واستيراد بيبطأ كل ما يشتغل، وبرنامج واقف من غير ولا رسالة",
       goal: [R`تبدأ أي مشكلة أداء برقم، وتكسر فرضياتك بالقياس واحدة واحدة، وتثبت إن التصليح مغيّرش حاجة تانية.`],
+      projects: [
+        { lvl: 'صغير', t: R`[[same.mjs]]: الجديد أسرع؟ وبيقول نفس الكلام؟`, what: R`أداة بتاخد أمرين، القديم والجديد، وتقول حاجتين مع بعض: الفرق في الوقت، وهل الناتج هو هو حرف بحرف. من درس «سرّع من غير ما تغيّر الناتج».`, done: R`نسخة أسرع وناتجها زي القديم عدّت، ونسخة أسرع نسيت الترتيب اتمسكت بأول سطر مختلف، والأمر اللي بيطبع الوقت اترفضت مقارنته من الأول.`, sol: R`## شكله
+
+~~~text bash demo
+$ node same.mjs "node report.js old" "node report.js new"
+old 284 ms, new 164 ms (the middle of 5 runs), 1.7x
+same output: 3ba496152870, 15190 bytes
+$ node same.mjs "node report.js old" "node report.js wrong"
+old 341 ms, new 177 ms (the middle of 5 runs), 1.9x
+DIFFERENT output, line 2:
+  old: فرع 1: 1746
+  new: فرع 7: 1559
+exit 1
+$ node same.mjs "node report.js dated" "node report.js new"
+the OLD command gives a different output every time, so it cannot be compared yet
+line 1:
+  old: printed at 20174762487700
+  new: printed at 20174943619000
+exit 2
+~~~
+
+بص على التانية: [[1.9x]] رقم حلو، والناتج غلط. لو الأداة بتقيس الوقت بس كنت هتفرح بيها.
+
+## الكود
+
+~~~js same.mjs
+// node same.mjs "<old command>" "<new command>" [runs]: is the new one faster, and does it still say the same thing?
+import { spawnSync } from "node:child_process"; import crypto from "node:crypto";
+
+const [oldCmd, newCmd, runs = 5] = process.argv.slice(2);
+if (!newCmd) { console.error('usage: node same.mjs "<old command>" "<new command>" [runs]'); process.exit(2); }
+
+function once(cmd) {
+  const start = performance.now(), r = spawnSync(cmd, { shell: true, maxBuffer: 1 << 28 });
+  if (r.status !== 0) { console.error($__bt"$__{cmd}" failed with $__{r.status}: $__{r.stderr.toString().trim().split("\n").at(-1)}$__bt); process.exit(2); }
+  return { ms: performance.now() - start, bytes: r.stdout.length, hash: crypto.createHash("sha256").update(r.stdout).digest("hex").slice(0, 12), text: r.stdout.toString() };
+}
+const middle = (list) => list.map((r) => r.ms).sort((a, b) => a - b)[Math.floor(list.length / 2)];
+const firstDifference = (a, b) => { const x = a.split("\n"), y = b.split("\n"), i = x.findIndex((l, n) => l !== y[n]); return i < 0 ? $__btline $__{x.length + 1}: the new one goes on$__bt : $__btline $__{i + 1}:\n  old: $__{x[i]?.slice(0, 80)}\n  new: $__{y[i]?.slice(0, 80) ?? "(nothing)"}$__bt; };
+
+// the old one against itself first: if it never says the same thing twice, a comparison proves nothing
+const a = once(oldCmd), b = once(oldCmd);
+if (a.hash !== b.hash) { console.log($__btthe OLD command gives a different output every time, so it cannot be compared yet\n$__{firstDifference(a.text, b.text)}$__bt); process.exit(2); }
+if (a.bytes === 0) { console.log("the old command prints nothing, so there is nothing to compare"); process.exit(2); }
+
+const olds = [a, b], news = [];
+for (let i = 0; i < runs; i++) { news.push(once(newCmd)); if (olds.length < runs) olds.push(once(oldCmd)); }   // one of each, so a busy minute hits both
+const wrong = news.find((r) => r.hash !== a.hash);
+
+console.log($__btold $__{middle(olds).toFixed(0)} ms, new $__{middle(news).toFixed(0)} ms (the middle of $__{runs} runs), $__{(middle(olds) / middle(news)).toFixed(1)}x$__bt);
+console.log(wrong ? $__btDIFFERENT output, $__{firstDifference(a.text, wrong.text)}$__bt : $__btsame output: $__{a.hash}, $__{a.bytes} bytes$__bt);
+process.exitCode = wrong ? 1 : 0;
+~~~
+
+~~~js report.js (التقرير بأربع طرق)
+// the same report written four ways: node report.js old | new | wrong | dated
+const sales = Array.from({ length: 6000 }, (_, i) => ({ branch: $__btفرع $__{(i * 7) % 900}$__bt, total: (i * 37) % 500 }));
+const ways = {
+  old() {
+    const names = [...new Set(sales.map((s) => s.branch))].sort();
+    return names.map((n) => $__bt$__{n}: $__{sales.filter((s) => s.branch === n).map((s) => s.total).reduce((a, b) => a + b, 0)}$__bt);
+  },
+  new() {
+    const sums = new Map();
+    for (const s of sales) sums.set(s.branch, (sums.get(s.branch) ?? 0) + s.total);
+    return [...sums].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([n, t]) => $__bt$__{n}: $__{t}$__bt);
+  },
+  wrong() {
+    const sums = new Map();
+    for (const s of sales) sums.set(s.branch, (sums.get(s.branch) ?? 0) + s.total);
+    return [...sums].map(([n, t]) => $__bt$__{n}: $__{t}$__bt);
+  },
+  dated: () => [$__btprinted at $__{process.hrtime.bigint()}$__bt, ...ways.new()],
+};
+console.log(ways[process.argv[2]]().join("\n"));
+~~~
+
+## ليه كده
+
+- **القديم قدام نفسه الأول:** لو الأمر بيطبع التاريخ أو رقم عشوائي، ناتجه هيختلف كل مرة، وأي مقارنة بعد كده ملهاش معنى. فبنرفض بـ [[exit 2]] بدل ما نقول «الجديد غلط» وهو بريء.
+- **[[exit 1]] غير [[exit 2]]:** الأول معناه «الناتج اتغيّر»، والتاني «معرفتش أحكم».
+- **مرة من ده ومرة من ده:** لو شغّلنا الخمسة القدام ورا بعض وبعدهم الخمسة الجداد، وبرنامج تاني اشتغل في النص، هيظلم واحد فيهم بس.
+- **الرقم اللي في النص (median)** مش المتوسط: تشغيلة واحدة بطيئة مبتحرّكوش.
+
+## الغلطة المستخبية في [[wrong]]
+
+[[Map]] بتحتفظ بترتيب أول ظهور، والتقرير القديم كان مرتّب بالاسم. فالأرقام كلها صح والترتيب اتغيّر، وده من أكتر الحاجات اللي بتضيع في التسريع.
+
+## حدوده
+
+الوقت هنا فيه تشغيل Node نفسه، وده أكتر من ١٠٠ ملّي في كل مرة، فالفرق الحقيقي بين الكودين أكبر من [[1.7x]]. عشان تقيس الدالة لوحدها شوف المشروع الكبير تحت.` },
+        { lvl: 'صغير', t: R`[[rate.js]]: عدّاد بيقولك «أنا ببطأ»`, what: R`دالة [[tick()]] تحطها جوه أي لفّة طويلة: كل ألف عنصر تطبع الألف دول أخدوا قد إيه، ولو الوقت بيزيد تنبّهك مرة واحدة. من درس «بيبطأ كل ما يشتغل».`, done: R`لفّة بتدوّر في قايمة بتكبر اتقال عليها [[SLOWING DOWN]]، والاختبارات بتثبت إن سطر واحد بطيء مبيعملش إنذار.`, sol: R`## شكله
+
+~~~text bash demo
+$ node import.js
+   1000       5 ms  sent=1000
+   2000      19 ms  sent=2000
+   3000      16 ms  sent=3000
+   4000      23 ms  sent=4000
+   5000      24 ms  sent=5000
+   6000      38 ms  sent=6000
+   7000      44 ms  sent=7000
+         SLOWING DOWN: 1000 items took 16 ms at the start and take 38 ms now. What grows with every item?
+   8000      50 ms  sent=8000
+$ node --test rate.test.js
+✔ steady work says nothing
+✔ one slow line is not a trend
+✔ a steady climb is reported once
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+ℹ skipped 0
+~~~
+
+## الكود
+
+~~~js rate.js
+// const tick = rate({ every: 500 }); … tick() after every item: prints how fast the last ones were, and says when it is slowing down
+function rate({ every = 500, print = console.log, now = () => performance.now(), warnAt = 1.5 } = {}) {
+  const speeds = [];
+  let count = 0, last = now(), warned = false;
+  return function tick(extra = {}) {
+    if (++count % every) return;
+    const t = now(), ms = t - last;
+    last = t;
+    speeds.push(ms);
+    const more = Object.entries(extra).map(([k, v]) => $__bt  $__{k}=$__{typeof v === "function" ? v() : v}$__bt).join("");
+    print($__bt$__{String(count).padStart(7)}  $__{ms.toFixed(0).padStart(6)} ms$__{more}$__bt);
+
+    // compare the middle of the first three with the middle of the last three: one slow line is not a trend
+    if (warned || speeds.length < 6) return;
+    const middle = (a) => [...a].sort((x, y) => x - y)[1];
+    const first = middle(speeds.slice(0, 3)), recent = middle(speeds.slice(-3));
+    if (recent > first * warnAt) {
+      warned = true;
+      print($__bt         SLOWING DOWN: $__{every} items took $__{first.toFixed(0)} ms at the start and take $__{recent.toFixed(0)} ms now. What grows with every item?$__bt);
+    }
+  };
+}
+module.exports = { rate };
+~~~
+
+~~~js import.js (اللفّة اللي بتبطأ)
+const { rate } = require("./rate.js");
+const tick = rate({ every: 1000 }), sent = [];
+for (let i = 1; i <= 8000; i++) {
+  if (!sent.includes($__btorder-$__{i}$__bt)) sent.push($__btorder-$__{i}$__bt);   // looks through everything we sent before
+  tick({ sent: () => sent.length });
+}
+~~~
+
+~~~js rate.test.js
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { rate } = require("./rate.js");
+
+// a clock we move by hand: the test does not depend on how busy the machine is
+function play(times) {
+  let clock = 0;
+  const lines = [], tick = rate({ every: 1, print: (l) => lines.push(l), now: () => clock });
+  for (const ms of times) { clock += ms; tick(); }
+  return lines.filter((l) => l.includes("SLOWING"));
+}
+test("steady work says nothing", () => assert.equal(play([100, 104, 98, 101, 99, 103, 100, 102]).length, 0));
+test("one slow line is not a trend", () => assert.equal(play([100, 100, 100, 100, 900, 100, 100, 100]).length, 0));
+test("a steady climb is reported once", () => assert.equal(play([100, 130, 160, 190, 220, 250, 280, 310]).length, 1));
+~~~
+
+## ليه كده
+
+- **وقت آخر ألف، مش الوقت الكلي:** «خلّص ٨٠٠٠ في ٢٠٠ ملّي» مبيقولش حاجة. «الألف كانت بـ ١٦ ودلوقتي بـ ٣٨» بيقول إن فيه حاجة بتكبر.
+- **أول ٣ قدام آخر ٣، والرقم اللي في النص من كل واحدة:** كده سطر واحد بطيء (الجهاز انشغل ثانية) مبيتحسبش اتجاه.
+- **[[now]] من برّه:** الاختبار بيحرّك الساعة بإيده، فمش بينام ومش بيتأثر بزحمة الجهاز.
+- **[[extra]]:** اطبع جنب الوقت حجم أي حاجة بتشك فيها ([[sent=7000]]). لما الرقمين يكبروا مع بعض، بقى عندك مشتبه فيه.
+
+## وتصليح اللفّة
+
+[[sent.includes(…)]] بتبص على كل اللي فات. غيّر [[sent]] لـ [[Set]] و [[includes]] لـ [[has]]، والسطور هتثبت.
+
+## حدوده
+
+بيقول **إن** فيه حاجة بتكبر، مش **إيه** هي. الخطوة اللي بعدها [[node --cpu-prof]] زي الدرس.` },
+        { lvl: 'متوسط', t: R`[[watchdog.mjs]]: ساكت ليه؟ بيحسب ولا مستني؟`, what: R`غلاف لأي أمر: لو سكت أكتر من كام ثانية، يقيس المعالج، ويقول «بيلف في لفّة» ولا «مستني حد»، ويكتب آخر سطر اتطبع، ويوقّفه. من درس «واقف من غير رسالة خطأ».`, done: R`لفّة ملهاش آخر طلعت [[COMPUTING]]، وطلب لسيرفر مبيردّش طلع [[WAITING]]، وأمر خلص عادي رجّع كود الخروج بتاعه زي ما هو.`, sol: R`## شكله
+
+~~~text bash demo (Windows)
+$ node watchdog.mjs 2 -- node loop.js
+step 1: read
+step 2: plan
+watchdog: silent for 2 s, processor 96% → COMPUTING: look for a loop whose end never comes
+          last line: step 2: plan
+exit 124
+$ node watchdog.mjs 2 -- node wait.js
+step 1: ask the server
+watchdog: silent for 2 s, processor 0% → WAITING: look for a request, a lock or a timer without a limit
+          last line: step 1: ask the server
+exit 124
+$ node watchdog.mjs 2 -- node parent.js
+step 1: read
+step 2: plan
+watchdog: silent for 2 s, processor 102% → COMPUTING: look for a loop whose end never comes
+          last line: step 2: plan
+exit 124
+$ node watchdog.mjs 2 -- node fine.js
+done
+exit 3
+~~~
+
+واتجرّب على Linux كمان (في [[docker run node:24-alpine]]): [[wait.js]] طلع [[0%]]، و [[npm run job]] اللي بيشغّل [[loop.js]] طلع [[100%]].
+
+## الكود
+
+~~~js watchdog.mjs
+// node watchdog.mjs <seconds of silence> -- <command…>: if the command goes quiet, say whether it is computing or waiting, then stop it
+import fs from "node:fs"; import { spawn, spawnSync, execFileSync } from "node:child_process";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const cut = process.argv.indexOf("--"), quiet = Number(process.argv[2]), [cmd, ...args] = process.argv.slice(cut + 1);
+if (cut < 0 || !(quiet > 0) || !cmd) { console.error("usage: node watchdog.mjs <seconds of silence> -- <command>"); process.exit(2); }
+
+// how many seconds of processor time the command and everything it started have used: npm waits while its child computes
+function cpuSeconds(pid) {
+  try {
+    if (process.platform === "win32") {
+      const all = JSON.parse(execFileSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,@{n='cpu';e={($_.KernelModeTime+$_.UserModeTime)/1e7}} | ConvertTo-Json -Compress"], { encoding: "utf8", maxBuffer: 1 << 26 }));
+      const sum = (id) => all.filter((p) => p.ParentProcessId === id).reduce((s, p) => s + sum(p.ProcessId), all.find((p) => p.ProcessId === id)?.cpu ?? 0);
+      return sum(pid);
+    }
+    if (process.platform === "linux") return fs.readdirSync("/proc").filter((d) => /^\d+$/.test(d)).reduce((s, d) => {
+      try { const f = fs.readFileSync($__bt/proc/$__{d}/stat$__bt, "utf8").split(") ").at(-1).split(" "); return Number(f[2]) === pid ? s + (Number(f[11]) + Number(f[12])) / 100 : s; } catch { return s; }   // f[2] is the group
+    }, 0);
+    return execFileSync("ps", ["-A", "-o", "pgid=,time="], { encoding: "utf8" }).trim().split("\n").map((l) => l.trim().split(/\s+/)).filter(([g]) => Number(g) === pid)
+      .reduce((s, [, time]) => s + time.split(":").reduce((n, x) => n * 60 + Number(x), 0), 0);
+  } catch { return NaN; }
+}
+// stop the whole family too
+const stop = (pid) => (process.platform === "win32" ? spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"]) : process.kill(-pid, "SIGKILL"));
+
+const child = spawn(cmd, args, { stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
+let lastSound = performance.now(), lastLine = "(nothing)", over = false;
+for (const [from, to] of [[child.stdout, process.stdout], [child.stderr, process.stderr]]) from.on("data", (d) => {
+  lastSound = performance.now(); to.write(d);
+  lastLine = d.toString().trim().split("\n").at(-1) || lastLine;
+});
+child.on("error", (e) => { console.error($__btwatchdog: could not start $__{cmd}: $__{e.code}$__bt); process.exit(2); });
+child.on("close", (code) => { over = true; process.exitCode ??= code ?? 1; });
+
+while (!over) {
+  await sleep(200);
+  if (over || performance.now() - lastSound < quiet * 1000) continue;
+  const c1 = cpuSeconds(child.pid), t1 = performance.now();
+  await sleep(1500);
+  const share = Math.round((100_000 * (cpuSeconds(child.pid) - c1)) / (performance.now() - t1));
+  if (over || performance.now() - lastSound < quiet * 1000) continue;                 // it spoke while we were measuring
+  const verdict = Number.isNaN(share) ? "could not measure" : share > 50 ? "COMPUTING: look for a loop whose end never comes" : "WAITING: look for a request, a lock or a timer without a limit";
+  console.error($__btwatchdog: silent for $__{quiet} s, processor $__{share}% → $__{verdict}\n          last line: $__{lastLine}$__bt);
+  process.exitCode = 124;
+  stop(child.pid);
+  break;
+}
+~~~
+
+والأربعة اللي جرّبنا عليهم:
+
+~~~js loop.js
+console.log("step 1: read"); console.log("step 2: plan");
+setTimeout(() => { for (let i = 0; i >= 0; i = (i + 1) % 10); }, 100);
+~~~
+
+~~~js wait.js
+const net = require("node:net");
+console.log("step 1: ask the server");
+const s = net.createServer(() => {}).listen(0, () => fetch($__bthttp://127.0.0.1:$__{s.address().port}$__bt).then(() => console.log("answered")));
+~~~
+
+~~~js fine.js
+console.log("done"); process.exitCode = 3;
+~~~
+
+~~~js parent.js
+require("node:child_process").spawn(process.execPath, ["loop.js"], { stdio: "inherit" });   // like npm: it only waits for its child
+~~~
+
+## ليه كده
+
+- **السكوت مش الوقت الكلي:** build بياخد ١٠ دقايق وهو بيطبع سليم. اللي بيقلق إنه يسكت.
+- **وقت المعالج اتقاس مرتين:** الرقم اللي النظام بيدّيه هو مجموع من أول ما البرنامج اشتغل. فبناخد قراءتين بينهم ثانية ونص، والفرق هو شغله **دلوقتي**.
+- **[[124]]** هو نفس الكود اللي أمر [[timeout]] في Linux بيرجّعه لما الوقت يخلص، فأي سكربت عارفه هيفهمه.
+- **بنوقّف العيلة كلها:** [[npm test]] بيشغّل [[node]]، ولو وقّفت [[npm]] بس الباقي بيفضل شغّال. على ويندوز [[taskkill /T]]، وعلى Linux و Mac [[detached]] بتدّي العيلة رقم مجموعة، و [[kill(-pid)]] بالسالب بيوقّف المجموعة.
+- **لو اتكلم واحنا بنقيس بنرجع في كلامنا:** السطر اللي فيه [[it spoke while we were measuring]].
+
+## الغلطة اللي وقعنا فيها
+
+أول نسخة كانت بتقيس **أول** عملية بس. جرّبناها على [[npm run job]] اللي جواه لفّة ملهاش آخر، وقالت:
+
+~~~text
+watchdog: silent for 3 s, processor 0% → WAITING: look for a request, a lock or a timer without a limit
+~~~
+
+حكم غلط وبثقة: [[npm]] فعلًا مستني، اللي بيلف هو ابنه. عشان كده [[parent.js]] بقى حالة من اللي بنجرّب عليهم، و [[cpuSeconds]] بتجمع وقت العيلة كلها.
+
+## حدوده
+
+- على ويندوز [[npm]] نفسه ملف [[npm.cmd]]، فالأداة بترد [[could not start npm: ENOENT]]. ادّيها الأمر اللي جواه: [[node …]].
+- آخر سطر في [[cpuSeconds]] (أمر [[ps]]) معمول للـ Mac. جرّبناه في Linux واشتغل، ومتجرّبش على جهاز Mac.
+- [[/proc]] بيعدّ الوقت بالـ tick، والكود مفترض ١٠٠ في الثانية. [[getconf CLK_TCK]] بتقولك رقم جهازك.` },
+        { lvl: 'متوسط', t: R`[[growing.js]]: مين اللي بيكبر ومبينزلش؟`, what: R`سيرفر بيبطأ مع الأيام غالبًا فيه [[Map]] أو قايمة أو مستمعين محدش بيشيلهم. اعمل سجل تكتب فيه كل حاجة بتكبر عندك، وهو يبص عليهم كل دقيقة ويبلّغ عن اللي بيزيد كل مرة. من درس «بيبطأ كل ما يشتغل».`, done: R`من ٣ حاجات متسجّلين، اتمسك واحد بس: المستمعين اللي محدش بيشيلهم. والعربيات اللي بتطلع وتنزل، وآخر ١٠٠ بحث اللي ليها سقف، محدش زعق عليهم.`, sol: R`## شكله
+
+~~~text bash demo
+$ node server.js
+GROWING: price listeners went 350 → 750 → 1050 → 1400 → 1800 → 2100 and never came down (about +350 each time)
+after 8 minutes: {"open carts":20,"price listeners":2850,"recent searches":100}
+$ FIX=1 node server.js
+after 8 minutes: {"open carts":20,"price listeners":20,"recent searches":100}
+~~~
+
+[[2850]] مستمع والعربيات المفتوحة ٢٠. يعني كل سعر بيتغيّر بينده ٢٨٣٠ دالة لناس مشيت.
+
+## الكود
+
+~~~js growing.js
+// const watch = growing(); watch.add("carts", () => carts.size); … watch.look() every minute: which of our numbers only goes up?
+function growing({ keep = 6, print = console.log } = {}) {
+  const things = new Map(), told = new Set();
+  return {
+    add(name, count) { if (things.has(name)) throw new Error($__bt"$__{name}" is already watched$__bt); things.set(name, { count, seen: [] }); },
+    look() {
+      for (const [name, t] of things) {
+        t.seen = [...t.seen, t.count()].slice(-keep);
+        const steps = t.seen.slice(1).map((n, i) => n - t.seen[i]);
+        const up = t.seen.length === keep && steps.every((d) => d > 0);
+        if (!up) { if (told.delete(name)) print($__btok again: $__{name} = $__{t.seen.at(-1)}$__bt); continue; }
+        if (told.has(name)) continue;
+        told.add(name);
+        print($__btGROWING: $__{name} went $__{t.seen.join(" → ")} and never came down (about +$__{Math.round(steps.reduce((a, b) => a + b, 0) / steps.length)} each time)$__bt);
+      }
+    },
+    table: () => Object.fromEntries([...things].map(([name, t]) => [name, t.seen.at(-1)])),
+  };
+}
+module.exports = { growing };
+~~~
+
+~~~js server.js (سيرفر صغير، ٨ دقايق في لحظة)
+const { EventEmitter } = require("node:events");
+const { growing } = require("./growing.js");
+
+const prices = new EventEmitter().setMaxListeners(0), carts = new Map(), recent = [];
+const watch = growing();
+watch.add("open carts", () => carts.size);
+watch.add("price listeners", () => prices.listenerCount("price"));
+watch.add("recent searches", () => recent.length);
+
+function visit(id) {
+  const cart = { id, total: 0 }, onPrice = (p) => { cart.total += p; };
+  carts.set(id, cart); prices.on("price", onPrice);
+  recent.push($__btsearch $__{id}$__bt); if (recent.length > 100) recent.shift();   // has a limit
+  return () => { carts.delete(id); if (process.env.FIX) prices.off("price", onPrice); };
+}
+let id = 0;
+for (let minute = 1; minute <= 8; minute++) {
+  const leave = Array.from({ length: 300 + (minute % 3) * 50 }, () => visit(++id));
+  leave.slice(20).forEach((f) => f());   // most of them leave in the same minute
+  watch.look();
+  leave.slice(0, 20).forEach((f) => f());
+}
+console.log("after 8 minutes:", JSON.stringify(watch.table()));
+~~~
+
+## ليه كده
+
+- **«بيزيد كل مرة» مش «كبير»:** قايمة فيها ١٠ آلاف وثابتة سليمة، وقايمة فيها ٣٥٠ وبتزيد كل دقيقة هي المشكلة. عشان كده مفيش رقم «أقصى حد» تكتبه بإيدك.
+- **٦ قراءات ورا بعض ([[keep]]):** أول دقيقتين أي سيرفر بيكبر فيهم، ده طبيعي.
+- **بيبلّغ مرة واحدة، وبيقول [[ok again]] لما تنزل.** سطر كل دقيقة بيتحوّل لدوشة، والناس بتبطّل تقراه.
+- **[[add]] بترفض الاسم المكرر:** غالبًا معناه إنك بتسجّل جوه دالة بتتنده كتير، ودي نفسها هتبقى الحاجة اللي بتكبر.
+
+## التصليح
+
+كل [[on]] ليها [[off]] بـ **نفس الدالة**. عشان كده [[onPrice]] ليها اسم. لو كتبت [[prices.on("price", (p) => …)]] من غير اسم، مش هتعرف تشيلها.
+
+و [[setMaxListeners(0)]] اللي في أول [[server.js]] هي اللي خبّت المشكلة: Node من نفسه بيطبع [[MaxListenersExceededWarning]] بعد ١٠ مستمعين على نفس الحدث، وحد «سكّت التحذير» بدل ما يسأل ليه. لو شفتها في كود، دي أول حتة تدوّر فيها.
+
+## في الحقيقة
+
+في سيرفر شغّال: [[setInterval(watch.look, 60_000).unref()]]. و [[unref]] عشان العدّاد ده ميمنعش البرنامج إنه يقفل (زي درس «واقف من غير رسالة خطأ»).` },
+        { lvl: 'كبير', t: R`[[gate.mjs]]: بوابة للتسريع، الناتج الأول وبعدين الوقت`, what: R`كل مرة حد يسرّع دالة، البوابة بتشغّل القديمة والجديدة على مدخلات محفوظة: لو حرف واحد اتغيّر، أو مدخل بقى أبطأ من المسموح، تقفل بـ [[exit 1]]. تتحط في CI. من درس «سرّع من غير ما تغيّر الناتج».`, done: R`نسخة أسرع ٤٠ مرة اترفضت عشان قلبت ترتيب صنفين، والنسخة المظبوطة عدّت، ونسخة ناتجها سليم وأبطأ اترفضت، وفولدر مدخلات ناقص اترفض الحكم عليه.`, ext: R`شغّلها في GitHub Actions على كل PR بيلمس الملف ده. وزوّد خانة لأعلى استهلاك ذاكرة. وللـ portfolio: اكتب في الـ README قصة «أسرع ٤٠ مرة وغلط»، وحط الجدولين.`, sol: R`## شكله
+
+~~~text bash demo
+$ node make.mjs
+$ node gate.mjs --save
+saved 4 fingerprints of top-old.mjs
+┌─────────┬──────────────────┬────────┬────────┬───────┬─────────────┐
+│ (index) │ input            │ old ms │ new ms │ ratio │ output      │
+├─────────┼──────────────────┼────────┼────────┼───────┼─────────────┤
+│ 0       │ '1-empty.json'   │ 0      │ 0      │ 1.36  │ 'same'      │
+│ 1       │ '2-small.json'   │ 0      │ 0      │ 0.66  │ 'same'      │
+│ 2       │ '3-numbers.json' │ 0      │ 0      │ 0.67  │ 'DIFFERENT' │
+│ 3       │ '4-big.json'     │ 383.6  │ 9.7    │ 0.03  │ 'same'      │
+└─────────┴──────────────────┴────────┴────────┴───────┴─────────────┘
+✗ 3-numbers.json: DIFFERENT output
+    old: …"\":19},{\"name\":\"25\",\"qty\":17},{\"name\":\"12"
+    new: …"\":19},{\"name\":\"12\",\"qty\":17},{\"name\":\"25"
+exit 1
+$ sed -i 's/top-new.mjs/top-new2.mjs/' gate.json
+$ node gate.mjs
+┌─────────┬──────────────────┬────────┬────────┬───────┬────────┐
+│ (index) │ input            │ old ms │ new ms │ ratio │ output │
+├─────────┼──────────────────┼────────┼────────┼───────┼────────┤
+│ 0       │ '1-empty.json'   │ 0      │ 0      │ 1.61  │ 'same' │
+│ 1       │ '2-small.json'   │ 0      │ 0      │ 0.84  │ 'same' │
+│ 2       │ '3-numbers.json' │ 0.1    │ 0      │ 0.53  │ 'same' │
+│ 3       │ '4-big.json'     │ 370.6  │ 8.7    │ 0.02  │ 'same' │
+└─────────┴──────────────────┴────────┴────────┴───────┴────────┘
+✓ same output, and nothing got slower than allowed
+$ sed -i 's/top-new2.mjs/top-slow.mjs/' gate.json
+$ node gate.mjs
+┌─────────┬──────────────────┬────────┬────────┬───────┬────────┐
+│ (index) │ input            │ old ms │ new ms │ ratio │ output │
+├─────────┼──────────────────┼────────┼────────┼───────┼────────┤
+│ 0       │ '1-empty.json'   │ 0      │ 0      │ 2.14  │ 'same' │
+│ 1       │ '2-small.json'   │ 0      │ 0      │ 1.82  │ 'same' │
+│ 2       │ '3-numbers.json' │ 0      │ 0      │ 2.01  │ 'same' │
+│ 3       │ '4-big.json'     │ 339.8  │ 480.1  │ 1.41  │ 'same' │
+└─────────┴──────────────────┴────────┴────────┴───────┴────────┘
+✗ 4-big.json: SLOWER, 340 → 480 ms (allowed ×1.2)
+exit 1
+$ rm inputs/4-big.json && node gate.mjs
+CANNOT JUDGE: 3 inputs in inputs/, expected at least 4
+exit 2
+~~~
+
+## النسخة اللي كانت هتعدّي
+
+[[top-new.mjs]] أسرع حوالي ٤٠ مرة على المدخل الكبير، وناتجها **صح عليه**. وقعت بس على [[3-numbers]]، مدخل صغير فيه أصناف أسماؤها أرقام ([["12"]] و [["25"]]):
+
+- الاتنين اتباع منهم ١٧. القاعدة بتقول المتساويين بترتيب ظهورهم، و [[25]] ظهر الأول.
+- الـ object في JavaScript بيقدّم المفاتيح اللي شكلها رقم صحيح ويرتّبها من الصغير للكبير، مهما كان ترتيب إضافتها. فـ [[12]] سبق.
+- [[Map]] مبتعملش كده: بتحتفظ بترتيب الإضافة لأي مفتاح. وده كل الفرق بين [[top-new]] و [[top-new2]].
+
+لو كنت جرّبت بأسماء زي «item 5» بس، عمرك ما كنت هتشوفها. **قيمة البوابة في المدخلات الغريبة، مش في الكبيرة.**
+
+## الملفات
+
+~~~js gate.mjs
+// node gate.mjs [--save]: the same job over the saved inputs, old code against new code: output identical first, then speed
+import fs from "node:fs"; import path from "node:path"; import { createHash } from "node:crypto"; import { pathToFileURL } from "node:url";
+const cfg = JSON.parse(fs.readFileSync("gate.json", "utf8")), save = process.argv.includes("--save");
+const load = async (f) => (await import(pathToFileURL(path.resolve(f)))).default;
+const [oldJob, newJob] = [await load(cfg.old), await load(cfg.new)];
+const hash = (v) => createHash("sha256").update(typeof v === "string" ? v : JSON.stringify(v)).digest("hex").slice(0, 12);
+const median = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+const once = (job, input) => { const t = performance.now(); const out = job(input); return [performance.now() - t, out]; };
+
+const files = fs.readdirSync(cfg.inputs).filter((f) => f.endsWith(".json")).sort();
+if (files.length < cfg.minInputs) { console.error($__btCANNOT JUDGE: $__{files.length} inputs in $__{cfg.inputs}/, expected at least $__{cfg.minInputs}$__bt); process.exit(2); }
+
+const printsFile = "prints.json", prints = fs.existsSync(printsFile) ? JSON.parse(fs.readFileSync(printsFile, "utf8")) : {};
+const problems = [], rows = [];
+for (const f of files) {
+  const raw = fs.readFileSync(path.join(cfg.inputs, f), "utf8"), input = () => JSON.parse(raw);   // a fresh copy each time: a job may change its input
+  const [, first] = once(oldJob, input()), [, again] = once(oldJob, input()), [, fresh] = once(newJob, input());
+  if (hash(first) !== hash(again)) { console.error($__btCANNOT JUDGE: $__{cfg.old} gives two outputs for $__{f}; fix the clock or the random numbers first$__bt); process.exit(2); }
+  if (save) prints[f] = hash(first);
+  else if (!prints[f]) problems.push($__bt$__{f}: no saved fingerprint, run with --save on code you trust$__bt);
+  else if (prints[f] !== hash(first)) problems.push($__bt$__{f}: the old code itself no longer gives the saved output$__bt);
+  const same = hash(first) === hash(fresh);
+  if (!same) problems.push($__bt$__{f}: DIFFERENT output\n    old: $__{around(first, fresh)}\n    new: $__{around(fresh, first)}$__bt);
+  const times = { old: [], new: [] };
+  for (let i = 0; i < cfg.runs; i++) for (const [k, job] of i % 2 ? [["new", newJob], ["old", oldJob]] : [["old", oldJob], ["new", newJob]]) times[k].push(once(job, input())[0]);
+  const o = median(times.old), n = median(times.new);
+  rows.push({ input: f, "old ms": +o.toFixed(1), "new ms": +n.toFixed(1), ratio: +(n / o).toFixed(2), output: same ? "same" : "DIFFERENT" });
+  if (o >= cfg.ignoreUnderMs && n / o > cfg.maxRatio) problems.push($__bt$__{f}: SLOWER, $__{o.toFixed(0)} → $__{n.toFixed(0)} ms (allowed ×$__{cfg.maxRatio})$__bt);
+}
+function around(a, b) {
+  const [x, y] = [a, b].map((v) => (typeof v === "string" ? v : JSON.stringify(v)));
+  let i = 0; while (i < x.length && x[i] === y[i]) i++;
+  return $__bt…$__{JSON.stringify(x.slice(Math.max(0, i - 15), i + 25))}$__bt;
+}
+if (save) { fs.writeFileSync(printsFile, JSON.stringify(prints, null, 1) + "\n"); console.log($__btsaved $__{files.length} fingerprints of $__{cfg.old}$__bt); }
+console.table(rows);
+for (const p of problems) console.error($__bt✗ $__{p}$__bt);
+if (!problems.length) console.log("✓ same output, and nothing got slower than allowed");
+process.exitCode = problems.length ? 1 : 0;
+~~~
+
+~~~json gate.json
+{ "old": "top-old.mjs", "new": "top-new.mjs", "inputs": "inputs", "minInputs": 4, "runs": 7, "maxRatio": 1.2, "ignoreUnderMs": 5 }
+~~~
+
+- [[minInputs]]: أقل عدد مدخلات. فولدر فاضي كان هيطلّع ✓ على ولا حاجة (درس «٠ نتيجة مش دليل» في تاب quality).
+- [[maxRatio]]: الجديد مسموحله يبقى أبطأ لحد ٢٠٪، عشان زحمة الجهاز.
+- [[ignoreUnderMs]]: المدخلات الصغيرة بتخلص في أقل من ملّي، ونسبتها كلام فاضي ([[1.61]] على [[0]] ملّي في التشغيلة السليمة). بنقارن ناتجها ومبنحكمش على وقتها.
+
+~~~js top-old.mjs
+// the ten most sold items: { name, qty }, biggest first, equal quantities in the order they first appeared
+export default function top(orders) {
+  const all = [];
+  for (const o of orders) for (const line of o.lines) {
+    const seen = all.find((x) => x.name === line.name);
+    if (seen) seen.qty += line.qty; else all.push({ name: line.name, qty: line.qty });
+  }
+  return all.sort((a, b) => b.qty - a.qty).slice(0, 10);
+}
+~~~
+
+~~~js top-new.mjs (أسرع وغلط)
+export default function top(orders) {
+  const all = {};
+  for (const o of orders) for (const line of o.lines) all[line.name] = (all[line.name] ?? 0) + line.qty;
+  return Object.entries(all).map(([name, qty]) => ({ name, qty })).sort((a, b) => b.qty - a.qty).slice(0, 10);
+}
+~~~
+
+~~~js top-new2.mjs (أسرع وصح)
+export default function top(orders) {
+  const all = new Map();
+  for (const o of orders) for (const line of o.lines) all.set(line.name, (all.get(line.name) ?? 0) + line.qty);
+  return [...all].map(([name, qty]) => ({ name, qty })).sort((a, b) => b.qty - a.qty).slice(0, 10);
+}
+~~~
+
+~~~js top-slow.mjs (صح وأبطأ)
+import old from "./top-old.mjs";
+export default (orders) => { old(orders.slice(0, orders.length / 2)); return old(orders); };   // someone left a trial call behind
+~~~
+
+~~~js make.mjs (بيعمل المدخلات مرة واحدة)
+// builds the inputs once, from a fixed seed; then the files are committed and never rebuilt by the gate
+import fs from "node:fs";
+let s = 7; const rnd = (n) => { s = (s * 48271) % 2147483647; return s % n; };
+const orders = (n, names) => Array.from({ length: n }, () => ({ lines: Array.from({ length: 1 + rnd(4) }, () => ({ name: names(rnd), qty: 1 + rnd(5) })) }));
+fs.mkdirSync("inputs", { recursive: true });
+const put = (f, v) => fs.writeFileSync($__btinputs/$__{f}.json$__bt, JSON.stringify(v));
+put("1-empty", []);
+put("2-small", orders(20, (r) => $__btitem $__{r(8)}$__bt));
+put("3-numbers", orders(40, (r) => String(10 + r(30))));          // items named by a number: "24", "12"
+put("4-big", orders(20_000, (r) => $__btitem $__{r(6000)}$__bt));
+~~~
+
+## ترتيب البناء
+
+1. المدخلات الأول، وفيها الغريب: الفاضي، والمتساويين، والأسماء اللي شكلها أرقام. اعملها مرة واعملها commit.
+2. البصمة، والقديم قدام نفسه مرتين. لو اختلف قف.
+3. الجديد قدام القديم، واطبع **فين** الفرق مش «فيه فرق». دالة [[around]] بتطبع ٤٠ حرف حوالين أول اختلاف.
+4. الوقت في الآخر: ٧ مرات لكل واحد، بالتبادل، والرقم اللي في النص.
+5. [[prints.json]]: بصمات القديم محفوظة. لو حد عدّل القديم نفسه «عشان يعدّي»، بصمته مش هتطابق.
+
+## غلطات شائعة
+
+- **تمرّر نفس المدخل للاتنين:** لو القديم بيرتّب القايمة وهي في مكانها، الجديد هياخدها مترتّبة جاهزة. عشان كده [[input()]] بتعمل نسخة جديدة كل مرة، وده برّه الوقت المقيوس.
+- **تحكم على الوقت لو الناتج غلط:** الجدول بيعرضه، بس القرار بيبدأ بالناتج.
+- **[[--save]] على كود لسه مش واثق فيه:** البصمة بتثبت إنه **متغيّرش**، مش إنه صح.` },
+        { lvl: 'فكرة', t: R`[[growth.mjs]]: هيعمل إيه لما الداتا تكبر ١٠ مرات؟`, what: R`أداة بتشغّل دالتك على أحجام كل واحد ضعف اللي قبله، وتحسب الوقت بيكبر بأنهي شكل، وتتوقّع وقت حجم أكبر ١٠ مرات قبل ما يحصل عندك. ده تصميم واحد، وفيه غيره.`, done: R`[[indexOf]] جوه لفّة طلعت [[n^2]]، و [[Set]] طلعت أهدى بكتير، والأحجام الصغيرة الأداة رفضت تحكم عليها. وقارنت التوقّع بتشغيلة حقيقية.`, ext: R`اعرض النقط كرسمة في صفحة HTML والمحورين لوغاريتم، وهتشوف الخط المستقيم بعينك. أو شغّلها على استعلام SQL بجداول أحجامها مختلفة، مرة بفهرس ومرة من غيره.`, sol: R`## شكله
+
+~~~text bash demo
+$ node growth.mjs pairs.mjs
+    2000      32.62 ms 
+    4000     188.91 ms ×5.8
+    8000    1080.29 ms ×5.7
+   16000    1975.40 ms ×1.8
+grows like n^2.03; at 160,000 expect about 210.5 s
+$ node growth.mjs set.mjs
+   50000       4.59 ms 
+  100000      13.31 ms ×2.9
+  200000      38.18 ms ×2.9
+  400000     128.78 ms ×3.4
+grows like n^1.60; at 4,000,000 expect about 5.1 s
+$ node growth.mjs tiny.mjs
+     100       0.11 ms 
+     200       0.35 ms ×3.2
+     400       1.72 ms ×4.9
+     800      10.99 ms ×6.4
+CANNOT JUDGE: fewer than 3 sizes took a full millisecond; use bigger sizes
+exit 2
+~~~
+
+## اقرا الأرقام
+
+- [[×2]] مع كل ضعف: الوقت ماشي مع الحجم ([[n^1]]). ضعف الداتا، ضعف الوقت.
+- [[×4]]: [[n^2]]. عشر أضعاف الداتا = **مية** ضعف الوقت.
+- الرقم اللي في الآخر هو ميل الخط بعد ما ناخد اللوغاريتم للحجم وللوقت، وده بيستخدم كل النقط بدل نقطتين.
+
+## الكود
+
+~~~js growth.mjs
+// node growth.mjs <file.mjs>: how does the time grow when the input doubles? the file exports { make(n), work(input), sizes }
+import path from "node:path"; import { pathToFileURL } from "node:url";
+const { make, work, sizes } = await import(pathToFileURL(path.resolve(process.argv[2])));
+const best = (n) => {                                                   // the fastest of several runs: noise only ever adds time
+  const input = make(n); let b = Infinity;
+  for (let i = 0; i < 7; i++) { const t = performance.now(); work(input); b = Math.min(b, performance.now() - t); }
+  return b;
+};
+best(sizes[0]);                                                         // warm up
+const pts = sizes.map((n) => [n, best(n)]);
+for (const [i, [n, t]] of pts.entries()) console.log(String(n).padStart(8), t.toFixed(2).padStart(10), "ms", i ? $__bt×$__{(t / pts[i - 1][1]).toFixed(1)}$__bt : "");
+const use = pts.filter(([, t]) => t >= 1);
+if (use.length < 3) { console.log("CANNOT JUDGE: fewer than 3 sizes took a full millisecond; use bigger sizes"); process.exit(2); }
+// slope of the line through (log n, log t): 1 → doubling doubles the time, 2 → doubling makes it four times
+const xs = use.map(([n]) => Math.log(n)), ys = use.map(([, t]) => Math.log(t)), avg = (a) => a.reduce((p, c) => p + c, 0) / a.length, [mx, my] = [avg(xs), avg(ys)];
+const k = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0) / xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+const [n1, t1] = pts.at(-1);
+console.log($__btgrows like n^$__{k.toFixed(2)}; at $__{(n1 * 10).toLocaleString("en")} expect about $__{((t1 * 10 ** k) / 1000).toFixed(1)} s$__bt);
+~~~
+
+~~~js pairs.mjs (كام إيميل مكرر؟ بالبطيء)
+export const sizes = [2000, 4000, 8000, 16000];
+export const make = (n) => Array.from({ length: n }, (_, i) => $__btuser$__{i}@example.com$__bt);
+export const work = (list) => list.filter((m, i) => list.indexOf(m) !== i).length;
+~~~
+
+~~~js set.mjs (نفس السؤال بـ Set)
+export const sizes = [50_000, 100_000, 200_000, 400_000];
+export { make } from "./pairs.mjs";
+export const work = (list) => { const seen = new Set(); let again = 0; for (const m of list) seen.has(m) ? again++ : seen.add(m); return again; };
+~~~
+
+~~~js tiny.mjs (نفس البطيء بأحجام صغيرة)
+export const sizes = [100, 200, 400, 800];
+export { make, work } from "./pairs.mjs";
+~~~
+
+## التوقّع طلع صح؟
+
+متصدّقش الأداة قبل ما تختبرها. تشغيلة واحدة حقيقية بالحجم اللي اتوقّعته:
+
+~~~js check.mjs
+// node check.mjs <file.mjs> <n>: one real run, to see whether the estimate was right
+import path from "node:path"; import { pathToFileURL } from "node:url";
+const { make, work } = await import(pathToFileURL(path.resolve(process.argv[2])));
+const input = make(Number(process.argv[3])), t = performance.now();
+work(input);
+console.log(((performance.now() - t) / 1000).toFixed(1), "s");
+~~~
+
+~~~text bash demo
+$ node check.mjs pairs.mjs 160000
+186.4 s
+$ node check.mjs set.mjs 4000000
+2.5 s
+~~~
+
+البطيء: اتوقّعت ٢١٠ ثانية وطلع ١٨٦. والـ [[Set]]: اتوقّعت ٥ وطلع ٢٫٥. يعني التوقّع بيقولك «ثواني ولا دقايق»، مش الرقم بالثانية. وده كفاية تاخد بيه قرار: ٣ دقايق على ١٦٠ ألف إيميل مش هينفع.
+
+## ليه كده
+
+- **أسرع تشغيلة من ٧، مش الوسط:** هنا عايزين شكل الكود، والزحمة عمرها ما بتسرّع، بتبطّأ بس.
+- **أقل من ملّي = مبيتحسبش:** القياس نفسه وتسخين الكود بياكلوا الرقم. [[tiny]] شكلها [[×6.4]] وده مش حقيقي.
+- **الـ [[Set]] مطلعتش ١ بالظبط:** على الورق هي [[n^1]]، وعندنا بين 1.4 و 1.7 في كذا تشغيلة. أقرب تفسير إن الجدول كبر عن الذاكرة السريعة جوه المعالج، وده تخمين مقسناهوش. الورقة بتعدّ الخطوات، والأداة بتقيس جهازك.` },
+      ],
       items: [
         {
           cmd: "سرّع من غير ما تغيّر الناتج",
