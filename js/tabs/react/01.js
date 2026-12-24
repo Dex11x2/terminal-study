@@ -21,9 +21,10 @@ TAB("react", {
   label: "React",
   prompt: "$ ",
   lab: R`npm create vite@latest react-lab -- --template react-ts --eslint
-cd react-lab && npm i
+cd react-lab
+npm install
 npm run dev`,
-  labText: "مشروع Vite + React + TypeScript هو أسرع مكان تجرّب فيه. و --eslint بتجيب معاه قواعد React الرسمية (درس «VS Code و ESLint و DevTools»). ركّب React DevTools في المتصفح عشان تشوف الـ components والـ state.",
+  labText: "الدرس الأول مش محتاج تسطيب: كل صندوق فيه بيشتغل قدامك. والدرس التاني بيعمل react-lab خطوة خطوة، وده الفولدر اللي هتجرّب فيه كل دروس الكورس.",
   levels: {"1":["القلب","components و state و effects والفورمات والـ Actions والـ Suspense: كل اللي في مسار Learn الرسمي"],"2":["الشغل الاحترافي","TypeScript والصفحات وبيانات السيرفر والاختبارات والأداء والـ compiler والرسم على السيرفر والنشر"]},
   categories: [
     {
@@ -1648,88 +1649,108 @@ export default function App() {
         {
           cmd: "npm create vite",
           title: "ابدأ مشروع جديد وافهم ملفاته",
-          learn: R`تعمل مشروع React بأمر واحد، وتعرف كل ملف لازمته إيه (لأنك هتبني مشروع تاني بإيدك من ملفين)، وإمتى تبدأ بـ framework زي Next.js بدل Vite، وليه [[dist]] بيطلع صفحة بيضا لما تفتحه بدبل كليك.`,
-          out: R`مشروع شغال على [[localhost:5173]] بيتحدّث وانت بتكتب، ونسخة إنتاج في [[dist]] مفتوحة بـ [[npm run preview]].`,
-          pre: [{ to: "react/مقدمة React والـ Components", why: R`هتكتب الـ component اللي عملته هناك جوه المشروع` }, { to: "js/import و export", why: R`الصفحة هنا بتتحمّل module ورا module` }],
-          desc: R`[[npm create vite@latest]] بيعملك مشروع React جاهز في ثواني: dev server سريع بيحدّث الصفحة وانت بتكتب، و build للإنتاج، و TypeScript لو اخترت [[react-ts]]. و Create React App اتوقف رسميًا من ٢٠٢٥، فمتبدأش بيه.
-
-الملفات المهمة: [[index.html]] فيه [[<div id="root">]] فاضي وبيحمّل [[src/main.tsx]]، و [[src/main.tsx]] بيرسم App جواه، و [[src/App.tsx]] أول component.
-
-وفريق React نفسه بيقول: لو بتبني تطبيق جديد للشغل ابدأ بـ framework (زي Next.js)، ولو بتتعلم الأساس أو مشروعك ليه ظروف خاصة ابدأ من الصفر بأداة build زي Vite. احنا هنا بنتعلم الأساس، فـ Vite.`,
-          example: R`npm create vite@latest my-app -- --template react-ts
-cd my-app
+          learn: R`تعمل مشروع React من الترمنال وتجاوب على أسئلته، وتعرف كل ملف لازمته إيه (لأنك هتبني مشروع تاني بإيدك من ملفين)، وليه [[dist]] بيطلع صفحة بيضا لما تفتحه بدبل كليك.`,
+          out: R`مشروع [[react-lab]] شغال على [[localhost:5173]] بيتحدّث وانت بتكتب، ونسخة إنتاج في [[dist]] مفتوحة بـ [[npm run preview]].`,
+          pre: [{ to: "react/مقدمة React والـ Components", why: R`هتحط الـ component اللي عملته هناك جوه المشروع` }, { to: "js/import و export", why: R`الصفحة هنا بتتحمّل module ورا module` }],
+          desc: R`الـ component اللي كتبته مبيشتغلش في المتصفح لوحده: محتاج أداة تحوّله وتقدّمه. **Vite** أداة بتعمل ده، ومعاها قالب مشروع React جاهز بأمر واحد. هنا هتعمل [[react-lab]]، الفولدر اللي هتجرّب فيه كل دروس الكورس، وتعرف كل ملف فيه.`,
+          example: R`npm create vite@latest react-lab -- --template react-ts --eslint
+cd react-lab
 npm install
 npm run dev
 npm run build
 npm run preview`,
-          try: R`اعمل المشروع، وافتح [[src/App.tsx]] وغيّر كلمة وانت الصفحة مفتوحة. وبعدين دوس على زرار العدّاد ٣ مرات وغيّر كلمة تانية: توقّع قبلها، الرقم هيفضل ولا يرجع صفر؟ وآخر حاجة [[npm run build]]، وافتح [[dist/index.html]] بدبل كليك واقرا الـ Console.`,
+          try: R`المشروع لسه بصفحة القالب. شغّل [[npm run dev]]، ودوس على زرار العدّاد ٣ مرات، وبعدين غيّر [[Get started]] في [[src/App.tsx]] واحفظ. توقّع قبلها: الرقم هيفضل ولا يرجع صفر؟`,
           deep: {
-            why: R`React لوحدها مبتعرفش تقرا JSX ولا TypeScript، والمتصفح كمان. محتاج أداة تحوّل الكود وتشغّله وانت بتطوّر، وتجمّعه في ملفات صغيرة للإنتاج. Vite بيعمل الاتنين بأقل إعدادات.`,
-            how: R`في التطوير ([[npm run dev]]) Vite مبيجمّعش كودك. بيقدّم كل ملف للمتصفح كـ ES module، ويحوّل TSX لـ JavaScript وقت ما المتصفح يطلبه. ولما تحفظ ملف بيبعت التعديل ده بس (HMR)، و React Fast Refresh بيحافظ على اللي المستخدم عمله، فالعداد مبيرجعش صفر.
+            why: R`المتصفح مبيقراش JSX ولا TypeScript. محتاج أداة تحوّل الكود وانت بتكتب، وتجمّعه في ملفات صغيرة للإنتاج. Vite بيعمل الاتنين بأقل إعدادات. (كان فيه أداة قبله اسمها Create React App، واتوقفت رسميًا في ٢٠٢٥، فلو لقيت شرح بيبدأ بيها عدّيه.)`,
+            how: R`في التطوير كل ملف بيتبعت للمتصفح لوحده وقت ما يطلبه. ولما تحفظ، Vite بيبعت الملف اللي اتغيّر بس (اسمها HMR)، و Fast Refresh بيبدّل كود الـ component ويحافظ على اللي المستخدم عمله. وفي الـ build كله بيتجمّع ويتصغّر في [[dist]].
 
-في الـ build ([[npm run build]]) بيجمّع كل حاجة في [[dist]]: ملفات JS و CSS متصغّرة وفي اسمها hash، عشان المتصفح يكاشها، ولما الكود يتغير الاسم يتغير. و [[npm run preview]] بيشغّل [[dist]] محليًا عشان تتأكد إن الـ build سليم، مش أكتر.
-
-متغيرات البيئة: Vite بيعرض بس اللي اسمها بيبدأ بـ [[VITE_]] جوه [[import.meta.env]]، وبيحط قيمتها في ملفات JS نفسها. يعني أي حد يفتح الموقع يقدر يقراها.
-
-ولما المشروع يكبر، تقسيم شائع لـ [[src]]: [[components]] للقطع اللي بتتكرر، و [[pages]] للصفحات، و [[lib]] للدوال المساعدة. وأكبر من كده: قسّم حسب الـ feature ([[features/booking]] جواه كل اللي يخص الحجز). وأوامر npm نفسها بالتفصيل في تاب Node.`,
-            when: R`أي مشروع React بيشتغل في المتصفح بس (SPA): لوحة أدمن، أو dashboard، أو تطبيق جوه Electron أو Capacitor، وأي وقت بتتعلم فيه. لو محتاج SEO وصفحات بتترسم على السيرفر، Next.js أنسب (تاب Next.js). ولو تطبيق موبايل، Expo (تاب «React Native و Expo»).`,
-            mistakes: R`تحط secret في [[VITE_API_SECRET]] وتفتكر إنه مستخبي: هو جوه الـ JS اللي أي حد بينزّله. الأسرار مكانها السيرفر بس. وتشغّل الإنتاج بـ [[vite preview --host 0.0.0.0]]، و Vite نفسه بيقول إن preview مش معمول لسيرفر إنتاج: اعمل build وقدّم [[dist]] بـ Nginx (تاب nginx) أو استضافة static (درس «أول نشر»). وتنسى إن SPA فيها صفحات محتاجة السيرفر يرجّع [[index.html]] لأي مسار، وإلا refresh على [[/doctors/5]] يطلع 404. وتشغّل [[npm run dev]] قبل [[npm install]]: بيطلع [['vite' is not recognized]] على ويندوز، لأن Vite نفسه جوه [[node_modules]].`
+**متغيرات البيئة:** المتغيرات اللي بتكتبها في ملف [[.env]]، Vite بيعرض منها اللي اسمها بيبدأ بـ [[VITE_]] بس، في [[import.meta.env]]. ومعاهم ثوابت جاهزة من عنده: [[BASE_URL]] و [[MODE]] و [[DEV]] و [[PROD]] و [[SSR]].`,
+            when: R`تطبيق كله في المتصفح (لوحة أدمن، أو أداة ورا login)، وأي وقت بتتعلم فيه. موقع محتاج يطلع في Google أو يتفتح بسرعة من أول زيارة: اقرا آخر درس في الوحدة، «framework ولا من الصفر؟».`,
+            mistakes: R`تحط سر في متغير بـ [[VITE_]]: قيمته بتتكتب في ملفات JavaScript نفسها، وأي زائر يقراها. وتشغّل [[npm run dev]] من الفولدر الغلط أو قبل [[npm install]] (التمرين الأخير). وتستخدم [[npm run preview]] كسيرفر إنتاج: وثائق Vite بتقول إنه للتجربة على جهازك بس.`
           },
-          teach: R`## الفكرة: ٦ أوامر، ٣ منهم مرة واحدة في عمر المشروع
+          teach: R`## المشكلة: المتصفح مش فاهم الـ component
 
-أول ٣ أوامر بيعملوا المشروع وبينزّلوا اللي محتاجه، وآخر ٣ هتستخدمهم كل يوم. وبعدهم هنبني نفس المشروع بإيدينا من ملفين، عشان تشوف كل ملف في القالب جه ليه. كله اتشغّل على ويندوز 11 بـ Node 24.22 و npm 11.19، و [[create-vite]] 9.4.2 و Vite 8.4.6 و React 19.3.1 و TypeScript 7.1.2. (Vite محتاج Node من 20.19 أو من 22.12 لفوق.)
+خد [[WelcomeBanner]] من الدرس اللي فات، حطه في ملف [[App.jsx]]، ووصّله بصفحة HTML بـ [[<script src="App.jsx">]]. جرّبناها. الصفحة بيضا، والـ Console قال:
+
+~~~text الـ Console (Chrome 159)
+Uncaught SyntaxError: Unexpected token '<'
+~~~
+
+[[<h1>]] مش JavaScript. محتاج أداة تحوّل الـ JSX قبل ما يوصل للمتصفح، وسيرفر يقدّم الناتج. الأداة هي Vite، وهنعمل بيها المشروع اللي هتجرّب فيه كل دروس الكورس.
 
 ---
 
-## ١. [[npm create vite@latest my-app -- --template react-ts]]
+## ١. اعمل المشروع
 
-### من جوه لبرة
+### الأول: TypeScript في سطرين
+
+القالب اللي هنستخدمه اسمه [[react-ts]]. [[ts]] يعني **TypeScript**: JavaScript زائد **أنواع**. النوع كلام زي [[name: string]]، معناه «دي لازم تبقى نص»، والمحرر بيستخدمه يعلّم على الغلط وانت بتكتب، وبيتشال كله قبل المتصفح. ملف فيه JSX وأنواع امتداده [[.tsx]]. أي كود من اللي فات بيشتغل فيه زي ما هو، وهتكتب أول نوع بإيدك في درس «props».
+
+### الأمر
+
+افتح الترمنال، واعمل فولدر للكورس كله واشتغل من جواه:
+
+~~~bash
+mkdir react-course
+cd react-course
+npm create vite@latest react-lab -- --template react-ts --eslint
+~~~
 
 | الحتة | معناها |
 |---|---|
-| [[npm create vite]] | [[npm create X]] اختصار لـ «نزّل باكدج اسمها [[create-X]] وشغّلها». يعني بيشغّل [[create-vite]] |
-| [[@latest]] | آخر إصدار، مش نسخة قديمة متكيّشة عندك |
-| [[my-app]] | اسم الفولدر اللي هيتعمل. و [[.]] معناها الفولدر اللي انت فيه |
+| [[npm create vite@latest]] | نزّل أداة [[create-vite]]، آخر إصدار، وشغّلها |
+| [[react-lab]] | اسم الفولدر اللي هيتعمل |
 | [[--]] | «اللي بعدي مش لـ npm، عدّيه للأداة نفسها» |
-| [[--template react-ts]] | قالب React + TypeScript. و [[react]] من غير [[-ts]] يبقى JavaScript |
+| [[--template react-ts]] | قالب React + TypeScript |
+| [[--eslint]] | هات معاه ESLint، أداة بتلاقي الأغلاط في الكود. شغلنا عليها الدرس الجاي |
 
-~~~text الناتج
-> npx
-> cva my-app --template react-ts --no-interactive
+### الأسئلة، وتجاوب إيه
 
-create-vite v9.4.2
-│
-◇  Scaffolding project in C:\Users\ali\...\my-app...
-│
-└  Done. Now run:
-
-  cd my-app
-  npm install
-  npm run dev
+~~~text اللي هيظهر في الترمنال (create-vite 9.4.2)
+◆  Add Vite DevTools?
+│  ● No
+│  ○ Yes
 ~~~
 
-[[Scaffolding]] يعني «ببني الهيكل»: نسخ ملفات القالب بس، من غير ما ينزّل حاجة. وفي الترمنال العادي هيسألك أسئلة (تسطّب وتشغّل دلوقتي ولا لأ): اختار No وكمّل بالأوامر. احنا زوّدنا [[--no-interactive]] عشان ميسألش، وعشان كده ظاهرة في الناتج.
+دوس Enter: الاختيار واقف على No، وده اللي عايزينه.
 
-> **[[Operation cancelled]] ومفيش مشروع؟** ده طلع لنا لما شغّلنا نفس الأمر تاني والفولدر [[my-app]] موجود وفيه ملفات. غيّر الاسم، أو امسح القديم لو مش محتاجه.
+~~~text السؤال التاني
+◆  Install with npm and start now?
+│  ● Yes / ○ No
+~~~
 
-### القوالب، والخيارات اللي تهمك
+ده واقف على **Yes**. دوس السهم اليمين فيبقى No، وبعدها Enter. لو دست Enter على طول هيسطّب ويشغّل السيرفر، والترمنال يفضل مشغول: دوس [[Ctrl+C]] وكمّل من [[cd react-lab]]. (من غير [[--eslint]] بيطلع سؤال زيادة في الأول عن الـ linter.)
 
-[[npm create vite@latest -- --help]] بيعرضهم كلهم. لـ React فيه ٤ قوالب: [[react-ts]] و [[react]] و [[react-compiler-ts]] و [[react-compiler]]. وفيه لباقي المكتبات: [[vue]] و [[svelte]] و [[solid]] و [[preact]] و [[lit]] و [[qwik]] و [[vanilla]].
-
-| الخيار | بيعمل إيه |
-|---|---|
-| [[--eslint]] | يجيب ESLint بقواعد React بدل Oxlint. هنستخدمه من درس «VS Code و ESLint و DevTools» |
-| [[--no-interactive]] | متسألش أي سؤال |
-| [[--immediate]] | سطّب وشغّل الـ dev server على طول |
-| [[--overwrite]] | امسح اللي في الفولدر الأول. **خطر** لو كتبت اسم فولدر فيه شغلك |
-
-> **و React Compiler؟** أداة بتحسّن سرعة الرسم لوحدها وقت الـ build، وفريق React بيشجّع الكل يستخدمها، وقالب [[react-compiler-ts]] بيجيبه جاهز. احنا هنفضل على [[react-ts]] عن قصد: الدروس الجاية بتعدّ الـ components بتترسم كام مرة، والـ compiler بيغيّر العدد. شرحه وتركيبه في درس «React Compiler».
+> **الفولدر موجود قبل كده؟** بيسألك تعمل إيه. سيبها على [[Cancel operation]] وغيّر الاسم. الاختيار التاني [[Remove existing files and continue]] **بيمسح كل اللي في الفولدر**.
 
 ---
 
-## ٢. الملفات اللي اتعملت
+## ٢. سطّب وشغّل
 
-~~~text my-app
+~~~bash
+cd react-lab
+npm install
+npm run dev
+~~~
+
+[[npm install]] بيقرا [[package.json]] وينزّل اللي مكتوب فيه في [[node_modules]]. عندنا قال [[added 161 packages]]: React و Vite و TypeScript و ESLint واللي محتاجينه.
+
+~~~text npm run dev
+  VITE v8.4.6  ready in 423 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+~~~
+
+افتح اللينك. دي صفحة القالب، والترمنال مشغول بيها طول ما هي شغالة، و [[Ctrl+C]] بيقفلها. لو 5173 مشغول Vite بياخد رقم تاني، فاقرا الرقم اللي كتبه. و [[--host]] عشان تفتحها من موبايلك على نفس الشبكة: [[npm run dev -- --host]].
+
+> **على ويندوز وطلع [[npm.ps1 cannot be loaded because running scripts is disabled]]؟** دي PowerShell قافلة السكربتات على جهازك، مش غلطة في npm. الحل في درس «ExecutionPolicy» في كورس PowerShell.
+
+---
+
+## ٣. الملفات اللي اتعملت
+
+~~~text react-lab
 index.html            الصفحة الوحيدة، فيها <div id="root"></div>
 src/main.tsx          نقطة البداية: بيرسم App جوه root
 src/App.tsx           أول component
@@ -1737,12 +1758,11 @@ src/App.css           شكل App
 src/index.css         شكل الصفحة كلها
 src/assets/           صور الكود بيعملها import
 public/               ملفات بتتنسخ زي ما هي (favicon.svg)
-package.json          اسم المشروع والـ scripts والمكتبات
-vite.config.ts        إعدادات Vite (درس «vite.config»)
-tsconfig.json         إعدادات TypeScript (ومعاه tsconfig.app.json و tsconfig.node.json)
-.oxlintrc.json        إعدادات Oxlint، الـ linter اللي جاي مع القالب
+package.json          اسم المشروع والأوامر والمكتبات
+vite.config.ts        إعدادات Vite
+tsconfig.json         إعدادات TypeScript (ومعاه ملفين)
+eslint.config.js      إعدادات ESLint
 .gitignore            node_modules و dist مش بيترفعوا على Git
-README.md
 ~~~
 
 وده [[src/main.tsx]] كله:
@@ -1760,111 +1780,78 @@ createRoot(document.getElementById('root')!).render(
 )
 ~~~
 
-- [[document.getElementById('root')]]: الـ div الفاضي اللي في [[index.html]]. و [[!]] في الآخر كلام لـ TypeScript بس: «أنا متأكد إنه مش [[null]]».
-- [[createRoot(...)]]: «React، الـ div ده بتاعك». و [[.render(<App />)]]: ارسم App جواه. (الاتنين بالتفصيل في درس «createRoot».)
-- [[<StrictMode>]]: فحص للتطوير بس، وأول أثر هتشوفه إن كل [[console.log]] جوه component بيتطبع **مرتين**. مش باج، ومش بيحصل في نسخة الإنتاج. ليه وبيمسك إيه: درس «pure components».
+- [[createRoot(...)]] بتقول لـ React «الـ div ده بتاعك»، و [[.render(<App />)]] «ارسم App جواه».
+- الـ [[!]] كلام لـ TypeScript بس: «أنا متأكد إن العنصر موجود».
+- [[<StrictMode>]] فحص وقت التطوير بس. أول أثر هتشوفه: كل [[console.log]] جوه component بيتطبع **مرتين**. مش باج.
 
-> **[[.tsx]] و TypeScript:** TypeScript هو JavaScript زائد **أنواع**: كلام زي [[name: string]] معناه «دي لازم تبقى نص». المحرر بيستخدمه يعلّم على الغلط وانت بتكتب، وبيتشال كله قبل ما الكود يوصل للمتصفح. مش محتاج كورسه دلوقتي: أي نوع هيظهر في الوحدات دي هيتشرح في سطر.
+### خريطة الفولدرات في الكورس كله
 
-### نضّف القالب قبل ما تبدأ شغلك
-
-القالب جاي بصفحة ترحيب وألوان بتاعته، وهتلخبط شكل صفحتك (كلام متوسّط، وخلفية غامقة لو جهازك على dark). أول حاجة في كل مشروع في الكورس:
-
-1. [[src/App.tsx]]: امسح كل اللي فيه واكتب component بتاعك.
-2. [[src/App.css]] و [[src/index.css]]: فضّيهم (سيب الملفات نفسها، لأن [[main.tsx]] بيستورد [[index.css]]).
-3. [[index.html]]: [[<html lang="ar" dir="rtl">]]، وغيّر [[<title>]].
-
----
-
-## ٣. [[npm install]] و [[npm run dev]]
-
-[[npm install]] (أو [[npm i]]) بيقرا [[package.json]] وينزّل كل اللي فيه في [[node_modules]]:
-
-~~~text الناتج
-added 29 packages, and audited 30 packages in 7m
-
-9 packages are looking for funding
-  run $__btnpm fund$__bt for details
-
-found 0 vulnerabilities
+~~~text react-course
+react-lab/       تجارب الدروس. بتكسر فيه وترجّع، ومش بيتنشر
+branch-card/     وكل مشروع صغير أو متوسط في فولدر لوحده
+dork/            تطبيق الكورس. بيتعمل مرة واحدة، في المشروع الكبير آخر الوحدة، وبيكبر معاك
 ~~~
 
-٢٩ باكدج: React و React DOM و Vite و TypeScript واللي محتاجينه. (الـ 7m من نت بطيء عندنا يومها، العادي ثواني.) وبيعمل كمان [[package-lock.json]]: الإصدارات بالظبط اللي اتنزلت، عشان أي حد ينزّل نفس النسخ.
-
-و [[npm run X]] بيشغّل الـ script اللي اسمه X في [[package.json]]:
-
-~~~json package.json (جزء)
-"scripts": {
-  "dev": "vite",
-  "build": "tsc -b && vite build",
-  "lint": "oxlint",
-  "preview": "vite preview"
-}
-~~~
-
-يعني [[npm run dev]] = [[vite]]:
-
-~~~text الناتج
-  VITE v8.4.6  ready in 794 ms
-
-  ➜  Local:   http://localhost:5173/
-  ➜  Network: use --host to expose
-~~~
-
-افتح اللينك. [[use --host to expose]] يعني السيرفر شغال على جهازك بس، وموبايلك على نفس الشبكة مش هيشوفه إلا بـ [[npm run dev -- --host]]. والترمنال بيفضل مشغول، و Ctrl+C بيقفله. ولو 5173 مشغول، Vite بياخد اللي بعده ويكتبه لك، فاقرا الرقم.
+أي درس بيقول «جرّب في [[react-lab]]» يعني هنا. ولو خلّيت ملف بايظ في التجربة، رجّعه قبل ما تقفل.
 
 ---
 
 ## ٤. [[npm run build]] و [[npm run preview]]
 
-[[tsc -b && vite build]]: الأول [[tsc -b]] (TypeScript يفحص الأنواع في كل المشروع)، و [[&&]] معناها «لو نجح كمّل»، وبعدين [[vite build]]:
+اقفل السيرفر بـ [[Ctrl+C]]، وانت لسه جوه [[react-lab]]:
 
-~~~text الناتج
-vite v8.4.6 building client environment for production...
+~~~bash
+npm run build
+~~~
+
+الأمر ده مكتوب في [[package.json]] كده: [[tsc -b && vite build]]. [[tsc]] بيفحص الأنواع، ولو لقى غلطة بيقف. وبعده Vite بيبني:
+
+~~~text الناتج (على صفحة القالب)
 ✓ 20 modules transformed.
 dist/index.html                   0.45 kB │ gzip:  0.29 kB
-dist/assets/react-CHdo91hT.svg    4.12 kB │ gzip:  2.06 kB
-dist/assets/vite-BF8QNONU.svg     8.70 kB │ gzip:  1.60 kB
 dist/assets/hero-CLDdwZDr.png    13.05 kB
 dist/assets/index-D64VDMd1.css    4.10 kB │ gzip:  1.47 kB
 dist/assets/index-BJp7vQGc.js   221.01 kB │ gzip: 69.02 kB
-✓ built in 194ms
+✓ built in 263ms
 ~~~
 
-| الحاجة | معناها |
-|---|---|
-| [[20 modules transformed]] | ٢٠ ملف (كودك و React نفسها) اتحوّلوا |
-| [[index-BJp7vQGc.js]] | كل الـ JavaScript في ملف واحد. [[BJp7vQGc]] ده الـ hash: بصمة من محتوى الملف |
-| [[221.01 kB]] | حجمه بعد التصغير، ومعظمه React DOM نفسها |
-| [[gzip: 69.02 kB]] | حجمه وهو بيتبعت مضغوط في الشبكة، وده اللي الزائر بينزّله فعلًا |
-
-لو [[tsc]] لقى غلطة أنواع، الـ build بيقف. ده الفرق المهم عن [[npm run dev]] اللي مش بيفحص الأنواع: صفحة شغالة قدامك ممكن الـ build بتاعها يقع.
+- كل الـ JavaScript بقى في ملف واحد، ومعظمه React نفسها. [[gzip]] هو الحجم اللي الزائر بينزّله فعلًا.
+- [[BJp7vQGc]] اسمه **hash**: بصمة من محتوى الملف. المحتوى اتغيّر؟ الاسم يتغيّر، فالمتصفح مياخدش نسخة قديمة من الكاش.
 
 ### الصفحة البيضا اللي كل الناس بتقع فيها
 
-[[dist/index.html]] قدامك، فبتدوس عليه دبل كليك. **توقّع:** هيفتح؟ لأ، صفحة بيضا. وده الـ Console:
+[[dist/index.html]] قدامك، فبتدوس عليه دبل كليك. **توقّع:** هيفتح؟ لأ، صفحة بيضا:
 
 ~~~text الـ Console (Chrome 159)
-Access to script at 'file:///D:/assets/index-BJp7vQGc.js' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: chrome, chrome-experimental-site-token-provider, chrome-extension, chrome-untrusted, data, http, https, isolated-app.
+Access to script at 'file:///D:/assets/index-BJp7vQGc.js' from origin 'null' has been blocked by CORS policy: Cross origin requests are only supported for protocol schemes: chrome, ..., http, https, ...
 ~~~
 
-الـ script مكتوب [[<script type="module" crossorigin src="/assets/...">]]، والمتصفح بيمنع أي module يتحمّل من [[file://]]. ده **CORS**: قواعد «مين يقدر يجيب ملف من مين»، وصفحة من [[file://]] ملهاش عنوان يتوثق فيه، فبيقول [[origin 'null']].
-
-ناس كتير بتقول السبب إن المسار بيبدأ بـ [[/]]. جرّبنا: غيّرنا المسارات لـ [[./assets/...]] فبقت بتشاور على الملف الصح، والصفحة لسه بيضا بنفس الرسالة. المشكلة في [[file://]] نفسه. الحل سيرفر:
+المتصفح بيمنع أي module يتحمّل من [[file://]]. ده **CORS**: قواعد «مين يقدر يجيب ملف من مين». ناس كتير بتقول السبب إن المسار بيبدأ بـ [[/]]. جرّبنا نغيّره لـ [[./assets/...]]، والصفحة لسه بيضا بنفس الرسالة. الحل سيرفر:
 
 ~~~bash
 npm run preview
 ~~~
 
-بيشغّل سيرفر صغير بيقدّم [[dist]] زي ما هي على [[http://localhost:4173]]، ونفس الملفات بتشتغل. وهو للتجربة على جهازك بس، مش سيرفر إنتاج.
+بيقدّم [[dist]] زي ما هي على [[http://localhost:4173]]، ونفس الملفات بتشتغل.
 
 ---
 
-## ٥. نفس المشروع بإيدك، عشان تعرف كل ملف جه ليه
+## ٥. نضّف القالب
 
-القالب فيه ١٣ حاجة. أقل مشروع React بيشتغل فيه **ملفين**:
+شفت القالب شغال، ودلوقتي شيل اللي مش محتاجه، وإلا هيلخبط شكل صفحتك (كلام متوسّط، وخلفية غامقة لو جهازك على dark). ٣ خطوات، **في أول كل مشروع في الكورس**:
+
+1. [[src/App.tsx]]: امسح كل اللي فيه واكتب component بتاعك.
+2. [[src/App.css]] و [[src/index.css]]: فضّيهم، وسيب الملفات نفسها لأن الكود بيستوردهم.
+3. [[index.html]]: [[<html lang="ar" dir="rtl">]]، وغيّر [[<title>]].
+
+---
+
+## ٦. نفس المشروع بإيدك، عشان تعرف كل ملف جه ليه
+
+أقل مشروع React بيشتغل فيه **ملفين**. اقفل السيرفر بـ [[Ctrl+C]]، واطلع من [[react-lab]]:
 
 ~~~bash
+cd ..
 mkdir by-hand
 cd by-hand
 npm init -y
@@ -1898,117 +1885,30 @@ createRoot(document.getElementById('root')).render(<App />);
 npx vite
 ~~~
 
-واشتغلت: العنوان ظهر، من غير [[vite.config]] ولا أي plugin. حتى الـ JSX اتحوّل، لأن Vite 8 بيفهمه لوحده. يبقى باقي ملفات القالب بتزوّد إيه؟
+واشتغلت. لاحظ إن [[index.html]] في فولدر المشروع نفسه مش جوه [[public]]: Vite بيبدأ منه، ويمشي ورا الـ [[<script>]] لباقي الملفات. والـ [[/]] في أول المسار معناها الفولدر اللي شغّلت منه [[vite]] (اسمه root المشروع). يبقى باقي ملفات القالب بتزوّد إيه؟
 
 | الملف | من غيره إيه اللي يحصل؟ |
 |---|---|
-| [[vite.config.ts]] فيه [[plugins: [react()] ]] | الصفحة بتشتغل، بس كل حفظ بيعمل reload كامل (التجربة تحت) |
-| [[tsconfig*.json]] و TypeScript | تكتب [[.jsx]] ومفيش فحص أنواع |
-| [[src/App.tsx]] في ملف لوحده | مفيش مشكلة: تنظيم، ولازم عشان التحديث اللحظي |
-| [[index.css]] و [[App.css]] | صفحة من غير شكل |
-| [[.oxlintrc.json]] | مفيش حد يقولك إنك كسرت قاعدة من قواعد React |
+| [[vite.config.ts]] فيه [[react()]] | الصفحة بتشتغل، بس كل حفظ بيعمل reload كامل |
+| [[tsconfig*.json]] | تكتب [[.jsx]] ومفيش فحص أنواع |
+| [[eslint.config.js]] | محدش يقولك إنك كسرت قاعدة من قواعد React |
 
-### الـ plugin بيعمل إيه؟ قسناها
+الأول قسناه: عدّاد وصل [[2]]، وغيّرنا كلمة في الكود وحفظنا. من غير الـ plugin رجع [[0]] والصفحة عملت reload، ومعاه فضل [[2]]. ده اسمه **Fast Refresh**، وبيفرق لما تبقى بتظبط آخر خطوة في فورم من ٤ خطوات.
 
-عدّاد بيزيد بالضغط، ضغطنا عليه مرتين فبقى [[2]]، وغيّرنا كلمة في [[App.jsx]] وحفظنا:
-
-~~~text الناتج
-                      العدّاد بعد الحفظ    الصفحة عملت reload؟
-من غير plugin-react          0                  مرة
-مع plugin-react              2                  ولا مرة
-~~~
-
-الكلمة اتغيرت في الحالتين. بس مع الـ plugin الرقم فضل زي ما هو: ده **Fast Refresh**. تخيّل إنك بتظبط آخر خطوة في فورم من ٤ خطوات، ومن غيره هترجع للأول مع كل حفظ.
-
-### [[index.html]] هو البداية، ومكانه root المشروع
-
-لاحظ إن [[index.html]] في فولدر المشروع نفسه، مش جوه [[public]]. Vite بيعامله زي كود: هو نقطة الدخول، وبيقرا [[<script type="module" src="/src/main.jsx">]] ويمشي وراه لباقي الملفات. والـ [[/]] في أول المسار معناها **root المشروع**: الفولدر اللي شغّلت منه [[vite]]. عايز root تاني؟ [[npx vite some/folder]]، و Vite هيدوّر على [[vite.config]] هناك كمان. وينفع كذا ملف HTML في نفس المشروع (multi-page).
+خلّصت التجربة: [[Ctrl+C]]، وارجع بـ [[cd ../react-lab]]، وامسح فولدر [[by-hand]].
 
 ---
 
-## ٦. ليه Vite سريع، وليه لسه فيه build
+## ٧. ليه Vite سريع، وليه لسه فيه build
 
-زمان الأدوات (bundlers) كانت بتجمّع التطبيق كله في ملف واحد **قبل** ما تشوف أي حاجة، وكل ما المشروع يكبر تستنى أكتر. Vite لما ظهر قسّم الشغل نصين:
+الأدوات الأقدم كانت بتجمّع التطبيق كله في ملف واحد **قبل** ما تشوف أي حاجة. Vite قسّم الشغل نصين:
 
-| | إيه هو | بيتعامل معاه إزاي في التطوير |
-|---|---|---|
-| **المكتبات** | React وأخواتها، نادر ما تتغيّر | بتتجهّز مرة واحدة وتتخزّن في [[node_modules/.vite/deps]] (**pre-bundling**) |
-| **كودك** | ملفاتك في [[src]]، بتتغيّر كل دقيقة | كل ملف بيتحوّل ويتبعت وقت ما المتصفح يطلبه (native ES modules) |
+- **المكتبات** (React وأخواتها) نادر ما تتغيّر: بتتجهّز مرة وتتخزّن في [[node_modules/.vite/deps]].
+- **كودك** بيتغيّر كل دقيقة: كل ملف بيتحوّل ويتبعت وقت ما المتصفح يطلبه.
 
-شفناها في تاب Network على مشروع القالب: في [[npm run dev]] الصفحة عملت **٢١ طلب**، منهم [[/src/main.tsx]] و [[/src/App.tsx]] لوحدهم، و [[/node_modules/.vite/deps/react-dom_client.js]] ملف واحد جاهز. ونفس الصفحة من [[dist]] عملت **٨ طلبات** بس.
+شفناها في تاب Network على صفحة القالب: [[npm run dev]] عملت **٢١ طلب**، منهم [[/src/main.tsx]] و [[/src/App.tsx]] لوحدهم. ونفس الصفحة من [[dist]] عملت **٨** بس. وده جواب «ليه نعمل build طالما التطوير شغال؟»: ملفات كتير على جهازك مش مشكلة، بس على موبايل بشبكة ضعيفة كل import جوه import رحلة زيادة للسيرفر.
 
-وده جواب «ليه نعمل build أصلًا طالما التطوير شغال؟»: مئات الملفات الصغيرة على جهازك مش مشكلة، بس على موبايل بشبكة ضعيفة كل import جوه import رحلة زيادة للسيرفر. فالإنتاج لسه بيتجمّع.
-
-- **الأدوات اللي جوه:** زمان Vite كان بيستخدم أداتين (esbuild في التطوير و Rollup في الإنتاج)، وده كان بيطلّع فروق بينهم. من Vite 8 بقى فيه bundler واحد للاتنين اسمه **Rolldown**، ومحوّل واحد اسمه **Oxc**، والاتنين مكتوبين بـ Rust.
-- **مين بيبني فوقه:** Nuxt و SvelteKit و Astro و React Router، و Vitest و Storybook، وحتى Laravel. فاللي هتتعلمه هنا هتقابله في أماكن كتير.
-- **رايح فين** (من وثائق Vite، تجارب لسه): وضع بيجمّع في التطوير كمان للمشاريع الضخمة (full bundle mode)، و Environment API عشان الـ frameworks تشغّل نفس الكود في المتصفح والسيرفر والـ edge.
-
----
-
-## ٧. framework ولا من الصفر؟
-
-كلام react.dev الرسمي: لتطبيق جديد ابدأ بـ framework. ولو ظروفك مش راكبة على اللي موجود، أو عايز تتعلم الأساس، ابدأ من الصفر.
-
-### الـ full-stack frameworks اللي فريق React بيرشّحها
-
-| الـ framework | الأمر | لإيه |
-|---|---|---|
-| Next.js (App Router) | [[npx create-next-app@latest]] | مواقع وتطبيقات full-stack. بيستخدم كل ميزات React |
-| React Router | [[npx create-react-router@latest]] | مكتبة الـ routing المشهورة، ومع Vite بتبقى framework كامل |
-| Expo | [[npx create-expo-app@latest]] | تطبيقات Android و iOS وويب من كود واحد |
-
-وكلمة full-stack متخوّفكش: التلاتة بيعرفوا يطلّعوا ملفات static ترفعها من غير سيرفر، ولو احتجت سيرفر بعدين تشغّله لصفحة صفحة من غير ما تعيد الكتابة.
-
-### frameworks تانية لسه طالعة
-
-**TanStack Start** (لسه Beta في وثائق React) مبني على TanStack Router، و **RedwoodSDK** جاي بحاجات كتير متسطّبة. الاتنين ماشيين في نفس الاتجاه، بس قبل ما تبني عليهم شغل اتأكد من حالة الإصدار.
-
-### فريق React شايف الـ full-stack إزاي؟
-
-ميزتين في React نفسها محتاجين framework عشان يشتغلوا صح:
-
-- **Server Components:** component بيشتغل على السيرفر بس (أو وقت الـ build)، فيقرا من قاعدة البيانات على طول، وكوده ميوصلش للمتصفح أصلًا.
-- **Suspense للبيانات:** تقول «لحد ما الجزء ده يجهز اعرض ده بداله»، جوه نفس شجرة الـ components.
-
-حسب وثائق React، App Router بتاع Next.js هو أكمل تنفيذ للاتنين دلوقتي. الاتنين ليهم دروس: «Server Components» و «lazy و Suspense».
-
-### أدوات الـ build لو هتبدأ من الصفر
-
-| الأداة | البداية | بتتميز بإيه |
-|---|---|---|
-| **Vite** | [[npm create vite@latest my-app -- --template react-ts]] | إعدادات جاهزة معقولة و plugins كتير. اللي هنكمّل بيه |
-| **Parcel** | [[npm install --save-dev parcel]] | من غير ملف إعدادات تقريبًا |
-| **Rsbuild** | [[npx create-rsbuild --template react]] | مبني على Rspack |
-
-(لـ React Native الأداة اسمها **Metro**، وبتيجي جاهزة مع Expo. والأمرين بتوع Parcel و Rsbuild من وثائق React، مشغّلناهمش.)
-
-### وهتحل بنفسك إيه؟
-
-أداة الـ build بتديك صفحة واحدة شغالة في المتصفح، والباقي عليك. دي القايمة اللي أي تطبيق بيوصلها، وفين هتتعلم كل واحدة هنا:
-
-| المشكلة | يعني إيه | فين في الكورس |
-|---|---|---|
-| Routing | كل عنوان URL يفتح شاشته | درس «React Router» |
-| Data fetching | تجيب بيانات من سيرفر، بحالات التحميل والخطأ والكاش | درس «useQuery» (TanStack Query). وفيه SWR و RTK Query، ولـ GraphQL: Apollo و Relay |
-| Code splitting | الزائر ينزّل كود الشاشة اللي فاتحها بس | درس «lazy و Suspense» |
-| طريقة الرسم | **SPA**: كله في المتصفح (اللي عندنا). **SSR**: السيرفر بيبعت HTML جاهز. **SSG**: الـ HTML بيتعمل وقت الـ build. **RSC**: Server Components | درس «SSR و hydration» |
-
-### فكّر في framework قبل ما تبني واحد من غير ما تقصد
-
-الفخ اللي وثائق React بتحذّر منه: تبدأ بـ Vite، وبعد شهر تزوّد router، وبعده data fetching، وبعده SSR… وفي الآخر معاك framework بتاعك انت، محدش غيرك فاهمه، ومفيش حد تسأله. لو عارف من أول يوم إنك محتاج SSR أو SSG أو Server Components، ابدأ بـ framework. ولو متأكد إنك مش هتحتاجهم (لوحة أدمن ورا login مثلًا)، Vite أبسط وأخف.
-
----
-
-## ٨. حاجات تنفعك من وثائق Vite
-
-| الحاجة | التفاصيل |
-|---|---|
-| المتصفحات المدعومة | في التطوير: متصفح حديث. في الإنتاج: المتصفحات اللي طلعت من حوالي نص ٢٠٢٣. وللأقدم فيه plugin رسمي: [[@vitejs/plugin-legacy]] |
-| تجرّب من غير تسطيب | افتح [[vite.new/react-ts]]: نفس المشروع شغال جوه المتصفح على StackBlitz |
-| قوالب المجتمع | لستة Awesome Vite على GitHub، وتنزّل قالب منها بـ [[npx tiged user/project my-project]] |
-| سطر الأوامر | [[npx vite --help]] فيه كل الخيارات. أهم اتنين: [[--port 3000]] و [[--open]] (يفتح المتصفح لوحده) |
-| نسخة لسه منزلتش | [[npm install -D https://pkg.pr.new/vite@SHA]] بيسطّب commit معيّن من آخر شهر. لتجربة إصلاح باج، مش لشغلك |
-| تسأل فين | Discord بتاع Vite ([[chat.vite.dev]]) و GitHub Discussions |
+**اللي جواه، واللي حواليه:** من Vite 8 فيه أداة تجميع واحدة للتطوير والإنتاج اسمها **Rolldown**، ومحوّل اسمه **Oxc** (قبلها كانوا أداتين، وكان بيطلع فروق بينهم). وفوق Vite مبني Nuxt و SvelteKit و Astro و React Router و Vitest. واللي جاي حسب وثائقه: وضع بيجمّع في التطوير كمان للمشاريع الضخمة (full bundle mode) ولسه بيجرّبوه، و Environment API عشان الـ frameworks تشغّل نفس الكود في المتصفح والسيرفر، وده موجود ومرحلته release candidate.
 
 ---
 
@@ -2016,22 +1916,40 @@ npx vite
 
 | الأمر | إمتى | بيعمل إيه |
 |---|---|---|
-| [[npm create vite@latest my-app -- --template react-ts]] | مرة | ينسخ قالب المشروع |
-| [[npm install]] | مرة (وبعد أي تغيير في المكتبات) | ينزّل [[node_modules]] |
-| [[npm run dev]] | كل يوم | سيرفر تطوير بتحديث لحظي، من غير فحص أنواع |
-| [[npm run build]] | قبل النشر | فحص أنواع ثم [[dist]] متصغّرة بأسامي فيها hash |
-| [[npm run preview]] | بعد الـ build | يجرّب [[dist]] محليًا، مش سيرفر إنتاج |
-| دبل كليك على [[dist/index.html]] | ولا مرة | صفحة بيضا بسبب CORS على [[file://]] |`,
+| [[npm create vite@latest]] | مرة | ينسخ قالب المشروع |
+| [[npm install]] | مرة، وبعد أي تغيير في المكتبات | ينزّل [[node_modules]] |
+| [[npm run dev]] | كل يوم | سيرفر تطوير، ومن غير فحص أنواع |
+| [[npm run build]] | قبل النشر | فحص أنواع، وبعدها [[dist]] |
+| [[npm run preview]] | بعد الـ build | يجرّب [[dist]] على جهازك |
+
+> كله اتشغّل على ويندوز 11 بـ Node 24.22 و Vite 8.4.6 و React 19.3.1 و TypeScript 6.0.3. و Vite 8 محتاج Node من 20.19 أو من 22.12 لفوق.
+
+---
+
+## للرجوع: حاجات تنفعك من وثائق Vite
+
+مش محتاجها دلوقتي. منقولة من الوثائق، ومشغّلناش غير [[--help]].
+
+| الحاجة | التفاصيل |
+|---|---|
+| قوالب تانية | [[npm create vite@latest -- --help]] بيعرضهم. لـ React: [[react]] من غير أنواع، و [[react-compiler-ts]] ومعاه React Compiler. فريق React بينصح بيه، واحنا هنأجله لدرسه، لأن الدروس الجاية بتعدّ كل component بيترسم كام مرة والـ compiler بيغيّر العدد |
+| من غير أسئلة | [[--no-interactive]]، للسكربتات. و [[--overwrite]] بيمسح اللي في الفولدر الأول، فخد بالك |
+| المتصفحات المدعومة | في الإنتاج: اللي طلعت من حوالي نص ٢٠٢٣. وللأقدم plugin رسمي: [[@vitejs/plugin-legacy]] |
+| تجرّب من غير تسطيب | [[vite.new/react-ts]]: نفس المشروع جوه المتصفح |
+| قوالب المجتمع | لستة Awesome Vite على GitHub، وتنزّل منها بـ [[npx tiged user/project my-project]] |
+| سطر الأوامر | [[npx vite --help]]. أهم اتنين: [[--port 3000]] و [[--open]]. و [[npx vite some/folder]] بيغيّر الـ root |
+| نسخة لسه منزلتش | [[npm install -D https://pkg.pr.new/vite@SHA]]، لتجربة إصلاح باج مش لشغلك |
+| تسأل فين | [[chat.vite.dev]] و GitHub Discussions |`,
           lines: [
-            R`بيعمل مشروع جديد في فولدر [[my-app]] من قالب React + TypeScript. [[npm create vite]] بيشغّل باكدج [[create-vite]]، و [[@latest]] بيضمن آخر نسخة. الـ [[--]] معناها «اللي بعدي مش لـ npm»، فـ [[--template react-ts]] بيوصل لـ Vite؛ من غيرها npm ممكن ياخده لنفسه والقالب ميتطبقش.`,
-            R`ادخل فولدر المشروع اللي اتعمل. كل أوامر [[npm]] الجاية لازم تتشغّل من الفولدر اللي فيه [[package.json]]، وإلا npm هيقولك إنه مش لاقيه.`,
-            R`بينزّل كل المكتبات المكتوبة في [[package.json]] (React و Vite و TypeScript) في فولدر [[node_modules]]. القالب بيجي من غيرها، فمن غير الأمر ده [[npm run dev]] هيفشل لأن [[vite]] مش موجود.`,
-            R`بيشغّل سيرفر التطوير، عادةً على [[http://localhost:5173]]. أي حفظ في ملف بيظهر في المتصفح على طول من غير refresh (HMR). ده للتطوير بس، ومبيفحصش أنواع TypeScript.`,
-            R`بيجهّز نسخة الإنتاج في فولدر [[dist]]: بيفحص الأنواع بـ [[tsc]] الأول، وبعدين بيصغّر الكود ويحط hash في أسامي الملفات عشان المتصفح يكيّشها بأمان. لو فيه غلطة أنواع الـ build بيقف.`,
-            R`بيشغّل سيرفر صغير بيقدّم [[dist]] اللي اتعملت (عادةً على [[localhost:4173]])، عشان تتأكد إن نسخة الإنتاج شغالة قبل ما ترفعها. مش سيرفر إنتاج حقيقي، ولازم [[npm run build]] يكون اتعمل قبله.`
+            R`بيعمل فولدر [[react-lab]] من قالب React + TypeScript + ESLint. بيتكتب مرة واحدة.`,
+            R`ادخل الفولدر. كل اللي بعده بيتشغّل من هنا، من جنب [[package.json]].`,
+            R`بينزّل المكتبات المكتوبة في [[package.json]].`,
+            R`سيرفر التطوير على [[localhost:5173]]. بيفضل شغال لحد [[Ctrl+C]].`,
+            R`بيفحص الأنواع، وبيعمل نسخة الإنتاج في [[dist]].`,
+            R`بيفتح [[dist]] على [[localhost:4173]] عشان تتأكد منها.`
           ],
           practice: [
-            { lvl: "سريع", t: R`**مراجعة:** وصّل كل ملف بشغلته من غير ما ترجع للشرح: [[index.html]] و [[src/main.tsx]] و [[src/App.tsx]] و [[public/favicon.svg]] و [[vite.config.ts]] و [[package-lock.json]]. وقول أنهي اتنين بس لازمين عشان React تشتغل. (من قسم ٢ و ٥)`,
+            { lvl: "سريع", t: R`**مراجعة:** وصّل كل ملف بشغلته من غير ما ترجع للشرح: [[index.html]] و [[src/main.tsx]] و [[src/App.tsx]] و [[public/favicon.svg]] و [[vite.config.ts]] و [[package.json]]. وقول أنهي اتنين بس لازمين عشان React ترسم حاجة. (من قسم ٣ و ٦)`,
               done: R`٦ شغلات صح، وقلت إن الأساس صفحة HTML فيها مكان، وملف بينادي [[createRoot]].`,
               sol: R`| الملف | شغلته |
 |---|---|
@@ -2040,21 +1958,14 @@ npx vite
 | [[src/App.tsx]] | أول component، والباقي بيتفرّع منه |
 | [[public/favicon.svg]] | بيتنسخ لـ [[dist]] زي ما هو وبنفس اسمه |
 | [[vite.config.ts]] | إعدادات Vite: هنا plugin React اللي بيدّيك Fast Refresh |
-| [[package-lock.json]] | الإصدارات بالظبط اللي اتسطّبت |
+| [[package.json]] | الأوامر ([[npm run dev]] وأخواته) والمكتبات |
 
 الاتنين اللازمين: [[index.html]] وملف واحد فيه الـ component و [[createRoot]] (في «بإيدك» كان [[main.jsx]]).
 
 **الغلطة الشائعة:** تفتكر إن [[App.tsx]] اسم مقدس. ده مجرد component، و [[main.tsx]] هو اللي بيستورده بالاسم ده.` },
-            { lvl: "تطبيق", t: R`**ابني:** اعمل المشروع بالقالب، ونضّفه بالتلات خطوات، وحط component [[WelcomeBanner]] من الدرس اللي فات في [[src/App.tsx]]. وبعدين اعمل build و preview. (من قسم ١ لـ ٤)`,
-              done: R`الصفحة على [[localhost:4173]] فيها العنوان مرتين، من اليمين للشمال، على خلفية بيضا، وعنوان التاب اسمك.`,
-              sol: R`~~~bash
-npm create vite@latest welcome -- --template react-ts
-cd welcome
-npm install
-npm run dev
-~~~
-
-~~~tsx src/App.tsx
+            { lvl: "تطبيق", t: R`**ابني:** في [[react-lab]]، نضّف القالب بالتلات خطوات، وحط [[WelcomeBanner]] من الدرس اللي فات في [[src/App.tsx]]، وخلّي عنوان التاب «أهلًا بيك في دورك». وبعدين اعمل build و preview. (من قسم ٤ و ٥)`,
+              done: R`الصفحة على [[localhost:4173]] فيها العنوان مرتين، من اليمين للشمال، على خلفية بيضا، والتاب مكتوب عليه «أهلًا بيك في دورك».`,
+              sol: R`~~~tsx src/App.tsx
 function WelcomeBanner() {
   const userName = 'عبد الرحمن'
   return <h1>أهلًا يا {userName}!</h1>
@@ -2077,7 +1988,7 @@ export default function App() {
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>أهلًا</title>
+    <title>أهلًا بيك في دورك</title>
   </head>
   <body>
     <div id="root"></div>
@@ -2086,7 +1997,7 @@ export default function App() {
 </html>
 ~~~
 
-و [[src/index.css]] فاضي. (و [[App.css]] ممكن تمسحه خالص، لأن محدش بقى بيستورده.)
+و [[src/index.css]] و [[src/App.css]] فاضيين.
 
 ~~~bash
 npm run build
@@ -2094,82 +2005,77 @@ npm run preview
 ~~~
 
 - لو الـ build قال [['App' is declared but its value is never read]] يبقى نسيت [[export default]].
-- لو الخلفية غامقة يبقى [[index.css]] لسه فيه ستايل القالب ([[color-scheme: light dark]]).` },
-            { lvl: "تطبيق", t: R`**قارن وقيس:** شغّل [[npm run dev]] على مشروع القالب وافتح تاب Network واعمل Refresh وعدّ الطلبات. وبعدين [[npm run build]] و [[npm run preview]] واعمل نفس الحاجة. اكتب جدول بالرقمين، واشرح الفرق في سطرين. (من قسم ٦)`,
-              done: R`عندك رقمين، والتطوير أكبر بكتير، وعرفت تلاقي [[App.tsx]] لوحده في الأول ومتلاقيهوش في التاني.`,
-              sol: R`اللي طلع عندنا على مشروع القالب من غير تعديل (Chrome 159، كاش فاضي):
+- لو الخلفية غامقة يبقى [[index.css]] لسه فيه ستايل القالب.` },
+            { lvl: "تطبيق", t: R`**قارن وقيس:** قسم ٧ بيقول صفحة القالب عملت ٢١ طلب في التطوير و ٨ من [[dist]]. انت نضّفت المشروع. افتح تاب Network وعلّم على Disable cache، وعدّ الطلبات في [[npm run dev]] وبعدها في [[npm run preview]]. قبلها توقّع: مين اللي هيختفي؟ (من قسم ٧)`,
+              done: R`عندك رقمين، والاتنين أقل من رقمي القالب، وعارف [[App.tsx]] موجود لوحده في الأول ومش موجود في التاني.`,
+              sol: R`اللي طلع عندنا على [[react-lab]] بعد التنضيف (Chrome 159، كاش فاضي):
 
 ~~~text الناتج
-npm run dev       21 طلب    منهم /src/main.tsx و /src/App.tsx و /src/App.css
-npm run preview    8 طلبات  منهم /assets/index-BJp7vQGc.js واحد فيه كل الكود
+npm run dev       13 طلب    منهم /src/main.tsx و /src/App.tsx و /src/index.css
+npm run preview    3 طلبات  /  و /assets/index-B0BAS2hg.js و /favicon.svg
 ~~~
 
-- في التطوير كل ملف طلب لوحده: كودك، و React من [[/node_modules/.vite/deps/]]، وحاجات Vite نفسه ([[/@vite/client]] اللي بيسمع التعديلات).
-- في الإنتاج كل الـ JavaScript في ملف، وكل الـ CSS في ملف، والباقي صور.
-- **رقمك ممكن يفرق بواحد أو اتنين** (الـ favicon، أو إضافة في المتصفح)، والمهم النسبة. وعلّم على «Disable cache» وإلا هتلاقي [[304]] ومقاسات صفر.` },
+- اللي اختفى: الصور التلاتة و [[icons.svg]] وملف [[App.css]] اللي محدش بقى بيستورده. وفي [[dist]] مفيش ملف CSS أصلًا، لأن [[index.css]] فاضي.
+- الباقي في التطوير: كودك ملف ملف، و React من [[/node_modules/.vite/deps/]]، وحاجات Vite نفسه ([[/@vite/client]] اللي بيسمع التعديلات).
+- **رقمك ممكن يفرق بواحد أو اتنين** (إضافة في المتصفح مثلًا). المهم إن كود التطوير ملفات كتير، والإنتاج ملف واحد.` },
             { lvl: "تطبيق", t: R`**صلّح:** زميل بعتلك فولدر [[dist]] على فلاشة وقالك «الموقع مش شغال، صفحة بيضا». فتحته بدبل كليك وطلع أبيض فعلًا. اكتب أول ٣ حاجات تعملها بالترتيب، وجملة ترد بيها عليه. (من قسم ٤)`,
               done: R`أول خطوة عندك الـ Console مش التخمين، وعرفت تشغّله من غير ما تلمس ملف.`,
               sol: R`1. **افتح الـ Console** (F12) قبل أي حاجة. لو لقيت [[blocked by CORS policy]] و [[origin 'null']]، يبقى السبب إنه مفتوح من [[file://]]، والموقع غالبًا سليم.
 2. **شغّله من سيرفر.** من جوه مشروعه [[npm run preview]]. ولو معاك [[dist]] بس من غير المشروع: [[npx --yes serve dist]] وافتح اللينك اللي بيطبعه.
-3. **لو لسه أبيض من السيرفر**، ساعتها فيه مشكلة بجد: اقرا الرسالة الجديدة في الـ Console (درس «createRoot» فيه أشهرهم).
+3. **لو لسه أبيض من السيرفر**، ساعتها فيه مشكلة بجد: اقرا الرسالة الجديدة في الـ Console.
 
 الرد: «الموقع مش بيتفتح بدبل كليك لأن المتصفح بيمنع ملفات الـ module من [[file://]]. شغّله بـ [[npm run preview]] أو ارفعه على استضافة وهيفتح».
 
-**الغلطة الشائعة:** تروح تحط [[base: './']] في الإعدادات. جرّبناها: المسارات بتتصلّح والصفحة بتفضل بيضا بنفس رسالة CORS.` },
-            { lvl: "تحدي", t: R`**اختار وبرّر:** لكل مشروع، Vite ولا Next.js ولا Expo؟ وجملة ليه. (١) لوحة استقبال لعيادة، بـ login ومحدش برّه يشوفها. (٢) موقع للصالون لازم يطلع في Google وكل خدمة ليها صفحة. (٣) تطبيق موبايل للمرضى على Android و iPhone. (٤) انت بتتعلم React. (من قسم ٧)`,
-              done: R`٤ اختيارات، وكل سبب مربوط بحاجة في المشروع نفسه مش «ده الأشهر».`,
-              sol: R`| المشروع | الاختيار | ليه |
+**الغلطة الشائعة:** تروح تحط [[base: './']] في الإعدادات. المسارات بتتصلّح والصفحة بتفضل بيضا بنفس الرسالة.` },
+            { lvl: "تطبيق", t: R`**شخّص من الرسالة بس:** ٣ زمايل كتبوا [[npm run dev]] وطلعلهم دول. لكل واحد: السبب، والأمر اللي يصلّحه. (من قسم ١ و ٢)
+
+~~~text
+(1) 'vite' is not recognized as an internal or external command
+
+(2) npm error enoent Could not read package.json: Error: ENOENT: no such file
+    or directory, open 'C:\Users\ali\react-course\package.json'
+
+(3) npm : File C:\Program Files\nodejs\npm.ps1 cannot be loaded because running
+    scripts is disabled on this system.
+~~~`,
+              done: R`٣ أسباب و ٣ أوامر، ولا واحد فيهم «امسح كل حاجة وابدأ من الأول».`,
+              sol: R`| | السبب | الأمر |
 |---|---|---|
-| لوحة استقبال ورا login | **Vite** | محركات البحث مش هتشوفها، والموظف بيفتحها مرة ويسيبها. مش محتاج HTML من السيرفر، والنشر ملفات static |
-| موقع الصالون | **Next.js** | كل صفحة خدمة محتاجة HTML جاهز فيه الكلام لمحركات البحث ولأول زيارة سريعة، وممكن كله يطلع static |
-| تطبيق المرضى | **Expo** | Vite بيطلّع صفحات ويب. Expo بيطلّع تطبيقات Android و iOS بـ React |
-| بتتعلم | **Vite** | أقل حاجات بينك وبين React: مفيش routing ولا سيرفر تفهمهم الأول |
+| ١ | Vite جوه [[node_modules]]، والفولدر ده لسه متعملش | [[npm install]] وبعدها [[npm run dev]] |
+| ٢ | هو واقف في [[react-course]] مش جوه المشروع. المسار في الرسالة بيقول npm دوّر فين | [[cd react-lab]] |
+| ٣ | PowerShell قافلة السكربتات على الجهاز، و npm على ويندوز ملف [[.ps1]] | درس «ExecutionPolicy» في كورس PowerShell، أو افتح Git Bash واكتب نفس الأمر |
 
-**لو اخترت Vite للصالون** الموقع هيشتغل، بس انت اللي هتركّب router وطريقة تطلّع HTML لكل صفحة. ده «framework من غير ما تقصد».` }
+- في (٢) اقرا آخر حتة في الرسالة: المسار. أغلب رسايل الترمنال فيها **فين** قبل **إيه**.
+- **الغلطة الشائعة** في (٢): تكتب [[npm install]] في الفولدر الغلط، فيتعمل [[node_modules]] و [[package.json]] في مكان مش مشروع أصلًا. امسحهم.` }
           ],
-          sol: R`أول ما تحفظ [[App.tsx]] الكلمة بتتغير في المتصفح من غير reload. والعدّاد **فضل ٣**: ده Fast Refresh، بيبدّل كود الـ component ويحافظ على اللي المستخدم عمله.
-
-بعد [[npm run build]] هتلاقي [[dist/index.html]]، وجوه [[dist/assets]] ملفات زي [[index-BJp7vQGc.js]] (حوالي 220kB، و 69kB بعد gzip في القالب الفاضي) و [[index-D64VDMd1.css]]، وجنبهم الصور اللي عملتلها import. الـ hash بيتغير بس لما محتوى الملف يتغير، فالمتصفح يقدر يكيّش الملف. والملفات اللي في [[public]] (زي [[favicon.svg]]) بتتنسخ زي ما هي من غير hash.
-
-ودبل كليك على [[dist/index.html]] طلّع صفحة بيضا، والـ Console قال [[blocked by CORS policy]]: المتصفح بيمنع ملفات الـ module من [[file://]]. افتحها بـ [[npm run preview]] (على 4173) وهي نفسها هتشتغل.`,
-          ref: [{ t: "React: Creating a React App", url: "https://react.dev/learn/creating-a-react-app" }, { t: "React: Build a React app from Scratch", url: "https://react.dev/learn/build-a-react-app-from-scratch" }, { t: "Vite: Getting Started", url: "https://vite.dev/guide/" }, { t: "Vite: Why Vite", url: "https://vite.dev/guide/why" }, { t: "Vite: Troubleshooting (CORS error on file://)", url: "https://vite.dev/guide/troubleshooting#built-file-does-not-work-because-of-cors-error" }, { t: "React blog: Sunsetting Create React App", url: "https://react.dev/blog/2025/02/14/sunsetting-create-react-app" }],
+          sol: R`أول ما تحفظ الكلمة بتتغير في المتصفح من غير reload، والعدّاد **فضل ٣**: ده Fast Refresh.`,
+          ref: [{ t: "Vite: Getting Started", url: "https://vite.dev/guide/" }, { t: "Vite: Why Vite", url: "https://vite.dev/guide/why" }, { t: "Vite: Troubleshooting (CORS error on file://)", url: "https://vite.dev/guide/troubleshooting#built-file-does-not-work-because-of-cors-error" }, { t: "Vite: Env Variables and Modes", url: "https://vite.dev/guide/env-and-mode" }, { t: "React Compiler: Introduction", url: "https://react.dev/learn/react-compiler/introduction" }, { t: "React blog: Sunsetting Create React App", url: "https://react.dev/blog/2025/02/14/sunsetting-create-react-app" }],
           ci: [
-            { os: ['ubuntu'], sh: 'bash', timeout: 240, run: R`cd "$(mktemp -d)" && npm create vite@latest my-app -- --template react-ts --no-interactive >/dev/null && cd my-app && npm install >/dev/null 2>&1 && npm run build && ls dist && grep -o 'type="module" crossorigin' dist/index.html`, expect: ['modules transformed', 'index.html', 'type="module" crossorigin'] }
+            { os: ['ubuntu'], sh: 'bash', timeout: 300, run: R`cd "$(mktemp -d)" && npm create vite@latest react-lab -- --template react-ts --eslint --no-interactive >/dev/null && cd react-lab && npm install >/dev/null 2>&1 && npm run build && ls dist && grep -o 'type="module" crossorigin' dist/index.html`, expect: ['modules transformed', 'index.html', 'type="module" crossorigin'] }
           ]
         },
         {
           cmd: "VS Code و ESLint و DevTools",
           title: "جهّز شغلك: المحرر، و ESLint بقواعد React، و React DevTools",
-          learn: R`تخلّي المحرر يمسك أغلاط React وانت بتكتب، وتقرا رسالة ESLint سطر سطر، وتظبط شكل الكود لوحده عند الحفظ، وتسطّب React DevTools وتعرف بتوريك إيه.`,
+          learn: R`تخلّي المحرر يمسك أغلاط React وانت بتكتب، وتقرا رسالة ESLint حتة حتة، وتظبط شكل الكود لوحده عند الحفظ، وتسطّب React DevTools وتعرف بتوريك إيه.`,
           out: R`[[npm run lint]] بيقع على component متعرّف جوه component، وبيقولك السطر واسم القاعدة، وبعد التصليح بيعدّي.`,
-          pre: [{ to: "react/npm create vite", why: R`هتشتغل على المشروع اللي عملته هناك` }, { to: "react/مقدمة React والـ Components", why: R`الغلطة اللي ESLint هيمسكها هنا جرّبتها هناك بإيدك` }, { to: "js/ESLint و Prettier", why: R`الأداتين نفسهم من الأول: ملف الإعدادات، و [[--fix]]، وليه مبيتخانقوش` }],
-          desc: R`تلات أدوات هتشتغل معاك كل يوم:
-• **ESLint** ومعاه [[eslint-plugin-react-hooks]]: الباكدج الرسمية من فريق React اللي بتفحص «قواعد React» في كودك من غير ما تشغّله. القواعد دي بتمسك أغلاط الشاشة نفسها مبتقولش عليها.
-• **Prettier**: بيظبط شكل الكود (مسافات وفواصل) عند الحفظ، فمحدش بيفكّر فيه.
-• **React DevTools**: إضافة للمتصفح بتزوّد تاب Components. تاب Elements بيوريك الـ HTML، ودي بتوريك الـ components اللي عملته والـ props بتاعتها.
-
-والمحرر أي واحد تحبه. الكورس بيستخدم VS Code.`,
-          example: R`npm create vite@latest dork -- --template react-ts --eslint
-cd dork
-npm install
-npm run lint
+          pre: [{ to: "react/npm create vite", why: R`هتشتغل في [[react-lab]] اللي عملته هناك` }, { to: "react/مقدمة React والـ Components", why: R`الغلطة اللي ESLint هيمسكها هنا جرّبتها هناك بإيدك` }, { to: "js/ESLint و Prettier", why: R`الأداتين نفسهم من الأول: ملف الإعدادات، و [[--fix]]، وليه مبيتخانقوش` }],
+          desc: R`تلات أدوات هتشتغل معاك كل يوم. **ESLint** بيقرا كودك ويمسك أغلاط React اللي الشاشة مبتقولش عليها. و **Prettier** بيظبط شكل الكود لوحده. و **React DevTools** إضافة للمتصفح بتوريك الـ components بدل الـ HTML. والمحرر أي واحد تحبه، الكورس بيستخدم VS Code.`,
+          example: R`npm run lint
 npx eslint src/App.tsx
-npx prettier --check .
-npx prettier --write .`,
-          try: R`اعمل المشروع بـ [[--eslint]]، واكتب في [[src/App.tsx]] component متعرّف جوه [[App]] (زي اللي في الشرح)، وافتح الصفحة: شغالة عادي. قبل ما تشغّل [[npm run lint]] قول: هيطلع كام مشكلة، وعلى أنهي سطر؟ وبعدها صلّحها لحد ما يعدّي.`,
+npm install -D prettier
+npx prettier --check "src/**/*.{ts,tsx}"
+npx prettier --write "src/**/*.{ts,tsx}"`,
+          try: R`في [[react-lab]]، حط في [[src/App.tsx]] الكود اللي في قسم «المشكلة»، وافتح الصفحة: شغالة عادي. قبل ما تشغّل [[npm run lint]] قول: هيطلع كام مشكلة، وعلى أنهي سطر؟ وبعدها صلّحها لحد ما يعدّي، وسيب الملف متصلّح.`,
           deep: {
-            why: R`أغلاط React الصعبة مبتطلّعش رسالة. component متعرّف جوه component بيشتغل ٩ أيام من ١٠، وفي العاشر المستخدم يقولك «الكلام اللي كتبته راح». الـ linter بيقرا الكود نفسه ويلاقي الشكل الغلط قبل ما يوصل لحد. و DevTools للنص التاني: الكود شكله صح، بس الـ component واصله قيمة غير اللي في دماغك.`,
-            how: R`ESLint بيحوّل الملف لشجرة (كل كلمة وقوس عقدة)، وكل قاعدة بتدوّر في الشجرة على شكل معيّن. وعشان الملفات TypeScript، [[typescript-eslint]] هي اللي بتقرا الـ syntax بتاعها، وبعدها قواعد React بتشتغل. ومن النسخة ٦ لفوق، [[eslint-plugin-react-hooks]] جواها كمان تحليل React Compiler: بيفهم إن [[BranchCard]] دي component بيتعمل وقت الرسم، مش بيدوّر على نص.
-
-كل قاعدة ليها درجة: [[error]] بيخلي الأمر يخرج بكود 1 (فالـ CI يقف)، و [[warn]] بيطبع بس ويخرج بـ 0.
-
-و React DevTools بتتصل بنسخة React اللي في الصفحة وتقرا منها الشجرة، عشان كده بتشتغل على أي موقع مبني بـ React مش مشروعك بس.`,
-            when: R`ESLint في كل مشروع من أول يوم، وفي الـ CI قبل الـ merge. Prettier لو فيه أكتر من واحد بيكتب (أو انت بعد شهرين). React DevTools أول ما تسأل «الـ component ده واصله إيه؟» أو «الحتة دي في الصفحة جاية من أنهي component؟».`,
-            mistakes: R`تسكّت القاعدة بـ [[// eslint-disable-next-line]] بدل ما تفهمها: دي أغلاط بتبان عند المستخدم بعدين. وتفتكر إن [[npm run dev]] شغال يعني مفيش مشكلة: لا بيشغّل ESLint ولا بيفحص الأنواع. وتنسخ إعدادات قديمة [[.eslintrc.json]] من الإنترنت في مشروع جديد: ESLint 10 مبيقراهاش. وتزوّد [[--force]] لـ npm لما يقولك [[ERESOLVE]]: الرسالة بتقولك مين مش راكب على مين، اقراها الأول.`
+            why: R`أغلاط React الصعبة مبتطلّعش رسالة: الكود بيشتغل ٩ أيام من ١٠، وفي العاشر المستخدم يقولك «الكلام اللي كتبته راح». ESLint بيقرا الكود نفسه ويلاقي الشكل الغلط قبل ما يوصل لحد. و DevTools للنص التاني: الكود شكله صح، بس الـ component واصله قيمة غير اللي في دماغك.`,
+            how: R`ESLint بيحوّل الملف لشجرة (كل كلمة وقوس عقدة)، وكل قاعدة بتدوّر في الشجرة على شكل معيّن. و React DevTools بتتصل بنسخة React اللي في الصفحة وتقرا منها الشجرة، فبتشتغل على أي موقع مبني بـ React مش مشروعك بس.`,
+            when: R`ESLint في كل مشروع من أول يوم، وفي الـ CI قبل الـ merge. Prettier لو فيه أكتر من واحد بيكتب، أو انت بعد شهرين. React DevTools أول ما تسأل «الـ component ده واصله إيه؟».`,
+            mistakes: R`تسكّت القاعدة بـ [[// eslint-disable-next-line]] بدل ما تفهمها. وتفتكر إن [[npm run dev]] شغال يعني مفيش مشكلة: لا بيشغّل ESLint ولا بيفحص الأنواع. وتنسخ [[.eslintrc.json]] من شرح قديم في مشروع جديد: ESLint 10 مبيقراهاش.`
           },
           teach: R`## المشكلة: غلطة والصفحة شغالة
 
-في درس «مقدمة React والـ Components» شفت إن component متعرّف جوه component بيمسح كلام المستخدم. بس بص على ده:
+component متعرّف جوه component بيمسح كلام المستخدم، وشفتها بعينك في أول درس. بس بص على ده:
 
 ~~~tsx src/App.tsx
 export default function App() {
@@ -2193,11 +2099,8 @@ src/App.tsx
 
 Components created during render will reset their state each time they are created. Declare components outside of render.
 
-   6 |   return (
-   7 |     <main>
 >  8 |       <BranchCard />
      |        ^^^^^^^^^^ This component is created during render
-   9 |     </main>
 
 > 2 |   function BranchCard() {
     |   ^^^^^^^^^^^^^^^^^^^^^^^
@@ -2210,119 +2113,171 @@ Components created during render will reset their state each time they are creat
 ✖ 1 problem (1 error, 0 warnings)
 ~~~
 
-(قصّرنا سطور المسار المكررة.) هنركّبه، ونقرا الرسالة دي حتة حتة.
+(قصّرنا السطور المكررة.) الأداة دي عندك من الدرس اللي فات: جت مع [[--eslint]].
 
 ---
 
 ## ١. المحرر
 
-**VS Code** من أشهر المحررات، وعليه إضافات لكل اللي تحت. غيره مستخدم كتير في مجتمع React: **WebStorm** (معمول لـ JavaScript، وجاي بأغلب الحاجات دي جواه)، و **Sublime Text** (بيفهم JSX و TypeScript)، و **Vim**. لو واخد على واحد منهم كمّل بيه.
-
-اللي يهم مش الاسم، يهم إن المحرر يعمل حاجتين:
+**VS Code** من أشهر المحررات. وغيره مستخدم كتير في مجتمع React: **WebStorm** (معمول لـ JavaScript، وجاي بأغلب الحاجات دي جواه)، و **Sublime Text**، و **Vim**. لو واخد على واحد منهم كمّل بيه. اللي يهم إنه يعمل حاجتين:
 
 | الميزة | بتعمل إيه | في VS Code |
 |---|---|---|
-| **Linting** | خط أحمر تحت الغلطة وانت بتكتب | إضافة ESLint الرسمية ([[dbaeumer.vscode-eslint]]) |
+| **Linting** | خط أحمر تحت الغلطة وانت بتكتب | إضافة ESLint ([[dbaeumer.vscode-eslint]]) |
 | **Formatting** | يظبط شكل الكود عند الحفظ | إضافة Prettier ([[esbenp.prettier-vscode]]) |
 
 ---
 
-## ٢. ESLint بقواعد React
+## ٢. ESLint: اقرا الرسالة
 
-### مشروع جديد: كلمة واحدة زيادة
-
-~~~bash
-npm create vite@latest dork -- --template react-ts --eslint
-cd dork
-npm install
-npm run lint
-~~~
-
-[[--eslint]] بيجيب نفس القالب، بس بـ ESLint و [[eslint-plugin-react-hooks]] متظبطين، و [[npm run lint]] بيشغّل [[eslint .]]. على القالب الفاضي مبيطبعش حاجة ويخرج بكود 0: يعني مفيش مشاكل. **ده الأمر اللي هنبدأ بيه «دورك».**
-
-### مشروع موجود من غير ESLint
-
-لو مشروعك معمول من غير الكلمة دي (زي [[my-app]] من الدرس اللي فات)، هتسطّبه بإيدك. أول محاولة عندنا وقعت، والرسالة دي هتقابلها كتير فتعالى نقراها:
-
-~~~bash
-npm install -D eslint typescript-eslint eslint-plugin-react-hooks
-~~~
-
-~~~text الناتج (الجزء المهم)
-npm error code ERESOLVE
-npm error Found: typescript@7.1.2
-npm error Could not resolve dependency:
-npm error peer typescript@">=4.8.4 <6.1.0" from typescript-eslint@8.77.0
-~~~
-
-بالعربي: «[[typescript-eslint]] محتاجة TypeScript أقل من 6.1، وانت عندك 7.1». المحلل اللي ESLint بيقرا بيه TypeScript لسه مدعمش TypeScript 7 (ديسمبر ٢٠٢٦). ولو بصيت في [[package.json]] بتاع قالب [[--eslint]] هتلاقي Vite نفسه مثبّت [[typescript: ~6.0.3]] للسبب ده. فنعمل زيه:
-
-~~~bash
-npm install -D typescript@~6.0.3 eslint typescript-eslint eslint-plugin-react-hooks
-~~~
-
-ركّبت و [[found 0 vulnerabilities]]، والـ build لسه شغال بعدها. [[-D]] يعني «أدوات تطوير، مش هتوصل للزائر». وبعدين ملف الإعدادات:
-
-~~~js eslint.config.js
-import { defineConfig, globalIgnores } from 'eslint/config'
-import tseslint from 'typescript-eslint'
-import reactHooks from 'eslint-plugin-react-hooks'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [tseslint.configs.recommended, reactHooks.configs.flat.recommended],
-  },
-])
-~~~
-
-- [[globalIgnores(['dist'])]]: متفحصش ناتج الـ build، ده مش كود كتبته.
-- [[files]]: القواعد دي على ملفات [[.ts]] و [[.tsx]] في أي فولدر.
-- [[tseslint.configs.recommended]]: بيخلي ESLint يفهم TypeScript، ومعاه قواعد عامة (زي متغير متعرّف ومش مستخدم).
-- [[reactHooks.configs.flat.recommended]]: القواعد الرسمية بتاعة React.
-
-وفي [[package.json]] غيّر سطر الـ script لـ [["lint": "eslint ."]].
-
-> صفحة «Editor Setup» في react.dev لسه بتذكر [[eslint-config-react-app]]. دي باكدج تبع Create React App اللي اتوقف. المهم في كلامهم هو الجزء التاني: «شغّل كل قواعد [[eslint-plugin-react-hooks]]»، وده اللي عملناه.
-
-### اقرا الرسالة
-
-ارجع للناتج اللي في الأول:
+[[npm run lint]] في [[react-lab]] بيشغّل [[eslint .]] على المشروع كله. مفيش ناتج = مفيش مشاكل. ولو فيه، نقراها كده:
 
 | الحتة | معناها |
 |---|---|
-| [[8:8]] | سطر ٨، حرف ٨. وفي الترمنال اللي جوه VS Code اضغط Ctrl وانت بتدوس على المسار يفتحلك المكان |
-| [[error]] | الأمر هيخرج بكود 1، فأي CI هيقف |
+| [[8:8]] | سطر ٨، حرف ٨. في الترمنال اللي جوه VS Code دوس [[Ctrl]] مع المسار يفتحلك المكان |
+| [[error]] | الأمر هيخرج بكود 1، فأي CI هيقف. و [[warning]] بيتطبع بس |
 | [[Cannot create components during render]] | إيه الغلط |
-| [[Components created during render will reset their state…]] | ليه غلط. والـ state هي اللي الـ component فاكره (زي كلام الخانة) |
+| [[Components created during render will reset their state…]] | ليه غلط. والـ state هي اللي الـ component فاكره، زي كلام الخانة |
 | [[> 8]] و [[> 2]] | المكانين: فين اتستخدم، وفين اتعرّف |
 | [[react-hooks/static-components]] | اسم القاعدة. انسخه وابحث بيه: كل قاعدة ليها صفحة على react.dev |
 
-التصليح إن [[BranchCard]] تطلع برّه [[App]]:
+التصليح إن [[BranchCard]] يطلع برّه [[App]]، على أول السطر في الملف. جرّبناها: [[npm run lint]] مبقاش يطبع حاجة، وخرج بكود 0.
 
-~~~tsx src/App.tsx
-function BranchCard() {
-  return <h2>عيادة النخيل</h2>
-}
+القواعد دي جاية من [[eslint-plugin-react-hooks]]، الباكدج الرسمية من فريق React، وقالب [[--eslint]] مشغّل كل اللي فريق React بينصح بيه. كل قاعدة هتقابلها في درسها، ومش محتاج تحفظ أساميهم.
 
+### و TypeScript بيمسك إيه؟
+
+حاجة تانية: هل الاسم والقيمة موجودين أصلًا. اكتب [[<welcomeBanner />]] بحرف صغير، ESLint مش هيقول حاجة، و [[npm run build]] هو اللي بيقف:
+
+~~~text tsc
+src/App.tsx(9,7): error TS2339: Property 'welcomeBanner' does not exist on type 'JSX.IntrinsicElements'.
+~~~
+
+[[IntrinsicElements]] هي لستة عناصر HTML اللي TypeScript يعرفها، والاسم ده مش فيها. والمحرر بيقول نفس الكلام وانت بتكتب.
+
+---
+
+## ٣. Prettier: الشكل يتظبط لوحده
+
+سطّبه في [[react-lab]]، واعمل جنب [[package.json]] ملف إعدادات بأسلوب القالب والكورس: من غير [[;]]، وبعلامة تنصيص مفردة، وسطر لحد ١٢٠ حرف.
+
+~~~bash
+npm install -D prettier
+~~~
+
+~~~json .prettierrc
+{ "semi": false, "singleQuote": true, "printWidth": 120 }
+~~~
+
+الملف ده صح ومفيهوش باج، بس شكله يتعب:
+
+~~~tsx قبل
 export default function App() {
+    const name = "عيادة النخيل"
+  return <main><h1   className="title">{ name }</h1><p>كشف ومتابعة</p></main>;
+}
+~~~
+
+[[npx prettier --check src/App.tsx]] قال [[Code style issues found in the above file]] وخرج بكود 1، و [[--write]] عدّله:
+
+~~~tsx بعد
+export default function App() {
+  const name = 'عيادة النخيل'
   return (
     <main>
-      <BranchCard />
+      <h1 className="title">{name}</h1>
+      <p>كشف ومتابعة</p>
     </main>
   )
 }
 ~~~
 
-~~~text الناتج
-npx eslint .   قبل: 1 problem، كود الخروج 1
-npx eslint .   بعد: مفيش ناتج، كود الخروج 0
+### يشتغل عند الحفظ في VS Code
+
+1. افتح Quick Open بـ [[Ctrl+P]] (على الماك [[Cmd+P]])، والصق [[ext install esbenp.prettier-vscode]]، ودوس Enter.
+2. افتح الأوامر بـ [[Ctrl+Shift+P]] واكتب [[settings]] ودوس Enter.
+3. في خانة البحث اكتب [[format on save]] وعلّم عليها.
+
+دي خطوات وثائق React. ولو سألك عن الـ default formatter اختار Prettier. ولو عندك قواعد شكل في ESLint وبتتخانق معاه، [[eslint-config-prettier]] بتقفلها. (صناديق الكورس فيها [[;]] ساعات. Prettier بيوحّد اللي بتلزقه أول ما تحفظ.)
+
+---
+
+## ٤. React DevTools
+
+### التسطيب
+
+- **Chrome و Edge و Firefox:** إضافة رسمية اسمها «React Developer Tools» من متجر المتصفح. بعدها افتح أي صفحة مبنية بـ React و [[F12]]، هتلاقي تابين جداد: **Components** و **Profiler** (التاني لقياس السرعة، بعدين).
+- **Safari وأي متصفح تاني:** [[npm install -g react-devtools]]، وبعدين شغّل [[react-devtools]]، وحط [[<script src="http://localhost:8097"></script>]] أول حاجة في [[<head>]] واعمل Refresh. وامسح السطر ده قبل النشر.
+- **React Native:** أداة مدمجة اسمها React Native DevTools بنفس الميزات (قبل نسخة 0.76 استخدم اللي فوق).
+
+### بتوريك إيه
+
+تاب Elements بيوريك [[<main>]] و [[<h2>]]. تاب Components بيوريك [[App]] وتحته [[BranchCard]] و [[BranchCard]]، ولما تختار واحد بتشوف الـ **props** بتاعته (القيم اللي الأب بعتها له) والـ **state**، وتقدر **تعدّلهم** من هناك. وفوق فيه زرار تدوس عليه وبعدين تدوس على أي حتة في الصفحة، فيوديك للـ component بتاعها.
+
+> الجزء ده من وثائق React، والإضافة مش متسطّبة في معملنا. التجربة الجاية انت اللي هتعملها.
+
+**غيّر الشاشة من غير ما تلمس الكود.** حط ده في [[src/App.tsx]]:
+
+~~~tsx src/App.tsx
+function BranchCard({ name = 'فرع جديد' }) {
+  return <h2>فرع {name}</h2>
+}
+
+export default function App() {
+  return (
+    <main>
+      <BranchCard name="عيادة النخيل" />
+      <BranchCard name="صالون ورد" />
+    </main>
+  )
+}
 ~~~
+
+[[name]] قيمة بيبعتها [[App]] لكل كارت (ده درس «props»). افتح تاب Components، واختار [[BranchCard]] الأول، وغيّر [[name]]. **قبلها توقّع:** الكارت التاني هيتغير؟ والملف على الديسك؟
+
+المتوقع من كلام الوثائق: الأول بس يتغير، والملف زي ما هو، وبعد Refresh يرجع الاسم القديم. انت غيّرت القيمة اللي في ذاكرة الصفحة، مش الكود.
+
+الصندوق ده فيه نفس الفكرة من غير الإضافة: الخانة برّه React، وبتغيّر الـ prop، والـ component بيترسم بالقيمة الجديدة:
+
+~~~react 210 غيّر الـ prop من الخانة main.jsx
+import { createRoot } from 'react-dom/client';
+
+function BranchCard({ name }) {
+  console.log('BranchCard اترسم والاسم:', name);
+  return <h2>فرع {name}</h2>;
+}
+
+const root = createRoot(document.getElementById('root'));
+function draw(name) { root.render(<BranchCard name={name} />); }
+draw('عيادة النخيل');
+
+// الخانة دي بتلعب دور DevTools: عنصر عادي برّه React
+const knob = document.createElement('input');
+knob.value = 'عيادة النخيل';
+knob.addEventListener('input', () => draw(knob.value));
+document.body.append(knob);
+~~~
+
+---
+
+## الخلاصة
+
+| الأداة | بتجاوب على | الأمر أو المكان |
+|---|---|---|
+| ESLint | «كودي كاسر قاعدة من قواعد React؟» | [[npm run lint]] |
+| TypeScript | «الاسم موجود، والنوع صح؟» | [[npm run build]]، وخطوط المحرر الحمرا |
+| Prettier | «شكل الكود موحّد؟» | [[npx prettier --check]] و [[--write]] |
+| React DevTools | «الـ component ده واصله إيه؟» | تاب Components |
+
+---
+
+## للرجوع: القواعد، والإعدادات القديمة، و Oxlint
+
+مش محتاجه دلوقتي. ارجعله لما رسالة تقابلك، أو لما تمسك مشروع مش انت اللي عامله.
 
 ### القواعد كلها، والـ preset اللي بيجمعها
 
-[[eslint-plugin-react-hooks]] بتفحص **Rules of React**: القواعد اللي React بتعتمد عليها عشان ترسم صح. الـ preset اللي اسمه [[recommended]] بيشغّل ١٦ قاعدة في النسخة 7.1.1 اللي عندنا. متحفظهمش، كل واحدة هتقابلها في درسها:
+[[recommended]] في 7.1.1 بيشغّل ١٦ قاعدة:
 
 | القاعدة | بتمسك إيه |
 |---|---|
@@ -2339,166 +2294,50 @@ npx eslint .   بعد: مفيش ناتج، كود الخروج 0
 | [[incompatible-library]] و [[unsupported-syntax]] | حاجات React Compiler بيعدّيها من غير ما يحسّنها (الاتنين [[warn]]) |
 | [[config]] و [[gating]] | إعدادات React Compiler نفسه |
 
-> فيه قواعد منهم جاية من تحليل React Compiler، وبتشتغل حتى لو مش مركّبه. ولما واحدة منهم تطلع في مشروع قديم مش لازم توقف كل حاجة: معناها إن الـ compiler هيعدّي الـ component ده ويحسّن الباقي، فصلّحهم على مهلك.
-
-قايمة react.dev فيها قاعدة زيادة اسمها [[component-hook-factories]]. هي موجودة جوه الباكدج، بس الـ preset في 7.1.1 مش بيشغّلها.
+react.dev لسه كاتب معاهم [[component-hook-factories]]، اللي كانت بتمسك دالة بتعمل component أو hook وترجّعه. من نسخة 7.1.0 بقت قاعدة فاضية: شغّلناها بإيدنا على مثال الوثائق نفسه ومطلّعتش حاجة.
 
 ### flat config ولا legacy؟
 
-[[eslint.config.js]] اسمه **flat config**، وهو الوحيد اللي ESLint 10 بيقراه. مشاريع قديمة لسه فيها [[.eslintrc.json]] (اسمه legacy). الباكدج فيها النوعين، والأسامي بتلخبط:
+[[eslint.config.js]] اسمه **flat config**، وهو الوحيد اللي ESLint 10 بيقراه. وفيه بتكتب [[reactHooks.configs.flat.recommended]]. في مشروع قديم على ESLint أقدم هتلاقي [[.eslintrc.json]] (اسمه legacy)، وفيه [["extends": ["plugin:react-hooks/recommended"] ]].
 
-| المشروع | تكتب إيه (7.1.1) |
-|---|---|
-| [[eslint.config.js]] | [[reactHooks.configs.flat.recommended]] |
-| [[.eslintrc.json]] على ESLint قديم | [["extends": ["plugin:react-hooks/recommended"] ]] |
+مقال React 19.2 بيقول للمشاريع القديمة تكتب [[recommended-legacy]]. فتّشنا في 7.1.1 والاسم ده مش موجود. لو شرح بيقول غير كده، شوف كاتبه على أنهي نسخة.
 
-في مقال React 19.2 (والباكدج وقتها نسخة 6) مكتوب إن المشاريع القديمة تغيّر لـ [[recommended-legacy]]. فتّشنا في 7.1.1 والاسم ده **مش موجود**: [[configs]] فيها [[recommended]] و [[recommended-latest]] و [[flat]] بس، و [[recommended]] من غير [[flat]] هو اللي بالشكل القديم. لو لقيت مقال بيقول غير كده، شوف كاتبه على أنهي نسخة.
-
-### و Oxlint اللي جاي مع القالب العادي؟
-
-من غير [[--eslint]]، القالب بيجيب **Oxlint**: linter أسرع مكتوب بـ Rust، وواخد نفس قواعد React. شغّلناه على نفس الملف الغلط:
-
-~~~text npx oxlint (نسخة 1.99.0)
-src/App.tsx:8:8: warning react(static-components): Cannot create components during render
-~~~
-
-لقاها، بس **[[warning]]**، والأمر خرج بكود 0، يعني الـ CI كان هيعدّيها. مش عيب فيه، دي درجته الافتراضية، وتقدر ترفعها في [[.oxlintrc.json]]:
-
-~~~json .oxlintrc.json (جزء)
-"rules": {
-  "react/rules-of-hooks": "error",
-  "react/static-components": "error"
-}
-~~~
-
-احنا اخترنا ESLint لأن وثائق React بتشرح القواعد دي بيه، ولأنك هتلاقيه في أغلب المشاريع الموجودة. وفي مشروع كبير الـ lint فيه بطيء، Oxlint اختيار محترم.
-
----
-
-## ٣. Prettier: الشكل يتظبط لوحده
-
-الملف ده صح ومفيهوش باج، بس شكله يتعب:
-
-~~~tsx قبل
-export default function App() {
-    const name = "عيادة النخيل"
-  return <main><h1   className="title">{ name }</h1><p>كشف ومتابعة</p></main>;
-}
-~~~
+### مشروع موجود من غير ESLint
 
 ~~~bash
-npm install -D prettier
-npx prettier --check src/App.tsx
-npx prettier --write src/App.tsx
+npm install -D typescript@~6.0.3 eslint typescript-eslint eslint-plugin-react-hooks
 ~~~
 
-[[--check]] قال [[Code style issues found in the above file. Run Prettier with --write to fix.]] وخرج بكود 1، و [[--write]] عدّل الملف:
+ليه [[typescript@~6.0.3]]؟ القالب العادي بيجيب TypeScript 7، و [[typescript-eslint]] لسه محتاجة أقل من 6.1 (ديسمبر ٢٠٢٦). من غيرها الأمر بيقف بـ [[npm error code ERESOLVE]]. وبعدين غيّر سطر [["lint"]] في [[package.json]] لـ [["eslint ."]]، واعمل الملف:
 
-~~~tsx بعد
-export default function App() {
-  const name = "عيادة النخيل";
-  return (
-    <main>
-      <h1 className="title">{name}</h1>
-      <p>كشف ومتابعة</p>
-    </main>
-  );
-}
+~~~js eslint.config.js
+import { defineConfig, globalIgnores } from 'eslint/config'
+import tseslint from 'typescript-eslint'
+import reactHooks from 'eslint-plugin-react-hooks'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [tseslint.configs.recommended, reactHooks.configs.flat.recommended],
+  },
+])
 ~~~
 
-### يشتغل عند الحفظ في VS Code
+(صفحة Editor Setup في react.dev بتذكر [[eslint-config-react-app]]. دي تبع Create React App اللي اتوقف.)
 
-1. افتح Quick Open بـ [[Ctrl+P]] (على الماك [[Cmd+P]])، والصق [[ext install esbenp.prettier-vscode]]، ودوس Enter.
-2. افتح الأوامر بـ [[Ctrl+Shift+P]] واكتب [[settings]] ودوس Enter.
-3. في خانة البحث اكتب [[format on save]] وعلّم عليها.
+### و Oxlint؟
 
-دي خطوات وثائق React بالظبط. ولو سألك عن الـ default formatter اختار Prettier. ولو ESLint عندك فيه قواعد شكل وبتتخانق مع Prettier، [[eslint-config-prettier]] بتقفلها (درس «ESLint و Prettier» في كورس JavaScript). وفي الـ CI بتشغّل [[prettier --check .]]: يرفض الـ PR من غير ما يعدّل.
-
----
-
-## ٤. React DevTools
-
-### التسطيب
-
-- **Chrome و Edge و Firefox:** إضافة رسمية اسمها «React Developer Tools» من متجر المتصفح (اللينكات التلاتة في صفحة المرجع تحت). بعدها افتح أي صفحة مبنية بـ React و [[F12]]، هتلاقي تابين جداد: **Components** و **Profiler** (التاني لقياس السرعة، درس «Profiler»).
-- **Safari وأي متصفح تاني:** نسخة لوحدها من npm. [[npm install -g react-devtools]]، وبعدين شغّل [[react-devtools]]، وحط [[<script src="http://localhost:8097"></script>]] أول حاجة في [[<head>]] واعمل Refresh. وامسح السطر ده قبل النشر.
-- **React Native:** أداة مدمجة اسمها React Native DevTools بنفس الميزات (لنسخ أقدم من 0.76 استخدم النسخة اللي فوق).
-
-لو مش مسطّبها، React نفسها بتفكّرك. السطر ده بيطلع في Console أي مشروع في التطوير:
-
-~~~text الـ Console
-Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
-~~~
-
-### بتوريك إيه
-
-Elements بيوريك [[<section>]] و [[<h2>]]. تاب Components بيوريك [[App]] وتحته [[BranchCard]] و [[BranchCard]]، ولما تختار واحد بتشوف الـ **props** بتاعته (القيم اللي الأب بعتها له) والـ **state** (اللي هو فاكره)، وتقدر **تعدّلهم** من هناك. وفي أول التاب فوق زرار تدوس عليه وبعدين تدوس على أي حتة في الصفحة، فيوديك للـ component بتاعها.
-
-> الجزء ده من وثائق React، والإضافة نفسها مش متسطّبة في معملنا. والتجربة اللي تحت انت اللي هتعملها عندك.
-
-**تجربة: غيّر الشاشة من غير ما تلمس الكود.** حط الملف ده في [[src/App.tsx]]:
-
-~~~tsx src/App.tsx
-function BranchCard({ name }: { name: string }) {
-  return <h2>فرع {name}</h2>
-}
-
-export default function App() {
-  return (
-    <main>
-      <BranchCard name="عيادة النخيل" />
-      <BranchCard name="صالون ورد" />
-    </main>
-  )
-}
-~~~
-
-[[({ name }: { name: string })]] معناها «الـ component بياخد قيمة اسمها name، ونوعها نص» (شرحها في درس «props»). افتح تاب Components، واختار [[BranchCard]] الأول، وغيّر قيمة [[name]]. **قبلها توقّع:** الكارت التاني هيتغير؟ والملف على الديسك؟
-
-اللي مفروض تشوفه (احنا مجربناهاش بالإضافة، ده المتوقع من كلام الوثائق): الكارت الأول بس يتغير، والملف على الديسك زي ما هو، وبعد Refresh يرجع الاسم القديم. لأنك بتغيّر القيمة اللي في ذاكرة الصفحة، مش الكود. ومتجرّبهاش من تاب Elements وتقول «نفس الحاجة»: هناك بتعدّل نص في الـ DOM من ورا React، وهنا بتقول لـ React «القيمة بقت كده» وهي بترسم.
-
-الصندوق ده فيه نفس الفكرة من غير الإضافة: الخانة بره React خالص، وبتغيّر الـ prop، والـ component بيترسم بالقيمة الجديدة:
-
-~~~react 210 غيّر الـ prop من الخانة main.tsx
-import { createRoot } from 'react-dom/client';
-
-function BranchCard({ name }: { name: string }) {
-  console.log('BranchCard اترسم والاسم:', name);
-  return <h2>فرع {name}</h2>;
-}
-
-const root = createRoot(document.getElementById('root')!);
-function draw(name: string) { root.render(<BranchCard name={name} />); }
-draw('عيادة النخيل');
-
-// الخانة دي بتلعب دور DevTools: عنصر عادي بره React
-const knob = document.createElement('input');
-knob.value = 'عيادة النخيل';
-knob.addEventListener('input', () => draw(knob.value));
-document.body.append(knob);
-~~~
-
----
-
-## الخلاصة
-
-| الأداة | بتجاوب على | الأمر أو المكان |
-|---|---|---|
-| ESLint و [[eslint-plugin-react-hooks]] | «كودي كاسر قاعدة من قواعد React؟» | [[npm run lint]] |
-| Prettier | «شكل الكود موحّد؟» | [[npx prettier --check .]] و [[--write]] |
-| TypeScript | «ببعت النوع الصح؟» | [[npm run build]]، وخطوط VS Code الحمرا |
-| React DevTools | «الـ component ده واصله إيه؟» | تاب Components |`,
+القالب من غير [[--eslint]] بيجيب **Oxlint**: linter أسرع مكتوب بـ Rust، وواخد نفس قواعد React. شغّلناه على نفس الملف الغلط: لقاها، بس كـ [[warning]] وخرج بكود 0، يعني الـ CI كان هيعدّيها. بترفعها في [[.oxlintrc.json]]: [["rules": { "react/static-components": "error" }]]. اخترنا ESLint لأن وثائق React بتشرح بيه، وهتلاقيه في أغلب المشاريع.`,
           lines: [
-            R`مشروع جديد من قالب React + TypeScript، و [[--eslint]] بيبدّل Oxlint بـ ESLint ومعاه [[eslint-plugin-react-hooks]] متظبطة، ويثبّت TypeScript على 6.0 عشان المحلل بتاع ESLint يفهمه.`,
-            R`ادخل فولدر المشروع. كل اللي جاي بيتشغّل من هنا.`,
-            R`بينزّل كل حاجة مكتوبة في [[package.json]]، ومنها ESLint والـ plugins.`,
-            R`بيشغّل [[eslint .]] على المشروع كله. من غير ناتج = مفيش مشاكل، ولو فيه [[error]] الأمر بيخرج بكود 1.`,
-            R`نفس الفحص على ملف واحد بس، أسرع وانت شغال عليه.`,
-            R`بيقول أنهي ملفات شكلها مش متظبط، من غير ما يعدّل حاجة. مناسب للـ CI. ([[npx]] هينزّل Prettier أول مرة لو مش متسطّب في المشروع.)`,
-            R`بيعدّل شكل كل الملفات. اعمل commit قبلها أول مرة، عشان تشوف هو غيّر إيه بـ [[git diff]].`
+            R`بيشغّل [[eslint .]] على المشروع كله. من غير ناتج = مفيش مشاكل.`,
+            R`نفس الفحص على ملف واحد، أسرع وانت شغال عليه.`,
+            R`بيسطّب Prettier في المشروع. [[-D]] يعني أداة تطوير، مش هتوصل للزائر.`,
+            R`بيقول أنهي ملفات شكلها مش متظبط، من غير ما يعدّل. مناسب للـ CI.`,
+            R`بيعدّل شكلها. اعمل commit قبلها أول مرة، عشان تشوف هو غيّر إيه بـ [[git diff]].`
           ],
           practice: [
-            { lvl: "سريع", t: R`**اقرا وتوقّع:** من غير ما تشغّل، كام مشكلة ESLint هيلاقيها في الملف ده، وكل واحدة على أنهي سطر وبأنهي قاعدة من الجدول؟ (من «القواعد كلها»)
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** من غير ما تشغّل، ESLint هيلاقي مشكلتين في الملف ده. كل واحدة على أنهي سطر؟ واحدة منهم من جدول قواعد React في آخر الدرس، والتانية قاعدة عامة: أنهي؟
 
 ~~~tsx src/App.tsx
 const branch = 'عيادة النخيل'
@@ -2513,19 +2352,17 @@ export default function App() {
   return <main><Header /><p>زيارة رقم {visits}</p></main>
 }
 ~~~`,
-              done: R`قلت رقم وسطر لكل مشكلة، وعرفت إن واحدة منهم مش من قواعد React أصلًا.`,
-              sol: R`مشكلتين:
-
-~~~text npx eslint . (المهم منه)
+              done: R`سطر لكل مشكلة، وعرفت أنهي فيهم ملهاش علاقة بـ React.`,
+              sol: R`~~~text npx eslint . (المهم منه)
 1:7  error  'branch' is assigned a value but never used          @typescript-eslint/no-unused-vars
 9:3  error  Error: Cannot reassign variables declared outside of the component/hook
             react-hooks/globals
 ✖ 2 problems (2 errors, 0 warnings)
 ~~~
 
-- **سطر ١:** [[branch]] متعرّف ومحدش بيستخدمه. دي قاعدة TypeScript عامة، ملهاش علاقة بـ React.
+- **سطر ١:** [[branch]] متعرّف ومحدش بيستخدمه. دي القاعدة العامة، ملهاش علاقة بـ React.
 - **سطر ٩:** [[visits]] متغير برّه الـ component، والـ component بيزوّده وهو بيترسم. React ممكن تنادي [[App]] أي عدد مرات، فالرقم مش هيبقى عدد الزيارات. (في التطوير مع StrictMode بيزيد باتنين.) رقم زي ده مكانه السيرفر.
-- [[Header]] سليم: متعرّف برّه [[App]]. لو عدّيته مشكلة، ارجع لدرس «مقدمة React والـ Components».` },
+- [[Header]] سليم: متعرّف برّه [[App]].` },
             { lvl: "تطبيق", t: R`**صلّح بعد ما تقرا الرسالة:** ده كود «تذكرة الدور»، و ESLint قال عليه:
 
 ~~~text npx eslint .
@@ -2535,8 +2372,8 @@ export default function App() {
       react-hooks/purity
 ~~~
 
-[[impure]] يعني كل مرة تناديها بترجّع حاجة مختلفة. شغّل الصندوق وبص على الرقم كام ثانية، وصلّحه عشان الرقم يثبت من أول ما الصفحة تفتح. (من قسم ٢)`,
-              done: R`رقم التذكرة ثابت مهما الصفحة اترسمت، والعدّاد اللي تحته لسه بيزيد.`,
+[[impure]] يعني كل مرة تناديها بترجّع حاجة مختلفة. شغّل الصندوق وبص على الرقم كام ثانية، وصلّحه عشان الرقم العشوائي يثبت من أول ما الصفحة تفتح. (من قسم ٢)`,
+              done: R`رقم التذكرة ثابت مهما الصفحة اترسمت، وبيتغير مع كل فتحة جديدة، والعدّاد اللي تحته لسه بيزيد.`,
               work: { react: true, h: 170, file: "main.jsx",
                 start: R`import { createRoot } from 'react-dom/client';
 
@@ -2560,11 +2397,40 @@ const root = createRoot(document.getElementById('root'));
 root.render(<App />);
 setInterval(() => { seconds += 1; root.render(<App />); }, 1000);`,
                 checks: [
-                  { say: R`فيه رقم من ٣ خانات في التذكرة`, run: R`return /\d{3}/.test(text('#ticket'))` },
-                  { say: R`الرقم مبيتغيرش بعد رسمتين`, run: R`const a = text('#ticket'); await wait(2300); return text('#ticket') === a` },
+                  { say: R`فيه رقم من ٣ خانات في التذكرة، ومبيتغيرش بعد رسمتين`, run: R`const a = text('#ticket'); await wait(2300); return /\d{3}/.test(a) && text('#ticket') === a` },
                   { say: R`العدّاد لسه بيزيد`, run: R`const a = text('#wait'); await wait(1300); return text('#wait') !== a` },
-                  { say: R`الرقم لسه عشوائي، مش مكتوب بإيدك`, run: R`return /Math\.random/.test(src)` }
-                ] },
+                  { say: R`كل ما الصفحة تتفتح من الأول بييجي رقم جديد`, run: R`const seen = new Set(); for (let i = 0; i < 5; i++) { seen.add(text('#ticket')); await remount(); } return seen.size > 1` }
+                ],
+                bad: [
+                  { why: "رقم ثابت مكتوب بالإيد", code: R`import { createRoot } from 'react-dom/client';
+let seconds = 0;
+const ticket = 427; // Math.random
+function App() { return <main><h2 id="ticket">دورك رقم {ticket}</h2><p id="wait">مستني من {seconds} ثانية</p></main>; }
+const root = createRoot(document.getElementById('root'));
+root.render(<App />);
+setInterval(() => { seconds += 1; root.render(<App />); }, 1000);` },
+                  { why: "السطر اتنقل من Ticket لـ App", code: R`import { createRoot } from 'react-dom/client';
+let seconds = 0;
+function Ticket({ ticket }) { return <h2 id="ticket">دورك رقم {ticket}</h2>; }
+function App() {
+  const ticket = Math.floor(Math.random() * 900) + 100;
+  return <main><Ticket ticket={ticket} /><p id="wait">مستني من {seconds} ثانية</p></main>;
+}
+const root = createRoot(document.getElementById('root'));
+root.render(<App />);
+setInterval(() => { seconds += 1; root.render(<App />); }, 1000);` }
+                ],
+                also: [R`import { createRoot } from 'react-dom/client';
+
+function newTicket() {
+  return 100 + Math.floor(Math.random() * 900);
+}
+const App = ({ ticket, seconds }) => <main><h2 id="ticket">دورك رقم {ticket}</h2><p id="wait">مستني من {seconds} ثانية</p></main>;
+
+const root = createRoot(document.getElementById('root')), mine = newTicket();
+let seconds = 0;
+root.render(<App ticket={mine} seconds={seconds} />);
+setInterval(() => { seconds += 1; root.render(<App ticket={mine} seconds={seconds} />); }, 1000);`] },
               sol: R`~~~react 170 main.jsx
 import { createRoot } from 'react-dom/client';
 
@@ -2590,17 +2456,16 @@ setInterval(() => { seconds += 1; root.render(<App />); }, 1000);
 ~~~
 
 - السحبة العشوائية بقت **برّه** الـ component، فبتحصل مرة واحدة لما الملف يتحمّل. و [[Ticket]] بيقرا الرقم بس، فكل رسمة بتطلّع نفس الكلام.
-- **الغلطة الشائعة:** تحط السطر جوه [[App]] بدل [[Ticket]]. اتنقل، بس لسه بيشتغل مع كل رسمة.
-- لو كل تذكرة في الصفحة محتاجة رقم لوحدها، الرقم يبقى state (الوحدة الجاية) أو ييجي من السيرفر. هنا تذكرة واحدة، فالحل ده كفاية.` },
-            { lvl: "تطبيق", t: R`**ابني:** في مشروعك زوّد script اسمه [[check]] بيشغّل بالترتيب: ESLint، وبعده Prettier من غير تعديل، وبعده الـ build، ويقف عند أول حاجة تقع. جرّبه والمشروع سليم، وبعدين كسّر قاعدة وجرّبه تاني. (من قسم ٢ و ٣)`,
+- **الغلطة الشائعة:** تحط السطر جوه [[App]] بدل [[Ticket]]. اتنقل، بس لسه بيشتغل مع كل رسمة.` },
+            { lvl: "تطبيق", t: R`**ابني:** في [[react-lab]] زوّد script اسمه [[check]] بيشغّل بالترتيب: ESLint، وبعده Prettier من غير تعديل على ملفات [[src]]، وبعده الـ build، ويقف عند أول حاجة تقع. جرّبه والمشروع سليم، وبعدين كسّر قاعدة وجرّبه تاني، ورجّع الملف. (من قسم ٢ و ٣)`,
               done: R`[[npm run check]] بيخرج 0 والمشروع سليم، ومع component متعرّف جوه component بيقف قبل الـ build وبيخرج 1.`,
               sol: R`~~~json package.json (جزء)
 "scripts": {
   "dev": "vite",
   "build": "tsc -b && vite build",
   "lint": "eslint .",
-  "format": "prettier --write .",
-  "check": "npm run lint && prettier --check . && npm run build",
+  "format": "prettier --write \"src/**/*.{ts,tsx}\"",
+  "check": "npm run lint && prettier --check \"src/**/*.{ts,tsx}\" && npm run build",
   "preview": "vite preview"
 }
 ~~~
@@ -2611,18 +2476,18 @@ Checking formatting...
 All matched files use Prettier code style!
 > tsc -b && vite build
 ✓ 16 modules transformed.
-✓ built in 240ms
+✓ built in 321ms
 ~~~
 
-- [[&&]] هي اللي بتوقّف: الأمر التاني مبيشتغلش غير لو الأول خرج بـ 0. لو كتبت [[;]] في bash كلهم هيشتغلوا، وكود الخروج هيبقى بتاع الأخير بس، فالغلطة تعدّي.
-- **أول تشغيل عندنا وقع عند Prettier** على ٧ ملفات من القالب نفسه (القالب مكتوب من غير [[;]]). شغّلنا [[npm run format]] مرة، وعملنا له commit لوحده، وبعدها عدّى.
+- [[&&]] هي اللي بتوقّف: الأمر التاني مبيشتغلش غير لو الأول خرج بـ 0.
+- ولو وقف عند Prettier بعد ما لزقت كود من درس؟ [[npm run format]] وشغّله تاني. من غير [[.prettierrc]] كان هيرفض حتى ملفات القالب، لأنها من غير [[;]].
 - ليه الترتيب ده؟ الأسرع الأول: لو فيه غلطة هتعرفها في ثانية بدل ما تستنى الـ build.` },
-            { lvl: "تحدي", t: R`**دوّر بنفسك:** افتح صفحة القاعدة [[static-components]] على react.dev، ولاقي الشكل الغلط **التاني** اللي بتمسكه (غير component متعرّف جوه component)، واكتب بكلامك ليه نفس المشكلة وإيه حلّه. (من «اقرا الرسالة»)`,
+            { lvl: "تحدي", t: R`**دوّر بنفسك:** افتح صفحة القاعدة [[static-components]] على react.dev، ولاقي الشكل الغلط **التاني** اللي بتمسكه (غير component متعرّف جوه component)، واكتب بكلامك ليه نفس المشكلة وإيه حلّه. (من قسم ٢)`,
               done: R`لاقيت المثال، وشرحته في جملتين، وحلّك بيختار بين components موجودة مش بيعمل واحد جديد.`,
               sol: R`الشكل التاني: تختار الـ component وقت الرسم بس **تعمله** هناك:
 
-~~~tsx غلط
-function BranchBadge({ type }: { type: string }) {
+~~~jsx غلط
+function BranchBadge({ type }) {
   const Badge = type === 'clinic'
     ? () => <span>عيادة</span>
     : () => <span>صالون</span>
@@ -2632,29 +2497,24 @@ function BranchBadge({ type }: { type: string }) {
 
 كل [[() => ...]] دي دالة جديدة مع كل رسمة، فـ React بتشوف component جديد كل مرة، زي بالظبط لو كتبته [[function]] جوه. الحل إن الاتنين يتعرّفوا برّه، وجوه تختار بينهم بس:
 
-~~~tsx صح
+~~~jsx صح
 function ClinicBadge() { return <span>عيادة</span> }
 function SalonBadge() { return <span>صالون</span> }
 
-function BranchBadge({ type }: { type: string }) {
+function BranchBadge({ type }) {
   const Badge = type === 'clinic' ? ClinicBadge : SalonBadge
   return <Badge />
 }
 ~~~
 
-الاختيار وقت الرسم مسموح. العمل وقت الرسم هو الممنوع. والصفحة هنا: [[https://react.dev/reference/eslint-plugin-react-hooks/lints/static-components]].` }
+[[Badge]] هنا متغير بيشاور على دالة موجودة، فمفيش حاجة جديدة بتتعمل. والصفحة: [[https://react.dev/reference/eslint-plugin-react-hooks/lints/static-components]].` }
           ],
-          sol: R`مشكلة **واحدة**، على سطر [[<BranchCard />]] (مكان الاستخدام)، وتحتها في نفس الرسالة سطر التعريف. القاعدة [[react-hooks/static-components]]، والأمر خرج بكود 1:
+          sol: R`مشكلة **واحدة**، على سطر ٨ (مكان الاستخدام)، وتحتها في نفس الرسالة سطر التعريف. والأمر خرج بكود 1.
 
-~~~text الناتج (آخر سطرين)
-react-hooks/static-components
-✖ 1 problem (1 error, 0 warnings)
-~~~
-
-بعد ما تطلّع [[BranchCard]] برّه [[App]]، [[npm run lint]] مبيطبعش غير اسم الأمر، وده معناه مفيش مشاكل. والصفحة شكلها متغيّرش لا قبل ولا بعد، وده المقصود: الـ linter مسك حاجة الشاشة مكانتش هتقولها.`,
+بعد ما تطلّع [[BranchCard]] برّه [[App]]، [[npm run lint]] مبيطبعش غير اسم الأمر. والصفحة شكلها متغيّرش لا قبل ولا بعد: الـ linter مسك حاجة الشاشة مكانتش هتقولها.`,
           ref: [{ t: "React: Editor Setup", url: "https://react.dev/learn/editor-setup" }, { t: "React: React Developer Tools", url: "https://react.dev/learn/react-developer-tools" }, { t: "React: eslint-plugin-react-hooks", url: "https://react.dev/reference/eslint-plugin-react-hooks" }, { t: "React: static-components", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/static-components" }, { t: "React 19.2: eslint-plugin-react-hooks v6", url: "https://react.dev/blog/2025/10/01/react-19-2#eslint-plugin-react-hooks" }, { t: "React tutorial: React Developer Tools", url: "https://react.dev/learn/tutorial-tic-tac-toe#react-developer-tools" }],
           ci: [
-            { os: ['ubuntu'], sh: 'bash', timeout: 300, run: R`cd "$(mktemp -d)" && npm create vite@latest dork -- --template react-ts --eslint --no-interactive >/dev/null && cd dork && npm install >/dev/null 2>&1 && npm run lint >/dev/null && echo "template ok"
+            { os: ['ubuntu'], sh: 'bash', timeout: 300, run: R`cd "$(mktemp -d)" && npm create vite@latest react-lab -- --template react-ts --eslint --no-interactive >/dev/null && cd react-lab && npm install >/dev/null 2>&1 && npm run lint >/dev/null && echo "template ok"
 printf 'export default function App() {\n  function BranchCard() {\n    return <h2>x</h2>\n  }\n  return <BranchCard />\n}\n' > src/App.tsx
 npm run lint; echo "exit $?"`, expect: ['template ok', 'react-hooks/static-components', 'exit 1'] }
           ]
@@ -6003,6 +5863,299 @@ node check-base.mjs dist      (بعد base)
 
 **بعد [[base: '/dork/']]:** نفس العنوان، وكل الطلبات بقت تحت [[/dork/]] وبترجع 200، والصفحة ظهرت.`,
           ref: [{ t: "Vite: Deploying a Static Site", url: "https://vite.dev/guide/static-deploy" }, { t: "Vite: Static Asset Handling", url: "https://vite.dev/guide/assets" }, { t: "Vite: Public Base Path", url: "https://vite.dev/guide/build#public-base-path" }, { t: "React: Minified errors", url: "https://react.dev/errors" }, { t: "GitHub: Configuring a publishing source for Pages", url: "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" }]
+        },
+        {
+          cmd: "framework ولا من الصفر؟",
+          title: "تبدأ المشروع بـ framework زي Next.js، ولا بـ Vite؟",
+          learn: R`تختار لأي مشروع جديد: framework ولا أداة build، وتعرف كل واحدة من اللي على ناحية «من الصفر» معناها إيه، وتقيس بنفسك ليه تحميل حاجة ورا حاجة بيبطّأ الصفحة.`,
+          out: R`قرار مكتوب لأربع مشاريع مختلفة، وصفحة وقت تحميلها نزل من ثانية لـ ٨ من عشرة بترتيب أحسن.`,
+          pre: [{ to: "react/npm create vite", why: R`Vite وأداة الـ build من هناك` }, { to: "react/أول نشر", why: R`نشرت صفحة static بإيدك، فعارف إيه اللي بيوصل للزائر` }, { to: "js/Promise.all و allSettled", why: R`تجربة التحميل بتستخدمها` }],
+          desc: R`نشرت صفحة بـ Vite، وده كان اختيار مناسب للتعلّم. لمشروع شغل، فريق React بيقول: ابدأ بـ **framework** (زي Next.js) لو تطبيق جديد، وابدأ من الصفر بأداة build لو ظروفك مش راكبة على اللي موجود أو عايز تتعلم الأساس. هنا هتعرف الفرق في إيه، ومتى تاخد كل واحد.`,
+          example: R`npx create-next-app@latest
+npx create-react-router@latest
+npx create-expo-app@latest
+npm create vite@latest my-app -- --template react-ts`,
+          try: R`في صندوق قسم ٢ غيّر وقت البيانات من 600 لـ 100 في المكانين. قبل ما تبص احسب: الشريط الأول هيبقى كام، والتاني كام؟`,
+          deep: {
+            why: R`الاختيار ده بيتاخد في أول يوم، وتغييره بعد ٣ شهور معناه نقل كل الصفحات. فاسأل السؤالين دول بدري: محركات البحث هتشوف الموقع؟ وحد محتاج سيرفر؟`,
+            how: R`framework زي Next.js جواه أداة build، ومعاها حلول راكبة على بعض: الصفحات، والبيانات، وتقسيم الكود، والرسم على السيرفر. أداة الـ build لوحدها بتديك صفحة واحدة شغالة في المتصفح، والباقي عليك.`,
+            when: R`framework: موقع لازم يطلع في Google، أو أول زيارة لازم تفتح بسرعة، أو محتاج كود على السيرفر. Vite: لوحة ورا login، أو أداة داخلية، أو حتة React في موقع موجود، أو بتتعلم.`,
+            mistakes: R`تختار بالشهرة بدل الاحتياج. وتفتكر إن full-stack framework معناه لازم سيرفر: التلاتة اللي تحت بيعرفوا يطلّعوا ملفات static. وتبدأ بـ Vite لموقع عام، وتزوّد حاجة كل شهر لحد ما يبقى عندك framework محدش غيرك فاهمه.`
+          },
+          teach: R`## المشكلة: أربع طلبات، ونفس السؤال
+
+لوحة استقبال لعيادة، وموقع عام لصالون، وتطبيق موبايل للمرضى، ومشروع تتعلم فيه. كلهم React. تبدأ كلهم بـ [[npm create vite]]؟ التلاتة الأولانيين هيشتغلوا بشكل أو بآخر، بس واحد منهم مش هيظهر في Google كويس، وواحد مش هينزل على الموبايل أصلًا.
+
+---
+
+## ١. كلام فريق React
+
+تطبيق جديد للشغل؟ ابدأ بـ framework. ودول اللي بيرشّحهم لتطبيق كامل:
+
+| الـ framework | الأمر | لإيه |
+|---|---|---|
+| Next.js (App Router) | [[npx create-next-app@latest]] | مواقع وتطبيقات بسيرفر ومن غيره |
+| React Router | [[npx create-react-router@latest]] | مكتبة الصفحات المشهورة، ومع Vite بتبقى framework كامل |
+| Expo | [[npx create-expo-app@latest]] | تطبيقات Android و iOS وويب من كود واحد |
+
+التلاتة بيعرفوا يطلّعوا ملفات static ترفعها زي ما نشرت، ولو احتجت سيرفر بعدين تشغّله لصفحة صفحة.
+
+وفيه اتنين لسه طالعين وماشيين في نفس الاتجاه: **TanStack Start** (لسه Beta في وثائق React) و **RedwoodSDK**. اتأكد من حالة الإصدار قبل ما تبني عليهم شغل.
+
+> الأوامر هنا والأكواد اللي في الجزء الجاي من وثائق React، ومشغّلناهاش. اللي شغّلناه صندوق قسم ٢.
+
+### فريق React شايف الـ full-stack إزاي؟
+
+فيه ميزتين في React نفسها بيبانوا أوضح مع framework. الأولى **Server Components**: component بيشتغل على السيرفر بس، فيقرا من قاعدة البيانات على طول، وكوده ميوصلش للمتصفح:
+
+~~~jsx من وثائق React (متختصر)
+async function Talks({ confId }) {
+  const talks = await db.Talks.findAll({ confId });
+  const videos = talks.map(talk => talk.video);
+  return <SearchableVideoList videos={videos} />;
+}
+~~~
+
+والتانية **Suspense** للبيانات: «لحد ما الجزء ده يجهز، اعرض ده بداله»:
+
+~~~jsx من وثائق React
+<Suspense fallback={<TalksLoading />}>
+  <Talks confId={conf.id} />
+</Suspense>
+~~~
+
+الأولى محتاجة framework أو أداة build بتدعمها. التانية بتشتغل من غيره كمان، والـ framework بيوصّلها بالصفحات والسيرفر. وحسب الوثائق، Next.js دلوقتي أكمل تنفيذ للاتنين.
+
+---
+
+## ٢. ومن الصفر: هتحل بنفسك إيه؟
+
+**الأول أداة build.** Vite اللي معاك، أو **Parcel** ([[npm install --save-dev parcel]]، من غير ملف إعدادات تقريبًا)، أو **Rsbuild** ([[npx create-rsbuild --template react]]، مبني على Rspack). ولـ React Native الأداة اسمها **Metro**، وبتيجي جاهزة مع Expo.
+
+**وبعدها اللي أي تطبيق بيوصله:**
+
+| المشكلة | يعني إيه | ترشيح وثائق React |
+|---|---|---|
+| Routing | كل عنوان URL يفتح شاشته | React Router أو TanStack Router |
+| Data fetching | بيانات من سيرفر، ومعاها حالات التحميل والخطأ والكاش | TanStack Query أو SWR أو RTK Query. ولـ GraphQL: Apollo أو Relay |
+| Code splitting | الزائر ينزّل كود الصفحة اللي فاتحها بس | قسّم حسب الصفحات (الـ routes) |
+| طريقة الرسم | **SPA**: كله في المتصفح، ده اللي عندك. **SSR**: السيرفر بيبعت HTML جاهز. **SSG**: الـ HTML بيتعمل وقت الـ build. **RSC**: Server Components | تختار لكل صفحة لوحدها: صفحة الهبوط SSG، وصفحة فيها أخبار SSR |
+
+### حاجة ورا حاجة: الـ waterfall
+
+الأربعة دول مربوطين ببعض، ودي أشهر نتيجة. component اتقسم لملف لوحده، وبيجيب بياناته بنفسه: المتصفح بينزّل **كوده** الأول، ولما يشتغل يطلب **بياناته**. **توقّع:** الكود ٤٠٠ مللي ثانية والبيانات ٦٠٠. الزائر هيستنى كام في كل طريقة؟
+
+~~~react 230 الشريطين بيتقاسوا قدامك main.jsx
+import { createRoot } from 'react-dom/client';
+
+// بنقلّد الشبكة: كل طلب بياخد وقت معلوم
+const load = ms => new Promise(done => setTimeout(done, ms));
+
+async function oneByOne() {
+  await load(400);                       // الكود
+  await load(600);                       // وبعده البيانات
+}
+async function together() {
+  await Promise.all([load(400), load(600)]);
+}
+
+function Bar({ label, ms }) {
+  return (
+    <div style={{ marginBottom: 12 }}>
+      <p style={{ margin: 0 }}>{label}: {ms === null ? 'بيتقاس…' : ms + ' ms'}</p>
+      <div style={{ background: '#0b7a6f', height: 14, borderRadius: 7, width: (ms || 0) / 4 }} />
+    </div>
+  );
+}
+
+const root = createRoot(document.getElementById('root'));
+let first = null, second = null;
+function draw() {
+  root.render(<><Bar label="ورا بعض" ms={first} /><Bar label="مع بعض" ms={second} /></>);
+}
+async function measure(job) {
+  const start = performance.now();
+  await job();
+  return Math.round(performance.now() - start);
+}
+
+draw();
+measure(oneByOne).then(ms => { first = ms; draw(); return measure(together); }).then(ms => { second = ms; draw(); });
+~~~
+
+حوالي **1000** قصاد **600**. الأولى اسمها **waterfall**: كل خطوة مستنية اللي قبلها، زي مية نازلة درجة درجة. وعشان كده وثائق React بتنصح تجيب بيانات الصفحة قبل ما تترسم: في الـ router، أو على السيرفر. والـ framework بيعمل ده من نفسه، ودي من أكبر أسباب السرعة فيه.
+
+### فكّر في framework قبل ما تبني واحد من غير ما تقصد
+
+الفخ اللي الوثائق بتحذّر منه: تبدأ بـ Vite، وبعد شهر تزوّد router، وبعده بيانات، وبعده رسم على السيرفر. وفي الآخر معاك framework بتاعك انت، محدش غيرك فاهمه، ومفيش حد تسأله.
+
+لو عارف من أول يوم إنك محتاج SSR أو SSG أو Server Components، ابدأ بـ framework. ولو متأكد إنك مش هتحتاجهم، Vite أبسط وأخف.
+
+---
+
+## الخلاصة
+
+| السؤال | الاختيار |
+|---|---|
+| محركات البحث لازم تشوفه، أو أول زيارة لازم سريعة | Next.js أو React Router كـ framework |
+| تطبيق Android و iOS | Expo |
+| ورا login، أو أداة داخلية، أو بتتعلم | Vite |
+| كود وبعده بيانات | waterfall: ابدأهم مع بعض |`,
+          lines: [
+            R`مشروع Next.js جديد. بيسألك كام سؤال، والاختيارات اللي واقف عليها مناسبة للبداية.`,
+            R`مشروع React Router في وضع الـ framework، فوق Vite.`,
+            R`مشروع Expo: موبايل وويب.`,
+            R`الأمر اللي تعرفه: أداة build وقالب، من غير صفحات ولا سيرفر.`
+          ],
+          practice: [
+            { lvl: "تطبيق", t: R`**اختار وبرّر:** لكل مشروع، Vite ولا Next.js ولا Expo؟ وجملة ليه. (١) لوحة استقبال لعيادة، بـ login ومحدش برّه يشوفها. (٢) موقع للصالون لازم يطلع في Google وكل خدمة ليها صفحة. (٣) تطبيق للمرضى على Android و iPhone. (٤) انت بتتعلم React. (من قسم ١ و ٢)`,
+              done: R`٤ اختيارات، وكل سبب مربوط بحاجة في المشروع نفسه مش «ده الأشهر».`,
+              sol: R`| المشروع | الاختيار | ليه |
+|---|---|---|
+| لوحة استقبال ورا login | **Vite** | محركات البحث مش هتشوفها، والموظف بيفتحها مرة ويسيبها. مش محتاج HTML من السيرفر، والنشر ملفات static |
+| موقع الصالون | **Next.js** | كل صفحة خدمة محتاجة HTML جاهز فيه الكلام لمحركات البحث ولأول زيارة، وممكن كله يطلع static |
+| تطبيق المرضى | **Expo** | Vite بيطلّع صفحات ويب. Expo بيطلّع تطبيقات Android و iOS بـ React |
+| بتتعلم | **Vite** | أقل حاجات بينك وبين React: مفيش صفحات ولا سيرفر تفهمهم الأول |
+
+**لو اخترت Vite للصالون** الموقع هيشتغل، بس انت اللي هتركّب router وطريقة تطلّع HTML لكل صفحة. ده «framework من غير ما تقصد».` },
+            { lvl: "تطبيق", t: R`**قلّل الوقت:** الصفحة بتجيب ٣ حاجات ورا بعض في ثانية. الحجوزات محتاجة رقم المستخدم الأول، والعروض مش محتاجة حد. رتّبهم في [[loadPage]] عشان يخلصوا في حوالي ٨٠٠ مللي ثانية، من غير ما تغيّر الأوقات. (من «الـ waterfall»)`,
+              done: R`الوقت حوالي ٨٠٠، والتلات سطور ظاهرين صح، ومحدش طلب الحجوزات من غير رقم المستخدم.`,
+              work: { react: true, h: 190, file: "main.jsx",
+                start: R`import { createRoot } from 'react-dom/client';
+
+const after = (ms, value) => new Promise(done => setTimeout(() => done(value), ms));
+const getUser = () => after(300, { id: 7, name: 'منى' });
+const getBookings = userId => after(500, userId === 7 ? '3 حجوزات' : 'مستخدم مش معروف');
+const getOffers = () => after(200, 'خصم 10% على الكشف');
+
+async function loadPage() {
+  const user = await getUser();
+  const bookings = await getBookings(user.id);
+  const offers = await getOffers();
+  return { user, bookings, offers };
+}
+
+function Page({ data, ms }) {
+  return (
+    <main>
+      <h3>{data.user.name}</h3>
+      <p id="bookings">{data.bookings}</p>
+      <p id="offers">{data.offers}</p>
+      <p>خلصت في <b id="ms">{ms}</b> ms</p>
+    </main>
+  );
+}
+
+const root = createRoot(document.getElementById('root'));
+const start = performance.now();
+root.render(<p>بنحمّل…</p>);
+loadPage().then(data => root.render(<Page data={data} ms={Math.round(performance.now() - start)} />));`,
+                checks: [
+                  { say: R`خلصت في أقل من ٩٥٠ مللي ثانية`, run: R`await until(() => !!$('#ms'), 2000); return !!$('#ms') && +text('#ms') < 950` },
+                  { say: R`الاسم والحجوزات والعروض ظاهرين صح`, run: R`await until(() => !!$('#ms'), 2000); return text('h3') === 'منى' && text('#bookings') === '3 حجوزات' && text('#offers') === 'خصم 10% على الكشف'` },
+                  { say: R`والأوقات زي ما هي`, run: R`return /after\(300,/.test(src) && /after\(500,/.test(src) && /after\(200,/.test(src)` }
+                ],
+                bad: [
+                  { why: "التلاتة في Promise.all، والحجوزات اتطلبت من غير رقم", code: R`import { createRoot } from 'react-dom/client';
+const after = (ms, value) => new Promise(done => setTimeout(() => done(value), ms));
+const getUser = () => after(300, { id: 7, name: 'منى' });
+const getBookings = userId => after(500, userId === 7 ? '3 حجوزات' : 'مستخدم مش معروف');
+const getOffers = () => after(200, 'خصم 10% على الكشف');
+async function loadPage() {
+  const [user, bookings, offers] = await Promise.all([getUser(), getBookings(), getOffers()]);
+  return { user, bookings, offers };
+}
+function Page({ data, ms }) {
+  return <main><h3>{data.user.name}</h3><p id="bookings">{data.bookings}</p><p id="offers">{data.offers}</p><b id="ms">{ms}</b></main>;
+}
+const root = createRoot(document.getElementById('root')), start = performance.now();
+loadPage().then(data => root.render(<Page data={data} ms={Math.round(performance.now() - start)} />));` },
+                  { why: "العروض اتقدّمت بس لسه بتتستنى لوحدها", code: R`import { createRoot } from 'react-dom/client';
+const after = (ms, value) => new Promise(done => setTimeout(() => done(value), ms));
+const getUser = () => after(300, { id: 7, name: 'منى' });
+const getBookings = userId => after(500, userId === 7 ? '3 حجوزات' : 'مستخدم مش معروف');
+const getOffers = () => after(200, 'خصم 10% على الكشف');
+async function loadPage() {
+  const offers = await getOffers();
+  const user = await getUser();
+  const bookings = await getBookings(user.id);
+  return { user, bookings, offers };
+}
+function Page({ data, ms }) {
+  return <main><h3>{data.user.name}</h3><p id="bookings">{data.bookings}</p><p id="offers">{data.offers}</p><b id="ms">{ms}</b></main>;
+}
+const root = createRoot(document.getElementById('root')), start = performance.now();
+loadPage().then(data => root.render(<Page data={data} ms={Math.round(performance.now() - start)} />));` }
+                ],
+                also: [R`import { createRoot } from 'react-dom/client';
+const after = (ms, value) => new Promise(done => setTimeout(() => done(value), ms));
+const getUser = () => after(300, { id: 7, name: 'منى' });
+const getBookings = userId => after(500, userId === 7 ? '3 حجوزات' : 'مستخدم مش معروف');
+const getOffers = () => after(200, 'خصم 10% على الكشف');
+async function loadPage() {
+  const offersLater = getOffers();
+  const user = await getUser();
+  const bookings = await getBookings(user.id);
+  return { user, bookings, offers: await offersLater };
+}
+function Page({ data, ms }) {
+  return <main><h3>{data.user.name}</h3><p id="bookings">{data.bookings}</p><p id="offers">{data.offers}</p><b id="ms">{ms}</b></main>;
+}
+const root = createRoot(document.getElementById('root')), start = performance.now();
+loadPage().then(data => root.render(<Page data={data} ms={Math.round(performance.now() - start)} />));`] },
+              sol: R`~~~react 190 main.jsx
+import { createRoot } from 'react-dom/client';
+
+const after = (ms, value) => new Promise(done => setTimeout(() => done(value), ms));
+const getUser = () => after(300, { id: 7, name: 'منى' });
+const getBookings = userId => after(500, userId === 7 ? '3 حجوزات' : 'مستخدم مش معروف');
+const getOffers = () => after(200, 'خصم 10% على الكشف');
+
+async function loadPage() {
+  const [{ user, bookings }, offers] = await Promise.all([userWithBookings(), getOffers()]);
+  return { user, bookings, offers };
+}
+
+async function userWithBookings() {
+  const user = await getUser();
+  return { user, bookings: await getBookings(user.id) };
+}
+
+function Page({ data, ms }) {
+  return (
+    <main>
+      <h3>{data.user.name}</h3>
+      <p id="bookings">{data.bookings}</p>
+      <p id="offers">{data.offers}</p>
+      <p>خلصت في <b id="ms">{ms}</b> ms</p>
+    </main>
+  );
+}
+
+const root = createRoot(document.getElementById('root'));
+const start = performance.now();
+root.render(<p>بنحمّل…</p>);
+loadPage().then(data => root.render(<Page data={data} ms={Math.round(performance.now() - start)} />));
+~~~
+
+- المستخدم وبعده حجوزاته لازم ورا بعض: ٣٠٠ + ٥٠٠. العروض ملهاش دعوة، فبدأت معاهم وخلصت وهما شغالين.
+- **الغلطة الشائعة:** ترمي التلاتة في [[Promise.all]]. أسرع، بس الحجوزات اتطلبت من غير رقم، فطلعت «مستخدم مش معروف».
+- أحسن من ده كله إن السيرفر يرجّع التلاتة في طلب واحد. وده اللي الـ framework بيسهّله.` },
+            { lvl: "سريع", t: R`**فين كان لازم يقف؟** زميلك عمل موقع الصالون بـ Vite. الشهر الأول زوّد router. التاني TanStack Query. التالت سكربت بيفتح كل صفحة ويحفظ الـ HTML بتاعها عشان Google. الرابع سيرفر Node بيرسم صفحة العروض. كل واحدة فيهم حل لإيه من الجدول؟ وعند أنهي خطوة كان أرخص ينقل لـ framework؟ (من قسم ٢)`,
+              done: R`كل خطوة قصادها اسمها، واخترت خطوة وقلت العلامة اللي بتقولك «انت بتبني framework».`,
+              sol: R`| الشهر | اللي زوّده | اسمه |
+|---|---|---|
+| ١ | router | routing |
+| ٢ | TanStack Query | data fetching |
+| ٣ | سكربت بيحفظ HTML | SSG بإيده |
+| ٤ | سيرفر بيرسم | SSR بإيده |
+
+**الشهر التالت.** الـ router والبيانات عاديين في أي مشروع Vite. لكن أول ما احتاج HTML جاهز، بقى محتاج حاجة الـ framework بتعملها من نفسه، والمشروع لسه صغير والنقل سهل. في الرابع بقى عنده سيرفر ورسم وصفحات مربوطين بكود محدش غيره فاهمه.
+
+والأحسن إنه يسأل في أول يوم: «الموقع ده لازم يطلع في Google؟». الإجابة كانت معروفة.` }
+          ],
+          sol: R`الأول بقى حوالي 500 (٤٠٠ + ١٠٠)، والتاني حوالي 400: مع بعض بيستنوا **الأبطأ** بس، وهو دلوقتي الكود. ورا بعض بيتجمعوا.`,
+          ref: [{ t: "React: Creating a React App", url: "https://react.dev/learn/creating-a-react-app" }, { t: "React: Build a React app from Scratch", url: "https://react.dev/learn/build-a-react-app-from-scratch" }, { t: "React: Suspense", url: "https://react.dev/reference/react/Suspense" }]
         }
       ]
     }
