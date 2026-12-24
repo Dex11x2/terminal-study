@@ -449,32 +449,32 @@ f: Es gibt keinen Aufzug.
             { lvl: 'سريع', t: R`**Ergänzen Sie: der, die oder das.** (أكمل بالأداة واذكر المعنى) (١) ___ Schlafzimmer (٢) ___ Küche (٣) ___ Balkon (٤) ___ Kühlschrank (٥) ___ Kinderzimmer (٦) ___ Treppe.`,
               done: R`الستة صحيحة، والكلمات المركّبة أداتها من الكلمة الأخيرة`,
               sol: R`~~~de
-das Schlafzimmer
-die Küche
-der Balkon
-der Kühlschrank
-das Kinderzimmer
-die Treppe
+das Schlafzimmer || (١) غرفة النوم
+die Küche || (٢) المطبخ
+der Balkon || (٣) الشرفة
+der Kühlschrank || (٤) الثلاجة
+das Kinderzimmer || (٥) غرفة الأطفال
+die Treppe || (٦) الدرج
 ~~~
 
 **لماذا:** [[Schlafzimmer]] و [[Kinderzimmer]] آخرهما [[das Zimmer]] ← [[das]]. و [[Kühlschrank]] آخره [[der Schrank]] ← [[der]]. والمعاني: غرفة نوم، مطبخ، شرفة، ثلاجة، غرفة أطفال، درج.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie.** (احسبها بالطريقة الألمانية) حوّل هذه الإعلانات المكتوبة بطريقتنا إلى كلام ألماني (بعدد [[Zimmer]] الصحيح): (١) شقة غرفتي نوم وصالة ومطبخ وحمّامين. (٢) استوديو غرفة واحدة بمطبخ صغير. (٣) شقة ٣ غرف وصالة، في الطابق الخامس، فيها مصعد.`,
               done: R`الصالة عُدّت غرفة، والمطبخ والحمّام لا، والطابق بعدد ترتيبي`,
               sol: R`~~~de
-Das ist eine 3-Zimmer-Wohnung mit Küche und zwei Bädern.
-Das ist eine 1-Zimmer-Wohnung mit einer kleinen Küche.
-Das ist eine 4-Zimmer-Wohnung im fünften Stock. Es gibt einen Aufzug.
+Das ist eine 3-Zimmer-Wohnung mit Küche und zwei Bädern. || (١) هذه شقة من ٣ غرف بمطبخ وحمّامين. (غرفتا نوم وصالة)
+Das ist eine 1-Zimmer-Wohnung mit einer kleinen Küche. || (٢) هذه شقة من غرفة واحدة بمطبخ صغير.
+Das ist eine 4-Zimmer-Wohnung im fünften Stock. Es gibt einen Aufzug. || (٣) هذه شقة من ٤ غرف في الطابق الخامس. يوجد مصعد.
 ~~~
 
 **لماذا:** (١) غرفتان + صالة = ٣ [[Zimmer]]. (٢) غرفة واحدة = [[1-Zimmer-Wohnung]]. (٣) ٣ + صالة = ٤، و [[im fünften Stock]]. وبعد [[mit]] يأتي Dativ ([[mit einer kleinen Küche]]، [[mit zwei Bädern]]): احفظها كما هي، و [[mit]] سيأتي في وحدة المواصلات.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie das Gegenteil.** (اكتب العكس في جملة كاملة) (١) Die Wohnung ist hell. (٢) Die Straße ist laut. (٣) Das Haus ist neu. (٤) Die Miete ist teuer. (٥) Das Bad ist groß.`,
               done: R`الخمسة صحيحة، والصفة دون نهاية`,
               sol: R`~~~de
-Die Wohnung ist dunkel.
-Die Straße ist ruhig.
-Das Haus ist alt.
-Die Miete ist günstig.
-Das Bad ist klein.
+Die Wohnung ist dunkel. || (١) الشقة مظلمة.
+Die Straße ist ruhig. || (٢) الشارع هادئ.
+Das Haus ist alt. || (٣) البيت قديم.
+Die Miete ist günstig. || (٤) الإيجار مناسب. (günstig: رخيص بسعر جيد)
+Das Bad ist klein. || (٥) الحمّام صغير.
 ~~~
 
 **لماذا:** لكل صفة عكس في جدول الدرس. و [[günstig]] أفضل من [[billig]] للإيجار. والصفة بعد [[ist]] كما هي في المذكر والمؤنث والمحايد.` },
@@ -802,47 +802,47 @@ f: Die Milch ist im Kühlschrank.
             { lvl: 'سريع', t: R`**Ergänzen Sie: dem, der oder den.** (أكمل) (١) auf ___ Tisch (٢) in ___ Küche (٣) an ___ Wand (٤) auf ___ Bett (٥) in ___ Zimmern (٦) unter ___ Sofa`,
               done: R`الستة صحيحة، و [[der]] مع المؤنث فقط، و [[den]] + [[-n]] مع الجمع`,
               sol: R`~~~de
-auf dem Tisch
-in der Küche
-an der Wand
-auf dem Bett
-in den Zimmern
-unter dem Sofa
+auf dem Tisch || (١) على الطاولة
+in der Küche || (٢) في المطبخ
+an der Wand || (٣) على الجدار
+auf dem Bett || (٤) على السرير
+in den Zimmern || (٥) في الغرف
+unter dem Sofa || (٦) تحت الأريكة
 ~~~
 
 **لماذا:** [[der Tisch]] و [[das Bett]] و [[das Sofa]] ← [[dem]]. و [[die Küche]] و [[die Wand]] ← [[der]]. و [[die Zimmer]] جمع ← [[den Zimmern]].` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: in, auf oder an.** (أكمل بحرف الجر والأداة) (١) Die Butter ist ___ Kühlschrank. (٢) Die Katze schläft ___ Sofa. (٣) Der Kalender hängt ___ Wand. (٤) Die Kleider sind ___ Schrank. (٥) Wir sitzen ___ Balkon. (٦) Der Tisch steht ___ Fenster.`,
               done: R`الستة صحيحة مع الأداة أيضًا، و [[im]]/[[am]] في مكانهما`,
               sol: R`~~~de
-Die Butter ist im Kühlschrank.
-Die Katze schläft auf dem Sofa.
-Der Kalender hängt an der Wand.
-Die Kleider sind im Schrank.
-Wir sitzen auf dem Balkon.
-Der Tisch steht am Fenster.
+Die Butter ist im Kühlschrank. || (١) الزبدة في الثلاجة.
+Die Katze schläft auf dem Sofa. || (٢) القطة نائمة على الأريكة.
+Der Kalender hängt an der Wand. || (٣) التقويم معلّق على الجدار.
+Die Kleider sind im Schrank. || (٤) الملابس في الخزانة.
+Wir sitzen auf dem Balkon. || (٥) نحن جالسون في الشرفة. (بالألمانية: auf، أي «على»)
+Der Tisch steht am Fenster. || (٦) الطاولة بجانب النافذة. (am = an dem)
 ~~~
 
 **لماذا:** الثلاجة والخزانة: داخل ← [[im]]. الأريكة والشرفة: سطح تجلس عليه ← [[auf dem]]. الجدار والنافذة: جانب ← [[an der]] و [[am]]. وانتبه: [[auf dem Balkon]] لا «in».` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: stehen, liegen oder hängen.** (أكمل) (١) Das Buch ___ auf dem Bett. (٢) Der Schrank ___ in der Ecke. (٣) Die Lampe ___ über dem Tisch. (٤) Der Teppich ___ im Wohnzimmer. (٥) Die Flasche ___ im Kühlschrank. (٦) Die Bilder ___ an der Wand.`,
               done: R`الستة صحيحة، و [[hängen]] بالجمع مع [[Bilder]]`,
               sol: R`~~~de
-Das Buch liegt auf dem Bett.
-Der Schrank steht in der Ecke.
-Die Lampe hängt über dem Tisch.
-Der Teppich liegt im Wohnzimmer.
-Die Flasche steht im Kühlschrank.
-Die Bilder hängen an der Wand.
+Das Buch liegt auf dem Bett. || (١) الكتاب على السرير.
+Der Schrank steht in der Ecke. || (٢) الخزانة في الزاوية.
+Die Lampe hängt über dem Tisch. || (٣) المصباح معلّق فوق الطاولة.
+Der Teppich liegt im Wohnzimmer. || (٤) السجادة في غرفة المعيشة.
+Die Flasche steht im Kühlschrank. || (٥) الزجاجة في الثلاجة. (steht: قائمة)
+Die Bilder hängen an der Wand. || (٦) الصور معلّقة على الجدار.
 ~~~
 
 **لماذا:** الكتاب والسجادة ممدّدان ← [[liegt]]. الخزانة والزجاجة قائمتان ← [[steht]]. المصباح والصور معلّقة ← [[hängt]]/[[hängen]]. وإن كانت الزجاجة موضوعة على جنبها، فـ [[liegt]] صحيحة أيضًا. و [[über dem Tisch]] = فوق الطاولة دون أن يلمسها.` },
             { lvl: 'تحدي', t: R`**Korrigieren Sie.** (صحّح واشرح) (١) [[Das Handy steht auf der Tisch.]] (٢) [[Die Milch ist in die Kühlschrank.]] (٣) [[Das Bild hängt auf der Wand.]] (٤) [[Die Schuhe sind unter dem Betten.]] (٥) [[Wo ist die Lampe? Er steht im Ecke.]]`,
               done: R`الخمسة صحيحة، وكل الأخطاء في كل جملة مصحّحة`,
               sol: R`~~~de
-Das Handy liegt auf dem Tisch.
-Die Milch ist im Kühlschrank.
-Das Bild hängt an der Wand.
-Die Schuhe sind unter dem Bett.
-Wo ist die Lampe? Sie steht in der Ecke.
+Das Handy liegt auf dem Tisch. || (١) الهاتف المحمول على الطاولة.
+Die Milch ist im Kühlschrank. || (٢) الحليب في الثلاجة.
+Das Bild hängt an der Wand. || (٣) الصورة معلّقة على الجدار.
+Die Schuhe sind unter dem Bett. || (٤) الحذاء تحت السرير. (die Schuhe جمع: فردتا الحذاء)
+Wo ist die Lampe? Sie steht in der Ecke. || (٥) أين المصباح؟ إنه في الزاوية.
 ~~~
 
 **لماذا:** (١) خطآن: الهاتف ممدّد ([[liegt]])، و [[der Tisch]] مذكر ([[dem]]). (٢) «أين» لا «إلى أين» ← Dativ: [[im]]. (٣) الجدار جانب ← [[an]]. (٤) سرير واحد ← [[dem Bett]]، وإن كان جمعًا فـ [[den Betten]]. (٥) خطآن: [[die Lampe]] ← [[sie]]، و [[die Ecke]] مؤنث ← [[in der Ecke]].` },
@@ -1063,33 +1063,33 @@ f: Ich kann am Freitag kommen.
             { lvl: 'سريع', t: R`**Ergänzen Sie: können.** (صرّف الفعل وأكمل) (١) ___ du kochen? (٢) Ich ___ heute nicht. (٣) Wir ___ am Montag kommen. (٤) ___ Sie das wiederholen? (٥) Er ___ gut Deutsch. (٦) ___ ihr morgen helfen?`,
               done: R`الستة صحيحة، و [[kann]] دون [[-t]] مع [[ich]] و [[er]]`,
               sol: R`~~~de
-Kannst du kochen?
-Ich kann heute nicht.
-Wir können am Montag kommen.
-Können Sie das wiederholen?
-Er kann gut Deutsch.
-Könnt ihr morgen helfen?
+Kannst du kochen? || (١) هل تجيد الطبخ؟
+Ich kann heute nicht. || (٢) لا أستطيع اليوم.
+Wir können am Montag kommen. || (٣) يمكننا أن نأتي يوم الاثنين.
+Können Sie das wiederholen? || (٤) هل يمكنك أن تعيد ذلك؟ (رسمي)
+Er kann gut Deutsch. || (٥) هو يجيد الألمانية.
+Könnt ihr morgen helfen? || (٦) هل يمكنكم أن تساعدوا غدًا؟
 ~~~
 
 **لماذا:** [[ich kann]] و [[er kann]] بالشكل نفسه. و [[du kannst]]، و [[ihr könnt]]. و [[Er kann gut Deutsch]] = يعرف الألمانية جيدًا (اللغة مع [[können]] دون فعل آخر، ويُفهم أن المقصود «يتكلم»).` },
             { lvl: 'تطبيق', t: R`**Ordnen Sie.** (رتّب الجمل) (١) kann / ich / am Samstag / kommen (ابدأ بـ Ich) (٢) die Wohnung / Sie / sehen / können / wann (سؤال) (٣) helfen / du / mir / kannst (سؤال) (٤) nicht / heute / ich / kann / arbeiten (ابدأ بـ Heute)`,
               done: R`الأربعة صحيحة، و [[können]] في المكان الثاني (أو الأول في السؤال)، والمصدر في الآخر`,
               sol: R`~~~de
-Ich kann am Samstag kommen.
-Wann können Sie die Wohnung sehen?
-Kannst du mir helfen?
-Heute kann ich nicht arbeiten.
+Ich kann am Samstag kommen. || (١) يمكنني أن آتي يوم السبت.
+Wann können Sie die Wohnung sehen? || (٢) متى يمكنك أن ترى الشقة؟ (رسمي)
+Kannst du mir helfen? || (٣) هل يمكنك أن تساعدني؟
+Heute kann ich nicht arbeiten. || (٤) اليوم لا أستطيع أن أعمل.
 ~~~
 
 **لماذا:** دائمًا [[können]] في المكان الثاني والمصدر في الآخر. وفي (٤) عندما بدأت بـ [[Heute]]، انتقل الفاعل [[ich]] إلى ما بعد [[kann]]، و [[nicht]] قبل المصدر. وفي (٣) سؤال نعم/لا ← [[Kannst]] أولًا.` },
             { lvl: 'تطبيق', t: R`**Lesen Sie die Anzeige und antworten Sie.** (اقرأ الإعلان وأجب بجمل ألمانية) [[1-Zi.-Whg., 32 m², EG, KM 410 €, NK 90 €, Kaution 820 €, frei ab sofort]]. (١) كم غرفة؟ (٢) في أي طابق؟ (٣) كم الإيجار مع التكاليف؟ (٤) التأمين يساوي إيجار كم شهرًا؟ (٥) متى تكون متاحة؟`,
               done: R`الخمسة صحيحة، والحساب ٥٠٠ والتأمين شهران`,
               sol: R`~~~de
-Die Wohnung hat ein Zimmer.
-Sie ist im Erdgeschoss.
-Die Warmmiete ist fünfhundert Euro.
-Die Kaution ist zwei Monatsmieten.
-Die Wohnung ist ab sofort frei.
+Die Wohnung hat ein Zimmer. || (١) في الشقة غرفة واحدة.
+Sie ist im Erdgeschoss. || (٢) إنها في الطابق الأرضي.
+Die Warmmiete ist fünfhundert Euro. || (٣) الإيجار مع التكاليف ٥٠٠ يورو.
+Das sind zwei Monatsmieten. || (٤) هذا إيجار شهرين. (أي مبلغ التأمين)
+Die Wohnung ist ab sofort frei. || (٥) الشقة شاغرة ابتداءً من الآن.
 ~~~
 
 **لماذا:** [[EG]] = [[Erdgeschoss]]. و ٤١٠ + ٩٠ = ٥٠٠. و ٨٢٠ = ٢ × ٤١٠، أي إن التأمين إيجار شهرين [[Kaltmiete]] (وهذا هو الشائع). و [[ab sofort]] = من الآن.` },
@@ -1327,42 +1327,42 @@ f: Wir ziehen im Mai um.
             { lvl: 'سريع', t: R`**Ergänzen Sie: mir oder mich? dir oder dich?** (أكمل) (١) Kannst du ___ helfen? (أنا) (٢) Ich lade ___ ein. (أنت) (٣) Ich danke ___. (أنت) (٤) Besuchst du ___? (أنا) (٥) Kann ich ___ helfen? (أنت، رسمي) (٦) Das Essen schmeckt ___. (أنا)`,
               done: R`الستة صحيحة: Dativ بعد [[helfen]] و [[danken]] و [[schmecken]]، و Akkusativ بعد [[einladen]] و [[besuchen]]`,
               sol: R`~~~de
-Kannst du mir helfen?
-Ich lade dich ein.
-Ich danke dir.
-Besuchst du mich?
-Kann ich Ihnen helfen?
-Das Essen schmeckt mir.
+Kannst du mir helfen? || (١) هل يمكنك أن تساعدني؟
+Ich lade dich ein. || (٢) أنا أدعوك.
+Ich danke dir. || (٣) أشكرك.
+Besuchst du mich? || (٤) هل ستزورني؟
+Kann ich Ihnen helfen? || (٥) هل يمكنني أن أساعدك؟ (رسمي)
+Das Essen schmeckt mir. || (٦) يعجبني طعم الأكل.
 ~~~
 
 **لماذا:** [[helfen]] و [[danken]] و [[schmecken]] من الأفعال القليلة التي تأخذ Dativ ([[mir]]، [[dir]]، [[Ihnen]]). أما [[einladen]] و [[besuchen]] فمثل أغلب الأفعال: Akkusativ ([[mich]]، [[dich]]).` },
             { lvl: 'تطبيق', t: R`**Bitten Sie höflich.** (اطلب بأدب) حوّل هذه إلى طلبات بـ [[können]]: (١) لجارة: أن تستلم الطرد. (٢) لصديقك: أن يساعدك يوم السبت. (٣) لصاحب الشقة: أن يعطيك المفتاح. (٤) لجار: أن يغلق الباب.`,
               done: R`٤ طلبات، [[Sie]] مع الجيران وصاحب الشقة و [[du]] مع الصديق، و [[bitte]]، والمصدر في الآخر`,
               sol: R`~~~de
-Können Sie bitte mein Paket annehmen?
-Kannst du mir bitte am Samstag helfen?
-Können Sie mir bitte den Schlüssel geben?
-Können Sie bitte die Tür schließen?
+Können Sie bitte mein Paket annehmen? || (١) هل يمكنكِ من فضلكِ أن تستلمي طردي؟ (رسمي)
+Kannst du mir bitte am Samstag helfen? || (٢) هل يمكنك من فضلك أن تساعدني يوم السبت؟
+Können Sie mir bitte den Schlüssel geben? || (٣) هل يمكنك من فضلك أن تعطيني المفتاح؟ (رسمي)
+Können Sie bitte die Tür schließen? || (٤) هل يمكنك من فضلك أن تغلق الباب؟ (رسمي)
 ~~~
 
 **لماذا:** [[annehmen]] و [[schließen]] و [[geben]] و [[helfen]] كلها مصادر في الآخر. و [[mir]] مع [[helfen]] (Dativ)، ومع [[geben]] أيضًا ([[mir den Schlüssel geben]]: أعطني المفتاح؛ [[mir]] في Dativ للشخص، و [[den Schlüssel]] في Akkusativ للشيء).` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: um, ein oder aus.** (أكمل الفعل المنفصل) (١) Die Familie Becker ___ im Juni ___. (تترك الشقة) (٢) Ich ___ morgen in meine neue Wohnung ___. (أدخلها لأسكن فيها) (٣) Wir ___ nach Berlin ___. (ننتقل من مدينة إلى مدينة) (٤) Wann ___ du ___? (تنتقل من سكن إلى سكن)`,
               done: R`الأربعة صحيحة والفعل منفصل`,
               sol: R`~~~de
-Die Familie Becker zieht im Juni aus.
-Ich ziehe morgen in meine neue Wohnung ein.
-Wir ziehen nach Berlin um.
-Wann ziehst du um?
+Die Familie Becker zieht im Juni aus. || (١) ستترك عائلة بيكر الشقة في يونيو.
+Ich ziehe morgen in meine neue Wohnung ein. || (٢) سأنتقل غدًا إلى شقتي الجديدة. (einziehen: يدخل السكن ليعيش فيه)
+Wir ziehen nach Berlin um. || (٣) سننتقل للسكن في برلين.
+Wann ziehst du um? || (٤) متى ستنتقل إلى سكن آخر؟
 ~~~
 
 **لماذا:** يتصرّف [[ziehen]] في المكان الثاني والجزء ([[aus]]، [[ein]]، [[um]]) في الآخر. و [[in meine neue Wohnung]] في Akkusativ لأنها «إلى أين» (حركة)، لا «أين»: وهذا هو الفرق الذي ستتعلمه في الدرس القادم بين [[in die]] و [[in der]].` },
             { lvl: 'تحدي', t: R`**Antworten Sie.** (اكتب ردًّا) على لوحة العمارة: [[Liebe Nachbarn, am Samstag feiern wir den Geburtstag von unserem Sohn. Es ist vielleicht bis 22 Uhr laut. Das tut uns leid! Familie Özdemir, 3. Stock]]. اكتب ردًّا قصيرًا (٣ إلى ٤ جمل) تهنّئ فيه، وتقول إنه لا مشكلة، وتعرض المساعدة.`,
               done: R`تحية للعائلة، وتهنئة لابنهم ([[Alles Gute für …]])، و [[Kein Problem]]، وعرض مساعدة بـ [[Ich kann Ihnen … helfen]] أو [[Kann ich Ihnen helfen?]] (Dativ)`,
               sol: R`~~~de
-Liebe Familie Özdemir,
-alles Gute für Ihren Sohn! Kein Problem.
-Brauchen Sie noch Stühle? Ich kann Ihnen gern helfen.
-Viele Grüße, Karim Hassan, 2. Stock
+Liebe Familie Özdemir, || عائلة أوزدمير العزيزة،
+alles Gute für Ihren Sohn! Kein Problem. || نتمنى لابنكم كل خير! لا مشكلة.
+Brauchen Sie noch Stühle? Ich kann Ihnen gern helfen. || هل تحتاجون إلى كراسٍ أخرى؟ يمكنني أن أساعدكم بكل سرور.
+Viele Grüße, Karim Hassan, 2. Stock || مع أطيب التحيات، كريم حسن، الطابق الثاني
 ~~~
 
 هذا نموذج للإجابة.
@@ -1634,23 +1634,23 @@ f: Die Katze liegt unter dem Bett.
             { lvl: 'سريع', t: R`**Ergänzen Sie: Dativ oder Akkusativ?** (أكمل بالأداة) (١) Ich stelle den Stuhl an ___ Tisch. (٢) Der Stuhl steht an ___ Tisch. (٣) Ich lege das Buch auf ___ Bett (das). (٤) Das Buch liegt auf ___ Bett. (٥) Ich hänge die Lampe über ___ Tisch. (٦) Die Katze schläft unter ___ Sofa.`,
               done: R`الستة صحيحة: Akkusativ في ١ و ٣ و ٥ (فيها حركة)، و Dativ في ٢ و ٤ و ٦`,
               sol: R`~~~de
-Ich stelle den Stuhl an den Tisch.
-Der Stuhl steht an dem Tisch.
-Ich lege das Buch auf das Bett.
-Das Buch liegt auf dem Bett.
-Ich hänge die Lampe über den Tisch.
-Die Katze schläft unter dem Sofa.
+Ich stelle den Stuhl an den Tisch. || (١) أضع الكرسي عند الطاولة. (حركة)
+Der Stuhl steht an dem Tisch. || (٢) الكرسي عند الطاولة. (ثابت)
+Ich lege das Buch auf das Bett. || (٣) أضع الكتاب على السرير. (حركة)
+Das Buch liegt auf dem Bett. || (٤) الكتاب على السرير. (ثابت)
+Ich hänge die Lampe über den Tisch. || (٥) أعلّق المصباح فوق الطاولة. (حركة)
+Die Katze schläft unter dem Sofa. || (٦) القطة نائمة تحت الأريكة. (ثابت)
 ~~~
 
 **لماذا:** في ١ و ٣ و ٥ الفعل «تضع» ([[stellen]]، [[legen]]، [[hängen]])، أي حركة ← Akkusativ: [[den Tisch]]، [[das Bett]] (المحايد لا يتغيّر). وفي ٢ و ٤ و ٦ الشيء ثابت ← Dativ: [[dem Tisch]]، [[dem Bett]]، [[dem Sofa]]. و [[an dem]] تصير في الكلام [[am]]: [[Der Stuhl steht am Tisch]]. وفي (٦) ليس في [[schlafen]] حركة، فتكون Dativ.` },
             { lvl: 'سريع', t: R`**Ergänzen Sie: stellen, stehen, legen, liegen oder hängen.** (اختر الفعل وصرّفه) (١) Ich ___ die Tasse auf den Tisch. (٢) Der Teppich ___ vor dem Sofa. (٣) Wohin ___ du den Laptop? (تضعه ممدّدًا) (٤) Die Flaschen ___ im Kühlschrank. (قائمة) (٥) Wir ___ das Bild an die Wand.`,
               done: R`الخمسة صحيحة، وكل فعل مصرّف مع فاعله`,
               sol: R`~~~de
-Ich stelle die Tasse auf den Tisch.
-Der Teppich liegt vor dem Sofa.
-Wohin legst du den Laptop?
-Die Flaschen stehen im Kühlschrank.
-Wir hängen das Bild an die Wand.
+Ich stelle die Tasse auf den Tisch. || (١) أضع الفنجان على الطاولة.
+Der Teppich liegt vor dem Sofa. || (٢) السجادة أمام الأريكة.
+Wohin legst du den Laptop? || (٣) أين تضع الحاسوب المحمول؟ (حرفيًا: إلى أين)
+Die Flaschen stehen im Kühlschrank. || (٤) الزجاجات في الثلاجة. (stehen: قائمة)
+Wir hängen das Bild an die Wand. || (٥) نعلّق الصورة على الجدار.
 ~~~
 
 **لماذا:** (١) تضع كوبًا قائمًا ← [[stellen]]، و [[auf den Tisch]] في Akkusativ. (٢) السجادة ممدّدة وثابتة ← [[liegt]] + [[vor dem Sofa]]. (٣) [[Wohin]] = حركة، والحاسوب المحمول ممدّد ← [[legst]]. (٤) الزجاجات قائمة وثابتة ← [[stehen]] (جمع). (٥) اللوحة ← [[hängen]]. **الخطأ الشائع:** [[Ich stehe die Tasse]]: لا يأخذ [[stehen]] مفعولًا به.` },
@@ -1673,12 +1673,12 @@ Hinter der Tür hängt meine Jacke. || خلف الباب سترتي معلّقة
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الأخطاء؛ واحدة من الجمل صحيحة) (١) Ich lege den Teller in dem Schrank. (٢) Die Uhr hängt an die Wand. (٣) Wir stellen das Sofa ins Wohnzimmer. (٤) Mein Handy steht auf dem Tisch. (٥) Ich gehe zu die Bank. (٦) Die Kinder sitzen auf das Sofa.`,
               done: R`الأخطاء الخمسة مصحّحة، وعرفت أن (٣) صحيحة أصلًا`,
               sol: R`~~~de
-Ich lege den Teller in den Schrank.
-Die Uhr hängt an der Wand.
-Wir stellen das Sofa ins Wohnzimmer.
-Mein Handy liegt auf dem Tisch.
-Ich gehe zur Bank.
-Die Kinder sitzen auf dem Sofa.
+Ich lege den Teller in den Schrank. || (١) أضع الصحن في الخزانة.
+Die Uhr hängt an der Wand. || (٢) الساعة معلّقة على الجدار.
+Wir stellen das Sofa ins Wohnzimmer. || (٣) نضع الأريكة في غرفة المعيشة.
+Mein Handy liegt auf dem Tisch. || (٤) هاتفي على الطاولة.
+Ich gehe zur Bank. || (٥) أذهب إلى البنك.
+Die Kinder sitzen auf dem Sofa. || (٦) الأطفال جالسون على الأريكة.
 ~~~
 
 **لماذا:** (١) [[legen]] = حركة ← [[in den Schrank]]. (٢) الساعة ثابتة ← [[an der Wand]]. (٣) **صحيحة**: حركة و [[ins]] = [[in das]]. (٤) الهاتف ممدّد ← [[liegt]]. (٥) [[zu]] دائمًا Dativ: [[zu der]] ← [[zur]]. (٦) [[sitzen]] ثابت ← [[auf dem Sofa]].` },
@@ -1940,23 +1940,23 @@ f: Du musst nicht kommen.
             { lvl: 'سريع', t: R`**Ergänzen Sie: muss oder darf?** (أكمل بالشكل المناسب) (١) Im Kino ___ man nicht telefonieren. (٢) Man ___ den Müll trennen. (٣) Kinder ___ hier spielen. (٤) ___ ich hier parken? (٥) Du ___ nicht kommen, es ist kein Problem. (٦) Ab 22 Uhr ___ man leise sein.`,
               done: R`الستة صحيحة، والفرق بين (١) و (٥) واضح`,
               sol: R`~~~de
-Im Kino darf man nicht telefonieren.
-Man muss den Müll trennen.
-Kinder dürfen hier spielen.
-Darf ich hier parken?
-Du musst nicht kommen, es ist kein Problem.
-Ab 22 Uhr muss man leise sein.
+Im Kino darf man nicht telefonieren. || (١) ممنوع التحدث بالهاتف في السينما.
+Man muss den Müll trennen. || (٢) يجب فرز القمامة.
+Kinder dürfen hier spielen. || (٣) يُسمح للأطفال باللعب هنا.
+Darf ich hier parken? || (٤) هل يُسمح لي أن أركن سيارتي هنا؟
+Du musst nicht kommen, es ist kein Problem. || (٥) لست مضطرًا إلى المجيء، لا مشكلة.
+Ab 22 Uhr muss man leise sein. || (٦) ابتداءً من العاشرة ليلًا يجب الالتزام بالهدوء.
 ~~~
 
 **لماذا:** (١) ممنوع ← [[darf nicht]]. (٢) و (٦) إلزامي ← [[muss]]. (٣) مسموح ← [[dürfen]] (جمع). (٤) استئذان ← [[Darf ich]]. (٥) لست مضطرًا ← [[musst nicht]].` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie Sätze mit man.** (حوّل اللافتة إلى جملة بـ man) (١) [[Rauchen verboten]] (٢) [[Bitte leise sein!]] (٣) [[Hunde erlaubt]] (٤) [[Bitte Schuhe ausziehen]] (٥) [[Parken verboten]]`,
               done: R`٥ جمل بـ [[man]]، والممنوع بـ [[darf nicht]]، والمسموح بـ [[darf]]، والمطلوب بـ [[muss]]`,
               sol: R`~~~de
-Hier darf man nicht rauchen.
-Hier muss man leise sein.
-Hier darf man Hunde mitbringen.
-Hier muss man die Schuhe ausziehen.
-Hier darf man nicht parken.
+Hier darf man nicht rauchen. || (١) التدخين ممنوع هنا.
+Hier muss man leise sein. || (٢) يجب الالتزام بالهدوء هنا.
+Hier darf man Hunde mitbringen. || (٣) يُسمح هنا بإحضار الكلاب.
+Hier muss man die Schuhe ausziehen. || (٤) يجب خلع الحذاء هنا.
+Hier darf man nicht parken. || (٥) ممنوع ركن السيارات هنا.
 ~~~
 
 **لماذا:** [[verboten]] ← [[darf nicht]]، و [[erlaubt]] (مسموح) ← [[darf]]، و [[Bitte …]] ← [[muss]]. و [[ausziehen]] هنا = يخلع (الحذاء)، لا يترك الشقة: الفعل نفسه بمعنيين، والسياق يفرّق بينهما.` },
@@ -1986,12 +1986,12 @@ Nur für Bewohner. Schlüssel beim Hausmeister. || للسكان فقط. المف
             { lvl: 'تحدي', t: R`**Schreiben Sie eine Hausordnung.** (اكتب نظامًا لسكن طلاب) ٦ قواعد: ٢ بـ [[muss]]، و ٢ بـ [[darf nicht]]، وواحدة بـ [[darf]]، وواحدة بـ [[muss nicht]]. ويجب أن تكون كل قاعدة منطقية لسكن طلاب.`,
               done: R`٦ قواعد بالتوزيع المطلوب، والفعل المساعد في المكان الثاني والمصدر في الآخر، وقاعدة [[muss nicht]] معناها «ليس لازمًا» لا «ممنوع»`,
               sol: R`~~~de
-In der Küche muss jeder sein Geschirr spülen.
-Jede Woche muss eine Person den Müll rausbringen.
-Nach zweiundzwanzig Uhr darf man keine laute Musik hören.
-In den Zimmern darf man nicht rauchen.
-Gäste dürfen bis Mitternacht bleiben.
-Man muss nicht jeden Tag die Küche putzen, aber am Sonntag schon.
+In der Küche muss jeder sein Geschirr spülen. || في المطبخ يجب على كل واحد أن يغسل أطباقه.
+Jede Woche muss eine Person den Müll rausbringen. || كل أسبوع يجب على شخص واحد أن يُخرج القمامة.
+Nach zweiundzwanzig Uhr darf man keine laute Musik hören. || بعد العاشرة ليلًا ممنوع الاستماع إلى موسيقى صاخبة.
+In den Zimmern darf man nicht rauchen. || التدخين ممنوع في الغرف.
+Gäste dürfen bis Mitternacht bleiben. || يُسمح للضيوف بالبقاء حتى منتصف الليل.
+Man muss nicht jeden Tag die Küche putzen, aber am Sonntag schon. || ليس من اللازم تنظيف المطبخ كل يوم، لكن يوم الأحد نعم.
 ~~~
 
 هذا نموذج للإجابة.
