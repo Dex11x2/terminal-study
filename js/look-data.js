@@ -4,7 +4,7 @@
                (cover, header band, mark); buttons, links and progress stay the platform's blue (css/look.css)
    LOOK.gl     the sign on a 24 grid, one line weight for all
    LOOK.cover  what is inside the cover's window. Every line in it is copied from the course's own lessons or their real output
-               (tools/look-check.js proves it); {{ }} is the part in the course's colour
+               (checked against the lessons when written; change both together); {{ }} is the part in the course's colour
    LOOK.shots  pictures of pages the learner builds, taken from the projects' own solutions (img/look) */
 const LOOK = {
   paths: [
@@ -129,7 +129,7 @@ const LOOK = {
     go: ['f', 'main.go', ['{{package}} main', '{{import}} "fmt"', '{{var}} appName = "store"']],
     cpp: ['f', 'main.c', ['{{int}} main(void) {', '    {{int}} age = 22;', '    {{char}} grade = \'A\';']],
     angular: ['f', 'hello.ts', ['{{@Component}}({', '  selector: \'app-hello\',', '  template: `']],
-    vue: ['f', 'App.vue', ['{{<script setup}} lang="ts">', 'import { ref } from \'vue\'', 'const count = ref(0)', '{{</script>}}']],
+    vue: ['f', 'App.vue', ['{{<script setup}} lang="ts">', 'import { ref } from \'vue\'', 'const count = ref(0)', '{{<\/script>}}']],
     flutter: ['n', ['Scaffold(', 'Text(\'Hello World!\')']],
     rn: ['t', '$ ', ['npx {{create-expo-app}}@latest rn-lab', 'cd rn-lab', 'npx {{expo}} start']],
     kotlin: ['f', 'hello.kt', ['{{fun}} main() {', '    {{val}} city = "Cairo"', '    {{var}} score = 10']],

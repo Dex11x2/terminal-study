@@ -394,7 +394,7 @@ function xPlayer(){
   // the bar: back to the course, contents, the course's mark, the lesson, today's points, the look, one page
   top.querySelector('.lp-x').innerHTML = xIcon('right', 22);
   top.querySelector('.lp-x').insertAdjacentHTML('afterend', '<button type="button" class="x-con" aria-expanded="false">'+xIcon('list', 20)+'<span>المحتوى</span></button>'+xMark(shell, 34)+
-    '<div class="x-ttl"><b'+(lang ? ' lang="'+langCode()+'"' : '')+'>'+xBdi(c)+'</b>'+(it[1] ? '<span>'+esc(xDig(it[1]))+'</span>' : '')+'</div>');
+    '<div class="x-ttl"><b'+(lang ? ' lang="'+langCode()+'"' : '')+(/[ء-ي]/.test(c) ? '' : ' dir="ltr"')+'>'+xBdi(c)+'</b>'+(it[1] ? '<span>'+esc(xDig(it[1]))+'</span>' : '')+'</div>');
   top.querySelector('.lp-full').innerHTML = xIcon('page', 21);
   top.querySelector('.lp-full').insertAdjacentHTML('beforebegin', btn('x-th', '', ''));
   foot.querySelector('.lp-back').after(top.querySelector('.lp-n'));

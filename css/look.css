@@ -249,7 +249,7 @@ code{font-family:var(--mono);font-size:.92em;background:var(--sf2);color:inherit
 .x-old .unit-two{display:block;margin:0;padding:0;border:0;background:none}.x-old :is(.goal,.projbox,.unit-two>div){border:0;background:none;padding:0;margin:0 0 16px;border-radius:0}.x-old h4{font:700 var(--t2)/1.5 var(--sans);color:var(--ink);margin:0 0 8px;padding:0;background:none;border:0}
 .x-old .goal ul{padding-inline-start:20px;margin:0}.x-old .goal li{margin:4px 0}.uf-p{color:var(--sub);margin:0 0 12px}
 .projlist{list-style:none;margin:0;padding:0;counter-reset:none}.projlist>li{border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:20px 0;margin:0;display:block}.projlist>li::before{content:none}.projlist>li>b{font-size:var(--t3)}.projlist>li>span{display:block;margin-top:8px}
-.projlist em.lv{display:inline-block;font:700 var(--t1)/1.4 var(--sans);color:var(--hs);background:var(--ht);border:0;border-radius:5px;padding:2px 10px;margin-inline-end:10px;min-height:0}
+.projlist em.lv{display:inline-block;height:auto;font:700 var(--t1)/1.4 var(--sans);color:var(--hs);background:var(--ht);border:0;border-radius:5px;padding:2px 10px;margin-inline-end:10px;min-height:0}
 .empty{border:0;background:none;padding:24px 0;color:var(--sub);text-align:start}.empty button{color:var(--blue);background:none;border:0;font:inherit;font-weight:700;cursor:pointer}
 
 /* ---------- the content of a lesson: 18px text, about 70 characters, room between blocks ---------- */
@@ -296,7 +296,7 @@ article.cmd blockquote,article.cmd :is(.note,.tip,.callout){border:0;background:
 .x-wb :is(.term,.live,code){background:var(--sf)}.x-wb :is(.term,.live){box-shadow:0 0 0 1px var(--line)}.x-wb :is(td,th,pre) code,.x-wb pre{background:none}
 .x-lsw{display:none}
 /* contents */
-.x-lp .lp-side{display:flex;flex-direction:column;position:fixed;inset:64px 0 0 auto;top:64px;width:min(380px,88vw);max-height:none;height:auto;z-index:21;background:var(--sf);box-shadow:var(--sh);border:0;border-radius:0;padding:0 0 24px;margin:0;overflow:auto;transform:translateX(105%);visibility:hidden;transition:transform .25s var(--e),visibility .25s}.x-open .lp-side{transform:none;visibility:visible}
+.x-lp .lp-side{display:flex;flex-direction:column;position:fixed;inset:64px 0 0 auto;top:64px;width:min(380px,88vw);max-height:none;height:auto;align-self:stretch;z-index:21;background:var(--sf);box-shadow:var(--sh);border:0;border-radius:0;padding:0 0 24px;margin:0;overflow:auto;transform:translateX(105%);visibility:hidden;transition:transform .25s var(--e),visibility .25s}.x-open .lp-side{transform:none;visibility:visible}
 .x-lscr{position:fixed;inset:64px 0 0;z-index:20;background:var(--shade);opacity:0;visibility:hidden;transition:.2s}.x-open .x-lscr{opacity:1;visibility:visible}
 .x-lp .lp-side-c{display:none}.x-lp .lp-side .lp-side-h{position:static;margin:0;padding:24px 24px 8px;font:700 var(--t3)/1.5 var(--sans);color:var(--ink);background:none}
 .x-lp .lp-side :is(ol,ul){list-style:none;margin:0;padding:0;border:0}.x-lp .lp-side li{margin:0;padding:0;background:none;border:0}.x-lp .lp-side li::before,.x-lp .lp-side li::after{content:none}
@@ -328,7 +328,7 @@ article.cmd blockquote,article.cmd :is(.note,.tip,.callout){border:0;background:
 
 @layer xforce{
   body.lp-on main.shell{display:block!important}
-  .lp-intro .cmd-h,.lp-intro .cmd-h .name{text-align:start!important}
+  .lp-intro .cmd-h{text-align:start!important}.lp-intro .cmd-h .name{text-align:right!important}
   .lp-intro .cmd-h .name,body:not(.lang) .lp-intro .cmd-h .name{font:700 34px/1.35 "Source Sans 3","Noto Sans Arabic",sans-serif!important;color:inherit!important;display:block;background:none!important;padding:0!important}
   .lp-intro .cmd-h .lnum{color:var(--hs)!important;font-size:16px!important}
   .lp-intro{padding-top:0!important}
@@ -352,3 +352,42 @@ article.cmd blockquote,article.cmd :is(.note,.tip,.callout){border:0;background:
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{#x-top,#x-foot,#x-after,.x-cside,.x-cbar,.x-cqs,#x-rev,#x-proj,#x-can,.x-more,.lp-top,.lp-foot,.lp-side,.x-div,.x-lsw,.x-wt{display:none!important}.x-cwrap{display:block}.x-lp{position:static;display:block}.x-lp .lp-body,.x-wb{overflow:visible}.x-lp .lp-step[hidden]{display:block!important}.x-ub{padding:0}}
+
+/* ---------- the solution button: easy to find, quiet next to the exercise ---------- */
+.psol--sol{margin:16px 0 8px;box-shadow:none;overflow:visible}
+.psol--sol>summary,.psol--sol[open]>summary{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-height:48px;padding:10px 18px;margin:0;border:0;border-radius:var(--r);background:var(--tint);color:var(--blue);font:400 var(--t2)/1.4 var(--sans);list-style:none;filter:none;transition:background .15s}
+.psol--sol>summary::-webkit-details-marker{display:none}
+.psol--sol>summary:hover{filter:none;box-shadow:inset 0 0 0 1.5px var(--blue)}
+.psol--sol>summary::after{content:"";flex:none;margin-inline-start:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.psol--sol[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.psol--sol>summary .psol-h{color:var(--sub);font-size:var(--t1);opacity:1;font-weight:400}
+.psol--sol .psol-b{padding:20px 0 8px}
+.x-lp .lp-xp .lp-fx{inset:auto;top:calc(100% - 2px);inset-inline-start:8px}
+
+/* ---------- word cards: the stripe on top carries der/die/das ---------- */
+:is(.lp-step,.cmd,.projbox) .de-wi{--at:var(--hl);border:1px solid var(--line);border-radius:12px;background:var(--sf);box-shadow:inset 0 4px 0 var(--at);padding:18px 16px 14px}
+:is(.lp-step,.cmd,.projbox) .de-wi:has(.art-der){--at:var(--art-der)}
+:is(.lp-step,.cmd,.projbox) .de-wi:has(.art-die){--at:var(--art-die)}
+:is(.lp-step,.cmd,.projbox) .de-wi:has(.art-das){--at:var(--art-das)}
+@layer xforce{:is(.lp-step,.cmd,.projbox) .de-wi{border-top:1px solid var(--line)!important}}
+.psol--sol>summary span{line-height:1.5}
+
+/* labels over a terminal or an output, in both themes */
+.term .term-bar,.term .term-bar span{color:var(--sub);opacity:1}
+/* the global min-width is for the old wide command table */
+.x-qry table{min-width:0}
+/* listen buttons wear the platform's blue; the slow one stays quiet */
+:is(.lp-step,.cmd,.projbox) .say-b{background:var(--blue);color:var(--on-blue);box-shadow:none}
+:is(.lp-step,.cmd,.projbox) .say-b.say-slow{background:var(--sf);color:var(--ink);box-shadow:none;border:1px solid var(--field)}
+.x-lp .lp-xp .lp-fx{color:var(--lp-gold)}
+.term .pr,.term .cm{color:var(--sub)}
+:is(.lp-step,.cmd,.projbox) .dict-go{background:var(--blue);color:var(--on-blue);box-shadow:none;border-radius:var(--r);min-height:44px}
+/* the cover is drawn for a card; the search results show it at two thirds */
+.x-rgp .x-win>span{zoom:.62}
+/* text on the green of a right answer: white on the dark green, dark on the light one */
+:root{--on-ok:#fff}:root[data-theme="dark"]{--on-ok:#12203C}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--on-ok:#12203C}}
+:is(.lp-step,.cmd,.projbox) .hq-o.right,.ord.ok .ord-a .ord-t{background:var(--ok);border-color:var(--ok);color:var(--on-ok)}.hq-o.right .hq-oa{opacity:1}
+.lp-steps-btn,.lp-step .try .done:has(input:checked){background:none;color:var(--ok);box-shadow:none}
+/* single lines (no speaker): the translation starts under its sentence */
+.de-l:not([class*="de-who-"])>.de-ar{text-align:left;padding-left:90px}
+.x-lp .lp-xp .lp-fx{top:0;inset-inline-start:calc(100% + 2px)}

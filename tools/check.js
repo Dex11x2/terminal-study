@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => !f.endsWith('app.js'));
+const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => !/(app|look)\.js$/.test(f)); // these two need the page
 // afterEvaluate: the promises of runJsCheck settle inside runInContext, so its timeout also stops a test that never ends
 const ctx = vm.createContext({ console }, { microtaskMode: 'afterEvaluate' });
 const tabOrigin = {};
@@ -27,11 +27,24 @@ for (const f of files) {
   try { vm.runInContext(code, ctx, { filename: f }); }
   catch (e) { console.error('✗ ' + f + ': الملف فيه غلطة JavaScript ومش هيتقري:\n  ' + e.message); process.exit(1); }
 }
+for (const f of ['js/app.js', 'js/look.js']) {
+  try { new vm.Script(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f }); }
+  catch (e) { console.error('✗ ' + f + ': الملف فيه غلطة JavaScript ومش هيتقري:\n  ' + e.message); process.exit(1); }
+}
 const { DATA, DEEP, BREAK, SOL, CMP, MISSIONS, CHECK, TEACH, PRACTICE, CI, PRE, REF } = vm.runInContext('({DATA, DEEP, BREAK, SOL, CMP, MISSIONS, CHECK, TEACH, PRACTICE, CI, PRE, REF})', ctx);
 
 const errors = [], warnings = [];
 const err = (where, msg) => errors.push(where + ': ' + msg);
 const warn = (where, msg) => warnings.push(where + ': ' + msg);
+// every course has its own colour, sign and cover, and stands in a path (js/look-data.js); every picture named there exists
+{
+  const { LOOK, TAB_META } = vm.runInContext('({LOOK, TAB_META})', ctx), inPath = LOOK.paths.flatMap(p => p[1]);
+  for (const k of Object.keys(DATA)) {
+    for (const part of ['hue', 'gl', 'cover']) if (!LOOK[part][k]) err('js/look-data.js', 'الكورس «' + k + '» مالوش ' + part);
+    if (!inPath.includes(k)) err('js/look-data.js', 'الكورس «' + k + '» مش موجود في أي مسار في LOOK.paths');
+  }
+  for (const s of LOOK.shots) if (!fs.existsSync(path.join(ROOT, 'img', 'look', s[0] + '.jpg'))) err('js/look-data.js', 'صورة ناقصة: img/look/' + s[0] + '.jpg');
+}
 const FLAGS = [undefined, 'danger', 'script', 'keys', 'term', 'console'];
 const exampleLines = ex => ex.split('\n').filter(l => l.trim() && !/^\s*(#(?!(?:include|define|pragma|ifdef|ifndef|endif)\b|[A-Za-z_$][\w$]*\s*[=;(])|\/\/|REM\b)/.test(l)); // #name = ... is a JS private field, not a comment
 // في اللغات دي # مش تعليق (في C و C++ بيبقى أمر preprocessor)، فلو المثال فيه «# 1. شرح» الطالب هينسخ كود مش بيتعمله compile
