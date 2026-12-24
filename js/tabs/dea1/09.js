@@ -63,11 +63,17 @@ Karim: Vielen Dank! Auf Wiedersehen! || شكرًا جزيلًا! إلى اللق
         { lvl: 'متوسط', t: R`تحويل المال`, what: R`املأ استمارة تحويل بنكي لدفع إيجار شهر لمؤجّر متخيّل، واكتب ٤ جمل تشرح فيها خانات المستلم و IBAN والمبلغ والغرض لشخص وصل إلى ألمانيا حديثًا.`,
           done: R`الخانات الخمس الأساسية مملوءة (اسم المستلم، و IBAN، والمبلغ، والغرض، والتوقيع)، و ٤ جمل شرح بالألمانية`,
           sol: R`~~~text Überweisung
-Empfänger:          Klaus Wagner                      المستلم: كلاوس ڤاغنر
-IBAN:               DE00 1234 5678 9012 3456 78       رقم الحساب الدولي
-Betrag:             650,00 €                          المبلغ: ٦٥٠ يورو
-Verwendungszweck:   Miete März, Wohnung 2. OG links   الغرض: إيجار مارس، الشقة اليسرى في الطابق الثاني
-Datum, Unterschrift: 01.03., Karim Hassan             التاريخ والتوقيع: ١ مارس، كريم حسن
+Empfänger:          Klaus Wagner
+  المستلم: كلاوس ڤاغنر
+IBAN:               DE00 1234 5678 9012 3456 78
+  رقم الحساب الدولي
+Betrag:             650,00 €
+  المبلغ: ٦٥٠ يورو
+Verwendungszweck:   Miete März, Wohnung 2. OG links
+  الغرض: إيجار مارس،
+  الشقة اليسرى في الطابق الثاني
+Datum, Unterschrift: 01.03., Karim Hassan
+  التاريخ والتوقيع: ١ مارس، كريم حسن
 ~~~
 
 ~~~de
@@ -401,11 +407,16 @@ Man zieht im Erdgeschoss eine Nummer, im Wartebereich. || (٤) يسحب المر
             { lvl: 'تطبيق', t: R`**Füllen Sie das Formular aus.** (املأ الاستمارة من الكلام) [[Ich heiße Nora Fawzi, ich bin am 3. Juli 1995 in Kairo geboren und bin Ägypterin. Seit dem 1. Mai wohne ich in der Rosenstraße 4, 53111 Bonn. Mein Vermieter heißt Peter Klein.]] املأ: Familienname / Geburtsort / Staatsangehörigkeit / Tag des Einzugs / Name des Wohnungsgebers`,
               done: R`الخانات الخمس صحيحة، والمعلومة وحدها`,
               sol: R`~~~text Anmeldung
-Familienname:              Fawzi         اسم العائلة: فوزي
-Geburtsort:                Kairo         مكان الميلاد: القاهرة
-Staatsangehörigkeit:       ägyptisch     الجنسية: مصرية
-Tag des Einzugs:           01.05.        يوم الانتقال إلى السكن: ١ مايو
-Name des Wohnungsgebers:   Peter Klein   اسم المؤجّر: بيتر كلاين
+Familienname:              Fawzi
+  اسم العائلة: فوزي
+Geburtsort:                Kairo
+  مكان الميلاد: القاهرة
+Staatsangehörigkeit:       ägyptisch
+  الجنسية: مصرية
+Tag des Einzugs:           01.05.
+  يوم الانتقال إلى السكن: ١ مايو
+Name des Wohnungsgebers:   Peter Klein
+  اسم المؤجّر: بيتر كلاين
 ~~~
 
 **لماذا:** [[Staatsangehörigkeit]] تُكتب صفةً ([[ägyptisch]]) أو اسمَ البلد. و [[Tag des Einzugs]] = يوم الانتقال إلى السكن، لا يوم الميلاد. و [[Wohnungsgeber]] = المؤجّر. وهذه بالضبط طريقة Schreiben Teil 1.` },
@@ -1865,7 +1876,7 @@ f: Ich bin immer erreichbar.
               sol: R`~~~text
 die Wohnung     (١) الشقة
 der Lehrer      (٢) المعلّم
-der Lehrer      (٣) المعلّم (مذكّر die Lehrerin)
+der Lehrer      (٣) المعلّم (للرجل)
 die Anmeldung   (٤) التسجيل
 die Spielerin   (٥) اللاعبة
 der Besucher    (٦) الزائر
@@ -1875,12 +1886,18 @@ der Besucher    (٦) الزائر
             { lvl: 'سريع', t: R`**Welcher Artikel?** (ما أداة الكلمة المركّبة؟) (١) Haus + Tür (٢) Kinder + Garten (٣) Bus + Haltestelle (٤) Telefon + Nummer (٥) Hand + Tasche (٦) Geburts + Tag`,
               done: R`الست صحيحة، والأداة من الكلمة الأخيرة في كل واحدة`,
               sol: R`~~~text
-die Haustür          (die Tür)           (١) باب البيت
-der Kindergarten     (der Garten)        (٢) روضة الأطفال
-die Bushaltestelle   (die Haltestelle)   (٣) محطة الحافلات
-die Telefonnummer    (die Nummer)        (٤) رقم الهاتف
-die Handtasche       (die Tasche)        (٥) حقيبة اليد
-der Geburtstag       (der Tag)           (٦) عيد الميلاد
+die Haustür          (die Tür)
+  (١) باب البيت
+der Kindergarten     (der Garten)
+  (٢) روضة الأطفال
+die Bushaltestelle   (die Haltestelle)
+  (٣) محطة الحافلات
+die Telefonnummer    (die Nummer)
+  (٤) رقم الهاتف
+die Handtasche       (die Tasche)
+  (٥) حقيبة اليد
+der Geburtstag       (der Tag)
+  (٦) عيد الميلاد
 ~~~
 
 **لماذا:** الأداة دائمًا من الكلمة **الأخيرة**، والأولى تصفها فقط: [[Kindergarten]] «حديقة» (للأطفال)، لذلك [[der]] مثل [[der Garten]]. و [[Haustür]] «باب» (البيت)، لذلك [[die]] مثل [[die Tür]]. **الخطأ الشائع:** أن تأخذ أداة الكلمة الأولى ([[das Haus]] ← «das Haustür»).` },
@@ -1891,18 +1908,23 @@ Das Museum kostet nichts. Der Eintritt ist kostenlos. || (١) المتحف لا 
 Er hat keine Arbeit. Er ist arbeitslos. || (٢) ليس لديه عمل. هو عاطل عن العمل.
 Den Mann kenne ich nicht. Er ist mir unbekannt. || (٣) لا أعرف هذا الرجل. هو غير معروف لي.
 Du kannst mich immer anrufen. Ich bin immer erreichbar. || (٤) يمكنك أن تتصل بي دائمًا. يمكن الوصول إليّ في أي وقت.
-Das geht nicht! Das ist unmöglich! || (٥) هذا لا يصح! هذا مستحيل!
+Das geht nicht! Das ist unmöglich! || (٥) هذا لا يمكن! هذا مستحيل!
 ~~~
 
 **لماذا:** «بلا تكاليف» ← [[die Kosten]] + [[-los]]. «بلا عمل» ← [[Arbeit]] + [[-los]]. «غير معروف» ← [[un-]] + [[bekannt]]. «يمكن الوصول إليه» ← [[erreichen]] + [[-bar]]. «غير ممكن» ← [[un-]] + [[möglich]].` },
             { lvl: 'تطبيق', t: R`**Teilen Sie die Wörter.** (قسّم الكلمات وافهمها) قسّم كل كلمة، واذكر معناها وأداتها: (١) Abfahrtszeit (٢) Kinderzimmer (٣) Sprachkurs (٤) Wohnungstür (٥) Fahrkartenautomat`,
               done: R`الخمس مقسّمة صحيحًا، والمعنى مفهوم، والأداة من الجزء الأخير`,
               sol: R`~~~text
-die Abfahrtszeit      = Abfahrt + Zeit          موعد المغادرة
-das Kinderzimmer      = Kinder + Zimmer         غرفة الأطفال
-der Sprachkurs        = Sprache + Kurs          دورة لغة
-die Wohnungstür       = Wohnung + Tür           باب الشقة
-der Fahrkartenautomat = Fahrkarte + Automat     آلة التذاكر
+die Abfahrtszeit      = Abfahrt + Zeit
+  موعد المغادرة
+das Kinderzimmer      = Kinder + Zimmer
+  غرفة الأطفال
+der Sprachkurs        = Sprache + Kurs
+  دورة لغة
+die Wohnungstür       = Wohnung + Tür
+  باب الشقة
+der Fahrkartenautomat = Fahrkarte + Automat
+  آلة التذاكر
 ~~~
 
 **لماذا:** في كل كلمة الجزء الأخير هو «الشيء نفسه» وأداته، وما قبله يحدد «أيّ واحد». و [[s]] في [[Abfahrtszeit]] و [[Wohnungstür]] حرف ربط فقط. و [[Sprache]] تفقد [[e]] في [[Sprachkurs]]. لا يلزمك حفظ هذه القواعد، يكفي أن تعرف كيف تقسّم.` },
@@ -2091,12 +2113,12 @@ Sehr geehrte Damen und Herren, … Mit freundlichen Grüßen || (٤) الساد�
             { lvl: 'تطبيق', t: R`**Schreiben Sie eine E-Mail.** (Schreiben Teil 2 مرة أخرى) [[Sie haben Ihren Ausweis verloren. Schreiben Sie eine E-Mail an das Bürgeramt.]] النقاط: ماذا حدث؟ ماذا تحتاج؟ اسأل عن موعد.`,
               done: R`نحو ٣٠ كلمة، والنقاط الثلاث، والشكل الرسمي، و Perfekt في النقطة الأولى`,
               sol: R`~~~de
-Sehr geehrte Damen und Herren, || السادة المحترمون،
-ich habe gestern meinen Ausweis verloren. || أضعت بطاقة هويتي أمس.
-Ich brauche einen neuen Ausweis. || أحتاج إلى بطاقة هوية جديدة.
-Wann kann ich einen Termin bekommen? || متى يمكنني أن أحصل على موعد؟
-Mit freundlichen Grüßen || مع خالص التحية
-Nora Fawzi || نورا فوزي
+f: Sehr geehrte Damen und Herren, || السادة المحترمون،
+f: ich habe gestern meinen Ausweis verloren. || أضعت بطاقة هويتي أمس.
+f: Ich brauche einen neuen Ausweis. || أحتاج إلى بطاقة هوية جديدة.
+f: Wann kann ich einen Termin bekommen? || متى يمكنني أن أحصل على موعد؟
+f: Mit freundlichen Grüßen || مع خالص التحية
+f: Nora Fawzi || نورا فوزي
 ~~~
 
 هذا نموذج للإجابة.
