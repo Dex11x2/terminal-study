@@ -2812,6 +2812,18 @@ module.exports = { canSee, menu, SECTIONS, ROLES };
 
 **السبب:** نادية عندها مصفوفة مخصّصة من السنة اللي فاتت، لما كان فيه قسمين. المصفوفة بتستبدل الدور، و [[rooms]] مش فيها. مفيش bug، ومفيش حد منعها.
 
+**عايز تشوفها بنفسك؟** معمل درس «docker exec -i app node -» بكل ملفاته، ما عدا [[access.js]] اللي فوق (فيه [[rooms: true]] للموظفين). ابني الصورة تاني، وافتح البورت على جهازك بس:
+
+~~~bash
+docker build -t library-api .
+docker run -d --rm --name library-api --network library -p 127.0.0.1:3181:3000 \
+  -e MONGODB_URI='mongodb://root:lab-only@library-db:27017/library?authSource=admin' library-api
+docker exec library-api node seed.js
+curl -s -H "x-user: nadia@lab.test" http://127.0.0.1:3181/api/me
+~~~
+
+(لو [[library-api]] القديم لسه شغّال: [[docker stop library-api]] الأول. و [[seed.js]] بيمسح اليوزرز ويحطّهم من الأول، في المعمل بس.)
+
 ---
 
 ## الحل
@@ -2966,6 +2978,9 @@ samir@lab.test books -> books,loans,rooms زاد: loans، rooms
 القاعدة الجديدة أحسن على المدى الطويل. بس قبلها migration: كل قسم ساكت في المصفوفات القديمة يتكتب [[read: false]] صراحة، وبعدها السكربت ده لازم يطلّع صفر «زاد»، وبعدها تغيّر القاعدة، وبعدها المدير يفتح لنادية.
 
 أي تعديل في الصلاحيات، اطبع **مين زاد له إيه** قبل ما تنشره. اللي اتمنع بالغلط هيكلّمك. اللي اتفتح له بالغلط لأ.` },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: "const ROLES = { staff: { books: true, rooms: true } };\nconst canSee = (user, s) => user.permissions?.length\n  ? user.permissions.some((p) => p.section === s && p.read)\n  : ROLES[user.role]?.[s] === true;\nconst old = [{ section: 'books', read: true }];\nconsole.log(canSee({ role: 'staff' }, 'rooms'), canSee({ role: 'staff', permissions: old }, 'rooms'), canSee({ role: 'staff', permissions: [] }, 'rooms'));", expect: ["true false true"] },
           ],
           ref: [
             { t: "git status -sb (branch header, behind)", url: "https://git-scm.com/docs/git-status" },

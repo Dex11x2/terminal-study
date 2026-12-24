@@ -1046,7 +1046,7 @@ const mongoose = require("mongoose");
 docker exec -i library-api node - < read.js
 ~~~
 
-~~~text
+~~~text (كل صلاحية متجمّعة هنا في سطر، وعندك كل خاصية في سطر)
 {
   "_id": "6b2c88e3bd55b75e07efec61",
   "email": "nadia@lab.test",
