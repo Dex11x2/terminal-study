@@ -3490,7 +3490,360 @@ node names.mjs
           ci: [
             { os: ["ubuntu", "macos", "windows"], sh: "node", run: "const text = 'export default [\\n  { name: \"a\", photo: \"a.jpg\" },\\n  { name: \"b\", photo: \"b.jpg\" },\\n];';\nconst seen = [...text.matchAll(/^\\s*photo: \"([^\"]+)\"/gm)].length;\nconst real = text.split('photo:').length - 1;\nconsole.log(seen, real);", expect: ["0 2"] },
           ],
-        }
+        },
+        {
+          cmd: "الاسم متعرّف قدامك والمتصفح بيقول is not defined",
+          title: R`openTab is not defined والدالة مكتوبة قدامك: الملف كله متنفّذش`,
+          pre: ["js/hoisting و TDZ", "js/اقرا رسالة الخطأ في JavaScript"],
+          learn: R`تفرّق بين خطأ بيوقف **سطر** وخطأ بيلغي **ملف كامل**، وتلاقي الأصل بأمر واحد ([[node --check]])، وتعرف كمان إمتى الأمر ده يقول «تمام» والصفحة لسه مكسورة.`,
+          out: R`غلطة واحدة في سطر ١١، و [[openTab is not defined]] في ملف تاني خالص.`,
+          desc: R`صفحة منيو مطعم. زوّدت شارة «مفتوح / مقفول» فوق، وعملت تحديث: الشارة علامة استفهام، والقايمة فاضية، والـ Console بيقول:
+
+[[Uncaught ReferenceError: openTab is not defined]]
+
+تفتح [[app.js]]، و [[openTab]] موجودة ومكتوبة صح ومحدش لمسها. الطبيعي إنك تفضل تبص عليها ساعة. هي بريئة.`,
+          example: R`node --check app.js
+grep -n "isOpen" *.js`,
+          try: R`في مشروعك كرّر أي [[const]] في آخر ملف، وافتح الصفحة. كام حاجة ملهاش علاقة وقفت؟ وبعدين شغّل [[node --check]] على الملف.`,
+          flag: "script",
+          deep: {
+            why: R`الرسالة اللي بتبان للناس هي **آخر** واحدة، والسبب في **أول** واحدة. واللي بيصدّق الأخيرة بيعدّل كود سليم.`,
+            how: R`المتصفح بيعمل خطوتين: بيقرا الملف كله ويفهمه (**parse**)، وبعدها ينفّذه سطر سطر. [[SyntaxError]] بيقع في الأولى، فولا سطر بيتنفّذ، حتى اللي فوق الغلطة. أي ملف تاني مستني اسم منه هيقول [[is not defined]].
+
+[[ReferenceError]] بيقع في التانية: اللي قبله اتنفّذ، واللي بعده لأ.`,
+            when: R`اسم موجود في الكود ومش موجود وقت التشغيل. وأول ما كذا حاجة ملهاش علاقة ببعض تقف مع بعض: ده شكل ملف كامل راح.`,
+            mistakes: R`تصلّح آخر سطر أحمر. تغيّر [[const]] لـ [[var]] عشان الرسالة تسكت، فتاخد [[undefined]] مكانها. تسمّي اسم جديد من غير [[grep]]. وتقول «البناء نجح» من غير ما تفتح الناتج.`
+          },
+          teach: R`## المعمل
+
+~~~js menu.js
+const MENU = {
+  pizza: ["مارجريتا", "خضار"],
+  drinks: ["ليمون", "شاي"],
+};
+~~~
+
+~~~js app.js
+const KEYS = { tab: "last-tab" };
+const isOpen = (hour) => hour >= 10 && hour < 23;
+
+function openTab(id) {
+  document.querySelector("#list").innerHTML =
+    MENU[id].map((name) => $__bt<li>$__{name}</li>$__bt).join("");
+  localStorage.setItem(KEYS.tab, id);
+}
+
+const badge = document.querySelector("#badge");
+const isOpen = isOpen(new Date().getHours());
+badge.textContent = isOpen ? "مفتوح" : "مقفول";
+~~~
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>منيو</title>
+<h1>منيو المطعم <small id="badge">؟</small></h1>
+<ul id="list"></ul>
+<script src="menu.js"></script>
+<script src="app.js"></script>
+<script>
+  openTab("pizza");
+</script>
+</html>
+~~~
+
+---
+
+## التضييق
+
+**١. اقرا أول سطر أحمر، مش آخر واحد.** الـ Console فيه اتنين:
+
+~~~text Chrome
+Uncaught SyntaxError: Identifier 'isOpen' has already been declared      app.js:11
+Uncaught ReferenceError: openTab is not defined                          index.html:10
+~~~
+
+الأول بيقول «الاسم ده متعرّف قبل كده». مفيهوش أي ذكر لـ [[openTab]]، عشان كده بيتطنّش.
+
+**٢. نوعه إيه؟** [[SyntaxError]] يعني [[app.js]] متنفّذش منه ولا سطر. اتأكد من الـ Console: [[typeof openTab]] بيقول [["undefined"]]، و [[typeof MENU]] بيقول [["object"]]. يبقى ملف عاش وملف مات.
+
+**٣. أكّد من غير متصفح:**
+
+~~~text node --check app.js
+app.js:11
+const isOpen = isOpen(new Date().getHours());
+      ^
+
+SyntaxError: Identifier 'isOpen' has already been declared
+~~~
+
+[[--check]] بيقرا الملف ومبينفّذوش. ولو سليم مبيطبعش حاجة، ورقم الخروج صفر.
+
+**٤. مين التاني؟**
+
+~~~text grep -n "isOpen" *.js
+app.js:2:const isOpen = (hour) => hour >= 10 && hour < 23;
+app.js:11:const isOpen = isOpen(new Date().getHours());
+app.js:12:badge.textContent = isOpen ? "مفتوح" : "مقفول";
+~~~
+
+سطر ٢ دالة بتسأل، وسطر ١١ إجابة. حاجتين مختلفتين بنفس الاسم.
+
+**الحل:** اسم للإجابة: [[const openNow = isOpen(…)]]. الشارة كتبت «مفتوح» والقايمة رجعت.
+
+**اللي اترفض:** [[let]] (نفس الخطأ بالظبط)، و [[var]] ([[Identifier 'isOpen' has already been declared]] برضه، لأن الأولى [[const]])، ومسح سطر ٢ (كان بيستخدمه حد تاني).
+
+---
+
+## التكرار في ملف غير التكرار في ملفين
+
+[[node:vm]] بيشغّل كود زي ما المتصفح بيشغّل [[<script>]] ورا التاني في نفس الصفحة:
+
+~~~js two.mjs
+import vm from "node:vm";
+
+// كل عنصر في القايمة = <script> لوحده، وكلهم في نفس الصفحة
+function page(...scripts) {
+  const lines = [];
+  const context = vm.createContext({ log: (x) => lines.push(x) });
+  scripts.forEach((code, i) => {
+    try { new vm.Script(code, { filename: $__bts$__{i + 1}.js$__bt }).runInContext(context); }
+    catch (e) { lines.push($__bts$__{i + 1}: $__{e.name}: $__{e.message}$__bt); }
+  });
+  return lines;
+}
+
+console.log("نفس الملف       ", page($__btlog("start"); const a = 1; const a = 2;$__bt));
+console.log("ملفين const     ", page($__btconst a = 1; log("one");$__bt, $__btlog("two"); const a = 2;$__bt, $__btlog(a);$__bt));
+console.log("ملفين function  ", page($__btfunction hi() { return "old"; }$__bt, $__btfunction hi() { return "new"; }$__bt, $__btlog(hi());$__bt));
+console.log("ملفين var       ", page($__btvar a = 1;$__bt, $__btvar a = 2;$__bt, $__btlog(a);$__bt));
+~~~
+
+~~~text node two.mjs
+نفس الملف        [ "s1: SyntaxError: Identifier 'a' has already been declared" ]
+ملفين const      [
+  'one',
+  "s2: SyntaxError: Identifier 'a' has already been declared",
+  1
+]
+ملفين function   [ 'new' ]
+ملفين var        [ 2 ]
+~~~
+
+| التكرار | اللي بيحصل |
+|---|---|
+| [[const]] مرتين في ملف | الملف كله راح، حتى [[start]] اللي في الأول |
+| [[const]] في ملفين | الأول تمام، **والتاني كله** راح |
+| [[function]] في ملفين | مفيش خطأ. الجديدة داست على القديمة **في صمت** |
+| [[type="module"]] | كل ملف ليه أسامي لوحده، فمفيش خناقة أصلًا |
+
+السطر التالت أخطرهم: مفيش أحمر، والسلوك اتغيّر.
+
+---
+
+## وساعات [[node --check]] بيقول تمام والصفحة مكسورة
+
+نفس الموقع ليه نسخة «ملف واحد»: سكربت بيلزق كل الملفات في [[<script>]] واحد عشان يتبعت على واتساب. الموقع شغال، والنسخة بتفتح فاضية.
+
+~~~js theme.js
+// theme.js: لو ملف العلامات اتحمّل، علّم الصفحة الحالية
+if (typeof mark === "function") mark("home");
+~~~
+
+~~~js marks.js
+const MARKS = { home: "★", cart: "●" };
+function mark(id) {
+  console.log("mark:", MARKS[id]);
+}
+~~~
+
+~~~js pages.mjs
+import fs from "node:fs";
+import vm from "node:vm";
+const read = (f) => fs.readFileSync(f, "utf8");
+const run = (label, scripts) => {
+  const context = vm.createContext({ console });
+  try { for (const code of scripts) vm.runInContext(code, context); console.log(label, "ok"); }
+  catch (e) { console.log(label, $__bt$__{e.name}: $__{e.message}$__bt); }
+};
+run("سكريبتين:", [read("theme.js"), read("marks.js")]);
+run("سكريبت واحد:", [read("theme.js") + read("marks.js")]);
+~~~
+
+~~~text node pages.mjs
+سكريبتين: ok
+سكريبت واحد: ReferenceError: Cannot access 'MARKS' before initialization
+~~~
+
+ولا حرف في الكود اتغيّر. اللي اتغيّر هو الحدود بين الملفات:
+
+- **سكريبتين:** وقت [[theme.js]]، [[mark]] لسه متولدتش، فالـ [[if]] بتعدّي بسلام.
+- **سكريبت واحد:** [[function]] بتبقى متشافة من **أول** السكربت (hoisting)، فـ [[typeof mark]] بترجّع [["function"]] والنداء بيحصل. بس [[MARKS]] اللي جواها [[const]]، وسطرها لسه مجاش: دي الـ TDZ.
+
+و [[node --check bundle.js]] رجّع صفر: الـ syntax سليم فعلًا. ده خطأ **تشغيل**.
+
+**الحل:** سكربت البناء يحط [[<script>]] لكل ملف، زي الصفحة الأصلية. **المرفوض:** [[var MARKS]]: الرسالة هتختفي، و [[MARKS]] هتبقى [[undefined]]، والغلطة هتطلع في سطر أبعد. وقلب ترتيب الملفات بيصلّح دي ويكسر غيرها.
+
+---
+
+## المنع
+
+1. [[node --check]] على كل ملف قبل الـ commit: رخيص، وبيمسك النوع الأول كله.
+2. خطوة بتفتح **الناتج نفسه** وتتأكد إن حاجة اتطبعت. نجاح البناء بيقول إن الملف اتكتب، مش إنه شغال.`,
+          lines: [
+            R`بيقرا الملف ويقول أول غلطة كتابة بالسطر، من غير ما ينفّذه.`,
+            R`كل مكان فيه الاسم ده، برقم السطر. شغّله **قبل** ما تسمّي حاجة جديدة.`,
+          ],
+          sol: R`كل حاجة في الملف ده هتقف: القوايم، والأزرار، والدوال اللي ملفات تانية بتناديها. و [[node --check]] هيديك السطر في أقل من ثانية.
+
+ولو ملفاتك [[type="module"]]، الملف ده هيقع لوحده، واللي بيعمل منه [[import]] هيقع معاه.
+
+اتشغّل في Node 24 و Chrome على ويندوز.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** سكربت بيزوّد ملاحظات في الكود. زوّد [[// اتأكد من النسبة]] بعد [[tax: 0.14 };]] في الملف ده. إيه اللي هيحصل؟ و [[node --check]] هيقول إيه؟
+
+~~~js cart.js
+const cart = { items: [], tax: 0.14 }; const round = (n) => Math.round(n * 100) / 100;
+console.log(round(12.345));
+~~~`, done: R`قلت الرسالة، وعرفت ليه [[--check]] مش هيمسكها هنا.`, sol: R`~~~js cart.js بعد السكربت
+const cart = { items: [], tax: 0.14 }; // اتأكد من النسبة const round = (n) => Math.round(n * 100) / 100;
+console.log(round(12.345));
+~~~
+
+~~~text
+node --check cart.js    exit 0
+node cart.js            ReferenceError: round is not defined
+~~~
+
+[[//]] بتاكل لآخر السطر، و [[round]] كانت في نفس السطر. الباقي لسه كود صحيح نحويًا، فـ [[--check]] ساكت.
+
+ولو الملاحظة اتحطت بعد [[items: [],]] بدلها، القوس نفسه بيتاكل، والرسالة بتبقى [[SyntaxError: Unexpected token '.']] و [[--check]] بيمسكها.
+
+**الدرس:** سكربت بيعدّل كود يستخدم [[/* … */]]، أو يحط التعليق في سطر لوحده.` },
+            { lvl: 'تطبيق', t: R`**الخطأ اللي اتبلع:** زرار «الإيصال» بيقول «حصلت مشكلة، جرّب تاني» لكل الطلبات، والمتوقع لطلب لسه في المطبخ: «لسه بيتجهز». لاقي السبب من غير ما تخمّن، وقول ليه الاختبار الأولاني كان أخضر.
+
+~~~js orders.js
+const Orders = (() => {
+  const total = (order) => order.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const receipt = (order) => {
+    if (order.status !== "done") return "لسه بيتجهز";
+    return $__btالإجمالي $__{total(order)} جنيه$__bt;
+  };
+  return { total };
+})();
+~~~
+
+~~~js button.mjs
+import fs from "node:fs";
+import vm from "node:vm";
+
+const context = vm.createContext({ console });
+vm.runInContext(fs.readFileSync(process.argv[2] ?? "orders.js", "utf8"), context);
+const Orders = vm.runInContext("Orders", context);
+
+const order = { status: "cooking", items: [{ price: 90, qty: 2 }] };
+
+function onReceiptClick(show) {
+  try {
+    show(Orders.receipt(order));
+  } catch (error) {
+    if (process.env.LOG) console.error(error);
+    show("حصلت مشكلة، جرّب تاني");
+  }
+}
+
+let message = "";
+onReceiptClick((text) => { message = text; });
+console.log("الشاشة:", message);
+console.log("اختبار ضعيف (فيه رسالة):", message !== "" ? "✓" : "✗");
+console.log("اختبار صح (الرسالة نفسها):", message === "لسه بيتجهز" ? "✓" : "✗");
+console.log("typeof Orders.receipt:", typeof Orders.receipt);
+~~~`, done: R`طلع الخطأ الحقيقي على الشاشة، والاختبارين بقوا ✓.`, sol: R`~~~text node button.mjs
+الشاشة: حصلت مشكلة، جرّب تاني
+اختبار ضعيف (فيه رسالة): ✓
+اختبار صح (الرسالة نفسها): ✗
+typeof Orders.receipt: undefined
+~~~
+
+شغّله بـ [[LOG=1 node button.mjs]] (وفي PowerShell: [[$env:LOG=1; node button.mjs]]):
+
+~~~text
+TypeError: Orders.receipt is not a function
+~~~
+
+[[receipt]] مكتوبة جوه الدالة، ومش في [[return { total }]]. الحل كلمة واحدة: [[return { total, receipt };]].
+
+~~~text بعد التصليح
+الشاشة: لسه بيتجهز
+اختبار ضعيف (فيه رسالة): ✓
+اختبار صح (الرسالة نفسها): ✓
+~~~
+
+- **الـ [[catch]] العام** حوّل غلطة مبرمج لكلام بيتقال لليوزر. خلّيه يقول الكلام ده، بس بعد [[console.error(error)]] دايمًا.
+- **الاختبار الضعيف** بيسأل «فيه رسالة؟»، ورسالة الخطأ رسالة. قارن **النص**.
+- **دوّر على نفس النداء في مكان تاني:** لو [[Orders.receipt(…)]] في أول دالة [[init]]، هي هترمي قبل ما السطور اللي بعدها تربط باقي الأزرار، فزرار «حفظ» يموت من غير ولا رسالة.` },
+            { lvl: 'تحدي', t: R`**فحص قبل الـ commit:** اكتب [[no-dup.mjs]] ياخد كل ملفات الـ [[<script>]] العادية، ويقول: ملف فيه غلطة كتابة، واسم متعرّف على أعلى مستوى في أكتر من مكان، حتى لو [[function]] (اللي المتصفح مبيشتكيش منها). ويخرج بـ 1 لو لقى حاجة.`, done: R`على الملفات البايظة exit 1، وعلى المتصلّحة exit 0.`, sol: R`~~~js no-dup.mjs
+import fs from "node:fs";
+import vm from "node:vm";
+
+// كل أسامي أعلى المستوى في كل ملف، ومين معرّف اسم مرتين
+const files = process.argv.slice(2);
+const where = new Map();
+for (const file of files) {
+  const code = fs.readFileSync(file, "utf8");
+  try { new vm.Script(code, { filename: file }); }
+  catch (e) { console.log($__bt✗ $__{file}: $__{e.message}$__bt); process.exitCode = 1; }
+  for (const [, name] of code.matchAll(/^(?:const|let|class|(?:async )?function) +([\w$]+)/gm)) {
+    where.set(name, [...(where.get(name) ?? []), file]);
+  }
+}
+for (const [name, list] of where) {
+  if (list.length > 1) { console.log($__bt✗ $__{name}: $__{list.join(" + ")}$__bt); process.exitCode = 1; }
+}
+console.log($__bt$__{files.length} ملف، $__{where.size} اسم$__bt);
+~~~
+
+~~~text node no-dup.mjs menu.js app.js
+✗ app.js: Identifier 'isOpen' has already been declared
+✗ isOpen: app.js + app.js
+2 ملف، 5 اسم
+exit=1
+~~~
+
+~~~text بعد التصليح
+2 ملف، 6 اسم
+exit=0
+~~~
+
+- [[new vm.Script(code)]] بيعمل نفس شغل [[--check]]: قراية من غير تنفيذ.
+- الـ regex بيبص على أول السطر بس ([[^]] مع [[m]])، فالأسامي اللي جوه الدوال (بمسافات قبلها) مبتتحسبش.
+- **بيطبع شاف كام اسم.** لو قال «0 اسم» يبقى الملفات مكتوبة بشكل الـ regex مش فاهمه، ومتصدّقش الأخضر (درس «أداة بتقول «مفيش ناقص»»).
+- مش هتحتاجه لو كل ملفاتك [[type="module"]].` },
+          ],
+          ref: [
+            { t: "MDN: Identifier has already been declared", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Redeclared_parameter" },
+            { t: "MDN: Cannot access before initialization", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Cant_access_lexical_declaration_before_init" },
+            { t: "Node.js: --check", url: "https://nodejs.org/api/cli.html#-c---check" },
+            { t: "Node.js: vm", url: "https://nodejs.org/api/vm.html" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`import vm from "node:vm";
+function page(...scripts) {
+  const lines = [];
+  const context = vm.createContext({ log: (x) => lines.push(x) });
+  for (const code of scripts) {
+    try { vm.runInContext(code, context); } catch (e) { lines.push($__bt$__{e.name}: $__{e.message}$__bt); }
+  }
+  return lines.join(" / ");
+}
+console.log(page($__btfunction openTab() {} const isOpen = 1; const isOpen = 2;$__bt, $__btopenTab();$__bt));
+const theme = $__btif (typeof mark === "function") mark();$__bt;
+const marks = $__btconst MARKS = 1; function mark() { MARKS; }$__bt;
+console.log("two:", page(theme, marks) || "ok");
+console.log("one:", page(theme + marks));`, expect: ["SyntaxError: Identifier 'isOpen' has already been declared / ReferenceError: openTab is not defined", "two: ok", "one: ReferenceError: Cannot access 'MARKS' before initialization"] },
+          ],
+        },
       ]
     }
 ]);

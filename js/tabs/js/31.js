@@ -3767,6 +3767,804 @@ progress 5338ms 5243063 / 5243063 lengthComputable true bar 1.00
 الـ fallback: [[<label id="drop"><input type="file" hidden multiple> اسحب هنا أو اضغط للاختيار</label>]]، والضغط على الـ label بيفتح اختيار الملفات لوحده، و [[change]] على الـ input بتنادي نفس [[upload]]. كده الكيبورد (Tab ثم Enter) والموبايل شغالين.`
         },
         {
+          cmd: "دوسة ولا سحبة ولا ضغطة مطوّلة؟",
+          title: R`دوسة سريعة اتحسبت ضغطة مطوّلة: القرار بـ timeStamp عند الرفع مش بـ setTimeout`,
+          pre: ["js/addEventListener", { to: "js/blocking و الـ main thread", why: R`السبب هنا إن الصفحة كانت مشغولة` }],
+          learn: R`تفرّق بين tap و double tap و long press و drag من نفس الأحداث التلاتة ([[pointerdown]] و [[pointermove]] و [[pointerup]])، بكود مبيغلطش لما الصفحة تبقى مشغولة، وتختبره في Node من غير متصفح.`,
+          out: R`لمسة ٦٠ مللي ثانية والصفحة بترسم فريم تقيل: [[timer: hold]] (غلط) و [[stamp: tap]] (صح).`,
+          desc: R`عملت سبورة ملاحظات: دوسة بتحدّد الورقة، وضغطة مطوّلة بتفتح قايمة، والسحب بينقلها. على جهازك تمام. على موبايل قديم ناس بتشتكي: «بلمس الورقة لمسة سريعة والقايمة بتفتح».
+
+الكود بيعمل اللي كل الناس بتعمله: [[setTimeout]] نص ثانية، ولو الصباع اترفع قبلها يبقى دوسة. المشكلة إن التايمر بيقيس **إمتى الكود اشتغل**، مش **إمتى الصباع اترفع**.`,
+          example: R`let start = null;
+note.addEventListener("pointerdown", (e) => { start = e; });
+note.addEventListener("pointerup", (e) => {
+  const held = e.timeStamp - start.timeStamp;
+  console.log(held >= 500 ? "hold" : "tap");
+});`,
+          try: R`شغّل [[hold.html]] اللي تحت، واختار «بترسم فريم تقيل»، والمس كل ورقة لمسة سريعة. الورقة اللي بالتايمر هتقول إيه؟`,
+          flag: "script",
+          deep: {
+            why: R`الموبايل بيبعت نفس الأحداث التلاتة لكل الحركات، والمعنى إنت اللي بتطلّعه. وأي غلطة هنا بتبان لليوزر على إنها «الموقع بيعمل حاجات من نفسه»، وصعب تتكرر عندك لأن جهازك أسرع.`,
+            how: R`كل حدث شايل [[timeStamp]]: الوقت بالمللي ثانية اللي الحدث **حصل** فيه. الرقم ده ثابت حتى لو الكود اللي بيستقبله اتأخر ثانية. فالقرار بيتاخد عند الرفع: وقت الرفع ناقص وقت اللمس.
+
+[[setTimeout(fn, 500)]] معناها «مش قبل ٥٠٠»، ومفيهاش أي وعد إن [[pointerup]] اللي حصل قبلها هيتنفّذ قبلها. لو الاتنين استنوا نفس الشغل يخلص، المتصفح حر يبدأ بأنهي.`,
+            when: R`أي حاجة بتتسحب، أو بتتداس مرتين، أو ليها ضغطة مطوّلة: كروت، خرايط، رسم، معرض صور، لعب.`,
+            mistakes: R`تكبّر المهلة من ٥٠٠ لـ ٨٠٠: بتقلل الغلط ومبتمنعهوش، والضغطة المطوّلة بتبقى تقيلة على الكل. وتحسب الدوستين عند [[pointerdown]]. وتنسى [[pointercancel]]، فالورقة تفضل لازقة في الصباع. وتنسى [[touch-action]]، فالمتصفح ياخد السحبة scroll.`
+          },
+          teach: R`## المعمل: ورقتين جنب بعض
+
+الأولى بالطريقة المشهورة، والتانية بالطريقة اللي هنبنيها. حط الملفين في فولدر، وشغّل [[npx serve]] (الـ module محتاج سيرفر، مش [[file://]]).
+
+~~~html hold.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>دوسة ولا ضغطة</title>
+<style>
+  .note { width: 160px; height: 110px; padding: 12px; background: #fde68a; touch-action: none; user-select: none; }
+</style>
+<div class="note" id="timer">بالتايمر</div>
+<div class="note" id="stamp">بـ timeStamp</div>
+<label>الصفحة <select id="busy">
+  <option value="">فاضية</option>
+  <option value="frame">بترسم فريم تقيل</option>
+  <option value="handler">بتحسب جوه الحدث</option>
+</select></label>
+<pre id="log"></pre>
+<script type="module">
+  import { createGesture } from "./gesture.js";
+  const log = (text) => { document.querySelector("#log").textContent += text + "\n"; };
+
+  // الطريقة المشهورة: لو عدّى نص ثانية من غير رفع، يبقى ضغطة مطوّلة
+  const bad = document.querySelector("#timer");
+  let timer = 0;
+  bad.addEventListener("pointerdown", () => {
+    timer = setTimeout(() => { timer = 0; log("timer: hold"); }, 500);
+  });
+  bad.addEventListener("pointerup", () => {
+    if (timer) { clearTimeout(timer); timer = 0; log("timer: tap"); }
+  });
+
+  // القرار عند الرفع، من وقت اللمستين نفسهم
+  const good = document.querySelector("#stamp");
+  const g = createGesture((name) => log("stamp: " + name));
+  good.addEventListener("pointerdown", (e) => { good.setPointerCapture(e.pointerId); g.down(e); });
+  good.addEventListener("pointermove", (e) => g.move(e));
+  good.addEventListener("pointerup", (e) => g.up(e));
+  good.addEventListener("pointercancel", () => g.cancel());
+
+  // نشغل الصفحة ٩٠٠ مللي ثانية بعد اللمسة: جوه الحدث نفسه، أو في رسم الفريم
+  const spin = (ms) => { const end = performance.now() + ms; while (performance.now() < end); };
+  addEventListener("pointerdown", (e) => {
+    if (!e.target.matches(".note")) return;
+    const busy = document.querySelector("#busy").value;
+    if (busy === "handler") spin(900);
+    if (busy === "frame") requestAnimationFrame(() => spin(900));
+  });
+</script>
+</html>
+~~~
+
+- [[spin(900)]] بتلف ٩٠٠ مللي ثانية من غير ما تعمل حاجة. دي بتقلّد موبايل بطيء، أو قايمة طويلة بتترسم.
+- «بترسم فريم تقيل»: الشغل بيحصل في [[requestAnimationFrame]]، يعني وقت الرسم اللي بعد اللمسة.
+- «بتحسب جوه الحدث»: الشغل جوه [[pointerdown]] نفسه.
+- [[setPointerCapture]]: «ابعتلي باقي أحداث الصباع ده حتى لو خرج برّه الورقة». من غيرها، سحبة سريعة بتسبق الورقة وتضيع.
+- [[touch-action: none]]: «يا متصفح، السحب هنا بتاعي، متعملش بيه scroll».
+
+---
+
+## الأعراض بالأرقام
+
+لمست كل ورقة لمسة ٦٠ مللي ثانية، وبعدها ٧٠٠، في الحالات التلاتة (لمس حقيقي في Chrome بأمر [[Input.dispatchTouchEvent]]):
+
+| الصفحة | مدة اللمسة | بالتايمر | بـ timeStamp |
+|---|---|---|---|
+| فاضية | ٦٠ | tap | tap |
+| فاضية | ٧٠٠ | hold | hold |
+| فريم تقيل | ٦٠ | **hold** ✗ | tap |
+| فريم تقيل | ٧٠٠ | hold | hold |
+| شغل جوه الحدث | ٦٠ | tap | tap |
+| شغل جوه الحدث | ٧٠٠ | **tap** ✗ | hold |
+
+التايمر غلط في **الاتجاهين**: لمسة سريعة بقت مطوّلة، ومطوّلة بقت سريعة. وفي الصفحة الفاضية صح دايمًا، فاختبارك مش هيشوفه.
+
+---
+
+## السبب
+
+JavaScript بتعمل حاجة واحدة في المرة (درس «blocking و الـ main thread»). في السطر التالت:
+
+~~~text اللي حصل بالترتيب
+0      اللمسة نزلت، التايمر اتحط على 500
+~16    الرسم بدأ وماسك الصفحة
+60     الصباع اترفع. pointerup واقف في الطابور
+500    التايمر استوى. هو كمان واقف في الطابور
+~916   الرسم خلص. المتصفح اختار التايمر الأول: hold
+~917   pointerup وصل متأخر. مفيش تايمر يتلغي
+~~~
+
+الكود سأل «التايمر اشتغل؟» وهو قصده «الصباع فضل نص ثانية؟». دول سؤالين مختلفين لما الصفحة تتأخر.
+
+**اللي اترفض:** مهلة أكبر (فريم تقيل ٩٠٠ هيكسر ٨٠٠ برضه)، و [[Date.now()]] جوه الـ handler بدل [[timeStamp]] (بيقيس وقت **التنفيذ**، نفس الغلطة بشكل تاني).
+
+---
+
+## الحل: أحداث خام داخلة، ومعنى واحد خارج
+
+~~~js gesture.js
+// أحداث المؤشر الخام داخلة، ومعنى واحد خارج: tap أو double أو hold أو drag
+const SLOP = 6;      // بكسل: أقل من كده رعشة إيد مش سحبة
+const HOLD = 500;    // مللي ثانية
+const DOUBLE = 300;
+
+export function createGesture(emit) {
+  let start = null;
+  let moved = false;
+  let lastTap = null;
+  const far = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) >= SLOP;
+
+  return {
+    down(e) {
+      start = e;
+      moved = false;
+    },
+    move(e) {
+      if (!start) return;
+      if (!moved && !far(start, e)) return;
+      moved = true;
+      emit("drag", { dx: e.clientX - start.clientX, dy: e.clientY - start.clientY });
+    },
+    up(e) {
+      if (!start) return;
+      const held = e.timeStamp - start.timeStamp;
+      start = null;
+      if (moved) { lastTap = null; return emit("drop"); }
+      if (held >= HOLD) { lastTap = null; return emit("hold"); }
+      if (lastTap && e.timeStamp - lastTap.timeStamp < DOUBLE && !far(lastTap, e)) {
+        lastTap = null;
+        return emit("double");
+      }
+      lastTap = e;
+      emit("tap");
+    },
+    cancel() {
+      if (start && moved) emit("cancel");
+      start = lastTap = null;
+    },
+  };
+}
+~~~
+
+نفكها بالحركة:
+
+- **[[down]]** بيحفظ الحدث نفسه: فيه المكان والوقت. ومفيش أي قرار هنا.
+- **[[move]]** بيقارن بالمكان اللي **بدأت منه**. أقل من ٦ بكسل = رعشة إيد ويتجاهلها (دي اسمها **منطقة ميتة**). أول ما تعدّي ٦، [[moved]] بتفضل [[true]] للآخر حتى لو رجعت لنفس المكان.
+- **[[Math.hypot]]** المسافة بين نقطتين (فيثاغورس).
+- **[[up]]** هو مكان القرار، والترتيب مهم: اتحركت؟ سحبة. فضلت كتير؟ مطوّلة. فيه دوسة قريبة قبلها بأقل من ٣٠٠؟ دبل. غير كده دوسة.
+- **[[lastTap = null]]** بعد السحبة: السحبة بتلغي العدّاد، فدوسة ثم سحبة ثم دوسة مش دبل.
+- **[[cancel]]** النظام خطف الصباع: مكالمة، أو scroll، أو إيماءة الرجوع. مفيش [[pointerup]] هييجي بعدها، فلازم تنضّف هنا.
+
+ومفيش ولا [[document]] في الملف. عشان كده بيتختبر من غير متصفح، والوقت رقم إنت اللي بتكتبه:
+
+~~~js gesture.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createGesture } from "./gesture.js";
+
+// play([["down", الوقت, x, y], ...]) بيرجّع الأسامي اللي طلعت بالترتيب
+function play(events) {
+  const seen = [];
+  const g = createGesture((name) => { if (seen.at(-1) !== name || name !== "drag") seen.push(name); });
+  for (const [type, timeStamp, clientX = 0, clientY = 0] of events) g[type]({ timeStamp, clientX, clientY });
+  return seen;
+}
+
+test("دوسة سريعة", () => {
+  assert.deepEqual(play([["down", 0], ["up", 80]]), ["tap"]);
+});
+test("إيد بترعش ٣ بكسل لسه دوسة", () => {
+  assert.deepEqual(play([["down", 0], ["move", 30, 3, 1], ["up", 80, 3, 1]]), ["tap"]);
+});
+test("ضغطة مطوّلة", () => {
+  assert.deepEqual(play([["down", 0], ["up", 700]]), ["hold"]);
+});
+test("دوستين ورا بعض", () => {
+  assert.deepEqual(play([["down", 0], ["up", 80], ["down", 200], ["up", 270]]), ["tap", "double"]);
+});
+test("دوسة وبعدها سحبة سريعة مش دبل كليك", () => {
+  assert.deepEqual(play([["down", 0], ["up", 80], ["down", 160], ["move", 190, 40], ["up", 240, 40]]), ["tap", "drag", "drop"]);
+});
+test("النظام خطف اللمسة (scroll أو مكالمة)", () => {
+  assert.deepEqual(play([["down", 0], ["move", 30, 40], ["cancel", 60], ["up", 90]]), ["drag", "cancel"]);
+});
+~~~
+
+~~~text node --test gesture.test.mjs
+✔ دوسة سريعة
+✔ إيد بترعش ٣ بكسل لسه دوسة
+✔ ضغطة مطوّلة
+✔ دوستين ورا بعض
+✔ دوسة وبعدها سحبة سريعة مش دبل كليك
+✔ النظام خطف اللمسة (scroll أو مكالمة)
+~~~
+
+**المنع:** لما تلاقي [[setTimeout]] بيقرر حاجة عن اليوزر، اسأل: الحدث نفسه شايل الوقت؟ غالبًا أيوه.`,
+          lines: [
+            R`اللمسة اللي بدأت، أو [[null]] لو مفيش صباع نازل.`,
+            R`عند النزول: احفظ الحدث كله، من غير أي قرار.`,
+            R`عند الرفع: دلوقتي بس عندنا المعلومة كاملة.`,
+            R`وقت الرفع ناقص وقت النزول. الرقمين من الحدثين نفسهم، فتأخير الصفحة مبيغيّرهمش.`,
+            R`نص ثانية فأكتر = مطوّلة.`,
+            R`قفلة [[pointerup]].`,
+          ],
+          sol: R`الورقة الأولى: [[timer: hold]] مع إن صباعك لمسها بس. والتانية: [[stamp: tap]].
+
+ولو معندكش شاشة لمس، الماوس بيدّي نفس النتيجة: [[pointerdown]] و [[pointerup]] بييجوا من الماوس والقلم واللمس، وده سبب إن اسمهم pointer.
+
+الجدول اتقاس في Chrome على ويندوز، والاختبارات في Node 24.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** بالكود اللي فوق، إيه اللي هيطلع لكل واحدة؟ (أ) نزول عند 0، حركة ٤ بكسل، رفع عند 900. (ب) دوسة 0–80، ودوسة 200–270 بس بعيد ٥٠ بكسل. (ج) نزول، حركة ٤٠ بكسل، رجوع لنفس المكان، رفع عند 100.`, done: R`كتبت التلاتة قبل ما تشغّل، وعرفت ليه (ج) مش دوسة.`, sol: R`ضيف التلاتة دول في آخر [[gesture.test.mjs]] مؤقتًا:
+
+~~~js
+console.log("أ", play([["down", 0], ["move", 400, 4], ["up", 900, 4]]).join(" "));
+console.log("ب", play([["down", 0], ["up", 80], ["down", 200, 50], ["up", 270, 50]]).join(" "));
+console.log("ج", play([["down", 0], ["move", 30, 40], ["move", 60, 0], ["up", 100, 0]]).join(" "));
+~~~
+
+~~~text
+أ hold
+ب tap tap
+ج drag drop
+~~~
+
+- **أ:** ٤ بكسل جوه المنطقة الميتة، فهي ضغطة، و ٩٠٠ أكبر من ٥٠٠.
+- **ب:** الوقت مناسب بس المكان بعيد: دوستين على حاجتين مختلفتين، زي الكتابة على كيبورد بصباعين.
+- **ج:** ناس كتير بتقول دوسة عشان المكان رجع. [[moved]] بتفتكر إن الصباع **سافر**. لو كانت بتتحسب من آخر مكان، حد بيجرّب يسحب ويرجع في كلامه كان هيلاقي حاجة اتفتحت.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** الكود ده بيعدّ الدبل كليك عند [[pointerdown]]. شغّله، وقول الشكوى اللي هتيجي من اليوزر، وصلّحه.
+
+~~~js bad-double.mjs
+let last = -Infinity;
+const seen = [];
+function down(e) {
+  if (e.timeStamp - last < 300) { seen.push("double"); last = -Infinity; }
+  else last = e.timeStamp;
+}
+function move() { if (seen.at(-1) !== "drag") seen.push("drag"); }
+
+down({ timeStamp: 0 });      // دوسة
+down({ timeStamp: 160 });    // وبعدها بسرعة مسكها يسحبها
+move();
+console.log(seen.join(" ثم "));
+~~~`, done: R`طلع [[double ثم drag]] قبل، ونفس الأحداث بعد التصليح طلّعت [[tap drag drop]].`, sol: R`~~~text node bad-double.mjs
+double ثم drag
+~~~
+
+**الشكوى:** «بحدّد الورقة وبعدها على طول أسحبها، فالورقة بتفتح للتعديل وهي ماشية». دوسة، وبعدها مسكة سريعة، وعند النزول محدش يعرف لسه إن دي سحبة.
+
+**الحل:** نفس القاعدة: القرار عند الرفع. الاختبار الخامس في [[gesture.test.mjs]] هو نفس الأحداث دي بالظبط:
+
+~~~text
+play([["down", 0], ["up", 80], ["down", 160], ["move", 190, 40], ["up", 240, 40]])
+tap drag drop
+~~~
+
+**الغلط الشائع:** تزوّد [[if (!dragging)]] جوه [[pointerdown]]. وقتها [[dragging]] لسه [[false]]، لأن السحبة مبدأتش.
+
+ولو كل اللي محتاجه دبل كليك بالماوس من غير سحب، فيه حدث جاهز اسمه [[dblclick]]. المشكلة بتبدأ لما نفس العنصر بيتسحب كمان.` },
+            { lvl: 'تحدي', t: R`**بس اليوزر محتاج يعرف!** لو القرار عند الرفع، مفيش حاجة بتقوله «كفاية، ارفع». اعمل [[withHint(gesture, hint)]]: تلميح (اهتزاز أو ظل) بعد ٥٠٠ والصباع لسه نازل، من غير ما التايمر يقرر أي حاجة. واختبرها بـ [[mock.timers]].`, done: R`٣ اختبارات خضر، منهم «التايمر سبق الرفع»: تلميح زيادة، والنتيجة لسه [[tap]].`, sol: R`~~~js hint.js
+import { createGesture } from "./gesture.js";
+
+// التلميح بالتايمر (اهتزاز، ظل)، والقرار لسه عند الرفع
+export function withHint(gesture, hint) {
+  let timer = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  let from = null;
+  return {
+    down(e) { from = e; timer = setTimeout(hint, 500); gesture.down(e); },
+    move(e) {
+      if (from && Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) >= 6) stop();
+      gesture.move(e);
+    },
+    up(e) { stop(); from = null; gesture.up(e); },
+    cancel() { stop(); from = null; gesture.cancel(); },
+  };
+}
+export { createGesture };
+~~~
+
+~~~js hint.test.mjs
+import test, { mock } from "node:test";
+import assert from "node:assert/strict";
+import { withHint, createGesture } from "./hint.js";
+
+const at = (timeStamp, clientX = 0) => ({ timeStamp, clientX, clientY: 0 });
+function setup() {
+  const seen = [];
+  mock.timers.enable({ apis: ["setTimeout"] });
+  const g = withHint(createGesture((name) => seen.push(name)), () => seen.push("hint"));
+  return { seen, g };
+}
+test.afterEach(() => mock.timers.reset());
+
+test("التلميح ييجي وإيدك لسه نازلة، والقرار بعد الرفع", () => {
+  const { seen, g } = setup();
+  g.down(at(0)); mock.timers.tick(500);
+  assert.deepEqual(seen, ["hint"]);
+  g.up(at(620));
+  assert.deepEqual(seen, ["hint", "hold"]);
+});
+test("التايمر سبق الرفع بسبب صفحة مشغولة: تلميح زيادة، والقرار لسه صح", () => {
+  const { seen, g } = setup();
+  g.down(at(0)); mock.timers.tick(900); g.up(at(60));
+  assert.deepEqual(seen, ["hint", "tap"]);
+});
+test("سحبة: مفيش تلميح", () => {
+  const { seen, g } = setup();
+  g.down(at(0)); g.move(at(100, 30)); mock.timers.tick(900); g.up(at(950, 30));
+  assert.deepEqual(seen, ["drag", "drop"]);
+});
+~~~
+
+~~~text node --test hint.test.mjs
+✔ التلميح ييجي وإيدك لسه نازلة، والقرار بعد الرفع
+✔ التايمر سبق الرفع بسبب صفحة مشغولة: تلميح زيادة، والقرار لسه صح
+✔ سحبة: مفيش تلميح
+~~~
+
+- **التقسيم:** التايمر للحاجة اللي غلطها رخيص (هزّة زيادة)، و [[timeStamp]] للحاجة اللي غلطها غالي (قايمة بتفتح، حاجة بتتمسح).
+- [[withHint]] **بتلفّ** [[createGesture]] ومبتعدّلش فيها، فالاختبارات القديمة لسه شغالة زي ما هي.
+- [[mock.timers.tick(900)]] بتقدّم الساعة من غير انتظار، فالاختبار بيخلص في مللي ثواني.
+- في الصفحة، الـ hint ممكن يبقى [[() => navigator.vibrate?.(15)]]. الـ [[?.]] عشان Safari على الآيفون مفيهوش [[vibrate]].` },
+          ],
+          ref: [
+            { t: "MDN: Pointer events", url: "https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events" },
+            { t: "MDN: Event.timeStamp", url: "https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp" },
+            { t: "MDN: touch-action", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/touch-action" },
+            { t: "MDN: setPointerCapture()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/setPointerCapture" },
+            { t: "MDN: Navigator.vibrate()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`// أحداث المؤشر الخام داخلة، ومعنى واحد خارج: tap أو double أو hold أو drag
+const SLOP = 6;      // بكسل: أقل من كده رعشة إيد مش سحبة
+const HOLD = 500;    // مللي ثانية
+const DOUBLE = 300;
+
+function createGesture(emit) {
+  let start = null;
+  let moved = false;
+  let lastTap = null;
+  const far = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) >= SLOP;
+
+  return {
+    down(e) {
+      start = e;
+      moved = false;
+    },
+    move(e) {
+      if (!start) return;
+      if (!moved && !far(start, e)) return;
+      moved = true;
+      emit("drag", { dx: e.clientX - start.clientX, dy: e.clientY - start.clientY });
+    },
+    up(e) {
+      if (!start) return;
+      const held = e.timeStamp - start.timeStamp;
+      start = null;
+      if (moved) { lastTap = null; return emit("drop"); }
+      if (held >= HOLD) { lastTap = null; return emit("hold"); }
+      if (lastTap && e.timeStamp - lastTap.timeStamp < DOUBLE && !far(lastTap, e)) {
+        lastTap = null;
+        return emit("double");
+      }
+      lastTap = e;
+      emit("tap");
+    },
+    cancel() {
+      if (start && moved) emit("cancel");
+      start = lastTap = null;
+    },
+  };
+}
+function play(events) {
+  const seen = [];
+  const g = createGesture((name) => { if (seen.at(-1) !== name || name !== "drag") seen.push(name); });
+  for (const [type, timeStamp, clientX = 0, clientY = 0] of events) g[type]({ timeStamp, clientX, clientY });
+  return seen.join(" ");
+}
+console.log("busy page:", play([["down", 0], ["up", 60]]));
+console.log("long press:", play([["down", 0], ["up", 700]]));
+console.log("tap then drag:", play([["down", 0], ["up", 80], ["down", 160], ["move", 190, 40], ["up", 240, 40]]));`, expect: ["busy page: tap", "long press: hold", "tap then drag: tap drag drop"] },
+          ],
+        },
+        {
+          cmd: "السحب: المكان الخام والجذب و Undo واحدة",
+          title: R`ورقة لزقت في خط النص ومش راضية تطلع: خزّن المكان الخام، واحسب الجذب منه كل مرة`,
+          pre: ["js/دوسة ولا سحبة ولا ضغطة مطوّلة؟", "js/closure"],
+          learn: R`تبني سحب بيجذب لخط من غير ما يحبس القطعة، وسلايدر ٢٠٠ حركة فيه بتبقى خطوة تراجع واحدة، وترسم مرة واحدة في الفريم مهما الأحداث كترت.`,
+          out: R`[[200 200 200 200…]] للأبد بالطريقة الغلط، و [[200 … 212 216 220]] بالصح. و ٢٠٠ حركة = رسمتين وخطوة Undo واحدة.`,
+          desc: R`السبورة اشتغلت، فزوّدت ميزتين: الورقة تنجذب لخط النص لما تقرب منه، وزرار تراجع.
+
+أول ما جرّبت: الورقة وصلت لخط النص **ولزقت**. تسحبها بالراحة يمين أو شمال، مبتتحركش. وبعدين غيّرت الحجم بالسلايدر ودست تراجع: الحجم رجع بكسل واحد. محتاج ٣٣ دوسة عشان ترجع لأول ما كنت.
+
+المشكلتين نفس الغلطة: خلطت بين **اللي اليوزر عايزه** و **اللي ظاهر**.`,
+          example: R`let raw = 180;
+let shown = 180;
+function move(dx) {
+  raw += dx;
+  shown = Math.abs(raw - 200) <= 10 ? 200 : raw;
+}`,
+          try: R`شغّل [[stuck.mjs]]. وبعدها غيّر الخطوة من ٤ لـ ٢٥ بكسل: الطريقة الغلط هتعدّي الخط؟ وده يقول إيه عن الاختبار بالماوس بسرعة؟`,
+          flag: "script",
+          deep: {
+            why: R`الباج ده بيعدّي من التجربة السريعة: لو سحبت بقوة، كل حدث بينقل أكتر من ١٠ بكسل فالورقة بتفلت. اللي بيشتكي هو اللي بيظبط بالراحة، يعني أكتر حد محتاج الميزة.`,
+            how: R`[[x = snap(x + dx)]] بيخزّن **الناتج** ويبني عليه الحركة الجاية. بعد أول جذب، [[x]] نسيت إن الإيد عدّت. كل حركة ٤ بكسل بتبدأ من ٢٠٠، بتوصل ٢٠٤، وترجع ٢٠٠.
+
+القاعدة أوسع من السحب: **خزّن المصدر، واحسب المعالَج كل مرة.** نص الخانة زي ما اتكتب مش بعد [[trim]]، والسعر من غير تقريب، واللون اللي اليوزر اختاره مش بعد ما اتغمّق للثيم.`,
+            when: R`أي قيمة بتتعدّل كتير وليها شكل معروض: سحب بشبكة، سلايدر بحدود، تكبير صورة، فلاتر، محرر.`,
+            mistakes: R`تسجّل خطوة Undo مع كل [[input]]. وترسم مع كل [[pointermove]]. وتسجّل خطوة حتى لو القيمة رجعت زي ما كانت، فاليوزر يدوس تراجع ومفيش حاجة تتغيّر. وتنسى إلغاء السحبة ([[pointercancel]]) فتفضل القيمة في النص.`
+          },
+          teach: R`## المعمل
+
+~~~js board.js
+export const GUIDE = 200;   // خط نص السبورة
+const PULL = 10;            // أقرب من كده ينجذب
+
+export const snap = (x) => (Math.abs(x - GUIDE) <= PULL ? GUIDE : x);
+
+export function createHistory(state) {
+  const steps = [];
+  return {
+    get length() { return steps.length; },
+    commit(key, before, after) {
+      if (before === after) return;
+      state[key] = after;
+      steps.push({ key, before });
+    },
+    undo() {
+      const step = steps.pop();
+      if (step) state[step.key] = step.before;
+    },
+  };
+}
+
+export function createDrag(state, history) {
+  let before = 0;
+  let raw = 0;
+  return {
+    start() { before = raw = state.x; },
+    move(dx) { raw += dx; state.x = snap(raw); },
+    end() { history.commit("x", before, state.x); },
+    cancel() { state.x = before; },
+  };
+}
+~~~
+
+~~~js stuck.mjs
+import { snap, createHistory, createDrag } from "./board.js";
+
+const steps = Array(14).fill(4);         // الإيد بتمشي ٤ بكسل كل حدث
+
+let x = 180;
+const wrong = steps.map((dx) => (x = snap(x + dx)));
+console.log("على الناتج:", wrong.join(" "));
+
+const state = { x: 180 };
+const history = createHistory(state);
+const drag = createDrag(state, history);
+drag.start();
+console.log("على الخام: ", steps.map((dx) => { drag.move(dx); return state.x; }).join(" "));
+drag.end();
+
+console.log("خطوات Undo:", history.length);
+history.undo();
+console.log("بعد Undo واحدة:", state.x);
+~~~
+
+~~~text node stuck.mjs
+على الناتج: 184 188 200 200 200 200 200 200 200 200 200 200 200 200
+على الخام:  184 188 200 200 200 200 200 212 216 220 224 228 232 236
+خطوات Undo: 1
+بعد Undo واحدة: 180
+~~~
+
+نفس الـ ١٤ حركة. السطر الأول بيحسب من آخر مكان **ظاهر**، والتاني من مكان الإيد.
+
+في السطر التاني الورقة فضلت على ٢٠٠ خمس حركات (الإيد بين ١٩٢ و ٢٠٨)، وبعدها نطّت لـ ٢١٢: هناك الإيد كانت أصلًا. النطّة دي مقصودة، ومن غيرها الورقة هتفضل متأخرة عن صباعك.
+
+---
+
+## [[board.js]] سطر سطر
+
+- **[[snap]]** دالة صافية: مكان داخل، مكان خارج، ومبتغيّرش حاجة. تقدر تناديها ألف مرة على نفس الـ [[raw]].
+- **[[createDrag]]** شايل رقمين: [[before]] المكان قبل السحبة، و [[raw]] مكان الإيد. الاتنين بيبدأوا من [[state.x]].
+- **[[move]]** بيزوّد على [[raw]]، وبيكتب في [[state.x]] الناتج. لاحظ إنه مبيقراش [[state.x]] أبدًا.
+- **[[end]]** خطوة واحدة: من [[before]] لآخر قيمة.
+- **[[cancel]]** بيرجّع [[before]] من غير ما يسجّل حاجة.
+- **[[commit]]** أول سطر فيها [[before === after]]: سحبت ورجعت لنفس المكان؟ مفيش خطوة.
+- **[[get length()]]** خاصية بتتحسب: [[history.length]] من غير أقواس، ومن غير ما حد من برّه يلمس [[steps]].
+
+---
+
+## الصفحة: تلات توقيتات مختلفة
+
+~~~html board.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>سبورة</title>
+<style>
+  #board { position: relative; width: 400px; height: 160px; background: #f1f5f9; direction: ltr; }
+  #board::before { content: ""; position: absolute; left: 200px; height: 100%; border-left: 1px dashed #94a3b8; }
+  #note { position: absolute; top: 40px; width: 80px; height: 60px; background: #fde68a; touch-action: none; cursor: grab; }
+</style>
+<div id="board"><div id="note"></div></div>
+<label>الحجم <input id="size" type="range" min="40" max="160"></label>
+<button id="undo" type="button">تراجع</button>
+<output id="info"></output>
+<script type="module">
+  import { createHistory, createDrag } from "./board.js";
+
+  const $ = (id) => document.getElementById(id);
+  const state = { x: 40, size: 80 };
+  const history = createHistory(state);
+  const drag = createDrag(state, history);
+  const count = window.count = { moves: 0, draws: 0 };
+
+  // البيانات بتتحدّث فورًا، والرسم مرة واحدة في الفريم
+  let waiting = false;
+  function changed() {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(() => { waiting = false; draw(); });
+  }
+  function draw() {
+    count.draws++;
+    $("note").style.left = state.x + "px";
+    $("note").style.width = state.size + "px";
+    $("size").value = state.size;
+    $("undo").disabled = history.length === 0;
+    $("info").textContent = $__btx=$__{state.x} size=$__{state.size} undo=$__{history.length}$__bt;
+  }
+
+  let lastX = 0, dragging = false;
+  $("note").addEventListener("pointerdown", (e) => {
+    $("note").setPointerCapture(e.pointerId);
+    dragging = true; lastX = e.clientX; drag.start();
+  });
+  $("note").addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    count.moves++;
+    drag.move(e.clientX - lastX); lastX = e.clientX; changed();
+  });
+  $("note").addEventListener("pointerup", () => { if (dragging) { dragging = false; drag.end(); changed(); } });
+  $("note").addEventListener("pointercancel", () => { if (dragging) { dragging = false; drag.cancel(); changed(); } });
+
+  // السلايدر: input مع كل حركة (معاينة)، و change مرة واحدة عند الإفلات (خطوة)
+  let sizeBefore = null;
+  $("size").addEventListener("input", (e) => {
+    sizeBefore ??= state.size;
+    count.moves++;
+    state.size = +e.target.value; changed();
+  });
+  $("size").addEventListener("change", (e) => {
+    history.commit("size", sizeBefore ?? state.size, +e.target.value);
+    sizeBefore = null; changed();
+  });
+  $("undo").addEventListener("click", () => { history.undo(); changed(); });
+  draw();
+</script>
+</html>
+~~~
+
+| إيه | كل قد إيه | ليه |
+|---|---|---|
+| البيانات ([[state]]) | مع كل حدث | مينفعش تضيّع حركة |
+| الرسم ([[draw]]) | مرة في الفريم | الشاشة ٦٠ مرة في الثانية، والقلم أو الماوس ممكن يبعت ٢٠٠ وأكتر |
+| الـ Undo ([[commit]]) | مرة عند الإفلات | اليوزر فاكرها «حركة واحدة» |
+
+**الرسم:** [[changed()]] بتتنادى كتير، وأول واحدة بس بتحجز [[requestAnimationFrame]]. الباقي بيلاقي [[waiting]] مرفوعة ويمشي. بعتّ ٢٠٠ حركة ورا بعض في فريم واحد: [[count]] قال [[moves: 200, draws: 2]] (رسمة أول ما الصفحة فتحت، وواحدة للـ ٢٠٠).
+
+**السلايدر:** المتصفح بيدّيك الفصل ده جاهز. [[input]] بييجي مع كل حركة، و [[change]] مرة واحدة لما تسيبه. ولازم [[sizeBefore]] تتحفظ مع **أول** [[input]]، لأن وقت [[change]] القيمة القديمة راحت. و [[??=]] معناها «اكتب بس لو لسه [[null]]».
+
+النتيجة بالماوس الحقيقي في Chrome: سحبة ورقة، وبعدها سحبة سلايدر فيها ٢٦ [[input]]:
+
+~~~text #info بعد كل خطوة
+سحبت السلايدر:   x=240 size=47 undo=2
+تراجع:           x=240 size=80 undo=1
+تراجع:           x=40 size=80 undo=0
+~~~
+
+**اللي اترفض:**
+
+- **تقفل الجذب شوية بعد كل جذبة** (timer): بيشتغل بالحظ حسب سرعة الإيد.
+- **debounce على الـ Undo** (خطوة كل ما توقف نص ثانية): سحبة فيها وقفة بتبقى خطوتين، وسحبتين بسرعة بيبقوا واحدة.
+
+**المنع:** اختبار بخطوة **بكسل واحد** بيعدّي الخط كله. الخطوات الكبيرة بتخبّي الباج.`,
+          lines: [
+            R`مكان الإيد الحقيقي. ده المصدر.`,
+            R`المكان اللي بيترسم. ده محسوب.`,
+            R`بتتنادى مع كل حركة، ومعاها الفرق عن اللي قبلها.`,
+            R`الحركة بتتجمع على الخام بس.`,
+            R`والظاهر بيتحسب من الأول كل مرة: قريب من ٢٠٠ بعشرة؟ اعرض ٢٠٠. غير كده اعرض الخام.`,
+            R`قفلة الدالة.`,
+          ],
+          sol: R`بخطوة ٢٥: أول حركة من ١٨٠ بتوصل ٢٠٥، بتنجذب لـ ٢٠٠. والتانية ٢٢٥: برّه الجذب، فالورقة فلتت حتى بالطريقة الغلط.
+
+يعني لو جرّبت بالماوس بسرعة هتقول «شغالة». الحركة البطيئة هي الاختبار الحقيقي.
+
+اتشغّل في Node 24، والصفحة في Chrome على ويندوز.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** بنفس [[board.js]]، هيتطبع إيه؟
+
+~~~js
+import { createHistory, createDrag } from "./board.js";
+const state = { x: 180 };
+const history = createHistory(state);
+const drag = createDrag(state, history);
+drag.start(); drag.move(15); console.log(state.x);
+drag.move(8); console.log(state.x);
+drag.move(9); console.log(state.x);
+drag.move(-32); drag.end(); console.log(state.x, history.length);
+~~~`, done: R`كتبت الأربع سطور قبل التشغيل، وآخر رقم فيهم مش ١.`, sol: R`~~~text
+200
+200
+212
+180 0
+~~~
+
+- ١٨٠ + ١٥ = ١٩٥: قريبة، فـ ٢٠٠.
+- [[raw]] بقت ٢٠٣ (مش ٢٠٨): لسه ٢٠٠.
+- ٢١٢: برّه.
+- ٢١٢ − ٣٢ = ١٨٠: رجعت لنفس مكان البداية، فـ [[commit]] مسجّلتش، والطول صفر.
+
+الغلط الشائع: تحسب التانية من ٢٠٠ فتقول ٢٠٨. ده بالظبط الكود الغلط، بس في دماغك.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** ده السلايدر قبل التصليح. شغّله، وبعدها صلّحه عشان ترجع لـ ٨٠ بتراجع واحدة، من غير ما تلغي المعاينة الحية.
+
+~~~js slider-bad.mjs
+import { createHistory } from "./board.js";
+const state = { size: 80 };
+const history = createHistory(state);
+// الكود الغلط: خطوة مع كل input
+function onInput(value) { history.commit("size", state.size, value); }
+for (let v = 79; v >= 47; v--) onInput(v);
+console.log("خطوات:", history.length);
+history.undo();
+console.log("بعد Undo واحدة:", state.size);
+~~~`, done: R`قبل: ٣٣ خطوة والتراجع بيدّي ٤٨. بعد: خطوة واحدة والتراجع بيدّي ٨٠.`, sol: R`~~~text node slider-bad.mjs
+خطوات: 33
+بعد Undo واحدة: 48
+~~~
+
+~~~js slider-ok.mjs
+import { createHistory } from "./board.js";
+const state = { size: 80 };
+const history = createHistory(state);
+let before = null;
+function onInput(value) { before ??= state.size; state.size = value; }
+function onChange(value) { history.commit("size", before ?? state.size, value); before = null; }
+for (let v = 79; v >= 47; v--) onInput(v);
+console.log("المعاينة وصلت:", state.size);
+onChange(47);
+console.log("خطوات:", history.length);
+history.undo();
+console.log("بعد Undo واحدة:", state.size);
+~~~
+
+~~~text node slider-ok.mjs
+المعاينة وصلت: 47
+خطوات: 1
+بعد Undo واحدة: 80
+~~~
+
+- [[onInput]] بتغيّر [[state]] على طول (المعاينة)، ومبتلمسش الـ history.
+- [[onChange]] هي [[change]] في الصفحة: بتسجّل من **قبل أول حركة** لآخر قيمة.
+- **الغلط الشائع:** تكتب [[history.commit("size", state.size, value)]] في [[change]]. [[state.size]] وقتها بقت ٤٧ خلاص، فـ [[before === after]] ومفيش خطوة بتتسجّل خالص.` },
+            { lvl: 'تحدي', t: R`**كذا خط:** السبورة بقى فيها خطوط كتير، واتنين منهم قريبين من بعض (١٠٠ و ١١٢). اكتب [[snapTo(x, guides)]] تختار **الأقرب**، واختبرها بخطوة بكسل واحد من ٨٠ لـ ٢٣٠.`, done: R`٣ اختبارات خضر، منهم إن كل خط اتلمس والحركة وصلت ٢٣٠.`, sol: R`~~~js guides.js
+const PULL = 10;
+
+// أقرب خط من كل الخطوط، ولو مفيش خط قريب المكان بيفضل زي ما هو
+export function snapTo(x, guides) {
+  let best = x;
+  let gap = PULL + 1;
+  for (const guide of guides) {
+    const d = Math.abs(x - guide);
+    if (d < gap) { gap = d; best = guide; }
+  }
+  return best;
+}
+~~~
+
+~~~js guides.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { snapTo } from "./guides.js";
+
+test("بيختار الأقرب مش الأول", () => {
+  assert.equal(snapTo(107, [100, 112]), 112);
+});
+test("بعيد عن الكل: سيبه", () => {
+  assert.equal(snapTo(150, [100, 200]), 150);
+  assert.equal(snapTo(150, []), 150);
+});
+test("خطوة بكسل واحد بتعدّي كل الخطوط", () => {
+  const guides = [100, 112, 200];
+  let raw = 80;
+  const shown = [];
+  for (let i = 0; i < 150; i++) shown.push(snapTo(++raw, guides));
+  assert.equal(shown.at(-1), 230);
+  for (const guide of guides) assert.ok(shown.includes(guide));
+});
+~~~
+
+~~~text node --test guides.test.mjs
+✔ بيختار الأقرب مش الأول
+✔ بعيد عن الكل: سيبه
+✔ خطوة بكسل واحد بتعدّي كل الخطوط
+~~~
+
+- [[gap = PULL + 1]] بيخلي شرط واحد [[d < gap]] يعمل الشغلتين: جوه المدى، وأقرب من اللي لقيته.
+- **الغلط الشائع:** [[guides.find((g) => Math.abs(x - g) <= PULL)]] بيرجّع **أول** خط في المدى، فعند ١٠٧ بيدّي ١٠٠ مع إن ١١٢ أقرب.
+- آخر اختبار هو اللي بيمسك اللزقة: لو [[raw]] اتكتب عليها الناتج، [[at(-1)]] هتبقى ١٠٠.` },
+          ],
+          ref: [
+            { t: "MDN: requestAnimationFrame()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" },
+            { t: "MDN: HTMLElement change event", url: "https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/change_event" },
+            { t: "MDN: Element input event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/input_event" },
+            { t: "MDN: pointercancel", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/pointercancel_event" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`const GUIDE = 200;   // خط نص السبورة
+const PULL = 10;            // أقرب من كده ينجذب
+
+const snap = (x) => (Math.abs(x - GUIDE) <= PULL ? GUIDE : x);
+
+function createHistory(state) {
+  const steps = [];
+  return {
+    get length() { return steps.length; },
+    commit(key, before, after) {
+      if (before === after) return;
+      state[key] = after;
+      steps.push({ key, before });
+    },
+    undo() {
+      const step = steps.pop();
+      if (step) state[step.key] = step.before;
+    },
+  };
+}
+
+function createDrag(state, history) {
+  let before = 0;
+  let raw = 0;
+  return {
+    start() { before = raw = state.x; },
+    move(dx) { raw += dx; state.x = snap(raw); },
+    end() { history.commit("x", before, state.x); },
+    cancel() { state.x = before; },
+  };
+}
+const steps = Array(14).fill(4);         // الإيد بتمشي ٤ بكسل كل حدث
+
+let x = 180;
+const wrong = steps.map((dx) => (x = snap(x + dx)));
+console.log("wrong:", wrong.join(" "));
+
+const state = { x: 180 };
+const history = createHistory(state);
+const drag = createDrag(state, history);
+drag.start();
+console.log("right:", steps.map((dx) => { drag.move(dx); return state.x; }).join(" "));
+drag.end();
+
+console.log("steps:", history.length);
+history.undo();
+console.log("undone:", state.x);`, expect: ["wrong: 184 188 200 200 200 200 200 200 200 200 200 200 200 200", "228 232 236", "steps: 1", "undone: 180"] },
+          ],
+        },
+        {
           cmd: "visibilitychange و bfcache",
           title: "تعرف إن اليوزر ساب الصفحة أو رجعلها إزاي؟",
           desc: R`[[visibilitychange]]: الصفحة بقت مخفية (اليوزر غيّر التاب، أو صغّر، أو قفل الشاشة، أو ساب التطبيق على الموبايل) أو ظهرت تاني. ده آخر حدث مضمون تقريبًا على الموبايل، فأي حفظ مسودة أو إرسال analytics يبقى هنا، بـ [[navigator.sendBeacon]] اللي بيبعت حتى لو الصفحة بتتقفل.
