@@ -38,6 +38,916 @@ npm run dev`,
         R`تشخّص الشاشة البيضا من رسالة الـ Console: نسيت [[render]]، ولا الـ [[id]] غلط، ولا بعتّ الدالة بدل الـ element.`,
         R`تنشر الصفحة على GitHub Pages تحت مسار فرعي، والصور والملفات شغالة.`
       ],
+      projects: [
+        { lvl: "صغير", dir: "branch-card", t: R`كارت فرع بأيقونات SVG`, what: R`كارت واحد لـ «عيادة النخيل» (اسم مخترع): الاسم والتخصص، والمكان والمواعيد وجنب كل واحد أيقونة SVG، وشريط بيبيّن اتحجز قد إيه، وسطر «فاضل كام ميعاد»، وزرار. البيانات كلها في object واحد فوق، والعدد الفاضل وعرض الشريط محسوبين منه. من دروس «مقدمة React والـ Components» و «JSX».`, done: R`غيّرت [[booked]] من 14 لـ 18 فالشريط كبر والسطر بقى «فاضل 2» من غير ما تلمس الـ JSX، والـ Console مفيهوش أحمر، وعلى عرض 360 مفيش scroll أفقي.`, sol: R`**شكله وكوده.** غيّر أرقام [[branch]] من «عدّل وجرّب»:
+
+~~~react 420 App.tsx
+import './App.css'
+
+function PinIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </svg>
+  )
+}
+
+function ClockIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 3" />
+    </svg>
+  )
+}
+
+const branch = {
+  name: 'عيادة النخيل',
+  kind: 'أسنان',
+  area: 'المعادي، شارع ٩',
+  hours: 'من ٩ الصبح لـ ٩ بالليل',
+  booked: 14,
+  slots: 20,
+}
+
+function BranchCard() {
+  const free = branch.slots - branch.booked
+  return (
+    <article className="branch">
+      <header>
+        <h2>{branch.name}</h2>
+        <span className="kind">{branch.kind}</span>
+      </header>
+      <p className="line"><PinIcon /> {branch.area}</p>
+      <p className="line"><ClockIcon /> {branch.hours}</p>
+      <div className="track">
+        <div className="fill" style={{ width: (branch.booked / branch.slots) * 100 + '%' }} />
+      </div>
+      <p className="note">فاضل {free} مواعيد النهارده من {branch.slots}</p>
+      <button type="button">احجز دورك</button>
+    </article>
+  )
+}
+
+export default function App() {
+  return (
+    <main className="page">
+      <BranchCard />
+    </main>
+  )
+}
+//// App.css
+.page { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; padding: 20px; display: grid; justify-content: center; }
+.page h2, .page p { margin: 0; }
+.branch { box-sizing: border-box; width: min(340px, 100%); background: #fffdf8; border: 1px solid #e6dcc8; border-radius: 6px 26px 6px 26px; padding: 20px; display: grid; gap: 12px; }
+.branch header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.branch h2 { font-size: 22px; }
+.kind { background: #17323a; color: #ffd479; border-radius: 99px; padding: 2px 12px; font-size: 14px; }
+.line { display: flex; align-items: center; gap: 8px; color: #47606a; }
+.track { height: 10px; background: #efe6d3; border-radius: 99px; overflow: hidden; }
+.fill { height: 100%; background: #b85a12; }
+.note { font-size: 14px; color: #47606a; }
+.branch button { font: inherit; font-weight: 700; color: #17323a; background: #ffc247; border: 0; border-radius: 10px; padding: 12px; cursor: pointer; }
+.branch button:hover { background: #ffb01f; }
+.branch button:focus-visible { outline: 3px solid #17323a; outline-offset: 2px; }
+~~~
+
+**هتشوف إيه:** كارت بركنين مدوّرين، والشريط واخد ٧٠٪ (١٤ من ٢٠)، و «فاضل 6 مواعيد النهارده من 20».
+
+**ليه كده:**
+
+- [[PinIcon]] و [[ClockIcon]] كل واحدة component لوحدها: شكل الـ SVG مش بيزحم الكارت، وهتتستخدم تاني. و [[stroke="currentColor"]] معناها «خدي لون الكلام اللي جنبك»، فاللون بيتحدد من الـ CSS.
+- [[aria-hidden="true"]]: الأيقونة جنبها كلام بيقول نفس المعنى، فقارئ الشاشة يعدّيها.
+- [[free]] محسوبة قبل الـ [[return]]. لو كتبت 6 بإيدك، أول ما الحجوزات تتغير الشاشة هتكذب.
+- العرض [[style]] لأنه من الداتا، واللون والاستدارة [[className]] لأنهم ثابتين.
+
+**الغلطات اللي هتقابلك:** تنسخ الـ SVG بـ [[stroke-width]] زي ما هو فيطلع تحذير. وتكتب [[style={{ width: 70 }}]] فتاخد 70px مش ٧٠٪: النسبة لازم نص [['70%']].
+
+**اتقاس إزاي:** في Chrome 159 على عرض 900 و 390: مفيش scroll أفقي، وتباين كل الكلام فوق 4.5، و [[tsc]] و ESLint من غير مشاكل.` },
+        { lvl: "صغير", dir: "service-cards", t: R`كروت خدمات بـ props`, what: R`زي المشروع اللي فات، وزوّد عليه الـ props: component واحد [[ServiceCard]] معروض ٤ مرات. بياخد [[name]] و [[minutes]] و [[price]] (ممكن ميتبعتش أو يبقى [[null]])، و [[popular]] اللي بتزوّد شارة «الأكتر طلبًا»، والوصف بييجي في [[children]]. السعر الناقص يتكتب «بيتحدد بعد الكشف» والصفر «مجاني». من دروس «props» و «children».`, done: R`٤ كروت من تعريف واحد، وكل حالة سعر طالعة بكلامها، ولو نسيت [[minutes]] المحرر بيعلّم عليها.`, sol: R`~~~react 520 App.tsx
+import type { ReactNode } from 'react'
+import './App.css'
+
+type ServiceCardProps = {
+  name: string
+  minutes: number
+  price?: number | null
+  popular?: boolean
+  children: ReactNode
+}
+
+function priceText(price: number | null | undefined) {
+  if (price === null || price === undefined) return 'بيتحدد بعد الكشف'
+  if (price === 0) return 'مجاني'
+  return price + ' جنيه'
+}
+
+function ServiceCard({ name, minutes, price, popular = false, children }: ServiceCardProps) {
+  return (
+    <article className={popular ? 'service popular' : 'service'}>
+      {popular ? <span className="flag">الأكتر طلبًا</span> : null}
+      <h3>{name}</h3>
+      <p className="about">{children}</p>
+      <p className="meta"><span>{minutes} دقيقة</span><strong>{priceText(price)}</strong></p>
+    </article>
+  )
+}
+
+export default function App() {
+  return (
+    <main className="page">
+      <h2>خدمات عيادة النخيل</h2>
+      <div className="grid">
+        <ServiceCard name="كشف" minutes={20} price={300}>فحص كامل وخطة علاج مكتوبة.</ServiceCard>
+        <ServiceCard name="تنضيف" minutes={40} price={450} popular>جير وتلميع، وبتخرج تاكل عادي.</ServiceCard>
+        <ServiceCard name="تقويم" minutes={60} price={null}>بيتحسب بعد الأشعة. الخطة على سنة أو أكتر.</ServiceCard>
+        <ServiceCard name="متابعة" minutes={10} price={0}>خلال أسبوعين من أي كشف.</ServiceCard>
+      </div>
+    </main>
+  )
+}
+//// App.css
+.page { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; padding: 20px; }
+.page h2 { margin: 0 0 16px; font-size: 24px; }
+.page h3, .page p { margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.service { position: relative; background: #fffdf8; border: 1px solid #e6dcc8; border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.service h3 { font-size: 19px; }
+.about { color: #47606a; line-height: 1.6; }
+.meta { display: flex; justify-content: space-between; gap: 10px; border-top: 1px dashed #d9ccb2; padding-top: 10px; font-size: 15px; }
+.popular { border: 2px solid #b85a12; }
+.flag { justify-self: start; background: #b85a12; color: #fff; border-radius: 99px; padding: 1px 12px; font-size: 13px; }
+~~~
+
+**هتشوف إيه:** ٤ كروت بتترص حسب العرض، والتنضيف عليه إطار وشارة، والتقويم «بيتحدد بعد الكشف»، والمتابعة «مجاني».
+
+**ليه كده:**
+
+- [[priceText]] دالة برّه الـ component: بترجّع نص، ومفيهاش JSX. ٣ حالات كل واحدة في سطر، أوضح من ternary جوه ternary.
+- [[price?: number | null]]: [[?]] لأنها ممكن متتبعتش، و [[null]] لأن السيرفر هيبعتها كده بعدين.
+- [[popular]] لوحدها في [[<ServiceCard popular>]] معناها [[true]]، والافتراضي [[false]].
+- الوصف في [[children]] لأنه جملة ممكن بكرة يبقى فيها [[<strong>]] أو لينك.
+
+**الغلطات:** [[price || 'بيتحدد بعد الكشف']] بتخلي المتابعة المجانية «بيتحدد». و [[price = 'بيتحدد']] كقيمة افتراضية مش بتمسك [[null]].
+
+**اتقاس إزاي:** أول نسخة كانت الشارة فيها أبيض على برتقالي فاتح ([[#d9731f]])، وقسنا التباين طلع 3.27 والمطلوب 4.5 للكلام الصغير، فغمّقناه لـ [[#b85a12]].` },
+        { lvl: "متوسط", dir: "branch-page", t: R`صفحة فرع كاملة، كل component في ملفه`, what: R`صفحة «صالون ورد»: رأس فيه الاسم وشارة مفتوح أو قافل، و ٣ أقسام (الخدمات، والمواعيد، والعنوان) كلهم بنفس الإطار [[Section]]. استخدم [[ServiceCard]] من المشروع اللي فات زي ما هو، وجدول مواعيد كل صف فيه من [[HoursRow]] بـ Fragment. كل component في ملف جوه [[components]]، والدوال في [[format.ts]]. الكروت مكتوبة واحد واحد (الرسم من array في الوحدة الجاية). من دروس «children» و «ملفات الـ components».`, done: R`[[App.tsx]] مفيهوش غير استيرادات وترتيب الصفحة، والجدول عموديه مظبوطين والـ Console فاضي، و [[npm run build]] بيعدّي، وتقدر ترسم شجرة الـ render على ورقة.`, sol: R`~~~react 780 App.tsx
+import BranchHeader from './components/BranchHeader'
+import HoursRow from './components/HoursRow'
+import Section from './components/Section'
+import ServiceCard from './components/ServiceCard'
+import './App.css'
+
+export default function App() {
+  return (
+    <div className="page">
+      <BranchHeader name="صالون ورد" kind="صالون" area="المعادي، شارع ٩" isOpen={true} />
+      <main>
+        <Section title="الخدمات" note="الأسعار للفرع ده بس">
+          <div className="grid">
+            <ServiceCard name="قص وتصفيف" minutes={45} price={250} popular>غسيل وقص وسشوار.</ServiceCard>
+            <ServiceCard name="صبغة" minutes={120} price={null}>السعر حسب الطول واللون.</ServiceCard>
+            <ServiceCard name="منيكير" minutes={30} price={120}>تنضيف وطلا أظافر.</ServiceCard>
+          </div>
+        </Section>
+        <Section title="المواعيد">
+          <table>
+            <tbody>
+              <tr><HoursRow day="السبت لـ الأربع" from={10} to={22} /></tr>
+              <tr><HoursRow day="الخميس" from={12} to={23} /></tr>
+              <tr><HoursRow day="الجمعة" /></tr>
+            </tbody>
+          </table>
+        </Section>
+        <Section title="توصلنا إزاي">
+          <p>قدّام المكتبة، الدور التاني. فيه أسانسير ومكان للانتظار.</p>
+        </Section>
+      </main>
+    </div>
+  )
+}
+//// components/BranchHeader.tsx
+type BranchHeaderProps = { name: string; kind: string; area: string; isOpen: boolean }
+
+function OpenBadge({ isOpen }: { isOpen: boolean }) {
+  return <span className={isOpen ? 'badge open' : 'badge'}>{isOpen ? 'مفتوح دلوقتي' : 'قافل'}</span>
+}
+
+export default function BranchHeader({ name, kind, area, isOpen }: BranchHeaderProps) {
+  return (
+    <header className="branch-header">
+      <p>{kind} · {area}</p>
+      <h1>{name}</h1>
+      <OpenBadge isOpen={isOpen} />
+    </header>
+  )
+}
+//// components/Section.tsx
+import type { ReactNode } from 'react'
+
+type SectionProps = { title: string; note?: string; id?: string; children: ReactNode }
+
+export default function Section({ title, note, id, children }: SectionProps) {
+  return (
+    <section className="section" id={id}>
+      <h2>{title}</h2>
+      {note ? <p className="section-note">{note}</p> : null}
+      {children}
+    </section>
+  )
+}
+//// components/ServiceCard.tsx
+import type { ReactNode } from 'react'
+import { priceText } from '../format'
+
+type ServiceCardProps = {
+  name: string
+  minutes: number
+  price?: number | null
+  popular?: boolean
+  children: ReactNode
+}
+
+export default function ServiceCard({ name, minutes, price, popular = false, children }: ServiceCardProps) {
+  return (
+    <article className={popular ? 'service popular' : 'service'}>
+      {popular ? <span className="flag">الأكتر طلبًا</span> : null}
+      <h3>{name}</h3>
+      <p className="about">{children}</p>
+      <p className="meta"><span>{minutes} دقيقة</span><strong>{priceText(price)}</strong></p>
+    </article>
+  )
+}
+//// components/HoursRow.tsx
+import { hourText } from '../format'
+
+type HoursRowProps = { day: string; from?: number; to?: number }
+
+export default function HoursRow({ day, from, to }: HoursRowProps) {
+  const isClosed = from === undefined || to === undefined
+  return (
+    <>
+      <th scope="row">{day}</th>
+      <td>{isClosed ? 'أجازة' : hourText(from) + ' لـ ' + hourText(to)}</td>
+    </>
+  )
+}
+//// format.ts
+export function priceText(price: number | null | undefined) {
+  if (price === null || price === undefined) return 'بيتحدد في الفرع'
+  if (price === 0) return 'مجاني'
+  return price + ' جنيه'
+}
+
+export function hourText(hour: number) {
+  if (hour === 12) return '12 الضهر'
+  return hour < 12 ? hour + ' الصبح' : hour - 12 + ' بالليل'
+}
+//// App.css
+.page { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; max-width: 860px; margin: 0 auto; }
+.page h1, .page h2, .page h3, .page p { margin: 0; }
+.branch-header { background: #17323a; color: #fff8e8; border-radius: 0 0 46px 0; padding: 28px 24px; display: grid; gap: 8px; justify-items: start; }
+.branch-header p { color: #c9d6d3; }
+.branch-header h1 { font-size: 34px; }
+.badge { background: #47606a; border-radius: 99px; padding: 3px 14px; font-size: 14px; }
+.badge.open { background: #ffc247; color: #17323a; font-weight: 700; }
+.section { padding: 26px 24px 4px; }
+.section h2 { font-size: 23px; margin-bottom: 4px; }
+.section-note { color: #47606a; }
+.section > .grid, .section > table { margin-top: 14px; }
+table { border-collapse: collapse; width: 100%; max-width: 440px; }
+th, td { text-align: start; padding: 10px 0; border-bottom: 1px dashed #d9ccb2; font-weight: 400; }
+th { color: #47606a; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.service { position: relative; background: #fffdf8; border: 1px solid #e6dcc8; border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.service h3 { font-size: 19px; }
+.about { color: #47606a; line-height: 1.6; }
+.meta { display: flex; justify-content: space-between; gap: 10px; border-top: 1px dashed #d9ccb2; padding-top: 10px; font-size: 15px; }
+.popular { border: 2px solid #b85a12; }
+.flag { justify-self: start; background: #b85a12; color: #fff; border-radius: 99px; padding: 1px 12px; font-size: 13px; }
+~~~
+
+~~~text شجرة الـ render
+App
+├── BranchHeader
+│   └── OpenBadge
+├── Section (الخدمات)
+│   └── ServiceCard × 3
+├── Section (المواعيد)
+│   └── HoursRow × 3
+└── Section (توصلنا إزاي)
+~~~
+
+**ترتيب البناء اللي مشينا بيه:** ١) كل حاجة في [[App.tsx]] لحد ما الشكل يظبط. ٢) [[Section]] الأول لأنه بيتكرر. ٣) [[ServiceCard]] من المشروع اللي فات، و [[priceText]] راحت [[format.ts]] عشان جدول أو صفحة تانية تستخدمها. ٤) [[HoursRow]].
+
+**ليه كده:**
+
+- [[OpenBadge]] جوه ملف [[BranchHeader]] ومن غير [[export]]: محدش غيره محتاجه.
+- [[HoursRow]] بيرجّع Fragment فيه [[<th>]] و [[<td>]]، لأن [[<tr>]] مبيقبلش [[<div>]] جواه.
+- [[<th scope="row">]]: اسم اليوم عنوان الصف، فقارئ الشاشة بيقرا «الخميس، ١٢ الضهر لـ ١١ بالليل».
+- الجمعة من غير [[from]] ولا [[to]]، والفحص [[=== undefined]] مش [[!from]]، عشان لو فرع بيفتح ١٢ بالليل ([[0]]) ميتقالش عليه أجازة.
+
+**الغلطات:** [[./format]] من جوه [[components]] مش هتلاقيه، المسار [[../format]]. و [[hourText]] من غير حالة ١٢ بتطلّع «0 بالليل» للضهر.
+
+**اتقاس إزاي:** صفر scroll أفقي على 390، وعنوان [[h1]] واحد و ٣ [[h2]]، و [[tsc]] و ESLint نضاف.` },
+        { lvl: "متوسط", dir: "queue-widget", t: R`تذكرة الدور جوه صفحة موجودة`, what: R`«صالون ورد» عنده صفحة HTML قديمة ومش عايز يغيّرها. زوّد فيها حتتين بس بـ React: حالة الفرع، وتذكرة بترسم رقمك وقدّامك كام. كل حتة [[createRoot]] لوحدها على عنصر موجود، والتذكرة بتتحدّث كل ثانيتين (بنقلّد السيرفر) بنداء [[root.render]] لحد «دورك دلوقتي» وتقف. قبل ما React ترسم يبان «بنحمّل رقمك…». لو العنصر مش موجود، رسالة عربي بتقول أنهي id ناقص. مش هتستخدم [[App.tsx]] هنا: البداية [[main.tsx]]. من درس «createRoot».`, done: R`العنوان والفقرات اللي في [[index.html]] متلمستش، والعد بيقف عند «دورك دلوقتي»، ولو مسحت [[id="my-ticket"]] الـ Console بيقول الاسم الناقص.`, sol: R`**شكله** (الصندوق بيحط الصفحة القديمة بـ JavaScript لأنه ملوش [[index.html]]، والملفات الحقيقية تحته):
+
+~~~reactview 420 صفحة الصالون والتذكرة main.tsx
+import './page.css'
+import { createRoot } from 'react-dom/client'
+import BranchStatus from './BranchStatus'
+import Ticket from './Ticket'
+import './queue.css'
+
+// الصفحة القديمة
+document.getElementById('root')!.innerHTML = $__bt
+  <h1>صالون ورد</h1>
+  <p>شارع ٩، المعادي. <span id="branch-status"></span></p>
+  <h2>دورك النهارده</h2>
+  <div id="my-ticket">بنحمّل رقمك…</div>
+  <p>لو اتأخرت أكتر من ١٠ دقايق الدور بيروح للي بعدك.</p>$__bt
+
+function mustFind(id: string) {
+  const node = document.getElementById(id)
+  if (!node) throw new Error('الصفحة مفيهاش عنصر id بتاعه ' + id)
+  return node
+}
+
+createRoot(mustFind('branch-status')).render(<BranchStatus isOpen={true} />)
+
+// الأرقام دي بتيجي من السيرفر في الحقيقة، وهنا بنقلّدها
+const ticketRoot = createRoot(mustFind('my-ticket'))
+let ahead = 4
+
+function draw() {
+  ticketRoot.render(<Ticket number={27} ahead={ahead} />)
+}
+
+draw()
+const timer = setInterval(() => {
+  ahead -= 1
+  draw()
+  if (ahead === 0) clearInterval(timer)
+}, 2000)
+//// Ticket.tsx
+type TicketProps = { number: number; ahead: number }
+
+export default function Ticket({ number, ahead }: TicketProps) {
+  const isYourTurn = ahead === 0
+  return (
+    <div className={isYourTurn ? 'ticket now' : 'ticket'} role="status">
+      <span>رقمك</span>
+      <strong>{number}</strong>
+      <span>{isYourTurn ? 'دورك دلوقتي، اتفضل' : 'قدّامك ' + ahead}</span>
+    </div>
+  )
+}
+//// BranchStatus.tsx
+type BranchStatusProps = { isOpen: boolean; closesAt?: string }
+
+export default function BranchStatus({ isOpen, closesAt = '10 بالليل' }: BranchStatusProps) {
+  return <mark className={isOpen ? 'open' : 'closed'}>{isOpen ? 'مفتوح لحد ' + closesAt : 'قافل دلوقتي'}</mark>
+}
+//// queue.css
+.ticket { display: inline-grid; justify-items: center; gap: 2px; background: #ffc247; color: #17323a; border-radius: 14px; padding: 14px 34px; border-inline: 6px dotted #fff; }
+.ticket strong { font-size: 52px; line-height: 1; }
+.ticket.now { background: #0b7a6f; color: #fff; }
+mark { border-radius: 99px; padding: 2px 12px; }
+mark.open { background: #dff3ee; color: #0b5c53; }
+mark.closed { background: #fbe1dd; color: #8c2b1f; }
+//// page.css
+body { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; max-width: 560px; margin: 0 auto; padding: 20px; line-height: 1.7; }
+h1 { margin: 0; }
+~~~
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>صالون ورد</title>
+    <style>
+      body { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; max-width: 560px; margin: 0 auto; padding: 20px; line-height: 1.7; }
+      h1 { margin: 0; }
+    </style>
+  </head>
+  <body>
+    <h1>صالون ورد</h1>
+    <p>شارع ٩، المعادي. <span id="branch-status"></span></p>
+    <h2>دورك النهارده</h2>
+    <div id="my-ticket">بنحمّل رقمك…</div>
+    <p>لو اتأخرت أكتر من ١٠ دقايق الدور بيروح للي بعدك.</p>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+~~~
+
+~~~tsx src/main.tsx
+import { createRoot } from 'react-dom/client'
+import BranchStatus from './BranchStatus'
+import Ticket from './Ticket'
+import './queue.css'
+
+function mustFind(id: string) {
+  const node = document.getElementById(id)
+  if (!node) throw new Error('الصفحة مفيهاش عنصر id بتاعه ' + id)
+  return node
+}
+
+createRoot(mustFind('branch-status')).render(<BranchStatus isOpen={true} />)
+
+// الأرقام دي بتيجي من السيرفر في الحقيقة، وهنا بنقلّدها
+const ticketRoot = createRoot(mustFind('my-ticket'))
+let ahead = 4
+
+function draw() {
+  ticketRoot.render(<Ticket number={27} ahead={ahead} />)
+}
+
+draw()
+const timer = setInterval(() => {
+  ahead -= 1
+  draw()
+  if (ahead === 0) clearInterval(timer)
+}, 2000)
+~~~
+
+~~~tsx src/Ticket.tsx
+type TicketProps = { number: number; ahead: number }
+
+export default function Ticket({ number, ahead }: TicketProps) {
+  const isYourTurn = ahead === 0
+  return (
+    <div className={isYourTurn ? 'ticket now' : 'ticket'} role="status">
+      <span>رقمك</span>
+      <strong>{number}</strong>
+      <span>{isYourTurn ? 'دورك دلوقتي، اتفضل' : 'قدّامك ' + ahead}</span>
+    </div>
+  )
+}
+~~~
+
+~~~tsx src/BranchStatus.tsx
+type BranchStatusProps = { isOpen: boolean; closesAt?: string }
+
+export default function BranchStatus({ isOpen, closesAt = '10 بالليل' }: BranchStatusProps) {
+  return <mark className={isOpen ? 'open' : 'closed'}>{isOpen ? 'مفتوح لحد ' + closesAt : 'قافل دلوقتي'}</mark>
+}
+~~~
+
+~~~css src/queue.css
+.ticket { display: inline-grid; justify-items: center; gap: 2px; background: #ffc247; color: #17323a; border-radius: 14px; padding: 14px 34px; border-inline: 6px dotted #fff; }
+.ticket strong { font-size: 52px; line-height: 1; }
+.ticket.now { background: #0b7a6f; color: #fff; }
+mark { border-radius: 99px; padding: 2px 12px; }
+mark.open { background: #dff3ee; color: #0b5c53; }
+mark.closed { background: #fbe1dd; color: #8c2b1f; }
+~~~
+
+
+**ليه كده:**
+
+- كل عنصر ليه root، فباقي الصفحة ملك صاحبها. لو مسكت [[<body>]] كله، أول رسمة كانت هتمسح الصفحة.
+- [[ticketRoot]] في متغير لأننا بننادي [[render]] عليه تاني. و [[BranchStatus]] من غير متغير لأنه بيترسم مرة.
+- [[mustFind]] بدل [[!]]: الـ [[!]] بتسكّت TypeScript بس، ودي بترمي [[الصفحة مفيهاش عنصر id بتاعه my-ticket]]. في صفحة مش بتاعتك العنصر ممكن يتشال في أي يوم.
+- [[clearInterval]] عند الصفر: من غيرها هتلاقي «قدّامك -1».
+- [[role="status"]]: قارئ الشاشة بيقول التغيير من غير ما ينقل المستخدم من مكانه.
+
+**الغلطات:** تنادي [[createRoot]] جوه [[draw]]: تحذير كل ثانيتين إن العنصر معموله root قبل كده. وتخلّي [[ahead]] متغير الـ component يزوّده جواه وهو بيترسم: ESLint هيمسكها.
+
+**اتقاس إزاي:** سبناها ٨ ثواني، والنص بقى «دورك دلوقتي، اتفضل» والعنوان وفقرة التأخير زي ما هما، وعلى 390 مفيش scroll أفقي.` },
+        { lvl: "كبير", dir: "dork", t: R`«دورك»: الصفحة التعريفية، منشورة على لينك`, what: R`أول نسخة من تطبيق الكورس. اعمل المشروع بـ [[npm create vite@latest dork -- --template react-ts --eslint]] (زوّد [[--eslint]] على الأمر اللي في «ابدأ إزاي»). صفحة فيها: رأس بلوجو SVG وروابط للأقسام، ومقدمة فيها تذكرة بمثال، و ٣ خطوات «بيشتغل إزاي»، و ٤ خدمات، و ٣ فروع واحد منهم مليان، و footer. ارجع لـ [[ServiceCard]] و [[Section]] و [[format.ts]] من صفحة الفرع، ولكارت الفرع من أول مشروع وخلّيه بـ props. وبعدين [[base]] و workflow وانشرها على GitHub Pages. ده بيجمع الوحدة كلها.`, done: R`[[npm run lint]] و [[npm run build]] بيعدّوا، والصفحة على [[localhost:4173/dork/]] كل طلباتها 200، وعلى 360 مفيش scroll أفقي، وبالكيبورد توصل لكل لينك وتشوف انت فين. وبعد النشر: لينك فتحته من موبايلك وبعته لحد.`, ext: R`غيّر الاسم والألوان والفروع لحاجة تعرفها. زوّد قسم أسئلة شائعة بـ [[<details>]]، وصورة بـ [[import]]، وتأكد إن الاتنين شغالين تحت المسار الفرعي.`, sol: R`**شجرة الملفات** (اللي مش مذكور جاي من القالب زي ما هو):
+
+~~~text dork
+.github/workflows/deploy.yml   النشر مع كل push
+index.html                     lang و dir والعنوان والوصف
+vite.config.ts                 base
+public/favicon.svg
+src/main.tsx                   من القالب من غير تغيير
+src/index.css                  فاضي
+src/App.tsx                    ترتيب الصفحة بس
+src/App.css
+src/format.ts                  السعر والساعة كلام
+src/components/                Header و Logo و Ticket و Section و Step
+                               و ServiceCard و BranchCard و Footer
+~~~
+
+**ملفات [[src]]، والصفحة شغالة:**
+
+~~~react 900 App.tsx
+import BranchCard from './components/BranchCard'
+import Footer from './components/Footer'
+import Header from './components/Header'
+import Section from './components/Section'
+import ServiceCard from './components/ServiceCard'
+import Step from './components/Step'
+import Ticket from './components/Ticket'
+import './App.css'
+
+export default function App() {
+  return (
+    <div className="page">
+      <Header />
+      <main>
+        <section className="hero">
+          <div>
+            <h1>استنى دورك في البيت، مش في العيادة</h1>
+            <p>دورك بيحجزلك رقم في عيادة أو صالون، ويوريك قدّامك كام واحد لحد ما تنزل.</p>
+            <a className="cta" href="#branches">اختار الفرع</a>
+          </div>
+          <Ticket number={27} ahead={3} place="عيادة النخيل" service="كشف" />
+        </section>
+
+        <Section id="how" title="بيشتغل إزاي">
+          <ol className="steps">
+            <Step title="اختار الفرع والخدمة">بتشوف السعر والمدة قبل ما تحجز.</Step>
+            <Step title="خد رقمك">الرقم بيتحجز ليك من غير تليفونات.</Step>
+            <Step title="انزل لما يقرب">بنقولك قدّامك كام، فمتستناش هناك.</Step>
+          </ol>
+        </Section>
+
+        <Section id="services" title="خدمات بتتحجز كتير" note="الأسعار بتختلف من فرع لفرع">
+          <div className="grid">
+            <ServiceCard name="كشف أسنان" minutes={20} price={300}>فحص كامل وخطة علاج مكتوبة.</ServiceCard>
+            <ServiceCard name="قص وتصفيف" minutes={45} price={250} popular>غسيل وقص وسشوار.</ServiceCard>
+            <ServiceCard name="جلسة علاج طبيعي" minutes={50} price={400}>تمارين مع أخصائي.</ServiceCard>
+            <ServiceCard name="صبغة" minutes={120} price={null}>السعر حسب الطول واللون.</ServiceCard>
+          </div>
+        </Section>
+
+        <Section id="branches" title="الفروع">
+          <div className="grid">
+            <BranchCard name="عيادة النخيل" kind="أسنان" area="المعادي" from={9} to={21} booked={14} slots={20} />
+            <BranchCard name="صالون ورد" kind="صالون" area="المعادي" from={10} to={22} booked={9} slots={12} />
+            <BranchCard name="مركز خطوة" kind="علاج طبيعي" area="سموحة" from={12} to={20} booked={10} slots={10} />
+          </div>
+        </Section>
+      </main>
+      <Footer />
+    </div>
+  )
+}
+//// components/Header.tsx
+import Logo from './Logo'
+
+export default function Header() {
+  return (
+    <header className="top">
+      <p className="brand"><Logo /> دورك</p>
+      <nav aria-label="أقسام الصفحة">
+        <a href="#how">بيشتغل إزاي</a>
+        <a href="#services">الخدمات</a>
+        <a href="#branches">الفروع</a>
+      </nav>
+    </header>
+  )
+}
+//// components/Logo.tsx
+export default function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <path fill="#ffc247" d="M4 6h24v7a3 3 0 0 0 0 6v7H4v-7a3 3 0 0 0 0-6z" />
+      <path fill="none" stroke="#17323a" strokeWidth="2.6" strokeLinecap="round" d="M12 12v8M17 12v8M22 12v8" />
+    </svg>
+  )
+}
+//// components/Ticket.tsx
+type TicketProps = { number: number; ahead: number; place: string; service: string }
+
+export default function Ticket({ number, ahead, place, service }: TicketProps) {
+  return (
+    <aside className="ticket" aria-label={'مثال: تذكرة رقم ' + number}>
+      <p>{place}، {service}</p>
+      <strong>{number}</strong>
+      <p>{ahead === 0 ? 'دورك دلوقتي' : 'قدّامك ' + ahead}</p>
+    </aside>
+  )
+}
+//// components/Section.tsx
+import type { ReactNode } from 'react'
+
+type SectionProps = { title: string; note?: string; id?: string; children: ReactNode }
+
+export default function Section({ title, note, id, children }: SectionProps) {
+  return (
+    <section className="section" id={id}>
+      <h2>{title}</h2>
+      {note ? <p className="section-note">{note}</p> : null}
+      {children}
+    </section>
+  )
+}
+//// components/Step.tsx
+import type { ReactNode } from 'react'
+
+export default function Step({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <li>
+      <h3>{title}</h3>
+      <p>{children}</p>
+    </li>
+  )
+}
+//// components/ServiceCard.tsx
+import type { ReactNode } from 'react'
+import { priceText } from '../format'
+
+type ServiceCardProps = {
+  name: string
+  minutes: number
+  price?: number | null
+  popular?: boolean
+  children: ReactNode
+}
+
+export default function ServiceCard({ name, minutes, price, popular = false, children }: ServiceCardProps) {
+  return (
+    <article className={popular ? 'service popular' : 'service'}>
+      {popular ? <span className="flag">الأكتر طلبًا</span> : null}
+      <h3>{name}</h3>
+      <p className="about">{children}</p>
+      <p className="meta"><span>{minutes} دقيقة</span><strong>{priceText(price)}</strong></p>
+    </article>
+  )
+}
+//// components/BranchCard.tsx
+import { hourText } from '../format'
+
+type BranchCardProps = {
+  name: string
+  kind: string
+  area: string
+  from: number
+  to: number
+  booked: number
+  slots: number
+}
+
+function slotsText(free: number) {
+  if (free === 0) return 'اتملى النهارده'
+  if (free === 1) return 'فاضل ميعاد واحد'
+  if (free === 2) return 'فاضل ميعادين'
+  return 'فاضل ' + free + (free <= 10 ? ' مواعيد' : ' ميعاد')
+}
+
+export default function BranchCard({ name, kind, area, from, to, booked, slots }: BranchCardProps) {
+  const free = slots - booked
+  return (
+    <article className={free === 0 ? 'branch full' : 'branch'}>
+      <p className="kind">{kind} · {area}</p>
+      <h3>{name}</h3>
+      <p className="hours">{hourText(from)} لـ {hourText(to)}</p>
+      <div className="track">
+        <div className="fill" style={{ width: (booked / slots) * 100 + '%' }} />
+      </div>
+      <p className="free">{slotsText(free)}</p>
+    </article>
+  )
+}
+//// components/Footer.tsx
+export default function Footer() {
+  return (
+    <footer className="bottom">
+      <p>دورك مشروع تعليمي. العيادات والصالونات والأسعار هنا مخترعة.</p>
+    </footer>
+  )
+}
+//// format.ts
+export function priceText(price: number | null | undefined) {
+  if (price === null || price === undefined) return 'بيتحدد في الفرع'
+  if (price === 0) return 'مجاني'
+  return price + ' جنيه'
+}
+
+export function hourText(hour: number) {
+  if (hour === 12) return '12 الضهر'
+  return hour < 12 ? hour + ' الصبح' : hour - 12 + ' بالليل'
+}
+//// App.css
+:root { --ink: #17323a; --soft: #47606a; --paper: #fffdf8; --line: #e6dcc8; --sun: #ffc247; --clay: #b85a12; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; }
+.page { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: var(--ink); line-height: 1.6; }
+.page h1, .page h2, .page h3, .page p, .page ol { margin: 0; padding: 0; }
+.page a:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 24px; max-width: 1000px; margin: 0 auto; padding: 14px 24px; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 800; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.top nav a { color: var(--soft); text-decoration: none; padding: 6px 0; }
+.top nav a:hover { color: var(--ink); text-decoration: underline; }
+
+.hero { background: var(--ink); color: #fff8e8; border-radius: 0 0 90px 0; padding: 48px max(24px, calc((100% - 952px) / 2)); display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; align-items: center; }
+.hero h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.3; text-wrap: balance; }
+.hero div p { color: #c9d6d3; margin: 14px 0 22px; max-width: 42ch; }
+.cta { display: inline-block; background: var(--sun); color: var(--ink); font-weight: 800; text-decoration: none; border-radius: 10px; padding: 12px 26px; }
+.page .cta:focus-visible { outline-color: #fff; }
+
+.ticket { justify-self: center; background: var(--sun); color: var(--ink); text-align: center; padding: 22px 46px; border-inline: 9px dotted var(--ink); rotate: -4deg; }
+.ticket strong { display: block; font-size: 92px; line-height: 1.05; }
+
+.section { max-width: 952px; margin: 0 auto; padding: 44px 24px 0; }
+.section h2 { font-size: 27px; }
+.section-note { color: var(--soft); }
+.grid, .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.section > .grid, .section > .steps { margin-top: 18px; }
+
+.steps { counter-reset: step; list-style: none; }
+.steps li { counter-increment: step; border-top: 3px solid var(--sun); padding-top: 12px; }
+.steps li::before { content: counter(step); font-size: 30px; font-weight: 800; color: var(--clay); line-height: 1.2; }
+.steps p { color: var(--soft); }
+
+.service, .branch { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.service h3, .branch h3 { font-size: 19px; }
+.about, .kind, .hours { color: var(--soft); }
+.meta { display: flex; justify-content: space-between; gap: 10px; border-top: 1px dashed #d9ccb2; padding-top: 10px; font-size: 15px; }
+.service.popular { border: 2px solid var(--clay); }
+.flag { justify-self: start; background: var(--clay); color: #fff; border-radius: 99px; padding: 1px 12px; font-size: 13px; }
+
+.track { height: 10px; background: #efe6d3; border-radius: 99px; overflow: hidden; }
+.fill { height: 100%; background: var(--clay); }
+.free { font-weight: 700; }
+.branch.full { background: #f3f4f3; }
+.branch.full .fill { background: var(--soft); }
+
+.bottom { margin-top: 56px; border-top: 1px solid var(--line); text-align: center; color: var(--soft); font-size: 14px; }
+.page .bottom p { padding: 22px; }
+~~~
+
+**الملفات اللي برّه [[src]]:**
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="دورك: احجز رقمك في العيادة أو الصالون واستنى في البيت." />
+    <title>دورك: احجز واستنى في البيت</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+~~~
+
+~~~ts vite.config.ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  base: '/dork/',
+  plugins: [react()],
+})
+~~~
+
+~~~xml public/favicon.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <path fill="#ffc247" d="M4 6h24v7a3 3 0 0 0 0 6v7H4v-7a3 3 0 0 0 0-6z"/>
+  <path fill="none" stroke="#17323a" stroke-width="2.6" stroke-linecap="round" d="M12 12v8M17 12v8M22 12v8"/>
+</svg>
+~~~
+
+
+و [[.github/workflows/deploy.yml]] هو الملف الكامل اللي في درس «أول نشر»، من غير أي تغيير. وامسح [[public/icons.svg]] و [[src/assets]] بتوع القالب، محدش بيستخدمهم.
+
+**ترتيب البناء:**
+
+1. المشروع بـ [[--eslint]]، وتنضيف القالب، و [[index.html]]. شغّل وتأكد إن الصفحة بيضا **من غير** أحمر في الـ Console.
+2. [[Section]] و [[ServiceCard]] و [[format.ts]] منقولين من صفحة الفرع.
+3. [[BranchCard]]: كارت أول مشروع، والـ object بقى props. [[slotsText]] عشان الكلام يتغير مع العدد.
+4. [[Header]] و [[Logo]] و [[Ticket]]، وبعدهم الـ CSS.
+5. [[base]]، و build، و preview، وفحص الـ Network. وبعدها بس الـ push.
+
+**ليه كده:**
+
+- **الكروت مكتوبة واحد واحد** مع إنها بتتكرر. مقصود: الوحدة الجاية هترسمها من array، وهتشوف بتوفّر إيه.
+- [[BranchCard]] بياخد [[booked]] و [[slots]] مش [[free]] جاهزة: الشريط والكلام بيتحسبوا من نفس الرقمين، فمستحيل يختلفوا.
+- [[slotsText]] فيها ٥ حالات، لأن «فاضل 1 مواعيد» و «فاضل 2 مواعيد» مش عربي.
+- [[Logo]] component بـ SVG جوه الكود: مفيش ملف صورة يقع تحت المسار الفرعي. والـ favicon في [[public]] و Vite بيظبط مساره في [[index.html]].
+- [[<a href="#branches">]] لينك جوه الصفحة، فبيشتغل من غير JavaScript ومن غير router.
+
+**الغلطات اللي حصلت واحنا بنبنيها:** أول build من Git Bash بـ [[--base=/dork/]] طلع مساراته [[/Program Files/Git/dork/]]، فنقلناها لـ [[vite.config.ts]]. ولون الشارة كان تباينه 3.27 فغمّقناه.
+
+~~~text اتقاس (Chrome 159، الـ build على سيرفر بيقلّد /dork/)
+200  /dork/
+200  /dork/assets/index-….js
+200  /dork/assets/index-….css
+200  /dork/favicon.svg
+npm run lint                   0 مشاكل
+npm run build                  26 module، JavaScript 70 kB بعد gzip
+عرض 1200 و 390                 مفيش scroll أفقي
+أقل تباين لكلام                فوق 4.5
+~~~
+
+(النشر نفسه على GitHub مجربناهوش: خطواته من وثائق Vite و GitHub.)
+
+**سيب المشروع ده زي ما هو.** دي نقطة البداية للوحدة الجاية: هنزوّد عليها تفاعل.` },
+        { lvl: "فكرة", dir: "html-to-react", t: R`حوّل صفحة من كورس HTML لـ components`, what: R`خد أي صفحة عملتها في كورس HTML و CSS (منيو، أو portfolio، أو صفحة هبوط) وحوّلها لـ React **من غير ما الشكل يتغير**. قبل ما تكتب، حط خطوط على الصفحة: إيه اللي بيتكرر؟ وإيه اللي إطار؟ وإيه اللي بيتغير جوه كل واحد؟ الأول components، والتاني [[children]]، والتالت props.`, done: R`الصفحتين جنب بعض شكلهم واحد، والـ Console فاضي، وتقدر تزوّد عنصر جديد في القايمة بسطر واحد.`, ext: R`اعمل نفس الحاجة لصفحة أكبر، واكتب في الـ README جدول: كل component، وبيتستخدم كام مرة، وعدد سطور الـ HTML قبل وبعد.`, sol: R`نسخة نموذجية: منيو «مطعم الزيتونة». الجزء ده كان بيتكرر في الـ HTML لكل صنف:
+
+~~~html قبل
+<li>
+  <h3>كشري<span class="spicy">حار</span></h3>
+  <strong>45 جنيه</strong>
+  <p>الشطة على جنب.</p>
+</li>
+~~~
+
+وبعد التحويل:
+
+~~~react 640 App.tsx
+import MenuItem from './components/MenuItem'
+import MenuPage from './components/MenuPage'
+import MenuSection from './components/MenuSection'
+import './App.css'
+
+export default function App() {
+  return (
+    <MenuPage name="مطعم الزيتونة" tagline="أكل بيتي من ٢٠ سنة">
+      <MenuSection title="الفطار">
+        <MenuItem name="فول بالزيت الحار" price={25}>ومعاه عيش بلدي وطرشي.</MenuItem>
+        <MenuItem name="بيض بالبسطرمة" price={60}>بيضتين.</MenuItem>
+      </MenuSection>
+      <MenuSection title="الغدا">
+        <MenuItem name="كشري" price={45} spicy>الشطة على جنب.</MenuItem>
+        <MenuItem name="سمك اليوم">السعر على حسب الوزن.</MenuItem>
+      </MenuSection>
+    </MenuPage>
+  )
+}
+//// components/MenuPage.tsx
+import type { ReactNode } from 'react'
+
+type MenuPageProps = { name: string; tagline: string; children: ReactNode }
+
+export default function MenuPage({ name, tagline, children }: MenuPageProps) {
+  return (
+    <div className="menu">
+      <header>
+        <h1>{name}</h1>
+        <p>{tagline}</p>
+      </header>
+      <main>{children}</main>
+    </div>
+  )
+}
+//// components/MenuSection.tsx
+import type { ReactNode } from 'react'
+
+export default function MenuSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2>{title}</h2>
+      <ul>{children}</ul>
+    </section>
+  )
+}
+//// components/MenuItem.tsx
+import type { ReactNode } from 'react'
+
+type MenuItemProps = { name: string; price?: number; spicy?: boolean; children: ReactNode }
+
+export default function MenuItem({ name, price, spicy = false, children }: MenuItemProps) {
+  return (
+    <li>
+      <h3>{name}{spicy ? <span className="spicy">حار</span> : null}</h3>
+      <strong>{price === undefined ? 'اسأل الجرسون' : price + ' جنيه'}</strong>
+      <p>{children}</p>
+    </li>
+  )
+}
+//// App.css
+.menu { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #2c2f1d; background: #f7f6ea; max-width: 620px; margin: 0 auto; }
+.menu h1, .menu h2, .menu h3, .menu p, .menu ul { margin: 0; padding: 0; }
+.menu header { background: #56642b; color: #fbfae9; text-align: center; padding: 26px 20px; }
+.menu h1 { font-size: 30px; }
+.menu section { padding: 22px 24px 8px; }
+.menu h2 { font-size: 21px; color: #56642b; border-bottom: 2px solid #56642b; padding-bottom: 6px; }
+.menu li { list-style: none; display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; padding: 12px 0; border-bottom: 1px dotted #b9b78f; }
+.menu h3 { font-size: 17px; }
+.menu li p { grid-column: 1 / -1; color: #62654a; }
+.spicy { background: #a8361f; color: #fff; border-radius: 99px; font-size: 12px; font-weight: 400; padding: 1px 10px; margin-inline-start: 8px; }
+~~~
+
+**اخترنا التقسيم ده ليه:**
+
+| في الصفحة | بقى | السبب |
+|---|---|---|
+| الصنف | [[MenuItem]] | بيتكرر، وبيتغير فيه الاسم والسعر و «حار»: props |
+| الفطار والغدا | [[MenuSection]] | إطار، واللي جواه أي أصناف: [[children]] |
+| الرأس والصفحة | [[MenuPage]] | مرة واحدة، بس بيفضّي [[App]] عشان تبقى فهرس |
+
+- صنف جديد بقى سطر واحد: [[<MenuItem name="ملوخية" price={70}>ومعاها رز.</MenuItem>]].
+- **إمتى ده زيادة عن اللزوم؟** لو الصفحة مش هتتغير وفيها ٤ أصناف، الـ HTML الأصلي أخف بـ ٦٨ كيلوبايت من React. التحويل تمرين، وبيبقى مكسب لما المنيو يكبر أو يتغير من لوحة.
+- **الغلطات في التحويل:** [[class]] في كل سطر، و [[<br>]] و [[<img>]] من غير قفلة، ومسافات بين عناصر على سطرين بتختفي (استخدم [[{' '}]] أو margin).
+
+**اتقاس إزاي:** على 390 و 900 مفيش scroll أفقي، و [[tsc]] نضيف، والتباين فوق 4.5.` }
+      ],
       items: [
         {
           cmd: "مقدمة React والـ Components",
@@ -4381,8 +5291,8 @@ React مسكت الـ [[<b>]] الاتنين بس، والعنوان والفق�
             R`ابدأ الرسم: كل اللي بين القوسين هيتحط جوه العنصر.`,
             R`فتحة [[StrictMode]]: كل اللي جواه بيتفحص في التطوير.`,
             R`التطبيق نفسه. لازم [[<App />]] مش [[App]].`,
-            R`قفلة [[StrictMode]].`,
-            R`قفلة [[root.render]].`
+            R`قفلة [[StrictMode]]: كل اللي بين الفتحة والقفلة بياخد الفحص ده.`,
+            R`قفلة [[root.render]]. من هنا React هي المسؤولة عن اللي جوه [[#root]].`
           ],
           practice: [
             { lvl: "سريع", t: R`**شخّص من الرسالة بس:** ٤ زمايل بعتولك الـ Console. لكل واحد: السبب في جملة، والسطر اللي هيتغير. (من قسم ٢)
@@ -4577,6 +5487,417 @@ Console:  سجّلنا: TypeError: Cannot read properties of null (reading 'name
 
 **من غير [[.render(...)]]:** الصفحة بيضا و**مفيش ولا رسالة**. مفيش غلطة أصلًا: انت عملت الـ root ومطلبتش رسم. دي الحالة اللي بتخليك تروح Elements وتلاقي [[<div id="root"></div>]] فاضي.`,
           ref: [{ t: "React DOM: createRoot", url: "https://react.dev/reference/react-dom/client/createRoot" }, { t: "React DOM: createRoot, Updating a root component", url: "https://react.dev/reference/react-dom/client/createRoot#updating-a-root-component" }, { t: "React DOM: createRoot, Troubleshooting", url: "https://react.dev/reference/react-dom/client/createRoot#troubleshooting" }, { t: "React: Add React to an Existing Project", url: "https://react.dev/learn/add-react-to-an-existing-project" }]
+        },
+        {
+          cmd: "أول نشر",
+          title: "انشر أول نسخة: build و base والصور، ولينك تبعته لحد",
+          learn: R`تنشر مشروع Vite على GitHub Pages، وتحط [[base]] صح عشان الملفات متطلعش 404، وتختار بين [[import]] للصورة وفولدر [[public]]، وتفك رسالة [[Minified React error]] برقمها.`,
+          out: R`نفس الصفحة شغالة على مسار فرعي [[/dork/]] بصورها، وعندك ملف workflow بينشر مع كل push.`,
+          pre: [{ to: "react/npm create vite", why: R`[[npm run build]] و [[dist]] و [[preview]]` }, { to: "react/createRoot", why: R`الشاشة البيضا: هنا سببها 404` }, { to: "git/GitHub Pages و custom domain", why: R`إيه هي Pages، والموقع بيبقى عام، والدومين الخاص` }],
+          desc: R`النشر = [[npm run build]] وبعدين تحط فولدر [[dist]] على سيرفر ملفات. مفيش Node ولا React شغالين على السيرفر: دي ملفات static.
+
+اللي بيوقّع أول نشر عند أغلب الناس سطر واحد: على GitHub Pages المشروع بيعيش على [[username.github.io/dork/]]، مش في أول الدومين. و Vite من غير ما تقوله بيكتب مسارات من أول الدومين ([[/assets/...]])، فكله يطلع 404 والصفحة بيضا. الحل [[base: '/dork/']] في [[vite.config.ts]].
+
+ونسخة الإنتاج مختلفة عن اللي بتطوّر عليها: رسايل React فيها متصغّرة لرقم ولينك.`,
+          example: R`npm run build
+npm run preview
+npx vite build --outDir gh-test/dork --emptyOutDir
+npx vite preview --outDir gh-test
+git add .
+git commit -m "deploy: base and Pages workflow"
+git push`,
+          try: R`من غير ما تحط [[base]]: شغّل السطر التالت والرابع، وافتح [[http://localhost:4173/dork/]] وتاب Network مفتوح. قبلها قول: الصفحة هتظهر؟ وكام طلب هيبقى 404؟ وبعدين زوّد [[base: '/dork/']] وشغّل [[npm run build]] و [[npm run preview]] وقارن.`,
+          deep: {
+            why: R`الصفحة اللي على [[localhost]] محدش شايفها غيرك. ونشر أول نسخة من أول أسبوع بيطلّع مشاكل المسارات والحروف الكبيرة والصغيرة وهي صغيرة، بدل ما تطلع كلها ليلة التسليم. ومن بعدها كل push بينشر لوحده.`,
+            how: R`Vite بيكتب في [[dist/index.html]] مسارات بتبدأ بقيمة [[base]] (والافتراضي [[/]]). المتصفح بيفهم المسار اللي أوله [[/]] إنه «من أول الدومين»، مش من مكان الصفحة. فـ [[/assets/x.js]] على [[username.github.io/dork/]] معناها [[username.github.io/assets/x.js]]، وده مكان مش بتاعك.
+
+الـ workflow على GitHub بيعمل اللي كنت هتعمله بإيدك: ينزّل الكود، و [[npm ci]]، و [[npm run build]]، ويرفع [[dist]] لـ Pages.`,
+            when: R`GitHub Pages ممتاز لصفحة تعريفية، أو مشروع في الـ portfolio، أو docs. لو محتاج سيرفر، أو redirects، أو نسخة تجريبية لكل branch، شوف جدول الاستضافات. ولو دومين باسمك (أو موقع اسمه [[username.github.io]])، [[base]] بتفضل [[/]].`,
+            mistakes: R`تجرّب بـ [[npm run preview]] من غير [[base]] وتقول «شغال»: preview بيحط الملفات في أول الدومين، فبيخبّي الغلطة. وتكتب [[<img src="/logo.png">]] في JSX والملف في [[public]]: Vite مبيلمسش النص ده، فبيقع تحت [[/dork/]]. وتكتب [[src="./src/assets/x.png"]]: فولدر [[src]] مش بيتنشر أصلًا. وترفع [[dist]] في Git بإيدك مع إن الـ workflow بيعمله. وتشغّل [[npx vite build --base=/dork/]] من Git Bash على ويندوز: هو بيحوّل [[/dork/]] لمسار على الديسك، فاكتبها في [[vite.config.ts]].`
+          },
+          teach: R`## المشكلة: شغال عندي، وأبيض على اللينك
+
+المشروع ممتاز على جهازك، رفعته على GitHub Pages، وبعت اللينك، والرد «الصفحة فاضية». هنعمل الموقف ده على جهازك من غير ما ننشر حاجة، ونصلّحه، وبعدين خطوات النشر نفسها.
+
+> اللي على GitHub نفسه (الإعدادات والـ workflow) من وثائق Vite و GitHub الرسمية. المسار الفرعي والـ 404 والتصليح اتجرّبوا محليًا على Vite 8.4.6 و Chrome 159، ومنشرناش حاجة فعلًا.
+
+---
+
+## ١. إيه اللي بيتنشر
+
+~~~bash
+npm run build
+~~~
+
+الناتج في [[dist]]، ودي كل حاجة السيرفر محتاجها. ارفعها على أي مكان بيقدّم ملفات. و [[npm run preview]] بيفتحها على [[localhost:4173]] عشان تتأكد (بورت تاني: [[npm run preview -- --port 8080]]). ده للتجربة بس، وثائق Vite بتقول صراحة إنه مش سيرفر إنتاج.
+
+---
+
+## ٢. جرّب المسار الفرعي على جهازك
+
+ريبو اسمه [[dork]] بيتنشر على [[https://USERNAME.github.io/dork/]]. نقلّد الوضع ده: نبني جوه فولدر اسمه [[dork]]، ونشغّل السيرفر من الفولدر اللي فوقه:
+
+~~~bash
+npx vite build --outDir gh-test/dork --emptyOutDir
+npx vite preview --outDir gh-test
+~~~
+
+~~~text تاب Network على localhost:4173/dork/
+200  /dork/
+404  /assets/index-D64VDMd1.css
+404  /assets/index-BhyiOLGd.js
+404  /favicon.svg
+~~~
+
+الـ HTML وصل، والتلات ملفات اللي هو طالبهم لأ. من غير الـ [[.js]] مفيش React، و [[#root]] فاضي. **ده شكل الشاشة البيضا بعد النشر.** بص على المسارات: الصفحة في [[/dork/]] والطلبات رايحة [[/assets/]] في أول الدومين.
+
+> **ليه [[npm run preview]] لوحده مبيبيّنهاش؟** لأنه بيحط [[dist]] في أول الدومين، فـ [[/assets/...]] موجودة. حتى لو فتحت [[/dork/]] عليه هيفتحلك الصفحة سليمة (جرّبناها). الاختبار اللي بيعدّي غلط أسوأ من مفيش اختبار.
+
+---
+
+## ٣. [[base]]: السطر اللي بيصلّحها
+
+~~~ts vite.config.ts
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  base: '/dork/',
+  plugins: [react()],
+})
+~~~
+
+[[base]] = المسار اللي الموقع هيعيش تحته، بـ [[/]] في الأول وفي الآخر، ونفس اسم الريبو بالحرف.
+
+~~~bash
+npm run build
+npm run preview
+~~~
+
+~~~text تاب Network على localhost:4173/dork/
+200  /dork/
+200  /dork/assets/index-DGNrK5qb.css
+200  /dork/assets/index-C8749bu2.js
+200  /dork/assets/hero-CLDdwZDr.png
+200  /dork/favicon.svg
+~~~
+
+كله 200. و Vite عدّل كمان مسار الـ favicon اللي مكتوب في [[index.html]] لوحده. ومن هنا [[npm run dev]] و [[preview]] الاتنين بيفتحوا على [[/dork/]].
+
+| الموقع هيبقى على | [[base]] |
+|---|---|
+| [[USERNAME.github.io/dork/]] | [['/dork/']] |
+| [[USERNAME.github.io]] (ريبو بالاسم ده) | [['/']]، أو متكتبهاش |
+| دومين باسمك | [['/']]، أو متكتبهاش |
+| مش عارف لسه | [['./']]: مسارات نسبية لمكان الملف. اشتغلت معانا تحت [[/dork/]] |
+
+---
+
+## ٤. الصور: [[import]] ولا [[public]]؟
+
+### import للصورة من الكود
+
+~~~tsx src/App.tsx
+import hero from './assets/hero.png'
+
+export default function App() {
+  return <img src={hero} alt="استقبال العيادة" width="120" />
+}
+~~~
+
+[[hero]] مش الصورة، دي **نص فيه المسار النهائي**. Vite بيظبطه: [[/src/assets/hero.png]] في التطوير، و [[/dork/assets/hero-CLDdwZDr.png]] بعد الـ build. لاحظ حاجتين: [[base]] اتحطت لوحدها، والاسم بقى فيه hash، فلو غيّرت الصورة الاسم يتغير والمتصفح مياخدش القديمة من الكاش. ولو مسحت الملف الـ build بيقع قدامك بدل ما الزائر يشوف صورة مكسورة. ونفس الكلام لـ [[url(...)]] جوه ملف CSS.
+
+والملفات الصغيرة (أقل من 4096 بايت افتراضيًا) بتتحط **جوه** الـ JavaScript نفسه كـ [[data:image/...]] بدل طلب لوحدها. أيقونة ١٣٠ بايت عندنا اختفت من [[dist/assets]] واشتغلت.
+
+### فولدر [[public]]
+
+أي ملف فيه بيتنسخ لـ [[dist]] زي ما هو، بنفس اسمه، من غير hash. استخدمه لـ ٣ حالات: ملف محدش بيذكره في الكود ([[robots.txt]])، أو لازم اسمه يفضل ثابت، أو مش عايز تعمله import. غير كده وثائق Vite بتفضّل الـ import.
+
+الفخ هنا. عندك [[public/favicon.svg]] وكتبت في JSX:
+
+~~~tsx
+<img src="/favicon.svg" alt="" />
+~~~
+
+~~~text بعد base، تاب Network
+404  /favicon.svg
+~~~
+
+Vite بيعدّل [[index.html]] والـ imports، بس **مبيلمسش نص مكتوب جوه JSX**. زوّد الـ base بإيدك:
+
+~~~tsx
+<img src={import.meta.env.BASE_URL + 'favicon.svg'} alt="" />
+~~~
+
+[[import.meta.env.BASE_URL]] قيمة Vite بيبدّلها بـ [[/dork/]] وقت الـ build. لازم تتكتب كده بالحرف عشان يلاقيها. وجرّبناها: 200.
+
+| بتكتب | بعد النشر تحت [[/dork/]] |
+|---|---|
+| [[src={hero}]] من import | شغالة |
+| [[src={import.meta.env.BASE_URL + 'x.svg'}]] والملف في [[public]] | شغالة |
+| [[src="/x.svg"]] | 404 |
+| [[src="./src/assets/hero.png"]] | 404: فولدر [[src]] مش بيتنشر |
+
+(آخر سطر [[npm run preview]] بيخدعك فيه: الطلب بيرجع 200 بس اللي راجع هو [[index.html]]، والصورة مكسورة. على سيرفر ملفات عادي طلع 404.)
+
+### لواحق وطرق تانية
+
+| الكتابة | بترجّع |
+|---|---|
+| [[import x from './a.svg?no-inline']] | مسار ملف، حتى لو صغير |
+| [[import x from './a.svg?inline']] | [[data:...]]، حتى لو كبير |
+| [[import x from './note.txt?raw']] | محتوى الملف كنص |
+| [[import x from './worklet.js?url']] | مسار ملف من نوع Vite مش بيعتبره صورة |
+| [[new URL('./assets/hero.png', import.meta.url).href]] | المسار من غير import، وبتتكتب بـ JavaScript قياسي. النص لازم يبقى مكتوب قدام Vite، مش متغير جاي من بره |
+
+---
+
+## ٥. النشر على GitHub Pages
+
+١. **[[base]]** في [[vite.config.ts]] باسم الريبو (قسم ٣).
+
+٢. **الريبو:** ارفع المشروع على GitHub (كورس Git). [[.gitignore]] بتاع القالب بيمنع [[node_modules]] و [[dist]]، وده صح. على الخطة المجانية Pages للريبوهات الـ public بس، والموقع نفسه بيبقى عام.
+
+٣. **الإعداد:** في الريبو **Settings ← Pages**، وتحت **Build and deployment** من قايمة **Source** اختار **GitHub Actions**.
+
+٤. **الـ workflow:** اعمل الملف ده. من وثائق Vite زي ما هو (قلّلنا التعليقات):
+
+~~~yaml .github/workflows/deploy.yml
+name: Deploy static content to Pages
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: $__{{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Setup Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: './dist'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+~~~
+
+| الحتة | معناها |
+|---|---|
+| [[on: push]] على [[main]] | كل push على main بينشر. و [[workflow_dispatch]] بيزوّد زرار تشغيل بإيدك |
+| [[permissions]] | يقرا الكود، ويكتب على Pages، ومفيش غير كده |
+| [[concurrency]] | لو عملت push ورا push، القديم يتلغي |
+| [[npm ci]] | يسطّب اللي في [[package-lock.json]] بالظبط، فلازم الملف ده يكون مرفوع |
+| [[npm run build]] | نفس أمرك، بـ [[tsc]] جواه. غلطة نوع = مفيش نشر |
+| [[path: './dist']] | اللي هيتنشر |
+
+(الأرقام الطويلة بعد [[@]] بتثبّت نسخة كل action بالظبط. شرح Actions كله في كورس «GitHub Actions».)
+
+٥. **[[git push]]**، وافتح تاب **Actions** تابع التشغيل. لما يخلص، اللينك بيظهر في نفس التشغيل وفي Settings ← Pages.
+
+### اتنشر وفيه مشكلة؟
+
+| الأعراض | السبب |
+|---|---|
+| بيضا، وفي Network [[404]] على [[/assets/...]] | [[base]] ناقصة، أو مش نفس اسم الريبو |
+| بيضا، وفي Network [[404]] على [[/src/main.tsx]] | بتنشر الكود نفسه مش [[dist]]: غيّر الـ Source لـ GitHub Actions |
+| الـ workflow وقع عند [[npm run build]] وهو شغال عندك | حرف كبير وصغير في اسم ملف (درس «ملفات الـ components»)، أو شغّلت [[npm run dev]] بس |
+| الصورة بس اللي مكسورة | [[src="/..."]] مكتوبة في JSX |
+
+---
+
+## ٦. رسالة الـ error في الإنتاج: رقم بدل كلام
+
+نفس الغلطة (عرضنا object في JSX) في التطوير وبعد الـ build:
+
+~~~text npm run dev
+Uncaught Error: Objects are not valid as a React child (found: object with keys {name, area}). If you meant to render a collection of children, use an array instead.
+~~~
+
+~~~text بعد النشر
+Uncaught Error: Minified React error #31; visit https://react.dev/errors/31?args[]=object%20with%20keys%20%7Bname%2C%20area%7D for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+~~~
+
+React بتشيل الكلام من نسخة الإنتاج عشان الزائر ميحمّلش رسايل مش ليه. افتح اللينك: صفحة [[react.dev/errors/31]] بتكتب الرسالة كاملة، واللي بعد [[args]] في اللينك هو التفاصيل: [[object with keys {name, area}]]. ولو معاك الرقم بس افتح [[react.dev/errors/]] وبعدها الرقم.
+
+وبعد ما تعرف الرسالة، شغّل نفس الحالة في [[npm run dev]]: هناك بس هتلاقي اسم الـ component والسطر. ومشاكل زي [[key]] ناقصة أو prop مش معروفة تحذيراتها **مش بتطلع في الإنتاج أصلًا**، فـ Console نضيف على الموقع مش معناه كود نضيف.
+
+---
+
+## ٧. استضافات تانية
+
+كلهم نفس الفكرة: أمر الـ build هو [[npm run build]] والفولدر [[dist]]. و [[base]] بتفضل [[/]] لأن بيدّوك دومين فرعي لوحدك (إلا GitLab). الخطوات من وثائق Vite، مجربناهمش:
+
+| الاستضافة | الطريقة |
+|---|---|
+| GitLab Pages | ملف [[.gitlab-ci.yml]] بيبني وينسخ [[dist]] لفولدر اسمه [[public]]. و [[base: '/REPO/']] زي GitHub |
+| Netlify | اربط الريبو من الموقع، أو [[npm i -g netlify-cli]] وبعدها [[netlify init]] و [[netlify deploy --prod]]. كل PR بياخد نسخة تجريبية |
+| Vercel | اربط الريبو وهو بيتعرّف على Vite لوحده، أو [[npm i -g vercel]] وبعدها [[vercel]] |
+| Cloudflare | Pages: اربط الريبو واختار الـ preset. أو Workers بـ plugin رسمي و [[npx wrangler deploy]] |
+| Google Firebase | [[firebase.json]] فيه [["public": "dist"]]، وبعدها [[firebase deploy]] |
+| Surge | [[npm i -g surge]] وبعدها [[surge dist]]. أقصر طريق لصفحة تجربة |
+| Azure Static Web Apps | إضافة في VS Code بتعملك الـ workflow |
+| Render | New ← Static Site، والـ Publish Directory هو [[dist]] |
+| Flightcontrol و xmit و Zephyr Cloud و EdgeOne Pages | كل واحد ليه دليل Vite عنده، ولينكه في صفحة المرجع |
+
+> لما تطبيقك يبقى فيه صفحات ([[/doctors/5]])، الاستضافة لازم ترجّع [[index.html]] لأي مسار. ده موضوع درس «React Router»، ودلوقتي عندك صفحة واحدة.
+
+---
+
+## الخلاصة
+
+| السؤال | الإجابة |
+|---|---|
+| إيه اللي بيتنشر؟ | [[dist]] بس |
+| بيضا و 404 على [[/assets]]؟ | [[base: '/اسم-الريبو/']] |
+| أختبر المسار الفرعي إزاي من غير نشر؟ | قبل [[base]]: ابني جوه [[gh-test/dork]] وشغّل [[vite preview --outDir gh-test]]. بعدها: [[npm run preview]] |
+| صورة في الكود | [[import]] |
+| ملف في [[public]] من JSX | [[import.meta.env.BASE_URL + '...']] |
+| [[Minified React error #31]] | [[react.dev/errors/31]] |`,
+          lines: [
+            R`بيفحص الأنواع وبيعمل نسخة الإنتاج في [[dist]]. ده الفولدر الوحيد اللي بيتنشر.`,
+            R`بيفتح [[dist]] على جهازك. بيبيّن مشاكل الـ build، بس من غير [[base]] مش بيبيّن مشكلة المسار الفرعي.`,
+            R`نسخة تجربة جوه [[gh-test/dork]]، عشان الصفحة تعيش تحت [[/dork/]] زي GitHub Pages. [[--emptyOutDir]] بتمسح القديم اللي في الفولدر ده الأول. (زوّد [[gh-test]] في [[.gitignore]].)`,
+            R`سيرفر من الفولدر اللي فوق، فالصفحة على [[localhost:4173/dork/]]. لو [[base]] ناقصة هتشوف الـ 404 هنا.`,
+            R`جهّز كل التعديلات، ومنها [[.github/workflows/deploy.yml]] و [[package-lock.json]].`,
+            R`بيسجّل التعديلات دي في commit على جهازك. لسه مفيش حاجة اتنشرت: النشر بيبدأ مع الـ push.`,
+            R`ارفع. الـ push على [[main]] بيشغّل الـ workflow، وهو اللي بيبني وينشر.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**[[base]] هتبقى إيه؟** (١) ريبو [[salon-ward]] على GitHub Pages. (٢) ريبو اسمه [[ali-dev.github.io]]. (٣) نفس الأول بعد ما ربطته بدومين [[ward.example]]. (٤) نفس المشروع على Netlify. (من قسم ٣)`,
+              done: R`٤ قيم بالشرطة في الأول والآخر، وعرفت ليه التالتة اتغيرت مع إن الكود متغيرش.`,
+              sol: R`| | [[base]] | ليه |
+|---|---|---|
+| ١ | [['/salon-ward/']] | project site بيعيش تحت اسم الريبو |
+| ٢ | [['/']] | ده user site، في أول الدومين |
+| ٣ | [['/']] | الدومين بتاعك أوله الموقع. لو سبت [['/salon-ward/']] هترجع الـ 404 بالعكس |
+| ٤ | [['/']] | Netlify بيديك دومين فرعي لوحدك |
+
+**الغلطة الشائعة:** [['salon-ward']] من غير شرط. شغّلناها من غير الشرطة الأولى، و Vite حذّر: [["base" option should start with a slash]].` },
+            { lvl: "تطبيق", t: R`**اثبت المشكلة قبل ما تحلها:** على مشروعك، من غير [[base]]، قلّد المسار الفرعي وصوّر تاب Network. وبعدين صلّح وصوّر تاني. (من قسم ٢ و ٣)`,
+              done: R`صورتين: واحدة فيها 404 على ملفات [[assets]]، والتانية كلها 200 على نفس العنوان [[/dork/]].`,
+              sol: R`~~~bash
+npx vite build --outDir gh-test/dork --emptyOutDir
+npx vite preview --outDir gh-test
+~~~
+
+~~~text قبل
+200  /dork/
+404  /assets/index-D64VDMd1.css
+404  /assets/index-BhyiOLGd.js
+404  /favicon.svg
+~~~
+
+زوّد [[base: '/dork/',]] في [[vite.config.ts]]، وبعدين:
+
+~~~bash
+npm run build
+npm run preview
+~~~
+
+~~~text بعد
+200  /dork/
+200  /dork/assets/index-DGNrK5qb.css
+200  /dork/assets/index-C8749bu2.js
+200  /dork/favicon.svg
+~~~
+
+- **متستخدمش [[gh-test]] بعد ما تحط [[base]]:** preview بيقرا [[base]] من الإعدادات ويزوّدها هو كمان، فالصفحة هتبقى على [[/dork/dork/]].
+- امسح [[gh-test]] لما تخلص، أو زوّده في [[.gitignore]].` },
+            { lvl: "تطبيق", t: R`**صلّح الصور:** بعد النشر تحت [[/dork/]]، أنهي سطر من الأربعة شغال وأنهي 404؟ وصلّح الغلط. [[logo.svg]] في [[public]]، و [[map.png]] في [[src/assets]]. (من قسم ٤)
+
+~~~tsx
+import map from './assets/map.png'
+
+<img src={map} alt="خريطة" />
+<img src="/logo.svg" alt="دورك" />
+<img src="./src/assets/map.png" alt="خريطة" />
+<img src={import.meta.env.BASE_URL + 'logo.svg'} alt="دورك" />
+~~~`,
+              done: R`حددت ٢ شغالين و ٢ مكسورين، وكل واحد مكسور كتبتله البديل.`,
+              sol: R`| السطر | بعد النشر | التصليح |
+|---|---|---|
+| ١ | شغال: [[/dork/assets/map-….png]] | |
+| ٢ | 404 على [[/logo.svg]] | [[src={import.meta.env.BASE_URL + 'logo.svg'}]]، أو انقله لـ [[src/assets]] واعمله import |
+| ٣ | 404: [[src]] مش في [[dist]] | [[src={map}]] |
+| ٤ | شغال: [[/dork/logo.svg]] | |
+
+- السطر ٢ شغال في [[npm run dev]] من غير [[base]]، وده اللي بيخلي الغلطة تعدّي لحد يوم النشر.
+- قاعدة تريّح: أي صورة الكود بيذكرها، [[import]]. ساعتها [[base]] والـ hash والملف الناقص كلهم على Vite.` },
+            { lvl: "تطبيق", t: R`**فك الرسالة:** زائر بعتلك سطر من Console الموقع. اكتب الغلطة بالكلام، وفين هتدوّر في الكود. (من قسم ٦)
+
+~~~text
+Uncaught Error: Minified React error #31; visit https://react.dev/errors/31?args[]=object%20with%20keys%20%7Bname%2C%20area%7D
+~~~`,
+              done: R`كتبت الرسالة الكاملة ومعاها أسامي الخانات، وعارف بتدوّر على إيه في الـ JSX.`,
+              sol: R`**الرسالة:** [[Objects are not valid as a React child (found: object with keys {name, area}). If you meant to render a collection of children, use an array instead.]]
+
+- رقم 31 من الصفحة، والتفاصيل من اللينك نفسه: [[%20]] مسافة، و [[%7B]] و [[%7D]] هما [[{ }]]، و [[%2C]] فاصلة. وفي الـ Console: [[decodeURIComponent('object%20with%20keys%20%7Bname%2C%20area%7D')]].
+- **هتدوّر على:** object فيه [[name]] و [[area]]، يعني غالبًا الفرع، ومكتوب [[{branch}]] بدل [[{branch.name}]].
+- شغّل نفس الصفحة بـ [[npm run dev]] عشان تاخد اسم الـ component والسطر.` },
+            { lvl: "تحدي", t: R`**اكتب السكربت اللي يمنعها:** [[check-base.mjs]] بيقرا [[dist/index.html]]، ويتأكد إن كل [[src]] و [[href]] لملف عندك بيبدأ بـ [[/dork/]]، ويخرج بكود 1 لو لأ. جرّبه على build من غير [[base]] وعلى build بيها. (من قسم ٣)`,
+              done: R`كود 1 وأسامي المسارات الغلط في الأولى، وكود 0 في التانية.`,
+              sol: R`~~~js check-base.mjs
+// node check-base.mjs <folder> <base>
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const [folder = 'dist', base = '/dork/'] = process.argv.slice(2)
+const html = readFileSync(join(folder, 'index.html'), 'utf8')
+const urls = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m => m[1]).filter(u => !/^(https?:|data:|#)/.test(u))
+const bad = urls.filter(u => !u.startsWith(base))
+
+if (urls.length === 0) { console.log('مفيش ولا مسار: ده مش ناتج build'); process.exit(1) }
+for (const u of bad) console.log('غلط:', u)
+console.log(bad.length ? bad.length + ' مسار برّه ' + base : urls.length + ' مسارات، كلهم تحت ' + base)
+process.exit(bad.length ? 1 : 0)
+~~~
+
+~~~text الناتج
+node check-base.mjs dist      (من غير base)
+غلط: /favicon.svg
+غلط: /assets/index-DSmCXGNo.js
+غلط: /assets/index-D64VDMd1.css
+3 مسار برّه /dork/            كود الخروج 1
+
+node check-base.mjs dist      (بعد base)
+3 مسارات، كلهم تحت /dork/     كود الخروج 0
+~~~
+
+- سطر [[urls.length === 0]] مهم: من غيره لو الـ HTML فاضي السكربت هيقول «كله تمام». الفحص اللي ميقدرش يقع مش فحص.
+- حطه بعد الـ build في الـ workflow: [[node check-base.mjs]]. وهو بيمسك [[index.html]] بس، مش [[src="/..."]] المكتوبة جوه JSX.
+- على Git Bash في ويندوز متكتبش [[/dork/]] في الأمر (هيتحوّل لمسار على الديسك): سيب القيمة الافتراضية.` }
+          ],
+          sol: R`**من غير [[base]]:** الصفحة بيضا على [[/dork/]]، و [[/dork/]] نفسها 200، و**٣ طلبات 404**: الـ JavaScript والـ CSS والـ favicon. كلهم رايحين لأول الدومين. (لو في [[index.html]] عندك ملفات زيادة العدد هيزيد.)
+
+**بعد [[base: '/dork/']]:** نفس العنوان، وكل الطلبات بقت تحت [[/dork/]] وبترجع 200، والصفحة ظهرت.`,
+          ref: [{ t: "Vite: Deploying a Static Site", url: "https://vite.dev/guide/static-deploy" }, { t: "Vite: Static Asset Handling", url: "https://vite.dev/guide/assets" }, { t: "Vite: Public Base Path", url: "https://vite.dev/guide/build#public-base-path" }, { t: "React: Minified errors", url: "https://react.dev/errors" }, { t: "GitHub: Configuring a publishing source for Pages", url: "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" }]
         }
       ]
     }
