@@ -788,7 +788,8 @@ body.reading .bar .meter,body.reading .bar .lvls,body.reading .bar .chips,body.r
 .pstart{margin:6px 0}
 /* «حلّها هنا»: a drill solved in the page: code box, the page it makes, and conditions that turn green as you type */
 .work{margin:10px 0;border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:8px;padding:10px 12px;background:var(--surface);min-width:0}
-.work.done{border-inline-start-color:#2e9e5b}
+/* .done alone is the «جربتها» label (a flex row on one line): a solved drill keeps its own layout */
+.work.done{border-inline-start-color:#2e9e5b;display:block;font-size:inherit;color:inherit;white-space:normal;cursor:auto;user-select:auto}
 .projlist .work span{display:inline}
 .work-h{font-size:14px;margin-bottom:6px;color:var(--muted)}
 .work-h b{color:var(--ink);font-size:15px}
