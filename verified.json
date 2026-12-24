@@ -1885,9 +1885,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|& و jobs و fg": {
-  "hash": "237ffc162e84",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
+  "hash": "d6183c7f35fd",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab"
  },
  "bash|&& و || و ;": {
   "hash": "9b1563732ce6",
@@ -2285,9 +2285,9 @@
   "on": "re-checked after the follow-up edits: jq set -e proof re-run in ubuntu:24.04 (jqe lab), LC_ALL locale -a note backed by the ubuntu:24.04 run in the lesson"
  },
  "bash|kill": {
-  "hash": "6664f46918d3",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
+  "hash": "71fa0f916c37",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab"
  },
  "bash|less": {
   "hash": "1bdeeef15ec7",
@@ -2465,9 +2465,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|ps": {
-  "hash": "bab1d33dcaeb",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
+  "hash": "d0bbc051ffe9",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab"
  },
  "bash|pwd": {
   "hash": "56418983cd2f",
