@@ -213,8 +213,9 @@ if (DATA.glossary) DATA.glossary.forEach(cat => cat.items.forEach(it => {
 // on its own branch counts its missing lines in one note instead; CI never sets it, so main can't take a line without sound.
 // WAITING: lines already on the live site without a recording (2026-12-20: de.js used to skip a fence that opens right after the
 // backtick, so the German solutions were never on a recording list; the page reads them with the browser's voice). Lower the number
-// as they get recorded, delete the entry at 0, and never raise it.
-const DRAFT = (process.env.LANG_DRAFT || '').split(','), silent = {}, WAITING = { de: 1053 };
+// as they get recorded, delete the entry at 0, and never raise it. (25 Dec 2026: 1053 became 1061 with the owner's yes: no new lines, the
+// newer scan sees 8 old solution lines the earlier one missed.)
+const DRAFT = (process.env.LANG_DRAFT || '').split(','), silent = {}, WAITING = { de: 1061 };
 // A language other than German has no audio in git: its clips are judged by the committed list audio/<code>.txt (tools/lang/audio.js), here and
 // in GitHub Actions alike. A folder that says something else gets a warning: the list is what the hosting is promised to have.
 const CLIPS = require('./lang/audio.js'), clipsOf = {};
