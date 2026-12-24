@@ -148,7 +148,8 @@ export default function App() {
     checks: [
       { say: "العداد بيبدأ من [[0]]", run: "return text('#n') === '0'" },
       { say: "كل دوسة بتزوّد واحد", run: "await click('button'); await click('button'); return text('#n') === '2'" },
-      { say: "بعد [[3]] الزرار بيبقى [[disabled]]", run: "for (let i = 0; i < 4; i++) await click('button'); return text('#n') === '3' && $('button').disabled" }
+      { say: "بعد [[3]] الزرار بيبقى [[disabled]]", run: "for (let i = 0; i < 4; i++) await click('button'); return text('#n') === '3' && $('button').disabled" },
+      { say: "الـ Console من غير أحمر", run: "await click('button'); return text('#n') === '1' && logs('error').length === 0" }
     ] },
   sol: R`زرار بيزوّد، و disabled محسوبة من الـ state نفسها:
 
@@ -167,9 +168,10 @@ export default function App() {
 ~~~` }
 ```
 
-- **`run`** جسم دالة async لازم يرجّع `true` أو `false`. كل شرط بيشتغل على نسخة جديدة من الصفحة (state وملفات و storage من الأول)، وليه ٣ ثواني. لو رمى error يبقى ✗، والرسالة بتظهر لما تقف بالماوس على الشرط: ممكن ترمي رسالتك إنت (`throw new Error('الزرار لسه شغال وهو بيبعت')`).
+- **`run`** جسم دالة async لازم يرجّع `true` أو `false`. كل شرط بيشتغل على نسخة جديدة من الصفحة (state وملفات و storage من الأول)، وليه ٣ ثواني. لو رمى error يبقى ✗، والرسالة بتظهر تحت الشرط: ممكن ترمي رسالتك إنت (`throw new Error('الزرار لسه شغال وهو بيبعت')`).
 - **اللي بيتستنى بـ `await`:** `click(sel)`، و `type(sel, value)` (بيمسح ويكتب حرف حرف، وبيختار من `select`)، و `submit(sel)`، و `press(sel, 'Enter')`، و `wait(ms)`، و `until(() => شرط, ms)` (بيرجّع false لو الوقت خلص، والافتراضي ١٥٠٠)، و `remount()` (بيشيل الكومبوننت فالـ cleanup يشتغل، ويركّبه تاني، والـ logs والـ localStorage بيفضلوا).
 - **اللي بيرجّع على طول:** `$(sel)` و `$$(sel)` (array)، و `text(sel)` (ومن غير sel الصفحة كلها)، و `logs()` (سطور الـ console، و `logs('error')` الأحمر بس، وتحذيرات React منه)، و `renders('Row')` (الكومبوننت ده اترسم كام مرة من أول الشرط، زي ما React DevTools بيعدّ: مفيد لدروس `memo`)، و `src` (الكود المكتوب).
+- **«الـ Console من غير أحمر»:** كل شرط بيبدأ بـ React جديدة، فـ `logs('error')` بيشوف كل تحذير في نسخته هو (`class`، و key ناقص، و `<div>` جوه `<tr>`) في أي مكان في الترتيب. بس بيشوف اللي حصل في الشرط ده بس: تحذير بيطلع بعد دوسة محتاج الدوسة جوه نفس الشرط، زي آخر شرط في المثال. وحط معاه حاجة من الصفحة (`!!$('h3')`)، عشان صفحة فاضية متعدّيش.
 - `sel` في أي أمر ممكن يبقى عنصر: `await click($$('li button')[1])`.
 - **الحل اللي بيتفحص** أول `~~~react` في `sol` (أو رقم `solAt`)، أو `work.sol`. والتمرين بـ TypeScript محتاج `file: "App.tsx"` في `work`، و `strict: true` متاحة.
 - شرط على السلوك أحسن من شرط على `src`: القارئ ممكن يوصل لنفس النتيجة بكود تاني.
