@@ -5,6 +5,11 @@ const CACHE = 'terminal-v436';
 // مبيتمسحش مع تغيير CACHE. غيّر الاسم ده بس لما تغيّر نسخة PGlite (tools/vendor-pglite.js).
 // و React بتاع دروس React (vendor/react، حوالي ١.٢ ميجا) زيه: بيتحفظ مع أول معاينة، وغيّر اسمه لما تشغّل tools/vendor-react.js بنسخة جديدة.
 const VENDORS = { pglite: 'terminal-vendor-pglite-0.5.8', react: 'terminal-vendor-react-19.3.1' };
+// recordings of the languages whose audio is on the courses hosting only (LANG_HOST in js/lang.js). A clip is kept once it is heard, in a cache of
+// its own that a new version of the site doesn't empty, and it is answered from there first: a clip's name is a hash of its sentence.
+// Change this name when clips already published are recorded again. German clips stay in CACHE as before.
+const CLIPS = 'terminal-audio-1', CLIP_HOST = 'https://courses.learnup.cloud';
+const isClip = url => /\/audio\/(?!de\/)[a-z]{2}\/(slow\/)?[0-9a-f]{8}\.mp3$/.test(url.pathname) && (url.origin === self.location.origin || url.origin === CLIP_HOST);
 // the site's own fonts (css/look.css). Only two are named in index.html (preload); the rest are reached from the CSS alone,
 // so the list is written out here, or the page would open offline in the fallback fonts. Add a file here when you add one to fonts/.
 const FONTS = ['noto-sans-arabic-arabic-wght-normal', 'source-sans-3-latin-wght-normal', 'source-sans-3-latin-ext-wght-normal',
@@ -23,7 +28,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE && !Object.values(VENDORS).includes(k)) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== CACHE && k !== CLIPS && !Object.values(VENDORS).includes(k)) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -33,6 +38,17 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const same = url.origin === self.location.origin;
+  if (isClip(url)){
+    if (req.mode !== 'cors') return;   // the plain <audio> link (js/lang.js, when fetch isn't allowed): parts of a file, nothing to keep
+    e.respondWith((async () => {
+      const c = await caches.open(CLIPS), hit = await c.match(req.url);
+      if (hit) return hit;
+      const r = await fetch(req);
+      if (r.status === 200) e.waitUntil(c.put(req.url, r.clone()).catch(() => {}));   // a full disk: it still plays
+      return r;
+    })());
+    return;
+  }
   if (!same && !/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
   // vendor files are fixed per version: cache first, the network only the first time
   const vendor = same && VENDORS[(url.pathname.match(/\/vendor\/([^/]+)\//) || [])[1]];

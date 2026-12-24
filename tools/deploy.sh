@@ -29,11 +29,12 @@ case "${1:-}" in
       for f in ${SITE[*]}; do rm -rf \"\$f\"; mv \".new/\$f\" \"\$f\"; done; rmdir .new; echo uploaded: ${SITE[*]}"
     ;;
   audio)
-    # the server's list of audio files, compared with ours: only the new ones travel
+    # the server's list of audio files, compared with ours by name and size: only the new ones travel, and the ones recorded again
+    # (same sentence, same name). LC_ALL=C: both machines have to sort the same way, or comm compares two different orders
     have=$(mktemp) want=$(mktemp)
-    "${SSH[@]}" "cd '$DEPLOY_PATH' && mkdir -p audio && find audio -type f -name '*.mp3' | sort" > "$have"
-    find audio -type f -name '*.mp3' | sort > "$want"
-    new=$(comm -13 "$have" "$want")
+    "${SSH[@]}" "cd '$DEPLOY_PATH' && mkdir -p audio && find audio -type f -name '*.mp3' -printf '%p %s\n' | LC_ALL=C sort" > "$have"
+    find audio -type f -name '*.mp3' -printf '%p %s\n' | LC_ALL=C sort > "$want"
+    new=$(LC_ALL=C comm -13 "$have" "$want" | sed 's/ [0-9]*$//')
     n=$(printf '%s' "$new" | grep -c . || true)
     echo "server has $(wc -l < "$have"), this machine $(wc -l < "$want"), sending $n"
     [ "$n" -gt 0 ] && printf '%s\n' "$new" | tar czf - -T - | "${SSH[@]}" "cd '$DEPLOY_PATH' && tar xzf - && echo done"

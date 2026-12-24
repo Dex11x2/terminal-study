@@ -18,9 +18,19 @@
      ~~~order [title]                 put the words in order: «What / is / she / like? || هي عاملة إزاي؟» a line; the reader taps the pieces.
    After every ~~~words box the page builds a short game from its cards (the meaning of a word, and hear it and pick it): nothing to write.
      ~~~yt <id> [title]               a YouTube video (youtube-nocookie; the title says which channel), with the tasks written under it as the fence body.
-   Every German line has an mp3 made once by tools/de/audio.js (Piper, then checked by whisper), named by deHash below;
-   the same function is in that tool. Offline or in the single file, a missing file falls back to the hosted site, then to the browser's own German voice. */
+   Every line has an mp3 (the owner's recordings), named by deHash below;
+   tools/de/de.js uses the same function. Offline or in the single file, a missing file falls back to the hosted site (langUrls), then to the browser's own German voice. */
 const DE_PAGES = 'https://learnup.cloud/';
+/* A language whose recordings are not in git (audio/<code>.txt lists them, tools/lang/audio.js): its clips are on the courses hosting only.
+   There they are beside the page; anywhere else the site opens (learnup.cloud, the app installed from it, the single file) they are fetched
+   from the hosting, which allows it (.htaccess). A local copy of the site looks in its own folder first. German is in git, so it isn't here. */
+const LANG_HOST = {en: 'https://courses.learnup.cloud/'};
+function langUrls(file, code){
+  const host = LANG_HOST[code], web = location.protocol !== 'file:';
+  if (!host) return web ? [file, DE_PAGES+file] : [DE_PAGES+file];
+  if (web && location.origin+'/' === host) return [file];
+  return web && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? [file, host+file] : [host+file];
+}
 /* one entry per language tab. code: the lang attribute, the audio folder (audio/<code>/) and the key of its rules in LANGS below;
    name/by: «the language» and «in the language» in the page's own sentences; q: the search box's example. */
 const LANG_INFO = {
@@ -420,19 +430,33 @@ const deBlobs = new Map();
 const DE_SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 let deEl = null;
 function deElement(){ if (!deEl){ deEl = new Audio(DE_SILENT); deEl.play().catch(() => {}); } return deEl; }
-function deBlob(url){
-  if (!deBlobs.has(url)) deBlobs.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { deBlobs.delete(url); throw e; }));
+/* wait: how long the hosting has to answer (ms), and twice that for the clip itself; past it the fetch is dropped (AbortError) */
+function deBlob(url, wait){
+  if (!deBlobs.has(url)){
+    const stop = wait ? new AbortController() : null;
+    let t = stop && setTimeout(() => stop.abort(), wait);
+    const got = fetch(url, stop ? {signal: stop.signal} : undefined).then(r => {
+      if (!r.ok) throw new Error(r.status);
+      if (stop){ clearTimeout(t); t = setTimeout(() => stop.abort(), wait * 2); }
+      return r.blob();
+    }).then(b => URL.createObjectURL(b));
+    deBlobs.set(url, got.finally(() => clearTimeout(t)).catch(e => { deBlobs.delete(url); throw e; }));
+  }
   return deBlobs.get(url);
 }
+/* the hosting didn't answer in time: for the next half minute a line waits one second for it, not five, before the browser's own voice reads it */
+let langLate = 0;
+const langWait = code => !LANG_HOST[code] ? 0 : Date.now() < langLate ? 1000 : 5000;
 /* plays one line; resolves when it ends (so «قارن» can play the model and then the recording) */
 function deSay(de, v, slow, btn, code = langCode()){
   deStop();
   return new Promise(done => {
     const L = langOf(code), hash = deHash((v || 'm')+'|'+L.speech(de));
-    const hasSlow = slow && typeof LANG_SLOW !== 'undefined' && !!LANG_SLOW[code] && LANG_SLOW[code].has(hash);
+    const sl = slow && typeof LANG_SLOW !== 'undefined' && LANG_SLOW[code];   // the slow clips by name, or {not: the few that have none} (tools/meta.js)
+    const hasSlow = !!sl && (sl.not ? !sl.not.has(hash) : sl.has(hash));
     const rate = slow && !hasSlow ? 0.7 : 1;
     const file = 'audio/'+code+(hasSlow ? '/slow/' : '/')+hash+'.mp3';
-    const urls = location.protocol === 'file:' ? [DE_PAGES+file] : [file, DE_PAGES+file];
+    const urls = langUrls(file, code), wait = langWait(code);
     const speak = () => {
       // the last resort: the browser's own voice for the language (offline, no file). Not the course's voice, but better than silence
       if (!window.speechSynthesis) return done();
@@ -445,14 +469,25 @@ function deSay(de, v, slow, btn, code = langCode()){
       if (tok !== deTok) return done();   // another line started (or stop) while this one was loading
       const a = deAudio = el;
       a.onended = () => { if (btn) btn.classList.remove('on'); done(); };
-      a.onerror = () => { if (tok === deTok) tryUrl(i+1); };
+      // a clip that can't play says so twice (the error event and play()'s promise): only the first one moves on, or the line is read twice
+      let left = false;
+      const next = () => { if (left || tok !== deTok) return; left = true; tryUrl(i+1); };
+      a.onerror = next;
       a.src = src; a.defaultPlaybackRate = a.playbackRate = rate; a.preservesPitch = true;
-      a.play().catch(e => { if (tok === deTok && !(e && e.name === 'AbortError')) tryUrl(i+1); });
+      a.play().catch(e => { if (!(e && e.name === 'AbortError')) next(); });
+      // the plain link to a hosting that never answers has no error of its own
+      if (wait && src === urls[i]) setTimeout(() => { if (!left && tok === deTok && a.readyState < 2){ a.onended = a.onerror = null; a.pause(); next(); } }, wait);
     };
-    // a missing file (404) goes to the next address; fetch itself failing (file://) falls back to the plain link
+    // a missing file (404) goes to the next address; fetch itself failing (file://, a host that doesn't allow it) falls back to the plain link;
+    // a hosting that didn't answer in time (AbortError) isn't asked again
     const tryUrl = i => {
       if (i >= urls.length) return speak();
-      deBlob(urls[i]).then(src => play(src, i), e => /^\d+$/.test(e && e.message) ? (tok === deTok ? tryUrl(i+1) : done()) : play(urls[i], i));
+      deBlob(urls[i], wait).then(src => play(src, i), e => {
+        const late = e && e.name === 'AbortError';
+        if (late) langLate = Date.now() + 30000;
+        if (!late && !/^\d+$/.test(e && e.message)) return play(urls[i], i);
+        tok === deTok ? tryUrl(i+1) : done();
+      });
     };
     if (btn){ btn.classList.add('on'); deBtn = btn; }
     tryUrl(0);
