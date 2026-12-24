@@ -50,12 +50,12 @@ Sie war erst um zwölf Uhr in der Schule. || لم تصل إلى المدرسة �
         { lvl: 'صغير', t: R`بطاقتك لمكتب الاستشارة`, what: R`جهّز بطاقة تقرؤها قبل أن تدخل مكتب الاستشارة: ٦ جمل عن نفسك (الاسم، ومن أين أنت، ومنذ متى أنت في ألمانيا، وأين تسكن ومع مَن، وما اللغات التي تتكلّمها، ولماذا جئت)، وتحتها ٥ أسئلة قد تُسأل عن ابنك أو ابنتك وإجابتك عن كل منها.`,
           done: R`٦ جمل تعريف فيها [[seit]] + Dativ صحيحة، و ٥ أسئلة مع إجاباتها، والإجابات جمل قصيرة كاملة`,
           sol: R`~~~de Ich
-Mein Name ist Mona Saleh. || اسمي منى صالح.
-Ich komme aus Ägypten, aus Assiut. || أنا من مصر، من أسيوط.
-Ich bin seit einem Jahr in Deutschland. || أنا في ألمانيا منذ سنة.
-Ich wohne mit meinem Mann und zwei Kindern in Köln. || أسكن في كولونيا مع زوجي وطفلين.
-Ich spreche Arabisch und ein bisschen Deutsch. || أتكلّم العربية وقليلًا من الألمانية.
-Ich habe eine Frage zur Schule von meiner Tochter. || لديّ سؤال عن مدرسة ابنتي.
+f: Mein Name ist Mona Saleh. || اسمي منى صالح.
+f: Ich komme aus Ägypten, aus Assiut. || أنا من مصر، من أسيوط.
+f: Ich bin seit einem Jahr in Deutschland. || أنا في ألمانيا منذ سنة.
+f: Ich wohne mit meinem Mann und zwei Kindern in Köln. || أسكن في كولونيا مع زوجي وطفلين.
+f: Ich spreche Arabisch und ein bisschen Deutsch. || أتكلّم العربية وقليلًا من الألمانية.
+f: Ich habe eine Frage zur Schule von meiner Tochter. || لديّ سؤال عن مدرسة ابنتي.
 ~~~
 
 ~~~de Meine Tochter
@@ -73,47 +73,62 @@ Geht sie gern zur Schule? Ja, sehr gern. || هل تحب المدرسة؟ نعم�
           done: R`٣ رسائل، في كل منها التحية والختام المناسبان للشخص، والعنوان الجديد ومنذ متى، والرسالة الرسمية فيها الـ IBAN وموضوع ([[Adressänderung]])`,
           sol: R`~~~text (1) An die Bank
 Ahmed Fathy
-            أحمد فتحي
+  أحمد فتحي
 Rosenweg 7
-            روزنڤيغ ٧
+  روزنڤيغ ٧
 50667 Köln
-            ٥٠٦٦٧ كولونيا
+  ٥٠٦٦٧ كولونيا
 
 Stadtbank Köln
-            بنك المدينة، كولونيا
+  بنك المدينة، كولونيا
 Adressänderung, IBAN: DE00 1234 5678 9012 3456 78
-            تغيير العنوان، ورقم الحساب الدولي (IBAN)
+  تغيير العنوان، ورقم الحساب الدولي
 
 Sehr geehrte Damen und Herren,
-            السادة المحترمون،
+  السادة المحترمون،
 
 ab dem 1. Juni wohne ich im Rosenweg 7, 50667 Köln.
-            ابتداءً من ١ يونيو سأسكن في روزنڤيغ ٧، ٥٠٦٦٧ كولونيا.
+  ابتداءً من ١ يونيو سأسكن في روزنڤيغ ٧،
+  ٥٠٦٦٧ كولونيا.
 Meine alte Adresse war: Schulstraße 3, 50667 Köln.
-            كان عنواني القديم: شارع المدرسة ٣، ٥٠٦٦٧ كولونيا.
+  كان عنواني القديم: شارع المدرسة ٣،
+  ٥٠٦٦٧ كولونيا.
 Bitte ändern Sie meine Adresse.
-            من فضلكم غيّروا عنواني.
+  من فضلكم غيّروا عنواني.
 
 Mit freundlichen Grüßen
-            مع خالص التحية
+  مع خالص التحية
 Ahmed Fathy
-            أحمد فتحي
+  أحمد فتحي
 ~~~
 
 ~~~text (2) An den Chef
 Hallo Herr Wolf,
+  مرحبًا سيد ڤولف،
 ab dem 1. Juni habe ich eine neue Adresse: Rosenweg 7, 50667 Köln.
+  ابتداءً من ١ يونيو لديّ عنوان جديد:
+  روزنڤيغ ٧، ٥٠٦٦٧ كولونيا.
 Meine Handynummer bleibt gleich.
+  رقم هاتفي المحمول لن يتغيّر.
 Viele Grüße
+  مع أطيب التحيات
 Ahmed Fathy
+  أحمد فتحي
 ~~~
 
 ~~~text (3) An die Schule
 Sehr geehrte Frau Becker,
+  السيدة بيكر المحترمة،
 wir sind umgezogen. Seit dem 1. Juni ist die Adresse von meinem Sohn Omar (Klasse 2a): Rosenweg 7, 50667 Köln.
+  انتقلنا إلى سكن جديد.
+  منذ ١ يونيو عنوان ابني عمر (الفصل ٢أ):
+  روزنڤيغ ٧، ٥٠٦٦٧ كولونيا.
 Unsere neue Telefonnummer ist 0221 987654.
+  هذا رقم هاتفنا الجديد.
 Mit freundlichen Grüßen
+  مع خالص التحية
 Ahmed Fathy
+  أحمد فتحي
 ~~~
 
 هذا نموذج للإجابة.
@@ -238,29 +253,33 @@ Bemerkung: Seife fehlt.
           done: R`بجانب كل خانة اسمها الألماني، والتواريخ يوم.شهر.سنة، والعنوان بالترتيب الألماني، والـ IBAN في مجموعات من ٤`,
           sol: R`~~~text Meine Daten (Beispiel)
 Familienname:         Saleh
-            اسم العائلة: صالح
+  اسم العائلة: صالح
 Vorname:              Mona
-            الاسم الأول: منى
+  الاسم الأول: منى
 Geburtsdatum:         14.02.1990
-            تاريخ الميلاد: ١٤ فبراير ١٩٩٠
+  تاريخ الميلاد: ١٤ فبراير ١٩٩٠
 Geburtsort:           Assiut, Ägypten
-            مكان الميلاد: أسيوط، مصر
+  مكان الميلاد: أسيوط، مصر
 Straße, Hausnummer:   Lindenweg 5
-            الشارع ورقم البيت: ليندنڤيغ ٥
+  الشارع ورقم البيت: ليندنڤيغ ٥
 PLZ, Ort:             50667 Köln
-            الرمز البريدي والمدينة: ٥٠٦٦٧ كولونيا
+  الرمز البريدي والمدينة: ٥٠٦٦٧ كولونيا
 Telefon:              0176 1234567
-            رقم الهاتف
+  رقم الهاتف
 IBAN:                 DE00 1234 5678 9012 3456 78
-            رقم الحساب الدولي
+  رقم الحساب الدولي
 Krankenkasse:         Stadt-Krankenkasse
-            شركة التأمين الصحي: Stadt-Krankenkasse
+  شركة التأمين الصحي: Stadt-Krankenkasse
 Versichertennummer:   A123456789
-            رقم التأمين الصحي
+  رقم التأمين الصحي
 Kind 1:               Nour, geb. 03.09.2017, Grundschule Lindenhof, Klasse 1b, Frau Becker
-            الطفل ١: نور، وُلدت في ٣ سبتمبر ٢٠١٧، مدرسة ليندنهوف الابتدائية، الفصل ١ب، السيدة بيكر
+  الطفل ١: نور، وُلدت في ٣ سبتمبر ٢٠١٧،
+  مدرسة ليندنهوف الابتدائية، الفصل ١ب،
+  السيدة بيكر
 Kind 2:               Yusuf, geb. 11.05.2015, Grundschule Lindenhof, Klasse 3a, Herr Klein
-            الطفل ٢: يوسف، وُلد في ١١ مايو ٢٠١٥، مدرسة ليندنهوف الابتدائية، الفصل ٣أ، السيد كلاين
+  الطفل ٢: يوسف، وُلد في ١١ مايو ٢٠١٥،
+  مدرسة ليندنهوف الابتدائية، الفصل ٣أ،
+  السيد كلاين
 ~~~
 
 **لماذا هكذا:** تسأل الاستمارات الألمانية الأسئلة نفسها دائمًا وبالكلمات نفسها ([[Familienname]]، [[Geburtsdatum]]، [[PLZ, Ort]])، فحين تكون لديك ورقة جاهزة بالشكل الصحيح تنقل منها فقط، ولا تخطئ في ترتيب التاريخ أو العنوان تحت الضغط. و [[PLZ]] = [[Postleitzahl]] (الرمز البريدي، ٥ أرقام قبل المدينة). و [[geb.]] = [[geboren]] (وُلد). والـ IBAN في مجموعات من ٤ ليُقرأ ويُراجع بسهولة. **احتفظ بهذه الورقة لنفسك فقط**، ولا ترسلها لأحد ولا تنشرها، لأن فيها كل بياناتك. والبيانات هنا متخيَّلة.` },
@@ -551,15 +570,17 @@ Sie müssen das Kind im Sekretariat anmelden. || يجب أن يسجّلوا ال
               done: R`الاسم والفصل، وعلامة على خانة واحدة فقط، والرقم، والتاريخ والتوقيع`,
               sol: R`~~~text Rückmeldung: Ausflug in den Zoo am 21. März
 Name des Kindes: Yusuf Saleh            Klasse: 3a
-            اسم الطفل: يوسف صالح، الفصل: ٣أ
+  اسم الطفل: يوسف صالح، الفصل: ٣أ
 [X] Mein Kind nimmt am Ausflug teil. Das Geld (8 €) gebe ich mit.
-            [X] سيشارك طفلي في الرحلة. سأرسل معه المبلغ (٨ يورو).
+  [X] سيشارك طفلي في الرحلة.
+  سأرسل معه المبلغ (٨ يورو).
 [ ] Mein Kind nimmt nicht am Ausflug teil.
-            [ ] لن يشارك طفلي في الرحلة.
+  [ ] لن يشارك طفلي في الرحلة.
 Telefon für Notfälle: 0176 5551234
-            هاتف للطوارئ
+  هاتف للطوارئ
 Datum, Unterschrift eines Erziehungsberechtigten: 17.03., Mona Saleh
-            التاريخ وتوقيع أحد أولياء الأمر: ١٧ مارس، منى صالح
+  التاريخ وتوقيع أحد أولياء الأمر:
+  ١٧ مارس، منى صالح
 ~~~
 
 **لماذا:** اسم الطفل كاملًا (الاسم واسم العائلة)، والفصل كما هو. وعلامة X في الخانة الأولى فقط، لأن الاختيارين متعاكسان. والتاريخ قبل آخر موعد (الأربعاء). والتوقيع من الأب أو الأم، لا من الطفل. والرقم متخيَّل.` },
@@ -1271,21 +1292,21 @@ Das Büro ist im Kirchweg 2. || (٥) المكتب في كيرشڤيغ ٢.
               done: R`كل الخانات في مكانها، والمبلغ بالفاصلة، والـ IBAN الثاني لك، والتاريخ والتوقيع`,
               sol: R`~~~text Überweisung
 Zahlungsempfänger:   KITA SONNENSCHEIN
-            المستلم: حضانة زوننشاين
+  المستلم: حضانة زوننشاين
 IBAN:                DE00 3705 0198 0000 1122 33
-            رقم الحساب الدولي للحضانة
+  رقم الحساب الدولي للحضانة
 BIC:                 (leer)
-            رمز البنك (BIC): فارغ
+  رمز البنك (BIC): فارغ
 Betrag:              120,00
-            المبلغ: ١٢٠ يورو
+  المبلغ: ١٢٠ يورو
 Verwendungszweck:    KIND NOUR SALEH, JUNI
-            الغرض من التحويل: الطفلة نور صالح، يونيو
+  الغرض: الطفلة نور صالح، يونيو
 Kontoinhaber:        SALEH, MONA, KÖLN
-            صاحب الحساب: صالح، منى، كولونيا
+  صاحب الحساب: صالح، منى، كولونيا
 IBAN:                DE00 1234 5678 9012 3456 78
-            رقم حسابك الدولي
+  رقم حسابك الدولي
 Datum, Unterschrift: 28.05., M. Saleh
-            التاريخ والتوقيع: ٢٨ مايو، م. صالح
+  التاريخ والتوقيع: ٢٨ مايو، م. صالح
 ~~~
 
 **لماذا:** كل معلومة من الفاتورة ذهبت إلى خانتها: الحضانة هي المستلم، والـ IBAN الخاص بها في الخانة الأولى. والـ BIC فارغة لأن التحويل داخل ألمانيا. و [[120,00]] بالفاصلة. والـ [[Verwendungszweck]] كما طلبته الحضانة بالضبط، ليعرفوا لأيّ طفل ولأيّ شهر هذا المال. ثم بياناتك والـ IBAN الخاص بك، والتاريخ والتوقيع. والبيانات متخيَّلة.` },
@@ -1303,56 +1324,75 @@ Können Sie mir die Informationen per E-Mail schicken? || (٤) هل يمكنكم
               done: R`رسالتان بكل الأجزاء، و [[ab dem 1. September]]، و [[war]] للعنوان القديم، وفي الثانية طلب البطاقة بـ [[Bitte schicken Sie mir …]]`,
               sol: R`~~~text (1) An die Bank
 Layla Farouk
-            ليلى فاروق
+  ليلى فاروق
 Am Park 3
-            أم بارك ٣
+  أم بارك ٣
 04105 Leipzig
-            ٠٤١٠٥ لايبزيغ
+  ٠٤١٠٥ لايبزيغ
 
 Stadtbank Leipzig
-            بنك المدينة، لايبزيغ
+  بنك المدينة، لايبزيغ
 
 Leipzig, 20.08.
-            لايبزيغ، ٢٠ أغسطس
+  لايبزيغ، ٢٠ أغسطس
 
 Adressänderung
-            تغيير العنوان
+  تغيير العنوان
 IBAN: DE00 1234 5678 0000 4455 66
-            رقم الحساب الدولي
+  رقم الحساب الدولي
 
 Sehr geehrte Damen und Herren,
-            السادة المحترمون،
+  السادة المحترمون،
 ab dem 1. September wohne ich Am Park 3, 04105 Leipzig.
-            ابتداءً من ١ سبتمبر سأسكن في أم بارك ٣، ٠٤١٠٥ لايبزيغ.
+  ابتداءً من ١ سبتمبر سأسكن في أم بارك ٣،
+  ٠٤١٠٥ لايبزيغ.
 Meine alte Adresse war: Schillerstraße 8, 04109 Leipzig.
-            كان عنواني القديم: شارع شيلر ٨، ٠٤١٠٩ لايبزيغ.
+  كان عنواني القديم: شارع شيلر ٨،
+  ٠٤١٠٩ لايبزيغ.
 Bitte ändern Sie meine Adresse.
-            من فضلكم غيّروا عنواني.
+  من فضلكم غيّروا عنواني.
 Mit freundlichen Grüßen
-            مع خالص التحية
+  مع خالص التحية
 Layla Farouk
-            ليلى فاروق
+  ليلى فاروق
 ~~~
 
 ~~~text (2) An die Krankenkasse
 Layla Farouk
+  ليلى فاروق
 Am Park 3
+  أم بارك ٣
 04105 Leipzig
+  ٠٤١٠٥ لايبزيغ
 
 Stadt-Krankenkasse Leipzig
+  شركة التأمين الصحي، لايبزيغ
 
 Leipzig, 20.08.
+  لايبزيغ، ٢٠ أغسطس
 
 Adressänderung
+  تغيير العنوان
 Versichertennummer: A123456789
+  رقم التأمين الصحي
 
 Sehr geehrte Damen und Herren,
+  السادة المحترمون،
 ab dem 1. September wohne ich Am Park 3, 04105 Leipzig.
+  ابتداءً من ١ سبتمبر سأسكن في أم بارك ٣،
+  ٠٤١٠٥ لايبزيغ.
 Meine alte Adresse war: Schillerstraße 8, 04109 Leipzig.
+  كان عنواني القديم: شارع شيلر ٨،
+  ٠٤١٠٩ لايبزيغ.
 Bitte ändern Sie meine Adresse.
+  من فضلكم غيّروا عنواني.
 Meine Versichertenkarte ist kaputt. Bitte schicken Sie mir eine neue Karte.
+  بطاقتي للتأمين الصحي معطّلة.
+  من فضلكم أرسلوا إليّ بطاقة جديدة.
 Mit freundlichen Grüßen
+  مع خالص التحية
 Layla Farouk
+  ليلى فاروق
 ~~~
 
 هذا نموذج للإجابة.
@@ -1708,17 +1748,20 @@ Hier nicht rauchen. || (٥) ممنوع التدخين هنا.
               done: R`لكل مهمة ✓ أو ✗ (وللثلاجة الدرجة) و [[Kürzel]]، وساعة لكل ما أُنجز، وفي الملاحظة المشكلتان بكلام قصير`,
               sol: R`~~~text Reinigungsplan Küche, Donnerstag
 Aufgabe                    Uhrzeit   erledigt   Kürzel
-            المهمة | الساعة | أُنجزت | الحروف الأولى من الاسم
+  المهمة | الساعة | أُنجزت
+  الحروف الأولى من الاسم
 Kühlschrank (max. 7 °C)    08:00     5 °C       LM
-            الثلاجة (٧ درجات على الأكثر) | الساعة ٨ | ٥ درجات | LM
+  الثلاجة (٧ درجات على الأكثر)
+  الساعة ٨ | ٥ درجات | LM
 Arbeitsflächen putzen      12:00     ✓          LM
-            تنظيف أسطح العمل | الساعة ١٢ | ✓ | LM
+  تنظيف أسطح العمل | الساعة ١٢ | ✓ | LM
 Boden wischen              16:00     ✓          LM
-            مسح الأرضية | الساعة ٤ عصرًا | ✓ | LM
+  مسح الأرضية | الساعة ٤ عصرًا | ✓ | LM
 Müll rausbringen           -         ✗          LM
-            إخراج القمامة | لا ساعة | ✗ | LM
+  إخراج القمامة | بلا ساعة | ✗ | LM
 Bemerkung: Container voll. Licht im Lager kaputt.
-            ملاحظة: الحاوية ممتلئة. مصباح المخزن معطّل.
+  ملاحظة: الحاوية ممتلئة.
+  مصباح المخزن معطّل.
 ~~~
 
 **لماذا:** الثلاجة تُكتب بالدرجة لا بعلامة، و ٥ أقل من ٧ فهي سليمة. والقمامة ✗ لا ✓، والسبب في الملاحظة ليعرف مَن يأتي بعدك. و [[LM]] الحرفان الأولان من [[Lina Malik]]. والملاحظة كلمات قليلة دون جمل طويلة: [[Container voll.]] و [[Licht im Lager kaputt.]]` },
@@ -1726,15 +1769,19 @@ Bemerkung: Container voll. Licht im Lager kaputt.
               done: R`في الورقة المكان والساعة، و [[Material]] و [[Werkzeug]] بكميات صحيحة، و [[je]] مرة، وأين توجد الأشياء، وتعليمتا أمان بالمصدر، و [[zuerst]]`,
               sol: R`~~~text Auftrag: Regale montieren, Raum 5, Dienstag 9 Uhr
 Material:  4 Regalbretter (je 80 cm), 1 Packung Schrauben, 8 Dübel
-            المواد: ٤ ألواح رفوف (كل لوح ٨٠ سم)، علبة براغٍ، ٨ أوتاد بلاستيكية
+  المواد: ٤ ألواح رفوف (كل لوح ٨٠ سم)،
+  علبة براغٍ، ٨ أوتاد بلاستيكية
 Werkzeug:  1 Bohrmaschine, 1 Schraubenzieher, 1 Leiter
-            الأدوات: مثقاب، مفكّ، سلّم
+  الأدوات: مثقاب، مفكّ، سلّم
 Das Material ist im Lager, Regal 2. Die Bohrmaschine ist im Schrank in der Werkstatt.
-            المواد في المخزن، الرف ٢. المثقاب في الخزانة في الورشة.
+  المواد في المخزن، الرف ٢.
+  المثقاب في الخزانة في الورشة.
 Sicherheit: Beim Bohren Schutzbrille tragen. Nach der Arbeit Bohrmaschine ausschalten und Stecker ziehen.
-            الأمان: ارتدِ نظارة الحماية عند الثقب. بعد العمل أطفئ المثقاب وانزع القابس.
+  الأمان: ارتدِ نظارة الحماية عند الثقب.
+  بعد العمل أطفئ المثقاب وانزع القابس.
 Bitte zuerst die Wand kontrollieren: Gibt es dort Kabel?
-            من فضلك افحص الجدار أولًا: هل توجد فيه أسلاك كهرباء؟
+  من فضلك افحص الجدار أولًا:
+  هل توجد فيه أسلاك كهرباء؟
 ~~~
 
 هذا نموذج للإجابة.
@@ -1973,17 +2020,18 @@ f: Morgen kann er leider auch nicht kommen.
               done: R`كل نقطة من الثلاث في جملة، وتحية وختام من المستوى نفسه، ونحو ٣٠ كلمة`,
               sol: R`~~~text
 Sehr geehrter Herr Wolf,
-            السيد ڤولف المحترم،
+  السيد ڤولف المحترم،
 leider bin ich krank und kann morgen nicht zur Arbeit kommen.
-            للأسف أنا مريض ولا أستطيع أن آتي إلى العمل غدًا.
+  للأسف أنا مريض
+  ولا أستطيع أن آتي إلى العمل غدًا.
 Um 9 Uhr habe ich einen Termin beim Arzt.
-            لديّ موعد عند الطبيب في الساعة ٩.
+  لديّ موعد عند الطبيب في الساعة ٩.
 Wer kann morgen meine Schicht machen?
-            مَن يمكنه أن يعمل مناوبتي غدًا؟
+  مَن يمكنه أن يعمل مناوبتي غدًا؟
 Mit freundlichen Grüßen
-            مع خالص التحية
+  مع خالص التحية
 Omar Hassan
-            عمر حسن
+  عمر حسن
 ~~~
 
 هذا نموذج للإجابة.
@@ -2009,19 +2057,22 @@ Ich hätte gern eine Broschüre, bitte. Gern, bitte schön. || أريد كتيّ
               done: R`رسالة فيها ٤ معلومات واضحة، و ٣ جمل واحدة منها على الأقل تبدّل بين معلومتين، وإجابات صحيحة`,
               sol: R`~~~text
 Sehr geehrter Herr Hassan,
-            السيد حسن المحترم،
+  السيد حسن المحترم،
 Ihre neue Bankkarte ist da.
-            وصلت بطاقتك البنكية الجديدة.
+  وصلت بطاقتك البنكية الجديدة.
 Bitte holen Sie die Karte in unserer neuen Filiale am Marktplatz 3 ab, nicht in der Bahnhofstraße.
-            من فضلك استلم البطاقة من فرعنا الجديد في ساحة السوق ٣، لا في شارع المحطة.
+  من فضلك استلم البطاقة من فرعنا الجديد
+  في ساحة السوق ٣، لا في شارع المحطة.
 Die Filiale ist Montag bis Freitag von 9 bis 16 Uhr geöffnet.
-            الفرع مفتوح من الاثنين إلى الجمعة، من الساعة ٩ حتى ٤ عصرًا.
+  الفرع مفتوح من الاثنين إلى الجمعة،
+  من الساعة ٩ حتى ٤ عصرًا.
 Bitte bringen Sie Ihren Ausweis mit. Ihre PIN bekommen Sie mit der Post.
-            من فضلك أحضر معك بطاقة هويتك. سيصلك الرقم السري بالبريد.
+  من فضلك أحضر معك بطاقة هويتك.
+  سيصلك الرقم السري بالبريد.
 Mit freundlichen Grüßen
-            مع خالص التحية
+  مع خالص التحية
 Ihre Stadtbank
-            بنك المدينة
+  بنك المدينة
 ~~~
 
 | الجملة | الإجابة | لماذا |
