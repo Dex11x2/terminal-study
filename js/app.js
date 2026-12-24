@@ -786,7 +786,11 @@ function hashSet(){
 }
 /* home = the cards alone; a tab = its own page, with no cards above it to scroll past */
 let atHome = false;
-function setHome(on){ atHome = on; document.body.classList.toggle('home', on); if (on) document.body.classList.remove('lang'); }
+function setHome(on){
+  atHome = on;
+  document.body.classList.toggle('home', on);
+  if (on){ document.body.classList.remove('lang'); msWords(false); }   // home speaks Egyptian again after a language course
+}
 function goHome(){
   openCmd = null;
   setHome(true);
@@ -894,6 +898,10 @@ function markLevel(){
   document.querySelectorAll('.lv').forEach(b => b.setAttribute('aria-pressed', +b.dataset.l===level ? 'true':'false'));
   store.set('level', String(level));
 }
+// the shared buttons and the footer note carry their standard Arabic wording in data-ms; an icon inside a button stays
+function msWords(lang){
+  document.querySelectorAll('[data-ms]').forEach(el => { const n = [...el.childNodes].reverse().find(x => x.nodeType === 3 && x.data.trim()); if (!n) return; el.dataset.eg = el.dataset.eg || n.data; n.data = lang ? el.dataset.ms : el.dataset.eg; });
+}
 function setShell(s, cmd){
   setHome(false);
   shell = s;
@@ -902,8 +910,7 @@ function setShell(s, cmd){
   // a language course reads as a course, not a terminal: its own look (body.lang), words in the search box, and the practice button
   const lang = isLang(s);
   document.body.classList.toggle('lang', lang);
-  // the shared buttons and the footer note carry their standard Arabic wording in data-ms; an icon inside a button stays
-  document.querySelectorAll('[data-ms]').forEach(el => { const n = [...el.childNodes].reverse().find(x => x.nodeType === 3 && x.data.trim()); if (!n) return; el.dataset.eg = el.dataset.eg || n.data; n.data = lang ? el.dataset.ms : el.dataset.eg; });
+  msWords(lang);
   $('#q').placeholder = lang ? 'ابحث عن كلمة أو درس… مثلًا '+LANG_INFO[s].q : 'دوّر على أمر أو شرح… مثلًا grep أو بورت';
   $('#q').setAttribute('aria-label', lang ? 'بحث في الدروس' : 'بحث في الأوامر');
   $('#prBtn').hidden = !lang;
