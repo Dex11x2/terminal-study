@@ -235,6 +235,11 @@ empty
           example: R`cat package.json
 cat a.txt b.txt > all.txt`,
           try: "اكتب حاجة في .env واعرضها بـ [[cat]].",
+          ref: [
+            { t: R`cat(1)`, url: "https://man7.org/linux/man-pages/man1/cat.1.html" },
+            { t: R`tac(1)`, url: "https://man7.org/linux/man-pages/man1/tac.1.html" },
+            { t: R`nl(1)`, url: "https://man7.org/linux/man-pages/man1/nl.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** اعرف التوزيعة اللي انت عليها: [[cat /etc/os-release]].`, done: R`فيه سطر [[NAME=]] باسم التوزيعة وسطر [[VERSION_ID=]] برقم النسخة (على أوبونتو 24.04 بيبقى [[VERSION_ID="24.04"]]).`, sol: R`~~~bash
 cat /etc/os-release
@@ -456,6 +461,12 @@ ali@lab:~/r$ printf "Hi\n" | od -c
 less للقراية بس، مش بيعدّل. ولو اتلخبطت ومش عارف تخرج، الإجابة دايمًا [[q]].`,
           example: "less /var/log/syslog",
           try: "افتح أي ملف لوج كبير، دوّر فيه بـ [[/error]] واتنقل بين النتايج بـ n.",
+          ref: [
+            { t: R`less(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/less.1.html" },
+          ],
+          pre: [
+            { to: "bash/cat", why: R`less لما الملف أطول من الشاشة` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**محاكاة:** افتح [[less /usr/share/common-licenses/GPL-3]] ودوّر بـ [[/warranty]]، واتنقل بـ [[n]] و [[N]]، واخرج بـ [[q]].`, done: R`الكلمة بتتعلّم في الصفحة، و [[n]] بتوديك للي بعدها و [[N]] للي قبلها، وبعد [[q]] الترمنال رجع زي ما كان ومفيش ولا سطر من الملف اتطبع فيه.`, sol: R`~~~bash
 less /usr/share/common-licenses/GPL-3
@@ -607,6 +618,10 @@ grep -n -m1 ERROR app.log
 tail -n 50 app.log
 tail -f app.log`,
           try: R`افتح ترمنالين. في الأول [[tail -f app.log]]، وفي التاني [[echo "hello" >> app.log]] كذا مرة وشوف السطور بتظهر لايف.`,
+          ref: [
+            { t: R`head(1)`, url: "https://man7.org/linux/man-pages/man1/head.1.html" },
+            { t: R`tail(1)`, url: "https://man7.org/linux/man-pages/man1/tail.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** اطبع أول سطر بس من [[/etc/passwd]]: [[head -n 1 /etc/passwd]].`, done: R`طبع [[root:x:0:0:root:/root:/bin/bash]]: أول يوزر في أي لينكس هو root.`, sol: R`~~~bash
 head -n 1 /etc/passwd
@@ -806,6 +821,9 @@ tail خرج لما sleep خلص، exit=0
           example: R`wc -l app.log
 ls | wc -l`,
           try: "اعرف عدد الملفات في فولدر عندك بـ [[ls | wc -l]].",
+          ref: [
+            { t: R`wc(1)`, url: "https://man7.org/linux/man-pages/man1/wc.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** [[wc -l /etc/passwd]].`, done: R`طبع رقم واسم الملف، والرقم ده عدد اليوزرز اللي على الجهاز (سطر لكل يوزر).`, sol: R`~~~bash
 wc -l /etc/passwd
@@ -1010,6 +1028,9 @@ ali@lab:~/r$ printf "nums.txt\0app.conf\0" > list0; wc -l --files0-from=list0
           example: R`nano .env
 sudo nano /etc/nginx/sites-available/default`,
           try: "افتح .env بـ nano، ضيف سطر [[DEBUG=true]]، احفظ واخرج، وبعدين [[cat .env]].",
+          ref: [
+            { t: R`nano(1)`, url: "https://www.nano-editor.org/dist/latest/nano.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**ابني:** [[nano .env]]، ضيف سطر [[DEBUG=true]] في الآخر، [[Ctrl+O]] و Enter للحفظ، و [[Ctrl+X]] للخروج.`, done: R`[[cat .env]] آخر سطر فيه [[DEBUG=true]]، ومفيش ملف [[.env.save]] اتعمل جنبه (يعني خرجت صح).`, sol: R`~~~bash
 nano .env
@@ -1178,6 +1199,10 @@ file deploy.sh
 stat app.log
 stat -c '%a %U %s' app.log`,
           try: "انسخ أي صورة باسم [[fake.txt]] واعمل [[file fake.txt]]، هيقولك إنها صورة رغم الامتداد.",
+          ref: [
+            { t: R`file(1)`, url: "https://man7.org/linux/man-pages/man1/file.1.html" },
+            { t: R`stat(1)`, url: "https://man7.org/linux/man-pages/man1/stat.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** انسخ أي صورة عندك باسم [[fake.txt]] واكتب [[file fake.txt]].`, done: R`طبع [[PNG image data]] أو [[JPEG image data]] (حسب الصورة) ومعاها المقاس، رغم إن الامتداد [[.txt]]: [[file]] بيقرا أول bytes في الملف مش الاسم.`, sol: R`~~~bash
 cp /usr/share/pixmaps/debian-logo.png fake.txt
@@ -1709,6 +1734,13 @@ grep -i "error" app.log
 grep -v "DEBUG" app.log
 grep -c "ERROR" app.log`,
           try: "في مشروع حقيقي دوّر على كل [[console.log]] وأرقام سطورها من غير node_modules.",
+          ref: [
+            { t: R`grep(1)`, url: "https://man7.org/linux/man-pages/man1/grep.1.html" },
+            { t: R`GNU grep manual`, url: "https://www.gnu.org/software/grep/manual/grep.html" },
+          ],
+          pre: [
+            { to: "bash/cat", why: R`بندوّر جوه ملفات بنقراها` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** [[grep -n root /etc/passwd]].`, done: R`أول نتيجة [[1:root:x:0:0:root:/root:/bin/bash]]: الرقم اللي قبل النقطتين هو رقم السطر، والكلمة اتلقت في الحقل الأول والخامس والسادس.`, sol: R`~~~bash
 grep -n root /etc/passwd
@@ -2075,6 +2107,13 @@ find ~ -type d -name node_modules
 find . -type f -size +50M
 find ./logs -name "*.log" -mtime +7 -delete`,
           try: "اعرف فين كل فولدرات node_modules في جهازك، وبعدين اعرف حجمها بـ [[du -sh]] (في قسم المساحة).",
+          ref: [
+            { t: R`find(1)`, url: "https://man7.org/linux/man-pages/man1/find.1.html" },
+            { t: R`plocate(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/plocate.1.html" },
+          ],
+          pre: [
+            { to: "bash/* و ? و [ ]", why: R`find -name بياخد نفس الـ patterns` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** في مشروع Node: [[find . -name "*.js" -not -path "*/node_modules/*"]].`, done: R`كل الملفات اللي طلعت بتبدأ بـ [[./]] ومفيش ولا واحد فيها [[node_modules]]، وملفات [[.js]] اللي في فولدرات فرعية ظاهرة كمان.`, sol: R`~~~bash
 find . -name "*.js" -not -path "*/node_modules/*"
@@ -2412,6 +2451,11 @@ exit=0
 which -a python3
 type ll`,
           try: "اعرف مسار node و npm و git عندك.",
+          ref: [
+            { t: R`which(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/which.debianutils.1.html" },
+            { t: R`Bash manual: Bash Builtins (type)`, url: "https://www.gnu.org/software/bash/manual/bash.html#Bash-Builtins" },
+            { t: R`whereis(1)`, url: "https://man7.org/linux/man-pages/man1/whereis.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[which bash]] وبعدين [[which -a bash]].`, done: R`الأول طبع مسار واحد (على أوبونتو [[/usr/bin/bash]])، والتاني ممكن يطبع مسارين ([[/usr/bin/bash]] و [[/bin/bash]]) لأن [[/bin]] اختصار لـ [[/usr/bin]] والاتنين في الـ PATH.`, sol: R`~~~bash
 which bash
@@ -2571,6 +2615,13 @@ zcat /var/log/nginx/access.log.2.gz | tail
 zgrep " 500 " /var/log/nginx/access.log.*.gz
 zless /var/log/nginx/error.log.2.gz`,
           try: "على السيرفر دوّر على كل الـ 500 في لوجات Nginx بتاعة الأسبوع اللي فات.",
+          ref: [
+            { t: R`zgrep(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/zgrep.1.html" },
+            { t: R`gzip(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/gzip.1.html" },
+          ],
+          pre: [
+            { to: "bash/grep", why: R`zgrep هو grep على ملفات مضغوطة` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`[[echo hello > p.log]] و [[gzip -k p.log]]، وبعدين [[zcat p.log.gz]] و [[file p.log.gz]].`, done: R`[[ls p.log*]] فيه الاتنين ([[-k]] خلّت الأصل)، و [[zcat]] طبع [[hello]]، و [[file]] قال [[gzip compressed data]].`, sol: R`~~~bash
 echo hello > p.log

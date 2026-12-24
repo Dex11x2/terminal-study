@@ -2000,9 +2000,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g21 lab"
  },
  "bash|cat": {
-  "hash": "64ee0d15edb0",
+  "hash": "9400f33ea578",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|cat > (نفس الـ inode)": {
   "hash": "f3e64aa5fce7",
@@ -2180,14 +2180,14 @@
   "on": "Windows 11 Git Bash, ffmpeg 9.0.2, Python 3.14, Node; YouTube format ids and Python stdin deadlock: docs"
  },
  "bash|file / stat": {
-  "hash": "f2af495f85ab",
+  "hash": "be8d4a3ce57f",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|find": {
-  "hash": "625e6c476d44",
+  "hash": "775469acc0a7",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|find -print0 | while read": {
   "hash": "2a474e0a4c37",
@@ -2220,9 +2220,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|grep": {
-  "hash": "8cbf86a39ef0",
+  "hash": "91e2e4297e3a",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|grep -q || echo >>": {
   "hash": "2a3dcf8a5427",
@@ -2235,9 +2235,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|head / tail": {
-  "hash": "1ce73a309882",
+  "hash": "5d4d96e314de",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|help و type -a": {
   "hash": "861ac9672ce5",
@@ -2290,9 +2290,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab"
  },
  "bash|less": {
-  "hash": "1bdeeef15ec7",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
+  "hash": "2784affa6bc8",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|ln -s": {
   "hash": "da9b2f94f27e",
@@ -2370,9 +2370,9 @@
   "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|nano": {
-  "hash": "87b5105e715a",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
+  "hash": "1482585e7524",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|nc": {
   "hash": "39762a553a72",
@@ -2705,9 +2705,9 @@
   "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
  },
  "bash|wc": {
-  "hash": "6903516188ff",
+  "hash": "f5f0773060f5",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|wget": {
   "hash": "ffed471708fe",
@@ -2720,9 +2720,9 @@
   "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
  },
  "bash|which / type": {
-  "hash": "05ebac67cdb3",
+  "hash": "7795b656a938",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|while read": {
   "hash": "a84450bf00bc",
@@ -2740,9 +2740,9 @@
   "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|zgrep / zcat": {
-  "hash": "252ce5c02337",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "84a2661c87cd",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|zip / unzip": {
   "hash": "ae4290588ecb",
