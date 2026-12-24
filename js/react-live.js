@@ -474,7 +474,11 @@ function rxChecked(f, ok, why, logs){
   const box = f.closest('.work');
   if (!box) return;
   workShow(box, ok);
-  box.querySelectorAll('.work-checks li').forEach((li, i) => { li.title = ok[i] ? '' : why[i]; });
+  box.querySelectorAll('.work-checks li').forEach((li, i) => { // the reason under the condition: a title alone never shows on a touch screen
+    li.querySelectorAll('.rx-why').forEach(x => x.remove());
+    if (ok[i] || !why[i]) return;
+    const s = document.createElement('small'); s.className = 'rx-why'; s.dir = 'auto'; s.textContent = why[i]; li.append(s);
+  });
 }
 /* a new run in the same frame: a new document, which says «hi» again when it is ready */
 function rxRestart(f, how){
