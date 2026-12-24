@@ -36,19 +36,20 @@ Einen Hund möchte ich nicht, denn ich habe keinen Garten. || لا أريد كل
           done: R`٧ أيام، وفي كل يوم وسيلة ومدة، و [[fernsehen]] منفصل صحيحًا مرة على الأقل، و ٣ جمل كاملة، منها جملتا رأي بـ [[finden]] أو [[gefallen]]`,
           sol: R`~~~text Meine Medienwoche
 Montag:     eine Stunde Nachrichten im Radio, im Auto
-            الاثنين: ساعة من الأخبار في الراديو، في السيارة
+  الاثنين: ساعة من الأخبار في الراديو،
+  في السيارة
 Dienstag:   eine Serie im Internet, 45 Minuten
-            الثلاثاء: مسلسل في الإنترنت، ٤٥ دقيقة
+  الثلاثاء: مسلسل في الإنترنت، ٤٥ دقيقة
 Mittwoch:   die Zeitung gelesen, 20 Minuten
-            الأربعاء: قرأت الجريدة، ٢٠ دقيقة
+  الأربعاء: قرأت الجريدة، ٢٠ دقيقة
 Donnerstag: kein Fernsehen, ein Buch gelesen, eine Stunde
-            الخميس: لا تلفاز، قرأت كتابًا، ساعة
+  الخميس: لا تلفاز، قرأت كتابًا، ساعة
 Freitag:    mit Freunden einen Film gesehen, zwei Stunden
-            الجمعة: شاهدت فيلمًا مع أصدقاء، ساعتان
+  الجمعة: شاهدت فيلمًا مع أصدقاء، ساعتان
 Samstag:    Fußball im Fernsehen, 90 Minuten
-            السبت: كرة القدم في التلفاز، ٩٠ دقيقة
+  السبت: كرة القدم في التلفاز، ٩٠ دقيقة
 Sonntag:    Podcast auf Deutsch, 30 Minuten
-            الأحد: بودكاست بالألمانية، ٣٠ دقيقة
+  الأحد: بودكاست بالألمانية، ٣٠ دقيقة
 ~~~
 
 ~~~de
@@ -62,19 +63,20 @@ Der Film am Freitag hat mir sehr gut gefallen. || أعجبني فيلم يوم �
           done: R`الاستمارة فيها المنتج والمقاس والعدد والاسم والعنوان والبريد الإلكتروني وطريقة الدفع، والرسالة فيها رقم الطلب والمشكلة والطلب بأدب وتحية وختام رسميان`,
           sol: R`~~~text Bestellung Nr. 48213
 Artikel:      Pullover, grün        Größe: L        Anzahl: 1
-            المنتج: كنزة خضراء، المقاس: L، العدد: ١
+  المنتج: كنزة خضراء،
+  المقاس: L، العدد: ١
 Preis:        39,90 €
-            السعر: ٣٩,٩٠ يورو
+  السعر: ٣٩٫٩٠ يورو
 Vorname:      Omar                  Nachname: Said
-            الاسم الأول: عمر، اسم العائلة: سعيد
+  الاسم الأول: عمر، اسم العائلة: سعيد
 Straße, Nr.:  Lindenweg 4
-            الشارع ورقم البيت: ليندنڤيغ ٤
+  الشارع ورقم البيت: ليندنڤيغ ٤
 PLZ, Ort:     28195 Bremen
-            الرمز البريدي والمدينة: ٢٨١٩٥ بريمن
+  الرمز البريدي والمدينة: ٢٨١٩٥ بريمن
 E-Mail:       omar.said@example.com
-            البريد الإلكتروني
+  البريد الإلكتروني
 Zahlung:      (x) Rechnung   ( ) Karte
-            الدفع: بفاتورة، لا بالبطاقة
+  الدفع: بفاتورة، لا بالبطاقة
 ~~~
 
 ~~~de
@@ -494,10 +496,10 @@ Um wie viel Uhr? Und wo genau im Park? || (٣) في أي ساعة؟ وأين ب�
             { lvl: 'تحدي', t: R`**Schreiben Sie einen Post.** (اكتب منشورك) اكتب منشورًا (نحو ٤٠ كلمة) لمجموعة «Neu in Köln»: مَن أنت، وهواياتك، ومتى تمارسها وكم مرة، وفي النهاية اقتراح للناس.`,
               done: R`اسم ومدينة، وهوايتان بفعلين مختلفين ([[spielen]]/[[gehen]]/[[fahren]])، وكلمة «كم مرة»، واقتراح بـ [[Wer …?]] أو [[Wollen wir …?]]، ونحو ٤٠ كلمة`,
               sol: R`~~~de
-Hallo zusammen! Ich heiße Salma und wohne seit zwei Monaten in Köln. || مرحبًا بالجميع! اسمي سلمى وأسكن في كولونيا منذ شهرين.
-In meiner Freizeit spiele ich gern Volleyball, und ich gehe oft spazieren. || في وقت فراغي أحب أن ألعب الكرة الطائرة، وأتمشّى كثيرًا.
-Am Wochenende fotografiere ich gern am Rhein. || في عطلة نهاية الأسبوع أحب التصوير عند نهر الراين.
-Wer spielt auch Volleyball? Wollen wir am Samstag zusammen spielen? || مَن يلعب الكرة الطائرة أيضًا؟ هل نلعب معًا يوم السبت؟
+f: Hallo zusammen! Ich heiße Salma und wohne seit zwei Monaten in Köln. || مرحبًا بالجميع! اسمي سلمى وأسكن في كولونيا منذ شهرين.
+f: In meiner Freizeit spiele ich gern Volleyball, und ich gehe oft spazieren. || في وقت فراغي أحب أن ألعب الكرة الطائرة، وأتمشّى كثيرًا.
+f: Am Wochenende fotografiere ich gern am Rhein. || في عطلة نهاية الأسبوع أحب التصوير عند نهر الراين.
+f: Wer spielt auch Volleyball? Wollen wir am Samstag zusammen spielen? || مَن يلعب الكرة الطائرة أيضًا؟ هل نلعب معًا يوم السبت؟
 ~~~
 
 هذا نموذج للإجابة.
@@ -1558,10 +1560,14 @@ f: Bin im Supermarkt, zurück um fünf.
             { lvl: 'تطبيق', t: R`**Schreiben Sie Suchwörter.** (اكتب كلمات بحث لا جملًا) (١) تريد أن تعرف مواعيد البلدية في Bremen. (٢) تبحث عن دورة سباحة للأطفال في Leipzig. (٣) تريد حسابًا بنكيًا مجانيًا. (٤) تحتاج إلى صيدلية مفتوحة يوم الأحد في Hamburg.`,
               done: R`الأربعة كلمات لا جمل، وفيها الشيء والمعلومة، والمدينة إن ذُكرت`,
               sol: R`~~~text Suche
-Bürgeramt Bremen Öffnungszeiten      (١) البلدية، بريمن، مواعيد العمل
-Schwimmkurs Kinder Leipzig           (٢) دورة سباحة، أطفال، لايبزيغ
-Girokonto kostenlos                  (٣) حساب جارٍ مجاني
-Apotheke Notdienst Hamburg Sonntag   (٤) صيدلية مناوبة، هامبورغ، الأحد
+Bürgeramt Bremen Öffnungszeiten
+  (١) البلدية، بريمن، مواعيد العمل
+Schwimmkurs Kinder Leipzig
+  (٢) دورة سباحة، أطفال، لايبزيغ
+Girokonto kostenlos
+  (٣) حساب جارٍ مجاني
+Apotheke Notdienst Hamburg Sonntag
+  (٤) صيدلية مناوبة، هامبورغ، الأحد
 ~~~
 
 **لماذا:** محرّك البحث يبحث عن الكلمات المهمة فقط، فعبارة [[Ich suche bitte …]] تضيّع الوقت. والترتيب: الشيء ([[Bürgeramt]]، [[Apotheke]]) + المكان + ما تريده ([[Öffnungszeiten]]، [[Notdienst]]). و [[Schwimmkurs]] = [[schwimmen]] + [[Kurs]]، و [[Notdienst]] = خدمة الطوارئ (الصيدلية المناوبة).` },
