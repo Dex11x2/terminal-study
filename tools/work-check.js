@@ -3,7 +3,7 @@
 //   - الحل لازم يعدّي كل الشروط. الحل = work.sol لو مكتوب، وإلا الـ fence رقم work.solAt (الافتراضي 0) من نوع live أو html أو view في sol التمرين
 // تمارين React (work.react) بتتفحص بنفس محرك الصفحة (js/react-live.js)، والحل = work.sol أو أول ~~~react (أو رقم solAt) في sol
 //   node tools/work-check.js <tab> --run    كمان بيشغّل كل صندوق ~~~react في التاب (دروس وحلول ومشاريع) ويقول أنهي واحد وقع، وطبع إيه في الـ console
-//                                           والصندوق اللي مكتوب عليه crash (~~~react 170 crash) الغلطة فيه هي الدرس: لازم يقع
+//                                           والصندوق اللي مكتوب عليه crash (~~~react 170 crash) الغلطة فيه هي الدرس: لازم يقع. أي صندوق عمل غير المكتوب عليه يخلّي الأداة تخرج بـ 1
 //   node tools/work-check.js <tab>          (Chrome من CHROME أو من مكانه المعتاد؛ لو مش موجود بيقول ويخرج 0)
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const L = require('./lib.js');
@@ -43,7 +43,8 @@ if (!chrome) { console.log(`${tab}: ${cases.length + reacts.filter(r => r.start)
 if (cases.length) checkHTML();
 (reacts.length ? checkReact() : Promise.resolve()).then(() => {
   const n = cases.length + reacts.filter(r => r.start).length;
-  console.log(`${tab}: ${n} تمرين «حلّها هنا» اتفحص في Chrome، ${bad.length} مشكلة`);
+  const boxes = reacts.filter(r => r.box).length;
+  console.log(`${tab}: ${n} تمرين «حلّها هنا»${boxes ? ` و ${boxes} صندوق` : ''} اتفحص في Chrome، ${bad.length} مشكلة`);
   bad.forEach(b => console.log('  ✗ ' + b));
   process.exit(bad.length ? 1 : 0);
 }).catch(e => { console.error('✗ ' + e.message); process.exit(1); });
@@ -75,17 +76,19 @@ function checkHTML() {
   });
 }
 
-/* React: a small page that loads js/react-live.js itself, served from the repo on a free local port (the vendor files need http), and one frame at a time.
+/* React: a small page that loads js/react-live.js itself, served from the repo on a free local port (the vendor files need http), and ten frames at a time:
+   a frame mostly waits for its own timers. They sit on top of each other because Chrome stops the animation frames of one that is off the screen.
    The page sends the results back with a POST, since its frames work with real timers and --dump-dom doesn't wait for them */
 function checkReact() {
   const http = require('http'), { spawn } = require('child_process');
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'workcheck-'));
-  const run = async cases => {
-    const wrap = document.createElement('div'); wrap.className = 'live'; wrap.style.cssText = 'width:800px;position:relative'; document.body.append(wrap);
+  const run = async (cases, many) => {
+    const wrap = document.createElement('div'); wrap.className = 'live'; document.body.append(wrap);
     const out = [];
-    for (const c of cases) out.push(await new Promise(done => {
+    let next = 0;
+    const one = c => new Promise(done => {
       const log = [], f = document.createElement('iframe'), o = c.box ? Object.assign(rxTitle(c.title), { code: c.code }) : Object.assign({}, c.o, { code: c.code });
-      f.className = 'rx' + (c.box ? '' : ' rx-probe'); f.setAttribute('sandbox', 'allow-scripts allow-forms'); f.style.cssText = 'width:800px;height:500px;border:0'; f.rxCfg = o;
+      f.className = 'rx' + (c.box ? '' : ' rx-probe'); f.setAttribute('sandbox', 'allow-scripts allow-forms'); f.style.cssText = 'position:absolute;top:0;left:0;width:800px;height:500px;border:0'; f.rxCfg = o;
       const end = r => { clearTimeout(tm); removeEventListener('message', hear); f.remove(); done(r); };
       const tm = setTimeout(() => end({ hang: true, ok: [], why: [], log }), 60000);
       // a box is watched for a second after its first picture: enough for its effects and first timers
@@ -93,10 +96,11 @@ function checkReact() {
       addEventListener('message', hear);
       f.rxDone = r => end(r);
       f.srcdoc = RX_STUB; wrap.append(f);
-    }));
+    });
+    await Promise.all(Array.from({ length: many }, async () => { while (next < cases.length){ const i = next++; out[i] = await one(cases[i]); } }));
     await fetch('/done', { method: 'POST', body: JSON.stringify(out) });
   };
-  const html = '<!doctype html><meta charset="utf-8"><body><script src="/js/react-live.js"></script><script>(' + run + ')(' + JSON.stringify(reacts).replace(/</g, '\\u003c') + ').catch(e => fetch("/done", { method: "POST", body: JSON.stringify({ error: String(e && e.stack || e) }) }))</script>';
+  const html = '<!doctype html><meta charset="utf-8"><body><script src="/js/react-live.js"></script><script>(' + run + ')(' + JSON.stringify(reacts).replace(/</g, '\\u003c') + ', 10).catch(e => fetch("/done", { method: "POST", body: JSON.stringify({ error: String(e && e.stack || e) }) }))</script>';
   return new Promise((res, rej) => {
     let child;
     const srv = http.createServer((q, a) => {
@@ -106,7 +110,7 @@ function checkReact() {
       if (!/^\/(js\/react-live\.js|vendor\/react\/\w+\.js)$/.test(q.url) || !fs.existsSync(f)) return a.writeHead(404), a.end();
       a.writeHead(200, { 'content-type': 'text/javascript' }); fs.createReadStream(f).pipe(a);
     });
-    const tm = setTimeout(() => finish(new Error('Chrome مرجّعش نتيجة')), 60000 + reacts.length * 20000);
+    const tm = setTimeout(() => finish(new Error('Chrome مرجّعش نتيجة')), 60000 + reacts.length * 10000);
     const finish = (e, r) => {
       clearTimeout(tm); srv.close(); srv.closeAllConnections();
       child.once('exit', () => { try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {} ; if (e) rej(e); else if (r.error) rej(new Error(r.error)); else { report(r); res(); } });
@@ -120,7 +124,11 @@ function checkReact() {
   function report(res) {
     res.forEach((r, i) => {
       const c = reacts[i];
-      if (c.box) return console.log((r.hang ? '  ✗ مخلصش في دقيقة: ' : r.bad === r.want ? (r.want ? '  ✓ وقع زي المطلوب: ' : '  ✓ ') : r.want ? '  ✗ مكتوب عليه crash وموقعش: ' : '  ✗ وقع: ') + c.where + r.log.slice(0, 12).concat(r.log.length > 12 ? ['… (' + r.log.length + ' سطر)'] : []).map(l => '\n      ' + l.split('\n').join('\n      ')).join(''));
+      if (c.box) {
+        const no = r.hang ? 'مخلصش في دقيقة' : r.bad === r.want ? '' : r.want ? 'مكتوب عليه crash وموقعش' : 'وقع (لو ده المقصود اكتب crash بعد الارتفاع)';
+        if (no) bad.push(c.where + ': ' + no);
+        return console.log((no ? '  ✗ ' + no + ': ' : r.want ? '  ✓ وقع زي المطلوب: ' : '  ✓ ') + c.where + r.log.slice(0, 12).concat(r.log.length > 12 ? ['… (' + r.log.length + ' سطر)'] : []).map(l => '\n      ' + l.split('\n').join('\n      ')).join(''));
+      }
       if (r.hang) return bad.push(`${c.where}: ${c.start ? 'كود البداية' : 'الحل'} مخلصش في دقيقة`);
       if (c.start) { if (r.ok.every(Boolean)) bad.push(`${c.where}: كود البداية معدّي كل الشروط، فالتمرين محلول من قبل ما يبدأ`); }
       else r.ok.forEach((ok, j) => { if (!ok) bad.push(`${c.where}: الحل واقع في الشرط «${c.o.checks[j].say}»${r.why[j] ? ' (' + r.why[j].split('\n')[0] + ')' : ''}`); });

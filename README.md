@@ -179,7 +179,7 @@ export default function App() {
 ```bash
 npm run check                          # الصندوق مقفول، والكلام اللي بعد ~~~react معروف، والتمرين ليه شروط سليمة وحل
 node tools/work-check.js react         # في Chrome: كود البداية بيقع في شرط، والحل بيعدّي كلهم
-node tools/work-check.js react --run   # وكمان بيشغّل كل صندوق React ويقول أنهي وقع، وطبع إيه (خد منه ناتج الـ Console اللي هتشرحه)
+node tools/work-check.js react --run   # وكمان بيشغّل كل صندوق React، ويقع (exit 1) لو صندوق وقع من غير crash، ويقول طبع إيه (خد منه ناتج الـ Console اللي هتشرحه). ده اللي CI بيشغّله
 ```
 
 **الحدود:**
