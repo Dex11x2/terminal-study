@@ -48,6 +48,11 @@ update plans set price_cents = 10900 where id = 'start';
 update plans set price_cents = 10900 where id = 'strat';
 ~~~
 
+~~~bash
+echo 'commit;' > bad.sql               # two files that must be refused
+echo 'delete from plan;' > err.sql
+~~~
+
 ~~~sql fingerprint.sql
 select format('select %L, count(*), left(md5(coalesce(string_agg(t::text, chr(10) order by t::text), %L)), 8) from %s t', oid::regclass, '', oid::regclass)
 from pg_class where relkind = 'r' and relnamespace = 'public'::regnamespace order by relname
