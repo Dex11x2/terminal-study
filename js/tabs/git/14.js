@@ -4374,6 +4374,748 @@ git log --oneline | head -1 | cut -d' ' -f2-
 grep -c 'return 401' w.js`, expect: [R`merge=1`, R`UU w.js`, R`Merge branch 'fix' into feat`, R`1`] },
           ],
         },
+        {
+          cmd: "تعارض JSON كبير: ادمج بالمفتاح",
+          title: "سجل JSON فيه مئات المفاتيح وفرعين زوّدوا فيه: ours أو theirs بيرمي شغل حد، فادمجه بالمفتاح، واحكم في اللي الاتنين غيّروه بس، واثبت إن مفيش حاجة ضاعت",
+          learn: R`تطلّع النسخ التلاتة من git في ملفات، وتدمجهم بسكربت بيقارن كل مفتاح بالأصل، فيفضل لك المفاتيح اللي الاتنين غيّروها بس. وبعدها تثبت بسكربت تاني إن شغل الفرعين موجود، وتخلّي git يعمل ده لوحده بـ merge driver.`,
+          out: R`من ٩٦٥ مفتاح: ٤٢ من عندنا، و ٢٧ من عندهم، و **واحد** محتاج قرار. وبعد القرار [[lost.mjs]] بيقول [[nothing lost, 964 keys]].`,
+          desc: R`مطعم عنده ملف [[reviews.json]]: كل طبق ومين راجعه. نور وكريم كل واحد راجع أطباق في فرعه، والدمج وقف: [[CONFLICT (content): Merge conflict in reviews.json]].
+الحل السريع [[git checkout --ours]] أو [[--theirs]] بيقفل التعارض ويرمي شغل واحد فيهم من غير ولا رسالة. وتحل العلامات بإيدك في مئات السطور = فاصلة ناقصة والملف كله ميتقريش.
+git بيدمج **سطور**، والملف ده **مفاتيح**. فـ:
+1. طلّع التلات نسخ: الأصل [[:1:]]، وعندنا [[:2:]]، وعندهم [[:3:]].
+2. لكل مفتاح: اتغيّر عند واحد بس؟ خده منه. اتغيّر عند الاتنين؟ اطبعه.
+3. احكم في اللي اتطبع بنفسك.
+4. اثبت إن مفيش تغيير ضاع، وبعدين [[git add]].`,
+          example: R`git merge karim
+for n in 1 2 3; do git show :$n:reviews.json > ../s$n.json; done
+node merge-json.mjs ../s1.json ../s2.json ../s3.json reviews.json
+node merge-json.mjs ../s1.json ../s2.json ../s3.json reviews.json dish-0300=theirs
+node lost.mjs ../s1.json ../s2.json ../s3.json reviews.json
+git add reviews.json
+git commit -m "Merge karim: reviews merged by key, dish-0300 from karim"`,
+          lines: [
+            R`الدمج بيقف بتعارض في الملف.`,
+            R`git محتفظ بالتلات نسخ وقت التعارض. بنكتبهم في ملفات **برّه** الريبو: ١ الأصل، و ٢ عندنا، و ٣ عندهم.`,
+            R`الدمج بالمفتاح. لو فيه مفتاح الاتنين غيّروه بيطبعه ويخرج بـ 1 من غير ما يكتب حاجة.`,
+            R`نفس الأمر ومعاه القرار: المفتاح ده خده من عندهم.`,
+            R`الإثبات: كل تغيير عمله طرف لوحده لازم يبقى في النتيجة.`,
+            R`بيقول لـ git «التعارض اتحل».`,
+            R`الـ merge commit، والرسالة فيها القرار اللي اتاخد بإيد.`,
+          ],
+          try: R`بعد ما الدمج يقف، شغّل [[git checkout --ours reviews.json]] وبعده [[node lost.mjs ../s1.json ../s2.json ../s3.json reviews.json]]. كام تغيير ضاع؟ وهل git كان هيقولك؟`,
+          pre: ["git/git show :1: و zdiff3 و log --merge", { to: "git/git merge-file و merge drivers", why: R`للجزء الأخير بس` }],
+          teach: R`## المعمل
+
+~~~js seed.mjs
+// seed.mjs base|ours|theirs : ملف مراجعات مخترع، وتعديلات كل فرع
+import { readFileSync, writeFileSync } from 'node:fs';
+const file = 'reviews.json', who = process.argv[2];
+const id = n => 'dish-' + String(n).padStart(4, '0');
+const r = who === 'base' ? {} : JSON.parse(readFileSync(file, 'utf8'));
+if (who === 'base') for (let n = 1; n <= 900; n++) r[id(n)] = { ok: n % 7 !== 0, by: 'nour' };
+if (who === 'ours') {
+  for (let n = 901; n <= 940; n++) r[id(n)] = { ok: true, by: 'nour' };
+  r[id(7)] = { ok: true, by: 'nour' }; r[id(14)] = { ok: true, by: 'nour' };
+  r[id(300)] = { ok: true, by: 'nour', note: 'less salt' };
+}
+if (who === 'theirs') {
+  for (let n = 941; n <= 965; n++) r[id(n)] = { ok: true, by: 'karim' };
+  r[id(21)] = { ok: true, by: 'karim' };
+  r[id(300)] = { ok: true, by: 'karim', note: 'more lemon' };
+  delete r[id(500)];
+}
+const sorted = Object.fromEntries(Object.entries(r).sort(([a], [b]) => (a < b ? -1 : 1)));
+writeFileSync(file, JSON.stringify(sorted, null, 2) + '\n');
+console.log(who, Object.keys(sorted).length);
+~~~
+
+~~~bash
+git init -q menu && cd menu          # وحط السكربتات التلاتة هنا
+echo '*.mjs' > .git/info/exclude     # السكربتات متدخلش الـ commits
+node seed.mjs base   && git add . && git commit -qm "reviews"
+git switch -qc karim && node seed.mjs theirs && git commit -qam "karim reviews"
+git switch -q main   && node seed.mjs ours   && git commit -qam "nour reviews"
+git merge karim
+~~~
+
+~~~text
+base 900
+theirs 924
+ours 940
+CONFLICT (content): Merge conflict in reviews.json
+~~~
+
+نور زوّدت ٤٠ طبق وعدّلت ٣. كريم زوّد ٢٥، وعدّل ٢، ومسح طبق.
+
+---
+
+## ١. ليه git وقف أصلًا؟
+
+محدش لمس أطباق التاني تقريبًا. بس الاتنين زوّدوا **في آخر الملف**، يعني في نفس المكان بالنسبة للسطور. جرّبت فرع زوّد طبق واحد جديد بس ([[dish-0966]]): نفس التعارض. git مش عارف إن دي مفاتيح مستقلة.
+
+والملف وهو فيه العلامات مش JSON:
+
+~~~text
+SyntaxError: Expected double-quoted property name in JSON at position 16520 (line 1200 column 1)
+~~~
+
+---
+
+## ٢. القاعدة
+
+| الأصل | عندنا | عندهم | النتيجة |
+|---|---|---|---|
+| س | س | ص | ص: هما بس اللي غيّروا |
+| س | ص | س | ص: احنا بس |
+| س | ص | ص | ص: اتفقنا |
+| س | ص | ع | **قرار بني آدم** |
+| مش موجود | ص | مش موجود | ص: إضافة |
+| س | س | مش موجود | مش موجود: مسحوه |
+
+من غير عمود الأصل مش هتعرف «كريم مسح الطبق ٥٠٠» من «نور زوّدته». عشان كده دمج ملفين بس ([[Object.assign(ours, theirs)]]) بيرجّع الممسوح، وبيكتب القديم فوق الجديد.
+
+~~~js merge-json.mjs
+// merge-json.mjs <base> <ours> <theirs> <out> [key=ours|theirs ...] : يدمج بالمفتاح مش بالسطر
+import { readFileSync, writeFileSync } from 'node:fs';
+const [basePath, oursPath, theirsPath, out, ...picks] = process.argv.slice(2);
+const read = p => {
+  const v = JSON.parse(readFileSync(p, 'utf8'));
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new Error(p + ' is not a JSON object');
+  return v;
+};
+const base = read(basePath), ours = read(oursPath), theirs = read(theirsPath);
+const pick = new Map(picks.map(p => { const i = p.lastIndexOf('='); return [p.slice(0, i), p.slice(i + 1)]; }));
+const has = (o, k) => Object.hasOwn(o, k);
+const text = (o, k) => (has(o, k) ? JSON.stringify(o[k]) : '(absent)');
+
+const merged = Object.create(null), count = { same: 0, ours: 0, theirs: 0, picked: 0 }, open = [];
+for (const k of [...new Set([base, ours, theirs].flatMap(Object.keys))].sort()) {
+  const b = text(base, k), o = text(ours, k), t = text(theirs, k);
+  let from;
+  if (o === t) { from = ours; count.same++; }              // زي بعض (أو الاتنين مسحوه)
+  else if (o === b) { from = theirs; count.theirs++; }     // اتغيّر عندهم بس
+  else if (t === b) { from = ours; count.ours++; }         // اتغيّر عندنا بس
+  else if (pick.has(k)) { from = { ours, theirs }[pick.get(k)]; count.picked++; }
+  if (!from) { open.push(k + '\n  base   ' + b + '\n  ours   ' + o + '\n  theirs ' + t); continue; }
+  if (has(from, k)) merged[k] = from[k];
+}
+console.log(count, 'keys:', Object.keys(merged).length);
+if (open.length) { console.log('DECIDE ' + open.length + ':\n' + open.join('\n')); process.exit(1); }
+writeFileSync(out, JSON.stringify(merged, null, 2) + '\n');
+~~~
+
+- [[text(o, k)]]: القيمة كنص عشان المقارنة، و [[(absent)]] للي مش موجود. فالمسح والإضافة بيتعاملوا زي أي تغيير.
+- [[Object.hasOwn]] مش [[k in o]]: مفتاح اسمه [[constructor]] موجود «بالوراثة» في كل object.
+- [[pick]]: القرارات جاية من سطر الأمر ([[dish-0300=theirs]])، فالقرار مكتوب ويتكرر، مش تعديل بالإيد في ملف كبير.
+- لو فيه مفتاح من غير قرار: **مبيكتبش الملف خالص**. نص نتيجة أسوأ من مفيش.
+- [[JSON.stringify(…, null, 2) + '\n']] نفس شكل الأداة اللي بتكتب الملف (مسافتين، ومفاتيح مترتبة، وسطر في الآخر). لو كتبته بشكل تاني الـ diff هيبقى الملف كله.
+
+~~~text
+{ same: 895, ours: 42, theirs: 27, picked: 0 } keys: 963
+DECIDE 1:
+dish-0300
+  base   {"ok":true,"by":"nour"}
+  ours   {"ok":true,"by":"nour","note":"less salt"}
+  theirs {"ok":true,"by":"karim","note":"more lemon"}
+~~~
+
+٦٩ تغيير اتحلوا لوحدهم، وواحد بس محتاج حد يسأل: الملاحظة بتاعة مين؟
+
+~~~text node merge-json.mjs … dish-0300=theirs
+{ same: 895, ours: 42, theirs: 27, picked: 1 } keys: 964
+~~~
+
+---
+
+## ٣. متصدّقش السكربت: اثبت
+
+احسبها بإيدك الأول: ٩٠٠ + ٤٠ + ٢٥ − ١ ممسوح = **٩٦٤**. مظبوط. بس العدد لوحده مبيمسكش قيمة غلط، فسكربت تاني بيسأل سؤال مختلف: «كل تغيير عمله طرف لوحده، موجود؟»
+
+~~~js lost.mjs
+// lost.mjs <base> <ours> <theirs> <result> : شغل مين ضاع في النتيجة؟
+import { readFileSync } from 'node:fs';
+const [base, ours, theirs, result] = process.argv.slice(2).map(p => JSON.parse(readFileSync(p, 'utf8')));
+const text = (o, k) => (Object.hasOwn(o, k) ? JSON.stringify(o[k]) : '(absent)');
+let lost = 0;
+for (const [name, side, other] of [['ours', ours, theirs], ['theirs', theirs, ours]]) {
+  for (const k of new Set([...Object.keys(base), ...Object.keys(side)])) {
+    const changedHere = text(side, k) !== text(base, k), changedThere = text(other, k) !== text(base, k);
+    if (changedHere && !changedThere && text(result, k) !== text(side, k)) { lost++; if (lost <= 3) console.log('lost from ' + name + ': ' + k); }
+  }
+}
+console.log(lost ? lost + ' change(s) lost' : 'nothing lost, ' + Object.keys(result).length + ' keys');
+process.exit(lost ? 1 : 0);
+~~~
+
+~~~text
+النتيجة = الملف المدموج     nothing lost, 964 keys
+النتيجة = ours بس            lost from theirs: dish-0021 … 27 change(s) lost
+النتيجة = theirs بس          lost from ours: dish-0007 …   42 change(s) lost
+~~~
+
+السطرين الأخرانيين هما التمن الحقيقي لـ [[--ours]] و [[--theirs]]. و git كان هيعتبر الاتنين «اتحل».
+
+---
+
+## ٤. خليه لوحده: merge driver
+
+لو الملف ده بيتعارض كل أسبوع:
+
+~~~bash
+mkdir -p tools && cp merge-json.mjs tools/bykey.mjs
+echo 'reviews.json merge=bykey' > .gitattributes
+git add -f .gitattributes tools/bykey.mjs && git commit -qm "merge reviews by key"
+git config merge.bykey.name "JSON by key"
+git config merge.bykey.driver "node tools/bykey.mjs %O %A %B %A"
+~~~
+
+[[%O]] الأصل، و [[%A]] عندنا (وفيه بتتكتب النتيجة)، و [[%B]] عندهم. جرّبته على الفرع اللي زوّد طبق واحد: دمج لوحده ([[exit=0]]، و 941 مفتاح). وعلى فرع كريم: طبع [[DECIDE 1]] ووقف بـ [[UU reviews.json]] كالعادة.
+
+**فخين:**
+- [[.gitattributes]] بيتنقل مع الريبو، و [[git config]] **لأ**. زميل معندوش الإعداد git بيدمجله بالسطور عادي، من غير ما يقول. حط سطر الإعداد في سكربت التجهيز.
+- لما الـ driver يقف، الملف مفيهوش علامات [[<<<<<<<]]: فيه نسختك زي ما هي. لو عملت [[git add]] على طول تبقى عملت [[--ours]] بالظبط.
+
+---
+
+## ٥. حدود
+
+- **في rebase الأسامي بتتقلب:** [[:2:]] هي الفرع اللي بتبني عليه و [[:3:]] شغلك. السكربت سليم، بس [[=ours]] معناها هتتغيّر (درس «ours و theirs في rebase»).
+- **مفتاح مكرر في نفس الملف:** [[JSON.parse]] بياخد الأخير من غير ما يشتكي.
+- المقارنة على **أول مستوى**: لو الاتنين غيّروا حقلين مختلفين جوه نفس الطبق بيتطبع للقرار، ومبيتدمجش لوحده. ده مقصود.
+- مفاتيح كلها أرقام ([["12"]]) JavaScript بيرتبها الأول مهما عملت. لو أداتك بترتب غير كده الـ diff هيكبر.
+- **ملف متولّد** (بيكتبه سكربت من مصدر تاني) مش محتاج ده كله: خد أي نسخة وولّده من جديد (درس «تعارض في ملفات متولّدة بس»).`,
+          deep: {
+            why: R`الملفات اللي بتزيد من كذا حد (ترجمات، مراجعات، إعدادات، أسعار) هي أكتر ملفات بتتعارض وأقل ملفات حد بيراجع دمجها. و [[--ours]] شكله «حل» وهو مسح: مبيظهرش غير بعد أسابيع لما حد يسأل «مش أنا كنت خلّصت ده؟».`,
+            how: R`الدمج التلاتي بيقارن كل طرف **بالأصل** مش بالطرف التاني، فبيعرف مين غيّر. git بيعمله على السطور، واحنا عملناه على المفاتيح لأن المفتاح هو الوحدة المستقلة في الملف. واللي الاتنين غيّروه مفيش سكربت يعرف إجابته، فبيطلع للبني آدم لوحده من غير زحمة.`,
+            when: R`ملف JSON شكله object فيه مفاتيح مستقلة، وأكتر من فرع بيزوّد فيه. لـ [[package-lock.json]] استخدم [[npm install]] بعد أي نسخة، مش السكربت ده.`,
+            mistakes: R`- [[git checkout --ours]] «عشان نخلص».
+- تدمج نسختين من غير الأصل، فالممسوح يرجع.
+- تحل العلامات بإيدك وتعمل commit من غير [[JSON.parse]].
+- تكتب الملف بمسافات غير بتاعة الأداة، فالـ diff يبقى كله.
+- تكتفي بعدد المفاتيح.`,
+          },
+          sol: R`[[27 change(s) lost]]: ٢٥ طبق زوّدهم كريم، وتعديل [[dish-0021]]، ومسح [[dish-0500]]. git مكانش هيقول حاجة: [[git add]] وبعده commit وخلاص.
+
+اتجرّب على git 2.56 و Node 24 من Git Bash على ويندوز 11، في ريبو معمل بإعدادات git منفصلة. الأسامي والأرقام مخترعة.`,
+          ref: [
+            { t: "git-show, gitrevisions: :<n>:<path>", url: "https://git-scm.com/docs/gitrevisions" },
+            { t: "gitattributes: defining a custom merge driver", url: "https://git-scm.com/docs/gitattributes" },
+            { t: "git-ls-files: --unmerged", url: "https://git-scm.com/docs/git-ls-files" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**توقّع:** الأصل [[{"a":1,"b":1,"c":1,"d":1}]]، وعندنا [[{"a":2,"b":1,"d":5}]]، وعندهم [[{"a":2,"b":3,"c":9,"d":1,"e":4}]]. لكل مفتاح قول النتيجة، ومين محتاج قرار، قبل ما تشغّل.`, done: R`خمس إجابات، و [[c]] هو الوحيد اللي محتاج قرار.`, sol: R`~~~bash
+echo '{"a":1,"b":1,"c":1,"d":1}' > b.json
+echo '{"a":2,"b":1,"d":5}' > o.json
+echo '{"a":2,"b":3,"c":9,"d":1,"e":4}' > t.json
+node merge-json.mjs b.json o.json t.json out.json
+node merge-json.mjs b.json o.json t.json out.json c=ours; cat out.json
+~~~
+
+~~~text الناتج
+{ same: 1, ours: 1, theirs: 2, picked: 0 } keys: 4
+DECIDE 1:
+c
+  base   1
+  ours   (absent)
+  theirs 9
+{ same: 1, ours: 1, theirs: 2, picked: 1 } keys: 4
+{
+  "a": 2,
+  "b": 3,
+  "d": 5,
+  "e": 4
+}
+~~~
+
+- [[a]] الاتنين كتبوا نفس القيمة: مفيش خلاف. [[b]] هما بس، و [[d]] احنا بس، و [[e]] إضافة منهم.
+- [[c]]: احنا **مسحناه** وهما **عدّلوه**. دي أكتر حالة بتتنسي، واللي بيدمج من غير الأصل بيشوفها «إضافة منهم».
+- [[c=ours]] معناها «خد قرارنا»، وقرارنا كان المسح، فالمفتاح مش في النتيجة.` },
+            { lvl: 'تطبيق', t: R`**حقّق في اللي حصل:** زميلك حل التعارض من أسبوع بـ [[--ours]] وعمل commit. عندك الـ merge commit بس. طلّع النسخ التلاتة من التاريخ من غير ما الدمج يبقى مفتوح، وقول إيه اللي ضاع.`, done: R`أمرين أو تلاتة بيطلّعوا النسخ من الـ merge commit، و [[lost.mjs]] بيعدّ اللي ضاع.`, sol: R`~~~bash
+M=$(git log --merges -1 --format=%H)
+git show "$(git merge-base "$M^1" "$M^2")":reviews.json > ../s1.json
+git show "$M^1":reviews.json > ../s2.json
+git show "$M^2":reviews.json > ../s3.json
+git show "$M":reviews.json   > ../result.json
+node lost.mjs ../s1.json ../s2.json ../s3.json ../result.json
+~~~
+
+~~~text الناتج
+lost from theirs: dish-0021
+lost from theirs: dish-0500
+lost from theirs: dish-0941
+27 change(s) lost
+~~~
+
+- [[M^1]] الفرع اللي كنت واقف عليه وقت الدمج، و [[M^2]] الفرع اللي اتدمج، و [[merge-base]] الأصل المشترك. نفس الأرقام ١ و ٢ و ٣.
+- مفيش حاجة ضاعت من git نفسه: كل النسخ لسه في التاريخ، فتقدر تشغّل [[merge-json.mjs]] دلوقتي وتعمل commit بالتصليح.
+- الغلطة الشائعة: [[git revert]] للـ merge. بيشيل شغل كريم **كله**، ومش هيرجع بدمج تاني عادي.` },
+            { lvl: 'تطبيق', t: R`**صلّح البايظ:** [[const merged = { ...ours, ...theirs }]]. شغّلها على نسخ المعمل، ووري بـ [[lost.mjs]] إيه اللي ضاع بالظبط، وفسّر كل نوع.`, done: R`عدد وأسامي، وتفسير لـ [[dish-0007]].`, sol: R`~~~bash
+node -e 'const f=require("fs"),r=n=>JSON.parse(f.readFileSync(n));f.writeFileSync("../spread.json",JSON.stringify({...r("../s2.json"),...r("../s3.json")}))'
+node lost.mjs ../s1.json ../s2.json ../s3.json ../spread.json
+~~~
+
+~~~text الناتج
+lost from ours: dish-0007
+lost from ours: dish-0014
+lost from theirs: dish-0500
+3 change(s) lost
+~~~
+
+- [[dish-0007]] و [[dish-0014]]: نور عدّلتهم، ونسخة كريم فيها القيمة **القديمة** زي الأصل، والـ spread كتبها فوق تعديلها.
+- [[dish-0500]]: كريم مسحه، بس لسه عند نور، فرجع.
+- الإضافات سليمة، وده اللي بيخدع: العدد [[965]] شكله «كله موجود». زيادة واحد عن الصح مش هتلفت نظر حد.` },
+            { lvl: 'تحدي', t: R`**driver محدش مركّبه:** اعمل الـ driver، وبعدين امسح [[merge.bykey.driver]] بس وسيب [[merge.bykey.name]]، وجرّب الدمج. وبعدين امسح الاتنين وجرّب. أنهي حالة أخطر؟ واكتب سطر فحص يمنعها.`, done: R`شفت رسالتين مختلفتين، وعندك أمر بيخرج بكود غير صفر لو الإعداد ناقص.`, sol: R`~~~text الناتج
+$ git merge small-change     (الاسم بس موجود)
+fatal: custom merge driver bykey lacks command line.
+$ git merge small-change     (مفيش ولا إعداد)
+Auto-merging reviews.json
+CONFLICT (content): Merge conflict in reviews.json
+Automatic merge failed; fix conflicts and then commit the result.
+~~~
+
+- الاسم موجود من غير أمر: git بيقف بـ [[fatal]]. مزعج، بس واضح.
+- الاتنين مش موجودين (وده حال أي clone جديد): git بيتجاهل السطر اللي في [[.gitattributes]] **من غير ولا كلمة**، ويدمج بالسطور. دي الأخطر، لأنك فاكر إنك محمي.
+
+~~~bash
+git config --get merge.bykey.driver > /dev/null || { echo "run: git config merge.bykey.driver 'node tools/bykey.mjs %O %A %B %A'" >&2; exit 1; }
+~~~
+
+حطه في سكربت تجهيز المشروع أو في أول الـ CI. git مبيشغّلش أوامر جاية من الريبو لوحده، وده مقصود: لو كان بيعمل كده أي clone كان هيشغّل كود غريب على جهازك.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`cat > merge-json.mjs <<'EOF'
+// merge-json.mjs <base> <ours> <theirs> <out> [key=ours|theirs ...] : يدمج بالمفتاح مش بالسطر
+import { readFileSync, writeFileSync } from 'node:fs';
+const [basePath, oursPath, theirsPath, out, ...picks] = process.argv.slice(2);
+const read = p => {
+  const v = JSON.parse(readFileSync(p, 'utf8'));
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) throw new Error(p + ' is not a JSON object');
+  return v;
+};
+const base = read(basePath), ours = read(oursPath), theirs = read(theirsPath);
+const pick = new Map(picks.map(p => { const i = p.lastIndexOf('='); return [p.slice(0, i), p.slice(i + 1)]; }));
+const has = (o, k) => Object.hasOwn(o, k);
+const text = (o, k) => (has(o, k) ? JSON.stringify(o[k]) : '(absent)');
+
+const merged = Object.create(null), count = { same: 0, ours: 0, theirs: 0, picked: 0 }, open = [];
+for (const k of [...new Set([base, ours, theirs].flatMap(Object.keys))].sort()) {
+  const b = text(base, k), o = text(ours, k), t = text(theirs, k);
+  let from;
+  if (o === t) { from = ours; count.same++; }              // زي بعض (أو الاتنين مسحوه)
+  else if (o === b) { from = theirs; count.theirs++; }     // اتغيّر عندهم بس
+  else if (t === b) { from = ours; count.ours++; }         // اتغيّر عندنا بس
+  else if (pick.has(k)) { from = { ours, theirs }[pick.get(k)]; count.picked++; }
+  if (!from) { open.push(k + '\n  base   ' + b + '\n  ours   ' + o + '\n  theirs ' + t); continue; }
+  if (has(from, k)) merged[k] = from[k];
+}
+console.log(count, 'keys:', Object.keys(merged).length);
+if (open.length) { console.log('DECIDE ' + open.length + ':\n' + open.join('\n')); process.exit(1); }
+writeFileSync(out, JSON.stringify(merged, null, 2) + '\n');
+EOF
+export HOME="$PWD" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL="$PWD/cfg"
+git config --global user.name lab; git config --global user.email lab@lab.example
+git init -q r && cd r
+put() { node -e 'require("fs").writeFileSync("r.json", JSON.stringify(JSON.parse(process.argv[1]), null, 2) + "\n")' "$1"; }
+put '{"a":1,"b":1,"c":1}'; git add .; git commit -qm base; main=$(git branch --show-current)
+git switch -qc other; put '{"a":1,"c":7,"y":2}'; git commit -qam theirs
+git switch -q "$main"; put '{"a":5,"b":1,"c":8,"x":1}'; git commit -qam ours
+git merge other > /dev/null; echo "merge exit=$?"
+for n in 1 2 3; do git show :$n:r.json > ../s$n.json; done
+node ../merge-json.mjs ../s1.json ../s2.json ../s3.json r.json; echo "undecided exit=$?"
+node ../merge-json.mjs ../s1.json ../s2.json ../s3.json r.json c=theirs; echo "decided exit=$?"
+node -p 'JSON.stringify(JSON.parse(require("fs").readFileSync("r.json")))'`, expect: [R`merge exit=1`, R`DECIDE 1:`, R`undecided exit=1`, R`decided exit=0`, R`{"a":5,"c":7,"x":1,"y":2}`] },
+          ],
+        },
+        {
+          cmd: "توقف شغل كبير في النص من غير ما تضيّع حاجة",
+          title: "كذا worktree وكل واحد في حالة ولازم تقف دلوقتي: وقّف اللي بيكتب، اعرف إيه اللي مش موجود غير على جهازك، افحص الملف المقطوع، واكتب نقطة وقوف تتفهم بعد أسبوع",
+          learn: R`تعرف بسكربت واحد إيه اللي هيضيع لو الجهاز وقف دلوقتي (ملفات، commits من غير push، commit من غير فرع، stash)، وتحفظ النص اللي ناقص برسالة صادقة، وتنقل اللي برّه الريبو وتتأكد إن النسخة شغّالة.`,
+          out: R`[[where.sh]] كان بيقول [[NOT SAFE YET]] على خمس حاجات مختلفة، وبعد الحفظ بيقول [[SAFE: everything is on the remote]].`,
+          desc: R`شغّال على متجر في تلات worktrees مرة واحدة: سلة، وبحث، وتجربة خصم. ولازم تقف: الجهاز هيتقفل، أو هتغيّره، أو الشغل نفسه اتأجّل.
+«هاعمل stash وأمشي» بتسيب كل ده على جهاز واحد، ومن غير كلمة عن إيه الناقص. الترتيب:
+1. **وقّف اللي بيكتب** في الملفات الأول.
+2. اعرف حالة كل worktree مرة واحدة.
+3. افحص الملفات اللي في النص: كاملة ولا مقطوعة؟
+4. commit بالأسامي، ورسالته تقول إيه الناقص، و push.
+5. اللي برّه الريبو: انسخه وشغّل النسخة.
+6. نقطة وقوف، وتجربتها من clone جديد.`,
+          example: R`bash where.sh
+bash whole.sh ../shop-cart
+git -C ../shop-cart add count.js add.js
+git -C ../shop-cart commit -F ../cart-message.txt
+git -C ../shop-try switch -c try-discount
+git stash branch saudi-prices
+git push -u origin cart search try-discount saudi-prices`,
+          lines: [
+            R`الجرد: كل worktree، وكام ملف مش متحفظ، وكام commit مش على أي remote، والـ stash.`,
+            R`كل ملف متعدّل أو جديد: بيتقري كامل ولا اتقطع في النص؟`,
+            R`الملفات بأساميها، مش [[git add .]]، عشان ميدخلش ملف مؤقت.`,
+            R`commit بالرسالة اللي كتبتها في ملف: خلص إيه، وناقص إيه، والخطوة الجاية.`,
+            R`commit كان من غير فرع. الأمر ده بيعمله اسم، والشغل زي ما هو.`,
+            R`بيرجّع آخر stash على فرع جديد من نفس المكان اللي اتعمل فيه، ويشيله من القايمة. بعده [[git commit -a]].`,
+            R`كل الفروع على الـ remote. من هنا الشغل مبقاش مربوط بجهازك.`,
+          ],
+          try: R`في مشروع عندك شغّل [[git worktree list]] و [[git stash list]] و [[git log --branches --not --remotes --oneline]]. فيه حاجة مش موجودة غير على جهازك؟`,
+          pre: ["git/git worktree", "git/git stash", { to: "git/commit لملفاتك بس", why: R`عشان الـ add بالأسامي` }],
+          teach: R`## المعمل: خمس حالات في مشروع واحد
+
+~~~bash lab.sh
+#!/usr/bin/env bash
+# lab.sh : متجر مخترع، و remote محلي، وتلات worktrees كل واحد في حالة
+set -e
+git init -q --bare origin.git
+git init -q shop && cd shop
+printf '.env\nnode_modules/\n' > .gitignore
+echo 'export const total = items => items.reduce((s, i) => s + i.price, 0);' > total.js
+echo '{ "currency": "EGP" }' > config.json
+git add . && git commit -qm "shop: start"
+git remote add origin ../origin.git && git push -q -u origin main
+git worktree add -q -b cart ../shop-cart
+git worktree add -q -b search ../shop-search
+git worktree add -q --detach ../shop-try
+# cart: ملف سليم، وملف اتقطع وهو بيتكتب، و .env متجاهل
+echo 'export const count = items => items.length;' > ../shop-cart/count.js
+printf 'export function addItem(cart, item) {\n  const old = cart.find(i => i.id === item.id);\n  if (old) { old.qty +' > ../shop-cart/add.js
+echo 'API_URL=http://127.0.0.1:9' > ../shop-cart/.env
+# search: commit متعملوش push
+echo 'export const find = (list, q) => list.filter(x => x.name.includes(q));' > ../shop-search/find.js
+git -C ../shop-search add . && git -C ../shop-search commit -qm "search: find by name"
+# try: commit من غير فرع خالص
+echo 'export const discount = p => p * 0.9;' > ../shop-try/discount.js
+git -C ../shop-try add . && git -C ../shop-try commit -qm "try: discount"
+# main: حاجة في الـ stash من زمان
+echo '{ "currency": "SAR" }' > config.json && git stash push -q -m "saudi prices"
+~~~
+
+شغّله في فولدر فاضي، وبعدين [[cd shop]]. وحط [[where.sh]] و [[whole.sh]] جنب الفولدر وشغّلهم بـ [[bash ../where.sh]].
+
+السكربت محتاج إن الفرع الأساسي اسمه [[main]]. لو git عندك لسه بيبدأ بـ [[master]]: [[git config --global init.defaultBranch main]].
+
+---
+
+## ١. وقّف اللي بيكتب، قبل ما تبص
+
+سيرفر التطوير، والـ watcher، والسكربت اللي بيولّد ملفات، والأداة اللي بتعدّل كود. طول ما هما شغّالين الجرد بيبقى قديم بعد ثانية، وممكن تعمل commit لملف نصّه مكتوب.
+
+وقّف **اللي انت شغّلته** بس، ومن نفس الترمنال بـ [[Ctrl+C]] عشان يلحق يقفل الملف. ومتوقفش كل [[node]] على الجهاز: فيهم حاجات مش بتاعتك.
+
+---
+
+## ٢. الجرد: إيه اللي مش موجود غير هنا؟
+
+[[git status]] بيجاوب سؤال أصغر: «فيه إيه متغيّر في الفولدر ده؟». السؤال الصح: «لو الجهاز ده اختفى، إيه اللي هيروح معاه؟»، وليه أربع إجابات.
+
+~~~bash where.sh
+#!/usr/bin/env bash
+# where.sh : لو الجهاز ده وقف دلوقتي، إيه اللي مش موجود غير هنا؟
+set -euo pipefail
+git fetch -q --all || { echo "fetch failed: counts below are against old remote refs"; }
+risk=0
+while IFS= read -r dir; do
+  [ -d "$dir" ] || { echo "$(basename "$dir"): folder is gone (git worktree prune)"; continue; }
+  branch=$(git -C "$dir" symbolic-ref --short -q HEAD || echo "NO BRANCH")
+  files=$(git -C "$dir" status --porcelain -uall | wc -l)
+  local_only=$(git -C "$dir" rev-list --count HEAD --not --remotes)
+  ignored=$(git -C "$dir" status --porcelain --ignored | grep '^!!' | cut -c4- | grep -v node_modules | paste -sd' ' || true)
+  printf '%-12s %-10s files:%d  commits not pushed:%d%s\n' "$(basename "$dir")" "$branch" "$files" "$local_only" "$__{ignored:+  ignored: $ignored}"
+  [ "$files" -eq 0 ] && [ "$local_only" -eq 0 ] || risk=1
+done < <(git worktree list --porcelain | sed -n 's/^worktree //p')
+stashes=$(git stash list | wc -l)
+[ "$stashes" -eq 0 ] || { echo "stash entries: $stashes"; risk=1; }
+[ "$risk" -eq 0 ] && echo "SAFE: everything is on the remote" || echo "NOT SAFE YET"
+exit "$risk"
+~~~
+
+- [[git worktree list --porcelain]] بيطلّع سطر [[worktree <path>]] لكل نسخة. الشكل ده معمول للسكربتات، والمسارات اللي فيها مسافات سليمة فيه.
+- [[git -C "$dir"]] = «شغّل الأمر كأنك واقف هناك»، من غير [[cd]].
+- [[symbolic-ref -q HEAD]] بيفشل لو مفيش فرع. دي حالة detached.
+- [[rev-list --count HEAD --not --remotes]]: commits أقدر أوصلها من هنا ومش موجودة على **أي** فرع في أي remote.
+- [[git fetch]] في الأول: من غيره المقارنة بآخر صورة عندك عن الـ remote.
+- [[--ignored]] بيطبع الملفات اللي [[.gitignore]] مخبّيها، زي [[.env]]. مش بتترفع، فلازم تعرف إنها موجودة وتحفظها في مكان أسرارك.
+
+~~~text bash ../where.sh
+shop         main       files:0  commits not pushed:0
+shop-cart    cart       files:2  commits not pushed:0  ignored: .env
+shop-search  search     files:0  commits not pushed:1
+shop-try     NO BRANCH  files:0  commits not pushed:1
+stash entries: 1
+NOT SAFE YET
+~~~
+
+بص على [[shop-search]] و [[shop-try]]: [[files:0]]، يعني [[git status]] فيهم **نضيف تمامًا**، وفيهم شغل مش موجود في أي حتة تانية.
+
+---
+
+## ٣. الملف اللي في النص: ناقص ولا مقطوع؟
+
+ناقص = الكود سليم والفكرة لسه. مقطوع = الكتابة وقفت في نص سطر. الاتنين يتحفظوا، بس الرسالة لازم تقول أنهي فيهم، عشان اللي هيكمّل ميفتكرش إن الكود ده كان شغّال.
+
+~~~bash whole.sh
+#!/usr/bin/env bash
+# whole.sh <worktree> : الملفات المتعدّلة والجديدة، كل واحد كامل ولا اتقطع؟
+cd "$1" || exit 2
+bad=0 n=0
+while IFS= read -r -d '' f; do
+  [ -f "$f" ] || continue
+  n=$((n + 1))
+  case $f in
+    *.js|*.mjs) out=$(node --check "$f" 2>&1) || { bad=1; echo "CUT  $f: $(grep -m1 Error <<< "$out")"; continue; };;
+    *.json)     out=$(node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$f" 2>&1) || { bad=1; echo "CUT  $f: $(grep -m1 Error <<< "$out")"; continue; };;
+    *)          echo "?    $f (no check for this type, open it)"; continue;;
+  esac
+  echo "ok   $f"
+done < <(git ls-files -z --modified --others --exclude-standard)
+echo "$n file(s) looked at"; exit $bad
+~~~
+
+~~~text bash ../whole.sh ../shop-cart
+CUT  add.js: SyntaxError: Unexpected end of input
+ok   count.js
+2 file(s) looked at
+~~~
+
+- [[node --check]] بيقرا الملف من غير ما يشغّله.
+- [[Unexpected end of input]] = الملف خلص قبل ما القوس يتقفل. دي بصمة القطع.
+- **[[ok]] معناها «بيتقري»، مش «صح».** ملف اتقطع بالظبط بين دالتين هيطلع [[ok]]. بعد الفحص ده شغّل اختبارات المشروع لو فيه.
+- نوع ملف السكربت ميعرفوش بيطبع [[?]] وتفتحه بنفسك، بدل ما يعدّيه كأنه سليم.
+
+---
+
+## ٤. commit صادق، و push
+
+~~~text cart-message.txt
+WIP cart: count works; add.js is cut at line 3
+
+Done: count.js.
+Not done: addItem (qty line is half written, file does not parse), no tests.
+Next: finish old.qty += item.qty, then the push for a new item.
+~~~
+
+[[WIP]] = work in progress. السطر الأول بيقول الحالة، و [[Next:]] أول حاجة تعملها لما ترجع. مش «هكمّل السلة»، لكن أنهي سطر.
+
+باقي الحالات:
+
+~~~bash
+git -C ../shop-try switch -c try-discount     # الـ commit بقى له اسم
+git stash branch saudi-prices                 # الـ stash بقى فرع
+git commit -am "WIP config: saudi prices, from the stash"
+git switch main
+git push -u origin cart search try-discount saudi-prices
+bash ../where.sh
+~~~
+
+~~~text
+shop         main       files:0  commits not pushed:0
+shop-cart    cart       files:0  commits not pushed:0  ignored: .env
+shop-search  search     files:0  commits not pushed:0
+shop-try     try-discount files:0  commits not pushed:0
+SAFE: everything is on the remote
+~~~
+
+**فيه حد بيراجع كل push؟** فرع WIP هيشغّل الـ CI ويطلع أحمر، وده متوقع. ومتدمجوش كده: لما تكمّل، [[git commit --amend]] أو [[git rebase -i]] بيخفوا الـ WIP.
+
+### ليه مش [[git stash]]؟
+
+- الـ stash **واحد لكل الـ worktrees**. جرّبت [[git -C ../shop-search stash list]] فطلعلي الـ stash اللي اتعمل في [[shop]].
+- [[git push]] مبيرفعوش، فلسه على جهاز واحد.
+- مكان الشرح سطر واحد.
+
+الـ stash لدقايق جوه نفس الفولدر. لوقفة، commit.
+
+---
+
+## ٥. الشغل اللي برّه الريبو
+
+سكربت تحليل في فولدر مؤقت، ونتايج جمّعتها في ساعتين. الفولدر المؤقت بيتمسح لوحده. انسخه لمكان ثابت، وبعدين **شغّل النسخة والأصل مش موجود**:
+
+~~~text
+الأصل في مكانه:        node keep/report/report.mjs   →   2 products
+بعد ما غيّرت اسم الأصل:  نفس الأمر                     →   Error: ENOENT: no such file or directory, open '…\tmp-work\prices.json'
+~~~
+
+النسخة كانت بتقرا البيانات من الفولدر **القديم** بمسار كامل مكتوب جواها. كانت هتبان سليمة لحد يوم ما المؤقت يتمسح. (التصليح في التدريب التالت.)
+
+---
+
+## ٦. نقطة الوقوف
+
+~~~bash note.sh
+#!/usr/bin/env bash
+# note.sh : نقطة الوقوف، سطر لكل فرع: آخر commit، وناقصه إيه
+set -euo pipefail
+echo "# Stopping point $(date +%F)"
+git for-each-ref --sort=-committerdate --format='%(refname:short)' refs/heads | while IFS= read -r b; do
+  echo; echo "## $b  ($(git log -1 --format=%h "$b"), $(git rev-list --count "main..$b") ahead of main)"
+  git log -1 --format=%s "$b"
+  next=$(git log -1 --format=%b "$b" | sed -n 's/^Next: */Next: /p')
+  echo "$__{next:-Next: NOT WRITTEN}"
+done
+~~~
+
+بيقرا سطر [[Next:]] من رسالة كل فرع. بعد commit السلة، وقبل باقي الفروع:
+
+~~~text
+# Stopping point 2026-12-24
+
+## cart  (ad54b89, 1 ahead of main)
+WIP cart: count works; add.js is cut at line 3
+Next: finish old.qty += item.qty, then the push for a new item.
+
+## search  (ffa18dc, 1 ahead of main)
+search: find by name
+Next: NOT WRITTEN
+~~~
+
+(وبعدهم [[main]] بنفس الشكل.) [[NOT WRITTEN]] بيفكّرك باللي لسه محتاج منك جملة.
+
+**التأكيد الأخير:** clone جديد في فولدر تاني، و [[git switch cart]]. لو لقيت الملفين والرسالة، يبقى تقدر تكمّل من أي جهاز.`,
+          deep: {
+            why: R`الشغل مبيضيعش وانت شغّال، بيضيع في الوقفة: stash محدش فاكره، commit من غير فرع، وفولدر مؤقت اتمسح. وأغلى حاجة بتضيع هي اللي كان في دماغك: إيه الناقص، وليه الملف ده شكله غريب.`,
+            how: R`كل worktree ليه فولدر و HEAD وindex لوحده، بس الـ commits والفروع والـ stash كلهم في [[.git]] واحد. فـ [[git status]] في كل فولدر بيشوف الملفات بس، ومبيشوفش هل الـ commits وصلت الـ remote. عشان كده الجرد بيسأل السؤالين.`,
+            when: R`قبل ما تفرمت أو تبدّل جهاز، وقبل إجازة، ولما شغل كبير يتأجّل، وقبل ما تمسح worktrees قديمة.`,
+            mistakes: R`- تجرد والـ watcher لسه بيكتب.
+- [[git status]] نضيف = «كله محفوظ».
+- [[git add .]] وانت مستعجل.
+- رسالة [[WIP]] من غير ولا كلمة.
+- تنسخ الفولدر المؤقت ومتشغّلش النسخة.`,
+          },
+          sol: R`[[git worktree list]] بيقولك فيه كام نسخة، و [[git stash list]] اللي نسيته، والتالت بيطبع كل commit على فروعك مش موجود على أي remote. لو طلع فاضي مش معناه إن مفيش: commit على detached HEAD مش تحت أي فرع، و [[where.sh]] بيمسكه لأنه بيسأل عن [[HEAD]] بتاع كل worktree.
+
+اتجرّب على git 2.56 و Node 24 من Git Bash على ويندوز 11، والـ remote فولدر [[--bare]] محلي. المشروع مخترع.`,
+          ref: [
+            { t: "git-worktree: list --porcelain, remove", url: "https://git-scm.com/docs/git-worktree" },
+            { t: "git-rev-list: --not, --remotes", url: "https://git-scm.com/docs/git-rev-list" },
+            { t: "git-stash: branch", url: "https://git-scm.com/docs/git-stash" },
+            { t: "Node.js CLI: --check", url: "https://nodejs.org/api/cli.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**توقّع:** في المعمل قبل الحفظ، هتشغّل [[git worktree remove]] على [[shop-cart]] و [[shop-search]] و [[shop-try]]. git هيمنعك من أنهي؟ وأنهي واحد هيضيع منه شغل؟`, done: R`إجابة للتلاتة قبل ما تشغّل، وأمر بيرجّع اللي ضاع.`, sol: R`~~~text الناتج
+$ git worktree remove ../shop-cart
+fatal: '../shop-cart' contains modified or untracked files, use --force to delete it
+$ git worktree remove ../shop-search
+$ git worktree remove ../shop-try
+$ git branch
++ cart
+* main
+  search
+~~~
+
+- [[shop-cart]] اترفض: فيه ملفات مش متحفظة.
+- [[shop-search]] اتمسح، والـ commit سليم على فرع [[search]].
+- [[shop-try]] اتمسح **من غير ولا تحذير**، والـ commit بتاعه مش على فرع. git بيحمي الملفات، مش الـ commits.
+
+ترجّعه، قبل ما git ينضّف الـ commits اللي محدش بيشاور عليها:
+
+~~~bash
+git fsck --lost-found | awk '/commit/ {print $3}' | while read c; do git log -1 --format='%H %s' "$c"; done
+git branch try-discount 7470c2c
+~~~
+
+~~~text
+7470c2ce5f63ed0cce9353d95d8486f57132304e try: discount
+~~~
+
+الـ hash عندك مختلف: خد اللي طلعلك.` },
+            { lvl: 'تطبيق', t: R`**الـ stash المشترك:** اعمل [[git stash push -m "search half"]] من [[shop-search]] بعد ما تعدّل [[find.js]]، وبعدين [[git stash pop]] من [[shop]]. وقّف نفسك قبل ما تصلّح: إيه اللي حصل، وهل الشغل ضاع؟`, done: R`فسّرت رسالة التعارض، ورجّعت [[shop]] نضيف، ورجّعت التعديل في مكانه الصح.`, sol: R`~~~text الناتج
+stash@{0}: On search: search half
+stash@{1}: On main: saudi prices
+
+CONFLICT (modify/delete): find.js deleted in Updated upstream and modified in Stashed changes.  Version Stashed changes of find.js left in tree.
+The stash entry is kept in case you need it again.
+DU find.js
+~~~
+
+[[pop]] خد آخر واحد في القايمة المشتركة، وهو بتاع البحث. و [[find.js]] مش موجود على [[main]]، فتعارض. الشغل مضاعش: الـ pop اللي بيتعارض **مبيمسحش** الـ stash.
+
+~~~bash
+git rm -f find.js                              # main يرجع نضيف
+git -C ../shop-search stash pop 'stash@{0}'    # في مكانه
+~~~
+
+لو الملف كان موجود على الفرعين كان هيتطبّق في المكان الغلط **من غير تعارض** ويتمسح من القايمة. دي الحالة اللي بتخوّف.` },
+            { lvl: 'تطبيق', t: R`**نسخة بتكدب:** اعمل فولدر [[tmp-work]] فيه [[prices.json]] ([[{"tea":25,"rice":40}]]) و [[report.mjs]] بيقراه بمسار كامل ويطبع عدد المنتجات. انسخه لـ [[keep/report]]، واثبت إن النسخة مش مستقلة، وصلّحها.`, done: R`النسخة بتشتغل و [[tmp-work]] مش موجود.`, sol: R`~~~bash
+mkdir -p tmp-work keep && cd tmp-work
+echo '{"tea":25,"rice":40}' > prices.json
+cat > report.mjs <<E
+import { readFileSync } from "node:fs";
+const prices = JSON.parse(readFileSync("$(pwd -W 2>/dev/null || pwd)/prices.json", "utf8"));
+console.log(Object.keys(prices).length, "products");
+E
+cd .. && cp -r tmp-work keep/report
+node keep/report/report.mjs                 # 2 products  (بيكدب)
+mv tmp-work tmp-work.off
+node keep/report/report.mjs                 # ENOENT … tmp-work\prices.json
+~~~
+
+[[pwd -W]] بيدّي مسار ويندوز في Git Bash، وعلى لينكس وماك بيفشل فبناخد [[pwd]]. التصليح: المسار بالنسبة **للسكربت نفسه**:
+
+~~~js keep/report/report.mjs
+import { readFileSync } from "node:fs";
+const prices = JSON.parse(readFileSync(new URL("prices.json", import.meta.url), "utf8"));
+console.log(Object.keys(prices).length, "products");
+~~~
+
+~~~text
+2 products
+~~~
+
+[[import.meta.url]] عنوان الملف اللي شغّال. و [[mv]] بدل [[rm]] في التجربة: لو النسخة طلعت ناقصة الأصل لسه عندك.` },
+            { lvl: 'تحدي', t: R`**اهجم على [[where.sh]]:** إيه الشغل اللي ممكن يضيع والسكربت هيقول عليه [[SAFE]]؟ هات حالتين على الأقل، واثبت واحدة منهم في المعمل.`, done: R`حالة شغّالة طلع فيها [[SAFE]] وفيه شغل محلي بس.`, sol: R`الأوضح: commit على فرع **مش مفتوح في أي worktree**. السكربت بيسأل عن [[HEAD]] بتاع كل نسخة بس. بعد ما وصلت لـ [[SAFE]]:
+
+~~~bash
+git switch -qc idea && echo 1 > idea.txt && git add idea.txt && git commit -qm "idea" && git switch -q main
+bash ../where.sh | tail -1
+git log --branches --not --remotes --oneline
+~~~
+
+~~~text
+SAFE: everything is on the remote
+8767c9c idea
+~~~
+
+فزوّد السؤال ده في السكربت قبل السطر الأخير:
+
+~~~bash
+left=$(git log --branches --not --remotes --oneline)
+[ -z "$left" ] || { echo "on branches, not pushed:"; echo "$left"; risk=1; }
+~~~
+
+حالات تانية:
+- **الملفات المتجاهلة** ([[.env]]): بيطبعها ومبيحسبهاش خطر، عن قصد، لأنها مش هتترفع أصلًا.
+- **tags محلية:** [[git push --tags]].
+- **commits عملتلها [[reset]]:** في الـ reflog بس، ومش بيطلعوا في أي سؤال من دول.
+- **اللي برّه الريبو كله:** مفيش أمر git يعرفه. ده دورك في خطوة ٥.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export HOME="$PWD" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL="$PWD/cfg"
+git config --global user.name lab; git config --global user.email lab@lab.example; git config --global init.defaultBranch main
+cat > whole.sh <<'EOF'
+#!/usr/bin/env bash
+# whole.sh <worktree> : الملفات المتعدّلة والجديدة، كل واحد كامل ولا اتقطع؟
+cd "$1" || exit 2
+bad=0 n=0
+while IFS= read -r -d '' f; do
+  [ -f "$f" ] || continue
+  n=$((n + 1))
+  case $f in
+    *.js|*.mjs) out=$(node --check "$f" 2>&1) || { bad=1; echo "CUT  $f: $(grep -m1 Error <<< "$out")"; continue; };;
+    *.json)     out=$(node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$f" 2>&1) || { bad=1; echo "CUT  $f: $(grep -m1 Error <<< "$out")"; continue; };;
+    *)          echo "?    $f (no check for this type, open it)"; continue;;
+  esac
+  echo "ok   $f"
+done < <(git ls-files -z --modified --others --exclude-standard)
+echo "$n file(s) looked at"; exit $bad
+EOF
+git init -q --bare origin.git; git init -q shop; cd shop
+echo 1 > a.txt; git add .; git commit -qm start; git remote add origin ../origin.git; git push -q -u origin main
+git worktree add -q --detach ../try; echo 2 > ../try/b.txt; git -C ../try add .; git -C ../try commit -qm lost
+echo "dirty=$(git -C ../try status --porcelain | wc -l | tr -d ' ') local=$(git -C ../try rev-list --count HEAD --not --remotes)"
+printf 'export function f() {\n  return 1 +' > cut.mjs; echo '{"a":1}' > ok.json
+bash ../whole.sh .; echo "whole exit=$?"
+git worktree remove ../try; echo "remove exit=$?"
+git fsck --lost-found 2>/dev/null | grep -c commit`, expect: [R`dirty=0 local=1`, R`CUT  cut.mjs: SyntaxError`, R`ok   ok.json`, R`whole exit=1`, R`remove exit=0`] },
+          ],
+        },
       ],
     },
 ]);
