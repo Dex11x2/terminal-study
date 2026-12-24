@@ -150,7 +150,27 @@ export default function App() {
       { say: "كل دوسة بتزوّد واحد", run: "await click('button'); await click('button'); return text('#n') === '2'" },
       { say: "بعد [[3]] الزرار بيبقى [[disabled]]", run: "for (let i = 0; i < 4; i++) await click('button'); return text('#n') === '3' && $('button').disabled" },
       { say: "الـ Console من غير أحمر", run: "await click('button'); return text('#n') === '1' && logs('error').length === 0" }
-    ] },
+    ],
+    bad: [
+      { why: "الزرار بيبدأ من ١", code: R`import { useState } from 'react';
+
+export default function App() {
+  const [count, setCount] = useState(1);
+  return <><p id="n">{count}</p><button disabled={count === 3} onClick={() => setCount(count + 1)}>زوّد</button></>;
+}` },
+      { why: "مفيش disabled", code: R`import { useState } from 'react';
+
+export default function App() {
+  const [count, setCount] = useState(0);
+  return <><p id="n">{count}</p><button onClick={() => setCount(count + 1)}>زوّد</button></>;
+}` }
+    ],
+    also: [R`import { useReducer } from 'react';
+
+export default function App() {
+  const [count, more] = useReducer(n => Math.min(n + 1, 3), 0);
+  return <><p id="n">{count}</p><button disabled={count >= 3} onClick={more}>زوّد</button></>;
+}`] },
   sol: R`زرار بيزوّد، و disabled محسوبة من الـ state نفسها:
 
 ~~~react 160 العداد
@@ -174,13 +194,14 @@ export default function App() {
 - **«الـ Console من غير أحمر»:** كل شرط بيبدأ بـ React جديدة، فـ `logs('error')` بيشوف كل تحذير في نسخته هو (`class`، و key ناقص، و `<div>` جوه `<tr>`) في أي مكان في الترتيب. بس بيشوف اللي حصل في الشرط ده بس: تحذير بيطلع بعد دوسة محتاج الدوسة جوه نفس الشرط، زي آخر شرط في المثال. وحط معاه حاجة من الصفحة (`!!$('h3')`)، عشان صفحة فاضية متعدّيش.
 - `sel` في أي أمر ممكن يبقى عنصر: `await click($$('li button')[1])`.
 - **الحل اللي بيتفحص** أول `~~~react` في `sol` (أو رقم `solAt`)، أو `work.sol`. والتمرين بـ TypeScript محتاج `file: "App.tsx"` في `work`، و `strict: true` متاحة.
+- **`bad` و `also` (إجباريين):** التمرين بيثبت إن شروطه بتفرّق. `bad` إجابتين غلط على الأقل، كل واحدة `{ code, why }`: الغلطات اللي القارئ هيعملها فعلًا (مش غلطة كتابة)، وكل واحدة لازم تقع في شرط. و `also` حل تاني صح على الأقل (كود بس)، بطريقة غير طريقة الحل، ولازم يعدّي كل الشروط: ده اللي بيمسك شرط ضيق زيادة. `work-check` بيشغّلهم وبيقول التمرين والإجابة والشرط. مش بيظهروا للقارئ (بس موجودين في ملف الدرس نفسه).
 - شرط على السلوك أحسن من شرط على `src`: القارئ ممكن يوصل لنفس النتيجة بكود تاني.
 
 **الفحص:**
 
 ```bash
 npm run check                          # الصندوق مقفول، والكلام اللي بعد ~~~react معروف، والتمرين ليه شروط سليمة وحل
-node tools/work-check.js react         # في Chrome: كود البداية بيقع في شرط، والحل بيعدّي كلهم
+node tools/work-check.js react         # في Chrome: البداية وكل bad بيقعوا في شرط، والحل وكل also بيعدّوا كلهم
 node tools/work-check.js react --run   # وكمان بيشغّل كل صندوق React، ويقع (exit 1) لو صندوق وقع من غير crash، ويقول طبع إيه (خد منه ناتج الـ Console اللي هتشرحه). ده اللي CI بيشغّله
 ```
 

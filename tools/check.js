@@ -154,6 +154,12 @@ for (const tab in DATA) {
               if (typeof c.run !== 'string' || !/\breturn\b/.test(c.run)) return err(ww, 'شرط React محتاج run فيه return: «' + c.say + '»');
               try { new (async () => {}).constructor(c.run); } catch (e) { err(ww, 'run فيه غلطة كتابة («' + c.say + '»): ' + e.message); }
             });
+            // the drill proves its own conditions (tools/work-check.js runs them): wrong answers that must fail, and another right one that must pass
+            const wrong = p.work.bad, also = p.work.also, isCode = s => typeof s === 'string' && s.trim();
+            if (!Array.isArray(wrong) || wrong.length < 2) err(ww, 'تمرين React محتاج bad: إجابتين غلط على الأقل [{ code, why }]، الغلطات اللي القارئ هيعملها فعلًا');
+            else wrong.forEach((b, k) => { if (!b || !isCode(b.code) || !isCode(b.why)) err(ww, `bad رقم ${k + 1} محتاج code و why (الغلطة فين)`); });
+            if (!Array.isArray(also) || !also.length) err(ww, 'تمرين React محتاج also: حل تاني صح على الأقل [code]، مكتوب بطريقة غير طريقة الحل');
+            else if (!also.every(isCode)) err(ww, 'also لازم تبقى كود (نص): also: [R`…`]');
             if (p.work.sol === undefined && !/^~~~react/m.test(p.sol || '')) err(ww, 'تمرين React من غير حل يتفحص: صندوق ~~~react في sol، أو work.sol');
           }
           else p.work.checks.forEach(c => { if (!c.say) err(ww, 'شرط من غير say'); else brackets(ww, c.say); if (c.q === undefined && c.src === undefined && c.nosrc === undefined) err(ww, 'شرط من غير q ولا src ولا nosrc: «' + c.say + '»'); });
