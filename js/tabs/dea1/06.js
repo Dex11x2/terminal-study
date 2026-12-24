@@ -366,36 +366,36 @@ f: Meine Schwester ist Ärztin.
             { lvl: 'سريع', t: R`**Schreiben Sie die Form für Frauen.** (اكتب صيغة المؤنث مع الأداة) (١) der Lehrer (٢) der Arzt (٣) der Verkäufer (٤) der Student (٥) der Koch (٦) der Kollege (٧) der Fahrer`,
               done: R`السبع صحيحة بالأداة و ¨`,
               sol: R`~~~de
-die Lehrerin
-die Ärztin
-die Verkäuferin
-die Studentin
-die Köchin
-die Kollegin
-die Fahrerin
+die Lehrerin || (١) المعلّمة
+die Ärztin || (٢) الطبيبة
+die Verkäuferin || (٣) البائعة
+die Studentin || (٤) الطالبة الجامعية
+die Köchin || (٥) الطبّاخة
+die Kollegin || (٦) الزميلة
+die Fahrerin || (٧) السائقة
 ~~~
 
 **لماذا:** كلها [[-in]] و [[die]]. و [[Ärztin]] و [[Köchin]] مع ¨. و [[Kollege]] تسقط منها [[-e]] قبل [[-in]].` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: in, bei oder als.** (أكمل) (١) Ich arbeite ___ einer Firma. (٢) Er arbeitet ___ Kellner. (٣) Sie arbeitet ___ Krankenhaus. (٤) Wir arbeiten ___ Familie Weber. (٥) Ich arbeite ___ einem Büro. (٦) Mona arbeitet ___ Lehrerin ___ einer Schule.`,
               done: R`الست صحيحة، و [[im]] في (٣)، و [[als]] بلا أداة`,
               sol: R`~~~de
-Ich arbeite bei einer Firma.
-Er arbeitet als Kellner.
-Sie arbeitet im Krankenhaus.
-Wir arbeiten bei Familie Weber.
-Ich arbeite in einem Büro.
-Mona arbeitet als Lehrerin in einer Schule.
+Ich arbeite bei einer Firma. || (١) أعمل في شركة.
+Er arbeitet als Kellner. || (٢) هو يعمل نادلًا.
+Sie arbeitet im Krankenhaus. || (٣) هي تعمل في المستشفى.
+Wir arbeiten bei Familie Weber. || (٤) نحن نعمل لدى عائلة ڤيبر.
+Ich arbeite in einem Büro. || (٥) أعمل في مكتب.
+Mona arbeitet als Lehrerin in einer Schule. || (٦) تعمل منى معلّمة في مدرسة.
 ~~~
 
 **لماذا:** الشركة أو العائلة التي تعمل لديها ← [[bei]]. وفي (١) [[in einer Firma]] صحيحة أيضًا. المكان ← [[in]] ([[im]] = [[in dem]]). المهنة ← [[als]] بلا أداة. وفي (٦) الاثنان معًا: في أي وظيفة، وأين.` },
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الخطأ) (١) [[Ich bin eine Ärztin.]] (٢) [[Sie ist Verkäufer.]] (٣) [[Er arbeitet in Siemens.]] (٤) [[Ich studiere Deutsch in der Volkshochschule.]] (٥) [[Was bist du Beruf?]]`,
               done: R`الخمس صحيحة وتعرف السبب`,
               sol: R`~~~de
-Ich bin Ärztin.
-Sie ist Verkäuferin.
-Er arbeitet bei Siemens.
-Ich lerne Deutsch in der Volkshochschule.
-Was bist du von Beruf?
+Ich bin Ärztin. || (١) أنا طبيبة.
+Sie ist Verkäuferin. || (٢) هي بائعة.
+Er arbeitet bei Siemens. || (٣) هو يعمل في شركة سيمنز.
+Ich lerne Deutsch in der Volkshochschule. || (٤) أتعلم الألمانية في مركز تعليم الكبار.
+Was bist du von Beruf? || (٥) ما مهنتك؟
 ~~~
 
 **لماذا:** (١) المهنة بلا أداة. (٢) امرأة ← [[-in]]. (٣) الشركة ← [[bei]]. (٤) دورة ← [[lernen]]، و [[studieren]] للجامعة. (٥) القالب الثابت: [[von Beruf]].` },
@@ -669,31 +669,31 @@ f: Die Arbeit ist sehr interessant.
             { lvl: 'سريع', t: R`**Ergänzen Sie: Stunde oder Uhr.** (أكمل) (١) Ich arbeite acht ___. (٢) Der Kurs beginnt um neun ___. (٣) Die Pause dauert eine halbe ___. (٤) Um wie viel ___ hast du Feierabend? (٥) Er arbeitet zwanzig ___ in der Woche.`,
               done: R`الخمس صحيحة، و [[Stunde]]/[[Stunden]] للمدة و [[Uhr]] للوقت`,
               sol: R`~~~de
-Ich arbeite acht Stunden.
-Der Kurs beginnt um neun Uhr.
-Die Pause dauert eine halbe Stunde.
-Um wie viel Uhr hast du Feierabend?
-Er arbeitet zwanzig Stunden in der Woche.
+Ich arbeite acht Stunden. || (١) أعمل ٨ ساعات.
+Der Kurs beginnt um neun Uhr. || (٢) تبدأ الدورة في الساعة التاسعة.
+Die Pause dauert eine halbe Stunde. || (٣) مدة الاستراحة نصف ساعة.
+Um wie viel Uhr hast du Feierabend? || (٤) في أي ساعة تنتهي من عملك؟
+Er arbeitet zwanzig Stunden in der Woche. || (٥) هو يعمل ٢٠ ساعة في الأسبوع.
 ~~~
 
 **لماذا:** المدة (كم ساعة) ← [[Stunde]] وجمعها [[Stunden]]. الوقت (الساعة كم) ← [[Uhr]]، ولا جمع لها في الوقت ([[acht Uhr]]). و [[dauern]] = يستغرق.` },
             { lvl: 'تطبيق', t: R`**Lesen Sie den Plan und antworten Sie.** (اقرأ الجدول وأجب) في جدول الدرس (Dienstplan, Woche 12): (١) Wann hat Lea frei? (٢) Wann arbeitet Karim am Freitag? (٣) Wer arbeitet am Donnerstag von sechs bis vierzehn Uhr? (٤) Wie viele Tage arbeitet Karim?`,
               done: R`الأربع صحيحة بجمل كاملة`,
               sol: R`~~~de
-Lea hat am Mittwoch und am Samstag frei.
-Am Freitag arbeitet Karim von vierzehn bis zweiundzwanzig Uhr.
-Lea arbeitet am Donnerstag von sechs bis vierzehn Uhr.
-Karim arbeitet fünf Tage.
+Lea hat am Mittwoch und am Samstag frei. || (١) لدى ليا عطلة يوم الأربعاء ويوم السبت.
+Am Freitag arbeitet Karim von vierzehn bis zweiundzwanzig Uhr. || (٢) يوم الجمعة يعمل كريم من الثانية ظهرًا إلى العاشرة ليلًا.
+Lea arbeitet am Donnerstag von sechs bis vierzehn Uhr. || (٣) تعمل ليا يوم الخميس من السادسة صباحًا إلى الثانية ظهرًا.
+Karim arbeitet fünf Tage. || (٤) يعمل كريم خمسة أيام.
 ~~~
 
 **لماذا:** (١) [[–]] عند ليا يومي الأربعاء والسبت. (٢) الجمعة [[S]] = Spätschicht من ١٤ إلى ٢٢. (٣) الخميس عند ليا [[F]]، وعند كريم [[–]]. (٤) كريم: الاثنين والثلاثاء والأربعاء والجمعة والسبت = ٥ أيام. وهذه بالضبط المهارة التي تحتاجها أمام أي [[Dienstplan]].` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: anfangen oder aufhören.** (أكمل بالفعل المنفصل) (١) Wann ___ du ___? (تبدأ) (٢) Ich ___ um halb acht ___. (أبدأ) (٣) Am Freitag ___ wir um zwei ___. (ننتهي) (٤) Der Kurs ___ um neun ___. (يبدأ)`,
               done: R`الأربع صحيحة والفعل منفصل`,
               sol: R`~~~de
-Wann fängst du an?
-Ich fange um halb acht an.
-Am Freitag hören wir um zwei auf.
-Der Kurs fängt um neun an.
+Wann fängst du an? || (١) متى تبدأ؟
+Ich fange um halb acht an. || (٢) أبدأ في السابعة والنصف.
+Am Freitag hören wir um zwei auf. || (٣) يوم الجمعة ننتهي في الثانية.
+Der Kurs fängt um neun an. || (٤) تبدأ الدورة في التاسعة.
 ~~~
 
 **لماذا:** [[anfangen]]: [[ich fange]]، [[du fängst]] (¨ مع [[du]] و [[er]])، و [[an]] في الآخر. و [[aufhören]]: [[wir hören … auf]]. وكما في كل فعل منفصل، إن بدأت بالوقت يبقى الفعل في المكان الثاني.` },
@@ -1029,49 +1029,49 @@ f: Vorsicht, heiß!
             { lvl: 'سريع', t: R`**Bilden Sie den Imperativ für du.** (كوّن الأمر لـ du) (١) kommen (٢) geben (٣) nehmen (٤) schreiben (٥) fahren (٦) sein (٧) warten (٨) anrufen`,
               done: R`الثمانية صحيحة، وفيها [[Gib]] و [[Nimm]] و [[Fahr]] و [[Sei]] و [[Warte]] و [[Ruf … an]]`,
               sol: R`~~~de
-Komm!
-Gib!
-Nimm!
-Schreib!
-Fahr!
-Sei!
-Warte!
-Ruf an!
+Komm! || (١) تعال!
+Gib! || (٢) أعطِ!
+Nimm! || (٣) خذ!
+Schreib! || (٤) اكتب!
+Fahr! || (٥) قُد! (قيادة السيارة)
+Sei! || (٦) كن!
+Warte! || (٧) انتظر!
+Ruf an! || (٨) اتصل بالهاتف!
 ~~~
 
 **لماذا:** صيغة [[du]] بلا [[du]] و [[-st]]. [[gibst]] ← [[Gib]]، و [[nimmst]] ← [[Nimm]] (تبقى i). [[fährst]] ← [[Fahr]] (تسقط ¨). [[sein]] شاذ: [[Sei]]. و [[wartest]] ← [[Warte]] (آخره t فتبقى e). و [[anrufen]] ينفصل: [[Ruf … an]].` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie den Imperativ für Sie und ihr.** (حوّل إلى Sie و ihr) (١) Komm bitte! (٢) Gib mir das Heft! (٣) Mach das Fenster auf! (٤) Sei pünktlich! (٥) Ruf mich an!`,
               done: R`العشر صحيحة، و [[Seien Sie]] و [[Seid]] في (٤)`,
               sol: R`~~~de
-Kommen Sie bitte! Kommt bitte!
-Geben Sie mir das Heft! Gebt mir das Heft!
-Machen Sie das Fenster auf! Macht das Fenster auf!
-Seien Sie pünktlich! Seid pünktlich!
-Rufen Sie mich an! Ruft mich an!
+Kommen Sie bitte! Kommt bitte! || (١) تعال من فضلك! (رسمي) تعالوا من فضلكم! (ihr)
+Geben Sie mir das Heft! Gebt mir das Heft! || (٢) أعطني الدفتر! (رسمي) أعطوني الدفتر! (ihr)
+Machen Sie das Fenster auf! Macht das Fenster auf! || (٣) افتح النافذة! (رسمي) افتحوا النافذة! (ihr)
+Seien Sie pünktlich! Seid pünktlich! || (٤) كن دقيقًا في المواعيد! (رسمي) كونوا دقيقين في المواعيد! (ihr)
+Rufen Sie mich an! Ruft mich an! || (٥) اتصل بي! (رسمي) اتصلوا بي! (ihr)
 ~~~
 
 **لماذا:** [[Sie]]: المصدر + [[Sie]]. [[ihr]]: صيغة [[ihr]] ([[kommt]]، [[gebt]]، [[macht]]) بلا الضمير. و [[sein]]: [[Seien Sie]] و [[Seid]]. والجزء المنفصل ([[auf]]، [[an]]) في الآخر في الجميع.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie höflich.** (اجعل الأمر مهذبًا) هذه أوامر جافة من مدير إلى موظف. اجعل كل واحد مهذبًا بطريقتين (بـ [[bitte]]/[[mal]]، وبـ [[Können Sie …?]]): (١) Schreiben Sie den Brief! (٢) Kommen Sie! (٣) Rufen Sie den Kunden an!`,
               done: R`٦ جمل، وفي الصيغة الثانية المصدر في الآخر`,
               sol: R`~~~de
-Schreiben Sie bitte den Brief.
-Können Sie bitte den Brief schreiben?
-Kommen Sie bitte mal!
-Können Sie bitte mal kommen?
-Rufen Sie bitte den Kunden an.
-Können Sie bitte den Kunden anrufen?
+Schreiben Sie bitte den Brief. || (١) اكتب الرسالة من فضلك.
+Können Sie bitte den Brief schreiben? || (١) هل يمكنك أن تكتب الرسالة من فضلك؟ (ألطف)
+Kommen Sie bitte mal! || (٢) تعال من فضلك!
+Können Sie bitte mal kommen? || (٢) هل يمكنك أن تأتي من فضلك؟ (ألطف)
+Rufen Sie bitte den Kunden an. || (٣) اتصل بالعميل من فضلك.
+Können Sie bitte den Kunden anrufen? || (٣) هل يمكنك أن تتصل بالعميل من فضلك؟ (ألطف)
 ~~~
 
 **لماذا:** [[bitte]] بعد [[Sie]]، و [[mal]] تليّن أكثر. ومع [[Können Sie …?]] يأتي الفعل الثاني مصدرًا في الآخر، ويعود المنفصل كلمة واحدة ([[anrufen]]). و [[den Kunden]]: [[der Kunde]] في Akkusativ تأخذ [[-n]] (من الكلمات القليلة التي تفعل ذلك).` },
             { lvl: 'تحدي', t: R`**Schreiben Sie Sicherheitsregeln.** (تعليمات السلامة) اكتب ٦ تعليمات سلامة لمطبخ مطعم (لزملاء تخاطبهم بـ [[ihr]]): ٤ بالأمر و ٢ تحذيران قصيران، منها فعل منفصل وفعل يتغيّر ([[nehmen]] أو [[geben]]).`,
               done: R`٦ تعليمات، والأوامر بصيغة [[ihr]] صحيحة، وتحذيران ([[Vorsicht]]، [[Achtung]])، وفعل منفصل وفعل متغيّر`,
               sol: R`~~~de
-Wascht bitte immer die Hände!
-Macht den Herd nach der Arbeit aus!
-Nehmt für heiße Töpfe die Handschuhe!
-Lauft bitte nicht in der Küche!
-Vorsicht, das Messer ist scharf!
-Achtung, der Boden ist nass!
+Wascht bitte immer die Hände! || اغسلوا أيديكم دائمًا من فضلكم!
+Macht den Herd nach der Arbeit aus! || أطفئوا الموقد بعد العمل!
+Nehmt für heiße Töpfe die Handschuhe! || استخدموا القفّازات مع القدور الساخنة!
+Lauft bitte nicht in der Küche! || لا تركضوا في المطبخ من فضلكم!
+Vorsicht, das Messer ist scharf! || احذروا، السكين حادّ!
+Achtung, der Boden ist nass! || انتبهوا، الأرض مبلّلة!
 ~~~
 
 هذا نموذج للإجابة.
@@ -1363,34 +1363,34 @@ f: Was willst du werden?
             { lvl: 'سريع', t: R`**Ergänzen Sie: wollen oder werden.** (صرّف الفعل) (١) Ich ___ (wollen) Ärztin werden. (٢) ___ (wollen) du mitkommen? (٣) Er ___ (werden) bald Vater. (٤) Du ___ (werden) sicher eine gute Lehrerin. (٥) Wir ___ (wollen) in Köln wohnen. (٦) Es ___ (werden) kalt.`,
               done: R`الست صحيحة، و [[will]] و [[wird]] و [[wirst]]`,
               sol: R`~~~de
-Ich will Ärztin werden.
-Willst du mitkommen?
-Er wird bald Vater.
-Du wirst sicher eine gute Lehrerin.
-Wir wollen in Köln wohnen.
-Es wird kalt.
+Ich will Ärztin werden. || (١) أريد أن أصبح طبيبة.
+Willst du mitkommen? || (٢) هل تريد أن تأتي معنا؟
+Er wird bald Vater. || (٣) سيصبح أبًا قريبًا.
+Du wirst sicher eine gute Lehrerin. || (٤) ستصبحين بالتأكيد معلّمة جيدة.
+Wir wollen in Köln wohnen. || (٥) نريد أن نسكن في كولونيا.
+Es wird kalt. || (٦) الجو يبرد.
 ~~~
 
 **لماذا:** [[ich will]] و [[er will]] بلا [[-t]]، و [[du willst]]. و [[werden]]: [[du wirst]]، [[er/es wird]] (شاذتان). وفي (٤) [[eine gute Lehrerin]] مع أداة لأن قبلها صفة (المهنة وحدها بلا أداة، أما «معلّمة جيدة» فمع أداة).` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: will oder möchte.** (أكمل) (١) في مقهى: Ich ___ einen Tee, bitte. (٢) عن خطتك: Ich ___ nächstes Jahr in Deutschland studieren. (٣) في محل: ___ Sie eine Tüte? (٤) صديقك عنيد: Er ___ nicht zum Arzt gehen! (٥) بالهاتف مع شركة: Ich ___ bitte mit Frau Klein sprechen.`,
               done: R`الخمس صحيحة، و [[möchte]] في كل طلب مهذب`,
               sol: R`~~~de
-Ich möchte einen Tee, bitte.
-Ich will nächstes Jahr in Deutschland studieren.
-Möchten Sie eine Tüte?
-Er will nicht zum Arzt gehen!
-Ich möchte bitte mit Frau Klein sprechen.
+Ich möchte einen Tee, bitte. || (١) أريد شايًا من فضلك. (طلب مهذب)
+Ich will nächstes Jahr in Deutschland studieren. || (٢) أريد أن أدرس في جامعة في ألمانيا العام القادم.
+Möchten Sie eine Tüte? || (٣) هل تريد كيسًا؟ (رسمي)
+Er will nicht zum Arzt gehen! || (٤) هو لا يريد أن يذهب إلى الطبيب! (مصرّ على ذلك)
+Ich möchte bitte mit Frau Klein sprechen. || (٥) أريد أن أتحدث مع السيدة كلاين من فضلك.
 ~~~
 
 **لماذا:** الطلبات والعروض المهذبة ← [[möchte]] (١، ٣، ٥). الخطة القوية ← [[will]] (٢)، و [[möchte]] صحيحة أيضًا. والعناد والإصرار ← [[will]] (٤): [[Er will nicht]] = لا يريد ومصرّ على ذلك.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie über sich.** (رسالة عن نفسك) اكتب ٥ جمل لمكتب العمل (Jobcenter) عن نفسك: مهنتك السابقة، والعمل الذي تريده، وشيئين تجيدهما، ومستواك في الألمانية.`,
               done: R`٥ جمل، فيها [[war]] أو [[habe … gearbeitet]] للسابق، و [[will]] أو [[möchte]] للقادم، و [[Ich kann gut …]] مرتين`,
               sol: R`~~~de
-In Ägypten war ich Koch in einem Hotel.
-Ich möchte auch hier als Koch arbeiten.
-Ich kann gut kochen, auch für viele Menschen.
-Ich kann gut im Team arbeiten.
-Ich lerne Deutsch und bin jetzt auf Niveau A1.
+In Ägypten war ich Koch in einem Hotel. || في مصر كنت طبّاخًا في فندق.
+Ich möchte auch hier als Koch arbeiten. || أريد أن أعمل طبّاخًا هنا أيضًا.
+Ich kann gut kochen, auch für viele Menschen. || أجيد الطبخ، حتى لعدد كبير من الناس.
+Ich kann gut im Team arbeiten. || أجيد العمل ضمن فريق.
+Ich lerne Deutsch und bin jetzt auf Niveau A1. || أتعلم الألمانية، وأنا الآن في مستوى A1.
 ~~~
 
 هذا نموذج للإجابة.
@@ -1685,40 +1685,40 @@ f: Was ist passiert?
             { lvl: 'سريع', t: R`**Schreiben Sie das Partizip II.** (اكتب الـ Partizip II) (١) machen (٢) arbeiten (٣) essen (٤) sehen (٥) fahren (٦) verstehen (٧) passieren (٨) trinken (٩) lernen (١٠) bleiben`,
               done: R`العشرة صحيحة، وبلا [[ge]] في (٦) و (٧)`,
               sol: R`~~~de
-gemacht
-gearbeitet
-gegessen
-gesehen
-gefahren
-verstanden
-passiert
-getrunken
-gelernt
-geblieben
+gemacht || (١) فَعَلَ (من machen)
+gearbeitet || (٢) عَمِلَ، اشتغل (من arbeiten)
+gegessen || (٣) أَكَلَ (من essen)
+gesehen || (٤) رأى (من sehen)
+gefahren || (٥) سافر، ركب، قاد (من fahren)
+verstanden || (٦) فَهِمَ (من verstehen)
+passiert || (٧) حَدَثَ (من passieren)
+getrunken || (٨) شَرِبَ (من trinken)
+gelernt || (٩) تعلَّمَ (من lernen)
+geblieben || (١٠) بَقِيَ (من bleiben)
 ~~~
 
 **لماذا:** العادية [[ge-…-t]]: [[gemacht]]، [[gelernt]]، و [[gearbeitet]] (الـ e لأن آخر الأصل t). الشاذة [[ge-…-en]]: [[gegessen]]، [[gesehen]]، [[gefahren]]، [[getrunken]]، [[geblieben]]. و [[verstanden]] بلا [[ge]] بسبب [[ver-]]، و [[passiert]] بسبب [[-ieren]].` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: haben oder sein.** (أكمل) (١) Ich ___ gestern lange geschlafen. (٢) Wir ___ nach Köln gefahren. (٣) Was ___ passiert? (٤) Sie ___ zu Hause geblieben. (٥) ___ du die E-Mail gelesen? (٦) Er ___ spät nach Hause gekommen.`,
               done: R`الست صحيحة، و [[sein]] مع الحركة و [[passieren]] و [[bleiben]]`,
               sol: R`~~~de
-Ich habe gestern lange geschlafen.
-Wir sind nach Köln gefahren.
-Was ist passiert?
-Sie ist zu Hause geblieben.
-Hast du die E-Mail gelesen?
-Er ist spät nach Hause gekommen.
+Ich habe gestern lange geschlafen. || (١) نمت طويلًا أمس.
+Wir sind nach Köln gefahren. || (٢) سافرنا إلى كولونيا.
+Was ist passiert? || (٣) ماذا حدث؟
+Sie ist zu Hause geblieben. || (٤) بقيت هي في البيت.
+Hast du die E-Mail gelesen? || (٥) هل قرأت رسالة البريد الإلكتروني؟
+Er ist spät nach Hause gekommen. || (٦) عاد إلى البيت متأخرًا.
 ~~~
 
 **لماذا:** [[schlafen]] و [[lesen]] ← [[haben]] (لا حركة). [[fahren]] و [[kommen]] حركة ← [[sein]]. و [[passieren]] (تغيّر) و [[bleiben]] ← [[sein]] (احفظهما). وفي (٤) [[Sie ist]] = هي، و [[Sie sind]] (هم، أو أنت رسميًا) صحيحة أيضًا.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie im Perfekt.** (حوّل إلى الماضي) (١) Ich arbeite bis sechs. (٢) Wir essen im Restaurant. (٣) Er fährt nach Berlin. (٤) Ich verstehe das nicht. (٥) Sie trinkt einen Kaffee. (٦) Ich bin krank.`,
               done: R`الست صحيحة بالإطار، و [[war]] في (٦)`,
               sol: R`~~~de
-Ich habe bis sechs gearbeitet.
-Wir haben im Restaurant gegessen.
-Er ist nach Berlin gefahren.
-Ich habe das nicht verstanden.
-Sie hat einen Kaffee getrunken.
-Ich war krank.
+Ich habe bis sechs gearbeitet. || (١) عملت حتى السادسة.
+Wir haben im Restaurant gegessen. || (٢) أكلنا في المطعم.
+Er ist nach Berlin gefahren. || (٣) سافر إلى برلين.
+Ich habe das nicht verstanden. || (٤) لم أفهم ذلك.
+Sie hat einen Kaffee getrunken. || (٥) شربت هي قهوة.
+Ich war krank. || (٦) كنت مريضًا.
 ~~~
 
 **لماذا:** يتحوّل الفعل الأصلي إلى Partizip في الآخر، ويأخذ [[haben]]/[[sein]] مكانه في المكان الثاني. و [[nicht]] قبل الـ Partizip. ومع [[sein]] نفسه الأكثر استعمالًا [[war]].` },
@@ -1913,21 +1913,21 @@ die Schicht | المناوبة | m: Meine Schicht beginnt um sechs. | مناوب
             { lvl: 'سريع', t: R`**Schreiben Sie Anrede und Gruß.** (اكتب التحية والختام) اكتب البداية والختام لكل حالة: (١) لمديرتك Frau Berger التي تراها كل يوم. (٢) لشركة تتقدّم إليها لوظيفة، والمسؤول Herr Busch. (٣) لزميلك Jonas.`,
               done: R`الثلاث صحيحة، و [[Liebe]]/[[Lieber]]/[[Sehr geehrter]] مضبوطة على الرجل والمرأة`,
               sol: R`~~~de
-Liebe Frau Berger, … Viele Grüße
-Sehr geehrter Herr Busch, … Mit freundlichen Grüßen
-Lieber Jonas, … Viele Grüße
+Liebe Frau Berger, … Viele Grüße || (١) عزيزتي السيدة برغر، … مع أطيب التحيات
+Sehr geehrter Herr Busch, … Mit freundlichen Grüßen || (٢) السيد بوش المحترم، … مع خالص التحية (رسمي)
+Lieber Jonas, … Viele Grüße || (٣) عزيزي يوناس، … مع أطيب التحيات
 ~~~
 
 **لماذا:** مديرتك التي تعرفها ← [[Liebe]] و [[Viele Grüße]]. شركة رسمية لا تعرفها بعد ← [[Sehr geehrter Herr]] و [[Mit freundlichen Grüßen]]. زميل ← [[Lieber]] مع اسمه الأول. ولزميل يصح أيضًا [[Hallo Jonas]] و [[Liebe Grüße]] أو [[Bis morgen]].` },
             { lvl: 'تطبيق', t: R`**Schreiben Teil 2.** (تدريب آخر) [[Ihr Kind ist krank. Sie können heute nicht zum Deutschkurs kommen. Schreiben Sie Ihrer Lehrerin, Frau Wolf.]] النقاط: لماذا لن تأتي؟ متى ستأتي مرة أخرى؟ اطلب الواجب.`,
               done: R`نحو ٣٠ كلمة، والنقاط الثلاث، وتحية وختام مناسبان، وطلب الواجب بـ [[Können Sie …?]] أو [[Bitte …]]`,
               sol: R`~~~de
-Liebe Frau Wolf,
-leider kann ich heute nicht zum Kurs kommen. Mein Sohn ist krank.
-Am Donnerstag komme ich wieder.
-Können Sie mir bitte die Hausaufgaben per E-Mail schicken?
-Viele Grüße
-Mona Adel
+Liebe Frau Wolf, || عزيزتي السيدة ڤولف،
+leider kann ich heute nicht zum Kurs kommen. Mein Sohn ist krank. || للأسف لا أستطيع أن آتي إلى الدورة اليوم. ابني مريض.
+Am Donnerstag komme ich wieder. || سأعود يوم الخميس.
+Können Sie mir bitte die Hausaufgaben per E-Mail schicken? || هل يمكنكِ من فضلكِ أن ترسلي لي الواجبات بالبريد الإلكتروني؟
+Viele Grüße || مع أطيب التحيات
+Mona Adel || منى عادل
 ~~~
 
 هذا نموذج للإجابة.
