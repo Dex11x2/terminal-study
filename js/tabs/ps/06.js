@@ -575,6 +575,26 @@ No matching MSFT_NetTCPConnection objects found by CIM query for instances of th
 
 ---
 
+## ٤. نفس الفكرة لـ UDP: [[Get-NetUDPEndpoint]]
+
+TCP فيه اتصال وحالة ([[Listen]] و [[Established]]). UDP مفيهوش اتصال، فـ [[Get-NetUDPEndpoint]] بيوريك البورتات المفتوحة بس ومين فاتحها:
+
+~~~powershell
+(Get-NetUDPEndpoint | Measure-Object).Count -gt 0
+(Get-NetUDPEndpoint | Select-Object -First 1).PSObject.Properties.Name -contains 'OwningProcess'
+(Get-NetUDPEndpoint | Group-Object LocalAddress | Measure-Object).Count -gt 0
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+True
+True
+True
+~~~
+
+الناتج هنا أعداد بس عشان ميطلعش بورتات وبرامج الجهاز. على جهازك شغّل [[Get-NetUDPEndpoint \| Select-Object LocalAddress, LocalPort, OwningProcess]] وهتلاقي أعمدة زي [[Get-NetTCPConnection]] من غير [[State]]. وعشان تعرف البرنامج: [[Get-Process -Id <OwningProcess>]]. البورت [[53]] DNS، و [[5353]] mDNS، و [[1900]] اكتشاف أجهزة الشبكة (SSDP).
+
+---
+
 ## الخلاصة
 
 | الخطوة | الكود | الناتج |

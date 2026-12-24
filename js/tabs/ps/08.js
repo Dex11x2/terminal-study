@@ -667,6 +667,21 @@ nosuch-domain-xyz-91827.com : DNS name does not exist.
 | سيرفر معين | [[-Server 1.1.1.1]] | [[dig @1.1.1.1 example.com]] |
 | نوع | [[-Type MX]] | [[dig example.com MX]] |
 
+## ٥. اللي الجهاز فاكره: [[Get-DnsClientCache]]
+
+ويندوز بيحتفظ بإجابات DNS شوية عشان ميسألش تاني. [[Get-DnsClientCache]] بيعرض الكاش ده:
+
+~~~powershell
+$c = Get-DnsClientCache
+($c | Measure-Object).Count -gt 0
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1
+False
+~~~
+
+على الجهاز ده الكاش رجع **فاضي** حتى بعد [[Resolve-DnsName]]، فالأعمدة دي من التوثيق: [[Entry]] (الاسم اللي اتسأل عنه)، و [[Type]] (A أو AAAA أو CNAME)، و [[TimeToLive]] (ثواني فاضلة قبل ما يتنسي)، و [[Data]] (الإجابة). [[Get-DnsClientCache -Entry site.example]] بيجيب اسم واحد. ولو موقع غيّر الـ IP بتاعه والجهاز لسه بيروح للقديم، [[Clear-DnsClientCache]] بيفضّي الكاش (مااتشغّلش هنا عشان بيغيّر حالة الجهاز).
+
 ## الخلاصة
 
 ~~~text

@@ -1155,6 +1155,39 @@ What if: Performing the operation "Remove" on target "lab.txt".
 
 ---
 
+## ٨. [[Write-Debug]] و [[Write-Information]] من جوه الدالة
+
+~~~powershell
+function Test-Log { [CmdletBinding()] param()
+  Write-Debug 'debug: داخل الدالة'
+  Write-Information 'info: بدأنا' -Tags Start
+  'result'
+}
+Test-Log
+Test-Log -Debug
+Test-Log -InformationAction Continue
+$out = Test-Log -InformationVariable iv
+"out=$out tags=$($iv[0].Tags -join ',') msg=$($iv[0].MessageData)"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+result
+DEBUG: debug: داخل الدالة
+result
+info: بدأنا
+result
+out=result tags=Start msg=info: بدأنا
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Write-Debug]] | رسالة للي بيصلّح السكربت. مبتظهرش إلا مع [[-Debug]] (أو [[$DebugPreference]]) |
+| [[Write-Information]] | رسالة معلومة ليها [[-Tags]]. بتظهر مع [[-InformationAction Continue]]، و [[-InformationVariable iv]] بيحفظها في متغير من غير ما تظهر ومن غير ما تدخل في الخرج ([[out=result]] بس) |
+
+**فرق 5.1:** في Windows PowerShell 5.1 [[-Debug]] بيخلّي [[$DebugPreference]] = [[Inquire]]: بيطبع الرسالة ويسأل «Continue?». في سكربت من غير ترمنال السؤال فشل وطلّع [[Write-Debug : Object reference not set to an instance of an object.]] تحت سطر الـ DEBUG. في 7 [[-Debug]] بقى [[Continue]] من غير سؤال.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -3823,6 +3856,26 @@ FAILED: boom
 ~~~
 
 و [[FAILED: boom]] اتسجّلت في اللوج قبل [[PowerShell transcript end]]، و [[$LASTEXITCODE]] بقى [[1]]. (العدد بقى 3 لأني كنت ضفت ملفات في الفولدر.)
+
+---
+
+## ٨. اقفل التسجيل: [[Stop-Transcript]]
+
+~~~powershell
+Start-Transcript -Path t.log | Out-Null
+'inside transcript'
+Stop-Transcript | Out-Null
+(Get-Content t.log | Select-String 'inside transcript' | Measure-Object).Count -ge 1
+try { Stop-Transcript -ErrorAction Stop } catch { $_.Exception.Message }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+inside transcript
+True
+An error occurred stopping transcription: The host is not currently transcribing.
+~~~
+
+[[Stop-Transcript]] بيقفل الملف ويكتب الـ footer بتاعه، وبعدها السطر اتلاقى في [[t.log]]. لو ناديته ومفيش تسجيل شغّال بيرمي الخطأ اللي في آخر سطر، فلو السكربت ممكن يوصل للمكان ده من طريقين حطه في [[try]] أو في [[finally]] بـ [[-ErrorAction SilentlyContinue]].
 
 ---
 

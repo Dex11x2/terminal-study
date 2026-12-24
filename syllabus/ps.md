@@ -1,26 +1,14 @@
-# منهج PowerShell (ps): 521 من 843 بند متغطي (61٪)
+# منهج PowerShell (ps): 544 من 843 بند متغطي (64٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
-| cmdlets | 241 | 218 | 18 | 5 | 121 |
+| cmdlets | 241 | 241 | 0 | 0 | 121 |
 | parameters | 399 | 100 | 69 | 230 | 315 |
 | مواضيع about_* | 112 | 112 | 0 | 0 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
-
-## cmdlets: ناقص 23
-
-- **الموديولات من الـ Gallery** ناقص: `Find-Module` `Update-Module` `Get-InstalledModule` `Uninstall-Module` `Find-PSResource`. مذكور من غير شرح: `Install-PSResource` (1)
-- **الـ remoting (الأساس)** مذكور من غير شرح: `Enable-PSRemoting` (3) `Exit-PSSession` (1)
-- **الخرج والـ streams** مذكور من غير شرح: `Stop-Transcript` (2) `Write-Debug` (2) `Write-Information` (3)
-- **شكل الترمنال (PSReadLine)** مذكور من غير شرح: `Get-PSReadLineKeyHandler` (2)
-- **الشبكة (موديولات ويندوز)** مذكور من غير شرح: `Get-NetUDPEndpoint` (1) `Get-DnsClientCache` (1)
-- **الجدولة (موديولات ويندوز)** مذكور من غير شرح: `Get-ScheduledTask` (5)
-- **الديسكات والأمان (موديولات ويندوز)** مذكور من غير شرح: `Get-Disk` (2) `Get-Volume` (2) `Get-Partition` (2) `Start-MpScan` (1)
-- **اليوزرز (موديولات ويندوز)** مذكور من غير شرح: `Get-LocalGroup` (1) `Get-LocalGroupMember` (3)
-- **Windows PowerShell 5.1 بس** مذكور من غير شرح: `Get-ComputerRestorePoint` (1) `Get-WmiObject` (1)
 
 ## parameters: ناقص 299
 

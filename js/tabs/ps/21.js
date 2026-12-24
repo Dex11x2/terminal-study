@@ -3302,6 +3302,39 @@ Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
 
 ---
 
+## ٦. مين مربوط بإيه: [[Get-PSReadLineKeyHandler]]
+
+~~~powershell
+Import-Module PSReadLine
+$h = Get-PSReadLineKeyHandler -Bound
+$h.Count -gt 50
+($h | Where-Object Key -eq 'Ctrl+r').Function
+($h | Where-Object Function -eq 'MenuComplete').Key
+(Get-PSReadLineKeyHandler -Chord Tab).Function
+(Get-PSReadLineKeyHandler -Unbound | Measure-Object).Count -gt 0
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+True
+ReverseSearchHistory
+Ctrl+@
+Ctrl+Spacebar
+TabCompleteNext
+True
+~~~
+
+| الجزء | بيوريك |
+|---|---|
+| [[Get-PSReadLineKeyHandler -Bound]] | كل اختصار مربوط بوظيفة (أكتر من 50) |
+| [[Ctrl+r]] → [[ReverseSearchHistory]] | البحث لورا في الـ history |
+| [[MenuComplete]] | مربوطة بـ [[Ctrl+@]] و [[Ctrl+Spacebar]]: ده الـ Ctrl+Space اللي فوق، باسمين |
+| [[-Chord Tab]] | وظيفة زرار معيّن: [[TabCompleteNext]] على ويندوز |
+| [[-Unbound]] | وظايف موجودة ومش مربوطة بحاجة، تربطها انت بـ [[Set-PSReadLineKeyHandler]] |
+
+في Windows PowerShell 5.1 (PSReadLine أقدم) نفس النتايج، بس [[-Chord]] مش موجود: [[A parameter cannot be found that matches parameter name 'Chord'.]]
+
+---
+
 ## الخلاصة
 
 - [[Tab]] بيبدّل الكلمة بالاحتمال اللي بعده، و [[Shift+Tab]] بيرجّع، و [[Ctrl+Space]] بيفتح قايمة.

@@ -1653,6 +1653,18 @@ Connecting to remote server localhost failed with the following error message : 
 
 ---
 
+## ٩. الأوامر في جدول واحد
+
+| الأمر | فين بيتشغّل | بيعمل إيه |
+|---|---|---|
+| [[Enable-PSRemoting]] | الجهاز اللي هيستقبل، كأدمن | يشغّل خدمة WinRM ويخليها تقوم لوحدها، ويعمل listener، ويفتح الـ firewall (§١). على شبكة Public بيرفض إلا بـ [[-SkipNetworkProfileCheck]] (من التوثيق؛ مااتشغّلش على الجهاز ده) |
+| [[Test-WSMan]] | جهازك | فيه حد بيرد على الجهاز التاني؟ (§٧) |
+| [[Enter-PSSession]] | جهازك | يدخلك جوه الجهاز التاني تفاعليًا، والـ prompt بيبدأ باسمه: [[[LAB-PC]: PS C:\>]] |
+| [[Exit-PSSession]] | جوه الجلسة | يرجّعك لجهازك. لو الجلسة اتفتحت بـ [[-ComputerName]] بتتقفل، ولو بـ [[-Session $s]] بتفضل مفتوحة لحد [[Remove-PSSession]] (§٨). [[exit]] بيعمل نفس الحاجة |
+| [[Invoke-Command]] | جهازك | أمر أو سكربت على جهاز أو أكتر من غير ما تدخل (§٥) |
+
+---
+
 ## الخلاصة
 
 | | WinRM | SSH |

@@ -1073,6 +1073,31 @@ Add-LocalGroupMember -Group "Remote Desktop Users" -Member "sara"
 
 ---
 
+## ٦. الجروبات: [[Get-LocalGroup]] و [[Get-LocalGroupMember]]
+
+~~~powershell
+(Get-LocalGroup | Where-Object Name -in 'Administrators', 'Users').Name -join ','
+(Get-LocalGroup -Name Administrators).SID.Value
+(Get-LocalGroupMember -Group Administrators | Measure-Object).Count -ge 1
+(Get-LocalGroupMember -Group Administrators)[0].PSObject.Properties.Name -join ','
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+Administrators,Users
+S-1-5-32-544
+True
+Name,SID,PrincipalSource,ObjectClass
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Get-LocalGroup]] | الجروبات المحلية. [[Administrators]] الـ SID بتاعه [[S-1-5-32-544]] في **كل** ويندوز، فاستخدم الـ SID في السكربت لو الويندوز بلغة تانية واسم الجروب مترجم |
+| [[Get-LocalGroupMember]] | أعضاء جروب: [[Name]] و [[SID]] و [[ObjectClass]] (يوزر ولا جروب) و [[PrincipalSource]] ([[Local]] ولا حساب Microsoft) |
+
+الأسماء نفسها مش معروضة هنا. على جهازك [[Get-LocalGroupMember Administrators]] بيقولك مين أدمن، وده أول سؤال قبل ما تدّي حد صلاحية.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |

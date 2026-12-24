@@ -855,6 +855,44 @@ What if: Performing the operation "Stop-Computer" on target "localhost (LAB-PC)"
 
 ---
 
+## ١٠. الأمر القديم: [[Get-WmiObject]]
+
+هتلاقي [[Get-WmiObject]] في سكربتات قديمة كتير. هو اللي كان قبل [[Get-CimInstance]]، وموجود في Windows PowerShell 5.1 بس:
+
+~~~powershell
+(Get-WmiObject -Class Win32_OperatingSystem).GetType().Name
+(Get-WmiObject -Class Win32_OperatingSystem).OSArchitecture
+(Get-WmiObject -Query "SELECT * FROM Win32_Process WHERE ProcessId = $PID").Name
+(Get-Command Get-WmiObject).Source
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1
+ManagementObject
+64-bit
+powershell.exe
+Microsoft.PowerShell.Management
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+PSObject
+64-bit
+pwsh.exe
+Microsoft.PowerShell.Management
+~~~
+
+المفاجأة إنه اشتغل في 7.7 كمان، بس النوع [[PSObject]] مش [[ManagementObject]]: PowerShell 7 مالقاش الأمر، فحمّل [[Microsoft.PowerShell.Management]] بتاع 5.1 من وراك بالـ compatibility (جلسة 5.1 في الخلفية، زي [[-UseWindowsPowerShell]] في درس «Import-Module»)، والنتيجة رجعت **نسخة** من غير methods.
+
+| القديم ([[Get-WmiObject]]) | الجديد ([[Get-CimInstance]]) |
+|---|---|
+| [[-Class Win32_OperatingSystem]]: اسم الـ parameter القديم | [[-ClassName Win32_OperatingSystem]]: نفس الـ class بالظبط، الاسم بس اتغيّر |
+| بيرجّع objects حية فيها methods تناديها على طول: [[$o.Terminate()]] | بيرجّع بيانات بس، والـ methods بتتنادى بـ [[Invoke-CimMethod]] (§٩) |
+| DCOM للأجهزة التانية (بيتقفل في الـ firewall كتير) | WS-Man، أو DCOM بـ [[New-CimSessionOption -Protocol Dcom]] |
+| موجود في Windows PowerShell 5.1 بس (وفي 7 عن طريق الـ compatibility زي ما شفنا) | موجود في 5.1 و 7 من غير أي لفّة |
+
+في كود جديد استخدم [[Get-CimInstance]] دايمًا. ولو بتحوّل سكربت قديم: [[Get-WmiObject Win32_X -Filter ...]] تبقى [[Get-CimInstance Win32_X -Filter ...]] بنفس الـ WQL.
+
+---
+
 ## الخلاصة
 
 | عايز | الـ class | الخانات |
