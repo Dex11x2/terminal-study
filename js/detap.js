@@ -762,6 +762,173 @@ je | - | لكل واحد: je 10 Liter = لكل واحد ١٠ لترات. وje Ki
 kg | das Kilogramm | كيلو (اختصار)
 LH | - | رمز شركة الطيران في رقم الرحلة
 DE | - | رمز ألمانيا (في أول رقم الحساب IBAN)
+abgehoben | abheben | سحب نقودًا (abheben في الماضي): hat hundert Euro abgehoben = سحب ١٠٠ يورو
+Absage | die Absage | الاعتذار عن موعد أو دعوة، الرفض
+abschließen | - | يقفل بالمفتاح
+ägyptisch ägyptische Ägyptische ägyptisches | ägyptisch | مصري: ägyptisch kochen = يطبخ طعامًا مصريًا
+Akku | der Akku | البطارية (القابلة للشحن)
+allgemein | - | عام، بوجه عام
+Alltag | der Alltag | الحياة اليومية
+Änderung | die Änderung | التغيير
+angemeldet | (sich) anmelden | سجّل (anmelden في الماضي): Ich habe mich angemeldet = سجّلتُ
+Angestellten | der Angestellte | الموظف
+arabische | arabisch | عربي
+at | - | علامة @ في البريد الإلكتروني
+aufmachen | - | يفتح (بابًا أو نافذة)
+Bädern | das Bad | الحمّامات (جمع Bad مع Dativ)
+Badewanne | die Badewanne | حوض الاستحمام
+Beamtin | die Beamtin | الموظفة الحكومية
+Betreuung | die Betreuung | الرعاية (مثل رعاية الأطفال في المدرسة)
+Betriebsanweisung | die Betriebsanweisung | ورقة تعليمات العمل على آلة أو بمادة خطرة
+billigsten | billig | الأرخص: am billigsten = هو الأرخص
+blutet | bluten | ينزف
+Buchhaltung | die Buchhaltung | قسم الحسابات
+darum | - | لذلك
+deutschen | deutsch | ألماني
+dringend | - | مستعجل، عاجل
+dunkelblau | - | أزرق داكن
+eineinhalb | - | واحد ونصف: eineinhalb Stunden = ساعة ونصف
+eingeben | - | يُدخِل (رقمًا أو كلمة على الجهاز)
+Einstellungen | die Einstellung | الإعدادات (في الهاتف أو البرنامج)
+Einzel | das Einzelzimmer | Einzel- = لشخص واحد: Einzelzimmer = غرفة مفردة
+esst | essen | تأكلون (ihr esst)
+Eszett | das Eszett | اسم الحرف ß
+Fahrerin | die Fahrerin | السائقة
+Fahrradkeller | der Fahrradkeller | قبو الدراجات
+Felder | das Feld | الخانات (في استمارة أو نص)
+Fernbedienung | die Fernbedienung | جهاز التحكم عن بُعد
+fett | - | كثير الدهون
+Fieberthermometer | das Fieberthermometer | ميزان الحرارة
+Fingern | der Finger | الأصابع (جمع Finger مع Dativ)
+Fleck | der Fleck | البقعة
+fressen | - | يأكل (للحيوان): Der Hund frisst = الكلب يأكل
+Gebühr | die Gebühr | الرسوم (مبلغ تدفعه مقابل خدمة)
+gefrühstückt | frühstücken | تناول الفطور (frühstücken في الماضي)
+gegangen | gehen | ذهب (gehen في الماضي): ist gegangen
+gelacht | lachen | ضحك (lachen في الماضي)
+gelaufen | laufen | جرى، مشى (laufen في الماضي): ist gelaufen
+geschickt | schicken | أرسل (schicken في الماضي)
+Geschirr | das Geschirr | الأطباق والأكواب
+geschwommen | schwimmen | سبح (schwimmen في الماضي): ist geschwommen
+gewartet | warten | انتظر (warten في الماضي)
+geweint | weinen | بكى (weinen في الماضي)
+gewischt | wischen | مسح (wischen في الماضي): den Boden gewischt = مسح الأرض
+gibst | geben | تُعطي (du gibst)
+Gießkanne | die Gießkanne | إبريق سقي النباتات
+ging | gehen | ذهب (صيغة الماضي Präteritum من gehen)
+Goethe | - | اسم الأديب الألماني غوته، ومعهد غوته وامتحانه: Goethe-Zertifikat
+grau | - | رمادي
+grün Grün grünen grünes | grün | أخضر
+hallo | - | مرحبًا
+Hey | - | أهلًا (بين الأصدقاء)
+höchstens | - | على الأكثر
+höfliche | höflich | مهذّب
+höflichsten | höflich | الأكثر تهذيبًا: am höflichsten
+Hose | die Hose | البنطال
+hustet | husten | يسعل
+Imperativ | der Imperativ | صيغة الأمر (في القواعد)
+Jänner | der Jänner | يناير (في النمسا)، وفي ألمانيا: Januar
+Katzenfutter | das Katzenfutter | طعام القطط
+Keller | der Keller | القبو (تحت المبنى)
+Kissen | das Kissen | الوسادة
+Knie | das Knie | الركبة
+Köchin | die Köchin | الطبّاخة
+Komma | das Komma | الفاصلة (,)
+Konferenz | die Konferenz | الاجتماع (اجتماع المعلّمين مثلًا)، المؤتمر
+könnte | können | هل يمكن (طلب مهذّب): Könnte ich …? = هل يمكنني …؟
+Kontostand | der Kontostand | رصيد الحساب
+Koshari | - | الكشري (طعام مصري)
+Krankenschwester | die Krankenschwester | الممرّضة
+Krankheit | die Krankheit | المرض
+Kreis | der Kreis | الدائرة
+Lautstärke | die Lautstärke | مستوى الصوت
+Lieblingsfach | das Lieblingsfach | المادة الدراسية المفضّلة
+Lindenhof | - | اسم مدرسة
+Lingua | - | اسم مدرسة لغات
+linken | links | الأيسر: auf der linken Seite = على الجهة اليسرى
+Matte | die Matte | الممسحة أمام الباب، البساط الصغير
+Messer | das Messer | السكين
+Mhm | - | نعم، أنا أسمعك (صوت يقال أثناء الاستماع)
+minus | - | ناقص، تحت الصفر: minus drei Grad = ٣ درجات تحت الصفر
+Molokhia | - | الملوخية
+mündliche | mündlich | شفوي
+nachts | - | ليلًا
+Neues | neu | شيء جديد: nichts Neues = لا جديد
+Niveau | das Niveau | المستوى
+Ordnen | zuordnen | Ordnen Sie zu = صِل كل شيء بما يناسبه
+ÖSD | das ÖSD | اختصار: امتحان اللغة الألمانية النمساوي
+Paketannahme | die Paketannahme | استلام الطرود
+Papas | der Papa | الخاص بأبي: Papas Geburtstag = عيد ميلاد أبي
+Passport | der Pass | جواز السفر (كلمة إنجليزية)
+Perfekt | das Perfekt | صيغة الماضي مع haben أو sein (في القواعد)
+Pfund | das Pfund | نصف كيلو (٥٠٠ جرام)
+Plural | der Plural | الجمع (في القواعد)
+Politik | die Politik | السياسة
+Prüferin | die Prüferin | الممتحِنة
+Punkten | der Punkt | النقاط (جمع Punkt مع Dativ)
+Rathaus | das Rathaus | مبنى البلدية
+rausbringen | - | يُخرج شيئًا إلى الخارج: den Müll rausbringen = يُخرج القمامة
+rechten | rechts | الأيمن: auf der rechten Seite = على الجهة اليمنى
+Regenschirm | der Regenschirm | المظلة
+Schirm | der Schirm | المظلة
+reicht | reichen | يكفي: Das reicht nicht = هذا لا يكفي
+Reihe | die Reihe | الترتيب، الصف
+rennt | rennen | يركض
+Rückseite | die Rückseite | الوجه الخلفي (للورقة أو البطاقة)
+Salbe | die Salbe | المرهم
+Sammelstelle | die Sammelstelle | نقطة التجمّع (عند الحريق)
+scharf | - | حادّ (للسكين)، حارّ (للطعام)
+schlägt | vorschlagen | يقترح: schlägt … vor
+Schnee | der Schnee | الثلج
+schriftlichen | schriftlich | كتابي، تحريري
+Sei | sein | كُن (أمر من sein مع du)
+Shirts | das Shirt | القمصان: T-Shirts = قمصان قطنية
+Siemens | - | اسم شركة ألمانية
+Ski | der Ski | التزلّج: Ski fahren = يتزلّج على الثلج
+Speicher | der Speicher | مساحة التخزين (في الهاتف)
+Sprachbausteine | die Sprachbausteine | جزء القواعد والكلمات في امتحان telc
+spülen | - | يغسل (الأطباق)
+Start | der Start | البداية
+Station | die Station | المحطة، القسم في المستشفى
+stehe stehst steht Steht | stehen | يقف، يوجد، يكون مكتوبًا: Hier steht … = مكتوب هنا …. ومع الملابس: Das steht dir = هذا يليق بك
+Stimmt | stimmen | هذا صحيح. وفي المطعم: Stimmt so = احتفظ بالباقي
+Stift | der Stift | القلم
+streiten | - | يتشاجر
+TAN | die TAN | رمز سرّي لمرة واحدة لتأكيد عملية بنكية
+Taschentuch | das Taschentuch | المنديل
+Tasse | die Tasse | الفنجان
+telc | - | اسم امتحان للغة الألمانية
+Teller | der Teller | الطبق
+Tennis | das Tennis | التنس
+Topf Töpfe | der Topf | القِدر (للطبخ)
+Treppenhaus | das Treppenhaus | بيت السُّلَّم (مكان الدرج في المبنى)
+triffst | treffen | تقابل، تلتقي (du triffst)
+Tüte | die Tüte | الكيس
+Umschlag | der Umschlag | الظرف (للرسالة)
+verlieren | - | يخسر، يفقد
+verpasste | verpassen | فائت: verpasste Anrufe = مكالمات فائتة
+Volkshochschule | die Volkshochschule | مركز تعليم الكبار
+Vorbereitung | die Vorbereitung | التحضير
+Wartebereich | der Wartebereich | منطقة الانتظار
+Wecker | der Wecker | المنبّه
+Weihnachten | das Weihnachten | عيد الميلاد
+wem | - | لمن، مَن (مع Dativ): Wem gehört das? = لمن هذا؟
+wirst | werden | تصبح (du wirst)
+wisst | wissen | تعرفون (ihr wisst)
+WLAN | das WLAN | الإنترنت اللاسلكي (واي فاي)
+Wohngeldstelle | die Wohngeldstelle | مكتب إعانة السكن
+Wohnort | der Wohnort | مكان السكن (المدينة)
+wonne | wohne | كتابة خاطئة: الصحيح wohne = أسكن
+Wonne | die Wonne | البهجة (كلمة أخرى غير wohne)
+Zertifikat | das Zertifikat | الشهادة
+zieh | ziehen | اسحب، انزع: Zieh den Stecker = انزع القابس
+Zimmern | das Zimmer | الغرف (جمع Zimmer مع Dativ)
+zumachen | - | يُغلق (بابًا أو نافذة)
+zurückgegeben | zurückgeben | أعاد، أرجع (zurückgeben في الماضي)
+zurückhaben | - | يستعيد (شيئًا له)
+zweieinhalb | - | اثنان ونصف
+herzlichen Herzlichen Herzliche | herzlich | قلبي، من القلب: Herzlichen Glückwunsch! = تهانينا!
+Schönes | schön | جميل: Schönes Wochenende! = عطلة نهاية أسبوع سعيدة!
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){
@@ -779,8 +946,8 @@ const DE_NUM = (() => {
 })();
 const DE_ORD = {erste: 1, dritte: 3, sechste: 6, siebte: 7, achte: 8};
 /* names in the course: a person, or a place (city, country, street); «Frau Klein»: after a title a word is a name, not «klein» */
-const DE_PEOPLE = new Set('Karim Mona Ali Omar Lea Hassan Weber Sara Jonas Lina Khalil Paul Becker Mia Nora Berger Wagner Adam Nadia Anna Lisa Fatma Sami Tarek Yusuf Krüger Said Adel Tim Eva Maria Thomas Sandra Max Jan Petra Schmidt Schulz Busch Wolf Lang Klein Amira Salah Salma Hana Julia Lena Leon Tom Emma Ben Laura Felix Sophie Mustafa Layla Noor Nour Amir Saad Badawi Haddad Özdemir Yilmaz Bello Jens Krug Mansour Nasser Braun Ahmed Dina Hanna Nina Samir Schneider Huber Mimi Lilli'.split(' '));
-const DE_PLACES = new Set('Berlin Bonn Hamburg Köln München Wien Kairo Alexandria Spanien Türkei Schweiz Österreich Syrien Irak Sudan Marokko England Frankreich Italien Europa Frankfurt Bremen Hannover Koblenz Lübeck Mannheim Dresden Leipzig Stuttgart Potsdam Salzburg Innsbruck Graz Zürich Mallorca Rhein Elbe Ostsee Aachen Nürnberg Assiut Assuan Luxor Paris'.split(' '));
+const DE_PEOPLE = new Set('Karim Mona Ali Omar Lea Hassan Weber Sara Jonas Lina Khalil Paul Becker Mia Nora Berger Wagner Adam Nadia Anna Lisa Fatma Sami Tarek Yusuf Krüger Said Adel Tim Eva Maria Thomas Sandra Max Jan Petra Schmidt Schulz Busch Wolf Lang Klein Amira Salah Salma Hana Julia Lena Leon Tom Emma Ben Laura Felix Sophie Mustafa Layla Noor Nour Amir Saad Badawi Haddad Özdemir Yilmaz Bello Jens Krug Mansour Nasser Braun Ahmed Dina Hanna Nina Samir Schneider Huber Mimi Lilli Amina Amr Beck Dana Farouk Fawzi Hilde Ibrahim Lola Mahmoud Mariam Mostafa Nabil Peter Rami Rana Roth Saleh Susi Yassin'.split(' '));
+const DE_PLACES = new Set('Berlin Bonn Hamburg Köln München Wien Kairo Alexandria Spanien Türkei Schweiz Österreich Syrien Irak Sudan Marokko England Frankreich Italien Europa Frankfurt Bremen Hannover Koblenz Lübeck Mannheim Dresden Leipzig Stuttgart Potsdam Salzburg Innsbruck Graz Zürich Mallorca Rhein Elbe Ostsee Aachen Nürnberg Assiut Assuan Luxor Paris Freiburg Hurghada Mainz Mansoura Offenbach Rostock Tunesien Unna Kirchweg Rosenweg'.split(' '));
 const DE_TITLES = new Set(['Frau', 'Herr', 'Herrn', 'Familie', 'Dr', 'Doktor']);
 function deBig(w){ // 0–9999 written as one word; null if it is not one
   if (DE_NUM.has(w) && w !== 'ein') return DE_NUM.get(w);
