@@ -257,7 +257,7 @@ der Weg, die Wege | الطريق | Ich kenne den Weg nicht. | لا أعرف ال
 
 ~~~fill Ergänzen Sie. (أكمل)
 Entschuldigung, ich kenne den [Weg] zum Hotel nicht. || عذرًا، لا أعرف الطريق إلى الفندق.
-Die Kinder spielen im [Park]. || الأطفال يلعبون في الحديقة.
+Die Kinder spielen im [Park]. || الأطفال يلعبون في الحديقة العامة.
 ~~~
 
 ## كلمات إضافية: أين بالضبط؟
@@ -589,7 +589,7 @@ f: Ich fahre mit der U-Bahn.
 - **بعد المشاهدة:** صحّح جملك الخمس، وأضف جملة بـ [[ohne]].
 ~~~`,
           deep: {
-            why: R`المواصلات كلام يومي في ألمانيا، و [[mit]] + Dativ بالمثال [[mit dem Auto]] في قائمة قواعد Goethe A1. وأسئلة مثل [[Wie kommst du zur Arbeit?]] من أشهر أسئلة Sprechen Teil 2، والمواصلات تأتي كثيرًا في Hören Teil 1.`,
+            why: R`المواصلات كلام يومي في ألمانيا، و [[mit]] + Dativ بالمثال [[mit dem Auto]] في قائمة قواعد Goethe A1. وأسئلة مثل [[Wie kommst du zur Arbeit?]] قد تأتي في Sprechen Teil 2، والمواصلات قد تأتي في Hören Teil 1.`,
             how: R`[[mit]] + Dativ: [[dem]] (مذكر ومحايد)، [[der]] (مؤنث). [[zu Fuß]] بلا [[mit]]. [[gehen]] للمشي، و [[fahren]] لبقية وسائل النقل، و [[fliegen]] للطائرة. والمدة: [[Es dauert …]] / [[Ich brauche …]].`,
             when: R`[[Wie kommst du …?]] حين تسأل شخصًا كيف يذهب. [[Wie lange dauert …?]] قبل أي رحلة. و [[ohne]] حين تقول إن شيئًا ليس معك ([[ohne Auto]]).`,
             mistakes: R`- [[mit der Bus]] أو [[mit den Bus]]: ← [[mit dem Bus]].
@@ -697,7 +697,7 @@ Einmal hin und zurück, bitte. || تذكرة ذهاب وعودة من فضلك.
 Was kostet eine Fahrkarte nach Bonn? || كم سعر التذكرة إلى بون؟
 ~~~
 
-**في ألمانيا:** في المترو والترام يجب أن تكون معك تذكرة **قبل** أن تركب، وقد تحتاج إلى ختمها ([[entwerten]])، وغالبًا لا يقف أحد على الباب ليفحصها. أما في الحافلة فيمكنك في مدن كثيرة أن تشتريها من السائق. وإذا وجدك المفتش ([[die Kontrolle]]) بلا تذكرة، تدفع غرامة (غالبًا ٦٠ يورو). وهناك تذكرة شهرية ([[Monatskarte]]) أو [[Deutschlandticket]] لكل المواصلات المحلية في ألمانيا.
+**في ألمانيا:** في المترو اشترِ التذكرة **قبل** أن تركب. أما في الترام والحافلة فيختلف الأمر من مدينة إلى أخرى: قد تجد آلة داخل الترام، وقد تشتري التذكرة من سائق الحافلة. وبعض التذاكر يجب أن تختمها قبل الرحلة أو فور ركوبك ([[entwerten]])، وغالبًا لا يقف أحد على الباب ليفحصها. وإذا وجدك المفتش ([[die Kontrolle]]) بلا تذكرة، تدفع غرامة (غالبًا ٦٠ يورو). وهناك تذكرة شهرية ([[Monatskarte]]) أو [[Deutschlandticket]] لكل المواصلات المحلية في ألمانيا.
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? Sie fahren nach Bonn und am Abend wieder nach Hause. Was sagen Sie? || ستسافر إلى بون وتعود إلى البيت في المساء. ماذا تقول؟
@@ -805,7 +805,7 @@ gültig | سارٍ، صالح | Die Fahrkarte ist heute gültig. | التذكر�
 
 ~~~fill Ergänzen Sie. (أكمل)
 Entschuldigung, ist hier noch [frei]? || عفوًا، هل هذا المقعد شاغر؟
-Nein, leider [besetzt]. || لا، للأسف محجوز.
+Nein, leider [besetzt]. || لا، للأسف يجلس فيه أحد.
 Der Zug hat heute keine Verspätung. Er ist [pünktlich]. || القطار اليوم بلا تأخير. إنه في موعده.
 ~~~
 
@@ -1272,6 +1272,7 @@ Lea: Morgen soll die Sonne scheinen. || يقولون إن الشمس ستكون 
 
 - الطقس في الألمانية يأتي **غالبًا** مع [[es]]: [[Es regnet]]، [[Es ist kalt]]. (وفي العربية نقول «السماء تمطر».) إلا إذا ذكرت الفاعل نفسه: [[Die Sonne scheint]]، [[Das Wetter ist gut]].
 - [[Wie ist das Wetter?]] = كيف الطقس؟ و [[Wie viel Grad sind es?]] = كم درجة الحرارة؟
+- مع الدرجات ستسمع الشكلين: [[Es sind zwanzig Grad]] و [[Es ist zwanzig Grad]]. تمرّن على الأول، ومع ما تحت الصفر استعمل [[Es ist minus fünf Grad]] كما في الجدول.
 - [[über vierzig Grad]] = أكثر من ٤٠ (Goethe: [[über]] مع الأعداد والوقت، مثل [[über zwanzig Minuten]]).
 - **قارن:** [[Mir ist kalt]] = أشعر بالبرد (Dativ)، و [[Es ist kalt]] = الجو بارد. ولا تقل [[Ich bin kalt]]، فمعناها غريب.
 
@@ -1521,7 +1522,7 @@ f: Ich brauche ein Doppelzimmer.
             when: R`[[Was für ein Wetter!]] حين تبدأ حديثًا مع شخص في المحطة. [[Haben Sie ein Zimmer frei?]] في الهاتف أو في الاستقبال. و [[Mir ist kalt]] حين تشعر بالبرد.`,
             mistakes: R`- [[Das regnet]] أو [[Regnet]] وحدها: ← [[Es regnet]].
 - [[Ich bin kalt]]: ← [[Mir ist kalt]].
-- [[Es ist zwanzig Grad]]: تُسمع كثيرًا في الكلام، لكن اكتب [[Es sind zwanzig Grad]] (جمع).
+- [[zwanzig Grade]]: كلمة [[Grad]] لا تُجمع بعد العدد ← [[zwanzig Grad]].
 - [[von zehnten bis zwölften Mai]]: ← [[vom zehnten bis zum zwölften Mai]].
 - [[ein Doppelzimmer für zwei Nacht]]: ← [[für zwei Nächte]].
 - أن تقول [[Das Wetter ist gut]] فقط: أضف التفاصيل ([[Die Sonne scheint, es sind 25 Grad]]).`
@@ -1538,7 +1539,7 @@ Es ist sehr windig.
 Es ist bewölkt.
 ~~~
 
-**لماذا:** الطقس غالبًا مع [[es]]. و [[Es sind … Grad]] مع الأعداد أكبر من واحد، و [[minus drei Grad]] لما تحت الصفر. وفي [[Die Sonne scheint]] الفاعل هو الشمس نفسها.` },
+**لماذا:** الطقس غالبًا مع [[es]]. و [[Es sind … Grad]] مع الدرجات (وستسمع أيضًا [[Es ist … Grad]])، و [[minus drei Grad]] لما تحت الصفر. وفي [[Die Sonne scheint]] الفاعل هو الشمس نفسها.` },
             { lvl: 'تطبيق', t: R`**Reservieren Sie ein Zimmer.** (احجز غرفة) اكتب ٥ جمل أو أسئلة للفندق: غرفة لشخصين، من ٣ إلى ٦ يونيو، مع الإفطار، والسعر، وموعد الإفطار.`,
               done: R`٥ جمل، فيها [[vom dritten bis zum sechsten Juni]] و [[pro Nacht]] و [[mit Frühstück]]`,
               sol: R`~~~de
