@@ -2520,9 +2520,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|set -euo pipefail": {
-  "hash": "fc53aab067dd",
+  "hash": "e3e258aed406",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g25 lab"
  },
  "bash|set -x و PS4": {
   "hash": "e776bf374152",
@@ -2665,9 +2665,9 @@
   "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
  },
  "bash|trap": {
-  "hash": "7220e344b0e7",
+  "hash": "b6b1f88e5185",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g25 lab"
  },
  "bash|tree": {
   "hash": "1b454f0d1948",
