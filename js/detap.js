@@ -674,7 +674,7 @@ Briefen | der Brief | الرسائل: bei Briefen = في الرسائل
 Ämtern | das Amt | الدوائر الحكومية
 Kita Kitas | die Kita | روضة الأطفال
 vertraulich | - | سرّي (لن يعرفه أحد)
-Lindenweg | - | اسم شارع (Weg = طريق)
+Lindenweg Kirchweg Rosenweg | - | اسم شارع (Weg = طريق)
 Stadtwerke | die Stadtwerke | شركة المدينة للماء والكهرباء والغاز
 dazu | - | عن ذلك / معه: Haben Sie Informationen dazu? = هل لديكم معلومات عن ذلك؟
 Berater Beraterin | der Berater | المستشار
@@ -947,7 +947,7 @@ const DE_NUM = (() => {
 const DE_ORD = {erste: 1, dritte: 3, sechste: 6, siebte: 7, achte: 8};
 /* names in the course: a person, or a place (city, country, street); «Frau Klein»: after a title a word is a name, not «klein» */
 const DE_PEOPLE = new Set('Karim Mona Ali Omar Lea Hassan Weber Sara Jonas Lina Khalil Paul Becker Mia Nora Berger Wagner Adam Nadia Anna Lisa Fatma Sami Tarek Yusuf Krüger Said Adel Tim Eva Maria Thomas Sandra Max Jan Petra Schmidt Schulz Busch Wolf Lang Klein Amira Salah Salma Hana Julia Lena Leon Tom Emma Ben Laura Felix Sophie Mustafa Layla Noor Nour Amir Saad Badawi Haddad Özdemir Yilmaz Bello Jens Krug Mansour Nasser Braun Ahmed Dina Hanna Nina Samir Schneider Huber Mimi Lilli Amina Amr Beck Dana Farouk Fawzi Hilde Ibrahim Lola Mahmoud Mariam Mostafa Nabil Peter Rami Rana Roth Saleh Susi Yassin'.split(' '));
-const DE_PLACES = new Set('Berlin Bonn Hamburg Köln München Wien Kairo Alexandria Spanien Türkei Schweiz Österreich Syrien Irak Sudan Marokko England Frankreich Italien Europa Frankfurt Bremen Hannover Koblenz Lübeck Mannheim Dresden Leipzig Stuttgart Potsdam Salzburg Innsbruck Graz Zürich Mallorca Rhein Elbe Ostsee Aachen Nürnberg Assiut Assuan Luxor Paris Freiburg Hurghada Mainz Mansoura Offenbach Rostock Tunesien Unna Kirchweg Rosenweg'.split(' '));
+const DE_PLACES = new Set('Berlin Bonn Hamburg Köln München Wien Kairo Alexandria Spanien Türkei Schweiz Österreich Syrien Irak Sudan Marokko England Frankreich Italien Europa Frankfurt Bremen Hannover Koblenz Lübeck Mannheim Dresden Leipzig Stuttgart Potsdam Salzburg Innsbruck Graz Zürich Mallorca Rhein Elbe Ostsee Aachen Nürnberg Assiut Assuan Luxor Paris Freiburg Hurghada Mainz Mansoura Offenbach Rostock Tunesien Unna'.split(' '));
 const DE_TITLES = new Set(['Frau', 'Herr', 'Herrn', 'Familie', 'Dr', 'Doktor']);
 function deBig(w){ // 0–9999 written as one word; null if it is not one
   if (DE_NUM.has(w) && w !== 'ein') return DE_NUM.get(w);
