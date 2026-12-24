@@ -680,7 +680,7 @@ Ihr seid Studenten. || (٦) أنتم طلاب.
               done: R`الإجابات الخمس صحيحة، و (١) و (٣) بالصيغة نفسها`,
               sol: R`~~~de
 Wie heißt du? || (١) ما اسمك؟
-Ich heiße Mona. || (٢) اسمي منى.
+f: Ich heiße Mona. || (٢) اسمي منى.
 Er heißt Jonas. || (٣) اسمه يوناس.
 Wie heißen Sie? || (٤) ما اسمك؟
 Wir heißen Amr und Nour. || (٥) اسمانا عمرو ونور.
