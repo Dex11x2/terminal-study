@@ -954,6 +954,7 @@ geschmeckt | schmecken | الماضي من schmecken: Hat es Ihnen geschmeckt? =
 höflich | - | مهذّب، بأدب
 Vegetarisches | vegetarisch | شيء نباتي: etwas Vegetarisches
 Echt | - | حقًا؟ (مفاجأة، مع الأصدقاء)
+paar | - | ein paar = بعض، عدد قليل من: ein paar Fragen = بعض الأسئلة
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){

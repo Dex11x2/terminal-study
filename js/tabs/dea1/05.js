@@ -2016,6 +2016,306 @@ Man muss nicht jeden Tag die Küche putzen, aber am Sonntag schon. || ليس م�
           ],
         },
         {
+          cmd: "Echtes Gespräch: Also, das Sofa bleibt hier?",
+          title: "محادثة حقيقية: تسأل وتتأكد، ثم تلخّص ما اتفقتما عليه",
+          pre: ["dea1/Ist die Wohnung noch frei?", "dea1/Können Sie mir helfen?", "dea1/Ach so! Stimmt genau."],
+          desc: R`في درس «Ist die Wohnung noch frei?» اتصلت سارة بالسيد Wagner، واتفقا على موعد يوم الجمعة. الآن هي في الشقة. وفي مثل هذا الحديث تُقال أرقام وتواريخ كثيرة، وخطأ واحد في فهمها قد يكلّفك مالًا. هنا تتعلم كيف **تعيد ما فهمته بكلماتك وتسأل: هل هذا صحيح؟**
+
+الجمل الأهم: [[Also, das Sofa bleibt hier?]] و [[Meinen Sie den fünften oder den fünfzehnten?]] و [[Stimmt das so?]]`,
+          teach: R`## الموقف
+
+سارة تعاين الشقة مع المؤجّر، السيد Wagner. الشقة جميلة، لكن على الأريكة شيء لم تتوقعه. ثم تكتشف سارة أن ما فهمته عن الإيجار والموعد لم يكن دقيقًا. بعد الدرس ستستطيع أن تتأكد من كل معلومة مهمة، وأن تصحّح بأدب، وأن تلخّص الاتفاق في جملة واحدة.
+
+## المحادثة: في غرفة المعيشة
+
+استمع وانتبه: ماذا يبقى في الشقة، وماذا لا يبقى؟
+
+~~~de Wagner=m Sara=f Die Wohnung
+Wagner: Guten Tag, Frau Ali! Kommen Sie bitte rein! || نهارك سعيد يا سيدة علي! تفضّلي بالدخول!
+Sara: Guten Tag, Herr Wagner! Danke! || نهارك سعيد يا سيد Wagner! شكرًا!
+Wagner: So, das ist das Wohnzimmer. Es hat zwanzig Quadratmeter. || هذه غرفة المعيشة. مساحتها عشرون مترًا مربعًا.
+Sara: Sehr schön, und so hell! Bleibt das Sofa hier? || جميلة جدًا، ومضيئة جدًا! هل تبقى الأريكة هنا؟
+Wagner: Ja, und der Tisch auch. || نعم، والطاولة أيضًا.
+Sara: Also, das Sofa und der Tisch bleiben hier? || إذن الأريكة والطاولة تبقيان هنا؟
+Wagner: Genau. || بالضبط.
+Sara: Und die Katze? Bleibt sie auch hier? || والقطة؟ هل تبقى هنا أيضًا؟
+Wagner: Welche Katze? … Oh nein! Das ist die Katze von Frau Lang! || أيّ قطة؟ … لا! هذه قطة السيدة Lang!
+Sara: Ach so! Kein Problem, ich mag Katzen. || آه، فهمت! لا مشكلة، أنا أحب القطط.
+Wagner: Und hier ist die Küche. Der Herd und der Kühlschrank sind neu. || وهنا المطبخ. الموقد والثلاجة جديدان.
+~~~
+
+~~~quiz Alles klar? (هل كل شيء واضح؟)
+? Was bleibt in der Wohnung? || ماذا يبقى في الشقة؟
+- Nur das Sofa.
+- Das Sofa und der Tisch. *
+- Das Sofa, der Tisch und die Katze.
+> سارة أعادت الجملة لتتأكد: [[Also, das Sofa und der Tisch bleiben hier?]] وردّ هو: [[Genau.]] أما القطة فللجارة.
+? „Also“ heißt hier ___ || ما معنى [[also]] في جملة سارة؟
+- أيضًا
+- إذن *
+- لكن
+> ⚠ [[also]] الألمانية ليست «also» الإنجليزية. «أيضًا» بالألمانية هي [[auch]].
+~~~
+
+## المحادثة: أسئلة قبل القرار
+
+~~~de Wagner=m Sara=f Noch ein paar Fragen
+Sara: Ich habe noch ein paar Fragen. Die Miete ist siebenhundertsiebzig Euro warm, richtig? || لديّ بعض الأسئلة. الإيجار سبعمئة وسبعون يورو شاملًا التدفئة، صحيح؟
+Wagner: Ja, mit Heizung und Wasser, aber ohne Strom. || نعم، مع التدفئة والماء، لكن دون الكهرباء.
+Sara: Ohne Strom? Also, den Strom bezahle ich extra? || دون الكهرباء؟ إذن أدفع الكهرباء وحدها؟
+Wagner: Richtig. Das sind ungefähr vierzig Euro im Monat. || صحيح. هذا نحو أربعين يورو في الشهر.
+Sara: Und ich kann am ersten März einziehen, ja? || ويمكنني أن أنتقل في الأول من مارس، صح؟
+Wagner: Nein, nicht ganz. Die Wohnung ist erst am fünfzehnten fertig. || لا، ليس تمامًا. الشقة لن تكون جاهزة قبل الخامس عشر.
+Sara: Entschuldigung, meinen Sie den fünften oder den fünfzehnten? || عفوًا، هل تقصد الخامس أم الخامس عشر؟
+Wagner: Den fünfzehnten. Eins, fünf. || الخامس عشر. واحد، خمسة.
+Sara: Gut, ich schreibe das auf: ab fünfzehnten März, siebenhundertsiebzig Euro warm, Strom extra. Stimmt das so? || حسنًا، سأكتب ذلك: من الخامس عشر من مارس، سبعمئة وسبعون يورو شاملة التدفئة، والكهرباء وحدها. هل هذا صحيح؟
+Wagner: Ja, das stimmt. Und? Möchten Sie die Wohnung? || نعم، صحيح. ماذا قرّرتِ؟ هل تريدين الشقة؟
+Sara: Ja, sehr gern! || نعم، بكل سرور!
+Wagner: Wunderbar! Und was machen wir mit der Katze? || رائع! وماذا نفعل بالقطة؟
+Sara: Sie darf mich immer besuchen! || يمكنها أن تزورني في أيّ وقت!
+~~~
+
+## هل فهمت؟
+
+~~~hear Wagner=m Sara=f Richtig verstanden? (هل فهمت المحادثتين؟)
+Wagner: Ja, das stimmt. Und? Möchten Sie die Wohnung? || نعم، صحيح. ماذا قرّرتِ؟ هل تريدين الشقة؟
+Sara: Ja, sehr gern! || نعم، بكل سرور!
+? Wie findet Sara die Wohnung? || ما رأي سارة في الشقة؟
+- Sie findet sie zu teuer. || تراها غالية جدًا.
+- Sie nimmt die Wohnung. * || تأخذ الشقة.
+- Sie mag die Katze nicht. || لا تحب القطة.
+Wagner: Nein, nicht ganz. Die Wohnung ist erst am fünfzehnten fertig. || لا، ليس تمامًا. الشقة لن تكون جاهزة قبل الخامس عشر.
+? Wann kann Sara einziehen? || متى تستطيع سارة أن تنتقل؟
+- 1. März || 1 مارس
+- 5. März || 5 مارس
+- 15. März * || 15 مارس
+Wagner: Ja, mit Heizung und Wasser, aber ohne Strom. || نعم، مع التدفئة والماء، لكن دون الكهرباء.
+? Was ist nicht in der Miete? || ما الذي لا يشمله الإيجار؟
+- Strom * || الكهرباء
+- Wasser || الماء
+- Heizung || التدفئة
+Wagner: Richtig. Das sind ungefähr vierzig Euro im Monat. || صحيح. هذا نحو أربعين يورو في الشهر.
+? Was kostet der Strom im Monat? || كم تكلّف الكهرباء في الشهر؟
+- 14 €
+- 40 € *
+- 44 €
+~~~
+
+## المهارة: قل ما فهمته، واسأل
+
+في درس «Ach so! Stimmt genau.» تعلّمت [[Habe ich das richtig verstanden?]]. وهذه أربع طرق أسرع، تستعملها سارة كلها:
+
+| الطريقة | مثال من المحادثة | متى؟ |
+|---|---|---|
+| ١. [[Also, …?]] + ما فهمته | [[Also, den Strom bezahle ich extra?]] | بعد معلومة جديدة |
+| ٢. الجملة + كلمة قصيرة | [[Die Miete ist … warm, richtig?]] | حين تعرف المعلومة وتريد «نعم» |
+| ٣. [[Meinen Sie A oder B?]] | [[Meinen Sie den fünften oder den fünfzehnten?]] | حين تشك بين كلمتين متشابهتين |
+| ٤. الملخّص + [[Stimmt das so?]] | [[Ab fünfzehnten März, … Strom extra. Stimmt das so?]] | في آخر الحديث |
+
+في الطريقتين الأولى والثانية **ترتيب الجملة لا يتغيّر**: تقول جملة خبرية عادية وترفع صوتك في آخرها. وهذا أسهل من تكوين سؤال جديد.
+
+والكلمة القصيرة في الآخر لها درجات:
+
+| مع الجميع | مع الأصدقاء |
+|---|---|
+| [[…, richtig?]] و [[…, stimmt das?]] | [[…, oder?]] و [[…, ja?]] |
+
+**وكيف تردّ أنت** إن سألك أحد هكذا؟
+
+| صحيح تمامًا | قريب من الصحيح | خطأ |
+|---|---|---|
+| [[Genau.]] و [[Richtig.]] و [[Ja, das stimmt.]] | [[Nicht ganz.]] + التصحيح | [[Nein, leider nicht.]] + التصحيح |
+
+[[Nicht ganz]] (ليس تمامًا) كلمتان مهذبتان جدًا: لا تقول للآخر إنه أخطأ، بل إنه اقترب.
+
+**نغمة الصوت:** الجملة نفسها [[Das Sofa bleibt hier]] خبر إن هبط صوتك، وسؤال إن ارتفع. وفي [[Meinen Sie den fünften oder den fünfzehnten?]] اضغط على الجزء المختلف: [[fünf-ten]] و [[fünfzehn-ten]].
+
+~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
+? „Der Kurs ist Dienstag und Donnerstag.“ Sie möchten sicher sein. || تريد أن تتأكد أنك فهمت يومَي الدورة. ماذا تقول؟
+- Also, zweimal pro Woche: Dienstag und Donnerstag? *
+- Wann ist der Kurs?
+- Ja, ja.
+> أعدت المعلومة بكلماتك ([[zweimal pro Woche]]) ورفعت صوتك. أما [[Wann ist der Kurs?]] فتبدو كأنك لم تسمع.
+? „Die Wohnung kostet 600 Euro kalt, oder?“ – 600 Euro ist die Warmmiete. || الصحيح أن 600 يورو هي الإيجار الشامل. ما أفضل ردّ؟
+- Genau.
+- Falsch!
+- Nicht ganz. 600 Euro ist warm. *
+> الرقم صحيح والكلمة خطأ، فالجواب «ليس تمامًا» ثم التصحيح. و [[Falsch!]] وحدها قاسية.
+~~~
+
+~~~fill Ergänzen Sie: Also, richtig, Meinen, ganz, Stimmt. (أكمل)
+Der Bus fährt um neun, [richtig]? || الحافلة تنطلق في التاسعة، صحيح؟
+[Also], ich muss die Treppe jede Woche putzen? || إذن عليّ أن أنظّف الدرج كل أسبوع؟
+[Meinen] Sie den ersten oder den dritten Stock? || هل تقصد الطابق الأول أم الثالث؟
+Nicht [ganz]. Die Küche ist neu, aber das Bad ist alt. || ليس تمامًا. المطبخ جديد، لكن الحمّام قديم.
+Dritter Mai, zehn Uhr, Gartenstraße acht. [Stimmt] das so? || الثالث من مايو، العاشرة، شارع غارتن ثمانية. هل هذا صحيح؟
+~~~
+
+~~~order Ordnen Sie. (رتّب الكلمات)
+Also, / die Heizung / bezahle / ich / extra? || إذن أدفع التدفئة وحدها؟
+Ich / kann / am Montag / einziehen, / richtig? || أستطيع أن أنتقل يوم الاثنين، صحيح؟
+Meinen / Sie / den Balkon / oder / den Garten? || هل تقصد الشرفة أم الحديقة؟
+~~~
+
+## مقارنة بالعربية
+
+- **«يعني» = [[also]].** حين تقول في العربية «يعني الإيجار بدون كهرباء؟» فأنت تفعل ما تفعله سارة بالضبط. ولا تترجمها [[Das bedeutet]] كل مرة: [[Also, …?]] أقصر.
+- **«صح؟» = [[richtig?]] أو [[oder?]]** ومكانها آخر الجملة مثل العربية.
+- **لا تقل «نعم، نعم» وأنت لم تفهم.** كثير منّا يفعل ذلك من الأدب. والألماني يسمع [[Ja, ja]] فيظن أن كل شيء واضح، ثم تجد نفسك أمام اتفاق لم تقصده. والسؤال هنا يُحسب لك: يُظهر أنك دقيق.
+- **ما يُكتب أقوى مما يُقال.** قبل أن توقّع أو تدفع اطلب المعلومة مكتوبة: [[Können Sie mir das bitte schreiben?]]
+
+## الكلمات
+
+~~~words كلمات التأكد والمعاينة
+nicht ganz | ليس تمامًا | m: Nicht ganz: Die Wohnung hat drei Zimmer, nicht vier. | ليس تمامًا: في الشقة ثلاث غرف، لا أربع.
+extra | وحده، إضافةً إلى السعر | Den Strom bezahlen Sie extra. | الكهرباء تدفعها وحدها.
+ein paar | بعض، عدد قليل من | Ich habe noch ein paar Fragen. | لديّ بعض الأسئلة.
+~~~
+
+## اقرأ: سارة تتأكد كتابةً
+
+~~~read E-Mail an Herrn Wagner (بريد إلى السيد Wagner)
+Sehr geehrter Herr Wagner, || السيد Wagner المحترم،
+vielen Dank für den Termin heute. Die Wohnung gefällt mir sehr! || شكرًا جزيلًا على موعد اليوم. الشقة تعجبني كثيرًا!
+Ich schreibe noch einmal alles auf: || أكتب كل شيء مرة أخرى:
+Ich kann am 15. März einziehen. || يمكنني أن أنتقل في 15 مارس.
+Die Miete ist 770 Euro warm. Den Strom bezahle ich extra. || الإيجار 770 يورو شاملًا التدفئة. والكهرباء أدفعها وحدها.
+Das Sofa und der Tisch bleiben in der Wohnung. || الأريكة والطاولة تبقيان في الشقة.
+Stimmt das so? Bitte antworten Sie mir kurz. || هل هذا صحيح؟ أرجو أن تجيبني باختصار.
+Und wann bekomme ich den Schlüssel? || ومتى أحصل على المفتاح؟
+Mit freundlichen Grüßen || مع التحية
+Sara Ali || سارة علي
+? Die Miete ist 770 Euro mit Strom. || الإيجار 770 يورو مع الكهرباء.
+- Richtig
+- Falsch *
+? In der Wohnung sind schon Möbel. || في الشقة أثاث الآن.
+- Richtig *
+- Falsch
+? Sara hat den Schlüssel schon. || سارة معها المفتاح الآن.
+- Richtig
+- Falsch *
+~~~
+
+## تكلّم بصوتك: أنت سارة
+
+استمع إلى السيد Wagner، وقل أنت جمل سارة. ارفع صوتك في آخر كل جملة تتأكد بها:
+
+~~~speak
+f: Also, das Sofa und der Tisch bleiben hier? || إذن الأريكة والطاولة تبقيان هنا؟
+f: Ohne Strom? Also, den Strom bezahle ich extra? || دون الكهرباء؟ إذن أدفع الكهرباء وحدها؟
+f: Und ich kann am ersten März einziehen, ja? || ويمكنني أن أنتقل في الأول من مارس، صح؟
+f: Entschuldigung, meinen Sie den fünften oder den fünfzehnten? || عفوًا، هل تقصد الخامس أم الخامس عشر؟
+f: Ja, sehr gern! || نعم، بكل سرور!
+~~~
+
+ثم غيّر المعلومات إلى **الشقة التي تسكنها أنت أو تتمناها**: كم الإيجار؟ ماذا يشمل؟ متى تنتقل؟ واختم بملخّص من ثلاث معلومات و [[Stimmt das so?]]
+
+## إملاء
+
+~~~dictate
+f: Sehr schön, und so hell! Bleibt das Sofa hier?
+Ja, mit Heizung und Wasser, aber ohne Strom.
+Nein, nicht ganz. Die Wohnung ist erst am fünfzehnten fertig.
+f: Entschuldigung, meinen Sie den fünften oder den fünfzehnten?
+Wunderbar! Und was machen wir mit der Katze?
+~~~
+
+## من الحياة الحقيقية: Easy German
+
+عنوان الفيديو «الألمانية في الحياة الواقعية: معاينة شقة في برلين». انتبه: هذا الفيديو **ليس** من السلسلة البطيئة، فهو أصعب بكثير من مستواك الآن. الهدف أن تلتقط كلمات السكن، لا أن تفهم كل شيء. خمس دقائق منه تكفي.
+
+~~~yt 3KZnAVWL5IQ Easy German: German in Real Life, Apartment Viewing in Berlin
+- **قبل المشاهدة:** اكتب ٥ كلمات تتوقع أن تسمعها في معاينة شقة ([[die Küche]] مثلًا).
+- **أثناء المشاهدة:** ضع علامة على كل كلمة سمعتها من كلماتك. واكتب ٣ أشياء **تراها** في الشقة بالألمانية مع الأداة.
+- **بعد المشاهدة:** شاهد الدقائق نفسها مع الترجمة المكتوبة، ثم قل جملتين عمّا فهمته تبدآن بـ [[Also]]، وتأكد من الترجمة إن كانتا صحيحتين.
+~~~`,
+          deep: {
+            why: R`منهج دورات الاندماج يطلب في A1 أن تسأل إن لم تفهم، وأن تتأكد بوسائل بسيطة أنك فهمت فهمًا صحيحًا. ومعاينة الشقة نفسها فيه هدف من A2: أن تلتقط المعلومات المهمة من كلام المؤجّر، وخاصة الأسعار والمواعيد. وفي قائمة Goethe A1 بند اسمه Bestätigung: [[Stimmt das?]] و [[Richtig?]] و [[Genau.]]`,
+            how: R`[[Also]] + جملة خبرية بصوت مرتفع. أو جملة + [[richtig?]]. أو [[Meinen Sie … oder …?]]. وفي الآخر ملخّص + [[Stimmt das so?]]`,
+            when: R`مع كل رقم وتاريخ وعنوان ومال: عند المؤجّر والطبيب وفي العمل وعلى الهاتف. مع الأصدقاء تكفي [[oder?]] و [[ja?]].`,
+            mistakes: R`- [[also]] بمعنى «أيضًا»: لا، «أيضًا» = [[auch]].
+- [[Meinen Sie der fünfte?]] الصحيح [[Meinen Sie den fünften?]]
+- [[Ja, ja]] بلا فهم: أخطر جملة في هذا الدرس.
+- [[Stimmt das so]] ليست [[Stimmt so!]]: الثانية تقولها للنادل ومعناها «احتفظ بالباقي».
+- [[Das ist falsch!]] للتصحيح: قل [[Nicht ganz.]] ثم الصحيح.`
+          },
+          try: R`في المكالمة القادمة، أو في أيّ إعلان مسجّل تسمعه، اكتب المعلومات الثلاث الأهم، ثم قل بصوتك: [[Also, …, richtig?]] لكل واحدة منها، و [[Stimmt das so?]] في الآخر.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Frage oder Antwort?** (تتأكد أم تؤكّد؟) ضع كل جملة في خانتها: (١) [[Genau.]] (٢) [[…, richtig?]] (٣) [[Nicht ganz.]] (٤) [[Meinen Sie Montag?]] (٥) [[Stimmt das so?]] (٦) [[Ja, das stimmt.]]`,
+              done: R`ثلاث جمل للسؤال وثلاث للجواب`,
+              sol: R`| تسأل لتتأكد | تجيب |
+|---|---|
+| (٢) [[…, richtig?]] | (١) [[Genau.]] |
+| (٤) [[Meinen Sie Montag?]] | (٣) [[Nicht ganz.]] |
+| (٥) [[Stimmt das so?]] | (٦) [[Ja, das stimmt.]] |
+
+**لماذا:** الفعل نفسه يعمل في الاتجاهين: [[Stimmt das?]] سؤال لأن الفعل أولًا، و [[Das stimmt]] جواب لأنه ثانيًا. وبعد [[Nicht ganz]] ينتظر الآخر التصحيح، فلا تتوقف عندها.` },
+            { lvl: 'سريع', t: R`**Also, …?** (حوّل المعلومة إلى سؤال تأكيد) مثال: [[Sie zahlen den Strom.]] ← [[Also, ich zahle den Strom?]] (١) [[Sie haben einen Keller.]] (٢) [[Sie dürfen im Hof parken.]] (٣) [[Ihre Wohnung ist im zweiten Stock.]] (٤) [[Sie müssen den Müll trennen.]]`,
+              done: R`أربع جمل تبدأ بـ [[Also]]، والضمير فيها [[ich]] أو [[meine]]`,
+              sol: R`- (١) [[Also, ich habe einen Keller?]]
+- (٢) [[Also, ich darf im Hof parken?]]
+- (٣) [[Also, meine Wohnung ist im zweiten Stock?]]
+- (٤) [[Also, ich muss den Müll trennen?]]
+
+**لماذا:** المتكلم تغيّر، فتصبح [[Sie]] عندك [[ich]]، و [[Ihre]] تصبح [[meine]]، والفعل يتبع: [[ich habe]] و [[ich darf]] و [[ich muss]]. وبعد [[Also,]] مع الفاصلة يبقى الترتيب عاديًا.` },
+            { lvl: 'تطبيق', t: R`**Welche Antwort passt?** (الردّ المناسب: [[Genau]] أم [[Nicht ganz]]؟) المعلومات: 3 Zimmer, 2. Stock, 650 € warm, frei ab 1. Juni. (١) [[Also, die Wohnung hat drei Zimmer?]] (٢) [[Sie ist im dritten Stock, richtig?]] (٣) [[Sechshundertfünfzig Euro warm, ja?]] (٤) [[Und ich kann im Juli einziehen?]] (٥) [[Die Miete ist kalt, oder?]] أجب بجملة كاملة عند التصحيح.`,
+              done: R`خمسة ردود: اثنان بالتأكيد وثلاثة بالتصحيح`,
+              sol: R`- (١) [[Genau.]]
+- (٢) [[Nicht ganz. Sie ist im zweiten Stock.]]
+- (٣) [[Ja, das stimmt.]]
+- (٤) [[Nicht ganz. Sie können schon ab Juni einziehen.]]
+- (٥) [[Nein, sechshundertfünfzig Euro ist warm.]]
+
+**لماذا:** في (٤) الموعد الصحيح أقرب مما ظنّ، ولذلك [[schon]] (من الآن/قبل ذلك). ولو كان أبعد لقلت [[erst]]، كما قال السيد Wagner: [[erst am fünfzehnten]].` },
+            { lvl: 'تطبيق', t: R`**Meinen Sie … oder …?** (اسأل بين كلمتين متشابهتين) (١) 13 / 30 Euro (٢) der 4. / der 14. Mai (٣) Dienstag / Donnerstag (٤) der Balkon / der Keller (٥) Juni / Juli`,
+              done: R`خمسة أسئلة، والمذكر فيها بـ [[den]]`,
+              sol: R`- (١) [[Meinen Sie dreizehn oder dreißig Euro?]]
+- (٢) [[Meinen Sie den vierten oder den vierzehnten Mai?]]
+- (٣) [[Meinen Sie Dienstag oder Donnerstag?]]
+- (٤) [[Meinen Sie den Balkon oder den Keller?]]
+- (٥) [[Meinen Sie Juni oder Juli?]]
+
+**لماذا:** [[meinen]] يأخذ Akkusativ، فالمذكر [[den]]: [[den Balkon]] و [[den vierten]]. وأسماء الأيام والشهور هنا بلا أداة. وقد تسمع في الهاتف [[Juno]] و [[Julei]]: هما نُطقان خاصان لـ [[Juni]] و [[Juli]] حتى لا يختلطا. يكفي أن تفهمهما.` },
+            { lvl: 'تطبيق', t: R`**Schreiben Sie eine E-Mail.** (اكتب بريدًا) عاينت غرفة عند السيدة Lang. فهمت: الغرفة ١٨ مترًا مربعًا، ٣٥٠ يورو شاملة، من أول مايو، والخزانة تبقى، ولا يُسمح بالتدخين. اكتب بريدًا من ٤٠ إلى ٥٠ كلمة تلخّص فيه وتطلب التأكيد.`,
+              done: R`تحية وخاتمة رسميتان، وخمس معلومات، وسؤال تأكيد واحد`,
+              sol: R`**نموذج للإجابة:**
+
+~~~de
+Sehr geehrte Frau Lang, vielen Dank für den Termin heute. Das Zimmer gefällt mir sehr. || السيدة Lang المحترمة، شكرًا جزيلًا على موعد اليوم. الغرفة تعجبني كثيرًا.
+Ich habe das so verstanden: Das Zimmer hat achtzehn Quadratmeter und kostet 350 Euro warm. || فهمت الآتي: مساحة الغرفة ثمانية عشر مترًا مربعًا، وتكلّف 350 يورو شاملة.
+Ich kann am ersten Mai einziehen, der Schrank bleibt im Zimmer, und man darf nicht rauchen. || يمكنني أن أنتقل في الأول من مايو، والخزانة تبقى في الغرفة، والتدخين ممنوع.
+Stimmt das so? Mit freundlichen Grüßen, Omar Said || هل هذا صحيح؟ مع التحية، عمر سعيد
+~~~
+
+[[Ich habe das so verstanden: …]] قالب محفوظ: «فهمت الآتي».
+
+**قيّم نفسك:** هل فيها [[Sehr geehrte Frau …]] و [[Mit freundlichen Grüßen]]؟ هل المصدر في آخر جملة [[kann]] وجملة [[darf]]؟ هل المعلومات الخمس كلها موجودة؟ هل انتهيت بسؤال؟` },
+            { lvl: 'تحدي', t: R`**Sprechen Sie: Rollenspiel.** (تكلّم: لعب أدوار) معاينة شقة في دقيقتين، بالدورين. المؤجّر يقول خمس معلومات بسرعة، وواحدة منها غير ما قاله على الهاتف. المستأجر يتأكد بالطرق الأربع كلها، ويلخّص في النهاية.`,
+              done: R`في التسجيل: [[Also …?]] و [[…, richtig?]] و [[Meinen Sie …?]] وملخّص بـ [[Stimmt das so?]]`,
+              sol: R`**هيكل تتكلم منه:**
+
+1. [[Kommen Sie bitte rein! Das ist …]] ← [[Sehr schön! Also, … bleibt hier?]]
+2. [[Genau.]] ← [[Die Miete ist … Euro warm, richtig?]]
+3. [[Nicht ganz. …]] ← [[Entschuldigung, meinen Sie … oder …?]]
+4. [[…]] ← [[Gut, ich schreibe das auf: … Stimmt das so?]]
+5. [[Ja, das stimmt.]] ← [[Vielen Dank! Ich rufe Sie morgen an.]]
+
+**قيّم نفسك:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل ارتفع صوتك في آخر [[Also, …?]]؟ | |
+| هل قلت [[den]] بعد [[Meinen Sie]] مع المذكر؟ | |
+| هل كان في الملخّص ثلاث معلومات على الأقل؟ | |
+| هل صحّحت بـ [[Nicht ganz]] لا بـ [[Falsch]]؟ | |` },
+          ],
+          ref: [
+            { t: "Rahmencurriculum für Integrationskurse: A 4.2 (ص ٣٥) و C 1.2 (ص ٤٨): أن تسأل وتتأكد أنك فهمت (A1)، و 12.2.2 (ص ١٥٥): معاينة الشقة (A2)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Goethe-Zertifikat A1: Bestätigung (ص ٦١) و Verständnissicherung (ص ٦٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "CEFR Companion Volume 2020: Asking for clarification (ص ٨٩)", url: "https://rm.coe.int/16809ea0d4" },
+          ],
+        },
+        {
           cmd: "Prüfung: Lesen Teil 2 und 3",
           title: "تدريب الامتحان: إعلانات ومواقع (a أم b)، ولافتات (صحيح أم خطأ)",
           pre: ["dea1/Ist die Wohnung noch frei?", "dea1/Hier darf man nicht rauchen", "dea1/Prüfung: Lesen Teil 1, Hören Teil 1"],
