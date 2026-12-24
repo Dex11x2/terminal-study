@@ -5220,9 +5220,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|القاعدة مكتوبة ومش بتبان": {
-  "hash": "7253e7da2130",
+  "hash": "cc39762ee64e",
   "date": "2026-12-24",
-  "on": "Chrome 159 headless, windows"
+  "on": "headless Chrome 159 + Node 24 on Windows 11 (24 Dec 2026)"
  },
  "css|المراجعة النهائية: مقاسات و a11y وأداء ونشر": {
   "hash": "9d4e43832e74",
@@ -5780,9 +5780,9 @@
   "on": "PocketBase 0.40.4 in Docker (alpine:3.20) on Windows host, Node 24, SDK 0.26.2; realtime SDK subscribe: docs"
  },
  "data|دفتر الأرصدة (ledger)": {
-  "hash": "f67ad8e135cb",
+  "hash": "574cf40f7096",
   "date": "2026-12-24",
-  "on": "mysql:8.0.46 + node:24-alpine + mysql2 3.27"
+  "on": "Docker mysql:8.0 + mysql2 3.27 on Node 24 (24 Dec 2026)"
  },
  "data|دوال التاريخ": {
   "hash": "e31d5bd75d38",
@@ -6560,9 +6560,9 @@
   "on": "docker compose Node 22 + Postgres 16"
  },
  "diag|كله شايف القسم إلا حساب واحد": {
-  "hash": "dcfe59c0238d",
+  "hash": "f5b318e992a3",
   "date": "2026-12-24",
-  "on": "mongo:7 + node:24-alpine, git lab with local remote"
+  "on": "Docker mongo:7 + Node 24, git local remote (Dec 2026)"
  },
  "diag|كونسول الاستضافة بيقول login:": {
   "hash": "1e8af4bd39f1",
@@ -6740,9 +6740,9 @@
   "on": "Docker Desktop 29.6.1 (win11, Git Bash) + pwsh 7"
  },
  "docker|docker exec -i app node -": {
-  "hash": "ff729e25b651",
+  "hash": "a5fc7116727f",
   "date": "2026-12-24",
-  "on": "mongo:7 + node:24-alpine + mongoose 8.24, Git Bash and PowerShell"
+  "on": "Docker mongo:7 + Node 24 (Dec 2026); docs: ssh pipe"
  },
  "docker|docker inspect --format": {
   "hash": "0bc081e06b5e",
@@ -11775,9 +11775,9 @@
   "on": "Windows, Node 24.22 and npm 11, and Chrome 157 with fake camera/mic on a local node:http server"
  },
  "js|أداة بتقول «مفيش ناقص»": {
-  "hash": "7c42a2794719",
+  "hash": "2376ccdffeaa",
   "date": "2026-12-24",
-  "on": "windows + node:24-alpine"
+  "on": "Node 24 on Windows 11, Git Bash + pwsh (24 Dec 2026)"
  },
  "js|أشكال بالـ loops": {
   "hash": "d026d521743a",
