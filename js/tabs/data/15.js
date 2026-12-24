@@ -1642,6 +1642,909 @@ const v = b64url(crypto.getRandomValues(new Uint8Array(32)));
 console.log("verifier:", v.length, /^[A-Za-z0-9_-]+$/.test(v));`, expect: [R`rfc 7636: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM`, R`verifier: 43 true`] },
           ],
         },
+        {
+          cmd: "رابط تأكيد الإيميل راح localhost",
+          title: R`العميل داس «أكّد إيميلك» فلقى localhost:3000 مش شغال: إعدادين في لوحة Supabase، و route واحدة، وخمس حالات لازم تمشي كلها`,
+          pre: ["data/supabase-js", { to: "data/دخول بـ Google من صفحة static", why: R`الـ PKCE والـ verifier اتشرحوا هناك` }],
+          learn: R`تقرا رابط التأكيد نفسه وتعرف منه الإعداد الغلط، وتكتب [[/auth/confirm]] اللي بيستقبله، وتتصرف صح لما يتفتح من جهاز تاني أو يكون انتهى، وتقول للعميل سبب مفهوم لما الإيميل ميتبعتش.`,
+          out: R`قبل: [[Failed to connect to localhost:3000]]. بعد: العميل بيرجع لـ [[/checkout?item=basil]] وهو داخل، حتى لو سجّل من اللابتوب وفتح الإيميل من الموبايل.`,
+          desc: R`محل بذور وشتلات فتح التسجيل. أول عميلة سجّلت، ووصلها الإيميل، وداست على الرابط، والمتصفح قالها «الموقع ده مش متاح». افتكرت إن التسجيل باظ ومشيت.
+
+الحقيقة إن إيميلها **اتأكد** فعلًا. اللي وقع هو الخطوة اللي بعدها: Supabase رجّعها على [[http://localhost:3000]]، يعني على جهازها هي.`,
+          example: R`node --env-file=default.env fake-auth.mjs
+node site.mjs
+bash walk.sh A
+node check-link.mjs https://basil.example "الرابط اللي في الإيميل"`,
+          try: R`هات أي إيميل تأكيد وصلك من موقعك، واعمل Copy للرابط من غير ما تفتحه. دوّر فيه على [[redirect_to]]. رايح فين؟`,
+          deep: {
+            why: R`انت دايمًا مسجّل بحسابك القديم، فمبتشوفش الرحلة دي. وعلى جهازك [[localhost:3000]] شغال، فالرابط الغلط بيشتغل معاك انت بس.`,
+            how: R`الرابط بيروح Supabase الأول، يأكّد الإيميل، وبعدين يحوّل على العنوان اللي طلبته في [[emailRedirectTo]] **لو** في قايمة Redirect URLs. لو مش فيها بيرجع لبديل، وعلى السيرفر البديل ده هو الـ Site URL. وقيمتها من يوم ما عملت المشروع [[http://localhost:3000]].`,
+            when: R`أي رابط بيخرج في إيميل: تأكيد، نسيت كلمة السر، تغيير الإيميل، دعوة. كلهم بيعدّوا من نفس الإعدادين.`,
+            mistakes: R`تصلّح الـ Site URL بس، فالرابط يفتح الرئيسية والعميل مش داخل. تقول «الرابط غلط» للي فتحه من جهاز تاني وإيميله اتأكد. تقارن نص رسالة الخطأ بدل [[error.code]]. تبني [[emailRedirectTo]] من الـ Host header. وتفتكر إن خدمة الإيميل اللي مع المشروع للإنتاج.`
+          },
+          teach: R`## المعمل، وإيه الحقيقي فيه
+
+مش هنلمس مشروع Supabase شغال. عندنا سيرفرين:
+
+- **[[fake-auth.mjs]]** واقف مكان Supabase. مكتوب من الوثائق وفيه بس المسارات اللي محتاجينها. **ده تقليد**.
+- **[[site.mjs]]** موقعنا، وبيستعمل المكتبة الحقيقية [[@supabase/ssr]]. يعني أكواد الأخطاء اللي هتشوفها هي اللي المكتبة بتطلّعها فعلًا.
+
+~~~bash
+npm init -y
+npm i @supabase/supabase-js@2 @supabase/ssr
+~~~
+
+~~~js fake-auth.mjs
+// A stand-in for <ref>.supabase.co/auth/v1: four routes, written from the docs. Lab only.
+import http from "node:http";
+import { createHash, randomBytes } from "node:crypto";
+
+const { SITE_URL = "http://localhost:3000", REDIRECT_URLS = "", TEMPLATE = "ConfirmationURL", PER_HOUR = "2" } = process.env;
+const ME = "http://localhost:4321/auth/v1";
+const allowed = REDIRECT_URLS.split(",").filter(Boolean);
+const users = new Map(), tokens = new Map(), codes = new Map(), sessions = new Map();
+let sent = 0, outbox = "";
+
+// "**" matches anything, everything else is literal
+const ok = (url) => allowed.some((p) => new RegExp("^" + p.split("**").map(RegExp.escape).join(".*") + "$").test(url));
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, ME), q = url.searchParams;
+  const json = (status, body) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
+  const go = (to, extra) => { const u = new URL(to); for (const k in extra) u.searchParams.set(k, extra[k]); res.writeHead(303, { location: u.href }).end(); };
+  let body = ""; for await (const part of req) body += part;
+  body = body ? JSON.parse(body) : {};
+
+  if (url.pathname === "/outbox") return res.end(outbox);
+
+  if (url.pathname.endsWith("/signup")) {
+    const old = users.get(body.email);
+    if (old && Date.now() - old.at < 60_000) return json(429, { code: 429, error_code: "over_email_send_rate_limit", msg: "For security purposes, you can only request this after 60 seconds." });
+    if (sent >= Number(PER_HOUR)) return json(429, { code: 429, error_code: "over_email_send_rate_limit", msg: "email rate limit exceeded" });
+    sent++;
+    const asked = q.get("redirect_to"), back = asked && ok(asked) ? asked : SITE_URL;
+    const user = { id: "user-" + sent, email: body.email, at: Date.now(), confirmed: false, challenge: body.code_challenge };
+    const token = randomBytes(8).toString("hex");
+    users.set(body.email, user); tokens.set(token, user);
+    outbox = TEMPLATE === "ConfirmationURL"
+      ? $__bt$__{ME}/verify?token=$__{token}&type=signup&redirect_to=$__{encodeURIComponent(back)}$__bt
+      : $__bt$__{back}$__{back.includes("?") ? "&" : "?"}token_hash=$__{token}&type=email$__bt;
+    return json(200, { id: user.id, email: user.email, confirmation_sent_at: new Date().toISOString() });
+  }
+
+  if (url.pathname.endsWith("/verify")) {
+    const token = q.get("token") ?? body.token_hash, user = tokens.get(token);
+    tokens.delete(token);                                       // a link works once
+    const back = q.get("redirect_to") ?? SITE_URL;
+    const gone = { error_code: "otp_expired", msg: "Email link is invalid or has expired" };
+    if (!user) return req.method === "GET" ? go(back, { error: "access_denied", error_code: gone.error_code, error_description: gone.msg }) : json(403, { code: 403, ...gone });
+    user.confirmed = true;                                      // confirmed here, before your site hears about it
+    if (req.method === "POST") return json(200, session(user));
+    const code = randomBytes(8).toString("hex"); codes.set(code, user);
+    return go(back, { code });
+  }
+
+  if (url.pathname.endsWith("/token")) {
+    const user = codes.get(body.auth_code);
+    if (!user) return json(404, { code: 404, error_code: "flow_state_not_found", msg: "invalid flow state, no valid flow state found" });
+    if (createHash("sha256").update(body.code_verifier).digest("base64url") !== user.challenge) return json(400, { code: 400, error_code: "bad_code_verifier", msg: "code challenge does not match previously saved code verifier" });
+    codes.delete(body.auth_code);
+    return json(200, session(user));
+  }
+  if (url.pathname.endsWith("/user")) {
+    const user = sessions.get(req.headers.authorization?.replace("Bearer ", ""));
+    return user ? json(200, user) : json(403, { code: 403, error_code: "bad_jwt", msg: "invalid JWT" });
+  }
+  json(404, {});
+}).listen(4321);
+
+const part = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const session = ({ id, email }) => {
+  const access_token = $__bt$__{part({ alg: "none" })}.$__{part({ sub: id, exp: Date.now() / 1000 + 3600 | 0 })}.lab$__bt, user = { id, email };
+  sessions.set(access_token, user);
+  return { access_token, token_type: "bearer", expires_in: 3600, refresh_token: "lab-refresh", user };
+};
+~~~
+
+~~~js auth-help.mjs
+// Pick the text by error.code. The message is for the log only.
+const TEXT = {
+  over_email_send_rate_limit: "بعتنا رسايل كتير في وقت قصير. بص في الـ Spam، وجرّب تاني بعد شوية.",
+  over_request_rate_limit: "محاولات كتير من عندك. استنى كام دقيقة وجرّب تاني.",
+  email_address_not_authorized: "مش قادرين نبعت رسايل دلوقتي. كلّمنا.",
+  weak_password: "كلمة السر ضعيفة.",
+};
+export const explain = (error) => TEXT[error.code] ?? "حصلت مشكلة عندنا، ومسجّلة. جرّب تاني.";
+
+// "next" comes from the address bar: keep it only when it stays inside our site
+export function inside(raw, site) {
+  if (!raw || !raw.startsWith("/")) return "/";
+  const url = URL.parse(raw, site);
+  return url && url.origin === new URL(site).origin && !url.pathname.startsWith("//") ? url.pathname + url.search + url.hash : "/";
+}
+~~~
+
+~~~js site.mjs
+import http from "node:http";
+import { createServerClient, parseCookieHeader, serializeCookieHeader } from "@supabase/ssr";
+import { explain, inside } from "./auth-help.mjs";
+
+const SITE = process.env.SITE ?? "http://localhost:4320";       // from settings, never from the Host header
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, SITE), q = url.searchParams, cookies = [];
+  const go = (path) => res.writeHead(303, { location: SITE + path, "set-cookie": cookies }).end();
+  const say = (text) => res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "set-cookie": cookies }).end(text + "\n");
+  const supabase = createServerClient("http://localhost:4321", "lab-publishable-key", {
+    cookies: {
+      getAll: () => parseCookieHeader(req.headers.cookie ?? ""),
+      setAll: (list) => { for (const { name, value, options } of list) cookies.push(serializeCookieHeader(name, value, options)); },
+    },
+  });
+
+  if (url.pathname === "/signup" && req.method === "POST") {
+    let body = ""; for await (const part of req) body += part;
+    const form = new URLSearchParams(body);
+    const { error } = await supabase.auth.signUp({
+      email: form.get("email"), password: form.get("password"),
+      options: { emailRedirectTo: $__bt$__{SITE}/auth/confirm?next=$__{encodeURIComponent(inside(form.get("next"), SITE))}$__bt },
+    });
+    if (error) console.error("signUp", error.code, error.status, error.message);
+    return say(error ? explain(error) : "بعتنالك رسالة. افتحها وأكّد إيميلك.");
+  }
+
+  if (url.pathname === "/auth/confirm") {
+    const next = inside(q.get("next"), SITE);
+    if (q.get("error_code")) return go("/login?notice=" + (q.get("error_code") === "otp_expired" ? "expired" : "failed"));
+    if (!q.get("token_hash") && !q.get("code")) return go("/login?notice=failed");
+    const { error } = q.get("token_hash")
+      ? await supabase.auth.verifyOtp({ type: "email", token_hash: q.get("token_hash") })
+      : await supabase.auth.exchangeCodeForSession(q.get("code"));
+    if (!error) return go(next);
+    console.error("confirm", error.code, error.message.split(".")[0]);
+    const notice = error.code === "pkce_code_verifier_not_found" ? "other-device" : error.code === "otp_expired" ? "expired" : "failed";
+    return go($__bt/login?notice=$__{notice}&next=$__{encodeURIComponent(next)}$__bt);
+  }
+
+  const { data } = await supabase.auth.getUser();
+  if (url.pathname === "/login") return say({
+    "other-device": "لو ضغطت على رابط التأكيد فإيميلك اتأكد. سجّل دخولك من هنا.",
+    expired: "الرابط انتهى أو اتستعمل قبل كده. جرّب تسجّل دخولك، ولو منفعش اطلب رسالة جديدة.",
+    failed: "الرابط ده منفعش. اطلب رسالة جديدة.",
+  }[q.get("notice")] ?? "سجّل دخولك");
+  say($__bt$__{url.pathname} | $__{data.user ? "داخل: " + data.user.email : "زائر"}$__bt);
+}).listen(new URL(SITE).port);
+~~~
+
+والإعدادات اللي في لوحة Supabase (Authentication ثم URL Configuration) هنا ملف لكل حالة:
+
+~~~ini default.env
+SITE_URL=http://localhost:3000
+REDIRECT_URLS=
+TEMPLATE=ConfirmationURL
+~~~
+
+~~~ini right.env
+SITE_URL=http://localhost:4320
+REDIRECT_URLS=http://localhost:4320/auth/confirm**
+TEMPLATE=ConfirmationURL
+~~~
+
+~~~ini hash.env
+SITE_URL=http://localhost:4320
+REDIRECT_URLS=http://localhost:4320/auth/confirm**
+TEMPLATE=TokenHash
+~~~
+
+وده بيمشي الرحلة ويطبع كل تحويلة. [[A]] و [[B]] متصفحين: كل واحد ملف cookies لوحده.
+
+~~~bash walk.sh
+# walk.sh: sign up in browser A, open the email in A or B, and print every hop
+rm -f A B
+where() { curl -s -o /dev/null -w '%{redirect_url}' -b "$1" -c "$1" "$2"; }
+curl -s -b A -c A http://localhost:4320/signup -d email=mona@example.test -d password=lab-pass-1 --data-urlencode 'next=/checkout?item=basil'
+link=$(curl -s http://localhost:4321/outbox); echo "email: $link" | sed -E 's/[0-9a-f]{16}/TOKEN/g'
+who=$__{1:-A}
+while [ -n "$link" ]; do
+  next=$(where "$who" "$link"); [ -n "$next" ] && echo "$who -> $next" | sed -E 's/[0-9a-f]{16}/TOKEN/g'
+  last=$link; link=$next
+  case $link in http://localhost:3000*) echo "$who: $(curl -sS "$link" 2>&1)"; exit;; esac
+done
+curl -s -b "$who" "$last"
+~~~
+
+(على Windows شغّله من Git Bash.)
+
+---
+
+## التضييق: اقرا الرابط
+
+~~~text node --env-file=default.env fake-auth.mjs + node site.mjs + bash walk.sh A
+email: http://localhost:4321/auth/v1/verify?token=TOKEN&type=signup&redirect_to=http%3A%2F%2Flocalhost%3A3000
+A -> http://localhost:3000/?code=TOKEN
+A: curl: (7) Failed to connect to localhost:3000 after 1 ms: Could not connect to server
+~~~
+
+السطر الأول كفاية: [[redirect_to]] جوه الرابط بيقول [[localhost:3000]] **قبل ما حد يدوس**. واحنا في الكود طالبين [[/auth/confirm]]. يبقى Supabase رفض طلبنا ورجع للـ Site URL، ومقالش.
+
+**نصلّح الـ Site URL بس؟** ده أول حاجة أي حد بيعملها:
+
+~~~text SITE_URL=http://localhost:4320 و REDIRECT_URLS فاضية
+email: http://localhost:4321/auth/v1/verify?token=TOKEN&type=signup&redirect_to=http%3A%2F%2Flocalhost%3A4320
+A -> http://localhost:4320/?code=TOKEN
+/ | زائر
+~~~
+
+بقى أسوأ بشكل ما: مفيش خطأ. فتحت الرئيسية وفي العنوان [[?code=…]] محدش بيقراه، والعميلة «زائر». الإعدادين مع بعض:
+
+~~~text right.env
+email: http://localhost:4321/auth/v1/verify?token=TOKEN&type=signup&redirect_to=http%3A%2F%2Flocalhost%3A4320%2Fauth%2Fconfirm%3Fnext%3D%252Fcheckout%253Fitem%253Dbasil
+A -> http://localhost:4320/auth/confirm?next=%2Fcheckout%3Fitem%3Dbasil&code=TOKEN
+A -> http://localhost:4320/checkout?item=basil
+/checkout | داخل: mona@example.test
+~~~
+
+| الإعداد | القيمة على الإنتاج |
+|---|---|
+| Site URL | [[https://basil.example]] |
+| Redirect URLs | [[https://basil.example/auth/confirm**]]، ومعاها [[http://localhost:4320/**]] للتطوير |
+
+الـ [[**]] عشان بعدها [[?next=…]] بيتغيّر. النجمة الواحدة بتقف عند [[/]] و [[.]]. والوثائق بتنصح بمسار محدد في الإنتاج، مش [[https://basil.example/**]].
+
+---
+
+## الـ route: خمس حالات
+
+[[/auth/confirm]] في [[site.mjs]] مش «بدّل الـ code وخلاص»:
+
+| وصل بـ | معناه | بنعمل إيه |
+|---|---|---|
+| [[?code=]] من نفس المتصفح | كله تمام | [[exchangeCodeForSession]] وبعدها [[next]] |
+| [[?code=]] من جهاز تاني | الإيميل اتأكد، بس مفيش جلسة | صفحة الدخول برسالة مناسبة |
+| [[?token_hash=]] | القالب متغيّر (تحت) | [[verifyOtp]] وبعدها [[next]] |
+| [[?error_code=otp_expired]] | انتهى أو اتستعمل | «جرّب تدخل، ولو منفعش اطلب جديد» |
+| ولا حاجة | حد فتح العنوان بإيده | رسالة عامة |
+
+**الجهاز التاني** أكتر حالة بتتنسي:
+
+~~~text right.env و bash walk.sh B
+email: http://localhost:4321/auth/v1/verify?token=TOKEN&type=signup&redirect_to=http%3A%2F%2Flocalhost%3A4320%2Fauth%2Fconfirm%3Fnext%3D%252Fcheckout%253Fitem%253Dbasil
+B -> http://localhost:4320/auth/confirm?next=%2Fcheckout%3Fitem%3Dbasil&code=TOKEN
+B -> http://localhost:4320/login?notice=other-device&next=%2Fcheckout%3Fitem%3Dbasil
+لو ضغطت على رابط التأكيد فإيميلك اتأكد. سجّل دخولك من هنا.
+~~~
+
+~~~text في الـ log
+confirm pkce_code_verifier_not_found PKCE code verifier not found in storage
+~~~
+
+الـ code محتاج نصّه التاني، وهو cookie في المتصفح اللي **سجّل**. وده حماية: اللي سرق الـ code لوحده ميدخلش. بس الإيميل اتأكد عند Supabase قبل ما موقعك يعرف.
+
+وليه الرسالة «**لو** ضغطت على رابط التأكيد فإيميلك اتأكد» مش «إيميلك اتأكد»؟ عشان جرّبنا نفتح [[/auth/confirm?code=anything]] بإيدينا، وراح لنفس الصفحة. الموقع ميعرفش هل الـ code حقيقي، فميأكّدش حاجة مشافهاش.
+
+(الوثائق بتوري تفاصيل الخطأ بعد الـ [[#]]، والجزء ده **مبيوصلش للسيرفر**. لو رابط منتهي وصلك من غير [[error_code]] في الـ query، صفحة الدخول تقراه من [[location.hash]].)
+
+## الأحسن: رابط بيشتغل من أي جهاز
+
+وثائق Supabase للمواقع اللي ليها سيرفر بتغيّر قالب الإيميل (Authentication ثم Emails ثم Confirm signup):
+
+~~~html
+<a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">أكّد إيميلك</a>
+~~~
+
+الرابط بيروح **لموقعك** على طول، والسيرفر هو اللي يسأل Supabase:
+
+~~~text hash.env و bash walk.sh B
+email: http://localhost:4320/auth/confirm?next=%2Fcheckout%3Fitem%3Dbasil&token_hash=TOKEN&type=email
+B -> http://localhost:4320/checkout?item=basil
+/checkout | داخل: mona@example.test
+~~~
+
+سجّلت من A، وفتحت من B، ودخلت من B ورجعت لنفس الشتلة. الـ [[&]] شغالة هنا لأن رابطنا دايمًا فيه [[?next=]]. لو بتبعت رابط من غير query تبقى [[?token_hash=]].
+
+---
+
+## «حصلت مشكلة»: الإيميل اللي متبعتش
+
+المدير جرّب يسجّل كذا مرة ورا بعض:
+
+~~~text
+mona: بعتنالك رسالة. افتحها وأكّد إيميلك.
+mona: بعتنا رسايل كتير في وقت قصير. بص في الـ Spam، وجرّب تاني بعد شوية.
+sara: بعتنالك رسالة. افتحها وأكّد إيميلك.
+omar: بعتنا رسايل كتير في وقت قصير. بص في الـ Spam، وجرّب تاني بعد شوية.
+~~~
+
+رسالتين مختلفتين، **ونفس الـ code**. واجهة بتدوّر على [[rate limit]] في النص هتمسك واحدة وتقول على التانية «خطأ غير معروف». وثائق Supabase صريحة: قارن بـ [[error.code]]، والنص بيتغيّر.
+
+والحدين دول غير بعض:
+
+- **٦٠ ثانية** بين رسالة ورسالة لنفس العميل. طبيعي، وعطّل زرار «ابعت تاني» وقتها.
+- **رسالتين في الساعة للمشروع كله** مع خدمة الإيميل الجاهزة. ومش بس كده: مبتبعتش غير لأعضاء فريقك. الوثائق بتقول إنها مش للإنتاج. الحل SMTP خاص بيك، وبعده راجع الحد: من اللوحة بيبقى ٣٠ في الساعة، وبيتزوّد من Rate Limits.
+
+(الأرقام من الوثائق وقت كتابة الدرس، وممكن تتغيّر.)
+
+---
+
+## امنع التكرار
+
+فحص على رابط من إيميل **حقيقي**، بعد أي تغيير في الدومين أو القالب:
+
+~~~js check-link.mjs
+// node check-link.mjs <site> <link copied from a real confirmation email>
+const [site, link] = process.argv.slice(2);
+const url = new URL(link), back = url.searchParams.get("redirect_to"), target = new URL(back ?? link);
+const problems = [];
+if (target.origin !== new URL(site).origin) problems.push($__btبيرجع على $__{target.origin} بدل $__{site}$__bt);
+if (target.pathname !== "/auth/confirm") problems.push($__btبيرجع على $__{target.pathname} بدل /auth/confirm: الرابط اللي بعتّه اترفض، ودي الـ Site URL$__bt);
+console.log(problems.length ? "FAIL\n  " + problems.join("\n  ") : "PASS " + target.pathname + target.search.replace(/token_hash=\w+/, "token_hash=…"));
+process.exitCode = problems.length ? 1 : 0;
+~~~
+
+~~~text على ٣ روابط: قبل، ونص تصليح، وبعد
+FAIL
+  بيرجع على http://localhost:3000 بدل https://basil.example
+  بيرجع على / بدل /auth/confirm: الرابط اللي بعتّه اترفض، ودي الـ Site URL
+exit 1
+FAIL
+  بيرجع على / بدل /auth/confirm: الرابط اللي بعتّه اترفض، ودي الـ Site URL
+exit 1
+PASS /auth/confirm?next=/checkout
+exit 0
+~~~
+
+ومتستعجلش: بعد تغيير القالب ممكن ييجي إيميل أو اتنين بالشكل القديم، فاعمل حساب جديد وبص تاني قبل ما تقول «منفعش».`,
+          lines: [
+            R`بديل Supabase بالإعدادات زي ما بتبقى يوم ما تعمل المشروع: Site URL على localhost والقايمة فاضية.`,
+            R`موقعنا، في ترمنال تاني.`,
+            R`سجّل من المتصفح A، وافتح الإيميل منه، واطبع كل تحويلة. [[B]] = افتحه من جهاز تاني.`,
+            R`الفحص: الرابط بيرجع على موقعك وعلى [[/auth/confirm]]؟`,
+          ],
+          sol: R`المفروض تلاقي دومينك وبعده [[/auth/confirm]]. لو لقيت [[localhost]] تبقى الـ Site URL متغيّرتش، ولو لقيت الدومين لوحده يبقى الرابط مش في Redirect URLs. ولو مفيش [[redirect_to]] أصلًا فالقالب متغيّر والرابط بيروح لموقعك مباشرة، بص على الدومين نفسه.
+
+اتجرّب على Node 24 و supabase-js 2.121 و @supabase/ssr 0.12.7 و curl. سيرفر الدخول هنا تقليد من الوثائق. لو عايز الحقيقي، درس «دخول بـ Google من صفحة static» بيشغّله في Docker.`,
+          practice: [
+            { lvl: 'سريع', t: R`زميلك غيّر Site URL لـ [[https://basil.example]] وقال «اتحلت، مبقاش بيروح localhost». العملاء دلوقتي بيقولوا «بأكّد وبيفتحلي الموقع بس مش داخل». من غير ما تفتح اللوحة، إيه الإعداد الناقص؟ وإيه الدليل اللي في العنوان؟`, done: R`سمّيت الإعداد، والدليل حاجة تتشاف في شريط العنوان.`, sol: R`الناقص [[https://basil.example/auth/confirm**]] في **Redirect URLs**.
+
+الدليل: العميل وصل على [[https://basil.example/?code=…]]. فيه [[code]]، يعني التأكيد تم. والمسار [[/]] مش [[/auth/confirm]]، يعني الرابط اللي الكود بعته اترفض ورجع للـ Site URL. والصفحة الرئيسية مش بتقرا [[code]].
+
+ده بالظبط اللي طلع في المعمل:
+
+~~~text
+email: http://localhost:4321/auth/v1/verify?token=TOKEN&type=signup&redirect_to=http%3A%2F%2Flocalhost%3A4320
+A -> http://localhost:4320/?code=TOKEN
+/ | زائر
+~~~
+
+**الحل الغلط:** إنك تخلي الرئيسية تقرا [[?code=]]. هتشتغل، بس [[next]] ضاعت، وكل صفحة هتوصلها هتحتاج نفس الكود.` },
+            { lvl: 'تطبيق', t: R`**هاجم الـ route:** من غير أي إيميل، ابعت لـ [[/auth/confirm]] الحاجات دي وشوف كل واحدة بتودّي فين: رابط منتهي، code من دماغك، ولا حاجة خالص، token من دماغك، و [[next]] لموقع تاني بـ ٣ أشكال. فيه واحدة بتدخّل حد أو بتخرّجه برّه الموقع؟`, done: R`٧ طلبات، كلهم على [[http://localhost:4320/login]].`, sol: R`~~~bash
+for x in "error=access_denied&error_code=otp_expired" "code=anything" "next=/checkout" "token_hash=nope" \
+         "code=x&next=//evil.example" 'code=x&next=/\evil.example' "code=x&next=https://evil.example"; do
+  echo "$x"
+  curl -s -o /dev/null -w '   -> %{redirect_url}\n' "http://localhost:4320/auth/confirm?$x"
+done
+~~~
+
+~~~text
+error=access_denied&error_code=otp_expired
+   -> http://localhost:4320/login?notice=expired
+code=anything
+   -> http://localhost:4320/login?notice=other-device&next=%2F
+next=/checkout
+   -> http://localhost:4320/login?notice=failed
+token_hash=nope
+   -> http://localhost:4320/login?notice=expired&next=%2F
+code=x&next=//evil.example
+   -> http://localhost:4320/login?notice=other-device&next=%2F
+code=x&next=/\\evil.example
+   -> http://localhost:4320/login?notice=other-device&next=%2F
+code=x&next=https://evil.example
+   -> http://localhost:4320/login?notice=other-device&next=%2F
+~~~
+
+ولا واحدة. و [[next]] الشريرة بقت [[/]] **قبل** ما تتحط في رابط صفحة الدخول، وده مهم: لو سبتها تعدّي هنا، صفحة الدخول هي اللي هتنفّذها.
+
+و [[SITE]] جاية من الإعدادات. لو بنيتها من [[req.headers.host]]، اللي يبعت طلب تسجيل بـ Host مزوّر بيحاول يخلي **إيميلك انت** يشاور على موقعه. قايمة Redirect URLs الضيقة هي الحارس التاني.` },
+            { lvl: 'تحدي', t: R`**الرابط منتهي من أول دوسة:** عملاء شركة معينة كلهم بيقولوا «الرابط انتهى»، وهم لسه مستلمينه. برنامج الحماية بتاع إيميل الشركة بيفتح كل رابط قبلهم. قلّد ده بـ [[hash.env]]: افتح الرابط مرة من غير cookies، وبعدين من متصفح العميل. وصلّحه من غير ما تقفل الحماية.`, done: R`قبل: «الرابط انتهى». بعد: فتح الرابط من برنامج الحماية مش بيستهلكه، والعميل داخل.`, sol: R`الرابط بيشتغل مرة واحدة، والـ GET بيستهلكه. فخلّي **الفتح** ميعملش حاجة، و**الدوسة** هي اللي تأكّد. في [[site.mjs]] بعد سطر [[const next]] في [[/auth/confirm]]:
+
+~~~js
+if (q.get("token_hash") && req.method === "GET") {          // opening the page changes nothing
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8", "referrer-policy": "no-referrer" });
+  return res.end('<!doctype html><meta charset="utf-8"><form method="post"><button>أكّد إيميلي</button></form>');
+}
+~~~
+
+والـ form من غير [[action]] بيبعت POST لنفس العنوان بالـ query بتاعه، فيكمّل لـ [[verifyOtp]].
+
+~~~bash
+rm -f A
+curl -s -o /dev/null -b A -c A http://localhost:4320/signup -d email=mona@example.test -d password=lab-pass-1 -d "next=/checkout"
+link=$(curl -s http://localhost:4321/outbox)
+curl -s -L -o /dev/null "$link"              # برنامج الحماية
+curl -s -L -b A -c A "$link"                 # العميل، على النسخة القديمة
+curl -s -L -b A -c A -d ok=1 "$link"         # العميل داس الزرار، على النسخة الجديدة
+~~~
+
+~~~text
+القديمة:  الرابط انتهى أو اتستعمل قبل كده. جرّب تسجّل دخولك، ولو منفعش اطلب رسالة جديدة.
+الجديدة:  /checkout | داخل: mona@example.test
+~~~
+
+وثائق Supabase مسمّية المشكلة Email prefetching، وبتقترح حل تاني: ابعت كود يتكتب بدل رابط. و [[no-referrer]] عشان الـ token اللي في العنوان ميتبعتش لأي موقع تاني الصفحة بتنده عليه.` },
+          ],
+          ref: [
+            { t: "Supabase: Redirect URLs", url: "https://supabase.com/docs/guides/auth/redirect-urls" },
+            { t: "Supabase: Password-based Auth", url: "https://supabase.com/docs/guides/auth/passwords" },
+            { t: "Supabase: PKCE flow", url: "https://supabase.com/docs/guides/auth/sessions/pkce-flow" },
+            { t: "Supabase: Auth error codes", url: "https://supabase.com/docs/guides/auth/debugging/error-codes" },
+            { t: "Supabase: Email templates", url: "https://supabase.com/docs/guides/auth/auth-email-templates" },
+            { t: "Supabase: Send emails with custom SMTP", url: "https://supabase.com/docs/guides/auth/auth-smtp" },
+            { t: "Supabase: Auth rate limits", url: "https://supabase.com/docs/guides/auth/rate-limits" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`// Pick the text by error.code. The message is for the log only.
+const TEXT = {
+  over_email_send_rate_limit: "بعتنا رسايل كتير في وقت قصير. بص في الـ Spam، وجرّب تاني بعد شوية.",
+  over_request_rate_limit: "محاولات كتير من عندك. استنى كام دقيقة وجرّب تاني.",
+  email_address_not_authorized: "مش قادرين نبعت رسايل دلوقتي. كلّمنا.",
+  weak_password: "كلمة السر ضعيفة.",
+};
+const explain = (error) => TEXT[error.code] ?? "حصلت مشكلة عندنا، ومسجّلة. جرّب تاني.";
+
+// "next" comes from the address bar: keep it only when it stays inside our site
+function inside(raw, site) {
+  if (!raw || !raw.startsWith("/")) return "/";
+  const url = URL.parse(raw, site);
+  return url && url.origin === new URL(site).origin && !url.pathname.startsWith("//") ? url.pathname + url.search + url.hash : "/";
+}
+const site = "https://basil.example";
+for (const next of ["/checkout?item=basil", "//evil.example", "/\\evil.example", "https://evil.example/x", null]) console.log(next, "->", inside(next, site));
+const old = (error) => /rate limit/.test(error.message) ? "limit" : "unknown";
+for (const message of ["email rate limit exceeded", "For security purposes, you can only request this after 60 seconds."]) {
+  const error = { code: "over_email_send_rate_limit", message };
+  console.log("text:", old(error), "| code:", explain(error).startsWith("بعتنا رسايل"));
+}`, expect: ["/checkout?item=basil -> /checkout?item=basil", "//evil.example -> /", "https://evil.example/x -> /", "text: limit | code: true", "text: unknown | code: true"] },
+          ],
+        },
+        {
+          cmd: "أدمن جديد على موقع شغال",
+          title: R`«ضيف منى أدمن» على Supabase: اقرا قبل ما تكتب، ارفع شخص واحد بالظبط، واكتشف إن أي عضو كان يقدر يرفع نفسه`,
+          pre: ["data/policies و auth.uid()", { to: "data/رابط تأكيد الإيميل راح localhost", why: R`الحساب بيتأكد إزاي في العادي` }],
+          learn: R`تفحص المشروع بـ query للقراية بس، وترفع حساب واحد في أمر بيقولك مين اترفع، وتجرّب بصلاحية عضو عادي إنه ميقدرش يعمل نفس الحركة، وتشيل أدمن من غير ما تسيب الموقع من غير حد.`,
+          out: R`صف واحد: [[mona@example.test | admin]]. وعضو عادي بيحاول يرفع نفسه: قبل [[Karim | admin]]، وبعد [[permission denied for table profiles]].`,
+          desc: R`محل خزف شغال على Supabase، وانضمت مديرة جديدة. الطلب سطر: «اعمل لمنى حساب أدمن».
+
+الإغراء إنك تفتح الـ SQL Editor وتكتب [[INSERT]] في [[auth.users]]. وفي الآخر عندك حساب مبيدخلش، أو أدمن غلط، والاتنين على قاعدة فيها عملاء حقيقيين.`,
+          example: R`docker exec -i q-lab-pg psql -U postgres -q < look.sql
+docker exec -i q-lab-pg psql -U postgres -q -v id="$ID" -v email=mona@example.test < promote.sql
+docker exec -i q-lab-pg psql -U postgres -q < attack.sql
+docker exec -i q-lab-pg psql -U postgres -q < close.sql`,
+          try: R`على مشروعك: [[select grantee, privilege_type from information_schema.role_table_grants where table_name = 'profiles']]. قراية بس. [[authenticated]] معاه [[UPDATE]] على الجدول كله؟ يبقى كمّل الدرس النهارده.`,
+          deep: {
+            why: R`أدمن = كل حاجة. فالسؤال مش «إزاي أزوّد واحد» بس، ده «مين كمان يقدر يبقى أدمن من غير ما حد يعرف؟».`,
+            how: R`الحساب عايش في ٣ جداول: [[auth.users]] (الإيميل والباسورد)، و [[auth.identities]] (بيدخل بإيه)، و [[public.profiles]] بتاعك (الاسم والدور). التسجيل العادي بيملاهم كلهم، الأول والتاني من Supabase، والتالت من trigger كتبته انت. فسيب التسجيل يعمل شغله، وعدّل بعده **حقلين بس**.`,
+            when: R`أدمن جديد، نقل ملكية موقع، ومراجعة صلاحيات كل كام شهر.`,
+            mistakes: R`تكتب في [[auth.users]] بإيدك. تعدّل بالإيميل من غير ما تبص كام صف. تفتكر إن الـ policy بتحدد الأعمدة: هي بتحدد **الصفوف** بس. تقرا الدور من [[user_metadata]] اللي العضو بيكتبه بنفسه. وتشيل الأدمن القديم قبل ما الجديد يدخل فعلًا.`
+          },
+          teach: R`## المعمل، وإيه الحقيقي فيه
+
+Postgres حقيقي، و **تقليد صغير** للي Supabase بيديهولك جاهز (schema اسمها [[auth]] وجدولين ودالتين):
+
+~~~sql stand-in.sql (للمعمل بس)
+-- What Supabase already gives you, small. Lab only: never run this on a real project.
+create role anon nologin;
+create role authenticated nologin;
+create schema auth;
+grant usage on schema auth, public to anon, authenticated;
+create table auth.users (
+  id uuid primary key default gen_random_uuid(), email text unique not null, encrypted_password text,
+  email_confirmed_at timestamptz, raw_app_meta_data jsonb, raw_user_meta_data jsonb, created_at timestamptz default now());
+create table auth.identities (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade, provider text not null, provider_id text not null);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+
+-- stands in for POST /auth/v1/signup: the user row and its identity together
+create function lab_signup(p_email text, p_meta jsonb default '{}') returns uuid language sql as $$
+  with u as (insert into auth.users (email, encrypted_password, raw_app_meta_data, raw_user_meta_data)
+             values (p_email, 'lab-hash', '{"provider":"email","providers":["email"]}', p_meta) returning id),
+       i as (insert into auth.identities (user_id, provider, provider_id) select id, 'email', id::text from u)
+  select id from u $$;
+~~~
+
+~~~sql shop.sql (بتاعنا احنا)
+create table public.profiles (id uuid primary key references auth.users on delete cascade, full_name text, role text not null default 'member' check (role in ('member', 'admin')));
+create table public.orders (id int primary key, buyer uuid not null references public.profiles, total int not null);
+
+create function public.handle_new_user() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, full_name) values (new.id, new.raw_user_meta_data ->> 'full_name');
+  return new;
+end $$;
+create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
+
+create function public.is_admin() returns boolean language sql stable security definer set search_path = '' as
+  $$ select exists (select 1 from public.profiles where id = (select auth.uid()) and role = 'admin') $$;
+
+alter table profiles enable row level security;
+alter table orders enable row level security;
+create policy "own profile" on profiles for select to authenticated using (id = (select auth.uid()) or (select is_admin()));
+create policy "edit own profile" on profiles for update to authenticated using (id = (select auth.uid())) with check (id = (select auth.uid()));
+create policy "own orders" on orders for select to authenticated using (buyer = (select auth.uid()) or (select is_admin()));
+grant select, insert, update, delete on profiles, orders to anon, authenticated;   -- like older Supabase projects
+
+select lab_signup('hoda@example.test', '{"full_name":"Hoda"}'), lab_signup('karim@example.test', '{"full_name":"Karim"}');
+update auth.users set email_confirmed_at = now();
+insert into orders select 1, id, 640 from profiles where full_name = 'Karim';
+~~~
+
+~~~bash
+docker run -d --rm --name q-lab-pg -e POSTGRES_PASSWORD=lab-only postgres:18
+until docker exec q-lab-pg pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+docker exec -i q-lab-pg psql -U postgres -q < stand-in.sql
+docker exec -i q-lab-pg psql -U postgres -q < shop.sql
+~~~
+
+(علامة [[<]] في Git Bash و Linux و Mac. في PowerShell: [[Get-Content look.sql | docker exec -i …]].)
+
+---
+
+## ١. اقرا الأول
+
+~~~sql look.sql
+begin read only;
+select u.email, u.email_confirmed_at is not null as confirmed, count(i.id) as logins, p.role
+from auth.users u left join auth.identities i on i.user_id = u.id left join public.profiles p on p.id = u.id
+group by u.id, p.role order by u.created_at, u.email;
+select tgname, tgfoid::regproc as runs from pg_trigger where tgrelid = 'auth.users'::regclass and not tgisinternal;
+select prosrc from pg_proc where proname = 'is_admin';
+select grantee, string_agg(privilege_type, ', ' order by privilege_type) as can from information_schema.role_table_grants
+where table_name = 'profiles' and grantee in ('anon', 'authenticated') group by grantee;
+select policyname, cmd, qual, with_check from pg_policies where tablename = 'profiles';
+commit;
+~~~
+
+[[begin read only]]: لو نسخت سطر تعديل بالغلط، القاعدة نفسها هترفضه. ومفيش [[encrypted_password]] في الـ select: مش محتاجينه، ومش عايزينه في سجل ولا screenshot.
+
+~~~text
+       email        | confirmed | logins |  role  
+--------------------+-----------+--------+--------
+ hoda@example.test  | t         |      1 | member
+ karim@example.test | t         |      1 | member
+(2 rows)
+
+        tgname        |      runs       
+----------------------+-----------------
+ on_auth_user_created | handle_new_user
+(1 row)
+
+                                              prosrc                                               
+---------------------------------------------------------------------------------------------------
+  select exists (select 1 from public.profiles where id = (select auth.uid()) and role = 'admin') 
+(1 row)
+
+    grantee    |              can               
+---------------+--------------------------------
+ anon          | DELETE, INSERT, SELECT, UPDATE
+ authenticated | DELETE, INSERT, SELECT, UPDATE
+(2 rows)
+
+    policyname    |  cmd   |                                   qual                                   |             with_check             
+------------------+--------+--------------------------------------------------------------------------+------------------------------------
+ own profile      | SELECT | ((id = ( SELECT auth.uid() AS uid)) OR ( SELECT is_admin() AS is_admin)) | 
+ edit own profile | UPDATE | (id = ( SELECT auth.uid() AS uid))                                       | (id = ( SELECT auth.uid() AS uid))
+(2 rows)
+~~~
+
+خمس أسئلة، وكل واحد بيحدد الخطوة الجاية:
+
+1. **الإيميل موجود؟** لأ، فمنى محتاجة حساب. لو موجود: ارفعه وخلاص.
+2. **الـ profile بيتعمل إزاي؟** من trigger، فمش هنعمله بإيدينا. لو خانة [[role]] فاضية قدام حد، يبقى حسابه أقدم من الـ trigger.
+3. **الصلاحية بتتقري منين؟** من [[profiles.role]]. لو كانت من مكان تاني، تعديل الجدول مكانش هيعمل حاجة.
+4. **مين معاه UPDATE؟** [[authenticated]] معاه الجدول كله. افتكر دي.
+5. **الـ policy بتقول إيه؟** «عدّل الصف بتاعك». أي عمود؟ مقالتش.
+
+---
+
+## ٢. الحساب من باب التسجيل
+
+منى تسجّل بنفسها من الموقع، وده الأحسن: هي بس اللي تعرف كلمة السر. أو من لوحة Supabase: Authentication ثم Users ثم Add user. أو من سيرفر بـ [[auth.admin.createUser()]] (الاتنين دول من الوثائق). في المعمل:
+
+~~~bash
+ID=$(docker exec -i q-lab-pg psql -U postgres -At -c "select lab_signup('mona@example.test', '{\"full_name\":\"Mona\"}')")
+echo "$ID"
+~~~
+
+الـ id ده هو اللي هنشتغل بيه. الإيميل بيتكتب غلط، والـ id بيتنسخ.
+
+**ليه مش [[INSERT]] في [[auth.users]]؟** جرّبناه:
+
+~~~sql half.sql
+insert into auth.users (email, encrypted_password, email_confirmed_at) values ('nour@example.test', 'typed-by-hand', now());
+select u.email, u.email_confirmed_at is not null as confirmed from auth.users u
+where not exists (select 1 from auth.identities i where i.user_id = u.id);
+delete from auth.users where email = 'nour@example.test';
+~~~
+
+~~~text
+       email       | confirmed 
+-------------------+-----------
+ nour@example.test | t
+(1 row)
+~~~
+
+الحساب شكله كامل و «متأكد»، ومالوش صف في [[identities]]، يعني Supabase معندوش طريقة دخول مسجّلة ليه. ده غير إن كلمة السر بقت في سجل الـ queries. الـ schema دي ملك Supabase وممكن تتغيّر من غير ما يقولك.
+
+---
+
+## ٣. الرفع: أمر واحد، والناتج هو الدليل
+
+~~~sql promote.sql
+-- psql -v id=… -v email=… -f promote.sql
+with c as (
+  update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now())
+  where id = :'id' and email = :'email' returning id
+), p as (
+  update public.profiles set role = 'admin'
+  where id in (select id from c) returning id, role
+)
+select u.email, p.role, count(i.id) as logins
+from p join auth.users u using (id) left join auth.identities i on i.user_id = p.id group by u.email, p.role;
+~~~
+
+- **[[where id = … and email = …]]:** الاتنين لازم يتفقوا. نسخت id غلط؟ مفيش حاجة هتحصل.
+- **[[where id in (select id from c)]]:** الرفع بياخد اللي اتأكد في السطر اللي فوقه بس.
+- **[[coalesce]]:** لو أكّدت إيميلها قبلك، التاريخ الأصلي بيفضل.
+- **أمر واحد:** يا الاتنين يحصلوا يا ولا واحد.
+
+~~~text الإيميل فيه حرف غلط
+ email | role | logins 
+-------+------+--------
+(0 rows)
+~~~
+
+~~~text مظبوط
+       email       | role  | logins 
+-------------------+-------+--------
+ mona@example.test | admin |      1
+(1 row)
+~~~
+
+**صفر صفوف = وقّف واقرا.** ولو الـ profile مش موجود أصلًا هتشوف صفر برضه مع إن الإيميل اتأكد، عشان كده السؤال ٢ جه الأول. في الـ SQL Editor بتاع Supabase مفيش [[:'id']]، فاكتب القيم مكانها بين علامتين.
+
+والتأكيد الأخير مش من القاعدة: منى تدخل من صفحة الدخول الحقيقية وتفتح [[/admin]].
+
+---
+
+## ٤. هاجم: مين كمان يقدر؟
+
+كريم عميل عادي. هنلبس صلاحيته ونجرّب نفس التعديل:
+
+~~~sql attack.sql
+select id as karim from auth.users where email = 'karim@example.test' \gset
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', :'karim', true) \g /dev/null
+select role as before, (select count(*) from orders) as orders from profiles;
+update profiles set role = 'admin' where id = auth.uid() returning full_name, role;
+select count(*) as profiles_he_sees from profiles;
+rollback;
+~~~
+
+~~~text
+ before | orders 
+--------+--------
+ member |      1
+(1 row)
+
+ full_name | role  
+-----------+-------
+ Karim     | admin
+(1 row)
+
+ profiles_he_sees 
+------------------
+                3
+(1 row)
+~~~
+
+**كريم بقى أدمن**، وشاف بيانات الكل. من المتصفح ده سطر في الـ Console: [[supabase.from('profiles').update({ role: 'admin' }).eq('id', myId)]]، بالمفتاح العلني اللي في الصفحة.
+
+الـ policy شغالة زي ما اتكتبت: «عدّل صفك». والـ [[role]] عمود في صفه. الـ RLS بيختار **صفوف**، والأعمدة شغلة الـ [[GRANT]]:
+
+~~~sql close.sql
+revoke all on profiles from anon, authenticated;
+grant select, update (full_name) on profiles to authenticated;
+~~~
+
+~~~text نفس الهجوم بعد القفل
+ERROR:  permission denied for table profiles
+~~~
+
+وعشان القفل ميكسرش الموقع، جرّبنا تعديل الاسم، وزائر من غير حساب:
+
+~~~sql name.sql
+select id as karim from auth.users where email = 'karim@example.test' \gset
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', :'karim', true) \g /dev/null
+update profiles set full_name = 'Karim A.' where id = auth.uid() returning full_name, role;
+rollback;
+begin;
+set local role anon;
+select * from profiles;
+rollback;
+~~~
+
+~~~text
+ full_name |  role  
+-----------+--------
+ Karim A.  | member
+(1 row)
+
+ERROR:  permission denied for table profiles
+~~~
+
+وبعد ما اتقفل، **راجع مين أدمن دلوقتي**: لو حد استغلها قبلك، القفل مبيشيلوش.
+
+~~~sql
+select u.email, p.role from profiles p join auth.users u using (id) where p.role = 'admin';
+~~~
+
+~~~text
+       email       | role  
+-------------------+-------
+ mona@example.test | admin
+(1 row)
+~~~
+
+(وثائق Supabase بتفضّل حل تاني للمشاريع الجديدة: الأدوار في جدول لوحدها، والأعضاء مالهمش عليه أي صلاحية كتابة. نفس الفكرة، ومش هتنسى عمود. ومع صلاحيات الأعمدة خد بالك: عمود جديد مش بيتعدّل غير لما تزوّده في الـ grant.)
+
+## نضّف
+
+~~~bash
+docker stop q-lab-pg
+~~~
+
+وامسح أي سكربت اتعمل للمهمة وفيه كلمة سر، و [[grep -rlF "كلمة السر" .]] في فولدر المشروع: الملفات اللي git متجاهلها بتتنسي.`,
+          lines: [
+            R`قراية بس: مين موجود، والـ profile بييجي منين، ومين معاه يعدّل.`,
+            R`أكّد وارفع حساب واحد بالـ id والإيميل. الناتج لازم صف واحد.`,
+            R`نفس التعديل بصلاحية عميل عادي. لازم يترفض.`,
+            R`العميل يعدّل اسمه بس، وباقي الأعمدة مقفولة.`,
+          ],
+          sol: R`لو [[authenticated]] قدامه [[UPDATE]] وعندك policy تعديل «صفك»، يبقى أي عمود في الصف بيتعدّل من المتصفح: الدور، الرصيد، [[is_vip]]، تاريخ الاشتراك. القفل: [[revoke update]] وبعدها [[grant update (الأعمدة المسموحة)]].
+
+اتجرّب على postgres:18 في Docker. الـ schema [[auth]] هنا تقليد فيه اللي الدرس محتاجه بس. إنشاء الحساب من اللوحة و [[createUser]] من وثائق Supabase من غير تشغيل.`,
+          practice: [
+            { lvl: 'سريع', t: R`**الدور من التسجيل:** زميلك خلّى الـ trigger يقرا الدور من بيانات التسجيل عشان «الموظفين يسجّلوا بدورهم»:
+
+~~~sql
+values (new.id, new.raw_user_meta_data ->> 'full_name', coalesce(new.raw_user_meta_data ->> 'role', 'member'));
+~~~
+
+مين بيكتب [[raw_user_meta_data]]؟ اثبت المشكلة بتسجيل واحد.`, done: R`حساب جديد غريب طلع [[admin]]، وبالـ trigger بتاعنا طلع [[member]].`, sol: R`~~~sql meta.sql
+begin;
+create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, full_name, role)
+  values (new.id, new.raw_user_meta_data ->> 'full_name', coalesce(new.raw_user_meta_data ->> 'role', 'member'));
+  return new;
+end $$;
+select lab_signup('stranger@example.test', '{"full_name":"X","role":"admin"}') \g /dev/null
+select full_name, role from profiles where full_name = 'X';
+rollback;
+select lab_signup('stranger@example.test', '{"full_name":"X","role":"admin"}') \g /dev/null
+select full_name, role from profiles where full_name = 'X';
+delete from auth.users where email = 'stranger@example.test';
+~~~
+
+~~~text
+ full_name | role  
+-----------+-------
+ X         | admin
+(1 row)
+
+ full_name |  role  
+-----------+--------
+ X         | member
+(1 row)
+~~~
+
+اللي بيكتبها هو **اللي بيسجّل**: دي الـ [[data]] في [[signUp({ options: { data: { role: "admin" } } })]]. الجدول الأول بالـ trigger بتاع الزميل، والتاني بتاعنا.
+
+وقفل الأعمدة مش بينقذك هنا: الـ trigger [[security definer]]، بيكتب بصلاحية صاحبه. وثائق Supabase بتقول متستعملش [[user_metadata]] في أي قرار صلاحيات. اللي العضو ميقدرش يكتبه هو [[app_metadata]].` },
+            { lvl: 'تطبيق', t: R`**شاشة المدير محتاجة تغيّر الأدوار:** بعد القفل، منى نفسها (وهي أدمن) مش قادرة ترفع حد من لوحة الموقع، لأنها [[authenticated]] زي كريم. اكتب دالة [[set_role(p_id, p_role)]] تشتغل للأدمن بس، وجرّبها بـ ٣ أشخاص: منى، كريم، وزائر من غير حساب.`, done: R`منى بترفع هدى، وكريم والزائر بيترفضوا، وكل واحد برسالته.`, sol: R`~~~sql set-role.sql
+create function public.set_role(p_id uuid, p_role text) returns text language plpgsql security definer set search_path = '' as $$
+begin
+  if public.is_admin() is not true then raise exception 'admins only'; end if;
+  update public.profiles set role = p_role where id = p_id;
+  return case when found then p_role else 'no such member' end;
+end $$;
+revoke execute on function public.set_role(uuid, text) from public, anon;
+grant execute on function public.set_role(uuid, text) to authenticated;
+
+select id as hoda from profiles where full_name = 'Hoda' \gset
+select id as mona from profiles where full_name = 'Mona' \gset
+select id as karim from profiles where full_name = 'Karim' \gset
+\set VERBOSITY terse
+\pset tuples_only on
+set role authenticated;
+select set_config('request.jwt.claim.sub', :'mona', false) \g /dev/null
+\echo Mona
+select set_role(:'hoda', 'admin');
+select set_role(:'hoda', 'owner');
+\echo Karim
+select set_config('request.jwt.claim.sub', :'karim', false) \g /dev/null
+select set_role(:'karim', 'admin');
+\echo visitor
+set role anon;
+select set_role(:'karim', 'admin');
+~~~
+
+~~~text
+Mona
+ admin
+
+ERROR:  new row for relation "profiles" violates check constraint "profiles_role_check"
+Karim
+ERROR:  admins only
+visitor
+ERROR:  permission denied for function set_role
+~~~
+
+- **[[security definer]]** بتديها صلاحية صاحبها، فالفحص **جواها** هو الحارس الوحيد. من غيره تبقى فتحت الباب أوسع من الأول.
+- **[[is not true]]** بدل [[not is_admin()]]: لو الدالة رجّعت [[null]] لأي سبب، [[not null]] بـ [[null]] والـ [[if]] بيعدّيها.
+- **[[revoke … from public, anon]]:** أي دالة جديدة بتتولد مسموحة للكل. الزائر بيترفض من الباب، قبل ما الكود يشتغل.
+- الدور الغلط بيمسكه الـ [[check]] اللي على العمود.` },
+            { lvl: 'تحدي', t: R`**شيل أدمن من غير ما تسيب الموقع فاضي:** اكتب [[remove_admin(p_id)]] بترفض تشيل آخر أدمن. وبعدين هاجمها: أدمنين اتنين، وكل واحد بيتشال من ترمنال في نفس اللحظة.`, done: R`واحد بيتشال والتاني [[refused: last admin]]، وباقي أدمن واحد.`, sol: R`~~~sql remove.sql
+create or replace function public.remove_admin(p_id uuid) returns text language plpgsql set search_path = '' as $$
+begin
+  perform 1 from public.profiles where role = 'admin' order by id for update;       -- everyone who removes an admin waits here
+  if not exists (select 1 from public.profiles where role = 'admin' and id <> p_id) then return 'refused: last admin'; end if;
+  update public.profiles set role = 'member' where id = p_id and role = 'admin';
+  return case when found then 'removed' else 'was not an admin' end;
+end $$;
+revoke execute on function public.remove_admin(uuid) from public, anon, authenticated;
+~~~
+
+الاختبار (دورين أدمن، وشيلهم مع بعض):
+
+~~~bash
+q() { docker exec -i q-lab-pg psql -U postgres -At "$@"; }
+q -c "update profiles set role = 'admin' where full_name in ('Hoda', 'Mona')"
+for who in Hoda Mona; do
+  q -q -c "begin; select '$who: ' || remove_admin((select id from profiles where full_name = '$who')); select pg_sleep(1); commit" &
+done; wait
+q -c "select 'admins left: ' || count(*) from profiles where role = 'admin'"
+~~~
+
+~~~text remove-naive = نفس الدالة من غير سطر perform، و remove = الكاملة
+== remove-naive
+hoda: removed
+mona: removed
+admins left: 0
+== remove
+hoda: removed
+mona: refused: last admin
+admins left: 1
+~~~
+
+من غير القفل الاتنين بيعدّوا لنفس اللحظة، وكل واحد شايف التاني لسه أدمن، فبيتشالوا الاتنين. سطر [[perform 1 … for update]] بيمسك صفوف الأدمنز، والتاني بيستنى لحد ما الأول يخلّص، وبعدين **يعدّ من جديد**. و [[order by id]] عشان الاتنين يمسكوا الصفوف بنفس الترتيب وميقفلوش على بعض.
+
+و [[revoke execute]] في الآخر: دي مالهاش فحص أدمن جواها، فمتتندهش من المتصفح أصلًا.
+
+~~~text عضو عادي بيجرّبها
+ERROR:  permission denied for function remove_admin
+~~~` },
+          ],
+          ref: [
+            { t: "Supabase: User Management", url: "https://supabase.com/docs/guides/auth/managing-user-data" },
+            { t: "Supabase: Users", url: "https://supabase.com/docs/guides/auth/users" },
+            { t: "Supabase: Column Level Security", url: "https://supabase.com/docs/guides/database/postgres/column-level-security" },
+            { t: "Supabase: auth.admin.createUser", url: "https://supabase.com/docs/reference/javascript/auth-admin-createuser" },
+            { t: "PostgreSQL: WITH Queries", url: "https://www.postgresql.org/docs/current/queries-with.html" },
+          ],
+        },
 {
           cmd: "حفظ تقدّم كل مستخدم: الجدول والدمج",
           title: "جدول بيتكتب فيه من المتصفح مباشرة: grant و RLS وحد للطول وحد للعدد، كلهم متجرّبين في Postgres جوه Node من غير Docker. وبعدها السؤال الأصعب: بيانات الجهاز وبيانات الحساب مختلفين، مين يكسب؟",
