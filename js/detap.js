@@ -977,6 +977,12 @@ Staatsangehörigkeit | die Staatsangehörigkeit | الجنسية
 wäre | sein | Wie wäre es mit …? = ما رأيك في …؟ (قالب محفوظ للاقتراح)
 Gleiche | gleich | das Gleiche = الشيء نفسه
 Kurstag | der Kurstag | يوم الدورة
+gebacken | backen | خبز (hat gebacken)
+perfekt | - | ممتاز، كامل
+beschreibt | beschreiben | يصف
+innen | - | في الداخل
+geholfen | helfen | ساعد (hat geholfen)
+Fehlern | der Fehler | الخطأ (الجمع: die Fehler، وفي Dativ: den Fehlern)
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){
