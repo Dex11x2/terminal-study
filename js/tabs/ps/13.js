@@ -3775,6 +3775,24 @@ Application
 
 ---
 
+## ١٠. مين نادى مين؟ [[Get-PSCallStack]]
+
+~~~powershell
+function Inner { Get-PSCallStack | Select-Object -ExpandProperty Command }
+function Outer { Inner }
+Outer
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (من سكربت اسمه misc.ps1)
+Inner
+Outer
+misc.ps1
+~~~
+
+[[Get-PSCallStack]] بيرجّع سلسلة النداءات من الأحدث للأقدم: [[Inner]] اتنادت من [[Outer]]، و [[Outer]] اتنادت من السكربت. كل عنصر فيه كمان [[Location]] (الملف ورقم السطر) و [[Arguments]]. مفيد في دالة لوج: [[(Get-PSCallStack)[1].Command]] = اسم الدالة اللي نادت دالة اللوج.
+
+---
+
 ## الخلاصة
 
 | الحتة | معناها |
@@ -4031,6 +4049,32 @@ $b = Get-Greeting
 ~~~
 
 بس ده ترقيع. الصح إن الفانكشن ترجّع output من الأول.
+
+---
+
+## ٦. اسأل اليوزر: [[Read-Host]]
+
+[[Write-Host]] بيكتب لليوزر، و [[Read-Host]] بيقرا منه سطر:
+
+~~~powershell
+$name = Read-Host 'Project name'
+"got: [$name]"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 بالأمر echo 'site-a' | pwsh -NoProfile -File rh.ps1
+site-a
+got: [site-a]
+~~~
+
+في الترمنال العادي بيطبع [[Project name: ]] ويستنى لحد ما تكتب وتدوس Enter. هنا بعتنا الإجابة من الـ pipe عشان نقدر نسجّل الناتج، فظهرت الإجابة نفسها مكان السؤال.
+
+| الشكل | امتى |
+|---|---|
+| [[Read-Host 'سؤال']] | نص عادي. دايمًا بيرجّع **نص**، فلو عايز رقم: [[[int](Read-Host 'Count')]] |
+| [[Read-Host -AsSecureString]] | باسورد: بيطبع [[*]] مكان الحروف ويرجّع [[SecureString]] |
+| [[param([Parameter(Mandatory)]$Name)]] | الأحسن في السكربتات: PowerShell يسأل لوحده لو الـ parameter ناقص، والسكربت يشتغل من غير سؤال لو اتبعت |
+
+**الفخ:** سكربت فيه [[Read-Host]] بيقف ويستنى للأبد لو اشتغل من Task Scheduler أو من غير ترمنال. السكربتات اللي بتشتغل لوحدها خد قيمها من parameters أو ملف إعدادات.
 
 ---
 

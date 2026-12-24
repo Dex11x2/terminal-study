@@ -2028,6 +2028,46 @@ Function
 
 ---
 
+## ٨. الـ manifest: [[New-ModuleManifest]] و [[Test-ModuleManifest]] و [[Remove-Module]]
+
+~~~powershell
+New-Item -ItemType Directory LabKit -Force | Out-Null
+'function Get-Kit { "kit" }' | Set-Content LabKit\LabKit.psm1
+New-ModuleManifest -Path LabKit\LabKit.psd1 -RootModule LabKit.psm1 -ModuleVersion 1.2.0 -Author 'Lab' -FunctionsToExport Get-Kit
+$m = Test-ModuleManifest LabKit\LabKit.psd1
+"$($m.Name) $($m.Version) $($m.ExportedFunctions.Keys -join ',')"
+(Get-Content LabKit\LabKit.psd1 | Where-Object { $_ -match '^\s*(RootModule|ModuleVersion|FunctionsToExport)' }).Trim()
+Import-Module .\LabKit
+Get-Kit
+Remove-Module LabKit
+(Get-Command Get-Kit -ErrorAction SilentlyContinue).Count
+'@{ ModuleVersion = ''abc'' }' | Set-Content bad.psd1
+try { Test-ModuleManifest bad.psd1 -ErrorAction Stop } catch { $_.Exception.Message }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+LabKit 1.2.0 Get-Kit
+RootModule = 'LabKit.psm1'
+ModuleVersion = '1.2.0'
+FunctionsToExport = 'Get-Kit'
+kit
+0
+The 'ModuleVersion' member is not valid in the module manifest file 'C:\Users\student\lab\bad.psd1': Cannot convert value "abc" to type "System.Version". Error: "Version string portion was too short or too long. (Parameter 'input')"
+~~~
+
+في Windows PowerShell 5.1 نفس السطور، وآخر رسالة من غير [[(Parameter 'input')]].
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[New-ModuleManifest]] | يكتب ملف [[.psd1]] جنب الـ [[.psm1]]: النسخة والمؤلف والملف الأساسي ([[RootModule]]) والدوال اللي تطلع برّه ([[FunctionsToExport]]) |
+| [[Test-ModuleManifest]] | يقرا الـ manifest ويتأكد إنه سليم، ويرجّع الموديول بنسخته ودواله. [['abc']] كنسخة اترفضت |
+| [[Import-Module .\LabKit]] | الفولدر فيه [[LabKit.psd1]] بنفس اسمه، فاتحمّل من الـ manifest |
+| [[Remove-Module LabKit]] | يشيل الموديول من الجلسة (الملفات بتفضل)، فـ [[Get-Kit]] اختفت ([[0]]). مفيد بعد ما تعدّل الـ [[.psm1]]: [[Remove-Module]] ثم [[Import-Module]]، أو [[Import-Module -Force]] |
+
+[[FunctionsToExport]] صريحة أحسن من [[*]]: PowerShell يعرف دوال الموديول من غير ما يحمّله، والـ auto-loading يبقى أسرع. مشروع ٣ في وحدة «من سكربت لموديول» بيبني manifest كامل.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |

@@ -1598,6 +1598,11 @@ Manual
 The client cannot connect to the destination specified in the request. Verify that the service on the destination is running and is accepting requests. Consult the logs and documentation for the WS-Management service running on the destination, most commonly IIS or WinRM. If the destination is the WinRM service, run the following command on the destination to analyze and configure the WinRM service: "winrm quickconfig".
 ~~~
 
+| الأمر | بيسأل عن إيه |
+|---|---|
+| [[Get-Service WinRM]] | الخدمة اللي بتستقبل الـ remoting: حالتها ([[Status]]) وبتقوم إزاي ([[StartType]]) |
+| [[Test-WSMan]] | فيه حد بيرد على بروتوكول WS-Management على الجهاز ده (أو [[-ComputerName]] جهاز تاني)؟ لو آه بيرجّع نسخة البروتوكول، ولو لأ بيرمي الخطأ اللي فوق |
+
 [[Test-WSMan]] بيرجّع الخطأ كـ XML، فالـ [[-match]] بيطلّع جملة [[<f:Message>]] بس. الخلاصة: خدمة [[WinRM]] واقفة، فمحدش يقدر يوصل للجهاز ده بـ [[Enter-PSSession]] (وده الطبيعي على أي ويندوز لحد ما حد يشغّله).
 
 | الشرط (من about_Remote_Requirements وصفحة Enable-PSRemoting) | تفحصه بـ |
@@ -1609,6 +1614,42 @@ The client cannot connect to the destination specified in the request. Verify th
 | اليوزر عضو في Administrators أو Remote Management Users على الجهاز التاني | [[Get-LocalGroupMember Administrators]] هناك |
 
 بعد ما الشروط دي تتظبط، كمّل من §١ ([[Enable-PSRemoting]] على الجهاز اللي هيستقبل). وعلى PowerShell 7 مع SSH (§٦) مفيش WinRM خالص، والشرط يبقى خدمة [[sshd]] بس.
+
+---
+
+## ٨. جلسة بتفضل مفتوحة: [[New-PSSession]] و [[Get-PSSession]] و [[Remove-PSSession]]
+
+[[Invoke-Command -ComputerName]] بيفتح اتصال لكل أمر ويقفله. [[New-PSSession]] بيفتح **جلسة** تفضل عايشة، فالمتغيرات اللي فيها بتفضل بين الأوامر. الجهاز هنا مفيهوش WinRM شغّال (§٧)، فالتجربة بجلسة محلية بـ [[-UseWindowsPowerShell]] (7 بس) وهي نفس فكرة الجلسة البعيدة:
+
+~~~powershell
+$s = New-PSSession -UseWindowsPowerShell
+"$($s.Name -like 'WinPSCompatSession*' -or $s.Name -like 'Runspace*') $($s.State) $($s.ComputerName)"
+Invoke-Command -Session $s { $x = 41 }
+Invoke-Command -Session $s { $x + 1; $PSVersionTable.PSEdition }
+(Get-PSSession).Count
+Remove-PSSession $s
+(Get-PSSession).Count
+try { New-PSSession -ComputerName localhost -ErrorAction Stop } catch { ($_.Exception.Message -split '\. ')[0] }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+True Opened localhost
+42
+Desktop
+1
+0
+Connecting to remote server localhost failed with the following error message : The client cannot connect to the destination specified in the request
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[New-PSSession]] | يفتح جلسة. على جهاز تاني: [[New-PSSession -ComputerName LAB-PC -Credential $cred]] (WinRM) أو [[-HostName]] (SSH في 7) |
+| [[Invoke-Command -Session $s]] | ينفّذ جوه الجلسة: [[$x]] اتعرّف في أمر وفضل موجود في الأمر اللي بعده ([[42]]) |
+| [[Get-PSSession]] | الجلسات المفتوحة: [[1]] |
+| [[Remove-PSSession]] | يقفلها: [[0]]. الجلسة المفتوحة واخدة ذاكرة على الجهاز التاني، فاقفلها دايمًا |
+| آخر سطر | [[New-PSSession -ComputerName localhost]] فشل لأن WinRM واقف: نفس رسالة [[Test-WSMan]] في §٧ |
+
+و [[Enter-PSSession -Session $s]] بيدخلك جوه الجلسة نفسها تفاعليًا، و [[Exit-PSSession]] (أو [[exit]]) يرجّعك لجهازك والجلسة لسه مفتوحة، مش زي [[Enter-PSSession -ComputerName]] اللي بيقفلها لما تخرج (حسب التوثيق؛ الدخول التفاعلي مش متسجّل هنا).
 
 ---
 

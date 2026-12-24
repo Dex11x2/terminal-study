@@ -1,25 +1,20 @@
-# منهج PowerShell (ps): 500 من 843 بند متغطي (59٪)
+# منهج PowerShell (ps): 521 من 843 بند متغطي (61٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
-| cmdlets | 241 | 198 | 35 | 8 | 121 |
-| parameters | 399 | 99 | 70 | 230 | 315 |
+| cmdlets | 241 | 218 | 18 | 5 | 121 |
+| parameters | 399 | 100 | 69 | 230 | 315 |
 | مواضيع about_* | 112 | 112 | 0 | 0 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
-## cmdlets: ناقص 43
+## cmdlets: ناقص 23
 
-- **الـ remoting (الأساس)** ناقص: `New-PSSession`. مذكور من غير شرح: `Enable-PSRemoting` (3) `Exit-PSSession` (1) `Get-PSSession` (3) `Remove-PSSession` (1) `Test-WSMan` (2)
-- **الـ registry والـ properties** ناقص: `Remove-ItemProperty`. مذكور من غير شرح: `New-ItemProperty` (1) `Set-ItemProperty` (2)
-- **السكربتات والدوال والموديولات** ناقص: `Get-PSCallStack`. مذكور من غير شرح: `New-ModuleManifest` (3) `Remove-Module` (2) `Test-ModuleManifest` (1)
 - **الموديولات من الـ Gallery** ناقص: `Find-Module` `Update-Module` `Get-InstalledModule` `Uninstall-Module` `Find-PSResource`. مذكور من غير شرح: `Install-PSResource` (1)
-- **الـ jobs والأحداث** مذكور من غير شرح: `Stop-Job` (1) `Get-Event` (1) `Get-EventSubscriber` (2) `Register-EngineEvent` (1) `Unregister-Event` (2)
-- **الخرج والـ streams** مذكور من غير شرح: `Stop-Transcript` (2) `Read-Host` (17) `Write-Debug` (2) `Write-Information` (3)
-- **العمليات والخدمات** مذكور من غير شرح: `Wait-Process` (4)
-- **الأمان** مذكور من غير شرح: `ConvertFrom-SecureString` (1) `ConvertTo-SecureString` (2)
+- **الـ remoting (الأساس)** مذكور من غير شرح: `Enable-PSRemoting` (3) `Exit-PSSession` (1)
+- **الخرج والـ streams** مذكور من غير شرح: `Stop-Transcript` (2) `Write-Debug` (2) `Write-Information` (3)
 - **شكل الترمنال (PSReadLine)** مذكور من غير شرح: `Get-PSReadLineKeyHandler` (2)
 - **الشبكة (موديولات ويندوز)** مذكور من غير شرح: `Get-NetUDPEndpoint` (1) `Get-DnsClientCache` (1)
 - **الجدولة (موديولات ويندوز)** مذكور من غير شرح: `Get-ScheduledTask` (5)
@@ -27,7 +22,7 @@
 - **اليوزرز (موديولات ويندوز)** مذكور من غير شرح: `Get-LocalGroup` (1) `Get-LocalGroupMember` (3)
 - **Windows PowerShell 5.1 بس** مذكور من غير شرح: `Get-ComputerRestorePoint` (1) `Get-WmiObject` (1)
 
-## parameters: ناقص 300
+## parameters: ناقص 299
 
 - **Get-Help** ناقص: `Get-Help -Detailed` `Get-Help -Path` `Get-Help -ShowWindow`. مذكور من غير شرح: `Get-Help -Name` (1) `Get-Help -Parameter` (7)
 - **Get-Command** ناقص: `Get-Command -ArgumentList` `Get-Command -ExcludeModule` `Get-Command -ListImported` `Get-Command -ParameterType` `Get-Command -UseFuzzyMatching`. مذكور من غير شرح: `Get-Command -Name` (1)
@@ -70,7 +65,7 @@
 - **Test-Connection** ناقص: `Test-Connection -BufferSize` `Test-Connection -Delay` `Test-Connection -Detailed` `Test-Connection -IPv4` `Test-Connection -MaxHops` `Test-Connection -TargetName` `Test-Connection -Traceroute`
 - **Start-Job** ناقص: `Start-Job -ArgumentList` `Start-Job -Credential` `Start-Job -FilePath` `Start-Job -InitializationScript` `Start-Job -InputObject` `Start-Job -PSVersion` `Start-Job -WorkingDirectory`. مذكور من غير شرح: `Start-Job -Name` (1)
 - **Receive-Job** ناقص: `Receive-Job -Job` `Receive-Job -Keep`. مذكور من غير شرح: `Receive-Job -AutoRemoveJob` (1) `Receive-Job -Name` (2) `Receive-Job -Wait` (1)
-- **Invoke-Command** ناقص: `Invoke-Command -ArgumentList` `Invoke-Command -AsJob` `Invoke-Command -FilePath` `Invoke-Command -HideComputerName` `Invoke-Command -HostName` `Invoke-Command -KeyFilePath` `Invoke-Command -Options` `Invoke-Command -SSHConnection`. مذكور من غير شرح: `Invoke-Command -Credential` (1) `Invoke-Command -Session` (1)
+- **Invoke-Command** ناقص: `Invoke-Command -ArgumentList` `Invoke-Command -AsJob` `Invoke-Command -FilePath` `Invoke-Command -HideComputerName` `Invoke-Command -HostName` `Invoke-Command -KeyFilePath` `Invoke-Command -Options` `Invoke-Command -SSHConnection`. مذكور من غير شرح: `Invoke-Command -Credential` (1)
 - **Get-WinEvent** ناقص: `Get-WinEvent -ComputerName` `Get-WinEvent -FilterXml` `Get-WinEvent -FilterXPath` `Get-WinEvent -ListLog` `Get-WinEvent -ListProvider` `Get-WinEvent -Oldest` `Get-WinEvent -Path`. مذكور من غير شرح: `Get-WinEvent -LogName` (4)
 - **Get-CimInstance** ناقص: `Get-CimInstance -CimSession` `Get-CimInstance -ClassName` `Get-CimInstance -ComputerName` `Get-CimInstance -KeyOnly` `Get-CimInstance -Namespace` `Get-CimInstance -Property` `Get-CimInstance -Query`
 - **Compress-Archive** ناقص: `Compress-Archive -CompressionLevel` `Compress-Archive -Update`. مذكور من غير شرح: `Compress-Archive -Force` (1)

@@ -4575,6 +4575,53 @@ Loop: Sender=Timer Args=ElapsedEventArgs Id=LabTick2
 
 ---
 
+## ٨. إدارة الأحداث والـ jobs: [[Get-EventSubscriber]] و [[Get-Event]] و [[Unregister-Event]] و [[Register-EngineEvent]] و [[Stop-Job]]
+
+~~~powershell
+$j = Start-Job { Start-Sleep 30 }
+$j.State
+Stop-Job $j
+$j.State
+Remove-Job $j
+$t = [System.Timers.Timer]::new(100); $t.AutoReset = $false
+Register-ObjectEvent -InputObject $t -EventName Elapsed -SourceIdentifier LabQ
+(Get-EventSubscriber -SourceIdentifier LabQ).EventName
+$t.Start(); Start-Sleep -Milliseconds 500
+(Get-Event -SourceIdentifier LabQ).Count
+Get-Event -SourceIdentifier LabQ | Remove-Event
+(Get-Event -SourceIdentifier LabQ -ErrorAction SilentlyContinue).Count
+Unregister-Event LabQ
+(Get-EventSubscriber -ErrorAction SilentlyContinue | Where-Object SourceIdentifier -eq LabQ).Count
+$t.Dispose()
+Register-EngineEvent -SourceIdentifier Lab.Done -Action { Write-Host "got: $($Event.MessageData)" } | Out-Null
+New-Event -SourceIdentifier Lab.Done -MessageData 'backup finished' | Out-Null
+Start-Sleep -Milliseconds 300
+Unregister-Event Lab.Done
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+Running
+Stopped
+Elapsed
+1
+0
+0
+got: backup finished
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Stop-Job]] | يوقّف job شغّال: الحالة بقت [[Stopped]] بدل ما تستنى الـ 30 ثانية. وبعدها [[Remove-Job]] يشيله من اللستة |
+| [[Get-EventSubscriber]] | الاشتراكات اللي في الجلسة: مين مستني أنهي حدث ([[Elapsed]] هنا) |
+| [[Get-Event]] | الأحداث اللي وصلت ومستنية حد يسحبها (طابور). وصل [[1]] لأن مفيش [[-Action]] |
+| [[Remove-Event]] | يشيل الحدث من الطابور بعد ما تتعامل معاه، وإلا الطابور يكبر |
+| [[Unregister-Event]] | يلغي الاشتراك نفسه، فالعدد بقى [[0]] |
+| [[Register-EngineEvent]] | يشترك في حدث **PowerShell نفسه** أو حدث انت بتعمله بـ [[New-Event]]، مش حدث .NET object. و [[PowerShell.Exiting]] اسم جاهز بيتنادى لما الجلسة تقفل (من التوثيق) |
+
+الترتيب الصح في الآخر دايمًا: [[Unregister-Event]] ثم [[Remove-Job]] (لو فيه [[-Action]]) ثم [[Dispose()]] للـ object.
+
+---
+
 ## الخلاصة
 
 | السؤال | الجواب |

@@ -1764,6 +1764,39 @@ Get-SecretInfo
 
 ---
 
+## ٦. [[ConvertTo-SecureString]] و [[ConvertFrom-SecureString]]: الباسورد في ملف من غير ما يبان
+
+~~~powershell
+$sec = ConvertTo-SecureString 'Lab-Pass-1' -AsPlainText -Force
+$sec.GetType().Name
+$sec.Length
+$enc = ConvertFrom-SecureString $sec
+$enc.Length -gt 100
+$enc.Substring(0, 8)
+$back = ConvertTo-SecureString $enc
+[System.Net.NetworkCredential]::new('', $back).Password
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+SecureString
+10
+True
+01000000
+Lab-Pass-1
+~~~
+
+| السطر | بيعمل إيه |
+|---|---|
+| [[ConvertTo-SecureString 'نص' -AsPlainText -Force]] | يحوّل نص عادي لـ [[SecureString]]. [[-Force]] لازمة عشان يأكد إنك عارف إن النص كان مكشوف في السكربت. [[Length]] = عدد الحروف بس |
+| [[ConvertFrom-SecureString $sec]] | يطلّع نص **متشفّر** تقدر تحفظه في ملف. التشفير بـ DPAPI: مربوط باليوزر ده على الجهاز ده |
+| [[01000000]] | أول النص المتشفّر (رأس DPAPI)، وهو هو في كل مرة، والباقي بيتغيّر |
+| [[ConvertTo-SecureString $enc]] | من غير [[-AsPlainText]]: يفك النص المتشفّر ويرجّع [[SecureString]] |
+| [[NetworkCredential]]...[[.Password]] | يطلّع النص الأصلي، عشان نتأكد إنه رجع زي ما هو. متعملش كده في سكربت حقيقي |
+
+الاستخدام: [[Read-Host -AsSecureString \| ConvertFrom-SecureString \| Set-Content pass.txt]] مرة، وبعدين السكربت يقرا [[Get-Content pass.txt \| ConvertTo-SecureString]]. الملف ده مينفعش يتفك على جهاز تاني أو بيوزر تاني (حسب التوثيق، مااتجرّبش هنا لأنه محتاج يوزر تاني)، فمش بديل لـ vault في سيرفر.
+
+---
+
 ## الخلاصة
 
 | عايز | استخدم |

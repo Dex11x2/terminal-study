@@ -451,6 +451,13 @@ Remove-ItemProperty -Path HKCU:\Software\LabTool -Name Level           # امس�
 Remove-Item -Path HKCU:\Software\LabTool -Recurse                      # امسح الـ key باللي فيه
 ~~~
 
+| الأمر | بيعمل إيه في الريجستري |
+|---|---|
+| [[New-ItemProperty]] | يضيف value جديدة جوه key، بنوع [[-PropertyType]]. لو موجودة بيرفض إلا بـ [[-Force]] |
+| [[Set-ItemProperty]] | يغيّر قيمة value موجودة، بنفس نوعها |
+| [[Remove-ItemProperty]] | يمسح value واحدة ويسيب الـ key |
+| [[Remove-Item -Recurse]] | يمسح الـ key وكل اللي تحته |
+
 [[-PropertyType]] بيحدد نوع القيمة: [[String]] و [[DWord]] (رقم 32 بت) و [[QWord]] و [[MultiString]] و [[ExpandString]] و [[Binary]]. وقبل أي تعديل في [[HKLM:]] خد نسخة بـ [[reg export]].
 
 ---
