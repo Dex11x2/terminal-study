@@ -2064,7 +2064,7 @@ Sara: Ich habe noch ein paar Fragen. Die Miete ist siebenhundertsiebzig Euro war
 Wagner: Ja, mit Heizung und Wasser, aber ohne Strom. || نعم، مع التدفئة والماء، لكن دون الكهرباء.
 Sara: Ohne Strom? Also, den Strom bezahle ich extra? || دون الكهرباء؟ إذن أدفع الكهرباء وحدها؟
 Wagner: Richtig. Das sind ungefähr vierzig Euro im Monat. || صحيح. هذا نحو أربعين يورو في الشهر.
-Sara: Und ich kann am ersten März einziehen, ja? || ويمكنني أن أنتقل في الأول من مارس، صح؟
+Sara: Und ich kann am ersten März einziehen, ja? || ويمكنني أن أنتقل في الأول من مارس، أليس كذلك؟
 Wagner: Nein, nicht ganz. Die Wohnung ist erst am fünfzehnten fertig. || لا، ليس تمامًا. الشقة لن تكون جاهزة قبل الخامس عشر.
 Sara: Entschuldigung, meinen Sie den fünften oder den fünfzehnten? || عفوًا، هل تقصد الخامس أم الخامس عشر؟
 Wagner: Den fünfzehnten. Eins, fünf. || الخامس عشر. واحد، خمسة.
@@ -2160,7 +2160,7 @@ Meinen / Sie / den Balkon / oder / den Garten? || هل تقصد الشرفة أ�
 ## مقارنة بالعربية
 
 - **«يعني» = [[also]].** حين تقول في العربية «يعني الإيجار بدون كهرباء؟» فأنت تفعل ما تفعله سارة بالضبط. ولا تترجمها [[Das bedeutet]] كل مرة: [[Also, …?]] أقصر.
-- **«صح؟» = [[richtig?]] أو [[oder?]]** ومكانها آخر الجملة مثل العربية.
+- **«صحيح؟» = [[richtig?]] أو [[oder?]]** ومكانها آخر الجملة مثل العربية.
 - **لا تقل «نعم، نعم» وأنت لم تفهم.** كثير منّا يفعل ذلك من الأدب. والألماني يسمع [[Ja, ja]] فيظن أن كل شيء واضح، ثم تجد نفسك أمام اتفاق لم تقصده. والسؤال هنا يُحسب لك: يُظهر أنك دقيق.
 - **ما يُكتب أقوى مما يُقال.** قبل أن توقّع أو تدفع اطلب المعلومة مكتوبة: [[Können Sie mir das bitte schreiben?]]
 
@@ -2203,7 +2203,7 @@ Sara Ali || سارة علي
 ~~~speak
 f: Also, das Sofa und der Tisch bleiben hier? || إذن الأريكة والطاولة تبقيان هنا؟
 f: Ohne Strom? Also, den Strom bezahle ich extra? || دون الكهرباء؟ إذن أدفع الكهرباء وحدها؟
-f: Und ich kann am ersten März einziehen, ja? || ويمكنني أن أنتقل في الأول من مارس، صح؟
+f: Und ich kann am ersten März einziehen, ja? || ويمكنني أن أنتقل في الأول من مارس، أليس كذلك؟
 f: Entschuldigung, meinen Sie den fünften oder den fünfzehnten? || عفوًا، هل تقصد الخامس أم الخامس عشر؟
 f: Ja, sehr gern! || نعم، بكل سرور!
 ~~~

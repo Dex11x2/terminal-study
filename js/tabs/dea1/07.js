@@ -1764,7 +1764,7 @@ f: Ich glaube, ja. Mein Hals tut auch weh.
             mistakes: R`- [[Ich bin leid.]] الصحيح [[Das tut mir leid.]] أو [[Es tut mir leid.]]
 - [[Du Arme!]] لرجل: للرجل [[Du Armer!]]
 - [[Soll ich kochen für dich?]] المصدر في الآخر: [[Soll ich für dich kochen?]]
-- [[Gute Besserung]] لمن تعب من الشغل: قل [[Ruh dich aus!]] (استرح!).
+- [[Gute Besserung]] لمن تعب من العمل: قل [[Ruh dich aus!]] (استرح!).
 - نصائح كثيرة بدل المواساة: سؤال وعرض أفضل من خمس نصائح.`
           },
           try: R`هل تعرف شخصًا مريضًا أو متعبًا اليوم؟ اكتب له بالألمانية في دفترك رسالة من ثلاث جمل: أسف، وعرض محدد، وأمنية. ثم أرسل له الرسالة نفسها بلغته.`,
