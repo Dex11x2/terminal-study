@@ -5700,6 +5700,369 @@ number: 6 ms  |  bigint: 153 ms | نفس الناتج؟ true
           pre: [{ to: "js/number و NaN", why: R`أول مرة شفنا [[2n ** 53n + 1n]] وحد الـ [[MAX_SAFE_INTEGER]]` }, "js/Number: الثوابت والفحص والتحويل", "js/bitwise و shifts", { to: "js/JSON", why: R`[[JSON.stringify]] و [[JSON.parse]] والـ replacer والـ reviver` }]
         },
         {
+          cmd: "IBAN سليم ولا ناقصه رقم",
+          title: R`تراجع رقم IBAN قبل ما حد يحوّل عليه: باقي القسمة على ٩٧، ورقم أكبر من Number`,
+          pre: ["js/BigInt بعمق", "js/number و NaN"],
+          learn: R`تكتب فحص IBAN من عشرين سطر، وتقيس بيمسك إيه وبيفوّت إيه، وتقول للعميل الغلط فين بالظبط.`,
+          out: R`٢٤٣ غلطة برقم واحد، و ١٤ تبديلة رقمين جنب بعض: ولا واحدة عدّت. ومن ١٠٠ ألف رقم عشوائي عدّى ١٠٨٤.`,
+          desc: R`جمعية خيرية هتنشر رقم حسابها على الموقع. الرقم ٢٩ خانة، جالك في رسالة، وهتكتبه في صفحة هيحوّل منها ناس كتير. لو خانة واحدة غلط، التحويل هيترفض بعد أيام.
+
+الـ IBAN معمول عشان اللحظة دي: فيه رقمين مالهمش أي شغلانة غير إنهم يثبتوا إن الباقي متكتبش غلط. والفحص حسبة ابتدائي، بس JavaScript بتغلط فيها لو كتبتها بالطريقة الواضحة.`,
+          example: R`const iban = "GB82WEST12345698765432";
+const digits = [...iban.slice(4) + iban.slice(0, 4)].map((c) => parseInt(c, 36)).join("");
+console.log(BigInt(digits) % 97n);`,
+          try: R`في سطر [[BigInt]] بدّل [[BigInt(digits) % 97n]] بـ [[Number(digits) % 97]]. طلع كام؟ وليه مفيش error؟`,
+          deep: {
+            why: R`الفلوس اللي بتتبعت غلط بترجع بعد أيام وبعمولة، ولو الرقم الغلط طلع حساب حد تاني بترجع بصعوبة. والفحص ده بيحصل قبل كل ده، على جهاز اللي بيكتب.`,
+            how: R`الـ IBAN = حرفين دولة + **رقمين مراجعة** + رقم الحساب المحلي. البنك اختار الرقمين بحيث لو نقلت أول أربع خانات للآخر، وحوّلت الحروف لأرقام، وقسمت على ٩٧، الباقي يبقى **١**.
+
+ليه ٩٧؟ أكبر عدد أوّلي من خانتين. ده اللي بيخلّي تغيير أي رقم لوحده، أو تبديل رقمين جنب بعض، يغيّر الباقي دايمًا.`,
+            when: R`خانة IBAN في فورم، وقبل ما تنشر رقم في صفحة أو فاتورة، وفي القاعدة كـ [[CHECK]]. وفكرة رقم المراجعة هي هي في رقم الكارت (Luhn) وفي الباركود.`,
+            mistakes: R`[[Number(digits) % 97]]: غلط في صمت. تفتكر إن «سليم» معناها «الحساب موجود». تخزّنه بالمسافات. تقول للعميل «IBAN غلط» وبس، من غير ما تقوله الطول ناقص خانتين.`
+          },
+          teach: R`## الحسبة بإيدك
+
+المثال ده من المعيار نفسه: [[GB82 WEST 1234 5698 7654 32]].
+
+1. **شيل المسافات.** دي للعين بس.
+2. **انقل أول ٤ خانات للآخر:** [[WEST12345698765432GB82]].
+3. **حوّل كل حرف لرقمين:** ‏A=10 و B=11 ... Z=35. فـ W=32 و E=14 و S=28 و T=29.
+4. **الباقي من القسمة على 97** لازم يبقى 1.
+
+~~~js number.mjs
+const iban = "GB82WEST12345698765432";
+const moved = iban.slice(4) + iban.slice(0, 4);
+const digits = [...moved].map((c) => parseInt(c, 36)).join("");
+console.log("متنقول:", moved);
+console.log("أرقام: ", digits, "=", digits.length, "رقم");
+console.log("Number:", Number(digits) % 97);
+console.log("BigInt:", BigInt(digits) % 97n);
+~~~
+
+~~~text node number.mjs
+متنقول: WEST12345698765432GB82
+أرقام:  3214282912345698765432161182 = 28 رقم
+Number: 65
+BigInt: 1n
+~~~
+
+[[parseInt(c, 36)]] بتقرا الحرف كخانة في نظام ٣٦: الأرقام زي ما هي، و A بـ 10 لحد Z بـ 35. نفس الجدول المطلوب بالظبط.
+
+**و [[Number]] قالت 65.** العدد ٢٨ خانة، و [[Number]] بتحفظ حوالي ١٦ خانة بدقة والباقي بيتقرّب. قسمة عدد متقرّب بتدّي باقي مالوش علاقة. ومفيش error، فالفحص كان هيرفض **كل** الأرقام السليمة تقريبًا.
+
+---
+
+## الفحص الكامل
+
+~~~js iban.mjs
+// طول الـ IBAN ثابت لكل دولة. زوّد الدول اللي بتتعامل معاها
+const LENGTH = { EG: 29, SA: 24, AE: 23, DE: 22, GB: 22, FR: 27 };
+
+export const compact = (raw) => String(raw ?? "").replace(/[\s\u200e\u200f\u2066-\u2069-]/g, "").toUpperCase();
+
+export function mod97(text) {
+  let rest = 0;
+  for (const ch of text) {
+    const value = ch >= "A" ? ch.charCodeAt(0) - 55 : Number(ch);   // A=10 … Z=35
+    rest = (rest * (value > 9 ? 100 : 10) + value) % 97;
+  }
+  return rest;
+}
+
+export function checkIban(raw) {
+  const iban = compact(raw);
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(iban)) return { ok: false, why: "الشكل" };
+  const want = LENGTH[iban.slice(0, 2)];
+  if (!want) return { ok: false, why: "دولة مش في القايمة" };
+  if (iban.length !== want) return { ok: false, why: $__btالطول $__{iban.length} والمفروض $__{want}$__bt };
+  if (mod97(iban.slice(4) + iban.slice(0, 4)) !== 1) return { ok: false, why: "رقمين المراجعة" };
+  return { ok: true, iban };
+}
+
+export const show = (iban) => compact(iban).replace(/(.{4})(?=.)/g, "$1 ");
+~~~
+
+- **[[compact]]:** بتشيل المسافات والشرطات وحروف الاتجاه المستخبية (الرقم منسوخ من صفحة عربي)، وبتكبّر الحروف. [[raw ?? ""]] عشان [[null]] متوقّعهاش.
+- **[[mod97]] رقم رقم:** بدل ما نبني عدد ٢٨ خانة، بنمشي عليه زي القسمة المطوّلة. [[rest]] عمره ما بيعدّي 96، فأكبر رقم بيتكوّن 9635، وده آمن جدًا في [[Number]]. الحرف بيزوّد خانتين فبنضرب في 100، والرقم خانة فبنضرب في 10.
+- **الطول الأول:** كل دولة ليها طول ثابت، فالرسالة تبقى مفيدة. الستة دول من جدول الأطوال اللي في المراجع، وزوّد اللي محتاجه.
+- **دولة مش في القايمة = مرفوض.** لو عدّيتها، [[ZZ]] هتعدّي بالصدفة مرة من كل ٩٧.
+
+~~~js try.mjs
+import { checkIban, show } from "./iban.mjs";
+for (const raw of ["GB82 WEST 1234 5698 7654 32", "gb82west12345698765432", "GB82 WEST 1234 5698 7654 23", "GB82 WEST 1234 5698 7654", "EG38 0019 0005 0000 0000 2631 8000 2", "ZZ82 WEST 1234 5698 7654 32", "", null]) {
+  const r = checkIban(raw);
+  console.log(String(raw).padEnd(38), r.ok ? "سليم  " + show(r.iban) : "مرفوض: " + r.why);
+}
+~~~
+
+~~~text node try.mjs
+GB82 WEST 1234 5698 7654 32            سليم  GB82 WEST 1234 5698 7654 32
+gb82west12345698765432                 سليم  GB82 WEST 1234 5698 7654 32
+GB82 WEST 1234 5698 7654 23            مرفوض: رقمين المراجعة
+GB82 WEST 1234 5698 7654               مرفوض: الطول 20 والمفروض 22
+EG38 0019 0005 0000 0000 2631 8000 2   سليم  EG38 0019 0005 0000 0000 2631 8000 2
+ZZ82 WEST 1234 5698 7654 32            مرفوض: دولة مش في القايمة
+                                       مرفوض: الشكل
+null                                   مرفوض: الشكل
+~~~
+
+بص على التالت: آخر رقمين اتبدلوا (32 بقت 23)، واتمسك.
+
+---
+
+## بيمسك إيه بالظبط؟
+
+متصدّقنيش، هاجمه. خد IBAN سليم وبوّظه بكل الطرق اللي الإيد بتغلط بيها:
+
+~~~js attack.mjs
+import { checkIban, compact } from "./iban.mjs";
+const good = compact("EG38 0019 0005 0000 0000 2631 8000 2");
+let tried = 0, passed = 0;
+for (let i = 2; i < good.length; i++) for (let d = 0; d <= 9; d++) {
+  if (String(d) === good[i]) continue;
+  tried++; passed += checkIban(good.slice(0, i) + d + good.slice(i + 1)).ok;
+}
+console.log("رقم واحد غلط:      ", passed, "عدّوا من", tried);
+tried = passed = 0;
+for (let i = 2; i < good.length - 1; i++) {
+  if (good[i] === good[i + 1]) continue;
+  tried++; passed += checkIban(good.slice(0, i) + good[i + 1] + good[i] + good.slice(i + 2)).ok;
+}
+console.log("رقمين جنب بعض اتبدلوا:", passed, "عدّوا من", tried);
+let seed = 11; const rnd = () => (seed = (seed * 48271) % 2147483647) % 10;
+tried = 100000; passed = 0;
+for (let n = 0; n < tried; n++) passed += checkIban("EG" + Array.from({ length: 27 }, rnd).join("")).ok;
+console.log("أرقام عشوائية:      ", passed, "عدّوا من", tried);
+~~~
+
+~~~text node attack.mjs
+رقم واحد غلط:       0 عدّوا من 243
+رقمين جنب بعض اتبدلوا: 0 عدّوا من 14
+أرقام عشوائية:       1084 عدّوا من 100000
+~~~
+
+- غلطة في رقم واحد: **ولا واحدة** عدّت من ٢٤٣.
+- رقمين جنب بعض اتبدلوا: ولا واحدة.
+- أرقام أي كلام: عدّى حوالي ١٪ (واحد من ٩٧)، زي ما الحسبة بتقول.
+
+### اللي الفحص ده **ميعرفوش**
+
+| السؤال | الفحص بيرد؟ |
+|---|---|
+| الرقم اتكتب صح؟ | أيوه |
+| الحساب موجود ومفتوح؟ | لأ |
+| باسم مين؟ | لأ |
+| حد بدّل الرقم في الإيميل بحسابه هو؟ | لأ، ورقمه هيعدّي لأنه IBAN سليم |
+
+الأخيرة احتيال مشهور على الفواتير. فلو «رقم الحساب اتغيّر» جتلك في إيميل، أكّد بمكالمة على رقم **عندك من قبل**، مش الرقم اللي في الإيميل.
+
+---
+
+## العرض والتخزين والنسخ
+
+- **خزّن من غير مسافات**، بحروف كبيرة. شكل واحد يتقارن ويتعمله [[unique]].
+- **اعرض مجموعات من أربعة** ([[show]])، جوه [[<bdi dir="ltr">]]، عشان المجموعات متتقلبش في صفحة عربي.
+- **النسخ من غير مسافات**، لأن فيه تطبيقات بنوك بتقطع عند أول مسافة أو بترفضه:
+
+~~~live 170 170 pay.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بيانات التحويل</title>
+<style>
+  body { margin: 0; padding: 14px; font: 16px system-ui; }
+  #iban { font-family: ui-monospace, Consolas, monospace; background: #f1f5f9; padding: 6px 10px; border-radius: 8px; display: inline-block; }
+</style>
+</head>
+<body>
+<p>حوّل على الحساب ده (ظلّله وانسخه):</p>
+<bdi id="iban" dir="ltr">GB82 WEST 1234 5698 7654 32</bdi>
+<p id="out">لسه منسختش</p>
+<script>
+iban.addEventListener("copy", (e) => {
+  const clean = String(getSelection()).replace(/\s/g, "");
+  e.clipboardData.setData("text/plain", clean);
+  e.preventDefault();
+  out.textContent = "اللي في الحافظة: " + clean;
+});
+</script>
+</body>
+</html>
+~~~
+
+حدث [[copy]] بييجي قبل ما الحافظة تتكتب. [[setData]] بتحط النص اللي انت عايزه، و [[preventDefault]] بتمنع النسخ العادي يكتب فوقه. جرّبناه في Chrome: الحافظة فيها [[GB82WEST12345698765432]].
+
+### الـ IBAN لوحده يكفي؟
+
+من موقع البنك المركزي الأوروبي: SEPA منطقة ٤١ دولة أوروبية، التحويل **باليورو** بينهم زي المحلي. جوّاها الـ IBAN هو العنوان. برّاها التحويل بيمشي على شبكة SWIFT، وساعتها اللي بيبعت بيحتاج كمان كود البنك (BIC أو SWIFT)، وأحيانًا «بنك وسيط» البنك بتاعك بيقولك بياناته. متكتبهمش من دماغك: اطلبهم من البنك مكتوبين.
+
+## الخلاصة
+
+| اللي ميتلخبطش | |
+|---|---|
+| الباقي على 97 | لازم 1 |
+| [[Number]] على ٢٨ خانة | رقم غلط من غير error |
+| سليم | «متكتب صح»، مش «حساب حقيقي» |
+| التخزين | من غير مسافات. العرض بيها |`,
+          lines: [
+            R`المثال الرسمي من غير مسافات.`,
+            R`أول أربع خانات راحت للآخر، وكل حرف بقى رقمه (A=10 … Z=35)، والكل اتلزق في نص واحد.`,
+            R`[[BigInt]] بيمسك أي طول بدقة. الناتج [[1n]] يعني سليم، والـ [[n]] علامة إنه BigInt.`,
+          ],
+          sol: R`[[65]] بدل [[1n]]. مفيش error لأن [[Number]] بتقبل أي طول وبتقرّب لأقرب قيمة تقدر تخزّنها. العدد اللي اتقسم مش العدد اللي كتبته.
+
+كله اتشغّل في Node 24، والنسخ في Chrome 159. أرقام الـ IBAN هنا أمثلة معروفة من التوثيق أو متولّدة في الدرس، مش حسابات حد.`,
+          check: {
+            lang: "js",
+            starter: R`// رجّع true لو الـ IBAN سليم. المسافات مسموحة، والحروف الصغيرة كمان
+// (الطول حسب الدولة مش مطلوب هنا، بس الشكل والباقي أيوه)
+function isIban(raw) {
+  const iban = raw.replace(/\s/g, "");
+  const digits = [...iban.slice(4) + iban.slice(0, 4)].map((c) => parseInt(c, 36)).join("");
+  return Number(digits) % 97 === 1;
+}`,
+            tests: R`test("المثال الرسمي", () => expect(isIban("GB82 WEST 1234 5698 7654 32")).toBe(true));
+test("حروف صغيرة ومن غير مسافات", () => expect(isIban("gb82west12345698765432")).toBe(true));
+test("مصري", () => expect(isIban("EG38 0019 0005 0000 0000 2631 8000 2")).toBe(true));
+test("ألماني", () => expect(isIban("DE89 3704 0044 0532 0130 00")).toBe(true));
+test("رقم واحد اتغيّر", () => expect(isIban("GB82 WEST 1234 5698 7654 33")).toBe(false));
+test("رقمين اتبدلوا", () => expect(isIban("GB82 WEST 1234 5698 7645 32")).toBe(false));
+test("فاضي", () => expect(isIban("")).toBe(false));
+test("null مبتوقّعهاش", () => expect(isIban(null)).toBe(false));
+test("رموز غريبة", () => expect(isIban("GB82 WEST 1234 5698 7654 3!")).toBe(false));`,
+            solution: R`function isIban(raw) {
+  const iban = String(raw ?? "").replace(/\s/g, "").toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) return false;
+  let rest = 0;
+  for (const ch of iban.slice(4) + iban.slice(0, 4)) {
+    const value = parseInt(ch, 36);
+    rest = (rest * (value > 9 ? 100 : 10) + value) % 97;
+  }
+  return rest === 1;
+}`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** زميلك عنده IBAN غلط برقم، فقالك «هزوّد رقمين المراجعة لحد ما الفحص يقول سليم». هينجح؟ وبعد كام محاولة بالكتير؟ وإيه اللي هيحصل للتحويل؟`, done: R`عارف ليه الفحص ممكن «يتقنع» برقم غلط.`, sol: R`هينجح، وفي ٩٧ محاولة بالكتير، لأن لكل رقم حساب فيه رقمين مراجعة صح. بس كده بقى معاه IBAN **سليم الشكل** لحساب غلط.
+
+رقمين المراجعة معمولين يمسكوا غلطة الإيد، مش يثبتوا حاجة. لو الفحص رفض: ارجع للمصدر (ورقة البنك أو التطبيق) وانقل تاني. عمرك ما تعدّل رقم عشان الفحص يعدّي.` },
+            { lvl: 'تطبيق', t: R`**ابني العكس:** [[makeIban(country, account)]] بتحسب رقمين المراجعة. القاعدة: حط [[00]] مكانهم، احسب الباقي، والرقمين = ‏98 ناقص الباقي. محتاجها عشان تعمل بيانات تجربة للاختبارات من غير ما تاخد رقم حد.`, done: R`[[makeIban("GB", "WEST12345698765432")]] بترجّع المثال الرسمي، والتلاتة بيعدّوا من [[checkIban]].`, sol: R`~~~js make.mjs
+import { mod97, show, checkIban } from "./iban.mjs";
+// رقمين المراجعة: احسب الباقي و 00 مكانهم، وكمّل لـ 98
+export function makeIban(country, account) {
+  const check = 98 - mod97(account + country + "00");
+  return country + String(check).padStart(2, "0") + account;
+}
+for (const [country, account] of [["GB", "WEST12345698765432"], ["EG", "0099" + "0001" + "00000000000000042"], ["DE", "123456780000000001"]]) {
+  const iban = makeIban(country, account);
+  console.log(show(iban).padEnd(38), checkIban(iban).ok);
+}
+~~~
+
+~~~text node make.mjs
+GB82 WEST 1234 5698 7654 32            true
+EG54 0099 0001 0000 0000 0000 0004 2   true
+DE17 1234 5678 0000 0000 01            true
+~~~
+
+- **[[padStart(2, "0")]]** مهمة: لو الناتج 7 لازم يتكتب [[07]]. من غيرها الطول هينقص خانة، وده بيحصل مع ٨ قيم من ٩٧ (من 02 لـ 09)، فاختبار واحد غالبًا مش هيمسكه.
+- **ليه 98؟** إحنا عايزين الباقي النهائي 1، والـ [[00]] ناقصها [[97 + 1 - الباقي]].
+- دي أرقام متولّدة. متحطهاش في صفحة حقيقية ولا «على سبيل المثال»، لأن حد ممكن يحوّل عليها.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** رقم المراجعة بتاع الكارت (Luhn) أضعف من ٩٧. اكتب الاتنين على نفس الرقم من ١٦ خانة، وجرّب كل الأغلاط: رقم واحد، وتبديل اتنين جنب بعض، وتبديل اتنين بينهم رقم ([[1 2 3]] ← [[3 2 1]]). كام غلطة عدّت من كل واحد؟`, done: R`جدول بتلات صفوف وعمودين، وعارف أنهي نوع غلط Luhn مبيمسكوش.`, sol: R`~~~js compare.mjs
+const luhn = (n) => {
+  let sum = 0;
+  [...n].reverse().forEach((c, i) => { let d = Number(c); if (i % 2) { d *= 2; if (d > 9) d -= 9; } sum += d; });
+  return sum % 10;
+};
+const mod97 = (n) => { let rest = 0; for (const c of n) rest = (rest * 10 + Number(c)) % 97; return rest; };
+
+const swap = (n, i, j) => { const a = [...n]; [a[i], a[j]] = [a[j], a[i]]; return a.join(""); };
+const mistakes = {
+  "رقم واحد": (n) => [...n].flatMap((c, i) => [..."0123456789"].map((d) => n.slice(0, i) + d + n.slice(i + 1))),
+  "اتنين جنب بعض": (n) => [...n].slice(1).map((_, i) => swap(n, i, i + 1)),
+  "اتنين بينهم رقم": (n) => [...n].slice(2).map((_, i) => swap(n, i, i + 2)),
+};
+
+const n = "4090127736541892";
+for (const [name, make] of Object.entries(mistakes)) {
+  const wrong = make(n).filter((w) => w !== n);
+  const missed = (f) => wrong.filter((w) => f(w) === f(n)).length;
+  console.log(name.padEnd(16), "محاولات", String(wrong.length).padStart(3), "| Luhn فوّت", missed(luhn), "| ٩٧ فوّت", missed(mod97));
+}
+~~~
+
+~~~text node compare.mjs
+رقم واحد         محاولات 144 | Luhn فوّت 0 | ٩٧ فوّت 0
+اتنين جنب بعض    محاولات  14 | Luhn فوّت 2 | ٩٧ فوّت 0
+اتنين بينهم رقم  محاولات  13 | Luhn فوّت 13 | ٩٧ فوّت 0
+~~~
+
+- الاتنين بيمسكوا أي رقم واحد غلط.
+- Luhn بيفوّت تبديل [[09]] و [[90]] بس من التبديلات اللي جنب بعض.
+- وبيفوّت **كل** التبديلات اللي بينها رقم، لأن الخانتين بيتضربوا في نفس الرقم. و ٩٧ بيمسكهم كلهم.
+
+مش معنى كده إن Luhn «وحش»: هو رقم واحد زيادة بس، والتاني رقمين. واتعملوا لغلط الإيد، ومحدش فيهم حماية من حد **قاصد**.` },
+          ],
+          ref: [
+            { t: "Wikipedia: International Bank Account Number", url: "https://en.wikipedia.org/wiki/International_Bank_Account_Number" },
+            { t: "European Central Bank: SEPA", url: "https://www.ecb.europa.eu/paym/integration/retail/sepa/html/index.en.html" },
+            { t: "MDN: Number.MAX_SAFE_INTEGER", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER" },
+            { t: "MDN: copy event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/copy_event" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`const iban = "GB82WEST12345698765432";
+const moved = iban.slice(4) + iban.slice(0, 4);
+const digits = [...moved].map((c) => parseInt(c, 36)).join("");
+console.log("متنقول:", moved);
+console.log("أرقام: ", digits, "=", digits.length, "رقم");
+console.log("Number:", Number(digits) % 97);
+console.log("BigInt:", BigInt(digits) % 97n);
+// طول الـ IBAN ثابت لكل دولة. زوّد الدول اللي بتتعامل معاها
+const LENGTH = { EG: 29, SA: 24, AE: 23, DE: 22, GB: 22, FR: 27 };
+
+const compact = (raw) => String(raw ?? "").replace(/[\s\u200e\u200f\u2066-\u2069-]/g, "").toUpperCase();
+
+function mod97(text) {
+  let rest = 0;
+  for (const ch of text) {
+    const value = ch >= "A" ? ch.charCodeAt(0) - 55 : Number(ch);   // A=10 … Z=35
+    rest = (rest * (value > 9 ? 100 : 10) + value) % 97;
+  }
+  return rest;
+}
+
+function checkIban(raw) {
+  const iban = compact(raw);
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(iban)) return { ok: false, why: "الشكل" };
+  const want = LENGTH[iban.slice(0, 2)];
+  if (!want) return { ok: false, why: "دولة مش في القايمة" };
+  if (iban.length !== want) return { ok: false, why: $__btالطول $__{iban.length} والمفروض $__{want}$__bt };
+  if (mod97(iban.slice(4) + iban.slice(0, 4)) !== 1) return { ok: false, why: "رقمين المراجعة" };
+  return { ok: true, iban };
+}
+
+const show = (iban) => compact(iban).replace(/(.{4})(?=.)/g, "$1 ");
+const good = compact("EG38 0019 0005 0000 0000 2631 8000 2");
+let tried = 0, passed = 0;
+for (let i = 2; i < good.length; i++) for (let d = 0; d <= 9; d++) {
+  if (String(d) === good[i]) continue;
+  tried++; passed += checkIban(good.slice(0, i) + d + good.slice(i + 1)).ok;
+}
+console.log("رقم واحد غلط:      ", passed, "عدّوا من", tried);
+tried = passed = 0;
+for (let i = 2; i < good.length - 1; i++) {
+  if (good[i] === good[i + 1]) continue;
+  tried++; passed += checkIban(good.slice(0, i) + good[i + 1] + good[i] + good.slice(i + 2)).ok;
+}
+console.log("رقمين جنب بعض اتبدلوا:", passed, "عدّوا من", tried);
+let seed = 11; const rnd = () => (seed = (seed * 48271) % 2147483647) % 10;
+tried = 100000; passed = 0;
+for (let n = 0; n < tried; n++) passed += checkIban("EG" + Array.from({ length: 27 }, rnd).join("")).ok;
+console.log("أرقام عشوائية:      ", passed, "عدّوا من", tried);`, expect: ["Number: 65", "BigInt: 1n", "رقم واحد غلط:       0 عدّوا من 243", "رقمين جنب بعض اتبدلوا: 0 عدّوا من 14"] },
+          ],
+        },
+        {
           cmd: "الإعلان بيقول ٢٥٠ والدفع ٢٤٩٫٩٩",
           title: R`السعر في الإعلان ٢٥٠ وفي صفحة الدفع ٢٤٩٫٩٩، ولوحة التحكم بتقول إن إيراد الشهر «مجاني»`,
           pre: ["js/Number: toFixed و toString و toLocaleString", "js/number و NaN"],

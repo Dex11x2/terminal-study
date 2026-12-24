@@ -1867,6 +1867,371 @@ true false
 [[users.includes({ id: 1, ... })]] بترجّع false حتى لو الخصايص نفسها: includes بتقارن بالـ reference (زي ===)، والـ object اللي كتبته في القوسين object جديد مختلف عن اللي في الـ array. لو عايز تدوّر بالمحتوى استخدم [[users.some((u) => u.id === 1)]].`
         },
         {
+          cmd: "findIndex رجّعت ناقص واحد",
+          title: R`الباقة اتقفلت، والصفحة القديمة باعت غيرها: ‎-1 لما تستعمله كأنه مكان`,
+          pre: ["js/find و some و includes", { to: "js/&& و || و !", why: R`[[-1]] بتتحسب true` }],
+          learn: R`تعرف [[-1]] بتعمل إيه في كل دالة مصفوفات، وتكتب كود «يا المطلوب بالظبط يا مفيش»، وترتّب تغيير الداتا مع نشر الكود عشان مفيش دقيقة غلط بينهم.`,
+          out: R`نفس الباقة المقفولة: الكود القديم [[بيبيع 4 حصص بـ 700]]، والجديد [[مبيبيعش (null)]].`,
+          desc: R`كورس رسم فيه تلات باقات: ٤ و ٨ و ١٢ حصة. فيه صفحة إعلان قديمة بتبيع باقة الـ ٨ بس. الإدارة قفلت باقة الـ ٨ من لوحة التحكم. الصفحة القديمة مقالتش «العرض خلص»: فضلت شغالة، والزرار بقى بيبيع باقة الـ **٤**.
+
+مفيش error، والدفع بينجح. السبب كلمتين: [[Math.max(0, …)]]. حد كتبها عشان الصفحة «متقعش».`,
+          example: R`const open = [{ lessons: 4 }, { lessons: 12 }];
+console.log(open.findIndex((p) => p.lessons === 8));
+console.log(open[Math.max(0, open.findIndex((p) => p.lessons === 8))]);
+console.log(open.find((p) => p.lessons === 8) ?? null);`,
+          try: R`قبل ما تشغّل المثال اكتب توقعك للتلات سطور. وبعدين زوّد [[{ lessons: 8 }]] في الآخر وشغّله تاني.`,
+          deep: {
+            why: R`اللي بيقع بيتصلّح في ساعة، لأن حد هيبلّغ. اللي بيبيع **الحاجة الغلط** بيفضل شغال، وهتعرفه من عميل زعلان بعد أسبوع.`,
+            how: R`[[findIndex]] و [[indexOf]] لازم يرجّعوا رقم، ومفيش مكان اسمه «مش موجود»، فاختاروا [[-1]]. والمشكلة إن [[-1]] رقم عادي: [[at]] و [[slice]] و [[splice]] بيفهموه **«آخر واحد»**، و [[if]] بتشوفه [[true]]. فالإجابة «مش لاقي» بتتحوّل لـ «لقيت حاجة تانية».`,
+            when: R`كل مرة تكتب [[findIndex]] أو [[indexOf]] أو [[lastIndexOf]] اسأل: السطر اللي بعده بيعمل إيه لو رجّعت [[-1]]؟ ولو انت عايز العنصر نفسه مش مكانه، [[find]] أسلم.`,
+            mistakes: R`[[if (i)]] بدل [[if (i !== -1)]]: بتعدّي [[-1]] وبترفض أول عنصر (المكان [[0]]). قيمة احتياطية في مكان فيه فلوس. تقفل الباقة في القاعدة قبل ما الكود الجديد ينزل. وتقول «العرض خلص» لما الطلب نفسه يفشل.`
+          },
+          teach: R`## الكود القديم
+
+~~~js old.mjs
+// صفحة إعلان قديمة: بتبيع باقة الـ ٨ حصص، وبتعرض أول باقة لو حصلت مشكلة
+export function pick(packs) {
+  const open = packs.filter((p) => p.open);
+  const i = Math.max(0, open.findIndex((p) => p.lessons === 8));
+  return open[i];
+}
+~~~
+
+- [[filter]] سابت المفتوح بس.
+- [[findIndex]] بتدوّر على باقة الـ ٨. مقفولة، فمش في القايمة: [[-1]].
+- [[Math.max(0, -1)]] = [[0]]، و [[open[0]]] هي باقة الـ ٤.
+
+والكاتب كان قصده خير: من غيرها [[open[-1]]] بـ [[undefined]]، والسطر اللي بعده بيقع بـ [[Cannot read properties of undefined]]. شال الـ error وسابها تبيع.
+
+---
+
+## التضييق
+
+**١. الصفحة ولا القاعدة؟** لوحة التحكم بتقول مقفولة. افتح رد الـ API: باقة الـ ٨ فعلًا مش فيه. الداتا سليمة.
+
+**٢. الزرار جاب الباقة منين؟** من الرد نفسه، فيه ٤ و ١٢. يبقى الكود **اختار** ٤.
+
+**٣. مين اللي بيختار؟** دالة واحدة. جرّبها على التلات حالات، بالقديم والجديد:
+
+~~~js new.mjs
+// يا إما الباقة المطلوبة بالظبط، يا إما مفيش بيع
+export function pick(packs) {
+  return packs.find((p) => p.open && p.lessons === 8) ?? null;
+}
+
+export function pageFor(result) {
+  if (!result.ok) return { state: "failed", text: "مقدرناش نجيب الأسعار. جرّب تاني أو كلّمنا.", button: null };
+  const pack = pick(result.packs);
+  if (!pack) return { state: "closed", text: "العرض خلص. شوف باقي الباقات.", button: null };
+  return { state: "open", text: $__bt$__{pack.lessons} حصص بـ $__{pack.price} جنيه$__bt, button: $__btاشترك بـ $__{pack.price}$__bt };
+}
+~~~
+
+~~~js matrix.mjs
+import { pick as oldPick } from "./old.mjs";
+import { pick as newPick } from "./new.mjs";
+
+const before = [
+  { lessons: 4, price: 700, open: true },
+  { lessons: 8, price: 1250, open: true },
+  { lessons: 12, price: 1700, open: true },
+];
+const after = before.map((p) => (p.lessons === 8 ? { ...p, open: false } : p));
+
+for (const [data, packs] of [["الباقة مفتوحة", before], ["الباقة مقفولة", after], ["القايمة فاضية", []]]) {
+  for (const [code, pick] of [["الكود القديم", oldPick], ["الكود الجديد", newPick]]) {
+    const pack = pick(packs);
+    console.log($__bt$__{data} | $__{code} → $__{pack ? $__btبيبيع $__{pack.lessons} حصص بـ $__{pack.price}$__bt : "مبيبيعش (" + pack + ")"}$__bt);
+  }
+}
+~~~
+
+~~~text node matrix.mjs
+الباقة مفتوحة | الكود القديم → بيبيع 8 حصص بـ 1250
+الباقة مفتوحة | الكود الجديد → بيبيع 8 حصص بـ 1250
+الباقة مقفولة | الكود القديم → بيبيع 4 حصص بـ 700
+الباقة مقفولة | الكود الجديد → مبيبيعش (null)
+القايمة فاضية | الكود القديم → مبيبيعش (undefined)
+القايمة فاضية | الكود الجديد → مبيبيعش (null)
+~~~
+
+السطر التالت هو البلاغ. والجدول ده أهم من التصليح نفسه: كود × داتا. أي خانة فيه ممكن تحصل في الحقيقة.
+
+---
+
+## التصليح
+
+[[find]] بترجّع العنصر نفسه أو [[undefined]]. مفيش رقم في النص يتفهم غلط. و [[?? null]] بتقول للي بعدك: «مفيش باقة» دي إجابة مقصودة، مش نسيان.
+
+و [[pageFor]] فيها تلات حالات مش اتنين:
+
+| الحالة | العميل يشوف |
+|---|---|
+| الطلب فشل | «مقدرناش نجيب الأسعار» |
+| الطلب نجح والباقة مش فيه | «العرض خلص» |
+| الباقة موجودة ومفتوحة | السعر والزرار |
+
+لو دمجت الأولانيين، أول مرة السيرفر يهنّج الصفحة هتقول لكل الناس إن العرض خلص، وهتخسرهم.
+
+~~~js page.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { pageFor } from "./new.mjs";
+
+const packs = [{ lessons: 4, price: 700, open: true }, { lessons: 8, price: 1250, open: true }];
+const closed = packs.map((p) => ({ ...p, open: p.lessons !== 8 }));
+
+test("open: the button carries the same price as the text", () => {
+  const page = pageFor({ ok: true, packs });
+  assert.equal(page.button, "اشترك بـ 1250");
+  assert.match(page.text, /1250/);
+});
+test("closed: nothing is sold, not even another pack", () => assert.equal(pageFor({ ok: true, packs: closed }).button, null));
+test("deleted from the list: same as closed", () => assert.equal(pageFor({ ok: true, packs: [] }).state, "closed"));
+test("a failed request never says the offer is over", () => {
+  const page = pageFor({ ok: false });
+  assert.equal(page.state, "failed");
+  assert.equal(page.button, null);
+});
+~~~
+
+~~~text node --test page.test.mjs
+✔ open: the button carries the same price as the text
+✔ closed: nothing is sold, not even another pack
+✔ deleted from the list: same as closed
+✔ a failed request never says the offer is over
+~~~
+
+---
+
+## الترتيب: الداتا الأول ولا الكود؟
+
+الكود بينزل في لحظة، والباقة بتتقفل في لحظة **تانية**. بينهم دقايق أو ساعات. بص على الجدول تاني كأنه خط زمن:
+
+| الترتيب | الحالة اللي في النص | العميل |
+|---|---|---|
+| قفلت الباقة، وبعدين نزّلت الكود | كود قديم + باقة مقفولة | **بيشتري الغلط** |
+| نزّلت الكود، وبعدين قفلت الباقة | كود جديد + باقة مفتوحة | بيشتري الصح |
+
+القاعدة: نزّل الأول كود **يستحمل الحالتين**، وبعدين غيّر الداتا.
+
+وفاضل واحد: عميل فاتح الصفحة من الصبح. المتصفح عنده الكود **القديم** لحد ما يعمل refresh، والنشر مبيلمسهوش. فالصفحة عمرها ما تبقى خط الدفاع الأخير: السيرفر وقت الشرا لازم يتأكد إن رقم الباقة اللي جاي **مفتوح**، ويحسب السعر بنفسه. ده درس «المبلغ جه من التطبيق» في كورس الأمان.
+
+---
+
+## ‎-1 في باقي الدوال
+
+~~~js minus.mjs
+const list = ["ألف", "باء", "تاء"];
+const i = list.indexOf("جيم");
+console.log("indexOf:         ", i);
+console.log("list[i]:         ", list[i]);
+console.log("list.at(i):      ", list.at(i));
+console.log("splice(i, 1):    ", [...list].toSpliced(i, 1).join("، "));
+console.log("slice(0, i):     ", list.slice(0, i).join("، "));
+console.log("Math.max(0, i):  ", list[Math.max(0, i)]);
+console.log("if (i):          ", i ? "دخل" : "مدخلش");
+console.log("if (!~i):        ", !~i ? "مش موجود" : "موجود");
+const file = "README";
+console.log("الاسم من غير امتداد:", file.slice(0, file.lastIndexOf(".")));
+~~~
+
+~~~text node minus.mjs
+indexOf:          -1
+list[i]:          undefined
+list.at(i):       تاء
+splice(i, 1):     ألف، باء
+slice(0, i):      ألف، باء
+Math.max(0, i):   ألف
+if (i):           دخل
+if (!~i):         مش موجود
+الاسم من غير امتداد: READM
+~~~
+
+- **[[list[-1]]]** بـ [[undefined]]، و **[[list.at(-1)]]** آخر عنصر. حرفين فرق.
+- **[[splice(-1, 1)]]** بتمسح **آخر** عنصر، و [[slice(0, -1)]] بتشيله. ده أشهر شكل للباج: «دوست مسح مرتين فاتمسحت حاجة تانية».
+- **[[if (i)]]** دخلت، لأن أي رقم غير الصفر [[true]].
+- آخر سطر: ملف من غير نقطة اسمه بقى [[READM]].
+
+## الخلاصة
+
+| عايز إيه | اكتب |
+|---|---|
+| العنصر نفسه | [[find(…)]] و [[?? null]] |
+| موجود ولا لأ | [[some]] أو [[includes]] |
+| مكانه عشان تعدّله | [[findIndex]] وبعدها على طول [[if (i === -1) return]] |
+| قايمة من غيره | [[filter]]: لو مش موجود مبتعملش حاجة |`,
+          lines: [
+            R`القايمة بعد ما باقة الـ ٨ اتقفلت: فاضل ٤ و ١٢.`,
+            R`[[-1]]: مش موجودة.`,
+            R`[[{ lessons: 4 }]]: ‎-1 بقت 0، وأول باقة في القايمة طلعت كأنها المطلوبة.`,
+            R`[[null]]: مفيش. واللي بعده لازم يتعامل معاها.`,
+          ],
+          sol: R`[[-1]] ثم [[{ lessons: 4 }]] ثم [[null]]. وبعد ما تزوّد الـ ٨: [[2]] ثم [[{ lessons: 8 }]] ثم [[{ lessons: 8 }]]. يعني طول ما الباقة موجودة الكودين زي بعض، وده سبب إن الغلطة عدّت من أي تجربة عادية.
+
+كله من Node 24، وصفحة السلة من Chrome 159.`,
+          check: {
+            lang: "js",
+            starter: R`// شيل العنصر اللي رقمه id من السلة وزوّد الكمية لو موجود. رجّع مصفوفة جديدة، ومتلمسش الأصلية
+// qty بتتزوّد بـ delta، ولو وصلت 0 أو أقل العنصر يتشال. id مش موجود = نفس السلة من غير تغيير
+function changeQty(cart, id, delta) {
+  const i = cart.findIndex((it) => it.id === id);
+  const next = [...cart];
+  next[i] = { ...next[i], qty: next[i].qty + delta };
+  if (next[i].qty <= 0) next.splice(i, 1);
+  return next;
+}`,
+            tests: R`const cart = [{ id: 11, qty: 2 }, { id: 12, qty: 1 }, { id: 13, qty: 5 }];
+test("زوّد واحد", () => expect(changeQty(cart, 13, 1)).toEqual([{ id: 11, qty: 2 }, { id: 12, qty: 1 }, { id: 13, qty: 6 }]));
+test("أول عنصر في القايمة", () => expect(changeQty(cart, 11, -1)).toEqual([{ id: 11, qty: 1 }, { id: 12, qty: 1 }, { id: 13, qty: 5 }]));
+test("وصل صفر يتشال", () => expect(changeQty(cart, 12, -1)).toEqual([{ id: 11, qty: 2 }, { id: 13, qty: 5 }]));
+test("id مش موجود: السلة زي ما هي", () => expect(changeQty(cart, 99, -1)).toEqual(cart));
+test("سلة فاضية", () => expect(changeQty([], 11, 1)).toEqual([]));
+test("الأصلية متلمستش", () => expect(cart).toEqual([{ id: 11, qty: 2 }, { id: 12, qty: 1 }, { id: 13, qty: 5 }]));`,
+            solution: R`function changeQty(cart, id, delta) {
+  return cart
+    .map((it) => (it.id === id ? { ...it, qty: it.qty + delta } : it))
+    .filter((it) => it.qty > 0);
+}`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**لاقي الباج بالدوس:** الزرار بيشيل القلم. دوس عليه مرتين.
+
+~~~live 190 190 cart.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سلة</title>
+<style> body { margin: 0; padding: 14px; font: 16px system-ui; } li { margin-bottom: 6px; } button { font: inherit; } </style>
+</head>
+<body>
+<ul id="cart"></ul>
+<p id="msg">دوس «شيل القلم» مرتين.</p>
+<button id="remove">شيل القلم</button>
+<script>
+const items = [{ id: 11, name: "كراسة" }, { id: 12, name: "قلم" }, { id: 13, name: "مسطرة" }];
+const draw = () => cart.replaceChildren(...items.map((it) => Object.assign(document.createElement("li"), { textContent: it.name })));
+remove.onclick = () => {
+  const i = items.findIndex((it) => it.id === 12);
+  items.splice(i, 1);
+  draw();
+  msg.textContent = $__btالباقي: $__{items.map((it) => it.name).join("، ") || "ولا حاجة"}$__bt;
+};
+draw();
+</script>
+</body>
+</html>
+~~~
+
+إيه اللي حصل للمسطرة؟ وصلّحها بطريقتين.`, done: R`الدوسة التانية مبتشيلش حاجة.`, sol: R`~~~text بعد كل دوسة
+1 الباقي: كراسة، مسطرة
+2 الباقي: كراسة
+3 الباقي: ولا حاجة
+~~~
+
+الدوسة التانية: القلم مش موجود، [[findIndex]] بـ [[-1]]، و [[splice(-1, 1)]] مسحت **آخر** واحد.
+
+~~~js الطريقة الأولى
+const i = items.findIndex((it) => it.id === 12);
+if (i !== -1) items.splice(i, 1);
+~~~
+
+~~~js الطريقة التانية
+items = items.filter((it) => it.id !== 12);   // وتتغيّر const لـ let
+~~~
+
+التانية بتبني قايمة جديدة، ولو مفيش حاجة تتشال بترجع زي ما هي من غير أي شرط تنساه. **الغلط الشائع:** [[if (i > 0)]]: كده أول عنصر في السلة عمره ما هيتشال.` },
+            { lvl: 'تطبيق', t: R`**رتّب الخطوات:** الإدارة عايزة تغيّر اسم حقل السعر في الـ API من [[price]] لـ [[amount]]. فيه صفحة بتقراه، والاتنين بينزلوا لوحدهم. اكتب ترتيب نشر مفيهوش ولا لحظة الصفحة بتعرض فيها [[undefined]]. واعمل جدول كود × داتا.`, done: R`كل صف في الجدول بيطلع رقم، ومعاك ٣ خطوات مرتبة.`, sol: R`نفس فكرة الدرس: خطوة بتستحمل القديم والجديد في النص.
+
+1. الصفحة تنزل بـ [[const price = p.amount ?? p.price;]].
+2. الـ API ينزل بالاسم الجديد.
+3. بعد ما الكل يتحدّث (ومتنساش التابات المفتوحة)، تنزل الصفحة بـ [[p.amount]] بس.
+
+~~~js rename.mjs
+const pages = {
+  "صفحة قديمة": (p) => p.price,
+  "صفحة بتستحمل": (p) => p.amount ?? p.price,
+  "صفحة جديدة": (p) => p.amount,
+};
+const apis = { "API قديم": { price: 0 }, "API جديد": { amount: 0 } };
+for (const [page, read] of Object.entries(pages)) for (const [api, data] of Object.entries(apis)) console.log(page.padEnd(13), "|", api, "|", read(data));
+~~~
+
+~~~text node rename.mjs
+صفحة قديمة    | API قديم | 0
+صفحة قديمة    | API جديد | undefined
+صفحة بتستحمل  | API قديم | 0
+صفحة بتستحمل  | API جديد | 0
+صفحة جديدة    | API قديم | undefined
+صفحة جديدة    | API جديد | 0
+~~~
+
+صفين بيطلعوا [[undefined]]: «صفحة قديمة + API جديد» و «صفحة جديدة + API قديم». يعني لا ده ينفع ينزل الأول ولا ده. الصفحة اللي بتستحمل الاتنين هي الجسر اللي في النص. وفاضل اللي فاتح تاب قديمة بعد خطوة ٢: لو ده مهم، خلّي الـ API يبعت **الاسمين** أسبوع.
+
+[[??]] مش [[||]]: باقة مجانية [[amount: 0]]، و [[||]] كانت هتسيبها وتاخد القديم.` },
+            { lvl: 'تحدي', t: R`**دوّر على إخواتها:** اكتب سكربت بيقرا ملفات [[.js]] ويطلّع كل سطر فيه [[findIndex]] أو [[indexOf]] والسطر اللي بعده أو نفسه مفيهوش [[-1]] ولا [[< 0]] ولا [[>= 0]]. جرّبه على [[old.mjs]] و [[new.mjs]] وملف فيه الصح والغلط.`, done: R`بيمسك السطر الغلط في [[old.mjs]]، وساكت على [[new.mjs]] وعلى اللي فيه فحص، وبيخرج بـ 1.`, sol: R`~~~js scan.mjs
+import fs from "node:fs";
+
+let found = 0;
+for (const file of process.argv.slice(2)) {
+  const lines = fs.readFileSync(file, "utf8").split("\n");
+  lines.forEach((line, i) => {
+    if (!/\.(findIndex|indexOf|lastIndexOf)\(/.test(line)) return;
+    const near = line + " " + (lines[i + 1] ?? "");
+    if (/-1|<\s*0|>=\s*0/.test(near)) return;
+    console.log($__bt$__{file}:$__{i + 1} $__{line.trim()}$__bt);
+    found++;
+  });
+}
+console.log(found ? $__bt$__{found} مكان محتاج مراجعة$__bt : "مفيش");
+process.exitCode = found ? 1 : 0;
+~~~
+
+~~~js sample.mjs
+export function rename(list, id, name) {
+  const i = list.findIndex((x) => x.id === id);
+  if (i === -1) return list;
+  return list.with(i, { ...list[i], name });
+}
+export const baseName = (file) => file.slice(0, file.lastIndexOf("."));
+~~~
+
+~~~text node scan.mjs old.mjs new.mjs sample.mjs
+old.mjs:4 const i = Math.max(0, open.findIndex((p) => p.lessons === 8));
+sample.mjs:6 export const baseName = (file) => file.slice(0, file.lastIndexOf("."));
+2 مكان محتاج مراجعة
+~~~
+
+- ده **بيشاور** بس. فيه سطر عنده فحص بعد تلات سطور هيطلع هنا برضه. اقراهم، متصلّحش آليًا.
+- [[old.mjs]] اتمسك مع إن الفحص شكله موجود: [[Math.max(0, …)]] مش فحص، دي إخفاء.
+- في مشروع حقيقي شغّله على [[$(git ls-files "*.js")]] عشان ينط [[node_modules]].` },
+          ],
+          ref: [
+            { t: "MDN: Array.prototype.findIndex()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex" },
+            { t: "MDN: Array.prototype.splice()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice" },
+            { t: "MDN: Array.prototype.at()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/at" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`const list = ["ألف", "باء", "تاء"];
+const i = list.indexOf("جيم");
+console.log("indexOf:         ", i);
+console.log("list[i]:         ", list[i]);
+console.log("list.at(i):      ", list.at(i));
+console.log("splice(i, 1):    ", [...list].toSpliced(i, 1).join("، "));
+console.log("slice(0, i):     ", list.slice(0, i).join("، "));
+console.log("Math.max(0, i):  ", list[Math.max(0, i)]);
+console.log("if (i):          ", i ? "دخل" : "مدخلش");
+console.log("if (!~i):        ", !~i ? "مش موجود" : "موجود");
+const file = "README";
+console.log("الاسم من غير امتداد:", file.slice(0, file.lastIndexOf(".")));
+const open = [{ lessons: 4 }, { lessons: 12 }];
+console.log("قديم:", open[Math.max(0, open.findIndex((p) => p.lessons === 8))].lessons);
+console.log("جديد:", open.find((p) => p.lessons === 8) ?? null);`, expect: ["list.at(i):       تاء", "splice(i, 1):     ألف، باء", "الاسم من غير امتداد: READM", "قديم: 4", "جديد: null"] },
+          ],
+        },
+        {
           cmd: "sort و toSorted",
           title: "ليه [10, 1, 2].sort() بتطلع [1, 10, 2]؟",
           desc: R`[[sort()]] من غير دالة بتحوّل العناصر لـ strings وترتّبها كنصوص، فـ "10" قبل "2". للأرقام لازم تبعت دالة مقارنة: [[(a, b) => a - b]] تصاعدي.
