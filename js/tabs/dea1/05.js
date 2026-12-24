@@ -1360,7 +1360,7 @@ Wann ziehst du um? || (٤) متى ستنتقل إلى سكن آخر؟
               done: R`تحية للعائلة، وتهنئة لابنهم ([[Alles Gute für …]])، و [[Kein Problem]]، وعرض مساعدة بـ [[Ich kann Ihnen … helfen]] أو [[Kann ich Ihnen helfen?]] (Dativ)`,
               sol: R`~~~de
 Liebe Familie Özdemir, || عائلة أوزدمير العزيزة،
-alles Gute für Ihren Sohn! Kein Problem. || نتمنى لابنكم كل خير! لا مشكلة.
+alles Gute für Ihren Sohn! Kein Problem. || أتمنى لابنكم كل خير! لا مشكلة.
 Brauchen Sie noch Stühle? Ich kann Ihnen gern helfen. || هل تحتاجون إلى كراسٍ أخرى؟ يمكنني أن أساعدكم بكل سرور.
 Viele Grüße, Karim Hassan, 2. Stock || مع أطيب التحيات، كريم حسن، الطابق الثاني
 ~~~
