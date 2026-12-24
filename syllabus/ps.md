@@ -1,26 +1,17 @@
-# منهج PowerShell (ps): 600 من 841 بند متغطي (71٪)
+# منهج PowerShell (ps): 655 من 841 بند متغطي (77٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
 | cmdlets | 241 | 241 | 0 | 0 | 121 |
-| parameters | 397 | 156 | 53 | 188 | 317 |
+| parameters | 397 | 211 | 45 | 141 | 317 |
 | مواضيع about_* | 112 | 112 | 0 | 0 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
-## parameters: ناقص 241
+## parameters: ناقص 186
 
-- **New-Item** ناقص: `New-Item -Name`
-- **Join-Path** ناقص: `Join-Path -AdditionalChildPath` `Join-Path -ChildPath` `Join-Path -Extension` `Join-Path -Path` `Join-Path -Resolve`
-- **Split-Path** ناقص: `Split-Path -Extension` `Split-Path -IsAbsolute` `Split-Path -LeafBase` `Split-Path -Path` `Split-Path -Qualifier` `Split-Path -Resolve`. مذكور من غير شرح: `Split-Path -Parent` (2)
-- **Resolve-Path** ناقص: `Resolve-Path -Force` `Resolve-Path -LiteralPath` `Resolve-Path -Path` `Resolve-Path -RelativeBasePath`. مذكور من غير شرح: `Resolve-Path -Relative` (2)
-- **Get-Content** ناقص: `Get-Content -AsByteStream` `Get-Content -Delimiter` `Get-Content -Filter` `Get-Content -Path` `Get-Content -ReadCount`. مذكور من غير شرح: `Get-Content -Encoding` (1) `Get-Content -Stream` (1) `Get-Content -TotalCount` (2)
-- **Set-Content** ناقص: `Set-Content -Filter` `Set-Content -Force` `Set-Content -Path`. مذكور من غير شرح: `Set-Content -NoNewline` (1) `Set-Content -Value` (1)
-- **Add-Content** ناقص: `Add-Content -Exclude` `Add-Content -Filter` `Add-Content -Force` `Add-Content -NoNewline` `Add-Content -PassThru` `Add-Content -Path` `Add-Content -Value`
-- **Out-File** ناقص: `Out-File -Append` `Out-File -FilePath` `Out-File -InputObject` `Out-File -NoClobber` `Out-File -Width`
-- **Select-String** ناقص: `Select-String -AllMatches` `Select-String -CaseSensitive` `Select-String -Encoding` `Select-String -Include` `Select-String -InputObject` `Select-String -List` `Select-String -NotMatch` `Select-String -Quiet` `Select-String -Raw`. مذكور من غير شرح: `Select-String -Context` (1)
 - **Where-Object** ناقص: `Where-Object -FilterScript` `Where-Object -Property` `Where-Object -Value`. مذكور من غير شرح: `Where-Object -Not` (1)
 - **Select-Object** ناقص: `Select-Object -CaseInsensitive` `Select-Object -Index` `Select-Object -Property` `Select-Object -Wait`. مذكور من غير شرح: `Select-Object -ExcludeProperty` (1)
 - **Sort-Object** ناقص: `Sort-Object -Bottom` `Sort-Object -Property` `Sort-Object -Stable`. مذكور من غير شرح: `Sort-Object -CaseSensitive` (2) `Sort-Object -Top` (1)
@@ -32,7 +23,6 @@
 - **Tee-Object** ناقص: `Tee-Object -Append` `Tee-Object -Variable`. مذكور من غير شرح: `Tee-Object -FilePath` (1)
 - **Import-Csv** ناقص: `Import-Csv -Delimiter` `Import-Csv -Encoding` `Import-Csv -Header` `Import-Csv -Path` `Import-Csv -UseCulture`
 - **Export-Csv** ناقص: `Export-Csv -Force` `Export-Csv -IncludeTypeInformation` `Export-Csv -QuoteFields` `Export-Csv -UseCulture` `Export-Csv -UseQuotes`. مذكور من غير شرح: `Export-Csv -Append` (2) `Export-Csv -Encoding` (1) `Export-Csv -Path` (1)
-- **ConvertFrom-Json** ناقص: `ConvertFrom-Json -Depth` `ConvertFrom-Json -NoEnumerate`. مذكور من غير شرح: `ConvertFrom-Json -AsHashtable` (3)
 - **Get-Process** ناقص: `Get-Process -FileVersionInfo` `Get-Process -IncludeUserName` `Get-Process -Module`. مذكور من غير شرح: `Get-Process -Name` (1)
 - **Stop-Process** ناقص: `Stop-Process -InputObject` `Stop-Process -PassThru` `Stop-Process -Confirm`
 - **Start-Process** ناقص: `Start-Process -WorkingDirectory`. مذكور من غير شرح: `Start-Process -Environment` (1) `Start-Process -FilePath` (1) `Start-Process -NoNewWindow` (2) `Start-Process -RedirectStandardError` (1) `Start-Process -RedirectStandardOutput` (1)
@@ -54,6 +44,7 @@
 - **Get-Random** ناقص: `Get-Random -Count` `Get-Random -InputObject` `Get-Random -Minimum` `Get-Random -Shuffle`. مذكور من غير شرح: `Get-Random -Maximum` (1) `Get-Random -SetSeed` (1)
 - **Set-ExecutionPolicy** ناقص: `Set-ExecutionPolicy -ExecutionPolicy`
 - **Get-Credential** ناقص: `Get-Credential -Credential`
+- **Set-Content** مذكور من غير شرح: `Set-Content -NoNewline` (1)
 - **ConvertTo-Json** مذكور من غير شرح: `ConvertTo-Json -AsArray` (2) `ConvertTo-Json -Compress` (4)
 
 ## مستبعد بقرار يدوي

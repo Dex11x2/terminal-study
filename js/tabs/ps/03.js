@@ -426,6 +426,27 @@ True
 
 ---
 
+## ٦. الفولدر لوحده والاسم لوحده: [[-Path]] مع [[-Name]]
+
+~~~powershell
+New-Item -Path . -Name 'reports' -ItemType Directory | Select-Object -ExpandProperty Name
+New-Item -Path reports -Name 'jan.txt' -ItemType File -Value 'total: 5' | Select-Object -ExpandProperty FullName
+Get-Content reports\jan.txt
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+reports
+C:\Users\student\lab\reports\jan.txt
+total: 5
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[New-Item -Path reports -Name 'jan.txt']] | [[-Path]] هنا الفولدر اللي هيتعمل جواه، و [[-Name]] اسم العنصر الجديد. النتيجة زي [[New-Item reports\jan.txt]] بالظبط | في سكربت الفولدر جاي من متغير والاسم من متغير تاني: [[New-Item -Path $outDir -Name "$day.txt"]] من غير ما تركّب المسار بإيدك |
+| [[New-Item -Value 'total: 5']] | بيكتب المحتوى في الملف وهو بيتعمل | ملف إعدادات صغير في سطر واحد بدل [[New-Item]] وبعده [[Set-Content]] |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب | في bash |
@@ -1409,6 +1430,81 @@ False
 | [[Test-Path -NewerThan (Get-Date).AddHours(-1)]] | العكس: موجود واتعدّل بعد التاريخ ده | تتأكد إن مهمة الليل عملت ملف جديد فعلًا، مش إن الملف القديم لسه موجود وخلاص |
 | [[Test-Path -LiteralPath 'backup\[1].bak']] | الاسم حرف حرف. مع [[-Path]] قال [[False]] والملف موجود، لأن [[[1]]] اتفهمت wildcard | أي اسم فيه [[[ ]]]. ودي أخطر حالة: [[False]] غلط ممكن يخلي سكربت يعمل الملف تاني أو يكتب فوقه |
 | [[Test-Path -IsValid]] | مبيدوّرش على الملف خالص: بيسأل «الاسم ده مكتوب صح كمسار؟». [[C:\nothing\report.txt]] مش موجود بس [[True]]، و [[\|]] ممنوع في أسماء ويندوز فـ [[False]]، و [[Z:]] قال [[False]] لأن الدرايف ده مش موجود على الجهاز | تتأكد من اسم ملف كتبه اليوزر أو جاي من ملف إعدادات قبل ما تحاول تعمله |
+
+---
+
+## ٦. ركّب المسار وفكّه: [[Join-Path]] و [[Split-Path]] و [[Resolve-Path]]
+
+قبل ما تسأل [[Test-Path]] لازم يبقى معاك المسار نفسه. التلات أوامر دول بيركّبوه ويفكّوه من غير ما تلزق نصوص بإيدك وتنسى [[\]]:
+
+~~~powershell
+New-Item -ItemType File -Path app\src\main.js, 'app\[v1]\old.js', app\.cache\x.tmp -Value 'x' -Force | Out-Null
+(Get-Item app\.cache -Force).Attributes = 'Directory, Hidden'
+Join-Path -Path app -ChildPath src
+Join-Path app src main.js
+Join-Path -Path app -ChildPath src -AdditionalChildPath lib, util.js
+Join-Path -Path app\src -ChildPath *.js -Resolve | Split-Path -Leaf
+Join-Path -Path report -ChildPath jan -Extension .csv
+$f = 'C:\work\app\src\main.test.js'
+Split-Path -Path $f -Parent
+Split-Path -Path $f -Leaf
+Split-Path -Path $f -LeafBase
+Split-Path -Path $f -Extension
+Split-Path -Path $f -Qualifier
+Split-Path -Path $f -IsAbsolute
+Split-Path -Path 'src\main.js' -IsAbsolute
+Split-Path -Path app\src\*.js -Resolve | Split-Path -Leaf
+Resolve-Path -Path app\src | Split-Path -Leaf
+Resolve-Path -LiteralPath 'app\[v1]' | Split-Path -Leaf
+Resolve-Path -Path app\src\main.js -Relative
+(Resolve-Path -Path src\main.js -RelativeBasePath app).Path
+Resolve-Path -Path src\main.js -RelativeBasePath app -Relative
+@(Resolve-Path -Path app\* | Split-Path -Leaf) -join ', '
+@(Resolve-Path -Path app\* -Force | Split-Path -Leaf) -join ', '
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+app\src
+app\src\main.js
+app\src\lib\util.js
+main.js
+report\jan.csv
+C:\work\app\src
+main.test.js
+main.test
+.js
+C:
+True
+False
+src
+src
+[v1]
+.\app\src\main.js
+C:\Users\student\lab\app\src\main.js
+.\src\main.js
+[v1], src
+.cache, [v1], src
+~~~
+
+في Windows PowerShell 5.1 السطور العادية طلعت زيها، وكل parameter من دول طلّع [[A parameter cannot be found that matches parameter name ...]] لأنه مش موجود هناك: [[-AdditionalChildPath]] و [[-Extension]] (في الاتنين) و [[-LeafBase]] و [[-RelativeBasePath]] و [[-Force]] بتاع [[Resolve-Path]]. و [[Join-Path app src main.js]] (تلات أجزاء من غير أسماء) طلّع [[A positional parameter cannot be found that accepts argument 'main.js'.]]، لأن 5.1 بياخد جزئين بس.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Join-Path -Path app -ChildPath src]] | بيلزق الجزئين بالفاصل الصح ([[\]] على ويندوز و [[/]] على لينكس)، وبيشيل الفاصل الزيادة لو الجزء الأول خلصان بـ [[\]] | أي مسار بتركّبه في سكربت: [[Join-Path $PSScriptRoot logs]] بدل [["$PSScriptRoot\logs"]] |
+| [[Join-Path -AdditionalChildPath lib, util.js]] | أجزاء زيادة بعد [[-ChildPath]]. في PowerShell 7 تقدر تكتبهم ورا بعض من غير أسماء: [[Join-Path app src main.js]] | مسار عميق في سطر واحد بدل [[Join-Path (Join-Path a b) c]] اللي لازم في 5.1 |
+| [[Join-Path -Resolve]] | بعد ما يركّب، بيحوّل المسار لملفات موجودة فعلًا، وبيفهم wildcard: [[app\src\*.js]] رجّع [[main.js]]. لو اسم صريح مش موجود بيطلع [[Cannot find path ... because it does not exist.]]، لكن wildcard ملهاش تطابق بترجّع ولا حاجة من غير error (جربتها: [[0]] عناصر) | تتأكد إن المسار اللي ركّبته موجود، أو تجيب الملفات اللي بتطابق في خطوة واحدة |
+| [[Join-Path -Extension .csv]] | بيحط امتداد في آخر المسار (أو بيبدّل الامتداد اللي موجود). PowerShell 7 بس | تعمل اسم ملف تقرير من اسم واحد: [[jan]] → [[jan.csv]] |
+| [[Split-Path -Path $f -Parent]] | الفولدر اللي فيه الملف. ده الافتراضي لو مكتبتش حاجة | تعرف فولدر الملف عشان تحط جنبه ملف تاني |
+| [[Split-Path -LeafBase]] | اسم الملف من غير الامتداد الأخير: [[main.test.js]] → [[main.test]]. PowerShell 7 بس | تعمل اسم جديد من اسم قديم: [[report.csv]] → [[report.json]] |
+| [[Split-Path -Extension]] | الامتداد الأخير بس بالنقطة: [[.js]]. PowerShell 7 بس. في 5.1 استخدم [[(Get-Item $f).Extension]] أو [[[IO.Path]::GetExtension($f)]] | تفرز ملفات حسب نوعها |
+| [[Split-Path -Qualifier]] | الدرايف بس: [[C:]] | تعرف الملف على أنهي ديسك قبل ما تحسب المساحة |
+| [[Split-Path -IsAbsolute]] | [[True]] لو المسار كامل من الدرايف، و [[False]] لو نسبي زي [[src\main.js]] | سكربت بياخد مسار من اليوزر: لو نسبي، ركّبه على [[$PSScriptRoot]] أو المكان الحالي |
+| [[Split-Path -Resolve]] | بيفك المسار بعد ما يحوّله لملفات موجودة، فبيقبل wildcard | نادر: [[Get-ChildItem]] أوضح |
+| [[Resolve-Path -Path app\src]] | بيحوّل مسار نسبي أو فيه wildcard لمسار كامل موجود فعلًا، وبيطلع error لو مش موجود | قبل ما تبعت مسار لبرنامج برّه PowerShell (البرامج دي مبتفهمش [[~]] ولا المسارات النسبية بتاعة PowerShell) |
+| [[Resolve-Path -LiteralPath 'app\[v1]']] | الاسم حرف حرف من غير wildcards | أسماء فيها [[[ ]]] |
+| [[Resolve-Path -Relative]] | بيرجّع المسار نسبي للمكان الحالي ([[.\app\src\main.js]]) بدل الكامل | تطبع مسارات قصيرة في تقرير، أو تحطها في ملف إعدادات ينفع ينتقل لجهاز تاني |
+| [[Resolve-Path -RelativeBasePath app]] | بيحسب المسار النسبي من الفولدر ده بدل المكان الحالي، ومع [[-Relative]] الناتج بيبقى نسبي ليه ([[.\src\main.js]]). PowerShell 7 بس | سكربت بيلف على مشروع ومحتاج مسارات نسبية لجذر المشروع، مش للمكان اللي اتشغّل منه |
+| [[Resolve-Path -Force]] | بيشوف العناصر المخفية كمان مع الـ wildcard: [[.cache]] ظهرت. PowerShell 7 بس | تلف على كل محتوى فولدر بما فيه المخفي |
 
 ---
 
