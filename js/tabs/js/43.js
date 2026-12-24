@@ -3019,6 +3019,331 @@ describe('applyCoupon', () => {
 });
 // npx vitest run --coverage ← Statements 100% و Branches 100% و Functions 100% و Lines 100%`,
         },
+        {
+          cmd: "bookmarklet يدوّر على كلمة في الصفحة",
+          title: R`«غيّروا كلمة عربة في الموقع كله»: دوّر على اللي ظاهر للناس مش اللي في الكود، وخلّي الأداة دوسة في شريط العلامات`,
+          pre: ["js/شجرة الـ DOM: parent و children و siblings", { to: "js/module pattern و IIFE", why: R`ليه الكود كله جوه [[(() => { … })()]]` }],
+          learn: R`تلف على كل نص المستخدم بيشوفه أو بيسمعه، وتكتب regex لكلمة عربي مبيمسكش كلمة تانية، وتحوّل ملف JavaScript لعلامة بتشتغل على أي صفحة.`,
+          out: R`جدول في الـ Console: [[8 | ضيف للعربة | on screen]] وتحته ٥ نصوص كمان، وإطار أحمر على كل مكان. ودوسة تانية بتشيل الأطر.`,
+          desc: R`محل «خيط وإبرة» قرر إن الكلمة الرسمية «سلة» مش «عربة». عملت [[grep]] وطلعلك ١٠ سطور، وغيّرتهم. وبعدها صاحبة المحل بعتت صورة: لسه فيه «عربة».
+
+[[grep]] بيجاوب «الكلمة مكتوبة فين في الكود». والسؤال كان «الناس بتشوفها فين». السؤالين مش نفس الحاجة، والأداة هنا بتجاوب التاني.`,
+          example: R`grep -rn "عرب" shop
+node build.mjs`,
+          try: R`افتح أي موقع بتشتغل عليه، وغيّر [[WORD]] في [[scan.js]] لكلمة عندك، والصقه في الـ Console. في نص مكنتش فاكر إنه موجود؟`,
+          deep: {
+            why: R`نص الواجهة بييجي من HTML و JavaScript وقاعدة البيانات وملفات الترجمة ومكتبات غيرك. المكان الوحيد اللي بيتجمّع فيه كله هو الصفحة بعد ما اترسمت.`,
+            how: R`[[TreeWalker]] بيعدّي على كل text node في الصفحة. و [[placeholder]] و [[aria-label]] و [[title]] و [[alt]] مش نصوص في الشجرة، دي attributes، فليها لفة لوحدها.`,
+            when: R`تغيير مصطلح، أو توحيد لهجة، أو البحث عن اسم قديم بعد تغيير البراند، أو كلمة إنجليزي نسيتها في واجهة عربي.`,
+            mistakes: R`تستعمل [[\b]] مع كلمة عربي. تدوّر على 'عرب' وتغيّر معاها «بالعربية». تصدّق إن صفحة نضيفة معناها موقع نضيف: رسالة الخطأ مبتظهرش غير لما يحصل خطأ. وتكتب bookmarklet بيرجّع قيمة فيمسح الصفحة.`
+          },
+          teach: R`## المحل
+
+~~~html shop/index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خيط وإبرة: عربة التسوق وكل مستلزمات الخياطة</title>
+<style>
+  body { font-family: system-ui, Tahoma, sans-serif; margin: 16px; }
+  #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0; list-style: none; }
+  #list li { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; }
+</style>
+</head>
+<body>
+<!-- عربة الهيدر: متلمسش الـ id -->
+<header>
+  <input id="q" placeholder="دوّر جوه العربة أو المحل">
+  <button id="open" aria-label="افتح العربة">🧺</button>
+</header>
+<p>الشرح كله بالعربية، والتوصيل لحد الباب.</p>
+<ul id="list"></ul>
+<dialog id="cart"><h2>عربتك</h2><p>العربة فاضية</p></dialog>
+<footer><a href="help.html">مساعدة</a></footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+~~~
+
+~~~js shop/data.js
+// أسامي المنتجات. زرار العربة بيتكتب في app.js
+const products = ["مقص قماش", "بكرة خيط أبيض", "مجموعة إبر", "شريط قياس", "زراير خشب", "سوستة ٢٠ سم", "كشتبان", "طباشير قماش"];
+~~~
+
+~~~js shop/app.js
+// رسم العربة والمنتجات
+const list = document.querySelector("#list");
+for (const name of products) {
+  const li = document.createElement("li");
+  li.innerHTML = $__bt<b>$__{name}</b><br><button>ضيف للعربة</button>$__bt;
+  list.append(li);
+}
+document.querySelector("#open").onclick = () => document.querySelector("#cart").showModal();
+const cartError = "العربة مقفولة دلوقتي";      // بتظهر لو السيرفر وقع
+~~~
+
+[[grep -rn "عرب" shop]] بيطلّع ١٠ سطور من الملفات دي. اقراهم بعينك وصنّفهم:
+
+- **٣ تعليقات** محدش بيشوفها.
+- **واحد غلط:** «الشرح كله بالعربية». لو عملت replace أعمى، اللغة العربية بقت «بالسلةية».
+- **واحد [[cartError]]:** حقيقي، بس مبيظهرش إلا لو السيرفر وقع.
+- **واحد بـ ٨:** زرار «ضيف للعربة» سطر واحد في [[app.js]]، و ٨ أزرار على الشاشة.
+
+الأول يوريك الكود، والتاني (تحت) يوريك الناس. محتاج الاتنين.
+
+---
+
+## كلمة عربي في regex
+
+~~~js
+/عرب/.test("الشرح بالعربية")          // true: يمسك زيادة
+/\bعربة\b/.test("العربة فاضية")       // false
+/\bعربة\b/.test("عربة")               // false!
+~~~
+
+آخر سطر غريب: الكلمة لوحدها ومش لاقيها. [[\b]] معناها «حد بين حرف وغير حرف»، والحرف عندها [[a-z A-Z 0-9 _]] بس. العربي كله «غير حرف»، فمفيش حد.
+
+البديل بنكتبه بإيدنا:
+
+~~~js
+const WORD = /(?<!\p{L})(?:ال|لل|بال|وال)?عرب(?:ة|تك|ته|ات)(?!\p{L})/gu;
+~~~
+
+| الحتة | معناها |
+|---|---|
+| [[(?<!\p{L})]] | مفيش حرف قبلها. و [[\p{L}]] أي حرف في أي لغة، ومحتاجة العلم [[u]] |
+| [[(?:ال|لل|بال|وال)?]] | اللي بيلزق في الأول، وممكن ميكونش موجود |
+| [[عرب(?:ة|تك|ته|ات)]] | عربة، عربتك، عربته، عربات |
+| [[(?!\p{L})]] | ومفيش حرف بعدها، فـ «عربية» مرفوضة |
+
+النتيجة قايمة **للمراجعة**، مش حكم. لو نسيت شكل للكلمة («عربتنا») مش هيطلع، فابدأ واسع وضيّق.
+
+---
+
+## السكريبت
+
+~~~js scan.js
+// marks every place a word shows on the page. run it again to clear the marks
+(() => {
+  const WORD = /(?<!\p{L})(?:ال|لل|بال|وال)?عرب(?:ة|تك|ته|ات)(?!\p{L})/gu;
+  const ID = "word-scan";
+  const old = document.getElementById(ID);
+  if (old) { old.remove(); return; }
+
+  const found = new Map();                         // the text -> { count, where, spots }
+  const add = (text, where, el) => {
+    const key = text.replace(/\s+/g, " ").trim();
+    if (!key.match(WORD)) return;
+    const row = found.get(key) ?? { count: 0, where: new Set(), spots: [] };
+    row.count++; row.where.add(where); row.spots.push(el); found.set(key, row);
+  };
+
+  add(document.title, "title", null);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const el = walker.currentNode.parentElement;
+    if (!el.closest("script, style, noscript, template")) add(walker.currentNode.data, el.checkVisibility() ? "on screen" : "hidden now", el);
+  }
+  for (const name of ["placeholder", "aria-label", "title", "alt"]) for (const el of document.querySelectorAll($__bt[$__{name}]$__bt)) add(el.getAttribute(name), name, el);
+
+  const layer = document.createElement("div");
+  layer.id = ID;
+  layer.popover = "manual";                        // the top layer: above an open <dialog> too
+  layer.style.cssText = "position:absolute;inset:0 auto auto 0;margin:0;border:0;padding:0;overflow:visible;background:none;pointer-events:none";
+  for (const { spots } of found.values()) for (const el of spots) {
+    const box = el?.getBoundingClientRect();
+    if (!box?.width) continue;
+    const mark = document.createElement("div");
+    mark.style.cssText = $__btposition:absolute;outline:3px solid #dc2626;left:$__{box.left + scrollX}px;top:$__{box.top + scrollY}px;width:$__{box.width}px;height:$__{box.height}px$__bt;
+    layer.append(mark);
+  }
+  document.documentElement.append(layer);
+  layer.showPopover();
+  console.table([...found].map(([text, { count, where }]) => ({ text, count, where: [...where].join(", ") })).sort((a, b) => b.count - a.count));
+})();
+~~~
+
+من فوق لتحت:
+
+1. **[[ID]] والسطرين بعده:** لو الطبقة موجودة شيلها واخرج. دي الدوسة التانية. وكل الأطر جوه عنصر **واحد**، فالمسح سطر واحد ومفيش لمسة لعناصر الصفحة نفسها.
+2. **[[found]]:** مفتاحها النص. النص اللي اتكرر ٨ مرات صف واحد وعدد، لأنه هيتصلح مرة واحدة.
+3. **[[createTreeWalker(…, SHOW_TEXT)]]:** بيدّيك النصوص بس. وبنتخطى [[script]] و [[style]]، وإلا الكود نفسه هيطلع كأنه كلام.
+4. **[[checkVisibility()]]:** النص موجود وظاهر، ولا موجود ومستخبي (الـ dialog المقفول)؟ الاتنين محتاجين تصليح.
+5. **[[popover = "manual"]] و [[showPopover()]]:** الـ [[<dialog>]] المفتوح بيبقى في طبقة فوق أي [[z-index]]. فالأطر العادية كانت هتبقى وراه. الـ popover بيحط الطبقة بتاعتنا هناك هي كمان. و [[pointer-events:none]] عشان الصفحة تفضل تتداس.
+
+افتح [[shop/index.html]] والصقه في الـ Console:
+
+~~~text console.table
+8 | ضيف للعربة | on screen
+1 | خيط وإبرة: عربة التسوق وكل مستلزمات الخياطة | title
+1 | عربتك | hidden now
+1 | العربة فاضية | hidden now
+1 | دوّر جوه العربة أو المحل | placeholder
+1 | افتح العربة | aria-label
+~~~
+
+٦ نصوص، و ١٠ أطر على الشاشة. افتح العربة ونضّف وشغّل تاني: ١٢، لأن السطرين المستخبيين ظهروا.
+
+**اللي مش هيشوفه:** [[cartError]]، وأي نص لسه محصلش سببه. عشان كده الترتيب: الأداة، وبعدين [[grep]] على الباقي. وكمان مش بيدخل [[iframe]]، ولا shadow DOM، ولا كلام مرسوم في صورة أو في CSS ([[content]]).
+
+---
+
+## من ملف لعلامة
+
+علامة المتصفح ممكن يبقى مكان اللينك فيها كود: [[javascript:…]]. دوسة عليها بتشغّله في الصفحة المفتوحة. والكود يفضل في ملف عادي بيتقري ويتعدّل، وسكريبت بيحوّله:
+
+~~~js build.mjs
+// node build.mjs     scan.js -> one javascript: link inside install.html
+import fs from "node:fs";
+const code = fs.readFileSync("scan.js", "utf8").replace(/\r\n/g, "\n");
+const link = "javascript:" + encodeURIComponent(code);
+fs.writeFileSync("install.html", $__bt<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><title>علامة: دوّر على الكلمة</title>
+<body style="font:18px system-ui;margin:24px"><p>اسحب ده لشريط العلامات:</p>
+<p><a href="$__{link.replaceAll("&", "&amp;").replaceAll('"', "&quot;")}">دوّر على الكلمة</a></p></body></html>
+$__bt);
+console.log("install.html:", code.length, "->", link.length, "characters");
+~~~
+
+~~~text node build.mjs
+install.html: 2068 -> 3365 characters
+~~~
+
+افتح [[install.html]] واسحب اللينك لشريط العلامات (Ctrl+Shift+B بيظهره). وكل ما تعدّل [[scan.js]] ابني واسحب من جديد: العلامة نسخة، مش لينك للملف.
+
+ليه [[encodeURIComponent]]؟ جرّبت ٤ لينكات من غيرها ومعاها، بالدوس في Chrome 159:
+
+| اللينك | حصل إيه |
+|---|---|
+| [[javascript:document.title = "changed"]] | الصفحة اتمسحت ومكانها كلمة [[changed]] |
+| [[javascript:void (document.title = "changed")]] | العنوان اتغيّر، والصفحة سليمة |
+| كود فيه سطر [[// comment]]، ملزوق زي ما هو | [[SyntaxError: Unexpected end of input]] |
+| نفس الكود بعد [[encodeURIComponent]] | اشتغل |
+
+- **الأول:** لو الكود رجّع نص، المتصفح بيعرضه مكان الصفحة. الـ [[(() => { … })()]] بترجّع [[undefined]]، فاحنا في أمان.
+- **التالت:** المتصفح بيشيل نهايات السطور من أي لينك، فكل اللي بعد [[//]] بقى جزء من التعليق، والقوس مقفلش. الـ encode بيحوّل السطر لـ [[%0A]] فبيفضل.
+
+> صفحة عليها CSP زي [[script-src 'self']] بتمنع لينك [[javascript:]] اللي **جواها**. جرّبتها: مفيش ولا إطار. ونفس الكود من الـ Console اشتغل عليها. فلو العلامة مردتش على موقع، الصقه في الـ Console، أو احفظه في DevTools › Sources › Snippets.
+
+**أمان:** bookmarklet بيشتغل بصلاحياتك انت على الموقع المفتوح: يقرا اللي قدامك ويبعت باسمك. متسحبش واحد من موقع مش واثق فيه من غير ما تفكّه بـ [[decodeURIComponent]] وتقراه.`,
+          lines: [
+            R`الكلمة مكتوبة فين في الكود: ومنهم تعليقات، وكلمة تانية خالص.`,
+            R`حوّل [[scan.js]] لعلامة جوه [[install.html]].`,
+          ],
+          sol: R`غالبًا هتلاقي [[title]] الصفحة، أو [[aria-label]] على زرار أيقونة. دول أكتر حاجتين بيتنسوا، لأن اللي بيراجع بعينه مبيشوفهمش، واللي بيستعمل قارئ شاشة بيسمعهم.
+
+اتجرّب في Chrome 159 (من غير شاشة، بلينك [[javascript:]] اتداس في الصفحة)، والبناء بـ Node 24. الدوس على العلامة نفسها من شريط المتصفح متجرّبش هنا.`,
+          practice: [
+            { lvl: 'سريع', t: R`**توقّع:** ٣ نصوص على [[/عرب/]] و [[/\bعربة\b/]] و [[WORD]]: «العربة فاضية»، «عربتك»، «الشرح بالعربية». اكتب ٩ إجابات قبل ما تشغّل.`, done: R`٩ إجابات، وقلت ليه عمود كامل فيهم [[false]].`, sol: R`~~~js words.mjs
+const WORD = /(?<!\p{L})(?:ال|لل|بال|وال)?عرب(?:ة|تك|ته|ات)(?!\p{L})/u;
+for (const text of ["العربة فاضية", "عربتك", "الشرح بالعربية"])
+  console.log(/عرب/.test(text), /\bعربة\b/.test(text), WORD.test(text), text);
+~~~
+
+~~~text node words.mjs
+true false true العربة فاضية
+true false true عربتك
+true false false الشرح بالعربية
+~~~
+
+- العمود التاني كله [[false]]: [[\b]] مبتعرفش العربي، فمفيش كلمة عربي هتعدّي منها أبدًا. والمشكلة إنها مبتطلعش error، بتسكت.
+- الأول كله [[true]]: بيمسك كل حاجة، ومعاها اللغة العربية.
+- لاحظ [[WORD]] هنا من غير [[g]]. مع [[g]]، [[test]] بتفتكر آخر مكان وصلتله، والنداء التاني ممكن يرجّع [[false]] على نص سليم. عشان كده [[scan.js]] بيستعمل [[match]].` },
+            { lvl: 'تطبيق', t: R`**كلمة متقطّعة:** صفحة نتايج البحث بتلوّن الحروف اللي اتكتبت: [[ال<mark>عرب</mark>ة]]. الناس بتقرا «العربة»، والسكريبت مش لاقيها. ليه؟ واكتب نسخة بتلاقيها من غير ما تطلّع نفس الكلمة مرة لكل عنصر فوقها.`, done: R`على [[split.html]] طلع عنصرين بالظبط: [[<p>]] و [[<i>]].`, sol: R`الـ [[mark]] قسم الكلمة لـ ٣ text nodes: «ال» و «عرب» و «ة». ولا واحد فيهم فيه الكلمة. فنسأل العنصر عن نصه كله ([[textContent]])، وناخد **أصغر** عنصر فيه الكلمة: هو فيه، ومفيش ولا ابن من ولاده فيه.
+
+~~~html shop/split.html
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><title>تجربة</title>
+<p>نتايج البحث عن «عرب»: ال<mark>عرب</mark>ة الجديدة</p>
+<p>ضيف <i>للعربة</i></p>
+</html>
+~~~
+
+~~~js whole.js (الصقه في الـ Console)
+(() => {
+  const WORD = /(?<!\p{L})(?:ال|لل|بال|وال)?عرب(?:ة|تك|ته|ات)(?!\p{L})/u;
+  const has = (el) => WORD.test(el.textContent);
+  return [...document.body.querySelectorAll("*")]
+    .filter((el) => !el.closest("script, style, noscript, template") && has(el) && ![...el.children].some(has))
+    .map((el) => $__bt<$__{el.localName}> $__{el.textContent.trim()}$__bt);
+})()
+~~~
+
+~~~text الناتج
+['<p> نتايج البحث عن «عرب»: العربة الجديدة', '<i> للعربة']
+~~~
+
+- من غير شرط الولاد، [[<body>]] نفسه كان هيطلع، وكل اللي جواه لحد الكلمة.
+- **الغلط الشائع:** تبدّل السكريبت الأصلي بالنسخة دي. ليها مشكلة تانية: [[textContent]] بيلزق الجيران. في المحل، [[<h2>عربتك</h2><p>العربة فاضية</p>]] بيبقى [[عربتكالعربة فاضية]]، ولو سألت الـ [[dialog]] لوحده يقولك مفيش. هنا نجينا لأننا بنسأل الولاد كمان. شغّل الاتنين وقارن.` },
+            { lvl: 'تحدي', t: R`**الموقع كله من صفحة واحدة:** سكريبت يتلصق في الـ Console، يجيب الصفحة، ويلف على لينكات نفس الموقع بس، ويطبع عدد الكلمة في كل صفحة. ميلفش للأبد، وميروحش مواقع بره، ولينك بايظ ميوقفوش. وقارن رقم [[index.html]] باللي طلع من [[scan.js]].`, done: R`٤ سطور، منهم [[404]]، ومفيش طلب لموقع بره. وقلت ليه الرقمين مختلفين.`, sol: R`صفحتين زيادة جنب المحل (ولينك «مساعدة» موجود في [[index.html]]):
+
+~~~html shop/help.html
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><title>مساعدة</title>
+<h1>إزاي أطلب؟</h1><p>حط المنتج في العربة، وافتح عربتك، وادفع.</p>
+<p><a href="index.html">المحل</a> <a href="returns.html">الترجيع</a> <a href="https://example.com/">بره</a></p>
+</html>
+~~~
+
+~~~html shop/returns.html
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><title>الترجيع</title>
+<p>رجّع خلال ١٤ يوم.</p><p><a href="help.html">مساعدة</a> <a href="old.html">الشروط القديمة</a></p>
+</html>
+~~~
+
+~~~js site-scan.js (الصقه في الـ Console)
+(async () => {
+  const WORD = /(?<!\p{L})(?:ال|لل|بال|وال)?عرب(?:ة|تك|ته|ات)(?!\p{L})/gu;
+  const queue = [location.href.split("#")[0]], seen = new Set(queue);
+  while (queue.length && seen.size <= 50) {
+    const url = queue.shift(), res = await fetch(url);
+    if (!res.ok) { console.log(res.status, new URL(url).pathname); continue; }
+    const page = new DOMParser().parseFromString(await res.text(), "text/html");
+    page.querySelectorAll("script, style, noscript, template").forEach((el) => el.remove());
+    const texts = [], walker = document.createTreeWalker(page.documentElement, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) texts.push(walker.currentNode.data);
+    console.log((texts.join(" ").match(WORD) ?? []).length, new URL(url).pathname);
+    for (const a of page.querySelectorAll("a[href]")) {
+      const next = new URL(a.getAttribute("href"), url); next.hash = "";
+      if (next.origin === location.origin && !seen.has(next.href)) { seen.add(next.href); queue.push(next.href); }
+    }
+  }
+})();
+~~~
+
+شغّل المحل من سيرفر ([[npx http-server shop -p 4420]] أو Live Server)، لأن [[fetch]] مبتشتغلش من [[file://]]:
+
+~~~text الناتج
+3 /shop/index.html
+2 /shop/help.html
+0 /shop/returns.html
+404 /shop/old.html
+~~~
+
+- **[[seen]]** بتتسجّل لما اللينك يدخل الطابور، مش لما يخرج. لو عكست، [[help]] و [[returns]] اللي بيشاوروا على بعض هيدخلوا مرتين. والـ [[50]] حزام أمان.
+- **[[next.origin === location.origin]]** بيشيل [[example.com]]، وبيشيل [[mailto:]] و [[tel:]] كمان (الـ origin بتاعهم [[null]]).
+- **[[texts.join(" ")]]** بدل [[textContent]] عشان الجيران ميلزقوش.
+- **٣ هنا، و ١٣ من [[scan.js]].** [[fetch]] بيجيب ملف الـ HTML زي ما هو، قبل ما JavaScript ترسم: الـ ٨ أزرار لسه مش موجودين، والـ attributes مش محسوبة هنا. في موقع React ممكن الرقم يبقى صفر لكل الصفحات. يعني الأداة دي بتكشف صفحات منسية، ومتثبتش إن صفحة نضيفة.` },
+          ],
+          ref: [
+            { t: "MDN: TreeWalker", url: "https://developer.mozilla.org/en-US/docs/Web/API/TreeWalker" },
+            { t: "MDN: javascript: URLs", url: "https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Schemes/javascript" },
+            { t: "MDN: Word boundary assertion (\\b)", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Word_boundary_assertion" },
+            { t: "MDN: Unicode character class escape (\\p)", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Unicode_character_class_escape" },
+            { t: "MDN: Element.checkVisibility", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`const WORD = /(?<!\p{L})(?:ال|لل|بال|وال)?عرب(?:ة|تك|ته|ات)(?!\p{L})/u;
+for (const text of ["العربة فاضية", "ضيف للعربة", "عربتك", "الشرح بالعربية"]) console.log(text, "|", /عرب/.test(text), /\bعربة\b/.test(text), WORD.test(text));
+const code = '(() => {\n// make it ready\ndocument.title = "50%";\n})()';
+const link = "javascript:" + encodeURIComponent(code);
+console.log("one line:", !link.includes("\n"), "same code back:", decodeURIComponent(link.slice(11)) === code);`, expect: ["العربة فاضية | true false true", "ضيف للعربة | true false true", "عربتك | true false true", "الشرح بالعربية | true false false", "one line: true same code back: true"] },
+          ],
+        },
       ],
     }
 ]);

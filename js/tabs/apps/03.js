@@ -293,6 +293,798 @@ package: name='com.example.myapp' versionCode='42' versionName='1.0' ...
 الحل العملي في CI: خلّي [[versionCode]] من رقم الـ run زي [[$__{GITHUB_RUN_NUMBER}]]، فبيزيد لوحده مع كل build ومتنساش تزوّده. (عدّلت الملف وتأكدت من الرقم، لكن اختبار [[INSTALL_FAILED_VERSION_DOWNGRADE]] نفسه محتاج جهاز أندرويد.)`
         },
         {
+          cmd: "مكتبة so و 16 KB",
+          title: R`التحديث هيترفض من Google Play بسبب مكتبة انت مكتبتهاش: افحص ملف الـ APK نفسه قبل ما ترفع`,
+          pre: ["apps/versionCode", { to: "apps/./gradlew assembleDebug", why: R`الـ APK بيطلع منين` }],
+          learn: R`تعرف أنهي مكتبة جوه تطبيقك مبنية لصفحات ذاكرة 4 KB، وتفرّق بين مشكلة في المكتبة ومشكلة في مكانها جوه الملف، وتفحص أسامي التطبيق ونصوص الأذونات من الملفات قبل المراجعة.`,
+          out: R`[[BAD lib/arm64-v8a/libscanner.so built for 4 KB pages]] و exit code 1، قبل ما تستنى رد المتجر.`,
+          desc: R`تطبيق مشاتل كله JavaScript أو Dart، وفيه plugin بيقرا باركود. الـ plugin ده جواه ملف [[.so]]: كود C متبني جاهز من زمان. وده اللي بيوقّف التحديث.
+
+أندرويد على الأجهزة الجديدة ممكن يشتغل بصفحات ذاكرة 16 KB بدل 4، والمكتبة المبنية على ٤ بس ممكن متشتغلش هناك. و Google Play بيطلب من التطبيقات اللي [[targetSdk]] بتاعها ٣٥ أو أكتر تدعم ده على الأجهزة الـ 64-bit، ومكتوب في وثائقها إن من ١ فبراير ٢٠٢٧ التحديث اللي مش بيدعمه مش هيتنشر.`,
+          example: R`node check16k.mjs app-release.apk
+node check16k.mjs app-release.aab
+node store-check.mjs .`,
+          try: R`هات أي APK بنيته قبل كده وشغّل عليه [[check16k.mjs]]. لو طلع [[no 64-bit native libraries]] تبقى خالص. لو طلع [[BAD]]، اسم المكتبة هيقولك أنهي plugin.`,
+          deep: {
+            why: R`انت مكتبتش C، فمش متوقع مشكلة C. بس أي plugin للكاميرا أو قاعدة بيانات أو صوت ممكن يكون شايل [[.so]]، وانت المسؤول عن كل اللي في الملف.`,
+            how: R`الذاكرة بتتوزع صفحات، وكل صفحة ليها صلاحية **واحدة**: قراية، أو كتابة، أو تشغيل. المكتبة متقسّمة حتت، كل حتة بصلاحية، والمسافات بينهم اتحسبت وقت الـ build على حجم صفحة معيّن. لو الصفحة الحقيقية أكبر، حتتين بصلاحيتين مختلفتين بيقعوا في نفس الصفحة.`,
+            when: R`قبل أول رفع، وبعد أي تحديث لـ plugin أو للـ NDK. والأحسن سطر في الـ CI بعد الـ build.`,
+            mistakes: R`تفحص الكود بدل الملف اللي هيترفع. تعمل [[zipalign]] لمكتبة مبنية غلط: بيظبط مكانها في الـ zip ومش بيغيّر اللي جواها. تتوتر من [[armeabi-v7a]]: دي أجهزة 32-bit ومش داخلة في الشرط. وتفتكر إن تطبيقك «JavaScript بس» من غير ما تبص.`
+          },
+          teach: R`## شكل المشكلة جوه الملف
+
+عملنا مكتبتين من نفس الـ ٣ سطور C، لمعالج [[arm64]] زي الموبايلات. الفرق رقم واحد وقت الـ build. و [[readelf]] بيطبع الحتت اللي النظام بيحمّلها ([[LOAD]]):
+
+~~~text llvm-readelf -lW old.so (max-page-size=4096)
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x000374 0x000374 R   0x1000
+  LOAD           0x000374 0x0000000000001374 0x0000000000001374 0x000018 0x000018 R E 0x1000
+  LOAD           0x000390 0x0000000000002390 0x0000000000002390 0x0000b8 0x000c70 RW  0x1000
+  LOAD           0x000448 0x0000000000003448 0x0000000000003448 0x000004 0x000004 RW  0x1000
+  GNU_RELRO      0x000390 0x0000000000002390 0x0000000000002390 0x0000b8 0x000c70 R   0x1
+~~~
+
+~~~text llvm-readelf -lW new.so (max-page-size=16384)
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x000374 0x000374 R   0x4000
+  LOAD           0x000374 0x0000000000004374 0x0000000000004374 0x000018 0x000018 R E 0x4000
+  LOAD           0x000390 0x0000000000008390 0x0000000000008390 0x0000b8 0x000c70 RW  0x4000
+  LOAD           0x000448 0x000000000000c448 0x000000000000c448 0x000004 0x000004 RW  0x4000
+  GNU_RELRO      0x000390 0x0000000000008390 0x0000000000008390 0x0000b8 0x000c70 R   0x1
+~~~
+
+بص على [[VirtAddr]] و [[Flg]]:
+
+- **القديمة:** حتة القراية عند [[0x0000]]، والتشغيل ([[R E]]) عند [[0x1374]]، والكتابة ([[RW]]) عند [[0x2390]]. كل واحدة في صفحة 4 KB لوحدها. بس صفحة 16 KB بتمتد من [[0x0000]] لـ [[0x3fff]]، يعني **الأربعة في صفحة واحدة**، والصفحة مينفعش تبقى للتشغيل بس وللكتابة بس في نفس الوقت.
+- **الجديدة:** بينهم [[0x4000]] = ١٦٣٨٤. والجديدة شغالة على أجهزة 4 KB عادي، لأن ١٦ من مضاعفات ٤. مش محتاج نسختين.
+
+العمود الأخير [[Align]] في سطور [[LOAD]] هو السؤال الأول: [[0x1000]] = 4 KB، و [[0x4000]] = 16 KB. وثائق أندرويد بتكتبه [[2**12]] و [[2**14]].
+
+### السؤال التاني: آخر سطر
+
+[[GNU_RELRO]] حتة من الكتابة بتتقفل وتبقى للقراية بس بعد ما المكتبة تتحمّل، حماية من التلاعب. والقفل بيتعمل بالصفحة الكاملة. فلو الحتة دي بتخلص في **نص** صفحة وبعدها بيانات عادية، البيانات بتتقفل معاها، والتطبيق بيقع أول ما يكتب فيها ([[SIGSEGV]]).
+
+شرط الوثائق: [[VirtAddr + MemSiz]] من مضاعفات [[0x4000]]، **أو** مفيش حاجة بعدها في نفس الـ [[LOAD]]. في الجديدة: الحتة وسطر الـ [[LOAD]] بتاعها بيبدأوا عند [[0x8390]] وطولهم [[0xc70]] الاتنين، يعني مفيش بعدها حاجة. سليمة.
+
+ودي تالتة، [[LOAD]] فيها مظبوط و [[RELRO]] لأ (بتخلص عند [[0x8400]]، والـ [[LOAD]] مكمّل لـ [[0x9000]]):
+
+~~~text llvm-readelf -lW half.so
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x000374 0x000374 R   0x4000
+  LOAD           0x000374 0x0000000000004374 0x0000000000004374 0x000018 0x000018 R E 0x4000
+  LOAD           0x000390 0x0000000000008390 0x0000000000008390 0x0000b8 0x000c70 RW  0x4000
+  LOAD           0x000448 0x000000000000c448 0x000000000000c448 0x000004 0x000004 RW  0x4000
+  GNU_RELRO      0x000390 0x0000000000008390 0x0000000000008390 0x0000b8 0x000070 R   0x1
+~~~
+
+عملناها بتغيير رقم واحد بإيدنا، لأن lld 23 و GNU ld 2.45 الاتنين ظبطوها لوحدهم مهما كانت الـ flags. الوثائق بتقول إنها بتيجي من NDK r27 وأقدم.
+
+---
+
+## الفحص على الملف اللي هيترفع
+
+الـ APK والـ AAB ملفات zip عادية. السكريبت بيفتحه ويقرا الرقم ده من كل [[.so]] 64-bit، من غير Android SDK ومن غير مكتبات:
+
+~~~js check16k.mjs
+// node check16k.mjs app.apk | app.aab     are the 64-bit native libraries ready for 16 KB pages?
+import fs from "node:fs";
+import zlib from "node:zlib";
+
+const PAGE = 16384, file = process.argv[2] ?? "", zip = fs.existsSync(file) ? fs.readFileSync(file) : Buffer.alloc(0);
+const end = zip.lastIndexOf(Buffer.from("PK\x05\x06"));
+if (end < 0) { console.error("not a zip file:", file); process.exit(2); }
+
+function problemsIn(so) {
+  if (so.length < 64 || so.readUInt32BE(0) !== 0x7f454c46 || so[4] !== 2) return ["not a 64-bit library file"];
+  const table = Number(so.readBigUInt64LE(32)), step = so.readUInt16LE(54), count = so.readUInt16LE(56);
+  const parts = Array.from({ length: count }, (_, n) => table + n * step).map((p) => ({
+    type: so.readUInt32LE(p), start: Number(so.readBigUInt64LE(p + 16)), size: Number(so.readBigUInt64LE(p + 40)), align: Number(so.readBigUInt64LE(p + 48)) }));
+  const loads = parts.filter((p) => p.type === 1);                          // LOAD
+  if (!loads.length) return ["nothing to load inside: broken file"];
+  const least = Math.min(...loads.map((p) => p.align)), problems = [];
+  if (least < PAGE) problems.push($__btbuilt for $__{least / 1024} KB pages: needs a new build of this library$__bt);
+  const relro = parts.find((p) => p.type === 0x6474e552);                   // GNU_RELRO: becomes read-only after loading
+  if (relro && least >= PAGE) {
+    const stop = relro.start + relro.size, home = loads.find((l) => relro.start >= l.start && relro.start < l.start + l.size);
+    if (stop % PAGE && home && stop < home.start + home.size) problems.push("RELRO ends in the middle of a page with writable data after it: needs a new build of this library");
+  }
+  return problems;
+}
+
+let at = zip.readUInt32LE(end + 16), seen = 0, bad = 0;
+for (let i = zip.readUInt16LE(end + 10); i > 0; i--) {                      // one entry per file inside the package
+  const method = zip.readUInt16LE(at + 10), size = zip.readUInt32LE(at + 20), nameLength = zip.readUInt16LE(at + 28), local = zip.readUInt32LE(at + 42);
+  const name = zip.toString("utf8", at + 46, at + 46 + nameLength);
+  at += 46 + nameLength + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
+  if (!/(^|\/)lib\/(arm64-v8a|x86_64)\/[^/]+\.so$/.test(name)) continue;    // the rule is for 64-bit devices
+  seen++;
+  const data = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28), packed = zip.subarray(data, data + size);
+  const problems = problemsIn(method === 8 ? zlib.inflateRawSync(packed) : packed);
+  if (file.endsWith(".apk") && method === 0 && data % PAGE) problems.push($__btstarts at byte $__{data} inside the zip: needs zipalign -P 16$__bt);
+  if (problems.length) bad++;
+  console.log(problems.length ? "BAD" : "ok ", name, problems.join(" | "));
+}
+console.log(seen ? $__bt$__{seen} libraries, $__{bad} bad$__bt : "no 64-bit native libraries: nothing to do");
+process.exitCode = bad ? 1 : 0;
+~~~
+
+- **[[end]]:** فهرس الـ zip في آخر الملف، فبنبدأ من ورا.
+- **[[method === 8]]:** المكتبة مضغوطة، فبنفكها. و [[0]] يعني متخزنة زي ما هي.
+- **أول سطرين في [[problemsIn]]:** [[0x7f454c46]] أول ٤ بايت في أي مكتبة ([[ELF]])، والبايت الخامس [[2]] يعني 64-bit. ومن غير فحص [[loads.length]]، ملف تالف مالوش حتت كان هيطلع [[ok]]: أصغر رقم في قايمة فاضية [[Infinity]].
+- **[[exit code]]:** ١ لو فيه مشكلة، فالـ CI يقف. و ٢ لو الملف مش zip أصلًا.
+
+~~~text
+$ node check16k.mjs warda-1.apk
+ok  lib/arm64-v8a/libwarda.so 
+BAD lib/arm64-v8a/libscanner.so built for 4 KB pages: needs a new build of this library
+2 libraries, 1 bad
+exit 1
+$ node check16k.mjs warda-2.apk
+BAD lib/arm64-v8a/libwarda.so starts at byte 4096 inside the zip: needs zipalign -P 16
+BAD lib/arm64-v8a/libscanner.so starts at byte 8192 inside the zip: needs zipalign -P 16
+2 libraries, 2 bad
+exit 1
+$ node check16k.mjs warda-3.apk
+ok  lib/arm64-v8a/libwarda.so 
+ok  lib/arm64-v8a/libscanner.so 
+2 libraries, 0 bad
+exit 0
+$ node check16k.mjs warda-3.aab
+ok  base/lib/arm64-v8a/libwarda.so 
+ok  base/lib/arm64-v8a/libscanner.so 
+2 libraries, 0 bad
+exit 0
+$ node check16k.mjs warda-4.apk
+ok  lib/arm64-v8a/libwarda.so 
+BAD lib/arm64-v8a/libcamera.so RELRO ends in the middle of a page with writable data after it: needs a new build of this library
+2 libraries, 1 bad
+exit 1
+$ node check16k.mjs notes.apk
+no 64-bit native libraries: nothing to do
+exit 0
+$ node check16k.mjs lib.c
+not a zip file: lib.c
+exit 2
+~~~
+
+فيه **٣ مشاكل** والحل مش واحد:
+
+| اللي طلع | معناه | الحل (من وثائق أندرويد) |
+|---|---|---|
+| [[built for 4 KB pages]] | المكتبة نفسها | نسخة أحدث من الـ plugin، أو تتبني من جديد |
+| [[RELRO ends in the middle]] | المكتبة نفسها، حتى لو [[Align]] سليم | نفس الحل |
+| [[starts at byte 4096]] | المكتبة سليمة ومكانها في الـ APK غلط | AGP 8.5.1 أو أحدث، أو [[zipalign -P 16]] |
+
+الـ AAB مالوش فحص مكان هنا، لأن الـ APKs لسه بتطلع منه. بس هو شايل الطلب جواه: [[bundletool dump config --bundle=app.aab | grep alignment]] لازم يقول [[PAGE_ALIGNMENT_16K]].
+
+---
+
+## التصليح بالترتيب
+
+1. **مين صاحب المكتبة؟** في مشروع Capacitor أو React Native: [[find node_modules -name "libscanner.so"]]. وفي Flutter دوّر في [[~/.pub-cache]]. الاسم والمسار بيقولولك الـ plugin.
+2. **حدّثه.** أغلب الـ plugins الحية نزّلت نسخة بـ 16 KB. اقرا الـ changelog بتاعها، وبعدين **ابني وافحص تاني**. كلمة «supports 16 KB» في الـ README مش دليل على ملفك.
+3. **بتبنيها انت؟** NDK r28 وأحدث بيعمل ده لوحده. قبله محتاج الاتنين: [[-Wl,-z,max-page-size=16384]] و [[-Wl,-z,common-page-size=16384]].
+4. **الـ plugin ميت؟** بدّله. مفيش طريقة تصلّح [[.so]] جاهز من بره.
+
+وبعد الفحص جرّب على محاكي 16 KB: [[adb shell getconf PAGE_SIZE]] لازم يرد [[16384]]. الفحص بيمسك شكل الملف، ومش بيمسك كود C كاتب الرقم ٤٠٩٦ بإيده.
+
+## في الـ CI
+
+~~~yaml
+      - run: ./gradlew assembleRelease
+        working-directory: android
+      - run: node check16k.mjs android/app/build/outputs/apk/release/app-release.apk
+~~~
+
+(ده شكل الخطوة، ومتجربش هنا: محتاج مشروع أندرويد كامل.)`,
+          lines: [
+            R`اقرا كل [[.so]] 64-bit جوه الـ APK: مبنية لـ 16 KB؟ ومكانها في الـ zip مظبوط؟`,
+            R`نفسه على الـ AAB اللي بيترفع لـ Google Play.`,
+            R`فحص تاني من ملفات المشروع: أسامي التطبيق ونصوص أذونات iOS (في التمرين الأخير).`,
+          ],
+          sol: R`[[BAD … built for 4 KB pages]]: دوّر على اسم الملف في [[node_modules]] أو [[~/.pub-cache]]، وحدّث الـ plugin صاحبه، وابني وافحص تاني.
+
+المكتبات هنا مبنية فعلًا بـ clang و lld لمعالج arm64 جوه Docker، والـ APKs متعملة بـ Python عشان تبقى صغيرة، والفحص اتجرّب عليها بـ Node 24. شرط Google Play ومواعيده، ونسخ AGP و NDK، و [[zipalign]] و [[bundletool]]، والمحاكي: من وثائق أندرويد، ومتجرّبوش هنا. والأرقام دي بتتغيّر، فراجع الصفحة قبل ما ترفع.`,
+          practice: [
+            { lvl: 'سريع', t: R`زميلك شغّل [[zipalign -P 16]] على التطبيق وقال «اتحلت». الفحص لسه بيقول:
+
+~~~text
+BAD lib/arm64-v8a/libscanner.so built for 4 KB pages: needs a new build of this library
+~~~
+
+ليه؟ ومن جدول [[readelf]] بتاع القديمة: كام [[LOAD]] بيقع في أول صفحة 16 KB؟`, done: R`فرّقت بين مكان الملف في الـ zip وشكله من جوه، وعدّيت الحتت.`, sol: R`[[zipalign]] بيحرّك **بداية** الملف جوه الـ zip، زي ما تعدّل مكان كتاب على الرف. الكتاب نفسه متغيّرش: المسافات بين الحتت اتحددت وقت الـ build.
+
+~~~text
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x000374 0x000374 R   0x1000
+  LOAD           0x000374 0x0000000000001374 0x0000000000001374 0x000018 0x000018 R E 0x1000
+  LOAD           0x000390 0x0000000000002390 0x0000000000002390 0x0000b8 0x000c70 RW  0x1000
+  LOAD           0x000448 0x0000000000003448 0x0000000000003448 0x000004 0x000004 RW  0x1000
+  GNU_RELRO      0x000390 0x0000000000002390 0x0000000000002390 0x0000b8 0x000c70 R   0x1
+~~~
+
+أول صفحة 16 KB آخرها [[0x3fff]]. وعناوين الـ [[LOAD]]: [[0x0000]] و [[0x1374]] و [[0x2390]] و [[0x3448]] كلهم أصغر، يعني **الأربعة**، وبـ ٣ صلاحيات مختلفة ([[R]] و [[R E]] و [[RW]]).
+
+والعكس وارد: [[warda-2.apk]] مكتباته مبنية صح ومكانها غلط، وهناك [[zipalign]] هو الحل.` },
+            { lvl: 'تطبيق', t: R`**اعمل المكتبتين بنفسك:** في Docker، ابني [[old.so]] و [[new.so]]، واعمل منهم APKs، وشغّل الفحص على كل واحد. وبعدين جرّب رقم تالت: [[65536]]. هيعدّي ولا لأ؟ وليه؟`, done: R`نفس ناتج الدرس، و [[65536]] بيعدّي.`, sol: R`~~~bash make-app.sh
+# runs inside python:3-alpine: builds real .so files and packs them like an APK
+apk add -q clang lld llvm >/dev/null
+cat > lib.c <<'C'
+int counter = 1;
+int next(void) { return counter++; }
+C
+so() { clang --target=$1 -nostdlib -shared -fPIC -fuse-ld=lld -Wl,-z,max-page-size=$2 -o $3 lib.c; }
+so aarch64-linux-gnu 4096  old.so                 # what an old NDK makes
+so aarch64-linux-gnu 16384 new.so
+so armv7-linux-gnueabihf 4096 old32.so
+python3 pack.py
+for f in old new half; do echo "== $f.so"; llvm-readelf -lW $f.so | grep -E 'Type|LOAD|RELRO'; done
+~~~
+
+~~~python pack.py
+import struct
+import zipfile
+
+def pack(name, files, align=16384, prefix=""):
+    with zipfile.ZipFile(name, "w") as z:
+        for path, source, squeeze in files:
+            info = zipfile.ZipInfo(prefix + path, (2026, 1, 1, 0, 0, 0))
+            if squeeze:
+                info.compress_type = zipfile.ZIP_DEFLATED
+            else:                                       # what zipalign does: pad the header until the data starts on a boundary
+                start = z.fp.tell() + 30 + len(info.filename)
+                info.extra = b"\0" * (-start % align)
+            z.writestr(info, open(source, "rb").read())
+
+# half.so: new.so with one number changed by hand, so the RELRO part stops in the middle of a page
+half = bytearray(open("new.so", "rb").read())
+table, step, count = struct.unpack_from("<Q", half, 32)[0], *struct.unpack_from("<HH", half, 54)
+for at in range(table, table + count * step, step):
+    if struct.unpack_from("<I", half, at)[0] == 0x6474E552:      # GNU_RELRO
+        struct.pack_into("<Q", half, at + 40, 0x70)
+open("half.so", "wb").write(half)
+
+arm, arm32 = "lib/arm64-v8a/", "lib/armeabi-v7a/"
+pack("warda-1.apk", [(arm + "libwarda.so", "new.so", False), (arm + "libscanner.so", "old.so", False), (arm32 + "libscanner.so", "old32.so", False)])
+pack("warda-2.apk", [(arm + "libwarda.so", "new.so", False), (arm + "libscanner.so", "new.so", False)], align=4096)
+pack("warda-3.apk", [(arm + "libwarda.so", "new.so", False), (arm + "libscanner.so", "new.so", False), (arm32 + "libscanner.so", "old32.so", False)])
+pack("warda-3.aab", [(arm + "libwarda.so", "new.so", True), (arm + "libscanner.so", "new.so", True)], prefix="base/")
+pack("notes.apk", [("classes.dex", "lib.c", True)])
+pack("warda-4.apk", [(arm + "libwarda.so", "new.so", False), (arm + "libcamera.so", "half.so", False)])
+~~~
+
+~~~bash
+docker run --rm -v "$PWD:/w" -w /w python:3-alpine sh make-app.sh
+node check16k.mjs warda-1.apk
+~~~
+
+(في Git Bash على Windows حط قدام الأمر [[MSYS_NO_PATHCONV=1]] وخليها [[$(pwd -W)]] بدل [[$PWD]].)
+
+للرقم التالت غيّر [[16384]] في سطر [[new.so]] لـ [[65536]] وشغّل تاني:
+
+~~~text
+ok  lib/arm64-v8a/libwarda.so 
+ok  lib/arm64-v8a/libscanner.so 
+2 libraries, 0 bad
+~~~
+
+بيعدّي: ٦٤ من مضاعفات ١٦، فكل حتة لسه في صفحة لوحدها. عشان كده الشرط «**على الأقل** 16384» مش «يساوي».
+
+و [[half.so]] متعملة من [[new.so]] جوه [[pack.py]]: بندوّر على سطر [[GNU_RELRO]] في الجدول ونكتب طول تاني مكان طوله.
+
+و [[info.extra]] في [[pack.py]] هي نفس حيلة [[zipalign]]: بايتات فاضية في الـ header تزق البيانات لبداية صفحة.` },
+            { lvl: 'تحدي', t: R`**باقي أسباب الرفض اللي بتتشاف في الملفات:** اكتب [[store-check.mjs]] بيقرا مشروع Flutter (من غير ما يعدّل) ويجاوب: اسم تطبيق أندرويد هو اللي في [[google-services.json]]؟ والـ bundle id هو اللي في [[GoogleService-Info.plist]]؟ وكل إذن في [[Info.plist]] ليه جملة بتقول **ليه**؟ وفيه background mode محتاج يتبرر؟`, done: R`على مشروع فيه ٣ أغلاط بيطلّعهم التلاتة، ومش بيشتكي من [[RunnerTests]].`, sol: R`مشروع مخترع بـ ٣ أغلاط:
+
+~~~gradle android/app/build.gradle
+android {
+    namespace "com.example.warda"
+    defaultConfig {
+        applicationId "com.example.warda"
+        versionCode 12
+    }
+}
+~~~
+
+~~~json android/app/google-services.json
+{ "client": [{ "client_info": { "android_client_info": { "package_name": "com.example.warda.dev" } } }] }
+~~~
+
+~~~text ios/Runner.xcodeproj/project.pbxproj (السطور المهمة)
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.warda;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.warda.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.warda;
+~~~
+
+~~~xml ios/Runner/GoogleService-Info.plist
+<plist version="1.0"><dict>
+	<key>BUNDLE_ID</key>
+	<string>com.example.warda</string>
+</dict></plist>
+~~~
+
+~~~xml ios/Runner/Info.plist
+<plist version="1.0"><dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Camera access</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>بنستعمل مكانك عشان نوريك أقرب مشتل فاتح دلوقتي</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string></string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+</dict></plist>
+~~~
+
+~~~js store-check.mjs
+// node store-check.mjs <flutter project>     reads files only, changes nothing
+import fs from "node:fs"; import path from "node:path";
+const root = process.argv[2] ?? ".";
+const read = (p) => { try { return fs.readFileSync(path.join(root, p), "utf8"); } catch { return ""; } };
+let bad = 0;
+const say = (ok, text) => { if (!ok) bad++; console.log(ok ? "ok " : "FIX", text); };
+
+const android = read("android/app/build.gradle").match(/applicationId\s*=?\s*["']([^"']+)/)?.[1] ?? read("android/app/build.gradle.kts").match(/applicationId\s*=?\s*["']([^"']+)/)?.[1];
+const firebase = [...read("android/app/google-services.json").matchAll(/"package_name"\s*:\s*"([^"]+)"/g)].map((m) => m[1]);
+if (firebase.length) say(firebase.includes(android), $__btandroid id $__{android} | google-services.json: $__{[...new Set(firebase)].join(", ")}$__bt);
+
+const ios = [...new Set([...read("ios/Runner.xcodeproj/project.pbxproj").matchAll(/PRODUCT_BUNDLE_IDENTIFIER = "?([\w.-]+)/g)].map((m) => m[1]))].filter((id) => !id.endsWith("Tests"));
+const plistId = read("ios/Runner/GoogleService-Info.plist").match(/<key>BUNDLE_ID<\/key>\s*<string>([^<]*)/)?.[1];
+if (plistId) say(ios.includes(plistId), $__btios id $__{ios.join(", ")} | GoogleService-Info.plist: $__{plistId}$__bt);
+
+const info = read("ios/Runner/Info.plist");
+for (const [, key, text] of info.matchAll(/<key>(NS\w+UsageDescription)<\/key>\s*<string>([^<]*)<\/string>/g)) {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  say(words >= 4, $__bt$__{key}: $__{words ? $__bt"$__{text}"$__bt : "EMPTY"}$__{words && words < 4 ? "  <- says what, not why" : ""}$__bt);
+}
+const modes = info.match(/<key>UIBackgroundModes<\/key>\s*<array>([\s\S]*?)<\/array>/)?.[1].match(/(?<=<string>)[^<]+/g) ?? [];
+for (const mode of modes) console.log("ASK", $__btbackground mode "$__{mode}": which screen uses it while the app is closed?$__bt);
+console.log($__bt\n$__{bad} to fix$__bt);
+process.exitCode = bad ? 1 : 0;
+~~~
+
+~~~text node store-check.mjs warda
+FIX android id com.example.warda | google-services.json: com.example.warda.dev
+ok  ios id com.example.warda | GoogleService-Info.plist: com.example.warda
+FIX NSCameraUsageDescription: "Camera access"  <- says what, not why
+ok  NSLocationWhenInUseUsageDescription: "بنستعمل مكانك عشان نوريك أقرب مشتل فاتح دلوقتي"
+FIX NSMicrophoneUsageDescription: EMPTY
+ASK background mode "audio": which screen uses it while the app is closed?
+
+3 to fix
+~~~
+
+- **اسمين مختلفين:** التطبيق بيتبني عادي، والإشعارات مبتوصلش في نسخة المتجر. حد نزّل ملف الـ [[dev]] ونسيه.
+- **[[Camera access]]:** Apple بتطلب إن النص يوضّح الاستعمال بالكامل (5.1.1). «عشان تصوّر باركود النبتة ونعرفك نوعها» كويسة. والفحص بيعدّ الكلمات بس، فهو **منبّه** مش حكم.
+- **[[ASK]] مش [[FIX]]:** السكريبت ميعرفش هل عندك صوت شغال في الخلفية. لو مفيش، شيل الـ mode: Apple بتقبله للغرض بتاعه بس (2.5.4).
+
+واللي مش بيتشاف في ملفات وبيترفض كتير: بيع محتوى رقمي جوه تطبيق iOS بدفع خارجي (3.1.1، وفيه استثناءات حسب البلد)، وحساب تجربة للمراجع لو التطبيق بيبدأ بدخول. والـ privacy manifest ([[PrivacyInfo.xcprivacy]]): دوّر عليه بـ [[find ios -name "*.xcprivacy"]] واقرا وثائق Apple. البنود دي كلها من الوثائق.` },
+          ],
+          ref: [
+            { t: "Android: Support 16 KB page sizes", url: "https://developer.android.com/guide/practices/page-sizes" },
+            { t: "Android: zipalign", url: "https://developer.android.com/tools/zipalign" },
+            { t: "Apple: App Review Guidelines", url: "https://developer.apple.com/app-store/review/guidelines/" },
+            { t: "Apple: Privacy manifest files", url: "https://developer.apple.com/documentation/bundleresources/privacy-manifest-files" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`// two tiny ELF headers made by hand, read the same way check16k.mjs reads a real library
+const make = (align) => {
+  const so = Buffer.alloc(64 + 2 * 56); so.writeUInt32BE(0x7f454c46, 0);
+  so.writeBigUInt64LE(64n, 32); so.writeUInt16LE(56, 54); so.writeUInt16LE(2, 56);
+  for (const n of [0, 1]) { so.writeUInt32LE(1, 64 + n * 56); so.writeBigUInt64LE(BigInt(align), 64 + n * 56 + 48); }
+  return so;
+};
+for (const [name, size] of [["old", 4096], ["new", 16384], ["bigger", 65536]]) {
+  const so = make(size), table = Number(so.readBigUInt64LE(32)), step = so.readUInt16LE(54), aligns = [];
+  for (let n = 0; n < so.readUInt16LE(56); n++) if (so.readUInt32LE(table + n * step) === 1) aligns.push(Number(so.readBigUInt64LE(table + n * step + 48)));
+  console.log(name, Math.min(...aligns), Math.min(...aligns) < 16384 ? "BAD" : "ok");
+}`, expect: ["old 4096 BAD", "new 16384 ok", "bigger 65536 ok"] },
+          ],
+        },
+        {
+          cmd: "قبل ما تضغط Submit",
+          title: R`التطبيق جاهز، والمتجر لسه: كل اللي Google Play و App Store بيطلبوه، وبالترتيب اللي ميضيّعش أسابيع`,
+          pre: ["apps/versionCode", "apps/keytool", { to: "apps/مكتبة so و 16 KB", why: R`فحص ملف التطبيق نفسه. هنا كل اللي حواليه` }],
+          learn: R`تحسب ميعاد البداية من ميعاد النشر، وتجهّز الصفحة والإقرارات والصور قبل ما تفتح اللوحة، وتفحص من جهازك اللي ينفع يتفحص، وتعرف الـ ٥ حاجات اللي بتبوّظ أول رفعة.`,
+          out: R`خطة بتواريخ، و [[0 to fix]] على ملفات صفحة المتجر، ولينك سياسة خصوصية المراجع هيفتحه ويلاقي كلام.`,
+          desc: R`الكود خلص يوم ١٠. وصاحب المشتل وعد زباينه إن تطبيق [[وردة]] هينزل يوم ١٥. فتحت حساب Google Play جديد، ولقيت زرار الإنتاج مقفول: محتاج ١٢ واحد يجرّبوا التطبيق ١٤ يوم ورا بعض.
+
+المشكلة مش في الكود. المتجر ليه طلبات بتاخد أيام، وأغلبها يتعمل والكود لسه بيتكتب.
+
+**اللي من الوثائق واللي اتجرّب:** محدش رفع تطبيق حقيقي هنا. كل اللي عن Play Console و App Store Connect والمواعيد من وثائق Google و Apple الرسمية زي ما كانت يوم ٢٤ ديسمبر ٢٠٢٦. والتلات سكريبتات اتشغّلوا فعلًا. القواعد دي بتتغيّر كل كام شهر، فافتح الصفحة الرسمية (تحت الدرس) قبل ما تعتمد على رقم.`,
+          example: R`node plan.mjs 2027-03-15
+node store-text.mjs listing
+node link-check.mjs https://warda.example/privacy`,
+          try: R`شغّل [[plan.mjs]] بميعاد في دماغك. لو تاريخ البداية فات، قول لصاحب الشغل النهارده مش ليلة النشر.`,
+          deep: {
+            why: R`كل رفض معناه مراجعة جديدة من الأول. وأغلب الأسباب ملهاش علاقة بالكود: لينك مش بيفتح، أو حساب تجربة مش شغال، أو إقرار ناقص.`,
+            how: R`فيه ٣ أنواع طلبات: حاجات **بتاخد وقت** (اختبار، ومراجعة)، وحاجات **بتتكتب** (نصوص، وصور، وإقرارات)، وحاجات **في التطبيق نفسه** (مسح الحساب، والأذونات). ابدأ بالأولى.`,
+            when: R`أول ما تعرف إن فيه تطبيق هينزل. ومع كل تحديث: الإقرارات لازم تفضل صادقة لو ضفت مكتبة بتجمع بيانات.`,
+            mistakes: R`تفتح حساب المطوّر آخر أسبوع. تحط لينك خصوصية بيرجّع [[200]] ومفيش وراه صفحة. تنسى حساب تجربة للمراجع. تملا إقرار البيانات من دماغك وفيه مكتبة إحصائيات بتبعت. وتجرّب الدخول بـ Google على نسختك بس، مش على النسخة اللي نزلت من المتجر.`
+          },
+          teach: R`## ١. اللي بياخد أيام، ابدأه النهارده
+
+| الطلب | مين | المدة في الوثائق |
+|---|---|---|
+| اختبار مغلق: ١٢ مختبِر مشتركين ١٤ يوم من غير انقطاع | Google Play، للحسابات **الشخصية** المعمولة بعد ١٣ نوفمبر ٢٠٢٣ | ١٤ يوم على الأقل |
+| Google تقرا طلب الإنتاج بعد الاختبار | نفس الحسابات | غالبًا ٧ أيام أو أقل |
+| مراجعة النسخة | Google Play | من ساعات لـ ٧ أيام، وأكتر في حالات نادرة |
+| إقرار «تاجر ولا لأ» | **كل** حسابات Google Play، حتى لو مش بتبيع في أوروبا | آخره ١ فبراير ٢٠٢٧ |
+| بيانات التاجر | App Store، لو بتوزّع في الاتحاد الأوروبي | Apple بتراجعها، فمتستناش |
+
+واحد من الـ ١٢ خرج يوم ١٠ ورجع يوم ١١؟ عدّاده بدأ من الأول، لأن الـ ١٤ لازم يبقوا ورا بعض. ضيف كام واحد زيادة.
+
+السكريبت ده بيمشي من يوم النشر لورا:
+
+~~~js plan.mjs
+// node plan.mjs 2027-03-15     counts back from the day the app must be in the store
+const DAY = 86_400_000, wanted = process.argv[2] ?? "";
+const launch = Date.parse(wanted + "T00:00:00Z");
+const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+if (Number.isNaN(launch) || iso(launch) !== wanted) { console.error("not a date like 2027-03-15:", wanted); process.exit(2); }
+
+const steps = [                                    // last step first
+  ["second review, in case the first one is a rejection", 7],
+  ["review of the release (a few hours to 7 days)", 7],
+  ["Google reads the production request (usually 7 days or less)", 7],
+  ["closed test: 12 testers, 14 days without a break", 14],
+  ["finding the 12 people (our own guess, not from the docs)", 5],
+];
+let day = launch;
+for (const [name, days] of steps) { day -= days * DAY; console.log(iso(day), name); }
+console.log($__btstart $__{(launch - day) / DAY} days before $__{wanted}$__bt);
+~~~
+
+~~~text node plan.mjs 2027-03-15
+2027-03-08 second review, in case the first one is a rejection
+2027-03-01 review of the release (a few hours to 7 days)
+2027-02-22 Google reads the production request (usually 7 days or less)
+2027-02-08 closed test: 12 testers, 14 days without a break
+2027-02-03 finding the 12 people (our own guess, not from the docs)
+start 40 days before 2027-03-15
+~~~
+
+- **[[iso(launch) !== wanted]]:** جافاسكريبت بتقبل ٣١ فبراير وتحوّله لـ ٣ مارس في صمت. بنرجّع التاريخ نص ونقارنه.
+- **الأسبوع الأخير لرفض واحد.** خطة من غير مكان للرفض مش خطة.
+- حساب شركة، أو حساب قديم؟ شيل السطور اللي مش عليك.
+
+---
+
+## ٢. اللي بيتكتب: الصفحة والصور
+
+حطه في ملفات جنب الكود، مش في خانات اللوحة على طول. كده يتراجع ويتفحص ويرجع لو اتمسح.
+
+| الملف | الحد | المتجر |
+|---|---|---|
+| الاسم | ٣٠ حرف | الاتنين |
+| وصف قصير / subtitle | ٨٠ / ٣٠ | Play / App Store |
+| الوصف | ٤٠٠٠ | الاتنين |
+| ملاحظات النسخة | ٥٠٠ / ٤٠٠٠ | Play / App Store |
+| keywords | ١٠٠ **بايت** مش حرف | App Store |
+| الأيقونة | 512×512، PNG بشفافية، لحد 1024 KB | Play |
+| الصورة العريضة | 1024×500، **من غير** شفافية | Play |
+| لقطات الموبايل | ٢ لـ ٨، كل ضلع من 320 لـ 3840 | Play |
+| لقطات الآيفون | ١ لـ ١٠ لكل مقاس مطلوب، والمقاسات بالبكسل في جدول Apple | App Store |
+
+~~~js store-text.mjs
+// node store-text.mjs <folder>     checks the listing files against the limits in the official docs, reads only
+import fs from "node:fs";
+import path from "node:path";
+
+const dir = process.argv[2] ?? "listing";
+const LIMITS = {                                   // [least, most] characters
+  "play-name.txt": [1, 30], "play-short.txt": [1, 80], "play-full.txt": [1, 4000], "play-notes.txt": [1, 500],
+  "ios-name.txt": [2, 30], "ios-subtitle.txt": [1, 30], "ios-description.txt": [1, 4000],
+};
+let bad = 0;
+const say = (ok, name, text) => { if (!ok) bad++; console.log(ok ? "ok " : "FIX", name.padEnd(20), text); };
+const read = (name) => { try { return fs.readFileSync(path.join(dir, name)); } catch { return null; } };
+
+for (const [name, [least, most]] of Object.entries(LIMITS)) {
+  const file = read(name);
+  if (!file) { say(false, name, "missing"); continue; }
+  const text = file.toString("utf8").trim();
+  const placeholder = /lorem|todo|xxx|test app|اكتب هنا/i.test(text);
+  say(text.length >= least && text.length <= most && !placeholder, name, $__bt$__{text.length}/$__{most}$__{placeholder ? "  still a placeholder" : ""}$__bt);
+}
+const keywords = read("ios-keywords.txt");
+if (keywords) say(keywords.toString("utf8").trim() !== "" && Buffer.byteLength(keywords.toString("utf8").trim()) <= 100, "ios-keywords.txt", Buffer.byteLength(keywords.toString("utf8").trim()) + "/100 bytes");
+else say(false, "ios-keywords.txt", "missing");
+
+const png = (file) => file?.length > 25 && file.readUInt32BE(0) === 0x89504e47 ? { w: file.readUInt32BE(16), h: file.readUInt32BE(20), alpha: file[25] === 6, kb: file.length / 1024 } : null;
+const icon = png(read("play-icon.png"));
+say(icon && icon.w === 512 && icon.h === 512 && icon.alpha && icon.kb <= 1024, "play-icon.png", icon ? $__bt$__{icon.w}x$__{icon.h}$__{icon.alpha ? " with alpha" : " no alpha"} (512x512, 32-bit)$__bt : "missing or not a PNG");
+const banner = png(read("play-feature.png"));
+say(banner && banner.w === 1024 && banner.h === 500 && !banner.alpha, "play-feature.png", banner ? $__bt$__{banner.w}x$__{banner.h}$__{banner.alpha ? " with alpha" : " no alpha"} (1024x500, no alpha)$__bt : "missing or not a PNG");
+
+const shots = fs.existsSync(path.join(dir, "phone")) ? fs.readdirSync(path.join(dir, "phone")).filter((f) => f.endsWith(".png")).sort() : [];
+say(shots.length >= 2 && shots.length <= 8, "phone/", $__bt$__{shots.length} screenshots (2 to 8)$__bt);
+for (const f of shots) {
+  const s = png(read("phone/" + f));
+  if (!s || Math.min(s.w, s.h) < 320 || Math.max(s.w, s.h) > 3840 || s.kb > 8192) say(false, "phone/" + f, s ? $__bt$__{s.w}x$__{s.h} (each side 320 to 3840, up to 8 MB)$__bt : "not a PNG");
+}
+console.log($__bt\n$__{bad} to fix$__bt);
+process.exitCode = bad ? 1 : 0;
+~~~
+
+- **[[text.length]]** بتعدّ الحرف العربي ١، والإيموجي [[🌱]] بـ ٢. فلو المتجر بيعدّها ١، السكريبت أشد منه، مش أرحم.
+- **[[Buffer.byteLength]]** للـ keywords: الحرف العربي بايتين، فـ «نباتات» لوحدها ١٢ بايت. الـ ١٠٠ بتخلص على حوالي ١٠ كلمات عربي.
+- **الـ PNG من غير مكتبة:** أول ٨ بايت توقيع، وبعدهم العرض عند ١٦ والطول عند ٢٠ ونوع الألوان عند ٢٥ ([[6]] يعني RGB ومعاه شفافية).
+- **الـ placeholder:** Apple بترفض أي نص أو لينك مؤقت (2.1).
+
+وده بيعمل صفحة مخترعة فيها أغلاط، عشان تجرّب عليها:
+
+~~~js make-listing.mjs
+// makes a small invented listing with mistakes in it, to try store-text.mjs on
+import fs from "node:fs";
+import zlib from "node:zlib";
+const chunk = (type, data) => {
+  const body = Buffer.concat([Buffer.from(type), data]), out = Buffer.alloc(body.length + 8);
+  out.writeUInt32BE(data.length, 0); body.copy(out, 4); out.writeUInt32BE(zlib.crc32(body), body.length + 4);
+  return out;
+};
+const png = (w, h, alpha) => {
+  const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = alpha ? 6 : 2;
+  const pixels = Buffer.alloc(h * (1 + w * (alpha ? 4 : 3)), 120);
+  for (let y = 0; y < h; y++) pixels[y * (1 + w * (alpha ? 4 : 3))] = 0;                       // the first byte of every row: no filter
+  return Buffer.concat([Buffer.from("\x89PNG\r\n\x1a\n", "latin1"), chunk("IHDR", head), chunk("IDAT", zlib.deflateSync(pixels)), chunk("IEND", Buffer.alloc(0))]);
+};
+fs.mkdirSync("listing/phone", { recursive: true });
+const files = {
+  "play-name.txt": "وردة: اعرف نبتتك واسقيها في ميعادها",
+  "play-short.txt": "صوّر النبتة واعرف اسمها، وهنفكّرك تسقيها إمتى.",
+  "play-full.txt": "وردة بتعرّفك على نباتات بيتك.\n\nصوّر، اقرا، واسقي في الميعاد.",
+  "play-notes.txt": "TODO",
+  "ios-name.txt": "وردة: اعرف نبتتك",
+  "ios-subtitle.txt": "صوّر، اعرف، اسقي",
+  "ios-description.txt": "وردة بتعرّفك على نباتات بيتك.",
+  "ios-keywords.txt": "نباتات,زرع,ري,مشتل,ورد,حديقة,صبار,بلكونة,سماد,بذور",
+  "play-icon.png": png(1024, 1024, true),
+  "play-feature.png": png(1024, 500, true),
+  "phone/1.png": png(1080, 1920, false),
+};
+for (const [name, content] of Object.entries(files)) fs.writeFileSync("listing/" + name, content);
+~~~
+
+~~~text node make-listing.mjs && node store-text.mjs listing
+FIX play-name.txt        35/30
+ok  play-short.txt       46/80
+ok  play-full.txt        60/4000
+FIX play-notes.txt       4/500  still a placeholder
+ok  ios-name.txt         16/30
+ok  ios-subtitle.txt     16/30
+ok  ios-description.txt  29/4000
+ok  ios-keywords.txt     91/100 bytes
+FIX play-icon.png        1024x1024 with alpha (512x512, 32-bit)
+FIX play-feature.png     1024x500 with alpha (1024x500, no alpha)
+FIX phone/               1 screenshots (2 to 8)
+
+5 to fix
+~~~
+
+---
+
+## ٣. الإقرارات: جاوب من الكود مش من الذاكرة
+
+**Google Play** (صفحة [[App content]]):
+
+- **سياسة الخصوصية:** لازم حتى لو مبتجمعش حاجة. صفحة عامة، من غير دخول، ومش PDF، ومن كل البلاد.
+- **Data safety:** إجباري من أول الاختبار المغلق. افتح [[package.json]] أو [[pubspec.yaml]] ولف على المكتبات واحدة واحدة: الإحصائيات والإعلانات وتقارير الأعطال بتبعت بيانات انت مكتبتش كودها.
+- **الوصول للتطبيق:** لو فيه دخول، حط حساب تجربة وخطواته.
+- الإعلانات، والفئة العمرية، والأذونات الحساسة، وحالة التاجر لكل تطبيق ومعاها لينك شروط الاستخدام.
+
+**App Store Connect:** لينك الخصوصية، و App Privacy (نفس سؤال البيانات، ومنها اللي مكتبات غيرك بتجمعه)، والفئة العمرية، والتشفير (export compliance)، وحالة التاجر.
+
+واللينك نفسه بيتفحص كده:
+
+~~~js link-check.mjs
+// node link-check.mjs <url> [url...]     would a reviewer see a real page at this address?
+import { randomUUID } from "node:crypto";
+let bad = 0;
+for (const url of process.argv.slice(2)) {
+  const problems = [];
+  try {
+    const get = (u) => fetch(u, { signal: AbortSignal.timeout(20_000) });
+    const res = await get(url), type = res.headers.get("content-type") ?? "", body = await res.text();
+    if (!res.ok) problems.push("status " + res.status);
+    if (!type.includes("text/html")) problems.push("not a web page: " + type);
+    if (res.redirected) problems.push("redirects to " + res.url);
+    const nowhere = await get(new URL("/" + randomUUID(), url));                       // a page that cannot exist
+    if (res.ok && nowhere.ok && (await nowhere.text()) === body) problems.push("same HTML as a made-up address: open it in a private window and look");
+  } catch (error) { problems.push("no answer: " + (error.cause?.code ?? error.name)); }
+  if (problems.length) bad++;
+  console.log(problems.length ? "FIX" : "ok ", url, problems.join(" | "));
+}
+process.exitCode = bad ? 1 : 0;
+~~~
+
+الموقعين دول عشان التجربة:
+
+~~~js site.mjs
+// two invented sites: 4410 is a single-page app that answers 200 to everything, 4411 has real pages
+import http from "node:http";
+const html = (res, status, text) => res.writeHead(status, { "content-type": "text/html; charset=utf-8" }).end(text);
+const shell = '<!doctype html><title>وردة</title><div id="app"></div><script src="/app.js"></script>';
+http.createServer((req, res) => html(res, 200, shell)).listen(4410);
+http.createServer((req, res) => {
+  if (req.url === "/privacy") return html(res, 200, "<!doctype html><title>الخصوصية</title><h1>سياسة خصوصية وردة</h1><p>بنحفظ صور نباتاتك على حسابك بس…</p>");
+  if (req.url === "/terms") return res.writeHead(302, { location: "/login" }).end();
+  if (req.url === "/login") return html(res, 200, "<!doctype html><title>دخول</title><form></form>");
+  if (req.url === "/privacy.pdf") return res.writeHead(200, { "content-type": "application/pdf" }).end("%PDF-1.7");
+  html(res, 404, "<!doctype html><title>404</title>");
+}).listen(4411, () => console.log("4410 and 4411 ready"));
+~~~
+
+شغّل [[node site.mjs]] في ترمنال، وفي التاني:
+
+~~~bash
+node link-check.mjs http://localhost:4410/privacy http://localhost:4411/privacy http://localhost:4411/terms http://localhost:4411/privacy.pdf http://localhost:4411/privcy
+~~~
+
+~~~text الناتج
+FIX http://localhost:4410/privacy same HTML as a made-up address: open it in a private window and look
+ok  http://localhost:4411/privacy 
+FIX http://localhost:4411/terms redirects to http://localhost:4411/login
+FIX http://localhost:4411/privacy.pdf not a web page: application/pdf
+FIX http://localhost:4411/privcy status 404
+~~~
+
+السطر الأول هو الفخ. موقع React أو Vue عادي بيرد [[200]] بنفس ملف الـ HTML على **أي** عنوان، حتى [[/bla-bla]]. فـ «رجّع 200» مش دليل إن فيه صفحة. السكريبت بيطلب عنوان مستحيل ويقارن، ولو طلعوا نفس الحاجة بيقولك: بص بعينك. (وممكن الصفحة تبقى موجودة وبيرسمها JavaScript، عشان كده دي «بص» مش «غلط».)
+
+---
+
+## ٤. اللي في التطبيق نفسه
+
+| الطلب | المصدر |
+|---|---|
+| فيه إنشاء حساب؟ لازم **مسح الحساب من جوه التطبيق** | Apple 5.1.1(v) |
+| فيه دخول بـ Google أو Facebook؟ لازم معاه بديل بيخبّي الإيميل ومبيتتبّعش (زي Sign in with Apple) | Apple 4.8، وفيها استثناءات |
+| بتبيع محتوى رقمي؟ بالشراء جوه التطبيق (In-App Purchase) | Apple 3.1.1، وفيها استثناءات حسب البلد |
+| الـ backend شغال وقت المراجعة، وحساب التجربة بيدخل | Apple 2.1 |
+| targetSdk ٣٦ لأي تطبيق جديد أو تحديث (من ٣١ أغسطس ٢٠٢٦) | Google Play |
+| متبني بـ Xcode 26 و SDK بتاع iOS 26 (من ٢٨ أبريل ٢٠٢٦) | Apple |
+| رقم نسخة أكبر من أي نسخة اترفعت، حتى اللي مانزلتش | درس «versionCode» |
+
+---
+
+## ٥. خمس مفاجآت بعد الرفع
+
+1. **الدخول بـ Google شغال عندك وواقف عند الناس.** مع Play App Signing، Google بتوقّع النسخة اللي بتنزل بمفتاح **تاني** غير مفتاحك. فالـ fingerprint اللي سجّلته في Google Cloud أو Facebook أو [[assetlinks.json]] بتاع مفتاحك انت بس. هات بصمة [[App signing key]] من Play Console وضيفها جنبها.
+2. **ضاع مفتاح الرفع؟** ده مش آخر الدنيا مع Play App Signing: بتطلب [[upload key reset]] وترفع شهادة [[.pem]]. اللي مبيتعوّضش هو مفتاح التوقيع نفسه لو انت اللي شايله.
+3. **حفظت ومفيش حاجة اتبعتت.** التغييرات بتتجمع في [[Publishing overview]]، وانت بتدوس [[Send for review]] من هناك.
+4. **[[Managed publishing]]** بيخلّي الموافَق عليه يستنى زرارك. حلو لميعاد إعلان. بس الزرار بينشر **كل** الجاهز مرة واحدة، فاقرا القايمة الأول. ومش متاح في أول نشر للتطبيق.
+5. **غيّرت حاجة صغيرة وهي بتتراجع؟** الوقت بيتحسب من آخر تغيير، فممكن ترجع آخر الصف.
+
+## لو اترفض
+
+اقرا رقم البند، مش الجملة اللي بعده بس. صلّح **كل** اللي زيه في التطبيق، مش المكان اللي في الصورة بس. ورد في نفس المحادثة بجملتين: إيه اتغير، والمراجع يشوفه فين. وفي التحديثات بعد كده، استعمل نشر تدريجي ([[staged rollout]]): نسبة صغيرة، تبص على الأعطال، وبعدين تكبّر. (النسبة مش متاحة في أول نسخة.)`,
+          lines: [
+            R`امشي لورا من يوم النشر، وشوف لازم تبدأ إمتى.`,
+            R`النصوص والصور قصاد حدود المتجرين.`,
+            R`لينك الخصوصية زي ما المراجع هيشوفه.`,
+          ],
+          sol: R`تاريخ البداية فات؟ عندك حلين صادقين: ميعاد جديد، أو إطلاق على اختبار مغلق للزباين الأوائل يوم الميعاد (وده بيعدّ الـ ١٤ يوم في نفس الوقت).
+
+السكريبتات اتشغّلت بـ Node 24 على ملفات ومواقع مخترعة على الجهاز. كل خطوة جوه Play Console و App Store Connect، والأرقام والمواعيد: من الوثائق الرسمية (٢٤ ديسمبر ٢٠٢٦)، ومتجرّبتش هنا.`,
+          practice: [
+            { lvl: 'سريع', t: R`**ده يتصلّح إزاي؟** زمايلك بعتولك ٤ رسايل: (أ) «الاسم ٣٥ حرف والمتجر بياخد ٣٠». (ب) «الدخول بـ Google شغال من [[adb install]] وواقف في النسخة اللي نزلت من المتجر». (ج) «Apple رفضت: المراجع معرفش يدخل». (د) «مختبِر خرج من الاختبار يوم ١٢ ورجع تاني يوم، وعندنا ١٢ بالظبط». لكل واحدة: السبب والخطوة الجاية.`, done: R`٤ إجابات، كل واحدة فيها خطوة تتعمل النهارده.`, sol: R`- **(أ)** قصّر الاسم في [[play-name.txt]] وشغّل [[store-text.mjs]]. «وردة: اعرف نبتتك واسقيها» = ٢٤ حرف. الكلام اللي اتشال مكانه الوصف القصير (٨٠).
+- **(ب)** البصمة. نسختك موقّعة بمفتاح الرفع، ونسخة المتجر بمفتاح Google. انسخ SHA-1 و SHA-256 من [[App signing key]] في Play Console، وضيفهم في Google Cloud **جنب** القدام مش بدالهم، عشان الاتنين يفضلوا شغالين.
+- **(ج)** حساب تجربة. جرّبه انت من موبايل أول مرة يشوف التطبيق: ممكن يكون واقف على كود SMS أو تأكيد إيميل المراجع مش هيوصله. اكتب الخطوات في خانة الملاحظات، وابعت تاني.
+- **(د)** عدّاده هو رجع للصفر، فبقى عندك ١١ مكمّلين و واحد ناقصله ١٤ يوم. ضيف ٣ أو ٤ دلوقتي. الغلطة الأصلية إن العدد كان على الحد بالظبط.
+
+الغلط الشائع في (ب): تعمل مفتاح OAuth جديد وتغيّر الكود. الكود سليم.` },
+            { lvl: 'تطبيق', t: R`**صلّح الصفحة:** [[make-listing.mjs]] عمل ٥ أغلاط. صلّحهم في السكريبت نفسه (مش في الفحص) لحد [[0 to fix]].`, done: R`[[0 to fix]] و exit code [[0]]، من غير ما تلمس [[store-text.mjs]].`, sol: R`٥ سطور في [[make-listing.mjs]]:
+
+~~~js
+  "play-name.txt": "وردة: اعرف نبتتك واسقيها",
+  "play-notes.txt": "تذكير بميعاد الري، وتصليح في الكاميرا.",
+  "play-icon.png": png(512, 512, true),
+  "play-feature.png": png(1024, 500, false),
+  "phone/1.png": png(1080, 1920, false),
+  "phone/2.png": png(1080, 1920, false),
+~~~
+
+~~~text node make-listing.mjs && node store-text.mjs listing
+ok  play-name.txt        24/30
+ok  play-short.txt       46/80
+ok  play-full.txt        60/4000
+ok  play-notes.txt       38/500
+ok  ios-name.txt         16/30
+ok  ios-subtitle.txt     16/30
+ok  ios-description.txt  29/4000
+ok  ios-keywords.txt     91/100 bytes
+ok  play-icon.png        512x512 with alpha (512x512, 32-bit)
+ok  play-feature.png     1024x500 no alpha (1024x500, no alpha)
+ok  phone/               2 screenshots (2 to 8)
+
+0 to fix
+~~~
+
+- الأيقونة **بشفافية** والصورة العريضة **من غير**. عكس بعض، فالناس بتصدّر الاتنين بنفس الإعداد وواحدة بتترفض.
+- الفحص بيعدّ ويقيس بس. ميعرفش إن الصورتين مربعين رمادي. الشكل على عينك.` },
+            { lvl: 'تحدي', t: R`**الإقرار من الكود:** اكتب [[data-hints.mjs]] بياخد [[package.json]]، ويطلّع المكتبات اللي **غالبًا** بتبعت بيانات بره الجهاز، ومعاها السؤال اللي تجاوبه في Data safety و App Privacy. وأي مكتبة ميعرفهاش يقول عليها «اسأل»، ميسكتش.`, done: R`مكتبة إحصائيات طلعت بسؤالها، ومكتبة مش معروفة طلعت [[ASK]]، ومكتبة شكل بس طلعت [[ok]].`, sol: R`~~~js data-hints.mjs
+// node data-hints.mjs <package.json>     which libraries should make you stop at the data questions?
+import fs from "node:fs";
+const ASKS = [                                     // [name pattern, the question]
+  [/analytics|mixpanel|amplitude|posthog|segment/, "usage data and a device id: which events, and linked to the account?"],
+  [/sentry|crashlytics|bugsnag/, "crash logs: do they carry an email or a user id?"],
+  [/admob|google-mobile-ads|facebook|fbsdk|appsflyer|adjust/, "advertising id: tracking across apps?"],
+  [/location|geolocation|maps/, "location: exact or approximate, and does it leave the phone?"],
+  [/messaging|onesignal|push|notifications/, "push token: which server keeps it?"],
+  [/contacts|camera|image-picker/, "photos or contacts: uploaded, or used on the phone only?"],
+];
+const QUIET = /^(react|react-dom|react-native|react-native-svg|typescript|zod|date-fns)$/;     // drawing and types only: no network of their own
+
+const names = Object.keys(JSON.parse(fs.readFileSync(process.argv[2], "utf8")).dependencies ?? {});
+let open = 0;
+for (const name of names) {
+  const questions = ASKS.filter(([pattern]) => pattern.test(name)).map(([, q]) => q);
+  if (questions.length) { open++; console.log("DATA", name, "->", questions.join(" | ")); }
+  else if (QUIET.test(name)) console.log("ok  ", name);
+  else { open++; console.log("ASK ", name, "-> not in our list: read its data page"); }
+}
+console.log($__bt\n$__{open} of $__{names.length} need an answer from you. This list is short and names only: it is a reminder, not the answer.$__bt);
+~~~
+
+~~~json app/package.json
+{
+  "name": "warda",
+  "dependencies": {
+    "react": "19.2.0",
+    "@sentry/react-native": "7.1.0",
+    "@react-native-firebase/analytics": "23.1.0",
+    "react-native-svg": "15.12.0",
+    "expo-location": "19.0.0",
+    "warda-barcode": "1.0.3"
+  },
+  "devDependencies": { "typescript": "5.9.0" }
+}
+~~~
+
+~~~text node data-hints.mjs app/package.json
+ok   react
+DATA @sentry/react-native -> crash logs: do they carry an email or a user id?
+DATA @react-native-firebase/analytics -> usage data and a device id: which events, and linked to the account?
+ok   react-native-svg
+DATA expo-location -> location: exact or approximate, and does it leave the phone?
+ASK  warda-barcode -> not in our list: read its data page
+
+4 of 6 need an answer from you. This list is short and names only: it is a reminder, not the answer.
+~~~
+
+- **٣ حالات مش ٢.** لو المكتبة اللي منعرفهاش طلعت [[ok]]، السكريبت بيطمّنك على حاجة مبصّش عليها. دي أخطر غلطة في أي أداة فحص.
+- **القايمة بتاعتي ناقصة، وده مكتوب في الناتج.** الإجابة النهائية من صفحة «data disclosure» بتاعة كل مكتبة، ومنك: انت المسؤول عن الإقرار قدام المتجر حتى لو البيانات بتروح لحد غيرك.
+- [[devDependencies]] مش محسوبة: دي مبتوصلش لجهاز المستخدم.` },
+          ],
+          ref: [
+            { t: "Google Play: testing requirements for new personal accounts", url: "https://support.google.com/googleplay/android-developer/answer/14151465?hl=en" },
+            { t: "Google Play: prepare your app for review (App content)", url: "https://support.google.com/googleplay/android-developer/answer/9859455?hl=en" },
+            { t: "Google Play: trader status declaration", url: "https://support.google.com/googleplay/android-developer/answer/17594752?hl=en" },
+            { t: "Google Play: target API level", url: "https://support.google.com/googleplay/android-developer/answer/11926878?hl=en" },
+            { t: "Google Play: preview assets", url: "https://support.google.com/googleplay/android-developer/answer/9866151?hl=en" },
+            { t: "Google Play: Play App Signing", url: "https://support.google.com/googleplay/android-developer/answer/9842756?hl=en" },
+            { t: "Google Play: managed publishing", url: "https://support.google.com/googleplay/android-developer/answer/9859654?hl=en" },
+            { t: "Apple: App Review Guidelines", url: "https://developer.apple.com/app-store/review/guidelines/" },
+            { t: "Apple: Submit an app", url: "https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app" },
+            { t: "Apple: Screenshot specifications", url: "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications" },
+            { t: "Apple: Upcoming requirements", url: "https://developer.apple.com/news/upcoming-requirements/" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`const DAY = 86_400_000, iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+const back = (wanted, steps) => {
+  const launch = Date.parse(wanted + "T00:00:00Z");
+  if (Number.isNaN(launch) || iso(launch) !== wanted) return "refused: " + wanted;
+  const days = steps.reduce((a, b) => a + b, 0);
+  return iso(launch - days * DAY) + " " + days + " days";
+};
+console.log(back("2027-03-15", [7, 7, 7, 14, 5]));
+console.log(back("2027-02-31", [7]));
+const word = "نباتات";
+console.log($__btarabic word: $__{word.length} letters, $__{Buffer.byteLength(word)} bytes$__bt);`, expect: ["2027-02-03", "40 days", "refused: 2027-02-31", "arabic word: 6 letters, 12 bytes"] },
+          ],
+        },
+        {
           cmd: "android.yml",
           title: "APK موقّع مع كل push",
           desc: "workflow بيعمل كل اللي فات لوحده: يبني الويب، يعمل sync، يرجّع الـ keystore من secret، يحط versionCode من رقم الـ run، ويبني APK موقّع ويرفعه كـ artifact. ولو محتاج تنشره على سيرفرك، شوف «نشر ملفات بـ scp» في تاب GitHub Actions.",
