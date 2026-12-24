@@ -1960,9 +1960,9 @@
   "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
  },
  "bash|arrays": {
-  "hash": "786038cc33a7",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "c00e3cd926e3",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|at": {
   "hash": "db6121ff3655",
@@ -2090,9 +2090,9 @@
   "on": "docker ubuntu:24.04 lab image (bash 5.2, GNU coreutils 9.4, tzdata) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
  },
  "bash|declare -A": {
-  "hash": "64f251dcd823",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "294dcf0c2f06",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob) + bash:3.2 image"
  },
  "bash|deploy.sh": {
   "hash": "3c8af59e6e86",
@@ -2190,14 +2190,14 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|find -print0 | while read": {
-  "hash": "a230b17d31d0",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "2a474e0a4c37",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|for": {
-  "hash": "3c417d75c298",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "b6f21f04687e",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|free -h": {
   "hash": "6f6f938da30c",
@@ -2205,9 +2205,9 @@
   "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
  },
  "bash|function": {
-  "hash": "5c07d7f223eb",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "3a7da3643387",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, root)"
  },
  "bash|fzf": {
   "hash": "c807d8854f57",
@@ -2555,9 +2555,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|shopt -s nullglob": {
-  "hash": "ff6a9ff26617",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "d50be3d36a47",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|shutdown": {
   "hash": "800c07a4a07f",
@@ -2590,9 +2590,9 @@
   "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
  },
  "bash|source lib.sh": {
-  "hash": "5626a19da543",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "d972bad97c08",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, ali)"
  },
  "bash|ss / lsof": {
   "hash": "80051db146f6",
@@ -2725,9 +2725,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|while read": {
-  "hash": "adaf28d38d42",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
+  "hash": "a84450bf00bc",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|xargs": {
   "hash": "1ddc8130acc5",

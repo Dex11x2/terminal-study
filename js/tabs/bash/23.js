@@ -668,19 +668,17 @@ done
 
 دي اسمها brace expansion: الشيل بيحوّلها لكلمات قبل ما [[for]] يشوفها. جرّبها لوحدها:
 
-~~~bash
-echo {1..5}
-echo {a..c} {01..03}
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ echo {1..5}
 1 2 3 4 5
+$ echo {a..c} {01..03}
 a b c 01 02 03
 ~~~
 
 يعني [[for]] فعليًا شايف [[for i in 1 2 3 4 5]]. والناتج:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ for i in {1..5}; do echo "Number $i"; done
 Number 1
 Number 2
 Number 3
@@ -691,6 +689,12 @@ Number 5
 و [[$i]] جوه الـ double quotes بتتبدّل بقيمته كل لفة.
 
 > الرينج ده لازم أرقام مكتوبة. [[N=3; echo {1..$N}]] طبعت [[{1..3}]] حرفيًا، لأن الـ braces بتتفك **قبل** المتغيرات. للرقم المتغير استخدم [[$(seq 1 "$N")]]، وطبعت [[1 2 3]].
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ N=3; echo {1..$N}; echo $(seq 1 "$N")
+{1..3}
+1 2 3
+~~~
 
 ---
 
@@ -711,13 +715,17 @@ done
 
 في فولدر فاضي حطينا [[echo "f=[$f]"]] كأول سطر في اللوب:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ فولدر فاضي)
+$ ls -A | wc -l
+0
+$ for f in *.log; do echo "f=[$f]"; done
 f=[*.log]
 ~~~
 
 اللوب لف مرة، و [[f]] قيمته النص [[*.log]] نفسه. ده سلوك bash الافتراضي: النمط اللي مطابقش حاجة بيفضل زي ما هو. ومن غير السطر اللي بيحمي:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ نفس الفولدر الفاضي)
+$ for f in *.log; do gzip "$f"; done
 gzip: *.log: No such file or directory
 ~~~
 
@@ -731,9 +739,12 @@ gzip: *.log: No such file or directory
 - [[||]] يعني «لو اللي قبلي فشل، نفّذ اللي بعدي».
 - [[continue]] يعني «سيب باقي اللفة دي وروح للعنصر الجاي».
 
-فلو الاسم مش ملف حقيقي، اللوب بيعدّيه. ولما عملنا [[my app.log]] و [[b.log]] واتشغّل اللوب، [[ls]] طبع:
+فلو الاسم مش ملف حقيقي، اللوب بيعدّيه. ولما عملنا [[my app.log]] و [[b.log]] واتشغّل اللوب:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ touch "my app.log" b.log
+$ for f in *.log; do [[ -e "$f" ]] || continue; gzip "$f"; done
+$ ls
 b.log.gz
 my app.log.gz
 ~~~
@@ -742,12 +753,16 @@ my app.log.gz
 
 جربنا [[gzip $f]] من غير تنصيص على ملف اسمه [[c d.log]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ فولدر فيه c d.log بس)
+$ touch "c d.log"
+$ for f in *.log; do gzip $f; done
 gzip: c: No such file or directory
 gzip: d.log: No such file or directory
+$ ls
+c d.log
 ~~~
 
-الشيل قسم الاسم على المسافة لكلمتين. بالتنصيص الاسم بيوصل كلمة واحدة.
+الشيل قسم الاسم على المسافة لكلمتين، و gzip دوّر على ملفين مش موجودين، والملف الحقيقي فضل زي ما هو. بالتنصيص الاسم بيوصل كلمة واحدة.
 
 ---
 
@@ -759,7 +774,8 @@ for server in web1 web2 db; do
 done
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ for server in web1 web2 db; do echo "Checking $server"; done
 Checking web1
 Checking web2
 Checking db
@@ -771,15 +787,12 @@ Checking db
 
 ## [[break]] و [[continue]]
 
-~~~bash
-for i in {1..5}; do [[ $i -eq 3 ]] && break; echo $i; done
-for i in {1..5}; do [[ $i -eq 3 ]] && continue; echo $i; done
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ for i in {1..5}; do [[ $i -eq 3 ]] && break; echo $i; done; echo ---
 1
 2
 ---
+$ for i in {1..5}; do [[ $i -eq 3 ]] && continue; echo $i; done
 1
 2
 4
@@ -794,7 +807,8 @@ for i in {1..5}; do [[ $i -eq 3 ]] && continue; echo $i; done
 
 جربناها على [[b.log.gz]] و [[my app.log.gz]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ نفس فولدر الملفين بعد gzip)
+$ for f in $(ls); do echo "[$f]"; done
 [b.log.gz]
 [my]
 [app.log.gz]
@@ -985,11 +999,8 @@ $ md=(**/*.md); echo "$__{#md[@]}"
 
 الاتنين مقفولين افتراضيًا، و [[shopt]] من غير [[-s]] بيوريك الحالة:
 
-~~~bash
-shopt nullglob nocaseglob
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ shopt nullglob nocaseglob
 nullglob       	off
 nocaseglob     	off
 ~~~
@@ -998,15 +1009,13 @@ nocaseglob     	off
 
 في فولدر فاضي، [[declare -p]] بيوريك الـ array اتعمل إزاي:
 
-~~~bash
-a=(*.jpg *.png); declare -p a
-shopt -s nullglob
-a=(*.jpg *.png); declare -p a
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ فولدر فاضي)
+$ a=(*.jpg *.png); declare -p a
 declare -a a=([0]="*.jpg" [1]="*.png")
+$ shopt -s nullglob
+$ a=(*.jpg *.png); declare -p a
 declare -a a=()
+$ shopt -u nullglob
 ~~~
 
 من غيره: عنصرين نصّهم نجمة. معاه: array فاضي.
@@ -1015,7 +1024,9 @@ declare -a a=()
 
 بعد [[touch "a b.JPG" c.png notes.txt]] ومن غير nocaseglob (بس مع nullglob مقفول):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ touch "a b.JPG" c.png notes.txt
+$ b=(*.jpg *.png); declare -p b
 declare -a b=([0]="*.jpg" [1]="c.png")
 ~~~
 
@@ -1053,11 +1064,13 @@ fi
 
 [[echo "No photos here"]] وبعدها [[exit 0]]. صفر يعني نجاح، لأن فولدر مفيهوش صور مش غلطة. في الفولدر الفاضي:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ photos.sh هو المثال، فولدر فاضي)
+$ bash photos.sh; echo "exit=$?"
 No photos here
+exit=0
 ~~~
 
-و [[echo $?]] بعدها طبع [[0]].
+و exit code صفر.
 
 ---
 
@@ -1072,7 +1085,9 @@ echo "Total: $__{#photos[@]}"
 
 [["$__{photos[@]}"]] بعلامات التنصيص بيطلّع كل عنصر كلمة لوحده، فـ [[a b.JPG]] بيفضل اسم واحد. بعد الـ touch:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ photos.sh هو المثال)
+$ touch "a b.JPG" c.png notes.txt
+$ bash photos.sh
 Found: a b.JPG
 Found: c.png
 Total: 2
@@ -1086,7 +1101,19 @@ Total: 2
 
 مسحنا السطر وشغّلناه في فولدر مفيهوش صور:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ فولدر مفيهوش صور)
+$ cat p2.sh
+#!/usr/bin/env bash
+photos=(*.jpg *.png)
+if [[ $__{#photos[@]} -eq 0 ]]; then
+  echo "No photos here"
+  exit 0
+fi
+for f in "$__{photos[@]}"; do
+  echo "Found: $f"
+done
+echo "Total: $__{#photos[@]}"
+$ bash p2.sh
 Found: *.jpg
 Found: *.png
 Total: 2
@@ -1100,11 +1127,14 @@ Total: 2
 
 في نفس الشيل بعد [[shopt -s nullglob]]، كتبنا [[ls *.gif]] في فولدر مفيهوش gif:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ فولدر فيه p2.sh بس)
+$ shopt -s nullglob; ls *.gif
 p2.sh
+$ shopt -u nullglob; ls *.gif
+ls: cannot access '*.gif': No such file or directory
 ~~~
 
-النمط اختفى، فالأمر بقى [[ls]] لوحدها وعرض كل الملفات. في السكربت الاختيار بيموت مع السكربت، إنما في الترمنال بيفضل شغال لحد ما تقفله بـ [[shopt -u nullglob]].
+النمط اختفى، فالأمر بقى [[ls]] لوحدها وعرض كل الملفات. ولما قفلناه، نفس الأمر اشتكى إن [[*.gif]] مش موجود. في السكربت الاختيار بيموت مع السكربت، إنما في الترمنال بيفضل شغال لحد ما تقفله بـ [[shopt -u nullglob]].
 
 ---
 
@@ -1341,12 +1371,16 @@ processing c
           },
           teach: R`## الفكرة
 
-اللوب ده بياخد ملف [[servers.txt]] فيه دومين في كل سطر، ولكل سطر يعمل ping ويطبع up أو DOWN. هنفكه من برة لجوه: الأول الملف بيوصل للوب إزاي، وبعدين [[read]] بيقرا إزاي، وبعدين اللي جوه. اتجرب في container أوبونتو 24.04 بعد [[apt install iputils-ping]] (الـ image الأساسية مفيهاش ping).
+اللوب ده بياخد ملف [[servers.txt]] فيه دومين في كل سطر، ولكل سطر يعمل ping ويطبع up أو DOWN. هنفكه من برة لجوه: الأول الملف بيوصل للوب إزاي، وبعدين [[read]] بيقرا إزاي، وبعدين اللي جوه. اتجرب في container أوبونتو 24.04 متسطب فيه ping بـ [[apt install iputils-ping]] (الـ image الأساسية مفيهاش ping)، كيوزر عادي.
 
 الملف اللي استخدمناه:
 
-~~~bash
-printf 'example.com\ngoogle.com\nnope.invalid\n' > servers.txt
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه iputils-ping، bash 5.2.21، يوزر bob)
+$ printf 'example.com\ngoogle.com\nnope.invalid\n' > servers.txt
+$ cat servers.txt
+example.com
+google.com
+nope.invalid
 ~~~
 
 [[printf]] بيكتب النص، و [[\n]] سطر جديد، و [[>]] بيحط الناتج في الملف. يعني ٣ سطور، وآخرها سطر جديد.
@@ -1369,11 +1403,8 @@ printf 'example.com\ngoogle.com\nnope.invalid\n' > servers.txt
 
 بيقرا سطر واحد ويحطه في المتغير [[host]]. لما يلاقي سطر يرجع 0، ولما الملف يخلص يرجع 1، فاللوب يقف لوحده. جربناه على مدخل فيه سطر واحد:
 
-~~~bash
-printf 'a\n' | { read -r x; echo "r1=$? x=$x"; read -r x; echo "r2=$? x=[$x]"; }
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه iputils-ping، bash 5.2.21، يوزر bob)
+$ printf 'a\n' | { read -r x; echo "r1=$? x=$x"; read -r x; echo "r2=$? x=[$x]"; }
 r1=0 x=a
 r2=1 x=[]
 ~~~
@@ -1384,15 +1415,20 @@ r2=1 x=[]
 
 عملنا ملف فيه سطر بمسافات في أوله و backslashes:
 
-~~~text محتوى l.txt
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه iputils-ping، bash 5.2.21، يوزر bob)
+$ printf '   two  spaces C:\\new\\dir\n' > l.txt
+$ cat l.txt
    two  spaces C:\new\dir
 ~~~
 
 وقريناه بالـ ٣ أشكال:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه iputils-ping، bash 5.2.21، يوزر bob)
+$ read line < l.txt; echo "read line         [$line]"
 read line         [two  spaces C:newdir]
+$ read -r line < l.txt; echo "read -r line      [$line]"
 read -r line      [two  spaces C:\new\dir]
+$ IFS= read -r line < l.txt; echo "IFS= read -r      [$line]"
 IFS= read -r      [   two  spaces C:\new\dir]
 ~~~
 
@@ -1415,20 +1451,23 @@ IFS= read -r      [   two  spaces C:\new\dir]
 
 و [[if]] بيبص على exit code بتاع ping: 0 يعني رد فيبقى up، وأي رقم تاني DOWN. ناتج ping لوحده على الدومين الغلط:
 
-~~~text الناتج
-ping: nope.invalid: Name or service not known
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه iputils-ping، bash 5.2.21، يوزر bob)
+$ ping -c 1 -W 2 nope.invalid; echo "exit=$?"
+ping: nope.invalid: Temporary failure in name resolution
+exit=2
 ~~~
 
-و [[echo $?]] بعدها طبع [[2]].
+و exit code بتاعه 2. ونص الرسالة بيختلف حسب الـ DNS اللي الجهاز بيسأله، إنما الـ exit code هو اللي الـ if بيبص عليه.
 
 ---
 
 ## ٤. التشغيل
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه iputils-ping، bash 5.2.21، يوزر bob؛ ping-loop.sh هو المثال)
+$ bash ping-loop.sh
 example.com up
 google.com up
-ping: nope.invalid: Name or service not known
+ping: nope.invalid: Temporary failure in name resolution
 nope.invalid DOWN
 ~~~
 
@@ -1440,8 +1479,11 @@ nope.invalid DOWN
 
 على ملف فيه [[my server]] و [[web1]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه iputils-ping، bash 5.2.21، يوزر bob؛ printf بيطبع كل كلمة بين أقواس)
+$ printf 'my server\nweb1\n' > s2.txt
+$ printf "for:         "; for line in $(cat s2.txt); do printf " [%s]" "$line"; done; echo
 for:          [my] [server] [web1]
+$ printf "while read:  "; while IFS= read -r line; do printf " [%s]" "$line"; done < s2.txt; echo
 while read:   [my server] [web1]
 ~~~
 
@@ -1453,17 +1495,16 @@ while read:   [my server] [web1]
 
 ملف اتكتب بـ [[printf 'a\nb']] (من غير [[\n]] في الآخر):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه iputils-ping، bash 5.2.21، يوزر bob)
+$ printf 'a\nb' > nt.txt
+$ while IFS= read -r l; do echo "[$l]"; done < nt.txt
 [a]
 ~~~
 
 [[b]] ضاع، لأن read قراه بس رجع 1 (ملقاش آخر السطر)، فاللوب وقف قبل ما ينفذ. الحل المعروف:
 
-~~~bash
-while IFS= read -r l || [[ -n $l ]]; do echo "[$l]"; done < nt.txt
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه iputils-ping، bash 5.2.21، يوزر bob)
+$ while IFS= read -r l || [[ -n $l ]]; do echo "[$l]"; done < nt.txt
 [a]
 [b]
 ~~~
@@ -1669,11 +1710,11 @@ r/ok.txt
 
 السكربت بيدوّر في الفولدر الحالي وكل اللي جواه على ملفات أكبر من 1M، ويطبع كل واحد وحجمه، وفي الآخر العدد. هنفكه بترتيب التنفيذ: [[find]] الأول، وبعدين إزاي ناتجه بيوصل للوب، وبعدين اللوب. اتجرب في container أوبونتو 24.04 كيوزر عادي، على فولدر فيه:
 
-~~~bash
-mkdir "sub dir"
-head -c 2000000 /dev/zero > "sub dir/big file.bin"
-head -c 3000000 /dev/zero > top.bin
-head -c 500000 /dev/zero > small.bin
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ mkdir "sub dir"
+$ head -c 2000000 /dev/zero > "sub dir/big file.bin"
+$ head -c 3000000 /dev/zero > top.bin
+$ head -c 500000 /dev/zero > small.bin
 ~~~
 
 [[head -c N /dev/zero]] بياخد أول N بايت من [[/dev/zero]] (ملف خاص كله أصفار)، فبيعمل ملف بالحجم ده.
@@ -1692,7 +1733,8 @@ head -c 500000 /dev/zero > small.bin
 
 ### من غير [[-print0]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ find . -type f -size +1M
 ./sub dir/big file.bin
 ./top.bin
 ~~~
@@ -1703,17 +1745,25 @@ head -c 500000 /dev/zero > small.bin
 
 الحرف NUL مش بيبان، فبنشوفه بـ [[od -c]] (octal dump، [[-c]] اعرض الحروف):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ find . -type f -size +1M -print0 | od -c
 0000000   .   /   s   u   b       d   i   r   /   b   i   g       f   i
 0000020   l   e   .   b   i   n  \0   .   /   t   o   p   .   b   i   n
 0000040  \0
+0000041
 ~~~
 
 [[\0]] هو NUL: البايت اللي قيمته صفر، والحرف الوحيد (مع [[/]]) اللي مستحيل يبقى جوه اسم ملف. فهو فاصل مستحيل يتلخبط.
 
 ### [[-size +1M]] بيقرّب لفوق
 
-[[find]] بيحسب الحجم بوحدات ميجا كاملة مقرّبة لفوق. ملف ١٬٠٤٨٬٥٧٧ بايت (ميجا وبايت) اتحسب ٢ فطلع، وملف ١٬٠٤٨٬٥٧٦ بالظبط اتحسب ١ فمطلعش.
+[[find]] بيحسب الحجم بوحدات ميجا كاملة مقرّبة لفوق. ملف ١٬٠٤٨٬٥٧٧ بايت (ميجا وبايت) اتحسب ٢ فطلع، وملف ١٬٠٤٨٬٥٧٦ بالظبط اتحسب ١ فمطلعش:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ head -c 1048577 /dev/zero > r.bin; head -c 1048576 /dev/zero > s.bin
+$ find . -type f -name "[rs].bin" -size +1M
+./r.bin
+~~~
 
 ---
 
@@ -1723,6 +1773,13 @@ head -c 500000 /dev/zero > small.bin
 
 - [[<(find ...)]] اسمها process substitution: bash بيشغّل find، ويديك مكانه **مسار** بيقرا من ناتجه. [[echo <(true)]] طبع [[/dev/fd/63]]، و [[ls -l]] عليه وراه إنه [[pipe]].
 - [[<]] اللي قبلها هي نفس [[< file]] بتاعة درس while read: اللوب يقرا من المسار ده.
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ echo <(true)
+/dev/fd/63
+$ ls -l <(true)
+lr-x------ 1 bob bob 64 Dec 24 03:48 /dev/fd/63 -> pipe:[2024000]
+~~~
 
 لازم مسافة بين الـ [[<]] الاتنين: [[<<]] لازقين معناها حاجة تانية خالص (heredoc).
 
@@ -1739,12 +1796,9 @@ head -c 500000 /dev/zero > small.bin
 
 ### لو نسيت [[-d '']]
 
-~~~bash
-while IFS= read -r f; do echo "[$f]"; done < <(find . -type f -size +1M -print0)
-echo "after loop f=[$f]"
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ بعد ما اتعمل r.bin بتاع تجربة الحجم)
+$ while IFS= read -r f; do echo "[$f]"; done < <(find . -type f -size +1M -print0)
+$ echo "after loop f=[$f]"
 after loop f=[./sub dir/big file.bin./r.bin./top.bin]
 ~~~
 
@@ -1765,7 +1819,14 @@ count=$((count + 1))
 2. [[| cut -f1]]: [[cut]] بيقطع الأعمدة، و [[-f1]] الحقل الأول، والفاصل الافتراضي tab. فبيفضل [[2.0M]].
 3. [[$( )]]: نفّذ وحط الناتج مكانه جوه الجملة.
 
-و [[$((count + 1))]] حساب أرقام، والناتج بيرجع في [[count]].
+و [[$((count + 1))]] حساب أرقام، والناتج بيرجع في [[count]]. وده [[du]] و [[cut]] لوحدهم:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ du -h "sub dir/big file.bin"
+2.0M	sub dir/big file.bin
+$ du -h "sub dir/big file.bin" | cut -f1
+2.0M
+~~~
 
 > ليه [[2.0M]] والملف ٢ مليون بايت؟ لأن [[du -h]] بيقسم على ١٠٢٤×١٠٢٤، فـ ٢٬٠٠٠٬٠٠٠ بايت = ١.٩١ ميجا، وبيقرّبها لفوق. و [[top.bin]] (٣ مليون) طلع [[2.9M]].
 
@@ -1773,7 +1834,8 @@ count=$((count + 1))
 
 ## ٥. التشغيل
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ big.sh هو المثال، متشغّل من جوه الفولدر)
+$ bash ../big.sh
 Large file: ./sub dir/big file.bin (2.0M)
 Large file: ./top.bin (2.9M)
 Total: 2
@@ -1792,7 +1854,8 @@ done
 echo "Total: $count"
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ big-pipe.sh = نفس السكربت بالـ pipe بدل < <( ))
+$ bash ../big-pipe.sh
 Large file: ./sub dir/big file.bin (2.0M)
 Large file: ./top.bin (2.9M)
 Total: 0
@@ -1813,7 +1876,15 @@ Total: 0
 | [[< <(...)]] | اللوب يقرا من ناتج الأمر وهو في نفس الشيل |
 | [[du -h]] وبعده [[cut -f1]] | الحجم بس |
 
-ولو مش محتاج متغيرات بعد اللوب، [[find . -type f -size +1M -exec du -h {} +]] أبسط، وطبع نفس الأحجام في سطر لكل ملف. وعلى الماك نفس الكلام، بس [[find]] هناك لازم فولدر البداية مكتوب ([[find .]]) (من الـ man page بتاعة find على الماك، مش متجرّب هنا).`,
+ولو مش محتاج متغيرات بعد اللوب، [[find . -type f -size +1M -exec du -h {} +]] أبسط، وطبع نفس الأحجام في سطر لكل ملف:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ find . -type f -size +1M -exec du -h {} +
+2.0M	./sub dir/big file.bin
+2.9M	./top.bin
+~~~
+
+وعلى الماك نفس الكلام، بس [[find]] هناك لازم فولدر البداية مكتوب ([[find .]]) (من الـ man page بتاعة find على الماك، مش متجرّب هنا).`,
           lines: [
             "عدّاد بيبدأ من صفر، وهنزوّده واحد مع كل ملف كبير نلاقيه عشان نطبع الإجمالي في الآخر.",
             "[[read]] عادة بيقرا لحد آخر السطر، لكن [[-d '']] بتخليه يقرا لحد حرف NUL، وده الحرف الوحيد اللي مينفعش يكون جوه مسار ملف، فأي اسم فيه مسافة أو حتى سطر جديد يوصل سليم. و [[IFS=]] و [[-r]] عشان المسافات اللي على الأطراف والـ backslash يفضلوا زي ما هم، والاسم يتحط في [[f]].",
@@ -2036,7 +2107,7 @@ exit=0
           },
           teach: R`## الفكرة
 
-السكربت فيه ٣ فانكشنز، وتحتهم ٣ سطور بس هما اللي بيشغّلوا حاجة. كل فانكشن بتورّي فكرة: [[log]] بتاخد كلام، و [[folder_size]] بترجع قيمة، و [[check_dir]] بترجع نجح ولا فشل. اتجرب في container أوبونتو 24.04 كيوزر عادي.
+السكربت فيه ٣ فانكشنز، وتحتهم ٣ سطور بس هما اللي بيشغّلوا حاجة. كل فانكشن بتورّي فكرة: [[log]] بتاخد كلام، و [[folder_size]] بترجع قيمة، و [[check_dir]] بترجع نجح ولا فشل. اتجرب في container أوبونتو 24.04 جديد كـ root (عشان نقدر نعمل [[/var/www]] في الآخر).
 
 ---
 
@@ -2054,7 +2125,12 @@ log() {
 | [[()]] | علامة إن ده تعريف فانكشن. فاضية دايمًا، الـ arguments مش بتتكتب هنا |
 | [[{ ... }]] | جسم الفانكشن |
 
-التعريف نفسه مش بينفّذ حاجة، بيحفظها بس. ولازم ييجي قبل أول نداء: [[bash -c 'hello; hello() { echo hi; }']] طبع [[hello: command not found]].
+التعريف نفسه مش بينفّذ حاجة، بيحفظها بس. ولازم ييجي قبل أول نداء: [[bash -c 'hello; hello() { echo hi; }']] طبع [[hello: command not found]]:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ bash -c 'hello; hello() { echo hi; }'
+bash: line 1: hello: command not found
+~~~
 
 ### جوه log
 
@@ -2067,12 +2143,9 @@ log() {
 
 جربنا فانكشن بتطبعهم:
 
-~~~bash
-f() { echo "1=[$1] 2=[$2] *=[$*] #=$#"; }
-f hello "big world" x
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ f() { echo "1=[$1] 2=[$2] *=[$*] #=$#"; }
+$ f hello "big world" x
 1=[hello] 2=[big world] *=[hello big world x] #=3
 ~~~
 
@@ -2093,13 +2166,10 @@ folder_size() {
 
 بيعمل متغير [[dir]] جوه الفانكشن بس. الفرق:
 
-~~~bash
-dir=/home; g() { dir="$1"; }; g /tmp; echo "dir=$dir"
-dir=/home; h() { local dir="$1"; }; h /tmp; echo "dir=$dir"
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ dir=/home; g() { dir="$1"; }; g /tmp; echo "dir=$dir"
 dir=/tmp
+$ dir=/home; h() { local dir="$1"; }; h /tmp; echo "dir=$dir"
 dir=/home
 ~~~
 
@@ -2109,8 +2179,10 @@ dir=/home
 
 [[du]] (disk usage) حجم، و [[-s]] (summary) رقم واحد للفولدر كله بدل كل فولدر جواه، و [[-h]] بالـ K و M. و [[cut -f1]] بياخد الحجم من غير الاسم:
 
-~~~text الناتج: du -sh /usr/share/doc ثم مع cut
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ du -sh /usr/share/doc
 2.3M	/usr/share/doc
+$ du -sh /usr/share/doc | cut -f1
 2.3M
 ~~~
 
@@ -2118,11 +2190,8 @@ dir=/home
 
 مش بـ [[return]]. الفانكشن **بتطبع** الحجم، واللي بيناديها بياخد المطبوع بـ [[$( )]]. وعشان كده متطبعش أي حاجة تانية فيها:
 
-~~~bash
-fs() { echo "computing..."; echo 42; }; X=$(fs); echo "X=[$X]"
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ fs() { echo "computing..."; echo 42; }; X=$(fs); echo "X=[$X]"
 X=[computing...
 42]
 ~~~
@@ -2146,7 +2215,17 @@ check_dir() {
 - [[log "Missing: $1"]]: فانكشن بتنادي فانكشن.
 - [[return 1]]: اخرج من الفانكشن بـ exit code 1 (فشل). ولو الفولدر موجود الفانكشن بتخلص عادي، وبترجع exit code آخر أمر اتنفذ، وهنا نجاح.
 
-[[return]] بياخد رقم من 0 لـ 255 بس. [[return "not installed"]] طلّعت [[return: not installed: numeric argument required]] و [[$?]] بقى 2، و [[return 256]] رجعت 0 (الرقم بيلف).
+[[return]] بياخد رقم من 0 لـ 255 بس. [[return "not installed"]] طلّعت [[return: not installed: numeric argument required]] و [[$?]] بقى 2، و [[return 256]] رجعت 0 (الرقم بيلف):
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ cat ret.sh
+r() { return "not installed"; }; r; echo "exit=$?"
+r2() { return 256; }; r2; echo "exit=$?"
+$ bash ret.sh
+ret.sh: line 1: return: not installed: numeric argument required
+exit=2
+exit=0
+~~~
 
 ---
 
@@ -2164,14 +2243,21 @@ log "Size is $SIZE"
 
 في الـ container، أوبونتو مفيهوش [[/var/www]]:
 
-~~~text الناتج
-[09:05:38] Missing: /var/www
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root؛ fn.sh هو المثال)
+$ ls -d /var/www
+ls: cannot access '/var/www': No such file or directory
+$ bash fn.sh; echo "exit=$?"
+[03:49:28] Missing: /var/www
+exit=1
 ~~~
 
 و exit code 1. وبعد ما عملنا الفولدر (كـ root جوه الـ container) وحطينا فيه ملف ٣٠٠ ألف بايت:
 
-~~~text الناتج
-[09:05:39] Size is 304K
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root؛ fn.sh هو المثال)
+$ mkdir /var/www; head -c 300000 /dev/zero > /var/www/data.bin
+$ bash fn.sh; echo "exit=$?"
+[03:49:28] Size is 300K
+exit=0
 ~~~
 
 ---
@@ -2444,6 +2530,29 @@ SCRIPT_DIR="$(cd "$(dirname "$__{BASH_SOURCE[0]}")" && pwd)"
 | من [[~]]: [[bash proj/where.sh]] | [[proj/where.sh]] | [[proj]] | [[/home/ali/proj]] |
 | من [[~/proj]]: [[bash ./where.sh]] | [[./where.sh]] | [[.]] | [[/home/ali/proj]] |
 
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali؛ where.sh بيطبع $0 كمان، وده للجزء اللي تحت)
+$ cat ~/proj/where.sh
+echo "BASH_SOURCE[0]=$__{BASH_SOURCE[0]}"
+echo "dirname=$(dirname "$__{BASH_SOURCE[0]}")"
+echo "SCRIPT_DIR=$(cd "$(dirname "$__{BASH_SOURCE[0]}")" && pwd)"
+echo "\$0=$0"
+$ bash ~/proj/where.sh
+BASH_SOURCE[0]=/home/ali/proj/where.sh
+dirname=/home/ali/proj
+SCRIPT_DIR=/home/ali/proj
+$0=/home/ali/proj/where.sh
+$ cd ~ && bash proj/where.sh
+BASH_SOURCE[0]=proj/where.sh
+dirname=proj
+SCRIPT_DIR=/home/ali/proj
+$0=proj/where.sh
+$ cd ~/proj && bash ./where.sh
+BASH_SOURCE[0]=./where.sh
+dirname=.
+SCRIPT_DIR=/home/ali/proj
+$0=./where.sh
+~~~
+
 ### الخطوة ١: [[$__{BASH_SOURCE[0]}]]
 
 متغير bash فيه مسار الملف اللي فيه السطر ده، **زي ما اتكتب** في أمر التشغيل. ممكن يبقى كامل أو نسبي.
@@ -2458,11 +2567,30 @@ SCRIPT_DIR="$(cd "$(dirname "$__{BASH_SOURCE[0]}")" && pwd)"
 
 ### الخطوة ٤: [[$( )]] برة
 
-بتشغّل الكلام ده في subshell وتحط اللي اتطبع في [[SCRIPT_DIR]]. والـ [[cd]] حصل جوه الـ subshell، فالفولدر بتاعك ماتغيرش. بعد [[source]] للملف من [[/tmp]] طبعنا [[pwd]] ولقيناه لسه [[/tmp]].
+بتشغّل الكلام ده في subshell وتحط اللي اتطبع في [[SCRIPT_DIR]]. والـ [[cd]] حصل جوه الـ subshell، فالفولدر بتاعك ماتغيرش. بعد [[source]] للملف من [[/tmp]] طبعنا [[pwd]] ولقيناه لسه [[/tmp]]:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali)
+$ cd /tmp && source ~/proj/where.sh && pwd
+BASH_SOURCE[0]=/home/ali/proj/where.sh
+dirname=/home/ali/proj
+SCRIPT_DIR=/home/ali/proj
+$0=bash
+/tmp
+~~~
 
 ### ليه مش [[$0]]؟
 
-لما عملنا [[source ~/proj/where.sh]] من سكربت تاني، [[BASH_SOURCE[0] ]] فضل [[/home/ali/proj/where.sh]]، إنما [[$0]] طلع اسم السكربت اللي نادى ([[/s/t6.sh]]). يعني [[$0]] بيكدب جوه ملف اتعمله source.
+لما عملنا [[source ~/proj/where.sh]] من سكربت تاني، [[BASH_SOURCE[0] ]] فضل [[/home/ali/proj/where.sh]]، إنما [[$0]] طلع اسم السكربت اللي نادى ([[/home/ali/lab/u24e/caller.sh]]). يعني [[$0]] بيكدب جوه ملف اتعمله source:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali)
+$ cat ~/lab/u24e/caller.sh
+source ~/proj/where.sh
+$ bash ~/lab/u24e/caller.sh
+BASH_SOURCE[0]=/home/ali/proj/where.sh
+dirname=/home/ali/proj
+SCRIPT_DIR=/home/ali/proj
+$0=/home/ali/lab/u24e/caller.sh
+~~~
 
 ---
 
@@ -2470,15 +2598,14 @@ SCRIPT_DIR="$(cd "$(dirname "$__{BASH_SOURCE[0]}")" && pwd)"
 
 [[source]] (أو نقطة [[.]]) بينفّذ الملف **جوه الشيل الحالي**. الفرق:
 
-~~~bash
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali)
+$ cat s4.sh
 echo 'X=5; f(){ echo f-here; }' > v.sh
 bash v.sh;   echo "X=[$__{X:-}]"; type f
 source v.sh; echo "X=[$X]"; f
-~~~
-
-~~~text الناتج
+$ bash s4.sh
 X=[]
-type: f: not found
+s4.sh: line 2: type: f: not found
 X=[5]
 f-here
 ~~~
@@ -2491,14 +2618,22 @@ f-here
 
 [[need tar]] ([[tar]] متسطب في أوبونتو) وبعدين [[log "Starting backup"]]. من [[/tmp]]:
 
-~~~text الناتج: bash ~/proj/backup.sh
-[09:05:51] Starting backup
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali)
+$ cd /tmp && bash ~/proj/backup.sh; echo "exit=$?"
+[03:50:21] Starting backup
+exit=0
+$ bash ~/proj/backup.sh 2>/dev/null; echo "exit=$?"
+exit=0
 ~~~
 
 و exit 0. وبعد ما بدّلنا [[need tar]] بـ [[need nothing-here]]:
 
-~~~text الناتج
-[09:05:52] missing: nothing-here
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali؛ b2.sh = backup.sh بس بـ need nothing-here)
+$ grep need ~/proj/b2.sh
+need nothing-here
+$ bash ~/proj/b2.sh; echo "exit=$?"
+[03:50:21] missing: nothing-here
+exit=1
 ~~~
 
 و exit 1، والسطر اللي بعده متنفذش.
@@ -2507,8 +2642,15 @@ f-here
 
 من [[/tmp]]:
 
-~~~text الناتج
-/home/ali/proj/b3.sh: line 4: lib/common.sh: No such file or directory
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر ali؛ b3.sh = backup.sh بس بـ source lib/common.sh)
+$ grep source ~/proj/b3.sh
+source lib/common.sh
+$ cd /tmp && bash ~/proj/b3.sh; echo "exit=$?"
+/home/ali/proj/b3.sh: line 3: lib/common.sh: No such file or directory
+exit=1
+$ cd ~/proj && bash b3.sh; echo "exit=$?"
+[03:50:21] Starting backup
+exit=0
 ~~~
 
 و exit 1 (بسبب [[set -e]]). ومن جوه [[~/proj]] اشتغل عادي. المسار النسبي بيتحسب من مكانك انت، مش مكان السكربت.
@@ -2684,7 +2826,7 @@ $ for ((i=0; i<$__{#lines[@]}; i++)); do echo "[$i] $__{lines[$i]}"; done
           },
           teach: R`## الفكرة
 
-الـ array متغير واحد جواه لستة، وكل عنصر ليه رقم بيبدأ من صفر. المثال بيعمل لستة، ويقرا منها، ويضيف عليها، ويلف عليها. اتجرب في container أوبونتو 24.04 (bash 5.2).
+الـ array متغير واحد جواه لستة، وكل عنصر ليه رقم بيبدأ من صفر. المثال بيعمل لستة، ويقرا منها، ويضيف عليها، ويلف عليها. اتجرب في container أوبونتو 24.04 (bash 5.2) كيوزر عادي.
 
 ---
 
@@ -2693,9 +2835,15 @@ $ for ((i=0; i<$__{#lines[@]}; i++)); do echo "[$i] $__{lines[$i]}"; done
 - [[( )]] بعد [[=]] على طول (من غير مسافات) معناها array.
 - العناصر بينها **مسافات**. الفاصلة مش فاصل في bash: [[B=("a","b")]] عملت عنصر واحد قيمته [[a,b]].
 
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ B=("a","b"); declare -p B
+declare -a B=([0]="a,b")
+~~~
+
 [[declare -p]] بيوريك المتغير زي ما bash شايله:
 
-~~~text الناتج: declare -p SERVERS
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ SERVERS=("web1" "web2" "db"); declare -p SERVERS
 declare -a SERVERS=([0]="web1" [1]="web2" [2]="db")
 ~~~
 
@@ -2707,12 +2855,17 @@ declare -a SERVERS=([0]="web1" [1]="web2" [2]="db")
 
 [[SERVERS[0] ]] العنصر رقم 0، و [[$__{ }]] تجيب قيمته. الأقواس المعقوفة لازمة:
 
-~~~text الناتج
-$__{SERVERS[0]}      web1
-$__{SERVERS[1]}      web2
-$SERVERS           web1
-$SERVERS[1]        web1[1]
-$__{SERVERS[9]}      (فاضي)
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ echo "[$__{SERVERS[0]}]"
+[web1]
+$ echo "[$__{SERVERS[1]}]"
+[web2]
+$ echo "[$SERVERS]"
+[web1]
+$ echo "[$SERVERS[1]]"
+[web1[1]]
+$ echo "[$__{SERVERS[9]}]"
+[]
 ~~~
 
 من غير الأقواس، bash بياخد [[$SERVERS]] لوحده (وده أول عنصر) ويلزق جنبه [[[1] ]] كنص. ورقم مش موجود بيرجع فاضي من غير error.
@@ -2724,7 +2877,8 @@ $__{SERVERS[9]}      (فاضي)
 - [[SERVERS[@] ]]: كل العناصر.
 - [[#]] قبل الاسم: «كام؟».
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ echo "Count: $__{#SERVERS[@]}"
 Count: 3
 ~~~
 
@@ -2734,8 +2888,11 @@ Count: 3
 
 [[+=]] بيضيف في الآخر. ولازم الأقواس: [[SERVERS+="cache"]] من غيرها بتلزق النص في آخر العنصر الأول. جربناها على [[S=(web1 web2)]]:
 
-~~~text الناتج: declare -p S
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ S=(web1 web2); S+="cache"; declare -p S
 declare -a S=([0]="web1cache" [1]="web2")
+$ S=(web1 web2); S+=("cache"); declare -p S
+declare -a S=([0]="web1" [1]="web2" [2]="cache")
 ~~~
 
 ---
@@ -2748,7 +2905,10 @@ for s in "$__{SERVERS[@]}"; do
 done
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ arr.sh هو المثال كله، فأول سطرين من الـ echo اللي قبل اللوب)
+$ bash arr.sh
+web1
+Count: 3
 Deploy to web1
 Deploy to web2
 Deploy to db
@@ -2757,13 +2917,18 @@ Deploy to cache
 
 [["$__{SERVERS[@]}"]] بالـ double quotes معناها «كل عنصر كلمة لوحده، زي ما هو». الفرق بيبان مع عنصر فيه مسافة، زي [[DIRS=("src" "public" "my logs")]] بتاعة الحل:
 
-~~~text الناتج
-"$__{DIRS[@]}"      [src] [public] [my logs]
-$__{DIRS[@]}        [src] [public] [my] [logs]
-"$__{DIRS[*]}"      [src public my logs]
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ printf بيطبع كل كلمة وصلته بين أقواس)
+$ DIRS=("src" "public" "my logs")
+$ printf "[%s] " "$__{DIRS[@]}"; echo
+[src] [public] [my logs] 
+$ printf "[%s] " $__{DIRS[@]}; echo
+[src] [public] [my] [logs] 
+$ printf "[%s] " "$__{DIRS[*]}"; echo
+[src public my logs] 
 ~~~
 
 من غير تنصيص [[my logs]] اتقسمت، و [[*]] بدل [[@]] لزقت الكل في نص واحد. فالشكل الأول هو الصح في اللوب.
+
 ---
 
 ## الخلاصة
@@ -2777,7 +2942,12 @@ $__{DIRS[@]}        [src] [public] [my] [logs]
 | [["$__{arr[@]}"]] | كل عنصر لوحده (للوب) |
 | [[$arr]] | أول عنصر بس، غالبًا غلطة |
 
-وكل ده موجود في bash 3.2 بتاع الماك. أما [[$__{arr[-1]}]] (آخر عنصر، طبع [[cache]] هنا) فمحتاجة bash 4.3 أو أحدث (من الـ bash changelog، مش متجرّب على ماك).`,
+وكل ده موجود في bash 3.2 بتاع الماك. أما [[$__{arr[-1]}]] (آخر عنصر، طبع [[cache]] هنا) فمحتاجة bash 4.3 أو أحدث (من الـ bash changelog، مش متجرّب على ماك).
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ SERVERS+=("cache"); echo "$__{SERVERS[-1]}"
+cache
+~~~`,
           lines: [
             "اعمل array اسمه [[SERVERS]] فيه ٣ عناصر. الأقواس هي اللي بتخليه array، والمسافة بتفصل العناصر، ومينفعش مسافات حوالين [[=]] زي أي متغير في bash.",
             "اطبع أول عنصر: [[web1]]، لأن العد بيبدأ من صفر. والأقواس المعقوفة لازمة: من غيرها bash بياخد [[$SERVERS]] لوحده (أول عنصر) ويلزق جنبه النص [0]، فيطبع web1 وبعدها [0].",
@@ -2955,11 +3125,28 @@ ok n=1
 | [[-A]] | Associative: مفاتيحه أسامي. ([[-a]] الصغيرة = بأرقام) |
 | [[[web]=80]] | المفتاح بين أقواس مربعة، و [[=]]، والقيمة |
 
-~~~text الناتج: declare -p PORTS
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ declare -A PORTS=([web]=80 [api]=3000 [db]=5432)
+$ PORTS[redis]=6379
+$ declare -p PORTS
 declare -A PORTS=([db]="5432" [api]="3000" [web]="80" [redis]="6379" )
 ~~~
 
 (ده بعد سطر redis.) لاحظ الترتيب: مش زي ما كتبناه. الـ associative array مش بيحفظ ترتيب.
+
+### [[declare]] جوه فانكشن
+
+[[declare]] جوه فانكشن بيعمل المتغير local زي [[local]] بالظبط، فبيختفي لما الفانكشن تخلص. ولو عايز تعرّف الـ array جوه فانكشن ويفضل بعدها: [[declare -gA]] ([[-g]] = global):
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ cat func.sh; bash func.sh
+setup() { declare -A M=([a]=1); }
+setup; declare -p M
+setup2() { declare -gA M=([a]=1); }
+setup2; declare -p M
+func.sh: line 2: declare: M: not found
+declare -A M=([a]="1" )
+~~~
 
 ---
 
@@ -2971,13 +3158,10 @@ declare -A PORTS=([db]="5432" [api]="3000" [web]="80" [redis]="6379" )
 
 ## ٣. القراية
 
-~~~bash
-echo "API port: $__{PORTS[api]}"
-echo "Services: $__{#PORTS[@]}"
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ echo "API port: $__{PORTS[api]}"
 API port: 3000
+$ echo "Services: $__{#PORTS[@]}"
 Services: 4
 ~~~
 
@@ -2995,14 +3179,17 @@ done
 
 [[!]] قبل الاسم معناها «هات المفاتيح مش القيم». طبعنا [[echo "values: $__{PORTS[@]}"]] و [[echo "keys: $__{!PORTS[@]}"]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ echo "values: $__{PORTS[@]}"
 values: 5432 3000 80 6379
+$ echo "keys: $__{!PORTS[@]}"
 keys: db api web redis
 ~~~
 
 فـ [[name]] بياخد [[db]] ثم [[api]]... وجوه اللوب [[$__{PORTS[$name]}]] بيجيب قيمته:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ for name in "$__{!PORTS[@]}"; do echo "$name -> $__{PORTS[$name]}"; done
 db -> 5432
 api -> 3000
 web -> 80
@@ -3015,27 +3202,31 @@ redis -> 6379
 
 ## ٥. [[-v]]: المفتاح موجود؟
 
-~~~bash
-[[ -v PORTS[cache] ]] || echo "no cache service"
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ [[ -v PORTS[cache] ]] || echo "no cache service"
 no cache service
 ~~~
 
 [[-v]] بيسأل «المتغير (أو العنصر) ده متعرّف؟». جربنا مفتاح قيمته فاضية [[PORTS[empty]=""]]: [[-v]] قال موجود، والمقارنة بـ [[-n]] قالت فاضي. يعني [[-v]] بيفرق بين «مش موجود» و «موجود وفاضي».
 
-والمسح: [[unset 'PORTS[db]']]، وبعدها المفاتيح بقت [[api web empty redis]]. والتنصيص حوالين [['PORTS[db]']] عشان الشيل ميفتكرش [[[db] ]] نمط ملفات.
+والمسح: [[unset 'PORTS[db]']]، وبعدها المفاتيح بقت [[api web empty redis]]. والتنصيص حوالين [['PORTS[db]']] عشان الشيل ميفتكرش [[[db] ]] نمط ملفات:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ PORTS[empty]=""
+$ [[ -v PORTS[empty] ]] && echo "-v: exists"
+-v: exists
+$ [[ -n $__{PORTS[empty]} ]] || echo "-n: empty"
+-n: empty
+$ unset 'PORTS[db]'; echo "keys: $__{!PORTS[@]}"
+keys: api web empty redis
+~~~
 
 ---
 
 ## ٦. من غير [[declare -A]]
 
-~~~bash
-X=([web]=80 [api]=3000 [db]=5432); declare -p X
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ X=([web]=80 [api]=3000 [db]=5432); declare -p X
 declare -a X=([0]="5432")
 ~~~
 
@@ -3058,10 +3249,19 @@ done
 2. [[$(( ... + 1 ))]]: زوّد واحد.
 3. [[count[$w]=]]: احفظها تاني.
 
-~~~text الناتج: بعد اللوب التاني و sort -rn
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ count-nodecl.sh = count.sh من غير أول سطر)
+$ cat count.sh
+declare -A count
+for w in apple pear apple fig apple pear; do
+  count[$w]=$(( $__{count[$w]:-0} + 1 ))
+done
+for w in "$__{!count[@]}"; do echo "$__{count[$w]} $w"; done | sort -rn
+$ bash count.sh
 3 apple
 2 pear
 1 fig
+$ bash count-nodecl.sh
+6 0
 ~~~
 
 [[sort -rn]]: [[-n]] رتّب كأرقام، و [[-r]] من الأكبر. ومن غير سطر [[declare -A count]] طلع سطر واحد: [[6 0]].
@@ -3080,7 +3280,27 @@ done
 | [[$__{#M[@]}]] | عدد العناصر، يعني أزواج المفتاح والقيمة |
 | [[-v M[key] ]] جوه الشرط | صح لو المفتاح موجود، حتى لو قيمته فاضية |
 
-وعلى الماك: bash 3.2 بيقول [[declare: -A: invalid option]]، و [[-v]] كمان محتاج bash 4.2. سطّب bash جديد بـ [[brew install bash]] (من الـ bash changelog و Homebrew، مش متجرّب هنا).`,
+وعلى الماك: bash 3.2 مفيهوش [[-A]] ولا [[-v]] (اتضاف في bash 4.2). جربناهم في الـ image الرسمية [[bash:3.2]]، نفس نسخة bash اللي على الماك بس على لينكس:
+
+~~~text اتشغّل فعلًا (docker image bash:3.2، bash 3.2.57)
+$ bash --version | head -1
+GNU bash, version 3.2.57(1)-release (x86_64-pc-linux-musl)
+$ cat m1.sh; bash m1.sh
+declare -A M
+echo "exit=$?"
+m1.sh: line 1: declare: -A: invalid option
+declare: usage: declare [-afFirtx] [-p] [name[=value] ...]
+exit=2
+$ cat m2.sh; bash m2.sh; echo "exit=$?"
+X=1
+[[ -v X ]] && echo set
+m2.sh: line 2: conditional binary operator expected
+m2.sh: line 2: syntax error near $__btX'
+m2.sh: line 2: $__bt[[ -v X ]] && echo set'
+exit=2
+~~~
+
+الحل على الماك: سطّب bash جديد بـ [[brew install bash]] (من Homebrew، مش متجرّب هنا).`,
           lines: [
             "[[declare -A]] بيعرّف associative array: مفاتيحه أسامي بدل أرقام، وكل عنصر مكتوب [[[web]=80]] يعني المفتاح بين أقواس مربعة وبعده القيمة. لازم [[declare -A]] الأول: من غيرها bash بيعامل [[web]] و [[api]] كأرقام قيمتها صفر، فكلهم يدوسوا على نفس الخانة ويفضل عنصر واحد.",
             "ضيف مفتاح جديد [[redis]] بقيمة [[6379]]. نفس الكتابة بتغيّر القيمة لو المفتاح موجود قبل كده، يعني [[PORTS[web]=8080]] كانت هتبدّل الـ 80.",
