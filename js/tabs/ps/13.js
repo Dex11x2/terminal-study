@@ -1664,6 +1664,47 @@ a;b
 
 ---
 
+## ١١. التاريخ كنص: parameters الـ [[Get-Date]]
+
+أغلب النصوص اللي بتعملها في السكربتات فيها تاريخ: اسم ملف، سطر لوج، تقرير. [[Get-Date]] بيعمل التاريخ ويحوّله لنص بالشكل اللي عايزه:
+
+~~~powershell
+$d = Get-Date -Date '2026-03-15 14:30:00'
+$d.DayOfWeek
+Get-Date -Date $d -Format 'yyyy-MM-dd HH:mm'
+Get-Date -Date $d -UFormat '%Y-%m-%d %H:%M'
+(Get-Date -Year 2027 -Month 1 -Day 31 -Hour 0 -Minute 0 -Second 0 -Millisecond 0).ToString('yyyy-MM-dd HH:mm')
+Get-Date -Date $d -DisplayHint Date
+Get-Date -Date $d -DisplayHint Time
+(Get-Date -UnixTimeSeconds 0 -AsUTC).ToString('yyyy-MM-dd HH:mm')
+(Get-Date -Date '2026-03-15T14:30:00Z' -AsUTC).ToString('HH:mm')
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Sunday
+2026-03-15 14:30
+2026-03-15 14:30
+2027-01-31 00:00
+
+Sunday, March 15, 2026
+2:30:00 PM
+1970-01-01 00:00
+14:30
+~~~
+
+في Windows PowerShell 5.1 أول 7 سطور زيها، و [[-UnixTimeSeconds]] و [[-AsUTC]] مش موجودين ([[A parameter cannot be found that matches parameter name ...]]). شكل [[Sunday, March 15, 2026]] و [[2:30:00 PM]] جاي من إعدادات اللغة على الجهاز، وعلى جهاز عربي أو ألماني هيطلع بشكل تاني.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-Date -Date '2026-03-15 14:30:00']] | تاريخ معيّن بدل دلوقتي، من نص أو من تاريخ تاني. ده اللي بيتملي في [[Get-Date '2026-03-15']] | تقرا تاريخ من ملف أو CSV وتحسب بيه (يوم إيه؟ فات كام يوم؟) |
+| [[Get-Date -UFormat '%Y-%m-%d %H:%M']] | تنسيق بحروف Unix ([[%Y]] السنة، [[%m]] الشهر، [[%d]] اليوم، [[%H]] الساعة، [[%M]] الدقيقة)، نفس حروف [[date +%Y-%m-%d]] في bash | جاي من لينكس ومتعوّد على الحروف دي، أو بتنقل سكربت bash |
+| [[Get-Date -Year 2027 -Month 1 -Day 31]] | بيبدأ من دلوقتي ويغيّر الأجزاء دي بس. عشان كده كتبت [[-Hour 0 -Minute 0 -Second 0 -Millisecond 0]] كمان، وإلا الساعة كانت هتبقى الساعة الحالية | تعمل تاريخ من أجزاء: آخر يوم في الشهر، معاد ثابت |
+| [[Get-Date -DisplayHint Date]] | بيخلي الـ object يتعرض كتاريخ بس، أو [[Time]] للوقت بس. الـ object نفسه لسه فيه التاريخ والوقت، العرض بس اللي اتغيّر | تطبع التاريخ في الشاشة من غير ما تحوّله لنص (عكس [[-Format]] اللي بيرجّع نص) |
+| [[Get-Date -UnixTimeSeconds 0]] | بيحوّل رقم Unix (ثواني من 1970-01-01 UTC) لتاريخ. PowerShell 7 بس | APIs ولوجات كتير بترجّع الوقت كرقم زي [[1700000000]] |
+| [[Get-Date -AsUTC]] | بيرجّع الوقت بتوقيت UTC بدل التوقيت المحلي. [[14:30:00Z]] (الـ Z معناها UTC) فضلت [[14:30]]. PowerShell 7 بس | لوجات وسيرفرات في بلاد مختلفة: UTC بيخلي كل الأوقات قابلة للمقارنة |
+
+---
+
 ## الخلاصة
 
 | عايز | استخدم |
@@ -2134,6 +2175,36 @@ two.txt
 | [[@('a','bb').ForEach('Length')]] | [[1]] و [[2]] | [[.ForEach('اسم')]] بيجيبها من كل عنصر حتى لو الـ array عندها خاصية بنفس الاسم |
 
 القاعدة: member-access enumeration مريحة للقراية السريعة، بس لو اسم الخاصية ممكن يبقى موجود على الـ array نفسها ([[Length]] و [[Count]] و [[Rank]])، استخدم [[ForEach-Object]] أو [[.ForEach()]].
+
+---
+
+## ٩. اختار من الـ array عشوائي: parameters الـ [[Get-Random]]
+
+~~~powershell
+Get-Random -Minimum 1 -Maximum 7 -SetSeed 42
+Get-Random -Minimum 1 -Maximum 7 -SetSeed 42
+(Get-Random -InputObject 'red', 'green', 'blue' -Count 2 -SetSeed 7) -join ', '
+(1..5 | Get-Random -Shuffle -SetSeed 3) -join ', '
+@(1..10 | Get-Random -Count 3).Count
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+2
+2
+green, red
+2, 3, 1, 4, 5
+3
+~~~
+
+في Windows PowerShell 5.1 أول تلات سطور طلعوا **نفس الأرقام بالظبط** (نفس الـ seed بيدي نفس النتيجة في النسختين)، و [[-Shuffle]] مش موجود ([[A parameter cannot be found that matches parameter name 'Shuffle'.]]). البديل هناك [[Get-Random -Count $arr.Count]] بيرجّع كل العناصر بترتيب عشوائي.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-Random -Minimum 1 -Maximum 7]] | رقم من 1 لحد 6: [[-Maximum]] نفسه مش داخل، و [[-Minimum]] داخل | زهر، رقم تجربة، تأخير عشوائي بين محاولات |
+| [[Get-Random -SetSeed 42]] | بيثبّت نقطة البداية، فنفس الـ seed بيرجّع نفس «العشوائي» كل مرة (السطرين الأولانيين [[2]] و [[2]]) | اختبارات: عايز النتيجة تتكرر عشان تقارنها |
+| [[Get-Random -InputObject 'red', 'green', 'blue']] | بيختار من العناصر دي بدل رقم. هو اللي بيحصل لما تبعت array في الـ pipe | تختار سيرفر من لستة، أو سؤال من بنك أسئلة |
+| [[Get-Random -Count 2]] | كام عنصر مختلف يختار (من غير تكرار) | عينة: 3 ملفات من 1000 تفحصهم |
+| [[Get-Random -Shuffle]] | بيرجّع كل العناصر بترتيب عشوائي. PowerShell 7 بس | تلخبط ترتيب أسئلة أو لستة تشغيل |
 
 ---
 
@@ -4101,6 +4172,34 @@ got: [site-a]
 | [[param([Parameter(Mandatory)]$Name)]] | الأحسن في السكربتات: PowerShell يسأل لوحده لو الـ parameter ناقص، والسكربت يشتغل من غير سؤال لو اتبعت |
 
 **الفخ:** سكربت فيه [[Read-Host]] بيقف ويستنى للأبد لو اشتغل من Task Scheduler أو من غير ترمنال. السكربتات اللي بتشتغل لوحدها خد قيمها من parameters أو ملف إعدادات.
+
+---
+
+## ٧. parameters الـ [[Write-Host]]: على نفس السطر، وفاصل، وخلفية
+
+~~~powershell
+Write-Host 'checking disk... ' -NoNewline; Write-Host 'OK' -ForegroundColor Green
+Write-Host 'api', 'web', 'db' -Separator ' | '
+Write-Host ' FAIL ' -ForegroundColor White -BackgroundColor Red
+$out = Write-Host 'only on screen'
+$null -eq $out
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور، والألوان بتظهر في الترمنال بس)
+checking disk... OK
+api | web | db
+ FAIL 
+only on screen
+True
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Write-Host -NoNewline]] | مبيروحش لسطر جديد بعد الكلام، فالأمر اللي بعده بيكمّل جنبه: [[checking disk... OK]] | رسالة «جاري...» والنتيجة جنبها على نفس السطر |
+| [[Write-Host -Separator ' \| ']] | لما تديه أكتر من قيمة، ده اللي بيتحط بينهم بدل المسافة | تطبع لستة قصيرة على سطر واحد بشكل مقروء |
+| [[Write-Host -BackgroundColor Red]] | لون خلفية الكلام، ومعاه [[-ForegroundColor]] لون الكلام نفسه. الألوان: [[Black]] و [[Red]] و [[Green]] و [[Yellow]] و [[Blue]] و [[White]] وغيرهم (16 لون) | كلمة [[FAIL]] أو [[PASS]] تبان من بعيد في سكربت فحص |
+
+آخر سطرين بيفكّروك بالفرق المهم: [[Write-Host]] بيكتب في الشاشة بس ومبيرجّعش حاجة، فـ [[$out]] فضل [[$null]]. لو محتاج القيمة في متغير أو ملف استخدم [[Write-Output]] (أو اكتب القيمة لوحدها).
 
 ---
 

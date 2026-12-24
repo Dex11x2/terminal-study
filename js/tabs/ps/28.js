@@ -1797,6 +1797,26 @@ Lab-Pass-1
 
 ---
 
+## ٧. [[Get-Credential -Credential]]: سكربت بيسأل بس لو محتاج
+
+~~~powershell
+$c = [pscredential]::new('student', (ConvertTo-SecureString 'lab-pass' -AsPlainText -Force))
+$same = Get-Credential -Credential $c
+$same.UserName
+[object]::ReferenceEquals($c, $same)
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+student
+True
+~~~
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Get-Credential -Credential $c]] | لو اديته [[PSCredential]] جاهز، بيرجّعه زي ما هو من غير ما يسأل ([[ReferenceEquals]] قال [[True]]: هو نفس الـ object). لو اديته نص (اسم يوزر)، بيسأل عن الباسورد. جربت [[Get-Credential -Credential 'student']] في سكربت شغال لوحده: الاتنين فضلوا مستنيين إدخال لحد ما قفلتهم بإيدي | parameter في سكربتك اسمه [[-Credential]]: اللي بيشغّله يقدر يبعت credential جاهز أو اسم بس ويتسأل عن الباسورد |
+
+---
+
 ## الخلاصة
 
 | عايز | استخدم |

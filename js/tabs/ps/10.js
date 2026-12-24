@@ -1958,6 +1958,27 @@ SystemFileAssociations\.ps1\Shell\Windows.PowerShell.Run\Command
 
 حسب about_Run_With_PowerShell: الشباك بيظهر ثانية ويقفل أول ما السكربت يخلص، فالاختيار ده لسكربت **مالوش parameters ومش بيطبع حاجة لازم تقراها ومش بيسأل اليوزر**. وفيه «Run with PowerShell 7» بأمر [[pwsh.exe -Command "...; & '%1'"]]، بس التوثيق بيقول إنه مش بيظهر في قايمة ويندوز 11 (ومش موجود في الريجستري فوق). لو عايز الشباك يفضل مفتوح تقرا الخرج: [[pwsh -NoExit -File .\script.ps1]].
 
+## ٥. [[-ExecutionPolicy]] بالاسم، وتغيير من غير ما تلمس الجهاز: [[-Scope Process]]
+
+~~~powershell
+Get-ExecutionPolicy -Scope Process
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process -Force
+Get-ExecutionPolicy -Scope Process
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Undefined
+RemoteSigned
+~~~
+
+في Windows PowerShell 5.1 أول سطر طلع [[Bypass]] بدل [[Undefined]]، لأن السكربت اتشغّل بـ [[powershell -ExecutionPolicy Bypass -File ...]]: الـ parameter ده بيحط السياسة في نطاق [[Process]]. التاني [[RemoteSigned]] في الاتنين.
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[Set-ExecutionPolicy -ExecutionPolicy RemoteSigned]] | السياسة الجديدة: [[Restricted]] و [[AllSigned]] و [[RemoteSigned]] و [[Unrestricted]] و [[Bypass]] و [[Undefined]] (تمسح السياسة من النطاق ده). ده اللي بيتملي في [[Set-ExecutionPolicy RemoteSigned]] | دايمًا مع [[Set-ExecutionPolicy]] |
+| [[Set-ExecutionPolicy -Scope Process]] | التغيير للعملية دي بس: بيروح لما تقفل الترمنال، ومبيكتبش في الريجستري. عشان كده اتشغّل هنا عادي | تشغّل سكربت مرة واحدة من غير ما تغيّر إعدادات الجهاز. [[-Scope CurrentUser]] بيفضل بعد القفل |
+| [[Set-ExecutionPolicy -Force]] | من غيره بيسألك «متأكد؟» | سكربتات، أو لما تكون متأكد |
+
 ## الخلاصة
 
 ~~~text

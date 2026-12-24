@@ -1195,6 +1195,34 @@ Exception calling "SafeGetValue" with "0" argument(s): "Cannot generate a Window
 
 ---
 
+## ٦. JSON في سطر واحد، و array دايمًا، وملف من غير سطر زيادة
+
+~~~powershell
+$one = [pscustomobject]@{ name = 'api'; port = 3000 }
+$one | ConvertTo-Json -Compress
+$one | ConvertTo-Json -Compress -AsArray
+$one | ConvertTo-Json -Compress | Set-Content -Path one.json -NoNewline
+(Get-Item one.json).Length
+(Get-Content one.json -Raw).EndsWith('}')
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+{"name":"api","port":3000}
+[{"name":"api","port":3000}]
+26
+True
+~~~
+
+في Windows PowerShell 5.1 كله زيه ما عدا [[-AsArray]]: [[A parameter cannot be found that matches parameter name 'AsArray'.]] البديل هناك [[ConvertTo-Json -InputObject @($one)]].
+
+| الـ parameter | بيعمل إيه | إمتى بتستخدمه |
+|---|---|---|
+| [[ConvertTo-Json -Compress]] | JSON في سطر واحد من غير مسافات ولا أسطر جديدة | تبعته في [[-Body]] لـ API، أو تحطه في سطر لوج، أو ملف كبير والمساحة مهمة |
+| [[ConvertTo-Json -AsArray]] | بيلف النتيجة في [[[ ]]] حتى لو object واحد. من غيره object واحد بيطلع [[{...}]] واتنين بيطلعوا [[[...]]]، فشكل الملف بيتغيّر حسب العدد. PowerShell 7 بس | API أو برنامج مستني لستة دايمًا |
+| [[Set-Content -NoNewline]] | مبيزوّدش سطر جديد في آخر الملف: الحجم [[26]] بايت بالظبط قد الـ JSON، وآخر حرف [[}]] | ملفات بتتقارن بالـ hash، أو برامج بتعتبر السطر الفاضي في الآخر غلط |
+
+---
+
 ## الخلاصة
 
 | الخطوة | الكود |

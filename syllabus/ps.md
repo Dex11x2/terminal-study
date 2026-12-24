@@ -1,29 +1,14 @@
-# منهج PowerShell (ps): 797 من 839 بند متغطي (94٪)
+# منهج PowerShell (ps): 839 من 839 بند متغطي (100٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
 | cmdlets | 241 | 241 | 0 | 0 | 121 |
-| parameters | 395 | 353 | 9 | 33 | 319 |
+| parameters | 395 | 395 | 0 | 0 | 319 |
 | مواضيع about_* | 112 | 112 | 0 | 0 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
-
-## parameters: ناقص 42
-
-- **Compress-Archive** ناقص: `Compress-Archive -CompressionLevel` `Compress-Archive -Update`. مذكور من غير شرح: `Compress-Archive -Force` (1)
-- **Get-FileHash** ناقص: `Get-FileHash -InputStream` `Get-FileHash -Path`
-- **Get-Date** ناقص: `Get-Date -AsUTC` `Get-Date -Date` `Get-Date -Day` `Get-Date -DisplayHint` `Get-Date -Month` `Get-Date -UFormat` `Get-Date -UnixTimeSeconds` `Get-Date -Year`
-- **Start-Transcript** ناقص: `Start-Transcript -IncludeInvocationHeader` `Start-Transcript -NoClobber`. مذكور من غير شرح: `Start-Transcript -Append` (1) `Start-Transcript -Path` (1)
-- **Import-Module** ناقص: `Import-Module -AsCustomObject` `Import-Module -CimSession` `Import-Module -FullyQualifiedName` `Import-Module -Function` `Import-Module -MinimumVersion` `Import-Module -ModuleInfo` `Import-Module -Name` `Import-Module -PassThru` `Import-Module -Prefix` `Import-Module -PSSession`
-- **Write-Host** ناقص: `Write-Host -BackgroundColor` `Write-Host -NoNewline` `Write-Host -Separator`
-- **Get-Random** ناقص: `Get-Random -Count` `Get-Random -InputObject` `Get-Random -Minimum` `Get-Random -Shuffle`. مذكور من غير شرح: `Get-Random -Maximum` (1) `Get-Random -SetSeed` (1)
-- **Set-ExecutionPolicy** ناقص: `Set-ExecutionPolicy -ExecutionPolicy`
-- **Get-Credential** ناقص: `Get-Credential -Credential`
-- **Set-Content** مذكور من غير شرح: `Set-Content -NoNewline` (1)
-- **ConvertTo-Json** مذكور من غير شرح: `ConvertTo-Json -AsArray` (2) `ConvertTo-Json -Compress` (4)
-- **Invoke-RestMethod** مذكور من غير شرح: `Invoke-RestMethod -Headers` (1)
 
 ## مستبعد بقرار يدوي
 
@@ -415,7 +400,7 @@
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter UseWindowsPowerShell.** (1): `Import-Module -UseWindowsPowerShell`✓
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter Variable.** (1): `Import-Module -Variable`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Write-Host -Parameter Object.** (1): `Write-Host -Object`
-- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-ExecutionPolicy -Parameter Force.** (1): `Set-ExecutionPolicy -Force`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-ExecutionPolicy -Parameter Force.** (1): `Set-ExecutionPolicy -Force`✓
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Set-ExecutionPolicy -Parameter Confirm.** (1): `Set-ExecutionPolicy -Confirm`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Set-ExecutionPolicy -Parameter WhatIf.** (1): `Set-ExecutionPolicy -WhatIf`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Credential -Parameter Title.** (1): `Get-Credential -Title`

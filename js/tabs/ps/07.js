@@ -803,6 +803,7 @@ True
 | [[Invoke-RestMethod -Form @{ name = 'api' }]] | بيبعت البيانات زي فورم HTML ([[multipart/form-data]])، وتقدر تحط ملف كقيمة ([[Get-Item]]) فيترفع | رفع ملفات لـ API |
 | [[Invoke-RestMethod -Credential $cred]] | يوزر وباسورد. على [[http]] PowerShell 7 رفض يبعتهم ([[WebCmdletAllowUnencryptedAuthenticationRequiredException]]) لأنهم هيتبعتوا مكشوفين، واشتغل بس مع [[-Authentication Basic -AllowUnencryptedAuthentication]] | APIs داخلية بـ Basic auth. على [[https]] مش محتاج [[-AllowUnencryptedAuthentication]] |
 | [[Invoke-RestMethod -SkipHeaderValidation]] | PowerShell 7 بيتأكد إن قيم الـ headers مكتوبة صح، فـ [[If-Match]] من غير علامات تنصيص اترفض ([[The format of value '12345' is invalid.]]). ده بيعدّيها زي ما هي | API قديم مستني header بشكل مش مظبوط حسب المعيار |
+| [[Invoke-RestMethod -Headers @{ 'If-Match' = '12345' }]] | headers زيادة مع الطلب كـ hashtable: الاسم والقيمة. السيرفر رجّع القيمة اللي وصلته ([[12345]]) | توكن API ([[@{ Authorization = "Bearer $token" }]])، أو header بيطلبه السيرفر زي [[If-Match]] و [[Accept]] |
 | [[Invoke-RestMethod -HttpVersion 1.0]] | نسخة HTTP اللي الطلب بيتبعت بيها. السيرفر شاف [[1.0]] | سيرفر بيرفض نسخ معينة، أو عايز تجرب [[2.0]] مع سيرفر بيدعمها |
 | [[Invoke-RestMethod -SkipCertificateCheck]] | بيقبل شهادة HTTPS حتى لو مش موثوقة. من غيره وقع بـ [[HttpRequestException]] | سيرفر تجارب أو جهاز في الشبكة الداخلية بشهادة self-signed. **متستخدموش مع مواقع النت**: بيقفل الحماية اللي بتأكدلك إنك بتكلم الموقع الحقيقي |
 
