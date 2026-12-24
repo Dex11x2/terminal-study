@@ -949,6 +949,8 @@ if (res.ok) router.refresh();`,
           },
           teach: R`## المعمل
 
+مشروع جديد من [[create-next-app]] (TypeScript، ومن غير فولدر [[src]]). كل المسارات تحت من جذر المشروع. امسح [[app/page.tsx]] الجاهزة، عشان الرئيسية بتاعتنا هتبقى جوه [[(site)]].
+
 الداتابيز هنا ملف [[db.json]] في فولدر المشروع، عشان متحتاجش تسطّب حاجة:
 
 ~~~json db.json
@@ -997,6 +999,22 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 }
 ~~~
 
+صفحتين تحت الـ layout ده:
+
+~~~tsx app/(site)/page.tsx
+export default function Home() {
+  return <main><h1>سينما الحارة</h1></main>;
+}
+~~~
+
+~~~tsx app/(site)/admin/page.tsx
+import { SettingsForm } from "./settings-form";
+
+export default function Admin() {
+  return <main><h1>الإعدادات</h1><SettingsForm /></main>;
+}
+~~~
+
 والفورم بيحفظ بـ [[fetch]] عادي:
 
 ~~~tsx app/(site)/admin/settings-form.tsx
@@ -1012,6 +1030,8 @@ export function SettingsForm() {
   return <form action={save}><input name="page" /><button>احفظ</button><p>{note}</p></form>;
 }
 ~~~
+
+جرّبه على نسخة الإنتاج، زي اللي عند الناس: [[npx next build]] وبعدها [[npx next start]].
 
 ---
 
@@ -1122,7 +1142,16 @@ export default async function Tickets() {
 }
 ~~~
 
-و [[/api/cancel]] زي [[/api/settings]] بالظبط، بس [[POST]] وبيحفظ [[{ ticket: "canceled" }]]. والزرار:
+والـ route بتاعه، والزرار:
+
+~~~ts app/api/cancel/route.ts
+import { save } from "@/lib/db";
+
+export async function POST() {
+  await save({ ticket: "canceled" });
+  return Response.json({ ok: true });
+}
+~~~
 
 ~~~tsx cancel-button.tsx
 "use client";
@@ -1171,7 +1200,35 @@ if (status === "canceled") return note ? <p id="note">{note}</p> : null;
 
 ## والعكس: curl شايف [[main]] فاضي والمتصفح سليم
 
-صفحة البحث كود حالتها 200، وفي المتصفح فيها عنوان وفورم. و curl:
+صفحة بحث، برّه [[(site)]]:
+
+~~~tsx app/search/search-form.tsx
+"use client";
+import { useSearchParams } from "next/navigation";
+
+export function SearchForm() {
+  const q = useSearchParams().get("q") ?? "";
+  return <form><input name="q" defaultValue={q} /><button>دوّر</button></form>;
+}
+~~~
+
+~~~tsx app/search/page.tsx
+import { Suspense } from "react";
+import { SearchForm } from "./search-form";
+
+export default function Search() {
+  return (
+    <main>
+      <Suspense fallback={<p>بيحمّل…</p>}>
+        <h1>دوّر على فيلم</h1>
+        <SearchForm />
+      </Suspense>
+    </main>
+  );
+}
+~~~
+
+كود الحالة 200، وفي المتصفح فيها عنوان وفورم. و curl:
 
 ~~~text curl -s http://localhost:3000/search | grep -o '<main[^>]*>.\{0,120\}'
 <main><!--$!--><template data-dgst=""></template><p>بيحمّل…</p><!--/$--></main>

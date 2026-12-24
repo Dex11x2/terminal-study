@@ -3592,7 +3592,7 @@ app.js:12:badge.textContent = isOpen ? "مفتوح" : "مقفول";
 
 **الحل:** اسم للإجابة: [[const openNow = isOpen(…)]]. الشارة كتبت «مفتوح» والقايمة رجعت.
 
-**اللي اترفض:** [[let]] (نفس الخطأ بالظبط)، و [[var]] ([[Identifier 'isOpen' has already been declared]] برضه، لأن الأولى [[const]])، ومسح سطر ٢ (كان بيستخدمه حد تاني).
+**اللي اترفض:** [[let]] (نفس الخطأ بالظبط)، و [[var]] ([[Identifier 'isOpen' has already been declared]] برضه، لأن الأولى [[const]])، ومسح سطر ٢ (سطر ١١ نفسه بينادي عليه).
 
 ---
 

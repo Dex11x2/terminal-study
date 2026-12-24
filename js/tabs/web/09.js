@@ -2325,7 +2325,7 @@ function old(url, req) {                                   // موقع مستن�
     return [206, { "content-type": "application/pdf", "content-range": $__btbytes $__{from}-$__{to}/$__{PDF.length}$__bt }, PDF.subarray(from, to + 1)];
   }
   if (url === "/docs/") return [200, { "content-type": "text/html" }, "docs"];
-  if (url === "/404.html") return [200, { "content-type": "text/html" }, "<h1>الصفحة مش موجودة</h1>"];
+  if (url === "/404.html") return [200, { "content-type": "text/html" }, "<!doctype html><h1>الصفحة مش موجودة</h1>"];
   if (url.startsWith("/docs/en/")) return [404, { "content-type": "text/html" }, "404"];
   return [302, { location: "/404.html" }, ""];
 }
@@ -2376,7 +2376,7 @@ look() { curl -sL -r 0-99 -o body.tmp -w '%{http_code} %{content_type} %{url_eff
 206 application/pdf http://docs.localhost:4891/docs/guide.pdf
 %PDF-
 200 text/html http://docs.localhost:4891/404.html
-<h1>
+<!doc
 404 text/html http://docs.localhost:4891/docs/en/course/a1.html
 404
 200 text/html http://shop.localhost:4891/terms
@@ -2421,13 +2421,46 @@ look() { curl -sL -r 0-99 -o body.tmp -w '%{http_code} %{content_type} %{url_eff
 
 ## التانية: أداة التحقق
 
+المعمل هنا nginx حقيقي فيه المتجر، على HTTP و HTTPS. اعمل فولدر فاضي، وجواه [[site/index.html]] فيه سطر واحد (صفحة SPA عادية، وفيها الـ [[<meta>]] اللي طلبوه):
+
+~~~html site/index.html
+<!doctype html><title>المتجر</title><meta name="site-verification" content="k7Qm2x"><div id="root"></div>
+~~~
+
+~~~nginx shop.conf
+server {
+  listen 80;
+  root /usr/share/nginx/html;
+  location / { try_files $uri /index.html; }
+}
+server {
+  listen 443 ssl;
+  ssl_certificate     /lab/shop.crt;
+  ssl_certificate_key /lab/shop.key;
+  root /usr/share/nginx/html;
+  location / { try_files $uri /index.html; }
+}
+~~~
+
+~~~bash up.sh (Git Bash على ويندوز، و Docker شغال)
+export MSYS_NO_PATHCONV=1
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=shop.localhost -keyout shop.key -out shop.crt 2>/dev/null
+docker run -d --name shop-lab -p 8080:80 -p 8443:443 -v "$(pwd -W):/lab" -v "$(pwd -W)/site:/usr/share/nginx/html" \
+  -v "$(pwd -W)/shop.conf:/etc/nginx/conf.d/default.conf" nginx:1.27-alpine
+~~~
+
+- [[openssl req -x509 …]] بيعمل شهادة تجربة صالحة يومين. المتصفح مش هيثق فيها، عشان كده الفحص بـ [[curl -k]].
+- على لينكس والماك: [[$PWD]] مكان [[$(pwd -W)]]، ومن غير سطر [[export]] (ده لـ Git Bash بس، عشان ميغيّرش شكل المسارات).
+- الموقع على [[http://shop.localhost:8080]] و [[https://shop.localhost:8443]]. واللي مكتوب تحت [[shop.test]] هو نفسه.
+- بعد كل تعديل في [[shop.conf]]: [[docker exec shop-lab nginx -s reload]]. ولما تخلّص: [[docker rm -f shop-lab]].
+
 **١. اسأل السيرفر الأداة طلبت إيه،** ومتخمّنش:
 
 ~~~text grep k7Qm2x /var/log/nginx/access.log
 172.17.0.1 - - [24/Dec/2026:12:57:59 +0000] "GET /k7Qm2x.txt HTTP/1.1" 200 112 "-" "VerifyBot/1.0" "-"
 ~~~
 
-(لو nginx في كونتينر الرسمي، اللوج ده بيطلع بـ [[docker logs اسم-الكونتينر]]، مش من الملف.)
+(في الكونتينر الرسمي بتاع nginx، زي معملنا، اللوج بيطلع بـ [[docker logs shop-lab]]، مش من الملف.)
 
 هي مبصّتش على الـ [[<meta>]] أصلًا. طلبت **ملف** اسمه الكود، وخدت 200. طب ليه فشلت؟
 

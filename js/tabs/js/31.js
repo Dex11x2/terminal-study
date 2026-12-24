@@ -3781,7 +3781,7 @@ note.addEventListener("pointerup", (e) => {
   const held = e.timeStamp - start.timeStamp;
   console.log(held >= 500 ? "hold" : "tap");
 });`,
-          try: R`شغّل [[hold.html]] اللي تحت، واختار «بترسم فريم تقيل»، والمس كل ورقة لمسة سريعة. الورقة اللي بالتايمر هتقول إيه؟`,
+          try: R`شغّل [[hold.html]] اللي تحت، واختار «بترسم فريم تقيل»، والمس كل ورقة لمسة سريعة (من موبايل، أو بـ DevTools › Device Toolbar). الورقة اللي بالتايمر هتقول إيه؟`,
           flag: "script",
           deep: {
             why: R`الموبايل بيبعت نفس الأحداث التلاتة لكل الحركات، والمعنى إنت اللي بتطلّعه. وأي غلطة هنا بتبان لليوزر على إنها «الموقع بيعمل حاجات من نفسه»، وصعب تتكرر عندك لأن جهازك أسرع.`,
@@ -4000,7 +4000,9 @@ test("النظام خطف اللمسة (scroll أو مكالمة)", () => {
           ],
           sol: R`الورقة الأولى: [[timer: hold]] مع إن صباعك لمسها بس. والتانية: [[stamp: tap]].
 
-ولو معندكش شاشة لمس، الماوس بيدّي نفس النتيجة: [[pointerdown]] و [[pointerup]] بييجوا من الماوس والقلم واللمس، وده سبب إن اسمهم pointer.
+معندكش شاشة لمس؟ افتح DevTools ودوس [[Ctrl+Shift+M]]: الماوس هيبعت لمس.
+
+الماوس العادي بيبعت نفس الأحداث (وده سبب إن اسمهم pointer)، بس المتصفح بيرتّبها بشكل تاني: مع «بترسم فريم تقيل» اللمسة السريعة طلعت [[timer: tap]] صح، و**الطويلة** (٧٠٠) هي اللي طلعت [[timer: tap]] غلط. يعني لو جرّبت بالماوس بس، مش هتشوف الشكوى أصلًا. و [[stamp]] صح في الكل.
 
 الجدول اتقاس في Chrome على ويندوز، والاختبارات في Node 24.`,
           practice: [
@@ -4361,10 +4363,12 @@ console.log("بعد Undo واحدة:", state.x);
 | إيه | كل قد إيه | ليه |
 |---|---|---|
 | البيانات ([[state]]) | مع كل حدث | مينفعش تضيّع حركة |
-| الرسم ([[draw]]) | مرة في الفريم | الشاشة ٦٠ مرة في الثانية، والقلم أو الماوس ممكن يبعت ٢٠٠ وأكتر |
+| الرسم ([[draw]]) | مرة في الفريم | الشاشة بتترسم ٦٠ مرة في الثانية تقريبًا، فأي رسمة زيادة شغل محدش هيشوفه |
 | الـ Undo ([[commit]]) | مرة عند الإفلات | اليوزر فاكرها «حركة واحدة» |
 
 **الرسم:** [[changed()]] بتتنادى كتير، وأول واحدة بس بتحجز [[requestAnimationFrame]]. الباقي بيلاقي [[waiting]] مرفوعة ويمشي. بعتّ ٢٠٠ حركة ورا بعض في فريم واحد: [[count]] قال [[moves: 200, draws: 2]] (رسمة أول ما الصفحة فتحت، وواحدة للـ ٢٠٠).
+
+> المتصفح نفسه بيدمج [[pointermove]] الكتير في حدث واحد (اسمها coalescing)، فمع الماوس لوحده الفرق ممكن يبقى صغير. [[changed()]] بتضمنها مهما كان مصدر التغيير: سلايدر، أو كيبورد، أو بيانات جاية من السيرفر. ولو بترسم خط بالقلم ومحتاج كل النقط اللي اتدمجت، [[e.getCoalescedEvents()]] بترجّعها.
 
 **السلايدر:** المتصفح بيدّيك الفصل ده جاهز. [[input]] بييجي مع كل حركة، و [[change]] مرة واحدة لما تسيبه. ولازم [[sizeBefore]] تتحفظ مع **أول** [[input]]، لأن وقت [[change]] القيمة القديمة راحت. و [[??=]] معناها «اكتب بس لو لسه [[null]]».
 
@@ -4510,6 +4514,7 @@ test("خطوة بكسل واحد بتعدّي كل الخطوط", () => {
           ],
           ref: [
             { t: "MDN: requestAnimationFrame()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" },
+            { t: "MDN: getCoalescedEvents()", url: "https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/getCoalescedEvents" },
             { t: "MDN: HTMLElement change event", url: "https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/change_event" },
             { t: "MDN: Element input event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/input_event" },
             { t: "MDN: pointercancel", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/pointercancel_event" },

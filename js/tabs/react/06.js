@@ -1451,10 +1451,10 @@ await expect(page.getByLabel("المكوّنات")).toHaveValue("2 eggs\nmilk");
 
 وفي Testing Library نفس الفرق: [[userEvent.type]] بيكتب حرف حرف، و [[fireEvent.change]] زي [[fill]].`,
           lines: [
-            R`بداية الخانة.`,
+            R`خانة نص بكذا سطر. قيمتها كلها جاية من الـ props، فهي controlled.`,
             R`القايمة بتتحوّل لنص، كل عنصر في سطر. لازم ترجّع نفس اللي اتكتب بالحرف.`,
             R`تقسيم بس. من غير [[trim]] ومن غير [[filter]]: السطر الفاضي ده المستخدم لسه هيكتب فيه.`,
-            R`قفلة الخانة.`,
+            R`في React الـ textarea بتتقفل كده، والنص بييجي في [[value]] مش بين الوسمين زي HTML.`,
           ],
           sol: R`أشهر واحدة هتلاقيها: خانة سعر فيها [[Number(e.target.value)]] جوه [[onChange]]. اكتب [[12.5]]: لحظة النقطة، [[Number("12.")]] بترجّع [[12]]، والنقطة بتختفي، فبتبقى [[125]].
 
@@ -1464,11 +1464,16 @@ await expect(page.getByLabel("المكوّنات")).toHaveValue("2 eggs\nmilk");
           practice: [
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** خانة كود خصم: [[onChange={(e) => setCode(e.target.value.trim().toUpperCase())}]]. دي بتكسر الكتابة؟ فكّر في [[trim]] لوحدها و [[toUpperCase]] لوحدها.`, done: R`فرّقت بين الاتنين، وقلت كل واحدة بتضايق إمتى.`, sol: R`كود الخصم مفيهوش مسافات أصلًا، فـ [[trim]] هنا **مبتكسرش**، وبتفيد: اللي نسخ [[" SAVE10"]] من رسالة هيتقبل منه.
 
-[[toUpperCase]] بتغيّر حرف بحرف من غير ما تزوّد أو تشيل، فالمؤشر بيفضل مكانه.
+[[toUpperCase]] مبتضيّعش ولا حرف، فاللي بيكتب من الأول للآخر مش هيحس بحاجة. بس ليها مضايقة تانية: النص اللي راجع غير اللي في الخانة، فالمتصفح بيرمي المؤشر **لآخر الخانة**. كتبت [[save10]]، ورجعت لأولها، وكتبت [[xyz]]:
+
+~~~text
+متوقع: XYZSAVE10
+طلع:   XSAVE10YZ
+~~~
 
 **القاعدة مش «ممنوع تلمس القيمة»:** اسأل «فيه نص ناقص صحيح، التنضيف ده بيمسحه؟». في الكود لأ. في اسم من كلمتين أيوه: المسافة اللي في النص كانت آخر حرف في لحظة ما.
 
-والأنضف للكود الكبير: [[style={{ textTransform: "uppercase" }}]] للشكل، و [[trim().toUpperCase()]] وقت الإرسال.` },
+والأنضف: خزّن اللي اتكتب زي ما هو، و [[style={{ textTransform: "uppercase" }}]] للشكل، و [[trim().toUpperCase()]] وقت الإرسال. المؤشر بيفضل مكانه.` },
             { lvl: 'تطبيق', t: R`**ابني:** خانة تاجات بفاصلة: «سفر، أكل، تصوير». تحتها الشارات بتظهر وانت بتكتب، والحفظ من غير فراغات ولا تكرار. القارئ ممكن يكتب الفاصلة العربي [[،]] أو الإنجليزي.`, done: R`بتكتب «سفر، أكل» بالكيبورد براحتك، والشارات اتنين، والفاصلة في الآخر مبتعملش شارة فاضية.`, sol: R`~~~jsx Tags.jsx
 import { useState } from "react";
 
@@ -1592,7 +1597,7 @@ console.log("raw state:", JSON.stringify(type((text) => text)));`, expect: ["one
 الطبيعي تفتح كود الصفحة. بس الجملة فيها على الأقل مشكلتين، ومحدش عارف الباقة وقفت فين في السكة: الفورم؟ الـ API؟ الداتابيز؟ العرض؟`,
           example: R`const createPlan = z.strictObject({
   title: z.string().min(1),
-  crown: crown.nullable().optional(),
+  badge: badge.nullable().optional(),
   benefits: z.array(z.string()).optional(),
 });
 const updatePlan = createPlan.partial();`,
@@ -1618,22 +1623,22 @@ import http from "node:http";
 import fs from "node:fs";
 import { z } from "zod";
 
-const crown = z.object({ label: z.string() });
+const badge = z.object({ label: z.string() });   // شارة على الكارت: «الأوفر»
 
 const createPlan = z.object({
   title: z.string().min(1),
-  crown: crown.optional(),
+  badge: badge.optional(),
 });
 const updatePlan = z.object({
   title: z.string().min(1).optional(),
-  crown: crown.nullable().optional(),
+  badge: badge.nullable().optional(),
   benefits: z.array(z.string()).optional(),
   isActive: z.boolean().optional(),
 });
 
 const plans = [
-  { id: 1, title: "شهري", benefits: ["كل الكورسات"], crown: null, isActive: true, prices: [{ months: 1, price: 150 }] },
-  { id: 2, title: "سنوي", benefits: ["كل الكورسات", "شهادة"], crown: null, isActive: true, prices: [{ months: 12, price: 1200 }] },
+  { id: 1, title: "شهري", benefits: ["كل الكورسات"], badge: null, isActive: true, prices: [{ months: 1, price: 150 }] },
+  { id: 2, title: "سنوي", benefits: ["كل الكورسات", "شهادة"], badge: null, isActive: true, prices: [{ months: 12, price: 1200 }] },
 ];
 
 async function api(req, id) {
@@ -1643,7 +1648,7 @@ async function api(req, id) {
   const parsed = (id ? updatePlan : createPlan).safeParse(JSON.parse(body));
   if (!parsed.success) return [400, { errors: parsed.error.issues.map((i) => $__bt$__{i.path.join(".")}: $__{i.message}$__bt) }];
   if (id) return [200, Object.assign(plans.find((p) => p.id === id), parsed.data)];
-  const plan = { id: plans.length + 1, benefits: [], crown: null, isActive: true, prices: [], ...parsed.data };
+  const plan = { id: plans.length + 1, benefits: [], badge: null, isActive: true, prices: [], ...parsed.data };
   plans.push(plan);
   return [201, plan];
 }
@@ -1672,6 +1677,8 @@ async function send(method, url, body) {
   return data;
 }
 
+const toLines = (text) => text.split("\n").map((line) => line.trim()).filter(Boolean);
+
 function PlanModal({ editData, onClose }) {
   const [title, setTitle] = useState(editData?.title ?? "");
   const [benefits, setBenefits] = useState(editData?.benefits.join("\n") ?? "");
@@ -1680,7 +1687,7 @@ function PlanModal({ editData, onClose }) {
 
   async function save() {
     try {
-      const body = { title, crown: null, benefits: benefits.split("\n") };
+      const body = { title, badge: null, benefits: toLines(benefits) };
       if (isEdit) await send("PATCH", "/api/plans/" + editData.id, body);
       else await send("POST", "/api/plans", body);
     } catch {
@@ -1729,7 +1736,7 @@ npx esbuild App.jsx --bundle --jsx=automatic --outfile=out.js
 node server.mjs
 ~~~
 
-[[index.html]] فيه [[<div id="root">]] و [[<script src="/out.js">]] بس.
+[[index.html]] فيه [[<div id="root">]] و [[<script src="/out.js">]] بس. و [[toLines]] هي نفس تنضيف درس «textarea بتاكل الـ Enter والمسافات»: وقت الحفظ بس.
 
 ---
 
@@ -1737,20 +1744,20 @@ node server.mjs
 
 الشاشة بتقول «حصلت مشكلة». الـ [[catch]] رمت الرسالة الحقيقية. ابعت نفس الطلب من غيرها (DevTools › Network › Copy as cURL):
 
-~~~text POST /api/plans   {"title":"3 months","crown":null,"benefits":["certificate"]}
-{"errors":["crown: Invalid input: expected object, received null"]}  400
+~~~text POST /api/plans   {"title":"3 months","badge":null,"benefits":["certificate"]}
+{"errors":["badge: Invalid input: expected object, received null"]}  400
 ~~~
 
-الفورم بيبعت [[crown: null]] يعني «من غير تاج»، والـ schema بتقول [[crown.optional()]].
+الفورم بيبعت [[badge: null]] يعني «من غير شارة»، والـ schema بتقول [[badge.optional()]].
 
 (في Zod 3 نفس الرسالة: [[Expected object, received null]].)
 
 ## السبب ٢: مفتاح اتشال في صمت
 
-شلت [[crown]] من الطلب عشان أكمّل:
+شلت [[badge]] من الطلب عشان أكمّل:
 
 ~~~text POST /api/plans   {"title":"3 months","benefits":["certificate"]}
-{"id":3,"benefits":[],"crown":null,"isActive":true,"prices":[],"title":"3 months"}  201
+{"id":3,"benefits":[],"badge":null,"isActive":true,"prices":[],"title":"3 months"}  201
 ~~~
 
 **٢٠١، نجاح**، و [[benefits]] فاضية! [[createPlan]] مفيهاش [[benefits]] أصلًا، و [[updatePlan]] فيها. اتنين كتبوهم في يومين مختلفين.
@@ -1762,7 +1769,7 @@ node server.mjs
 ~~~js server-fixed.mjs (الجزء اللي اتغيّر)
 const createPlan = z.strictObject({
   title: z.string().min(1),
-  crown: crown.nullable().optional(),
+  badge: badge.nullable().optional(),
   benefits: z.array(z.string()).optional(),
   isActive: z.boolean().optional(),
   prices: z.array(z.strictObject({ months: z.number().int().positive(), price: z.number().positive() })).optional(),
@@ -1791,6 +1798,8 @@ async function send(method, url, body) {
   return data;
 }
 
+const toLines = (text) => text.split("\n").map((line) => line.trim()).filter(Boolean);
+
 function PlanModal({ editData, onClose }) {
   const [planId, setPlanId] = useState(editData?.id ?? null);
   const [title, setTitle] = useState(editData?.title ?? "");
@@ -1799,7 +1808,7 @@ function PlanModal({ editData, onClose }) {
 
   async function save() {
     try {
-      const body = { title, crown: null, benefits: benefits.split("\n") };
+      const body = { title, badge: null, benefits: toLines(benefits) };
       if (planId) await send("PATCH", "/api/plans/" + planId, body);
       else setPlanId((await send("POST", "/api/plans", body)).id);
       setError("");
@@ -1846,7 +1855,9 @@ createRoot(document.querySelector("#root")).render(<Dashboard />);
 
 **٣. «مفيش مكان أحط السعر».** زرار السعر كان [[isEdit && …]]، و [[isEdit]] جاية من [[editData]] اللي الأب بعتها. الباقة الجديدة بقى ليها id في السيرفر، والـ props متعرفش. الحل [[planId]] في state: بتبدأ من [[editData]]، وبتتملي بعد الإنشاء. ومعاها اتحلت حاجة محدش اشتكى منها: الحفظ مرتين كان هيعمل باقتين، ودلوقتي التانية [[PATCH]].
 
-**٤. القفل من غير تحميل.** القايمة اتجابت مرة لما الصفحة فتحت. [[onClose]] بتنادي [[load()]].
+**٤. القفل من غير تحميل.** القايمة اتجابت مرة لما الصفحة فتحت. دلوقتي [[onClose]] بتنادي [[load()]].
+
+> زرار السعر هنا بيبعت سعر ثابت (٣ شهور بـ ٤٠٠) عشان المعمل يفضل قصير. في الحقيقة هو فورم فيه المدة والسعر، وفشله بيتعرض زي فشل [[save]].
 
 **٥. «بوقفها ولسه ظاهرة».** الصفحة الرئيسية كانت بتختار بـ ids مكتوبة في الكود: [[[1, 2].includes(p.id)]]. فلا الجديدة هتظهر أبدًا، ولا الموقوفة هتختفي. الحل: [[p.isActive && p.prices.length > 0]].
 
@@ -1867,10 +1878,10 @@ createRoot(document.querySelector("#root")).render(<Dashboard />);
 **المنع:** اختبار واحد ماشي السكة كلها: أنشئ من الشاشة، واقراها من الصفحة العامة. لا اختبار الفورم لوحده ولا الـ API لوحده كان هيشوف الخمسة.`,
           lines: [
             R`[[strictObject]]: مفتاح مش معروف = خطأ باسمه، مش مسح في صمت.`,
-            R`نص ومش فاضي.`,
+            R`الاسم نص، و [[min(1)]] بترفض النص الفاضي: من غيرها باقة من غير اسم هتتحفظ عادي.`,
             R`[[nullable]] بتقبل [[null]]، و [[optional]] بتقبل إنه مش موجود. محتاجين الاتنين.`,
-            R`المفتاح اللي كان ناقص.`,
-            R`قفلة.`,
+            R`المميزات، قايمة نصوص. ده المفتاح اللي كان ناقص في الإنشاء.`,
+            R`قفلة الـ schema.`,
             R`التعديل = نفس الـ schema وكله اختياري. مكان واحد يتعدّل.`,
           ],
           sol: R`لو لقيت فرق، قرّر الأول هو مقصود ولا نسيان. فيه مفاتيح بتتبعت في الإنشاء بس (زي [[ownerId]]): دي بتتشال صراحة: [[createPlan.omit({ ownerId: true }).partial()]].
@@ -1900,7 +1911,7 @@ import { chromium } from "playwright-core";
 
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage();
-const plan = (id, title, isActive) => ({ id, title, isActive, benefits: [], crown: null, prices: [{ months: 1, price: 50 }] });
+const plan = (id, title, isActive) => ({ id, title, isActive, benefits: [], badge: null, prices: [{ months: 1, price: 50 }] });
 
 await page.route("**/api/plans", (route) => route.fulfill({ json: [plan(91, "وهمية شغالة", true), plan(92, "وهمية واقفة", false)] }));
 await page.goto("http://localhost:4873");
@@ -1917,6 +1928,7 @@ console.log("السيرفر:", real.map((p) => p.title));
 السيرفر: [ 'شهري', 'سنوي' ]
 ~~~
 
+- محتاج [[npm i playwright-core]]، و [[channel: "chrome"]] بيشغّل Chrome اللي عندك من غير تنزيل متصفح تاني. والسيرفر لازم يكون شغال.
 - [[page.route]] بيمسك الطلب قبل ما يخرج من المتصفح، و [[fulfill]] بيرد من عندك.
 - **اكتب الـ pattern بعد ما تشوف الرابط الحقيقي.** [["**/api/plans"]] مش هيمسك [[/api/plans?lang=ar&t=…]]. اطبع الأول: [[page.on("request", (r) => console.log(r.url()))]].
 - لو الـ pattern غلط، الاختبار هيشوف الداتا الحقيقية ويقولك «الميزة مكسورة»، وهي سليمة.` },
