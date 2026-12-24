@@ -1259,11 +1259,11 @@
   - **قياس بدل التخمين (Playwright):** عمود العنوان في الـ grid طلع عرضه 369 جوه 335 متاح، لأن الـ grid item عرضه الأدنى = أعرض كلمة (min-content) → في RTL بيتقص من الشمال. القياس: `getBoundingClientRect()` للعنصر وأبوه في `browser_evaluate`، والحل `min-w-0` + خط أصغر. وكمان: `document.documentElement.scrollWidth > innerWidth` = فيه سكرول أفقي.
   - **قياس توقيت:** `page.addInitScript` + `MutationObserver` على `data-in` طلّع إن نص أول الصفحة بيظهر بعد ١٫١ ثانية (مستني JS) → الجزء اللي فوق اتعمل بـ CSS animation بس. الدرس: اللي فوق الصفحة ميستناش hydration.
   - ✓ (→ diag/09 «وقفت التاسك والسيرفر القديم لسه ماسك البورت»).
-  - **ffmpeg لتجهيز الميديا للويب:** `-vf "scale=720:-2" -an -crf 30 -preset slow -movflags +faststart` (فيديو خلفية من غير صوت، يشتغل قبل ما يخلص تحميل)، صورة poster بـ `-ss 1 -frames:v 1 -c:v libwebp`، تغطية اسم في فيديو بـ `drawbox=…:color=0x0B0C10@1:t=fill`، وتغبيش مربع صغير في صورة بـ `crop` + `boxblur` + `overlay`. خطأ حقيقي: `Invalid chroma_param radius value 12, must be >= 0 and < 10` (مربع ارتفاعه 40 والـ chroma نصه) → `boxblur=luma_radius=9:chroma_radius=4`. وأيقونة الموقع: `color=c=0x0B0D11:s=512x512` + overlay للوجو في النص.
+  - ✓ (→ files/17 «جهّز فيديو العميل للموقع بـ ffmpeg»).
   - ✓ (→ css/17 «فخ الـ fixed»: transform و backdrop-filter، و css/31 «containing block»).
   - ✓ (→ quality/09 «الـ transition واقفة في المتصفح الآلي») الـ transition واقفة لأن المتصفح مش بيرسم.
-  - **إخفاء الصوت لما مش قادر تتأكد منه:** فيديو فيه طفل والصوت ممكن يقول اسمه → `ffmpeg -i in.mp4 -c:v copy -an out.mp4` (من غير إعادة ضغط) والتأكيد `ffprobe -show_entries stream=codec_type` = `video` بس. والمعاينة المحلية بـ `next start -H 127.0.0.1` عشان متتشافش من الشبكة.
-  - **فخ glob في ffmpeg على Windows:** `-pattern_type glob -i 'x-*.jpg'` → `Function not implemented`؛ الحل تسمّي الملفات `seq-%03d.jpg` وتستخدم `-i seq-%03d.jpg`، وبعدها `tile=2x2` يعمل شيت من كذا لقطة.
+  - ✓ (→ files/17 «جهّز فيديو العميل للموقع بـ ffmpeg»).
+  - ✓ (→ files/17 «جهّز فيديو العميل للموقع بـ ffmpeg»).
 - [x] **(١٤ ديسمبر، شات موقع مدرب — الجزء التالت) رفع مشروع على GitHub من غير ما ترفع ملفات حساسة:** (اتكتب ٢٠ ديسمبر، وحدة gh في git/19.js: درس «gh repo و gh browse» ومشروع publish.sh)  في لاب بمشروع مخترع وفولدر `public/media` فيه ملفات «حساسة» مخترعة. (الموقع فيه `gh repo create` و `check-ignore` في `apps/03` و `files/11`؛ الجديد هنا هو الترتيب والتأكيد.)
   - **الترتيب:** `.gitignore` للملفات الحساسة **قبل** أول `git add` (لو اتعملها commit مرة بتفضل في التاريخ حتى لو مسحتها بعدين) → `git check-ignore -v <file>` يقول أنهي سطر في أنهي ملف بيتجاهلها → `git add -A` → `git diff --cached --name-only | grep <pattern>` لازم يطلع فاضي.
   - **`create-next-app` بيعمل git repo لوحده** على فرع `master` بـ commit أولاني؛ `git branch -m master main` قبل الرفع.

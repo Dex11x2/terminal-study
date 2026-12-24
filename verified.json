@@ -8409,6 +8409,11 @@
   "date": "2026-10-07",
   "on": "ubuntu-24.04 (docker) + windows pwsh 7.6/powershell 5.1 (Get-ChildItem -Force)"
  },
+ "files|جهّز فيديو العميل للموقع بـ ffmpeg": {
+  "hash": "964ef7259881",
+  "date": "2026-12-24",
+  "on": "ffmpeg 9.0.2 on windows (git-bash, pwsh-7), ffmpeg 7.1 on debian for glob"
+ },
  "files|قراءة XML": {
   "hash": "7364336845fb",
   "date": "2026-10-07",

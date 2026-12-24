@@ -636,6 +636,251 @@ format|format_name=matroska,webm
 
 و [[fake.mp4]]: [[file]] بيقول [[WebM]]، و [[ffprobe]] بيقول [[format_name=matroska,webm]]. الامتداد اتغيّر والمحتوى لأ.`
         },
+{
+          cmd: "جهّز فيديو العميل للموقع بـ ffmpeg",
+          title: "الفيديو جه من الموبايل: ٩ ميجا، بصوت، وفيه اسم حد باين. تصغيره وكتم الصوت وصورة الغلاف وتغطية الاسم، والأخطاء الحقيقية: height not divisible by 2 و Invalid chroma_param و glob على ويندوز",
+          pre: [{ to: "files/.mp4 و .webm و .mp3", why: R`الفرق بين الصندوق والـ codec، و [[-crf]]` }, { to: "files/الامتداد بيكدب", why: R`اتأكد إن اللي وصلك فيديو فعلًا` }],
+          learn: R`تاخد فيديو خام من موبايل وتطلّع منه نسخة خلفية للموقع (صغيرة، من غير صوت، بتبدأ قبل ما تنزل كلها) وصورة غلاف، وتغطي مكان فيه اسم، وتتأكد بـ [[ffprobe]] من كل خطوة، وتجمع ده في سكربت.`,
+          out: R`[[raw: 9107 KB -> 535 KB, silent, starts early]]، وغلاف WebP ١٩ كيلوبايت، والاسم متغطي بمستطيل مش بتغبيش خفيف بيتقري.`,
+          desc: R`العميل بعت فيديو من موبايله عشان يبقى خلفية أول الصفحة. الفيديو كبير، وفيه صوت الناس في المكان، وفيه ورقة عليها اسم.
+1. **صغّر وشيل الصوت:** [[scale=720:-2]] و [[-an]]. الخلفية بتشتغل [[muted]] أصلًا، فالصوت وزن زيادة وممكن يكون فيه كلام محدش وافق عليه.
+2. **خلّيه يبدأ بسرعة:** [[-movflags +faststart]] بينقل الفهرس لأول الملف.
+3. **صورة غلاف:** فريم واحد WebP، بيظهر لحد ما الفيديو يحمّل.
+4. **الاسم:** مستطيل مصمت ([[drawbox]]). التغبيش الخفيف بيتقري.
+5. **اتأكد:** [[ffprobe]] يقول [[video]] بس، و [[moov]] قبل [[mdat]]. «شكله تمام» مش كفاية للصوت، لأنك مش بتشوفه.`,
+          example: R`ffmpeg -y -i raw.mp4 -vf "scale=720:-2" -an -c:v libx264 -crf 30 -preset slow -pix_fmt yuv420p -movflags +faststart bg.mp4
+ffmpeg -y -ss 1 -i bg.mp4 -frames:v 1 -c:v libwebp -quality 80 poster.webp
+ffmpeg -y -i raw.mp4 -c:v copy -an silent.mp4
+ffprobe -v error -show_entries stream=codec_type -of csv=p=0 silent.mp4
+ffmpeg -y -i raw.mp4 -vf "drawbox=x=620:y=1500:w=360:h=50:color=0x202020@1:t=fill" -c:v libx264 -crf 20 -pix_fmt yuv420p -an covered.mp4`,
+          lines: [
+            R`نسخة الموقع: عرض ٧٢٠، من غير صوت، ضغط قوي ([[-crf 30]]، الخلفية بتتشاف ورا كلام فمش محتاجة تفاصيل)، والفهرس في الأول.`,
+            R`فريم واحد من عند الثانية ١، WebP بجودة ٨٠. [[-ss]] قبل [[-i]] = نط للمكان على طول من غير ما تفك اللي قبله.`,
+            R`شيل الصوت بس: [[-c:v copy]] بينسخ الفيديو زي ما هو من غير ضغط تاني، فبياخد أجزاء من الثانية والجودة متتغيرش.`,
+            R`كام مسار ونوعهم إيه. لازم يطلع [[video]] لوحدها.`,
+            R`مستطيل مصمت مكان الاسم: من النقطة (620, 1500)، عرض ٣٦٠ وارتفاع ٥٠. [[t=fill]] = مليان مش إطار.`,
+          ],
+          try: R`اعمل فيديو المعمل، وطبّق الأوامر، وافتح [[bg.mp4]] جنب [[raw.mp4]]. وبعدين شغّل الـ [[ffprobe]] على الاتنين.`,
+          teach: R`## ١. فيديو المعمل
+
+مفيش عميل هنا. ده بيعمل فيديو شكله زي الموبايل: بالطول، ٨ ثواني، بصوت، ومستطيل أصفر مكان «ورقة الاسم»:
+
+~~~bash make.sh
+# a fake phone clip: 8s, 1080x1920, with sound, and a yellow "name tag" at the bottom
+ffmpeg -v error -y -f lavfi -i testsrc2=duration=8:size=1080x1920:rate=30 -f lavfi -i sine=frequency=330:duration=8 \
+  -vf "drawbox=x=620:y=1500:w=360:h=50:color=yellow@1:t=fill" -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -shortest raw.mp4
+~~~
+
+(السكربتات هنا bash: لينكس وماك و Git Bash. الأوامر المفردة بتشتغل زي ما هي في PowerShell.)
+
+~~~text ffprobe -v error -show_entries stream=codec_type,width,height -of csv=p=0 raw.mp4
+video,1080,1920
+audio
+~~~
+
+٩.١ ميجا لـ ٨ ثواني. لو حطيته خلفية، كل زائر على باقة موبايل بيدفع تمنه.
+
+## ٢. نسخة الموقع
+
+~~~bash
+ffmpeg -y -i raw.mp4 -vf "scale=720:-2" -an -c:v libx264 -crf 30 -preset slow -pix_fmt yuv420p -movflags +faststart bg.mp4
+~~~
+
+- **[[scale=720:-2]]:** العرض ٧٢٠، والارتفاع احسبه انت بنفس النسبة **وخليه زوجي**. الـ [[-2]] دي مش تفصيلة: مع [[-1]] ممكن يطلع رقم فردي، و H.264 بالألوان دي مبيقبلوش:
+
+~~~text ffmpeg -y -i raw.mp4 -vf "scale=500:-1" …
+[libx264 @ …] height not divisible by 2 (500x889)
+~~~
+
+- **[[-an]]:** من غير audio. (وأخوه [[-vn]] من غير video.)
+- **[[-crf 30]]:** أعلى رقم = أصغر وأوحش. للخلفية ٢٨–٣٢، ولفيديو الناس بتتفرج عليه ٢٠–٢٣.
+- **[[-preset slow]]:** يدوّر أكتر على ضغط أحسن. بيبطّأ التجهيز عندك مرة، والملف بيصغر عند الكل كل مرة.
+- **[[-movflags +faststart]]:** ملف mp4 فيه فهرس ([[moov]]) وبيانات ([[mdat]]). الفهرس بيتكتب في الآخر، فالمتصفح ممكن يحتاج يوصل لآخر الملف قبل ما يعرف يشغّل أوله. ده بينقله لقدام. وده بيتقاس:
+
+~~~bash
+ffprobe -v trace bg.mp4 2>&1 | grep -oE "type:'(moov|mdat)'" | head -2
+~~~
+
+~~~text الترتيب في الملفين
+raw.mp4   mdat  moov
+bg.mp4    moov  mdat
+~~~
+
+الحجم: من 9325863 بايت لـ 546828. حوالي ١٧ مرة أصغر.
+
+## ٣. الغلاف
+
+~~~bash
+ffmpeg -y -ss 1 -i bg.mp4 -frames:v 1 -c:v libwebp -quality 80 poster.webp
+~~~
+
+١٩ كيلوبايت، بنفس مقاس الفيديو (720×1280)، فمفيش قفزة لما الفيديو يشتغل مكانه. وبيتحط في [[<video muted autoplay loop playsinline poster="poster.webp">]] (متشرحة في css «source و srcset»). الثانية ١ مش ٠: أول فريم في فيديو الموبايل غالبًا مهزوز أو غامق.
+
+## ٤. الصوت: شيله، واثبت
+
+الصوت مبيبانش. فيديو فيه طفل، وحد في الخلفية نادى اسمه: مش هتعرف إلا لو سمعته كله. لو مش محتاجه، شيله:
+
+~~~bash
+ffmpeg -y -i raw.mp4 -c:v copy -an silent.mp4
+ffprobe -v error -show_entries stream=codec_type -of csv=p=0 silent.mp4
+~~~
+
+~~~text الناتج
+video
+~~~
+
+سطر واحد. لو طلع [[audio]] كمان، الصوت لسه جوه. [[muted]] في الـ HTML مش بديل: الملف نفسه بيتنزّل بالصوت، وأي حد يفتحه لوحده يسمعه.
+
+## ٥. الاسم: غطي، متغبّش
+
+| | الأمر | النتيجة |
+|---|---|---|
+| تغبيش خفيف | [[boxblur=3]] | مضبّب، ولسه بيتقري «Mona Table 7» |
+| تغبيش قوي | [[boxblur=luma_radius=14:chroma_radius=6]] | مبيتقريش بالعين، بس فيه بقايا من شكل الكلام |
+| مستطيل | [[drawbox=…:t=fill]] | مفيش أي بيانات من الأصل |
+
+جرّبنا التلاتة على ورقة ارتفاعها ٥٠ بكسل وحروف ٣٤. لاسم حد، المستطيل. والتغبيش للحاجات اللي شكلها بس مضايقك.
+
+~~~bash
+ffmpeg -y -i raw.mp4 -vf "drawbox=x=620:y=1500:w=360:h=50:color=0x202020@1:t=fill" -c:v libx264 -crf 20 -pix_fmt yuv420p -an covered.mp4
+~~~
+
+- المكان: طلّع فريم ([[-frames:v 1 f.png]])، وافتحه في أي برنامج رسم، واقرا X و Y.
+- [[@1]] = مصمت ١٠٠٪. [[@0.8]] بيسيب الكلام يبان من وراه.
+- الورقة ظاهرة في أول ٥ ثواني بس؟ زوّد [[:enable='between(t,0,5)']]. وبعدها اتفرج على الثانية ٤.٩ و ٥.١ بنفسك. ولو الكاميرا بتتحرك، المستطيل ثابت، فغطي أكبر من الورقة.
+- لازم ضغط من جديد هنا ([[libx264]] مش [[copy]])، لأن البكسلات نفسها اتغيّرت.
+
+### ولو عايز تغبّش مربع
+
+الطريقة: قص المربع، غبّشه، ورجّعه مكانه:
+
+~~~bash
+ffmpeg -y -i raw.mp4 -filter_complex "[0:v]crop=360:50:620:1500,boxblur=14[b];[0:v][b]overlay=620:1500" -frames:v 1 b.png
+~~~
+
+~~~text الخطأ
+[Parsed_boxblur_1 @ …] Invalid chroma_param radius value 14, must be >= 0 and < 12
+~~~
+
+المربع ارتفاعه ٥٠. في [[yuv420p]] الألوان (chroma) متخزنة بنص المقاس، يعني ٢٥، ونص قطر التغبيش مينفعش يعدّي نصها: ١٢. الإضاءة (luma) بمقاسها الكامل فـ ١٤ تمام ليها. الحل رقمين بدل رقم: [[boxblur=luma_radius=14:chroma_radius=6]].
+
+## ٦. شيت من كذا لقطة، وفخ ويندوز
+
+عايز تبعت للعميل «دي اللقطات اللي هتظهر»؟ خد كام فريم وحطهم في صورة واحدة:
+
+~~~bash
+for i in 1 3 5 7; do ffmpeg -v error -y -ss $i -i raw.mp4 -frames:v 1 -vf scale=270:-1 shot-$i.jpg; done
+ffmpeg -y -pattern_type glob -i 'shot-*.jpg' -vf tile=2x2 -frames:v 1 sheet.jpg
+~~~
+
+على لينكس اشتغل. على ويندوز (نسخة gyan.dev الجاية من winget):
+
+~~~text الخطأ
+Pattern type 'glob' was selected but globbing is not supported by this libavformat build
+Error opening input files: Function not implemented
+~~~
+
+النسخة دي مبنية من غير glob، فالـ quotes ملهاش علاقة. الحل اللي بيشتغل في كل حتة: ترقيم متسلسل من ١:
+
+~~~bash
+n=1; for f in shot-*.jpg; do cp "$f" "$(printf 'seq-%03d.jpg' $n)"; n=$((n+1)); done
+ffmpeg -y -i seq-%03d.jpg -vf tile=2x2 -frames:v 1 sheet.jpg
+~~~
+
+~~~powershell نفس الترقيم على PowerShell
+Get-ChildItem shot-*.jpg | ForEach-Object -Begin { $n = 1 } -Process { Copy-Item $_ ("seq-{0:d3}.jpg" -f $n++) }
+ffmpeg -y -i seq-%03d.jpg -vf tile=2x2 -frames:v 1 sheet.jpg
+~~~
+
+[[%03d]] = رقم من ٣ خانات بأصفار. و [[tile=2x2]] = شبكة عمودين في صفين، والناتج 540×960.
+
+## الخلاصة
+
+| عايز | الأمر |
+|---|---|
+| أصغر وبيبدأ بسرعة | [[scale=720:-2]] و [[-crf 30]] و [[+faststart]] |
+| من غير صوت ومن غير ما الجودة تتغيّر | [[-c:v copy -an]] |
+| غلاف | [[-ss 1 … -frames:v 1 x.webp]] |
+| اسم أو رقم | [[drawbox … t=fill]] |
+| دليل | [[ffprobe -show_entries stream=codec_type]] |`,
+          deep: {
+            why: R`فيديو الخلفية أتقل حاجة في الصفحة، ومعظم اللي فيه (صوت، تفاصيل ٤K) محدش بيشوفه. والمشكلة التانية مش تقنية: اللي بيبعت الفيديو مش واخد باله إن فيه اسم أو صوت حد، وانت اللي بتنشره.`,
+            how: R`ffmpeg بيفك الفيديو لفريمات، يعدّي عليهم الفلاتر ([[-vf]] بفاصلة بين كل واحد)، ويضغطهم تاني. [[-c:v copy]] بيتخطى ده كله وينقل المضغوط زي ما هو، فسريع بس مينفعش معاه أي فلتر. و [[-filter_complex]] لما الفيديو بيتقسم لفرعين ويتجمع.`,
+            when: R`أي ميديا جاية من بره قبل ما تدخل فولدر [[public]]. ولفيديو طويل الناس بتتفرج عليه بصوته، دي مش الطريقة: استخدم خدمة فيديو بجودات متعددة.`,
+            mistakes: R`- [[muted]] في الـ HTML بدل [[-an]].
+- [[scale=720:-1]]، فبيشتغل على فيديو ويقع على التاني.
+- تغبيش خفيف لاسم أو رقم تليفون.
+- تغطي في الفيديو وتنسى صورة الغلاف. (خد الغلاف من النسخة المتغطية.)
+- ترفع [[raw.mp4]] في نفس الفولدر «احتياطي»: ده اتنشر كمان.
+- تضغط المضغوط كذا مرة: ارجع للأصل كل مرة.`,
+          },
+          sol: R`ffmpeg 9.0.2 على ويندوز 11 من Git Bash و PowerShell 7، و glob اتجرّب كمان على ffmpeg 7.1 في Debian واشتغل. الفيديو متولّد من ffmpeg نفسه، والأحجام بتاعته: فيديو حقيقي أرقامه هتختلف.`,
+          ref: [
+            { t: "FFmpeg Filters: scale, drawbox, boxblur, tile, overlay", url: "https://ffmpeg.org/ffmpeg-filters.html" },
+            { t: "FFmpeg Formats: image2 (glob و sequence)", url: "https://ffmpeg.org/ffmpeg-formats.html#image2-1" },
+            { t: "FFmpeg Formats: movflags faststart", url: "https://ffmpeg.org/ffmpeg-formats.html#mov_002c-mp4_002c-ismv" },
+            { t: "FFmpeg Wiki: H.264 (CRF و preset)", url: "https://trac.ffmpeg.org/wiki/Encode/H.264" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**دوّر بنفسك واحسب:** مربع التغبيش ارتفاعه ٣٠ وعرضه ٢٠٠. أكبر [[chroma_radius]] مقبول كام؟ وأكبر [[luma_radius]]؟ احسب، وبعدين خلّي ffmpeg يقولك.`, done: R`luma 14 تعدّي و 15 تقع برسالة فيها الحد، و chroma 8 تقع.`, sol: R`الـ luma ارتفاعها ٣٠ ونصها ١٥، والمطلوب أقل من ١٥: أكبر رقم ١٤. والـ chroma ارتفاعها ١٥ ونصها ٧.
+
+~~~text ffmpeg … crop=200:30:620:1500,boxblur=…
+luma 14, chroma 7   ok
+luma 15, chroma 6   Invalid luma_param radius value 15, must be >= 0 and < 15
+luma 14, chroma 8   Invalid chroma_param radius value 8, must be >= 0 and < 7
+~~~
+
+الرسالة نفسها بتقول الحد. لما برنامج يقولك المسموح، اقراه بدل ما تجرّب أرقام. بس بص على الـ chroma: الرسالة بتقول «أقل من 7»، و 7 نفسها عدّت (ونفس الكلام مع ارتفاع ٥٠: 12 عدّت و 13 لأ). الرسالة بتقرّبك، والتجربة بتحسم. وعمليًا خد رقم أقل شوية وخلاص.
+
+والبعد **الأصغر** هو اللي بيحكم: العرض ٢٠٠ مش فارق هنا.` },
+            { lvl: 'تطبيق', t: R`**شخّص فيديو حد تاني:** معاك ملفين [[a.mp4]] و [[b.mp4]]. من غير ما تفتحهم، قول لكل واحد: فيه صوت؟ الفهرس في الأول؟ ينفع خلفية زي ما هو؟ (استخدم [[raw.mp4]] و [[bg.mp4]] كتجربة.)`, done: R`جدول من سطرين طالع من أمرين، والحكم جنب كل واحد.`, sol: R`~~~bash inspect.sh
+for f in "$@"; do
+  streams=$(ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "$f" | tr -d '\r' | tr '\n' ' ')
+  first=$(ffprobe -v trace "$f" 2>&1 | grep -oE "type:'(moov|mdat)'" | head -1)
+  case "$streams$first" in "video type:'moov'") say="ready" ;; *) say="needs work" ;; esac
+  printf '%-8s streams: %-12s first: %s  -> %s\n' "$f" "$streams" "$first" "$say"
+done
+~~~
+
+~~~text bash inspect.sh raw.mp4 bg.mp4
+raw.mp4  streams: video audio  first: type:'mdat'  -> needs work
+bg.mp4   streams: video        first: type:'moov'  -> ready
+~~~
+
+- [[tr '\n' ' ']] بيلم المسارات في سطر.
+- [[-v trace]] بيطبع كل حتة في الملف وهو بيقراها، وإحنا بناخد أول [[moov]] أو [[mdat]] بس.
+- على ويندوز [[ffprobe]] بينهي السطر بـ [[\r\n]]، و [[tr -d '\r']] بيمنع إن الجدول يتلخبط.` },
+            { lvl: 'تحدي', t: R`**ابني أداة:** سكربت [[prep.sh clip.mp4 [x:y:w:h]]] يعمل كل اللي فوق في مرة: يغطي (لو اديته مكان)، ويصغّر، ويكتم، ويعمل الغلاف من النسخة **المتغطية**، وبعدين يفحص نفسه ويقع لو الصوت لسه موجود. ويرفض ملف مفيهوش فيديو.`, done: R`سطر فيه الحجم قبل وبعد، و [[exit=1]] على ملف mp3.`, sol: R`~~~bash prep.sh
+#!/usr/bin/env bash
+# prep.sh <clip> [x:y:w:h of a name to cover]   ->  <clip>-web.mp4 and <clip>-poster.webp
+set -euo pipefail
+in=$__{1:?usage: prep.sh clip.mp4 [x:y:w:h]}; name=$(basename "$__{in%.*}"); cover=""
+if [ -n "$__{2:-}" ]; then IFS=: read -r x y w h <<<"$2"; cover="drawbox=x=$x:y=$y:w=$w:h=$h:color=0x202020@1:t=fill,"; fi
+[ "$(ffprobe -v error -select_streams v -show_entries stream=codec_type -of csv=p=0 "$in")" = video ] || { echo "$in: no video stream" >&2; exit 1; }
+ffmpeg -v error -y -i "$in" -vf "$__{cover}scale=720:-2" -an -c:v libx264 -crf 30 -preset slow -pix_fmt yuv420p -movflags +faststart "$name-web.mp4"
+ffmpeg -v error -y -ss 1 -i "$name-web.mp4" -frames:v 1 -c:v libwebp -quality 80 "$name-poster.webp"
+# prove it: nothing but video, and the index before the data
+streams=$(ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "$name-web.mp4" | tr -d '\r' | sort -u)
+first=$(ffprobe -v trace "$name-web.mp4" 2>&1 | grep -oE "type:'(moov|mdat)'" | head -1 || true)
+[ "$streams" = video ] && [ "$first" = "type:'moov'" ] || { echo "check failed: streams=$streams first=$first" >&2; exit 1; }
+printf '%s: %s KB -> %s KB, silent, starts early\n' "$name" $(( $(wc -c < "$in") / 1024 )) $(( $(wc -c < "$name-web.mp4") / 1024 ))
+~~~
+
+~~~text الناتج
+$ bash prep.sh raw.mp4 620:1500:360:50
+raw: 9107 KB -> 535 KB, silent, starts early
+$ bash prep.sh only.mp3; echo "exit=$?"
+only.mp3: no video stream
+exit=1
+~~~
+
+- [[drawbox]] قبل [[scale]] في نفس السطر: الأرقام مكتوبة على مقاس الأصل. لو عكستهم، المستطيل هيقع في مكان تاني.
+- الغلاف من [[$name-web.mp4]] مش من الأصل: كده الاسم متغطي فيه هو كمان.
+- [[IFS=: read -r x y w h]] بيقسم على النقطتين.
+- آخر جزء بيفحص الناتج نفسه. سكربت بيقول «silent» من غير ما يبص هو مجرد أمل.
+- [[|| true]] بعد [[grep]]: مع [[pipefail]]، لو مفيش نتيجة السكربت كان هيموت من غير رسالة.` },
+          ],
+        },
         {
           cmd: ".woff2 و .ttf و .otf",
           title: "ملفات الخطوط ttf و otf و woff2 إيه، وتحط خط عربي في موقعك إزاي؟",
