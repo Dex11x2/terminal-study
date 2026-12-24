@@ -6734,6 +6734,11 @@
   "date": "2026-10-06",
   "on": "Docker Desktop 29.6.1 (win11, Git Bash) + pwsh 7"
  },
+ "docker|docker exec -i app node -": {
+  "hash": "d3ee0b3ff562",
+  "date": "2026-12-24",
+  "on": "mongo:7 + node:24-alpine + mongoose 8.24, Git Bash and PowerShell"
+ },
  "docker|docker inspect --format": {
   "hash": "0bc081e06b5e",
   "date": "2026-10-28",
