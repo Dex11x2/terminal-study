@@ -12009,6 +12009,11 @@
   "date": "2026-11-21",
   "on": "Chrome 157/158 via Playwright and raw DevTools Protocol on a local node:http server (localhost for service workers), Node 24.22"
  },
+ "js|زرار بيكتب جوه الخانة": {
+  "hash": "24d7bfa4c410",
+  "date": "2026-12-24",
+  "on": "Chrome 159 headless, windows"
+ },
  "js|شاشات من غير إعادة تحميل": {
   "hash": "7b7064ea6869",
   "date": "2026-11-21",
@@ -13860,7 +13865,7 @@
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
  "node|ملف gz كبير سطر سطر": {
-  "hash": "8e1a886f8a81",
+  "hash": "b16945197a4f",
   "date": "2026-12-24",
   "on": "node:24-alpine + windows node 24"
  },
