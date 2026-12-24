@@ -5,7 +5,7 @@
 const path = require('path'), fs = require('fs'), http = require('http');
 
 // runs inside the page: uses the site's own render functions on every lesson and unit
-function checkInPage(width) {
+function checkInPage(width, only) {   // only: one tab's name (the CI runner asks for one at a time)
   window.EAGER_SOLS = true;   // project solutions are built when opened (solBox in app.js); here every one is built and read
   const box = document.createElement('div');
   box.style.cssText = `position:absolute;left:0;top:0;width:${width}px;visibility:hidden`;
@@ -36,7 +36,7 @@ function checkInPage(width) {
     }).slice(0, 2).map(e => e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : '') + ' «' + (e.textContent || '').trim().slice(0, 30) + '»');
   };
   let n = 0;
-  for (const tab of Object.keys(DATA)) {
+  for (const tab of only ? [only] : Object.keys(DATA)) {
     shell = tab;
     DATA[tab].forEach((cat, ci) => {
       const head = (typeof unitHead === 'function' ? unitHead(cat) : '') + (typeof unitFoot === 'function' ? unitFoot(cat, tab + '-c' + ci) : '');
@@ -85,7 +85,18 @@ if (process.argv.includes('--print')) {
   await page.goto(`http://localhost:${port}/index.html`, { waitUntil: 'load' });
   // the page loads a tab's lessons when it opens; this check walks all of them
   await page.evaluate(() => loadAllTabs());
-  const r = await page.evaluate(checkInPage, 400);
+  // one tab at a time, with a line for each and a time limit: when it was one long call, a browser that stopped answering
+  // kept the job silent for hours (24 Dec 2026) and the log didn't say where
+  const tabs = await page.evaluate(() => Object.keys(DATA)), r = { lessons: 0, problems: [] }, LIMIT = 180000;
+  page.on('crash', () => { console.log('✗ the page crashed'); process.exit(1); });
+  for (const tab of tabs) {
+    const t0 = Date.now();
+    const timer = setTimeout(() => { console.log(`✗ ${tab}: no answer from the browser in ${LIMIT / 1000} s`); process.exit(1); }, LIMIT);
+    const one = await page.evaluate(`(${checkInPage})(400, ${JSON.stringify(tab)})`);
+    clearTimeout(timer);
+    r.lessons += one.lessons; r.problems.push(...one.problems);
+    console.log(`  ${tab}: ${one.lessons} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+  }
   await browser.close(); srv.close();
   for (const [tab, c, what] of r.problems) console.log('✗', tab, '›', c, '—', what);
   for (const e of errors) console.log('✗ JS error:', e);
