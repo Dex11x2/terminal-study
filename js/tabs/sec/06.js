@@ -3,7 +3,7 @@ MORE("sec", [
     {
       t: "قضايا: الحماية موجودة ومش شغالة",
       l: 3,
-      n: "خمس حالات من شغل حقيقي، متعادة في متجر ومنصة معمل: الكود فيه فحص توقيع، وفحص توكن، وسياسات صلاحيات، ومع كده الباب مفتوح ومفيش ولا error",
+      n: "سبع حالات من شغل حقيقي، متعادة في متجر ومنصة معمل: الكود فيه فحص توقيع، وفحص توكن، وسياسات صلاحيات، ومع كده الباب مفتوح ومفيش ولا error",
       goal: [R`تعرف تسأل عن أي حماية سؤالين: «لو الفحص نفسه مقدرش يشتغل، بيرفض ولا بيعدّي؟» و «إيه الاختبار اللي هيقع لو شلت الفحص ده؟». وتكتب الاختبار ده.`],
       projects: [
         { lvl: 'صغير', t: R`حارس بداية السيرفر [[boot-check.mjs]]`, what: R`ملف بيقرا إعدادات السيرفر من الـ environment، ولو فيه اسم بيئة مش معروف، أو سر ناقص أو قصير أو لسه placeholder، أو مفتاح «للتطوير بس» متساب مفتوح، يرفض التشغيل ويقول كل المشاكل مرة واحدة. من درس «إشعار دفع مزوّر بيعدّي» و «التحقق رجّع valid من غير سر».`, done: R`خمس تشغيلات: السليم بيرجع 0، والأربعة التانيين بيرجعوا 1 والرسالة فيها اسم المتغير، ومفيش أي قيمة سر في الناتج.`, sol: R`## شكله
@@ -1601,7 +1601,7 @@ console.log("bound to the order:", saved[real.merchantRef] === real.payId, saved
           title: R`اتباع طبق بـ ١٩ يورو فاتفتح كورس بـ ٢٧٥: حساب Stripe واحد لموقعين، والإشعارات بتوصل للاتنين`,
           pre: ["sec/إشعار دفع مزوّر بيعدّي", "sec/إشعار موقّع لطلب تاني", { to: "next/webhook", why: R`الـ route نفسها، وليه الـ body خام، وليه مش من success_url` }],
           learn: R`تربط كل إشعار بطلبك انت وبموقعك انت، وتكتب فحص توقيع Stripe بإيدك لما المكتبة متنفعش في مكانك وتثبت إنه زيها، وتغيّر السر من غير ما يضيع إشعار.`,
-          out: R`قبل: [[طبق من المحل التاني → paid: 1042]]. بعد: [[ignored: app kiln-shop]]. وفحصنا مقابل المكتبة الرسمية على ١٣ حالة: [[مختلفين: 0]].`,
+          out: R`قبل: [[طبق من المحل التاني → paid: 1042]]. بعد: [[ignored: app kiln-shop]]. وفحصنا مقابل المكتبة الرسمية على ١٤ حالة: [[مختلفين: 0]].`,
           desc: R`ورشة خزف عندها موقعين: محل بيبيع أطباق، وموقع كورسات. وحساب Stripe واحد. عميلة اشترت طبق، وفي نفس الثانية واحد تاني خالص اتفتحله كورس مدفعش فيه حاجة.
 
 التوقيع سليم. الدفع حقيقي. والمكتبة الرسمية شغالة صح. اللي ناقص سؤال محدش سأله: «الدفعة دي **بتاعتي**؟».`,
@@ -1711,9 +1711,13 @@ export function fulfil(event, db) {
 
 1. **الدفعة لتطبيقي؟** [[metadata.app]] بنكتبها احنا وقت إنشاء الجلسة على السيرفر. مش بتاعتنا = تجاهل، وده طبيعي مش خطأ.
 2. **أنهي طلب؟** بـ [[session.id]] المحفوظ على الطلب، مش برقم في الإشعار. رقم الجلسة مبيتكررش بين الموقعين.
-3. **المبلغ والعملة زي ما كتبنا؟**
+3. **المبلغ والعملة زي ما كتبنا؟** لو مشغّل أكواد خصم أو ضرايب من عند Stripe، [[amount_total]] هيطلع غير السعر اللي كتبته والعميل دافع صح. ساعتها قارن [[amount_subtotal]] (المجموع قبل الخصم والضريبة، من وثائق الجلسة).
 
-ولو الجلسة عليها علامتنا ومش عندنا، دي [[ALERT]] مش [[ignored]]: فلوس اتدفعت وطلب ضايع، ولازم حد يشوفه. وفي الحالتين رد بـ [[200]]، لأن الإعادة مش هتغيّر الإجابة.
+و [[PAID]] فيها حدثين مش واحد: التحويل البنكي بيخلّص الصفحة الأول و [[payment_status]] لسه [[unpaid]] (السطر الرابع: [[waiting]])، ولما الفلوس توصل بعد أيام بييجي [[checkout.session.async_payment_succeeded]]. لو سمعت للأول بس، العميل ده يدفع ومياخدش حاجة.
+
+ولو الجلسة عليها علامتنا ومش عندنا، دي [[ALERT]] مش [[ignored]]: فلوس اتدفعت وطلب ضايع، ولازم حد يشوفه. وفي الحالتين رد بـ [[200]]، لأن الإعادة مش هتغيّر الإجابة. (أي رد غير [[2xx]] بيخلّي Stripe تعيد لحد ٣ أيام.)
+
+> أشهر سبب للـ [[ALERT]] ده: العميل فتح الدفع مرتين. كل مرة جلسة جديدة، وانت حفظت رقم التانية فوق الأولى، وهو دفع في التاب القديمة. الحل: قبل ما تعمل جلسة جديدة اقفل القديمة ([[stripe.checkout.sessions.expire(id)]])، أو احفظ الجلسات في جدول لوحدها: طلب واحد وأكتر من جلسة.
 
 وقت الإنشاء (الشكل من وثائق Stripe، ومش متجرّب هنا لأنه محتاج حساب):
 
@@ -1784,6 +1788,7 @@ const cases = {
   "بعد ٦ دقايق (ساعة غلط)": [raw, head(SECRET, now + 360)],
   "تدوير: الجديد الأول": [raw, $__btt=$__{now},$__{v1(head(NEXT))},$__{v1(good)}$__bt],
   "تدوير: القديم الأول": [raw, $__btt=$__{now},$__{v1(good)},$__{v1(head(NEXT))}$__bt],
+  "خانات زيادة في الـ header": [raw, good + ",v0=00,secret=whsec_***,destination=we_lab,payload=a25aefc6"],
   "التوقيع باسم v0": [raw, good.replace("v1=", "v0=")],
   "توقيع مقصوص": [raw, good.slice(0, -2)],
   "header فاضي": [raw, ""],
@@ -1816,6 +1821,7 @@ console.log("مختلفين:", different);
 = بعد ٦ دقايق (ساعة غلط)     ok       ok
 = تدوير: الجديد الأول        ok       ok
 = تدوير: القديم الأول        ok       ok
+= خانات زيادة في الـ header  ok       ok
 = التوقيع باسم v0            refused  bad signature
 = توقيع مقصوص                refused  bad signature
 = header فاضي                refused  no timestamp
@@ -1844,7 +1850,7 @@ import http from "node:http";
 const atTop = process.env.PAY_HOOK_SECRET;                      // read once, when the file loads
 http.createServer((req, res) => {
   const inside = process.env.PAY_HOOK_SECRET;                   // read on every request
-  res.end(JSON.stringify({ atTop: Boolean(atTop), inside: Boolean(inside) }) + "\n");
+  res.end(JSON.stringify({ atTop: Boolean(atTop), inside: Boolean(inside) }));
 }).listen(4330, async () => {
   const ask = async (when) => console.log(when, await (await fetch("http://localhost:4330")).text());
   await ask("before:");
@@ -1854,7 +1860,7 @@ http.createServer((req, res) => {
 });
 ~~~
 
-~~~text
+~~~text node late.mjs
 before: {"atTop":false,"inside":false}
 after:  {"atTop":false,"inside":true}
 ~~~
@@ -1862,6 +1868,91 @@ after:  {"atTop":false,"inside":true}
 سطر فوق الملف بيتقري **مرة** لما النسخة تقوم. (المعمل بيغيّر المتغير جوه نفس البرنامج. في الاستضافة الحقيقية بعضها بيقوّم نسخة جديدة مع كل تغيير وبعضها لأ، فالقراية جوه الطلب بتشتغل مع الاتنين.)
 
 ولاحظ إن الرد [[true/false]] بس. كده بتتأكد إن السر وصل من غير ما تطبعه، ولا حتى «أول ٤ حروف».
+
+## الاتنين مع بعض في سيرفر
+
+[[verify]] و [[fulfil]] محتاجين حد يناديهم بالترتيب الصح: البايتات الخام، التوقيع، وبعدين الـ JSON.
+
+~~~js server.mjs
+import http from "node:http";
+import { DatabaseSync } from "node:sqlite";
+import { verify } from "./verify.mjs";
+import { fulfil } from "./fulfil.mjs";
+
+const db = new DatabaseSync(":memory:");                        // your real database goes here
+db.exec($__btcreate table orders (id text primary key, session_id text unique, item text, total int, currency text, status text default 'pending');
+  insert into orders (id, session_id, item, total, currency) values ('1043', 'cs_lab_glaze', 'كورس التزجيج', 18000, 'eur');$__bt);
+
+http.createServer(async (req, res) => {
+  const reply = (status, text) => { console.log(status, text); res.writeHead(status).end(); };
+  try {
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of req) {
+      if ((size += chunk.length) > 1_000_000) return reply(413, "too big");
+      chunks.push(chunk);
+    }
+    const raw = Buffer.concat(chunks);                          // the bytes as they arrived, before any JSON.parse
+    const verdict = verify(raw, req.headers["stripe-signature"], process.env.PAY_HOOK_SECRET);
+    if (verdict !== "ok") return reply(400, verdict);
+    reply(200, fulfil(JSON.parse(raw), db));
+  } catch (error) {
+    reply(500, "error: " + error.message);                      // no secret, or the database is down: Stripe tries again later
+  }
+}).listen(4331, () => console.log("http://localhost:4331"));
+~~~
+
+~~~ini hook.env
+PAY_HOOK_SECRET=lab-webhook-secret
+~~~
+
+وده بيخبط عليه ٦ خبطات، والمكتبة الرسمية هي اللي بتوقّع:
+
+~~~js knock.mjs
+import Stripe from "stripe";
+const stripe = new Stripe("lab-key-not-real");
+const body = (session) => JSON.stringify({ id: "evt_lab", object: "event", type: "checkout.session.completed", data: { object: { payment_status: "paid", currency: "eur", ...session } } });
+const course = body({ id: "cs_lab_glaze", amount_total: 18000, metadata: { app: "kiln-courses" } });
+const plate = body({ id: "cs_lab_plate", amount_total: 1900, metadata: { app: "kiln-shop" } });
+const sign = (payload, secret) => stripe.webhooks.generateTestHeaderString({ payload, secret });
+
+const knock = async (name, payload, signature) => {
+  const res = await fetch("http://localhost:4331", { method: "POST", body: payload, headers: signature ? { "stripe-signature": signature } : {} });
+  console.log(res.status, name);
+};
+await knock("مزوّر من غير توقيع", course);
+await knock("مزوّر بسر من عنده", course, sign(course, "guess"));
+await knock("كورس التزجيج، سليم", course, sign(course, "lab-webhook-secret"));
+await knock("نفسه تاني", course, sign(course, "lab-webhook-secret"));
+await knock("طبق من المحل", plate, sign(plate, "lab-webhook-secret"));
+await knock("مليون حرف وزيادة", "x".repeat(1_100_000));
+~~~
+
+شغّل [[node --env-file=hook.env server.mjs]] في ترمنال، و [[node knock.mjs]] في ترمنال تاني:
+
+~~~text node knock.mjs
+400 مزوّر من غير توقيع
+400 مزوّر بسر من عنده
+200 كورس التزجيج، سليم
+200 نفسه تاني
+200 طبق من المحل
+413 مليون حرف وزيادة
+~~~
+
+~~~text لوج السيرفر
+400 no timestamp
+400 bad signature
+200 paid: 1043
+200 already done
+200 ignored: app kiln-shop
+413 too big
+~~~
+
+- **السبب في اللوج بس.** اللي بره بياخد رقم من غير كلام، فاللي بيجرّب يزوّر ميعرفش وقف فين.
+- **[[raw]] بايتات ([[Buffer]])** مش object. لو حطيت middleware بيعمل [[JSON.parse]] قبلها، كل التوقيعات هتقع (سطر «نفس الـ JSON بمسافات» فوق).
+- **[[413]]:** العنوان ده مفتوح للإنترنت كله، فأي حد يقدر يبعتله ملف كبير يملا الذاكرة. الحد بيتشاف **وهو بيقرا**، مش بعد ما يخلص.
+
+دلوقتي شغّل السيرفر من غير [[--env-file]]، يعني السر ناقص: الخمسة الأولانيين بيرجعوا [[500]] و [[error: no webhook secret]]. وده اللي عايزينه: محدش بيعدّي، و Stripe بتعيد لوحدها، فلما تحط السر الدفعات اللي فاتت بتوصل. لو كنا بنرد [[200]] كانت ضاعت.
 
 ## تدوير السر
 
@@ -1906,7 +1997,7 @@ for (const [plan, steps] of Object.entries(plans)) {
           ],
           sol: R`رقم متسلسل ([[1042]]) مشترك بين نظامين = لازم تصليح. رقم الجلسة أو UUID محفوظ على الطلب = كويس، وزوّد [[metadata.app]] عشان تعرف تفرّق بين «مش بتاعي» و «بتاعي وضايع».
 
-اتجرّب على Node 24 ومكتبة stripe 23.4.0 من غير أي اتصال بـ Stripe. إنشاء الجلسة، ومدة الـ ٧ أيام، ومين بيوصله الحدث: من الوثائق.`,
+اتجرّب على Node 24 ومكتبة stripe 23.4.0 من غير أي اتصال بـ Stripe. إنشاء الجلسة وقفلها، ومدة الـ ٧ أيام، والإعادة ٣ أيام، ومين بيوصله الحدث: من الوثائق.`,
           practice: [
             { lvl: 'سريع', t: R`**مين مسموح يرجع لجهازه؟** وقت التطوير عايز صفحة الرجوع من الدفع تبقى على جهازك، فالدالة بتقبل [[Origin]] محلي وتحطه في [[success_url]]. ٣ أشكال للفحص: [[startsWith]]، و regex من غير [[$]]، و regex كامل. مين فيهم بيعدّي [[http://127.0.0.1.evil.example]]؟ وليه الـ regex من غير [[\.]] مشكلة كمان؟`, done: R`جدول فيه ٣ فحوصات × ٨ عناوين، وعمود واحد بس سليم.`, sol: R`~~~js origin.mjs
 const rules = {
@@ -1959,7 +2050,32 @@ for (const r of rows) console.log(r.status === "paid" ? "اتسلّم من غي�
 - الـ [[join]] فيه كل شروط الفتح الجديدة: التطبيق، والمبلغ، والحالة. لو حطيت [[s.app = …]] في [[where]] بدل [[on]]، الطلبات اللي مالهاش دفعة هتختفي، وهي بالظبط اللي بتدوّر عليها.
 - [[1045]] ملفت: المبلغ **نفسه** ٣١٠، بس من المحل. فحص المبلغ لوحده كان هيعدّيه.
 - ابدأ بـ [[1044]]: ده عميل دفع ومستني. اللي اتفتحلهم غلط مش حرامية، ده غلطنا، فالقرار مع صاحب الموقع مش [[update]] في الخباثة.` },
-            { lvl: 'تحدي', t: R`**اكسر [[verify]]:** غيّر سطر واحد في [[verify.mjs]] كل مرة، وشوف [[compare.mjs]] بيمسك مين: (أ) [[some]] تبقى بتبص على أول [[v1]] بس، (ب) تشيل فحص الوقت، (ج) تشيل [[if (!secret)]]، (د) توقّع [[raw]] من غير الوقت. أنهي واحدة خطيرة؟`, done: R`الأربعة بيبانوا، وقلت أنهي بيدخّل مزوّر وأنهي بيرفض حقيقي.`, sol: R`~~~text
+            { lvl: 'تحدي', t: R`**اكسر [[verify]]:** غيّر سطر واحد في [[verify.mjs]] كل مرة، وشوف [[compare.mjs]] بيمسك مين: (أ) [[some]] تبقى بتبص على أول [[v1]] بس، (ب) تشيل فحص الوقت، (ج) تشيل [[if (!secret)]]، (د) توقّع [[raw]] من غير الوقت. أنهي واحدة خطيرة؟`, done: R`الأربعة بيبانوا، وقلت أنهي بيدخّل مزوّر وأنهي بيرفض حقيقي.`, sol: R`~~~js mutate.mjs
+import fs from "node:fs";
+import { execFileSync } from "node:child_process";
+
+const source = fs.readFileSync("verify.mjs", "utf8");
+const breaks = {
+  "(أ) أول v1 بس": ["parts.some(", 'parts.filter(([k]) => k === "v1").slice(0, 1).some('],
+  "(ب) من غير وقت": [/ {2}if \(now.*\n/, ""],
+  "(ج) من غير فحص السر": [/ {2}if \(!secret\).*\n/, ""],
+  "(د) من غير الوقت في النص": [".update($__bt$__{t}.$__bt)", ""],
+};
+try {
+  for (const [name, [from, to]] of Object.entries(breaks)) {
+    const broken = source.replace(from, to);
+    if (broken === source) throw new Error("nothing changed: " + name);        // a mutation that changes nothing proves nothing
+    fs.writeFileSync("verify.mjs", broken);
+    const out = execFileSync("node", ["compare.mjs"], { encoding: "utf8" });
+    console.log(name);
+    for (const line of out.split("\n")) if (line.startsWith("≠") || (line.startsWith("سر ") && !line.includes("no webhook secret"))) console.log("   " + line);
+  }
+} finally {
+  fs.writeFileSync("verify.mjs", source);                       // put the real file back, even after an error
+}
+~~~
+
+~~~text node mutate.mjs
 (أ) أول v1 بس
    ≠ تدوير: الجديد الأول        ok       bad signature
 (ب) من غير وقت
@@ -1972,7 +2088,11 @@ for (const r of rows) console.log(r.status === "paid" ? "اتسلّم من غي�
    ≠ بعد ٦ دقايق (ساعة غلط)     ok       bad signature
    ≠ تدوير: الجديد الأول        ok       bad signature
    ≠ تدوير: القديم الأول        ok       bad signature
+   ≠ خانات زيادة في الـ header  ok       bad signature
 ~~~
+
+السكريبت بيغيّر الملف الحقيقي وبيرجّعه في [[finally]]، وبيقف لو التغيير مغيّرش حاجة: تخريب محصلش وطالع «سليم» بيخدعك.
+
 
 - **(أ) بيرفض حقيقي:** وقت التدوير بس، ولما الجديد ييجي الأول. يعني غلطة نايمة لحد أول مرة تغيّر السر.
 - **(ب) بيقبل قديم:** إشعار اتسرق من لوج من شهر بيشتغل تاني. الـ [[status = 'pending']] بيقلل الضرر، والوقت بيقفله.
@@ -1986,9 +2106,12 @@ const v1 = createHmac("sha256", "").update($__bt$__{t}.$__{raw}$__bt).digest("he
 try { console.log(verify(raw, $__btt=$__{t},v1=$__{v1}$__bt, "")); } catch (e) { console.log("throws:", e.message); }
 ~~~
 
-~~~text
-من غير الفحص:  ok
-بالفحص:        throws: no webhook secret
+~~~text node empty-key.mjs (بعد ما تشيل سطر if (!secret) بإيدك)
+ok
+~~~
+
+~~~text node empty-key.mjs (والسطر في مكانه)
+throws: no webhook secret
 ~~~
 
 - **(د) بيرفض كله**، فهتتمسك من أول دقيقة. الغلط اللي بيوقّف كل حاجة أرخص من الغلط الساكت.` },
@@ -1996,6 +2119,7 @@ try { console.log(verify(raw, $__btt=$__{t},v1=$__{v1}$__bt, "")); } catch (e) {
           ref: [
             { t: "Stripe: Webhooks (verify manually, roll secrets)", url: "https://docs.stripe.com/webhooks" },
             { t: "Stripe: Fulfill orders", url: "https://docs.stripe.com/checkout/fulfillment" },
+            { t: "Stripe: Checkout Session object", url: "https://docs.stripe.com/api/checkout/sessions/object" },
             { t: "Stripe: Metadata", url: "https://docs.stripe.com/metadata" },
             { t: "stripe-node: Webhooks.ts", url: "https://github.com/stripe/stripe-node/blob/master/src/Webhooks.ts" },
             { t: "Node.js: crypto.timingSafeEqual", url: "https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b" },
