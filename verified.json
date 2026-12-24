@@ -2040,9 +2040,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
  },
  "bash|cleanup-old.sh": {
-  "hash": "72c9a8495564",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "f03ab99d9515",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|compgen": {
   "hash": "dd4ed0615440",
@@ -2050,9 +2050,9 @@
   "on": "docker ubuntu:24.04 (plain, and bash-lab-man with man pages + manpages-dev 6.7); bl-sd4 Node 18.19 as sara; Git Bash on Windows 11; every teach output fence rerun from one run"
  },
  "bash|convert-all.sh": {
-  "hash": "4d8d3951e7d0",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "74e643db3ea6",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|cp": {
   "hash": "54bc956e9d10",
@@ -2060,9 +2060,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|cron للسكربت": {
-  "hash": "a87fb0c3f382",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "366af1d0212c",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|curl": {
   "hash": "3e59213419ed",
@@ -2120,9 +2120,9 @@
   "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
  },
  "bash|disk-alert.sh": {
-  "hash": "878822d76690",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "d75c273dd444",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|echo": {
   "hash": "2feb6f2b95f3",
@@ -2310,14 +2310,14 @@
   "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali; prompts typed on a pty)"
  },
  "bash|log-cleanup.sh": {
-  "hash": "fdd6c8d2f414",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "14e364f0e4ac",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|logrotate": {
-  "hash": "6cd89ebf67a6",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "20838fcb7187",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|ls": {
   "hash": "1cf40b967682",
@@ -2385,9 +2385,9 @@
   "on": "Docker lab bl-a, nethogs in tmux + trace mode, and a SYS_PTRACE container"
  },
  "bash|new-project.sh": {
-  "hash": "22129d8dc1e6",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "8a90ed22dc9e",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|nft و iptables -L": {
   "hash": "ca1e22b89727",
@@ -2435,9 +2435,9 @@
   "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
  },
  "bash|organize.sh": {
-  "hash": "f85f4d461069",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "596a6b01190b",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|passwd -l و chage": {
   "hash": "8289b690718f",
@@ -2480,9 +2480,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
  },
  "bash|rename.sh": {
-  "hash": "07e86c707ff9",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "f2bdee12be79",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|resolvectl": {
   "hash": "f537541d3f99",
@@ -2565,9 +2565,9 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|site-check.sh": {
-  "hash": "874a17209e88",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
+  "hash": "a9fac2a5271f",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|sleep & wait": {
   "hash": "ae225bf2ec9a",
