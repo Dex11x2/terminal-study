@@ -11714,6 +11714,11 @@
   "date": "2026-11-21",
   "on": "Chrome 157/158 via Playwright and raw DevTools Protocol on a local node:http server (localhost for service workers), Node 24.22"
  },
+ "js|vm.Script على الصفحات المتصدّرة": {
+  "hash": "2b5bf6591442",
+  "date": "2026-12-24",
+  "on": "Node 24.22 + Chrome 159 headless على ويندوز"
+ },
  "js|void: void 0 و fire-and-forget": {
   "hash": "c96689457af5",
   "date": "2026-11-21",
