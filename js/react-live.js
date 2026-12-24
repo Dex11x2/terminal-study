@@ -113,12 +113,15 @@ function rxFrame(msg){
 
   /* --- the red box: what went wrong, where, and the lines around it --- */
   let crash = null;   // the message of what stopped the component; an error in a click leaves the page standing, so it isn't one
+  let errs = [];      // every error and who took it, for a drill's errors(): caught (an error boundary), uncaught (the code's own onUncaughtError), recoverable, event, crash (nobody)
+  const took = (k, e) => errs.push({k, t: message(e)});
   const files = rxSplit(msg.code, msg.file), byName = Object.fromEntries(files.map(f => [f.name, f]));
   const where = e => {
     for (const m of String(e && e.stack || '').matchAll(/([\w./-]+\.[jt]sx?):(\d+)(?::\d+)?/g)){ const n = m[1].replace(/^.*?\/\/\//, ''); if (byName[n]) return {file: n, line: +m[2]}; }
     return null;
   };
   function fail(o){   // {title, text, at: {file, line}, stack, keep: the component is still on the page}
+    if (o.keep) errs.push({k: 'event', t: o.text}); else if (!crash) errs.push({k: 'crash', t: o.text});
     if (!o.keep && !crash){ crash = o.text; const rs = [...roots]; if (!probe) later(() => rs.forEach(r => r.unmount())); }   // later: React may still be in the middle of the render that failed
     if (probe || document.getElementById('rx-err')) return;
     const host = make('div', 'all:initial;display:block;direction:rtl;margin:0 0 12px'), sh = host.attachShadow({mode: 'open'});
@@ -216,15 +219,30 @@ function rxFrame(msg){
   const same = (old, c) => { for (let o = old.child; o; o = o.sibling) if (o === c) return true; return false; };
   const script = t => { const s = document.createElement('script'); s.textContent = t; document.head.append(s); s.remove(); };
   const roots = new Set();
-  const options = o => Object.assign({onRecoverableError: e => console.error(message(e)+(e && e.cause ? '\nCause: '+message(e.cause) : ''))}, o, {onUncaughtError(e, i){ if (o && o.onUncaughtError) o.onUncaughtError(e, i); renderFail(e, i); }});
-  const keep = r => { roots.add(r); return r; };
+  // the code's own onUncaughtError took the error, so there is no red box: React empties the root and what the page shows next is the code's choice, as in a real page
+  const options = o => Object.assign({}, o, {
+    onRecoverableError(e, i){ took('recoverable', e); if (o && o.onRecoverableError) o.onRecoverableError(e, i); else console.error(message(e)+(e && e.cause ? '\nCause: '+message(e.cause) : '')); },
+    onUncaughtError(e, i){ if (o && o.onUncaughtError){ took('uncaught', e); o.onUncaughtError(e, i); } else renderFail(e, i); }});
+  const keep = r => {
+    roots.add(r);
+    // React's own report («The above error occurred in…») stays: it is on the root when the code gives no onCaughtError
+    const f = r._internalRoot, caught = f.onCaughtError;
+    f.onCaughtError = (e, i) => { took('caught', e); caught(e, i); };
+    return r;
+  };
+  // inside act() React keeps an uncaught error for itself and throws it at the end, without calling the root's onUncaughtError: it is called here, for the root that was emptied
+  const owners = new WeakMap(), thrown = e => {
+    const f = [...roots].map(r => r._internalRoot).find(f => f.current.memoizedState && !f.current.memoizedState.element);
+    (f ? f.onUncaughtError : renderFail)(e, {componentStack: owners.get(Object(e)) || ''});
+  };
   let L, R, wrapped;
   // a drill calls it again before every condition: React prints most of its warnings once in the life of its copy, so with one copy for all of them
   // only the first condition saw «class» or a missing key, and the others passed with the warning on the screen
   function libs(){
     msg.libs.forEach(script);
     L = window.RX_LIB; R = L.get('react');
-    const client = L.get('react-dom/client');
+    const client = L.get('react-dom/client'), kept = R.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.thrownErrors;
+    kept.push = function(e){ if (e && typeof e === 'object') owners.set(e, R.captureOwnerStack()); return Array.prototype.push.call(this, e); };
     wrapped = Object.assign({}, client, {createRoot: (c, o) => keep(client.createRoot(c, options(o))), hydrateRoot: (c, el, o) => keep(client.hydrateRoot(c, el, options(o)))});
   }
   libs();
@@ -370,7 +388,7 @@ function rxFrame(msg){
   // act() runs every update, effect and render caused inside it before it returns; outside it React schedules as it does in a real page
   const act = async f => {
     window.IS_REACT_ACT_ENVIRONMENT = true;
-    try{ await R.act(async () => { f(); }); }catch(e){ if (!(e && e.rxLoop)) renderFail(e); }
+    try{ await R.act(async () => { f(); }); }catch(e){ (e instanceof AggregateError ? e.errors : [e]).forEach(e => { if (!(e && e.rxLoop)) thrown(e); }); }
     finally{ window.IS_REACT_ACT_ENVIRONMENT = false; }
     await tick();
     if (reloading){ const say = reloading; reloading = false; await fresh(true); line('info', say); }
@@ -382,7 +400,7 @@ function rxFrame(msg){
     heard.splice(0).forEach(([o, t, h, x]) => o.removeEventListener(t, h, x));
     document.body.replaceChildren(Object.assign(document.createElement('div'), {id: 'root'}));
     libs();
-    styles.forEach(s => s.remove()); styles = []; mods = {}; played = null; crash = null; stopped = false; t0 = 0; indent = 0;
+    styles.forEach(s => s.remove()); styles = []; mods = {}; played = null; crash = null; errs = []; stopped = false; t0 = 0; indent = 0;
     if (!reload){ lines = []; localStorage.clear(); for (const k in counts) delete counts[k]; }
     sessionStorage.clear();
     await act(start);
@@ -420,21 +438,22 @@ function rxFrame(msg){
     wait: mine(async ms => { await new Promise(r => later(r, ms)); await tick(); }),
     until: mine(async (f, ms = 1500) => { const end = now() + ms; for (;;){ if (await f()) return true; if (now() > end) return false; await new Promise(r => later(r, 20)); } }),
     remount: mine(async () => { unmountAll(); await tick(); mods = {}; styles.forEach(s => s.remove()); styles = []; await act(start); }),
-    logs: k => lines.filter(l => !k || l.k === k).map(l => l.t), renders: n => counts[n] || 0, src: msg.code
+    logs: k => lines.filter(l => !k || l.k === k).map(l => l.t), errors: k => errs.filter(e => !k || e.k === k).map(e => e.t), renders: n => counts[n] || 0, src: msg.code
   });
   (async () => {
     const ok = [], why = [], Fn = (async () => {}).constructor, built = compile();
     let hung = '';   // the first mount never ends: it would be the same for every condition, a second each
     for (const c of msg.checks){
       let r = false, w = '';
+      const reads = /\berrors\(\s*(?:\)|(['"])crash\1)/.test(c.run);   // errors() or errors('crash'): the crash is what this condition is about. In any other one it is a failure
       turn++;
       if (!built || hung) w = hung || crash;
       else try{
         await fresh();
-        if (crash){ if (stopped) hung = crash; throw new Error(crash); }
+        if (crash && (stopped || !reads)){ if (stopped) hung = crash; throw new Error(crash); }
         const h = helpers(), f = new Fn(...Object.keys(h), c.run);
         r = !!await Promise.race([f(...Object.values(h)), new Promise((_, no) => later(() => no(new Error('الشرط مخلصش في ٣ ثواني')), 3000))]);
-        if (!r && crash) w = crash;
+        if (crash && !(r && reads)){ r = false; w = crash; }
       }catch(e){ w = crash || (e && e.message) || String(e); }
       ok.push(r); why.push(w || '');
     }
