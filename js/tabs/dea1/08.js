@@ -23,7 +23,7 @@ Das sind nur fünf Minuten zu Fuß. || هذه خمس دقائق مشيًا فق�
 **لماذا هكذا:** الأمر لـ [[Sie]] كما تعلمت في وحدة العمل. و [[bis zur Ampel]] = حتى الإشارة ([[zu der]] ← [[zur]]). و [[an der Ampel]] = عند الإشارة (Dativ، «أين»). و [[die zweite Straße]] بالعدد الترتيبي مثل التاريخ. و [[auf der rechten Seite]] = على اليمين (صفة قبل الاسم، احفظها كما هي). و [[zu Fuß]] = مشيًا.
 
 **قيّم نفسك:** هل فيها أمر مع [[Sie]] و [[geradeaus]] و [[links]]/[[rechts]]؟ هل فيها مكان بـ [[an]] + Dativ؟ هل ذكرت مسافة أو وقتًا؟` },
-        { lvl: 'صغير', t: R`مواصلات أسبوعك`, what: R`اكتب ٦ جمل: كل يوم من أيام الأسبوع إلى أين تذهب وبأي وسيلة وكم يستغرق ذلك. ويجب أن تستخدم ٤ وسائل مواصلات مختلفة على الأقل.`,
+        { lvl: 'صغير', t: R`مواصلات أسبوعك`, what: R`اكتب ٦ جمل عن أيام مختلفة من الأسبوع: إلى أين تذهب وبأي وسيلة، واذكر مرة على الأقل كم يستغرق ذلك. ويجب أن تستخدم ٤ وسائل مواصلات مختلفة على الأقل.`,
           done: R`٦ جمل فيها [[mit dem]]/[[mit der]] صحيحة، و [[zu Fuß]]، و [[zur]]/[[zum]]، ومدة بـ [[dauert]]`,
           sol: R`**نموذج للإجابة:**
 
@@ -36,10 +36,10 @@ Am Freitag fahre ich mit dem Bus zu meiner Schwester. || يوم الجمعة أ�
 Am Samstag fahre ich mit dem Zug nach Bonn. || يوم السبت أسافر إلى بون بالقطار.
 ~~~
 
-**لماذا هكذا:** [[mit]] + Dativ: [[die U-Bahn]] ← [[mit der U-Bahn]]، و [[das Fahrrad]]/[[der Bus]]/[[der Zug]] ← [[mit dem]]. و [[zu]] + Dativ للأماكن والأشخاص ([[zur Arbeit]]، [[zum Supermarkt]]، [[zu meiner Schwester]])، و [[nach]] للمدن ([[nach Bonn]]). و [[gehen]] للمشي، و [[fahren]] لأي شيء بعجلات.
+**لماذا هكذا:** [[mit]] + Dativ: [[die U-Bahn]] ← [[mit der U-Bahn]]، و [[das Fahrrad]]/[[der Bus]]/[[der Zug]] ← [[mit dem]]. و [[zu]] + Dativ للأماكن والأشخاص ([[zur Arbeit]]، [[zum Supermarkt]]، [[zu meiner Schwester]])، و [[nach]] للمدن ([[nach Bonn]]). و [[gehen]] للمشي، و [[fahren]] لوسائل النقل من سيارة وقطار ودراجة وسفينة.
 
 **قيّم نفسك:** هل استخدمت ٤ وسائل مختلفة؟ هل [[mit dem]]/[[mit der]] صحيحة؟ هل فيها [[zu Fuß]] ومدة بـ [[dauert]]؟` },
-        { lvl: 'متوسط', t: R`عند شباك التذاكر`, what: R`اكتب حوارًا (١٠ أسطر) عند شباك التذاكر في المحطة: تريد أن تسافر إلى مدينة ألمانية، وتسأل عن القطار القادم، والسعر، والرصيف، وهل يجب أن تغيّر القطار. وسجّل الدورين.`,
+        { lvl: 'متوسط', t: R`عند شباك التذاكر`, what: R`اكتب حوارًا (١٠ أسطر) عند شباك التذاكر في المحطة: تريد أن تسافر إلى مدينة ألمانية، وتسأل عن القطار القادم، والسعر، وهل يجب أن تغيّر القطار، وتعرف الرصيف. وسجّل الدورين.`,
           done: R`في الحوار [[eine Fahrkarte nach …]]، و [[einfach]] أو [[hin und zurück]]، وساعة، و [[Gleis]]، و [[umsteigen]]، وسعر`,
           sol: R`~~~de Mitarbeiterin=f Omar=m
 Omar: Guten Tag! Eine Fahrkarte nach Hamburg, bitte. || طاب يومك! تذكرة إلى هامبورغ من فضلك.
@@ -59,7 +59,7 @@ Mitarbeiterin: Danke. Gute Reise! || شكرًا. رحلة سعيدة!
 **لماذا هكذا:** [[einfach]] = ذهاب فقط، و [[hin und zurück]] = ذهاب وعودة. و [[der nächste Zug]] = القطار القادم. و [[umsteigen]] (يغيّر القطار) و [[ankommen]] (يصل) ينفصلان: [[Sie kommen … an]]. و [[von Gleis sieben]] = من الرصيف ٧.
 
 **قيّم نفسك:** هل في حوارك [[Fahrkarte nach …]] و [[einfach]] أو [[hin und zurück]]؟ هل ذكرت الساعة والرصيف والسعر؟ هل فيه [[umsteigen]]؟` },
-        { lvl: 'متوسط', t: R`بطاقة بريدية من العطلة`, what: R`اكتب بطاقة بريدية (من ٦ إلى ٧ جمل) لصديق من مدينة تقضي فيها عطلتك: أين أنت، وكيف جئت، وكيف الطقس، وأين تسكن، وماذا تفعل، ومتى تعود.`,
+        { lvl: 'متوسط', t: R`بطاقة بريدية من العطلة`, what: R`اكتب بطاقة بريدية (من ٦ إلى ٨ جمل) لصديق من مدينة تقضي فيها عطلتك: أين أنت، وكيف جئت، وكيف الطقس، وأين تسكن، وماذا تفعل، ومتى تعود.`,
           done: R`تحية وختام، و [[Ich bin in …]]، ووسيلة مواصلات بـ [[mit]]، وجملتان عن الطقس، وفندق أو مكان سكن، والعودة بـ [[nach Hause]]`,
           sol: R`**نموذج للإجابة:**
 
@@ -74,7 +74,7 @@ Viele Grüße || مع التحية
 dein Omar || صديقك عمر
 ~~~
 
-**لماذا هكذا:** [[in Hamburg]] (أين) و [[nach Hause]] (إلى أين). و [[bin … gefahren]] Perfekt مع [[sein]]. والطقس بـ [[Es regnet]] و [[Es ist kalt]]: الطقس دائمًا مع [[es]]. و [[am Hafen]] = عند الميناء. وهذا هو نوع الرسائل الذي قد يأتي في Lesen Teil 1.
+**لماذا هكذا:** [[in Hamburg]] (أين) و [[nach Hause]] (إلى أين). و [[bin … gefahren]] Perfekt مع [[sein]]. والطقس بـ [[Es regnet]] و [[Es ist kalt]]: الطقس غالبًا مع [[es]]. و [[am Hafen]] = عند الميناء. وهذا هو نوع الرسائل الذي قد يأتي في Lesen Teil 1.
 
 **قيّم نفسك:** هل بدأت بتحية وختمت باسمك؟ هل فيها وسيلة مواصلات بـ [[mit]] وجملتان عن الطقس بـ [[es]]؟ هل فيها [[nach Hause]]؟` },
         { lvl: 'كبير', t: R`خطة رحلة يوم في مدينة ألمانية`, what: R`اختر مدينة ألمانية وضع خطة ليوم كامل (من ١٠ إلى ١٢ جملة): كيف ستذهب ومتى، وماذا ستزور بالترتيب، وبأي وسيلة تنتقل من مكان إلى آخر، وأين ستأكل، والطقس المتوقع، ومتى تعود. واستخدم موقع المواصلات في المدينة أو موقع القطار (Deutsche Bahn) لتكون المواعيد حقيقية.`,
@@ -204,7 +204,7 @@ Nehmen Sie die dritte Straße [rechts]. || خذ الشارع الثالث إلى
 Ist das weit? || هل هذا بعيد؟
 Nein, das ist ganz nah. || لا، إنه قريب جدًا.
 Es sind nur fünf Minuten zu Fuß. || خمس دقائق مشيًا فقط.
-Das ist zu weit. Nehmen Sie lieber den Bus. || هذا بعيد جدًا. الأفضل أن تأخذ الحافلة.
+Das ist zu weit. Nehmen Sie lieber den Bus. || هذا أبعد من اللازم. الأفضل أن تأخذ الحافلة.
 ~~~
 
 ## لم تفهم؟
@@ -232,7 +232,7 @@ Können Sie mir das auf der Karte zeigen? || هل يمكنك أن تريني ذ�
 die Stadt, die Städte | المدينة | Die Stadt ist sehr schön. | المدينة جميلة جدًا.
 der Bahnhof, die Bahnhöfe | محطة القطار | Wie komme ich zum Bahnhof? | كيف أذهب إلى محطة القطار؟ (حرفيًا: كيف أصل إلى المحطة؟)
 die Haltestelle, die Haltestellen | محطة الحافلات، الموقف | m: Die Haltestelle ist da vorne. | المحطة هناك في الأمام.
-die Straße, die Straßen | الشارع | Ich wohne in der Goethestraße. | أسكن في شارع جوته.
+die Straße, die Straßen | الشارع | Ich wohne in der Goethestraße. | أسكن في شارع غوته.
 der Platz, die Plätze | الميدان، الساحة | Der Markt ist auf dem Marktplatz. | السوق في ساحة السوق.
 die Post | مكتب البريد | Die Post ist gegenüber. | مكتب البريد في الجهة المقابلة.
 die Bank, die Banken | البنك، المصرف | m: Die Bank ist an der Ecke. | البنك عند زاوية الشارع.
@@ -297,7 +297,7 @@ f: Gehen Sie geradeaus bis zur Ampel. Dann nach rechts. Die Post ist neben dem S
 - neben dem Supermarkt * || بجانب السوبرماركت
 - links || على اليسار
 
-m: Der Bahnhof? Das ist zu weit zu Fuß. Nehmen Sie den Bus Nummer zwölf. || المحطة؟ إنها بعيدة جدًا مشيًا. خذ الحافلة رقم اثني عشر.
+m: Der Bahnhof? Das ist zu weit zu Fuß. Nehmen Sie den Bus Nummer zwölf. || المحطة؟ إنها أبعد من أن تذهب إليها مشيًا. خذ الحافلة رقم اثني عشر.
 ? Wie kommt man zum Bahnhof? || كيف يصل المرء إلى المحطة؟
 - zu Fuß || مشيًا
 - mit dem Bus * || بالحافلة
@@ -319,7 +319,7 @@ Die Post ist an der Ecke.
 f: Ist das weit?
 ~~~`,
           deep: {
-            why: R`السؤال عن الطريق هدف مذكور بالاسم في منهج الاندماج، ووصف الطريق من أكثر ما يأتي في Hören Teil 1 (حوار قصير في الشارع) وفي Sprechen Teil 3 ([[Können Sie mir den Weg zeigen?]]). و [[zu]] + Dativ في قائمة قواعد Goethe ([[zur Schule]]).`,
+            why: R`السؤال عن الطريق هدف مذكور بالاسم في منهج الاندماج، ووصف الطريق قد يأتي في Hören Teil 1 (حوار قصير في الشارع). و [[zu]] + Dativ في قائمة قواعد Goethe ([[zur Schule]]).`,
             how: R`السؤال: [[Wie komme ich zum/zur …?]] (الأداة من الكلمة). الوصف: أمر لـ [[Sie]] + [[geradeaus]]/[[links]]/[[rechts]] + [[bis zur]]/[[an der]] (Dativ). والمسافة: [[weit]]/[[nah]] و [[… Minuten zu Fuß]].`,
             when: R`[[Entschuldigung]] قبل أي سؤال لغريب في الشارع. [[Wie komme ich …?]] حين تريد الطريق. [[Wo ist hier …?]] حين تريد أن تعرف هل يوجد المكان قريبًا. و [[Ist das weit?]] قبل أن تقرر هل تمشي أم تركب.`,
             mistakes: R`- [[Wie komme ich zu der Bahnhof?]]: ← [[zum Bahnhof]].
@@ -352,7 +352,7 @@ zur Apotheke
 4. عند الإشارة إلى اليسار.
 5. السينما على اليمين، مقابل البنك.
 
-**لماذا:** [[die zweite Straße]] = الشارع الثاني (لا «شارعان»). و [[gegenüber der Bank]] = مقابل البنك. وفي الامتحان تكون هناك ٣ صور لخرائط، وتختار التي تطابق الوصف، فالترتيب مهم.` },
+**لماذا:** [[die zweite Straße]] = الشارع الثاني (لا «شارعان»). و [[gegenüber der Bank]] = مقابل البنك. وفي Hören Teil 1 قد ترى ٣ صور لخرائط وتختار التي تطابق الوصف، فالترتيب مهم.` },
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الخطأ) (١) [[Wie komme ich zu der Post?]] (صحيحة لكنها ثقيلة، اجعلها طبيعية) (٢) [[Wie komme ich zum Haltestelle?]] (٣) [[Gehen Sie gerade und dann links.]] (٤) [[Die Bank ist an die Ecke.]] (٥) [[Ist das weit weg zu Fuß?]] (صحيحة، قلها أقصر)`,
               done: R`الخمس صحيحة وطبيعية`,
               sol: R`~~~de
@@ -377,8 +377,8 @@ Das sind ungefähr acht Minuten zu Fuß.
 **لماذا هكذا:** [[bis zum Platz]] لأن [[der Platz]] مذكر. و [[neben der Schule]] مكان ← Dativ. و [[ungefähr]] = تقريبًا. وإن لم تكن تعرف الطريق: [[Tut mir leid, ich bin nicht von hier.]] (آسف، لست من هنا)، وهي جملة ستسمعها كثيرًا أيضًا.` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Präposition lokal (zu + Dativ: zur Schule) (ص ١٠٠)، و Raum/Richtung (ص ٧٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Mobilität، السؤال عن الطريق (10.3.1.2، ص ١٤٦)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Präposition lokal (zu + Dativ: zur Schule) (ص ١٠٤)، و Raum/Richtung (ص ٧٢)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Mobilität، السؤال عن الطريق (10.3.1، ص ١٤٥)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: geradeaus", url: "https://www.dwds.de/wb/geradeaus" },
             { t: "DWDS: Weg", url: "https://www.dwds.de/wb/Weg" },
             { t: "DWDS: Haltestelle", url: "https://www.dwds.de/wb/Haltestelle" },
@@ -447,7 +447,7 @@ Ich gehe zu Fuß. || أذهب مشيًا.
 | | لماذا | مثال |
 |---|---|---|
 | [[gehen]] | المشي على القدمين | [[Ich gehe zu Fuß zum Supermarkt.]] |
-| [[fahren]] | أي شيء بعجلات (سيارة، قطار، دراجة، حافلة) | [[Ich fahre mit dem Zug.]] |
+| [[fahren]] | وسائل النقل (سيارة، قطار، دراجة، حافلة، سفينة) | [[Ich fahre mit dem Zug.]] |
 | [[fliegen]] | الطائرة | [[Ich fliege nach Kairo.]] |
 | [[laufen]] | يركض، ويمشي (في الكلام) | [[Ich laufe jeden Morgen.]] |
 
@@ -469,7 +469,7 @@ Wie lange brauchst du zur Arbeit? || كم تحتاج من الوقت للوصو�
 Ich brauche zwanzig Minuten. || أحتاج إلى ٢٠ دقيقة.
 ~~~
 
-- [[dauern]] للشيء: [[Die Fahrt dauert …]]. و [[brauchen]] للشخص: [[Ich brauche …]].
+- [[dauern]] للشيء: [[Die Fahrt dauert …]]. و [[brauchen]] للشخص: [[Ich brauche …]]، ولوسيلة النقل أيضًا: [[Der Zug braucht zwei Stunden]].
 - [[eine halbe Stunde]] = نصف ساعة، و [[eine Viertelstunde]] = ربع ساعة، و [[anderthalb Stunden]] = ساعة ونصف.
 
 ## أكثر وأقل من عدد: über و unter
@@ -590,8 +590,8 @@ f: Ich fahre mit der U-Bahn.
 ~~~`,
           deep: {
             why: R`المواصلات كلام يومي في ألمانيا، و [[mit]] + Dativ بالمثال [[mit dem Auto]] في قائمة قواعد Goethe A1. وأسئلة مثل [[Wie kommst du zur Arbeit?]] من أشهر أسئلة Sprechen Teil 2، والمواصلات تأتي كثيرًا في Hören Teil 1.`,
-            how: R`[[mit]] + Dativ: [[dem]] (مذكر ومحايد)، [[der]] (مؤنث). [[zu Fuß]] بلا [[mit]]. [[gehen]] للمشي، و [[fahren]] لأي شيء بعجلات، و [[fliegen]] للطائرة. والمدة: [[Es dauert …]] / [[Ich brauche …]].`,
-            when: R`[[Wie kommst du …?]] حين تسأل شخصًا كيف يذهب. [[Wie lange dauert …?]] قبل أي مشوار. و [[ohne]] حين تقول إن شيئًا ليس معك ([[ohne Auto]]).`,
+            how: R`[[mit]] + Dativ: [[dem]] (مذكر ومحايد)، [[der]] (مؤنث). [[zu Fuß]] بلا [[mit]]. [[gehen]] للمشي، و [[fahren]] لبقية وسائل النقل، و [[fliegen]] للطائرة. والمدة: [[Es dauert …]] / [[Ich brauche …]].`,
+            when: R`[[Wie kommst du …?]] حين تسأل شخصًا كيف يذهب. [[Wie lange dauert …?]] قبل أي رحلة. و [[ohne]] حين تقول إن شيئًا ليس معك ([[ohne Auto]]).`,
             mistakes: R`- [[mit der Bus]] أو [[mit den Bus]]: ← [[mit dem Bus]].
 - [[mit dem U-Bahn]]: [[die U-Bahn]] ← [[mit der U-Bahn]].
 - [[Ich gehe mit dem Auto]]: السيارة ← [[fahren]].
@@ -613,7 +613,7 @@ mit der S-Bahn
 ~~~
 
 **لماذا:** [[mit]] + Dativ. المذكر ([[der Zug]]) والمحايد ([[das Taxi]]، [[das Flugzeug]]) ← [[dem]]. المؤنث ([[die Straßenbahn]]، [[die U-Bahn]]، [[die S-Bahn]]) ← [[der]].` },
-            { lvl: 'تطبيق', t: R`**Ergänzen Sie: gehen, fahren oder fliegen.** (أكمل) (١) Ich ___ jeden Tag zu Fuß zum Kurs. (٢) Er ___ mit dem Auto nach Hamburg. (٣) Wir ___ im August nach Ägypten. (٤) ___ du mit dem Fahrrad zur Arbeit? (٥) Sie ___ heute mit dem Taxi.`,
+            { lvl: 'تطبيق', t: R`**Ergänzen Sie: gehen, fahren oder fliegen.** (أكمل) (١) Ich ___ jeden Tag zu Fuß zum Kurs. (٢) Er ___ mit dem Auto nach Hamburg. (٣) Wir ___ im August nach Ägypten. (بالطائرة) (٤) ___ du mit dem Fahrrad zur Arbeit? (٥) Sie ___ heute mit dem Taxi. (هي)`,
               done: R`الخمس صحيحة، و [[fährt]]/[[fährst]] مع ¨`,
               sol: R`~~~de
 Ich gehe jeden Tag zu Fuß zum Kurs.
@@ -623,7 +623,7 @@ Fährst du mit dem Fahrrad zur Arbeit?
 Sie fährt heute mit dem Taxi.
 ~~~
 
-**لماذا:** [[zu Fuß]] ← [[gehen]]. السيارة والدراجة وسيارة الأجرة ← [[fahren]] ([[er fährt]]، [[du fährst]]). ومصر من ألمانيا ← طائرة ← [[fliegen]].` },
+**لماذا:** [[zu Fuß]] ← [[gehen]]. السيارة والدراجة وسيارة الأجرة ← [[fahren]] ([[er fährt]]، [[du fährst]]). وبالطائرة ← [[fliegen]]. ولو كانت [[Sie]] في (٥) بمعنى «هم» أو للمخاطب الرسمي لكانت [[Sie fahren]].` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: dauern oder brauchen.** (أكمل) (١) Wie lange ___ die Fahrt? (٢) Ich ___ eine halbe Stunde zur Arbeit. (٣) Der Flug ___ vier Stunden. (٤) Wie lange ___ du zum Bahnhof?`,
               done: R`الأربع صحيحة`,
               sol: R`~~~de
@@ -635,7 +635,7 @@ Wie lange brauchst du zum Bahnhof?
 
 **لماذا:** [[dauern]] للشيء نفسه (الرحلة، الطيران). و [[brauchen]] للشخص (أنا أحتاج، أنت تحتاج). والمعنى قريب، لكن الفاعل مختلف.` },
             { lvl: 'تحدي', t: R`**Vergleichen Sie.** (قارن بين طريقتين) اكتب ٥ جمل تقارن فيها بين طريقتين تصل بهما إلى العمل أو الدورة: المدة، والسعر، والراحة، وأيهما تختار ولماذا.`,
-              done: R`٥ جمل فيها [[mit]] + Dativ صحيحة مرتين، و [[dauert]] أو [[brauche]]، و [[besser]] أو [[lieber]]، وسبب بـ [[aber]]`,
+              done: R`٥ جمل فيها [[mit]] + Dativ صحيحة مرتين، و [[dauert]] أو [[brauche]]، و [[besser]] أو [[lieber]]، وجملة بـ [[aber]]`,
               sol: R`~~~de
 Mit dem Bus brauche ich dreißig Minuten.
 Mit dem Fahrrad dauert es nur zwanzig Minuten.
@@ -648,11 +648,11 @@ Im Sommer fahre ich lieber mit dem Fahrrad, im Winter mit dem Bus.
 
 **لماذا هكذا:** [[mit dem Bus]] و [[mit dem Fahrrad]] في Dativ. و [[dauert es]]: بعد [[Mit dem Fahrrad]] يأتي الفعل في المكان الثاني. و [[lieber]] من [[gern]] (تعلمته في وحدة الطعام). و [[Es regnet]] = تمطر، وهذا موضوع الدرس الخامس.
 
-**قيّم نفسك:** هل استخدمت [[mit]] + Dativ مرتين صحيحتين؟ هل فيها [[dauert]] أو [[brauche]]؟ هل فيها [[lieber]] أو [[besser]] وسبب بـ [[aber]]؟` },
+**قيّم نفسك:** هل استخدمت [[mit]] + Dativ مرتين صحيحتين؟ هل فيها [[dauert]] أو [[brauche]]؟ هل فيها [[lieber]] أو [[besser]] وجملة بـ [[aber]]؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Präposition modal (mit + Dativ: mit dem Auto، ohne + Akkusativ) (ص ١٠٠)، و Verkehr (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Mobilität (ص ١٤٣–١٤٦)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Präposition modal (mit + Dativ: mit dem Auto، ohne + Akkusativ) (ص ١٠٤)، و Verkehr (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Mobilität (ص ١٤٢–١٤٥)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: mit", url: "https://www.dwds.de/wb/mit" },
             { t: "DWDS: dauern", url: "https://www.dwds.de/wb/dauern" },
             { t: "DWDS: Straßenbahn", url: "https://www.dwds.de/wb/Stra%C3%9Fenbahn" },
@@ -697,7 +697,7 @@ Einmal hin und zurück, bitte. || تذكرة ذهاب وعودة من فضلك.
 Was kostet eine Fahrkarte nach Bonn? || كم سعر التذكرة إلى بون؟
 ~~~
 
-**في ألمانيا:** في الحافلة والمترو يجب أن تكون معك تذكرة **قبل** أن تركب، أو تختمها فور ركوبك ([[entwerten]])، ولا يقف أحد على الباب ليفحصها. وإذا وجدك المفتش ([[die Kontrolle]]) بلا تذكرة، تدفع غرامة (غالبًا ٦٠ يورو). وهناك تذكرة شهرية ([[Monatskarte]]) أو [[Deutschlandticket]] لكل المواصلات المحلية في ألمانيا.
+**في ألمانيا:** في المترو والترام يجب أن تكون معك تذكرة **قبل** أن تركب، وقد تحتاج إلى ختمها ([[entwerten]])، وغالبًا لا يقف أحد على الباب ليفحصها. أما في الحافلة فيمكنك في مدن كثيرة أن تشتريها من السائق. وإذا وجدك المفتش ([[die Kontrolle]]) بلا تذكرة، تدفع غرامة (غالبًا ٦٠ يورو). وهناك تذكرة شهرية ([[Monatskarte]]) أو [[Deutschlandticket]] لكل المواصلات المحلية في ألمانيا.
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? Sie fahren nach Bonn und am Abend wieder nach Hause. Was sagen Sie? || ستسافر إلى بون وتعود إلى البيت في المساء. ماذا تقول؟
@@ -931,8 +931,8 @@ Karim: Kann ich meine Fahrkarte benutzen? || هل يمكنني أن أستخدم
 **قيّم نفسك:** هل في حوارك [[fällt aus]] و [[der nächste Zug]] و [[Gleis]]؟ هل الجزء المنفصل ([[um]]، [[an]]) في آخر الجملة؟ هل سألت عن التذكرة؟` },
           ],
           ref: [
-            { t: "Rahmencurriculum für Integrationskurse: Mobilität، الشبّاك والجدول والآلة واللوحات (10.1 و 10.2، ص ١٤٣–١٤٥)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
-            { t: "Goethe-Zertifikat A1: Hören Teil 2 (إعلانات المحطة) (ص ٢٧)، و Reisen/Verkehr (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Mobilität، الشبّاك والجدول والآلة واللوحات (10.1 و 10.2، ص ١٤٢–١٤٤)، والسؤال عن مقعد شاغر (10.3.1، ص ١٤٥)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Hören Teil 2 (إعلانات المحطة) (ص ٢٨)، و Reisen/Verkehr (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "DWDS: Fahrkarte", url: "https://www.dwds.de/wb/Fahrkarte" },
             { t: "DWDS: umsteigen", url: "https://www.dwds.de/wb/umsteigen" },
             { t: "DWDS: Gleis", url: "https://www.dwds.de/wb/Gleis" },
@@ -962,7 +962,7 @@ Nora: Okay. Wir treffen uns um acht vor dem Kino. || حسنًا. نلتقي في
 
 | السؤال | المعنى | بعد in/an/auf | مثال |
 |---|---|---|---|
-| [[Wo?]] | أين (مكان، بلا حركة) | **Dativ** | [[Ich bin im Kino.]] |
+| [[Wo?]] | أين (مكان، أو حركة داخل المكان نفسه) | **Dativ** | [[Ich bin im Kino.]] |
 | [[Wohin?]] | إلى أين (حركة نحو مكان) | **Akkusativ** | [[Ich gehe ins Kino.]] |
 | [[Woher?]] | من أين | [[aus]]/[[von]] + Dativ | [[Ich komme aus dem Kino.]] |
 
@@ -974,6 +974,7 @@ Nora: Okay. Wir treffen uns um acht vor dem Kino. || حسنًا. نلتقي في
 | [[das Bett]] | [[im Bett]] | [[ins Bett]] |
 
 - [[ins]] = [[in das]]. و [[im]] = [[in dem]].
+- ليس كل فعل حركة يأخذ Akkusativ: إن كنت تتحرك داخل المكان نفسه فالسؤال [[Wo?]] والحالة Dativ: [[Wir gehen im Park spazieren]] (نتمشى في الحديقة). أما [[Wir gehen in den Park]] فمعناها «نذهب إلى الحديقة» (إلى أين).
 - القاعدة نفسها مع [[an]] و [[auf]]: [[Ich bin am Meer]] / [[Ich fahre ans Meer]]، و [[Das Buch liegt auf dem Tisch]] / [[Ich lege das Buch auf den Tisch]].
 - وهذا ما رأيته في درس السكن: [[Die Fahrräder stehen im Keller]] (أين) و [[Fahrräder bitte in den Keller!]] (إلى أين).
 
@@ -1215,7 +1216,7 @@ Er ist zu Hause.
 Wir fahren ans Meer.
 ~~~
 
-**لماذا:** [[Wo]] ← Dativ ([[in einem Büro]]). [[Wohin]] ← Akkusativ ([[in den Supermarkt]]، [[ans Meer]] = [[an das]]). [[Woher]] ← [[von]] + Dativ ([[von der Arbeit]]). و [[zu Hause]] = في البيت، لأن السؤال هنا «أين» ([[Wo]])؛ ولو كان «إلى أين» لكانت [[nach Hause]].` },
+**لماذا:** [[Wo]] ← Dativ ([[in einem Büro]]، و [[im Büro]] صحيحة أيضًا). [[Wohin]] ← Akkusativ ([[in den Supermarkt]]، [[ans Meer]] = [[an das]]). [[Woher]] ← [[von]] + Dativ ([[von der Arbeit]]). و [[zu Hause]] = في البيت، لأن السؤال هنا «أين» ([[Wo]])؛ ولو كان «إلى أين» لكانت [[nach Hause]].` },
             { lvl: 'تحدي', t: R`**Korrigieren Sie.** (صحّح الخطأ واشرح السبب) (١) [[Am Wochenende fahre ich zu Hamburg.]] (٢) [[Ich bin müde, ich gehe zu Hause.]] (٣) [[Meine Kinder sind in die Schule.]] (٤) [[Wir fliegen nach die USA.]] (٥) [[Er kommt von der Türkei.]] (٦) [[Gehst du heute Abend im Restaurant?]]`,
               done: R`الست صحيحة، ولكل واحدة سبب`,
               sol: R`~~~de
@@ -1230,7 +1231,7 @@ Gehst du heute Abend ins Restaurant?
 **لماذا:** (١) مدينة ← [[nach]]. (٢) إلى أين ← [[nach Hause]]. (٣) [[sind]] مكان ← Dativ. (٤) [[die USA]] لها أداة (جمع) ← [[in die]]. (٥) بلد ← [[aus]]. (٦) [[gehen]] حركة ← [[ins]].` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Präposition lokal (in + Dativ/Akkusativ، an، nach + Ländernamen، von … nach، aus) (ص ١٠٠)، و Himmelsrichtungen (ص ٧٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Präposition lokal (in + Dativ/Akkusativ، an، nach + Ländernamen، von … nach، aus) (ص ١٠٤)، و Himmelsrichtungen (ص ٨٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "CEFR Companion volume: Grammatical accuracy، A1", url: "https://rm.coe.int/16809ea0d4" },
             { t: "DWDS: wohin", url: "https://www.dwds.de/wb/wohin" },
             { t: "DWDS: Hause", url: "https://www.dwds.de/wb/Hause" },
@@ -1252,8 +1253,8 @@ Gehst du heute Abend ins Restaurant?
 Lea: Was für ein Wetter! Es regnet schon wieder. || يا له من طقس! إنها تمطر مرة أخرى.
 Omar: Ja, und es ist so kalt. In Kairo ist es jetzt dreißig Grad. || نعم، والجو بارد جدًا. في القاهرة الحرارة الآن ٣٠ درجة.
 Lea: Dreißig Grad im Oktober? Toll! || ٣٠ درجة في أكتوبر؟ رائع!
-Omar: Ja, aber im Sommer ist es zu heiß. Über vierzig Grad! || نعم، لكن الجو في الصيف حار جدًا. أكثر من ٤٠ درجة!
-Lea: Morgen soll die Sonne scheinen. || يقولون إن الشمس ستشرق غدًا.
+Omar: Ja, aber im Sommer ist es zu heiß. Über vierzig Grad! || نعم، لكن الجو في الصيف حار أكثر من اللازم. فوق ٤٠ درجة!
+Lea: Morgen soll die Sonne scheinen. || يقولون إن الشمس ستكون مشرقة غدًا.
 ~~~
 
 ## Es regnet: الطقس مع es
@@ -1269,7 +1270,7 @@ Lea: Morgen soll die Sonne scheinen. || يقولون إن الشمس ستشرق 
 | [[Es sind zwanzig Grad.]] | الحرارة ٢٠ درجة |
 | [[Es ist minus fünf Grad.]] | ٥ درجات تحت الصفر |
 
-- الطقس في الألمانية يأتي **دائمًا** مع [[es]]: [[Es regnet]]، [[Es ist kalt]]. (وفي العربية نقول «السماء تمطر».)
+- الطقس في الألمانية يأتي **غالبًا** مع [[es]]: [[Es regnet]]، [[Es ist kalt]]. (وفي العربية نقول «السماء تمطر».) إلا إذا ذكرت الفاعل نفسه: [[Die Sonne scheint]]، [[Das Wetter ist gut]].
 - [[Wie ist das Wetter?]] = كيف الطقس؟ و [[Wie viel Grad sind es?]] = كم درجة الحرارة؟
 - [[über vierzig Grad]] = أكثر من ٤٠ (Goethe: [[über]] مع الأعداد والوقت، مثل [[über zwanzig Minuten]]).
 - **قارن:** [[Mir ist kalt]] = أشعر بالبرد (Dativ)، و [[Es ist kalt]] = الجو بارد. ولا تقل [[Ich bin kalt]]، فمعناها غريب.
@@ -1281,10 +1282,10 @@ Lea: Morgen soll die Sonne scheinen. || يقولون إن الشمس ستشرق 
 - Die Sonne scheint.
 > ❄️ ثلج ← [[Es schneit]].
 ? Heute ___ fünfundzwanzig Grad. || الحرارة اليوم ٢٥ درجة.
-- ist es
+- es sind
 - sind es *
 - bin ich
-> مع العدد أكثر من واحد ← [[sind es]]، و [[es]] بعد الفعل لأن الجملة بدأت بـ [[Heute]].
+> بدأت الجملة بـ [[Heute]]، فالفعل ثانيًا و [[es]] بعده: [[sind es]]. وفي الكلام ستسمع أيضًا [[ist es]] مع الدرجات، كما قال عمر في الحوار.
 ? Ich trage zwei Pullover. ___ kalt. || ألبس كنزتين. أشعر بالبرد.
 - Ich bin
 - Mir ist *
@@ -1366,7 +1367,7 @@ Dein Karim || صديقك كريم
 ~~~
 
 - البداية: [[Liebe …]] (لامرأة) أو [[Lieber …]] (لرجل)، وبعدها فاصلة، والسطر التالي يبدأ بحرف صغير.
-- [[Viele Grüße aus …!]] = تحيات من…، وهي أول جملة في أي بطاقة.
+- [[Viele Grüße aus …!]] = تحيات من…، وكثيرًا ما تكون أول جملة في البطاقة.
 - المضارع لما يحدث الآن ([[Es regnet]])، و Perfekt لما حدث ([[Wir haben … gemacht]])، والمضارع أيضًا لما سيأتي ([[Morgen fahren wir]]).
 - النهاية: [[Bis bald!]] و [[Dein …]] (من رجل) أو [[Deine …]] (من امرأة).
 
@@ -1376,7 +1377,7 @@ Dein Karim || صديقك كريم
 
 ~~~hear Stadtführung
 m: Herzlich willkommen zur Stadtführung! Unser Schloss ist sehr alt. Es ist von siebzehnhundertzwanzig. Wir machen jetzt zwanzig Minuten Pause. Um zwölf Uhr treffen wir uns wieder am Brunnen. || أهلًا بكم في الجولة! قصرنا قديم جدًا. إنه من عام ١٧٢٠. نأخذ الآن استراحة عشرين دقيقة. في الساعة الثانية عشرة نلتقي مرة أخرى عند النافورة.
-? Wie alt ist das Schloss? || من أي عام هذا القصر؟
+? Von wann ist das Schloss? || من أي عام هذا القصر؟
 - von 1702 || من عام ١٧٠٢
 - von 1720 * || من عام ١٧٢٠
 - von 1820 || من عام ١٨٢٠
@@ -1417,7 +1418,7 @@ das Hotel, die Hotels | الفندق | Das Hotel ist am Meer. | الفندق ع�
 das Einzelzimmer, die Einzelzimmer | غرفة لشخص واحد | Ich brauche ein Einzelzimmer. | أحتاج إلى غرفة لشخص واحد.
 das Doppelzimmer, die Doppelzimmer | غرفة لشخصين | Wir nehmen ein Doppelzimmer. | سنأخذ غرفة لشخصين.
 die Halbpension | الإفطار والعشاء (نصف إقامة) | Das Zimmer ist mit Halbpension. | الغرفة مع الإفطار والعشاء.
-der Koffer, die Koffer | حقيبة السفر | Mein Koffer ist zu schwer. | حقيبتي ثقيلة جدًا.
+der Koffer, die Koffer | حقيبة السفر | Mein Koffer ist zu schwer. | حقيبتي أثقل من اللازم.
 der Pass, die Pässe | جواز السفر | Vergiss deinen Pass nicht! | لا تنسَ جواز سفرك!
 reisen | يسافر | m: Ich reise sehr gern. | أحب السفر كثيرًا.
 ~~~
@@ -1446,9 +1447,9 @@ der Prospekt, die Prospekte | النشرة الإعلانية | Im Prospekt steh
 der Blick | المنظر، الإطلالة | Das Zimmer hat einen Blick aufs Meer. | الغرفة تطل على البحر. (حرفيًا: للغرفة منظر على البحر)
 das Apartment, die Apartments | شقة صغيرة مفروشة | m: Wir mieten ein Apartment am Meer. | سنستأجر شقة صغيرة على البحر.
 die Rezeption | الاستقبال (في فندق) | Fragen Sie bitte an der Rezeption. | من فضلك اسأل في الاستقبال.
-übernachten | يبيت (في فندق) | Wir übernachten in Hamburg. | سنبيت في هامبورج.
+übernachten | يبيت (في فندق) | Wir übernachten in Hamburg. | سنبيت في هامبورغ.
 der Zoll | الجمارك | Am Flughafen gibt es den Zoll. | في المطار توجد جمارك.
-scheinen | تُشرق (الشمس)، يبدو | Die Sonne scheint heute. | الشمس مشرقة اليوم.
+scheinen | تسطع (الشمس)، يبدو | Die Sonne scheint heute. | الشمس مشرقة اليوم.
 ~~~
 
 ## كلمات إضافية: من جمل الدرس
@@ -1471,7 +1472,7 @@ vergessen | ينسى | Vergiss deinen Pass nicht! | لا تنسَ جواز سف�
 ~~~speak
 Wie ist das Wetter heute? || كيف الطقس اليوم؟
 Es regnet, und es ist kalt. || إنها تمطر، والجو بارد.
-Morgen soll die Sonne scheinen. || يقولون إن الشمس ستشرق غدًا.
+Morgen soll die Sonne scheinen. || يقولون إن الشمس ستكون مشرقة غدًا.
 Haben Sie ein Doppelzimmer frei? || هل لديكم غرفة شاغرة لشخصين؟
 Was kostet das Zimmer pro Nacht? || كم سعر الغرفة في الليلة؟
 ~~~
@@ -1480,7 +1481,7 @@ Was kostet das Zimmer pro Nacht? || كم سعر الغرفة في الليلة؟
 
 ~~~hear
 f: Und jetzt das Wetter: Heute ist es im Norden bewölkt, im Süden scheint die Sonne. Es sind bis zu zwanzig Grad. || والآن النشرة الجوية: اليوم الجو غائم في الشمال، والشمس مشرقة في الجنوب. الحرارة تصل إلى عشرين درجة.
-? Wo scheint heute die Sonne? || أين تشرق الشمس اليوم؟
+? Wo scheint heute die Sonne? || أين الشمس مشرقة اليوم؟
 - im Norden || في الشمال
 - im Süden * || في الجنوب
 - überall || في كل مكان
@@ -1515,19 +1516,19 @@ f: Ich brauche ein Doppelzimmer.
 - **بعد المشاهدة:** اكتب ٣ جمل تقارن فيها الطقس في مصر وفي ألمانيا.
 ~~~`,
           deep: {
-            why: R`الطقس موضوع ثابت في الامتحانات (النشرة الجوية في Hören، و [[Wetter]] بطاقة في Sprechen Teil 2)، وهو أشهر بداية للحديث في ألمانيا. والفندق والإجازة من موضوعات Goethe «Reisen» و «Unterkunft»، واستمارة حجز الفندق تأتي في Schreiben Teil 1 وفي ÖSD.`,
+            why: R`الطقس من مواضيع قائمة Goethe A1 (Klima/Wetter)، وهو من أشهر بدايات الحديث في ألمانيا. والفندق والإجازة من موضوعات Goethe «Reisen» و «Unterkunft»، واستمارة حجز الفندق جاءت في الامتحان التجريبي الرسمي لـ ÖSD، وتشبه Schreiben Teil 1.`,
             how: R`الطقس مع [[es]]: [[Es regnet]]، [[Es ist kalt]]، [[Es sind … Grad]]. الفندق: [[Haben Sie … frei?]] + نوع الغرفة + [[vom … bis zum …]] + [[pro Nacht]]. والإجازة بالماضي: [[war]] و Perfekt.`,
             when: R`[[Was für ein Wetter!]] حين تبدأ حديثًا مع شخص في المحطة. [[Haben Sie ein Zimmer frei?]] في الهاتف أو في الاستقبال. و [[Mir ist kalt]] حين تشعر بالبرد.`,
             mistakes: R`- [[Das regnet]] أو [[Regnet]] وحدها: ← [[Es regnet]].
 - [[Ich bin kalt]]: ← [[Mir ist kalt]].
-- [[Es ist zwanzig Grad]]: الأكثر طبيعية [[Es sind zwanzig Grad]] (جمع).
+- [[Es ist zwanzig Grad]]: تُسمع كثيرًا في الكلام، لكن اكتب [[Es sind zwanzig Grad]] (جمع).
 - [[von zehnten bis zwölften Mai]]: ← [[vom zehnten bis zum zwölften Mai]].
 - [[ein Doppelzimmer für zwei Nacht]]: ← [[für zwei Nächte]].
 - أن تقول [[Das Wetter ist gut]] فقط: أضف التفاصيل ([[Die Sonne scheint, es sind 25 Grad]]).`
           },
           try: R`قدّم نشرة جوية لمدينتك اليوم وغدًا في ٥ جمل (مثل المذيع)، ثم احجز بصوتك غرفة لليلتين في فندق تتخيّله.`,
           practice: [
-            { lvl: 'سريع', t: R`**Wie ist das Wetter? Schreiben Sie.** (اكتب الطقس) (١) ☀️ ٣٠ درجة (٢) 🌧️ ١٢ درجة (٣) ❄️ -٣ درجة (٤) 💨 ريح شديدة (٥) ☁️ غائم`,
+            { lvl: 'سريع', t: R`**Wie ist das Wetter? Schreiben Sie.** (اكتب الطقس) (١) ☀️ ٣٠ درجة (٢) 🌧️ ١٢ درجة (٣) ❄️ ٣ درجات تحت الصفر (٤) 💨 ريح شديدة (٥) ☁️ غائم`,
               done: R`الجمل الخمس صحيحة مع [[es]]`,
               sol: R`~~~de
 Die Sonne scheint, und es sind dreißig Grad.
@@ -1537,7 +1538,7 @@ Es ist sehr windig.
 Es ist bewölkt.
 ~~~
 
-**لماذا:** الطقس دائمًا مع [[es]]. و [[Es sind … Grad]] مع الأعداد أكبر من واحد، و [[minus drei Grad]] لما تحت الصفر. وفي [[Die Sonne scheint]] الفاعل هو الشمس نفسها.` },
+**لماذا:** الطقس غالبًا مع [[es]]. و [[Es sind … Grad]] مع الأعداد أكبر من واحد، و [[minus drei Grad]] لما تحت الصفر. وفي [[Die Sonne scheint]] الفاعل هو الشمس نفسها.` },
             { lvl: 'تطبيق', t: R`**Reservieren Sie ein Zimmer.** (احجز غرفة) اكتب ٥ جمل أو أسئلة للفندق: غرفة لشخصين، من ٣ إلى ٦ يونيو، مع الإفطار، والسعر، وموعد الإفطار.`,
               done: R`٥ جمل، فيها [[vom dritten bis zum sechsten Juni]] و [[pro Nacht]] و [[mit Frühstück]]`,
               sol: R`~~~de
@@ -1582,7 +1583,7 @@ Der Urlaub war super, aber zu kurz!
 **لماذا:** في أي جولة سياحية ابحث عن هذه الثلاثة: التاريخ ([[1850]])، والاتجاه والمكان ([[Links … Rathaus]])، والوقت ([[dreißig Minuten]] و [[um elf Uhr]]).` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Klima/Wetter و Reisen و Unterkunft (ص ٧٦)، و über (über 20 Minuten) (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Klima/Wetter و Reisen و Unterkunft (ص ٧٦)، و über (über 20 Minuten) (ص ١٠٤)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "ÖSD Zertifikat A1: Modellsatz (Schreiben Aufgabe 1: استمارة فندق بغرفة لشخص واحد أو لشخصين)", url: "https://www.osd.at/wp-content/uploads/2024/09/ZA1-Modellsatzbroschure_WEB.pdf" },
             { t: "CEFR Companion Volume: Understanding as a member of a live audience (A1)", url: "https://rm.coe.int/16809ea0d4" },
             { t: "DWDS: Wetter", url: "https://www.dwds.de/wb/Wetter" },
@@ -1594,9 +1595,9 @@ Der Urlaub war super, aber zu kurz!
           cmd: "Der Zug ist schneller als der Bus",
           title: "المقارنة: schneller als، و so schnell wie، و am schnellsten",
           pre: ["dea1/Ich esse gern Fisch", "dea1/Wie ist das Wetter?"],
-          desc: R`تعلّمت حتى الآن [[gern]] ← [[lieber]] ← [[am liebsten]]، و [[gut]] ← [[besser]] ← [[am besten]]. وهذا الدرس يعمّم الفكرة على **أي صفة**: [[Der Zug ist schneller als der Bus]] (القطار أسرع من الحافلة)، و [[Berlin ist so groß wie Hamburg?]]، و [[Das Flugzeug ist am schnellsten]] (الطائرة هي الأسرع).
+          desc: R`تعلّمت حتى الآن [[gern]] ← [[lieber]] ← [[am liebsten]]، و [[gut]] ← [[besser]] ← [[am besten]]. وهذا الدرس يعمّم الفكرة على **أي صفة**: [[Der Zug ist schneller als der Bus]] (القطار أسرع من الحافلة)، و [[Der Bus ist so bequem wie der Zug]] (الحافلة مريحة مثل القطار)، و [[Das Flugzeug ist am schnellsten]] (الطائرة هي الأسرع).
 
-القاعدة نفسها سهلة (أضف [[-er]]، أو أضف [[am -sten]])، والفخاخ ثلاثة: النقطتان اللتان تظهران فوق الحرف ([[groß]] ← [[größer]])، والكلمات الشاذة، والاختيار بين [[als]] و [[wie]]. (المطلوب في امتحان Goethe A1 هو gern و gut فقط، والباقي من A2، لكن الكتب تدرّسه في آخر A1 لأنه يُستعمل كل يوم.)`,
+القاعدة نفسها سهلة (أضف [[-er]]، أو أضف [[am -sten]])، والفخاخ ثلاثة: النقطتان اللتان تظهران فوق الحرف ([[groß]] ← [[größer]])، والكلمات الشاذة، والاختيار بين [[als]] و [[wie]]. (في قائمة كلمات Goethe A1 صيغ مثل besser و lieber و mehr و so … wie، أما المقارنة بكل الصفات فمن A2، لكن الكتب تبدأ بها في آخر A1 لأنها تُستعمل كل يوم.)`,
           teach: R`## الموقف
 
 عمر وليا يخططان لرحلة إلى هامبورغ. (منهج الاندماج: السفر والمواصلات.)
@@ -1625,7 +1626,7 @@ Lea: Dann lieber der Zug. Er ist bequemer als der Bus und nicht so teuer wie das
 
 - **أكثر:** الصفة + [[-er]]. مثل «أَفْعَل» في العربية: سريع ← أسرع.
 - **الأكثر:** [[am]] + الصفة + [[-sten]]. وتأتي بعد [[sein]] في آخر الجملة: [[Der Zug ist am schnellsten]].
-- إذا انتهت الصفة بـ [[-t]] أو [[-d]] أو [[-s]] أو [[-ß]] أو [[-z]] نضيف [[e]] لتسهل القراءة: [[am kältesten]]، [[am heißesten]]، [[am kürzesten]]. لكن [[billig]] تنتهي بـ g، فلا نضيف e: [[am billigsten]].
+- إذا انتهت الصفة بـ [[-t]] أو [[-d]] أو [[-s]] أو [[-ß]] أو [[-z]] نضيف [[e]] لتسهل القراءة: [[am kältesten]]، [[am heißesten]]، [[am kürzesten]]. لكن [[billig]] تنتهي بـ g، فلا نضيف e: [[am billigsten]]. وأشهر استثناء [[groß]]: [[am größten]] بلا e زائدة.
 
 ~~~fill Ergänzen Sie. (أكمل بالدرجة المناسبة)
 Das Fahrrad ist schnell, aber das Auto ist [schneller]. (schnell) || الدراجة سريعة، لكن السيارة أسرع.
@@ -1848,7 +1849,7 @@ teuer   teurer    am teuersten
 gern    lieber    am liebsten
 ~~~
 
-**لماذا:** [[klein]] عادية. [[alt]] و [[groß]] و [[kalt]] قصيرة وفيها a/o ← النقطتان. و [[ältesten]] و [[kältesten]] بـ [[-esten]] لأنهما تنتهيان بـ t. و [[größten]] تنتهي بـ ß ولا تحتاج e زائدة (هذا هو الاستثناء الوحيد). و [[gut]] و [[viel]] و [[gern]] شاذة. و [[teuer]] تسقط منها e: [[teurer]] لا «teuerer».` },
+**لماذا:** [[klein]] عادية. [[alt]] و [[groß]] و [[kalt]] قصيرة وفيها a/o ← النقطتان. و [[ältesten]] و [[kältesten]] بـ [[-esten]] لأنهما تنتهيان بـ t. و [[größten]] تنتهي بـ ß ولا تحتاج e زائدة (هذا أشهر استثناء). و [[gut]] و [[viel]] و [[gern]] شاذة. و [[teuer]] تسقط منها e: [[teurer]] لا «teuerer».` },
             { lvl: 'سريع', t: R`**Ergänzen Sie: als oder wie?** (أكمل) (١) Kairo ist größer ___ Alexandria. (٢) Mein Handy ist so alt ___ dein Handy. (٣) Ich bin nicht so groß ___ mein Vater. (٤) Tee trinke ich lieber ___ Kaffee. (٥) Heute ist es wärmer ___ gestern.`,
               done: R`الخمس صحيحة: als بعد -er (١، ٤، ٥) و wie بعد so (٢، ٣)`,
               sol: R`~~~de
@@ -1875,14 +1876,14 @@ Der Zug ist billiger als das Auto. || القطار أرخص من السيارة.
 **لماذا:** القطار (٣ ساعات) أسرع من الحافلة (٣ ونصف) ← [[schneller als]]. السيارة أقل وقتًا وأكثر تكلفة ← [[am schnellsten]] و [[am teuersten]]. الحافلة بـ ١٥٠ ← [[am billigsten]]. و [[nicht so schnell wie]] = ليست سريعة مثله. ويمكنك أيضًا أن تقول [[Der Bus ist langsamer als der Zug]]. **الخطأ الشائع:** أن تكتب [[Das Auto ist schnellste]] بلا [[am]].
 
 **قيّم نفسك:** هل جملك صحيحة حسب الأرقام؟ هل فيها [[als]] بعد [[-er]]، و [[wie]] بعد [[so]]، و [[am …sten]] مرتين؟` },
-            { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الأخطاء) (١) Mein Bruder ist mehr alt als ich. (٢) Der Bus ist billiger wie der Zug. (٣) Berlin ist am größte. (٤) Ich bin so groß als du. (٥) Das Essen hier ist gutter. (٦) Sie ist jünger als mich.`,
+            { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الأخطاء) (١) Mein Bruder ist mehr alt als ich. (٢) Der Bus ist billiger wie der Zug. (٣) Berlin ist am größte. (٤) Ich bin so groß als du. (٥) Das Essen hier ist guter als zu Hause. (٦) Sie ist jünger als mich.`,
               done: R`صُحّحت الست، ومع كل واحدة سبب بالعربية`,
               sol: R`~~~de
 Mein Bruder ist älter als ich.
 Der Bus ist billiger als der Zug.
 Berlin ist am größten.
 Ich bin so groß wie du.
-Das Essen hier ist besser.
+Das Essen hier ist besser als zu Hause.
 Sie ist jünger als ich.
 ~~~
 
@@ -1905,7 +1906,7 @@ Am liebsten esse ich Koshari mit meiner Familie. || أكثر ما أحب أن آ
 **قيّم نفسك:** هل استخدمت ٤ صفات مختلفة، منها واحدة شاذة؟ هل فيها [[als]] و [[wie]]؟ هل جاء الفعل بعد [[Am liebsten]] مباشرة؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Komparation gern/lieber و gut/besser (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Vergleich (so alt wie) (ص ٧٤)، و besser و best- و lieber و mehr و wie في Wortliste (ص ٨٣ و ٩١ و ٩٢ و ٩٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "DWDS: als", url: "https://www.dwds.de/wb/als" },
             { t: "DWDS: schnell (Komparativ und Superlativ)", url: "https://www.dwds.de/wb/schnell" },
           ],
@@ -1914,7 +1915,7 @@ Am liebsten esse ich Koshari mit meiner Familie. || أكثر ما أحب أن آ
           cmd: "Prüfung: Hören Teil 2, Lesen Teil 2, Schreiben Teil 1",
           title: "تدريب على الامتحان: إعلانات المحطة والمطار، ومواقع السفر، واستمارة حجز",
           pre: ["dea1/Eine Fahrkarte nach Hamburg, bitte", "dea1/Prüfung: Lesen Teil 2 und 3", "dea1/Prüfung: Sprechen Teil 1"],
-          desc: R`ثلاثة أجزاء من الامتحان عن موضوع السفر: **Hören Teil 2** (إعلانات في المحطة والمطار، تُسمع مرة واحدة فقط، صح أم خطأ)، و **Lesen Teil 2** (موقفان وإعلانان أو موقعان: a أم b)، و **Schreiben Teil 1** (تملأ ٥ خانات في استمارة من معلومات نص).`,
+          desc: R`ثلاثة أجزاء من الامتحان عن موضوع السفر: **Hören Teil 2** (إعلانات في المحطة والمطار، تُسمع مرة واحدة فقط، صح أم خطأ)، و **Lesen Teil 2** (٥ مواقف، ولكل موقف إعلانان أو موقعان: a أم b)، و **Schreiben Teil 1** (تملأ ٥ خانات في استمارة من معلومات نص).`,
           teach: R`## Hören Teil 2: إعلانات المحطة والمطار
 
 تذكّر: **مرة واحدة فقط**. اقرأ الجملة أولًا، وحدّد عمّا تسأل (رصيف؟ ساعة؟ إلغاء؟).
@@ -2022,7 +2023,7 @@ gratis | مجّانًا | Der Stadtplan ist gratis. | خريطة المدينة 
 ~~~
 `,
           deep: {
-            why: R`السفر والمواصلات من أكثر المواضيع في امتحانات A1: إعلانات المحطة والمطار هي Hören Teil 2 نفسه، ومواقع السفر والفنادق في Lesen Teil 2، واستمارات الحجز في Schreiben Teil 1 (وكانت ÖSD Schreiben Aufgabe 1 استمارة فندق بغرفة لشخص واحد أو لشخصين).`,
+            why: R`السفر والمواصلات من أكثر المواضيع في امتحانات A1: إعلانات المحطة والمطار هي Hören Teil 2 نفسه، ومواقع السفر والفنادق في Lesen Teil 2، واستمارات الحجز في Schreiben Teil 1 (وفي الامتحان التجريبي الرسمي لـ ÖSD كانت Schreiben Aufgabe 1 استمارة فندق بغرفة لشخص واحد أو لشخصين).`,
             how: R`Hören Teil 2: الجملة أولًا، ومرة واحدة، والعدد أو الكلمة التي تقلب المعنى ([[fällt aus]]، [[Verspätung]]). Lesen Teil 2: الموقف ← الكلمة المفتاح ← التفصيلة. Schreiben Teil 1: المعلومة فقط، والمعلومة الزائدة لا تُكتب.`,
             when: R`حلّ هذه الأجزاء بعد كل وحدة عن موضوعها. وقبل الامتحان بأسبوعين حلّ Übungssatz 01 و 02 كاملين في الوقت المحدد. وفي ألمانيا ستسمع إعلانات المحطة هذه كل يوم.`,
             mistakes: R`- أن تنتظر في Hören Teil 2 سماعًا ثانيًا: لا يوجد.
@@ -2083,7 +2084,7 @@ b: Bus nach Berlin — nur am Wochenende um 22 Uhr, 15 €. Abfahrt: Busbahnhof 
 **قيّم نفسك:** هل الإعلانان عن الموضوع نفسه؟ هل يسقط الإعلان الخطأ بسبب تفصيلة واحدة واضحة؟ هل كتبت السبب؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Hören Teil 2 (ص ٢٧)، و Lesen Teil 2 (ص ٣٢–٣٤)، و Schreiben Teil 1 (ص ٣٧)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Hören Teil 2 (ص ٢٨)، و Lesen Teil 2 (ص ٣٣)، و Schreiben Teil 1 (ص ٣٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Goethe-Zertifikat A1: Übungssatz 01 (امتحان تجريبي رسمي مجاني)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
             { t: "ÖSD Zertifikat A1: Modellsatz (Schreiben Aufgabe 1)", url: "https://www.osd.at/wp-content/uploads/2024/09/ZA1-Modellsatzbroschure_WEB.pdf" },
           ],
