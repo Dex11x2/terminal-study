@@ -5324,6 +5324,11 @@
   "date": "2026-11-18",
   "on": "Chrome 157 headless on Windows 11; Nu Html Checker; docs: screen reader speech (W3C WAI, MDN)"
  },
+ "css|قيس دوشة الصفحة": {
+  "hash": "90ce045cfb09",
+  "date": "2026-12-24",
+  "on": "Chrome 159 headless, windows"
+ },
  "css|كلمة بتتبدّل في عنوان": {
   "hash": "26b45efd3c5b",
   "date": "2026-11-04",
