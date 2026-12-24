@@ -902,6 +902,8 @@ function setShell(s, cmd){
   // a language course reads as a course, not a terminal: its own look (body.lang), words in the search box, and the practice button
   const lang = isLang(s);
   document.body.classList.toggle('lang', lang);
+  // the shared buttons and the footer note carry their standard Arabic wording in data-ms; an icon inside a button stays
+  document.querySelectorAll('[data-ms]').forEach(el => { const n = [...el.childNodes].reverse().find(x => x.nodeType === 3 && x.data.trim()); if (!n) return; el.dataset.eg = el.dataset.eg || n.data; n.data = lang ? el.dataset.ms : el.dataset.eg; });
   $('#q').placeholder = lang ? 'ابحث عن كلمة أو درس… مثلًا '+LANG_INFO[s].q : 'دوّر على أمر أو شرح… مثلًا grep أو بورت';
   $('#q').setAttribute('aria-label', lang ? 'بحث في الدروس' : 'بحث في الأوامر');
   $('#prBtn').hidden = !lang;
@@ -1010,15 +1012,18 @@ function fcNext(){
   $('#fcHint').textContent = x.word ? 'قل الكلمة '+LANG_INFO[x.tab].by+' بصوت عالٍ'+langOf(langCode(x.tab)).sayHint+'، ثم اكشف الإجابة واستمع إليها.'
     : x.tab==='glossary' ? 'إيه المصطلح ده، وبيعمل إيه؟' : 'إيه الأمر اللي بيعمل كده؟ قوله بصوت عالي أو اكتبه في دماغك، وبعدين اكشف.';
   $('#fcAns').hidden = true; $('#fcShow').hidden = false; $('#fcKnow').hidden = $('#fcMiss').hidden = true;
-  const keys = 'مسافة تكشف، و 1 عرفتها، و 2 لسه.';
-  if (fc.mode==='exam') $('#fcStat').textContent = (fc.n ? 'عرفت '+AR(fc.ok)+' من '+AR(fc.n)+' لحد دلوقتي. ' : '')+'تنجح لو عرفت '+AR(Math.ceil(fc.pool.length*.8))+' من '+N+'. '+keys;
+  const keys = fcW('مسافة تكشف، و 1 عرفتها، و 2 لسه.', 'مفتاح المسافة يكشف، و 1 عرفتها، و 2 لم أعرفها.');
+  $('#fcMiss').textContent = fcW('لسه، كرّرها', 'لم أعرفها، كرّرها');
+  if (fc.mode==='exam') $('#fcStat').textContent = (fc.n ? 'عرفت '+AR(fc.ok)+' من '+AR(fc.n)+fcW(' لحد دلوقتي. ', ' حتى الآن. ') : '')+fcW('تنجح لو عرفت ', 'تنجح إذا عرفت ')+AR(Math.ceil(fc.pool.length*.8))+' من '+N+'. '+keys;
   else {
     const due = fc.mode ? 0 : fc.pool.filter(y => isDue(y.key)).length;
-    const from = fc.mode==='weak' ? 'اللي نسيته من كل التابات ('+N+' بطاقة). ' : fc.mode==='due' ? 'المراجعة المستحقة النهارده من كل التابات ('+N+' بطاقة). ' : 'البطاقات من '+$('#shellName').textContent+' ('+N+' بطاقة'+(due ? '، منهم '+AR(due)+' عليك مراجعتهم النهارده وبيظهروا الأول' : '')+'). ';
-    $('#fcStat').textContent = (fc.n ? 'الجلسة دي: عرفت '+AR(fc.ok)+' من '+AR(fc.n)+'. ' : from)+keys;
+    const from = fc.mode==='weak' ? fcW('اللي نسيته من كل التابات (', 'ما نسيته من كل الدورات (')+N+' بطاقة). ' : fc.mode==='due' ? fcW('المراجعة المستحقة النهارده من كل التابات (', 'المراجعة المستحقة اليوم من كل الدورات (')+N+' بطاقة). ' : 'البطاقات من '+$('#shellName').textContent+' ('+N+' بطاقة'+(due ? fcW('، منهم '+AR(due)+' عليك مراجعتهم النهارده وبيظهروا الأول', '، منها '+AR(due)+' عليك مراجعتها اليوم وتظهر أولًا') : '')+'). ';
+    $('#fcStat').textContent = (fc.n ? fcW('الجلسة دي: عرفت ', 'هذه الجلسة: عرفت ')+AR(fc.ok)+' من '+AR(fc.n)+'. ' : from)+keys;
   }
   $('#fcShow').focus();
 }
+// a language course speaks standard Arabic, the others Egyptian
+const fcW = (eg, ms) => isLang(fc.examTab && fc.mode === 'exam' ? fc.examTab : shell) ? ms : eg;
 function fcReveal(){
   const x = fc.cur, sum = x.d ? x.d.split(/\n\s*\n/)[0] : '', sol = fc.mode==='exam' && SOL[x.tab+'|'+x.c];
   if (x.word){
@@ -1050,9 +1055,9 @@ function fcMark(ok){
   // in the forgotten-cards review a card leaves the pile once it's recalled more than missed; in the due review once it's recalled
   if (fc.mode==='weak' && !isWeak(key)) fc.pool = fc.pool.filter(x => x.key !== key);
   if (fc.mode==='due' && ok) fc.pool = fc.pool.filter(x => x.key !== key);
-  const score = 'عرفت '+AR(fc.ok)+' من '+AR(fc.n)+' في الجلسة دي. ';
-  if (fc.mode==='weak' && !fc.pool.length) return fcEnd('خلصت كل اللي كنت ناسيه', score+'ارجع بعد يوم وجرّب «اختبرني» تاني.');
-  if (fc.mode==='due' && !fc.pool.length) return fcEnd('خلصت مراجعة النهارده', score+'كل بطاقة هترجعلك في ميعادها: اللي عرفتها بعد أيام أكتر، واللي نسيتها بكرة.');
+  const score = 'عرفت '+AR(fc.ok)+' من '+AR(fc.n)+fcW(' في الجلسة دي. ', ' في هذه الجلسة. ');
+  if (fc.mode==='weak' && !fc.pool.length) return fcEnd(fcW('خلصت كل اللي كنت ناسيه', 'أنهيت كل ما كنت قد نسيته'), score+fcW('ارجع بعد يوم وجرّب «اختبرني» تاني.', 'عد بعد يوم وجرّب «اختبرني» مرة أخرى.'));
+  if (fc.mode==='due' && !fc.pool.length) return fcEnd(fcW('خلصت مراجعة النهارده', 'أنهيت مراجعة اليوم'), score+fcW('كل بطاقة هترجعلك في ميعادها: اللي عرفتها بعد أيام أكتر، واللي نسيتها بكرة.', 'ستعود إليك كل بطاقة في موعدها: ما عرفته بعد أيام أكثر، وما نسيته غدًا.'));
   fcNext();
 }
 function fcStart(mode, pool, extra){
@@ -1078,7 +1083,7 @@ const examScore = r => esc(AR(r.score)+'/'+AR(r.n));
 function examHTML(l){
   const r = examGet(shell, l), n = Math.min(10, cards(shell, c => c.l === l).length);
   return '<div class="exam-row" data-l="'+l+'"><button type="button" class="quiz-btn exam-btn" data-exam="'+l+'">امتحان المستوى '+AR(l)+'</button>'+
-    '<span class="exam-last">'+(r ? (r.pass ? '<b class="exam-ok">✓ عدّيته</b> ' : '')+'آخر نتيجة '+examScore(r.last)+' يوم '+esc(String(r.last.date)) : AR(n)+(isLang(shell) ? ' أسئلة من هذا المستوى، وتنجح إذا أجبت عن ' : ' أسئلة من المستوى ده، وتعدّي بـ ')+AR(Math.ceil(n*.8)))+'</span></div>';
+    '<span class="exam-last">'+(r ? (r.pass ? '<b class="exam-ok">✓ '+(isLang(shell) ? 'نجحت' : 'عدّيته')+'</b> ' : '')+'آخر نتيجة '+examScore(r.last)+' يوم '+esc(String(r.last.date)) : AR(n)+(isLang(shell) ? ' أسئلة من هذا المستوى، وتنجح إذا أجبت عن ' : ' أسئلة من المستوى ده، وتعدّي بـ ')+AR(Math.ceil(n*.8)))+'</span></div>';
 }
 function lvBadges(){
   document.querySelectorAll('.lv').forEach(b => {
@@ -1100,10 +1105,10 @@ function examFinish(){
   const r = examGet(fc.examTab, l) || {};
   r.last = now; if (pass) r.pass = now;
   store.set('exam:'+fc.examTab+':'+l, JSON.stringify(r));
-  const wrong = fc.wrong.length ? '<p>راجع دول:</p><ul class="fc-wrong">'+fc.wrong.map(x => '<li><code>'+esc(x.c)+'</code> '+esc(x.t || '')+'</li>').join('')+'</ul>' : '';
-  $('#fcMeta').textContent = 'امتحان المستوى '+AR(l)+' · خلص';
-  fcEnd(pass ? 'عدّيت امتحان المستوى '+AR(l)+': '+examScore(now) : 'لسه: '+examScore(now)+'، والنجاح من '+AR(need),
-    pass ? 'المستوى ده اتعلّم عليه ✓. '+(fc.wrong.length ? 'وراجع اللي نسيته تحت، هيظهرلك في «عليك مراجعة» بكرة.' : 'ولا غلطة.') : 'راجع الدروس دي وارجع امتحن تاني. البطاقات اللي نسيتها هتظهرلك في «عليك مراجعة» بكرة.', wrong);
+  const wrong = fc.wrong.length ? fcW('<p>راجع دول:</p>', '<p>راجع هذه:</p>')+'<ul class="fc-wrong">'+fc.wrong.map(x => '<li><code>'+esc(x.c)+'</code> '+esc(x.t || '')+'</li>').join('')+'</ul>' : '';
+  $('#fcMeta').textContent = 'امتحان المستوى '+AR(l)+fcW(' · خلص', ' · انتهى');
+  fcEnd(pass ? fcW('عدّيت امتحان المستوى ', 'نجحت في امتحان المستوى ')+AR(l)+': '+examScore(now) : fcW('لسه: ', 'لم تنجح بعد: ')+examScore(now)+'، والنجاح من '+AR(need),
+    pass ? fcW('المستوى ده اتعلّم عليه ✓. ', 'سُجّل نجاحك في هذا المستوى ✓. ')+(fc.wrong.length ? fcW('وراجع اللي نسيته تحت، هيظهرلك في «عليك مراجعة» بكرة.', 'وراجع ما نسيته في القائمة، وسيظهر لك غدًا في «عليك مراجعة».') : fcW('ولا غلطة.', 'من دون أي خطأ.')) : fcW('راجع الدروس دي وارجع امتحن تاني. البطاقات اللي نسيتها هتظهرلك في «عليك مراجعة» بكرة.', 'راجع هذه الدروس ثم أعد الامتحان. البطاقات التي نسيتها ستظهر لك غدًا في «عليك مراجعة».'), wrong);
   if (fc.examTab===shell){ document.querySelectorAll('.exam-row[data-l="'+l+'"]').forEach(el => { el.outerHTML = examHTML(l); }); lvBadges(); }
 }
 function fcClose(){ const dlg = $('#fc'); if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
@@ -1243,9 +1248,9 @@ function importProgress(file){
 document.querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => enterTab(b.dataset.s)));
 $('#offlineBtn').addEventListener('click', async e => {
   const b = e.currentTarget;
-  b.disabled = true; b.textContent = 'بينزّل كل الدروس…';
+  b.disabled = true; b.textContent = isLang(shell) ? 'جارٍ تنزيل كل الدروس…' : 'بينزّل كل الدروس…';
   const ok = await loadAllTabs();
-  b.disabled = false; b.textContent = ok ? 'كل الدروس اتحفظت عندك' : 'النت قطع، جرّب تاني';
+  b.disabled = false; b.textContent = isLang(shell) ? (ok ? 'حُفظت كل الدروس على جهازك' : 'انقطع الاتصال، حاول مرة أخرى') : ok ? 'كل الدروس اتحفظت عندك' : 'النت قطع، جرّب تاني';
 });
 $('#homeBtn').addEventListener('click', () => { pushNext = true; goHome(); });
 $('#resumeBtn').addEventListener('click', e => enterTab(e.currentTarget.dataset.s, e.currentTarget.dataset.c));
@@ -1350,7 +1355,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#printBtn')){ window.print(); return; }
   if (e.target.closest('#resetBtn')){
     const name = $('#shellName').textContent.replace(/ المستوى .*/, '');
-    if (confirm('هتمسح علامات «جربتها» ونتايج «اختبرني» والمراجعة والامتحانات والتمارين في '+name+'. الملاحظات والكود اللي كتبته مش هيتمسحوا. متأكد؟')){
+    if (confirm(isLang(shell) ? 'ستُمسح علامات الدروس المنتهية ونتائج «اختبرني» والمراجعة والامتحانات والتمارين في '+name+'. أما ملاحظاتك فلن تُمسح. هل أنت متأكد؟' : 'هتمسح علامات «جربتها» ونتايج «اختبرني» والمراجعة والامتحانات والتمارين في '+name+'. الملاحظات والكود اللي كتبته مش هيتمسحوا. متأكد؟')){
       store.keys().filter(k => ['done:','fc:','srs:','exam:','chk:'].some(p => k.startsWith(p+shell+':'))).forEach(k => store.del(k));
       render();
     }

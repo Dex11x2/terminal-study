@@ -256,7 +256,7 @@ const LP_MSA = {
   'الخلاصة والغلطات الشائعة': 'الخلاصة والأخطاء الشائعة', 'في الدرس ده': 'في هذا الدرس', 'خلّصت الدرس': 'أنهيت الدرس',
   'خلّصت': 'أنهيت', 'عاش! خلّصت الدرس': 'أحسنت! أنهيت الدرس', 'الوحدة الجاية': 'الوحدة التالية', 'الدرس الجاي': 'الدرس التالي',
   'ارجع لخريطة الوحدة': 'ارجع إلى خريطة الوحدة', 'المراجع وملاحظتك': 'المراجع وملاحظاتك', 'ارجع للخريطة': 'ارجع إلى الخريطة',
-  'نقط النهارده': 'نقاط اليوم', 'كمّل': 'تابِع', 'البداية': 'البداية'
+  'نقط النهارده': 'نقاط اليوم', 'نقطة النهارده': 'نقطة اليوم', 'يوم ورا بعض': 'يومًا متتاليًا', 'كمّل': 'تابِع', 'البداية': 'البداية'
 };
 const lpMsaS = t => LP_MSA[t.trim()] || t;
 function lpMsa(...roots){
@@ -336,6 +336,7 @@ function lpFinish(){
     '<div><b>'+AR(lpNum('lp:xpd:'+day()))+'</b><span>نقطة النهارده</span></div>'+
     '<div><b>'+AR(st.n || 1)+'</b><span>'+(st.n > 1 ? 'يوم ورا بعض' : 'يوم')+'</span></div>'+
     '<div><b>'+AR(words || steps.length - 2)+'</b><span>'+(words ? 'كلمة جديدة' : 'خطوة')+'</span></div>';
+  if (isLang(shell)) lpMsa(art.querySelector('.lp-win'));   // the numbers are written after the player was put in standard Arabic
   // where this leaves you in the unit
   const cat = catOf(art.dataset.c), dn = cat ? cat.items.filter(x => store.get('done:'+shell+':'+x[0]) === '1').length : 0;
   if (cat) art.querySelector('.lp-wunit').innerHTML = '<span>'+esc(cat.t)+'</span><b>'+AR(dn)+' من '+AR(cat.items.length)+'</b><i><u style="width:'+(dn / cat.items.length * 100)+'%"></u></i>';
@@ -405,7 +406,7 @@ function lpStats(){
   DATA[shell].forEach(c => c.items.forEach(it => { total++; if (lpDone(it[0])) done++; }));
   const next = lpNext(), lang = isLang(shell);
   return '<div class="lps">'+
-    '<div class="lps-c lps-fire'+(st.n ? ' on' : '')+'"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg><b>'+AR(st.n || 0)+'</b><span>'+(st.n === 1 ? 'يوم' : 'أيام ورا بعض')+'</span></div>'+
+    '<div class="lps-c lps-fire'+(st.n ? ' on' : '')+'"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg><b>'+AR(st.n || 0)+'</b><span>'+(st.n === 1 ? 'يوم' : isLang(shell) ? 'أيام متتالية' : 'أيام ورا بعض')+'</span></div>'+
     '<div class="lps-c lps-goal" style="--p:'+pct+'%"><span class="lps-ring"><b>'+AR(today)+'</b></span><span>من '+AR(LP_GOAL)+(isLang(shell) ? ' نقطة اليوم' : ' نقطة النهارده')+'</span></div>'+
     '<div class="lps-c"><b>'+AR(done)+'<small>/'+AR(total)+'</small></b><span>درس خلّصته</span></div>'+
     (next ? '<button type="button" class="lps-go" data-open="'+esc(next[1][0])+'"><small>'+(done ? 'كمّل' : 'ابدأ')+'</small><b'+(lang ? ' lang="'+langCode()+'" dir="ltr"' : lpAr(next[1][0]) ? ' class="ar"' : ' dir="ltr"')+'>'+esc(next[1][0])+'</b></button>' : '')+
@@ -509,7 +510,7 @@ function lpHomeStats(){
   if (!hh) return;
   let box = document.querySelector('.hero .hs');
   const today = lpNum('lp:xpd:'+day()), st = lpStreak(), pct = Math.min(100, today / LP_GOAL * 100);
-  const html = '<div class="hs-c lps-fire'+(st.n ? ' on' : '')+'"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg><b>'+AR(st.n || 0)+'</b><span>'+(st.n === 1 ? 'يوم مذاكرة' : 'أيام ورا بعض')+'</span></div>'+
+  const html = '<div class="hs-c lps-fire'+(st.n ? ' on' : '')+'"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg><b>'+AR(st.n || 0)+'</b><span>'+(st.n === 1 ? 'يوم مذاكرة' : isLang(shell) ? 'أيام متتالية' : 'أيام ورا بعض')+'</span></div>'+
     '<div class="hs-c lps-goal" style="--p:'+pct+'%"><span class="lps-ring"><b>'+AR(today)+'</b></span><span>من '+AR(LP_GOAL)+(isLang(shell) ? ' نقطة اليوم' : ' نقطة النهارده')+'</span></div>'+
     '<div class="hs-c"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><b>'+AR(lpNum('lp:xp'))+'</b><span>نقطة كلها</span></div>';
   if (!box){
