@@ -1847,7 +1847,7 @@
  "bash|$( )": {
   "hash": "e1a56b388b53",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g4 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|$(( ))": {
   "hash": "03f52dfbfe66",
@@ -1887,17 +1887,17 @@
  "bash|& و jobs و fg": {
   "hash": "312a902335ab",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|&& و || و ;": {
   "hash": "01580abaf738",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|* و ? و [ ]": {
   "hash": "93da5c0c2600",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|--help لأداة مبتعرفهاش ممكن يشغّلها": {
   "hash": "d8c20dccc93f",
@@ -1917,7 +1917,7 @@
  "bash|2>&1": {
   "hash": "eba7246d49d3",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|=~ و BASH_REMATCH": {
   "hash": "1f89a6110db0",
@@ -1927,7 +1927,7 @@
  "bash|> و >>": {
   "hash": "40dc4352ffc9",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g4 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|Git Bash و سويتشات ويندوز": {
   "hash": "74c48a999d76",
@@ -1967,7 +1967,7 @@
  "bash|at": {
   "hash": "768c5384e1ba",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs); docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|avahi-browse و .local": {
   "hash": "137fb221e03e",
@@ -2002,7 +2002,7 @@
  "bash|cat": {
   "hash": "9400f33ea578",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|cat > (نفس الـ inode)": {
   "hash": "f3e64aa5fce7",
@@ -2012,7 +2012,7 @@
  "bash|cd": {
   "hash": "c89e9f3dacce",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container coreutils 9.4 + bash 5.2 (flag tables, pushd/popd, CDPATH run once from a script); rest from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|cd فشل والأمر الخطير اتنفذ في الفولدر الغلط": {
   "hash": "9c6e994bff4f",
@@ -2022,12 +2022,12 @@
  "bash|chattr و lsattr": {
   "hash": "36b86edc5e13",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|chmod": {
   "hash": "71ccb4c1fc2f",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g5 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|chmod +x و ./": {
   "hash": "e6effa10f944",
@@ -2037,7 +2037,7 @@
  "bash|chown": {
   "hash": "b0960a48fed7",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g5 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|cleanup-old.sh": {
   "hash": "f03ab99d9515",
@@ -2057,7 +2057,7 @@
  "bash|cp": {
   "hash": "6247d4910ef6",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|cron للسكربت": {
   "hash": "366af1d0212c",
@@ -2067,7 +2067,7 @@
  "bash|curl": {
   "hash": "8908305ba16b",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g9 curl lab (local echo server, self-signed TLS); docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|curl -w '%{http_code}'": {
   "hash": "5ab80f315757",
@@ -2102,7 +2102,7 @@
  "bash|df / du": {
   "hash": "f2c975845010",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-tar: +bzip2 xz-utils): g10 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|diff": {
   "hash": "927d11cc6a52",
@@ -2127,7 +2127,7 @@
  "bash|echo": {
   "hash": "f41ed12b9a41",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|envsubst": {
   "hash": "919a3b702ab5",
@@ -2150,14 +2150,14 @@
   "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|export و env": {
-  "hash": "ea6fe4c31526",
+  "hash": "5d07b8c86925",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-tar): g12 lab; OSTYPE also in Git Bash 5.3"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g12 lab; OSTYPE also in Git Bash 5.3; xtrace depth rechecked outside eval"
  },
  "bash|fastfetch": {
   "hash": "120551261e5e",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|fdisk و mkfs و dd": {
   "hash": "ce87d5ad2b94",
@@ -2182,12 +2182,12 @@
  "bash|file / stat": {
   "hash": "be8d4a3ce57f",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|find": {
   "hash": "775469acc0a7",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|find -print0 | while read": {
   "hash": "2a474e0a4c37",
@@ -2222,7 +2222,7 @@
  "bash|grep": {
   "hash": "91e2e4297e3a",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|grep -q || echo >>": {
   "hash": "2a3dcf8a5427",
@@ -2232,12 +2232,12 @@
  "bash|groupadd و gpasswd": {
   "hash": "9e04b733c08c",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|head / tail": {
   "hash": "5d4d96e314de",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|help و type -a": {
   "hash": "861ac9672ce5",
@@ -2257,17 +2257,17 @@
  "bash|id و groups و getent": {
   "hash": "602cfb566678",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|if": {
-  "hash": "7ed35cd7d786",
+  "hash": "8b4f1e5e3151",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g21 lab"
+  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g21 lab; 07 -eq 7 rechecked"
  },
  "bash|inotifywait": {
   "hash": "b12fc679e7f7",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs); docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|ip a / ip route": {
   "hash": "55c3319ff7e1",
@@ -2287,17 +2287,17 @@
  "bash|kill": {
   "hash": "cbe292070966",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|less": {
   "hash": "2784affa6bc8",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|ln -s": {
   "hash": "da9b2f94f27e",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|ln -s في Git Bash عمل نسخة مش link": {
   "hash": "b9890cb27d39",
@@ -2322,12 +2322,12 @@
  "bash|ls": {
   "hash": "b3b5f3f6f44e",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container coreutils 9.4 + bash 5.2 (flag tables, pushd/popd, CDPATH run once from a script); rest from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|ls -l": {
   "hash": "d802794a4de4",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|lsusb و lspci و lshw": {
   "hash": "e0e87254da84",
@@ -2357,7 +2357,7 @@
  "bash|mkdir": {
   "hash": "0072cc7ec2a6",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|mktemp": {
   "hash": "949703a62115",
@@ -2367,12 +2367,12 @@
  "bash|mv": {
   "hash": "d9c6e0ef3b4e",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|nano": {
   "hash": "1482585e7524",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|nc": {
   "hash": "39762a553a72",
@@ -2417,12 +2417,12 @@
  "bash|nohup": {
   "hash": "528894d5a4c8",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|notify-send و spd-say": {
   "hash": "52b63c784cb4",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|openssl enc": {
   "hash": "7c6b4a572e16",
@@ -2442,7 +2442,7 @@
  "bash|passwd -l و chage": {
   "hash": "ac942ba9fff0",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|pdftotext -layout": {
   "hash": "eed7763ad1f8",
@@ -2452,7 +2452,7 @@
  "bash|ping": {
   "hash": "f6354d338bfa",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|preflight.sh": {
   "hash": "d777d474b0c1",
@@ -2467,12 +2467,12 @@
  "bash|ps": {
   "hash": "43f0109d55ef",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g7 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|pwd": {
   "hash": "d01513258515",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|read": {
   "hash": "cbfbd738ccc1",
@@ -2492,12 +2492,12 @@
  "bash|rm": {
   "hash": "ffe832e5792f",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|scp / rsync": {
   "hash": "c822c8ffd1d4",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs); docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|sed": {
   "hash": "852d7b870989",
@@ -2532,12 +2532,12 @@
  "bash|setfacl و getfacl": {
   "hash": "d402b3bf3c7e",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|setuid و setgid و sticky bit": {
   "hash": "c204c6253da5",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|setup-env.sh": {
   "hash": "0dc4fbc4a665",
@@ -2562,7 +2562,7 @@
  "bash|shutdown": {
   "hash": "51fc97cf4e80",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs); docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|site-check.sh": {
   "hash": "a9fac2a5271f",
@@ -2597,12 +2597,12 @@
  "bash|ss / lsof": {
   "hash": "63d188afd08f",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|ssh": {
-  "hash": "c4cb5106c7c5",
+  "hash": "3c3883ec5dec",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): 3-container ssh lab (client/jump/target); docs: ref/pre added later (URLs checked 200)"
  },
  "bash|ssh -L": {
   "hash": "35af90b9e550",
@@ -2617,22 +2617,22 @@
  "bash|su - و sudo -i": {
   "hash": "4b03815623ad",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|sudo": {
   "hash": "f4cd499fc233",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|systemctl": {
   "hash": "0c0c23da3572",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|tar": {
   "hash": "5a63a2a04724",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-tar: +bzip2 xz-utils): g10 flags lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|tcpdump": {
   "hash": "12ab54366e49",
@@ -2647,12 +2647,12 @@
  "bash|top / htop": {
   "hash": "448cc5daf9b9",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|touch": {
   "hash": "12196c58c923",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container coreutils 9.4 (flag tables run once as ali); rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|tr": {
   "hash": "82c32f94f3d6",
@@ -2672,22 +2672,22 @@
  "bash|tree": {
   "hash": "5fe6dada7318",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|umask": {
   "hash": "ee2ea9d336f4",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|useradd و usermod": {
   "hash": "a548499a1f28",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|visudo و sudoers.d": {
   "hash": "d0b167fb3f99",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|vmstat و iostat": {
   "hash": "9210c4eab622",
@@ -2702,12 +2702,12 @@
  "bash|watch": {
   "hash": "0aab65110ad7",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|wc": {
   "hash": "f5f0773060f5",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|wget": {
   "hash": "ffed471708fe",
@@ -2722,7 +2722,7 @@
  "bash|which / type": {
   "hash": "7795b656a938",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|while read": {
   "hash": "a84450bf00bc",
@@ -2732,7 +2732,7 @@
  "bash|xargs": {
   "hash": "53dac8399ea2",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g4 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|xargs -P و wait -n": {
   "hash": "8b0276e6c7ef",
@@ -2742,12 +2742,12 @@
  "bash|zgrep / zcat": {
   "hash": "84a2661c87cd",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|zip / unzip": {
   "hash": "4e12e72a525c",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|zoxide": {
   "hash": "432453c21bec",
@@ -2757,7 +2757,7 @@
  "bash||": {
   "hash": "7278d6c8129c",
   "date": "2026-12-24",
-  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g4 lab; docs: ref/pre added later (URLs checked 200, gnu.org unreachable)"
  },
  "bash|أقسام man": {
   "hash": "58c6a3eb1290",
