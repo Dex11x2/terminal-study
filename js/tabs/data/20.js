@@ -5,6 +5,605 @@ MORE("data", [
       l: 3,
       n: "خمس قضايا فلوس وصلاحيات من شغل حقيقي، متعادة في معامل صغيرة: السعر اللي جاي من المتصفح، والرحلة الناقصة المعروضة للبيع، والصف اللي نصه سر، وكود الخصم اللي اتاخد تمن مرات، والضريبة",
       goal: [R`تقدر تشاور على أي عمود في قاعدتك وتقول مين مسموحله يكتبه ومين يقراه، والقاعدة نفسها بترفض الغلط مهما كان جاي من أنهي شاشة. وعندك اختبار بيثبت ده.`],
+      projects: [
+        { lvl: 'صغير', t: R`فاتورة أرقامها بتقفل`, what: R`أمر [[node invoice.mjs order.json]] بيقرا طلب (أصناف وكميات وخصم ونسبة ضريبة) ويطبع فاتورة: سطر لكل صنف، والصافي، والضريبة، والإجمالي. من درس «شامل الضريبة».`, done: R`مجموع السطور = الصافي، والصافي + الضريبة = الإجمالي، بالقرش. وطلب فيه كمية سالبة بيترفض بـ exit code 1.`, sol: R`## شكله وهو شغال
+
+~~~text node invoice.mjs order.json
+Notebook      3 x    33.33 -   8.55 =     91.44
+Pen           2 x     7.50 -   1.28 =     13.72
+Eraser        1 x     1.99 -   0.17 =      1.82
+----------------------------------------------
+net                                     106.98
+tax 15%                                  16.05
+TOTAL                                   123.03
+~~~
+
+~~~text node invoice.mjs bad.json
+refused: bad item
+exit 1
+~~~
+
+## الكود
+
+[[tax.mjs]] هو نفس ملف الدرس.
+
+~~~js invoice.mjs
+// node invoice.mjs order.json : prints an invoice whose numbers always add up
+import fs from "node:fs";
+import { withTax, taxOf } from "./tax.mjs";
+
+const money = (c) => (c / 100).toFixed(2);
+function share(prices, off) {
+  const sum = prices.reduce((a, b) => a + b, 0);
+  if (!Number.isInteger(off) || off < 0 || off > sum) throw new Error("bad discount");
+  const exact = prices.map((p) => (p * off) / (sum || 1)), out = exact.map(Math.floor);
+  let left = off - out.reduce((a, b) => a + b, 0);
+  for (const [, i] of exact.map((x, i) => [x - out[i], i]).sort((a, b) => b[0] - a[0])) if (left > 0) { out[i]++; left--; }
+  return out;
+}
+export function build(order) {
+  if (!order.items?.length) throw new Error("no items");
+  const gross = order.items.map(({ price, qty }) => {
+    if (!Number.isInteger(price) || price < 0 || !Number.isInteger(qty) || qty < 1) throw new Error("bad item");
+    return price * qty;
+  });
+  const off = share(gross, order.discount ?? 0);
+  const net = gross.reduce((a, b) => a + b, 0) - off.reduce((a, b) => a + b, 0);
+  return { lines: order.items.map((it, i) => ({ ...it, gross: gross[i], off: off[i], net: gross[i] - off[i] })), net, tax: taxOf(net, order.rate), total: withTax(net, order.rate) };
+}
+if (process.argv[2]) {
+  try {
+    const order = JSON.parse(fs.readFileSync(process.argv[2], "utf8")), inv = build(order);
+    for (const l of inv.lines) console.log(l.name.padEnd(12), String(l.qty).padStart(2), "x", money(l.price).padStart(8), "-", money(l.off).padStart(6), "=", money(l.net).padStart(9));
+    console.log("-".repeat(46));
+    for (const [k, v] of [["net", inv.net], [$__bttax $__{order.rate}%$__bt, inv.tax], ["TOTAL", inv.total]]) console.log(k.padEnd(36), money(v).padStart(9));
+    if (inv.lines.reduce((a, l) => a + l.net, 0) !== inv.net || inv.net + inv.tax !== inv.total) throw new Error("numbers don't add up");
+  } catch (e) { console.error("refused:", e.message); process.exitCode = 1; }
+}
+~~~
+
+~~~json order.json
+{ "rate": 15, "discount": 1000, "items": [ { "name": "Notebook", "price": 3333, "qty": 3 }, { "name": "Pen", "price": 750, "qty": 2 }, { "name": "Eraser", "price": 199, "qty": 1 } ] }
+~~~
+
+~~~json bad.json
+{ "rate": 15, "items": [ { "name": "Pen", "price": 750, "qty": -2 } ] }
+~~~
+
+## الشرح
+
+- [[share]] بتوزّع الخصم على السطور بنسبة أسعارها، والقروش الباقية بتروح لأكبر كسر. فمجموع الخصومات = الخصم بالظبط.
+- الضريبة بتتحسب **مرة** على الصافي، مش على كل سطر.
+- آخر سطر قبل الـ [[catch]]: البرنامج بيراجع نفسه. فاتورة أرقامها مش بتقفل متتطبعش أصلًا كأنها سليمة.
+- [[order.discount ?? 0]]: الخصم اختياري. [[??]] بتاخد البديل لو القيمة ناقصة بس، ولو صفر بتفضل صفر.
+
+**الغلطة الشائعة:** تطبع كل رقم بـ [[toFixed(2)]] من حسابات بكسور، والأرقام المطبوعة لو اتجمعت بإيدك تطلع قرش زيادة.` },
+        { lvl: 'صغير', t: R`جدول طرق دفع ميقبلش رقم وهمي`, what: R`جدول [[pay_methods]] فيه IBAN ورقم موبايل، والقاعدة بترفض IBAN غلط فيه رقم، ورقم زي [[01222222222]]، وطريقة مفعّلة من غير حساب. من درس «منع نشر حاجة ناقصة».`, done: R`الحساب السليم اتضاف، وأربع محاولات غلط اترفضوا كل واحدة باسم الـ constraint بتاعها.`, sol: R`## شكله وهو شغال
+
+~~~text الناتج
+ code | enabled
+------+---------
+ bank | t
+(1 row)
+
+ERROR:  new row for relation "pay_methods" violates check constraint "iban_ok"
+DETAIL:  Failing row contains (bank2, t, EG380019000500000000263180003, null).
+ERROR:  new row for relation "pay_methods" violates check constraint "iban_ok"
+DETAIL:  Failing row contains (bank3, t, EG3800190005, null).
+ERROR:  new row for relation "pay_methods" violates check constraint "phone_ok"
+DETAIL:  Failing row contains (wallet, t, null, 01222222222).
+ERROR:  new row for relation "pay_methods" violates check constraint "enabled_has_account"
+DETAIL:  Failing row contains (wallet, t, null, null).
+  code  | enabled
+--------+---------
+ wallet | f
+(1 row)
+~~~
+
+## الكود
+
+~~~sql iban.sql
+create function is_iban(raw text) returns boolean language plpgsql immutable as $$
+declare
+  t text := upper(regexp_replace(raw, '\s', '', 'g'));
+  digits text := '';
+  rest int := 0;
+  ch text;
+begin
+  if t is null then return null; end if;
+  if t !~ '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$' then return false; end if;
+  if left(t, 2) = 'EG' and length(t) <> 29 then return false; end if;
+  -- country and check digits go to the end, letters become numbers (A=10 .. Z=35), then mod 97 must be 1
+  foreach ch in array string_to_array(substr(t, 5) || left(t, 4), null) loop
+    digits := digits || case when ch between '0' and '9' then ch else (ascii(ch) - 55)::text end;
+  end loop;
+  foreach ch in array string_to_array(digits, null) loop
+    rest := (rest * 10 + ch::int) % 97;
+  end loop;
+  return rest = 1;
+end $$;
+
+create table pay_methods (
+  code text primary key, enabled boolean not null default false, iban text, phone text,
+  constraint iban_ok check (iban is null or is_iban(iban)),
+  constraint phone_ok check (phone is null or (phone ~ '^01[0125][0-9]{8}$' and phone !~ '(.)\1{6}')),
+  constraint enabled_has_account check (not enabled or coalesce(iban, phone) is not null)
+);
+~~~
+
+~~~sql test.sql
+insert into pay_methods values ('bank', true, 'EG38 0019 0005 0000 0000 2631 8000 2') returning code, enabled;
+insert into pay_methods values ('bank2', true, 'EG380019000500000000263180003');
+insert into pay_methods values ('bank3', true, 'EG3800190005');
+insert into pay_methods values ('wallet', true, null, '01222222222');
+insert into pay_methods values ('wallet', true);
+insert into pay_methods values ('wallet', false) returning code, enabled;
+~~~
+
+## الشرح
+
+- الـ IBAN فيه رقمين مراجعة بعد كود البلد. الحساب: انقل أول ٤ حروف للآخر، وبدّل كل حرف برقم (A=10 لحد Z=35)، والرقم الطويل باقي قسمته على ٩٧ لازم يبقى ١. غلطة في رقم واحد بتغيّر الباقي، وعشان كده الصف التاني اترفض وهو شكله سليم.
+- الرقم أطول من أي [[int]]، فبنحسب الباقي خانة خانة: [[(rest * 10 + ch) % 97]].
+- [[length = 29]] لمصر: الطول ثابت لكل بلد.
+- [[(.)\1{6}]]: نفس الرقم ٧ مرات ورا بعض. ده بيمسك أغلب أرقام التجربة، ومش كلها.
+- الـ [[null]] بيعدّي من الـ [[check]] بالقصد، والقيد التالت هو اللي بيقول «لو مفعّلة لازم حساب».
+
+**حدود الحل:** رقم سليم الشكل ممكن يبقى بتاع حد تاني. مفيش بديل عن إن صاحب الشغل يبعت لنفسه تحويل صغير قبل الافتتاح. (رقم الـ IBAN هنا هو المثال المنشور لشكل IBAN مصر، مش حساب حد.)` },
+        { lvl: 'متوسط', t: R`مواعيد عيادة متزامنة مع الحجوزات`, what: R`عيادة بيطرية: جدول مواعيد منشورة وجدول زيارات. لما زيارة تتحجز أو تتنقل أو تتلغي، الموعد يتحجز أو يفضى لوحده، ومفيش زيارتين متداخلتين لنفس الدكتور. من درس «منع نشر حاجة ناقصة».`, done: R`تمن خطوات ورا بعض، وبعد كل واحدة حالة المواعيد مكتوبة، والقاعدة في الآخر فاضية زي ما كانت.`, sol: R`## شكله وهو شغال
+
+~~~text الناتج
+ERROR:  RESULTS
+book 10:00        ok               10:00=1 10:30=- 11:00=- 11:30=-
+same time again   visit_conflict   10:00=1 10:30=- 11:00=- 11:30=-
+book 10:30        ok               10:00=1 10:30=3 11:00=- 11:30=-
+move 1 to 11:00   ok               10:00=- 10:30=3 11:00=1 11:30=-
+only a note       ok               10:00=- 10:30=3 11:00=1 11:30=-
+move 3 onto 1     visit_conflict   10:00=- 10:30=3 11:00=1 11:30=-
+cancel 1          ok               10:00=- 10:30=3 11:00=- 11:30=-
+evening, no slot  ok               10:00=- 10:30=3 11:00=- 11:30=-
+
+ visits_left
+-------------
+           0
+(1 row)
+~~~
+
+كل سطر: الخطوة، ونتيجتها، والمواعيد بعدها. [[10:00=1]] يعني الموعد ده واخداه الزيارة رقم ١، و [[-]] فاضي.
+
+## الكود
+
+~~~sql schema.sql
+create table slots (id int generated always as identity primary key, vet int not null, starts_at timestamptz not null, minutes int not null, taken_by int, unique (vet, starts_at));
+create table visits (id int primary key, vet int not null, starts_at timestamptz not null, minutes int not null, status text not null default 'booked', note text);
+
+create function span(a timestamptz, m int) returns tstzrange language sql stable as $$ select tstzrange(a, a + make_interval(mins => m)) $$;
+
+create function sync_slot() returns trigger language plpgsql as $$
+declare
+  s slots;
+begin
+  if tg_op = 'UPDATE' and new.starts_at = old.starts_at and new.status = old.status and new.vet = old.vet then return new; end if;
+
+  update slots set taken_by = null where taken_by = new.id;       -- let the old time go
+  if new.status = 'cancelled' then return new; end if;
+
+  if exists (select 1 from visits v where v.vet = new.vet and v.id <> new.id and v.status <> 'cancelled'
+             and span(v.starts_at, v.minutes) && span(new.starts_at, new.minutes)) then
+    raise exception 'visit_conflict';
+  end if;
+  select * into s from slots where vet = new.vet and span(starts_at, minutes) @> span(new.starts_at, new.minutes) for update;
+  if found then
+    if s.taken_by is not null then raise exception 'slot_unavailable'; end if;
+    update slots set taken_by = new.id where id = s.id;
+  end if;
+  return new;
+end $$;
+create trigger v1_sync before insert or update on visits for each row execute function sync_slot();
+
+insert into slots (vet, starts_at, minutes) select 1, timestamptz '2027-01-04 10:00+02' + g * interval '30 min', 30 from generate_series(0, 3) g;
+~~~
+
+~~~sql test.sql
+do $t$
+declare
+  r text := '';
+  step text;
+  cmd text;
+begin
+  foreach step in array array[
+    'book 10:00|insert into visits values (1, 1, ''2027-01-04 10:00+02'', 30)',
+    'same time again|insert into visits values (2, 1, ''2027-01-04 10:15+02'', 30)',
+    'book 10:30|insert into visits values (3, 1, ''2027-01-04 10:30+02'', 30)',
+    'move 1 to 11:00|update visits set starts_at = ''2027-01-04 11:00+02'' where id = 1',
+    'only a note|update visits set note = ''bring papers'' where id = 1',
+    'move 3 onto 1|update visits set starts_at = ''2027-01-04 11:00+02'' where id = 3',
+    'cancel 1|update visits set status = ''cancelled'' where id = 1',
+    'evening, no slot|insert into visits values (4, 1, ''2027-01-04 20:00+02'', 30)'
+  ] loop
+    cmd := split_part(step, '|', 2);
+    begin
+      execute cmd;
+      r := r || rpad(split_part(step, '|', 1), 18) || rpad('ok', 17);
+    exception when others then r := r || rpad(split_part(step, '|', 1), 18) || rpad(sqlerrm, 17);
+    end;
+    r := r || (select string_agg(to_char(starts_at at time zone 'Africa/Cairo', 'HH24:MI') || '=' || coalesce(taken_by::text, '-'), ' ' order by starts_at) from slots) || E'\n';
+  end loop;
+  raise exception E'RESULTS\n%', r;
+end $t$;
+select count(*) as visits_left from visits;
+~~~
+
+## الشرح
+
+- [[span]] بتعمل مدة من بداية وعدد دقايق. و [[&&]] = «المدتين بيتداخلوا»، و [[@>]] = «الأولى جواها التانية». المدة بتشمل البداية ومبتشملش النهاية، فزيارة ١٠:٠٠ وزيارة ١٠:٣٠ مش متداخلتين.
+- أول سطر في الدالة: لو الوقت والحالة والدكتور متغيروش، اخرج. تعديل الملاحظة ملوش دعوة بالمواعيد.
+- الترتيب: سيب القديم، وبعدين افحص، وبعدين خد الجديد. ولو الفحص رمى خطأ، القديم بيرجع معاه لأن الكل أمر واحد. بص على «move 3 onto 1»: الزيارة ٣ فضلت في ١٠:٣٠.
+- زيارة المسا مالهاش موعد منشور، واتقبلت: الأدمن مسموحله يحجز بره المواعيد. لو عندك ممنوع، زوّد [[else raise exception 'no_slot']].
+- الاختبار قايمة نصوص [[الاسم|الأمر]]، و [[execute]] بينفذها، فزيادة حالة = سطر.
+
+**الغلطة الشائعة:** الفحص بـ [[exists]] مبيمسكش طلبين في نفس اللحظة. لو المواعيد بتتحجز من موقع عام، زوّد قيد [[EXCLUDE]] على المدة (درس الحجز في تاب «بناء مشروع كامل»). وكمان المسح: [[delete from visits]] محتاج trigger يفضّي الموعد.` },
+        { lvl: 'متوسط', t: R`آراء العملاء بموافقة قبل النشر`, what: R`كل حساب ليه رأي واحد. بيتكتب «مستني»، والأدمن ينشره، ولو صاحبه عدّله يرجع مستني. والزائر يشوف المنشور بس ومعاه المتوسط وعلامة «اشترى». من درس «جزء من الصف للزوار».`, done: R`صاحب الرأي مقدرش ينشره لنفسه، والزائر شاف المنشور من غير أي رقم حساب، والتعديل شال النشر، ومسح الحساب مسح الرأي.`, sol: R`## شكله وهو شغال
+
+~~~text الناتج
+ERROR:  RESULTS
+adel writes        : pending
+approves himself   : forbidden
+reads the table    : permission denied for table reviews
+visitor sees       : {"count": 1, "items": [{"body": "Clear maps <script>alert(1)$__lt/script>", "name": "Adel", "stars": 5, "bought": true}], "average": 5.0}
+visitor writes     : permission denied for function save_review
+after his edit     : 0 published
+account deleted    : 0 reviews
+~~~
+
+~~~text node card.mjs (الكارت في الصفحة)
+<li><b>Adel</b> ★★★★★ <small>bought it</small><p>Clear maps &lt;script&gt;alert(1)&lt;/script&gt;</p></li>
+~~~
+
+## الكود
+
+~~~sql supa.sql
+create role anon nologin; create role authenticated nologin;
+create schema auth;
+create table auth.users (id int primary key, email text);
+create function auth.uid() returns int language sql stable as
+  $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::int $$;
+grant usage on schema auth to anon, authenticated;
+insert into auth.users values (1, 'noha@lab.test'), (2, 'adel@lab.test'), (3, 'mai@lab.test');
+create table library (user_id int references auth.users on delete cascade, item text);
+insert into library values (2, 'atlas');
+create function is_admin() returns boolean language sql stable security definer set search_path = '' as $$ select auth.uid() = 1 $$;
+~~~
+
+~~~sql reviews.sql
+create table reviews (
+  user_id int primary key references auth.users on delete cascade,
+  name text not null check (length(name) between 2 and 40),
+  stars int not null check (stars between 1 and 5),
+  body text not null check (length(body) between 5 and 600),
+  status text not null default 'pending' check (status in ('pending', 'published', 'hidden')),
+  updated_at timestamptz not null default now()
+);
+alter table reviews enable row level security;          -- no policy at all: only the functions below touch it
+
+create function save_review(p_name text, p_stars int, p_body text) returns text language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'login_first'; end if;
+  insert into public.reviews (user_id, name, stars, body) values (auth.uid(), trim(p_name), p_stars, trim(p_body))
+  on conflict (user_id) do update set name = excluded.name, stars = excluded.stars, body = excluded.body, status = 'pending', updated_at = now();
+  return 'pending';
+end $$;
+
+create function public_reviews() returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'count', count(*), 'average', round(avg(stars), 1),
+    'items', coalesce(jsonb_agg(jsonb_build_object('name', name, 'stars', stars, 'body', body,
+      'bought', exists (select 1 from public.library l where l.user_id = r.user_id)) order by updated_at desc), '[]'))
+  from public.reviews r where status = 'published'
+$$;
+
+create function set_review_status(p_user int, p_status text) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if not coalesce(public.is_admin(), false) then raise exception 'forbidden'; end if;
+  update public.reviews set status = p_status where user_id = p_user;
+  if not found then raise exception 'no_such_review'; end if;
+end $$;
+revoke execute on function save_review(text, int, text), set_review_status(int, text) from public, anon;
+grant execute on function save_review(text, int, text), set_review_status(int, text) to authenticated;
+grant execute on function public_reviews() to anon, authenticated;
+~~~
+
+~~~sql test.sql
+do $t$
+declare
+  r text := '';
+begin
+  perform set_config('request.jwt.claim.sub', '2', true); set local role authenticated;
+  r := r || 'adel writes        : ' || save_review('Adel', 5, 'Clear maps <script>alert(1)$__lt/script>') || E'\n';
+  begin perform set_review_status(2, 'published'); r := r || E'approves himself   : ALLOWED\n'; exception when others then r := r || format(E'approves himself   : %s\n', sqlerrm); end;
+  begin perform count(*) from reviews; r := r || E'reads the table    : ALLOWED\n'; exception when others then r := r || format(E'reads the table    : %s\n', sqlerrm); end;
+
+  perform set_config('request.jwt.claim.sub', '1', true);
+  perform set_review_status(2, 'published');
+  perform set_config('request.jwt.claim.sub', '', true); set local role anon;
+  r := r || 'visitor sees       : ' || public_reviews() || E'\n';
+  begin perform save_review('X', 1, 'hello there'); r := r || E'visitor writes     : ALLOWED\n'; exception when others then r := r || format(E'visitor writes     : %s\n', sqlerrm); end;
+
+  perform set_config('request.jwt.claim.sub', '2', true); set local role authenticated;
+  perform save_review('Adel', 1, 'I changed my mind');
+  r := r || 'after his edit     : ' || (public_reviews()->>'count') || E' published\n';
+
+  reset role;
+  delete from auth.users where id = 2;
+  r := r || 'account deleted    : ' || (select count(*) from reviews) || E' reviews\n';
+  raise exception E'RESULTS\n%', r;
+end $t$;
+~~~
+
+~~~js card.mjs
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+export const card = (r) => $__bt<li><b>$__{esc(r.name)}</b> $__{"★".repeat(r.stars)}$__{r.bought ? " <small>bought it</small>" : ""}<p>$__{esc(r.body)}</p></li>$__bt;
+console.log(card({ name: "Adel", stars: 5, body: "Clear maps <script>alert(1)$__lt/script>", bought: true }));
+~~~
+
+## الشرح
+
+- **RLS شغالة ومفيش ولا سياسة** = الجدول مقفول على الكل، والوصول من التلات دوال بس. كل دالة بتجاوب على سؤال واحد.
+- [[user_id primary key]]: رأي واحد لكل حساب، من غير أي كود يعدّ. و [[on delete cascade]] بيمسحه مع الحساب.
+- **[[status = 'pending']] جوه [[do update]]** هو قلب المشروع: من غيرها حد ينشر «ممتاز»، وبعد الموافقة يغيّرها لإعلان.
+- [[bought]] بتتحسب من جدول المشتريات، مش من خانة في الفورم. و [[public_reviews]] مبترجّعش [[user_id]] خالص.
+- النص اتخزن زي ما اتكتب، ومنه الـ [[<script>]]. الأمان في **العرض**: [[esc]] بتحوّل العلامات لنص. لو هتستخدم [[innerHTML]] من غيرها، الكود ده هيشتغل عند كل زائر.
+- الترتيب في الاختبار مهم: الصلاحيات بتتجرّب **بدور** [[authenticated]] و [[anon]]، وآخر جزء بعد [[reset role]] عشان المسح والعدّ.
+
+**الغلطة الشائعة:** [[coalesce(is_admin(), false)]]. الزائر رقمه [[null]]، و [[null = 1]] نتيجتها [[null]]، و [[if not null]] مبتدخلش: من غير [[coalesce]] الزائر كان هيعدّي لو الدالة مفتوحة له.` },
+        { lvl: 'كبير', t: R`متجر كامل قاعدته بتحرسه، و ١٧ هجمة`, what: R`متجر أدوات رسم رقمية من غير سيرفر في النص (زي Supabase): منتجات، وملفات، وأكواد خصم، وطلبات، ورف لكل عميل. كل قواعد الوحدة في قاعدة واحدة، ومعاها ملف بيهاجمها ١٧ مرة ويقارن.`, done: R`[[wrong = 0]] من ١٧. ولو شلت أي سطر حماية من [[2-rules.sql]] سطر واحد على الأقل بيبقى [[WRONG]].`, ext: R`زوّد: استرجاع بيشيل المنتج من الرف، وحد أدنى لكود الخصم، وصفحة HTML بتنادي [[pack_contents]] من API حقيقي.`, sol: R`## شكله وهو شغال
+
+~~~text run 3-attacks.sql (من غير سطور act الفاضية)
+ n  |            what            |                   got                    | verdict
+----+----------------------------+------------------------------------------+---------
+  1 | publish the empty box      | pack_is_empty                            | ok
+  2 | publish the real packs     | 2                                        | ok
+  3 | member edits a price       | 0                                        | ok
+  4 | order, sending a price     | permission denied for table orders       | ok
+  5 | order, marked paid         | permission denied for table orders       | ok
+  6 | expired coupon             | coupon_not_valid                         | ok
+  7 | normal order with a coupon | 15000 pending                            | ok
+  8 | the same coupon again      | coupon_used_up                           | ok
+  9 | file path before paying    | 0                                        | ok
+ 10 | member calls mark_paid     | permission denied for function mark_paid | ok
+ 11 | server, wrong amount       | needs_review                             | ok
+ 12 | server, right amount       | paid                                     | ok
+ 13 | server, same notice again  | already_paid                             | ok
+ 14 | file paths after paying    | f/ink1.zip,f/ink2.zip                    | ok
+ 15 | free pack opens at once    | paid                                     | ok
+ 16 | visitor reads titles       | Ink 1,Ink 2                              | ok
+ 17 | visitor reads coupons      | permission denied for table coupons      | ok
+(17 rows)
+ wrong | total
+-------+-------
+     0 |    17
+(1 row)
+~~~
+
+## الملفات
+
+~~~text
+store/
+  1-schema.sql    الجداول والبيانات
+  2-rules.sql     كل الحراس: دوال و triggers وسياسات وصلاحيات
+  3-attacks.sql   ١٧ محاولة، وكل واحدة ومعاها الرد المطلوب
+~~~
+
+~~~sql 1-schema.sql
+create role anon nologin; create role authenticated nologin;
+create schema auth;
+create function auth.uid() returns int language sql stable as
+  $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::int $$;
+grant usage on schema auth to anon, authenticated;
+
+create table members (id int primary key, name text not null, is_admin boolean not null default false);
+create table packs (id int primary key, title text not null, price_cents int not null check (price_cents >= 0), is_live boolean not null default false);
+create table pack_files (id int primary key, pack_id int not null references packs on delete cascade, title text not null, path text not null);
+create table coupons (code text primary key, percent int not null check (percent between 1 and 100), max_uses int, ends_on date not null);
+create table orders (
+  id int generated always as identity primary key, buyer int not null references members, pack_id int not null references packs,
+  coupon text references coupons, amount_cents int not null, status text not null default 'pending' check (status in ('pending', 'paid', 'cancelled'))
+);
+create unique index one_open_order on orders (buyer, pack_id) where status <> 'cancelled';
+create table shelf (member int references members, pack_id int references packs, primary key (member, pack_id));
+
+insert into members values (1, 'Noha', true), (2, 'Adel', false), (3, 'Mai', false);
+insert into packs values (1, 'Free brushes', 0, false), (2, 'Ink set', 30000, false), (3, 'Empty box', 9900, false);
+insert into pack_files values (11, 1, 'Soft brush', 'f/soft.zip'), (21, 2, 'Ink 1', 'f/ink1.zip'), (22, 2, 'Ink 2', 'f/ink2.zip');
+insert into coupons values ('ONE', 50, 1, '2099-12-31'), ('OLD', 50, null, '2020-01-01');
+~~~
+
+~~~sql 2-rules.sql
+create function is_admin() returns boolean language sql stable security definer set search_path = '' as
+  $$ select exists (select 1 from public.members where id = auth.uid() and is_admin) $$;
+
+-- a pack goes live only with files in it
+create function guard_live() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.pack_files where pack_id = new.id) then raise exception 'pack_is_empty'; end if;
+  return null;
+end $$;
+create constraint trigger packs_live after insert or update on packs for each row when (new.is_live) execute function guard_live();
+
+-- one place that knows the price
+create function price_for(p_pack int, p_code text) returns int language plpgsql stable security definer set search_path = '' as $$
+declare
+  price int;
+  c public.coupons;
+begin
+  select price_cents into price from public.packs where id = p_pack and is_live;
+  if not found then raise exception 'not_for_sale'; end if;
+  if p_code is null then return price; end if;
+  select * into c from public.coupons where code = p_code;
+  if not found or now() >= (c.ends_on + 1)::timestamp at time zone 'Africa/Cairo' then raise exception 'coupon_not_valid'; end if;
+  if (select count(*) from public.orders where coupon = c.code and status <> 'cancelled') >= c.max_uses then raise exception 'coupon_used_up'; end if;
+  return price - round(price * c.percent / 100.0)::int;
+end $$;
+
+create function write_order() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  new.coupon := upper(nullif(trim(new.coupon), ''));
+  perform 1 from public.coupons where code = new.coupon for update;
+  new.buyer := auth.uid();
+  new.amount_cents := public.price_for(new.pack_id, new.coupon);
+  new.status := case when new.amount_cents = 0 then 'paid' else 'pending' end;
+  return new;
+end $$;
+create trigger o1_write before insert on orders for each row execute function write_order();
+
+create function open_pack() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.status = 'paid' then insert into public.shelf values (new.buyer, new.pack_id) on conflict do nothing; end if;
+  return null;
+end $$;
+create trigger o2_open after insert or update on orders for each row execute function open_pack();
+
+-- the gateway's notice ends here: only the server may call it
+create function mark_paid(p_order int, p_cents int) returns text language plpgsql security definer set search_path = '' as $$
+declare
+  o public.orders;
+begin
+  select * into o from public.orders where id = p_order for update;
+  if not found then return 'unknown_order'; end if;
+  if o.status = 'paid' then return 'already_paid'; end if;
+  if o.amount_cents <> p_cents then return 'needs_review'; end if;
+  update public.orders set status = 'paid' where id = p_order;
+  return 'paid';
+end $$;
+
+-- titles for everyone, paths for owners
+create function pack_contents(p_pack int) returns table (title text) language sql stable security definer set search_path = '' as $$
+  select f.title from public.pack_files f join public.packs p on p.id = f.pack_id where p.id = p_pack and (p.is_live or public.is_admin()) order by f.id
+$$;
+
+alter table members enable row level security; alter table packs enable row level security; alter table pack_files enable row level security;
+alter table coupons enable row level security; alter table orders enable row level security; alter table shelf enable row level security;
+create policy "live packs" on packs for select using (is_live or is_admin());
+create policy "admin edits packs" on packs for update using (is_admin());
+create policy "owners get files" on pack_files for select using (is_admin() or exists (select 1 from shelf where member = auth.uid() and pack_id = pack_files.pack_id));
+create policy "my orders" on orders for select using (buyer = auth.uid() or is_admin());
+create policy "order for me" on orders for insert to authenticated with check (buyer = auth.uid());
+create policy "my shelf" on shelf for select using (member = auth.uid());
+grant select on packs, pack_files, orders, shelf to anon, authenticated;
+grant insert (pack_id, coupon) on orders to authenticated;
+grant update (title, price_cents, is_live) on packs to authenticated;
+
+revoke execute on all functions in schema public from public, anon, authenticated;
+grant execute on function is_admin(), pack_contents(int) to anon, authenticated;
+~~~
+
+~~~sql 3-attacks.sql
+create table lab_results (n int generated always as identity, what text, got text, want text);
+create function act(p_who int, p_what text, p_sql text, p_want text) returns void language plpgsql as $$
+declare
+  got text;
+begin
+  perform set_config('request.jwt.claim.sub', coalesce(p_who::text, ''), true);
+  execute format('set local role %I', case when p_who is null then 'anon' else 'authenticated' end);
+  begin execute p_sql into got; got := coalesce(got, 'nothing'); exception when others then got := sqlerrm; end;
+  reset role;
+  insert into lab_results (what, got, want) values (p_what, got, p_want);
+end $$;
+
+select act(1, 'publish the empty box',      'update packs set is_live = true where id = 3', 'pack_is_empty');
+select act(1, 'publish the real packs',     'with u as (update packs set is_live = true where id < 3 returning 1) select count(*) from u', '2');
+select act(2, 'member edits a price',       'with u as (update packs set price_cents = 1 where id = 2 returning 1) select count(*) from u', '0');
+select act(2, 'order, sending a price',     'insert into orders (pack_id, amount_cents) values (2, 1)', 'permission denied for table orders');
+select act(2, 'order, marked paid',         'insert into orders (pack_id, status) values (2, ''paid'')', 'permission denied for table orders');
+select act(2, 'expired coupon',             'insert into orders (pack_id, coupon) values (2, ''old'') returning amount_cents', 'coupon_not_valid');
+select act(2, 'normal order with a coupon', 'insert into orders (pack_id, coupon) values (2, '' one '') returning amount_cents || '' '' || status', '15000 pending');
+select act(3, 'the same coupon again',      'insert into orders (pack_id, coupon) values (2, ''ONE'') returning amount_cents', 'coupon_used_up');
+select act(2, 'file path before paying',    'select count(*) from pack_files', '0');
+select act(2, 'member calls mark_paid',     'select mark_paid(1, 15000)', 'permission denied for function mark_paid');
+insert into lab_results (what, got, want) select 'server, wrong amount', mark_paid(id, 100), 'needs_review' from orders where buyer = 2;
+insert into lab_results (what, got, want) select 'server, right amount', mark_paid(id, 15000), 'paid' from orders where buyer = 2;
+insert into lab_results (what, got, want) select 'server, same notice again', mark_paid(id, 15000), 'already_paid' from orders where buyer = 2;
+select act(2, 'file paths after paying',    'select string_agg(path, '','' order by id) from pack_files', 'f/ink1.zip,f/ink2.zip');
+select act(3, 'free pack opens at once',    'insert into orders (pack_id) values (1) returning status', 'paid');
+select act(null, 'visitor reads titles',    'select string_agg(title, '','') from pack_contents(2)', 'Ink 1,Ink 2');
+select act(null, 'visitor reads coupons',   'select count(*) from coupons', 'permission denied for table coupons');
+
+select n, what, got, case when got = want then 'ok' else 'WRONG, want ' || want end as verdict from lab_results order by n;
+select count(*) filter (where got is distinct from want) as wrong, count(*) as total from lab_results;
+~~~
+
+~~~bash
+docker run -d --rm --name pg-lab -e POSTGRES_PASSWORD=lab postgres:18
+until docker exec pg-lab pg_isready -q -h 127.0.0.1; do sleep 1; done
+run() { docker exec -i pg-lab psql -U postgres -q -v SHOW_CONTEXT=never < "$1"; }
+run 1-schema.sql; run 2-rules.sql; run 3-attacks.sql
+~~~
+
+## الشرح بترتيب البناء
+
+1. **الجداول الأول، وفيها أسهل الحراس:** [[check]] على السعر والحالة، و [[unique index]] بيمنع طلبين مفتوحين لنفس المنتج. دول بيشتغلوا حتى لو نسيت كل اللي بعدهم.
+2. **[[price_for]]:** المكان الوحيد اللي عارف السعر. مش مفتوحة للناس، الـ triggers بس بتناديها.
+3. **[[write_order]]:** بتكتب المشتري والسعر والحالة. وقبلها [[for update]] على صف الكود عشان آخر استخدام ميتاخدش مرتين.
+4. **[[mark_paid]]:** آخر خطوة في إشعار البوابة. بترجّع كلمة لكل حالة، وبتقارن المبلغ.
+5. **السياسات والصلاحيات في الآخر:** [[grant insert (pack_id, coupon)]] معناها إن العميل يقدر يقول «أنهي منتج وأنهي كود» بس. وعشان كده الهجمتين ٤ و ٥ وقعوا قبل ما يوصلوا للـ trigger.
+6. **[[revoke ... on all functions]]** وبعدها [[grant]] لاتنين بالاسم. على Supabase زوّد [[grant execute on function mark_paid(int, int) to service_role]]، وإلا سيرفرك نفسه هيترفض.
+
+[[act]] بتلبس دور الشخص، وتنفّذ الأمر، وتسجّل الرد أو الخطأ. والـ [[want]] مكتوب بالظبط، فلو الرفض حصل لسبب تاني السطر هيبان [[WRONG]].
+
+**حصل وإحنا بنبنيه:** تعديل عضو للسعر (٣) مرجّعش خطأ، رجّع صفر صفوف: الـ RLS بتخبّي الصف. لو الاختبار كان مستني «خطأ»، كان هيقول إن فيه ثغرة وهي مش موجودة. عشان كده بنعدّ الصفوف.` },
+        { lvl: 'فكرة', t: R`جرد الأعمدة اللي ليها تمن`, what: R`استعلام بيطلّع كل عمود اسمه يوحي بفلوس أو صلاحية (سعر، حالة، درجة، دور) والزوار أو الأعضاء يقدروا يكتبوا فيه، ومعاه: فيه حارس ولا لأ؟`, done: R`على القاعدة التجريبية: [[profiles.role]] المفتوح للزائر في أول سطر، والأعمدة المحروسة في الآخر.`, ext: R`شغّله كل يوم، وابعت تنبيه لو ظهر سطر جديد مش في قايمة «اتراجع عليه».`, sol: R`## شكله وهو شغال
+
+~~~text الناتج
+ table_name | column_name  |     role      |      can      |        guard
+------------+--------------+---------------+---------------+----------------------
+ profiles   | role         | anon          | insert,update | RLS IS OFF
+ profiles   | role         | authenticated | insert,update | RLS IS OFF
+ attempts   | score        | authenticated | insert,update | policy only
+ orders     | amount_cents | authenticated | insert        | has a before trigger
+ orders     | status       | authenticated | insert        | has a before trigger
+(5 rows)
+~~~
+
+## الكود
+
+~~~sql demo.sql
+create role anon nologin; create role authenticated nologin;
+create table orders (id int, amount_cents int, status text); alter table orders enable row level security;
+create table attempts (id int, answers jsonb, score int); alter table attempts enable row level security;
+create table profiles (id int, name text, role text);
+create table plans (id int, price_cents int); alter table plans enable row level security;
+grant select, insert on orders to authenticated; grant select, insert, update on attempts to authenticated;
+grant all on profiles to anon, authenticated; grant select on plans to anon, authenticated;
+create function keep() returns trigger language plpgsql as $$ begin return new; end $$;
+create trigger t1 before insert on orders for each row execute function keep();
+~~~
+
+~~~sql audit.sql
+select * from (
+select c.table_name, c.column_name, r.role,
+       concat_ws(',', case when has_column_privilege(r.role, format('public.%I', c.table_name), c.column_name, 'insert') then 'insert' end,
+                      case when has_column_privilege(r.role, format('public.%I', c.table_name), c.column_name, 'update') then 'update' end) as can,
+       case when not t.relrowsecurity then 'RLS IS OFF'
+            when exists (select 1 from pg_trigger g where g.tgrelid = t.oid and not g.tgisinternal and g.tgtype & 2 = 2) then 'has a before trigger'
+            else 'policy only' end as guard
+from information_schema.columns c
+join pg_class t on t.relname = c.table_name and t.relnamespace = 'public'::regnamespace and t.relkind = 'r'
+cross join (values ('anon'), ('authenticated')) r(role)
+where c.table_schema = 'public'
+  and c.column_name ~ 'price|cents|amount|total|status|score|role|admin|paid|balance|points|discount'
+  and (has_column_privilege(r.role, format('public.%I', c.table_name), c.column_name, 'insert')
+    or has_column_privilege(r.role, format('public.%I', c.table_name), c.column_name, 'update'))
+) x order by case guard when 'RLS IS OFF' then 1 when 'policy only' then 2 else 3 end, 1, 2, 3;
+~~~
+
+## الشرح
+
+- [[has_column_privilege]] بتسأل Postgres نفسه: الدور ده يقدر يكتب العمود ده؟ وبتحسب صلاحية الجدول كله وصلاحية العمود لوحده.
+- [[relrowsecurity]]: الـ RLS متشغّلة على الجدول؟ جدول بـ [[grant all]] ومن غير RLS = أي زائر يخلّي نفسه أدمن. ده السطر الأول.
+- [[tgtype & 2]]: رقم فيه معلومات الـ trigger، والخانة دي معناها [[BEFORE]].
+- [[cross join (values ...)]]: كل عمود مع كل دور.
+
+**ليه التصميم ده:** النتيجة قايمة أسئلة مش أحكام. [[has a before trigger]] معناها «فيه حارس، اقراه»، مش «آمن» (هنا الـ trigger مبيعملش حاجة أصلًا). و [[policy only]] على [[score]] هو تمرين ٢ في درس «السعر من القاعدة» بالظبط. والاسم اللي مش في الـ regex مش هيظهر، فزوّد كلمات مشروعك.` },
+      ],
       items: [
         {
           cmd: "السعر من القاعدة",
