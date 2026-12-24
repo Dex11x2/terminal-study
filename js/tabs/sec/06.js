@@ -1450,6 +1450,292 @@ rollback;
             { t: "Supabase Docs: Row Level Security", url: "https://supabase.com/docs/guides/database/postgres/row-level-security" },
             { t: "PostgreSQL Docs: GET DIAGNOSTICS", url: "https://www.postgresql.org/docs/current/plpgsql-statements.html#PLPGSQL-STATEMENTS-DIAGNOSTICS" },
           ],
+        },
+        {
+          cmd: "SECURITY DEFINER و anon",
+          title: R`الـ linter بيقول «anon يقدر ينادي الدالة دي»: تعمل revoke لمين وتسيب مين`,
+          pre: ["sec/اختبرت الصلاحيات بحساب أدمن", { to: "data/rpc", why: R`الفرق بين [[SECURITY INVOKER]] و [[SECURITY DEFINER]]` }],
+          learn: R`تصنّف كل دالة [[SECURITY DEFINER]] عندك في نوع من أربعة، وتعرف أنهي نوع الـ [[revoke]] فيه لازم، وأنهي نوع الـ [[revoke]] فيه بيوقّع الصفحة العامة.`,
+          out: R`زائر من غير حساب بينادي [[all_emails()]] وياخد إيميلات كل الأعضاء. بعد الـ revoke الصح: [[permission denied for function all_emails]]، والموقع العام لسه شغال.`,
+          desc: R`أداة الفحص بتاعة Supabase طلّعت تحذير على خمس دوال: «[[anon]] يقدر ينادي [[SECURITY DEFINER]] function». [[SECURITY DEFINER]] معناها إن الدالة بتشتغل بصلاحيات **صاحبها** مش اللي بيناديها، فبتتخطى الـ RLS.
+
+أسهل رد فعل: [[revoke]] من [[anon]] على الخمسة. جربناه: واحدة منهم وقّعت صفحة الكورسات العامة، وواحدة الـ revoke عليها معملش أي حاجة. الدرس بيفرّق بينهم.`,
+          example: R`docker exec -i pg-lab psql -U postgres -q < setup.sql
+docker exec -i pg-lab psql -U postgres -q < definer.sql
+docker exec -i pg-lab psql -U postgres < list.sql
+docker exec -i pg-lab psql -U postgres -c "set role anon" -c "select * from all_emails()"
+docker exec -i pg-lab psql -U postgres -c "revoke execute on function all_emails() from public, anon, authenticated"
+docker exec -i pg-lab psql -U postgres -c "set role anon" -c "select id, title from courses"`,
+          try: R`شغّل [[list.sql]] وبص على الخمس دوال. قبل ما تكمّل قراية: اكتب جنب كل واحدة «revoke» أو «سيبها»، وسبب في كلمتين. وبعدين قارن بالجدول اللي في الخلاصة.`,
+          deep: {
+            why: R`في Postgres أي دالة جديدة مسموح لكل الناس ينادوها ([[PUBLIC]]) من غير ما حد يكتب ده. ولو قاعدتك وراها API زي Supabase، كل دالة في [[public]] بتبقى endpoint: [[POST /rest/v1/rpc/<name>]]. دالة كتبتها لنفسك من سنة ممكن تكون مفتوحة للنت دلوقتي.`,
+            how: R`السؤال مش «هل anon يقدر يناديها؟»، السؤال «لو ناداها، هياخد إيه؟ ومين غيره محتاجها؟».
+
+**دالة trigger** (بترجّع [[trigger]]): Postgres بيسأل عن صلاحية [[EXECUTE]] وقت [[create trigger]]، مش كل مرة الـ trigger يشتغل. فالـ revoke آمن.
+
+**دالة جوه سياسة RLS:** بتتنادى **باسم اللي بيقرا الجدول**. الزائر لو ملوش صلاحية عليها، قرايته للجدول نفسه بتقع.
+
+**RPC بتفحص الدور جواها:** مفتوحة بالقصد، والحماية في أول سطر فيها.
+
+**دالة بترجّع داتا من غير ما تسأل مين بينادي:** دي الثغرة.`,
+            when: R`كل ما الـ linter يطلّع التحذير، وبعد أي migration فيه [[security definer]]. واعمل القايمة بالاستعلام اللي في الدرس، متعتمدش على ذاكرتك.`,
+            mistakes: R`[[revoke ... from anon]] بس: الصلاحية جاية من [[PUBLIC]] فمفيش حاجة بتتغير. تعمل revoke على دالة سياسة فالصفحة العامة تقع للزوار، وانت مسجّل دخول فمش شايف. تنسى [[set search_path = '']] في الدالة. تتجاهل التحذير كله لأن «معظمه عادي». وتحوّل الدالة لـ [[SECURITY INVOKER]] من غير ما تجرّب: دالة السياسة ممكن تدخل في لفة على نفسها أو متلاقيش صلاحية على الجدول اللي بتقراه.`
+          },
+          teach: R`## المعمل
+
+نفس [[setup.sql]] بتاع درس «اختبرت الصلاحيات بحساب أدمن» (فيه [[anon]] و [[authenticated]] و [[auth.uid()]] و [[is_admin()]])، وفوقه كورسات وأربع دوال:
+
+~~~sql definer.sql
+create table courses (id int primary key, title text, coach_id int, published boolean);
+insert into courses values (1,'HTML',2,true),(2,'CSS draft',2,false);
+create table course_log (course_id int, at timestamptz default now());
+create function my_coach_id() returns int language sql stable security definer set search_path = '' as
+  $$ select id from public.profiles where id = auth.uid() $$;
+create function log_course() returns trigger language plpgsql security definer set search_path = '' as
+  $$ begin insert into public.course_log(course_id) values (new.id); return new; end $$;
+create trigger courses_log after update on courses for each row execute function log_course();
+create function admin_stats() returns table (members bigint, attempts bigint) language plpgsql security definer set search_path = '' as
+  $$ begin
+    if not public.is_admin() then raise exception 'admins only' using errcode = '42501'; end if;
+    return query select (select count(*) from public.profiles), (select count(*) from public.attempts);
+  end $$;
+create function all_emails() returns setof text language sql security definer set search_path = '' as
+  $$ select email from auth.users $$;
+alter table courses enable row level security;
+create policy "public reads published" on courses for select using (published or coach_id = my_coach_id());
+create policy "coach edits" on courses for update using (coach_id = my_coach_id());
+grant select on courses to anon, authenticated; grant update on courses to authenticated;
+~~~
+
+---
+
+## ١. هات القايمة، ومعاها اللي محتاج تعرفه
+
+~~~sql list.sql
+select p.proname as function, p.prorettype::regtype as returns,
+       has_function_privilege('anon', p.oid, 'execute') as anon_can_call,
+       exists (select 1 from pg_policies where coalesce(qual, '') || coalesce(with_check, '') like '%' || p.proname || '(%') as used_in_policy
+from pg_proc p
+where p.pronamespace = 'public'::regnamespace and p.prosecdef
+order by 1;
+~~~
+
+~~~text الناتج
+  function   | returns | anon_can_call | used_in_policy 
+-------------+---------+---------------+----------------
+ admin_stats | record  | t             | f
+ all_emails  | text    | t             | f
+ is_admin    | boolean | t             | t
+ log_course  | trigger | t             | f
+ my_coach_id | integer | t             | t
+(5 rows)
+~~~
+
+- [[pg_proc]]: جدول النظام اللي فيه كل الدوال، و [[prosecdef]] = الدالة [[SECURITY DEFINER]].
+- [[has_function_privilege]]: السؤال الحقيقي، بعد حساب كل الـ grants (المباشر واللي جاي من [[PUBLIC]]).
+- [[pg_policies]]: نص شروط السياسات. بندوّر على اسم الدالة جواها.
+
+الخمسة [[t]]، ومحدش كتب [[grant]] لحد فيهم: ده الافتراضي. و [[returns]] مع [[used_in_policy]] بيقولولك النوع من غير ما تفتح الكود.
+
+---
+
+## ٢. كزائر: مين فيهم بيسرّب؟
+
+~~~text الناتج (set role anon)
+select * from all_emails();
+   all_emails   
+----------------
+ lina@lab.test
+ karim@lab.test
+ sara@lab.test
+ omar@lab.test
+(4 rows)
+
+select * from admin_stats();
+ERROR:  admins only
+~~~
+
+نفس التحذير على الاتنين، وواحدة بس ثغرة. [[admin_stats]] مفتوحة بس بتسأل «انت أدمن؟» في أول سطر، و [[all_emails]] مبتسألش حد.
+
+---
+
+## ٣. [[revoke from anon]] ومفيش حاجة حصلت
+
+~~~sql
+revoke execute on function all_emails() from anon;
+select has_function_privilege('anon', 'all_emails()', 'execute');
+revoke execute on function all_emails() from public, anon, authenticated;
+select has_function_privilege('anon', 'all_emails()', 'execute');
+~~~
+
+~~~text الناتج
+REVOKE
+ t
+REVOKE
+ f
+~~~
+
+أول [[REVOKE]] نجح ومغيّرش حاجة: [[anon]] مكانش عنده صلاحية باسمه أصلًا، كان بياخدها من [[PUBLIC]] (يعني «كل الناس»). وفي Supabase العكس كمان: فيه grants مكتوبة باسم [[anon]] و [[authenticated]]، فـ [[from public]] لوحدها مش كفاية هناك (من وثائق Supabase). اكتب التلاتة دايمًا، واتأكد بـ [[has_function_privilege]] مش بكلمة [[REVOKE]].
+
+~~~text بعدها، كزائر
+ERROR:  permission denied for function all_emails
+~~~
+
+---
+
+## ٤. دالة الـ trigger: revoke آمن
+
+~~~sql
+revoke execute on function log_course() from public, anon, authenticated;
+select set_config('request.jwt.claim.sub', '2', false);
+set role authenticated;
+update courses set title = 'HTML 5' where id = 1;
+reset role;
+select count(*) as logged from course_log;
+~~~
+
+~~~text الناتج
+REVOKE
+SET
+UPDATE 1
+RESET
+ logged 
+--------
+      1
+~~~
+
+المدرب ملوش أي صلاحية على [[log_course]]، والـ trigger اشتغل وسجّل. الفحص بيحصل عند **إنشاء** الـ trigger بس. وده بيبان لو دور تاني حاول يستخدمها:
+
+~~~text دور جديد اسمه builder، عنده create على public بس
+create trigger notes_log after insert on notes for each row execute function log_course();
+ERROR:  permission denied for function log_course
+~~~
+
+---
+
+## ٥. دالة السياسة: الـ revoke بيوقّع الموقع
+
+~~~sql
+begin;
+revoke execute on function my_coach_id() from public, anon;
+set local role anon;
+select id, title from courses;
+rollback;
+~~~
+
+~~~text الناتج
+ERROR:  permission denied for function my_coach_id
+~~~
+
+الزائر كان بيفتح صفحة الكورسات المنشورة. السياسة فيها [[published or coach_id = my_coach_id()]]، وهي بتتنفّذ باسمه هو، فبقى محتاج صلاحية على الدالة. ومن غير الـ revoke:
+
+~~~text الناتج
+ id | title  
+----+--------
+  1 | HTML 5
+~~~
+
+لو عملت ده على الإنتاج، هتجرّب وانت مسجّل دخول وتلاقيها شغالة (في Supabase [[authenticated]] ليه grant باسمه)، والزوار بس هما اللي شايفين خطأ.
+
+طيب ونسيبها مفتوحة؟ [[my_coach_id()]] بترجّع رقم **اللي بينادي** بس، والزائر بياخد [[null]]. مفيش معلومة بتطلع. لو عايز تسكّت الـ linter، انقل دوال السياسات لـ schema مش معروضة في الـ API (زي [[private]]) مع [[grant usage]] عليها: كده السياسة شغالة ومفيش endpoint.
+
+---
+
+## الخلاصة: الجدول
+
+| نوع الدالة | إزاي تعرفها | revoke؟ | ليه |
+|---|---|---|---|
+| trigger | [[returns = trigger]] | آه، من التلاتة | الصلاحية بتتفحص وقت إنشاء الـ trigger بس |
+| جوه سياسة على جدول عام | [[used_in_policy = t]] | **لأ** من [[anon]] | السياسة بتناديها باسم الزائر |
+| RPC بتفحص الدور جواها | [[admin_stats]] | من [[anon]] آه لو الزائر مش محتاجها، والتحذير على [[authenticated]] متوقع | الحماية جواها، والـ revoke سور تاني |
+| بترجّع داتا من غير فحص | [[all_emails]] | آه، فورًا | دي الثغرة. وبعدها ضيف فحص أو امسحها |
+
+وعشان الدوال الجديدة متبدأش مفتوحة: [[alter default privileges revoke execute on functions from public]] (تمرين ٣).`,
+          lines: [
+            R`الأدوار و [[auth.uid()]] والجداول من الدرس اللي قبله. لو الكونتينر لسه شغال عندك وفيه الجداول دي، عدّي السطر.`,
+            R`الكورسات والأربع دوال الجديدة.`,
+            R`القايمة: كل دالة [[SECURITY DEFINER]]، وبترجّع إيه، والزائر يقدر يناديها ولا لأ، ومستخدمة في سياسة ولا لأ.`,
+            R`كذا [[-c]] في نفس الأمر بيتنفّذوا في نفس الجلسة، فـ [[set role]] بتفضل شغالة للي بعدها. دي تجربة الزائر.`,
+            R`اقفلها على التلاتة: [[public]] (كل الناس) و [[anon]] و [[authenticated]].`,
+            R`والأهم: الصفحة العامة لسه شغالة للزائر بعد التعديل؟`,
+          ],
+          sol: R`[[admin_stats]]: سيبها (بتفحص جواها)، أو revoke من [[anon]] بس. [[all_emails]]: revoke فورًا. [[is_admin]] و [[my_coach_id]]: سيبهم، سياسات بتناديهم. [[log_course]]: revoke، دي trigger.
+
+اتشغّل على [[postgres:18]] بأدوار معمولة بنفس أسامي Supabase. نص تحذير الـ linter والـ grants الافتراضية بتاعة Supabase من وثائقهم.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** زميلك عمل [[revoke execute on function my_coach_id() from public, anon]]، وفتح صفحة الكورسات من حسابه ولقاها شغالة، وعمل deploy. مين اللي هيشوف المشكلة؟ وبأنهي رسالة؟ واكتب الأمرين اللي كان لازم يشغّلهم قبل الـ deploy.`, done: R`عرفت مين اللي مش هيشوفها وليه، والأمرين بيطلّعوا الـ error فعلًا.`, sol: R`~~~bash
+docker exec -i pg-lab psql -U postgres \
+  -c "begin" -c "revoke execute on function my_coach_id() from public, anon" \
+  -c "set local role anon" -c "select id, title from courses" -c "rollback"
+~~~
+
+~~~text الناتج
+BEGIN
+REVOKE
+SET
+ERROR:  permission denied for function my_coach_id
+ROLLBACK
+~~~
+
+الزوار من غير حساب بس. زميلك دخل كـ [[authenticated]]، ولو الـ grant باسم [[authenticated]] موجود (زي Supabase) الصفحة شغالة عنده. الأمرين المهمين هما [[set role anon]] ثم **نفس استعلام الصفحة**. و [[begin]] و [[rollback]] حواليهم عشان تجرّب الـ revoke من غير ما يفضل.` },
+            { lvl: 'تطبيق', t: R`**صلّح:** المدرب محتاج فعلًا إيميلات طلابه. امسح [[all_emails()]] واكتب [[my_member_emails()]]: بترجّع إيميلات طلاب اللي بينادي بس، والزائر ميقدرش يناديها. جرّبها بمدرب وبعضو عادي وبزائر.`, done: R`المدرب: إيميل واحد. العضو: صفر صفوف. الزائر: [[permission denied]].`, sol: R`~~~sql emails.sql
+drop function all_emails();
+create function my_member_emails() returns setof text
+language sql stable security definer set search_path = '' as $$
+  select u.email from auth.users u
+  join public.coach_members c on c.member_id = u.id
+  where c.coach_id = auth.uid()
+$$;
+revoke execute on function my_member_emails() from public, anon;
+grant execute on function my_member_emails() to authenticated;
+begin; select set_config('request.jwt.claim.sub', '2', true);
+set local role authenticated; select * from my_member_emails(); rollback;
+begin; select set_config('request.jwt.claim.sub', '4', true);
+set local role authenticated; select * from my_member_emails(); rollback;
+begin; set local role anon; select * from my_member_emails(); rollback;
+~~~
+
+~~~text الناتج (من غير سطور BEGIN و SET)
+ my_member_emails 
+------------------
+ sara@lab.test
+(1 row)
+
+ my_member_emails 
+------------------
+(0 rows)
+
+ERROR:  permission denied for function my_member_emails
+~~~
+
+لازم [[SECURITY DEFINER]] لأن [[authenticated]] ملوش صلاحية يقرا [[auth.users]]. فالشرط [[c.coach_id = auth.uid()]] هو كل الحماية: الدالة مبتاخدش رقم المدرب كـ parameter. لو كانت [[member_emails(coach_id int)]] كان أي عضو يبعت رقم مدرب تاني. و [[search_path = '']] بتخلّي كل اسم جواها لازم يتكتب بالـ schema، فمحدش يعمل جدول بنفس الاسم ويخدع الدالة.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** خلّي الدوال الجديدة تبدأ مقفولة. اعمل دالة قبل [[alter default privileges]] ودالة بعدها، واسأل عن صلاحية [[anon]] على الاتنين. وقول الأمر ده مبيعملش إيه.`, done: R`[[t]] و [[f]]، وجملة عن الدوال القديمة.`, sol: R`~~~sql
+create function hello() returns int language sql as 'select 1';
+alter default privileges revoke execute on functions from public;
+create function hello2() returns int language sql as 'select 1';
+select has_function_privilege('anon', 'hello()', 'execute') as before,
+       has_function_privilege('anon', 'hello2()', 'execute') as after;
+~~~
+
+~~~text الناتج
+ before | after 
+--------+-------
+ t      | f
+~~~
+
+حاجتين مبيعملهمش:
+
+- مبيلمسش الدوال الموجودة. [[hello()]] لسه مفتوحة، فالقايمة القديمة محتاجة [[revoke]] واحدة واحدة.
+- بينطبق على الدوال اللي **نفس الدور ده** بيعملها. لو الـ migrations بتشتغل بدور تاني، شغّله بـ [[for role <name>]].
+
+وبعده أي دالة سياسة جديدة على جدول عام لازم معاها [[grant execute ... to anon, authenticated]] صريح، وإلا هتقع في غلطة الخطوة ٥. ده تمن مقبول: النسيان بقى بيطلّع error واضح بدل ما يفتح باب.` },
+          ],
+          ref: [
+            { t: "Supabase Docs: Database advisors", url: "https://supabase.com/docs/guides/database/database-advisors" },
+            { t: "PostgreSQL Docs: CREATE FUNCTION, Writing SECURITY DEFINER Functions Safely", url: "https://www.postgresql.org/docs/current/sql-createfunction.html#SQL-CREATEFUNCTION-SECURITY" },
+            { t: "PostgreSQL Docs: CREATE TRIGGER", url: "https://www.postgresql.org/docs/current/sql-createtrigger.html" },
+            { t: "PostgreSQL Docs: ALTER DEFAULT PRIVILEGES", url: "https://www.postgresql.org/docs/current/sql-alterdefaultprivileges.html" },
+          ],
         }
       ]
     }

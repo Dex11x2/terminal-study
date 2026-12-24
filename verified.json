@@ -18249,6 +18249,11 @@
   "date": "2026-10-06",
   "on": "pt server in Docker 127.0.0.1"
  },
+ "sec|SECURITY DEFINER و anon": {
+  "hash": "bf72b6fa17ad",
+  "date": "2026-12-24",
+  "on": "docker postgres:18; docs: Supabase advisors"
+ },
  "sec|SSL Labs": {
   "hash": "12fc6f9afdee",
   "date": "2026-10-06",
