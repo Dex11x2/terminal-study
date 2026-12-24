@@ -195,6 +195,26 @@ after one undo: 70
 
 والسطر [[this.start ??= this.state]] هو اللي بيمسك «قبل» في أول حركة بس: [[??=]] بتكتب لو القيمة [[null]] أو [[undefined]].
 
+### والمستخدم داس Ctrl+Z وهو لسه ساحب
+
+~~~js
+import { History } from "./undo-lib.mjs";
+const h = new History("a");
+h.preview("b"); h.commit("1");
+h.preview("c");
+h.undo();
+console.log("undo in the middle of a drag:", h.state, "| waiting start:", h.start);
+h.commit("drag");
+console.log("after the button is released:", h.state, "|", h.past.map(s => s.name + ": " + s.before + " -> " + s.after).join(", "), "| redo:", h.future.length);
+~~~
+
+~~~text الناتج
+undo in the middle of a drag: a | waiting start: b
+after the button is released: a | drag: b -> a | redo: 0
+~~~
+
+التراجع شال خطوة قديمة والسحبة لسه مفتوحة، فلما الزرار اترفع اتكتبت خطوة غريبة من [[b]] لـ [[a]]، والـ redo ضاع. القاعدة: لو فيه حركة شغالة، Ctrl+Z معناها **إلغاء الحركة دي** ([[cancel()]] من حل «جرّب»)، مش تراجع عن اللي قبلها. فالاختصار يبقى: [[if (h.start !== null) h.cancel(); else h.undo();]].
+
 جرّبه (اسحب الصندوق، وبعدين تراجع):
 
 ~~~live 290 اسحب، وتراجع، وأعد
@@ -467,7 +487,7 @@ console.log(h.state, h.past.map(s => s.name).join(","), h.future.length);
 d 1,3 0
 ~~~
 
-بعد التراجعين إحنا عند [[a]]، والإعادة ودّتنا [[b]]. التعديل [[d]] مسح الإعادة (كان فيها 2)، فآخر [[redo]] مبتعملش حاجة. التاريخ: 1 و 3. الخطوة 2 ضاعت، وده سلوك كل البرامج المعروفة.` },
+بعد التراجعين إحنا عند [[a]]، والإعادة ودّتنا [[b]]. التعديل [[d]] مسح الإعادة (كان فيها 2)، فآخر [[redo]] مبتعملش حاجة. التاريخ: 1 و 3. الخطوة 2 ضاعت، وده سلوك أغلب البرامج (وفيه محررات زي vim بتحتفظ بالفرعين، بس ده تاريخ شكله شجرة مش قايمة).` },
             { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** تطبيق مهام بيعمل [[history.state.tasks.push(task)]] وبعدين [[history.commit("add task")]]، والتراجع مش شغال. صلّحه، واشرح لزميلك في سطرين ليه [[push]] هي المشكلة.`, done: R`إضافة مهمة بقت خطوة، والتراجع بيشيلها.`, sol: R`~~~js
 import { History } from "./undo-lib.mjs";
 const history = new History({ tasks: ["call the bank"] });
@@ -755,6 +775,12 @@ applyDiscount(0.1);
 console.log("after the discount:", invoice.total);
 addLine({ name: "lamp", price: 50, count: 1 });
 console.log("after a new line:  ", invoice.total);
+~~~
+
+~~~text الناتج
+start:              200
+after the discount: 180
+after a new line:   250
 ~~~
 
 [[total]] قيمة محسوبة: [[recount]] بتعيد حسابها من الأصناف، والأصناف متعرفش حاجة عن الخصم. الخصم اتكتب على الورقة، مش في المصدر.
@@ -1149,7 +1175,7 @@ try { openFile('{"version":9,"name":"x"}'); } catch (error) { console.log(error.
             R`رحلة رايح جاي: افتح واحفظ وافتح واحفظ، والنصين لازم يتطابقوا.`,
             R`ملف من المستقبل: لازم يترفض، والرسالة تتطبع.`,
           ],
-          try: R`شغّل المثال. وبعدين ضيف الإصدار ٤: كل ملاحظة كانت نص، وهتبقى [[{ text, done: false }]]. افتح ملف من كل إصدار من التلاتة القدام واتأكد إن الناتج واحد.`,
+          try: R`شغّل المثال. وبعدين ضيف الإصدار ٤: كل ملاحظة كانت نص، وهتبقى [[{ text, done: false }]]. افتح ملف من كل إصدار من التلاتة القديمة واتأكد إن الناتج واحد.`,
           sol: R`~~~text الناتج
 {"name":"trip","version":3,"theme":"light","pages":[{"title":"Page 1","notes":["tickets","hotel"]}]}
 round trip: true

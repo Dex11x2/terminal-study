@@ -292,12 +292,31 @@ the line itself, 8 neighbours:
 
 العَرَض: مستخدم ضغط بالأحمر على مساحة حمرا أصلًا، والصفحة وقفت. مفيش رسالة ولا حاجة في الـ console.
 
-التضييق: نفس الضغطة بلون تاني بتخلص على طول. الفرق الوحيد هو إن اللون الجديد = القديم. نجرّبها على ٤ خانات من غير سطر الحماية، ونوقفها بعد ١٠٠ ألف قراية:
+التضييق: نفس الضغطة بلون تاني بتخلص على طول. الفرق الوحيد هو إن اللون الجديد = القديم. نجرّبها على ٤ خانات من غير سطر الحماية، ونعدّ كام خانة طلعت من الـ stack، ونوقفها بعد ١٠٠ ألف:
+
+~~~js
+function reads(color, limit) {
+  const grid = [[".", "."], [".", "."]], from = ".", stack = [[0, 0]];
+  let count = 0;
+  while (stack.length > 0 && count < limit) {
+    const [r, c] = stack.pop();
+    count++;
+    if (grid[r]?.[c] !== from) continue;
+    grid[r][c] = color;
+    stack.push([r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]);
+  }
+  return count + " reads, " + (stack.length === 0 ? "done" : "still running with " + stack.length + " waiting");
+}
+console.log("another colour:", reads("o", 100000));
+console.log("same colour:   ", reads(".", 100000));
+~~~
 
 ~~~text الناتج
-another colour: done after 22 reads
-same colour: 100000 reads and still running
+another colour: 17 reads, done
+same colour:    100000 reads, still running with 166669 waiting
 ~~~
+
+بلون جديد: خانة الضغطة + ٤ جيران لكل خانة من الأربعة = ١٧ قراية وخلصت. وبنفس اللون الـ stack بيكبر بدل ما يفضى.
 
 السبب: بعد التلوين الخانة لسه [[=== from]]، فعلامة «اتزارت» اختفت، وكل خانة بترجّع جيرانها للأبد. الإصلاح سطر واحد قبل أي شغل: [[if (from === color) return 0;]].
 
@@ -685,7 +704,7 @@ console.log(fillWithGap(room, 3, 4, 1));`,
             R`جردل من غير سد: هيغرّق الصفحة.`,
             R`جردل بيسد فتحة عرضها 1.`,
           ],
-          try: R`شغّل المثال. وبعدين وسّع الباب لخانتين تلاتة (احذف [[#]] من الصف اللي فوقه واللي تحته)، وجرّب [[gap]] من 0 لـ 4. من عند أنهي رقم اللون بيقف؟`,
+          try: R`شغّل المثال. وبعدين وسّع الباب: بدّل آخر [[#]] في الصف اللي فوقه بـ [[.]] (باب بعرض 2)، وبعدين في الصف اللي تحته كمان (3). جرّب [[gap]] من 0 لـ 5 مع كل باب. أنهي رقم بيقفل، وأنهي رقم بيرجّع التسريب تاني؟ وليه؟`,
           sol: R`ناتج المثال: الأول غرّق، والتاني وقف عند الباب:
 
 ~~~text الناتج
@@ -705,18 +724,45 @@ oooooooooooooo
 ..............
 ~~~
 
-ولو جرّبت كل عرض باب مع كل [[gap]] على أوضة أكبر:
+وكل عرض باب مع كل [[gap]]، على الأوضة دي (ارتفاعها ٣ خانات) وعلى أوضة ارتفاعها ٩. الكود بيستورد من [[gap-lib.mjs]] (أول الشرح بيقول تعمله إزاي)، وبيبص على الخانة اللي برّه قدام الباب:
 
-~~~text الناتج
-gap 0 hole 1 leaks | hole 2 leaks | hole 3 leaks | hole 4 leaks | hole 5 leaks
-gap 1 hole 1 closed | hole 2 closed | hole 3 leaks | hole 4 leaks | hole 5 leaks
-gap 2 hole 1 closed | hole 2 closed | hole 3 leaks | hole 4 leaks | hole 5 leaks
-gap 3 hole 1 closed | hole 2 closed | hole 3 closed | hole 4 closed | hole 5 leaks
-gap 4 hole 1 closed | hole 2 closed | hole 3 closed | hole 4 closed | hole 5 leaks
-gap 5 hole 1 closed | hole 2 closed | hole 3 closed | hole 4 closed | hole 5 closed
+~~~js
+import { fillWithGap } from "./gap-lib.mjs";
+function room(high, hole) {
+  const first = Math.floor((high - hole) / 2);
+  const inside = Array.from({ length: high }, (_, r) => ".#........" + (r >= first && r < first + hole ? "." : "#") + "...");
+  const wall = ".##########...", empty = ".".repeat(14);
+  return [empty, wall, ...inside, wall, empty];
+}
+for (const high of [3, 9]) {
+  console.log("room " + high + " cells high");
+  for (let gap = 0; gap <= 5; gap++) {
+    const doors = [1, 2, 3, 4, 5].filter(hole => hole <= high);
+    const row = doors.map(hole => "door " + hole + " " + (fillWithGap(room(high, hole), 2 + Math.floor(high / 2), 5, gap).split("\n")[2 + Math.floor(high / 2)].endsWith("o") ? "leaks " : "closed"));
+    console.log("gap " + gap + ": " + row.join(" | "));
+  }
+}
 ~~~
 
-لاحظ إن [[gap 1]] بيسد باب بعرض 2 كمان، و [[gap 3]] بيسد 4: المسافة بتتقاس من الناحيتين، فخانة في باب بعرض 1 وخانة في باب بعرض 2 الاتنين جنب خط على طول ([[d = 3]]). الإعداد معناه «سد **على الأقل** العرض ده».`,
+~~~text الناتج
+room 3 cells high
+gap 0: door 1 leaks  | door 2 leaks  | door 3 leaks
+gap 1: door 1 closed | door 2 closed | door 3 leaks
+gap 2: door 1 closed | door 2 closed | door 3 leaks
+gap 3: door 1 leaks  | door 2 leaks  | door 3 leaks
+gap 4: door 1 leaks  | door 2 leaks  | door 3 leaks
+gap 5: door 1 leaks  | door 2 leaks  | door 3 leaks
+room 9 cells high
+gap 0: door 1 leaks  | door 2 leaks  | door 3 leaks  | door 4 leaks  | door 5 leaks
+gap 1: door 1 closed | door 2 closed | door 3 leaks  | door 4 leaks  | door 5 leaks
+gap 2: door 1 closed | door 2 closed | door 3 leaks  | door 4 leaks  | door 5 leaks
+gap 3: door 1 closed | door 2 closed | door 3 closed | door 4 closed | door 5 leaks
+gap 4: door 1 closed | door 2 closed | door 3 closed | door 4 closed | door 5 leaks
+gap 5: door 1 closed | door 2 closed | door 3 closed | door 4 closed | door 5 closed
+~~~
+
+- **في الأوضة الكبيرة:** [[gap 1]] بيسد باب بعرض 2 كمان، و [[gap 3]] بيسد 4. المسافة بتتقاس من الناحيتين، فخانة في باب بعرض 1 وخانة في باب بعرض 2 الاتنين جنب خط على طول ([[d = 3]]). الإعداد معناه «سد **على الأقل** العرض ده».
+- **في الأوضة الصغيرة:** من [[gap 3]] التسريب رجع. الحد بقى 6، وأوسع مكان في الأوضة مسافته 6 بالظبط، فمفيش ولا خانة «واسعة» والدالة رجعت للجردل العادي (سطر [[wide]]). يعني الإعداد الكبير مش أأمن: لازم يبقى أصغر من الأوضة نفسها.`,
           flag: "script",
           deep: {
             why: R`ده مثال على حركة بتتكرر في الخوارزميات: لما السؤال المباشر («فاضية ولا لأ؟») مش كفاية، احسب الأول رقم أغنى لكل خانة، وبعدين القرار يبقى سطر. نفس الجدول ينفع في «ابعد عن الحيطان وانت بتلاقي طريق»، وفي «اعمل حد حوالين النص»، وفي قياس سُمك خط.`,
@@ -935,7 +981,7 @@ test("300 random closed boxes: every gap paints as many cells as the plain fill"
 
 ### والحد اللي لسه موجود
 
-لو الفتحة جنب الطرف المدبب بالظبط، الطرف واللي برّه بيبقوا جيب واحد فيه مكان واسع، فالطرف بيفضل فاضي:
+لو الفتحة جنب الطرف المدبب بالظبط (نفس الخيمة، وناقص خانة من الأرض ناحية اليمين)، الطرف واللي برّه بيبقوا جيب واحد فيه مكان واسع، فالطرف بيفضل فاضي:
 
 ~~~text الناتج
 ...................
@@ -948,7 +994,7 @@ test("300 random closed boxes: every gap paints as many cells as the plain fill"
 ...................
 ~~~
 
-ده اختيار: نسيب حتة صغيرة المستخدم يكمّلها بضغطة، أحسن ما اللون يغرّق الصفحة. واكتب الحد ده في الوثائق، متسيبهوش مفاجأة.
+ده اختيار: نسيب حتة صغيرة المستخدم يكمّلها بضغطة، أحسن ما اللون يغرّق الصفحة. والحد التاني: إعداد أكبر من الأوضة نفسها بيرجّع الجردل العادي بتسريبه (جدول الأوضة الصغيرة في حل «جرّب»). اكتب الحدّين في الوثائق، متسيبهمش مفاجأة.
 
 ---
 
@@ -1033,7 +1079,7 @@ console.log("every cell against every wall:", slowMs.toFixed(1), "ms | two passe
 every cell against every wall: 19.3 ms | two passes: 2.3 ms | worst error: 5.7%
 ~~~
 
-الخطأ أقل من ٦٪، وفي فتحة عرضها خانات قليلة ده مش هيغيّر القرار. والوقت الفرق فيه بيكبر مع الصورة: الدقيقة بتضرب عدد الخانات في عدد الخطوط، والمرورين عدد الخانات بس.` },
+الخطأ أقل من ٦٪، وده أقصى خطأ في أي صورة مش في دي بس: أسوأ اتجاه هو القطر، و [[4 / 3 = 1.333]] بدل [[1.414]] يعني ناقص 5.7٪. وفي فتحة عرضها خانات قليلة ده مش هيغيّر القرار. والوقت الفرق فيه بيكبر مع الصورة: الدقيقة بتضرب عدد الخانات في عدد الخطوط، والمرورين عدد الخانات بس.` },
             { lvl: 'تحدي', t: R`**اشرحها:** زميلك اقترح حل أبسط: «نعمّل الخطوط سميكة بعرض الفتحة، ونلوّن عادي، وبعدين نرجّع الخطوط زي الأول». اكتب في ٤ سطور: ده بيساوي إيه في درسنا، وإيه اللي هيفضل ناقص؟`, done: R`ربطت التسميك بالشرط على المسافة، وقلت إيه اللي بيحصل للأركان.`, sol: R`إجابة نموذجية:
 
 «تسميك الخط بـ [[half]] خانة معناه إن أي خانة مسافتها أقل من أو تساوي [[half]] بقت خط. ده بالظبط شرط القلب [[d > wide]]، فالفتحة هتتقفل. بس لما نرجّع الخطوط لسُمكها، المكان اللي كان متغطّي بيفضل من غير لون: الحواف كلها والأطراف المدببة. فلازم خطوة الحواف وخطوة الجيوب برضه. والفايدة من جدول المسافات إنه بيتحسب مرة، وتقدر تجرّب أي [[gap]] من غير ما تعيد التسميك.»
@@ -1102,7 +1148,6 @@ console.log(fillWithGap(room, 3, 4, 1));`,
             { t: "MDN: Math.round()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/round" },
           ],
           pre: [
-            { to: "dsa/lerp و easing", why: R`الخلط بين بكسلين هو lerp` },
             { to: "js/canvas: ارسم أشكال وحرّكها", why: R`البكسل ومقاس الـ canvas الحقيقي` },
           ],
           desc: R`الصورة جدول أرقام، من 0 (أسود) لـ 255 (أبيض). فكل عملية عليها حساب، وكل حساب ممكن يغلط غلطة صغيرة متبانش غير بالعين.
@@ -1287,7 +1332,7 @@ grey pixels on the edge: bilinear 4, redrawn from the source 0
 ~~~
 
 - **nearest:** كرّر كل بكسل ٤ مرات. حادة، بس في الصور المايلة بتطلع سلالم.
-- **bilinear:** كل بكسل جديد خليط من أقرب ٤ بكسلات حسب قربه منهم (lerp مرتين: أفقي وبعدين رأسي). ناعمة، والحافة بقت ٤ درجات رمادي.
+- **bilinear:** كل بكسل جديد خليط من أقرب ٤ بكسلات حسب قربه منهم: مرة أفقي ومرة رأسي. والخلطة نفسها [[a * (1 - f) + b * f]]: لو [[f]] ربع، خد ٣ أرباع من [[a]] وربع من [[b]] (اسمها lerp، وليها درس في الوحدة الجاية). ناعمة، والحافة بقت ٤ درجات رمادي.
 - **redrawn:** منكبّرش الصورة أصلًا. نرجع للمصدر («الحافة عند 3») ونرسمه بالمقاس الجديد. حادة ومظبوطة.
 
 الدرس العام: **التحويل بعد ما الصورة اتجمعت بيخسر جودة، والتحويل على المصدر قبل التجميع لأ.** عشان كده SVG بيفضل حاد مع أي زوم، وعشان كده canvas لازم يتجهّز بـ [[devicePixelRatio]]. وفي محرر فيه رسمة فيكتور: لو بتخزّنها صورة وتكبّر الصورة، المستخدم هيشوف بكسلات رغم إن الملف نفسه فيكتور. ارسم من المصدر لما الزوم يثبت.
@@ -1637,7 +1682,7 @@ edited in place:    (nothing)
           flag: "script",
           deep: {
             why: R`أول ما البيانات تكبر، «احسب كل حاجة كل مرة» بتبدأ تتأخر: جدول بيتهته مع كل حرف، وتقرير بياخد دقيقة عشان فاتورة واحدة اتعدلت. والحل الغلط إنك تحسّن الحساب نفسه ٢٠٪. الحل الصح متعملوش أصلًا للي متغيّرش.`,
-            how: R`المقارنة من الناحيتين بتاخد [[O(n)]]، بس كل خطوة فيها مقارنة عنوانين، فـ ٢٠٠٠ عنصر حوالي ميكروثواني. والرسم هو الغالي: كل شكل فيه مئات البكسلات. فبنشتري شغل رخيص عشان نوفّر الغالي.
+            how: R`المقارنة من الناحيتين بتاخد [[O(n)]]، بس كل خطوة فيها مقارنة عنوانين وبس، فـ ٢٠٠٠ عنصر بياخدوا أجزاء صغيرة من المللي ثانية. والرسم هو الغالي: كل شكل فيه مئات البكسلات. فبنشتري شغل رخيص عشان نوفّر الغالي.
 
 المستطيل تقريب: ممكن يضم بكسلات متغيرتش، وده مش غلط، شوية شغل زيادة بس. المهم إنه عمره ما **ينقص** عن المتغيّر.`,
             when: R`لما القياس يقول إن إعادة الحساب هي الغالية، والتغييرات صغيرة بالنسبة للكل. لو كل حاجة بتتغير كل مرة (فيديو، لعبة)، الفرق مش هيوفّر حاجة. ولو العملية أصلًا مللي ثانية، سيبها كاملة: كود أبسط ومفيش باجات آثار.`,
@@ -1710,11 +1755,27 @@ edited in place:    (nothing)
 
 بنشيل المتشابه من الأول، والمتشابه من الآخر، واللي في النص هو المتغيّر. بسيطة، وبتجاوب صح على أغلب التعديلات اليومية: تغيير عنصر، أو إضافة، أو حذف.
 
-بص على [[two far changes]]: عنصرين بعيد عن بعض اتغيّروا، فكل اللي بينهم اتحسب متغيّر. مش غلط، بس بيضيّع الفايدة:
+بص على [[two far changes]]: عنصرين بعيد عن بعض اتغيّروا، فكل اللي بينهم اتحسب متغيّر. مش غلط، بس بيضيّع الفايدة. نقيسها على ٢٠٠٠ شكل، واحد من الأول وواحد من الآخر اتحركوا:
 
-~~~text الناتج
-two far edits, one update:  3988 shapes, 11.83 ms
-two far edits, two updates: 4 shapes, 4.99 ms
+~~~js
+import { W, H, PAGE, draw, changes, update } from "./dirty-lib.mjs";
+const shapes = Array.from({ length: 2000 }, (_, i) => ({ x: (i * 97) % W, y: (i * 61) % H, r: 6 + (i % 9), color: 1 + (i % 200) }));
+const one = shapes.with(3, { ...shapes[3], x: shapes[3].x + 5 });
+const both = one.with(1996, { ...one[1996], x: one[1996].x + 5 });
+const pixels = new Uint8Array(W * H);
+draw(pixels, shapes, PAGE);
+function median(run) {
+  const times = [];
+  for (let i = 0; i < 31; i++) { draw(pixels, shapes, PAGE); const start = performance.now(); run(); times.push(performance.now() - start); }
+  return times.sort((a, b) => a - b)[15].toFixed(2);
+}
+console.log("two far edits, one update: ", changes(shapes, both).length, "shapes,", median(() => update(pixels, shapes, both)), "ms");
+console.log("two far edits, two updates:", changes(shapes, one).length + changes(one, both).length, "shapes,", median(() => { update(pixels, shapes, one); update(pixels, one, both); }), "ms");
+~~~
+
+~~~text الناتج (Node 24 على ويندوز، وسيط ٣١ تشغيلة)
+two far edits, one update:  3988 shapes, 3.34 ms
+two far edits, two updates: 4 shapes, 0.13 ms
 ~~~
 
 الحل لو بتحصل كتير: حدّث بعد كل تعديل لوحده، أو اعمل مفتاح لكل عنصر وقارن بيه (اللي [[key]] في React بيعمله).
