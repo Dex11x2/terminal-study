@@ -3211,6 +3211,267 @@ t("good", "document.title = 'x'");
 t("call", "a(~bt~$__{x}~bt~);");
 t("module", "await 1;");`, expect: [R`good ok`, R`call missing ) after argument list`, R`module await is only valid`] },
           ],
+        },
+        {
+          cmd: "أداة بتقول «مفيش ناقص»",
+          title: R`الأداة قالت «مفيش ناقص» وهي مشافتش نص الداتا`,
+          pre: ["js/vm.Script على الصفحات المتصدّرة"],
+          learn: R`تعرف إن «صفر مشاكل» ممكن تعني «صفر حاجة اتفحصت»، وتخلّي أي أداة فحص تقول شافت كام وتقع لو العدد مش راكب.`,
+          out: R`قبل: «كل الصور موجودة»، وبعد: «شافت 6 صورة، ناقص 2».`,
+          desc: R`موقع وصفات، وكل وصفة ليها صورة. عندك سكربت في الـ CI بيتأكد إن كل صورة مكتوبة موجودة في الفولدر. بقاله شهور أخضر. وبالصدفة حد فتح «سلطة زبادي» ولقى مكان الصورة فاضي.
+
+شغّلت الفحص: «كل الصور موجودة». هو مكدبش، هو مشافش السلطة أصلًا.`,
+          example: R`grep -oh "photo:" recipes/*.js | wc -l
+node photos.mjs`,
+          try: R`خد أي فحص أخضر عندك، وخرّب حاجة بإيدك بشكل المفروض يمسكه. لسه أخضر؟ وبعدها خرّبها **بشكل كتابة تاني**.`,
+          deep: {
+            why: R`فحص مبيشوفش أسوأ من مفيش فحص: من غيره كنت هتبص بنفسك. و «مفيش ناقص» و «مدوّرتش» بيطلّعوا نفس السطر ونفس [[exit 0]].`,
+            how: R`الأداة بتلم الأسماء بـ regex، والـ regex بيوصف **شكل الكتابة** يوم ما اتكتب. أول ما حد يكتب نفس الداتا في سطر واحد، تختفي من غير error.
+
+والحل مش regex أذكى. الحل رقم تاني من **طريق مستقل**: لو الطريقين اختلفوا، واحد فيهم غلطان، ومينفعش تكمّل.`,
+            when: R`أي فحص بيلم حاجات وبعدها يحكم عليها: ترجمات ناقصة، لينكات، أيقونات، متغيرات بيئة. وأي مرة ناتجك «صفر».`,
+            mistakes: R`تصلّح الـ regex للحالة اللي ظهرت وتمشي. تعدّ بنفس الـ regex مرتين وتقول «راكبين». تطبع «تمام» من غير عدد. وتسكّت القديم بـ [[|| true]]، فيسكت الجديد معاه.`
+          },
+          teach: R`## المشروع
+
+~~~js recipes/soups.js
+export default [
+  {
+    name: "شوربة عدس",
+    minutes: 35,
+    photo: "lentil.jpg",
+  },
+  {
+    name: "شوربة طماطم",
+    minutes: 25,
+    photo: "tomato.jpg",
+  },
+];
+~~~
+
+~~~js recipes/salads.js
+export default [
+  { name: "سلطة بلدي", minutes: 10, photo: "baladi.jpg" },
+  { name: "سلطة زبادي", minutes: 5, photo: "yogurt.jpg" },
+];
+~~~
+
+~~~js recipes/sweets.js
+const rice = { name: "رز بلبن", minutes: 40, photo: "rice.jpg" };
+
+export default [
+  rice,
+  {
+    name: "بسبوسة",
+    minutes: 50,
+    photo: "basbousa.jpg",
+  },
+];
+~~~
+
+و [[images/]] فيه ٤ صور: [[lentil]] و [[tomato]] و [[baladi]] و [[basbousa]]. يعني فيه صورتين ناقصين بجد. والأداة:
+
+~~~js photos.mjs
+import fs from "node:fs";
+
+const wanted = [];
+for (const file of fs.readdirSync("recipes")) {
+  const text = fs.readFileSync($__btrecipes/$__{file}$__bt, "utf8");
+  for (const m of text.matchAll(/^\s*photo: "([^"]+)"/gm)) wanted.push(m[1]);
+}
+const missing = wanted.filter((p) => !fs.existsSync($__btimages/$__{p}$__bt));
+console.log(missing.length ? $__btناقص: $__{missing.join(", ")}$__bt : "كل الصور موجودة");
+process.exitCode = missing.length ? 1 : 0;
+~~~
+
+~~~text node photos.mjs
+كل الصور موجودة
+~~~
+
+---
+
+## التضييق
+
+**١. متقراش الأداة الأول. عدّ من طريق تاني.** لو بدأت بالكود هتقتنع بيه، لأنه مكتوب كويس.
+
+~~~bash
+grep -oh "photo:" recipes/*.js | wc -l     # 6
+grep -cE '^\s*photo:' recipes/*.js         # نفس شكل اللي الأداة بتدوّر عليه
+~~~
+
+~~~text
+6
+recipes/salads.js:0
+recipes/soups.js:2
+recipes/sweets.js:1
+~~~
+
+ستة في الملفات، والأداة شايفة تلاتة. و [[salads.js]] بصفر: ملف كامل مش موجود بالنسبة لها.
+
+**٢. دلوقتي اقرا الـ regex:** [[^\s*photo:]]. [[^]] مع [[m]] معناها **أول السطر**. وفي السلطات [[photo:]] في نص السطر.
+
+**السبب:** الـ regex مش غلط في اللي بيقوله. هو بيفترض إن كل الناس هتكتب زي [[soups.js]]، ومفيش حاجة بتتأكد من الافتراض ده.
+
+---
+
+## الحل: اقرا الداتا، وعدّها من طريق تاني
+
+~~~js photos-fixed.mjs
+import fs from "node:fs";
+
+const WAITING = 2; // دين قديم: الرقم ده بينزل بس
+
+const wanted = [];
+let mentions = 0;
+for (const file of fs.readdirSync("recipes")) {
+  const { default: recipes } = await import($__bt./recipes/$__{file}$__bt);
+  for (const r of recipes) wanted.push(r.photo);
+  mentions += fs.readFileSync($__btrecipes/$__{file}$__bt, "utf8").split("photo:").length - 1;
+}
+
+if (wanted.length !== mentions) {
+  console.log($__btالأداة شافت $__{wanted.length} صورة، والملفات فيها $__{mentions}. متصدّقش النتيجة.$__bt);
+  process.exit(2);
+}
+
+const missing = wanted.filter((p) => !fs.existsSync($__btimages/$__{p}$__bt));
+console.log($__btشافت $__{wanted.length} صورة، ناقص $__{missing.length} (المسموح $__{WAITING}): $__{missing.join(", ")}$__bt);
+if (missing.length > WAITING) process.exitCode = 1;
+if (missing.length < WAITING) console.log($__btانزل بـ WAITING لـ $__{missing.length}$__bt);
+~~~
+
+~~~text node photos-fixed.mjs
+شافت 6 صورة، ناقص 2 (المسموح 2): yogurt.jpg, rice.jpg
+~~~
+
+- **[[import]] بدل regex:** الملفات دي JavaScript، فخلّي JavaScript تقراها. سطر واحد، سطرين، متغير: كله بيوصل نفس الـ object.
+- **[[mentions]] من نص الملف:** طريق غبي ومختلف. قيمته إنه مبيغلطش بنفس الطريقة.
+- **exit 2 غير exit 1:** ١ يعني «لقيت ناقص»، و ٢ يعني «معرفتش أفحص».
+- **[[WAITING]]:** اكتشفنا صورتين قدام ومش هنصوّرهم النهارده. بدل ما نقفل الفحص، بنسجّل الدين كرقم بينزل بس. أي صورة ناقصة جديدة بتوقّعه.
+
+**اللي اترفض:** نشيل [[^]] من الـ regex. هيمسك السلطات، وهيقع على أول واحد يكتب [[photo: 'x.jpg']] أو يبعت القيمة في متغير. جرّبناه في التمرين التاني.
+
+**التأكيد:** امسح صورة موجودة وشغّل: لازم يقع. فحص عمره ما وقع قدامك، انت متعرفش إذا كان شغال.`,
+          lines: [
+            R`عدّ كلمة [[photo:]] في كل الملفات، مهما كان مكانها في السطر. [[-o]] بيطلّع كل مرة في سطر، و [[-h]] من غير اسم الملف.`,
+            R`شغّل الأداة، وقارن: هي شافت كام؟ لو مبتقولش، دي أول حاجة تصلّحها.`,
+          ],
+          sol: R`لو الفحص فضل أخضر بعد ما خرّبت، انت لقيت الحالة دي عندك. لو وقع، جرّب نفس التخريب بشكل كتابة تاني: سطر واحد، أو [[']] بدل ["]، أو قيمة جاية من متغير.
+
+اتجرّب على Node 24 على ويندوز، و [[grep]] من Git Bash.`,
+          practice: [
+            { lvl: 'سريع', t: R`**العدّاد نفسه بيغلط.** زميلك عدّ بـ [[grep -c "photo:"]] في الملف ده وطلعله رقم، وانت بـ [[grep -o … | wc -l]] وطلعلك رقم تاني. مين صح؟
+
+~~~js one.js
+export default [{ photo: "a.jpg" }, { photo: "b.jpg" }];
+~~~`, done: R`رقمين مختلفين، وعارف كل واحد بيعدّ إيه.`, sol: R`~~~text
+grep -c "photo:" one.js              1
+grep -o "photo:" one.js | wc -l      2
+~~~
+
+[[-c]] بيعدّ **السطور** اللي فيها الكلمة، و [[-o]] بيطلّع كل مرة لوحدها. الملف سطر واحد فيه صورتين.
+
+نفس الفخ بتاع الأداة: الاتنين بيفترضوا إن السطر = حاجة واحدة. قبل ما تقارن رقمين، اتأكد إنهم بيعدّوا نفس الحاجة.` },
+            { lvl: 'تطبيق', t: R`**اختبر الأداة نفسها:** اختبار بيكتب نفس الوصفة، بصورة مش موجودة، بأربع أشكال كتابة، ويشغّل الأداة على كل شكل في فولدر مؤقت. لازم الأداة تقول اسم الصورة، أو تقول «متصدّقش». شغّله على القديمة والجديدة.`, done: R`القديمة عدّت في شكل واحد من أربعة، والجديدة في الأربعة.`, sol: R`~~~js shapes.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+
+// نفس الوصفة، بصورة مش موجودة، مكتوبة بأربع أشكال
+const SHAPES = {
+  "سطر لكل خاصية": 'export default [\n  {\n    name: "x",\n    photo: "gone.jpg",\n  },\n];\n',
+  "كله في سطر": 'export default [{ name: "x", photo: "gone.jpg" }];\n',
+  "single quotes": "export default [\n  {\n    photo: 'gone.jpg',\n  },\n];\n",
+  "من متغير": 'const photo = "gone.jpg";\nexport default [{ name: "x", photo }];\n',
+};
+const tool = path.resolve(process.env.TOOL ?? "photos.mjs");
+
+for (const [shape, source] of Object.entries(SHAPES)) {
+  test(shape, () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shapes-"));
+    fs.mkdirSync(path.join(dir, "recipes"));
+    fs.writeFileSync(path.join(dir, "package.json"), '{ "type": "module" }');
+    fs.writeFileSync(path.join(dir, "recipes", "one.js"), source);
+    fs.copyFileSync(tool, path.join(dir, "tool.mjs"));
+    let out = "";
+    try {
+      out = execFileSync("node", ["tool.mjs"], { cwd: dir, encoding: "utf8", stdio: "pipe" });
+    } catch (e) {
+      out = e.stdout;
+    }
+    fs.rmSync(dir, { recursive: true });
+    assert.match(out, /gone\.jpg|متصدّقش/);
+  });
+}
+~~~
+
+~~~text
+node --test shapes.test.mjs
+ok 1 - سطر لكل خاصية
+not ok 2 - كله في سطر
+not ok 3 - single quotes
+not ok 4 - من متغير
+
+TOOL=photos-fixed.mjs node --test shapes.test.mjs
+ok 1 - سطر لكل خاصية
+ok 2 - كله في سطر
+ok 3 - single quotes
+ok 4 - من متغير
+~~~
+
+الشكل الرابع ([[{ name: "x", photo }]]) مثير: [[import]] شاف صورة، وعدّاد النص مشافش [[photo:]] ولا مرة. العددين اختلفوا، فالأداة قالت «متصدّقش النتيجة» وخرجت بـ 2. إنذار زيادة، بس بصوت عالي، وده الاتجاه الصح للغلط.
+
+في PowerShell: [[$env:TOOL = "photos-fixed.mjs"; node --test shapes.test.mjs]].` },
+            { lvl: 'تحدي', t: R`**الرقم المسموح فيه خرم:** حد صوّر الزبادي وفي نفس اليوم مسح صورة الطماطم بالغلط. [[WAITING = 2]] هتقول إيه؟ جرّبها، واعمل نسخة بتمسك الحالة دي.`, done: R`النسخة القديمة خضرا، والجديدة قالت اسم الصورة الجديدة الناقصة واللي اتحلّت.`, sol: R`الرقم بيقارن عدد بعدد: واحدة اتحلّت وواحدة اتكسرت، والمجموع ٢. سجّل **الأسامي** مش العدد:
+
+~~~json waiting.json
+["yogurt.jpg", "rice.jpg"]
+~~~
+
+~~~js names.mjs
+import fs from "node:fs";
+
+const waiting = JSON.parse(fs.readFileSync("waiting.json", "utf8"));
+
+const wanted = [];
+for (const file of fs.readdirSync("recipes")) {
+  const { default: recipes } = await import($__bt./recipes/$__{file}$__bt);
+  wanted.push(...recipes.map((r) => r.photo));
+}
+const missing = wanted.filter((p) => !fs.existsSync($__btimages/$__{p}$__bt));
+
+const fresh = missing.filter((p) => !waiting.includes(p));
+const done = waiting.filter((p) => !missing.includes(p));
+if (fresh.length) console.log($__btناقص جديد: $__{fresh.join(", ")}$__bt);
+if (done.length) console.log($__btاتحلّ، شيله من waiting.json: $__{done.join(", ")}$__bt);
+if (!fresh.length && !done.length) console.log($__btمفيش جديد، ومستني $__{waiting.length}$__bt);
+process.exitCode = fresh.length || done.length ? 1 : 0;
+~~~
+
+~~~text بعد ما اتبدّلوا
+node photos-fixed.mjs
+شافت 6 صورة، ناقص 2 (المسموح 2): tomato.jpg, rice.jpg      (exit 0)
+
+node names.mjs
+ناقص جديد: tomato.jpg
+اتحلّ، شيله من waiting.json: yogurt.jpg                     (exit 1)
+~~~
+
+ووقوعه على «اتحلّ» مقصود: القايمة لازم تفضل صادقة. لو سيبت [[yogurt.jpg]] فيها، ولو اتمسحت بعد شهر، محدش هيعرف.
+
+**امتى الرقم يكفي؟** لما الدين كبير (٩٠٠ حاجة) والقايمة هتبقى ضوضا في كل commit. بس اعرف إن فيه الخرم ده. وفي النسخة الحقيقية سيب معاه فحص العددين اللي في [[photos-fixed.mjs]]؛ هنا اتشال عشان الفرق يبان.` },
+          ],
+          ref: [
+            { t: "MDN: Input boundary assertion ^ and the m flag", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Input_boundary_assertion" },
+            { t: "MDN: import()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import" },
+            { t: "man7: grep(1)", url: "https://man7.org/linux/man-pages/man1/grep.1.html" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: "const text = 'export default [\\n  { name: \"a\", photo: \"a.jpg\" },\\n  { name: \"b\", photo: \"b.jpg\" },\\n];';\nconst seen = [...text.matchAll(/^\\s*photo: \"([^\"]+)\"/gm)].length;\nconst real = text.split('photo:').length - 1;\nconsole.log(seen, real);", expect: ["0 2"] },
+          ],
         }
       ]
     }
