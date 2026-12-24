@@ -15,7 +15,7 @@ const units = [
   ['Ich möchte mich anmelden', 'Ich würde gern ein Konto eröffnen', 'Dieses Paket geht nach Ägypten', 'Gehört das Ihnen?', 'Wie sagt man das auf Deutsch?', 'Wohnen, die Wohnung, der Bewohner', 'Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2', 'Echtes Gespräch: Hassan mit Doppel-S, bitte!'],
   ['Was machst du in deiner Freizeit?', 'Hast du ein Haustier?', 'Was kommt heute im Fernsehen?', 'Ich suche das im Internet', 'Prüfung: Freizeit und Medien', 'Echtes Gespräch: Hast du Lust auf ein Picknick?'],
   ['Wollen wir uns duzen?', 'Können Sie mich bitte korrigieren?', 'So lerne ich Wörter und Grammatik', 'Ich verstehe das Wichtigste', 'Kannst du das kurz übersetzen?', 'Prüfung: Kurs und Lernen', 'Echtes Gespräch: Moment mal, wie heißt das noch?'],
-  ['Mein Sohn ist heute krank', 'Ich komme zur Beratung', 'Ich habe eine neue Adresse', 'Bitte Schutzbrille tragen!', 'Prüfung: Schule, Bank, Arbeit'],
+  ['Mein Sohn ist heute krank', 'Ich komme zur Beratung', 'Ich habe eine neue Adresse', 'Bitte Schutzbrille tragen!', 'Prüfung: Schule, Bank, Arbeit', 'Echtes Gespräch: Meine Karte funktioniert nicht!'],
   ['Grammatik auf einen Blick', 'Modelltest 1', 'Modelltest 2', 'Modelltest 3', 'Modelltest 4: ÖSD', 'Modelltest 5: telc'],
 ];
 const alias = {};

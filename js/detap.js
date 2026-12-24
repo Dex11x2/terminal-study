@@ -983,6 +983,9 @@ beschreibt | beschreiben | يصف
 innen | - | في الداخل
 geholfen | helfen | ساعد (hat geholfen)
 Fehlern | der Fehler | الخطأ (الجمع: die Fehler، وفي Dativ: den Fehlern)
+angerufen | anrufen | اتصل (هاتفيًا)
+gesperrt | sperren | موقوف
+Patrone | Patrone | خرطوشة الحبر
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){

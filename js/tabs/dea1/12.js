@@ -1806,6 +1806,342 @@ Bitte zuerst die Wand kontrollieren: Gibt es dort Kabel?
           ],
         },
         {
+          cmd: "Echtes Gespräch: Meine Karte funktioniert nicht!",
+          title: "محادثة حقيقية: تشرح مشكلة على الهاتف وتطلب حلًا",
+          pre: ["dea1/Ich habe eine neue Adresse", "dea1/Mein Sohn ist heute krank"],
+          desc: R`بطاقة لا تعمل، أو جهاز معطّل، أو فاتورة فيها خطأ: كل أسبوع تقريبًا تحتاج إلى أن تشرح مشكلة لشخص لا يعرفك، وكثيرًا ما يكون ذلك بالهاتف. هنا تتعلم من كريم طريقة في خمس خطوات تناسب أي مشكلة: سمِّ الشيء، قل ما به، ومنذ متى وماذا جرّبت، اطلب المساعدة، ثم اقبل الحل أو اطلب غيره.
+
+الجمل الأهم: [[Ich habe ein Problem mit …]] و [[Was kann ich jetzt machen?]] و [[Gibt es eine andere Lösung?]]`,
+          teach: R`## الموقف
+
+كريم واقف أمام الصرّاف الآلي، ويحتاج إلى نقود الآن، والآلة لا تقبل بطاقته. فيتصل بالبنك. بعد الدرس ستستطيع أن تشرح مشكلة بالهاتف بجمل قصيرة مرتبة، وأن تطلب حلًا آخر حين لا يناسبك الحل الأول.
+
+## المحادثة: على الهاتف مع البنك
+
+استمع أولًا دون أن تقرأ: لماذا لا تعمل البطاقة؟
+
+~~~de Berger=f Karim=m Am Geldautomaten
+Berger: Stadtbank Bonn, Berger, guten Tag! Was kann ich für Sie tun? || بنك مدينة بون، معك بيرغر، طاب يومك! كيف يمكنني أن أساعدك؟
+Karim: Guten Tag, hier ist Karim Hassan. Ich habe ein Problem mit meiner Karte. || طاب يومك، معك كريم حسن. لديّ مشكلة في بطاقتي.
+Berger: Was ist denn das Problem, Herr Hassan? || ما المشكلة يا سيد حسن؟
+Karim: Ich stehe am Geldautomaten und brauche Geld, aber meine Karte funktioniert nicht. || أنا واقف أمام الصرّاف الآلي وأحتاج إلى نقود، لكن بطاقتي لا تعمل.
+Berger: Seit wann funktioniert sie nicht? || منذ متى لا تعمل؟
+Karim: Seit heute. Gestern war noch alles in Ordnung. || منذ اليوم. أمس كان كل شيء على ما يرام.
+Berger: Haben Sie es noch einmal probiert? || هل جرّبت مرة أخرى؟
+Karim: Ja, dreimal! Können Sie mir bitte helfen? || نعم، ثلاث مرات! هل يمكنك أن تساعديني من فضلك؟
+Berger: Ja, gern. Sagen Sie mir bitte: Was steht auf der Karte? || نعم، بكل سرور. قل لي من فضلك: ماذا كُتب على البطاقة؟
+Karim: Moment … Da steht mein Name, und da steht … „Stadtbibliothek Bonn“. Oh nein! || لحظة … مكتوب اسمي، ومكتوب … «مكتبة مدينة بون». يا إلهي!
+Berger: Herr Hassan, mit dieser Karte bekommen Sie Bücher, aber kein Geld! || يا سيد حسن، بهذه البطاقة تحصل على كتب، لا على نقود!
+Karim: Das ist mir sehr peinlich! Die zwei Karten sind beide blau. || هذا محرج جدًا لي! البطاقتان كلتاهما زرقاوان.
+~~~
+
+~~~quiz Haben Sie das verstanden? (هل فهمت المشكلة؟)
+? Warum bekommt Karim kein Geld? || لماذا لا يحصل كريم على نقود؟
+- Der Geldautomat ist kaputt.
+- Er hat die falsche Karte. *
+- Die Bank ist geschlossen.
+> في يده بطاقة المكتبة، وهي زرقاء مثل بطاقة البنك.
+? Und was ist jetzt das neue Problem? || وما المشكلة الجديدة الآن؟
+- Wo ist die Bankkarte? *
+- Wo ist der Geldautomat?
+- Wo ist die Stadtbank?
+> إن كانت هذه بطاقة المكتبة، فأين بطاقة البنك؟ خمّن، ثم استمع إلى الجزء الثاني.
+~~~
+
+## المحادثة: وأين بطاقة البنك؟
+
+~~~de Berger=f Karim=m Die Lösung
+Berger: Kein Problem. Aber wo ist dann Ihre Bankkarte? || لا مشكلة. لكن أين بطاقة البنك إذن؟
+Karim: Sie ist nicht in meiner Tasche! Was kann ich jetzt machen? || ليست في حقيبتي! ماذا يمكنني أن أفعل الآن؟
+Berger: Wo waren Sie gestern? || أين كنت أمس؟
+Karim: In der Bibliothek. Vielleicht liegt sie noch dort. || في المكتبة. ربما ما زالت هناك.
+Berger: Dann rufen Sie bitte dort an. Und ich sperre die Karte. || إذن اتصل بهم من فضلك. وأنا سأوقف البطاقة.
+Karim: Ja, bitte! Und wie lange dauert es mit der neuen Karte? || نعم، من فضلك! وكم تستغرق البطاقة الجديدة؟
+Berger: Ungefähr fünf Tage. || خمسة أيام تقريبًا.
+Karim: Das ist leider zu lange. Ich muss heute einkaufen. Gibt es eine andere Lösung? || هذه مدة طويلة للأسف. يجب أن أتسوّق اليوم. هل يوجد حل آخر؟
+Berger: Ja. Kommen Sie mit Ihrem Pass in die Filiale. Dann bekommen Sie hier Geld. || نعم. تعالَ إلى الفرع ومعك جواز سفرك، وستحصل على نقود هنا.
+Karim: Sehr gut, das mache ich! Wie lange haben Sie heute geöffnet? || ممتاز، سأفعل ذلك! إلى متى تفتحون اليوم؟
+Berger: Bis sechzehn Uhr. Und bitte mit dem Pass, nicht mit dem Bibliotheksausweis! || حتى الساعة الرابعة عصرًا. ومعك الجواز من فضلك، لا بطاقة المكتبة!
+Karim: Keine Angst! Vielen Dank für Ihre Hilfe! || لا تقلقي! شكرًا جزيلًا على مساعدتك!
+~~~
+
+## هل فهمت؟
+
+~~~hear Berger=f Karim=m Richtig verstanden? (هل فهمت المحادثتين؟)
+Karim: Moment … Da steht mein Name, und da steht … „Stadtbibliothek Bonn“. Oh nein! || لحظة … مكتوب اسمي، ومكتوب … «مكتبة مدينة بون». يا إلهي!
+? Welche Karte hat Karim in der Hand? || أيّ بطاقة في يد كريم؟
+- die Karte von der Bibliothek * || بطاقة المكتبة
+- die Karte von der Bank || بطاقة البنك
+- die Fahrkarte || تذكرة السفر
+Karim: Seit heute. Gestern war noch alles in Ordnung. || منذ اليوم. أمس كان كل شيء على ما يرام.
+? Seit wann hat Karim das Problem? || منذ متى عند كريم هذه المشكلة؟
+- seit gestern || منذ أمس
+- seit einer Woche || منذ أسبوع
+- seit heute * || منذ اليوم
+Karim: Das ist leider zu lange. Ich muss heute einkaufen. Gibt es eine andere Lösung? || هذه مدة طويلة للأسف. يجب أن أتسوّق اليوم. هل يوجد حل آخر؟
+? Warum kann Karim nicht fünf Tage warten? || لماذا لا يستطيع كريم أن ينتظر خمسة أيام؟
+- Er muss die Miete bezahlen. || يجب أن يدفع الإيجار.
+- Er muss heute einkaufen. * || يجب أن يتسوّق اليوم.
+- Er fährt morgen nach Kairo. || سيسافر غدًا إلى القاهرة.
+Berger: Ja. Kommen Sie mit Ihrem Pass in die Filiale. Dann bekommen Sie hier Geld. || نعم. تعالَ إلى الفرع ومعك جواز سفرك، وستحصل على نقود هنا.
+? Was soll Karim mitbringen? || ماذا يجب أن يُحضر كريم معه؟
+- den Pass * || جواز السفر
+- die alte Karte || البطاقة القديمة
+- ein Foto || صورة
+~~~
+
+## المهارة: المشكلة في خمس خطوات
+
+| الخطوة | الجملة | كما قال كريم |
+|---|---|---|
+| ١. سمِّ الشيء | [[Ich habe ein Problem mit …]] | [[… mit meiner Karte.]] |
+| ٢. ما به؟ | [[… funktioniert nicht.]] / [[… ist weg.]] | [[Meine Karte funktioniert nicht.]] |
+| ٣. منذ متى؟ وماذا جرّبت؟ | [[Seit …]] / [[Ich habe schon …]] | [[Seit heute.]] / [[Ja, dreimal!]] |
+| ٤. اطلب المساعدة | [[Können Sie mir bitte helfen?]] / [[Was kann ich jetzt machen?]] | الجملتان |
+| ٥. ردّ على الحل | [[Sehr gut, das mache ich!]] / [[Das ist leider …]] | الجملتان |
+
+**بعد [[mit]] يأتي Dativ:** [[mit dem Drucker]] و [[mit meinem Handy]] و [[mit meiner Karte]] و [[mit den Schlüsseln]].
+
+### ما به الشيء؟ اختر الجملة الدقيقة
+
+| المشكلة | الجملة |
+|---|---|
+| الجهاز لا يعمل | [[Der Drucker funktioniert nicht.]] |
+| مكسور أو تالف | [[Das Fenster ist kaputt.]] |
+| ضاع | [[Meine Karte ist weg.]] |
+| ناقص | [[Hier fehlt eine Seite.]] |
+| فيه خطأ (رقم أو حساب) | [[Die Rechnung stimmt nicht.]] |
+
+### من الأكثر تهذيبًا إلى الودّي
+
+| الموقف | تطلب المساعدة | ترفض حلًا لا يناسبك |
+|---|---|---|
+| رسمي: بنك أو مكتب | [[Könnten Sie mir bitte helfen?]] | [[Das ist leider zu lange. Gibt es eine andere Lösung?]] |
+| عادي: متجر أو مدرسة | [[Können Sie mir bitte helfen?]] | [[Das geht bei mir leider nicht. Geht es auch anders?]] |
+| ودّي: صديق أو زميل | [[Kannst du mir kurz helfen?]] | [[Hm, das geht leider nicht. Hast du noch eine Idee?]] |
+
+[[Könnten Sie …?]] صيغة ألطف من [[Können Sie …?]]: احفظها جملة جاهزة. و [[denn]] في سؤال السيدة بيرغر ([[Was ist denn das Problem?]]) كلمة صغيرة تجعل السؤال ودّيًا: افهمها حين تسمعها.
+
+**لا ترفض وتسكت.** سرّ الخطوة الخامسة ثلاث قطع: ما لا يناسبك ([[leider zu lange]])، ثم السبب ([[Ich muss heute einkaufen.]])، ثم السؤال ([[Gibt es eine andere Lösung?]]). السبب هو ما جعل السيدة بيرغر تقترح الفرع.
+
+**نغمة الصوت:** قل المشكلة بهدوء وبصوت هابط في آخر الجملة: [[Meine Karte funktioniert nicht.]] واضغط على الكلمة المهمة، مثل [[heute]] في [[Ich muss heute einkaufen.]] الصوت العالي يُسمع هنا لومًا للموظف، لا وصفًا للمشكلة.
+
+~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
+? Ihr Handy ist an, aber Sie hören nichts. Was sagen Sie im Geschäft? || هاتفك مفتوح لكنك لا تسمع شيئًا. ماذا تقول في المتجر؟
+- Mein Handy arbeitet nicht.
+- Ich habe ein Problem mit meinem Handy. Ich höre nichts. *
+- Mein Handy ist weg.
+> سمِّ الشيء ثم قل ما به. و [[arbeiten]] للناس، والجهاز [[funktioniert]].
+? Der Techniker kann erst in zwei Wochen kommen. Was hilft Ihnen? || الفنّي لا يستطيع أن يأتي قبل أسبوعين. أيّ جواب يساعدك؟
+- Das ist leider zu spät, wir haben kein warmes Wasser. Gibt es eine andere Lösung? *
+- Nein, das ist sehr schlecht!
+- Okay, dann nicht.
+> رفض لطيف، ثم السبب، ثم سؤال عن حل آخر.
+? Sie haben zwei Kaffee getrunken, aber auf der Rechnung stehen drei. Was sagen Sie? || شربتما فنجانين من القهوة، وفي الفاتورة ثلاثة. ماذا تقول؟
+- Die Rechnung ist weg.
+- Die Rechnung funktioniert nicht.
+- Entschuldigung, die Rechnung stimmt nicht. *
+> [[stimmt nicht]] للأرقام والمعلومات الخاطئة.
+~~~
+
+~~~fill Ergänzen Sie: Problem, funktioniert, Seit, helfen, Lösung. (أكمل)
+Guten Tag, ich habe ein [Problem] mit der Waschmaschine. || طاب يومك، لديّ مشكلة في الغسّالة.
+Sie [funktioniert] nicht. Das Wasser bleibt kalt. || إنها لا تعمل. الماء يبقى باردًا.
+„Seit wann?“ – „[Seit] zwei Tagen.“ || «منذ متى؟» – «منذ يومين.»
+Können Sie mir bitte schnell [helfen]? || هل يمكنك أن تساعدني بسرعة من فضلك؟
+Am Montag bin ich nicht da. Gibt es eine andere [Lösung]? || لست موجودًا يوم الاثنين. هل يوجد حل آخر؟
+~~~
+
+~~~order Ordnen Sie. (رتّب الكلمات)
+Ich / habe / ein Problem / mit / meinem Konto. || لديّ مشكلة في حسابي.
+Seit / wann / ist / der Drucker / kaputt? || منذ متى والطابعة معطّلة؟
+Das / ist / für mich / leider / zu teuer. || هذا أغلى من اللازم بالنسبة إليّ للأسف.
+~~~
+
+## إذا ضاعت بطاقتك
+
+إيقاف البطاقة اسمه [[sperren]]. اتصل ببنكك، أو بالرقم الموحّد **116 116** في أي وقت، ليلًا ونهارًا. الاتصال به مجاني من الهاتف الأرضي في ألمانيا، وقد يكلّف من الهاتف المحمول. وهو لا يوقف إلا بطاقات الجهات المشتركة فيه، فاسأل بنكك من الآن. والجملة التي تحتاج إليها: [[Meine Karte ist weg. Bitte sperren Sie die Karte!]]
+
+ولا يحتاج أي موظف إلى رقمك السري ([[die PIN]]). فإن سألك أحد عنه بالهاتف فأغلق الخط.
+
+## مقارنة بالعربية
+
+- **«عندي مشكلة في …» = [[Ich habe ein Problem mit …]]** حرف الجر [[mit]] لا [[in]]. وهذا أكثر خطأ يقع فيه من يترجم.
+- **«البطاقة لا تعمل»** في العربية نستعمل «يعمل» للإنسان وللجهاز. وفي الألمانية فعلان: [[Karim arbeitet]] لكن [[die Karte funktioniert]].
+- **ابدأ بالمشكلة لا بالقصة.** قد نبدأ نحن بما حدث منذ الصباح حتى نصل إلى المشكلة. والموظف هنا ينتظر المشكلة في أول جملة، ثم يسأل هو عما يحتاج إليه.
+- **السؤال عن حل آخر ليس وقاحة.** المهم أن يسبقه [[leider]] والسبب.
+
+## الكلمات
+
+~~~words كلمات المشكلات والحلول
+
+die Bankkarte, die Bankkarten | بطاقة البنك | Meine Bankkarte ist weg. | بطاقة البنك ضاعت.
+der Bibliotheksausweis, die Bibliotheksausweise | بطاقة المكتبة | m: Mein Bibliotheksausweis ist blau. | بطاقة المكتبة عندي زرقاء.
+sperren | يوقف (بطاقة أو حسابًا) | Bitte sperren Sie meine Karte! | أوقفوا بطاقتي من فضلكم!
+peinlich | محرج | m: Das ist mir peinlich. | هذا محرج لي.
+in Ordnung | على ما يرام | Alles ist in Ordnung. | كل شيء على ما يرام.
+dreimal | ثلاث مرات | m: Ich habe dreimal angerufen. | اتصلت ثلاث مرات.
+die Waschmaschine, die Waschmaschinen | الغسّالة | Die Waschmaschine ist neu. | الغسّالة جديدة.
+zuletzt | آخر مرة | Wo war die Tasche zuletzt? | أين كانت الحقيبة آخر مرة؟
+~~~
+
+## اقرأ: كريم يكتب إلى سمير
+
+~~~read Was für ein Tag! (يا له من يوم!)
+Hallo Samir, was für ein Tag! || أهلًا سمير، يا له من يوم!
+Heute war ich am Geldautomaten, aber ich habe kein Geld bekommen. || اليوم كنت عند الصرّاف الآلي، لكنني لم أحصل على نقود.
+Dann habe ich die Bank angerufen. || ثم اتصلت بالبنك.
+Die Frau war sehr nett und hat gefragt: „Was steht auf der Karte?“ || كانت السيدة لطيفة جدًا وسألت: «ماذا كُتب على البطاقة؟»
+Das war mein Bibliotheksausweis! || كانت بطاقة المكتبة!
+Meine Bankkarte war in einem Buch in der Bibliothek. || وبطاقة البنك كانت في كتاب في المكتبة.
+Jetzt habe ich sie wieder, aber sie ist gesperrt. || الآن عادت إليّ، لكنها موقوفة.
+Die neue Karte kommt nächste Woche. || البطاقة الجديدة تصل الأسبوع القادم.
+Gehen wir morgen Kaffee trinken? Du bezahlst! || هل نذهب غدًا لنشرب القهوة؟ أنت تدفع!
+Viele Grüße, Karim || تحياتي، كريم
+? Karim hat seine Bankkarte gefunden. || وجد كريم بطاقة البنك.
+- Richtig *
+- Falsch
+? Er kann mit der alten Karte wieder bezahlen. || يستطيع أن يدفع بالبطاقة القديمة من جديد.
+- Richtig
+- Falsch *
+? Karim bezahlt morgen den Kaffee. || كريم يدفع ثمن القهوة غدًا.
+- Richtig
+- Falsch *
+~~~
+
+## تكلّم بصوتك: أنت كريم
+
+استمع إلى السيدة بيرغر، وقل أنت جمل كريم:
+
+~~~speak
+Guten Tag, hier ist Karim Hassan. Ich habe ein Problem mit meiner Karte. || طاب يومك، معك كريم حسن. لديّ مشكلة في بطاقتي.
+Seit heute. Gestern war noch alles in Ordnung. || منذ اليوم. أمس كان كل شيء على ما يرام.
+Ja, dreimal! Können Sie mir bitte helfen? || نعم، ثلاث مرات! هل يمكنك أن تساعديني من فضلك؟
+Das ist leider zu lange. Ich muss heute einkaufen. Gibt es eine andere Lösung? || هذه مدة طويلة للأسف. يجب أن أتسوّق اليوم. هل يوجد حل آخر؟
+Keine Angst! Vielen Dank für Ihre Hilfe! || لا تقلقي! شكرًا جزيلًا على مساعدتك!
+~~~
+
+ثم أعد المكالمة **بمشكلة من عندك**: اسمك، وشيء معطّل أو ضائع في بيتك، ومنذ متى، وماذا جرّبت. والحل الأول الذي يُعرض عليك يأتي متأخرًا أسبوعًا، فاطلب حلًا آخر مع السبب.
+
+## إملاء
+
+~~~dictate
+f: Seit wann funktioniert sie nicht?
+Seit heute. Gestern war noch alles in Ordnung.
+f: Dann rufen Sie bitte dort an. Und ich sperre die Karte.
+In der Bibliothek. Vielleicht liegt sie noch dort.
+f: Kein Problem. Aber wo ist dann Ihre Bankkarte?
+~~~
+
+## من الحياة الحقيقية: Easy German
+
+عنوان الفيديو «المكالمات الهاتفية بالألمانية البطيئة»، وهو تسجيل بثّ مباشر. ويقول وصفه إن المقدّمين يعرضون فيه كيف تجري مكالمات معتادة، مع عيادة طبيب أو مطعم مثلًا. الألمانية فيه بطيئة، لكنها أسرع من تسجيلات هذا الدرس، والفيديو طويل: تكفيك مكالمة واحدة.
+
+~~~yt ftLlGV4tGVc Easy German: Making Phone Calls in Slow German (Easy German Live)
+- **قبل المشاهدة:** اكتب أول جملة تقولها حين تتصل بعيادة طبيب، وآخر جملة قبل أن تغلق الخط.
+- **أثناء المشاهدة:** اختر مكالمة واحدة، واكتب: مَن يتصل بمَن؟ وماذا يريد المتصل؟
+- **بعد المشاهدة:** استمع إلى المكالمة نفسها مرة ثانية، واكتب جملتين يمكنك أن تستعملهما في مكالمتك القادمة، ثم قلهما بصوتك.
+~~~`,
+          deep: {
+            why: R`قائمة Goethe A1 تضع تحت **Beschwerde** جملة مثل [[Entschuldigen Sie, die Heizung funktioniert nicht.]] ومنهج دورات الاندماج يطلب في A1 أن تردّ بكلمات بسيطة على حل يُعرض عليك، قبولًا أو رفضًا. أما أن تقترح أنت الحل فهو في A2. لذلك يكفيك هنا أن تسأل: [[Gibt es eine andere Lösung?]]`,
+            how: R`[[Ich habe ein Problem mit …]] ← ما به ← [[seit …]] ← [[Können Sie mir bitte helfen?]] ← قبول، أو [[leider]] + السبب + [[Gibt es eine andere Lösung?]]`,
+            when: R`مع البنك والمتجر وصاحب الشقة والمدرسة والعمل. وفي الهاتف خاصةً: اكتب الخطوات الخمس على ورقة قبل أن تتصل.`,
+            mistakes: R`- [[Ein Problem in meiner Karte]] الصحيح [[ein Problem mit meiner Karte]].
+- [[Die Karte arbeitet nicht]] الصحيح [[Die Karte funktioniert nicht]].
+- [[Ich habe Problem]] دون أداة: الصحيح [[Ich habe ein Problem]].
+- [[Seit zwei Tage]] الصحيح [[seit zwei Tagen]] (Dativ جمع).
+- قصة طويلة قبل المشكلة: ابدأ بالمشكلة.`
+          },
+          try: R`اختر شيئًا حقيقيًا لا يعمل كما تريد عندك الآن (جهازًا أو تطبيقًا أو بابًا)، واشرح مشكلته بالألمانية بصوتك في خمس جمل، جملة لكل خطوة، دون أن تقرأ.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Was passt?** (أيّ وصف يناسب؟) [[funktioniert nicht]] / [[ist weg]] / [[stimmt nicht]] / [[fehlt]] / [[ist kaputt]] (١) [[Meine Tasche ___! Sie war hier auf dem Stuhl.]] (٢) [[Die Tasse ___. Sie liegt auf dem Boden.]] (٣) [[Der Geldautomat ___. Ich bekomme kein Geld.]] (٤) [[Die Telefonnummer ___. Da ist keine Frau Weber.]] (٥) [[Im Formular ___ noch Ihre Unterschrift.]]`,
+              done: R`خمس جمل، كل وصف مرة واحدة`,
+              sol: R`- (١) [[Meine Tasche ist weg!]]
+- (٢) [[Die Tasse ist kaputt.]]
+- (٣) [[Der Geldautomat funktioniert nicht.]]
+- (٤) [[Die Telefonnummer stimmt nicht.]]
+- (٥) [[Im Formular fehlt noch Ihre Unterschrift.]]
+
+**لماذا:** الجهاز [[funktioniert nicht]]، والشيء المكسور [[kaputt]]، والمفقود [[weg]]، والمعلومة الخاطئة [[stimmt nicht]]، وما ينقص [[fehlt]]. وقد تقول عن الصرّاف [[Er ist kaputt]] أيضًا، لكن الفنجان لا يقال عنه [[funktioniert nicht]].` },
+            { lvl: 'سريع', t: R`**Ergänzen Sie den Dativ.** (أكمل بعد mit) [[Ich habe ein Problem mit …]] (١) [[___ (mein) Handy]] (٢) [[___ (meine) Wohnung]] (٣) [[___ (der) Drucker]] (٤) [[___ (die) Schlüssel]] (جمع) (٥) [[___ (das) Formular]]`,
+              done: R`خمس صيغ في Dativ`,
+              sol: R`- (١) [[mit meinem Handy]]
+- (٢) [[mit meiner Wohnung]]
+- (٣) [[mit dem Drucker]]
+- (٤) [[mit den Schlüsseln]]
+- (٥) [[mit dem Formular]]
+
+**لماذا:** بعد [[mit]] يأتي Dativ دائمًا: المذكر والمحايد [[dem / meinem]]، والمؤنث [[der / meiner]]، والجمع [[den]] ويزيد الاسم [[n]] في آخره: [[die Schlüssel ← den Schlüsseln]].` },
+            { lvl: 'تطبيق', t: R`**Ordnen Sie das Telefongespräch.** (رتّب المكالمة: نورة تتصل بالمسؤول عن العمارة) (أ) [[Seit gestern Abend. Können Sie heute kommen?]] (ب) [[Ja, um siebzehn Uhr bin ich zu Hause. Vielen Dank!]] (ج) [[Guten Tag, hier ist Nora Khalil. Ich habe ein Problem mit der Heizung. Sie ist kalt.]] (د) [[Heute geht es leider nicht. Morgen um neun?]] (هـ) [[Oh, seit wann denn?]] (و) [[Gut, dann komme ich nach der Arbeit, um siebzehn Uhr.]] (ز) [[Morgen früh arbeite ich leider. Geht es auch anders?]]`,
+              done: R`سبعة أسطر فيها الخطوات الخمس`,
+              sol: R`**الترتيب:** ج ← هـ ← أ ← د ← ز ← و ← ب
+
+- ج: [[Guten Tag, hier ist Nora Khalil. Ich habe ein Problem mit der Heizung. Sie ist kalt.]]
+- هـ: [[Oh, seit wann denn?]]
+- أ: [[Seit gestern Abend. Können Sie heute kommen?]]
+- د: [[Heute geht es leider nicht. Morgen um neun?]]
+- ز: [[Morgen früh arbeite ich leider. Geht es auch anders?]]
+- و: [[Gut, dann komme ich nach der Arbeit, um siebzehn Uhr.]]
+- ب: [[Ja, um siebzehn Uhr bin ich zu Hause. Vielen Dank!]]
+
+**لماذا:** (ج) فيها الخطوتان الأولى والثانية، و (أ) الثالثة والرابعة، و (ز) رفض لطيف مع السبب وسؤال عن حل آخر.` },
+            { lvl: 'تطبيق', t: R`**Höflich ablehnen und nachfragen.** (ارفض بلطف واطلب حلًا آخر) اكتب لكل عرض ثلاث قطع: [[leider]] + السبب + السؤال. (١) [[Der Techniker kommt am Montag um acht.]] (أنت في الدورة صباحًا) (٢) [[Die neue Waschmaschine kostet 600 Euro.]] (معك ٣٠٠) (٣) [[Ihr Paket ist in der Filiale in Köln.]] (ليس عندك سيارة)`,
+              done: R`ثلاثة ردود، في كل واحد سبب وسؤال`,
+              sol: R`**نموذج للإجابة:**
+
+- (١) [[Am Montag geht es leider nicht. Um acht Uhr bin ich im Deutschkurs. Geht es auch am Nachmittag?]]
+- (٢) [[Das ist leider zu teuer. Ich habe nur 300 Euro. Haben Sie auch eine gebrauchte Waschmaschine?]]
+- (٣) [[Das ist leider zu weit. Ich habe kein Auto. Gibt es eine andere Lösung?]]
+
+**لماذا:** السؤال المحدد ([[am Nachmittag?]]) يصل بك إلى الحل أسرع من السؤال العام، والعام ينفع حين لا تعرف ما الممكن. و [[gebraucht]] = مستعمل.` },
+            { lvl: 'تطبيق', t: R`**Schreiben Sie eine E-Mail.** (اكتب رسالة إلكترونية) اشتريت من متجر [[Technik-Markt]] طابعة قبل أسبوع، وهي لا تطبع بالألوان. اكتب ٣٠ إلى ٤٠ كلمة غير التحية والختام: ما المشكلة، ومنذ متى، وماذا جرّبت، وماذا تريد.`,
+              done: R`٣٠ إلى ٤٠ كلمة، فيها تحية وختام رسميان والمعلومات الأربع`,
+              sol: R`**نموذج للإجابة:**
+
+~~~de
+Sehr geehrte Damen und Herren, || السيدات والسادة المحترمون،
+ich habe ein Problem mit meinem Drucker. Ich habe ihn letzte Woche bei Ihnen gekauft. || لديّ مشكلة في طابعتي. اشتريتها منكم الأسبوع الماضي.
+Seit gestern druckt er nur noch schwarz. Ich habe schon eine neue Patrone gekauft. || منذ أمس تطبع بالأسود فقط. وقد اشتريت خرطوشة حبر جديدة.
+Können Sie mir bitte helfen? || هل يمكنكم أن تساعدوني من فضلكم؟
+Mit freundlichen Grüßen || مع أطيب التحيات
+Mona Ali || منى علي
+~~~
+
+**قيّم نفسك:** هل ذكرت الشيء والمشكلة في أول جملتين؟ هل قلت [[seit]] مع Dativ؟ هل فيها طلب واضح بصيغة [[Sie]]؟ و [[die Patrone]] = خرطوشة الحبر.` },
+            { lvl: 'تحدي', t: R`**Rollenspiel am Telefon.** (مكالمة كاملة) سجّل المكالمة وأنت تمثّل الدورين، أو مع زميل. **الدور أ:** أنت تتصل بالمدرسة: ابنك نسي حقيبته في الحافلة بعد الرحلة، وفيها مفتاح البيت. **الدور ب:** السكرتيرة تسأل عن الحقيبة، وتقترح أن تتصل غدًا، ثم تجد حلًا أسرع.`,
+              done: R`١٠ إلى ١٢ جملة فيها الخطوات الخمس، ورفض لطيف مع السبب، وشكر في النهاية`,
+              sol: R`**نموذج للإجابة:**
+
+~~~de Sekretärin=f Samir=m
+Sekretärin: Grundschule am Rhein, guten Tag! || مدرسة الراين الابتدائية، طاب يومك!
+Samir: Guten Tag, hier ist Samir Haddad. Ich habe ein Problem. Die Tasche von meinem Sohn ist weg. || طاب يومك، معك سمير حداد. لديّ مشكلة. حقيبة ابني ضاعت.
+Sekretärin: Oh! Wo war die Tasche zuletzt? || أوه! أين كانت الحقيبة آخر مرة؟
+Samir: Heute Mittag im Bus, nach dem Ausflug. || اليوم ظهرًا في الحافلة، بعد الرحلة.
+Sekretärin: Wie sieht sie aus? || كيف شكلها؟
+Samir: Sie ist klein und grün. Können Sie mir bitte helfen? || صغيرة وخضراء. هل يمكنك أن تساعديني من فضلك؟
+Sekretärin: Ja. Rufen Sie bitte morgen noch einmal an. || نعم. اتصل مرة أخرى غدًا من فضلك.
+Samir: Das ist leider zu spät. In der Tasche ist unser Schlüssel. Gibt es eine andere Lösung? || هذا متأخر للأسف. في الحقيبة مفتاحنا. هل يوجد حل آخر؟
+Sekretärin: Moment, ich rufe den Busfahrer an. … Er hat die Tasche! Er kommt um vier Uhr zur Schule. || لحظة، سأتصل بسائق الحافلة. … الحقيبة عنده! سيأتي إلى المدرسة في الرابعة.
+Samir: Sehr gut, dann komme ich auch um vier. Vielen Dank für Ihre Hilfe! || ممتاز، إذن سآتي أنا أيضًا في الرابعة. شكرًا جزيلًا على مساعدتك!
+~~~
+
+**قيّم نفسك:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل قلت المشكلة في أول جملة بعد اسمك؟ | |
+| هل وصفت الشيء بلونه وحجمه؟ | |
+| هل كان مع الرفض [[leider]] وسبب؟ | |
+| هل اتفقتما في النهاية على ساعة ومكان؟ | |` },
+          ],
+          ref: [
+            { t: "Goethe-Zertifikat A1: Beschwerde (ص ٥٩)، و Bitte و Hilfe (ص ٦١)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: C 2.4 Lösungsvorschläge (ص ٥٠)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "CEFR Companion Volume 2020: Obtaining goods and services (ص ٧٨)", url: "https://rm.coe.int/16809ea0d4" },
+            { t: "Sperr-Notruf 116 116: أسئلة شائعة عن إيقاف البطاقات", url: "https://www.sperr-notruf.de/faq" },
+          ],
+        },
+        {
           cmd: "Prüfung: Schule, Bank, Arbeit",
           title: "تدريب الامتحان: رسالة إلكترونية من المدرسة (Lesen Teil 1)، ولافتات في العمل والبنك والمدرسة (Lesen Teil 3)، ورسائل على الهاتف (Hören Teil 3)، ورسالة غياب للمعلّمة (Schreiben Teil 2)، وطلبات بالبطاقات (Sprechen Teil 3)",
           pre: ["dea1/Prüfung: Lesen Teil 1, Hören Teil 1", "dea1/Prüfung: Hören Teil 3, Schreiben Teil 2", "dea1/Prüfung: Hören Teil 1, Lesen Teil 3, Sprechen Teil 3"],
