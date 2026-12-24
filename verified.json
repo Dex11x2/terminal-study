@@ -2820,9 +2820,9 @@
   "on": "ubuntu:24.04 systemd container (bash 5.2.21, nginx 1.24, OpenSSH 9.6, rsync 3.2.8, strace; as a normal user and as root): examples 1-3 as written, examples 4-5 inside the full deploy.sh, all drills and projects run"
  },
  "bash|مشروع ٢ — شكل النشر: نسخ ورابط": {
-  "hash": "710454d8561e",
+  "hash": "45f62fe505d5",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 systemd container (bash 5.2.21, nginx 1.24, OpenSSH 9.6, rsync 3.2.8, strace; as a normal user and as root): examples 1-3 as written, examples 4-5 inside the full deploy.sh, all drills and projects run"
+  "on": "docker ubuntu:24.04 (bl-sd4, ali, coreutils 9.4, strace) + alpine 3.25 busybox ln under strace; teach outputs rerun from single runs"
  },
  "bash|مشروع — find بشروط الصلاحيات": {
   "hash": "9faccf618806",
