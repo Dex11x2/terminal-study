@@ -484,7 +484,7 @@ function deSay(de, v, slow, btn, code = langCode()){
       if (i >= urls.length) return speak();
       deBlob(urls[i], wait).then(src => play(src, i), e => {
         const late = e && e.name === 'AbortError';
-        if (late) langLate = Date.now() + 30000;
+        if (late && wait > 1000) langLate = Date.now() + 30000;   // only a full wait says so: a host that needs 1.2 seconds gets its five back
         if (!late && !/^\d+$/.test(e && e.message)) return play(urls[i], i);
         tok === deTok ? tryUrl(i+1) : done();
       });
