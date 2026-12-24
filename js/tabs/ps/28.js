@@ -1793,7 +1793,7 @@ Lab-Pass-1
 | [[ConvertTo-SecureString $enc]] | من غير [[-AsPlainText]]: يفك النص المتشفّر ويرجّع [[SecureString]] |
 | [[NetworkCredential]]...[[.Password]] | يطلّع النص الأصلي، عشان نتأكد إنه رجع زي ما هو. متعملش كده في سكربت حقيقي |
 
-الاستخدام: [[Read-Host -AsSecureString \| ConvertFrom-SecureString \| Set-Content pass.txt]] مرة، وبعدين السكربت يقرا [[Get-Content pass.txt \| ConvertTo-SecureString]]. الملف ده مينفعش يتفك على جهاز تاني أو بيوزر تاني (حسب التوثيق، مااتجرّبش هنا لأنه محتاج يوزر تاني)، فمش بديل لـ vault في سيرفر.
+الاستخدام: [[Read-Host -AsSecureString | ConvertFrom-SecureString | Set-Content pass.txt]] مرة، وبعدين السكربت يقرا [[Get-Content pass.txt | ConvertTo-SecureString]]. الملف ده مينفعش يتفك على جهاز تاني أو بيوزر تاني (حسب التوثيق، مااتجرّبش هنا لأنه محتاج يوزر تاني)، فمش بديل لـ vault في سيرفر.
 
 ---
 

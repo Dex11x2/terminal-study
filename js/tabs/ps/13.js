@@ -1063,7 +1063,7 @@ C:\Windows\System32\WindowsPowerShell\v1.0
 | [[$input]] | كل اللي داخل الدالة من الـ pipeline، تلفّ عليه بـ [[foreach]] | [[1..4]] جمعهم [[10]] |
 | [[$this]] | جوه method بتاعة object (أو class): الـ object نفسه | [[3 * 4]] = [[12]] |
 
-**الفخ:** متعملش متغير بالأسماء دي ([[$input = ...]] أو [[$this = ...]]). PowerShell بيكتب فوقها، وقيمتك بتضيع من غير خطأ.
+**الفخ:** متعملش متغير بالأسماء دي. جربنا [[$input = 'mine']] جوه دالة جايلها [[1, 2]] من الـ pipeline (في 7.7 و 5.1): PowerShell قبلها من غير أي خطأ، والـ [[foreach ($i in $input)]] لفّ على [[mine]] بس، فقيمة الـ pipeline ضاعت في صمت. التوثيق بيقول نفس الكلام عن كل المتغيرات التلقائية: متكتبش فيها.
 
 ---
 
@@ -1128,9 +1128,33 @@ FileInfo
 | [[$OFS]] | الفاصل لما array تتحط جوه نص [["$a"]] | مسافة. خليناه [[-]] فبقى [[x-y-z]]، و [[Remove-Variable]] رجّعه |
 | [[$FormatEnumerationLimit]] | كام عنصر من لستة يتعرض في [[Format-List]] و [[Format-Table]] قبل [[…]] | [[4]]. لو عايز الكل: [[-1]] |
 | [[$MaximumHistoryCount]] | كام أمر [[Get-History]] يفتكره في الجلسة | [[4096]] |
-| [[$OutputEncoding]] | الـ encoding اللي PowerShell بيبعت بيه نص لبرنامج خارجي في الـ pipe | 7.7 [[utf-8]]، و 5.1 [[us-ascii]]: بعتنا [['سلام']] لـ [[node]] يطبع الـ bytes، فوصل في 5.1 [[3f3f3f3f]] يعني [[????]]، وبعد [[$OutputEncoding = [Text.Encoding]::UTF8]] وصل [[d8b3d984d8a7d985]] صح |
+| [[$OutputEncoding]] | الـ encoding اللي PowerShell بيبعت بيه نص لبرنامج خارجي في الـ pipe | 7.7 [[utf-8]] و 5.1 [[us-ascii]]: في 5.1 العربي بيوصل علامات استفهام (التجربة تحت الجدول) |
 | [[$PSNativeCommandArgumentPassing]] | إزاي الـ arguments تتبعت للبرامج الخارجية | 7.7 [[Windows]]، و 5.1 مش موجود (فاضي) |
 | [[$PSDefaultParameterValues]] | قيمة افتراضية لـ parameter في cmdlet، بالشكل [['Cmdlet:Parameter']] | فاضي. حطينا [[Get-ChildItem:Name]] فرجع اسم بس، وبعد [[Clear()]] رجع [[FileInfo]] |
+
+تجربة [[$OutputEncoding]]: بعتنا [['سلام']] لـ [[node]] يطبع الـ bytes اللي وصلته بالـ hex:
+
+~~~powershell
+$hex = "let b=[];process.stdin.on('data',d=>b.push(d)).on('end',()=>console.log(Buffer.concat(b).toString('hex')))"
+$OutputEncoding.WebName
+'سلام' | node -e $hex
+$OutputEncoding = [Text.Encoding]::UTF8
+'سلام' | node -e $hex
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+utf-8
+d8b3d984d8a7d9850d0a
+efbbbfd8b3d984d8a7d9850d0a
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1 على الجهاز ده
+us-ascii
+efbbbf3f3f3f3f0d0a
+efbbbfefbbbfd8b3d984d8a7d9850d0a
+~~~
+
+[[d8b3 d984 d8a7 d985]] هي «سلام» في UTF-8، و [[3f]] هي [[?]]: فـ 5.1 بعت [[????]]. بعد [[[Text.Encoding]::UTF8]] الحروف وصلت صح، بس قدامها [[efbbbf]] (BOM) لأن الـ encoding ده بيكتب BOM، وفي 5.1 على الجهاز ده ظهر BOM زيادة في أول الـ pipe في الحالتين. برنامج بيقرا أول byte (زي parser JSON) ممكن يتلخبط منه، فجرّب على برنامجك.
 
 ---
 
@@ -3732,7 +3756,7 @@ False
 | [[Add-OneRef ([ref]$count)]] | [[$x]] بقى «عنوان» [[$count]]، وتقرا وتكتب جواه بـ [[.Value]]، فبقى [[6]] |
 | [[[int]::TryParse('42', [ref]$num)]] | methods كتير في .NET بترجّع النتيجة في متغير [[[ref]]]: الـ [[True]] معناه نجح، والرقم في [[$num]] |
 
-الأقواس في [[([ref]$count)]] لازمة: من غيرها PowerShell بيقرا [[[ref]$count]] نص. وفي سكربتاتك، الأوضح إن الدالة **ترجّع** القيمة الجديدة ([[$count = Add-One $count]])، و [[[ref]]] سيبه لـ methods .NET اللي محتاجاه.
+الأقواس في [[([ref]$count)]] لازمة: جربنا [[Add-OneRef [ref]$count]] من غيرها (في 7.7 و 5.1) ورفضت بـ [[Cannot process argument transformation on parameter 'x'. Reference type is expected in argument.]]، لأن في argument mode [[[ref]$count]] بقى نص مش ref. وفي سكربتاتك، الأوضح إن الدالة **ترجّع** القيمة الجديدة ([[$count = Add-One $count]])، و [[[ref]]] سيبه لـ methods .NET اللي محتاجاه.
 
 ---
 

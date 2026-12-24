@@ -581,7 +581,7 @@ True
 True
 ~~~
 
-[[Clear-Content]] بيشيل المحتوى ويسيب الملف موجود بحجم [[0]]. الفرق عن [[Remove-Item]]: الملف وصلاحياته وتاريخ إنشائه فاضلين، وأي برنامج فاتحه بيكمّل يكتب فيه. مفيد للّوجات: [[Clear-Content .\app.log]] بدل ما تمسحه وتعمله تاني.
+[[Clear-Content]] بيشيل المحتوى ويسيب الملف موجود بحجم [[0]]. الفرق عن [[Remove-Item]]: الملف نفسه بصلاحياته وتاريخ إنشائه فاضل، ومحتاجش تعمله تاني. مفيد للّوجات: [[Clear-Content .\app.log]] بدل ما تمسحه وتعمله تاني.
 
 ---
 
@@ -841,7 +841,7 @@ Deserialized.System.Management.Automation.PSCustomObject
 <Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04">
 ~~~
 
-في Windows PowerShell 5.1 [[Test-Json]] مش موجود ([[The term 'Test-Json' is not recognized]])، والبديل هناك [[try { $x \| ConvertFrom-Json -ErrorAction Stop } catch { ... }]]. والباقي نفس النتايج.
+في Windows PowerShell 5.1 [[Test-Json]] مش موجود ([[The term 'Test-Json' is not recognized]])، والبديل هناك [[try { $x | ConvertFrom-Json -ErrorAction Stop } catch { ... }]]. والباقي نفس النتايج.
 
 | الأمر | بيعمل إيه |
 |---|---|
@@ -850,7 +850,7 @@ Deserialized.System.Management.Automation.PSCustomObject
 | [[ConvertFrom-StringData]] | سطور [[key = value]] تبقى [[Hashtable]]. سطور [[#]] بتتجاهل، و [[\\]] بتبقى [[\]] لأن الـ [[\]] حرف escape هنا. بيتستخدم لنصوص الرسايل المترجمة |
 | [[Export-Clixml]] و [[Import-Clixml]] | يحفظ object PowerShell كامل في XML ويرجّعه: التاريخ رجع [[DateTime]] مش نص، واللستة رجعت لستة. بس رجع **نسخة** ([[Deserialized]]) من غير methods |
 
-امتى إيه: JSON لأي برنامج تاني، و [[.psd1]] لإعدادات تكتبها بإيدك، و Clixml لما PowerShell نفسه هو اللي هيقرا الـ object تاني (cache، أو [[Get-Credential \| Export-Clixml]] اللي بيشفّر الباسورد لليوزر والجهاز ده بس).
+امتى إيه: JSON لأي برنامج تاني، و [[.psd1]] لإعدادات تكتبها بإيدك، و Clixml لما PowerShell نفسه هو اللي هيقرا الـ object تاني (cache، أو [[Get-Credential | Export-Clixml]] اللي بيشفّر الباسورد لليوزر والجهاز ده بس).
 
 ---
 

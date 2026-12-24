@@ -1730,7 +1730,7 @@ Object[]
 | [[ConvertTo-Html]] | صفحة HTML كاملة (لستة سطور [[Object[]]]) فيها جدول. [[-Title]] و [[-PreContent]] و [[-Property]] بيتحكموا فيها |
 | [[ConvertTo-Html -Fragment]] | الجدول بس من غير [[<html>]]، عشان تحطه جوه صفحة أو إيميل |
 
-تقرير HTML في سطر: [[Get-Service \| Select-Object Name, Status \| ConvertTo-Html \| Set-Content report.html]]، وافتحه بـ [[Invoke-Item report.html]].
+تقرير HTML في سطر: [[Get-Service | Select-Object Name, Status | ConvertTo-Html | Set-Content report.html]]، وافتحه بـ [[Invoke-Item report.html]].
 
 ---
 

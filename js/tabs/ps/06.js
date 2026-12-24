@@ -591,7 +591,7 @@ True
 True
 ~~~
 
-الناتج هنا أعداد بس عشان ميطلعش بورتات وبرامج الجهاز. على جهازك شغّل [[Get-NetUDPEndpoint \| Select-Object LocalAddress, LocalPort, OwningProcess]] وهتلاقي أعمدة زي [[Get-NetTCPConnection]] من غير [[State]]. وعشان تعرف البرنامج: [[Get-Process -Id <OwningProcess>]]. البورت [[53]] DNS، و [[5353]] mDNS، و [[1900]] اكتشاف أجهزة الشبكة (SSDP).
+الناتج هنا أعداد بس عشان ميطلعش بورتات وبرامج الجهاز. على جهازك شغّل [[Get-NetUDPEndpoint | Select-Object LocalAddress, LocalPort, OwningProcess]] وهتلاقي أعمدة زي [[Get-NetTCPConnection]] من غير [[State]]. وعشان تعرف البرنامج: [[Get-Process -Id <OwningProcess>]]. البورت [[53]] DNS، و [[5353]] mDNS، و [[1900]] اكتشاف أجهزة الشبكة (SSDP).
 
 ---
 

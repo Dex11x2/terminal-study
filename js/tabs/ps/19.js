@@ -1330,8 +1330,8 @@ Get-PSSession                     →  WinPSCompatSession  localhost
 
 | الأمر | بيعمل إيه |
 |---|---|
-| [[Start-MpScan -ScanType QuickScan]] | فحص سريع للأماكن اللي البرامج الضارة بتستخبى فيها عادة (دقايق) |
-| [[Start-MpScan -ScanType FullScan]] | كل الديسك (ممكن ساعات، وبيتقّل الجهاز) |
+| [[Start-MpScan -ScanType QuickScan]] | فحص سريع (القيم المسموحة في التوثيق: [[QuickScan]] و [[FullScan]] و [[CustomScan]]) |
+| [[Start-MpScan -ScanType FullScan]] | فحص كامل لكل الملفات، أطول بكتير من السريع |
 | [[Start-MpScan -ScanType CustomScan -ScanPath D:\Downloads]] | فولدر واحد: الأنسب لملف لسه نازل |
 | [[Update-MpSignature]] | يحدّث تعريفات الفيروسات قبل الفحص |
 
@@ -1563,12 +1563,12 @@ SystemRestorePointCreationFrequency
 try { Get-ComputerRestorePoint -ErrorAction Stop } catch { $_.Exception.Message; $_.FullyQualifiedErrorId }
 ~~~
 
-~~~text اتشغّل فعلًا · Windows PowerShell 5.1 من غير أدمن
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1 و PowerShell 7.7 من غير أدمن (نفس السطرين)
 Access denied 
 GetWMIManagementException,Microsoft.PowerShell.Commands.GetComputerRestorePointCommand
 ~~~
 
-[[Get-ComputerRestorePoint]] بيعرض نقط الاستعادة اللي [[Checkpoint-Computer]] عملها (أو ويندوز لوحده قبل تحديث): [[SequenceNumber]] و [[Description]] و [[CreationTime]] و [[RestorePointType]]. بس محتاج **أدمن** حتى للقراية، وفي 5.1 بس (مش في 7، زي [[Checkpoint-Computer]]). من نافذة أدمن: [[Get-ComputerRestorePoint \| Select-Object SequenceNumber, Description, CreationTime]] (الأعمدة من التوثيق؛ مااتشغّلش هنا كأدمن). و [[Restore-Computer -RestorePoint <رقم>]] بيرجّع الجهاز لنقطة وبيعمل restart، فده للطوارئ بس.
+[[Get-ComputerRestorePoint]] بيعرض نقط الاستعادة اللي [[Checkpoint-Computer]] عملها (أو ويندوز لوحده قبل تحديث): [[SequenceNumber]] و [[Description]] و [[CreationTime]] و [[RestorePointType]]. بس محتاج **أدمن** حتى للقراية. وهو مش جزء من 7، لكن زي [[Get-WmiObject]] بيشتغل فيه بالـ compatibility: جربناه في 7.7 ورجّع نفس [[Access denied]]، و [[(Get-Command Get-ComputerRestorePoint).CommandType]] هناك [[Function]]. من نافذة أدمن: [[Get-ComputerRestorePoint | Select-Object SequenceNumber, Description, CreationTime]] (الأعمدة من التوثيق؛ مااتشغّلش هنا كأدمن). و [[Restore-Computer -RestorePoint <رقم>]] بيرجّع الجهاز لنقطة وبيعمل restart، فده للطوارئ بس.
 
 ---
 
@@ -1857,7 +1857,7 @@ CimInstance[]
 | [[-TaskPath '\Microsoft\Windows\*']] | الفولدر جوه Task Scheduler: مهام ويندوز نفسه. مهامك انت غالبًا في [[\]] |
 | [[.Actions]] | لستة: المهمة ممكن تشغّل أكتر من برنامج. كل action فيها [[Execute]] (البرنامج) و [[Arguments]] |
 
-الأعداد بس هنا عشان مهام الجهاز. على جهازك: [[Get-ScheduledTask -TaskPath '\' \| Select-Object TaskName, State]] بيوريك المهام اللي برامجك والسكربتات عملتها.
+الأعداد بس هنا عشان مهام الجهاز. على جهازك: [[Get-ScheduledTask -TaskPath '\' | Select-Object TaskName, State]] بيوريك المهام اللي برامجك والسكربتات عملتها.
 
 ---
 

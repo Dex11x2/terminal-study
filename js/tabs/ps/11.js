@@ -1588,7 +1588,7 @@ True
 | الأمر | بيعمل إيه |
 |---|---|
 | [[Install-PSResource Pester -Scope CurrentUser]] | يسطّب لليوزر بس، البديل الجديد لـ [[Install-Module]] |
-| [[Update-Module Pester]] | يجيب نسخة أحدث لموديول متسطّب بـ [[Install-Module]]. النسخة القديمة بتفضل جنبها |
+| [[Update-Module Pester]] | يجيب نسخة أحدث، وبيشتغل بس على موديول اتسطّب بـ [[Install-Module]] (غير كده بيطلّع خطأ)، وبيسأل تأكيد إلا بـ [[-Force]] |
 | [[Uninstall-Module Pester -RequiredVersion 5.5.0]] | يشيل نسخة معيّنة، و [[-AllVersions]] يشيل كل النسخ |
 
 ## الخلاصة

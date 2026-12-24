@@ -493,7 +493,7 @@ E: 1% free
 
 [[@{ n = "RAM_GB"; e = { ... } }]] اسمها calculated property: عمود جديد [[n]] اسمه و [[e]] كود بيحسب قيمته، و [[$_]] جواه هو الـ object الحالي. و [[[math]::Round(x, 1)]] تقريب لرقم واحد بعد العلامة. وآخر سطرين: [[powercfg /batteryreport]] بيعمل تقرير HTML عن البطارية (السعة الأصلية والسعة دلوقتي وتاريخ الاستخدام)، و [[/output]] مكان الملف، و [[ii]] بيفتحه في المتصفح.
 
-ده ويندوز بس، وشغال في 5.1 و 7. ولو شفت في شرح قديم [[Get-WmiObject]]، ده الأمر القديم اللي اتشال من PowerShell 7، و [[Get-CimInstance]] بديله في الاتنين.`,
+ده ويندوز بس، وشغال في 5.1 و 7. ولو شفت في شرح قديم [[Get-WmiObject]]، ده الأمر القديم اللي مش جزء من PowerShell 7 (لو ناديته هناك بيتحمّل من 5.1 بالـ compatibility، §١٠)، و [[Get-CimInstance]] بديله في الاتنين.`,
           example: R`Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, LastBootUpTime
 (Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
 Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors
@@ -528,7 +528,7 @@ LabVendor    LabBook 14   31.4
 
 **[[@{ n = ...; e = { ... } }]]:** عمود محسوب: [[n]] اسمه و [[e]] scriptblock بيتحسب لكل صف. [[/ 1GB]] بيحوّل البايتات لجيجا (1GB في PowerShell = 1073741824).
 
-**الغلطة الشائعة:** [[Get-WmiObject]] من شروحات قديمة: مش موجود في PowerShell 7. [[Get-CimInstance]] شغال في الاتنين.` },
+**الغلطة الشائعة:** [[Get-WmiObject]] من شروحات قديمة: مش جزء من PowerShell 7، وفيه بيشتغل بس عن طريق جلسة 5.1 في الخلفية وبيرجّع نسخ من غير methods (§١٠). [[Get-CimInstance]] شغال في الاتنين.` },
             { lvl: 'تطبيق', t: R`نسبة الفاضي في كل درايف ثابت: [[Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3"]] وحسبة [[FreeSpace / Size * 100]]، واطبع بالأصفر أي درايف أقل من 15٪.`, done: R`سطر لكل درايف بالحرف والنسبة، والأرقام قريبة من اللي في This PC. ولو غيّرت الحد مؤقتًا لـ 99 كل الدرايفات بتطلع بالأصفر، فتعرف إن الشرط شغال.`, sol: R`~~~powershell
 $limit = 15
 foreach ($d in Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3") {
@@ -600,7 +600,7 @@ True
 
 [[BatteryStatus]] أرقام: [[1]] شغال على البطارية، و [[2]] على الكهربا (مش لازم بيشحن)، و [[6]] بيشحن. و [[Get-ComputerInfo]] بيرجع حاجات كتير مرة واحدة بس بياخد ثواني، فاستخدمه لما تحتاج صورة كاملة.`,
             when: R`لما تحتاج مواصفات الجهاز بسرعة أو تحطها في تقرير، أو قبل ما تشتري لابتوب مستعمل (تقرير البطارية بيقولك فاضل فيها كام في المية من سعتها)، أو في سكربت بيقرر حاجة حسب الرام أو نوع الجهاز.`,
-            mistakes: R`تقسم [[TotalVisibleMemorySize]] على [[1GB]] فيطلع رقم صغير جدًا، لأنه أصلًا بالكيلوبايت. أو تستخدم [[Get-WmiObject]] من شرح قديم في PowerShell 7 فيطلع «is not recognized». أو تصدّق [[EstimatedRunTime]] والجهاز على الشاحن (بيطلع رقم ضخم معناه «مش معروف»). أو تبعت ناتج [[Win32_BIOS]] لحد وفيه الـ serial number بتاع جهازك.`
+            mistakes: R`تقسم [[TotalVisibleMemorySize]] على [[1GB]] فيطلع رقم صغير جدًا، لأنه أصلًا بالكيلوبايت. أو تستخدم [[Get-WmiObject]] من شرح قديم في PowerShell 7 فيشتغل من جلسة 5.1 في الخلفية ويرجّع objects من غير methods، و [[.Terminate()]] تفشل. أو تصدّق [[EstimatedRunTime]] والجهاز على الشاحن (بيطلع رقم ضخم معناه «مش معروف»). أو تبعت ناتج [[Win32_BIOS]] لحد وفيه الـ serial number بتاع جهازك.`
           },
           teach: R`## الفكرة: نسأل ويندوز عن الجهاز
 
@@ -809,7 +809,7 @@ a,b,c
 | [[Get-Uptime]] | [[TimeSpan]]: الجهاز شغّال بقاله قد إيه. و [[-Since]] وقت آخر تشغيل كـ [[DateTime]] | 7 بس. في 5.1: [[(Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime]] (§٢) |
 | [[New-TimeSpan -Start -End]] | المدة بين وقتين | [[Hours]] و [[Minutes]] أجزاء، و [[TotalMinutes]] المدة كلها بالدقايق ([[585]]) |
 | [[New-TimeSpan -Days 1 -Hours 2]] | مدة تبنيها بنفسك | [[TotalHours]] = [[26]] |
-| [[Get-TimeZone]] | المنطقة الزمنية للجهاز، و [[-ListAvailable]] كل المناطق، و [[-Id]] واحدة بالاسم | تغييرها ([[Set-TimeZone]]) محتاج أدمن |
+| [[Get-TimeZone]] | المنطقة الزمنية للجهاز، و [[-ListAvailable]] كل المناطق، و [[-Id]] واحدة بالاسم | تغييرها بـ [[Set-TimeZone]] بيغيّر إعداد الجهاز كله، فمااتشغّلش هنا |
 | [[Get-Culture]] | لغة وتنسيق اليوزر (التاريخ والأرقام) | [[-Name ar-EG]] يجيب أي ثقافة (7 بس)، فنفس التاريخ اتكتب بالعربي وبالإنجليزي |
 | [[Get-Random]] | رقم عشوائي، و [[-Maximum]] **مش داخل** في الرينج | [[1..6]] زي زهر الطاولة. و [[-InputObject -Count]] يختار من لستة من غير تكرار |
 
@@ -857,7 +857,7 @@ What if: Performing the operation "Stop-Computer" on target "localhost (LAB-PC)"
 
 ## ١٠. الأمر القديم: [[Get-WmiObject]]
 
-هتلاقي [[Get-WmiObject]] في سكربتات قديمة كتير. هو اللي كان قبل [[Get-CimInstance]]، وموجود في Windows PowerShell 5.1 بس:
+هتلاقي [[Get-WmiObject]] في سكربتات قديمة كتير. هو اللي كان قبل [[Get-CimInstance]]، وجزء من Windows PowerShell 5.1 بس:
 
 ~~~powershell
 (Get-WmiObject -Class Win32_OperatingSystem).GetType().Name
@@ -880,7 +880,7 @@ pwsh.exe
 Microsoft.PowerShell.Management
 ~~~
 
-المفاجأة إنه اشتغل في 7.7 كمان، بس النوع [[PSObject]] مش [[ManagementObject]]: PowerShell 7 مالقاش الأمر، فحمّل [[Microsoft.PowerShell.Management]] بتاع 5.1 من وراك بالـ compatibility (جلسة 5.1 في الخلفية، زي [[-UseWindowsPowerShell]] في درس «Import-Module»)، والنتيجة رجعت **نسخة** من غير methods.
+المفاجأة إنه اشتغل في 7.7 كمان، بس النوع [[PSObject]] مش [[ManagementObject]]. تشغيل تاني في 7.7 وضّح السبب: [[(Get-PSSession).Count]] كان [[0]] قبل النداء، وبعده [[Get-PSSession]] طلّع [[WinPSCompatSession Opened]]، و [[(Get-Command Get-WmiObject).CommandType]] بقى [[Function]]. يعني PowerShell 7 مالقاش الأمر، فحمّل [[Microsoft.PowerShell.Management]] بتاع 5.1 في جلسة في الخلفية (زي [[-UseWindowsPowerShell]] في درس «Import-Module»)، والنتيجة رجعت **نسخة** من غير methods.
 
 | القديم ([[Get-WmiObject]]) | الجديد ([[Get-CimInstance]]) |
 |---|---|
