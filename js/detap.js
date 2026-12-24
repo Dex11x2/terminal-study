@@ -386,8 +386,8 @@ Lieferung Lieferungen | die Lieferung | التوصيل
 Flohmarkt Flohmärkte | der Flohmarkt | سوق الأشياء المستعملة
 Umzug Umzüge Umzugs | der Umzug | الانتقال من شقة إلى أخرى
 klingeln klingelt klingle | klingeln | يقرع الجرس / يرنّ
-Frühschicht | die Frühschicht | نوبة العمل الصباحية
-Spätschicht | die Spätschicht | نوبة العمل المتأخرة (بعد الظهر)
+Frühschicht | die Frühschicht | المناوبة الصباحية
+Spätschicht | die Spätschicht | المناوبة المتأخرة (بعد الظهر)
 Nachtschicht | die Nachtschicht | المناوبة الليلية
 fange fängt fängst anfangen | anfangen | يبدأ: Ich fange um acht an = أبدأ في الساعة ٨ (an في الآخر). وبدون an: fangen = يمسك / يلتقط
 Karton Kartons | der Karton | الصندوق الكرتوني
@@ -541,7 +541,7 @@ Wen | wer | مَن (مفعولًا به): Wen hat sie besucht? = مَن زارت
 Letzte Letztes Letzten letzte letztes letzten letzter | letzt- | الماضي / الأخير: letzte Woche = الأسبوع الماضي
 geglaubt | glauben | صدّق (glauben في الماضي)
 gekommen | kommen | جاء (kommen في الماضي): Der Bus ist nicht gekommen = لم تأتِ الحافلة
-Schicht Schichten | die Schicht | نوبة العمل
+Schicht Schichten | die Schicht | المناوبة
 Schnupfen | der Schnupfen | الزكام
 hohes hohe hohen hoher | hoch | عالٍ، مرتفع: hohes Fieber = حمّى شديدة
 Mittwochnachmittag | der Mittwochnachmittag | الأربعاء بعد الظهر
