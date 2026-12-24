@@ -7,8 +7,8 @@ MORE("dea1", [
       goal: [R`أن تسأل عن الساعة وتقولها بالشكلين: الرسمي ([[acht Uhr dreißig]]) والعادي ([[halb neun]])`, R`أن تستعمل [[am]] و [[um]] و [[im]] و [[von … bis]] و [[ab]] استعمالًا صحيحًا مع الأيام والساعات والشهور`, R`أن تقول التاريخ ويوم ميلادك ([[am dritten Mai]])، وتقرأ السنوات`, R`أن تصف يومك بالأفعال المنفصلة ([[Ich stehe um sieben Uhr auf]])`, R`أن تتفق على موعد، وتقبل أو تعتذر، وتقول أين كنت ([[Ich war krank]])`, R`أن تحل Hören Teil 3 وتكتب رسالة Schreiben Teil 2 حسب المعايير`],
       time: "نحو ٨ ساعات",
       projects: [
-        { lvl: 'صغير', t: R`جدول أسبوعك`, what: R`اكتب جدول أسبوعك بالألمانية: لكل يوم من الاثنين إلى الأحد نشاط واحد على الأقل مع الساعة ([[Am Montag um neun Uhr: Deutschkurs]]). ثم قل ٣ جمل كاملة منه بصوت عالٍ.`,
-          done: R`٧ أيام، في كل سطر [[am]] و [[um]]، و ٣ جمل كاملة الفعل فيها في المكان الثاني`,
+        { lvl: 'صغير', t: R`جدول أسبوعك`, what: R`اكتب جدول أسبوعك بالألمانية: لكل يوم من الاثنين إلى الأحد نشاط واحد على الأقل مع الوقت ([[Am Montag um neun Uhr: Deutschkurs]]). ثم قل ٣ جمل كاملة منه بصوت عالٍ.`,
+          done: R`٧ أيام، ومع كل نشاط وقته ([[um neun Uhr]] أو [[von acht bis vier]] أو [[am Abend]])، و ٣ جمل كاملة الفعل فيها في المكان الثاني`,
           sol: R`**نموذج للإجابة:**
 
 | اليوم | النشاط | الوقت |
@@ -42,11 +42,11 @@ So      geschlossen
 ~~~de
 Die Bäckerei ist von Montag bis Freitag geöffnet. || المخبز مفتوح من الاثنين إلى الجمعة.
 Sie öffnet um halb sieben. || يفتح في السادسة والنصف.
-Am Samstag ist sie von sieben bis dreizehn Uhr geöffnet. || يوم السبت هو مفتوح من السابعة حتى الواحدة ظهرًا.
-Am Sonntag ist sie geschlossen. || يوم الأحد هو مغلق.
+Am Samstag ist sie von sieben bis dreizehn Uhr geöffnet. || يوم السبت يكون مفتوحًا من السابعة حتى الواحدة ظهرًا.
+Am Sonntag ist sie geschlossen. || يوم الأحد يكون مغلقًا.
 ~~~
 
-**لماذا:** في اللافتات تُختصر الأيام ([[Mo]] و [[Di]] و [[Mi]] و [[Do]] و [[Fr]] و [[Sa]] و [[So]]) وتُكتب الساعة بالشكل الرسمي (٢٤ ساعة). وعندما تقولها بالكلام: [[von Montag bis Freitag]]. و [[Öffnungszeiten]] كلمة مركّبة من [[öffnen]] و [[Zeit]]، وستراها على كل باب.` },
+**لماذا:** في اللافتات تُختصر الأيام ([[Mo]] و [[Di]] و [[Mi]] و [[Do]] و [[Fr]] و [[Sa]] و [[So]]) وتُكتب الساعة بالشكل الرسمي (٢٤ ساعة). وعندما تقولها بالكلام: [[von Montag bis Freitag]]. و [[Öffnungszeiten]] كلمة مركّبة من [[Öffnung]] (الفتح، من [[öffnen]]) و [[Zeit]]، وستراها على كل باب.` },
         { lvl: 'متوسط', t: R`صِف يومك أمس واليوم`, what: R`سجّل صوتك دقيقة: يومك العادي من الصباح إلى الليل مع الساعات (٦ جمل على الأقل، ٣ منها بأفعال منفصلة)، وجملتين عن أمس بـ [[war]] و [[hatte]].`,
           done: R`٦ جمل عن يومك مع الساعات، والسابقة في آخر الجملة مع الأفعال المنفصلة، وجملتان بـ [[war]] و [[hatte]]`,
           sol: R`**نموذج بالصوت:**
@@ -64,7 +64,7 @@ Dina: Ich hatte Fieber. || كانت عندي حمّى.
 
 **لماذا:** [[aufstehen]] و [[anfangen]] و [[einkaufen]] و [[anrufen]] أفعال منفصلة: الجزء الأول يذهب إلى آخر الجملة. و [[frühstücken]] غير منفصل (ليست فيه سابقة منفصلة). و [[war]] و [[hatte]] هما الماضي البسيط من [[sein]] و [[haben]]، وهما ما تحتاجه في A1 للماضي.
 
-**قيّم نفسك:** هل ذكرت الساعة في كل جملة عن يومك؟ هل وضعت السابقة ([[auf]]، [[an]]، [[ein]]) في آخر الجملة؟ هل الفعل في المكان الثاني عندما تبدأ الجملة بوقت؟ هل استعملت [[war]] و [[hatte]] لأمس؟` },
+**قيّم نفسك:** هل ذكرت الساعة أو وقت اليوم في كل جملة عن يومك؟ هل وضعت السابقة ([[auf]]، [[an]]، [[ein]]) في آخر الجملة؟ هل الفعل في المكان الثاني عندما تبدأ الجملة بوقت؟ هل استعملت [[war]] و [[hatte]] لأمس؟` },
         { lvl: 'متوسط', t: R`الاتفاق على موعد في الهاتف`, what: R`اكتب حوارًا هاتفيًا (من ٨ إلى ١٠ أسطر) مع صديقك: يدعوك إلى السينما يوم السبت، وأنت لست متفرغًا يوم السبت، فتقترح يومًا آخر، وتتفقان على اليوم والساعة ومكان اللقاء.`,
           done: R`في الحوار دعوة، واعتذار مع سبب، واقتراح آخر، واتفاق على يوم وساعة ومكان`,
           sol: R`**نموذج للإجابة:**
@@ -87,7 +87,7 @@ Salma: Super, bis Sonntag! || ممتاز، إلى اللقاء يوم الأحد
           done: R`٤ من ٥ صحيحة في الاستماع على الأقل، وفي الرسالة النقاط الثلاث والتحية والختام، و ٧ من ١٠ على الأقل في التصحيح`,
           sol: R`**كيف تقيس نفسك:**
 
-- **الاستماع:** ٤ من ٥ = ٨٠٪. في Goethe لهذا الجزء ٦ نقاط من ٢٥ للاستماع كله، والنجاح ٦٠٪ من الامتحان كله، فهذا هو المستوى المطلوب.
+- **الاستماع:** ٤ من ٥ = ٨٠٪. في Goethe لهذا الجزء ٥ أسئلة من ١٥ في الاستماع كله، أي ثلث درجة الاستماع، والنجاح ٦٠٪ من الامتحان كله، فهذا هو المستوى المطلوب.
 - **الكتابة:** لكل نقطة من النقاط الثلاث ٣ درجات (إذا كانت كاملة ومفهومة) أو ١٫٥ (إذا كانت ناقصة أو غير واضحة)، وللتحية والختام نقطة. أي ١٠.
 
 **نموذج لرسالة تأخذ ١٠ من ١٠** (المهمة في درس الامتحان):
@@ -112,7 +112,7 @@ Fr 20:00  Kino
 So 11:00  Mama anrufen
 ~~~
 
-**كلمات ستراها غالبًا في قوائم الهاتف:** [[Wecker]] (منبّه)، [[Erinnerung]] (تذكير)، [[ganztägig]] (طوال اليوم)، [[wiederholen]] (يتكرر)، [[Termin]] (موعد). الثلاث الأولى ليست في قائمة A1، فاكتبها في قاموسك الشخصي فقط.
+**كلمات ستراها غالبًا في قوائم الهاتف:** [[Wecker]] (منبّه)، [[Erinnerung]] (تذكير)، [[ganztägig]] (طوال اليوم)، [[wiederholen]] (يكرّر)، [[Termin]] (موعد). الثلاث الأولى ليست في قائمة A1، فاكتبها في قاموسك الشخصي فقط.
 
 **لماذا:** هذا هدف في منهج دورات الاندماج (9.3.1: أن تفهم قوائم الهاتف البسيطة). والفائدة أن الكلمات تتكرر أمامك كل يوم دون جهد.` },
       ],
@@ -152,7 +152,7 @@ Um wie viel Uhr? || في أي ساعة (سيحدث الشيء)؟
 | 20:30 | [[zwanzig Uhr dreißig]] |
 | 0:05 | [[null Uhr fünf]] |
 
-تسمعها في المحطة والمطار والإذاعة والتلفزيون، وفي كل موعد رسمي (طبيب، دائرة حكومية). وهي سهلة: رقم + [[Uhr]] + رقم.
+تسمعها في المحطة والمطار والإذاعة والتلفزيون، وتراها في كل موعد مكتوب (طبيب، دائرة حكومية). وهي سهلة: رقم + [[Uhr]] + رقم.
 
 ~~~fill Schreiben Sie die Uhrzeit offiziell. (اكتب الساعة بالشكل الرسمي)
 9:20 = neun [Uhr] zwanzig || التاسعة وعشرون دقيقة
@@ -211,7 +211,7 @@ Es ist zehn vor neun. || الساعة التاسعة إلا عشر دقائق.
 
 - [[kurz nach acht]] = بعد الثامنة بقليل، و [[kurz vor neun]] = قبل التاسعة بقليل.
 - [[genau acht]] أو [[Punkt acht]] = الثامنة تمامًا.
-- في شرق ألمانيا وجنوبها وفي النمسا ستسمع [[Viertel neun]] (= ٨:١٥) و [[Dreiviertel neun]] (= ٨:٤٥). الفكرة نفسها كما في [[halb]]: الكسر من الساعة التالية. لا يلزمك أن تقولها، لكن افهمها عندما تسمعها (في امتحان ÖSD أصوات من النمسا).
+- في شرق ألمانيا وجنوبها وفي النمسا ستسمع [[viertel neun]] (= ٨:١٥) و [[drei viertel neun]] (= ٨:٤٥)، وتُكتب [[viertel]] هنا بحرف صغير. الفكرة نفسها كما في [[halb]]: الكسر من الساعة التالية. لا يلزمك أن تقولها، لكن افهمها عندما تسمعها (في امتحان ÖSD أصوات من النمسا).
 
 ## Uhr أم Stunde؟
 
@@ -259,7 +259,7 @@ der Moment, die Momente | اللحظة | Einen Moment, bitte! | لحظة واح�
 
 ~~~fill Ergänzen Sie. (أكمل)
 Der Bus kommt [um] halb drei. || تأتي الحافلة في الثانية والنصف.
-Das dauert [circa/ca.] zehn Minuten. || يستغرق هذا حوالي عشر دقائق.
+Das dauert [circa/ca./ungefähr/etwa] zehn Minuten. || يستغرق هذا حوالي عشر دقائق.
 Einen [Moment], bitte! || لحظة من فضلك!
 Der Zug ist [pünktlich]. || القطار في موعده تمامًا.
 ~~~
@@ -377,7 +377,7 @@ f: Die Apotheke schließt um zwanzig Uhr. || تُغلق الصيدلية في ا
 **لماذا:** [[fünf vor halb acht]] = خمس دقائق قبل (السابعة والنصف) = ٧:٢٥. والجملة الثانية بالشكل الرسمي: [[zwanzig Uhr]] = ٨ مساءً. وهذا ما يُكتب على لافتات الصيدليات والمتاجر.` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Wortgruppenliste، Uhrzeit (ص ٧٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Wortgruppenliste، Uhrzeit (ص ٧٩)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "CEFR Companion volume: Building on pluricultural repertoire، A1 (طريقة قول الساعة تختلف بين البلاد)", url: "https://rm.coe.int/16809ea0d4" },
             { t: "DWDS: halb", url: "https://www.dwds.de/wb/halb" },
             { t: "DWDS: Viertel", url: "https://www.dwds.de/wb/Viertel" },
@@ -653,6 +653,7 @@ Ich habe heute keine Zeit.
 ~~~text Zahnarztpraxis Dr. Klein
 Mo–Do  8–12 und 14–17 Uhr
 Fr     8–13 Uhr
+Sa, So geschlossen
 ~~~
 
 ~~~de Patientin=f Arzthelfer=m
@@ -664,11 +665,11 @@ Arzthelfer: Gut. Bis Freitag! || جيد. إلى اللقاء يوم الجمعة
 
 **لماذا:** يوم الجمعة مفتوح حتى الواحدة فقط، فالساعة ١١ مناسبة. ولو طلبت يوم الجمعة في الساعة ٣ لكان الرد [[Am Freitag am Nachmittag ist die Praxis geschlossen]].
 
-**قيّم نفسك:** هل في لافتتك يوم مغلق ومواعيد صباحية ومسائية؟ هل استعملت [[am]] لليوم و [[um]] للساعة؟ هل الموعد في وقت مكتوب على اللافتة؟ هل بدأت الحوار بتحية وختمته بوداع؟` },
+**قيّم نفسك:** هل في لافتتك يوم مغلق ومواعيد في الصباح وبعد الظهر؟ هل استعملت [[am]] لليوم و [[um]] للساعة؟ هل الموعد في وقت مكتوب على اللافتة؟ هل بدأت الحوار بتحية وختمته بوداع؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Wortgruppen (Wochentage، Tageszeiten، ص ٧٨) و Präpositionen temporal (am، um، von … bis، ab، ص ١٠٠ وما بعدها)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: 8.1.1 (ص ١٣١) و 2.1.5 (ص ٨٦)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Goethe-Zertifikat A1: Wortgruppen (Wochentage، Tageszeiten، ص ٧٩) و Präpositionen temporal (am، um، von … bis، ab، ص ١٠٠ وما بعدها)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: 8.1.1 (ص ١٣٠) و 2.1.5 (ص ٨٥)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "DWDS: Sonnabend", url: "https://www.dwds.de/wb/Sonnabend" },
             { t: "DWDS: morgen", url: "https://www.dwds.de/wb/morgen" },
           ],
@@ -740,7 +741,7 @@ der Frühling, der Sommer, der Herbst, der Winter || الربيع، الصيف،
 
 ~~~fill Ergänzen Sie die Ordnungszahlen. (أكمل الأعداد الترتيبية)
 3. = der [dritte] || الثالث
-7. = der [siebte] || السابع
+7. = der [siebte/siebente] || السابع
 1. = der [erste] || الأول
 25. = der [fünfundzwanzigste] || الخامس والعشرون
 ~~~
@@ -835,7 +836,7 @@ bald | قريبًا، بعد قليل | Bis bald! | أراك قريبًا!
 ~~~
 
 ~~~fill Ergänzen Sie. (أكمل)
-[Nächste] Woche habe ich Urlaub. || في الأسبوع القادم لديّ إجازة.
+[Nächste/Kommende] Woche habe ich Urlaub. || في الأسبوع القادم لديّ إجازة.
 Wir sprechen [später]. || سنتكلم لاحقًا.
 Tschüss, Omar, bis [bald]! || مع السلامة يا عمر، أراك قريبًا!
 ~~~
@@ -888,7 +889,7 @@ f: Am siebten Juli.
             when: R`[[im Mai]] للشهر كله. و [[am 3. Mai]] ليوم معيّن. و [[ab Mai]] من بدايته فصاعدًا. و [[für drei Wochen]] لمدة شيء ستفعله (سفر، دورة).`,
             mistakes: R`- [[am Januar]]: الشهر مع [[im]].
 - [[im dritten Mai]]: اليوم المعيّن مع [[am]].
-- [[der dreite]] و [[der einste]] و [[der siebente]] (القديمة): الصحيح [[dritte]] و [[erste]] و [[siebte]].
+- [[der dreite]] و [[der einste]]: الصحيح [[dritte]] و [[erste]]. أما [[der siebente]] فصحيحة لكنها قديمة ونادرة، والمعتاد [[siebte]].
 - [[am dritte Mai]]: بعد [[am]] نقول [[dritten]].
 - [[in 2025]]: الصحيح [[2025]] أو [[im Jahr 2025]].
 - أن تقرأ [[3.5.]] «٥ مارس» على الطريقة الأمريكية: في ألمانيا اليوم أولًا = ٣ مايو.`
@@ -936,7 +937,7 @@ Ab März habe ich für zwei Wochen Urlaub.
 **لماذا:** (١) اليوم المعيّن [[am fünften]]. (٢) الشهر مع [[im]]. (٣) السنة بلا [[in]]. (٤) [[dritte]]. (٥) المعنى صحيح، لكن قبل الفعل عنصران ([[Ab März]] و [[für zwei Wochen]])، والفعل يأتي بعد عنصر واحد فقط: [[Ab März habe ich für zwei Wochen Urlaub]]. و [[Weihnachten]] = عيد الميلاد المجيد (كلمة إضافية).` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Wortgruppen (Datum، Monate، Jahreszeiten، ص ٧٨) و Präpositionen temporal (im، ab، für، vor، nach)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Wortgruppen (Datum، Monate، Jahreszeiten، ص ٧٨–٨٠) و Präpositionen temporal (im، ab، für، vor، nach)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Wiktionary: dritte", url: "https://de.wiktionary.org/wiki/dritte" },
             { t: "DWDS: Jänner", url: "https://www.dwds.de/wb/J%C3%A4nner" },
           ],
@@ -973,7 +974,7 @@ Yara: Ich kaufe ein und koche. Am Abend sehe ich fern. || أتسوّق وأطب�
 - الفعل (بنهايته) في المكان الثاني، والبادئة في **آخر الجملة**، وكل الكلام بينهما يكون «داخل القوس».
 - في سؤال الإجابة بنعم أو لا: [[Stehst du früh auf?]]. وفي سؤال W: [[Wann stehst du auf?]].
 - في القاموس يُكتب الفعل كلمة واحدة ([[aufstehen]])، والنبر على البادئة: [[AUFstehen]]، [[ANfangen]].
-- [[frühstücken]] و [[beginnen]] و [[besuchen]] **لا تنفصل**: [[Ich frühstücke um sieben]]. والقاعدة: البادئات المنفصلة كلمات مستقلة ([[auf]] و [[an]] و [[ein]] و [[mit]] و [[fern]] و [[aus]] و [[ab]])، والبادئات غير المنفصلة ([[be-]] و [[ver-]] و [[er-]]) ليست كلمات مستقلة.
+- [[frühstücken]] و [[beginnen]] و [[besuchen]] **لا تنفصل**: [[Ich frühstücke um sieben]]. والقاعدة: البادئات المنفصلة كلمات مستقلة ([[auf]] و [[an]] و [[ein]] و [[mit]] و [[fern]] و [[aus]] و [[ab]])، والبادئات غير المنفصلة ([[be-]] و [[ver-]] و [[er-]]) ليست كلمات مستقلة. و [[frühstücken]] حالة خاصة تُحفظ: [[früh]] كلمة مستقلة، لكن الفعل كله من الاسم [[das Frühstück]] (الفطور)، فلا ينفصل.
 
 ~~~order Ordnen Sie. (رتّب الكلمات)
 Ich / stehe / um sechs / auf. || أستيقظ في السادسة.
@@ -1217,10 +1218,10 @@ Dann sieht sie fern. || ثم تشاهد التلفاز.
 وتقول أين كنت وماذا كان لديك بالماضي البسيط من [[sein]] و [[haben]]: [[Gestern war ich krank. Ich hatte Fieber.]]`,
           teach: R`## الموقف
 
-تريد زميلتك أن تذاكر معك، لكنك مشغول في اليوم الذي تريده، فتتفقان على يوم آخر. ثم ترسل إلى المعلّم أنك كنت مريضًا أمس. (D 2.5 و D 2.6 و 11.2.2 و 11.1.4 في منهج الاندماج.)
+تريد زميلتك أن تدرس معك، لكنك مشغول في اليوم الذي تريده، فتتفقان على يوم آخر. ثم ترسل إلى المعلّم أنك كنت مريضًا أمس. (D 2.5 و D 2.6 و 11.2.2 و 11.1.4 في منهج الاندماج.)
 
 ~~~de Sara=f Ali=m
-Sara: Hast du am Samstag Zeit? Lernen wir zusammen? || هل لديك وقت يوم السبت؟ هل نذاكر معًا؟
+Sara: Hast du am Samstag Zeit? Lernen wir zusammen? || هل لديك وقت يوم السبت؟ هل ندرس معًا؟
 Ali: Am Samstag? Leider nicht. Ich arbeite. || يوم السبت؟ للأسف لا. أنا أعمل.
 Sara: Schade. Und am Sonntag? || خسارة. ويوم الأحد؟
 Ali: Ja, am Sonntag geht es. Um wie viel Uhr? || نعم، الأحد مناسب. في أي ساعة؟
@@ -1255,7 +1256,7 @@ Hast du am Samstag Zeit? || هل لديك وقت يوم السبت؟
 Hast du heute Abend Zeit? || هل لديك وقت هذا المساء؟
 Gehen wir ins Kino? || هل نذهب إلى السينما؟
 Kommst du mit? || هل تأتي معنا؟
-Lernen wir zusammen? || هل نذاكر معًا؟
+Lernen wir zusammen? || هل ندرس معًا؟
 ~~~
 
 [[Gehen wir …?]] (الفعل أولًا مع [[wir]]) = «هيا نـ…؟». وستسمع كثيرًا [[Hast du Lust?]] (هل ترغب في ذلك؟)، لكن [[Lust]] ليست في قائمة A1.
@@ -1263,7 +1264,7 @@ Lernen wir zusammen? || هل نذاكر معًا؟
 ~~~order Ordnen Sie. (رتّب الكلمات)
 Hast / du / am Samstag / Zeit? || هل لديك وقت يوم السبت؟
 Gehen / wir / ins Kino? || هل نذهب إلى السينما؟
-Lernen / wir / zusammen? || هل نذاكر معًا؟
+Lernen / wir / zusammen? || هل ندرس معًا؟
 ~~~
 
 ## تقبل أو تعتذر
@@ -1347,10 +1348,10 @@ der Termin, die Termine | الموعد | Ich brauche einen Termin. | أحتاج 
 leider | للأسف | Leider habe ich keine Zeit. | للأسف ليس لديّ وقت.
 gern | بكل سرور، عن طيب خاطر | Ja, gern! | نعم، بكل سرور!
 treffen | يقابل، يلتقي | Wir treffen uns um acht. | سنلتقي في الساعة الثامنة.
-zusammen | معًا | Wir lernen zusammen. | نذاكر معًا.
+zusammen | معًا | Wir lernen zusammen. | ندرس معًا.
 krank | مريض | Gestern war ich krank. | أمس كنت مريضة.
 das Fieber | الحمّى | Ich hatte Fieber. | كانت لديّ حمّى.
-die Entschuldigung, die Entschuldigungen | الاعتذار، «آسف» | Entschuldigung, ich bin zu spät. | آسفة، لقد تأخرت. (حرفيًا: أنا متأخرة جدًا)
+die Entschuldigung, die Entschuldigungen | الاعتذار، «آسف» | Entschuldigung, ich bin zu spät. | آسفة، لقد تأخرت. (حرفيًا: أنا متأخرة أكثر من اللازم)
 ~~~
 
 ## كلمات إضافية: نتفق على شيء
@@ -1483,8 +1484,8 @@ Haben Sie am Freitag einen Termin frei?
 | هل طلبت موعدًا جديدًا بصيغة [[Sie]]؟ | |` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Grammatik (Präteritum von haben und sein، ص ١٠٠) و Sprachhandlungen (Verabredung، Einladung، ص ٥٥ وما بعدها)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: D 2.5 و D 2.6 (ص ٥٨–٥٩)، 11.1.4 (ص ١٥٠)، 11.2.2 (ص ١٥١)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Goethe-Zertifikat A1: Grammatik (Präteritum von haben und sein، ص ١٠٢) و Sprachhandlungen (Verabredung، Einladung، ص ٥٦ وما بعدها)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: D 2.5 و D 2.6 (ص ٥٧–٥٨)، 11.1.4 (ص ١٤٩)، 11.2.2 (ص ١٥٠)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "Wiktionary: Flexion von haben", url: "https://de.wiktionary.org/wiki/Flexion:haben" },
             { t: "DWDS: Termin", url: "https://www.dwds.de/wb/Termin" },
           ],
@@ -1634,7 +1635,7 @@ Liebe Grüße
 Karim
 ~~~
 
-هذا نموذج للإجابة. **لماذا:** لكل نقطة جملة، وجملة إضافية قصيرة ([[Bitte antworte bis Donnerstag]]: أجيبي قبل الخميس) تجعل الرسالة طبيعية. و [[bei mir]] = عندي (عبارة جاهزة).
+هذا نموذج للإجابة. **لماذا:** لكل نقطة جملة، وجملة إضافية قصيرة ([[Bitte antworte bis Donnerstag]]: أجيبي من فضلك حتى يوم الخميس، ويوم الخميس محسوب) تجعل الرسالة طبيعية. و [[bei mir]] = عندي (عبارة جاهزة).
 
 **قيّم نفسك:**
 
@@ -1670,7 +1671,7 @@ Hallo Omar, hier ist Dana. Wir treffen uns morgen nicht um sechs, sondern um sie
 **قيّم نفسك:** هل في رسالتك موعدان (قديم وجديد) مع [[nicht …, sondern …]]؟ هل في الاختيارات الموعد القديم فخًّا؟ هل للسؤال جواب صحيح واحد فقط؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Hören Teil 3 (ص ٢٩) و Schreiben Teil 2 (ص ٣٨) وتقييمه (ص ٣٩)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Hören Teil 3 (ص ٢٨) و Schreiben Teil 2 (ص ٣٨) وتقييمه (ص ٣٩)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Goethe-Zertifikat A1: Übungssatz 01 (امتحان تجريبي رسمي مجاني)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
             { t: "ÖSD Zertifikat A1: Modellsatzbroschüre (Hören Aufgabe 2، Schreiben Aufgabe 2)", url: "https://www.osd.at/wp-content/uploads/2024/09/ZA1-Modellsatzbroschure_WEB.pdf" },
             { t: "CEFR Companion volume: Notes, messages and forms، A1 (يترك رسالة: إلى أين ذهب ومتى يعود)", url: "https://rm.coe.int/16809ea0d4" },
