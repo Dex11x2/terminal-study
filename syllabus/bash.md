@@ -1,12 +1,12 @@
-# منهج bash والترمنال (bash): 439 من 758 بند متغطي (57٪)
+# منهج bash والترمنال (bash): 488 من 758 بند متغطي (64٪)
 
 اتبنى 2026-12-23 من: [GNU Bash Reference Manual (5.3)](https://www.gnu.org/software/bash/manual/bash.html)، [GNU Coreutils manual](https://www.gnu.org/software/coreutils/manual/coreutils.html)، [POSIX.1-2024: Shell Command Language و Utilities](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)، [man pages (Ubuntu 24.04)](https://manpages.ubuntu.com/manpages/noble/). الكورس فيه 204 درس. الملف ده بيتولّد بـ `node tools/syllabus.js bash --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
 | builtins | 49 | 37 | 11 | 1 | 12 |
-| برامج | 160 | 133 | 16 | 11 | 42 |
-| flags | 314 | 144 | 59 | 111 | 693 |
+| برامج | 160 | 137 | 14 | 9 | 42 |
+| flags | 314 | 189 | 35 | 90 | 693 |
 | متغيرات الشيل | 60 | 25 | 18 | 17 | 63 |
 | صيغ (اقتباس وتوسيعات وتوجيه وشروط…) | 175 | 100 | 47 | 28 | 89 |
 
@@ -19,10 +19,9 @@
 - **الشروط واللوب** مذكور من غير شرح: `false` (24) `true` (30)
 - **المتغيرات والبيئة** مذكور من غير شرح: `readonly` (3) `unalias` (1)
 
-## برامج: ناقص 27
+## برامج: ناقص 23
 
-- **قراءة الملفات** ناقص: `nl`. مذكور من غير شرح: `tac` (1) `od` (10)
-- **البحث** ناقص: `locate` `whereis`
+- **البحث** ناقص: `locate`
 - **معالجة النصوص** ناقص: `paste` `fold` `shuf` `numfmt` `iconv`. مذكور من غير شرح: `join` (1) `column` (1) `seq` (20)
 - **الهاش والترميز** ناقص: `base64` `cksum`. مذكور من غير شرح: `sha1sum` (1)
 - **الشيل والسكربت** ناقص: `mkfifo`. مذكور من غير شرح: `yes` (12) `expr` (1)
@@ -31,11 +30,9 @@
 - **الجهاز والمساحة** مذكور من غير شرح: `uname` (2)
 - **الضغط** مذكور من غير شرح: `gzip` (10) `gunzip` (2) `xz` (1)
 
-## flags: ناقص 170
+## flags: ناقص 125
 
 - **ls** ناقص: `ls -b --escape` `ls -D --dired` `ls -g` `ls -I --ignore` `ls --time-style`. مذكور من غير شرح: `ls -A --almost-all` (9) `ls -F --classify` (2) `ls -i --inode` (2) `ls -o` (1) `ls -r --reverse` (2) `ls -R --recursive` (3) `ls -1` (4)
-- **tail** ناقص: `tail --pid`. مذكور من غير شرح: `tail -c --bytes` (1)
-- **wc** ناقص: `wc --files0-from` `wc -w --words`. مذكور من غير شرح: `wc -c --bytes` (6) `wc -m --chars` (1) `wc -L --max-line-length` (1)
 - **sort** ناقص: `sort -b --ignore-leading-blanks` `sort -c --check` `sort -m --merge` `sort -s --stable` `sort -S --buffer-size` `sort --parallel`. مذكور من غير شرح: `sort -d --dictionary-order` (2) `sort -V --version-sort` (1) `sort -k --key` (3) `sort -o --output` (1) `sort -t --field-separator` (2) `sort -z --zero-terminated` (1)
 - **uniq** ناقص: `uniq -f --skip-fields` `uniq -i --ignore-case` `uniq -s --skip-chars` `uniq -u --unique`. مذكور من غير شرح: `uniq -d --repeated` (1)
 - **cut** ناقص: `cut -b --bytes` `cut -n` `cut --complement`. مذكور من غير شرح: `cut -c --characters` (1)
@@ -43,20 +40,15 @@
 - **df** ناقص: `df -k`. مذكور من غير شرح: `df -i --inodes` (2) `df --output` (1)
 - **du** ناقص: `du -0 --null` `du -a --all` `du --apparent-size` `du -c --total` `du -t --threshold` `du --exclude` `du -x --one-file-system`. مذكور من غير شرح: `du -d --max-depth` (1) `du --inodes` (1)
 - **date** ناقص: `date -I --iso-8601` `date -R --rfc-email` `date --rfc-3339` `date -s --set`. مذكور من غير شرح: `date -r --reference` (2) `date -u --utc --universal` (2)
-- **stat** ناقص: `stat --printf` `stat -t --terse`. مذكور من غير شرح: `stat -f --file-system` (6)
 - **seq** ناقص: `seq -f --format` `seq -s --separator` `seq -w --equal-width`
-- **grep** ناقص: `grep -P --perl-regexp` `grep -f --file` `grep -z --null-data` `grep -H --with-filename` `grep -R --dereference-recursive` `grep --include` `grep --exclude` `grep -L --files-without-match` `grep -B --before-context` `grep -C --context`. مذكور من غير شرح: `grep -e --regexp` (1) `grep -w --word-regexp` (2) `grep -s --no-messages` (1) `grep -m --max-count` (1) `grep -h --no-filename` (2) `grep -l --files-with-matches` (2) `grep -A --after-context` (5)
 - **sed** ناقص: `sed -f --file` `sed -s --separate` `sed -z --null-data`. مذكور من غير شرح: `sed -e --expression` (1) `sed -E -r --regexp-extended` (2)
 - **awk** ناقص: `awk -f --file`. مذكور من غير شرح: `awk -v --assign` (1)
-- **find** ناقص: `find -mount` `find -atime` `find -iname` `find -execdir` `find -ok` `find -L`. مذكور من غير شرح: `find -newer` (2) `find -print` (1) `find -mindepth` (3) `find -empty` (1) `find -mmin` (1) `find -user` (1) `find -exec` (7) `find -printf` (3) `find -prune` (1)
 - **xargs** ناقص: `xargs -E` `xargs -x --exit`. مذكور من غير شرح: `xargs -d --delimiter` (1)
 - **tar** ناقص: `tar -p --preserve-permissions --same-permissions` `tar -j --bzip2` `tar -J --xz` `tar --warning`. مذكور من غير شرح: `tar --exclude` (1) `tar -a --auto-compress` (1)
 - **curl** ناقص: `curl --compressed` `curl --connect-timeout` `curl -b --cookie` `curl -c --cookie-jar` `curl --data-urlencode` `curl -F --form` `curl -G --get` `curl -k --insecure` `curl --json` `curl -Z --parallel` `curl -x --proxy` `curl -e --referer` `curl -v --verbose`
 - **ssh** ناقص: `ssh -A` `ssh -C` `ssh -D` `ssh -F` `ssh -i` `ssh -J` `ssh -l` `ssh -q` `ssh -R` `ssh -T` `ssh -t` `ssh -X`. مذكور من غير شرح: `ssh -o` (2) `ssh -v` (2)
 - **ps** ناقص: `ps -A` `ps -C` `ps -q` `ps -U` `ps -u` `ps -F` `ps -j` `ps -l` `ps -M` `ps -y` `ps --forest` `ps -H` `ps -L`. مذكور من غير شرح: `ps -f` (2)
 - **diff** ناقص: `diff -y` `diff -w` `diff -B` `diff -i` `diff -N` `diff --color` `diff -c`
-- **cat** مذكور من غير شرح: `cat -A --show-all` (15) `cat -n --number` (1)
-- **head** مذكور من غير شرح: `head -c --bytes` (9)
 - **tr** مذكور من غير شرح: `tr -c -C --complement` (3)
 - **chmod** مذكور من غير شرح: `chmod -c --changes` (1) `chmod -v --verbose` (1) `chmod --reference` (2)
 

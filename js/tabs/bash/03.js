@@ -395,6 +395,46 @@ line B
 
 > على الماك [[cat]] نسخة BSD وبيتصرف نفس الكلام في الاستخدام ده.
 
+## flags تانية، و [[tac]] و [[nl]] و [[od]]
+
+[[app.conf]] هنا فيه [[\r]] في آخر أول سطر (زي ملف جاي من ويندوز)، و tab، وسطر فاضي:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الـ flags في الوحدتين دول (container أوبونتو 24.04، coreutils 9.4 و grep 3.11 و findutils 4.9، كيوزر ali في ~/r)
+ali@lab:~/r$ cat -n app.conf
+     1	name=app
+     2	port=80	# web
+     3
+     4	mode=prod
+ali@lab:~/r$ cat -A app.conf
+name=app^M$
+port=80^I# web$
+$
+mode=prod$
+ali@lab:~/r$ tac nums.txt | head -3
+five
+four
+three
+ali@lab:~/r$ nl nums.txt | head -2
+     1	one
+     2	two
+ali@lab:~/r$ nl app.conf
+     1	name=app
+     2	port=80	# web
+
+     3	mode=prod
+ali@lab:~/r$ printf "Hi\n" | od -c
+0000000   H   i  \n
+0000003
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-n]] | number: رقم قبل كل سطر، حتى الفاضي |
+| [[-A]] | show all: يبيّن اللي مش باين: [[$]] آخر كل سطر، و [[^I]] = tab، و [[^M]] = الـ [[\r]] بتاع ويندوز. أول حاجة تعملها لما ملف config «شكله سليم» ومش شغال |
+| [[tac]] | [[cat]] بالمقلوب: آخر سطر الأول. مفيد للوج: الأحدث فوق |
+| [[nl]] | number lines: زي [[cat -n]] بس **مبيرقّمش** السطور الفاضية (لاحظ [[mode=prod]] بقى 3 مش 4) |
+| [[od -c]] | octal dump: كل بايت لوحده، والحروف الخاصة باسمها ([[\n]]). الرقم على الشمال مكان البايت (بالـ octal) |
+
 ## الخلاصة
 
 [[cat]] للملفات الصغيرة. لو الملف طويل، [[less]] أو [[head]] / [[tail]] أحسن.`,
@@ -726,6 +766,23 @@ new
 
 > على الماك [[head]] و [[tail]] نسخ BSD، و [[-n]] و [[-f]] و [[-F]] شغالين بنفس المعنى (من الـ man page).
 
+## flags تانية
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/r$ head -c 8 app.conf | od -c | head -1
+0000000   n   a   m   e   =   a   p   p
+ali@lab:~/r$ tail -c 6 nums.txt
+
+five
+ali@lab:~/r$ sleep 3 & tail --pid=$! -f nums.txt > /dev/null; echo "tail خرج لما sleep خلص، exit=$?"
+tail خرج لما sleep خلص، exit=0
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-c 8]] | bytes بدل سطور: أول ٨ بايت ([[head]]) أو آخر ٦ ([[tail]]). [[tail -c 6]] طلّع سطر فاضي و [[five]]: الـ ٦ بايت هم [[\n]] اللي آخر [[four]] و [[five\n]] |
+| [[--pid=PID]] | مع [[-f]]: [[tail]] يقفل لوحده أول ما البروسيس ده يخلص. هنا [[sleep 3]] خلص فـ tail خرج بـ 0 من غير Ctrl+C. مفيد لما تتابع لوج برنامج لحد ما يقفل |
+
 ## الخلاصة
 
 [[head]] تشوف شكل الملف، و [[tail -n 50]] تشوف آخر اللي حصل، و [[tail -f]] تتفرج على اللوج وانت بتجرّب.`,
@@ -905,6 +962,31 @@ printf 'a\nb' | wc -l
 | [[ls -l | wc -l]] | 29 | زيادة واحد بسبب سطر [[total]] |
 
 > على الماك [[wc]] نسخة BSD وبيطبع نفس الأرقام بمسافات أكتر قدامها، و [[-l]] نفس المعنى.
+
+## flags تانية
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/r$ wc -l -w -c nums.txt
+ 5  5 24 nums.txt
+ali@lab:~/r$ printf "شاي\n" | wc -c -m
+      4       7
+ali@lab:~/r$ wc -L nums.txt app.conf
+ 5 nums.txt
+13 app.conf
+13 total
+ali@lab:~/r$ printf "nums.txt\0app.conf\0" > list0; wc -l --files0-from=list0
+ 5 nums.txt
+ 4 app.conf
+ 9 total
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-w]] | words: عدد الكلمات (أي حاجة بين مسافات) |
+| [[-c]] | bytes: عدد البايتات |
+| [[-m]] | chars: عدد الحروف. [[شاي]] + سطر جديد = 4 حروف بس 7 بايت، لأن كل حرف عربي ٢ بايت في UTF-8 |
+| [[-L]] | max line length: طول أطول سطر. ومع كذا ملف بيطبع [[total]] = الأكبر فيهم مش المجموع |
+| [[--files0-from=list0]] | أسامي الملفات من ملف مفصولة بـ [[\0]] بدل ما تتكتب في الأمر: مفيش مشكلة مع المسافات ولا مع آلاف الملفات (زي [[find -print0]]) |
 
 ## الخلاصة
 
@@ -1286,6 +1368,29 @@ Change: 2026-10-06 07:55:20.213406175 +0000
 | [[%a]] صلاحيات | [[%OLp]] صلاحيات بالـ octal |
 | [[%U]] مالك | [[%Su]] اسم صاحب الملف |
 | [[%s]] حجم | [[%z]] حجم الملف بالبايت |
+
+## flags تانية
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/r$ stat -c "%n %s bytes" nums.txt
+nums.txt 24 bytes
+ali@lab:~/r$ stat --printf "%n\t%s\n" nums.txt app.conf
+nums.txt	24
+app.conf	35
+ali@lab:~/r$ stat -c "%n" nums.txt app.conf | head -1; stat --printf "%n" nums.txt; echo " <- مفيش سطر جديد"
+nums.txt
+nums.txt <- مفيش سطر جديد
+ali@lab:~/r$ stat -t nums.txt | cut -d" " -f1-3
+nums.txt 24 8
+ali@lab:~/r$ stat -f -c "type=%T free_blocks=%f" . | cut -c1-30
+type=overlayfs free_blocks=260
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[--printf]] | زي [[-c]] بس بيفهم [[\t]] و [[\n]]، و **مبيزوّدش** سطر جديد لوحده. [[-c]] بيزوّد سطر بعد كل ملف |
+| [[-t]] | terse: كل المعلومات في سطر واحد بمسافات، والترتيب ثابت (الاسم، الحجم، البلوكات، …): للسكربتات القديمة. الأوضح [[-c]] بالحقول اللي عايزها |
+| [[-f]] | file system: معلومات الـ filesystem اللي الملف عليه مش الملف: [[%T]] نوعه (هنا [[overlayfs]] بتاع Docker) و [[%f]] البلوكات الفاضية |
 
 ## الخلاصة
 
@@ -1867,6 +1972,82 @@ grep بيفهم اللي بتدوّر عليه كـ regex. ملف فيه [[v 1.5
 
 > على الماك [[grep]] نسخة BSD، والـ flags دي كلها و [[--exclude-dir]] شغالة بنفس المعنى (من الـ man page). الفرق في regex متقدمة زي [[-P]] اللي مش موجودة هناك.
 
+## flags تانية
+
+الفولدر: [[logs/app.log]] و [[logs/old/a.log]] و [[logs/x.txt]]، و [[pats.txt]] فيه كلمتين، و [[lnk]] symlink لـ [[logs]]:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/r$ grep -n -B1 -A1 "error" logs/app.log
+2-warn: disk
+3:error: db down
+4-retry
+ali@lab:~/r$ grep -C1 "error" logs/app.log
+warn: disk
+error: db down
+retry
+ali@lab:~/r$ grep -r "error" logs
+logs/old/a.log:error: old
+logs/app.log:error: db down
+ali@lab:~/r$ grep -r "error" --include="*.log" --exclude-dir=old logs
+logs/app.log:error: db down
+ali@lab:~/r$ grep -r "note" --exclude="*.log" logs
+logs/x.txt:note
+ali@lab:~/r$ grep -r -l "error" . | sort
+./logs/app.log
+./logs/old/a.log
+./pats.txt
+ali@lab:~/r$ grep -R -l "error" . | sort
+./lnk/app.log
+./lnk/old/a.log
+./logs/app.log
+./logs/old/a.log
+./pats.txt
+ali@lab:~/r$ grep -L "error" logs/*.log logs/x.txt
+logs/x.txt
+ali@lab:~/r$ grep -H "warn" logs/app.log
+logs/app.log:warn: disk
+ali@lab:~/r$ grep -h "error" logs/app.log logs/old/a.log
+error: db down
+error: old
+ali@lab:~/r$ grep -f pats.txt logs/app.log
+warn: disk
+error: db down
+ali@lab:~/r$ grep -e "-x" -e "ok" logs/app.log; echo "exit=$?"
+ok
+exit=0
+ali@lab:~/r$ echo "error errors" | grep -o -w "error"
+error
+ali@lab:~/r$ grep -m1 "o" logs/app.log
+error: db down
+ali@lab:~/r$ grep -s "x" nofile.txt; echo "exit=$?"
+exit=2
+ali@lab:~/r$ echo "id=42 port=8080" | grep -o -P "port=\K\d+"
+8080
+ali@lab:~/r$ printf "a\0error here\0b\0" | grep -z "error" | tr "\0" "\n"
+error here
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-B1]] | before: سطر قبل كل نتيجة. مع [[-n]] رقم السطر اللي فيه النتيجة بعده [[:]] واللي حواليه بعده [[-]] |
+| [[-A1]] | after: سطر بعد كل نتيجة |
+| [[-C1]] | context: سطر قبل وسطر بعد مع بعض |
+| [[-r]] | يدوّر في الفولدر وكل اللي جواه، ومع أكتر من ملف بيكتب اسم الملف قبل كل سطر |
+| [[--include="*.log"]] | مع [[-r]]: الملفات اللي اسمها كده بس |
+| [[--exclude="*.log"]] | العكس: كل الملفات ما عدا دول. و [[--exclude-dir=old]] لفولدر كامل |
+| [[-l]] | أسامي الملفات اللي فيها النتيجة بس، من غير السطور |
+| [[-R]] | زي [[-r]] بس بيمشي ورا الـ symlinks: لقى نفس الملفات تاني من [[./lnk]]. [[-r]] بيتجاهل الـ links اللي جوه الفولدر |
+| [[-L]] | العكس من [[-l]]: الملفات اللي **مفيهاش** النتيجة |
+| [[-H]] | اكتب اسم الملف حتى لو ملف واحد: مفيد في سكربت بيجمع نتايج |
+| [[-h]] | متكتبش اسم الملف حتى لو كذا ملف |
+| [[-f pats.txt]] | الأنماط من ملف، سطر لكل نمط، وأي واحد يطابق يكفي |
+| [[-e]] | النمط بعده صريح، حتى لو بيبدأ بـ [[-]] زي [[-x]]، وتقدر تكرره لكذا نمط |
+| [[-w]] | كلمة كاملة: [[error]] اتطابقت، و [[errors]] لأ |
+| [[-m1]] | max count: وقف بعد أول نتيجة |
+| [[-s]] | silent عن الأخطاء: ملف مش موجود من غير رسالة، بس الـ exit لسه [[2]] |
+| [[-P]] | Perl regex: فيه [[\d]] (رقم) و [[\K]] (انسى اللي قبله)، فـ [[-o]] طلّع الرقم بس |
+| [[-z]] | السطور مفصولة بـ [[\0]] مش [[\n]]: لناتج [[find -print0]] أو لملفات فيها سطور جديدة جوه البيانات |
+
 ## الخلاصة
 
 [[grep "كلمة" ملف]] بيطبع السطور. [[-rn]] لمشروع كامل، و [[-i]] للكابيتال والسمول، و [[-v]] للعكس، و [[-c]] للعدد.`,
@@ -2104,6 +2285,81 @@ find بيقرا الشروط من الشمال لليمين، وكل ملف بي
 
 > على الماك [[find]] نسخة BSD، والشروط دي كلها شغالة، بس لازم تكتب مكان البداية دايمًا ([[find .]] مش [[find]] لوحدها). و [[mdfind]] بيدوّر بالاسم في فهرس Spotlight فأسرع (من الـ man page).
 
+## flags تانية
+
+الشجرة: [[tree/Readme.MD]] و [[tree/empty.txt]] و [[tree/sub/notes.md]] و [[tree/sub/e.log]] (من ٣ أيام)، و [[tree/.cache]]، و [[tree/link]] symlink لـ [[sub]]:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/r$ find tree -iname "readme*"
+tree/Readme.MD
+ali@lab:~/r$ find tree -name "*.md" -print
+tree/sub/notes.md
+ali@lab:~/r$ find tree -mindepth 2 -type f | sort
+tree/sub/e.log
+tree/sub/notes.md
+ali@lab:~/r$ find tree -empty -type f
+tree/Readme.MD
+tree/sub/e.log
+tree/sub/notes.md
+tree/empty.txt
+ali@lab:~/r$ find tree -mtime +1 -type f
+tree/sub/e.log
+ali@lab:~/r$ find tree -atime -1 -name "*.md" | sort
+tree/sub/notes.md
+ali@lab:~/r$ find tree -mmin -60 -type f | sort
+tree/Readme.MD
+tree/empty.txt
+tree/sub/notes.md
+ali@lab:~/r$ touch -d "1 hour ago" ref; find tree -newer ref -type f | sort
+tree/Readme.MD
+tree/empty.txt
+tree/sub/notes.md
+ali@lab:~/r$ find tree -user ali -name "e.log"
+tree/sub/e.log
+ali@lab:~/r$ find tree -name ".cache" -prune -o -type d -print | sort
+tree
+tree/sub
+ali@lab:~/r$ find tree -name "*.md" -exec wc -c {} \;
+0 tree/sub/notes.md
+ali@lab:~/r$ find tree -name "notes.md" -execdir pwd \;
+/home/ali/r/tree/sub
+ali@lab:~/r$ echo y | find tree -name "e.log" -ok rm {} \; ; echo; ls tree/sub
+< rm ... tree/sub/e.log > ?
+notes.md
+ali@lab:~/r$ find tree -type d | sort; echo ---; find -L tree -type d | sort
+tree
+tree/.cache
+tree/sub
+---
+tree
+tree/.cache
+tree/link
+tree/sub
+ali@lab:~/r$ find / -mount -maxdepth 1 -name "home"
+/home
+ali@lab:~/r$ find tree -name "*.md" -printf "%s %p\n" | sort
+0 tree/sub/notes.md
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-iname]] | زي [[-name]] من غير فرق كابيتال وسمول: [[Readme.MD]] اتلقى، و [[-name "*.md"]] مشافوش |
+| [[-print]] | اطبع المسار. هو الافتراضي، بس لازم تكتبه بعد [[-prune -o]] |
+| [[-mindepth 2]] | متطبعش اللي فوق المستوى ده: ملفات [[sub]] بس |
+| [[-empty]] | ملف حجمه صفر أو فولدر فاضي |
+| [[-mtime +1]] | اتعدّل من أكتر من يوم كامل (هنا [[e.log]] بتاع ٣ أيام) |
+| [[-atime -1]] | اتقرا (access) في آخر يوم |
+| [[-mmin -60]] | اتعدّل في آخر ٦٠ دقيقة |
+| [[-newer ref]] | أحدث من ملف تاني: [[ref]] وقته من ساعة |
+| [[-user ali]] | صاحبه اليوزر ده |
+| [[-prune]] | متدخلش الفولدر ده: [[-name ".cache" -prune -o ... -print]] = «لو اسمه .cache وقف، وإلا اطبع» |
+| [[-exec wc -c {} \;]] | شغّل الأمر على كل نتيجة، و [[{}]] مكان المسار |
+| [[-execdir]] | زي [[-exec]] بس الأمر بيشتغل **جوه فولدر** الملف ([[pwd]] طبع [[tree/sub]]): أأمن مع أسامي غريبة |
+| [[-ok]] | زي [[-exec]] بس بيسأل [[< rm ... > ?]] قبل كل واحد. ردّينا [[y]] فاتمسح |
+| [[-L]] | امشِ ورا الـ symlinks: [[tree/link]] ظهر كفولدر |
+| [[-mount]] | متعدّيش لـ filesystem تاني (زي [[-xdev]]): لو بتدوّر في [[/]] متدخلش [[/proc]] ولا ديسك متركّب |
+| [[-printf "%s %p\n"]] | اطبع بصيغتك: [[%s]] الحجم و [[%p]] المسار |
+
 ## الخلاصة
 
 [[find مكان شروط فعل]]. النمط بين علامات تنصيص، وجرّب من غير [[-delete]] الأول.`,
@@ -2251,6 +2507,17 @@ ls is aliased to $__btls --color=auto'
 ---
 
 > على الماك [[which]] و [[type]] موجودين في zsh. وفي zsh [[which]] نفسه builtin بيعرف الـ aliases كمان (من الـ docs بتاعة zsh)، والمسارات غالبًا [[/opt/homebrew/bin]] على أجهزة Apple Silicon.
+
+## [[whereis]]
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/r$ whereis ls
+ls: /usr/bin/ls
+ali@lab:~/r$ whereis -b bash
+bash: /usr/bin/bash
+~~~
+
+[[whereis]] بيدوّر على البرنامج ومعاه الـ man page والسورس في أماكن النظام الثابتة (مش في [[PATH]] بتاعك زي [[which]]). هنا طلّع البرنامج بس لأن الـ container مفيهوش man pages. و [[-b]] (binary) البرنامج بس حتى لو فيه man page. وفي سطر واحد بيقولك «البرنامج ده متسطب بالـ man بتاعه ولا لأ».
 
 ## الخلاصة
 

@@ -2000,9 +2000,9 @@
   "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|cat": {
-  "hash": "2630fa4677d1",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
+  "hash": "64ee0d15edb0",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
  },
  "bash|cat > (نفس الـ inode)": {
   "hash": "f3e64aa5fce7",
@@ -2180,14 +2180,14 @@
   "on": "Windows 11 Git Bash, ffmpeg 9.0.2, Python 3.14, Node; YouTube format ids and Python stdin deadlock: docs"
  },
  "bash|file / stat": {
-  "hash": "e4663f9090c0",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
+  "hash": "f2af495f85ab",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
  },
  "bash|find": {
-  "hash": "861f50d339e3",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "15f59bb5170e",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
  },
  "bash|find -print0 | while read": {
   "hash": "2a474e0a4c37",
@@ -2220,9 +2220,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|grep": {
-  "hash": "491443aa03ab",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "8cbf86a39ef0",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
  },
  "bash|grep -q || echo >>": {
   "hash": "2a3dcf8a5427",
@@ -2235,9 +2235,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|head / tail": {
-  "hash": "6a12b0040cd1",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
+  "hash": "1ce73a309882",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
  },
  "bash|help و type -a": {
   "hash": "861ac9672ce5",
@@ -2705,9 +2705,9 @@
   "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
  },
  "bash|wc": {
-  "hash": "dbec380c3658",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
+  "hash": "6903516188ff",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
  },
  "bash|wget": {
   "hash": "ffed471708fe",
@@ -2720,9 +2720,9 @@
   "on": "Docker: ubuntu 24.04 labs as ali with sudo (10.0.0.0/24 with srv + nginx file server; 3-network lab with 2 routers, a silent hop and 20 ms delay)"
  },
  "bash|which / type": {
-  "hash": "02b48a32dd14",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "05ebac67cdb3",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (coreutils 9.4, grep 3.11, findutils 4.9): flag tables run once as ali; rest of lesson from earlier verification"
  },
  "bash|while read": {
   "hash": "a84450bf00bc",
