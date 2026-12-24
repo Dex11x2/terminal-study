@@ -1125,6 +1125,75 @@ status
 | [[complete -W "start stop status" svc]] | لما تكتب [[svc ]] وتدوس Tab يكمّل من الكلمات دي. [[complete -p svc]] يوريك الإكمال المتسجل |
 | [[compgen -W "..." -- sta]] | نفس منطق الإكمال من غير Tab: اختبره في سكربت. [[sta]] طلّع [[start]] و [[status]] |
 
+## خيارات [[shopt]] للشيل التفاعلي
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04، bash 5.2.21، كيوزر ali)
+ali@lab:~/x$ cat s.in; bash -i < s.in 2>/dev/null
+shopt -s autocd cdspell
+cd ~
+projects
+pwd
+cd ~/projetcs/shop
+pwd
+/home/ali/projects
+/home/ali/projects/shop
+/home/ali/projects/shop
+ali@lab:~/x$ bash -i < h.in 2>/dev/null
+1
+2
+   16  for i in 1 2; do echo $i; done
+   17  history | tail -2
+3
+   19  for i in 3
+   20  do echo $i
+   21  done
+   22  history | tail -4
+ali@lab:~/x$ bash -i -c "shopt checkwinsize histappend" 2>/dev/null; grep -n "histappend\|checkwinsize" ~/.bashrc
+checkwinsize   	on
+histappend     	on
+16:shopt -s histappend
+24:shopt -s checkwinsize
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[shopt -s autocd]] | اكتب اسم فولدر لوحده فيعمل [[cd]] ليه: [[projects]] ودّانا [[/home/ali/projects]] |
+| [[shopt -s cdspell]] | يصلّح غلطة حرف في [[cd]]: [[projetcs]] اتصلحت لـ [[projects]] |
+| [[shopt -s cmdhist]] | أمر على كذا سطر يتسجل في الـ history سطر واحد ([[for i in 1 2; do echo $i; done]]) فتقدر ترجعله بسهم فوق. مقفول = كل سطر لوحده (18 و 19 و 20) |
+| [[shopt -s histappend]] | الشيل يزوّد أوامره على [[~/.bash_history]] لما يقفل بدل ما يكتب الملف من الأول، فلو فاتح كذا ترمنال ماحدش يمسح أوامر التاني (من الدليل). أوبونتو مشغّله في [[.bashrc]] (السطر 16) |
+| [[shopt -s checkwinsize]] | بعد كل أمر يحدّث [[COLUMNS]] و [[LINES]] بحجم الشباك، فلو كبّرت الترمنال البرامج تعرف. مشغّل في [[.bashrc]] (السطر 24) |
+
+## [[~/.bash_profile]] و [[~/.profile]]: الـ login shell
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/x$ ls -a ~ | grep -E "^\.(bash|profile)"
+.bash_history
+.bash_logout
+.bashrc
+.profile
+ali@lab:~/x$ echo "echo from .bash_profile" > ~/.bash_profile; echo "echo from .bashrc" >> ~/.bashrc
+ali@lab:~/x$ bash -l -c "shopt login_shell"; bash -c "shopt login_shell"
+from .bash_profile
+login_shell    	on
+login_shell    	off
+ali@lab:~/x$ bash -l -c true; echo ---; bash -i -c true 2>/dev/null
+from .bash_profile
+---
+from .bashrc
+ali@lab:~/x$ rm ~/.bash_profile; bash -l -c true; echo ---; bash -l -i -c true 2>/dev/null
+---
+from .bashrc
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| login shell | الشيل اللي بيفتح لما تدخل ([[ssh]]، أو [[su -]]، أو [[bash -l]]): [[shopt login_shell]] = [[on]]. بيقرا [[~/.bash_profile]]، ولو مش موجود [[~/.profile]] |
+| [[~/.bashrc]] | بيتقري في الشيل التفاعلي **اللي مش login** (ترمنال جديد على desktop، [[bash -i]]) |
+| [[bash -l -c true]] | قرا [[.bash_profile]] بس، مش [[.bashrc]]. عشان كده لو عملت [[.bash_profile]] ونسيت تعمل جواه [[source ~/.bashrc]] الـ aliases بتاعتك تختفي في ssh |
+| [[rm ~/.bash_profile]] ثم [[bash -l]] | رجع يقرا [[.profile]] بتاع أوبونتو، وده بيعمل source لـ [[.bashrc]]. بس [[.bashrc]] نفسه في أوله ([[case $- in]]، السطور 6 لـ 9) بيعمل [[return]] لو الشيل مش تفاعلي، فطلع [[from .bashrc]] مع [[-l -i]] بس |
+
+القاعدة: الإعدادات بتاعة البيئة ([[PATH]] و [[export]]) في [[~/.profile]]، والـ aliases والـ prompt في [[~/.bashrc]].
+
 ## الخلاصة
 
 [[alias اسم='أمر']]، و [[>>]] للـ [[.bashrc]]، و [[source]] عشان يشتغل دلوقتي. و [[type اسم]] يقولك هو alias ولا أمر حقيقي.`,

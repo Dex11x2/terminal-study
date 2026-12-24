@@ -1940,9 +1940,9 @@
   "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|PS1": {
-  "hash": "bb2c55ef463d",
+  "hash": "35dc1e467b78",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g13 lab (bash -i fed from files)"
  },
  "bash|SYNOPSIS: اقرا سطر الاستخدام": {
   "hash": "685f1e2bf409",
@@ -1955,9 +1955,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-tar): g20 lab"
  },
  "bash|alias و .bashrc": {
-  "hash": "0af70ad08083",
+  "hash": "21d29a07ff15",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-tar): g12 lab; OSTYPE also in Git Bash 5.3"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g13 lab (bash -i fed from files)"
  },
  "bash|arrays": {
   "hash": "c00e3cd926e3",
