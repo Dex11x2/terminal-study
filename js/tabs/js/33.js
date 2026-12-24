@@ -3422,6 +3422,8 @@ node serve.mjs notes 8123           # افتح العنوان في المتصف�
 node serve.mjs shop 8123            # نفس البورت، وافتح نفس العنوان
 ~~~
 
+في PowerShell مفيش [[touch]]. السطر الأول يبقى: [[Get-ChildItem notes | ForEach-Object { $_.LastWriteTime = (Get-Date).AddDays(-100) }]]
+
 ---
 
 ## التضييق
@@ -3447,6 +3449,8 @@ performance.getEntriesByType("resource").map((r) => [r.name, r.deliveryType, r.t
 | [[(disk cache)]] أو [[(memory cache)]] | [[cache]] | الـ HTTP cache |
 | رقم بالـ B أو kB | فاضي | السيرفر |
 
+([[cache-storage]] اتقاست في Chrome 159، وصفحة MDN لسه مش كاتباها. في متصفح تاني اعتمد على عمود Size.)
+
 **٣. مين الـ SW ده؟** Application › Service workers، أو [[navigator.serviceWorker.controller.scriptURL]]:
 
 ~~~text
@@ -3471,7 +3475,12 @@ http://127.0.0.1:8123/sw.js
 - **الصف التاني هو المفاجأة:** الـ SW راح، والصفحة القديمة كلها لسه بتطلع، المرة دي من الـ HTTP cache.
 - **F5 بيسأل السيرفر على الصفحة نفسها بس.** الملفات اللي جواها بتتاخد من الكاش عادي. عشان كده شفت كلام جديد بألوان قديمة، وده أكتر شكل بيلخبط.
 
-الأسرع: DevTools › Application › Storage › **Clear site data**. بيمسح الطبقتين مع بعض. وفي الشغل سيب **Disable cache** متعلّم عليها طول ما DevTools مفتوحة.
+الأسرع، زرارين مش واحد:
+
+1. DevTools › Application › Storage › **Clear site data**: بيشيل الـ SW ومخازن [[caches]]. **ومبيمسحش الـ HTTP cache**: جرّبنا نفس اللي بيمسحه وبعده F5، والكلام اتجدد واللون فضل بنفسجي.
+2. DevTools › Network › كليك يمين على أي طلب › **Clear browser cache**: دي الطبقة التانية (لكل المواقع). بعدها اللون بقى أخضر.
+
+وفي الشغل سيب **Disable cache** متعلّم عليها طول ما DevTools مفتوحة.
 
 ~~~js الصقه في الـ Console: مين مسجّل، وامسحه
 const regs = await navigator.serviceWorker.getRegistrations();
@@ -3532,14 +3541,14 @@ self.addEventListener("activate", (e) => {
 });
 ~~~
 
-~~~text زائر قديم، فتح العنوان واستنى ٣ ثواني
+~~~text زائر قديم، فتح العنوان واستنى ٥ ثواني
 workers: 0   caches: []   العنوان: محل النور
 ~~~
 
 المتصفح مع كل زيارة بيقارن [[sw.js]] باللي عنده. اتغيّر؟ يسطّب الجديد. [[skipWaiting]] عشان ميستناش القديم، وفي [[activate]]: يمسح المخازن، ويلغي نفسه، ويفتح التابات من الأول.
 
 - **سيبه شهور.** الزائر اللي بيرجع بعد نص سنة لازم يلاقيه.
-- **الـ CSS القديم ممكن يفضل** لحد ما مدة الـ HTTP cache تخلص، لو كان متخزّن من غير [[Cache-Control]]. في المعمل ده حصل فعلًا: العنوان جديد واللون بنفسجي. اسم ملف جديد ([[app.2.css]]) بيحلّها.
+- **الـ CSS القديم ممكن يفضل** لحد ما مدة الـ HTTP cache تخلص، لو كان متخزّن من غير [[Cache-Control]]. في المعمل التبديل حصل بعد ٣ ثواني تقريبًا من فتح الصفحة، والـ CSS القديم فضل فعلًا: العنوان جديد واللون بنفسجي. اسم ملف جديد ([[app.2.css]]) بيحلّها.
 
 **الغلطة الشائعة:** تنقل الملف لمسار تاني ([[/pwa/sw.js]]). المتصفح بيسأل على العنوان اللي اتسجّل بيه بالظبط.` },
           ],
@@ -3547,6 +3556,7 @@ workers: 0   caches: []   العنوان: محل النور
             { t: "MDN: ServiceWorkerRegistration.unregister()", url: "https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/unregister" },
             { t: "MDN: HTTP caching (heuristic caching, no-cache)", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching" },
             { t: "MDN: PerformanceResourceTiming.deliveryType", url: "https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming/deliveryType" },
+            { t: "Chrome DevTools: Network reference (Clear browser cache, Disable cache)", url: "https://developer.chrome.com/docs/devtools/network/reference" },
             { t: "Chrome for Developers: Removing buggy service workers", url: "https://developer.chrome.com/docs/workbox/remove-buggy-service-workers" },
           ],
         },

@@ -1657,6 +1657,7 @@ export async function sale({ sellerId, orderId, gross }) {
 
 export async function refund(orderId) {
   const [[old]] = await db.query("SELECT * FROM entries WHERE move_key = ?", [$__btsale:$__{orderId}$__bt]);
+  if (!old) throw new Error($__btمفيش بيعة برقم $__{orderId}$__bt);
   return add({
     seller_id: old.seller_id, kind: "refund", gross_cents: -old.gross_cents, rate_pct: old.rate_pct,
     net_cents: -old.net_cents, move_key: $__btrefund:$__{orderId}$__bt,
@@ -1739,16 +1740,32 @@ console.table(rows);
 await db.end();
 ~~~
 
+حط التلات ملفات في فولدر جديد، وافتح الترمنال فيه:
+
 ~~~bash
+npm init -y
+npm pkg set type=module
+npm install mysql2
 docker network create market-net
 docker run -d --rm --name market-db --network market-net \
   -e MYSQL_ROOT_PASSWORD=lab-only -e MYSQL_DATABASE=market mysql:8.0
-npm install mysql2
+until docker exec market-db mysql -h 127.0.0.1 -uroot -plab-only -e "SELECT 1" market; do sleep 2; done
 docker run --rm --network market-net -v "$PWD:/w" -w /w \
-  -e DATABASE_URL=mysql://root:lab-only@market-db:3306/market node:24-alpine node story.js
+  -e "DATABASE_URL=mysql://root:lab-only@market-db:3306/market?allowPublicKeyRetrieval=true" \
+  node:24-alpine node story.js
 ~~~
 
-(استنى الداتابيز شوية قبل السطر الأخير. وفي PowerShell اكتب كل أمر في سطر واحد من غير [[\]]. وفي الآخر: [[docker stop market-db]] وبعدها [[docker network rm market-net]].)
+- **[[until]]** بيحاول كل ثانيتين لحد ما الداتابيز ترد. طبيعي يطلّع errors في الأول.
+- **Git Bash على ويندوز:** بيحوّل [[/w]] لمسار ويندوز، فالأمر الأخير بيقع. اكتب قبله [[MSYS_NO_PATHCONV=1]]، وبدّل [[$PWD]] بـ [[$(pwd -W)]].
+- **PowerShell:** كل أمر في سطر واحد من غير [[\]]، و [[$__{PWD}]] بأقواس (من غيرها النقطتين اللي بعدها بيبوّظوا المتغير). والانتظار:
+
+~~~powershell
+do { Start-Sleep 2; docker exec market-db mysql -h 127.0.0.1 -uroot -plab-only -e "SELECT 1" market } until ($LASTEXITCODE -eq 0)
+~~~
+
+- **[[allowPublicKeyRetrieval=true]] للمعمل بس.** من غيرها ممكن mysql2 يقف بـ [[PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED]]: الاتصال مش متشفّر، فالباسورد محتاج مفتاح من السيرفر، وحد في النص ممكن يبعت مفتاحه هو وياخد الباسورد. هنا الشبكة كلها جوه جهازك. على سيرفر حقيقي شغّل TLS باختيار [[ssl]] بدلها. والخطأ ده بيخدع: بعد أول دخول ناجح MySQL بيفتكر الباسورد فبيختفي، وبعد restart للداتابيز بيرجع.
+
+باقي الملفات في الدرس بتتشغّل بنفس الأمر الأخير، غيّر اسم الملف بس. وفي الآخر: [[docker stop market-db]] وبعدها [[docker network rm market-net]].
 
 ~~~text
 بيعة بـ 199.99: 179.99 جنيه
@@ -1830,7 +1847,7 @@ await db.end();
 
 كل النواتج من [[mysql:8.0]] (8.0.46) و mysql2 3.27 على Node 24.`,
           practice: [
-            { lvl: 'سريع', t: R`**ليه مش [[FLOAT]]؟** ٣ مبالغ: 199.99 و 35.10 و 0.05. خزّنهم مرة [[FLOAT]] ومرة قروش [[INT]]، واجمع. وبعدها دوّر على صف سعره [[= 35.10]].`, done: R`مجموعين مختلفين، والبحث في [[FLOAT]] مرجّعش الصف.`, sol: R`~~~sql float.sql
+            { lvl: 'سريع', t: R`**ليه مش [[FLOAT]]؟** ٣ مبالغ: 199.99 و 35.10 و 0.05. خزّنهم مرة [[FLOAT]] ومرة قروش [[INT]]، واجمع. وبعدها دوّر على صف سعره [[= 35.10]]. (شغّل الملف جوه الكونتينر: [[docker exec -i market-db mysql -uroot -plab-only -t market < float.sql]]، وفي PowerShell: [[Get-Content float.sql | docker exec -i market-db mysql -uroot -plab-only -t market]].)`, done: R`مجموعين مختلفين، والبحث في [[FLOAT]] مرجّعش الصف.`, sol: R`~~~sql float.sql
 CREATE TEMPORARY TABLE f (price FLOAT, cents INT);
 INSERT INTO f VALUES (199.99, 19999), (35.10, 3510), (0.05, 5);
 SELECT SUM(price) AS as_float, SUM(cents) / 100 AS as_cents FROM f;
@@ -1977,6 +1994,8 @@ await db.end();
 ~~~
 
 التلاتة قروا 90.00 **قبل** ما حد يقفل. القفل بعد كده وقّفهم في طابور، بس كل واحد دخل ومعاه الرقم القديم في جيبه. القفل بيحمي القراية اللي **بعده** بس.
+
+و «أقرا تاني بعد القفل» مش بتصلّحها. في MySQL أول [[SELECT]] عادي جوه الـ transaction بياخد صورة ثابتة للداتا، وكل [[SELECT]] عادي بعده بيشوف نفس الصورة. جرّبناها: القراية التانية رجّعت 90.00 برضه عند التلاتة. لازم القفل يبقى **أول** query.
 
 و [[UNIQUE]] ممسكهاش لأن كل تشغيلة ليها اسم: [[payout:1:run-1]] و [[run-2]]. لو المفتاح كان بتاع **الأسبوع** ([[payout:1:2026-W52]])، كان هيرفض الاتنين الباقيين حتى مع الغلطة دي. اعمل الاتنين: الأول بيمنع، والتاني بيمسك لو حد غيّر الأول.
 

@@ -2754,6 +2754,7 @@ dee0b01 rooms section for staff
 
 git grep -n rooms origin/main -- src
 origin/main:src/access.js:2:  staff: { books: true, loans: true, rooms: true },
+origin/main:src/access.js:14:const SECTIONS = ["books", "loans", "rooms"];
 ~~~
 
 القسم موجود، ومفتوح لدور [[staff]]. يعني نادية **المفروض** تشوفه.
@@ -2822,7 +2823,23 @@ docker exec library-api node seed.js
 curl -s -H "x-user: nadia@lab.test" http://127.0.0.1:3181/api/me
 ~~~
 
-(لو [[library-api]] القديم لسه شغّال: [[docker stop library-api]] الأول. و [[seed.js]] بيمسح اليوزرز ويحطّهم من الأول، في المعمل بس.)
+(لو [[library-api]] القديم لسه شغّال: [[docker stop library-api]] الأول. ولو كنت قفلت [[library-db]]، شغّل الشبكة والداتابيز تاني بأوامر الدرس ده. و [[seed.js]] بيمسح اليوزرز ويحطّهم من الأول، في المعمل بس.)
+
+والخطوة الأولى (نسختك القديمة) بتتعمل بريبوهات محلية. حط [[access.js]] في فولدر فاضي، ومن جواه (Git Bash أو Linux):
+
+~~~bash
+git init -q --bare -b main library.git
+git clone -q library.git colleague
+cd colleague && mkdir src && echo "// access rules" > src/access.js
+git add src && git commit -qm "first version" && git push -q origin HEAD:main
+git clone -q ../library.git ../mine
+cp ../access.js src/ && git commit -qam "rooms section for staff"
+echo "// checked with the manager" >> src/access.js && git commit -qam "rooms notes"
+git push -q origin HEAD:main
+cd ../mine
+~~~
+
+[[library.git]] مكان السيرفر، و [[colleague]] زميلك اللي نشر، و [[mine]] نسختك اللي اتاخدت قبل ما ينشر. دلوقتي شغّل أوامر الخطوة ١ من جوه [[mine]]، وهتشوف نفس الناتج بأرقام commits مختلفة.
 
 ---
 
@@ -2872,7 +2889,7 @@ nadia@lab.test: محدش قرر في rooms (دوره شايفها)
 1 حساب بمصفوفة مخصّصة، 1 محتاجين قرار
 ~~~
 
-شغّله في نفس الـ PR بتاع القسم، والمدير يقرر قبل ما حد يشتكي.`,
+في المعمل: [[docker exec -i library-api node - < audit.js]]. وفي الشغل، شغّله في نفس الـ PR بتاع القسم، والمدير يقرر قبل ما حد يشتكي.`,
           lines: [
             R`هات أخبار السيرفر، من غير ما تغيّر ملفاتك.`,
             R`دلوقتي بس الرقم في [[behind]] ليه معنى.`,

@@ -1024,6 +1024,8 @@ docker run -d --rm --name library-api --network library \
 docker exec library-api node seed.js
 ~~~
 
+[[seed.js]] بيمسح اليوزرز ويرجّع التلاتة زي أول مرة، فشغّله كل ما تحب تبدأ من الأول. ولما تخلص الدرس كله: [[docker stop library-api library-db]]، وبعدها [[docker network rm library]] و [[docker rmi library-api]].
+
 ---
 
 ## القراية
@@ -1072,9 +1074,14 @@ docker exec -i library-api node - < read.js
 | الغلطة | اللي بتشوفه |
 |---|---|
 | من غير [[-i]] | **ولا حاجة**، و exit 0. Node قرا ملف فاضي ونجح |
-| [[<<EOF]] من غير تنصيص | [[SyntaxError: Unexpected token ':']]. الشل شاف [[$push]] متغيّر فاضي ومسحها، فوصلت [[{ : { … } }]] |
+| [[<<EOF]] من غير تنصيص | [[SyntaxError: Unexpected token ':']]. الشل شاف [[$ne]] و [[$push]] متغيرين فاضيين ومسحهم، فوصلت [[{ : "rooms" }]] |
 | [[-w /tmp]] أو صورة من غير [[WORKDIR]] | [[Cannot find module 'mongoose']] |
 | من غير [[process.exit(0)]] | الناتج بيظهر والأمر مبيرجعش: الاتصال لسه مفتوح، و Node مستنيه |
+
+وفخين بتوع ويندوز:
+
+- **[[-w]] من Git Bash:** بيحوّل [[/app]] لمسار ويندوز قبل ما يوصل لـ docker، فبتقع بـ [[OCI runtime exec failed: exec failed: Cwd must be an absolute path]]. اكتبها بشرطتين: [[-w //app]].
+- **PowerShell 5.1 والعربي:** كل حرف عربي في السكربت بيوصل [[?]]. لو السكربت **بيكتب** اسم عربي في الداتابيز، علامات الاستفهام هي اللي هتتسجّل. شغّل الأول [[$OutputEncoding = [Text.UTF8Encoding]::new($false)]]، واقرا الملف بـ [[Get-Content -Raw -Encoding UTF8]]. (PowerShell 7 سليم من غير حاجة.)
 
 **والخامسة أهدى:** قفلت الأمر المعلّق بـ Ctrl+C أو timeout، ورجعلك الترمنال. جوه الكونتينر السكربت **لسه شغال** وماسك اتصال:
 
@@ -1126,7 +1133,7 @@ docker exec -i library-api node - < grant.js     matched: 0 modified: 0
             R`شغّل الدالة على طول.`,
             R`نهاية السكربت. لازم تبقى لوحدها في أول السطر.`,
           ],
-          sol: R`لو طلعلك [[/]] مكان فولدر التطبيق، الصورة مفيهاش [[WORKDIR]]: زوّد [[-w /app]] في [[docker exec]].
+          sol: R`لو طلعلك [[/]] مكان فولدر التطبيق، الصورة مفيهاش [[WORKDIR]]: زوّد [[-w /app]] في [[docker exec]] (وفي Git Bash [[-w //app]]).
 
 اتجرّب على mongo:7 و mongoose 8.24 و node:24-alpine، من Git Bash و PowerShell 7 و 5.1. الجزء بتاع [[ssh]] نفس الأنبوبة، ومتجربش هنا على سيرفر.`,
           practice: [
@@ -1138,7 +1145,7 @@ docker exec -i library-api node - < grant.js     matched: 0 modified: 0
 2. السكربت شغال من فولدر تاني. [[-w]] بفولدر التطبيق.
 3. نسي [[process.exit(0)]]. ويقفل السكربت اللي لسه جوه بـ [[ps]] و [[kill]].
 4. لقى الصف، والقيمة الجديدة هي نفس القديمة، فمفيش حاجة اتغيّرت. بتحصل مع [[$set]]. دي مش مشكلة. اللي يقلق [[matched: 0]] وانت متوقع 1: الفلتر مطابقش حد (إيميل غلط، أو داتابيز تانية).` },
-            { lvl: 'تطبيق', t: R`**سكربت ينفع يتعاد:** [[change.js]] ياخد الإيميل والقسم من environment، ويطبع قبل، وميعدّلش غير لو [[APPLY=1]]، وبعدها يطبع بعد. (تلميح: [[docker exec -e]].)`, done: R`تجربة من غير تنفيذ، وبعدها تنفيذ، وبعدها تنفيذ تاني مبيغيّرش حاجة.`, sol: R`~~~js change.js
+            { lvl: 'تطبيق', t: R`**سكربت ينفع يتعاد:** [[change.js]] ياخد الإيميل والقسم من environment، ويطبع قبل، وميعدّلش غير لو [[APPLY=1]]، وبعدها يطبع بعد. (رجّع الحسابات الأول بـ [[docker exec library-api node seed.js]]، عشان نادية خدت القسم فوق. وتلميح: [[docker exec -e]].)`, done: R`تجربة من غير تنفيذ، وبعدها تنفيذ، وبعدها تنفيذ تاني مبيغيّرش حاجة.`, sol: R`~~~js change.js
 const mongoose = require("mongoose");
 
 const { EMAIL, SECTION, APPLY } = process.env;
@@ -1188,7 +1195,7 @@ matched: 0 modified: 0
 ~~~
 
 القيم بتدخل بـ [[-e]] مش بتتلزق في نص السكربت: إيميل فيه [["]] مش هيكسر الكود، ونفس الملف بيخدم أي حساب. و «تجربة» هي الافتراضي، والتنفيذ محتاج كلمة زيادة.` },
-            { lvl: 'تحدي', t: R`**نفس السكربت، حساب تاني:** شغّل [[grant.js]] على [[karim@lab.test]]، اللي ماشي بصلاحيات الدور ومالوش [[permissions]]. الرد [[matched: 1 modified: 1]]. افتح القايمة بتاعته. حصل إيه؟`, done: R`كريم خسر الكتب والاستعارات، وعرفت أنهي شرط كان ناقص.`, sol: R`~~~text قبل وبعد، من /api/me
+            { lvl: 'تحدي', t: R`**نفس السكربت، حساب تاني:** شغّل [[grant.js]] على [[karim@lab.test]]، اللي ماشي بصلاحيات الدور ومالوش [[permissions]]. الرد [[matched: 1 modified: 1]]. افتح القايمة بتاعته قبل وبعد: [[docker exec library-api wget -qO- --header 'x-user: karim@lab.test' http://127.0.0.1:3000/api/me]]. حصل إيه؟`, done: R`كريم خسر الكتب والاستعارات، وعرفت أنهي شرط كان ناقص.`, sol: R`~~~text قبل وبعد، من /api/me
 {"email":"karim@lab.test","menu":["books","loans"]}
 {"email":"karim@lab.test","menu":["rooms"]}
 ~~~

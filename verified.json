@@ -5220,9 +5220,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|القاعدة مكتوبة ومش بتبان": {
-  "hash": "cc39762ee64e",
+  "hash": "9d59678f9fef",
   "date": "2026-12-24",
-  "on": "headless Chrome 159 + Node 24 on Windows 11 (24 Dec 2026)"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "css|المراجعة النهائية: مقاسات و a11y وأداء ونشر": {
   "hash": "9d4e43832e74",
@@ -5330,9 +5330,9 @@
   "on": "Chrome 157 headless on Windows 11; Nu Html Checker; docs: screen reader speech (W3C WAI, MDN) | 2026-12-24: since that run only in-page drills, live previews, links and small text: drills proven by work-check in Chrome, previews rendered at 400px"
  },
  "css|قيس دوشة الصفحة": {
-  "hash": "90ce045cfb09",
+  "hash": "9686588ee883",
   "date": "2026-12-24",
-  "on": "Chrome 159 headless, windows"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "css|كلمة بتتبدّل في عنوان": {
   "hash": "26b45efd3c5b",
@@ -5395,9 +5395,9 @@
   "on": "postgres:18 Docker psql"
  },
  "data|AFTER UPDATE OF مش بيشتغل": {
-  "hash": "900f962f081d",
+  "hash": "74509d2e3a5b",
   "date": "2026-12-24",
-  "on": "postgres:18, PGlite"
+  "on": "postgres:18"
  },
  "data|B-tree index": {
   "hash": "b40f1ac8a367",
@@ -5780,9 +5780,9 @@
   "on": "PocketBase 0.40.4 in Docker (alpine:3.20) on Windows host, Node 24, SDK 0.26.2; realtime SDK subscribe: docs"
  },
  "data|دفتر الأرصدة (ledger)": {
-  "hash": "574cf40f7096",
+  "hash": "52ccf85d613f",
   "date": "2026-12-24",
-  "on": "Docker mysql:8.0 + mysql2 3.27 on Node 24 (24 Dec 2026)"
+  "on": "Docker mysql:8.0.46 + node:24-alpine (mysql2 3.27.0): كل الملفات والتمارين؛ أمر التشغيل من Git Bash و pwsh 7 و powershell 5.1 (٢٤ ديسمبر)"
  },
  "data|دوال التاريخ": {
   "hash": "e31d5bd75d38",
@@ -6560,9 +6560,9 @@
   "on": "docker compose Node 22 + Postgres 16"
  },
  "diag|كله شايف القسم إلا حساب واحد": {
-  "hash": "f5b318e992a3",
+  "hash": "4ec3050cf602",
   "date": "2026-12-24",
-  "on": "Docker mongo:7 + Node 24, git local remote (Dec 2026)"
+  "on": "docker mongo:7 + node:24-alpine, git with a local remote"
  },
  "diag|كونسول الاستضافة بيقول login:": {
   "hash": "1e8af4bd39f1",
@@ -6740,9 +6740,9 @@
   "on": "Docker Desktop 29.6.1 (win11, Git Bash) + pwsh 7"
  },
  "docker|docker exec -i app node -": {
-  "hash": "a5fc7116727f",
+  "hash": "f147928448c3",
   "date": "2026-12-24",
-  "on": "Docker mongo:7 + Node 24 (Dec 2026); docs: ssh pipe"
+  "on": "docker mongo:7 + mongoose 8.24 + node:24-alpine, from Git Bash, pwsh 7 and PS 5.1; docs: ssh pipe"
  },
  "docker|docker inspect --format": {
   "hash": "0bc081e06b5e",
@@ -8385,9 +8385,9 @@
   "on": "Ubuntu 24.04 Docker + Git Bash 2.56 UCRT64 + pwsh 7 / PS 5.1 (Get-FileHash)"
  },
  "files|الامتداد بيكدب": {
-  "hash": "826831ad0ea4",
+  "hash": "40e3adef537b",
   "date": "2026-12-24",
-  "on": "node 24 + file 5.48, windows (new drills)"
+  "on": "التمارين التلاتة: Node 24 و file من Git Bash على ويندوز 11 (٢٤ ديسمبر)؛ باقي الدرس من المراجعة اللي قبلها"
  },
  "files|المحرر": {
   "hash": "5aad895a5f5a",
@@ -11740,9 +11740,9 @@
   "on": "Chrome 157/158 via Playwright and raw DevTools Protocol on a local node:http server (localhost for service workers), Node 24.22"
  },
  "js|vm.Script على الصفحات المتصدّرة": {
-  "hash": "2b5bf6591442",
+  "hash": "014000c341bd",
   "date": "2026-12-24",
-  "on": "Node 24.22 + Chrome 159 headless على ويندوز"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "js|void: void 0 و fire-and-forget": {
   "hash": "c96689457af5",
@@ -11775,9 +11775,9 @@
   "on": "Windows, Node 24.22 and npm 11, and Chrome 157 with fake camera/mic on a local node:http server"
  },
  "js|أداة بتقول «مفيش ناقص»": {
-  "hash": "2376ccdffeaa",
+  "hash": "4d509f03a242",
   "date": "2026-12-24",
-  "on": "Node 24 on Windows 11, Git Bash + pwsh (24 Dec 2026)"
+  "on": "Node 24.22 + Git Bash على ويندوز"
  },
  "js|أشكال بالـ loops": {
   "hash": "d026d521743a",
@@ -11805,9 +11805,9 @@
   "on": "Windows, Node 24.22 (multi-file sols run with their entry file), Chromium for the parseint-trap page"
  },
  "js|احسب قبل ما تكبّر الداتا": {
-  "hash": "e82ea039fa1f",
+  "hash": "86b6219588eb",
   "date": "2026-12-24",
-  "on": "Chrome 159 headless, node 24, windows"
+  "on": "node:24-alpine بحد 1g (pwsh و Git Bash)"
  },
  "js|اختار التركيبة الصح": {
   "hash": "f0d370b86e4d",
@@ -11870,9 +11870,9 @@
   "on": "Chrome 158 via Playwright on local node:http servers, Node 24.22, axe for the projects"
  },
  "js|الصفحة بتعرض مشروع تاني": {
-  "hash": "570fa5418856",
+  "hash": "8ca5a6b3ab3b",
   "date": "2026-12-24",
-  "on": "Chrome 159 headless, node 24, windows"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز، المسح بأوامر CDP، docs: زراير DevTools"
  },
  "js|الـ DOM مش مكان الحالة": {
   "hash": "f68befe1186f",
@@ -12020,9 +12020,9 @@
   "on": "Chrome 157/158 via Playwright and raw DevTools Protocol on a local node:http server (localhost for service workers), Node 24.22"
  },
  "js|زرار بيكتب جوه الخانة": {
-  "hash": "24d7bfa4c410",
+  "hash": "7618a1060443",
   "date": "2026-12-24",
-  "on": "Chrome 159 headless, windows"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "js|شاشات من غير إعادة تحميل": {
   "hash": "7b7064ea6869",
@@ -12885,9 +12885,9 @@
   "on": "Windows 11, Next.js 16.4.0 next start + curl (forged/expired/alg-none tokens)"
  },
  "next|Import traces في next build": {
-  "hash": "9c0993006a25",
+  "hash": "a5c20d090142",
   "date": "2026-12-24",
-  "on": "Next 16.5.3 + React 19.3 + TypeScript 7.1 على ويندوز"
+  "on": "Next 16.5.3 (Turbopack) و React 19.3 و TypeScript 5.9 من create-next-app على ويندوز 11: الخطأ والتصليح والبديل والتمارين (٢٤ ديسمبر)"
  },
  "next|JSON-LD": {
   "hash": "bb641b87cc2b",
@@ -12980,9 +12980,9 @@
   "on": "Windows 11, Next 16.4 dev + build/start + Chrome + curl (500/404, digest)"
  },
  "next|export زيادة في page.tsx": {
-  "hash": "9b4b10a20823",
+  "hash": "f32076b8759f",
   "date": "2026-12-24",
-  "on": "Next 16.5.3 (Turbopack و webpack) و Next 15.5.31 على ويندوز"
+  "on": "Next 16.5.3 (Turbopack و webpack) مع TypeScript 5.9 و 7.1، و Next 15.5.31 مع 5.9، على ويندوز 11، بكل التمارين (٢٤ ديسمبر)"
  },
  "next|generateMetadata": {
   "hash": "1291254d323e",
@@ -13400,9 +13400,9 @@
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
  "node|403 لكل ملف على ويندوز": {
-  "hash": "7fdadbae7b90",
+  "hash": "4046b3c01938",
   "date": "2026-12-24",
-  "on": "windows node 24 + node:24-alpine"
+  "on": "node-24 on windows and node:24-alpine, pwsh"
  },
  "node|Buffer و encoding": {
   "hash": "edf8a1a02021",
@@ -13725,9 +13725,9 @@
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
  "node|webhook ورا تسجيل الدخول": {
-  "hash": "026e96bbf591",
+  "hash": "2264213d47c9",
   "date": "2026-12-24",
-  "on": "Node 24 + Express 5.3.0, Git Bash"
+  "on": "node-24 + express 5.3.0, Git Bash (every step, both fixes, 3 drills)"
  },
  "node|worker_threads": {
   "hash": "4226d6a13325",
@@ -13875,9 +13875,9 @@
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
  "node|ملف gz كبير سطر سطر": {
-  "hash": "b16945197a4f",
+  "hash": "e16ffc9ca8f3",
   "date": "2026-12-24",
-  "on": "node:24-alpine + windows node 24"
+  "on": "node:24-alpine, node-24 on windows"
  },
  "os|%localappdata%": {
   "hash": "4bdefc3b131d",
@@ -17060,9 +17060,9 @@
   "on": "win11 Git Bash + pwsh 7 / ps 5.1"
  },
  "quality|401 للسبب الغلط": {
-  "hash": "48eaf7cc9ed3",
+  "hash": "a5ecd5b81f28",
   "date": "2026-12-24",
-  "on": "Node 24 + Express 5.3.0, Git Bash"
+  "on": "Node 24.22 + Express 5.3.0 + Git Bash على ويندوز"
  },
  "quality|@axe-core/playwright": {
   "hash": "40172741f14b",
@@ -17240,14 +17240,14 @@
   "on": "win11 Git Bash, vitest 5.0.3"
  },
  "quality|الصورة بايظة والصفحة سليمة": {
-  "hash": "62c61a7372e0",
+  "hash": "404825d02847",
   "date": "2026-12-24",
-  "on": "Chrome 159 headless + Playwright 1.66.1 على ويندوز"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "quality|الضغطة راحت لعنصر تاني": {
   "hash": "3668aa47a205",
   "date": "2026-12-24",
-  "on": "Playwright 1.66.1 + Chrome headless على ويندوز"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "quality|ترتيب الفحص في CI": {
   "hash": "ea64003ffef9",
@@ -17255,9 +17255,9 @@
   "on": "win11 local steps (pnpm 12.9.1) + actionlint; docs: Actions run"
  },
  "quality|جرّب الإجابة الغلط الأول": {
-  "hash": "b5b40188caa7",
+  "hash": "76ef4a2651c0",
   "date": "2026-12-24",
-  "on": "Node 24.22 + Playwright 1.66.1 + Chrome على ويندوز؛ ci في node:24-alpine"
+  "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز"
  },
  "quality|خريطة الاختبارات": {
   "hash": "77580c16ce3f",
@@ -18350,9 +18350,9 @@
   "on": "pt server in Docker 127.0.0.1"
  },
  "sec|SECURITY DEFINER و anon": {
-  "hash": "bf72b6fa17ad",
+  "hash": "49813e51eb1b",
   "date": "2026-12-24",
-  "on": "docker postgres:18; docs: Supabase advisors"
+  "on": "postgres:18, docs: supabase"
  },
  "sec|SSL Labs": {
   "hash": "12fc6f9afdee",
@@ -18405,19 +18405,19 @@
   "on": "sec01 lab (Express 5 + Postgres 16, Docker, 127.0.0.1)"
  },
  "sec|إشعار دفع مزوّر بيعدّي": {
-  "hash": "a90e8c86308d",
+  "hash": "aa0942a1dd49",
   "date": "2026-12-24",
-  "on": "docker node:24-alpine, Node 24 on Windows | 2026-12-24: since that run only invented names/values or display text; ci check green on GitHub Actions"
+  "on": "node:24-alpine, node-24 on windows, docker compose config"
  },
  "sec|إشعار موقّع لطلب تاني": {
-  "hash": "77e0b782a619",
+  "hash": "ba6d9de5c87c",
   "date": "2026-12-24",
-  "on": "Node 24 on Windows, docker node:24-alpine (jsonwebtoken 9.0.3), docker compose config"
+  "on": "node:24-alpine, node-24 on windows, docker compose config"
  },
  "sec|اختبرت الصلاحيات بحساب أدمن": {
-  "hash": "c6cb8508a7cc",
+  "hash": "1ca3e975f3b0",
   "date": "2026-12-24",
-  "on": "docker postgres:18; docs: Supabase"
+  "on": "postgres:18, docs: supabase"
  },
  "sec|الأساسيات": {
   "hash": "5f5efdd77372",
@@ -18430,9 +18430,9 @@
   "on": "docker nginx + dind lab, Express 5.2 on win11 Node 24"
  },
  "sec|التحقق رجّع valid من غير سر": {
-  "hash": "bbda4db357f9",
+  "hash": "00f51b94ebfd",
   "date": "2026-12-24",
-  "on": "Node 24 on Windows, docker node:24-alpine (jsonwebtoken 9.0.3), docker compose config"
+  "on": "node:24-alpine, node-24 on windows, docker compose config"
  },
  "sec|الجديد في 2025": {
   "hash": "c7b003abc5ee",
@@ -21890,9 +21890,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
  },
  "web|View Page Source و Inspect": {
-  "hash": "08921906c800",
+  "hash": "e4c7bf777d8e",
   "date": "2026-12-24",
-  "on": "Chrome 159 headless + node 24, windows (new drill)"
+  "on": "تمرين صفحة التوثيق: Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز؛ باقي الدرس متغيّرش من آخر مراجعة"
  },
  "web|WebSocket و SSE في Network": {
   "hash": "98e6dc11d7ba",
