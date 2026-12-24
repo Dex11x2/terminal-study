@@ -476,7 +476,7 @@ begin
   select * into o from public.orders where id = p_order for update;
   if not found then return 'unknown_order'; end if;
   if o.status = 'paid' then return 'already_paid'; end if;
-  if o.amount_cents <> p_cents then return 'needs_review'; end if;
+  if o.status <> 'pending' or o.amount_cents <> p_cents then return 'needs_review'; end if;   -- cancelled, or another amount
   update public.orders set status = 'paid' where id = p_order;
   return 'paid';
 end $$;
@@ -494,6 +494,7 @@ create policy "owners get files" on pack_files for select using (is_admin() or e
 create policy "my orders" on orders for select using (buyer = auth.uid() or is_admin());
 create policy "order for me" on orders for insert to authenticated with check (buyer = auth.uid());
 create policy "my shelf" on shelf for select using (member = auth.uid());
+revoke all on all tables in schema public from public, anon, authenticated;     -- start from nothing, then open by name
 grant select on packs, pack_files, orders, shelf to anon, authenticated;
 grant insert (pack_id, coupon) on orders to authenticated;
 grant update (title, price_cents, is_live) on packs to authenticated;
@@ -549,9 +550,9 @@ run 1-schema.sql; run 2-rules.sql; run 3-attacks.sql
 1. **الجداول الأول، وفيها أسهل الحراس:** [[check]] على السعر والحالة، و [[unique index]] بيمنع طلبين مفتوحين لنفس المنتج. دول بيشتغلوا حتى لو نسيت كل اللي بعدهم.
 2. **[[price_for]]:** المكان الوحيد اللي عارف السعر. مش مفتوحة للناس، الـ triggers بس بتناديها.
 3. **[[write_order]]:** بتكتب المشتري والسعر والحالة. وقبلها [[for update]] على صف الكود عشان آخر استخدام ميتاخدش مرتين.
-4. **[[mark_paid]]:** آخر خطوة في إشعار البوابة. بترجّع كلمة لكل حالة، وبتقارن المبلغ.
-5. **السياسات والصلاحيات في الآخر:** [[grant insert (pack_id, coupon)]] معناها إن العميل يقدر يقول «أنهي منتج وأنهي كود» بس. وعشان كده الهجمتين ٤ و ٥ وقعوا قبل ما يوصلوا للـ trigger.
-6. **[[revoke ... on all functions]]** وبعدها [[grant]] لاتنين بالاسم. على Supabase زوّد [[grant execute on function mark_paid(int, int) to service_role]]، وإلا سيرفرك نفسه هيترفض.
+4. **[[mark_paid]]:** آخر خطوة في إشعار البوابة. بترجّع كلمة لكل حالة، وبتقارن المبلغ. وطلب اتلغى وبعدين وصلت فلوسه بيروح للمراجعة، مش بيتفتح لوحده.
+5. **السياسات والصلاحيات في الآخر:** [[grant insert (pack_id, coupon)]] معناها إن العميل يقدر يقول «أنهي منتج وأنهي كود» بس. وعشان كده الهجمتين ٤ و ٥ وقعوا قبل ما يوصلوا للـ trigger. والـ [[revoke all on all tables]] اللي قبلها مهمة: مشاريع Supabase الموجودة بتدّي الأدوار دي صلاحية كاملة على أي جدول جديد، وصلاحية على الجدول كله بتلغي معنى [[grant]] على عمودين.
+6. **[[revoke ... on all functions]]** وبعدها [[grant]] لاتنين بالاسم. على Supabase زوّد [[grant execute on function mark_paid(int, int) to service_role]]: لو سيرفرك كان بياخد الصلاحية من [[public]] هيترفض، ولو كانت باسمه السطر مش هيضر.
 
 [[act]] بتلبس دور الشخص، وتنفّذ الأمر، وتسجّل الرد أو الخطأ. والـ [[want]] مكتوب بالظبط، فلو الرفض حصل لسبب تاني السطر هيبان [[WRONG]].
 
@@ -655,7 +656,7 @@ revoke execute on function price_order(), open_pattern() from public, anon, auth
 
 و [[security definer]] بتخلّيه يقرا جدول الأسعار بصلاحيات صاحب الدالة حتى لو المشتري مش مسموحله يقراه (زي جدول إجابات الاختبار في تمرين ٢).`,
             when: R`أي عمود ليه تمن: سعر، حالة دفع، درجة، نقط، دور ([[role]])، تاريخ انتهاء. اسأل نفسك: «لو المستخدم كتب القيمة دي بإيده، هيكسب إيه؟».`,
-            mistakes: R`تصلّح الزرار في الصفحة (المهاجم مبيفتحش الصفحة). تقفل الـ INSERT وتنسى الـ UPDATE (تمرين ١). تسيب [[if auth.uid() is null then return new]] مع جدول الزائر مسموحله يكتب فيه: الزائر برضه [[auth.uid()]] بتاعه [[null]]، فهيعدّي من غير حساب سعر. وتنسى [[set search_path = '']] في دالة [[security definer]].`
+            mistakes: R`تصلّح الزرار في الصفحة (المهاجم مبيفتحش الصفحة). تقفل الـ INSERT وتنسى الـ UPDATE (تمرين ١). تسيب [[if auth.uid() is null then return new]] مع جدول الزائر مسموحله يكتب فيه: الزائر برضه [[auth.uid()]] بتاعه [[null]]، فهيعدّي من غير حساب سعر. تسيب جدول الأسعار نفسه من غير RLS، فاللي ميقدرش يكتب السعر في الطلب يكتبه في المنتج. وتنسى [[set search_path = '']] في دالة [[security definer]].`
           },
           teach: R`## المعمل
 
@@ -684,6 +685,8 @@ create table orders (
   amount_cents int not null, method text not null, status text not null default 'pending'
 );
 create table library (user_id int, pattern_id int, primary key (user_id, pattern_id));
+alter table patterns enable row level security;                     -- the price list itself: read it, never write it
+create policy "anyone reads prices" on patterns for select using (true);
 
 create function open_pattern() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
@@ -706,6 +709,8 @@ grant select on library to authenticated;
 ~~~
 
 اقراه من تحت لفوق: المشتري يقدر يضيف طلب باسمه، وحالته يا [[pending]] يا [[completed]] بس مع [[free]]. ولما طلب يبقى [[completed]]، الـ trigger [[t2_open]] بيحط الباترون في مكتبته.
+
+وجدول الأسعار نفسه عليه RLS، وفيه سياسة قراية بس. ده مش زيادة: مشاريع Supabase الموجودة بتدّي [[anon]] و [[authenticated]] صلاحية كتابة على أي جدول جديد لوحدها (من وثائقهم)، والـ RLS هي اللي بتوقفها. من غيرها حد يخلّي سعر المعطف صفر في [[patterns]] نفسه، وكل اللي هنبنيه تحت هيقرا الصفر ده بأمانة.
 
 ---
 
@@ -800,7 +805,7 @@ revoke execute on function price_order(), open_pattern() from public, anon, auth
 
 ---
 
-## التأكيد: نفس الهجوم، وتلات هجمات تانية
+## التأكيد: نفس الهجوم، وهجمتين تانيين، والطريق السليم
 
 ~~~sql test.sql
 do $t$
@@ -945,6 +950,7 @@ rollback;
             { lvl: 'تطبيق', t: R`**ابني:** نفس الفكرة لاختبار: جدول [[questions(id, body, answer)]] و [[attempts(student, answers jsonb, score)]]، والطالب ليه [[for all]] على صفوفه. خلّي الدرجة تتحسب من الإجابات في الإضافة والتعديل، والطالب ميقدرش يقرا الإجابات الصح.`, done: R`الطالب بعت [[score: 100]] مرتين واتخزن ١، ولما صلّح إجابته بقى ٢، وقراية [[questions]] مرفوضة.`, sol: R`~~~sql quiz.sql
 create table questions (id int primary key, body text, answer text not null);
 insert into questions values (1, 'needle for denim?', 'jeans'), (2, 'seam allowance in cm?', '1.5');
+alter table questions enable row level security;   -- no policy: nobody reads it through the API
 create table attempts (
   id int generated always as identity primary key,
   student int not null, answers jsonb not null default '{}', score int
@@ -999,7 +1005,8 @@ ERROR:  permission denied for table questions
 
 - هنا الـ trigger [[before insert or update]]، لأن الطالب مسموحله يعدّل إجاباته، والدرجة لازم تتحسب تاني كل مرة.
 - [[new.answers->>(q.id::text)]] بياخد إجابة السؤال ده من الـ JSON كنص. لو الطالب مجاوبش، النتيجة [[null]] ومش هتساوي حاجة، فمش هتتعدّ.
-- [[security definer]] ضرورية: الطالب ملوش صلاحية على [[questions]]، والدالة بتقراه بصلاحيات صاحبها. ده السطر الأخير في الناتج.` },
+- [[security definer]] ضرورية: الطالب ملوش صلاحية على [[questions]]، والدالة بتقراه بصلاحيات صاحبها. ده السطر الأخير في الناتج.
+- **لسه فيه حيلة:** الدرجة بترجع بعد كل تعديل، فاللي عنده وقت يبدّل إجابة إجابة لحد ما الرقم يعلى. في اختبار حقيقي زوّد عمود [[submitted_at]]، وبعد التسليم الـ trigger يرفض أي تعديل، والدرجة متظهرش قبله.` },
             { lvl: 'تحدي', t: R`**قارن:** بدل الـ trigger، جرّب صلاحيات الأعمدة: [[grant insert (buyer, pattern_id, method)]] بس. شغّل الهجوم القديم، وبعده طلب عادي، والاتنين مرة مع وجود الـ trigger. ليه الاتنين مع بعض أحسن من واحد؟`, done: R`الهجوم وقع قبل ما يوصل للـ trigger، والطلب العادي السعر فيه صح.`, sol: R`~~~sql columns.sql
 begin;
 revoke insert on orders from authenticated;
@@ -1061,7 +1068,7 @@ update trips set is_published = true where id = 2;`,
 
 و [[constraint trigger]] نوع من الـ [[AFTER]] trigger: بيشتغل بعد ما الصف اتكتب، وممكن فحصه **يتأجل** لآخر الـ transaction ([[deferrable]])، زي الـ foreign key بالظبط. ولو رمى خطأ، الأمر كله بيترجع.`,
             when: R`أي حالة بتتغير من «مسودة» لحاجة الناس بتعتمد عليها: نشر، إرسال، إقفال شهر، تفعيل طريقة دفع. لو الشرط في صف واحد استخدم [[CHECK]] (تمرين ٢)، ولو في كذا جدول استخدم trigger.`,
-            mistakes: R`ترجّع [[false]] بس من غير ما تقول الناقص، فالمستخدم يخمّن. تكتب الشرط مرتين (واحدة في الواجهة وواحدة في القاعدة) فيختلفوا مع الوقت. تنسى الرحلات المنشورة أصلًا وهي ناقصة قبل ما تركّب الحماية (تمرين ٣). وتفتكر إن ده بيحمي من حاجتين في نفس اللحظة: لو حد بينشر وحد بيمسح محطة في transaction تانية لسه مخلصتش، كل واحد شايف الدنيا سليمة. لو ده وارد عندك، اقفل صف الرحلة بـ [[select ... for update]] في الدالتين.`
+            mistakes: R`ترجّع [[false]] بس من غير ما تقول الناقص، فالمستخدم يخمّن. تكتب الشرط مرتين (واحدة في الواجهة وواحدة في القاعدة) فيختلفوا مع الوقت. تنسى الرحلات المنشورة أصلًا وهي ناقصة قبل ما تركّب الحماية (تمرين ٣). تفحص من غير ما تقفل صف الرحلة: واحد بينشر وواحد بيمسح محطة في نفس اللحظة، وكل واحد شايف الدنيا سليمة ([[for update]] في [[check_live_trip]] بيحلها). وتسيب الدوال [[security invoker]] على قاعدة عليها RLS: اللي بيمسح ممكن ميكونش شايف الرحلة، فالحارس يفتكرها مش منشورة ويعدّيه.`
           },
           teach: R`## المعمل
 
@@ -1214,24 +1221,40 @@ rollback;
 (1 row)
 ~~~
 
-الرحلة منشورة وناقصة تاني، والـ trigger بتاعنا منطقش: محدش لمس جدول [[trips]]. أي شرط على كذا جدول محتاج حارس على **كل جدول** يقدر يكسره.
+الرحلة منشورة وناقصة تاني، والـ trigger بتاعنا منطقش: محدش لمس جدول [[trips]]. أي شرط على كذا جدول محتاج حارس على **كل جدول** يقدر يكسره: المحطات (مسح أو نقل)، والأيام (مسح يوم كامل، أو إضافة يوم فاضي).
 
 ~~~sql door2-fix.sql
-create function guard_stops() returns trigger language plpgsql as $$
-declare
-  t int := (select trip_id from days where id = old.day_id);
+create function check_live_trip(t int) returns void language plpgsql as $$
 begin
+  perform 1 from trips where id = t for update;      -- wait for anyone publishing it right now
   if exists (select 1 from trips where id = t and is_published) and cardinality(trip_missing(t)) > 0 then
     raise exception 'trip_incomplete' using detail = array_to_string(trip_missing(t), ','), hint = 'unpublish the trip first';
   end if;
+end $$;
+
+create function guard_stops() returns trigger language plpgsql as $$
+begin
+  perform check_live_trip((select trip_id from days where id = old.day_id));
   return null;
 end $$;
 create constraint trigger stops_guard after delete or update of day_id on stops
   deferrable initially deferred
   for each row execute function guard_stops();
+
+create function guard_days() returns trigger language plpgsql as $$
+begin
+  perform check_live_trip(old.trip_id);
+  perform check_live_trip(new.trip_id);
+  return null;
+end $$;
+create constraint trigger days_guard after insert or delete or update of trip_id on days
+  deferrable initially deferred
+  for each row execute function guard_days();
 ~~~
 
-- [[old.day_id]]: في المسح مفيش [[new]]، الصف القديم في [[old]].
+- [[check_live_trip]]: السؤال المشترك «الرحلة دي منشورة وناقصة؟» في دالة واحدة، والحارسين بينادوها. ([[perform]] = نفّذ ومش عايز النتيجة.)
+- [[for update]] بيقفل صف الرحلة لحد آخر الـ transaction. لو حد بينشرها في اللحظة دي، بنستناه يخلص وبعدين نسأل.
+- [[old.day_id]]: في المسح مفيش [[new]]، الصف القديم في [[old]]. وفي الإضافة العكس: [[old.trip_id]] بتبقى [[null]]، والدالة مش هتلاقي رحلة فمش هتعمل حاجة.
 - [[initially deferred]]: هنا العكس، الفحص بيستنى لآخر الـ transaction. عشان اللي بيبدّل محطة بمحطة (يمسح وبعدين يضيف) ميترفضش في النص.
 
 ~~~sql door2-test.sql
@@ -1240,10 +1263,18 @@ begin;
 delete from stops where id = 101;
 insert into stops values (102, 10, 'Tea house');
 commit;
+delete from days where id = 10;
+insert into days values (12, 1, 'Empty day');
 select place from stops where day_id = 10 order by id;
 ~~~
 
 ~~~text الناتج
+ERROR:  trip_incomplete
+DETAIL:  day_needs_2_stops
+HINT:  unpublish the trip first
+ERROR:  trip_incomplete
+DETAIL:  no_days
+HINT:  unpublish the trip first
 ERROR:  trip_incomplete
 DETAIL:  day_needs_2_stops
 HINT:  unpublish the trip first
@@ -1254,7 +1285,11 @@ HINT:  unpublish the trip first
 (2 rows)
 ~~~
 
-المسح لوحده اترفض عند الـ commit، والتبديل عدّى. وعلى جدول [[days]] محتاج حارس زيه لما حد يضيف يوم فاضي لرحلة منشورة: سطر واحد [[create constraint trigger]] بنفس الفكرة.
+المسح لوحده اترفض عند الـ commit، والتبديل عدّى. وبعدهم رفضين من حارس الأيام: مسح اليوم الوحيد، وإضافة يوم فاضي.
+
+ليه حارس المحطات لوحده مكانش كفاية؟ مسح يوم بيمسح محطاته معاه ([[cascade]])، ولما [[guard_stops]] ييجي يسأل «اليوم ده تبع أنهي رحلة؟» اليوم نفسه يكون اختفى، فميلاقيش رحلة ويعدّي. جرّبناها من غير [[days_guard]]: الرحلة ١ فضلت منشورة ومن غير ولا يوم.
+
+**لو قاعدتك عليها RLS** (زي Supabase): اكتب الحراس [[security definer set search_path = '']] وأسامي الجداول بـ [[public.]]. الدالة العادية بتشوف اللي المستخدم يشوفه بس، ولو الرحلة مش باينة له الحارس هيفتكر إنها مش منشورة ويعدّيه. وده مكتوب كده في مشروع «متجر كامل قاعدته بتحرسه» تحت.
 
 ---
 
@@ -1434,7 +1469,7 @@ grant execute on function workshop_outline(int) to anon, authenticated;`,
 
 والجدول الخاص بيعمل العكس: يطلّع السر من الصف العام خالص، ويحطه في جدول ليه سياسته.`,
             when: R`**دالة:** الصف سري وعايز تعرض منه ملخص (قايمة دروس، عدد أماكن فاضية، إيميلات للأدمن). **جدول جنبه:** الصف عام وفيه عمود أو اتنين سر (رابط، رقم تليفون، ملاحظات داخلية).`,
-            mistakes: R`تنسى جوه الدالة شرط «الورشة منشورة»: هي بتتخطى الـ RLS، فالمسودات هتطلع. تعمل [[select *]] في [[returns setof lessons]]. تعمل view عادي وتفتكره محمي (تمرين ٣). تنسخ الإيميل من [[auth.users]] لجدول عام عشان لوحة الأدمن. وتخفي العمود في الواجهة بس: الـ API بيرجّعه لأي حد يفتح تبويب Network.`
+            mistakes: R`تنسى جوه الدالة شرط «الورشة منشورة»: هي بتتخطى الـ RLS، فالمسودات هتطلع. تعمل [[select *]] في [[returns setof lessons]]. تعمل view عادي وتفتكره محمي (تمرين ٣). تنسخ الإيميل من [[auth.users]] لجدول عام عشان لوحة الأدمن. تنقل السر بـ trigger وتنسى تسأل مين يقدر يكتب في الجدول العام. وتخفي العمود في الواجهة بس: الـ API بيرجّعه لأي حد يفتح تبويب Network.`
           },
           teach: R`## المعمل
 
@@ -1470,16 +1505,19 @@ insert into lessons values
   (13, 1, 3, 'Joints', 22, false, 'v/13.mp4'),        (14, 1, 4, 'Sanding', 9, false, 'v/14.mp4'),
   (21, 2, 1, 'Wiring', 12, false, 'v/21.mp4');
 
+alter table members enable row level security;           -- no policy: only is_admin() and admin_members() read it
+alter table workshops enable row level security;
 alter table lessons enable row level security;
 alter table seats enable row level security;
+create policy "published or admin" on workshops for select using (published or is_admin());
 create policy "my seats" on seats for select using (user_id = auth.uid());
 create policy "preview, member or admin" on lessons for select using (
-  is_preview or is_admin() or exists (select 1 from seats s where s.workshop_id = lessons.workshop_id and s.user_id = auth.uid())
+  (is_preview and exists (select 1 from workshops w where w.id = lessons.workshop_id)) or is_admin() or exists (select 1 from seats s where s.workshop_id = lessons.workshop_id and s.user_id = auth.uid())
 );
 grant select on workshops, seats, lessons to anon, authenticated;
 ~~~
 
-نهى أدمن، وعادل اشترى الورشة، ومي عندها حساب بس. والورشة ٢ لسه مسودة.
+نهى أدمن، وعادل اشترى الورشة، ومي عندها حساب بس. والورشة ٢ لسه مسودة، وسياسة [[workshops]] بتخفيها عن الكل ما عدا الأدمن. ولما سياسة الدروس تسأل [[workshops]]، بتشوف اللي الزائر يشوفه بس، فدرس المعاينة بتاع مسودة ميظهرش.
 
 ---
 
@@ -1587,6 +1625,9 @@ rollback;
 
 ~~~sql link.sql
 create table sessions (id int primary key, title text, starts_at timestamptz, meeting_url text);
+alter table sessions enable row level security;
+create policy "everyone reads" on sessions for select using (true);
+create policy "admin writes" on sessions for all to authenticated using (is_admin()) with check (is_admin());
 grant select on sessions to anon, authenticated;
 grant insert, update on sessions to authenticated;   -- the admin page writes here
 insert into sessions values (1, 'Live Q&A', '2027-01-10 18:00+02', 'https://meet.lab.test/abc');
@@ -1625,6 +1666,8 @@ update sessions set meeting_url = meeting_url;   -- move the rows that are alrea
 - [[on conflict ... do update]]: لو للميعاد رابط قديم، يتحدّث. [[excluded]] هي القيمة اللي كنا بنحاول نضيفها.
 - [[deferrable initially deferred]]: الـ trigger [[BEFORE]]، يعني بيكتب في الجدول الفرعي والميعاد نفسه **لسه متكتبش**. الـ foreign key لو فحص فورًا هيرفض، فبنقوله افحص في آخر الـ transaction.
 - السطر الأخير: تعديل مبيغيّرش حاجة، بس بيشغّل الـ trigger على الصفوف القديمة فتتنقل.
+- سياسة [["seat holders"]] معناها «أي حد حاجز في أي ورشة»، لأن المواعيد دي للأعضاء كلهم. لو الميعاد تابع لورشة واحدة، زوّد [[workshop_id]] وقارنه جوه الـ [[exists]]، وإلا اللي اشترى ورشة هيدخل ميعاد ورشة تانية.
+- **سياسة [["admin writes"]] بقت أهم من الأول.** [[hide_link]] بتكتب في الجدول الخاص بصلاحيات صاحبها، فأي حد يقدر يعدّل [[sessions]] يقدر يبدّل الرابط السري. جرّبناها من غير السياسة: مي، اللي مش حاجزة حاجة، حطت رابط من عندها، وعادل كان هيفتحه وهو فاكره الاجتماع.
 
 ~~~sql link-test.sql
 insert into sessions values (2, 'Tool check', '2027-01-17 18:00+02', 'https://meet.lab.test/xyz');
@@ -1638,6 +1681,8 @@ reset role;
 select set_config('request.jwt.claim.sub', '2', true) as adel;
 set local role authenticated;
 select * from sessions_private order by session_id;
+select set_config('request.jwt.claim.sub', '3', true) as mai;
+with u as (update sessions set meeting_url = 'https://fake.lab.test' where id = 1 returning 1) select count(*) as rows_mai_changed from u;
 rollback;
 ~~~
 
@@ -1659,9 +1704,19 @@ ERROR:  permission denied for table sessions_private
           1 | https://meet.lab.test/abc
           2 | https://meet.lab.test/xyz
 (2 rows)
+
+ mai
+-----
+ 3
+(1 row)
+
+ rows_mai_changed
+------------------
+                0
+(1 row)
 ~~~
 
-الزائر شايف الميعادين من غير روابط، والجدول الخاص مقفول في وشه، وعادل اللي دافع شايف الرابطين. ومنهم الميعاد التاني اللي اتضاف **بالطريقة القديمة** بعد الإصلاح.
+الزائر شايف الميعادين من غير روابط، والجدول الخاص مقفول في وشه، وعادل اللي دافع شايف الرابطين. ومنهم الميعاد التاني اللي اتضاف **بالطريقة القديمة** بعد الإصلاح. ومي حاولت تبدّل الرابط ولمست صفر صفوف.
 
 ولو نسيت [[deferrable]]، ده اللي هيحصل:
 
@@ -1856,7 +1911,7 @@ docker exec pg-lab sh -c 'pgbench -U postgres -n -c 8 -j 8 -t 1 -f /tmp/buy.sql 
 
 والسباق: [[select ... for update]] بيقفل **صف الكود**. اللي بعده بيستنى لحد ما الأول يعمل commit، وساعتها العدّ بتاعه بيشوف طلب الأول.`,
             when: R`أي حاجة ليها «عدد محدود»: أكواد، ومقاعد، وهدايا أول ١٠٠ عميل. ولو مجرد رقم بينقص، الأمر الواحد في درس «atomic UPDATE» أبسط. هنا بنعدّ الطلبات نفسها عشان الطلب الملغي يرجّع المرة بتاعته لوحده.`,
-            mistakes: R`تعدّ وبعدين تحفظ من غير قفل. تقارن بـ [[ends_on]] من غير منطقة زمنية. تبعت السعر بعد الخصم من الصفحة. تحط الأكواد في جدول أو ملف إعدادات الزائر بيقراه، فكل الأكواد معروفة. تسيب خانة الكود من غير rate limit، فحد يجرّب آلاف الأكواد (درس «8. Rate limiting» في تاب «الأمان»). وتبعت بوابة الدفع مبلغ صفر لما الخصم ١٠٠٪: الطلب ده بيتأكد من عندك من غير بوابة.`
+            mistakes: R`تعدّ وبعدين تحفظ من غير قفل. تقارن بـ [[ends_on]] من غير منطقة زمنية. تبعت السعر بعد الخصم من الصفحة. تحط الأكواد في جدول أو ملف إعدادات الزائر بيقراه، فكل الأكواد معروفة. تنسى الطلبات اللي اتسابت من غير دفع، فهي ماسكة المرات. تسيب خانة الكود من غير rate limit، فحد يجرّب آلاف الأكواد (درس «8. Rate limiting» في تاب «الأمان»). وتبعت بوابة الدفع مبلغ صفر لما الخصم ١٠٠٪: الطلب ده بيتأكد من عندك من غير بوابة.`
           },
           teach: R`## المعمل
 
@@ -2024,6 +2079,10 @@ end $$;
 select make_order('client ' || :client_id, 10000, 'LAST1');
 ~~~
 
+~~~sql count.sql
+select count(*) as orders_with_last1 from orders where coupon = 'LAST1' and status <> 'cancelled';
+~~~
+
 ~~~bash race.sh
 docker cp buy.sql pg-lab:/tmp/buy.sql
 docker exec pg-lab sh -c 'pgbench -U postgres -n -c 8 -j 8 -t 1 -f /tmp/buy.sql postgres' > pgbench.log 2>&1
@@ -2032,7 +2091,6 @@ run count.sql
 
 - [[-c 8]]: ٨ عملاء، و [[-j 8]]: كل واحد في thread. و [[-t 1]]: كل عميل مرة واحدة. و [[-f]]: السكربت اللي بينفذه. و [[-n]]: متحاولش تنضّف جداول pgbench (مش عندنا).
 - [[:client_id]]: رقم العميل، pgbench بيحطه لوحده.
-
 - [[. ./race.sh]] بالنقطة، مش [[bash race.sh]]: السكربت بينادي [[run]]، ودي دالة في الترمنال بتاعك، و [[bash]] بيفتح ترمنال جديد ميعرفهاش.
 - [[sh -c '...']]: Git Bash على ويندوز بيشوف كلمة زي [[/tmp/buy.sql]] ويحوّلها لمسار ويندوز قبل ما توصل لـ docker، فـ pgbench يقول [[could not open file "C:/Users/..."]]. جوه علامات التنصيص بيسيبها في حالها. ولو العدد طلع صفر، أول حاجة تبص فيها [[pgbench.log]].
 
@@ -2086,6 +2144,8 @@ select make_order('omar', 10000, 'LAST1') as omar, make_order('mai', 10000, 'LAS
 (1 row)
 ~~~
 
+**وليها وش تاني:** الطلب المستني ([[pending]]) ماسك المرة بتاعته، حتى لو صاحبه قفل صفحة الدفع ومرجعش. يعني حد يعمل ٢٠ طلب من غير ما يدفع ويخلّص كود «أول ٢٠ عميل». الغي كل طلب مستني من أكتر من نص ساعة مثلًا (job بيشتغل كل كام دقيقة)، ومتسمحش لنفس الحساب بأكتر من طلب بنفس الكود (تمرين ٢).
+
 ---
 
 ## ٤. تزوّد parameter على دالة شغالة
@@ -2124,12 +2184,12 @@ Postgres بيعتبر الدالتين مختلفتين لأن الـ parameters
 
 ## ٥. مين ينادي دالة الطلب
 
-الدالة دي السيرفر بس هو اللي يناديها. قفلناها على الكل... وقفلناها على السيرفر معاهم:
+الدالة دي السيرفر بس هو اللي يناديها. قفلناها على الكل، وطلع السيرفر اتقفل معاهم:
 
 ~~~sql perms.sql
-create role anon nologin; create role service_role nologin;
+create role anon nologin; create role authenticated nologin; create role service_role nologin;
 select has_function_privilege('service_role', 'make_order(text,int,text)', 'execute') as before;
-revoke execute on function make_order(text, int, text) from public;
+revoke execute on function make_order(text, int, text) from public, anon, authenticated;
 select has_function_privilege('anon', 'make_order(text,int,text)', 'execute') as anon,
        has_function_privilege('service_role', 'make_order(text,int,text)', 'execute') as server;
 grant execute on function make_order(text, int, text) to service_role;
@@ -2159,7 +2219,13 @@ select proacl from pg_proc where proname = 'make_order';
 (1 row)
 ~~~
 
-[[service_role]] (دور السيرفر في Supabase) كان بياخد الصلاحية من [[public]]، زيه زي الكل. بعد أي [[revoke ... from public]] اسأل بـ [[has_function_privilege]] عن اللي **لازم** يفضل شغال، مش بس اللي لازم يتقفل. و [[proacl]] = قايمة الصلاحيات الحقيقية: [[X]] يعني تنفيذ، والاسم اللي بعد الـ [[/]] هو اللي ادّاها.
+[[service_role]] (دور السيرفر في Supabase) كان هنا بياخد الصلاحية من [[public]]، زيه زي الكل، فراحت معاها.
+
+ليه كتبنا التلاتة: [[from public, anon, authenticated]]؟ الناتج ده من Postgres عادي، ومشاريع Supabase الموجودة بتدّي كل دور من التلاتة صلاحية **باسمه** على أي دالة جديدة (من وثائقهم). هناك [[from public]] لوحدها بتسيب الزائر ينادي الدالة عادي، وانت فاكرها مقفولة. وهما نفسهم بيغيّروا الافتراضي ده في المشاريع الجديدة، فمتحفظش، اسأل.
+
+بعد أي [[revoke]] اسأل بـ [[has_function_privilege]] عن اللي لازم يتقفل **وعن اللي لازم يفضل شغال**. و [[proacl]] = قايمة الصلاحيات الحقيقية: [[X]] يعني تنفيذ، والاسم اللي بعد الـ [[/]] هو اللي ادّاها.
+
+ونفس السؤال على الجداول: [[coupons]] متتقريش من المتصفح (كل الأكواد هتتعرف)، و [[orders]] متتكتبش منه. على Supabase شغّل الـ RLS على الاتنين من غير سياسة كتابة، والصفحة تسأل عن السعر من خلال السيرفر.
 
 ---
 
@@ -2255,6 +2321,7 @@ run answers.sql
             { t: "PostgreSQL Docs: Date/Time Functions, AT TIME ZONE", url: "https://www.postgresql.org/docs/current/functions-datetime.html" },
             { t: "PostgreSQL Docs: Function Overloading", url: "https://www.postgresql.org/docs/current/xfunc-overload.html" },
             { t: "PostgreSQL Docs: pgbench", url: "https://www.postgresql.org/docs/current/pgbench.html" },
+            { t: "Supabase Docs: Securing your API (default grants)", url: "https://supabase.com/docs/guides/api/securing-your-api" },
           ],
         },
         {
@@ -2263,17 +2330,17 @@ run answers.sql
           pre: [{ to: "data/numeric للفلوس", why: R`ليه الفلوس مش [[float]]، وليه بنخزنها بالقرش` }],
           learn: R`تطلّع السعر قبل الضريبة من الإجمالي صح، وتختار «سعر أساسي + نسبة خصم» بيوصّلوا للرقم اللي عايزه بالظبط، وتتأكد إن رقم الكارت هو رقم الدفع.`,
           out: R`٤٦٠ شامل ١٥٪ أصلها [[400.00]] مش [[391.00]]. ومن كل مليون إجمالي ممكن، ١٣٠٤٣٥ رقم زي [[99.01]] مستحيل يطلع من نظام بيخزّن قبل الضريبة.`,
-          desc: R`صاحب متجر قال: «عايز الباقة بـ ٤٢٠ شامل الضريبة». النظام بيخزّن السعر **قبل** الضريبة وبيضيفها وقت الدفع. حد شال ١٥٪ من ٤٢٠ وكتب ٣٥٧، فالعميل دفع ٤١٠٫٥٥.
+          desc: R`صاحب متجر قال: «عايز الباقة بـ ٣٤٠ شامل الضريبة». النظام بيخزّن السعر **قبل** الضريبة وبيضيفها وقت الدفع. حد شال ١٥٪ من ٣٤٠ وكتب ٢٨٩، فالعميل دفع ٣٣٢٫٣٥.
 
-الغلطة إن الـ ١٥٪ محسوبة من السعر قبل الضريبة، مش من الإجمالي. الصح قسمة: ٤٢٠ ÷ ١٫١٥. والباقي في الدرس عن القرش اللي بيضيع في التقريب.`,
+الغلطة إن الـ ١٥٪ محسوبة من السعر قبل الضريبة، مش من الإجمالي. الصح قسمة: ٣٤٠ ÷ ١٫١٥. والباقي في الدرس عن القرش اللي بيضيع في التقريب.`,
           example: R`import { fromTotal, withTax } from "./tax.mjs";
-const { net, tax } = fromTotal(42000, 15);
+const { net, tax } = fromTotal(34000, 15);
 console.log(net, tax);
-console.log(withTax(net, 15) === 42000);`,
+console.log(withTax(net, 15) === 34000);`,
           flag: "script",
           try: R`من غير ما تشغّل حاجة: سعر ١١٤ شامل ضريبة ١٤٪. كام قبل الضريبة؟ وكام لو حد شال ١٤٪؟ وبعدين افتح أي فاتورة عندك وشوف: «الإجمالي قبل الضريبة» × النسبة = الضريبة المكتوبة؟`,
           deep: {
-            why: R`الرقم ده بيظهر في تلات حتت: كارت المنتج، وصفحة الدفع، والفاتورة. لو كل واحدة حسبته بطريقتها، العميل بيشوف ٤٢٠ ويدفع ٤١٠٫٥٥ أو ٤٢٠٫٠١، ويبعت لك صورة.`,
+            why: R`الرقم ده بيظهر في تلات حتت: كارت المنتج، وصفحة الدفع، والفاتورة. لو كل واحدة حسبته بطريقتها، العميل بيشوف ٣٤٠ ويدفع ٣٣٢٫٣٥ أو ٣٤٠٫٠١، ويبعت لك صورة.`,
             how: R`الضريبة نسبة من الأصل: [[الإجمالي = الأصل × (1 + النسبة)]]. فالرجوع قسمة: [[الأصل = الإجمالي ÷ (1 + النسبة)]]. طرح النسبة من الإجمالي بيشيل ١٥٪ من رقم أكبر، فبيشيل زيادة.
 
 والأصل غالبًا بيطلع بكسر طويل ([[365.2173...]])، ولازم يتقرّب لقرش. التقريب بيضيّع حتة صغيرة، وعشان كده فيه إجماليات مفيش أصل بيوصّل لها.`,
@@ -2284,7 +2351,7 @@ console.log(withTax(net, 15) === 42000);`,
 
 ~~~js wrong.mjs
 const RATE = 0.15;
-for (const total of [460, 420, 690]) {
+for (const total of [460, 340, 920]) {
   const wrong = total * (1 - RATE);
   const right = total / (1 + RATE);
   console.log(total, "| minus 15%:", wrong.toFixed(2), "-> customer pays", (wrong * (1 + RATE)).toFixed(2),
@@ -2294,8 +2361,8 @@ for (const total of [460, 420, 690]) {
 
 ~~~text node wrong.mjs
 460 | minus 15%: 391.00 -> customer pays 449.65 | divided: 400.00 -> customer pays 460.00
-420 | minus 15%: 357.00 -> customer pays 410.55 | divided: 365.22 -> customer pays 420.00
-690 | minus 15%: 586.50 -> customer pays 674.47 | divided: 600.00 -> customer pays 690.00
+340 | minus 15%: 289.00 -> customer pays 332.35 | divided: 295.65 -> customer pays 340.00
+920 | minus 15%: 782.00 -> customer pays 899.30 | divided: 800.00 -> customer pays 920.00
 ~~~
 
 اقرا أول سطر: ٤٦٠ ناقص ١٥٪ = ٣٩١. ولما النظام ضاف عليها ١٥٪ رجعت ٤٤٩٫٦٥، مش ٤٦٠. أما ٤٦٠ ÷ ١٫١٥ = ٤٠٠، والـ ١٥٪ بتاعتها ٦٠، والمجموع ٤٦٠.
@@ -2318,23 +2385,23 @@ export function fromTotal(total, rate) {
 }
 ~~~
 
-- كل الأرقام عدد صحيح من القروش: ٤٢٠ جنيه = [[42000]]. درس «numeric للفلوس» فيه السبب.
+- كل الأرقام عدد صحيح من القروش: ٣٤٠ جنيه = [[34000]]. درس «numeric للفلوس» فيه السبب.
 - [[fromTotal]]: الإجمالي × ١٠٠ ÷ ١١٥، وده نفس القسمة على ١٫١٥ من غير كسر في النسبة.
 - **[[tax: total - net]]**: الضريبة بالطرح مش بحساب تاني. كده الأصل + الضريبة = الإجمالي دايمًا، ومفيش قرش بيقع بينهم.
 
 ليه مش أرقام عادية بكسور؟
 
 ~~~js float.mjs
-console.log(1953.33 * 0.3, 0.1 + 0.2, 1.005 * 100);
-console.log((1.005).toFixed(2), "|", (585.9989999999999).toFixed(2));
+console.log(1649.99 * 0.3, 0.1 + 0.2, 1.005 * 100);
+console.log((1.005).toFixed(2), "|", (494.99699999999996).toFixed(2));
 ~~~
 
 ~~~text node float.mjs
-585.9989999999999 0.30000000000000004 100.49999999999999
-1.00 | 586.00
+494.99699999999996 0.30000000000000004 100.49999999999999
+1.00 | 495.00
 ~~~
 
-[[1953.33 × 0.3]] المفروض ٥٨٥٫٩٩٩، وطلع بديل طويل ليه. والأخطر [[(1.005).toFixed(2)]]: طلعت ١٫٠٠ مش ١٫٠١، لأن الكمبيوتر مخزّن ١٫٠٠٥ أقل بشعرة. التقريب نفسه بيغلط لو الرقم داخل [[float]].
+[[1649.99 × 0.3]] المفروض ٤٩٤٫٩٩٧، وطلع بديل طويل ليه. والأخطر [[(1.005).toFixed(2)]]: طلعت ١٫٠٠ مش ١٫٠١، لأن الكمبيوتر مخزّن ١٫٠٠٥ أقل بشعرة. التقريب نفسه بيغلط لو الرقم داخل [[float]].
 
 ---
 
@@ -2345,7 +2412,7 @@ console.log((1.005).toFixed(2), "|", (585.9989999999999).toFixed(2));
 ~~~js split.mjs
 import { fromTotal, withTax } from "./tax.mjs";
 const money = (c) => (c / 100).toFixed(2);
-for (const total of [46000, 42000, 9999]) {
+for (const total of [46000, 34000, 9999]) {
   const r = fromTotal(total, 15);
   console.log(money(total), "= net", money(r.net), "+ tax", money(r.tax), "| net back to total:", money(withTax(r.net, 15)));
 }
@@ -2356,7 +2423,7 @@ console.log("totals up to 10000.00 with no matching net:", lost.length, "like", 
 
 ~~~text node split.mjs
 460.00 = net 400.00 + tax 60.00 | net back to total: 460.00
-420.00 = net 365.22 + tax 54.78 | net back to total: 420.00
+340.00 = net 295.65 + tax 44.35 | net back to total: 340.00
 99.99 = net 86.95 + tax 13.04 | net back to total: 99.99
 totals up to 10000.00 with no matching net: 130435 like 99.01, 99.09, 99.17
 ~~~
@@ -2413,7 +2480,7 @@ net 400.00
 
 اللي قدامهم [[whole number]] ينفعوا يتكتبوا في اللوحة نضاف: أساسي ٥٠٠ بخصم ٢٠٪. ومع ٩٩٫٠١ الأداة بتقول الحقيقة:
 
-~~~text node pick.mjs 99.01
+~~~text node pick.mjs 99.01 (أول ٤ سطور، والباقي زيهم)
 net 86.10
  0% off    86.10 | pays 99.02 not 99.01
  5% off    90.63 | pays 99.02 not 99.01
@@ -2444,7 +2511,7 @@ tax per line: 51 | tax on the sum: 50
 
 ~~~js card.mjs
 import { withTax } from "./tax.mjs";
-const plan = { id: "p90", base: 121740, off: 70 };           // what the dashboard stores
+const plan = { id: "p90", base: 73913, off: 60 };            // what the dashboard stores
 const net = plan.base - Math.round((plan.base * plan.off) / 100);
 const card = { was: withTax(plan.base, 15), now: withTax(net, 15) };
 const checkout = { net, tax: withTax(net, 15) - net, total: withTax(net, 15) };
@@ -2454,8 +2521,8 @@ console.log(card.now === checkout.total ? "same number" : "DIFFERENT");
 ~~~
 
 ~~~text node card.mjs
-card     { was: 140001, now: 42000 }
-checkout { net: 36522, tax: 5478, total: 42000 }
+card     { was: 85000, now: 34000 }
+checkout { net: 29565, tax: 4435, total: 34000 }
 same number
 ~~~
 
@@ -2504,9 +2571,9 @@ test("adding tax then taking it out gives the same net", () => {
 | الإجمالي والأصل | الضريبة | طرح، مش حساب تاني |`,
           lines: [
             R`الدالتين من ملف واحد بيستخدمه الكارت والدفع والفاتورة.`,
-            R`٤٢٠ جنيه بالقرش، ونسبة ١٥. بترجّع الأصل والضريبة مع بعض.`,
-            R`[[36522 5478]]، يعني ٣٦٥٫٢٢ + ٥٤٫٧٨.`,
-            R`الاختبار الحقيقي: الأصل ده لما النظام يضيف عليه الضريبة، يرجع ٤٢٠ بالظبط؟ [[true]].`,
+            R`٣٤٠ جنيه بالقرش، ونسبة ١٥. بترجّع الأصل والضريبة مع بعض.`,
+            R`[[29565 4435]]، يعني ٢٩٥٫٦٥ + ٤٤٫٣٥.`,
+            R`الاختبار الحقيقي: الأصل ده لما النظام يضيف عليه الضريبة، يرجع ٣٤٠ بالظبط؟ [[true]].`,
           ],
           sol: R`١١٤ ÷ ١٫١٤ = [[100]]. ولو حد شال ١٤٪: [[98.04]]، والعميل هيدفع [[111.77]].
 
@@ -2514,17 +2581,17 @@ test("adding tax then taking it out gives the same net", () => {
 
 اتشغّل على Node 24.`,
           practice: [
-            { lvl: 'سريع', t: R`**صلّح:** زميل كتب في SQL [[select total * 0.85 as net]]. اكتب الاستعلام الصح لـ ٤٦٠ و ٤٢٠ و ٩٩٫٠١، ومعاه عمود [[back]] بيضيف الضريبة تاني. أنهي صف [[back]] فيه مش زي [[total]]؟`, done: R`تلات صفوف، وواحد بس مختلف وانت عارف ليه.`, sol: R`~~~sql sql.sql
+            { lvl: 'سريع', t: R`**صلّح:** زميل كتب في SQL [[select total * 0.85 as net]]. اكتب الاستعلام الصح لـ ٤٦٠ و ٣٤٠ و ٩٩٫٠١، ومعاه عمود [[back]] بيضيف الضريبة تاني. أنهي صف [[back]] فيه مش زي [[total]]؟`, done: R`تلات صفوف، وواحد بس مختلف وانت عارف ليه.`, sol: R`~~~sql sql.sql
 select total, round(total / 1.15, 2) as net, total - round(total / 1.15, 2) as tax,
        round(round(total / 1.15, 2) * 1.15, 2) as back
-from (values (460.00), (420.00), (99.01)) t(total);
+from (values (460.00), (340.00), (99.01)) t(total);
 ~~~
 
 ~~~text الناتج
  total  |  net   |  tax  |  back
 --------+--------+-------+--------
  460.00 | 400.00 | 60.00 | 460.00
- 420.00 | 365.22 | 54.78 | 420.00
+ 340.00 | 295.65 | 44.35 | 340.00
   99.01 |  86.10 | 12.91 |  99.02
 (3 rows)
 ~~~
@@ -2532,19 +2599,19 @@ from (values (460.00), (420.00), (99.01)) t(total);
 الصف التالت: ٩٩٫٠١ بترجع ٩٩٫٠٢. ده من الأرقام المستحيلة في الخطوة ٣. الحساب صح، والمشكلة في اختيار الرقم.
 
 [[numeric]] في Postgres دقيق، فـ [[round(x, 2)]] عليه مظبوط. و [[(values ...) t(total)]] جدول صغير في السطر، بدل ما تعمل [[create table]] عشان تلات أرقام.` },
-            { lvl: 'تطبيق', t: R`**حلّها:** صاحب الشغل: «عايز ٤٢٠ شامل، والخصم يبان ٧٠٪». هات السعر الأساسي اللي يتكتب في اللوحة والسعر المشطوب. وبعدين جرّب تكتب الأساسي مقرّب لأقرب جنيه: العميل هيدفع كام؟`, done: R`رقم أساسي بيوصّل لـ ٤٢٠ بالظبط، ورقم تاني بيقول التقريب خسّرك أو زوّدك كام.`, sol: R`~~~bash
-node pick.mjs 420 | grep "^70%"
+            { lvl: 'تطبيق', t: R`**حلّها:** صاحب الشغل: «عايز ٣٤٠ شامل، والخصم يبان ٦٠٪». هات السعر الأساسي اللي يتكتب في اللوحة والسعر المشطوب. وبعدين جرّب تكتب الأساسي مقرّب لأقرب جنيه: العميل هيدفع كام؟`, done: R`رقم أساسي بيوصّل لـ ٣٤٠ بالظبط، ورقم تاني بيقول التقريب خسّرك أو زوّدك كام.`, sol: R`~~~bash
+node pick.mjs 340 | grep "^60%"
 ~~~
 
 ~~~text الناتج
-70% off  1217.40 | crossed out with tax: 1400.01
+60% off   739.13 | crossed out with tax: 850.00
 ~~~
 
-الأساسي [[1217.40]]، والمشطوب [[1400.01]]. ولو اتكتب ١٢١٧ بس: ١٢١٧ × ٠٫٣ = ٣٦٥٫١٠، وبالضريبة **٤١٩٫٨٧**. ٤٠ قرش في خانة الأساسي بقوا ١٣ قرش في الدفع، والإعلان مكتوب عليه ٤٢٠.
+الأساسي [[739.13]]، والمشطوب [[850.00]]. ولو اتكتب ٧٣٩ بس: ٧٣٩ × ٠٫٤ = ٢٩٥٫٦٠، وبالضريبة **٣٣٩٫٩٤**. ١٣ قرش في خانة الأساسي بقوا ٦ قروش في الدفع، والإعلان مكتوب عليه ٣٤٠.
 
 ~~~js
 import { withTax } from "./tax.mjs";
-console.log(withTax(121700 - Math.round(121700 * 0.7), 15));   // 41987
+console.log(withTax(73900 - Math.round(73900 * 0.6), 15));   // 33994
 ~~~
 
 الغلطة الشائعة: تقرّب الرقم في النص عشان شكله أنضف. قرّب مرة واحدة، في الآخر.` },
