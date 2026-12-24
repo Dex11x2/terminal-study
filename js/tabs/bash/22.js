@@ -1298,6 +1298,23 @@ https___ex_com_a_b_1
 
 ---
 
+## أول حرف بس، أو حروف معيّنة: [[$__{VAR^}]] و [[$__{VAR,pattern}]]
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04، bash 5.2.21، كيوزر ali)
+ali@lab:~/x$ w="hello world"; echo "$__{w^}" "$__{w^^}" "$__{w^^[lo]}"
+Hello world HELLO WORLD heLLO wOrLd
+ali@lab:~/x$ W="HELLO WORLD"; echo "$__{W,}" "$__{W,,}" "$__{W,,[LO]}"
+hELLO WORLD hello world HEllo WoRlD
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[$__{w^}]] | أول حرف كابيتال بس ([[Hello world]]). مفيد لاسم جاي من اليوزر |
+| [[$__{w^^}]] | كل الحروف كابيتال |
+| [[$__{w^^[lo]}]] | الـ pattern بعد [[^^]] بيحدد **أنهي حروف** تتغير: [[l]] و [[o]] بس بقوا كابيتال ([[heLLO wOrLd]]) |
+| [[$__{W,}]] | أول حرف small بس |
+| [[$__{W,,[LO]}]] | small للحروف اللي في الـ pattern بس ([[HEllo WoRlD]]) |
+
 ## الخلاصة
 
 ~~~text
