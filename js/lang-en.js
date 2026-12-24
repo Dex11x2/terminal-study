@@ -356,14 +356,14 @@ const EN_PLACES = new Set('Egypt Cairo Alexandria Luxor Aswan Giza Mansoura Engl
 /* what an ending says about the word it was taken off, shown under the meaning */
 function enNote(tok, base, isNoun){
   if (tok === base || /['’]s?$/.test(tok)) return '';
-  if (isNoun) return /s$|^(men|women|children|people|feet|teeth|mice)$/.test(tok) ? 'جمع: أكتر من واحد' : '';
-  if ((EN_IRR[base] || []).includes(tok) && !/ing$|s$/.test(tok)) return /^(better|worse|more|less|further|farther)$/.test(tok) ? 'صيغة المقارنة: «أكتر من»' : /^(best|worst|most|least)$/.test(tok) ? 'أعلى درجة: «الأكتر»' : 'ماضي شاذ (مبياخدش ed)';
-  if (/ing$/.test(tok)) return 'الفعل + ing: بيحصل دلوقتي، أو اسم للفعل (like swimming = بحب العوم)';
-  if (/ed$/.test(tok)) return 'الفعل + ed: ماضي';
-  if (/est$/.test(tok)) return 'الصفة + est: الأكتر من الكل';
-  if (/er$/.test(tok)) return 'الصفة + er: أكتر من (مقارنة)';
-  if (/ly$/.test(tok)) return 'الصفة + ly: إزاي الحاجة بتحصل';
-  if (/s$/.test(tok)) return 'الفعل + s مع he و she و it، أو جمع لو اسم';
+  if (isNoun) return /s$|^(men|women|children|people|feet|teeth|mice)$/.test(tok) ? 'جمع: أكثر من واحد' : '';
+  if ((EN_IRR[base] || []).includes(tok) && !/ing$|s$/.test(tok)) return /^(better|worse|more|less|further|farther)$/.test(tok) ? 'صيغة المقارنة: «أكثر من»' : /^(best|worst|most|least)$/.test(tok) ? 'أعلى درجة: «الأكثر»' : 'ماضٍ شاذ (لا يأخذ ed)';
+  if (/ing$/.test(tok)) return 'الفعل + ing: يحدث الآن، أو اسم للفعل (I like swimming = أحب السباحة)';
+  if (/ed$/.test(tok)) return 'الفعل + ed: ماضٍ';
+  if (/est$/.test(tok)) return 'الصفة + est: الأكثر بين الجميع';
+  if (/er$/.test(tok)) return 'الصفة + er: أكثر من (مقارنة)';
+  if (/ly$/.test(tok)) return 'الصفة + ly: كيف يحدث الشيء';
+  if (/s$/.test(tok)) return 'الفعل + s مع he و she و it، أو جمع إن كانت الكلمة اسمًا';
   return '';
 }
 const EN_IDX = {};
@@ -395,17 +395,17 @@ function enResolve(tab, tok, initial, prev){
     return full || ix.phrase.find(([ws]) => ws.some(w => w.length > 2 && enForms(w).has(bare)));
   };
   const proper = s => EN_PLACES.has(s) ? 'اسم مكان (مدينة أو بلد أو نهر أو قارة)' : EN_PEOPLE.has(s) ? 'اسم شخص' : '';
-  if (cap && /^(mr|mrs|ms|miss|dr)$/i.test(prev || '')) return {word: tok, base: tok, ar: 'اسم عيلة', how: 'name'};
+  if (cap && /^(mr|mrs|ms|miss|dr)$/i.test(prev || '')) return {word: tok, base: tok, ar: 'اسم عائلة', how: 'name'};
   if (cap && !initial && proper(tok)) return {word: tok, base: tok, ar: proper(tok), how: 'name'};
   if (EN_FIX.has(lo)) return {word: tok, ...EN_FIX.get(lo), how: 'fix'};
   if (ix.exact.has(lo)) return card(ix.exact.get(lo), 'card');
   if (cap && proper(tok)) return {word: tok, base: tok, ar: proper(tok), how: 'name'};
   if (/'s?$/.test(tok)){
     const o = tok.replace(/'s?$/, '');
-    if (proper(o)) return {word: tok, base: o, ar: 'بتاع '+o+' (اسم + \'s = بتاعه)، أو '+o+' is', how: 'name'};
+    if (proper(o)) return {word: tok, base: o, ar: 'مِلك '+o+' (الاسم + \'s = له أو لها)، أو '+o+' is', how: 'name'};
   }
   const f = ix.form.get(lo) || ix.form.get(bare);
-  if (f) return card(f.c, 'form', enNote(bare, f.key, f.noun) || (lo !== bare ? "الاسم + 's: بتاعه (أو اختصار is)" : ''));
+  if (f) return card(f.c, 'form', enNote(bare, f.key, f.noun) || (lo !== bare ? "الاسم + 's: للملكية (أو اختصار is)" : ''));
   const p = inPhrase();
   if (p) return card(p[1], 'form');
   if (EN_FIX.has(bare)) return {word: tok, ...EN_FIX.get(bare), how: 'fix'};

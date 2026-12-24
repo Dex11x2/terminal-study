@@ -76,7 +76,7 @@ function deLine(l, speakers){
 const deExample = ex => { const m = (ex || '').match(/^([mf]):\s+(.*)$/); return m ? [m[2], m[1]] : [ex || '', 'f']; };
 const deSpeakers = head => { const sp = {}; head.replace(/(\S+)=([mf])\b/g, (_, n, v) => { sp[n] = v; return ''; }); return sp; };
 const deTitle = head => head.replace(/\S+=[mf]\b/g, '').trim();
-const sayBtns = (de, v, code = langCode()) => '<span class="say" data-de="'+esc(de)+'" data-v="'+v+'"'+(code === 'de' ? '' : ' data-l="'+code+'"')+'><button type="button" class="say-b" aria-label="اسمع">▶</button><button type="button" class="say-b say-slow" aria-label="اسمع أبطأ" title="أبطأ">🐢</button></span>';
+const sayBtns = (de, v, code = langCode()) => '<span class="say" data-de="'+esc(de)+'" data-v="'+v+'"'+(code === 'de' ? '' : ' data-l="'+code+'"')+'><button type="button" class="say-b" aria-label="'+(code === 'de' ? 'اسمع' : 'استمع')+'">▶</button><button type="button" class="say-b say-slow" aria-label="'+(code === 'de' ? 'اسمع أبطأ' : 'استمع أبطأ')+'" title="أبطأ">🐢</button></span>';
 /* the article in colour (der blue, die red, das green, as most German textbooks do), so the gender is seen as well as read */
 const deArt = (s, code) => esc(s).replace(langOf(code).artRe, (_, p, a) => p+'<b class="art art-'+a+'">'+a+'</b>');
 
@@ -588,7 +588,7 @@ if (typeof document !== 'undefined'){
     const sb = e.target.closest('.say-b');
     if (sb){ const s = sb.closest('.say'); deSay(s.dataset.de, s.dataset.v, sb.classList.contains('say-slow'), sb, s.dataset.l || 'de'); return; }
     const tr = e.target.closest('.de-tr');
-    if (tr){ const b = tr.closest('.de-box'), off = b.classList.toggle('no-tr'); tr.textContent = off ? 'اظهر الترجمة' : 'اخفي الترجمة'; return; }
+    if (tr){ const b = tr.closest('.de-box'), off = b.classList.toggle('no-tr'); tr.textContent = langCode() === 'de' ? (off ? 'اظهر الترجمة' : 'اخفي الترجمة') : off ? 'أظهر الترجمة' : 'أخفِ الترجمة'; return; }
     const ho = e.target.closest('.hq-o');
     if (ho){
       const q = ho.closest('.hq'), ok = ho.dataset.ok === '1';

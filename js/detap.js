@@ -1100,7 +1100,7 @@ function dtOpen(el, hit){
   }
   h += r ? '<div class="dtap-m">'+(typeof fmt === 'function' ? fmt(r.ar) : esc(r.ar))+'</div>'
          : '<div class="dtap-m dtap-none">هذه الكلمة ليست في بطاقات الدورة بعد. معنى الجملة كلها في الأسفل.</div>';
-  if (r && (r.how === 'verb' || r.how === 'adj')) h += '<div class="dtap-n">'+(r.note || (r.how === 'verb' ? 'الفعل مصرَّف (تغيّرت نهايته حسب الفاعل)' : 'تغيّرت نهاية الصفة حسب الاسم الذي بعدها'))+'</div>';
+  if (r && (r.note || r.how === 'verb' || r.how === 'adj')) h += '<div class="dtap-n">'+(r.note || (r.how === 'verb' ? 'الفعل مصرَّف (تغيّرت نهايته حسب الفاعل)' : 'تغيّرت نهاية الصفة حسب الاسم الذي بعدها'))+'</div>';
   if (r && r.card && r.card.lesson) h += '<a class="dtap-l" href="#'+tab+'/'+encodeURIComponent(r.card.lesson)+'">الكلمة في درس «'+esc(r.card.lesson)+'»</a>';
   if (sent) h += '<div class="dtap-s"><span>معنى الجملة:</span> '+(typeof fmt === 'function' ? fmt(sent) : esc(sent))+'</div>';
   const box = document.createElement('div');
