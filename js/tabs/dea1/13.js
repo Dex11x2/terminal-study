@@ -877,23 +877,23 @@ selbst | بنفسه (بنفسك) | m: Das mache ich selbst. | سأفعل هذا 
             { lvl: 'سريع', t: R`**Schreiben Teil 1: Korrigieren Sie.** (صحّح خاناتك الخمس)`,
               done: R`الخانات الخمس صحيحة، ولكل خانة نقطة`,
               sol: R`~~~text Anmeldung Deutschkurs
-(1) Alter:          31
-(2) Herkunftsland:  Spanien
-(3) Kurszeit:       ☒ Abend
-(4) Adresse:        Gartenstraße 8, 53111 Bonn
-(5) Zahlung:        ☒ Überweisung
+(1) Alter:          31                           العمر
+(2) Herkunftsland:  Spanien                      بلد الأصل: إسبانيا
+(3) Kurszeit:       ☒ Abend                      وقت الدورة: المساء
+(4) Adresse:        Gartenstraße 8, 53111 Bonn   العنوان: شارع غارتن ٨، ٥٣١١١ بون
+(5) Zahlung:        ☒ Überweisung                الدفع: تحويل بنكي
 ~~~
 
 **لماذا:** كل معلومة موجودة في النص بالضبط. و [[Herkunftsland]] = البلد الذي جاءت منه. والفخ: يتحدث النص عن Paul (الذي يدفع) و Anna (التي ستدرس)، والاستمارة لـ Anna، فالعمر ٣١ عمرها هي.` },
             { lvl: 'تطبيق', t: R`**Schreiben Teil 2: Vergleichen Sie.** (قارن رسالتك بالنموذج، وأعطِ نفسك درجة: كل نقطة من ٣، والشكل من ١)`,
               done: R`في رسالتك النقاط الثلاث وتحية وختام، ودرجتك محسوبة من ١٠`,
               sol: R`~~~de
-Liebe Frau Weber,
-morgen kann ich leider nicht zum Kurs kommen, denn ich habe einen Termin beim Arzt.
-Am Donnerstag komme ich wieder.
-Können Sie mir bitte die Hausaufgaben schicken?
-Viele Grüße
-Omar
+Liebe Frau Weber, || عزيزتي السيدة ڤيبر،
+morgen kann ich leider nicht zum Kurs kommen, denn ich habe einen Termin beim Arzt. || للأسف لا أستطيع أن آتي إلى الدورة غدًا، لأن عندي موعدًا عند الطبيب.
+Am Donnerstag komme ich wieder. || سأعود يوم الخميس.
+Können Sie mir bitte die Hausaufgaben schicken? || هل يمكنكِ أن ترسلي لي الواجب من فضلكِ؟
+Viele Grüße || مع أطيب التحيات
+Omar || عمر
 ~~~
 
 هذا نموذج للإجابة.
@@ -1238,23 +1238,23 @@ rund um die Uhr | على مدار ٢٤ ساعة | m: Die Apotheke ist rund um di
             { lvl: 'سريع', t: R`**Schreiben Teil 1: Korrigieren Sie.** (صحّح خاناتك الخمس)`,
               done: R`الخانات الخمس صحيحة`,
               sol: R`~~~text Fahrradverleih · Reservierung
-(1) Geburtsdatum:      03.07.1990
-(2) Anzahl Fahrräder:  2
-(3) Mietzeit:          Samstag und Sonntag
-(4) Helm:              ☒ ja
-(5) Telefon:           0176 5544332
+(1) Geburtsdatum:      03.07.1990            تاريخ الميلاد: ٣ يوليو ١٩٩٠
+(2) Anzahl Fahrräder:  2                     عدد الدراجات
+(3) Mietzeit:          Samstag und Sonntag   مدة الإيجار: السبت والأحد
+(4) Helm:              ☒ ja                  الخوذة: نعم
+(5) Telefon:           0176 5544332          الهاتف
 ~~~
 
 **لماذا:** [[für sich und ihren Mann]] = لها ولزوجها، أي دراجتان. و [[Mietzeit]] = مدة الإيجار. و [[Sie bezahlen bar]] معلومة ليست لها خانة (هذا هو الفخ). والتاريخ بالشكل الألماني: يوم.شهر.سنة.` },
             { lvl: 'تطبيق', t: R`**Schreiben Teil 2: Vergleichen Sie.** (قارن رسالتك بالنموذج وأعطِ نفسك درجة من ١٠)`,
               done: R`النقاط الثلاث (شكر، سبب، اقتراح) وتحية وختام، ودرجة محسوبة`,
               sol: R`~~~de
-Lieber Paul,
-vielen Dank für die Einladung zu deiner Party!
-Leider kann ich am Samstag nicht kommen, denn meine Eltern besuchen mich.
-Hast du am Sonntag Zeit? Wir können zusammen Kaffee trinken.
-Viele Grüße
-Karim
+Lieber Paul, || عزيزي بول،
+vielen Dank für die Einladung zu deiner Party! || شكرًا جزيلًا على دعوتي إلى حفلتك!
+Leider kann ich am Samstag nicht kommen, denn meine Eltern besuchen mich. || للأسف لا أستطيع أن آتي يوم السبت، لأن والديّ سيزورانني.
+Hast du am Sonntag Zeit? Wir können zusammen Kaffee trinken. || هل لديك وقت يوم الأحد؟ يمكننا أن نشرب القهوة معًا.
+Viele Grüße || مع أطيب التحيات
+Karim || كريم
 ~~~
 
 هذا نموذج للإجابة.
@@ -1671,23 +1671,23 @@ die Auswahl | الاختيارات، التشكيلة | Der Laden hat eine groß
             { lvl: 'سريع', t: R`**Schreiben Teil 1: Korrigieren Sie.** (صحّح خاناتك الخمس)`,
               done: R`الخانات الخمس صحيحة`,
               sol: R`~~~text Sommerkurs für Kinder · Anmeldung
-(1) Alter:     8
-(2) Deutsch:   ☒ ein bisschen
-(3) Kurszeit:  ☒ Vormittag
-(4) Monat:     August
-(5) Kontakt:   omar.said@example.com
+(1) Alter:     8                       العمر
+(2) Deutsch:   ☒ ein bisschen          الألمانية: قليلًا
+(3) Kurszeit:  ☒ Vormittag             وقت الدورة: قبل الظهر
+(4) Monat:     August                  الشهر: أغسطس
+(5) Kontakt:   omar.said@example.com   للتواصل: البريد الإلكتروني
 ~~~
 
 **لماذا:** الاستمارة للابن Adam، فالعمر ٨ (لا عمر Omar). و [[spricht schon ein bisschen Deutsch]] ← [[ein bisschen]]. والبريد الإلكتروني متخيَّل ([[example.com]] نطاق مخصّص للأمثلة فقط).` },
             { lvl: 'تطبيق', t: R`**Schreiben Teil 2: Vergleichen Sie.** (قارن رسالتك بالنموذج وأعطِ نفسك درجة من ١٠)`,
               done: R`النقاط الثلاث (المشكلة، ومنذ متى، وطلب موعد) وشكل مناسب لمالك الشقة`,
               sol: R`~~~de
-Sehr geehrter Herr Wagner,
-in meiner Wohnung funktioniert die Heizung nicht.
-Das Problem gibt es seit Montag. Es ist sehr kalt.
-Kann der Techniker bitte diese Woche kommen? Am Nachmittag bin ich zu Hause.
-Mit freundlichen Grüßen
-Mona Adel
+Sehr geehrter Herr Wagner, || السيد ڤاغنر المحترم،
+in meiner Wohnung funktioniert die Heizung nicht. || التدفئة في شقتي لا تعمل.
+Das Problem gibt es seit Montag. Es ist sehr kalt. || المشكلة موجودة منذ يوم الاثنين. الجو بارد جدًا.
+Kann der Techniker bitte diese Woche kommen? Am Nachmittag bin ich zu Hause. || هل يمكن أن يأتي الفنّي هذا الأسبوع من فضلك؟ أكون في البيت بعد الظهر.
+Mit freundlichen Grüßen || مع خالص التحية
+Mona Adel || منى عادل
 ~~~
 
 هذا نموذج للإجابة.
@@ -2169,17 +2169,17 @@ herrlich | رائع | Das Wetter ist herrlich! | الطقس رائع!
             { lvl: 'سريع', t: R`**Schreiben Aufgabe 1: Korrigieren Sie.** (صحّح خاناتك العشر، ثم خذ درجتك من جدول «احسب درجتك»)`,
               done: R`الخانات العشر صحيحة، والتاريخ والبلد والشهر بالألمانية`,
               sol: R`~~~text Anmeldung: Sprachschule Donau
-Nachname:        Petrova
-Vorname:         Elena
-Geburtsdatum:    03.03.1994
-Geburtsort:      Sofia
-Land:            Bulgarien
-Kursbeginn:      September
-Kurszeit:        ☒ Abend
-Deutsch:         ☒ wenig
-Wohnen:          ☒ Familie
-Bezahlung:       ☒ bar
-Hobby:           Schwimmen
+Nachname:        Petrova      اسم العائلة: بيتروفا
+Vorname:         Elena        الاسم الأول: إيلينا
+Geburtsdatum:    03.03.1994   تاريخ الميلاد: ٣ مارس ١٩٩٤
+Geburtsort:      Sofia        مكان الميلاد: صوفيا
+Land:            Bulgarien    البلد: بلغاريا
+Kursbeginn:      September    بداية الدورة: سبتمبر
+Kurszeit:        ☒ Abend      وقت الدورة: المساء
+Deutsch:         ☒ wenig      الألمانية: قليلًا
+Wohnen:          ☒ Familie    السكن: لدى عائلة
+Bezahlung:       ☒ bar        الدفع: نقدًا
+Hobby:           Schwimmen    الهواية: السباحة
 ~~~
 
 **لماذا:** [[Geburtsort]] هو المدينة ([[Sofia]])، و [[Land]] هو الدولة ([[Bulgarien]])، وكثيرًا ما يختلطان. و [[Sie kann schon ein bisschen Deutsch]] = [[wenig]] لا [[keine Kenntnisse]]. والتاريخ بالشكل الألماني: يوم.شهر.سنة. و [[Hobby: Schwimmen]] اسم بحرف كبير (من [[schwimmt gern]]). أخطاء الإملاء في الكلمات العادية لا تُحتسب، لكن الأسماء والأرقام يجب أن تُنقل صحيحة.` },
@@ -2645,12 +2645,12 @@ die Nähe | القُرب: in der Nähe = قريب | Die Schule ist in der Nähe.
             { lvl: 'سريع', t: R`**Schreiben Teil A: Korrigieren Sie.** (صحّح الخانات الخمس)`,
               done: R`الخمس صحيحة، والتاريخ والشارع والرقم منقولة بالضبط`,
               sol: R`~~~text Anmeldung: Sportverein Mannheim, Kinder und Jugend
-Name des Kindes:     Nasser, Lina
-Geburtsdatum:        09.05.2016
-Sportart:            Schwimmen
-Straße, Hausnummer:  Rosenstraße 21
-PLZ, Ort:            68159 Mannheim
-Telefon:             0621 457 330
+Name des Kindes:     Nasser, Lina     اسم الطفل: ناصر، لينا
+Geburtsdatum:        09.05.2016       تاريخ الميلاد: ٩ مايو ٢٠١٦
+Sportart:            Schwimmen        نوع الرياضة: السباحة
+Straße, Hausnummer:  Rosenstraße 21   الشارع ورقم البيت: شارع روزن ٢١
+PLZ, Ort:            68159 Mannheim   الرمز البريدي والمدينة: ٦٨١٥٩ مانهايم
+Telefon:             0621 457 330     الهاتف
 ~~~
 
 **لماذا:** الاستمارة للبنت لا للأم: [[Lina]] لا [[Samira]]، وهذا هو الفخ الأساسي (Samira هي التي تسجّل). و [[Sportart]] = نوع الرياضة ([[schwimmen]] ← [[Schwimmen]] اسم بحرف كبير). و [[Straße, Hausnummer]] الشارع والرقم فقط، دون المدينة.` },
@@ -2673,18 +2673,18 @@ Karim Said || كريم سعيد
             { lvl: 'تطبيق', t: R`**Sprechen Teil B: Schreiben Sie Fragen.** (اكتب سؤالًا لكل بطاقة في الموضوعين، أي ١٢ سؤالًا، وأجب عن ٤ منها)`,
               done: R`١٢ سؤالًا، في كل واحد كلمة البطاقة، ونصفها على الأقل بأداة استفهام (W-Frage)، و ٤ إجابات بجمل كاملة`,
               sol: R`~~~de
-Was läuft heute im Kino?
-Welchen Sport machst du?
-Was machst du am Wochenende?
-Welche Musik hörst du gern?
-Gehst du oft in den Park?
-Wann triffst du deine Freunde?
-Wie hoch ist deine Miete?
-Wie viele Zimmer hat deine Wohnung?
-Sind deine Nachbarn nett?
-Ist deine Küche groß?
-Hast du einen Balkon?
-Wohnst du gern in der Stadt?
+Was läuft heute im Kino? || (١) ماذا يُعرض في السينما اليوم؟
+Welchen Sport machst du? || (٢) أيّ رياضة تمارس؟
+Was machst du am Wochenende? || (٣) ماذا تفعل في عطلة نهاية الأسبوع؟
+Welche Musik hörst du gern? || (٤) أيّ موسيقى تحب أن تسمع؟
+Gehst du oft in den Park? || (٥) هل تذهب كثيرًا إلى الحديقة؟
+Wann triffst du deine Freunde? || (٦) متى تلتقي بأصدقائك؟
+Wie hoch ist deine Miete? || (٧) كم إيجارك؟
+Wie viele Zimmer hat deine Wohnung? || (٨) كم غرفة في شقتك؟
+Sind deine Nachbarn nett? || (٩) هل جيرانك لطفاء؟
+Ist deine Küche groß? || (١٠) هل مطبخك كبير؟
+Hast du einen Balkon? || (١١) هل لديك شرفة؟
+Wohnst du gern in der Stadt? || (١٢) هل تحب السكن في المدينة؟
 ~~~
 
 **إجابات:**
@@ -2704,12 +2704,12 @@ Nein, ich habe keinen Balkon. || لا، ليست لديّ شرفة.
             { lvl: 'تحدي', t: R`**Sprechen Teil C: Bitten Sie, schlagen Sie vor, bieten Sie an.** (لكل صورة من الستّ، اكتب طلبًا أو اقتراحًا أو عرضًا، والرد عليه. استخدم ٣ أشكال مختلفة على الأقل)`,
               done: R`٦ طلبات بردودها، وفيها [[Könnte ich …?]] و [[Kannst du …?]] و [[Möchtest du …?]] أو [[Wollen wir …?]]، وكل رد مناسب (قبول أو اعتذار مع سبب)`,
               sol: R`~~~de
-Könnte ich bitte einen Apfel haben? – Natürlich, bitte schön!
-Es regnet. Nimm doch einen Schirm mit! – Gute Idee, danke!
-Kannst du mir bitte einen Stift geben? – Ja, klar. Hier.
-Können Sie bitte das Fenster aufmachen? – Ja, gern.
-Möchtest du einen Kaffee? – Nein danke, ich trinke keinen Kaffee.
-Wollen wir mit dem Bus fahren? – Ja, gut. Der Bus kommt in fünf Minuten.
+Könnte ich bitte einen Apfel haben? – Natürlich, bitte schön! || (١) هل يمكنني أن آخذ تفاحة من فضلك؟ – طبعًا، تفضّل!
+Es regnet. Nimm doch einen Schirm mit! – Gute Idee, danke! || (٢) السماء تمطر. خذ معك مظلة! – فكرة جيدة، شكرًا!
+Kannst du mir bitte einen Stift geben? – Ja, klar. Hier. || (٣) هل يمكنك أن تعطيني قلمًا من فضلك؟ – نعم، طبعًا. تفضّل.
+Können Sie bitte das Fenster aufmachen? – Ja, gern. || (٤) هل يمكنك (رسمي) أن تفتح النافذة من فضلك؟ – نعم، بكل سرور.
+Möchtest du einen Kaffee? – Nein danke, ich trinke keinen Kaffee. || (٥) هل تريد قهوة؟ – لا، شكرًا، أنا لا أشرب القهوة.
+Wollen wir mit dem Bus fahren? – Ja, gut. Der Bus kommt in fünf Minuten. || (٦) هل نركب الحافلة؟ – نعم، حسنًا. ستأتي الحافلة بعد خمس دقائق.
 ~~~
 
 هذا نموذج للإجابة.
