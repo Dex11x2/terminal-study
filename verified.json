@@ -2100,9 +2100,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|df / du": {
-  "hash": "69f3c79bb409",
+  "hash": "f2c975845010",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-tar: +bzip2 xz-utils): g10 flags lab"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|diff": {
   "hash": "927d11cc6a52",
@@ -2630,9 +2630,9 @@
   "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|tar": {
-  "hash": "35a3727ede4c",
+  "hash": "5a63a2a04724",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-tar: +bzip2 xz-utils): g10 flags lab"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|tcpdump": {
   "hash": "12ab54366e49",
@@ -2745,9 +2745,9 @@
   "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|zip / unzip": {
-  "hash": "ae4290588ecb",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
+  "hash": "4e12e72a525c",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|zoxide": {
   "hash": "432453c21bec",

@@ -358,6 +358,10 @@ du -sh node_modules
 du -sh * | sort -h
 du -sh /var/log/* | sort -h | tail`,
           try: "اعرف أكبر 3 فولدرات في الـ home بتاعك.",
+          ref: [
+            { t: R`df(1)`, url: "https://man7.org/linux/man-pages/man1/df.1.html" },
+            { t: R`du(1)`, url: "https://man7.org/linux/man-pages/man1/du.1.html" },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**بيانات حقيقية:** [[df -h /]] عشان تعرف الديسك فاضل فيه قد إيه، وبعدين أكبر ٣ حاجات في الـ home: [[du -sh ~/* 2>/dev/null | sort -h | tail -3]].`, done: R`[[df]] بيطلّع سطر عناوين وسطر واحد فيه Size و Used و Avail و Use% للديسك اللي عليه [[/]]. و [[du]] بيطلّع ٣ سطور آخرهم الأكبر، وكل سطر حجم بحرف (K أو M أو G) وجنبه المسار.`, sol: R`~~~bash
 df -h /
@@ -675,6 +679,14 @@ tar -tzf backup.tar.gz
 mkdir -p /tmp/restore
 tar -xzvf backup.tar.gz -C /tmp/restore`,
           try: "اضغط فولدر app، امسح الأصلي، وفك الضغط ورجعه.",
+          ref: [
+            { t: R`GNU tar manual`, url: "https://www.gnu.org/software/tar/manual/tar.html" },
+            { t: R`gzip(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/gzip.1.html" },
+            { t: R`xz(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/xz.1.html" },
+          ],
+          pre: [
+            { to: "bash/df / du", why: R`بنقيس الحجم قبل وبعد الضغط` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`**قارن وقيس:** [[tar -czf lab.tar.gz lab/]]، وبعدين اعرض اللي جواه من غير ما تفكه بـ [[tar -tzf lab.tar.gz]].`, done: R`كل المسارات في القايمة بتبدأ بـ [[lab/]] (يعني لما تفكه هيطلع فولدر واحد مش ملفات متبعترة)، وعددهم ([[tar -tzf lab.tar.gz | wc -l]]) نفس [[find lab | wc -l]].`, sol: R`~~~bash
 mkdir -p lab/sub; echo a > lab/a.txt; echo b > lab/sub/b.txt
@@ -1017,6 +1029,13 @@ ali@lab:~/x$ xz -d -c a.log.xz | wc -l
           example: R`zip -r site.zip dist/
 unzip site.zip -d out/`,
           try: "اعمل zip لفولدر وفكه في فولدر تاني.",
+          ref: [
+            { t: R`zip(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/zip.1.html" },
+            { t: R`unzip(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/unzip.1.html" },
+          ],
+          pre: [
+            { to: "bash/tar", why: R`zip البديل اللي ويندوز بيفهمه` },
+          ],
           practice: [
             { lvl: 'سريع', t: R`اعمل [[dist]] فيه [[index.html]] وفولدر [[js]] جواه ملف، وبعدين [[zip -r site.zip dist/]] و [[unzip -l site.zip]].`, done: R`[[unzip -l]] بيعرض كل ملف بحجمه وتاريخه، والفولدرات نفسها كمان (آخرها [[/]])، وآخر سطر فيه الحجم الكلي وعدد العناصر، والعدد ده نفس [[find dist | wc -l]].`, sol: R`~~~bash
 mkdir -p dist/js; echo h > dist/index.html; echo j > dist/js/app.js; echo m > dist/js/app.js.map
