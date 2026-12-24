@@ -4,6 +4,10 @@ const CACHE = 'terminal-v430';
 // محرك تمارين SQL (vendor/pglite، حوالي ٦ ميجا) مش بيتحفظ مع الصفحة: بيتحفظ أول ما تشغّل أول تمرين SQL، في كاش لوحده
 // مبيتمسحش مع تغيير CACHE. غيّر الاسم ده بس لما تغيّر نسخة PGlite (tools/vendor-pglite.js).
 const VENDOR = 'terminal-vendor-pglite-0.5.8';
+// the site's own fonts (css/look.css). Only two are named in index.html (preload); the rest are reached from the CSS alone,
+// so the list is written out here, or the page would open offline in the fallback fonts. Add a file here when you add one to fonts/.
+const FONTS = ['noto-sans-arabic-arabic-wght-normal', 'source-sans-3-latin-wght-normal', 'source-sans-3-latin-ext-wght-normal',
+  'jetbrains-mono-latin-wght-normal'].map(f => './fonts/' + f + '.woff2');
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -11,7 +15,7 @@ self.addEventListener('install', e => {
     const html = await (await fetch('./index.html', { cache: 'no-store' })).text();
     // the tab files are listed in the page too, but they load when a tab opens, and that fetch caches them (below)
     const files = [...html.matchAll(/(?:src|href)="((?:js|css|icons)\/[^"]+)"/g)].map(m => './' + m[1]).filter(f => !f.startsWith('./js/tabs/'));
-    await c.addAll(['./', './index.html', './manifest.webmanifest', './js/sql-worker.js', ...new Set(files)]);
+    await c.addAll(['./', './index.html', './manifest.webmanifest', './js/sql-worker.js', ...FONTS, ...new Set(files)]);
     await self.skipWaiting();
   })());
 });

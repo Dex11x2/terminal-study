@@ -1,14 +1,17 @@
-// بيولّد js/meta.js (أسامي التابات وعدد دروسها، للصفحة الرئيسية) و js/search-index.js (أسامي الدروس وعناوينها، للبحث في باقي التابات).
+// بيولّد js/meta.js (أسامي التابات وعدد دروسها ووحداتها، للصفحة الرئيسية وصفحة البحث) و js/search-index.js (أسامي الدروس وعناوينها، للبحث في باقي التابات).
 // الصفحة بقت بتحمّل ملفات التاب لما يتفتح، فالاتنين دول هما اللي بيخلّوها تعرف باقي التابات من غير ما تحمّلها.
 // tools/check.js بيناديه: بيكتبهم لو اتغيروا، وفي CI بيفشل لو حد نسي يرفعهم.
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const META = path.join(ROOT, 'js', 'meta.js'), INDEX = path.join(ROOT, 'js', 'search-index.js');
 
+const clean = t => String(t).replace(/\[\[|\]\]|\*\*/g, '').trim();
 function render(DATA, SHELLS) {
   const meta = {}, index = {};
   for (const k of Object.keys(DATA)) {
-    meta[k] = { label: SHELLS[k].label, prompt: SHELLS[k].prompt, n: DATA[k].reduce((a, c) => a + c.items.length, 0) };
+    meta[k] = { label: SHELLS[k].label, prompt: SHELLS[k].prompt, n: DATA[k].reduce((a, c) => a + c.items.length, 0),
+      // u: the units in DATA order (the order of SEARCH_INDEX and of the ids <tab>-c<i>): [title, level, lessons, projects]
+      u: DATA[k].map(c => [clean(c.t), c.l, c.items.length, (c.projects || []).length]) };
     index[k] = DATA[k].flatMap(c => c.items.map(it => [it[0], it[1] || '']));
   }
   // the clips that have a slow recording too, per language (audio/<code>/slow)

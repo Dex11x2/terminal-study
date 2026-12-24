@@ -11,7 +11,16 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 // while JS exercises run from a blob Worker and work in the single file too
 html = html.replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\n?/g, '');
 
-html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, f) => '<style>\n' + read(f) + '</style>');
+// the fonts the stylesheets point at (url(../fonts/x.woff2)) go inside the CSS as data: addresses, since the single file has no fonts/ folder next to it;
+// the preload links for them would only fetch files that are not there, so they go too
+html = html.replace(/<link rel="preload" href="fonts\/[^"]+"[^>]*>\n?/g, '');
+const inlineFonts = (css, f) => css.replace(/url\((['"]?)\.\.\/fonts\/([^)'"]+)\1\)/g, (_, q, name) => {
+  const file = path.join(ROOT, 'fonts', name);
+  if (!fs.existsSync(file)) throw new Error(f + ' بيشاور على fonts/' + name + ' ومش موجود');
+  return 'url(data:font/woff2;base64,' + fs.readFileSync(file).toString('base64') + ')';
+});
+html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, f) => '<style>\n' + inlineFonts(read(f), f) + '</style>');
+if (/url\((['"]?)(\.\.\/)?fonts\//.test(html)) throw new Error('فيه خط لسه بيشاور على fonts/ في الملف الواحد، هيطلع من غير الخط');
 // the page lists the tab files in an inert <template> and loads them on demand; the single file carries them all, so the list becomes plain script tags
 html = html.replace(/<template id="tabfiles">\n/, '').replace(/<\/template>\n/, '');
 const srcs = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
