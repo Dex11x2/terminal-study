@@ -1044,6 +1044,7 @@ ERROR:  permission denied for table orders
             { t: "PostgreSQL Docs: Overview of Trigger Behavior", url: "https://www.postgresql.org/docs/current/trigger-definition.html" },
             { t: "PostgreSQL Docs: Row Security Policies", url: "https://www.postgresql.org/docs/current/ddl-rowsecurity.html" },
             { t: "Supabase Docs: Row Level Security", url: "https://supabase.com/docs/guides/database/postgres/row-level-security" },
+            { t: "Supabase Docs: Securing your API (default grants)", url: "https://supabase.com/docs/guides/api/securing-your-api" },
           ],
         },
         {
@@ -1289,7 +1290,7 @@ HINT:  unpublish the trip first
 
 ليه حارس المحطات لوحده مكانش كفاية؟ مسح يوم بيمسح محطاته معاه ([[cascade]])، ولما [[guard_stops]] ييجي يسأل «اليوم ده تبع أنهي رحلة؟» اليوم نفسه يكون اختفى، فميلاقيش رحلة ويعدّي. جرّبناها من غير [[days_guard]]: الرحلة ١ فضلت منشورة ومن غير ولا يوم.
 
-**لو قاعدتك عليها RLS** (زي Supabase): اكتب الحراس [[security definer set search_path = '']] وأسامي الجداول بـ [[public.]]. الدالة العادية بتشوف اللي المستخدم يشوفه بس، ولو الرحلة مش باينة له الحارس هيفتكر إنها مش منشورة ويعدّيه. وده مكتوب كده في مشروع «متجر كامل قاعدته بتحرسه» تحت.
+**لو قاعدتك عليها RLS** (زي Supabase): اكتب الحراس [[security definer set search_path = '']] وأسامي الجداول بـ [[public.]]. الدالة العادية بتشوف اللي المستخدم يشوفه بس، ولو الرحلة مش باينة له الحارس هيفتكر إنها مش منشورة ويعدّيه. شوف [[guard_live]] في مشروع «متجر كامل قاعدته بتحرسه» في مشاريع الوحدة دي.
 
 ---
 
