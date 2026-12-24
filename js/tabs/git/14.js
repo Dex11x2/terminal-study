@@ -4387,7 +4387,7 @@ git بيدمج **سطور**، والملف ده **مفاتيح**. فـ:
 3. احكم في اللي اتطبع بنفسك.
 4. اثبت إن مفيش تغيير ضاع، وبعدين [[git add]].`,
           example: R`git merge karim
-for n in 1 2 3; do git show :$n:reviews.json > ../s$n.json; done
+for n in 1 2 3; do git show ":$__{n}:reviews.json" > "../s$n.json"; done
 node merge-json.mjs ../s1.json ../s2.json ../s3.json reviews.json
 node merge-json.mjs ../s1.json ../s2.json ../s3.json reviews.json dish-0300=theirs
 node lost.mjs ../s1.json ../s2.json ../s3.json reviews.json
@@ -4407,7 +4407,7 @@ git commit -m "Merge karim: reviews merged by key, dish-0300 from karim"`,
           teach: R`## المعمل
 
 ~~~js seed.mjs
-// seed.mjs base|ours|theirs : ملف مراجعات مخترع، وتعديلات كل فرع
+// seed.mjs base|ours|theirs|one : ملف مراجعات مخترع، وتعديلات كل فرع
 import { readFileSync, writeFileSync } from 'node:fs';
 const file = 'reviews.json', who = process.argv[2];
 const id = n => 'dish-' + String(n).padStart(4, '0');
@@ -4424,6 +4424,7 @@ if (who === 'theirs') {
   r[id(300)] = { ok: true, by: 'karim', note: 'more lemon' };
   delete r[id(500)];
 }
+if (who === 'one') r[id(966)] = { ok: true, by: 'karim' };
 const sorted = Object.fromEntries(Object.entries(r).sort(([a], [b]) => (a < b ? -1 : 1)));
 writeFileSync(file, JSON.stringify(sorted, null, 2) + '\n');
 console.log(who, Object.keys(sorted).length);
@@ -4433,25 +4434,32 @@ console.log(who, Object.keys(sorted).length);
 git init -q menu && cd menu          # وحط السكربتات التلاتة هنا
 echo '*.mjs' > .git/info/exclude     # السكربتات متدخلش الـ commits
 node seed.mjs base   && git add . && git commit -qm "reviews"
-git switch -qc karim && node seed.mjs theirs && git commit -qam "karim reviews"
-git switch -q main   && node seed.mjs ours   && git commit -qam "nour reviews"
+git switch -qc karim             && node seed.mjs theirs && git commit -qam "karim reviews"
+git switch -qc small-change main && node seed.mjs one    && git commit -qam "one new dish"
+git switch -q main               && node seed.mjs ours   && git commit -qam "nour reviews"
+git tag before                       # نرجعله لما نعوز نعيد التجربة
 git merge karim
 ~~~
 
 ~~~text
 base 900
 theirs 924
+one 901
 ours 940
+Auto-merging reviews.json
 CONFLICT (content): Merge conflict in reviews.json
+Automatic merge failed; fix conflicts and then commit the result.
 ~~~
 
-نور زوّدت ٤٠ طبق وعدّلت ٣. كريم زوّد ٢٥، وعدّل ٢، ومسح طبق.
+نور (على [[main]]) زوّدت ٤٠ طبق وعدّلت ٣. كريم زوّد ٢٥، وعدّل ٢، ومسح طبق. و [[small-change]] فرع زوّد طبق واحد بس، هنحتاجه في آخر الدرس.
+
+السكربتات في الريبو والنسخ التلاتة برّه، فهتلاقي [[../s1.json]] في الأوامر. و [[$__{n}]] بقوسين مقصودة: في zsh (الـ shell بتاع ماك) [[$n:r]] معناها حاجة تانية خالص (شيل الامتداد)، والأمر بيدوّر على ملف اسمه [[1eviews.json]].
 
 ---
 
 ## ١. ليه git وقف أصلًا؟
 
-محدش لمس أطباق التاني تقريبًا. بس الاتنين زوّدوا **في آخر الملف**، يعني في نفس المكان بالنسبة للسطور. جرّبت فرع زوّد طبق واحد جديد بس ([[dish-0966]]): نفس التعارض. git مش عارف إن دي مفاتيح مستقلة.
+محدش لمس أطباق التاني تقريبًا. بس الاتنين زوّدوا **في آخر الملف**، يعني في نفس المكان بالنسبة للسطور. حتى [[small-change]] اللي زوّد طبق واحد بس ([[dish-0966]]) بيعمل نفس التعارض. git مش عارف إن دي مفاتيح مستقلة.
 
 والملف وهو فيه العلامات مش JSON:
 
@@ -4543,6 +4551,10 @@ for (const [name, side, other] of [['ours', ours, theirs], ['theirs', theirs, ou
     if (changedHere && !changedThere && text(result, k) !== text(side, k)) { lost++; if (lost <= 3) console.log('lost from ' + name + ': ' + k); }
   }
 }
+for (const k of new Set([...Object.keys(base), ...Object.keys(result)])) {
+  const b = text(base, k);
+  if (text(ours, k) === b && text(theirs, k) === b && text(result, k) !== b) { lost++; console.log('nobody changed it, but the result did: ' + k); }
+}
 console.log(lost ? lost + ' change(s) lost' : 'nothing lost, ' + Object.keys(result).length + ' keys');
 process.exit(lost ? 1 : 0);
 ~~~
@@ -4555,21 +4567,32 @@ process.exit(lost ? 1 : 0);
 
 السطرين الأخرانيين هما التمن الحقيقي لـ [[--ours]] و [[--theirs]]. و git كان هيعتبر الاتنين «اتحل».
 
+اللفة التانية في السكربت بتمسك العكس: مفتاح محدش لمسه والنتيجة غيّرته أو ضيّعته. جرّبتها بمسح [[dish-0100]] من النتيجة بإيدي:
+
+~~~text
+nobody changed it, but the result did: dish-0100
+1 change(s) lost
+~~~
+
 ---
 
 ## ٤. خليه لوحده: merge driver
 
-لو الملف ده بيتعارض كل أسبوع:
+لو الملف ده بيتعارض كل أسبوع. نجرّب من قبل الدمج، على فرع لوحده:
 
 ~~~bash
+git switch -qc with-driver before
 mkdir -p tools && cp merge-json.mjs tools/bykey.mjs
 echo 'reviews.json merge=bykey' > .gitattributes
 git add -f .gitattributes tools/bykey.mjs && git commit -qm "merge reviews by key"
 git config merge.bykey.name "JSON by key"
 git config merge.bykey.driver "node tools/bykey.mjs %O %A %B %A"
+git tag driver-on
+git merge small-change -m "merge small-change"
+git merge karim
 ~~~
 
-[[%O]] الأصل، و [[%A]] عندنا (وفيه بتتكتب النتيجة)، و [[%B]] عندهم. جرّبته على الفرع اللي زوّد طبق واحد: دمج لوحده ([[exit=0]]، و 941 مفتاح). وعلى فرع كريم: طبع [[DECIDE 1]] ووقف بـ [[UU reviews.json]] كالعادة.
+[[%O]] الأصل، و [[%A]] عندنا (وفيه بتتكتب النتيجة)، و [[%B]] عندهم. [[small-change]] اتدمج لوحده (941 مفتاح). وفرع كريم طبع [[DECIDE 1]] ووقف بـ [[UU reviews.json]] كالعادة. اقفل التجربة بـ [[git merge --abort]].
 
 **فخين:**
 - [[.gitattributes]] بيتنقل مع الريبو، و [[git config]] **لأ**. زميل معندوش الإعداد git بيدمجله بالسطور عادي، من غير ما يقول. حط سطر الإعداد في سكربت التجهيز.
@@ -4664,7 +4687,16 @@ lost from theirs: dish-0500
 - [[dish-0007]] و [[dish-0014]]: نور عدّلتهم، ونسخة كريم فيها القيمة **القديمة** زي الأصل، والـ spread كتبها فوق تعديلها.
 - [[dish-0500]]: كريم مسحه، بس لسه عند نور، فرجع.
 - الإضافات سليمة، وده اللي بيخدع: العدد [[965]] شكله «كله موجود». زيادة واحد عن الصح مش هتلفت نظر حد.` },
-            { lvl: 'تحدي', t: R`**driver محدش مركّبه:** اعمل الـ driver، وبعدين امسح [[merge.bykey.driver]] بس وسيب [[merge.bykey.name]]، وجرّب الدمج. وبعدين امسح الاتنين وجرّب. أنهي حالة أخطر؟ واكتب سطر فحص يمنعها.`, done: R`شفت رسالتين مختلفتين، وعندك أمر بيخرج بكود غير صفر لو الإعداد ناقص.`, sol: R`~~~text الناتج
+            { lvl: 'تحدي', t: R`**driver محدش مركّبه:** اعمل الـ driver (القسم ٤)، وبعدين امسح [[merge.bykey.driver]] بس وسيب [[merge.bykey.name]]، وجرّب تدمج [[small-change]]. وبعدين امسح الاتنين وجرّب. أنهي حالة أخطر؟ واكتب سطر فحص يمنعها.`, done: R`شفت رسالتين مختلفتين، وعندك أمر بيخرج بكود غير صفر لو الإعداد ناقص.`, sol: R`~~~bash
+git reset -q --hard driver-on                  # الفرع with-driver قبل أي دمج
+git config --unset merge.bykey.driver
+git merge small-change
+git reset -q --hard driver-on
+git config --remove-section merge.bykey
+git merge small-change
+~~~
+
+~~~text الناتج
 $ git merge small-change     (الاسم بس موجود)
 fatal: custom merge driver bykey lacks command line.
 $ git merge small-change     (مفيش ولا إعداد)
@@ -4809,7 +4841,8 @@ echo '{ "currency": "SAR" }' > config.json && git stash push -q -m "saudi prices
 #!/usr/bin/env bash
 # where.sh : لو الجهاز ده وقف دلوقتي، إيه اللي مش موجود غير هنا؟
 set -euo pipefail
-git fetch -q --all || { echo "fetch failed: counts below are against old remote refs"; }
+when=""
+git fetch -q --all || { echo "fetch failed: counts below are against old remote refs"; when=" as of the last fetch"; }
 risk=0
 while IFS= read -r dir; do
   [ -d "$dir" ] || { echo "$(basename "$dir"): folder is gone (git worktree prune)"; continue; }
@@ -4822,7 +4855,7 @@ while IFS= read -r dir; do
 done < <(git worktree list --porcelain | sed -n 's/^worktree //p')
 stashes=$(git stash list | wc -l)
 [ "$stashes" -eq 0 ] || { echo "stash entries: $stashes"; risk=1; }
-[ "$risk" -eq 0 ] && echo "SAFE: everything is on the remote" || echo "NOT SAFE YET"
+[ "$risk" -eq 0 ] && echo "SAFE: everything is on the remote$when" || echo "NOT SAFE YET"
 exit "$risk"
 ~~~
 
@@ -4830,7 +4863,7 @@ exit "$risk"
 - [[git -C "$dir"]] = «شغّل الأمر كأنك واقف هناك»، من غير [[cd]].
 - [[symbolic-ref -q HEAD]] بيفشل لو مفيش فرع. دي حالة detached.
 - [[rev-list --count HEAD --not --remotes]]: commits أقدر أوصلها من هنا ومش موجودة على **أي** فرع في أي remote.
-- [[git fetch]] في الأول: من غيره المقارنة بآخر صورة عندك عن الـ remote.
+- [[git fetch]] في الأول: من غيره المقارنة بآخر صورة عندك عن الـ remote. ولو النت مقطوع بيكمّل، بس كلمة [[SAFE]] بييجي جنبها [[as of the last fetch]].
 - [[--ignored]] بيطبع الملفات اللي [[.gitignore]] مخبّيها، زي [[.env]]. مش بتترفع، فلازم تعرف إنها موجودة وتحفظها في مكان أسرارك.
 
 ~~~text bash ../where.sh
@@ -4843,6 +4876,8 @@ NOT SAFE YET
 ~~~
 
 بص على [[shop-search]] و [[shop-try]]: [[files:0]]، يعني [[git status]] فيهم **نضيف تمامًا**، وفيهم شغل مش موجود في أي حتة تانية.
+
+**السكربت ليه حدود:** بيسأل عن الفرع المفتوح في كل worktree بس، فـ commit على فرع مش مفتوح دلوقتي بيعدّي منه. السطرين اللي بيقفلوا الثغرة دي في التمرين الرابع، ضيفهم قبل ما تعتمد عليه.
 
 ---
 
@@ -5083,6 +5118,7 @@ left=$(git log --branches --not --remotes --oneline)
 حالات تانية:
 - **الملفات المتجاهلة** ([[.env]]): بيطبعها ومبيحسبهاش خطر، عن قصد، لأنها مش هتترفع أصلًا.
 - **tags محلية:** [[git push --tags]].
+- **فرع اتمسح من الـ remote وصورته لسه عندك** ([[origin/old]]): الشغل بيبان مرفوع وهو مش هناك. [[git fetch --prune]] بيشيل الصور القديمة.
 - **commits عملتلها [[reset]]:** في الـ reflog بس، ومش بيطلعوا في أي سؤال من دول.
 - **اللي برّه الريبو كله:** مفيش أمر git يعرفه. ده دورك في خطوة ٥.` },
           ],
