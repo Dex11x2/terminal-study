@@ -85,7 +85,7 @@ const LP_COURSE = {
   start: ['term', 'flag'], bash: ['term', 'terminal'], ps: ['term', ':PS'], cmd: ['term', ':C:\\'], zsh: ['term', ':%'], wsl: ['term', 'window'],
   tools: ['term', 'wrench'], os: ['term', 'keys'], vscode: ['term', 'code'], sshc: ['term', 'key'],
   files: ['ref', 'file'], symbols: ['ref', 'hash'], glossary: ['ref', 'book'],
-  english: ['talk', 'pen'], speak: ['talk', 'mic'], career: ['talk', 'brief'], interview: ['talk', 'chat'], dea1: ['lang', ':DE'],
+  english: ['talk', 'pen'], speak: ['talk', 'mic'], career: ['talk', 'brief'], interview: ['talk', 'chat'], dea1: ['lang', ':DE'], ena1: ['lang', ':EN'],
   css: ['web', 'layout'], web: ['web', 'window'], js: ['web', ':JS'], ts: ['web', ':TS'], react: ['web', ':⚛'], next: ['web', ':N'], vue: ['web', ':V'], angular: ['web', ':A'],
   api: ['code', 'plug'], node: ['code', 'leaf'], python: ['code', ':Py'], pyapi: ['code', ':Py'], php: ['code', ':php'], go: ['code', ':Go'], cpp: ['code', ':C++'],
   dotnet: ['code', ':C#'], spring: ['code', ':Jv'], kotlin: ['mobile', ':Kt'], swift: ['mobile', ':Sw'], flutter: ['mobile', ':Fl'], rn: ['mobile', ':RN'], apps: ['mobile', 'phone'], re: ['mobile', 'search'],
@@ -299,6 +299,56 @@ function lpCard1(box, d = 0){
   next.querySelector('span').textContent = last ? 'اختبر نفسك' : 'البطاقة التالية';
   if (d && typeof deSay === 'function'){ const s = cards[i].querySelector('.de-wd .say'); if (s) deSay(s.dataset.de, s.dataset.v, false, null, s.dataset.l || 'de'); }
 }
+/* Language courses speak simple Modern Standard Arabic (the owner, 21 Dec: «خلينا ماشين ع اللغة العربية الفصحي عموما ف اللغات»);
+   the player's own words are shared with the programming courses, which stay Egyptian, so a language lesson swaps them here.
+   Only whole strings in the player's frame change, never the lesson's text. */
+const LP_MSA = {
+  'اسمع': 'استمع', 'اسمع وجاوب': 'استمع وأجب', 'اقرا وجاوب': 'اقرأ وأجب', 'اسمع واكتب': 'استمع واكتب', 'قول بصوتك': 'قلها بصوتك',
+  'اعرف': 'تعرّف', 'تمرّن': 'تدرّب', 'تمرين بيتصحح لوحده': 'تمرين يُصحَّح تلقائيًا', 'بيتصحح لوحده': 'يُصحَّح تلقائيًا',
+  'الخلاصة والغلطات الشائعة': 'الخلاصة والأخطاء الشائعة', 'في الدرس ده': 'في هذا الدرس', 'خلّصت الدرس': 'أنهيت الدرس',
+  'خلّصت': 'أنهيت', 'عاش! خلّصت الدرس': 'أحسنت! أنهيت الدرس', 'الوحدة الجاية': 'الوحدة التالية', 'الدرس الجاي': 'الدرس التالي',
+  'ارجع لخريطة الوحدة': 'ارجع إلى خريطة الوحدة', 'المراجع وملاحظتك': 'المراجع وملاحظاتك', 'ارجع للخريطة': 'ارجع إلى الخريطة',
+  'نقط النهارده': 'نقاط اليوم', 'كمّل': 'تابِع', 'البداية': 'البداية'
+};
+const lpMsaS = t => LP_MSA[t.trim()] || t;
+function lpMsa(...roots){
+  const sel = '.lp-top, .lp-foot, .lp-side li, .lp-plan, .lp-win, .lp-more > summary';
+  roots.forEach(r => [...(r.matches(sel) ? [r] : []), ...r.querySelectorAll(sel)].forEach(el => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());){
+      const t = n.nodeValue.trim(), c = t.replace(/:$/, '');
+      if (LP_MSA[t]) n.nodeValue = n.nodeValue.replace(t, LP_MSA[t]);
+      else if (c !== t && LP_MSA[c]) n.nodeValue = n.nodeValue.replace(c, LP_MSA[c]);
+    }
+    [el, ...el.querySelectorAll('[aria-label], [title]')].forEach(x => ['aria-label', 'title'].forEach(a => { const v = x.getAttribute(a); if (v && LP_MSA[v]) x.setAttribute(a, LP_MSA[v]); }));
+  }));
+}
+/* a word box in the player: one card at a time (big, with its sound), then the game made from the cards.
+   «كل الكروت» shows the list as before. The owner (21 Dec): «طول الوقت بدوس نيكست نيكست» and twenty cards in one list. */
+function lpCards(box){
+  const ul = box.querySelector('.de-wl'), cards = ul ? [...ul.children] : [];
+  if (cards.length < 2 || box.querySelector('.wc-nav')) return;
+  ul.classList.add('wc-one');
+  const game = box.querySelector('.wg-box');
+  if (game) game.hidden = true;
+  box.insertAdjacentHTML('beforeend', '<div class="wc-nav"><button type="button" class="wc-b wc-prev" aria-label="البطاقة السابقة">'+lpSvg('M9 18l6-6-6-6', 18)+'</button>'+
+    '<span class="wc-n" aria-live="polite"></span><button type="button" class="wc-b wc-next">'+lpSvg('M15 18l-6-6 6-6', 18)+'<span>البطاقة التالية</span></button>'+
+    '<button type="button" class="wc-all">كل البطاقات</button></div>');
+  if (game) box.appendChild(game);
+  box.dataset.i = 0;
+  lpCard1(box);
+}
+function lpCard1(box, d = 0){
+  const cards = [...box.querySelector('.de-wl').children], n = cards.length;
+  let i = Math.max(0, Math.min(n - 1, +box.dataset.i + d));
+  box.dataset.i = i;
+  cards.forEach((c, j) => c.classList.toggle('wc-cur', j === i));
+  box.querySelector('.wc-n').textContent = AR(i + 1)+' من '+AR(n);
+  box.querySelector('.wc-prev').disabled = i === 0;
+  const last = i === n - 1, next = box.querySelector('.wc-next');
+  next.querySelector('span').textContent = last ? 'اختبر نفسك' : 'البطاقة التالية';
+  if (d && typeof deSay === 'function'){ const s = cards[i].querySelector('.de-wd .say'); if (s) deSay(s.dataset.de, s.dataset.v, false, null, s.dataset.l || 'de'); }
+}
 function lpGo(i, quiet){
   if (!LP) return;
   const {steps, key} = LP, n = steps.length;
@@ -435,6 +485,7 @@ const LP_ART = {
  "git": "<ellipse cx=\"120\" cy=\"86\" rx=\"106\" ry=\"56\" fill=\"currentColor\" opacity=\".16\"/><path d=\"M46 106h148\" fill=\"none\" stroke=\"#475569\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M84 106c26 0 20-58 48-58h10c28 0 22 58 48 58\" fill=\"none\" stroke=\"#f97316\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"46\" cy=\"106\" r=\"14\" fill=\"#475569\"/><circle cx=\"46\" cy=\"106\" r=\"5.5\" fill=\"#fff\"/><circle cx=\"84\" cy=\"106\" r=\"14\" fill=\"#475569\"/><circle cx=\"84\" cy=\"106\" r=\"5.5\" fill=\"#fff\"/><circle cx=\"137\" cy=\"48\" r=\"14\" fill=\"#f97316\"/><circle cx=\"137\" cy=\"48\" r=\"5.5\" fill=\"#fff\"/><circle cx=\"190\" cy=\"106\" r=\"14\" fill=\"#16a34a\"/><circle cx=\"190\" cy=\"106\" r=\"5.5\" fill=\"#fff\"/><rect x=\"150\" y=\"18\" width=\"62\" height=\"24\" rx=\"12\" fill=\"#fff\"/><text x=\"181\" y=\"35\" text-anchor=\"middle\" font-size=\"13\" font-family=\"Lexend,Arial,sans-serif\" font-weight=\"700\" fill=\"#ea580c\">feature</text><path transform=\"translate(30 44) scale(0.8)\" d=\"M0-10c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z\" fill=\"#fbbf24\"/>",
  "react": "<ellipse cx=\"120\" cy=\"86\" rx=\"106\" ry=\"56\" fill=\"currentColor\" opacity=\".16\"/><circle cx=\"120\" cy=\"82\" r=\"54\" fill=\"#020617\" opacity=\".2\"/><circle cx=\"120\" cy=\"76\" r=\"54\" fill=\"#0f172a\"/><g fill=\"none\" stroke=\"#22d3ee\" stroke-width=\"5\"><ellipse cx=\"120\" cy=\"76\" rx=\"44\" ry=\"17\"/><ellipse cx=\"120\" cy=\"76\" rx=\"44\" ry=\"17\" transform=\"rotate(60 120 76)\"/><ellipse cx=\"120\" cy=\"76\" rx=\"44\" ry=\"17\" transform=\"rotate(120 120 76)\"/></g><circle cx=\"120\" cy=\"76\" r=\"8\" fill=\"#22d3ee\"/><path transform=\"translate(202 34) scale(1)\" d=\"M0-10c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z\" fill=\"#22d3ee\"/><path transform=\"translate(34 112) scale(0.8)\" d=\"M0-10c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z\" fill=\"#fbbf24\"/>",
  "api": "<ellipse cx=\"120\" cy=\"86\" rx=\"106\" ry=\"56\" fill=\"currentColor\" opacity=\".16\"/><rect x=\"128\" y=\"32\" width=\"74\" height=\"28\" rx=\"9\" fill=\"#0f172a\" opacity=\".2\"/><rect x=\"128\" y=\"28\" width=\"74\" height=\"28\" rx=\"9\" fill=\"#334155\"/><circle cx=\"143\" cy=\"42\" r=\"4.5\" fill=\"#4ade80\"/><rect x=\"156\" y=\"39\" width=\"34\" height=\"6\" rx=\"3\" fill=\"#64748b\"/><rect x=\"128\" y=\"66\" width=\"74\" height=\"28\" rx=\"9\" fill=\"#0f172a\" opacity=\".2\"/><rect x=\"128\" y=\"62\" width=\"74\" height=\"28\" rx=\"9\" fill=\"#334155\"/><circle cx=\"143\" cy=\"76\" r=\"4.5\" fill=\"#4ade80\"/><rect x=\"156\" y=\"73\" width=\"34\" height=\"6\" rx=\"3\" fill=\"#64748b\"/><rect x=\"128\" y=\"100\" width=\"74\" height=\"28\" rx=\"9\" fill=\"#0f172a\" opacity=\".2\"/><rect x=\"128\" y=\"96\" width=\"74\" height=\"28\" rx=\"9\" fill=\"#334155\"/><circle cx=\"143\" cy=\"110\" r=\"4.5\" fill=\"#fbbf24\"/><rect x=\"156\" y=\"107\" width=\"34\" height=\"6\" rx=\"3\" fill=\"#64748b\"/><rect x=\"34\" y=\"30\" width=\"62\" height=\"32\" rx=\"11\" fill=\"#fff\"/><text x=\"65\" y=\"52\" text-anchor=\"middle\" font-size=\"16\" font-family=\"Lexend,Arial,sans-serif\" font-weight=\"700\" fill=\"#ea580c\">GET</text><path d=\"M38 82h68m-13-10 13 10-13 10\" fill=\"none\" stroke=\"#f97316\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M106 112H38m13-10-13 10 13 10\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+ "ena1": "<ellipse cx=\"120\" cy=\"86\" rx=\"106\" ry=\"56\" fill=\"currentColor\" opacity=\".16\"/><rect x=\"52\" y=\"30\" width=\"136\" height=\"96\" rx=\"12\" fill=\"#0f172a\" opacity=\".25\"/><rect x=\"52\" y=\"24\" width=\"136\" height=\"94\" rx=\"12\" fill=\"#c8102e\"/><path d=\"M62 34h94v24H62zM62 76h94v22H62z\" fill=\"#dbeafe\"/><path d=\"M84 34v24M108 34v24M132 34v24M84 76v22M108 76v22M132 76v22\" stroke=\"#c8102e\" stroke-width=\"4\"/><path d=\"M162 34h26v24h-26zM164 74h18v40h-18z\" fill=\"#dbeafe\"/><path d=\"M52 67h136\" stroke=\"#fde68a\" stroke-width=\"5\"/><circle cx=\"84\" cy=\"120\" r=\"12\" fill=\"#1e293b\"/><circle cx=\"84\" cy=\"120\" r=\"5\" fill=\"#94a3b8\"/><circle cx=\"150\" cy=\"120\" r=\"12\" fill=\"#1e293b\"/><circle cx=\"150\" cy=\"120\" r=\"5\" fill=\"#94a3b8\"/>",
  "dea1": "<ellipse cx=\"120\" cy=\"86\" rx=\"106\" ry=\"56\" fill=\"currentColor\" opacity=\".16\"/><rect x=\"56\" y=\"118\" width=\"116\" height=\"9\" rx=\"3\" fill=\"#b8975a\"/><rect x=\"63\" y=\"70\" width=\"10\" height=\"48\" rx=\"2\" fill=\"#ecd9a8\"/><rect x=\"81.4\" y=\"70\" width=\"10\" height=\"48\" rx=\"2\" fill=\"#ecd9a8\"/><rect x=\"99.8\" y=\"70\" width=\"10\" height=\"48\" rx=\"2\" fill=\"#ecd9a8\"/><rect x=\"118.19999999999999\" y=\"70\" width=\"10\" height=\"48\" rx=\"2\" fill=\"#ecd9a8\"/><rect x=\"136.6\" y=\"70\" width=\"10\" height=\"48\" rx=\"2\" fill=\"#ecd9a8\"/><rect x=\"155\" y=\"70\" width=\"10\" height=\"48\" rx=\"2\" fill=\"#ecd9a8\"/><rect x=\"54\" y=\"56\" width=\"120\" height=\"15\" rx=\"3\" fill=\"#ecd9a8\"/><rect x=\"58\" y=\"50\" width=\"112\" height=\"7\" rx=\"2\" fill=\"#b8975a\"/><rect x=\"86\" y=\"38\" width=\"56\" height=\"13\" rx=\"2\" fill=\"#ecd9a8\"/><path d=\"M103 38l11-15 11 15z\" fill=\"#b8975a\"/><path d=\"M192 44v82\" stroke=\"#475569\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><path d=\"M194 44h36v10h-36z\" fill=\"#111827\"/><path d=\"M194 54h36v10h-36z\" fill=\"#dd0000\"/><path d=\"M194 64h36v10h-36z\" fill=\"#ffce00\"/><path d=\"M40 46l-5 14 18-14z\" fill=\"#fff\"/><rect x=\"14\" y=\"14\" width=\"80\" height=\"34\" rx=\"13\" fill=\"#fff\"/><text x=\"54\" y=\"37\" text-anchor=\"middle\" font-size=\"17\" font-family=\"Lexend,Arial,sans-serif\" font-weight=\"700\" fill=\"#4338ca\">Hallo!</text>",
  "bash": "<ellipse cx=\"120\" cy=\"86\" rx=\"106\" ry=\"56\" fill=\"currentColor\" opacity=\".16\"/><rect x=\"40\" y=\"30\" width=\"160\" height=\"104\" rx=\"14\" fill=\"#0f172a\" opacity=\".25\"/><rect x=\"40\" y=\"24\" width=\"160\" height=\"104\" rx=\"14\" fill=\"#1e293b\"/><path d=\"M40 38a14 14 0 0 1 14-14h132a14 14 0 0 1 14 14v10H40z\" fill=\"#334155\"/><circle cx=\"55\" cy=\"36\" r=\"4\" fill=\"#f87171\"/><circle cx=\"68\" cy=\"36\" r=\"4\" fill=\"#fbbf24\"/><circle cx=\"81\" cy=\"36\" r=\"4\" fill=\"#34d399\"/><text x=\"53\" y=\"70\" font-size=\"13\" font-family=\"ui-monospace,Consolas,monospace\" font-weight=\"700\" xml:space=\"preserve\"><tspan fill=\"#4ade80\">$ </tspan><tspan fill=\"#e2e8f0\">ls -la</tspan></text><text x=\"53\" y=\"91\" font-size=\"13\" font-family=\"ui-monospace,Consolas,monospace\" font-weight=\"700\" xml:space=\"preserve\"><tspan fill=\"#4ade80\">$ </tspan><tspan fill=\"#e2e8f0\">grep -r \"todo\"</tspan></text><text x=\"53\" y=\"112\" font-size=\"13\" font-family=\"ui-monospace,Consolas,monospace\" font-weight=\"700\" xml:space=\"preserve\"><tspan fill=\"#4ade80\">$ </tspan><tspan fill=\"#4ade80\">▌</tspan></text><path transform=\"translate(208 28) scale(1)\" d=\"M0-10c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z\" fill=\"#fbbf24\"/><path transform=\"translate(30 114) scale(0.7)\" d=\"M0-10c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z\" fill=\"#4ade80\"/>",
  "zsh": "<ellipse cx=\"120\" cy=\"86\" rx=\"106\" ry=\"56\" fill=\"currentColor\" opacity=\".16\"/><rect x=\"40\" y=\"30\" width=\"160\" height=\"104\" rx=\"14\" fill=\"#0f172a\" opacity=\".25\"/><rect x=\"40\" y=\"24\" width=\"160\" height=\"104\" rx=\"14\" fill=\"#1e293b\"/><path d=\"M40 38a14 14 0 0 1 14-14h132a14 14 0 0 1 14 14v10H40z\" fill=\"#334155\"/><circle cx=\"55\" cy=\"36\" r=\"4\" fill=\"#f87171\"/><circle cx=\"68\" cy=\"36\" r=\"4\" fill=\"#fbbf24\"/><circle cx=\"81\" cy=\"36\" r=\"4\" fill=\"#34d399\"/><text x=\"53\" y=\"70\" font-size=\"13\" font-family=\"ui-monospace,Consolas,monospace\" font-weight=\"700\" xml:space=\"preserve\"><tspan fill=\"#f472b6\">❯ </tspan><tspan fill=\"#e2e8f0\">cd ~/app</tspan></text><text x=\"53\" y=\"91\" font-size=\"13\" font-family=\"ui-monospace,Consolas,monospace\" font-weight=\"700\" xml:space=\"preserve\"><tspan fill=\"#f472b6\">❯ </tspan><tspan fill=\"#e2e8f0\">git st</tspan></text><text x=\"53\" y=\"112\" font-size=\"13\" font-family=\"ui-monospace,Consolas,monospace\" font-weight=\"700\" xml:space=\"preserve\"><tspan fill=\"#f472b6\">  </tspan><tspan fill=\"#64748b\">git status</tspan></text><path transform=\"translate(208 28) scale(1)\" d=\"M0-10c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z\" fill=\"#f472b6\"/><path transform=\"translate(30 114) scale(0.7)\" d=\"M0-10c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z\" fill=\"#fbbf24\"/>",

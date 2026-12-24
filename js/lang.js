@@ -24,7 +24,8 @@ const DE_PAGES = 'https://learnup.cloud/';
 /* one entry per language tab. code: the lang attribute, the audio folder (audio/<code>/) and the key of its rules in LANGS below;
    name/by: «the language» and «in the language» in the page's own sentences; q: the search box's example. */
 const LANG_INFO = {
-  dea1: {code: 'de', name: 'الألماني', by: 'بالألمانية', q: 'Familie أو العائلة'}
+  dea1: {code: 'de', name: 'الألماني', by: 'بالألمانية', q: 'Familie أو العائلة'},
+  ena1: {code: 'en', name: 'الإنجليزي', by: 'بالإنجليزية', q: 'family أو العائلة'}
 };
 const LANG_TABS = Object.keys(LANG_INFO);
 /* the rules of each language: what its letters, endings, articles and answers need. German is here, English in js/lang-en.js.
