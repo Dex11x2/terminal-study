@@ -4,7 +4,7 @@
 // «gap» = known hole (evidence = what's missing), «skip» = doesn't apply (evidence = why).
 // evidence: a case-insensitive regex that must really be in that lesson, or the item counts as missing.
 const units = [
-  ['Hallo! Guten Tag!', 'Ich heiße …', 'Das Alphabet', 'Die Aussprache', 'Ich komme aus …', 'Die Zahlen 0–100', 'Prüfung: Sprechen Teil 1'],
+  ['Hallo! Guten Tag!', 'Ich heiße …', 'Das Alphabet', 'Die Aussprache', 'Ich komme aus …', 'Die Zahlen 0–100', 'Prüfung: Sprechen Teil 1', 'Echtes Gespräch: Ist hier noch frei?'],
   ['Wie spät ist es?', 'Am Montag um acht', 'Im Januar, im Sommer', 'Ich stehe um sieben Uhr auf', 'Hast du am Samstag Zeit?', 'Prüfung: Hören Teil 3, Schreiben Teil 2'],
   ['Ich esse gern Fisch', 'Ich möchte einen Kaffee', 'Wo finde ich Reis?', 'Was kostet das?', 'Die Rechnung, bitte!', 'Prüfung: Sprechen Teil 2 und 3, Hören Teil 2'],
   ['Das ist meine Mutter', 'Hast du Geschwister?', 'Sein Bruder, ihre Schwester', 'Wie sieht sie aus?', 'Herzlichen Glückwunsch!', 'Das gefällt mir!', 'Ach so! Stimmt genau.', 'Prüfung: Lesen Teil 1, Hören Teil 1'],

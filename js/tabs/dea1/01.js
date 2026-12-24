@@ -2002,6 +2002,342 @@ sechzig, siebzehn, siebzig, neunzehn, neunzig || ٦٠، ١٧، ٧٠، ١٩، ٩�
           ],
         },
         {
+          cmd: "Echtes Gespräch: Ist hier noch frei?",
+          title: "محادثة حقيقية: تبدأ الكلام مع شخص لا تعرفه، وتنهيه بأدب",
+          pre: ["dea1/Hallo! Guten Tag!", "dea1/Ich heiße …", "dea1/Ich komme aus …", "dea1/Die Zahlen 0–100"],
+          desc: R`تعرف الآن كيف تحيّي وكيف تقول اسمك. لكن كيف تبدأ حديثًا مع شخص لا تعرفه، وكيف تخرج منه دون أن يبدو كلامك مقطوعًا؟ في هذا الدرس محادثة طويلة من الحياة اليومية، ومنها تأخذ خطوات الحديث كلها: جملة تفتح بها، وسؤال تعيده، وانتقال من [[Sie]] إلى [[du]]، ثم جملة تمهّد للوداع.
+
+الجمل الأهم: [[Entschuldigung, ist hier noch frei?]] و [[Und Sie?]] و [[Ich muss los.]] و [[Einen schönen Abend noch!]] ← [[Danke, gleichfalls!]]`,
+          teach: R`## الموقف
+
+المساء، في مقهى مدرسة اللغات. نادية تجلس وحدها قبل درسها، ويأتي رجل يبحث عن مكان. لا يعرف أحدهما الآخر، فيبدآن بـ [[Sie]]. بعد هذا الدرس ستستطيع أن تفتح حديثًا قصيرًا كهذا، وأن تُبقيه حيًّا بسؤال، وأن تنهيه بأدب.
+
+## المحادثة: الجزء الأول
+
+استمع مرة دون أن تقرأ الترجمة، ثم اقرأ واستمع مرة ثانية.
+
+~~~de Jan=m Nadia=f Im Café
+Jan: Guten Abend! Entschuldigung, ist hier noch frei? || مساء الخير! عفوًا، هل هذا المكان خالٍ؟
+Nadia: Guten Abend! Ja, bitte. || مساء الخير! نعم، تفضّل.
+Jan: Danke. Der Kaffee ist gut hier, oder? || شكرًا. القهوة هنا جيدة، أليس كذلك؟
+Nadia: Ja, sehr gut! || نعم، جيدة جدًا!
+Jan: Lernen Sie hier Deutsch? || هل تتعلمين الألمانية هنا؟
+Nadia: Ja. Und Sie? Lernen Sie auch Deutsch? || نعم. وأنت؟ هل تتعلم الألمانية أيضًا؟
+Jan: Nein, ich komme aus Hamburg. Ich lerne hier Arabisch! || لا، أنا من هامبورغ. أنا أتعلم العربية هنا!
+Nadia: Arabisch? Wirklich? Ich komme aus Ägypten! || العربية؟ حقًا؟ أنا من مصر!
+Jan: Super! Sie sprechen Arabisch, und ich spreche Deutsch. || رائع! أنتِ تتكلمين العربية، وأنا أتكلم الألمانية.
+Nadia: Genau! Und wie heißen Sie? || تمامًا! وما اسمك؟
+~~~
+
+توقّع قبل أن تكمل:
+
+~~~quiz Was kommt jetzt? (ماذا سيأتي الآن؟)
+? Nadia fragt: Und wie heißen Sie? – Jan: ___ || سألته نادية عن اسمه. ماذا يقول غالبًا؟
+- Ich heiße Jan. *
+- Auf Wiedersehen!
+- Aus Hamburg.
+> السؤال عن الاسم جوابه الاسم: [[Ich heiße …]] أو [[Ich bin …]]. و [[Aus Hamburg]] جواب [[Woher?]].
+? Das Gespräch ist freundlich. Sie oder du? || الحديث ودّي، وكلاهما في مدرسة اللغات. ماذا قد يقترح يان؟
+- Wie geht es Ihnen, Frau Khalil?
+- Wir können uns duzen, oder? *
+- Gute Nacht!
+> حين يصير الحديث ودّيًّا يقترح أحدهما التخاطب بـ [[du]]. الجملة قالب جاهز تعرفه من درس «Ich heiße …».
+~~~
+
+## المحادثة: الجزء الثاني
+
+~~~de Jan=m Nadia=f Im Café (2)
+Jan: Ich heiße Jan. Wir können uns duzen, oder? || اسمي يان. يمكننا أن نتخاطب بصيغة «du»، أليس كذلك؟
+Nadia: Gern! Ich bin Nadia. || بكل سرور! أنا نادية.
+Jan: Freut mich, Nadia! Und wo wohnst du? || تشرّفت بك يا نادية! وأين تسكنين؟
+Nadia: In der Gartenstraße. Ich bin neu dort. || في شارع غارتن. أنا جديدة هناك.
+Jan: Nein! Ich wohne auch dort! Welche Hausnummer? || لا أصدّق! أنا أسكن هناك أيضًا! ما رقم البيت؟
+Nadia: Sechzehn. || ستة عشر.
+Jan: Sechzig? || ستون؟
+Nadia: Nein, nicht sechzig. Sechzehn: eins, sechs. || لا، ليس ستين. ستة عشر: واحد، ستة.
+Jan: Ich auch! Dann sind wir Nachbarn! || وأنا أيضًا! إذن نحن جيران!
+Nadia: Nachbarn? So ein Zufall! || جيران؟ يا لها من مصادفة!
+Nadia: Oh, es ist schon sechs Uhr. Mein Kurs beginnt. Ich muss los! || أوه، الساعة السادسة الآن. درسي يبدأ. يجب أن أذهب!
+Jan: Kein Problem. Einen schönen Abend noch! || لا مشكلة. أتمنى لك مساءً جميلًا!
+Nadia: Danke, gleichfalls! Bis bald, Jan! || شكرًا، ولك أيضًا! أراك قريبًا يا يان!
+Jan: Bis bald! Tschüss! || أراك قريبًا! مع السلامة!
+~~~
+
+## هل فهمت؟
+
+الأول عن الفكرة العامة، والباقي عن التفاصيل. أغلق نص المحادثة قبل أن تجيب.
+
+~~~hear Jan=m Nadia=f Richtig verstanden? (هل فهمت المحادثة؟)
+Jan: Nein, ich komme aus Hamburg. Ich lerne hier Arabisch! || لا، أنا من هامبورغ. أنا أتعلم العربية هنا!
+Jan: Ich auch! Dann sind wir Nachbarn! || وأنا أيضًا! إذن نحن جيران!
+? Was ist richtig? || ما الصحيح عن المحادثة كلها؟
+- Jan ist Lehrer. || يان معلّم.
+- Jan und Nadia kommen aus Ägypten. || يان ونادية من مصر.
+- Jan und Nadia sind Nachbarn. * || يان ونادية جيران.
+Jan: Lernen Sie hier Deutsch? || هل تتعلمين الألمانية هنا؟
+Nadia: Ja. Und Sie? Lernen Sie auch Deutsch? || نعم. وأنت؟ هل تتعلم الألمانية أيضًا؟
+Jan: Nein, ich komme aus Hamburg. Ich lerne hier Arabisch! || لا، أنا من هامبورغ. أنا أتعلم العربية هنا!
+? Was lernt Jan? || ماذا يتعلم يان؟
+- Arabisch * || العربية
+- Deutsch || الألمانية
+- Englisch || الإنجليزية
+Jan: Sechzig? || ستون؟
+Nadia: Nein, nicht sechzig. Sechzehn: eins, sechs. || لا، ليس ستين. ستة عشر: واحد، ستة.
+? Wie ist die Hausnummer? || ما رقم البيت؟
+- 60
+- 16 *
+- 6
+Nadia: Oh, es ist schon sechs Uhr. Mein Kurs beginnt. Ich muss los! || أوه، الساعة السادسة الآن. درسي يبدأ. يجب أن أذهب!
+? Warum sagt Nadia jetzt Tschüss? || لماذا تودّعه نادية الآن؟
+- Der Kaffee ist nicht gut. || القهوة ليست جيدة.
+- Der Kurs beginnt. * || الدرس يبدأ.
+- Jan kommt nicht. || يان لا يأتي.
+~~~
+
+## كيف بُني هذا الحديث؟ خمس خطوات
+
+التحيات وحدها تعرفها من درس «Hallo! Guten Tag!». والجديد هنا ما بين التحية والوداع:
+
+| الخطوة | مع شخص لا تعرفه ([[Sie]]) | مع صديق أو زميل ([[du]]) |
+|---|---|---|
+| ١. تفتح الحديث | [[Entschuldigung, ist hier noch frei?]] | [[Hallo! Ist hier noch frei?]] |
+| ٢. جملة عن شيء أمامكما | [[Der Kaffee ist gut hier, oder?]] | [[Super Kurs, oder?]] |
+| ٣. تعيد السؤال | [[Und Sie?]] | [[Und du?]] |
+| ٤. تمهّد للوداع | [[Oh, es ist schon sechs Uhr. Ich muss los.]] | [[Du, ich muss los!]] |
+| ٥. تتمنى شيئًا، وتودّع | [[Einen schönen Abend noch! Auf Wiedersehen!]] | [[Schönen Abend noch! Tschüss!]] |
+
+- **[[oder?]] في آخر الجملة** = «أليس كذلك؟». تقولها حين تتوقع أن يوافقك الآخر، وهي أسهل طريقة لتجعله يتكلم.
+- **[[Und Sie?]] و [[Und du?]]**: أجب، ثم أعد السؤال. من يجيب فقط يُنهي الحديث دون أن يقصد.
+- **[[Ich muss los]]** قالب محفوظ معناه «يجب أن أذهب الآن». قل السبب قبله بجملة قصيرة: [[Mein Kurs beginnt.]] أو [[Mein Bus kommt.]] (الفعل [[müssen]] يأتي شرحه في وحدة السكن.)
+- **[[Einen schönen Abend noch!]]** قالب محفوظ أيضًا. وفي النهار: [[Einen schönen Tag noch!]] وللصديق تكفي [[Schönen Tag noch!]]
+- **الرد واحد على كل هذه الأمنيات:** [[Danke, gleichfalls!]] (شكرًا، ولك أيضًا).
+
+**نغمة الصوت:** في [[Der Kaffee ist gut hier, oder?]] ينزل الصوت حتى [[hier]]، ثم يرتفع في [[oder?]]. ويرتفع كذلك في [[Und Sie?]] و [[Wirklich?]]. أما [[Ich muss los]] و [[Einen schönen Abend noch]] فينزل الصوت في آخرهما.
+
+~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
+? Jan: Einen schönen Abend noch! – Nadia: ___ || تمنى لها مساءً جميلًا وهو يودّعها. بماذا تردّ؟
+- Danke, gleichfalls! *
+- Guten Abend!
+- Ja, bitte.
+> [[Danke, gleichfalls!]] تشكر وتردّ الأمنية نفسها. أما [[Guten Abend]] فتحية عند اللقاء، لا عند الوداع.
+? Sie kommen ins Café. Ein Mann ist schon da. Sie sagen: ___ || دخلت المقهى، والمكان بجانب رجل لا تعرفه خالٍ. ماذا تقول أولًا؟
+- Wie geht's?
+- Ich muss los.
+- Entschuldigung, ist hier noch frei? *
+> تفتح الحديث بـ [[Entschuldigung]] ثم سؤال عن المكان. و [[Wie geht's?]] لمن تعرفه، لا لغريب.
+? Ich wohne in Berlin. ___ || أجبت عن السؤال، وتريد أن يستمر الحديث (مع زميل).
+- Und du? *
+- Tschüss!
+- Danke, gut.
+> أجب ثم أعد السؤال. وبـ [[Und du?]] وحدها يصير الدور للآخر.
+~~~
+
+~~~fill Ergänzen Sie. (أكمل: خمس خطوات الحديث)
+Guten Abend! Ist hier noch [frei]? || مساء الخير! هل هذا المكان خالٍ؟
+Der Kurs ist gut, [oder]? || الدورة جيدة، أليس كذلك؟
+Mein Bus kommt. Ich muss [los]! || حافلتي قادمة. يجب أن أذهب!
+Einen schönen Abend [noch]! || أتمنى لك مساءً جميلًا!
+Danke, [gleichfalls]! || شكرًا، ولك أيضًا!
+~~~
+
+~~~order Ordnen Sie. (رتّب الكلمات)
+Wir / können / uns / duzen, / oder? || يمكننا أن نتخاطب بصيغة «du»، أليس كذلك؟
+Einen / schönen / Tag / noch! || أتمنى لك يومًا جميلًا!
+Entschuldigung, / ist / hier / noch / frei? || عفوًا، هل هذا المكان خالٍ؟
+~~~
+
+## رقم لم يُسمع جيدًا
+
+سمع يان [[sechzig]] (٦٠) ونادية قالت [[sechzehn]] (١٦). هذا يحدث للألمان أنفسهم. انظر كيف أصلحت نادية الأمر: نفت الرقم الخطأ، وأعادت الصحيح، ثم قالته **رقمًا رقمًا**: [[Nein, nicht sechzig. Sechzehn: eins, sechs.]]
+
+الضغط في الكلمتين على المقطع الأول، والفرق في آخرهما: في [[-zehn]] صوت طويل («إيه» ممدودة)، أما [[-zig]] فقصيرة، وآخرها خفيف كآخر [[ich]]. وفي الكلمتين تُنطق [[ch]] خفيفة كما في [[ich]]، مع أن [[sechs]] وحدها تُنطق «زِكس».
+
+## مقارنة بالعربية
+
+- **[[Guten Abend]] ليست للوداع.** في العربية قد تقول «طاب مساؤك» وأنت منصرف. أما في الألمانية فـ [[Guten Abend]] و [[Guten Tag]] عند اللقاء فقط، وعند الوداع: [[Schönen Abend noch]] و [[Schönen Tag noch]].
+- **لكل أمنية في العربية ردّ خاص بها**، وفي الألمانية ردّ واحد: [[Danke, gleichfalls!]] ولا تُجِب بـ [[Bitte]]، فهي ردّ على الشكر لا على الأمنية.
+- **[[Wie geht es Ihnen?]] لا تُقال لغريب في مقهى.** هي سؤال حقيقي لمن تعرفه. ابدأ بشيء أمامكما: المكان أو القهوة أو الدورة.
+- **لا تنصرف فجأة، ولا تُطِل الاعتذار.** جملة واحدة فيها السبب ثم [[Ich muss los]] مهذبة تمامًا، ولا يحتاج الآخر إلى أن «يأذن» لك.
+
+## الكلمات
+
+~~~words كلمات وقوالب من المحادثة
+der Zufall, die Zufälle | المصادفة | So ein Zufall! | يا لها من مصادفة!
+die Hausnummer, die Hausnummern | رقم البيت | Meine Hausnummer ist sechzehn. | رقم بيتي ستة عشر.
+Ich muss los. | يجب أن أذهب الآن. (قالب محفوظ) | Mein Bus kommt. Ich muss los. | حافلتي قادمة. يجب أن أذهب الآن.
+Einen schönen Tag noch! | أتمنى لك يومًا جميلًا! (عند الوداع) | Auf Wiedersehen und einen schönen Tag noch! | إلى اللقاء، وأتمنى لك يومًا جميلًا!
+Einen schönen Abend noch! | أتمنى لك مساءً جميلًا! (عند الوداع) | m: Tschüss, Nadia! Einen schönen Abend noch! | مع السلامة يا نادية! أتمنى لك مساءً جميلًا!
+~~~
+
+كلمات سمعتها اليوم وتأتي بطاقاتها في وحدات قادمة: [[der Nachbar]] (الجار)، و [[frei]] (خالٍ)، و [[gleichfalls]] (ولك أيضًا)، و [[wirklich]] (حقًا).
+
+## اقرأ: رسالة نادية إلى سارة
+
+بعد الدرس كتبت نادية إلى صديقتها سارة. اقرأ مرة لتأخذ الفكرة، ثم مرة لتجيب.
+
+~~~read Nachricht an Sara (رسالة إلى سارة)
+Hallo Sara! || أهلًا يا سارة!
+Wie geht's? Der Deutschkurs ist super, und die Lehrerin ist sehr nett. || كيف حالك؟ دورة الألمانية رائعة، والمعلّمة لطيفة جدًا.
+Und da ist auch Jan. Er kommt aus Hamburg und lernt in der Schule Arabisch! || وهناك يان أيضًا. هو من هامبورغ ويتعلم العربية في المدرسة!
+Er spricht schon ein bisschen. || وهو يتكلم قليلًا منها الآن.
+Und so ein Zufall: Er wohnt auch in der Gartenstraße, auch in Nummer sechzehn. || ويا لها من مصادفة: هو يسكن أيضًا في شارع غارتن، وفي الرقم ستة عشر أيضًا.
+Wir sind Nachbarn! || نحن جيران!
+Jetzt lernen wir zusammen. || الآن نتعلم معًا.
+Ich spreche Deutsch, er spricht Arabisch, und der Kaffee ist gut! || أنا أتكلم الألمانية، وهو يتكلم العربية، والقهوة جيدة!
+Und du? Wie geht es dir in Köln? || وأنتِ؟ كيف حالك في كولونيا؟
+Bis bald! || أراك قريبًا!
+Nadia || نادية
+? Jan spricht schon ein bisschen Arabisch. || يان يتكلم قليلًا من العربية الآن.
+- Richtig *
+- Falsch
+? Sara wohnt in Hamburg. || سارة تسكن في هامبورغ.
+- Richtig
+- Falsch *
+? Nadia und Jan lernen jetzt zusammen. || نادية ويان يتعلمان الآن معًا.
+- Richtig *
+- Falsch
+~~~
+
+## تكلّم بصوتك: أنت نادية
+
+استمع إلى جمل يان في المحادثة، وقل أنت جمل نادية. سجّل صوتك وقارن:
+
+~~~speak
+f: Guten Abend! Ja, bitte. || مساء الخير! نعم، تفضّل.
+f: Ja. Und Sie? Lernen Sie auch Deutsch? || نعم. وأنت؟ هل تتعلم الألمانية أيضًا؟
+f: Arabisch? Wirklich? Ich komme aus Ägypten! || العربية؟ حقًا؟ أنا من مصر!
+f: In der Gartenstraße. Ich bin neu dort. || في شارع غارتن. أنا جديدة هناك.
+f: Nachbarn? So ein Zufall! || جيران؟ يا لها من مصادفة!
+f: Danke, gleichfalls! Bis bald, Jan! || شكرًا، ولك أيضًا! أراك قريبًا يا يان!
+~~~
+
+ثم أعد الحديث كله **عن نفسك**، وغيّر ثلاثة أشياء: بلدك ([[Ich komme aus …]])، وشارعك ([[In der …straße]])، ورقم بيتك (قله مرة كاملًا، ومرة رقمًا رقمًا).
+
+## إملاء
+
+~~~dictate
+Guten Abend! Entschuldigung, ist hier noch frei?
+f: Ja. Und Sie? Lernen Sie auch Deutsch?
+Ich auch! Dann sind wir Nachbarn!
+f: Nein, nicht sechzig. Sechzehn: eins, sechs.
+Kein Problem. Einen schönen Abend noch!
+~~~
+
+## من الحياة الحقيقية: Easy German
+
+هذا فيديو من سلسلة [[Super Easy German]]، وعنوانه «عرّف نفسك بألمانية بطيئة». الكلام فيه أبطأ من كلام الشارع المعتاد، لكنه أسرع من تسجيلات الدرس، فلا تنتظر أن تفهم كل كلمة.
+
+~~~yt r94aqLUO0wo Easy German: Introduce yourself in Slow German (Super Easy German 1)
+- **قبل المشاهدة:** اكتب ٣ أسئلة تعرفها عن الاسم والبلد والسكن.
+- **أثناء المشاهدة:** ضع علامة كلما سمعت واحدة من هذه: [[Hallo]]، [[Ich heiße …]]، [[Ich komme aus …]]، [[Ich wohne in …]]، [[Und du?]]. لا بأس إن لم تسمعها كلها.
+- **بعد المشاهدة:** اكتب ٣ كلمات التقطتها، ثم شاهد مرة ثانية مع الترجمة المكتوبة، وأجب عن الأسئلة نفسها عن نفسك بصوت عالٍ.
+~~~`,
+          deep: {
+            why: R`أكثر المتعلمين يحفظون «الجملة الأولى» ثم يصمتون. والحديث الحقيقي ليس جملة بل خطوات: تفتح، وتعيد السؤال، وتمهّد للخروج. وهذا هدف صريح في منهج دورات الاندماج: أن تبدأ حديثًا مع شخص عن أمر يومي (D 1.3)، وأن تنهيه ببساطة وأدب (D 1.5).`,
+            how: R`افتح بـ [[Entschuldigung]] أو بتحية، ثم قل شيئًا عمّا أمامكما وأضف [[oder?]]. وكلما أجبت فأعد السؤال: [[Und Sie?]] أو [[Und du?]]. وللخروج: السبب، ثم [[Ich muss los]]، ثم أمنية، ثم وداع. أربع جمل قصيرة تكفي.`,
+            when: R`في المقهى والقطار وغرفة الانتظار واستراحة الدورة. ومع من هو أكبر منك أو في مكان رسمي ابقَ على [[Sie]] حتى يعرض هو التخاطب بـ [[du]] (التفصيل في درس «Wollen wir uns duzen?»). وبين طلاب في سن متقاربة يبدأ كثيرون بـ [[du]] مباشرة.`,
+            mistakes: R`- [[Guten Abend!]] وأنت منصرف: قل [[Schönen Abend noch!]] أو [[Auf Wiedersehen!]]
+- أن تجيب عن السؤال وتسكت: أضف [[Und Sie?]] أو [[Und du?]].
+- أن تخلط الصيغتين في حديث واحد: [[Wie heißen Sie? Und wo wohnst du?]] اختر واحدة، ولا تنتقل إلى [[du]] إلا بعد الاتفاق.
+- [[Ich muss gehen los]]: القالب كلمتان بعد [[ich]]: [[Ich muss los.]]
+- أن تردّ على [[Einen schönen Tag noch!]] بـ [[Bitte!]]: الرد [[Danke, gleichfalls!]]`
+          },
+          try: R`احفظ أربع جمل فقط: [[Entschuldigung, ist hier noch frei?]] و [[Und Sie?]] و [[Ich muss los.]] و [[Danke, gleichfalls!]] ثم تخيّل أنك في قطار، وقل حديثًا كاملًا بصوت عالٍ وأنت تؤدي الدورين.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Was sagen Sie?** (ماذا تقول؟) اختر لكل موقف جملة من هذه: [[Danke, gleichfalls!]] / [[Entschuldigung, ist hier noch frei?]] / [[Und du?]] / [[Ich muss los.]] / [[Wir können uns duzen, oder?]] (١) في القطار، والمقعد بجانب سيدة خالٍ. (٢) سألك زميلك من أين أنت، وأجبت، وتريد أن تسأله السؤال نفسه. (٣) حافلتك وصلت وأنت تتحدث مع صديق. (٤) قال لك البائع: [[Einen schönen Tag noch!]] (٥) تتحدث مع زميل في الدورة بـ [[Sie]] منذ أسبوع، وتريد صيغة أقرب.`,
+              done: R`خمس جمل في أماكنها، وكل جملة استُعملت مرة واحدة`,
+              sol: R`| الموقف | الجملة |
+|---|---|
+| (١) القطار | [[Entschuldigung, ist hier noch frei?]] |
+| (٢) إعادة السؤال | [[Und du?]] |
+| (٣) الحافلة وصلت | [[Ich muss los.]] |
+| (٤) البائع | [[Danke, gleichfalls!]] |
+| (٥) زميل الدورة | [[Wir können uns duzen, oder?]] |
+
+**لماذا:** في (١) السيدة غريبة، فنبدأ بـ [[Entschuldigung]]. وفي (٢) الزميل يُخاطَب بـ [[du]]. وفي (٤) الجملة أمنية، وجواب الأمنية [[gleichfalls]] لا [[bitte]]. **الخطأ الشائع:** أن تقول في (٣) [[Tschüss]] وحدها وتمشي: قل السبب أولًا ثم [[Ich muss los]].` },
+            { lvl: 'سريع', t: R`**Ordnen Sie das Gespräch.** (رتّب المحادثة) (أ) [[Danke, gleichfalls! Auf Wiedersehen!]] (ب) [[Ja, bitte.]] (ج) [[Oh, mein Bus kommt. Ich muss los. Einen schönen Tag noch!]] (د) [[Guten Tag! Entschuldigung, ist hier noch frei?]] (هـ) [[Ja, aus Marokko. Und Sie?]] (و) [[Danke. Kommen Sie aus Marokko?]] (ز) [[Ich komme aus Bonn.]]`,
+              done: R`سبعة أسطر بترتيب واحد، تبدأ بالتحية وتنتهي بالوداع`,
+              sol: R`**الترتيب:** د ← ب ← و ← هـ ← ز ← ج ← أ
+
+- د: [[Guten Tag! Entschuldigung, ist hier noch frei?]]
+- ب: [[Ja, bitte.]]
+- و: [[Danke. Kommen Sie aus Marokko?]]
+- هـ: [[Ja, aus Marokko. Und Sie?]]
+- ز: [[Ich komme aus Bonn.]]
+- ج: [[Oh, mein Bus kommt. Ich muss los. Einen schönen Tag noch!]]
+- أ: [[Danke, gleichfalls! Auf Wiedersehen!]]
+
+**لماذا:** [[Ja, bitte]] جواب السؤال عن المكان، و [[Danke]] في (و) شكر على هذا الجواب. و (هـ) تجيب ثم تعيد السؤال، فيأتي بعدها جواب عن الأصل (ز). و (ج) تمهّد للوداع، فلا يأتي بعدها إلا الرد على الأمنية.` },
+            { lvl: 'تطبيق', t: R`**Von Sie zu du.** (من Sie إلى du) حوّل الجمل إلى صيغة [[du]]: (١) [[Wie heißen Sie?]] (٢) [[Woher kommen Sie?]] (٣) [[Lernen Sie auch Deutsch?]] (٤) [[Und Sie?]] (٥) [[Wo wohnen Sie?]] (٦) [[Einen schönen Abend noch! Auf Wiedersehen!]]`,
+              done: R`ست جمل ليس فيها [[Sie]]، ونهاية الفعل [[-st]] في الأربع التي فيها فعل`,
+              sol: R`- (١) [[Wie heißt du?]]
+- (٢) [[Woher kommst du?]]
+- (٣) [[Lernst du auch Deutsch?]]
+- (٤) [[Und du?]]
+- (٥) [[Wo wohnst du?]]
+- (٦) [[Schönen Abend noch! Tschüss!]] (ويصح أيضًا أن تُبقي [[Einen]])
+
+**لماذا:** مع [[du]] تأتي النهاية [[-st]]. وجذر [[heißen]] ينتهي بـ [[ß]]، فنضيف [[-t]] فقط: [[du heißt]]. و [[Auf Wiedersehen]] رسمية، ومع من تخاطبه بـ [[du]] تقول [[Tschüss]]. **الخطأ الشائع:** [[Wie heißst du?]]` },
+            { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح) في كل سطر خطأ واحد في الاستعمال: (١) عند الخروج من المقهى: [[Guten Abend!]] (٢) [[– Einen schönen Tag noch! – Bitte!]] (٣) [[Wie heißen Sie? Und wo wohnst du?]] (الشخص غريب) (٤) [[Mein Kurs beginnt. Ich muss gehen los.]] (٥) [[– Woher kommen Sie? – Aus Syrien.]] وتريد أن يستمر الحديث.`,
+              done: R`خمسة تصحيحات، ولكل منها سبب بجملة`,
+              sol: R`- (١) [[Einen schönen Abend noch!]] أو [[Auf Wiedersehen!]]: [[Guten Abend]] عند اللقاء فقط.
+- (٢) [[Danke, gleichfalls!]]: [[Bitte]] ردّ على الشكر، لا على الأمنية.
+- (٣) [[Wie heißen Sie? Und wo wohnen Sie?]]: لا نخلط [[Sie]] و [[du]]، والغريب نخاطبه بـ [[Sie]].
+- (٤) [[Mein Kurs beginnt. Ich muss los.]]: القالب بلا [[gehen]].
+- (٥) [[Ich komme aus Syrien. Und Sie?]]: الجواب الأول ليس خطأً في القواعد، لكنه يُنهي الحديث، وإعادة السؤال تُبقيه.` },
+            { lvl: 'تطبيق', t: R`**Schreiben Sie ein Gespräch.** (اكتب محادثة) أنت في حديقة، وتريد أن تجلس بجانب شخص لا تعرفه. اكتب ٨ أسطر بـ [[Sie]]: تفتح الحديث، وتذكر بلدك أو لغتك، وتعيد سؤالًا واحدًا على الأقل، وتنهي بسبب وأمنية ووداع.`,
+              done: R`٨ أسطر، كلها بـ [[Sie]]، وفيها [[Und Sie?]] مرة واحدة على الأقل، و [[Ich muss los]] قبلها سبب، ورد على الأمنية`,
+              sol: R`**نموذج للإجابة:**
+
+~~~de Amira=f Paul=m Im Park
+Amira: Guten Tag! Entschuldigung, ist hier noch frei? || طاب يومك! عفوًا، هل هذا المكان خالٍ؟
+Paul: Ja, bitte. || نعم، تفضّلي.
+Amira: Danke. Der Park ist schön, oder? || شكرًا. الحديقة جميلة، أليس كذلك؟
+Paul: Ja, sehr schön. Sie sprechen gut Deutsch! Woher kommen Sie? || نعم، جميلة جدًا. أنتِ تتكلمين الألمانية جيدًا! من أين أنتِ؟
+Amira: Danke! Ich komme aus Syrien. Und Sie? || شكرًا! أنا من سوريا. وأنت؟
+Paul: Ich komme aus Bonn. Oh, mein Bus kommt. Ich muss los. Einen schönen Tag noch! || أنا من بون. أوه، حافلتي قادمة. يجب أن أذهب. أتمنى لك يومًا جميلًا!
+Amira: Danke, gleichfalls! Auf Wiedersehen! || شكرًا، ولك أيضًا! إلى اللقاء!
+Paul: Auf Wiedersehen! || إلى اللقاء!
+~~~
+
+**قيّم نفسك:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل بدأت بتحية أو بـ [[Entschuldigung]]؟ | |
+| هل كل الأفعال بصيغة [[Sie]]؟ | |
+| هل أعدت سؤالًا بـ [[Und Sie?]]؟ | |
+| هل جاء السبب قبل [[Ich muss los]]؟ | |
+| هل رددت على الأمنية بـ [[Danke, gleichfalls!]]؟ | |` },
+            { lvl: 'تحدي', t: R`**Sprechen Sie.** (تكلّم) أدِّ محادثة نادية ويان كلها وحدك بالدورين، بمعلوماتك أنت بدل معلومات نادية، دون أن تنظر إلى النص. سجّلها، ثم استمع وقيّم نفسك بالجدول في الحل.`,
+              done: R`تسجيل واحد من دقيقة تقريبًا، فيه الخطوات الخمس بالترتيب، دون توقف أطول من ٣ ثوانٍ`,
+              sol: R`**الخطوات بالترتيب، وهي هيكل تتكلم منه (لا تحفظه حرفًا حرفًا):**
+
+1. [[Guten Abend! Entschuldigung, ist hier noch frei?]] ← [[Ja, bitte.]]
+2. [[Der Kaffee ist gut hier, oder?]] ← [[Ja, sehr gut!]]
+3. [[Lernen Sie hier Deutsch?]] ← [[Ja, ich komme aus … Und Sie?]]
+4. [[Wir können uns duzen, oder?]] ← [[Gern! Ich bin …]]
+5. [[Oh, es ist schon … Uhr. Ich muss los.]] ← [[Einen schönen Abend noch!]] ← [[Danke, gleichfalls! Tschüss!]]
+
+**قيّم نفسك:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل ارتفع صوتك في [[oder?]] و [[Und Sie?]]؟ | |
+| هل انتقلت إلى [[du]] بعد الاتفاق، ولم تعد إلى [[Sie]]؟ | |
+| هل قلت رقم بيتك مرة كاملًا ومرة رقمًا رقمًا؟ | |
+| هل خرجت من الحديث بسبب وأمنية ووداع؟ | |
+
+**إن توقفت في مكان:** أعد تلك الخطوة وحدها ثلاث مرات، ثم سجّل الكل من جديد.` },
+          ],
+          ref: [
+            { t: "Rahmencurriculum für Integrationskurse: D 1.3 و D 1.4 و D 1.5 (ص ٥٦) و D 1.6 (ص ٥٧): أن تبدأ حديثًا، وتردّ على عرض du، وتنهي الحديث، وتودّع", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Goethe-Zertifikat A1: Sprechhandlungen (Kontaktaufnahme و Verabschiedung، ص ٥٥–٥٦) و Strategien (Redeorganisation، ص ٦٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "CEFR Companion Volume 2020: Conversation, A1 (ص ٧٤): التعارف وعبارات اللقاء والوداع الأساسية", url: "https://rm.coe.int/16809ea0d4" },
+            { t: "DWDS: gleichfalls", url: "https://www.dwds.de/wb/gleichfalls" },
+          ],
+        },
+        {
           cmd: "Prüfung: Sprechen Teil 1",
           title: "تدريب الامتحان: أن تعرّف نفسك وتتهجّى وتقول رقمًا، وتملأ استمارة",
           pre: ["dea1/Hallo! Guten Tag!", "dea1/Ich heiße …", "dea1/Das Alphabet", "dea1/Ich komme aus …", "dea1/Die Zahlen 0–100"],
