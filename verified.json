@@ -5384,6 +5384,11 @@
   "date": "2026-10-07",
   "on": "postgres:18 Docker psql"
  },
+ "data|AFTER UPDATE OF مش بيشتغل": {
+  "hash": "30f6a72f1e9f",
+  "date": "2026-12-24",
+  "on": "docker postgres:18, PGlite"
+ },
  "data|B-tree index": {
   "hash": "b40f1ac8a367",
   "date": "2026-10-07",
