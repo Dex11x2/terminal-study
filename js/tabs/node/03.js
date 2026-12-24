@@ -1178,6 +1178,527 @@ node --test
 - [[process.execPath]] هو نفس الـ node اللي شغال، فمش بتعتمد على الـ PATH.
 - الاختبار التاني بيتأكد من **رقم السطر** كمان. فحص بيقع بسطر غلط بيضيّع وقت زي اللي مش بيقع.` }
           ]
+        },
+        {
+          cmd: "افحص القارئ بأرقام الوثيقة نفسها",
+          title: "حالة: سكربت قرا جدول من PDF، والإجمالي طلع مظبوط بالصدفة",
+          pre: ["files/.pdf", { to: "js/regex: classes و quantifiers", why: R`السكربت بيمسك سطور الجدول بـ regex` }],
+          learn: ["تحوّل جدول PDF لنص وتقراه بسكربت", "تستخدم الأرقام اللي الوثيقة كاتباها عن نفسها كأنها test", "تعرف ليه مقارنة الإجمالي لوحده مش كفاية", "تفرّق بين غلطة في السكربت وطريقة عدّ مختلفة في الوثيقة"],
+          out: "ملف goals.json فيه ١٠٧ هدف، وكل رقم فيه مطابق لملحق الوثيقة.",
+          desc: R`معاك PDF من ٦ صفحات: دليل متطوعين فيه جداول أهداف، وعايزهم JSON. السكربت بيطلّع قايمة شكلها كويس. بس إزاي تعرف إنه **مسابش** سطر، ومخترعش سطر؟ مش هتعدّ مية سطر بعينك.
+
+في آخر الدليل ملحق: «الأهداف بالأرقام»، كام هدف في كل قسم ومستوى. الوثيقة كاتبة الإجابة عن نفسها. دي أحسن test ممكن تلاقيه، ومحدش بيبص عليها.`,
+          example: R`docker run --rm -v "$PWD:/lab" -w /lab alpine sh -c "apk add -q poppler-utils && pdftotext -layout guide.pdf guide.txt"
+node parse.mjs
+node check.mjs`,
+          lines: [
+            R`بيحوّل الـ PDF لنص. [[-layout]] بيحافظ على مكان الأعمدة بمسافات.`,
+            "بيقرا الجداول ويكتب goals.json.",
+            "بيقارن اللي اتقرا باللي الملحق بيقوله، قسم قسم ومستوى مستوى."
+          ],
+          try: R`افتح أي PDF رسمي فيه جداول (دليل، أو تقرير، أو منهج)، ودوّر على أرقام بتوصف الوثيقة نفسها: «١٢ وحدة»، «٤٨ سؤال»، جدول ملخص. دي الـ test بتاعتك.`,
+          teach: R`## ١. الوثيقة
+
+عشان تجرّب بنفسك، السكربت ده بيعمل الدليل (كله مخترع):
+
+~~~js make.mjs
+// node make.mjs     an invented guide: a page of rules, four areas, and a table of numbers at the end
+import fs from "node:fs";
+const areas = {
+  Kitchen: ["knives", "the oven", "the cold room", "food labels", "the dish washer"],
+  Garden: ["hand tools", "the water pump", "young plants", "the compost", "the fence"],
+  Workshop: ["the band saw", "wood glue", "safety glasses", "the paint shelf", "the drill"],
+  Office: ["the phone line", "invoices", "the shared calendar", "the printer", "visitor cards"],
+};
+const verbs = {
+  L1: ["Names the parts of {} and points to them", "Keeps {} clean after every use"],
+  L2: ["Checks {} with the printed list and writes down what is missing", "Shows a new member how to use {} without help from the trainer"],
+  L3: ["Plans the yearly repair of {}, compares three offers and explains the choice in a short report"],
+};
+const more = { Kitchen: ["L1", 2], Garden: ["L2", 1], Workshop: ["L3", 3], Office: ["L1", 1] };
+const rows = {};
+for (const [area, things] of Object.entries(areas)) {
+  rows[area] = Object.entries(verbs).flatMap(([level, lines]) => lines.flatMap((line) => things.map((t) => [level, line.replace("{}", t), "a" + (1 + things.indexOf(t))])));
+  const [level, n] = more[area];
+  for (let i = 0; i < n; i++) rows[area].push([level, $__btReads the notice about $__{things[i]} and asks one question$__bt, "a" + (i + 6)]);
+  rows[area].sort((a, b) => a[0].localeCompare(b[0]));
+}
+rows.Office.find((r) => r[1].startsWith("Checks invoices"))[2] = "a2, a4";      // one goal, two activities
+
+const table = (list) => $__bt<table><tr><th>Level</th><th>Goal</th><th>Activity</th></tr>$__{list.map((r) => $__bt<tr>$__{r.map((c) => $__bt<td>$__{c}</td>$__bt).join("")}</tr>$__bt).join("")}</table>$__bt;
+const count = (list, level) => list.filter((r) => r[0] === level).reduce((n, r) => n + r[2].split(",").length, 0);
+const annex = Object.entries(rows).map(([area, list]) => { const c = ["L1", "L2", "L3"].map((l) => count(list, l)); return [area, ...c, c[0] + c[1] + c[2]]; });
+fs.writeFileSync("guide.html", $__bt<!doctype html><html lang="en"><meta charset="utf-8"><title>Volunteer guide</title>
+<style>body{font:11pt Arial} section{break-after:page} table{width:100%;border-collapse:collapse} td,th{border:1px solid #999;padding:3pt;vertical-align:top} td:first-child{width:12%} td:last-child{width:14%}</style>
+<section><h1>How to read this guide</h1><p>Every table has a level, a goal and an activity. An example:</p>$__{table([["L1", "Opens the window in the morning", "a0"], ["L2", "Reports a broken lamp to the office", "a0"]])}</section>
+$__{Object.entries(rows).map(([area, list]) => $__bt<section><h1>Area: $__{area}</h1>$__{table(list)}</section>$__bt).join("\n")}
+<h1>Annex: goals in numbers</h1><table><tr><th>Area</th><th>L1</th><th>L2</th><th>L3</th><th>All</th></tr>$__{annex.map((r) => $__bt<tr>$__{r.map((c) => $__bt<td>$__{c}</td>$__bt).join("")}</tr>$__bt).join("")}</table></html>
+$__bt);
+console.log(annex.map((r) => r.join(" ")).join("\n"));
+~~~
+
+اعمله، واطبعه PDF بـ Chrome:
+
+~~~powershell
+node make.mjs
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new "--user-data-dir=$PWD\prof" --no-pdf-header-footer "--print-to-pdf=$PWD\guide.pdf" "$PWD\guide.html"
+docker run --rm -v "$__{PWD}:/lab" -w /lab alpine sh -c "apk add -q poppler-utils && pdftotext -layout guide.pdf guide.txt"
+~~~
+
+(لينكس: [[google-chrome]] بدل المسار، و [[sudo apt install poppler-utils]] بدل Docker.)
+
+أول النص:
+
+~~~text guide.txt
+How to read this guide
+Every table has a level, a goal and an activity. An example:
+
+     Level                                           Goal           Activity
+L1            Opens the window in the morning                  a0
+L2            Reports a broken lamp to the office              a0
+Area: Kitchen
+     Level                                          Goal                                             Activity
+L1           Names the parts of knives and points to them                                       a1
+~~~
+
+والملحق في الآخر:
+
+~~~text
+Annex: goals in numbers
+   Area         L1        L2       L3        All
+Kitchen    12        10        5        27
+Garden     10        11        5        26
+Workshop   10        10        8        28
+Office     11        11        5        27
+~~~
+
+> **فخ قبل ما نبدأ:** Git for Windows بييجي معاه أمر [[pdftotext]]، بس ده **برنامج تاني** بنفس الاسم (Xpdf 4.06). على نفس الملف طلّع الملحق أسامي في سطر وأرقام في سطر. اللي على لينكس اسمه Poppler (هنا 25.12). شوف مين عندك بـ [[pdftotext -v]]. الدرس ماشي على Poppler.
+
+---
+
+## ٢. المحاولة الأولى: العمود بيبدأ عند عنوانه
+
+~~~js parse1.mjs
+// first try: the columns start where their titles start
+import fs from "node:fs";
+export function parse(text) {
+  const goals = [];
+  let area = "?", goalAt, activityAt;
+  for (const line of text.split(/\r?\n|\f/)) {
+    if (line.startsWith("Area: ")) { area = line.slice(6).trim(); continue; }
+    if (/^\s*Level\s+Goal\s+Activity/.test(line)) { goalAt = line.indexOf("Goal"); activityAt = line.indexOf("Activity"); continue; }
+    if (goalAt === undefined || !line.trim()) continue;
+    const level = line.slice(0, goalAt).trim(), goal = line.slice(goalAt, activityAt).trim();
+    if (level) goals.push({ area, level, goal, activities: [line.slice(activityAt).trim()] });
+  }
+  return goals;
+}
+if (process.argv[1] === import.meta.filename) {
+  const goals = parse(fs.readFileSync("guide.txt", "utf8"));
+  console.log(goals.length, "goals,", new Set(goals.map((g) => g.level)).size, "levels");
+  console.log(goals.slice(0, 3));
+}
+~~~
+
+~~~text
+136 goals, 120 levels
+~~~
+
+١٢٠ مستوى! المفروض ٣. الناتج فيه مستويات زي [[L1           Names the parts of knives and points to]].
+
+**السبب:** بص على كلمة [[Goal]] فوق. عنوان العمود متوسّط، والكلام تحته بيبدأ من الشمال. فمكان العنوان مش مكان البيانات. **الدرس:** ابدأ من صف فيه قيمة معروفة ([[L1]])، مش من العنوان.
+
+---
+
+## ٣. المحاولة التانية: شكلها سليم
+
+الصف بيبدأ بـ [[L1]] أو [[L2]] أو [[L3]]، وبينتهي برقم نشاط، وبينهم مسافتين أو أكتر. والسطر اللي بيبدأ بمسافات تكملة للهدف اللي قبله:
+
+~~~js parse2.mjs
+// second try: a row starts with a value we know (L1, L2, L3)
+export function parse(text) {
+  const goals = [];
+  let area = "?";
+  for (const line of text.slice(0, text.indexOf("Annex:")).split(/\r?\n|\f/)) {
+    if (line.startsWith("Area: ")) { area = line.slice(6).trim(); continue; }
+    const row = /^(L\d)\s+(.+?)\s{2,}(a\d+(?:, a\d+)*)\s*$/.exec(line);
+    if (row) goals.push({ area, level: row[1], goal: row[2], activities: row[3].split(", ") });
+    else if (/^\s+\S/.test(line) && !/Level\s+Goal/.test(line)) goals.at(-1).goal += " " + line.trim();   // the goal goes on
+  }
+  return goals;
+}
+~~~
+
+~~~text
+108 goals, 3 levels
+~~~
+
+٣ مستويات، والأهداف مقروءة كويس. وإجمالي الملحق: 27 + 26 + 28 + 27 = **108**. مطابق! نخلص؟
+
+لأ. قارن خانة خانة:
+
+~~~js check.mjs
+// node check.mjs [parser file]     what we read, next to what the guide says about itself
+import fs from "node:fs";
+import { annex } from "./parse.mjs";
+const { parse } = await import("./" + (process.argv[2] ?? "parse.mjs"));
+const text = fs.readFileSync("guide.txt", "utf8");
+const goals = parse(text), said = annex(text);
+if (Object.keys(said).length === 0) throw new Error("the annex could not be read: nothing to compare with");
+let bad = 0;
+for (const area of new Set([...Object.keys(said), ...goals.map((g) => g.area)])) {
+  const mine = ["L1", "L2", "L3"].map((l) => goals.filter((g) => g.area === area && g.level === l).length);
+  mine.push(goals.filter((g) => g.area === area).length);
+  const theirs = said[area] ?? [0, 0, 0, 0], same = mine.join() === theirs.join();
+  if (!same) bad++;
+  console.log(same ? "✓" : "✗", String(area).padEnd(9), "read", mine.join(" ").padEnd(14), "guide says", theirs.join(" "));
+}
+process.exitCode = bad ? 1 : 0;
+~~~
+
+~~~bash
+node check.mjs parse2.mjs
+~~~
+
+~~~text
+✓ Kitchen   read 12 10 5 27     guide says 12 10 5 27
+✓ Garden    read 10 11 5 26     guide says 10 11 5 26
+✓ Workshop  read 10 10 8 28     guide says 10 10 8 28
+✗ Office    read 11 10 4 25     guide says 11 11 5 27
+✗ ?         read 1 1 0 2        guide says 0 0 0 0
+~~~
+
+الإجمالي 108 كان **صدفة**: اتنين زيادة، واتنين ناقصين. تلات مشاكل مستخبية ورا رقم صح:
+
+1. **الاتنين الزيادة** من قسم [[?]]: دول صفوف **المثال** في صفحة «إزاي تقرا الدليل». مش أهداف أصلًا.
+2. **Office L3 ناقص واحد.** ده الصف:
+
+~~~text
+L3           Plans the yearly repair of invoices, compares three offers and explains the choice a2
+             in a short report
+~~~
+
+السطر مليان على آخره، فقبل [[a2]] مسافة **واحدة**. والـ regex عايز اتنين. الصف اتنسى في السكوت. والأوحش: سطر التكملة بتاعه اتلزق في الهدف اللي قبله، فبقى [[...in a short report in a short report]].
+
+3. **Office L2 ناقص واحد.** ده هنرجعله.
+
+---
+
+## ٤. النسخة الأخيرة
+
+~~~js parse.mjs
+import fs from "node:fs";
+
+export function parse(text) {
+  const from = text.search(/^\f?Area: /m), to = text.search(/^\f?Annex:/m);        // the example is before, the numbers after
+  if (from < 0 || to < 0) throw new Error("this is not the guide we know");
+  const goals = [];
+  let area;
+  for (const line of text.slice(from, to).split(/\r?\n|\f/)) {
+    if (!line.trim() || /^\s*Level\s+Goal\s+Activity\s*$/.test(line)) continue;
+    const title = /^Area: (.+)$/.exec(line), row = /^(L\d)\s+(.+?)\s+(a\d+(?:, a\d+)*)\s*$/.exec(line);
+    if (title) area = title[1].trim();
+    else if (row) goals.push({ area, level: row[1], goal: row[2], activities: row[3].split(", ") });
+    else if (/^\s/.test(line)) goals.at(-1).goal += " " + line.trim();              // second line of the same goal
+    else throw new Error("I do not understand this line: " + line);
+  }
+  return goals;
+}
+
+export function annex(text) {
+  const rows = text.slice(text.search(/^\f?Annex:/m)).matchAll(/^(\w+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*$/gm);
+  return Object.fromEntries([...rows].map(([, area, ...n]) => [area, n.map(Number)]));
+}
+
+if (process.argv[1] === import.meta.filename) {
+  const goals = parse(fs.readFileSync("guide.txt", "utf8"));
+  fs.writeFileSync("goals.json", JSON.stringify(goals, null, 1));
+  console.log(goals.length, "goals saved");
+}
+~~~
+
+اللي اتغيّر:
+
+- بيقرا من أول [[Area:]] لحد [[Annex:]] بس، فالمثال برا.
+- قبل رقم النشاط [[\s+]] مش [[\s{2,}]]. مش هيتلخبط، لأن آخر السطر لازم يبقى [[a]] وبعدها رقم.
+- **أهم سطر:** [[else throw]]. أي سطر مش مفهوم بيوقف السكربت ويتطبع. في النسخة التانية كان بيتنسى في السكوت، وده أصل المشكلة.
+
+~~~text node check.mjs
+✓ Kitchen   read 12 10 5 27     guide says 12 10 5 27
+✓ Garden    read 10 11 5 26     guide says 10 11 5 26
+✓ Workshop  read 10 10 8 28     guide says 10 10 8 28
+✗ Office    read 11 10 5 26     guide says 11 11 5 27
+~~~
+
+---
+
+## ٥. الفرق اللي فاضل: مين الغلطان؟
+
+فاضل Office L2: قرينا ١٠ والملحق بيقول ١١. قبل ما «تصلّح» السكربت، اقرا الـ ١٠ في الدليل. كلهم موجودين. بس واحد شكله غريب:
+
+~~~text
+L2           Checks invoices with the printed list and writes down what is missing             a2, a4
+~~~
+
+هدف واحد في **نشاطين**. الملحق بيعدّ «كام مرة هدف ظهر في نشاط»، واحنا بنعدّ «كام هدف». الاتنين صح، والسؤال مختلف. وعشان متبقاش مجرد نظرية، عدّ بطريقتهم:
+
+~~~js places.mjs
+import fs from "node:fs";
+import { parse, annex } from "./parse.mjs";
+const text = fs.readFileSync("guide.txt", "utf8"), goals = parse(text);
+for (const [area, theirs] of Object.entries(annex(text))) {
+  const places = ["L1", "L2", "L3"].map((l) => goals.filter((g) => g.area === area && g.level === l).reduce((n, g) => n + g.activities.length, 0));
+  places.push(places.reduce((a, b) => a + b));
+  console.log(places.join() === theirs.join() ? "✓" : "✗", area.padEnd(9), places.join(" "));
+}
+console.log("goals in more than one place:", goals.filter((g) => g.activities.length > 1).map((g) => $__bt$__{g.area}: $__{g.goal} ($__{g.activities.join(", ")})$__bt));
+~~~
+
+~~~text
+✓ Kitchen   12 10 5 27
+✓ Garden    10 11 5 26
+✓ Workshop  10 10 8 28
+✓ Office    11 11 5 27
+goals in more than one place: [
+  'Office: Checks invoices with the printed list and writes down what is missing (a2, a4)'
+]
+~~~
+
+كده ١٦ خانة من ١٦، والفرق له اسم وسطر. **متكتبش استثناء من غير ما تثبته كده**: «زوّد واحد في Office» كان هيخضّر الفحص ويخبّي أي غلطة جاية هناك.
+
+---
+
+## خلاصة
+
+1. قبل ما تكتب القارئ، دوّر على الأرقام اللي الوثيقة كاتباها عن نفسها.
+2. قارن أصغر خانة، مش الإجمالي. غلطتين بيلغوا بعض.
+3. سطر مش مفهوم = error، مش سكوت.
+4. الفرق مش دايمًا عندك. بس أثبت السبب بالعدّ.`,
+          deep: {
+            why: "القارئ الغلط أخطر من اللي بيقع: بيطلّع JSON سليم الشكل، والبيانات الناقصة بتبان بعد شهور عند مستخدم.",
+            how: R`الـ PDF مفيهوش «جدول». فيه أوامر رسم: الكلمة دي في المكان ده. [[pdftotext -layout]] بيحاول يرصّ الكلام بمسافات زي ما هو على الصفحة، فعدد المسافات بيتغير حسب طول الكلام. عشان كده المسافات دليل ضعيف، والقيم المعروفة ([[L1]] و [[a2]]) دليل قوي.`,
+            when: R`أي استيراد من ملف مش انت اللي عامله: PDF، أو Excel، أو صفحة ويب. والـ «ملحق» ممكن يبقى: عدد الصفوف في آخر كشف الحساب، ورصيد أول وآخر المدة، و [[total]] في رد API، وترقيم الأسئلة نفسه.`,
+            mistakes: R`تقارن الإجمالي بس. تقيس الأعمدة بمكان العنوان. تكتب [[if (!match) continue]] من غير ما تعدّ اللي اتساب. تعدّل القارئ لحد ما الرقم يطابق من غير ما تفهم الفرق. وتثق في أمر عشان اسمه نفس الاسم.`
+          },
+          sol: R`أمثلة من وثائق كتير: كشف حساب (رصيد أول + الداخل - الخارج = رصيد آخر)، ومنهج («الوحدة فيها ٦ دروس»)، وفاتورة (مجموع السطور = الإجمالي قبل الضريبة)، وقايمة مرقّمة (آخر رقم = عدد العناصر، ومفيش رقم ناقص في النص). لو مفيش أي رقم، عدّ صفحتين بإيدك واكتبهم في الـ test.`,
+          ref: [
+            { t: "Poppler: pdftotext manual", url: "https://manpages.debian.org/stable/poppler-utils/pdftotext.1.en.html" },
+            { t: "Xpdf: pdftotext", url: "https://www.xpdfreader.com/pdftotext-man.html" },
+            { t: "Chrome: Headless mode, print to PDF", url: "https://developer.chrome.com/docs/automation-and-testing/headless" }
+          ],
+          ci: [
+            { os: ["ubuntu", "windows", "macos"], sh: "bash", run: R`cat > guide.txt <<'T'
+How to read this guide
+     Level                   Goal                    Activity
+L1          Opens the window in the morning        a0
+Area: Kitchen
+     Level                   Goal                    Activity
+L1          Names the knives and points to them    a1
+L2          Checks the oven with the printed list  a2
+            and writes down what is missing
+L2          Checks the cold room every Sunday morning a3
+Area: Office
+     Level                   Goal                    Activity
+L1          Answers the phone with the club name   a1
+L3          Plans the yearly repair of the printer a2, a4
+            and compares three offers
+Annex: goals in numbers
+  Area      L1       L2       L3      All
+Kitchen     1        2        0       3
+Office      1        0        2       3
+T
+cat > parse.mjs <<'JS'
+import fs from "node:fs";
+
+export function parse(text) {
+  const from = text.search(/^\f?Area: /m), to = text.search(/^\f?Annex:/m);        // the example is before, the numbers after
+  if (from < 0 || to < 0) throw new Error("this is not the guide we know");
+  const goals = [];
+  let area;
+  for (const line of text.slice(from, to).split(/\r?\n|\f/)) {
+    if (!line.trim() || /^\s*Level\s+Goal\s+Activity\s*$/.test(line)) continue;
+    const title = /^Area: (.+)$/.exec(line), row = /^(L\d)\s+(.+?)\s+(a\d+(?:, a\d+)*)\s*$/.exec(line);
+    if (title) area = title[1].trim();
+    else if (row) goals.push({ area, level: row[1], goal: row[2], activities: row[3].split(", ") });
+    else if (/^\s/.test(line)) goals.at(-1).goal += " " + line.trim();              // second line of the same goal
+    else throw new Error("I do not understand this line: " + line);
+  }
+  return goals;
+}
+
+export function annex(text) {
+  const rows = text.slice(text.search(/^\f?Annex:/m)).matchAll(/^(\w+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*$/gm);
+  return Object.fromEntries([...rows].map(([, area, ...n]) => [area, n.map(Number)]));
+}
+
+if (process.argv[1] === import.meta.filename) {
+  const goals = parse(fs.readFileSync("guide.txt", "utf8"));
+  fs.writeFileSync("goals.json", JSON.stringify(goals, null, 1));
+  console.log(goals.length, "goals saved");
+}
+JS
+cat > parse2.mjs <<'JS'
+// second try: a row starts with a value we know (L1, L2, L3)
+export function parse(text) {
+  const goals = [];
+  let area = "?";
+  for (const line of text.slice(0, text.indexOf("Annex:")).split(/\r?\n|\f/)) {
+    if (line.startsWith("Area: ")) { area = line.slice(6).trim(); continue; }
+    const row = /^(L\d)\s+(.+?)\s{2,}(a\d+(?:, a\d+)*)\s*$/.exec(line);
+    if (row) goals.push({ area, level: row[1], goal: row[2], activities: row[3].split(", ") });
+    else if (/^\s+\S/.test(line) && !/Level\s+Goal/.test(line)) goals.at(-1).goal += " " + line.trim();   // the goal goes on
+  }
+  return goals;
+}
+JS
+cat > check.mjs <<'JS'
+// node check.mjs [parser file]     what we read, next to what the guide says about itself
+import fs from "node:fs";
+import { annex } from "./parse.mjs";
+const { parse } = await import("./" + (process.argv[2] ?? "parse.mjs"));
+const text = fs.readFileSync("guide.txt", "utf8");
+const goals = parse(text), said = annex(text);
+if (Object.keys(said).length === 0) throw new Error("the annex could not be read: nothing to compare with");
+let bad = 0;
+for (const area of new Set([...Object.keys(said), ...goals.map((g) => g.area)])) {
+  const mine = ["L1", "L2", "L3"].map((l) => goals.filter((g) => g.area === area && g.level === l).length);
+  mine.push(goals.filter((g) => g.area === area).length);
+  const theirs = said[area] ?? [0, 0, 0, 0], same = mine.join() === theirs.join();
+  if (!same) bad++;
+  console.log(same ? "✓" : "✗", String(area).padEnd(9), "read", mine.join(" ").padEnd(14), "guide says", theirs.join(" "));
+}
+process.exitCode = bad ? 1 : 0;
+JS
+cat > places.mjs <<'JS'
+import fs from "node:fs";
+import { parse, annex } from "./parse.mjs";
+const text = fs.readFileSync("guide.txt", "utf8"), goals = parse(text);
+for (const [area, theirs] of Object.entries(annex(text))) {
+  const places = ["L1", "L2", "L3"].map((l) => goals.filter((g) => g.area === area && g.level === l).reduce((n, g) => n + g.activities.length, 0));
+  places.push(places.reduce((a, b) => a + b));
+  console.log(places.join() === theirs.join() ? "✓" : "✗", area.padEnd(9), places.join(" "));
+}
+console.log("goals in more than one place:", goals.filter((g) => g.activities.length > 1).map((g) => $__bt$__{g.area}: $__{g.goal} ($__{g.activities.join(", ")})$__bt));
+JS
+node check.mjs parse2.mjs || echo "second try: exit $?"
+node check.mjs || echo "last version: exit $?"
+node places.mjs`, expect: ["second try: exit 1", "✓ Kitchen   read 1 2 0 3", "✗ Office    read 1 0 1 2", "last version: exit 1", "✓ Office    1 0 2 3"] }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**لاقي السطر:** من غير ما تشغّل حاجة، قول النسخة التانية ([[parse2.mjs]]) هتقرا كام هدف من النص ده، وأنهي سطر هيتنسى. وبعدين احفظه [[guide.txt]] في فولدر جديد وشغّل [[check.mjs]] بالنسختين.
+
+~~~text guide.txt
+How to read this guide
+     Level                   Goal                    Activity
+L1          Opens the window in the morning        a0
+Area: Kitchen
+     Level                   Goal                    Activity
+L1          Names the knives and points to them    a1
+L2          Checks the oven with the printed list  a2
+            and writes down what is missing
+L2          Checks the cold room every Sunday morning a3
+Area: Office
+     Level                   Goal                    Activity
+L1          Answers the phone with the club name   a1
+L3          Plans the yearly repair of the printer a2, a4
+            and compares three offers
+Annex: goals in numbers
+  Area      L1       L2       L3      All
+Kitchen     1        2        0       3
+Office      1        0        2       3
+~~~`, done: "توقّعت الرقم واسم الهدف اللي ضاع، وطلعوا صح.", sol: R`هتقرا **٤**: المثال ([[Opens the window]])، و [[Names the knives]]، و [[Checks the oven]]، و [[Answers the phone]].
+
+~~~text node check.mjs parse2.mjs
+✗ Kitchen   read 1 1 0 2        guide says 1 2 0 3
+✗ Office    read 1 0 0 1        guide says 1 0 2 3
+✗ ?         read 1 0 0 1        guide says 0 0 0 0
+~~~
+
+~~~text node check.mjs
+✓ Kitchen   read 1 2 0 3        guide says 1 2 0 3
+✗ Office    read 1 0 1 2        guide says 1 0 2 3
+~~~
+
+اللي ضاعوا اتنين: [[Checks the cold room every Sunday morning a3]] و [[Plans the yearly repair of the printer a2, a4]]. قبل [[a3]] و [[a2]] مسافة واحدة.
+
+والقديمة قرت ٤ والملحق بيقول ٦. النسخة الأخيرة بتقرا ٥، والسادس هو [[a2, a4]]: هدف في مكانين. [[places.mjs]] بيطلّع الاتنين ✓.` },
+            { lvl: 'تطبيق', t: R`**خلي الفحص يقع بإيدك:** test عمره ما وقع قدامك مش دليل. اعمل ٣ نسخ خربانة من [[guide.txt]]: (١) امسح هدف من Garden، (٢) كرّر هدف في Workshop، (٣) اكتب سطر [[NOTE: closed on Friday]] وسط Kitchen. وشغّل الفحص على كل واحدة، ورجّع الأصل بينهم.`, done: "التلاتة وقعوا، وكل واحدة بشكل مختلف يقولك المشكلة فين.", sol: R`~~~js break.mjs
+import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+const good = fs.readFileSync("guide.txt", "utf8");
+const lines = good.split("\n"), at = (from, text) => lines.findIndex((l, i) => i > lines.findIndex((x) => x.includes(from)) && l.includes(text));
+const change = (i, remove, ...add) => lines.toSpliced(i, remove, ...add).join("\n");
+const cases = {
+  "one goal gone": change(at("Area: Garden", "Keeps the fence"), 1),
+  "one goal twice": change(at("Area: Workshop", "Keeps wood glue"), 0, lines[at("Area: Workshop", "Keeps wood glue")]),
+  "a line we do not know": change(at("Area: Kitchen", "Keeps knives"), 0, "NOTE: closed on Friday"),
+};
+try {
+  for (const [name, text] of Object.entries(cases)) {
+    fs.writeFileSync("guide.txt", text);
+    const run = spawnSync("node", ["check.mjs"], { encoding: "utf8" });
+    const said = (run.stdout + run.stderr).split("\n").filter((l) => /^(✗ (?!Office)|Error)/.test(l)).join("\n  ");
+    console.log($__bt$__{name}: exit $__{run.status}\n  $__{said}$__bt);
+  }
+} finally { fs.writeFileSync("guide.txt", good); }
+~~~
+
+~~~text
+one goal gone: exit 1
+  ✗ Garden    read 9 11 5 25      guide says 10 11 5 26
+one goal twice: exit 1
+  ✗ Workshop  read 11 10 8 29     guide says 10 10 8 28
+a line we do not know: exit 1
+  Error: I do not understand this line: NOTE: closed on Friday
+~~~
+
+الأول والتاني بيتمسكوا بالأرقام، والتالت بـ [[else throw]]. لو شلت الـ [[throw]]، النسخة التالتة هتعدّي خضرا، والملحوظة اللي في الوثيقة محدش هيعرف بيها.
+
+لاحظ كمان إن الفحص **مش** هيمسك هدف اتمسح والتاني اتكرر في نفس القسم والمستوى. الأرقام بتقول «كام»، مش «مين». لو ده يهمك، زوّد فحص تكرار على النص نفسه.` },
+            { lvl: 'تحدي', t: R`**وثيقة تانية، نفس الفكرة:** كشف حساب نصي مخترع: رصيد أول المدة، وعمليات (+ داخل و - خارج)، ورصيد بعد كل عملية، ورصيد آخر المدة. اكتب [[bank.mjs]] بيقراه، ويستخدم الأرصدة نفسها عشان يقول **أنهي سطر** اتقرا غلط، مش بس «فيه غلط».`, done: "مع كشف سليم بيقول OK، ومع رقم متغيّر بيقول رقم السطر.", sol: R`~~~text bank.txt
+Opening balance                       2,500.00
+02 Sep  Salary              6,000.00  8,500.00
+03 Sep  Rent               (3,200.00) 5,300.00
+05 Sep  Groceries            (418.35) 4,881.65
+09 Sep  Refund                 120.10  5,001.75
+Closing balance                       5,001.75
+~~~
+
+~~~js bank.mjs
+import fs from "node:fs";
+const cents = (s) => Math.round(Number(s.replace(/[(),]/g, "")) * 100) * (s.startsWith("(") ? -1 : 1);
+const show = (n) => (n / 100).toFixed(2);
+let balance, bad = 0, closed = false;
+fs.readFileSync(process.argv[2] ?? "bank.txt", "utf8").trimEnd().split(/\r?\n/).forEach((line, i) => {
+  const [last, before] = line.match(/\(?[\d,]+\.\d\d\)?/g)?.reverse() ?? [];
+  if (!last) throw new Error($__btline $__{i + 1}: no amount: $__{line}$__bt);
+  if (line.startsWith("Opening")) { balance = cents(last); return; }
+  if (line.startsWith("Closing")) closed = true;
+  const expected = balance + (closed ? 0 : cents(before));
+  if (expected !== cents(last)) { bad++; console.log($__bt✗ line $__{i + 1}: $__{line.trim()}\n    expected $__{show(expected)}, the page says $__{show(cents(last))}$__bt); }
+  balance = cents(last);                               // go on from the page, so one mistake is one line
+});
+if (!closed) { bad++; console.log("✗ the closing balance is missing: is the last page here?"); }
+console.log(bad ? $__bt$__{bad} problem(s)$__bt : "OK, every line agrees with its balance");
+process.exitCode = bad ? 1 : 0;
+~~~
+
+~~~text
+$ node bank.mjs
+OK, every line agrees with its balance
+$ node bank.mjs bad.txt      (418.35 بقت 481.35)
+✗ line 4: 05 Sep  Groceries            (481.35) 4,881.65
+    expected 4818.65, the page says 4881.65
+1 problem(s)
+$ node bank.mjs cut.txt      (من غير آخر سطر)
+✗ the closing balance is missing: is the last page here?
+1 problem(s)
+~~~
+
+ده أقوى من الملحق: الرصيد بعد كل عملية بيفحص **كل سطر لوحده**، فبيقولك المكان بالظبط. والأقواس ([[(3,200.00)]]) معناها سالب في كشوف كتير، ولو نسيتها الرصيد هيقولك من أول سطر فيه. ولو الصفحة الأخيرة ناقصة، السكربت بيقولها: مفيش رصيد آخر المدة.
+
+والحساب بالقروش كأرقام صحيحة، لأن [[0.1 + 0.2]] مش [[0.3]] في JavaScript، والمقارنة كانت هتقع من غير غلطة.` }
+          ]
         }]
     }
 ]);

@@ -13799,6 +13799,11 @@
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
+ "node|افحص القارئ بأرقام الوثيقة نفسها": {
+  "hash": "d9b6559f224f",
+  "date": "2026-12-24",
+  "on": "Windows: Node 24, Chrome 159 print-to-pdf, Poppler 25.12 in alpine, Xpdf 4.06 from Git for Windows; docs: Linux google-chrome and apt forms"
+ },
  "node|اقرا خطأ npm": {
   "hash": "0f102b7227e0",
   "date": "2026-11-03",
