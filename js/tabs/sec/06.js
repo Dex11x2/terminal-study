@@ -1134,6 +1134,322 @@ console.log("old, secret set:", oldList("garbage", "s"), "| old, secret empty:",
 const newVerify = (token, secret) => { if (!secret) throw new Error("JWT_SECRET is not set"); return null; };
 try { newVerify("garbage", ""); console.log("passed"); } catch (e) { console.log("new, secret empty:", e.message); }`, expect: [R`old, secret set: 401 | old, secret empty: 2`, R`new, secret empty: JWT_SECRET is not set`] },
           ],
+        },
+        {
+          cmd: "اختبرت الصلاحيات بحساب أدمن",
+          title: R`كل صفحات المدرب شغالة، لأن اللي بيجرّب أدمن: اختبر السياسة بأضعف حساب`,
+          pre: ["data/policies و auth.uid()", "data/transaction", "sec/1. Broken Access Control"],
+          learn: R`تكتب اختبار صلاحيات بيشتغل جوه transaction بترجع لوحدها، بحساب عادي، وبيعدّ اللي **مينفعش** يتشاف مش بس اللي المفروض يتشاف.`,
+          out: R`بحساب الأدمن مفيش أي مشكلة ظاهرة. وبحساب مدرب مش أدمن: [[other attempts = 2 (want 0)]]، يعني كل مدرب شايف درجات طلاب غيره. وبعد تصليح سطر: [[0]].`,
+          desc: R`منصة كورسات معمل: كل عضو بيشوف محاولاته في الاختبارات، والمدرب بيشوف محاولات طلابه هو بس، والأدمن بيشوف الكل. اتجرّبت كل صفحات المدرب في المتصفح واشتغلت. الحساب اللي اتجرّب بيه كان مدرب **وأدمن** في نفس الوقت.
+
+كل سياسة فيها [[or is_admin()]]، فالتجربة دي كانت هتنجح مهما كان باقي الشرط مكتوب إزاي. وفعلًا كان فيه شرط ناقص.`,
+          example: R`docker run -d --rm --name pg-lab -e POSTGRES_PASSWORD=lab postgres:18
+docker exec -i pg-lab psql -U postgres -q < setup.sql
+docker exec -i pg-lab psql -U postgres -q < test-coach.sql
+docker exec -i pg-lab psql -U postgres -q < fix.sql
+docker exec -i pg-lab psql -U postgres -q < test-coach.sql
+docker stop pg-lab`,
+          try: R`قبل ما تشغّل حاجة: اقرا سياسة [["coach or admin reads"]] في [[setup.sql]] ودوّر على الغلطة بعينك دقيقة. وبعدين شغّل [[test-coach.sql]] وشوف هو لقاها في كام سطر.`,
+          deep: {
+            why: R`تسريب الصلاحيات مالوش شكل. الصفحة بتفتح والجدول مليان والمدرب مبسوط، ومحدش بيقول «أنا شايف زيادة». والحساب اللي بنبني بيه دايمًا أقوى حساب، فهو آخر واحد يكتشفها.`,
+            how: R`أي شرط شكله [[A or B or is_admin()]] مع حساب أدمن بيبقى [[true]] من غير ما Postgres يبص على [[A]] و [[B]]. يعني انت اختبرت [[is_admin()]] ومختبرتش غيرها.
+
+الاختبار الصح فيه تلات حاجات:
+١. **أضعف حساب** يقدر يوصل للصفحة: مدرب ومش أدمن.
+٢. **رقمين لكل قاعدة:** اللي المفروض يشوفه (٢)، واللي مينفعش (٠). الرقم الأول لوحده بينجح مع سياسة مفتوحة للكل.
+٣. **[[row_count]] بعد أي تعديل:** الـ RLS مبترفضش الـ UPDATE، بتخفي الصف، فبيرجع نجاح على صفر صفوف.`,
+            when: R`بعد أي سياسة جديدة أو متعدّلة، وقبل ما تقول «الصلاحيات تمام». وأي مرة جرّبت فيها بحسابك الشخصي: غالبًا هو أدمن.`,
+            mistakes: R`تعمل حساب تجربة وتديله أدمن «عشان أشوف الصفحة». تعدّ المسموح بس. تفهم [[UPDATE 0]] إنها نجحت. تشغّل الاختبار كـ [[postgres]] من غير [[set role]]: الـ superuser بيتخطى الـ RLS كلها. تقرا [[auth.users]] بعد ما بدّلت الدور فيطلع [[permission denied for table users]]. وتسيب صفوف التجربة في القاعدة فالاختبار اللي بعده يطلّع تسريب وهمي (تمرين ٢).`
+          },
+          teach: R`## المعمل: الحاجات اللي Supabase بتديهالك، على Postgres عادي
+
+الدوال والأدوار دي موجودة جاهزة في Supabase ([[anon]] و [[authenticated]] و [[auth.uid()]]). بنيناها بإيدنا عشان المعمل يشتغل في كونتينر واحد:
+
+~~~sql setup.sql
+-- the parts Supabase gives you, rebuilt in plain Postgres
+create role anon nologin; create role authenticated nologin;
+create schema auth;
+create table auth.users (id int primary key, email text);
+create function auth.uid() returns int language sql stable as
+  $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::int $$;
+grant usage on schema auth to anon, authenticated;
+
+create table profiles (id int primary key, role text not null default 'member');
+create table coach_members (coach_id int, member_id int, primary key (coach_id, member_id));
+create table attempts (id int primary key, member_id int, quiz text, score int);
+insert into auth.users values (1,'lina@lab.test'),(2,'karim@lab.test'),(3,'sara@lab.test'),(4,'omar@lab.test');
+insert into profiles values (1,'admin'),(2,'member'),(3,'member'),(4,'member');
+insert into coach_members values (1,3),(2,3);
+insert into attempts values (10,3,'html',80),(11,3,'css',65),(12,4,'html',40),(13,4,'css',95);
+
+create function is_admin() returns boolean language sql stable security definer set search_path = '' as
+  $$ select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin') $$;
+
+alter table attempts enable row level security;
+alter table coach_members enable row level security;
+create policy "own links" on coach_members for select using (coach_id = auth.uid() or is_admin());
+create policy "coach or admin reads" on attempts for select
+  using (member_id = auth.uid() or is_admin() or exists (select 1 from coach_members));
+create policy "owner edits unfinished" on attempts for update
+  using (is_admin() or (member_id = auth.uid() and score is null));
+grant select on profiles, coach_members to authenticated;
+grant select, update on attempts to authenticated;
+~~~
+
+الناس: [[lina]] أدمن ومدربة لسارة، و [[karim]] مدرب لسارة **بس** ومش أدمن، و [[sara]] و [[omar]] أعضاء. في Supabase الأرقام دي [[uuid]] والمنطق هو هو.
+
+---
+
+## التجربة اللي خدعتنا
+
+~~~sql
+begin;
+select set_config('request.jwt.claim.sub', '1', true);   -- lina
+set local role authenticated;
+select id, member_id, quiz, score from attempts order by id;
+rollback;
+~~~
+
+~~~text الناتج
+ id | member_id | quiz | score 
+----+-----------+------+-------
+ 10 |         3 | html |    80
+ 11 |         3 | css  |    65
+ 12 |         4 | html |    40
+ 13 |         4 | css  |    95
+(4 rows)
+~~~
+
+لينا أدمن، فالأربع صفوف صح. الصفحة شغالة، والاختبار ده ميقدرش يقولك أي حاجة عن شرط المدرب.
+
+- [[set_config(..., true)]]: بيحط قيمة لحد آخر الـ transaction بس ([[true]] = local). ودي اللي [[auth.uid()]] بتقراها.
+- [[set local role authenticated]]: من هنا انت مش superuser، والـ RLS بدأت تتطبق.
+- [[rollback]]: مفيش حاجة من التجربة هتفضل.
+
+---
+
+## الاختبار اللي بيشوف
+
+~~~sql test-coach.sql
+do $t$
+declare
+  r text := '';
+  n int;
+begin
+  -- read what you need as the owner, before switching role
+  perform 1 from auth.users where id = 2 and email = 'karim@lab.test';
+  if not found then raise exception 'test user is missing'; end if;
+  r := r || format(E'karim role=%s, coach of member 3 only\n', (select role from profiles where id = 2));
+
+  perform set_config('request.jwt.claim.sub', '2', true);
+  execute 'set local role authenticated';
+
+  select count(*) into n from attempts where member_id = 3;
+  r := r || format(E'my member''s attempts = %s (want 2)\n', n);
+  select count(*) into n from attempts where member_id <> 3;
+  r := r || format(E'other attempts        = %s (want 0)\n', n);
+
+  update attempts set score = 100 where id = 10;
+  get diagnostics n = row_count;
+  r := r || format(E'scores i could change = %s (want 0)\n', n);
+
+  begin
+    insert into attempts values (99, 3, 'js', 100);
+    r := r || E'insert a score        = ALLOWED (want refused)\n';
+  exception when others then
+    r := r || format(E'insert a score        = refused: %s\n', sqlerrm);
+  end;
+
+  raise exception E'RESULTS\n%', r;
+end $t$;
+~~~
+
+~~~text الناتج (قبل التصليح)
+ERROR:  RESULTS
+karim role=member, coach of member 3 only
+my member's attempts = 2 (want 2)
+other attempts        = 2 (want 0)
+scores i could change = 0 (want 0)
+insert a score        = refused: permission denied for table attempts
+~~~
+
+**[[other attempts = 2]]**: كريم شايف محاولات عمر، وهو مش طالب عنده. لو كنا عدّينا السطر اللي فوقه بس ([[2 (want 2)]]) كنا هنقول تمام.
+
+| الحتة | ليه كده |
+|---|---|
+| [[do $t$ ... $t$]] | كود plpgsql بيتنفّذ مرة من غير ما تعمل دالة. و [[$t$]] بديل علامات التنصيص عشان النص جواه [[']] |
+| القراية من [[auth.users]] الأول | بعد ما تبدّل الدور هيطلع [[permission denied for table users]] (جربناها) |
+| [[get diagnostics n = row_count]] | كام صف الـ UPDATE لمسه. الأمر نفسه بينجح حتى لو صفر |
+| [[begin ... exception ... end]] جوه البلوك | savepoint: المحاولة اللي بتقع مبتوقّعش باقي الاختبار |
+| [[raise exception]] في الآخر | بيطبع النتايج **وبيرجّع كل حاجة**. عشان كده كلمة [[ERROR]] هنا هي النجاح |
+
+بعده اتأكدنا إن مفيش حاجة فضلت: [[select count(*), max(score) from attempts]] طلّعت [[4]] و [[95]]، زي الأول.
+
+---
+
+## السبب والتصليح
+
+~~~sql
+exists (select 1 from coach_members)
+~~~
+
+الجملة دي بتسأل «فيه أي صف في [[coach_members]]؟»، مش «العضو **ده** طالب عندي؟». كريم ليه صف واحد (سارة)، فالإجابة [[true]] على كل محاولات كل الناس. اللي ناقص ربط بالصف اللي بيتفحص:
+
+~~~sql fix.sql
+drop policy "coach or admin reads" on attempts;
+create policy "coach or admin reads" on attempts for select using (
+  member_id = auth.uid()
+  or is_admin()
+  or exists (select 1 from coach_members c where c.member_id = attempts.member_id and c.coach_id = auth.uid())
+);
+~~~
+
+~~~text نفس الاختبار بعد التصليح
+karim role=member, coach of member 3 only
+my member's attempts = 2 (want 2)
+other attempts        = 0 (want 0)
+scores i could change = 0 (want 0)
+insert a score        = refused: permission denied for table attempts
+~~~
+
+[[attempts.member_id]] مكتوبة بالاسم الكامل بالقصد: جوه [[exists]] فيه جدولين عندهم [[member_id]]، ولو كتبتها لوحدها Postgres هياخد الأقرب. جربناها، و [[pg_policies]] ورّت الشرط اتحفظ [[c.member_id = c.member_id]]، وكريم رجع يشوف محاولتين مش بتوعه.
+
+---
+
+## [[UPDATE 0]] مش رفض ومش نجاح
+
+عمر حاول يغيّر درجته:
+
+~~~text الناتج (psql كعضو 4)
+update attempts set score = 100 where id = 12;
+UPDATE 0
+select id, score from attempts where id = 12;
+ id | score 
+----+-------
+ 12 |    40
+~~~
+
+مفيش error. شرط [[using]] في سياسة الـ UPDATE بيخفي الصف، فالأمر ملقاش حاجة يعدّلها ورجع نجاح. اللي بيرمي error هو [[with check]]، أو صلاحية جدول ناقصة ([[grant]])، أو trigger. فالاختبار لازم يقرا [[row_count]] أو يقرا الصف تاني. وفي الواجهة: [[.update(...).select()]] في supabase-js بيرجّع الصفوف اللي اتغيرت، ولو رجع [[ [] ]] قول للمستخدم إنها محصلتش (من وثائق supabase-js، متجربتش هنا).
+
+---
+
+## إزاي متتكررش
+
+1. ملف اختبار لكل دور، جنب ملف الـ migration، وبيتشغّل في الـ CI على قاعدة معمل.
+2. حساب التجربة في المتصفح: مدرب بس. والأدمن في متصفح تاني.
+3. أي سياسة فيها [[exists]]: دوّر على اسم الجدول الخارجي جواها. لو مش موجود، غالبًا فيه غلطة.
+
+---
+
+## الخلاصة
+
+| السؤال | الإجابة |
+|---|---|
+| بأنهي حساب أجرّب؟ | أضعف واحد يوصل للصفحة |
+| أعدّ إيه؟ | المسموح، **والممنوع** |
+| الـ UPDATE عدّى من غير error؟ | بص على [[row_count]] |
+| عايز أجرّب من غير ما أسيب أثر؟ | [[do]] وفي آخره [[raise exception]] |
+| [[exists]] في سياسة | لازم تتربط بالصف وبـ [[auth.uid()]] |`,
+          lines: [
+            R`قاعدة معمل في كونتينر. [[--rm]] بتمسحها بكل اللي فيها لما تقف. استنى ثانيتين تلاتة لحد ما تقوم.`,
+            R`[[docker exec -i]] بيبعت الملف على الـ stdin بتاع [[psql]]، و [[-q]] بيسكّت رسايل زي [[CREATE TABLE]].`,
+            R`الاختبار قبل التصليح. هيطلع [[ERROR: RESULTS]]، وده المقصود: الـ error هو اللي بيرجّع كل حاجة.`,
+            R`السياسة الجديدة مكان القديمة.`,
+            R`نفس الاختبار بالحرف. مينفعش تغيّر الاختبار مع التصليح، وإلا مش هتعرف مين فيهم اللي غيّر النتيجة.`,
+            R`وقّف القاعدة، و [[--rm]] هتمسحها.`,
+          ],
+          sol: R`الغلطة في [[exists (select 1 from coach_members)]] من غير [[where]]. الاختبار لقاها في سطر واحد: [[other attempts = 2 (want 0)]].
+
+كله اتشغّل على [[postgres:18]]. في Supabase الحقيقي [[auth.uid()]] بترجّع [[uuid]]، وفي الاختبار بتحط كمان [[request.jwt.claims]] كـ JSON فيه [[sub]] و [[role]] لأن النسخة الجديدة بتقرا منه (من وثائق Supabase، متجربتش هنا).`,
+          check: {
+            lang: "sql",
+            setup: R`CREATE TABLE coach_members (coach_id int, member_id int); INSERT INTO coach_members VALUES (2,3),(5,4);
+CREATE TABLE attempts (id int, member_id int); INSERT INTO attempts VALUES (10,3),(11,3),(12,4),(13,4);
+CREATE FUNCTION me() RETURNS int LANGUAGE sql STABLE AS $$ SELECT 2 $$;`,
+            starter: R`-- me() = المدرب رقم 2، وطالبه رقم 3 بس. الشرط ده بيرجّع محاولات كل الناس: اربطه
+SELECT id FROM attempts a
+WHERE EXISTS (SELECT 1 FROM coach_members)
+ORDER BY id;`,
+            expect: [[10], [11]],
+            solution: R`SELECT id FROM attempts a
+WHERE EXISTS (SELECT 1 FROM coach_members c WHERE c.member_id = a.member_id AND c.coach_id = me())
+ORDER BY id;`,
+            ordered: true
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**اكتب اختبار:** نفس الأسلوب لعضو عادي ([[omar]]، رقم 4) وبعده زائر من غير حساب ([[anon]]). المطلوب: مبيشوفش محاولات غيره، ومبيغيّرش درجة خلصت، والزائر ممنوع من الجدول كله.`, done: R`أربع سطور نتايج، ومنهم سطر الزائر فيه نص الخطأ الحقيقي.`, sol: R`~~~sql test-member.sql
+do $t$
+declare r text := ''; n int;
+begin
+  perform set_config('request.jwt.claim.sub', '4', true);
+  execute 'set local role authenticated';
+  select count(*) into n from attempts where member_id <> 4;
+  r := r || format(E'omar:  others'' attempts = %s (want 0)\n', n);
+  update attempts set score = 100 where id = 12;
+  get diagnostics n = row_count;
+  r := r || format(E'omar:  finished scores changed = %s (want 0)\n', n);
+  select score into n from attempts where id = 12;
+  r := r || format(E'omar:  score is still %s (want 40)\n', n);
+
+  execute 'reset role';
+  perform set_config('request.jwt.claim.sub', '', true);
+  execute 'set local role anon';
+  begin
+    select count(*) into n from attempts;
+    r := r || format(E'guest: sees %s rows (want refused)\n', n);
+  exception when insufficient_privilege then
+    r := r || format(E'guest: %s\n', sqlerrm);
+  end;
+  raise exception E'RESULTS\n%', r;
+end $t$;
+~~~
+
+~~~text الناتج
+ERROR:  RESULTS
+omar:  others' attempts = 0 (want 0)
+omar:  finished scores changed = 0 (want 0)
+omar:  score is still 40 (want 40)
+guest: permission denied for table attempts
+~~~
+
+[[reset role]] بيرجّعك لصاحب الجلسة قبل ما تبدأ دور جديد، فكل جزء في الاختبار بيبدأ من نفس المكان. و [[when insufficient_privilege]] بتمسك نوع الخطأ ده بس: لو كتبنا [[when others]] كانت غلطة إملا في اسم الجدول هتتحسب «ممنوع»، والاختبار ينجح للسبب الغلط.` },
+            { lvl: 'تطبيق', t: R`**حقّق:** بعد التصليح حد شغّل الاختبار وقالك «لسه فيه تسريب: [[other_attempts = 2]]». قبل ما تلمس السياسة: إزاي تعرف إن ده تسريب حقيقي ولا بقايا بيانات من تجربة قديمة؟ أعد الموقف بصف زيادة في [[coach_members]].`, done: R`استعلام واحد بيطبع حالة حساب التجربة **جنب** النتيجة في نفس الصف.`, sol: R`~~~sql
+begin;
+insert into coach_members values (2, 4);   -- left over from yesterday's test
+select set_config('request.jwt.claim.sub', '2', true);
+set local role authenticated;
+select (select string_agg(member_id::text, ',' order by member_id) from coach_members) as my_members,
+       (select count(*) from attempts where member_id <> 3) as other_attempts;
+rollback;
+~~~
+
+~~~text الناتج مع الصف الزيادة، وبعده من غيره
+ my_members | other_attempts 
+------------+----------------
+ 3,4        |              2
+
+ my_members | other_attempts 
+------------+----------------
+ 3          |              0
+~~~
+
+في الأولى كريم **فعلًا** مدرب لعمر (٤)، فالسياسة شغالة صح والبيانات هي اللي مش زي ما الاختبار فاكر. عشان كده أي اختبار صلاحيات يطبع حالة المستخدم في نفس سطر النتيجة.
+
+والأحسن إن الاختبار يعمل حالته بنفسه جوه الـ transaction: [[delete from coach_members where coach_id = 2; insert into coach_members values (2, 3);]] قبل ما يبدّل الدور. كده ميعتمدش على اللي سابه حد امبارح. والغلطة المكلفة هنا إنك «تصلّح» سياسة سليمة.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** زميلك بيقول «أنا فاتح الصفحة قدامك أهو كمدرب وشغالة، عايز إيه تاني؟». اكتبله ٣ أسئلة بالترتيب، كل سؤال إجابته بتغيّر رأيه أو رأيك.`, done: R`كل سؤال ليه إجابة تتجاب بأمر أو نظرة، مش برأي.`, sol: R`إجابة نموذجية:
+
+1. **«الحساب ده أدمن كمان؟»** [[select role from profiles where id = ...]]. لو آه، الصفحة كانت هتفتح حتى لو شرط المدرب مكتوب [[false]].
+2. **«كام صف في الجدول ده مش بتاع طلابك؟»** افتح الصفحة وعدّ، أو [[select count(*) ... where member_id <> 3]] بنفس الدور. الصفحة المليانة ممكن تكون مليانة زيادة.
+3. **«لو شلت شرط المدرب من السياسة، مين فينا هيلاحظ؟»** شيله في المعمل وشغّل التجربة بتاعته. لو لسه «شغالة»، يبقى التجربة مش بتختبر الشرط ده أصلًا.
+
+السؤال التالت ينفع لأي اختبار في الدنيا: اكسر الحاجة بالقصد، ولو الاختبار لسه أخضر يبقى بيختبر حاجة تانية.` },
+          ],
+          ref: [
+            { t: "PostgreSQL Docs: Row Security Policies", url: "https://www.postgresql.org/docs/current/ddl-rowsecurity.html" },
+            { t: "Supabase Docs: Row Level Security", url: "https://supabase.com/docs/guides/database/postgres/row-level-security" },
+            { t: "PostgreSQL Docs: GET DIAGNOSTICS", url: "https://www.postgresql.org/docs/current/plpgsql-statements.html#PLPGSQL-STATEMENTS-DIAGNOSTICS" },
+          ],
         }
       ]
     }

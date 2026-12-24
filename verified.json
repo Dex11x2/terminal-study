@@ -18309,6 +18309,11 @@
   "date": "2026-12-24",
   "on": "Node 24 on Windows, docker node:24-alpine (jsonwebtoken 9.0.3), docker compose config"
  },
+ "sec|اختبرت الصلاحيات بحساب أدمن": {
+  "hash": "c6cb8508a7cc",
+  "date": "2026-12-24",
+  "on": "docker postgres:18; docs: Supabase"
+ },
  "sec|الأساسيات": {
   "hash": "5f5efdd77372",
   "date": "2026-10-06",
