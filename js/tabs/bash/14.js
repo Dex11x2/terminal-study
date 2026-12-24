@@ -3167,7 +3167,27 @@ A README.md VERSION a app.js b src
 | تقارن من غير ترتيب ([[sort | uniq]] مرة واحدة في الآخر) | بيخبّي مشكلة الترتيب ومش بيحلّها لو الترتيب نفسه جزء من الناتج. |
 | [[LANG=C]] | أي [[LC_ALL]] أو [[LC_COLLATE]] متظبط في البيئة هيغلبه. [[LC_ALL]] هو الأعلى. |
 
-## ٧. المنع
+## ٧. [[LC_COLLATE]] لوحده
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04 فيه sshd و plocate و locale en_US.UTF-8، كيوزر ali)
+ali@lab:~/x$ printf "b\nA\na\nB\n" > n.txt; LC_COLLATE=C sort n.txt | tr "\n" " "; echo; LC_COLLATE=en_US.UTF-8 sort n.txt | tr "\n" " "; echo
+A B a b
+a A b B
+ali@lab:~/x$ LC_ALL=C LC_COLLATE=en_US.UTF-8 sort n.txt | tr "\n" " "; echo
+A B a b
+ali@lab:~/x$ touch apple Banana cherry; LC_COLLATE=C bash -c "echo [A-Z]*"; LC_COLLATE=en_US.UTF-8 bash -c "echo [A-Z]*"
+Banana
+Banana
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[LC_COLLATE=C sort]] | يغيّر ترتيب المقارنة بس ويسيب باقي اللغة (الأرقام والتواريخ والرسايل): [[A B a b]] |
+| [[LC_COLLATE=en_US.UTF-8 sort]] | ترتيب قاموس: [[a A b B]] |
+| [[LC_ALL=C LC_COLLATE=en_US.UTF-8]] | [[LC_ALL]] بيكسب على أي [[LC_*]] تاني، فطلع ترتيب [[C]]. عشان كده [[LC_ALL=C]] هو اللي يثبّت النتيجة مهما كان معرّف على الجهاز |
+| [[[A-Z]*]] في الـ glob | في bash 5.2 الـ ranges بتمشي بترتيب ASCII ([[globasciiranges]] شغال افتراضيًا)، فـ [[Banana]] بس طلعت في اللغتين ومامسكتش [[apple]] ولا [[cherry]] |
+
+## ٨. المنع
 
 - [[LC_ALL=C]] قدام [[sort]] و [[ls]] و [[comm]] و [[join]] و [[uniq]] في كل سكربت أو CI ناتجه هيتحفظ أو يتقارن.
 - وأنت بتكتب الفحص، شغّله مرة بـ [[LC_ALL=en_US.UTF-8]] ومرة بـ [[LC_ALL=C]]: لو الاتنين نجحوا، مش معتمد على لغة الجهاز. بس بص في [[locale -a]] الأول: لو [[en_US.UTF-8]] مش فيها (زي ubuntu:24.04 فوق)، التجربة الأولى هي [[C]] نفسها والفحص هيعدّي من غير ما يختبر حاجة.`,
