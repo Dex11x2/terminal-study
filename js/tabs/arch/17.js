@@ -4,6 +4,1214 @@ MORE("arch", [
       t: "تصميم حالة التطبيق",
       l: 2,
       n: "undo صح، والقيمة المحسوبة والكاش، وإصدارات صيغة الملف",
+      projects: [
+        { lvl: 'صغير', t: R`سلة محذوفات بترجّع، وبتفضى بعد ٣٠ يوم`, what: R`[[createList(now)]] بتدير ملاحظات: حذف، وترجيع، وقايمة السلة وفاضل كام يوم لكل واحدة، و [[purge()]] بتمسح اللي عدّى عليه ٣٠ يوم. والساعة بتيجي من برّه عشان تختبر ٣٠ يوم في جزء من الثانية. من درس «المصدر والنتيجة المحسوبة».`, done: R`الحذف بيخفي ومبيمسحش، وحذف الملاحظة مرتين مبيبدأش العدّ من الأول، والمسح بيحصل عند ٣٠ يوم بالظبط مش قبلها بمللي ثانية، وترجيع ملاحظة اتمسحت بيطلّع رسالة.`, sol: R`**هتشوف إيه:** تلات ملاحظات، واحدة اتحذفت يوم صفر، وساعة وهمية بنزقّها لحد يوم ٣٠.
+
+~~~js trash.mjs
+import assert from "node:assert/strict";
+const DAY = 24 * 60 * 60 * 1000;
+
+export function createList(now = Date.now) {
+  const items = new Map();                       // id -> { text, deletedAt }
+  const get = id => { if (!items.has(id)) throw new Error("no note with id " + id); return items.get(id); };
+  return {
+    add: (id, text) => void items.set(id, { text, deletedAt: null }),
+    remove: id => { get(id).deletedAt ??= now(); },
+    restore: id => { get(id).deletedAt = null; },
+    visible: () => [...items].filter(([, n]) => n.deletedAt === null).map(([id]) => id),
+    trash: () => [...items].filter(([, n]) => n.deletedAt !== null)
+      .map(([id, n]) => ({ id, daysLeft: Math.max(0, Math.ceil((n.deletedAt + 30 * DAY - now()) / DAY)) })),
+    purge() {
+      const gone = [...items].filter(([, n]) => n.deletedAt !== null && now() - n.deletedAt >= 30 * DAY).map(([id]) => id);
+      for (const id of gone) items.delete(id);
+      return gone;
+    },
+  };
+}
+
+let today = Date.UTC(2030, 0, 1);                // our clock: the test moves it by hand
+const list = createList(() => today);
+for (const id of ["shop", "trip", "books"]) list.add(id, "note about " + id);
+list.remove("trip");
+console.log("day  0  visible:", list.visible().join(" "), "| trash:", JSON.stringify(list.trash()));
+today += 10 * DAY;
+list.remove("books"); list.remove("trip");       // trip is already in the trash: its date must not start again
+console.log("day 10  trash:", JSON.stringify(list.trash()));
+list.restore("books");
+today += 20 * DAY - 1;
+console.log("one ms before day 30, purged:", JSON.stringify(list.purge()));
+today += 1;
+console.log("day 30, purged:", JSON.stringify(list.purge()), "| visible:", list.visible().join(" "));
+assert.throws(() => list.restore("trip"), /no note with id trip/);
+assert.deepEqual(list.purge(), []);
+console.log("restoring a purged note is refused, a second purge does nothing");
+~~~
+
+~~~text الناتج: node trash.mjs
+day  0  visible: shop books | trash: [{"id":"trip","daysLeft":30}]
+day 10  trash: [{"id":"trip","daysLeft":20},{"id":"books","daysLeft":30}]
+one ms before day 30, purged: []
+day 30, purged: ["trip"] | visible: shop books
+restoring a purged note is refused, a second purge does nothing
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- **مصدر واحد:** [[deletedAt]]. «محذوفة ولا لأ» و «فاضل كام يوم» و «تتمسح ولا لأ» كلهم بيتحسبوا منه. لو خزّنت كمان [[isDeleted]] و [[daysLeft]]، الأول هينسى يتحدّث مع الترجيع، والتاني بيبقى غلط تاني يوم من غير ما حد يلمسه.
+- [[now = Date.now]]: الساعة parameter. البرنامج الحقيقي بيسيبها، والاختبار بيدّيها دالة بترجّع [[today]] بتاعته. من غير كده اختبار الـ ٣٠ يوم محتاج ٣٠ يوم.
+- [[deletedAt ??= now()]]: بتكتب لو القيمة [[null]] بس. لو كتبت [[=]]، الحذف التاني (ضغطة مكررة، أو جهاز تاني بعت نفس الأمر) هيبدأ العدّ من الأول.
+- [[Math.ceil]]: فاضل نص يوم = بنقول «يوم»، مش «صفر» والملاحظة لسه موجودة.
+- [[purge]] بترجّع اللي مسحته، فتقدر تكتبه في اللوج. ولو اتشغلت مرتين ورا بعض، التانية مبتعملش حاجة، فينفع تتحط في cron.
+
+**في قاعدة بيانات** نفس الفكرة عمود [[deleted_at]]. والخطر إن كل استعلام لازم يفتكر [[WHERE deleted_at IS NULL]]، فاعملها view واحدة يقرا منها الكل.` },
+        { lvl: 'صغير', t: R`كاش بيفتّش على نفسه`, what: R`[[memo(name, compute, options)]] بتلف أي دالة وتفتكر نتايجها: ليها حجم أقصى، وبتعدّ كام مرة نفعت، وكل كذا نداء بتحسب من جديد وتقارن وتصرّخ لو الكاش كداب. من درس «المصدر والنتيجة المحسوبة».`, done: R`الكاش مبيعدّيش الحجم الأقصى، وبيرمي **الأقدم استخدامًا** مش الأقدم دخولًا، والتفتيش مسك دالة بتقرا متغيّر من برّه، وبعد ما المتغيّر بقى argument مفيش غلط.`, sol: R`**هتشوف إيه:** تلات استخدامات: واحد سليم، وواحد فيه الغلطة المشهورة والكاش بيمسكها، والإصلاح.
+
+~~~js memo.mjs
+import { isDeepStrictEqual } from "node:util";
+
+export function memo(name, compute, { size = 100, checkEvery = 0 } = {}) {
+  const box = new Map();
+  let calls = 0;
+  const stats = { hits: 0, misses: 0, wrong: 0 };
+  const get = (...args) => {
+    calls++;
+    const key = JSON.stringify(args);
+    if (!box.has(key)) {
+      stats.misses++;
+      const value = compute(...args);
+      box.set(key, value);
+      if (box.size > size) box.delete(box.keys().next().value);
+      return value;
+    }
+    stats.hits++;
+    const value = box.get(key);
+    box.delete(key); box.set(key, value);              // used now, so it is the last one to be dropped
+    if (checkEvery && calls % checkEvery === 0) {
+      const fresh = compute(...args);
+      if (!isDeepStrictEqual(fresh, value)) {
+        stats.wrong++;
+        console.log("CACHE WRONG:", name + key, "kept", JSON.stringify(value), "but fresh is", JSON.stringify(fresh));
+        box.set(key, fresh);
+        return fresh;
+      }
+    }
+    return value;
+  };
+  return Object.assign(get, { stats });
+}
+
+// a good use: the answer depends on the arguments only
+const shipping = memo("shipping", (city, kilos) => ({ city, price: (city === "Asyut" ? 60 : 40) + kilos * 5 }), { size: 2, checkEvery: 1 });
+shipping("Cairo", 2); shipping("Asyut", 1); shipping("Cairo", 2); shipping("Tanta", 3); shipping("Cairo", 2); shipping("Asyut", 1);
+console.log("shipping:", JSON.stringify(shipping.stats));
+
+// a bad use: the answer also reads something that is not an argument
+let tax = 0.14;
+const withTax = memo("withTax", price => Math.round(price * (1 + tax) * 100) / 100, { checkEvery: 2 });
+withTax(100); withTax(100);
+tax = 0.1;
+console.log("after the tax changed:", withTax(100), withTax(100), withTax(100));
+console.log("withTax: ", JSON.stringify(withTax.stats));
+
+// the fix: everything the answer reads is an argument
+const fixed = memo("fixed", (price, tax) => Math.round(price * (1 + tax) * 100) / 100, { checkEvery: 1 });
+console.log("fixed:", fixed(100, 0.14), fixed(100, 0.14), fixed(100, 0.1), JSON.stringify(fixed.stats));
+~~~
+
+~~~text الناتج: node memo.mjs
+shipping: {"hits":2,"misses":4,"wrong":0}
+CACHE WRONG: withTax[100] kept 114 but fresh is 110
+after the tax changed: 114 110 110
+withTax:  {"hits":4,"misses":1,"wrong":1}
+fixed: 114 114 110 {"hits":1,"misses":2,"wrong":0}
+~~~
+
+**اقرا السطور بالترتيب:**
+
+- [[shipping]]: ست نداءات والحجم ٢. «القاهرة» نفعت مرتين لأنها كل ما تتسأل بترجع لآخر الصف. و «أسيوط» اترمت لما «طنطا» دخلت، فاتحسبت تاني: ٤ حسابات.
+- [[withTax]]: الضريبة اتغيّرت من 0.14 لـ 0.1. أول نداء بعد التغيير رجّع **114 القديمة** من غير أي صوت، والتاني كان دوره في التفتيش فمسكها وصلّحها.
+- [[fixed]]: الضريبة بقت argument، فسعر بضريبة تانية بقى مفتاح تاني، والتفتيش على كل نداء ملقاش حاجة.
+
+**كل حتة بتعمل إيه:**
+
+- [[JSON.stringify(args)]] هو المفتاح. كفاية للنصوص والأرقام والـ objects البسيطة. ومينفعش لـ [[Map]] (بتبقى [[{}]]) ولا لدوال، و [[{a, b}]] غير [[{b, a}]].
+- الـ [[Map]] بتحافظ على ترتيب الدخول. فامسح وضيف تاني = «روح لآخر الصف»، وأول مفتاح ([[keys().next().value]]) هو الأقدم استخدامًا. ده LRU في سطرين.
+- [[checkEvery]]: في التطوير خليها 1 (كل نداء)، وعلى السيرفر رقم كبير أو صفر. التفتيش بيحسب من جديد، فـ 1 معناها إنك دفعت تمن الحساب **والكاش**.
+- [[isDeepStrictEqual]] مش [[===]]، لأن كل حساب بيرجّع object جديد حتى لو نفس القيم.
+
+**متنساش:** القيمة اللي راجعة هي نفس الـ object اللي في الكاش. لو اللي نادى عدّل فيها، بوّظها للي بعده. جمّدها بـ [[Object.freeze]] لو مش واثق.` },
+        { lvl: 'متوسط', t: R`سلة شرا: كوبون بشرط، وشحن، وتراجع`, what: R`صفحة سلة: زوّد وقلل، وكوبون محتاج مبلغ معيّن، وشحن مجاني فوق ٤٠٠ جنيه، وتراجع وإعادة. الـ state فيها **اختيارات الزبون بس**، وكل رقم على الشاشة محسوب. من درسين «المصدر والنتيجة المحسوبة» و «undo و redo».`, done: R`الكوبون بيشتغل لوحده لما المبلغ يكمل ويقف لو قلّ، وتراجع واحد بيلغي مجموعة ضغطات «+» ورا بعض على نفس المنتج، وكوبون غلط مبيلمسش السلة، و [[node --test]] ناجح.`, sol: R`**هتشوف إيه:** حط شنطة وكوبون [[BIG20]]: هيقولك فاضل كام. زوّد شنطة: الخصم اشتغل والشحن بقى صفر من غير ما تعمل حاجة. واضغط تراجع وبص على الكلام اللي على الزرار.
+
+~~~view 560 السلة الشكل النهائي
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سلة الشرا</title>
+<style>
+body { font: 16px/1.6 system-ui, sans-serif; margin: 16px; max-width: 460px; color: #0f172a }
+h1 { font-size: 22px; margin: 0 0 8px }
+button, input { font: inherit; padding: 4px 12px }
+input { width: 9em }
+ul { list-style: none; padding: 0 }
+li { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid #e2e8f0 }
+li span:first-child { flex: 1 }
+b { min-width: 2ch; text-align: center }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; background: #f1f5f9; border-radius: 12px; padding: 12px }
+dd { margin: 0; text-align: end }
+.total { font-weight: 700; font-size: 19px }
+</style>
+</head>
+<body>
+<h1>سلة الشرا</h1>
+<ul id="shelf"></ul>
+<form id="couponForm"><label>كوبون <input id="code" dir="ltr" placeholder="TEN أو BIG20" autocomplete="off"></label> <button>طبّق</button> <button type="button" id="noCoupon">شيله</button></form>
+<dl id="sums"></dl>
+<p><button id="undo"></button> <button id="redo"></button></p>
+<p id="say" role="status"></p>
+<script>
+// the lesson's History, without preview: every change here is one step
+class History {
+  constructor(state) { this.state = state; this.past = []; this.future = []; }
+  change(name, next, { merge = false } = {}) {
+    if (next === this.state) return;
+    const last = this.past.at(-1);
+    if (merge && last?.name === name && this.future.length === 0) last.after = next;
+    else this.past.push({ name, before: this.state, after: next });
+    this.state = next; this.future = [];
+  }
+  undo() { const s = this.past.pop(); if (s) { this.future.push(s); this.state = s.before; } return s?.name; }
+  redo() { const s = this.future.pop(); if (s) { this.past.push(s); this.state = s.after; } return s?.name; }
+}
+if (typeof module !== "undefined") module.exports = { History };
+</script>
+<script>
+// the source: what the customer chose. Prices are in piastres (whole numbers), so 0.1 + 0.2 never happens
+const PRODUCTS = { mug: { name: "كوباية", price: 8550 }, bag: { name: "شنطة", price: 32000 }, pen: { name: "قلم", price: 1525 } };
+const COUPONS = { TEN: { percent: 10, from: 0 }, BIG20: { percent: 20, from: 50000 } };
+const EMPTY = { counts: {}, coupon: null };
+
+const setCount = (cart, id, count) => {
+  if (!PRODUCTS[id]) throw new Error("no product " + id);
+  const { [id]: old = 0, ...rest } = cart.counts, wanted = Math.max(0, Math.min(99, count));
+  if (wanted === old) return cart;
+  return { ...cart, counts: wanted === 0 ? rest : { ...cart.counts, [id]: wanted } };
+};
+const setCoupon = (cart, code) => {
+  if (code !== null && !COUPONS[code]) throw new Error("no coupon " + code);
+  return code === cart.coupon ? cart : { ...cart, coupon: code };
+};
+// everything on the screen: always computed, never stored
+function summary({ counts, coupon }) {
+  const lines = Object.entries(counts).map(([id, count]) => ({ id, name: PRODUCTS[id].name, count, total: PRODUCTS[id].price * count }));
+  const subtotal = lines.reduce((sum, line) => sum + line.total, 0), rule = COUPONS[coupon];
+  const missing = rule ? Math.max(0, rule.from - subtotal) : 0;
+  const discount = rule && missing === 0 ? Math.round(subtotal * rule.percent / 100) : 0;
+  const shipping = subtotal === 0 || subtotal - discount >= 40000 ? 0 : 5000;
+  return { lines, subtotal, discount, missing, shipping, total: subtotal - discount + shipping };
+}
+if (typeof module !== "undefined") module.exports = { PRODUCTS, COUPONS, EMPTY, setCount, setCoupon, summary };
+</script>
+<script>
+const $ = id => document.getElementById(id), history_ = new History(EMPTY);
+const money = piastres => "\u2066" + (piastres / 100).toFixed(2) + "\u2069 جنيه";   // the two marks keep the minus on the left of the number
+const names = { coupon: "الكوبون" };
+for (const [id, p] of Object.entries(PRODUCTS)) names["count " + id] = "عدد " + p.name;
+
+function draw() {
+  const cart = history_.state, s = summary(cart);
+  $("shelf").innerHTML = Object.entries(PRODUCTS).map(([id, p]) =>
+    '<li><span>' + p.name + " (" + money(p.price) + ')</span><button data-id="' + id + '" data-by="-1" aria-label="قلل ' + p.name + '">−</button><b>' + (cart.counts[id] ?? 0) + '</b><button data-id="' + id + '" data-by="1" aria-label="زوّد ' + p.name + '">+</button></li>').join("");
+  const rows = [["المجموع", s.subtotal], ["الخصم" + (cart.coupon ? " (" + cart.coupon + ")" : ""), -s.discount], ["الشحن", s.shipping], ["الإجمالي", s.total]];
+  $("sums").innerHTML = rows.map(([name, value], i) => "<dt" + (i === 3 ? ' class="total"' : "") + ">" + name + "</dt><dd" + (i === 3 ? ' class="total"' : "") + ">" + money(value || 0) + "</dd>").join("");
+  $("say").textContent = s.missing ? "زوّد بـ " + money(s.missing) + " والكوبون يشتغل." : "";
+  for (const [id, word, list] of [["undo", "تراجع", history_.past], ["redo", "إعادة", history_.future]]) {
+    $(id).disabled = !list.length;
+    $(id).textContent = word + (list.length ? ": " + names[list.at(-1).name] : "");
+  }
+}
+$("shelf").onclick = e => {
+  const { id, by } = e.target.dataset;
+  if (!id) return;
+  history_.change("count " + id, setCount(history_.state, id, (history_.state.counts[id] ?? 0) + Number(by)), { merge: true });
+  draw();
+  $("shelf").querySelector('[data-id="' + id + '"][data-by="' + by + '"]').focus();
+};
+$("couponForm").onsubmit = e => {
+  e.preventDefault();
+  try { history_.change("coupon", setCoupon(history_.state, $("code").value.trim().toUpperCase())); draw(); }
+  catch { $("say").textContent = "الكوبون ده مش موجود."; }
+};
+$("noCoupon").onclick = () => { history_.change("coupon", setCoupon(history_.state, null)); draw(); };
+$("undo").onclick = () => { history_.undo(); draw(); };
+$("redo").onclick = () => { history_.redo(); draw(); };
+draw();
+</script>
+</body>
+</html>
+~~~
+
+~~~js history.js
+// the lesson's History, without preview: every change here is one step
+class History {
+  constructor(state) { this.state = state; this.past = []; this.future = []; }
+  change(name, next, { merge = false } = {}) {
+    if (next === this.state) return;
+    const last = this.past.at(-1);
+    if (merge && last?.name === name && this.future.length === 0) last.after = next;
+    else this.past.push({ name, before: this.state, after: next });
+    this.state = next; this.future = [];
+  }
+  undo() { const s = this.past.pop(); if (s) { this.future.push(s); this.state = s.before; } return s?.name; }
+  redo() { const s = this.future.pop(); if (s) { this.past.push(s); this.state = s.after; } return s?.name; }
+}
+if (typeof module !== "undefined") module.exports = { History };
+~~~
+
+~~~js cart.js
+// the source: what the customer chose. Prices are in piastres (whole numbers), so 0.1 + 0.2 never happens
+const PRODUCTS = { mug: { name: "كوباية", price: 8550 }, bag: { name: "شنطة", price: 32000 }, pen: { name: "قلم", price: 1525 } };
+const COUPONS = { TEN: { percent: 10, from: 0 }, BIG20: { percent: 20, from: 50000 } };
+const EMPTY = { counts: {}, coupon: null };
+
+const setCount = (cart, id, count) => {
+  if (!PRODUCTS[id]) throw new Error("no product " + id);
+  const { [id]: old = 0, ...rest } = cart.counts, wanted = Math.max(0, Math.min(99, count));
+  if (wanted === old) return cart;
+  return { ...cart, counts: wanted === 0 ? rest : { ...cart.counts, [id]: wanted } };
+};
+const setCoupon = (cart, code) => {
+  if (code !== null && !COUPONS[code]) throw new Error("no coupon " + code);
+  return code === cart.coupon ? cart : { ...cart, coupon: code };
+};
+// everything on the screen: always computed, never stored
+function summary({ counts, coupon }) {
+  const lines = Object.entries(counts).map(([id, count]) => ({ id, name: PRODUCTS[id].name, count, total: PRODUCTS[id].price * count }));
+  const subtotal = lines.reduce((sum, line) => sum + line.total, 0), rule = COUPONS[coupon];
+  const missing = rule ? Math.max(0, rule.from - subtotal) : 0;
+  const discount = rule && missing === 0 ? Math.round(subtotal * rule.percent / 100) : 0;
+  const shipping = subtotal === 0 || subtotal - discount >= 40000 ? 0 : 5000;
+  return { lines, subtotal, discount, missing, shipping, total: subtotal - discount + shipping };
+}
+if (typeof module !== "undefined") module.exports = { PRODUCTS, COUPONS, EMPTY, setCount, setCoupon, summary };
+~~~
+
+~~~js cart.test.js
+const test = require("node:test"), assert = require("node:assert/strict");
+const { PRODUCTS, EMPTY, setCount, setCoupon, summary } = require("./cart.js");
+const { History } = require("./history.js");
+const pick = ({ subtotal, discount, missing, shipping, total }) => ({ subtotal, discount, missing, shipping, total });
+
+test("a coupon that needs 500 pounds waits, works, then waits again", () => {
+  let cart = setCoupon(setCount(EMPTY, "bag", 1), "BIG20");
+  assert.deepEqual(pick(summary(cart)), { subtotal: 32000, discount: 0, missing: 18000, shipping: 5000, total: 37000 });
+  cart = setCount(cart, "bag", 2);
+  assert.deepEqual(pick(summary(cart)), { subtotal: 64000, discount: 12800, missing: 0, shipping: 0, total: 51200 });
+  cart = setCount(cart, "bag", 1);
+  assert.equal(summary(cart).discount, 0);
+});
+test("the discount can bring the shipping back", () => {
+  const cart = setCount(setCount(EMPTY, "bag", 1), "mug", 1);
+  assert.equal(summary(cart).shipping, 0);
+  assert.equal(summary(setCoupon(cart, "TEN")).shipping, 5000);
+});
+test("wrong input does not touch the cart, and count 0 removes the line", () => {
+  const cart = setCount(EMPTY, "pen", 3);
+  assert.throws(() => setCoupon(cart, "FREE"), /no coupon FREE/);
+  assert.throws(() => setCount(cart, "car", 1), /no product car/);
+  assert.deepEqual(setCount(cart, "pen", 0), EMPTY);
+  assert.equal(setCount(cart, "pen", 3), cart);
+});
+test("300 random changes: undo all gives the empty cart, redo all gives the same summary", () => {
+  let seed = 2;
+  const random = n => (seed = (seed * 1103515245 + 12345) % 2147483648) % 9973 % n;
+  const history = new History(EMPTY), ids = Object.keys(PRODUCTS);
+  for (let i = 0; i < 300; i++) {
+    const id = ids[random(3)];
+    if (random(4) === 0) history.change("coupon", setCoupon(history.state, [null, "TEN", "BIG20"][random(3)]));
+    else history.change("count " + id, setCount(history.state, id, random(6)), { merge: true });
+  }
+  const end = summary(history.state);
+  while (history.undo()); assert.deepEqual(history.state, EMPTY);
+  while (history.redo()); assert.deepEqual(summary(history.state), end);
+});
+~~~
+
+~~~html index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سلة الشرا</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>سلة الشرا</h1>
+<ul id="shelf"></ul>
+<form id="couponForm"><label>كوبون <input id="code" dir="ltr" placeholder="TEN أو BIG20" autocomplete="off"></label> <button>طبّق</button> <button type="button" id="noCoupon">شيله</button></form>
+<dl id="sums"></dl>
+<p><button id="undo"></button> <button id="redo"></button></p>
+<p id="say" role="status"></p>
+<script src="history.js"></script>
+<script src="cart.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+~~~
+
+~~~css style.css
+body { font: 16px/1.6 system-ui, sans-serif; margin: 16px; max-width: 460px; color: #0f172a }
+h1 { font-size: 22px; margin: 0 0 8px }
+button, input { font: inherit; padding: 4px 12px }
+input { width: 9em }
+ul { list-style: none; padding: 0 }
+li { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid #e2e8f0 }
+li span:first-child { flex: 1 }
+b { min-width: 2ch; text-align: center }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 20px; background: #f1f5f9; border-radius: 12px; padding: 12px }
+dd { margin: 0; text-align: end }
+.total { font-weight: 700; font-size: 19px }
+~~~
+
+~~~js app.js
+const $ = id => document.getElementById(id), history_ = new History(EMPTY);
+const money = piastres => "\u2066" + (piastres / 100).toFixed(2) + "\u2069 جنيه";   // the two marks keep the minus on the left of the number
+const names = { coupon: "الكوبون" };
+for (const [id, p] of Object.entries(PRODUCTS)) names["count " + id] = "عدد " + p.name;
+
+function draw() {
+  const cart = history_.state, s = summary(cart);
+  $("shelf").innerHTML = Object.entries(PRODUCTS).map(([id, p]) =>
+    '<li><span>' + p.name + " (" + money(p.price) + ')</span><button data-id="' + id + '" data-by="-1" aria-label="قلل ' + p.name + '">−</button><b>' + (cart.counts[id] ?? 0) + '</b><button data-id="' + id + '" data-by="1" aria-label="زوّد ' + p.name + '">+</button></li>').join("");
+  const rows = [["المجموع", s.subtotal], ["الخصم" + (cart.coupon ? " (" + cart.coupon + ")" : ""), -s.discount], ["الشحن", s.shipping], ["الإجمالي", s.total]];
+  $("sums").innerHTML = rows.map(([name, value], i) => "<dt" + (i === 3 ? ' class="total"' : "") + ">" + name + "</dt><dd" + (i === 3 ? ' class="total"' : "") + ">" + money(value || 0) + "</dd>").join("");
+  $("say").textContent = s.missing ? "زوّد بـ " + money(s.missing) + " والكوبون يشتغل." : "";
+  for (const [id, word, list] of [["undo", "تراجع", history_.past], ["redo", "إعادة", history_.future]]) {
+    $(id).disabled = !list.length;
+    $(id).textContent = word + (list.length ? ": " + names[list.at(-1).name] : "");
+  }
+}
+$("shelf").onclick = e => {
+  const { id, by } = e.target.dataset;
+  if (!id) return;
+  history_.change("count " + id, setCount(history_.state, id, (history_.state.counts[id] ?? 0) + Number(by)), { merge: true });
+  draw();
+  $("shelf").querySelector('[data-id="' + id + '"][data-by="' + by + '"]').focus();
+};
+$("couponForm").onsubmit = e => {
+  e.preventDefault();
+  try { history_.change("coupon", setCoupon(history_.state, $("code").value.trim().toUpperCase())); draw(); }
+  catch { $("say").textContent = "الكوبون ده مش موجود."; }
+};
+$("noCoupon").onclick = () => { history_.change("coupon", setCoupon(history_.state, null)); draw(); };
+$("undo").onclick = () => { history_.undo(); draw(); };
+$("redo").onclick = () => { history_.redo(); draw(); };
+draw();
+~~~
+
+~~~text الناتج: node --test cart.test.js (شيلنا الأوقات)
+✔ a coupon that needs 500 pounds waits, works, then waits again
+✔ the discount can bring the shipping back
+✔ wrong input does not touch the cart, and count 0 removes the line
+✔ 300 random changes: undo all gives the empty cart, redo all gives the same summary
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- **المصدر حاجتين:** [[counts]] و [[coupon]]. الخصم والشحن والإجمالي مش متخزنين، فالكوبون اللي «لسه مش كامل» بيشتغل لوحده مع أول ضغطة تكمّل المبلغ. لو كنت خزّنت [[discount]]، كنت هتفتكر تحدّثه في الزيادة، وتنساه في النقصان أو في التراجع.
+- **التراجع بيخزّن المصدر بس**، والباقي بيتحسب بعده. مفيش حالة اسمها «رجّعت العدد والإجمالي فضل قديم».
+- **الأسعار بالقرش**: أرقام صحيحة، والتقريب في مكان واحد ([[Math.round]] في الخصم)، والقسمة على ١٠٠ للعرض بس.
+- [[setCount]] و [[setCoupon]] بيرجّعوا **نفس الـ object** لو مفيش تغيير، و [[change]] بتقارن بـ [[===]]. فالضغط على «−» والعدد صفر مبيعملش خطوة تراجع فاضية.
+- [[{ merge: true }]] على العدد: خمس ضغطات «+» على نفس المنتج خطوة واحدة. والكوبون من غير دمج، لأن كل كوبون قرار لوحده.
+- التقليل بيمسح السطر خالص عند الصفر ([[rest]])، فالسلة الفاضية بعد التراجع **تساوي** [[EMPTY]]، وده اللي الاختبار الأخير بيتأكد منه بعد ٣٠٠ تغيير.
+- الاختبار التاني بيوريك حالة مش واضحة: كوبون ١٠٪ نزّل المبلغ تحت ٤٠٠، فالشحن رجع. ده قرار شغل، واسأل صاحب المتجر فيه، بس المهم إنه مكتوب في سطر واحد.
+- [[\u2066]] و [[\u2069]] في [[money]]: علامتين مش باينين بيقولوا للمتصفح «اللي جوه شمال ليمين». من غيرهم علامة السالب بتظهر بعد الرقم في صفحة عربي.
+
+**على السيرفر:** اعمل نفس الحسبة هناك من [[counts]] و [[coupon]] بس. لو السيرفر صدّق [[total]] جاي من الصفحة، أي حد يقدر يدفع جنيه.
+
+**اتجرّب في Chrome:** شنطة و [[BIG20]]: خصم صفر و «زوّد بـ 180.00 جنيه». شنطة تانية: خصم 128 وشحن صفر وإجمالي 512. تراجع: رجعت لـ 370 والرسالة رجعت. وكوبون [[NOPE]] ظهرت رسالته والأرقام متغيّرتش. وخمس ضغطات على القلم زوّدوا خطوة واحدة.` },
+        { lvl: 'متوسط', t: R`أداة بترقّي فولدر ملاحظات لآخر إصدار`, what: R`[[node migrate.mjs notes]] بتعدّي على كل ملف JSON وترقّيه من أي إصدار قديم للحالي، وبتاخد نسخة احتياطي، ومبتوقفش عند ملف بايظ. ومعاها [[--dry]] تقول هتعمل إيه من غير ما تلمس حاجة. من درس «إصدارات صيغة الملف».`, done: R`الملف البايظ والملف الأجدد من البرنامج بيفضلوا زي ما هم بالحرف وبيظهروا في الناتج، وكود الخروج 1 لو فيه ملف اتساب، والتشغيل التاني مبيغيّرش حاجة ومبيكتبش فوق النسخة الاحتياطي، والحقول اللي البرنامج ميعرفهاش مبتضيعش.`, sol: R`**هتشوف إيه:** خمس ملفات: واحد من غير رقم إصدار، وواحد إصدار ٢، وواحد جاهز، وواحد من المستقبل، وواحد مقطوع في نصه. الأداة بتشتغل تجربة، وبعدين بجد، وبعدين مرة تانية.
+
+~~~js make-old.mjs
+import { mkdirSync, writeFileSync } from "node:fs";
+mkdirSync("notes", { recursive: true });
+const write = (name, data) => writeFileSync("notes/" + name, typeof data === "string" ? data : JSON.stringify(data));
+write("shopping.json", { title: "shopping", text: "milk\nbread", tags: "home,food" });                       // version 1 had no version field
+write("trip.json", { version: 2, title: "trip", text: "book the train", tags: ["travel"], extra: { color: "blue" } });
+write("done.json", { version: 3, title: "done", blocks: [{ type: "text", text: "nothing to do" }], tags: [] });
+write("future.json", { version: 7, title: "from a newer program" });
+write("cut.json", '{"title":"cut in the mid');
+~~~
+
+~~~js migrate.mjs
+import { readdirSync, readFileSync, writeFileSync, renameSync, mkdirSync, copyFileSync, constants } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const CURRENT = 3;
+const upgrades = {
+  1: note => ({ ...note, version: 2, tags: (note.tags ?? "").split(",").filter(Boolean) }),
+  2: ({ text, ...note }) => ({ ...note, version: 3, blocks: text ? [{ type: "text", text }] : [] }),
+};
+export function upgrade(note) {
+  if (note === null || typeof note !== "object" || Array.isArray(note)) throw new Error("not a note");
+  let version = note.version ?? 1;
+  if (!Number.isInteger(version) || version < 1) throw new Error("bad version: " + JSON.stringify(version));
+  if (version > CURRENT) throw new Error("version " + version + " is newer than this program (" + CURRENT + ")");
+  while (version < CURRENT) { note = upgrades[version](note); version = note.version; }
+  return note;
+}
+
+function run(folder, dry) {
+  const backup = join(folder, "backup");
+  const count = { same: 0, upgraded: 0, failed: 0 };
+  for (const name of readdirSync(folder).filter(n => n.endsWith(".json")).sort()) {
+    const path = join(folder, name);
+    try {
+      const old = JSON.parse(readFileSync(path, "utf8")), next = upgrade(old);
+      if (next === old) { count.same++; continue; }
+      if (!dry) {
+        mkdirSync(backup, { recursive: true });
+        try { copyFileSync(path, join(backup, name), constants.COPYFILE_EXCL); }   // never write over an older backup
+        catch (error) { if (error.code !== "EEXIST") throw error; }
+        writeFileSync(path + ".tmp", JSON.stringify(next, null, 2));
+        renameSync(path + ".tmp", path);
+      }
+      count.upgraded++;
+      console.log((dry ? "would upgrade " : "upgraded ") + name + ": " + (old.version ?? 1) + " -> " + CURRENT);
+    } catch (error) {
+      count.failed++;
+      console.log("SKIPPED " + name + ": " + error.message);
+    }
+  }
+  console.log(JSON.stringify(count));
+  return count.failed ? 1 : 0;
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [folder, flag] = process.argv.slice(2);
+  if (!folder || (flag && flag !== "--dry")) { console.error("usage: node migrate.mjs <folder> [--dry]"); process.exitCode = 2; }
+  else process.exitCode = run(folder, flag === "--dry");
+}
+~~~
+
+~~~js migrate.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { upgrade, CURRENT } from "./migrate.mjs";
+
+test("one saved example of every old version still opens", () => {
+  assert.deepEqual(upgrade({ title: "a", text: "x", tags: "p,q" }), { title: "a", version: 3, tags: ["p", "q"], blocks: [{ type: "text", text: "x" }] });
+  assert.deepEqual(upgrade({ version: 2, title: "a", text: "", tags: [] }), { version: 3, title: "a", tags: [], blocks: [] });
+});
+test("fields we do not know are kept", () => assert.equal(upgrade({ version: 2, text: "x", extra: 5 }).extra, 5));
+test("the newest version comes back as the same object", () => {
+  const note = { version: CURRENT, title: "a" };
+  assert.equal(upgrade(note), note);
+});
+test("newer, broken and strange files are refused", () => {
+  assert.throws(() => upgrade({ version: 4 }), /newer/);
+  assert.throws(() => upgrade({ version: "two" }), /bad version/);
+  assert.throws(() => upgrade([]), /not a note/);
+});
+~~~
+
+~~~text الناتج: node make-old.mjs، وبعدين التجربة
+SKIPPED cut.json: Unterminated string in JSON at position 24 (line 1 column 25)
+SKIPPED future.json: version 7 is newer than this program (3)
+would upgrade shopping.json: 1 -> 3
+would upgrade trip.json: 2 -> 3
+{"same":1,"upgraded":2,"failed":2}
+exit 1
+cut.json
+done.json
+future.json
+shopping.json
+trip.json
+~~~
+
+~~~text الناتج: التشغيل بجد
+SKIPPED cut.json: Unterminated string in JSON at position 24 (line 1 column 25)
+SKIPPED future.json: version 7 is newer than this program (3)
+upgraded shopping.json: 1 -> 3
+upgraded trip.json: 2 -> 3
+{"same":1,"upgraded":2,"failed":2}
+exit 1
+notes:
+backup
+cut.json
+done.json
+future.json
+shopping.json
+trip.json
+
+notes/backup:
+shopping.json
+trip.json
+{
+  "version": 3,
+  "title": "trip",
+  "tags": [
+    "travel"
+  ],
+  "extra": {
+    "color": "blue"
+  },
+  "blocks": [
+    {
+      "type": "text",
+      "text": "book the train"
+    }
+  ]
+}
+{"version":2,"title":"trip","text":"book the train","tags":["travel"],"extra":{"color":"blue"}}
+{"title":"cut in the mid
+~~~
+
+~~~text الناتج: مرة تانية، ومن غير فولدر
+SKIPPED cut.json: Unterminated string in JSON at position 24 (line 1 column 25)
+SKIPPED future.json: version 7 is newer than this program (3)
+{"same":3,"upgraded":0,"failed":2}
+exit 1
+usage: node migrate.mjs <folder> [--dry]
+exit 2
+~~~
+
+~~~text الناتج: node --test migrate.test.mjs (شيلنا الأوقات)
+✔ one saved example of every old version still opens
+✔ fields we do not know are kept
+✔ the newest version comes back as the same object
+✔ newer, broken and strange files are refused
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- [[upgrade]] دالة صافية: object داخل و object خارج، من غير ملفات. عشان كده تتختبر بسطر، والأداة نفسها بقت غلاف حواليها.
+- [[{ ...note }]] في كل ترقية بينقل كل الحقول، حتى [[extra]] اللي البرنامج ميعرفهاش. لو كتبت [[{ title: note.title, … }]] بإيدك، أي حقل زيادة بيختفي من غير رسالة.
+- [[if (next === old)]]: الملف الجاهز بيرجع **نفس الـ object**، فمبنكتبش عليه خالص. وده اللي بيخلي التشغيل التاني مبيعملش حاجة.
+- **ملف مؤقت وبعدين [[renameSync]]**: لو الكهربا قطعت في نص الكتابة، اللي بيتبهدل هو [[.tmp]]، والملف الأصلي لسه سليم.
+- [[COPYFILE_EXCL]]: «انسخ، ولو موجودة متنسخش». لو بعد شهر رقّيت لإصدار ٤، النسخة الاحتياطي الأقدم متتمسحش. وبنبلع [[EEXIST]] بس، وأي غلط تاني (ديسك مليان، صلاحيات) بيوقّف الملف ده **قبل** ما نكتب عليه.
+- الـ [[try]] حوالين **كل ملف** لوحده. ملف واحد مقطوع مش سبب إن الباقي ميترقّاش. وكود الخروج 1 بيقول للـ script اللي شغّلك إن فيه حاجة محتاجة عين.
+
+**في PowerShell** نفس الأوامر، بس كود الخروج اسمه [[$LASTEXITCODE]] بدل [[$?]].
+
+**اختيار تاني:** ترقّي الملف ساعة ما يتفتح بس (زي الدرس)، من غير أداة. ده كفاية لبرنامج على جهاز المستخدم. الأداة لما الملفات عندك إنت، أو لما برنامج تاني بيقراها وميعرفش غير الشكل الجديد.` },
+        { lvl: 'كبير', t: R`لوحة ملاحظات: سحب، وتراجع، وحفظ مبيكدبش`, what: R`صفحة عليها ورق ملاحظات: تضيف، وتسحب، وتكتب، وتمسح، وتتراجع في كل ده، وتتحفظ لوحدها، وتصدّر ملف JSON وتفتحه تاني حتى لو من إصدار قديم. المشروع ده بيجمع التلات دروس بتوع القسم.`, done: R`السحبة كلها خطوة، والكتابة المتواصلة خطوة، و Esc في نص السحب بيلغيها، وكلمة «محفوظ» مبتظهرش إلا بعد كتابة نجحت، وبترجع لو تراجعت لآخر حاجة اتحفظت، وملف بايظ بيترفض واللوحة زي ما هي، و [[node --test]] ناجح.`, ext: R`زوّد تكبير وسحب للوحة من مشروع «خريطة بزوم وسحب»، وتحديد كذا ورقة مرة واحدة، وتنبيه لو اللوحة مفتوحة في تابين (حدث [[storage]]) عشان واحد ميمسحش شغل التاني.`, sol: R`**هتشوف إيه:** ورقتين. اسحب واحدة من شريطها اللي فوق، واكتب في التانية، واضغط تراجع مرتين. (المعاينة هنا مقفولة عن [[localStorage]] والتنزيل، فهتلاقي مكتوب إن الحفظ التلقائي مقفول. ودي مش مشكلة، دي الحالة اللي الكود بيتعامل معاها. افتح الملف عندك وهتلاقيها «محفوظ»، وبتفضل بعد ما تقفل الصفحة.)
+
+~~~view 520 لوحة الملاحظات الشكل النهائي
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة ملاحظات</title>
+<style>
+body { font: 16px/1.5 system-ui, sans-serif; margin: 12px; color: #0f172a }
+.bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px }
+button, .file { font: inherit; padding: 4px 12px; border: 1px solid #64748b; border-radius: 8px; background: #fff; cursor: pointer }
+button:disabled { opacity: .45; cursor: default }
+.file:focus-within { outline: 2px solid #2563eb }
+.file input { position: absolute; width: 1px; opacity: 0 }
+#board { position: relative; direction: ltr; width: 640px; max-width: 100%; height: 380px; overflow: hidden; border-radius: 12px; background: #f1f5f9 radial-gradient(#cbd5e1 1.5px, transparent 1.6px) 0 0 / 22px 22px }
+.note { position: absolute; left: 0; top: 0; width: 130px; height: 130px; border-radius: 8px; box-shadow: 0 2px 6px rgb(15 23 42 / .25); display: flex; flex-direction: column }
+.grip { height: 26px; cursor: grab; touch-action: none; display: flex; justify-content: flex-end }
+.grip button { border: 0; background: none; padding: 0 8px; line-height: 1 }
+.note textarea { flex: 1; font: inherit; border: 0; background: none; resize: none; padding: 0 8px; direction: rtl; border-radius: 0 0 8px 8px }
+#say { color: #b91c1c; min-height: 1.5em }
+</style>
+</head>
+<body>
+<p class="bar">
+  <button id="add">ملاحظة</button> <button id="undo">تراجع</button> <button id="redo">إعادة</button>
+  <button id="export">صدّر</button> <label class="file">افتح<input id="import" type="file" accept=".json,application/json"></label>
+  <span id="state" role="status"></span>
+</p>
+<div id="board"></div>
+<p id="say" role="alert"></p>
+<script>
+class History {
+  constructor(state) { this.state = this.saved = state; this.start = null; this.past = []; this.future = []; }
+  preview(next) { this.start ??= this.state; this.state = next; }
+  commit(name) {
+    const before = this.start;
+    this.start = null;
+    if (before === null || before === this.state) return;
+    this.past.push({ name, before, after: this.state });
+    if (this.past.length > 200) this.past.shift();
+    this.future = [];
+  }
+  cancel() { if (this.start !== null) { this.state = this.start; this.start = null; } }
+  change(name, next) { this.preview(next); this.commit(name); }
+  undo() { const s = this.past.pop(); if (s) { this.future.push(s); this.state = s.before; } }
+  redo() { const s = this.future.pop(); if (s) { this.past.push(s); this.state = s.after; } }
+  save() { this.saved = this.state; }
+  get dirty() { return this.state !== this.saved; }
+}
+if (typeof module !== "undefined") module.exports = { History };
+</script>
+<script>
+// the board is { notes: [{ id, x, y, color, text }] }. Every function returns a new board and never edits the old one
+const CURRENT = 2, COLORS = ["#fde68a", "#bbf7d0", "#bfdbfe", "#fecdd3"], AREA = { width: 640, height: 380, note: 130 };
+const inside = (v, most) => Math.min(most - AREA.note, Math.max(0, Math.round(v)));
+
+const addNote = board => {
+  const id = Math.max(0, ...board.notes.map(n => n.id)) + 1, step = (id * 34) % 220;
+  return { ...board, notes: [...board.notes, { id, x: 20 + step, y: 20 + step, color: COLORS[id % COLORS.length], text: "" }] };
+};
+const editNote = (board, id, changes) => {
+  const old = board.notes.find(n => n.id === id);
+  if (!old) throw new Error("no note " + id);
+  const next = { ...old, ...changes };
+  next.x = inside(next.x, AREA.width); next.y = inside(next.y, AREA.height);
+  if (Object.keys(next).every(k => next[k] === old[k])) return board;         // nothing changed: same object, no undo step
+  return { ...board, notes: board.notes.map(n => (n === old ? next : n)) };
+};
+const removeNote = (board, id) => ({ ...board, notes: board.notes.filter(n => n.id !== id) });
+const toFront = (board, id) => {
+  if (board.notes.at(-1)?.id === id) return board;
+  return { ...board, notes: [...board.notes.filter(n => n.id !== id), board.notes.find(n => n.id === id)] };
+};
+
+const upgrades = {
+  // version 1 was a bare list: [{ left, top, text }]
+  1: list => ({ version: 2, notes: list.map((n, i) => ({ id: i + 1, x: n.left, y: n.top, color: COLORS[0], text: n.text })) }),
+};
+function openBoard(text) {
+  let file = JSON.parse(text), version = Array.isArray(file) ? 1 : file?.version;
+  if (!Number.isInteger(version) || version < 1) throw new Error("this is not a board file");
+  if (version > CURRENT) throw new Error("this board is from a newer version (" + version + ")");
+  while (version < CURRENT) { file = upgrades[version](file); version = file.version; }
+  if (!Array.isArray(file.notes)) throw new Error("this is not a board file");
+  const seen = new Set();
+  for (const n of file.notes) {
+    if (!Number.isInteger(n?.id) || seen.has(n.id) || !Number.isFinite(n.x) || !Number.isFinite(n.y) || typeof n.text !== "string" || !COLORS.includes(n.color))
+      throw new Error("a note in the file is broken: " + JSON.stringify(n));
+    seen.add(n.id);
+  }
+  return { notes: file.notes.map(n => ({ id: n.id, x: inside(n.x, AREA.width), y: inside(n.y, AREA.height), color: n.color, text: n.text })) };
+}
+const saveBoard = board => JSON.stringify({ version: CURRENT, ...board });
+if (typeof module !== "undefined") module.exports = { addNote, editNote, removeNote, toFront, openBoard, saveBoard, COLORS };
+</script>
+<script>
+const $ = id => document.getElementById(id), KEY = "notes-board";
+const START = '[{"left":30,"top":40,"text":"اسحبني من فوق"},{"left":230,"top":130,"text":"اكتب هنا"}]';   // a version 1 file, on purpose
+const store = {                                                     // some pages are not allowed to use localStorage: it throws
+  read() { try { return localStorage.getItem(KEY); } catch { return null; } },
+  write(text) { try { localStorage.setItem(KEY, text); return true; } catch { return false; } },
+};
+function firstBoard() {
+  try { return openBoard(store.read() ?? START); }
+  catch (error) { store.write = () => false; $("say").textContent = "المحفوظ مش مفهوم، ومش هنكتب فوقه: " + error.message; return { notes: [] }; }
+}
+let h = new History(firstBoard()), drag = null, typing = 0, saving = 0, blocked = false;
+const cards = new Map();                                            // id -> its element. We reuse it, or typing would lose the focus
+
+function card(id) {
+  const box = document.createElement("div"), text = document.createElement("textarea");
+  box.className = "note"; box.dataset.id = id;
+  box.innerHTML = '<div class="grip"><button aria-label="امسح الملاحظة">×</button></div>';
+  text.setAttribute("aria-label", "نص الملاحظة"); box.append(text);
+  $("board").append(box); cards.set(id, box);
+  return box;
+}
+function draw() {
+  const ids = new Set(h.state.notes.map(n => n.id));
+  for (const [id, box] of cards) if (!ids.has(id)) { box.remove(); cards.delete(id); }
+  h.state.notes.forEach((n, i) => {
+    const box = cards.get(n.id) ?? card(n.id), text = box.querySelector("textarea");
+    box.style.cssText = "transform: translate(" + n.x + "px, " + n.y + "px); background: " + n.color + "; z-index: " + i;
+    if (text.value !== n.text) text.value = n.text;
+  });
+  $("undo").disabled = !h.past.length && h.start === null; $("redo").disabled = !h.future.length;
+  $("state").textContent = blocked ? "الحفظ التلقائي مقفول هنا، استخدم «صدّر»" : h.dirty ? "فيه تغييرات متحفظتش…" : "محفوظ";
+}
+function endTyping() { clearTimeout(typing); if (!drag) h.commit("type"); }
+function changed() {
+  draw();
+  clearTimeout(saving);
+  saving = setTimeout(saveNow, 600);
+}
+function saveNow() {
+  clearTimeout(saving);
+  if (!h.dirty || drag) return;
+  blocked = !store.write(saveBoard(h.state));
+  if (!blocked) h.save();
+  draw();
+}
+function back() { if (drag) { h.cancel(); drag = null; } else { endTyping(); h.undo(); } changed(); }
+function forward() { if (drag) return; endTyping(); h.redo(); changed(); }
+
+$("board").addEventListener("pointerdown", e => {
+  const box = e.target.closest(".note");
+  if (!box || !e.target.classList.contains("grip") || drag) return;
+  endTyping();
+  const id = +box.dataset.id, note = h.state.notes.find(n => n.id === id);
+  drag = { id, dx: note.x - e.clientX, dy: note.y - e.clientY };
+  e.target.setPointerCapture(e.pointerId);
+});
+$("board").addEventListener("pointermove", e => {
+  if (!drag) return;
+  h.preview(editNote(toFront(h.state, drag.id), drag.id, { x: e.clientX + drag.dx, y: e.clientY + drag.dy })); draw();
+});
+$("board").addEventListener("pointerup", () => { if (drag) { drag = null; h.commit("move"); changed(); } });
+$("board").addEventListener("pointercancel", () => { if (drag) { drag = null; h.cancel(); changed(); } });
+$("board").addEventListener("input", e => {
+  if (drag) return;
+  h.preview(editNote(h.state, +e.target.closest(".note").dataset.id, { text: e.target.value }));
+  clearTimeout(typing); typing = setTimeout(() => { endTyping(); draw(); }, 700);
+  changed();
+});
+$("board").addEventListener("focusout", endTyping);
+$("board").addEventListener("click", e => {
+  if (e.target.tagName !== "BUTTON") return;
+  endTyping(); h.change("remove", removeNote(h.state, +e.target.closest(".note").dataset.id)); changed();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && drag) back();
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const again = e.code === "KeyY" || (e.code === "KeyZ" && e.shiftKey);
+  if (e.code === "KeyZ" || again) { e.preventDefault(); again ? forward() : back(); }
+});
+$("add").onclick = () => { endTyping(); h.change("add", addNote(h.state)); changed(); cards.get(h.state.notes.at(-1).id).querySelector("textarea").focus(); };
+$("undo").onclick = back; $("redo").onclick = forward;
+$("export").onclick = () => {
+  endTyping();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([saveBoard(h.state)], { type: "application/json" }));
+  link.download = "board.json"; link.click(); URL.revokeObjectURL(link.href);
+};
+$("import").onchange = async e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  try { const next = openBoard(await file.text()); endTyping(); h.change("open file", next); $("say").textContent = ""; changed(); }
+  catch (error) { $("say").textContent = "الملف متفتحش: " + error.message; }
+};
+addEventListener("pagehide", () => { endTyping(); saveNow(); });
+h.saved = null;                       // nothing is "saved" until this page has written it once
+saveNow();
+draw();
+</script>
+</body>
+</html>
+~~~
+
+**شجرة الملفات:**
+
+~~~text notes-board/
+history.js      التراجع والإعادة و «محفوظ ولا لأ». مش فارق معاها إيه جواها
+board.js        شكل اللوحة، وكل تعديل عليها، وفتح الملف وحفظه
+board.test.js   اختبار الاتنين في Node
+index.html
+style.css
+app.js          الماوس والكيبورد والعرض والحفظ التلقائي
+~~~
+
+ترتيب البناء: [[history.js]] من الدرس، وبعدين [[board.js]] واختبارها، وبعدين [[draw]]، وبعدين السحب، وبعدين الكتابة، وبعدين الحفظ، وآخر حاجة الملفات. بعد كل خطوة الصفحة شغالة.
+
+~~~js history.js
+class History {
+  constructor(state) { this.state = this.saved = state; this.start = null; this.past = []; this.future = []; }
+  preview(next) { this.start ??= this.state; this.state = next; }
+  commit(name) {
+    const before = this.start;
+    this.start = null;
+    if (before === null || before === this.state) return;
+    this.past.push({ name, before, after: this.state });
+    if (this.past.length > 200) this.past.shift();
+    this.future = [];
+  }
+  cancel() { if (this.start !== null) { this.state = this.start; this.start = null; } }
+  change(name, next) { this.preview(next); this.commit(name); }
+  undo() { const s = this.past.pop(); if (s) { this.future.push(s); this.state = s.before; } }
+  redo() { const s = this.future.pop(); if (s) { this.past.push(s); this.state = s.after; } }
+  save() { this.saved = this.state; }
+  get dirty() { return this.state !== this.saved; }
+}
+if (typeof module !== "undefined") module.exports = { History };
+~~~
+
+~~~js board.js
+// the board is { notes: [{ id, x, y, color, text }] }. Every function returns a new board and never edits the old one
+const CURRENT = 2, COLORS = ["#fde68a", "#bbf7d0", "#bfdbfe", "#fecdd3"], AREA = { width: 640, height: 380, note: 130 };
+const inside = (v, most) => Math.min(most - AREA.note, Math.max(0, Math.round(v)));
+
+const addNote = board => {
+  const id = Math.max(0, ...board.notes.map(n => n.id)) + 1, step = (id * 34) % 220;
+  return { ...board, notes: [...board.notes, { id, x: 20 + step, y: 20 + step, color: COLORS[id % COLORS.length], text: "" }] };
+};
+const editNote = (board, id, changes) => {
+  const old = board.notes.find(n => n.id === id);
+  if (!old) throw new Error("no note " + id);
+  const next = { ...old, ...changes };
+  next.x = inside(next.x, AREA.width); next.y = inside(next.y, AREA.height);
+  if (Object.keys(next).every(k => next[k] === old[k])) return board;         // nothing changed: same object, no undo step
+  return { ...board, notes: board.notes.map(n => (n === old ? next : n)) };
+};
+const removeNote = (board, id) => ({ ...board, notes: board.notes.filter(n => n.id !== id) });
+const toFront = (board, id) => {
+  if (board.notes.at(-1)?.id === id) return board;
+  return { ...board, notes: [...board.notes.filter(n => n.id !== id), board.notes.find(n => n.id === id)] };
+};
+
+const upgrades = {
+  // version 1 was a bare list: [{ left, top, text }]
+  1: list => ({ version: 2, notes: list.map((n, i) => ({ id: i + 1, x: n.left, y: n.top, color: COLORS[0], text: n.text })) }),
+};
+function openBoard(text) {
+  let file = JSON.parse(text), version = Array.isArray(file) ? 1 : file?.version;
+  if (!Number.isInteger(version) || version < 1) throw new Error("this is not a board file");
+  if (version > CURRENT) throw new Error("this board is from a newer version (" + version + ")");
+  while (version < CURRENT) { file = upgrades[version](file); version = file.version; }
+  if (!Array.isArray(file.notes)) throw new Error("this is not a board file");
+  const seen = new Set();
+  for (const n of file.notes) {
+    if (!Number.isInteger(n?.id) || seen.has(n.id) || !Number.isFinite(n.x) || !Number.isFinite(n.y) || typeof n.text !== "string" || !COLORS.includes(n.color))
+      throw new Error("a note in the file is broken: " + JSON.stringify(n));
+    seen.add(n.id);
+  }
+  return { notes: file.notes.map(n => ({ id: n.id, x: inside(n.x, AREA.width), y: inside(n.y, AREA.height), color: n.color, text: n.text })) };
+}
+const saveBoard = board => JSON.stringify({ version: CURRENT, ...board });
+if (typeof module !== "undefined") module.exports = { addNote, editNote, removeNote, toFront, openBoard, saveBoard, COLORS };
+~~~
+
+~~~js board.test.js
+const test = require("node:test"), assert = require("node:assert/strict");
+const { addNote, editNote, removeNote, toFront, openBoard, saveBoard } = require("./board.js");
+const { History } = require("./history.js");
+const EMPTY = { notes: [] };
+
+test("a whole drag is one step, a click is none, and cancel leaves nothing behind", () => {
+  const h = new History(addNote(EMPTY)), first = h.state;
+  for (const x of [60, 90, 200]) h.preview(editNote(h.state, 1, { x }));
+  h.commit("move");
+  assert.equal(h.past.length, 1);
+  h.preview(editNote(h.state, 1, { x: 200 })); h.commit("move");
+  assert.equal(h.past.length, 1);
+  h.preview(editNote(h.state, 1, { x: 300 })); h.cancel();
+  assert.equal(h.state.notes[0].x, 200);
+  h.undo();
+  assert.equal(h.state, first);
+});
+test("undo back to the saved board says saved again", () => {
+  const h = new History(addNote(EMPTY));
+  h.save(); h.change("type", editNote(h.state, 1, { text: "hi" }));
+  assert.equal(h.dirty, true); h.undo(); assert.equal(h.dirty, false);
+});
+test("a note can not leave the board", () => {
+  const board = editNote(addNote(EMPTY), 1, { x: -500, y: 9999 });
+  assert.deepEqual([board.notes[0].x, board.notes[0].y], [0, 250]);
+});
+test("version 1 opens, saving is a round trip, bad files are refused", () => {
+  const board = openBoard('[{"left":10,"top":20,"text":"old"}]');
+  assert.deepEqual(board.notes, [{ id: 1, x: 10, y: 20, color: "#fde68a", text: "old" }]);
+  assert.deepEqual(openBoard(saveBoard(board)), board);
+  assert.throws(() => openBoard('{"version":3,"notes":[]}'), /newer version \(3\)/);
+  assert.throws(() => openBoard('{"name":"x"}'), /not a board/);
+  assert.throws(() => openBoard("null"), /not a board/);
+  assert.throws(() => openBoard('{"version":2,"notes":[{"id":1,"x":"5","y":1,"color":"#fde68a","text":""}]}'), /broken/);
+});
+test("400 random actions: undo all and redo all, and no old board was edited", () => {
+  let seed = 3;
+  const random = n => (seed = (seed * 1103515245 + 12345) % 2147483648) % 9973 % n;
+  const h = new History(EMPTY), copies = [];
+  for (let i = 0; i < 400; i++) {
+    const ids = h.state.notes.map(n => n.id), id = ids[random(ids.length || 1)], what = random(5);
+    copies.push([h.state, JSON.stringify(h.state)]);
+    if (what === 0 || !ids.length) h.change("add", addNote(h.state));
+    else if (what === 1) h.change("move", editNote(h.state, id, { x: random(700), y: random(500) }));
+    else if (what === 2) h.change("type", editNote(h.state, id, { text: "t" + random(5) }));
+    else if (what === 3) h.change("front", toFront(h.state, id));
+    else h.change("remove", removeNote(h.state, id));
+  }
+  const end = saveBoard(h.state), steps = h.past.length;
+  while (h.past.length) h.undo();
+  while (h.future.length) h.redo();
+  assert.equal(saveBoard(h.state), end); assert.equal(h.past.length, steps); assert.equal(steps, 200);
+  for (const [board, text] of copies) assert.equal(JSON.stringify(board), text);
+});
+~~~
+
+~~~html index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة ملاحظات</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="bar">
+  <button id="add">ملاحظة</button> <button id="undo">تراجع</button> <button id="redo">إعادة</button>
+  <button id="export">صدّر</button> <label class="file">افتح<input id="import" type="file" accept=".json,application/json"></label>
+  <span id="state" role="status"></span>
+</p>
+<div id="board"></div>
+<p id="say" role="alert"></p>
+<script src="history.js"></script>
+<script src="board.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+~~~
+
+~~~css style.css
+body { font: 16px/1.5 system-ui, sans-serif; margin: 12px; color: #0f172a }
+.bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px }
+button, .file { font: inherit; padding: 4px 12px; border: 1px solid #64748b; border-radius: 8px; background: #fff; cursor: pointer }
+button:disabled { opacity: .45; cursor: default }
+.file:focus-within { outline: 2px solid #2563eb }
+.file input { position: absolute; width: 1px; opacity: 0 }
+#board { position: relative; direction: ltr; width: 640px; max-width: 100%; height: 380px; overflow: hidden; border-radius: 12px; background: #f1f5f9 radial-gradient(#cbd5e1 1.5px, transparent 1.6px) 0 0 / 22px 22px }
+.note { position: absolute; left: 0; top: 0; width: 130px; height: 130px; border-radius: 8px; box-shadow: 0 2px 6px rgb(15 23 42 / .25); display: flex; flex-direction: column }
+.grip { height: 26px; cursor: grab; touch-action: none; display: flex; justify-content: flex-end }
+.grip button { border: 0; background: none; padding: 0 8px; line-height: 1 }
+.note textarea { flex: 1; font: inherit; border: 0; background: none; resize: none; padding: 0 8px; direction: rtl; border-radius: 0 0 8px 8px }
+#say { color: #b91c1c; min-height: 1.5em }
+~~~
+
+~~~js app.js
+const $ = id => document.getElementById(id), KEY = "notes-board";
+const START = '[{"left":30,"top":40,"text":"اسحبني من فوق"},{"left":230,"top":130,"text":"اكتب هنا"}]';   // a version 1 file, on purpose
+const store = {                                                     // some pages are not allowed to use localStorage: it throws
+  read() { try { return localStorage.getItem(KEY); } catch { return null; } },
+  write(text) { try { localStorage.setItem(KEY, text); return true; } catch { return false; } },
+};
+function firstBoard() {
+  try { return openBoard(store.read() ?? START); }
+  catch (error) { store.write = () => false; $("say").textContent = "المحفوظ مش مفهوم، ومش هنكتب فوقه: " + error.message; return { notes: [] }; }
+}
+let h = new History(firstBoard()), drag = null, typing = 0, saving = 0, blocked = false;
+const cards = new Map();                                            // id -> its element. We reuse it, or typing would lose the focus
+
+function card(id) {
+  const box = document.createElement("div"), text = document.createElement("textarea");
+  box.className = "note"; box.dataset.id = id;
+  box.innerHTML = '<div class="grip"><button aria-label="امسح الملاحظة">×</button></div>';
+  text.setAttribute("aria-label", "نص الملاحظة"); box.append(text);
+  $("board").append(box); cards.set(id, box);
+  return box;
+}
+function draw() {
+  const ids = new Set(h.state.notes.map(n => n.id));
+  for (const [id, box] of cards) if (!ids.has(id)) { box.remove(); cards.delete(id); }
+  h.state.notes.forEach((n, i) => {
+    const box = cards.get(n.id) ?? card(n.id), text = box.querySelector("textarea");
+    box.style.cssText = "transform: translate(" + n.x + "px, " + n.y + "px); background: " + n.color + "; z-index: " + i;
+    if (text.value !== n.text) text.value = n.text;
+  });
+  $("undo").disabled = !h.past.length && h.start === null; $("redo").disabled = !h.future.length;
+  $("state").textContent = blocked ? "الحفظ التلقائي مقفول هنا، استخدم «صدّر»" : h.dirty ? "فيه تغييرات متحفظتش…" : "محفوظ";
+}
+function endTyping() { clearTimeout(typing); if (!drag) h.commit("type"); }
+function changed() {
+  draw();
+  clearTimeout(saving);
+  saving = setTimeout(saveNow, 600);
+}
+function saveNow() {
+  clearTimeout(saving);
+  if (!h.dirty || drag) return;
+  blocked = !store.write(saveBoard(h.state));
+  if (!blocked) h.save();
+  draw();
+}
+function back() { if (drag) { h.cancel(); drag = null; } else { endTyping(); h.undo(); } changed(); }
+function forward() { if (drag) return; endTyping(); h.redo(); changed(); }
+
+$("board").addEventListener("pointerdown", e => {
+  const box = e.target.closest(".note");
+  if (!box || !e.target.classList.contains("grip") || drag) return;
+  endTyping();
+  const id = +box.dataset.id, note = h.state.notes.find(n => n.id === id);
+  drag = { id, dx: note.x - e.clientX, dy: note.y - e.clientY };
+  e.target.setPointerCapture(e.pointerId);
+});
+$("board").addEventListener("pointermove", e => {
+  if (!drag) return;
+  h.preview(editNote(toFront(h.state, drag.id), drag.id, { x: e.clientX + drag.dx, y: e.clientY + drag.dy })); draw();
+});
+$("board").addEventListener("pointerup", () => { if (drag) { drag = null; h.commit("move"); changed(); } });
+$("board").addEventListener("pointercancel", () => { if (drag) { drag = null; h.cancel(); changed(); } });
+$("board").addEventListener("input", e => {
+  if (drag) return;
+  h.preview(editNote(h.state, +e.target.closest(".note").dataset.id, { text: e.target.value }));
+  clearTimeout(typing); typing = setTimeout(() => { endTyping(); draw(); }, 700);
+  changed();
+});
+$("board").addEventListener("focusout", endTyping);
+$("board").addEventListener("click", e => {
+  if (e.target.tagName !== "BUTTON") return;
+  endTyping(); h.change("remove", removeNote(h.state, +e.target.closest(".note").dataset.id)); changed();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && drag) back();
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const again = e.code === "KeyY" || (e.code === "KeyZ" && e.shiftKey);
+  if (e.code === "KeyZ" || again) { e.preventDefault(); again ? forward() : back(); }
+});
+$("add").onclick = () => { endTyping(); h.change("add", addNote(h.state)); changed(); cards.get(h.state.notes.at(-1).id).querySelector("textarea").focus(); };
+$("undo").onclick = back; $("redo").onclick = forward;
+$("export").onclick = () => {
+  endTyping();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([saveBoard(h.state)], { type: "application/json" }));
+  link.download = "board.json"; link.click(); URL.revokeObjectURL(link.href);
+};
+$("import").onchange = async e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  try { const next = openBoard(await file.text()); endTyping(); h.change("open file", next); $("say").textContent = ""; changed(); }
+  catch (error) { $("say").textContent = "الملف متفتحش: " + error.message; }
+};
+addEventListener("pagehide", () => { endTyping(); saveNow(); });
+h.saved = null;                       // nothing is "saved" until this page has written it once
+saveNow();
+draw();
+~~~
+
+~~~text الناتج: node --test board.test.js (شيلنا الأوقات)
+✔ a whole drag is one step, a click is none, and cancel leaves nothing behind
+✔ undo back to the saved board says saved again
+✔ a note can not leave the board
+✔ version 1 opens, saving is a round trip, bad files are refused
+✔ 400 random actions: undo all and redo all, and no old board was edited
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+~~~
+
+**القرارات المهمة:**
+
+- **اتجاه واحد:** أي حدث ← دالة في [[board.js]] بترجّع لوحة جديدة ← [[history]] ← [[draw]]. مفيش كود بيقرا مكان الورقة من الصفحة ولا بيحرّك عنصر بإيده. فالتراجع مش محتاج يعرف يعكس أي حاجة: بيحط اللوحة القديمة ويرسم.
+- **الكتابة بنفس فكرة السحب:** كل حرف [[preview]]، والخطوة بتتقفل لما تسكت ٧٠٠ مللي ثانية أو تخرج من الورقة. وأي فعل تاني بينادي [[endTyping]] الأول، عشان الكلام المفتوح ميدخلش في خطوة السحب.
+- **Ctrl+Z ليه معنيين:** في نص السحب = إلغاء السحبة. وفي نص الكتابة = اقفل خطوة الكتابة وارجع فيها، فالإعادة بترجّع الكلام.
+- **[[e.code]] مش [[e.key]]:** والكيبورد عربي، الزرار بتاع Z بيدّي حرف [[ئ]]، فاختصار على [[key]] مش هيشتغل. [[code]] هو مكان الزرار نفسه.
+- **[[draw]] بتعيد استخدام نفس العناصر** ([[cards]]). لو عملت [[innerHTML]] للوحة كلها مع كل حرف، المؤشر هيطلع من الورقة بعد أول حرف.
+- **«محفوظ» = آخر لوحة اتكتبت فعلًا.** [[h.save()]] بتتنادى بعد ما [[setItem]] تنجح بس. و [[localStorage]] ممكن ترمي error: مقفولة، أو مليانة. وعشان كده أول سطرين في الآخر بيبدأوا بـ «مفيش حاجة محفوظة» وبيجرّبوا يكتبوا. لو الكتابة وقعت بنقول الحقيقة ونوجّه لـ «صدّر».
+- **المحفوظ لو بايظ مبنكتبش فوقه.** [[firstBoard]] بتقفل الحفظ التلقائي في الحالة دي. من غير السطر ده البرنامج هيفتح لوحة فاضية، وبعد أول حركة يحفظها فوق شغل المستخدم، ومفيش رجوع.
+- **الملف جاي من برّه، فكل ورقة بتتفحص**: أرقام بجد، وid مش مكرر، ولون من القايمة. اللون بالذات بيتكتب في [[style.cssText]]، فلو سبناه من غير فحص، الملف يقدر يحط أي CSS في صفحتك. والنص بيروح لـ [[textarea.value]]، فمفيش HTML بيتنفّذ.
+- **البداية نفسها ملف إصدار ١**، فالترقية بتتجرّب كل مرة تفتح الصفحة أول مرة، مش في الاختبار بس.
+
+**اتجرّب في Chrome:** سحبة بحركتين زوّدت خطوة واحدة، وتلات حروف زوّدوا خطوة واحدة والمؤشر فضل في الورقة، وضغطة من غير حركة مزوّدتش حاجة. و Ctrl+Z والكيبورد عربي اشتغل، وفي نص السحب رجّع الورقة من غير ما ياكل خطوة. وملف فيه لون [[red;x]] اترفض. وبعد إعادة تحميل الصفحة اللوحة رجعت زي ما هي. وجوه [[iframe]] مقفول ظهرت رسالة الحفظ المقفول بدل ما الصفحة تقع.` },
+        { lvl: 'فكرة', t: R`مخزن بيفتكر كل حاجة حصلت (event log)`, what: R`بدل ما تحفظ «عندنا ٧ كوبايات»، احفظ **اللي حصل**: دخل ١٠، خرج ٢، جردنا لقينا ٧. والعدد الحالي بيتحسب من الأحداث. جرّبها على مخزن، أو حساب مصاريف، أو لعبة. الفكرة مفتوحة، والدرس اللي وراها «المصدر والنتيجة المحسوبة»: السجل هو المصدر، والرصيد نتيجة.`, done: R`تقدر تقول «كان عندنا كام بعد الحدث رقم كذا؟» و «ليه الرقم ده؟»، ولو الكهربا قطعت في نص كتابة سطر السجل بيكمّل، ولو سطر قديم اتمسح بتعرف، واللقطة ([[snapshot]]) بتسرّع التحميل ومبتغيّرش النتيجة.`, ext: R`زوّد حدث «إلغاء حدث رقم كذا» (من غير ما تمسح القديم)، وقفل يمنع برنامجين يكتبوا مع بعض، و hash في كل سطر بيدخل فيه الـ hash بتاع اللي قبله عشان تمسك أي تعديل، وصفحة بمؤشر بيرجع بالزمن.`, sol: R`**هتشوف إيه:** نسخة نموذجية لمخزن في سطر الأوامر. هنسجّل أحداث، ونرجع بالزمن، ونسأل «ليه»، ونقطع آخر سطر بإيدينا، ونبوّظ اللقطة عن قصد.
+
+~~~js ledger.mjs
+import { appendFileSync, readFileSync, writeFileSync, renameSync, existsSync, truncateSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+const LOG = "log.jsonl", SNAP = "snapshot.json";
+
+// the only place that knows what an event means. No clock, no random, no files: same events, same state
+export function apply(state, e) {
+  const has = state[e.item] ?? 0;
+  if (e.type === "in") return { ...state, [e.item]: has + e.count };
+  if (e.type === "out") return { ...state, [e.item]: has - e.count };
+  if (e.type === "counted") return { ...state, [e.item]: e.count };
+  throw new Error("unknown event type: " + e.type);
+}
+export function readLog() {
+  if (!existsSync(LOG)) return [];
+  const bytes = readFileSync(LOG), end = bytes.lastIndexOf(10) + 1;          // 10 is "\n": a full line always ends with it
+  if (end < bytes.length) {
+    console.log("the last line was cut (" + (bytes.length - end) + " bytes), dropped");
+    truncateSync(LOG, end);
+  }
+  return bytes.subarray(0, end).toString("utf8").split("\n").slice(0, -1).map((line, i) => {
+    const e = JSON.parse(line);
+    if (e.seq !== i + 1) throw new Error("line " + (i + 1) + " says seq " + e.seq + ": the log was edited");
+    return e;
+  });
+}
+export function load({ upTo = Infinity, useSnapshot = true } = {}) {
+  const events = readLog();
+  let snap = { seq: 0, state: {} };
+  if (useSnapshot && existsSync(SNAP)) {
+    const saved = JSON.parse(readFileSync(SNAP, "utf8"));
+    if (saved.seq <= Math.min(upTo, events.length)) snap = saved;
+  }
+  const rest = events.slice(snap.seq).filter(e => e.seq <= upTo);
+  return { state: rest.reduce(apply, snap.state), last: events.length, replayed: rest.length };
+}
+export function add(type, item, count) {
+  if (!item || !Number.isInteger(count) || count < 0) throw new Error("need an item and a whole number");
+  const { state, last } = load(), event = { seq: last + 1, at: new Date().toISOString(), type, item, count };
+  const next = apply(state, event);
+  if (next[item] < 0) throw new Error("only " + (state[item] ?? 0) + " " + item + " in the store");
+  appendFileSync(LOG, JSON.stringify(event) + "\n");
+  return next;
+}
+export function snapshot() {
+  const { state, last } = load();
+  writeFileSync(SNAP + ".tmp", JSON.stringify({ seq: last, state })); renameSync(SNAP + ".tmp", SNAP);
+  return last;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [command, a, b] = process.argv.slice(2);
+  try {
+    if (["in", "out", "counted"].includes(command)) console.log(JSON.stringify(add(command, a, Number(b))));
+    else if (command === "show") { const { state, last, replayed } = load({ upTo: a ? Number(a) : Infinity }); console.log(JSON.stringify(state), "| events:", last, "| replayed:", replayed); }
+    else if (command === "why") for (const e of readLog().filter(e => e.item === a)) console.log("#" + e.seq, e.type, e.count);
+    else if (command === "snapshot") console.log("snapshot at event", snapshot());
+    else if (command === "check") {
+      const same = JSON.stringify(Object.entries(load().state).sort()) === JSON.stringify(Object.entries(load({ useSnapshot: false }).state).sort());
+      console.log(same ? "snapshot + rest = full replay" : "THE SNAPSHOT IS WRONG, delete it"); process.exitCode = same ? 0 : 1;
+    } else { console.error("usage: node ledger.mjs in|out|counted <item> <count> | show [upTo] | why <item> | snapshot | check"); process.exitCode = 2; }
+  } catch (error) { console.error("refused:", error.message); process.exitCode = 1; }
+}
+~~~
+
+~~~text الناتج: أحداث، ورفض، ورجوع بالزمن
+{"mug":10}
+{"mug":8}
+{"mug":8,"bag":5}
+{"mug":7,"bag":5}
+refused: only 7 mug in the store
+{"mug":7,"bag":5} | events: 4 | replayed: 4
+{"mug":8} | events: 4 | replayed: 2
+#1 in 10
+#2 out 2
+#4 counted 7
+~~~
+
+~~~text الناتج: لقطة، وسطر مقطوع، ولقطة كدابة
+snapshot at event 4
+{"mug":7,"bag":4}
+{"mug":7,"bag":4} | events: 5 | replayed: 1
+the last line was cut (24 bytes), dropped
+{"mug":7,"bag":4} | events: 5 | replayed: 1
+snapshot + rest = full replay
+THE SNAPSHOT IS WRONG, delete it
+exit 1
+{"mug":7,"bag":4} | events: 5 | replayed: 5
+~~~
+
+~~~text الناتج: حد مسح سطر من السجل
+refused: line 2 says seq 3: the log was edited
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- [[apply]] دالة صافية: حالة وحدث داخلين، وحالة جديدة خارجة. مفيهاش ساعة ولا أرقام عشوائية، وإلا إعادة نفس الأحداث هتدّي ناتج تاني كل مرة. الوقت بيتسجّل **في الحدث** ساعة ما حصل.
+- **الرفض قبل الكتابة.** «خرج ٩» والموجود ٧ مدخلش السجل أصلًا. السجل فيه اللي حصل فعلًا بس.
+- [[counted]] هو الجرد: لقينا ٧ والسجل بيقول ٨. مبنعدّلش القديم، بنضيف حقيقة جديدة. وبعد شهر [[why mug]] هتوريك الفرق ظهر إمتى.
+- **السطر المقطوع:** كل سطر سليم آخره [[\n]]. فاللي بعد آخر [[\n]] كتابة ماكملتش، وبنقصّه من الملف. لو سبناه، الحدث الجاي هيتلزق فيه ويبوّظ الاتنين. وبنقصّ **آخر سطر بس**: سطر بايظ في النص معناه مشكلة تانية، و [[JSON.parse]] هترمي error وده المطلوب.
+- [[seq]]: رقم متسلسل. لو سطر اتمسح أو اتكرر، الترقيم بيبوظ والأداة بترفض تحسب بدل ما تدّيك رقم غلط بثقة.
+- **[[snapshot]] كاش مش مصدر**: فيها الحالة ورقم آخر حدث دخلها، فالتحميل بيعيد اللي بعدها بس (بص على [[replayed]]). تقدر تمسحها في أي وقت، و [[check]] بيقارنها بالحساب من الأول.
+
+**التمن:** الملف بيكبر على طول، وأي سؤال محتاج حساب، ولو غيّرت معنى حدث قديم لازم تفضل تفهم القديم (درس «إصدارات صيغة الملف»). استخدمها لما «ليه وإمتى» مهمين زي الفلوس والمخزون، مش لإعدادات الواجهة.
+
+**حدود النسخة دي:** كل أمر بيقرا السجل كله من الديسك (اللقطة بتوفّر الحساب مش القراية)، وبرنامجين في نفس اللحظة ممكن ياخدوا نفس [[seq]]. التكرار هيتمسك في أول قراية، بس الصح قفل أو قاعدة بيانات. والترقيم بيمسك المسح والتكرار، ومبيمسكش حد غيّر العدد جوه سطر. و [[sed -i]] و [[printf]] هنا من bash، وعلى Windows شغّلهم من Git Bash.` },
+      ],
       items: [
         {
           cmd: "undo و redo",
