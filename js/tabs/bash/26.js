@@ -4194,7 +4194,9 @@ pct: 2026-12-24
 ~~~text اتشغّل فعلًا (ubuntu:24.04 بـ systemd و cron، يوزر bob)
 $ crontab -r; crontab -l
 no crontab for bob
-~~~ و [[tail -n 20 ~/logs/backup.log]] آخر ٢٠ سطر من اللوج. وفي التجربة [[disk.log]] اتملى بـ [[WARNING: /etc/hosts is 2% full (limit 1%)]] (الحد 1 عشان يبان):
+~~~
+
+و [[tail -n 20 ~/logs/backup.log]] آخر ٢٠ سطر من اللوج. وفي التجربة [[disk.log]] اتملى بـ [[WARNING: /etc/hosts is 2% full (limit 1%)]] (الحد 1 عشان يبان):
 
 ~~~text اتشغّل فعلًا (ubuntu:24.04 بـ systemd و cron، يوزر bob)
 $ cat ~/logs/disk.log

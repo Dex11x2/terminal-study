@@ -2060,9 +2060,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|cron للسكربت": {
-  "hash": "366af1d0212c",
+  "hash": "cec73d61789a",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
+  "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run | wording or box marks edited after, 24 Dec 2026"
  },
  "bash|curl": {
   "hash": "3e59213419ed",
@@ -2145,9 +2145,9 @@
   "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|exit 0 و 1 و 2": {
-  "hash": "cd1027ede6f5",
+  "hash": "5e4641cfed95",
   "date": "2026-12-24",
-  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali) | wording or box marks edited after, 24 Dec 2026"
  },
  "bash|export و env": {
   "hash": "b8f43a096ea2",
@@ -2340,9 +2340,9 @@
   "on": "docker ubuntu:24.04 (bl-sd4, GNU Make 4.3, mawk 1.3.4, fake docker in PATH, small Python API on 8080), user sara; every teach output fence rerun from one run"
  },
  "bash|make VAR=value": {
-  "hash": "403814a2666c",
+  "hash": "7d109d934701",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bl-sd4, GNU Make 4.3, mawk 1.3.4, fake docker in PATH, small Python API on 8080), user sara; every teach output fence rerun from one run"
+  "on": "docker ubuntu:24.04 (bl-sd4, GNU Make 4.3, mawk 1.3.4, fake docker in PATH, small Python API on 8080), user sara; every teach output fence rerun from one run | wording or box marks edited after, 24 Dec 2026"
  },
  "bash|make help": {
   "hash": "106626d0e824",
@@ -8885,9 +8885,9 @@
   "on": "zizmor 1.31.1 (pip in python:3.13-slim), --offline/--min-severity/--format sarif/--fix"
  },
  "gha|أول أحمر بعد آخر أخضر": {
-  "hash": "5a9e8555fff5",
+  "hash": "f503d1a7f9cf",
   "date": "2026-12-24",
-  "on": "Windows: Node 24, gh 2.103.2 on public repos (read only), Git Bash, pwsh 7, PowerShell 5.1, Chrome 159 at 400 and 1280; docs: rulesets, e-mail notices, NTSTATUS names; the runner fault itself was not reproduced | gh api job logs run on a public repo | name changed only"
+  "on": "Windows: Node 24, gh 2.103.2 on public repos (read only), Git Bash, pwsh 7, PowerShell 5.1, Chrome 159 at 400 and 1280; docs: rulesets, e-mail notices, NTSTATUS names; the runner fault itself was not reproduced | gh api job logs run on a public repo | name changed only | wording or box marks edited after, 24 Dec 2026"
  },
  "gha|الأمان": {
   "hash": "014c5b7ab566",
@@ -11945,9 +11945,9 @@
   "on": "Windows, Node 24.22 (sols re-run), Chrome 157 for the prompt projects, node inspect for the debugger drills"
  },
  "js|برنامج تنزيل بيخطف الصوت": {
-  "hash": "8215e83ce08e",
+  "hash": "4bf5b209c330",
   "date": "2026-12-24",
-  "on": "Windows: Node 24, Chrome 159 with real clicks over CDP (sec-fetch-dest, race, CSP, revoke); cache tests also on node:24-alpine; docs: Safari gesture rule; no download manager in the lab"
+  "on": "Windows: Node 24, Chrome 159 with real clicks over CDP (sec-fetch-dest, race, CSP, revoke); cache tests also on node:24-alpine; docs: Safari gesture rule; no download manager in the lab | wording or box marks edited after, 24 Dec 2026"
  },
  "js|تختار dependency وتفحصها: npm view و audit": {
   "hash": "9d47294b21a4",
@@ -12690,9 +12690,9 @@
   "on": "win11 Git Bash + docker mongo:8; docs: ssh/scp/Atlas"
  },
  "net|IP": {
-  "hash": "591d2cfaf802",
+  "hash": "d7509d3d04e2",
   "date": "2026-12-24",
-  "on": "docs: تغيير أسماء بس (اسم الـ VPN الحقيقي بقى DemoVPN، والكارت tun0، والعناوين 10.66.0.x). مااتعادش التشغيل؛ المراجعة الأصلية للسلوك سارية | 2026-12-24: since that run only invented names/values or display text, commands unchanged"
+  "on": "docs: تغيير أسماء بس (اسم الـ VPN الحقيقي بقى DemoVPN، والكارت tun0، والعناوين 10.66.0.x). مااتعادش التشغيل؛ المراجعة الأصلية للسلوك سارية | 2026-12-24: since that run only invented names/values or display text, commands unchanged | wording or box marks edited after, 24 Dec 2026"
  },
  "net|MTU والـ black hole": {
   "hash": "1f9688dffe3b",
@@ -13800,9 +13800,9 @@
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
  "node|افحص القارئ بأرقام الوثيقة نفسها": {
-  "hash": "d9b6559f224f",
+  "hash": "8a353e5bd769",
   "date": "2026-12-24",
-  "on": "Windows: Node 24, Chrome 159 print-to-pdf, Poppler 25.12 in alpine, Xpdf 4.06 from Git for Windows; docs: Linux google-chrome and apt forms"
+  "on": "Windows: Node 24, Chrome 159 print-to-pdf, Poppler 25.12 in alpine, Xpdf 4.06 from Git for Windows; docs: Linux google-chrome and apt forms | wording or box marks edited after, 24 Dec 2026"
  },
  "node|اقرا خطأ npm": {
   "hash": "0f102b7227e0",
@@ -13940,9 +13940,9 @@
   "on": "node:24-alpine, node-24 on windows"
  },
  "node|هات القايمة من مصدرها مش من دماغك": {
-  "hash": "a3b8fb70b0b1",
+  "hash": "1a6984e83204",
   "date": "2026-12-24",
-  "on": "Windows 11, Node 24.22.1, curl in Git Bash; live BCD 8.1.14, MDN index.json, GitHub trees API; GitHub rate limit from docs | section.mjs and the # anchors run live too | curl.exe -sfL (ok and 404) also in pwsh 7 and Windows PowerShell 5.1; all printed outputs re-run and compared"
+  "on": "Windows 11, Node 24.22.1, curl in Git Bash; live BCD 8.1.14, MDN index.json, GitHub trees API; GitHub rate limit from docs | section.mjs and the # anchors run live too | curl.exe -sfL (ok and 404) also in pwsh 7 and Windows PowerShell 5.1; all printed outputs re-run and compared | wording or box marks edited after, 24 Dec 2026"
  },
  "os|%localappdata%": {
   "hash": "4bdefc3b131d",
@@ -17080,9 +17080,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|الكلمات الجديدة في نص: مرشحين مش إجابة": {
-  "hash": "3e60d33c18e6",
+  "hash": "15086fde770a",
   "date": "2026-12-24",
-  "on": "spaCy 3.8.21 with en_core_web_sm 3.8.0 in python:3.12-slim (Docker on Windows, Git Bash and pwsh); ci script run in the same image"
+  "on": "spaCy 3.8.21 with en_core_web_sm 3.8.0 in python:3.12-slim (Docker on Windows, Git Bash and pwsh); ci script run in the same image | wording or box marks edited after, 24 Dec 2026"
  },
  "python|مسار ويندوز في string عادي": {
   "hash": "ef7f73ed5573",
@@ -22020,9 +22020,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
  },
  "web|الفيديو ده من القناة دي فعلًا؟": {
-  "hash": "18b262c1b299",
+  "hash": "50f47ec9ad65",
   "date": "2026-12-24",
-  "on": "Windows: Node 24, Git Bash, pwsh 7 on a local fake oEmbed server; a few real requests to YouTube, Vimeo and oembed.com; 403 seen in an earlier case, not here"
+  "on": "Windows: Node 24, Git Bash, pwsh 7 on a local fake oEmbed server; a few real requests to YouTube, Vimeo and oembed.com; 403 seen in an earlier case, not here | wording or box marks edited after, 24 Dec 2026"
  },
  "web|اللقطة ناقصة: 591px وفيديو مؤقت": {
   "hash": "1bda45edd9ad",
@@ -22035,9 +22035,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
  },
  "web|سكربت تصوير من غير مكتبة: Page.captureScreenshot": {
-  "hash": "3fe862568c42",
+  "hash": "8ca8060a0139",
   "date": "2026-12-24",
-  "on": "Windows: Node 24, Chrome 159, Git Bash, playwright-core 1.66.1; serve.mjs also node:24-alpine; docs: macOS and Linux Chrome paths"
+  "on": "Windows: Node 24, Chrome 159, Git Bash, playwright-core 1.66.1; serve.mjs also node:24-alpine; docs: macOS and Linux Chrome paths | wording or box marks edited after, 24 Dec 2026"
  },
  "web|سيرفر محلي بدل file://": {
   "hash": "06e045397e2a",
