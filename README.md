@@ -127,7 +127,7 @@ export default function Card({ name, children }) {
 - **العنوان** كلام فيه عربي أو حرف كبير، أو اسم ملف. لو آخره اسم ملف (`Price.tsx`) يبقى ده اسم أول ملف، و `.tsx` بتشغّل TypeScript (الأنواع بتتشال ومبتتفحصش: غلطة نوع مش هتظهر).
 - **كذا ملف:** سطر `//// Card.jsx` بيبدأ ملف (`jsx tsx js ts css`، وينفع فولدر: `//// components/Card.jsx`). الاستيراد بينهم نسبي زي Vite (`./Card` من غير امتداد). ملف CSS بيشتغل لما حد يستورده بس، و `Card.module.css` بيرجّع أسامي الـ classes. البداية من `main.*` أو `index.*` لو فيها `createRoot` أو `hydrateRoot`، وبعدها `App.*`، وبعدها أول ملف.
 - **الملف اللي بيبدأ لازم فيه `export default`** (الكومبوننت)، أو ينادي `createRoot(document.getElementById('root'))`.
-- **المتاح للاستيراد:** `react` و `react-dom` و `react-dom/client` و `react-dom/server` و `react-router` (و `react-router/dom`) و `@tanstack/react-query`. غير كده بيطلع صندوق أحمر بالمتاح.
+- **المتاح للاستيراد:** `react` و `react-dom` و `react-dom/client` و `react-dom/server` و `react-router` (و `react-router/dom`) و `@tanstack/react-query`. غير كده بيطلع صندوق أحمر بالمتاح. واسم مش موجود في `import { X }` بيقع باسمه، وفي `import * as api` بيرجّع `undefined` زي الحقيقة.
 - **الـ Console** بيظهر تحت النتيجة لما يبقى فيه سطور بس: `console.log/info/warn/error/table/group` وتحذيرات React، وآخر ٢٠٠ سطر بيفضلوا.
 - **الغلط** بيظهر في صندوق أحمر بالملف والسطر والكود اللي حواليه: غلطة كتابة، واستيراد مش موجود، وكومبوننت وقع. و error في `onClick` أو promise محدش مسكها بيظهروا فوق الكومبوننت وهو لسه شغال، زي الحقيقة. عايز توري القارئ غلطة؟ اكتبها في الصندوق، وحط `crash` بعد الارتفاع.
 - **جوه `R` نفس القاعدة:** `${` تتكتب `$__{`، و backtick يتكتب `$__bt`.

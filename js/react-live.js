@@ -280,7 +280,8 @@ function rxFrame(msg){
       try{ out = L.sucrase().transform(guard(f.code, jsx, ts), {transforms: ['imports'].concat(jsx ? 'jsx' : [], ts ? 'typescript' : []), jsxRuntime: 'automatic', filePath: f.name}).code; }
       catch(e){ syntax(f.name, e); return false; }
       compiling = f.name; broken = null;
-      script('__rxD['+JSON.stringify(f.name)+']=function(require,module,exports){'+out+'\n}\n//# sourceURL='+f.name);
+      // import * as x: Sucrase passes it through its own helper, and the last function of that name in the file wins
+      script('__rxD['+JSON.stringify(f.name)+']=function(require,module,exports){'+out+'\nfunction _interopRequireWildcard(o){return require.all(o)}}\n//# sourceURL='+f.name);
       compiling = null;
       if (broken){ syntax(f.name, {message: broken.text.replace(/^SyntaxError: /, ''), line: broken.line}); return false; }
     }
@@ -317,15 +318,17 @@ function rxFrame(msg){
     if (m) return seen(m.exports, spec, from, () => m.done);
     if (/\.css$/.test(f.name)) return (mods[f.name] = {exports: style(f), done: true}).exports;
     const mod = mods[f.name] = {exports: {}, done: false};
-    defs[f.name](s => load(s, f.name), mod, mod.exports);
+    defs[f.name](Object.assign(s => load(s, f.name), {all}), mod, mod.exports);
     mod.done = true;
     return seen(mod.exports, spec, from, () => true);
   }
   // import { useStat } from 'react' has to fail with its name, as real modules do, not as «undefined is not a function» somewhere else
-  const seen = (ex, spec, from, done) => new Proxy(ex, {get(t, k){
+  const plain = new WeakMap(), seen = (ex, spec, from, done) => { const p = new Proxy(ex, {get(t, k){
     if (typeof k === 'string' && !(k in t) && !['__esModule', 'then', 'toJSON', '$$typeof'].includes(k) && done()) throw importFail(k === 'default' ? "'"+spec+"' مفيهوش export default" : "'"+spec+"' مفيهوش export اسمه '"+k+"'", from, spec);
     return t[k];
-  }});
+  }}); plain.set(p, ex); return p; };
+  // import * as x (and what import() gives) is the module itself: a name it hasn't got is undefined there, and the code goes on
+  const all = p => { const m = plain.get(p) || p; return m.__esModule ? m : Object.assign({}, m, {default: m}); };
   const isCode = f => !/\.css$/.test(f.name), base1 = f => f.name.replace(/^.*\//, '');
   const entry = files.find(f => isCode(f) && /^(main|index)\./.test(base1(f)) && /\b(createRoot|hydrateRoot)\b/.test(f.code)) || files.find(f => isCode(f) && /^App\./.test(base1(f))) || files.find(isCode);
   function start(){
