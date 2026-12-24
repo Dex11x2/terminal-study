@@ -1961,7 +1961,21 @@ ali@lab:~$ curl -s https://api.github.com/users/no-such-user-xyz-12345/repos | j
 {"message":"Not Found","documentation_url":"https://docs.github.com/rest/repos/repos#list-repositories-for-a-user","status":"404"}
 ~~~
 
-يعني: «انت قلتلي هات name من حاجة طلعت نص مش object»: [[.[] ]] على object بيطلّع قيمه (نصوص زي [["Not Found"]])، و [[.name]] على نص بيفشل. و jq خرج بـ [[5]]، فسكربت فيه [[set -o pipefail]] هيقف هنا.
+يعني: «انت قلتلي هات name من حاجة طلعت نص مش object»: [[.[] ]] على object بيطلّع قيمه (نصوص زي [["Not Found"]])، و [[.name]] على نص بيفشل. و jq خرج بـ [[5]]، وده رقم الـ pipe كله لأن jq آخر أمر فيه. فسكربت فيه [[set -e]] هيقف هنا، ومن غيره هيكمّل كأن مفيش حاجة:
+
+~~~text اتشغّل فعلًا: تشغيلة تانية (container أوبونتو 24.04، نفس الرد في سكربت صغير)
+ali@lab:~$ cat s.sh
+set -e
+echo '{"message":"Not Found"}' | jq -r '.[].name'
+echo "after"
+ali@lab:~$ bash s.sh; echo "exit=$?"
+jq: error (at <stdin>:1): Cannot index string with string "name"
+exit=5
+ali@lab:~$ sed -i 1d s.sh; bash s.sh; echo "exit=$?"
+jq: error (at <stdin>:1): Cannot index string with string "name"
+after
+exit=0
+~~~
 
 | المسار | معناه |
 |---|---|
@@ -2860,7 +2874,7 @@ A README.md VERSION a app.js b src
 ## ٧. المنع
 
 - [[LC_ALL=C]] قدام [[sort]] و [[ls]] و [[comm]] و [[join]] و [[uniq]] في كل سكربت أو CI ناتجه هيتحفظ أو يتقارن.
-- وأنت بتكتب الفحص، شغّله مرة بـ [[LC_ALL=en_US.UTF-8]] ومرة بـ [[LC_ALL=C]]: لو الاتنين نجحوا، مش معتمد على لغة الجهاز.`,
+- وأنت بتكتب الفحص، شغّله مرة بـ [[LC_ALL=en_US.UTF-8]] ومرة بـ [[LC_ALL=C]]: لو الاتنين نجحوا، مش معتمد على لغة الجهاز. بس بص في [[locale -a]] الأول: لو [[en_US.UTF-8]] مش فيها (زي ubuntu:24.04 فوق)، التجربة الأولى هي [[C]] نفسها والفحص هيعدّي من غير ما يختبر حاجة.`,
           deep: {
             why: R`الترتيب «الطبيعي» للبني آدم بيختلف من لغة للغة، فـ [[sort]] بيحترم لغة الجهاز. ده كويس لعرض قايمة لحد، ووحش لأي حاجة هتتقارن آليًا بين جهازين.`,
             how: R`[[LC_ALL=C]] قدام الأمر بيخلّي الترتيب برقم البايت، وده واحد على كل الأنظمة. وفي سكربت كامل [[export LC_ALL=C]] في أوله. وفي PowerShell [[[StringComparer]::Ordinal]]. وتتأكد إنك مش معتمد على اللغة بإنك تشغّل الفحص بلغتين مختلفتين وتشوف الاتنين بينجحوا. والمهم إن الإعداد يكون في **الناحيتين**: الأمر اللي عمل الملف المحفوظ (أو الـ snapshot)، والأمر اللي بيطلّع الناتج الجديد وقت الفحص. ولو حد عايز يشوف القايمة مرتّبة بلغته، اعرضها له من غير [[LC_ALL=C]]، بس متخزّنهاش كده.`,
