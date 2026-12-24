@@ -13859,6 +13859,11 @@
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
+ "node|ملف gz كبير سطر سطر": {
+  "hash": "8e1a886f8a81",
+  "date": "2026-12-24",
+  "on": "node:24-alpine + windows node 24"
+ },
  "os|%localappdata%": {
   "hash": "4bdefc3b131d",
   "date": "2026-10-06",

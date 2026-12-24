@@ -3071,6 +3071,279 @@ try { await pipeline(createReadStream("nope.log"), createGzip(), createWriteStre
           ],
         },
         {
+          cmd: "ملف gz كبير سطر سطر",
+          title: R`ملف 14 ميجا جواه 700: اقراه مضغوط، سطر سطر، ومن غير ما تاخد القيمة الغلط`,
+          pre: ["node/streams و pipeline", "files/.jsonl"],
+          learn: R`تدوّر في ملف JSONL مضغوط أكبر من الذاكرة من غير ما تفكّه على الهارد، وتمسك الملف الناقص، وتعرف إمتى التسريع مالوش لازمة.`,
+          out: R`نص مليون سطر في حوالي 5 ثواني و 94 ميجا رام، بدل 2307.`,
+          desc: R`مورّد بعتلك قايمة منتجاته: [[feed.jsonl.gz]]، 14 ميجا. كل سطر منتج. عايز سعر تلات منتجات بس.
+
+لو فكّيته هياخد 700 ميجا على الهارد. ولو قريته كله في الذاكرة هياخد 2.3 جيجا، ومع ملف أكبر شوية Node بيرفض خالص. وفيه فخ تالت أهدى: هتلاقي المنتج، وبسعر منتج تاني.`,
+          example: R`import fs from "node:fs";
+import { createInterface } from "node:readline";
+import { createGunzip } from "node:zlib";
+const input = fs.createReadStream("feed.jsonl.gz").pipe(createGunzip());
+let count = 0;
+for await (const line of createInterface({ input, crlfDelay: Infinity })) count++;
+console.log(count);`,
+          try: R`قبل ما تفتح أي [[.gz]]: [[gzip -l file.gz]] يقولك حجمه بعد الفك، و [[zcat file.gz | head -1]] يوريك أول سطر. (لو الملف أكبر من 4 جيجا بعد الفك، الرقم في نسخ gzip القديمة بيطلع غلط.)`,
+          flag: "script",
+          deep: {
+            why: R`ملفات البيانات الكبيرة بتتوزّع مضغوطة، والنص بيتضغط 10 لـ 50 مرة. فحجم الملف اللي نزّلته مبيقولش حاجة عن اللي هيحصل للذاكرة.`,
+            how: R`[[createReadStream]] بيقرا حتة، و [[createGunzip]] بيفكّها، و [[readline]] بيقصّها سطور. الحتة بتترمي قبل ما اللي بعدها تيجي، فالذاكرة ثابتة مهما كبر الملف.
+
+و JSONL معمولة للحكاية دي: كل سطر JSON كامل لوحده. ملف JSON واحد كبير (array) مينفعش معاه كده من غير مكتبة.`,
+            when: R`تصدير داتابيز، لوج قديم متقلّم، قواميس وقوايم مورّدين، أي [[.jsonl.gz]] أو [[.csv.gz]] أو [[.log.gz]].`,
+            mistakes: R`[[gunzipSync]] على ملف متعرفش حجمه. regex بياخد أول [[name]] في السطر. تنسى إن [[.pipe]] مبيوصّلش الأخطاء. وتكتب فلتر «للسرعة» من غير ما تقيس.`
+          },
+          teach: R`## الملف
+
+~~~js make.mjs (بيعمل ملف زي بتاع المورّد)
+import fs from "node:fs";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { createGzip } from "node:zlib";
+
+const count = Number(process.argv[2] ?? 500_000);
+const KINDS = ["دفتر", "قلم", "شنطة", "مسطرة", "مقلمة"];
+const name = (i) => $__bt$__{KINDS[i % 5]} $__{i}$__bt;
+
+function* lines() {
+  for (let i = 0; i < count; i++) {
+    const near = [1, 2, 3].map((d) => ({ id: (i + d) % count, name: name((i + d) % count) }));
+    const item = { id: i, near, name: name(i), price: 500 + ((i * 37) % 9000), stock: (i * 7) % 40, about: "وصف طويل للمنتج. ".repeat(40) };
+    yield JSON.stringify(item) + "\n";
+  }
+}
+await pipeline(Readable.from(lines()), createGzip({ level: 6 }), fs.createWriteStream("feed.jsonl.gz"));
+~~~
+
+~~~text أول سطر
+{"id":0,"near":[{"id":1,"name":"قلم 1"},{"id":2,"name":"شنطة 2"},{"id":3,"name":"مسطرة 3"}],"name":"دفتر 0","price":500,…}
+~~~
+
+~~~text gzip -l feed.jsonl.gz
+         compressed        uncompressed  ratio uncompressed_name
+           14098705           699758336  98.0% feed.jsonl
+~~~
+
+---
+
+## الطريقة اللي بتقع
+
+~~~js whole.mjs
+import fs from "node:fs";
+import { gunzipSync } from "node:zlib";
+
+const text = gunzipSync(fs.readFileSync("feed.jsonl.gz")).toString("utf8");
+console.log(text.split("\n").length);
+console.log(Math.round(process.resourceUsage().maxRSS / 1024), "ميجا");
+~~~
+
+على 500 ألف سطر بتشتغل، وبتاخد **2307 ميجا**. على 750 ألف (الملف المضغوط 21 ميجا بس):
+
+~~~text
+Error: Cannot create a string longer than 0x1fffffe8 characters
+  code: 'ERR_STRING_TOO_LONG'
+~~~
+
+الـ string في Node ليه حد: حوالي 536 مليون حرف. رام أكتر مش هتحلها.
+
+---
+
+## سطر سطر
+
+~~~js lines.mjs
+import fs from "node:fs";
+import { createInterface } from "node:readline";
+import { pipeline } from "node:stream";
+import { createGunzip } from "node:zlib";
+
+export function lines(file) {
+  const input = pipeline(fs.createReadStream(file), createGunzip(), () => {});
+  return createInterface({ input, crlfDelay: Infinity });
+}
+~~~
+
+ليه [[pipeline]] مش [[.pipe]] زي المثال اللي فوق؟ [[.pipe]] بتوصّل البيانات بس. لو الملف مش موجود، الـ error بيطلع من [[createReadStream]]، ومحدش سامعه، فالبرنامج بيقع حتى لو حاطط [[try]]. [[pipeline]] بتوصّل الأخطاء كمان. (التمرين التاني.)
+
+---
+
+## الفخ: لقيت المنتج، بسعر غيره
+
+عايزين تلات منتجات من نص مليون. الفكرة: [[JSON.parse]] لكل سطر خسارة، ناخد الاسم بـ regex الأول ونعمل parse للمطلوب بس.
+
+~~~js find.mjs
+import { lines } from "./lines.mjs";
+
+const wanted = new Set(["دفتر 77000", "قلم 123456", "مقلمة 499999"]);
+const mode = process.argv[2];
+const start = performance.now();
+let parsed = 0, read = 0;
+const found = [];
+
+for await (const line of lines("feed.jsonl.gz")) {
+  read++;
+  if (mode === "first") {
+    const name = line.match(/"name":"([^"]*)"/)?.[1]; // أول name في السطر
+    if (!wanted.has(name)) continue;
+  } else if (mode === "last") {
+    const name = line.match(/\],"name":"([^"]*)","price"/)?.[1]; // name بتاع المنتج نفسه
+    if (!wanted.has(name)) continue;
+  } else if (mode === "count") continue; // قراية وفك ضغط بس
+  const item = JSON.parse(line);
+  parsed++;
+  if (mode !== "all" || wanted.has(item.name)) found.push(item);
+}
+
+const s = ((performance.now() - start) / 1000).toFixed(1);
+const mb = Math.round(process.resourceUsage().maxRSS / 1024);
+console.log($__bt$__{mode}: قرا $__{read}، عمل parse لـ $__{parsed}، $__{s} ثانية، $__{mb} ميجا$__bt);
+for (const f of found) console.log("  ", f.id, f.name, f.price);
+~~~
+
+~~~text
+node find.mjs all
+all: قرا 500000، عمل parse لـ 500000، 4.8 ثانية، 93 ميجا
+   77000 دفتر 77000 5500
+   123456 قلم 123456 5372
+   499999 مقلمة 499999 5463
+
+node find.mjs first
+first: قرا 500000، عمل parse لـ 3، 5.4 ثانية، 94 ميجا
+   76999 مقلمة 76999 5463
+   123455 دفتر 123455 5335
+   499998 مسطرة 499998 5426
+~~~
+
+[[first]] رجّع تلات نتايج، من غير error، وكلهم **غلط**. أول [["name"]] في السطر مش اسم المنتج: ده اسم أول منتج في [[near]] (المنتجات القريبة). فلقى «دفتر 77000» جوه سطر المنتج اللي قبله.
+
+العدد كان مظبوط (3 من 3)، وده اللي بيخلّيها تعدّي. اللي بيمسكها: اطبع الاسم اللي **رجع** وقارنه باللي طلبته.
+
+[[last]] بيثبّت المكان: [[],"name":"…","price"]] يعني الاسم اللي بعد القايمة وقبل السعر. بيرجّع الصح.
+
+---
+
+## طب الفلتر وفّر إيه؟
+
+~~~text تلات مرات لكل واحد، على نفس الجهاز
+count (فك وقراية بس، ولا parse)    5.2   5.7   6.4 ثانية
+all   (parse لكل سطر)              4.6   4.8   5.2
+last  (parse لـ 3 بس)              5.3   5.3   12.0
+~~~
+
+(الـ 12 دي الجهاز كان مشغول فيها بحاجة تانية. عشان كده بنقيس كذا مرة، وبنقارن **أقل** رقم في كل صف.)
+
+**ولا حاجة.** الوقت كله في فك الضغط وتقطيع السطور، و [[JSON.parse]] مش باين جنبهم. يعني كتبنا regex حسّاس لترتيب المفاتيح، واتحمّلنا خطر النتيجة الغلط، ومكسبناش ثانية.
+
+**فاستخدم [[all]].** الفلتر يستاهل لو السطر نفسه كبير جدًا، أو الـ parse بيطلّع آلاف الـ objects في السطر. قيس الأول بـ [[count]]: ده أحسن رقم ممكن توصله. لو [[all]] قريب منه، مفيش حاجة تتسرّع.`,
+          lines: [
+            R`قراية الملف حتة حتة.`,
+            R`بيقطّع أي stream لسطور، حتى لو السطر مقسوم بين حتتين.`,
+            R`بيفك gzip وهو ماشي.`,
+            R`الملف المضغوط داخل، والنص المفكوك طالع. مفيش ملف مؤقت على الهارد.`,
+            R`عدّاد.`,
+            R`لفّة على السطور واحد واحد. [[crlfDelay]] عشان سطور ويندوز ([[\r\n]]) تتحسب سطر واحد.`,
+            R`عدد السطور في الآخر.`,
+          ],
+          sol: R`[[zcat]] و [[head]] مع بعض مش بيفكّوا الملف كله: [[head]] بيقفل بعد أول سطر، و [[zcat]] بيقف.
+
+الأرقام من [[node:24-alpine]]، والوقت بيتغيّر من تشغيلة لتشغيلة وهتلاقيه مختلف عندك. قارن الأنماط ببعض على نفس الجهاز.`,
+          practice: [
+            { lvl: 'سريع', t: R`**تستاهل؟** زميلك عنده نفس الأداة على ملف تاني وقاس: [[count]] خد 6 ثواني، و [[all]] خد 41، و [[last]] خد 7. نصيحتك ليه زي نصيحة الدرس؟ والملف ده شكله إيه غالبًا؟`, done: R`قرار بالأرقام، وتخمين لشكل السطر.`, sol: R`لأ، هنا العكس. الـ parse بياخد 35 ثانية من 41، والفلتر بيشيلهم تقريبًا كلهم. يستاهل.
+
+الشكل المتوقع: سطور فيها objects كتير متداخلة (قاموس فيه كل تصريفات الكلمة مثلًا)، مش نص طويل. النص الطويل [[JSON.parse]] بيعدّيه بسرعة؛ الـ objects الكتير هي اللي بتكلّف.
+
+والشرط زي ما هو: الـ regex يثبّت المكان، وتقارن الاسم بعد الـ parse. سطر واحد: [[if (item.name !== name) throw …]]. (أرقام التمرين افتراضية، مش من المعمل.)` },
+            { lvl: 'تطبيق', t: R`**تلات ملفات بايظة:** ملف مقطوع من النص، وملف مش موجود، وملف اسمه [[.gz]] وهو نص عادي. الأداة تقول لكل واحد: وقفت بعد كام سطر، وإيه الكود. جرّبها مرة بـ [[lines.mjs]]، ومرة بنسخة فيها [[.pipe]].`, done: R`بـ [[pipeline]] التلاتة اتقالوا بهدوء، وبـ [[.pipe]] واحد فيهم وقّع البرنامج رغم الـ [[try]].`, sol: R`~~~bash
+head -c 5000000 feed.jsonl.gz > cut.jsonl.gz
+echo '{"id":1}' > plain.jsonl.gz
+~~~
+
+~~~js cut.mjs
+const { lines } = await import(process.argv[2]);
+
+let read = 0;
+try {
+  for await (const line of lines(process.argv[3])) read++;
+  console.log($__btخلص: $__{read} سطر$__bt);
+} catch (e) {
+  console.log($__btالملف ناقص بعد $__{read} سطر: $__{e.code}$__bt);
+  process.exitCode = 1;
+}
+~~~
+
+~~~text
+node cut.mjs ./lines.mjs cut.jsonl.gz      الملف ناقص بعد 177505 سطر: Z_BUF_ERROR
+node cut.mjs ./lines.mjs missing.gz        الملف ناقص بعد 0 سطر: ENOENT
+node cut.mjs ./lines.mjs plain.jsonl.gz    الملف ناقص بعد 0 سطر: Z_DATA_ERROR
+~~~
+
+بـ [[fs.createReadStream(file).pipe(createGunzip())]] الأول والتالت نفس الناتج، والتاني:
+
+~~~text
+      throw er; // Unhandled 'error' event
+Error: ENOENT: no such file or directory, open 'missing.gz'
+~~~
+
+والملف المقطوع هو الأخطر: **177505 سطر سليم وصلوا قبل الـ error**. لو بتكتب في داتابيز وانت ماشي، نص الشغل اتسجّل. اكتب في مكان مؤقت، وبدّله في الآخر لو الملف خلص سليم.` },
+            { lvl: 'تحدي', t: R`**قراية وكتابة مع بعض:** طلّع ملف [[empty.jsonl.gz]] فيه المنتجات اللي خلصت ([[stock]] بصفر) بالاسم والسعر بس، وفي نفس المرور اطبع لكل نوع: كام منتج وكام خلصان. من غير array فيها كل المنتجات.`, done: R`ملف جديد عدده 12500 سطر، والرام تحت 200 ميجا.`, sol: R`~~~js empty.mjs
+import fs from "node:fs";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { createGzip } from "node:zlib";
+import { lines } from "./lines.mjs";
+
+const groups = {};
+
+async function* outOfStock() {
+  for await (const line of lines("feed.jsonl.gz")) {
+    const { id, name, price, stock } = JSON.parse(line);
+    const kind = name.split(" ")[0];
+    const g = (groups[kind] ??= { count: 0, empty: 0 });
+    g.count++;
+    if (stock > 0) continue;
+    g.empty++;
+    yield JSON.stringify({ id, name, price }) + "\n";
+  }
+}
+
+await pipeline(Readable.from(outOfStock()), createGzip(), fs.createWriteStream("empty.jsonl.gz"));
+console.table(groups);
+console.log(Math.round(process.resourceUsage().maxRSS / 1024), "ميجا");
+~~~
+
+~~~text
+┌─────────┬────────┬───────┐
+│ (index) │ count  │ empty │
+├─────────┼────────┼───────┤
+│ دفتر    │ 100000 │ 12500 │
+│ قلم     │ 100000 │ 0     │
+│ شنطة    │ 100000 │ 0     │
+│ مسطرة   │ 100000 │ 0     │
+│ مقلمة   │ 100000 │ 0     │
+└─────────┴────────┴───────┘
+92 ميجا
+~~~
+
+~~~text zcat empty.jsonl.gz | wc -l
+12500
+~~~
+
+- **generator بيطلّع السطر المطلوب بـ [[yield]]:** [[pipeline]] بتسحب منه على قد ما الهارد بيقدر يكتب. لو الكتابة أبطأ، القراية بتستنى، فالذاكرة متتمليش.
+- **الملخّص في نفس اللفّة:** مرور واحد على 700 ميجا بدل اتنين.
+- **التأكيد من بره:** [[zcat | wc -l]] عدّ الملف الناتج، ونفس الرقم في الجدول. (كل الخلصان دفاتر، صدفة من طريقة عمل الملف.)` },
+          ],
+          ref: [
+            { t: "Node.js: zlib", url: "https://nodejs.org/api/zlib.html" },
+            { t: "Node.js: stream.pipeline()", url: "https://nodejs.org/api/stream.html#streampipelinesource-transforms-destination-callback" },
+            { t: "Node.js: readline, read a file line by line", url: "https://nodejs.org/api/readline.html#example-read-file-stream-line-by-line" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: "import { gzipSync, createGunzip } from 'node:zlib';\nimport { Readable } from 'node:stream';\nimport { createInterface } from 'node:readline';\nconst text = '{\"near\":[{\"name\":\"b\"}],\"name\":\"a\",\"price\":5}\\n'.repeat(3);\nlet n = 0, first = '';\nfor await (const line of createInterface({ input: Readable.from([gzipSync(text)]).pipe(createGunzip()) })) { n++; first = line.match(/\"name\":\"([^\"]*)\"/)[1]; }\nconsole.log(n, first, JSON.parse(text.split('\\n')[0]).name);", expect: ["3 b a"] },
+          ],
+        },
+        {
           cmd: "event loop",
           title: "مين بيتنفّذ الأول، وليه سطر واحد تقيل بيوقّف السيرفر كله",
           desc: R`Node بيشغّل الـ JavaScript بتاعك على **thread واحد**. الـ event loop هو اللف اللي بيعمله Node: يخلّص الكود اللي شغال دلوقتي للآخر، وبعدين يشوف مين جاهز (timer وقته جه، أو ملف خلص يتقري، أو request وصل) وينادي الـ callback بتاعه، وهكذا لحد ما مفيش حاجة فاضلة فيخرج.
