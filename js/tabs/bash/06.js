@@ -940,6 +940,23 @@ date -d "1970-01-01 +20732 days" +%F
 
 ---
 
+## [[who]]: مين داخل دلوقتي
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04 فيه sshd و plocate و locale en_US.UTF-8، كيوزر ali)
+ali@lab:~/x$ who; echo "lines: $(who | wc -l)"
+lines: 0
+ali@lab:~/x$ ssh -q -o StrictHostKeyChecking=accept-new -tt localhost "who; echo ---; who am i; whoami" 2>&1 | tr -d "\r" | grep -v "^Connection"
+ali      pts/0        2026-12-24 09:51 (::1)
+---
+ali      pts/0        2026-12-24 09:51 (::1)
+ali
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[who]] | كل جلسة login مفتوحة: اليوزر، والـ terminal ([[pts/0]])، وإمتى دخل، ومنين ([[::1]] = localhost). في الأول فاضي، ولما دخلنا بـ [[ssh -tt]] ظهرت الجلسة |
+| [[who am i]] | جلستك إنت بس (مش [[whoami]] اللي بيطبع الاسم بس). على سيرفر: قبل [[reboot]] اعمل [[who]] تشوف حد تاني شغال ولا لأ |
+
 ## الخلاصة
 
 | السؤال | الأمر |
