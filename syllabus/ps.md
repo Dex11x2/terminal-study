@@ -1,24 +1,20 @@
-# منهج PowerShell (ps): 477 من 843 بند متغطي (56٪)
+# منهج PowerShell (ps): 500 من 843 بند متغطي (59٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
-| cmdlets | 241 | 176 | 49 | 16 | 121 |
-| parameters | 399 | 98 | 70 | 231 | 315 |
+| cmdlets | 241 | 198 | 35 | 8 | 121 |
+| parameters | 399 | 99 | 70 | 230 | 315 |
 | مواضيع about_* | 112 | 112 | 0 | 0 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
-## cmdlets: ناقص 65
+## cmdlets: ناقص 43
 
 - **الـ remoting (الأساس)** ناقص: `New-PSSession`. مذكور من غير شرح: `Enable-PSRemoting` (3) `Exit-PSSession` (1) `Get-PSSession` (3) `Remove-PSSession` (1) `Test-WSMan` (2)
-- **التنقل والـ providers** ناقص: `Get-PSProvider` `Remove-PSDrive`. مذكور من غير شرح: `Convert-Path` (1) `New-PSDrive` (2) `Resolve-Path` (19)
 - **الـ registry والـ properties** ناقص: `Remove-ItemProperty`. مذكور من غير شرح: `New-ItemProperty` (1) `Set-ItemProperty` (2)
-- **البيانات والملفات المنظّمة** ناقص: `ConvertFrom-StringData` `ConvertTo-Html` `Test-Json`. مذكور من غير شرح: `ConvertFrom-Csv` (3) `ConvertTo-Csv` (2) `Format-Hex` (5) `Import-Clixml` (1) `Select-Xml` (1)
-- **الـ pipeline والـ objects** ناقص: `Format-Wide` `Join-String`. مذكور من غير شرح: `Out-Host` (2) `Get-Unique` (1)
 - **السكربتات والدوال والموديولات** ناقص: `Get-PSCallStack`. مذكور من غير شرح: `New-ModuleManifest` (3) `Remove-Module` (2) `Test-ModuleManifest` (1)
-- **ملفات وفولدرات** ناقص: `New-TemporaryFile`. مذكور من غير شرح: `Clear-Content` (2) `Clear-RecycleBin` (1) `Invoke-Item` (5) `Set-Item` (5)
 - **الموديولات من الـ Gallery** ناقص: `Find-Module` `Update-Module` `Get-InstalledModule` `Uninstall-Module` `Find-PSResource`. مذكور من غير شرح: `Install-PSResource` (1)
 - **الـ jobs والأحداث** مذكور من غير شرح: `Stop-Job` (1) `Get-Event` (1) `Get-EventSubscriber` (2) `Register-EngineEvent` (1) `Unregister-Event` (2)
 - **الخرج والـ streams** مذكور من غير شرح: `Stop-Transcript` (2) `Read-Host` (17) `Write-Debug` (2) `Write-Information` (3)
@@ -31,7 +27,7 @@
 - **اليوزرز (موديولات ويندوز)** مذكور من غير شرح: `Get-LocalGroup` (1) `Get-LocalGroupMember` (3)
 - **Windows PowerShell 5.1 بس** مذكور من غير شرح: `Get-ComputerRestorePoint` (1) `Get-WmiObject` (1)
 
-## parameters: ناقص 301
+## parameters: ناقص 300
 
 - **Get-Help** ناقص: `Get-Help -Detailed` `Get-Help -Path` `Get-Help -ShowWindow`. مذكور من غير شرح: `Get-Help -Name` (1) `Get-Help -Parameter` (7)
 - **Get-Command** ناقص: `Get-Command -ArgumentList` `Get-Command -ExcludeModule` `Get-Command -ListImported` `Get-Command -ParameterType` `Get-Command -UseFuzzyMatching`. مذكور من غير شرح: `Get-Command -Name` (1)
@@ -63,7 +59,7 @@
 - **Format-Table** ناقص: `Format-Table -DisplayError` `Format-Table -GroupBy` `Format-Table -HideTableHeaders` `Format-Table -Property` `Format-Table -ShowError` `Format-Table -View` `Format-Table -Wrap`
 - **Tee-Object** ناقص: `Tee-Object -Append` `Tee-Object -Variable`. مذكور من غير شرح: `Tee-Object -FilePath` (1)
 - **Import-Csv** ناقص: `Import-Csv -Delimiter` `Import-Csv -Encoding` `Import-Csv -Header` `Import-Csv -Path` `Import-Csv -UseCulture`
-- **Export-Csv** ناقص: `Export-Csv -Delimiter` `Export-Csv -Force` `Export-Csv -IncludeTypeInformation` `Export-Csv -QuoteFields` `Export-Csv -UseCulture` `Export-Csv -UseQuotes`. مذكور من غير شرح: `Export-Csv -Append` (2) `Export-Csv -Encoding` (1) `Export-Csv -Path` (1)
+- **Export-Csv** ناقص: `Export-Csv -Force` `Export-Csv -IncludeTypeInformation` `Export-Csv -QuoteFields` `Export-Csv -UseCulture` `Export-Csv -UseQuotes`. مذكور من غير شرح: `Export-Csv -Append` (2) `Export-Csv -Encoding` (1) `Export-Csv -Path` (1)
 - **ConvertFrom-Json** ناقص: `ConvertFrom-Json -Depth` `ConvertFrom-Json -NoEnumerate`. مذكور من غير شرح: `ConvertFrom-Json -AsHashtable` (3)
 - **Get-Process** ناقص: `Get-Process -FileVersionInfo` `Get-Process -IncludeUserName` `Get-Process -Module`. مذكور من غير شرح: `Get-Process -Name` (1)
 - **Stop-Process** ناقص: `Stop-Process -InputObject` `Stop-Process -PassThru` `Stop-Process -Confirm`

@@ -1477,6 +1477,43 @@ $api.value = "https://api.example.com"
 
 ---
 
+## ٧. دوّر جوه XML بمسار: [[Select-Xml]] و XPath
+
+[[[xml]]] بيحمّل الملف كله وتمشي فيه بالنقط. [[Select-Xml]] بيدوّر بمسار XPath، فمش لازم تعرف الشجرة كلها:
+
+~~~powershell
+@'
+<config>
+  <server name="web" port="80" />
+  <server name="api" port="8080" />
+  <owner>lab</owner>
+</config>
+'@ | Set-Content cfg.xml
+Select-Xml -Path cfg.xml -XPath '//server' | ForEach-Object { $_.Node.name + ':' + $_.Node.port }
+(Select-Xml -Path cfg.xml -XPath "//server[@port='8080']").Node.name
+(Select-Xml -Path cfg.xml -XPath '/config/owner').Node.InnerText
+(Select-Xml -Path cfg.xml -XPath '//server' | Select-Object -First 1).GetType().Name
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+web:80
+api:8080
+api
+lab
+SelectXmlInfo
+~~~
+
+| XPath | معناه |
+|---|---|
+| [[//server]] | كل عنصر [[server]] في أي مكان |
+| [[//server[@port='8080']]] | اللي الـ attribute [[port]] بتاعه [['8080']]. الـ [[@]] = attribute |
+| [[/config/owner]] | مسار كامل من الأول |
+| [[.Node]] | النتيجة [[SelectXmlInfo]]: فيها [[Node]] (العنصر نفسه) و [[Path]] (الملف). العنصر بتقرا منه [[.name]] و [[.InnerText]] |
+
+[[Select-Xml]] بيقبل [[-Path]] بكذا ملف مرة واحدة ([[-Path *.csproj]] مثلًا)، و [[-Content]] لنص، و [[-Namespace]] لو الملف فيه [[xmlns]].
+
+---
+
 ## الخلاصة
 
 | الخطوة | الكود |

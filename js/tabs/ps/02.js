@@ -884,6 +884,53 @@ try {
 
 ---
 
+## ٤. درايف بنفسك: [[New-PSDrive]] و [[Get-PSProvider]] و [[Resolve-Path]]
+
+كل درايف في PowerShell وراه **provider**: البرنامج اللي بيفهم نوع البيانات (ملفات، ريجستري، متغيرات...). وتقدر تعمل درايف باسم قصير لفولدر بتستخدمه كتير.
+
+~~~powershell
+Get-PSProvider | ForEach-Object Name
+New-Item -ItemType Directory projects\site -Force | Out-Null
+New-PSDrive -Name Lab -PSProvider FileSystem -Root (Resolve-Path projects).Path | Out-Null
+Set-Location Lab:\site
+(Get-Location).Path
+Convert-Path .
+Set-Location Lab:\
+Resolve-Path .\site | ForEach-Object { $_.GetType().Name }
+(Resolve-Path .\site -Relative)
+try { Resolve-Path .\nope -ErrorAction Stop } catch { $_.Exception.Message }
+Set-Location C:\
+Remove-PSDrive Lab
+Test-Path Lab:\
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+Registry
+Alias
+Environment
+FileSystem
+Function
+Variable
+Lab:\site
+C:\Users\student\lab\projects\site
+PathInfo
+.\site
+Cannot find path 'Lab:\nope' because it does not exist.
+False
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Get-PSProvider]] | الـ providers المتحمّلة. كل واحد ليه درايفات: [[Registry]] ليه [[HKCU:]] و [[HKLM:]]، و [[Environment]] ليه [[env:]] |
+| [[New-PSDrive -Name Lab -Root ...]] | درايف [[Lab:]] بيشاور على الفولدر. بيعيش في الجلسة بس |
+| [[Convert-Path .]] | يحوّل مسار PowerShell ([[Lab:\site]]) للمسار الحقيقي اللي أي برنامج خارجي يفهمه |
+| [[Resolve-Path]] | يتأكد إن المسار موجود ويرجّعه كامل ([[PathInfo]])، وبـ [[-Relative]] نسبي. لو مش موجود يرمي خطأ، فبيتستخدم كفحص |
+| [[Remove-PSDrive Lab]] | يشيل الدرايف (الفولدر نفسه بيفضل) |
+
+ليه [[Convert-Path]] مهم: برنامج زي [[git]] أو [[notepad]] ميعرفش [[Lab:]]، فلو هتبعتله مسار من جوه درايف PowerShell ابعت [[(Convert-Path .)]].
+
+---
+
 ## الخلاصة
 
 | الأمر | اختصاره | بيعمل إيه |
