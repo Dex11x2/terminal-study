@@ -3267,7 +3267,379 @@ printf 'src\nVERSION\nREADME.md\napp.js\n' > f.txt
 LC_ALL=C sort f.txt > a.txt; LC_ALL=C sort f.txt > b.txt
 LC_ALL=C comm -3 a.txt b.txt; echo "comm exit=$?"`, expect: [R`A README.md VERSION a app.js b src`, R`comm exit=0`] },
           ],
-        }
+        },
+        {
+          cmd: "العدد مش دليل: grep -c وعدّاد تاني",
+          title: "رقم طالع من سكربتك شكله معقول وهو غلط: قارنه بعدّاد تاني، خلّي الملف اللي مطلعش منه حاجة يصرخ، واجمع آلاف الملاحظات في سطرين قبل ما تصدّقها",
+          learn: R`تعرف إمتى [[grep -c]] بيضلّلك، وتكتب عدّاد بيرفض رقمه بنفسه لو فيه ملف مطلعش منه حاجة، وتجمع مئات الملاحظات بـ [[uniq -c]] عشان تشوف العطل الحقيقي وسط الزحمة.`,
+          out: R`العدّاد القديم قال ٣٨٠ طلب مدفوع ونسبهم للفروع الغلط، والجديد قال [[DO NOT USE THIS NUMBER]] ووقف. و ٦٦٨ ملاحظة طلعوا غلطة في الفحص نفسه، واتنين حقيقيين.`,
+          desc: R`تلات مواقف، نفس الغلطة: رقم اتصدّق من غير ما حد يبص على اللي وراه.
+- [[grep -c]] قال ٢ على قاعدة CSS، فقلت «متكررة» ومسحت التانية. التانية كانت **التصليح**.
+- سكربت بيعدّ طلبات ٦ فروع. ملف واحد منهم بفاصلة مختلفة، فمطلعش منه ولا سطر، ومحدش قال.
+- فحص طلّع ٦٦٨ ملاحظة. محدش هيقرا ٦٦٨، فمحدش شاف الاتنين المهمين.
+القاعدة: قبل ما تتصرف بناءً على عدد، **اعرض السطور اللي اتعدّت، واسأل نفس السؤال بطريقة تانية**.`,
+          example: R`grep -c '^\.price' card.css
+grep -n '^\.price' card.css
+bash count.sh
+bash check.sh > notes.txt
+bash group.sh < notes.txt
+grep -v 'bad phone' notes.txt`,
+          lines: [
+            R`بيعدّ **السطور** اللي فيها النمط. رقم من غير أي معلومة عن اللي فيها.`,
+            R`نفس السطور معروضة بأرقامها. ده اللي يتقرا قبل أي مسح.`,
+            R`العدّاد اللي بيقارن نفسه بطريقة تانية، وبيخرج بـ 1 لو مش متفقين.`,
+            R`الفحص، وكل ملاحظاته في ملف.`,
+            R`بيشيل القيم ويسيب النوع والملف، ويعدّ كل نوع: ٦٦٨ سطر بقوا ٨.`,
+            R`اللي فاضل بعد ما تشيل النوع اللي مالي الشاشة. هنا العطل الحقيقي.`,
+          ],
+          try: R`افتح آخر سكربت كتبته بيطبع عدد. لو ملف من ملفاته فاضي أو شكله اتغيّر، هيقول إيه؟`,
+          pre: ["bash/sort و uniq", "bash/awk", { to: "bash/sed", why: R`للتعديل في المكان` }],
+          teach: R`## ١. [[grep -c]] قال ٢
+
+~~~css card.css
+.card { padding: 16px; }
+.price { color: #9aa0a6; }
+.badge { border-radius: 4px; }
+.price { color: #3c4043; }
+~~~
+
+السعر كان باهت، فحد زوّد سطر في الآخر بلون أغمق. بعد يومين حد تاني بينضّف:
+
+~~~text
+$ grep -c '^\.price' card.css
+2
+$ sed -i '$d' card.css        # «متكررة، شيل الأخيرة»
+~~~
+
+[[$d]] = امسح آخر سطر. والسعر رجع باهت. اللي كشفها قياس بعد التعديل، بسكربت بيحسب التباين على خلفية بيضا:
+
+~~~js contrast.mjs
+// contrast.mjs : تباين لون .price على خلفية بيضا، زي ما المتصفح هيشوفه (آخر قاعدة بتكسب)
+import { readFileSync } from "node:fs";
+const hex = [...readFileSync("card.css", "utf8").matchAll(/\.price\s*\{[^}]*color:\s*#([0-9a-f]{6})/g)].at(-1)?.[1];
+if (!hex) { console.log("no .price color found"); process.exit(1); }
+const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+const ratio = 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+console.log($__bt#$__{hex} on white: $__{ratio.toFixed(2)} $__{ratio >= 4.5 ? "ok" : "TOO LOW"}$__bt);
+process.exit(ratio >= 4.5 ? 0 : 1);
+~~~
+
+~~~text node contrast.mjs
+قبل المسح:   #3c4043 on white: 10.47 ok
+بعد المسح:   #9aa0a6 on white: 2.64 TOO LOW
+~~~
+
+اتنين **بنفس الاسم**، مش اتنين **زي بعض**. الأمر اللي كان هيقولها:
+
+~~~text grep -n '^\.price' card.css
+2:.price { color: #9aa0a6; }
+4:.price { color: #3c4043; }
+~~~
+
+والتصليح السليم: عدّل القاعدة القديمة في مكانها وشيل اللي تحت، فيفضل مصدر واحد للون:
+
+~~~bash
+sed -i.bak -e '2s/#9aa0a6/#3c4043/' -e '4d' card.css && node contrast.mjs
+~~~
+
+- [[-i.bak]] بيسيب نسخة قبل التعديل، وبيشتغل على لينكس وماك وGit Bash بنفس الشكل.
+- [[2s/…/…/]] بيبدّل في سطر ٢ بس، و [[4d]] بيمسح سطر ٤. الأرقام دي من [[grep -n]] اللي لسه عاملينه، مش من الذاكرة.
+
+عايز المكرر **بالحرف** فعلًا؟ [[sort card.css | uniq -d]]. هنا بيطلع فاضي: مفيش سطرين زي بعض.
+
+---
+
+## ٢. العدّاد اللي سكت
+
+المعمل: ٦ ملفات طلبات، ٦٦٦ سطر.
+
+~~~bash seed.sh
+#!/usr/bin/env bash
+# seed.sh : طلبات ٦ فروع لمحل مخترع، كل فرع ملف: رقم,حالة,مبلغ,تليفون
+mkdir -p orders
+for b in 1 2 3 4 5 6; do
+  awk -v b=$b 'BEGIN {
+    for (i = 1; i <= 90 + b * 6; i++) {
+      st = i % 9 == 0 ? "refund" : (i % 4 == 0 ? "wait" : "paid")
+      printf "%d%03d,%s,%d,+201%09d\n", b, i, st, 40 + (i * 37 + b * 11) % 400, i * 7919 + b
+    }
+  }' > orders/branch-$b.csv
+done
+cd orders
+sed -i.bak 's/,/;/g' branch-1.csv                    # الفرع ده بيصدّر من Excel بفاصلة ;
+sed -i.bak '37s/,[0-9]*,/,-120,/' branch-4.csv       # مبلغ بالسالب
+sed -i.bak '53s/paid/payed/' branch-5.csv            # حالة مكتوبة غلط
+rm -f *.bak
+~~~
+
+أول محاولة، وشكلها محترم:
+
+~~~bash count-bad.sh
+#!/usr/bin/env bash
+# count-bad.sh : كام طلب مدفوع في كل فرع؟
+awk -F, '$2 == "paid" { n[FILENAME]++ } END { for (f in n) print f, n[f] }' orders/*.csv | sort > hits.txt
+ls orders/*.csv | paste -d' ' - <(cut -d' ' -f2 hits.txt)
+awk '{ s += $2 } END { print "total", s }' hits.txt
+~~~
+
+~~~text
+orders/branch-1.csv 68
+orders/branch-2.csv 72
+orders/branch-3.csv 77
+orders/branch-4.csv 79
+orders/branch-5.csv 84
+orders/branch-6.csv
+total 380
+~~~
+
+فيه غلطتين فوق بعض:
+
+1. **ملف سكت.** فرع ١ بيفصل بـ [[;]]، فـ [[awk -F,]] شاف السطر كله خانة واحدة. ولا سطر طابق، ومفيش خطأ.
+2. **الأرقام اتزحلقت.** [[hits.txt]] فيه الملفات اللي طلع منها حاجة بس (٥)، و [[paste]] لزقهم جنب ٦ أسامي **بالترتيب**. فـ 68 بتاعة فرع ٢ اتكتبت قدام فرع ١، وكل اللي بعده.
+
+والملف اللي باين فاضي هو فرع ٦، وهو سليم! لو صدّقت الجدول هتروح تصلّح الملف الغلط.
+
+~~~bash count.sh
+#!/usr/bin/env bash
+# count.sh : نفس السؤال، بس بيقول بصوت عالي لما ملف ميطلعش منه حاجة
+set -euo pipefail
+sum=0 bad=0
+for f in orders/*.csv; do
+  n=$(awk -F, '$2 == "paid" { n++ } END { print n + 0 }' "$f")
+  note=""
+  [ "$n" -gt 0 ] || { note="   <-- NOTHING from this file, first line: $(head -1 "$f")"; bad=1; }
+  echo "$f $n$note"
+  sum=$((sum + n))
+done
+other=$(cat orders/*.csv | grep -cw paid || true)      # عدّاد تاني، بطريقة مختلفة
+echo "total $sum, second count $other"
+[ "$sum" -eq "$other" ] && [ "$bad" -eq 0 ] || { echo "DO NOT USE THIS NUMBER"; exit 1; }
+~~~
+
+- لفّة على **الملفات** مش على النتايج: كل ملف بياخد سطر حتى لو صفر، والرقم متلزّق في اسمه. مفيش [[paste]] بالترتيب.
+- [[n + 0]] في awk: المتغيّر اللي متلمسش بيطبع فاضي، و [[+ 0]] بيخليه صفر.
+- لما الرقم صفر بيطبع **أول سطر** من الملف. ده اللي بيقولك السبب من غير ما تفتحه.
+- [[other]]: نفس السؤال بأداة تانية ومن غير خانات. [[grep -w]] = كلمة كاملة.
+- لو مش متفقين بيخرج بـ 1، فأي سكربت بعده بـ [[&&]] مش هيكمّل برقم غلط.
+
+~~~text bash count.sh
+orders/branch-1.csv 0   <-- NOTHING from this file, first line: 1001;paid;88;+201000007920
+orders/branch-2.csv 68
+orders/branch-3.csv 72
+orders/branch-4.csv 77
+orders/branch-5.csv 79
+orders/branch-6.csv 84
+total 380, second count 444
+DO NOT USE THIS NUMBER
+~~~
+
+التصليح حرفين في awk: [[-F'[,;]']] بدل [[-F,]] (أي واحدة من الاتنين). بعده: [[total 444, second count 444]].
+
+---
+
+## ٣. ٦٦٨ ملاحظة
+
+~~~bash check.sh
+#!/usr/bin/env bash
+# check.sh : ملاحظة لكل خانة مش مظبوطة
+awk -F'[,;]' '
+  function note(what, v) { printf "%s:%d: bad %s \"%s\"\n", FILENAME, FNR, what, v }
+  $1 !~ /^[0-9]+$/               { note("id", $1) }
+  $2 !~ /^(paid|wait|refund)$/   { note("status", $2) }
+  $3 !~ /^[0-9]+$/               { note("total", $3) }
+  $4 !~ /^01[0-9]+$/             { note("phone", $4) }
+' orders/*.csv
+~~~
+
+~~~text
+$ bash check.sh > notes.txt; wc -l < notes.txt
+668
+$ head -3 notes.txt
+orders/branch-1.csv:1: bad phone "+201000007920"
+orders/branch-1.csv:2: bad phone "+201000015839"
+orders/branch-1.csv:3: bad phone "+201000023758"
+~~~
+
+متقراش أول شاشة وتحكم. اجمع:
+
+~~~bash group.sh
+#!/usr/bin/env bash
+# group.sh : آلاف الملاحظات في كام سطر. القيم بتتشال، والنوع والملف بيفضلوا
+sed -E 's/:[0-9]+: /: /; s/"[^"]*"/"…"/' | LC_ALL=C sort | uniq -c | sort -rn
+~~~
+
+أول [[sed]] بيشيل رقم السطر، والتاني بيبدّل القيمة بـ [[…]]، فالملاحظات اللي من نفس النوع بقت سطور متطابقة و [[uniq -c]] يقدر يعدّها.
+
+~~~text bash group.sh < notes.txt
+    126 orders/branch-6.csv: bad phone "…"
+    120 orders/branch-5.csv: bad phone "…"
+    114 orders/branch-4.csv: bad phone "…"
+    108 orders/branch-3.csv: bad phone "…"
+    102 orders/branch-2.csv: bad phone "…"
+     96 orders/branch-1.csv: bad phone "…"
+      1 orders/branch-5.csv: bad status "…"
+      1 orders/branch-4.csv: bad total "…"
+~~~
+
+اقراه من الطرفين:
+
+- **فوق:** ١٢٦ هو عدد سطور فرع ٦ **كلها** ([[wc -l]]). وكل ملف كده. فحص بيقع على **كل** بند معناه غالبًا إن الفحص غلط، مش البيانات. هنا النمط مستني [[01…]] والأرقام مكتوبة بكود الدولة [[+201…]].
+- **تحت:** النوع اللي ظهر مرة واحدة هو اللي يستاهل وقتك.
+
+~~~text grep -v 'bad phone' notes.txt
+orders/branch-4.csv:37: bad total "-120"
+orders/branch-5.csv:53: bad status "payed"
+~~~
+
+بص على [[payed]]: الطلب ده مدفوع، والعدّادين الاتنين معدّوهوش. اتفقوا على ٤٤٤ والصح **٤٤٥**. **عدّادين متفقين مش إثبات**، لأنهم بيدوّروا على نفس الكلمة. اللي مسكها فحص بيسأل سؤال مختلف: «كل حالة من الحالات المعروفة؟»
+
+صلّح الفحص ([[^(\+20|0)1[0-9]+$]]) فيفضل سطرين، وصلّحهم من المصدر.
+
+---
+
+## ٤. الترتيب، لأي رقم
+
+1. اعرض عيّنة من اللي اتعدّ ([[grep -n]]، [[head]]).
+2. قارن بالمتوقع: كام ملف؟ كام سطر؟ [[wc -l]] رخيص.
+3. فيه مصدر طلع منه صفر؟ اعرف ليه قبل ما تكمّل.
+4. نفس السؤال بأداة تانية.
+5. ١٠٠٪ وقعوا؟ شُك في الفحص. ١٠٠٪ نجحوا؟ خرّب بند بإيدك وشوف هيمسكه ولا لأ.
+6. بعد أي تعديل، قيس تاني نفس القياس.`,
+          deep: {
+            why: R`الخطأ اللي بيطبع رسالة بيتصلّح في دقيقة. اللي بيطلّع رقم معقول بيتبني عليه تقرير وقرار ومسح. و ٣٨٠ بدل ٤٤٥ مش هيلفت نظر حد: محدش حافظ الرقم الصح.`,
+            how: R`أدوات النصوص معمولة تسكت لما متلاقيش: [[awk]] من غير تطابق مبيطبعش، وده مش خطأ عندها. فالسكوت عندك له معنيين، «مفيش فعلًا» و «مبصتش صح»، وانت اللي لازم تفرّق بينهم في السكربت.`,
+            when: R`أي سكربت بيعدّ أو بيجمع من كذا ملف، وقبل أي [[sed -i]] أو مسح مبني على عدد، ولما أداة فحص تطلّع قايمة أطول من اللي هتتقري.`,
+            mistakes: R`- [[grep -c]] وبعدها مسح على طول.
+- [[2>/dev/null]] جوه العدّاد: بيخبّي اسم الملف اللي وقع.
+- [[paste]] بين قايمتين مش مضمون إنهم نفس الطول.
+- تسكّت فحص مزعج كله، وهو كان جواه ملاحظتين حقيقيين.
+- عدّادين بنفس النمط وتسمّيهم «مستقلين».`,
+          },
+          sol: R`لو ملف فاضي أو شكله اتغيّر والسكربت بيقول رقم أصغر من غير ولا كلمة، ده نفس عطل [[count-bad.sh]]. زوّد سطر واحد: لو [[n]] صفر اطبع اسم الملف وأول سطر فيه، واخرج بـ 1.
+
+اتجرّب من Git Bash على ويندوز 11 وفي [[ubuntu:24.04]]، والناتج واحد حرف بحرف. البيانات مولّدة ومخترعة.`,
+          ref: [
+            { t: "POSIX: grep -c", url: "https://pubs.opengroup.org/onlinepubs/9699919799/utilities/grep.html" },
+            { t: "uniq(1): -c, -d", url: "https://man7.org/linux/man-pages/man1/uniq.1.html" },
+            { t: "POSIX: awk", url: "https://pubs.opengroup.org/onlinepubs/9699919799/utilities/awk.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**توقّع:** ملف [[l.html]] فيه سطرين: [[<li>a</li><li>b</li>]] وبعده [[<li>c</li>]]. [[grep -c '<li>']] هيقول كام؟ وإزاي تعدّ العناصر فعلًا؟`, done: R`الرقمين، والسبب في جملة.`, sol: R`~~~text الناتج
+$ grep -c '<li>' l.html
+2
+$ grep -o '<li>' l.html | wc -l
+3
+~~~
+
+[[-c]] بيعدّ سطور فيها النمط مرة على الأقل. [[-o]] بيطبع كل تطابق في سطر لوحده، و [[wc -l]] يعدّهم. ملف مضغوط (minified) كله سطر واحد، فـ [[-c]] هيقول 1 مهما كان فيه.` },
+            { lvl: 'تطبيق', t: R`**فحص بيقع على الكل:** [[mails.txt]] فيه [[a@shop.example]] و [[b@shop.example]] و [[nour]]. الفحص [[grep -vnE '^[a-z]+@[a-z]+\.[a-z]{2,3}$' mails.txt]] بيقول التلاتة غلط. صلّحه، واثبت إنه لسه بيمسك الغلط الحقيقي.`, done: R`بيطبع [[nour]] بس، وجرّبته على عنوان مكسور تاني.`, sol: R`~~~text قبل
+1:a@shop.example
+2:b@shop.example
+3:nour
+~~~
+
+[[{2,3}]] مستني نهاية من حرفين لتلاتة، و [[example]] سبعة. النهايات الطويلة كتير ([[.store]]، [[.online]]).
+
+~~~bash
+echo 'x@y' >> mails.txt
+grep -vnE '^[^@ ]+@[^@ ]+\.[a-z]{2,}$' mails.txt
+~~~
+
+~~~text الناتج
+3:nour
+4:x@y
+~~~
+
+زوّدت سطر غلط بإيدي قبل ما أصدّق: لو كنت وسّعت النمط زيادة كان الفحص هيسكت على كل حاجة، وده أوحش من الأول. والنمط ده بيمسك الغلطات الواضحة بس؛ الإثبات الحقيقي للإيميل رسالة تأكيد.` },
+            { lvl: 'تطبيق', t: R`**فولدر فاضي:** شغّل [[count.sh]] المتصلّح في فولدر فيه [[orders/]] فاضي، وبعدين وفيه [[branch-1.csv]] فاضي. هل ممكن يقول [[total 0]] ويخرج بـ 0؟`, done: R`كود الخروج في الحالتين، وتفسير الأولى.`, sol: R`~~~text الناتج
+# orders/ فاضي
+awk: fatal: cannot open file $__btorders/*.csv' for reading: No such file or directory
+exit=2
+# branch-1.csv فاضي
+orders/branch-1.csv 0   <-- NOTHING from this file, first line: 
+total 0, second count 0
+DO NOT USE THIS NUMBER
+exit=1
+~~~
+
+- **مفيش ملفات:** الشِل ملقاش حاجة تطابق [[orders/*.csv]] فسابها نص زي ما هي، و awk حاول يفتح ملف اسمه كده. و [[set -e]] وقّف السكربت. الرسالة مش لطيفة بس مش صفر كداب.
+- **ملف فاضي:** العدّادين متفقين على صفر، واللي وقّفه هو شرط [[bad]]. من غيره كان هيطبع [[total 0]] ويخرج بنجاح. عشان كده الشرطين موجودين مش واحد.
+
+فرع لسه مبدأش ومفروض يبقى صفر؟ اكتب اسمه في قايمة استثناءات جوه السكربت، ومتشيلش الشرط.` },
+            { lvl: 'تحدي', t: R`**مسح مبني على متغيّر فاضي:** سكربت فيه [[rm -rf "$S/srv"]]، و [[S]] جاي من أمر ممكن يفشل. من غير ما تمسح أي حاجة (استخدم [[echo]])، وري هيتنفّذ إيه لو [[S]] فاضي، واكتب شكل بيقف لوحده.`, done: R`السطر الخطر مطبوع بـ [[echo]]، والبديل وقف قبل ما يوصله.`, sol: R`~~~bash
+bash -c 'S=; echo rm -rf "$S/srv"; echo rm -rf "$__{S:?is empty}/srv"; echo after'; echo "exit=$?"
+~~~
+
+~~~text الناتج
+rm -rf /srv
+bash: line 1: S: is empty
+exit=127
+~~~
+
+- علامات التنصيص مش حماية هنا: [["$S/srv"]] سليمة ككتابة، وبقت [[/srv]] بتاعة الجهاز كله.
+- [[$__{S:?message}]]: لو فاضي أو مش متعرّف، اطبع الرسالة واخرج. و [[after]] متطبعتش.
+- [[set -u]] لوحده **مش كفاية**: بيمسك اللي مش متعرّف، و [[S=]] متعرّف وفاضي.
+
+نفس فكرة الدرس: قيمة ساكتة كان ليها معنيين، والسكربت بقى يفرّق بينهم.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`cat > seed.sh <<'EOF'
+#!/usr/bin/env bash
+# seed.sh : طلبات ٦ فروع لمحل مخترع، كل فرع ملف: رقم,حالة,مبلغ,تليفون
+mkdir -p orders
+for b in 1 2 3 4 5 6; do
+  awk -v b=$b 'BEGIN {
+    for (i = 1; i <= 90 + b * 6; i++) {
+      st = i % 9 == 0 ? "refund" : (i % 4 == 0 ? "wait" : "paid")
+      printf "%d%03d,%s,%d,+201%09d\n", b, i, st, 40 + (i * 37 + b * 11) % 400, i * 7919 + b
+    }
+  }' > orders/branch-$b.csv
+done
+cd orders
+sed -i.bak 's/,/;/g' branch-1.csv                    # الفرع ده بيصدّر من Excel بفاصلة ;
+sed -i.bak '37s/,[0-9]*,/,-120,/' branch-4.csv       # مبلغ بالسالب
+sed -i.bak '53s/paid/payed/' branch-5.csv            # حالة مكتوبة غلط
+rm -f *.bak
+EOF
+cat > count.sh <<'EOF'
+#!/usr/bin/env bash
+# count.sh : نفس السؤال، بس بيقول بصوت عالي لما ملف ميطلعش منه حاجة
+set -euo pipefail
+sum=0 bad=0
+for f in orders/*.csv; do
+  n=$(awk -F, '$2 == "paid" { n++ } END { print n + 0 }' "$f")
+  note=""
+  [ "$n" -gt 0 ] || { note="   <-- NOTHING from this file, first line: $(head -1 "$f")"; bad=1; }
+  echo "$f $n$note"
+  sum=$((sum + n))
+done
+other=$(cat orders/*.csv | grep -cw paid || true)      # عدّاد تاني، بطريقة مختلفة
+echo "total $sum, second count $other"
+[ "$sum" -eq "$other" ] && [ "$bad" -eq 0 ] || { echo "DO NOT USE THIS NUMBER"; exit 1; }
+EOF
+cat > check.sh <<'EOF'
+#!/usr/bin/env bash
+# check.sh : ملاحظة لكل خانة مش مظبوطة
+awk -F'[,;]' '
+  function note(what, v) { printf "%s:%d: bad %s \"%s\"\n", FILENAME, FNR, what, v }
+  $1 !~ /^[0-9]+$/               { note("id", $1) }
+  $2 !~ /^(paid|wait|refund)$/   { note("status", $2) }
+  $3 !~ /^[0-9]+$/               { note("total", $3) }
+  $4 !~ /^01[0-9]+$/             { note("phone", $4) }
+' orders/*.csv
+EOF
+cat > group.sh <<'EOF'
+#!/usr/bin/env bash
+# group.sh : آلاف الملاحظات في كام سطر. القيم بتتشال، والنوع والملف بيفضلوا
+sed -E 's/:[0-9]+: /: /; s/"[^"]*"/"…"/' | LC_ALL=C sort | uniq -c | sort -rn
+EOF
+bash seed.sh
+bash count.sh; echo "exit=$?"
+bash check.sh > notes.txt; bash group.sh < notes.txt | sed 's/^ *//'
+grep -v 'bad phone' notes.txt`, expect: [R`orders/branch-1.csv 0   <-- NOTHING from this file`, R`total 380, second count 444`, R`exit=1`, R`126 orders/branch-6.csv: bad phone`, R`1 orders/branch-5.csv: bad status`, R`orders/branch-4.csv:37: bad total "-120"`] },
+          ],
+        },
       ]
     }
 ]);
