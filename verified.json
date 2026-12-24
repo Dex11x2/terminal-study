@@ -5280,9 +5280,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس"
  },
  "css|جدول responsive": {
-  "hash": "87fcbe602b22",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
+  "hash": "ec85d85fe484",
+  "date": "2026-12-24",
+  "on": "new drill measured in Chrome headless at 390px"
  },
  "css|داشبورد ١: الـ shell والـ sidebar والأرقام": {
   "hash": "6c11bca7bda7",
@@ -11929,6 +11929,11 @@
   "date": "2026-11-21",
   "on": "Chrome 158 via Playwright on local node:http servers, Node 24.22, axe for the projects"
  },
+ "js|الكلمة اللي دوست عليها: caretPositionFromPoint": {
+  "hash": "a5f5f27c63c5",
+  "date": "2026-12-24",
+  "on": "Chrome headless (mouse.click, CDP) + node 24 on Windows"
+ },
  "js|المتغيرات والأنواع والعمليات": {
   "hash": "9563787faef7",
   "date": "2026-11-21",
@@ -13833,6 +13838,11 @@
   "hash": "279fe99cae3d",
   "date": "2026-11-03",
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
+ },
+ "node|تعديل مئات السطور بسكربت: list ثم apply": {
+  "hash": "03c211c9b57c",
+  "date": "2026-12-24",
+  "on": "node 24 on Windows (Git Bash; LF and CRLF files)"
  },
  "node|توافق Bun مع Node": {
   "hash": "5134fda05d4f",

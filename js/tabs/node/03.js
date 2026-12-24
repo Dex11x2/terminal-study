@@ -640,7 +640,544 @@ NetworkCategory
 لو الموبايل مش بيفتح: يا مش على نفس الشبكة (أو شبكة ضيوف معزولة)، يا فايروول ويندوز بيقفل البورت (ودا سطر [[New-NetFirewallRule]] في المثال، والشبكة لازم تكون Private مش Public). ولو بتشتغل في WSL، الـ IP اللي Vite طلّعه هو IP الـ WSL الداخلي؛ استخدم IP ويندوز من [[ipconfig]] مع [[networkingMode=mirrored]]، أو port forwarding.
 
 ولو الصفحة فتحت بس الـ API calls فشلت، يبقى الكود بيكلم [[localhost:4000]]، والـ localhost على الموبايل هو الموبايل نفسه. استخدم الـ proxy بتاع Vite أو IP الجهاز.`
-        }
-      ]
+        },
+{
+          cmd: "تعديل مئات السطور بسكربت: list ثم apply",
+          title: "تعدّل ملف كبير بسكربت من غير ما سطر يروح مكان سطر",
+          pre: ["js/regex: classes و quantifiers", "git/git diff"],
+          learn: ["تقسم التعديل الجماعي لخطوتين: لستة تتراجع، وتنفيذ بيرفض أي حاجة مش متوقعة", "تكشف عدّاد غلط من رقم أكبر من المتوقع", "تثبت إن الـ diff فيه اللي قصدته بس", "تعرف مين اتأثر بالتعديل من الكود اللي بيقرا نفس الملف", "تثبت إن الفحص الجديد بيقع قبل ما تعتمد عليه"],
+          out: "ملف اتعدّل كله، ومعاه ٣ أدلة: الـ diff نضيف، واللي بيقرا الملف متغيرش، والفحص بيمسك الناقص.",
+          desc: R`عندك ملف جمل، وكل جملة ناقصها ترجمة. بالإيد هتنسى، وبـ find and replace هتكسر. السكربت أحسن، بس سكربت غلط بيبوّظ ٣٠٠ سطر في ثانية.
+
+الطريقة: [[list]] بتطلّع السطور الناقصة في ملف، وانت بتملاه، و [[apply]] بتدخّله. وبين كل خطوة والتانية فيه دليل. المثال ٦ سطور عشان تشوف كله، ونفس السكربت بيشتغل على ألف.`,
+          example: R`node tr.mjs list book.js todo.json
+node tr.mjs apply book.js todo.json
+node only-added.mjs book.js
+node compare.mjs game.mjs book.js
+node check.mjs book.js`,
+          lines: [
+            R`بيكتب السطور اللي محتاجة تعديل في [[todo.json]]: رقم السطر، ونصه، ومكان فاضي للترجمة. الملف الأصلي مش بيتلمس.`,
+            "بيدخّل اللي مليته. لو أي سطر مش زي ما كان وقت اللستة، بيرفض كله ومش بيكتب حاجة.",
+            "بيقرا الـ diff ويتأكد إن كل سطر اتغيّر زاد في آخره بس.",
+            "بيشغّل اللعبة اللي بتقرا نفس الملف، على النسخة القديمة والجديدة، ويطبع الفرق.",
+            "الفحص اللي هيفضل بعد كده: أي جملة جديدة من غير ترجمة بتوقعه."
+          ],
+          try: R`اعمل الملفات من الشرح، ونفّذ [[list]]. قبل ما تملا الترجمة، بص على آخر ٦ عناصر في [[todo.json]]. فيهم سطور مش جمل. ليه؟`,
+          teach: R`## الفكرة
+
+| الخطوة | السؤال اللي بتجاوبه |
+|---|---|
+| [[list]] | أنهي سطور بالظبط هتتغيّر؟ |
+| [[apply]] | هي هي السطور اللي راجعتها؟ |
+| [[only-added]] | اتغيّر حاجة تانية؟ |
+| [[compare]] | مين بيقرا الملف ده، واتأثر إزاي؟ |
+| [[check]] | لو حد نسي بكرة، مين هيقول؟ |
+
+---
+
+## ١. المعمل
+
+فولدر فاضي فيه ملف اسمه [[book.js]]: دليل جمل لفندق. جملة واحدة مترجمة، والباقي لأ. الجمل اللي جوه صندوق [[~~~say]] بس هي اللي محتاجة ترجمة:
+
+~~~json package.json
+{ "name": "phrasebook", "private": true, "type": "module" }
+~~~
+
+~~~js book.js
+export const desk = String.raw$__bt# At the desk
+~~~say
+I have a booking for two nights.
+Which floor is my room on?
+Here is your key. || اتفضل المفتاح.
+~~~
+Learn the first three by heart.
+~~~note
+The desk is open all night.
+~~~$__bt;
+
+export const breakfast = String.raw$__bt# Breakfast
+~~~say
+When does breakfast start?
+Can I have tea with milk?
+No sugar, please.
+~~~
+~~~note
+Tea is free. Coffee is not.
+~~~
+~~~say
+Could we sit by the window?
+~~~$__bt;
+
+export const pages = [desk, breakfast];
+console.assert(pages.length === 2, "two pages");
+~~~
+
+اعمل commit **قبل أي سكربت**. ده زرار الرجوع: [[git checkout book.js]] بيرجّع الملف.
+
+~~~bash
+git init -b main
+git add package.json book.js
+git commit -m "phrasebook"
+~~~
+
+---
+
+## ٢. [[list]]: والرقم اللي مكانش منطقي
+
+أول نسخة من السكربت:
+
+~~~js tr.mjs
+// node tr.mjs list <file> <todo.json>    write every line that still needs a translation
+// node tr.mjs apply <file> <todo.json>   add the ones you filled in
+import fs from "node:fs";
+
+const [mode, file, todoFile] = process.argv.slice(2);
+const text = fs.readFileSync(file, "utf8");
+const eol = text.includes("\r\n") ? "\r\n" : "\n";       // keep the line ends the file already has
+const lines = text.split(eol);
+
+const missing = new Map();                             // line number -> text
+let kind = "";                                         // the box we are inside, "" when outside
+lines.forEach((line, i) => {
+  const open = line.match(/^~~~([a-z]+)$/);
+  if (open) kind = open[1];
+  else if (/^~~~$/.test(line)) kind = "";
+  else if (kind === "say" && !line.includes(" || ")) missing.set(i + 1, line);
+});
+
+if (mode === "list") {
+  const todo = [...missing].map(([line, text]) => ({ line, text, ar: "" }));
+  fs.writeFileSync(todoFile, JSON.stringify(todo, null, 1));
+  console.log($__bt$__{todo.length} lines need a translation -> $__{todoFile}$__bt);
+} else if (mode === "apply") {
+  const edits = JSON.parse(fs.readFileSync(todoFile, "utf8")).filter((e) => e.ar.trim());
+  const wrong = edits.filter((e) => !missing.has(e.line));
+  if (wrong.length) {
+    for (const e of wrong) console.error($__btrefused $__{e.line}: not in the list$__bt);
+    process.exit(1);                                   // all or nothing: no line was written yet
+  }
+  for (const e of edits) lines[e.line - 1] += " || " + e.ar.trim();
+  fs.writeFileSync(file, lines.join(eol));
+  console.log($__btadded $__{edits.length}, left $__{missing.size - edits.length}$__bt);
+}
+~~~
+
+~~~bash
+node tr.mjs list book.js todo.json
+~~~
+
+~~~text
+11 lines need a translation -> todo.json
+~~~
+
+عد بعينك: ٦ جمل ناقصة، مش ١١. **رقم أكبر من المتوقع؟ متصدّقوش. اطبع عيّنة.** آخر ٦ في [[todo.json]]:
+
+~~~text
+22 "Could we sit by the window?"
+23 "~~~$__bt;"
+24 ""
+25 "export const pages = [desk, breakfast];"
+26 "console.assert(pages.length === 2, \"two pages\");"
+27 ""
+~~~
+
+السكربت فضل فاكر نفسه جوه الصندوق لحد آخر الملف. السبب: آخر صندوق بيقفل بـ [[~~~$__bt;]]، و [[/^~~~$/]] بتقبل السطر اللي فيه [[~~~]] **لوحدها** بس.
+
+الحل يوصف القفلة صح: [[~~~]] مش بعدها اسم صندوق.
+
+~~~js tr.mjs
+  else if (/^~~~(?![a-z])/.test(line)) kind = "";
+~~~
+
+[[(?![a-z])]] معناها «واللي بعدها مش حرف». دلوقتي [[6 lines need a translation]].
+
+لو كنا كمّلنا على ١١، كنا هنزوّد ترجمة على سطر [[export]].
+
+---
+
+## ٣. [[apply]]: الرقم لوحده مش كفاية
+
+افتح [[todo.json]] واملا [[ar]]. اللي تسيبه فاضي السكربت بيعدّيه، فتقدر تشتغل على دفعات:
+
+~~~json todo.json
+ {
+  "line": 3,
+  "text": "I have a booking for two nights.",
+  "ar": "عندي حجز لليلتين."
+ },
+~~~
+
+مليت أول ٥. وفي نفس الوقت زميلك زوّد جملة [[Is toast included?]] بعد سطر ١٤. نفّذ:
+
+~~~text
+added 5, left 2
+~~~
+
+نجح؟ بص في الملف:
+
+~~~text
+When does breakfast start? || الفطار بيبدأ إمتى؟
+Is toast included? || ممكن شاي بلبن؟
+Can I have tea with milk? || من غير سكر، لو سمحت.
+~~~
+
+كل ترجمة بعد الجملة الجديدة راحت للسطر اللي قبلها، ومن غير أي error. السكربت كان بيسأل «رقم ١٥ في اللستة؟» وهو فعلًا في اللستة، بس جملة تانية.
+
+**الحل:** قارن النص كمان. النسخة النهائية من السكربت:
+
+~~~js tr.mjs
+// node tr.mjs list <file> <todo.json>    write every line that still needs a translation
+// node tr.mjs apply <file> <todo.json>   add the ones you filled in
+import fs from "node:fs";
+
+const [mode, file, todoFile] = process.argv.slice(2);
+const text = fs.readFileSync(file, "utf8");
+const eol = text.includes("\r\n") ? "\r\n" : "\n";       // keep the line ends the file already has
+const lines = text.split(eol);
+
+const missing = new Map();                             // line number -> text
+let kind = "";                                         // the box we are inside, "" when outside
+lines.forEach((line, i) => {
+  const open = line.match(/^~~~([a-z]+)$/);
+  if (open) kind = open[1];
+  else if (/^~~~(?![a-z])/.test(line)) kind = "";
+  else if (kind === "say" && !line.includes(" || ")) missing.set(i + 1, line);
+});
+
+if (mode === "list") {
+  const todo = [...missing].map(([line, text]) => ({ line, text, ar: "" }));
+  fs.writeFileSync(todoFile, JSON.stringify(todo, null, 1));
+  console.log($__bt$__{todo.length} lines need a translation -> $__{todoFile}$__bt);
+} else if (mode === "apply") {
+  const edits = JSON.parse(fs.readFileSync(todoFile, "utf8")).filter((e) => e.ar.trim());
+  const wrong = edits.filter((e) => missing.get(e.line) !== e.text);
+  if (wrong.length) {
+    for (const e of wrong) console.error($__btrefused $__{e.line}: expected "$__{e.text}", found "$__{missing.get(e.line)}"$__bt);
+    process.exit(1);                                   // all or nothing: no line was written yet
+  }
+  for (const e of edits) lines[e.line - 1] += " || " + e.ar.trim();
+  fs.writeFileSync(file, lines.join(eol));
+  console.log($__btadded $__{edits.length}, left $__{missing.size - edits.length}$__bt);
+}
+~~~
+
+نفس الموقف بعد التعديل:
+
+~~~text
+refused 15: expected "Can I have tea with milk?", found "Is toast included?"
+refused 16: expected "No sugar, please.", found "Can I have tea with milk?"
+~~~
+
+ورفض **كله**، حتى الأسطر السليمة. مفيش نص تعديل. ارجع اعمل [[list]] جديدة في ملف باسم تاني، وانقل ترجماتك.
+
+وفيه سطر تاني بيحميك في ويندوز: [[eol]]. بعد [[git checkout]] الملف ممكن يرجع سطوره بـ [[\r\n]]، والسكربت بيكتشف ده ويحافظ عليه.
+
+---
+
+## ٤. الـ diff فيه اللي قصدته بس؟
+
+٦ سطور تقراهم بعينك. ٣٠٠ لأ. القاعدة عندنا بسيطة: كل سطر اتغيّر المفروض يبقى **القديم وفي آخره ترجمة**. خلي سكربت يتأكد:
+
+~~~js only-added.mjs
+// node only-added.mjs <file>    every changed line may only gain " || ..." at its end
+import { execFileSync } from "node:child_process";
+const diff = execFileSync("git", ["diff", "-U0", "--", process.argv[2]], { encoding: "utf8" }).split(/\r?\n/);
+const pick = (sign) => diff.filter((l) => l[0] === sign && !l.startsWith(sign.repeat(3))).map((l) => l.slice(1));
+const before = pick("-"), after = pick("+");
+const bad = after.filter((line, i) => !line.startsWith(before[i] + " || "));
+console.log($__bt$__{after.length} lines changed, $__{bad.length} not a plain addition$__bt);
+for (const l of bad) console.log("  " + l);
+process.exitCode = bad.length || before.length !== after.length ? 1 : 0;
+~~~
+
+[[-U0]] بتطلّع السطور المتغيّرة من غير السطور اللي حواليها. والنتيجة على ٥ سطور:
+
+~~~text
+5 lines changed, 0 not a plain addition
+~~~
+
+ولما غيّرت كلمة في جملة عن قصد ([[sugar]] بقت [[salt]]):
+
+~~~text
+5 lines changed, 1 not a plain addition
+  No salt, please. || من غير سكر، لو سمحت.
+~~~
+
+---
+
+## ٥. مين بياكل من الملف ده؟
+
+الملف سليم. بس فيه لعبة «رتّب الكلمات» بتقرا نفس الملف، وبتاخد الجمل اللي من ٤ لـ ٨ كلمات:
+
+~~~js game.mjs
+// node game.mjs <book.js>    the sentences the "put the words in order" game will show
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const { pages } = await import(pathToFileURL(resolve(process.argv[2])));
+for (const page of pages)
+  for (const box of page.matchAll(/^~~~say\n([\s\S]*?)^~~~/gm))
+    for (const line of box[1].trim().split("\n")) {
+      const words = line.split(" ");
+      if (words.length >= 4 && words.length <= 8) console.log(words.join(" "));
+    }
+~~~
+
+محدش لمس اللعبة. فمحدش هيفكّر فيها. السكربت ده بيشغّلها على النسخة اللي في آخر commit وعلى اللي على الجهاز:
+
+~~~js compare.mjs
+// node compare.mjs <script> <file>    what does the script print for the committed file, and for the one on disk?
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+const [script, file] = process.argv.slice(2);
+const old = "old-" + file;
+fs.writeFileSync(old, execFileSync("git", ["show", "HEAD:./" + file]));
+const run = (f) => execFileSync("node", [script, f], { encoding: "utf8" }).trim().split("\n");
+const a = run(old), b = run(file);
+fs.rmSync(old);
+console.log($__bt$__{a.length} before, $__{b.length} now$__bt);
+for (const l of a) if (!b.includes(l)) console.log("- " + l);
+for (const l of b) if (!a.includes(l)) console.log("+ " + l);
+~~~
+
+~~~bash
+node compare.mjs game.mjs book.js
+~~~
+
+~~~text
+6 before, 2 now
+- I have a booking for two nights.
+- Which floor is my room on?
+- When does breakfast start?
+- Can I have tea with milk?
+- Could we sit by the window?
++ When does breakfast start? || الفطار بيبدأ إمتى؟
+~~~
+
+الترجمة اتحسبت كلمات. فـ ٤ جمل بقوا أطول من ٨ واختفوا، وجملة طالعة نصها عربي. **الداتا سليمة، واللعبة اتكسرت.** التصليح في اللعبة: خد اللي قبل [[||]].
+
+~~~js game.mjs
+      const words = line.split(" || ")[0].split(" ");         // the sentence only
+~~~
+
+وبعدها [[6 before, 6 now]] ومفيش سطر فرق.
+
+> **💡 دوّر على كل اللي بيقرا الملف** بـ [[git grep -n "book.js"]] قبل ما تغيّر شكله، مش بعد ما حد يشتكي.
+
+---
+
+## ٦. الفحص اللي بيفضل، وإثبات إنه بيقع
+
+~~~js check.mjs
+// node check.mjs <book.js>    every line in a ~~~say box has a translation
+import fs from "node:fs";
+let kind = "", seen = 0, bad = 0;
+fs.readFileSync(process.argv[2], "utf8").split(/\r?\n/).forEach((line, i) => {
+  const open = line.match(/^~~~([a-z]+)$/);
+  if (open) kind = open[1];
+  else if (/^~~~(?![a-z])/.test(line)) kind = "";
+  else if (kind === "say") {
+    seen++;
+    if (!/ \|\| \S/.test(line)) { bad++; console.log($__bt$__{process.argv[2]}:$__{i + 1}: no translation: $__{line}$__bt); }
+  }
+});
+console.log($__bt$__{seen} lines checked, $__{bad} without a translation$__bt);
+process.exitCode = bad || !seen ? 1 : 0;                // zero lines checked is a failure too
+~~~
+
+~~~text
+7 lines checked, 0 without a translation
+~~~
+
+ده مش دليل. فحص مكسور بيقول نفس الكلام. **اكسر الملف عن قصد**: امسح ترجمة سطر ١٦ من المحرر وشغّله:
+
+~~~text
+book.js:16: no translation: No sugar, please.
+7 lines checked, 1 without a translation
+~~~
+
+قال السطر الصح، والـ exit code بقى 1. رجّع الترجمة وشغّله تاني: صفر.
+
+وليه بيطبع **عدد اللي فحصه**؟ كتبت [[Say]] بدل [[say]] في الشرط، ومن غير حتة [[!seen]]:
+
+~~~text
+0 lines checked, 0 without a translation
+~~~
+
+والـ exit code صفر، يعني «ناجح». فحص مفحصش ولا سطر. عشان كده صفر سطور = فشل.
+
+---
+
+## خلاصة
+
+1. commit الأول، وبعدين [[list]]، وراجع **العدد** وعيّنة.
+2. [[apply]] يقارن النص مش الرقم بس، ويا كله يا ولا حاجة.
+3. الـ diff بسكربت، بقاعدة تقدر تقولها في جملة.
+4. قارن اللي **بيقرا** الملف قبل وبعد.
+5. فحص جديد؟ شوفه بيقع مرة قبل ما تصدّقه.`,
+          deep: {
+            why: "التعديل الجماعي غلطته مش بتبان: كل السطور شكلها سليم، والغلط إن المعنى راح لسطر تاني، أو برنامج تاني بيقرا الملف واتكسر. فمحتاج دليل من كل ناحية.",
+            how: R`السكربت بيقرا الملف سطر سطر ومعاه حالة واحدة: أنا جوه أنهي صندوق. [[list]] بتحفظ رقم ونص. [[apply]] بتبني نفس اللستة من الملف **الحالي** وتقارن. لو طابقت كله بتكتب الملف مرة واحدة في الآخر، فمستحيل يقف في النص. والمقارنة بتستخدم [[git show HEAD:./book.js]]: نسخة الـ commit من غير ما تغيّر ملفاتك.`,
+            when: "ترجمة، أو تغيير اسم حقل في مئات الملفات، أو إضافة attribute لكل صورة، أو نقل صيغة بيانات. ولو التعديل «نفس الكلمة بنفس الكلمة» وبس، [[git grep -l]] مع [[sed]] أسرع.",
+            mistakes: R`تصدّق رقم من غير ما تطبع عيّنة. وتعتمد على رقم السطر لوحده والملف بيتعدّل من حد تاني. وتعمل commit للسكربت والتعديل مع حاجة تانية، فمتعرفش تراجع. وتنادي [[list]] تاني قبل [[apply]]: هتكتب فوق [[todo.json]] وتضيّع اللي مليته. وتكتب فحص وعمرك ما شفته أحمر.`
+          },
+          sol: R`لأن [[/^~~~$/]] مشافتش قفلة آخر صندوق ([[~~~$__bt;]])، فالسكربت فضل في وضع [[say]] لحد آخر الملف. فخد القفلة نفسها، والسطور الفاضية، والكود اللي بعدها.
+
+العلامة كانت الرقم: ٦ جمل بالعين، و ١١ في النتيجة.`,
+          ref: [
+            { t: "Node.js: fs", url: "https://nodejs.org/api/fs.html" },
+            { t: "Git: git-diff", url: "https://git-scm.com/docs/git-diff" },
+            { t: "MDN: Negative lookahead", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Lookahead_assertion" }
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "bash", run: R`echo '{ "type": "module" }' > package.json
+cat > tr.mjs <<'JS'
+// node tr.mjs list <file> <todo.json>    write every line that still needs a translation
+// node tr.mjs apply <file> <todo.json>   add the ones you filled in
+import fs from "node:fs";
+
+const [mode, file, todoFile] = process.argv.slice(2);
+const text = fs.readFileSync(file, "utf8");
+const eol = text.includes("\r\n") ? "\r\n" : "\n";       // keep the line ends the file already has
+const lines = text.split(eol);
+
+const missing = new Map();                             // line number -> text
+let kind = "";                                         // the box we are inside, "" when outside
+lines.forEach((line, i) => {
+  const open = line.match(/^~~~([a-z]+)$/);
+  if (open) kind = open[1];
+  else if (/^~~~(?![a-z])/.test(line)) kind = "";
+  else if (kind === "say" && !line.includes(" || ")) missing.set(i + 1, line);
+});
+
+if (mode === "list") {
+  const todo = [...missing].map(([line, text]) => ({ line, text, ar: "" }));
+  fs.writeFileSync(todoFile, JSON.stringify(todo, null, 1));
+  console.log($__bt$__{todo.length} lines need a translation -> $__{todoFile}$__bt);
+} else if (mode === "apply") {
+  const edits = JSON.parse(fs.readFileSync(todoFile, "utf8")).filter((e) => e.ar.trim());
+  const wrong = edits.filter((e) => missing.get(e.line) !== e.text);
+  if (wrong.length) {
+    for (const e of wrong) console.error($__btrefused $__{e.line}: expected "$__{e.text}", found "$__{missing.get(e.line)}"$__bt);
+    process.exit(1);                                   // all or nothing: no line was written yet
+  }
+  for (const e of edits) lines[e.line - 1] += " || " + e.ar.trim();
+  fs.writeFileSync(file, lines.join(eol));
+  console.log($__btadded $__{edits.length}, left $__{missing.size - edits.length}$__bt);
+}
+JS
+printf '# Desk\n~~~say\nOne.\nTwo.\n~~~$__bt;\nconst x = 1;\n' > book.js
+node tr.mjs list book.js todo.json
+node -e 'const fs=require("fs");const t=JSON.parse(fs.readFileSync("todo.json"));t.forEach((e)=>e.ar="x "+e.line);fs.writeFileSync("todo.json",JSON.stringify(t))'
+printf '# Desk\n~~~say\nNew.\nOne.\nTwo.\n~~~$__bt;\nconst x = 1;\n' > book.js
+node tr.mjs apply book.js todo.json || echo refused`, expect: ["2 lines need a translation", 'refused 3: expected "One.", found "New."', "refused"] }
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**رتّب ووضّح:** زميلك عنده ٤٠٠ منتج وعايز يزوّد حقل [[weight]] لكل واحد. دي خطواته بالترتيب: شغّل السكربت، عمل commit، فتح الموقع وبص على منتج، قال «تمام». إيه اللي ناقص، وفين مكانه؟`, done: "٤ حاجات ناقصة على الأقل، كل واحدة بمكانها.", sol: R`1. **قبل السكربت:** commit نضيف. من غيره مش هيعرف يفرّق تعديل السكربت من تعديله هو.
+2. **قبل التنفيذ:** لستة وعدد. ٤٠٠ متوقع. لو طلعوا ٤١٣، فيه ١٣ حاجة مش منتجات.
+3. **بعد التنفيذ، قبل الـ commit:** فحص على الـ diff كله، مش منتج واحد. القاعدة: كل سطر جديد هو سطر [[weight]] وبس.
+4. **قبل الـ commit:** مين بيقرا ملف المنتجات؟ التصدير لـ CSV، والـ API، والفاتورة. قارن ناتج كل واحد قبل وبعد.
+5. **في الآخر:** فحص بيمنع منتج جديد من غير [[weight]]، ويتجرّب بمنتج ناقص عن قصد.
+
+الغلطة الأساسية: «بصيت على واحد» اتعاملت كأنها «بصيت على الكل».` },
+            { lvl: 'تطبيق', t: R`**اكسر الحماية:** النسخة النهائية من [[apply]] بتقارن الرقم والنص. فيه حالة لسه بتعدّي غلط أو بترفض من غير داعي؟ فكّر في: جملتين نفس النص، وترجمة فيها [[ || ]]، وسطور [[\r\n]]. جرّب واحدة.`, done: "حالة واحدة مجرّبة بالناتج، ورأيك تصلّحها ولا لأ.", sol: R`جربت التلاتة:
+
+**[[||]] جوه الترجمة: بتعدّي، وده غلط.** كتبت [[أوضتي || في الدور الكام؟]]، فدخلت زي ما هي، والسطر بقى فيه فاصلين. أي كود بياخد «اللي بعد أول [[||]]» هيقرا [[أوضتي]] بس. وحتى [[check.mjs]] شايفها سليمة. تستاهل تصليح، سطر واحد في [[apply]]:
+
+~~~js tr.mjs
+  const wrong = edits.filter((e) => missing.get(e.line) !== e.text || e.ar.includes("||"));
+~~~
+
+رفضها، بس الرسالة مضللة: [[expected "Which floor..."]] و [[found]] نفس النص. لو هتسيب الشرط ده، افصله برسالة لوحده.
+
+**جملتين نفس النص: مش مشكلة.** لو سطر ٣ و ٤ نفس الجملة والملف اتزحزح سطر، ترجمة ٣ ممكن تقع على ٤. النص واحد، فالترجمة واحدة. دي مشكلة بس لو نفس الجملة ليها معنيين في مكانين.
+
+**سطور [[\r\n]]: سليمة، وعشان سطر [[eol]].** على ويندوز [[git checkout]] ممكن يرجّع الملف بـ [[\r\n]]. السكربت اشتغل على ٦ سطور، وفضل في الملف [[\r]] على كل سطر من الـ ٢٦. ولو كان بيقسم على [[\n]] بس: [[0 lines need a translation]]. الـ [[\r]] بتفضل في آخر السطر، فـ [[/^~~~([a-z]+)$/]] مبتطابقش. صفر من غير error، وده أخطر من ١١.` },
+            { lvl: 'تطبيق', t: R`**حوّل [[compare.mjs]]:** زوّد اختيار يقارن بـ commit معيّن مش [[HEAD]]، زي [[node compare.mjs game.mjs book.js HEAD~1]]. ومن غيره يفضل [[HEAD]].`, done: "بيقارن بأي commit، والاستخدام القديم شغال.", sol: R`سطرين اتغيّروا:
+
+~~~js compare.mjs
+const [script, file, rev = "HEAD"] = process.argv.slice(2);
+~~~
+
+~~~js compare.mjs
+fs.writeFileSync(old, execFileSync("git", ["show", $__bt$__{rev}:./$__{file}$__bt]));
+~~~
+
+[[rev = "HEAD"]] قيمة افتراضية: مكتبتش حاجة؟ نفس السلوك القديم. جربته بعد ما عملت commit للترجمة وبعده commit للعبة، واللعبة لسه من غير تصليح:
+
+~~~text
+$ node compare.mjs game.mjs book.js
+2 before, 2 now
+$ node compare.mjs game.mjs book.js HEAD~2
+6 before, 2 now
+- I have a booking for two nights.
+- Which floor is my room on?
+- When does breakfast start?
+- Can I have tea with milk?
+- Could we sit by the window?
++ When does breakfast start? || الفطار بيبدأ إمتى؟
+~~~
+
+بص على الأول: [[2 before, 2 now]] شكلها سليم، والمشكلة موجودة! بعد الـ commit النسختين متساويين. عشان كده قارن **قبل** الـ commit، أو ارجع لـ commit من قبل التعديل.
+
+وبعد تصليح اللعبة: [[6 before, 6 now]] من غير أي سطر فرق.` },
+            { lvl: 'تحدي', t: R`**فحص على الفحص:** اكتب [[check.test.mjs]] بيثبت ٣ حاجات أوتوماتيك: [[check.mjs]] بينجح على ملف سليم، وبيقع لما ترجمة تتمسح، وبيقع على ملف مفيهوش ولا صندوق [[say]]. كل ده في ملفات مؤقتة من غير ما تلمس [[book.js]].`, done: "node --test بيطلّع ٣ ناجحين، وبيقع لو شلت !seen من check.mjs.", sol: R`~~~js check.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "check-"));
+test.after(() => fs.rmSync(dir, { recursive: true }));
+
+function check(text) {
+  const file = path.join(dir, "book.js");
+  fs.writeFileSync(file, text);
+  const r = spawnSync(process.execPath, ["check.mjs", file], { encoding: "utf8" });
+  return { code: r.status, out: r.stdout };
+}
+const box = (...lines) => ["# Desk", "~~~say", ...lines, "~~~"].join("\n");
+
+test("a full book passes", () => {
+  assert.equal(check(box("Good morning. || صباح الخير.")).code, 0);
+});
+test("a missing translation fails and names the line", () => {
+  const r = check(box("Good morning. || صباح الخير.", "Good night."));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /:4: no translation: Good night\./);
+});
+test("a book with no say box fails", () => {
+  assert.equal(check("# Desk\n~~~note\nHello\n~~~").code, 1);
+});
+~~~
+
+~~~bash
+node --test
+~~~
+
+~~~text
+✔ a full book passes (53.2979ms)
+✔ a missing translation fails and names the line (46.3774ms)
+✔ a book with no say box fails (49.5492ms)
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+~~~
+
+(اختصرت باقي العدادات، والأوقات هتختلف.) وبعد ما شلت [[|| !seen]] من [[check.mjs]]:
+
+~~~text
+✔ a full book passes (52.1427ms)
+✔ a missing translation fails and names the line (49.4973ms)
+✖ a book with no say box fails (48.4427ms)
+~~~
+
+- [[spawnSync]] بيشغّل الفحص زي ما الـ CI هيشغّله: أمر، وناتج، و exit code. فبتختبر اللي الناس بتستخدمه، مش دالة جواه.
+- [[process.execPath]] هو نفس الـ node اللي شغال، فمش بتعتمد على الـ PATH.
+- الاختبار التاني بيتأكد من **رقم السطر** كمان. فحص بيقع بسطر غلط بيضيّع وقت زي اللي مش بيقع.` }
+          ]
+        }]
     }
 ]);
