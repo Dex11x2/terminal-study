@@ -514,12 +514,13 @@ function rxLog(box, list, lost){
 }
 if (typeof document !== 'undefined' && typeof IntersectionObserver !== 'undefined'){
   // near the screen; scrollMargin is the same margin inside a pane that scrolls on its own (the lesson player)
-  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ near.unobserve(e.target); rxSend(e.target); } }), {rootMargin: '300px 0px', scrollMargin: '300px 0px'});
+  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ near.unobserve(e.target); e.target.rxNear = true; rxSend(e.target); } }), {rootMargin: '300px 0px', scrollMargin: '300px 0px'});
   addEventListener('message', e => {
     const d = e.data;
     if (!d || d.rx === undefined || !e.source) return;
     const f = [...document.querySelectorAll('iframe.rx')].find(x => x.contentWindow === e.source);
     if (!f) return;
+    if (d.rx === 'hi' && f.rxNear) return rxSend(f);   // a run the reader asked for
     if (d.rx === 'hi'){ near.unobserve(f); near.observe(f); return; }
     if (d.rx !== f.rxId) return;   // a run that was replaced
     const box = f.closest('.live');
