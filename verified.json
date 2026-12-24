@@ -1935,14 +1935,14 @@
   "on": "Windows 11 Git Bash (kill $!, /usr/bin/kill -f, tasklist, taskkill run for real)"
  },
  "bash|LS_COLORS و --color": {
-  "hash": "06cf21e6bd3c",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
+  "hash": "cf43c56a8baa",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|PS1": {
-  "hash": "9f16202622a6",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
+  "hash": "bb2c55ef463d",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|SYNOPSIS: اقرا سطر الاستخدام": {
   "hash": "685f1e2bf409",
@@ -1990,9 +1990,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|bat و eza": {
-  "hash": "31ffb3b70caf",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
+  "hash": "38060484a093",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|case": {
   "hash": "2a44615ae0f9",
@@ -2210,9 +2210,9 @@
   "on": "fresh ubuntu:24.04 container (bash 5.2.21, root)"
  },
  "bash|fzf": {
-  "hash": "c807d8854f57",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker lab (bash-lab / bash-lab-net), one-pass reruns of mistake claims"
+  "hash": "a18509937184",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|getopts": {
   "hash": "7b8fb6344fc0",
@@ -2610,9 +2610,9 @@
   "on": "Docker: ubuntu 24.04 lab on 10.0.0.0/24 (lab 10.0.0.10 as ali with sudo, srv 10.0.0.20 with sshd + Postgres 16.16 + web), real example.com/gmail.com DNS and TLS"
  },
  "bash|starship": {
-  "hash": "4f3d1e6a6d73",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
+  "hash": "737098be6a12",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|su - و sudo -i": {
   "hash": "b6ea038bbf02",
@@ -2750,9 +2750,9 @@
   "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
  },
  "bash|zoxide": {
-  "hash": "c25bc77cc700",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
+  "hash": "432453c21bec",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash||": {
   "hash": "07d887f71191",
