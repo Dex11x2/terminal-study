@@ -612,7 +612,13 @@ shell-ran.txt
 - [[COMPOSE]] اسم المتغير (عادةً بحروف كبيرة).
 - [[:=]] يعني «احسب القيمة دلوقتي مرة واحدة». فيه كمان [[=]] اللي بيحسبها كل مرة تتستخدم، والفرق بيبان لو القيمة معتمدة على متغير لسه متعرّفش:
 
-~~~text الناتج: A = $(B) و C := $(B) وبعدهم B = later
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي في الـ PATH)
+$ cat Mvar; make -f Mvar
+A = $(B)
+C := $(B)
+B = later
+all:
+	@echo "A=[$(A)] C=[$(C)]"
 A=[later] C=[]
 ~~~
 
@@ -626,8 +632,10 @@ A=[later] C=[]
 
 make أصلًا معمول عشان يبني **ملفات**: كل target اسم ملف، ولو الملف موجود ومفيش حاجة اتغيرت، مش بيعمل حاجة. [[.PHONY]] (phony = مزيّف) بتقوله «الأسامي دي مش ملفات، نفّذها دايمًا». جربنا من غيرها ومعانا فولدر اسمه [[build]]:
 
-~~~text الناتج: من غير .PHONY ثم معاها
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي في الـ PATH)
+$ make -f Mnophony build
 make: 'build' is up to date.
+$ make build
 docker compose build app
 [docker stub] compose build app
 ~~~
@@ -646,7 +654,8 @@ up:
 - [[up]] اسم الـ target، وبعده [[:]].
 - السطر اللي تحته اسمه recipe (الوصفة)، ولازم يبدأ بحرف **Tab** حقيقي. [[cat -A]] بيوريه [[^I]]:
 
-~~~text الناتج: cat -A Makefile (أول السطور)
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي في الـ PATH)
+$ cat -A Makefile | head -6
 COMPOSE := docker compose$
 $
 .PHONY: up down logs build$
@@ -659,8 +668,13 @@ up:$
 
 ولو حطيت مسافات بدل الـ Tab:
 
-~~~text الناتج: 8 مسافات ثم 4 مسافات
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي في الـ PATH)
+$ cat -A M5; make -f M5; cat -A M6; make -f M6
+all:$
+        echo hi$
 M5:2: *** missing separator (did you mean TAB instead of 8 spaces?).  Stop.
+all:$
+    echo hi$
 M6:2: *** missing separator.  Stop.
 ~~~
 
@@ -670,18 +684,16 @@ M6:2: *** missing separator.  Stop.
 
 ## ٤. التشغيل
 
-~~~bash
-make up
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي في الـ PATH)
+$ make up
 docker compose up -d
 [docker stub] compose up -d
 ~~~
 
 السطر الأول make بيطبعه **قبل** ما ينفّذه (عشان تعرف بيعمل إيه)، والتاني ناتج الأمر نفسه. ولو كتبت [[make]] لوحدها، بيشغّل أول target في الملف (هنا [[up]]):
 
-~~~text الناتج: make
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي في الـ PATH)
+$ make
 docker compose up -d
 [docker stub] compose up -d
 ~~~
@@ -692,11 +704,8 @@ docker compose up -d
 
 ## ٥. أكتر من target ورا بعض
 
-~~~bash
-make build && make up
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي في الـ PATH)
+$ make build && make up
 docker compose build app
 [docker stub] compose build app
 docker compose up -d
@@ -705,30 +714,42 @@ docker compose up -d
 
 وأي أمر يفشل، make بيقف ويطلع بفشل:
 
-~~~text الناتج: target فيه false وبعده echo after
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي في الـ PATH)
+$ cat M3; make -f M3; echo "exit=$?"
+all:
+	false
+	echo after
 false
 make: *** [M3:2: all] Error 1
+exit=2
 ~~~
 
 [[echo after]] متنفذش، و exit code بتاع make كان 2. فـ [[&&]] بعده آمنة. وأمر مش موجود:
 
-~~~text الناتج: make deploy
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي في الـ PATH)
+$ make deploy; echo "exit=$?"
 make: *** No rule to make target 'deploy'.  Stop.
+exit=2
 ~~~
 
 ونصيحة: [[make -n logs]] ([[-n]] = dry run) بيطبع الأوامر من غير ما ينفّذها:
 
-~~~text الناتج
-docker compose logs -f --tail=100 app
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي في الـ PATH)
+$ make deploy; echo "exit=$?"
+make: *** No rule to make target 'deploy'.  Stop.
+exit=2
 ~~~
 
 ---
 
 ## ٦. التمرين: [[hello:]] و [[date]]
 
-~~~text الناتج: make hello
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي في الـ PATH)
+$ make hello
 date
-Tue Oct  6 09:13:51 UTC 2026
+Thu Dec 24 02:58:13 UTC 2026
+$ make hello
+Thu Dec 24 02:58:13 UTC 2026
 ~~~
 
 وبـ [[@date]] بدل [[date]] السطر الأول بيختفي ويفضل التاريخ بس.
@@ -905,7 +926,7 @@ exit=0
           },
           teach: R`## الفكرة
 
-زي arguments السكربت: تكتب [[NAME=value]] بعد اسم الـ target، فالقيمة توصل جوه الـ recipe مكان [[$(NAME)]]. اتجرّب بـ GNU Make 4.3 على أوبونتو 24.04 كيوزر عادي، و [[docker]] في الـ PATH كان ملف وهمي بيطبع [[[docker stub]]] واللي وصله.
+زي arguments السكربت: تكتب [[NAME=value]] بعد اسم الـ target، فالقيمة توصل جوه الـ recipe مكان [[$(NAME)]]. اتجرّب بـ GNU Make 4.3 على أوبونتو 24.04 كيوزر عادي، و [[docker]] في الـ PATH كان ملف وهمي بيطبع [[[docker stub]]] وبعده كل argument وصله بين [[< >]]، عشان تشوف القيمة اللي فيها مسافة وصلت كلمة واحدة ولا اتقسمت.
 
 ---
 
@@ -924,21 +945,36 @@ logs:
 
 [[-f]] هنا بتاعة [[docker compose]] (file): أنهي ملف compose تستخدم. و [[$(ENV)]] بتتبدّل جوه الاسم:
 
-~~~text الناتج: make logs
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي بيطبع كل argument بين < >)
+$ make logs
 docker compose -f compose.dev.yml logs -f --tail=100
+[docker stub] <compose> <-f> <compose.dev.yml> <logs> <-f> <--tail=100>
 ~~~
 
-~~~text الناتج: make logs ENV=prod
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي بيطبع كل argument بين < >)
+$ make logs ENV=prod
 docker compose -f compose.prod.yml logs -f --tail=100
+[docker stub] <compose> <-f> <compose.prod.yml> <logs> <-f> <--tail=100>
 ~~~
 
 القيمة اللي في سطر الأوامر بتكسب. ومتغير البيئة كمان بيكسب [[?=]]، لأن [[?=]] شايفاه «متعرّف»:
 
-~~~text الناتج: ENV=staging make logs
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي بيطبع كل argument بين < >)
+$ ENV=staging make logs
 docker compose -f compose.staging.yml logs -f --tail=100
+[docker stub] <compose> <-f> <compose.staging.yml> <logs> <-f> <--tail=100>
 ~~~
 
-ومع [[ENV = dev]] (من غير علامة الاستفهام) في الملف: [[ENV=prod make]] طبع [[ENV=dev]] (الملف كسب البيئة)، و [[make ENV=prod]] طبع [[ENV=prod]] (سطر الأوامر كسب الملف).
+ومع [[ENV = dev]] (من غير علامة الاستفهام) في الملف: [[ENV=prod make]] طبع [[ENV=dev]] (الملف كسب البيئة)، و [[make ENV=prod]] طبع [[ENV=prod]] (سطر الأوامر كسب الملف):
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي بيطبع كل argument بين < >)
+$ cat Meq; ENV=prod make -f Meq; make -f Meq ENV=prod
+ENV = dev
+all:
+	@echo ENV=$(ENV)
+ENV=dev
+ENV=prod
+~~~
 
 ---
 
@@ -959,22 +995,28 @@ import:
 
 دالة من دوال make، شكلها [[$(if شرط,النص)]]: لو الشرط مش فاضي، حط النص، وإلا ولا حاجة. و [[FOLDER]] مش متعرّف خالص في الملف، فهو فاضي إلا لو بعته.
 
-~~~text الناتج: make import
-docker compose exec -T app python -m app.importer
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي بيطبع كل argument بين < >)
+$ make import
+docker compose exec -T app python -m app.importer  
+[docker stub] <compose> <exec> <-T> <app> <python> <-m> <app.importer>
 ~~~
 
 مفيش [[--folder]] خالص (والمسافتين في الآخر مكان الحاجات الفاضية، والشيل بيتجاهلهم).
 
-~~~text الناتج: make import FOLDER=A1 ARGS=--dry-run
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي بيطبع كل argument بين < >)
+$ make import FOLDER=A1 ARGS=--dry-run
 docker compose exec -T app python -m app.importer --folder "A1" --dry-run
+[docker stub] <compose> <exec> <-T> <app> <python> <-m> <app.importer> <--folder> <A1> <--dry-run>
 ~~~
 
 ### قيم فيها مسافات
 
 حطها بين علامات تنصيص في الترمنال، والشيل بيشيلها ويوصّل الكلام كقيمة واحدة لـ make:
 
-~~~text الناتج: make import FOLDER="My Folder" ARGS="--dry-run --verbose"
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي بيطبع كل argument بين < >)
+$ make import FOLDER="My Folder" ARGS="--dry-run --verbose"
 docker compose exec -T app python -m app.importer --folder "My Folder" --dry-run --verbose
+[docker stub] <compose> <exec> <-T> <app> <python> <-m> <app.importer> <--folder> <My Folder> <--dry-run> <--verbose>
 ~~~
 
 [[My Folder]] وصلت كلمة واحدة بفضل [["$(FOLDER)"]] في الـ recipe، و [[ARGS]] اتفردت كلمتين، وده اللي عايزه.
@@ -989,6 +1031,17 @@ docker compose exec -T app python -m app.importer --folder "My Folder" --dry-run
 | [[echo Hello $NAME]] في الـ recipe | [[Hello AME]]: make قرا [[$N]] (متغير اسمه N، فاضي) وساب [[AME]] |
 | متغير بيئة بنفس الاسم | [[NAME=env make greet]] طبع [[Hello env]] بسبب [[?=]] |
 
+~~~text اتشغّل فعلًا (Mbad فيه $NAME بدل $(NAME)، و Mg هو ملف greet اللي فوق)
+$ make logs ENV = prod
+make: *** empty variable name.  Stop.
+$ make -f Mbad greet
+echo Hello AME
+Hello AME
+$ NAME=env make -f Mg greet
+echo Hello env
+Hello env
+~~~
+
 ---
 
 ## ٥. التمرين
@@ -1000,7 +1053,8 @@ greet:
 	echo Hello $(NAME)
 ~~~
 
-~~~text الناتج: make greet ثم make greet NAME=Ali
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، docker وهمي بيطبع كل argument بين < >)
+$ make -f Mg greet; make -f Mg greet NAME=Ali
 echo Hello world
 Hello world
 echo Hello Ali
@@ -1177,15 +1231,26 @@ make بيفك أي [[$]] الأول قبل ما يبعت السطر للشيل: 
 
 make بيشغّل الـ recipes بـ [[/bin/sh]]. وعلى أوبونتو [[/bin/sh]] مش bash:
 
-~~~text الناتج: ls -l /bin/sh
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، يوزر sara)
+$ ls -l /bin/sh
 lrwxrwxrwx 1 root root 4 Mar 31  2024 /bin/sh -> dash
 ~~~
 
 [[dash]] شيل أصغر ومبيعرفش [[source]]:
 
-~~~text الناتج: recipe فيه source .env من غير SHELL
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، يوزر sara)
+$ cat M2; make -f M2; echo "exit=$?"
+x:
+	source .env && echo $$API_TOKEN
+source .env && echo $API_TOKEN
 /bin/sh: 1: source: not found
 make: *** [M2:2: x] Error 127
+exit=2
+$ cat M2dot; make -f M2dot
+x:
+	. ./.env && echo $$API_TOKEN
+. ./.env && echo $API_TOKEN
+s3cr3t
 ~~~
 
 127 يعني «الأمر مش موجود». [[SHELL := /bin/bash]] بيخلي كل الـ recipes تشتغل بـ bash. أو استخدم [[. ./.env]] (النقطة هي نفس source وموجودة في أي شيل)، وجربناها مع dash وطبعت التوكن عادي.
@@ -1224,15 +1289,24 @@ where2:
 	cd /tmp && pwd
 ~~~
 
-~~~text الناتج: make where ثم make where2
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، يوزر sara)
+$ make -f Mw where; make -f Mw where2
 cd /tmp
 pwd
-/home/ubuntu/proj
+/home/sara/lab/t29c
 cd /tmp && pwd
 /tmp
 ~~~
 
-في [[where]] الـ [[cd]] اشتغلت في شيل، وقفل، و [[pwd]] اشتغل في شيل جديد بادئ من فولدر المشروع. و [[pytest -q]] ([[-q]] quiet) شغّل التيستات بخرج مختصر. وكتبنا [[python3]] مش [[python]]: على Ubuntu 24.04 مفيش أمر اسمه [[python]] من غير باكدج [[python-is-python3]] أو venv، والسطر بـ [[python]] وقع في المعمل بـ [[python: command not found]] و [[Error 127]].
+في [[where]] الـ [[cd]] اشتغلت في شيل، وقفل، و [[pwd]] اشتغل في شيل جديد بادئ من فولدر المشروع. و [[pytest -q]] ([[-q]] quiet) شغّل التيستات بخرج مختصر. وكتبنا [[python3]] مش [[python]]: على Ubuntu 24.04 مفيش أمر اسمه [[python]] من غير باكدج [[python-is-python3]] أو venv، والسطر بـ [[python]] وقع في المعمل:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، يوزر sara)
+$ make -f Mpy test; echo "exit=$?"
+cd app && python -m pytest -q
+/bin/sh: 1: python: not found
+make: *** [Mpy:2: test] Error 127
+exit=2
+~~~
 
 ---
 
@@ -1249,12 +1323,17 @@ migrate:
 - [[$(PSQL)]] متغير make، يتبدّل بالأمر الطويل.
 - [[$$f]] تبقى [[$f]] (دولار واحد) وتوصل للشيل.
 
-ولو كتبت [[$f]] بدولار واحد، make بيفهمها متغير make اسمه [[f]]، وهو فاضي:
+ولو كتبت [[$f]] بدولار واحد، make بيفهمها متغير make اسمه [[f]]، وهو فاضي. Mone نفس الملف بـ [[$f]]:
 
-~~~text الناتج: نفس اللوب بـ $f
--->
--->
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، يوزر sara)
+$ grep -o "echo .*done" Mone; make -f Mone migrate
+echo "--> $f"; $(PSQL) -f /dev/stdin < $f || exit 1; done
+/bin/bash: -c: line 1: syntax error near unexpected token $__bt||'
+/bin/bash: -c: line 1: $__btfor f in db/migrations/*.sql; do echo "--> "; docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U app -d appdb -f /dev/stdin <  || exit 1; done'
+make: *** [Mone:5: migrate] Error 2
 ~~~
+
+الـ [[$f]] الاتنين اتشالوا، فالسطر اللي وصل للشيل فيه [[echo "--> "]] و [[<  || exit 1]] من غير اسم ملف بعد [[<]]. bash رفض السطر كله بـ syntax error قبل ما يشغّل أي حاجة، و make طلع بـ Error 2. لو [[$f]] كانت في مكان مبيكسرش الـ syntax، كان هيشتغل ساكت بقيم فاضية، وده أوحش.
 
 ### الشيل بيشغّل اللوب
 
@@ -1262,7 +1341,8 @@ migrate:
 - [[-f /dev/stdin]]: قول لـ psql «اقرا الـ SQL من الـ stdin»، و [[< $$f]] بيحط الملف في الـ stdin. ليه مش [[-f $$f]] على طول؟ لأن psql شغال **جوه** الـ container، والملف على جهازك.
 - [[|| exit 1]]: لو الملف ده فشل، اقف. اللوب كله سطر واحد، والشيل مش بيقف لوحده لو أمر في النص فشل.
 
-~~~text الناتج: make migrate
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، يوزر sara)
+$ make migrate
 --> db/migrations/001_init.sql
 [docker stub] compose exec -T postgres psql -v ON_ERROR_STOP=1 -U app -d appdb -f /dev/stdin
     sql> select 1;
@@ -1271,7 +1351,32 @@ migrate:
     sql> select 2;
 ~~~
 
-ولما خلينا الملف التاني يفشل (من ٣)، مع [[|| exit 1]] وقف عنده: [[make: *** [M2:2: migrate] Error 1]]. ومن غيره اللوب كمّل للتالت و make طلع بنجاح، كأن مفيش حاجة.
+ولما خلينا الملف التاني يفشل (الـ docker الوهمي بيفشل لما يشوف كلمة [[fail]] في الـ SQL)، وزوّدنا ملف تالت:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، يوزر sara، و Mnoexit نفس الملف من غير || exit 1)
+$ make migrate; echo "exit=$?"
+--> db/migrations/001_init.sql
+[docker stub] compose exec -T postgres psql -v ON_ERROR_STOP=1 -U app -d appdb -f /dev/stdin
+    sql> select 1;
+--> db/migrations/002_users.sql
+[docker stub] compose exec -T postgres psql -v ON_ERROR_STOP=1 -U app -d appdb -f /dev/stdin
+    sql> select fail;
+make: *** [Makefile:5: migrate] Error 1
+exit=2
+$ make -f Mnoexit migrate; echo "exit=$?"
+--> db/migrations/001_init.sql
+[docker stub] compose exec -T postgres psql -v ON_ERROR_STOP=1 -U app -d appdb -f /dev/stdin
+    sql> select 1;
+--> db/migrations/002_users.sql
+[docker stub] compose exec -T postgres psql -v ON_ERROR_STOP=1 -U app -d appdb -f /dev/stdin
+    sql> select fail;
+--> db/migrations/003_more.sql
+[docker stub] compose exec -T postgres psql -v ON_ERROR_STOP=1 -U app -d appdb -f /dev/stdin
+    sql> select 3;
+exit=0
+~~~
+
+مع [[|| exit 1]] وقف عند التاني وطلع بفشل. ومن غيره اللوب كمّل للتالت و make طلع بـ 0، كأن مفيش حاجة.
 
 ### [[@]] في الأول
 
@@ -1290,7 +1395,8 @@ ping-api:
 - [[-H]] (header) ضيف هيدر للطلب، و [[Authorization: Bearer ...]] الطريقة المعروفة لبعت توكن.
 - [[$$API_TOKEN]] توصل [[$API_TOKEN]] للشيل، فالشيل يحط القيمة.
 
-~~~text الناتج: make ping-api
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، يوزر sara)
+$ make ping-api
 {"status":"ok"}
 ~~~
 
@@ -1298,14 +1404,19 @@ ping-api:
 
 جربنا من غير [[@]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، يوزر sara)
+$ make -f Mnoat ping-api
 source .env && curl -sS -H "Authorization: Bearer $API_TOKEN" http://localhost:8080/health
 {"status":"ok"}
 ~~~
 
 make طبع السطر **قبل** ما الشيل يبدّل المتغير، فاللي ظهر اسم المتغير مش قيمته. الخطر الحقيقي لما التوكن يبقى متغير make (مثلًا [[include .env]] وبعدين [[$(API_TOKEN)]]) أو مكتوب في السطر نفسه:
 
-~~~text الناتج: include .env ثم echo "Bearer $(API_TOKEN)"
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، يوزر sara)
+$ cat Minc; make -f Minc show
+include .env
+show:
+	echo "Bearer $(API_TOKEN)"
 echo "Bearer s3cr3t"
 Bearer s3cr3t
 ~~~
@@ -1550,7 +1661,8 @@ $ sed -i 's/grep -E/grep -hE/' Makefile; make
 
 grep لوحده على الملف:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، awk هنا mawk 1.3.4، والملف فيه كمان target اسمه internal من غير ##)
+$ grep -E '^[a-zA-Z_-]+:.*?## .*$' Makefile
 help: ## القايمة دي
 up: ## شغّل الـ stack
 logs: ## تابع لوجات التطبيق
@@ -1578,14 +1690,17 @@ $2  =  شغّل الـ stack
 | [[%s]] | النص التاني ([[$2]]) زي ما هو |
 | [[\n]] | سطر جديد بعد كل target |
 
-~~~text الناتج: make
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، awk هنا mawk 1.3.4)
+$ make | sed 's/\x1b\[[0-9;]*m//g'
   help         القايمة دي
   up           شغّل الـ stack
   logs         تابع لوجات التطبيق
   migrate      طبّق الـ migrations بالترتيب
+$ make | head -1 | cut -c1-23 | cat -v
+  ^[[36mhelp        ^[[0m
 ~~~
 
-(اتنقل هنا من غير الألوان. و [[cat -v]] بيوري حرف ESC كـ [[^[]] قبل [[36m]] و [[0m]].)
+(الـ [[sed]] في أول أمر شال أكواد الألوان عشان تتقري هنا، والتاني بيوريها بـ [[cat -v]]: [[^[]] هو حرف ESC قبل [[36m]] و [[0m]].)
 
 الأسامي ملوّنة وكلها واخدة ١٢ خانة، فالشروحات جت تحت بعض.
 
@@ -1604,6 +1719,22 @@ $2  =  شغّل الـ stack
 | [[$]] واحدة في آخر الـ regex ([[.*$']]) | [[/bin/sh: 1: Syntax error: Unterminated quoted string]]: make قرا [[$']] كمتغير اسمه [[']] (فاضي)، فعلامة التنصيص اللي بتقفل الـ regex اختفت |
 | [[$1]] بدل [[$$1]] في awk | [[awk: line 1: syntax error at or near ,]]: make شال [[$1]] و [[$2]] (فاضيين) |
 | اسم فيه رقم ([[build2]]) أو نقطة ([[db.reset]]) | مش بيظهر، لأن النمط حروف و [[_]] و [[-]] بس |
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، GNU Make 4.3، awk هنا mawk 1.3.4؛ Mdollar فيه $ واحدة في آخر الـ regex، و Mawk فيه $1 بدل $$1، وآخر أمر بعد ما زوّدنا build2 و db.reset بشرح)
+$ grep -o "'\^.*\$'" Mdollar; make -f Mdollar
+'^[a-zA-Z_-]+:.*?## .*$'
+/bin/sh: 1: Syntax error: Unterminated quoted string
+make: *** [Mdollar:5: help] Error 2
+$ grep -o "%s.n\", .*}" Mawk; make -f Mawk
+%s\n", $1, $2}
+awk: line 1: syntax error at or near ,
+make: *** [Mawk:5: help] Error 2
+$ make | sed 's/\x1b\[[0-9;]*m//g'
+  help         القايمة دي
+  up           شغّل الـ stack
+  logs         تابع لوجات التطبيق
+  migrate      طبّق الـ migrations بالترتيب
+~~~
 | [[##]] من غير مسافة بعدها | مش بيظهر، لأن النمط مستني [[## ]] وبعدها مسافة |
 | اسم عربي | [[printf]] بيعد بايتات: [[printf '%-6s|' شغل]] طلع [[شغل|]] من غير مسافات، لأن الكلمة ٦ بايت |
 

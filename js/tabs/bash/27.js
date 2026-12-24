@@ -628,7 +628,7 @@ $ for i in 1 2 3; do bash ~/lab/bin/safe-edit.sh site.conf "s/listen 80/listen 8
           },
           teach: R`## الفكرة في سطرين
 
-الـ container اللي عامل mount لملف واحد ماسك **الملف نفسه** (الـ inode) مش اسمه. فلازم تعدّل جوه نفس الملف بـ [[cat new > file]]، مش تحط ملف جديد مكانه. كل اللي تحت اتجرّب على Docker Desktop (Engine 29) بـ containers أوبونتو 24.04: container اسمه [[bash08-proxy]] فيه nginx، وملف الإعداد متركّب فيه من فولدر على ماكينة Docker اللينكس، وcontainer تاني بيلعب دور «الشيل بتاعك على السيرفر».
+الـ container اللي عامل mount لملف واحد ماسك **الملف نفسه** (الـ inode) مش اسمه. فلازم تعدّل جوه نفس الملف بـ [[cat new > file]]، مش تحط ملف جديد مكانه. كل اللي تحت اتجرّب في container أوبونتو 24.04 جواه Docker 29 (بيلعب دور السيرفر)، بيوزر عادي اسمه [[ali]]: container اسمه [[bash08-proxy]] من image [[nginx:1.27-alpine]]، وملف الإعداد [[nginx/nginx.conf]] متركّب فيه بـ [[-v]].
 
 ---
 
@@ -638,16 +638,13 @@ $ for i in 1 2 3; do bash ~/lab/bin/safe-edit.sh site.conf "s/listen 80/listen 8
 
 و [[ls -i]] ([[-i]] من inode) بيطبع الرقم ده قبل الاسم:
 
-~~~bash
-ls -i nginx/nginx.conf
-docker exec proxy ls -i /etc/nginx/nginx.conf
-~~~
+- [[docker exec]] بينفّذ أمر جوه container شغال، و [[bash08-proxy]] اسم الـ container. والمسافة قبل الرقم في السطر التاني من [[ls]] بتاع alpine (busybox)، مش فرق في الرقم.
 
-- [[docker exec]] بينفّذ أمر جوه container شغال، و [[proxy]] اسم الـ container (في تجربتنا [[bash08-proxy]]).
-
-~~~text الناتج (برا وجوه)
-2173 nginx/nginx.conf
-2173 /etc/nginx/nginx.conf
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه Docker 29، nginx:1.27-alpine، يوزر ali)
+$ ls -i nginx/nginx.conf
+docker exec bash08-proxy ls -i /etc/nginx/nginx.conf
+206010 nginx/nginx.conf
+ 206010 /etc/nginx/nginx.conf
 ~~~
 
 نفس الرقم = الاتنين شايفين نفس الملف. ده اللي لازم تتأكد منه الأول.
@@ -656,22 +653,22 @@ docker exec proxy ls -i /etc/nginx/nginx.conf
 
 ## ٢. ليه bind mount لملف واحد بيتلخبط؟
 
-لما الـ container قام بـ [[-v ./nginx/nginx.conf:/etc/nginx/nginx.conf]] (الـ [[-v]] من volume، والشكل [[مسار_برا:مسار_جوه]])، Docker ربط inode رقم 2173 بالمسار اللي جوه، ومن ساعتها مش بيبص على الاسم تاني.
+لما الـ container قام بـ [[-v ./nginx/nginx.conf:/etc/nginx/nginx.conf]] (الـ [[-v]] من volume، والشكل [[مسار_برا:مسار_جوه]])، Docker ربط inode رقم 206010 بالمسار اللي جوه، ومن ساعتها مش بيبص على الاسم تاني.
 
 جرّبنا [[sed -i]] على الملف الأصلي (عشان نشوف المشكلة):
 
-~~~bash
-sed -i 's/v2/v3/' nginx/nginx.conf
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه Docker 29، nginx:1.27-alpine، يوزر ali)
+$ sed -i 's/v2/v3/' nginx/nginx.conf
 ls -i nginx/nginx.conf
-docker exec proxy ls -i /etc/nginx/nginx.conf
+docker exec bash08-proxy ls -i /etc/nginx/nginx.conf
+205987 nginx/nginx.conf
+ 206010 /etc/nginx/nginx.conf
+$ docker exec bash08-proxy nginx -s reload 2>&1 | tail -1; sleep 1; curl -s localhost:8091
+2026/12/24 03:05:26 [notice] 43#43: signal process started
+v2
 ~~~
 
-~~~text الناتج
-2222 nginx/nginx.conf
-2173 /etc/nginx/nginx.conf
-~~~
-
-[[sed -i]] ([[-i]] من in-place) بيكتب ملف مؤقت جديد ويعمله rename باسم القديم، فالاسم برا بقى بيشاور على 2222، والـ container لسه ماسك 2173. وعملنا [[nginx -s reload]] والموقع فضل يرد بالكلام القديم ([[v2]] مش [[v3]]).
+[[sed -i]] ([[-i]] من in-place) بيكتب ملف مؤقت جديد ويعمله rename باسم القديم، فالاسم برا بقى بيشاور على 205987، والـ container لسه ماسك 206010. وعملنا [[nginx -s reload]] و [[curl]] (بيجيب الصفحة) فضل يرد بالكلام القديم ([[v2]] مش [[v3]]).
 
 ---
 
@@ -679,20 +676,25 @@ docker exec proxy ls -i /etc/nginx/nginx.conf
 
 ### [[cp nginx/nginx.conf /tmp/nginx.new]]
 
-[[cp]] (copy) بيعمل نسخة تعدّل فيها براحتك. والنسخة ليها inode تاني (عندنا طلع 2215)، وده عادي، لأننا مش هنركّبها.
+[[cp]] (copy) بيعمل نسخة تعدّل فيها براحتك. والنسخة ليها inode تاني (عندنا طلع 205958)، وده عادي، لأننا مش هنركّبها.
 
 ### [[nano /tmp/nginx.new]]
 
-[[nano]] محرر جوه الترمنال: عدّل، و Ctrl+O و Enter تحفظ، و Ctrl+X تخرج. أي محرر ينفع هنا، لأننا بنعدّل النسخة مش الملف المتركّب.
+[[nano]] محرر جوه الترمنال: عدّل، و Ctrl+O و Enter تحفظ، و Ctrl+X تخرج. أي محرر ينفع هنا، لأننا بنعدّل النسخة مش الملف المتركّب. (في التجربة عدّلناها بـ [[sed]] بدل nano عشان السكربت يمشي لوحده، فـ [[v3]] بقت [[v4]].)
 
 ### [[cat /tmp/nginx.new > nginx/nginx.conf]]
 
 - [[cat]] بيطبع محتوى الملف الجديد.
 - [[>]] بيوجّه الناتج لملف. والمهم: لو الملف موجود، [[>]] بيفتحه **هو نفسه** ويفضّيه ويكتب فيه، مش بيعمل ملف جديد.
 
-~~~text ls -i بعد الكتابة
-2173 nginx/nginx.conf
-2173 /etc/nginx/nginx.conf
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه Docker 29، nginx:1.27-alpine، يوزر ali؛ بعد الـ restart اللي في ٤، فالرقمين كانوا زي بعض)
+$ ls -i /tmp/nginx.new
+205958 /tmp/nginx.new
+$ cat /tmp/nginx.new > nginx/nginx.conf
+ls -i nginx/nginx.conf
+docker exec bash08-proxy ls -i /etc/nginx/nginx.conf
+205987 nginx/nginx.conf
+ 205987 /etc/nginx/nginx.conf
 ~~~
 
 الرقم متغيّرش، فالـ container شاف الكلام الجديد على طول.
@@ -703,20 +705,36 @@ docker exec proxy ls -i /etc/nginx/nginx.conf
 - [[&&]] يعني «نفّذ اللي بعدي بس لو اللي قبلي نجح».
 - [[nginx -s reload]] ([[-s]] من signal) بيقول لـ nginx «اقرا الإعداد تاني» من غير ما يقفل الاتصالات الشغالة.
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه Docker 29، nginx:1.27-alpine، يوزر ali)
+$ docker exec bash08-proxy nginx -t && docker exec bash08-proxy nginx -s reload
 nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
 nginx: configuration file /etc/nginx/nginx.conf test is successful
-2026/10/06 09:10:23 [notice] 2743#2743: signal process started
+2026/12/24 03:05:28 [notice] 41#41: signal process started
+$ curl -s localhost:8091
+v4
 ~~~
 
-وبعدها الموقع رد بالكلام الجديد. ولما كتبنا إعداد بايظ (شلنا [[;]] من سطر)، [[nginx -t]] وقف السلسلة والـ reload متعملش:
+والموقع رد بالكلام الجديد ([[v4]]). ولما كتبنا إعداد بايظ (شلنا [[;]] من سطر)، [[nginx -t]] وقف السلسلة والـ reload متعملش:
 
-~~~text الناتج
-2026/10/06 09:11:46 [emerg] 155#155: invalid parameter "return" in /etc/nginx/nginx.conf:3
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه Docker 29، nginx:1.27-alpine، يوزر ali؛ الملف البايظ ناقصه ; بعد listen 80)
+$ cat /tmp/nginx.bad > nginx/nginx.conf
+docker exec bash08-proxy nginx -t && docker exec bash08-proxy nginx -s reload
+2026/12/24 03:05:29 [emerg] 48#48: directive "listen" is not terminated by ";" in /etc/nginx/nginx.conf:3
+nginx: [emerg] directive "listen" is not terminated by ";" in /etc/nginx/nginx.conf:3
 nginx: configuration file /etc/nginx/nginx.conf test failed
+$ curl -s localhost:8091
+v4
 ~~~
 
-والموقع فضل شغال بالإعداد القديم، لأن nginx مقراش الجديد أصلًا. بس خلي بالك: الملف البايظ لسه مكتوب، وأي restart هيلاقيه. في تجربتنا عملنا restart والإعداد بايظ، فالـ container وقع ومرضيش يقوم (نفس سطر [[emerg]] في [[docker logs]]). عشان كده رجّع النسخة السليمة على طول لو [[-t]] فشل.
+والموقع فضل شغال بالإعداد القديم ([[curl]] لسه بيرد [[v4]])، لأن nginx مقراش الجديد أصلًا. بس خلي بالك: الملف البايظ لسه مكتوب، وأي restart هيلاقيه. في تجربتنا عملنا restart والإعداد بايظ:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه Docker 29، nginx:1.27-alpine، يوزر ali)
+$ docker restart bash08-proxy >/dev/null; sleep 2; docker ps -a --filter name=bash08-proxy --format "{{.Status}}"; docker logs bash08-proxy 2>&1 | tail -1
+Exited (1) 2 seconds ago
+nginx: [emerg] directive "listen" is not terminated by ";" in /etc/nginx/nginx.conf:3
+~~~
+
+الـ container وقع ومرضيش يقوم ([[Exited (1)]] يعني خرج بكود 1)، و [[docker logs]] فيه نفس سطر [[emerg]]. عشان كده رجّع النسخة السليمة على طول لو [[-t]] فشل.
 
 ---
 
@@ -724,15 +742,18 @@ nginx: configuration file /etc/nginx/nginx.conf test failed
 
 لو حد عمل [[sed -i]] أو [[mv]] قبل كده، الرقمين مش هيتقابلوا تاني بأي [[cat >]]، لأن الاسم برا بقى بيشاور على inode غير اللي الـ container ماسكه. [[docker restart]] بيقفل الـ container ويشغّله، و Docker بيعمل الـ mount من جديد بالاسم:
 
-~~~text بعد docker restart
-2222 /etc/nginx/nginx.conf
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه Docker 29، nginx:1.27-alpine، يوزر ali؛ بعد docker restart، و curl بيرد بالنسخة اللي برا)
+$ docker restart bash08-proxy >/dev/null; docker exec bash08-proxy ls -i /etc/nginx/nginx.conf; curl -s localhost:8091
+ 205987 /etc/nginx/nginx.conf
+v3
 ~~~
 
 بقى زي اللي برا. وفي سكربت تقدر تقارن بـ [[stat -c %i]] ([[stat]] بيطبع معلومات الملف، و [[-c %i]] يعني «اطبع رقم الـ inode بس»):
 
-~~~text الناتج: stat -c %i برا وجوه قبل الـ restart
-2222
-2173
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه Docker 29، nginx:1.27-alpine، يوزر ali؛ stat -c %i برا وجوه قبل الـ restart)
+$ stat -c %i nginx/nginx.conf; docker exec bash08-proxy stat -c %i /etc/nginx/nginx.conf
+205987
+206010
 ~~~
 
 على الماك [[stat]] نسخة BSD والفلاج [[stat -f %i]] (من man page الماك، متجرّبش هنا).
@@ -741,17 +762,38 @@ nginx: configuration file /etc/nginx/nginx.conf test failed
 
 ## ٥. الـ solCode: نفس التجربة بملف صغير
 
-| السطر | اللي حصل في التجربة |
-|---|---|
-| [[echo v1 > app.conf]] ثم [[docker run -d --name inode-test -v ...]] | container في الخلفية ([[-d]] = detached)، و [[sleep 600]] عشان يفضل شغال ١٠ دقايق |
-| [[ls -i]] برا وجوه | نفس الرقم [[2045]] في الاتنين، يعني الـ container شايف نفس الملف |
-| [[sed -i 's/v1/v2/' app.conf]] ثم [[ls -i]] | برا [[2052]]، وجوه لسه [[2045]] |
-| [[docker exec inode-test cat /app.conf]] | [[v1]]، رغم إن الملف برا [[v2]] |
-| [[docker restart]] ثم [[cat]] | [[v2]]، والرقم جوه بقى [[2052]] |
-| [[echo v3 > new.conf && cat new.conf > app.conf]] | الرقم فضل [[2052]]، وجوه بقى [[v3]] على طول |
-| [[docker rm -f inode-test]] | [[rm]] يمسح الـ container، و [[-f]] (force) يقفله الأول لو شغال |
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه Docker 29، alpine:latest، يوزر ali؛ نفس الـ solCode بس مع > /dev/null بعد docker run و docker restart عشان ID الـ container ميطلعش، و ls -i قبل آخر cat)
+$ cd ~/lab && echo v1 > app.conf
+docker run -d --name inode-test -v "$PWD/app.conf:/app.conf" alpine:latest sleep 600 > /dev/null
+ls -i app.conf; docker exec inode-test ls -i /app.conf
+sed -i "s/v1/v2/" app.conf
+ls -i app.conf; docker exec inode-test ls -i /app.conf
+docker exec inode-test cat /app.conf
+docker restart inode-test > /dev/null && docker exec inode-test cat /app.conf
+echo v3 > new.conf && cat new.conf > app.conf
+ls -i app.conf; docker exec inode-test cat /app.conf
+docker rm -f inode-test
+205949 app.conf
+ 205949 /app.conf
+209127 app.conf
+ 205949 /app.conf
+v1
+v2
+209127 app.conf
+v3
+inode-test
+~~~
 
-(في تجربتنا استخدمنا [[ubuntu:24.04]] بدل [[alpine:3]] عشان مننزّلش image جديدة، والنتيجة واحدة لأن الموضوع في Docker مش في الـ image.)
+| السطر في الناتج | معناه |
+|---|---|
+| [[205949]] برا وجوه | الـ container شايف نفس الملف |
+| [[209127]] برا و [[205949]] جوه | [[sed -i]] عمل ملف جديد، والـ container لسه ماسك القديم |
+| [[v1]] | [[cat]] من جوه بيقرا القديم رغم إن الملف برا [[v2]] |
+| [[v2]] | بعد [[docker restart]] الـ mount اتعمل من جديد بالاسم |
+| [[209127]] ثم [[v3]] | [[cat new.conf > app.conf]] كتب جوه نفس الملف، فالرقم متغيّرش والتعديل ظهر من غير restart |
+| [[inode-test]] | ده اللي [[docker rm -f]] بيطبعه لما يمسح الـ container ([[-f]] = force: يقفله الأول لو شغال) |
+
+(استخدمنا [[alpine:latest]] اللي كانت موجودة بدل [[alpine:3]]، والنتيجة واحدة لأن الموضوع في Docker مش في الـ image.)
 
 ---
 
@@ -940,7 +982,7 @@ drwxr-xr-x 2 ali ali 4096 Dec 24 00:10 restored3
           },
           teach: R`## الفكرة
 
-بنعمل أرشيف مضغوط ونشفّره وهو معدّي في الـ pipe، فمفيش نسخة مكشوفة بتتكتب على الديسك، والباسورد مش مكتوب في الأمر. كل اللي تحت اتجرّب في container أوبونتو 24.04 كيوزر عادي ([[ubuntu]])، بـ [[OpenSSL 3.0.13]].
+بنعمل أرشيف مضغوط ونشفّره وهو معدّي في الـ pipe، فمفيش نسخة مكشوفة بتتكتب على الديسك، والباسورد مش مكتوب في الأمر. كل اللي تحت اتجرّب في container أوبونتو 24.04 كيوزر عادي ([[bob]])، بـ [[OpenSSL 3.0.13]].
 
 ---
 
@@ -962,9 +1004,11 @@ drwxr-xr-x 2 ali ali 4096 Dec 24 00:10 restored3
 
 [[umask]] بيحدد الصلاحيات اللي **تتشال** من أي ملف جديد. [[077]]: أول رقم (صاحب الملف) صفر يعني متشيلش حاجة، والرقمين التانيين (الجروب والباقي) [[7]] يعني شيل كل حاجة. والقوسين [[( )]] بيشغّلوا الكلام في subshell (شيل فرعي)، فالـ umask يتغيّر جوه بس ومش بيأثر على باقي الترمنال.
 
-~~~text الناتج: ls -l ~/.backup-pass و wc -c
--rw------- 1 ubuntu ubuntu 45 Oct  6 09:07 /home/ubuntu/.backup-pass
-45 /home/ubuntu/.backup-pass
+~~~text اتشغّل فعلًا (ubuntu:24.04، OpenSSL 3.0.13، يوزر bob)
+$ ( umask 077; openssl rand -base64 32 > ~/.backup-pass )
+$ ls -l ~/.backup-pass; wc -c ~/.backup-pass
+-rw------- 1 bob bob 45 Dec 24 03:08 /home/bob/.backup-pass
+45 /home/bob/.backup-pass
 ~~~
 
 [[-rw-------]]: انت بس تقرا وتكتب. و ٤٥ بايت لأن ٣٢ بايت بالـ base64 بيبقوا ٤٤ حرف، وزيادة سطر جديد في الآخر.
@@ -1006,23 +1050,31 @@ openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE 
 
 التشفير مش بيطبع حاجة لو نجح. نبص على الملف:
 
-~~~text الناتج: head -c 16 backup.tar.gz.enc | od -c ثم file
-0000000   S   a   l   t   e   d   _   _  \a 235 307 230 237 215 367   !
+~~~text اتشغّل فعلًا (ubuntu:24.04، OpenSSL 3.0.13، يوزر bob؛ app.dump و config/app.env ملفات تجربة)
+$ export BACKUP_PASSPHRASE="$(cat ~/.backup-pass)"
+$ tar -czf - app.dump config/ \
+  | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE -out backup.tar.gz.enc
+$ head -c 16 backup.tar.gz.enc | od -c; file backup.tar.gz.enc
+0000000   S   a   l   t   e   d   _   _   s 021 206 237  \f 312 030 317
+0000020
 backup.tar.gz.enc: openssl enc'd data with salted password
 ~~~
 
-أول ٨ بايت [[Salted__]] علامة openssl، وبعدهم الـ salt العشوائي. [[od -c]] بيعرض البايتات كحروف، و [[file]] بيخمّن نوع الملف من أوله.
+أول ٨ بايت [[Salted__]] علامة openssl، وبعدهم ٨ بايت الـ salt العشوائي. و [[0000020]] في الآخر هو [[od]] بيقول خلصنا عند بايت ١٦ (الأرقام اللي على الشمال بالـ octal). [[od -c]] بيعرض البايتات كحروف، و [[file]] بيخمّن نوع الملف من أوله.
 
 والـ salt شغال فعلًا: شفّرنا نفس الملف مرتين وحسبنا [[sha256sum]] (بصمة الملف):
 
-~~~text الناتج
-f3a6563612297846226c77b44a3bd5feba15a0c25b60794d2afd2881eed81422  -
-20776b8ac5a8cf067b1637a883b4db5c097dd1c5da297220bbd989dd7aa40888  -
+~~~text اتشغّل فعلًا (ubuntu:24.04، OpenSSL 3.0.13، يوزر bob؛ من غير -out فالناتج المشفّر راح لـ sha256sum)
+$ tar -czf - app.dump config/ | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE | sha256sum
+69c390743eca757274c5ac6f88049643b2eae058218a433c6b75b215fbed7afd  -
+$ tar -czf - app.dump config/ | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE | sha256sum
+cbd1d0717139ae2014a31b626fa7f0f871ba701663a2d1eba39b7ed0a0d5904b  -
 ~~~
 
 ومن غير [[-pbkdf2]] و [[-iter]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، OpenSSL 3.0.13، يوزر bob)
+$ tar -czf - app.dump config/ | openssl enc -aes-256-cbc -salt -pass env:BACKUP_PASSPHRASE -out /dev/null
 *** WARNING : deprecated key derivation used.
 Using -iter or -pbkdf2 would be better.
 ~~~
@@ -1033,7 +1085,10 @@ Using -iter or -pbkdf2 would be better.
 
 شغّلنا openssl مرتين وهو شغال بصّينا على [[ps -eo args]] (قايمة البرامج الشغالة بالـ arguments بتاعتها):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، OpenSSL 3.0.13، يوزر bob؛ الاتنين في الخلفية بـ & وبعدين kill)
+$ openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass pass:secret123 -in /dev/zero -out /dev/null &
+openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKUP_PASSPHRASE -in /dev/zero -out /dev/null &
+sleep 1; ps -eo args | grep "^openssl"; kill %1 %2
 openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass pass:secret123 -in /dev/zero -out /dev/null
 openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKUP_PASSPHRASE -in /dev/zero -out /dev/null
 ~~~
@@ -1048,7 +1103,8 @@ openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKUP_PASSPHRASE -in /d
 - [[-in]] الملف اللي هيتفك، ومن غير [[-out]] الناتج بيروح على الـ stdout.
 - [[tar -t]] (list) يعرض اللي جوه الأرشيف من غير ما يفكه، و [[-z]] gzip، و [[-f -]] اقرا من الـ stdin.
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، OpenSSL 3.0.13، يوزر bob)
+$ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKUP_PASSPHRASE -in backup.tar.gz.enc | tar -tzf -
 app.dump
 config/
 config/app.env
@@ -1058,14 +1114,20 @@ config/app.env
 
 باسورد غلط، والناتج رايح لـ [[/dev/null]] (مكان بيرمي أي حاجة):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، OpenSSL 3.0.13، يوزر bob)
+$ BACKUP_PASSPHRASE=wrong openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKUP_PASSPHRASE -in backup.tar.gz.enc -out /dev/null; echo "exit: $?"
 bad decrypt
-40277596CC790000:error:1C800064:Provider routines:ossl_cipher_unpadblock:bad decrypt:../providers/implementations/ciphers/ciphercommon_block.c:124:
+40C72836677C0000:error:1C800064:Provider routines:ossl_cipher_unpadblock:bad decrypt:../providers/implementations/ciphers/ciphercommon_block.c:124:
+exit: 1
 ~~~
 
-و exit code 1. ونفس الرسالة طلعت لما فكّينا بالباسورد الصح بس **من غير** [[-iter 200000]] (openssl استخدم العدد الافتراضي 10000، فطلع مفتاح تاني). ولأن الناتج كان رايح لـ tar، جت وراها:
+و exit code 1 (السطر الطويل فيه رقم في الأول بيتغيّر كل مرة). ونفس الرسالة طلعت لما فكّينا بالباسورد الصح بس **من غير** [[-iter 200000]] (openssl استخدم العدد الافتراضي 10000، فطلع مفتاح تاني). ولأن الناتج كان رايح لـ tar، جت وراها رسايل tar و gzip:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، OpenSSL 3.0.13، يوزر bob؛ الباسورد الصح من غير -iter 200000)
+$ openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BACKUP_PASSPHRASE -in backup.tar.gz.enc | tar -tzf -
+bad decrypt
+40079366D0710000:error:1C800064:Provider routines:ossl_cipher_unpadblock:bad decrypt:../providers/implementations/ciphers/ciphercommon_block.c:124:
+
 gzip: stdin: not in gzip format
 tar: Child returned status 1
 tar: Error is not recoverable: exiting now
@@ -1077,7 +1139,13 @@ tar: Error is not recoverable: exiting now
 
 [[tar -czf - -C ~ lab]]: الجديد هنا [[-C ~]] (change directory): tar يدخل فولدرك الأول ويحط [[lab]] بالاسم ده، فالمسارات جوه الأرشيف تبقى [[lab/...]] مش [[/home/ubuntu/lab/...]]. وسطر الباسورد الغلط بيحط [[BACKUP_PASSPHRASE=wrong]] قبل الأمر: كده المتغير بيتغيّر للأمر ده بس. وفي الآخر [[| head]] يعرض أول ١٠ سطور:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، OpenSSL 3.0.13، يوزر bob؛ الأوامر من فولدر البيت، و lab فيه ملفات التجربة)
+$ cd ~
+$ tar -czf - -C ~ lab | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE -out lab.tar.gz.enc
+$ BACKUP_PASSPHRASE=wrong openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKUP_PASSPHRASE -in lab.tar.gz.enc -out /dev/null
+bad decrypt
+40A7733F1C7A0000:error:1C800064:Provider routines:ossl_cipher_unpadblock:bad decrypt:../providers/implementations/ciphers/ciphercommon_block.c:124:
+$ openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKUP_PASSPHRASE -in lab.tar.gz.enc | tar -tzf - | head
 lab/
 lab/app.dump
 lab/config/
@@ -1244,7 +1312,7 @@ exit=1
           },
           teach: R`## الفكرة
 
-سكربت بيطلب كل صفحة مهمة، وياخد منها رقم الـ status code بس، ويقارنه باللي متوقعه، وفي الآخر يرجع 0 لو كله تمام و 1 لو فيه صفحة غلط. اتجرّب في container أوبونتو 24.04 بـ [[curl 8.5.0]] كيوزر عادي، على سيرفر صغير شغال جوه نفس الـ container ([[python3 -m http.server 8000]]) فيه ملفات [[index.html]] و [[login]] و فولدر [[contact/]] و [[api/health]]، فـ [[SITE]] كان [[http://127.0.0.1:8000]].
+سكربت بيطلب كل صفحة مهمة، وياخد منها رقم الـ status code بس، ويقارنه باللي متوقعه، وفي الآخر يرجع 0 لو كله تمام و 1 لو فيه صفحة غلط. اتجرّب في container أوبونتو 24.04 بـ [[curl 8.5.0]] كيوزر عادي ([[bob]])، على سيرفر صغير شغال جوه نفس الـ container ([[python3 -m http.server 8000]]) فيه ملفات [[index.html]] و [[login]] و فولدر [[contact/]] و [[api/health]]، فـ [[SITE]] كان [[http://127.0.0.1:8000]].
 
 ---
 
@@ -1284,11 +1352,8 @@ code=$(curl -s -o /dev/null --max-time 10 -w '%{http_code}' "$SITE$path")
 
 لو جربناه لوحده من غير ما نرمي البودي:
 
-~~~bash
-curl -s -w '%{http_code}' http://127.0.0.1:8000/login; echo
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، يوزر bob، و python3 -m http.server على 127.0.0.1:8000)
+$ curl -s -w '%{http_code}' http://127.0.0.1:8000/login; echo
 login
 200
 ~~~
@@ -1303,19 +1368,28 @@ login
 
 (silent) من غيره curl بيطبع جدول تقدّم التحميل على الـ stderr لما الناتج مش رايح للشاشة:
 
-~~~text الناتج من غير -s
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، يوزر bob، و python3 -m http.server على 127.0.0.1:8000)
+$ curl -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/login 2>&1 | tr '\r' '\n'
   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
                                  Dload  Upload   Total   Spent    Left  Speed
-100     5  100     5    0     0   3700      0 --:--:-- --:--:-- --:--:--  5000
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100     6  100     6    0     0   5655      0 --:--:-- --:--:-- --:--:--  6000
+200
 ~~~
+
+والـ [[2>&1 | tr '\r' '\n']] عشان الجدول يبان هنا: curl بيرجع لأول السطر بـ [[\r]] ويكتب فوق نفس السطر، و [[tr]] حوّل كل [[\r]] لسطر جديد. سطر الأصفار أول تحديث، واللي بعده لما الـ ٦ بايت ([[login]] وسطر جديد) وصلوا، وبعدهم الـ [[200]] بتاع [[-w]].
 
 ### [[--max-time 10]]
 
-أقصى وقت للطلب كله بالثواني. جربنا على عنوان مش بيرد ([[10.255.255.1]]) بـ [[--max-time 2]]:
+أقصى وقت للطلب كله بالثواني. جربنا على سيرفر بيقبل الاتصال ومبيردّش خالص (سكربت python صغير على البورت [[8002]]) بـ [[--max-time 2]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، يوزر bob، و python3 -m http.server على 127.0.0.1:8000؛ على 8002 سكربت python بيقبل الاتصال ومبيردّش، و 8001 مقفول، و TIMEFORMAT متظبط يطبع real بس)
+$ time { curl -s -o /dev/null --max-time 2 -w '%{http_code}' http://127.0.0.1:8002/; echo " curl_exit=$?"; }
 000 curl_exit=28
-real	0m2.012s
+real	0m2.009s
+$ curl -s -o /dev/null --max-time 2 -w '%{http_code}' http://127.0.0.1:8001/; echo " curl_exit=$?"
+000 curl_exit=7
 ~~~
 
 وقف بعد ثانيتين بالظبط، والكود [[000]] يعني «مفيش رد خالص»، و exit 28 معناها timeout. ونفس [[000]] طلع مع بورت مقفول، بس exit 7 (مقدرش يتصل).
@@ -1349,11 +1423,10 @@ real	0m2.012s
 
 ## التشغيل الحقيقي
 
-~~~bash
-bash check.sh; echo "exit=$?"
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، يوزر bob، و python3 -m http.server على 127.0.0.1:8000؛ check.sh هو الـ example بس SITE متغيّر للسيرفر المحلي)
+$ head -1 check.sh
+SITE="http://127.0.0.1:8000"
+$ bash check.sh; echo "exit=$?"
 200 /
 200 /login
 301 /contact
@@ -1364,11 +1437,14 @@ exit=1
 
 [[/contact]] رجعت [[301]] (تحويل)، لأن [[contact]] فولدر والسيرفر بيحوّل لـ [[/contact/]] بالشرطة. فالسكربت عمل [[fail=1]] وكمّل، وفي الآخر خرج بـ 1. ده بالظبط اللي الدرس بيحذّر منه: يا تكتب المسار النهائي، يا تزوّد [[-L]] (follow redirects) فـ curl يمشي ورا التحويل:
 
-~~~text الناتج: curl -sL -o /dev/null -w '%{http_code}\n' .../contact
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، يوزر bob، و python3 -m http.server على 127.0.0.1:8000)
+$ curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://127.0.0.1:8000/contact
+301 http://127.0.0.1:8000/contact/
+$ curl -sL -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/contact
 200
 ~~~
 
-و [[\n]] في [[-w]] بتضيف سطر جديد بعد الرقم. و [[$?]] في [[echo "exit=$?"]] هو exit code آخر أمر.
+أول سطر من غير [[-L]]: [[%{redirect_url}]] بيطبع الرابط اللي السيرفر بيحوّل عليه. و [[\n]] في [[-w]] بتضيف سطر جديد بعد الرقم. و [[$?]] في [[echo "exit=$?"]] هو exit code آخر أمر.
 
 ---
 
@@ -1376,8 +1452,10 @@ exit=1
 
 [[-f]] (fail) بيخلي curl نفسه يفشل مع أي كود 400 أو أكتر:
 
-~~~text الناتج: curl -fsS -o /dev/null .../nope
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، يوزر bob، و python3 -m http.server على 127.0.0.1:8000؛ /nope مش موجودة)
+$ curl -fsS -o /dev/null http://127.0.0.1:8000/nope; echo "exit=$?"
 curl: (22) The requested URL returned error: 404
+exit=22
 ~~~
 
 و exit 22. كويس لصفحة لازم تشتغل، بس احنا هنا **عايزين** 404 في صفحة معينة، فبنقارن الرقم بنفسنا.
@@ -1386,13 +1464,10 @@ curl: (22) The requested URL returned error: 404
 
 ## ٨. لو محتاج البودي والكود مع بعض
 
-~~~bash
-out=$(curl -s -w '\n%{http_code}' http://127.0.0.1:8000/api/health)
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، يوزر bob، و python3 -m http.server على 127.0.0.1:8000)
+$ out=$(curl -s -w '\n%{http_code}' http://127.0.0.1:8000/api/health)
 printf '%s\n' "$out" | tail -n1
 printf '%s\n' "$out" | sed '$d'
-~~~
-
-~~~text الناتج
 200
 ok
 ~~~
@@ -1611,8 +1686,9 @@ sys	0m0.012s
 - [[seq 1 30]] (sequence) بيطبع الأرقام من 1 لـ 30، كل رقم في سطر.
 - [[$( )]] بيحط الأرقام دي مكانه، فاللوب يلف ٣٠ مرة، و [[i]] فيه رقم المحاولة.
 
-~~~text الناتج: seq 1 5
-1 2 3 4 5
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، يوزر bob)
+$ seq 1 5 | tr '\n' ' '; echo
+1 2 3 4 5 
 ~~~
 
 (اتطبعوا جنب بعض هنا بـ [[tr '\n' ' ']]، الأصل كل رقم في سطر.)
@@ -1625,9 +1701,11 @@ sys	0m0.012s
 
 - [[-f]] (fail): لو الرد 400 أو أكتر، curl يعتبره فشل (exit غير صفر). من غيره 404 بتتحسب نجاح:
 
-~~~text الناتج: على صفحة مش موجودة
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، يوزر bob؛ سيرفر python3 -m http.server على 3001 ومفيهوش /nope)
+$ curl -fsS -o /dev/null http://127.0.0.1:3001/nope; echo "exit=$?"
 curl: (22) The requested URL returned error: 404
 exit=22
+$ curl -sS -o /dev/null http://127.0.0.1:3001/nope; echo "no -f exit=$?"
 no -f exit=0
 ~~~
 
@@ -1660,7 +1738,9 @@ no -f exit=0
 
 التطبيق قام بعد ٩ ثواني:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، يوزر bob؛ wait.sh هو الجزء الأول من الـ example، والسيرفر بيقوم بعد sleep 9)
+$ ( (sleep 9; cd www && python3 -m http.server 3000 --bind 127.0.0.1) >/dev/null 2>&1 & )
+$ bash wait.sh; echo "exit=$?"
 curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
 curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
 curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Couldn't connect to server
@@ -1696,23 +1776,39 @@ while :; do certbot renew; sleep 12h & wait $!; done
 - [[$!]] رقم الـ PID (رقم البروسس) لآخر حاجة اتشغّلت في الخلفية.
 - [[wait $!]] استنى البروسس ده يخلص.
 
-~~~text الناتج: sleep 30 & echo "bg pid=$!"
-bg pid=2725
+~~~text اتشغّل فعلًا (ubuntu:24.04، curl 8.5.0، يوزر bob)
+$ sleep 30 & echo "bg pid=$!"
+bg pid=202742
+$ jobs -l
+[1]+ 202742 Running                 sleep 30 &
 ~~~
 
-طب ليه مش [[sleep 12h]] على طول؟ لأن bash مش بينفّذ الـ trap وهو مستني أمر عادي (foreground) يخلص، إنما [[wait]] بتتقطع أول ما إشارة توصل. جربنا الاتنين:
+و [[jobs -l]] بيوري نفس الرقم جنب الـ job اللي شغال في الخلفية.
 
-~~~bash
-docker run -d --name loopA ubuntu:24.04 bash -c 'trap "exit 0" TERM; while :; do echo renew; sleep 12h & wait $!; done'
-docker run -d --name loopB ubuntu:24.04 bash -c 'trap "exit 0" TERM; while :; do echo renew; sleep 12h; done'
+طب ليه مش [[sleep 12h]] على طول؟ لأن bash مش بينفّذ الـ trap وهو مستني أمر عادي (foreground) يخلص، إنما [[wait]] بتتقطع أول ما إشارة توصل. جربنا الاتنين، [[loopA]] بـ [[wait]] و [[loopB]] من غيرها، وقسنا [[docker stop]] بـ [[time]] وجبنا الـ exit code بـ [[docker inspect]]:
+
+~~~text اتشغّل فعلًا (Git Bash على ويندوز، Docker Desktop بـ Engine 29، image ubuntu:24.04؛ TIMEFORMAT متظبط يطبع real بس)
+$ docker run -d --name loopA ubuntu:24.04 bash -c 'trap "exit 0" TERM; while :; do echo renew; sleep 12h & wait $!; done' >/dev/null
+$ docker run -d --name loopB ubuntu:24.04 bash -c 'trap "exit 0" TERM; while :; do echo renew; sleep 12h; done' >/dev/null
+$ time docker stop loopA
+loopA
+real	0m0.41s
+$ time docker stop loopB
+loopB
+real	0m10.44s
+$ docker inspect -f '{{.Name}} exit={{.State.ExitCode}}' loopA loopB
+/loopA exit=0
+/loopB exit=137
+$ docker logs loopA
+renew
 ~~~
 
-وقسنا وقت [[docker stop]] لكل واحد و exit code بتاعه:
+يعني:
 
 | الـ container | وقت docker stop | exit code |
 |---|---|---|
-| [[sleep 12h & wait $!]] | 0.65 ثانية | 0 (من الـ trap) |
-| [[sleep 12h]] بس | 10.6 ثانية | 137 |
+| [[sleep 12h & wait $!]] | 0.41 ثانية | 0 (من الـ trap) |
+| [[sleep 12h]] بس | 10.44 ثانية | 137 |
 
 الـ 10 ثواني دي مهلة [[docker stop]] الافتراضية، وبعدها بيبعت KILL، و [[137]] = 128 + 9 (رقم إشارة KILL)، يعني «اتقتل غصب».
 
@@ -1802,8 +1898,13 @@ exit=0
 Run  to check.
 ~~~
 
-~~~text لينكس (node:22-alpine + bash، الملف 644)
-/bt.sh: line 1: tests/e2e.mjs: Permission denied
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18، يوزر bob؛ لينكس والملف 644، و fix-notes.sh هو السكربت اللي فوق)
+$ ls -l tests/e2e.mjs; cat NOTES.md
+-rw-r--r-- 1 bob bob 31 Dec 24 03:11 tests/e2e.mjs
+# Notes
+Run TESTFILE to check.
+$ bash fix-notes.sh
+fix-notes.sh: line 1: tests/e2e.mjs: Permission denied
 exit=0
 # Notes
 Run  to check.
@@ -1821,8 +1922,8 @@ Run  to check.
 
 ليه bash بيشغّله؟ عشان الـ backticks. جوه **double quotes** bash بيعمل expansion لـ [[$var]] و [[$(...)]] و **[[$__bt...$__bt]]**. الـ backticks هي الشكل القديم لـ [[$(...)]]:
 
-~~~text
-node -e "console.log('[$__btecho hi$__bt]')"
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18، يوزر bob)
+$ node -e "console.log('[$__btecho hi$__bt]')"
 [hi]
 ~~~
 
@@ -1832,7 +1933,17 @@ node -e "console.log('[$__btecho hi$__bt]')"
 
 - على لينكس الملف [[-rw-r--r--]] (مالوش صلاحية تنفيذ)، فـ bash رفض: [[Permission denied]].
 - Git Bash على ويندوز مبيعتمدش على صلاحيات لينكس بنفس الطريقة، فحاول يشغّله، وقرا الملف كسكربت شيل.
-- ولما عملت [[chmod +x]] على لينكس، طلعت نفس رسايل Git Bash بالظبط.
+- ولما عملت [[chmod +x]] على لينكس، طلعت نفس رسايل Git Bash بالظبط:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18، يوزر bob؛ NOTES.md راجع للأصل قبلها)
+$ chmod +x tests/e2e.mjs; bash fix-notes.sh
+tests/e2e.mjs: line 1: //: Is a directory
+tests/e2e.mjs: line 2: syntax error near unexpected token $__bt"e2e"'
+tests/e2e.mjs: line 2: $__btconsole.log("e2e")'
+exit=0
+# Notes
+Run  to check.
+~~~
 
 يعني الرسالة بتتغيّر حسب الجهاز، والسبب واحد.
 
@@ -1846,8 +1957,10 @@ fs.writeFileSync('NOTES.md', s.replace('TESTFILE', ''));
 
 ده كود سليم، فـ node نجح وكتب [[Run  to check.]]. وفشل الأمر اللي جوه الـ backticks **مش بيوقّف** الأمر الكبير، ولا حتى [[set -e]] بيمسكه هنا. حتى [[set -u]] مش بيساعد:
 
-~~~text bash -uc 'x="a $__btprintf ""$__bt b"; echo "[$x]"'
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18، يوزر bob)
+$ bash -uc 'x="a $__btprintf ""$__bt b"; echo "[$x]"'; echo "exit=$?"
 [a  b]
+exit=0
 ~~~
 
 ---
@@ -1864,7 +1977,9 @@ fs.writeFileSync('NOTES.md', s.replace('TESTFILE', '$__bttests/e2e.mjs$__bt'));
 EOF
 ~~~
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18، يوزر bob؛ fix-heredoc.sh فيه الكود اللي فوق بالظبط، و NOTES.md راجع للأصل)
+$ bash fix-heredoc.sh; echo "exit=$?"; cat NOTES.md
+exit=0
 # Notes
 Run $__bttests/e2e.mjs$__bt to check.
 ~~~
@@ -1879,6 +1994,13 @@ const fs = require("fs");
 const s = fs.readFileSync("NOTES.md", "utf8");
 fs.writeFileSync("NOTES.md", s.replace("TESTFILE", "$__bttests/e2e.mjs$__bt"));
 '
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18، يوزر bob؛ fix-single.sh فيه الكود اللي فوق، و NOTES.md راجع للأصل)
+$ bash fix-single.sh; echo "exit=$?"; cat NOTES.md
+exit=0
+# Notes
+Run $__bttests/e2e.mjs$__bt to check.
 ~~~
 
 نفس النتيجة. الحد: الكود نفسه مينفعش يبقى فيه [[']]، فلازم الـ JS يستخدم [["]].
@@ -2367,23 +2489,20 @@ $__bt;
 fs.writeFileSync('out.js', code);
 ~~~
 
-~~~bash
-node gen.js
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18.19، يوزر bob؛ gen.js هو اللي فوق)
+$ node gen.js
 cat out.js
-node out.js
-~~~
-
-~~~text Git Bash
+node out.js 2>&1 | head -5
 const m = "/api/users".match(/^/api/(w+)/);
 console.log(m[1]);
-.../out.js:1
+/home/bob/lab/e6/out.js:1
 const m = "/api/users".match(/^/api/(w+)/);
                              ^
 
 SyntaxError: Invalid regular expression flags
 ~~~
 
-الملف اللي اتكتب مفيهوش ولا backslash. JavaScript قرا [[/^/]] كـ regex كاملة، وبعدها [[api]] على إنها flags (زي [[g]] و [[i]])، و [[a]] و [[p]] مش flags، فالخطأ.
+([[head -5]] قصّ الـ stack trace اللي node بيطبعه تحت الخطأ.) الملف اللي اتكتب مفيهوش ولا backslash. JavaScript قرا [[/^/]] كـ regex كاملة، وبعدها [[api]] على إنها flags (زي [[g]] و [[i]])، و [[a]] و [[p]] مش flags، فالخطأ.
 
 ## ٢. القاعدة: كل حد بيقرا النص بيفك الـ escapes بتاعته
 
@@ -2400,11 +2519,8 @@ SyntaxError: Invalid regular expression flags
 
 ## ٣. الطبقة الأولى: bash
 
-~~~bash
-printf '%s\n' "a\\tb" 'a\\tb' "a\sb"
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18.19، يوزر bob)
+$ printf '%s\n' "a\\tb" 'a\\tb' "a\sb"
 a\tb
 a\\tb
 a\sb
@@ -2416,13 +2532,11 @@ a\sb
 
 ولما الطبقة اللي بعدها JavaScript:
 
-~~~bash
-node -e "console.log('a\\tb')" | od -c
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18.19، يوزر bob)
+$ node -e "console.log('a\\tb')" | od -c
 node -e 'console.log("a\\tb")'
-~~~
-
-~~~text
 0000000   a  \t   b  \n
+0000004
 a\tb
 ~~~
 
@@ -2430,13 +2544,11 @@ a\tb
 
 ## ٤. طبقة JavaScript: [[\u00a0]] بيبقى حرف
 
-~~~bash
-node -e 'process.stdout.write($__btx\u00a0y$__bt)' | od -c
-node -e 'process.stdout.write(String.raw$__btx\u00a0y$__bt)'
-~~~
-
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18.19، يوزر bob)
+$ node -e 'process.stdout.write($__btx\u00a0y$__bt)' | od -c
+node -e 'process.stdout.write(String.raw$__btx\u00a0y$__bt)'; echo
 0000000   x 302 240   y
+0000004
 x\u00a0y
 ~~~
 
@@ -2451,7 +2563,8 @@ console.log(process.argv[2], ok ? "ok" : "bad");
 $__bt);
 ~~~
 
-~~~text node gen-date.js && cat check-date.js && node check-date.js 2026-12
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18.19، يوزر bob؛ gen-date.js هو اللي فوق)
+$ node gen-date.js && cat check-date.js && node check-date.js 2026-12
 const ok = /^d{4}-d{2}$/.test(process.argv[2]);
 console.log(process.argv[2], ok ? "ok" : "bad");
 2026-12 bad
@@ -2471,33 +2584,28 @@ $__bt;
 fs.writeFileSync('out.js', code);
 ~~~
 
-~~~text node fix1.js && node out.js && grep -o '\\' out.js | wc -l
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18.19، يوزر bob؛ fix1.js هو اللي فوق)
+$ node fix1.js && node out.js && grep -o '\\' out.js | wc -l
 users
 3
 ~~~
 
 **(ب) الكود في ملف بـ heredoc مقفول:** [[<<'EOF']] (علامات التنصيص حوالين [[EOF]]) معناها bash ميلمسش ولا حرف:
 
-~~~bash
-cat > out2.js <<'EOF'
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18.19، يوزر bob)
+$ cat > out2.js <<'EOF'
 const m = "/api/users".match(/^\/api\/(\w+)/);
 console.log("it's", m[1]);
 EOF
 node out2.js
-~~~
-
-~~~text
 it's users
 ~~~
 
 **(ج) لو لازم تزوّد backslashes:** عدّ الطبقات. عايز regex [[\.]] (نقطة حرفية) من [[new RegExp]] جوه [[node -e "..."]]:
 
-~~~bash
-node -e "console.log('a.b.c'.replace(new RegExp('\\\\.', 'g'), '-'))"
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18.19، يوزر bob)
+$ node -e "console.log('a.b.c'.replace(new RegExp('\\\\.', 'g'), '-'))"
 node -e "console.log('a.b.c'.replace(new RegExp('\\.', 'g'), '-'))"
-~~~
-
-~~~text
 a-b-c
 -----
 ~~~
@@ -2513,7 +2621,8 @@ EOF
 node note.js'
 ~~~
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، Node 18.19، يوزر bob؛ wrap.sh هو اللي فوق)
+$ bash wrap.sh
 wrap.sh: line 2: unexpected EOF while looking for matching $__bt"'
 ~~~
 
@@ -2548,9 +2657,9 @@ exit=1
 
 في 5.1، علامات [["]] اللي جوه النص مبتوصلش لـ node، فـ [["hi"]] بقت [[hi]] (اسم متغير). PowerShell 7.3 وأحدث بيبعتهم صح. الحل في الاتنين: الكود في ملف [[.js]] و [[node file.js]].
 
-## ٩. على لينكس
+## ٩. لينكس وويندوز
 
-في [[ubuntu:24.04]] (bash 5.2.21): [[printf]] طلّع نفس الناتج، و [[wrap.sh]] نفس [[unexpected EOF while looking for matching]]. وفي [[node:22-alpine]]: [[gen.js]] نفس [[SyntaxError: Invalid regular expression flags]].`,
+الناتج اللي فوق كله (غير PowerShell) من لينكس. ونفس الأوامر بالظبط في Git Bash على ويندوز (Node 24) طلّعت نفس السطور حرف بحرف، والفرق الوحيد مسار الملف في أول سطر من رسالة الخطأ. يعني الطبقات دي في bash و JavaScript نفسهم، مش في نظام التشغيل.`,
           deep: {
             why: R`الـ backslash معناه «الحرف اللي بعدي مختلف». كل لغة ليها قايمة مختلفة للحروف دي، وكل لغة بتفك اللي تعرفه وبتسلّم الباقي. فالنص اللي بيعدّي على ٣ لغات بيتفك ٣ مرات، والنتيجة بتعتمد على ترتيبهم.`,
             how: R`اكتب الطبقات بالترتيب على ورقة: (١) الشيل (bash/PowerShell)، (٢) اللغة اللي بتقرا الأمر، (٣) الـ string اللي بتولّد كود، (٤) الـ regex. لكل واحدة: بتفك إيه؟ وبعدين اشيل اللي تقدر عليه: ملف بدل [[-e]]، heredoc مقفول بدل double quotes، [[String.raw]] بدل template literal عادي، و regex literal [[/.../]] بدل [[new RegExp("...")]]. وفي الآخر اتأكد من الملف الناتج نفسه: [[cat]] و [[od -c]] و [[grep -o '\\' | wc -l]].`,
@@ -2718,17 +2827,14 @@ git add -A
 echo "done in: $(pwd)"
 ~~~
 
-~~~bash
-cd shop
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، git، يوزر bob؛ T مش متعرّف، و app.js متعدّل ومش متحفظ)
+$ cd shop
 git status --short
 bash ../try-x.sh; echo "exit=$?"
 cat app.js
-~~~
-
-~~~text node:22-alpine + bash (Git Bash نفس السطور)
  M app.js
 ../try-x.sh: line 1: cd: /x: No such file or directory
-done in: /lab/shop
+done in: /home/bob/lab/c7/shop
 exit=0
 v1
 ~~~
@@ -2740,13 +2846,10 @@ v1
 
 ## ٢. ليه [[T]] كان فاضي؟
 
-~~~bash
-bash -c 'T=$(mktemp -d); echo "set: $T"'
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، git، يوزر bob)
+$ bash -c 'T=$(mktemp -d); echo "set: $T"'
 bash -c 'echo "now: [$T]"'
-~~~
-
-~~~text
-set: /tmp/tmp.BIoadp
+set: /tmp/tmp.OeBMrAcBkr
 now: []
 ~~~
 
@@ -2763,21 +2866,30 @@ git add -A
 echo "done in: $(pwd)"
 ~~~
 
-~~~text bash ../safe-x.sh; echo "exit=$?" (T مش متعرّف)
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، git، يوزر bob؛ T مش متعرّف، و app.js رجع فيه الشغل)
+$ bash ../safe-x.sh; echo "exit=$?"; cat app.js
 ../safe-x.sh: line 2: T: is empty - set it in this same shell
 exit=1
+v1
+two hours of work
 ~~~
 
-~~~text T=/lab/tmp bash ../safe-x.sh; echo "exit=$?" (T موجود والفولدر x مش موجود)
-../safe-x.sh: line 3: cd: /lab/tmp/x: No such file or directory
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، git، يوزر bob؛ T موجود والفولدر x مش موجود، وفي الآخر bash -u لوحده)
+$ T=/tmp/lab-t bash ../safe-x.sh; echo "exit=$?"; cat app.js
+../safe-x.sh: line 3: cd: /tmp/lab-t/x: No such file or directory
 exit=9
+v1
+two hours of work
+$ bash -uc 'cd "$T/x"'; echo "exit=$?"
+bash: line 1: T: unbound variable
+exit=127
 ~~~
 
 وفي الحالتين [[cat app.js]] لسه فيه [[two hours of work]].
 
 - **[[: "$__{T:?msg}"]]:** [[:]] أمر فاضي، والمهم الـ expansion. [[:?]] = «لو فاضي أو مش موجود، اطبع msg واقف». (من غير [[:]] قبل الـ [[?]] بيقف لو مش موجود بس، والفاضي [[T=]] بيعدّي.)
 - **[[cd … || exit 9]]:** حتى لو حد شال [[set -e]]، الـ [[cd]] الفاشل بيوقف. والرقم المميز ([[9]]) بيقولك من الـ exit code لوحده إن المشكلة في الـ [[cd]].
-- **[[set -eu]]:** [[-u]] لوحده كان هيمسك الحالة دي: [[bash -uc 'cd "$T/x"']] بيطلّع [[bash: line 1: T: unbound variable]] ويقف. بس [[-u]] مبيمسكش [[T=]] (متعرّف وفاضي)، و [[:?]] بيمسكه.
+- **[[set -eu]]:** [[-u]] لوحده كان هيمسك الحالة دي: [[bash -uc 'cd "$T/x"']] بيطلّع [[bash: line 1: T: unbound variable]] ويقف (آخر أمر في الناتج اللي فوق، بـ exit 127). بس [[-u]] مبيمسكش [[T=]] (متعرّف وفاضي)، و [[:?]] بيمسكه.
 
 ## ٤. الحماية التانية: [[&&]] بدل [[;]] وسطر جديد
 
@@ -2790,12 +2902,11 @@ cd "$T/x" && git reset --hard    # لو cd فشل، reset مبيشتغلش
 
 ## ٥. الحماية التالتة: فولدر التجارب في نفس الشيل
 
-~~~bash
-T=$(mktemp -d) && mkdir "$T/x" && cd "$T/x" && git init -q && echo "in lab: $(pwd)"
-~~~
-
-~~~text
-in lab: /tmp/tmp.pDMIip/x
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، git، يوزر bob)
+$ T=$(mktemp -d) && mkdir "$T/x" && cd "$T/x" && git init -q && echo "in lab: $(pwd)"
+in lab: /tmp/tmp.hLLLdEbdZe/x
+$ git rev-parse --show-toplevel
+/tmp/tmp.hLLLdEbdZe/x
 ~~~
 
 [[mktemp -d]] بيعمل فولدر جديد باسم عشوائي ويطبع مساره. كله في سطر واحد بـ [[&&]]، فمفيش سطر بيشتغل لو اللي قبله فشل، ومفيش متغير بيضيع بين شيلين. وقبل أي أمر بيمسح (reset، rm، clean) اسأل: [[git rev-parse --show-toplevel]] بيطبع مسار الريبو اللي هيتأثر، فاتأكد إنه جوه [[$T]].
@@ -2848,7 +2959,7 @@ Line |
 
 ## ٨. على لينكس وويندوز
 
-السكربتات اتجرّبت في [[node:22-alpine]] بـ bash و git (المسارات [[/lab/…]] اللي فوق منه)، وفي Git Bash على ويندوز (نفس السطور، والمسار [[/c/…]])، و PowerShell في [[pwsh -NoProfile]] 7.7 و [[powershell -NoProfile]] 5.1.`,
+ناتج bash اللي فوق من [[ubuntu:24.04]]. ونفس السكربت في Git Bash على ويندوز طلّع نفس النتيجة (الـ reset مسح الشغل برضه)، والفرق المسارات، وسطر زيادة من git: [[warning: in the working copy of 'app.js', LF will be replaced by CRLF the next time Git touches it]]، لأن تحويل نهايات السطور ([[core.autocrlf]]) شغال هناك. و PowerShell اتجرّب في [[pwsh -NoProfile]] 7.7 و [[powershell -NoProfile]] 5.1.`,
           deep: {
             why: R`الشيل بيتعامل مع كل سطر كأمر مستقل: فشل واحد مبيلغيش اللي بعده إلا لو قلتله. والمتغير الفاضي مش خطأ عنده، ده نص فاضي، فـ [["$T/x"]] بقت مسار صحيح الشكل وغلط المعنى. الاتنين مع بعض = الأمر الخطير بيشتغل في أي مكان انت واقف فيه.`,
             how: R`أول ٣ سطور في أي سكربت بيمسح أو بيعدّل: [[set -eu]]، و [[: "$__{VAR:?msg}"]] لكل متغير المسار مبني عليه، و [[cd "$DIR" || exit N]]. وقبل الأمر الخطير نفسه: اطبع أو افحص المكان ([[pwd]] أو [[git rev-parse --show-toplevel]]) وقارنه بالمتوقع. وفي PowerShell: [[$ErrorActionPreference = 'Stop']] و [[if (-not $env:VAR) { throw … }]]. والترتيب ده مقصود: الفحص الأول بيمنع المسار الغلط يتبني أصلًا، والتاني بيمنع إنك تكمّل لو الفولدر مش موجود، والتالت بيمسك أي أمر تاني فشل وانت مش واخد بالك. ولما تراجع سكربت حد تاني، دوّر على كل [[cd]] مش وراه [[||]] أو [[&&]]، وعلى كل متغير داخل في مسار بيتمسح، واسأل: لو المتغير ده فاضي، الأمر هيشتغل فين؟`,
@@ -3050,10 +3161,11 @@ for p in sorted(pathlib.Path("lessons").glob("*.md")):
 
 الفولدر تحت git ومتعمله commit. شغّل:
 
-~~~text python3 edit.py
+~~~text اتشغّل فعلًا (ubuntu:24.04، Python 3.12، GNU grep 3.11، يوزر bob؛ الدروس متعملها commit)
+$ python3 edit.py
 edited lessons/lesson1.md
 Traceback (most recent call last):
-  File "/w/edit.py", line 6, in <module>
+  File "/home/bob/lab/s8/edit.py", line 6, in <module>
     assert OLD in t, (str(p), t.count(OLD))
            ^^^^^^^^
 AssertionError: ('lessons/lesson2.md', 0)
@@ -3061,7 +3173,7 @@ AssertionError: ('lessons/lesson2.md', 0)
 
 ## ٢. قبل أي حاجة: إيه اللي اتكتب؟
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، Python 3.12، GNU grep 3.11، يوزر bob؛ السكربتات نفسها متعملها commit مع الدروس)
 $ git status --short
  M lessons/lesson1.md
 $ grep -c "تعدله افتح" lessons/*.md
@@ -3076,7 +3188,7 @@ lessons/lesson3.md:1
 
 ## ٣. دوّر بكلمة قصيرة، واقرا النص الحقيقي
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، Python 3.12، GNU grep 3.11، يوزر bob)
 $ grep -n "افتح الملف" lessons/lesson2.md
 6:لو عايز تعدّله افتح الملف في المحرر.
 $ sed -n '6p' lessons/lesson2.md
@@ -3093,7 +3205,8 @@ for word in sys.argv[1:]:
         print(f"  U+{ord(c):04X} {unicodedata.name(c)}")
 ~~~
 
-~~~text python3 reveal.py "تعدله" "$(grep -o 'تعد[^ ]*له' lessons/lesson2.md)"
+~~~text اتشغّل فعلًا (ubuntu:24.04، Python 3.12، GNU grep 3.11، يوزر bob)
+$ python3 reveal.py "تعدله" "$(grep -o 'تعد[^ ]*له' lessons/lesson2.md)"
 تعدله 5
   U+062A ARABIC LETTER TEH
   U+0639 ARABIC LETTER AIN
@@ -3114,7 +3227,7 @@ for word in sys.argv[1:]:
 
 ومن غير Python:
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، Python 3.12، GNU grep 3.11، يوزر bob)
 $ grep -o "تعد.له" lessons/lesson2.md | od -An -tx1
  d8 aa d8 b9 d8 af d9 91 d9 84 d9 87 0a
 ~~~
@@ -3123,7 +3236,7 @@ $ grep -o "تعد.له" lessons/lesson2.md | od -An -tx1
 
 ## ٤. الـ normalization مش هيحلها
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، Python 3.12، GNU grep 3.11، يوزر bob)
 $ python3 -c 'import unicodedata as u; a="تعدله"; b="تعدّله"; print(u.normalize("NFC", b) == a, u.normalize("NFKC", b) == a, len(u.normalize("NFD", b)))'
 False False 6
 ~~~
@@ -3149,7 +3262,23 @@ $ grep -c "تعد.له" lessons/lesson2.md
 - من غير locale UTF-8، [[grep]] بيشوف بايتات: [[.]] = بايت واحد، والشدّة بايتين، فمطابقتش.
 - و [[$'\u0651']] في bash بيتحوّل لحرف بس لو الـ locale UTF-8. غير كده بيفضل [[\u0651]] نص، و [[grep]] بيشتكي من الـ [[\]].
 - **إمتى بيحصل:** شباك Git Bash العادي login shell وبيظبط [[LANG=en_US.UTF-8]]، وفيه الاتنين اشتغلوا ([[1]]). الفخ في shell مش login: [[bash script.sh]] من PowerShell أو من أداة أو CI، وده اللي كان عندنا. اتأكد بـ [[echo "$LANG"]]: لو فاضي، الفخ موجود.
-- الحل: [[export LC_ALL=C.UTF-8]] في أول السكربت (سطر لوحده قبل الـ [[grep]]؛ جربناها واشتغلت). وفي [[docker]] (Alpine و Ubuntu) الكلام ده اشتغل من غير إعداد.
+- الحل: [[export LC_ALL=C.UTF-8]] في أول السكربت، سطر لوحده قبل الـ [[grep]]. لو حطيته في نفس السطر بـ [[;]]، [[$'\u0651']] بيفضل نص برضه، لأن bash بيفك [[$'...']] وهو بيقرا السطر كله قبل ما ينفّذ أوله (جربناها: البايتات طلعت [[5c 75 30 36 35 31]] = الحروف [[\u0651]]).
+- والفخ مش في ويندوز بس: [[ubuntu:24.04]] في docker مفيهوش [[LANG]] أصلًا. جربنا هناك من غير locale، وبعدين بـ [[fixed.sh]]:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، Python 3.12، GNU grep 3.11، يوزر bob؛ env -u بيشيل LANG و LC_ALL زي container جديد)
+$ env -u LANG -u LC_ALL bash -c 'echo "LANG=[$LANG]"; grep -c "تعد.له" lessons/lesson2.md; grep -n $'"'"'\u0651'"'"' lessons/*.md'
+LANG=[]
+0
+$ cat fixed.sh; env -u LANG -u LC_ALL bash fixed.sh
+export LC_ALL=C.UTF-8
+grep -c "تعد.له" lessons/lesson2.md
+grep -n $'\u0651' lessons/*.md
+1
+lessons/lesson1.md:6:لو عايز تعدّل الملف، افتحه في المحرر واحفظ.
+lessons/lesson2.md:6:لو عايز تعدّله افتح الملف في المحرر.
+~~~
+
+من غير locale: [[0]]، و [[$'\u0651']] فضل نص فملقاش حاجة. وبـ [[export]] في أول سطر الاتنين اشتغلوا. ([[lesson1]] ظهر كمان لأن [[edit.py]] كان كتب فيه الجملة الجديدة، وفيها [[تعدّل]] بشدّة.) أما [[alpine]] فاشتغل فيه [[grep -c]] من غير أي إعداد.
 
 ## ٦. صلّح الملف ده بالنص بتاعه، وكمّل
 
@@ -3189,13 +3318,12 @@ for p, new_text in plan:
     print("edited", p)
 ~~~
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، Python 3.12، GNU grep 3.11، يوزر bob؛ fix2.py هو كود القسم ٦، و git status مطبعش حاجة بعد exit=1 يعني ولا ملف اتلمس)
 $ git checkout -q -- lessons; python3 edit2.py; echo "exit=$?"; git status --short
 nothing written:
   lessons/lesson2.md: found OLD 0 times (want 1)
 exit=1
-                                   (git status: فاضي، ولا ملف اتلمس)
-$ # ... after fixing lesson2 (section 6):
+$ python3 fix2.py
 $ python3 edit2.py; echo "exit=$?"
 edited lessons/lesson1.md
 edited lessons/lesson2.md
@@ -3420,7 +3548,7 @@ printf '*.sh text eol=lf\n' >> .gitattributes`,
 {"version":"2026-11","ranges":[{"from":"10.0.0.0","to":"10.255.255.255","country":"ZZ"}]}
 ~~~
 
-والمصدر سيرفر Node صغير على [[3412]] بيقدّم نسخة ديسمبر (رينجين). الأسامي والرينجات مخترعة.
+والمصدر سيرفر صغير ([[python3 -m http.server]]) على [[3412]] بيقدّم نسخة ديسمبر (رينجين). الأسامي والرينجات مخترعة.
 
 ~~~bash update.sh
 #!/usr/bin/env bash
@@ -3457,23 +3585,34 @@ while [ $# -gt 0 ]; do case $1 in -o) out=$2; shift;; esac; shift; done
 printf '<html><body>502 Bad Gateway</body></html>\n' > "$out"
 ~~~
 
-~~~text Git Bash
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، curl 8.5.0، Node 18.19، يوزر bob، والمصدر python3 -m http.server على 3412؛ fakebin/curl هو اللي فوق)
 $ md5sum data/geo.json
-e6be777d8da8f51894b63a93edbab7dc *data/geo.json
+e6be777d8da8f51894b63a93edbab7dc  data/geo.json
 $ PATH="$PWD/fakebin:$PATH" bash update.sh; echo "exit=$?"
-<anonymous_script>:1
+undefined:1
 <html><body>502 Bad Gateway</body></html>
 ^
 
-SyntaxError: Unexpected token '<', "<html><bod"... is not valid JSON
+SyntaxError: Unexpected token < in JSON at position 0
     at JSON.parse (<anonymous>)
+    at [eval]:2:19
+    at Script.runInThisContext (node:vm:122:12)
+    at Object.runInThisContext (node:vm:298:38)
+    at node:internal/process/execution:82:21
+    at [eval]-wrapper:6:24
+    at runScript (node:internal/process/execution:81:62)
+    at evalScript (node:internal/process/execution:103:10)
+    at node:internal/main/eval_string:30:3
+
+Node.js v18.19.1
 exit=1
 $ md5sum data/geo.json
-e6be777d8da8f51894b63a93edbab7dc *data/geo.json
+e6be777d8da8f51894b63a93edbab7dc  data/geo.json
 $ ls data
 geo.json
 ~~~
 
+- رسالة node طويلة (الـ stack trace بتاع Node 18)، والمهم أول سطور: [[JSON.parse]] مقدرش يقرا [[<html>]].
 - الـ curl المزيّف «نجح» (exit 0) وكتب HTML، بالظبط زي سيرفر بيرجّع صفحة غلط بكود 200. التحقق هو اللي مسكه.
 - البصمة هي هي: [[mv]] متنفذش، والقديم شغّال.
 - [[geo.json.download]] مش موجود: الـ [[trap]] مسحه.
@@ -3481,7 +3620,7 @@ geo.json
 
 ورابط مش موجود (curl الحقيقي):
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، curl 8.5.0، Node 18.19، يوزر bob، والمصدر python3 -m http.server على 3412)
 $ GEO_URL=http://127.0.0.1:3412/nope.json bash update.sh; echo "exit=$?"
 curl: (22) The requested URL returned error: 404
 exit=22
@@ -3491,20 +3630,22 @@ exit=22
 
 ## ٣. النجاح
 
-~~~text
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، curl 8.5.0، Node 18.19، يوزر bob، والمصدر python3 -m http.server على 3412)
 $ bash update.sh; echo "exit=$?"
 valid: 2026-12 2 ranges
 updated data/geo.json
 exit=0
 $ md5sum data/geo.json
-a4276e40b8cbe5dfd4399d2acf5f900b *data/geo.json
+dbcd72f4f771c596d5302754f5e930dd  data/geo.json
+$ ls data
+geo.json
 ~~~
 
 ## ٤. على السيرفر: LF، و cron
 
 السكربت ده لو اتعمله commit من ويندوز بـ [[core.autocrlf=true]] ممكن يوصل السيرفر CRLF. في Git Bash اشتغل عادي (bash بتاع ويندوز بيتجاهل الـ CR)، وعلى Ubuntu:
 
-~~~text docker run --rm ubuntu:24.04
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، curl 8.5.0، Node 18.19، يوزر bob، والمصدر python3 -m http.server على 3412؛ update-crlf.sh هو update.sh بعد sed 's/$/\r/')
 $ bash update-crlf.sh 2>&1 | head -1 | cat -A
 update-crlf.sh: line 3: set: pipefail^M: invalid option name$
 $ bash -n update-crlf.sh; echo "bash -n exit=$?"
