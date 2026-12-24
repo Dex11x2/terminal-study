@@ -18489,6 +18489,11 @@
   "date": "2026-10-06",
   "on": "docker ubuntu-24.04 curl vs nginx lab + win11 curl.exe; docs: securityheaders.com"
  },
+ "sec|معرّفات جهازك في ملف منشور": {
+  "hash": "46bcc765d2d6",
+  "date": "2026-12-24",
+  "on": "node 24 + git 2.56 in alpine container, pwsh-7, powershell-5.1, git-bash, docs: GitHub forks"
+ },
  "speak|-ed و -s": {
   "hash": "5b9ad006fb6b",
   "date": "2026-10-08",
