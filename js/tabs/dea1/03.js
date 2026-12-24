@@ -1995,6 +1995,322 @@ Kellnerin: Kein Problem. Guten Appetit! || لا مشكلة. بالهناء وا�
           ],
         },
         {
+          cmd: "Echtes Gespräch: Ist da Fleisch drin?",
+          title: "محادثة حقيقية: تطلب بأدب، وتسأل عمّا في الطبق",
+          pre: ["dea1/Ich möchte einen Kaffee", "dea1/Wo finde ich Reis?", "dea1/Die Rechnung, bitte!"],
+          desc: R`في درس «Die Rechnung, bitte!» طلبت ودفعت، وسار كل شيء كما تريد. وفي الواقع تقرأ في القائمة كلمة لا تعرفها، وتريد أن تعرف هل في الطبق لحم خنزير، ثم يأتيك طبق لم تطلبه. هنا تسمع عشاءً كاملًا في مطعم، وتتعلم كيف **تسأل قبل أن تطلب**، وكيف تقول إن هناك خطأ بأدب.
+
+الجمل الأهم: [[Ist da Fleisch drin?]] و [[Geht das auch ohne Speck?]] و [[Könnte ich den Fisch mit Salat haben?]]`,
+          teach: R`## الموقف
+
+طارق وحده في مطعم ألماني صغير. القائمة جديدة عليه، وهو لا يأكل لحم الخنزير. النادلة لطيفة ومستعجلة. بعد الدرس ستستطيع أن تسأل عن طبق لا تعرفه، وتطلب أن يُغيَّر فيه شيء، وتنبّه إلى خطأ في الطلب دون أن تُحرج أحدًا.
+
+## المحادثة: الطلب
+
+استمع وانتبه: ما الذي لا يأكله طارق؟ وماذا طلب في النهاية؟
+
+~~~de Kellnerin=f Tarek=m Im Restaurant
+Kellnerin: Guten Abend! Möchten Sie schon bestellen? || مساء الخير! هل تودّ أن تطلب الآن؟
+Tarek: Guten Abend! Ich habe noch eine Frage. Die Kartoffelsuppe hier: Ist da Fleisch drin? || مساء الخير! لديّ سؤال قبل ذلك. حساء البطاطس هذا: هل فيه لحم؟
+Kellnerin: Ja, ein bisschen Speck. || نعم، قليل من الـ Speck.
+Tarek: Speck? Was ist das? || Speck؟ ما هذا؟
+Kellnerin: Das ist Schweinefleisch. || هذا لحم خنزير.
+Tarek: Ach so. Ich esse kein Schweinefleisch. Geht das auch ohne Speck? || فهمت. أنا لا آكل لحم الخنزير. هل يمكن ذلك بدون Speck؟
+Kellnerin: Leider nicht, die Suppe ist schon fertig. Aber die Tomatensuppe ist ohne Fleisch. || للأسف لا، الحساء جاهز. لكن حساء الطماطم بلا لحم.
+Tarek: Gut, dann nehme ich die Tomatensuppe. Und was können Sie noch empfehlen? || حسنًا، سآخذ إذن حساء الطماطم. وبماذا تنصحين أيضًا؟
+Kellnerin: Der Fisch ist heute sehr gut. Er kommt mit Reis. || السمك جيد جدًا اليوم. ويُقدَّم مع الأرز.
+Tarek: Könnte ich den Fisch mit Salat haben? || هل يمكنني أن آخذ السمك مع السلطة؟
+Kellnerin: Natürlich! Und was möchten Sie trinken? || طبعًا! وماذا تودّ أن تشرب؟
+Tarek: Ein stilles Wasser, bitte. || ماء بلا غاز، من فضلك.
+Kellnerin: Also, eine Tomatensuppe, einen Fisch mit Salat und ein stilles Wasser. Kommt sofort! || إذن حساء طماطم، وسمك مع سلطة، وماء بلا غاز. حالًا!
+~~~
+
+~~~quiz Alles klar? (هل كل شيء واضح؟)
+? Tarek nimmt ___ || ماذا طلب طارق؟
+- Kartoffelsuppe und Fisch mit Reis.
+- Tomatensuppe und Fisch mit Salat. *
+- Tomatensuppe und Fisch mit Reis.
+> حساء البطاطس فيه Speck فلم يطلبه، والسمك يأتي مع الأرز لكنه طلب السلطة بدلًا منه: [[Könnte ich den Fisch mit Salat haben?]]
+? Die Kellnerin sagt am Ende alles noch einmal. Warum? || لماذا كررت النادلة الطلب كله في النهاية؟
+- Tarek versteht kein Deutsch.
+- So gibt es keinen Fehler. *
+- Der Fisch ist teuer.
+> هذه لحظتك لتصحّح: استمع جيدًا، وإن كان هناك خطأ فقل: [[Entschuldigung, ohne …, bitte.]]
+~~~
+
+## المحادثة: الحساء على الطاولة
+
+~~~de Kellnerin=f Tarek=m Die Suppe kommt
+Kellnerin: So, bitte schön, Ihre Suppe! Guten Appetit! || تفضّل، حساؤك! شهية طيبة!
+Tarek: Danke! … Entschuldigung, ist das wirklich die Tomatensuppe? || شكرًا! … عفوًا، هل هذا حقًا حساء الطماطم؟
+Kellnerin: Ja, natürlich! || نعم، طبعًا!
+Tarek: Aber sie ist nicht rot. Und hier ist Speck drin! || لكنه ليس أحمر. وفيه Speck!
+Kellnerin: Oh, Entschuldigung! Das ist die Suppe für Tisch vier! Ich bringe sofort Ihre Suppe. || أوه، عفوًا! هذا حساء الطاولة الرابعة! سأُحضر حساءك حالًا.
+Tarek: Kein Problem. || لا مشكلة.
+Kellnerin: Hat es Ihnen geschmeckt? || هل أعجبك الطعام؟
+Tarek: Ja, der Fisch war sehr lecker! Ich möchte bitte zahlen. || نعم، كان السمك لذيذًا جدًا! أودّ أن أدفع، من فضلك.
+Kellnerin: Gern. Möchten Sie noch einen Kaffee? Der Kaffee geht aufs Haus. || بكل سرور. هل تودّ قهوة أيضًا؟ القهوة على حساب المطعم.
+Tarek: Aufs Haus? Was heißt das? || «Aufs Haus»؟ ماذا يعني هذا؟
+Kellnerin: Der Kaffee kostet nichts. Die Suppe war falsch! || القهوة مجانية. فالحساء كان خطأً!
+Tarek: Oh, vielen Dank! Dann nehme ich gern einen Kaffee! || أوه، شكرًا جزيلًا! إذن آخذ قهوة بكل سرور!
+~~~
+
+## هل فهمت؟
+
+~~~hear Kellnerin=f Tarek=m Richtig verstanden? (هل فهمت المحادثة؟)
+Kellnerin: Oh, Entschuldigung! Das ist die Suppe für Tisch vier! Ich bringe sofort Ihre Suppe. || أوه، عفوًا! هذا حساء الطاولة الرابعة! سأُحضر حساءك حالًا.
+? Was ist passiert? || ماذا حدث؟
+- Tarek bekommt die falsche Suppe. * || وصل إلى طارق حساء ليس له.
+- Die Suppe ist kalt. || الحساء بارد.
+- Tarek hat keinen Hunger. || طارق ليس جائعًا.
+Tarek: Speck? Was ist das? || Speck؟ ما هذا؟
+Kellnerin: Das ist Schweinefleisch. || هذا لحم خنزير.
+? Was ist Speck? || ما الـ Speck؟
+- Fisch || سمك
+- Gemüse || خضار
+- Fleisch * || لحم
+Kellnerin: Leider nicht, die Suppe ist schon fertig. Aber die Tomatensuppe ist ohne Fleisch. || للأسف لا، الحساء جاهز. لكن حساء الطماطم بلا لحم.
+? Geht die Kartoffelsuppe auch ohne Speck? || هل يمكن أن يُقدَّم حساء البطاطس بلا Speck؟
+- Ja. || نعم.
+- Nein. * || لا.
+Kellnerin: Der Kaffee kostet nichts. Die Suppe war falsch! || القهوة مجانية. فالحساء كان خطأً!
+? Wie viel kostet der Kaffee? || كم ثمن القهوة؟
+- 0 € *
+- 1 €
+- 4 €
+~~~
+
+## المهارة: تسأل قبل أن تطلب
+
+كل طلب في المطعم له ثلاث خطوات، وأكثر المتعلمين يقفزون إلى الأخيرة:
+
+| الخطوة | ماذا تقول؟ |
+|---|---|
+| ١. تسأل: ما هذا؟ | [[Was ist das?]] أو [[Was heißt „Speck“?]] |
+| ٢. تسأل: ماذا فيه؟ | [[Ist da Fleisch drin?]] و [[Ist da Alkohol drin?]] و [[Sind da Nüsse drin?]] |
+| ٣. تطلب كما تريد | [[Geht das auch ohne Speck?]] و [[Könnte ich den Fisch mit Salat haben?]] |
+
+[[Ist da … drin?]] تعني «هل يوجد … في الداخل؟»، وتصلح للطعام ولأي علبة. ومع الجمع [[Sind da … drin?]]
+
+والطلب نفسه له درجات:
+
+| الدرجة | الجملة | أين؟ |
+|---|---|---|
+| مهذّب جدًا | [[Könnte ich bitte den Fisch mit Salat haben?]] | حين تطلب شيئًا غير موجود في القائمة |
+| مهذّب | [[Ich hätte gern den Fisch.]] و [[Ich möchte den Fisch, bitte.]] | في كل مطعم |
+| عادي | [[Ich nehme den Fisch.]] و [[Für mich den Fisch, bitte.]] | في كل مطعم ومقهى |
+| قصير | [[Einen Kaffee, bitte!]] | في المخبز والمقهى المزدحم |
+| جافّ | [[Ich will einen Kaffee!]] | لا تقلها هنا |
+
+[[Könnte ich … haben?]] **قالب محفوظ**: غيّر الشيء في الوسط، واترك [[haben]] في آخر الجملة. ولأنه مفعول به فانتبه إلى المذكر: [[den Fisch]]، [[einen Salat]].
+
+**وإن وصل الطبق الخطأ** فابدأ بـ [[Entschuldigung]]، ثم **اسأل ولا تتّهم**: [[Ist das wirklich die Tomatensuppe?]] ألطف من [[Das ist falsch!]] مع أن المعنى واحد. ولو كنت متأكدًا فقل: [[Entschuldigung, das ist nicht meine Suppe.]]
+
+**نغمة الصوت:** كلمة [[bitte]] لا تكفي وحدها. في [[Könnte ich …?]] ارفع صوتك قليلًا في آخر الجملة، وفي [[Ist da Fleisch drin?]] اضغط على [[Fleisch]]. والطلب بصوت هابط قوي يبدو أمرًا حتى مع [[bitte]].
+
+~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
+? Der Kuchen sieht lecker aus. Sie trinken und essen nichts mit Alkohol. || ماذا تسأل عن الكعكة؟
+- Trinkt der Kuchen Alkohol?
+- Ist da Alkohol drin? *
+- Haben Sie Alkohol?
+> [[Haben Sie Alkohol?]] تعني أنك **تريد** كحولًا! أما [[Ist da Alkohol drin?]] فتسأل عن مكوّنات هذا الشيء.
+? Sie möchten Reis und keine Kartoffeln. Was ist sehr höflich? || أيّ جملة مهذّبة جدًا؟
+- Reis!
+- Ich will Reis.
+- Könnte ich bitte Reis haben? *
+> سؤال بـ [[Könnte ich]] يترك للنادلة أن تقول نعم أو لا، ولذلك هو الأنسب حين تطلب تغييرًا.
+~~~
+
+~~~fill Ergänzen Sie: drin, ohne, Könnte, empfehlen, wirklich. (أكمل)
+Entschuldigung, sind da Nüsse [drin]? || عفوًا، هل فيه مكسّرات؟
+Geht die Pizza auch [ohne] Käse? || هل يمكن أن تكون البيتزا بلا جبن؟
+[Könnte] ich bitte die Speisekarte haben? || هل يمكنني أن أحصل على القائمة من فضلك؟
+Was können Sie heute [empfehlen]? || بماذا تنصح اليوم؟
+Entschuldigung, ist das [wirklich] Fisch? || عفوًا، هل هذا سمك حقًا؟
+~~~
+
+~~~order Ordnen Sie. (رتّب الكلمات)
+Könnte / ich / bitte / einen Salat / haben? || هل يمكنني أن آخذ سلطة من فضلك؟
+Geht / das / auch / ohne Fleisch? || هل يمكن ذلك بلا لحم؟
+Entschuldigung, / das / ist / nicht / meine Suppe. || عفوًا، هذا ليس حسائي.
+~~~
+
+## مقارنة بالعربية
+
+- **«شكرًا» قد تعني «لا».** إذا سألك النادل [[Möchten Sie noch einen Kaffee?]] وقلت [[Danke!]] وحدها فهم أنك لا تريد. إن كنت تريد فقل [[Ja, gern!]]، وإن كنت لا تريد فقل [[Nein, danke!]]
+- **«أريد» ليست [[Ich will]] في المطعم.** في العربية تقول «أريد قهوة» بلا مشكلة، لكن [[Ich will]] جافة هنا. قل [[Ich möchte]] أو [[Ich hätte gern]].
+- **النداء على النادل:** لا تُصفّر ولا تصفّق. انظر إليه، وارفع يدك قليلًا، وقل: [[Entschuldigung!]]
+- **السؤال عن اللحم أمر عادي.** كثير من الألمان نباتيون ([[vegetarisch]])، فيُسأل النادل هذا السؤال كل يوم. وانتبه: كلمة [[Fleisch]] وحدها لا تخبرك من أيّ حيوان، فاسأل [[Ist das Schweinefleisch?]]
+
+## الكلمات
+
+~~~words كلمات القائمة والطلب
+drin | في الداخل (موجود فيه) | Ist da Milch drin? | هل فيه حليب؟
+der Speck | شرائح لحم خنزير دسمة، مملّحة أو مدخّنة (بيكن) | In der Suppe ist Speck. | في الحساء لحم خنزير مدخّن.
+das Schweinefleisch | لحم الخنزير | m: Ich esse kein Schweinefleisch. | لا آكل لحم الخنزير.
+die Nuss, die Nüsse | حبة المكسّرات (الجوز واللوز ونحوهما) | Sind da Nüsse drin? | هل فيه مكسّرات؟
+vegetarisch | نباتي (بلا لحم ولا سمك) | m: Haben Sie auch etwas Vegetarisches? | هل لديكم أيضًا شيء نباتي؟
+still | هادئ، ومع الماء: بلا غاز | m: Ein stilles Wasser, bitte. | ماء بلا غاز، من فضلك.
+Das geht aufs Haus. | هذا على حساب المطعم (مجانًا) | Der Kaffee geht aufs Haus. | القهوة على حساب المطعم.
+~~~
+
+## اقرأ: طارق يكتب عن المطعم
+
+~~~read Eine Bewertung im Internet (تقييم على الإنترنت)
+Das Restaurant ist klein, aber sehr schön. || المطعم صغير، لكنه جميل جدًا.
+Ich esse kein Schweinefleisch und hatte viele Fragen. || أنا لا آكل لحم الخنزير، وكانت لديّ أسئلة كثيرة.
+Die Kellnerin war sehr freundlich. || كانت النادلة ودودة جدًا.
+Zuerst war meine Suppe falsch, aber das war kein Problem: || في البداية كان حسائي خطأً، لكن ذلك لم يكن مشكلة:
+Die richtige Suppe war nach zwei Minuten da! || فالحساء الصحيح وصل بعد دقيقتين!
+Der Fisch mit Salat kostet 16 Euro und schmeckt super. || السمك مع السلطة بـ 16 يورو، وطعمه رائع.
+Am Ende hatte ich noch einen Kaffee, und er war kostenlos. || وفي النهاية كانت لي قهوة أيضًا، وكانت مجانية.
+Am Samstag komme ich mit Hana noch einmal. || يوم السبت سآتي مرة أخرى مع هنا.
+Tarek || طارق
+? Tarek findet das Restaurant gut. || المطعم أعجب طارقًا.
+- Richtig *
+- Falsch
+? Die richtige Suppe war nach 20 Minuten da. || وصل الحساء الصحيح بعد 20 دقيقة.
+- Richtig
+- Falsch *
+? Der Fisch mit Salat war kostenlos. || كان السمك مع السلطة مجانيًا.
+- Richtig
+- Falsch *
+~~~
+
+## تكلّم بصوتك: أنت طارق
+
+استمع إلى النادلة في المحادثتين، وقل أنت جمل طارق:
+
+~~~speak
+Ach so. Ich esse kein Schweinefleisch. Geht das auch ohne Speck? || فهمت. أنا لا آكل لحم الخنزير. هل يمكن ذلك بدون Speck؟
+Gut, dann nehme ich die Tomatensuppe. Und was können Sie noch empfehlen? || حسنًا، سآخذ إذن حساء الطماطم. وبماذا تنصحين أيضًا؟
+Könnte ich den Fisch mit Salat haben? || هل يمكنني أن آخذ السمك مع السلطة؟
+Ein stilles Wasser, bitte. || ماء بلا غاز، من فضلك.
+Ja, der Fisch war sehr lecker! Ich möchte bitte zahlen. || نعم، كان السمك لذيذًا جدًا! أودّ أن أدفع، من فضلك.
+~~~
+
+ثم أعد المحادثة **بطلبك أنت**: ما الذي لا تأكله أو لا تحبه؟ قل [[Ich esse kein/keine/keinen …]]، واسأل [[Ist da … drin?]]، ثم اطلب تغييرًا واحدًا بـ [[Könnte ich … haben?]]
+
+## إملاء
+
+~~~dictate
+f: Leider nicht, die Suppe ist schon fertig. Aber die Tomatensuppe ist ohne Fleisch.
+Könnte ich den Fisch mit Salat haben?
+Danke! … Entschuldigung, ist das wirklich die Tomatensuppe?
+f: Hat es Ihnen geschmeckt?
+Oh, vielen Dank! Dann nehme ich gern einen Kaffee!
+~~~
+
+## من الحياة الحقيقية: Easy German
+
+عنوان الفيديو «الطلب في مطعم بألمانية بطيئة، للمبتدئين». هو بطيء مقارنةً بحديث الشارع، لكنه أسرع من تسجيلات هذا الدرس، فلا تنتظر أن تفهم كل كلمة.
+
+~~~yt OFSHdj_2FQA Easy German: Ordering in a Restaurant in Slow German (for German Beginners)
+- **قبل المشاهدة:** اكتب ٤ جمل تتوقع أن تسمعها في مطعم، اثنتين من النادل واثنتين من الضيف.
+- **أثناء المشاهدة:** ضع علامة إن سمعت [[Ich hätte gern]] أو [[Ich nehme]] أو [[Zahlen, bitte]] أو [[Guten Appetit]]. واكتب ٣ أسماء طعام أو شراب سمعتها.
+- **بعد المشاهدة:** شاهد مرة ثانية مع الترجمة المكتوبة، وصحّح الكلمات الثلاث، ثم اطلب كل واحدة منها بصوتك بـ [[Könnte ich … haben?]] مع أداة صحيحة.
+~~~`,
+          deep: {
+            why: R`الطلب في المطعم من مواقف المستوى A1 في الإطار الأوروبي: أن تطلب طعامًا وشرابًا بعبارات بسيطة. ومنهج دورات الاندماج يضيف خطوة أبعد (A2): أن تسأل عن معلومات إضافية، عن المكوّنات مثلًا. وهي الخطوة التي يحتاج إليها كل من لا يأكل شيئًا لسبب ديني أو صحي.`,
+            how: R`السؤال: [[Was ist das?]] و [[Ist da … drin?]] ثم الطلب: [[Könnte ich … haben?]] مع Akkusativ. وعند الخطأ: [[Entschuldigung]] + سؤال.`,
+            when: R`[[Ist da … drin?]] في المطعم والمخبز والسوبرماركت وعند الأصدقاء. و [[Könnte ich …?]] حين تطلب شيئًا خاصًا أو تغييرًا. وللطلب العادي يكفي [[Ich nehme …]] أو [[Ich hätte gern …]].`,
+            mistakes: R`- [[Haben Sie Speck?]] لتسأل عن المكوّنات: معناها أنك تريده. قل [[Ist da Speck drin?]]
+- [[Könnte ich haben den Fisch?]] الصحيح [[Könnte ich den Fisch haben?]]
+- [[Danke!]] وأنت تريد: ستُفهم «لا». قل [[Ja, gern!]]
+- [[Ohne den Speck]] للطلب العام: قل [[ohne Speck]] بلا أداة.
+- السكوت حين يصل الطبق الخطأ: الجملة سهلة، [[Entschuldigung, das ist nicht meine Suppe.]]`
+          },
+          try: R`افتح قائمة أي مطعم ألماني على الإنترنت، واختر ثلاثة أطباق لا تعرفها. اسأل عن كل طبق بسؤالين بصوتك ([[Was ist …?]] و [[Ist da … drin?]])، ثم اطلب واحدًا منها مع تغيير صغير.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Wer sagt das?** (من يقول هذا: الضيف [[Gast]] أم النادلة [[Kellnerin]]؟) (١) [[Möchten Sie schon bestellen?]] (٢) [[Ist da Fleisch drin?]] (٣) [[Hat es Ihnen geschmeckt?]] (٤) [[Was können Sie empfehlen?]] (٥) [[Der Kaffee geht aufs Haus.]] (٦) [[Geht das auch ohne Zwiebeln?]]`,
+              done: R`ثلاث جمل لكل منهما`,
+              sol: R`| Gast (الضيف) | Kellnerin (النادلة) |
+|---|---|
+| (٢) [[Ist da Fleisch drin?]] | (١) [[Möchten Sie schon bestellen?]] |
+| (٤) [[Was können Sie empfehlen?]] | (٣) [[Hat es Ihnen geschmeckt?]] |
+| (٦) [[Geht das auch ohne Zwiebeln?]] | (٥) [[Der Kaffee geht aufs Haus.]] |
+
+**لماذا:** الضيف يسأل عن الطعام ويطلب، والنادلة تسأل عن رغبتك ورأيك. والردّ على (٣): [[Ja, sehr gut, danke!]]` },
+            { lvl: 'سريع', t: R`**Ist da … drin?** (اسأل عن المكوّن) مثال: Kuchen – Alkohol ← [[Ist da Alkohol drin?]] (١) Suppe – Fleisch (٢) Kuchen – Nüsse (٣) Kaffee – Zucker (٤) Salat – Zwiebeln (٥) Schokolade – Milch`,
+              done: R`خمسة أسئلة، اثنان منها بـ [[Sind]]`,
+              sol: R`- (١) [[Ist da Fleisch drin?]]
+- (٢) [[Sind da Nüsse drin?]]
+- (٣) [[Ist da Zucker drin?]]
+- (٤) [[Sind da Zwiebeln drin?]]
+- (٥) [[Ist da Milch drin?]]
+
+**لماذا:** الفعل يتبع الشيء الذي تسأل عنه: [[Nüsse]] و [[Zwiebeln]] جمع، فالفعل [[sind]]. والباقي لا يُعدّ، فالفعل [[ist]] ولا أداة قبله.` },
+            { lvl: 'تطبيق', t: R`**Sagen Sie es höflich mit „Könnte ich … haben?“** (حوّل إلى طلب مهذّب) (١) Ein Wasser! (٢) Ich will den Salat. (٣) Die Speisekarte! (٤) Ich will einen Tisch für zwei. (٥) Reis und keine Pommes!`,
+              done: R`خمسة أسئلة تنتهي كلها بـ [[haben?]]، والمذكر فيها بـ [[den]] أو [[einen]]`,
+              sol: R`- (١) [[Könnte ich bitte ein Wasser haben?]]
+- (٢) [[Könnte ich bitte den Salat haben?]]
+- (٣) [[Könnte ich bitte die Speisekarte haben?]]
+- (٤) [[Könnte ich bitte einen Tisch für zwei haben?]]
+- (٥) [[Könnte ich bitte Reis haben? Ohne Pommes, bitte.]]
+
+**لماذا:** الشيء مفعول به (Akkusativ)، ولا يتغيّر إلا المذكر: [[der Salat ← den Salat]] و [[ein Tisch ← einen Tisch]]. و [[haben]] في آخر الجملة دائمًا.` },
+            { lvl: 'تطبيق', t: R`**Ordnen Sie das Gespräch.** (رتّب المحادثة) (أ) [[Nein, der Salat ist vegetarisch.]] (ب) [[Dann nehme ich den Salat, bitte.]] (ج) [[Guten Tag! Möchten Sie schon bestellen?]] (د) [[Kommt sofort!]] (هـ) [[Ich habe eine Frage: Ist im Salat Fleisch?]] (و) [[Gern. Und was möchten Sie trinken?]] (ز) [[Eine Cola ohne Eis, bitte.]]`,
+              done: R`سبعة أسطر: تحية، ثم سؤال وجواب، ثم طلبان، ثم خاتمة`,
+              sol: R`**الترتيب:** ج ← هـ ← أ ← ب ← و ← ز ← د
+
+- ج: [[Guten Tag! Möchten Sie schon bestellen?]]
+- هـ: [[Ich habe eine Frage: Ist im Salat Fleisch?]]
+- أ: [[Nein, der Salat ist vegetarisch.]]
+- ب: [[Dann nehme ich den Salat, bitte.]]
+- و: [[Gern. Und was möchten Sie trinken?]]
+- ز: [[Eine Cola ohne Eis, bitte.]]
+- د: [[Kommt sofort!]]
+
+**لماذا:** [[Dann nehme ich]] (إذن سآخذ) لا تأتي إلا بعد معلومة، أي بعد الجواب (أ). و [[Kommt sofort!]] تغلق الطلب كله.` },
+            { lvl: 'تطبيق', t: R`**Schreiben Sie.** (اكتب محادثة من ٨ أسطر) أنت في مقهى، وتريد كعكة. لا تأكل المكسّرات. الكعكة الأولى فيها مكسّرات، والثانية ليس فيها. ثم تأتيك الكعكة الخطأ. استعمل [[drin]] و [[ohne]] و [[Entschuldigung]].`,
+              done: R`ثمانية أسطر على الأقل، وفيها سؤال عن المكوّنات، وطلب مهذّب، وتنبيه لطيف إلى الخطأ`,
+              sol: R`**نموذج للإجابة:**
+
+~~~de Gast=m Bedienung=f
+Gast: Guten Tag! Sind im Schokoladenkuchen Nüsse drin? || نهارك سعيد! هل في كعكة الشوكولاتة مكسّرات؟
+Bedienung: Ja, leider. Aber der Apfelkuchen ist ohne Nüsse. || نعم، للأسف. لكن كعكة التفاح بلا مكسّرات.
+Gast: Gut, dann hätte ich gern ein Stück Apfelkuchen. || حسنًا، أودّ إذن قطعة من كعكة التفاح.
+Bedienung: Gern. Kommt sofort! || بكل سرور. حالًا!
+Bedienung: So, bitte schön, Ihr Kuchen! || تفضّل، كعكتك!
+Gast: Entschuldigung, ist das wirklich der Apfelkuchen? || عفوًا، هل هذه حقًا كعكة التفاح؟
+Bedienung: Oh nein, das tut mir leid! Hier ist Ihr Apfelkuchen. || لا، أنا آسفة! هذه كعكة التفاح.
+Gast: Kein Problem. Vielen Dank! || لا مشكلة. شكرًا جزيلًا!
+~~~
+
+**قيّم نفسك:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل سألت [[Sind … drin?]] بالجمع؟ | |
+| هل في الطلب [[Ich hätte gern]] أو [[Könnte ich … haben?]] | |
+| هل بدأت التنبيه بـ [[Entschuldigung]] ثم سؤال؟ | |
+| هل قبلت الاعتذار بـ [[Kein Problem]]؟ | |` },
+            { lvl: 'تحدي', t: R`**Sprechen Sie: Rollenspiel.** (تكلّم: لعب أدوار) مثّل عشاءً كاملًا في دقيقتين، بالدورين. الشروط: سؤالان عن المكوّنات، وتغيير واحد في الطبق، وخطأ واحد في الطلب، ثم الحساب. سجّل نفسك.`,
+              done: R`في التسجيل أربع مراحل: أسئلة، ثم طلب، ثم تنبيه إلى خطأ، ثم دفع`,
+              sol: R`**هيكل تتكلم منه:**
+
+1. [[Möchten Sie schon bestellen?]] ← [[Ich habe noch eine Frage: Ist da … drin?]]
+2. [[Ja, ein bisschen …]] ← [[Geht das auch ohne …?]]
+3. [[Natürlich!]] ← [[Dann nehme ich … Und könnte ich … haben?]]
+4. [[So, bitte schön!]] ← [[Entschuldigung, ist das wirklich …?]]
+5. [[Hat es Ihnen geschmeckt?]] ← [[Ja, sehr lecker! Ich möchte bitte zahlen.]]
+
+**قيّم نفسك:**
+
+| السؤال | نعم / لا |
+|---|---|
+| هل ارتفع صوتك في آخر [[Könnte ich …?]]؟ | |
+| هل قلت [[Ja, gern]] لا [[Danke]] حين أردت شيئًا؟ | |
+| هل قلت [[den]] و [[einen]] مع المذكر؟ | |
+| هل نبّهت إلى الخطأ بسؤال لا باتهام؟ | |` },
+          ],
+          ref: [
+            { t: "CEFR Companion Volume 2020: Obtaining goods and services (ص ٧٨)، المستوى A1: أن تطلب طعامًا وشرابًا بعبارات بسيطة", url: "https://rm.coe.int/16809ea0d4" },
+            { t: "Rahmencurriculum für Integrationskurse: 7.2.2 (ص ١٢٥)، المستوى A2: أن تطلب في مطعم وتسأل عن المكوّنات", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "DWDS: drin", url: "https://www.dwds.de/wb/drin" },
+          ],
+        },
+        {
           cmd: "Prüfung: Sprechen Teil 2 und 3, Hören Teil 2",
           title: "تدريب الامتحان: السؤال والجواب، وطلب شيء، وإعلانات السوبرماركت",
           pre: ["dea1/Ich esse gern Fisch", "dea1/Ich möchte einen Kaffee", "dea1/Was kostet das?"],

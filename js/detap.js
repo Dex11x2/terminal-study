@@ -950,6 +950,9 @@ Vollzeit | die Vollzeit | دوام كامل
 Vorstellungsgespräch | das Vorstellungsgespräch | مقابلة العمل
 Abgemacht | - | اتفقنا! (تختم بها اتفاقًا على موعد)
 Bescheid | - | الخبر، الجواب (في التركيب Bescheid sagen): Ich sage dir Bescheid = سأخبرك
+geschmeckt | schmecken | الماضي من schmecken: Hat es Ihnen geschmeckt? = هل أعجبك الطعام؟
+höflich | - | مهذّب، بأدب
+Vegetarisches | vegetarisch | شيء نباتي: etwas Vegetarisches
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){
