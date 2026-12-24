@@ -411,13 +411,14 @@ function rxFrame(msg){
   });
   (async () => {
     const ok = [], why = [], Fn = (async () => {}).constructor, built = compile();
+    let hung = '';   // the first mount never ends: it would be the same for every condition, a second each
     for (const c of msg.checks){
       let r = false, w = '';
       turn++;
-      if (!built) w = crash;
+      if (!built || hung) w = hung || crash;
       else try{
         await fresh();
-        if (crash) throw new Error(crash);
+        if (crash){ if (stopped) hung = crash; throw new Error(crash); }
         const h = helpers(), f = new Fn(...Object.keys(h), c.run);
         r = !!await Promise.race([f(...Object.values(h)), new Promise((_, no) => later(() => no(new Error('الشرط مخلصش في ٣ ثواني')), 3000))]);
         if (!r && crash) w = crash;
