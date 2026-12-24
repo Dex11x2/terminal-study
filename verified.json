@@ -9559,6 +9559,11 @@
   "date": "2026-12-20",
   "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
  },
+ "git|«اتغيّر بعد المراجعة»: لاقي النسخة اللي اتراجعت": {
+  "hash": "c9dc33bb7efb",
+  "date": "2026-12-24",
+  "on": "windows 11: node 24, git 2.56, git-bash, pwsh-7"
+ },
  "git|أداة من GitHub Releases بـ checksum": {
   "hash": "6205bc865c42",
   "date": "2026-12-20",
