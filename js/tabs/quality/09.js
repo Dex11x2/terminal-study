@@ -5,6 +5,1080 @@ MORE("quality", [
       l: 3,
       n: "حالات من اختبار صفحات بمتصفح أوتوماتيك: ضغطة راحت لعنصر تاني، وتمارين بتقبل أي إجابة، وصورة شاشة مزاحة والصفحة سليمة",
       goal: [R`لما أداة اختبار أو تصوير تقول «شغال» أو «بايظ»، تعرف تثبت في دقيقة الغلطة في الصفحة ولا في الأداة، قبل ما تعدّل سطر.`],
+      projects: [
+        { lvl: 'صغير', t: R`كوبون بيتجرّب بالغلط [[wrong.js]]`, what: R`دالة بتقبل كوبونات الخصم في مكتبة، ومعاها ملف بياخد كل كوبون سليم ويولّد منه محاولات غلط (فاضي، ناقص حرف، زيادة حرف، المبلغ ناقص جنيه، بعد الميعاد بيوم). من درس «جرّب الإجابة الغلط الأول».`, done: R`الاختبارات بتقع على النسخة القديمة وبتقول السبب بالاسم، وبتعدّي كلها على المتصلّحة، ومن ضمنها محاولتين سليمتين.`, sol: R`## شكله
+
+~~~text bash demo.sh
+not ok 1 - SPRING10: يترفض (فاضي)
+not ok 2 - SPRING10: يترفض (مسافات بس)
+not ok 3 - SPRING10: يترفض (أول حرف)
+not ok 4 - SPRING10: يترفض (ناقص آخر حرف)
+ok 5 - SPRING10: يترفض (حرف زيادة)
+ok 6 - SPRING10: يترفض (المبلغ ناقص جنيه)
+not ok 7 - SPRING10: يترفض (بعد الميعاد بيوم)
+ok 8 - SPRING10: يتقبل (آخر يوم وعلى الحد)
+ok 9 - SPRING10: يتقبل (حروف صغيرة ومسافة)
+not ok 10 - BOOKS25: يترفض (فاضي)
+not ok 11 - BOOKS25: يترفض (مسافات بس)
+not ok 12 - BOOKS25: يترفض (أول حرف)
+not ok 13 - BOOKS25: يترفض (ناقص آخر حرف)
+ok 14 - BOOKS25: يترفض (حرف زيادة)
+ok 15 - BOOKS25: يترفض (المبلغ ناقص جنيه)
+not ok 16 - BOOKS25: يترفض (بعد الميعاد بيوم)
+ok 17 - BOOKS25: يتقبل (آخر يوم وعلى الحد)
+ok 18 - BOOKS25: يتقبل (حروف صغيرة ومسافة)
+# pass 8
+# fail 10
+---
+# pass 18
+# fail 0
+~~~
+
+## الكود
+
+~~~js coupon.js
+const COUPONS = [
+  { code: "SPRING10", percent: 10, minTotal: 200, ends: "2027-03-31" },
+  { code: "BOOKS25", percent: 25, minTotal: 500, ends: "2027-01-15" },
+];
+
+// يرجّع نسبة الخصم، أو null لو الكوبون مرفوض
+export function discount(input, total, today) {
+  const code = input.trim().toUpperCase();
+  const c = COUPONS.find((c) => c.code.startsWith(code));
+  if (!c) return null;
+  if (total < c.minTotal) return null;
+  return c.percent;
+}
+
+export { COUPONS };
+~~~
+
+~~~js wrong.js
+// من كل كوبون سليم بنولّد محاولات غلط، كل واحدة ليها سبب
+export function wrongTries(c) {
+  const dayAfter = new Date(c.ends + "T00:00:00Z");
+  dayAfter.setUTCDate(dayAfter.getUTCDate() + 1);
+  const ok = { input: c.code, total: c.minTotal, today: c.ends };
+  return [
+    ["فاضي", { ...ok, input: "" }],
+    ["مسافات بس", { ...ok, input: "   " }],
+    ["أول حرف", { ...ok, input: c.code[0] }],
+    ["ناقص آخر حرف", { ...ok, input: c.code.slice(0, -1) }],
+    ["حرف زيادة", { ...ok, input: c.code + "0" }],
+    ["المبلغ ناقص جنيه", { ...ok, total: c.minTotal - 1 }],
+    ["بعد الميعاد بيوم", { ...ok, today: dayAfter.toISOString().slice(0, 10) }],
+  ];
+}
+
+export function rightTries(c) {
+  const ok = { input: c.code, total: c.minTotal, today: c.ends };
+  return [
+    ["آخر يوم وعلى الحد", ok],
+    ["حروف صغيرة ومسافة", { ...ok, input: $__bt $__{c.code.toLowerCase()} $__bt }],
+  ];
+}
+~~~
+
+~~~js coupon.test.js
+import test from "node:test";
+import assert from "node:assert/strict";
+import { wrongTries, rightTries } from "./wrong.js";
+
+const { discount, COUPONS } = await import(process.env.IMPL ?? "./coupon.js");
+
+for (const c of COUPONS) {
+  for (const [why, t] of wrongTries(c)) {
+    test($__bt$__{c.code}: يترفض ($__{why})$__bt, () => {
+      assert.equal(discount(t.input, t.total, t.today), null);
+    });
+  }
+  for (const [why, t] of rightTries(c)) {
+    test($__bt$__{c.code}: يتقبل ($__{why})$__bt, () => {
+      assert.equal(discount(t.input, t.total, t.today), c.percent);
+    });
+  }
+}
+~~~
+
+~~~js coupon-fixed.js
+const COUPONS = [
+  { code: "SPRING10", percent: 10, minTotal: 200, ends: "2027-03-31" },
+  { code: "BOOKS25", percent: 25, minTotal: 500, ends: "2027-01-15" },
+];
+
+// يرجّع نسبة الخصم، أو null لو الكوبون مرفوض
+export function discount(input, total, today) {
+  const code = input.trim().toUpperCase();
+  const c = COUPONS.find((c) => c.code === code);
+  if (!c) return null;
+  if (total < c.minTotal) return null;
+  if (today > c.ends) return null;
+  return c.percent;
+}
+
+export { COUPONS };
+~~~
+
+~~~bash demo.sh
+node --test --test-reporter=tap coupon.test.js | grep -E "^(not )?ok|^# (pass|fail)"
+echo "---"
+IMPL=./coupon-fixed.js node --test --test-reporter=tap coupon.test.js | grep -E "^not ok|^# (pass|fail)"
+~~~
+
+## الشرح
+
+النسخة القديمة شكلها سليم، ولو جرّبت [[SPRING10]] هتشتغل. اللي اتكشف:
+
+- **كوبون فاضي بياخد خصم.** [["SPRING10".startsWith("")]] بـ [[true]]. يعني أي حد يدوس «طبّق» والخانة فاضية ياخد ١٠٪. و [[trim()]] بتخلّي المسافات زي الفاضي بالظبط.
+- **حرف واحد كفاية** لنفس السبب.
+- **تاريخ الانتهاء مكتوب في الداتا ومحدش بيبص عليه.** الكود بيقرا كأنه كامل، والسطر الناقص مبيبانش بالقراية. بيبان لما تجرّب اليوم اللي بعده.
+
+ليه المحاولات بتتولّد من الكوبون نفسه مش مكتوبة بالإيد؟ لأن أي كوبون جديد هيتضاف لـ [[COUPONS]] هياخد التسع اختبارات من غير ما حد يفتكر.
+
+**الحد من الناحيتين:** [[minTotal - 1]] لازم يترفض، و [[minTotal]] نفسه لازم يتقبل. و [[ends]] نفسه يتقبل، واليوم اللي بعده لأ. [[>]] بدل [[>=]] غلطة بحرف، ومبتبانش غير على الحد بالظبط.
+
+**المحاولات السليمة مهمة زي الغلط.** من غيرهم، دالة بترفض كل الناس هتعدّي الاختبارات كلها.
+
+**الغلطة الشائعة:** تصلّح بـ [[if (!code) return null]] وبس. الفاضي اتقفل، و [[S]] لسه بيعدّي. السبب [[startsWith]]، مش الفاضي.` },
+        { lvl: 'صغير', t: R`مين اللي موسّع الصفحة؟ [[overflow.mjs]]`, what: R`سكربت بيفتح صفحة على كام عرض، ويقول اسم العنصر اللي محتواه طالع برّه الشاشة، وبكام بكسل ومن أنهي ناحية. مش بس «فيه سكرول بالعرض».`, done: R`مسك الاتنين المزروعين على 360، وسكت عن الجدول اللي ليه سكرول لوحده، والنسخة المتصلّحة رجّعت 0.`, sol: R`## شكله
+
+~~~text bash demo.sh
+360px
+       div#filters طالع 5px من الشمال «رواياتتاريخأطفالعلومشعر»
+       p#track طالع 213px من اليمين «https://track.example.co»
+768px  سليم
+1200px  سليم
+exit 1
+---
+360px  سليم
+768px  سليم
+1200px  سليم
+exit 0
+~~~
+
+## الكود
+
+~~~html shop.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>مكتبة الركن</title>
+<style>
+  body { margin: 0; padding: 16px; font: 16px system-ui; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: none; padding: 10px 18px; }
+  .code { white-space: nowrap; font-family: monospace; direction: ltr; }
+  .table { overflow-x: auto; }
+  .table table { min-width: 620px; }
+</style>
+</head>
+<body>
+  <h1>مكتبة الركن</h1>
+  <div class="row" id="filters">
+    <button>روايات</button><button>تاريخ</button><button>أطفال</button><button>علوم</button><button>شعر</button>
+  </div>
+  <p class="code" id="track">https://track.example.com/orders/2026/12/88120-riwayat-box</p>
+  <div class="table"><table><tr><td>كتاب</td><td>السعر</td><td>الكمية</td></tr></table></div>
+</body>
+</html>
+~~~
+
+~~~js overflow.mjs
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { chromium } from "@playwright/test";
+
+const [file, ...widths] = process.argv.slice(2);
+const url = pathToFileURL(path.resolve(file)).href;
+
+// بيشتغل جوه الصفحة: محتوى مين خارج عن عرض الشاشة؟
+function culprits() {
+  const width = document.documentElement.clientWidth;
+  const scrolls = (el) => getComputedStyle(el).overflowX !== "visible";
+  const insideScroller = (el) => {
+    for (let p = el; p && p !== document.body; p = p.parentElement) if (scrolls(p)) return true;
+    return false;
+  };
+
+  const out = [];
+  for (const el of document.body.querySelectorAll("*")) {
+    if (insideScroller(el)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const r = range.getBoundingClientRect();
+    if (r.width === 0) continue;
+    const left = Math.round(-(r.left + scrollX));
+    const right = Math.round(r.right + scrollX - width);
+    if (left > 1 || right > 1) out.push({ el, left, right });
+  }
+
+  const deepest = out.filter((a) => !out.some((b) => b !== a && a.el.contains(b.el)));
+  return deepest.map(({ el, left, right }) => {
+    const name = el.tagName.toLowerCase() + (el.id ? "#" + el.id : "");
+    const side = left > 1 ? $__bt$__{left}px من الشمال$__bt : $__bt$__{right}px من اليمين$__bt;
+    return $__bt$__{name} طالع $__{side} «$__{el.textContent.trim().slice(0, 24)}»$__bt;
+  });
+}
+
+const browser = await chromium.launch({ channel: "chrome" });
+let bad = 0;
+for (const w of widths.map(Number)) {
+  const context = await browser.newContext({ viewport: { width: w, height: 800 }, isMobile: w < 600, hasTouch: w < 600 });
+  const page = await context.newPage();
+  await page.goto(url);
+  const who = await page.evaluate(culprits);
+  if (who.length) bad++;
+  console.log($__bt$__{w}px  $__{who.length ? "" : "سليم"}$__bt);
+  for (const line of who) console.log("       " + line);
+  await context.close();
+}
+await browser.close();
+process.exitCode = bad ? 1 : 0;
+~~~
+
+~~~bash demo.sh
+node overflow.mjs shop.html 360 768 1200
+echo "exit $?"
+echo "---"
+node overflow.mjs shop-fixed.html 360 768 1200
+echo "exit $?"
+~~~
+
+وفي [[shop-fixed.html]] سطرين بس اتغيّروا:
+
+~~~css
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.code { overflow-wrap: anywhere; font-family: monospace; direction: ltr; }
+~~~
+
+## الشرح
+
+- **المفاجأة في الرقم التاني:** اللينك طالع ٢١٣ بكسل، والصفحة نفسها أعرض بـ ٥ بس. في صفحة [[rtl]] السكرول بيروح للشمال، فاللي بيطلع من **اليمين** بيتقص ومحدش يقدر يوصله. لو فحصك [[scrollWidth > clientWidth]] بس، كنت هتصلّح الزراير وتسيب اللينك مقصوص، والفحص أخضر.
+- **[[Range]] بدل [[getBoundingClientRect]] على العنصر:** صندوق [[p]] عرضه مظبوط، والكلام جواه هو اللي طالع. [[selectNodeContents]] بيقيس المحتوى نفسه.
+- **[[insideScroller]]:** الجدول العريض جوه [[overflow-x: auto]] ده قرار، مش غلطة. من غير الشرط ده الفحص هيزعق في كل مرة، وبعد أسبوع محدش هيقراه.
+- **[[deepest]]:** لما زرار يطلع برّه، أبوه وجدّه كمان بيبانوا أعرض. بنقول أعمق واحد بس.
+- **[[+ scrollX]]:** مع [[isMobile]] المتصفح بيزحزح الصفحة الأعرض كام بكسل من غير ما حد يلمسها، فالأرقام المقاسة من الشاشة بتغلط. بنرجّعها لإحداثيات الصفحة. من غيرها، الزراير مبتتمسكش خالص.
+
+**الغلطة الشائعة:** [[body { overflow-x: hidden }]]. السكرول بيختفي، وآخر زرار في الصف بيختفي معاه.` },
+        { lvl: 'متوسط', t: R`الزراير المتغطّية على ٣ مقاسات [[covered.mjs]]`, what: R`سكربت بياخد كام صفحة، ويفتح كل واحدة على موبايل وتابلت وديسكتوب، وينزل لكل زرار ولينك وخانة، ويقول مين واقف فوقه وفي كام نقطة. من درس «الضغطة راحت لعنصر تاني».`, done: R`على [[app.html]] طلّع الزراير المتغطّية ومين مغطّيها وخرج بـ 1، وعلى المتصلّحة خرج بـ 0 في التلات مقاسات.`, sol: R`## شكله
+
+~~~text bash demo.sh
+app.html 360:
+   إلغاء طلب ٤٦ ← div.chat-area (3 من 3)
+   إلغاء طلب ٤٧ ← div.chat-area (3 من 3)
+   إلغاء طلب ٤٨ ← div#cookie-bar (3 من 3)
+   إلغاء طلب ٤٩ ← div#cookie-bar (3 من 3)
+   محادثة ← div#cookie-bar (3 من 3)
+app.html 768:
+   إلغاء طلب ٤٦ ← div.chat-area (3 من 3)
+   إلغاء طلب ٤٧ ← div.chat-area (3 من 3)
+   إلغاء طلب ٤٨ ← button.chat (3 من 3)
+   إلغاء طلب ٤٩ ← button.chat (3 من 3)
+app.html 1280:
+   إلغاء طلب ٤٦ ← div.chat-area (3 من 3)
+   إلغاء طلب ٤٧ ← div.chat-area (3 من 3)
+   إلغاء طلب ٤٨ ← button.chat (3 من 3)
+   إلغاء طلب ٤٩ ← button.chat (3 من 3)
+exit 1
+---
+app-fixed.html 360: سليم
+app-fixed.html 768: سليم
+app-fixed.html 1280: سليم
+exit 0
+~~~
+
+## الكود
+
+~~~html app.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلباتي</title>
+<style>
+  body { margin: 0; padding: 16px; font: 16px system-ui; }
+  .order { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #ddd; }
+  button { padding: 10px 14px; }
+  .chat { position: fixed; left: 12px; bottom: 12px; width: 56px; height: 56px; border-radius: 50%; }
+  .chat-area { position: fixed; left: 0; bottom: 0; width: 150px; height: 170px; }
+  .bar { position: fixed; inset-inline: 0; bottom: 0; height: 40px; background: #1f2937; }
+  @media (min-width: 700px) { .bar { display: none; } }
+</style>
+</head>
+<body>
+  <h1>طلباتي</h1>
+  <div class="order"><span>طلب ٤١</span><button aria-label="إلغاء طلب ٤١">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٢</span><button aria-label="إلغاء طلب ٤٢">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٣</span><button aria-label="إلغاء طلب ٤٣">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٤</span><button aria-label="إلغاء طلب ٤٤">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٥</span><button aria-label="إلغاء طلب ٤٥">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٦</span><button aria-label="إلغاء طلب ٤٦">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٧</span><button aria-label="إلغاء طلب ٤٧">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٨</span><button aria-label="إلغاء طلب ٤٨">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٩</span><button aria-label="إلغاء طلب ٤٩">إلغاء</button></div>
+  <div class="chat-area"><button class="chat" aria-label="محادثة">؟</button></div>
+  <div class="bar" id="cookie-bar"></div>
+</body>
+</html>
+~~~
+
+~~~js covered.mjs
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { chromium } from "@playwright/test";
+
+const SIZES = [[360, 640], [768, 640], [1280, 640]];
+
+// بيشتغل جوه الصفحة: أنهي زرار أو لينك متغطّي بعد ما ننزل له؟
+function covered() {
+  const nameOf = (el) => el.getAttribute("aria-label") || el.textContent.trim() || el.name || el.tagName;
+  const label = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : el.className ? "." + el.className.split(" ")[0] : "");
+  const result = [];
+  for (const el of document.querySelectorAll("a[href], button, input, select, textarea, [role=button]")) {
+    if (el.disabled || !el.checkVisibility()) continue;
+    el.scrollIntoView({ block: "nearest" });
+    const r = el.getBoundingClientRect();
+    const points = [[0.5, 0.5], [0.2, 0.5], [0.8, 0.5]];
+    const blockers = points
+      .map(([x, y]) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))
+      .filter((top) => top && top !== el && !el.contains(top) && !top.closest("label")?.contains(el));
+    if (blockers.length) result.push($__bt$__{nameOf(el)} ← $__{label(blockers[0])} ($__{blockers.length} من $__{points.length})$__bt);
+  }
+  return result;
+}
+
+const browser = await chromium.launch({ channel: "chrome" });
+let bad = 0;
+for (const file of process.argv.slice(2)) {
+  for (const [width, height] of SIZES) {
+    const page = await browser.newPage({ viewport: { width, height } });
+    await page.goto(pathToFileURL(path.resolve(file)).href);
+    const list = await page.evaluate(covered);
+    bad += list.length;
+    console.log($__bt$__{file} $__{width}: $__{list.length ? "" : "سليم"}$__bt);
+    for (const line of list) console.log("   " + line);
+    await page.close();
+  }
+}
+await browser.close();
+process.exitCode = bad ? 1 : 0;
+~~~
+
+~~~html app-fixed.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلباتي</title>
+<style>
+  html { scroll-padding-bottom: 120px; }
+  body { margin: 0; padding: 16px 16px 120px; font: 16px system-ui; }
+  .order { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #ddd; }
+  button { padding: 10px 14px; }
+  .chat-area { position: fixed; left: 12px; bottom: 12px; width: 56px; height: 56px; }
+  .chat { width: 100%; height: 100%; border-radius: 50%; }
+  .bar { position: fixed; inset-inline: 0; bottom: 0; height: 40px; background: #1f2937; }
+  @media (max-width: 699px) { .chat-area { bottom: 52px; } }
+  @media (min-width: 700px) { .bar { display: none; } }
+</style>
+</head>
+<body>
+  <h1>طلباتي</h1>
+  <div class="order"><span>طلب ٤١</span><button aria-label="إلغاء طلب ٤١">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٢</span><button aria-label="إلغاء طلب ٤٢">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٣</span><button aria-label="إلغاء طلب ٤٣">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٤</span><button aria-label="إلغاء طلب ٤٤">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٥</span><button aria-label="إلغاء طلب ٤٥">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٦</span><button aria-label="إلغاء طلب ٤٦">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٧</span><button aria-label="إلغاء طلب ٤٧">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٨</span><button aria-label="إلغاء طلب ٤٨">إلغاء</button></div>
+  <div class="order"><span>طلب ٤٩</span><button aria-label="إلغاء طلب ٤٩">إلغاء</button></div>
+  <div class="chat-area"><button class="chat" aria-label="محادثة">؟</button></div>
+  <div class="bar" id="cookie-bar"></div>
+</body>
+</html>
+~~~
+
+~~~bash demo.sh
+node covered.mjs app.html
+echo "exit $?"
+echo "---"
+node covered.mjs app-fixed.html
+echo "exit $?"
+~~~
+
+## الشرح
+
+تلات أسباب مختلفة، والناتج بيفرّقهم من غير ما تفتح الصفحة:
+
+| الناتج | السبب |
+|---|---|
+| [[← div#cookie-bar]] | شريط ثابت، وآخر الصفحة مالوش مساحة تحته |
+| [[← button.chat]] | زرار عايم فوق آخر صف |
+| [[← div.chat-area]] | أخبثهم: صندوق **شفاف** 150×170 حوالين زرار 56×56. في الصورة مفيش حاجة باينة |
+
+- **على 360 زرار المحادثة نفسه تحت الشريط.** الديسكتوب مبيظهرش ده، وعشان كده التلات مقاسات.
+- **تلات نقط مش نقطة:** النص، وخُمس من كل ناحية. زرار متغطّي نصّه بيعدّي من فحص النص بس.
+- **[[el.contains(top)]]:** أيقونة جوه الزرار مش غطا. و [[closest("label")]]: خانة جوه [[label]] الضغطة على الاسم بتوصل لها.
+- **[[block: "nearest"]]** بينزّل أقل حاجة ممكنة، زي ما المتصفح بيعمل لما تتنقّل بـ Tab. فالطلبين ٤٦ و ٤٧ ممكن تنزل كمان وتوصل لهم بالماوس. ٤٨ و ٤٩ لأ: الصفحة خلصت.
+
+**التصليح:** الصندوق بقى على قد الزرار، و [[padding-bottom]] في آخر الصفحة، و [[scroll-padding-bottom]] عشان أي نزول أوتوماتيك يقف فوق الشريط.
+
+**اللي اترفض:** [[z-index]] أعلى للزراير. الزرار هيطلع فوق الشريط ويغطّي كلامه، والمشكلة اتنقلت.` },
+        { lvl: 'متوسط', t: R`فورم بيتجرّب من وصفه [[prober.mjs]]`, what: R`سكربت بيقرا خانات الفورم ([[required]] و [[min]] و [[pattern]] و [[type]])، ويولّد منها القيم اللي المفروض تترفض، ويبعت الفورم بكل واحدة، ويقول أنهي اتقبلت.`, done: R`مسك ١٠ قيم غلط اتقبلت في [[booking.html]]، وصفر في المتصلّحة، وبيخرج بـ 2 لو القيم السليمة نفسها اترفضت.`, sol: R`## شكله
+
+~~~text bash demo.sh
+اتقبل  name   "   "  (مسافات بس)
+اتقبل  name   "من"  (أقصر من الحد بحرف)
+اتقبل  phone  "010000000009"  (حرف زيادة في الآخر)
+اتقبل  phone  "x01000000000"  (كلام قدّامه)
+اتقبل  email  "@example.com"  (من غير الاسم)
+اتقبل  email  "mona@"  (من غير الدومين)
+اتقبل  seats  ""  (فاضي)
+اتقبل  seats  "0"  (أقل من الأدنى)
+اتقبل  seats  "-5"  (سالب)
+اتقبل  seats  "2.5"  (كسر)
+16 محاولة غلط، 10 اتقبلوا
+exit 1
+---
+18 محاولة غلط، 0 اتقبلوا
+exit 0
+~~~
+
+## الكود
+
+~~~html booking.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>حجز ورشة</title></head>
+<body>
+  <form id="booking" novalidate>
+    <label>الاسم <input name="name" required minlength="3" value="منى علي"></label>
+    <label>الموبايل <input name="phone" required pattern="01[0-9]{9}" value="01000000000"></label>
+    <label>الإيميل <input name="email" type="email" required value="mona@example.com"></label>
+    <label>عدد الكراسي <input name="seats" type="number" min="1" max="6" value="2"></label>
+    <button>احجز</button>
+  </form>
+  <p id="result" role="status"></p>
+  <script>
+    booking.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const f = booking.elements;
+      const errors = [];
+      if (!f.name.value) errors.push("اكتب الاسم");
+      if (!/01[0-9]{9}/.test(f.phone.value)) errors.push("رقم الموبايل غلط");
+      if (!f.email.value.includes("@")) errors.push("الإيميل غلط");
+      if (Number(f.seats.value) > 6) errors.push("أقصى عدد ٦");
+      result.textContent = errors.length ? errors.join("، ") : "تم الحجز";
+    });
+  </script>
+</body>
+</html>
+~~~
+
+~~~js prober.mjs
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { chromium } from "@playwright/test";
+
+const [file, okText] = process.argv.slice(2);
+const url = pathToFileURL(path.resolve(file)).href;
+
+// من وصف الحقل نفسه بنطلّع القيم اللي المفروض تترفض
+function wrongValues(f) {
+  const out = [];
+  if (f.required) out.push(["فاضي", ""], ["مسافات بس", "   "]);
+  if (f.minLength > 0) out.push(["أقصر من الحد بحرف", f.value.slice(0, f.minLength - 1)]);
+  if (f.pattern) out.push(["حرف زيادة في الآخر", f.value + "9"], ["كلام قدّامه", "x" + f.value]);
+  if (f.type === "email") out.push(["من غير الاسم", "@example.com"], ["من غير الدومين", "mona@"]);
+  if (f.type === "number") {
+    out.push(["فاضي", ""]);
+    if (f.min !== "") out.push(["أقل من الأدنى", String(Number(f.min) - 1)], ["سالب", "-5"]);
+    if (f.max !== "") out.push(["أكبر من الأقصى", String(Number(f.max) + 1)]);
+    out.push(["كسر", String(Number(f.value) + 0.5)]);
+  }
+  return out;
+}
+
+const browser = await chromium.launch({ channel: "chrome" });
+const page = await browser.newPage();
+await page.goto(url);
+const fields = await page.$$eval("form input", (els) =>
+  els.map((e) => ({
+    name: e.name, type: e.type, value: e.value, required: e.required,
+    minLength: e.minLength, pattern: e.pattern, min: e.min, max: e.max,
+  })));
+
+const accepted = async (name, value) => {
+  await page.goto(url);
+  if (name) await page.locator($__bt[name="$__{name}"]$__bt).fill(value);
+  await page.locator("form button").click();
+  return (await page.getByRole("status").textContent()).includes(okText);
+};
+
+if (!(await accepted())) {
+  console.log("القيم السليمة نفسها اترفضت: الفحص ملوش معنى");
+  process.exitCode = 2;
+} else {
+  let holes = 0, tried = 0;
+  for (const f of fields) {
+    for (const [why, value] of wrongValues(f)) {
+      tried++;
+      if (await accepted(f.name, value)) {
+        holes++;
+        console.log($__btاتقبل  $__{f.name.padEnd(6)} $__{JSON.stringify(value)}  ($__{why})$__bt);
+      }
+    }
+  }
+  console.log($__bt$__{tried} محاولة غلط، $__{holes} اتقبلوا$__bt);
+  process.exitCode = holes ? 1 : 0;
+}
+await browser.close();
+~~~
+
+~~~html booking-fixed.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>حجز ورشة</title></head>
+<body>
+  <form id="booking" novalidate>
+    <label>الاسم <input name="name" required minlength="3" value="منى علي"></label>
+    <label>الموبايل <input name="phone" required pattern="01[0-9]{9}" value="01000000000"></label>
+    <label>الإيميل <input name="email" type="email" required value="mona@example.com"></label>
+    <label>عدد الكراسي <input name="seats" type="number" required min="1" max="6" value="2"></label>
+    <button>احجز</button>
+  </form>
+  <p id="result" role="status"></p>
+  <script>
+    booking.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = booking.elements.name;
+      name.setCustomValidity(name.value.trim().length < 3 ? "٣ حروف على الأقل" : "");
+      const wrong = [...booking.elements].filter((el) => !el.checkValidity());
+      result.textContent = wrong.length
+        ? wrong.map((el) => $__bt$__{el.labels[0].textContent.trim()}: $__{el.validationMessage}$__bt).join("، ")
+        : "تم الحجز";
+    });
+  </script>
+</body>
+</html>
+~~~
+
+~~~bash demo.sh
+node prober.mjs booking.html "تم الحجز"
+echo "exit $?"
+echo "---"
+node prober.mjs booking-fixed.html "تم الحجز"
+echo "exit $?"
+~~~
+
+## الشرح
+
+الخانات في [[booking.html]] مكتوب عليها القواعد صح. بس [[novalidate]] قفل فحص المتصفح، والـ JavaScript كتب القواعد من الأول بإيده، وناقصة:
+
+- **[[/01[0-9]{9}/]] من غير [[^]] و [[$]]** بتقبل أي كلام **جواه** رقم. الـ attribute اللي اسمه [[pattern]] بيقفل الطرفين لوحده، والـ regex في الكود لأ.
+- **[[Number("") > 6]]** بتطلع [[false]]، فالفاضي عدّى. و [[0]] و [[-5]] مفيش حد سأل عنهم.
+- **[[includes("@")]]** بتقبل [[@example.com]].
+
+**التصليح:** بدل ما تكتب القواعد مرتين، اسأل الخانة: [[checkValidity()]]. القواعد بقت في مكان واحد. وحاجة واحدة الـ HTML مبيعرفهاش: «٣ مسافات» طولها ٣، فـ [[minlength]] بيقبلها. دي بـ [[setCustomValidity]].
+
+- **أول محاولة بالقيم السليمة.** لو اترفضت، كل «اترفض» بعدها ملوش معنى: يمكن الزرار مش شغال أصلًا. ده exit 2: «معرفتش أفحص»، غير exit 1: «فيه خرم».
+- **الصفحة بتتفتح من الأول لكل محاولة،** عشان رسالة المحاولة اللي فاتت متتقريش على إنها رد الجديدة.
+
+**الغلطة الشائعة:** تطمّن لما الفورم يبقى مقفول. ده بيساعد اليوزر بس. السيرفر لازم يفحص لوحده، لأن أي حد يقدر يبعت له من غير الصفحة.` },
+        { lvl: 'كبير', t: R`دكتور الصفحات [[page-doctor]]`, what: R`أداة بتاخد فولدر فيه صفحات، تشغّل له سيرفر، وتعدّي على كل صفحة بخمس فحوصات: أخطاء وملفات ناقصة، وزراير متغطّية، وصفحة أعرض من الموبايل، وزراير ميتة، ولينكات مكسورة. ومعاها صفحة مريضة لكل فحص، واختبار بيثبت إن كل فحص بيمسك مرضه **وبس**.`, done: R`خمس صفحات مريضة وكل واحدة اتقال مرضها بالاسم، والسليمة ساكتة، والاختبارات ٦ من ٦، ولو قفلت أي فحص اختبار واحد بيقع.`, ext: R`ضيف فحص سادس للصور من غير [[alt]]، بصفحة مريضة واختبار. أو خلّيه يكتب [[REPORT=report.json]] ويقارنه بتقرير إمبارح: يقول الجديد بس. أو شغّله في GitHub Actions على كل push.`, sol: R`## شكله
+
+~~~text bash demo.sh
+✗ covered.html
+    covered: 360: «كمّل الشراء» تحت div#bar
+    covered: 1280: «كمّل الشراء» تحت div#bar
+✗ dead.html
+    deadButtons: «رجّع الأصلي» بتدوس ومفيش حاجة بتحصل
+✗ errors.html
+    errors: error: Cannot set properties of null (setting 'textContent')
+    errors: 404 /missing.png
+✓ healthy.html
+✗ links.html
+    links: «الرئيسية» لينك مالوش مكان
+    links: «الفصل التاسع» بيشاور على #chapter-9 ومش موجود
+    links: لينك لصفحة /about.html بيرجّع 404
+✗ overflow.html
+    overflow: الصفحة أعرض من الموبايل بـ 348px
+6 صفحة، 5 فيها مشاكل
+exit 1
+---
+ok 1 - healthy.html: سليمة
+ok 2 - errors.html: errors
+ok 3 - covered.html: covered
+ok 4 - overflow.html: overflow
+ok 5 - dead.html: deadButtons
+ok 6 - links.html: links
+# pass 6
+# fail 0
+~~~
+
+## الكود
+
+~~~text الفولدر
+page-doctor/
+  doctor.mjs        الأمر والتقرير
+  checks.mjs        الخمس فحوصات
+  serve.mjs         سيرفر صغير للفولدر
+  doctor.test.mjs   كل صفحة مريضة ومرضها
+  site/             ٦ صفحات تجربة
+~~~
+
+~~~js doctor.mjs
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { chromium } from "@playwright/test";
+import { CHECKS } from "./checks.mjs";
+import { serve } from "./serve.mjs";
+
+export async function examine(dir, files) {
+  const site = await serve(dir);
+  const browser = await chromium.launch({ channel: "chrome" });
+  const report = {};
+  try {
+    for (const file of files) {
+      const results = await Promise.all(
+        Object.entries(CHECKS).map(async ([name, check]) => [name, await check(browser, site.base + file)]),
+      );
+      report[file] = Object.fromEntries(results.filter(([, found]) => found.length));
+    }
+  } finally {
+    await browser.close();
+    site.close();
+  }
+  return report;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const dir = process.argv[2];
+  const files = fs.readdirSync(dir).filter((f) => path.extname(f) === ".html").sort();
+  if (!files.length) {
+    console.error($__btمفيش صفحات html في $__{dir}$__bt);
+    process.exit(2);
+  }
+  const report = await examine(dir, files);
+  let sick = 0;
+  for (const [file, problems] of Object.entries(report)) {
+    const names = Object.keys(problems);
+    if (names.length) sick++;
+    console.log($__bt$__{names.length ? "✗" : "✓"} $__{file}$__bt);
+    for (const name of names) for (const line of problems[name]) console.log($__bt    $__{name}: $__{line}$__bt);
+  }
+  console.log($__bt$__{files.length} صفحة، $__{sick} فيها مشاكل$__bt);
+  if (process.env.REPORT) fs.writeFileSync(process.env.REPORT, JSON.stringify(report, null, 2));
+  process.exitCode = sick ? 1 : 0;
+}
+~~~
+
+~~~js checks.mjs
+const PHONE = { width: 360, height: 640 };
+const DESKTOP = { width: 1280, height: 720 };
+
+async function open(browser, viewport = DESKTOP) {
+  const page = await browser.newPage({ viewport });
+  await page.route("**/favicon.ico", (route) => route.fulfill({ status: 204 }));
+  return page;
+}
+
+// كل فحص بعد كده: بياخد browser وعنوان الصفحة، ويرجّع array فيها جملة لكل مشكلة
+async function errors(browser, url) {
+  const page = await open(browser);
+  const found = [];
+  page.on("pageerror", (e) => found.push($__bterror: $__{e.message}$__bt));
+  page.on("response", (r) => { if (r.status() >= 400) found.push($__bt$__{r.status()} $__{new URL(r.url()).pathname}$__bt); });
+  await page.goto(url, { waitUntil: "load" });
+  await page.close();
+  return found;
+}
+
+async function covered(browser, url) {
+  const found = new Set();
+  for (const viewport of [PHONE, DESKTOP]) {
+    const page = await open(browser, viewport);
+    await page.goto(url);
+    const names = await page.evaluate(() => {
+      const out = [];
+      for (const el of document.querySelectorAll("a[href], button, input, select, textarea")) {
+        if (el.disabled || !el.checkVisibility()) continue;
+        el.scrollIntoView({ block: "nearest" });
+        const r = el.getBoundingClientRect();
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        if (top && top !== el && !el.contains(top) && !top.closest("label")?.contains(el)) {
+          out.push($__bt«$__{el.getAttribute("aria-label") || el.textContent.trim() || el.name}» تحت $__{top.tagName.toLowerCase()}$__{top.id ? "#" + top.id : ""}$__bt);
+        }
+      }
+      return out;
+    });
+    for (const n of names) found.add($__bt$__{viewport.width}: $__{n}$__bt);
+    await page.close();
+  }
+  return [...found];
+}
+
+async function overflow(browser, url) {
+  const page = await open(browser, PHONE);
+  await page.goto(url);
+  const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  await page.close();
+  return extra > 0 ? [$__btالصفحة أعرض من الموبايل بـ $__{extra}px$__bt] : [];
+}
+
+async function deadButtons(browser, url) {
+  const page = await open(browser);
+  await page.goto(url);
+  const count = await page.locator("button:visible:enabled").count();
+  const found = [];
+  for (let i = 0; i < count; i++) {
+    await page.goto(url);
+    const button = page.locator("button:visible:enabled").nth(i);
+    const name = (await button.getAttribute("aria-label")) || (await button.textContent()).trim();
+    let alive = false;
+    const wake = () => { alive = true; };
+    page.on("request", wake);
+    page.on("dialog", (d) => { wake(); d.dismiss().catch(() => {}); });
+    await page.evaluate(() => {
+      window.changes = 0;
+      const seen = () => { window.changes++; };
+      new MutationObserver(seen).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+      for (const type of ["input", "scroll", "toggle", "copy"]) document.addEventListener(type, seen, true);
+    });
+    const clicked = await button.click({ timeout: 1500 }).then(() => true, () => false);
+    await page.waitForTimeout(300);
+    const changes = await page.evaluate(() => window.changes).catch(() => 1);
+    page.removeAllListeners("request");
+    page.removeAllListeners("dialog");
+    if (clicked && !alive && !changes) found.push($__bt«$__{name}» بتدوس ومفيش حاجة بتحصل$__bt);
+  }
+  await page.close();
+  return found;
+}
+
+async function links(browser, url) {
+  const page = await open(browser);
+  await page.goto(url);
+  const found = await page.evaluate(() => [...document.querySelectorAll("a")].flatMap((a) => {
+    const href = a.getAttribute("href");
+    const name = a.textContent.trim();
+    if (!href || href === "#") return [$__bt«$__{name}» لينك مالوش مكان$__bt];
+    if (href.startsWith("#") && !document.getElementById(decodeURIComponent(href.slice(1)))) return [$__bt«$__{name}» بيشاور على $__{href} ومش موجود$__bt];
+    return [];
+  }));
+  const pages = await page.evaluate(() => [...new Set([...document.querySelectorAll("a[href]")]
+    .filter((a) => a.origin === location.origin && a.pathname !== location.pathname)
+    .map((a) => a.origin + a.pathname))]);
+  for (const target of pages) {
+    const res = await page.request.get(target);
+    if (!res.ok()) found.push($__btلينك لصفحة $__{new URL(target).pathname} بيرجّع $__{res.status()}$__bt);
+  }
+  await page.close();
+  return found;
+}
+
+export const CHECKS = { errors, covered, overflow, deadButtons, links };
+~~~
+
+~~~js serve.mjs
+import fs from "node:fs/promises";
+import http from "node:http";
+import path from "node:path";
+
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png" };
+
+export async function serve(dir) {
+  const root = path.resolve(dir);
+  const server = http.createServer(async (req, res) => {
+    const name = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    const file = path.join(root, name);
+    const inside = file.startsWith(root + path.sep);
+    const body = inside ? await fs.readFile(file).catch(() => null) : null;
+    res.writeHead(body ? 200 : 404, { "Content-Type": TYPES[path.extname(file)] ?? "application/octet-stream" });
+    res.end(body ?? "not found");
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  return { base: $__bthttp://127.0.0.1:$__{server.address().port}/$__bt, close: () => server.close() };
+}
+~~~
+
+~~~js doctor.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { examine } from "./doctor.mjs";
+
+// كل صفحة فيها مرض واحد: المفروض فحصها بس هو اللي يتكلم
+const EXPECTED = {
+  "healthy.html": [],
+  "errors.html": ["errors"],
+  "covered.html": ["covered"],
+  "overflow.html": ["overflow"],
+  "dead.html": ["deadButtons"],
+  "links.html": ["links"],
+};
+
+const report = await examine("site", Object.keys(EXPECTED));
+
+for (const [file, checks] of Object.entries(EXPECTED)) {
+  test($__bt$__{file}: $__{checks.join() || "سليمة"}$__bt, () => {
+    assert.deepEqual(Object.keys(report[file]), checks);
+  });
+}
+~~~
+
+~~~html site/healthy.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سليمة</title>
+</head>
+<body>
+<h1 id="top">المكتبة</h1>
+<button id="more">المزيد</button> <button id="send">ابعت</button>
+<p id="box" hidden>كتب جديدة كل أسبوع.</p>
+<a href="#top">لفوق</a> <a href="links.html">صفحة تانية</a>
+<script>
+  more.addEventListener("click", () => { box.hidden = !box.hidden; });
+  send.addEventListener("click", () => fetch("healthy.html"));
+</script>
+</body>
+</html>
+~~~
+
+~~~html site/errors.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أخطاء</title>
+</head>
+<body>
+<h1>عروض</h1>
+<img src="missing.png" alt="عرض الأسبوع">
+<script>document.querySelector("#offers").textContent = "خصم";</script>
+</body>
+</html>
+~~~
+
+~~~html site/covered.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متغطّي</title>
+<style>#bar { position: fixed; inset: auto 0 0; height: 90px; background: #1f2937; }</style>
+</head>
+<body>
+<h1>الدفع</h1>
+<div style="height: 1500px"></div>
+<a href="healthy.html">كمّل الشراء</a>
+<div id="bar"></div>
+</body>
+</html>
+~~~
+
+~~~html site/overflow.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أعرض</title>
+<style>table { width: 700px; }</style>
+</head>
+<body>
+<h1>الأسعار</h1>
+<table><tr><td>كتاب</td><td>١٢٠</td></tr></table>
+</body>
+</html>
+~~~
+
+~~~html site/dead.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زرار ميت</title>
+</head>
+<body>
+<h1>الإعدادات</h1>
+<button id="save">احفظ</button> <button id="reset">رجّع الأصلي</button>
+<p id="msg"></p>
+<script>save.addEventListener("click", () => { msg.textContent = "اتحفظ"; });</script>
+</body>
+</html>
+~~~
+
+~~~html site/links.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لينكات</title>
+</head>
+<body>
+<h1 id="start">الفهرس</h1>
+<a href="#">الرئيسية</a>
+<a href="#chapter-9">الفصل التاسع</a>
+<a href="about.html">عن المكتبة</a>
+<a href="healthy.html">الكتب</a>
+</body>
+</html>
+~~~
+
+~~~bash demo.sh
+node doctor.mjs site
+echo "exit $?"
+echo "---"
+node --test --test-reporter=tap doctor.test.mjs | grep -E "^(not )?ok|^# (pass|fail)"
+~~~
+
+محتاج [[npm i -D @playwright/test]] و Chrome متسطب، و [[package.json]] فيه [["type": "module"]].
+
+## الشرح
+
+**١. ليه سيرفر مش [[file://]]؟** عشان [[fetch]]، والـ modules، ولينك زي [[/about.html]] بيشتغلوا زي الموقع الحقيقي. بورت [[0]] معناه «أي بورت فاضي»، فالأداة مبتتخانقش مع سيرفر شغال عندك.
+
+**٢. [[inside]] في السيرفر:** من غيره عنوان فيه [[..]] يقدر يقرا ملفات برّه الفولدر. حتى أداة على جهازك تستاهل السطر ده.
+
+**٣. الزرار الميت:** بيدوس وبعدها بيسأل: DOM اتغيّر؟ طلب طلع؟ dialog فتح؟ خانة اتغيّرت؟ سكرول؟ لو ولا واحدة خلال ٣٠٠ مللي، يبقى ميت. وبيفتح الصفحة من الأول لكل زرار، لأن زرار ممكن يخفي اللي بعده.
+
+**٤. الأخطاء بتتسمع قبل [[goto]].** لو ركّبت الـ listener بعد ما الصفحة تفتح، هتفوتك أخطاء التحميل كلها.
+
+**٥. الفحوصات الخمسة بتشتغل مع بعض على كل صفحة** ([[Promise.all]])، وكل واحد في تاب لوحده. نزلت من ٤٠ ثانية لـ ٢٢ على ست صفحات، على جهاز كان مشغول.
+
+**٦. الاختبار بيقارن بـ [[deepEqual]] مش [[includes]].** يعني «الفحص مسك مرضه» و «باقي الفحوصات سكتت». فحص بيزعق على كل صفحة هيمسك المرض برضه، ومالوش لازمة.
+
+### اتأكدنا إن الاختبار نفسه بيمسك
+
+قفلنا كل فحص لوحده (خلّيناه يرجّع array فاضية) وشغّلنا الاختبار:
+
+~~~text خمس تجارب
+errors off:      not ok 2 - errors.html: errors
+covered off:     not ok 3 - covered.html: covered
+overflow off:    not ok 4 - overflow.html: overflow
+deadButtons off: not ok 5 - dead.html: deadButtons
+links off:       not ok 6 - links.html: links
+~~~
+
+**حدوده:** زرار بيكتب في [[localStorage]] بس من غير أي أثر على الشاشة هيتقال عليه ميت. وده غالبًا عيب حقيقي: اليوزر داس ومشافش رد. و [[overflow]] هنا بيقيس السكرول بس؛ المقصوص من اليمين في صفحة [[rtl]] عايز أداة [[overflow.mjs]] اللي فوق.
+
+**الغلطة الشائعة:** تشغّله على موقع مش بتاعك. ده بيدوس على **كل** الزراير، ومنها «احذف». شغّله على نسخة تجربة وداتا تجربة.` },
+        { lvl: 'فكرة', t: R`أداتين على نفس الصفحة [[compare.mjs]]`, what: R`صفحة بتكتب اللي شايفاه (العرض، شريط السكرول، الـ dark mode…)، وسكربت بيفتحها بـ Chrome لوحده وبـ Playwright، ويحط الإجابتين جنب بعض. عشان لما صورة تطلع غريبة تعرف الأداة قالت للصفحة إيه.`, done: R`جدول فيه عمود لكل أداة وعمود [[same]]، وتقدر تشرح كل [[false]].`, ext: R`ضيف عمود تالت لموبايل Playwright ([[devices]]، وخُد منها «Pixel 7»)، وعمود رابع لمتصفحك انت: افتح الصفحة واقرا [[document.body.dataset.facts]] من الـ Console. وبعدها اكتب config يخلّي Playwright أقرب ما يمكن لمتصفحك.`, sol: R`## شكله
+
+~~~text عرض 390
+┌─────────────┬──────────────────────┬────────────┬───────┐
+│ (index)     │ chrome --window-size │ playwright │ same  │
+├─────────────┼──────────────────────┼────────────┼───────┤
+│ innerWidth  │ 504                  │ 390        │ false │
+│ clientWidth │ 489                  │ 390        │ false │
+│ scrollbar   │ 15                   │ 0          │ false │
+│ dpr         │ 1                    │ 1          │ true  │
+│ hover       │ true                 │ true       │ true  │
+│ touch       │ false                │ false      │ true  │
+│ dark        │ true                 │ false      │ false │
+│ motion      │ true                 │ true       │ true  │
+└─────────────┴──────────────────────┴────────────┴───────┘
+~~~
+
+~~~text عرض 1280
+┌─────────────┬──────────────────────┬────────────┬───────┐
+│ (index)     │ chrome --window-size │ playwright │ same  │
+├─────────────┼──────────────────────┼────────────┼───────┤
+│ innerWidth  │ 1262                 │ 1280       │ false │
+│ clientWidth │ 1247                 │ 1280       │ false │
+│ scrollbar   │ 15                   │ 0          │ false │
+│ dpr         │ 1                    │ 1          │ true  │
+│ hover       │ true                 │ true       │ true  │
+│ touch       │ false                │ false      │ true  │
+│ dark        │ true                 │ false      │ false │
+│ motion      │ true                 │ true       │ true  │
+└─────────────┴──────────────────────┴────────────┴───────┘
+~~~
+
+## الكود
+
+~~~html widths.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>قياس</title>
+<style>body { margin: 0; font: 16px system-ui; } main { height: 2000px; }</style></head>
+<body><main></main>
+<script>
+  const facts = {
+    innerWidth, clientWidth: document.documentElement.clientWidth,
+    scrollbar: innerWidth - document.documentElement.clientWidth,
+    dpr: devicePixelRatio, hover: matchMedia("(hover: hover)").matches,
+    touch: navigator.maxTouchPoints > 0, dark: matchMedia("(prefers-color-scheme: dark)").matches,
+    motion: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  };
+  document.body.dataset.facts = JSON.stringify(facts);
+</script></body></html>
+~~~
+
+~~~js compare.mjs
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+import { chromium } from "@playwright/test";
+
+const url = pathToFileURL(path.resolve(process.argv[2] ?? "widths.html")).href;
+const width = Number(process.argv[3] ?? 390);
+const height = 800;
+const CHROME = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
+
+// ١) Chrome لوحده بـ headless ومن غير أي مكتبة
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "compare-"));
+const html = execFileSync(CHROME, [
+  "--headless=new", "--disable-gpu", "--no-first-run", $__bt--user-data-dir=$__{profile}$__bt,
+  $__bt--window-size=$__{width},$__{height}$__bt, "--dump-dom", url,
+], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+const json = html.match(/data-facts="([^"]*)"/)[1].replaceAll("&quot;", '"');
+const plain = JSON.parse(json);
+
+// ٢) نفس الصفحة بمحاكاة Playwright
+const browser = await chromium.launch({ channel: "chrome" });
+const page = await browser.newPage({ viewport: { width, height } });
+await page.goto(url);
+const emulated = await page.evaluate(() => JSON.parse(document.body.dataset.facts));
+await browser.close();
+
+console.table(Object.fromEntries(Object.keys(plain).map((k) => [
+  k, { "chrome --window-size": plain[k], playwright: emulated[k], same: plain[k] === emulated[k] },
+])));
+fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+~~~
+
+على Linux: [[CHROME=/usr/bin/google-chrome node compare.mjs]]. وعلى Mac المسار جوه [[/Applications/Google Chrome.app/Contents/MacOS/]].
+
+## الشرح
+
+اتجرّب على Windows و Chrome 159. أربع فروق، وكل واحد ممكن يضيّع منك ساعة:
+
+- **390 بقت 504.** شباك Chrome على Windows ليه أقل عرض، حتى وهو headless. يعني صورة «الموبايل» اللي بـ [[--window-size=390]] مش موبايل، ومقصوصة كمان. Playwright بيحدّد عرض الصفحة نفسها، فـ 390 يعني 390.
+- **1280 بقت 1262.** [[--window-size]] بيقيس الشباك بحوافه، مش الصفحة.
+- **شريط السكرول 15 و 0.** Playwright بيخفيه في الـ headless. فـ [[100vw]] عندك أعرض من الصفحة، وعنده مظبوطة: غلطة بتشوفها انت والاختبار مش شايفها.
+- **[[dark]] مختلفة.** Chrome بياخدها من إعدادات ويندوز، و Playwright بيثبّتها على الفاتح لحد ما تكتب [[colorScheme: "dark"]].
+
+مفيش أداة «صح». Playwright ثابت، فالاختبار بيدّي نفس النتيجة عند الكل. ومتصفحك هو اللي الناس شايفاه. الجدول ده بيقولك الفرق فين لما الاتنين يختلفوا.
+
+**الغلطة الشائعة:** تصلّح الصفحة قبل ما تعرف الأداة قالت لها إيه.` },
+      ],
       items: [
         {
           cmd: "الضغطة راحت لعنصر تاني",
