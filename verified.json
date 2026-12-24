@@ -2020,9 +2020,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
  },
  "bash|chattr و lsattr": {
-  "hash": "521e351210a3",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "36b86edc5e13",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|chmod": {
   "hash": "71ccb4c1fc2f",
@@ -2230,9 +2230,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|groupadd و gpasswd": {
-  "hash": "0a164f27a582",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "9e04b733c08c",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|head / tail": {
   "hash": "5d4d96e314de",
@@ -2255,9 +2255,9 @@
   "on": "docker ubuntu:24.04 (bash-lab-tar): g12 lab; OSTYPE also in Git Bash 5.3"
  },
  "bash|id و groups و getent": {
-  "hash": "244e26b8a57a",
+  "hash": "602cfb566678",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bash-lab-loc: +locales en_US, plocate; sshd for who): g99 lab"
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|if": {
   "hash": "7ed35cd7d786",
@@ -2440,9 +2440,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|passwd -l و chage": {
-  "hash": "8289b690718f",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "ac942ba9fff0",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|pdftotext -layout": {
   "hash": "eed7763ad1f8",
@@ -2530,14 +2530,14 @@
   "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|setfacl و getfacl": {
-  "hash": "9b818e20c140",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "d402b3bf3c7e",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|setuid و setgid و sticky bit": {
-  "hash": "5a7de68c4f49",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "c204c6253da5",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|setup-env.sh": {
   "hash": "0dc4fbc4a665",
@@ -2615,9 +2615,9 @@
   "on": "ubuntu:24.04 in Docker (user ali; fzf/zoxide/bat inside script as a real terminal; starship 1.28.1 from starship.rs)"
  },
  "bash|su - و sudo -i": {
-  "hash": "b6ea038bbf02",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "4b03815623ad",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|sudo": {
   "hash": "f4cd499fc233",
@@ -2675,19 +2675,19 @@
   "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|umask": {
-  "hash": "a50d057f08a6",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "ee2ea9d336f4",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|useradd و usermod": {
-  "hash": "284602922237",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "a548499a1f28",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|visudo و sudoers.d": {
-  "hash": "59f2ba28f9b0",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
+  "hash": "d0b167fb3f99",
+  "date": "2026-12-24",
+  "on": "docs: ref/pre added only (URLs checked 200; gnu.org unreachable from this machine), lesson commands unchanged"
  },
  "bash|vmstat و iostat": {
   "hash": "9210c4eab622",
