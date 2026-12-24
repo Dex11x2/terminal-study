@@ -873,6 +873,39 @@ ali@lab:~/x$ declare -n ref=APP_PORT 2>/dev/null; APP_PORT=8080; echo "$ref"
 | [[eval "echo $user_input"]] | الخطر: أي نص جاي من برا يبقى كود. [[x; echo HACKED]] اتنفذ. ماتحطش input يوزر أو ملف في eval أبدًا |
 | [[declare -n ref=APP_PORT]] | nameref: بديل آمن لأشهر استخدام لـ eval (متغير اسمه جوه متغير). [[ref]] بقى اسم تاني لـ [[APP_PORT]] |
 
+## ترتيب التوسيعات و quote removal
+
+bash بيعمل على كل سطر خطوات بالترتيب ده: brace [[{ }]]، ثم [[~]]، ثم المتغيرات و [[$( )]] و [[$(( ))]]، ثم word splitting على المسافات، ثم الـ glob، وفي الآخر **quote removal** (بيشيل الـ quotes والـ [[\]] اللي استخدمها). الـ quotes بتوقف الخطوات اللي بعد المتغيرات:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04 فيه sshd و plocate و locale en_US.UTF-8، كيوزر ali)
+ali@lab:~/x$ f="my file.txt"; touch "$f"; ls -1 $f; echo "exit=$?"; ls -1 "$f"
+ls: cannot access 'my': No such file or directory
+ls: cannot access 'file.txt': No such file or directory
+exit=2
+my file.txt
+ali@lab:~/x$ v="*.txt"; echo $v; echo "$v"
+my file.txt n.txt
+*.txt
+ali@lab:~/x$ echo "a  b" '$HOME' \$HOME "\$HOME"
+a  b $HOME $HOME $HOME
+ali@lab:~/x$ x=~; y="~"; echo "$x" "$y"
+/home/ali ~
+ali@lab:~/x$ n=2; echo {1..3} "{1..$n}" $(( n+1 ))
+1 2 3 {1..2} 3
+ali@lab:~/x$ set -- "a b" c; printf "[%s]" $*; echo; printf "[%s]" "$@"; echo
+[a][b][c]
+[a b][c]
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[ls -1 $f]] | من غير quotes الـ word splitting قسم [[my file.txt]] لكلمتين. [[ls -1 "$f"]] كلمة واحدة |
+| [[echo $v]] | القيمة [[*.txt]] عدّت على الـ glob فبقت أسامي ملفات، و [[echo "$v"]] فضلت نص |
+| [[echo '$HOME' \$HOME]] | الـ single quotes والـ [[\]] بيمنعوا التوسيع، وبعدين quote removal بيشيلهم: البرنامج بيستلم [[$HOME]] من غير quotes |
+| [[y="~"]] | [[~]] بيتوسّع بس لو مش بين quotes: [[x]] بقت [[/home/ali]] و [[y]] فضلت [[~]] |
+| [[echo "{1..$n}"]] | الـ brace جوه quotes مبيتوسعش، ومن غير quotes بيحصل **قبل** المتغيرات أصلًا |
+| [[printf "[%s]" "$@"]] | [[$*]] من غير quotes اتقسم لـ 3، و [["$@"]] حافظ على [[a b]] كلمة واحدة |
+
 ## الخلاصة
 
 | الكتابة | الناتج |
