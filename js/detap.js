@@ -25,11 +25,11 @@ keine keinen keinem keiner | kein | لا / ليس (نفي الاسم، بنها�
 ich | - | أنا
 du | - | أنتَ / أنتِ (للمقرّبين)
 er | - | هو
-sie | - | هي، أو هم (الجمع). وإذا كُتبت Sie بحرف كبير في وسط الجملة = حضرتك
+sie | - | هي، أو هم (الجمع). وإذا كُتبت Sie بحرف كبير في وسط الجملة = أنت (رسمي)
 es | - | هو/هي لشيء محايد، أو لا تُترجم: Es regnet = إنها تمطر
 wir | - | نحن
 ihr | - | أنتم، أو «ـها» للملكية: ihr Mann = زوجها
-Sie | - | حضرتك (للاحترام)، وفي أول الجملة قد تعني «هي» أو «هم»
+Sie | - | أنت (رسمي، للاحترام)، وفي أول الجملة قد تعني «هي» أو «هم»
 mich | ich | ـني (أنا مفعولًا به): Er sieht mich = هو يراني
 mir | ich | لي (Dativ): Gib mir das = أعطني هذا
 dich | du | ـكَ (أنت مفعولًا به)
@@ -38,18 +38,18 @@ ihn | er | ـه (هو مفعولًا به): Ich kenne ihn = أعرفه
 ihm | er | له (Dativ)
 uns | wir | ـنا / لنا
 euch | ihr | ـكم / لكم
-Ihnen | Sie | لحضرتك (Dativ): Wie geht es Ihnen? = كيف حال حضرتك؟
+Ihnen | Sie | لك (رسمي، Dativ): Wie geht es Ihnen? = كيف حالك؟
 mein meine meinen meinem meiner meins | mein | ـي (الخاص بي): mein Bruder = أخي
 dein deine deinen deinem deiner | dein | ـكَ (الخاص بك): dein Handy = هاتفك المحمول
 sein seine seinen seinem seiner | sein | ـه (الخاص به): sein Auto = سيارته (وsein وحدها قد تكون الفعل «يكون»)
 ihre ihren ihrem ihrer | ihr | ـها أو ـهم (الخاص بها أو بهم): ihre Tochter = ابنتها
-Ihr Ihre Ihren Ihrem Ihrer | Ihr | الخاص بحضرتك: Ihr Name = اسم حضرتك
+Ihr Ihre Ihren Ihrem Ihrer | Ihr | ـك (الخاص بك، رسمي): Ihr Name = اسمك
 unser unsere unseren unserem unserer | unser | ـنا (الخاص بنا)
 euer eure euren eurem | euer | ـكم (الخاص بكم)
 bin | sein | أكون (أنا): Ich bin Karim = أنا كريم
 bist | sein | تكون (أنت)
 ist | sein | يكون (هو/هي)، وغالبًا لا يُترجم: Das ist gut = هذا جيد
-sind | sein | يكونون، أو حضرتك تكون
+sind | sein | يكونون، أو تكون (أنت، رسمي)
 seid | sein | تكونون (أنتم)
 war | sein | كان / كنتُ
 warst | sein | كنتَ (أنت)
@@ -79,7 +79,7 @@ sollen | - | ينبغي
 mag | mögen | أحب / يحب
 möchte | möchten | أودّ / يودّ (بأدب)
 möchtest | möchten | تودّ (أنت، بأدب)
-möchten | - | نودّ، أو حضرتك تودّ
+möchten | - | نودّ، أو تودّ (أنت، رسمي)
 weiß | wissen | أعرف / يعرف (معلومة)
 weißt | wissen | تعرف (معلومة)
 wird | werden | سيصبح / يصبح
@@ -210,14 +210,14 @@ Euro | - | يورو
 Cent | - | سنت (١٠٠ سنت = يورو)
 Kilo | - | كيلو
 Uhr | - | الساعة: um acht Uhr = في الساعة الثامنة
-Tag Tage Tagen | der Tag | اليوم، و Guten Tag = نهارك سعيد
+Tag Tage Tagen | der Tag | اليوم، و Guten Tag = طاب يومك
 Jahr Jahre Jahren | das Jahr | السنة: zehn Jahre alt = عمره عشر سنوات
 Woche Wochen | die Woche | الأسبوع
 Monat Monate Monaten | der Monat | الشهر
 Stunde Stunden | die Stunde | الساعة (مدة)
 Minute Minuten | die Minute | الدقيقة
 Hause | Haus | البيت: zu Hause = في البيت، nach Hause = إلى البيت
-Guten | gut | Guten Tag = نهارك سعيد، Guten Morgen = صباح الخير
+Guten | gut | Guten Tag = طاب يومك، Guten Morgen = صباح الخير
 Vielen | viel | Vielen Dank = شكرًا جزيلًا
 Grüße Grüßen | der Gruß | تحيات: Viele Grüße = مع تحياتي
 Besserung | - | Gute Besserung = أتمنى لك الشفاء العاجل
@@ -256,7 +256,7 @@ Deutschland | - | ألمانيا
 Deutsch | - | الألمانية (اللغة)
 Ägypten | - | مصر
 Kairo | - | القاهرة
-Wien | - | فيينا
+Wien | - | ڤيينا
 Köln | - | كولونيا
 München | - | ميونخ
 Seite | - | الصفحة: auf Seite 34 = في صفحة ٣٤
@@ -386,9 +386,9 @@ Lieferung Lieferungen | die Lieferung | التوصيل
 Flohmarkt Flohmärkte | der Flohmarkt | سوق الأشياء المستعملة
 Umzug Umzüge Umzugs | der Umzug | الانتقال من شقة إلى أخرى
 klingeln klingelt klingle | klingeln | يقرع الجرس / يرنّ
-Frühschicht | die Frühschicht | نوبة العمل الصباحية
-Spätschicht | die Spätschicht | نوبة العمل المتأخرة (بعد الظهر)
-Nachtschicht | die Nachtschicht | نوبة العمل الليلية
+Frühschicht | die Frühschicht | المناوبة الصباحية
+Spätschicht | die Spätschicht | المناوبة المتأخرة (بعد الظهر)
+Nachtschicht | die Nachtschicht | المناوبة الليلية
 fange fängt fängst anfangen | anfangen | يبدأ: Ich fange um acht an = أبدأ في الساعة ٨ (an في الآخر). وبدون an: fangen = يمسك / يلتقط
 Karton Kartons | der Karton | الصندوق الكرتوني
 nass nasse | nass | مبلول، رطب
@@ -442,7 +442,7 @@ Zentrum Zentren | das Zentrum | وسط المدينة / المركز
 Sorry | - | آسف (كلمة إنجليزية تُستعمل في الكلام اليومي)
 Schwarzen | schwarz | أسود: das Schwarze Brett = لوحة الإعلانات
 Brett Bretter | das Brett | اللوح: das Schwarze Brett = لوحة الإعلانات
-Lerntreff | der Lerntreff | لقاء للمذاكرة الجماعية
+Lerntreff | der Lerntreff | لقاء للدراسة الجماعية
 Fehlen | fehlen | الغياب: sein Fehlen = غيابه
 fangen | - | يبدأ إذا جاءت معه an في الآخر (anfangen): Wir fangen mit der Schule an = نبدأ بالمدرسة. وبدون an = يمسك / يلتقط
 Mathe | die Mathe | الرياضيات (اختصار Mathematik)
@@ -541,7 +541,7 @@ Wen | wer | مَن (مفعولًا به): Wen hat sie besucht? = مَن زارت
 Letzte Letztes Letzten letzte letztes letzten letzter | letzt- | الماضي / الأخير: letzte Woche = الأسبوع الماضي
 geglaubt | glauben | صدّق (glauben في الماضي)
 gekommen | kommen | جاء (kommen في الماضي): Der Bus ist nicht gekommen = لم تأتِ الحافلة
-Schicht Schichten | die Schicht | نوبة العمل
+Schicht Schichten | die Schicht | المناوبة
 Schnupfen | der Schnupfen | الزكام
 hohes hohe hohen hoher | hoch | عالٍ، مرتفع: hohes Fieber = حمّى شديدة
 Mittwochnachmittag | der Mittwochnachmittag | الأربعاء بعد الظهر
@@ -596,7 +596,7 @@ einzahlen | - | يودع مالًا في الحساب
 sogar | - | أيضًا / حتى: sogar bis 18 Uhr = بل حتى الساعة ٦ مساءً
 Wertvolles wertvoll | wertvoll | شيء ثمين: nichts Wertvolles = لا شيء ثمين
 bereit | - | مستعد، جاهز
-Werktag Werktage | der Werktag | يوم عمل (من الاثنين إلى السبت)
+Werktag Werktage Werktagen | der Werktag | يوم عمل (من الاثنين إلى السبت)
 darin | - | فيه / فيها
 Portemonnaie | das Portemonnaie | المحفظة
 gestohlen | stehlen | سُرق (stehlen في الماضي)
@@ -757,6 +757,7 @@ Schulleitung | die Schulleitung | إدارة المدرسة
 ideal | - | مثالي / مناسب جدًا
 Nähe | die Nähe | القُرب: in der Nähe = بالقرب
 Ärztlicher ärztlich | ärztlich | طبّي، خاص بالأطباء: Ärztlicher Notdienst = طوارئ الأطباء
+innerhalb | - | خلال (قبل نهاية المدة): innerhalb von 7 Tagen = خلال ٧ أيام
 je | - | لكل واحد: je 10 Liter = لكل واحد ١٠ لترات. وje Kilo = للكيلو
 kg | das Kilogramm | كيلو (اختصار)
 LH | - | رمز شركة الطيران في رقم الرحلة
@@ -825,7 +826,7 @@ function deResolve(tab, tok, initial, prev){
   const ix = deIndex(tab), lo = tok.toLowerCase(), cap = tok !== lo;
   const name = n => DE_PLACES.has(n) ? 'اسم مكان (مدينة أو بلد أو نهر أو بحر)' : 'اسم شخص';
   if (cap && !initial && DE_TITLES.has(prev || '')) return {word: tok, base: tok, ar: name(tok), how: 'name'};
-  if (/s$/.test(tok) && DE_PEOPLE.has(tok.slice(0, -1))) return {word: tok, base: tok.slice(0, -1), ar: 'بتاع '+tok.slice(0, -1)+' (اسم + s = بتاعه): Karims Auto = عربية كريم', how: 'name'};
+  if (/s$/.test(tok) && DE_PEOPLE.has(tok.slice(0, -1))) return {word: tok, base: tok.slice(0, -1), ar: 'الخاص بـ '+tok.slice(0, -1)+' (اسم + s للملكية): Karims Auto = سيارة كريم', how: 'name'};
   const card = c => ({word: tok, base: c.w, ar: c.ar, card: c, how: 'card'});
   if (ix.exact.has(tok)) return card(ix.exact.get(tok));
   if (DE_PEOPLE.has(tok) || DE_PLACES.has(tok)) return {word: tok, base: tok, ar: name(tok), how: 'name'};
@@ -836,7 +837,7 @@ function deResolve(tab, tok, initial, prev){
   }
   if (!cap && ix.exact.has(tok[0].toUpperCase()+tok.slice(1))) return card(ix.exact.get(tok[0].toUpperCase()+tok.slice(1)));
   const num = deNumber(tok);
-  if (num) return {word: tok, base: tok, ar: num.ord ? 'الـ '+AR_DIGITS(num.n)+' (رقم ترتيبي: الأول، التاني، …)' : AR_DIGITS(num.n), how: 'num'};
+  if (num) return {word: tok, base: tok, ar: num.ord ? 'الـ '+AR_DIGITS(num.n)+' (عدد ترتيبي: الأول، الثاني، …)' : AR_DIGITS(num.n), how: 'num'};
   // endings, on a word that may be a verb or an adjective: lowercase, or capital only at the start of a sentence
   if (!cap || initial){
     for (const [st, ends] of [[lo.replace(/(est|et|st|en|e|t)$/, ''), 1], [lo, 1]]){
@@ -906,19 +907,19 @@ function dtOpen(el, hit){
   let h;
   if (parts.length && (bare === hit.word || bare.toLowerCase() === hit.word.toLowerCase())){
     h = '<div class="dtap-w" dir="ltr" lang="'+code+'"><b>'+art(head)+'</b></div>';
-    if (parts.length > 1) h += '<div class="dtap-from"><span>'+((L.isPlural ? L.isPlural(parts) : /^(der|die|das)\s/.test(parts[1])) ? 'الجمع:' : 'وكمان:')+'</span> <span dir="ltr" lang="'+code+'">'+art(parts.slice(1).join(', '))+'</span></div>';
+    if (parts.length > 1) h += '<div class="dtap-from"><span>'+((L.isPlural ? L.isPlural(parts) : /^(der|die|das)\s/.test(parts[1])) ? 'الجمع:' : 'وأيضًا:')+'</span> <span dir="ltr" lang="'+code+'">'+art(parts.slice(1).join(', '))+'</span></div>';
   } else {
     h = '<div class="dtap-w" dir="ltr" lang="'+code+'"><b>'+esc(hit.word)+'</b></div>';
-    if (parts.length) h += '<div class="dtap-from"><span>'+(r.how === 'compound' ? 'آخرها:' : 'أصلها في الكروت:')+'</span> <span dir="ltr" lang="'+code+'">'+art(r.base)+'</span></div>';
+    if (parts.length) h += '<div class="dtap-from"><span>'+(r.how === 'compound' ? 'آخرها:' : 'أصلها في البطاقات:')+'</span> <span dir="ltr" lang="'+code+'">'+art(r.base)+'</span></div>';
   }
   h += r ? '<div class="dtap-m">'+(typeof fmt === 'function' ? fmt(r.ar) : esc(r.ar))+'</div>'
-         : '<div class="dtap-m dtap-none">الكلمة دي لسه مش في كروت الكورس. معنى الجملة كلها تحت.</div>';
-  if (r && (r.how === 'verb' || r.how === 'adj')) h += '<div class="dtap-n">'+(r.note || (r.how === 'verb' ? 'الفعل متصرّف (نهايته اتغيرت حسب مين بيعمل الحاجة)' : 'الصفة نهايتها اتغيرت حسب الكلمة اللي بعدها'))+'</div>';
+         : '<div class="dtap-m dtap-none">هذه الكلمة ليست في بطاقات الدورة بعد. معنى الجملة كلها في الأسفل.</div>';
+  if (r && (r.how === 'verb' || r.how === 'adj')) h += '<div class="dtap-n">'+(r.note || (r.how === 'verb' ? 'الفعل مصرَّف (تغيّرت نهايته حسب الفاعل)' : 'تغيّرت نهاية الصفة حسب الاسم الذي بعدها'))+'</div>';
   if (r && r.card && r.card.lesson) h += '<a class="dtap-l" href="#'+tab+'/'+encodeURIComponent(r.card.lesson)+'">الكلمة في درس «'+esc(r.card.lesson)+'»</a>';
   if (sent) h += '<div class="dtap-s"><span>معنى الجملة:</span> '+(typeof fmt === 'function' ? fmt(sent) : esc(sent))+'</div>';
   const box = document.createElement('div');
   box.className = 'dtap'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'معنى الكلمة '+hit.word); box.dir = 'rtl';
-  box.innerHTML = h + '<button type="button" class="dtap-x" aria-label="اقفل">✕</button>';
+  box.innerHTML = h + '<button type="button" class="dtap-x" aria-label="أغلق">✕</button>';
   document.body.appendChild(box);
   const q = hit.range.getBoundingClientRect(), W = innerWidth, bw = box.offsetWidth, bh = box.offsetHeight;
   let top = q.bottom + 8; if (top + bh > innerHeight - 8 && q.top - bh - 8 > 8) top = q.top - bh - 8;

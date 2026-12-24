@@ -8,7 +8,7 @@ MORE("dea1", [
       time: "نحو ١٠ ساعات",
       projects: [
         { lvl: 'صغير', t: R`ملف أوراقك`, what: R`اكتب بالألمانية قائمة بكل الأوراق التي ستحتاج إليها في أول شهر في ألمانيا (٨ أوراق)، وبجانب كل واحدة من أين تحصل عليها أو أين تقدّمها.`,
-          done: R`٨ أوراق بأداتها، وبجانب كل واحدة مكان بـ [[beim]]/[[bei der]] أو [[im]]/[[in der]] (Dativ)`,
+          done: R`٨ أوراق بأداتها، وبجانب كل واحدة من أين تأتي أو أين هي، وفي ٤ منها على الأقل مكان بـ [[beim]]/[[bei der]] أو [[im]]/[[in der]] (Dativ)`,
           sol: R`**نموذج للإجابة:**
 
 ~~~text Meine Papiere
@@ -60,7 +60,7 @@ Karim: Vielen Dank! Auf Wiedersehen! || شكرًا جزيلًا! إلى اللق
 ~~~
 
 **لماذا هكذا:** في [[sich anmelden]] (يسجّل نفسه) توجد [[sich]]، ومع [[ich]] تصبح [[mich]]: [[Ich möchte mich anmelden]]. و [[Wo muss ich hin?]] = إلى أين أذهب؟ (مفهومة بلا فعل حركة). و [[eine Nummer ziehen]] = تسحب رقمًا من الآلة. و [[seit dem ersten März]] = Dativ بعد [[seit]]. و [[bei dem Formular helfen]] = يساعد في الاستمارة.` },
-        { lvl: 'متوسط', t: R`تحويل المال`, what: R`املأ استمارة تحويل بنكي لدفع إيجار شهر لمؤجّر متخيّل، واكتب ٤ جمل تشرح فيها كل خانة لشخص وصل إلى ألمانيا حديثًا.`,
+        { lvl: 'متوسط', t: R`تحويل المال`, what: R`املأ استمارة تحويل بنكي لدفع إيجار شهر لمؤجّر متخيّل، واكتب ٤ جمل تشرح فيها خانات المستلم و IBAN والمبلغ والغرض لشخص وصل إلى ألمانيا حديثًا.`,
           done: R`الخانات الخمس الأساسية مملوءة (اسم المستلم، و IBAN، والمبلغ، والغرض، والتوقيع)، و ٤ جمل شرح بالألمانية`,
           sol: R`~~~text Überweisung
 Empfänger:          Klaus Wagner
@@ -79,32 +79,34 @@ Beim Verwendungszweck schreibst du, wofür das Geld ist. || في خانة «ال
 
 **لماذا هكذا:** [[der Empfänger]] = المستلم. و [[IBAN]] = رقم الحساب الدولي (في ألمانيا يبدأ بـ [[DE]] وفيه ٢٢ حرفًا ورقمًا). و [[der Betrag]] = المبلغ. و [[der Verwendungszweck]] = الغرض من التحويل، وهو مهم ليعرف المؤجّر لماذا وصله هذا المال. والـ IBAN هنا متخيّل، وليس رقمًا حقيقيًا. وهذا هدف مذكور بالاسم في منهج الاندماج: «يملأ استمارات الدفع المهمة».` },
         { lvl: 'كبير', t: R`امتحان Sprechen كامل عن الدوائر الحكومية`, what: R`اعمل لنفسك امتحان Sprechen كاملًا عن موضوع «Dienstleistungen»: Teil 1 (عرّف بنفسك بالكلمات الثابتة)، و Teil 2 (٦ بطاقات: [[Bank]]، [[Post]]، [[Formular]]، [[Handy]]، [[Termin]]، [[Pass]])، و Teil 3 (٦ صور: قلم، استمارة، رقم انتظار، جواز سفر، ظرف، طابع). سجّل كل شيء وصحّحه بالمعايير.`,
-          done: R`Teil 1 كامل (٦ نقاط + تهجئة + رقم)، و ٦ أسئلة وإجابات في Teil 2 كلها عن الموضوع، و ٦ طلبات وردود في Teil 3، ومجموع ١٢ من ١٥ على الأقل في التصحيح`,
-          sol: R`**Teil 2 (أسئلة وإجابات):**
+          done: R`Teil 1 كامل (جملة لكل كلمة من الكلمات السبع، وتهجئة، ورقم)، و ٦ أسئلة وإجابات في Teil 2 كلها عن الموضوع، و ٦ طلبات وردود في Teil 3، ومجموع ١٢ من ١٥ على الأقل في التصحيح`,
+          sol: R`**Teil 1:** النموذج كله في الوحدة الأولى، في مشروع «سجّل نفسك وأنت تعرّف نفسك».
+
+**Teil 2 (أسئلة وإجابات):**
 
 ~~~de
-Wann ist die Bank geöffnet? Von neun bis sechzehn Uhr. || بطاقة Bank
-Wo ist hier die Post? Gleich da vorne links. || بطاقة Post
-Wer hilft dir beim Formular? Meine Lehrerin. || بطاقة Formular
-Hast du einen Handyvertrag? Nein, eine Prepaid-Karte. || بطاقة Handy
-Hast du morgen einen Termin beim Amt? Ja, um zehn. || بطاقة Termin
-Ist dein Pass noch gültig? Ja, bis zweitausendneunundzwanzig. || بطاقة Pass
+Wann ist die Bank geöffnet? Von neun bis sechzehn Uhr. || متى يفتح البنك؟ من التاسعة صباحًا إلى الرابعة عصرًا. (بطاقة Bank)
+Wo ist hier die Post? Gleich da vorne links. || أين مكتب البريد هنا؟ هناك في الأمام مباشرة على اليسار. (بطاقة Post)
+Wer hilft dir beim Formular? Meine Lehrerin. || من يساعدك في الاستمارة؟ معلّمتي. (بطاقة Formular)
+Hast du einen Handyvertrag? Nein, eine Prepaid-Karte. || هل لديك عقد هاتف محمول؟ لا، بل بطاقة مسبقة الدفع. (بطاقة Handy)
+Hast du morgen einen Termin beim Amt? Ja, um zehn. || هل لديك غدًا موعد في الدائرة الحكومية؟ نعم، في العاشرة. (بطاقة Termin)
+Ist dein Pass noch gültig? Ja, bis zweitausendneunundzwanzig. || هل جواز سفرك ما زال صالحًا؟ نعم، حتى ٢٠٢٩. (بطاقة Pass)
 ~~~
 
 **Teil 3 (طلبات وردود):**
 
 ~~~de
-Können Sie mir bitte einen Kuli geben? Ja, hier. || صورة قلم
-Ein Formular, bitte! Bitte schön. || صورة استمارة
-Ich brauche bitte eine Nummer. Ziehen Sie sie dort am Automaten. || صورة رقم انتظار
-Zeigen Sie mir bitte Ihren Pass. Hier, bitte. || صورة جواز سفر
-Geben Sie mir bitte einen Umschlag. Gern. || صورة ظرف
-Drei Briefmarken, bitte! Das macht zweieinhalb Euro. || صورة طابع
+Können Sie mir bitte einen Kuli geben? Ja, hier. || هل يمكنك أن تعطيني قلمًا من فضلك؟ نعم، تفضّل. (صورة قلم)
+Ein Formular, bitte! Bitte schön. || استمارة من فضلك! تفضّل. (صورة استمارة)
+Ich brauche bitte eine Nummer. Ziehen Sie sie dort am Automaten. || أحتاج إلى رقم من فضلك. اسحبه من الآلة هناك. (صورة رقم انتظار)
+Zeigen Sie mir bitte Ihren Pass. Hier, bitte. || أرني جواز سفرك من فضلك. تفضّل. (صورة جواز سفر)
+Geben Sie mir bitte einen Umschlag. Gern. || أعطني ظرفًا من فضلك. بكل سرور. (صورة ظرف)
+Drei Briefmarken, bitte! Das macht zweieinhalb Euro. || ثلاثة طوابع من فضلك! الحساب يوروان ونصف. (صورة طابع)
 ~~~
 
 **لماذا هكذا:** في Teil 2 يربط كل سؤال كلمة البطاقة بالدوائر الحكومية، و [[Wer hilft dir beim Formular?]] فيها [[wer]] و [[helfen]] + Dativ. وفي Teil 3 جاءت الطلبات بأشكال مختلفة (الشيء + [[bitte]]، و [[Können Sie …?]]، والأمر مع [[Sie]]). و [[gültig]] = سارٍ (ما زال صالحًا). و [[zweieinhalb]] = اثنان ونصف.` },
         { lvl: 'فكرة', t: R`استخدم موقع دائرة حكومية ألمانية حقيقيًا`, what: R`ادخل إلى موقع بلدية مدينة ألمانية (اكتب في البحث اسم المدينة و [[Anmeldung]] أو [[Bürgeramt]]). اقرأ صفحة التسجيل واكتب بالعربية: ما الأوراق المطلوبة، وفي خلال كم يومًا يجب أن تسجّل، وكيف تحجز موعدًا، وهل تدفع أم التسجيل مجاني. ثم اكتب ٣ جمل بالألمانية.`,
-          done: R`المعلومات الأربع مكتوبة بالعربية من الصفحة نفسها، و ٣ جمل ألمانية فيها [[man]] أو [[müssen]]`,
+          done: R`المعلومات الأربع مكتوبة بالعربية من الصفحة نفسها، و ٣ جمل ألمانية، في اثنتين منها [[man]] أو [[müssen]]`,
           sol: R`**المعلومات التي ستجدها غالبًا (تأكد منها في الصفحة نفسها، لأنها تختلف من ولاية إلى أخرى):**
 
 | السؤال | الإجابة الشائعة |
@@ -115,7 +117,7 @@ Drei Briefmarken, bitte! Das macht zweieinhalb Euro. || صورة طابع
 | الرسوم | التسجيل مجاني غالبًا ([[gebührenfrei]]) |
 
 ~~~de
-Man muss sich in zwei Wochen anmelden. || يجب على المرء أن يسجّل عنوانه خلال أسبوعين. (sich anmelden: يسجّل نفسه في مكتب السجل)
+Man muss sich in zwei Wochen anmelden. || يجب على المرء أن يسجّل عنوانه خلال أسبوعين. (الأوضح في الكتابة innerhalb von zwei Wochen، لأن in zwei Wochen تعني غالبًا «بعد أسبوعين»)
 Man braucht den Pass und die Wohnungsgeberbestätigung. || يحتاج المرء إلى جواز السفر وورقة إقرار المؤجّر.
 Die Anmeldung kostet nichts. || التسجيل مجاني.
 ~~~
@@ -141,7 +143,7 @@ Mona: Ja, um zehn Uhr. || نعم، في الساعة ١٠.
 Mitarbeiter: Ihren Pass, bitte. Wann sind Sie eingezogen? || جواز سفرك من فضلك. متى انتقلتِ إلى السكن؟
 Mona: Am fünfzehnten April. || في الخامس عشر من أبريل.
 Mitarbeiter: Wer ist Ihr Vermieter? || مَن المؤجّر؟
-Mona: Herr Wagner. Hier ist die Bestätigung von ihm. || السيد فاغنر. وهذه الورقة منه.
+Mona: Herr Wagner. Hier ist die Bestätigung von ihm. || السيد ڤاغنر. وهذه الورقة منه.
 Mitarbeiter: Danke. Unterschreiben Sie bitte hier. Und hier ist Ihre Meldebescheinigung. || شكرًا. وقّعي هنا من فضلك. وهذه شهادة التسجيل.
 ~~~
 
@@ -237,7 +239,7 @@ Wie lange muss ich warten? || كم يجب أن أنتظر؟
 - Wen *
 - Wem
 > [[besuchen]] تأخذ Akkusativ ← [[wen]].
-? ___ gibst du den Schlüssel? || لِمَن تعطي المفتاح؟
+? ___ gibst du den Schlüssel? || ___ تعطي المفتاح؟
 - Wer
 - Wen
 - Wem *
@@ -298,7 +300,7 @@ klar | واضح، بالتأكيد | Alles klar! | حسنًا، مفهوم! (ح�
 ~~~
 
 ~~~fill Ergänzen Sie. (أكمل)
-Bitte machen Sie Ihre [Unterschrift] unten auf dem Formular. || من فضلك ضع توقيعك أسفل الاستمارة.
+Unten auf dem Formular fehlt noch Ihre [Unterschrift]. || في أسفل الاستمارة ما زال توقيعك ناقصًا.
 Im Formular steht „Geschlecht“. Ich bin eine Frau, also kreuze ich [weiblich] an. || في الاستمارة مكتوب «الجنس». أنا امرأة، لذلك أضع علامة على «أنثى».
 Der [Ausgang] ist rechts neben dem Aufzug. || المخرج على اليمين بجانب المصعد.
 ~~~
@@ -363,7 +365,7 @@ f: Wer ist Ihr Vermieter?
 - **بعد المشاهدة:** اختر ٥ كلمات جديدة واكتب لكل واحدة جملة.
 ~~~`,
           deep: {
-            why: R`التسجيل أول خطوة إلزامية لكل من يسكن في ألمانيا، وفي منهج الاندماج مجال كامل للدوائر الحكومية (يملأ استمارة التسجيل، ويفهم لافتات المبنى، ويسأل في الاستعلامات، ويجيب الموظف). و Goethe وضع [[wer]]/[[wen]]/[[wem]] و Genitiv للفهم ([[die Nummer des Wagens]]) في قائمة A1. وهذه الاستمارات هي Schreiben Teil 1.`,
+            why: R`التسجيل أول خطوة إلزامية لكل من يسكن في ألمانيا، وفي منهج الاندماج مجال كامل للدوائر الحكومية (يملأ استمارة التسجيل، ويفهم لافتات المبنى، ويسأل في الاستعلامات، ويجيب الموظف). و Goethe وضع [[wer]]/[[wen]]/[[wem]] و Genitiv للفهم ([[die Nummer des Wagens]]) في قائمة A1. وملء الاستمارات هو ما يُطلب في Schreiben Teil 1.`,
             how: R`[[Ich möchte mich anmelden]] ← الاستعلامات ([[Wo muss ich hin?]]) ← الرقم ← الموظف (الأوراق والأسئلة) ← التوقيع. والأسئلة عن الأشخاص: [[wer]] (فاعل)، و [[wen]] (مفعول به)، و [[wem]] (Dativ). و [[des]]/[[der]] في الخانات = «الخاص بـ»، اقرأها فقط.`,
             when: R`[[Bin ich hier richtig?]] فور دخولك أي مكتب. [[Wo muss ich hin?]] في الاستعلامات. و [[Können Sie mir helfen?]] حين تكون الاستمارة صعبة: الموظفون معتادون على هذا السؤال.`,
             mistakes: R`- [[Ich möchte anmelden]]: تحتاج إلى [[mich]] ← [[Ich möchte mich anmelden]].
@@ -375,7 +377,7 @@ f: Wer ist Ihr Vermieter?
           },
           try: R`املأ استمارة التسجيل التي في الدرس ببياناتك (أو ببيانات متخيّلة)، ثم مثّل بصوتك الزيارة كلها من الاستعلامات إلى التوقيع.`,
           practice: [
-            { lvl: 'سريع', t: R`**Ergänzen Sie: wer, wen, wem oder was?** (أكمل) (١) ___ ist das? (٢) ___ brauche ich für die Anmeldung? (٣) ___ soll ich fragen? (٤) ___ gehört der Pass? (٥) ___ hilft mir?`,
+            { lvl: 'سريع', t: R`**Ergänzen Sie: wer, wen, wem oder was?** (أكمل) (١) ___ ist das? (تسأل عن شخص) (٢) ___ brauche ich für die Anmeldung? (تسأل عن الأوراق) (٣) ___ soll ich fragen? (تسأل عن شخص) (٤) ___ gehört der Pass? (تسأل عن شخص) (٥) ___ hilft mir? (تسأل عن شخص)`,
               done: R`الخمس صحيحة، وتعرف السبب`,
               sol: R`~~~de
 Wer ist das?
@@ -427,8 +429,8 @@ Mitarbeiterin: Ja, buchen Sie einfach online einen neuen Termin. || نعم، ا�
 **قيّم نفسك:** هل ذكرت المشكلة مع [[leider]]؟ هل سألت ماذا تفعل؟ هل اتفقت على موعد جديد؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Fragepronomen wer، was، wen، wem و Genitiv rezeptiv و Reflexivpronomen (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Ämter und Behörden (ص ٧٧–٧٩)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Fragepronomen wer، was، wen، wem و sich/uns (ص ١٠٤)، و Genitiv rezeptiv (ص ١٠٣)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Ämter und Behörden (1.1 و 1.2 و 1.3، ص ٧٦–٧٧)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: anmelden", url: "https://www.dwds.de/wb/anmelden" },
             { t: "DWDS: Meldebescheinigung", url: "https://www.dwds.de/wb/Meldebescheinigung" },
             { t: "DWDS: wem", url: "https://www.dwds.de/wb/wem" },
@@ -440,7 +442,7 @@ Mitarbeiterin: Ja, buchen Sie einfach online einen neuen Termin. || نعم، ا�
           pre: ["dea1/Ich möchte mich anmelden", "dea1/Was kostet das?"],
           desc: R`[[Guten Tag, ich würde gern ein Konto eröffnen.]] و [[Welche Karte möchten Sie?]]
 
-هنا ستفتح حسابًا، وتسحب المال من الصرّاف الآلي خطوة خطوة ([[Karte einstecken]]، [[PIN eingeben]])، وتملأ استمارة تحويل، وتفهم كشف الحساب. ومعها [[ich würde gern]] (أودّ، بأدب) و [[welcher]]/[[welche]]/[[welches]] (أيّ).`,
+هنا ستفتح حسابًا، وتسحب المال من الصرّاف الآلي خطوة خطوة ([[Karte einführen]]، [[PIN eingeben]])، وتملأ استمارة تحويل، وتفهم كشف الحساب. ومعها [[ich würde gern]] (أودّ، بأدب) و [[welcher]]/[[welche]]/[[welches]] (أيّ).`,
           teach: R`## الموقف
 
 كريم في البنك. (Rahmencurriculum: يطلب خدمة في شبّاك البنك، ويفهم خطوات الصرّاف الآلي.)
@@ -451,7 +453,7 @@ Bankberaterin: Gern. Haben Sie Ihren Pass und Ihre Meldebescheinigung dabei? || 
 Karim: Ja, hier, bitte. || نعم، تفضّلي.
 Bankberaterin: Welches Konto möchten Sie? Wir haben ein Girokonto für Studenten, das ist kostenlos. || أيّ حساب تريد؟ لدينا حساب جارٍ للطلاب، وهو مجاني.
 Karim: Das ist gut, ich bin Student. Bekomme ich auch eine Karte? || هذا جيد، أنا طالب. هل سأحصل على بطاقة أيضًا؟
-Bankberaterin: Ja, die Karte und die PIN kommen in einer Woche per Post. || نعم، ستصلك البطاقة والرقم السري خلال أسبوع بالبريد.
+Bankberaterin: Ja, die Karte und die PIN kommen in einer Woche per Post. || نعم، ستصلك البطاقة والرقم السري بعد أسبوع بالبريد.
 ~~~
 
 ## ich würde gern: طلب مهذّب
@@ -471,9 +473,9 @@ Würden Sie mir bitte helfen? || هل تساعدني من فضلك؟ (رسمي)
 - [[ich würde gern]] + مصدر في الآخر، مثل [[ich möchte]]. وكلاهما تعبير ثابت في A1 ([[ich hätte gern]] أيضًا من العائلة نفسها).
 - في الدوائر الحكومية والبنوك [[würde gern]] و [[möchte]] أفضل من [[will]].
 
-~~~fill Ergänzen Sie. (أكمل)
+~~~fill Ergänzen Sie: würde oder ändern. (أكمل)
 Ich [würde] gern einen Termin bei Herrn Busch machen. || أودّ أن آخذ موعدًا عند السيد بوش.
-Ich würde gern meine Adresse [ändern]. (ändern) || أودّ أن أغيّر عنواني.
+Ich würde gern meine Adresse [ändern]. || أودّ أن أغيّر عنواني.
 ~~~
 
 ## welcher, welche, welches: أيّ؟
@@ -560,7 +562,7 @@ Kann ich hier bar bezahlen? || هل يمكنني أن أدفع نقدًا هنا
 ~~~fill Ergänzen Sie: abheben, einzahlen oder überweisen. (أكمل)
 Ich brauche fünfzig Euro. Ich gehe zum Automaten und will Geld [abheben]. || أحتاج إلى خمسين يورو. أذهب إلى الصرّاف وأريد أن أسحب مالًا.
 Ich habe dreihundert Euro bar. Ich möchte das Geld auf mein Konto [einzahlen]. || معي ثلاثمئة يورو نقدًا. أريد أن أودع المال في حسابي.
-Jeden Monat muss ich die Miete an Herrn Wagner [überweisen]. || كل شهر يجب أن أحوّل الإيجار إلى السيد فاغنر.
+Jeden Monat muss ich die Miete an Herrn Wagner [überweisen]. || كل شهر يجب أن أحوّل الإيجار إلى السيد ڤاغنر.
 ~~~
 
 ## كشف الحساب
@@ -606,7 +608,7 @@ eröffnen | يفتح (حسابًا أو متجرًا) | Ich möchte ein Konto er
 abheben | يسحب مالًا من البنك | m: Ich möchte Geld abheben. | أريد أن أسحب مالًا.
 die Unterlagen | الأوراق (المستندات) | m: Welche Unterlagen brauche ich? | ما الأوراق التي أحتاج إليها؟
 einzahlen | يودع مالًا في الحساب | m: Ich möchte Geld einzahlen. | أريد أن أودع مالًا.
-sogar | حتى، أيضًا | m: Am Donnerstag ist die Bank sogar bis achtzehn Uhr offen. | يوم الخميس يكون البنك مفتوحًا حتى الساعة ٦ أيضًا.
+sogar | بل، حتى (لشيء أكثر من المتوقع) | m: Am Donnerstag ist die Bank sogar bis achtzehn Uhr offen. | ويوم الخميس يبقى البنك مفتوحًا لوقت أطول، حتى الساعة ٦.
 ~~~
 
 ## تكلّم بصوتك
@@ -634,11 +636,11 @@ m: Ihre neue Karte kommt in zehn Tagen per Post. Die PIN kommt in einem anderen 
 - in einem anderen Brief * || في رسالة أخرى
 - per E-Mail || بالبريد الإلكتروني
 
-f: Die Bank ist von Montag bis Freitag geöffnet. Am Donnerstag sogar bis achtzehn Uhr. || البنك مفتوح من الاثنين إلى الجمعة. ويوم الخميس حتى الساعة السادسة مساءً أيضًا.
-? Wann kann man am Donnerstag noch zur Bank gehen? || يوم الخميس، حتى متى يمكن الذهاب إلى البنك؟
+f: Die Bank ist von Montag bis Freitag geöffnet. Am Donnerstag sogar bis achtzehn Uhr. || البنك مفتوح من الاثنين إلى الجمعة. ويوم الخميس لوقت أطول، حتى الساعة السادسة مساءً.
+? Bis wann ist die Bank am Donnerstag geöffnet? || حتى متى يكون البنك مفتوحًا يوم الخميس؟
 - bis sechzehn Uhr || حتى الساعة الرابعة عصرًا (١٦)
 - bis achtzehn Uhr * || حتى الساعة السادسة مساءً (١٨)
-- gar nicht || لا يمكن أبدًا (مغلق)
+- Sie ist geschlossen. || البنك مغلق.
 ~~~
 
 ## إملاء
@@ -650,7 +652,7 @@ Ich möchte Geld abheben.
 f: Die Bank ist heute geschlossen.
 ~~~`,
           deep: {
-            why: R`البنك مجال كامل في منهج الاندماج (يطلب خدمة، ويفهم الصرّاف الآلي، ويملأ استمارة تحويل، ويفهم كشف الحساب). و [[ich würde gern]] و [[welch-]] و [[geöffnet]]/[[geschlossen]] في قائمة قواعد Goethe A1. ومواعيد البنك والصرّاف الآلي تأتي في Lesen Teil 3.`,
+            why: R`البنك مجال كامل في منهج الاندماج (يطلب خدمة، ويفهم الصرّاف الآلي، ويملأ استمارة تحويل، ويفهم كشف الحساب). و [[ich würde gern]] و [[welch-]] و [[geöffnet]]/[[geschlossen]] في قوائم Goethe A1 للقواعد والكلمات. ومواعيد البنك من نوع اللافتات التي قد تأتي في Lesen Teil 3.`,
             how: R`الطلب: [[Ich würde gern …]] + مصدر في الآخر. السؤال بـ [[welch-]] + نهاية الأداة. الصرّاف الآلي: [[einführen]] ← [[Sprache wählen]] ← [[Geheimzahl eingeben]] ← [[Betrag wählen]] ← [[entnehmen]]. والمال: [[abheben]]، [[einzahlen]]، [[überweisen]].`,
             when: R`[[Ich würde gern …]] في أي شبّاك أو مكالمة رسمية. [[Welche Unterlagen brauche ich?]] قبل أي موعد. و [[geöffnet]]/[[geschlossen]] على باب أي متجر أو دائرة حكومية.`,
             mistakes: R`- [[Ich würde gern eröffnen ein Konto]]: ← [[Ich würde gern ein Konto eröffnen]].
@@ -662,7 +664,7 @@ f: Die Bank ist heute geschlossen.
           },
           try: R`قل بصوتك خطوات الصرّاف الآلي الست بالترتيب وأنت تمثّلها بيدك. ثم اطلب ٣ خدمات في البنك بـ [[Ich würde gern …]].`,
           practice: [
-            { lvl: 'سريع', t: R`**Ergänzen Sie: welcher, welche, welches oder welchen?** (أكمل) (١) ___ Konto? (٢) ___ Karte? (٣) ___ Schalter? (٤) ___ Unterlagen? (٥) ___ Termin nehme ich? (مذكر، مفعول به)`,
+            { lvl: 'سريع', t: R`**Ergänzen Sie: welcher, welche, welches oder welchen?** (أكمل، ومن ١ إلى ٤ في Nominativ) (١) ___ Konto? (٢) ___ Karte? (٣) ___ Schalter? (٤) ___ Unterlagen? (٥) ___ Termin nehme ich? (مذكر، مفعول به)`,
               done: R`الخمس صحيحة`,
               sol: R`~~~de
 Welches Konto?
@@ -712,8 +714,8 @@ Mona: Hier, bitte. Vielen Dank! || تفضّل. شكرًا جزيلًا!
 **قيّم نفسك:** هل شرحت المشكلة بالماضي؟ هل فيه سؤال بـ [[welch-]]؟ هل طلبت بأدب بـ [[Ich würde gern …]]؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Konjunktiv II als feste Wendung (ich würde gern) و welch- و Partizipien (geöffnet، geschlossen) (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Banken und Versicherungen (ص ١١١–١١٣)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Konjunktiv II als feste Wendung (ich würde gern) و Partizipien (geöffnet، geschlossen) (ص ١٠٢)، و welch- في Wortliste (ص ٩٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Banken und Versicherungen (5.2 و 5.4، ص ١١٠–١١٢)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: Konto", url: "https://www.dwds.de/wb/Konto" },
             { t: "DWDS: überweisen", url: "https://www.dwds.de/wb/%C3%BCberweisen" },
             { t: "DWDS: welcher", url: "https://www.dwds.de/wb/welcher" },
@@ -827,7 +829,7 @@ Lindenstraße 12
 Wir waren heute um 11:20 Uhr bei Ihnen. Sie waren leider nicht da. || جئنا إليك اليوم في الساعة ١١:٢٠. للأسف لم تكن موجودًا.
 Ihr Paket liegt ab morgen 14 Uhr in der Postfiliale Bergstraße 5 für Sie bereit. || سيكون طردك جاهزًا في فرع البريد في شارع برغ ٥ ابتداءً من الغد في الساعة ٢.
 Bitte bringen Sie diese Karte und Ihren Ausweis mit. || أحضر معك هذه الورقة وبطاقة هويتك من فضلك.
-Abholung bis: 7 Werktage || الاستلام خلال: ٧ أيام عمل
+Abholung: innerhalb von 7 Werktagen || الاستلام: خلال ٧ أيام عمل
 ? Man kann das Paket heute abholen. || يمكن استلام الطرد اليوم.
 - Richtig
 - Falsch *
@@ -868,7 +870,7 @@ Oben links auf dem Umschlag steht der [Absender]. || في أعلى الظرف ع
 die Abholung | الاستلام (تذهب لتأخذ الشيء بنفسك) | Die Abholung ist ab morgen möglich. | الاستلام ممكن ابتداءً من الغد.
 wertvoll | ثمين (قيمته كبيرة) | Kleidung und Bücher. Nichts Wertvolles. | ملابس وكتب. لا شيء ثمين.
 bereit | جاهز | Ihr Paket liegt ab morgen für Sie bereit. | سيكون طردك جاهزًا لك ابتداءً من الغد.
-der Werktag | يوم العمل (من الاثنين إلى السبت) | Das Paket kommt in drei Werktagen. | سيصل الطرد خلال ٣ أيام عمل.
+der Werktag | يوم العمل (من الاثنين إلى السبت) | Das Paket kommt in drei Werktagen. | سيصل الطرد بعد ٣ أيام عمل.
 ~~~
 
 ## تكلّم بصوتك
@@ -935,7 +937,7 @@ Diese Briefmarken sind schön.
 ~~~
 
 **لماذا:** النهاية مثل [[der]]/[[die]]/[[das]]: [[dieser]] (مذكر فاعل)، و [[diesen]] (مذكر مفعول به)، و [[diese]] (مؤنث وجمع)، و [[dieses]] (محايد).` },
-            { lvl: 'تطبيق', t: R`**Ergänzen Sie: etwas, nichts oder alles?** (أكمل) (١) Möchten Sie ___ trinken? (٢) Danke, ich brauche ___. (٣) Ist das ___? Ja, danke. (٤) Ich verstehe ___. Bitte langsam! (٥) Hast du ___ für mich? Ja, ein Paket!`,
+            { lvl: 'تطبيق', t: R`**Ergänzen Sie: etwas, nichts oder alles?** (أكمل) (١) Möchten Sie ___ trinken? (تعرض عليه شرابًا) (٢) Danke, ich brauche ___. (٣) Ist das ___? Ja, danke. (٤) Ich verstehe ___. Bitte langsam! (٥) Hast du ___ für mich? Ja, ein Paket!`,
               done: R`الخمس صحيحة حسب المعنى`,
               sol: R`~~~de
 Möchten Sie etwas trinken?
@@ -957,7 +959,7 @@ Man muss die Karte und den Ausweis mitbringen.
 
 **لماذا:** [[in der Postfiliale]] مكان (Dativ). و [[ab morgen]] = ابتداءً من الغد. و [[man muss … mitbringen]]: [[müssen]] + [[mitbringen]] كلمة واحدة في الآخر. و [[den Ausweis]] مذكر مفعول به.` },
             { lvl: 'تحدي', t: R`**Schreiben Sie einen Dialog.** (اكتب حوارًا من ٧ أسطر) تنتظر طردًا منذ أسبوعين ولم يصل. اكتب الحوار في مكتب البريد: تشرح المشكلة، ويسألونك (من أين، ومتى أُرسل، وهل عندك رقم تتبّع؟)، وتعرف ماذا تفعل.`,
-              done: R`٧ أسطر، فيها Perfekt (أُرسل، انتظرت)، و [[seit]]، وسؤال بـ [[welch-]] أو [[woher]]، و [[etwas]] أو [[nichts]]`,
+              done: R`٧ أسطر، فيها Perfekt (أُرسل الطرد)، و [[seit]] مع المضارع (ما زلت تنتظر)، وسؤال بـ [[welch-]] أو [[woher]]، و [[etwas]] أو [[nichts]]`,
               sol: R`~~~de Omar=m Mitarbeiterin=f
 Omar: Guten Tag! Ich warte seit zwei Wochen auf ein Paket. || طاب يومك! أنتظر طردًا منذ أسبوعين.
 Mitarbeiterin: Woher kommt das Paket? || من أين يأتي الطرد؟
@@ -975,7 +977,7 @@ Omar: Okay, dann warte ich noch. Danke! || حسنًا، سأنتظر إذن. ش�
 **قيّم نفسك:** هل استخدمت [[seit]] و [[vor]] في مكانهما؟ هل فيه Perfekt صحيح؟ هل فيه [[etwas]] أو [[nichts]]؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Demonstrativartikel dieser و Indefinitpronomen etwas، nichts، alles (ص ١٠٠)، و Post (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Demonstrativartikel dieser و Indefinitpronomen etwas، nichts، alles (ص ١٠٣)، و Post (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "DWDS: Paket", url: "https://www.dwds.de/wb/Paket" },
             { t: "DWDS: dieser", url: "https://www.dwds.de/wb/dieser" },
             { t: "DWDS: abholen", url: "https://www.dwds.de/wb/abholen" },
@@ -1040,7 +1042,7 @@ Man hat mir meine Tasche gestohlen. || سُرقت حقيبتي.
 
 - [[verlieren]] ← [[verloren]]، و [[finden]] ← [[gefunden]]، و [[stehlen]] ← [[gestohlen]]: Perfekt مع [[haben]] (أفعال شاذة، احفظها).
 - [[weg sein]] = ضاع/غير موجود.
-- [[das Fundbüro]] = مكتب المفقودات، ويوجد واحد في كل مدينة وفي المحطات الكبيرة. وإذا سُرق شيء: [[die Polizei]].
+- [[das Fundbüro]] = مكتب المفقودات، وتجده في أغلب المدن. وإذا سُرق شيء: [[die Polizei]].
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? Ich habe meinen Regenschirm ___. || أضعتُ مظلتي.
@@ -1181,7 +1183,7 @@ f: Mein Handy ist weg.
           },
           try: R`اختر ٣ أشياء حولك وقل عن كل واحد لمن هو ([[Das gehört mir]]، [[Das gehört meiner Schwester]]). ثم مثّل مكالمة مع مكتب المفقودات: ماذا أضعت، وأين، ومتى، وكيف يبدو.`,
           practice: [
-            { lvl: 'سريع', t: R`**Ergänzen Sie: mir, dir, ihm, ihr oder Ihnen.** (أكمل) (١) Das Handy gehört ___. (أنا) (٢) Gehört die Tasche ___? (أنت) (٣) Der Schlüssel gehört ___. (هو) (٤) Gehört das ___, Frau Klein? (٥) Das Buch gehört ___. (هي)`,
+            { lvl: 'سريع', t: R`**Ergänzen Sie: mir, dir, ihm, ihr oder Ihnen.** (أكمل) (١) Das Handy gehört ___. (أنا) (٢) Gehört die Tasche ___? (أنت، لصديق) (٣) Der Schlüssel gehört ___. (هو) (٤) Gehört das ___, Frau Klein? (٥) Das Buch gehört ___. (هي)`,
               done: R`الخمس صحيحة`,
               sol: R`~~~de
 Das Handy gehört mir.
@@ -1235,8 +1237,8 @@ Karim: Ja, das stimmt. Hier, bitte! || نعم، هذا صحيح. تفضّل!
 **قيّم نفسك:** هل فيه [[Wem gehört …?]]؟ هل جاء الضمير بعد [[gehören]] في Dativ؟ هل سألت سؤال تأكيد؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Verbergänzung Dativ (gehören) و Personalpronomen im Dativ (ص ١٠٠)، و Polizei و Telekommunikation (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Mediennutzung (قوائم الهاتف والمواقع، ص ١٣٩–١٤٠)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Verbergänzung Dativ (gehören) (ص ١٠٥) و Personalpronomen im Dativ (ص ١٠٣)، و Polizei و Telekommunikation (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Mediennutzung (قوائم الهاتف والمواقع، 9.3، ص ١٣٩)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: gehören", url: "https://www.dwds.de/wb/geh%C3%B6ren" },
             { t: "DWDS: Fundbüro", url: "https://www.dwds.de/wb/Fundb%C3%BCro" },
             { t: "DWDS: verlieren", url: "https://www.dwds.de/wb/verlieren" },
@@ -1260,7 +1262,7 @@ Omar: Ja, danke. Was haben wir gemacht? || نعم، شكرًا. ماذا درس�
 Lehrerin: Lektion sieben. Lea, kannst du Omar die Hausaufgaben zeigen? || الدرس ٧. ليا، هل يمكنك أن تُري عمر الواجب؟
 Lea: Klar! Seite vierundfünfzig, Aufgabe drei und vier. || طبعًا! الصفحة ٥٤، التمرين ٣ و ٤.
 Omar: Danke! Ich verstehe die Aufgabe drei nicht. Was bedeutet „ankreuzen“? || شكرًا! لا أفهم التمرين ٣. ما معنى «ankreuzen»؟
-Lea: Das heißt: ein Kreuz machen. Wir können zusammen lernen. Wir sehen uns nach dem Kurs! || معناها: تضع علامة ×. يمكننا أن نذاكر معًا. نلتقي بعد الدورة!
+Lea: Das heißt: ein Kreuz machen. Wir können zusammen lernen. Wir sehen uns nach dem Kurs! || معناها: تضع علامة ×. يمكننا أن ندرس معًا. نلتقي بعد الدورة!
 ~~~
 
 ## جمل الفصل
@@ -1306,7 +1308,7 @@ Lea: Das heißt: ein Kreuz machen. Wir können zusammen lernen. Wir sehen uns na
 | [[Sie hören jeden Text zweimal.]] | ستسمع كل نص مرتين |
 | [[Beispiel]] | مثال (محلول) |
 
-وهذا هدف مذكور بالاسم في منهج الاندماج: «يفهم التعليمات المكتوبة في أوراق التمارين والامتحان». وهي جمل Übungssatz 01 نفسها.
+وهذا هدف مذكور بالاسم في منهج الاندماج: «يفهم التعليمات المكتوبة في أوراق التمارين والامتحان». وبعضها بالحرف في Übungssatz 01، مثل [[Kreuzen Sie an]] و [[Sie hören jeden Text zweimal]].
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? „Ordnen Sie zu.“ Was machen Sie? || «Ordnen Sie zu.» ماذا تفعل؟
@@ -1334,7 +1336,7 @@ Ich lerne Deutsch, denn ich möchte in Deutschland arbeiten. || أتعلّم ا�
 |---|---|---|
 | [[und]] | و | عادي: [[und ich bin müde]] |
 | [[aber]] | لكن | عادي: [[aber ich habe keine Zeit]] |
-| [[oder]] | أم / أو | عادي: [[oder kommst du morgen?]] |
+| [[oder]] | أم / أو | عادي: [[oder ich komme morgen]] |
 | [[denn]] | لأنّ | عادي: [[denn ich bin krank]] |
 | [[dann]] | ثم، بعد ذلك | **الفعل بعدها مباشرة**: [[dann gehe ich nach Hause]] |
 
@@ -1368,7 +1370,7 @@ Ich habe die Prüfung bestanden! || نجحتُ في الامتحان!
 
 [[bestehen]] = ينجح (في امتحان)، و [[bestanden]] Perfekt منه. و [[durchfallen]] = يرسب (ليست من A1، لكنك ستسمعها). و [[sich für … anmelden]] = يسجّل في.
 
-## كيف تذاكر الكلمات وتستخدم القاموس
+## كيف تحفظ الكلمات وتستخدم القاموس
 
 الكلمات هي أكبر جهد في أي لغة. وهذه الطرق المفيدة فعلًا (من منهج دورات الاندماج)، ومعظمها موجود في الموقع:
 
@@ -1392,8 +1394,8 @@ fahren; fährt, fuhr, ist gefahren    يقود، يركب
 
 - [[der]] = الأداة، و [[-e]] = الجمع: [[die Tische]]. وفي [[Bücher]] كُتب الجمع كاملًا لأنه يتغيّر.
 - ما في الوسط ([[-(e)s]]) هو Genitiv، تجاوزه في A1.
-- في الفعل: [[fährt]] = المضارع مع [[er]]، و [[ist gefahren]] = Perfekt مع [[sein]]. وهذه أهم معلومة تأخذها من القاموس.
-- قواميس مجانية: [[dict.cc]] و [[DWDS]] (ألماني-ألماني، يستخدمه الموقع في المراجع)، و [[PONS]] (ألماني-عربي).
+- في الفعل: [[fährt]] = المضارع مع [[er]]، و [[ist gefahren]] = Perfekt مع [[sein]]. أما [[fuhr]] فصيغة ماضٍ أخرى، تجاوزها في A1. وهذه أهم معلومة تأخذها من القاموس.
+- قواميس مجانية: [[dict.cc]] (ألماني-إنجليزي)، و [[DWDS]] (ألماني-ألماني، يستخدمه الموقع في المراجع)، و [[PONS]] (ألماني-عربي).
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? Im Wörterbuch steht: „Stuhl, der; -(e)s, Stühle“. Was ist der Plural? || في القاموس: «Stuhl, der; -(e)s, Stühle». ما الجمع؟
@@ -1457,7 +1459,7 @@ man | المرء (ضمير عام) | Wie sagt man das auf Deutsch? | كيف يُ
 
 ~~~fill Ergänzen Sie. (أكمل)
 Im Text fehlen Wörter. Ergänzen Sie die [Lücken]. || في النص كلمات ناقصة. املأ الفراغات.
-Ich weiß die Antwort nicht. Was ist die richtige [Lösung]? || لا أعرف الإجابة. ما الحل الصحيح؟
+Ich weiß die Antwort nicht. Was ist die richtige [Lösung/Antwort]? || لا أعرف الإجابة. ما الحل الصحيح؟
 Schreiben Sie bitte nicht mit Kuli, sondern mit [Bleistift]. || من فضلك لا تكتب بالقلم الجاف، بل بقلم الرصاص.
 ~~~
 
@@ -1521,7 +1523,7 @@ f: Wir sehen uns morgen.
 - **بعد المشاهدة:** هذا تقريبًا كل ما تعلّمته في A1 في حوار واحد. استمع إليه مرة أخرى بلا ترجمة، وقدّر كم فهمت (٥٠٪؟ ٧٠٪؟).
 ~~~`,
           deep: {
-            why: R`لغة الفصل وتعليمات التمارين والامتحان أهداف مذكورة بالاسم في منهج الاندماج (في مجال «Unterricht» ١٥ هدفًا). وإذا لم تفهم تعليمات ورقة الامتحان فقد تحلّ صحيحًا وتضع العلامة خطأً. و [[und]]/[[aber]]/[[oder]]/[[denn]]/[[dann]] و [[sich]] ([[Wir sehen uns morgen]]) في قائمة قواعد Goethe A1.`,
+            why: R`لغة الفصل وتعليمات التمارين والامتحان أهداف مذكورة بالاسم في منهج الاندماج (في مجال «Unterricht» ١٥ هدفًا في A1). وإذا لم تفهم تعليمات ورقة الامتحان فقد تحلّ صحيحًا وتضع العلامة خطأً. و [[und]]/[[aber]]/[[oder]]/[[denn]]/[[dann]] و [[sich]] ([[Wir sehen uns morgen]]) في قائمة قواعد Goethe A1.`,
             how: R`الأسئلة: [[Wie sagt man …?]]، [[Was bedeutet …?]]، [[Können Sie … wiederholen/erklären?]]. والتعليمات: [[Kreuzen Sie an]]، [[Ergänzen Sie]]، [[Ordnen Sie zu]]. والسبب: [[…, denn]] + جملة عادية. وبعد [[dann]] يأتي الفعل مباشرة.`,
             when: R`[[Wie sagt man das auf Deutsch?]] كلما احتجت إلى كلمة. و [[denn]] في رسائل الاعتذار (Schreiben Teil 2). و [[Wir sehen uns!]] في نهاية أي لقاء مع شخص ستراه مرة أخرى.`,
             mistakes: R`- [[denn ich krank bin]]: الترتيب بعد [[denn]] عادي ← [[denn ich bin krank]].
@@ -1537,8 +1539,8 @@ f: Wir sehen uns morgen.
               done: R`الخمس صحيحة`,
               sol: R`**المعاني:** (١) ضع علامة ×. (٢) أكمل الفراغ. (٣) صِل. (٤) ستسمع كل نص مرة واحدة. (٥) مثال محلول.
 
-**لماذا هذه:** هذه التعليمات في أول كل جزء من أوراق Goethe و ÖSD و telc. و (٤) مهمة جدًا: في Hören Teil 2 [[einmal]] (مرة)، وفي Teil 1 و 3 [[zweimal]] (مرتين).` },
-            { lvl: 'تطبيق', t: R`**Ergänzen Sie: und, aber, oder, denn oder dann.** (أكمل) (١) Ich bin müde, ___ ich habe schlecht geschlafen. (٢) Zuerst esse ich, ___ lerne ich. (٣) Trinkst du Tee ___ Kaffee? (٤) Ich möchte kommen, ___ ich habe keine Zeit. (٥) Ich lerne Deutsch ___ meine Frau lernt Englisch.`,
+**لماذا هذه:** مثل هذه التعليمات تجدها في أوراق الامتحان وفي كتب الدورات. و (٤) مهمة جدًا: في Hören Teil 2 [[einmal]] (مرة)، وفي Teil 1 و 3 [[zweimal]] (مرتين).` },
+            { lvl: 'تطبيق', t: R`**Ergänzen Sie: und, aber, oder, denn oder dann.** (أكمل، وكل كلمة مرة واحدة) (١) Ich bin müde, ___ ich habe schlecht geschlafen. (٢) Zuerst esse ich, ___ lerne ich. (٣) Trinkst du Tee ___ Kaffee? (٤) Ich möchte kommen, ___ ich habe keine Zeit. (٥) Ich lerne Deutsch ___ meine Frau lernt Englisch.`,
               done: R`الخمس صحيحة، وترتيب الكلام بعد [[dann]] صحيح`,
               sol: R`~~~de
 Ich bin müde, denn ich habe schlecht geschlafen.
@@ -1553,7 +1555,7 @@ Ich lerne Deutsch und meine Frau lernt Englisch.
               done: R`الأسئلة الخمسة صحيحة ومهذّبة`,
               sol: R`~~~de
 Was bedeutet „Termin“?
-Wie sagt man „ميعاد“ auf Deutsch?
+Wie sagt man „موعد“ auf Deutsch?
 Können Sie bitte langsamer sprechen?
 Auf welcher Seite sind wir?
 Wie schreibt man das?
@@ -1578,8 +1580,8 @@ Omar Said
 **قيّم نفسك:** هل كتبت النقاط الثلاث؟ هل جاء الفعل بعد [[denn]] في المكان الثاني؟ هل فيها تحية وختام؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Satzverbindungen (und، oder، aber، denn، dann) و Reflexivpronomen (Wir sehen uns morgen) (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Unterricht (١٥ هدفًا، ص ١٤٩–١٥١)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Satzverbindungen (und، oder، aber، denn، dann) (ص ١٠٥) و Reziprokpronomen (Wir sehen uns morgen) (ص ١٠٤)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Unterricht (١٥ هدفًا في A1، ص ١٤٨–١٥٠)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "Goethe-Zertifikat A1: Übungssatz 01 (التعليمات الحقيقية لكل جزء)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
             { t: "DWDS: denn", url: "https://www.dwds.de/wb/denn" },
             { t: "DWDS: bedeuten", url: "https://www.dwds.de/wb/bedeuten" },
@@ -1601,9 +1603,9 @@ Omar Said
 | [[einladen]] (يدعو) | [[die Einladung]] (الدعوة) | | |
 | [[spielen]] (يلعب) | | [[der Spieler]] (اللاعب) | [[die Spielerin]] |
 | [[anmelden]] (يسجّل) | [[die Anmeldung]] (التسجيل) | | |
-| [[fahren]] (يقود) | [[die Fahrt]] (الرحلة) | [[der Fahrer]] (السائق) | [[die Fahrerin]] |
+| [[fahren]] (يقود) | [[die Fahrt]] (الرحلة، بلا -ung) | [[der Fahrer]] (السائق) | [[die Fahrerin]] |
 
-كل هذه الكلمات تعلّمتها في وحدات مختلفة. وهذا الدرس يريك أنها عائلة واحدة.
+كل هذه الكلمات تعلّمتها في وحدات مختلفة. وهذا الدرس يريك أن كل صف منها عائلة واحدة. (و [[der Bewohner]] من [[bewohnen]]، أي يسكن بيتًا أو شقة بعينها.)
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? Eine Frau fährt den Bus. Sie ist ___. || امرأة تقود الحافلة. هي ___.
@@ -1611,7 +1613,7 @@ Omar Said
 - die Fahrerin *
 - der Fahrer
 > المرأة التي تقود ← [[die Fahrerin]].
-? Ich habe eine ___ zur Party bekommen. || وصلتني دعوة إلى الحفلة.
+? Ich habe eine ___ zur Party bekommen. || وصلتني ___ إلى الحفلة.
 - Einladung *
 - Einlader
 - Einladerin
@@ -1620,7 +1622,7 @@ Omar Said
 
 ## -ung: الشيء أو العملية، ودائمًا die
 
-الفعل بدون [[-en]] + [[-ung]] = اسم الشيء. والقاعدة الذهبية: **كل كلمة تنتهي بـ -ung أداتها die**، وجمعها [[-ungen]].
+الفعل بدون [[-en]] + [[-ung]] = اسم الشيء. والقاعدة الذهبية: **كل اسم مبني من فعل بـ -ung أداته die**، وجمعه [[-ungen]].
 
 ~~~de
 wohnen – die Wohnung || يسكن ← الشقة
@@ -1638,7 +1640,7 @@ Wie ist [die] Bestellung? Alles richtig? || كيف الطلب؟ هل كل شيء
 
 ## -er: الشخص أو الشيء الذي يفعل، ودائمًا der
 
-الفعل بدون [[-en]] + [[-er]] = مَن يقوم بالفعل. وأداته **der**، وجمعه مثل مفرده: [[der Lehrer, die Lehrer]].
+الفعل بدون [[-en]] + [[-er]] = مَن يقوم بالفعل. وأداته **der**، وجمعه مثل مفرده: [[der Lehrer, die Lehrer]]. لكن ليست كل كلمة آخرها -er من هذا النوع: [[das Zimmer]] و [[die Nummer]] و [[das Fenster]] ليست مبنية من فعل، فاحفظ أداتها.
 
 ~~~de
 lehren – der Lehrer || يدرّس ← المعلّم
@@ -1662,7 +1664,7 @@ verkaufen – der Verkäufer || يبيع ← البائع
 | [[die Haustür]] (باب البيت) | [[das Haus]] + [[die Tür]] | [[die Tür]] |
 | [[der Zahnarzt]] (طبيب الأسنان) | [[der Zahn]] + [[der Arzt]] | [[der Arzt]] |
 | [[das Passfoto]] (صورة جواز السفر) | [[der Pass]] + [[das Foto]] | [[das Foto]] |
-| [[die Reisegruppe]] (مجموعة سفر) | [[reisen]] + [[die Gruppe]] | [[die Gruppe]] |
+| [[die Reisegruppe]] (مجموعة سفر) | [[die Reise]] + [[die Gruppe]] | [[die Gruppe]] |
 | [[das Wohnzimmer]] (غرفة المعيشة) | [[wohnen]] + [[das Zimmer]] | [[das Zimmer]] |
 
 فإذا قابلت كلمة طويلة لا تعرفها، **قسّمها من الآخر**: [[Fahrkartenautomat]] = [[Fahrkarte]] (تذكرة) + [[Automat]] (آلة) = آلة التذاكر، وأداتها [[der]] من [[der Automat]].
@@ -1700,7 +1702,7 @@ glücklich – unglücklich || سعيد ← تعيس
 
 | | المعنى | مثال |
 |---|---|---|
-| [[-los]] | **بدون** | [[die Arbeit]] ← [[arbeitslos]] (بلا عمل)، [[kosten]] ← [[kostenlos]] (مجاني) |
+| [[-los]] | **بدون** | [[die Arbeit]] ← [[arbeitslos]] (بلا عمل)، [[die Kosten]] (التكاليف) ← [[kostenlos]] (مجاني) |
 | [[-bar]] | **يمكن فعله** | [[erreichen]] ← [[erreichbar]] (يمكن الوصول إليه)، [[zahlen]] ← [[zahlbar]] (يمكن دفعه) |
 
 ~~~de
@@ -1741,7 +1743,7 @@ Erwachsene zahlen zehn Euro, Kinder fünf. || الكبار يدفعون ١٠ ي�
 - blauhell
 - hell blau
 > [[hell]] + اللون في كلمة واحدة ← [[hellblau]].
-? Im Zug hört man: „Liebe ___, wir kommen in fünf Minuten in Köln an.“ || في القطار تسمع: «أيها المسافرون الأعزاء، سنصل إلى كولونيا بعد خمس دقائق.»
+? Im Zug hört man: „Liebe ___, wir kommen in fünf Minuten in Köln an.“ || في القطار تسمع: «أعزاءنا ___، سنصل إلى كولونيا بعد خمس دقائق.»
 - Reisende *
 - Reisen
 - Reise
@@ -1847,9 +1849,9 @@ f: Ich bin immer erreichbar.
 ~~~`,
           deep: {
             why: R`لن تستطيع أن تحفظ كل كلمة وحدها. لكن إذا عرفت هذه الأجزاء، فكل كلمة جديدة تفتح لك ٣ أو ٤ كلمات. وفي قائمة Goethe A1 بند «Wortbildung» بالاسم: [[-er]] و [[-ung]] و [[-in]]، والكلمات المركّبة، و [[un-]]/[[-los]]/[[-bar]]، و [[hellblau]]، و [[der Reisende]]. وفي الامتحان يمتلئ Lesen بكلمات مركّبة طويلة، ومن يعرف كيف يقسّمها يفهمها بلا قاموس.`,
-            how: R`فعل + [[-ung]] ← اسم الشيء، و **die** دائمًا. فعل + [[-er]] ← مَن يفعل، و **der** دائمًا، و + [[-in]] للمرأة. الكلمة المركّبة: الأداة من الكلمة **الأخيرة**. [[un-]] = عكس، و [[-los]] = بدون، و [[-bar]] = يمكن. [[hell-]]/[[dunkel-]] + لون. والصفة أو الفعل حين يصبح اسمًا يتغير مثل الصفة: [[der Reisende]]، [[ein Reisender]].`,
+            how: R`فعل + [[-ung]] ← اسم الشيء، و **die** دائمًا. فعل + [[-er]] ← مَن يفعل، و **der** دائمًا (أما [[das Zimmer]] و [[die Nummer]] فليستا من فعل)، و + [[-in]] للمرأة. الكلمة المركّبة: الأداة من الكلمة **الأخيرة**. [[un-]] = عكس، و [[-los]] = بدون، و [[-bar]] = يمكن. [[hell-]]/[[dunkel-]] + لون. والصفة أو الفعل حين يصبح اسمًا يتغير مثل الصفة: [[der Reisende]]، [[ein Reisender]].`,
             when: R`حين تقابل كلمة طويلة: قسّمها من الآخر وابحث عن الأجزاء التي تعرفها. وحين تحتاج إلى كلمة لا تعرفها: جرّب أن تبنيها ([[Abfahrtszeit]] = [[Abfahrt]] + [[Zeit]])، وغالبًا سيفهمك الألماني.`,
-            mistakes: R`- [[der Wohnung]]: كل كلمة بـ [[-ung]] أداتها [[die]].
+            mistakes: R`- [[der Wohnung ist schön]]: كل اسم مبني بـ [[-ung]] أداته [[die]].
 - [[die Lehrer]] للمرأة: المرأة [[die Lehrerin]]، و [[die Lehrer]] جمع.
 - [[das Haustür]]: الأداة من الكلمة الأخيرة ← [[die Haustür]].
 - [[nicht möglich]] صحيحة، لكن [[unmöglich]] أقوى (مستحيل).
@@ -1892,8 +1894,8 @@ Du kannst mich immer anrufen. Ich bin immer erreichbar.
 Das geht nicht! Das ist unmöglich!
 ~~~
 
-**لماذا:** «بلا مال» ← [[kosten]] + [[-los]]. «بلا عمل» ← [[Arbeit]] + [[-los]]. «غير معروف» ← [[un-]] + [[bekannt]]. «يمكن الوصول إليه» ← [[erreichen]] + [[-bar]]. «غير ممكن» ← [[un-]] + [[möglich]].` },
-            { lvl: 'تطبيق', t: R`**Teilen Sie die Wörter.** (قسّم الكلمات وافهمها) هذه الكلمات لم ترها من قبل. قسّمها، واذكر معناها وأداتها: (١) die Abfahrtszeit (٢) das Kinderzimmer (٣) der Sprachkurs (٤) die Wohnungstür (٥) der Fahrkartenautomat`,
+**لماذا:** «بلا تكاليف» ← [[die Kosten]] + [[-los]]. «بلا عمل» ← [[Arbeit]] + [[-los]]. «غير معروف» ← [[un-]] + [[bekannt]]. «يمكن الوصول إليه» ← [[erreichen]] + [[-bar]]. «غير ممكن» ← [[un-]] + [[möglich]].` },
+            { lvl: 'تطبيق', t: R`**Teilen Sie die Wörter.** (قسّم الكلمات وافهمها) قسّم كل كلمة، واذكر معناها وأداتها: (١) Abfahrtszeit (٢) Kinderzimmer (٣) Sprachkurs (٤) Wohnungstür (٥) Fahrkartenautomat`,
               done: R`الخمس مقسّمة صحيحًا، والمعنى مفهوم، والأداة من الجزء الأخير`,
               sol: R`~~~text
 die Abfahrtszeit      = Abfahrt + Zeit          موعد المغادرة
@@ -1905,23 +1907,23 @@ der Fahrkartenautomat = Fahrkarte + Automat     آلة التذاكر
 
 **لماذا:** في كل كلمة الجزء الأخير هو «الشيء نفسه» وأداته، وما قبله يحدد «أيّ واحد». و [[s]] في [[Abfahrtszeit]] و [[Wohnungstür]] حرف ربط فقط. و [[Sprache]] تفقد [[e]] في [[Sprachkurs]]. لا يلزمك حفظ هذه القواعد، يكفي أن تعرف كيف تقسّم.` },
             { lvl: 'تحدي', t: R`**Schreiben Sie eine Stellenanzeige.** (اكتب إعلان عمل) اكتب إعلان عمل قصيرًا (من ٤ إلى ٥ جمل) لمتجر أو مطعم، تستخدم فيه ٦ كلمات على الأقل من الدرس: واحدة بـ [[-ung]]، وواحدة بـ [[-er]] أو [[-in]]، وكلمة مركّبة، وواحدة بـ [[un-]] أو [[-los]] أو [[-bar]].`,
-              done: R`من ٤ إلى ٥ جمل، و ٦ كلمات من الأنواع المطلوبة، وكل اسم بأداته الصحيحة`,
+              done: R`من ٤ إلى ٥ جمل، و ٦ كلمات من الأنواع المطلوبة، وكل أداة صحيحة`,
               sol: R`**نموذج للإجابة:**
 
 ~~~de
 Die Bäckerei Sonne sucht eine Verkäuferin oder einen Verkäufer. || مخبز «زونه» يبحث عن بائعة أو بائع.
-Sie haben Erfahrung und sind nie unfreundlich? || هل لديك خبرة ولا تكون غير لطيف أبدًا؟
+Sie haben Erfahrung und sind nie unfreundlich? || هل لديك خبرة ولا تكون غير لطيف أبدًا؟ (في الإعلانات الحقيقية يكتبون غالبًا: Sie sind freundlich)
 Die Arbeitszeit ist von sechs bis zwölf Uhr. || ساعات العمل من السادسة إلى الثانية عشرة.
 Kaffee und Brötchen sind für Mitarbeiter kostenlos. || القهوة والخبز مجانًا للموظفين.
 Wir sind ab acht Uhr telefonisch erreichbar. || يمكن الاتصال بنا هاتفيًا ابتداءً من الساعة الثامنة.
 ~~~
 
-**لماذا:** [[Erfahrung]] (-ung، [[die]])، و [[Verkäuferin]]/[[Verkäufer]] (-er و -in)، و [[Bäckerei]] و [[Arbeitszeit]] (مركّبة: [[die Zeit]] ← [[die Arbeitszeit]])، و [[unfreundlich]] و [[kostenlos]] و [[erreichbar]]. و [[eine Verkäuferin oder einen Verkäufer]] Akkusativ بعد [[suchen]].
+**لماذا:** [[Erfahrung]] (-ung، [[die]])، و [[Verkäuferin]]/[[Verkäufer]] (-er و -in)، و [[Arbeitszeit]] (مركّبة: [[die Zeit]] ← [[die Arbeitszeit]])، و [[unfreundlich]] و [[kostenlos]] و [[erreichbar]]. و [[eine Verkäuferin oder einen Verkäufer]] Akkusativ بعد [[suchen]].
 
 **قيّم نفسك:** هل في إعلانك الأنواع الأربعة من الكلمات؟ هل أداة كل كلمة مركّبة من الكلمة الأخيرة؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Wortbildung (Nomen auf -er und -ung، -in، Komposita، Partizip als Nomen، un-/-los/-bar، Farbkomposita)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Wortbildung (Nomen auf -er und -ung، -in، Komposita، Partizip als Nomen، un-/-los/-bar، Farbkomposita) (ص ١٠٥–١٠٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "DWDS: -ung", url: "https://www.dwds.de/wb/-ung" },
             { t: "DWDS: -los", url: "https://www.dwds.de/wb/-los" },
           ],
@@ -1930,7 +1932,7 @@ Wir sind ab acht Uhr telefonisch erreichbar. || يمكن الاتصال بنا �
           cmd: "Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2",
           title: "تدريب على الامتحان: رسالة رسمية، ورسائل الدوائر الحكومية، وبطاقات الخدمات، ويوم الامتحان",
           pre: ["dea1/Prüfung: Schreiben Teil 2, Hören Teil 3, Sprechen Teil 2", "dea1/Wie sagt man das auf Deutsch?"],
-          desc: R`آخر تدريب في A1 قبل الامتحانات التجريبية: **Schreiben Teil 2** برسالة رسمية إلى دائرة حكومية أو دورة ([[Sehr geehrte Damen und Herren]])، و **Hören Teil 3** برسائل من البلدية والبنك ومكتب البريد، و **Sprechen Teil 2** بموضوع «Dienstleistungen».
+          desc: R`تدريب على ثلاثة أجزاء من الامتحان: **Schreiben Teil 2** برسالة رسمية إلى دائرة حكومية أو دورة ([[Sehr geehrte Damen und Herren]])، و **Hören Teil 3** برسائل من البلدية والبنك ومكتب البريد، و **Sprechen Teil 2** بموضوع «Dienstleistungen».
 
 وفي النهاية: يوم الامتحان نفسه، ماذا تفعل من لحظة دخولك حتى خروجك.`,
           teach: R`## Schreiben Teil 2: رسالة رسمية
@@ -2000,7 +2002,7 @@ f: Hier ist die Sparkasse. Ihre neue Bankkarte ist fertig. Die alte Karte funkti
 - Die neue Karte ist fertig. * || البطاقة الجديدة جاهزة.
 - Man muss eine neue Karte bestellen. || يجب طلب بطاقة جديدة.
 
-m: Guten Tag, Volkshochschule. Der Kurs beginnt nicht am Montag, sondern am Mittwoch, um achtzehn Uhr in Raum zwölf. || طاب يومك، هنا مركز تعليم الكبار. لن تبدأ الدورة يوم الاثنين، بل يوم الأربعاء، في الساعة السادسة مساءً في الغرفة اثني عشر.
+m: Guten Tag, Volkshochschule. Der Kurs beginnt nicht am Montag, sondern am Mittwoch, um achtzehn Uhr in Raum zwölf. || طاب يومك، هنا مركز تعليم الكبار. لن تبدأ الدورة يوم الاثنين، بل يوم الأربعاء، في الساعة السادسة مساءً في القاعة رقم ١٢.
 ? Wann beginnt der Kurs? || متى تبدأ الدورة؟
 - am Montag um achtzehn Uhr || يوم الاثنين في الساعة السادسة مساءً
 - am Mittwoch um achtzehn Uhr * || يوم الأربعاء في الساعة السادسة مساءً
@@ -2012,12 +2014,12 @@ m: Guten Tag, Volkshochschule. Der Kurs beginnt nicht am Montag, sondern am Mitt
 ## Sprechen Teil 2: موضوع «Dienstleistungen»
 
 ~~~de
-Wo ist hier eine Bank? || بطاقة Bank
-Schickst du oft Pakete? || بطاقة Paket
-Was kostet ein Brief nach Ägypten? || بطاقة Brief
-Hast du einen Ausweis? || بطاقة Ausweis
-Wann hast du einen Termin beim Amt? || بطاقة Amt
-Wie ist deine Handynummer? || بطاقة Handy
+Wo ist hier eine Bank? || أين يوجد بنك هنا؟ (بطاقة Bank)
+Schickst du oft Pakete? || هل ترسل طرودًا كثيرًا؟ (بطاقة Paket)
+Was kostet ein Brief nach Ägypten? || كم سعر رسالة إلى مصر؟ (بطاقة Brief)
+Hast du einen Ausweis? || هل لديك بطاقة هوية؟ (بطاقة Ausweis)
+Wann hast du einen Termin beim Amt? || متى موعدك في الدائرة الحكومية؟ (بطاقة Amt)
+Wie ist deine Handynummer? || ما رقم هاتفك المحمول؟ (بطاقة Handy)
 ~~~
 
 ## يوم الامتحان
@@ -2028,7 +2030,7 @@ Wie ist deine Handynummer? || بطاقة Handy
 | الاستماع والقراءة والكتابة | نحو ٦٥ دقيقة متتالية، بلا قاموس ولا هاتف |
 | المحادثة | في مجموعة (حتى ٤)، نحو ١٥ دقيقة، ومعكم ممتحنان |
 | بداية المحادثة | [[Guten Tag!]] وتعرّف بنفسك إذا طلبوا |
-| إذا لم تفهم | [[Entschuldigung, können Sie das bitte wiederholen?]] (مسموح ولا تُخصم نقاط) |
+| إذا لم تفهم | [[Entschuldigung, können Sie das bitte wiederholen?]] (هذا مسموح، وأفضل من السكوت) |
 | النتيجة | ١٠٠ نقطة: ٧٥ للجزء الكتابي (استماع وقراءة وكتابة) و ٢٥ للمحادثة. تنجح بـ ٦٠ من المجموع، بشرط أن تدخل كل الأجزاء |
 
 ~~~de
@@ -2044,7 +2046,7 @@ Ich verstehe die Aufgabe nicht. Können Sie das bitte erklären? || لا أفه�
 - Ich sage nichts.
 - Ich frage: „Können Sie das bitte wiederholen?“ *
 - Ich gehe nach Hause.
-> طلب الإعادة مسموح ولا تُخصم عليه نقاط.
+> طلب الإعادة مسموح، وهو أفضل من السكوت.
 ? Was dürfen Sie in der Prüfung nicht benutzen? || ما الذي لا يُسمح لك باستعماله في الامتحان؟
 - einen Kuli
 - ein Wörterbuch *
@@ -2064,7 +2066,7 @@ Sehr geehrte Damen und Herren | السادة المحترمون (بداية ال
 ~~~
 `,
           deep: {
-            why: R`الرسالة الرسمية (إلى دائرة حكومية أو دورة) من أشهر مواقف Schreiben Teil 2، ورسائل الدوائر الحكومية من أشهر رسائل Hören Teil 3. ويوم الامتحان نفسه فيه أمور بسيطة تسبّب التوتر إن لم تعرفها (التوقيت، والمجموعة، وأنك تستطيع طلب الإعادة).`,
+            why: R`الرسالة الرسمية (إلى دائرة حكومية أو دورة) من المواقف التي قد تأتي في Schreiben Teil 2، وفي Hören Teil 3 تأتي رسائل هاتفية بعضها رسمي (عيادة أو شركة مثلًا). ويوم الامتحان نفسه فيه أمور بسيطة تسبّب التوتر إن لم تعرفها (التوقيت، والمجموعة، وأنك تستطيع طلب الإعادة).`,
             how: R`الرسمية: [[Sehr geehrte Damen und Herren]] ← النقاط الثلاث ← [[Mit freundlichen Grüßen]]. Hören Teil 3: اقرأ السؤال قبل الصوت، وانتبه للتصحيح ([[nicht …, sondern …]]، [[fällt aus]]). Sprechen Teil 2: كلمة البطاقة + الموضوع ← سؤال فيه فعل.`,
             when: R`[[Sehr geehrte …]] لأي جهة لا تعرف فيها أحدًا بالاسم. و [[Liebe Frau …]] لشخص تتعامل معه كل يوم. ويوم الامتحان: [[Können Sie das bitte wiederholen?]] فور أن تشعر أنك غير متأكد.`,
             mistakes: R`- [[Sehr geehrte Damen und Herren, Ich möchte …]]: بعد الفاصلة حرف صغير ← [[ich möchte]].
@@ -2085,7 +2087,7 @@ Liebe Frau Weber, … Viele Grüße
 Sehr geehrte Damen und Herren, … Mit freundlichen Grüßen
 ~~~
 
-**لماذا:** جهة لا تعرف فيها أحدًا بالاسم ← [[Sehr geehrte Damen und Herren]] و [[Mit freundlichen Grüßen]]. صديق ← [[Lieber]]. معلّمة تراها كل يوم ← [[Liebe Frau Weber]] مناسبة. وإذا عرفت اسم الموظف في الشركة: [[Sehr geehrte Frau …]] / [[Sehr geehrter Herr …]].` },
+**لماذا:** هذه بدايات وختامات مناسبة، وليست الوحيدة: للصديق مثلًا [[Hallo Jonas]] و [[Liebe Grüße]] صحيحتان أيضًا. جهة لا تعرف فيها أحدًا بالاسم ← [[Sehr geehrte Damen und Herren]] و [[Mit freundlichen Grüßen]]. صديق ← [[Lieber]]. معلّمة تراها كل يوم ← [[Liebe Frau Weber]] مناسبة. وإذا عرفت اسم الموظف في الشركة: [[Sehr geehrte Frau …]] / [[Sehr geehrter Herr …]].` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie eine E-Mail.** (Schreiben Teil 2 مرة أخرى) [[Sie haben Ihren Ausweis verloren. Schreiben Sie eine E-Mail an das Bürgeramt.]] النقاط: ماذا حدث؟ ماذا تحتاج؟ اسأل عن موعد.`,
               done: R`نحو ٣٠ كلمة، والنقاط الثلاث، والشكل الرسمي، و Perfekt في النقطة الأولى`,
               sol: R`~~~de
@@ -2099,13 +2101,13 @@ Nora Fawzi
 
 هذا نموذج للإجابة.
 
-**لماذا هكذا:** (١) [[ich habe … verloren]] Perfekt. (٢) [[Ich brauche einen neuen Ausweis]] (صفة قبل اسم، احفظها هكذا). (٣) [[Wann kann ich einen Termin bekommen?]] سؤال مع [[können]]. نحو ٢٥ كلمة، وهذا كافٍ.
+**لماذا هكذا:** (١) [[ich habe … verloren]] Perfekt. (٢) [[Ich brauche einen neuen Ausweis]] (صفة قبل اسم، احفظها هكذا). (٣) [[Wann kann ich einen Termin bekommen?]] سؤال مع [[können]]. الرسالة ٢٧ كلمة، والمطلوب نحو ٣٠.
 
 **قيّم نفسك:** هل كتبت النقاط الثلاث؟ هل البداية والختام رسميان؟ هل بدأ السطر بعد الفاصلة بحرف صغير؟` },
             { lvl: 'تطبيق', t: R`**Hören Sie und kreuzen Sie an.** (رسالة إضافية، مرتان فقط)
 
 ~~~hear
-f: Guten Tag, hier ist die Stadtbibliothek. Ihr Buch ist da. Sie können es ab Dienstag abholen. Wir haben von zehn bis neunzehn Uhr geöffnet. || طاب يومك، هنا مكتبة المدينة. وصل كتابك. يمكنك أن تستلمه ابتداءً من يوم الثلاثاء. نحن مفتوحون من العاشرة حتى السابعة مساءً.
+f: Guten Tag, hier ist die Stadtbibliothek. Ihr Buch ist da. Sie können es ab Dienstag abholen. Wir haben von zehn bis neunzehn Uhr geöffnet. || طاب يومك، هنا مكتبة المدينة. وصل كتابك. يمكنك أن تستلمه ابتداءً من يوم الثلاثاء. المكتبة مفتوحة من العاشرة صباحًا حتى السابعة مساءً.
 ? Ab wann kann man das Buch abholen? || ابتداءً من متى يمكن استلام الكتاب؟
 - ab Montag || من يوم الاثنين
 - ab Dienstag * || من يوم الثلاثاء
@@ -2138,9 +2140,9 @@ dein Karim
 **قيّم نفسك:** هل فيها Perfekt ثلاث مرات، واحدة مع [[sein]]؟ هل فيها [[denn]] و [[aber]]؟ هل استخدمت Dativ للمكان و Akkusativ للحركة؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Schreiben Teil 2 (ص ٣٧–٣٨)، و Hören Teil 3 (ص ٢٧)، و Sprechen (ص ٤٤)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Schreiben Teil 2 (ص ٣٨–٣٩)، و Hören Teil 3 (ص ٢٨)، و Sprechen (ص ٤٥–٥٣)، والنجاح (ص ٧)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Goethe-Zertifikat A1: Übungssatz 01 (امتحان تجريبي رسمي مجاني)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Unterricht، الامتحان (11.3، ص ١٥١)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Unterricht، الامتحان (11.3، ص ١٥٠)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
           ],
         },
       ],

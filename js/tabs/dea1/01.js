@@ -53,8 +53,8 @@ N, O, U, R, Punkt, S, A, I, D, at, M, A, I, L, Punkt, D, E || النقطة = Pun
 **لماذا هكذا:** [[Familienname]] هو اسم العائلة (آخر اسمك في جواز السفر)، و [[Vorname]] اسمك أنت. وفي الاستمارات الألمانية تأتي خانة العائلة أولًا غالبًا، فاقرأ اسم الخانة قبل أن تكتب. والعلامة @ تُقال [[at]] (وتُنطق «إت»)، والنقطة [[Punkt]].
 
 **الخطأ الشائع:** أن تكتب اسمك كله في [[Vorname]]، أو تكتب الجنسية ([[ägyptisch]]) في خانة [[Land]]: الخانة تطلب اسم البلد [[Ägypten]].` },
-        { lvl: 'متوسط', t: R`سجّل نفسك دقيقة كاملة`, what: R`سجّل نفسك (بالهاتف أو بزر «سجّل صوتك» في الدروس) وأنت تعرّف نفسك دقيقة كاملة بالكلمات المفتاحية في الامتحان: [[Name]]، [[Alter]]، [[Land]]، [[Wohnort]]، [[Sprachen]]، [[Beruf]]، [[Hobby]]. ثم استمع إلى التسجيل وقارنه بالنموذج.`,
-          done: R`التسجيل دقيقة، وفيه كل الكلمات المفتاحية، ولا توجد فيه وقفة أطول من ٣ ثوانٍ`,
+        { lvl: 'متوسط', t: R`سجّل نفسك وأنت تعرّف نفسك`, what: R`سجّل نفسك (بالهاتف أو بزر «سجّل صوتك» في الدروس) وأنت تعرّف نفسك بالكلمات المفتاحية في الامتحان، بجملة كاملة لكل كلمة: [[Name]]، [[Alter]]، [[Land]]، [[Wohnort]]، [[Sprachen]]، [[Beruf]]، [[Hobby]]. ثم استمع إلى التسجيل وقارنه بالنموذج.`,
+          done: R`في التسجيل جملة لكل كلمة من الكلمات السبع، ولا توجد فيه وقفة أطول من ٣ ثوانٍ (النموذج أقل من ٢٠ ثانية، ومدة الجزء الأول كله في Goethe نحو ٨٠ ثانية لكل شخص)`,
           sol: R`**نموذج بالصوت** (ليلى، شخصية متخيَّلة):
 
 ~~~de Layla=f
@@ -71,30 +71,30 @@ Layla: Mein Hobby ist Fotografieren. || هوايتي التصوير.
 
 **قارن بتسجيلك:** استمع إلى النموذج ثم إلى تسجيلك، وضع علامة: (١) هل قلت كل الكلمات المفتاحية؟ (٢) هل توجد جملة بلا فعل؟ (٣) هل نطقت [[W]] في [[wohne]] مثل «ڤ» لا «و»؟ (٤) هل خرجت [[ch]] في [[ich]] خفيفة (لا «ش» ولا «خ»)؟` },
         { lvl: 'متوسط', t: R`حوار مع جار جديد`, what: R`انتقلت حديثًا إلى عمارة جديدة، وقابلت جارك على السلم. اكتب حوارًا من ٨ أسطر: تحية، وتعريف بنفسك، وسؤالان عنه، وردّ على سؤال منه، ووداع. استخدم [[Sie]] لأنه أول لقاء.`,
-          done: R`٨ أسطر، كلها بـ [[Sie]] (لا [[du]] ولا [[dich]])، والسؤالان بكلمة استفهام تبدأ بـ W، وينتهي الحوار بوداع`,
+          done: R`٨ أسطر، كلها بـ [[Sie]] (لا [[du]] ولا [[dich]])، وفيها سؤالان عن الجار (مثل [[Und Sie?]] أو [[Woher kommen Sie?]])، وينتهي الحوار بوداع`,
           sol: R`**نموذج:**
 
 ~~~de Herr_Lang=m Amr=m
 Amr: Guten Abend! Ich bin der neue Nachbar. || مساء الخير! أنا الجار الجديد.
 Herr_Lang: Guten Abend! Willkommen! Wie heißen Sie? || مساء الخير! أهلًا بك! ما اسمك؟
 Amr: Ich heiße Amr Nabil. Und Sie? || اسمي عمرو نبيل. وأنت؟
-Herr_Lang: Mein Name ist Lang, Peter Lang. Woher kommen Sie? || اسمي لانج، بيتر لانج. من أين أنت؟
+Herr_Lang: Mein Name ist Lang, Peter Lang. Woher kommen Sie? || اسمي لانغ، بيتر لانغ. من أين أنت؟
 Amr: Ich komme aus Ägypten. Wohnen Sie schon lange hier? || أنا من مصر. هل تسكن هنا منذ مدة طويلة؟
 Herr_Lang: Ja, schon zehn Jahre. || نعم، منذ عشر سنوات.
-Amr: Schön! Auf Wiedersehen, Herr Lang! || جميل! إلى اللقاء يا سيد لانج!
+Amr: Schön! Auf Wiedersehen, Herr Lang! || جميل! إلى اللقاء يا سيد لانغ!
 Herr_Lang: Auf Wiedersehen! Bis bald! || إلى اللقاء! أراك قريبًا!
 ~~~
 
 **لماذا هكذا:** هذا هدف في منهج دورات الاندماج: أن تعرّف نفسك لجيرانك ساكنًا جديدًا (12.4.1). ونخاطب الجار بـ [[Herr]] واسم العائلة، لا باسمه الأول. و [[schon lange]] و [[der neue Nachbar]] إضافة صغيرة تُفهم من الموقف، وستُشرح في وحدة السكن.
 
 **الخطأ الشائع:** [[Herr Peter]]: نخاطب الرجل باسم عائلته فقط: [[Herr Lang]].` },
-        { lvl: 'كبير', t: R`محاكاة «Sprechen Teil 1» كاملة بالوقت`, what: R`أدِّ الجزء الأول من امتحان المحادثة كما في الامتحان الحقيقي: (١) تعرّف نفسك بالكلمات المفتاحية في دقيقة، (٢) يطلب منك أحد أن تتهجّى كلمة (اطلب من صديقك أن يختار كلمة من البطاقات، أو اخلط البطاقات واسحب واحدة)، (٣) يطلب منك أحد رقمًا (رقم هاتفك أو رقم بيتك). سجّل كل شيء، وقيّم نفسك بمعايير Goethe في درس الامتحان، وقارن نصك بالنموذج هناك.`,
+        { lvl: 'كبير', t: R`محاكاة «Sprechen Teil 1» كاملة بالوقت`, what: R`أدِّ الجزء الأول من امتحان المحادثة كما في الامتحان الحقيقي: (١) تعرّف نفسك بالكلمات المفتاحية في أقل من دقيقة، (٢) يطلب منك أحد أن تتهجّى كلمة (اطلب من صديقك أن يختار كلمة من البطاقات، أو اخلط البطاقات واسحب واحدة)، (٣) يطلب منك أحد رقمًا (رقم هاتفك أو رقم بيتك). سجّل كل شيء، وقيّم نفسك بمعايير Goethe في درس الامتحان، وقارن نصك بالنموذج هناك.`,
           done: R`التسجيل فيه الأجزاء الثلاثة، وقيّمت نفسك من ٣ نقاط، وصحّحت كل خطأ وجدته ثم سجّلت مرة أخرى`,
           sol: R`**الامتحان بالترتيب، والنموذج بالصوت:**
 
 ~~~de Prüfer=m Karim=m
 Prüfer: Bitte stellen Sie sich vor. || عرّف نفسك من فضلك.
-Karim: Mein Name ist Karim Mansour. Ich bin 24 Jahre alt. Ich komme aus Ägypten und wohne jetzt in Leipzig. Ich spreche Arabisch, Englisch und ein bisschen Deutsch. Ich bin Student. Mein Hobby ist Fußball. || اسمي كريم منصور. عمري ٢٤ سنة. أنا من مصر، وأسكن الآن في لايبزيج. أتكلم العربية والإنجليزية وقليلًا من الألمانية. أنا طالب. هوايتي كرة القدم.
+Karim: Mein Name ist Karim Mansour. Ich bin 24 Jahre alt. Ich komme aus Ägypten und wohne jetzt in Leipzig. Ich spreche Arabisch, Englisch und ein bisschen Deutsch. Ich bin Student. Mein Hobby ist Fußball. || اسمي كريم منصور. عمري ٢٤ سنة. أنا من مصر، وأسكن الآن في لايبزيغ. أتكلم العربية والإنجليزية وقليلًا من الألمانية. أنا طالب. هوايتي كرة القدم.
 Prüfer: Danke. Buchstabieren Sie bitte Ihren Namen. || شكرًا. تهجَّ اسمك من فضلك.
 Karim: M, A, N, S, O, U, R. || (يتهجّى اسم عائلته حرفًا حرفًا)
 Prüfer: Und wie ist Ihre Telefonnummer? || وما رقم هاتفك؟
@@ -162,13 +162,13 @@ Tarek: Tschüss! || مع السلامة!
 
 لاحظ الفرق: مع المعلّمة [[Frau Weber]] و [[Ihnen]]، ومع ميا اسمها الأول و [[dir]]. وهذا هو الفرق بين صيغة الاحترام والخطاب العادي، ويشبه في العربية أن تقول للمعلّمة «أستاذة» وأن تنادي صديقتك باسمها.
 
-**ما هذه الـ [['s]] في [[Wie geht's?]]؟** هي [[es]] مختصرة. الجملة كاملة [[Wie geht es?]]، وعندما نتكلم بسرعة يسقط حرف [[e]] فتصير «جيتس»، والفاصلة الصغيرة [[']] تحلّ مكان الحرف الذي سقط. التفاصيل في القاعدة ٣ أدناه.
+**ما هذه الـ [['s]] في [[Wie geht's?]]؟** هي [[es]] مختصرة. الجملة كاملة [[Wie geht es?]]، وعندما نتكلم بسرعة يسقط حرف [[e]] فتصير «جيتس» (الجيم هنا كما في [[go]] الإنجليزية)، والفاصلة الصغيرة [[']] تحلّ مكان الحرف الذي سقط. التفاصيل في القاعدة ٣ أدناه.
 
 **هل تسمع [[Ihnen]] في التسجيل العادي قصيرة، مثل «إين'ن»؟** هذا طبيعي. من يتكلم الألمانية بسرعة يبتلع حرف [[e]] في آخر [[-en]]، فتلتصق النونان. التسجيل البطيء 🐢 يقول كل حرف لتتعلم منه، والعادي هو ما ستسمعه في الشارع. والكتابة لا تتغير: تكتب [[Ihnen]] وتقولها. ولا تخلط بينها وبين [[ihn]] (ضمير الغائب، كلمة مختلفة تمامًا): [[Und Ihnen?]] معناها «وأنت؟» بصيغة الاحترام فقط. الشرح الكامل في درس النطق، في جزء «آخر الكلمة».
 
 ~~~fill Ergänzen Sie. (أكمل)
 Guten [Morgen], Frau Weber! || صباح الخير يا سيدة ڤيبر!
-Danke, gut. Und [Ihnen]? || بخير، شكرًا. وأنت؟
+Danke, gut. Und [Ihnen]? || بخير، شكرًا. وأنت؟ (بصيغة الاحترام)
 Hallo, Mia! Wie [geht's/gehts]? || أهلًا يا ميا! كيف حالكِ؟
 Tschüss! Bis [morgen]! || مع السلامة! أراك غدًا!
 ~~~
@@ -212,7 +212,7 @@ grüßen | يُسلِّم على | m: Grüß deine Eltern von mir! | أبلغ و
 
 | الوقت | التحية | مع الأصدقاء |
 |---|---|---|
-| صباحًا حتى نحو الحادية عشرة | [[Guten Morgen!]] | [[Morgen!]] أو [[Hallo!]] |
+| صباحًا حتى الظهر تقريبًا | [[Guten Morgen!]] | [[Morgen!]] أو [[Hallo!]] |
 | من الظهر حتى المغرب | [[Guten Tag!]] | [[Hallo!]] |
 | في المساء | [[Guten Abend!]] | [[Hallo!]] أو [[Abend!]] |
 | عند الذهاب إلى النوم | [[Gute Nacht!]] | [[Gute Nacht!]] أو [[Nacht!]] |
@@ -243,14 +243,14 @@ grüßen | يُسلِّم على | m: Grüß deine Eltern von mir! | أبلغ و
 |---|---|
 | رسمي (موظف، طبيب، ممتحن) | [[Auf Wiedersehen!]] |
 | مع أي شخص تقريبًا (المتجر، الزملاء، الأصدقاء) | [[Tschüss!]] |
-| ستراه قريبًا | [[Bis morgen!]] (غدًا) أو [[Bis bald!]] (قريبًا) أو [[Bis später!]] (بعد قليل) |
+| ستراه قريبًا | [[Bis morgen!]] (غدًا) أو [[Bis bald!]] (قريبًا) أو [[Bis später!]] (لاحقًا، في اليوم نفسه غالبًا) |
 | في الهاتف في موقف رسمي | [[Auf Wiederhören!]] (نسمع، لا نرى) |
 
 ~~~fill Ergänzen Sie. (أكمل)
 Auf [Wiedersehen], Herr Klein! || إلى اللقاء يا سيد كلاين! (وجهًا لوجه، في المكتب)
 Auf [Wiederhören], Frau Weber! || إلى اللقاء يا سيدة ڤيبر! (في الهاتف)
 Tschüss, bis [bald]! || مع السلامة، أراك قريبًا!
-Bis [später]! || أراك بعد قليل!
+Bis [später]! || أراك لاحقًا!
 ~~~
 
 ## القاعدة ٣: «كيف حالك؟» والرد
@@ -328,7 +328,7 @@ Grüezi! || السلام عليكم (في سويسرا)
 ## النطق: ثلاثة أصوات تهمّ المتعلم العربي
 
 - [[ch]] بعد [[a]] و [[o]] و [[u]] مثل **خ** العربية تمامًا: [[Nacht]] «ناخت». وهذه ميزة لك، فالأجانب الآخرون يتعبون فيها.
-- [[W]] في الألمانية صوت **ڤ** (مثل V في الإنجليزية)، لا «و»: [[Wie]] «ڤي»، و [[Wiedersehen]] «ڤيدرزيهن». إذا قلت «وي» فستُفهم، لكنك ستبدو أجنبيًا.
+- [[W]] في الألمانية صوت **ڤ** (مثل V في الإنجليزية)، لا «و»: [[Wie]] «ڤي»، و [[Wiedersehen]] «ڤيدازيين». إذا قلت «وي» فستُفهم، لكنك ستبدو أجنبيًا.
 - [[ü]] في [[Tschüss]]: قل «إي» وشفتاك مستديرتان كأنك ستقول «أو». جرّب مع السلحفاة عدة مرات.
 
 ## قلها بصوتك
@@ -366,7 +366,7 @@ f: Tschüss, bis bald!
             mistakes: R`- [[Gute Nacht]] تحيةً في المساء: خطأ، فهي «تصبح على خير».
 - [[Guten Morgen]] في الثالثة عصرًا: سيضحك الناس ويصحّحون لك: [[Guten Tag]].
 - أن تردّ على [[Wie geht es Ihnen?]] بـ [[Und dir?]]: خلطت الرسمي بغير الرسمي. الصحيح [[Und Ihnen?]].
-- أن تكتب [[Tschüs]] أو [[Tschüß]]: الشكلان موجودان، لكن الأكثر استعمالًا اليوم [[Tschüss]].
+- أن تكتب [[Tschüß]]: كتابة قديمة لم تعد صحيحة منذ إصلاح الإملاء سنة ١٩٩٦. الصحيح [[Tschüss]] أو [[Tschüs]] (في Duden الشكلان)، والأول أكثر استعمالًا.
 - [[Danke, gut]] دون أن تعيد السؤال: ليس خطأً، لكن [[Und Ihnen?]] هي الأدب المعتاد.`
           },
           try: R`طوال يومك اليوم، كلما حيّيت أحدًا أو ودّعته بالعربية، قل في ذهنك الجملة الألمانية المناسبة للوقت وللشخص. وفي النهاية سجّل نفسك في «قلها بصوتك» وقارن بالأصل.`,
@@ -403,7 +403,7 @@ Gut, danke. Und Ihnen? || (٤) بخير، شكرًا. وأنت؟ (الممتحن
 
 **لماذا:** (٣) هو الخطأ الذي لا ينتبه إليه أحد: في الألمانية **كل اسم يُكتب بحرف كبير**، و [[Morgen]] هنا اسم (الصباح). وهذا يُحسب في الكتابة وفي الإملاء في الامتحان.` },
             { lvl: 'تحدي', t: R`**حواران من تأليفك:** اكتب حوارًا رسميًا (٤ أسطر) مع موظفة في البنك الساعة العاشرة صباحًا، وحوارًا غير رسمي (٤ أسطر) مع صديقك في المساء. ثم قل الاثنين بصوت عالٍ وسجّلهما.`,
-              done: R`في الحوار الرسمي [[Ihnen]] و [[Auf Wiedersehen]]، وفي غير الرسمي [[dir]] أو [[Wie geht's]] و [[Tschüss]]، والتحيات مناسبة للوقت`,
+              done: R`في الحوار الرسمي [[Ihnen]]، وفي غير الرسمي [[dir]] أو [[Wie geht's]] و [[Tschüss]]، والتحيات مناسبة للوقت`,
               sol: R`**نموذج:**
 
 ~~~de Bankangestellte=f Omar=m في البنك، الساعة العاشرة صباحًا
@@ -434,8 +434,8 @@ Omar: Tschüss! || مع السلامة!
 **القاعدة:** المعنى واحد («كيف حالك؟»)، لكن [[Wie geht es Ihnen?]] لمن تخاطبه بصيغة الاحترام [[Sie]]، و [[Wie geht's?]] للصديق والعائلة. و [[Wie geht's?]] هي [[Wie geht es?]] مختصرة، دون [[dir]].` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Prüfungsziele, Testbeschreibung (Sprachhandlungen: soziale Konventionen، ص ٥٥ وما بعدها)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: D 1.1 و D 1.6 (ص ٥٥ و ٥٧)، و D 2.1 (ص ٥٧)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Goethe-Zertifikat A1: Prüfungsziele, Testbeschreibung (Sprachhandlungen: soziale Konventionen، ص ٥٦ وما بعدها)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: D 1.1 و D 1.6 (ص ٥٤ و ٥٦)، و D 2.1 (ص ٥٦)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "DWDS: Tschüss", url: "https://www.dwds.de/wb/tsch%C3%BCss" },
             { t: "DWDS: Grüß Gott", url: "https://www.dwds.de/wb/Gr%C3%BC%C3%9F%20Gott" },
             { t: "Easy German: Greetings & Farewells in Slow German", url: "https://www.youtube.com/watch?v=aRlakaPVrEw" },
@@ -572,7 +572,7 @@ Wer (sein) [seid] ihr? || مَن أنتم؟
 إذا قال لك أحد [[Sag ruhig du!]] أو [[Wir können uns duzen.]] فهو يعرض عليك [[du]]. والأكبر سنًّا أو الأعلى في العمل هو الذي يعرض عادةً. (D 1.4 في منهج الاندماج: أن تعرض [[du]] وتردّ على العرض.)
 
 ~~~de Frau_Weber=f Tarek=m عرض «du»
-Frau_Weber: Wir können uns duzen. Ich bin Anna. || يمكننا أن نتخاطب بـ «du». أنا آنّا.
+Frau_Weber: Wir können uns duzen. Ich bin Anna. || يمكننا أن نتخاطب بـ «du». أنا آنا.
 Tarek: Gern! Ich bin Tarek. || بكل سرور! أنا طارق.
 ~~~
 
@@ -724,7 +724,7 @@ Karim: Und das sind Yusuf und Lisa. || وهذان يوسف وليزا.
           ],
           ref: [
             { t: "Goethe-Zertifikat A1: Prüfungsziele (Grammatik: Verb، Personalpronomen، ص ١٠٠ وما بعدها)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: D 1.2 و D 1.4 (ص ٥٥ و ٥٦)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: D 1.2 و D 1.4 (ص ٥٤ و ٥٥)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "Wiktionary: Flexion von sein", url: "https://de.wiktionary.org/wiki/Flexion:sein" },
             { t: "Wiktionary: Flexion von heißen", url: "https://de.wiktionary.org/wiki/Flexion:hei%C3%9Fen" },
             { t: "DWDS: duzen", url: "https://www.dwds.de/wb/duzen" },
@@ -757,7 +757,7 @@ Können Sie das bitte [buchstabieren]? || هل يمكنك أن تتهجّاه م
 
 ## أسماء الحروف
 
-استمع إلى كل سطر، وردّد بعد الصوت. الحروف التي تختلف عن الإنجليزية عليها ⚠ في الجدول أدناه.
+استمع إلى كل سطر، وردّد بعد الصوت. وأكثر أسماء الحروف اختلافًا عن الإنجليزية في الجدول أدناه، وعليها ⚠.
 
 ~~~de الحروف
 A, B, C, D, E, F, G
@@ -777,7 +777,7 @@ V, W, X, Y, Z
 | [[U]] | أو | ⚠ لا «يو» |
 | [[V]] | فاو | ⚠ |
 | [[W]] | ڤيه | ⚠ لا «دبليو» |
-| [[Y]] | إبسيلون | |
+| [[Y]] | إبسيلون | ⚠ لا «واي» |
 | [[Z]] | تسِت | ⚠ لا «زِد» |
 | [[ß]] | إس تسِت | (Eszett) |
 | [[Ä]] / [[Ö]] / [[Ü]] | كما تُنطق في الكلمة | ويمكن أن تقول [[A Umlaut]] |
@@ -812,19 +812,19 @@ V, W, X, Y, Z
 - الحرف الكبير لا يلزم أن تقوله، إلا إذا كان مهمًّا (في كلمة المرور مثلًا: [[großes M]]).
 - البريد الإلكتروني: العلامة [[@]] اسمها [[at]] (تُنطق «إت»)، والنقطة [[Punkt]]، والشرطة [[Bindestrich]]، والشرطة السفلية [[Unterstrich]].
 
-~~~de إيميل
+~~~de البريد الإلكتروني
 N, O, U, R, Punkt, S, A, I, D, at, M, A, I, L, Punkt, D, E
 ~~~
 
 ~~~fill Ergänzen Sie. (أكمل)
 Hassan: H, A, [zwei S/Doppel-S], A, N. || اسم حسن، وفيه حرفا S متتاليان.
-Anna: A, [zwei N/Doppel-N], A. || اسم آنّا، وفيه حرفا N متتاليان.
+Anna: A, [zwei N/Doppel-N], A. || اسم آنا، وفيه حرفا N متتاليان.
 nour.said@mail.de: N, O, U, R, [Punkt], S, A, I, D, [at], M, A, I, L, Punkt, D, E. || بريد نور سعيد الإلكتروني.
 ~~~
 
 ## في الهاتف: «A wie Aachen»
 
-في الهاتف تختلط الحروف (B و P، و M و N)، فيقولون كلمة لكل حرف: [[M wie München]] (M كما في ميونخ). القائمة الرسمية الجديدة في ألمانيا (DIN 5009 منذ ٢٠٢٢) أسماء مدن، والقديمة أسماء أشخاص وما زالت تُسمع كثيرًا:
+في الهاتف تختلط الحروف (B و P، و M و N)، فيقولون كلمة لكل حرف: [[M wie München]] (M كما في ميونخ). القائمة الرسمية الجديدة في ألمانيا (DIN 5009 منذ ٢٠٢٢) أسماء مدن، والقديمة أغلبها أسماء أشخاص وما زالت تُسمع كثيرًا:
 
 | الحرف | الجديدة (٢٠٢٢) | القديمة |
 |---|---|---|
@@ -837,8 +837,8 @@ nour.said@mail.de: N, O, U, R, [Punkt], S, A, I, D, [at], M, A, I, L, Punkt, D, 
 | [[S]] | [[Salzwedel]] | [[Samuel]] |
 | [[U]] | [[Unna]] | [[Ulrich]] |
 
-~~~de بالتليفون
-M wie München, A wie Aachen, N wie Nürnberg. || M كما في ميونخ، A كما في آخن، N كما في نورنبيرج.
+~~~de في الهاتف
+M wie München, A wie Aachen, N wie Nürnberg. || M كما في ميونخ، A كما في آخن، N كما في نورنبرغ.
 ~~~
 
 لا يلزم أن تحفظ القائمة كلها في A1. المهم أن تفهم الجملة حين تسمعها، وأن تستطيع أن تقول [[M wie …]] بأي مدينة أو اسم تعرفه.
@@ -897,14 +897,14 @@ der Punkt, die Punkte | النقطة | Nour Punkt Said. | نور نقطة سعي
 - [[R]] الألمانية من الحلق، قريبة من **غ** خفيفة، لا «ر» العربية المكرّرة: [[Rostock]]. وفي آخر الكلمة تصير قريبة من «آ»: [[Lehrer]] «ليرا».
 - [[Z]] = **تس** دائمًا: [[Zahl]] «تسال». وهذا من أكثر الحروف التي يخطئ فيها العرب (ينطقونه زايًا).
 - [[S]] قبل حرف متحرك = **ز**: [[Sie]] «زي»، و [[Salzwedel]] «زالتسڤيدل». أما [[ß]] و [[ss]] فـ **س**.
-- [[V]] غالبًا **ف**: [[Vater]] «فاتر»، و [[Völklingen]].
+- [[V]] غالبًا **ف**: [[Vater]] «فاتا»، و [[Völklingen]].
 - [[ö]] مثل «إيه» بشفتين مستديرتين، و [[ü]] مثل «إي» بشفتين مستديرتين.
 
 ## قلها بصوتك
 
 ~~~speak
 A, E, I, O, U || الحروف المتحركة
-J, V, W, Z || الحروف التي تختلف عن الإنجليزية
+J, V, W, Z || حروف تختلف أسماؤها كثيرًا عن الإنجليزية
 M, A, N, S, O, U, R || تهجئة «منصور»
 Können Sie das bitte buchstabieren? || هل يمكنك أن تتهجّاه؟
 Noch einmal, bitte. || مرة أخرى من فضلك.
@@ -958,7 +958,7 @@ J, E, N, A => Jena
 A, E, I, J, U, V, W, Z || آ، إيه، إي، يوت، أو، فاو، ڤيه، تسِت
 ~~~
 
-**لماذا:** هذه هي الحروف التي يختلف اسمها في الألمانية تمامًا عن الإنجليزية. و [[A]] و [[E]] و [[I]] بالذات تختلط، لأن [[E]] الألمانية مثل [[A]] الإنجليزية، و [[I]] الألمانية مثل [[E]] الإنجليزية.` },
+**لماذا:** هذه من أكثر الحروف التي يختلف اسمها في الألمانية عن الإنجليزية. و [[A]] و [[E]] و [[I]] بالذات تختلط، لأن [[E]] الألمانية مثل [[A]] الإنجليزية، و [[I]] الألمانية مثل [[E]] الإنجليزية.` },
             { lvl: 'تطبيق', t: R`**Buchstabieren Sie. (تهجَّ)** اكتب التهجئة كما ستقولها: (١) [[Hassan]] (٢) [[Yasmin]] (٣) [[Weiß]] (٤) [[Jülich]] (٥) [[zaid.ali@post.de]]`,
               done: R`كل تهجئة كاملة، وفيها [[zwei S]] و [[Eszett]] و [[Punkt]] و [[at]] في أماكنها`,
               sol: R`~~~de
@@ -989,12 +989,12 @@ U, zwei N, A || (٥) أونّا
 F wie Frankfurt, A wie Aachen, R wie Rostock, O wie Offenbach, U wie Unna, K wie Köln. || F كما في فرانكفورت، A كما في آخن، R كما في روستوك، O كما في أوفنباخ، U كما في أونّا، K كما في كولونيا. (تتهجّى اسمك بأسماء مدن ليتضح الحرف في الهاتف)
 ~~~
 
-**لماذا:** [[Aachen]] و [[Offenbach]] و [[Unna]] من قائمة DIN 5009 الجديدة (المدن). وفي الواقع تصلح أي كلمة تبدأ بالحرف، لكن الموظفين اعتادوا على هذه المدن. وإذا كان في اسمك [[ou]] فهما حرفان: [[O wie …, U wie …]].` },
+**لماذا:** المدن الست كلها من قائمة DIN 5009 الجديدة ([[Frankfurt]] و [[Rostock]] و [[Köln]] أيضًا، وإن لم تكن في جدولنا المختصر). وفي الواقع تصلح أي كلمة تبدأ بالحرف، لكن الموظفين اعتادوا على هذه المدن. وإذا كان في اسمك [[ou]] فهما حرفان: [[O wie …, U wie …]].` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Sprechen Teil 1 (ص ٤٤): تعرّف نفسك وتتهجّى", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Sprechen Teil 1 (ص ٤٥): تعرّف نفسك وتتهجّى", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Wikipedia: Buchstabiertafel (DIN 5009:2022 والقائمة القديمة و ÖNORM)", url: "https://de.wikipedia.org/wiki/Buchstabiertafel" },
-            { t: "Rahmencurriculum für Integrationskurse: A 4.2 (ص ٣٦) و 1.2.2 (ص ٧٧)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: A 4.2 (ص ٣٥) و 1.2.2 (ص ٧٦)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "DWDS: buchstabieren", url: "https://www.dwds.de/wb/buchstabieren" },
             { t: "Easy German: German Alphabet & Pronunciation", url: "https://www.youtube.com/watch?v=hAkxKMlYUI4" },
           ],
@@ -1009,6 +1009,8 @@ F wie Frankfurt, A wie Aachen, R wie Rostock, O wie Offenbach, U wie Unna, K wie
           teach: R`## لماذا النطق من أول يوم؟
 
 من يتعلم كلمة بنطق خاطئ يظل يقولها خطأً سنوات، ولن يصحّح له الألمان. وللعرب ميزة: حروف مثل [[ch]] الخشنة (= خ) و [[r]] (= غ خفيفة) موجودة في العربية. أما ما ينقصنا فهو: الحروف المستديرة ([[ö]] و [[ü]])، والفرق بين الطويل والقصير، وبعض الحروف التي تُنطق على غير شكلها.
+
+**كيف نكتب النطق بالعربية هنا؟** تقريبًا فقط: «ج» = [[g]] كما في [[go]] الإنجليزية (لأن «غ» الخفيفة هي [[r]])، و «ش» تُكتب أيضًا مكان [[ch]] الخفيفة، لأن العربية ليس فيها حرف لها. والمرجع دائمًا ما تسمعه.
 
 **نصيحة المعلّمين:** قل الكلمة أمام المرآة، وسجّل صوتك (زر 🎙 في «قلها بصوتك» أدناه)، واستمع إلى الأصل وإلى صوتك واحدًا بعد الآخر.
 
@@ -1078,7 +1080,7 @@ das Wa[ss]er || الماء (a قصيرة: ss أم ß؟)
 | [[eu]] و [[äu]] | «أوي» | [[heute]]، [[neun]]، [[Deutsch]]، [[Häuser]] |
 | [[au]] | «آو» | [[Haus]]، [[Frau]]، [[auch]] |
 
-**حيلة [[ei]] أم [[ie]]:** اقرأ **الحرف الثاني** باسمه في الإنجليزية. [[ei]] آخرها [[i]] = «آي»، و [[ie]] آخرها [[e]] = «إي». فـ [[Wein]] «ڤاين» (نبيذ)، و [[Wien]] «ڤين» (ڤيينا).
+**حيلة [[ei]] أم [[ie]]:** اقرأ **الحرف الثاني** باسمه في الإنجليزية. [[ei]] آخرها [[i]] = «آي»، و [[ie]] آخرها [[e]] = «إي». فـ [[Wein]] «ڤاين» (نبيذ)، و [[Wien]] «ڤين» (ڤيينا). **استثناء:** في آخر كلمات مثل [[Familie]] و [[Italien]] و [[Ferien]] تُنطق [[ie]] صوتين: «ي» ثم [[e]] خفيفة: [[Familie]] «فاميليِه».
 
 ~~~de
 mein – Miete || ـي (الخاص بي) – الإيجار
@@ -1109,7 +1111,7 @@ der Wein – Wien || النبيذ – ڤيينا
 |---|---|---|---|
 | **الخشنة** (ach-Laut) | بعد [[a]]، [[o]]، [[u]]، [[au]] | **خ** مثل العربية تمامًا | [[das Buch]]، [[acht]]، [[auch]]، [[der Bauch]] |
 | **الخفيفة** (ich-Laut) | بعد أي حرف آخر ([[i]]، [[e]]، [[ä]]، [[ö]]، [[ü]]، [[ei]]، [[eu]]، [[l]]، [[n]]، [[r]]) | **ليست «ش» ولا «خ»**: هواء خفيف من وسط اللسان | [[ich]]، [[nicht]]، [[die Milch]]، [[die Kirche]]، [[manchmal]] |
-| [[chs]] | | «كس» | [[sechs]]، [[der Fuchs]]، [[wachsen]] |
+| [[chs]] | (إلا [[nächste]]: من [[nah]]، فالـ ch فيها خفيفة وبعدها «ست») | «كس» | [[sechs]]، [[der Fuchs]]، [[wachsen]] |
 
 **كيف تقول الخفيفة:** قل «يـ» في «يس» دون صوت، هواءً فقط. أو قل «ش» وأبعد طرف لسانك خلف أسنانك السفلى. والشفتان مشدودتان إلى الخلف، لا إلى الأمام.
 
@@ -1140,7 +1142,7 @@ die Kirche – die Kirsche || الكنيسة – الكرز
 
 ## sch و st و sp
 
-- [[sch]] = **ش** دائمًا: [[die Schule]]، [[schön]]، [[der Tisch]].
+- [[sch]] = **ش**: [[die Schule]]، [[schön]]، [[der Tisch]]. لكن في [[bisschen]] ليست [[sch]]: الكلمة [[biss]] + [[chen]]، فتُنطق «س» ثم [[ch]] خفيفة، لا «بيشن».
 - [[st]] و [[sp]] **في أول الكلمة** (أو أول الجزء في الكلمة المركّبة) = «شت» و «شب»: [[die Straße]] «شتراسه»، [[stehen]]، [[die Sprache]] «شبراخه»، [[spielen]]، و [[verstehen]] «فِرشتيين».
 - **في الوسط أو الآخر** عادية: «ست» و «سب»: [[das Fenster]]، [[fest]]، [[du bist]]، [[der Kasten]].
 
@@ -1171,7 +1173,7 @@ spielen – du bist || يلعب (شب) – أنت تكون (ست)
 | [[z]] | **تس** دائمًا | [[der Zug]]، [[zehn]]، [[kurz]] |
 | [[j]] | **ي** | [[ja]]، [[das Jahr]] |
 | [[qu]] | **كڤ** | [[bequem]]، [[die Qualität]] |
-| [[y]] | **ü** في الكلمات الألمانية، و y في الأجنبية | [[der Typ]] «تُوب»، [[die Party]] |
+| [[y]] | مثل **ü** غالبًا، و «إي» في آخر الكلمات الإنجليزية | [[der Typ]] (مثل ü)، [[die Party]] «بارتي» |
 | [[s]] قبل حرف متحرك | **ز** | [[sieben]]، [[der Saft]]، [[die Reise]] |
 | [[s]] في الآخر | **س** | [[das Haus]]، [[das Glas]] |
 
@@ -1198,13 +1200,13 @@ spielen – du bist || يلعب (شب) – أنت تكون (ست)
 | النهاية | تُنطق | أمثلة |
 |---|---|---|
 | [[-er]] | **«آ»** خفيفة (الـ r لا تُنطق) | [[der Lehrer]] «ليرا»، [[der Vater]]، [[das Wasser]] |
-| [[-ung]] | «ونج»، والـ g خفيفة جدًا | [[die Wohnung]]، [[die Zeitung]] |
+| [[-ung]] | «ونج»: [[ng]] صوت واحد من الأنف كما في [[sing]] الإنجليزية، ولا تُسمع بعده «ج» ولا «ك» | [[die Wohnung]]، [[die Zeitung]] |
 | [[-tion]] | **«تسيون»** | [[die Station]]، [[die Information]] |
 | [[-en]] | في الكلام العادي تسقط الـ [[e]] | [[Ihnen]] «إين'ن»، [[haben]] «هابم»، [[gehen]] «جيين» |
 | [[-ig]] | **ich** (ch خفيفة) | [[zwanzig]]، [[billig]]، [[richtig]] |
 | [[b]]، [[d]]، [[g]] في الآخر | **ب ← پ، د ← ت، ج ← ك** | [[das Kind]] «كِنت»، [[der Tag]] «تاك»، [[gelb]] «جِلپ» |
 
-**[[b]]/[[d]]/[[g]] في الآخر:** تُنطق دون اهتزاز في الحلق، فتصير مثل [[p]]/[[t]]/[[k]]. فـ [[Rad]] (عجلة) و [[Rat]] (نصيحة) لهما الصوت نفسه تمامًا.
+**[[b]]/[[d]]/[[g]] في الآخر:** تُنطق دون اهتزاز في الحلق، فتصير مثل [[p]]/[[t]]/[[k]]. فـ [[Rad]] (عجلة) و [[Rat]] (نصيحة) لهما الصوت نفسه تمامًا. (ولا تنطبق القاعدة على [[-ung]] و [[-ig]]، ففي الجدول لكل منهما نطق آخر.)
 
 **لماذا يختلف البطيء 🐢 عن العادي؟** البطيء يقول كل حرف مكتوب لتتعلم شكل الكلمة. أما في الكلام العادي فالألمان يفعلون أمرين:
 
@@ -1313,7 +1315,7 @@ der Ofen | الفرن | Die Pizza ist im Ofen. | البيتزا في الفرن.
 - الخلط بين [[ei]] و [[ie]]: [[Wein]] «ڤاين» و [[Wien]] «ڤين».
 - [[ch]] الخفيفة «ش»: [[ich]] ليست «إش» ولا «إك».
 - أن تنطق الـ h في [[sehen]] و [[gehen]].
-- [[sechzig]] «زِكستسيج» بصوت s: الصحيح «زِشتسيج»، دون [[s]] (وهذا خطأ منتشر جدًا).
+- [[sechzig]] «زِكستسيش» بصوت s: الصحيح «زِشتسيش»، دون [[s]] (وهذا خطأ منتشر جدًا).
 - أن تشدّد الـ r في آخر [[Lehrer]] و [[Vater]]: الصحيح «آ» خفيفة.`
           },
           try: R`خذ ١٠ كلمات من البطاقات التي تعلمتها، وقبل أن تسمعها اقرأها بصوتك بهذه القواعد، ثم اضغط زر الاستماع وقارن. والكلمات التي أخطأت فيها اكتبها، واكتب بجانبها القاعدة التي نسيتها.`,
@@ -1380,11 +1382,11 @@ EIN-kau-fen
 der Schwimmverein   شڤيم-فِراين     (sch = ش، w = ڤ، v = ف، ei = آي)
 die Spielstraße     شبيل-شتراسه      (sp و st في أول كل جزء، ie = إي)
 die Wiederholung    ڤيدا-هولونج      (ie = إي، -er = آ، h في أول المقطع تُنطق، -ung)
-wichtig             ڤِختيج           (w = ڤ، ch بعد i خفيفة، -ig = ich)
+wichtig             ڤِشتيش           (w = ڤ، ch بعد i خفيفة، -ig = ich)
 der Zeitungsständer تسايتونجس-شتِندا (z = تس، ei = آي، st في أول الجزء الثاني)
 ~~~
 
-**لماذا:** في الكلمات المركّبة يُقرأ كل جزء وحده، فـ [[st]] و [[sp]] في أول **أي جزء** تصيران «شت» و «شب» ([[Spiel|straße]]). وفي [[Wieder|holung]] تُنطق الـ [[h]] لأنها في أول الجزء الثاني. والكتابة بالعربية تقريبية، والأهم أن تسمع الكلمة بعد ذلك وتقارن.` },
+**لماذا:** في الكلمات المركّبة يُقرأ كل جزء وحده، فـ [[st]] و [[sp]] في أول **أي جزء** تصيران «شت» و «شب» ([[Spiel|straße]]). وفي [[Wieder|holung]] تُنطق الـ [[h]] لأنها في أول الجزء الثاني. والكتابة بالعربية تقريبية («ش» في [[wichtig]] مكان [[ch]] الخفيفة)، والأهم أن تسمع الكلمة بعد ذلك وتقارن.` },
           ],
           ref: [
             { t: "Goethe-Zertifikat A1: Bewertung Sprechen (النطق ضمن معايير المحادثة)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
@@ -1406,7 +1408,7 @@ der Zeitungsständer تسايتونجس-شتِندا (z = تس، ei = آي، st 
 Herr_Braun: Frau Khalil, woher kommen Sie? || سيدة خليل، من أين أنتِ؟
 Nadia: Ich komme aus Ägypten, aus Kairo. || أنا من مصر، من القاهرة.
 Herr_Braun: Und wo wohnen Sie jetzt? || وأين تسكنين الآن؟
-Nadia: Ich wohne in Hamburg. || أسكن في هامبورج.
+Nadia: Ich wohne in Hamburg. || أسكن في هامبورغ.
 Herr_Braun: Welche Sprachen sprechen Sie? || ما اللغات التي تتكلمينها؟
 Nadia: Ich spreche Arabisch, Englisch und ein bisschen Deutsch. || أتكلم العربية والإنجليزية وقليلًا من الألمانية.
 Ben: Ich komme aus der Schweiz. Ich spreche Französisch und Deutsch. || أنا من سويسرا. أتكلم الفرنسية والألمانية.
@@ -1423,7 +1425,7 @@ Ich komme aus der [Schweiz]. || أنا من سويسرا.
 
 ~~~words البلد والسكن واللغة
 kommen | يأتي | Ich komme aus Ägypten. | أنا من مصر.
-wohnen | يسكن | Ich wohne in Hamburg. | أسكن في هامبورج.
+wohnen | يسكن | Ich wohne in Hamburg. | أسكن في هامبورغ.
 sprechen | يتكلم | Ich spreche Arabisch. | أتكلم العربية.
 das Land, die Länder | البلد | Mein Land ist Ägypten. | بلدي مصر.
 die Stadt, die Städte | المدينة | Kairo ist eine Stadt. | القاهرة مدينة.
@@ -1435,7 +1437,7 @@ Englisch | الإنجليزية (اللغة) | Sprechen Sie Englisch? | هل ت�
 ein bisschen | قليلًا | Ich spreche ein bisschen Deutsch. | أتكلم الألمانية قليلًا.
 woher | من أين | Woher kommen Sie? | من أين أنت؟
 wo | أين | Wo wohnen Sie? | أين تسكن؟
-jetzt | الآن | Jetzt wohne ich in Hamburg. | الآن أسكن في هامبورج.
+jetzt | الآن | Jetzt wohne ich in Hamburg. | الآن أسكن في هامبورغ.
 ~~~
 
 ## كلمات إضافية: الناس والبلاد
@@ -1508,7 +1510,7 @@ Französisch | الفرنسية (اللغة) | m: Ich komme aus der Schweiz. Ich
 احفظ النهايات في سطر واحد: **e، st، t، en، t، en**. وهي نفسها في مئات الأفعال.
 
 ~~~fill Ergänzen Sie die Verben. (أكمل الأفعال)
-Ich (wohnen) [wohne] in Hamburg. || أسكن في هامبورج.
+Ich (wohnen) [wohne] in Hamburg. || أسكن في هامبورغ.
 Du (kommen) [kommst] aus Kairo. || أنت من القاهرة.
 Wir (lernen) [lernen] Deutsch. || نحن نتعلم الألمانية.
 Ihr (wohnen) [wohnt] in Bonn. || أنتم تسكنون في بون.
@@ -1587,7 +1589,7 @@ aus den USA, in den USA || أمريكا
 - im
 > مكان السكن بعد [[in]]. و [[im]] = [[in dem]]، ولا تأتي مع اسم مدينة.
 ? Mein Kollege wohnt ___ Irak. || زميلي يسكن في العراق.
-- in
+- in der
 - im *
 - aus dem
 > [[der Irak]] بأداة، و [[in dem]] تصير [[im]]. أما [[aus dem]] فمعناها «من».
@@ -1618,7 +1620,7 @@ aus den USA, in den USA || أمريكا
 
 ~~~speak
 Ich komme aus Ägypten. || أنا من مصر.
-Ich wohne jetzt in Hamburg. || أسكن الآن في هامبورج.
+Ich wohne jetzt in Hamburg. || أسكن الآن في هامبورغ.
 Ich spreche Arabisch und ein bisschen Deutsch. || أتكلم العربية وقليلًا من الألمانية.
 Woher kommen Sie? || من أين أنت؟
 Wo wohnst du? || أين تسكن؟
@@ -1667,7 +1669,7 @@ Sara spricht Französisch.
 ~~~
 
 **لماذا:** [[wohnen]] و [[kommen]] فعلان عاديان. و [[sprechen]] يصير [[sprichst]] مع [[du]] و [[spricht]] مع [[er/sie]] (وسارة = [[sie]]). وفي (٤) سؤال جوابه نعم أو لا، فالفعل في أول الجملة. **الخطأ الشائع:** [[du sprechst]].` },
-            { lvl: 'تطبيق', t: R`**Ordnen Sie.** (رتّب الكلمات في جملة) (١) [[in Berlin / ich / jetzt / wohne]] (ابدأ بـ [[Jetzt]]) (٢) [[kommen / woher / Sie]] (٣) [[spricht / Deutsch / er / ein bisschen]] (٤) [[aus Ägypten / Sie / kommen]] (سؤال جوابه نعم أو لا) (٥) [[Sprachen / sprichst / welche / du]]`,
+            { lvl: 'تطبيق', t: R`**Ordnen Sie.** (رتّب الكلمات في جملة) (١) [[in Berlin / ich / jetzt / wohne]] (ابدأ بـ [[Jetzt]]) (٢) [[kommen / woher / Sie]] (٣) [[spricht / Deutsch / er / ein bisschen]] (ابدأ بـ [[Er]]) (٤) [[aus Ägypten / Sie / kommen]] (سؤال جوابه نعم أو لا) (٥) [[Sprachen / sprichst / welche / du]]`,
               done: R`الفعل في مكانه في كل جملة: ثانيًا في (١) و (٢) و (٣) و (٥)، وأولًا في (٤)`,
               sol: R`~~~de
 Jetzt wohne ich in Berlin.
@@ -1727,7 +1729,7 @@ Und Deutsch spricht sie ein bisschen. || والألمانية تتكلمها ق�
           ],
           ref: [
             { t: "Goethe-Zertifikat A1: Grammatik (Präsens، Verbzweitstellung، W-Fragen، aus + Dativ، ص ١٠٠ وما بعدها)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: A 1.1 (ص ٣١) و A 5.2 (ص ٣٧)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: A 1.1 (ص ٣٠) و A 5.2 (ص ٣٦)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "Wiktionary: Flexion von sprechen", url: "https://de.wiktionary.org/wiki/Flexion:sprechen" },
             { t: "Wiktionary: Flexion von wohnen", url: "https://de.wiktionary.org/wiki/Flexion:wohnen" },
             { t: "Easy German: Introduce Yourself in Slow German", url: "https://www.youtube.com/watch?v=huwi-cjPPXU" },
@@ -1737,7 +1739,7 @@ Und Deutsch spricht sie ein bisschen. || والألمانية تتكلمها ق�
           cmd: "Die Zahlen 0–100",
           title: "الأرقام من ٠ إلى ١٠٠، ورقم الهاتف، والعمر",
           pre: ["dea1/Ich komme aus …"],
-          desc: R`الأرقام من ٠ إلى ١٢ تُحفظ، ومن ١٣ إلى ١٩ «ثلاثة + عشرة» ([[dreizehn]])، والعشرات بـ [[-zig]] ([[zwanzig]] و [[dreißig]]). والأهم: من ٢١ إلى ٩٩ **الآحاد قبل العشرات** كما في العربية تمامًا: [[einundzwanzig]] = «واحد وعشرون».
+          desc: R`الأرقام من ٠ إلى ١٢ تُحفظ، ومن ١٣ إلى ١٩ «ثلاثة + عشرة» ([[dreizehn]])، والعشرات بـ [[-zig]] ([[zwanzig]] و [[vierzig]])، إلا [[dreißig]] بحرف [[ß]]. والأهم: من ٢١ إلى ٩٩ **الآحاد قبل العشرات** كما في العربية تمامًا: [[einundzwanzig]] = «واحد وعشرون».
 
 وبها تقول عمرك ([[Ich bin 24 Jahre alt]]) ورقم هاتفك (رقمًا رقمًا أو رقمين رقمين)، وهذا مطلوب في الجزء الأول من امتحان المحادثة.`,
           teach: R`## الموقف
@@ -1748,9 +1750,9 @@ Und Deutsch spricht sie ein bisschen. || والألمانية تتكلمها ق�
 Herr_Braun: Wie alt sind Sie, Frau Khalil? || كم عمرك يا سيدة خليل؟
 Nadia: Ich bin 29 Jahre alt. || عمري ٢٩ سنة.
 Herr_Braun: Und wie ist Ihre Telefonnummer? || وما رقم هاتفك؟
-Nadia: 0157 2846 130. || ...
+Nadia: 0157 2846 130. || (تقول رقم هاتفها)
 Herr_Braun: Noch einmal, bitte. Langsam. || مرة أخرى من فضلك. ببطء.
-Nadia: Null, eins, fünf, sieben, zwei, acht, vier, sechs, eins, drei, null. || ...
+Nadia: Null, eins, fünf, sieben, zwei, acht, vier, sechs, eins, drei, null. || (تعيد الرقم ببطء، رقمًا رقمًا: 0157 2846 130)
 ~~~
 
 ## من ٠ إلى ١٢: تُحفظ
@@ -1815,7 +1817,7 @@ neunundneunzig || ٩٩ = تسعة وتسعون
 ~~~
 
 - [[eins]] تصير [[ein]] داخل الرقم: [[einundzwanzig]] (لا [[einsundzwanzig]]).
-- ويُكتب الرقم كلمة واحدة مهما طال.
+- ويُكتب الرقم كلمة واحدة مهما طال، ما دام أقل من مليون.
 
 ~~~fill Schreiben Sie die Zahlen. (اكتب الأرقام بالحروف)
 23 = [dreiundzwanzig] || ثلاثة وعشرون
@@ -2060,15 +2062,15 @@ Yusuf: Ich spreche Arabisch, Englisch und ein bisschen Deutsch. || أتكلم ا
 Yusuf: Ich bin Koch von Beruf. || مهنتي طبّاخ.
 Yusuf: Mein Hobby ist Fußball. || هوايتي كرة القدم.
 Prüferin: Danke. Buchstabieren Sie bitte Ihren Vornamen. || شكرًا. تهجَّ اسمك الأول من فضلك.
-Yusuf: Y, U, S, U, F. || ...
+Yusuf: Y, U, S, U, F. || (يتهجّى اسمه الأول حرفًا حرفًا)
 Prüferin: Und wie ist Ihre Telefonnummer? || وما رقم هاتفك؟
-Yusuf: Null, eins, sechs, null, vier, sieben, zwei, acht, eins, fünf. || ...
+Yusuf: Null, eins, sechs, null, vier, sieben, zwei, acht, eins, fünf. || (يقول رقم هاتفه رقمًا رقمًا)
 Prüferin: Danke schön. || شكرًا جزيلًا.
 ~~~
 
 ## المعايير: كيف تُحسب النقاط
 
-لهذا الجزء في Goethe ٣ نقاط: أن تقدّم المعلومات المطلوبة (بالكلمات المفتاحية) بشكل مفهوم، وأن تتهجّى صحيحًا، وأن تقول الرقم صحيحًا. والأخطاء الصغيرة التي لا تُفسد الفهم ليست المهمة في A1. أما ما يُضيّع النقطة فهو: أن تسكت، أو تقول كلمة بلا جملة ([[Ägypten.]] فقط)، أو أن تتهجّى بأسماء الحروف الإنجليزية فيكتب الممتحن كلمة أخرى.
+لهذا الجزء في Goethe ٣ نقاط: أن تقدّم المعلومات المطلوبة (بالكلمات المفتاحية) بشكل مفهوم، وأن تتهجّى صحيحًا، وأن تقول الرقم صحيحًا. والأخطاء الصغيرة التي لا تُفسد الفهم ليست المهمة في A1. أما ما قد يُضيّع النقطة أو نصفها فهو: أن تسكت، أو تقول كلمات بلا جمل ([[Ägypten.]] فقط)، أو أن تتهجّى بأسماء الحروف الإنجليزية فيكتب الممتحن كلمة أخرى.
 
 **قيّم نفسك على تسجيلك:**
 
@@ -2185,8 +2187,8 @@ Ahmed: Ich spreche Arabisch und Englisch.
 ~~~
 
 **الأخطاء:** (١) [[Hallo]] مع الممتحن ليست خطأً، لكن [[Guten Tag]] أنسب. (٢) [[Name Ahmed]] بلا فعل. (٣) جملة إنجليزية كاملة: لا تلجأ إلى الإنجليزية في الامتحان. (٤) [[von]] بدل [[aus]]. (٥) [[wohne Berlin]] بلا [[in]]. (٦) [[ich sprechen]]: الصحيح [[ich spreche]]. (٧) [[english]]: الصحيح [[Englisch]] بحرف كبير وبالكتابة الألمانية.` },
-            { lvl: 'تحدي', t: R`**Sprechen Sie: ÖSD Aufgabe 1.** (تكلّم: امتحان ÖSD) في ÖSD تختار ٤ مواضيع من ٦ وتتكلم عن كل موضوع بجملتين على الأقل. المواضيع: [[Name]]، [[Wohnort]]، [[Sprachen]]، [[Familie]]، [[Beruf]]، [[Freizeit]]. اختر ٤، وقل ٨ جمل، وسجّل صوتك في دقيقة ونصف.`,
-              done: R`٤ مواضيع، وجملتان على الأقل لكل موضوع، والتسجيل بين دقيقة ودقيقة ونصف`,
+            { lvl: 'تحدي', t: R`**Sprechen Sie: ÖSD Aufgabe 1.** (تكلّم: امتحان ÖSD) في ÖSD تختار ٤ مواضيع من ٦ وتقول بضع جمل عن كل موضوع (في النموذج الرسمي: [[Beruf]] و [[Sport]] و [[Sprachen]] و [[Hobbys]] و [[Lieblingsessen]] و [[Familie]]). وهذه مواضيع للتدريب من تأليفنا، أكثرها من دروس هذه الوحدة: [[Name]]، [[Wohnort]]، [[Sprachen]]، [[Familie]]، [[Beruf]]، [[Freizeit]]. اختر ٤، وقل ٨ جمل، وسجّل صوتك.`,
+              done: R`٤ مواضيع، وجملتان على الأقل لكل موضوع، والتسجيل دون توقف طويل`,
               sol: R`**نموذج للإجابة** (٤ مواضيع: Name و Wohnort و Sprachen و Beruf):
 
 ~~~de Hana=f
@@ -2205,14 +2207,14 @@ Hana: Ich bin Krankenschwester von Beruf. Ich arbeite in Wien. || أنا ممر�
 | هل تكلمت عن ٤ مواضيع، بجملتين لكل موضوع؟ | |
 | هل في كل جملة فعل في المكان الثاني؟ | |
 | هل أضافت الجملة الثانية معلومة جديدة ولم تكرّر الأولى؟ | |
-| هل كان التسجيل بين ٦٠ و ٩٠ ثانية دون توقف طويل؟ | |` },
+| هل تكلمت دون توقف طويل؟ | |` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Sprechen Teil 1 (ص ٤٤) والتقييم (ص ٤٥)، Schreiben Teil 1 (ص ٣٧)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Sprechen Teil 1 (ص ٤٥) والتقييم (ص ٤٦ و ٤٩)، Schreiben Teil 1 (ص ٣٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Goethe-Zertifikat A1: Übungssatz 01 (امتحان تجريبي رسمي مجاني)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
-            { t: "ÖSD Zertifikat A1: Modellsatzbroschüre (Sprechen Aufgabe 1، ص ٢٤)", url: "https://www.osd.at/wp-content/uploads/2024/09/ZA1-Modellsatzbroschure_WEB.pdf" },
+            { t: "ÖSD Zertifikat A1: Modellsatzbroschüre (Sprechen Aufgabe 1، ص ١٧ و ٢٥)", url: "https://www.osd.at/wp-content/uploads/2024/09/ZA1-Modellsatzbroschure_WEB.pdf" },
             { t: "telc Deutsch A1 für Zuwanderer: Übungstest 1 (Mündliche Prüfung Teil A، ص ٢٥)", url: "https://shop.telc.net/media/catalog/product/file//2/0/20201225_5069-b00-010104_web.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: 11.3.1 (ص ١٥١): أن تسلّم على الممتحن وتعرّف نفسك", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: 11.3.1 (ص ١٥٠): أن تسلّم على الممتحن وتعرّف نفسك", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
           ],
         },
       ],
