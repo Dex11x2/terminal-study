@@ -880,10 +880,27 @@ router.push(next);`,
           },
           teach: R`## المعمل
 
+في فولدر فاضي:
+
 ~~~bash
 npm i next@16 react@19 react-dom@19 next-intl@4
 npm i -D typescript @types/react @types/node
 ~~~
+
+(متبدأش بـ [[npm init -y]]: بيكتب [["type": "commonjs"]] في [[package.json]]، والـ build بيقع بـ [[Specified module format (CommonJs) is not matching…]]. لو السطر ده موجود عندك امسحه.)
+
+~~~json tsconfig.json
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+~~~
+
+[[paths]] هي اللي بتعرّف [[@/]] إنها [[src/]]. و [[allowImportingTsExtensions]] عشان ملف الاختبار تحت بيعمل import بالامتداد [[.ts]]، ومن غيرها [[next build]] بيقع عليه. والباقي Next بيكمّله في الملف مع أول build.
 
 ~~~ts next.config.ts
 import type { NextConfig } from "next";
@@ -969,8 +986,6 @@ export default function Checkout() {
   return <main><h1>الدفع</h1><Suspense><LoginLink /></Suspense></main>;
 }
 ~~~
-
-(و [[tsconfig.json]] فيه [["paths": { "@/*": ["./src/*"] }]]، والباقي Next بيظبطه مع أول [[next build]].)
 
 والملفين اللي فيهم الحكاية، **بالغلط**:
 
@@ -1089,7 +1104,7 @@ export function LoginForm() {
 ~~~
 
 - **أول سطر:** لازم يبدأ بـ [[/]]، ومفيهوش [[\]] ولا حروف تحكّم. المتصفح بيقرا [[/\evil.example]] زي [[//evil.example]].
-- **[[URL.parse]]** بتخلّي نفس اللي المتصفح بيستعمله هو اللي يحكم. بترجّع [[null]] بدل ما ترمي error. و [[inside.test]] عنوان وهمي: لو الـ origin اتغيّر، يبقى المسار كان خارج.
+- **[[URL.parse]]** بتخلّي نفس اللي المتصفح بيستعمله هو اللي يحكم. بترجّع [[null]] بدل ما ترمي error. و [[inside.test]] عنوان وهمي: لو الـ origin اتغيّر، يبقى المسار كان خارج. (الدالة دي في المتصفحات من ٢٠٢٤. لو عندك زوار على أقدم من كده، استعمل [[new URL(raw, INSIDE)]] جوه [[try/catch]] يرجّع [[/]].)
 - **اللغة قطعة كاملة** بين شرطتين، مش أول حرفين من النص.
 - **آخر سطر جه من هجوم:** [[/ar//evil.example/x]] عنوان جوه موقعك فعلًا، وبعد ما تشيل [[/ar]] بيبقى [[//evil.example/x]]، وده موقع تاني. يعني **التنضيف نفسه** هو اللي بيفتح الباب. بنفحص تاني بعد ما نعدّل.
 
@@ -1123,7 +1138,7 @@ test("never leaves the site", () => {
 ✔ never leaves the site
 ~~~
 
-(Node 24 بيشغّل TypeScript على طول. لو [[tsc]] اشتكى من الامتداد [[.ts]] في الـ import، زوّد [["allowImportingTsExtensions": true]] في [[tsconfig.json]].)
+(Node 24 بيشغّل TypeScript على طول، بس لازم الامتداد يتكتب في الـ import. عشان كده [[allowImportingTsExtensions]] في [[tsconfig.json]].)
 
 ---
 
@@ -1165,7 +1180,7 @@ PASS ar /ar/checkout?item=vase «الدفع»
 PASS en /en/checkout?item=vase «الدفع»
 ~~~
 
-بيتشغّل على [[next build]] و [[next start -p 4310]]، ومحتاج [[npm i playwright-core]] و Chrome. وبيقارن العنوان **كامل** بالـ query، وعنوان الصفحة كمان: صفحة 404 ممكن يبقى عنوانها سليم.
+عشان تشغّله: [[npm i playwright-core]]، وبعدها [[npx next build]] و [[npx next start -p 4310]] في ترمنال، و [[node trip-e2e.mjs]] في التاني. ومحتاج Chrome متسطّب. وبيقارن العنوان **كامل** بالـ query، وعنوان الصفحة كمان: صفحة 404 ممكن يبقى عنوانها سليم.
 
 ## الخلاصة
 
@@ -1210,7 +1225,9 @@ for (const next of ["/ar/checkout", "/ar", "/arabic-letters", "/ar//evil.example
 - [[/ar//evil.example/x]]: قبل التنضيف عنوان جوه موقعك، وبعده عنوان موقع تاني.
 
 و [[router.push]] بتاع next-intl جرّبناه بـ [[//evil.example/x]] وطلع [[/ar/evil.example/x]]، فالهجوم ده مبينجحش معاه. بس نفس الناتج لو راح لـ [[location.href]] أو [[Response.redirect]] هيخرج. متعتمدش على إن اللي بعدك بيستر عليك.` },
-            { lvl: 'تطبيق', t: R`**نفس الحارس في مكان تاني:** رابط في إيميل بيفتح [[/api/open?next=/en/orders/7]]، وبيحوّل العميل لـ [[/en/orders/7]]: هنا اللغة **لازم** ترجع، لأن مفيش مكتبة هتزوّدها. اكتب [[openTarget(raw, locales, fallback)]] فوق [[nextPath]] ترجّع المسار الكامل باللغة اللي في الرابط، أو [[fallback]] لو مفيهوش لغة.`, done: R`[[/en/orders/7]] بترجع زي ما هي، و [[/orders/7]] بتاخد [[ar]]، والروابط الخارجية بترجّع [[/ar]].`, sol: R`~~~js open-target.mjs
+            { lvl: 'تطبيق', t: R`**نفس الحارس في مكان تاني:** رابط في إيميل بيفتح [[/api/open?next=/en/orders/7]]، وبيحوّل العميل لـ [[/en/orders/7]]: هنا اللغة **لازم** ترجع، لأن مفيش مكتبة هتزوّدها. اكتب [[openTarget(raw, locales, fallback)]] فوق [[nextPath]] ترجّع المسار الكامل باللغة اللي في الرابط، أو [[fallback]] لو مفيهوش لغة.`, done: R`[[/en/orders/7]] بترجع زي ما هي، و [[/orders/7]] بتاخد [[ar]]، والروابط الخارجية بترجّع [[/ar]].`, sol: R`حطه جنب [[next-path.ts]] في [[src/lib]]، لأنه بيناديه بـ [[./next-path.ts]]:
+
+~~~js src/lib/open-target.mjs
 import { nextPath } from "./next-path.ts";
 
 export function openTarget(raw, locales, fallback) {
@@ -1225,7 +1242,7 @@ for (const raw of ["/en/orders/7", "/orders/7?tab=pay", "/en", null, "https://ev
 }
 ~~~
 
-~~~text node open-target.mjs
+~~~text node src/lib/open-target.mjs
 /en/orders/7             → /en/orders/7
 /orders/7?tab=pay        → /ar/orders/7?tab=pay
 /en                      → /en

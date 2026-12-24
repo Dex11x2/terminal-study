@@ -1637,7 +1637,7 @@ export function fulfil(event, db) {
 }
 ~~~
 
-وده بيبعتله ٦ إشعارات:
+وده بيبعتله ٧ إشعارات:
 
 ~~~js two-sites.mjs
 import { DatabaseSync } from "node:sqlite";
@@ -1658,6 +1658,7 @@ console.log("كورس التزجيج، اتدفع  ", fulfil(event({}), db));
 console.log("نفس الإشعار تاني     ", fulfil(event({}), db));
 console.log("لسه مستني البنك       ", fulfil(event({ id: "cs_lab_course", client_reference_id: "1042", amount_total: 27500, payment_status: "unpaid" }), db));
 console.log("مبلغ مختلف           ", fulfil(event({ id: "cs_lab_course", client_reference_id: "1042", amount_total: 100 }), db));
+console.log("عملة تانية           ", fulfil(event({ id: "cs_lab_course", client_reference_id: "1042", amount_total: 27500, currency: "huf" }), db));
 console.log("جلسة مش عندنا        ", fulfil(event({ id: "cs_lab_other", client_reference_id: "1042" }), db));
 for (const o of db.prepare("select id, item, status from orders").all()) console.log(" ", o.id, o.item, o.status);
 ~~~
@@ -1668,6 +1669,7 @@ for (const o of db.prepare("select id, item, status from orders").all()) console
 نفس الإشعار تاني      paid: 1043
 لسه مستني البنك        waiting
 مبلغ مختلف            paid: 1042
+عملة تانية            paid: 1042
 جلسة مش عندنا         paid: 1042
   1042 كورس الخزف paid
   1043 كورس التزجيج paid
@@ -1675,7 +1677,7 @@ for (const o of db.prepare("select id, item, status from orders").all()) console
 
 أول سطر هو اللي حصل. الموقعين بيعدّوا طلباتهم من ١، فالمحل عنده [[1042]] (طبق) والكورسات عندها [[1042]] (كورس الخزف). و Stripe بعتت حدث الطبق للاتنين.
 
-وبص على آخر سطرين: مبلغ ١ يورو فتح كورس بـ ٢٧٥، وجلسة منعرفهاش فتحته برضه. **نفس الباب، ٣ مفاتيح.**
+وبص على آخر ٣ سطور: مبلغ ١ يورو فتح كورس بـ ٢٧٥، و ٢٧٥ فورنت مجري ([[huf]]، أقل من يورو) فتحوه، وجلسة منعرفهاش فتحته برضه. **نفس الباب، ٤ مفاتيح.**
 
 ---
 
@@ -1690,11 +1692,14 @@ export function fulfil(event, db) {
   const session = event.data.object;
   if (session.metadata?.app !== APP) return "ignored: app " + (session.metadata?.app ?? "missing");
   if (session.payment_status !== "paid") return "waiting";
-  const order = db.prepare("select * from orders where session_id = ?").get(session.id);
+  const find = db.prepare("select * from orders where session_id = ?");
+  const order = find.get(session.id);
   if (!order) return "ALERT: our app, unknown session";
   if (order.total !== session.amount_total || order.currency !== session.currency) return "ALERT: wrong amount";
   const done = db.prepare("update orders set status = 'paid' where id = ? and status = 'pending'").run(order.id);
-  return done.changes ? "paid: " + order.id : "already done";
+  if (done.changes) return "paid: " + order.id;
+  const now = find.get(session.id).status;                      // somebody was faster, or the order is not waiting for money any more
+  return now === "paid" ? "already done" : "ALERT: money arrived, order is " + now;
 }
 ~~~
 
@@ -1704,6 +1709,7 @@ export function fulfil(event, db) {
 نفس الإشعار تاني      already done
 لسه مستني البنك        waiting
 مبلغ مختلف            ALERT: wrong amount
+عملة تانية            ALERT: wrong amount
 جلسة مش عندنا         ALERT: our app, unknown session
   1042 كورس الخزف pending
   1043 كورس التزجيج paid
@@ -1716,6 +1722,8 @@ export function fulfil(event, db) {
 و [[PAID]] فيها حدثين مش واحد: التحويل البنكي بيخلّص الصفحة الأول و [[payment_status]] لسه [[unpaid]] (السطر الرابع: [[waiting]])، ولما الفلوس توصل بعد أيام بييجي [[checkout.session.async_payment_succeeded]]. لو سمعت للأول بس، العميل ده يدفع ومياخدش حاجة.
 
 (مثال Stripe بيفحص [[!= 'unpaid']] مش [[=== 'paid']]، عشان فيه قيمة تالتة [[no_payment_required]] لجلسات مفيهاش دفع دلوقتي. احنا بنبيع مرة واحدة بفلوس، فالأشد أنسب. لو عندك اشتراكات، راجع السطر ده.)
+
+**ونفس الإشعار لو وصل مرتين في نفس اللحظة؟** [[where … and status = 'pending']] جوه الـ [[update]] نفسه: القاعدة بتخلّي واحد بس يلاقي [[pending]]، والتاني [[changes]] عنده صفر. لو سألت الأول وعدّلت بعدها، الاتنين ممكن يعدّوا. قسناها في آخر تمرين. ولو الطلب مبقاش مستني فلوس (اتلغى مثلًا) والفلوس وصلت، دي [[ALERT]] كمان: عميل دفع ومحتاج فلوسه ترجع أو طلبه يرجع.
 
 ولو الجلسة عليها علامتنا ومش عندنا، دي [[ALERT]] مش [[ignored]]: فلوس اتدفعت وطلب ضايع، ولازم حد يشوفه. وفي الحالتين رد بـ [[200]]، لأن الإعادة مش هتغيّر الإجابة. (أي رد غير [[2xx]] بيخلّي Stripe تعيد لحد ٣ أيام.)
 
@@ -1992,8 +2000,8 @@ for (const [plan, steps] of Object.entries(plans)) {
 
 «فورًا» معناها إن كل إشعار بين الدوسة والـ deploy بيترفض. اختارها بس لو السر اتسرّب. غير كده: دوّر، غيّره عندك، **واتأكد من اللوج إن الجديد شغال قبل ما القديم يموت**. الحالة التالتة هي اللي بتنسى فيها، وبتقع بعد أسبوع لما محدش فاكر.`,
           lines: [
-            R`٦ إشعارات على الكود القديم: أول واحد طبق من موقع تاني، وبيفتح كورس.`,
-            R`نفس الـ ٦ على الجديد.`,
+            R`٧ إشعارات على الكود القديم: أول واحد طبق من موقع تاني، وبيفتح كورس.`,
+            R`نفس الـ ٧ على الجديد.`,
             R`فحص التوقيع بتاعنا قصاد المكتبة الرسمية، حالة بحالة.`,
             R`التدوير بـ ٣ خطط، وإمتى الإشعارات بتترفض.`,
           ],
@@ -2117,6 +2125,61 @@ throws: no webhook secret
 ~~~
 
 - **(د) بيرفض كله**، فهتتمسك من أول دقيقة. الغلط اللي بيوقّف كل حاجة أرخص من الغلط الساكت.` },
+            { lvl: 'تحدي', t: R`**إشعارين في نفس اللحظة:** Stripe ممكن تبعت نفس الحدث مرتين، وانت مشغّل نسختين من السيرفر على نفس القاعدة. زميلك كتب «اقرا الطلب، لو مش [[paid]] خلّيه [[paid]] وابعت الكورس». اكتب [[race.mjs]] يشغّل نسختين بجد، يبعت لهم ٢٠٠ إشعار مع بعض، ويعدّ كام مرة الكورس اتبعت. وقارنها بـ [[fulfil]].`, done: R`بـ [[fulfil]]: ٢٠٠ طلب و ٢٠٠ فتحة، كل مرة تشغّله. وبطريقة زميلك العدد بيعدّي الـ ٢٠٠.`, sol: R`~~~js race.mjs
+// node race.mjs        the same event reaches two copies of the server together, 200 times
+import fs from "node:fs";
+import { fork } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
+import { fulfil } from "./fulfil.mjs";
+
+const ROUNDS = 200, FILE = "race.db";
+const careless = (event, db) => {                               // asks first, writes after
+  const order = db.prepare("select * from orders where session_id = ?").get(event.data.object.id);
+  if (order.status === "paid") return "already done";
+  db.prepare("update orders set status = 'paid' where id = ?").run(order.id);
+  return "paid: " + order.id;
+};
+const open = () => { const db = new DatabaseSync(FILE); db.exec("pragma busy_timeout = 5000"); return db; };
+
+if (process.argv[2]) {                                          // one copy of the server
+  const db = open(), run = process.argv[2] === "careless" ? careless : fulfil;
+  let opened = 0;
+  process.on("message", (n) => {
+    if (n === "end") { process.send({ opened }); process.disconnect(); return; }
+    const event = { type: "checkout.session.completed", data: { object: { id: "cs_" + n, amount_total: 18000, currency: "eur", payment_status: "paid", metadata: { app: "kiln-courses" } } } };
+    if (run(event, db).startsWith("paid")) opened++;
+  });
+  process.send("ready");
+} else for (const which of ["careless", "fulfil"]) {
+  fs.rmSync(FILE, { force: true });
+  const db = open();
+  db.exec("create table orders (id text primary key, session_id text unique, total int, currency text, status text default 'pending')");
+  for (let n = 0; n < ROUNDS; n++) db.prepare("insert into orders (id, session_id, total, currency) values (?, ?, 18000, 'eur')").run("o" + n, "cs_" + n);
+  db.close();
+  const copies = [1, 2].map(() => fork("race.mjs", [which]));
+  await Promise.all(copies.map((c) => new Promise((ok) => c.once("message", ok))));
+  const totals = copies.map((c) => new Promise((ok) => c.on("message", (m) => ok(m.opened))));
+  for (let n = 0; n < ROUNDS; n++) for (const c of copies) c.send(n);
+  for (const c of copies) c.send("end");
+  console.log(which.padEnd(9), "orders:", ROUNDS, "| opened:", (await Promise.all(totals)).reduce((a, b) => a + b, 0));
+}
+~~~
+
+~~~text node race.mjs، تلات مرات ورا بعض
+careless  orders: 200 | opened: 201
+fulfil    orders: 200 | opened: 200
+careless  orders: 200 | opened: 201
+fulfil    orders: 200 | opened: 200
+careless  orders: 200 | opened: 202
+fulfil    orders: 200 | opened: 200
+~~~
+
+- **[[fork]]** بيشغّل نفس الملف كبرنامج تاني، فدول نسختين حقيقيتين على نفس ملف القاعدة، مش دالتين ورا بعض.
+- **[[careless]]:** فيه لحظة بين «اقرا» و «اكتب». لو النسخة التانية قرت في اللحظة دي، هتشوف [[pending]] هي كمان، والاتنين يبعتوا. رقمك هيختلف عن رقمي، وممكن مرة يطلع 200 بالصدفة. ده اللي بيخلّي الغلطة دي تعدّي من أي تجربة عادية.
+- **[[fulfil]]:** السؤال والتعديل في أمر واحد، والقاعدة بتنفّذ الأوامر على نفس الصف واحد ورا التاني. اللي [[changes]] عنده 1 هو بس اللي يبعت.
+- **[[busy_timeout]]** خاص بـ SQLite: لو الملف مقفول، استنى بدل ما تقع.
+
+**الغلط الشائع:** تحط متغير [[let done = new Set()]] في السيرفر عشان تفتكر الأحداث. كل نسخة ليها ذاكرتها، وبتتمسح مع كل إعادة تشغيل.` },
           ],
           ref: [
             { t: "Stripe: Webhooks (verify manually, roll secrets)", url: "https://docs.stripe.com/webhooks" },

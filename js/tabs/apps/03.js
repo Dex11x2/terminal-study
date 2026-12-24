@@ -10,7 +10,7 @@ MORE("apps", [
           title: "مفتاح توقيع للإصدارات",
           desc: R`كل APK لازم يبقى موقّع، وأندرويد مش بيقبل تحديث إلا لو موقّع بنفس المفتاح بتاع النسخة المتسطّبة. [[keytool]] (بييجي مع JDK) بيعمل المفتاح ده مرة واحدة في ملف keystore.
 
-الملف ده أهم ملف في المشروع: لو ضاع مش هتقدر تحدّث التطبيق تاني. ولو اتسرب، أي حد يقدر يعمل «تحديث» باسمك. عشان كده مينفعش يتعمله commit أبدًا.`,
+الملف ده أهم ملف في المشروع. لو بتوزّع الـ APK بنفسك وضاع، مش هتقدر تحدّث التطبيق عند الناس تاني. على Google Play مع Play App Signing الملف ده «مفتاح رفع» بس، ولو ضاع بتطلب واحد جديد. وفي الحالتين مينفعش يتعمله commit أبدًا: اللي معاه الملف والباسورد يقدر يوقّع باسمك.`,
           example: R`keytool -genkeypair -v -keystore release.p12 -storetype PKCS12 -alias myapp -keyalg RSA -keysize 2048 -validity 10000
 keytool -list -v -keystore release.p12
 echo "*.p12" >> .gitignore
@@ -142,7 +142,25 @@ Certificate fingerprints:
 | ٥ | [[git check-ignore -v]] | تتأكد إنه متجاهَل فعلًا |
 | ٦ | [[./gradlew assembleRelease]] | APK موقّع |
 
-الـ keystore والباسورد: backup في مكانين، وبرّه Git. لو ضاع، مفيش تحديث للتطبيق تاني.`,
+## لو الملف ضاع
+
+الإجابة بتعتمد على مين ماسك المفتاح **الأخير**، اللي بيوقّع النسخة اللي بتوصل للموبايل:
+
+| الحالة | الملف اللي عندك | لو ضاع |
+|---|---|---|
+| Google Play مع Play App Signing | **upload key**: بيثبت لـ Google إنك انت اللي بترفع. و Google بتوقّع النسخة النهائية بمفتاح عندها | بتطلب مفتاح رفع جديد، والتطبيق بيكمّل |
+| Google Play بنظام قديم، وانت ماسك مفتاح التوقيع لوحدك | **app signing key** نفسه | مفيش تعويض. وثائق Google بتقول المفتاح ده مبيتعملوش reset لو انت اللي شايله وضيّعته |
+| APK بتوزّعه بنفسك برّه المتجر | **app signing key** | مفيش تحديث: الناس تمسح التطبيق وتسطّبه من جديد، وبياناته بتروح |
+
+أي تطبيق جديد بترفعه AAB على Google Play بيدخل في الحالة الأولى لوحده. وطلب المفتاح الجديد (من الوثائق): اعمل keystore جديد، وطلّع الشهادة بتاعته:
+
+~~~bash
+keytool -export -rfc -keystore upload-new.p12 -alias upload -file upload_certificate.pem
+~~~
+
+الـ [[.pem]] فيه الشهادة العلنية بس، مش المفتاح السري. ارفعه من Play Console: صفحة Play app signing، وبعدين [[Request upload key reset]].
+
+> لو نسيت الباسورد، كأن الملف ضاع بالظبط. خد backup من الاتنين في مكانين، وبرّه Git.`,
           lines: [
             "اعمل مفتاح توقيع جديد في ملف release.p12 (هيسألك على باسورد).",
             "اعرض اللي في الملف وبصمته.",
@@ -155,7 +173,11 @@ Certificate fingerprints:
 
 [[git check-ignore -v release.p12]] رجع [[.gitignore:1:*.p12  release.p12]] وexit code صفر، يعني متجاهَل فعلًا. جربت [[git check-ignore main.js]] ورجع فاضي وexit 1 (مش متجاهَل)، فده الفرق اللي يأكدلك إن القاعدة شغالة.
 
-الأهم اللي التجربة بتعلّمه: الـ keystore ده لو ضاع، مش هتقدر تطلّع تحديث للتطبيق على Google Play أبدًا (لازم نفس المفتاح لكل النسخ). فخد منه backup في مكانين على الأقل، والباسورد في password manager. وطبعًا برّه Git خالص.`
+الأهم اللي التجربة بتعلّمه: خد من الـ keystore ده backup في مكانين على الأقل، والباسورد في password manager، وبرّه Git خالص. لو بتوزّع الـ APK بنفسك فضياعه معناه مفيش تحديثات تاني. ولو على Google Play مع Play App Signing بتطلب مفتاح رفع جديد، بس ده وقت ضايع يوم ما تكون مستعجل على تصليح.`,
+          ref: [
+            { t: "Google Play: Play App Signing (upload key reset)", url: "https://support.google.com/googleplay/android-developer/answer/9842756?hl=en" },
+            { t: "Android: Sign your app", url: "https://developer.android.com/studio/publish/app-signing" },
+          ]
         },
         {
           cmd: "versionCode",

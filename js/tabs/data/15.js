@@ -2357,8 +2357,16 @@ grant select, update (full_name) on profiles to authenticated;
 ~~~
 
 ~~~text نفس الهجوم بعد القفل
+ before | orders 
+--------+--------
+ member |      1
+(1 row)
+
 ERROR:  permission denied for table profiles
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
 ~~~
+
+الـ [[select]] لسه شغال، والـ [[update]] اترفض. والسطر الأخير مش مشكلة تانية: لما أمر يقع جوه [[begin]]، Postgres بيتجاهل كل اللي بعده لحد الـ [[rollback]].
 
 وعشان القفل ميكسرش الموقع، جرّبنا تعديل الاسم، وزائر من غير حساب:
 
@@ -2399,7 +2407,7 @@ select u.email, p.role from profiles p join auth.users u using (id) where p.role
 
 (وثائق Supabase بتفضّل حل تاني للمشاريع الجديدة: الأدوار في جدول لوحدها، والأعضاء مالهمش عليه أي صلاحية كتابة. نفس الفكرة، ومش هتنسى عمود. ومع صلاحيات الأعمدة خد بالك: عمود جديد مش بيتعدّل غير لما تزوّده في الـ grant.)
 
-## نضّف
+## نضّف، بعد ما تخلّص التمارين
 
 ~~~bash
 docker stop q-lab-pg
@@ -2507,27 +2515,43 @@ end $$;
 revoke execute on function public.remove_admin(uuid) from public, anon, authenticated;
 ~~~
 
-الاختبار (دورين أدمن، وشيلهم مع بعض):
+شغّلها، وبعدين الهجوم. [[race.sh]] بيعمل نسخة تانية من الدالة من غير سطر القفل ([[remove_naive]])، ويجرّب الاتنين: يخلّي هدى ومنى أدمن، ويشيلهم من ترمنالين مع بعض.
+
+~~~bash race.sh
+# race.sh: two admins removed at the same moment, without the lock and with it
+q() { docker exec -i q-lab-pg psql -U postgres -qAt "$@"; }
+sed 's/remove_admin/remove_naive/; /perform 1/d' remove.sql | q        # the same function without its lock line
+for f in remove_naive remove_admin; do
+  echo "== $f"
+  q -c "update profiles set role = 'admin' where full_name in ('Hoda', 'Mona')"
+  for who in Hoda Mona; do
+    q -c "begin; select '$who: ' || $f((select id from profiles where full_name = '$who')); select pg_sleep(1); commit" | grep . &
+  done; wait
+  q -c "select 'admins left: ' || count(*) from profiles where role = 'admin'"
+done
+~~~
 
 ~~~bash
-q() { docker exec -i q-lab-pg psql -U postgres -At "$@"; }
-q -c "update profiles set role = 'admin' where full_name in ('Hoda', 'Mona')"
-for who in Hoda Mona; do
-  q -q -c "begin; select '$who: ' || remove_admin((select id from profiles where full_name = '$who')); select pg_sleep(1); commit" &
-done; wait
-q -c "select 'admins left: ' || count(*) from profiles where role = 'admin'"
+docker exec -i q-lab-pg psql -U postgres -q < remove.sql
+bash race.sh
 ~~~
 
-~~~text remove-naive = نفس الدالة من غير سطر perform، و remove = الكاملة
-== remove-naive
-hoda: removed
-mona: removed
+~~~text
+== remove_naive
+Hoda: removed
+Mona: removed
 admins left: 0
-== remove
-hoda: removed
-mona: refused: last admin
+== remove_admin
+Hoda: removed
+Mona: refused: last admin
 admins left: 1
 ~~~
+
+**مين اللي اتشال ومين اترفض؟ دي بالصدفة:** الاتنين بيتسابقوا على القفل، واللي وصل الأول هو اللي بيتشال. شغّلناها ٤ مرات: ٣ مرات هدى سبقت، ومرة منى. وترتيب السطرين ممكن يتبدّل عندك. اللي لازم يفضل ثابت: واحد [[removed]]، وواحد [[refused]]، و [[admins left: 1]].
+
+- **[[sed '…; /perform 1/d']]:** بيبدّل اسم الدالة ويمسح سطر القفل، فالفرق بين الاتنين سطر واحد بالظبط.
+- **[[select pg_sleep(1)]] جوه الـ transaction:** بيسيب الأول ماسك القفل ثانية، فالتاني يوصل وهو لسه ماسكه.
+- **[[&]] و [[wait]]:** شغّل الاتنين مع بعض، واستنى لحد ما يخلصوا.
 
 من غير القفل الاتنين بيعدّوا لنفس اللحظة، وكل واحد شايف التاني لسه أدمن، فبيتشالوا الاتنين. سطر [[perform 1 … for update]] بيمسك صفوف الأدمنز، والتاني بيستنى لحد ما الأول يخلّص، وبعدين **يعدّ من جديد**. و [[order by id]] عشان الاتنين يمسكوا الصفوف بنفس الترتيب وميقفلوش على بعض.
 
@@ -2535,7 +2559,42 @@ admins left: 1
 
 ~~~text عضو عادي بيجرّبها
 ERROR:  permission denied for function remove_admin
-~~~` },
+~~~
+
+**وفاضل باب تاني.** [[set_role]] بتاعة التمرين اللي فات بتقبل [[member]]، ومفيهاش سؤال «ده آخر أدمن؟». جرّبناها: منى وهي الأدمن الوحيدة نادت [[set_role(منى, 'member')]]، والموقع بقى فيه صفر أدمن. الحل إن النزول ليه طريق واحد:
+
+~~~sql set-role-2.sql
+create or replace function public.set_role(p_id uuid, p_role text) returns text language plpgsql security definer set search_path = '' as $$
+begin
+  if public.is_admin() is not true then raise exception 'admins only'; end if;
+  if p_role = 'member' then return public.remove_admin(p_id); end if;       -- one door out, with one guard on it
+  update public.profiles set role = p_role where id = p_id;
+  return case when found then p_role else 'no such member' end;
+end $$;
+
+update profiles set role = case when full_name = 'Mona' then 'admin' else 'member' end;
+select id as mona from profiles where full_name = 'Mona' \gset
+select id as hoda from profiles where full_name = 'Hoda' \gset
+\pset tuples_only on
+set role authenticated;
+select set_config('request.jwt.claim.sub', :'mona', false) \g /dev/null
+select set_role(:'mona', 'member');
+select set_role(:'hoda', 'admin');
+select set_role(:'mona', 'member');
+~~~
+
+~~~text
+ refused: last admin
+
+ admin
+
+ removed
+
+~~~
+
+منى لوحدها: مرفوض. رفعت هدى، وبعدها نزلت هي عادي. و [[remove_admin]] مقفولة على المتصفح، بس [[set_role]] بتقدر تناديها لأنها [[security definer]]: بتشتغل بصلاحية صاحبها.
+
+**الغلط الشائع:** تحط الحراسة في الدالة الجديدة وتنسى إن فيه دالة أقدم بتعمل نفس الحاجة. دوّر على كل مكان بيكتب في [[role]]: [[select proname from pg_proc where prosrc ilike '%set role =%']].` },
           ],
           ref: [
             { t: "Supabase: User Management", url: "https://supabase.com/docs/guides/auth/managing-user-data" },
