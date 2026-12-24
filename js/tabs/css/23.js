@@ -3942,7 +3942,7 @@ console.log("needs decision: " + bad);`, expect: [R`lucide-react: ^0.577.0 -> 1.
           out: R`الكلام على الزرار: ٣٫٥٦ قبل و ٥٫٢٦ بعد. واللوجو: صفر بكسل غلط على الأبيض و ٣٠٣١ من ١٠ آلاف على الكحلي.`,
           desc: R`فرن الحارة كان بنفسجي على كحلي. طلب واحد: «خليه برتقالي». الموقع معمول بـ توكنز، فغيّرت سطر: [[--brand: #ea580c]].
 
-تلات شكاوي في نفس اليوم: «فيه بقعة بنّي ورا العنوان»، و «اللوجو ناقص حتة في الوضع الفاتح»، و «كلمة اطلب مش باينة».
+تلات شكاوي في نفس اليوم: «فيه بقعة بنّي جنب العنوان»، و «اللوجو ناقص حتة في الوضع الفاتح»، و «كلمة اطلب مش باينة».
 
 التوكنز عملت شغلها. المشكلة إن تلات قرارات مختلفة كانوا متعلقين في سطر واحد.`,
           example: R`[data-theme="dark"] {
@@ -3973,7 +3973,7 @@ console.log("needs decision: " + bad);`, expect: [R`lucide-react: ^0.577.0 -> 1.
   [data-theme="dark"]  { --bg: #0b1220; --text: #f1f5f9; }
   [data-theme="light"] { --bg: #ffffff; --text: #0f172a; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
-  .hero { padding: 20px; background: radial-gradient(circle at 80% 0, var(--glow), transparent 60%); }
+  .hero { padding: 20px; background: radial-gradient(circle at 20% 0, var(--glow), transparent 60%); }
   .logo { width: 56px; height: 56px; background: var(--logo-mark) center / contain no-repeat; }
   .btn { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--brand); color: var(--on-brand); font: inherit; }
 </style>
@@ -4000,7 +4000,7 @@ console.log("needs decision: " + bad);`, expect: [R`lucide-react: ^0.577.0 -> 1.
   [data-theme="dark"]  { --bg: #0b1220; --text: #f1f5f9; }
   [data-theme="light"] { --bg: #ffffff; --text: #0f172a; }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
-  .hero { padding: 20px; background: radial-gradient(circle at 80% 0, var(--glow), transparent 60%); }
+  .hero { padding: 20px; background: radial-gradient(circle at 20% 0, var(--glow), transparent 60%); }
   .logo { width: 56px; height: 56px; background: var(--logo-mark) center / contain no-repeat; }
   .btn { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--brand); color: var(--on-brand); font: inherit; }
 </style>
@@ -4015,7 +4015,7 @@ console.log("needs decision: " + bad);`, expect: [R`lucide-react: ^0.577.0 -> 1.
 </html>
 ~~~
 
-في التانية، الخط الأبيض تحت الرغيف اختفى: أبيض على أبيض.
+في الأولى، بص على الشمال فوق: بقعة بنّي. وفي التانية، الخط الأبيض اللي تحت الرغيف اختفى: أبيض على أبيض.
 
 ---
 
@@ -4142,7 +4142,7 @@ function auditBrand(brand) {
     --logo-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M6 32q16-30 32 0z' fill='%23ea580c'/%3E%3Cpath d='M12 38h20' stroke='%230f172a' stroke-width='5'/%3E%3C/svg%3E");
   }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
-  .hero { padding: 20px; background: radial-gradient(circle at 80% 0, var(--glow), transparent 60%); }
+  .hero { padding: 20px; background: radial-gradient(circle at 20% 0, var(--glow), transparent 60%); }
   .logo { width: 56px; height: 56px; background: var(--logo-mark) center / contain no-repeat; }
   .btn { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--brand); color: var(--on-brand); font: inherit; }
 </style>
@@ -4175,7 +4175,7 @@ function auditBrand(brand) {
     --logo-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M6 32q16-30 32 0z' fill='%23ea580c'/%3E%3Cpath d='M12 38h20' stroke='%230f172a' stroke-width='5'/%3E%3C/svg%3E");
   }
   body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
-  .hero { padding: 20px; background: radial-gradient(circle at 80% 0, var(--glow), transparent 60%); }
+  .hero { padding: 20px; background: radial-gradient(circle at 20% 0, var(--glow), transparent 60%); }
   .logo { width: 56px; height: 56px; background: var(--logo-mark) center / contain no-repeat; }
   .btn { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--brand); color: var(--on-brand); font: inherit; }
 </style>
