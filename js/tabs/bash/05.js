@@ -729,6 +729,32 @@ drwxr-xr-x css
 
 > على الماك [[chmod]] بنفس الحروف والأرقام و [[X]] (من الـ man page). وفي آخر الحل في «جرّب» فيه [[sed -i]] بيشيل حرف ويندوز من آخر السطور، وعلى الماك بيتكتب [[sed -i '' 's/\r$//' script.sh]] لأن [[-i]] في نسخة BSD محتاجة argument.
 
+## flags تانية
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الـ flags في الدرسين دول (container أوبونتو 24.04، coreutils 9.4، كيوزر ali ومعاه sudo، ويوزر sara وجروب web متعملين للتجربة)
+ali@lab:~/x$ chmod -v +x a.sh b.sh
+mode of 'a.sh' changed from 0644 (rw-r--r--) to 0755 (rwxr-xr-x)
+mode of 'b.sh' changed from 0644 (rw-r--r--) to 0755 (rwxr-xr-x)
+ali@lab:~/x$ chmod -v +x a.sh b.sh
+mode of 'a.sh' retained as 0755 (rwxr-xr-x)
+mode of 'b.sh' retained as 0755 (rwxr-xr-x)
+ali@lab:~/x$ chmod -c +x a.sh b.sh
+ali@lab:~/x$ chmod -c go-r a.sh b.sh
+mode of 'a.sh' changed from 0755 (rwxr-xr-x) to 0711 (rwx--x--x)
+mode of 'b.sh' changed from 0755 (rwxr-xr-x) to 0711 (rwx--x--x)
+ali@lab:~/x$ stat -c "%a %n" ref.txt a.sh; chmod -v --reference=ref.txt a.sh; stat -c "%a %n" a.sh
+640 ref.txt
+711 a.sh
+mode of 'a.sh' changed from 0711 (rwx--x--x) to 0640 (rw-r-----)
+640 a.sh
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-v]] | verbose: سطر لكل ملف، اتغير ([[changed from 0644 ... to 0755]]) أو فضل زي ما هو ([[retained as]]) |
+| [[-c]] | changes: زي [[-v]] بس يقول على اللي **اتغير فعلًا** بس. المرة التانية لـ [[+x]] ماطبعش حاجة لأن مفيش تغيير. مع [[-R]] على فولدر كبير ده اللي تعوزه |
+| [[--reference=ref.txt]] | انسخ صلاحيات ملف تاني بدل ما تكتب رقم: [[a.sh]] بقى 640 زي [[ref.txt]] |
+
 ## الخلاصة
 
 [[+x]] للسكربت، [[644]] للملفات، [[755]] للفولدرات، [[600]] للمفاتيح. ومفيش [[777]].`,
@@ -938,6 +964,36 @@ file.txt: Permission denied
 | [[chown -R ...]] | الفولدر وكل اللي جواه |
 
 > على الماك [[chown]] بنفس الشكل (من الـ man page)، بس مفيش يوزر [[www-data]]: يوزر السيرفر هناك اسمه [[_www]]، والجروب بتاع ملفاتك غالبًا [[staff]].
+
+## flags تانية
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الدرسين)
+ali@lab:~/x$ sudo touch f1 f2 f3; sudo chown sara f2; ls -l f1 f2 f3 | awk "{print \$3, \$4, \$9}"
+root root f1
+sara root f2
+root root f3
+ali@lab:~/x$ sudo chown -v --from=sara ali f1 f2 f3; ls -l f1 f2 f3 | awk "{print \$3, \$4, \$9}"
+ownership of 'f1' retained as root
+changed ownership of 'f2' from sara to ali
+ownership of 'f3' retained as root
+root root f1
+ali root f2
+root root f3
+ali@lab:~/x$ sudo chown sara:web ref.txt; sudo chown -c --reference=ref.txt f1; ls -l f1 | awk "{print \$3, \$4, \$9}"
+changed ownership of 'f1' from root:root to sara:web
+sara web f1
+ali@lab:~/x$ ln -s f3 link; sudo chown -h sara link; ls -l f3 link | awk "{print \$3, \$4, \$9, \$10, \$11}"
+root root f3
+sara ali link -> f3
+ali@lab:~/x$ sudo chown sara link; ls -l f3 | awk "{print \$3, \$4, \$9}"
+sara root f3
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[--from=sara]] | غيّر بس الملفات اللي صاحبها دلوقتي sara: من 3 ملفات [[f2]] بس اتغير والباقي [[retained as root]]. أأمن من [[-R]] أعمى لما تنقل ملفات يوزر واحد في فولدر فيه أكتر من صاحب |
+| [[--reference=ref.txt]] | انسخ صاحب وجروب ملف تاني: [[f1]] بقى [[sara:web]] زي [[ref.txt]]. و [[-c]] زي chmod: يقول على اللي اتغير بس |
+| [[-h]] | no dereference: غيّر صاحب الـ symlink **نفسه**. من غيره chown بيعدّي للملف اللي الـ link بيشاور عليه: [[chown sara link]] غيّر [[f3]] مش الـ link |
 
 ## الخلاصة
 

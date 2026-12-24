@@ -1,4 +1,4 @@
-# منهج bash والترمنال (bash): 597 من 758 بند متغطي (78٪)
+# منهج bash والترمنال (bash): 603 من 758 بند متغطي (79٪)
 
 اتبنى 2026-12-23 من: [GNU Bash Reference Manual (5.3)](https://www.gnu.org/software/bash/manual/bash.html)، [GNU Coreutils manual](https://www.gnu.org/software/coreutils/manual/coreutils.html)، [POSIX.1-2024: Shell Command Language و Utilities](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)، [man pages (Ubuntu 24.04)](https://manpages.ubuntu.com/manpages/noble/). الكورس فيه 204 درس. الملف ده بيتولّد بـ `node tools/syllabus.js bash --write`، متعدّلوش بإيدك.
 
@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | builtins | 49 | 42 | 7 | 0 | 12 |
 | برامج | 160 | 153 | 5 | 2 | 42 |
-| flags | 314 | 272 | 9 | 33 | 693 |
+| flags | 314 | 278 | 5 | 31 | 693 |
 | متغيرات الشيل | 60 | 28 | 17 | 15 | 63 |
 | صيغ (اقتباس وتوسيعات وتوجيه وشروط…) | 175 | 102 | 45 | 28 | 89 |
 
@@ -25,14 +25,12 @@
 - **العمليات والخدمات** مذكور من غير شرح: `printenv` (2)
 - **الجهاز والمساحة** مذكور من غير شرح: `uname` (2)
 
-## flags: ناقص 42
+## flags: ناقص 36
 
-- **chown** ناقص: `chown --from` `chown --reference`. مذكور من غير شرح: `chown -h --no-dereference` (1)
 - **date** ناقص: `date -I --iso-8601` `date -R --rfc-email` `date --rfc-3339` `date -s --set`. مذكور من غير شرح: `date -r --reference` (2) `date -u --utc --universal` (2)
 - **xargs** ناقص: `xargs -E` `xargs -x --exit`. مذكور من غير شرح: `xargs -d --delimiter` (1)
 - **curl** ناقص: `curl --compressed` `curl --connect-timeout` `curl -b --cookie` `curl -c --cookie-jar` `curl --data-urlencode` `curl -F --form` `curl -G --get` `curl -k --insecure` `curl --json` `curl -Z --parallel` `curl -x --proxy` `curl -e --referer` `curl -v --verbose`
 - **ssh** ناقص: `ssh -A` `ssh -C` `ssh -D` `ssh -F` `ssh -i` `ssh -J` `ssh -l` `ssh -q` `ssh -R` `ssh -T` `ssh -t` `ssh -X`. مذكور من غير شرح: `ssh -o` (2) `ssh -v` (2)
-- **chmod** مذكور من غير شرح: `chmod -c --changes` (1) `chmod -v --verbose` (1) `chmod --reference` (2)
 
 ## متغيرات الشيل: ناقص 32
 

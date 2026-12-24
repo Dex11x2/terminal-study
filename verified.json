@@ -2025,9 +2025,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|chmod": {
-  "hash": "fe036d75c8bb",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
+  "hash": "6582bf8e1c4b",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g5 flags lab"
  },
  "bash|chmod +x و ./": {
   "hash": "e6effa10f944",
@@ -2035,9 +2035,9 @@
   "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|chown": {
-  "hash": "11241ec435d8",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
+  "hash": "86491fecd07e",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar, sudo): g5 flags lab"
  },
  "bash|cleanup-old.sh": {
   "hash": "f03ab99d9515",
