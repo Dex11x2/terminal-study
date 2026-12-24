@@ -1842,7 +1842,7 @@ TEMPLATE=TokenHash
 # walk.sh: sign up in browser A, open the email in A or B, and print every hop
 rm -f A B
 where() { curl -s -o /dev/null -w '%{redirect_url}' -b "$1" -c "$1" "$2"; }
-curl -s -b A -c A http://localhost:4320/signup -d email=mona@example.test -d password=lab-pass-1 --data-urlencode 'next=/checkout?item=basil'
+curl -s -o /dev/null -b A -c A http://localhost:4320/signup -d email=mona@example.test -d password=lab-pass-1 --data-urlencode 'next=/checkout?item=basil'
 link=$(curl -s http://localhost:4321/outbox); echo "email: $link" | sed -E 's/[0-9a-f]{16}/TOKEN/g'
 who=$__{1:-A}
 while [ -n "$link" ]; do
@@ -1946,7 +1946,13 @@ B -> http://localhost:4320/checkout?item=basil
 
 ## «حصلت مشكلة»: الإيميل اللي متبعتش
 
-المدير جرّب يسجّل كذا مرة ورا بعض:
+المدير جرّب يسجّل كذا مرة ورا بعض (شغّل [[fake-auth.mjs]] من جديد بـ [[right.env]] عشان العدّاد يبدأ من صفر):
+
+~~~bash
+for w in mona mona sara omar; do
+  echo "$w: $(curl -s http://localhost:4320/signup -d email=$w@example.test -d password=lab-pass-1)"
+done
+~~~
 
 ~~~text
 mona: بعتنالك رسالة. افتحها وأكّد إيميلك.
@@ -1955,7 +1961,14 @@ sara: بعتنالك رسالة. افتحها وأكّد إيميلك.
 omar: بعتنا رسايل كتير في وقت قصير. بص في الـ Spam، وجرّب تاني بعد شوية.
 ~~~
 
-رسالتين مختلفتين، **ونفس الـ code**. واجهة بتدوّر على [[rate limit]] في النص هتمسك واحدة وتقول على التانية «خطأ غير معروف». وثائق Supabase صريحة: قارن بـ [[error.code]]، والنص بيتغيّر.
+الواجهة قالت نفس الجملة في المرتين، بس الـ log بيقول إنهم رسالتين مختلفتين، **ونفس الـ code**:
+
+~~~text في الـ log
+signUp over_email_send_rate_limit 429 For security purposes, you can only request this after 60 seconds.
+signUp over_email_send_rate_limit 429 email rate limit exceeded
+~~~
+
+واجهة بتدوّر على [[rate limit]] في النص هتمسك واحدة وتقول على التانية «خطأ غير معروف». وثائق Supabase صريحة: قارن بـ [[error.code]]، والنص بيتغيّر.
 
 والحدين دول غير بعض:
 
@@ -2036,7 +2049,7 @@ token_hash=nope
    -> http://localhost:4320/login?notice=expired&next=%2F
 code=x&next=//evil.example
    -> http://localhost:4320/login?notice=other-device&next=%2F
-code=x&next=/\\evil.example
+code=x&next=/\evil.example
    -> http://localhost:4320/login?notice=other-device&next=%2F
 code=x&next=https://evil.example
    -> http://localhost:4320/login?notice=other-device&next=%2F
@@ -2058,7 +2071,7 @@ if (q.get("token_hash") && req.method === "GET") {          // opening the page 
 
 ~~~bash
 rm -f A
-curl -s -o /dev/null -b A -c A http://localhost:4320/signup -d email=mona@example.test -d password=lab-pass-1 -d "next=/checkout"
+curl -s -o /dev/null -b A -c A http://localhost:4320/signup -d email=mona@example.test -d password=lab-pass-1 --data-urlencode 'next=/checkout?item=basil'
 link=$(curl -s http://localhost:4321/outbox)
 curl -s -L -o /dev/null "$link"              # برنامج الحماية
 curl -s -L -b A -c A "$link"                 # العميل، على النسخة القديمة

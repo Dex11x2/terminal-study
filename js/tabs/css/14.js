@@ -6486,7 +6486,7 @@ elementFromPoint في الركن  →  مش الزرار
           title: R`صغّرت اللوجو فطلعله إطار رمادي: ألفا المضروبة، ومعادلات multiply و screen و add من جوه`,
           pre: ["css/mix-blend-mode و clip-path", "css/background-color و background-image"],
           learn: R`تعرف البكسل الشفاف لونه إيه وليه ده بيفرق، وتصغّر صورة من غير حافة، وتكتب [[multiply]] و [[screen]] بإيدك وتقارنهم بالمتصفح.`,
-          out: R`نفس الدايرة متصغّرة مرتين: بالمتوسط العادي ٣٢ بكسل من ٤٨ على الحافة لونهم غمق، وبألفا مضروبة صفر. ومعادلاتك فرقها عن Chrome بكسلين من ٢٥٥ بالكتير.`,
+          out: R`نفس الدايرة متصغّرة مرتين: بالمتوسط العادي ٣٢ بكسل من ٤٨ على الحافة لونهم غمق، وبألفا مضروبة صفر. ومعادلاتك فرقها عن Chrome درجتين من ٢٥٥ بالكتير.`,
           desc: R`لوجو فيروزي نضيف، خلفيته شفافة بجد. صغّرته بكود بسيط (متوسط كل كام بكسل)، وطلع حواليه خط رمادي على الأبيض. الأصل مفيهوش ولا بكسل رمادي.
 
 واللون ده جه من مكان محدش بيبص عليه: البكسل الشفاف **ليه لون**، وغالبًا أسود. والدرس ده عن الفكرة اللي بتصلّحها ([[premultiplied alpha]] = ألفا مضروبة)، وهي نفسها اللي ماشية تحت [[mix-blend-mode]].`,
@@ -6739,7 +6739,35 @@ test("no channel ever passes its alpha", () => {
 
 ### والمتصفح بيقول إيه؟
 
-رسمنا ٤٠٩٦ زوج ألوان عشوائي على [[canvas]] في Chrome بـ [[globalCompositeOperation]]، وقارنّا كل واحد بناتج [[blend.mjs]]:
+رسمنا ٤٠٩٦ زوج ألوان عشوائي على [[canvas]] في Chrome بـ [[globalCompositeOperation]]، وقارنّا كل واحد بناتج [[blend.mjs]]. عشان تعيدها: شغّل سيرفر في الفولدر ([[npx http-server]])، وافتح أي صفحة جنب [[blend.mjs]]، والصق ده في الـ Console:
+
+~~~js compare.js (الصقه في الـ Console)
+const { blend, clip } = await import("./blend.mjs");
+const g = Object.assign(document.createElement("canvas"), { width: 64, height: 64 }).getContext("2d", { willReadFrequently: true });
+const NAMES = { normal: "source-over", multiply: "multiply", screen: "screen", add: "lighter", clip: "source-atop" };
+let seed = 7;                                                   // the same "random" pixels on every run
+const random = () => (seed = (seed * 48271) % 2147483647) % 256;
+const pixels = (alpha) => Uint8ClampedArray.from({ length: 64 * 64 * 4 }, (_, i) => (i % 4 === 3 && alpha ? alpha : random()));
+
+for (const [mode, name] of Object.entries(NAMES)) for (const below of [255, 128]) {
+  const top = pixels(), bottom = pixels(below);
+  for (const [px, how] of [[bottom, "copy"], [top, name]]) {
+    g.globalCompositeOperation = how;
+    g.drawImage(await createImageBitmap(new ImageData(px, 64, 64)), 0, 0);
+  }
+  const theirs = g.getImageData(0, 0, 64, 64).data;
+  let worst = 0;
+  for (let p = 0; p < top.length; p += 4) {
+    const [t, b] = [[...top.slice(p, p + 4)], [...bottom.slice(p, p + 4)]];
+    const ours = mode === "clip" ? clip(t, b) : blend(mode, t, b);
+    for (let k = 0; k < 3; k++) worst = Math.max(worst, Math.abs(ours[k] - Math.round((theirs[p + k] * theirs[p + 3]) / 255)));
+  }
+  console.log(mode.padEnd(8), "alpha below:", below, "| worst difference:", worst);
+}
+~~~
+
+- **[[pixels(255)]] و [[pixels(128)]]:** مرة اللي تحت مليان، ومرة نص شفاف.
+- **[[theirs × ألفا ÷ 255]]:** [[getImageData]] بترجّع اللون العادي، ودوالنا بترجّع المضروب، فبنضرب بتاع المتصفح قبل المقارنة.
 
 | الوضع | الاسم في canvas | أكبر فرق وتحتك مليان | أكبر فرق وتحتك نص شفاف |
 |---|---|---|---|
@@ -6833,7 +6861,9 @@ g.fillRect(30, 20, 80, 50);
 بعد        94,161,21       94,161,21
 ~~~
 
-احسبها بإيدك: الأزرق في المستطيل 248 وفي الأصفر 21. ‏248 × 21 ÷ 255 = 20، وعشان الطبقة 80٪: ‏20 × 0.8 + 21 × 0.2 ≈ 21.
+احسبها بإيدك: الأزرق في المستطيل 248 وفي الأصفر 21. ‏248 × 21 ÷ 255 = 20.4، وعشان الطبقة 80٪: ‏20.4 × 0.8 + 21 × 0.2 = 20.5، يعني 20 أو 21.
+
+(لو طلعلك رقم فرقه واحد، زي [[94,162,21]] أو [[94,161,20]]، تمام: كل جهاز بيقرّب الكسر بطريقته. جرّبناها على Chrome في وضعين وطلعت الأرقام دي.)
 
 - **متنساش ترجّعها** [[g.globalCompositeOperation = "source-over"]] بعد الطبقة دي، وإلا كل اللي بعدها هيتضرب.
 - [[isolation: isolate]] على الكارت بتخلي الخلط جوه الكارت بس. من غيرها المستطيل ممكن يتخلط مع خلفية الصفحة نفسها، والـ canvas معندوش صفحة وراه.` },

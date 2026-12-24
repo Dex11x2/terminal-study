@@ -3232,7 +3232,16 @@ install.html: 2068 -> 3365 characters
 
 > صفحة عليها CSP زي [[script-src 'self']] بتمنع لينك [[javascript:]] اللي **جواها**. جرّبتها: مفيش ولا إطار. ونفس الكود من الـ Console اشتغل عليها. فلو العلامة مردتش على موقع، الصقه في الـ Console، أو احفظه في DevTools › Sources › Snippets.
 
-**أمان:** bookmarklet بيشتغل بصلاحياتك انت على الموقع المفتوح: يقرا اللي قدامك ويبعت باسمك. متسحبش واحد من موقع مش واثق فيه من غير ما تفكّه بـ [[decodeURIComponent]] وتقراه.`,
+**أمان:** bookmarklet بيشتغل بصلاحياتك انت على الموقع المفتوح: يقرا اللي قدامك ويبعت باسمك. متسحبش واحد من موقع مش واثق فيه من غير ما تفكّه بـ [[decodeURIComponent]] وتقراه.
+
+## الخلاصة
+
+| السؤال | الأداة |
+|---|---|
+| مكتوبة فين في الكود؟ | [[grep]] |
+| الناس بتشوفها فين دلوقتي؟ | [[scan.js]] على الصفحة المرسومة |
+| فيه صفحات نسيتها؟ | [[site-scan.js]] في آخر تمرين |
+| كلمة عربي في regex | [[\p{L}]] والعلم [[u]]، مش [[\b]] |`,
           lines: [
             R`الكلمة مكتوبة فين في الكود: ومنهم تعليقات، وكلمة تانية خالص.`,
             R`حوّل [[scan.js]] لعلامة جوه [[install.html]].`,
@@ -3304,8 +3313,8 @@ true false false الشرح بالعربية
 ~~~js site-scan.js (الصقه في الـ Console)
 (async () => {
   const WORD = /(?<!\p{L})(?:ال|لل|بال|وال)?عرب(?:ة|تك|ته|ات)(?!\p{L})/gu;
-  const queue = [location.href.split("#")[0]], seen = new Set(queue);
-  while (queue.length && seen.size <= 50) {
+  const LIMIT = 50, queue = [location.href.split("#")[0]], seen = new Set(queue);
+  for (let visited = 0; queue.length && visited < LIMIT; visited++) {
     const url = queue.shift(), res = await fetch(url);
     if (!res.ok) { console.log(res.status, new URL(url).pathname); continue; }
     const page = new DOMParser().parseFromString(await res.text(), "text/html");
@@ -3318,10 +3327,11 @@ true false false الشرح بالعربية
       if (next.origin === location.origin && !seen.has(next.href)) { seen.add(next.href); queue.push(next.href); }
     }
   }
+  if (queue.length) console.log("وقفنا عند", LIMIT, "صفحة. لسه في الطابور:", queue.length);
 })();
 ~~~
 
-شغّل المحل من سيرفر ([[npx http-server shop -p 4420]] أو Live Server)، لأن [[fetch]] مبتشتغلش من [[file://]]:
+شغّل المحل من سيرفر، لأن [[fetch]] مبتشتغلش من [[file://]]. من الفولدر اللي **جواه** [[shop]] اكتب [[npx http-server -p 4420]]، وافتح [[http://localhost:4420/shop/index.html]]، والصق السكريبت في الـ Console:
 
 ~~~text الناتج
 3 /shop/index.html
@@ -3330,7 +3340,8 @@ true false false الشرح بالعربية
 404 /shop/old.html
 ~~~
 
-- **[[seen]]** بتتسجّل لما اللينك يدخل الطابور، مش لما يخرج. لو عكست، [[help]] و [[returns]] اللي بيشاوروا على بعض هيدخلوا مرتين. والـ [[50]] حزام أمان.
+- **[[seen]]** بتتسجّل لما اللينك يدخل الطابور، مش لما يخرج. لو عكست، [[help]] و [[returns]] اللي بيشاوروا على بعض هيدخلوا مرتين. 
+- **[[LIMIT]]** حزام أمان، وبيعدّ الصفحات اللي **زرناها**. أول نسخة كانت بتقف لما [[seen.size]] يعدّي ٥٠: صفحة رئيسية فيها ٦٠ لينك خلّتها تقف بعد صفحة واحدة، ومن غير ما تقول. عشان كده آخر سطر بيقولك لو فاضل حاجة في الطابور.
 - **[[next.origin === location.origin]]** بيشيل [[example.com]]، وبيشيل [[mailto:]] و [[tel:]] كمان (الـ origin بتاعهم [[null]]).
 - **[[texts.join(" ")]]** بدل [[textContent]] عشان الجيران ميلزقوش.
 - **٣ هنا، و ١٣ من [[scan.js]].** [[fetch]] بيجيب ملف الـ HTML زي ما هو، قبل ما JavaScript ترسم: الـ ٨ أزرار لسه مش موجودين، والـ attributes مش محسوبة هنا. في موقع React ممكن الرقم يبقى صفر لكل الصفحات. يعني الأداة دي بتكشف صفحات منسية، ومتثبتش إن صفحة نضيفة.` },

@@ -499,7 +499,7 @@ exit 2
       - run: node check16k.mjs android/app/build/outputs/apk/release/app-release.apk
 ~~~
 
-(ده شكل الخطوة، ومتجربش هنا: محتاج مشروع أندرويد كامل.)`,
+(ده شكل الخطوة بس، ومتشغّلتش هنا: محتاجة مشروع أندرويد كامل.)`,
           lines: [
             R`اقرا كل [[.so]] 64-bit جوه الـ APK: مبنية لـ 16 KB؟ ومكانها في الـ zip مظبوط؟`,
             R`نفسه على الـ AAB اللي بيترفع لـ Google Play.`,
@@ -531,6 +531,7 @@ BAD lib/arm64-v8a/libscanner.so built for 4 KB pages: needs a new build of this 
 والعكس وارد: [[warda-2.apk]] مكتباته مبنية صح ومكانها غلط، وهناك [[zipalign]] هو الحل.` },
             { lvl: 'تطبيق', t: R`**اعمل المكتبتين بنفسك:** في Docker، ابني [[old.so]] و [[new.so]]، واعمل منهم APKs، وشغّل الفحص على كل واحد. وبعدين جرّب رقم تالت: [[65536]]. هيعدّي ولا لأ؟ وليه؟`, done: R`نفس ناتج الدرس، و [[65536]] بيعدّي.`, sol: R`~~~bash make-app.sh
 # runs inside python:3-alpine: builds real .so files and packs them like an APK
+set -e                                            # stop at the first step that fails (no network, for example)
 apk add -q clang lld llvm >/dev/null
 cat > lib.c <<'C'
 int counter = 1;
@@ -715,7 +716,7 @@ for (const [name, size] of [["old", 4096], ["new", 16384], ["bigger", 65536]]) {
 
 المشكلة مش في الكود. المتجر ليه طلبات بتاخد أيام، وأغلبها يتعمل والكود لسه بيتكتب.
 
-**اللي من الوثائق واللي اتجرّب:** محدش رفع تطبيق حقيقي هنا. كل اللي عن Play Console و App Store Connect والمواعيد من وثائق Google و Apple الرسمية زي ما كانت يوم ٢٤ ديسمبر ٢٠٢٦. والتلات سكريبتات اتشغّلوا فعلًا. القواعد دي بتتغيّر كل كام شهر، فافتح الصفحة الرسمية (تحت الدرس) قبل ما تعتمد على رقم.`,
+**اللي من الوثائق واللي اتجرّب:** محدش رفع تطبيق حقيقي هنا. كل اللي عن Play Console و App Store Connect والمواعيد من وثائق Google و Apple الرسمية زي ما كانت يوم ٢٤ ديسمبر ٢٠٢٦. والسكريبتات اتشغّلت فعلًا. القواعد دي بتتغيّر كل كام شهر، فكل سطر قدامه رقم صفحته في قايمة المراجع اللي تحت الدرس: افتحها قبل ما تعتمد عليه.`,
           example: R`node plan.mjs 2027-03-15
 node store-text.mjs listing
 node link-check.mjs https://warda.example/privacy`,
@@ -728,13 +729,13 @@ node link-check.mjs https://warda.example/privacy`,
           },
           teach: R`## ١. اللي بياخد أيام، ابدأه النهارده
 
-| الطلب | مين | المدة في الوثائق |
-|---|---|---|
-| اختبار مغلق: ١٢ مختبِر مشتركين ١٤ يوم من غير انقطاع | Google Play، للحسابات **الشخصية** المعمولة بعد ١٣ نوفمبر ٢٠٢٣ | ١٤ يوم على الأقل |
-| Google تقرا طلب الإنتاج بعد الاختبار | نفس الحسابات | غالبًا ٧ أيام أو أقل |
-| مراجعة النسخة | Google Play | من ساعات لـ ٧ أيام، وأكتر في حالات نادرة |
-| إقرار «تاجر ولا لأ» | **كل** حسابات Google Play، حتى لو مش بتبيع في أوروبا | آخره ١ فبراير ٢٠٢٧ |
-| بيانات التاجر | App Store، لو بتوزّع في الاتحاد الأوروبي | Apple بتراجعها، فمتستناش |
+| الطلب | مين | المدة في الوثائق | المرجع |
+|---|---|---|---|
+| اختبار مغلق: ١٢ مختبِر مشتركين ١٤ يوم من غير انقطاع | Google Play، للحسابات **الشخصية** المعمولة بعد ١٣ نوفمبر ٢٠٢٣ | ١٤ يوم على الأقل | ١ |
+| Google تقرا طلب الإنتاج بعد الاختبار | نفس الحسابات | غالبًا ٧ أيام أو أقل | ١ |
+| مراجعة النسخة | Google Play | من ساعات لـ ٧ أيام، وأكتر في حالات نادرة | ٢ و ١٣ |
+| إقرار «تاجر ولا لأ» | **كل** حسابات Google Play، حتى لو مش بتبيع في أوروبا | الحساب الجديد: وقت ما يتعمل. الحسابات القديمة: آخرها ١ فبراير ٢٠٢٧ | ٣ |
+| بيانات التاجر | App Store، لو بتوزّع في الاتحاد الأوروبي | Apple بتراجعها، فمتستناش. من غيرها التطبيق مبيظهرش هناك | ١٩ |
 
 واحد من الـ ١٢ خرج يوم ١٠ ورجع يوم ١١؟ عدّاده بدأ من الأول، لأن الـ ١٤ لازم يبقوا ورا بعض. ضيف كام واحد زيادة.
 
@@ -778,17 +779,17 @@ start 40 days before 2027-03-15
 
 حطه في ملفات جنب الكود، مش في خانات اللوحة على طول. كده يتراجع ويتفحص ويرجع لو اتمسح.
 
-| الملف | الحد | المتجر |
-|---|---|---|
-| الاسم | ٣٠ حرف | الاتنين |
-| وصف قصير / subtitle | ٨٠ / ٣٠ | Play / App Store |
-| الوصف | ٤٠٠٠ | الاتنين |
-| ملاحظات النسخة | ٥٠٠ / ٤٠٠٠ | Play / App Store |
-| keywords | ١٠٠ **بايت** مش حرف | App Store |
-| الأيقونة | 512×512، PNG بشفافية، لحد 1024 KB | Play |
-| الصورة العريضة | 1024×500، **من غير** شفافية | Play |
-| لقطات الموبايل | ٢ لـ ٨، كل ضلع من 320 لـ 3840 | Play |
-| لقطات الآيفون | ١ لـ ١٠ لكل مقاس مطلوب، والمقاسات بالبكسل في جدول Apple | App Store |
+| الملف | الحد | المتجر | المرجع |
+|---|---|---|---|
+| الاسم | ٣٠ حرف | الاتنين | ٤ و ١٦ |
+| وصف قصير / subtitle | ٨٠ / ٣٠ | Play / App Store | ٤ و ١٦ |
+| الوصف | ٤٠٠٠ | الاتنين | ٤ و ١٧ |
+| ملاحظات النسخة | ٥٠٠ / ٤٠٠٠ | Play / App Store | ٦ و ١٧ |
+| keywords | ١٠٠ **بايت** مش حرف، وكل كلمة أكتر من حرفين | App Store | ١٧ |
+| الأيقونة | 512×512، PNG بشفافية، لحد 1024 KB | Play | ٥ |
+| الصورة العريضة | 1024×500، **من غير** شفافية | Play | ٥ |
+| لقطات الموبايل | ٢ لـ ٨، كل ضلع من 320 لـ 3840 | Play | ٥ |
+| لقطات الآيفون | ١ لـ ١٠ لكل مقاس مطلوب، والمقاسات بالبكسل في جدول Apple | App Store | ١٨ |
 
 ~~~js store-text.mjs
 // node store-text.mjs <folder>     checks the listing files against the limits in the official docs, reads only
@@ -811,9 +812,11 @@ for (const [name, [least, most]] of Object.entries(LIMITS)) {
   const placeholder = /lorem|todo|xxx|test app|اكتب هنا/i.test(text);
   say(text.length >= least && text.length <= most && !placeholder, name, $__bt$__{text.length}/$__{most}$__{placeholder ? "  still a placeholder" : ""}$__bt);
 }
-const keywords = read("ios-keywords.txt");
-if (keywords) say(keywords.toString("utf8").trim() !== "" && Buffer.byteLength(keywords.toString("utf8").trim()) <= 100, "ios-keywords.txt", Buffer.byteLength(keywords.toString("utf8").trim()) + "/100 bytes");
-else say(false, "ios-keywords.txt", "missing");
+const keywords = read("ios-keywords.txt")?.toString("utf8").trim();
+if (keywords) {
+  const bytes = Buffer.byteLength(keywords), short = keywords.split(",").filter((k) => k.trim().length < 3);
+  say(bytes <= 100 && !short.length, "ios-keywords.txt", $__bt$__{bytes}/100 bytes$__{short.length ? "  too short: " + short.join(" ") : ""}$__bt);
+} else say(false, "ios-keywords.txt", "missing or empty");
 
 const png = (file) => file?.length > 25 && file.readUInt32BE(0) === 0x89504e47 ? { w: file.readUInt32BE(16), h: file.readUInt32BE(20), alpha: file[25] === 6, kb: file.length / 1024 } : null;
 const icon = png(read("play-icon.png"));
@@ -832,7 +835,7 @@ process.exitCode = bad ? 1 : 0;
 ~~~
 
 - **[[text.length]]** بتعدّ الحرف العربي ١، والإيموجي [[🌱]] بـ ٢. فلو المتجر بيعدّها ١، السكريبت أشد منه، مش أرحم.
-- **[[Buffer.byteLength]]** للـ keywords: الحرف العربي بايتين، فـ «نباتات» لوحدها ١٢ بايت. الـ ١٠٠ بتخلص على حوالي ١٠ كلمات عربي.
+- **[[Buffer.byteLength]]** للـ keywords: الحرف العربي بايتين، فـ «نباتات» لوحدها ١٢ بايت. الـ ١٠٠ بتخلص على حوالي ١٠ كلمات عربي. و Apple بتطلب كل كلمة **أكتر من حرفين**، فـ «ري» مرفوضة و «سقي» ماشية.
 - **الـ PNG من غير مكتبة:** أول ٨ بايت توقيع، وبعدهم العرض عند ١٦ والطول عند ٢٠ ونوع الألوان عند ٢٥ ([[6]] يعني RGB ومعاه شفافية).
 - **الـ placeholder:** Apple بترفض أي نص أو لينك مؤقت (2.1).
 
@@ -862,7 +865,7 @@ const files = {
   "ios-name.txt": "وردة: اعرف نبتتك",
   "ios-subtitle.txt": "صوّر، اعرف، اسقي",
   "ios-description.txt": "وردة بتعرّفك على نباتات بيتك.",
-  "ios-keywords.txt": "نباتات,زرع,ري,مشتل,ورد,حديقة,صبار,بلكونة,سماد,بذور",
+  "ios-keywords.txt": "نباتات,زرع,سقي,مشتل,ورد,حديقة,صبار,بلكونة,سماد,بذور",
   "play-icon.png": png(1024, 1024, true),
   "play-feature.png": png(1024, 500, true),
   "phone/1.png": png(1080, 1920, false),
@@ -878,7 +881,7 @@ FIX play-notes.txt       4/500  still a placeholder
 ok  ios-name.txt         16/30
 ok  ios-subtitle.txt     16/30
 ok  ios-description.txt  29/4000
-ok  ios-keywords.txt     91/100 bytes
+ok  ios-keywords.txt     93/100 bytes
 FIX play-icon.png        1024x1024 with alpha (512x512, 32-bit)
 FIX play-feature.png     1024x500 with alpha (1024x500, no alpha)
 FIX phone/               1 screenshots (2 to 8)
@@ -890,20 +893,21 @@ FIX phone/               1 screenshots (2 to 8)
 
 ## ٣. الإقرارات: جاوب من الكود مش من الذاكرة
 
-**Google Play** (صفحة [[App content]]):
+**Google Play** (صفحة [[App content]]، مرجع ٧):
 
-- **سياسة الخصوصية:** لازم حتى لو مبتجمعش حاجة. صفحة عامة، من غير دخول، ومش PDF، ومن كل البلاد.
-- **Data safety:** إجباري من أول الاختبار المغلق. افتح [[package.json]] أو [[pubspec.yaml]] ولف على المكتبات واحدة واحدة: الإحصائيات والإعلانات وتقارير الأعطال بتبعت بيانات انت مكتبتش كودها.
+- **سياسة الخصوصية:** لازم حتى لو مبتجمعش حاجة، في مكانين: صفحة المتجر **وجوه التطبيق نفسه**. صفحة عامة، من غير دخول، ومش PDF، ومن كل البلاد.
+- **Data safety** (مرجع ٨): إجباري من أول الاختبار المغلق. افتح [[package.json]] أو [[pubspec.yaml]] ولف على المكتبات واحدة واحدة: الإحصائيات والإعلانات وتقارير الأعطال بتبعت بيانات انت مكتبتش كودها.
 - **الوصول للتطبيق:** لو فيه دخول، حط حساب تجربة وخطواته.
-- الإعلانات، والفئة العمرية، والأذونات الحساسة، وحالة التاجر لكل تطبيق ومعاها لينك شروط الاستخدام.
+- الإعلانات، والفئة العمرية، والأذونات الحساسة، وحالة التاجر لكل تطبيق (ولو قلت إنك تاجر: لينك شروط الاستخدام كمان، مرجع ٣).
 
-**App Store Connect:** لينك الخصوصية، و App Privacy (نفس سؤال البيانات، ومنها اللي مكتبات غيرك بتجمعه)، والفئة العمرية، والتشفير (export compliance)، وحالة التاجر.
+**App Store Connect** (مراجع ١٥ و ٢٠): لينك الخصوصية (وجوه التطبيق كمان، 5.1.1)، و App Privacy (نفس سؤال البيانات، ومنها اللي مكتبات غيرك بتجمعه)، والفئة العمرية، والتشفير (export compliance)، وحالة التاجر.
 
 واللينك نفسه بيتفحص كده:
 
 ~~~js link-check.mjs
 // node link-check.mjs <url> [url...]     would a reviewer see a real page at this address?
 import { randomUUID } from "node:crypto";
+if (process.argv.length < 3) { console.error("give me at least one address"); process.exit(2); }   // nothing checked is not «ok»
 let bad = 0;
 for (const url of process.argv.slice(2)) {
   const problems = [];
@@ -959,29 +963,29 @@ FIX http://localhost:4411/privcy status 404
 
 ## ٤. اللي في التطبيق نفسه
 
-| الطلب | المصدر |
-|---|---|
-| فيه إنشاء حساب؟ لازم **مسح الحساب من جوه التطبيق** | Apple 5.1.1(v) |
-| فيه دخول بـ Google أو Facebook؟ لازم معاه بديل بيخبّي الإيميل ومبيتتبّعش (زي Sign in with Apple) | Apple 4.8، وفيها استثناءات |
-| بتبيع محتوى رقمي؟ بالشراء جوه التطبيق (In-App Purchase) | Apple 3.1.1، وفيها استثناءات حسب البلد |
-| الـ backend شغال وقت المراجعة، وحساب التجربة بيدخل | Apple 2.1 |
-| targetSdk ٣٦ لأي تطبيق جديد أو تحديث (من ٣١ أغسطس ٢٠٢٦) | Google Play |
-| متبني بـ Xcode 26 و SDK بتاع iOS 26 (من ٢٨ أبريل ٢٠٢٦) | Apple |
-| رقم نسخة أكبر من أي نسخة اترفعت، حتى اللي مانزلتش | درس «versionCode» |
+| الطلب | البند | المرجع |
+|---|---|---|
+| فيه إنشاء حساب؟ لازم **مسح الحساب من جوه التطبيق**. و Google Play عايز كمان **لينك على الويب**، عشان اللي شال التطبيق من موبايله يقدر يمسح حسابه | Apple 5.1.1(v)، و Google Play | ١٥ و ٩ |
+| فيه دخول بـ Google أو Facebook؟ لازم معاه بديل بيخبّي الإيميل ومبيتتبّعش (زي Sign in with Apple) | Apple 4.8، وفيها استثناءات | ١٥ |
+| بتبيع محتوى رقمي؟ بنظام الشراء بتاع المتجر: In-App Purchase عند Apple، و Google Play Billing عند Google | Apple 3.1.1، و Google Payments policy. والاتنين فيهم استثناءات حسب البلد | ١٥ و ١٠ |
+| الـ backend شغال وقت المراجعة، وحساب التجربة بيدخل | Apple 2.1، و Google App content | ١٥ و ٧ |
+| targetSdk ٣٦ لأي تطبيق جديد أو تحديث (من ٣١ أغسطس ٢٠٢٦) | Google Play | ١١ |
+| متبني بـ Xcode 26 و SDK بتاع iOS 26 (من ٢٨ أبريل ٢٠٢٦) | Apple | ١٩ |
+| رقم نسخة أكبر من أي نسخة اترفعت، حتى اللي مانزلتش | درس «versionCode» | ٤ |
 
 ---
 
 ## ٥. خمس مفاجآت بعد الرفع
 
-1. **الدخول بـ Google شغال عندك وواقف عند الناس.** مع Play App Signing، Google بتوقّع النسخة اللي بتنزل بمفتاح **تاني** غير مفتاحك. فالـ fingerprint اللي سجّلته في Google Cloud أو Facebook أو [[assetlinks.json]] بتاع مفتاحك انت بس. هات بصمة [[App signing key]] من Play Console وضيفها جنبها.
-2. **ضاع مفتاح الرفع؟** ده مش آخر الدنيا مع Play App Signing: بتطلب [[upload key reset]] وترفع شهادة [[.pem]]. اللي مبيتعوّضش هو مفتاح التوقيع نفسه لو انت اللي شايله.
-3. **حفظت ومفيش حاجة اتبعتت.** التغييرات بتتجمع في [[Publishing overview]]، وانت بتدوس [[Send for review]] من هناك.
-4. **[[Managed publishing]]** بيخلّي الموافَق عليه يستنى زرارك. حلو لميعاد إعلان. بس الزرار بينشر **كل** الجاهز مرة واحدة، فاقرا القايمة الأول. ومش متاح في أول نشر للتطبيق.
-5. **غيّرت حاجة صغيرة وهي بتتراجع؟** الوقت بيتحسب من آخر تغيير، فممكن ترجع آخر الصف.
+1. **الدخول بـ Google شغال عندك وواقف عند الناس.** (مرجع ١٢) مع Play App Signing، Google بتوقّع النسخة اللي بتنزل بمفتاح **تاني** غير مفتاحك. فالـ fingerprint اللي سجّلته في Google Cloud أو Facebook أو [[assetlinks.json]] بتاع مفتاحك انت بس. هات بصمة [[App signing key]] من Play Console وضيفها جنبها.
+2. **ضاع مفتاح الرفع؟** (مرجع ١٢، والتفاصيل في درس «keytool») ده مش آخر الدنيا مع Play App Signing: بتطلب [[upload key reset]] وترفع شهادة [[.pem]]. اللي مبيتعوّضش هو مفتاح التوقيع نفسه لو انت اللي شايله.
+3. **حفظت ومفيش حاجة اتبعتت.** (مرجع ١٣) التغييرات بتتجمع في [[Publishing overview]]، وانت بتدوس [[Send for review]] من هناك.
+4. **[[Managed publishing]]** (مرجع ١٣) بيخلّي الموافَق عليه يستنى زرارك. حلو لميعاد إعلان. بس الزرار بينشر **كل** الجاهز مرة واحدة، فاقرا القايمة الأول. ومش متاح في أول نشر للتطبيق.
+5. **غيّرت حاجة صغيرة وهي بتتراجع؟** (مرجع ١٣) الوقت بيتحسب من آخر تغيير، فممكن ترجع آخر الصف.
 
 ## لو اترفض
 
-اقرا رقم البند، مش الجملة اللي بعده بس. صلّح **كل** اللي زيه في التطبيق، مش المكان اللي في الصورة بس. ورد في نفس المحادثة بجملتين: إيه اتغير، والمراجع يشوفه فين. وفي التحديثات بعد كده، استعمل نشر تدريجي ([[staged rollout]]): نسبة صغيرة، تبص على الأعطال، وبعدين تكبّر. (النسبة مش متاحة في أول نسخة.)`,
+اقرا رقم البند، مش الجملة اللي بعده بس. صلّح **كل** اللي زيه في التطبيق، مش المكان اللي في الصورة بس. ورد في نفس المحادثة بجملتين: إيه اتغير، والمراجع يشوفه فين. وفي التحديثات بعد كده، استعمل نشر تدريجي ([[staged rollout]]): نسبة صغيرة، تبص على الأعطال، وبعدين تكبّر. (النسبة مش متاحة في أول نسخة، مرجع ١٤.)`,
           lines: [
             R`امشي لورا من يوم النشر، وشوف لازم تبدأ إمتى.`,
             R`النصوص والصور قصاد حدود المتجرين.`,
@@ -1016,7 +1020,7 @@ ok  play-notes.txt       38/500
 ok  ios-name.txt         16/30
 ok  ios-subtitle.txt     16/30
 ok  ios-description.txt  29/4000
-ok  ios-keywords.txt     91/100 bytes
+ok  ios-keywords.txt     93/100 bytes
 ok  play-icon.png        512x512 with alpha (512x512, 32-bit)
 ok  play-feature.png     1024x500 no alpha (1024x500, no alpha)
 ok  phone/               2 screenshots (2 to 8)
@@ -1081,17 +1085,26 @@ ASK  warda-barcode -> not in our list: read its data page
 - [[devDependencies]] مش محسوبة: دي مبتوصلش لجهاز المستخدم.` },
           ],
           ref: [
-            { t: "Google Play: testing requirements for new personal accounts", url: "https://support.google.com/googleplay/android-developer/answer/14151465?hl=en" },
-            { t: "Google Play: prepare your app for review (App content)", url: "https://support.google.com/googleplay/android-developer/answer/9859455?hl=en" },
-            { t: "Google Play: trader status declaration", url: "https://support.google.com/googleplay/android-developer/answer/17594752?hl=en" },
-            { t: "Google Play: target API level", url: "https://support.google.com/googleplay/android-developer/answer/11926878?hl=en" },
-            { t: "Google Play: preview assets", url: "https://support.google.com/googleplay/android-developer/answer/9866151?hl=en" },
-            { t: "Google Play: Play App Signing", url: "https://support.google.com/googleplay/android-developer/answer/9842756?hl=en" },
-            { t: "Google Play: managed publishing", url: "https://support.google.com/googleplay/android-developer/answer/9859654?hl=en" },
-            { t: "Apple: App Review Guidelines", url: "https://developer.apple.com/app-store/review/guidelines/" },
-            { t: "Apple: Submit an app", url: "https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app" },
-            { t: "Apple: Screenshot specifications", url: "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications" },
-            { t: "Apple: Upcoming requirements", url: "https://developer.apple.com/news/upcoming-requirements/" },
+            { t: "١. Google Play: testing requirements for new personal accounts", url: "https://support.google.com/googleplay/android-developer/answer/14151465?hl=en" },
+            { t: "٢. Google Play: publish your app (review times)", url: "https://support.google.com/googleplay/android-developer/answer/9859751?hl=en" },
+            { t: "٣. Google Play: trader status declaration", url: "https://support.google.com/googleplay/android-developer/answer/17594752?hl=en" },
+            { t: "٤. Google Play: set up your app (listing text limits)", url: "https://support.google.com/googleplay/android-developer/answer/9859152?hl=en" },
+            { t: "٥. Google Play: preview assets", url: "https://support.google.com/googleplay/android-developer/answer/9866151?hl=en" },
+            { t: "٦. Google Play: release notes", url: "https://support.google.com/googleplay/android-developer/answer/9859348?hl=en" },
+            { t: "٧. Google Play: prepare your app for review (App content)", url: "https://support.google.com/googleplay/android-developer/answer/9859455?hl=en" },
+            { t: "٨. Google Play: Data safety form", url: "https://support.google.com/googleplay/android-developer/answer/10787469?hl=en" },
+            { t: "٩. Google Play: account deletion requirements", url: "https://support.google.com/googleplay/android-developer/answer/13327111?hl=en" },
+            { t: "١٠. Google Play: Payments policy", url: "https://support.google.com/googleplay/android-developer/answer/9858738?hl=en" },
+            { t: "١١. Google Play: target API level", url: "https://support.google.com/googleplay/android-developer/answer/11926878?hl=en" },
+            { t: "١٢. Google Play: Play App Signing", url: "https://support.google.com/googleplay/android-developer/answer/9842756?hl=en" },
+            { t: "١٣. Google Play: managed publishing", url: "https://support.google.com/googleplay/android-developer/answer/9859654?hl=en" },
+            { t: "١٤. Google Play: staged rollouts", url: "https://support.google.com/googleplay/android-developer/answer/6346149?hl=en" },
+            { t: "١٥. Apple: App Review Guidelines", url: "https://developer.apple.com/app-store/review/guidelines/" },
+            { t: "١٦. Apple: app information (name, subtitle)", url: "https://developer.apple.com/help/app-store-connect/reference/app-information/app-information" },
+            { t: "١٧. Apple: platform version information (description, keywords)", url: "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information" },
+            { t: "١٨. Apple: screenshot specifications", url: "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications" },
+            { t: "١٩. Apple: upcoming requirements (dates, trader status)", url: "https://developer.apple.com/news/upcoming-requirements/" },
+            { t: "٢٠. Apple: submit an app", url: "https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app" },
           ],
           ci: [
             { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`const DAY = 86_400_000, iso = (ms) => new Date(ms).toISOString().slice(0, 10);
