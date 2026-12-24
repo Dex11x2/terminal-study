@@ -365,7 +365,7 @@ function xSpy(){
 
 /* ---------- footer ---------- */
 function xFoot(){
-  xById('x-foot').innerHTML = '<div class="x-fb"><a class="x-brand" href="#home">'+xLogo+'<span dir="ltr">Road maps</span></a><p>كورسات البرمجة واللغات من Learn Up.</p><button type="button" class="x-lk" data-xtop>ارجع لفوق</button></div>'+
+  xById('x-foot').innerHTML = '<div class="x-fb"><a class="x-brand" href="#home">'+xLogo+'<span dir="ltr">Road maps</span></a><p data-ms="دورات البرمجة واللغات من Learn Up.">كورسات البرمجة واللغات من Learn Up.</p><button type="button" class="x-lk" data-xtop data-ms="ارجع إلى الأعلى">ارجع لفوق</button></div>'+
     '<div class="x-fg">'+LOOK.paths.map(p => '<div><h2>'+p[0]+'</h2><ul>'+p[1].map(k => '<li><a href="#'+k+'">'+esc(tabName(k))+'</a></li>').join('')+'</ul></div>').join('')+'</div>';
 }
 
