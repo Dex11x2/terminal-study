@@ -535,7 +535,7 @@ nano hello.sh
 
 ## ٤. [[echo "Today is $(date +%F)"]]
 
-[[$( )]] اسمها command substitution: bash بينفّذ الأمر اللي جوه الأول، ويحط الناتج مكانه في السطر. و [[date +%F]] بيطبع التاريخ بشكل سنة-شهر-يوم (درس «date +%F» آخر القسم ده). فالسطر بيتحوّل قبل التنفيذ لـ [[echo "Today is 2026-10-06"]].
+[[$( )]] اسمها command substitution: bash بينفّذ الأمر اللي جوه الأول، ويحط الناتج مكانه في السطر. و [[date +%F]] بيطبع التاريخ بشكل سنة-شهر-يوم (درس «date +%F» آخر القسم ده). فالسطر بيتحوّل قبل التنفيذ لـ [[echo "Today is 2026-12-24"]].
 
 ---
 
@@ -555,42 +555,41 @@ nano hello.sh
 
 الملف لسه معمول، وصلاحياته:
 
-~~~text الناتج: ls -l hello.sh
--rw-rw-r-- 1 ali ali 223 Oct  6 08:23 hello.sh
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ hello.sh اتنسخ من ملف جاهز بدل nano، نفس المحتوى)
+$ mkdir -p ~/scripts && cd ~/scripts
+$ ls -l hello.sh
+-rw-r--r-- 1 ali ali 223 Dec 24 04:10 hello.sh
 ~~~
 
-مفيش [[x]] (execute) في أي خانة، فالتشغيل بيترفض:
+مفيش [[x]] (execute) في أي خانة، فالتشغيل بيترفض، و [[$?]] بعده:
 
-~~~bash
-./hello.sh
-echo $?
-~~~
-
-~~~text الناتج
-bash: ./hello.sh: Permission denied
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh، فرسايل bash بتبدأ باسمه)
+$ ./hello.sh
+/home/ali/body.sh: line 1: ./hello.sh: Permission denied
+$ echo $?
 126
 ~~~
 
 [[$?]] رقم نجاح أو فشل آخر أمر (درس «$?»)، و 126 معناه «لقيت الملف بس مينفعش يتشغّل». نضيف الصلاحية مرة واحدة ونشغّل:
 
-~~~bash
-chmod +x hello.sh
-./hello.sh
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali)
+$ chmod +x hello.sh
+$ ./hello.sh
 Hello, ali!
-Today is 2026-10-06
+Today is 2026-12-24
 You are in: /home/ali/scripts
 Files here: 1
+$ ls -l hello.sh
+-rwxr-xr-x 1 ali ali 223 Dec 24 04:10 hello.sh
 ~~~
 
-[[ls -l]] بقى بيقول [[-rwxrwxr-x]]: الـ [[x]] اتضافت. و «Files here: 1» لأن الحاجة الوحيدة في الفولدر هي [[hello.sh]] نفسه.
+[[ls -l]] بقى بيقول [[-rwxr-xr-x]]: الـ [[x]] اتضافت. و «Files here: 1» لأن الحاجة الوحيدة في الفولدر هي [[hello.sh]] نفسه.
 
 ومن غير [[./]]:
 
-~~~text الناتج: hello.sh
-bash: hello.sh: command not found
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh، فرسايل bash بتبدأ باسمه)
+$ hello.sh
+/home/ali/body.sh: line 1: hello.sh: command not found
 ~~~
 
 لأن bash بيدوّر على الأوامر في فولدرات الـ PATH بس، مش في الفولدر اللي انت فيه (التفاصيل في درس «chmod +x و ./»).
@@ -601,8 +600,16 @@ bash: hello.sh: command not found
 
 محررات ويندوز ممكن تحفظ آخر كل سطر حرفين (CRLF، يعني [[\r\n]]) بدل حرف واحد ([[\n]]). جرّبناها بملف معمول كده:
 
-~~~text الناتج: ./crlf.sh
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh، فرسايل bash بتبدأ باسمه)
+$ printf '#!/usr/bin/env bash\r\necho hi\r\n' > crlf.sh; chmod +x crlf.sh
+$ ./crlf.sh
 /usr/bin/env: ‘bash\r’: No such file or directory
+/usr/bin/env: use -[v]S to pass options in shebang lines
+$ cat -A crlf.sh
+#!/usr/bin/env bash^M$
+echo hi^M$
+$ sed -i 's/\r$//' crlf.sh; ./crlf.sh
+hi
 ~~~
 
 النظام قرا اسم البرنامج [[bash\r]] بالحرف الزيادة، ومفيش برنامج بالاسم ده. و [[cat -A]] بيكشفه: آخر السطر بيظهر [[^M$]] بدل [[$]] لوحدها. الحل [[sed -i 's/\r$//' crlf.sh]].
@@ -734,8 +741,10 @@ fixed.sh: Bourne-Again shell script, ASCII text executable
 
 النظام لما يتطلب منه يشغّل ملف، بيبص على أول حرفين فيه. لو لقاهم [[#!]]، يقرا باقي السطر كاسم البرنامج اللي هيشغّل الملف. اتجرب في container أوبونتو 24.04 كيوزر ali، والأول حرفين في الملف فعلًا:
 
-~~~text الناتج: head -c 2 hello.sh | od -c
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali)
+$ head -c 2 hello.sh | od -c
 0000000   #   !
+0000002
 ~~~
 
 [[od -c]] بيطبع كل حرف (character) لوحده، فشايفين إن أول حرفين [[#]] و [[!]] من غير أي حاجة قبلهم.
@@ -754,16 +763,22 @@ fixed.sh: Bourne-Again shell script, ASCII text executable
 
 فين bash و env على أوبونتو؟
 
-~~~text الناتج: command -v env bash
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali)
+$ command -v env bash
 /usr/bin/env
 /usr/bin/bash
+$ ls -ld /bin
+lrwxrwxrwx 1 root root 7 Apr 22  2024 /bin -> usr/bin
 ~~~
 
 [[command -v]] بيقولك الأمر ده هيتشغّل منين. وعلى أوبونتو 24.04 [[/bin]] نفسه اختصار (symlink) لـ [[/usr/bin]] ([[ls -ld /bin]] بيطبع [[/bin -> usr/bin]])، فـ [[#!/bin/bash]] شغال هنا برضه. الفرق بيبان على الماك: [[/bin/bash]] هناك نسخة 3.2 قديمة، و bash الجديد من Homebrew في مكان تاني، و [[env]] بيلاقيه لو مكانه في الـ PATH قبل [[/bin]] (من docs بتاعة Homebrew، مش متجرّب).
 
 ونفس الفكرة لأي لغة: [[#!/usr/bin/env python3]]. وده بيوريك إن env بيدوّر فعلًا: في الـ container مكانش فيه Python، فالتشغيل طلّع:
 
-~~~text الناتج: ./p.sh
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali)
+$ cat p.sh; chmod +x p.sh; ./p.sh
+#!/usr/bin/env python3
+print("hi")
 /usr/bin/env: ‘python3’: No such file or directory
 ~~~
 
@@ -793,8 +808,19 @@ fixed.sh: Bourne-Again shell script, ASCII text executable
 
 متغيرين جاهزين: اسم اليوزر، والفولدر اللي انت واقف فيه:
 
-~~~text الناتج: bash hello.sh
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ hello.sh هو المثال، والسطر الأخير source من bash تفاعلي جوه script)
+$ ls -l hello.sh
+-rw-r--r-- 1 ali ali 91 Dec 24 04:10 hello.sh
+$ bash hello.sh
 Hello from hello.sh
+Running as ali in /home/ali/lab
+$ chmod +x hello.sh; ls -l hello.sh
+-rwxr-xr-x 1 ali ali 91 Dec 24 04:10 hello.sh
+$ ./hello.sh
+Hello from ./hello.sh
+Running as ali in /home/ali/lab
+$ script -qec "bash -ic 'cd ~/lab && source hello.sh'" /dev/null < /dev/null | tr -d '\r'
+Hello from bash
 Running as ali in /home/ali/lab
 ~~~
 
@@ -804,9 +830,17 @@ Running as ali in /home/ali/lab
 
 عملنا ملف أوله مسافة: [[ #!/usr/bin/env bash]]، وفيه سطر بيستخدم ميزة في bash بس (الأقواس المزدوجة في الشرط). النتيجة اختلفت حسب مين شغّله:
 
-~~~text الناتج
-من bash:            bash feature ok
-من sh -c ./s.sh:    ./s.sh: 2: [[: not found
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ s.sh أوله مسافة، و s2.sh نفسه من غير المسافة)
+$ cat -A s.sh; chmod +x s.sh s2.sh
+ #!/usr/bin/env bash$
+[[ 1 -eq 1 ]] && echo "bash feature ok"$
+$ ./s.sh
+bash feature ok
+$ sh -c ./s.sh
+./s.sh: 2: [[: not found
+$ ./s2.sh; sh -c ./s2.sh
+bash feature ok
+bash feature ok
 ~~~
 
 النظام مالقاش [[#!]] في الأول فرفض يشغّله، وساعتها الشيل اللي طلب التشغيل بيقراه بنفسه. bash قراه بـ bash فاشتغل بالصدفة، و [[sh]] (اللي على أوبونتو هو dash، شيل أبسط) قراه بنفسه ومفهمش الأقواس المزدوجة. ونفس الملف من غير المسافة اشتغل صح في الحالتين. فالـ shebang الصح هو اللي بيضمن إن bash هو اللي هيقرا الملف أيًا كان مين شغّله.
@@ -936,7 +970,7 @@ Hello, ali!
 
 ## ١. [[nano hello.sh]] و [[chmod +x hello.sh]]
 
-[[chmod]] (change mode) بيغيّر صلاحيات الملف، و [[+x]] معناها «ضيف صلاحية التنفيذ (execute)» لكل الناس. قبلها [[ls -l]] بيقول [[-rw-rw-r--]]، وبعدها [[-rwxrwxr-x]]. والصلاحية بتفضل مع الملف مهما عدّلته.
+[[chmod]] (change mode) بيغيّر صلاحيات الملف، و [[+x]] معناها «ضيف صلاحية التنفيذ (execute)» لكل الناس. قبلها [[ls -l]] بيقول [[-rw-r--r--]]، وبعدها [[-rwxr-xr-x]] (باين في التشغيلة تحت). والصلاحية بتفضل مع الملف مهما عدّلته.
 
 ---
 
@@ -944,8 +978,19 @@ Hello, ali!
 
 النقطة [[.]] يعني «الفولدر اللي أنا فيه»، و [[/]] فاصل. فـ [[./hello.sh]] مسار كامل للملف، و bash مش محتاج يدوّر عليه. النظام بيقرا الـ shebang ويشغّل bash:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ hello.sh بتاع الدرس اللي فات)
+$ ls -l hello.sh
+-rw-r--r-- 1 ali ali 91 Dec 24 04:10 hello.sh
+$ bash hello.sh
+Hello from hello.sh
+Running as ali in /home/ali/lab
+$ chmod +x hello.sh; ls -l hello.sh
+-rwxr-xr-x 1 ali ali 91 Dec 24 04:10 hello.sh
+$ ./hello.sh
 Hello from ./hello.sh
+Running as ali in /home/ali/lab
+$ script -qec "bash -ic 'cd ~/lab && source hello.sh'" /dev/null < /dev/null | tr -d '\r'
+Hello from bash
 Running as ali in /home/ali/lab
 ~~~
 
@@ -953,12 +998,7 @@ Running as ali in /home/ali/lab
 
 ## ٣. [[bash hello.sh]]
 
-هنا انت اللي شغّلت bash وإديته الملف كـ argument، فمش محتاج [[x]] ولا shebang: bash بيفتح الملف ويقراه وخلاص.
-
-~~~text الناتج
-Hello from hello.sh
-Running as ali in /home/ali/lab
-~~~
+هنا انت اللي شغّلت bash وإديته الملف كـ argument، فمش محتاج [[x]] ولا shebang: bash بيفتح الملف ويقراه وخلاص. ده تاني أمر في التشغيلة اللي فوق، واشتغل قبل [[chmod]].
 
 لاحظ [[$0]] اتغيرت لـ [[hello.sh]] من غير [[./]]، لأنها بتطبع الاسم زي ما اتكتب.
 
@@ -982,8 +1022,13 @@ Running as ali in /home/ali/lab
 
 الـ single quotes بتمنع bash يفك [[$HOME]] و [[$PATH]] دلوقتي، فبيتكتبوا في الملف زي ما هم ويتفكّوا كل مرة يفتح ترمنال. و [[>>]] بتضيف في **آخر** الملف ([[>]] لوحدها كانت هتمسحه وتكتب فوقه). و [[~/.bashrc]] ملف bash بيقراه مع كل ترمنال تفتحه.
 
-~~~text الناتج: tail -1 ~/.bashrc
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ آخر أمر من جوه سكربت: الـ source هنا مضافش حاجة، والسبب في الملحوظة تحت)
+$ mkdir -p ~/bin && cp hello.sh ~/bin/hello
+$ echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
+$ tail -1 ~/.bashrc
 export PATH="$HOME/bin:$PATH"
+$ command -v hello || echo "hello: not in PATH here"
+hello: not in PATH here
 ~~~
 
 ### [[source ~/.bashrc]]
@@ -994,14 +1039,13 @@ export PATH="$HOME/bin:$PATH"
 
 ## ٦. [[hello]] من أي مكان
 
-~~~bash
-cd /tmp
-hello
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ bash -ic تفاعلي فبيقرا .bashrc، و script عامل terminal)
+$ script -qec "bash -ic 'cd /tmp && hello'" /dev/null < /dev/null | tr -d '\r'
 Hello from /home/ali/bin/hello
 Running as ali in /tmp
+$ script -qec "bash -ic 'echo \$PATH'" /dev/null < /dev/null | tr -d '\r' | tr ':' '\n' | head -2
+/home/ali/bin
+/usr/local/sbin
 ~~~
 
 bash لقاه في أول فولدر في الـ PATH، و [[$0]] بقت المسار الكامل اللي لقاه فيه. و [[echo "$PATH" | tr ':' '\n']] (كل [[:]] تبقى سطر جديد) بيوري [[/home/ali/bin]] في الأول.
@@ -1014,9 +1058,14 @@ bash لقاه في أول فولدر في الـ PATH، و [[$0]] بقت الم�
 
 عملنا سكربت فيه سطرين: [[cd /tmp]] و [[X=1]]:
 
-~~~text الناتج
-بعد bash cdt.sh:     pwd=/home/ali/lab  X=
-بعد source cdt.sh:   pwd=/tmp  X=1
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali)
+$ cat cdt.sh
+cd /tmp
+X=1
+$ bash cdt.sh; echo "pwd=$PWD  X=$X"
+pwd=/home/ali/lab  X=
+$ source cdt.sh; echo "pwd=$PWD  X=$X"
+pwd=/tmp  X=1
 ~~~
 
 [[bash]] و [[./]] بيشغّلوا شيل جديد ويقفلوه، فالـ [[cd]] والمتغير بيضيعوا معاه. [[source]] (أو [[.]]) بينفّذ جوه نفس الشيل فبيفضلوا.
@@ -1189,22 +1238,45 @@ exit=0
 
 ## ١. [[sudo apt install -y shellcheck]]
 
-[[sudo]] تشغيل كـ admin (التسطيب محتاجه)، و [[apt install]] سطّب، و [[-y]] رد «yes» على سؤال «متأكد؟». وعلى الماك [[brew install shellcheck]].
+[[sudo]] تشغيل كـ admin (التسطيب محتاجه)، و [[apt install]] سطّب، و [[-y]] رد «yes» على سؤال «متأكد؟». وعلى الماك [[brew install shellcheck]]. وفي الـ container كان متسطب قبل كده، فده بس بيأكد النسخة:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، shellcheck 0.9.0، يوزر ali)
+$ shellcheck --version | head -2
+ShellCheck - shell script analysis tool
+version: 0.9.0
+~~~
 
 ---
 
 ## ٢. [[shellcheck hello.sh]]
 
-على [[hello.sh]] (السكربت السليم من الدروس اللي فاتت) مطبعش حاجة خالص، و [[echo $?]] = 0. السكوت هنا معناه «مفيش مشاكل». أما على سكربت فيه السطر الخطير [[rm -rf $DIR/]]:
+على [[hello.sh]] (السكربت السليم من الدروس اللي فاتت) مطبعش حاجة خالص، و [[echo $?]] = 0. السكوت هنا معناه «مفيش مشاكل»:
 
-~~~text الناتج: shellcheck bad.sh
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، shellcheck 0.9.0، يوزر ali؛ hello.sh بتاع درس الـ shebang)
+$ shellcheck hello.sh; echo "exit=$?"
+exit=0
+~~~
+
+أما على سكربت فيه السطر الخطير [[rm -rf $DIR/]]:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، shellcheck 0.9.0، يوزر ali)
+$ cat bad.sh
+#!/usr/bin/env bash
+rm -rf $DIR/
+$ shellcheck bad.sh; echo "exit=$?"
+
 In bad.sh line 2:
 rm -rf $DIR/
        ^---^ SC2115 (warning): Use "$__{var:?}" to ensure this never expands to / .
        ^--^ SC2086 (info): Double quote to prevent globbing and word splitting.
 
-Did you mean:
+Did you mean: 
 rm -rf "$DIR"/
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2115 -- Use "$__{var:?}" to ensure this nev...
+  https://www.shellcheck.net/wiki/SC2086 -- Double quote to prevent globbing ...
+exit=1
 ~~~
 
 نقراه:
@@ -1217,7 +1289,15 @@ rm -rf "$DIR"/
 | [[(warning)]] و [[(info)]] | درجة الخطورة: error أخطر، وبعدها warning، وبعدها info و style |
 | [[Did you mean]] | الشكل المقترح للسطر بعد التصليح |
 
-SC2115 هو الخطير: لو [[DIR]] فاضي، السطر يبقى [[rm -rf /]]. و SC2086 بيقول حط المتغير بين علامات تنصيص عشان المسافات. والأمر رجّع exit code 1، فينفع تحطه في CI يوقف أي سكربت فيه تحذيرات. وبعد التصليح ([[rm -rf "$__{DIR:?}/"]]) رجع ساكت و 0.
+SC2115 هو الخطير: لو [[DIR]] فاضي، السطر يبقى [[rm -rf /]]. و SC2086 بيقول حط المتغير بين علامات تنصيص عشان المسافات. والأمر رجّع exit code 1، فينفع تحطه في CI يوقف أي سكربت فيه تحذيرات. وبعد التصليح ([[rm -rf "$__{DIR:?}/"]]) رجع ساكت و 0:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، shellcheck 0.9.0، يوزر ali)
+$ cat bad-fixed.sh
+#!/usr/bin/env bash
+rm -rf "$__{DIR:?}/"
+$ shellcheck bad-fixed.sh; echo "exit=$?"
+exit=0
+~~~
 
 ---
 
@@ -1225,8 +1305,16 @@ SC2115 هو الخطير: لو [[DIR]] فاضي، السطر يبقى [[rm -rf /
 
 [[-n]] (noexec) يعني «اقرا بس متنفّذش». على السكربت السليم مطبعش حاجة و 0. على سكربت فيه [[if]] من غير [[fi]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، shellcheck 0.9.0، يوزر ali)
+$ bash -n hello.sh; echo "exit=$?"
+exit=0
+$ cat nofi.sh
+#!/usr/bin/env bash
+if [[ -f x ]]; then
+  echo yes
+$ bash -n nofi.sh; echo "exit=$?"
 nofi.sh: line 4: syntax error: unexpected end of file
+exit=2
 ~~~
 
 والـ exit code 2. «unexpected end of file» يعني bash وصل لآخر الملف وهو لسه مستني [[fi]]، والسطر 4 هو آخر الملف مش مكان الغلط.
@@ -1237,14 +1325,15 @@ nofi.sh: line 4: syntax error: unexpected end of file
 
 [[-x]] (xtrace) شغّل، وقبل كل أمر اطبعه بعد ما المتغيرات اتفكت، وقدامه [[+]]:
 
-~~~text الناتج
-Hello from hello.sh
-Running as ali in /home/ali/lab
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، shellcheck 0.9.0، يوزر ali)
+$ bash -x hello.sh
 + echo 'Hello from hello.sh'
-+ echo 'Running as ali in /home/ali/lab'
+Hello from hello.sh
++ echo 'Running as ali in /home/ali/lab/u20'
+Running as ali in /home/ali/lab/u20
 ~~~
 
-ليه سطور الـ [[+]] جت في الآخر هنا؟ لأنها بتطلع على stderr والناتج على stdout، ولما الاتنين بيتجمعوا في مكان واحد ترتيبهم ممكن يتلخبط. في الترمنال العادي هتشوف كل [[+]] فوق ناتجه. ولاحظ [[$0]] و [[$USER]] اتبدّلوا بقيمهم: ده اللي اتنفذ بالظبط.
+كل سطر [[+]] جه فوق ناتجه، لأن الـ trace بيتطبع قبل ما الأمر يتنفذ. والـ trace بيطلع على stderr والناتج على stdout، فلو وجّهت واحد منهم لمكان تاني هيتفصلوا. ولاحظ [[$0]] و [[$USER]] اتبدّلوا بقيمهم: ده اللي اتنفذ بالظبط.
 
 ---
 
@@ -1393,7 +1482,13 @@ $ cat trace.log
 
 الـ single quotes هنا هي المهمة: بتخلي [[$LINENO]] يتحفظ في PS4 كنص، فيتحسب من جديد قبل كل سطر بيتطبع. جرّبنا بـ double quotes في سكربت PS4 فيه في السطر 2:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali)
+$ cat dq.sh; bash dq.sh
+#!/usr/bin/env bash
+PS4="+ line $LINENO: "
+set -x
+a=1
+b=2
 + line 2: a=1
 + line 2: b=2
 ~~~
@@ -1416,11 +1511,14 @@ $ cat trace.log
 
 ## ٤. [[GREETING="Hello $NAME"]] و الـ pipe
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ trace.sh هو المثال)
+$ bash trace.sh
 + line 5: GREETING='Hello world'
 + line 6: echo 'Hello world'
 + line 6: tr a-z A-Z
 HELLO WORLD
++ line 7: set +x
+done
 ~~~
 
 - السطر 5 اتطبع بعد ما [[$NAME]] اتبدلت بـ world: ده اللي اتحفظ فعلًا.
@@ -1439,7 +1537,8 @@ HELLO WORLD
 
 الـ trace بيطلع على stderr. لما شغّلنا [[bash trace.sh 2>/dev/null]] ([[2>]] وجّه stderr، و [[/dev/null]] ملف بيبلع أي حاجة):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali)
+$ bash trace.sh 2>/dev/null
 HELLO WORLD
 done
 ~~~
@@ -1452,7 +1551,8 @@ done
 
 بيشغّل الـ trace من أول سطر، فبيظهر كمان اللي قبل [[set -x]]:
 
-~~~text الناتج (أول ٣ سطور)
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali)
+$ bash -x trace.sh 2>&1 | head -3
 + PS4='+ line $LINENO: '
 + line 3: NAME=world
 + line 4: set -x

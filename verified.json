@@ -1835,9 +1835,9 @@
   "on": "Postgres 16 + Node lab with advisory lock"
  },
  "bash|#!/usr/bin/env bash": {
-  "hash": "4882e7ad9d82",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
+  "hash": "e61707fc5004",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|$$ في Makefile": {
   "hash": "86ed410f8935",
@@ -2030,9 +2030,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
  },
  "bash|chmod +x و ./": {
-  "hash": "792a620ef2b5",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
+  "hash": "e6effa10f944",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|chown": {
   "hash": "11241ec435d8",
@@ -2525,9 +2525,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|set -x و PS4": {
-  "hash": "fb82b1a0a711",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
+  "hash": "e776bf374152",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|setfacl و getfacl": {
   "hash": "9b818e20c140",
@@ -2545,9 +2545,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|shellcheck": {
-  "hash": "60b8e569ff34",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
+  "hash": "e5d32db8e4c2",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, shellcheck 0.9.0, ali)"
  },
  "bash|shift و --help": {
   "hash": "53feb0901c34",
@@ -2770,9 +2770,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
  },
  "bash|أول سكربت": {
-  "hash": "2f37f75a4703",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
+  "hash": "9abe04dc72a7",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|الأسرار في السكربت": {
   "hash": "89b412dfe11d",
