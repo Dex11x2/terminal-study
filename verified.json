@@ -2110,9 +2110,9 @@
   "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
  },
  "bash|diff <( ) و comm و cmp": {
-  "hash": "c2c3aec4edd5",
+  "hash": "0bdbae5e7231",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, findutils 4.9.0, curl 8.5.0, cron 3.0pl1, users sara/ali/bob); examples, 18 drills and 7 projects run; docs: pass and GNU parallel not installed (from official docs)"
+  "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|dig": {
   "hash": "29f4b7158c0c",
@@ -2135,14 +2135,14 @@
   "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
  },
  "bash|exec 9> و flock": {
-  "hash": "aea17e4d31b3",
+  "hash": "156b2f668adc",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, findutils 4.9.0, curl 8.5.0, cron 3.0pl1, users sara/ali/bob); examples, 18 drills and 7 projects run; docs: pass and GNU parallel not installed (from official docs)"
+  "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|exec sudo و sudo -v": {
-  "hash": "323b59ef0be4",
+  "hash": "459408a72a18",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, findutils 4.9.0, curl 8.5.0, cron 3.0pl1, users sara/ali/bob); examples, 18 drills and 7 projects run; docs: pass and GNU parallel not installed (from official docs)"
+  "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|exit 0 و 1 و 2": {
   "hash": "4f89a71c0eff",
@@ -2445,9 +2445,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|pdftotext -layout": {
-  "hash": "f9a6bef02c44",
-  "date": "2026-12-23",
-  "on": "re-verified: Git Bash login shell (LANG=en_US.UTF-8) vs empty LANG; export LC_ALL on its own line"
+  "hash": "eed7763ad1f8",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|ping": {
   "hash": "dd944598cf83",
@@ -2640,9 +2640,9 @@
   "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
  },
  "bash|timeout و retry": {
-  "hash": "9986a9b35254",
+  "hash": "4036b0d83a7d",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, findutils 4.9.0, curl 8.5.0, cron 3.0pl1, users sara/ali/bob); examples, 18 drills and 7 projects run; docs: pass and GNU parallel not installed (from official docs)"
+  "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|top / htop": {
   "hash": "6f0d3514ab37",
@@ -2735,9 +2735,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|xargs -P و wait -n": {
-  "hash": "835015f386b4",
+  "hash": "8b0276e6c7ef",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, findutils 4.9.0, curl 8.5.0, cron 3.0pl1, users sara/ali/bob); examples, 18 drills and 7 projects run; docs: pass and GNU parallel not installed (from official docs)"
+  "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|zgrep / zcat": {
   "hash": "252ce5c02337",
@@ -2775,9 +2775,9 @@
   "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
  },
  "bash|الأسرار في السكربت": {
-  "hash": "8331b9309f2b",
+  "hash": "89b412dfe11d",
   "date": "2026-12-24",
-  "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, findutils 4.9.0, curl 8.5.0, cron 3.0pl1, users sara/ali/bob); examples, 18 drills and 7 projects run; docs: pass and GNU parallel not installed (from official docs)"
+  "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|الطريقة: من مهمة لأمر": {
   "hash": "11625d30241f",
