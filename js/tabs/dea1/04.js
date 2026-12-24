@@ -1314,7 +1314,7 @@ Sie ist sehr lieb. || هي حنون جدًا.
 Das ist Jan, ein Kollege und ein Freund von mir. || (١) هذا يان، زميلي وصديق لي.
 Das ist Sara, meine Freundin. || (٢) هذه سارة، حبيبتي.
 Das sind Tim und Max, meine Freunde aus dem Kurs. || (٣) هذان تيم وماكس، صديقاي من الدورة.
-Das ist Eva, eine Freundin von mir. || (٤) هذه إيڤا، صديقة لي.
+f: Das ist Eva, eine Freundin von mir. || (٤) هذه إيڤا، صديقة لي.
 ~~~
 
 **لماذا:** في (١) و (٤) توضّح [[ein]]/[[eine]] + [[von mir]] أنها صداقة. وفي (٢) [[meine Freundin]] على لسان رجل = حبيبتي. وفي (٣) الجمع [[meine Freunde]] لا لبس فيه. وفي (٤) حتى بين الفتيات قد تُفهم [[meine Freundin]] صديقتي المقرّبة أو حبيبتي، لذلك [[eine Freundin von mir]] أوضح.` },
@@ -1650,8 +1650,8 @@ Wir laden euch am Freitag ein. || (٤) ندعوكم يوم الجمعة.
             { lvl: 'تطبيق', t: R`**Antworten Sie.** (اكتب ردّين) رسالة Jonas: [[Hallo! Am Sonntag um drei Uhr feiern wir den Geburtstag von meiner Tochter. Kommst du? Viele Grüße, Jonas]]. اكتب ردّين (٣ إلى ٤ جمل لكل ردّ): ردًّا تقبل فيه وتذكر ما ستحضره، وردًّا تعتذر فيه وتهنّئ.`,
               done: R`في الردّين تحية في البداية والنهاية، و [[Danke für die Einladung]]، وفي القبول [[mitbringen]]، وفي الاعتذار [[leider]] وتهنئة للبنت`,
               sol: R`~~~de
-Lieber Jonas, vielen Dank für die Einladung! Ich komme gern. Ich bringe ein Geschenk für deine Tochter mit. Viele Grüße, Nora || (القبول) عزيزي يوناس، شكرًا جزيلًا على الدعوة! سآتي بكل سرور. سأحضر معي هدية لابنتك. مع أطيب التحيات، نورا
-Lieber Jonas, danke für die Einladung! Leider habe ich am Sonntag keine Zeit. Meine Eltern besuchen mich. Alles Gute für deine Tochter! Viele Grüße, Nora || (الاعتذار) عزيزي يوناس، شكرًا على الدعوة! للأسف ليس لديّ وقت يوم الأحد. سيزورني والداي. أتمنى لابنتك كل خير! مع أطيب التحيات، نورا
+f: Lieber Jonas, vielen Dank für die Einladung! Ich komme gern. Ich bringe ein Geschenk für deine Tochter mit. Viele Grüße, Nora || (القبول) عزيزي يوناس، شكرًا جزيلًا على الدعوة! سآتي بكل سرور. سأحضر معي هدية لابنتك. مع أطيب التحيات، نورا
+f: Lieber Jonas, danke für die Einladung! Leider habe ich am Sonntag keine Zeit. Meine Eltern besuchen mich. Alles Gute für deine Tochter! Viele Grüße, Nora || (الاعتذار) عزيزي يوناس، شكرًا على الدعوة! للأسف ليس لديّ وقت يوم الأحد. سيزورني والداي. أتمنى لابنتك كل خير! مع أطيب التحيات، نورا
 ~~~
 
 هذا نموذج للإجابة.
