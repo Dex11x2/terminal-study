@@ -284,6 +284,11 @@
   "date": "2026-10-08",
   "on": "Win11 Node 24.19"
  },
+ "ai|محاذاة نص بكلام مسموع": {
+  "hash": "dfa5025fb559",
+  "date": "2026-12-24",
+  "on": "Node 24.22 on Windows, ffmpeg 9.0.2 in Git Bash; docs: whisper flags; reviewed again 24 Dec"
+ },
  "ai|محلي ولا hosted": {
   "hash": "209c495b3d2b",
   "date": "2026-10-27",
@@ -873,6 +878,11 @@
   "hash": "5c0055f5c4ad",
   "date": "2026-10-08",
   "on": "Windows 11, Node 24.19, standardwebhooks 1.1.1, BullMQ 6.3.11, redis:8-alpine (8.10.2)"
+ },
+ "apis|جرّب خطأ الخدمة الحقيقي": {
+  "hash": "6780b302111f",
+  "date": "2026-12-24",
+  "on": "Node 24.22, Git Bash on Windows, live GET to api.github.com; reviewed again 24 Dec"
  },
  "apis|ستريم رد LLM": {
   "hash": "fea659e2d557",
@@ -1694,6 +1704,11 @@
   "date": "2026-10-08",
   "on": "Windows 11 Node 24, BullMQ 6.3 on redis:8-alpine + resend SDK against local fake; docs: Resend error format, DNS/SPF"
  },
+ "arch|undo و redo": {
+  "hash": "0c951a44984a",
+  "date": "2026-12-24",
+  "on": "Node 24.22 on Windows, Chrome; reviewed again 24 Dec"
+ },
  "arch|user stories": {
   "hash": "05b05deb4654",
   "date": "2026-10-08",
@@ -1713,6 +1728,11 @@
   "hash": "ec181577502a",
   "date": "2026-10-08",
   "on": "Windows 11 Node 24, Express 5 + Prisma 7 on postgres:18 (supertest), parallel owner removal"
+ },
+ "arch|إصدارات صيغة الملف": {
+  "hash": "8477663da83f",
+  "date": "2026-12-24",
+  "on": "Node 24.22 on Windows; docs: fsync note; reviewed again 24 Dec"
  },
  "arch|إمتى تقسّم لـ microservices": {
   "hash": "66d39e94cbbf",
@@ -1753,6 +1773,11 @@
   "hash": "e84459e6a023",
   "date": "2026-10-08",
   "on": "Windows 11 Node 24, pg + PostgreSQL 18"
+ },
+ "arch|المصدر والنتيجة المحسوبة": {
+  "hash": "1fa0ef5d72c7",
+  "date": "2026-12-24",
+  "on": "Node 24.22 on Windows, Python 3.14 on Windows; reviewed again 24 Dec"
  },
  "arch|بحث وفلترة": {
   "hash": "c21c95870da3",
@@ -2798,6 +2823,11 @@
   "hash": "ff1361ded2a7",
   "date": "2026-12-24",
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
+ },
+ "bash|قفل بـ mkdir لما مفيش flock": {
+  "hash": "0f812e1fbbc5",
+  "date": "2026-12-24",
+  "on": "Git Bash on Windows, bash 5.2 in ubuntu:24.04; reviewed again 24 Dec"
  },
  "bash|مشروع ٢ — trap: نضّف مهما حصل": {
   "hash": "14f53805b127",
@@ -5269,6 +5299,11 @@
   "date": "2026-11-19",
   "on": "Chrome 157 headless on Windows 11 (computed values, sampled animations, screenshots); docs: W3C WAI, MDN, Google Search Central, assistive technology behaviour, other browsers"
  },
+ "css|تلبّس موقع قديم شكل جديد بـ @layer": {
+  "hash": "d300edae3bf7",
+  "date": "2026-12-24",
+  "on": "Chrome on Windows; reviewed again 24 Dec"
+ },
  "css|توقّع الـ cascade": {
   "hash": "4ac0d246135f",
   "date": "2026-11-04",
@@ -5313,6 +5348,11 @@
   "hash": "63133fbfef16",
   "date": "2026-11-04",
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود؛ صفحة تجربة اتضافت تحت حل تمرين CSS ٢٠ نوفمبر من غير تغيير في الحل"
+ },
+ "css|غيّرت لون البراند والشكل باظ": {
+  "hash": "a161f9c02c8c",
+  "date": "2026-12-24",
+  "on": "Chrome + Node 24 on Windows, Pillow 13 in python:3-alpine; reviewed again 24 Dec"
  },
  "css|فحص الـ CSS: validator و DevTools": {
   "hash": "8cb81f48f367",
@@ -5774,6 +5814,16 @@
   "date": "2026-10-07",
   "on": "Docker postgres:18 (psql)"
  },
+ "data|السعر من القاعدة": {
+  "hash": "fdf013196d73",
+  "date": "2026-12-24",
+  "on": "docker postgres:18; reviewed again 24 Dec"
+ },
+ "data|جزء من الصف للزوار": {
+  "hash": "5a81f25ec5eb",
+  "date": "2026-12-24",
+  "on": "docker postgres:18; reviewed again 24 Dec"
+ },
  "data|حالة: health ناجح والمسار 404": {
   "hash": "f022279dc4a1",
   "date": "2026-11-05",
@@ -5809,10 +5859,20 @@
   "date": "2026-10-07",
   "on": "docker postgres:18 (psql)"
  },
+ "data|شامل الضريبة": {
+  "hash": "03e8b1f48b43",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows + docker postgres:18; reviewed again 24 Dec"
+ },
  "data|علاقات Prisma": {
   "hash": "1d5f1b033ec1",
   "date": "2026-10-07",
   "on": "Windows + Node 24, Prisma 7.10.0 (adapter-pg) on postgres:18 in Docker"
+ },
+ "data|كود خصم من أوله لآخره": {
+  "hash": "ea80f7ff5955",
+  "date": "2026-12-24",
+  "on": "docker postgres:18 + pgbench from Git Bash, Node 24 on Windows; reviewed again 24 Dec"
  },
  "data|مشروع: بيع كتاب بإيصال": {
   "hash": "9b3a4ff2644d",
@@ -5823,6 +5883,11 @@
   "hash": "9e7070bf28b6",
   "date": "2026-10-07",
   "on": "docker postgres:18 (psql)"
+ },
+ "data|منع نشر حاجة ناقصة": {
+  "hash": "bb0f68392bd8",
+  "date": "2026-12-24",
+  "on": "docker postgres:18; reviewed again 24 Dec"
  },
  "data|نقل المنطق بين PocketBase و Supabase": {
   "hash": "6b5e882ab5aa",
@@ -6324,6 +6389,11 @@
   "date": "2026-10-27",
   "on": "docker alpine:3.22 + node:24-alpine, ubuntu:24.04 bash; Windows pwsh 7 + powershell 5.1; docs: 0xC0000005"
  },
+ "diag|fallback ساكت بيخبّي العطل": {
+  "hash": "83e8920b215b",
+  "date": "2026-12-24",
+  "on": "Node 24.22 (node:sqlite), Git Bash on Windows; reviewed again 24 Dec"
+ },
  "diag|git bisect لعطل في الإنتاج": {
   "hash": "3464ec43dbe0",
   "date": "2026-11-03",
@@ -6424,6 +6494,11 @@
   "date": "2026-10-06",
   "on": "ubuntu-24.04 systemd container lab + client (ufw, iptables, tcpdump)"
  },
+ "diag|الحماية علّقت للأبد": {
+  "hash": "6a37a42cf7c3",
+  "date": "2026-12-24",
+  "on": "Postgres 18 in Docker, Git Bash on Windows; reviewed again 24 Dec"
+ },
  "diag|الدفع مش بيتم: اللوج والداتابيز قبل الكود": {
   "hash": "e94f34eb8e0c",
   "date": "2026-12-24",
@@ -6504,6 +6579,11 @@
   "date": "2026-10-06",
   "on": "ubuntu-24.04 systemd container lab nginx + ufw + fail2ban"
  },
+ "diag|بيبطأ كل ما يشتغل": {
+  "hash": "edf93004b85c",
+  "date": "2026-12-24",
+  "on": "Node 24.22, Windows; reviewed again 24 Dec"
+ },
  "diag|بيفتح عند ناس ومش عند ناس": {
   "hash": "650d5834ed83",
   "date": "2026-10-06",
@@ -6528,6 +6608,11 @@
   "hash": "f670ec4b43cb",
   "date": "2026-11-03",
   "on": "Docker lab: Pebble, CoreDNS, systemd ubuntu:24.04, nginx 1.24/1.27, tc netem; Windows OpenSSH; flush-dns commands from docs"
+ },
+ "diag|سرّع من غير ما تغيّر الناتج": {
+  "hash": "781d912d0a65",
+  "date": "2026-12-24",
+  "on": "Node 24.22, Git Bash on Windows; reviewed again 24 Dec"
  },
  "diag|سيرفر مش فاكر عليه إيه": {
   "hash": "37f093da25b1",
@@ -6613,6 +6698,11 @@
   "hash": "a9786c74c275",
   "date": "2026-11-03",
   "on": "Docker lab: Pebble, CoreDNS, systemd ubuntu:24.04, nginx 1.24/1.27, tc netem; Windows OpenSSH; flush-dns commands from docs"
+ },
+ "diag|واقف من غير رسالة خطأ": {
+  "hash": "34bace5765fc",
+  "date": "2026-12-24",
+  "on": "Node 24.22, Git Bash on Windows; reviewed again 24 Dec"
  },
  "diag|وقفت التاسك والسيرفر القديم لسه ماسك البورت": {
   "hash": "e199f6c18809",
@@ -7454,6 +7544,11 @@
   "date": "2026-10-07",
   "on": "Node 24.19.0 on Windows (example + solCode + instrumented trace)"
  },
+ "dsa|flood fill": {
+  "hash": "81c102582e47",
+  "date": "2026-12-24",
+  "on": "Node 24.22 on Windows; reviewed again 24 Dec"
+ },
  "dsa|frequency count": {
   "hash": "0756ff36f424",
   "date": "2026-10-07",
@@ -7478,6 +7573,11 @@
   "hash": "c4aafa436bc1",
   "date": "2026-10-07",
   "on": "Node 24.19.0 on Windows (example + solCode + instrumented trace)"
+ },
+ "dsa|lerp و easing": {
+  "hash": "3c92cc679593",
+  "date": "2026-12-24",
+  "on": "Node 24.22 on Windows, Chrome; reviewed again 24 Dec"
  },
  "dsa|lower bound (first/last)": {
   "hash": "f83c6727e0b3",
@@ -7668,6 +7768,36 @@
   "hash": "48d43e071148",
   "date": "2026-10-07",
   "on": "Node 24.19.0 on Windows (example + solCode + instrumented trace)"
+ },
+ "dsa|إحداثيات محلية وعالمية": {
+  "hash": "c6c77fec7421",
+  "date": "2026-12-24",
+  "on": "Node 24.22 on Windows, Chrome; reviewed again 24 Dec"
+ },
+ "dsa|ارسم اللي اتغيّر بس": {
+  "hash": "aa5bbb69b433",
+  "date": "2026-12-24",
+  "on": "Node 24.22 on Windows; reviewed again 24 Dec"
+ },
+ "dsa|التنصيف (bisection)": {
+  "hash": "23f8d1268e51",
+  "date": "2026-12-24",
+  "on": "Node 24.22 on Windows, Chrome; reviewed again 24 Dec"
+ },
+ "dsa|الجردل والفتحات (distance transform)": {
+  "hash": "ad360ce07a0e",
+  "date": "2026-12-24",
+  "on": "Node 24.22 on Windows; reviewed again 24 Dec"
+ },
+ "dsa|تصغير الصورة والتقريب": {
+  "hash": "7b992fc48857",
+  "date": "2026-12-24",
+  "on": "Node 24.22 on Windows; docs: canvas smoothing remarks; reviewed again 24 Dec"
+ },
+ "dsa|تنعيم القراءات (EMA و One Euro)": {
+  "hash": "b95e13e988b9",
+  "date": "2026-12-24",
+  "on": "Node 24.22 on Windows; reviewed again 24 Dec"
  },
  "english|AI يشرح مش يترجم": {
   "hash": "3e75984a0014",
@@ -11874,6 +12004,16 @@
   "date": "2026-11-21",
   "on": "Windows, Node 24.22 (single and multi-file sols re-run), Chrome 157 via Playwright for page drills"
  },
+ "js|الإعلان بيقول ٢٥٠ والدفع ٢٤٩٫٩٩": {
+  "hash": "9789aedcd032",
+  "date": "2026-12-24",
+  "on": "Node 24 + Chrome on Windows; reviewed again 24 Dec"
+ },
+ "js|الاسم متعرّف قدامك والمتصفح بيقول is not defined": {
+  "hash": "044c7f2ef40e",
+  "date": "2026-12-24",
+  "on": "Node 24 + Chrome on Windows; reviewed again 24 Dec"
+ },
  "js|البيانات الثنائية: bytes و typed arrays": {
   "hash": "92665a11e151",
   "date": "2026-11-21",
@@ -11899,10 +12039,20 @@
   "date": "2026-11-21",
   "on": "Chrome 158 via Playwright on local node:http servers, Node 24.22, axe for the projects"
  },
+ "js|السحب: المكان الخام والجذب و Undo واحدة": {
+  "hash": "79d20bff7f11",
+  "date": "2026-12-24",
+  "on": "Node 24 + Chrome on Windows; reviewed again 24 Dec"
+ },
  "js|الصفحة بتعرض مشروع تاني": {
   "hash": "8ca5a6b3ab3b",
   "date": "2026-12-24",
   "on": "Chrome 159 headless + Playwright 1.66.1 + Node 24.22 على ويندوز، المسح بأوامر CDP، docs: زراير DevTools"
+ },
+ "js|العرض ينزل لوحده يوم واحد فبراير": {
+  "hash": "69f5a2b729eb",
+  "date": "2026-12-24",
+  "on": "Node 24 + Chrome on Windows; reviewed again 24 Dec"
  },
  "js|الـ DOM مش مكان الحالة": {
   "hash": "f68befe1186f",
@@ -12058,6 +12208,11 @@
   "hash": "8266a8fd2440",
   "date": "2026-11-21",
   "on": "Chrome 157/158 via Playwright and raw DevTools Protocol on a local node:http server (localhost for service workers), Node 24.22"
+ },
+ "js|دوسة ولا سحبة ولا ضغطة مطوّلة؟": {
+  "hash": "e8ea52083991",
+  "date": "2026-12-24",
+  "on": "Node 24 + Chrome on Windows; reviewed again 24 Dec"
  },
  "js|زرار بيكتب جوه الخانة": {
   "hash": "7618a1060443",
@@ -13219,6 +13374,11 @@
   "date": "2026-10-07",
   "on": "Windows 11, Next 16.4.0 standalone x2 instances, openssl (Git Bash), nginx:alpine in Docker, Node fetch timing"
  },
+ "next|السيرفر بيبعت الجديد والمتصفح بيعرض القديم": {
+  "hash": "50f8d208888e",
+  "date": "2026-12-24",
+  "on": "Next 16.5.3, React 19, Chrome on Windows; reviewed again 24 Dec"
+ },
  "next|الكاش من 14 لـ 16": {
   "hash": "e946feba4750",
   "date": "2026-10-07",
@@ -14369,6 +14529,11 @@
   "date": "2026-10-06",
   "on": "docker postgres:16 (16.15)"
  },
+ "pg|الـ seed على قاعدة شغالة": {
+  "hash": "840d94a4ad50",
+  "date": "2026-12-24",
+  "on": "docker postgres:18 + git in a lab repo; reviewed again 24 Dec"
+ },
  "pg|النقل بين سيرفرين": {
   "hash": "707c7a4b5ae9",
   "date": "2026-10-06",
@@ -14394,15 +14559,35 @@
   "date": "2026-10-06",
   "on": "docker postgres:16 (16.15)"
  },
+ "pg|تعديل بالجملة": {
+  "hash": "658f02cd14ed",
+  "date": "2026-12-24",
+  "on": "docker postgres:18; reviewed again 24 Dec"
+ },
  "pg|تغييرات آمنة في الإنتاج": {
   "hash": "59751cf586da",
   "date": "2026-10-06",
   "on": "docker postgres:16 (16.15) (1M rows)"
  },
+ "pg|جرّب ورجّع": {
+  "hash": "442cbc6eacb8",
+  "date": "2026-12-24",
+  "on": "docker postgres:18 + Git Bash; reviewed again 24 Dec"
+ },
  "pg|سكربت migrations": {
   "hash": "d5d31d0e477d",
   "date": "2026-10-06",
   "on": "docker postgres:16 (16.15)"
+ },
+ "pg|مين بيشاور على الصف ده": {
+  "hash": "3e8241d204a5",
+  "date": "2026-12-24",
+  "on": "docker postgres:18; reviewed again 24 Dec"
+ },
+ "pg|نجح ومعملش حاجة": {
+  "hash": "91fc4ccdb748",
+  "date": "2026-12-24",
+  "on": "docker postgres:18 + own image with safeupdate; reviewed again 24 Dec"
  },
  "pg|يوزرز وصلاحيات": {
   "hash": "09182f135dd8",
@@ -17129,6 +17314,11 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash + pwsh 7 / ps 5.1"
  },
+ "quality|0 نتيجة مش دليل": {
+  "hash": "8ad0d0602a0c",
+  "date": "2026-12-24",
+  "on": "Node 24.22, Git Bash on Windows; reviewed again 24 Dec"
+ },
  "quality|401 للسبب الغلط": {
   "hash": "a5ecd5b81f28",
   "date": "2026-12-24",
@@ -17193,6 +17383,11 @@
   "hash": "0d378e39d3e7",
   "date": "2026-10-06",
   "on": "win11 Git Bash, vitest 5.0.3"
+ },
+ "quality|dispatchEvent ولا ضغطة حقيقية": {
+  "hash": "8ab6398287a1",
+  "date": "2026-12-24",
+  "on": "Playwright 1.66.1 + Chrome, Node 24.22, Windows; reviewed again 24 Dec"
  },
  "quality|eslint": {
   "hash": "dec5cba32ea4",
@@ -17299,15 +17494,30 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash (Node 24, npm 11) Vitest 5.0.3 + node:22-slim TTY"
  },
+ "quality|احفظ وافتح تاني": {
+  "hash": "a013c3b175dd",
+  "date": "2026-12-24",
+  "on": "Node 24.22, Windows; reviewed again 24 Dec"
+ },
  "quality|اختبار flaky بملف مشترك": {
   "hash": "fde0c5f0827e",
   "date": "2026-11-05",
   "on": "docker ubuntu:24.04 and node:22-slim, pwsh 7.6 and PowerShell 5.1"
  },
+ "quality|اختبار عشوائي ببذرة ثابتة": {
+  "hash": "c07a7df803db",
+  "date": "2026-12-24",
+  "on": "Node 24.22, Git Bash on Windows; reviewed again 24 Dec"
+ },
  "quality|اختبار كويس": {
   "hash": "d8960ba59b26",
   "date": "2026-10-06",
   "on": "win11 Git Bash, vitest 5.0.3"
+ },
+ "quality|الاختبار كتب في الداتا الحقيقية": {
+  "hash": "01a177c5839f",
+  "date": "2026-12-24",
+  "on": "Playwright 1.66.1 + Chrome, Node 24.22 (node:sqlite), Git Bash on Windows; reviewed again 24 Dec"
  },
  "quality|الصورة بايظة والصفحة سليمة": {
   "hash": "404825d02847",
@@ -17323,6 +17533,11 @@
   "hash": "7dd4cbae5e91",
   "date": "2026-12-24",
   "on": "independent review: headless Chrome and Playwright on Windows 11"
+ },
+ "quality|المقياس نفسه غلطان": {
+  "hash": "f468c450b49e",
+  "date": "2026-12-24",
+  "on": "Node 24.22, Windows; reviewed again 24 Dec"
  },
  "quality|ترتيب الفحص في CI": {
   "hash": "ea64003ffef9",
@@ -17674,6 +17889,11 @@
   "date": "2026-10-28",
   "on": "Windows 11 Git Bash/pwsh, Node 24.22.1, Storybook 10.6.5 (init, remove addon, dev, build, build --test, vite preview --base checked with headless Chromium); Linux node:22-slim build"
  },
+ "react|textarea بتاكل الـ Enter والمسافات": {
+  "hash": "4063dd99b001",
+  "date": "2026-12-24",
+  "on": "React 19.3.1, Node 24, Chrome on Windows; reviewed again 24 Dec"
+ },
  "react|uncontrolled و FormData": {
   "hash": "c8486c1ff1e4",
   "date": "2026-10-29",
@@ -17778,6 +17998,11 @@
   "hash": "bfc526fd237e",
   "date": "2026-10-29",
   "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+ },
+ "react|باقة جديدة مبتظهرش: خمس أسباب ورا بعض": {
+  "hash": "4798973d5d30",
+  "date": "2026-12-24",
+  "on": "React 19.3.1, zod 4.6.7, Node 24, Chrome on Windows; reviewed again 24 Dec"
  },
  "react|قواعد الـ hooks": {
   "hash": "aae22f5a7403",
@@ -18534,6 +18759,11 @@
   "date": "2026-10-06",
   "on": "docs: legal concepts only"
  },
+ "sec|المبلغ جه من التطبيق": {
+  "hash": "badd9ef5acb3",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows (Git Bash); reviewed again 24 Dec"
+ },
  "sec|المتابعة": {
   "hash": "ec626d1f4aac",
   "date": "2026-10-06",
@@ -18553,6 +18783,11 @@
   "hash": "99f416b9ae37",
   "date": "2026-10-06",
   "on": "docker postgres:16 + win11 Node 24"
+ },
+ "sec|تقرير من غير where": {
+  "hash": "7cd17713e69d",
+  "date": "2026-12-24",
+  "on": "Node 24 on Windows (Git Bash); reviewed again 24 Dec"
  },
  "sec|حذف الحساب": {
   "hash": "2e472b961b57",
@@ -22018,6 +22253,11 @@
   "hash": "7c6146f921ae",
   "date": "2026-11-04",
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs"
+ },
+ "web|الرابط بيرجّع 200 والملف مش موجود": {
+  "hash": "2db57e295356",
+  "date": "2026-12-24",
+  "on": "Node 24, nginx:1.27-alpine, curl in Git Bash; reviewed again 24 Dec"
  },
  "web|الفيديو ده من القناة دي فعلًا؟": {
   "hash": "50f47ec9ad65",
