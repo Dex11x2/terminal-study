@@ -1860,9 +1860,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
  },
  "bash|$?": {
-  "hash": "74ca89062c3a",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, git 2.43) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "hash": "9493a31dcbc6",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|$__{#VAR} و $__{VAR:0:3}": {
   "hash": "334fdb65ce61",
@@ -1920,9 +1920,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|=~ و BASH_REMATCH": {
-  "hash": "6b79a8738de3",
-  "date": "2026-12-23",
-  "on": "docs: ref titles only (lab run unchanged, unit 22)"
+  "hash": "1f89a6110db0",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali) + bash:3.2 image"
  },
  "bash|> و >>": {
   "hash": "1afacb9d956c",
@@ -1995,9 +1995,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash|case": {
-  "hash": "02e599b80fab",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, git 2.43) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "hash": "2a44615ae0f9",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|cat": {
   "hash": "2630fa4677d1",
@@ -2145,9 +2145,9 @@
   "on": "docker ubuntu:24.04 (bl-sd4 lab: bash 5.2.21, sudo 1.9.15p5, coreutils 9.4, util-linux 2.39.3, curl 8.5.0, pass 1.7.4, GNU parallel 20231122, poppler 24.02, Python 3.12); every teach output fence rerun and pasted from one run; alpine busybox awk; Git Bash gawk 5.4.2"
  },
  "bash|exit 0 و 1 و 2": {
-  "hash": "4f89a71c0eff",
-  "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, git 2.43) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "hash": "cd1027ede6f5",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|export و env": {
   "hash": "b8f43a096ea2",
@@ -2260,9 +2260,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|if": {
-  "hash": "64f05f4dcc9c",
-  "date": "2026-12-23",
-  "on": "docs: ref titles only (lab run unchanged, unit 22)"
+  "hash": "13ec793401ee",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|inotifywait": {
   "hash": "dc84d51a187a",

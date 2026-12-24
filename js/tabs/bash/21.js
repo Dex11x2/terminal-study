@@ -717,7 +717,7 @@ $ seq 100000000 | head -1; echo $?
           },
           teach: R`## الفكرة
 
-كل أمر لما يخلص بيسيب رقم مخفي (exit code)، و [[$?]] بيقراه. المثال بيشغّل أمر ينجح وأمر يفشل ويطبع الرقم بعد كل واحد. اتجرب في container أوبونتو 24.04.
+كل أمر لما يخلص بيسيب رقم مخفي (exit code)، و [[$?]] بيقراه. المثال بيشغّل أمر ينجح وأمر يفشل ويطبع الرقم بعد كل واحد. اتجرب في container أوبونتو 24.04 جديد (متسطب فيه curl بس) كيوزر ali. الأوامر اتشغّلت من سكربت اسمه [[body.sh]]، فرسايل bash نفسه بتبدأ باسمه.
 
 ---
 
@@ -725,7 +725,9 @@ $ seq 100000000 | head -1; echo $?
 
 [[/tmp]] موجود، فـ [[ls]] نجح (طبع محتواه، وكان فاضي في الـ container)، و:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ ls /tmp
+$ echo $?
 0
 ~~~
 
@@ -735,8 +737,10 @@ $ seq 100000000 | head -1; echo $?
 
 ## ٣ و ٤. [[ls /nope]] وبعده [[echo $?]]
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ ls /nope
 ls: cannot access '/nope': No such file or directory
+$ echo $?
 2
 ~~~
 
@@ -750,7 +754,8 @@ ls: cannot access '/nope': No such file or directory
 - [[/etc/passwd]] ملف فيه اليوزرات، و [[root]] أكيد فيه.
 - [[&&]] بتشغّل اللي بعدها بس لو الرقم 0.
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ grep -q root /etc/passwd && echo "found"
 found
 ~~~
 
@@ -762,15 +767,22 @@ found
 | ملقاش ([[nobodyxyz]]) | 1، يعني اشتغل صح بس ملقاش الكلمة |
 | حصل error (ملف مش موجود) | 2 |
 
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ grep -q root /etc/passwd; echo $?
+0
+$ grep -q nobodyxyz /etc/passwd; echo $?
+1
+$ grep -q root /nope; echo $?
+grep: /nope: No such file or directory
+2
+~~~
+
 ---
 
 ## [[$?]] بيتغير بعد كل أمر
 
-~~~bash
-false; echo $?; echo $?
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ false; echo $?; echo $?
 1
 0
 ~~~
@@ -788,6 +800,14 @@ false; echo $?; echo $?
 | 2 | [[ls]] على حاجة مش موجودة |
 | 6 | [[curl https://nope.invalid]]: Could not resolve host |
 | 127 | أمر مش موجود: [[nosuchcmd: command not found]] |
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ curl -s https://nope.invalid; echo $?
+6
+$ nosuchcmd; echo $?
+/home/ali/body.sh: line 1: nosuchcmd: command not found
+127
+~~~
 
 ---
 
@@ -1090,8 +1110,19 @@ fi
 
 والمسافة بعد القوسين اللي في الأول وقبل اللي في الآخر إجبارية، لأنهم كلمة لوحدهم. من غير المسافة:
 
-~~~text الناتج
-bash: [[-f: command not found
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh؛ nospace.sh و nofi.sh ملفات صغيرة فيها الغلطة بس)
+$ cat nospace.sh; bash nospace.sh; echo "exit=$?"
+[[-f .env]] && echo yes
+nospace.sh: line 1: [[-f: command not found
+exit=127
+$ [[ -f /etc/passwd ]]; echo $?
+0
+$ [[ -f /nope ]]; echo $?
+1
+$ cat nofi.sh; bash nofi.sh
+if [[ -f .env ]]; then
+  echo yes
+nofi.sh: line 3: syntax error: unexpected end of file
 ~~~
 
 ### [[-f]] و [[-d]]
@@ -1109,6 +1140,24 @@ bash: [[-f: command not found
 | مفيش .env | [[.env missing]] |
 | [[touch .env]] (ملف فاضي) | [[.env exists]]، حتى لو فاضي لأن [[-f]] بتسأل عن وجوده بس |
 | [[mkdir .env]] (فولدر) | [[.env is a folder]]، لأن [[-f]] فشلت و [[-d]] نجحت |
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh؛ if.sh هو المثال، والتشغيلة الأخيرة بعد ١١ ملف للجزء الجاي)
+$ echo "USER=$USER"
+USER=ali
+$ bash if.sh
+.env missing
+Docker not installed
+$ touch .env; bash if.sh
+.env exists
+Docker not installed
+$ rm .env; mkdir .env; bash if.sh
+.env is a folder
+Docker not installed
+$ touch f{1..11}; bash if.sh
+.env is a folder
+More than 10 files
+Docker not installed
+~~~
 
 ---
 
@@ -1129,7 +1178,14 @@ fi
 
 [[-gt]] (greater than) أكبر من، كأرقام. وإخواتها: [[-eq]] يساوي، [[-ne]] مش يساوي، [[-lt]] أصغر، [[-ge]] أكبر أو يساوي، [[-le]] أصغر أو يساوي.
 
-ليه مش [[>]]؟ جوه الأقواس المزدوجة [[>]] بتقارن **كنصوص** حرف حرف. جربنا [[5 > 10]] وطلعت **صح**، لأن الحرف 5 بعد الحرف 1. وجوه القوس المفرد القديم [[>]] بقت تحويل لملف: عملت ملف اسمه [[10]].
+ليه مش [[>]]؟ جوه الأقواس المزدوجة [[>]] بتقارن **كنصوص** حرف حرف. جربنا [[5 > 10]] وطلعت **صح**، لأن الحرف 5 بعد الحرف 1. وجوه القوس المفرد القديم [[>]] بقت تحويل لملف: عملت ملف اسمه [[10]]:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh؛ فولدر فاضي)
+$ [[ 5 > 10 ]] && echo "5 > 10 is true (as text)"
+5 > 10 is true (as text)
+$ [ 5 > 10 ]; ls
+10
+~~~
 
 ### [[&&]] و [[!=]]
 
@@ -1144,8 +1200,12 @@ fi
 - [[!]] اعكس الرقم: «لو مش موجود».
 - ومفيش أقواس خالص: [[if]] ينفع تديها أي أمر.
 
-~~~text الناتج
-Docker not installed
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ command -v bash; echo $?
+/usr/bin/bash
+0
+$ command -v docker; echo $?
+1
 ~~~
 
 ---
@@ -1384,12 +1444,26 @@ if [[ $VERSION =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
 
 ### [[BASH_REMATCH]]
 
-array بيتملي بعد المطابقة: [[0]] الحتة اللي طابقت كلها، و [[1]] و [[2]] و [[3]] اللي جوه كل قوس بالترتيب. جربنا [[$__{BASH_REMATCH[0]}]] فطلعت [[v2.14.3]]، وعدد العناصر 4.
+array بيتملي بعد المطابقة: [[0]] الحتة اللي طابقت كلها، و [[1]] و [[2]] و [[3]] اللي جوه كل قوس بالترتيب. جربنا [[$__{BASH_REMATCH[0]}]] فطلعت [[v2.14.3]]، وعدد العناصر 4:
 
-~~~text الناتج
-v2.14.3         →   major=2 minor=14 patch=3
-2.14            →   not a version: 2.14
-v10.0.1-beta    →   not a version: v10.0.1-beta
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ V=v2.14.3; [[ $V =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; echo "[0]=$__{BASH_REMATCH[0]} count=$__{#BASH_REMATCH[@]}"
+[0]=v2.14.3 count=4
+$ re="("; [[ abc =~ $re ]]; echo $?
+2
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh؛ re.sh هو المثال بس VERSION="$1"، فكل تشغيلة بتطبع سطر الإيميل والـ PDF كمان)
+$ bash re.sh v2.14.3; bash re.sh 2.14; bash re.sh v10.0.1-beta
+major=2 minor=14 patch=3
+looks like an email
+PDF file
+not a version: 2.14
+looks like an email
+PDF file
+not a version: v10.0.1-beta
+looks like an email
+PDF file
 ~~~
 
 التانية مفيهاش v ولا جزء تالت، والتالتة فيها [[-beta]] بعد آخر رقم و [[$]] بتشترط النص يخلص هناك.
@@ -1408,8 +1482,13 @@ EMAIL_RE='^[^@ ]+@[^@ ]+\.[a-z]{2,}$'
 
 ليه في متغير؟ الـ regex فيه مسافة. كتبناه مباشرة بعد [[=~]]:
 
-~~~text الناتج
-bash: -c: line 1: syntax error in conditional expression
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh؛ email-direct.sh فيه السطر ده بس)
+$ cat email-direct.sh; bash email-direct.sh; echo "exit=$?"
+[[ "ali@example.com" =~ ^[^@ ]+@[^@ ]+\.[a-z]{2,}$ ]] && echo "looks like an email"
+email-direct.sh: line 1: syntax error in conditional expression
+email-direct.sh: line 1: syntax error near $__bt]+@[^@'
+email-direct.sh: line 1: $__bt[[ "ali@example.com" =~ ^[^@ ]+@[^@ ]+\.[a-z]{2,}$ ]] && echo "looks like an email"'
+exit=2
 ~~~
 
 bash قسمه عند المسافة. في المتغير بيتكتب مرة بين single quotes، ويتحط بعد [[=~]] **من غير** تنصيص. والناتج: [[looks like an email]].
@@ -1434,6 +1513,16 @@ if [[ $FILE == *.pdf || $FILE == *.PDF ]]; then
 | [["*.pdf"]] بعد [[==]] | بيدوّر على نجمة حرفية، فمطابقش |
 | [[\d]] بدل [[0-9]] بين قوسين مربعين | مطابقش 5، وطابق حرف d (مش مدعوم هنا) |
 
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ [[ v2.14.3 =~ "^v([0-9]+)\.([0-9]+)\.([0-9]+)$" ]] || echo "quoted: no match"
+quoted: no match
+$ F=report.pdf; [[ $F == "*.pdf" ]] || echo "quoted *.pdf: no match"
+quoted *.pdf: no match
+$ [[ 5 =~ [\d] ]] || echo "5: no match"; [[ d =~ [\d] ]] && echo "d: match"
+5: no match
+d: match
+~~~
+
 ---
 
 ## الخلاصة
@@ -1445,7 +1534,22 @@ if [[ $FILE == *.pdf || $FILE == *.PDF ]]; then
 BASH_REMATCH   [0] المطابقة كلها، [1] و [2] ... الأقواس
 ~~~
 
-وعلى الماك شغالين في bash 3.2 زي ما هم.`,
+وعلى الماك شغالين في bash 3.2 زي ما هم، حتى قاعدة «التنصيص بيلغي الـ regex». جربناهم في الـ image الرسمية [[bash:3.2]] (نفس نسخة الماك بس على لينكس):
+
+~~~text اتشغّل فعلًا (docker image bash:3.2، bash 3.2.57؛ re.sh نفس الملف و q.sh سطر التنصيص)
+$ bash --version | head -1
+GNU bash, version 3.2.57(1)-release (x86_64-pc-linux-musl)
+$ bash re.sh v2.14.3; bash re.sh v10.0.1-beta
+major=2 minor=14 patch=3
+looks like an email
+PDF file
+not a version: v10.0.1-beta
+looks like an email
+PDF file
+$ cat q.sh; bash q.sh
+[[ v2.14.3 =~ "^v([0-9]+)\.([0-9]+)\.([0-9]+)$" ]] || echo "quoted: no match"
+quoted: no match
+~~~`,
           lines: [
             R`نص بشكل رقم إصدار زي tags بتاعة git. هنتأكد إن شكله صح، ونطلّع منه الأرقام التلاتة.`,
             R`[[=~]] بتقارن بـ regex، وبتشتغل جوه الأقواس المربعة المزدوجة بس. [[^]] لازم يبدأ من أول النص، و [[v]] حرف v نفسه، وكل رقم أو أكتر محطوط بين قوسين عادية عشان يتحفظ لوحده، و [[\.]] نقطة حرفية (النقطة لوحدها يعني أي حرف)، و [[$]] لازم يخلص هنا. والـ regex مكتوب من غير علامات تنصيص؛ لو حطيتها bash هيدوّر على الكلام ده حرفيًا.`,
@@ -1744,14 +1848,22 @@ fall.sh: line 1: $__btcase 5 in [0-9]) echo digit ;;& 5) echo five ;; esac'
 | [[docker compose up -d]] | الأوامر لو طابق |
 | [[;;]] | خلصت، اخرج من الـ case كله |
 
-~~~text الناتج: ./ctl.sh start
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh؛ ctl.sh هو المثال بـ echo بدل docker compose)
+$ ./ctl.sh start
 would run: docker compose up -d
 ~~~
 
 ولو نسيت [[;;]] في فرع:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh؛ nosemi.sh فيه case صغير ناقصه ;; في الفرع الأول)
+$ cat nosemi.sh; bash nosemi.sh a; echo "exit=$?"
+case "$1" in
+  a) echo A
+  b) echo B ;;
+esac
 nosemi.sh: line 3: syntax error near unexpected token $__bt)'
+nosemi.sh: line 3: $__bt  b) echo B ;;'
+exit=2
 ~~~
 
 bash فضل فاكر الفرع الأول مكمّل، ولما شاف [[b)]] مفهمهوش. والـ exit code 2.
@@ -1762,9 +1874,13 @@ bash فضل فاكر الفرع الأول مكمّل، ولما شاف [[b)]] �
 
 [[*]] بتطابق أي حاجة، فبتمسك أي قيمة ملهاش فرع، وحتى القيمة الفاضية. فيها رسالة استخدام ([[$0]] اسم السكربت، والأقواس المعقوفة هنا كلام عادي بيقول «واحدة من دول») و [[exit 1]] فشل.
 
-~~~text الناتج
-./ctl.sh xyz   →   Usage: ./ctl.sh {start|stop|logs}   (exit 1)
-./ctl.sh       →   Usage: ./ctl.sh {start|stop|logs}   (exit 1)
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh؛ ctl.sh هو المثال بـ echo بدل docker compose)
+$ ./ctl.sh xyz; echo "exit=$?"
+Usage: ./ctl.sh {start|stop|logs}
+exit=1
+$ ./ctl.sh; echo "exit=$?"
+Usage: ./ctl.sh {start|stop|logs}
+exit=1
 ~~~
 
 وبما إن الأنماط بتتقري بالترتيب، أي فرع بعد [[*)]] عمره ما هيتوصل.
@@ -1779,10 +1895,13 @@ case بالمقلوب: نهاية الـ case.
 
 ## الأنماط أكتر من كلمة
 
-~~~text الناتج
-case "a.log" in *.log) ...           →   log
-case up in start|up) ...             →   started
-case Start in start) ... *) ...      →   no match: case sensitive
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ case "a.log" in *.log) echo log ;; esac
+log
+$ case up in start|up) echo started ;; esac
+started
+$ case Start in start) echo started ;; *) echo "no match: case sensitive" ;; esac
+no match: case sensitive
 ~~~
 
 [[*.log)]] نمط wildcards، و [[|]] «أو» بين نمطين، والمقارنة بتفرق بين الكابيتال والسمول.
@@ -2086,7 +2205,13 @@ fi
 - [[>&2]]: ابعت الرسالة لـ stderr (القناة رقم 2، للأخطاء) بدل stdout (رقم 1، للناتج).
 - [[exit 2]]: وقّف هنا، والسطور اللي تحت متتنفذش.
 
-~~~text الناتج: ./count.sh ; echo $?
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh؛ count.sh هو المثال، وأول تشغيلة قبل chmod +x)
+$ printf 'one\ntwo\n' > notes.txt
+$ ./count.sh; echo $?
+/home/ali/body.sh: line 1: ./count.sh: Permission denied
+126
+$ chmod +x count.sh
+$ ./count.sh; echo $?
 Usage: ./count.sh FILE
 2
 ~~~
@@ -2097,8 +2222,12 @@ Usage: ./count.sh FILE
 
 [[-r]] (readable) الملف موجود واليوزر يقدر يقراه، و [[!]] قبلها اعكس. فالشرط: «مش متقري».
 
-~~~text الناتج: ./count.sh nope.txt ; echo $?
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh؛ locked.txt صلاحياته 000)
+$ ./count.sh nope.txt; echo $?
 Cannot read nope.txt
+1
+$ touch locked.txt; chmod 000 locked.txt; ./count.sh locked.txt; echo $?
+Cannot read locked.txt
 1
 ~~~
 
@@ -2110,9 +2239,14 @@ Cannot read nope.txt
 
 [[<]] بتدّي الملف لـ [[wc]] كمدخلات بدل اسم، فبيطبع الرقم لوحده. قارن:
 
-~~~text الناتج
-wc -l notes.txt     →   2 notes.txt
-wc -l < notes.txt   →   2
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ wc -l notes.txt
+2 notes.txt
+$ wc -l < notes.txt
+2
+$ ./count.sh notes.txt; echo $?
+2
+0
 ~~~
 
 ومفيش [[exit]] في الآخر، فالسكربت بيرجّع رقم آخر أمر (wc نجح، يعني 0).
@@ -2121,11 +2255,14 @@ wc -l < notes.txt   →   2
 
 ## الرقم هو اللي بيتكلم
 
-~~~text الناتج
-./count.sh notes.txt && echo OK   →   2
-                                      OK
-./count.sh nope.txt && echo OK    →   Cannot read nope.txt   (من غير OK)
-./count.sh 2>/dev/null; echo $?   →   2   (الرسالة اختفت والرقم لأ)
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ ./count.sh notes.txt && echo OK
+2
+OK
+$ ./count.sh nope.txt && echo OK
+Cannot read nope.txt
+$ ./count.sh 2>/dev/null; echo $?
+2
 ~~~
 
 ---
@@ -2138,12 +2275,25 @@ wc -l < notes.txt   →   2
 | 127 | أمر مش موجود |
 | 130 | [[sleep]] اتوقف بإشارة Ctrl+C (INT): 128 + 2 |
 
+الـ 126 باين في أول تشغيلة فوق، والـ 127 في درس [[$?]]. والـ 130 من غير كيبورد: [[timeout]] بعت نفس إشارة Ctrl+C لـ sleep بعد ثانية، و [[--preserve-status]] بيخليه يرجّع رقم sleep نفسه:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ timeout --preserve-status -s INT 1 sleep 5; echo $?
+130
+~~~
+
 والرقم بايت واحد (0 لـ 255)، فبيلف:
 
-~~~text الناتج
-exit 256   →   0
-exit 300   →   44   (300 - 256)
-exit -1    →   255
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، يوزر ali؛ الأوامر من سكربت body.sh)
+$ bash -c 'exit 256'; echo $?
+0
+$ bash -c 'exit 300'; echo $?
+44
+$ bash -c 'exit -1'; echo $?
+255
+$ bash -c 'echo hi; exit'; echo $?
+hi
+0
 ~~~
 
 و [[exit]] من غير رقم بعد [[echo]] رجّعت 0، لأنها بترجّع رقم آخر أمر، و echo نجح.
