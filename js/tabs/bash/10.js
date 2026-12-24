@@ -575,6 +575,80 @@ du -sh README.md node_modules src
 
 > على الماك [[df -h]] و [[du -sh]] و [[sort -h]] بنفس الشكل (من الـ man pages). وعلى ويندوز (PowerShell): [[Get-PSDrive C]] زي df.
 
+## flags تانية لـ df و du
+
+فولدر [[site]] متعمل للتجربة: صور، ولوج نصي، و [[node_modules]] تقيل، وملف [[sparse.img]] اتعمل بـ [[truncate -s 50M]] (حجمه «50M» بس مفيش ولا بايت مكتوب فيه):
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الـ flags في الوحدة دي (container أوبونتو 24.04، coreutils 9.4 و tar 1.35 و gzip و bzip2 و xz-utils، كيوزر ali في ~/x)
+ali@lab:~/x$ df -k / | tail -1 | awk "{print \$1, \$2}"; df -h / | tail -1 | awk "{print \$1, \$2}"
+overlay 1055762868
+overlay 1007G
+ali@lab:~/x$ df -i / | tail -1 | awk "{print \"inodes:\", \$2, \"used:\", \$3}"
+inodes: 67108864 used: 215524
+ali@lab:~/x$ df --output=target,pcent,avail -h / /tmp
+Mounted on Use% Avail
+/            2%  942G
+/            2%  942G
+ali@lab:~/x$ du -a site | sort -n
+4	site/index.html
+40	site/img/b.png
+108	site/logs/app.log
+112	site/logs
+296	site/img/a.png
+340	site/img
+492	site/node_modules/pkg/big.bin
+496	site/node_modules/pkg
+500	site/node_modules
+960	site
+ali@lab:~/x$ du -sh site/logs; du -sh --apparent-size site/logs
+112K	site/logs
+107K	site/logs
+ali@lab:~/x$ ls -lh sparse.img | awk "{print \$5}"; du -h sparse.img; du -h --apparent-size sparse.img
+50M
+0	sparse.img
+50M	sparse.img
+ali@lab:~/x$ du -ch site/img/*.png
+296K	site/img/a.png
+40K	site/img/b.png
+336K	total
+ali@lab:~/x$ du -h -t 100K site/*
+340K	site/img
+112K	site/logs
+496K	site/node_modules/pkg
+500K	site/node_modules
+ali@lab:~/x$ du -sh --exclude=node_modules site
+460K	site
+ali@lab:~/x$ du -h -d 1 site
+112K	site/logs
+340K	site/img
+500K	site/node_modules
+960K	site
+ali@lab:~/x$ du --inodes -s site; find site | wc -l
+10	site
+10
+ali@lab:~/x$ du -x -sh / 2>/dev/null; du -sh / 2>/dev/null
+328M	/
+328M	/
+ali@lab:~/x$ du -0 -s site/img site/logs | tr "\0" "\n"
+340	site/img
+112	site/logs
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[df -k /]] | الأحجام بالكيلوبايت (1K blocks). أسهل في السكربت من [[-h]] لأنه رقم صافي تقارنه، و [[-h]] للعين |
+| [[df -i /]] | inodes بدل المساحة: عدد الملفات اللي الديسك يقدر يشيلها. الديسك ممكن يبقى فاضي وتطلع «No space left on device» لأن الـ inodes خلصت (ملايين ملفات صغيرة زي cache أو sessions) |
+| [[df --output=target,pcent,avail]] | تختار الأعمدة بنفسك وبالترتيب اللي عايزه. هنا [[/tmp]] طلع [[/]] لأنه مش partition لوحده في الـ container |
+| [[du -a site]] | all: كل ملف مش الفولدرات بس. مع [[sort -n]] الأكبر يبقى تحت |
+| [[du --apparent-size]] | الحجم الحقيقي للبيانات بدل المساحة المحجوزة على الديسك. [[sparse.img]]: [[du]] قال 0 لأن مفيش بلوكات اتحجزت، و [[--apparent-size]] قال 50M زي [[ls]]. والعكس في اللوج: [[du]] بيقرّب لمضاعفات البلوك (4K) فطلع أكبر |
+| [[du -ch site/img/*.png]] | total: سطر [[total]] في الآخر بمجموع الملفات اللي اديتهاله |
+| [[du -h -t 100K site/*]] | threshold: يطبع بس اللي حجمه 100K أو أكتر. [[index.html]] (4K) اختفى. [[-t -100K]] بالسالب = الأصغر من كده |
+| [[du -sh --exclude=node_modules site]] | يتجاهل أي حاجة اسمها كده: 960K بقوا 460K. ينفع تكرره وتستخدم [[*]] |
+| [[du -h -d 1 site]] | max depth: مستوى واحد تحت الفولدر بس، بدل ما يطبع كل فولدر جوه فولدر. [[-d 0]] = زي [[-s]] |
+| [[du --inodes -s site]] | عدد الملفات والفولدرات بدل الحجم (زي [[find site \| wc -l]]). هو اللي يلاقيلك الفولدر اللي خلّص الـ inodes |
+| [[du -x -sh /]] | one file system: مايعدّيش على partition تاني متركّب جوه الفولدر (زي [[/mnt/backup]] أو [[/proc]]). هنا نفس الرقم لأن الـ container فيه partition واحد بس |
+| [[du -0 -s]] | يفصل السطور بـ [[\0]] بدل [[\n]]: آمن مع أسامي فيها سطر جديد لو هتبعتها لـ [[xargs -0]] أو [[sort -z]] |
+
 ## الخلاصة
 
 [[df -h]] للديسكات، و [[du -sh * | sort -h]] لأكبر حاجة في الفولدر، وانزل لحد ما تلاقيها. والملفات المخفية مش جوه [[*]].`,
@@ -848,6 +922,76 @@ tar شال الـ [[/]] الأولانية عشان الفك ميكتبش فوق
 | تفك في فولدر | [[tar -xzvf name.tar.gz -C dir]] |
 
 > على الماك [[tar]] بنفس الحروف (bsdtar، من الـ man page). وعلى ويندوز 10 و 11 فيه [[tar.exe]] جاي مع النظام وبيفهم نفس الحروف.
+
+## flags تانية
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ mkdir -p arc; chmod 750 site/logs; tar -czf arc/s.tgz site; tar -cjf arc/s.tbz2 site; tar -cJf arc/s.txz site; ls -l arc | awk "NR>1{print \$5, \$9}"
+879057 s.tbz2
+888684 s.tgz
+848412 s.txz
+ali@lab:~/x$ tar -caf arc/auto.tar.xz site; file arc/auto.tar.xz | cut -c1-40
+arc/auto.tar.xz: XZ compressed data, che
+ali@lab:~/x$ tar -czf arc/small.tgz --exclude=node_modules --exclude="*.png" site; tar -tzf arc/small.tgz
+site/
+site/logs/
+site/logs/app.log
+site/img/
+site/index.html
+ali@lab:~/x$ chmod 775 site/logs; tar -czf arc/p.tgz site/logs; umask 077; mkdir -p out1 out2; tar -xzf arc/p.tgz -C out1; tar -xpzf arc/p.tgz -C out2; stat -c "%A %n" out1/site/logs out2/site/logs; umask 002
+drwx------ out1/site/logs
+drwxrwxr-x out2/site/logs
+ali@lab:~/x$ head -c 200M /dev/zero > live.log; (while :; do echo more >> live.log; done) & sleep 0.2; tar -cf arc/live.tar live.log; echo "exit=$?"
+tar: live.log: file changed as we read it
+exit=1
+ali@lab:~/x$ tar -cf arc/live2.tar --warning=no-file-changed live.log; echo "exit=$?"; kill %1; rm -f arc/live*.tar live.log
+exit=1
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[tar -cjf s.tbz2 site]] | [[-j]] = bzip2. أبطأ من gzip وبيضغط أحسن شوية |
+| [[tar -cJf s.txz site]] | [[-J]] (كابيتال) = xz: أبطأ واحد وأصغر ناتج. هنا الفرق صغير لأن معظم الفولدر صور وbinary عشوائي ومفيش حاجة تتضغط فيه؛ على النص الفرق ضخم (شوف جدول gzip تحت) |
+| [[tar -caf auto.tar.xz site]] | auto-compress: يختار الضغط من امتداد اسم الملف. [[file]] أكد إنه xz. ولو اسمه [[.tgz]] يبقى gzip |
+| [[tar --exclude=node_modules --exclude="*.png"]] | يسيب حاجات برا الأرشيف. حط الـ pattern بين quotes عشان الشيل مايفكّش [[*.png]] قبل ما tar يشوفه |
+| [[tar -xpzf p.tgz]] | preserve permissions: يرجّع الصلاحيات زي ما اتحفظت. مع [[umask 077]] من غير [[-p]] الفولدر بقى [[drwx------]]، وبـ [[-p]] رجع [[drwxrwxr-x]] زي الأصل. root بيعمل كده لوحده |
+| [[tar --warning=no-file-changed]] | يسكّت تحذير معيّن. [[file changed as we read it]] بيطلع لما ملف بيتكتب فيه وإنت بتعمل أرشيف (لوج شغال)، والتحذير اختفى بس **الـ exit لسه 1**، فلو سكربت الباك أب بيقف عند أي exit مش صفر لازم تتعامل مع 1 بنفسك |
+
+## [[gzip]] و [[gunzip]] و [[xz]] لملف واحد
+
+[[tar]] بيجمّع كذا ملف في ملف، والضغط نفسه بيعمله برنامج زي دول. على ملف واحد (لوج مثلًا) بتستخدمهم على طول:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ cp site/logs/app.log a.log; ls -l a.log | awk "{print \$5}"; gzip a.log; ls -l a.log*
+108894
+-rw-rw-r-- 1 ali ali 45010 Dec 24 08:59 a.log.gz
+ali@lab:~/x$ gzip -l a.log.gz
+         compressed        uncompressed  ratio uncompressed_name
+              45010              108894  58.7% a.log
+ali@lab:~/x$ gunzip a.log.gz; ls a.log*
+a.log
+ali@lab:~/x$ gzip -k -9 a.log; ls a.log*
+a.log
+a.log.gz
+ali@lab:~/x$ zcat a.log.gz | tail -1
+20000
+ali@lab:~/x$ xz -k a.log; ls -l a.log* | awk "{print \$5, \$9}"
+108894 a.log
+45010 a.log.gz
+4948 a.log.xz
+ali@lab:~/x$ xz -d -c a.log.xz | wc -l
+20000
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[gzip a.log]] | يضغط ويبدّل الملف: [[a.log]] اختفى وبقى [[a.log.gz]] (108894 → 45010 بايت) |
+| [[gzip -l a.log.gz]] | list: الحجم قبل وبعد ونسبة التوفير من غير ما تفك |
+| [[gunzip a.log.gz]] | يفك ويرجّع الأصل (زي [[gzip -d]]) |
+| [[gzip -k -9 a.log]] | [[-k]] keep: يسيب الأصل. [[-9]] أقوى ضغط وأبطأ، [[-1]] أسرع |
+| [[zcat a.log.gz]] | يقرا المضغوط من غير ما يفكه على الديسك (وفيه [[zgrep]] و [[zless]]) |
+| [[xz -k a.log]] | ضغط أقوى بكتير على النص: 4948 بايت قدام 45010 لـ gzip، بس أبطأ. ده اللي بيخلي أرشيفات السورس كود [[.tar.xz]] |
+| [[xz -d -c a.log.xz]] | [[-d]] فك و [[-c]] للشاشة من غير ما يلمس الملف (زي [[xzcat]]) |
 
 ## الخلاصة
 

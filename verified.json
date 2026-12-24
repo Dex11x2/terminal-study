@@ -2100,9 +2100,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|df / du": {
-  "hash": "92e54b818fda",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
+  "hash": "69f3c79bb409",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar: +bzip2 xz-utils): g10 flags lab"
  },
  "bash|diff": {
   "hash": "927d11cc6a52",
@@ -2630,9 +2630,9 @@
   "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
  },
  "bash|tar": {
-  "hash": "af7e24440cc9",
-  "date": "2026-12-23",
-  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
+  "hash": "35a3727ede4c",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar: +bzip2 xz-utils): g10 flags lab"
  },
  "bash|tcpdump": {
   "hash": "12ab54366e49",
