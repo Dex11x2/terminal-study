@@ -100,7 +100,7 @@ const xRing = (size = 36, w = 4) => {
 const xDark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
 function xThemeIcon(){ xAll('.x-th').forEach(b => { b.innerHTML = xIcon(xDark() ? 'sun' : 'moon', 21); b.setAttribute('aria-label', xDark() ? 'المظهر الفاتح' : 'المظهر الغامق'); }); }
 function xTop(){
-  const q = xById('x-q') ? xById('x-q').value : '';
+  const old = xById('x-q'), q = old && /^#search\//.test(location.hash) ? old.value : ''; // the word leaves the box with the search page
   xById('x-top').innerHTML = '<header class="x-tb"><a class="x-brand" href="#home" aria-label="Road maps، الصفحة الرئيسية">'+xLogo+'<span dir="ltr">Road maps</span></a>'+
     '<button class="x-exp" type="button" aria-expanded="false" aria-controls="x-mega">استكشف '+xIcon('chev', 18)+'</button>'+
     '<form class="x-srch" role="search"><span class="x-si">'+xIcon('search')+'</span><input type="search" id="x-q" value="'+esc(q)+'" placeholder="'+xW('دوّر على كورس أو وحدة أو درس', 'ابحث عن دورة أو وحدة أو درس')+'" aria-label="'+xW('دوّر في الكورسات والدروس', 'ابحث في الدورات والدروس')+'" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="x-sug"><div id="x-sug" role="listbox" hidden></div></form>'+
