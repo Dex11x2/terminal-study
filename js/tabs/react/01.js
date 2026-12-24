@@ -892,7 +892,7 @@ jobs:
 - [[Logo]] component بـ SVG جوه الكود: مفيش ملف صورة يقع تحت المسار الفرعي. والـ favicon في [[public]] و Vite بيظبط مساره في [[index.html]].
 - [[<a href="#branches">]] لينك جوه الصفحة، فبيشتغل من غير JavaScript ومن غير router.
 
-**الغلطات اللي حصلت واحنا بنبنيها:** أول build من Git Bash بـ [[--base=/dork/]] طلع مساراته [[/Program Files/Git/dork/]]، فنقلناها لـ [[vite.config.ts]]. ولون الشارة كان تباينه 3.27 فغمّقناه.
+**غلطتين حصلوا واحنا بنجهّز المشاريع دي:** أول build من Git Bash بـ [[--base=/dork/]] طلع مساراته [[/Program Files/Git/dork/]]، فنقلناها لـ [[vite.config.ts]]. ولون الشارة كان تباينه 3.27 فغمّقناه.
 
 ~~~text اتقاس (Chrome 159، الـ build على سيرفر بيقلّد /dork/)
 200  /dork/
