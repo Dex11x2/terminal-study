@@ -5,6 +5,772 @@ MORE("sec", [
       l: 3,
       n: "قضيتين من شغل حقيقي متعادين في معمل Node: مبلغ الدفع جاي من التطبيق، وتقرير مالي بيفتح لأي حد داخل. ومع كل واحدة اختبار متشغّل على الكود القديم عشان تتأكد إنه بيمسك",
       goal: [R`لكل قيمة داخلة السيرفر بتعرف تقول: دي اختيار من المستخدم ولا حقيقة لازم أجيبها من عندي؟ ولكل اختبار أمان عندك دليل إنه بيقع على الكود المصاب.`],
+      projects: [
+        { lvl: 'صغير', t: R`استلمت مشروع: إيه المفاتيح اللي الكود محتاجها؟`, what: R`سكريبت Node يلف على كود مشروع ويطلّع كل متغيّر بيئة بيتقرا، وأنهي ملف بيقراه، وهل مكتوب في [[.env.example]] ولا لأ. أول حاجة تعملها لما تستلم مشروع من مطوّر تاني.`, done: R`لقى التلات طرق اللي الكود بيقرا بيهم المتغيّر، وطلّع ٣ ناقصين من الملف، وواحد مكتوب ومحدش بيقراه.`, sol: R`## شكله وهو شغال
+
+~~~text node envs.mjs shop
+DATABASE_URL         src/db.js, src/pay.js
+DB_POOL              src/db.js                NOT in .env.example
+MAIL_KEY             src/pay.js               NOT in .env.example
+PAY_SECRET           src/pay.js
+PAY_WEBHOOK_SECRET   src/pay.js               NOT in .env.example
+SMS_TOKEN            -                        written down, nobody reads it
+
+5 keys read, 3 not written down
+~~~
+
+## الكود
+
+~~~bash make.sh
+mkdir -p shop/src
+cat > shop/src/db.js <<'X'
+const url = process.env.DATABASE_URL;
+const pool = Number(process.env.DB_POOL ?? 10);
+X
+cat > shop/src/pay.js <<'X'
+const key = process.env.PAY_SECRET;
+const { PAY_WEBHOOK_SECRET, MAIL_KEY } = process.env;
+const url = process.env["DATABASE_URL"];
+X
+cat > shop/.env.example <<'X'
+DATABASE_URL=
+PAY_SECRET=
+SMS_TOKEN=
+X
+~~~
+
+([[make.sh]] بيعمل مشروع تجربة صغير تجرّب عليه.)
+
+~~~js envs.mjs
+// node envs.mjs <project folder> : every key the code reads, who reads it, and is it written down
+import fs from "node:fs";
+import path from "node:path";
+const root = process.argv[2] ?? ".";
+const files = fs.readdirSync(root, { recursive: true }).map(String)
+  .filter((f) => /\.(m|c)?[jt]sx?$/.test(f) && !/(^|[\\/])(node_modules|dist|\.next)[\\/]/.test(f));
+
+const readBy = new Map();
+const add = (name, file) => readBy.set(name, (readBy.get(name) ?? new Set()).add(file.replaceAll("\\", "/")));
+for (const file of files) {
+  const code = fs.readFileSync(path.join(root, file), "utf8");
+  for (const [, name] of code.matchAll(/process\.env\.(\w+)/g)) add(name, file);
+  for (const [, name] of code.matchAll(/process\.env\[["'$__bt](\w+)["'$__bt]\]/g)) add(name, file);
+  for (const [, list] of code.matchAll(/\{([^{}]*)\}\s*=\s*process\.env\b/g))
+    for (const part of list.split(",")) { const name = part.trim().match(/^\w+/)?.[0]; if (name) add(name, file); }
+}
+
+const example = path.join(root, ".env.example");
+const written = new Set(fs.existsSync(example) ? [...fs.readFileSync(example, "utf8").matchAll(/^\s*(\w+)\s*=/gm)].map((m) => m[1]) : []);
+let missing = 0;
+for (const name of [...new Set([...readBy.keys(), ...written])].sort()) {
+  const where = [...(readBy.get(name) ?? [])].join(", ");
+  const note = !where ? "written down, nobody reads it" : written.has(name) ? "" : (missing++, "NOT in .env.example");
+  console.log($__bt$__{name.padEnd(20)} $__{(where || "-").padEnd(24)} $__{note}$__bt.trimEnd());
+}
+console.log($__bt\n$__{readBy.size} keys read, $__{missing} not written down$__bt);
+process.exitCode = missing ? 1 : 0;
+~~~
+
+## الشرح
+
+فيه نسخة سريعة من غير سكريبت، سطر Bash بيتكتب جوه المشروع:
+
+~~~bash
+for v in $(grep -rhoE "process\.env\.[A-Z_]+" src | sort -u | sed 's/process.env.//'); do echo "$v :: $(grep -rlE "process\.env\.$v" src | tr '\n' ' ')"; done
+~~~
+
+~~~text الناتج
+DATABASE_URL :: src/db.js
+DB_POOL :: src/db.js
+PAY_SECRET :: src/pay.js
+~~~
+
+قارن: السطر لقى ٣ من ٥. فاتته [[const { MAIL_KEY } = process.env]] و [[process.env["..."] ]]، وعشان كده السكريبت فيه تلات أنماط. كـ نظرة أولى السطر كويس، ولقرار تسليم لأ.
+
+بعد القايمة، لكل مفتاح اسأل المطوّر القديم تلات أسئلة:
+
+1. الحساب ده **باسم مين**؟ (بوابة الدفع، والإيميل، والدومين، والاستضافة.) انقله لصاحب الشغل.
+2. المفتاح ده لسه مع مين؟ **غيّره** بعد الاستلام، حتى لو بينكم ثقة: المفتاح عدّى على شات وأجهزة.
+3. مكتوب ومحدش بيقراه ([[SMS_TOKEN]])؟ خدمة قديمة ممكن تكون لسه بتتدفع. اقفلها.
+
+**الغلطة الشائعة:** تطبع **القيم** في التقرير. الأسامي بس، والقيم متتحطش في ملف ولا شات. ومتغيّر اسمه متكوّن وقت التشغيل ([[process.env[prefix + "_KEY"] ]]) السكريبت مش هيشوفه.` },
+        { lvl: 'صغير', t: R`جرّب كل باب بحساب مش صاحبه`, what: R`سكريبت معاه حسابين، بيطلب كل رابط تلات مرات: بصاحبه، وبعضو تاني، ومن غير دخول. ويطبع جدول. من درس «تقرير من غير where».`, done: R`على السيرفر القديم لقى بابين من تلاتة مفتوحين (IDOR)، وعلى المتصلّح صفر، والـ exit code بيفرّق.`, sol: R`## شكله وهو شغال
+
+~~~text الناتج
+$ node server.mjs old    # terminal 1
+$ node probe.mjs
+door                     mai       adel      nobody
+GET /orders/1            200       404       401
+GET /files/a1.pdf        200       200 HOLE  401
+DELETE /orders/1         200       200 HOLE  401
+not mine and not there look the same: true
+2 holes
+exit code: 1
+
+$ node server.mjs fixed    # terminal 1
+$ node probe.mjs
+door                     mai       adel      nobody
+GET /orders/1            200       404       401
+GET /files/a1.pdf        200       404       401
+DELETE /orders/1         200       404       401
+not mine and not there look the same: true
+0 holes
+exit code: 0
+~~~
+
+## الكود
+
+~~~js server.mjs
+import http from "node:http";
+const FIXED = process.argv[2] === "fixed";
+const users = { "tok-mai": "mai", "tok-adel": "adel" };
+const orders = { 1: { owner: "mai", item: "atlas" }, 2: { owner: "adel", item: "globe" } };
+const files = { "a1.pdf": { owner: "mai" }, "b2.pdf": { owner: "adel" } };
+http.createServer((req, res) => {
+  const send = (code, body) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(body));
+  const user = users[req.headers.authorization?.replace("Bearer ", "")];
+  if (!user) return send(401, { error: "LOGIN" });
+  const [, kind, id] = req.url.split("/");
+  const thing = { orders, files }[kind]?.[id];
+  const checked = FIXED || kind === "orders" && req.method === "GET";       // the old code checked one door of three
+  if (!thing || (checked && thing.owner !== user)) return send(404, { error: "NOT_FOUND" });
+  send(200, req.method === "DELETE" ? { deleted: id } : thing);
+}).listen(8788, "127.0.0.1", () => console.log("up"));
+~~~
+
+~~~js probe.mjs
+// every door, tried by its owner, by another member, and by nobody
+const base = "http://127.0.0.1:8788";
+const tokens = { mai: "tok-mai", adel: "tok-adel", nobody: null };
+const doors = [
+  { method: "GET", path: "/orders/1", owner: "mai" },
+  { method: "GET", path: "/files/a1.pdf", owner: "mai" },
+  { method: "DELETE", path: "/orders/1", owner: "mai" },
+];
+let holes = 0;
+console.log("door".padEnd(24), Object.keys(tokens).map((t) => t.padEnd(10)).join(""));
+for (const d of doors) {
+  const cells = [];
+  for (const [who, token] of Object.entries(tokens)) {
+    const res = await fetch(base + d.path, { method: d.method, headers: token ? { authorization: $__btBearer $__{token}$__bt } : {} });
+    await res.text();
+    const want = who === d.owner ? 200 : token ? 404 : 401;
+    if (res.status !== want) holes++;
+    cells.push((res.status + (res.status === want ? "" : " HOLE")).padEnd(10));
+  }
+  console.log($__bt$__{d.method} $__{d.path}$__bt.padEnd(24), cells.join("").trimEnd());
+}
+const missing = await fetch(base + "/orders/999", { headers: { authorization: "Bearer tok-adel" } });
+const notMine = await fetch(base + "/orders/1", { headers: { authorization: "Bearer tok-adel" } });
+const same = missing.status === notMine.status && (await missing.text()) === (await notMine.text());
+console.log("not mine and not there look the same:", same);
+console.log(holes, "holes");
+process.exitCode = holes || !same ? 1 : 0;
+~~~
+
+## الشرح
+
+- IDOR يعني: عندك حق تدخل، بس السيرفر بيديك أي رقم تطلبه من غير ما يسأل «ده بتاعك؟».
+- المستني مكتوب بقاعدة: صاحبه [[200]]، وعضو تاني [[404]]، ومن غير دخول [[401]].
+- ليه [[404]] مش [[403]]؟ [[403]] بتقول «موجود بس مش ليك»، فحد يقدر يعدّ أرقام الطلبات. والسطر الأخير بيتأكد إن الردين **بالحرف** زي بعض.
+- الكود القديم كان بيفحص [[GET]] على الطلبات بس. الملفات والمسح باب تاني لنفس البيانات، وده أكتر شكل بيتنسي.
+- السيرفر المتصلّح بيفحص **بعد ما يجيب الحاجة وقبل أي method**، فالباب الجديد بيتقفل لوحده.
+
+شغّله على جهازك أو نسخة تجربة بس، وبحسابات بتاعتك: [[DELETE]] في القايمة على موقع شغال بيمسح.
+
+**الغلطة الشائعة:** تجرّب بحساب واحد. من غير حساب تاني كل الأبواب شكلها سليم.` },
+        { lvl: 'متوسط', t: R`عدّاد زوار من غير كوكيز ومن غير تخزين IP`, what: R`دالة [[hit]] بتتنادى مع كل صفحة، وتعدّ الزوار والمشاهدات في اليوم. مفيش كوكي، والـ IP مبيتكتبش في أي مكان، ومحدش يقدر يربط زائر النهارده بزائر امبارح.`, done: R`تلات أجهزة = ٣ زوار و ٥ مشاهدات، والبوت متعدّش، ونفس الموبايل تاني يوم طلع برقم مختلف.`, sol: R`## شكله وهو شغال
+
+~~~text node demo.mjs
+┌─────────┬──────────────┬──────────┬───────┐
+│ (index) │ day          │ visitors │ views │
+├─────────┼──────────────┼──────────┼───────┤
+│ 0       │ '2026-12-07' │ 3        │ 5     │
+│ 1       │ '2026-12-08' │ 1        │ 1     │
+└─────────┴──────────────┴──────────┴───────┘
+same phone, same code on both days: false
+salts still stored: 2026-12-08
+plain sha256: address 203.0.113.7 found after 28936 guesses
+~~~
+
+## الكود
+
+~~~js visits.mjs
+import crypto from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+
+export function openCounter(file = ":memory:") {
+  const db = new DatabaseSync(file);
+  db.exec($__bt
+    create table if not exists salts (day text primary key, salt text not null);
+    create table if not exists visits (day text, visitor text, path text, views int not null default 1, primary key (day, visitor, path));
+  $__bt);
+  const day = (now) => now.toISOString().slice(0, 10);
+  const saltOf = (d) => {
+    db.prepare("insert into salts values (?, ?) on conflict do nothing").run(d, crypto.randomBytes(32).toString("hex"));
+    db.prepare("delete from salts where day < ?").run(d);        // yesterday's salt is gone: nobody can link the two days
+    return db.prepare("select salt from salts where day = ?").get(d).salt;
+  };
+  return {
+    db,
+    hit({ ip, ua = "", path }, now = new Date()) {
+      if (/bot|crawl|spider|curl/i.test(ua)) return;
+      const d = day(now);
+      const visitor = crypto.createHmac("sha256", saltOf(d)).update($__bt$__{ip}|$__{ua}$__bt).digest("hex").slice(0, 16);
+      db.prepare($__btinsert into visits (day, visitor, path) values (?, ?, ?)
+                  on conflict (day, visitor, path) do update set views = views + 1$__bt).run(d, visitor, path.split("?")[0].slice(0, 200));
+    },
+    report: () => db.prepare("select day, count(distinct visitor) as visitors, sum(views) as views from visits group by day order by day").all().map((r) => ({ ...r })),
+  };
+}
+~~~
+
+~~~js demo.mjs
+import crypto from "node:crypto";
+import { openCounter } from "./visits.mjs";
+const c = openCounter();
+const phone = { ip: "203.0.113.7", ua: "Phone Safari" }, laptop = { ip: "203.0.113.7", ua: "Laptop Chrome" }, other = { ip: "198.51.100.20", ua: "Phone Safari" };
+const mon = new Date("2026-12-07T09:00:00Z"), tue = new Date("2026-12-08T09:00:00Z");
+c.hit({ ...phone, path: "/" }, mon); c.hit({ ...phone, path: "/?utm=x" }, mon); c.hit({ ...phone, path: "/prices" }, mon);
+c.hit({ ...laptop, path: "/" }, mon); c.hit({ ...other, path: "/" }, mon);
+c.hit({ ip: "192.0.2.1", ua: "SomeBot/1.0", path: "/" }, mon);
+const monday = c.db.prepare("select visitor from visits limit 1").get().visitor;
+c.hit({ ...phone, path: "/" }, tue);
+console.table(c.report());
+console.log("same phone, same code on both days:", c.db.prepare("select count(*) as n from visits where day = '2026-12-08' and visitor = ?").get(monday).n > 0);
+console.log("salts still stored:", c.db.prepare("select day from salts").all().map((r) => r.day).join(", "));
+
+// why a plain hash is not enough: the network 203.0.x.x is only 65536 addresses
+const plain = (ip) => crypto.createHash("sha256").update($__bt$__{ip}|Phone Safari$__bt).digest("hex");
+const stored = plain(phone.ip);
+let tries = 0, found;
+for (let a = 0; a < 256 && !found; a++) for (let b = 0; b < 256; b++) { tries++; if (plain($__bt203.0.$__{a}.$__{b}$__bt) === stored) { found = $__bt203.0.$__{a}.$__{b}$__bt; break; } }
+console.log($__btplain sha256: address $__{found} found after $__{tries} guesses$__bt);
+~~~
+
+## الشرح
+
+- الرقم المتخزّن بصمة من [[IP + المتصفح]] بمفتاح سري عشوائي ([[salt]]). نفس الجهاز في نفس اليوم بيطلع نفس الرقم، فبيتعد مرة.
+- **ليه مش [[sha256]] عادي؟** آخر سطر في الناتج: عناوين الـ IP عددها محدود، فاللي معاه الجدول بيجرّبهم كلهم. لقينا العنوان بعد ٢٨٩٣٦ تخمينة، يعني في لحظة. مع مفتاح سري ميقدرش يبدأ.
+- **المفتاح بيتمسح كل يوم.** بعدها إحنا نفسنا منقدرش نرجّع الرقم لصاحبه ولا نربط يومين.
+- [[on conflict ... do update set views = views + 1]]: أمر واحد بيضيف أو يزوّد. لو قريت الرقم وبعدين كتبته، طلبين مع بعض بيضيّعوا واحد.
+- [[path.split("?")[0] ]]: اللي بعد علامة الاستفهام ممكن يبقى فيه إيميل أو كود دخول.
+
+**اقرا الرقم صح:** ده «زوار في اليوم»، مش «ناس». موبايل ولابتوب لنفس الشخص = ٢، ومكتب كله ورا IP واحد وبنفس المتصفح = ١. ومينفعش تجمع زوار الأيام وتقول «زوار الشهر»: اللي جه كل يوم بيتعد ٣٠ مرة.
+
+**الغلطة الشائعة:** ورا nginx أو Cloudflare كل الناس ليهم IP واحد (بتاع الـ proxy)، فالعدّاد يقف عند ١. خد العنوان من الـ header اللي الـ proxy **بتاعك** بيكتبه، مش من أي [[X-Forwarded-For]] الزائر يقدر يبعته بنفسه.
+
+القانون في بلدك ممكن يعتبر البصمة بيانات شخصية حتى كده، فاكتبها في صفحة الخصوصية.` },
+        { lvl: 'متوسط', t: R`ربط متجر بشركة شحن`, what: R`الناحيتين: تطلب شحنة من الشركة، وتستقبل تحديثاتها الموقّعة. من غير شحنة مكررة لو الرد ضاع، ومن غير تحديث قديم يرجّع طلب اتسلّم.`, done: R`التمن اختبارات خضرا، وفيهم: رد ضايع، وتوقيع بصيغة غلط، وتحديث وصل متأخر، وطلب ملغي.`, sol: R`## شكله وهو شغال
+
+~~~text node --test ship.test.mjs
+✔ a lost answer does not make a second shipment
+✔ a real update
+✔ the same signature written in hex is refused
+✔ no signature, short signature
+✔ delivered, then a late in_transit
+✔ the same instant in another time zone is not newer
+✔ a cancelled order stays cancelled
+✔ unknown order and unknown word get 200
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms ...
+~~~
+
+## الكود
+
+~~~js ship.mjs
+import crypto from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+const SECRET = process.env.SHIP_WEBHOOK_SECRET;
+if (!SECRET) throw new Error("SHIP_WEBHOOK_SECRET is missing");
+
+export const db = new DatabaseSync(":memory:");
+db.exec($__btcreate table orders (number text primary key, status text not null, tracking text unique, ship_at text);
+  insert into orders values ('1201', 'paid', null, null), ('1202', 'cancelled', 'TRK-9', null);$__bt);
+
+// their words -> ours. A word that is not here never changes an order
+const WORDS = { picked_up: "shipped", in_transit: "shipped", delivered: "delivered", returned: "returned" };
+
+export function validSignature(raw, header) {
+  const want = crypto.createHmac("sha256", SECRET).update(raw).digest();        // bytes, not text
+  const got = Buffer.from(String(header ?? ""), "base64");                      // this company sends base64
+  return got.length === want.length && crypto.timingSafeEqual(got, want);
+}
+
+export function shippingWebhook(raw, header) {
+  if (!validSignature(raw, header)) return { status: 401, note: "bad signature" };
+  let e;
+  try { e = JSON.parse(raw); } catch { return { status: 400, note: "not json" }; }
+  const at = new Date(e.at);
+  if (typeof e.tracking !== "string" || Number.isNaN(at.getTime())) return { status: 400, note: "bad body" };
+  if (!Object.hasOwn(WORDS, e.state)) return { status: 200, note: $__btignored: $__{e.state}$__bt };
+
+  // one statement decides: newer than what we have, and never a cancelled order
+  const r = db.prepare("update orders set status = ?, ship_at = ? where tracking = ? and status <> 'cancelled' and (ship_at is null or ship_at < ?)")
+    .run(WORDS[e.state], at.toISOString(), e.tracking, at.toISOString());
+  return { status: 200, note: r.changes ? "updated" : "nothing to update" };     // 200, or they send it again for days
+}
+
+// ask the company for a shipment. If we asked before and lost the answer, take the one that exists
+export async function createShipment(number, api) {
+  const mine = db.prepare("select tracking, status from orders where number = ?").get(number);
+  if (!mine || mine.status !== "paid") throw new Error("not ready to ship");
+  if (mine.tracking) return mine.tracking;
+  let res = await api.create({ reference: number });
+  if (res.status === 409) res = await api.find(number);
+  if (!res.tracking) throw new Error($__btshipping company said $__{res.status}$__bt);
+  db.prepare("update orders set tracking = ? where number = ?").run(res.tracking, number);
+  return res.tracking;
+}
+~~~
+
+~~~js ship.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+process.env.SHIP_WEBHOOK_SECRET = "lab-secret";
+const { db, shippingWebhook, createShipment } = await import("./ship.mjs");
+
+const mac = (raw, enc) => crypto.createHmac("sha256", "lab-secret").update(raw).digest(enc);
+const send = (body, header) => { const raw = JSON.stringify(body); return shippingWebhook(raw, header ?? mac(raw, "base64")); };
+const status = (n) => db.prepare("select status from orders where number = ?").get(n).status;
+
+// a stand-in for the company: the first request arrives, but its answer is lost
+const made = new Map();
+let lose = true;
+const api = {
+  async create({ reference }) {
+    if (made.has(reference)) return { status: 409 };
+    made.set(reference, "TRK-1");
+    if (lose) { lose = false; throw new Error("timeout"); }
+    return { status: 201, tracking: "TRK-1" };
+  },
+  async find(reference) { return { status: 200, tracking: made.get(reference) }; },
+};
+
+test("a lost answer does not make a second shipment", async () => {
+  await assert.rejects(createShipment("1201", api), /timeout/);
+  assert.equal(await createShipment("1201", api), "TRK-1");
+  assert.equal(made.size, 1);
+});
+test("a real update", () => { assert.equal(send({ tracking: "TRK-1", state: "in_transit", at: "2026-12-10T10:00:00Z" }).note, "updated"); assert.equal(status("1201"), "shipped"); });
+test("the same signature written in hex is refused", () => { const b = { tracking: "TRK-1", state: "delivered", at: "2026-12-11T10:00:00Z" }; assert.equal(send(b, mac(JSON.stringify(b), "hex")).status, 401); });
+test("no signature, short signature", () => { for (const h of ["", "abc"]) assert.equal(send({ tracking: "TRK-1" }, h).status, 401); });
+test("delivered, then a late in_transit", () => {
+  send({ tracking: "TRK-1", state: "delivered", at: "2026-12-11T10:00:00Z" });
+  assert.equal(send({ tracking: "TRK-1", state: "in_transit", at: "2026-12-10T22:00:00Z" }).note, "nothing to update");
+  assert.equal(status("1201"), "delivered");
+});
+test("the same instant in another time zone is not newer", () => assert.equal(send({ tracking: "TRK-1", state: "in_transit", at: "2026-12-11T12:00:00+02:00" }).note, "nothing to update"));
+test("a cancelled order stays cancelled", () => { send({ tracking: "TRK-9", state: "in_transit", at: "2026-12-12T10:00:00Z" }); assert.equal(status("1202"), "cancelled"); });
+test("unknown order and unknown word get 200", () => {
+  assert.deepEqual(send({ tracking: "TRK-77", state: "delivered", at: "2026-12-12T10:00:00Z" }), { status: 200, note: "nothing to update" });
+  assert.deepEqual(send({ tracking: "TRK-1", state: "constructor", at: "2026-12-12T10:00:00Z" }), { status: 200, note: "ignored: constructor" });
+});
+~~~
+
+## الشرح
+
+- **التوقيع بايتات، والنص شكل ليها.** نفس التوقيع ممكن يتكتب hex أو Base64. الشركة دي بتبعت Base64، فلو قارنت بـ [[digest("hex")]] كل الإشعارات الحقيقية هتترفض، وتفتكر إن السر غلط. رجّع اللي وصل لبايتات وقارن بايتات.
+- [[timingSafeEqual]] بترمي خطأ لو الطولين مختلفين، فالطول بيتفحص قبلها.
+- **الترتيب مش مضمون.** «في الطريق» ممكن توصل بعد «اتسلّم». بنخزّن وقت آخر تحديث، والشرط [[ship_at < ?]] **جوه** الـ [[update]]، فمفيش لحظة بين القراية والكتابة.
+- [[toISOString()]] قبل المقارنة: [[12:00+02:00]] و [[10:00Z]] نفس اللحظة ونصين مختلفين. من غير التوحيد المقارنة بتبقى على الحروف.
+- **[[200]] على طلب مش معروف:** أي رد تاني معناه «ابعت تاني»، والشركة هتفضل تعيد نفس الإشعار. سجّله عندك وخلاص.
+- [[Object.hasOwn]]: كلمة زي [[constructor]] موجودة في أي object في JavaScript، ومن غيرها كانت هتعدّي.
+- **الرد الضايع:** الطلب وصل للشركة والـ timeout حصل عندك. بنبعت رقم طلبنا كـ [[reference]]، ولما تقول «موجود قبل كده» ([[409]]) بنجيب الموجود بدل ما نقول للأدمن «فشل».
+
+الشركة هنا وهمية جوه ملف الاختبار. قبل الحقيقية اقرا من وثائقها: صيغة التوقيع، وبتوقّع إيه بالظبط، وشكل رسالة الخطأ. وابعت طلب غلط قصدًا وشوف الرد الحقيقي، لأنه ساعات غير اللي في الوثائق.
+
+**الغلطة الشائعة:** تعمل [[JSON.parse]] وبعدين توقّع الناتج. التوقيع على النص **زي ما وصل**، بمسافاته.` },
+        { lvl: 'كبير', t: R`فواتير منصة فيها مدرسين كتير، وكل حارس ليه اختبار`, what: R`سيرفر بـ Node من غير مكتبات: الطالب بيشترك، والبوابة بتأكّد بإشعار موقّع، والمدرس يشوف فلوسه ويسترجع. وبعدين ملف بيشيل حارس حارس ويسأل الاختبارات: خدتوا بالكم؟`, done: R`١١ اختبار أخضر على HTTP حقيقي، و [[12 of 12 caught]] في ملف الكسر.`, ext: R`زوّد: أدمن للمنصة بتقرير لوحده، وصفحة HTML للمدرس، وحد لمحاولات الدخول، وتوكنات متخزّنة كبصمة مش كنص.`, sol: R`## شكله وهو شغال
+
+~~~text node --test school.test.mjs
+✔ buying: the server's price is what gets charged
+✔ buying: a made-up price, a closed plan, another teacher's plan
+✔ gateway: a signature made with another secret
+✔ gateway: failed is not paid
+✔ gateway: paid once, then the same notice again
+✔ gateway: a smaller amount goes to review
+✔ finance: each teacher sees their own money
+✔ finance: a student, an assistant without the right, nobody
+✔ invoice: mine, not mine, not there
+✔ refund: only with the right, only their own, only once
+✔ a body that is not json
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms ...
+~~~
+
+~~~text node mutate.mjs
+without the price check            caught, 1 failed
+without closed plans               caught, 3 failed
+without the plan's teacher         caught, 1 failed
+without the signature              caught, 3 failed
+without paid or failed             caught, 3 failed
+without the paid amount            caught, 2 failed
+without paid only from due         caught, 2 failed
+without the teacher in the report  caught, 1 failed
+without the teacher on an invoice  caught, 2 failed
+without the student on an invoice  caught, 1 failed
+without the assistant's right      caught, 2 failed
+without refund once                caught, 1 failed
+12 of 12 caught
+~~~
+
+## الملفات
+
+~~~text
+school/
+  db.mjs            الجداول وبيانات التجربة
+  app.mjs           القواعد كلها، من غير HTTP
+  server.mjs        بيستقبل الطلب ويسلّمه لـ app
+  school.test.mjs   بيفتح السيرفر ويكلّمه بـ fetch
+  mutate.mjs        بيكسر نسخة ويشغّل الاختبارات عليها
+~~~
+
+~~~js db.mjs
+import { DatabaseSync } from "node:sqlite";
+export function openDb(file = ":memory:") {
+  const db = new DatabaseSync(file);
+  db.exec($__bt
+    pragma foreign_keys = on;
+    create table teachers (id integer primary key, name text not null);
+    create table people (id integer primary key, token text unique not null, name text not null, role text not null check (role in ('teacher', 'assistant', 'student')),
+                         teacher_id int not null references teachers, can text not null default '');
+    create table plans (id text primary key, teacher_id int not null references teachers, title text not null, cents int not null check (cents > 0), active int not null default 1);
+    create table invoices (id integer primary key, teacher_id int not null references teachers, student_id int not null references people, plan_id text not null references plans,
+                           cents int not null check (cents > 0), status text not null default 'due' check (status in ('due', 'paid', 'refunded', 'review')), gateway_ref text unique);
+  $__bt);
+  return db;
+}
+export function seed(db) {
+  db.exec($__bt
+    insert into teachers values (10, 'Lina'), (20, 'Karim');
+    insert into people (id, token, name, role, teacher_id, can) values
+      (1, 'tok-lina', 'Lina', 'teacher', 10, ''), (2, 'tok-karim', 'Karim', 'teacher', 20, ''),
+      (3, 'tok-sara', 'Sara', 'assistant', 10, 'finance.view'), (4, 'tok-omar', 'Omar', 'assistant', 10, ''),
+      (5, 'tok-huda', 'Huda', 'student', 10, ''), (6, 'tok-mai', 'Mai', 'student', 20, '');
+    insert into plans values ('piano', 10, 'Piano, one month', 40000, 1), ('trial', 10, 'Old trial', 100, 0), ('oud', 20, 'Oud, one month', 90000, 1);
+  $__bt);
+}
+~~~
+
+~~~js app.mjs
+import crypto from "node:crypto";
+
+export class Refuse extends Error { constructor(status, code) { super(code); this.status = status; } }
+const whole = (v) => Number.isSafeInteger(v);
+
+export function createApp({ db, secret, gateway }) {
+  if (!secret) throw new Error("GATEWAY_SECRET is missing");
+  const one = (sql, ...a) => db.prepare(sql).get(...a);
+  const run = (sql, ...a) => db.prepare(sql).run(...a).changes;
+
+  const login = (req) => {
+    const user = one("select * from people where token = ?", String(req.headers.authorization ?? "").replace(/^Bearer /, ""));
+    if (!user) throw new Refuse(401, "LOGIN");
+    return user;
+  };
+  // whose money may this person touch? The answer comes from the session, never from the request
+  const financeScope = (user, need) => {
+    if (user.role !== "teacher" && !(user.role === "assistant" && user.can.split(",").includes(need))) throw new Refuse(403, "FORBIDDEN");
+    return user.teacher_id;
+  };
+  const ownInvoice = (id, teacherId) => {
+    const inv = one("select * from invoices where id = ? and teacher_id = ?", Number(id), teacherId);
+    if (!inv) throw new Refuse(404, "NOT_FOUND");
+    return inv;
+  };
+
+  const routes = [
+    // a student buys. The body says which plan, and the price they saw
+    ["POST", /^\/checkout$/, (req) => {
+      const user = login(req);
+      if (user.role !== "student") throw new Refuse(403, "FORBIDDEN");
+      const { plan: planId, shown } = req.json();
+      const plan = one("select * from plans where id = ? and teacher_id = ? and active = 1", String(planId), user.teacher_id);
+      if (!plan) throw new Refuse(404, "PLAN_NOT_FOUND");
+      if (shown !== plan.cents) throw new Refuse(409, "PRICE_CHANGED");
+      const id = Number(db.prepare("insert into invoices (teacher_id, student_id, plan_id, cents) values (?, ?, ?, ?)").run(plan.teacher_id, user.id, plan.id, plan.cents).lastInsertRowid);
+      return { invoice: id, url: gateway.charge(id, plan.cents) };
+    }],
+    // the payment company calls. The signature is the login
+    ["POST", /^\/gateway$/, (req) => {
+      const want = crypto.createHmac("sha256", secret).update(req.raw).digest();
+      const got = Buffer.from(String(req.headers["x-signature"] ?? ""), "hex");
+      if (got.length !== want.length || !crypto.timingSafeEqual(got, want)) throw new Refuse(401, "BAD_SIGNATURE");
+      const e = req.json();
+      if (!whole(e.invoice) || !whole(e.cents) || typeof e.ref !== "string") throw new Refuse(400, "BAD_BODY");
+      if (e.state !== "paid") return { result: "ignored" };
+      const inv = one("select * from invoices where id = ?", e.invoice);
+      if (!inv) return { result: "unknown_invoice" };
+      if (inv.cents !== e.cents) { run("update invoices set status = 'review' where id = ? and status = 'due'", inv.id); return { result: "review" }; }
+      return { result: run("update invoices set status = 'paid', gateway_ref = ? where id = ? and status = 'due'", e.ref, inv.id) ? "paid" : "seen_before" };
+    }],
+    ["GET", /^\/finance$/, (req) => {
+      const teacherId = financeScope(login(req), "finance.view");
+      return { ...one("select count(*) as paid, coalesce(sum(cents), 0) as cents from invoices where status = 'paid' and teacher_id = ?", teacherId) };
+    }],
+    ["GET", /^\/invoices\/(\d+)$/, (req, id) => {
+      const user = login(req);
+      if (user.role !== "student") return { ...ownInvoice(id, financeScope(user, "finance.view")) };
+      const mine = one("select id, plan_id, cents, status from invoices where id = ? and student_id = ?", Number(id), user.id);
+      if (!mine) throw new Refuse(404, "NOT_FOUND");
+      return { ...mine };
+    }],
+    ["POST", /^\/invoices\/(\d+)\/refund$/, (req, id) => {
+      const inv = ownInvoice(id, financeScope(login(req), "finance.refund"));
+      if (run("update invoices set status = 'refunded' where id = ? and status = 'paid'", inv.id) !== 1) throw new Refuse(409, "NOT_PAID");
+      gateway.refund(inv.gateway_ref, inv.cents);
+      return { refunded: inv.cents };
+    }],
+  ];
+
+  return (req) => {
+    try {
+      for (const [method, re, handler] of routes) { const m = req.path.match(re); if (m && method === req.method) return { status: 200, body: handler(req, ...m.slice(1)) }; }
+      throw new Refuse(404, "NO_ROUTE");
+    } catch (e) {
+      if (e instanceof Refuse) return { status: e.status, body: { error: e.message } };
+      console.error(e);
+      return { status: 500, body: { error: "SERVER" } };
+    }
+  };
+}
+~~~
+
+~~~js server.mjs
+import http from "node:http";
+import { createApp, Refuse } from "./app.mjs";
+
+export function createServer(deps) {
+  const app = createApp(deps);
+  return http.createServer(async (req, res) => {
+    const chunks = [];
+    let size = 0;
+    for await (const c of req) { size += c.length; if (size > 100_000) return res.writeHead(413).end(); chunks.push(c); }
+    const raw = Buffer.concat(chunks);                       // the signature is over these exact bytes
+    const json = () => { try { return Object(JSON.parse(raw.toString("utf8"))); } catch { throw new Refuse(400, "NOT_JSON"); } };
+    const out = app({ method: req.method, path: new URL(req.url, "http://x").pathname, headers: req.headers, raw, json });
+    res.writeHead(out.status, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(out.body));
+  });
+}
+~~~
+
+~~~js school.test.mjs
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import { openDb, seed } from "./db.mjs";
+import { createServer } from "./server.mjs";
+
+const db = openDb(); seed(db);
+const gateway = { charged: [], refunds: [], charge(id, cents) { this.charged.push(cents); return $__bthttps://pay.lab.test/$__{id}$__bt; }, refund(ref, cents) { this.refunds.push([ref, cents]); } };
+const server = createServer({ db, secret: "lab-secret", gateway });
+let base;
+before(() => new Promise((ok) => server.listen(0, "127.0.0.1", () => { base = $__bthttp://127.0.0.1:$__{server.address().port}$__bt; ok(); })));
+after(() => server.close());
+
+const call = async (who, method, path, body, headers = {}) => {
+  const res = await fetch(base + path, { method, headers: { ...(who && { authorization: $__btBearer tok-$__{who}$__bt }), ...headers }, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) });
+  const out = await res.json();
+  return out.error ? $__bt$__{res.status} $__{out.error}$__bt : out;
+};
+const notice = (e, secret = "lab-secret") => { const raw = JSON.stringify(e); return call(null, "POST", "/gateway", raw, { "x-signature": crypto.createHmac("sha256", secret).update(raw).digest("hex") }); };
+const status = (id) => db.prepare("select status from invoices where id = ?").get(id).status;
+
+test("buying: the server's price is what gets charged", async () => {
+  assert.equal((await call("huda", "POST", "/checkout", { plan: "piano", shown: 40000 })).invoice, 1);
+  assert.deepEqual(gateway.charged, [40000]);
+});
+test("buying: a made-up price, a closed plan, another teacher's plan", async () => {
+  assert.equal(await call("huda", "POST", "/checkout", { plan: "piano", shown: 100 }), "409 PRICE_CHANGED");
+  assert.equal(await call("huda", "POST", "/checkout", { plan: "trial", shown: 100 }), "404 PLAN_NOT_FOUND");
+  assert.equal(await call("huda", "POST", "/checkout", { plan: "oud", shown: 90000 }), "404 PLAN_NOT_FOUND");
+  assert.equal(gateway.charged.length, 1);
+});
+test("gateway: a signature made with another secret", async () => { assert.equal(await notice({ invoice: 1, cents: 40000, ref: "G-1", state: "paid" }, "guess"), "401 BAD_SIGNATURE"); assert.equal(status(1), "due"); });
+test("gateway: failed is not paid", async () => { assert.equal((await notice({ invoice: 1, cents: 40000, ref: "G-0", state: "failed" })).result, "ignored"); assert.equal(status(1), "due"); });
+test("gateway: paid once, then the same notice again", async () => {
+  assert.equal((await notice({ invoice: 1, cents: 40000, ref: "G-1", state: "paid" })).result, "paid");
+  assert.equal((await notice({ invoice: 1, cents: 40000, ref: "G-1", state: "paid" })).result, "seen_before");
+});
+test("gateway: a smaller amount goes to review", async () => {
+  await call("mai", "POST", "/checkout", { plan: "oud", shown: 90000 });
+  assert.equal((await notice({ invoice: 2, cents: 100, ref: "G-2", state: "paid" })).result, "review");
+  assert.equal(status(2), "review");
+});
+test("finance: each teacher sees their own money", async () => {
+  await call("mai", "POST", "/checkout", { plan: "oud", shown: 90000 });
+  await notice({ invoice: 3, cents: 90000, ref: "G-3", state: "paid" });
+  assert.deepEqual(await call("lina", "GET", "/finance"), { paid: 1, cents: 40000 });
+  assert.deepEqual(await call("karim", "GET", "/finance"), { paid: 1, cents: 90000 });
+  assert.deepEqual(await call("sara", "GET", "/finance"), { paid: 1, cents: 40000 });
+});
+test("finance: a student, an assistant without the right, nobody", async () => {
+  assert.equal(await call("huda", "GET", "/finance"), "403 FORBIDDEN");
+  assert.equal(await call("omar", "GET", "/finance"), "403 FORBIDDEN");
+  assert.equal(await call(null, "GET", "/finance"), "401 LOGIN");
+});
+test("invoice: mine, not mine, not there", async () => {
+  assert.equal((await call("huda", "GET", "/invoices/1")).status, "paid");
+  for (const who of ["lina", "huda"]) for (const id of [3, 999]) assert.equal(await call(who, "GET", $__bt/invoices/$__{id}$__bt), "404 NOT_FOUND", $__bt$__{who} $__{id}$__bt);
+});
+test("refund: only with the right, only their own, only once", async () => {
+  assert.equal(await call("sara", "POST", "/invoices/1/refund"), "403 FORBIDDEN");
+  assert.equal(await call("lina", "POST", "/invoices/3/refund"), "404 NOT_FOUND");
+  assert.deepEqual(await call("lina", "POST", "/invoices/1/refund"), { refunded: 40000 });
+  assert.equal(await call("lina", "POST", "/invoices/1/refund"), "409 NOT_PAID");
+  assert.deepEqual(gateway.refunds, [["G-1", 40000]]);
+  assert.equal((await notice({ invoice: 1, cents: 40000, ref: "G-1", state: "paid" })).result, "seen_before");
+});
+test("a body that is not json", async () => assert.equal(await call("huda", "POST", "/checkout", "{"), "400 NOT_JSON"));
+~~~
+
+~~~js mutate.mjs
+// break one guard at a time in a copy, and ask the tests if they noticed
+import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+const breaks = [
+  ["the price check", $__btif (shown !== plan.cents) throw new Refuse(409, "PRICE_CHANGED");$__bt, ""],
+  ["closed plans", $__bt and active = 1", String(planId)$__bt, $__bt", String(planId)$__bt],
+  ["the plan's teacher", $__btwhere id = ? and teacher_id = ? and active = 1", String(planId), user.teacher_id$__bt, $__btwhere id = ? and active = 1", String(planId)$__bt],
+  ["the signature", $__btif (got.length !== want.length || !crypto.timingSafeEqual(got, want)) throw new Refuse(401, "BAD_SIGNATURE");$__bt, ""],
+  ["paid or failed", $__btif (e.state !== "paid") return { result: "ignored" };$__bt, ""],
+  ["the paid amount", $__btinv.cents !== e.cents$__bt, "false"],
+  ["paid only from due", $__btwhere id = ? and status = 'due'", e.ref$__bt, $__btwhere id = ?", e.ref$__bt],
+  ["the teacher in the report", $__btwhere status = 'paid' and teacher_id = ?", teacherId$__bt, $__btwhere status = 'paid'"$__bt],
+  ["the teacher on an invoice", $__btwhere id = ? and teacher_id = ?", Number(id), teacherId$__bt, $__btwhere id = ?", Number(id)$__bt],
+  ["the student on an invoice", $__btwhere id = ? and student_id = ?", Number(id), user.id$__bt, $__btwhere id = ?", Number(id)$__bt],
+  ["the assistant's right", $__bt!(user.role === "assistant" && user.can.split(",").includes(need))$__bt, $__btuser.role !== "assistant"$__bt],
+  ["refund once", $__btwhere id = ? and status = 'paid'", inv.id$__bt, $__btwhere id = ?", inv.id$__bt],
+];
+const source = fs.readFileSync("app.mjs", "utf8");
+fs.mkdirSync("broken", { recursive: true });
+for (const f of ["db.mjs", "server.mjs", "school.test.mjs"]) fs.copyFileSync(f, $__btbroken/$__{f}$__bt);
+let missed = 0;
+for (const [name, from, to] of breaks) {
+  if (source.split(from).length !== 2) throw new Error($__bt"$__{name}": the line is not there exactly once$__bt);
+  fs.writeFileSync("broken/app.mjs", source.replace(from, () => to));
+  const r = spawnSync(process.execPath, ["--test", "--test-reporter=tap", "school.test.mjs"], { cwd: "broken", encoding: "utf8" });
+  const failed = Number(r.stdout.match(/^# fail (\d+)/m)?.[1]);
+  if (!failed) missed++;
+  console.log($__btwithout $__{name.padEnd(26)} $__{failed ? $__btcaught, $__{failed} failed$__bt : "NOT CAUGHT"}$__bt);
+}
+fs.rmSync("broken", { recursive: true });
+console.log($__bt$__{breaks.length - missed} of $__{breaks.length} caught$__bt);
+process.exitCode = missed ? 1 : 0;
+~~~
+
+محتاج Node 24 ([[node:sqlite]] جواه). مفيش [[npm install]].
+
+## الشرح بترتيب البناء
+
+1. **[[login]]** بترجّع الشخص من التوكن. كل اللي بعدها بيعتمد على الصف ده، ومفيش ولا مكان بيقرا [[teacher_id]] من الطلب.
+2. **[[financeScope]]** بتجاوب على سؤال واحد: فلوس مين؟ الطالب عنده [[teacher_id]] هو كمان، فوجود الرقم مش دليل على حق. الدور بيتفحص الأول.
+3. **[[/checkout]]**: العميل بيقول «أنهي باقة» و «شفت سعر كام». السعر اللي بيروح للبوابة من الجدول.
+4. **[[/gateway]]**: التوقيع على البايتات زي ما وصلت، والمبلغ بيتقارن، والتعديل بشرط [[status = 'due']]. فالإشعار المتكرر بعد الاسترجاع مبيفتحش الفاتورة تاني (آخر سطر في اختبار الـ refund).
+5. **[[ownInvoice]]**: فاتورة غيرك زي فاتورة مش موجودة.
+6. **[[/refund]]**: بنغيّر الحالة الأول بشرط، وبعدين نكلّم البوابة. ضغطتين مع بعض، واحدة بس بتكسب.
+
+**[[mutate.mjs]]** هو اللي بيخليك تصدّق الأخضر. ساعات كسر واحد بيوقّع تلات اختبارات، لأن الاختبارات بتكمّل على بعض (الفاتورة رقم ١ من أول اختبار). ده بيسهّل القراية، وتمنه إن أول اختبار أحمر هو اللي تبدأ بيه، والباقي غالبًا نتيجته.
+
+**اللي ناقص قبل الحقيقي:** لو البوابة رفضت الاسترجاع بعد ما غيّرنا الحالة، الفاتورة هتقول [[refunded]] والفلوس مرجعتش. الحل حالة وسط ([[refunding]]) تتقفل لما البوابة تأكّد. والمشروع الأخير بيمسك الحالات اللي زي دي.
+
+**الغلطة الشائعة:** تكتب [[if (user.teacher_id) sql += " and teacher_id = ..."]]. لو القيمة فاضية، الشرط بيختفي والتقرير بيرجّع فلوس الكل.` },
+        { lvl: 'فكرة', t: R`مطابقة آخر اليوم: فلوس البوابة قصاد الطلبات`, what: R`سكريبت بياخد ملف CSV من لوحة بوابة الدفع وملف من قاعدتك، ويقول فين الفلوس والطلبات مش متفقين. الشبكة اللي بتمسك أي إشعار ضاع.`, done: R`لقى ٦ حالات من ٦ أنواع في ٧ طلبات، والطلب السليم والطلب اللي دفعه فشل مظهروش.`, ext: R`شغّله كل ليلة على آخر يومين، وابعت رسالة لو [[exit code]] مش صفر، وصلّح حالة «دفع ولسه مستني» لوحدها بعد ما تسأل البوابة عن المعاملة.`, sol: R`## شكله وهو شغال
+
+~~~text node reconcile.mjs gateway.csv orders.csv
+1202 PAID, STILL PENDING    G-2: the customer is waiting
+1203 WRONG AMOUNT           got 100.00, the order is 350.00
+1204 PAID TWICE             1800.00 in G-4 + G-5, the order is 900.00
+1205 REFUNDED, STILL OPEN   150.00
+1206 OPENED, NO PAYMENT     200.00
+1299 PAID, NO SUCH ORDER    300.00 in G-6
+
+gateway 2850.00 | orders 2000.00 | 6 to look at
+~~~
+
+## الكود
+
+~~~text gateway.csv
+ref,order,amount,state
+G-1,1201,40000,paid
+G-2,1202,25000,paid
+G-3,1203,10000,paid
+G-4,1204,90000,paid
+G-5,1204,90000,paid
+G-6,1299,30000,paid
+G-7,1205,15000,refunded
+G-8,1207,12000,failed
+~~~
+
+~~~text orders.csv
+order,amount,status
+1201,40000,paid
+1202,25000,pending
+1203,35000,paid
+1204,90000,paid
+1205,15000,paid
+1206,20000,paid
+1207,12000,pending
+~~~
+
+~~~js reconcile.mjs
+// node reconcile.mjs gateway.csv orders.csv : where the money and the orders disagree
+import fs from "node:fs";
+const read = (file) => {
+  const [head, ...rows] = fs.readFileSync(file, "utf8").trim().split(/\r?\n/).map((l) => l.split(","));
+  return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+};
+const [gateway, orders] = [read(process.argv[2]), read(process.argv[3])];
+const money = (c) => (c / 100).toFixed(2);
+const say = [];
+
+const paid = Map.groupBy(gateway.filter((g) => g.state === "paid"), (g) => g.order);
+const refunded = new Set(gateway.filter((g) => g.state === "refunded").map((g) => g.order));
+const known = new Map(orders.map((o) => [o.order, o]));
+
+for (const [number, list] of paid) {
+  const o = known.get(number);
+  const got = list.reduce((s, g) => s + Number(g.amount), 0);
+  const refs = list.map((g) => g.ref).join(" + ");
+  if (!o) say.push([number, "PAID, NO SUCH ORDER", $__bt$__{money(got)} in $__{refs}$__bt]);
+  else if (list.length > 1) say.push([number, "PAID TWICE", $__bt$__{money(got)} in $__{refs}, the order is $__{money(o.amount)}$__bt]);
+  else if (got !== Number(o.amount)) say.push([number, "WRONG AMOUNT", $__btgot $__{money(got)}, the order is $__{money(o.amount)}$__bt]);
+  else if (o.status !== "paid") say.push([number, "PAID, STILL " + o.status.toUpperCase(), $__bt$__{refs}: the customer is waiting$__bt]);
+}
+for (const o of orders) if (o.status === "paid" && !paid.has(o.order))
+  say.push([o.order, refunded.has(o.order) ? "REFUNDED, STILL OPEN" : "OPENED, NO PAYMENT", money(o.amount)]);
+
+for (const [n, what, more] of say.sort((a, b) => a[0].localeCompare(b[0]))) console.log(n, what.padEnd(22), more);
+const sum = (list) => list.reduce((s, x) => s + Number(x.amount), 0);
+console.log($__bt\ngateway $__{money(sum(gateway.filter((g) => g.state === "paid")))} | orders $__{money(sum(orders.filter((o) => o.status === "paid")))} | $__{say.length} to look at$__bt);
+process.exitCode = say.length ? 1 : 0;
+~~~
+
+## الشرح
+
+- [[Map.groupBy]] بتجمّع معاملات كل طلب (Node 21 وانت طالع)، فالطلب اللي اتدفع مرتين بيبان.
+- بنلف في الاتجاهين: من البوابة للطلبات (دفع ومخدش)، ومن الطلبات للبوابة (خد ومدفعش). اتجاه واحد بيسيب نص المشاكل.
+- المبالغ أرقام صحيحة بالقرش، والقسمة على ١٠٠ في الطباعة بس.
+- الترتيب حسب مين مستعجل: «دفع ولسه مستني» عميل واقف دلوقتي، و «فتح من غير دفع» ممكن يكون ثغرة أو تفعيل يدوي من الأدمن. اسأل قبل ما تقفل.
+
+**الغلطة الشائعة:** تقارن الإجماليين بس. هنا الفرق ٨٥٠، وده مجموع ست حاجات بعضها بالزايد وبعضها بالناقص. ولو طلعوا متساويين ممكن يكون غلطتين لغوا بعض.
+
+الـ [[split(",")]] كفاية لملف أرقام. لو فيه أسامي أو نص بين علامات تنصيص، استخدم مكتبة CSV.` },
+      ],
       items: [
         {
           cmd: "المبلغ جه من التطبيق",
