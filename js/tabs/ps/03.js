@@ -1470,9 +1470,9 @@ What if: Performing the operation "Invoke Item" on target "Item: C:\Users\studen
 
 | الأمر | بيعمل إيه |
 |---|---|
-| [[Set-Item env:LAB_MODE]] | متغير بيئة، زي [[$env:LAB_MODE = 'test']] |
-| [[Set-Item variable:count]] | متغير، زي [[$count = 5]] |
-| [[Set-Item function:Get-Lab]] | دالة من script block: مفيد لما اسم الدالة جاي في متغير |
+| [[Set-Item env:LAB_MODE]] | يعمل متغير بيئة أو يغيّره للجلسة دي، بالظبط زي [[$env:LAB_MODE = 'test']]، وطبعناه بعدها فطلع [[test]] |
+| [[Set-Item variable:count]] | يعمل متغير PowerShell عادي أو يغيّره، بالظبط زي [[$count = 5]]، وطبعناه فطلع [[5]] |
+| [[Set-Item function:Get-Lab]] | يعمل دالة من script block، ونديناها فرجّعت [[lab function]]. مفيد لما اسم الدالة جاي في متغير ومش مكتوب في السكربت |
 | [[Invoke-Item]] | يفتح الملف بالبرنامج المربوط بامتداده، زي الدبل كليك ([[ii]] اختصاره). [[Invoke-Item .]] بيفتح الفولدر في File Explorer. هنا [[-WhatIf]] عشان ميفتحش حاجة |
 
 ---
