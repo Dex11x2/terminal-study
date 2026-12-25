@@ -830,6 +830,268 @@ class Coupon private constructor(val code: String) {
 // double b = Prices.discount(200.0, 25);
 // Coupon c = Coupon.of("eid");            // من غير .Companion بفضل @JvmStatic
 // String code = c.getCode();               // الـ val بتبان getter`
+        },
+        {
+          cmd: "AndroidView و LayoutDirection.Ltr",
+          title: "صفحة ويب طولها صفر، ومؤشر بيمشي بالعكس: فخين لما تحط WebView وصورة شاشة جوه واجهة عربي",
+          desc: R`تطبيق بواجهة عربي، جواه حاجتين مش «واجهة»: ترمنال شغال في [[WebView]]، وصورة شاشة جهاز تاني عليها مؤشر بإحداثيات. وطلع عطلين من غير ولا error:
+1. **الترمنال مش باين** (أو سطر واحد)، مع إن مكانه محجوز ٣٠٠dp.
+2. **المؤشر في المكان المعكوس**: المفروض على بعد ٤٠ من الشمال، وظهر على ٢٧٠.
+
+الأول سببه إن [[WebView]] من غير [[layoutParams]] بيقيس نفسه على قد المحتوى، والصفحة بتقول «أنا ١٠٠٪»، ومحدش فيهم عنده رقم. والتاني سببه إن [[offset(x)]] في RTL بيتحسب من **اليمين**.`,
+          example: R`val ltr = LocalLayoutDirection provides LayoutDirection.Ltr
+CompositionLocalProvider(ltr) {
+    Box(Modifier.size(320.dp, 180.dp).clipToBounds()) { Pointer(x = 40.dp, y = 20.dp) }
+}
+AndroidView(
+    modifier = Modifier.fillMaxWidth().height(300.dp),
+    factory = { context -> WebView(context).apply { layoutParams = LayoutParams(MATCH_PARENT, MATCH_PARENT) } },
+)`,
+          lines: [
+            R`قيمة جديدة لاتجاه الواجهة: من الشمال لليمين.`,
+            R`كل اللي جوه القوسين بس هيشوف القيمة دي. باقي التطبيق لسه عربي.`,
+            R`منطقة صورة الشاشة. [[clipToBounds]] بيقص أي حاجة تخرج براها (مؤشر على الحرف، أو صورة متكبّرة) بدل ما تترسم فوق باقي الواجهة.`,
+            R`من بعد هنا الاتجاه رجع عربي زي ما كان.`,
+            R`الجسر بين Compose وأي View قديم زي [[WebView]].`,
+            R`المساحة اللي Compose بيحجزها للـ View.`,
+            R`بيعمل الـ View مرة واحدة. و [[MATCH_PARENT]] بتقوله «خد المساحة المحجوزة كلها»، فالصفحة يبقى عندها طول حقيقي تحسب منه الـ 100%.`,
+            R`قفلة [[AndroidView]].`,
+          ],
+          try: R`شيل [[clipToBounds]] وحط [[y = 200.dp]] للمؤشر (برّه الـ ١٨٠): هتلاقيه مرسوم فوق الترمنال.`,
+          pre: [{ to: "kotlin/التكامل بين Java و Kotlin في أندرويد", why: R`[[AndroidView]] وإزاي View قديم يعيش جوه Compose` }, { to: "kotlin/التنسيق والـ Modifiers في Compose", why: R`[[offset]] و [[size]] وترتيب الـ modifiers` }, { to: "css/dvh", why: R`وحدات طول الشاشة في المتصفح، وهنشوف ليه مش كفاية هنا` }],
+          teach: R`## ١. المعمل: تطبيق بيقيس نفسه
+
+بدل ما نبص على الشاشة ونقول «شكله غلط»، التطبيق بيطبع الأرقام في اللوج.
+
+~~~html app/src/main/assets/term.html
+<!doctype html>
+<meta name="viewport" content="width=device-width">
+<style>html, body { height: 100%; margin: 0 } #term { height: 100%; background: #123 }</style>
+<div id="term"></div>
+<script>onresize = onload = () => console.log($__btterm $__{term.clientHeight}px of window $__{innerHeight}px$__bt)</script>
+~~~
+
+~~~kotlin app/build.gradle.kts
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+android {
+    namespace = "lab.desklink"
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
+    defaultConfig { applicationId = "lab.desklink"; minSdk = 26; targetSdk = 37; versionCode = 1; versionName = "1.0" }
+    buildFeatures { compose = true }
+}
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    implementation("androidx.activity:activity-compose:1.13.1")
+    implementation("androidx.compose.material3:material3")
+}
+~~~
+
+~~~kotlin MainActivity.kt
+package lab.desklink
+
+import android.os.Bundle
+import android.util.Log
+import android.view.ViewGroup.LayoutParams
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.webkit.ConsoleMessage
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import kotlin.math.roundToInt
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        val fixed = intent.getBooleanExtra("fixed", false)
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Column(Modifier.fillMaxSize()) {
+                    if (fixed) Ltr { Screen() } else Screen()
+                    Terminal(fixed)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun Ltr(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content)
+
+@Composable
+fun Screen() {
+    val density = LocalDensity.current.density
+    Box(Modifier.size(320.dp, 180.dp).clipToBounds().background(Color.DarkGray)) {
+        Box(
+            Modifier.offset(x = 40.dp, y = 20.dp).size(10.dp).background(Color.Red).onGloballyPositioned {
+                Log.i("desklink", "pointer at $__{(it.positionInParent().x / density).roundToInt()}dp from the left, wanted 40dp")
+            },
+        )
+    }
+}
+
+
+@Composable
+fun Terminal(fixed: Boolean) = AndroidView(
+    modifier = Modifier.fillMaxWidth().height(300.dp),
+    factory = { context ->
+        WebView(context).apply {
+            if (fixed) layoutParams = LayoutParams(MATCH_PARENT, MATCH_PARENT)
+            settings.javaScriptEnabled = true
+            webChromeClient = object : WebChromeClient() {
+                override fun onConsoleMessage(m: ConsoleMessage): Boolean {
+                    Log.i("desklink", m.message())
+                    return true
+                }
+            }
+            loadUrl("file:///android_asset/term.html")
+        }
+    },
+)
+~~~
+
+- **[[LayoutDirection.Rtl]]** حوالين كل حاجة: زي تطبيق عربي حقيقي، من غير ما نغيّر لغة الجهاز.
+- **[[intent.getBooleanExtra("fixed", …)]]:** نفس الـ APK بيشغّل الحالتين، فالفرق هو الإصلاح بس.
+- **[[onConsoleMessage]]:** بيحوّل [[console.log]] من الصفحة للـ logcat.
+
+~~~bash
+adb -s emulator-5580 shell am start -n lab.desklink/.MainActivity --ez fixed false
+adb -s emulator-5580 logcat -d -s desklink
+~~~
+
+~~~text fixed=false
+desklink: pointer at 270dp from the left, wanted 40dp
+desklink: term 0px of window 300px
+~~~
+
+~~~text fixed=true
+desklink: pointer at 40dp from the left, wanted 40dp
+desklink: term 300px of window 300px
+~~~
+
+---
+
+## ٢. ليه الصفحة طولها صفر؟
+
+السطر [[term 0px of window 300px]] بيقول نص الحل: **الشباك نفسه ٣٠٠، والمحتوى صفر.** يعني Compose حجز المكان صح، والمشكلة جوه.
+
+| الطبقة | بتقول |
+|---|---|
+| Compose | خد ٣٠٠dp |
+| [[WebView]] من غير layoutParams | أنا [[WRAP_CONTENT]]: على قد المحتوى |
+| [[html { height: 100% }]] | أنا ١٠٠٪ من اللي فوقي |
+
+المحتوى مستني طول من فوق، واللي فوق مستني طول من المحتوى. النتيجة صفر. [[MATCH_PARENT]] بتكسر الدايرة: الـ WebView طوله ٣٠٠، والـ ١٠٠٪ بقى ليها معنى.
+
+مكتبات زي xterm بتحسب عدد السطور من طول العنصر. طول صفر = سطر واحد، وده كان شكل العطل الأصلي.
+
+| البديل | ليه لأ |
+|---|---|
+| طول ثابت بالـ px في الـ CSS | هيتكسر أول ما الكيبورد يفتح أو الموبايل يلف |
+| [[100vh]] | بيشتغل ساعات، بس لسه الـ View نفسه مقاسه غلط، والـ scroll هيبان غريب |
+
+---
+
+## ٣. ليه المؤشر اتعكس؟
+
+المنطقة عرضها ٣٢٠، والمؤشر عرضه ١٠، وطلبنا [[offset(x = 40.dp)]]:
+
+~~~text
+LTR:   |--40--[]                              |   من الشمال: 40
+RTL:   |                              []--40--|   من الشمال: 320 - 40 - 10 = 270
+~~~
+
+[[offset]] معناها «ابعد عن **البداية**»، والبداية في العربي على اليمين. وده صح للواجهة: زرار الرجوع والأيقونات لازم يتعكسوا.
+
+بس إحداثيات شاشة جهاز تاني **مش واجهة**. البكسل ٤٠ هو ٤٠ من الشمال في أي لغة. نفس الكلام على: فيديو، وصورة عليها علامات، وخريطة، ورسم بياني، ومشغّل صوت.
+
+الحل في المكان الصح: نلف الجزء ده بس بـ [[Ltr]]. ولو عنصر واحد بس، [[Modifier.absoluteOffset(x = 40.dp)]] بيحسب من الشمال دايمًا.
+
+| البديل | ليه لأ |
+|---|---|
+| تعمل [[width - x]] بإيدك | هيشتغل عربي ويتعكس إنجليزي |
+| [[android:supportsRtl="false"]] | لغيت العربي من التطبيق كله عشان مستطيل واحد |
+
+---
+
+## ٤. تتأكد وتمنعها
+
+- اختبر الشاشة بالاتجاهين. في الـ Preview: [[@Preview(locale = "ar")]].
+- لكل حاجة بتترسم فوق صورة، اسأل: «الرقم ده من البداية، ولا من الشمال؟»
+- اطبع الأرقام: [[positionInParent]] في Compose و [[clientHeight]] في الصفحة. سطرين في اللوج أحسن من نص ساعة بص على الشاشة.
+
+## الخلاصة
+
+| العَرَض | السؤال | الحل |
+|---|---|---|
+| WebView فاضي ومكانه محجوز | [[innerHeight]] كام و [[clientHeight]] كام؟ | [[MATCH_PARENT]] |
+| الرسم معكوس في العربي بس | دي واجهة ولا إحداثيات صورة؟ | [[LayoutDirection.Ltr]] للجزء ده، أو [[absoluteOffset]] |
+| رسم طالع بره المستطيل | مين بيقص؟ | [[clipToBounds]] |`,
+          deep: {
+            why: R`الاتنين من غير error، والاتنين بيبانوا بس في ظروف معينة: العربي، أو صفحة طولها بالنسبة. فالمطوّر اللي بيجرّب بالإنجليزي مش هيشوفهم.`,
+            how: R`Compose بيمرّر الاتجاه في [[LocalLayoutDirection]]، وأي modifier فيه [[start]] أو [[end]] أو [[offset]] بيقراه وقت الترتيب. و [[CompositionLocalProvider]] بيغيّر القيمة للي جواه بس، زي متغير بيئة لعملية واحدة. أما [[AndroidView]] فبيدّي الـ View القديم مساحة، والـ View هو اللي بيقرر ياخد قد إيه منها حسب الـ [[layoutParams]] بتاعته.`,
+            when: R`[[Ltr]] لأي محتوى اتجاهه مش من اللغة: كود، وترمنال، وأرقام تليفون، وفيديو، ورسم بياني. و [[MATCH_PARENT]] لأي WebView جواه تطبيق ويب بياخد الشاشة. ولو الصفحة مقال وعايز الـ View يطول معاه، [[WRAP_CONTENT]] هو الصح.`,
+            mistakes: R`تقلب التطبيق كله LTR. وتنسى إن اللمس كمان محتاج نفس الاتجاه: لو الرسم LTR والضغطة محسوبة في منطقة RTL هتدوس في مكان تاني. وتجرّب بنص إنجليزي بس. وتحط [[height: 100%]] على [[#term]] من غير [[html]] و [[body]].`,
+          },
+          sol: R`اتشغّل على فون وهمي Android 14 بـ Compose BOM 2026.12.00 و Kotlin 2.5.0، نسخة debug. الأرقام من نفس التطبيق فوق.`,
+          practice: [
+            { lvl: 'سريع', t: R`**احسب قبل ما تشغّل:** منطقة عرضها ٣٢٠dp في واجهة عربي، ومؤشر عرضه ١٠dp، و [[offset(x = 0.dp)]]. هيظهر على بعد كام من الشمال؟ وبـ [[absoluteOffset(x = 0.dp)]]؟`, done: R`طلّعت الرقم الأول ٣١٠، وعرفت ليه التاني برضه مش صفر.`, sol: R`~~~text الحساب (نفس معادلة القسم ٣)
+offset(0)          320 - 0 - 10 = 310     البداية في العربي على اليمين
+absoluteOffset(0)  310                    مفيش زيادة، بس نقطة البداية نفسها لسه على اليمين
+~~~
+
+- [[absoluteOffset]] بيخلّي **اتجاه الحركة** لليمين دايمًا، بس العنصر أصلًا متحطوط عند بداية الـ [[Box]]، وده اليمين في العربي.
+- عشان كده للصور والفيديو لف المنطقة كلها بـ [[Ltr]]: نقطة البداية والحركة الاتنين بقوا من الشمال. أو [[contentAlignment = AbsoluteAlignment.TopLeft]] مع [[absoluteOffset]].
+- الإجابة دي محسوبة من تعريف الدالتين؛ الرقم اللي اتقاس على الجهاز هو ٢٧٠ بتاع [[offset(40)]].` },
+            { lvl: 'تطبيق', t: R`**شخّص من رقمين:** تلات تطبيقات بعتوا السطر ده من [[term.html]]. فين العطل في كل واحد؟
+١) [[term 0px of window 300px]]
+٢) [[term 0px of window 0px]]
+٣) [[term 300px of window 300px]] والشاشة برضه فاضية`, done: R`لكل واحد قلت الطبقة: الـ View، ولا Compose، ولا كود الصفحة.`, sol: R`~~~text الإجابة
+١) المكان محجوز والمحتوى صفر: WebView من غير MATCH_PARENT (أو html/body ناقصهم height).
+٢) Compose نفسه مدّاش مساحة: مفيش height أو weight، أو الأب بيعمل scroll.
+٣) المقاسات سليمة: شوف console الصفحة، غالبًا السكربت وقع أو الملف متحمّلش.
+~~~
+
+- رقمين قسموا المشكلة على تلات طبقات من غير ما تغيّر سطر كود.
+- في الحالة التالتة [[chrome://inspect]] بيفتح DevTools على الـ WebView (نسخة debug).` },
+            { lvl: 'تطبيق', t: R`**اكتب الدالة:** [[Ltr { … }]] تتحط حوالين أي جزء من غير ما تكرر [[CompositionLocalProvider]] كل مرة. واستخدمها حوالين منطقة الشاشة بس.`, done: R`اللوج قال ٤٠ بدل ٢٧٠، وباقي الواجهة لسه من اليمين.`, sol: R`~~~kotlin
+@Composable
+fun Ltr(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content)
+
+// الاستخدام
+Ltr { Screen() }
+~~~
+
+~~~text الناتج
+desklink: pointer at 40dp from the left, wanted 40dp
+~~~
+
+- [[content: @Composable () -> Unit]] = دالة بتاخد واجهة كاملة كـ argument، زي [[Column]] و [[Box]] بالظبط.
+- حطيناها حوالين [[Screen()]] مش جواها، فلو حد استخدم [[Screen]] في مكان تاني يقدر يختار.` },
+          ],
+          ref: [
+            { t: "Compose: Views in Compose (AndroidView)", url: "https://developer.android.com/develop/ui/compose/migrate/interoperability-apis/views-in-compose" },
+            { t: "Android: WebView", url: "https://developer.android.com/reference/android/webkit/WebView" },
+            { t: "Compose: LayoutDirection", url: "https://developer.android.com/reference/kotlin/androidx/compose/ui/unit/LayoutDirection" },
+          ],
         }
       ]
     }

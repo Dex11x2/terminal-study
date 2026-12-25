@@ -1909,6 +1909,301 @@ console.log("same mac", crypto.timingSafeEqual(mac("a"), mac("a")), crypto.timin
 const u = new URL("https://link.example.test/#p=room7.secret");
 console.log("server sees", u.pathname + u.search);`, expect: [R`signature bytes 64`, R`real true`, R`tampered false`, R`replayed false`, R`same mac true false`, R`server sees /`] },
           ],
+        },
+        {
+          cmd: "توقيع صح بيترفض بين لغتين",
+          title: "Android بيوقّع و Node بيرفض، والمفتاح سليم: بايتات JSON مختلفة، و DER قصاد raw",
+          desc: R`موبايل (Kotlin) بيوقّع رسالة، والسيرفر (Node) بيتأكد. نفس المفتاح ونفس المحتوى، و [[crypto.verify]] بترجّع [[false]] كل مرة. مفيش error ومفيش سبب.
+
+السبب كان **اتنين مع بعض**، وتصليح واحد بس مبيبانش:
+1. كل طرف بيبني النص بنفسه بـ JSON، و Android كاتب [[k\/9]] و JavaScript كاتبة [[k/9]]. نفس المعنى وبايتات مختلفة، والتوقيع على البايتات.
+2. Java بتطلّع توقيع ECDSA بشكل اسمه DER، والتاني مستني الشكل الخام (٦٤ بايت).
+
+القاعدة: ابعت البايتات اللي وقّعتها زي ما هي، واتأكد منها **قبل** ما تفكّها.`,
+          example: R`import crypto from 'node:crypto';
+const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+const phone = '["offer","k\\/9"]';
+const laptop = JSON.stringify(JSON.parse(phone));
+const sig = crypto.sign('sha256', phone, privateKey);
+const check = (text, dsaEncoding) => crypto.verify('sha256', text, { key: publicKey, dsaEncoding }, sig);
+console.log(phone, laptop, sig.length);
+console.log(check(laptop, 'ieee-p1363'), check(laptop, 'der'));
+console.log(check(phone, 'ieee-p1363'), check(phone, 'der'));`,
+          lines: [
+            R`مكتبة التشفير اللي جوه Node.`,
+            R`مفتاح للموبايل: خاص بيوقّع وعام بنتأكد بيه.`,
+            R`النص زي ما [[org.json]] في Android بيكتبه: قبل كل [[/]] فيه [[\]]. (في الكود [[\\]] عشان نكتب [[\]] واحدة جوه نص.)`,
+            R`اللابتوب فكّ الـ JSON وبناه تاني. القيمة هي هي، بس الكتابة بقت [[k/9]].`,
+            R`التوقيع على بايتات **الموبايل**. الافتراضي في Node هو DER، زي Java.`,
+            R`فحص بنجرّب بيه أي نص بأي شكل توقيع.`,
+            R`بيطبع النصين جنب بعض، وطول التوقيع (من ٦٩ لـ ٧٢، بيتغيّر كل مرة).`,
+            R`نص اللابتوب: [[false false]]. مهما غيّرت الشكل، البايتات غلط.`,
+            R`نص الموبايل: [[false true]]. لازم الاتنين يبقوا صح مع بعض.`,
+          ],
+          try: R`شيل الـ [[/]] من القيمة وخليها [[k9]]، وشغّل تاني. نص اللابتوب هيتقبل بـ [[der]]! يعني العطل بيظهر ويختفي حسب **محتوى** الرسالة، وده اللي بيخليه يعدّي من اختبارات بقيم بسيطة.`,
+          pre: [{ to: "sec/ربط جهاز بـ QR وتوقيع", why: R`التوقيع بيتستخدم في إيه، و [[ieee-p1363]] من ناحية المتصفح` }],
+          teach: R`## ١. المعمل: الموبايل الحقيقي بيوقّع
+
+تطبيق Android صغير بيعمل مفتاح ويوقّع ويطبع الرسالة في اللوج. الجزء المهم:
+
+~~~kotlin MainActivity.kt
+package lab.desklink
+
+import android.app.Activity
+import android.os.Bundle
+import android.util.Base64
+import android.util.Log
+import org.json.JSONArray
+import org.json.JSONObject
+import java.security.KeyPairGenerator
+import java.security.Signature
+import java.security.spec.ECGenParameterSpec
+
+class MainActivity : Activity() {
+    private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        val keys = KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp256r1")) }.generateKeyPair()
+        val text = JSONArray(listOf("offer", "room7", "a=ice-pwd:k/9+x")).toString()
+        val sig = Signature.getInstance("SHA256withECDSA").run {
+            initSign(keys.private)
+            update(text.toByteArray())
+            sign()
+        }
+        val message = JSONObject()
+            .put("room", "room7").put("sdp", "a=ice-pwd:k/9+x")
+            .put("pub", b64(keys.public.encoded)).put("sig", b64(sig)).put("debugText", text)
+        Log.i("desklink", b64(message.toString().toByteArray()))
+    }
+}
+~~~
+
+[[debugText]] مؤقت للتشخيص: النص اللي اتوقّع بالظبط. وعلى اللابتوب:
+
+~~~js verify.mjs
+import crypto from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+const m = JSON.parse(readFileSync('sign-msg.json', 'utf8'));
+const key = crypto.createPublicKey({ key: Buffer.from(m.pub, 'base64'), type: 'spki', format: 'der' });
+const sig = Buffer.from(m.sig, 'base64');
+const mine = JSON.stringify(['offer', m.room, m.sdp]);
+
+console.log('phone signed ', m.debugText);
+console.log('laptop builds', mine);
+console.log('signature bytes', sig.length, 'first byte', sig[0].toString(16));
+for (const [name, text] of [['laptop text', mine], ['phone text ', m.debugText]])
+  for (const dsaEncoding of ['ieee-p1363', 'der'])
+    console.log(name, dsaEncoding.padEnd(10), crypto.verify('sha256', Buffer.from(text), { key, dsaEncoding }, sig));
+~~~
+
+~~~text الناتج (الرسالة من فون وهمي Android 14)
+phone signed  ["offer","room7","a=ice-pwd:k\/9+x"]
+laptop builds ["offer","room7","a=ice-pwd:k/9+x"]
+signature bytes 71 first byte 30
+laptop text ieee-p1363 false
+laptop text der        false
+phone text  ieee-p1363 false
+phone text  der        true
+~~~
+
+---
+
+## ٢. التضييق: جدول ٢ × ٢
+
+[[verify]] بترجّع [[false]] بس، من غير ما تقول ليه. فبنفصل السببين:
+
+| | توقيع خام | توقيع DER |
+|---|---|---|
+| **النص اللي اللابتوب بناه** | ✗ | ✗ |
+| **النص اللي الموبايل وقّعه** | ✗ | ✓ |
+
+خانة واحدة بس صح. لو جرّبت كل سبب لوحده كنت هتشوف ✗ في الحالتين، وتقول «مش ده السبب» وتلغي تصليح سليم. **لما يبقى فيه مشتبهين مستقلين، جرّب كل التركيبات.**
+
+وعشان تلاقي المشتبهين أصلًا:
+
+1. **اطبع النص من الطرفين** جنب بعض. متقولش «هو نفس الـ JSON»: قارن البايتات (hash أو [[===]]).
+2. **بص على أول بايت في التوقيع وطوله:** [[30]] وطول حوالي ٧٠ = DER. و ٦٤ بالظبط = خام.
+3. المفتاح نفسه: لو أي خانة طلعت ✓، المفتاح بريء.
+
+---
+
+## ٣. السبب الأول: JSON مش بايتات
+
+الـ JSON بيسمح بكذا كتابة لنفس القيمة، وكل مكتبة بتختار. من نفس المعمل:
+
+| المكتبة | [["نص"]] | [["a/b"]] | [[1.0]] |
+|---|---|---|---|
+| [[JSON.stringify]] | [["نص"]] | [["a/b"]] | [[1]] |
+| Python [[json.dumps]] | [["\u0646\u0635"]] | [["a/b"]] | [[1.0]] |
+| Android [[org.json]] | | [["a\/b"]] | |
+
+(الخانات الفاضية متقاستش.) وترتيب المفاتيح والمسافات كمان بيختلفوا. فأي توقيع على «JSON هبنيه عندي» هيقع مع أول لغة تانية.
+
+### الحل: وقّع بايتات وابعتها
+
+~~~js bytes.mjs
+import crypto from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+const m = JSON.parse(readFileSync('sign-msg.json', 'utf8'));
+const key = crypto.createPublicKey({ key: Buffer.from(m.pub, 'base64'), type: 'spki', format: 'der' });
+
+function open(payload, sig) {
+  if (!crypto.verify('sha256', Buffer.from(payload), { key, dsaEncoding: 'der' }, Buffer.from(sig, 'base64'))) return 'refused';
+  const [kind, room, sdp] = JSON.parse(payload);
+  return { kind, room, sdp };
+}
+console.log(open(m.debugText, m.sig));
+console.log(open(m.debugText.replace('room7', 'room8'), m.sig));
+~~~
+
+~~~text الناتج
+{ kind: 'offer', room: 'room7', sdp: 'a=ice-pwd:k/9+x' }
+refused
+~~~
+
+- الرسالة بقت [[{ payload: "نص", sig: "…" }]]. الـ [[payload]] **نص** جواه JSON، واللي اتوقّع هو اللي وصل.
+- **الترتيب:** تأكد الأول، وبعدين [[JSON.parse]]. وخد القيم من الـ [[payload]] بس؛ أي حقل بره التوقيع مش موثوق.
+- JWT بيعمل نفس الفكرة: التوقيع على النص اللي بين النقط، مش على الـ JSON بعد الفك.
+
+| البديل | ليه لأ |
+|---|---|
+| تشيل الـ [[\]] بـ [[replace]] | حليت حرف واحد. المسافات والعربي والأرقام لسه |
+| شكل JSON موحّد (RFC 8785) | سليم، بس محتاج مكتبة صح في كل لغة |
+| تبني نص بفاصل: [[room + "\|" + sdp]] | لو قيمة فيها الفاصل، رسالتين مختلفتين بيبقوا نفس النص |
+
+---
+
+## ٤. السبب التاني: DER ولا خام
+
+توقيع ECDSA رقمين، [[r]] و [[s]]، كل واحد ٣٢ بايت في P-256:
+
+~~~text
+خام (ieee-p1363):  [ r: 32 بايت ][ s: 32 بايت ]                     = 64 دايمًا
+DER:               30 len | 02 len r… | 02 len s…                  = 69 لـ 72 تقريبًا
+~~~
+
+| مين بيطلّع إيه | الشكل |
+|---|---|
+| Java و Kotlin بـ [[SHA256withECDSA]] | DER، وده اللي طلع من الموبايل فوق |
+| Node بـ [[crypto.sign]] | DER، إلا لو كتبت [[dsaEncoding: 'ieee-p1363']] |
+| المتصفح بـ [[crypto.subtle.sign]] | خام، ٦٤ بايت لـ P-256 |
+
+اختار واحد في الاتفاق بين الطرفين واكتبه. لو السيرفر Node، أسهل حاجة [[dsaEncoding: 'der']]. ولو الطرف التاني متصفح، لازم تحويل (تمرين ٣).
+
+---
+
+## ٥. تمنعها
+
+- **اختبار بيشغّل الطرفين الحقيقيين.** اختبار Node بيوقّع بـ Node وبيتأكد بـ Node أخضر دايمًا، والعطل ده عمره ما هيظهر فيه.
+- لو ده صعب في كل مرة، سجّل رسالة حقيقية من الموبايل في ملف واختبر عليها ([[sign-msg.json]] هنا).
+- حط في قيم الاختبار [[/]] وعربي و [["]] وسطر جديد. قيم زي [[abc]] بتخبّي كل ده.
+- في الـ log بتاع الرفض اطبع **طول** التوقيع و hash النص، ومتطبعش مفاتيح ولا أسرار.
+
+## الخلاصة
+
+| شفت | يعني |
+|---|---|
+| [[false]] دايمًا | شكل التوقيع أو طريقة بناء النص |
+| [[false]] ساعات | محتوى معيّن: [[/]] أو عربي أو رقم عشري |
+| أول بايت في التوقيع [[30]] | شكله DER، فاتأكد بـ [[dsaEncoding: 'der']] |
+| طول التوقيع ٦٤ بايت بالظبط | شكله خام، فاتأكد بـ [[ieee-p1363]] |`,
+          deep: {
+            why: R`مكتبات التشفير بترجّع [[false]] من غير سبب عن قصد: الشرح بيساعد المهاجم. فانت اللي لازم تعمل التشخيص بالمقارنة.`,
+            how: R`التوقيع بيتحسب على hash البايتات، فبايت واحد زيادة بيغيّر كل حاجة. والتوقيع نفسه مش نص له شكل واحد: رقمين كبار، والاتفاق على كتابتهم جه من معيارين مختلفين (ASN.1 بتاع الشهادات، و IEEE P1363). ٣ لغات شغالة صح لوحدها ممكن متفهمش بعض.`,
+            when: R`أي رسالة موقّعة بتعدّي بين لغتين: webhook، و API بتوقيع، وتطبيق موبايل وسيرفر، وتحديثات موقّعة. ولو نفس اللغة في الطرفين، برضه وقّع البايتات: نسخة جديدة من المكتبة ممكن تغيّر الكتابة.`,
+            mistakes: R`تفكّ الـ body وتبنيه تاني قبل ما تتأكد من توقيع webhook (نفس العطل بالظبط: خد الـ raw body). وتقفل التحقق «مؤقتًا» عشان تكمّل. وتجرّب كل سبب لوحده. وتاخد [[room]] من بره الـ payload الموقّع.`,
+          },
+          sol: R`الرسالة اتوقّعت على فون وهمي Android 14 (API 34)، واتفحصت في Node 24.22 على ويندوز 11. Python من [[python:3-alpine]]. المفاتيح اتعملت للمعمل ومتستخدمتش تاني.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اللابتوب بيبني النص بـ [[JSON.stringify]] من الحقول، ومتظبط على [[der]]. الموبايل بعت تلات رسايل قيمتها: [["abc"]]، و [["a/b"]]، و [["نص"]]. أنهي واحدة هتتقبل؟`, done: R`عرفت إن abc بس مضمونة، وإن a/b أكيد مرفوضة، وليه لازم تقيس التالتة.`, sol: R`~~~text الإجابة
+"abc"   مقبولة: مفيش حرف ليه كتابتين
+"a/b"   مرفوضة: org.json بيكتبها a\/b (شفناها في الناتج)
+"نص"    متخمّنش: Python بتكتبها \u0646\u0635 و JavaScript زي ما هي. org.json لازم تتقاس.
+~~~
+
+- عشان كده العطل ده بيتبلّغ عنه إنه «عشوائي»: مفاتيح ICE وعناوين URL فيها [[/]] ساعات وساعات لأ.
+- «لازم أقيس» إجابة صح. اللي بيكتب «أكيد زي JavaScript» هو اللي بيقع.` },
+            { lvl: 'تطبيق', t: R`**صلّح السيرفر:** [[open(payload, sig)]] تتأكد من البايتات زي ما وصلت وبعدين تفكّ. جرّبها على رسالة سليمة، وعلى نفس الرسالة واسم الغرفة متغيّر.`, done: R`الأولى رجّعت الحقول، والتانية [[refused]].`, sol: R`~~~js bytes.mjs
+import crypto from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+const m = JSON.parse(readFileSync('sign-msg.json', 'utf8'));
+const key = crypto.createPublicKey({ key: Buffer.from(m.pub, 'base64'), type: 'spki', format: 'der' });
+
+function open(payload, sig) {
+  if (!crypto.verify('sha256', Buffer.from(payload), { key, dsaEncoding: 'der' }, Buffer.from(sig, 'base64'))) return 'refused';
+  const [kind, room, sdp] = JSON.parse(payload);
+  return { kind, room, sdp };
+}
+console.log(open(m.debugText, m.sig));
+console.log(open(m.debugText.replace('room7', 'room8'), m.sig));
+~~~
+
+~~~text الناتج
+{ kind: 'offer', room: 'room7', sdp: 'a=ice-pwd:k/9+x' }
+refused
+~~~
+
+- مفيش [[JSON.stringify]] في السيرفر خالص، فمفيش طريقة يختلف بيها عن الموبايل.
+- [[JSON.parse]] بعد التحقق: نص مش موقّع ميوصلش للـ parser ولا للكود بتاعك.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[derToRaw(der)]] تحوّل DER لـ ٦٤ بايت، عشان سيرفر أو متصفح مستني الخام. واختبرها على ٢٠٠٠ توقيع، مش واحد.`, done: R`٢٠٠٠ من ٢٠٠٠ اتقبلوا بـ [[ieee-p1363]]، وشفت إن طول الـ DER بيتغيّر.`, sol: R`~~~js der.mjs
+import crypto from 'node:crypto';
+
+export function derToRaw(der, size = 32) {
+  let at = 2;
+  const number = () => {
+    if (der[at] !== 0x02) throw new Error('not a DER signature');
+    const bytes = der.subarray(at + 2, at + 2 + der[at + 1]);
+    at += 2 + der[at + 1];
+    const trimmed = bytes[0] === 0 ? bytes.subarray(1) : bytes;
+    return Buffer.concat([Buffer.alloc(size - trimmed.length), trimmed]);
+  };
+  if (der[0] !== 0x30) throw new Error('not a DER signature');
+  return Buffer.concat([number(), number()]);
+}
+
+const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+const lengths = {};
+let good = 0;
+for (let i = 0; i < 2000; i++) {
+  const text = Buffer.from($__btmessage $__{i}$__bt);
+  const der = crypto.sign('sha256', text, privateKey);
+  lengths[der.length] = (lengths[der.length] ?? 0) + 1;
+  if (crypto.verify('sha256', text, { key: publicKey, dsaEncoding: 'ieee-p1363' }, derToRaw(der))) good++;
+}
+console.log('DER lengths', lengths);
+console.log('converted and verified', good, 'of 2000');
+~~~
+
+~~~text الناتج
+DER lengths { '69': 4, '70': 512, '71': 1028, '72': 456 }
+converted and verified 2000 of 2000
+~~~
+
+- في DER الرقم بيتكتب بأقل عدد بايتات، ولو أول بت فيه ١ بيتحط قبله [[00]] عشان ميتفهمش سالب. فـ **٣٣ بايت** نشيل الصفر، و **٣١** نزوّد صفر من الشمال.
+- اللي بينسى الزيادة من الشمال كوده بيقع كل كام مية توقيع. تجربة واحدة هتعدّي، و ٢٠٠٠ بتكشفه.
+- ده لـ P-256: كل الأطوال أقل من ١٢٨ فبايت الطول واحد. لـ P-521 محتاج تتعامل مع طول أكبر، أو مكتبة.` },
+          ],
+          ref: [
+            { t: "Node.js: crypto.verify و dsaEncoding", url: "https://nodejs.org/api/crypto.html#cryptoverifyalgorithm-data-key-signature-callback" },
+            { t: "Android: Signature", url: "https://developer.android.com/reference/java/security/Signature" },
+            { t: "RFC 8785: JSON Canonicalization Scheme", url: "https://www.rfc-editor.org/rfc/rfc8785" },
+            { t: "MDN: SubtleCrypto.sign (ECDSA)", url: "https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/sign" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`node`, run: R`import crypto from "node:crypto";
+const { privateKey, publicKey } = crypto.generateKeyPairSync("ec", { namedCurve: "P-256" });
+const phone = '["offer","k\\/9"]';
+const laptop = JSON.stringify(JSON.parse(phone));
+const sig = crypto.sign("sha256", phone, privateKey);
+const check = (text, dsaEncoding) => crypto.verify("sha256", text, { key: publicKey, dsaEncoding }, sig);
+console.log(phone, laptop);
+console.log("laptop text", check(laptop, "ieee-p1363"), check(laptop, "der"));
+console.log("phone text", check(phone, "ieee-p1363"), check(phone, "der"));`, expect: [R`["offer","k\/9"] ["offer","k/9"]`, R`laptop text false false`, R`phone text false true`] },
+          ],
         }
       ]
     }
