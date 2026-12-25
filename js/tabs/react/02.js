@@ -5833,6 +5833,683 @@ export default function App() {
           ],
           sol: R`الاسم بيظهر من أول دوسة. و [[Object.is(names, [...names])]] بتطلع [[false]]: نفس المحتوى، و array تانية في الذاكرة. ده بالظبط اللي React محتاجة تشوفه.`,
           ref: [{ t: "React: Updating Objects in State", url: "https://react.dev/learn/updating-objects-in-state" }, { t: "React: react-hooks/immutability", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/immutability" }]
+        },
+        {
+          cmd: "arrays في الـ state",
+          title: "ضيف وشيل وعدّل ورتّب array من غير ما تلمس القديمة",
+          learn: R`تعمل كل عمليات القايمة (إضافة، وإلغاء، وتعديل عنصر، وإدخال في مكان، وترتيب) بـ array جديدة، وتمسك الغلطة اللي بتستخبى جوه نسخة شكلها سليم.`,
+          out: R`طابور كامل: حجز جديد، ووصل، والغي، وأجّل، وترتيب بالوقت من غير ما الترتيب الأصلي يضيع.`,
+          pre: [{ to: "react/immutable updates", why: R`ليه array جديدة، ونسخ كل مستوى` }, { to: "react/key", why: R`كل عنصر بـ id ثابت` }, { to: "js/map و filter و reduce", why: R`الدالتين اللي بيرجّعوا array جديدة` }],
+          desc: R`نص دوال الـ array في JavaScript بتعدّل فيها وهي مكانها ([[push]] و [[splice]] و [[sort]])، والنص التاني بيرجّع واحدة جديدة ([[map]] و [[filter]] و [[slice]]). مع الـ state استخدم النص التاني. كل عملية هتحتاجها ليها شكل ثابت من سطر أو اتنين.`,
+          example: R`import { useState } from 'react'
+
+type Booking = { id: string; name: string; arrived: boolean }
+
+export default function App() {
+  const [queue, setQueue] = useState<Booking[]>([])
+  const add = () => setQueue([...queue, { id: crypto.randomUUID(), name: 'سلمى', arrived: false }])
+  const cancel = (id: string) => setQueue(queue.filter((b) => b.id !== id))
+  const arrive = (id: string) => setQueue(queue.map((b) => (b.id === id ? { ...b, arrived: true } : b)))
+  return (
+    <main>
+      <button onClick={add}>احجز</button>
+      {queue.map((b) => (
+        <p key={b.id}>
+          {b.name} {b.arrived ? '(وصل)' : ''}
+          <button onClick={() => arrive(b.id)}>وصل</button>
+          <button onClick={() => cancel(b.id)}>الغي</button>
+        </p>
+      ))}
+    </main>
+  )
+}`,
+          try: R`في صندوق قسم ٢ زوّد زرار «فضّي الطابور». وبعدين زوّد «الأخير الأول» بيقلب الترتيب، وجرّبه مرتين ورا بعض. رجع زي ما كان؟`,
+          flag: "script",
+          deep: {
+            why: R`القوايم هي أغلب التطبيق: حجوزات، وخدمات، ورسايل. وكل واحدة عليها نفس الخمس عمليات. لما تكتبهم بنفس الشكل كل مرة، مش بتفكر فيهم تاني، والشاشة بتتحدّث كل مرة.`,
+            how: R`[[map]] و [[filter]] بيرجّعوا array جديدة، بس العناصر اللي متغيرتش **نفس الـ objects**. فالمتغيّر بس هو اللي اتعمل من جديد، والباقي متشارك بين القديمة والجديدة. ده رخيص حتى مع قايمة كبيرة، ومأمون طول ما محدش بيعدّل جوه عنصر موجود.`,
+            when: R`أي تعديل على array جاية من [[useState]] أو من props. جوه دالة، array لسه عاملها بنفسك [[push]] و [[sort]] عليها عادي.`,
+            mistakes: R`[[list.sort()]] وقت الرسم: بيرتّب الـ state نفسها (المشكلة فوق). و [[splice]] بدل [[slice]] (قسم ١). و [[[...list] ]] وبعدها [[copy[0].done = true]]: الـ array جديدة والعنصر قديم (قسم ٥).`
+          },
+          teach: R`## المشكلة: رتّبت للعرض، فالأصل ضاع
+
+الطابور بترتيب الحجز، وفيه زرار يعرضه بالوقت. دوس «بالوقت»، وبعدها «بالحجز»:
+
+~~~react 210 دوس الاتنين ورا بعض App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [bookings, setBookings] = useState([
+    { id: 1, name: 'سلمى', hour: 7 },
+    { id: 2, name: 'كريم', hour: 5 },
+    { id: 3, name: 'هبة', hour: 6 },
+  ])
+  const [byTime, setByTime] = useState(false)
+  const shown = byTime ? bookings.sort((a, b) => a.hour - b.hour) : bookings
+
+  return (
+    <main>
+      <button onClick={() => setByTime(true)}>بالوقت</button>{' '}
+      <button onClick={() => setByTime(false)}>بالحجز</button>
+      <ol>{shown.map(b => <li key={b.id}>{b.name}، الساعة {b.hour}</li>)}</ol>
+    </main>
+  )
+}
+~~~
+
+«بالحجز» مبيرجّعش سلمى الأول. [[sort]] رتّبت الـ array **نفسها** وهي في الـ state، وترتيب الحجز اتمسح. وده حصل من غير ولا نداء لـ [[setBookings]].
+
+---
+
+## ١. اللي بيعدّل، وبديله
+
+| عايز | بيعدّل القديمة (لأ) | بيرجّع جديدة (آه) |
+|---|---|---|
+| تضيف | [[push]] و [[unshift]] | [[ [...list, x] ]] و [[ [x, ...list] ]] |
+| تشيل | [[pop]] و [[shift]] و [[splice]] | [[filter]] و [[slice]] |
+| تبدّل عنصر | [[list[i] = x]] و [[splice]] | [[map]] |
+| ترتّب أو تقلب | [[sort]] و [[reverse]] | انسخ الأول، أو [[toSorted]] و [[toReversed]] |
+
+و [[slice]] و [[splice]] حرف واحد بينهم: [[slice]] بتقطع حتة وترجّعها والأصل سليم. [[splice]] بتشيل وتحط **في الأصل**.
+
+---
+
+## ٢. التلات عمليات الأساسية
+
+~~~react 230 طابور شغال App.tsx
+import { useState } from 'react'
+
+type Booking = { id: string; name: string; arrived: boolean }
+
+export default function App() {
+  const [queue, setQueue] = useState<Booking[]>([])
+  const [name, setName] = useState('')
+
+  function handleAdd() {
+    setQueue([...queue, { id: crypto.randomUUID(), name, arrived: false }])
+    setName('')
+  }
+  function handleCancel(id: string) {
+    setQueue(queue.filter((b) => b.id !== id))
+  }
+  function handleArrive(id: string) {
+    setQueue(queue.map((b) => (b.id === id ? { ...b, arrived: true } : b)))
+  }
+
+  return (
+    <main>
+      <input value={name} onChange={(e) => setName(e.target.value)} />{' '}
+      <button onClick={handleAdd}>احجز</button>
+      <ul>
+        {queue.map((b) => (
+          <li key={b.id}>
+            {b.name} {b.arrived && '(وصل)'}{' '}
+            <button onClick={() => handleArrive(b.id)}>وصل</button>{' '}
+            <button onClick={() => handleCancel(b.id)}>الغي</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+~~~
+
+[[useState<Booking[]>([])]] شكل جديد: الـ array الفاضية مش بتقول لـ TypeScript هيتحط فيها إيه، فبتقوله بين [[< >]]: «array من [[Booking]]». لو البداية فيها بيانات، بيعرف لوحده.
+
+### I need to add items to an array
+
+[[...queue]] بتفرد القدام جوه array جديدة، وبعدهم العنصر. عايزه في الأول؟ [[ [newBooking, ...queue] ]].
+
+### الإلغاء والتعديل
+
+[[filter]] بشرط [[!==]]: «خلّي كل اللي مش ده». و [[map]] بتعدّي على الكل: اللي الـ id بتاعه ده بترجّع منه نسخة متعدّلة، والباقي بترجّعه **زي ما هو**.
+
+---
+
+## ٣. إدخال في مكان معيّن
+
+«أجّله دورين»: يتشال من مكانه ويدخل بعد اتنين. اقطع بـ [[slice]] واجمع:
+
+~~~react 190 دوس كذا مرة App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [queue, setQueue] = useState(['سلمى', 'كريم', 'هبة', 'نور'])
+
+  function handleDelay() {
+    const [first, ...rest] = queue
+    setQueue([...rest.slice(0, 2), first, ...rest.slice(2)])
+  }
+
+  return (
+    <main>
+      <button onClick={handleDelay}>أجّل الأول دورين</button>
+      <ol>{queue.map(name => <li key={name}>{name}</li>)}</ol>
+    </main>
+  )
+}
+~~~
+
+٣ حتت بالترتيب: [[slice(0, 2)]] اللي قبل المكان، والعنصر، و [[slice(2)]] من المكان للآخر. ولو فاضل واحد بس بعده، [[slice]] بتديك اللي موجود ومبتقعش.
+
+---
+
+## ٤. رتّب واقلب
+
+[[sort]] و [[reverse]] مش ممنوعين، ممنوع تشغّلهم على **الأصل**. انسخ الأول:
+
+~~~jsx
+const shown = byTime ? [...bookings].sort((a, b) => a.hour - b.hour) : bookings
+~~~
+
+حطها في صندوق المشكلة وهيرجع. والنسخة الحديثة من نفس الحاجة: [[bookings.toSorted((a, b) => a.hour - b.hour)]] و [[bookings.toReversed()]]، بيرجّعوا array جديدة على طول (ES2023). وخد بالك إن الترتيب من غير دالة مقارنة بيرتّب كنصوص: [[[20, 100, 3].toSorted()]] بترجّع [[[100, 20, 3] ]].
+
+---
+
+## ٥. نسخة جديدة، وعنصر قديم
+
+الفخ اللي بيعدّي من المراجعة. الفرعين بيبدأوا من نفس قايمة التجهيزات. علّم على واحدة في المعادي، وبعدها دوس أي حاجة في سموحة:
+
+~~~react 260 القايمتين المفروض منفصلين App.jsx
+import { useState } from 'react'
+
+const tasks = [
+  { id: 1, text: 'تعقيم الأدوات', done: false },
+  { id: 2, text: 'فتح الشباك', done: false },
+]
+
+function Checklist({ branch }) {
+  const [list, setList] = useState(tasks)
+
+  function handleToggle(id) {
+    const next = [...list]
+    const task = next.find(t => t.id === id)
+    task.done = !task.done
+    setList(next)
+  }
+
+  return (
+    <section>
+      <h4>{branch}</h4>
+      {list.map(t => (
+        <p key={t.id}><button onClick={() => handleToggle(t.id)}>{t.done ? '✓' : '○'}</button> {t.text}</p>
+      ))}
+    </section>
+  )
+}
+
+export default function App() {
+  return <main><Checklist branch="المعادي" /><Checklist branch="سموحة" /></main>
+}
+~~~
+
+[[ [...list] ]] array جديدة، فالشاشة بترسم وتفتكر إن كله تمام. بس [[next.find(…)]] رجّعت **نفس** الـ object اللي في [[tasks]]، والقايمتين بيشاوروا عليه. التصليح إن العنصر نفسه يبقى جديد:
+
+~~~jsx
+setList(list.map(t => (t.id === id ? { ...t, done: !t.done } : t)))
+~~~
+
+القاعدة: عدّل بس في حاجة **لسه عاملها**. الـ array لسه عاملها، واللي جواها لأ.
+
+---
+
+## الخلاصة
+
+| العملية | السطر |
+|---|---|
+| ضيف في الآخر | [[setList([...list, item])]] |
+| شيل بالـ id | [[setList(list.filter(x => x.id !== id))]] |
+| عدّل واحد | [[setList(list.map(x => (x.id === id ? { ...x, done: true } : x)))]] |
+| دخّل في مكان | [[setList([...list.slice(0, i), item, ...list.slice(i)])]] |
+| رتّب للعرض | [[list.toSorted(دالة)]] وقت الرسم، والـ state زي ما هي |`,
+          lines: [
+            R`هات [[useState]] من React بالاسم.`,
+            R`شكل الحجز الواحد في القايمة.`,
+            R`الـ component اللي بيملك الطابور.`,
+            R`array من الحجوزات، وبتبدأ فاضية.`,
+            R`الإضافة: كل القدام، وبعدهم الجديد بـ id خاص بيه.`,
+            R`الإلغاء: كله ماعدا اللي الـ id بتاعه ده.`,
+            R`الوصول: نسخة متعدّلة من واحد، والباقي زي ما هو.`,
+            R`وصف الطابور في اللحظة دي.`,
+            R`عنصر واحد بيلم الزرار والحجوزات.`,
+            R`الضغطة بتضيف حجز في الآخر.`,
+            R`سطر لكل حجز في الـ array.`,
+            R`العنصر اللي راجع من [[map]] عليه [[key]].`,
+            R`الاسم، وجنبه علامة لو وصل.`,
+            R`بيبعت الـ id بتاع الصف ده لدالة الوصول.`,
+            R`وده بيبعته لدالة الإلغاء.`,
+            R`قفلة سطر الحجز الواحد في الطابور.`,
+            R`قفلة الـ [[map]]: كل الحجوزات اترسمت.`,
+            R`قفلة [[<main>]]: الزرار والطابور جواه.`,
+            R`قفلة قوس الـ [[return]].`,
+            R`قفلة الـ component.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**ترجم:** كل سطر بيعدّل [[list]] في مكانها. اكتب بديله اللي بيرجّع array جديدة في [[next]]. (من قسم ١ و ٣ و ٤)
+
+~~~js
+list.push('نور')        // ١
+list.unshift('نور')     // ٢
+list.pop()              // ٣
+list[1] = 'نور'         // ٤
+list.splice(1, 1)       // ٥
+list.reverse()          // ٦
+~~~`,
+              done: R`٦ سطور، و [[list]] بعدهم زي ما كانت.`,
+              sol: R`~~~react 60 App.jsx
+const list = ['سلمى', 'كريم', 'هبة']
+
+console.log(1, [...list, 'نور'].join(' '))
+console.log(2, ['نور', ...list].join(' '))
+console.log(3, list.slice(0, -1).join(' '))
+console.log(4, list.map((x, i) => (i === 1 ? 'نور' : x)).join(' '))
+console.log(5, list.filter((x, i) => i !== 1).join(' '))
+console.log(6, list.toReversed().join(' '))
+console.log('الأصل:', list.join(' '))
+
+export default function App() {
+  return null
+}
+~~~
+
+~~~text الـ Console
+1 سلمى كريم هبة نور
+2 نور سلمى كريم هبة
+3 سلمى كريم
+4 سلمى نور هبة
+5 سلمى هبة
+6 هبة كريم سلمى
+الأصل: سلمى كريم هبة
+~~~
+
+- **٣:** [[slice(0, -1)]] من الأول لحد قبل الأخير.
+- **الفخ:** [[const next = list.pop()]]. دي بترجّع **العنصر** اللي اتشال، والأصل اتعدّل كمان. و [[push]] بترجّع الطول الجديد.` },
+            { lvl: "تطبيق", t: R`**وصل ولا لسه:** زرار كل واحد بيقلب حالته بين «وصل» و«لسه». و«يوم جديد» بيرجّع القايمة زي [[start]] بالظبط. كمّل [[handleToggle]]. (من قسم ٢ و ٥)`,
+              done: R`كل زرار بيأثر على صفه بس، و«يوم جديد» بيرجّع الكل «لسه».`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const start = [
+  { id: 1, name: 'سلمى', arrived: false },
+  { id: 2, name: 'كريم', arrived: false },
+  { id: 3, name: 'هبة', arrived: false },
+]
+
+export default function App() {
+  const [list, setList] = useState(start)
+
+  function handleToggle(id) {
+  }
+
+  return (
+    <main>
+      <ul>
+        {list.map(b => (
+          <li key={b.id}>
+            {b.name}: <button onClick={() => handleToggle(b.id)}>{b.arrived ? 'وصل' : 'لسه'}</button>
+          </li>
+        ))}
+      </ul>
+      <button id="new" onClick={() => setList(start)}>يوم جديد</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`دوسة على كريم: «وصل»، والباقي «لسه»`, run: R`await click($$('li button')[1]); return $$('li button').map(b => b.textContent.trim()).join() === 'لسه,وصل,لسه'` },
+                  { say: R`دوسة تانية بترجّعه «لسه»`, run: R`await click($$('li button')[1]); if ($$('li button')[1].textContent.trim() !== 'وصل') return false; await click($$('li button')[1]); return $$('li button').map(b => b.textContent.trim()).join() === 'لسه,لسه,لسه'` },
+                  { say: R`«يوم جديد» بيرجّع الكل «لسه»`, run: R`await click($$('li button')[0]); await click($$('li button')[2]); if ($$('li button')[2].textContent.trim() !== 'وصل') return false; await click('#new'); return $$('li button').map(b => b.textContent.trim()).join() === 'لسه,لسه,لسه'` },
+                  { say: R`والتلاتة لسه موجودين بنفس الترتيب`, run: R`await click($$('li button')[1]); return $$('li').map(x => x.textContent.split(':')[0].trim()).join() === 'سلمى,كريم,هبة' && $$('li button')[1].textContent.trim() === 'وصل'` }
+                ],
+                bad: [
+                  { why: "نسخة من الـ array، وتعديل في العنصر: «يوم جديد» مبيرجّعش", code: R`import { useState } from 'react'
+const start = [{ id: 1, name: 'سلمى', arrived: false }, { id: 2, name: 'كريم', arrived: false }, { id: 3, name: 'هبة', arrived: false }]
+export default function App() {
+  const [list, setList] = useState(start)
+  function handleToggle(id) {
+    const next = [...list]
+    const b = next.find(x => x.id === id)
+    b.arrived = !b.arrived
+    setList(next)
+  }
+  return <main><ul>{list.map(b => <li key={b.id}>{b.name}: <button onClick={() => handleToggle(b.id)}>{b.arrived ? 'وصل' : 'لسه'}</button></li>)}</ul><button id="new" onClick={() => setList(start)}>يوم جديد</button></main>
+}` },
+                  { why: "العنصر اتشال واتحط في الآخر: الترتيب اتغير", code: R`import { useState } from 'react'
+const start = [{ id: 1, name: 'سلمى', arrived: false }, { id: 2, name: 'كريم', arrived: false }, { id: 3, name: 'هبة', arrived: false }]
+export default function App() {
+  const [list, setList] = useState(start)
+  function handleToggle(id) {
+    const b = list.find(x => x.id === id)
+    setList([...list.filter(x => x.id !== id), { ...b, arrived: !b.arrived }])
+  }
+  return <main><ul>{list.map(b => <li key={b.id}>{b.name}: <button onClick={() => handleToggle(b.id)}>{b.arrived ? 'وصل' : 'لسه'}</button></li>)}</ul><button id="new" onClick={() => setList(start)}>يوم جديد</button></main>
+}` },
+                  { why: "true ثابتة: مبيرجعش «لسه»", code: R`import { useState } from 'react'
+const start = [{ id: 1, name: 'سلمى', arrived: false }, { id: 2, name: 'كريم', arrived: false }, { id: 3, name: 'هبة', arrived: false }]
+export default function App() {
+  const [list, setList] = useState(start)
+  const handleToggle = id => setList(list.map(b => b.id === id ? { ...b, arrived: true } : b))
+  return <main><ul>{list.map(b => <li key={b.id}>{b.name}: <button onClick={() => handleToggle(b.id)}>{b.arrived ? 'وصل' : 'لسه'}</button></li>)}</ul><button id="new" onClick={() => setList(start)}>يوم جديد</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const start = [{ id: 1, name: 'سلمى', arrived: false }, { id: 2, name: 'كريم', arrived: false }, { id: 3, name: 'هبة', arrived: false }]
+export default function App() {
+  const [list, setList] = useState(start)
+  function handleToggle(id) {
+    const i = list.findIndex(b => b.id === id)
+    const next = list.slice()
+    next[i] = { ...next[i], arrived: !next[i].arrived }
+    setList(next)
+  }
+  return <main><ul>{list.map(b => <li key={b.id}>{b.name}: <button onClick={() => handleToggle(b.id)}>{b.arrived ? 'وصل' : 'لسه'}</button></li>)}</ul><button id="new" onClick={() => setList(start)}>يوم جديد</button></main>
+}`] },
+              sol: R`~~~react 210 App.jsx
+import { useState } from 'react'
+
+const start = [
+  { id: 1, name: 'سلمى', arrived: false },
+  { id: 2, name: 'كريم', arrived: false },
+  { id: 3, name: 'هبة', arrived: false },
+]
+
+export default function App() {
+  const [list, setList] = useState(start)
+
+  function handleToggle(id) {
+    setList(list.map(b => (b.id === id ? { ...b, arrived: !b.arrived } : b)))
+  }
+
+  return (
+    <main>
+      <ul>
+        {list.map(b => (
+          <li key={b.id}>
+            {b.name}: <button onClick={() => handleToggle(b.id)}>{b.arrived ? 'وصل' : 'لسه'}</button>
+          </li>
+        ))}
+      </ul>
+      <button id="new" onClick={() => setList(start)}>يوم جديد</button>
+    </main>
+  )
+}
+~~~
+
+- «يوم جديد» هو اللي بيكشف الغلطة: لو عدّلت جوه العناصر، [[start]] نفسها بقت «وصل»، ومفيش بداية ترجعلها.
+- [[map]] بتحافظ على المكان. [[filter]] وبعدها إضافة بتنقله لآخر القايمة.` },
+            { lvl: "تطبيق", t: R`**الأهم الأول:** زرار «قدّمه» في كل صف بيطلّعه لأول الطابور، والباقي بنفس ترتيبهم. اللي في الأول زراره مقفول. (من قسم ٣)`,
+              done: R`«قدّمه» على هبة: هبة، سلمى، كريم، نور.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [queue, setQueue] = useState([
+    { id: 1, name: 'سلمى' },
+    { id: 2, name: 'كريم' },
+    { id: 3, name: 'هبة' },
+    { id: 4, name: 'نور' },
+  ])
+
+  return (
+    <ol>
+      {queue.map(b => (
+        <li key={b.id}><span>{b.name}</span> <button>قدّمه</button></li>
+      ))}
+    </ol>
+  )
+}`,
+                checks: [
+                  { say: R`«قدّمه» على هبة: هبة، سلمى، كريم، نور`, run: R`await click($$('li button')[2]); return $$('li span').map(x => x.textContent).join() === 'هبة,سلمى,كريم,نور'` },
+                  { say: R`وبعدها على نور: نور، هبة، سلمى، كريم`, run: R`await click($$('li button')[2]); await click($$('li button')[3]); return $$('li span').map(x => x.textContent).join() === 'نور,هبة,سلمى,كريم'` },
+                  { say: R`زرار الأول مقفول، والباقي مفتوح`, run: R`const d = () => $$('li button').map(b => b.disabled).join(); if (d() !== 'true,false,false,false') return false; await click($$('li button')[1]); return $$('li span')[0].textContent === 'كريم' && d() === 'true,false,false,false'` }
+                ],
+                bad: [
+                  { why: "بدّل الاتنين مكان بعض، بدل ما يقدّم", code: R`import { useState } from 'react'
+export default function App() {
+  const [queue, setQueue] = useState([{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }, { id: 4, name: 'نور' }])
+  function handleFirst(i) {
+    const next = [...queue]
+    next[0] = queue[i]
+    next[i] = queue[0]
+    setQueue(next)
+  }
+  return <ol>{queue.map((b, i) => <li key={b.id}><span>{b.name}</span> <button disabled={i === 0} onClick={() => handleFirst(i)}>قدّمه</button></li>)}</ol>
+}` },
+                  { why: "اتحط في الأول واتنسى في مكانه القديم", code: R`import { useState } from 'react'
+export default function App() {
+  const [queue, setQueue] = useState([{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }, { id: 4, name: 'نور' }])
+  return <ol>{queue.map((b, i) => <li key={b.id}><span>{b.name}</span> <button disabled={i === 0} onClick={() => setQueue([b, ...queue])}>قدّمه</button></li>)}</ol>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [queue, setQueue] = useState([{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }, { id: 4, name: 'نور' }])
+  function handleFirst(i) {
+    const next = queue.slice()
+    const [b] = next.splice(i, 1)
+    next.unshift(b)
+    setQueue(next)
+  }
+  return <ol>{queue.map((b, i) => <li key={b.id}><span>{b.name}</span> <button disabled={!i} onClick={() => handleFirst(i)}>قدّمه</button></li>)}</ol>
+}`] },
+              sol: R`~~~react 220 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [queue, setQueue] = useState([
+    { id: 1, name: 'سلمى' },
+    { id: 2, name: 'كريم' },
+    { id: 3, name: 'هبة' },
+    { id: 4, name: 'نور' },
+  ])
+
+  function handleFirst(booking) {
+    setQueue([booking, ...queue.filter(b => b.id !== booking.id)])
+  }
+
+  return (
+    <ol>
+      {queue.map((b, index) => (
+        <li key={b.id}>
+          <span>{b.name}</span>{' '}
+          <button disabled={index === 0} onClick={() => handleFirst(b)}>قدّمه</button>
+        </li>
+      ))}
+    </ol>
+  )
+}
+~~~
+
+- سطر واحد: هو، وبعده كل الباقي من غيره.
+- [[splice]] و [[unshift]] على **نسخة** ([[queue.slice()]]) سليمين برضه. على [[queue]] نفسها لأ.` },
+            { lvl: "تطبيق", t: R`**ترتيب من غير خساير:** زرار «بالاسم» بيعرض الدكاترة أبجدي، و«الأصلي» يرجّع ترتيبهم. دلوقتي الأصلي بيضيع. وزوّد زرار «اقلب» بيقلب **المعروض** في الحالتين. (من «المشكلة» وقسم ٤)`,
+              done: R`كل تشكيلة من الزراير بترجع للأصل بالظبط.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [names, setNames] = useState(['هبة', 'أحمد', 'نور', 'سلمى'])
+
+  function handleSort() {
+    names.sort((a, b) => a.localeCompare(b, 'ar'))
+    setNames([...names])
+  }
+
+  return (
+    <main>
+      <button id="sort" onClick={handleSort}>بالاسم</button>{' '}
+      <button id="original">الأصلي</button>{' '}
+      <button id="flip">اقلب</button>
+      <ol>{names.map(n => <li key={n}>{n}</li>)}</ol>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`«بالاسم»: أحمد، سلمى، نور، هبة`, run: R`await click('#sort'); return $$('li').map(x => x.textContent).join() === 'أحمد,سلمى,نور,هبة'` },
+                  { say: R`و«الأصلي» بيرجّع: هبة، أحمد، نور، سلمى`, run: R`await click('#sort'); if ($$('li')[0].textContent !== 'أحمد') return false; await click('#original'); return $$('li').map(x => x.textContent).join() === 'هبة,أحمد,نور,سلمى'` },
+                  { say: R`«اقلب» على الأصلي، ومرة تانية بيرجع`, run: R`await click('#flip'); if ($$('li').map(x => x.textContent).join() !== 'سلمى,نور,أحمد,هبة') return false; await click('#flip'); return $$('li').map(x => x.textContent).join() === 'هبة,أحمد,نور,سلمى'` },
+                  { say: R`و«اقلب» مع «بالاسم»: هبة، نور، سلمى، أحمد`, run: R`await click('#sort'); await click('#flip'); return $$('li').map(x => x.textContent).join() === 'هبة,نور,سلمى,أحمد'` }
+                ],
+                bad: [
+                  { why: "sort على نسخة، بس النتيجة بتتحط مكان الأصل في الـ state", code: R`import { useState } from 'react'
+export default function App() {
+  const [names, setNames] = useState(['هبة', 'أحمد', 'نور', 'سلمى'])
+  return <main><button id="sort" onClick={() => setNames([...names].sort((a, b) => a.localeCompare(b, 'ar')))}>بالاسم</button><button id="original" onClick={() => setNames(names)}>الأصلي</button><button id="flip" onClick={() => setNames([...names].reverse())}>اقلب</button><ol>{names.map(n => <li key={n}>{n}</li>)}</ol></main>
+}` },
+                  { why: "reverse على الـ state وقت الرسم", code: R`import { useState } from 'react'
+export default function App() {
+  const [names] = useState(['هبة', 'أحمد', 'نور', 'سلمى'])
+  const [sorted, setSorted] = useState(false)
+  const [flipped, setFlipped] = useState(false)
+  let shown = sorted ? [...names].sort((a, b) => a.localeCompare(b, 'ar')) : names
+  if (flipped) shown = shown.reverse()
+  return <main><button id="sort" onClick={() => setSorted(true)}>بالاسم</button><button id="original" onClick={() => { setSorted(false); setFlipped(false) }}>الأصلي</button><button id="flip" onClick={() => setFlipped(!flipped)}>اقلب</button><ol>{shown.map(n => <li key={n}>{n}</li>)}</ol></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const names = ['هبة', 'أحمد', 'نور', 'سلمى']
+export default function App() {
+  const [shown, setShown] = useState(names)
+  return <main><button id="sort" onClick={() => setShown([...names].sort((a, b) => a.localeCompare(b, 'ar')))}>بالاسم</button><button id="original" onClick={() => setShown(names)}>الأصلي</button><button id="flip" onClick={() => setShown(shown.toReversed())}>اقلب</button><ol>{shown.map(n => <li key={n}>{n}</li>)}</ol></main>
+}`] },
+              sol: R`~~~react 210 App.jsx
+import { useState } from 'react'
+
+const names = ['هبة', 'أحمد', 'نور', 'سلمى']
+
+export default function App() {
+  const [byName, setByName] = useState(false)
+  const [isFlipped, setIsFlipped] = useState(false)
+
+  let shown = byName ? names.toSorted((a, b) => a.localeCompare(b, 'ar')) : names
+  if (isFlipped) shown = shown.toReversed()
+
+  return (
+    <main>
+      <button id="sort" onClick={() => setByName(true)}>بالاسم</button>{' '}
+      <button id="original" onClick={() => { setByName(false); setIsFlipped(false) }}>الأصلي</button>{' '}
+      <button id="flip" onClick={() => setIsFlipped(!isFlipped)}>اقلب</button>
+      <ol>{shown.map(n => <li key={n}>{n}</li>)}</ol>
+    </main>
+  )
+}
+~~~
+
+- الـ state بقت **إجابتين**: مرتّب؟ ومقلوب؟ والقايمة بتتحسب منهم، والأصل محدش لمسه.
+- [[localeCompare(b, 'ar')]] مقارنة نصوص بقواعد العربي.
+- **الغلطة:** [[shown.reverse()]] لما [[shown]] هي [[names]] نفسها. بتقلب الأصل، وكل رسمة بتقلبه تاني.` },
+            { lvl: "تحدي", t: R`**فاتورة:** كل خدمة ليها + و −. الزيادة والنقص بيغيّروا العدد، ولما العدد يوصل صفر الخدمة تتشال. و[[id="total"]] فيه الإجمالي. و«ضيف تنضيف» بيزوّد خدمة «تنضيف» بـ 450، ولو موجودة يزوّد عددها بدل ما تتكرر. (من قسم ٢)`,
+              done: R`كشف ×2 وتنضيف ×1: 1050. ونقص التنضيف: 600 ومفيش سطر تنضيف.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [lines, setLines] = useState([{ id: 'check', name: 'كشف', price: 300, count: 1 }])
+
+  return (
+    <main>
+      <ul>
+        {lines.map(line => (
+          <li key={line.id}>
+            {line.name} ×{line.count} <button>+</button> <button>−</button>
+          </li>
+        ))}
+      </ul>
+      <p id="total">300</p>
+      <button id="clean">ضيف تنضيف</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`«+» على الكشف: ×2 والإجمالي [[600]]`, run: R`await click($$('li button')[0]); return /×\s*2/.test(text('li')) && text('#total').includes('600')` },
+                  { say: R`«ضيف تنضيف»: سطر جديد، والإجمالي [[750]]`, run: R`await click('#clean'); const l = $$('li').map(x => x.textContent); return l.length === 2 && l[1].includes('تنضيف') && text('#total').includes('750')` },
+                  { say: R`ومرة تانية: نفس السطر بقى ×2، مش سطر تالت`, run: R`await click('#clean'); await click('#clean'); return $$('li').length === 2 && /×\s*2/.test($$('li')[1].textContent) && text('#total').includes('1200')` },
+                  { say: R`«−» لحد الصفر بيشيل السطر بتاعه بس`, run: R`await click('#clean'); const minus = $$('li')[1]?.querySelectorAll('button')[1]; if (!minus) return false; await click(minus); return $$('li').length === 1 && text('li').includes('كشف') && text('#total').includes('300')` },
+                  { say: R`والقايمة لما تفضى الإجمالي [[0]]، والإضافة لسه شغالة`, run: R`await click($$('li button')[1]); if ($$('li').length !== 0 || !/(^|\D)0(\D|$)/.test(text('#total'))) return false; await click('#clean'); return $$('li').length === 1 && text('#total').includes('450') && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "بيقف عند صفر من غير ما يتشال، والإضافة بتكرر السطر", code: R`import { useState } from 'react'
+export default function App() {
+  const [lines, setLines] = useState([{ id: 'check', name: 'كشف', price: 300, count: 1 }])
+  const change = (id, n) => setLines(lines.map(l => l.id === id ? { ...l, count: Math.max(0, l.count + n) } : l))
+  const total = lines.reduce((sum, l) => sum + l.price * l.count, 0)
+  return <main><ul>{lines.map(l => <li key={l.id}>{l.name} ×{l.count} <button onClick={() => change(l.id, 1)}>+</button> <button onClick={() => change(l.id, -1)}>−</button></li>)}</ul><p id="total">{total}</p><button id="clean" onClick={() => setLines([...lines, { id: 'clean', name: 'تنضيف', price: 450, count: 1 }])}>ضيف تنضيف</button></main>
+}` },
+                  { why: "الإجمالي state لوحدها، ومبتنقصش مع −", code: R`import { useState } from 'react'
+export default function App() {
+  const [lines, setLines] = useState([{ id: 'check', name: 'كشف', price: 300, count: 1 }])
+  const [total, setTotal] = useState(300)
+  function change(id, n) {
+    setLines(lines.map(l => l.id === id ? { ...l, count: l.count + n } : l).filter(l => l.count > 0))
+    if (n > 0) setTotal(total + lines.find(l => l.id === id).price)
+  }
+  function clean() {
+    if (lines.some(l => l.id === 'clean')) return change('clean', 1)
+    setLines([...lines, { id: 'clean', name: 'تنضيف', price: 450, count: 1 }])
+    setTotal(total + 450)
+  }
+  return <main><ul>{lines.map(l => <li key={l.id}>{l.name} ×{l.count} <button onClick={() => change(l.id, 1)}>+</button> <button onClick={() => change(l.id, -1)}>−</button></li>)}</ul><p id="total">{total}</p><button id="clean" onClick={clean}>ضيف تنضيف</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const services = { check: { name: 'كشف', price: 300 }, clean: { name: 'تنضيف', price: 450 } }
+export default function App() {
+  const [counts, setCounts] = useState([['check', 1]])
+  function set(id, n) {
+    const rest = counts.filter(([k]) => k !== id)
+    const i = counts.findIndex(([k]) => k === id)
+    if (n < 1) return setCounts(rest)
+    if (i < 0) return setCounts([...counts, [id, n]])
+    setCounts(counts.with(i, [id, n]))
+  }
+  let total = 0
+  for (const [id, n] of counts) total += services[id].price * n
+  const cleans = counts.find(([k]) => k === 'clean')
+  return <main><ul>{counts.map(([id, n]) => <li key={id}>{services[id].name} ×{n} <button onClick={() => set(id, n + 1)}>+</button> <button onClick={() => set(id, n - 1)}>−</button></li>)}</ul><p id="total">{total} جنيه</p><button id="clean" onClick={() => set('clean', (cleans ? cleans[1] : 0) + 1)}>ضيف تنضيف</button></main>
+}`] },
+              sol: R`~~~react 200 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [lines, setLines] = useState([{ id: 'check', name: 'كشف', price: 300, count: 1 }])
+
+  function handleChange(id, amount) {
+    const next = lines.map(l => (l.id === id ? { ...l, count: l.count + amount } : l))
+    setLines(next.filter(l => l.count > 0))
+  }
+
+  function handleClean() {
+    if (lines.some(l => l.id === 'clean')) {
+      handleChange('clean', 1)
+    } else {
+      setLines([...lines, { id: 'clean', name: 'تنضيف', price: 450, count: 1 }])
+    }
+  }
+
+  const total = lines.reduce((sum, l) => sum + l.price * l.count, 0)
+
+  return (
+    <main>
+      <ul>
+        {lines.map(line => (
+          <li key={line.id}>
+            {line.name} ×{line.count}{' '}
+            <button onClick={() => handleChange(line.id, 1)}>+</button>{' '}
+            <button onClick={() => handleChange(line.id, -1)}>−</button>
+          </li>
+        ))}
+      </ul>
+      <p id="total">{total}</p>
+      <button id="clean" onClick={handleClean}>ضيف تنضيف</button>
+    </main>
+  )
+}
+~~~
+
+- [[map]] وبعدها [[filter]] في نفس الدالة: عدّل، وشيل اللي بقى صفر، و set واحدة.
+- الإجمالي محسوب من السطور، فمفيش زرار ينساه. و [[reduce]] مع قايمة فاضية بترجّع 0 عشان بدأت بـ [[0]].` }
+          ],
+          sol: R`«فضّي»: [[setQueue([])]]. و«الأخير الأول»: [[setQueue(queue.toReversed())]]، ومرتين ورا بعض بيرجّعوا الترتيب زي ما كان. لو كتبتها [[queue.reverse(); setQueue(queue)]] الشاشة مش هتتحرك أصلًا: نفس الـ array.`,
+          ref: [{ t: "React: Updating Arrays in State", url: "https://react.dev/learn/updating-arrays-in-state" }, { t: "MDN: Array.prototype.toSorted", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted" }]
         }
       ]
     }
