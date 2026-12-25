@@ -710,7 +710,10 @@ it('«حجز تاني» بيرجّع فورم فاضي من غير رسايل', 
 
 **اتجرّب:** ٦ اختبارات خضر، و ٩ كسرات كلها حمرا. و [[tsc]] و ESLint نضاف.` },
         { lvl: "متوسط", dir: "every-label", t: R`فورم شكله سليم، وأول اختبار عليه بيقع`,
-          what: R`الفورم اللي تحت شغال وشكله سليم، ومحدش اختبره قبل كده. ٥ خانات وزرار، ومرسوم مرتين في الصفحة: للمريض وللمرافق. هتكتب اختبار بيمر على كل خانة باسمها، وتشوف كام واحدة هتقع، وبعدها تصلّح الـ component لحد ما كله يبقى أخضر. من غير ما تلمس الاختبار. سطّب أدوات الاختبار، وحط [[vite.config.ts]] و [[src/test/setup.ts]] و [["test": "vitest"]] زي قسم ١ من درس «Vitest + Testing Library». من درس «queries».
+          what: R`فورم شغال وشكله سليم، ومحدش اختبره قبل كده. ٥ خانات وزرار، ومرسوم مرتين في الصفحة: للمريض وللمرافق. هتكتب اختبار بيمر على كل خانة باسمها، وتشوف كام واحدة هتقع، وبعدها تصلّح الـ component لحد ما كله يبقى أخضر. من غير ما تلمس الاختبار. سطّب أدوات الاختبار، وحط [[vite.config.ts]] و [[src/test/setup.ts]] و [["test": "vitest"]] زي قسم ١ من درس «Vitest + Testing Library». كود الفورم أول حاجة في الحل: انسخه لـ [[src/PersonForm.tsx]]، واقفل الحل، وكمّل لوحدك. من درس «queries».`,
+          done: R`قبل التصليح: [[Tests  10 failed | 1 passed (11)]]. وبعده: [[Tests  11 passed (11)]]. ودوس بإيدك على كلمة «الموبايل» بتاعة المرافق: المؤشر في خانته.`,
+          ext: R`خد فورم من مشروع عملته قبل كده، وشغّل عليه نفس الجدول. كام خانة وقعت؟ أو طلّع خانة وكلمتها ورسالتها في component واحد، والاختبار لازم يفضل أخضر من غير تعديل.`,
+          sol: R`**نقطة البداية.** انسخ ده واقفل الحل. الباقي اعمله انت الأول:
 
 ~~~tsx src/PersonForm.tsx (قبل)
 export default function PersonForm({ title }: { title: string }) {
@@ -744,10 +747,9 @@ export default function PersonForm({ title }: { title: string }) {
     </section>
   )
 }
-~~~`,
-          done: R`قبل التصليح: [[Tests  10 failed | 1 passed (11)]]. وبعده: [[Tests  11 passed (11)]]. ودوس بإيدك على كلمة «الموبايل» بتاعة المرافق: المؤشر في خانته.`,
-          ext: R`خد فورم من مشروع عملته قبل كده، وشغّل عليه نفس الجدول. كام خانة وقعت؟ أو طلّع خانة وكلمتها ورسالتها في component واحد، والاختبار لازم يفضل أخضر من غير تعديل.`,
-          sol: R`**الشكل النهائي.** دوس على كل كلمة، وشوف المؤشر راح فين:
+~~~
+
+**الشكل النهائي.** دوس على كل كلمة، وشوف المؤشر راح فين:
 
 ~~~react 560 App.tsx
 import PersonForm from './PersonForm'
@@ -889,10 +891,1354 @@ Found a label with the text of: الموبايل, however the element associated
 
 **اتجرّب:** على القديم ١٠ حمر، وعلى الجديد ١١ خضر. و ٦ كسرات في الجديد كلها حمرا.` },
         { lvl: "كبير", dir: "dork", cont: true, t: R`«دورك»: ٣٩ اختبار، والنشر بيقف لو واحد وقع`,
-          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. لحد دلوقتي أي [[git push]] بينزل للناس، حتى لو كسر الحجز. هتكتب اختبارات للدوال وللفورمات، واختبار واحد بيمشي الرحلة كلها: حجز من الموقع، وبعده الاستقبال. وبعدها الـ workflow بيتقسم اتنين: job بيفحص، و job بينشر، والتاني مبيبدأش غير لو الأول نجح. من كل دروس الوحدة، ودرس «git و GitHub Actions».`,
+          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. لحد دلوقتي أي [[git push]] بينزل للناس، حتى لو كسر الحجز. هتكتب اختبارات للدوال وللفورمات، واختبار واحد بيمشي الرحلة كلها: حجز من الموقع، وبعده الاستقبال. وبعدها الـ workflow بيتقسم اتنين: job بيفحص، و job بينشر، والتاني مبيبدأش غير لو الأول نجح. و [[App.tsx]] مش هتتلمس: ابدأ من قسم ١ في الحل (الأدوات). من كل دروس الوحدة، ودرس «git و GitHub Actions».`,
           done: R`[[npm run check]] بيعدّي، وفيه [[Tests  39 passed (39)]]. وبعد كده اكسر [[callNext]] عن قصد في branch وابعته: الـ check أحمر، والموقع المنشور زي ما هو. رجّع السطر وابعت: أخضر، ونزل.`,
           ext: R`اختبر «يوم جديد»: رقم امبارح بيقول «مبقاش في الطابور». أو صفحة الحالات: كل حالة من الستة بعنوانها. أو زوّد شرط في إعدادات الريبو إن الـ PR ميتدمجش غير والـ check أخضر.`,
-          sol: R`**اللي هتوصله.** الصفحة زي ما هي. اللي بيتغير هو اللي بيحصل قبل ما توصل للناس:
+          sol: R`**التصميم زي ما هو،** ومعاه إصلاح صغير: افتح شاشة الاستقبال، واكتب اسم، ودوس «احجز» مرتين بسرعة. حجز واحد، ومن غير رسالة غلط:
+
+~~~reactview 900 App.tsx
+import { useState } from 'react'
+import Footer from './components/Footer'
+import Header, { type Page } from './components/Header'
+import Landing from './components/Landing'
+import Reception from './components/Reception'
+import StatesPage from './components/StatesPage'
+import { firstDesks, type DeskData } from './queue'
+import './App.css'
+
+export default function App() {
+  const [page, setPage] = useState<Page>('site')
+  const [desks, setDesks] = useState(firstDesks)
+
+  function handleOpen(next: Page) {
+    setPage(next)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  function handleDeskChange(id: string, change: (desk: DeskData) => DeskData) {
+    setDesks((all) => ({ ...all, [id]: change(all[id]) }))
+  }
+
+  return (
+    <div className="page">
+      <Header page={page} onOpen={handleOpen} />
+      <main>
+        <div hidden={page !== 'site'}>
+          <Landing desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        <div hidden={page !== 'desk'}>
+          <Reception desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        {page === 'states' && <StatesPage />}
+      </main>
+      <Footer onOpen={handleOpen} />
+    </div>
+  )
+}
+//// App.css
+:root { --ink: #17323a; --soft: #47606a; --paper: #fffdf8; --line: #e6dcc8; --sun: #ffc247; --clay: #b85a12; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; }
+.page { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: var(--ink); line-height: 1.6; }
+.page h1, .page h2, .page h3, .page p, .page ol { margin: 0; padding: 0; }
+.page a:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 24px; max-width: 1000px; margin: 0 auto; padding: 14px 24px; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 800; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.top nav a { color: var(--soft); text-decoration: none; padding: 6px 0; }
+.top nav a:hover { color: var(--ink); text-decoration: underline; }
+
+.hero { background: var(--ink); color: #fff8e8; border-radius: 0 0 90px 0; padding: 48px max(24px, calc((100% - 952px) / 2)); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 32px; align-items: center; }
+.hero h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.3; text-wrap: balance; }
+.hero div p { color: #c9d6d3; margin: 14px 0 22px; max-width: 42ch; }
+.cta { display: inline-block; background: var(--sun); color: var(--ink); font-weight: 800; text-decoration: none; border-radius: 10px; padding: 12px 26px; }
+.page .cta:focus-visible { outline-color: #fff; }
+
+.ticket { justify-self: center; background: var(--sun); color: var(--ink); text-align: center; padding: 22px 46px; border-inline: 9px dotted var(--ink); rotate: -4deg; }
+.ticket strong { display: block; font-size: 92px; line-height: 1.05; }
+
+.section { max-width: 952px; margin: 0 auto; padding: 44px 24px 0; }
+.section h2 { font-size: 27px; }
+.section-note { color: var(--soft); }
+.grid, .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 16px; }
+.section > .grid, .section > .steps { margin-top: 18px; }
+
+.steps { counter-reset: step; list-style: none; }
+.steps li { counter-increment: step; border-top: 3px solid var(--sun); padding-top: 12px; }
+.steps li::before { content: counter(step); font-size: 30px; font-weight: 800; color: var(--clay); line-height: 1.2; }
+.steps p { color: var(--soft); }
+
+.service, .branch { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.service h3, .branch h3 { font-size: 19px; }
+.about, .kind, .hours { color: var(--soft); }
+.meta { display: flex; justify-content: space-between; gap: 10px; border-top: 1px dashed #d9ccb2; padding-top: 10px; font-size: 15px; }
+.service.popular { border: 2px solid var(--clay); }
+.flag { justify-self: start; background: var(--clay); color: #fff; border-radius: 99px; padding: 1px 12px; font-size: 13px; }
+
+.track { height: 10px; background: #efe6d3; border-radius: 99px; overflow: hidden; }
+.fill { height: 100%; background: var(--clay); }
+.free { font-weight: 700; }
+.branch.full { background: #f3f4f3; }
+.branch.full .fill { background: var(--soft); }
+
+.bottom { margin-top: 56px; border-top: 1px solid var(--line); text-align: center; color: var(--soft); font-size: 14px; }
+.page .bottom p { padding: 22px; }
+
+.button { font: inherit; color: var(--ink); background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button:hover { background: #fdf3da; }
+.button.strong { background: var(--sun); border-color: var(--sun); font-weight: 800; }
+.button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffd479; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page button:focus-visible, .page input:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.top nav { align-items: center; }
+
+.desk { max-width: 952px; margin: 0 auto; padding: 24px; display: grid; gap: 18px; }
+.desk h1 { font-size: 27px; }
+.desk h2 { font-size: 19px; }
+.desk-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 18px; }
+.now { background: var(--ink); color: #fff8e8; border-radius: 0 0 60px 0; padding: 24px; display: grid; gap: 16px; justify-items: center; align-content: center; text-align: center; }
+.now .ticket { rotate: none; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
+.booking-form { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
+.booking-form label { display: grid; gap: 4px; }
+.booking-form input, .edit input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.booking-form input[aria-invalid='true'] { border-color: #b3261e; }
+.booking-form .strong { justify-self: start; padding-inline: 32px; }
+.error { color: #b3261e; font-weight: 700; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filters p { margin-inline-start: auto; color: var(--soft); }
+.page .empty { text-align: center; border: 1px dashed #b9a77f; border-radius: 12px; padding: 24px; }
+
+.queue { list-style: none; display: grid; gap: 8px; }
+.queue li, .edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.queue li { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.queue li.arrived { background: #eef6ef; border-color: #a9cbb0; }
+.queue li p { flex: 1; min-width: 150px; overflow-wrap: anywhere; }
+.queue small { display: block; color: var(--soft); text-align: end; }
+.edit { flex: 1; }
+.edit input { flex: 1; min-width: 130px; width: auto; }
+
+.reception { overflow-wrap: anywhere; max-width: 1000px; margin: 0 auto; padding: 24px 0; }
+.reception > .filters, .notes { margin-inline: 24px; }
+.desk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.desk-head > p { color: var(--soft); margin-inline-end: auto; }
+.ask { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fdf3da; border: 1px solid var(--sun); border-radius: 12px; padding: 8px 14px; }
+.notes { display: grid; gap: 6px; }
+.notes textarea { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.notes textarea:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+
+.booking-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 12px; }
+.booking-form fieldset:disabled { opacity: 0.6; }
+.booking-form select, .booking-form textarea { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.booking-form textarea { resize: vertical; }
+.booking-form select:focus-visible, .booking-form textarea:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.booking-form [aria-invalid='true'] { border-color: #b3261e; }
+.field { display: grid; gap: 4px; }
+.hint { color: var(--soft); font-size: 14px; }
+.section .booking-form { max-width: 440px; margin-top: 18px; box-sizing: border-box; }
+.booked { justify-items: center; text-align: center; overflow-wrap: anywhere; }
+.booked .ticket { rotate: none; box-sizing: border-box; max-width: 100%; padding-inline: 24px; }
+
+.states { max-width: 1240px; margin: 0 auto; padding: 24px; }
+.states h2 { font-size: 19px; }
+.states-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 28px 18px; margin-top: 18px; }
+.states-grid .booking-form { margin-top: 8px; }
+.bottom .button { margin-bottom: 22px; }
+
+.book { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; align-items: start; margin-top: 18px; }
+.section .book .booking-form { max-width: none; margin-top: 12px; }
+.picker { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; }
+.picker legend { font-weight: 800; margin-bottom: 8px; padding: 0; }
+.picker > input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.picker ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.picker:disabled { opacity: 0.6; }
+.option { font: inherit; color: var(--ink); text-align: start; width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 12px 18px; cursor: pointer; }
+.option:hover { background: #fdf3da; }
+.option small { color: var(--soft); font-size: 14px; }
+.option[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffd479; }
+.option[aria-pressed='true'] small { color: #c9d6d3; }
+.option:disabled { cursor: not-allowed; }
+.option:disabled[aria-pressed='false'] { background: #f3f4f3; color: var(--soft); }
+.page .summary { background: #fdf3da; border-inline-start: 4px solid var(--sun); border-radius: 8px; padding: 10px 14px; font-weight: 700; }
+//// booking.ts
+export type Draft = { branchId: string; service: string; name: string; phone: string; note: string }
+export type Answer = { number: number; ahead: number | null } // null: مبقاش في الطابور
+export type Status = 'typing' | 'sending' | 'failed'
+
+export const emptyDraft: Draft = { branchId: '', service: '', name: '', phone: '', note: '' }
+
+const arabicDigits = '٠١٢٣٤٥٦٧٨٩'
+
+export function cleanPhone(text: string) {
+  return text
+    .replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)))
+    .replace(/[^\d+]/g, '')
+    .replace(/^(\+|00)20/, '0')
+}
+
+export function findErrors(draft: Draft) {
+  const errors: Partial<Draft> = {}
+  if (draft.branchId === '') errors.branchId = 'اختار الفرع'
+  if (draft.branchId !== '' && draft.service === '') errors.service = 'اختار الخدمة'
+  if (draft.name.trim() === '') errors.name = 'اكتب اسمك'
+  if (draft.phone.trim() === '') errors.phone = 'اكتب رقم موبايلك'
+  else if (!/^01\d{9}$/.test(cleanPhone(draft.phone))) errors.phone = 'اكتب 11 رقم بيبدأوا بـ 01'
+  return errors
+}
+
+export function focusField(form: HTMLFormElement, name: string) {
+  const field = form.elements.namedItem(name)
+  if (field instanceof HTMLElement) field.focus()
+}
+//// components/BookingForm.tsx
+import { useState, type SubmitEvent } from 'react'
+import { focusField } from '../booking'
+import TextField from './TextField'
+
+type BookingFormProps = { services: string[]; onBook: (service: string, name: string, phone: string) => void }
+
+export default function BookingForm({ services, onBook }: BookingFormProps) {
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [service, setService] = useState(services[0])
+  const [hasTried, setHasTried] = useState(false)
+
+  const cleanName = name.trim()
+  const isNameMissing = hasTried && cleanName === ''
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (cleanName === '') {
+      setHasTried(true)
+      focusField(e.currentTarget, 'name')
+      return
+    }
+    onBook(service, cleanName, phone.trim())
+    setName('')
+    setPhone('')
+    setHasTried(false)
+  }
+
+  return (
+    <form className="booking-form" onSubmit={handleSubmit}>
+      <h2>حجز جديد</h2>
+      <TextField
+        label="الاسم"
+        name="name"
+        value={name}
+        onChange={setName}
+        error={isNameMissing ? 'اكتب الاسم الأول' : undefined}
+      />
+      <TextField label="الموبايل (مش لازم)" name="phone" type="tel" value={phone} onChange={setPhone} />
+      <div className="filters">
+        {services.map((s) => (
+          <button key={s} type="button" className="button" aria-pressed={s === service} onClick={() => setService(s)}>
+            {s}
+          </button>
+        ))}
+      </div>
+      <button
+        className="button strong"
+        onClick={(e) => {
+          if (e.detail > 1) e.preventDefault()
+        }}
+      >
+        احجز
+      </button>
+    </form>
+  )
+}
+//// components/BookingPanel.tsx
+import { useId, type SubmitEvent } from 'react'
+import { findErrors, type Answer, type Draft, type Status } from '../booking'
+import { branches, deskServices } from '../data'
+import SelectField from './SelectField'
+import TextField from './TextField'
+import Ticket from './Ticket'
+
+type BookingPanelProps = {
+  draft: Draft
+  hasTried: boolean
+  status: Status
+  answer: Answer | null
+  onChange: (changes: Partial<Draft>) => void
+  onSubmit: (e: SubmitEvent<HTMLFormElement>) => void
+  onAgain: () => void
+}
+
+export default function BookingPanel(props: BookingPanelProps) {
+  const { draft, hasTried, status, answer, onChange, onSubmit, onAgain } = props
+  const id = useId()
+  const branch = branches.find((b) => b.id === draft.branchId)
+  const errors = hasTried ? findErrors(draft) : {}
+
+  if (answer && answer.ahead === null) {
+    return (
+      <div className="booking-form booked">
+        <p id={id}>رقم {answer.number} مبقاش في الطابور: دوره عدّى أو اتلغى.</p>
+        <button className="button" aria-describedby={id} onClick={onAgain}>
+          حجز تاني
+        </button>
+      </div>
+    )
+  }
+
+  if (answer && answer.ahead !== null) {
+    return (
+      <div className="booking-form booked">
+        <Ticket number={answer.number} ahead={answer.ahead} place={branch?.name ?? ''} service={draft.service} />
+        <p id={id}>
+          حجزك تم يا {draft.name.trim()}. رقمك {answer.number}،{' '}
+          {answer.ahead === 0 ? 'ودورك دلوقتي' : 'وقدّامك ' + answer.ahead}.
+        </p>
+        <button className="button" autoFocus aria-describedby={id} onClick={onAgain}>
+          حجز تاني
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form className="booking-form" onSubmit={onSubmit} noValidate>
+      <fieldset disabled={status === 'sending'}>
+        <SelectField
+          label="الفرع"
+          name="branchId"
+          placeholder="اختار الفرع"
+          value={draft.branchId}
+          onChange={(branchId) => onChange({ branchId, service: '' })}
+          error={errors.branchId}
+          autoFocus={draft.name !== ''} // راجع من «حجز تاني»: اسمه لسه مكتوب
+        >
+          {branches.map((b) => (
+            <option key={b.id} value={b.id} disabled={b.booked === b.slots}>
+              {b.name}، {b.area}
+              {b.booked === b.slots && ' (اتملى النهارده)'}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label="الخدمة"
+          name="service"
+          placeholder={branch ? 'اختار الخدمة' : 'اختار الفرع الأول'}
+          value={draft.service}
+          onChange={(service) => onChange({ service })}
+          error={errors.service}
+          disabled={!branch}
+        >
+          {branch && deskServices[branch.id].map((s) => <option key={s}>{s}</option>)}
+        </SelectField>
+        <TextField
+          label="الاسم"
+          name="name"
+          value={draft.name}
+          onChange={(name) => onChange({ name })}
+          error={errors.name}
+          autoComplete="name"
+        />
+        <TextField
+          label="الموبايل"
+          name="phone"
+          type="tel"
+          value={draft.phone}
+          onChange={(phone) => onChange({ phone })}
+          error={errors.phone}
+          hint="هنكلمك عليه لما دورك يقرّب"
+          autoComplete="tel"
+        />
+        <TextField
+          label="ملحوظة (مش لازم)"
+          name="note"
+          isLong
+          value={draft.note}
+          onChange={(note) => onChange({ note })}
+        />
+        {status === 'failed' && (
+          <p className="error" role="alert">
+            النت قطع. اللي كتبته لسه هنا، ابعته تاني.
+          </p>
+        )}
+        <button key={status} className="button strong" autoFocus={status === 'failed'}>
+          {status === 'typing' && 'احجز'}
+          {status === 'sending' && 'بنبعت…'}
+          {status === 'failed' && 'ابعت تاني'}
+        </button>
+      </fieldset>
+    </form>
+  )
+}
+//// components/BookingRow.tsx
+import { useState, type SubmitEvent } from 'react'
+import type { Booking } from '../queue'
+
+type BookingRowProps = {
+  booking: Booking
+  canDelay: boolean
+  onArrive: () => void
+  onDelay: () => void
+  onCancel: () => void
+  onSave: (name: string, phone: string) => void
+}
+
+export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCancel, onSave }: BookingRowProps) {
+  const [draft, setDraft] = useState<Booking['patient'] | null>(null)
+  const { number, service, hasArrived, patient } = booking
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (draft === null || draft.name.trim() === '') return
+    onSave(draft.name.trim(), draft.phone.trim())
+    setDraft(null)
+  }
+
+  if (draft !== null) {
+    return (
+      <li>
+        <form className="edit" onSubmit={handleSubmit}>
+          <b>#{number}</b>
+          <input aria-label="الاسم" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+          <input
+            aria-label="الموبايل"
+            type="tel"
+            dir="ltr"
+            value={draft.phone}
+            onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+          />
+          <button className="button strong" disabled={draft.name.trim() === ''}>
+            احفظ
+          </button>
+          <button type="button" className="button" onClick={() => setDraft(null)}>
+            سيبه
+          </button>
+        </form>
+      </li>
+    )
+  }
+
+  return (
+    <li className={hasArrived ? 'arrived' : undefined}>
+      <b>#{number}</b>
+      <p>
+        {patient.name}، {service}
+        {patient.phone !== '' && <small dir="ltr">{patient.phone}</small>}
+      </p>
+      <button className="button" aria-label={'وصل ' + patient.name} aria-pressed={hasArrived} onClick={onArrive}>
+        وصل
+      </button>
+      <button
+        className="button"
+        aria-label={'أجّل ' + patient.name}
+        disabled={!canDelay}
+        onClick={(e) => e.detail < 2 && onDelay()}
+      >
+        أجّل
+      </button>
+      <button className="button" aria-label={'عدّل ' + patient.name} onClick={() => setDraft(patient)}>
+        عدّل
+      </button>
+      <button className="button" aria-label={'الغي ' + patient.name} onClick={(e) => e.detail < 2 && onCancel()}>
+        الغي
+      </button>
+    </li>
+  )
+}
+//// components/BookVisit.tsx
+import { useState, type SubmitEvent } from 'react'
+import { cleanPhone, emptyDraft, findErrors, focusField, type Draft, type Status } from '../booking'
+import { aheadOf, type DeskData } from '../queue'
+import { sendBooking } from '../server'
+import BookingPanel from './BookingPanel'
+import BranchPicker from './BranchPicker'
+import VisitSummary from './VisitSummary'
+
+type BookVisitProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+  send?: (draft: Draft) => Promise<number>
+}
+
+export default function BookVisit({ desks, onDeskChange, send = sendBooking }: BookVisitProps) {
+  const [draft, setDraft] = useState(emptyDraft)
+  const [hasTried, setHasTried] = useState(false)
+  const [status, setStatus] = useState<Status>('typing')
+  const [booked, setBooked] = useState<{ number: number; day: number } | null>(null)
+
+  const desk = desks[draft.branchId]
+  const answer = booked && { number: booked.number, ahead: aheadOf(desk, booked.day, booked.number) }
+
+  function handleChange(changes: Partial<Draft>) {
+    setDraft((old) => ({ ...old, ...changes }))
+    setStatus('typing')
+  }
+
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const [firstWrong] = Object.keys(findErrors(draft))
+    if (firstWrong) {
+      setHasTried(true)
+      focusField(e.currentTarget, firstWrong)
+      return
+    }
+
+    setStatus('sending')
+    try {
+      const number = await send(draft)
+      const patient = { name: draft.name.trim(), phone: cleanPhone(draft.phone) }
+      onDeskChange(draft.branchId, (old) => ({
+        ...old,
+        queue: [...old.queue, { number, service: draft.service, hasArrived: false, patient }],
+      }))
+      setBooked({ number, day: desk.day })
+      setStatus('typing')
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  function handleAgain() {
+    setDraft({ ...emptyDraft, name: draft.name, phone: draft.phone })
+    setHasTried(false)
+    setBooked(null)
+  }
+
+  return (
+    <div className="book">
+      <BranchPicker
+        desks={desks}
+        selectedId={draft.branchId}
+        isLocked={status === 'sending' || booked !== null}
+        onSelect={(branchId) => handleChange({ branchId, service: '' })}
+      />
+      <div>
+        {!booked && <VisitSummary desk={desk} />}
+        <BookingPanel
+          draft={draft}
+          hasTried={hasTried}
+          status={status}
+          answer={answer}
+          onChange={handleChange}
+          onSubmit={handleSubmit}
+          onAgain={handleAgain}
+        />
+      </div>
+    </div>
+  )
+}
+//// components/BranchCard.tsx
+import { hourText } from '../format'
+
+type BranchCardProps = {
+  name: string
+  kind: string
+  area: string
+  from: number
+  to: number
+  booked: number
+  slots: number
+}
+
+function slotsText(free: number) {
+  if (free === 0) return 'اتملى النهارده'
+  if (free === 1) return 'فاضل ميعاد واحد'
+  if (free === 2) return 'فاضل ميعادين'
+  return 'فاضل ' + free + (free <= 10 ? ' مواعيد' : ' ميعاد')
+}
+
+export default function BranchCard({ name, kind, area, from, to, booked, slots }: BranchCardProps) {
+  const free = slots - booked
+  return (
+    <article className={free === 0 ? 'branch full' : 'branch'}>
+      <p className="kind">
+        {kind} · {area}
+      </p>
+      <h3>{name}</h3>
+      <p className="hours">
+        {hourText(from)} لـ {hourText(to)}
+      </p>
+      <div className="track">
+        <div className="fill" style={{ width: (booked / slots) * 100 + '%' }} />
+      </div>
+      <p className="free">{slotsText(free)}</p>
+    </article>
+  )
+}
+//// components/BranchNotes.tsx
+import { useState } from 'react'
+
+type BranchNotesProps = { branchId: string; name: string }
+
+export default function BranchNotes({ branchId, name }: BranchNotesProps) {
+  const [notes, setNotes] = useState<Record<string, string>>({})
+
+  return (
+    <label className="notes">
+      ملحوظات {name} (بتفضل بعد «يوم جديد»)
+      <textarea
+        rows={3}
+        value={notes[branchId] ?? ''}
+        onChange={(e) => setNotes({ ...notes, [branchId]: e.target.value })}
+      />
+    </label>
+  )
+}
+//// components/BranchOption.tsx
+import { peopleText } from '../queue'
+
+type BranchOptionProps = {
+  name: string
+  about: string
+  ahead: number
+  isFull: boolean
+  isSelected: boolean
+  onSelect: () => void
+}
+
+export default function BranchOption({ name, about, ahead, isFull, isSelected, onSelect }: BranchOptionProps) {
+  return (
+    <li>
+      <button type="button" className="option" disabled={isFull} aria-pressed={isSelected} onClick={onSelect}>
+        <strong>{name}</strong>
+        <span>{isFull ? 'اتملى النهارده' : 'قدّامك ' + peopleText(ahead)}</span>
+        <small>{about}</small>
+      </button>
+    </li>
+  )
+}
+//// components/BranchPicker.tsx
+import { useState } from 'react'
+import { branches } from '../data'
+import { simplify } from '../format'
+import { lineOf, type DeskData } from '../queue'
+import BranchOption from './BranchOption'
+
+type BranchPickerProps = {
+  desks: Record<string, DeskData>
+  selectedId: string
+  isLocked: boolean
+  onSelect: (id: string) => void
+}
+
+export default function BranchPicker({ desks, selectedId, isLocked, onSelect }: BranchPickerProps) {
+  const [search, setSearch] = useState('')
+  const [onlyOpen, setOnlyOpen] = useState(false)
+
+  const shown = branches.filter((b) => {
+    const isFound = simplify(b.name + ' ' + b.kind + ' ' + b.area).includes(simplify(search))
+    return isFound && (!onlyOpen || b.booked < b.slots)
+  })
+
+  return (
+    <fieldset className="picker" disabled={isLocked}>
+      <legend>اختار فرع قريب</legend>
+      <input
+        type="search"
+        aria-label="دوّر على فرع"
+        placeholder="اسم، أو منطقة، أو تخصص"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      <label>
+        <input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} /> اللي فيه مكان بس
+      </label>
+      {shown.length === 0 && <p className="empty">مفيش فرع بالكلام ده.</p>}
+      <ul>
+        {shown.map((b) => (
+          <BranchOption
+            key={b.id}
+            name={b.name}
+            about={b.kind + '، ' + b.area}
+            ahead={lineOf(desks[b.id]).length}
+            isFull={b.booked === b.slots}
+            isSelected={b.id === selectedId}
+            onSelect={() => onSelect(b.id)}
+          />
+        ))}
+      </ul>
+    </fieldset>
+  )
+}
+//// components/Desk.tsx
+import { useState } from 'react'
+import { timeText } from '../format'
+import { callNext, delay, peopleText, type Booking, type DeskData } from '../queue'
+import { takeNumber } from '../server'
+import BookingForm from './BookingForm'
+import BookingRow from './BookingRow'
+import NewDay from './NewDay'
+import Ticket from './Ticket'
+
+const filters = [
+  { id: 'all', label: 'الكل' },
+  { id: 'arrived', label: 'وصلوا' },
+  { id: 'missing', label: 'لسه' },
+]
+
+type DeskProps = {
+  branchId: string
+  branchName: string
+  services: string[]
+  desk: DeskData
+  onChange: (change: (desk: DeskData) => DeskData) => void
+  onNewDay: () => void
+}
+
+export default function Desk({ branchId, branchName, services, desk, onChange, onNewDay }: DeskProps) {
+  const [filter, setFilter] = useState('all')
+  const [startedAt] = useState(() => new Date())
+
+  const { queue, current } = desk
+  const arrived = queue.filter((b) => b.hasArrived)
+  const missing = queue.filter((b) => !b.hasArrived)
+  const lists = [queue, arrived, missing]
+  const shown = lists[filters.findIndex((f) => f.id === filter)]
+
+  function changeQueue(change: (queue: Booking[]) => Booking[]) {
+    onChange((old) => ({ ...old, queue: change(old.queue) }))
+  }
+
+  function handleBook(service: string, name: string, phone: string) {
+    const booking = { number: takeNumber(branchId), service, hasArrived: false, patient: { name, phone } }
+    changeQueue((old) => [...old, booking])
+  }
+
+  function handleArrive(number: number) {
+    changeQueue((old) => old.map((b) => (b.number === number ? { ...b, hasArrived: !b.hasArrived } : b)))
+  }
+
+  function handleSavePatient(number: number, name: string, phone: string) {
+    changeQueue((old) => old.map((b) => (b.number === number ? { ...b, patient: { name, phone } } : b)))
+  }
+
+  return (
+    <section className="desk">
+      <div className="desk-head">
+        <h1>استقبال {branchName}</h1>
+        <p>اليوم بدأ {timeText(startedAt)}</p>
+        <NewDay waiting={queue.length} onStart={onNewDay} />
+      </div>
+
+      <div className="desk-top">
+        <div className="now">
+          {current ? (
+            <Ticket number={current.number} ahead={0} place={current.patient.name} service={current.service} />
+          ) : (
+            <p className="empty">لسه محدش اتنادى</p>
+          )}
+          <button
+            className="button strong"
+            disabled={arrived.length === 0}
+            onClick={(e) => e.detail < 2 && onChange(callNext)}
+          >
+            نادي اللي بعده
+          </button>
+          {queue.length > 0 && arrived.length === 0 && <p>مفيش حد وصل. علّم «وصل» الأول.</p>}
+        </div>
+        <BookingForm services={services} onBook={handleBook} />
+      </div>
+
+      <div className="filters">
+        {filters.map((f, i) => (
+          <button key={f.id} className="button" aria-pressed={f.id === filter} onClick={() => setFilter(f.id)}>
+            {f.label} ({lists[i].length})
+          </button>
+        ))}
+        <p role="status">في الطابور: {peopleText(queue.length)}</p>
+      </div>
+
+      {queue.length === 0 && <p className="empty">مفيش حجوزات. اليوم فاضي، احجز أول واحد من فوق.</p>}
+      {queue.length > 0 && shown.length === 0 && <p className="empty">مفيش حد في القايمة دي.</p>}
+
+      <ol className="queue">
+        {shown.map((b) => (
+          <BookingRow
+            key={b.number}
+            booking={b}
+            canDelay={filter === 'all' && b !== queue[queue.length - 1]}
+            onArrive={() => handleArrive(b.number)}
+            onDelay={() => changeQueue((old) => delay(old, b.number))}
+            onCancel={() => changeQueue((old) => old.filter((x) => x.number !== b.number))}
+            onSave={(name, phone) => handleSavePatient(b.number, name, phone)}
+          />
+        ))}
+      </ol>
+    </section>
+  )
+}
+//// components/Footer.tsx
+import type { Page } from './Header'
+
+export default function Footer({ onOpen }: { onOpen: (page: Page) => void }) {
+  return (
+    <footer className="bottom">
+      <p>دورك مشروع تعليمي. العيادات والصالونات والأسعار هنا مخترعة.</p>
+      <button className="button" onClick={() => onOpen('states')}>
+        حالات الفورم
+      </button>
+    </footer>
+  )
+}
+//// components/Header.tsx
+import Logo from './Logo'
+
+export type Page = 'site' | 'desk' | 'states'
+
+type HeaderProps = { page: Page; onOpen: (page: Page) => void }
+
+export default function Header({ page, onOpen }: HeaderProps) {
+  const isSite = page === 'site'
+  return (
+    <header className="top">
+      <p className="brand">
+        <Logo /> دورك
+      </p>
+      <nav aria-label="أقسام الصفحة">
+        {isSite && (
+          <>
+            <a href="#how">بيشتغل إزاي</a>
+            <a href="#services">الخدمات</a>
+            <a href="#branches">الفروع</a>
+            <a href="#book">احجز</a>
+          </>
+        )}
+        <button className="button" onClick={() => onOpen(isSite ? 'desk' : 'site')}>
+          {isSite ? 'شاشة الاستقبال' : 'ارجع للموقع'}
+        </button>
+      </nav>
+    </header>
+  )
+}
+//// components/Landing.tsx
+import { branches, services } from '../data'
+import type { DeskData } from '../queue'
+import BookVisit from './BookVisit'
+import BranchCard from './BranchCard'
+import Section from './Section'
+import ServiceCard from './ServiceCard'
+import Step from './Step'
+import Ticket from './Ticket'
+
+type LandingProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function Landing({ desks, onDeskChange }: LandingProps) {
+  return (
+    <>
+      <section className="hero">
+        <div>
+          <h1>استنى دورك في البيت، مش في العيادة</h1>
+          <p>دورك بيحجزلك رقم في عيادة أو صالون، ويوريك قدّامك كام واحد لحد ما تنزل.</p>
+          <a className="cta" href="#book">
+            احجز دورك
+          </a>
+        </div>
+        <Ticket label="مثال: تذكرة رقم 27" number={27} ahead={3} place="عيادة النخيل" service="كشف" />
+      </section>
+
+      <Section id="how" title="بيشتغل إزاي">
+        <ol className="steps">
+          <Step title="اختار الفرع والخدمة">بتشوف السعر والمدة قبل ما تحجز.</Step>
+          <Step title="خد رقمك">الرقم بيتحجز ليك من غير تليفونات.</Step>
+          <Step title="انزل لما يقرب">بنقولك قدّامك كام، فمتستناش هناك.</Step>
+        </ol>
+      </Section>
+
+      <Section id="services" title="خدمات بتتحجز كتير" note="الأسعار بتختلف من فرع لفرع">
+        <div className="grid">
+          {services.map((s) => (
+            <ServiceCard key={s.id} name={s.name} minutes={s.minutes} price={s.price} popular={s.isPopular}>
+              {s.about}
+            </ServiceCard>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="branches" title="الفروع">
+        <div className="grid">
+          {branches.map(({ id, ...branch }) => (
+            <BranchCard key={id} {...branch} />
+          ))}
+        </div>
+      </Section>
+
+      <Section id="book" title="احجز دورك" note="من البيت، ومن غير تليفون.">
+        <BookVisit desks={desks} onDeskChange={onDeskChange} />
+      </Section>
+    </>
+  )
+}
+//// components/Logo.tsx
+export default function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <path fill="#ffc247" d="M4 6h24v7a3 3 0 0 0 0 6v7H4v-7a3 3 0 0 0 0-6z" />
+      <path fill="none" stroke="#17323a" strokeWidth="2.6" strokeLinecap="round" d="M12 12v8M17 12v8M22 12v8" />
+    </svg>
+  )
+}
+//// components/NewDay.tsx
+import { useState } from 'react'
+import { peopleText } from '../queue'
+
+type NewDayProps = { waiting: number; onStart: () => void }
+
+export default function NewDay({ waiting, onStart }: NewDayProps) {
+  const [isAsking, setIsAsking] = useState(false)
+
+  return (
+    <>
+      <button className="button" disabled={isAsking} onClick={() => setIsAsking(true)}>
+        ابدأ يوم جديد
+      </button>
+      {isAsking && (
+        <div className="ask" role="group" aria-label="تأكيد يوم جديد">
+          <p role="alert">الطابور هيتمسح (فيه {peopleText(waiting)}). متأكد؟</p>
+          <button className="button strong" onClick={onStart}>
+            امسح وابدأ
+          </button>
+          <button className="button" onClick={() => setIsAsking(false)}>
+            سيبه
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+//// components/Reception.tsx
+import { useState } from 'react'
+import { branches, deskServices } from '../data'
+import type { DeskData } from '../queue'
+import { restartNumbers } from '../server'
+import BranchNotes from './BranchNotes'
+import Desk from './Desk'
+
+type ReceptionProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function Reception({ desks, onDeskChange }: ReceptionProps) {
+  const [openId, setOpenId] = useState(branches[0].id)
+  const openBranch = branches.find((b) => b.id === openId) ?? branches[0]
+
+  function handleNewDay(id: string) {
+    restartNumbers(id)
+    onDeskChange(id, (desk) => ({ day: desk.day + 1, queue: [], current: null }))
+  }
+
+  return (
+    <div className="reception">
+      <nav className="filters" aria-label="الفروع">
+        {branches.map((b) => (
+          <button key={b.id} className="button" aria-pressed={b.id === openId} onClick={() => setOpenId(b.id)}>
+            {b.name} ({desks[b.id].queue.length})
+          </button>
+        ))}
+      </nav>
+
+      {branches.map((b) => (
+        <div key={b.id} hidden={b.id !== openId}>
+          <Desk
+            key={desks[b.id].day}
+            branchId={b.id}
+            branchName={b.name}
+            services={deskServices[b.id]}
+            desk={desks[b.id]}
+            onChange={(change) => onDeskChange(b.id, change)}
+            onNewDay={() => handleNewDay(b.id)}
+          />
+        </div>
+      ))}
+
+      <BranchNotes branchId={openBranch.id} name={openBranch.name} />
+    </div>
+  )
+}
+//// components/Section.tsx
+import type { ReactNode } from 'react'
+
+type SectionProps = { title: string; note?: string; id?: string; children: ReactNode }
+
+export default function Section({ title, note, id, children }: SectionProps) {
+  return (
+    <section className="section" id={id}>
+      <h2>{title}</h2>
+      {note ? <p className="section-note">{note}</p> : null}
+      {children}
+    </section>
+  )
+}
+//// components/SelectField.tsx
+import { useId, type ReactNode } from 'react'
+
+type SelectFieldProps = {
+  label: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+  placeholder: string
+  children: ReactNode
+  error?: string
+  disabled?: boolean
+  autoFocus?: boolean
+}
+
+export default function SelectField(props: SelectFieldProps) {
+  const { label, name, value, onChange, placeholder, children, error, disabled, autoFocus } = props
+  const id = useId()
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select
+        id={id}
+        name={name}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        autoFocus={autoFocus}
+        aria-invalid={error !== undefined}
+        aria-describedby={error ? id + '-note' : undefined}
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {children}
+      </select>
+      {error && (
+        <p id={id + '-note'} className="error">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+//// components/ServiceCard.tsx
+import type { ReactNode } from 'react'
+import { priceText } from '../format'
+
+type ServiceCardProps = {
+  name: string
+  minutes: number
+  price?: number | null
+  popular?: boolean
+  children: ReactNode
+}
+
+export default function ServiceCard({ name, minutes, price, popular = false, children }: ServiceCardProps) {
+  return (
+    <article className={popular ? 'service popular' : 'service'}>
+      {popular ? <span className="flag">الأكتر طلبًا</span> : null}
+      <h3>{name}</h3>
+      <p className="about">{children}</p>
+      <p className="meta">
+        <span>{minutes} دقيقة</span>
+        <strong>{priceText(price)}</strong>
+      </p>
+    </article>
+  )
+}
+//// components/StatesPage.tsx
+import { emptyDraft, type Answer, type Draft, type Status } from '../booking'
+import BookingPanel from './BookingPanel'
+
+type State = { title: string; when: string; draft: Draft; hasTried?: boolean; status?: Status; answer?: Answer }
+
+const full: Draft = { branchId: 'nakheel', service: 'كشف', name: 'منى', phone: '0100 000 0009', note: '' }
+
+const states: State[] = [
+  { title: 'فاضي', when: 'أول ما الصفحة تفتح', draft: emptyDraft },
+  { title: 'ناقص', when: 'داس «احجز» بدري', draft: { ...emptyDraft, branchId: 'ward', phone: '0100' }, hasTried: true },
+  { title: 'بيتبعت', when: 'لحد ما السيرفر يرد', draft: full, status: 'sending' },
+  { title: 'غلط', when: 'النت قطع في النص', draft: full, status: 'failed' },
+  { title: 'تم', when: 'السيرفر رد برقم', draft: full, answer: { number: 27, ahead: 3 } },
+  { title: 'خلص', when: 'الاستقبال ناداه أو لغاه', draft: full, answer: { number: 27, ahead: null } },
+]
+
+function ignore() {}
+
+export default function StatesPage() {
+  return (
+    <section className="states">
+      <h1>حالات فورم الحجز</h1>
+      <p className="section-note">نفس الـ component، 6 مرات. الصفحة دي للفريق، والفورمات فيها للفرجة بس.</p>
+      <div className="states-grid">
+        {states.map((s) => (
+          <article key={s.title}>
+            <h2>{s.title}</h2>
+            <p className="section-note">{s.when}</p>
+            <div inert>
+              <BookingPanel
+                draft={s.draft}
+                hasTried={s.hasTried ?? false}
+                status={s.status ?? 'typing'}
+                answer={s.answer ?? null}
+                onChange={ignore}
+                onSubmit={ignore}
+                onAgain={ignore}
+              />
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+//// components/Step.tsx
+import type { ReactNode } from 'react'
+
+export default function Step({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <li>
+      <h3>{title}</h3>
+      <p>{children}</p>
+    </li>
+  )
+}
+//// components/TextField.tsx
+import { useId } from 'react'
+
+type TextFieldProps = {
+  label: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+  error?: string
+  hint?: string
+  type?: 'text' | 'tel'
+  autoComplete?: string
+  isLong?: boolean
+}
+
+export default function TextField(props: TextFieldProps) {
+  const { label, name, value, onChange, error, hint, type = 'text', autoComplete, isLong = false } = props
+  const id = useId()
+  const shared = {
+    id,
+    name,
+    value,
+    autoComplete,
+    'aria-invalid': error !== undefined,
+    'aria-describedby': error || hint ? id + '-note' : undefined,
+  }
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {isLong ? (
+        <textarea rows={2} {...shared} onChange={(e) => onChange(e.target.value)} />
+      ) : (
+        <input
+          type={type}
+          dir={type === 'tel' ? 'ltr' : undefined}
+          {...shared}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+      {(error || hint) && (
+        <p id={id + '-note'} className={error ? 'error' : 'hint'}>
+          {error ?? hint}
+        </p>
+      )}
+    </div>
+  )
+}
+//// components/Ticket.tsx
+type TicketProps = { number: number; ahead: number; place: string; service: string; label?: string }
+
+export default function Ticket({ number, ahead, place, service, label = 'تذكرة رقم ' + number }: TicketProps) {
+  return (
+    <aside className="ticket" aria-label={label}>
+      <p>
+        {place}، {service}
+      </p>
+      <strong>{number}</strong>
+      <p>{ahead === 0 ? 'دورك دلوقتي' : 'قدّامك ' + ahead}</p>
+    </aside>
+  )
+}
+//// components/VisitSummary.tsx
+import { serviceMinutes } from '../data'
+import { waitText } from '../format'
+import { lineOf, peopleText, type DeskData } from '../queue'
+
+export default function VisitSummary({ desk }: { desk: DeskData | undefined }) {
+  const line = desk ? lineOf(desk) : []
+  const minutes = line.reduce((sum, b) => sum + serviceMinutes[b.service], 0)
+
+  return (
+    <p className="summary" role="status">
+      {!desk && 'اختار فرع، وهنقولك قدّامك كام.'}
+      {desk && line.length === 0 && 'محدش قدّامك. احجز وانزل على طول.'}
+      {line.length > 0 && 'قدّامك دلوقتي ' + peopleText(line.length) + '، حوالي ' + waitText(minutes) + '.'}
+    </p>
+  )
+}
+//// data.ts
+export type Service = {
+  id: string
+  name: string
+  minutes: number
+  price: number | null
+  isPopular: boolean
+  about: string
+}
+
+export const services: Service[] = [
+  { id: 'check', name: 'كشف أسنان', minutes: 20, price: 300, isPopular: false, about: 'فحص كامل وخطة علاج مكتوبة.' },
+  { id: 'cut', name: 'قص وتصفيف', minutes: 45, price: 250, isPopular: true, about: 'غسيل وقص وسشوار.' },
+  { id: 'therapy', name: 'جلسة علاج طبيعي', minutes: 50, price: 400, isPopular: false, about: 'تمارين مع أخصائي.' },
+  { id: 'color', name: 'صبغة', minutes: 120, price: null, isPopular: false, about: 'السعر حسب الطول واللون.' },
+]
+
+export const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', kind: 'أسنان', area: 'المعادي', from: 9, to: 21, booked: 14, slots: 20 },
+  { id: 'ward', name: 'صالون ورد', kind: 'صالون', area: 'المعادي', from: 10, to: 22, booked: 9, slots: 12 },
+  { id: 'khatwa', name: 'مركز خطوة', kind: 'علاج طبيعي', area: 'سموحة', from: 12, to: 20, booked: 10, slots: 10 },
+]
+
+export const deskServices: Record<string, string[]> = {
+  nakheel: ['كشف', 'تنضيف', 'متابعة'],
+  ward: ['قص وتصفيف', 'صبغة'],
+  khatwa: ['جلسة علاج طبيعي', 'متابعة'],
+}
+
+export const serviceMinutes: Record<string, number> = {
+  كشف: 20,
+  تنضيف: 30,
+  متابعة: 10,
+  'قص وتصفيف': 45,
+  صبغة: 120,
+  'جلسة علاج طبيعي': 50,
+}
+//// format.ts
+export function priceText(price: number | null | undefined) {
+  if (price === null || price === undefined) return 'بيتحدد في الفرع'
+  if (price === 0) return 'مجاني'
+  return price + ' جنيه'
+}
+
+export function hourText(hour: number) {
+  const h = hour % 24 // 24 زي 0: نص الليل
+  let part = 'بالليل'
+  if (h >= 1 && h < 12) part = 'الصبح'
+  if (h >= 12 && h < 15) part = 'الضهر'
+  if (h >= 15 && h < 18) part = 'العصر'
+  return (h % 12 || 12) + ' ' + part
+}
+
+export function timeText(date: Date) {
+  return date.toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' })
+}
+
+function minutesText(minutes: number) {
+  return minutes + (minutes > 2 && minutes <= 10 ? ' دقايق' : ' دقيقة')
+}
+
+export function waitText(minutes: number) {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours === 0) return minutesText(rest)
+  let text = 'ساعة'
+  if (hours === 2) text = 'ساعتين'
+  if (hours > 2) text = hours + (hours <= 10 ? ' ساعات' : ' ساعة')
+  return rest === 0 ? text : text + ' و ' + minutesText(rest)
+}
+
+export function simplify(text: string) {
+  return text
+    .replace(/[\u064b-\u0652]/g, '') // التشكيل
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .trim()
+}
+//// queue.ts
+export type Booking = {
+  number: number
+  service: string
+  hasArrived: boolean
+  patient: { name: string; phone: string }
+}
+
+export type DeskData = { day: number; queue: Booking[]; current: Booking | null }
+
+export const firstDesks: Record<string, DeskData> = {
+  nakheel: {
+    day: 0,
+    current: null,
+    queue: [
+      { number: 24, service: 'كشف', hasArrived: true, patient: { name: 'سلمى', phone: '0100 000 0001' } },
+      { number: 25, service: 'متابعة', hasArrived: false, patient: { name: 'كريم', phone: '' } },
+      { number: 26, service: 'تنضيف', hasArrived: true, patient: { name: 'هبة', phone: '0100 000 0003' } },
+    ],
+  },
+  ward: {
+    day: 0,
+    current: null,
+    queue: [
+      { number: 11, service: 'صبغة', hasArrived: true, patient: { name: 'نهى', phone: '0100 000 0011' } },
+      { number: 12, service: 'قص وتصفيف', hasArrived: false, patient: { name: 'منة', phone: '' } },
+    ],
+  },
+  khatwa: { day: 0, current: null, queue: [] },
+}
+
+// اللي جوه الأول، وبعده المستنيين بالترتيب
+export function lineOf({ current, queue }: DeskData) {
+  return current ? [current, ...queue] : queue
+}
+
+// null: الحجز مش في الطابور، خلص أو اتلغى أو بدأ يوم جديد
+export function aheadOf(desk: DeskData, day: number, number: number) {
+  const index = lineOf(desk).findIndex((b) => b.number === number)
+  return desk.day !== day || index === -1 ? null : index
+}
+
+export function callNext(desk: DeskData): DeskData {
+  const next = desk.queue.find((b) => b.hasArrived)
+  if (!next) return desk
+  return { ...desk, current: next, queue: desk.queue.filter((b) => b !== next) }
+}
+
+export function delay(queue: Booking[], number: number) {
+  const index = queue.findIndex((b) => b.number === number)
+  if (index === -1 || index === queue.length - 1) return queue
+  return [...queue.slice(0, index), queue[index + 1], queue[index], ...queue.slice(index + 2)]
+}
+
+export function peopleText(count: number) {
+  if (count === 0) return 'محدش'
+  if (count === 1) return 'واحد'
+  if (count === 2) return 'اتنين'
+  return count + (count <= 10 ? ' أفراد' : ' فرد')
+}
+//// server.ts
+import type { Draft } from './booking'
+
+// سيرفر وهمي: هو اللي بيوزّع الأرقام، للموقع وللاستقبال. وأول محاولة من الموقع بتفشل عن قصد
+let tries = 0
+const lastNumbers: Record<string, number> = { nakheel: 26, ward: 12, khatwa: 0 }
+
+export function takeNumber(branchId: string) {
+  lastNumbers[branchId] += 1
+  return lastNumbers[branchId]
+}
+
+export function restartNumbers(branchId: string) {
+  lastNumbers[branchId] = 0
+}
+
+export async function sendBooking({ branchId }: Draft) {
+  await new Promise((resolve) => setTimeout(resolve, 900))
+  tries += 1
+  if (tries === 1) throw new Error('النت قطع')
+  return takeNumber(branchId)
+}
+~~~
+
+**واللي بيتغير هو اللي بيحصل قبل ما الصفحة توصل للناس:**
 
 ~~~text كل push على main
 check   npm ci ← lint ← Prettier ← ٣٩ اختبار ← build ← رفع dist
@@ -1625,7 +2971,7 @@ src/components/BookVisit.test.tsx  جديد
 
 **الغلطات اللي هتقابلك:** تختبر [[BookVisit]] بالسيرفر الوهمي نفسه: [[tries]] متخزنة في الملف، فأول اختبار بس اللي بيشوف الفشل، والنتيجة بتتغير بالترتيب. وتكتب [[npm test]] في الـ workflow وتستنى: مع [[CI=true]] الـ Vitest بيشتغل مرة ويخلص لوحده، بس [[vitest run]] بتقولها صريحة. وتغيّر [[package.json]] وتنسى [[package-lock.json]]: [[npm ci]] بيقف.
 
-**اتجرّب:** خطوات [[check]] بالترتيب في نسخة نضيفة من الفولدر على Windows ([[npm ci]] وبعدها [[npm run check]])، مرة على السليم ومرة على المكسور. و ١٠ كسرات على Windows كلها حمرا، والاختبارات بترتيب عشوائي مرتين. وملف الـ workflow عدّى على actionlint. واللي محتاج GitHub نفسه (تشغيل الـ jobs، و Skipped، والـ PR) من وثائق GitHub Actions، مشغّلناهوش.
+**اتجرّب:** خطوات [[check]] بالترتيب في Ubuntu 24.04 نضيف ([[npm ci]] وبعدها [[npm run check]])، مرة على السليم ومرة على المكسور. و ١٠ كسرات على Windows كلها حمرا، والاختبارات بترتيب عشوائي مرتين. وملف الـ workflow عدّى على actionlint. واللي محتاج GitHub نفسه (تشغيل الـ jobs، و Skipped، والـ PR) من وثائق GitHub Actions، مشغّلناهوش.
 
 **سيب المشروع زي ما هو:** الوحدة الجاية بتبدأ منه.` },
         { lvl: "فكرة", dir: "cancel-first", t: R`إلغاء الحجز: الاختبار الأول، وبعده الكود`,
