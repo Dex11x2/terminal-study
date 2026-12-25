@@ -236,9 +236,12 @@ body { margin: 0; background: #fff; }
 
 **اتجرّب** في Chrome: الأربع أركان على 760 و 390 و 320، يعني ١٢ فتحة. كلهم جوه الشاشة، وفي كل فتحة سجّلنا مكان واحد من أول فريم لآخر فريم. ودوسة على زرار تاني بتقفل الأول، وبعد Escape مفيش listener فاضل.` },
         { lvl: "متوسط", dir: "six-effects", t: R`٦ effects، وواحد بس محتاجينه`,
-          what: R`فورم حجز شغال، وفيه ٦ effects. مهمتك: امسح خمسة، والصفحة متتغيرش قدام المستخدم. وزوّد حاجة واحدة: بعد الإرسال الميعاد يفضى، عشان دوستين ميبعتوش حجزين. قبل ما تلمس حاجة، اكتب جنب كل رقم سببه ومكانه الصح. من درس «You Might Not Need an Effect».
+          what: R`فورم حجز شغال، وفيه ٦ effects. مهمتك: امسح خمسة، والصفحة متتغيرش قدام المستخدم. وزوّد حاجة واحدة: بعد الإرسال الميعاد يفضى، عشان دوستين ميبعتوش حجزين. قبل ما تلمس حاجة، اكتب جنب كل رقم سببه ومكانه الصح. من درس «You Might Not Need an Effect». كود البداية أول حاجة في زرار «الكود الكامل» تحت: انسخه، واقفل الزرار.`,
+          done: R`كل دوسة سطر «رسمة» واحد في الـ Console (من غير StrictMode)، ومفيش سطر فيه خدمة جديدة بسعر قديم.`,
+          ext: R`احفظ عدد الأفراد في [[localStorage]]: effect ولا handler؟ أو خلّي «مفيش نت» تتقرا بـ [[useSyncExternalStore]] من الوثائق.`,
+          sol: R`**البداية.** انسخ الملفين دول، ومعاهم [[data.ts]] و [[App.css]] من الحل زي ما هم. الحل بيبدأ بعد الخط، فاقفل الزرار دلوقتي.
 
-~~~tsx App.tsx
+~~~tsx البداية: App.tsx
 import { useState } from 'react'
 import Booking from './Booking'
 import './App.css'
@@ -255,7 +258,7 @@ export default function App() {
 }
 ~~~
 
-~~~tsx Booking.tsx
+~~~tsx البداية: Booking.tsx
 import { useEffect, useState } from 'react'
 import { sendBooking, services } from './data'
 
@@ -331,22 +334,9 @@ export default function Booking({ onTotal }: { onTotal: (total: number) => void 
 }
 ~~~
 
-~~~ts data.ts
-export const services = [
-  { name: 'كشف', price: 300, hours: ['10:00', '11:00', '12:00'] },
-  { name: 'تنضيف', price: 500, hours: ['4:00', '5:00'] },
-]
+---
 
-export const sent: string[] = []
-
-export function sendBooking(text: string) {
-  sent.push(text)
-  console.log('POST', text)
-}
-~~~`,
-          done: R`كل دوسة سطر «رسمة» واحد في الـ Console (من غير StrictMode)، ومفيش سطر فيه خدمة جديدة بسعر قديم.`,
-          ext: R`احفظ عدد الأفراد في [[localStorage]]: effect ولا handler؟ أو خلّي «مفيش نت» تتقرا بـ [[useSyncExternalStore]] من الوثائق.`,
-          sol: R`**الشكل النهائي:**
+**الشكل النهائي:**
 
 ~~~react 330 App.tsx
 import { useState } from 'react'
@@ -474,9 +464,12 @@ body { margin: 0; background: #fff; }
 
 **اتجرّب:** دوستين على «احجز» طلب واحد. وقفل النت بيقفل الزرار، ورجوعه بيفتحه.` },
         { lvl: "متوسط", dir: "day-report", t: R`تقرير بـ ١٥٠٠ صف: قيس، وبعدها قرر`,
-          what: R`تقرير يوم لتلات فروع: تابات، ومجموع، وجدول بتعلّم فيه صف، وخانة ملاحظة. الكتابة في الملاحظة بتقطّع. سرّعها، وبعدها قيس اختيار الصف على فرع (٥٠٠) وعلى «الكل» (١٥٠٠)، واكتب جدول أرقام قبل وبعد. **ممنوع** [[memo]] أو [[useMemo]] من غير رقم قدامه. من دروس «useMemo و useCallback» و«React.memo».
+          what: R`تقرير يوم لتلات فروع: تابات، ومجموع، وجدول بتعلّم فيه صف، وخانة ملاحظة. الكتابة في الملاحظة بتقطّع. سرّعها، وبعدها قيس اختيار الصف على فرع (٥٠٠) وعلى «الكل» (١٥٠٠)، واكتب جدول أرقام قبل وبعد. **ممنوع** [[memo]] أو [[useMemo]] من غير رقم قدامه. من دروس «useMemo و useCallback» و«React.memo». كود البداية أول حاجة في زرار «الكود الكامل» تحت: انسخه، واقفل الزرار.`,
+          done: R`الرقم الأحمر مع كل حرف في الملاحظة تحت ٥ms. وجدول فيه ٣ مراحل: قبل، وبعد أول تغيير، وبعد التاني.`,
+          ext: R`زوّد بحث بالاسم، وقيس تاني: مين اللي بيتقّل دلوقتي، الفلترة ولا الرسم؟ ولو الجدول بقى ١٥ ألف صف، ولا memo هتنقذه: دوّر على «TanStack Virtual».`,
+          sol: R`**البداية.** انسخ ده في [[App.tsx]]، ومعاه [[Meter.tsx]] (بيكتب الرقم الأحمر) و [[bookings.ts]] و [[App.css]] من الحل زي ما هم. الحل بيبدأ بعد الخط، فاقفل الزرار دلوقتي.
 
-~~~tsx App.tsx
+~~~tsx البداية: App.tsx
 import { useState } from 'react'
 import { bookings, tabs } from './bookings'
 import Meter from './Meter'
@@ -527,44 +520,9 @@ export default function App() {
 }
 ~~~
 
-~~~ts bookings.ts
-export type Booking = { id: number; name: string; branch: string; at: string; price: number }
+---
 
-const names = ['سلمى حسن', 'كريم فؤاد', 'هبة عادل', 'أحمد سامي', 'منى السيد']
-const branches = ['النخيل', 'ورد', 'خطوة']
-export const tabs = [...branches, 'الكل']
-
-export const bookings: Booking[] = Array.from({ length: 1500 }, (_, i) => ({
-  id: i + 1,
-  name: names[(i * 7) % 5],
-  branch: branches[(i * 13) % 3],
-  at: $__bt$__{8 + (i % 12)}:$__{i % 2 ? '30' : '00'}$__bt,
-  price: 200 + ((i * 37) % 9) * 50,
-}))
-~~~
-
-~~~tsx Meter.tsx
-import { Profiler, type ReactNode } from 'react'
-
-// آخر رسمة خدت كام. بنكتب في العنصر على طول، عشان القياس نفسه ميعملش رسمة
-function show(id: string, phase: string, ms: number) {
-  document.getElementById(id + '-ms')!.textContent = $__bt$__{phase === 'mount' ? 'الظهور' : 'آخر رسمة'}: $__{ms.toFixed(1)}ms$__bt
-}
-
-export default function Meter({ id, children }: { id: string; children: ReactNode }) {
-  return (
-    <>
-      <p id={id + '-ms'} className="ms" />
-      <Profiler id={id} onRender={show}>
-        {children}
-      </Profiler>
-    </>
-  )
-}
-~~~`,
-          done: R`الرقم الأحمر مع كل حرف في الملاحظة تحت ٥ms. وجدول فيه ٣ مراحل: قبل، وبعد أول تغيير، وبعد التاني.`,
-          ext: R`زوّد بحث بالاسم، وقيس تاني: مين اللي بيتقّل دلوقتي، الفلترة ولا الرسم؟ ولو الجدول بقى ١٥ ألف صف، ولا memo هتنقذه: دوّر على «TanStack Virtual».`,
-          sol: R`**الشكل النهائي.** اكتب في الملاحظة، وعلّم صفوف في «النخيل» وفي «الكل»، وبص على الرقم:
+**الشكل النهائي.** اكتب في الملاحظة، وعلّم صفوف في «النخيل» وفي «الكل»، وبص على الرقم:
 
 ~~~react 480 App.tsx
 import { memo, useState } from 'react'
