@@ -50,7 +50,7 @@ function rxFrame(msg){
     ':where(p,ul,ol,form,table,fieldset){margin:0 0 12px}:where(ul,ol){padding-inline-start:1.4em}:where(a){color:#1450c8}:where(img,video,svg){max-width:100%}'+
     ':where(button,input,select,textarea){font:inherit;color:inherit;max-width:100%}'+
     ':where(button){padding:6px 14px;border:1px solid #bfc8d6;border-radius:8px;background:#f4f6fa;cursor:pointer;margin-inline-end:6px}:where(button:hover:not(:disabled)){background:#e6ebf4}:where(button:disabled){opacity:.55;cursor:not-allowed}'+
-    ':where(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){padding:6px 10px;border:1px solid #8b97a9;border-radius:8px;background:#fff}'+
+    ':where(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){padding:6px 10px;border:1px solid #8b97a9;border-radius:8px;background:#fff}:where(input:disabled,select:disabled,textarea:disabled){color:#5f6b7d;background:#eceff4;border-color:#ccd3de;cursor:not-allowed}'+
     ':where(label){display:inline-block;margin-block-end:6px}:where(code,pre){font-family:Consolas,Menlo,monospace;direction:ltr;unicode-bidi:isolate}'+
     ':where(th,td){border:1px solid #dce2ec;padding:6px 10px;text-align:start}:where(table){border-collapse:collapse}'+
     ':where(:focus-visible){outline:3px solid #1450c8;outline-offset:2px}';
@@ -463,7 +463,7 @@ function rxFrame(msg){
   const setter = el => Object.getOwnPropertyDescriptor((el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : el.tagName === 'SELECT' ? HTMLSelectElement : HTMLInputElement).prototype, 'value').set;
   // Enter in a field: the browser clicks the form's first submit button (so its onClick runs, and a disabled one stops everything). With no button the form is sent
   // only when one field can hold text
-  const enter = f => { const b = [...f.elements].find(e => /^(submit|image)$/.test(e.type)); if (b) return b.disabled || b.click(); if ([...f.elements].filter(e => e.tagName === 'INPUT' && !/^(checkbox|radio|file|hidden|range|color|button|reset)$/.test(e.type)).length < 2) f.requestSubmit(); };
+  const enter = f => { const b = [...f.elements].find(e => /^(submit|image)$/.test(e.type)); if (b) return b.matches(':disabled') || b.click(); if ([...f.elements].filter(e => e.tagName === 'INPUT' && !/^(checkbox|radio|file|hidden|range|color|button|reset)$/.test(e.type)).length < 2) f.requestSubmit(); };
   // the learner's component of that name, or one of the packages' (MemoryRouter, Suspense)
   const component = n => known[n] || ['react', 'react-router', '@tanstack/react-query'].filter(p => L.has(p)).map(p => L.get(p)[n]).find(Boolean);
   const el = (t, ...a) => {
@@ -498,11 +498,11 @@ function rxFrame(msg){
     },
     exports: n => all(load(n ? '/'+n.replace(/^\.?\//, '') : '/'+entry.name, '')),
     $: s => document.querySelector(s), $$: s => [...document.querySelectorAll(s)], text: s => squash((s === undefined ? document.body : find(s)).textContent),
-    click: mine(async s => { const el = find(s); if (el.disabled) return; await act(() => { mouse(el, 'pointerdown'); if (mouse(el, 'mousedown')){ const f = el.closest('a[href],button,input,select,textarea,summary,[tabindex]'); if (f) f.focus(); else leave(); } mouse(el, 'pointerup'); mouse(el, 'mouseup'); el.click(); }); }),
+    click: mine(async s => { const el = find(s); if (el.matches(':disabled')) return; await act(() => { mouse(el, 'pointerdown'); if (mouse(el, 'mousedown')){ const f = el.closest('a[href],button,input,select,textarea,summary,[tabindex]'); if (f) f.focus(); else leave(); } mouse(el, 'pointerup'); mouse(el, 'mouseup'); el.click(); }); }),
     // letter by letter, with the browser's own value setter: React compares the value with the last one it saw, and ignores an event that changed nothing
     type: mine(async (s, v) => {
       const el = find(s), set = setter(el), put = (x, d) => act(() => { set.call(el, x); el.dispatchEvent(new InputEvent('input', {bubbles: true, data: d, inputType: d ? 'insertText' : 'deleteContentBackward'})); });
-      if (el.disabled || el.readOnly) return;
+      if (el.matches(':disabled') || el.readOnly) return;
       if (/^(checkbox|radio)$/.test(el.type)) throw new Error('type() للنص، و checkbox بيتغيّر بـ click()');
       await act(() => el.focus());
       if (el.tagName === 'SELECT') return act(() => { set.call(el, v); el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); });
