@@ -15,7 +15,7 @@ function rxSplit(code, first){
   const out = [];
   let cur = {name: first || 'App.jsx', code: []};
   for (const l of String(code).split('\n')){
-    const m = l.match(/^\/\/\/\/[ \t]+([\w./-]+\.(?:[jt]sx?|css))[ \t]*$/);
+    const m = l.match(/^\/\/\/\/[ \t]+([\w./-]+\.(?:[jt]sx?|css|html|svg|json))[ \t]*$/);
     if (!m){ cur.code.push(l); continue; }
     out.push(cur); cur = {name: m[1].replace(/^\.\//, ''), code: []};
   }
@@ -147,7 +147,7 @@ function rxFrame(msg){
   const renderFail = (e, info) => {
     if (e && e.rxLoop || crash) return;
     line('error', 'Uncaught '+message(e));
-    fail(e && e.rxImport ? {title: 'الاستيراد ده مش موجود', text: e.message, at: e.at || where(e)} : {title: 'الكومبوننت وقع وهو بيترسم، ومفيش error boundary يمسك الغلطة', text: message(e), at: where(e), stack: names(info && info.componentStack).join('\n')});
+    fail(e && e.rxImport ? {title: 'الاستيراد ده مش شغال', text: e.message, at: e.at || where(e)} : {title: 'الكومبوننت وقع وهو بيترسم، ومفيش error boundary يمسك الغلطة', text: message(e), at: where(e), stack: names(info && info.componentStack).join('\n')});
   };
   let compiling = null, broken = null;   // a script the browser itself refuses (Sucrase let it pass) reports here, while it is being added
   window.addEventListener('error', ev => {
@@ -268,6 +268,8 @@ function rxFrame(msg){
   function guard(code, jsx, ts){
     const T = L.parse(code, jsx, ts, false).tokens, tt = L.tt(), add = [], open = [tt.parenL, tt.braceL, tt.bracketL, tt.dollarBraceL, tt.braceBarL], close = [tt.parenR, tt.braceR, tt.bracketR, tt.braceBarR];
     T.forEach((k, i) => {
+      // import.meta exists only in modules, and this file runs inside a function (the parser has already made that import a plain name)
+      if (T[i+1] && T[i+1].type === tt.dot && code.slice(k.start, k.end) === 'import') return add.push([k.start, '__rxMeta', T[i+2].end]);
       if (k.type !== tt._while && k.type !== tt._for || !T[i+1] || T[i+1].type !== tt.parenL) return;
       const semis = [];
       let j = i + 1, d = 0;
@@ -281,10 +283,12 @@ function rxFrame(msg){
       if (a === undefined) return;
       if (code.slice(a, b).replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '').trim()) add.push([a, '__rxG()&&('], [b, ')']); else add.push([a, '__rxG()']);
     });
-    add.sort((x, y) => y[0] - x[0]).forEach(([at, t]) => { code = code.slice(0, at)+t+code.slice(at); });
+    add.sort((x, y) => y[0] - x[0]).forEach(([at, t, to]) => { code = code.slice(0, at)+t+code.slice(to || at); });
     return code;
   }
 
+  // the four values Vite always gives. A VITE_ name is undefined, as it is without an .env file
+  window.__rxMeta = {env: {DEV: true, PROD: false, MODE: 'development', BASE_URL: '/', SSR: false}, url: 'http://localhost:5173/src/'+(files[0] || {}).name};
   const defs = window.__rxD = {};
   let mods = {}, styles = [];
   const syntax = (file, e) => { const m = String(e.message).replace(/^Error transforming [^:]*: /, '').replace(/ \(\d+:\d+\)$/, ''), at = {file, line: e.loc ? e.loc.line : e.line};
@@ -292,7 +296,7 @@ function rxFrame(msg){
     fail({title: 'فيه غلطة في كتابة الكود، فمتشغّلش', text: 'SyntaxError: '+m, at}); };
   function compile(){
     for (const f of files){
-      if (/\.css$/.test(f.name)) continue;
+      if (!isCode(f)) continue;
       const ts = /\.tsx?$/.test(f.name), jsx = !/\.ts$/.test(f.name);
       let out;
       try{ out = L.sucrase().transform(guard(f.code, jsx, ts), {transforms: ['imports'].concat(jsx ? 'jsx' : [], ts ? 'typescript' : []), jsxRuntime: 'automatic', filePath: f.name}).code; }
@@ -320,6 +324,9 @@ function rxFrame(msg){
     const s = make('style'); s.textContent = css; document.head.append(s); styles.push(s);
     return {__esModule: true, default: map};
   }
+  const IMG = /\.(png|jpe?g|gif|webp|avif|svg|ico)$/i, svgURL = t => 'data:image/svg+xml,'+encodeURIComponent(t);
+  // a picture nobody wrote in the box: a grey one with its name on it, so it can't be taken for the real one
+  const noPicture = n => svgURL('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120"><rect x="1" y="1" width="158" height="118" rx="8" fill="#eef1f6" stroke="#8b97a9" stroke-dasharray="5 4"/><text x="80" y="65" text-anchor="middle" font-family="Consolas,Menlo,monospace" font-size="13" fill="#4f5b6e">'+n.replace(/[<&]/g, '')+'</text></svg>');
   function load(spec, from){
     if (!/^\.{0,2}\//.test(spec)){
       const n = spec === 'react-dom/server' ? 'react-dom/server.browser' : spec;
@@ -331,10 +338,17 @@ function rxFrame(msg){
     const path = [];
     (spec[0] === '/' ? spec : from.replace(/[^/]*$/, '')+spec).split('/').forEach(p => { if (p === '..') path.pop(); else if (p && p !== '.') path.push(p); });
     const f = EXT.map(x => byName[path.join('/')+x]).find(Boolean);
+    if (!f && IMG.test(spec)) return {__esModule: true, default: noPicture(spec.replace(/^.*\//, ''))};
     if (!f) throw importFail("'"+spec+"' مش موجود. الملفات اللي هنا: "+files.map(f => f.name).join(' , '), from, spec);
     const m = mods[f.name];
     if (m) return seen(m.exports, spec, from, () => m.done);
     if (/\.css$/.test(f.name)) return (mods[f.name] = {exports: style(f), done: true}).exports;
+    if (/\.svg$/.test(f.name)) return (mods[f.name] = {exports: {__esModule: true, default: svgURL(f.code)}, done: true}).exports;
+    if (/\.json$/.test(f.name)){
+      let v;
+      try{ v = JSON.parse(f.code); }catch(e){ throw importFail("'"+spec+"' مش JSON سليم: "+e.message, from, spec); }
+      return (mods[f.name] = {exports: Object.assign({}, Array.isArray(v) ? {} : v, {__esModule: true, default: v}), done: true}).exports;
+    }
     const mod = mods[f.name] = {exports: {}, done: false};
     defs[f.name](Object.assign(s => load(s, f.name), {all}), mod, mod.exports);
     mod.done = true;
@@ -347,9 +361,28 @@ function rxFrame(msg){
   }}); plain.set(p, ex); return p; };
   // import * as x (and what import() gives) is the module itself: a name it hasn't got is undefined there, and the code goes on
   const all = p => { const m = plain.get(p) || p; return m.__esModule ? m : Object.assign({}, m, {default: m}); };
-  const isCode = f => !/\.css$/.test(f.name), base1 = f => f.name.replace(/^.*\//, '');
-  const entry = files.find(f => isCode(f) && /^(main|index)\./.test(base1(f)) && /\b(createRoot|hydrateRoot)\b/.test(f.code)) || files.find(f => isCode(f) && /^App\./.test(base1(f))) || files.find(isCode);
+  const isCode = f => /\.[jt]sx?$/.test(f.name), base1 = f => f.name.replace(/^.*\//, '');
+  let entry = files.find(f => isCode(f) && /^(main|index)\./.test(base1(f)) && /\b(createRoot|hydrateRoot)\b/.test(f.code)) || files.find(f => isCode(f) && /^App\./.test(base1(f))) || files.find(isCode);
+  /* the page the code runs in: a bare #root, or the box's own index.html (a second root, a missing one, text around it). Its script says where the code starts, as in Vite;
+     a main file that isn't in the box is the usual one, that draws App in #root */
+  let page = null;
+  if (byName['index.html']){
+    page = new DOMParser().parseFromString(byName['index.html'].code, 'text/html');
+    const s = page.querySelector('script[type=module][src]'), inSrc = u => u.replace(/^\.?\/?(src\/)?/, '');
+    if (s) entry = byName[inSrc(s.getAttribute('src'))] || entry; else entry = 'no script';
+    page.querySelectorAll('script').forEach(x => x.remove());
+    page.querySelectorAll('link').forEach(l => { const f = l.relList.contains('stylesheet') && byName[inSrc(l.getAttribute('href') || '')]; if (f) l.replaceWith(make('style', '', f.code)); else l.remove(); });
+  }
+  function open(){
+    const put = (el, from) => { while (el.attributes.length) el.removeAttribute(el.attributes[0].name); for (const a of from) el.setAttribute(a.name, a.value); };
+    document.title = page ? page.title : '';
+    put(document.documentElement, page ? page.documentElement.attributes : [{name: 'lang', value: 'ar'}, {name: 'dir', value: 'rtl'}]);
+    put(document.body, page ? page.body.attributes : []);
+    document.body.replaceChildren(...page ? page.body.cloneNode(true).childNodes : [Object.assign(document.createElement('div'), {id: 'root'})]);
+    if (page) page.head.querySelectorAll('style').forEach(s => { s = s.cloneNode(true); document.head.append(s); styles.push(s); });
+  }
   function start(){
+    if (entry === 'no script') return fail({title: 'index.html مفيهوش سطر بيشغّل الكود، فالصفحة هتفضل زي ما هي', text: '<script type="module" src="/src/main.jsx"></script>', at: {file: 'index.html'}});
     if (!entry) return fail({title: 'مفيش كود يتشغّل', text: 'App.jsx is empty'});
     try{
       const ex = load('/'+entry.name, '');
@@ -361,12 +394,13 @@ function rxFrame(msg){
     }catch(e){
       if (e && e.rxLoop) return;
       line('error', 'Uncaught '+message(e));
-      fail(e && e.rxImport ? {title: 'الاستيراد ده مش موجود', text: e.message, at: e.at} : {title: 'الكود وقع قبل ما الكومبوننت يترسم', text: message(e), at: where(e)});
+      fail(e && e.rxImport ? {title: 'الاستيراد ده مش شغال', text: e.message, at: e.at} : {title: 'الكود وقع قبل ما الكومبوننت يترسم', text: message(e), at: where(e)});
     }
   }
   function size(){ const b = document.body, r = document.createRange(); r.selectNodeContents(b); return Math.ceil(Math.max(b.offsetHeight, r.getBoundingClientRect().bottom + scrollY + 16)); }
 
   if (!probe){
+    if (page) open();
     if (compile()) start();
     if (msg.auto && window.ResizeObserver) new ResizeObserver(() => send({h: size()})).observe(document.body);
     // ready = the first picture is on the screen
@@ -398,9 +432,10 @@ function rxFrame(msg){
     for (const id of timers) clearTimeout(id);
     timers.clear();
     heard.splice(0).forEach(([o, t, h, x]) => o.removeEventListener(t, h, x));
-    document.body.replaceChildren(Object.assign(document.createElement('div'), {id: 'root'}));
     libs();
-    styles.forEach(s => s.remove()); styles = []; mods = {}; played = null; crash = null; errs = []; stopped = false; t0 = 0; indent = 0;
+    styles.forEach(s => s.remove()); styles = []; mods = {};
+    open();
+    played = null; crash = null; errs = []; stopped = false; t0 = 0; indent = 0;
     if (!reload){ lines = []; localStorage.clear(); for (const k in counts) delete counts[k]; }
     sessionStorage.clear();
     await act(start);
@@ -603,7 +638,7 @@ function jsxHi(code, css){
   }
   return out+arBdi(code.slice(at));
 }
-const rxCode = files => files.map(f => termHTML('', shell, true, f.name).replace('class="term"', 'class="term os tcode rx-code"').replace(/<pre>[\s\S]*<\/pre>/, () => '<pre class="wrap">'+jsxHi(f.code, /\.css$/.test(f.name))+'</pre>')).join('');
+const rxCode = files => files.map(f => termHTML('', shell, true, f.name).replace('class="term"', 'class="term os tcode rx-code"').replace(/<pre>[\s\S]*<\/pre>/, () => '<pre class="wrap">'+(/\.(html|svg|json)$/.test(f.name) ? arBdi(f.code) : jsxHi(f.code, /\.css$/.test(f.name)))+'</pre>')).join('');
 /* ~~~react (the code, then the result) and ~~~reactview (the result only) */
 function reactHTML(code, title, only){
   const o = Object.assign(rxTitle(title), {code}), name = o.name || 'النتيجة', bare = name.split('[[').join('').split(']]').join('');
