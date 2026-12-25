@@ -3088,6 +3088,1442 @@ export default function App() {
           ],
           sol: R`واحد بس: الضغطة العادية بتمسح الباقي وتعلّم اللي تحت الماوس. ومن غير [[value]] الـ Console طبع اسم الفرع، و [[Number]] بتاعته [[NaN]]، فـ [[find]] مرجّعتش حاجة والصفحة وقعت على [[branch.name]].`,
           ref: [{ t: "React: <select>", url: "https://react.dev/reference/react-dom/components/select" }, { t: "React: <option>", url: "https://react.dev/reference/react-dom/components/option" }, { t: "MDN: <select>", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/select" }, { t: "MDN: selectedOptions", url: "https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectElement/selectedOptions" }]
+        },
+        {
+          cmd: "خصائص input و textarea",
+          title: "readOnly و disabled و autoFocus و capture: اللي React بيزوّده على خانات HTML",
+          learn: R`تقفل خانة من غير ما قيمتها تضيع وقت الإرسال، وتدّي لكل خانة اسم بيتسمع، وتكتب [[<textarea>]] بمقاسها وقيمتها الأولى، وتعرف امتى [[autoFocus]] يساعد وامتى يضايق، وتتابع اللي المستخدم محدده.`,
+          out: R`فورم فيه سعر محدش يعدّله وبيوصل، وملحوظة بتعدّ المحدد منها، وصندوق رد بيفتح والمؤشر جواه.`,
+          pre: [{ to: "react/uncontrolled و FormData", why: R`مين بيوصل وقت الإرسال` }, { to: "react/select", why: R`القايمة ملهاش [[readOnly]]` }],
+          desc: R`أغلب خصائص الخانات في React هي نفس خصائص HTML، بأسامي camelCase: [[readOnly]] و [[autoFocus]] و [[maxLength]]. فيه كام واحدة بتفرق: خانة مقفولة بطريقتين نتيجتهم عكس بعض، و [[<textarea>]] بتاخد كلامها من خاصية مش من جواها، و [[onSelect]] بيسمع أكتر من المتصفح.`,
+          example: R`<form onSubmit={handleSubmit}>
+  <label>السعر <input name="price" value={price} readOnly /></label>
+  <label>كود الخصم <input name="code" disabled={!hasCode} /></label>
+  <label>
+    ملحوظة
+    <textarea name="note" rows={4} defaultValue={saved.note} />
+  </label>
+  <button>احجز</button>
+</form>`,
+          try: R`في صندوق المشكلة بدّل [[disabled]] بتاعة السعر بـ [[readOnly]] وابعت تاني. وبعدها امشي في الفورم بزرار Tab: بيقف على مين؟`,
+          flag: "script",
+          deep: {
+            why: R`«مقفولة» كلمة واحدة وليها معنيين: «الخانة دي مش ليك دلوقتي» و«بص عليها ومتعدّلهاش». المتصفح عنده خاصية لكل معنى، والفرق بيبان عند السيرفر.`,
+            how: R`React بتكتب الخصائص دي على العنصر، والمتصفح هو اللي بينفّذ. الاستثناء [[autoFocus]]: React بتنادي [[focus()]] بنفسها أول ما الخانة تتحط في الصفحة، ومبتكتبش الخاصية في الـ HTML.`,
+            when: R`[[disabled]] لحاجة مش متاحة دلوقتي أو ملهاش معنى. و [[readOnly]] لقيمة محسوبة لازم تتشاف وتوصل.`,
+            mistakes: R`[[disabled]] على خانة السيرفر محتاجها (المشكلة). و [[readOnly]] على checkbox (قسم ١). و placeholder مكان الـ label (قسم ٢). وكلام جوه [[<textarea>]] (قسم ٣). و [[autoFocus]] على خانة في نص صفحة (قسم ٤).`
+          },
+          teach: R`## المشكلة: السعر ظاهر على الشاشة، والسيرفر مستلمش سعر
+
+السعر محسوب ومحدش المفروض يعدّله، فحد حط [[disabled]] عليه. ابعت وبص على الـ Console:
+
+~~~react 200 ابعت واقرا الـ Console App.jsx
+export default function App() {
+  function handleSubmit(e) {
+    e.preventDefault()
+    console.log(JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))))
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم <input name="name" defaultValue="منى" /></label></p>
+      <p><label>السعر <input name="price" value="300" disabled /></label></p>
+      <p><label>رقم الدور <input name="number" value="12" readOnly /></label></p>
+      <button>احجز</button>
+    </form>
+  )
+}
+~~~
+
+~~~text الـ Console
+{"name":"منى","number":"12"}
+~~~
+
+الدور وصل، والسعر **مش موجود خالص**، ومن غير ولا رسالة. الخانتين مقفولين، بس كل واحدة بطريقة.
+
+---
+
+## ١. مقفولة إزاي: [[readOnly]] ولا [[disabled]]؟
+
+| | [[readOnly]] | [[disabled]] |
+|---|---|---|
+| المستخدم يكتب فيها | لأ | لأ |
+| توصل وقت الإرسال | **آه** | **لأ** |
+| Tab بيقف عليها، والكلام بيتنسخ | آه | Tab بيعدّيها |
+| شكلها | عادي | باهتة |
+| المعنى | «اقرا ومتعدّلش» | «مش متاحة دلوقتي» |
+| تنفع على | خانات الكتابة و [[<textarea>]] | أي خانة، وأي زرار |
+
+- [[readOnly]] مبتقفلش الـ checkbox: بيتعلّم عادي، و React مش هتقول حاجة. ومش موجودة على [[<select>]]. لو عايز تعرض واحد منهم من غير تعديل، اكتبه كلام، وحط قيمته في [[<input type="hidden">]].
+- [[readOnly]] مع [[required]] وفاضية بتتبعت: المتصفح مبيفحصش خانة المستخدم ميقدرش يصلّحها.
+- الاتنين للراحة، مش للأمان. أي حد يقدر يغيّر السعر من DevTools، فالسيرفر بيحسبه بنفسه.
+
+---
+
+## ٢. اسم لكل خانة: [[<label>]]، مش placeholder
+
+اكتب حرف في كل خانة. وبعدها دوس على كلمة «الموبايل» اللي تحت:
+
+~~~react 180 أنهي واحدة لسه عارف هي إيه؟ App.jsx
+export default function App() {
+  return (
+    <main>
+      <p><input placeholder="الموبايل" /></p>
+      <p><label>الموبايل <input type="tel" /></label></p>
+      <p><label>ملحوظة <textarea /></label></p>
+    </main>
+  )
+}
+~~~
+
+الـ placeholder اختفى مع أول حرف، ومحدش عارف الخانة دي بتاعة إيه. الـ [[<label>]] فضل، والضغط عليه بينقلك للخانة (مساحة أكبر للصوابع)، وقارئ الشاشة بيقول اسمه أول ما تدخلها. خلّي الـ placeholder للمثال: «0100…».
+
+لو الـ label مينفعش يلف الخانة، بيتربطوا بـ [[id]]، وده الدرس الجاي.
+
+---
+
+## ٣. الـ [[<textarea>]]: مقاس، وقيمة أولى
+
+في HTML الكلام بيتكتب بين الوسمين. في React هي خانة زي غيرها: [[defaultValue]] أو [[value]].
+
+~~~react 230 مقاسها وكلامها الأول App.jsx
+export default function App() {
+  return (
+    <main>
+      <p>
+        <label>
+          رسالة التأكيد<br />
+          <textarea rows={4} cols={34} style={{ resize: 'vertical' }} defaultValue={'أهلًا منى\nميعادك بكرة الساعة 5'} />
+        </label>
+      </p>
+      <p><label>بين الوسمين <textarea>ميعادك بكرة</textarea></label></p>
+    </main>
+  )
+}
+~~~
+
+- [[rows]] عدد السطور، و [[cols]] العرض بالحروف تقريبًا. من غيرهم ٢ و ٢٠.
+- المستخدم بيقدر يكبّرها من ركنها. [[resize: 'vertical']] بتخلّيها لتحت بس، و [['none']] بتمنعه خالص، وده غالبًا بيضايق.
+- الكلام اللي بين الوسمين ظهر، ومعاه تحذير. الـ docs بتقول إنه مش مدعوم، فمتبنيش عليه:
+
+~~~text الـ Console
+Use the $__btdefaultValue$__bt or $__btvalue$__bt
+props instead of setting children
+on <textarea>.
+~~~
+
+---
+
+## ٤. المؤشر بيبدأ منين: [[autoFocus]]
+
+~~~react 200 دوس رد واكتب على طول App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
+  return (
+    <main>
+      <p>منى: الميعاد ينفع يتأجل؟</p>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اقفل' : 'رد'}</button>
+      {isOpen && <p><label>ردك <textarea autoFocus rows={2} /></label></p>}
+    </main>
+  )
+}
+~~~
+
+[[autoFocus]] بيشتغل مرة: لما الخانة **تدخل الصفحة**. هنا مفيد: المستخدم داس «رد»، فطبيعي يكتب. إنما على صفحة بتفتح، قارئ الشاشة بينط فوق العنوان والشرح، والكيبورد على الموبايل ممكن يغطي نص الشاشة. لو على كذا خانة، آخر واحدة بتكسب. والنقل لخانة في أي وقت تاني محتاج ref (درس «useRef»).
+
+---
+
+## ٥. المستخدم محدّد إيه: [[onSelect]]
+
+اكتب، وحدّد كلمة بالماوس أو بـ Shift والأسهم:
+
+~~~react 210 حدّد كلمة App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [note, setNote] = useState('تليفون الصبح بس')
+  const [range, setRange] = useState([0, 0])
+  const [start, end] = range
+
+  return (
+    <main>
+      <label>
+        ملحوظة<br />
+        <textarea
+          value={note}
+          onChange={e => setNote(e.target.value)}
+          onSelect={e => setRange([e.target.selectionStart, e.target.selectionEnd])}
+        />
+      </label>
+      <p>{note.length} حرف، المؤشر عند {end}{end > start && '، محدّد: ' + note.slice(start, end)}</p>
+    </main>
+  )
+}
+~~~
+
+[[selectionStart]] و [[selectionEnd]] مكان أول التحديد وآخره. في React الحدث ده بيتنادى كمان لما المؤشر يتنقل من غير تحديد، وبعد كل حرف، عشان كده رقم المؤشر ماشي معاك.
+
+---
+
+## الخلاصة
+
+| عايز | تكتب |
+|---|---|
+| قيمة تتشاف وتوصل | [[readOnly]] |
+| خانة مش متاحة | [[disabled]]، ومش هتوصل |
+| اسم الخانة | [[<label>]] حواليها |
+| كلام أول في textarea | [[defaultValue]] |
+| المؤشر في خانة لسه ظاهرة | [[autoFocus]] |
+| اللي متحدد | [[onSelect]] و [[selectionStart]] و [[selectionEnd]] |
+
+---
+
+## للرجوع: باقي الخصائص
+
+### [[multiple]] و [[capture]]: كذا ملف، والكاميرا
+
+[[<input type="file" multiple>]] بيسمح بكذا ملف، وبتقراهم بـ [[getAll]]. ومع [[type="email"]] بيسمح بكذا إيميل بينهم فاصلة، وبيوصلوا نص واحد. و [[capture="environment"]] مع [[accept="image/*"]] بيفتح كاميرا الموبايل الورانية بدل الصور ([["user"]] القدامية). الكمبيوتر بيتجاهلها، والسلوك على الموبايل من MDN: مجربناهوش هنا.
+
+### [[onInput]]: توأم [[onChange]]
+
+في React الاتنين بيتنادوا مع كل حرف، و [[onInput]] قبلها بلحظة. اكتب [[onChange]]: هي المتعارف عليها، والتحذيرات بتدوّر عليها.
+
+### مفيش كلام جوه [[<input>]]
+
+[[<input>]] ملهاش وسم قفل، فلو كتبت جواها الصفحة بتقع:
+
+~~~react 170 crash App.jsx
+export default function App() {
+  return <input>الاسم</input>
+}
+~~~`,
+          lines: [
+            R`الفورم، والإرسال بيتسمع عليه.`,
+            R`محسوب: يتقري ومبيتعدّلش، وبيوصل.`,
+            R`مقفولة لحد ما يقول معاه كود، ومبتوصلش وهي مقفولة.`,
+            R`الاسم حوالين الخانة.`,
+            R`الكلام اللي بيتقري.`,
+            R`٤ سطور، وبتبدأ باللي محفوظ.`,
+            R`قفلة الـ label.`,
+            R`زرار الإرسال.`,
+            R`قفلة الفورم.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** المستخدم داس على خانة الاسم، وبعدها زرار Tab كذا مرة لحد الزرار، وداس Enter. (١) Tab هيقف على مين بالترتيب؟ (٢) إيه اللي هيوصل؟ (من قسم ١ وللرجوع)
+
+~~~jsx
+<input name="name" defaultValue="كريم" />
+<input name="price" readOnly defaultValue="250" />
+<input name="branch" disabled defaultValue="النخيل" />
+<input name="code" readOnly required />
+<input name="emails" type="email" multiple defaultValue="a@example.com,b@example.com" />
+<textarea name="note" disabled defaultValue="الصبح" />
+<button>ابعت</button>
+~~~`,
+              done: R`سطرين: ترتيب الوقوف، والأسامي اللي وصلت بقيمها.`,
+              sol: R`~~~react 250 App.jsx
+export default function App() {
+  function handleSubmit(e) {
+    e.preventDefault()
+    for (const [name, value] of new FormData(e.currentTarget)) console.log(name + ': ' + (value || '(فاضية)'))
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><input name="name" defaultValue="كريم" /> <input name="price" readOnly defaultValue="250" /></p>
+      <p><input name="branch" disabled defaultValue="النخيل" /> <input name="code" readOnly required /></p>
+      <p><input name="emails" type="email" multiple defaultValue="a@example.com,b@example.com" /></p>
+      <p><textarea name="note" disabled defaultValue="الصبح" /></p>
+      <button>ابعت</button>
+    </form>
+  )
+}
+~~~
+
+~~~text الـ Console
+name: كريم
+price: 250
+code: (فاضية)
+emails: a@example.com,b@example.com
+~~~
+
+- **Tab:** السعر، الكود، الإيميلات، الزرار. عدّى الفرع والملحوظة لأنهم [[disabled]].
+- **وصل:** أربعة. و [[code]] فاضية ومعاها [[required]]، والفورم اتبعت برضه: المتصفح مبيفحصش [[readOnly]].
+- [[emails]] قيمة واحدة فيها فاصلة، مش قيمتين. [[getAll('emails')]] بترجّع عنصر واحد، فقسّمها بـ [[split(',')]].` },
+            { lvl: "سريع", t: R`**صندوق الرد:** فيه ٤ مشاكل: الـ textarea ملهاش اسم يتسمع، وتوقيعها مكتوب بين الوسمين فالـ Console أحمر، ولما أدوس «رد» لازم أدوس تاني جواها، وارتفاعها سطرين والمطلوب ٥ سطور. وبعد «ابعت» الرد بيظهر في القايمة والصندوق يقفل. (من قسم ٢ و ٣ و ٤)`,
+              done: R`دوست «رد» وكتبت على طول، والتوقيع موجود من الأول وينفع يتعدّل، والـ Console نضيف.`,
+              work: { react: true, h: 240, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [replies, setReplies] = useState([])
+  const [isOpen, setIsOpen] = useState(false)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    setReplies([...replies, new FormData(e.currentTarget).get('reply')])
+    setIsOpen(false)
+  }
+
+  return (
+    <main>
+      <ul>{replies.map((r, i) => <li key={i}>{r}</li>)}</ul>
+      <button id="open" onClick={() => setIsOpen(true)}>رد</button>
+      {isOpen && (
+        <form onSubmit={handleSubmit}>
+          <p>ردك</p>
+          <textarea name="reply">شكرًا، عيادة النخيل</textarea>
+          <button id="send">ابعت</button>
+        </form>
+      )}
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`دوست «رد»: المؤشر جوه الـ textarea على طول`, run: R`if (!$('#open')) return false; if ($('textarea')) return false; await click('#open'); await wait(30); return !!$('textarea') && document.activeElement === $('textarea')` },
+                  { say: R`ليها label فيه «ردك»، وارتفاعها ٥ سطور`, run: R`if (!$('#open')) return false; await click('#open'); const t = $('textarea'); return !!t && t.labels.length === 1 && t.labels[0].textContent.includes('ردك') && t.rows === 5` },
+                  { say: R`بدأت بالتوقيع، وبتتعدّل حرف حرف`, run: R`if (!$('#open')) return false; await click('#open'); const t = $('textarea'); if (!t) return false; const first = t.value.trim() === 'شكرًا، عيادة النخيل'; await type(t, 'تمام، بكرة'); return first && $('textarea').value === 'تمام، بكرة'` },
+                  { say: R`بعته: ظهر في القايمة والصندوق قفل، ولما فتحته تاني بدأ بالتوقيع، والـ Console من غير أحمر`, run: R`if (!$('#open')) return false; await click('#open'); if (!$('textarea')) return false; await type('textarea', 'تمام، بكرة'); await click('#send'); await wait(30); const a = $$('li').length === 1 && text('li') === 'تمام، بكرة' && !$('textarea'); await click('#open'); return a && $('textarea').value.trim() === 'شكرًا، عيادة النخيل' && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "value من غير onChange: التوقيع مبيتعدّلش", code: R`import { useState } from 'react'
+export default function App() {
+  const [replies, setReplies] = useState([]), [isOpen, setIsOpen] = useState(false)
+  function handleSubmit(e) { e.preventDefault(); setReplies([...replies, new FormData(e.currentTarget).get('reply')]); setIsOpen(false) }
+  return <main><ul>{replies.map((r, i) => <li key={i}>{r}</li>)}</ul><button id="open" onClick={() => setIsOpen(true)}>رد</button>{isOpen && <form onSubmit={handleSubmit}><label>ردك <textarea autoFocus rows={5} name="reply" value="شكرًا، عيادة النخيل" /></label><button id="send">ابعت</button></form>}</main>
+}` },
+                  { why: "placeholder بدل القيمة الأولى والاسم", code: R`import { useState } from 'react'
+export default function App() {
+  const [replies, setReplies] = useState([]), [isOpen, setIsOpen] = useState(false)
+  function handleSubmit(e) { e.preventDefault(); setReplies([...replies, new FormData(e.currentTarget).get('reply')]); setIsOpen(false) }
+  return <main><ul>{replies.map((r, i) => <li key={i}>{r}</li>)}</ul><button id="open" onClick={() => setIsOpen(true)}>رد</button>{isOpen && <form onSubmit={handleSubmit}><p>ردك</p><textarea autoFocus rows={5} name="reply" placeholder="شكرًا، عيادة النخيل" /><button id="send">ابعت</button></form>}</main>
+}` },
+                  { why: "الفورم موجود من الأول ومستخبي بـ hidden: autoFocus اشتغل بدري", code: R`import { useState } from 'react'
+export default function App() {
+  const [replies, setReplies] = useState([]), [isOpen, setIsOpen] = useState(false)
+  function handleSubmit(e) { e.preventDefault(); setReplies([...replies, new FormData(e.currentTarget).get('reply')]); setIsOpen(false) }
+  return <main><ul>{replies.map((r, i) => <li key={i}>{r}</li>)}</ul><button id="open" onClick={() => setIsOpen(true)}>رد</button><form hidden={!isOpen} onSubmit={handleSubmit}><label>ردك <textarea autoFocus rows={5} name="reply" defaultValue="شكرًا، عيادة النخيل" /></label><button id="send">ابعت</button></form></main>
+}` },
+                  { why: "autoFocus على زرار الإرسال", code: R`import { useState } from 'react'
+export default function App() {
+  const [replies, setReplies] = useState([]), [isOpen, setIsOpen] = useState(false)
+  function handleSubmit(e) { e.preventDefault(); setReplies([...replies, new FormData(e.currentTarget).get('reply')]); setIsOpen(false) }
+  return <main><ul>{replies.map((r, i) => <li key={i}>{r}</li>)}</ul><button id="open" onClick={() => setIsOpen(true)}>رد</button>{isOpen && <form onSubmit={handleSubmit}><label>ردك <textarea autoFocus rows={5} name="reply" defaultValue="شكرًا، عيادة النخيل" /></label><button autoFocus id="send">ابعت</button></form>}</main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+function Reply({ onSend }) {
+  const [reply, setReply] = useState('شكرًا، عيادة النخيل')
+  return <form onSubmit={e => { e.preventDefault(); onSend(reply) }}><label htmlFor="reply">ردك</label><textarea id="reply" autoFocus rows="5" value={reply} onChange={e => setReply(e.target.value)} /><button id="send">ابعت</button></form>
+}
+export default function App() {
+  const [replies, setReplies] = useState([])
+  const [isOpen, setIsOpen] = useState(false)
+  return <main><ul>{replies.map((r, i) => <li key={i}>{r}</li>)}</ul><button id="open" onClick={() => setIsOpen(true)}>رد</button>{isOpen ? <Reply onSend={r => { setReplies(old => [...old, r]); setIsOpen(false) }} /> : null}</main>
+}`] },
+              sol: R`~~~react 240 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [replies, setReplies] = useState([])
+  const [isOpen, setIsOpen] = useState(false)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    setReplies([...replies, new FormData(e.currentTarget).get('reply')])
+    setIsOpen(false)
+  }
+
+  return (
+    <main>
+      <ul>{replies.map((r, i) => <li key={i}>{r}</li>)}</ul>
+      <button id="open" onClick={() => setIsOpen(true)}>رد</button>
+      {isOpen && (
+        <form onSubmit={handleSubmit}>
+          <p><label>ردك<br />
+            <textarea name="reply" rows={5} autoFocus defaultValue="شكرًا، عيادة النخيل" />
+          </label></p>
+          <button id="send">ابعت</button>
+        </form>
+      )}
+    </main>
+  )
+}
+~~~
+
+- «ردك» كانت فقرة جنب الخانة، والعين بتربطهم. قارئ الشاشة لأ. [[<label>]] حوالين الخانة هو الربط.
+- [[autoFocus]] شغال لأن الفورم **بيدخل الصفحة** مع الضغطة. لو كان موجود ومستخبي بـ [[hidden]]، كان دوره راح من أول ما الصفحة فتحت.
+- [[defaultValue]] بدل الكلام بين الوسمين: نفس الشكل من غير تحذير، وبيتعدّل.
+- كل فتحة بتعمل خانة جديدة، فبتبدأ بالتوقيع.` },
+            { lvl: "تطبيق", t: R`**ملخص الحجز مبيوصلش كامل:** تلات شكاوي. السعر مبيوصلش. الفرع (اتحدد من لينك، ومقفول) مبيوصلش. و«وافقت على الشروط» متعلّمة ومحدش المفروض يشيلها، بس بتتشال. خلّي التلاتة ظاهرين ومحدش يقدر يغيّرهم، ويوصلوا مع الاسم. (من قسم ١)`,
+              done: R`وصل [[name]] و [[price]] و [[branch=nakheel]] و [[terms=on]]، ومفيش حاجة منهم بتتغيّر بالماوس أو الكيبورد.`,
+              work: { react: true, h: 240, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App({ price = 300, branch = 'nakheel' }) {
+  const [sent, setSent] = useState(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    setSent(Object.fromEntries(new FormData(e.currentTarget)))
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم <input name="name" /></label></p>
+      <p><label>السعر <input name="price" value={price} disabled /></label></p>
+      <p><label>الفرع <select name="branch" defaultValue={branch} disabled>
+        <option value="nakheel">النخيل</option>
+        <option value="midan">الميدان</option>
+      </select></label></p>
+      <p><label><input type="checkbox" name="terms" defaultChecked readOnly /> وافقت على الشروط</label></p>
+      <button>احجز</button>
+      <pre id="sent">{sent && JSON.stringify(sent)}</pre>
+    </form>
+  )
+}`,
+                checks: [
+                  { say: R`«احجز» وصّل الأربعة: الاسم، و 300، و nakheel، و on`, run: R`if (!$('[name=name]') || !$('button')) return false; await type('[name=name]', 'منى'); await click('button'); await wait(20); const s = JSON.parse(text('#sent') || '{}'); return s.name === 'منى' && String(s.price) === '300' && s.branch === 'nakheel' && s.terms === 'on'` },
+                  { say: R`السعر واسم الفرع وجملة الموافقة ظاهرين قدام المستخدم`, run: R`const vis = e => e && e.type !== 'hidden' && e.getClientRects().length > 0; const words = document.querySelector('main, form, #root').innerText || ''; const price = words.includes('300') || $$('input').some(i => vis(i) && i.value === '300'); const branch = [...$$('select')].some(s => vis(s) && s.value === 'nakheel') ? $$('select').every(s => s.value === 'nakheel') : words.includes('النخيل'); return price && branch && words.includes('وافقت')` },
+                  { say: R`مفيش حاجة منهم تتغيّر: ولا كتابة في السعر، ولا اختيار فرع تاني، ولا شيل للعلامة`, run: R`const open = e => !e.disabled && !e.readOnly; if ($$('input,textarea').some(i => i.type !== 'hidden' && i.type !== 'checkbox' && i.name !== 'name' && open(i))) return false; if ($$('select').some(s => !s.disabled)) return false; const box = $$('input[type=checkbox]'); for (const b of box) if (!b.disabled) { await click(b); if (!b.checked) return false } await type('[name=name]', 'منى'); await click('button'); await wait(20); return JSON.parse(text('#sent') || '{}').terms === 'on'` },
+                  { say: R`سعر وفرع تانيين جايين من برّه: وصلوا هما، والـ Console من غير أحمر`, run: R`const q = await render('App', { price: 450, branch: 'midan' }); if (!q || !q.querySelector('button')) return false; await click(q.querySelector('button')); await wait(20); const s = JSON.parse(q.querySelector('#sent')?.textContent || '{}'); return String(s.price) === '450' && s.branch === 'midan' && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "شال disabled من القايمة: الفرع وصل، وبيتغيّر", code: R`import { useState } from 'react'
+export default function App({ price = 300, branch = 'nakheel' }) {
+  const [sent, setSent] = useState(null)
+  return <form onSubmit={e => { e.preventDefault(); setSent(Object.fromEntries(new FormData(e.currentTarget))) }}><input name="name" /><input name="price" value={price} readOnly /><select name="branch" defaultValue={branch}><option value="nakheel">النخيل</option><option value="midan">الميدان</option></select><p>وافقت على الشروط</p><input type="hidden" name="terms" value="on" /><button>احجز</button><pre id="sent">{sent && JSON.stringify(sent)}</pre></form>
+}` },
+                  { why: "disabled على الـ checkbox: مقفول ومبيوصلش", code: R`import { useState } from 'react'
+export default function App({ price = 300, branch = 'nakheel' }) {
+  const [sent, setSent] = useState(null)
+  return <form onSubmit={e => { e.preventDefault(); setSent(Object.fromEntries(new FormData(e.currentTarget))) }}><input name="name" /><input name="price" value={price} readOnly /><p>{branch === 'nakheel' ? 'النخيل' : 'الميدان'}</p><input type="hidden" name="branch" value={branch} /><label><input type="checkbox" name="terms" defaultChecked disabled /> وافقت على الشروط</label><button>احجز</button><pre id="sent">{sent && JSON.stringify(sent)}</pre></form>
+}` },
+                  { why: "كله hidden: وصل، والمستخدم مش شايف هيدفع كام", code: R`import { useState } from 'react'
+export default function App({ price = 300, branch = 'nakheel' }) {
+  const [sent, setSent] = useState(null)
+  return <form onSubmit={e => { e.preventDefault(); setSent(Object.fromEntries(new FormData(e.currentTarget))) }}><input name="name" /><input type="hidden" name="price" value={price} /><input type="hidden" name="branch" value={branch} /><input type="hidden" name="terms" value="on" /><button>احجز</button><pre id="sent">{sent && JSON.stringify(sent)}</pre></form>
+}` },
+                  { why: "القيم مكتوبة بالإيد في handleSubmit", code: R`import { useState } from 'react'
+export default function App({ price = 300, branch = 'nakheel' }) {
+  const [sent, setSent] = useState(null)
+  return <form onSubmit={e => { e.preventDefault(); setSent({ ...Object.fromEntries(new FormData(e.currentTarget)), price: 300, branch: 'nakheel', terms: 'on' }) }}><input name="name" /><input value={price} disabled /><select value={branch} disabled><option value="nakheel">النخيل</option><option value="midan">الميدان</option></select><label><input type="checkbox" checked disabled /> وافقت على الشروط</label><button>احجز</button><pre id="sent">{sent && JSON.stringify(sent)}</pre></form>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App({ price = 300, branch = 'nakheel' }) {
+  const [sent, setSent] = useState(null)
+  function handleSubmit(e) { e.preventDefault(); setSent({ name: new FormData(e.currentTarget).get('name'), price, branch, terms: 'on' }) }
+  return <form onSubmit={handleSubmit}><label>الاسم <input name="name" /></label><p>السعر {price}</p><select value={branch} disabled><option value="nakheel">النخيل</option><option value="midan">الميدان</option></select><label><input type="checkbox" checked disabled /> وافقت على الشروط</label><button>احجز</button><pre id="sent">{sent && JSON.stringify(sent)}</pre></form>
+}`] },
+              sol: R`~~~react 240 App.jsx
+import { useState } from 'react'
+
+const branchNames = { nakheel: 'النخيل', midan: 'الميدان' }
+
+export default function App({ price = 300, branch = 'nakheel' }) {
+  const [sent, setSent] = useState(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    setSent(Object.fromEntries(new FormData(e.currentTarget)))
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم <input name="name" /></label></p>
+      <p><label>السعر <input name="price" value={price} readOnly /></label></p>
+      <p>الفرع: <strong>{branchNames[branch]}</strong></p>
+      <input type="hidden" name="branch" value={branch} />
+      <p>وافقت على الشروط ✓</p>
+      <input type="hidden" name="terms" value="on" />
+      <button>احجز</button>
+      <pre id="sent">{sent && JSON.stringify(sent)}</pre>
+    </form>
+  )
+}
+~~~
+
+- السعر خانة كتابة، فكلمة واحدة بتحلّه: [[readOnly]] بدل [[disabled]].
+- الفرع والموافقة مش خانات كتابة، و [[readOnly]] ملهاش أثر عليهم. فبقوا كلام للعين، وخانة [[hidden]] للإرسال.
+- حل تاني سليم: تسيبهم [[disabled]]، وتاخد قيمهم في [[handleSubmit]] من الـ props مش من [[FormData]].
+- كل ده بيتغيّر من DevTools في ثانية. السيرفر هو اللي بيقول السعر كام.` },
+            { lvl: "تطبيق", t: R`**علّم الكلمة المهمة:** ملحوظة لموظف الاستقبال. المستخدم يحدد كلمة، والزرار يبقى «علّم: الكلمة»، ولما يدوسه تتحط بين نجمتين [[*كده*]]. من غير تحديد الزرار مقفول. (من قسم ٥)`,
+              done: R`حدّدت كلمة في نص الجملة وعلّمتها: هي بس اللي بقت بين نجمتين، والباقي زي ما هو.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [note, setNote] = useState('حساسية من البنج')
+
+  return (
+    <main>
+      <p><label>ملحوظة<br />
+        <textarea value={note} onChange={e => setNote(e.target.value)} />
+      </label></p>
+      <button disabled>علّم</button>
+      <p id="out">{note}</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`من غير تحديد: الزرار مقفول، حتى لو المؤشر جوه الخانة`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; const a = $('button').disabled; await sel(3, 3); return a && $('button').disabled` },
+                  { say: R`حدّدت «البنج»: الزرار اتفتح ومكتوب عليه «علّم: البنج»`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; await sel(10, 15); return !$('button').disabled && text('button').includes('علّم') && text('button').includes('البنج')` },
+                  { say: R`دوسته: «حساسية من *البنج*»`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; await sel(10, 15); await click('button'); await wait(20); return $('textarea').value === 'حساسية من *البنج*' && text('#out') === 'حساسية من *البنج*'` },
+                  { say: R`كلمة متكررة: التانية هي اللي اتعلّمت، والزرار بيتقفل بعدها`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; await type('textarea', 'بنج لا بنج'); await sel(7, 10); await click('button'); await wait(20); return $('textarea').value === 'بنج لا *بنج*' && $('button').disabled` }
+                ],
+                bad: [
+                  { why: "replace بالكلمة: بيعلّم أول واحدة، مش اللي اتحددت", code: R`import { useState } from 'react'
+export default function App() {
+  const [note, setNote] = useState('حساسية من البنج'), [picked, setPicked] = useState('')
+  return <main><textarea value={note} onChange={e => setNote(e.target.value)} onSelect={e => setPicked(e.target.value.slice(e.target.selectionStart, e.target.selectionEnd))} /><button disabled={!picked} onClick={() => { setNote(note.replace(picked, '*' + picked + '*')); setPicked('') }}>علّم: {picked}</button><p id="out">{note}</p></main>
+}` },
+                  { why: "التحديد مبيتصفّرش: دوسة تانية بتعلّم حروف غلط", code: R`import { useState } from 'react'
+export default function App() {
+  const [note, setNote] = useState('حساسية من البنج'), [[a, b], setRange] = useState([0, 0])
+  return <main><textarea value={note} onChange={e => setNote(e.target.value)} onSelect={e => setRange([e.target.selectionStart, e.target.selectionEnd])} /><button disabled={a === b} onClick={() => setNote(note.slice(0, a) + '*' + note.slice(a, b) + '*' + note.slice(b))}>علّم: {note.slice(a, b)}</button><p id="out">{note}</p></main>
+}` },
+                  { why: "نجمة واحدة: نسي اللي بعد التحديد", code: R`import { useState } from 'react'
+export default function App() {
+  const [note, setNote] = useState('حساسية من البنج'), [[a, b], setRange] = useState([0, 0])
+  return <main><textarea value={note} onChange={e => setNote(e.target.value)} onSelect={e => setRange([e.target.selectionStart, e.target.selectionEnd])} /><button disabled={a === b} onClick={() => { setNote(note.slice(0, a) + '*' + note.slice(a)); setRange([0, 0]) }}>علّم: {note.slice(a, b)}</button><p id="out">{note}</p></main>
+}` },
+                  { why: "الزرار بيتفتح مع أي مؤشر: فحص selectionEnd بس", code: R`import { useState } from 'react'
+export default function App() {
+  const [note, setNote] = useState('حساسية من البنج'), [[a, b], setRange] = useState([0, 0])
+  return <main><textarea value={note} onChange={e => setNote(e.target.value)} onSelect={e => setRange([e.target.selectionStart, e.target.selectionEnd])} /><button disabled={!b} onClick={() => { setNote(note.slice(0, a) + '*' + note.slice(a, b) + '*' + note.slice(b)); setRange([0, 0]) }}>علّم: {note.slice(a, b)}</button><p id="out">{note}</p></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [note, setNote] = useState('حساسية من البنج')
+  const [range, setRange] = useState(null)
+  const word = range ? note.substring(range.start, range.end) : ''
+  function mark() {
+    const { start, end } = range
+    setNote(n => [n.slice(0, start), '*', n.slice(start, end), '*', n.slice(end)].join(''))
+    setRange(null)
+  }
+  return (
+    <main>
+      <label htmlFor="n">ملحوظة</label>
+      <textarea id="n" value={note} onChange={e => { setNote(e.target.value); setRange(null) }}
+        onSelect={({ target: t }) => setRange(t.selectionStart === t.selectionEnd ? null : { start: t.selectionStart, end: t.selectionEnd })} />
+      <button type="button" disabled={word === ''} onClick={mark}>{word ? 'علّم: ' + word : 'علّم'}</button>
+      <p id="out">{note}</p>
+    </main>
+  )
+}`] },
+              sol: R`~~~react 220 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [note, setNote] = useState('حساسية من البنج')
+  const [range, setRange] = useState([0, 0])
+  const [start, end] = range
+  const word = note.slice(start, end)
+
+  function handleMark() {
+    setNote(note.slice(0, start) + '*' + word + '*' + note.slice(end))
+    setRange([0, 0])
+  }
+
+  return (
+    <main>
+      <p><label>ملحوظة<br />
+        <textarea
+          value={note}
+          onChange={e => setNote(e.target.value)}
+          onSelect={e => setRange([e.target.selectionStart, e.target.selectionEnd])}
+        />
+      </label></p>
+      <button disabled={word === ''} onClick={handleMark}>علّم{word && ': ' + word}</button>
+      <p id="out">{note}</p>
+    </main>
+  )
+}
+~~~
+
+- الـ state مكان التحديد، والكلمة محسوبة منه. لو حفظت الكلمة نفسها، [[replace]] هتعلّم أول «بنج» في الجملة حتى لو حدّدت التانية.
+- الدوسة على الزرار بتاخد الـ focus من الخانة، والتحديد محفوظ عندك فمش مشكلة.
+- [[setRange([0, 0])]] بعد التعليم: الأرقام القديمة بقت بتشاور على حروف تانية بعد ما زاد نجمتين.
+- التحديد اللي بيتعمل من الكود مبينادِيش [[onSelect]]. اللي بينادِيه الماوس والكيبورد.` },
+            { lvl: "تحدي", t: R`**راجع قبل ما تبعت:** نفس الفورم، وزرار «راجع» بيقفله للقراية ويبيّن «عدّل» و«ابعت». المستخدم يقرا وينسخ وميعدّلش. «عدّل» بيرجّعه يكتب وكلامه مكانه، و«ابعت» بيوصّل الأربعة في [[#sent]]. من غير state للخانات. (من قسم ١)`,
+              done: R`في المراجعة مفيش حاجة تتغيّر، والأربعة وصلوا، والرجوع للتعديل مضيّعش حرف.`,
+              work: { react: true, h: 280, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [isReview, setIsReview] = useState(false)
+  const [sent, setSent] = useState('')
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    if (!isReview) return setIsReview(true)
+    setSent([...new FormData(e.currentTarget)].map(pair => pair.join('=')).join(' '))
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم <input name="name" required disabled={isReview} /></label></p>
+      <p><label>ملحوظة <textarea name="note" disabled={isReview} /></label></p>
+      <p><label>الفرع <select name="branch" disabled={isReview}>
+        <option value="nakheel">النخيل</option>
+        <option value="midan">الميدان</option>
+      </select></label></p>
+      <p><label><input type="checkbox" name="sms" disabled={isReview} /> رسالة قبل الدور</label></p>
+      <button id="go">{isReview ? 'ابعت' : 'راجع'}</button>{' '}
+      {isReview && <button id="edit">عدّل</button>}
+      <p id="sent">{sent}</p>
+    </form>
+  )
+}`,
+                checks: [
+                  { say: R`في المراجعة: الاسم والملحوظة للقراية بس، ومش باهتين، والفرع والـ checkbox مبيتغيّروش`, run: R`const fill = async () => { await type('[name=name]', 'منى'); await type('[name=note]', 'الصبح'); const s = $('select'); await type(s, 'midan'); await click('input[type=checkbox]') }; if (!$('[name=name]') || !$('select')) return false; await fill(); await click('#go'); await wait(20); const n = $('input[name=name]'), t = $('textarea[name=note]'); if (!n || !t || !n.readOnly || !t.readOnly || n.disabled || t.disabled) return false; const s = $$('select').find(x => x.getClientRects().length), c = $$('input[type=checkbox]').find(x => x.getClientRects().length); return (!s || s.disabled) && (!c || c.disabled)` },
+                  { say: R`«ابعت» وصّل الأربعة، وكل واحد مرة واحدة`, run: R`const fill = async () => { await type('[name=name]', 'منى'); await type('[name=note]', 'الصبح'); await type('select', 'midan'); await click('input[type=checkbox]') }; if (!$('[name=name]') || !$('select')) return false; await fill(); await click('#go'); await wait(20); await click('#go'); await wait(20); return text('#sent').split(' ').sort().join(' ') === ['branch=midan', 'name=منى', 'note=الصبح', 'sms=on'].sort().join(' ')` },
+                  { say: R`«عدّل» مبعتش حاجة، وكل اللي اتكتب مكانه وبيتعدّل`, run: R`const fill = async () => { await type('[name=name]', 'منى'); await type('[name=note]', 'الصبح'); await type('select', 'midan'); await click('input[type=checkbox]') }; if (!$('[name=name]') || !$('select')) return false; await fill(); await click('#go'); await wait(20); if (!$('#edit')) return false; await click('#edit'); await wait(20); if (text('#sent') !== '' || $('#edit')) return false; const ok = $('[name=name]').value === 'منى' && $('textarea').value === 'الصبح' && $('select').value === 'midan' && $('input[type=checkbox]').checked; await type('[name=name]', 'منى علي'); await click('#go'); await wait(20); await click('#go'); await wait(20); return ok && text('#sent').includes('name=منى علي') && text('#sent').includes('branch=midan')` },
+                  { say: R`الـ checkbox مش متعلّمة: [[sms]] مبتوصلش`, run: R`if (!$('[name=name]')) return false; await type('[name=name]', 'كريم'); await click('#go'); await wait(20); await click('#go'); await wait(20); return text('#sent').includes('name=كريم') && text('#sent').includes('branch=nakheel') && !text('#sent').includes('sms')` },
+                  { say: R`الكتابة من غير ولا رسمة`, run: R`if (!$('[name=name]')) return false; const b = renders('App'); await type('[name=name]', 'كريم'); await type('textarea', 'كلام'); return renders('App') === b && b > 0 && !!$('#go')` }
+                ],
+                bad: [
+                  { why: "readOnly على الكل: الـ checkbox والقايمة لسه بيتغيّروا في المراجعة", code: R`import { useState } from 'react'
+export default function App() {
+  const [isReview, setIsReview] = useState(false), [sent, setSent] = useState('')
+  function handleSubmit(e) { e.preventDefault(); if (!isReview) return setIsReview(true); setSent([...new FormData(e.currentTarget)].map(p => p.join('=')).join(' ')) }
+  return <form onSubmit={handleSubmit}><input name="name" readOnly={isReview} /><textarea name="note" readOnly={isReview} /><select name="branch"><option value="nakheel">النخيل</option><option value="midan">الميدان</option></select><input type="checkbox" name="sms" readOnly={isReview} /><button id="go">{isReview ? 'ابعت' : 'راجع'}</button>{isReview && <button id="edit" type="button" onClick={() => setIsReview(false)}>عدّل</button>}<p id="sent">{sent}</p></form>
+}` },
+                  { why: "disabled على القايمة والـ checkbox من غير بديل: مبيوصلوش", code: R`import { useState } from 'react'
+export default function App() {
+  const [isReview, setIsReview] = useState(false), [sent, setSent] = useState('')
+  function handleSubmit(e) { e.preventDefault(); if (!isReview) return setIsReview(true); setSent([...new FormData(e.currentTarget)].map(p => p.join('=')).join(' ')) }
+  return <form onSubmit={handleSubmit}><input name="name" readOnly={isReview} /><textarea name="note" readOnly={isReview} /><select name="branch" disabled={isReview}><option value="nakheel">النخيل</option><option value="midan">الميدان</option></select><input type="checkbox" name="sms" disabled={isReview} /><button id="go">{isReview ? 'ابعت' : 'راجع'}</button>{isReview && <button id="edit" type="button" onClick={() => setIsReview(false)}>عدّل</button>}<p id="sent">{sent}</p></form>
+}` },
+                  { why: "«عدّل» من غير type: بيبعت", code: R`import { useState } from 'react'
+export default function App() {
+  const [saved, setSaved] = useState(null), [sent, setSent] = useState('')
+  const isReview = saved !== null
+  function handleSubmit(e) { e.preventDefault(); if (!isReview) return setSaved([...new FormData(e.currentTarget)]); setSent(saved.map(p => p.join('=')).join(' ')) }
+  return <form onSubmit={handleSubmit}><input name="name" readOnly={isReview} /><textarea name="note" readOnly={isReview} /><select name="branch" disabled={isReview}><option value="nakheel">النخيل</option><option value="midan">الميدان</option></select><input type="checkbox" name="sms" disabled={isReview} /><button id="go">{isReview ? 'ابعت' : 'راجع'}</button>{isReview && <button id="edit" onClick={() => setSaved(null)}>عدّل</button>}<p id="sent">{sent}</p></form>
+}` },
+                  { why: "المراجعة شاشة تانية مكان الفورم: «عدّل» بيرجع فاضي", code: R`import { useState } from 'react'
+export default function App() {
+  const [saved, setSaved] = useState(null), [sent, setSent] = useState('')
+  if (saved) return <form onSubmit={e => { e.preventDefault(); setSent(saved.map(p => p.join('=')).join(' ')) }}><input name="name" readOnly value={saved[0][1]} /><textarea name="note" readOnly value={saved[1][1]} /><button id="go">ابعت</button><button id="edit" type="button" onClick={() => setSaved(null)}>عدّل</button><p id="sent">{sent}</p></form>
+  return <form key="edit" onSubmit={e => { e.preventDefault(); setSaved([...new FormData(e.currentTarget)]) }}><input name="name" /><textarea name="note" /><select name="branch"><option value="nakheel">النخيل</option><option value="midan">الميدان</option></select><input type="checkbox" name="sms" /><button id="go">راجع</button><p id="sent">{sent}</p></form>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [review, setReview] = useState(null)
+  const [sent, setSent] = useState('')
+  const locked = review !== null
+  function handleSubmit(e) {
+    e.preventDefault()
+    const data = new FormData(e.currentTarget)
+    if (!locked) return setReview({ branch: data.get('branch'), sms: data.has('sms') })
+    setSent([...data].map(p => p.join('=')).join(' '))
+  }
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>الاسم <input name="name" readOnly={locked} /></label>
+      <label>ملحوظة <textarea name="note" readOnly={locked} /></label>
+      <label>الفرع <select name="branch" disabled={locked}><option value="nakheel">النخيل</option><option value="midan">الميدان</option></select></label>
+      <label><input type="checkbox" name="sms" disabled={locked} /> رسالة</label>
+      {locked && <input type="hidden" name="branch" value={review.branch} />}
+      {locked && review.sms && <input type="hidden" name="sms" value="on" />}
+      <button id="go">{locked ? 'ابعت' : 'راجع'}</button>
+      {locked && <button id="edit" type="button" onClick={() => setReview(null)}>عدّل</button>}
+      <p id="sent">{sent}</p>
+    </form>
+  )
+}`] },
+              sol: R`~~~react 280 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [review, setReview] = useState(null)
+  const [sent, setSent] = useState('')
+  const isReview = review !== null
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    if (!isReview) {
+      setReview([...new FormData(e.currentTarget)])
+      return
+    }
+    setSent(review.map(pair => pair.join('=')).join(' '))
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم <input name="name" required readOnly={isReview} /></label></p>
+      <p><label>ملحوظة <textarea name="note" readOnly={isReview} /></label></p>
+      <p><label>الفرع <select name="branch" disabled={isReview}>
+        <option value="nakheel">النخيل</option>
+        <option value="midan">الميدان</option>
+      </select></label></p>
+      <p><label><input type="checkbox" name="sms" disabled={isReview} /> رسالة قبل الدور</label></p>
+      <button id="go">{isReview ? 'ابعت' : 'راجع'}</button>{' '}
+      {isReview && <button id="edit" type="button" onClick={() => setReview(null)}>عدّل</button>}
+      <p id="sent">{sent}</p>
+    </form>
+  )
+}
+~~~
+
+- القيم اتلمّت **لحظة «راجع»**، والخانات كلها لسه مفتوحة. بعدها القايمة والـ checkbox بقوا [[disabled]] ومش هيوصلوا، بس اللي محتاجينه بقى عندنا.
+- [[isReview]] محسوبة من [[review]]: فيه حاجة بتتراجع، يبقى إحنا في المراجعة. مفيش state تانية تنساها.
+- النص بـ [[readOnly]] عشان يتنسخ ويتقري. القايمة والـ checkbox ملهمش غير [[disabled]].
+- «عدّل» عليه [[type="button"]]، ومن غيره كان بيبعت. والخانات متشالتش من الصفحة، فالكلام مكانه.` }
+          ],
+          sol: R`مع [[readOnly]] السعر وصل: [[{"name":"منى","price":"300","number":"12"}]]. و Tab وقف على الاسم، وبعده السعر، وبعده رقم الدور، وبعده الزرار. قبلها كان بيعدّي السعر.`,
+          ref: [{ t: "React: <input>", url: "https://react.dev/reference/react-dom/components/input" }, { t: "React: <textarea>", url: "https://react.dev/reference/react-dom/components/textarea" }, { t: "MDN: readonly", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly" }, { t: "MDN: capture", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/capture" }]
+        },
+        {
+          cmd: "useId",
+          title: "اربط الـ label والوصف بالخانة: useId والـ aria",
+          learn: R`تعمل component لخانة تتكرر في الصفحة من غير ما الـ ids تتخبط، وتربط بيها اسمها ووصفها ورسالة غلطها، وتشوف بنفسك قارئ الشاشة هيقول إيه، وتفهم تحذيرات [[aria-*]].`,
+          out: R`خانة باسورد تستخدمها ١٠ مرات: كل label بيفتح بتاعته، والغلط بيتسمع مع الخانة.`,
+          pre: [{ to: "react/خصائص input و textarea", why: R`الـ label حوالين الخانة` }, { to: "css/aria", why: R`الاسم والوصف في شجرة الـ accessibility` }, { to: "react/قواعد الـ hooks", why: R`[[useId]] واحدة منهم` }],
+          desc: R`لما الـ label مينفعش يلف الخانة، أو يبقى تحتها وصف ورسالة غلط، الربط بيبقى بـ [[id]]. والـ component بيتكرر، والـ [[id]] لازم يبقى واحد في الصفحة. [[useId]] بترجّع id مختلف لكل نسخة، وثابت طول ما النسخة موجودة.`,
+          example: R`function PhoneField({ error }) {
+  const id = useId()
+  return (
+    <div>
+      <label htmlFor={id}>الموبايل</label>
+      <input id={id} name="phone" aria-invalid={!!error} aria-describedby={id + '-error'} />
+      <p id={id + '-error'}>{error}</p>
+    </div>
+  )
+}`,
+          try: R`في صندوق قسم ١ دوس على كل label وشوف المؤشر راح فين. وبعدها افتح الموقع في Chrome، ومن DevTools ‏← Elements ‏← Accessibility اختار الخانة واقرا [[Name]] و [[Description]].`,
+          flag: "script",
+          deep: {
+            why: R`الـ [[id]] في HTML زي اسم الشارع: واحد في الصفحة كلها. والـ component زي قالب بيتكرر. الاتنين مينفعوش سوا إلا لو كل نسخة خدت id بتاعها.`,
+            how: R`React بتبني الـ id من مكان الـ component في الشجرة، مش من عدّاد. عشان كده بيفضل زي ما هو مع كل رسمة، وبيطلع نفسه على السيرفر وفي المتصفح.`,
+            when: R`[[htmlFor]] و [[aria-describedby]] و [[aria-labelledby]]، و [[name]] لمجموعة radio بتتكرر. لو الـ label يقدر يلف الخانة ومفيش وصف، مش محتاجها.`,
+            mistakes: R`id مكتوب بالإيد جوه component (المشكلة). و [[useId]] كـ [[key]] في قايمة (قسم ٤). و [[ariaLabel]] بدل [[aria-label]] (قسم ٣). ورسالة غلط بلون أحمر بس، من غير ربط (قسم ٢).`
+          },
+          teach: R`## المشكلة: دوست على «الباسورد الجديد»، فكتبت في القديم
+
+نفس الـ component مرتين. دوس على **كلمة** «الباسورد الجديد»، مش على خانتها، واكتب:
+
+~~~react 200 دوس على الكلمة التانية App.jsx
+function PasswordField({ label, hint }) {
+  return (
+    <p>
+      <label htmlFor="password">{label}</label>{' '}
+      <input id="password" type="password" aria-describedby="hint" />
+      <br /><small id="hint">{hint}</small>
+    </p>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <PasswordField label="الباسورد القديم" hint="اللي بتدخل بيه دلوقتي" />
+      <PasswordField label="الباسورد الجديد" hint="٨ حروف على الأقل" />
+    </main>
+  )
+}
+~~~
+
+المؤشر راح لأول خانة. [[htmlFor="password"]] بيدوّر على أول عنصر بالـ id ده، وفيه اتنين. قارئ الشاشة حاله أسوأ. ده اللي في شجرة الـ accessibility بتاعة Chrome:
+
+| الخانة | الاسم | الوصف |
+|---|---|---|
+| الأولى | الباسورد القديم الباسورد الجديد | اللي بتدخل بيه دلوقتي |
+| التانية | **من غير اسم** | اللي بتدخل بيه دلوقتي |
+
+---
+
+## ١. id لكل نسخة: [[useId]]
+
+~~~react 220 دلوقتي دوس على أي كلمة App.jsx
+import { useId } from 'react'
+
+function PasswordField({ label, hint }) {
+  const id = useId()
+  return (
+    <p>
+      <label htmlFor={id}>{label}</label>{' '}
+      <input id={id} type="password" aria-describedby={id + '-hint'} />
+      <br /><small id={id + '-hint'}>{hint} (id: {id})</small>
+    </p>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <PasswordField label="الباسورد القديم" hint="اللي بتدخل بيه دلوقتي" />
+      <PasswordField label="الباسورد الجديد" hint="٨ حروف على الأقل" />
+    </main>
+  )
+}
+~~~
+
+- [[useId()]] hook من غير parameters: فوق في الـ component، مش جوه [[if]] ولا loop.
+- طلعت [[_r_0_]] و [[_r_1_]]. متبنيش على شكلها، اتغيّر قبل كده بين النسخ.
+- نداء واحد يكفي الـ component كله: زوّد عليه [['-hint']] و [['-error']] لباقي العناصر.
+
+---
+
+## ٢. الوصف ورسالة الغلط يتسمعوا مع الخانة
+
+اللي شايف بيلاقي الكلام الأحمر تحت الخانة. اللي بيسمع واقف جوه الخانة، ومش هيعرف إن فيه كلام تحتها إلا لو ربطته. اكتب ٤ أرقام ودوس «احجز»:
+
+~~~react 230 اكتب رقم ناقص واحجز App.jsx
+import { useId, useState } from 'react'
+
+function Field({ label, hint, error, ...rest }) {
+  const id = useId()
+  return (
+    <div>
+      <label htmlFor={id}>{label}</label>{' '}
+      <input id={id} {...rest} aria-invalid={!!error} aria-describedby={id + '-hint ' + id + '-error'} />
+      <p id={id + '-hint'}>{hint}</p>
+      <p id={id + '-error'} role="alert" style={{ color: '#c62828' }}>{error}</p>
+    </div>
+  )
+}
+
+export default function App() {
+  const [error, setError] = useState('')
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const phone = new FormData(e.currentTarget).get('phone')
+    setError(/^01\d{9}$/.test(phone) ? '' : 'الرقم 11 رقم وبيبدأ بـ 01')
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="الموبايل" name="phone" type="tel" hint="هنبعتلك رسالة قبل دورك" error={error} />
+      <button>احجز</button>
+    </form>
+  )
+}
+~~~
+
+| | قبل الغلط | بعده |
+|---|---|---|
+| **الاسم** | الموبايل | الموبايل |
+| **الوصف** | هنبعتلك رسالة قبل دورك | هنبعتلك رسالة قبل دورك الرقم 11 رقم وبيبدأ بـ 01 |
+| **[[invalid]]** | false | **true** |
+
+- [[aria-describedby]] بتاخد id أو أكتر بمسافة بينهم، والكلام بيتقري بالترتيب بعد الاسم.
+- [[aria-invalid]] بتقول «القيمة دي فيها غلط». من غيرها الغلط لون أحمر وبس.
+- [[role="alert"]] بيخلّي الرسالة تتقال أول ما تظهر، من غير ما المستخدم يروحلها. عشان كده الـ [[<p>]] موجودة من الأول وفاضية.
+
+---
+
+## ٣. [[aria-*]] بالشرطة، والغلطة الإملائية بتتكلم
+
+أغلب خصائص HTML في React بقت camelCase. دي لأ: [[aria-label]] و [[aria-describedby]] زي ما هي. افتح الـ Console:
+
+~~~react 150 غلطتين إملا App.jsx
+export default function App() {
+  return (
+    <main>
+      <p id="title">بيانات الحجز</p>
+      <input aria-labeledby="title" />{' '}
+      <input ariaLabel="السعر" />
+    </main>
+  )
+}
+~~~
+
+~~~text الـ Console
+Invalid aria prop $__btaria-labeledby$__bt on <input> tag.
+Invalid ARIA attribute $__btariaLabel$__bt.
+Did you mean $__btaria-label$__bt?
+~~~
+
+- الأولى أصلها [[labelledby]] بحرفين L، وأكتر واحدة بتتكتب غلط. Chrome بيعدّيها والخانة ليها اسم، بس دي مش في المواصفة فمتعتمدش على غيره. و TypeScript مبيمسكهاش.
+- التانية [[aria-label]] بالشرطة. خانتها **من غير اسم خالص**، والشاشة شكلها سليم.
+- و [[aria-role]] غلطة مشهورة برضه: الصح [[role]] لوحدها.
+
+---
+
+## ٤. وليه مش عدّاد؟
+
+[[let next = 0]] برّه، و [[const id = 'f' + next++]] جوه. اكتب ٣ حروف وراقب الـ id:
+
+~~~react 190 اكتب ٣ حروف App.jsx
+import { useId, useState } from 'react'
+
+let next = 0
+
+export default function App() {
+  const counterId = 'f' + next++
+  const id = useId()
+  const [name, setName] = useState('')
+  return (
+    <main>
+      <p><input value={name} onChange={e => setName(e.target.value)} placeholder="الاسم" /></p>
+      <p>العدّاد: {counterId}</p>
+      <p>useId: {id}</p>
+    </main>
+  )
+}
+~~~
+
+العدّاد id جديد **مع كل حرف**، لأنه تغيير جوه الرسم. ولو حفظته في state بيفضل فيه مشكلة أكبر: لما الصفحة تترسم على السيرفر الأول، ترتيب العدّ في المتصفح ممكن يختلف، فالـ HTML اللي وصل فيه id، والمتصفح مستني غيره. [[useId]] بتتحسب من المكان في الشجرة، والشجرة واحدة في الناحيتين. (السيرفر في درس «SSR و hydration».)
+
+**متستخدمهاش** كـ [[key]] في قايمة، ولا كمفتاح لبيانات متخزنة: الاتنين بيتاخدوا من البيانات نفسها.
+
+---
+
+## الخلاصة
+
+| عايز | تكتب |
+|---|---|
+| label بعيد عن خانته | [[const id = useId()]] و [[htmlFor={id}]] |
+| وصف | [[aria-describedby={id + '-hint'}]] |
+| خانة غلط | [[aria-invalid={!!error}]]، والرسالة في الوصف |
+| رسالة تتقال أول ما تظهر | [[role="alert"]] |
+| تتأكد | DevTools ‏← Elements ‏← Accessibility |
+
+---
+
+## للرجوع: تطبيقين React في صفحة واحدة
+
+لوحة متقسّمة بين فريقين، وكل فريق بينزّل React بتاعته: كل نسخة بتبدأ العدّ من الأول، فالـ ids بتتكرر. الحل [[identifierPrefix]]: كلمة قبل كل id في التطبيق ده.
+
+~~~jsx main.jsx
+createRoot(document.querySelector('#menu'), { identifierPrefix: 'menu-' }).render(<Menu />)
+~~~
+
+### العدّ بيثبت
+
+هنا بنرسم نفس الخانة مرتين كل واحدة لوحدها (زي تطبيقين)، وبعدها بـ prefix لكل واحد، ونعدّ الـ ids المتكررة:
+
+~~~react 150 متكرر قبل وبعد App.jsx
+import { useId } from 'react'
+import { renderToString } from 'react-dom/server'
+
+function Field() {
+  const id = useId()
+  return <label htmlFor={id}>الاسم <input id={id} /></label>
+}
+
+function countRepeated(html) {
+  const box = document.createElement('div')
+  box.innerHTML = html
+  const ids = [...box.querySelectorAll('[id]')].map(el => el.id)
+  return ids.length - new Set(ids).size
+}
+
+const plain = renderToString(<Field />) + renderToString(<Field />)
+const safe = renderToString(<Field />, { identifierPrefix: 'menu-' }) + renderToString(<Field />, { identifierPrefix: 'cart-' })
+
+export default function App() {
+  return <p>من غير prefix: {countRepeated(plain)} متكرر. بـ prefix: {countRepeated(safe)}</p>
+}
+~~~
+
+لو التطبيقين بيستخدموا **نفس نسخة** React المتحمّلة، العدّاد مشترك ومش هيتكرروا: جرّبنا [[createRoot]] مرتين من نفس الملف وطلعوا مختلفين.`,
+          lines: [
+            R`component بيتكرر، والأب بيبعت الغلطة.`,
+            R`id لكل نسخة، وثابت طول ما هي موجودة.`,
+            R`وصف الشاشة.`,
+            R`حاوية الخانة.`,
+            R`الـ label بيشاور على الخانة.`,
+            R`[[!!error]] بتحوّل الرسالة لـ true أو false، والوصف بيشاور على الرسالة.`,
+            R`الرسالة بنفس الـ id وزيادة.`,
+            R`قفلة الحاوية.`,
+            R`قفلة القوس.`,
+            R`قفلة الـ component.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**اقرا كأنك قارئ شاشة:** جنب كل خانة اكتب الاسم اللي هيتقال، والوصف لو فيه. (من المشكلة وقسم ٢ و ٣)
+
+~~~jsx
+<p id="t">بيانات منى</p>
+<p id="h">بالأرقام بس</p>
+<label>العمر <input aria-describedby="h" /></label>
+<input placeholder="الموبايل" />
+<label htmlFor="mail">الإيميل</label><input id="email" />
+<input aria-label="كود الخصم" aria-describedby="missing h" />
+<label htmlFor="note">ملحوظة</label><input id="note" aria-labelledby="t" />
+~~~`,
+              done: R`٥ خانات، وجنب كل واحدة اسم ووصف، أو «من غير».`,
+              sol: R`~~~react 230 App.jsx
+export default function App() {
+  return (
+    <main>
+      <p id="t">بيانات منى</p>
+      <p id="h">بالأرقام بس</p>
+      <p><label>العمر <input aria-describedby="h" /></label></p>
+      <p><input placeholder="الموبايل" /></p>
+      <p><label htmlFor="mail">الإيميل</label> <input id="email" /></p>
+      <p><input aria-label="كود الخصم" aria-describedby="missing h" /></p>
+      <p><label htmlFor="note">ملحوظة</label> <input id="note" aria-labelledby="t" /></p>
+    </main>
+  )
+}
+~~~
+
+| الخانة | الاسم | الوصف |
+|---|---|---|
+| 1 | العمر | بالأرقام بس |
+| 2 | الموبايل | من غير |
+| 3 | **من غير** | من غير |
+| 4 | كود الخصم | بالأرقام بس |
+| 5 | **بيانات منى** | من غير |
+
+الجدول من شجرة الـ accessibility في Chrome.
+
+- **2:** المتصفح بياخد الـ placeholder اسم لما ميلاقيش غيره. أحسن من مفيش، بس بيختفي من الشاشة.
+- **3:** [[mail]] و [[email]]: حرف واحد، والربط مش شغال، ومن غير أي رسالة. ده اللي [[useId]] بيشيله: الاسم متغير بيتكتب مرة.
+- **4:** id مش موجود بيتعدّى، والباقي بيتقري.
+- **5:** [[aria-labelledby]] بتكسب الـ label. «ملحوظة» ظاهرة على الشاشة، ومبتتقالش.` },
+            { lvl: "سريع", t: R`**صلّح الخانة المتكررة:** ٣ خانات من نفس الـ component. دوس على «موبايل المرافق»: المؤشر بيروح لـ «موبايلك»، وكلهم وصفهم وصف الأولى. (من المشكلة وقسم ١)`,
+              done: R`كل كلمة بتفتح خانتها، وكل خانة بوصفها، ومفيش id متكرر في الصفحة، حتى لو زوّدت رابعة.`,
+              work: { react: true, h: 240, file: "App.jsx",
+                start: R`function PhoneField({ label, hint }) {
+  return (
+    <div>
+      <label htmlFor="phone">{label}</label>{' '}
+      <input id="phone" type="tel" aria-describedby="phone-hint" />
+      <p id="phone-hint">{hint}</p>
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <PhoneField label="موبايلك" hint="هنبعتلك عليه رسالة" />
+      <PhoneField label="موبايل المرافق" hint="لو حد جاي معاك" />
+      <PhoneField label="رقم الطوارئ" hint="مش هنكلمه غير للضرورة" />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`كل خانة ليها label واحد، وهو بتاعها`, run: R`const all = $$('input'); return all.length === 3 && all.map(i => i.labels.length === 1 && i.labels[0].textContent.trim()).join() === 'موبايلك,موبايل المرافق,رقم الطوارئ'` },
+                  { say: R`كل خانة وصفها هو السطر اللي تحتها`, run: R`const d = i => (i.getAttribute('aria-describedby') || '').split(/\s+/).map(x => document.getElementById(x)?.textContent ?? '').join(' ').trim(); return $$('input').length === 3 && $$('input').map(d).join() === 'هنبعتلك عليه رسالة,لو حد جاي معاك,مش هنكلمه غير للضرورة'` },
+                  { say: R`مفيش id متكرر، ونسختين زيادة **بنفس الكلام** ليهم ids لوحدهم`, run: R`await render('PhoneField', { label: 'موبايلك', hint: 'س' }); await render('PhoneField', { label: 'موبايلك', hint: 'س' }); const ids = $$('[id]').map(e => e.id).filter(x => x && x !== 'root'); return $$('input').length === 5 && new Set(ids).size === ids.length && $$('input').every(i => i.labels.length === 1)` },
+                  { say: R`الـ id مبيتغيّرش مع رسمة جديدة`, run: R`const q = await render('PhoneField', { label: 'أ', hint: 'ب' }); const i = q && q.querySelector('input'); if (!i || !i.labels.length) return false; const before = i.id || i.getAttribute('aria-describedby'); await q.set({ hint: 'ج' }); return (i.id || i.getAttribute('aria-describedby')) === before && q.querySelector('input') === i` }
+                ],
+                bad: [
+                  { why: "الـ id من الـ label: نسختين بنفس الكلام بيتخبطوا", code: R`function PhoneField({ label, hint }) {
+  const id = label.replaceAll(' ', '-')
+  return <div><label htmlFor={id}>{label}</label><input id={id} aria-describedby={id + '-hint'} /><p id={id + '-hint'}>{hint}</p></div>
+}
+export default function App() { return <main><PhoneField label="موبايلك" hint="هنبعتلك عليه رسالة" /><PhoneField label="موبايل المرافق" hint="لو حد جاي معاك" /><PhoneField label="رقم الطوارئ" hint="مش هنكلمه غير للضرورة" /></main> }` },
+                  { why: "عدّاد جوه الرسم: id جديد مع كل رسمة", code: R`let next = 0
+function PhoneField({ label, hint }) {
+  const id = 'f' + next++
+  return <div><label htmlFor={id}>{label}</label><input id={id} aria-describedby={id + '-hint'} /><p id={id + '-hint'}>{hint}</p></div>
+}
+export default function App() { return <main><PhoneField label="موبايلك" hint="هنبعتلك عليه رسالة" /><PhoneField label="موبايل المرافق" hint="لو حد جاي معاك" /><PhoneField label="رقم الطوارئ" hint="مش هنكلمه غير للضرورة" /></main> }` },
+                  { why: "useId للـ label بس، والوصف لسه ثابت", code: R`import { useId } from 'react'
+function PhoneField({ label, hint }) {
+  const id = useId()
+  return <div><label htmlFor={id}>{label}</label><input id={id} aria-describedby="phone-hint" /><p id="phone-hint">{hint}</p></div>
+}
+export default function App() { return <main><PhoneField label="موبايلك" hint="هنبعتلك عليه رسالة" /><PhoneField label="موبايل المرافق" hint="لو حد جاي معاك" /><PhoneField label="رقم الطوارئ" hint="مش هنكلمه غير للضرورة" /></main> }` },
+                  { why: "useId مرتين، والـ label بيشاور على واحد والخانة بالتاني", code: R`import { useId } from 'react'
+function PhoneField({ label, hint }) {
+  const a = useId(), b = useId()
+  return <div><label htmlFor={a}>{label}</label><input id={b} aria-describedby={b + '-hint'} /><p id={b + '-hint'}>{hint}</p></div>
+}
+export default function App() { return <main><PhoneField label="موبايلك" hint="هنبعتلك عليه رسالة" /><PhoneField label="موبايل المرافق" hint="لو حد جاي معاك" /><PhoneField label="رقم الطوارئ" hint="مش هنكلمه غير للضرورة" /></main> }` }
+                ],
+                also: [R`import { useId } from 'react'
+const PhoneField = ({ label, hint }) => {
+  const hintId = useId()
+  return <div><label>{label}<input type="tel" aria-describedby={hintId} /></label><p id={hintId}>{hint}</p></div>
+}
+export default function App() { return <main><PhoneField label="موبايلك" hint="هنبعتلك عليه رسالة" /><PhoneField label="موبايل المرافق" hint="لو حد جاي معاك" /><PhoneField label="رقم الطوارئ" hint="مش هنكلمه غير للضرورة" /></main> }`] },
+              sol: R`~~~react 240 App.jsx
+import { useId } from 'react'
+
+function PhoneField({ label, hint }) {
+  const id = useId()
+  return (
+    <div>
+      <label htmlFor={id}>{label}</label>{' '}
+      <input id={id} type="tel" aria-describedby={id + '-hint'} />
+      <p id={id + '-hint'}>{hint}</p>
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <PhoneField label="موبايلك" hint="هنبعتلك عليه رسالة" />
+      <PhoneField label="موبايل المرافق" hint="لو حد جاي معاك" />
+      <PhoneField label="رقم الطوارئ" hint="مش هنكلمه غير للضرورة" />
+    </main>
+  )
+}
+~~~
+
+- الـ id بقى متغير بيتكتب مرة، والأربعة أماكن بياخدوا منه.
+- **«هعمله من الـ label»:** شغال لحد ما يبقى فيه خانتين بنفس الكلام في صفحة واحدة، وده بيحصل: نافذة «عدّل» مفتوحة فوق نفس الفورم.
+- **عدّاد برّه:** بيشتغل أول رسمة، وبعدها الـ id بيتغيّر مع كل حرف.
+- لو لفّيت الخانة بالـ [[<label>]] هتحتاج id للوصف بس. حل سليم وأقصر.` },
+            { lvl: "تطبيق", t: R`**الغلطة ساكتة:** رسالة الغلط حمرا وظاهرة، بس قارئ الشاشة مبيقولهاش. خلّي [[Field]] تربط الوصف والغلطة بالخانة، وتعلّم إنها غلط **وقت الغلط بس**. من غير غلطة، الوصف يبقى السطر الصغير لوحده. (من قسم ٢)`,
+              done: R`في DevTools: الـ Description فيها السطرين وقت الغلط، و invalid بـ true، وبعد التصليح رجعوا.`,
+              work: { react: true, h: 240, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+function Field({ label, hint, error, ...rest }) {
+  return (
+    <div>
+      <label>{label} <input {...rest} /></label>
+      <p className="hint">{hint}</p>
+      {error && <p className="error" style={{ color: '#c62828' }}>{error}</p>}
+    </div>
+  )
+}
+
+export default function App() {
+  const [errors, setErrors] = useState({})
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const data = Object.fromEntries(new FormData(e.currentTarget))
+    setErrors({
+      name: data.name.trim() === '' ? 'اكتب اسمك' : '',
+      phone: data.phone.length !== 11 ? 'الموبايل 11 رقم' : ''
+    })
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="الاسم" name="name" hint="زي البطاقة" error={errors.name} />
+      <Field label="الموبايل" name="phone" hint="هنبعت عليه" error={errors.phone} />
+      <button>احجز</button>
+    </form>
+  )
+}`,
+                checks: [
+                  { say: R`في الأول: كل خانة وصفها السطر الصغير لوحده، ومش متعلّمة غلط`, run: R`const d = i => (i.getAttribute('aria-describedby') || '').split(/\s+/).map(x => document.getElementById(x)?.textContent ?? '').join(' ').trim(); const a = $$('input'); return a.length === 2 && d(a[0]) === 'زي البطاقة' && d(a[1]) === 'هنبعت عليه' && a.every(i => i.getAttribute('aria-invalid') !== 'true')` },
+                  { say: R`بعت الفورم فاضي: الوصف بقى فيه السطر والغلطة، والخانتين [[aria-invalid]] بـ true`, run: R`const d = i => (i.getAttribute('aria-describedby') || '').split(/\s+/).map(x => document.getElementById(x)?.textContent ?? '').join(' ').trim(); const a = $$('input'); if (a.length < 2) return false; await click('button'); await wait(20); return d(a[0]).includes('زي البطاقة') && d(a[0]).includes('اكتب اسمك') && d(a[1]).includes('الموبايل 11 رقم') && a.every(i => i.getAttribute('aria-invalid') === 'true')` },
+                  { say: R`صلّحت الاسم بس: علامته راحت، والموبايل لسه غلط`, run: R`const d = i => (i.getAttribute('aria-describedby') || '').split(/\s+/).map(x => document.getElementById(x)?.textContent ?? '').join(' ').trim(); const a = $$('input'); if (a.length < 2) return false; await click('button'); await type(a[0], 'منى'); await click('button'); await wait(20); return a[0].getAttribute('aria-invalid') !== 'true' && d(a[0]) === 'زي البطاقة' && a[1].getAttribute('aria-invalid') === 'true' && d(a[1]).includes('11 رقم')` },
+                  { say: R`مفيش id متكرر، والـ label لسه بيفتح خانته، والـ Console من غير أحمر`, run: R`await click('button'); await wait(20); const ids = $$('[id]').map(e => e.id); return ids.length >= 4 && new Set(ids).size === ids.length && $$('input').every(i => i.labels.length === 1) && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "الغلطة مكان الوصف: السطر الصغير ضاع", code: R`import { useId, useState } from 'react'
+function Field({ label, hint, error, ...rest }) {
+  const id = useId()
+  return <div><label>{label} <input {...rest} aria-invalid={!!error} aria-describedby={error ? id + '-e' : id + '-h'} /></label><p id={id + '-h'}>{hint}</p>{error && <p id={id + '-e'}>{error}</p>}</div>
+}
+export default function App() {
+  const [errors, setErrors] = useState({})
+  function handleSubmit(e) { e.preventDefault(); const data = Object.fromEntries(new FormData(e.currentTarget)); setErrors({ name: data.name.trim() === '' ? 'اكتب اسمك' : '', phone: data.phone.length !== 11 ? 'الموبايل 11 رقم' : '' }) }
+  return <form onSubmit={handleSubmit}><Field label="الاسم" name="name" hint="زي البطاقة" error={errors.name} /><Field label="الموبايل" name="phone" hint="هنبعت عليه" error={errors.phone} /><button>احجز</button></form>
+}` },
+                  { why: "aria-invalid ثابتة: غلط من قبل ما يكتب", code: R`import { useId, useState } from 'react'
+function Field({ label, hint, error, ...rest }) {
+  const id = useId()
+  return <div><label>{label} <input {...rest} aria-invalid aria-describedby={id + '-h ' + id + '-e'} /></label><p id={id + '-h'}>{hint}</p>{error && <p id={id + '-e'}>{error}</p>}</div>
+}
+export default function App() {
+  const [errors, setErrors] = useState({})
+  function handleSubmit(e) { e.preventDefault(); const data = Object.fromEntries(new FormData(e.currentTarget)); setErrors({ name: data.name.trim() === '' ? 'اكتب اسمك' : '', phone: data.phone.length !== 11 ? 'الموبايل 11 رقم' : '' }) }
+  return <form onSubmit={handleSubmit}><Field label="الاسم" name="name" hint="زي البطاقة" error={errors.name} /><Field label="الموبايل" name="phone" hint="هنبعت عليه" error={errors.phone} /><button>احجز</button></form>
+}` },
+                  { why: "ids ثابتة جوه الـ component: الخانتين بيشاوروا على وصف واحد", code: R`import { useState } from 'react'
+function Field({ label, hint, error, ...rest }) {
+  return <div><label>{label} <input {...rest} aria-invalid={!!error} aria-describedby="hint error" /></label><p id="hint">{hint}</p>{error && <p id="error">{error}</p>}</div>
+}
+export default function App() {
+  const [errors, setErrors] = useState({})
+  function handleSubmit(e) { e.preventDefault(); const data = Object.fromEntries(new FormData(e.currentTarget)); setErrors({ name: data.name.trim() === '' ? 'اكتب اسمك' : '', phone: data.phone.length !== 11 ? 'الموبايل 11 رقم' : '' }) }
+  return <form onSubmit={handleSubmit}><Field label="الاسم" name="name" hint="زي البطاقة" error={errors.name} /><Field label="الموبايل" name="phone" hint="هنبعت عليه" error={errors.phone} /><button>احجز</button></form>
+}` },
+                  { why: "ariaInvalid و ariaDescribedby: مبيوصلوش للصفحة", code: R`import { useId, useState } from 'react'
+function Field({ label, hint, error, ...rest }) {
+  const id = useId()
+  return <div><label>{label} <input {...rest} ariaInvalid={!!error} ariaDescribedby={id + '-h ' + id + '-e'} /></label><p id={id + '-h'}>{hint}</p>{error && <p id={id + '-e'}>{error}</p>}</div>
+}
+export default function App() {
+  const [errors, setErrors] = useState({})
+  function handleSubmit(e) { e.preventDefault(); const data = Object.fromEntries(new FormData(e.currentTarget)); setErrors({ name: data.name.trim() === '' ? 'اكتب اسمك' : '', phone: data.phone.length !== 11 ? 'الموبايل 11 رقم' : '' }) }
+  return <form onSubmit={handleSubmit}><Field label="الاسم" name="name" hint="زي البطاقة" error={errors.name} /><Field label="الموبايل" name="phone" hint="هنبعت عليه" error={errors.phone} /><button>احجز</button></form>
+}` }
+                ],
+                also: [R`import { useId, useState } from 'react'
+function Field({ label, hint, error, ...rest }) {
+  const inputId = useId(), hintId = useId(), errorId = useId()
+  return <div><label htmlFor={inputId}>{label}</label><input {...rest} id={inputId} aria-invalid={error ? 'true' : undefined} aria-describedby={[error && errorId, hintId].filter(Boolean).join(' ')} /><small id={hintId}>{hint}</small><strong id={errorId} role="alert">{error}</strong></div>
+}
+export default function App() {
+  const [errors, setErrors] = useState({ name: '', phone: '' })
+  const handleSubmit = e => {
+    e.preventDefault()
+    const f = e.target.elements
+    setErrors({ name: f.name.value.trim() ? '' : 'اكتب اسمك', phone: f.phone.value.length === 11 ? '' : 'الموبايل 11 رقم' })
+  }
+  return <form onSubmit={handleSubmit}><Field label="الاسم" name="name" hint="زي البطاقة" error={errors.name} /><Field label="الموبايل" name="phone" hint="هنبعت عليه" error={errors.phone} /><button>احجز</button></form>
+}`] },
+              sol: R`~~~react 240 App.jsx
+import { useId, useState } from 'react'
+
+function Field({ label, hint, error, ...rest }) {
+  const id = useId()
+  return (
+    <div>
+      <label>
+        {label}{' '}
+        <input {...rest} aria-invalid={!!error} aria-describedby={id + '-hint ' + id + '-error'} />
+      </label>
+      <p id={id + '-hint'}>{hint}</p>
+      <p id={id + '-error'} role="alert" style={{ color: '#c62828' }}>{error}</p>
+    </div>
+  )
+}
+
+export default function App() {
+  const [errors, setErrors] = useState({})
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const data = Object.fromEntries(new FormData(e.currentTarget))
+    setErrors({
+      name: data.name.trim() === '' ? 'اكتب اسمك' : '',
+      phone: data.phone.length !== 11 ? 'الموبايل 11 رقم' : ''
+    })
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="الاسم" name="name" hint="زي البطاقة" error={errors.name} />
+      <Field label="الموبايل" name="phone" hint="هنبعت عليه" error={errors.phone} />
+      <button>احجز</button>
+    </form>
+  )
+}
+~~~
+
+- الوصف بيشاور على الاتنين على طول. لما الغلطة فاضية، الوصف هو السطر الصغير لوحده.
+- [[!!error]]: النص الفاضي بيبقى [[false]]، والرسالة بتبقى [[true]].
+- الـ [[<p>]] بتاعة الغلطة موجودة من الأول وفاضية، فـ [[role="alert"]] بيلاحظ إن كلام دخلها.
+- الـ label لف الخانة، فالـ [[id]] للوصف بس.
+- خانتين غلط مرة واحدة يعني رسالتين ورا بعض. في فورم طويل الأحسن تنقل المستخدم لأول خانة غلط، وده محتاج ref.` },
+            { lvl: "تطبيق", t: R`**فورم منقول من HTML:** حد نسخه، وغيّر الخصائص بالتخمين. الـ Console أحمر، وفيه خانة قارئ الشاشة مبيعرفش اسمها. صلّح الأسامي من غير ما تغيّر الشكل. (من قسم ٣)`,
+              done: R`الـ Console نضيف، و«الموبايل» اسمه ووصفه بيوصلوا، وزرار القفل اسمه «اقفل».`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`export default function App() {
+  return (
+    <section aria-role="dialog" aria-labeledby="title">
+      <h4 id="title">غيّر رقمك</h4>
+      <button ariaLabel="اقفل">×</button>
+      <p>
+        <label for="phone">الموبايل</label>{' '}
+        <input id="phone" ariaDescribedBy="hint" readonly value="0100" />
+      </p>
+      <p id="hint">هنبعت كود على الرقم الجديد</p>
+    </section>
+  )
+}`,
+                checks: [
+                  { say: R`النافذة ليها [[role]] واسمها العنوان`, run: R`const s = $('[role=dialog]'); return !!s && document.getElementById(s.getAttribute('aria-labelledby') || '')?.textContent === 'غيّر رقمك'` },
+                  { say: R`الزرار اسمه «اقفل» ولسه شكله ×`, run: R`const b = $('button'); return !!b && b.getAttribute('aria-label') === 'اقفل' && b.textContent.trim() === '×'` },
+                  { say: R`الـ label بيفتح الخانة، والوصف واصل، والخانة لسه للقراية`, run: R`const i = $('input'); if (!i) return false; return i.labels.length === 1 && i.labels[0].textContent.includes('الموبايل') && document.getElementById(i.getAttribute('aria-describedby') || '')?.textContent.includes('هنبعت كود') === true && i.readOnly && i.value === '0100'` },
+                  { say: R`الـ Console من غير أحمر`, run: R`return !!$('input') && !!$('section, [role=dialog]') && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "شال الخصائص بدل ما يصلّحها: الـ Console سكت والأسامي راحت", code: R`export default function App() {
+  return <section><h4 id="title">غيّر رقمك</h4><button>×</button><p><label htmlFor="phone">الموبايل</label> <input id="phone" readOnly value="0100" /></p><p id="hint">هنبعت كود على الرقم الجديد</p></section>
+}` },
+                  { why: "aria-labeledby لسه بحرف L واحد", code: R`export default function App() {
+  return <section role="dialog" aria-labeledby="title"><h4 id="title">غيّر رقمك</h4><button aria-label="اقفل">×</button><p><label htmlFor="phone">الموبايل</label> <input id="phone" aria-describedby="hint" readOnly value="0100" /></p><p id="hint">هنبعت كود على الرقم الجديد</p></section>
+}` },
+                  { why: "ساب readonly وزوّد onChange فاضية: مش للقراية عند React", code: R`export default function App() {
+  return <section role="dialog" aria-labelledby="title"><h4 id="title">غيّر رقمك</h4><button aria-label="اقفل">×</button><p><label htmlFor="phone">الموبايل</label> <input id="phone" aria-describedby="hint" onChange={() => {}} value="0100" /></p><p id="hint">هنبعت كود على الرقم الجديد</p></section>
+}` },
+                  { why: "كتب «اقفل» جوه الزرار: الشكل اتغيّر", code: R`export default function App() {
+  return <section role="dialog" aria-labelledby="title"><h4 id="title">غيّر رقمك</h4><button>اقفل</button><p><label htmlFor="phone">الموبايل</label> <input id="phone" aria-describedby="hint" readOnly value="0100" /></p><p id="hint">هنبعت كود على الرقم الجديد</p></section>
+}` }
+                ],
+                also: [R`import { useId } from 'react'
+export default function App() {
+  const id = useId()
+  return (
+    <section role="dialog" aria-labelledby={id + 't'}>
+      <h4 id={id + 't'}>غيّر رقمك</h4>
+      <button type="button" aria-label="اقفل">×</button>
+      <p><label>الموبايل <input aria-describedby={id + 'h'} readOnly defaultValue="0100" /></label></p>
+      <p id={id + 'h'}>هنبعت كود على الرقم الجديد</p>
+    </section>
+  )
+}`] },
+              sol: R`~~~react 200 App.jsx
+export default function App() {
+  return (
+    <section role="dialog" aria-labelledby="title">
+      <h4 id="title">غيّر رقمك</h4>
+      <button aria-label="اقفل">×</button>
+      <p>
+        <label htmlFor="phone">الموبايل</label>{' '}
+        <input id="phone" aria-describedby="hint" readOnly value="0100" />
+      </p>
+      <p id="hint">هنبعت كود على الرقم الجديد</p>
+    </section>
+  )
+}
+~~~
+
+| كان | بقى | القاعدة |
+|---|---|---|
+| [[aria-role]] | [[role]] | مفيش aria اسمها role |
+| [[aria-labeledby]] | [[aria-labelledby]] | حرفين L |
+| [[ariaLabel]] و [[ariaDescribedBy]] | [[aria-label]] و [[aria-describedby]] | [[aria-*]] بالشرطة زي HTML |
+| [[for]] و [[readonly]] | [[htmlFor]] و [[readOnly]] | باقي الخصائص camelCase |
+
+- إنك تشيل الخاصية بيسكّت الـ Console، وبيسيب الخانة من غير اسم. الرسالة بتقولك «اكتبها صح»، مش «امسحها».
+- × من غير [[aria-label]] بتتقري «علامة ضرب، زرار» أو مبتتقريش.
+- الـ ids هنا ثابتة ومقبولة لأن النافذة واحدة في الصفحة. لو بقت component بيتكرر: [[useId]].` },
+            { lvl: "تحدي", t: R`**تقييمين بيمسحوا بعض:** [[StarRating]] خمس radio، ومستخدمة مرتين. تختار ٥ للنضافة وبعدها ٣ للمواعيد، فاختيار النضافة بيتشال. خلّي كل مجموعة لوحدها، وكل نجمة ليها label، والمجموعة كلها ليها اسم يتقال. والإجابتين يوصلوا في [[#out]]. (من قسم ١ و ٢)`,
+              done: R`٥ و ٣ متعلّمين مع بعض. ونسخة تالتة بنفس العنوان مبتلمسهمش.`,
+              work: { react: true, h: 240, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const stars = [1, 2, 3, 4, 5]
+
+function StarRating({ title, value, onChange }) {
+  return (
+    <div>
+      <p>{title}</p>
+      {stars.map(n => (
+        <span key={n}>
+          <input type="radio" id={'star' + n} name="stars" checked={value === n} onChange={() => onChange(n)} />
+          <label htmlFor={'star' + n}>{n}</label>
+        </span>
+      ))}
+    </div>
+  )
+}
+
+export default function App() {
+  const [clean, setClean] = useState(null)
+  const [time, setTime] = useState(null)
+  return (
+    <main>
+      <StarRating title="النضافة" value={clean} onChange={setClean} />
+      <StarRating title="الالتزام بالمواعيد" value={time} onChange={setTime} />
+      <p id="out">{clean ?? '؟'} / {time ?? '؟'}</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`٥ في الأولى و ٣ في التانية: الاتنين متعلّمين، والسطر [[5 / 3]]`, run: R`const r = $$('input[type=radio]'); if (r.length !== 10) return false; await click(r[4]); await click(r[7]); await wait(20); return r[4].checked && r[7].checked && $$('input:checked').length === 2 && text('#out').replace(/\s+/g, ' ') === '5 / 3'` },
+                  { say: R`كل مجموعة ليها [[name]] لوحدها، وجوه المجموعة واحد`, run: R`const r = $$('input[type=radio]').map(x => x.name); return r.length === 10 && r.every(Boolean) && new Set(r.slice(0, 5)).size === 1 && new Set(r.slice(5)).size === 1 && r[0] !== r[5]` },
+                  { say: R`كل نجمة ليها label واحد برقمها، والضغط على الـ label بيختار نجمته`, run: R`const r = $$('input[type=radio]'); if (r.length !== 10 || !r.every((x, i) => x.labels.length === 1 && x.labels[0].textContent.includes(String(i % 5 + 1)))) return false; await click(r[8].labels[0]); await wait(20); return r[8].checked && $$('input:checked').length === 1 && text('#out').includes('4')` },
+                  { say: R`المجموعة ليها اسم: [[fieldset]] بـ [[legend]]، أو [[radiogroup]] مربوطة بعنوانها`, run: R`const names = $$('fieldset, [role=radiogroup], [role=group]').map(g => g.tagName === 'FIELDSET' && g.querySelector('legend') ? g.querySelector('legend').textContent : g.getAttribute('aria-label') || document.getElementById(g.getAttribute('aria-labelledby') || '')?.textContent || ''); return names.length === 2 && names[0].includes('النضافة') && names[1].includes('الالتزام بالمواعيد')` },
+                  { say: R`نسخة تالتة بنفس العنوان: لوحدها`, run: R`const q = await render('StarRating', { title: 'النضافة', value: 2, onChange: () => {} }); const mine = $$('input[type=radio]').slice(0, 5), third = [...q.querySelectorAll('input')]; if (mine.length !== 5 || third.length !== 5) return false; await click(mine[0]); await wait(20); const ids = $$('[id]').map(e => e.id); return third[1].checked && mine[0].checked && third[0].name !== mine[0].name && new Set(ids).size === ids.length` }
+                ],
+                bad: [
+                  { why: "الاسم من العنوان: نسختين بنفس العنوان بيتخبطوا", code: R`import { useState } from 'react'
+const stars = [1, 2, 3, 4, 5]
+function StarRating({ title, value, onChange }) {
+  return <fieldset><legend>{title}</legend>{stars.map(n => <label key={n}><input type="radio" name={title} checked={value === n} onChange={() => onChange(n)} />{n}</label>)}</fieldset>
+}
+export default function App() {
+  const [clean, setClean] = useState(null), [time, setTime] = useState(null)
+  return <main><StarRating title="النضافة" value={clean} onChange={setClean} /><StarRating title="الالتزام بالمواعيد" value={time} onChange={setTime} /><p id="out">{clean ?? '؟'} / {time ?? '؟'}</p></main>
+}` },
+                  { why: "name اتصلّح والـ ids لسه star1: الـ label التاني بيفتح الأولى", code: R`import { useId, useState } from 'react'
+const stars = [1, 2, 3, 4, 5]
+function StarRating({ title, value, onChange }) {
+  const name = useId()
+  return <fieldset><legend>{title}</legend>{stars.map(n => <span key={n}><input type="radio" id={'star' + n} name={name} checked={value === n} onChange={() => onChange(n)} /><label htmlFor={'star' + n}>{n}</label></span>)}</fieldset>
+}
+export default function App() {
+  const [clean, setClean] = useState(null), [time, setTime] = useState(null)
+  return <main><StarRating title="النضافة" value={clean} onChange={setClean} /><StarRating title="الالتزام بالمواعيد" value={time} onChange={setTime} /><p id="out">{clean ?? '؟'} / {time ?? '؟'}</p></main>
+}` },
+                  { why: "من غير name: كل واحد مجموعة لوحده، والأسهم مبتتنقلش", code: R`import { useId, useState } from 'react'
+const stars = [1, 2, 3, 4, 5]
+function StarRating({ title, value, onChange }) {
+  return <fieldset><legend>{title}</legend>{stars.map(n => <label key={n}><input type="radio" checked={value === n} onChange={() => onChange(n)} />{n}</label>)}</fieldset>
+}
+export default function App() {
+  const [clean, setClean] = useState(null), [time, setTime] = useState(null)
+  return <main><StarRating title="النضافة" value={clean} onChange={setClean} /><StarRating title="الالتزام بالمواعيد" value={time} onChange={setTime} /><p id="out">{clean ?? '؟'} / {time ?? '؟'}</p></main>
+}` },
+                  { why: "العنوان فقرة مش مربوطة بالمجموعة", code: R`import { useId, useState } from 'react'
+const stars = [1, 2, 3, 4, 5]
+function StarRating({ title, value, onChange }) {
+  const name = useId()
+  return <div><p>{title}</p>{stars.map(n => <label key={n}><input type="radio" name={name} checked={value === n} onChange={() => onChange(n)} />{n}</label>)}</div>
+}
+export default function App() {
+  const [clean, setClean] = useState(null), [time, setTime] = useState(null)
+  return <main><StarRating title="النضافة" value={clean} onChange={setClean} /><StarRating title="الالتزام بالمواعيد" value={time} onChange={setTime} /><p id="out">{clean ?? '؟'} / {time ?? '؟'}</p></main>
+}` }
+                ],
+                also: [R`import { useId, useState } from 'react'
+function StarRating({ title, value, onChange }) {
+  const id = useId()
+  return (
+    <div role="radiogroup" aria-labelledby={id + 'title'}>
+      <h5 id={id + 'title'}>{title}</h5>
+      {Array.from({ length: 5 }, (_, i) => i + 1).map(n => (
+        <span key={n}>
+          <input type="radio" id={id + n} name={id} value={n} checked={value === n} onChange={e => onChange(Number(e.target.value))} />
+          <label htmlFor={id + n}>{n}</label>
+        </span>
+      ))}
+    </div>
+  )
+}
+export default function App() {
+  const [clean, setClean] = useState(null)
+  const [time, setTime] = useState(null)
+  return <main><StarRating title="النضافة" value={clean} onChange={setClean} /><StarRating title="الالتزام بالمواعيد" value={time} onChange={setTime} /><p id="out">{clean ?? '؟'} / {time ?? '؟'}</p></main>
+}`] },
+              sol: R`~~~react 240 App.jsx
+import { useId, useState } from 'react'
+
+const stars = [1, 2, 3, 4, 5]
+
+function StarRating({ title, value, onChange }) {
+  const name = useId()
+  return (
+    <fieldset>
+      <legend>{title}</legend>
+      {stars.map(n => (
+        <label key={n}>
+          <input type="radio" name={name} checked={value === n} onChange={() => onChange(n)} />
+          {n}{' '}
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+
+export default function App() {
+  const [clean, setClean] = useState(null)
+  const [time, setTime] = useState(null)
+  return (
+    <main>
+      <StarRating title="النضافة" value={clean} onChange={setClean} />
+      <StarRating title="الالتزام بالمواعيد" value={time} onChange={setTime} />
+      <p id="out">{clean ?? '؟'} / {time ?? '؟'}</p>
+    </main>
+  )
+}
+~~~
+
+- المتصفح بيسمح باختيار واحد لكل [[name]]. نفس الاسم في النسختين يعني مجموعة واحدة من ١٠. [[useId]] ينفع اسم زي ما ينفع id.
+- من غير [[name]] خالص الاختيارات مبتتخبطش، بس الأسهم مبتنقلش بين النجوم، والمستخدم بالكيبورد هيعدّي بـ Tab على الخمسة.
+- [[<fieldset>]] و [[<legend>]]: قارئ الشاشة بيقول «النضافة» وانت داخل المجموعة. من غيرهم هيسمع «٣» وميعرفش ٣ في إيه.
+- [[key={n}]] من البيانات. [[useId]] مش للـ [[key]]، ومينفعش يتنادى جوه [[map]] أصلًا.
+- لو الفورم هيتقري بـ [[FormData]]، الأب محتاج اسم معروف: خد [[name]] من الـ props.` }
+          ],
+          sol: R`كل كلمة فتحت خانتها. وفي Accessibility الـ [[Name]] هي كلام الـ label، والـ [[Description]] هي السطر الصغير. لو [[Name]] فاضية، يبقى الربط مش شغال مهما كان الشكل سليم.`,
+          ref: [{ t: "React: useId", url: "https://react.dev/reference/react/useId" }, { t: "React: Invalid ARIA Prop Warning", url: "https://react.dev/warnings/invalid-aria-prop" }, { t: "React: createRoot (identifierPrefix)", url: "https://react.dev/reference/react-dom/client/createRoot" }, { t: "MDN: aria-describedby", url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-describedby" }, { t: "WAI: Form notifications", url: "https://www.w3.org/WAI/tutorials/forms/notifications/" }]
         }
       ]
     }
