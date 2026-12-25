@@ -2046,13 +2046,13 @@ export default function App() {
 }
 ~~~
 
-كانوا 1 و 2 و 3، وبقوا 4 و 5 و 6. سلمى في إيدها تذكرة رقم 1، والشاشة بتقول 4، ومحدش حجز حاجة. React نادت [[Ticket]] تاني عشان ترسم، وكل نداء بيزوّد. الدالة دي بتحسب، **وكمان بتعدّل** في حاجة برّاها.
+كانوا 1 و 2 و 3، وبقوا 4 و 5 و 6. سلمى في إيدها تذكرة رقم 1، والشاشة بتقول 4، ومحدش حجز حاجة. كل رسمة بتنادي [[Ticket]]، وكل نداء بيزوّد. الدالة دي بتحسب، **وكمان بتعدّل** في حاجة برّاها.
 
 ---
 
 ## ١. دالة نقية: بتحسب وبس
 
-فكّر في معادلة [[y = 2x]]. لو [[x]] بـ 3، [[y]] بـ 6، النهارده وبكرة. دالة بالشكل ده اسمها **نقية** (pure)، وليها شرطين:
+فكّر في معادلة [[y = 2x]]. لو [[x]] بـ 3، [[y]] بـ 6 دايمًا. دالة بالشكل ده اسمها **نقية** (pure)، وليها شرطين:
 
 1. **في حالها:** مبتغيّرش أي متغير أو object كان موجود قبل ما تتنادى.
 2. **نفس المدخلات، نفس الناتج.**
@@ -2073,7 +2073,7 @@ function Ticket({ number, name }) {
 
 ## ٢. الكود ده بيشتغل وقت الرسم، ولا برّه؟
 
-السؤال ده بيحسم أي حالة. بص الكود مكتوب فين:
+بص الكود مكتوب فين:
 
 | المكان | بيشتغل إمتى | يغيّر حاجة برّه؟ |
 |---|---|---|
@@ -2125,8 +2125,6 @@ export default function App() {
 ~~~
 
 العيادة فيها «خدمة تانية» مرة، فشكلها سليم. الصالون فيه اتنين. الغلطة واحدة، بس التانية انت شفتها قبل المستخدم. صلّحها بنسخة: [[const all = [...list, 'خدمة تانية'] ]]، وهتبقى مرة واحدة في الاتنين.
-
-ولنفس السبب تذاكر المشكلة بتبدأ في [[react-lab]] بـ 2 و 4 و 6.
 
 ### للتطبيق كله، أو لجزء منه
 
@@ -2185,7 +2183,7 @@ export default function App() {
 }
 ~~~
 
-[[useEffect]] بتشغّل الدالة اللي جواها بعد الرسم. تفاصيلها في درسها، والمهم هنا إن [[new Date()]] خرجت من جسم الـ component.
+[[useEffect]] (وحدتها جاية) بتشغّل الدالة اللي جواها بعد الرسم. المهم هنا إن [[new Date()]] خرجت من جسم الـ component.
 
 ### [[purity]] و [[globals]]: الـ lint بيمسك إيه
 
@@ -2746,7 +2744,7 @@ export default function App() {
             when: R`قبل أي كلام عن الأداء، ولما [[console.log]] يطلع أكتر من اللي متوقعه، ولما تقرر الـ state تعيش فين.`,
             mistakes: R`«اترسم لأن الـ props اتغيرت» (قسم ١). و«اترسم يبقى الصفحة اتبنت من جديد» (قسم ٣). وتحط نص البحث في [[App]] فالتطبيق كله يترسم مع كل حرف (قسم ٤). وتعدّ السطور في [[react-lab]] وتنسى إن StrictMode بيكررها.`
           },
-          teach: R`## المشكلة: ضغطة واحدة، و ٦ components اشتغلوا
+          teach: R`## المشكلة: دوست زرار، مين اللي اترسم؟
 
 شاشة استقبال من ٤ مستويات. كل component بيكتب اسمه لما يتنادى، وفيه ٣ زراير، كل واحد في مستوى:
 
@@ -2754,7 +2752,7 @@ export default function App() {
 App            زرار «اليوم»
 └── Desk       زرار «الشباك»
     ├── Bell   زرار «الجرس»
-    └── Queue  (App كتبها، و Desk عرضها في children)
+    └── Queue  (children)
         ├── Row
         └── Row
 ~~~
@@ -2927,24 +2925,38 @@ App اتنادت
             R`قفلة [[App]].`
           ],
           practice: [
-            { lvl: "سريع", t: R`**اقرا وتوقّع:** كل زرار من التلاتة هيطلّع كام سطر، وبأنهي أسامي؟ اكتبهم الأول، وبعدين افتح الحل وجرّب. (من «المشكلة» وقسم ١)
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** «تاب» و«الإطار» و«كشف»: كل زرار هيطلّع كام سطر، وبأنهي أسامي؟ اكتبهم الأول، وبعدين افتح الحل وجرّب. (من «المشكلة» وقسم ١)
 
 ~~~jsx
-function Price({ value }) { console.log('Price'); return <b>{value}</b> }
-function Card({ name }) {
+function Price({ value }) {
+  console.log('Price')
+  return <b>{value}</b>
+}
+
+function Card({ name }) {           // زرار باسمها، بيزوّد state جواها
   const [count, setCount] = useState(0)
   console.log('Card', name)
-  return <p><button onClick={() => setCount(count + 1)}>{name}</button> <Price value={300} /></p>
+  return <p>…زرار… <Price value={300} /></p>
 }
-function Frame({ children }) {
+
+function Frame({ children }) {      // زرار «الإطار»
   const [isBig, setIsBig] = useState(false)
   console.log('Frame')
-  return <div><button onClick={() => setIsBig(!isBig)}>الإطار</button>{children}<Price value={0} /></div>
+  return <div>…زرار… {children} <Price value={0} /></div>
 }
-export default function App() {
+
+export default function App() {     // زرار «تاب»
   const [tab, setTab] = useState(1)
   console.log('App')
-  return <main><button onClick={() => setTab(tab + 1)}>تاب {tab}</button><Frame><Card name="كشف" /><Card name="تنضيف" /></Frame></main>
+  return (
+    <main>
+      …زرار…
+      <Frame>
+        <Card name="كشف" />
+        <Card name="تنضيف" />
+      </Frame>
+    </main>
+  )
 }
 ~~~`,
               done: R`٣ أعداد، وكل اسم في القايمة ليه سبب.`,
@@ -3207,7 +3219,7 @@ npm run preview   6              6
         },
         {
           cmd: "batching",
-          title: "batching: كذا set في رسمة واحدة، وقيمة بتقدم بعد await",
+          title: "كذا set في رسمة واحدة، وقيمة بتقدم بعد await",
           learn: R`تعرف أي مجموعة set هتطلع في رسمة واحدة وأيها لأ، وتحسب ناتج طابور فيه قيم ودوال متلخبطة، وتصلّح عدّاد بيبوظ لما السيرفر يتأخر.`,
           out: R`زرار «ابعت تذكير» تدوسه ٥ مرات ورا بعض، والعدّادات تفضل مظبوطة.`,
           pre: [{ to: "react/setState", why: R`الـ updater والطابور` }, { to: "react/إمتى بيعيد الرسم", why: R`طلب، ورسم، وتسليم` }, { to: "js/async و await", why: R`الدالة بتقف وتكمّل بعدين` }],
@@ -3421,9 +3433,24 @@ setSent(n => n + 1)
             { lvl: "سريع", t: R`**اقرا وتوقّع:** [[n]] بصفر قبل كل زرار. لكل زرار: القيمة في الآخر كام؟ وكام رسمة؟ (من قسم ٢ و ٣)
 
 ~~~jsx
-function handleA() { setN(n + 1); setN(n + 1); setN(x => x + 1) }
-function handleB() { setN(x => x + 10); setN(n + 3); setN(x => x * 2) }
-async function handleC() { setN(n + 1); await wait(200); setN(x => x + 1); setDone(true) }
+function handleA() {
+  setN(n + 1)
+  setN(n + 1)
+  setN(x => x + 1)
+}
+
+function handleB() {
+  setN(x => x + 10)
+  setN(n + 3)
+  setN(x => x * 2)
+}
+
+async function handleC() {
+  setN(n + 1)
+  await wait(200)
+  setN(x => x + 1)
+  setDone(true)
+}
 ~~~`,
               done: R`٦ أرقام، وكل رقم معاه خطوات الحساب.`,
               sol: R`~~~react 130 App.jsx
@@ -3893,7 +3920,7 @@ export default function App() {
         },
         {
           cmd: "reconciliation",
-          title: "reconciliation: الـ state بتفضل إمتى، وبتتصفّر إمتى؟",
+          title: "الـ state بتفضل إمتى، وبتتصفّر إمتى؟",
           learn: R`تعرف قبل ما تجرّب: الكلام اللي في الخانة هيفضل ولا هيضيع لما الشاشة تتغير، وتتحكم فيه: تصفّره بـ [[key]]، أو تحافظ عليه حتى بعد ما الـ component يختفي.`,
           out: R`ملحوظة لكل فرع: تنقّل بينهم، وكل ملحوظة تفضل عند فرعها.`,
           pre: [{ to: "react/إمتى بيعيد الرسم", why: R`طلب، ورسم، وتسليم` }, { to: "react/key", why: R`المفتاح بيقول مين هو مين` }, { to: "react/useState", why: R`كل نسخة ليها ذاكرتها` }],
@@ -4040,7 +4067,7 @@ return <Box branch={branch} />
 
 ### I need dynamic component behavior
 
-نفس العيلة: دالة بترجّع component، زي [[const RedButton = makeButton('red')]]. مش محتاجها: [[<Button color="red">]] بيعمل نفس الحاجة بـ prop و [[children]]. الوثائق حاطة ليها قاعدة [[component-hook-factories]]، ومع 7.1.1 جربناها ومبلّغتش عن حاجة، فخليها عادة عندك.
+نفس العيلة: دالة بترجّع component (أو hook) جديد، زي [[const RedButton = makeButton('red')]]. مش محتاجها: [[<Button color="red">]] بيعمل نفس الحاجة بـ prop و [[children]]. الوثائق حاطة ليها قاعدة [[component-hook-factories]]، ومع 7.1.1 جربناها ومبلّغتش عن حاجة، فخليها عادة عندك.
 
 ---
 
@@ -4108,11 +4135,18 @@ return <Box branch={branch} />
             { lvl: "سريع", t: R`**فضلت ولا اتصفّرت؟** [[Note]] فيها كلام، و [[on]] اتغيرت. لكل سطر: الكلام فاضل؟ وليه؟ (من قسم ١ و ٢)
 
 ~~~jsx
-<p>أ. {on ? <Note who="سلمى" /> : <Note who="كريم" />}</p>
-<div>ب. {on ? <section><Note /></section> : <div><Note /></div>}</div>
-<div>ج. {on ? <div><h4>جديد</h4><Note /></div> : <div><Note /></div>}</div>
-<div>د. {on ? <h4>جديد</h4> : null}<Note /></div>
-<p>هـ. <Note key="fixed" who={on ? 'سلمى' : 'كريم'} /></p>
+// 1
+<p>{on ? <Note who="سلمى" /> : <Note who="كريم" />}</p>
+// 2
+<div>{on ? <section><Note /></section> : <div><Note /></div>}</div>
+// 3
+<div>
+  {on ? <div><h4>جديد</h4><Note /></div> : <div><Note /></div>}
+</div>
+// 4
+<div>{on ? <h4>جديد</h4> : null}<Note /></div>
+// 5
+<p><Note key="fixed" who={on ? 'سلمى' : 'كريم'} /></p>
 ~~~`,
               done: R`٥ إجابات، وكل واحدة بسبب من التلاتة: مكان، أو نوع، أو [[key]].`,
               sol: R`~~~react 420 App.jsx
@@ -4128,11 +4162,11 @@ export default function App() {
   return (
     <main>
       <button onClick={() => setOn(!on)}>غيّر on</button>
-      <p>أ. {on ? <Note who="سلمى" /> : <Note who="كريم" />}</p>
-      <div>ب. {on ? <section><Note /></section> : <div><Note /></div>}</div>
-      <div>ج. {on ? <div><h4>جديد</h4><Note /></div> : <div><Note /></div>}</div>
-      <div>د. {on ? <h4>جديد</h4> : null}<Note /></div>
-      <p>هـ. <Note key="fixed" who={on ? 'سلمى' : 'كريم'} /></p>
+      <p>1. {on ? <Note who="سلمى" /> : <Note who="كريم" />}</p>
+      <div>2. {on ? <section><Note /></section> : <div><Note /></div>}</div>
+      <div>3. {on ? <div><h4>جديد</h4><Note /></div> : <div><Note /></div>}</div>
+      <div>4. {on ? <h4>جديد</h4> : null}<Note /></div>
+      <p>5. <Note key="fixed" who={on ? 'سلمى' : 'كريم'} /></p>
     </main>
   )
 }
@@ -4140,13 +4174,13 @@ export default function App() {
 
 | | الكلام | السبب |
 |---|---|---|
-| أ | فضل | نفس المكان والنوع |
-| ب | راح | نوع الأب اتغير |
-| ج | راح | [[Note]] كانت أول ابن، وبقت التاني |
-| د | فضل | [[null]] حاجزة المكان الأول في الحالتين |
-| هـ | فضل | الـ [[key]] ثابت |
+| 1 | فضل | نفس المكان والنوع |
+| 2 | راح | نوع الأب اتغير |
+| 3 | راح | [[Note]] كانت أول ابن، وبقت التاني |
+| 4 | فضل | [[null]] حاجزة المكان الأول في الحالتين |
+| 5 | فضل | الـ [[key]] ثابت |
 
-- **ج و د شكلهم واحد على الشاشة.** الفرق: في «ج» كتبت شجرتين، وفي «د» شجرة واحدة فيها مكان بيفضى ويتملي.` },
+- **3 و 4 شكلهم واحد على الشاشة.** الفرق: في 3 كتبت شجرتين، وفي 4 شجرة واحدة فيها مكان بيفضى ويتملي.` },
             { lvl: "تطبيق", t: R`**الخانة بتفضى مع الغلط:** اكتب اسم ودوس «احجز»: التنبيه بيظهر والاسم بيختفي. خلّي الاسم يفضل، والتنبيه فوقه. (من قسم ٢)`,
               done: R`الاسم فاضل بعد ما التنبيه يظهر، وبعد ما يختفي.`,
               work: { react: true, h: 200, file: "App.jsx",
