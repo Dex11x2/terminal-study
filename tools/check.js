@@ -27,6 +27,10 @@ for (const f of files) {
   try { vm.runInContext(code, ctx, { filename: f }); }
   catch (e) { console.error('✗ ' + f + ': الملف فيه غلطة JavaScript ومش هيتقري:\n  ' + e.message); process.exit(1); }
 }
+// tools/build.js puts every script inside the single file, where the words of a closing tag in a string end the script: write <\\/script>.
+// It used to be found only in GitHub Actions, after the push
+for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')))
+  if (/<\/script/i.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))) { console.error('✗ js/' + f + ': فيه </script> جوه الكود، هيكسر الملف الواحد: اكتبها <\\/script>'); process.exit(1); }
 for (const f of ['js/app.js', 'js/look.js']) {
   try { new vm.Script(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f }); }
   catch (e) { console.error('✗ ' + f + ': الملف فيه غلطة JavaScript ومش هيتقري:\n  ' + e.message); process.exit(1); }

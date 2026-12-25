@@ -384,7 +384,7 @@ function rxFrame(msg){
     if (page) page.head.querySelectorAll('style').forEach(s => { s = s.cloneNode(true); document.head.append(s); styles.push(s); });
   }
   function start(){
-    if (entry === 'no script') return fail({title: 'index.html مفيهوش سطر بيشغّل الكود، فالصفحة هتفضل زي ما هي', text: '<script type="module" src="/src/main.jsx"></script>', at: {file: 'index.html'}});
+    if (entry === 'no script') return fail({title: 'index.html مفيهوش سطر بيشغّل الكود، فالصفحة هتفضل زي ما هي', text: '<script type="module" src="/src/main.jsx"><\/script>', at: {file: 'index.html'}});
     if (!entry) return fail({title: 'مفيش كود يتشغّل', text: 'App.jsx is empty'});
     try{
       const ex = load('/'+entry.name, '');
