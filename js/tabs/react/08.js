@@ -927,7 +927,7 @@ npm run dev
 - [[vi.mock('../format', { spy: true })]] بتسيب دوال الملف شغالة زي ما هي، وتعدّ نداءاتها. و [[vi.mocked(timeText)]] هي نفس الدالة، بس TypeScript يعرف إن لها [[mock]].
 - [[vi.stubGlobal('EventSource', FakeSource)]] بتحط بديل مكان حاجة من المتصفح، و [[vi.unstubAllGlobals()]] بترجّعها.
 - [[mock.results]] فيها اللي كل نداء رجّعه.`,
-          done: R`دوس «اكتم» و«ليلي» كام مرة: نافذة السيرفر ساكتة، والرسالة الجاية من غير صوت. بدّل الفرع: «خط اتقفل nakheel»، وبعدها «خط اتفتح ward». ارجع للموقع: «خط اتقفل ward». اطلع لفوق في القايمة واستنى رسالة: مكانك زي ما هو، والزرار ظهر. اقفل السيرفر: خلال ١٥ ثانية «الخط اتقطع»، والرسايل لسه قدامك. ابعت رد وبدّل الفرع على طول: «موصلش»، ومعاها اسم الفرع اللي كتبت له. شغّل السيرفر، وارجع للفرع، ودوس «ابعت تاني»: الرد في القايمة. و [[npm run check]] أخضر: الـ ٥٩ القدام واختباراتك (في الحل ١٨، فالمجموع ٧٧).`,
+          done: R`دوس «اكتم» و«ليلي» كام مرة: نافذة السيرفر ساكتة، والرسالة الجاية من غير صوت. بدّل الفرع: «خط اتقفل nakheel»، وبعدها «خط اتفتح ward». ارجع للموقع: «خط اتقفل ward». اطلع لفوق في القايمة واستنى رسالة: مكانك زي ما هو، والزرار ظهر. اقفل السيرفر: خلال ١٥ ثانية «الخط اتقطع»، والرسايل لسه قدامك. ابعت رد وبدّل الفرع على طول: «موصلش»، ومعاها اسم الفرع اللي كتبت له. شغّل السيرفر، وارجع للفرع، ودوس «ابعت تاني»: الرد في القايمة. و [[npm run check]] أخضر: الـ ٥٩ القدام واختباراتك (في الحل ١٩، فالمجموع ٧٨).`,
           ext: R`عدد الرسايل على الزرار: «٣ رسايل جديدة ↓». أو زرار «سيبه» جنب «ابعت تاني». أو الأصعب: الـ ٨ ثواني خلصت والرد كان وصل فعلًا، فـ «ابعت تاني» بيكتبه مرتين. خلّي الصفحة تبعت رقم مع الرد، والسيرفر يرفض الرقم اللي شافه.`,
           sol: R`**الشكل النهائي.** دوس «شاشة الاستقبال»، وانزل للشات. الصندوق مفيهوش سيرفر، فـ [[chat.ts]] هنا بديل من timer. اكتب رد «النت» وبدّل الفرع بسرعة: أول مرة بيقع بعد ثانيتين:
 
@@ -3422,6 +3422,7 @@ it('واقف في الآخر: بينزل مع الجديد. طالع يقرا: �
   measure(680) // باقي 20: لسه في الآخر
   arrive(say(4))
   expect(box().scrollTop).toBe(1000)
+  expect(screen.queryByRole('button', { name: 'رسايل جديدة ↓' })).not.toBeInTheDocument()
 
   measure(650) // باقي 50: طلع
   arrive(say(5, desk)) // رد من شاشة استقبال تانية
@@ -3453,6 +3454,7 @@ it('الإرسال: مرة واحدة ومتنضف لفرعه، وبيبان م�
   expect(box().scrollTop).toBe(1000)
 
   arrive(say(4, desk)) // الخط سبق الجواب
+  expect(screen.queryByRole('button', { name: 'رسايل جديدة ↓' })).not.toBeInTheDocument() // ده ردّه هو
   await act(async () => finish(say(4, desk)))
   expect(screen.getAllByRole('listitem')).toHaveLength(4)
   expect(screen.queryByText(/ردّك على/)).not.toBeInTheDocument()
@@ -3473,6 +3475,23 @@ it('الرد وقع: بيفضل ظاهر، و«ابعت تاني» بتبعته 
   expect(box()).toHaveFocus()
   expect(screen.queryByText(/ردّك على/)).not.toBeInTheDocument()
   expect(screen.getAllByRole('listitem')).toHaveLength(4)
+})
+
+it('ردّين في السكة: كل واحد وحالته', async () => {
+  let fail = () => {}
+  const send = vi.fn<typeof sendMessage>(() => new Promise(() => {})) // مبيخلصش
+  send.mockImplementationOnce(() => new Promise((_, reject) => (fail = () => reject(new Error('واقع')))))
+  renderChat({ send })
+  type('أول')
+  submit()
+  type('تاني')
+  submit()
+  await act(async () => fail())
+  expect(screen.getByText(/«أول»/)).toHaveTextContent('موصلش')
+  expect(screen.getByText(/«تاني»/)).toHaveTextContent('بيتبعت…')
+
+  click('ابعت تاني')
+  expect(screen.getByText(/«أول»/)).toHaveTextContent('بيتبعت…')
 })
 
 it.each([
@@ -3534,6 +3553,7 @@ it('رجع الخط وهو طالع يقرا: زرار لو فاته كلام ب
 ~~~
 
 - **عدد الصفوف اللي اترسمت:** كل صف بينادي [[timeText]] مرة، فعدد النداءات هو عدد الرسمات. شيل [[memo]] والاختبار يقع.
+- **ردّين في السكة:** الأول يقع والتاني لسه مستني. من غيره، [[replies]] ممكن تنسى واحد، أو تقول على الاتنين «موصلش»، وكله أخضر.
 - **الخط** دالة بنبعتها prop، زي [[load]] في البحث، والاختبار بيبعت الرسايل بإيده.
 - **الـ scroll:** jsdom مفيهوش مقاسات، فبنكتبها إحنا، وبنسأل على [[scrollTop]].
 
@@ -3655,10 +3675,10 @@ vi.mock('./chat') // jsdom مفيهوش EventSource، والشات له اختب
   expect(openChat).not.toHaveBeenCalled() // زائر الموقع ملوش خط شات
   await user.click(screen.getByRole('button', { name: 'شاشة الاستقبال' }))
   expect(vi.mocked(openChat).mock.lastCall?.[0]).toBe('nakheel')
-  await user.click(screen.getByRole('button', { name: /^صالون ورد (/ }))
+  await user.click(screen.getByRole('button', { name: /^صالون ورد \(/ }))
   expect(vi.mocked(openChat).mock.lastCall?.[0]).toBe('ward')
   expect(screen.getByRole('region', { name: 'شات صالون ورد' })).toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: /^عيادة النخيل (/ }))
+  await user.click(screen.getByRole('button', { name: /^عيادة النخيل \(/ }))
 ~~~
 
 ~~~bash
