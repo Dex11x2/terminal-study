@@ -49,9 +49,7 @@ export default function App() {
           دوّر بالاسم أو الموبايل أو الخدمة
           <input type="text" autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
-        <button disabled={query === ''} onClick={() => setQuery('')}>
-          امسح البحث
-        </button>
+        <button onClick={() => setQuery('')}>امسح البحث</button>
       </div>
       <p role="status">{countText(shown.length)}</p>
       <ul>
@@ -127,6 +125,7 @@ body { margin: 0; background: #fffdf8; }
 - **[[simplify]] بتعدّي على الاتنين:** اللي في البيانات، واللي اتكتب. لو بسّطت واحد بس، «أحمد» الصح مش هتلاقي نفسها.
 - **الأرقام لوحدها ليها سكة:** بنشيل كل المسافات قبل المقارنة، لأن الرقم متسجّل [[0100 000 0013]].
 - [[role="status"]] على العدد: قارئ الشاشة بيقوله بعد ما القايمة تتغير، من غير ما المستخدم يسيب الخانة.
+- **«امسح البحث» مفتوح على طول،** حتى والخانة فاضية. لو قفلته بعد المسح، اللي داسه بالكيبورد بيضيع منه مكانه: زرار مقفول ميقدرش يفضل عليه الـ focus.
 
 **الغلطات اللي هتقابلك:** تغيّر الـ [[value]] نفسها ([[setQuery(simplify(…))]]) فالمستخدم يشوف كلامه بيتبدّل وهو بيكتب. وتقارن بـ [[===]] بدل [[includes]]. وتنسى حالة الصفر، فالصفحة تبقى بيضا ومحدش عارف ليه.
 
@@ -149,6 +148,7 @@ type Answer = { average: number; note: string }
 
 export default function App() {
   const [answer, setAnswer] = useState<Answer | null>(null)
+  const [isAgain, setIsAgain] = useState(false)
 
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -158,13 +158,18 @@ export default function App() {
     setAnswer({ average: sum / stars.length, note: String(data.get('note')).trim() })
   }
 
+  function handleAgain() {
+    setAnswer(null)
+    setIsAgain(true)
+  }
+
   if (answer !== null) {
     return (
       <main className="page">
         <h1>شكرًا، رأيك وصل</h1>
         <p>متوسط تقييمك {answer.average.toFixed(1)} من 5.</p>
         {answer.note !== '' && <blockquote>{answer.note}</blockquote>}
-        <button autoFocus onClick={() => setAnswer(null)}>
+        <button autoFocus onClick={handleAgain}>
           قيّم زيارة تانية
         </button>
       </main>
@@ -175,8 +180,8 @@ export default function App() {
     <main className="page">
       <h1>إزاي كانت زيارتك؟</h1>
       <form onSubmit={handleSubmit}>
-        {questions.map((q) => (
-          <StarField key={q.name} name={q.name} title={q.title} />
+        {questions.map((q, i) => (
+          <StarField key={q.name} name={q.name} title={q.title} autoFocus={isAgain && i === 0} />
         ))}
         <label>
           حاجة تانية تحب تقولها؟ (مش لازم)
@@ -191,14 +196,23 @@ export default function App() {
 const stars = [1, 2, 3, 4, 5]
 const words = ['وحش جدًا', 'وحش', 'مقبول', 'كويس', 'ممتاز']
 
-export default function StarField({ name, title }: { name: string; title: string }) {
+type StarFieldProps = { name: string; title: string; autoFocus: boolean }
+
+export default function StarField({ name, title, autoFocus }: StarFieldProps) {
   return (
     <fieldset className="stars">
       <legend>{title}</legend>
       <div>
         {stars.map((n) => (
           <label key={n}>
-            <input type="radio" name={name} value={n} required aria-label={n + ' من 5، ' + words[n - 1]} />
+            <input
+              type="radio"
+              name={name}
+              value={n}
+              required
+              autoFocus={autoFocus && n === 1}
+              aria-label={n + ' من 5، ' + words[n - 1]}
+            />
             <span aria-hidden="true">★</span>
           </label>
         ))}
@@ -241,6 +255,7 @@ body { margin: 0; background: #fffdf8; }
 - **[[opacity: 0]] مش [[display: none]]:** الخانة لسه موجودة، فالـ focus بيوصلها والمتصفح يقدر يقف عندها ويقول رسالته.
 - **[[aria-label="4 من 5، كويس"]]** على كل خانة، والنجمة نفسها [[aria-hidden]]. و [[<legend>]] بيقول السؤال.
 - **«قيّم زيارة تانية» مبتفضّيش حاجة:** الفورم اتشال لما الشكر ظهر، ولما يرجع بيبقى فورم جديد. زي [[key]] في الوحدة اللي فاتت.
+- **[[isAgain]] عشان الكيبورد:** الزرار اللي داسه اختفى، فأول نجمة بتاخد [[autoFocus]]. وأول ما الصفحة تفتح لأ: محدش طلب ينط فوق العنوان.
 
 **الغلطات اللي هتقابلك:** تنسى إن [[data.get('clean')]] نص، فـ [[5 + 3]] تبقى [["53"]]: من هنا [[Number(…)]]. وتقرا [[e.currentTarget]] بعد [[await]]، فتلاقيه [[null]].
 
@@ -421,6 +436,7 @@ body { margin: 0; background: #fffdf8; }
 - **[[form.reset()]] بيفضّي الاسم بس،** لأنه الوحيد اللي عند المتصفح. التانيين بـ set. والفرع سايبينه: غالبًا اللي بيحجز تاني بيحجز من نفس المكان.
 - **العدّاد مربوط بالخانة** بـ [[aria-describedby]] و [[useId]]، والملخص [[role="status"]].
 - **من غير [[maxLength]]:** الناس بتلزق كلام طويل، و [[maxLength]] كانت هتقصّه من غير ما تقول.
+- **نوع جديد في TypeScript:** [[ChangeEvent<HTMLSelectElement>]] هو نوع الـ [[e]] بتاع [[onChange]] على قايمة. الدالة مكتوبة لوحدها برّه الـ JSX، ومن غير النوع TypeScript بيرفضها: مش عارف [[e]] دي إيه.
 
 **الغلطات اللي هتقابلك:** [[required]] على [[<select>]] من غير اختيار أول [[value=""]]: المتصفح شايف فيه اختيار، فمش هيوقفك. وتخزّن [[price]] في state. واسم كله مسافات بيعدّي من [[required]]: من هنا [[pattern=".*\S.*"]].
 
@@ -556,6 +572,7 @@ export default function VisitForm({ saved, onSave }: VisitFormProps) {
             required
             pattern=".*\S.*"
             autoComplete="name"
+            autoFocus={saved !== null}
             defaultValue={saved?.name}
             {...errorProps('name')}
           />
@@ -657,6 +674,13 @@ body { margin: 0; background: #fffdf8; }
 - **[[setErrors((old) => …)]]:** ٤ خانات ناقصة يعني ٤ events في نفس الدوسة. لو كتبت [[{ ...errors, … }]]، آخر واحدة بس هتفضل.
 - **[[getAll('conditions')]]** للاختيارات، و [[get]] كانت هترجّع أول واحد بس.
 - **«عدّل» بترجّع الإجابات بـ [[defaultValue]] و [[defaultChecked]]:** الفورم بيتولد من جديد، وبياخدهم كقيمة أولى. وده نفس اللي [[type="reset"]] بيرجعله: عشان كده «ارجع للمحفوظ» مفيهوش كود.
+- **[[autoFocus={saved !== null}]] على الاسم:** زرار «عدّل» اختفى مع المراجعة، فالكيبورد بيكمّل من أول خانة. وأول فتحة للصفحة من غير focus.
+
+**TypeScript جديد هنا:**
+
+- [[InvalidEvent<HTMLFormElement>]]: نوع الـ [[e]] بتاع [[onInvalid]] على فورم.
+- [[e.target as HTMLInputElement]]: الـ handler على الفورم كله، فـ TypeScript مش عارف مين جواه اللي غلط. [[as]] يعني «خد كلامي: دي خانة». مبيتفحصش وقت التشغيل.
+- [[as unknown as]] في [[onChange]]: هناك هو متأكد إن [[target]] فورم، ومبيقبلش تحويل بعيد مرة واحدة، فبنعدّي على [[unknown]] («مش معروف») في النص.
 
 **الغلطات اللي هتقابلك:** [[aria-describedby]] على رسالة الـ radio: مكانها الـ [[<fieldset>]] مش كل خانة، وإلا هتتقال مرتين. وتكتب [[new Date()]] جوه الرسم مع [[max]]: هنا بتتقري مرة بـ [[useState(() => …)]]. و [[toISOString()]] بتوقيت لندن، فبعد نص الليل عندنا بتديك امبارح.
 
@@ -886,7 +910,14 @@ export default function BookingForm({ services, onBook }: BookingFormProps) {
           </button>
         ))}
       </div>
-      <button className="button strong">احجز</button>
+      <button
+        className="button strong"
+        onClick={(e) => {
+          if (e.detail > 1) e.preventDefault()
+        }}
+      >
+        احجز
+      </button>
     </form>
   )
 }
@@ -1918,7 +1949,14 @@ export default function BookingForm({ services, onBook }: BookingFormProps) {
           </button>
         ))}
       </div>
-      <button className="button strong">احجز</button>
+      <button
+        className="button strong"
+        onClick={(e) => {
+          if (e.detail > 1) e.preventDefault()
+        }}
+      >
+        احجز
+      </button>
     </form>
   )
 }
@@ -2366,6 +2404,12 @@ export default function TextField(props: TextFieldProps) {
 4. [[App]] و [[Header]] و [[Footer]] و [[Landing]].
 5. [[BookingForm]] بتاع الاستقبال، وآخر حاجة [[npm run check]].
 
+**TypeScript و DOM لأول مرة في الكورس:**
+
+- [[Partial<Draft>]] في [[booking.ts]]: نفس مفاتيح [[Draft]]، وكل واحد فيهم ممكن ميبقاش موجود. مناسبة للأخطاء، ولتغيير خانة واحدة.
+- [[form.elements.namedItem(name)]]: خانة الفورم اللي الـ [[name]] بتاعها كده.
+- [[field instanceof HTMLElement]]: ممكن ترجّع [[null]] أو مجموعة radio. السطر ده بيتأكد إنه عنصر واحد، وساعتها TypeScript بيسمح بـ [[focus()]].
+
 **ليه كده:**
 
 - **[[BookingPanel]] بترسم بس، و [[BookVisit]] ماسكة الـ state.** ده اللي خلّى المعرض ممكن: بتبعتلها props، فتشوف «النت قطع» من غير ما تقطع النت.
@@ -2384,7 +2428,7 @@ export default function TextField(props: TextFieldProps) {
 npm run check           0 مشاكل، 42 module، JavaScript 75 kB بعد gzip
 Enter بعد الفشل         بيبعت تاني، والـ focus بعدها على «حجز تاني»
 قارئ الشاشة عند «تم»    «حجز تاني»، وبعدها «حجزك تم يا منى. رقمك 27…»
-دبل كليك على «احجز»     إرسال واحد
+دبل كليك على «احجز»     إرسال واحد، في الموقع وفي الاستقبال
 id متكرر في الصفحة      0
 الـ Console             نضيف في السيناريو كله، وفي الـ build كمان
 عرض من 320 لـ 1536      مفيش scroll أفقي، حتى باسم من 40 حرف
@@ -2402,7 +2446,7 @@ id متكرر في الصفحة      0
 ~~~react 760 App.tsx
 import { useState, type SubmitEvent } from 'react'
 import FieldRow from './FieldRow'
-import { example, readFields } from './fields'
+import { cleanValue, example, readFields } from './fields'
 import './App.css'
 
 export default function App() {
@@ -2411,11 +2455,16 @@ export default function App() {
   const [sent, setSent] = useState('')
 
   const { fields, error } = readFields(json)
-  const shown = fields.filter((f) => !f.showIf || values[f.showIf.name] === f.showIf.is)
+  const answers: Record<string, string> = {}
+  const shown = fields.filter((f) => {
+    if (f.showIf && answers[f.showIf.name] !== f.showIf.is) return false
+    answers[f.name] = cleanValue(f, values[f.name])
+    return true
+  })
 
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
-    setSent(JSON.stringify(Object.fromEntries(shown.map((f) => [f.name, values[f.name] ?? ''])), null, 2))
+    setSent(JSON.stringify(answers, null, 2))
   }
 
   return (
@@ -2448,7 +2497,7 @@ export default function App() {
               <FieldRow
                 key={f.name + f.type}
                 field={f}
-                value={values[f.name] ?? ''}
+                value={answers[f.name]}
                 onChange={(value) => setValues({ ...values, [f.name]: value })}
               />
             ))}
@@ -2574,15 +2623,34 @@ export function readFields(json: string): { fields: Field[]; error: string } {
     const where = 'الخانة ' + (i + 1) + ': '
     if (!isText(field?.name) || !isText(field.label)) return { fields: [], error: where + 'ناقصها name أو label' }
     if (field.hint !== undefined && !isText(field.hint)) return { fields: [], error: where + 'الـ hint لازم نص' }
+    if (field.name in {}) return { fields: [], error: where + 'الاسم ' + field.name + ' محجوز في JavaScript' }
     if (names.has(field.name)) return { fields: [], error: where + 'الاسم ' + field.name + ' متكرر' }
     if (!types.includes(field.type)) return { fields: [], error: where + 'النوع ' + field.type + ' مش معروف' }
     if (['select', 'radio'].includes(field.type)) {
       const isList = Array.isArray(field.options) && field.options.length > 0 && field.options.every(isText)
       if (!isList) return { fields: [], error: where + 'محتاجة options: قايمة نصوص' }
+      if (new Set(field.options).size !== field.options?.length)
+        return { fields: [], error: where + 'فيها اختيار متكرر' }
+    }
+    if (field.showIf !== undefined) {
+      if (!isText(field.showIf?.name) || !isText(field.showIf.is))
+        return { fields: [], error: where + 'الـ showIf محتاج name و is' }
+      if (!names.has(field.showIf.name))
+        return {
+          fields: [],
+          error: where + 'الـ showIf بيشاور على ' + field.showIf.name + '، ومفيش خانة فوقها بالاسم ده',
+        }
     }
     names.add(field.name)
   }
   return { fields: list, error: '' }
+}
+
+// القيمة اللي الخانة تقدر تعرضها فعلًا: اختيار اتمسح من الوصف يبقى فاضي
+export function cleanValue(field: Field, value = '') {
+  if (field.type === 'select' || field.type === 'radio') return field.options?.includes(value) ? value : ''
+  if (field.type === 'checkbox') return value === 'آه' ? value : ''
+  return value
 }
 //// App.css
 body { margin: 0; background: #fffdf8; }
@@ -2614,19 +2682,24 @@ body { margin: 0; background: #fffdf8; }
 "type": "date"                                الخانة 1: النوع date مش معروف
 "type": "radio" من غير options                الخانة 1: محتاجة options: قايمة نصوص
 خانتين بنفس الـ name                          الخانة 2: الاسم a متكرر
+"options": ["كشف", "كشف"]                    الخانة 1: فيها اختيار متكرر
+"showIf": "kind"                              الخانة 2: الـ showIf محتاج name و is
+showIf على خانة تحتها أو مش موجودة            الخانة 1: الـ showIf بيشاور على a، ومفيش…
 ~~~
 
 **ليه كده:**
 
 - **الـ state النص نفسه، مش الخانات.** وانت بتكتب، الـ JSON بيبقى مكسور معظم الوقت. لو خزّنت الخانات بس، الخانة مش هتقبل حرف واحد يكسرها. [[fields]] و [[error]] محسوبين من النص.
 - **[[values]] object واحد بمفتاح لكل اسم:** محدش عارف الخانات مقدمًا، فمفيش [[useState]] لكل واحدة. وعشان كده القيم فضلت لما الوصف اتكسر ورجع.
-- **[[shown]] هي اللي بتترسم وهي اللي بتتبعت:** خانة مستخبية مبتوصلش السيرفر بقيمة قديمة.
+- **[[shown]] و [[answers]] بيتحسبوا مع بعض، من فوق لتحت:** اللي بيترسم هو اللي بيتبعت. الخانة المستخبية مبتدخلش [[answers]]، فاللي معتمد عليها بيستخبى معاها. وعشان كده الشرط لازم يشاور على خانة فوقها.
+- **[[cleanValue]]:** غيّرت «د. منى» لـ«د. منار» في الوصف بعد ما اتختارت؟ القيمة القديمة مبقتش اختيار، فبتتحسب فاضية على الشاشة وفي الإرسال. من غيرها القايمة كانت هتقول «اختار»، و«ابعت» يبعت «د. منى»: نفس باج درس «select».
 - **كل خانة controlled:** [[showIf]] محتاج القيمة في نفس اللحظة.
-- **[[readFields]] بتشك في كل حاجة:** الـ JSON جاي من إنسان. [[label]] لو object مثلًا، React كانت هتوقّع الصفحة كلها.
+- **[[readFields]] بتفحص الاسم والنوع والاختيارات والشرط:** الـ JSON جاي من إنسان. [[label]] لو object مثلًا، React كانت هتوقّع الصفحة كلها. اللي مبتمسكوش: كلمة [[is]] مكتوبة غلط، والخانة مش هتظهر أبدًا.
+- [[isText = (x: unknown)]]: [[unknown]] يعني «مش عارف نوعه»، فـ TypeScript بيجبرك تسأل بـ [[typeof]] قبل ما تستخدمه.
 
 **الغلطات اللي هتقابلك:** تفلتر الخانات وقت الرسم وتنسى الإرسال، فـ«د. منى» توصل مع حجز «كشف». وتقفل زرار «ابعت» لما الوصف غلط: الفورم أصلًا مش مرسوم. و TypeScript مش هتساعدك: [[JSON.parse]] بيرجّع [[any]]، والنوع [[Field[]]] وعد منك انت.
 
-**اتجرّب:** ١٢ وصف في Chrome، منهم ١٠ غلط، والصفحة مقعتش. و [[tsc]] و ESLint نضاف، و 320 من غير scroll أفقي.` }
+**اتجرّب:** ٢٥ وصف في Chrome، منهم ١٩ غلط، والصفحة مقعتش. و [[tsc]] و ESLint نضاف، و 320 من غير scroll أفقي.` }
       ],
       items: [
         {
@@ -2792,7 +2865,7 @@ export default function App() {
       </p>
       <label>
         موبايل {booking.name}{' '}
-        <input value={booking.phone} onChange={e => setBooking({ ...booking, phone: e.target.value })} />
+        <input type="tel" value={booking.phone} onChange={e => setBooking({ ...booking, phone: e.target.value })} />
       </label>
     </main>
   )
@@ -2802,6 +2875,8 @@ export default function App() {
 رقم سلمى فضل قدام كريم. [[value={undefined}]] عند React معناها «مش ماسكاها»، فبتسيب اللي مكتوب زي ما هو. وده اللي التحذيرين بيقولوه: مرة [[uncontrolled input to be controlled]] ومرة العكس.
 
 التصليح: القيمة نص من أول رسمة لآخر رسمة، [[value={booking.phone ?? ''}]]. العلامة [[??]] بتاخد اللي بعدها لو اللي قبلها [[null]] أو [[undefined]]. صلّح الصندوق وجرّب.
+
+الـ [[<textarea>]] فيها نفس الباج، ونفس التصليح. بس متستناش الـ Console يقولك: الـ docs بتقول إن نفس التحذير بيطلع، ولما جرّبناها على React 19.3 الكلام القديم فضل ومطلعش حاجة.
 
 ---
 
@@ -2855,7 +2930,7 @@ export default function App() {
 | [[text]] و [[search]] و [[email]] و [[tel]] و [[url]] و [[password]] | [[value]] نص |
 | [[number]] و [[range]] | [[value]] **نص برضه**: حوّله بـ [[Number()]]. وفي نص الكتابة ([[1e]]) بيبقى فاضي |
 | [[date]] و [[time]] و [[color]] | [[value]] نص بشكل ثابت: [['2027-03-14']] و [['15:30']] و [['#ffc247']] |
-| [[file]] | uncontrolled دايمًا: المتصفح مبيخلّيش الكود يكتب فيها |
+| [[file]] | uncontrolled دايمًا: المتصفح مبيخلّيش الكود يكتب فيها مسار |
 
 | الخاصية | بتعمل إيه |
 |---|---|
@@ -3241,7 +3316,7 @@ export default function App() {
         ))}
       </p>
       <p><label>الاسم <input id="name" value={booking.name} onChange={e => setBooking({ ...booking, name: e.target.value })} /></label></p>
-      <p><label>الموبايل <input id="phone" value={booking.phone} onChange={e => setBooking({ ...booking, phone: e.target.value })} /></label></p>
+      <p><label>الموبايل <input id="phone" type="tel" value={booking.phone} onChange={e => setBooking({ ...booking, phone: e.target.value })} /></label></p>
     </main>
   )
 }
@@ -3256,9 +3331,33 @@ export const bookings = [
                   { say: R`وبعدها 25: «كريم»، وخانة الموبايل فاضية. و 26 زيها`, run: R`const b = $$('button'); if (b.length < 3 || !$('#phone')) return false; await click(b[0]); await click(b[1]); const karim = $('#name').value === 'كريم' && $('#phone').value === ''; await click(b[0]); await click(b[2]); return karim && $('#name').value === 'هبة' && $('#phone').value === ''` },
                   { say: R`كتبت رقم لكريم فثبت، واسمه فضل. وفتحت 24 بعده: رقم سلمى، مش اللي كتبته`, run: R`const b = $$('button'); if (b.length < 3 || !$('#phone')) return false; await click(b[1]); await type('#phone', '0111 222'); const kept = $('#phone').value === '0111 222' && $('#name').value === 'كريم'; await click($$('button')[0]); return kept && $('#phone').value === '0100 000 0001'` },
                   { say: R`الـ Console من غير أحمر، من أول الصفحة ولحد ما تفتح التلاتة وتكتب`, run: R`const b = $$('button'); if (b.length < 3 || !$('#phone')) return false; await click(b[0]); await click(b[1]); await type('#phone', '01'); await click(b[2]); await type('#name', 'هبة علي'); return logs('error').length === 0` },
-                  { say: R`[[bookings.js]] زي ما هو: 25 من غير موبايل، و 26 [[null]]`, run: R`const all = exports('bookings').bookings; return all.length === 3 && all[1].phone === undefined && all[2].phone === null` }
+                  { say: R`[[bookings.js]] زي ما هو حتى بعد ما كتبت في الاتنين: 25 من غير موبايل، و 26 [[null]]`, run: R`const b = $$('button'); if (b.length < 3 || !$('#phone')) return false; await click(b[1]); await type('#phone', '01'); await click(b[2]); await type('#phone', '02'); const all = exports('bookings').bookings; return all.length === 3 && all[1].phone === undefined && all[2].phone === null` }
                 ],
                 bad: [
+                  { why: "الكتابة جوه الحجز نفسه: الرقم اتسجّل في bookings.js قبل أي حفظ", code: R`import { useState } from 'react'
+import { bookings } from './bookings'
+
+export default function App() {
+  const [booking, setBooking] = useState({})
+
+  return (
+    <main>
+      <p>
+        {bookings.map(b => (
+          <button key={b.id} onClick={() => setBooking(b)}>حجز {b.id}</button>
+        ))}
+      </p>
+      <p><label>الاسم <input id="name" value={booking.name ?? ''} onChange={e => setBooking({ ...booking, name: e.target.value })} /></label></p>
+      <p><label>الموبايل <input id="phone" type="tel" value={booking.phone ?? ''} onChange={e => { booking.phone = e.target.value; setBooking({ ...booking }) }} /></label></p>
+    </main>
+  )
+}
+//// bookings.js
+export const bookings = [
+  { id: 24, name: 'سلمى', phone: '0100 000 0001' },
+  { id: 25, name: 'كريم' },
+  { id: 26, name: 'هبة', phone: null }
+]` },
                   { why: "قيمة ابتدائية بس: 25 لسه undefined", code: R`import { useState } from 'react'
 import { bookings } from './bookings'
 export default function App() {
@@ -3342,7 +3441,7 @@ export default function App() {
         ))}
       </p>
       <p><label>الاسم <input id="name" value={booking.name ?? ''} onChange={e => setBooking({ ...booking, name: e.target.value })} /></label></p>
-      <p><label>الموبايل <input id="phone" value={booking.phone ?? ''} onChange={e => setBooking({ ...booking, phone: e.target.value })} /></label></p>
+      <p><label>الموبايل <input id="phone" type="tel" value={booking.phone ?? ''} onChange={e => setBooking({ ...booking, phone: e.target.value })} /></label></p>
     </main>
   )
 }
@@ -3392,7 +3491,7 @@ export default function App() {
                   { say: R`غيّرت الأربعة ورا بعض: كلهم ظاهرين في السطر`, run: R`const all = ['[name=name]', '[name=phone]', '[name=note]', '[name=isFirst]']; if (all.some(s => !$(s))) return false; await type(all[0], 'منى علي'); await type(all[1], '0100'); await type(all[2], 'حساسية بنج'); await click(all[3]); const t = text('#out'); return ['منى علي', '0100', 'حساسية بنج', 'أول زيارة'].every(x => t.includes(x))` },
                   { say: R`الـ checkbox بيتعلّم ويرجع، والنصوص متتأثرش`, run: R`if (!$('[name=isFirst]') || !$('[name=name]')) return false; await type('[name=name]', 'منى'); await click('[name=isFirst]'); await click('[name=isFirst]'); return !$('[name=isFirst]').checked && text('#out').includes('جه قبل كده') && $('[name=name]').value === 'منى'` },
                   { say: R`«فضّي» بيرجّع الأربعة، حتى لو كتبت وفضّيت مرتين`, run: R`for (let i = 0; i < 2; i++) { if (!$('[name=note]')) return false; await type('[name=note]', 'كلام'); await type('[name=phone]', '01'); await click('[name=isFirst]'); await click('button'); if ($('[name=note]').value !== '' || $('[name=phone]').value !== '' || $('[name=isFirst]').checked) return false } return true` },
-                  { say: R`[[useState]] اتنادت مرة واحدة، والـ Console من غير أحمر`, run: R`if (!$('[name=name]')) return false; await type('[name=name]', 'م'); return (src.replace(/\/\/.*$/gm, '').match(/useState\s*\(/g) || []).length === 1 && logs('error').length === 0` }
+                  { say: R`[[useState]] اتنادت مرة واحدة، والـ Console من غير أحمر`, run: R`if (!$('[name=name]')) return false; await type('[name=name]', 'م'); return (src.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').match(/useState\s*\(/g) || []).length === 1 && logs('error').length === 0` }
                 ],
                 bad: [
                   { why: "من غير ...form: تغيير خانة بيمسح التانيين", code: R`import { useState } from 'react'
@@ -3492,7 +3591,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`المتصفح بيعرف يمسك القيم ويفحصها من قبل React. لما الشاشة مش محتاجة القيمة غير وقت الإرسال، الـ state لكل خانة كود زيادة ورسمات زيادة من غير فايدة.`,
-            how: R`React بتحط القيمة الأولى لما الخانة تتعمل، وبعدها مبتلمسش اللي مكتوب. و [[FormData]] بتلف على كل خانة ليها [[name]] وتاخد اللي فيها دلوقتي. ولما تنادي [[reset()]]، المتصفح بيرجّع كل خانة لقيمتها الأولى، من غير ما React ترسم حاجة. عشان كده مفيش رسمة واحدة بين أول حرف والإرسال.`,
+            how: R`React بتحط القيمة الأولى لما الخانة تتعمل، وبعدها مبتكتبش فوق كلام المستخدم. و [[FormData]] بتلف على كل خانة ليها [[name]] وتاخد اللي فيها دلوقتي. ولما تنادي [[reset()]]، المتصفح بيرجّع كل خانة لقيمتها الأولى، من غير ما React ترسم حاجة. عشان كده مفيش رسمة واحدة بين أول حرف والإرسال.`,
             when: R`فورم بيتبعت مرة: تواصل، أو تسجيل دخول، أو إعدادات بزرار «احفظ». ولما عدد الخانات يكبر.`,
             mistakes: R`خانة من غير [[name]]: مبتوصلش ومن غير رسالة (قسم ١). و [[e.currentTarget]] بعد [[await]] (قسم ١). وزرار «امسح» من غير [[type]] (قسم ٣). و [[e.preventDefault()]] في [[onInvalid]] من غير ما تقول إيه الناقص (قسم ٤). و [[value]] و [[defaultValue]] على نفس الخانة.`
           },
@@ -3579,13 +3678,13 @@ properties of null
 (reading 'reset')
 ~~~
 
-> من React 19 الطريقة المفضّلة للإرسال اسمها [[action]]، وبتعمل [[reset]] لوحدها. درس «form actions» بيشرحها، وهي مبنية على [[FormData]] دي. و [[onSubmit]] شغالة في كل النسخ.
+> من React 19 الطريقة المفضّلة للإرسال اسمها [[action]]، وبتعمل [[reset]] لوحدها. درس «form actions» بيشرحها، وهي مبنية على [[FormData]] دي. و [[onSubmit]] شغالة في كل النسخ. ولو الاتنين على نفس الفورم، [[action]] بتشتغل بعد [[onSubmit]]، إلا لو ناديت [[preventDefault()]].
 
 ---
 
 ## ٢. قيمة أولى: [[defaultValue]] و [[defaultChecked]]
 
-شاشة إعدادات بتبدأ باللي محفوظ. اكتب اسم تاني، ودوس «ارجع للمحفوظ». بعدها دوس «السيرفر بعت كريم» وراقب الخانة، ودوس «ارجع للمحفوظ» تاني:
+شاشة إعدادات بتبدأ باللي محفوظ. اكتب اسم تاني، ودوس «السيرفر بعت كريم» وراقب الخانة. وبعدها دوس «ارجع للمحفوظ»:
 
 ~~~react 190 جرّب بالترتيب App.jsx
 import { useState } from 'react'
@@ -3604,8 +3703,8 @@ export default function App() {
 ~~~
 
 - النص بياخد [[defaultValue]]، والـ checkbox والـ radio بياخدوا [[defaultChecked]].
-- لما القيمة الأولى اتغيرت، **الخانة متحركتش**: React مبتكتبش فوق كلامك. بس نقطة الرجوع اتغيرت، فالـ reset بعدها جاب «كريم».
-- عايز الخانة نفسها تتغير فورًا؟ يا إما controlled، يا إما [[key]] جديدة للفورم.
+- لما القيمة الأولى اتغيرت، **الخانة متحركتش**: React مبتكتبش فوق كلام المستخدم. بس نقطة الرجوع اتغيرت، فالـ reset بعدها جاب «كريم».
+- بعد الـ reset الحال بيتقلب: طول ما المستخدم مكتبش من جديد، الخانة بتمشي مع أي [[defaultValue]] جديدة. فمتبنيش على ولا واحدة من الاتنين. عايزها تتغير فورًا؟ يا إما controlled، يا إما [[key]] جديدة للفورم.
 
 ---
 
@@ -3889,12 +3988,42 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`٣ checkboxes باسم [[liked]]، وكل واحد عنده label، و textarea باسم [[note]]`, run: R`const all = $$('input[type=checkbox][name=liked]'); return all.length === 3 && all.every(c => c.labels.length > 0 && c.labels[0].textContent.trim() !== '') && !!$('textarea[name=note]')` },
-                  { say: R`علّمت الأولى والتالتة وكتبت رأيك: الاتنين والرأي ظهروا، والتانية لأ`, run: R`const all = $$('input[name=liked]'); if (all.length < 3 || !$('textarea')) return false; await click(all[0]); await click(all[2]); await type('textarea', 'شكرًا ليكم'); await click('button'); await wait(30); const t = $('#out') ? text('#out') : ''; return t.includes('النضافة') && t.includes('المعاملة') && !t.includes('الدقة') && t.includes('شكرًا ليكم')` },
+                  { say: R`علّمت الأولى والتالتة وكتبت رأيك: ظهروا «النضافة، المعاملة» والرأي، والتانية لأ`, run: R`const all = $$('input[name=liked]'); if (all.length < 3 || !$('textarea')) return false; await click(all[0]); await click(all[2]); await type('textarea', 'شكرًا ليكم'); await click('button'); await wait(30); const t = $('#out') ? text('#out') : ''; return /النضافة\s*،\s*المعاملة/.test(t) && !t.includes('الدقة') && t.includes('شكرًا ليكم')` },
                   { say: R`من غير ولا اختيار: «ولا حاجة»`, run: R`if (!$('textarea')) return false; await type('textarea', 'عادي'); await click('button'); await wait(30); return !!$('#out') && text('#out').includes('ولا حاجة') && text('#out').includes('عادي')` },
                   { say: R`بعد الإرسال الفورم فاضي ومفيش حاجة متعلّمة`, run: R`const all = $$('input[name=liked]'); if (all.length < 3 || !$('textarea')) return false; await click(all[1]); await type('textarea', 'تمام'); await click('button'); await wait(30); return !!$('#out') && $('textarea').value === '' && $$('input[name=liked]').every(c => !c.checked)` },
                   { say: R`الكتابة والاختيار من غير ولا رسمة لـ [[App]]`, run: R`const all = $$('input[name=liked]'); if (all.length < 3 || !$('textarea')) return false; const before = renders('App'); await type('textarea', 'كلام'); await click(all[0]); return renders('App') === before` }
                 ],
                 bad: [
+                  { why: "join من غير الفاصلة: الكلمتين لازقين", code: R`import { useState } from 'react'
+
+const options = ['النضافة', 'الدقة', 'المعاملة']
+
+export default function App() {
+  const [answer, setAnswer] = useState(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const data = new FormData(form)
+    setAnswer({ liked: data.getAll('liked'), note: data.get('note') })
+    form.reset()
+  }
+
+  return (
+    <main>
+      <form onSubmit={handleSubmit}>
+        <p>
+          {options.map(o => (
+            <label key={o}><input type="checkbox" name="liked" value={o} /> {o} </label>
+          ))}
+        </p>
+        <p><label>رأيك <textarea name="note" /></label></p>
+        <button>ابعت</button>
+      </form>
+      {answer !== null && <p id="out">عجبه: {answer.liked.join('') || 'ولا حاجة'}. {answer.note}</p>}
+    </main>
+  )
+}` },
                   { why: "Object.fromEntries: آخر اختيار بس اللي بيوصل", code: R`import { useState } from 'react'
 const options = ['النضافة', 'الدقة', 'المعاملة']
 export default function App() {
@@ -4027,10 +4156,10 @@ export function sendNote(note) {
   })
 }`,
                 checks: [
-                  { say: R`أول إرسال فشل: «جرّب تاني»، والكلام لسه في الخانة`, run: R`if (!$('textarea')) return false; await type('textarea', 'حساسية بنج'); await click('button'); return await until(() => text('[role=status]').includes('جرّب تاني')) && $('textarea').value === 'حساسية بنج'` },
-                  { say: R`التاني وصل: «وصلت»، والخانة فضيت، والكلام عند السيرفر`, run: R`if (!$('textarea')) return false; await type('textarea', 'حساسية بنج'); await click('button'); await until(() => text('[role=status]').includes('جرّب تاني')); await click('button'); const ok = await until(() => text('[role=status]').includes('وصلت')); await wait(30); return ok && $('textarea').value === '' && exports('server').inbox.join() === 'حساسية بنج'` },
-                  { say: R`٣ ضغطات ورا بعض: إرسال واحد، والزرار بيرجع يشتغل بعده`, run: R`if (!$('textarea')) return false; await type('textarea', 'كلام'); await click('button'); await click('button'); await click('button'); if (exports('server').calls !== 1) return false; await until(() => text('[role=status]').includes('جرّب تاني')); await wait(30); return !!$('button') && !$('button').disabled` },
-                  { say: R`بعد إرسال نجح مفيش «جرّب تاني»، والملحوظة عند السيرفر مرة واحدة`, run: R`if (!$('textarea')) return false; await type('textarea', 'كلام'); await click('button'); await until(() => text('[role=status]').includes('جرّب تاني')); await click('button'); await wait(450); return !text('[role=status]').includes('جرّب') && exports('server').inbox.length === 1 && errors('event').length === 0` }
+                  { say: R`أول إرسال فشل: «جرّب تاني»، والكلام لسه في الخانة`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا'); if (!$('textarea')) return false; await type('textarea', 'حساسية بنج'); await click('button'); return await until(() => ar(text('[role=status]')).includes('جرب تاني')) && $('textarea').value === 'حساسية بنج'` },
+                  { say: R`التاني وصل: «وصلت»، والخانة فضيت، والكلام عند السيرفر`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا'); if (!$('textarea')) return false; await type('textarea', 'حساسية بنج'); await click('button'); await until(() => ar(text('[role=status]')).includes('جرب تاني')); await click('button'); const ok = await until(() => text('[role=status]').includes('وصلت')); await wait(30); return ok && $('textarea').value === '' && exports('server').inbox.join() === 'حساسية بنج'` },
+                  { say: R`٣ ضغطات ورا بعض: إرسال واحد، والزرار بيرجع يشتغل بعده`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا'); if (!$('textarea')) return false; await type('textarea', 'كلام'); await click('button'); await click('button'); await click('button'); if (exports('server').calls !== 1) return false; await until(() => ar(text('[role=status]')).includes('جرب تاني')); await wait(30); return !!$('button') && !$('button').matches(':disabled')` },
+                  { say: R`بعد إرسال نجح مفيش «جرّب تاني»، والملحوظة عند السيرفر مرة واحدة`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا'); if (!$('textarea')) return false; await type('textarea', 'كلام'); await click('button'); await until(() => ar(text('[role=status]')).includes('جرب تاني')); await click('button'); await wait(450); return !ar(text('[role=status]')).includes('جرب') && exports('server').inbox.length === 1 && errors('event').length === 0` }
                 ],
                 bad: [
                   { why: "reset قبل await: الفشل بيضيّع الكلام", code: R`import { useState } from 'react'
@@ -4106,6 +4235,50 @@ export function sendNote(note) { calls += 1; const isFirst = calls === 1; return
                 ],
                 also: [R`import { useState } from 'react'
 import { sendNote } from './server'
+
+export default function App() {
+  const [message, setMessage] = useState('')
+  const [isSending, setIsSending] = useState(false)
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const note = new FormData(form).get('note')
+    setIsSending(true)
+    try {
+      await sendNote(note)
+      form.reset()
+      setMessage('وصلت')
+    } catch {
+      setMessage('النت قطع. جرب تاني')
+    }
+    setIsSending(false)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>ملحوظة <textarea name="note" required /></label></p>
+      <button disabled={isSending}>{isSending ? 'بنبعت…' : 'ابعت'}</button>
+      <p role="status">{message}</p>
+    </form>
+  )
+}
+//// server.js
+export const inbox = []
+export let calls = 0
+
+export function sendNote(note) {
+  calls += 1
+  const isFirst = calls === 1
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (isFirst) return reject(new Error('offline'))
+      inbox.push(note)
+      resolve()
+    }, 300)
+  })
+}`, R`import { useState } from 'react'
+import { sendNote } from './server'
 export default function App() {
   const [status, setStatus] = useState('idle')
   async function handleSubmit(e) {
@@ -4135,6 +4308,7 @@ export default function App() {
     const form = e.currentTarget
     const note = new FormData(form).get('note')
     setIsSending(true)
+    setMessage('')
     try {
       await sendNote(note)
       form.reset()
@@ -4172,7 +4346,7 @@ export function sendNote(note) {
 
 - الباج الأصلي أخبث من شكله: الإرسال **نجح**، وبعده [[e.currentTarget.reset()]] رمت TypeError، والـ [[catch]] بلعه وقال «جرّب تاني». فالمستخدم بعت نفس الملحوظة تاني.
 - [[form.reset()]] بعد [[await]]: لو فشل، السطر مبيتنفذش والكلام بيفضل.
-- [[setIsSending(false)]] برّه [[try]]، فالزرار بيرجع في الحالتين.
+- [[setIsSending(false)]] برّه [[try]]، فالزرار بيرجع في الحالتين. و [[setMessage('')]] مع كل محاولة، من غيرها «النت قطع» بتفضل جنب «بنبعت…».
 - [[disabled]] على الزرار بيوقف Enter كمان: المتصفح مبيبعتش بزرار مقفول.` },
             { lvl: "تحدي", t: R`**ارجع لآخر حفظ:** إعدادات الفرع بتبدأ من [[saved]]. «احفظ» بيحدّث [[saved]] (والسطر اللي تحت)، و«ارجع للمحفوظ» بيرجّع الخانات **لآخر حفظ**، مش لأول مرة. من غير [[value]] ولا [[onChange]]، ومن غير state للخانات. وكل رجوع يكتب «رجعت» في الـ Console. (من قسم ٢ و ٣)`,
               done: R`غيّرت وحفظت، وغيّرت تاني ورجعت: طلع اللي اتحفظ، مش القيمة الأصلية.`,
@@ -4184,7 +4358,7 @@ export default function App() {
 
   return (
     <form>
-      <p><label>تليفون الفرع <input id="phone" name="phone" /></label></p>
+      <p><label>تليفون الفرع <input id="phone" name="phone" type="tel" /></label></p>
       <p><label><input id="sms" type="checkbox" name="sms" /> رسالة قبل الدور</label></p>
       <button id="save">احفظ</button>{' '}
       <button id="back">ارجع للمحفوظ</button>
@@ -4245,7 +4419,7 @@ export default function App() {
 
   return (
     <form onSubmit={handleSubmit} onReset={() => console.log('رجعت')}>
-      <p><label>تليفون الفرع <input id="phone" name="phone" defaultValue={saved.phone} /></label></p>
+      <p><label>تليفون الفرع <input id="phone" name="phone" type="tel" defaultValue={saved.phone} /></label></p>
       <p><label><input id="sms" type="checkbox" name="sms" defaultChecked={saved.sms} /> رسالة قبل الدور</label></p>
       <button id="save">احفظ</button>{' '}
       <button id="back" type="reset">ارجع للمحفوظ</button>
@@ -4255,7 +4429,7 @@ export default function App() {
 }
 ~~~
 
-- الحفظ غيّر [[saved]]، فـ [[defaultValue]] اتغيرت. الخانة متلمستش، ونقطة الرجوع اتحركت معاها. ده اللي «ارجع» محتاجه بالظبط.
+- الحفظ غيّر [[saved]]، فـ [[defaultValue]] اتغيرت. الخانة سابت كلام المستخدم مكانه، ونقطة الرجوع اتحركت. ده اللي «ارجع» محتاجه بالظبط.
 - الـ checkbox المقفول مبيوصلش، فـ [[data.has('sms')]] بترجّع آه أو لأ من غير حسابات.
 - كل ده بـ state واحدة، وهي المحفوظ. الخانات عند المتصفح.` }
           ],
@@ -4276,7 +4450,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`السؤال بيبان إنه عن الأداء، وهو عن مكان الحقيقة: لو القيمة في مكانين، حد فيهم هيبقى قديم.`,
-            how: R`خانة ليها [[value]]: React بتكتب الـ state جواها مع كل رسمة. وخانة من غيرها: React بتحط [[defaultValue]] مرة لما تعملها، وتسيبها. فالسؤال «مين ماسك القيمة» جوابه بيبان في الـ JSX من غير ما تشغّل حاجة: [[value]] يعني انت، و [[name]] لوحده يعني المتصفح.`,
+            how: R`خانة ليها [[value]]: React بتكتب الـ state جواها مع كل رسمة. وخانة من غيرها: React بتبدأها بـ [[defaultValue]]، ومبتكتبش فوق اللي المستخدم كتبه. فالسؤال «مين ماسك القيمة» جوابه بيبان في الـ JSX من غير ما تشغّل حاجة: [[value]] يعني انت، و [[name]] لوحده يعني المتصفح.`,
             when: R`في المقابلة ابدأ بالسؤال «الشاشة محتاجة القيمة إمتى؟»، وبعده مثال لكل ناحية، وبعده خانة الملف. لو سألوك «ليه react-hook-form رسماتها أقل؟»: لأن خاناتها uncontrolled في الأصل.`,
             mistakes: R`«uncontrolled غلط» أو «controlled بطيء دايمًا»: الجملتين غلط (قسم ١ و ٢). ونسخة من [[defaultValue]] مستني تتحرك لوحدها (المشكلة). وخانة ملف بـ [[value]] من الـ state (قسم ٤).`
           },
@@ -4337,7 +4511,7 @@ const names = Array.from({ length: 200 }, (_, i) => 'حجز ' + (i + 1))
 
 function NoteField() {
   const [note, setNote] = useState('')
-  console.log('رسمة: NoteField بس')
+  console.log('رسمة: NoteField')
   return <input placeholder="في component لوحدها" value={note} onChange={e => setNote(e.target.value)} />
 }
 
@@ -4360,6 +4534,8 @@ export default function App() {
 | controlled في [[App]] | 10 | الشاشة كلها |
 | controlled في component صغير | 10 | الخانة بس |
 | uncontrolled | 0 | ولا حاجة |
+
+الخانة الأولى بتطبع سطر [[NoteField]] كمان مع كل حرف: الابن بيترسم مع أبوه.
 
 في فورم عادي، العشر رسمات دول محدش بيحس بيهم. التمن بيبان لما الـ state تكون فوق شاشة تقيلة، وساعتها **انقل الـ state لتحت** قبل ما تغيّر الطريقة.
 
@@ -4434,7 +4610,7 @@ export default function App() {
 C:\fakepath\xray.png
 ~~~
 
-[[e.target.value]] مسار مزيّف: المتصفح مش هيقول للموقع الملف فين على جهازك. الملف نفسه في [[e.target.files]]. ومحدش يقدر يحط فيها قيمة من الكود، لأن موقع يكتب المسار ويبعت الفورم هيسرق ملفات. لو كتبت [[value={file.name}]]:
+[[e.target.value]] مسار مزيّف: المتصفح مش هيقول للموقع الملف فين على جهازك. الملف نفسه في [[e.target.files]]. ومحدش يقدر يكتب فيها مسار من الكود (إلا إنه يفضّيها)، لأن موقع يكتب المسار ويبعت الفورم هيسرق ملفات. لو كتبت [[value={file.name}]]:
 
 ~~~text الـ Console
 Failed to set the 'value'
@@ -4463,7 +4639,7 @@ the empty string.
           lines: [
             R`uncontrolled: بتبدأ بالمحفوظ، وبتتقري وقت الإرسال.`,
             R`controlled عشان الشاشة بتعدّ حروفها، و [[name]] بيوصّلها مع الباقي.`,
-            R`الملف: المتصفح بس اللي يحط فيه قيمة.`
+            R`الملف: المستخدم بيختاره، والكود ميقدرش يكتب مساره.`
           ],
           practice: [
             { lvl: "سريع", t: R`**اختار وقول ليه:** ٧ خانات. جنب كل واحدة اكتب controlled أو uncontrolled، وجملة سبب. (من قسم ١ و ٤)
@@ -4521,9 +4697,9 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`الكتابة في الاسم والموبايل والفرع من غير ولا رسمة لـ [[App]]، وبعد الحجز كمان`, run: R`const all = ['name', 'phone', 'branch'].map(n => $('[name=' + n + ']')); if (all.some(x => !x)) return false; const before = renders('App'); for (const x of all) await type(x, 'سلمى'); if (renders('App') !== before || !all.every(x => x.value === 'سلمى')) return false; await click('button'); await wait(20); const after = renders('App'); await type('[name=name]', 'كريم'); return renders('App') === after` },
-                  { say: R`العدّاد بيمشي مع الملحوظة، والمسافة حرف`, run: R`if (!$('[name=note]') || !$('#count')) return false; const first = text('#count').includes('0'); await type('[name=note]', 'بعد 5'); const five = text('#count').includes('5 حرف') && $('[name=note]').value === 'بعد 5'; await type('[name=note]', 'لأ '); return first && five && text('#count').includes('3 حرف')` },
+                  { say: R`العدّاد بيمشي مع الملحوظة، والمسافة حرف`, run: R`if (!$('[name=note]') || !$('#count')) return false; const n = k => new RegExp('(^|\\D)' + k + '(\\D|$)').test(text('#count')); const first = n(0); await type('[name=note]', 'بعد 5'); const five = n(5) && $('[name=note]').value === 'بعد 5'; await type('[name=note]', 'لأ '); return first && five && n(3)` },
                   { say: R`«احجز» بيوصّل الأربعة`, run: R`if (!$('[name=name]') || !$('[name=note]')) return false; await type('[name=name]', 'منى'); await type('[name=phone]', '0100'); await type('[name=branch]', 'الميدان'); await type('[name=note]', 'الصبح'); await click('button'); await wait(30); const t = $('#last') ? text('#last') : ''; return ['منى', '0100', 'الميدان', 'الصبح'].every(x => t.includes(x))` },
-                  { say: R`وبعده الأربعة رجعوا لأولهم: الفرع «النخيل»، والباقي فاضي، والعدّاد 0`, run: R`if (!$('[name=name]') || !$('[name=note]')) return false; await type('[name=name]', 'منى'); await type('[name=phone]', '0100'); await type('[name=branch]', 'الميدان'); await type('[name=note]', 'الصبح'); await click('button'); await wait(30); return !!$('#last') && $('[name=name]').value === '' && $('[name=phone]').value === '' && $('[name=branch]').value === 'النخيل' && $('[name=note]').value === '' && text('#count').startsWith('0 ')` }
+                  { say: R`وبعده الأربعة رجعوا لأولهم: الفرع «النخيل»، والباقي فاضي، والعدّاد 0`, run: R`if (!$('[name=name]') || !$('[name=note]')) return false; await type('[name=name]', 'منى'); await type('[name=phone]', '0100'); await type('[name=branch]', 'الميدان'); await type('[name=note]', 'الصبح'); await click('button'); await wait(30); return !!$('#last') && $('[name=name]').value === '' && $('[name=phone]').value === '' && $('[name=branch]').value === 'النخيل' && $('[name=note]').value === '' && /(^|\D)0(\D|$)/.test(text('#count'))` }
                 ],
                 bad: [
                   { why: "form.reset من غير setNote: الملحوظة فضلت", code: R`import { useState } from 'react'
@@ -4556,6 +4732,31 @@ export default function App() {
 }` }
                 ],
                 also: [R`import { useState } from 'react'
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [last, setLast] = useState(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    setLast(Object.fromEntries(new FormData(form)))
+    form.reset()
+    setNote('')
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم <input name="name" /></label></p>
+      <p><label>الموبايل <input name="phone" /></label></p>
+      <p><label>الفرع <input name="branch" defaultValue="النخيل" /></label></p>
+      <p><label>ملحوظة <textarea name="note" value={note} onChange={e => setNote(e.target.value)} /></label></p>
+      <p id="count">عدد الحروف: {note.length}</p>
+      <button>احجز</button>
+      {last && <p id="last">{last.name}، {last.phone}، {last.branch}، {last.note}</p>}
+    </form>
+  )
+}`, R`import { useState } from 'react'
 function Note() {
   const [note, setNote] = useState('')
   return <><textarea name="note" value={note} onChange={e => setNote(e.target.value)} /><p id="count">{note.length} حرف</p></>
@@ -4968,7 +5169,7 @@ export default function App() {
 
 - الكلام جوه [[<option>]] للمستخدم، و [[value]] هو اللي بيوصل للكود وللفورم. من غير [[value]] الكلام نفسه بيبقى القيمة، فلو حد غيّر الاسم على الشاشة، البيانات هتتغير معاه.
 - [[e.target.value]] **نص دايمًا**: [["9"]] مش [[9]]. من غير [[Number]] الـ [[find]] بترجّع [[undefined]]، و [[branch.name]] بتوقّع الصفحة.
-- الـ [[<label>]] حوالين القايمة: الضغط على «الفرع» بيوقف عليها، وقارئ الشاشة بيقول «الفرع» وبعدها الاختيار الحالي.
+- الـ [[<label>]] حوالين القايمة: الضغط على «الفرع» بيوقف عليها، وقارئ الشاشة بيقول «الفرع» وبعدها الاختيار الحالي. ولو مينفعش يلفّها، اربطهم بـ [[id]] و [[htmlFor]] (درس «useId»).
 
 ---
 
@@ -5329,11 +5530,11 @@ export const branches = [
   { id: 'corniche', name: 'الكورنيش', doctors: ['د. منى', 'د. هاني'] }
 ]`,
                 checks: [
-                  { say: R`في الأول: ٣ فروع و«اختار» فوقهم، والدكاترة مقفولة، و«احجز» مقفول`, run: R`const b = $('#branch'), d = $('#doctor'); if (!b || !d || !$('button')) return false; return b.value === '' && b.options.length === 4 && ['النخيل', 'الميدان', 'الكورنيش'].every(n => [...b.options].some(o => o.textContent.includes(n))) && d.disabled && $('button').disabled` },
-                  { say: R`اخترت النخيل: دكتورينه بس، ولسه على «اختار الدكتور»`, run: R`const b = $('#branch'); if (!b || b.options.length < 4) return false; await type(b, 'nakheel'); await wait(20); const d = $('#doctor'), names = [...d.options].map(o => o.textContent).join(); return !d.disabled && d.value === '' && names.includes('د. منى') && names.includes('د. كريم') && !names.includes('د. سلمى') && $('button').disabled` },
-                  { say: R`الاتنين متختارين: «احجز» بيكتب الدكتور واسم الفرع`, run: R`const b = $('#branch'); if (!b || b.options.length < 4) return false; await type(b, 'midan'); await type('#doctor', 'د. سلمى'); await wait(20); if ($('button').disabled) return false; await click('button'); await wait(20); return text('#out').includes('د. سلمى') && text('#out').includes('الميدان')` },
-                  { say: R`غيّرت الفرع بعد الدكتور: الاختيار رجع فاضي و«احجز» اتقفل، حتى لو نفس الاسم موجود في الفرع الجديد`, run: R`const b = $('#branch'); if (!b || b.options.length < 4) return false; await type(b, 'nakheel'); await type('#doctor', 'د. منى'); await type(b, 'corniche'); await wait(20); return $('#doctor').value === '' && $('button').disabled` },
-                  { say: R`بيانات تانية في [[branches]]: القايمتين مشيوا وراها`, run: R`const f = exports('branches').branches; f.push({ id: 'new', name: 'المحطة', doctors: ['د. ليلى'] }); const b = $('#branch'); if (!b || b.options.length < 4) return false; await type(b, 'midan'); await wait(20); if (b.options.length < 5) return false; await type(b, 'new'); await wait(20); return [...$('#doctor').options].some(o => o.textContent.includes('د. ليلى'))` }
+                  { say: R`في الأول: ٣ فروع و«اختار» فوقهم، والدكاترة مقفولة، و«احجز» مقفول`, run: R`const pick = (sel, w) => type(sel, [...$(sel).options].find(o => o.textContent.includes(w))?.value ?? '?'); const b = $('#branch'), d = $('#doctor'); if (!b || !d || !$('button')) return false; return b.value === '' && b.options.length === 4 && ['النخيل', 'الميدان', 'الكورنيش'].every(n => [...b.options].some(o => o.textContent.includes(n))) && d.matches(':disabled') && $('button').matches(':disabled')` },
+                  { say: R`اخترت النخيل: دكتورينه بس، ولسه على «اختار الدكتور»`, run: R`const pick = (sel, w) => type(sel, [...$(sel).options].find(o => o.textContent.includes(w))?.value ?? '?'); const b = $('#branch'); if (!b || b.options.length < 4) return false; await pick('#branch', 'النخيل'); await wait(20); const d = $('#doctor'), names = [...d.options].map(o => o.textContent).join(); return !d.matches(':disabled') && d.value === '' && names.includes('د. منى') && names.includes('د. كريم') && !names.includes('د. سلمى') && $('button').matches(':disabled')` },
+                  { say: R`الاتنين متختارين: «احجز» بيكتب الدكتور واسم الفرع`, run: R`const pick = (sel, w) => type(sel, [...$(sel).options].find(o => o.textContent.includes(w))?.value ?? '?'); const b = $('#branch'); if (!b || b.options.length < 4) return false; await pick('#branch', 'الميدان'); await pick('#doctor', 'د. سلمى'); await wait(20); if ($('button').matches(':disabled')) return false; await click('button'); await wait(20); return text('#out').includes('د. سلمى') && text('#out').includes('الميدان')` },
+                  { say: R`غيّرت الفرع بعد الدكتور: الاختيار رجع فاضي و«احجز» اتقفل، حتى لو نفس الاسم موجود في الفرع الجديد`, run: R`const pick = (sel, w) => type(sel, [...$(sel).options].find(o => o.textContent.includes(w))?.value ?? '?'); const b = $('#branch'); if (!b || b.options.length < 4) return false; await pick('#branch', 'النخيل'); await pick('#doctor', 'د. منى'); await pick('#branch', 'الكورنيش'); await wait(20); return $('#doctor').value === '' && $('button').matches(':disabled')` },
+                  { say: R`بيانات تانية في [[branches]]: القايمتين مشيوا وراها`, run: R`const pick = (sel, w) => type(sel, [...$(sel).options].find(o => o.textContent.includes(w))?.value ?? '?'); const f = exports('branches').branches; f.push({ id: 'new', name: 'المحطة', doctors: ['د. ليلى'] }); const b = $('#branch'); if (!b || b.options.length < 4) return false; await pick('#branch', 'الميدان'); await wait(20); if (b.options.length < 5) return false; await pick('#branch', 'المحطة'); await wait(20); return [...$('#doctor').options].some(o => o.textContent.includes('د. ليلى'))` }
                 ],
                 bad: [
                   { why: "الدكتور مبيتصفّرش: القايمة بتعرض حد، والـ state فيها حد تاني", code: R`import { useState } from 'react'
@@ -5375,6 +5576,40 @@ export default function App() {
 export const branches = [{ id: 'nakheel', name: 'النخيل', doctors: ['د. منى', 'د. كريم'] }, { id: 'midan', name: 'الميدان', doctors: ['د. سلمى'] }, { id: 'corniche', name: 'الكورنيش', doctors: ['د. منى', 'د. هاني'] }]` }
                 ],
                 also: [R`import { useState } from 'react'
+import { branches } from './branches'
+
+export default function App() {
+  const [branchId, setBranchId] = useState('')
+  const [doctor, setDoctor] = useState('')
+  const [out, setOut] = useState('')
+  const branch = branches.find(b => b.name === branchId)
+
+  function handleBranch(e) {
+    setBranchId(e.target.value)
+    setDoctor('')
+  }
+
+  return (
+    <main>
+      <p><label>الفرع <select id="branch" value={branchId} onChange={handleBranch}>
+        <option value="" disabled>اختار الفرع</option>
+        {branches.map(b => <option key={b.id} value={b.name}>{b.name}</option>)}
+      </select></label></p>
+      <fieldset disabled={!branch}><label>الدكتور <select id="doctor" value={doctor} onChange={e => setDoctor(e.target.value)}>
+        <option value="" disabled>اختار الدكتور</option>
+        {branch && branch.doctors.map(d => <option key={d} value={d}>{d}</option>)}
+      </select></label></fieldset>
+      <button disabled={!doctor} onClick={() => setOut(doctor + ' في فرع ' + branch.name)}>احجز</button>
+      <p id="out">{out}</p>
+    </main>
+  )
+}
+//// branches.js
+export const branches = [
+  { id: 'nakheel', name: 'النخيل', doctors: ['د. منى', 'د. كريم'] },
+  { id: 'midan', name: 'الميدان', doctors: ['د. سلمى'] },
+  { id: 'corniche', name: 'الكورنيش', doctors: ['د. منى', 'د. هاني'] }
+]`, R`import { useState } from 'react'
 import { branches } from './branches'
 export default function App() {
   const [choice, setChoice] = useState({ branch: '', doctor: '' })
@@ -5476,7 +5711,7 @@ export const services = [
                   { say: R`اخترت كشف وأشعة: سطرين باسمهم، والمجموع 350`, run: R`const pick = async (...ids) => { for (const o of $('select').options) o.selected = ids.includes(o.value); $('select').dispatchEvent(new Event('change', { bubbles: true })); await wait(20) }; if (!$('select')) return false; await pick('check', 'xray'); const t = $$('li').map(l => l.textContent).join(' '); return $$('li').length === 2 && t.includes('كشف') && t.includes('أشعة') && text('#total').includes('350')` },
                   { say: R`القايمة نفسها لسه متعلّم عليها الاتنين`, run: R`const pick = async (...ids) => { for (const o of $('select').options) o.selected = ids.includes(o.value); $('select').dispatchEvent(new Event('change', { bubbles: true })); await wait(20) }; if (!$('select')) return false; await pick('check', 'fill'); return $('select').multiple && [...$('select').selectedOptions].map(o => o.value).join() === 'check,fill' && $$('li').length === 2` },
                   { say: R`«شيل» على أول سطر: راح من تحت ومن القايمة، والمجموع نقص`, run: R`const pick = async (...ids) => { for (const o of $('select').options) o.selected = ids.includes(o.value); $('select').dispatchEvent(new Event('change', { bubbles: true })); await wait(20) }; if (!$('select')) return false; await pick('check', 'clean', 'xray'); if ($$('li button').length !== 3) return false; await click($$('li button')[0]); await wait(20); return $$('li').length === 2 && [...$('select').selectedOptions].map(o => o.value).join() === 'clean,xray' && text('#total').includes('500')` },
-                  { say: R`شيلت كله: مفيش سطور، والمجموع 0، والـ Console من غير أحمر`, run: R`const pick = async (...ids) => { for (const o of $('select').options) o.selected = ids.includes(o.value); $('select').dispatchEvent(new Event('change', { bubbles: true })); await wait(20) }; if (!$('select')) return false; await pick('clean'); const had = $$('li').length === 1 && text('#total').includes('350'); await pick(); return had && $$('li').length === 0 && text('#total').trim().startsWith('0') && logs('error').length === 0` },
+                  { say: R`شيلت كله: مفيش سطور، والمجموع 0، والـ Console من غير أحمر`, run: R`const pick = async (...ids) => { for (const o of $('select').options) o.selected = ids.includes(o.value); $('select').dispatchEvent(new Event('change', { bubbles: true })); await wait(20) }; if (!$('select')) return false; await pick('clean'); const had = $$('li').length === 1 && text('#total').includes('350'); await pick(); return had && $$('li').length === 0 && /(^|\D)0(\D|$)/.test(text('#total')) && logs('error').length === 0` },
                   { say: R`السعر من [[services]]: اتغيّر هناك فاتغيّر هنا`, run: R`const f = exports('services').services; f[1].price = 75; const pick = async (...ids) => { for (const o of $('select').options) o.selected = ids.includes(o.value); $('select').dispatchEvent(new Event('change', { bubbles: true })); await wait(20) }; if (!$('select')) return false; await pick('clean', 'check'); return text('#total').includes('275')` }
                 ],
                 bad: [
@@ -5518,6 +5753,45 @@ export default function App() {
 export const services = [{ id: 'check', name: 'كشف', price: 200 }, { id: 'clean', name: 'تنضيف', price: 350 }, { id: 'xray', name: 'أشعة', price: 150 }, { id: 'fill', name: 'حشو', price: 400 }]` }
                 ],
                 also: [R`import { useState } from 'react'
+import { services } from './services'
+
+export default function App() {
+  const [picked, setPicked] = useState([])
+  const chosen = services.filter(s => picked.includes(s.id))
+  const total = chosen.reduce((sum, s) => sum + s.price, 0)
+
+  return (
+    <main>
+      <label>
+        الخدمات<br />
+        <select
+          multiple
+          size="4"
+          value={picked}
+          onChange={e => setPicked([...e.target.selectedOptions].map(o => o.value))}
+        >
+          {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+      </label>
+      <ul>
+        {chosen.map(s => (
+          <li key={s.id}>
+            {s.name}: {s.price}{' '}
+            <button onClick={() => setPicked(picked.filter(id => id !== s.id))}>شيل</button>
+          </li>
+        ))}
+      </ul>
+      <p id="total">المجموع: {total} جنيه</p>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 200 },
+  { id: 'clean', name: 'تنضيف', price: 350 },
+  { id: 'xray', name: 'أشعة', price: 150 },
+  { id: 'fill', name: 'حشو', price: 400 }
+]`, R`import { useState } from 'react'
 import { services } from './services'
 export default function App() {
   const [picked, setPicked] = useState(() => [])
@@ -5800,7 +6074,7 @@ export default function App() {
 | المعنى | «اقرا ومتعدّلش» | «مش متاحة دلوقتي» |
 | تنفع على | خانات الكتابة و [[<textarea>]] | أي خانة، وأي زرار |
 
-- [[readOnly]] مبتقفلش الـ checkbox: بيتعلّم عادي، و React مش هتقول حاجة. ومش موجودة على [[<select>]]. لو عايز تعرض واحد منهم من غير تعديل، اكتبه كلام، وحط قيمته في [[<input type="hidden">]].
+- [[readOnly]] مبتقفلش الـ checkbox: مع [[defaultChecked]] بيتعلّم عادي. اللي بيثبّته [[checked]] نفسها، و [[readOnly]] جنبها بتسكّت التحذير بس. ومش موجودة على [[<select>]]. لو عايز تعرض واحد منهم من غير تعديل، اكتبه كلام، وحط قيمته في [[<input type="hidden">]].
 - [[readOnly]] مع [[required]] وفاضية بتتبعت: المتصفح مبيفحصش خانة المستخدم ميقدرش يصلّحها.
 - الاتنين للراحة، مش للأمان. أي حد يقدر يغيّر السعر من DevTools، فالسيرفر بيحسبه بنفسه.
 
@@ -5909,7 +6183,7 @@ export default function App() {
 }
 ~~~
 
-[[selectionStart]] و [[selectionEnd]] مكان أول التحديد وآخره. في React الحدث ده بيتنادى كمان لما المؤشر يتنقل من غير تحديد، وبعد كل حرف، عشان كده رقم المؤشر ماشي معاك.
+[[selectionStart]] و [[selectionEnd]] مكان أول التحديد وآخره. في React الحدث ده بيتنادى كمان لما المؤشر يتنقل من غير تحديد، وبعد كل حرف، عشان كده رقم المؤشر ماشي معاك. وبيشتغل على [[<input>]] الكلام العادية بنفس السطر (نوع [[email]] بيرجّع [[null]] بدل المكان).
 
 ---
 
@@ -6140,7 +6414,7 @@ export default function App({ price = 300, branch = 'nakheel' }) {
                 checks: [
                   { say: R`«احجز» وصّل الأربعة: الاسم، و 300، و nakheel، و on`, run: R`if (!$('[name=name]') || !$('button')) return false; await type('[name=name]', 'منى'); await click('button'); await wait(20); const s = JSON.parse(text('#sent') || '{}'); return s.name === 'منى' && String(s.price) === '300' && s.branch === 'nakheel' && s.terms === 'on'` },
                   { say: R`السعر واسم الفرع وجملة الموافقة ظاهرين قدام المستخدم`, run: R`const vis = e => e && e.type !== 'hidden' && e.getClientRects().length > 0; const words = document.querySelector('main, form, #root').innerText || ''; const price = words.includes('300') || $$('input').some(i => vis(i) && i.value === '300'); const branch = [...$$('select')].some(s => vis(s) && s.value === 'nakheel') ? $$('select').every(s => s.value === 'nakheel') : words.includes('النخيل'); return price && branch && words.includes('وافقت')` },
-                  { say: R`مفيش حاجة منهم تتغيّر: ولا كتابة في السعر، ولا اختيار فرع تاني، ولا شيل للعلامة`, run: R`const open = e => !e.disabled && !e.readOnly; if ($$('input,textarea').some(i => i.type !== 'hidden' && i.type !== 'checkbox' && i.name !== 'name' && open(i))) return false; if ($$('select').some(s => !s.disabled)) return false; const box = $$('input[type=checkbox]'); for (const b of box) if (!b.disabled) { await click(b); if (!b.checked) return false } await type('[name=name]', 'منى'); await click('button'); await wait(20); return JSON.parse(text('#sent') || '{}').terms === 'on'` },
+                  { say: R`مفيش حاجة منهم تتغيّر: ولا كتابة في السعر، ولا اختيار فرع تاني، ولا شيل للعلامة`, run: R`const open = e => !e.matches(':disabled') && !e.readOnly; for (const i of $$('input,textarea').filter(i => !['hidden', 'checkbox'].includes(i.type) && i.name !== 'name' && open(i))) { if (i.type === 'radio') return false; const old = i.value; await type(i, '9'); await wait(20); if (i.value !== old) return false } for (const s of $$('select')) if (!s.matches(':disabled')) { const old = s.value; await type(s, [...s.options].find(o => o.value !== old)?.value ?? old); await wait(20); if (s.value !== old) return false } const box = $$('input[type=checkbox]'); for (const b of box) if (!b.matches(':disabled')) { await click(b); if (!b.checked) return false } await type('[name=name]', 'منى'); await click('button'); await wait(20); return JSON.parse(text('#sent') || '{}').terms === 'on'` },
                   { say: R`سعر وفرع تانيين جايين من برّه: وصلوا هما، والـ Console من غير أحمر`, run: R`const q = await render('App', { price: 450, branch: 'midan' }); if (!q || !q.querySelector('button')) return false; await click(q.querySelector('button')); await wait(20); const s = JSON.parse(q.querySelector('#sent')?.textContent || '{}'); return String(s.price) === '450' && s.branch === 'midan' && logs('error').length === 0` }
                 ],
                 bad: [
@@ -6166,6 +6440,30 @@ export default function App({ price = 300, branch = 'nakheel' }) {
 }` }
                 ],
                 also: [R`import { useState } from 'react'
+
+const branchNames = { nakheel: 'النخيل', midan: 'الميدان' }
+
+export default function App({ price = 300, branch = 'nakheel' }) {
+  const [sent, setSent] = useState(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    setSent(Object.fromEntries(new FormData(e.currentTarget)))
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم <input name="name" /></label></p>
+      <p><label>السعر <input name="price" value={price} readOnly /></label></p>
+      <p><label>الفرع <select value={branch} onChange={() => {}}><option value="nakheel">النخيل</option><option value="midan">الميدان</option></select></label></p>
+      <input type="hidden" name="branch" value={branch} />
+      <p>وافقت على الشروط ✓</p>
+      <input type="hidden" name="terms" value="on" />
+      <button>احجز</button>
+      <pre id="sent">{sent && JSON.stringify(sent)}</pre>
+    </form>
+  )
+}`, R`import { useState } from 'react'
 export default function App({ price = 300, branch = 'nakheel' }) {
   const [sent, setSent] = useState(null)
   function handleSubmit(e) { e.preventDefault(); setSent({ name: new FormData(e.currentTarget).get('name'), price, branch, terms: 'on' }) }
@@ -6200,7 +6498,7 @@ export default function App({ price = 300, branch = 'nakheel' }) {
 ~~~
 
 - السعر خانة كتابة، فكلمة واحدة بتحلّه: [[readOnly]] بدل [[disabled]].
-- الفرع والموافقة مش خانات كتابة، و [[readOnly]] ملهاش أثر عليهم. فبقوا كلام للعين، وخانة [[hidden]] للإرسال.
+- الفرع والموافقة مش خانات كتابة، و [[readOnly]] لوحدها ملهاش أثر عليهم. فبقوا كلام للعين، وخانة [[hidden]] للإرسال.
 - حل تاني سليم: تسيبهم [[disabled]]، وتاخد قيمهم في [[handleSubmit]] من الـ props مش من [[FormData]].
 - كل ده بيتغيّر من DevTools في ثانية. السيرفر هو اللي بيقول السعر كام.` },
             { lvl: "تطبيق", t: R`**علّم الكلمة المهمة:** ملحوظة لموظف الاستقبال. المستخدم يحدد كلمة، والزرار يبقى «علّم: الكلمة»، ولما يدوسه تتحط بين نجمتين [[*كده*]]. من غير تحديد الزرار مقفول. (من قسم ٥)`,
@@ -6222,10 +6520,10 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`من غير تحديد: الزرار مقفول، حتى لو المؤشر جوه الخانة`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; const a = $('button').disabled; await sel(3, 3); return a && $('button').disabled` },
-                  { say: R`حدّدت «البنج»: الزرار اتفتح ومكتوب عليه «علّم: البنج»`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; await sel(10, 15); return !$('button').disabled && text('button').includes('علّم') && text('button').includes('البنج')` },
+                  { say: R`من غير تحديد: الزرار مقفول، حتى لو المؤشر جوه الخانة`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; const a = $('button').matches(':disabled'); await sel(3, 3); return a && $('button').matches(':disabled')` },
+                  { say: R`حدّدت «البنج»: الزرار اتفتح ومكتوب عليه «علّم: البنج»`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; await sel(10, 15); return !$('button').matches(':disabled') && text('button').replace(/[\u064B-\u0652]/g, '').includes('علم') && text('button').includes('البنج')` },
                   { say: R`دوسته: «حساسية من *البنج*»`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; await sel(10, 15); await click('button'); await wait(20); return $('textarea').value === 'حساسية من *البنج*' && text('#out') === 'حساسية من *البنج*'` },
-                  { say: R`كلمة متكررة وبعدها كلام: التانية هي اللي اتعلّمت، والباقي مكانه، والزرار اتقفل`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; await type('textarea', 'بنج لا بنج تاني'); await sel(7, 10); await click('button'); await wait(20); return $('textarea').value === 'بنج لا *بنج* تاني' && $('button').disabled` }
+                  { say: R`كلمة متكررة وبعدها كلام: التانية هي اللي اتعلّمت، والباقي مكانه، والزرار اتقفل`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; await type('textarea', 'بنج لا بنج تاني'); await sel(7, 10); await click('button'); await wait(20); return $('textarea').value === 'بنج لا *بنج* تاني' && $('button').matches(':disabled')` }
                 ],
                 bad: [
                   { why: "replace بالكلمة: بيعلّم أول واحدة، مش اللي اتحددت", code: R`import { useState } from 'react'
@@ -6250,6 +6548,32 @@ export default function App() {
 }` }
                 ],
                 also: [R`import { useState } from 'react'
+
+export default function App() {
+  const [note, setNote] = useState('حساسية من البنج')
+  const [range, setRange] = useState([0, 0])
+  const [start, end] = range
+  const word = note.slice(start, end)
+
+  function handleMark() {
+    setNote(note.slice(0, start) + '*' + word + '*' + note.slice(end))
+    setRange([0, 0])
+  }
+
+  return (
+    <main>
+      <p><label>ملحوظة<br />
+        <textarea
+          value={note}
+          onChange={e => setNote(e.target.value)}
+          onSelect={e => setRange([e.target.selectionStart, e.target.selectionEnd])}
+        />
+      </label></p>
+      <button disabled={word === ''} onClick={handleMark}>علم{word && ': ' + word}</button>
+      <p id="out">{note}</p>
+    </main>
+  )
+}`, R`import { useState } from 'react'
 export default function App() {
   const [note, setNote] = useState('حساسية من البنج')
   const [range, setRange] = useState(null)
@@ -6334,7 +6658,7 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`في المراجعة: الاسم والملحوظة للقراية بس، ومش باهتين، والفرع والـ checkbox مبيتغيّروش`, run: R`const fill = async () => { await type('[name=name]', 'منى'); await type('[name=note]', 'الصبح'); const s = $('select'); await type(s, 'midan'); await click('input[type=checkbox]') }; if (!$('[name=name]') || !$('select')) return false; await fill(); await click('#go'); await wait(20); const n = $('input[name=name]'), t = $('textarea[name=note]'); if (!n || !t || !n.readOnly || !t.readOnly || n.disabled || t.disabled) return false; const s = $$('select').find(x => x.getClientRects().length), c = $$('input[type=checkbox]').find(x => x.getClientRects().length); return (!s || s.disabled) && (!c || c.disabled)` },
+                  { say: R`في المراجعة: الاسم والملحوظة للقراية بس، ومش باهتين، والفرع والـ checkbox مبيتغيّروش`, run: R`const fill = async () => { await type('[name=name]', 'منى'); await type('[name=note]', 'الصبح'); const s = $('select'); await type(s, 'midan'); await click('input[type=checkbox]') }; if (!$('[name=name]') || !$('select')) return false; await fill(); await click('#go'); await wait(20); const n = $('input[name=name]'), t = $('textarea[name=note]'); if (!n || !t || !n.readOnly || !t.readOnly || n.matches(':disabled') || t.matches(':disabled')) return false; const s = $$('select').find(x => x.getClientRects().length), c = $$('input[type=checkbox]').find(x => x.getClientRects().length); return (!s || s.matches(':disabled')) && (!c || c.matches(':disabled'))` },
                   { say: R`«ابعت» وصّل الأربعة، وكل واحد مرة واحدة`, run: R`const fill = async () => { await type('[name=name]', 'منى'); await type('[name=note]', 'الصبح'); await type('select', 'midan'); await click('input[type=checkbox]') }; if (!$('[name=name]') || !$('select')) return false; await fill(); await click('#go'); await wait(20); await click('#go'); await wait(20); return text('#sent').split(' ').sort().join(' ') === ['branch=midan', 'name=منى', 'note=الصبح', 'sms=on'].sort().join(' ')` },
                   { say: R`«عدّل» مبعتش حاجة، وكل اللي اتكتب مكانه وبيتعدّل`, run: R`const fill = async () => { await type('[name=name]', 'منى'); await type('[name=note]', 'الصبح'); await type('select', 'midan'); await click('input[type=checkbox]') }; if (!$('[name=name]') || !$('select')) return false; await fill(); await click('#go'); await wait(20); if (!$('#edit')) return false; await click('#edit'); await wait(20); if (text('#sent') !== '' || $('#edit')) return false; const ok = $('[name=name]').value === 'منى' && $('textarea').value === 'الصبح' && $('select').value === 'midan' && $('input[type=checkbox]').checked; await type('[name=name]', 'منى علي'); await click('#go'); await wait(20); await click('#go'); await wait(20); return ok && text('#sent').includes('name=منى علي') && text('#sent').includes('branch=midan')` },
                   { say: R`الـ checkbox مش متعلّمة: [[sms]] مبتوصلش`, run: R`if (!$('[name=name]')) return false; await type('[name=name]', 'كريم'); await click('#go'); await wait(20); await click('#go'); await wait(20); return text('#sent').includes('name=كريم') && text('#sent').includes('branch=nakheel') && !text('#sent').includes('sms')` },
@@ -6368,6 +6692,36 @@ export default function App() {
 }` }
                 ],
                 also: [R`import { useState } from 'react'
+
+export default function App() {
+  const [review, setReview] = useState(null)
+  const [sent, setSent] = useState('')
+  const isReview = review !== null
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    if (!isReview) {
+      setReview([...new FormData(e.currentTarget)])
+      return
+    }
+    setSent(review.map(pair => pair.join('=')).join(' '))
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم <input name="name" required readOnly={isReview} /></label></p>
+      <p><label>ملحوظة <textarea name="note" readOnly={isReview} /></label></p>
+      <fieldset disabled={isReview}><p><label>الفرع <select name="branch">
+        <option value="nakheel">النخيل</option>
+        <option value="midan">الميدان</option>
+      </select></label></p>
+      <p><label><input type="checkbox" name="sms" /> رسالة قبل الدور</label></p></fieldset>
+      <button id="go" onClick={e => e.detail > 1 && e.preventDefault()}>{isReview ? 'ابعت' : 'راجع'}</button>{' '}
+      {isReview && <button id="edit" type="button" onClick={() => setReview(null)}>عدّل</button>}
+      <p id="sent">{sent}</p>
+    </form>
+  )
+}`, R`import { useState } from 'react'
 export default function App() {
   const [review, setReview] = useState(null)
   const [sent, setSent] = useState('')
@@ -6418,7 +6772,7 @@ export default function App() {
         <option value="midan">الميدان</option>
       </select></label></p>
       <p><label><input type="checkbox" name="sms" disabled={isReview} /> رسالة قبل الدور</label></p>
-      <button id="go">{isReview ? 'ابعت' : 'راجع'}</button>{' '}
+      <button id="go" onClick={e => e.detail > 1 && e.preventDefault()}>{isReview ? 'ابعت' : 'راجع'}</button>{' '}
       {isReview && <button id="edit" type="button" onClick={() => setReview(null)}>عدّل</button>}
       <p id="sent">{sent}</p>
     </form>
@@ -6429,6 +6783,7 @@ export default function App() {
 - القيم اتلمّت **لحظة «راجع»**، والخانات كلها لسه مفتوحة. بعدها القايمة والـ checkbox بقوا [[disabled]] ومش هيوصلوا، بس اللي محتاجينه بقى عندنا.
 - [[isReview]] محسوبة من [[review]]: فيه حاجة بتتراجع، يبقى إحنا في المراجعة. مفيش state تانية تنساها.
 - النص بـ [[readOnly]] عشان يتنسخ ويتقري. القايمة والـ checkbox ملهمش غير [[disabled]].
+- **الدبل كليك على «راجع»:** نفس الزرار بقى «ابعت» تحت الماوس، فالضغطة التانية كانت هتبعت من غير مراجعة. [[e.detail]] رقم الضغطة في السلسلة، فأي حاجة بعد الأولى مبتبعتش.
 - «عدّل» عليه [[type="button"]]، ومن غيره كان بيبعت. والخانات متشالتش من الصفحة، فالكلام مكانه.` }
           ],
           sol: R`مع [[readOnly]] السعر وصل: [[{"name":"منى","price":"300","number":"12"}]]. و Tab وقف على الاسم، وبعده السعر، وبعده رقم الدور، وبعده الزرار. قبلها كان بيعدّي السعر.`,
@@ -6504,7 +6859,7 @@ function PasswordField({ label, hint }) {
     <p>
       <label htmlFor={id}>{label}</label>{' '}
       <input id={id} type="password" aria-describedby={id + '-hint'} />
-      <br /><small id={id + '-hint'}>{hint} (id: {id})</small>
+      <br /><small id={id + '-hint'}>{hint}</small> <code dir="ltr">{id}</code>
     </p>
   )
 }
@@ -6519,7 +6874,7 @@ export default function App() {
 }
 ~~~
 
-- [[useId()]] hook من غير parameters: فوق في الـ component، مش جوه [[if]] ولا loop.
+- [[useId()]] hook من غير parameters: فوق في الـ component، مش جوه [[if]] ولا loop. محتاجها لكل عنصر في قايمة؟ اعمل للعنصر component، ونادِ [[useId]] جواه.
 - طلعت [[_r_0_]] و [[_r_1_]]. متبنيش على شكلها، اتغيّر قبل كده بين النسخ.
 - نداء واحد يكفي الـ component كله: زوّد عليه [['-hint']] و [['-error']] لباقي العناصر.
 
@@ -6620,7 +6975,7 @@ export default function App() {
     <main>
       <p><input value={name} onChange={e => setName(e.target.value)} placeholder="الاسم" /></p>
       <p>العدّاد: {counterId}</p>
-      <p>useId: {id}</p>
+      <p>useId: <code dir="ltr">{id}</code></p>
     </main>
   )
 }
@@ -6628,7 +6983,7 @@ export default function App() {
 
 العدّاد id جديد **مع كل حرف**، لأنه تغيير جوه الرسم. ولو حفظته في state بيفضل فيه مشكلة أكبر: لما الصفحة تترسم على السيرفر الأول، ترتيب العدّ في المتصفح ممكن يختلف، فالـ HTML اللي وصل فيه id، والمتصفح مستني غيره. [[useId]] ساعتها بتتبني من مكان الـ component في الشجرة، والشجرة واحدة في الناحيتين. (السيرفر في درس «SSR و hydration».)
 
-**متستخدمهاش** كـ [[key]] في قايمة، ولا كمفتاح لبيانات متخزنة: الاتنين بيتاخدوا من البيانات نفسها.
+**متستخدمهاش** كـ [[key]] في قايمة، ولا كمفتاح لبيانات متخزنة: الاتنين بيتاخدوا من البيانات نفسها. ومن الـ docs: لسه مش متاحة في الـ Server Components اللي [[async]].
 
 ---
 
@@ -6864,7 +7219,7 @@ export default function App() {
                   { say: R`في الأول: كل خانة وصفها السطر الصغير لوحده، ومش متعلّمة غلط`, run: R`const d = i => (i.getAttribute('aria-describedby') || '').split(/\s+/).map(x => document.getElementById(x)?.textContent ?? '').join(' ').trim(); const a = $$('input'); return a.length === 2 && d(a[0]) === 'زي البطاقة' && d(a[1]) === 'هنبعت عليه' && a.every(i => i.getAttribute('aria-invalid') !== 'true')` },
                   { say: R`بعت الفورم فاضي: الوصف بقى فيه السطر والغلطة، والخانتين [[aria-invalid]] بـ true`, run: R`const d = i => (i.getAttribute('aria-describedby') || '').split(/\s+/).map(x => document.getElementById(x)?.textContent ?? '').join(' ').trim(); const a = $$('input'); if (a.length < 2) return false; await click('button'); await wait(20); return d(a[0]).includes('زي البطاقة') && d(a[0]).includes('اكتب اسمك') && d(a[1]).includes('الموبايل 11 رقم') && a.every(i => i.getAttribute('aria-invalid') === 'true')` },
                   { say: R`صلّحت الاسم بس: علامته راحت، والموبايل لسه غلط`, run: R`const d = i => (i.getAttribute('aria-describedby') || '').split(/\s+/).map(x => document.getElementById(x)?.textContent ?? '').join(' ').trim(); const a = $$('input'); if (a.length < 2) return false; await click('button'); await type(a[0], 'منى'); await click('button'); await wait(20); return a[0].getAttribute('aria-invalid') !== 'true' && d(a[0]) === 'زي البطاقة' && a[1].getAttribute('aria-invalid') === 'true' && d(a[1]).includes('11 رقم')` },
-                  { say: R`مفيش id متكرر، والـ label لسه بيفتح خانته، والـ Console من غير أحمر`, run: R`await click('button'); await wait(20); const ids = $$('[id]').map(e => e.id); return ids.length >= 4 && new Set(ids).size === ids.length && $$('input').every(i => i.labels.length === 1) && logs('error').length === 0` }
+                  { say: R`مفيش id متكرر، والـ label لسه بيفتح خانته، والـ Console من غير أحمر`, run: R`await click('button'); await wait(20); const ids = $$('[id]').map(e => e.id); return ids.length >= 2 && new Set(ids).size === ids.length && $$('input').every(i => i.labels.length === 1) && logs('error').length === 0` }
                 ],
                 bad: [
                   { why: "الغلطة مكان الوصف: السطر الصغير ضاع", code: R`import { useId, useState } from 'react'
@@ -6908,6 +7263,43 @@ export default function App() {
 }` }
                 ],
                 also: [R`import { useId, useState } from 'react'
+
+function Field({ label, hint, error, ...rest }) {
+  const id = useId()
+  return (
+    <div>
+      <label>
+        {label}{' '}
+        <input {...rest} aria-invalid={!!error} aria-describedby={id} />
+      </label>
+      <div id={id}>
+        <p>{hint}</p>
+        <p role="alert" style={{ color: '#c62828' }}>{error}</p>
+      </div>
+    </div>
+  )
+}
+
+export default function App() {
+  const [errors, setErrors] = useState({})
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const data = Object.fromEntries(new FormData(e.currentTarget))
+    setErrors({
+      name: data.name.trim() === '' ? 'اكتب اسمك' : '',
+      phone: data.phone.length !== 11 ? 'الموبايل 11 رقم' : ''
+    })
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <Field label="الاسم" name="name" hint="زي البطاقة" error={errors.name} />
+      <Field label="الموبايل" name="phone" hint="هنبعت عليه" error={errors.phone} />
+      <button>احجز</button>
+    </form>
+  )
+}`, R`import { useId, useState } from 'react'
 function Field({ label, hint, error, ...rest }) {
   const inputId = useId(), hintId = useId(), errorId = useId()
   return <div><label htmlFor={inputId}>{label}</label><input {...rest} id={inputId} aria-invalid={error ? 'true' : undefined} aria-describedby={[error && errorId, hintId].filter(Boolean).join(' ')} /><small id={hintId}>{hint}</small><strong id={errorId} role="alert">{error}</strong></div>
@@ -6982,7 +7374,7 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`النافذة ليها [[role]] واسمها العنوان`, run: R`const s = $('[role=dialog]'); const by = s && document.getElementById(s.getAttribute('aria-labelledby') || ''); return !!s && !!$('h4') && (by ? by.textContent : s.getAttribute('aria-label')) === 'غيّر رقمك'` },
+                  { say: R`النافذة ليها [[role]] واسمها العنوان`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا'); const s = $('[role=dialog]'); const by = s && document.getElementById(s.getAttribute('aria-labelledby') || ''); return !!s && !!$('h4') && ar(by ? by.textContent : s.getAttribute('aria-label')) === 'غير رقمك'` },
                   { say: R`الزرار اسمه «اقفل» ولسه شكله ×`, run: R`const b = $('button'); return !!b && b.getAttribute('aria-label') === 'اقفل' && b.textContent.trim() === '×'` },
                   { say: R`الـ label بيفتح الخانة، والوصف واصل، والخانة لسه للقراية`, run: R`const i = $('input'); if (!i) return false; return i.labels.length === 1 && i.labels[0].textContent.includes('الموبايل') && document.getElementById(i.getAttribute('aria-describedby') || '')?.textContent.includes('هنبعت كود') === true && i.readOnly && i.value === '0100'` },
                   { say: R`الـ Console من غير أحمر`, run: R`return !!$('input') && !!$('section, [role=dialog]') && logs('error').length === 0` }
@@ -7265,9 +7657,9 @@ if (status === 'done') return <p>حجزك تم</p>`,
 
 ## الخطوة ١: عدّ الحالات، وارسمهم
 
-قبل أي handler، اكتب component بياخد [[status]] وبيرسم شكلها. من غير سيرفر ومن غير إرسال. وارسم الحالات كلها جنب بعض:
+قبل أي handler، اكتب component بياخد [[status]] وبيرسم شكلها. من غير سيرفر ومن غير إرسال. وارسم الحالات كلها جنب بعض (على الموبايل انزل جوه الصندوق لحد [[done]]):
 
-~~~react 480 أنهي حالة شكلها غلط؟ App.jsx
+~~~react 640 أنهي حالة شكلها غلط؟ App.jsx
 const statuses = ['empty', 'typing', 'sending', 'failed', 'done']
 
 function BookingForm({ status }) {
@@ -7276,7 +7668,7 @@ function BookingForm({ status }) {
   return (
     <form>
       <fieldset disabled={status === 'sending'}>
-        <label>الموبايل <input value={phone} readOnly /></label>{' '}
+        <label>الموبايل <input type="tel" value={phone} readOnly /></label>{' '}
         <button>احجز</button>
       </fieldset>
       {status === 'sending' && <p role="status">بنبعت…</p>}
@@ -7328,6 +7720,7 @@ export default function App() {
 أول فكرة بتيجي: [[isEmpty]]، [[isTyping]]، [[isSending]]، [[isFailed]]، [[isDone]]. خمس booleans يعني ٣٢ تركيبة، و ٥ منهم بس ليهم معنى. اسأل عن كل واحدة:
 
 - **بتتناقض مع غيرها؟** [[isSending]] و [[isDone]] مينفعوش سوا، يبقوا كلمة واحدة: [[status]].
+- **بتتعرف من عكس حاجة موجودة؟** لو شايل نص الغلطة في [[error]]، يبقى [[isFailed]] هي [[error !== null]].
 - **بتتحسب من غيرها؟** «فاضي» هي [[phone === '']]. متتحفظش.
 
 الباقي اتنين:
@@ -7370,7 +7763,7 @@ export default function App() {
   return (
     <form onSubmit={handleSubmit}>
       <fieldset disabled={status === 'sending'}>
-        <label>الموبايل <input value={phone} onChange={e => setPhone(e.target.value)} /></label>{' '}
+        <label>الموبايل <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} /></label>{' '}
         <button disabled={phone === ''}>احجز</button>
       </fieldset>
       {status === 'sending' && <p role="status">بنبعت…</p>}
@@ -7392,6 +7785,8 @@ export async function book(phone) {
 مفيش سطر بيخفي رسالة الفشل. الحالة بقت [['sending']]، فالرسالة مش موصوفة فيها، فاختفت. والضغطة التانية وهو بيبعت مبتوصلش: الـ fieldset مقفول.
 
 «تم» شالت الفورم كله، والمؤشر كان جواه. [[autoFocus]] على «حجز تاني» بيحط المستخدم اللي على الكيبورد في مكان معروف.
+
+وفي الفشل المؤشر بيضيع برضه: قفلنا الخانة وهو جواها، ولما اتفتحت مرجعش. ابعت بـ Enter، وبعد الفشل اكتب رقم: مش هيتكتب. مشروع «دورك» في الوحدة دي بيرجّعه لزرار «احجز».
 
 ---
 
@@ -7502,7 +7897,7 @@ export async function book() {
 }`,
                 checks: [
                   { say: R`وهو بيبعت: «بنبعت» لوحدها، و ٣ ضغطات نداء واحد للسيرفر`, run: R`if (!$('button')) return false; await click('button'); const one = text().includes('بنبعت'); if ($('button')) await click('button'); if ($('button')) await click('button'); await wait(20); return one && exports('server').calls === 1` },
-                  { say: R`فشل: «النت قطع» لوحدها، والزرار رجع يشتغل`, run: R`if (!$('button')) return false; await click('button'); const ok = await until(() => text().includes('النت قطع')); return ok && !text().includes('بنبعت') && !!$('button') && !$('button').disabled` },
+                  { say: R`فشل: «النت قطع» لوحدها، والزرار رجع يشتغل`, run: R`if (!$('button')) return false; await click('button'); const ok = await until(() => text().includes('النت قطع')); return ok && !text().includes('بنبعت') && !!$('button') && !$('button').matches(':disabled')` },
                   { say: R`المحاولة التانية: أول ما بعت، رسالة الفشل راحت`, run: R`if (!$('button')) return false; await click('button'); await until(() => text().includes('النت قطع')); await wait(20); await click('button'); await wait(20); return text().includes('بنبعت') && !text().includes('النت قطع')` },
                   { say: R`نجحت: «حجزك تم» من غير «النت قطع» ولا «بنبعت»`, run: R`if (!$('button')) return false; await click('button'); await until(() => text().includes('النت قطع')); await wait(20); await click('button'); const ok = await until(() => text().includes('حجزك تم')); return ok && !text().includes('النت قطع') && !text().includes('بنبعت')` }
                 ],
@@ -7637,7 +8032,7 @@ export async function book() {
   )
 }`,
                 checks: [
-                  { say: R`في الأول: كلام من غير خانات، والزرار «عدّل»`, run: R`const code = src.replace(/\/\/.*$/gm, ''); const seen = $$('input').filter(i => i.getClientRects().length); return !/document|\.style\b|textContent/.test(code) && seen.length === 0 && text('form').includes('منى') && text('form').includes('أسنان') && text('button').trim() === 'عدّل'` },
+                  { say: R`في الأول: كلام من غير خانات، والزرار «عدّل»`, run: R`const code = src.replace(/\/\/.*$/gm, ''); const seen = $$('input').filter(i => i.getClientRects().length); return !/document|\.style\b|textContent/.test(code) && seen.length === 0 && text('form').includes('منى') && text('form').includes('أسنان') && text('button').replace(/[\u064B-\u0652]/g, '').trim() === 'عدل'` },
                   { say: R`«عدّل»: خانتين فيهم القيم، والزرار «احفظ»`, run: R`const code = src.replace(/\/\/.*$/gm, ''); if (/document|\.style\b|textContent/.test(code) || !$('button')) return false; await click('button'); await wait(20); const seen = $$('input').filter(i => i.getClientRects().length); return seen.length === 2 && seen[0].value === 'منى' && seen[1].value === 'أسنان' && text('button').trim() === 'احفظ'` },
                   { say: R`العنوان بيمشي مع الكتابة قبل الحفظ`, run: R`const code = src.replace(/\/\/.*$/gm, ''); if (/document|\.style\b|textContent/.test(code) || !$('button')) return false; await click('button'); await wait(20); const i = $$('input').filter(x => x.getClientRects().length)[0]; if (!i) return false; await type(i, 'سلمى علي'); return text('h4').includes('سلمى علي') && $$('input').includes(i) && i.value === 'سلمى علي'` },
                   { say: R`«احفظ»: رجع كلام بالقيم الجديدة، وفتحته تاني لقيتها`, run: R`const code = src.replace(/\/\/.*$/gm, ''); if (/document|\.style\b|textContent/.test(code) || !$('button')) return false; await click('button'); await wait(20); const vis = () => $$('input').filter(x => x.getClientRects().length); if (vis().length !== 2) return false; await type(vis()[0], 'سلمى'); await type(vis()[1], 'تقويم'); await click('button'); await wait(20); const ok = vis().length === 0 && text('form').includes('تقويم') && text('h4').includes('سلمى'); await click('button'); await wait(20); return ok && vis()[0].value === 'سلمى' && vis()[1].value === 'تقويم'` }
@@ -7667,6 +8062,32 @@ export default function App() {
 }` }
                 ],
                 also: [R`import { useState } from 'react'
+
+export default function App() {
+  const [isEditing, setIsEditing] = useState(false)
+  const [name, setName] = useState('منى')
+  const [job, setJob] = useState('أسنان')
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    setIsEditing(!isEditing)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم: {isEditing
+        ? <input value={name} onChange={e => setName(e.target.value)} />
+        : <b>{name}</b>}
+      </label></p>
+      <p><label>التخصص: {isEditing
+        ? <input value={job} onChange={e => setJob(e.target.value)} />
+        : <b>{job}</b>}
+      </label></p>
+      <button>{isEditing ? 'احفظ' : 'عدل'}</button>
+      <h4>أهلًا د. {name}</h4>
+    </form>
+  )
+}`, R`import { useState } from 'react'
 const rows = [['name', 'الاسم'], ['job', 'التخصص']]
 export default function App() {
   const [person, setPerson] = useState({ name: 'منى', job: 'أسنان' })
@@ -7718,7 +8139,7 @@ export default function App() {
 - ناقص «الغي»: لو عايز ترجع في كلامك، احفظ نسخة لما التعديل يبدأ.` },
             { lvl: "تطبيق", t: R`**صفحة كل الحالات:** [[PaymentCard]] بتترسم من [[status]] بس: [[loading]] «بنحمّل الفاتورة…»، و [[unpaid]] المبلغ وزرار «ادفع»، و [[paying]] المبلغ والزرار مقفول مكتوب عليه «بندفع…»، و [[failed]] المبلغ ورسالة فيها «البنك رفض» وزرار «جرّب تاني»، و [[paid]] «اتدفع» والمبلغ من غير زراير. وفي [[App]] ارسمهم الخمسة، كل واحدة فوقها اسمها. (من الخطوة ١)`,
               done: R`٥ كروت في الصفحة. وكل زرار بينادي [[onPay]]، إلا المقفول.`,
-              work: { react: true, h: 480, file: "App.jsx",
+              work: { react: true, h: 560, file: "App.jsx",
                 start: R`const statuses = ['loading', 'unpaid']
 
 function PaymentCard({ status, amount, onPay }) {
@@ -7733,12 +8154,41 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`[[App]] راسمة ٥ [[PaymentCard]]، كل واحدة بحالة، واسم الحالة فوقها`, run: R`const c = made('App').filter(x => x.name === 'PaymentCard').map(x => x.props.status); const all = ['loading', 'unpaid', 'paying', 'failed', 'paid']; return c.length === 5 && all.every(s => c.includes(s) && text().includes(s))` },
-                  { say: R`[[loading]] و [[unpaid]]: الأولى من غير مبلغ ولا زرار، والتانية المبلغ و«ادفع»`, run: R`const w = s => render('PaymentCard', { status: s, amount: 475, onPay: () => {} }); const a = (await w('loading')), t = a ? a.textContent : ''; const ok = t.includes('بنحمّل') && !t.includes('475') && !a.querySelector('button'); const b = await w('unpaid'); const btn = b && b.querySelector('button'); return ok && b.textContent.includes('475') && !!btn && btn.textContent.includes('ادفع') && !btn.disabled` },
-                  { say: R`[[paying]]: زرار مقفول «بندفع»، والمبلغ لسه ظاهر`, run: R`const a = await render('PaymentCard', { status: 'paying', amount: 475, onPay: () => {} }); const b = a && a.querySelector('button'); return !!b && b.disabled && a.textContent.includes('بندفع') && a.textContent.includes('475') && !a.textContent.includes('البنك')` },
-                  { say: R`[[failed]]: السبب، والمبلغ، و«جرّب تاني» بينادي [[onPay]]`, run: R`let n = 0; const a = await render('PaymentCard', { status: 'failed', amount: 475, onPay: () => { n++ } }); const b = a && a.querySelector('button'); if (!b) return false; await click(b); return n === 1 && !b.disabled && b.textContent.includes('جرّب تاني') && a.textContent.includes('البنك رفض') && a.textContent.includes('475')` },
+                  { say: R`[[loading]] و [[unpaid]]: الأولى من غير مبلغ ولا زرار، والتانية المبلغ و«ادفع» بينادي [[onPay]]`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا'); let paid = 0; const w = s => render('PaymentCard', { status: s, amount: 475, onPay: () => { paid++ } }); const a = (await w('loading')), t = a ? ar(a.textContent) : ''; const ok = t.includes('بنحمل') && !t.includes('475') && !a.querySelector('button'); const b = await w('unpaid'); const btn = b && b.querySelector('button'); return ok && b.textContent.includes('475') && !!btn && btn.textContent.includes('ادفع') && !btn.matches(':disabled') && (await click(btn), paid === 1)` },
+                  { say: R`[[paying]]: زرار مقفول «بندفع»، والمبلغ لسه ظاهر`, run: R`const a = await render('PaymentCard', { status: 'paying', amount: 475, onPay: () => {} }); const b = a && a.querySelector('button'); return !!b && b.matches(':disabled') && a.textContent.includes('بندفع') && a.textContent.includes('475') && !a.textContent.includes('البنك')` },
+                  { say: R`[[failed]]: السبب، والمبلغ، و«جرّب تاني» بينادي [[onPay]]`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا'); let n = 0; const a = await render('PaymentCard', { status: 'failed', amount: 475, onPay: () => { n++ } }); const b = a && a.querySelector('button'); if (!b) return false; await click(b); return n === 1 && !b.matches(':disabled') && ar(b.textContent).includes('جرب تاني') && a.textContent.includes('البنك رفض') && a.textContent.includes('475')` },
                   { say: R`[[paid]]: «اتدفع» والمبلغ من غير زراير، والتبديل بين الحالات على نفس الكارت سليم`, run: R`const a = await render('PaymentCard', { status: 'failed', amount: 90, onPay: () => {} }); if (!a || !a.textContent.includes('البنك')) return false; await a.set({ status: 'paid' }); return a.textContent.includes('اتدفع') && a.textContent.includes('90') && !a.querySelector('button') && !a.textContent.includes('البنك')` }
                 ],
                 bad: [
+                  { why: "«ادفع» مبيناديش onPay: زرار ميت", code: R`const statuses = ['loading', 'unpaid', 'paying', 'failed', 'paid']
+
+function PaymentCard({ status, amount, onPay }) {
+  if (status === 'loading') return <p>بنحمّل الفاتورة…</p>
+  if (status === 'paid') return <p>اتدفع {amount} جنيه</p>
+
+  return (
+    <div>
+      <p>{amount} جنيه</p>
+      {status === 'failed' && <p role="alert">البنك رفض العملية. الفلوس مش اتخصمت.</p>}
+      <button disabled={status === 'paying'} onClick={status === 'unpaid' ? undefined : onPay}>
+        {status === 'paying' ? 'بندفع…' : status === 'failed' ? 'جرّب تاني' : 'ادفع'}
+      </button>
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      {statuses.map(status => (
+        <section key={status}>
+          <h4>{status}</h4>
+          <PaymentCard status={status} amount={300} onPay={() => console.log('onPay من', status)} />
+        </section>
+      ))}
+    </main>
+  )
+}` },
                   { why: "failed من غير مخرج: رسالة من غير زرار", code: R`const statuses = ['loading', 'unpaid', 'paying', 'failed', 'paid']
 function PaymentCard({ status, amount, onPay }) {
   if (status === 'loading') return <div>بنحمّل الفاتورة…</div>
@@ -7770,7 +8220,35 @@ function PaymentCard({ status, amount, onPay }) {
 }
 export default function App() { return <main>{statuses.map(s => <section key={s}><h4>{s}</h4><PaymentCard status={s} amount={300} onPay={() => {}} /></section>)}</main> }` }
                 ],
-                also: [R`const labels = { unpaid: 'ادفع', paying: 'بندفع…', failed: 'جرّب تاني' }
+                also: [R`const statuses = ['loading', 'unpaid', 'paying', 'failed', 'paid']
+
+function PaymentCard({ status, amount, onPay }) {
+  if (status === 'loading') return <p>بنحمل الفاتورة…</p>
+  if (status === 'paid') return <p>اتدفع {amount} جنيه</p>
+
+  return (
+    <div>
+      <p>{amount} جنيه</p>
+      {status === 'failed' && <p role="alert">البنك رفض العملية. الفلوس مش اتخصمت.</p>}
+      <fieldset disabled={status === 'paying'}><button onClick={onPay}>
+        {status === 'paying' ? 'بندفع…' : status === 'failed' ? 'جرب تاني' : 'ادفع'}
+      </button></fieldset>
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      {statuses.map(status => (
+        <section key={status}>
+          <h4>{status}</h4>
+          <PaymentCard status={status} amount={300} onPay={() => console.log('onPay من', status)} />
+        </section>
+      ))}
+    </main>
+  )
+}`, R`const labels = { unpaid: 'ادفع', paying: 'بندفع…', failed: 'جرّب تاني' }
 function PaymentCard({ status, amount, onPay }) {
   return (
     <article>
@@ -7828,7 +8306,7 @@ export default function App() {
 - الحالتين المختلفتين خالص خدوا [[return]] بدري. والتلاتة اللي شبه بعض (مبلغ وزرار) اتكتبوا مرة.
 - [[failed]] مفيهاش الزرار؟ يبقى المستخدم محبوس. دي أول حاجة تبص عليها في صفحة زي دي.
 - الصفحة دي هي اللي بتبعتها للمصمم وتسأله: «ناقص إيه؟».` },
-            { lvl: "تحدي", t: R`**«الغي» والرد المتأخر:** زوّد زرار «الغي» وهو بيبعت، يرجّعه للكتابة. المشكلة: الرد القديم بيوصل بعد الإلغاء ويقلب الشاشة «تم». ولو لغى وبعت تاني بسرعة، رد المحاولة الأولى مينفعش يتحسب على التانية. (من الخطوة ٢ و ٤، ودرس «setState»)
+            { lvl: "تحدي", t: R`**«الغي» والرد المتأخر:** زوّد زرار «الغي» وهو بيبعت، يرجّعه للكتابة ورقمه مكانه. المشكلة: الرد القديم بيوصل بعد الإلغاء ويقلب الشاشة «تم». ولو لغى وبعت تاني بسرعة، رد المحاولة الأولى مينفعش يتحسب على التانية. (من الخطوة ٢ و ٤، ودرس «setState»)
 
 السيرفر بياخد ٣٠٠ms لكل محاولة، وبيقبل كله.`,
               done: R`لغيت واستنيت: لسه بتكتب. ولغيت وبعت تاني: «بنبعت» لحد رد التانية بس.`,
@@ -7862,11 +8340,48 @@ export function book() {
 }`,
                 checks: [
                   { say: R`من غير إلغاء: «بنبعت»، وبعدها «حجزك تم»`, run: R`if (!$('#send')) return false; await click('#send'); const a = text().includes('بنبعت'); return a && await until(() => text().includes('حجزك تم'))` },
-                  { say: R`«الغي» ظاهر وهو بيبعت بس، و«احجز» مقفول ساعتها، والإلغاء بيرجّع للكتابة`, run: R`const cancel = () => $$('button').find(b => b.textContent.includes('الغي')); if (!$('#send') || cancel()) return false; await click('#send'); if (!cancel() || !$('#send').disabled) return false; await click(cancel()); await wait(20); return !text().includes('بنبعت') && !cancel() && !!$('#send') && !$('#send').disabled` },
-                  { say: R`لغيت واستنيت الرد القديم: مبقتش «تم»`, run: R`const cancel = () => $$('button').find(b => b.textContent.includes('الغي')); if (!$('#send')) return false; await click('#send'); if (!cancel()) return false; await click(cancel()); await wait(400); return !text().includes('حجزك تم') && !!$('#send') && !$('#send').disabled` },
-                  { say: R`لغيت وبعت تاني بعد ٢٠٠ms: رد الأولى متحسبش، والتانية بس اللي خلّتها «تم»`, run: R`const cancel = () => $$('button').find(b => b.textContent.includes('الغي')); if (!$('#send')) return false; await click('#send'); if (!cancel()) return false; await click(cancel()); await wait(200); await click('#send'); await wait(180); const mid = text().includes('بنبعت') && !text().includes('حجزك تم'); return mid && await until(() => text().includes('حجزك تم'))` }
+                  { say: R`«الغي» ظاهر وهو بيبعت بس، و«احجز» مقفول ساعتها، والإلغاء بيرجّع للكتابة والرقم مكانه`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا'); const cancel = () => $$('button').find(b => /الغ(ي|اء)/.test(ar(b.textContent))); if (!$('#send') || !$('input') || cancel()) return false; await type('input', '0100'); await click('#send'); if (!cancel() || !$('#send').matches(':disabled')) return false; await click(cancel()); await wait(20); return $('input')?.value === '0100' && !text().includes('بنبعت') && !cancel() && !!$('#send') && !$('#send').matches(':disabled')` },
+                  { say: R`لغيت واستنيت الرد القديم: مبقتش «تم»`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا'); const cancel = () => $$('button').find(b => /الغ(ي|اء)/.test(ar(b.textContent))); if (!$('#send')) return false; await click('#send'); if (!cancel()) return false; await click(cancel()); await wait(400); return !text().includes('حجزك تم') && !!$('#send') && !$('#send').matches(':disabled')` },
+                  { say: R`لغيت وبعت تاني بعد ٢٠٠ms: رد الأولى متحسبش، والتانية بس اللي خلّتها «تم»`, run: R`const ar = s => String(s).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا'); const cancel = () => $$('button').find(b => /الغ(ي|اء)/.test(ar(b.textContent))); if (!$('#send')) return false; await click('#send'); if (!cancel()) return false; await click(cancel()); await wait(200); await click('#send'); await wait(180); const mid = text().includes('بنبعت') && !text().includes('حجزك تم'); return mid && await until(() => text().includes('حجزك تم'))` }
                 ],
                 bad: [
+                  { why: "«الغي» بيفضّي الفورم: الرقم ضاع", code: R`import { useState } from 'react'
+import { book } from './server'
+
+export default function App() {
+  const [view, setView] = useState({ status: 'typing', attempt: 0 })
+  const isSending = view.status === 'sending'
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    const attempt = view.attempt + 1
+    setView({ status: 'sending', attempt })
+    await book()
+    setView(now => {
+      if (now.status !== 'sending' || now.attempt !== attempt) return now
+      return { status: 'done', attempt }
+    })
+  }
+
+  function handleCancel() {
+    setView({ ...view, status: 'typing' })
+  }
+
+  if (view.status === 'done') return <p id="done">حجزك تم</p>
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الموبايل <input name="phone" /></label></p>
+      <button id="send" disabled={isSending}>احجز</button>{' '}
+      {isSending && <button type="button" onClick={e => { handleCancel(); e.currentTarget.form.reset() }}>الغي</button>}
+      {isSending && <p role="status">بنبعت…</p>}
+    </form>
+  )
+}
+//// server.js
+export function book() {
+  return new Promise(resolve => setTimeout(resolve, 300))
+}` },
                   { why: "الغي بيرجّع status بس: الرد القديم بيقلبها تم", code: R`import { useState } from 'react'
 import { book } from './server'
 export default function App() {
@@ -7909,6 +8424,42 @@ export default function App() {
 export function book() { return new Promise(resolve => setTimeout(resolve, 300)) }` }
                 ],
                 also: [R`import { useState } from 'react'
+import { book } from './server'
+
+export default function App() {
+  const [view, setView] = useState({ status: 'typing', attempt: 0 })
+  const isSending = view.status === 'sending'
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    const attempt = view.attempt + 1
+    setView({ status: 'sending', attempt })
+    await book()
+    setView(now => {
+      if (now.status !== 'sending' || now.attempt !== attempt) return now
+      return { status: 'done', attempt }
+    })
+  }
+
+  function handleCancel() {
+    setView({ ...view, status: 'typing' })
+  }
+
+  if (view.status === 'done') return <p id="done">حجزك تم</p>
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <fieldset disabled={isSending}><p><label>الموبايل <input name="phone" /></label></p>
+      <button id="send">احجز</button></fieldset>
+      {isSending && <button type="button" onClick={handleCancel}>إلغي</button>}
+      {isSending && <p role="status">بنبعت…</p>}
+    </form>
+  )
+}
+//// server.js
+export function book() {
+  return new Promise(resolve => setTimeout(resolve, 300))
+}`, R`import { useState } from 'react'
 import { book } from './server'
 export default function App() {
   const [current, setCurrent] = useState(null)
