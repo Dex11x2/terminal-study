@@ -3559,7 +3559,9 @@ export default function App() {
 ~~~
 
 ~~~text الـ Console (اسم وملحوظة، والـ checkbox متعلّم)
-{"name":"كريم","service":"check","note":"تليفون الصبح","first":"on"}
+{"name":"كريم","service":"check",
+"note":"تليفون الصبح",
+"first":"on"}
 ~~~
 
 - **[[name]] هي المفتاح.** خانة من غيرها مش هتوصل، ومن غير أي رسالة.
@@ -3572,7 +3574,9 @@ export default function App() {
 [[currentTarget]] هو العنصر اللي عليه الـ handler: الفورم. حفظناه في متغير لأنه بيبقى [[null]] أول ما الجزء اللي قبل [[await]] يخلص:
 
 ~~~text الـ Console (لو كتبت e.currentTarget.reset() بعد await)
-TypeError: Cannot read properties of null (reading 'reset')
+TypeError: Cannot read
+properties of null
+(reading 'reset')
 ~~~
 
 > من React 19 الطريقة المفضّلة للإرسال اسمها [[action]]، وبتعمل [[reset]] لوحدها. درس «form actions» بيشرحها، وهي مبنية على [[FormData]] دي. و [[onSubmit]] شغالة في كل النسخ.
@@ -4394,7 +4398,8 @@ export default function App() {
 ~~~
 
 ~~~text الـ Console
-{"name":"كريم","phone":"0100","note":"تليفون الصبح"}
+{"name":"كريم","phone":"0100",
+"note":"تليفون الصبح"}
 ~~~
 
 - الخانة الـ controlled اللي ليها [[name]] بتوصل في [[FormData]] زي أخواتها: القيمة في الـ DOM برضه.
@@ -4432,9 +4437,12 @@ C:\fakepath\xray.png
 [[e.target.value]] مسار مزيّف: المتصفح مش هيقول للموقع الملف فين على جهازك. الملف نفسه في [[e.target.files]]. ومحدش يقدر يحط فيها قيمة من الكود، لأن موقع يكتب المسار ويبعت الفورم هيسرق ملفات. لو كتبت [[value={file.name}]]:
 
 ~~~text الـ Console
-Failed to set the 'value' property on 'HTMLInputElement':
-This input element accepts a filename, which may only be
-programmatically set to the empty string.
+Failed to set the 'value'
+property on 'HTMLInputElement':
+This input element accepts a
+filename, which may only be
+programmatically set to
+the empty string.
 ~~~
 
 الـ state هنا **نسخة للعرض**، والخانة هي الأصل. عشان كده [[onReset]] بتفضّي النسخة كمان.
@@ -4512,8 +4520,8 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`الكتابة في الاسم والموبايل والفرع من غير ولا رسمة لـ [[App]]`, run: R`const all = ['name', 'phone', 'branch'].map(n => $('[name=' + n + ']')); if (all.some(x => !x)) return false; const before = renders('App'); for (const x of all) await type(x, 'سلمى'); return renders('App') === before && all.every(x => x.value === 'سلمى')` },
-                  { say: R`العدّاد بيمشي مع الملحوظة`, run: R`if (!$('[name=note]') || !$('#count')) return false; const first = text('#count').includes('0'); await type('[name=note]', 'بعد 5'); return first && text('#count').includes('5 حرف') && $('[name=note]').value === 'بعد 5'` },
+                  { say: R`الكتابة في الاسم والموبايل والفرع من غير ولا رسمة لـ [[App]]، وبعد الحجز كمان`, run: R`const all = ['name', 'phone', 'branch'].map(n => $('[name=' + n + ']')); if (all.some(x => !x)) return false; const before = renders('App'); for (const x of all) await type(x, 'سلمى'); if (renders('App') !== before || !all.every(x => x.value === 'سلمى')) return false; await click('button'); await wait(20); const after = renders('App'); await type('[name=name]', 'كريم'); return renders('App') === after` },
+                  { say: R`العدّاد بيمشي مع الملحوظة، والمسافة حرف`, run: R`if (!$('[name=note]') || !$('#count')) return false; const first = text('#count').includes('0'); await type('[name=note]', 'بعد 5'); const five = text('#count').includes('5 حرف') && $('[name=note]').value === 'بعد 5'; await type('[name=note]', 'لأ '); return first && five && text('#count').includes('3 حرف')` },
                   { say: R`«احجز» بيوصّل الأربعة`, run: R`if (!$('[name=name]') || !$('[name=note]')) return false; await type('[name=name]', 'منى'); await type('[name=phone]', '0100'); await type('[name=branch]', 'الميدان'); await type('[name=note]', 'الصبح'); await click('button'); await wait(30); const t = $('#last') ? text('#last') : ''; return ['منى', '0100', 'الميدان', 'الصبح'].every(x => t.includes(x))` },
                   { say: R`وبعده الأربعة رجعوا لأولهم: الفرع «النخيل»، والباقي فاضي، والعدّاد 0`, run: R`if (!$('[name=name]') || !$('[name=note]')) return false; await type('[name=name]', 'منى'); await type('[name=phone]', '0100'); await type('[name=branch]', 'الميدان'); await type('[name=note]', 'الصبح'); await click('button'); await wait(30); return !!$('#last') && $('[name=name]').value === '' && $('[name=phone]').value === '' && $('[name=branch]').value === 'النخيل' && $('[name=note]').value === '' && text('#count').startsWith('0 ')` }
                 ],
@@ -4633,7 +4641,7 @@ export const firstClients = [
                   { say: R`دوست على كريم: موبايله وملحوظته ظهروا، وبعده منى`, run: R`const b = () => $$('.client'); if (b().length < 3 || !$('[name=phone]')) return false; await click(b()[1]); const a = $('[name=phone]').value === '0111' && $('[name=note]').value === 'حساسية بنج'; await click(b()[2]); return a && $('[name=phone]').value === '0111' && $('[name=note]').value === ''` },
                   { say: R`كتبت لسلمى من غير حفظ ورحت لكريم: كلامها مراحش معاك`, run: R`const b = () => $$('.client'); if (b().length < 3 || !$('[name=note]')) return false; await type('[name=note]', 'كلام سلمى'); await click(b()[1]); return $('[name=note]').value === 'حساسية بنج'` },
                   { say: R`حفظت لكريم ورجعتله: المحفوظ موجود، وسلمى زي ما هي`, run: R`const b = () => $$('.client'); if (b().length < 3 || !$('#save')) return false; await click(b()[1]); await type('[name=phone]', '0155'); await type('[name=note]', 'بليل'); await click('#save'); await wait(20); await click(b()[0]); const s = $('[name=phone]').value === '0100' && $('[name=note]').value === 'الصبح بس'; await click(b()[1]); return s && $('[name=phone]').value === '0155' && $('[name=note]').value === 'بليل'` },
-                  { say: R`الكتابة من غير ولا رسمة، والخانة مبتتعملش من جديد وانت بتكتب`, run: R`const el = $('[name=phone]'); if (!el || $$('.client').length < 3) return false; await click($$('.client')[1]); const now = $('[name=phone]'), before = renders('App'); await type(now, '01'); return renders('App') === before && $('[name=phone]') === now && now.value === '01'` }
+                  { say: R`الكتابة من غير ولا رسمة، والخانة مبتتعملش من جديد وانت بتكتب ولا بعد الحفظ`, run: R`const el = $('[name=phone]'); if (!el || $$('.client').length < 3) return false; await click($$('.client')[1]); const now = $('[name=phone]'), before = renders('App'); await type(now, '01'); if (renders('App') !== before || $('[name=phone]') !== now || now.value !== '01') return false; await type('[name=note]', 'بليل'); await click('#save'); await wait(20); return $('[name=phone]') === now` }
                 ],
                 bad: [
                   { why: "key على خانة واحدة: التانية لسه بتاعة سلمى", code: R`import { useState } from 'react'
@@ -5991,7 +5999,7 @@ emails: a@example.com,b@example.com
 - **Tab:** السعر، الكود، الإيميلات، الزرار. عدّى الفرع والملحوظة لأنهم [[disabled]].
 - **وصل:** أربعة. و [[code]] فاضية ومعاها [[required]]، والفورم اتبعت برضه: المتصفح مبيفحصش [[readOnly]].
 - [[emails]] قيمة واحدة فيها فاصلة، مش قيمتين. [[getAll('emails')]] بترجّع عنصر واحد، فقسّمها بـ [[split(',')]].` },
-            { lvl: "سريع", t: R`**صندوق الرد:** فيه ٤ مشاكل: الـ textarea ملهاش اسم يتسمع، وتوقيعها مكتوب بين الوسمين فالـ Console أحمر، ولما أدوس «رد» لازم أدوس تاني جواها، وارتفاعها سطرين والمطلوب ٥ سطور. وبعد «ابعت» الرد بيظهر في القايمة والصندوق يقفل. (من قسم ٢ و ٣ و ٤)`,
+            { lvl: "سريع", t: R`**صندوق الرد:** فيه ٤ مشاكل: الـ textarea ملهاش [[<label>]]، وتوقيعها مكتوب بين الوسمين فالـ Console أحمر، ولما أدوس «رد» لازم أدوس تاني جواها، وارتفاعها سطرين والمطلوب ٥ سطور. وبعد «ابعت» الرد بيظهر في القايمة والصندوق يقفل. (من قسم ٢ و ٣ و ٤)`,
               done: R`دوست «رد» وكتبت على طول، والتوقيع موجود من الأول وينفع يتعدّل، والـ Console نضيف.`,
               work: { react: true, h: 240, file: "App.jsx",
                 start: R`import { useState } from 'react'
@@ -6044,6 +6052,12 @@ export default function App() {
   const [replies, setReplies] = useState([]), [isOpen, setIsOpen] = useState(false)
   function handleSubmit(e) { e.preventDefault(); setReplies([...replies, new FormData(e.currentTarget).get('reply')]); setIsOpen(false) }
   return <main><ul>{replies.map((r, i) => <li key={i}>{r}</li>)}</ul><button id="open" onClick={() => setIsOpen(true)}>رد</button><form hidden={!isOpen} onSubmit={handleSubmit}><label>ردك <textarea autoFocus rows={5} name="reply" defaultValue="شكرًا، عيادة النخيل" /></label><button id="send">ابعت</button></form></main>
+}` },
+                  { why: R`[[aria-label]] مكان الـ label: الاسم بيتسمع، والدوسة على «ردك» مش بتروح للخانة`, code: R`import { useState } from 'react'
+export default function App() {
+  const [replies, setReplies] = useState([]), [isOpen, setIsOpen] = useState(false)
+  function handleSubmit(e) { e.preventDefault(); setReplies([...replies, new FormData(e.currentTarget).get('reply')]); setIsOpen(false) }
+  return <main><ul>{replies.map((r, i) => <li key={i}>{r}</li>)}</ul><button id="open" onClick={() => setIsOpen(true)}>رد</button>{isOpen && <form onSubmit={handleSubmit}><p>ردك</p><textarea aria-label="ردك" autoFocus rows={5} name="reply" defaultValue="شكرًا، عيادة النخيل" /><button id="send">ابعت</button></form>}</main>
 }` },
                   { why: "autoFocus على زرار الإرسال", code: R`import { useState } from 'react'
 export default function App() {
@@ -6987,7 +7001,9 @@ export default function App() {
   return <section role="dialog" aria-labelledby="title"><h4 id="title">غيّر رقمك</h4><button>اقفل</button><p><label htmlFor="phone">الموبايل</label> <input id="phone" aria-describedby="hint" readOnly value="0100" /></p><p id="hint">هنبعت كود على الرقم الجديد</p></section>
 }` }
                 ],
-                also: [R`import { useId } from 'react'
+                also: [R`export default function App() {
+  return <section role="dialog" aria-label="غيّر رقمك"><h4>غيّر رقمك</h4><button aria-label="اقفل">×</button><p><label htmlFor="phone">الموبايل</label> <input id="phone" aria-describedby="hint" readOnly value="0100" /></p><p id="hint">هنبعت كود على الرقم الجديد</p></section>
+}`, R`import { useId } from 'react'
 export default function App() {
   const id = useId()
   return (
