@@ -742,8 +742,8 @@ export function openHall(branch: string, onTurn: (turn: Turn) => void, onState: 
 
 **اتجرّب** في Chrome مع StrictMode والسيرفر الحقيقي: تبديل، وإطفاء، ودوستين على زرار التشغيل. قفلنا السيرفر: بعد 11 ثانية «مقطوع»، و«وصّل تاني» والسيرفر لسه واقع رجّعت «مقطوع»، ولما قام وصلت. وقفلنا التاب: «مفتوح 0».` },
         { lvl: "كبير", dir: "dork", cont: true, t: R`«دورك»: دوّر على ميعاد، والسيرفر بطيء`,
-          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. اللي بيحجز مش عارف أنهي فرع فاضي النهارده، فزوّد فوق قايمة الفروع بحث: يكتب «كشف» أو «المعادي»، ويشوف الفروع وساعاتها، و«اختار» تملا الفرع والخدمة وتنقل المؤشر للاسم. السيرفر بطيء، وأبطأ مع الكلمة القصيرة، وممكن يقع أو يسكت. المطلوب: طلب واحد لما الكتابة تقف 300ms، والنتيجة دايمًا بتاعة اللي مكتوب دلوقتي، و«جرّب تاني» لو وقع. والـ ٤٨ اختبار يفضلوا خضر. السيرفر وتشغيله تحت في «ملفات جاهزة». أدوات جديدة: [[AbortSignal.any([a, b])]] signal واحد بيلغي لو أي واحد فيهم لغى، و [[AbortSignal.timeout(8000)]] بيلغي لوحده بعد ٨ ثواني، و [[import.meta.env.DEV]] بـ [[true]] مع [[npm run dev]] بس، و [[vi.useFakeTimers()]] بتخلّي الساعة في إيد الاختبار. من كل دروس الوحدة.`,
-          done: R`اكتب «ك»، وبعد نص ثانية كمّلها «كشف»: نتيجة «كشف» بتظهر ومبتتغيرش بعدها، ونافذة السيرفر فيها «اتلغى 1 ك». اقفل السيرفر واكتب «صبغة»: رسالة وزرار، شغّله ودوس، والميعاد ظهر. و [[npm run check]] فيه [[Tests  58 passed (58)]].`,
+          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. اللي بيحجز مش عارف أنهي فرع فاضي النهارده، فزوّد فوق قايمة الفروع بحث: يكتب «كشف» أو «المعادي»، ويشوف الفروع وساعاتها، و«اختار» تملا الفرع والخدمة وتنقل المؤشر للاسم. السيرفر بطيء، وأبطأ مع الكلمة القصيرة، وممكن يقع أو يسكت. المطلوب: طلب واحد لما الكتابة تقف 300ms، والنتيجة أو الخطأ دايمًا بتوع آخر طلب، و«جرّب تاني» لو وقع. والموقع المنشور ملوش سيرفر، فالبحث ميظهرش فيه. واكتب اختبارات للبحث: طلب واحد بعد 300ms، ورد قديم بيوصل بعد الجديد، وطلب وقع واتعاد، و«اختار» بتملا الفورم. والـ ٤٨ اختبار القدام يفضلوا خضر. السيرفر وتشغيله تحت في «ملفات جاهزة». أدوات جديدة: [[AbortSignal.any([a, b])]] signal واحد بيلغي لو أي واحد فيهم لغى، و [[AbortSignal.timeout(8000)]] بيلغي لوحده بعد ٨ ثواني، و [[import.meta.env.DEV]] بـ [[true]] مع [[npm run dev]] وفي الاختبارات، و [[false]] في الـ build، و [[vi.useFakeTimers()]] بتخلّي الساعة في إيد الاختبار. من كل دروس الوحدة.`,
+          done: R`اكتب «ك»، وبعد نص ثانية كمّلها «كشف»: نتيجة «كشف» بتظهر ومبتتغيرش بعدها، ونافذة السيرفر فيها «اتلغى 1 ك». اقفل السيرفر واكتب «صبغة»: رسالة وزرار. زوّد حرف وامسحه: «بندوّر…» الأول، مش الرسالة القديمة. شغّله ودوس، والميعاد ظهر. و [[npm run check]] أخضر: الـ ٤٨ القدام واختباراتك (في الحل ١١، فالمجموع ٥٩).`,
           ext: R`النتيجة اللي جت قبل كده متتطلبش تاني: [[Map]] في ref، ومفتاحها الكلمة. إمتى تتمسح؟ أو السهم لتحت من خانة البحث ينقل المؤشر لأول «اختار».`,
           ready: R`السيرفر بيدوّر في المواعيد، وبيتأخر عن قصد. وبيستورد [[simplify]] من مشروعك، فالبحث بيفهم الكلام زي الصفحة بالظبط (Node من 22.18 بيشغّل [[.ts]] لوحده):
 
@@ -788,7 +788,7 @@ const server = createServer(async (request, response) => {
 server.listen(PORT, '127.0.0.1', () => console.log('سيرفر المواعيد على http://127.0.0.1:' + PORT))
 ~~~
 
-سطر في [[package.json]] جوه [[scripts]]، وسطر [[server]] في إعدادات Vite:
+سطر في [[package.json]] جوه [[scripts]]، وسطرين في إعدادات Vite: [[server]]، و [[testTimeout]] عشان الاختبار اللي بيكتب فورم كامل ميقعش على جهاز مشغول:
 
 ~~~json package.json (جوه scripts)
 "api": "node server/slots.js",
@@ -806,6 +806,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    testTimeout: 30_000, // جهاز مشغول بيبطّأ user-event، والحد العادي 5 ثواني
   },
 })
 ~~~
@@ -824,7 +825,19 @@ npm run api
 npm run dev
 ~~~
 
-العنوان [[/api/slots?search=كشف]]، والرد array: [[{ branchId, service, hours }]]. و [[hours]] أرقام بتتعرض بـ [[hourText]].`,
+العنوان [[/api/slots?search=كشف]]، والرد:
+
+~~~json
+[
+  {
+    "branchId": "nakheel",
+    "service": "كشف",
+    "hours": [17, 18, 20]
+  }
+]
+~~~
+
+وأرقام [[hours]] بتتعرض بـ [[hourText]].`,
           sol: R`**الشكل النهائي.** انزل لـ «احجز دورك»، واكتب «المعادي»، ودوس «اختار». الصندوق مفيهوش سيرفر، فـ [[slots.ts]] هنا بديل بيتأخر زيه، و«صبغة» فيه بتقع أول مرة:
 
 ~~~reactview 900 App.tsx
@@ -1962,11 +1975,11 @@ export default function SlotSearch({ isLocked, onPick, load = loadSlots }: SlotS
     return () => {
       clearTimeout(timer)
       controller.abort()
+      setResult(null) // رجع لنفس الكلمة بعد خطأ: يبدأ من «بندوّر…»
     }
   }, [search, attempt, load])
 
   function handleRetry() {
-    setResult(null)
     setAttempt(attempt + 1)
     answerRef.current?.focus() // الزرار هيختفي، والكيبورد محتاج مكان يقف فيه
   }
@@ -2371,7 +2384,7 @@ export async function loadSlots(search: string, signal: AbortSignal) {
 ~~~
 
 - **سببين للقطع في signal واحد:** المستخدم غيّر الكلام، أو ٨ ثواني عدّت من غير رد. من غير التاني، سيرفر ساكت معناه «بندوّر…» للأبد.
-- **[[hasSlotsServer]]:** GitHub Pages بيقدّم ملفات بس، ومفيش حد هيرد على [[/api]]. فالبحث بيظهر مع [[npm run dev]] بس، والموقع المنشور زي ما هو. لما السيرفر يبقى له عنوان، شيل الشرط.
+- **[[hasSlotsServer]]:** GitHub Pages بيقدّم ملفات بس، ومفيش حد هيرد على [[/api]]. فالبحث بيظهر مع [[npm run dev]] وفي الاختبارات، ومش موجود في الـ build. لما السيرفر يبقى له عنوان، شيل الشرط.
 
 ## ٢. البحث
 
@@ -2410,11 +2423,11 @@ export default function SlotSearch({ isLocked, onPick, load = loadSlots }: SlotS
     return () => {
       clearTimeout(timer)
       controller.abort()
+      setResult(null) // رجع لنفس الكلمة بعد خطأ: يبدأ من «بندوّر…»
     }
   }, [search, attempt, load])
 
   function handleRetry() {
-    setResult(null)
     setAttempt(attempt + 1)
     answerRef.current?.focus() // الزرار هيختفي، والكيبورد محتاج مكان يقف فيه
   }
@@ -2486,21 +2499,24 @@ export default function SlotRow({ slot, onPick }: { slot: Slot; onPick: () => vo
 }
 ~~~
 
-الـ effect واحد، والـ cleanup سطرين، وكل واحد ليه شغلانة:
+الـ effect واحد، وكل سطر في الـ cleanup ليه شغلانة:
 
 | حصل إيه | اللي بيتعامل معاه |
 |---|---|
 | كتب حرف قبل الـ 300ms | [[clearTimeout]]: الطلب ماطلعش أصلًا |
 | كتب حرف والطلب في السكة | [[controller.abort()]]: السيرفر نفسه بيعرف |
-| الرد القديم كان وصل خلاص | [[signal.aborted]] في [[save]] |
+| الطلب اتلغى، و [[fetch]] رجّع الإلغاء كخطأ. أو الرد القديم كان وصل خلاص | [[signal.aborted]] في [[save]]: مبيتسجلش |
 | النتيجة على الشاشة لكلام قديم | [[result?.search === search]]: بتختفي من أول حرف |
+| غيّر الكلمة بعد خطأ، ورجع لها | [[setResult(null)]] في الـ cleanup: بيبدأ من «بندوّر…» |
 | وقع | [[slots]] بـ [[null]]، وده غير [[[]]] اللي معناها «مفيش مواعيد» |
 
-«جرّب تاني» بيختفي أول ما يتداس، والمؤشر كان عليه. فبننقله لمكان النتيجة: [[tabIndex={-1}]] بتخلّيه يقبل [[focus]] من الكود.
+في درس «race condition» سألنا عن اسم الخطأ. هنا سؤال واحد بيغطّي النجاح والفشل، وخطأ الـ ٨ ثواني (اسمه [[TimeoutError]]) بيعدّي منه ويظهر للمستخدم.
+
+«جرّب تاني» بيختفي أول ما يتداس، والمؤشر كان عليه. فبننقله لمكان النتيجة: [[tabIndex={-1}]] بتخلّيه يقبل [[focus]] من الكود. و [[aria-live="polite"]] بتخلّي قارئ الشاشة يقول اللي اتغير جواه من نفسه، زي [[role="status"]]. اخترناها لأن المكان فيه زراير، فالـ role بتاعه [[group]].
 
 ## ٣. «اختار» بتملا الفورم
 
-البحث والفورم إخوات، و [[draft]] عند أبوهم [[BookVisit]]. فالاختيار بيطلع له، وهو بيكتب في الـ state، وبعدها ينقل المؤشر. والبحث برّه [[<div className="book">]] لأنه بعرض القسم كله، فالاتنين جوه [[<>]]:
+البحث والفورم إخوات، و [[draft]] عند أبوهم [[BookVisit]]. فالاختيار بيطلع له، وهو بيكتب في الـ state، وبعدها ينقل المؤشر. والبحث برّه [[<div className="book">]] لأنه بعرض القسم كله، فالاتنين جوه [[<>]]. الساعات بتقول الفرع فاضي إمتى بس: الحجز لسه برقم في الطابور، ومفيش ساعة بتتحجز:
 
 ~~~tsx src/components/BookVisit.tsx
 import { useRef, useState, type SubmitEvent } from 'react'
@@ -2636,7 +2652,7 @@ import { flushSync } from 'react-dom'
 
 ## ٤. الاختبارات: الساعة في إيدك
 
-الاختبار اللي بيستنى 300ms حقيقية بيقع على جهاز بطيء. [[vi.useFakeTimers]] بتوقّف الساعة، و [[pass(300)]] بتقدّمها. وسيرفر الاختبار بيرد لما **نقوله**، فالرد القديم يوصل بعد الجديد كل مرة، مش بالحظ:
+الاختبار اللي بيستنى 300ms حقيقية بيقع على جهاز بطيء. [[vi.useFakeTimers]] بتوقّف الساعة، و [[pass(300)]] بتقدّمها. وسيرفر الاختبار بيرد أو يقع لما **نقوله**، فالرد القديم يوصل بعد الجديد كل مرة، مش بالحظ:
 
 ~~~tsx src/components/SlotSearch.test.tsx
 import { act, fireEvent, render, screen } from '@testing-library/react'
@@ -2645,6 +2661,7 @@ import type { loadSlots, Slot } from '../slots'
 import SlotSearch from './SlotSearch'
 
 const check: Slot = { branchId: 'nakheel', service: 'كشف', hours: [17, 20] }
+const clean: Slot = { branchId: 'nakheel', service: 'تنضيف', hours: [19] }
 const color: Slot = { branchId: 'ward', service: 'صبغة', hours: [15] }
 
 // ساعة في إيدنا: مفيش اختبار بيستنى وقت حقيقي
@@ -2652,8 +2669,8 @@ beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] 
 afterEach(() => void vi.useRealTimers())
 const pass = (ms: number) => act(async () => void vi.advanceTimersByTime(ms))
 
-function renderSearch(load: typeof loadSlots) {
-  return render(<SlotSearch isLocked={false} onPick={vi.fn()} load={load} />)
+function renderSearch(load: typeof loadSlots, onPick = vi.fn()) {
+  return render(<SlotSearch isLocked={false} onPick={onPick} load={load} />)
 }
 
 function type(text: string) {
@@ -2662,22 +2679,32 @@ function type(text: string) {
 
 // سيرفر بيرد لما نقوله، وبالترتيب اللي نختاره
 function slowServer() {
-  const answers: Record<string, (slots: Slot[]) => void> = {}
-  const load = vi.fn<typeof loadSlots>((search) => new Promise((resolve) => (answers[search] = resolve)))
-  const answer = (search: string, slots: Slot[]) => act(async () => answers[search](slots))
-  return { load, answer }
+  const waiting: Record<string, { resolve: (slots: Slot[]) => void; reject: (error: Error) => void }> = {}
+  const load = vi.fn<typeof loadSlots>(
+    (search) => new Promise((resolve, reject) => (waiting[search] = { resolve, reject })),
+  )
+  const answer = (search: string, slots: Slot[]) => act(async () => waiting[search].resolve(slots))
+  const fail = (search: string) => act(async () => waiting[search].reject(new Error('الطلب وقع')))
+  return { load, answer, fail }
 }
 
-it('الكلام بيوصل متنضف، والنتيجة فيها الفرع والساعات', async () => {
-  const load = vi.fn().mockResolvedValue([color])
-  renderSearch(load)
+it('الكلام بيوصل متنضف، وكل صف بفرعه وساعاته، و«اختار» بتبعت ميعاد الصف', async () => {
+  const error = vi.spyOn(console, 'error')
+  const load = vi.fn().mockResolvedValue([check, clean])
+  const onPick = vi.fn()
+  renderSearch(load, onPick)
 
-  type(' صبغة ')
+  type(' عيادة ')
   await pass(300)
 
-  expect(load.mock.lastCall?.[0]).toBe('صبغه')
-  expect(screen.getByRole('listitem')).toHaveTextContent('صالون ورد، المعادي')
-  expect(screen.getByRole('listitem')).toHaveTextContent('3 العصر')
+  expect(load.mock.lastCall?.[0]).toBe('عياده')
+  expect(screen.getByRole('group', { name: 'نتيجة البحث' })).toHaveAttribute('aria-live', 'polite')
+  const [first] = screen.getAllByRole('listitem')
+  expect(first).toHaveTextContent('عيادة النخيل، المعادي')
+  expect(first).toHaveTextContent('5 العصر، 8 بالليل')
+  fireEvent.click(screen.getByRole('button', { name: 'اختار تنضيف في عيادة النخيل' }))
+  expect(onPick.mock.calls).toEqual([[clean]])
+  expect(error).not.toHaveBeenCalled() // صفين لنفس الفرع: كل واحد بـ key
 })
 
 it('حروف ورا بعض: طلب واحد بالأخير. والخانة الفاضية مبتطلبش', async () => {
@@ -2691,7 +2718,11 @@ it('حروف ورا بعض: طلب واحد بالأخير. والخانة ال�
   type('كش')
   await pass(200)
   type('كشف')
-  await pass(300)
+  await pass(299)
+  expect(load).not.toHaveBeenCalled()
+  await pass(1)
+  type('كشف ') // المسافة مش كلام جديد
+  await pass(1000)
   expect(load.mock.calls.map(([search]) => search)).toEqual(['كشف'])
 
   type('  ')
@@ -2700,16 +2731,19 @@ it('حروف ورا بعض: طلب واحد بالأخير. والخانة ال�
   expect(screen.getByText('اكتب خدمة أو فرع أو منطقة.')).toBeInTheDocument()
 })
 
-it('رد قديم وصل متأخر: مبيمسحش الجديد', async () => {
-  const { load, answer } = slowServer()
+it('طلب قديم رد أو وقع متأخر: مبيمسحش الجديد', async () => {
+  const { load, answer, fail } = slowServer()
   renderSearch(load)
 
   type('كش')
+  await pass(300)
+  type('كشف')
   await pass(300)
   type('صبغة')
   await pass(300)
   await answer('صبغه', [color])
   await answer('كش', [check])
+  await fail('كشف') // fetch بيرجّع الإلغاء كخطأ
 
   expect(screen.getByRole('listitem')).toHaveTextContent('صبغة')
 })
@@ -2744,13 +2778,28 @@ it('الطلب وقع: «جرّب تاني» بتشيل الخطأ وتبعت م
   expect(load).toHaveBeenCalledTimes(2)
 })
 
-it('مفيش مواعيد: بيقول كده، مش بيسكت', async () => {
+it('رجع لنفس الكلمة بعد خطأ: «بندوّر…»، مش الخطأ القديم', async () => {
+  const { load, fail } = slowServer()
+  renderSearch(load)
+
+  type('كشف')
+  await pass(300)
+  await fail('كشف')
+  expect(screen.getByText(/مقدرناش/)).toBeInTheDocument()
+
+  type('كش')
+  type('كشف')
+  expect(screen.queryByText(/مقدرناش/)).not.toBeInTheDocument()
+  expect(screen.getByText('بندوّر…')).toBeInTheDocument()
+})
+
+it('مفيش مواعيد: بيقول كده بكلام المستخدم، مش بيسكت', async () => {
   renderSearch(vi.fn().mockResolvedValue([]))
 
-  type('علاج')
+  type('أشعة')
   await pass(300)
 
-  expect(screen.getByText('مفيش ميعاد فاضي لـ «علاج» النهارده.')).toBeInTheDocument()
+  expect(screen.getByText('مفيش ميعاد فاضي لـ «أشعة» النهارده.')).toBeInTheDocument()
 })
 
 it('الشاشة اتقفلت والطلب في السكة: بيتلغى', async () => {
@@ -2800,7 +2849,9 @@ it('الطلب بيتقطع في الحالتين: المستخدم سابه، �
 })
 ~~~
 
-في [[BookVisit.test.tsx]]: [[TestPage]] بتاخد [[load]] وتبعتها، واختبار جديد في الآخر، و ٤ سطور في اتنين قدام:
+[[AbortSignal.timeout]] ساعته جوه المتصفح نفسه، و [[vi.useFakeTimers]] مبتوصلهاش. فحطينا مكانها signal بنلغيه بإيدنا، وسألنا إنها اتطلبت بـ 8000. و [[mock.lastCall]] هي الـ arguments بتاعة آخر نداء.
+
+في [[BookVisit.test.tsx]]: [[TestPage]] بتاخد [[load]] وتبعتها، واختبار جديد في الآخر، و ٥ سطور في ٣ قدام:
 
 ~~~tsx src/components/BookVisit.test.tsx (اللي اتغير)
 import type { loadSlots } from '../slots'
@@ -2815,7 +2866,7 @@ function TestPage({ send, load }: { send: typeof sendBooking; load?: typeof load
 
   expect(invalidOnFocus).toEqual(['true']) // الغلط اتكتب قبل ما المؤشر يوصل
 
-// في «وقت الإرسال»: قبل آخر سطر
+// في «حجز كامل»: آخر سطر. وفي «وقت الإرسال»: قبل آخر سطر
   expect(screen.getByRole('searchbox', { name: 'دوّر على ميعاد' })).toBeDisabled()
 
 // وفي آخر الملف
@@ -2840,7 +2891,9 @@ it('اختيار ميعاد من البحث: الفرع والخدمة اتمل�
   expect(invalidOnFocus).toEqual(['true']) // الغلط اتكتب قبل ما المؤشر يوصل
 ~~~
 
-الـ ٤٨ القدام كلهم لسه موجودين. ٣ منهم زادوا سؤال: اتنين عن الغلط اللي بيتكتب قبل المؤشر، وواحد إن البحث مقفول وقت الإرسال. ومفيش سؤال اتشال.
+وفي [[App.test.tsx]] شيل [[{ timeout: 15_000 }]]: الحد بقى مكتوب مرة واحدة في [[vite.config.ts]].
+
+الـ ٤٨ القدام كلهم لسه موجودين. ٤ منهم زادوا سؤال: اتنين عن الغلط اللي بيتكتب قبل المؤشر، واتنين إن البحث مقفول وقت الإرسال وبعد الحجز. ومفيش سؤال اتشال.
 
 ~~~bash
 npm run check
@@ -2865,29 +2918,32 @@ src/components/BookVisit.test.tsx      اتغير
 src/components/BookingPanel.tsx        اتغير
 src/components/BookingForm.tsx         اتغير
 src/components/BookingForm.test.tsx    اتغير
+src/App.test.tsx                       سطر
 src/App.css                            اتغير
 package.json                           سطر
-vite.config.ts                         سطر
+vite.config.ts                         سطرين
 ~~~
 
 وباقي الملفات زي ما هي.
 
 ## اتجرّب
 
-**٢٦ كسرة، كل واحدة وقّعت الاختبار بتاعها.** أهمهم:
+**٣٥ كسرة، كل واحدة وقّعت الاختبار بتاعها.** أهمهم:
 
 | الكسرة | وقع |
 |---|---|
-| من غير [[signal.aborted]] في [[save]] | «رد قديم وصل متأخر» |
-| النتيجة بتتعرض من غير مقارنة بالكلام | «كلام جديد» |
-| من غير [[clearTimeout]]، أو من غير انتظار الـ 300ms | «حروف ورا بعض» |
-| من غير [[controller.abort()]] | «رد قديم»، و«الشاشة اتقفلت» |
+| من غير [[signal.aborted]] في [[save]]، أو الإلغاء اتسجل كفشل | «طلب قديم» |
+| من غير [[setResult(null)]] في الـ cleanup | «رجع لنفس الكلمة»، و«الطلب وقع» |
+| من غير [[clearTimeout]]، أو بيستنى 210 أو 320 بدل 300 | «حروف ورا بعض» |
+| من غير [[controller.abort()]] | «طلب قديم»، و«الشاشة اتقفلت» |
+| كل «اختار» بتبعت أول ميعاد، أو الصف بأول ساعة بس | «الكلام بيوصل متنضف» |
 | الفشل بيتسجل [[[]]] بدل [[null]] | «الطلب وقع» |
-| «جرّب تاني» سايبة الخطأ مكتوب | «الطلب وقع» |
 | [[response.ok]] اتنسيت | «السيرفر واقع» |
 | من غير حد الـ ٨ ثواني | «الطلب بيتقطع في الحالتين» |
 | «اختار» مبتنقلش المؤشر | «اختيار ميعاد من البحث» |
 | المؤشر قبل ما الغلط يتكتب | «فورم فاضي»، و«مسافات بس» |
+
+سطر واحد الاختبارات مبتمسكوش: [[result?.search === search]]. React بترسم الكلام الجديد، وبعدها تشغّل الـ cleanup، و [[act]] بيجري الاتنين ورا بعض. في Chrome من غيره القايمة القديمة ظهرت لحظة تحت الكلام الجديد، ١٠ من ١٠.
 
 **وفي Chrome مع StrictMode والسيرفر الحقيقي.** كتبنا «ك»، وبعد نص ثانية كمّلناها، وبعدها «المعادي» بسرعة:
 
@@ -2901,7 +2957,7 @@ vite.config.ts                         سطر
 رد 3 المعادي
 ~~~
 
-٧ حروف، وطلب واحد. وقفلنا السيرفر: الرسالة ظهرت، و«جرّب تاني» وهو لسه واقع رجّعتها، ودوستين عليها بعد ما قام بعتوا طلب واحد. وسيرفر مبيردّش خالص: الرسالة بعد 8.5 ثانية. وقفلنا الصفحة والطلب في السكة: «اتلغى». والعرض على 320 و 390 و 1000 من غير scroll بالعرض. ونسخة الـ build: البحث مش موجود، وباقي الصفحة زي ما هي. الـ PR والنشر زي الوحدة اللي فاتت، مشغّلناهمش على GitHub.
+٧ حروف، وطلب واحد. وقفلنا السيرفر: الرسالة ظهرت، و«جرّب تاني» وهو لسه واقع رجّعتها، ودوستين عليها بعد ما قام بعتوا طلب واحد. و«ك» وقعت، ورجعنا لها بعد ما السيرفر قام: «بندوّر…» لحد الرد. وسيرفر مبيردّش خالص: الرسالة بعد 8.5 ثانية. وقفلنا الصفحة والطلب في السكة: «اتلغى». والعرض على 320 و 390 و 1000 من غير scroll بالعرض. ونسخة الـ build: البحث مش موجود، وباقي الصفحة زي ما هي. الـ PR والنشر زي الوحدة اللي فاتت، مشغّلناهمش على GitHub.
 
 **الغلطات اللي هتقابلك:** تنسى [[npm run api]]: «مقدرناش نوصل للمواعيد» على طول، وفي الـ Console [[502 (Bad Gateway)]]. وتنسى سطر [[proxy]]: نفس الرسالة، وفي تاب Network [[404]] من Vite نفسه، مش من سيرفرك. وتحط [[result]] في الـ array: كل رد بيبعت طلب جديد (درس «dependency array»، الدايرة).
 
@@ -9394,14 +9450,17 @@ export default function Slots({ branch }) {
       .catch(error => {
         if (error.name !== 'AbortError') setResult({ branch, error: error.message })
       })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      setResult(null)
+    }
   }, [branch])
 
   if (result?.branch !== branch) return <p>بيحمّل…</p>
   if (result.error) return <p role="alert">{result.error}</p>
   return <ul>{result.slots.map(time => <li key={time}>{time}</li>)}</ul>
 }`,
-          try: R`المستخدم اختار القاهرة، وبعدها طنطا، ومفيش سطر [[return () => controller.abort()]]. رد طنطا وصل الأول، وبعده رد القاهرة. الشاشة هتعرض إيه في الآخر؟ مش مواعيد القاهرة.`,
+          try: R`المستخدم اختار القاهرة، وبعدها طنطا، ومفيش cleanup خالص. رد طنطا وصل الأول، وبعده رد القاهرة. الشاشة هتعرض إيه في الآخر؟ مش مواعيد القاهرة.`,
           flag: "script",
           deep: {
             why: R`العطل ده بيظهر عند المستخدم مش عندك: محتاج شبكة بطيئة وحد مستعجل. وساعتها بيحجز ميعاد في فرع تاني.`,
@@ -9520,6 +9579,8 @@ useEffect(() => {
 }, [branch])
 ~~~
 
+ناقصها حاجة: [[message]] هتفضل مكتوبة بعد ما تبدّل الفرع. قسم ٣ بيحلها.
+
 استخدم [[abort]] لما الدالة بتقبل [[signal]]، و [[ignore]] لما متقبلش.
 
 في التطوير هتلاقي أول طلب [[(canceled)]] وبعده واحد نجح: StrictMode بتشغّل وتقفل وتشغّل. في الـ build طلب واحد.
@@ -9545,16 +9606,14 @@ function Slots({ branch }) {
       .catch(error => {
         if (error.name !== 'AbortError') setResult({ branch, error: error.message })
       })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      setResult(null)
+    }
   }, [branch, attempt])
 
-  function handleRetry() {
-    setResult(null)
-    setAttempt(attempt + 1)
-  }
-
   if (result?.branch !== branch) return <p>بيحمّل…</p>
-  if (result.error) return <p role="alert">{result.error} <button onClick={handleRetry}>جرّب تاني</button></p>
+  if (result.error) return <p role="alert">{result.error} <button onClick={() => setAttempt(attempt + 1)}>جرّب تاني</button></p>
   return <p>{result.slots.join('، ')}</p>
 }
 
@@ -9592,7 +9651,9 @@ export function getSlots(branch, { signal } = {}) {
 ~~~
 
 - **«بيحمّل» محسوبة:** النتيجة اللي معايا مش بتاعة الفرع ده؟ يبقى لسه. من غيرها كانت مواعيد طنطا هتفضل تحت عنوان القاهرة لحد ما الرد يوصل، وكنت هتحتاج [[setLoading(true)]] في أول الـ effect، والـ lint بيرفضها.
-- **[[attempt]]** في الـ array والـ effect مبيقراهاش. دي زيادة مسموحة، ومعناها «المستخدم طلب إعادة». و [[setResult(null)]] في الضغطة بترجّع «بيحمّل».
+- **[[setResult(null)]] في الـ cleanup:** النتيجة بتمشي مع طلبها. شيلها، ودوس القاهرة واستنى الخطأ، وبعدها طنطا والقاهرة ورا بعض: الخطأ القديم رجع، والطلب الجديد لسه شغال. الاسم واحد، بس الطلب اتغير. والـ lint بيرفض [[set]] في جسم الـ effect، مش هنا.
+- **ومش بديل للمقارنة:** React بترسم الفرع الجديد الأول، وبعدها تشغّل الـ cleanup. جرّبناها في Chrome ١٠ مرات من غير المقارنة: القديم ظهر لحظة تحت الجديد كل مرة.
+- **[[attempt]]** في الـ array والـ effect مبيقراهاش. دي زيادة مسموحة، ومعناها «المستخدم طلب إعادة».
 
 ---
 
@@ -9662,7 +9723,7 @@ slots?branch=طنطا      200
 
 - آخر رد يوصل مش هو آخر طلب اتبعت.
 - cleanup مع كل طلب: [[abort]] لو ينفع، غير كده [[ignore]].
-- خزّن النتيجة ومعاها هي بتاعة مين، و«بيحمّل» تتحسب.
+- خزّن النتيجة ومعاها هي بتاعة مين، و«بيحمّل» تتحسب. وامسحها في الـ cleanup.
 - [[AbortError]] مش خطأ. و [[404]] خطأ، و [[fetch]] مش هتقولك.`,
           lines: [
             R`هات الـ hooks الاتنين من React.`,
@@ -9679,7 +9740,10 @@ slots?branch=طنطا      200
             R`أي فشل فوق بيوصل هنا.`,
             R`إلا لو إحنا اللي لغينا.`,
             R`قفلة الـ [[catch]].`,
-            R`الفرع اتغير أو الشاشة خرجت: الغي.`,
+            R`الفرع اتغير أو الشاشة خرجت:`,
+            R`اقطع الطلب القديم نفسه في الشبكة، مش بس تتجاهل رده.`,
+            R`ونتيجته تمشي معاه. لو رجعت للفرع، تبدأ من «بيحمّل…».`,
+            R`قفلة الـ cleanup.`,
             R`الـ effect بيقرا الفرع بس.`,
             R`النتيجة مش بتاعة الفرع ده: لسه.`,
             R`فشل: [[role="alert"]] بيخلي قارئ الشاشة يقراها.`,
@@ -10142,7 +10206,10 @@ export default function App() {
     getSlots(branch, { signal: controller.signal })
       .then(slots => setResult({ branch, slots }))
       .catch(() => {})
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      setResult(null)
+    }
   }, [branch])
 
   const mine = result?.branch === branch ? result : null
@@ -10193,7 +10260,10 @@ export default function App() {
       .catch(error => {
         setResult({ branch, error: error.message })
       })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      setResult(null)
+    }
   }, [branch])
 
   const mine = result?.branch === branch ? result : null
@@ -10244,7 +10314,10 @@ export default function App() {
       .catch(error => {
         if (error.message !== 'signal is aborted without reason') setResult({ branch, error: error.message })
       })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      setResult(null)
+    }
   }, [branch])
 
   const mine = result?.branch === branch ? result : null
@@ -10295,7 +10368,10 @@ export default function App() {
       .catch(error => {
         if (!error.message.includes('aborted')) setResult({ branch, error: error.message })
       })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      setResult(null)
+    }
   }, [branch])
 
   const mine = result?.branch === branch ? result : null
@@ -10346,7 +10422,10 @@ export default function App() {
       .catch(error => {
         if (error.message.includes('500')) setResult({ branch, error: error.message })
       })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      setResult(null)
+    }
   }, [branch])
 
   const mine = result?.branch === branch ? result : null
@@ -10397,6 +10476,9 @@ export default function App() {
       .catch(error => {
         if (error.name !== 'AbortError') setResult({ branch, error: error.message })
       })
+    return () => {
+      setResult(null)
+    }
   }, [branch])
 
   const mine = result?.branch === branch ? result : null
@@ -10433,7 +10515,7 @@ export function getSlots(branch, { signal } = {}) {
     })
   })
 }` },
-                  { why: "النتيجة من غير مقارنة بالفرع: مواعيد القديم تحت العنوان الجديد", code: R`import { useEffect, useState } from 'react'
+                  { why: "لا مقارنة بالفرع ولا مسح: مواعيد القديم تحت العنوان الجديد", code: R`import { useEffect, useState } from 'react'
 import { getSlots } from './api'
 
 export default function App() {
@@ -10447,7 +10529,9 @@ export default function App() {
       .catch(error => {
         if (error.name !== 'AbortError') setResult({ branch, error: error.message })
       })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+    }
   }, [branch])
 
   const mine = result
@@ -10498,7 +10582,10 @@ export default function App() {
       .catch(error => {
         if (error.message !== 'AbortError') setResult({ branch, error: error.message })
       })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      setResult(null)
+    }
   }, [branch])
 
   const mine = result
@@ -10550,7 +10637,10 @@ export default function App() {
       .catch(error => {
         if (!controller.signal.aborted) setResult({ branch, error: error.message })
       })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      setResult(null)
+    }
   }, [branch])
 
   const mine = result?.branch === branch ? result : null
@@ -10605,6 +10695,7 @@ export default function App() {
     return () => {
       left = true
       controller.abort()
+      setResult(null)
     }
   }, [branch])
 
@@ -10658,7 +10749,10 @@ export default function App() {
       .catch(error => {
         if (error.name !== 'AbortError') setResult({ branch, error: error.message })
       })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      setResult(null)
+    }
   }, [branch])
 
   const mine = result?.branch === branch ? result : null
@@ -10700,9 +10794,10 @@ export function getSlots(branch, { signal } = {}) {
 - الإلغاء بيوصل للـ [[catch]] زي أي فشل. اسمه [[AbortError]]، وده اللي بيفرّقه.
 - المقارنة بالاسم مش بالرسالة: الرسالة نص بيتغير من متصفح لمتصفح.
 - **الغلطة الشائعة:** [[.catch(() => {})]]. الرسالة اختفت، ومعاها خطأ أسوان: الشاشة «بيحمّل…» للأبد، والمستخدم مستني حاجة مش جاية.
-- وشرط [[result?.branch === branch]] هو اللي رجّع «بيحمّل…» بين كل فرع وفرع. ولوحده مش كفاية: StrictMode بيلغي أول طلب لبنها، والرسالة بتظهر على بنها نفسها لحد ما الرد التاني يوصل.` },
+- شرط [[result?.branch === branch]] هو اللي رجّع «بيحمّل…» مع كل فرع جديد. ولوحده مش كفاية: StrictMode بيلغي أول طلب لبنها، والرسالة بتظهر على بنها نفسها لحد ما الرد التاني يوصل.
+- [[setResult(null)]] زيادة على المطلوب: ترجع لأسوان بعد خطأها، فتشوف «بيحمّل…» مش الخطأ القديم.` },
             { lvl: "تطبيق", t: R`**السيرفر وقع أول مرة:** الشاشة واقفة على «بيحمّل…» للأبد. اعرض الخطأ في عنصر [[role="alert"]]، وجنبه زرار «جرّب تاني» بيبعت طلب جديد. (من قسم ٣)`,
-              done: R`الخطأ بيظهر، و«جرّب تاني» بترجّع «بيحمّل…» وبعدها الأسامي. ولو بدّلت لبكرة قبل ما الخطأ يوصل، أو بعد «جرّب تاني» على طول، مفيش حاجة من النهارده بتظهر على بكرة.`,
+              done: R`الخطأ بيظهر، و«جرّب تاني» بترجّع «بيحمّل…» وبعدها الأسامي. ولو بدّلت لبكرة قبل ما الخطأ يوصل، أو بعد «جرّب تاني» على طول، مفيش حاجة من النهارده بتظهر على بكرة. ولو بدّلت بعد الخطأ ورجعت على طول: «بيحمّل…»، مش الخطأ القديم.`,
               work: { react: true, h: 230, file: "App.jsx",
                 start: R`import { useEffect, useState } from 'react'
 import { getWaiting } from './api'
@@ -10765,11 +10860,11 @@ const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at:
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
 try { await remount(); await pass(1000); const waiting = {}; exports('api').getWaiting = day => new Promise(done => { waiting[day] = done }); await click($$('main button').find(b => b.textContent.includes('جرّب'))); await click('main button'); if (!waiting['بكرة'] || !waiting['النهارده']) return false; waiting['بكرة'](['منى']); await pass(10); waiting['النهارده'](['سلمى']); await pass(10); return $$('main li').map(l => l.textContent).join() === 'منى' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
-                  { say: R`بعد الخطأ بدّلت لبكرة ورجعت: مفيش خطأ قديم معروض`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+                  { say: R`بعد الخطأ بدّلت لبكرة ورجعت على طول: «بيحمّل…»، مش الخطأ القديم`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
 const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
 W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
 const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
-try { await remount(); await pass(1000); await click('main button'); if ($('main [role=alert]')) return false; await pass(600); if ($$('main li').length !== 1) return false; await click('main button'); if ($('main [role=alert]')) return false; await pass(600); return $$('main li').length === 2 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+try { await remount(); await pass(1000); await click('main button'); if ($('main [role=alert]')) return false; await pass(100); await click('main button'); if ($('main [role=alert]') || !text('main').includes('بيحمّل')) return false; await pass(600); return $$('main li').length === 2 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
                 ],
                 bad: [
                   { why: "الـ catch من غير ignore: خطأ النهارده بيمسح نتيجة بكرة", code: R`import { useEffect, useState } from 'react'
@@ -10791,13 +10886,9 @@ export default function App() {
       })
     return () => {
       ignore = true
+      setResult(null)
     }
   }, [day, attempt])
-
-  function handleRetry() {
-    setResult(null)
-    setAttempt(attempt + 1)
-  }
 
   const mine = result?.day === day ? result : null
 
@@ -10806,7 +10897,7 @@ export default function App() {
       <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
       <h3>حجوزات {day}</h3>
       {!mine && <p>بيحمّل…</p>}
-      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={() => setAttempt(attempt + 1)}>جرّب تاني</button></p>}
       {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
     </main>
   )
@@ -10841,13 +10932,9 @@ export default function App() {
       })
     return () => {
       ignore = true
+      setResult(null)
     }
   }, [day])
-
-  function handleRetry() {
-    setResult(null)
-    getWaiting(day).then(names => setResult({ day, names })).catch(error => setResult({ day, error: error.message }))
-  }
 
   const mine = result?.day === day ? result : null
 
@@ -10856,7 +10943,10 @@ export default function App() {
       <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
       <h3>حجوزات {day}</h3>
       {!mine && <p>بيحمّل…</p>}
-      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={() => {
+        setResult(null)
+        getWaiting(day).then(names => setResult({ day, names })).catch(error => setResult({ day, error: error.message }))
+      }}>جرّب تاني</button></p>}
       {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
     </main>
   )
@@ -10892,13 +10982,9 @@ export default function App() {
       })
     return () => {
       ignore = true
+      setResult(null)
     }
   }, [day])
-
-  function handleRetry() {
-    setResult(null)
-    setAttempt(attempt + 1)
-  }
 
   const mine = result?.day === day ? result : null
 
@@ -10907,7 +10993,7 @@ export default function App() {
       <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
       <h3>حجوزات {day}</h3>
       {!mine && <p>بيحمّل…</p>}
-      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={() => setAttempt(attempt + 1)}>جرّب تاني</button></p>}
       {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
     </main>
   )
@@ -10946,9 +11032,51 @@ export default function App() {
     }
   }, [day, attempt])
 
-  function handleRetry() {
-    setAttempt(attempt + 1)
-  }
+  const mine = result?.day === day ? result : null
+
+  return (
+    <main>
+      <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
+      <h3>حجوزات {day}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={() => setAttempt(attempt + 1)}>جرّب تاني</button></p>}
+      {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+
+// أول طلب بيفشل وبعد ٩٠٠ms، والباقي بينجح في ٥٠٠
+export function getWaiting(day) {
+  asked.push(day)
+  const n = asked.length
+  return new Promise((done, fail) => setTimeout(() => {
+    if (n === 1) fail(new Error('السيرفر مش بيرد'))
+    else done(day === 'النهارده' ? ['سلمى', 'كريم'] : ['منى'])
+  }, n === 1 ? 900 : 500))
+}` },
+                  { why: "المسح في الضغطة بس: بدّلت ورجعت، والخطأ القديم رجع معاك", code: R`import { useEffect, useState } from 'react'
+import { getWaiting } from './api'
+
+export default function App() {
+  const [day, setDay] = useState('النهارده')
+  const [attempt, setAttempt] = useState(1)
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getWaiting(day)
+      .then(names => {
+        if (!ignore) setResult({ day, names })
+      })
+      .catch(error => {
+        if (!ignore) setResult({ day, error: error.message })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [day, attempt])
 
   const mine = result?.day === day ? result : null
 
@@ -10957,7 +11085,7 @@ export default function App() {
       <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
       <h3>حجوزات {day}</h3>
       {!mine && <p>بيحمّل…</p>}
-      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={() => { setResult(null); setAttempt(attempt + 1) }}>جرّب تاني</button></p>}
       {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
     </main>
   )
@@ -10994,14 +11122,9 @@ export default function App() {
       })
     return () => {
       ignore = true
+      setResult(null)
     }
   }, [day, attempt])
-
-  function handleRetry() {
-    setResult(null)
-    setError('')
-    setAttempt(attempt + 1)
-  }
 
   const mine = result?.day === day ? result : null
 
@@ -11010,7 +11133,7 @@ export default function App() {
       <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
       <h3>حجوزات {day}</h3>
       {!mine && !error && <p>بيحمّل…</p>}
-      {error && <p role="alert">{error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {error && <p role="alert">{error} <button onClick={() => { setError(''); setAttempt(attempt + 1) }}>جرّب تاني</button></p>}
       {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
     </main>
   )
@@ -11047,13 +11170,9 @@ export default function App() {
       })
     return () => {
       ignore = true
+      setResult(null)
     }
   }, [day, attempt])
-
-  function handleRetry() {
-    setResult(null)
-    setAttempt({})
-  }
 
   const mine = result?.day === day ? result : null
 
@@ -11062,7 +11181,7 @@ export default function App() {
       <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
       <h3>حجوزات {day}</h3>
       {!mine && <p>بيحمّل…</p>}
-      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={() => setAttempt({})}>جرّب تاني</button></p>}
       {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
     </main>
   )
@@ -11098,12 +11217,9 @@ export default function App() {
       })
     return () => {
       ignore = true
+      setResult(null)
     }
   }, [day, attempt])
-
-  function handleRetry() {
-    setAttempt(attempt + 1)
-  }
 
   const mine = result?.day === day && result.attempt === attempt ? result : null
 
@@ -11112,8 +11228,107 @@ export default function App() {
       <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
       <h3>حجوزات {day}</h3>
       {!mine && <p>بيحمّل…</p>}
-      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={() => setAttempt(attempt + 1)}>جرّب تاني</button></p>}
       {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+
+// أول طلب بيفشل وبعد ٩٠٠ms، والباقي بينجح في ٥٠٠
+export function getWaiting(day) {
+  asked.push(day)
+  const n = asked.length
+  return new Promise((done, fail) => setTimeout(() => {
+    if (n === 1) fail(new Error('السيرفر مش بيرد'))
+    else done(day === 'النهارده' ? ['سلمى', 'كريم'] : ['منى'])
+  }, n === 1 ? 900 : 500))
+}`,
+                  R`import { useEffect, useState } from 'react'
+import { getWaiting } from './api'
+
+export default function App() {
+  const [day, setDay] = useState('النهارده')
+  const [attempt, setAttempt] = useState(1)
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getWaiting(day)
+      .then(names => {
+        if (!ignore) setResult({ day, names })
+      })
+      .catch(error => {
+        if (!ignore) setResult({ day, error: error.message })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [day, attempt])
+
+  const mine = result?.day === day ? result : null
+
+  return (
+    <main>
+      <button onClick={() => { setDay(day === 'النهارده' ? 'بكرة' : 'النهارده'); setResult(null) }}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
+      <h3>حجوزات {day}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={() => { setResult(null); setAttempt(attempt + 1) }}>جرّب تاني</button></p>}
+      {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+
+// أول طلب بيفشل وبعد ٩٠٠ms، والباقي بينجح في ٥٠٠
+export function getWaiting(day) {
+  asked.push(day)
+  const n = asked.length
+  return new Promise((done, fail) => setTimeout(() => {
+    if (n === 1) fail(new Error('السيرفر مش بيرد'))
+    else done(day === 'النهارده' ? ['سلمى', 'كريم'] : ['منى'])
+  }, n === 1 ? 900 : 500))
+}`,
+                  R`import { useEffect, useState } from 'react'
+import { getWaiting } from './api'
+
+function Waiting({ day }) {
+  const [attempt, setAttempt] = useState(1)
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getWaiting(day)
+      .then(names => {
+        if (!ignore) setResult({ day, names })
+      })
+      .catch(error => {
+        if (!ignore) setResult({ day, error: error.message })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [day, attempt])
+
+  return (
+    <>
+      {!result && <p>بيحمّل…</p>}
+      {result?.error && <p role="alert">{result.error} <button onClick={() => { setResult(null); setAttempt(attempt + 1) }}>جرّب تاني</button></p>}
+      {result?.names && <ul>{result.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </>
+  )
+}
+
+export default function App() {
+  const [day, setDay] = useState('النهارده')
+  const other = day === 'النهارده' ? 'بكرة' : 'النهارده'
+  return (
+    <main>
+      <button onClick={() => setDay(other)}>{other}</button>
+      <h3>حجوزات {day}</h3>
+      <Waiting key={day} day={day} />
     </main>
   )
 }
@@ -11150,13 +11365,9 @@ export default function App() {
       })
     return () => {
       ignore = true
+      setResult(null)
     }
   }, [day, attempt])
-
-  function handleRetry() {
-    setResult(null)
-    setAttempt(attempt + 1)
-  }
 
   const mine = result?.day === day ? result : null
 
@@ -11165,7 +11376,7 @@ export default function App() {
       <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
       <h3>حجوزات {day}</h3>
       {!mine && <p>بيحمّل…</p>}
-      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={() => setAttempt(attempt + 1)}>جرّب تاني</button></p>}
       {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
     </main>
   )
@@ -11185,7 +11396,7 @@ export function getWaiting(day) {
 ~~~
 
 - الزرار مبيبعتش طلب بإيده: بيغيّر [[attempt]]، والـ effect هو اللي يبعت. كده مفيش غير مكان واحد بيطلب، ومعاه cleanup واحد. لو الزرار نادى [[getWaiting]] بنفسه، مفيش [[ignore]] بتوقّف رده: تدوس بكرة، ورد النهارده يمسحها.
-- [[setResult(null)]] في الضغطة: المستخدم لازم يشوف إن حاجة حصلت.
+- [[setResult(null)]] في الـ cleanup بتغطّي الحالتين: دوسة «جرّب تاني»، والتبديل والرجوع. لو حطيتها في الضغطة بس، ترجع للنهارده تلاقي الخطأ القديم والطلب الجديد لسه شغال.
 - **الغلطة الشائعة:** [[error]] في state لوحدها. خطأ النهارده بيفضل معروض وإنت في بكرة. لما الخطأ جوه النتيجة ومعاها يومها، بيختفي لوحده.
 - والـ [[catch]] محتاج [[ignore]] زي الـ [[then]] بالظبط: الفشل برضه ممكن يوصل متأخر.` },
             { lvl: "تحدي", t: R`**ثانية وخُمس بدل ٦٠٠ms:** كل طلب بياخد ٦٠٠ms، والمواعيد مستنية الدكتور من غير سبب. خلّيهم يطلعوا مع بعض. (من قسم ٥)`,
