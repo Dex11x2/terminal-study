@@ -7910,6 +7910,1751 @@ export default function App() {
           ref: [{ t: "React: useEffectEvent", url: "https://react.dev/reference/react/useEffectEvent" }, { t: "React: Separating Events from Effects", url: "https://react.dev/learn/separating-events-from-effects" }]
         },
         {
+          cmd: "Removing Effect Dependencies",
+          title: "الـ array طويلة: قصّرها من الكود، مش من الـ array",
+          learn: R`تاخد effect بيتعاد كتير، وتسأل كل قيمة في الـ array سؤال واحد، وتغيّر الكود لحد ما تبقى مش محتاجها. من غير سطر واحد بيسكّت الـ lint.`,
+          out: R`خط سيرفر كان بيتفتح مع كل نداء، بقى بيتفتح مع الفرع بس.`,
+          pre: [{ to: "react/dependency array", why: R`الـ object الجديد، ولكل شغلانة effect` }, { to: "react/useEffectEvent", why: R`قيمة تتقرا بس` }, { to: "react/You Might Not Need an Effect", why: R`يمكن الـ effect كله يتمسح` }],
+          desc: R`الـ array مش إعداد بتظبطه. هي وصف للي الـ effect بيقراه. عايز قيمة تخرج منها؟ غيّر الـ effect بحيث مبقاش بيقراها، والـ lint هو اللي هيقولك الـ array الجديدة.`,
+          example: R`import { useEffect, useEffectEvent, useState } from 'react'
+
+function connect(url, onName) {
+  console.log('فتح', url)
+  const timer = setInterval(() => onName('سلمى'), 2000)
+  return () => clearInterval(timer)
+}
+
+function Hall({ branch, onCall }) {
+  const onName = useEffectEvent(name => onCall(name))
+
+  useEffect(() => {
+    const url = 'wss://hall.example/' + branch
+    return connect(url, name => onName(name))
+  }, [branch])
+
+  return <h3>صالة {branch}</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+
+  return (
+    <main>
+      <Hall branch="nakheel" onCall={name => setNames(old => [...old, name])} />
+      <p>اتنادى {names.length}</p>
+    </main>
+  )
+}`,
+          try: R`في [[Hall]] امسح سطر [[useEffectEvent]]، ونادي [[onCall(name)]] من الـ effect على طول، واكتبها في الـ array. استنى ٦ ثواني وعدّ سطور «فتح».`,
+          flag: "script",
+          deep: {
+            why: R`array طويلة يعني شغل بيتعاد من غير سبب: خطوط بتقفل، وطلبات بتتكرر. والـ array الكدابة أوحش: كل حاجة هادية، والقيم قديمة.`,
+            how: R`الـ lint بيقرا كود الـ effect ويطلّع كل اسم جاي من الرسمة: props و state واللي اتعمل منهم. غيّرت الكود؟ القايمة بتتغير معاه لوحدها.`,
+            when: R`effect بيتعاد أكتر من المتوقع، أو لقيت [[eslint-disable]] في كود قديم.`,
+            mistakes: R`تمسح من الـ array من غير ما تغيّر الكود (قسم ١). [[useCallback]] لكل دالة قبل ما تسأل مكانها فين (قسم ٣). علامة «اشتغل مرة» على حاجة محتاجة تتقفل (قسم ٤).`
+          },
+          teach: R`## المشكلة: كل نداء بيفتح خط جديد
+
+شاشة الصالة بتعدّ النداءات، وبتبلّغ الأب. استنى ٣ نداءات، واكتب حرفين في الملاحظة:
+
+~~~react 210 App.jsx
+import { useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ branch, onCall }) {
+  const [count, setCount] = useState(0)
+  const [isMuted, setIsMuted] = useState(false)
+  const server = { branch, lang: 'ar' }
+
+  useEffect(() => {
+    const close = openLine(server, name => {
+      setCount(count + 1)
+      onCall(name + (isMuted ? '' : ' بصوت'))
+    })
+    return () => close()
+  }, [server, count, isMuted, onCall])
+
+  return (
+    <section>
+      <h3>صالة {branch}: {count} نداء</h3>
+      <button onClick={() => setIsMuted(!isMuted)}>{isMuted ? 'شغّل الصوت' : 'اكتم'}</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [last, setLast] = useState('')
+  const [note, setNote] = useState('')
+
+  return (
+    <main>
+      <Hall branch="النخيل" onCall={text => setLast(text)} />
+      <p>آخر نداء: {last}</p>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+    </main>
+  )
+}
+//// hall.js
+const names = ['سلمى', 'كريم', 'هبة']
+let next = 1
+
+export function openLine(server, onName) {
+  const id = next++
+  console.log('فتح خط', id, server.branch)
+  const timer = setInterval(() => onName(names[id % 3]), 2000)
+  return function close() {
+    clearInterval(timer)
+    console.log('قفل خط', id)
+  }
+}
+~~~
+
+كل نداء خط جديد، وكل حرف كمان. والخط المفروض يتغير لما الفرع يتغير، بس.
+
+---
+
+## ١. الـ array وصف، مش اختيار
+
+مسحت [[count]] من الـ array؟ الكود لسه بيقراها، فالعدد هيقف على ١. الترتيب الصح:
+
+1. **غيّر الكود** بحيث مبقاش محتاج القيمة.
+2. **اعمل اللي الـ lint بيقوله** في الـ array.
+3. **بص على اللي طلع.** لسه فيها حاجة مش عاجباك؟ ارجع لـ ١.
+
+### مش موافق على الـ lint؟
+
+هو مبيقولش رأيه في إمتى الـ effect يشتغل. بيقول الكود بيقرا إيه. لو الـ array غلط في نظرك، فالكود هو اللي محتاج يتغير. التسكيت بيسيب الكود زي ما هو، ويمسح الإنذار («stale closure»، قسم ٣).
+
+---
+
+## ٢. سؤال لكل قيمة
+
+| السؤال | لو أيوه |
+|---|---|
+| الشغل ده سببه دوسة؟ | انقله للـ handler |
+| الـ effect بيعمل شغلانتين؟ | effect لكل واحدة |
+| بيقرا الـ state عشان يحسب اللي بعدها؟ | updater |
+| بيقرا القيمة من غير ما يستاهل يتعاد؟ | [[useEffectEvent]] |
+| object أو دالة بيتعملوا كل رسمة؟ | جوه الـ effect، أو برّه الـ component، أو ابعت القيم |
+
+طبّقهم على الصندوق، واحدة واحدة:
+
+- [[count]]: updater، [[setCount(c => c + 1)]].
+- [[isMuted]] و [[onCall]]: يتقروا ساعة النداء بس، فـ [[useEffectEvent]].
+- [[server]]: اتعمل جوه الـ effect. اللي باقي منه [[branch]].
+
+~~~jsx
+const onName = useEffectEvent(name => {
+  setCount(c => c + 1)
+  onCall(name + (isMuted ? '' : ' بصوت'))
+})
+
+useEffect(() => {
+  const server = { branch, lang: 'ar' }
+  const close = openLine(server, name => onName(name))
+  return () => close()
+}, [branch])
+~~~
+
+من ٤ قيم لواحدة، والـ lint موافق. حطهم في الصندوق مكان القديم، وجرّب تاني: خط واحد طول ما الفرع هو هو.
+
+---
+
+## ٣. دالة في الـ array
+
+الدالة اللي مكتوبة في الـ component جديدة كل رسمة، فالـ effect اللي بيقراها بيشتغل كل رسمة. الـ lint بيقولها كده:
+
+~~~text ESLint
+The 'load' function makes the dependencies of useEffect Hook (at line 9) change on every render. Move it inside the useEffect callback. Alternatively, wrap the definition of 'load' in its own useCallback() Hook.
+~~~
+
+### ولو الدالة بتعمل set، دي لفّة
+
+effect يعمل [[set]]، فرسمة، فدالة جديدة، فـ effect تاني، ومبتقفش. لفّها على حسب مكانها الصح:
+
+1. **ينفع من غير effect؟** ناديها من الدوسة، أو احسب وقت الرسم.
+2. **الـ effect بس بيستخدمها؟** انقلها جواه، والـ array تاخد اللي هي بتقراه.
+3. **مبتقراش props ولا state؟** اكتبها برّه الـ component.
+4. **الـ effect والزرار محتاجينها؟** [[useCallback]]، وهي في الـ array.
+
+~~~jsx
+// ✗ load جديدة كل رسمة
+const load = () => getHours(branch).then(setHours)
+useEffect(() => { load() }, [load])
+
+// ✓ رقم ٢
+useEffect(() => {
+  let ignore = false
+  getHours(branch).then(list => {
+    if (!ignore) setHours(list)
+  })
+  return () => { ignore = true }
+}, [branch])
+~~~
+
+### الدالة جاية من الأب
+
+[[onCall]] عندنا arrow في [[App]]. ممكن تطلب من الأب [[useCallback]]، بس أول أب ينساها الخط يرجع يقفل. لو الابن بيناديها كرد على حاجة، [[useEffectEvent]] عندك جوه تحلها لأي أب.
+
+---
+
+## ٤. عايزه يشتغل مرة واحدة
+
+~~~jsx
+useEffect(() => {
+  sendWelcome(userId)
+}, []) // الـ lint: missing dependency 'userId'
+~~~
+
+اكتب [[[userId]]]. لو مبيتغيرش، هيشتغل مرة برضه. ولو اتغير، غالبًا المستخدم الجديد محتاج ترحيب.
+
+لازم مرة، حتى لو اتغير؟ علامة في ref، والـ array صادقة:
+
+~~~jsx
+const sentRef = useRef(false)
+
+useEffect(() => {
+  if (sentRef.current) return
+  sentRef.current = true
+  sendWelcome(userId)
+}, [userId])
+~~~
+
+درس «useEffect» منعنا من العلامة دي مع خط الصالة، والاتنين صح: الخط لازم يتقفل ويتفتح مع كل ظهور، والترحيب بيتبعت وخلاص. ولو الـ component اتشال ورجع، العلامة بتتصفّر. عايزها مرة للصفحة كلها؟ متغير برّه («You Might Not Need an Effect»، قسم ٦).
+
+---
+
+## الخلاصة
+
+- غيّر الكود، والـ array هتتغير لوحدها.
+- handler، ولا effectين، ولا updater، ولا [[useEffectEvent]]، ولا انقل الـ object جوه؟
+- قيمة واحدة فاضلة وصادقة أحسن من array فاضية وكدابة.
+
+---
+
+## للرجوع: قاعدة [[exhaustive-deps]]
+
+### بتمسك إيه
+
+- **ناقص:** [[missing dependency]]. الأهم.
+- **جديد كل رسمة:** object أو array أو دالة في الـ array.
+- **مش قيمة رسمة:** [[ref.current]]، أو متغير برّه.
+- **مش array مكتوبة قدامه:** لو بعتّ متغير اسمه [[deps]]، مش هيعرف يراجع.
+
+بتراجع [[useEffect]] و [[useLayoutEffect]] و [[useInsertionEffect]] و [[useMemo]] و [[useCallback]].
+
+### hook بتاعك بياخد array؟
+
+~~~js eslint.config.js
+{ settings: { 'react-hooks': { additionalEffectHooks: '(useWhenVisible|useEvery)' } } }
+~~~
+
+~~~text
+React Hook useWhenVisible has a missing dependency: 'n'. Either include it or remove the dependency array.
+~~~
+
+الاسم regex. وفيه طريقة أقدم جوه القاعدة نفسها اسمها [[additionalHooks]]، ولو موجودة بتكسب على الـ settings. والأحسن إن الـ hook ميخدش array أصلًا: ياخد القيم، ويكتب الـ array جواه.`,
+          lines: [
+            R`هات التلاتة.`,
+            R`برّه الـ component: مبتقراش حاجة من الرسمة.`,
+            R`عدّ دي.`,
+            R`سيرفر مزيّف بينادي كل ثانيتين.`,
+            R`cleanup.`,
+            R`قفلة الدالة.`,
+            R`شاشة بتاخد دالة من الأب.`,
+            R`الدالة بتتقرا ساعة النداء بس.`,
+            R`الشغل اللي بيفضل مفتوح.`,
+            R`اتعمل جوه، من [[branch]].`,
+            R`[[connect]] بترجّع الـ cleanup.`,
+            R`السبب الوحيد لخط جديد.`,
+            R`الشكل.`,
+            R`قفلة [[Hall]].`,
+            R`الأب.`,
+            R`اللي اتنادوا.`,
+            R`الشكل.`,
+            R`العنصر الأب.`,
+            R`دالة جديدة كل رسمة، ومفيش مشكلة.`,
+            R`العدد.`,
+            R`قفلة [[main]].`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**سؤال لكل قيمة:** ٥ effects، والـ array في كل واحد صادقة وطويلة. قول القيمة اللي تخرج، والسؤال اللي خرّجها، والـ array الجديدة. (من قسم ٢)
+
+~~~jsx
+useEffect(() => { if (isSent) post(text) }, [isSent, text]) // 1
+useEffect(() => tick(() => setN(n + 1)), [n]) // 2
+useEffect(() => open(url, () => beep(volume)), [url, volume]) // 3
+useEffect(() => { log(page); return open(url) }, [page, url]) // 4
+useEffect(() => open(options), [options]) // 5: const options = { url }
+~~~`,
+              done: R`٥ سطور. وواحد فيهم مالوش array أصلًا.`,
+              sol: R`| | السؤال | بعد التغيير |
+|---|---|---|
+| 1 | سببه دوسة؟ | مفيش effect: [[post(text)]] في الـ handler |
+| 2 | بيحسب الجاية؟ | [[setN(c => c + 1)]]، و [[[]]] |
+| 3 | بيقرا بس؟ | [[beep(volume)]] في [[useEffectEvent]]، و [[[url]]] |
+| 4 | شغلانتين؟ | effect للزيارة بـ [[[page]]]، و effect للخط بـ [[[url]]] |
+| 5 | object كل رسمة؟ | [[{ url }]] جوه الـ effect، و [[[url]]] |
+
+**الغلطة الشائعة:** تبدأ من الـ array («عايزها [[[]]]»). كل صف فوق بدأ من الكود، والـ array طلعت لوحدها.` },
+            { lvl: "تطبيق", t: R`**الصفحة بتطلب المواعيد من غير ما تقف.** [[load]] محتاجها الـ effect وزرار «حدّث» الاتنين. وقّف اللفّة. [[server.js]] زي ما هو. (من قسم ٣)`,
+              done: R`طلب لما الصفحة تفتح، وطلب مع كل فرع جديد، وطلب مع كل «حدّث». والملاحظة: ولا طلب.`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+import { getHours } from './server'
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const [hours, setHours] = useState([])
+
+  const load = async () => {
+    setHours(await getHours(branch))
+  }
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('ورد')}>ورد</button>{' '}
+      <button onClick={load}>حدّث</button>{' '}
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <h3>{branch}</h3>
+      <p>{hours.join('، ')}</p>
+    </main>
+  )
+}
+//// server.js
+export const calls = []
+const hours = { النخيل: ['10:00', '11:00'], ورد: ['4:00'] }
+
+export async function getHours(branch) {
+  calls.push(branch)
+  if (calls.length > 200) throw new Error('السيرفر: طلبات كتير')
+  console.log('GET', branch)
+  return hours[branch]
+}`,
+                checks: [
+                  { say: R`الصفحة فتحت: طلب واحد، والمواعيد باينة`, run: R`const { calls } = exports('server'); await wait(60); return calls.length === 1 && text('main p').includes('10:00')` },
+                  { say: R`ورد: طلب واحد كمان، ومواعيدها`, run: R`const { calls } = exports('server'); await wait(30); const n = calls.length; await click($$('main button')[0]); await wait(60); return calls.length === n + 1 && calls.at(-1) === 'ورد' && text('main p').includes('4:00') && !text('main p').includes('10:00')` },
+                  { say: R`«حدّث»: طلب واحد بالفرع الحالي`, run: R`const { calls } = exports('server'); await click($$('main button')[0]); await wait(40); const n = calls.length; await click($$('main button')[1]); await wait(60); return calls.length === n + 1 && calls.at(-1) === 'ورد'` },
+                  { say: R`الملاحظة: ولا طلب`, run: R`const { calls } = exports('server'); await wait(30); const n = calls.length; await type('main input', 'جرد'); await wait(30); return calls.length === n` }
+                ],
+                bad: [
+                  { why: "array فاضية: ورد مبتتطلبش", code: R`import { useCallback, useEffect, useState } from 'react'
+import { getHours } from './server'
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const [hours, setHours] = useState([])
+
+  const load = useCallback(async () => {
+    setHours(await getHours(branch))
+  }, [branch])
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('ورد')}>ورد</button>{' '}
+      <button onClick={load}>حدّث</button>{' '}
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <h3>{branch}</h3>
+      <p>{hours.join('، ')}</p>
+    </main>
+  )
+}
+//// server.js
+export const calls = []
+const hours = { النخيل: ['10:00', '11:00'], ورد: ['4:00'] }
+
+export async function getHours(branch) {
+  calls.push(branch)
+  if (calls.length > 200) throw new Error('السيرفر: طلبات كتير')
+  console.log('GET', branch)
+  return hours[branch]
+}` },
+                  { why: "useCallback بـ [] : ورد بتطلب النخيل", code: R`import { useCallback, useEffect, useState } from 'react'
+import { getHours } from './server'
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const [hours, setHours] = useState([])
+
+  const load = useCallback(async () => {
+    setHours(await getHours(branch))
+  }, [])
+
+  useEffect(() => {
+    load()
+  }, [load, branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('ورد')}>ورد</button>{' '}
+      <button onClick={load}>حدّث</button>{' '}
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <h3>{branch}</h3>
+      <p>{hours.join('، ')}</p>
+    </main>
+  )
+}
+//// server.js
+export const calls = []
+const hours = { النخيل: ['10:00', '11:00'], ورد: ['4:00'] }
+
+export async function getHours(branch) {
+  calls.push(branch)
+  if (calls.length > 200) throw new Error('السيرفر: طلبات كتير')
+  console.log('GET', branch)
+  return hours[branch]
+}` },
+                  { why: "useCallback وفيها hours: اللفّة رجعت", code: R`import { useCallback, useEffect, useState } from 'react'
+import { getHours } from './server'
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const [hours, setHours] = useState([])
+
+  const load = useCallback(async () => {
+    setHours(await getHours(branch))
+  }, [branch, hours])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('ورد')}>ورد</button>{' '}
+      <button onClick={load}>حدّث</button>{' '}
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <h3>{branch}</h3>
+      <p>{hours.join('، ')}</p>
+    </main>
+  )
+}
+//// server.js
+export const calls = []
+const hours = { النخيل: ['10:00', '11:00'], ورد: ['4:00'] }
+
+export async function getHours(branch) {
+  calls.push(branch)
+  if (calls.length > 200) throw new Error('السيرفر: طلبات كتير')
+  console.log('GET', branch)
+  return hours[branch]
+}` },
+                  { why: "الـ effect اتمسح: الصفحة بتفتح فاضية", code: R`import { useCallback, useEffect, useState } from 'react'
+import { getHours } from './server'
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const [hours, setHours] = useState([])
+
+  const load = useCallback(async () => {
+    setHours(await getHours(branch))
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('ورد')}>ورد</button>{' '}
+      <button onClick={load}>حدّث</button>{' '}
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <h3>{branch}</h3>
+      <p>{hours.join('، ')}</p>
+    </main>
+  )
+}
+//// server.js
+export const calls = []
+const hours = { النخيل: ['10:00', '11:00'], ورد: ['4:00'] }
+
+export async function getHours(branch) {
+  calls.push(branch)
+  if (calls.length > 200) throw new Error('السيرفر: طلبات كتير')
+  console.log('GET', branch)
+  return hours[branch]
+}` }
+                ],
+                also: [R`import { useEffect, useState } from 'react'
+import { getHours } from './server'
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const [hours, setHours] = useState([])
+
+  const [times, setTimes] = useState(0)
+
+  useEffect(() => {
+    let ignore = false
+    getHours(branch).then(list => {
+      if (!ignore) setHours(list)
+    })
+    return () => { ignore = true }
+  }, [branch, times])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('ورد')}>ورد</button>{' '}
+      <button onClick={() => setTimes(times + 1)}>حدّث</button>{' '}
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <h3>{branch}</h3>
+      <p>{hours.join('، ')}</p>
+    </main>
+  )
+}
+//// server.js
+export const calls = []
+const hours = { النخيل: ['10:00', '11:00'], ورد: ['4:00'] }
+
+export async function getHours(branch) {
+  calls.push(branch)
+  if (calls.length > 200) throw new Error('السيرفر: طلبات كتير')
+  console.log('GET', branch)
+  return hours[branch]
+}`,
+                  R`import { useEffect, useState } from 'react'
+import { getHours } from './server'
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const [hours, setHours] = useState([])
+
+  useEffect(() => {
+    getHours(branch).then(setHours)
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('ورد')}>ورد</button>{' '}
+      <button onClick={() => getHours(branch).then(setHours)}>حدّث</button>{' '}
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <h3>{branch}</h3>
+      <p>{hours.join('، ')}</p>
+    </main>
+  )
+}
+//// server.js
+export const calls = []
+const hours = { النخيل: ['10:00', '11:00'], ورد: ['4:00'] }
+
+export async function getHours(branch) {
+  calls.push(branch)
+  if (calls.length > 200) throw new Error('السيرفر: طلبات كتير')
+  console.log('GET', branch)
+  return hours[branch]
+}`]
+              },
+              sol: R`~~~react 180 الحل App.jsx
+import { useCallback, useEffect, useState } from 'react'
+import { getHours } from './server'
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const [hours, setHours] = useState([])
+
+  const load = useCallback(async () => {
+    setHours(await getHours(branch))
+  }, [branch])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('ورد')}>ورد</button>{' '}
+      <button onClick={load}>حدّث</button>{' '}
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <h3>{branch}</h3>
+      <p>{hours.join('، ')}</p>
+    </main>
+  )
+}
+//// server.js
+export const calls = []
+const hours = { النخيل: ['10:00', '11:00'], ورد: ['4:00'] }
+
+export async function getHours(branch) {
+  calls.push(branch)
+  if (calls.length > 200) throw new Error('السيرفر: طلبات كتير')
+  console.log('GET', branch)
+  return hours[branch]
+}
+~~~
+
+- اتنين محتاجين الدالة، فـ [[useCallback]] ليها لازمة: ثابتة طول ما الفرع ثابت.
+- لو الـ effect لوحده اللي محتاجها، انقلها جواه وخلاص.
+- هنا الرد سريع. في الحقيقة بدّل فرعين بسرعة، والرد القديم ممكن ييجي في الآخر: علاجها [[ignore]] في «race condition».
+- **الغلطة الأولى:** [[[]]] في الـ effect. اللفّة وقفت، وورد مبتجيبش مواعيدها.
+- **الغلطة التانية:** [[hours]] في array الـ [[useCallback]]. كل رد array جديدة، فدالة جديدة، فطلب جديد.` },
+            { lvl: "تطبيق", t: R`**تقرير الزيارات زايد:** تغيير الفرع بيسجّل زيارة تانية لنفس الصفحة، وتغيير الصفحة بيقفل الخط. (من قسم ٢)`,
+              done: R`الصفحة: زيارة بس. الفرع: خط بس.`,
+              work: { react: true, h: 130, file: "App.jsx", strict: true,
+                start: R`import { useEffect, useState } from 'react'
+import { logVisit, openLine } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [branch, setBranch] = useState('النخيل')
+
+  useEffect(() => {
+    logVisit(page)
+    const close = openLine(branch)
+    return () => close()
+  }, [page, branch])
+
+  return (
+    <main>
+      <button onClick={() => setPage(page === 'الخدمات' ? 'المواعيد' : 'الخدمات')}>صفحة {page}</button>{' '}
+      <button onClick={() => setBranch(branch === 'النخيل' ? 'ورد' : 'النخيل')}>فرع {branch}</button>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+export const lines = []
+export const opened = []
+
+export function logVisit(page) {
+  visits.push(page)
+  console.log('زيارة', page)
+}
+
+export function openLine(branch) {
+  opened.push(branch)
+  lines.push(branch)
+  console.log('فتح', branch)
+  return function close() {
+    lines.splice(lines.indexOf(branch), 1)
+    console.log('قفل', branch)
+  }
+}`,
+                checks: [
+                  { say: R`غيّر الفرع: خط جديد، ومفيش زيارة`, run: R`const { visits, lines } = exports('server'), n = visits.length; await click($$('main button')[1]); return n > 0 && visits.length === n && lines.join() === 'ورد'` },
+                  { say: R`غيّر الصفحة: زيارة واحدة باسمها، والخط زي ما هو`, run: R`const { visits, opened } = exports('server'), n = visits.length, k = opened.length; await click($$('main button')[0]); return visits.length === n + 1 && visits.at(-1) === 'المواعيد' && opened.length === k` },
+                  { say: R`خط واحد مفتوح دايمًا`, run: R`const { lines } = exports('server'); for (const i of [1, 0, 1]) await click($$('main button')[i]); return lines.join() === 'النخيل'` }
+                ],
+                bad: [
+                  { why: "مسح branch من الـ array: الخط القديم", code: R`import { useEffect, useState } from 'react'
+import { logVisit, openLine } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [branch, setBranch] = useState('النخيل')
+
+  useEffect(() => {
+    logVisit(page)
+    const close = openLine(branch)
+    return () => close()
+  }, [page])
+
+  return (
+    <main>
+      <button onClick={() => setPage(page === 'الخدمات' ? 'المواعيد' : 'الخدمات')}>صفحة {page}</button>{' '}
+      <button onClick={() => setBranch(branch === 'النخيل' ? 'ورد' : 'النخيل')}>فرع {branch}</button>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+export const lines = []
+export const opened = []
+
+export function logVisit(page) {
+  visits.push(page)
+  console.log('زيارة', page)
+}
+
+export function openLine(branch) {
+  opened.push(branch)
+  lines.push(branch)
+  console.log('فتح', branch)
+  return function close() {
+    lines.splice(lines.indexOf(branch), 1)
+    console.log('قفل', branch)
+  }
+}` },
+                  { why: "مسح page: زيارة لكل فرع", code: R`import { useEffect, useState } from 'react'
+import { logVisit, openLine } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [branch, setBranch] = useState('النخيل')
+
+  useEffect(() => {
+    logVisit(page)
+    const close = openLine(branch)
+    return () => close()
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setPage(page === 'الخدمات' ? 'المواعيد' : 'الخدمات')}>صفحة {page}</button>{' '}
+      <button onClick={() => setBranch(branch === 'النخيل' ? 'ورد' : 'النخيل')}>فرع {branch}</button>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+export const lines = []
+export const opened = []
+
+export function logVisit(page) {
+  visits.push(page)
+  console.log('زيارة', page)
+}
+
+export function openLine(branch) {
+  opened.push(branch)
+  lines.push(branch)
+  console.log('فتح', branch)
+  return function close() {
+    lines.splice(lines.indexOf(branch), 1)
+    console.log('قفل', branch)
+  }
+}` },
+                  { why: "الخط في effect لوحده من غير cleanup", code: R`import { useEffect, useState } from 'react'
+import { logVisit, openLine } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [branch, setBranch] = useState('النخيل')
+
+  useEffect(() => {
+    logVisit(page)
+  }, [page])
+
+  useEffect(() => {
+    openLine(branch)
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setPage(page === 'الخدمات' ? 'المواعيد' : 'الخدمات')}>صفحة {page}</button>{' '}
+      <button onClick={() => setBranch(branch === 'النخيل' ? 'ورد' : 'النخيل')}>فرع {branch}</button>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+export const lines = []
+export const opened = []
+
+export function logVisit(page) {
+  visits.push(page)
+  console.log('زيارة', page)
+}
+
+export function openLine(branch) {
+  opened.push(branch)
+  lines.push(branch)
+  console.log('فتح', branch)
+  return function close() {
+    lines.splice(lines.indexOf(branch), 1)
+    console.log('قفل', branch)
+  }
+}` },
+                  { why: "زيارة بـ [] : الصفحة التانية مش محسوبة", code: R`import { useEffect, useState } from 'react'
+import { logVisit, openLine } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [branch, setBranch] = useState('النخيل')
+
+  useEffect(() => {
+    logVisit(page)
+  }, [])
+
+  useEffect(() => {
+    const close = openLine(branch)
+    return () => close()
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setPage(page === 'الخدمات' ? 'المواعيد' : 'الخدمات')}>صفحة {page}</button>{' '}
+      <button onClick={() => setBranch(branch === 'النخيل' ? 'ورد' : 'النخيل')}>فرع {branch}</button>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+export const lines = []
+export const opened = []
+
+export function logVisit(page) {
+  visits.push(page)
+  console.log('زيارة', page)
+}
+
+export function openLine(branch) {
+  opened.push(branch)
+  lines.push(branch)
+  console.log('فتح', branch)
+  return function close() {
+    lines.splice(lines.indexOf(branch), 1)
+    console.log('قفل', branch)
+  }
+}` }
+                ],
+                also: [R`import { useEffect, useState } from 'react'
+import { logVisit, openLine } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [branch, setBranch] = useState('النخيل')
+
+  useEffect(() => openLine(branch), [branch])
+
+  useEffect(() => {
+    logVisit(page)
+  }, [page])
+
+  return (
+    <main>
+      <button onClick={() => setPage(page === 'الخدمات' ? 'المواعيد' : 'الخدمات')}>صفحة {page}</button>{' '}
+      <button onClick={() => setBranch(branch === 'النخيل' ? 'ورد' : 'النخيل')}>فرع {branch}</button>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+export const lines = []
+export const opened = []
+
+export function logVisit(page) {
+  visits.push(page)
+  console.log('زيارة', page)
+}
+
+export function openLine(branch) {
+  opened.push(branch)
+  lines.push(branch)
+  console.log('فتح', branch)
+  return function close() {
+    lines.splice(lines.indexOf(branch), 1)
+    console.log('قفل', branch)
+  }
+}`,
+                  R`import { useEffect, useState } from 'react'
+import { logVisit, openLine } from './server'
+
+function useVisit(page) {
+  useEffect(() => {
+    logVisit(page)
+  }, [page])
+}
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [branch, setBranch] = useState('النخيل')
+
+  useVisit(page)
+
+  useEffect(() => {
+    const close = openLine(branch)
+    return () => close()
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setPage(page === 'الخدمات' ? 'المواعيد' : 'الخدمات')}>صفحة {page}</button>{' '}
+      <button onClick={() => setBranch(branch === 'النخيل' ? 'ورد' : 'النخيل')}>فرع {branch}</button>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+export const lines = []
+export const opened = []
+
+export function logVisit(page) {
+  visits.push(page)
+  console.log('زيارة', page)
+}
+
+export function openLine(branch) {
+  opened.push(branch)
+  lines.push(branch)
+  console.log('فتح', branch)
+  return function close() {
+    lines.splice(lines.indexOf(branch), 1)
+    console.log('قفل', branch)
+  }
+}`]
+              },
+              sol: R`~~~react 130 الحل App.jsx
+import { useEffect, useState } from 'react'
+import { logVisit, openLine } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [branch, setBranch] = useState('النخيل')
+
+  useEffect(() => {
+    logVisit(page)
+  }, [page])
+
+  useEffect(() => {
+    const close = openLine(branch)
+    return () => close()
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setPage(page === 'الخدمات' ? 'المواعيد' : 'الخدمات')}>صفحة {page}</button>{' '}
+      <button onClick={() => setBranch(branch === 'النخيل' ? 'ورد' : 'النخيل')}>فرع {branch}</button>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+export const lines = []
+export const opened = []
+
+export function logVisit(page) {
+  visits.push(page)
+  console.log('زيارة', page)
+}
+
+export function openLine(branch) {
+  opened.push(branch)
+  lines.push(branch)
+  console.log('فتح', branch)
+  return function close() {
+    lines.splice(lines.indexOf(branch), 1)
+    console.log('قفل', branch)
+  }
+}
+~~~
+
+- اختبار التقسيم: لو مسحت واحد فيهم، التاني لسه له معنى؟ أيوه. يبقى شغلانتين.
+- في التطوير أول زيارة بتبان مرتين من [[<StrictMode>]]. في الـ build مرة.
+- **الغلطة الشائعة:** تمسح قيمة من الـ array عشان توقف الزيادة. الزيادة وقفت، والخط وقف مع فرع قديم.` },
+            { lvl: "تطبيق", t: R`**الخط بيقفل مع كل نداء، والأب مش بتاعك.** [[App]] بيبعت object ودالة جداد كل رسمة، وفي ٥ شاشات بيبعتوا زيه. صلّح [[Hall]] بس. (من قسم ٢ و ٣)`,
+              done: R`٣ نداءات على نفس رقم الخط، والتلات أسامي في الأب، والعدد ٣.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ server, onCall }) {
+  const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    const close = openLine(server, name => {
+      setCount(count + 1)
+      onCall(name)
+    })
+    return () => close()
+  }, [server, count, onCall])
+
+  return <h3>صالة {server.branch}: {count} نداء</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [branch, setBranch] = useState('النخيل')
+
+  return (
+    <main>
+      <Hall server={{ branch, lang: 'ar' }} onCall={name => setNames([...names, name])} />
+      <p>{names.join('، ')}</p>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(server, onName) {
+  const line = { id: next++, ...server, onName }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, line.lang)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onName(name)
+}`,
+                checks: [
+                  { say: R`٣ نداءات: نفس الخط، والعدد ٣، والأسامي كلها`, run: R`const { lines, call } = exports('hall'), id = lines[0].id; for (const n of ['سلمى', 'كريم', 'هبة']) { call(n); await wait(30) } return lines.length === 1 && lines[0].id === id && text('main h3').includes('3') && ['سلمى', 'كريم', 'هبة'].every(n => text('main p').includes(n))` },
+                  { say: R`غيّر الفرع: خط جديد بيه`, run: R`const { lines } = exports('hall'), id = lines[0].id; await click('main button'); return lines.length === 1 && lines[0].id !== id && lines[0].branch === 'ورد' && lines[0].lang === 'ar'` },
+                  { say: R`وبعد التغيير النداء لسه بيوصل`, run: R`const { call } = exports('hall'); await click('main button'); call('منى'); await wait(30); return text('main p').includes('منى') && text('main h3').includes('1')` }
+                ],
+                bad: [
+                  { why: "array فاضية: الفرع مبيتغيرش", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ server, onCall }) {
+  const [count, setCount] = useState(0)
+  const { branch, lang } = server
+
+  const onName = useEffectEvent(name => {
+    setCount(c => c + 1)
+    onCall(name)
+  })
+
+  useEffect(() => {
+    const close = openLine({ branch, lang }, name => onName(name))
+    return () => close()
+  }, [])
+
+  return <h3>صالة {branch}: {count} نداء</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [branch, setBranch] = useState('النخيل')
+
+  return (
+    <main>
+      <Hall server={{ branch, lang: 'ar' }} onCall={name => setNames([...names, name])} />
+      <p>{names.join('، ')}</p>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(server, onName) {
+  const line = { id: next++, ...server, onName }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, line.lang)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onName(name)
+}` },
+                  { why: "العدد بيقرا count القديمة", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ server, onCall }) {
+  const [count, setCount] = useState(0)
+  const { branch, lang } = server
+
+  const onName = useEffectEvent(name => {
+    onCall(name)
+  })
+
+  useEffect(() => {
+    const close = openLine({ branch, lang }, name => {
+      setCount(count + 1)
+      onName(name)
+    })
+    return () => close()
+  }, [branch, lang])
+
+  return <h3>صالة {branch}: {count} نداء</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [branch, setBranch] = useState('النخيل')
+
+  return (
+    <main>
+      <Hall server={{ branch, lang: 'ar' }} onCall={name => setNames([...names, name])} />
+      <p>{names.join('، ')}</p>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(server, onName) {
+  const line = { id: next++, ...server, onName }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, line.lang)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onName(name)
+}` },
+                  { why: "onCall من غير Effect Event ومش في الـ array: الأسامي بتضيع", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ server, onCall }) {
+  const [count, setCount] = useState(0)
+  const { branch, lang } = server
+
+  const onName = useEffectEvent(name => {
+    setCount(c => c + 1)
+  })
+
+  useEffect(() => {
+    const close = openLine({ branch, lang }, name => {
+      onName(name)
+      onCall(name)
+    })
+    return () => close()
+  }, [branch, lang])
+
+  return <h3>صالة {branch}: {count} نداء</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [branch, setBranch] = useState('النخيل')
+
+  return (
+    <main>
+      <Hall server={{ branch, lang: 'ar' }} onCall={name => setNames([...names, name])} />
+      <p>{names.join('، ')}</p>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(server, onName) {
+  const line = { id: next++, ...server, onName }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, line.lang)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onName(name)
+}` },
+                  { why: "server لسه في الـ array", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ server, onCall }) {
+  const [count, setCount] = useState(0)
+  const { branch, lang } = server
+
+  const onName = useEffectEvent(name => {
+    setCount(c => c + 1)
+    onCall(name)
+  })
+
+  useEffect(() => {
+    const close = openLine({ branch, lang }, name => onName(name))
+    return () => close()
+  }, [server, branch, lang])
+
+  return <h3>صالة {branch}: {count} نداء</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [branch, setBranch] = useState('النخيل')
+
+  return (
+    <main>
+      <Hall server={{ branch, lang: 'ar' }} onCall={name => setNames([...names, name])} />
+      <p>{names.join('، ')}</p>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(server, onName) {
+  const line = { id: next++, ...server, onName }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, line.lang)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onName(name)
+}` },
+                  { why: "useMemo على server: الـ object لسه جديد كل رسمة", code: R`import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ server, onCall }) {
+  const [count, setCount] = useState(0)
+  const { branch } = server
+  const fixed = useMemo(() => server, [server])
+
+  const onName = useEffectEvent(name => {
+    setCount(c => c + 1)
+    onCall(name)
+  })
+
+  useEffect(() => {
+    const close = openLine(fixed, name => onName(name))
+    return () => close()
+  }, [fixed])
+
+  return <h3>صالة {branch}: {count} نداء</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [branch, setBranch] = useState('النخيل')
+
+  return (
+    <main>
+      <Hall server={{ branch, lang: 'ar' }} onCall={name => setNames([...names, name])} />
+      <p>{names.join('، ')}</p>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(server, onName) {
+  const line = { id: next++, ...server, onName }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, line.lang)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onName(name)
+}` }
+                ],
+                also: [R`import { useEffect, useEffectEvent, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ server, onCall }) {
+  const [count, setCount] = useState(0)
+  const branch = server.branch
+  const lang = server.lang
+
+  const onName = useEffectEvent(name => {
+    setCount(c => c + 1)
+    onCall(name)
+  })
+
+  useEffect(() => {
+    const close = openLine({ branch, lang }, onName)
+    return () => close()
+  }, [branch, lang])
+
+  return <h3>صالة {branch}: {count} نداء</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [branch, setBranch] = useState('النخيل')
+
+  return (
+    <main>
+      <Hall server={{ branch, lang: 'ar' }} onCall={name => setNames([...names, name])} />
+      <p>{names.join('، ')}</p>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(server, onName) {
+  const line = { id: next++, ...server, onName }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, line.lang)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onName(name)
+}`,
+                  R`import { useEffect, useRef, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ server, onCall }) {
+  const [count, setCount] = useState(0)
+  const { branch, lang } = server
+
+  const onCallRef = useRef(onCall)
+
+  useEffect(() => {
+    onCallRef.current = onCall
+  })
+
+  useEffect(() => {
+    const close = openLine({ branch, lang }, name => {
+      setCount(c => c + 1)
+      onCallRef.current(name)
+    })
+    return () => close()
+  }, [branch, lang])
+
+  return <h3>صالة {branch}: {count} نداء</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [branch, setBranch] = useState('النخيل')
+
+  return (
+    <main>
+      <Hall server={{ branch, lang: 'ar' }} onCall={name => setNames([...names, name])} />
+      <p>{names.join('، ')}</p>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(server, onName) {
+  const line = { id: next++, ...server, onName }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, line.lang)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onName(name)
+}`]
+              },
+              sol: R`~~~react 160 الحل App.jsx
+import { useEffect, useEffectEvent, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ server, onCall }) {
+  const [count, setCount] = useState(0)
+  const { branch, lang } = server
+
+  const onName = useEffectEvent(name => {
+    setCount(c => c + 1)
+    onCall(name)
+  })
+
+  useEffect(() => {
+    const close = openLine({ branch, lang }, name => onName(name))
+    return () => close()
+  }, [branch, lang])
+
+  return <h3>صالة {branch}: {count} نداء</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [branch, setBranch] = useState('النخيل')
+
+  return (
+    <main>
+      <Hall server={{ branch, lang: 'ar' }} onCall={name => setNames([...names, name])} />
+      <p>{names.join('، ')}</p>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(server, onName) {
+  const line = { id: next++, ...server, onName }
+  lines.push(line)
+  console.log('فتح', line.id, line.branch, line.lang)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onName(name)
+}
+~~~
+
+- [[server]] جديد كل رسمة، و [[branch]] و [[lang]] نصوص. فكّها وقت الرسم، وابني object جديد جوه الـ effect.
+- [[onCall]] رد على نداء، فـ [[useEffectEvent]].
+- جوه الـ Effect Event [[setCount(count + 1)]] شغالة كمان، لأنها بتقرا آخر رسمة. الـ updater أأمن لو نداءين جم في نفس اللحظة.
+- **الغلطة الأولى:** [[useMemo(() => server, [server])]]. بتحفظ حاجة على حاجة جديدة كل رسمة.
+- **الغلطة التانية:** تطلع [[onCall]] من الـ array وتناديها من الـ effect. أول اسم بس بيفضل.` },
+            { lvl: "تحدي", t: R`**٣ سطور [[eslint-disable]]، و ٣ باجات.** العنوان واقف، والدقايق واقفة على ١، والتهنئة بتتكرر لما حد يتحسب غلط ويرجع. امسح التلاتة، ومش بنفس العلاج. (من قسم ١ و ٢)`,
+              done: R`العنوان ماشي مع العدد، والدقايق بتزيد، والتهنئة لما حد **يوصل** والعدد يكمل بس. و[[goal]] prop ممكن تتغير.`,
+              work: { react: true, h: 170, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+import { log } from './log'
+
+export default function App({ goal = 3 }) {
+  const [count, setCount] = useState(0)
+  const [minutes, setMinutes] = useState(0)
+
+  useEffect(() => {
+    document.title = count + ' من ' + goal
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    const id = setInterval(() => setMinutes(minutes + 1), 60_000)
+    return () => clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    if (count === goal) log('وصلنا للهدف')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count])
+
+  return (
+    <main>
+      <h3>وصل {count} من {goal}</h3>
+      <p>من {minutes} دقيقة</p>
+      <button onClick={() => setCount(count + 1)}>حد وصل</button>{' '}
+      <button onClick={() => setCount(count - 1)}>غلطة</button>
+    </main>
+  )
+}
+//// log.js
+export const said = []
+
+export function log(text) {
+  said.push(text)
+  console.log(text)
+}`,
+                checks: [
+                  { say: R`العنوان ماشي مع العدد`, run: R`await click($$('main button')[0]); return document.title.includes('1') && document.title.includes('3')` },
+                  { say: R`٣ دقايق`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); await pass(180100); return text('main p').includes('3') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الدقايق مبتبدأش من الأول مع الوصول`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); await pass(50000); await click($$('main button')[0]); await pass(11000); return text('main p').includes('1') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`التهنئة مرة عند الهدف`, run: R`const { said } = exports('log'); for (let i = 0; i < 4; i++) await click($$('main button')[0]); return said.length === 1` },
+                  { say: R`صفحة هدفها صفر: مفيش تهنئة وهي بتفتح. وهدف ١: مع أول واحد`, run: R`const { said } = exports('log'); await render('App', { goal: 0 }); if (said.length) return false; const c = await render('App', { goal: 1 }); await click(c.querySelector('button')); return said.length === 1` },
+                  { say: R`٤ من ٣، و«غلطة» رجّعتنا ٣: مفيش تهنئة تانية`, run: R`const { said } = exports('log'); for (let i = 0; i < 4; i++) await click($$('main button')[0]); await click($$('main button')[1]); return said.length === 1 && text('main h3').includes('3')` }
+                ],
+                bad: [
+                  { why: "التهنئة لسه effect بـ array صادقة: «غلطة» بتهنّي", code: R`import { useEffect, useState } from 'react'
+import { log } from './log'
+
+export default function App({ goal = 3 }) {
+  const [count, setCount] = useState(0)
+  const [minutes, setMinutes] = useState(0)
+
+  useEffect(() => {
+    document.title = count + ' من ' + goal
+  }, [count, goal])
+
+  useEffect(() => {
+    const id = setInterval(() => setMinutes(m => m + 1), 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    if (count === goal) log('وصلنا للهدف')
+  }, [count, goal])
+
+  function handleArrive() {
+    const next = count + 1
+    setCount(next)
+  }
+
+  return (
+    <main>
+      <h3>وصل {count} من {goal}</h3>
+      <p>من {minutes} دقيقة</p>
+      <button onClick={handleArrive}>حد وصل</button>{' '}
+      <button onClick={() => setCount(count - 1)}>غلطة</button>
+    </main>
+  )
+}
+//// log.js
+export const said = []
+
+export function log(text) {
+  said.push(text)
+  console.log(text)
+}` },
+                  { why: "العنوان لسه بـ array فاضية", code: R`import { useEffect, useState } from 'react'
+import { log } from './log'
+
+export default function App({ goal = 3 }) {
+  const [count, setCount] = useState(0)
+  const [minutes, setMinutes] = useState(0)
+
+  useEffect(() => {
+    document.title = count + ' من ' + goal
+  }, [])
+
+  useEffect(() => {
+    const id = setInterval(() => setMinutes(m => m + 1), 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  function handleArrive() {
+    const next = count + 1
+    setCount(next)
+    if (next === goal) log('وصلنا للهدف')
+  }
+
+  return (
+    <main>
+      <h3>وصل {count} من {goal}</h3>
+      <p>من {minutes} دقيقة</p>
+      <button onClick={handleArrive}>حد وصل</button>{' '}
+      <button onClick={() => setCount(count - 1)}>غلطة</button>
+    </main>
+  )
+}
+//// log.js
+export const said = []
+
+export function log(text) {
+  said.push(text)
+  console.log(text)
+}` },
+                  { why: "كل قيم الـ effects في كل array: الدقيقة بتبدأ من الأول مع كل وصول", code: R`import { useEffect, useState } from 'react'
+import { log } from './log'
+
+export default function App({ goal = 3 }) {
+  const [count, setCount] = useState(0)
+  const [minutes, setMinutes] = useState(0)
+
+  useEffect(() => {
+    document.title = count + ' من ' + goal
+  }, [count, goal])
+
+  useEffect(() => {
+    const id = setInterval(() => setMinutes(minutes + 1), 60_000)
+    return () => clearInterval(id)
+  }, [minutes, count])
+
+  function handleArrive() {
+    const next = count + 1
+    setCount(next)
+    if (next === goal) log('وصلنا للهدف')
+  }
+
+  return (
+    <main>
+      <h3>وصل {count} من {goal}</h3>
+      <p>من {minutes} دقيقة</p>
+      <button onClick={handleArrive}>حد وصل</button>{' '}
+      <button onClick={() => setCount(count - 1)}>غلطة</button>
+    </main>
+  )
+}
+//// log.js
+export const said = []
+
+export function log(text) {
+  said.push(text)
+  console.log(text)
+}` },
+                  { why: "التهنئة بتقارن القديمة: بعد الهدف بواحد", code: R`import { useEffect, useState } from 'react'
+import { log } from './log'
+
+export default function App({ goal = 3 }) {
+  const [count, setCount] = useState(0)
+  const [minutes, setMinutes] = useState(0)
+
+  useEffect(() => {
+    document.title = count + ' من ' + goal
+  }, [count, goal])
+
+  useEffect(() => {
+    const id = setInterval(() => setMinutes(m => m + 1), 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  function handleArrive() {
+    const next = count + 1
+    setCount(next)
+    if (count === goal) log('وصلنا للهدف')
+  }
+
+  return (
+    <main>
+      <h3>وصل {count} من {goal}</h3>
+      <p>من {minutes} دقيقة</p>
+      <button onClick={handleArrive}>حد وصل</button>{' '}
+      <button onClick={() => setCount(count - 1)}>غلطة</button>
+    </main>
+  )
+}
+//// log.js
+export const said = []
+
+export function log(text) {
+  said.push(text)
+  console.log(text)
+}` }
+                ],
+                also: [R`import { useEffect, useState } from 'react'
+import { log } from './log'
+
+export default function App({ goal = 3 }) {
+  const [count, setCount] = useState(0)
+  const [minutes, setMinutes] = useState(0)
+
+  useEffect(() => {
+    const id = setInterval(() => setMinutes(m => m + 1), 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  function handleArrive() {
+    const next = count + 1
+    setCount(next)
+    if (next === goal) log('وصلنا للهدف')
+  }
+
+  return (
+    <main>
+      <title>{count + ' من ' + goal}</title>
+      <h3>وصل {count} من {goal}</h3>
+      <p>من {minutes} دقيقة</p>
+      <button onClick={handleArrive}>حد وصل</button>{' '}
+      <button onClick={() => setCount(count - 1)}>غلطة</button>
+    </main>
+  )
+}
+//// log.js
+export const said = []
+
+export function log(text) {
+  said.push(text)
+  console.log(text)
+}`,
+                  R`import { useEffect, useState } from 'react'
+import { log } from './log'
+
+export default function App({ goal = 3 }) {
+  const [count, setCount] = useState(0)
+  const [minutes, setMinutes] = useState(0)
+
+  useEffect(() => {
+    document.title = count + ' من ' + goal
+  }, [count, goal])
+
+  useEffect(() => {
+    const id = setInterval(() => setMinutes(minutes + 1), 60_000)
+    return () => clearInterval(id)
+  }, [minutes])
+
+  function handleArrive() {
+    const next = count + 1
+    setCount(next)
+    if (next === goal) log('وصلنا للهدف')
+  }
+
+  return (
+    <main>
+      <h3>وصل {count} من {goal}</h3>
+      <p>من {minutes} دقيقة</p>
+      <button onClick={handleArrive}>حد وصل</button>{' '}
+      <button onClick={() => setCount(count - 1)}>غلطة</button>
+    </main>
+  )
+}
+//// log.js
+export const said = []
+
+export function log(text) {
+  said.push(text)
+  console.log(text)
+}`]
+              },
+              sol: R`~~~react 170 الحل App.jsx
+import { useEffect, useState } from 'react'
+import { log } from './log'
+
+export default function App({ goal = 3 }) {
+  const [count, setCount] = useState(0)
+  const [minutes, setMinutes] = useState(0)
+
+  useEffect(() => {
+    document.title = count + ' من ' + goal
+  }, [count, goal])
+
+  useEffect(() => {
+    const id = setInterval(() => setMinutes(m => m + 1), 60_000)
+    return () => clearInterval(id)
+  }, [])
+
+  function handleArrive() {
+    const next = count + 1
+    setCount(next)
+    if (next === goal) log('وصلنا للهدف')
+  }
+
+  return (
+    <main>
+      <h3>وصل {count} من {goal}</h3>
+      <p>من {minutes} دقيقة</p>
+      <button onClick={handleArrive}>حد وصل</button>{' '}
+      <button onClick={() => setCount(count - 1)}>غلطة</button>
+    </main>
+  )
+}
+//// log.js
+export const said = []
+
+export function log(text) {
+  said.push(text)
+  console.log(text)
+}
+~~~
+
+| | السؤال | العلاج |
+|---|---|---|
+| العنوان | effect فعلًا، وناقصه قيم | [[[count, goal]]]، أو [[<title>]] في الـ JSX |
+| الدقايق | بيحسب اللي بعدها | updater |
+| التهنئة | سببها دوسة «حد وصل» | الـ handler |
+
+- **الغلطة الأولى:** تكتب [[goal]] في array التهنئة وتقول خلصت. الـ lint سكت، و«غلطة» اللي رجّعتنا من ٤ لـ ٣ بتهنّي تاني: الـ effect شايف الرقم، ومش شايف مين غيّره.
+- **الغلطة التانية:** نفس العلاج للتلاتة. قيمة زيادة في array الدقايق بترجّع الـ ٦٠ ثانية من الأول.` }
+          ],
+          sol: R`سطر جديد بعد كل نداء: النداء بيرسم الأب، والأب بيبعت دالة جديدة، والدالة في الـ array. في ٦ ثواني: ٤ سطور بدل واحد. والأب معملش حاجة غلط، عشان كده العلاج جوه [[Hall]].`,
+          ref: [{ t: "React: Removing Effect Dependencies", url: "https://react.dev/learn/removing-effect-dependencies" }, { t: "ESLint: exhaustive-deps", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/exhaustive-deps" }, { t: "React: Lifecycle of Reactive Effects", url: "https://react.dev/learn/lifecycle-of-reactive-effects" }]
+        },
+        {
           cmd: "useLayoutEffect",
           title: "useEffect ولا useLayoutEffect؟",
           desc: R`الاتنين بيشتغلوا بعد ما React تعدّل الـ DOM، والفرق إمتى: [[useLayoutEffect]] بيشتغل قبل ما المتصفح يرسم الشاشة (sync)، و [[useEffect]] بعد الرسم. فلو محتاج تقيس عنصر وتغيّر حاجة على أساسه (مكان tooltip، أو ارتفاع textarea) قبل ما المستخدم يشوف، useLayoutEffect بيمنع الوميض: المستخدم مش هيشوف الـ tooltip في المكان الغلط لحظة. بس لأنه بيوقف الرسم، أي شغل تقيل فيه بيبطّأ الصفحة، فالقاعدة: useEffect دايمًا، و useLayoutEffect بس لقياس الـ layout وتعديله. وعلى السيرفر مبيشتغلش خالص.`,
