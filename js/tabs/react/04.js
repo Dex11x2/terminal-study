@@ -3,7 +3,7 @@ MORE("react", [
     {
       t: "الفورمات: كل خانة وكل حالة",
       l: 1,
-      n: "القارئ يبني فورم حجز كامل: كل نوع خانة controlled أو uncontrolled عن قصد، و labels مربوطة، وحالات الشاشة مكتوبة قبل الكود.",
+      n: "هتبني فورم حجز كامل: كل خانة controlled أو uncontrolled عن قصد، و labels مربوطة، وحالات الشاشة مكتوبة قبل الكود.",
       items: [
         {
           cmd: "controlled input",

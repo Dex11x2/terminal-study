@@ -3,7 +3,7 @@ MORE("react", [
     {
       t: "الصفحة بتتفاعل: state و events و lists",
       l: 1,
-      n: "القارئ يغيّر الشاشة بتغيير الـ state بس: يستقبل events، ويرسم list من بيانات، ويعدّل objects و arrays من غير mutation.",
+      n: "هتغيّر الشاشة بتغيير الـ state بس: تستقبل events، وترسم list من بيانات، وتعدّل objects و arrays من غير mutation.",
       items: [
         {
           cmd: "UI = f(state)",

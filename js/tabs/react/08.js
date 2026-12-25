@@ -3,7 +3,7 @@ MORE("react", [
     {
       t: "نفس الـ effect بعقل: memo، وقيم قديمة، و effects ملهاش لازمة",
       l: 1,
-      n: "القارئ يشيل الـ effect الزيادة، ويقلل الـ dependencies بتغيير الكود مش بتسكيت الـ linter، ويستخدم memo لما القياس يقول.",
+      n: "هتشيل الـ effect الزيادة، وتقلل الـ dependencies بتغيير الكود مش بتسكيت الـ linter، وتستخدم memo لما القياس يقول.",
       items: [
         {
           cmd: "useMemo و useCallback",

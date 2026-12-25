@@ -3,7 +3,7 @@ MORE("react", [
     {
       t: "Server Components و Server Functions",
       l: 2,
-      n: "القارئ يفهم الحد بين السيرفر والمتصفح، ويقرر كل component فين، ويكتب mutation آمنة، ويقرا مشروع Next بثقة.",
+      n: "هتفهم الحد بين السيرفر والمتصفح، وتقرر كل component فين، وتكتب mutation آمنة، وتقرا مشروع Next بثقة.",
       items: [
         {
           cmd: "HydrationBoundary",

@@ -3,7 +3,7 @@ MORE("react", [
     {
       t: "منطق مشترك: reducer و context و custom hooks",
       l: 1,
-      n: "القارئ يطلّع المنطق من الـ component، ويوصّله لأي مكان في الشجرة، ويعمل hooks تتستخدم في كذا شاشة.",
+      n: "هتطلّع المنطق من الـ component، وتوصّله لأي مكان في الشجرة، وتعمل hooks تتستخدم في كذا شاشة.",
       items: [
         {
           cmd: "useReducer",

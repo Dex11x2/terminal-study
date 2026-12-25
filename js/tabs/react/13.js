@@ -3,7 +3,7 @@ MORE("react", [
     {
       t: "Suspense: التحميل من غير if (loading) في كل حتة",
       l: 1,
-      n: "القارئ يقسّم الكود، ويقرا promise في الـ render، ويقرر إيه يظهر الأول وإيه يستنى.",
+      n: "هتقسّم الكود، وتقرا promise في الـ render، وتقرر إيه يظهر الأول وإيه يستنى.",
       items: [
         {
           cmd: "lazy و Suspense",

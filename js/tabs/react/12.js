@@ -3,7 +3,7 @@ MORE("react", [
     {
       t: "Transitions و Actions: الإرسال على طريقة React 19",
       l: 1,
-      n: "القارئ يبعت ويعدّل ويمسح من غير ما الشاشة تهنّج، ومن غير useState لكل pending وخطأ، والشاشة بتسبق السيرفر.",
+      n: "هتبعت وتعدّل وتمسح من غير ما الشاشة تهنّج، ومن غير useState لكل pending وخطأ، والشاشة بتسبق السيرفر.",
       items: [
         {
           cmd: "useTransition و useDeferredValue",

@@ -3,7 +3,7 @@ MORE("react", [
     {
       t: "Storybook: معرض مكونات «دورك»",
       l: 2,
-      n: "القارئ يطوّر كل component لوحده بكل حالاته، وكل حالة تبقى اختبار شكل وسلوك و accessibility.",
+      n: "هتطوّر كل component لوحده بكل حالاته، وكل حالة تبقى اختبار شكل وسلوك و accessibility.",
       items: [
         {
           cmd: "Storybook",

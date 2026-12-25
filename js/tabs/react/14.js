@@ -3,7 +3,7 @@ MORE("react", [
     {
       t: "TypeScript مع React، وفورمات الشغل",
       l: 2,
-      n: "القارئ يكتب أنواع props و hooks و events من غير any، ويعمل فورم كبير بـ validation مشتركة مع السيرفر.",
+      n: "هتكتب أنواع props و hooks و events من غير any، وتعمل فورم كبير بـ validation مشتركة مع السيرفر.",
       items: [
         {
           cmd: "react-hook-form + zod",

@@ -3,7 +3,7 @@ MORE("react", [
     {
       t: "إزاي React بترسم: render و batching والـ state بتفضل فين",
       l: 1,
-      n: "القارئ يعدّ الـ renders ويعرف سبب كل واحد، ويكتب component نقي، ويقرر الـ state تفضل ولا تتصفّر.",
+      n: "هتعدّ الـ renders وتعرف سبب كل واحد، وتكتب component نقي، وتقرر الـ state تفضل ولا تتصفّر.",
       items: [
         {
           cmd: "إمتى بيعيد الرسم",

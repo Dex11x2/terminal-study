@@ -3,7 +3,7 @@ MORE("react", [
     {
       t: "الرسم على السيرفر",
       l: 2,
-      n: "القارئ يرسم React على سيرفر Node بإيده: HTML كامل، و streaming، و static، ويقرا خطأ hydration ويصلّحه.",
+      n: "هترسم React على سيرفر Node بإيدك: HTML كامل، و streaming، و static، وتقرا خطأ hydration وتصلّحه.",
       items: [
         {
           cmd: "SSR و hydration",
