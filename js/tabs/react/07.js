@@ -160,7 +160,7 @@ export default function PatientForm() {
   function handleSubmit(e: SubmitEvent) {
     e.preventDefault()
     if (wrong.length > 0) {
-      setHasTried(true)
+      flushSync(() => setHasTried(true))
       inputsRef.current.get(wrong[0].name)?.focus()
       return
     }
@@ -296,19 +296,40 @@ body { margin: 0; background: #fff; }
 
 - **[[fields]] قايمة واحدة** فيها الترتيب والكلام والفحص. الشاشة بتترسم منها، و«أول غلطة» هي [[wrong[0] ]]. غيّر الترتيب، والمؤشر يمشي معاه.
 - **[[Map]] بالاسم:** ref لكل خانة من غير ٥ [[useRef]]. و [[Field]] بياخد [[ref]] زي أي prop ويحطها على الـ [[<input>]].
-- **مفيش [[flushSync]] مع الغلط:** الخانة كانت موجودة قبل الضغطة. ومع النجاح لازم: العنوان لسه هيتعمل.
+- **[[flushSync]] قبل كل [[focus]]:** مع النجاح، العنوان لسه هيتعمل. ومع الغلط الخانة موجودة، بس غلطها لسه متكتبش: من غيرها المؤشر بيوصل لخانة [[aria-invalid]] بتاعتها [[false]] ومن غير وصف، كأنها سليمة.
 - **[[tabIndex={-1}]]** بتخلّي العنوان يقبل [[focus]] من الكود، ومبتدخّلوش في لفّة الـ Tab.
 - **الغلطات بتتحسب،** و [[hasTried]] بتقول نعرضها إمتى. فأول ما الخانة تتصلّح رسالتها بتختفي لوحدها.
 - **[[digits]]** بتقبل ٠١٠ و 010.
 
 **الغلطات اللي هتقابلك:** [[document.querySelector('[aria-invalid=true]')]] بعد [[setHasTried]]: الصفحة لسه قديمة، فأول مرة مبيلاقيش حد. و cleanup بيرجّع [[inputs.delete(…)]] مباشرة: TypeScript بيرفض لأنها بترجّع boolean، فحطها بين [[{ }]].
 
-**اتجرّب** في Chrome بالكيبورد بس: فاضي راح للاسم، وبعدها الموبايل (بأرقام عربي)، وبعدها السنة ورفض «90»، لحد الدكتور. رجعنا مسحنا الاسم، فالمؤشر رجع له. اسم ٤٠ حرف من غير مسافة على 390 و 320 من غير scroll بالعرض، ودوستين على الزرارين.` },
+**اتجرّب** في Chrome بالكيبورد بس: فاضي راح للاسم، ولحظة ما المؤشر وصل كان [[aria-invalid]] بـ [[true]] والوصف «اكتب الاسم»، وبعدها الموبايل (بأرقام عربي)، وبعدها السنة ورفض «90»، لحد الدكتور. رجعنا مسحنا الاسم، فالمؤشر رجع له. اسم ٤٠ حرف من غير مسافة على 390 و 320 من غير scroll بالعرض، ودوستين على الزرارين.` },
         { lvl: "متوسط", dir: "call-log", t: R`كشف نداءات بيجري لوحده`,
-          what: R`نداء جديد كل ثانية ونص. لو إنت واقف عند آخر سطر، الكشف ينزل معاه. لو طالع تقرا حاجة قديمة، ميشدّكش: زرار يقول «3 جديد تحت». و«اتنادى؟» بيوصّلك لآخر نداء على رقم. وفيه «وقّف الكشف»، والصفحة لما تتقفل متسيبش حاجة شغالة. من دروس «DOM refs» و«useEffect».`,
+          what: R`نداء جديد كل ثانية ونص، من ملف جاهز اسمه [[calls.ts]]: أول حاجة في زرار الحل، انسخه من هناك وقف. لو إنت واقف عند آخر سطر، الكشف ينزل معاه. لو طالع تقرا حاجة قديمة، ميشدّكش: زرار يقول «3 جديد تحت». و«اتنادى؟» بيوصّلك لآخر نداء على رقم. وفيه «وقّف الكشف»، والصفحة لما تتقفل متسيبش حاجة شغالة. من دروس «DOM refs» و«useEffect».`,
           done: R`سيبه ١٠ نداءات: إنت دايمًا عند الأخير. اطلع فوق واستنى نداءين: مكانك متحركش والزرار بيقول 2. دوسه: نزلت واختفى.`,
           ext: R`سيب آخر ٥٠ نداء بس. لما أول سطر يتشال وإنت طالع فوق، اللي بتقراه بينط: هتصلّحه بـ [[scrollTop]] إزاي؟ أو فلتر بالغرفة.`,
-          sol: R`**الشكل النهائي.** استنى ٥ نداءات، واطلع لفوق:
+          sol: R`**ملف جاهز، انسخه وابدأ.** بيمثّل السيرفر: بيبعت نداء، وبيرجّع دالة توقف.
+
+~~~ts src/calls.ts
+export type Call = { id: number; number: number; room: number; time: string }
+
+let nextId = 1
+let nextNumber = 21
+
+// بيمثّل الموظفين وهم بينادوا: نداء كل ثانية ونص، ومرة من كل ٤ بينادوا تاني على رقم قديم
+export function listenToCalls(onCall: (call: Call) => void) {
+  const timer = setInterval(() => {
+    const id = nextId++
+    const number = id % 4 === 0 ? nextNumber - 2 : nextNumber++
+    onCall({ id, number, room: (id % 3) + 1, time: new Date().toLocaleTimeString('ar-EG-u-nu-latn') })
+  }, 1500)
+  return () => clearInterval(timer)
+}
+~~~
+
+> **قف هنا وابني.** اللي تحت ده الحل. ارجعله لما نسختك تشتغل.
+
+**الشكل النهائي.** استنى ٥ نداءات، واطلع لفوق:
 
 ~~~react 480 App.tsx
 import { useState } from 'react'
@@ -332,6 +353,7 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { listenToCalls, type Call } from './calls'
 
+const digits = (text: string) => text.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
 const isAtEnd = (list: HTMLElement) => list.scrollHeight - list.scrollTop - list.clientHeight < 8
 
 export default function CallLog() {
@@ -339,10 +361,15 @@ export default function CallLog() {
   const [isListening, setIsListening] = useState(true)
   const [unread, setUnread] = useState(0)
   const [wanted, setWanted] = useState('')
-  const [note, setNote] = useState('')
-  const [found, setFound] = useState(0)
+  const [asked, setAsked] = useState<number | null>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const rowsRef = useRef(new Map<number, HTMLLIElement>())
+
+  const found = calls.findLast((c) => c.number === asked)
+  let note = ''
+  if (asked === 0) note = 'اكتب رقم النداء'
+  else if (found) note = 'آخر نداء على ' + asked + ': غرفة ' + found.room + '، ' + found.time
+  else if (asked !== null) note = 'رقم ' + asked + ' لسه متنادش'
 
   useEffect(() => {
     if (!isListening) return
@@ -368,9 +395,9 @@ export default function CallLog() {
 
   function handleFind(e: SubmitEvent) {
     e.preventDefault()
-    const call = calls.findLast((c) => c.number === Number(wanted))
-    setFound(call ? call.id : 0)
-    setNote(call ? 'آخر نداء على ' + call.number + ': غرفة ' + call.room + '، ' + call.time : 'الرقم ده لسه متنادش')
+    const number = Number(digits(wanted)) || 0
+    setAsked(number)
+    const call = calls.findLast((c) => c.number === number)
     if (call) rowsRef.current.get(call.id)?.scrollIntoView({ block: 'nearest' })
   }
 
@@ -395,7 +422,7 @@ export default function CallLog() {
         {calls.map((c) => (
           <li
             key={c.id}
-            className={c.id === found ? 'found' : undefined}
+            className={c.id === found?.id ? 'found' : undefined}
             ref={(node) => {
               const rows = rowsRef.current
               if (node) rows.set(c.id, node)
@@ -416,7 +443,7 @@ export default function CallLog() {
     </section>
   )
 }
-//// calls.ts
+//// calls.ts helper
 export type Call = { id: number; number: number; room: number; time: string }
 
 let nextId = 1
@@ -453,7 +480,7 @@ body { margin: 0; background: #fff; }
 .newest { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); box-shadow: 0 3px 10px #17323a55; }
 ~~~
 
-[[calls.ts]] بيمثّل السيرفر: بيبعت نداء، وبيرجّع دالة توقف. الدالة دي هي اللي الـ effect بيرجّعها زي ما هي.
+الدالة اللي [[listenToCalls]] بترجّعها هي اللي الـ effect بيرجّعها زي ما هي.
 
 **ليه الترتيب ده بالظبط:**
 
@@ -463,17 +490,90 @@ body { margin: 0; background: #fff; }
 
 - **الـ effect بيقرا [[isListening]] بس.** النداء بيتضاف بـ [[old => [...old, call] ]]، والقايمة والصفوف من refs. لو كتبت [[[...calls, call] ]]، [[calls]] تدخل الـ array، وكل نداء يقفل الاشتراك ويفتحه.
 - **الصفوف في [[Map]] بالـ id مش بالرقم:** نفس الرقم بيتنادى مرتين، و [[findLast]] بتجيب آخرهم.
+- **[[asked]] بس اللي متخزنة،** والسطر اللي بيرد بيتحسب من [[calls]]. سألت عن 37 قبل دوره؟ أول ما يتنادى الرد بيتغير لوحده. لو خزّنت الجملة نفسها، كانت هتفضل تقول «لسه متنادش».
 - **[[tabIndex={0}]] على القايمة:** اللي شغال بالكيبورد يعرف ينزل فيها بالأسهم.
 - **هامش ٨ بكسل في [[isAtEnd]]:** مع تكبير الصفحة، [[scrollTop]] بيبقى رقم بكسور، والمساواة بالظبط بتفشل.
 
 **الغلطات اللي هتقابلك:** تنزل دايمًا مع كل نداء: اللي بيقرا بيتشد كل ثانية ونص. وتحسب [[wasAtEnd]] بعد الإضافة: بيطلع [[false]] على طول، والكشف مبينزلش ولا مرة.
 
-**اتجرّب** في Chrome مع StrictMode: ٨ نداءات والمسافة من الآخر صفر. طلعنا بعجلة الماوس، ونداءين جم، والمكان متحركش والزرار «2 جديد تحت». «وقّف» ثانيتين: ولا سطر. وقفلنا الصفحة وعدّينا الـ timers المفتوحة: رجعت لعددها قبل ما تفتح.` },
+**اتجرّب** في Chrome مع StrictMode: ٨ نداءات والمسافة من الآخر صفر. طلعنا بعجلة الماوس، ونداءين جم، والمكان متحركش والزرار «2 جديد تحت». دوّرنا بـ 22 وبـ ٢١ بالعربي ولقاهم، والخانة الفاضية قالت «اكتب رقم النداء». «وقّف» ثانيتين: ولا سطر. وقفلنا الصفحة وعدّينا الـ timers المفتوحة: رجعت لعددها قبل ما تفتح.` },
         { lvl: "متوسط", dir: "hall-screen", t: R`شاشة الصالة: خط حي مع سيرفر`,
-          what: R`شاشة بتعرض الدور في فرع، والرقم بيتغير لوحده من سيرفر محلي شغال عندك. حالة الخط باينة («متصل»، «مقطوع»)، وتبديل الفرع بيقفل القديم، وإطفاء الشاشة بيقفل كله. السيرفر جاهز وبيطبع كام شاشة مفتوحة: ده الحكم. من دروس «useEffect» و«race condition».`,
+          what: R`شاشة بتعرض الدور في فرع، والرقم بيتغير لوحده من سيرفر محلي شغال عندك. حالة الخط باينة («متصل»، «مقطوع»)، وتبديل الفرع بيقفل القديم، وإطفاء الشاشة بيقفل كله. السيرفر جاهز وبيطبع كام شاشة مفتوحة: ده الحكم. كوده وتشغيله أول حاجة في زرار الحل: انسخهم من هناك وقف. من دروس «useEffect» و«race condition».`,
           done: R`بدّل الفرع ٥ مرات واطفي وشغّل: السيرفر بيقول «مفتوح 1» طول ما الشاشة ظاهرة، و«مفتوح 0» وهي مطفية. واقفل السيرفر نفسه بـ Ctrl+C: بعد ١٠ ثواني الشاشة بتقول «مقطوع» ومعاها «وصّل تاني».`,
           ext: R`خلّي الشاشة توصّل لوحدها بعد القطع: بعد ثانية، وبعدها ٢، وبعدها ٤. أو لوحة فيها الفرعين جنب بعض: السيرفر المفروض يقول «مفتوح 1» لكل فرع.`,
-          sol: R`**الشكل النهائي.** الصندوق ده مفيهوش سيرفر، فالأرقام من بديل صغير لـ [[hall.ts]]. اللي تحته هو اللي هتشغّله:
+          sol: R`**ملفين جاهزين، انسخهم وابدأ.** السيرفر:
+
+~~~js server/hall-server.js
+// سيرفر صغير للتجربة: node server/hall-server.js
+import http from 'node:http'
+
+const halls = {
+  طنطا: { number: 20, room: 1, screens: new Set() },
+  الزقازيق: { number: 70, room: 1, screens: new Set() },
+}
+
+function say(hall, res) {
+  res.write('data: ' + JSON.stringify({ number: hall.number, room: hall.room }) + '\n\n')
+}
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://localhost')
+  const branch = url.searchParams.get('branch') ?? ''
+  const hall = Object.hasOwn(halls, branch) ? halls[branch] : null
+  if (url.pathname !== '/api/hall' || !hall) {
+    res.writeHead(404).end()
+    return
+  }
+
+  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' })
+  hall.screens.add(res)
+  say(hall, res)
+  console.log('شاشة فتحت:', branch, '| مفتوح', hall.screens.size)
+
+  res.on('close', () => {
+    hall.screens.delete(res)
+    console.log('شاشة قفلت:', branch, '| مفتوح', hall.screens.size)
+  })
+})
+
+setInterval(() => {
+  for (const hall of Object.values(halls)) {
+    hall.number += 1
+    hall.room = (hall.room % 3) + 1
+    for (const res of hall.screens) say(hall, res)
+  }
+}, 3000)
+
+server.listen(8787, '127.0.0.1', () => console.log('سيرفر الصالة على http://127.0.0.1:8787'))
+~~~
+
+والإعدادات. [[proxy]] بيقول لـ Vite: أي طلب أوله [[/api]] ابعته للسيرفر ده. فالصفحة بتكلم عنوانها هي، ومفيش مشكلة CORS:
+
+~~~ts vite.config.ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react()],
+  server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
+})
+~~~
+
+**التشغيل** في نافذتين terminal، والاتنين في فولدر المشروع:
+
+~~~powershell
+node server/hall-server.js
+~~~
+
+~~~powershell
+npm run dev
+~~~
+
+كل رسالة سطر [[data: …]] وبعده سطر فاضي، وجواها [[{ number, room }]]. في المتصفح بتفتح الخط بـ [[new EventSource('/api/hall?branch=' + …)]]، والرسايل بتوصل في [[onmessage]].
+
+> **قف هنا وابني.** اللي تحت ده الحل. ارجعله لما نسختك تشتغل.
+
+**الشكل النهائي.** الصندوق ده مفيهوش سيرفر، فالأرقام من بديل صغير لـ [[hall.ts]]. اللي تحته هو اللي هتشغّله:
 
 ~~~react 420 App.tsx
 import { useState } from 'react'
@@ -592,63 +692,7 @@ body { margin: 0; background: #fff; }
 @media (prefers-reduced-motion: reduce) { .turn b { animation: none; } }
 ~~~
 
-**الجديد هنا اسمه [[EventSource]]:** اتصال المتصفح بيفتحه مرة، والسيرفر يبعت فيه كل ما يكون عنده جديد. كل رسالة سطر [[data: …]] وبعده سطر فاضي، وبتوصلك في [[onmessage]].
-
-~~~js hall-server.mjs
-// سيرفر صغير للتجربة: node hall-server.mjs
-import http from 'node:http'
-
-const halls = {
-  طنطا: { number: 20, room: 1, screens: new Set() },
-  الزقازيق: { number: 70, room: 1, screens: new Set() },
-}
-
-function say(hall, res) {
-  res.write('data: ' + JSON.stringify({ number: hall.number, room: hall.room }) + '\n\n')
-}
-
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost')
-  const branch = url.searchParams.get('branch') ?? ''
-  const hall = Object.hasOwn(halls, branch) ? halls[branch] : null
-  if (url.pathname !== '/api/hall' || !hall) {
-    res.writeHead(404).end()
-    return
-  }
-
-  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' })
-  hall.screens.add(res)
-  say(hall, res)
-  console.log('شاشة فتحت:', branch, '| مفتوح', hall.screens.size)
-
-  res.on('close', () => {
-    hall.screens.delete(res)
-    console.log('شاشة قفلت:', branch, '| مفتوح', hall.screens.size)
-  })
-})
-
-setInterval(() => {
-  for (const hall of Object.values(halls)) {
-    hall.number += 1
-    hall.room = (hall.room % 3) + 1
-    for (const res of hall.screens) say(hall, res)
-  }
-}, 3000)
-
-server.listen(8787, '127.0.0.1', () => console.log('سيرفر الصالة على http://127.0.0.1:8787'))
-~~~
-
-~~~ts vite.config.ts
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
-
-export default defineConfig({
-  plugins: [react()],
-  server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
-})
-~~~
-
-[[proxy]] بيقول لـ Vite: أي طلب أوله [[/api]] ابعته للسيرفر ده. فالصفحة بتكلم عنوانها هي، ومفيش مشكلة CORS.
+**الجديد هنا اسمه [[EventSource]]:** اتصال المتصفح بيفتحه مرة، والسيرفر يبعت فيه كل ما يكون عنده جديد.
 
 ~~~ts src/hall.ts
 export type Turn = { number: number; room: number }
@@ -680,16 +724,6 @@ export function openHall(branch: string, onTurn: (turn: Turn) => void, onState: 
 }
 ~~~
 
-**التشغيل** في نافذتين terminal، والاتنين في فولدر المشروع:
-
-~~~powershell
-node hall-server.mjs
-~~~
-
-~~~powershell
-npm run dev
-~~~
-
 ~~~text نافذة السيرفر: فتحنا الصفحة، وبدّلنا للزقازيق
 سيرفر الصالة على http://127.0.0.1:8787
 شاشة فتحت: طنطا | مفتوح 1
@@ -710,14 +744,85 @@ npm run dev
 - **[[QUIET_MS]]:** قفلنا السيرفر والشاشة فضلت كاتبة «متصل» على رقم قديم، لأن الـ proxy بتاع Vite مبلّغش المتصفح. فبدل ما نستنى حد يقول، بنعدّ السكوت: السيرفر بيبعت كل ٣ ثواني، و ١٠ من غير كلام معناها الخط مات.
 - **الرقم القديم بيبهت** مع القطع: المريض لازم يعرف إن ده آخر رقم وصل، مش الدور دلوقتي.
 
-**الغلطات اللي هتقابلك:** تنسى تشغّل السيرفر: «مقطوع» على طول، وفي الـ Console [[502 (Bad Gateway)]]. وتكتب العنوان [[http://127.0.0.1:8787]] في [[EventSource]]: CORS. وتحط [[turn]] في الـ array: خط جديد مع كل رقم، والسيرفر هيفضحك.
+**الغلطات اللي هتقابلك:** تنسى تشغّل السيرفر: «مقطوع» على طول، وفي الـ Console [[502 (Bad Gateway)]]. وتكتب العنوان [[http://127.0.0.1:8787]] في [[EventSource]]: CORS. وتحط [[turn]] في الـ array: خط جديد مع كل رقم، والسيرفر هيفضحك. والنافذة السابعة مش بتفتح خالص: المتصفح بيسمح بـ ٦ اتصالات للعنوان الواحد على HTTP/1.1، وكل شاشة ماسكة واحد.
 
 **اتجرّب** في Chrome مع StrictMode والسيرفر الحقيقي: تبديل، وإطفاء، ودوستين على زرار التشغيل. قفلنا السيرفر: بعد 11 ثانية «مقطوع»، و«وصّل تاني» والسيرفر لسه واقع رجّعت «مقطوع»، ولما قام وصلت. وقفلنا التاب: «مفتوح 0».` },
         { lvl: "فكرة", dir: "floor-map", t: R`خريطة من «مكتبة» مش React`,
-          what: R`[[FloorMap]] class بيرسم جوه عنصر بتديهوله، ومبيعرفش React: [[new FloorMap(box, places)]] و [[mark(id)]] و [[onPick]] و [[destroy()]]. لفّه في component: دوسة على الخريطة تعلّم في القايمة، ودوسة في القايمة تعلّم على الخريطة، وتبديل الدور يبدّل الخريطة. بنفس الطريقة هتلف أي مكتبة خرايط أو رسوم بعدين. من درسين «DOM refs» و«useEffect».`,
+          what: R`[[FloorMap]] class بيرسم جوه عنصر بتديهوله، ومبيعرفش React: [[new FloorMap(box, places)]] و [[mark(id)]] و [[onPick]] و [[destroy()]]. كوده أول حاجة في زرار الحل: انسخه من هناك وقف. لفّه في component: دوسة على الخريطة تعلّم في القايمة، ودوسة في القايمة تعلّم على الخريطة، وتبديل الدور يبدّل الخريطة. بنفس الطريقة هتلف أي مكتبة خرايط أو رسوم بعدين. من درسين «DOM refs» و«useEffect».`,
           done: R`بدّل الدور ١٠ مرات: على الخريطة غرف الدور الحالي بس، والزراير لسه بتعلّم في الاتجاهين.`,
           ext: R`زوّد [[zoom]] prop، والكيبورد كمان بيغيّره: مين فيهم صاحب القيمة؟ أو جرّب نفس اللفّة على [[<video>]]: [[play()]] و [[pause()]] أوامر برضه.`,
-          sol: R`**الشكل النهائي.** دوس على غرفة هنا أو هنا، وبدّل الدور:
+          sol: R`**ملفين جاهزين، انسخهم وابدأ.** «المكتبة»، وغرف كل دور:
+
+~~~ts src/floor-map.ts
+// «مكتبة» مش React: class بيرسم جوه عنصر، وبياخد أوامر
+export type Place = { id: string; name: string; x: number; y: number }
+
+export class FloorMap {
+  private box: HTMLElement
+  private spots = new Map<string, HTMLButtonElement>()
+  private zoom = 1
+  onPick: (id: string) => void = () => {}
+
+  constructor(box: HTMLElement, places: Place[]) {
+    this.box = box
+    for (const p of places) {
+      const spot = document.createElement('button')
+      spot.type = 'button'
+      spot.className = 'spot'
+      spot.textContent = p.name
+      spot.style.left = p.x + '%'
+      spot.style.top = p.y + '%'
+      spot.addEventListener('click', () => this.onPick(p.id))
+      this.spots.set(p.id, spot)
+      box.append(spot)
+    }
+    window.addEventListener('keydown', this.handleKey)
+  }
+
+  private handleKey = (e: KeyboardEvent) => {
+    if (e.key === '+') this.setZoom(this.zoom + 0.25)
+    if (e.key === '-') this.setZoom(this.zoom - 0.25)
+  }
+
+  setZoom(zoom: number) {
+    this.zoom = Math.min(2, Math.max(1, zoom))
+    this.box.style.setProperty('--zoom', String(this.zoom))
+  }
+
+  mark(id: string) {
+    for (const [key, spot] of this.spots) spot.classList.toggle('on', key === id)
+  }
+
+  destroy() {
+    window.removeEventListener('keydown', this.handleKey)
+    this.box.replaceChildren()
+    this.box.style.removeProperty('--zoom')
+  }
+}
+~~~
+
+~~~ts src/places.ts
+import type { Place } from './floor-map'
+
+export const ground: Place[] = [
+  { id: 'desk', name: 'الاستقبال', x: 72, y: 74 },
+  { id: 'lab', name: 'المعمل', x: 22, y: 24 },
+  { id: 'xray', name: 'الأشعة', x: 24, y: 72 },
+  { id: 'room1', name: 'غرفة 1', x: 74, y: 26 },
+]
+
+export const first: Place[] = [
+  { id: 'room2', name: 'غرفة 2', x: 26, y: 30 },
+  { id: 'room3', name: 'غرفة 3', x: 72, y: 30 },
+  { id: 'office', name: 'الحسابات', x: 50, y: 74 },
+]
+~~~
+
+وفي [[App.css]]: العنصر حواليها [[position: relative]] وله ارتفاع، و [[.spot]] فيه [[position: absolute]] و [[transform: scale(var(--zoom, 1))]].
+
+> **قف هنا وابني.** اللي تحت ده الحل. ارجعله لما نسختك تشتغل.
+
+**الشكل النهائي.** دوس على غرفة هنا أو هنا، وبدّل الدور:
 
 ~~~react 480 App.tsx
 import { useState } from 'react'
@@ -782,7 +887,7 @@ export default function ClinicMap({ places, picked, onPick }: Props) {
 
   return <div className="map" ref={boxRef} />
 }
-//// floor-map.ts
+//// floor-map.ts helper
 // «مكتبة» مش React: class بيرسم جوه عنصر، وبياخد أوامر
 export type Place = { id: string; name: string; x: number; y: number }
 
@@ -825,9 +930,10 @@ export class FloorMap {
   destroy() {
     window.removeEventListener('keydown', this.handleKey)
     this.box.replaceChildren()
+    this.box.style.removeProperty('--zoom')
   }
 }
-//// places.ts
+//// places.ts helper
 import type { Place } from './floor-map'
 
 export const ground: Place[] = [
@@ -871,12 +977,12 @@ body { margin: 0; background: #fff; }
 لو كانوا واحد، كل دوسة كانت هتهد الخريطة وتبنيها، والزوم يرجع لأوله. و [[places]] مكتوبة في التلاتة لأن خريطة جديدة محتاجة تركيب وتعليم من جديد، والـ effects بتشتغل بترتيبها في الملف.
 
 - **[[<div ref={boxRef} />]] فاضي:** المكتبة هي اللي بتملاه، و React مبتلمسش اللي جواه.
-- **[[destroy()]] مهمة:** الخريطة بتسمع الكيبورد على [[window]]. من غيرها كل تبديل بيسيب خريطة قديمة بتسمع، وغرفها لسه مرسومة فوق الجديدة.
+- **[[destroy()]] مهمة:** الخريطة بتسمع الكيبورد على [[window]]. من غيرها كل تبديل بيسيب خريطة قديمة بتسمع، وغرفها لسه مرسومة فوق الجديدة. وبتشيل كمان [[--zoom]] من العنصر: العنصر بتاع React وباقي، فاللي المكتبة كتبته عليه لازم ترجّعه. من غيرها الدور الجديد بيترسم بزوم القديم.
 - **[[places]] ثابتة برّه الـ component.** لو كتبتها array جوه [[App]]، كل رسمة تهد الخريطة (درس «dependency array»، قسم ٣).
 
 **الغلطات اللي هتقابلك:** تحط بيانات الخريطة في state وترسم الأزرار بـ JSX جوه نفس العنصر: اتنين بيكتبوا في مكان واحد، وأول تبديل بيقع. وتعمل [[new FloorMap]] وقت الرسم: الـ ref لسه [[null]].
 
-**اتجرّب** في Chrome مع StrictMode: التعليم رايح جاي في الاتجاهين، ودوستين على زرار الدور رجّعوه مكانه، و [[+]] مرتين وصّلت الزوم 1.5، والـ listeners على [[window]] بعد كل ده واحد.` }
+**اتجرّب** في Chrome مع StrictMode: التعليم رايح جاي في الاتجاهين، ودوستين على زرار الدور رجّعوه مكانه، و [[+]] مرتين وصّلت الزوم 1.5، والدور الجديد بدأ من 1، والـ listeners على [[window]] بعد كل ده واحد.` }
       ],
       items: [
         {
