@@ -8,185 +8,1392 @@ MORE("react", [
         {
           cmd: "useRef",
           title: "امسك عنصر DOM أو افتكر قيمة من غير ما تعيد الرسم",
-          desc: R`[[useRef]] بيدّيك object فيه [[current]] بيفضل هو هو طول عمر الـ component. استخدامين: تمسك عنصر DOM ([[ref={inputRef}]]) عشان تعمل focus أو scroll أو تقيس، أو تحفظ قيمة زي id بتاع timer من غير ما تغييرها يعيد الرسم.
+          learn: R`تفتكر قيمة بين الرسمات من غير ما تظهر على الشاشة، زي رقم timer، وتمسك عنصر في الصفحة وتقوله «خد المؤشر». وتعرف إمتى دي شغلة state.`,
+          out: R`تايمر استراحة بيبدأ ويقف مهما الشاشة اترسمت، ومؤشر بينزل في خانة الملاحظة لوحده.`,
+          pre: [{ to: "react/إمتى بيعيد الرسم", why: R`المتغير العادي بيتعمل من الأول مع كل رسمة` }, { to: "react/pure components", why: R`إيه اللي ممنوع وقت الرسم` }, { to: "react/events", why: R`دالة الضغطة بتشتغل بعد الرسم` }],
+          desc: R`الـ component محتاج أحيانًا يفتكر حاجة محدش هيشوفها: رقم timer عشان يوقفه، أو عنصر في الصفحة. [[useRef]] صندوق بيفضل هو نفسه بين الرسمات، وتغيير اللي جواه مبيرسمش. هنا هتبني بيه تايمر، وتشوف إمتى يبقى غلط.`,
+          example: R`import { useRef, useState } from 'react'
 
-الفرق عن state: تغيير [[ref.current]] مش بيعمل render. عشان كده متقراهوش ولا تكتبه وقت الرسم، استخدمه في الـ handlers والـ effects بس.`,
-          example: R`function Stopwatch() {
-  const [ms, setMs] = useState(0)
-  const timerRef = useRef<number | null>(null)
-  const noteRef = useRef<HTMLInputElement>(null)
-  function start() {
-    if (timerRef.current !== null) return
-    timerRef.current = window.setInterval(() => setMs(m => m + 100), 100)
+export default function Break() {
+  const [tenths, setTenths] = useState(0)
+  const timerRef = useRef(null)
+  const noteRef = useRef(null)
+
+  function handleStart() {
+    clearInterval(timerRef.current)
+    timerRef.current = setInterval(() => setTenths(t => t + 1), 100)
   }
-  function stop() {
-    if (timerRef.current !== null) clearInterval(timerRef.current)
-    timerRef.current = null
-    noteRef.current?.focus()
+
+  function handleStop() {
+    clearInterval(timerRef.current)
+    noteRef.current.focus()
   }
-  return <>{(ms / 1000).toFixed(1)}s <button onClick={start}>Start</button> <button onClick={stop}>Stop</button> <input ref={noteRef} placeholder="Lap note" /></>
+
+  return (
+    <main>
+      <h3>الاستراحة: {(tenths / 10).toFixed(1)} ثانية</h3>
+      <button onClick={handleStart}>ابدأ</button> <button onClick={handleStop}>وقّف</button>
+      <p><label>ملاحظة <input ref={noteRef} /></label></p>
+    </main>
+  )
 }`,
-          try: R`خلي timerRef state عادية بدل ref ([[useState<number | null>(null)]]) وشوف إن كل start بقى بيعمل render زيادة. وبعدين اضغط Start مرتين ورا بعض في النسخة الأصلية: الـ if بيمنع timer تاني.`,
+          try: R`شيل سطر [[clearInterval]] الأول (اللي جوه [[handleStart]])، ودوس «ابدأ» مرتين، وبعدها «وقّف». التايمر هيقف؟ وليه؟`,
           flag: "script",
           deep: {
-            why: "فيه قيم الـ component محتاج يفتكرها بس مش ظاهرة على الشاشة: id بتاع timer، أو آخر قيمة لحاجة، أو عنصر DOM محتاج تعمله focus. لو حطيتها في state، كل تغيير هيعيد الرسم على الفاضي. ولو في متغير عادي، هتضيع مع كل render.",
-            how: R`[[useRef(x)]] بيرجّع نفس الـ object بالظبط في كل render، و [[current]] جواه بيتغير عادي زي أي خاصية. React مش بتراقبه، فتغييره مش بيطلب render.
-
-لما تحط [[ref={noteRef}]] على عنصر، React بتحط العنصر في [[noteRef.current]] بعد ما تعمل الـ DOM (في الـ commit)، وترجّعه [[null]] لما العنصر يتشال. عشان كده وقت أول render القيمة لسه null، واستخدام [[?.]] بيحميك.
-
-ليه متقراهوش وقت الرسم؟ لأن الـ render المفروض يطلع نفس الشاشة لنفس الـ props والـ state. قيمة في ref ممكن تتغير من غير ما React تعرف، فالشاشة تبقى معتمدة على حاجة مش متتبعة. و React Compiler بيفترض إنك ماشي على القاعدة دي.
-
-استخدامات تانية: تحفظ instance من مكتبة (map أو chart)، أو آخر قيمة لـ prop، أو العنصر اللي هيراقبه IntersectionObserver. ولو عايز الأب يوصل لـ input جوه component بتاعك، في React 19 الـ ref بيتبعت كـ prop عادي (درس «ref كـ prop» في المستوى التالت).
-
-ومعلومة: [[useRef<HTMLInputElement>(null)]] نوعه [[RefObject<HTMLInputElement | null>]] في React 19، يعني TypeScript هيفكّرك إن القيمة ممكن تبقى null.`,
-            when: "Focus و scroll ([[scrollIntoView]]) وقياس عنصر، و ids بتاعة timers و animation frames، وأي قيمة لازم تفضل بين الـ renders بس مش بتظهر.",
-            mistakes: R`تستخدم ref لقيمة معروضة على الشاشة وتستغرب إنها مش بتتحدث. و [[useRef(new Something())]]: الـ constructor بيتنادى كل render والنتيجة بتترمي. والـ timer مبيتقفلش لما الـ component يتشال: ضيف effect cleanup يعمل [[clearInterval]]. وتقرا [[ref.current]] في أول render وتلاقيه null.`
+            why: R`الـ state ليها وظيفتين مع بعض: تفتكر، وترسم. فيه قيم محتاجة الأولى بس. رقم الـ timer محدش بيشوفه، ومن غيره مش هتعرف توقفه.`,
+            how: R`[[useRef(x)]] بيرجّع object عادي فيه خانة واحدة اسمها [[current]]، ومع كل رسمة بيرجّع نفس الـ object. React مش بتراقبه، فلما تكتب فيه محدش بيعرف. ولما تحطه على عنصر بـ [[ref={…}]]، React هي اللي بتكتب العنصر في [[current]] بعد ما تعمله.`,
+            when: R`رقم timer، وعنصر هتناديله [[focus]] أو scroll، و object من مكتبة مش React. أي حاجة الشاشة بتقراها مكانها state.`,
+            mistakes: R`ref لقيمة معروضة (قسم ٢). وقراية [[current]] أو كتابتها وقت الرسم (قسم ٣). و [[useRef(new Bell())]] اللي بيعمل جرس كل رسمة ويرميه (قسم ٤).`
           },
-          teach: R`## الفكرة: state للي ظاهر، و ref للي مستخبي
+          teach: R`## المشكلة: زرار «وقّف» مش بيوقّف
 
-[[Stopwatch]] ساعة إيقاف فيها ٣ حاجات محتاجة تتفكر بين الـ renders: الوقت ([[ms]]، ظاهر على الشاشة)، ورقم الـ interval ([[timerRef]]، مش ظاهر)، وعنصر خانة الملاحظة ([[noteRef]]، عنصر DOM). الأولى state، والاتنين التانيين refs. اتشغّل في Vite 8.3 + React 19.2 (وضع التطوير) في Chrome headless، والضغط بـ Playwright.
+تايمر استراحة. رقم الـ timer محفوظ في [[let]] عشان نوقفه بيه. دوس «ابدأ»، استنى ثانية، ودوس «وقّف»:
 
----
+~~~react 160 App.jsx
+import { useState } from 'react'
 
-## ١. التلات hooks
+export default function App() {
+  const [tenths, setTenths] = useState(0)
+  let timer
 
-~~~text Stopwatch.tsx
-const [ms, setMs] = useState(0)
-const timerRef = useRef<number | null>(null)
-const noteRef = useRef<HTMLInputElement>(null)
-~~~
+  function handleStart() {
+    timer = setInterval(() => setTenths(t => t + 1), 100)
+    console.log('بدأ')
+  }
 
-| الاسم | النوع | ليه ده بالذات |
-|---|---|---|
-| [[ms]] | state | معروض على الشاشة، فتغييره لازم يعيد الرسم |
-| [[timerRef]] | ref شايل [[number]] أو [[null]] | الـ id بتاع الـ interval. محدش بيشوفه، فتغييره ميستاهلش render |
-| [[noteRef]] | ref شايل عنصر [[<input>]] | عشان نعمل [[focus()]] للخانة |
+  function handleStop() {
+    console.log('هيوقف', timer)
+    clearInterval(timer)
+  }
 
-### [[useRef]] بيرجّع إيه؟
-
-object شكله [[{ current: القيمة_الأولى }]]. نفس الـ object بالظبط في كل render، و [[current]] جواه بتقدر تغيّرها عادي ([[timerRef.current = 5]]). React مش بتراقبها، فتغييرها **مش** بيعمل render.
-
-و [[<number | null>]] نوع TypeScript: «فيها رقم أو null». وفي React 19، [[useRef<HTMLInputElement>(null)]] نوعه [[RefObject<HTMLInputElement | null>]]. جرّبنا [[noteRef.current.focus()]] من غير [[?.]] و [[tsc]] قال:
-
-~~~text tsc
-error TS18047: 'noteRef.current' is possibly 'null'.
-~~~
-
----
-
-## ٢. [[start]]
-
-~~~text Stopwatch.tsx
-function start() {
-  if (timerRef.current !== null) return
-  timerRef.current = window.setInterval(() => setMs(m => m + 100), 100)
+  return (
+    <main>
+      <h3>الاستراحة: {(tenths / 10).toFixed(1)} ثانية</h3>
+      <button onClick={handleStart}>ابدأ</button> <button onClick={handleStop}>وقّف</button>
+    </main>
+  )
 }
 ~~~
 
-- [[if (timerRef.current !== null) return]]: لو فيه timer شغال خلاص، اخرج. ده بيمنع timer تاني.
-- [[window.setInterval(fn, 100)]]: نادي [[fn]] كل 100 ميلي ثانية، وبيرجّع رقم (id) تقدر توقفه بيه بعدين. و [[window.]] قدامها عشان TypeScript يعرف إنها نسخة المتصفح اللي بترجّع [[number]] (نسخة Node بترجّع object).
-- [[setMs(m => m + 100)]]: updater، لأن الدالة دي بتتنادى بعدين كتير، و [[ms]] اللي شايفاها هتبقى قديمة (stale closure، درس dependency array).
-- [[timerRef.current = ...]]: احفظ الـ id. **مفيش render**.
-
-## ٣. [[stop]]
-
-~~~text Stopwatch.tsx
-function stop() {
-  if (timerRef.current !== null) clearInterval(timerRef.current)
-  timerRef.current = null
-  noteRef.current?.focus()
-}
-~~~
-
-- [[clearInterval(id)]]: وقّف الـ interval ده.
-- [[timerRef.current = null]]: علامة إنه واقف، عشان [[start]] تشتغل تاني.
-- [[noteRef.current?.focus()]]: حط المؤشر في خانة الملاحظة. [[?.]] لو [[current]] بـ [[null]] (الخانة مش موجودة) متعملش حاجة بدل ما تقع.
-
-## ٤. الـ JSX
-
-~~~text Stopwatch.tsx
-<>{(ms / 1000).toFixed(1)}s <button onClick={start}>Start</button> <button onClick={stop}>Stop</button> <input ref={noteRef} placeholder="Lap note" /></>
-~~~
-
-- [[(ms / 1000).toFixed(1)]]: ميلي ثانية لثواني، برقم عشري واحد.
-- [[ref={noteRef}]]: بيقول لـ React «حط عنصر الـ input ده في [[noteRef.current]]». React بتحطه بعد ما تعمل الـ DOM، وترجّعه [[null]] لو العنصر اتشال. عشان كده في أول render (قبل الـ DOM) القيمة لسه [[null]].
+الـ Console بيقول [[هيوقف undefined]]. الدالة اتنادت من الأول مع كل رسمة، و [[let timer]] اتعملت من الأول معاها. زرار «وقّف» اللي على الشاشة دلوقتي بتاع آخر رسمة، والـ [[timer]] بتاعته فاضي. والـ lint قالها قبل ما تجرّب: [[Cannot reassign variable after render completes]].
 
 ---
 
-## ٥. اللي حصل
+## ١. [[useRef]]: صندوق بيفضل هو هو
 
-ضغطنا Start مرتين ورا بعض، واستنينا حوالي ثانية، وبعدين Stop:
-
-~~~text الناتج (Chrome)
-initial                  0.0s  focused=BODY
-~1s after Start, Start   1.2s  focused=BUTTON
-after Stop               1.2s  focused=INPUT
-1s after Stop            1.2s  focused=INPUT
+~~~jsx
+const timerRef = useRef(null)
 ~~~
 
-- Start التانية رجعت من أول سطر، فالوقت بيعدّ بسرعته العادية.
-- بعد Stop الوقت وقف، والمؤشر راح للخانة ([[INPUT]]).
+بيرجّع object فيه خانة واحدة: [[{ current: null }]]. في كل رسمة بتاخد **نفس الـ object**، فاللي كتبته فيه من رسمة فاتت لسه موجود. جرّب نفس الخطوات:
 
-### من غير الـ [[if]]
+~~~react 160 App.jsx
+import { useRef, useState } from 'react'
 
-~~~text الناتج
-~1s after Start, Start   2.2s
-after Stop               2.3s
-1s after Stop            3.3s
+export default function App() {
+  const [tenths, setTenths] = useState(0)
+  const timerRef = useRef(null)
+
+  function handleStart() {
+    clearInterval(timerRef.current)
+    timerRef.current = setInterval(() => setTenths(t => t + 1), 100)
+  }
+
+  function handleStop() {
+    clearInterval(timerRef.current)
+  }
+
+  return (
+    <main>
+      <h3>الاستراحة: {(tenths / 10).toFixed(1)} ثانية</h3>
+      <button onClick={handleStart}>ابدأ</button> <button onClick={handleStop}>وقّف</button>
+    </main>
+  )
+}
 ~~~
 
-Start التانية عملت interval تاني وكتبت الـ id بتاعه فوق الأول في [[timerRef.current]]. فالوقت بيجري بالضعف، و Stop وقّف التاني بس. الأول id بتاعه ضاع، ومحدش هيقدر يوقفه.
+- [[timerRef.current = …]] بتكتب في الصندوق. مفيش دالة set، ومفيش رسمة.
+- [[clearInterval]] في أول [[handleStart]]: من غيرها دوستين على «ابدأ» يعملوا اتنين timer، والتاني بيمسح رقم الأول، فمحدش يعرف يوقفه. ومع [[null]] مبتعملش حاجة.
 
-### [[timerRef]] كـ state
+> لو التايمر اتشال من الصفحة وهو شغال، الـ interval هيفضل يعد في السر. قفله بيحصل في درس «useEffect».
 
-بدّلنا الـ ref بـ [[const [timer, setTimer] = useState<number | null>(null)]] وعدّينا الـ renders:
+---
 
-~~~text الـ Console (state)
->> Start
-render 3
-render 4
->> Stop
-render 9
-render 10
+## ٢. ref ولا state ولا متغير؟
+
+دوس «زوّد» ٣ مرات، وبص على السطر. وبعدها دوس «ارسم»:
+
+~~~react 170 App.jsx
+import { useRef, useState } from 'react'
+
+export default function App() {
+  const [draws, setDraws] = useState(0)
+  const calledRef = useRef(0)
+  let called = 0
+
+  function handleCall() {
+    called += 1
+    calledRef.current += 1
+    console.log('let:', called, 'ref:', calledRef.current)
+  }
+
+  return (
+    <main>
+      <button onClick={handleCall}>زوّد</button> <button onClick={() => setDraws(draws + 1)}>ارسم</button>
+      <p>على الشاشة: let {called}، و ref {calledRef.current}</p>
+    </main>
+  )
+}
 ~~~
 
-~~~text الـ Console (ref)
->> Start
->> Stop
+الـ Console وصل 3 والشاشة واقفة على 0. بعد «ارسم»: الـ ref ظهر 3، والـ let رجع 0. يعني الـ ref **فاكر، بس مبيقولش لحد**.
+
+| | بيفضل بين الرسمات | تغييره بيرسم | لكل نسخة لوحدها |
+|---|---|---|---|
+| [[let]] جوه الـ component | لأ | لأ | آه |
+| متغير برّه الـ component | آه | لأ | لأ، كل النسخ بتكتب فيه |
+| [[useRef]] | آه | لأ | آه |
+| [[useState]] | آه | آه | آه |
+
+السؤال اللي بيحسم: **الشاشة بتقراها؟** آه: state. لأ: ref.
+
+---
+
+## ٣. متلمسش [[current]] وقت الرسم
+
+سطر [[{calledRef.current}]] اللي فوق كان غلط عن قصد. الشاشة بقت معتمدة على قيمة React مش عارفة إنها اتغيرت، فطلعت قديمة. القاعدة: اقرا واكتب [[current]] في دوال الأحداث وفي الـ effects بس. الـ lint بيمسكها:
+
+~~~text ESLint، قاعدة react-hooks/refs
+Error: Cannot access refs during render
 ~~~
 
-(كل render بيتطبع مرتين بسبب Strict Mode، وشلنا renders الـ ticks اللي هي نفسها في الاتنين.) بالـ state، Start و Stop كل واحد عمل render زيادة عشان رقم محدش شايفه. بالـ ref، ولا واحد.
+### الـ lint زعلان من object عادي
+
+~~~jsx
+const pageRef = { current: page }
+return <p>{pageRef.current}</p>
+~~~
+
+ده مش ref أصلًا، وطلعت نفس الرسالة. القاعدة بتعرف الـ ref من **اسمه** كمان: أي اسم آخره [[Ref]] وبعده [[.current]]. الحل اسم تاني: [[const box = { current: page }]]، والرسالة راحت.
+
+---
+
+## ٤. الاستثناء: حاجة بتتعمل مرة
+
+جرس النداء object من class. دوس «أي رسمة» ٣ مرات، وعدّ كام جرس اتعمل:
+
+~~~react 150 App.jsx
+import { useRef, useState } from 'react'
+import { Bell } from './bell'
+
+export default function App() {
+  const [draws, setDraws] = useState(0)
+  const wastedRef = useRef(new Bell('أ'))
+
+  const onceRef = useRef(null)
+  if (onceRef.current === null) {
+    onceRef.current = new Bell('ب')
+  }
+
+  return (
+    <main>
+      <button onClick={() => setDraws(draws + 1)}>أي رسمة: {draws}</button>{' '}
+      <button onClick={() => { wastedRef.current.ring(); onceRef.current.ring() }}>رن</button>
+    </main>
+  )
+}
+//// bell.js
+export class Bell {
+  constructor(name) {
+    this.name = name
+    console.log('اتعمل جرس', name)
+  }
+  ring() {
+    console.log('ترررن من', this.name)
+  }
+}
+~~~
+
+«أ» اتعمل ٤ مرات، و«ب» مرة. الاتنين شغالين، لأن React بتاخد القيمة الأولى مرة وبتتجاهل الباقي. بس [[new Bell('أ')]] مكتوبة كـ argument، و JavaScript بتحسبه **قبل** ما تنادي [[useRef]].
+
+شرط [[=== null]] بيكتب في الـ ref وقت الرسم، وده مسموح هنا بس: بيحصل مرة، ونتيجته واحدة دايمًا. واكتبها [[=== null]] بالظبط: مع [[if (!onceRef.current)]] الـ lint اعترض.
+
+---
+
+## ٥. امسك عنصر في الصفحة
+
+~~~react 170 App.jsx
+import { useRef } from 'react'
+
+export default function App() {
+  const noteRef = useRef(null)
+  console.log('وقت الرسم:', noteRef.current)
+
+  function handleStop() {
+    console.log('وقت الضغطة:', noteRef.current.tagName)
+    noteRef.current.focus()
+  }
+
+  return (
+    <main>
+      <button onClick={handleStop}>وقّف، واكتب ملاحظة</button>
+      <p><label>ملاحظة <input ref={noteRef} /></label></p>
+    </main>
+  )
+}
+~~~
+
+[[ref={noteRef}]] معناها «لما تعملي الخانة دي، حطيها في [[noteRef.current]]». أول رسمة بتطبع [[null]]: الخانة لسه متعملتش. وقت الضغطة العنصر الحقيقي موجود، بكل اللي تعرفه عنه: [[focus]] و [[value]] و [[scrollIntoView]]. ولو العنصر اتشال من الصفحة، بترجع [[null]].
 
 ---
 
 ## الخلاصة
 
-| | [[useState]] | [[useRef]] |
-|---|---|---|
-| بيرجّع | قيمة + دالة تغيير | [[{ current }]] |
-| التغيير بيعمل render؟ | أيوه | لأ |
-| تقراه وقت الرسم؟ | أيوه | لأ، في الـ handlers والـ effects بس |
-| بيتستخدم لـ | أي حاجة ظاهرة | timer ids، وعناصر DOM ([[ref={...}]])، وقيم داخلية |`,
-          lines: [
-            R`ساعة إيقاف فيها حاجتين لازم يفضلوا بين الرسمات: الوقت (ظاهر) و id الـ timer (مش ظاهر)، وهنشوف ليه واحد state والتاني ref.`,
-            R`الوقت المعروض بالـ milliseconds. state لأنه ظاهر على الشاشة: كل تغيير لازم يعمل render عشان الرقم يتحدّث.`,
-            R`[[useRef]] بيرجّع object [[{ current }]] هو نفسه في كل render. هنا شايل id الـ interval: محتاجينه عشان نوقفه، بس تغييره ميأثرش على الشاشة، فـ ref أنسب من state لأن تغييره مبيعملش render.`,
-            R`ref هيمسك عنصر الـ [[input]] الحقيقي في الـ DOM. بيبدأ [[null]]، و React بتملاه بعد ما ترسم العنصر.`,
-            R`الدالة اللي زرار Start بيناديها.`,
-            R`لو فيه timer شغال خلاص، اخرج. من غير السطر ده، ضغطتين على Start هيعملوا اتنين interval والوقت هيجري بضعف السرعة، والأول هيضيع الـ id بتاعه فمحدش يقدر يوقفه.`,
-            R`بيشغّل دالة كل 100ms تزوّد الوقت 100، ويحفظ الـ id في [[timerRef.current]] من غير render. والـ updater [[m => m + 100]] لازم، لأن الدالة دي اتعملت مرة واحدة، ولو استخدمت [[ms]] هتفضل شايفة 0 (stale closure).`,
-            R`قفلة [[start]].`,
-            R`الدالة اللي زرار Stop بيناديها.`,
-            R`بيوقف الـ interval باستخدام الـ id المحفوظ. الـ ref هو اللي خلّى الـ id ده لسه موجود؛ لو كان متغير عادي جوه الـ component كان هيرجع لقيمته الأولى مع أول render.`,
-            R`بيعلّم إن الساعة واقفة، عشان [[start]] يقدر يشغّلها تاني (الشرط اللي فوق).`,
-            R`بيحط الـ focus على خانة الملاحظة بعد الإيقاف: ده شغل مباشر على الـ DOM، ومكانه الـ ref. و [[?.]] لأن [[current]] ممكن تبقى [[null]] لو العنصر مش مرسوم.`,
-            R`قفلة [[stop]].`,
-            R`بيعرض الوقت بالثواني برقم عشري واحد ([[1500]] تبقى [[1.5s]])، وزرارين بيدّوا الدالتين نفسهم لـ [[onClick]] من غير [[()]]. و [[ref={noteRef}]] بيقول لـ React «حط العنصر ده في [[noteRef.current]]».`,
-            R`قفلة الـ component [[Stopwatch]].`,
-          ],
-          sol: R`بنسخة الـ state: كل Start بيعمل render زيادة (وكذلك Stop)، لأن تغيير الـ timer id بقى تغيير state، مع إن الشاشة مش بتعرضه. حط [[console.log('render')]] في الـ component أو استخدم Profiler وهتشوفه. الـ ref بيتغير من غير ما React تعرف، ودا المطلوب لقيمة داخلية زي id الـ interval.
+- الشاشة بتقراها: state. إنت بس اللي محتاجها: ref.
+- [[current]] في دوال الأحداث والـ effects، مش وقت الرسم.
+- حاجة تقيلة: [[useRef(null)]] وبعدها [[if (ref.current === null)]].
 
-في النسخة الأصلية لو ضغطت Start مرتين، التانية بترجع من أول سطر لأن [[timerRef.current]] مش null، فيفضل timer واحد والوقت بيعدّ بسرعته الطبيعية. لو شلت الـ if هتلاقي الوقت بيجري أسرع بالضعف، وبعد Stop يفضل شغال، لأن الـ ref اتكتب عليه id التاني والأول ضاع ومحدش هيوقفه.`
+الدرس اللي بعده «DOM refs» بيكمّل على العناصر: كذا عنصر في قايمة، وعنصر لسه متضاف حالًا.
+
+---
+
+## للرجوع: من جوه، والأنواع، والـ lint
+
+### [[useRef]] من جوه
+
+تقدر تكتبها بنفسك من [[useState]]، والوثائق بتشرحها كده:
+
+~~~jsx
+function useMyRef(first) {
+  const [ref] = useState({ current: first })
+  return ref
+}
+~~~
+
+object واحد في الـ state، ومحدش بينادي الـ set بتاعته. حطيناها مكان [[useRef]] في التايمر وفي مثال الخانة، والاتنين اشتغلوا.
+
+### الـ lint بيعرف الـ ref منين
+
+| شاف | اعتبره ref؟ |
+|---|---|
+| راجع من [[useRef()]] أو [[React.createRef()]] | آه، بأي اسم |
+| اسم [[ref]] أو آخره [[Ref]]، ومعاه [[.current]] | آه، حتى لو prop أو object عادي |
+| متبعت لعنصر: [[ref={field}]] | آه، بأي اسم |
+| راجع من [[createRef()]] مستوردة بالاسم | الوثائق بتقول آه. نسخة 7.1.1 سكتت |
+| متبعت لدالة برّه الـ component بتقرا [[current]] | الوثائق بتقول آه. نسخة 7.1.1 سكتت |
+
+وسكت كمان على [[useRef(new Bell())]]: دي عليك.
+
+### الأنواع، ومن غير فحص null كل مرة
+
+في ملف [[.tsx]] الأنواع بتتكتب بين القوسين دول:
+
+~~~tsx
+const noteRef = useRef<HTMLInputElement>(null)
+const timerRef = useRef<number | undefined>(undefined)
+~~~
+
+[[noteRef.current.focus()]] هنا بتطلّع [['noteRef.current' is possibly 'null']]. اكتبها [[noteRef.current?.focus()]]. ولو الحاجة بتتعمل أول ما تحتاجها، خلّي دالة واحدة تفحص، وباقي الكود يناديها:
+
+~~~tsx
+const bellRef = useRef<Bell | null>(null)
+
+function getBell() {
+  if (bellRef.current !== null) return bellRef.current
+  const bell = new Bell('الاستقبال')
+  bellRef.current = bell
+  return bell
+}
+~~~
+
+[[getBell()]] نوعها [[Bell]] من غير null. نادِيها من دوال الأحداث.`,
+          lines: [
+            R`هات الاتنين من React.`,
+            R`تايمر استراحة.`,
+            R`أعشار الثانية: معروضة، فهي state.`,
+            R`رقم الـ timer: محدش بيشوفه.`,
+            R`وده لعنصر الخانة.`,
+            R`بيشتغل مع الضغطة.`,
+            R`لو فيه timer قديم، وقّفه الأول.`,
+            R`[[setInterval]] بيرجّع رقم، بنحفظه في الصندوق.`,
+            R`قفلة [[handleStart]].`,
+            R`بيشتغل مع «وقّف».`,
+            R`الرقم لسه موجود مهما الشاشة اترسمت.`,
+            R`المؤشر ينزل في الخانة.`,
+            R`قفلة [[handleStop]].`,
+            R`الشكل.`,
+            R`العنصر الأب.`,
+            R`عُشر واحد بعد العلامة.`,
+            R`كل زرار بدالته.`,
+            R`هنا React بتحط العنصر في [[noteRef.current]].`,
+            R`قفلة [[main]].`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**state ولا ref ولا حاجة تالتة؟** لكل واحدة اكتب مكانها: [[state]]، أو [[ref]]، أو «تتحسب»، أو «ثابت برّه الـ component». (من قسم ٢)
+
+~~~text ٨ حاجات في شاشة الاستقبال
+1  كلمة البحث اللي بتفلتر القايمة
+2  رقم الـ timer اللي هيخفي رسالة «اتحفظ»
+3  عدد المستنيين، والقايمة نفسها في state
+4  خانة الاسم، عشان المؤشر ينزل فيها بعد الحجز
+5  «الجرس مكتوم؟»، والزرار مكتوب عليه الحالة
+6  سعر الكشف: 300 دايمًا
+7  وقت آخر نداء، عشان نتجاهل دوستين في نص ثانية
+8  وقت آخر نداء، ومكتوب على الشاشة «آخر نداء 5:12»
+~~~`,
+              done: R`٨ إجابات. و ٧ و ٨ مش نفس الإجابة، وتقول ليه.`,
+              sol: R`| | المكان | السبب |
+|---|---|---|
+| ١ | state | القايمة بتترسم منها |
+| ٢ | ref | محدش بيشوف الرقم |
+| ٣ | تتحسب | [[list.length]] |
+| ٤ | ref | عنصر في الصفحة |
+| ٥ | state | الزرار بيقراها |
+| ٦ | ثابت برّه | مبيتغيرش |
+| ٧ | ref | الدالة بس بتقارن بيه |
+| ٨ | state | بقى على الشاشة |
+
+**الغلطة الشائعة:** تحكم بنوع القيمة: «وقت يبقى ref». ٧ و ٨ نفس القيمة بالظبط، والفرق مين بيقراها.` },
+            { lvl: "سريع", t: R`**٤ ضغطات:** قبل ما تشغّل، اكتب الأربع سطور اللي هيتطبعوا، والرقم اللي على الزرار في الآخر. (من قسم ٢)
+
+~~~jsx App.jsx
+import { useRef, useState } from 'react'
+
+export default function App() {
+  const [shown, setShown] = useState(0)
+  const hitsRef = useRef(0)
+  let local = 0
+
+  function handleClick() {
+    local += 1
+    hitsRef.current += 1
+    if (hitsRef.current % 2 === 0) setShown(hitsRef.current)
+    console.log(local, hitsRef.current, shown)
+  }
+
+  return <button onClick={handleClick}>دوس: {shown}</button>
+}
+~~~`,
+              done: R`٤ سطور ورقم، وبعدها قارن بالصندوق اللي في الحل.`,
+              sol: R`~~~react 90 دوس ٤ مرات App.jsx
+import { useRef, useState } from 'react'
+
+export default function App() {
+  const [shown, setShown] = useState(0)
+  const hitsRef = useRef(0)
+  let local = 0
+
+  function handleClick() {
+    local += 1
+    hitsRef.current += 1
+    if (hitsRef.current % 2 === 0) setShown(hitsRef.current)
+    console.log(local, hitsRef.current, shown)
+  }
+
+  return <button onClick={handleClick}>دوس: {shown}</button>
+}
+~~~
+
+~~~text الـ Console
+1 1 0
+2 2 0
+1 3 2
+2 4 2
+~~~
+
+والزرار مكتوب عليه 4.
+
+- **أول ضغطتين:** مفيش رسمة بينهم، فـ [[local]] كمّلت 1 وبعدها 2. الضغطة التانية طلبت رسمة.
+- **التالتة:** رسمة جديدة، فـ [[local]] بدأت من 0. والـ ref كمّل لـ 3.
+- **العمود التالت** متأخر دايمًا: [[shown]] صورة للرسمة اللي الدالة اتعملت فيها.
+
+**الغلطة الشائعة:** تكتب [[1]] في أول عمود في الأربع سطور. [[let]] مبتتصفّرش مع الضغطة، بتتصفّر مع الرسمة.` },
+            { lvl: "تطبيق", t: R`**الرسالة التانية بتختفي بدري:** الغي سلمى، وبعد نص ثانية الغي كريم: «اتلغى حجز كريم» بتختفي بسرعة. كل رسالة لازم تاخد وقتها كامل، من آخر إلغاء. المدة في [[rules.js]]. (من قسم ١)`,
+              done: R`إلغاءين ورا بعض: الرسالة التانية بتفضل مدتها كاملة، وبعدها بتختفي لوحدها.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { SHOW_MS } from './rules'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'هبة', 'منى'])
+  const [note, setNote] = useState('')
+
+  function handleCancel(name) {
+    setNames(names.filter(n => n !== name))
+    setNote('اتلغى حجز ' + name)
+    setTimeout(() => setNote(''), SHOW_MS)
+  }
+
+  return (
+    <main>
+      {names.map(name => <button key={name} onClick={() => handleCancel(name)}>الغي {name}</button>)}
+      {note && <p role="status">{note}</p>}
+    </main>
+  )
+}
+//// rules.js
+export const SHOW_MS = 1500`,
+                checks: [
+                  { say: R`إلغاء واحد: الرسالة باسم صاحبه، وبتفضل لآخر المدة وبعدها تختفي`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { const said = () => $('[role=status]')?.textContent || ''; await click('main button'); if (!said().includes('سلمى')) return false; await pass(1400); if (!said().includes('سلمى')) return false; await pass(200); return said() === '' && $$('main button').length === 3 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`تلات إلغاءات، بين كل واحد والتاني نص ثانية: الأخيرة بتاخد مدتها كاملة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { const said = () => $('[role=status]')?.textContent || ''; for (let i = 0; i < 3; i++) { await click('main button'); await pass(500) } if (!said().includes('هبة')) return false; await pass(900); if (!said().includes('هبة')) return false; await pass(200); return said() === '' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`شاشتين جنب بعض: الإلغاء في واحدة مبيأثرش على رسالة التانية`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { const b = await render('App'), said = x => x.querySelector('[role=status]')?.textContent || ''; const a = $('main'); await click(a.querySelector('button')); await pass(700); await click(b.querySelector('button')); await pass(900); if (said(a) !== '' || !said(b).includes('سلمى')) return false; await pass(700); return said(b) === '' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "رقم الـ timer في let: بيتصفّر مع الرسمة اللي الإلغاء نفسه عملها", code: R`import { useRef, useState } from 'react'
+import { SHOW_MS } from './rules'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'هبة', 'منى'])
+  const [note, setNote] = useState('')
+  let timer
+
+  function handleCancel(name) {
+    setNames(names.filter(n => n !== name))
+    setNote('اتلغى حجز ' + name)
+    clearTimeout(timer)
+    timer = setTimeout(() => setNote(''), SHOW_MS)
+  }
+
+  return (
+    <main>
+      {names.map(name => <button key={name} onClick={() => handleCancel(name)}>الغي {name}</button>)}
+      {note && <p role="status">{note}</p>}
+    </main>
+  )
+}
+//// rules.js
+export const SHOW_MS = 1500` },
+                  { why: "متغير برّه الـ component: الشاشتين بيلغوا timers بعض", code: R`import { useRef, useState } from 'react'
+import { SHOW_MS } from './rules'
+
+let timer = null
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'هبة', 'منى'])
+  const [note, setNote] = useState('')
+
+  function handleCancel(name) {
+    setNames(names.filter(n => n !== name))
+    setNote('اتلغى حجز ' + name)
+    clearTimeout(timer)
+    timer = setTimeout(() => setNote(''), SHOW_MS)
+  }
+
+  return (
+    <main>
+      {names.map(name => <button key={name} onClick={() => handleCancel(name)}>الغي {name}</button>)}
+      {note && <p role="status">{note}</p>}
+    </main>
+  )
+}
+//// rules.js
+export const SHOW_MS = 1500` },
+                  { why: "clearTimeout جوه الـ timer نفسه: اللي قبله لسه شغال", code: R`import { useRef, useState } from 'react'
+import { SHOW_MS } from './rules'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'هبة', 'منى'])
+  const [note, setNote] = useState('')
+  const timerRef = useRef(null)
+
+  function handleCancel(name) {
+    setNames(names.filter(n => n !== name))
+    setNote('اتلغى حجز ' + name)
+    timerRef.current = setTimeout(() => { clearTimeout(timerRef.current); setNote('') }, SHOW_MS)
+  }
+
+  return (
+    <main>
+      {names.map(name => <button key={name} onClick={() => handleCancel(name)}>الغي {name}</button>)}
+      {note && <p role="status">{note}</p>}
+    </main>
+  )
+}
+//// rules.js
+export const SHOW_MS = 1500` },
+                  { why: "المدة زادت للكل بدل ما القديم يتلغي", code: R`import { useRef, useState } from 'react'
+import { SHOW_MS } from './rules'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'هبة', 'منى'])
+  const [note, setNote] = useState('')
+  const timerRef = useRef(null)
+
+  function handleCancel(name) {
+    setNames(names.filter(n => n !== name))
+    setNote('اتلغى حجز ' + name)
+    timerRef.current = setTimeout(() => setNote(''), SHOW_MS * 2)
+  }
+
+  return (
+    <main>
+      {names.map(name => <button key={name} onClick={() => handleCancel(name)}>الغي {name}</button>)}
+      {note && <p role="status">{note}</p>}
+    </main>
+  )
+}
+//// rules.js
+export const SHOW_MS = 1500` }
+                ],
+                also: [R`import { useRef, useState } from 'react'
+import { SHOW_MS } from './rules'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'هبة', 'منى'])
+  const [note, setNote] = useState('')
+  const [timer, setTimer] = useState(null)
+
+  function handleCancel(name) {
+    setNames(names.filter(n => n !== name))
+    setNote('اتلغى حجز ' + name)
+    clearTimeout(timer)
+    setTimer(setTimeout(() => setNote(''), SHOW_MS))
+  }
+
+  return (
+    <main>
+      {names.map(name => <button key={name} onClick={() => handleCancel(name)}>الغي {name}</button>)}
+      {note && <p role="status">{note}</p>}
+    </main>
+  )
+}
+//// rules.js
+export const SHOW_MS = 1500`,
+                  R`import { useRef, useState } from 'react'
+import { SHOW_MS } from './rules'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'هبة', 'منى'])
+  const [note, setNote] = useState('')
+  const turnRef = useRef(0)
+
+  function handleCancel(name) {
+    setNames(names.filter(n => n !== name))
+    setNote('اتلغى حجز ' + name)
+    turnRef.current += 1
+    const mine = turnRef.current
+    setTimeout(() => {
+      if (mine === turnRef.current) setNote('')
+    }, SHOW_MS)
+  }
+
+  return (
+    <main>
+      {names.map(name => <button key={name} onClick={() => handleCancel(name)}>الغي {name}</button>)}
+      {note && <p role="status">{note}</p>}
+    </main>
+  )
+}
+//// rules.js
+export const SHOW_MS = 1500`]
+              },
+              sol: R`~~~react 230 الحل App.jsx
+import { useRef, useState } from 'react'
+import { SHOW_MS } from './rules'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم', 'هبة', 'منى'])
+  const [note, setNote] = useState('')
+  const timerRef = useRef(null)
+
+  function handleCancel(name) {
+    setNames(names.filter(n => n !== name))
+    setNote('اتلغى حجز ' + name)
+    clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => setNote(''), SHOW_MS)
+  }
+
+  return (
+    <main>
+      {names.map(name => <button key={name} onClick={() => handleCancel(name)}>الغي {name}</button>)}
+      {note && <p role="status">{note}</p>}
+    </main>
+  )
+}
+//// rules.js
+export const SHOW_MS = 1500
+~~~
+
+- قبل ما تبدأ عدّ جديد، بتوقّف القديم. عشان توقفه لازم تفتكر رقمه، والرقم محدش بيشوفه: ref.
+- **الغلطة الأولى:** [[let timer]] جوه الـ component. الإلغاء نفسه بيرسم، فالضغطة الجاية بتلاقي [[timer]] فاضي.
+- **الغلطة التانية:** [[let timer]] برّه الـ component. بتشتغل لحد ما الشاشة تتعرض مرتين: إلغاء في واحدة بيوقّف عدّ التانية، ورسالتها مبتختفيش أبدًا.
+- رقم الـ timer في state هيشتغل كمان. بس بتقول للي بعدك إن الشاشة بتقراه، وهي لأ.` },
+            { lvl: "تطبيق", t: R`**امسح، وكمّل كتابة:** «امسح» بيفضّي الخانة، بس المؤشر بيفضل على الزرار، فالمستخدم لازم يدوس على الخانة تاني. خلّي المؤشر يرجع لها لوحده. والصفحة لما تفتح متسحبش المؤشر. (من قسم ٥)`,
+              done: R`كتبت «سل»، ودوست «امسح»، وكتبت «ها» على طول من غير ما تلمس الخانة.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const names = ['سلمى', 'كريم', 'هبة', 'سلوى']
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const found = names.filter(n => n.includes(text.trim()))
+
+  function handleClear() {
+    setText('')
+  }
+
+  return (
+    <main>
+      <input aria-label="دوّر على اسم" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleClear}>امسح</button>
+      <ul>{found.map(n => <li key={n}>{n}</li>)}</ul>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`«امسح»: الخانة فضيت، والمؤشر فيها، والقايمة رجعت كاملة`, run: R`await type('main input', 'سل'); if ($$('main li').length !== 2) return false; await click('main button'); const f = $('main input'); return f.value === '' && document.activeElement === f && $$('main li').length === 4` },
+                  { say: R`الصفحة فتحت والمؤشر مش مسحوب للخانة`, run: R`return !!$('main input') && document.activeElement !== $('main input')` },
+                  { say: R`نسختين على الصفحة: كل زرار بيرجّع المؤشر لخانته هو`, run: R`const b = await render('Search'), f = b.querySelector('input'); await type(f, 'هبة'); await click(b.querySelector('button')); if (document.activeElement !== f || f.value !== '') return false; await click($('main button')); return document.activeElement === $('main input')` }
+                ],
+                bad: [
+                  { why: "بيدوّر على أول خانة في الصفحة كلها", code: R`import { useState } from 'react'
+
+const names = ['سلمى', 'كريم', 'هبة', 'سلوى']
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const found = names.filter(n => n.includes(text.trim()))
+
+  function handleClear() {
+    setText('')
+    document.querySelector('input').focus()
+  }
+
+  return (
+    <main>
+      <input aria-label="دوّر على اسم" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleClear}>امسح</button>
+      <ul>{found.map(n => <li key={n}>{n}</li>)}</ul>
+    </main>
+  )
+}` },
+                  { why: "autoFocus: بيسحب المؤشر أول ما الصفحة تفتح، ومبيرجّعوش بعد «امسح»", code: R`import { useState } from 'react'
+
+const names = ['سلمى', 'كريم', 'هبة', 'سلوى']
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const found = names.filter(n => n.includes(text.trim()))
+
+  function handleClear() {
+    setText('')
+  }
+
+  return (
+    <main>
+      <input autoFocus aria-label="دوّر على اسم" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleClear}>امسح</button>
+      <ul>{found.map(n => <li key={n}>{n}</li>)}</ul>
+    </main>
+  )
+}` },
+                  { why: "focus وقت الرسم: أول رسمة بتقع، ومع ؟. بتسحب المؤشر من غير ما حد يدوس", code: R`import { useRef, useState } from 'react'
+
+const names = ['سلمى', 'كريم', 'هبة', 'سلوى']
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const fieldRef = useRef(null)
+  const found = names.filter(n => n.includes(text.trim()))
+
+  if (text === '') fieldRef.current?.focus()
+
+  function handleClear() {
+    setText('')
+  }
+
+  return (
+    <main>
+      <input ref={fieldRef} aria-label="دوّر على اسم" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleClear}>امسح</button>
+      <ul>{found.map(n => <li key={n}>{n}</li>)}</ul>
+    </main>
+  )
+}` },
+                  { why: "الخانة بقت من غير value: المؤشر رجع، والكلام لسه مكتوب", code: R`import { useRef, useState } from 'react'
+
+const names = ['سلمى', 'كريم', 'هبة', 'سلوى']
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const fieldRef = useRef(null)
+  const found = names.filter(n => n.includes(text.trim()))
+
+  function handleClear() {
+    setText('')
+    fieldRef.current.focus()
+  }
+
+  return (
+    <main>
+      <input ref={fieldRef} aria-label="دوّر على اسم" onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleClear}>امسح</button>
+      <ul>{found.map(n => <li key={n}>{n}</li>)}</ul>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+const names = ['سلمى', 'كريم', 'هبة', 'سلوى']
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const found = names.filter(n => n.includes(text.trim()))
+
+  function handleClear(e) {
+    setText('')
+    e.currentTarget.closest('main').querySelector('input').focus()
+  }
+
+  return (
+    <main>
+      <input aria-label="دوّر على اسم" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleClear}>امسح</button>
+      <ul>{found.map(n => <li key={n}>{n}</li>)}</ul>
+    </main>
+  )
+}`,
+                  R`import { useRef, useState } from 'react'
+
+const names = ['سلمى', 'كريم', 'هبة', 'سلوى']
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const mainRef = useRef(null)
+  const found = names.filter(n => n.includes(text.trim()))
+
+  function handleClear() {
+    setText('')
+    mainRef.current.querySelector('input').focus()
+  }
+
+  return (
+    <main ref={mainRef}>
+      <input aria-label="دوّر على اسم" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleClear}>امسح</button>
+      <ul>{found.map(n => <li key={n}>{n}</li>)}</ul>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 210 الحل App.jsx
+import { useRef, useState } from 'react'
+
+const names = ['سلمى', 'كريم', 'هبة', 'سلوى']
+
+export default function Search() {
+  const [text, setText] = useState('')
+  const fieldRef = useRef(null)
+  const found = names.filter(n => n.includes(text.trim()))
+
+  function handleClear() {
+    setText('')
+    fieldRef.current.focus()
+  }
+
+  return (
+    <main>
+      <input ref={fieldRef} aria-label="دوّر على اسم" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleClear}>امسح</button>
+      <ul>{found.map(n => <li key={n}>{n}</li>)}</ul>
+    </main>
+  )
+}
+~~~
+
+- الـ state بتفضّي الخانة، والـ ref بينقل المؤشر. شغلتين مختلفتين، فمتخلطهمش: [[fieldRef.current.value = '']] كانت هتفضّي اللي على الشاشة وتسيب [[text]] زي ما هي.
+- **الغلطة الشائعة:** [[document.querySelector('input')]]. بتجيب أول خانة في الصفحة كلها. نسخة تانية من البحث، والمؤشر راح للأولى.
+- و [[autoFocus]] بيشتغل مرة لما الخانة تدخل الصفحة، والخانة هنا مخرجتش.` },
+            { lvl: "تطبيق", t: R`**جرس لكل شاشة، مش لكل رسمة:** [[Bell.all]] في [[bell.js]] فيها كل جرس اتعمل. دلوقتي كل رسمة بتعمل واحد. خلّي كل [[Desk]] يعمل جرس واحد، ويرن هو نفسه مهما الشاشة اترسمت. (من قسم ٤)`,
+              done: R`١٠ رسمات، والمعمول جرس واحد. وشاشتين، يبقوا جرسين.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useRef, useState } from 'react'
+import { Bell } from './bell'
+
+export default function Desk() {
+  const [number, setNumber] = useState(23)
+  const bellRef = useRef(new Bell())
+
+  function handleCall() {
+    setNumber(number + 1)
+    bellRef.current.ring()
+  }
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <button onClick={handleCall}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// bell.js
+export class Bell {
+  static all = []
+  rings = 0
+  constructor() {
+    Bell.all.push(this)
+    console.log('أجراس معمولة:', Bell.all.length)
+  }
+  ring() {
+    this.rings += 1
+  }
+}`,
+                checks: [
+                  { say: R`٥ نداءات: جرس واحد معمول، ورن ٥ مرات، والدور على 28`, run: R`const { Bell } = exports('bell'); for (let i = 0; i < 5; i++) await click('main button'); return Bell.all.length === 1 && Bell.all[0].rings === 5 && text('main h3').includes('28')` },
+                  { say: R`شاشتين: جرسين، وكل نداء بيرن جرس شاشته بس`, run: R`const { Bell } = exports('bell'), b = await render('Desk'); await click(b.querySelector('button')); await click(b.querySelector('button')); await click('main button'); const r = Bell.all.map(x => x.rings).sort().join(); return r === '1,2'` },
+                  { say: R`والرسمة اللي مفيهاش نداء مبتعملش جرس ولا بترن`, run: R`const { Bell } = exports('bell'), b = await render('Desk'); await click('main button'); await click(b.querySelector('button')); const n = Bell.all.length, rings = Bell.all.map(x => x.rings).join(); for (let i = 0; i < 3; i++) await b.set({}); return n === 2 && Bell.all.length === 2 && Bell.all.map(x => x.rings).join() === rings` }
+                ],
+                bad: [
+                  { why: "جرس واحد على مستوى الملف: الشاشتين بيرنوا نفس الجرس", code: R`import { useRef, useState } from 'react'
+import { Bell } from './bell'
+
+const bell = new Bell()
+
+export default function Desk() {
+  const [number, setNumber] = useState(23)
+
+  function handleCall() {
+    setNumber(number + 1)
+    bell.ring()
+  }
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <button onClick={handleCall}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// bell.js
+export class Bell {
+  static all = []
+  rings = 0
+  constructor() {
+    Bell.all.push(this)
+    console.log('أجراس معمولة:', Bell.all.length)
+  }
+  ring() {
+    this.rings += 1
+  }
+}` },
+                  { why: "الدالة اتحطت في الـ ref: كل نداء بيعمل جرس جديد", code: R`import { useRef, useState } from 'react'
+import { Bell } from './bell'
+
+export default function Desk() {
+  const [number, setNumber] = useState(23)
+  const bellRef = useRef(() => new Bell())
+
+  function handleCall() {
+    setNumber(number + 1)
+    bellRef.current().ring()
+  }
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <button onClick={handleCall}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// bell.js
+export class Bell {
+  static all = []
+  rings = 0
+  constructor() {
+    Bell.all.push(this)
+    console.log('أجراس معمولة:', Bell.all.length)
+  }
+  ring() {
+    this.rings += 1
+  }
+}` },
+                  { why: "useState من غير () =>: برضه جرس كل رسمة", code: R`import { useRef, useState } from 'react'
+import { Bell } from './bell'
+
+export default function Desk() {
+  const [number, setNumber] = useState(23)
+  const [bell] = useState(new Bell())
+
+  function handleCall() {
+    setNumber(number + 1)
+    bell.ring()
+  }
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <button onClick={handleCall}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// bell.js
+export class Bell {
+  static all = []
+  rings = 0
+  constructor() {
+    Bell.all.push(this)
+    console.log('أجراس معمولة:', Bell.all.length)
+  }
+  ring() {
+    this.rings += 1
+  }
+}` },
+                  { why: "جرس جديد جوه الضغطة", code: R`import { useRef, useState } from 'react'
+import { Bell } from './bell'
+
+export default function Desk() {
+  const [number, setNumber] = useState(23)
+  const bellRef = useRef(null)
+
+  function handleCall() {
+    setNumber(number + 1)
+    new Bell().ring()
+  }
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <button onClick={handleCall}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// bell.js
+export class Bell {
+  static all = []
+  rings = 0
+  constructor() {
+    Bell.all.push(this)
+    console.log('أجراس معمولة:', Bell.all.length)
+  }
+  ring() {
+    this.rings += 1
+  }
+}` }
+                ],
+                also: [R`import { useRef, useState } from 'react'
+import { Bell } from './bell'
+
+export default function Desk() {
+  const [number, setNumber] = useState(23)
+  const [bell] = useState(() => new Bell())
+
+  function handleCall() {
+    setNumber(number + 1)
+    bell.ring()
+  }
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <button onClick={handleCall}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// bell.js
+export class Bell {
+  static all = []
+  rings = 0
+  constructor() {
+    Bell.all.push(this)
+    console.log('أجراس معمولة:', Bell.all.length)
+  }
+  ring() {
+    this.rings += 1
+  }
+}`,
+                  R`import { useRef, useState } from 'react'
+import { Bell } from './bell'
+
+export default function Desk() {
+  const [number, setNumber] = useState(23)
+  const bellRef = useRef(null)
+
+  function getBell() {
+    if (bellRef.current !== null) return bellRef.current
+    bellRef.current = new Bell()
+    return bellRef.current
+  }
+
+  function handleCall() {
+    setNumber(number + 1)
+    getBell().ring()
+  }
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <button onClick={handleCall}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// bell.js
+export class Bell {
+  static all = []
+  rings = 0
+  constructor() {
+    Bell.all.push(this)
+    console.log('أجراس معمولة:', Bell.all.length)
+  }
+  ring() {
+    this.rings += 1
+  }
+}`]
+              },
+              sol: R`~~~react 150 الحل App.jsx
+import { useRef, useState } from 'react'
+import { Bell } from './bell'
+
+export default function Desk() {
+  const [number, setNumber] = useState(23)
+  const bellRef = useRef(null)
+  if (bellRef.current === null) {
+    bellRef.current = new Bell()
+  }
+
+  function handleCall() {
+    setNumber(number + 1)
+    bellRef.current.ring()
+  }
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <button onClick={handleCall}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// bell.js
+export class Bell {
+  static all = []
+  rings = 0
+  constructor() {
+    Bell.all.push(this)
+    console.log('أجراس معمولة:', Bell.all.length)
+  }
+  ring() {
+    this.rings += 1
+  }
+}
+~~~
+
+- الـ console قبل التصليح: «أجراس معمولة: 6» بعد ٥ نداءات. وبعده: 1.
+- [[useState(() => new Bell())]] إجابة سليمة برضه، وهتعرفها من درس «setState». الـ [[() =>]] هي اللي بتفرق: من غيرها بترجع لنفس المشكلة.
+- **الغلطة الشائعة:** [[const bell = new Bell()]] برّه الـ component. رقم «أجراس معمولة» بيبقى 1 وشكلها اتحلّت، لحد ما الاستقبال يفتح شاشتين والاتنين يرنوا نفس الجرس.` },
+            { lvl: "تحدي", t: R`**احفظ لما يسكت:** ملاحظة المريض بتتحفظ لوحدها بـ [[save(text)]] من [[notes.js]]، لما الكتابة تقف 800ms ([[QUIET_MS]]). زرار «احفظ دلوقتي» بيحفظ حالًا، ومبيتحفظش مرة تانية بعدها. (من قسم ١ و ٢)`,
+              done: R`كتبت «ضغط عالي» بسرعة: حفظة واحدة بالجملة كاملة. وكتبت حرف ودوست «احفظ دلوقتي»: حفظة واحدة بس.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { save, QUIET_MS } from './notes'
+
+export default function Note() {
+  const [text, setText] = useState('')
+
+  function handleChange(e) {
+    setText(e.target.value)
+    save(e.target.value)
+  }
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={text} onChange={handleChange} /></label></p>
+      <button onClick={() => save(text)}>احفظ دلوقتي</button>
+    </main>
+  )
+}
+//// notes.js
+export const QUIET_MS = 800
+export const saved = []
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ:', text)
+}`,
+                checks: [
+                  { say: R`كلمة ورا بعض: حفظة واحدة بالكلمة كاملة، وبعد ما الكتابة تقف`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { const { saved } = exports('notes'); await type('main input', 'ضغط عالي'); await pass(700); if (saved.length) return false; await pass(200); return saved.length === 1 && saved[0] === 'ضغط عالي' && $('main input').value === 'ضغط عالي' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`وقفة أقصر من المدة مبتحفظش نص الكلام`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { const { saved } = exports('notes'); await type('main input', 'سكر'); await pass(500); await type('main input', 'سكر عالي'); await pass(500); if (saved.length) return false; await pass(400); return saved.join('|') === 'سكر عالي' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`«احفظ دلوقتي» بتحفظ حالًا، ومرة واحدة بس`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { const { saved } = exports('notes'); await type('main input', 'صيام'); await click('main button'); if (saved.join('|') !== 'صيام') return false; await pass(2000); return saved.length === 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`وبعدها لو كتب تاني، بتتحفظ لوحدها`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { const { saved } = exports('notes'); await type('main input', 'صيام'); await click('main button'); await type('main input', 'صايم'); await pass(900); return saved.join('|') === 'صيام|صايم' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`ملاحظتين على الشاشة: كل واحدة بتتحفظ`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { const { saved } = exports('notes'), b = await render('Note'); await type('main input', 'أ'); await type(b.querySelector('input'), 'ب'); await pass(900); return saved.length === 2 && saved.includes('أ') && saved.includes('ب') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "بتحفظ text بدل next: ناقصة آخر حرف", code: R`import { useRef, useState } from 'react'
+import { save, QUIET_MS } from './notes'
+
+export default function Note() {
+  const [text, setText] = useState('')
+  const timerRef = useRef(null)
+
+  function handleChange(e) {
+    setText(e.target.value)
+    clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => save(text), QUIET_MS)
+  }
+
+  function handleSaveNow() {
+    clearTimeout(timerRef.current)
+    save(text)
+  }
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={text} onChange={handleChange} /></label></p>
+      <button onClick={handleSaveNow}>احفظ دلوقتي</button>
+    </main>
+  )
+}
+//// notes.js
+export const QUIET_MS = 800
+export const saved = []
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ:', text)
+}` },
+                  { why: "let جوه الـ component: كل حرف بيتحفظ", code: R`import { useRef, useState } from 'react'
+import { save, QUIET_MS } from './notes'
+
+export default function Note() {
+  const [text, setText] = useState('')
+  let timer
+
+  function handleChange(e) {
+    const next = e.target.value
+    setText(next)
+    clearTimeout(timer)
+    timer = setTimeout(() => save(next), QUIET_MS)
+  }
+
+  function handleSaveNow() {
+    clearTimeout(timer)
+    save(text)
+  }
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={text} onChange={handleChange} /></label></p>
+      <button onClick={handleSaveNow}>احفظ دلوقتي</button>
+    </main>
+  )
+}
+//// notes.js
+export const QUIET_MS = 800
+export const saved = []
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ:', text)
+}` },
+                  { why: "«احفظ دلوقتي» سابت الـ timer شغال: حفظتين", code: R`import { useRef, useState } from 'react'
+import { save, QUIET_MS } from './notes'
+
+export default function Note() {
+  const [text, setText] = useState('')
+  const timerRef = useRef(null)
+
+  function handleChange(e) {
+    const next = e.target.value
+    setText(next)
+    clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => save(next), QUIET_MS)
+  }
+
+  function handleSaveNow() {
+    save(text)
+  }
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={text} onChange={handleChange} /></label></p>
+      <button onClick={handleSaveNow}>احفظ دلوقتي</button>
+    </main>
+  )
+}
+//// notes.js
+export const QUIET_MS = 800
+export const saved = []
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ:', text)
+}` },
+                  { why: "timer واحد للملف كله: ملاحظة بتلغي حفظ التانية", code: R`import { useRef, useState } from 'react'
+import { save, QUIET_MS } from './notes'
+
+const timer = { current: null }
+
+export default function Note() {
+  const [text, setText] = useState('')
+
+  function handleChange(e) {
+    const next = e.target.value
+    setText(next)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => save(next), QUIET_MS)
+  }
+
+  function handleSaveNow() {
+    clearTimeout(timer.current)
+    save(text)
+  }
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={text} onChange={handleChange} /></label></p>
+      <button onClick={handleSaveNow}>احفظ دلوقتي</button>
+    </main>
+  )
+}
+//// notes.js
+export const QUIET_MS = 800
+export const saved = []
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ:', text)
+}` }
+                ],
+                also: [R`import { useRef, useState } from 'react'
+import { save, QUIET_MS } from './notes'
+
+export default function Note() {
+  const [text, setText] = useState('')
+  const timerRef = useRef(null)
+  const textRef = useRef('')
+
+  function handleChange(e) {
+    textRef.current = e.target.value
+    setText(e.target.value)
+    clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => save(textRef.current), QUIET_MS)
+  }
+
+  function handleSaveNow() {
+    clearTimeout(timerRef.current)
+    save(text)
+  }
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={text} onChange={handleChange} /></label></p>
+      <button onClick={handleSaveNow}>احفظ دلوقتي</button>
+    </main>
+  )
+}
+//// notes.js
+export const QUIET_MS = 800
+export const saved = []
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ:', text)
+}`,
+                  R`import { useRef, useState } from 'react'
+import { save, QUIET_MS } from './notes'
+
+export default function Note() {
+  const [text, setText] = useState('')
+  const [timer, setTimer] = useState(null)
+
+  function handleChange(e) {
+    const next = e.target.value
+    setText(next)
+    clearTimeout(timer)
+    setTimer(setTimeout(() => save(next), QUIET_MS))
+  }
+
+  function handleSaveNow() {
+    clearTimeout(timer)
+    save(text)
+  }
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={text} onChange={handleChange} /></label></p>
+      <button onClick={handleSaveNow}>احفظ دلوقتي</button>
+    </main>
+  )
+}
+//// notes.js
+export const QUIET_MS = 800
+export const saved = []
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ:', text)
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { useRef, useState } from 'react'
+import { save, QUIET_MS } from './notes'
+
+export default function Note() {
+  const [text, setText] = useState('')
+  const timerRef = useRef(null)
+
+  function handleChange(e) {
+    const next = e.target.value
+    setText(next)
+    clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => save(next), QUIET_MS)
+  }
+
+  function handleSaveNow() {
+    clearTimeout(timerRef.current)
+    save(text)
+  }
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={text} onChange={handleChange} /></label></p>
+      <button onClick={handleSaveNow}>احفظ دلوقتي</button>
+    </main>
+  )
+}
+//// notes.js
+export const QUIET_MS = 800
+export const saved = []
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ:', text)
+}
+~~~
+
+- كل حرف بيلغي العدّ اللي قبله ويبدأ واحد. الأخير بس اللي بيوصل لآخره. ده اسمه debounce، وخدته في كورس JavaScript.
+- **[[next]] مش [[text]]:** [[text]] في الدالة دي بتاعة الرسمة اللي فاتت، فالحفظة كانت هتبقى ناقصة آخر حرف.
+- **«احفظ دلوقتي» بتلغي قبل ما تحفظ.** من غيرها نفس الكلام بيتحفظ تاني بعد 800ms.
+- فاضل ثغرة: لو المستخدم خرج من الصفحة قبل الـ 800ms، الـ timer بيفضل شغال وبيحفظ بعد ما الشاشة راحت. هنا ده في صالحك. في حاجات تانية (زي setState على شاشة اتشالت، أو نداء للصالة) لازم تقفله، وده درس «useEffect».` }
+          ],
+          sol: R`لأ. كل «ابدأ» عملت timer، والتاني كتب رقمه فوق رقم الأول. «وقّف» وقّفت التاني بس. وهتلاحظ إن العدّ كان بضعف السرعة: اتنين بيزوّدوا. السطر اللي شلته بيوقّف القديم قبل ما رقمه يضيع.`,
+          ref: [{ t: "React: useRef", url: "https://react.dev/reference/react/useRef" }, { t: "React: Referencing Values with Refs", url: "https://react.dev/learn/referencing-values-with-refs" }, { t: "ESLint: refs", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/refs" }]
         },
         {
           cmd: "useEffect",
