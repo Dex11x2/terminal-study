@@ -888,6 +888,746 @@ Found a label with the text of: الموبايل, however the element associated
 **الغلطات اللي هتقابلك:** تصلّح بـ [[aria-label]] وتسيب الكلمة لوحدها: أول اختبار أخضر، والتاني أحمر، لأن الدوسة على الكلمة لسه مبتعملش حاجة. وتشيل ✕ وتكتب «امسح»: الاسم اتكرر في الفورمين. و [[title]] على الزرار: اسمه لسه «✕».
 
 **اتجرّب:** على القديم ١٠ حمر، وعلى الجديد ١١ خضر. و ٦ كسرات في الجديد كلها حمرا.` },
+        { lvl: "كبير", dir: "dork", cont: true, t: R`«دورك»: ٣٩ اختبار، والنشر بيقف لو واحد وقع`,
+          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. لحد دلوقتي أي [[git push]] بينزل للناس، حتى لو كسر الحجز. هتكتب اختبارات للدوال وللفورمات، واختبار واحد بيمشي الرحلة كلها: حجز من الموقع، وبعده الاستقبال. وبعدها الـ workflow بيتقسم اتنين: job بيفحص، و job بينشر، والتاني مبيبدأش غير لو الأول نجح. من كل دروس الوحدة، ودرس «git و GitHub Actions».`,
+          done: R`[[npm run check]] بيعدّي، وفيه [[Tests  39 passed (39)]]. وبعد كده اكسر [[callNext]] عن قصد في branch وابعته: الـ check أحمر، والموقع المنشور زي ما هو. رجّع السطر وابعت: أخضر، ونزل.`,
+          ext: R`اختبر «يوم جديد»: رقم امبارح بيقول «مبقاش في الطابور». أو صفحة الحالات: كل حالة من الستة بعنوانها. أو زوّد شرط في إعدادات الريبو إن الـ PR ميتدمجش غير والـ check أخضر.`,
+          sol: R`**اللي هتوصله.** الصفحة زي ما هي. اللي بيتغير هو اللي بيحصل قبل ما توصل للناس:
+
+~~~text كل push على main
+check   npm ci ← lint ← Prettier ← ٣٩ اختبار ← build ← رفع dist
+  │ نجح
+  ▼
+deploy  نشر dist على GitHub Pages
+~~~
+
+## ١. الأدوات
+
+~~~powershell
+npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom eslint-plugin-testing-library
+~~~
+
+~~~ts vite.config.ts
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+// https://vite.dev/config/
+export default defineConfig({
+  base: '/dork/',
+  plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.ts',
+  },
+})
+~~~
+
+~~~ts src/test/setup.ts
+import '@testing-library/jest-dom/vitest'
+import { cleanup } from '@testing-library/react'
+import { afterEach } from 'vitest'
+
+afterEach(cleanup)
+~~~
+
+[[base]] زي ما هي، واللي زاد [[test]] و [[vitest/config]]. وفي [[package.json]] سطرين: [[test]] جديد، و [[check]] زاد فيه [[vitest run]] قبل الـ build:
+
+~~~json package.json (جوه scripts)
+"test": "vitest",
+"check": "npm run lint && prettier --check \"src/**/*.{ts,tsx}\" && vitest run && npm run build",
+~~~
+
+[[vitest]] لوحدها بتفضل مستنية تعديل. [[vitest run]] بتشتغل مرة وتخلص، وده اللي السيرفر محتاجه.
+
+~~~js eslint.config.js
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import testingLibrary from 'eslint-plugin-testing-library'
+import tseslint from 'typescript-eslint'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      globals: globals.browser,
+    },
+  },
+  {
+    files: ['src/**/*.test.tsx'],
+    extends: [testingLibrary.configs['flat/react']],
+  },
+])
+~~~
+
+## ٢. الدوال الأول
+
+[[queue.ts]] و [[format.ts]] و [[booking.ts]] دوال صافية: من غير [[render]] ومن غير انتظار. ابدأ بيها، وخد الحالات اللي على الحدود.
+
+~~~ts src/queue.test.ts
+import { expect, it } from 'vitest'
+import { aheadOf, callNext, delay, peopleText, type Booking, type DeskData } from './queue'
+
+function person(number: number, hasArrived: boolean): Booking {
+  return { number, service: 'كشف', hasArrived, patient: { name: 'رقم ' + number, phone: '' } }
+}
+
+const desk: DeskData = { day: 2, current: person(3, true), queue: [person(4, false), person(5, true), person(6, true)] }
+const numbers = (queue: Booking[]) => queue.map((b) => b.number)
+
+it('قدّامك كام: اللي جوه محسوب، واللي مش في الطابور null مش 0', () => {
+  expect(aheadOf(desk, 2, 3)).toBe(0)
+  expect(aheadOf(desk, 2, 5)).toBe(2)
+  expect(aheadOf(desk, 2, 9)).toBeNull()
+})
+
+it('رقم امبارح مش بتاع النهارده', () => {
+  expect(aheadOf(desk, 1, 5)).toBeNull()
+})
+
+it('النداء بياخد أول واحد وصل، مش أول واحد في الطابور', () => {
+  const next = callNext(desk)
+
+  expect(next.current?.number).toBe(5)
+  expect(numbers(next.queue)).toEqual([4, 6])
+  expect(numbers(desk.queue)).toEqual([4, 5, 6])
+})
+
+it('محدش وصل: النداء مبيغيّرش حاجة', () => {
+  const empty = { ...desk, queue: [person(4, false)] }
+
+  expect(callNext(empty)).toEqual(empty)
+})
+
+it('«أجّل» بتنزّله خطوة، وآخر واحد مبيتحركش', () => {
+  expect(numbers(delay(desk.queue, 4))).toEqual([5, 4, 6])
+  expect(numbers(delay(desk.queue, 6))).toEqual([4, 5, 6])
+})
+
+it.each([
+  [0, 'محدش'],
+  [1, 'واحد'],
+  [2, 'اتنين'],
+  [3, '3 أفراد'],
+  [10, '10 أفراد'],
+  [11, '11 فرد'],
+])('%i بتتقال «%s»', (count, text) => {
+  expect(peopleText(count)).toBe(text)
+})
+~~~
+
+~~~ts src/format.test.ts
+import { expect, it } from 'vitest'
+import { hourText, simplify, waitText } from './format'
+
+it.each([
+  [0, '12 بالليل'],
+  [1, '1 الصبح'],
+  [11, '11 الصبح'],
+  [12, '12 الضهر'],
+  [15, '3 العصر'],
+  [18, '6 بالليل'],
+  [24, '12 بالليل'],
+  [25, '1 الصبح'],
+])('الساعة %i هي «%s»', (hour, text) => {
+  expect(hourText(hour)).toBe(text)
+})
+
+it.each([
+  [2, '2 دقيقة'],
+  [10, '10 دقايق'],
+  [60, 'ساعة'],
+  [75, 'ساعة و 15 دقيقة'],
+  [120, 'ساعتين'],
+  [185, '3 ساعات و 5 دقايق'],
+])('%i دقيقة انتظار هي «%s»', (minutes, text) => {
+  expect(waitText(minutes)).toBe(text)
+})
+
+it('البحث بيساوي الهمزات والتاء والتشكيل', () => {
+  expect(simplify(' عِيادة الأسنان ')).toBe('عياده الاسنان')
+})
+~~~
+
+~~~ts src/booking.test.ts
+import { expect, it } from 'vitest'
+import { cleanPhone, emptyDraft, findErrors } from './booking'
+
+it.each(['0100 000 0009', '٠١٠٠-٠٠٠-٠٠٠٩', '+20 100 000 0009', '0020 100 000 0009'])('«%s» نفس الموبايل', (text) => {
+  expect(cleanPhone(text)).toBe('01000000009')
+})
+
+it('فورم فاضي: الخدمة مستنية الفرع الأول', () => {
+  expect(findErrors(emptyDraft)).toEqual({
+    branchId: 'اختار الفرع',
+    name: 'اكتب اسمك',
+    phone: 'اكتب رقم موبايلك',
+  })
+})
+
+it('مسافات مش اسم، و 10 أرقام مش موبايل', () => {
+  const draft = { ...emptyDraft, branchId: 'ward', service: 'صبغة', name: '  ', phone: '0100 000 000' }
+
+  expect(findErrors(draft)).toEqual({ name: 'اكتب اسمك', phone: 'اكتب 11 رقم بيبدأوا بـ 01' })
+})
+~~~
+
+~~~bash
+git add -A
+git commit -m "test: vitest setup and tests for queue, format and booking"
+~~~
+
+## ٣. اختبارين طلّعوا عيبين
+
+**دوستين ورا بعض.** اللي بيدوس «احجز» مرتين في الاستقبال: الأولى بتحجز وتفضّي الخانة، والتانية بتبعت فورم فاضي.
+
+~~~tsx src/components/BookingForm.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import BookingForm from './BookingForm'
+
+it('دوستين ورا بعض: حجز واحد، ومفيش رسالة غلط', async () => {
+  const user = userEvent.setup()
+  const onBook = vi.fn()
+  render(<BookingForm services={['كشف', 'متابعة']} onBook={onBook} />)
+
+  await user.type(screen.getByRole('textbox', { name: 'الاسم' }), ' منى ')
+  await user.click(screen.getByRole('button', { name: 'متابعة' }))
+  await user.dblClick(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(onBook.mock.calls).toEqual([['متابعة', 'منى', '']])
+  expect(screen.queryByText('اكتب الاسم الأول')).not.toBeInTheDocument()
+})
+
+it('من غير اسم: رسالة مربوطة بالخانة، والمؤشر فيها، ومفيش حجز', async () => {
+  const user = userEvent.setup()
+  const onBook = vi.fn()
+  render(<BookingForm services={['كشف']} onBook={onBook} />)
+
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  const name = screen.getByRole('textbox', { name: 'الاسم' })
+  expect(name).toHaveAccessibleDescription('اكتب الاسم الأول')
+  expect(name).toHaveFocus()
+  expect(onBook).not.toHaveBeenCalled()
+})
+~~~
+
+لو طلع عندك أحمر، برسالة «اكتب الاسم الأول» ظاهرة بعد حجز ناجح، فالزرار ناقصه الحماية دي:
+
+~~~tsx src/components/BookingForm.tsx
+import { useState, type SubmitEvent } from 'react'
+import { focusField } from '../booking'
+import TextField from './TextField'
+
+type BookingFormProps = { services: string[]; onBook: (service: string, name: string, phone: string) => void }
+
+export default function BookingForm({ services, onBook }: BookingFormProps) {
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [service, setService] = useState(services[0])
+  const [hasTried, setHasTried] = useState(false)
+
+  const cleanName = name.trim()
+  const isNameMissing = hasTried && cleanName === ''
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (cleanName === '') {
+      setHasTried(true)
+      focusField(e.currentTarget, 'name')
+      return
+    }
+    onBook(service, cleanName, phone.trim())
+    setName('')
+    setPhone('')
+    setHasTried(false)
+  }
+
+  return (
+    <form className="booking-form" onSubmit={handleSubmit}>
+      <h2>حجز جديد</h2>
+      <TextField
+        label="الاسم"
+        name="name"
+        value={name}
+        onChange={setName}
+        error={isNameMissing ? 'اكتب الاسم الأول' : undefined}
+      />
+      <TextField label="الموبايل (مش لازم)" name="phone" type="tel" value={phone} onChange={setPhone} />
+      <div className="filters">
+        {services.map((s) => (
+          <button key={s} type="button" className="button" aria-pressed={s === service} onClick={() => setService(s)}>
+            {s}
+          </button>
+        ))}
+      </div>
+      <button
+        className="button strong"
+        onClick={(e) => {
+          if (e.detail > 1) e.preventDefault()
+        }}
+      >
+        احجز
+      </button>
+    </form>
+  )
+}
+~~~
+
+[[e.detail]] رقم الدوسة في السلسلة: التانية بـ 2، فبنمنعها تبعت الفورم. و Enter من الكيبورد رقمه مش أكبر من 1، فمبيتأثرش. و [[user.dblClick]] بيعمل السلسلة دي زي الماوس.
+
+**«الغي» بتاعة مين؟** عايز تختبر إلغاء كريم. [[getByRole('button', { name: 'الغي' })]] بيقول [[Found multiple elements]]: زرار في كل صف، وفي كل فرع. زي أول درس «queries»: الصف محتاج اسم صاحبه في الزراير.
+
+~~~tsx src/components/BookingRow.tsx
+import { useState, type SubmitEvent } from 'react'
+import type { Booking } from '../queue'
+
+type BookingRowProps = {
+  booking: Booking
+  canDelay: boolean
+  onArrive: () => void
+  onDelay: () => void
+  onCancel: () => void
+  onSave: (name: string, phone: string) => void
+}
+
+export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCancel, onSave }: BookingRowProps) {
+  const [draft, setDraft] = useState<Booking['patient'] | null>(null)
+  const { number, service, hasArrived, patient } = booking
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (draft === null || draft.name.trim() === '') return
+    onSave(draft.name.trim(), draft.phone.trim())
+    setDraft(null)
+  }
+
+  if (draft !== null) {
+    return (
+      <li>
+        <form className="edit" onSubmit={handleSubmit}>
+          <b>#{number}</b>
+          <input aria-label="الاسم" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+          <input
+            aria-label="الموبايل"
+            type="tel"
+            dir="ltr"
+            value={draft.phone}
+            onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+          />
+          <button className="button strong" disabled={draft.name.trim() === ''}>
+            احفظ
+          </button>
+          <button type="button" className="button" onClick={() => setDraft(null)}>
+            سيبه
+          </button>
+        </form>
+      </li>
+    )
+  }
+
+  return (
+    <li className={hasArrived ? 'arrived' : undefined}>
+      <b>#{number}</b>
+      <p>
+        {patient.name}، {service}
+        {patient.phone !== '' && <small dir="ltr">{patient.phone}</small>}
+      </p>
+      <button className="button" aria-label={'وصل ' + patient.name} aria-pressed={hasArrived} onClick={onArrive}>
+        وصل
+      </button>
+      <button
+        className="button"
+        aria-label={'أجّل ' + patient.name}
+        disabled={!canDelay}
+        onClick={(e) => e.detail < 2 && onDelay()}
+      >
+        أجّل
+      </button>
+      <button className="button" aria-label={'عدّل ' + patient.name} onClick={() => setDraft(patient)}>
+        عدّل
+      </button>
+      <button className="button" aria-label={'الغي ' + patient.name} onClick={(e) => e.detail < 2 && onCancel()}>
+        الغي
+      </button>
+    </li>
+  )
+}
+~~~
+
+~~~bash
+git add -A
+git commit -m "fix: double booking error, and a name for every row button"
+~~~
+
+## ٤. الحجز من الموقع، بسيرفر في إيدك
+
+[[sendBooking]] بتستنى 900ms، وأول محاولة بتفشل. اختبار الحالات محتاج يتحكم في الرد، فـ [[BookVisit]] بياخد [[send]]، ولو مبعتّهاش بيستخدم الحقيقية. مفيش حد غير الاختبار هيبعتها.
+
+~~~tsx src/components/BookVisit.tsx
+import { useState, type SubmitEvent } from 'react'
+import { cleanPhone, emptyDraft, findErrors, focusField, type Draft, type Status } from '../booking'
+import { aheadOf, type DeskData } from '../queue'
+import { sendBooking } from '../server'
+import BookingPanel from './BookingPanel'
+import BranchPicker from './BranchPicker'
+import VisitSummary from './VisitSummary'
+
+type BookVisitProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+  send?: (draft: Draft) => Promise<number>
+}
+
+export default function BookVisit({ desks, onDeskChange, send = sendBooking }: BookVisitProps) {
+  const [draft, setDraft] = useState(emptyDraft)
+  const [hasTried, setHasTried] = useState(false)
+  const [status, setStatus] = useState<Status>('typing')
+  const [booked, setBooked] = useState<{ number: number; day: number } | null>(null)
+
+  const desk = desks[draft.branchId]
+  const answer = booked && { number: booked.number, ahead: aheadOf(desk, booked.day, booked.number) }
+
+  function handleChange(changes: Partial<Draft>) {
+    setDraft((old) => ({ ...old, ...changes }))
+    setStatus('typing')
+  }
+
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const [firstWrong] = Object.keys(findErrors(draft))
+    if (firstWrong) {
+      setHasTried(true)
+      focusField(e.currentTarget, firstWrong)
+      return
+    }
+
+    setStatus('sending')
+    try {
+      const number = await send(draft)
+      const patient = { name: draft.name.trim(), phone: cleanPhone(draft.phone) }
+      onDeskChange(draft.branchId, (old) => ({
+        ...old,
+        queue: [...old.queue, { number, service: draft.service, hasArrived: false, patient }],
+      }))
+      setBooked({ number, day: desk.day })
+      setStatus('typing')
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  function handleAgain() {
+    setDraft({ ...emptyDraft, name: draft.name, phone: draft.phone })
+    setHasTried(false)
+    setBooked(null)
+  }
+
+  return (
+    <div className="book">
+      <BranchPicker
+        desks={desks}
+        selectedId={draft.branchId}
+        isLocked={status === 'sending' || booked !== null}
+        onSelect={(branchId) => handleChange({ branchId, service: '' })}
+      />
+      <div>
+        {!booked && <VisitSummary desk={desk} />}
+        <BookingPanel
+          draft={draft}
+          hasTried={hasTried}
+          status={status}
+          answer={answer}
+          onChange={handleChange}
+          onSubmit={handleSubmit}
+          onAgain={handleAgain}
+        />
+      </div>
+    </div>
+  )
+}
+~~~
+
+~~~tsx src/components/BookVisit.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
+import { useState } from 'react'
+import { expect, it, vi } from 'vitest'
+import type { Draft } from '../booking'
+import { firstDesks } from '../queue'
+import BookVisit from './BookVisit'
+
+// مكان App: شايل الطوابير، زي الصفحة الحقيقية
+function TestPage({ send }: { send: (draft: Draft) => Promise<number> }) {
+  const [desks, setDesks] = useState(firstDesks)
+
+  return (
+    <BookVisit
+      desks={desks}
+      send={send}
+      onDeskChange={(id, change) => setDesks((all) => ({ ...all, [id]: change(all[id]) }))}
+    />
+  )
+}
+
+async function fillForm(user: UserEvent) {
+  await user.selectOptions(screen.getByRole('combobox', { name: 'الفرع' }), 'nakheel')
+  await user.selectOptions(screen.getByRole('combobox', { name: 'الخدمة' }), 'كشف')
+  await user.type(screen.getByRole('textbox', { name: 'الاسم' }), 'منى')
+  await user.type(screen.getByRole('textbox', { name: 'الموبايل' }), '0100 000 0009')
+}
+
+it('اختيار الفرع من القايمة بيغيّر الخانة والملخص', async () => {
+  const user = userEvent.setup()
+  render(<TestPage send={vi.fn()} />)
+
+  await user.click(screen.getByRole('button', { name: /عيادة النخيل/ }))
+
+  expect(screen.getByRole('combobox', { name: 'الفرع' })).toHaveValue('nakheel')
+  expect(screen.getByRole('status')).toHaveTextContent('قدّامك دلوقتي 3 أفراد، حوالي ساعة.')
+  expect(screen.getByRole('button', { name: /مركز خطوة/ })).toBeDisabled()
+})
+
+it('حجز كامل: طلب واحد، وتذكرة بالرقم وقدّامك كام', async () => {
+  const user = userEvent.setup()
+  const send = vi.fn().mockResolvedValue(27)
+  render(<TestPage send={send} />)
+
+  await fillForm(user)
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(await screen.findByRole('complementary', { name: 'تذكرة رقم 27' })).toHaveTextContent('قدّامك 3')
+  expect(send).toHaveBeenCalledTimes(1)
+})
+
+it('وقت الإرسال: الفورم وقايمة الفروع مقفولين', async () => {
+  const user = userEvent.setup()
+  const send = vi.fn(() => new Promise<number>(() => {})) // سيرفر مبيردّش
+  render(<TestPage send={send} />)
+
+  await fillForm(user)
+  await user.dblClick(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(screen.getByRole('button', { name: 'بنبعت…' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: /صالون ورد/ })).toBeDisabled()
+  expect(send).toHaveBeenCalledTimes(1)
+})
+
+it('النت قطع: الكلام بيفضل، و«ابعت تاني» بتكمّل', async () => {
+  const user = userEvent.setup()
+  const send = vi.fn().mockRejectedValueOnce(new Error('النت قطع')).mockResolvedValueOnce(27)
+  render(<TestPage send={send} />)
+
+  await fillForm(user)
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('النت قطع')
+  expect(screen.getByRole('textbox', { name: 'الاسم' })).toHaveValue('منى')
+
+  await user.click(screen.getByRole('button', { name: 'ابعت تاني' }))
+  expect(await screen.findByRole('complementary', { name: 'تذكرة رقم 27' })).toBeInTheDocument()
+})
+~~~
+
+[[TestPage]] شايل الطوابير مكان [[App]]، عشان الحجز يدخل الطابور والتذكرة تعد. والزراير اللي اسمها طويل («عيادة النخيل قدّامك 3 أفراد أسنان، المعادي») بتلاقيها بـ regex: [[/عيادة النخيل/]].
+
+**واختبار واحد للرحلة كلها**، بـ [[App]] وبالسيرفر الوهمي نفسه:
+
+~~~tsx src/App.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import App from './App'
+
+it('حجز من الموقع بيوصل للاستقبال، والتذكرة بتعد لوحدها', { timeout: 15_000 }, async () => {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {}) // jsdom مفيهوش scroll
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(screen.getByRole('button', { name: /عيادة النخيل/ }))
+  await user.selectOptions(screen.getByRole('combobox', { name: 'الخدمة' }), 'كشف')
+  await user.type(screen.getByRole('textbox', { name: 'الاسم' }), 'منى')
+  await user.type(screen.getByRole('textbox', { name: 'الموبايل' }), '0100 000 0009')
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  // السيرفر الوهمي نفسه: بيرد بعد 900ms، وأول محاولة بتفشل
+  await user.click(await screen.findByRole('button', { name: 'ابعت تاني' }, { timeout: 2000 }))
+  const ticket = await screen.findByRole('complementary', { name: 'تذكرة رقم 27' }, { timeout: 2000 })
+  expect(ticket).toHaveTextContent('قدّامك 3')
+
+  await user.click(screen.getByRole('button', { name: 'شاشة الاستقبال' }))
+  expect(screen.getByRole('button', { name: 'عيادة النخيل (4)' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'نادي اللي بعده' }))
+  await user.click(screen.getByRole('button', { name: 'الغي كريم' }))
+
+  await user.click(screen.getByRole('button', { name: 'ارجع للموقع' }))
+  expect(screen.getByRole('complementary', { name: 'تذكرة رقم 27' })).toHaveTextContent('قدّامك 2')
+})
+~~~
+
+- [[findByRole(…, …, { timeout: 2000 })]]: الرد بيتأخر 900ms، والانتظار العادي ثانية. قريبين من بعض أوي، وجهاز بطيء يوقّعه.
+- [[{ timeout: 15_000 }]] للاختبار كله: الحد العادي في Vitest ٥ ثواني، وده بياخد من ٣ لـ ٤.
+- [[window.scrollTo]] مش معمولة في jsdom، فحطينا مكانها دالة فاضية.
+- ده الوحيد اللي بيمسك إن [[App]] يوصّل الموقع بالاستقبال. وبطيء، فواحد كفاية.
+
+~~~bash
+git add -A
+git commit -m "test: booking from the site, and the whole trip to the reception"
+~~~
+
+## ٥. الـ workflow: يفحص، وبعدها ينشر
+
+~~~yaml .github/workflows/deploy.yml
+name: Check and deploy
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint, test and build
+        run: npm run check
+      - name: Upload artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: './dist'
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: 'pages'
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: $__{{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Setup Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+~~~
+
+| السطر | ليه |
+|---|---|
+| [[pull_request]] | الفحص بيشتغل على أي PR قبل الدمج |
+| [[npm run check]] | نفس الأمر اللي على جهازك. اللي عدّى عندك هو اللي بيتفحص هناك |
+| [[if: github.ref == 'refs/heads/main']] | الـ PR بيتفحص بس. الرفع والنشر من main |
+| [[needs: check]] | لو [[check]] وقع أو اتشال، [[deploy]] مبيبدأش |
+| [[permissions]] جوه [[deploy]] | تصريح النشر عند اللي بينشر بس. كود الـ PR بيشتغل بتصريح قراية |
+| [[upload-pages-artifact]] في الأول | اللي بيتنشر هو نفس الـ [[dist]] اللي اتفحص، من غير build تاني |
+
+~~~bash
+git add -A
+git commit -m "ci: deploy only what passed the check"
+git push
+~~~
+
+## ٦. اكسره، وشوف النشر بيقف
+
+~~~bash
+git switch -c break-it
+~~~
+
+في [[queue.ts]] خلّي [[callNext]] تاخد [[desk.queue[0]]] بدل [[find]]: بتنادي على حد لسه موصلش. وشغّل [[npm run check]]:
+
+~~~text npm run check (السطور المهمة)
+ ❯ src/queue.test.ts (11 tests | 2 failed) 42ms
+   × النداء بياخد أول واحد وصل، مش أول واحد في الطابور 16ms
+   × محدش وصل: النداء مبيغيّرش حاجة 8ms
+
+AssertionError: expected 4 to be 5 // Object.is equality
+
+- Expected
++ Received
+
+- 5
++ 4
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  2 failed | 37 passed (39)
+~~~
+
+الـ build مجاش عليه الدور، فمفيش [[dist]] أصلًا. ابعت الـ branch وافتح PR: الـ check أحمر، و [[deploy]] مكتوب جنبه Skipped. رجّع السطر، و commit، وابعت: أخضر.
+
+الـ check الأحمر لوحده مبيمنعش زرار الدمج. عشان يمنعه: Settings ← Rules، وشرط «Require status checks to pass» واختار [[check]].
+
+## الملفات
+
+~~~text dork
+.github/workflows/deploy.yml       فحص، وبعده نشر
+eslint.config.js                   + قواعد ملفات الاختبار
+package.json                       + test، و check فيه الاختبارات
+vite.config.ts                     + قسم test
+src/App.test.tsx                   جديد: الرحلة كلها
+src/booking.test.ts                جديد
+src/format.test.ts                 جديد
+src/queue.test.ts                  جديد
+src/test/setup.ts                  جديد
+src/components/BookingForm.tsx     حماية الدوستين
+src/components/BookingForm.test.tsx  جديد
+src/components/BookingRow.tsx      اسم صاحب الصف في كل زرار
+src/components/BookVisit.tsx       + send
+src/components/BookVisit.test.tsx  جديد
+~~~
+
+وباقي الملفات زي ما هي.
+
+**ليه كده:**
+
+- **الدوال بأكبر عدد، والرحلة بواحد.** ٣٢ اختبار للدوال في أقل من عُشر ثانية، و ٦ للفورمات في حوالي ٣ ثواني، والرحلة لوحدها زيهم. كل ما الاختبار يكبر بيبطأ، ولما يقع بيقولك «فيه حاجة» من غير فين.
+- **[[send]] بقيمة افتراضية:** [[Landing]] و [[App]] متغيرش فيهم حرف.
+- **أمر واحد:** لو الـ workflow فيه خطوات غير اللي بتشغّلها، هيقع هناك على حاجة مشفتهاش هنا.
+
+| الكسرة | وقع |
+|---|---|
+| النداء على أول واحد في الطابور | اتنين في [[queue.test.ts]] |
+| [[aheadOf]] بترجّع 0 بدل [[null]] | اتنين في [[queue.test.ts]] |
+| من غير حماية الدوستين | [[BookingForm.test.tsx]] |
+| القايمة مفتوحة وقت الإرسال | «وقت الإرسال» |
+| الفشل بيمسح الكلام | «النت قطع»، والرحلة |
+| الحجز مبيدخلش الطابور | ٣، ومنهم الرحلة |
+| [[App]] بيمسح باقي الفروع | الرحلة بس |
+
+**الغلطات اللي هتقابلك:** تختبر [[BookVisit]] بالسيرفر الوهمي نفسه: [[tries]] متخزنة في الملف، فأول اختبار بس اللي بيشوف الفشل، والنتيجة بتتغير بالترتيب. وتكتب [[npm test]] في الـ workflow وتستنى: مع [[CI=true]] الـ Vitest بيشتغل مرة ويخلص لوحده، بس [[vitest run]] بتقولها صريحة. وتغيّر [[package.json]] وتنسى [[package-lock.json]]: [[npm ci]] بيقف.
+
+**اتجرّب:** خطوات [[check]] بالترتيب في نسخة نضيفة من الفولدر على Windows ([[npm ci]] وبعدها [[npm run check]])، مرة على السليم ومرة على المكسور. و ١٠ كسرات على Windows كلها حمرا، والاختبارات بترتيب عشوائي مرتين. وملف الـ workflow عدّى على actionlint. واللي محتاج GitHub نفسه (تشغيل الـ jobs، و Skipped، والـ PR) من وثائق GitHub Actions، مشغّلناهوش.
+
+**سيب المشروع زي ما هو:** الوحدة الجاية بتبدأ منه.` },
         { lvl: "فكرة", dir: "cancel-first", t: R`إلغاء الحجز: الاختبار الأول، وبعده الكود`,
           what: R`ميزة جديدة: «الغي الحجز» في صفحة حجزك. بتسأل «متأكد؟»، ولو الإلغاء فشل الحجز يفضل. المرة دي بالعكس: اكتب الاختبار، شوفه أحمر، واكتب أقل كود يخلّيه أخضر، وانقل على اللي بعده. سطّب أدوات الاختبار، وحط [[vite.config.ts]] و [[src/test/setup.ts]] و [["test": "vitest"]] زي قسم ١ من درس «Vitest + Testing Library». من دروس الوحدة كلها.`,
           done: R`٥ اختبارات خضر، و [[git log]] فيه commit لكل خطوة، والاختبار قبل كوده. وكل اختبار شفته أحمر الأول.`,
@@ -3684,7 +4424,7 @@ it('«شيل» بيشيل منى', async () => {
           flag: "script",
           deep: {
             why: R`خانة controlled قيمتها بترجع من الـ state مع كل حرف. فأي تنضيف في [[onChange]] مش بيحصل بعد الكتابة، بيحصل **في نصها**.`,
-            how: R`React بعد كل [[onChange]] بتقارن الـ [[value]] الجديدة باللي مكتوب في الخانة. لو زي بعض مبتلمسهاش، والمؤشر بيفضل مكانه. ولو مختلفين بتكتب القيمة من جديد فوق اللي كتبته، والمتصفح بينقل المؤشر لآخرها لأن النص كله اتبدّل.`,
+            how: R`React بعد كل [[onChange]] بتقارن الـ [[value]] الجديدة باللي مكتوب في الخانة. لو زي بعض مبتلمسهاش، والمؤشر بيفضل مكانه. ولو مختلفين بتكتب القيمة من جديد فوق اللي كتبته، والمتصفح بينقل المؤشر لآخرها لأن النص كله اتبدّل. والاتنين بيحصلوا قبل ما تلحق تكتب الحرف اللي بعده.`,
             when: R`قايمة سطر بسطر، تاجات بفاصلة، رقم تليفون، مبلغ بفواصل، كود بحروف كبيرة. أي خانة [[onChange]] بتاعتها بتعمل حاجة غير التخزين.`,
             mistakes: R`تختبر بـ [[fireEvent.change]] بس (قسم ١). وتخزّن النص والقايمة الاتنين (قسم «الحل»). وتنسى التنضيف خالص، فيتحفظ سطر فاضي.`
           },
