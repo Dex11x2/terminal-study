@@ -44,7 +44,7 @@ for (const { item } of raw) (item.practice || []).forEach((p, i) => {
 if (process.argv.includes('--run')) {
   const add = (where, t) => { for (const m of fix(t || '').matchAll(/^~~~(react(?:view)?)\b[ \t]*([^\n]*)\n([\s\S]*?)^~~~\s*$/gm)) reacts.push({ where: `${where} › ~~~${m[1]} ${m[2]}`.trim(), title: m[2], code: m[3].replace(/\n$/, ''), box: true }); };
   for (const { item: it } of raw) { add(it.cmd, [it.desc, it.teach, it.sol, ...Object.values(it.deep || {})].filter(x => typeof x === 'string').join('\n\n')); (it.practice || []).forEach((p, i) => add(`${it.cmd} › تمرين ${i + 1}`, [p.t, p.sol].join('\n\n'))); }
-  for (const c of L.loadCats(tab)) (c.projects || []).forEach(p => add(`مشروع «${p.t}»`, p.sol));
+  for (const c of L.loadCats(tab)) (c.projects || []).forEach(p => add(`مشروع «${p.t}»`, (p.ready || '') + '\n\n' + (p.sol || '')));
 }
 if (!cases.length && !reacts.length && !bad.length) { console.log(`${tab}: مفيش تمارين فيها work`); process.exit(0); }
 if (!chrome) { console.log(`${tab}: ${cases.length + reacts.filter(r => r.start).length} تمرين فيه work، و Chrome مش موجود هنا فمتفحصوش`); process.exit(0); }
