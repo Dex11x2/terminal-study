@@ -2097,215 +2097,1737 @@ null           → اللي اتكتب بيفضل لما تروح وترجع
         {
           cmd: "controlled ولا uncontrolled API",
           title: "component بتاعك يشتغل بـ value و onChange، أو defaultValue لوحده",
-          desc: R`[[<input>]] العادي بيشتغل بطريقتين: [[defaultValue]] (هو بيمسك القيمة) أو [[value]] مع [[onChange]] (الأب بيمسكها). الـ components الكويسة بتعمل نفس الحاجة: [[<Toggle defaultChecked />]] لو الأب مش فارق معاه، و [[<Toggle checked={on} onCheckedChange={setOn} />]] لو الأب محتاج القيمة أو عايز يتحكم فيها.
-
-القاعدة: لو [[value]] جت (مش undefined)، الـ component controlled وبيعرضها وبس، وأي تغيير بيروح لـ onChange والأب يقرر. لو مجتش، بيستخدم state داخلية بتبدأ من defaultValue. وده بيتكتب مرة واحدة في hook اسمه عادة [[useControllableState]].`,
+          learn: R`تكتب component يشتغل لوحده بـ [[defaultValue]]، أو الأب يمسكه بـ [[value]]، من غير ما تكتبه مرتين.`,
+          out: R`نجوم تقييم بتشتغل بالطريقتين، و hook صغير يعملها لأي component تاني.`,
+          pre: [{ to: "react/controlled ولا uncontrolled؟", why: R`الفرق في [[<input>]] الأول` }, { to: "react/custom hook", why: R`المنطق هيطلع في hook` }],
+          desc: R`[[<input>]] بيشتغل بطريقتين: [[defaultValue]] وهو ماسك القيمة (uncontrolled)، أو [[value]] مع [[onChange]] والأب ماسكها (controlled). الـ component اللي هتستخدمه في كذا شاشة محتاج الاتنين.`,
           example: R`import { useState } from 'react'
 
-export function useControllableState<T>({ value, defaultValue, onChange }: { value?: T; defaultValue: T; onChange?: (v: T) => void }) {
+function Toggle({ label, checked, defaultChecked = false, onCheckedChange }) {
+  const [inner, setInner] = useState(defaultChecked)
+  const on = checked !== undefined ? checked : inner
+
+  function handleClick() {
+    if (checked === undefined) setInner(!on)
+    onCheckedChange?.(!on)
+  }
+
+  return <button role="switch" aria-checked={on} onClick={handleClick}>{label}: {on ? 'شغال' : 'مقفول'}</button>
+}
+
+export default function App() {
+  const [sms, setSms] = useState(true)
+
+  return (
+    <main>
+      <p><Toggle label="صوت النداء" defaultChecked /></p>
+      <p><Toggle label="رسايل" checked={sms} onCheckedChange={setSms} /></p>
+      <button onClick={() => setSms(false)}>وقّف الرسايل</button>
+    </main>
+  )
+}`,
+          try: R`زوّد تالت: [[<Toggle label="الدفع" checked={false} />]] ودوس عليه. توقّع الأول. وبعدها شيل [[checked={sms}]] من التاني وسيب [[onCheckedChange]]: «وقّف الرسايل» لسه بتعمل حاجة؟`,
+          flag: "script",
+          deep: {
+            why: R`لو الـ component ماسك قيمته لوحده، الأب مش هيعرف يصفّرها ولا يفتحها من زرار بعيد. ولو الأب ماسكها دايمًا، كل شاشة هتكتب [[useState]] حتى لو مش فارق معاها. مكتبات زي Radix بتدّيك الاتنين في component واحد.`,
+            how: R`[[value !== undefined]] بتتحسب كل رسمة. الأب بعت قيمة: بنعرضها، والتغيير بنقوله عليه بس. مبعتش: بنعرض الـ state الداخلية ونغيّرها. وفي الحالتين [[onValueChange]] بتتنادى.`,
+            when: R`component بيمسك قيمة وهيتستخدم في كذا مكان: تقييم، وتابات، و accordion، واختيار تاريخ. لو في شاشة واحدة، اختار طريقة واحدة وخلاص.`,
+            mistakes: R`تنسخ [[value]] في [[useState(value)]] (المشكلة فوق). تكتب [[value ?? inner]] فـ [[null]] تتفهم غلط (قسم ٣). تبعت [[undefined]] لحد ما البيانات توصل (قسم ٤). تبعت الـ event بدل القيمة (قسم ٥).`
+          },
+          teach: R`## المشكلة: الأب صفّر، والنجوم مسمعتش
+
+مريض بيقيّم الفرع، وزرار بيمسح التقييم. اختار ٢، ودوس «امسح»:
+
+~~~react 210 App.jsx
+import { useId, useState } from 'react'
+
+function Rating({ label, value, onValueChange }) {
+  const [stars, setStars] = useState(value)
+  const name = useId()
+
+  function pick(next) {
+    setStars(next)
+    onValueChange(next)
+  }
+
+  return (
+    <fieldset>
+      <legend>{label}: {'★'.repeat(stars) || 'لسه'}</legend>
+      {[1, 2, 3, 4, 5].map(n => (
+        <label key={n}><input type="radio" name={name} checked={stars === n} onChange={() => pick(n)} />{n} </label>
+      ))}
+    </fieldset>
+  )
+}
+
+export default function App() {
+  const [stars, setStars] = useState(4)
+
+  return (
+    <main>
+      <Rating label="فرع النخيل" value={stars} onValueChange={setStars} />
+      <p>عند الأب: {stars}</p>
+      <button onClick={() => setStars(0)}>امسح</button>
+    </main>
+  )
+}
+~~~
+
+الأب بقى 0، والنجوم لسه ★★. القيمة متسجّلة مرتين، و [[useState(value)]] بتقرا [[value]] في أول رسمة بس.
+
+الحل السهل تشيل الـ [[useState]] من [[Rating]]. بس ساعتها الشاشة اللي مش فارق معاها غير «ابعت» هتكتب state هي كمان. [[<input>]] بتسيبك تختار. خلّي [[Rating]] زيها.
+
+---
+
+## ١. نفس الـ component، والأب يختار
+
+دوس 5 في الاتنين:
+
+~~~react 290 دوس 5 في الاتنين App.jsx
+import { useState } from 'react'
+import { Rating } from './Rating'
+
+export default function App() {
+  const [stars, setStars] = useState(4)
+
+  function handleChange(next) {
+    console.log('النخيل طلب ' + next)
+    if (next < 5) setStars(next)
+  }
+
+  return (
+    <main>
+      <Rating label="النخيل" value={stars} onValueChange={handleChange} />
+      <Rating label="الواحة" defaultValue={4} onValueChange={next => console.log('الواحة بقى ' + next)} />
+    </main>
+  )
+}
+//// Rating.jsx
+import { useId, useState } from 'react'
+
+export function Rating({ label, value, defaultValue = 0, onValueChange }) {
   const [inner, setInner] = useState(defaultValue)
   const isControlled = value !== undefined
-  const current = isControlled ? value : inner
-  function setValue(next: T) {
+  const stars = isControlled ? value : inner
+  const name = useId()
+
+  function pick(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return (
+    <fieldset>
+      <legend>{label}: {'★'.repeat(stars) || 'لسه'}</legend>
+      {[1, 2, 3, 4, 5].map(n => (
+        <label key={n}><input type="radio" name={name} checked={stars === n} onChange={() => pick(n)} />{n} </label>
+      ))}
+    </fieldset>
+  )
+}
+~~~
+
+~~~text الـ Console
+النخيل طلب 5
+الواحة بقى 5
+~~~
+
+«النخيل» فضل 4: الأب ماسك القيمة، ورفض. و «الواحة» بقى 5 لوحده.
+
+- [[value !== undefined]]: الأب بعت قيمة؟ يبقى هو صاحبها.
+- [[if (!isControlled)]]: الـ state الداخلية بتتغيّر لما تكون هي المستخدمة بس.
+- [[onValueChange?.(next)]]: في الحالتين. واللي مش عايز يعرف ميبعتهاش.
+
+---
+
+## ٢. طلّعها في hook
+
+الأربع سطور دول هيتكرروا في كل component. حطهم مرة:
+
+~~~react 200 App.jsx
+import { useState } from 'react'
+import { useControllable } from './useControllable'
+
+function Counter({ value, defaultValue = 1, onValueChange }) {
+  const [count, setCount] = useControllable(value, defaultValue, onValueChange)
+  return <button onClick={() => setCount(count + 1)}>{count} أفراد</button>
+}
+
+export default function App() {
+  const [people, setPeople] = useState(2)
+
+  return (
+    <main>
+      <p>لوحده: <Counter /></p>
+      <p>مع الأب: <Counter value={people} onValueChange={setPeople} /> بـ {people * 200} جنيه</p>
+    </main>
+  )
+}
+//// useControllable.js
+import { useState } from 'react'
+
+export function useControllable(value, defaultValue, onChange) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+
+  function setValue(next) {
     if (!isControlled) setInner(next)
     onChange?.(next)
   }
-  return [current, setValue] as const
+
+  return [isControlled ? value : inner, setValue]
 }
-type ToggleProps = { checked?: boolean; defaultChecked?: boolean; onCheckedChange?: (checked: boolean) => void; label: string }
-export function Toggle({ checked, defaultChecked = false, onCheckedChange, label }: ToggleProps) {
-  const [on, setOn] = useControllableState({ value: checked, defaultValue: defaultChecked, onChange: onCheckedChange })
-  return <button role="switch" aria-checked={on} onClick={() => setOn(!on)}>{label}</button>
-}
-// <Toggle label="Wi-Fi" defaultChecked />                        uncontrolled
-// <Toggle label="Wi-Fi" checked={wifi} onCheckedChange={setWifi} />  controlled
-// <Toggle label="Locked" checked={false} />                       الأب رافض أي تغيير`,
-          try: R`استخدم Toggle بالتلات أشكال في صفحة واحدة، ودوس على كل واحد. بعدين اعمل الـ [[Tabs]] من الدرس اللي فات يقبل [[value]] و [[onValueChange]] بنفس الـ hook، وخلي الأب يحط التاب في state ويعرضه. وأخيرًا اعمل Toggle بيبدأ [[checked={undefined}]] وبعدين يبقى true، وشوف إيه اللي بيحصل.`,
-          flag: "script",
-          deep: {
-            why: R`component بيمسك الـ state بتاعته بس مش هيعرف الأب يتحكم فيه (يفتح الـ accordion من زرار برا، أو يحفظ التاب في الـ URL). و component controlled بس بيجبر كل مستخدم يكتب [[useState]] حتى لو مش محتاجها. الاتنين مع بعض هو الـ API اللي Radix و shadcn و MUI بيستخدموه، وبيسألوا عليه في انترفيوهات الـ frontend.`,
-            how: R`[[isControlled]] بيتحسب كل render: [[value !== undefined]]. controlled: الـ component بيعرض [[value]] ومبيلمسش state داخلية، و [[setValue]] بينادي [[onChange]] بس. لو الأب محدّثش الـ state (زي «Locked»)، القيمة مبتتغيرش، زي [[<input value="x">]] من غير onChange بالظبط. uncontrolled: بيحدّث [[inner]] وبينادي onChange لو موجودة (عشان الأب يعرف من غير ما يتحكم).
+~~~
 
-التسمية المتعارف عليها: [[value]] و [[defaultValue]] و [[onValueChange]]، أو [[checked]] و [[defaultChecked]] و [[onCheckedChange]]، أو [[open]] و [[defaultOpen]] و [[onOpenChange]]. الـ [[onXChange]] بتاخد القيمة الجديدة نفسها مش event.
+و [[Tabs]] بتاع درس «compound components» بيتغير فيها سطرين. الأجزاء زي ما هي:
 
-التحويل من uncontrolled لـ controlled وهو شغال (value كانت undefined وبقت قيمة) مشكلة: الـ state الداخلية كانت ماشية لوحدها وفجأة اتجاهلت. React بتحذّر في [[<input>]] من ده، والمكتبات بتطبع warning زيه. القرار بيتاخد مرة في أول render: الأب يبعت [[value]] دايمًا (حتى لو [[false]] أو [['']]) أو ميبعتهاش أبدًا.
+~~~jsx src/Tabs.jsx
+export function Tabs({ value, defaultValue, onValueChange, children }) {
+  const [active, setActive] = useControllable(value, defaultValue, onValueChange)
+~~~
 
-و [[defaultValue]] بيتقري مرة واحدة: لو غيّرته بعدين مش هيحصل حاجة، زي [[useState(initial)]]. عشان تعمل reset لقيمة جديدة، غيّر الـ [[key]].`,
-            when: R`أي component قابل لإعادة الاستخدام بيمسك قيمة: inputs مخصوصة، و toggles، و tabs، و accordions، و dialogs (open)، و selects، و date pickers. في component بتستخدمه مرة في صفحة واحدة، مش محتاج الاتنين.`,
-            mistakes: R`[[value ?? inner]] بدل [[value !== undefined]]: [[null]] من الأب بتتعامل كـ «مش controlled». و component بينسخ [[value]] في state داخلية ([[useState(value)]]) ويحاول يزامنها بـ effect: القيمتين بيختلفوا. و [[onChange]] مبيتناداش في الـ uncontrolled mode، فالأب ميعرفش. و [[value={user?.name}]] بتبدأ undefined وبعدين نص، فالـ component بيتحوّل من uncontrolled لـ controlled. وسؤال انترفيو: «صمم API لـ Accordion» والإجابة الكويسة فيها compound components مع open و defaultOpen و onOpenChange.`
-          },
-          teach: R`## الفكرة: hook واحد بيقرر مين صاحب القيمة
-
-[[useControllableState]] بيشتغل زي [[useState]]، بس بيبص الأول: الأب بعت [[value]]؟ يبقى الأب هو صاحب القيمة (controlled) والـ component بيعرضها وبس. مبعتش؟ يبقى الـ component بيمسكها بنفسه (uncontrolled) بادئًا من [[defaultValue]]. و [[Toggle]] مثال بيستخدمه.
-
-اتشغّل في Vitest 5 + Testing Library + user-event (React 19.3): الـ ٣ toggles اللي في التعليقات في صفحة واحدة، وحالة التحويل من undefined لـ true، و Tabs controlled من الـ solCode.
+كده زرار برّه التابات يقدر يفتح «خلصوا»: [[<Tabs value={tab} onValueChange={setTab}>]].
 
 ---
 
-## ١. الـ hook
+## ٣. [[null]] قيمة، و [[undefined]] لأ
 
-~~~text المثال
-export function useControllableState<T>({ value, defaultValue, onChange }: { value?: T; defaultValue: T; onChange?: (v: T) => void }) {
-~~~
+«لسه مقيّمش» عند الأب [[null]]. اختار 3، ودوس «امسح»:
 
-- [[<T>]]: generic. [[T]] اسم لنوع لسه مش معروف، بيتحدد من الاستخدام: مع Toggle بيبقى [[boolean]]، مع Tabs [[string]]. فالـ hook واحد لأي نوع.
-- [[value?: T]]: الـ [[?]] يعني الـ prop اختيارية، ممكن تبقى [[undefined]].
-- [[onChange?: (v: T) => void]]: دالة اختيارية بتاخد القيمة الجديدة.
+~~~react 210 صلّح سطر واحد App.jsx
+import { useState } from 'react'
 
-~~~text المثال
-const [inner, setInner] = useState(defaultValue)
-const isControlled = value !== undefined
-const current = isControlled ? value : inner
-~~~
+function Mood({ value, defaultValue = null, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const mood = value ?? inner
 
-- [[inner]]: state داخلية. موجودة دايمًا (الـ hooks لازم تتنادى بنفس الترتيب كل render)، بس مستخدمة في الوضع الـ uncontrolled بس.
-- [[value !== undefined]]: ده التعريف بالظبط. [[false]] و [[0]] و [['']] كلهم قيم، يعني controlled. [[undefined]] بس معناها «الأب مش بيتحكم».
-- [[current]]: اللي هيتعرض: قيمة الأب، أو الداخلية.
+  function pick(next) {
+    if (value == null) setInner(next)
+    onValueChange?.(next)
+  }
 
-~~~text المثال
-function setValue(next: T) {
-  if (!isControlled) setInner(next)
-  onChange?.(next)
+  return <p>{[1, 2, 3].map(n => <button key={n} aria-pressed={mood === n} onClick={() => pick(n)}>{n}</button>)} المختار: {mood ?? 'لسه'}</p>
 }
-return [current, setValue] as const
-~~~
 
-- [[if (!isControlled) setInner(next)]]: في الـ uncontrolled بس حدّث الداخلية. في الـ controlled ملناش دعوة، الأب هو اللي يقرر.
-- [[onChange?.(next)]]: [[?.]] مع دالة: ناديها لو موجودة، ولو [[undefined]] متعملش حاجة. وبتتنادى في الحالتين، عشان الأب يعرف حتى لو مش متحكم.
-- [[as const]]: من غيرها TypeScript هيفهم الـ array إنها «array فيها T أو دالة» من غير ترتيب. [[as const]] بيخليها tuple: الأول [[T]] والتاني دالة، زي [[useState]] بالظبط.
+export default function App() {
+  const [mood, setMood] = useState(null)
 
-## ٢. Toggle
-
-~~~text المثال
-type ToggleProps = { checked?: boolean; defaultChecked?: boolean; onCheckedChange?: (checked: boolean) => void; label: string }
-export function Toggle({ checked, defaultChecked = false, onCheckedChange, label }: ToggleProps) {
-  const [on, setOn] = useControllableState({ value: checked, defaultValue: defaultChecked, onChange: onCheckedChange })
-  return <button role="switch" aria-checked={on} onClick={() => setOn(!on)}>{label}</button>
+  return (
+    <main>
+      <Mood value={mood} onValueChange={setMood} />
+      <button onClick={() => setMood(null)}>امسح</button> عند الأب: {mood ?? 'لسه'}
+    </main>
+  )
 }
 ~~~
 
-- الأسماء المتعارف عليها: [[checked]] و [[defaultChecked]] و [[onCheckedChange]] (زي Radix).
-- [[defaultChecked = false]]: قيمة افتراضية للـ prop لو مجتش.
-- بنترجم أسماء Toggle لأسماء الـ hook: [[value: checked]] إلخ.
-- [[role="switch"]] و [[aria-checked]]: قارئ الشاشة بيقول «Wi-Fi, switch, on».
-- [[setOn(!on)]]: [[!]] بيقلب الـ boolean.
-
-## ٣. التلات استخدامات (التعليقات)
-
-~~~text المثال
-<Toggle label="Wi-Fi" defaultChecked />                        uncontrolled
-<Toggle label="Wi-Fi" checked={wifi} onCheckedChange={setWifi} />  controlled
-<Toggle label="Locked" checked={false} />                       الأب رافض أي تغيير
-~~~
-
-[[defaultChecked]] لوحدها من غير قيمة = [[defaultChecked={true}]]. رسمناهم في صفحة واحدة (الأول اسمه Free عشان نفرّقهم، والأب عنده [[wifi]] state) ودوسنا على كل واحد:
-
-~~~text الناتج (Vitest)
-start          Free=true  Wi-Fi=false Locked=false
-click Free     Free=false Wi-Fi=false Locked=false
-click Wi-Fi    Free=false Wi-Fi=true  Locked=false
-click Locked   Free=false Wi-Fi=true  Locked=false
-parent wifi=false | parent wifi=true | Locked asked true
-~~~
-
-- Free: اتقلب لوحده، والأب معملش render (في الـ log [[parent wifi]] اتطبع مرتين بس: أول مرة، وبعد دوسة Wi-Fi).
-- Wi-Fi: الدوسة نادت [[setWifi(true)]]، الأب اترسم بـ [[wifi=true]]، وبعت [[checked={true}]].
-- Locked: الدوسة نادت onCheckedChange بـ [[true]] ([[Locked asked true]]، ضفنا الدالة دي للتجربة)، بس الأب مغيّرش حاجة، فالقيمة فضلت false. زي [[<input value="x">]] من غير onChange.
-
-## ٤. من undefined لـ true
-
-Toggle بـ [[checked={c}]] و [[c]] بتبدأ [[undefined]]، وزرار في الأب بيخليها [[true]]:
-
-~~~text الناتج (Vitest)
-uncontrolled click -> true
-again -> false
-parent sends true -> true
-click (controlled, no onChange) -> true
-~~~
-
-- أول دوستين: uncontrolled، اتقلب عادي.
-- الأب بعت [[true]]: الـ component بقى controlled وبيعرض قيمة الأب، والـ [[inner]] اتنست.
-- الدوسة بعدها: مفيش تغيير، لأن مفيش onChange والأب ماسك [[true]].
-
-مفيش crash، بس الـ component غيّر سلوكه في النص. عشان كده القرار يتاخد من أول render: [[value]] دايمًا أو أبدًا.
+الأب «لسه»، والمختار 3. [[??]] شافت [[null]] فراحت للقيمة الداخلية القديمة. خلّيهم [[value !== undefined ? value : inner]] و [[value === undefined]]. نفس الكلام على [[0]] و [['']] و [[false]] لو كتبت [[value || inner]].
 
 ---
 
-## ٥. Tabs controlled (الـ solCode)
+## ٤. قرّر من أول رسمة
 
-~~~text solCode
-export function Tabs({ value, defaultValue = '', onValueChange, children }: {
-  value?: string; defaultValue?: string; onValueChange?: (v: string) => void; children: ReactNode
-}) {
-  const [active, setActive] = useControllableState({ value, defaultValue, onChange: onValueChange })
-  return <Ctx value={{ active, setActive, baseId: useId() }}><div>{children}</div></Ctx>
-}
+~~~jsx البيانات لسه بتحمّل
+<Rating label="النخيل" value={visit?.stars} onValueChange={saveStars} />
 ~~~
 
-نفس Tabs بتاع درس compound components، بس [[useState(defaultValue)]] اتبدلت بالـ hook، والباقي (الـ context والأجزاء) زي ما هو. و [[T]] هنا [[string]].
+قبل ما [[visit]] توصل، [[value]] بـ [[undefined]]: الـ component فاكر نفسه لوحده. المريض يختار 2، فتتسجّل جوه. وبعد ثانية البيانات توصل بـ 5، والـ 2 تختفي من الشاشة.
 
-~~~text solCode
-function OrdersPage() {
-  const [tab, setTab] = useState('orders')
-  return <Tabs value={tab} onValueChange={setTab}>...</Tabs>
-}
-~~~
+الأب بيمسك القيمة؟ يبقى يبعتها من أول رسمة: [[value={visit?.stars ?? 0}]]. أو استنى البيانات، وبعدها ارسم.
 
-[[onValueChange={setTab}]]: الـ setter نفسه بياخد القيمة الجديدة، فبيتبعت على طول. ضفنا [[<output>{tab}</output>]] ودوسنا Returns:
+و [[defaultValue]] العكس: بتتقري مرة واحدة، وتغييرها بعد كده ملوش أثر. عايز تبدأ من جديد بقيمة جديدة؟ غيّر الـ [[key]].
 
-~~~text الناتج (Vitest)
-parent state: returns selected: Returns
-~~~
+---
 
-الأب عارف التاب المختار، ويقدر يحطه في الـ URL مثلًا (درس URL state).
+## ٥. سمّيها بالأسامي المعروفة
+
+| القيمة | الأب ماسكها | البداية بس | لما تتغيّر |
+|---|---|---|---|
+| قيمة مختارة | [[value]] | [[defaultValue]] | [[onValueChange]] |
+| آه أو لأ | [[checked]] | [[defaultChecked]] | [[onCheckedChange]] |
+| مفتوح أو مقفول | [[open]] | [[defaultOpen]] | [[onOpenChange]] |
+
+دي أسامي Radix، واللي بعدك هيعرفها من غير ما يفتح ملفك. [[onValueChange]] بتاخد **القيمة**، فـ [[onValueChange={setStars}]] شغالة على طول. و [[onChange]] الناس متوقعة منها event.
+
+ولو كل اللي جواك [[<input>]] واحد، مفيش hook: مرّر الـ props بـ [[{...props}]]، والـ input بيعرف الطريقتين.
 
 ---
 
 ## الخلاصة
 
-| الأب بعت | الوضع | الضغطة بتعمل |
-|---|---|---|
-| [[defaultValue]] بس | uncontrolled | تحدّث الداخلية + تنادي onChange لو موجودة |
-| [[value]] + [[onChange]] | controlled | تنادي onChange، والأب يحدّث |
-| [[value]] من غير onChange | controlled ثابت | ولا حاجة تتغير |
+- متنسخش [[value]] في [[useState]].
+- [[value !== undefined]]: الأب صاحب القيمة. غير كده الـ state الداخلية.
+- [[onValueChange]] بتتنادى في الحالتين، بالقيمة.
+- الأب يبعت [[value]] من أول رسمة لآخرها، أو ميبعتهاش خالص.
 
-- [[value !== undefined]] هو الاختبار، مش [[??]].
-- [[defaultValue]] بيتقري مرة واحدة. ولـ reset غيّر الـ [[key]].
-- التسمية: [[value / defaultValue / onValueChange]]، و [[checked]] و [[open]] بنفس الشكل.`,
-          lines: [
-            R`[[useState]] هو اللي هيشيل القيمة لما الأب ميبعتش [[value]]، يعني الوضع الـ uncontrolled اللي الـ component فيه ماسك القيمة بنفسه.`,
-            R`hook عام ينفع لأي component (Toggle و Tabs و Select...) عايز يشتغل بالطريقتين زي [[<input>]] العادي. [[<T>]] generic عشان القيمة تبقى boolean أو string أو أي نوع. [[value]] و [[onChange]] اختياريين (عليهم [[?]])، و [[defaultValue]] إجباري عشان دايمًا يبقى فيه قيمة نبدأ بيها.`,
-            R`القيمة الداخلية، بتبدأ من [[defaultValue]] في أول render بس. بيتنادى دايمًا حتى لو الـ component controlled، لأن الـ hooks لازم تتنادى بنفس الترتيب في كل render، فمينفعش يتحط جوه [[if]].`,
-            R`لو الأب بعت [[value]] (حتى لو [[false]] أو [[0]]) يبقى هو اللي ماسك القيمة. بنقارن بـ [[undefined]] مش بـ [[!value]] لأن [[false]] قيمة حقيقية لـ Toggle مقفول. وبيتحسب كل render، فمتخليش الأب يبدّل بين إنه يبعت [[value]] وميبعتهاش في نص عمر الـ component، زي ما React بيحذّر في الـ input.`,
-            R`القيمة اللي هتتعرض فعلًا: لو controlled بتاعة الأب، غير كده الداخلية. في الوضع الـ controlled الـ [[inner]] بتفضل موجودة بس محدش بيبص عليها.`,
-            R`الدالة اللي الـ component هينادي عليها لما المستخدم يغيّر حاجة، بدل ما ينادي [[setInner]] أو [[onChange]] مباشرة ويحتار هو في أنهي وضع.`,
-            R`في الوضع الـ uncontrolled بس بنحدّث القيمة الداخلية فيحصل re-render. في الوضع الـ controlled مبنلمسهاش: الأب هو اللي يقرر يغيّر [[value]] ولا لأ، ولو مغيّرهاش الشاشة مش هتتغير، زي input بـ [[value]] من غير [[onChange]].`,
-            R`بنبلّغ الأب بالقيمة الجديدة في الحالتين. [[?.]] لأن [[onChange]] اختياري: لو الأب مبعتهوش مبنناديش حاجة، بدل ما نرمي «onChange is not a function».`,
-            R`قفلة [[setValue]].`,
-            R`بيرجّع array بنفس شكل [[useState]] (القيمة وبعدها دالة التغيير)، فالـ component يستخدمه كأنه useState عادي. [[as const]] بيخلي TypeScript يعرف إنه tuple: الأول [[T]] والتاني دالة، بدل array كل عنصر فيها نوعه خليط من الاتنين.`,
-            R`قفلة الـ hook.`,
-            R`الـ props بالأسماء اللي مكتبات زي Radix متعودة عليها: [[checked]] للـ controlled، و [[defaultChecked]] للـ uncontrolled، و [[onCheckedChange]] للتبليغ، و [[label]] النص. نفس التسمية بتخلي اللي بيستخدم الـ component يفهمه من غير ما يقرا الكود.`,
-            R`الـ component نفسه. [[defaultChecked = false]] قيمة افتراضية لو الأب مبعتش لا [[checked]] ولا [[defaultChecked]]، فالـ Toggle يبدأ مقفول.`,
-            R`بيترجم أسماء الـ Toggle لأسماء الـ hook ([[checked]] تبقى [[value]] وهكذا) وياخد [[on]] و [[setOn]]. كده منطق «مين ماسك القيمة» اتكتب مرة واحدة في الـ hook، والـ Toggle بيستخدمه كأنه useState.`,
-            R`زرار بـ [[role="switch"]] و [[aria-checked]]، فقارئ الشاشة يقول إنه switch شغال أو مقفول بدل «button» وبس. و [[onClick]] بياخد دالة بتقلب القيمة الحالية؛ في الوضع الـ controlled ده بينادي [[onCheckedChange]] بس والأب يقرر.`,
-            R`قفلة [[Toggle]].`,
-          ],
-          sol: R`الـ uncontrolled بيتقلب لوحده. الـ controlled بيتقلب لأن الأب بيحدّث [[wifi]]، ولو حطيت [[console.log(wifi)]] في الأب هتشوفه بيتغير. الـ Locked مبيتقلبش أبدًا: الضغطة بتنادي onCheckedChange (مش موجودة) والقيمة جاية من الأب ثابتة false. (ده متجرّب في اختبار بـ user-event.)
+---
 
-Tabs controlled: [[const [value, setValue] = useControllableState({ value: props.value, defaultValue: props.defaultValue ?? '', onChange: props.onValueChange })]] وبعدين تحط [[value]] و [[setValue]] في الـ context بدل الـ useState.
+## للرجوع
 
-التحويل من undefined لـ true: أول render كان uncontrolled، ولو المستخدم داس القيمة الداخلية اتغيرت، وبعدين الأب بعت true فالـ component بقى يعرض true ويتجاهل الداخلية. مفيش crash، بس السلوك مربك، وده سبب الـ warning في المكتبات.`,
-          solCode: R`export function Tabs({ value, defaultValue = '', onValueChange, children }: {
-  value?: string; defaultValue?: string; onValueChange?: (v: string) => void; children: ReactNode
-}) {
-  const [active, setActive] = useControllableState({ value, defaultValue, onChange: onValueChange })
-  return <Ctx value={{ active, setActive, baseId: useId() }}><div>{children}</div></Ctx>
+### controlled دي عن حاجة واحدة، مش عن الـ component كله
+
+[[Rating]] ممكن الأب يمسك نجومه، ويسيبله هو «الماوس فوق أنهي نجمة». اسأل السؤال لكل state لوحدها: حد برّه محتاجها؟
+
+### بالأنواع
+
+~~~ts src/useControllable.ts
+import { useState } from 'react'
+
+export function useControllable<T>(value: T | undefined, defaultValue: T, onChange?: (next: T) => void) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+
+  function setValue(next: T) {
+    if (!isControlled) setInner(next)
+    onChange?.(next)
+  }
+
+  return [isControlled ? value : inner, setValue] as const
 }
-// الأب:
-function OrdersPage() {
-  const [tab, setTab] = useState('orders')
-  return <Tabs value={tab} onValueChange={setTab}>...</Tabs>
-}`
+~~~
+
+[[as const]] بتقول لـ TypeScript إن الترتيب ثابت: الأولى قيمة والتانية دالة.
+
+### [[setValue(old => old + 1)]] مش شغالة هنا
+
+الـ hook ده بياخد قيمة بس. في الـ controlled مفيش قيمة قديمة عنده غير اللي في الرسمة دي.`,
+          lines: [
+            R`الـ state الداخلية وحالة الأب.`,
+            R`بياخد [[checked]] من الأب، أو [[defaultChecked]] للبداية بس.`,
+            R`دي بتتستخدم لو الأب مبعتش [[checked]].`,
+            R`الأب بعت؟ خد بتاعته. مبعتش؟ خد الداخلية.`,
+            R`لما حد يدوس على المفتاح.`,
+            R`الداخلية بتتغيّر لما الأب مش ماسك بس.`,
+            R`قول للأب القيمة الجديدة، لو مستني يعرف.`,
+            R`قفلة [[handleClick]].`,
+            R`زرار نوعه مفتاح، وحالته بتتقال في [[aria-checked]].`,
+            R`قفلة [[Toggle]].`,
+            R`الشاشة اللي بتستخدمه مرتين.`,
+            R`الرسايل عند الأب، عشان زرار تاني بيقفلها.`,
+            R`من هنا شكل الصفحة.`,
+            R`العنصر اللي حوالين الكل.`,
+            R`لوحده: بيبدأ شغال ويتصرف.`,
+            R`الأب ماسكه: القيمة منه، والتغيير بيرجعله.`,
+            R`زرار برّه المفتاح بيغيّره.`,
+            R`قفلة [[<main>]].`,
+            R`قفلة القوس بتاع [[return]].`,
+            R`قفلة [[App]].`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**مين يمسك القيمة؟** لكل واحدة: [[value]] ولا [[defaultValue]]؟ وليه؟ (من قسم ١ و ٤ و ٥)
+
+1. تقييم في آخر الصفحة، وبيتبعت مع الفورم مرة.
+2. الفرع المختار في الهيدر، والجدول تحت بيتصفّى بيه.
+3. accordion في صفحة الأسئلة.
+4. نفس الـ accordion، وزرار فوق «افتح الكل».
+5. اسم المريض في شاشة تعديل، ولسه بيتحمّل.`,
+              done: R`٥ إجابات، وواحدة منهم «يا إما كده يا إما كده» بشرط.`,
+              sol: R`| | الاختيار | ليه |
+|---|---|---|
+| 1 | [[defaultValue]] | محدش محتاجها قبل الإرسال |
+| 2 | [[value]] | الجدول بيقراها دلوقتي |
+| 3 | [[defaultOpen]] أو ولا حاجة | كل سؤال في حاله |
+| 4 | [[open]] | زرار برّه بيغيّرها |
+| 5 | [[value={patient?.name ?? '']]، أو [[defaultValue]] بعد ما البيانات توصل | المهم إنها متبدأش [[undefined]] وبعدين تبقى قيمة |
+
+**الغلطة الشائعة:** كله [[value]] «عشان أضمن». كل حرف هيرسم الأب، وهتكتب state لحاجة محدش بيقراها.` },
+            { lvl: "تطبيق", t: R`**[[Stepper]] ماسك قيمته لوحده.** الأب بيبعتله [[value={chairs}]] ومش سامع. خلّيه يشتغل بالطريقتين من غير ما تلمس [[App.jsx]]. (من قسم ١)`,
+              done: R`الأكواب بتزيد لوحدها. والكراسي بتقف عند 4 لأن الأب بيرفض، و «صفّر» بترجّعها 0.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { Stepper } from './Stepper'
+
+export default function App() {
+  const [chairs, setChairs] = useState(2)
+
+  return (
+    <main>
+      <Stepper label="أكواب" defaultValue={1} />
+      <Stepper label="كراسي" value={chairs} onValueChange={n => n <= 4 && setChairs(n)} />
+      <button id="reset" onClick={() => setChairs(0)}>صفّر الكراسي</button>
+    </main>
+  )
+}
+//// Stepper.jsx
+import { useState } from 'react'
+
+export function Stepper({ label, defaultValue = 0 }) {
+  const [count, setCount] = useState(defaultValue)
+
+  return (
+    <p>
+      {label}: <button aria-label={'أقل ' + label} onClick={() => setCount(count - 1)}>-</button>{' '}
+      <output>{count}</output>{' '}
+      <button aria-label={'أكتر ' + label} onClick={() => setCount(count + 1)}>+</button>
+    </p>
+  )
+}`,
+                checks: [
+                  { say: R`الأكواب شغالة لوحدها من 1`, run: R`const out = () => $$('main output').map(x => x.textContent.trim()), plus = i => $$('main button')[i * 2 + 1], minus = i => $$('main button')[i * 2]; if (out()[0] !== '1') return false; await click(plus(0)); await click(plus(0)); await click(minus(0)); return out()[0] === '2'` },
+                  { say: R`الكراسي بتبدأ من قيمة الأب، وبتقف عند 4`, run: R`const out = () => $$('main output').map(x => x.textContent.trim()), plus = i => $$('main button')[i * 2 + 1], minus = i => $$('main button')[i * 2]; if (out()[1] !== '2') return false; await click(plus(1)); const a = out()[1]; await click(plus(1)); await click(plus(1)); return a === '3' && out()[1] === '4'` },
+                  { say: R`«صفّر» بتوصل، و 0 قيمة عادية`, run: R`const out = () => $$('main output').map(x => x.textContent.trim()), plus = i => $$('main button')[i * 2 + 1], minus = i => $$('main button')[i * 2]; await click(plus(1)); await click('#reset'); const a = out()[1]; await click(plus(1)); const c = out()[1]; await click('#reset'); return a === '0' && c === '1' && out()[1] === '0'` },
+                  { say: R`بيقول القيمة الجديدة في الحالتين`, run: R`const got = []; const r = await render(el('main', {}, el('Stepper', { label: 'أ', defaultValue: 7, onValueChange: v => got.push('أ' + v) }), el('Stepper', { label: 'ب', value: 3, onValueChange: v => got.push('ب' + v) }))); const b = [...r.querySelectorAll('button')]; await click(b[1]); await click(b[2]); return got.join() === 'أ8,ب2' && [...r.querySelectorAll('output')].map(x => x.textContent.trim()).join() === '8,3'` },
+                  { say: R`ومن غير [[onValueChange]] مبيقعش`, run: R`const r = await render(el('main', {}, el('Stepper', { label: 'أ' }))); await click([...r.querySelectorAll('button')][1]); return errors().length === 0 && r.querySelector('output').textContent.trim() === '1'` }
+                ],
+                bad: [
+                  { why: "نسخة من [[value]] في الـ state", code: R`import { useState } from 'react'
+import { Stepper } from './Stepper'
+
+export default function App() {
+  const [chairs, setChairs] = useState(2)
+
+  return (
+    <main>
+      <Stepper label="أكواب" defaultValue={1} />
+      <Stepper label="كراسي" value={chairs} onValueChange={n => n <= 4 && setChairs(n)} />
+      <button id="reset" onClick={() => setChairs(0)}>صفّر الكراسي</button>
+    </main>
+  )
+}
+//// Stepper.jsx
+import { useState } from 'react'
+
+export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(value ?? defaultValue)
+  const count = inner
+
+  function change(next) {
+    setInner(next)
+    onValueChange?.(next)
+  }
+
+  return (
+    <p>
+      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      <output>{count}</output>{' '}
+      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+    </p>
+  )
+}` },
+                  { why: "0 بتتفهم «مفيش»", code: R`import { useState } from 'react'
+import { Stepper } from './Stepper'
+
+export default function App() {
+  const [chairs, setChairs] = useState(2)
+
+  return (
+    <main>
+      <Stepper label="أكواب" defaultValue={1} />
+      <Stepper label="كراسي" value={chairs} onValueChange={n => n <= 4 && setChairs(n)} />
+      <button id="reset" onClick={() => setChairs(0)}>صفّر الكراسي</button>
+    </main>
+  )
+}
+//// Stepper.jsx
+import { useState } from 'react'
+
+export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = Boolean(value)
+  const count = isControlled ? value : inner
+
+  function change(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return (
+    <p>
+      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      <output>{count}</output>{' '}
+      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+    </p>
+  )
+}` },
+                  { why: "[[onValueChange]] للـ controlled بس", code: R`import { useState } from 'react'
+import { Stepper } from './Stepper'
+
+export default function App() {
+  const [chairs, setChairs] = useState(2)
+
+  return (
+    <main>
+      <Stepper label="أكواب" defaultValue={1} />
+      <Stepper label="كراسي" value={chairs} onValueChange={n => n <= 4 && setChairs(n)} />
+      <button id="reset" onClick={() => setChairs(0)}>صفّر الكراسي</button>
+    </main>
+  )
+}
+//// Stepper.jsx
+import { useState } from 'react'
+
+export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const count = isControlled ? value : inner
+
+  function change(next) {
+    if (isControlled) onValueChange?.(next)
+    else setInner(next)
+  }
+
+  return (
+    <p>
+      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      <output>{count}</output>{' '}
+      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+    </p>
+  )
+}` },
+                  { why: "بينادي من غير ما يسأل موجودة ولا لأ", code: R`import { useState } from 'react'
+import { Stepper } from './Stepper'
+
+export default function App() {
+  const [chairs, setChairs] = useState(2)
+
+  return (
+    <main>
+      <Stepper label="أكواب" defaultValue={1} />
+      <Stepper label="كراسي" value={chairs} onValueChange={n => n <= 4 && setChairs(n)} />
+      <button id="reset" onClick={() => setChairs(0)}>صفّر الكراسي</button>
+    </main>
+  )
+}
+//// Stepper.jsx
+import { useState } from 'react'
+
+export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const count = isControlled ? value : inner
+
+  function change(next) {
+    if (!isControlled) setInner(next)
+    onValueChange(next)
+  }
+
+  return (
+    <p>
+      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      <output>{count}</output>{' '}
+      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+    </p>
+  )
+}` },
+                  { why: "controlled وبس", code: R`import { useState } from 'react'
+import { Stepper } from './Stepper'
+
+export default function App() {
+  const [chairs, setChairs] = useState(2)
+
+  return (
+    <main>
+      <Stepper label="أكواب" defaultValue={1} />
+      <Stepper label="كراسي" value={chairs} onValueChange={n => n <= 4 && setChairs(n)} />
+      <button id="reset" onClick={() => setChairs(0)}>صفّر الكراسي</button>
+    </main>
+  )
+}
+//// Stepper.jsx
+import { useState } from 'react'
+
+export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const count = isControlled ? value : inner
+
+  function change(next) {
+    onValueChange?.(next)
+  }
+
+  return (
+    <p>
+      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      <output>{count}</output>{' '}
+      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+    </p>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { Stepper } from './Stepper'
+
+export default function App() {
+  const [chairs, setChairs] = useState(2)
+
+  return (
+    <main>
+      <Stepper label="أكواب" defaultValue={1} />
+      <Stepper label="كراسي" value={chairs} onValueChange={n => n <= 4 && setChairs(n)} />
+      <button id="reset" onClick={() => setChairs(0)}>صفّر الكراسي</button>
+    </main>
+  )
+}
+//// Stepper.jsx
+import { useState } from 'react'
+
+function useControllable(value, defaultValue, onChange) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  return [isControlled ? value : inner, next => { if (!isControlled) setInner(next); onChange?.(next) }]
+}
+
+export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
+  const [count, change] = useControllable(value, defaultValue, onValueChange)
+
+  return (
+    <p>
+      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      <output>{count}</output>{' '}
+      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+    </p>
+  )
+}`,
+                  R`import { useState } from 'react'
+import { Stepper } from './Stepper'
+
+export default function App() {
+  const [chairs, setChairs] = useState(2)
+
+  return (
+    <main>
+      <Stepper label="أكواب" defaultValue={1} />
+      <Stepper label="كراسي" value={chairs} onValueChange={n => n <= 4 && setChairs(n)} />
+      <button id="reset" onClick={() => setChairs(0)}>صفّر الكراسي</button>
+    </main>
+  )
+}
+//// Stepper.jsx
+import { useState } from 'react'
+
+export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const count = isControlled ? value : inner
+
+  function change(next) {
+    setInner(next)
+    if (onValueChange) onValueChange(next)
+  }
+
+  return (
+    <p>
+      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      <output>{count}</output>{' '}
+      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+    </p>
+  )
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { useState } from 'react'
+import { Stepper } from './Stepper'
+
+export default function App() {
+  const [chairs, setChairs] = useState(2)
+
+  return (
+    <main>
+      <Stepper label="أكواب" defaultValue={1} />
+      <Stepper label="كراسي" value={chairs} onValueChange={n => n <= 4 && setChairs(n)} />
+      <button id="reset" onClick={() => setChairs(0)}>صفّر الكراسي</button>
+    </main>
+  )
+}
+//// Stepper.jsx
+import { useState } from 'react'
+
+export function Stepper({ label, value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const count = isControlled ? value : inner
+
+  function change(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return (
+    <p>
+      {label}: <button aria-label={'أقل ' + label} onClick={() => change(count - 1)}>-</button>{' '}
+      <output>{count}</output>{' '}
+      <button aria-label={'أكتر ' + label} onClick={() => change(count + 1)}>+</button>
+    </p>
+  )
+}
+~~~
+
+- الـ [[JSX]] متغيرش غير إن [[setCount]] بقت [[change]]. القرار كله في التلات سطور الأولى.
+- [[value={chairs}]] و [[chairs]] بـ 0: لسه controlled، عشان بنقارن بـ [[undefined]] مش بنسأل «فيه قيمة؟».
+- **الغلطة الشائعة:** [[useState(value ?? defaultValue)]]. أول رسمة صح، فبتفتكرها خلصت. و «صفّر» مش بتوصل.` },
+            { lvl: "تطبيق", t: R`**«اقفل الملاحظات» مبتقفلش.** افتح «ملاحظات الدكتور»، ودوس الزرار اللي تحت: لسه مفتوحة. وعند الأب [[open]] بقت [[false]] فعلًا. العطل في [[Notes]]. (من قسم ٣)`,
+              done: R`الزرار بيقفلها، و «الحساسية» لسه بتفتح وتقفل لوحدها.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
+  const [inner, setInner] = useState(defaultOpen)
+  const isOpen = open || inner
+
+  function toggle() {
+    setInner(!isOpen)
+    onOpenChange?.(!isOpen)
+  }
+
+  return (
+    <section>
+      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      {isOpen && <p>{children}</p>}
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <Notes title="ملاحظات الدكتور" open={open} onOpenChange={setOpen}>يعيد الأشعة بعد شهر.</Notes>
+      <Notes title="الحساسية" defaultOpen>بنسلين.</Notes>
+      <button id="close" onClick={() => setOpen(false)}>اقفل الملاحظات</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`بتفتح بدوسة، وبتقفل من زرارها`, run: R`const ex = () => $$('main [aria-expanded]').map(b => b.getAttribute('aria-expanded')).join(); if (ex() !== 'false,true') return false; await click($$('main [aria-expanded]')[0]); const a = ex(); await click($$('main [aria-expanded]')[0]); return a === 'true,true' && ex() === 'false,true'` },
+                  { say: R`«اقفل الملاحظات» بتقفلها`, run: R`const ex = () => $$('main [aria-expanded]').map(b => b.getAttribute('aria-expanded')).join(); await click($$('main [aria-expanded]')[0]); const a = ex(); await click('#close'); return a === 'true,true' && ex() === 'false,true' && !text().includes('الأشعة')` },
+                  { say: R`«الحساسية» لوحدها`, run: R`const ex = () => $$('main [aria-expanded]').map(b => b.getAttribute('aria-expanded')).join(); await click($$('main [aria-expanded]')[1]); const a = ex(); await click($$('main [aria-expanded]')[1]); return a === 'false,false' && ex() === 'false,true'` },
+                  { say: R`وبتفتح تاني بعد ما اتقفلت من برّه`, run: R`const ex = () => $$('main [aria-expanded]').map(b => b.getAttribute('aria-expanded')).join(); const b = () => $$('main [aria-expanded]')[0]; await click(b()); await click('#close'); await click(b()); return ex() === 'true,true' && text().includes('الأشعة')` }
+                ],
+                bad: [
+                  { why: "الأب بس: [[defaultOpen]] مبقتش شغالة", code: R`import { useState } from 'react'
+
+function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
+  const [inner, setInner] = useState(defaultOpen)
+  const isControlled = open !== undefined
+  const isOpen = open
+
+  function toggle() {
+    if (!isControlled) setInner(!isOpen)
+    onOpenChange?.(!isOpen)
+  }
+
+  return (
+    <section>
+      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      {isOpen && <p>{children}</p>}
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <Notes title="ملاحظات الدكتور" open={open} onOpenChange={setOpen}>يعيد الأشعة بعد شهر.</Notes>
+      <Notes title="الحساسية" defaultOpen>بنسلين.</Notes>
+      <button id="close" onClick={() => setOpen(false)}>اقفل الملاحظات</button>
+    </main>
+  )
+}` },
+                  { why: "مزامنة بـ effect في اتجاه واحد", code: R`import { useEffect, useState } from 'react'
+
+function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
+  const [inner, setInner] = useState(defaultOpen)
+  useEffect(() => { if (open) setInner(true) }, [open])
+  const isOpen = open || inner
+
+  function toggle() {
+    setInner(!isOpen)
+    onOpenChange?.(!isOpen)
+  }
+
+  return (
+    <section>
+      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      {isOpen && <p>{children}</p>}
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <Notes title="ملاحظات الدكتور" open={open} onOpenChange={setOpen}>يعيد الأشعة بعد شهر.</Notes>
+      <Notes title="الحساسية" defaultOpen>بنسلين.</Notes>
+      <button id="close" onClick={() => setOpen(false)}>اقفل الملاحظات</button>
+    </main>
+  )
+}` },
+                  { why: "الشرط اتقلب", code: R`import { useState } from 'react'
+
+function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
+  const [inner, setInner] = useState(defaultOpen)
+  const isControlled = open === undefined
+  const isOpen = isControlled ? open : inner
+
+  function toggle() {
+    if (!isControlled) setInner(!isOpen)
+    onOpenChange?.(!isOpen)
+  }
+
+  return (
+    <section>
+      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      {isOpen && <p>{children}</p>}
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <Notes title="ملاحظات الدكتور" open={open} onOpenChange={setOpen}>يعيد الأشعة بعد شهر.</Notes>
+      <Notes title="الحساسية" defaultOpen>بنسلين.</Notes>
+      <button id="close" onClick={() => setOpen(false)}>اقفل الملاحظات</button>
+    </main>
+  )
+}` },
+                  { why: "الأب مبقاش يعرف", code: R`import { useState } from 'react'
+
+function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
+  const [inner, setInner] = useState(defaultOpen)
+  const isControlled = open !== undefined
+  const isOpen = isControlled ? open : inner
+
+  function toggle() {
+    if (!isControlled) setInner(!isOpen)
+  }
+
+  return (
+    <section>
+      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      {isOpen && <p>{children}</p>}
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <Notes title="ملاحظات الدكتور" open={open} onOpenChange={setOpen}>يعيد الأشعة بعد شهر.</Notes>
+      <Notes title="الحساسية" defaultOpen>بنسلين.</Notes>
+      <button id="close" onClick={() => setOpen(false)}>اقفل الملاحظات</button>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
+  const [inner, setInner] = useState(defaultOpen)
+  const isOpen = open ?? inner
+
+  function toggle() {
+    if (open === undefined) setInner(!isOpen)
+    onOpenChange?.(!isOpen)
+  }
+
+  return (
+    <section>
+      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      {isOpen && <p>{children}</p>}
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <Notes title="ملاحظات الدكتور" open={open} onOpenChange={setOpen}>يعيد الأشعة بعد شهر.</Notes>
+      <Notes title="الحساسية" defaultOpen>بنسلين.</Notes>
+      <button id="close" onClick={() => setOpen(false)}>اقفل الملاحظات</button>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
+  const [inner, setInner] = useState(defaultOpen)
+  const isControlled = open !== undefined
+  const isOpen = isControlled ? open : inner
+
+  function toggle() {
+    setInner(!isOpen)
+    onOpenChange?.(!isOpen)
+  }
+
+  return (
+    <section>
+      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      {isOpen ? <p>{children}</p> : null}
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <Notes title="ملاحظات الدكتور" open={open} onOpenChange={setOpen}>يعيد الأشعة بعد شهر.</Notes>
+      <Notes title="الحساسية" defaultOpen>بنسلين.</Notes>
+      <button id="close" onClick={() => setOpen(false)}>اقفل الملاحظات</button>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 210 الحل App.jsx
+import { useState } from 'react'
+
+function Notes({ title, open, defaultOpen = false, onOpenChange, children }) {
+  const [inner, setInner] = useState(defaultOpen)
+  const isControlled = open !== undefined
+  const isOpen = isControlled ? open : inner
+
+  function toggle() {
+    if (!isControlled) setInner(!isOpen)
+    onOpenChange?.(!isOpen)
+  }
+
+  return (
+    <section>
+      <button aria-expanded={isOpen} onClick={toggle}>{title}</button>
+      {isOpen && <p>{children}</p>}
+    </section>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <main>
+      <Notes title="ملاحظات الدكتور" open={open} onOpenChange={setOpen}>يعيد الأشعة بعد شهر.</Notes>
+      <Notes title="الحساسية" defaultOpen>بنسلين.</Notes>
+      <button id="close" onClick={() => setOpen(false)}>اقفل الملاحظات</button>
+    </main>
+  )
+}
+~~~
+
+- أول دوسة حطت [[true]] في الاتنين: الأب، و [[inner]]. الزرار رجّع الأب [[false]]، و [[false || true]] بتطلع [[true]].
+- [[open ?? inner]] كانت هتنفع هنا كمان: [[false]] مش [[null]]. بس لو القيمة ممكن تبقى [[null]]، زي نجمة لسه متختارتش، هتقع في نفس العطل. [[!== undefined]] بتنفع في الاتنين.
+- **الغلطة الشائعة:** تصلّحها بـ [[useEffect]] تنسخ [[open]] في [[inner]]. قيمتين لنفس الحاجة، ورسمة زيادة، ولازم تفتكر كل اتجاه.` },
+            { lvl: "تطبيق", t: R`**اختيار المريض بيختفي.** افتح الشاشة، واختار 2، وبعدها دوس «التقييم القديم وصل»: الـ 2 راحت، و «هيتبعت» مكنتش شايفاها أصلًا. صلّح [[App]] بس: اختيار المريض يكسب، ولو مختارش تظهر القديمة. (من قسم ٤)`,
+              done: R`اختار 2 وحمّل: لسه 2 في المكانين. ومن غير اختيار، التحميل بيجيب 5.`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+function Rating({ value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const stars = isControlled ? value : inner
+
+  function pick(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return (
+    <p>
+      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {' '}<output>{stars}</output>
+    </p>
+  )
+}
+
+export default function App() {
+  const [saved, setSaved] = useState()
+
+  return (
+    <main>
+      <Rating value={saved} onValueChange={next => saved !== undefined && setSaved(next)} />
+      <button id="load" onClick={() => setSaved(5)}>التقييم القديم وصل</button>
+      <p>هيتبعت: <b>{saved ?? 0}</b></p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`قبل التحميل: اختيار المريض واصل للأب`, run: R`const st = () => $('main output').textContent.trim() + '/' + $('main b').textContent.trim(), star = n => $$('main button').find(b => b.textContent.trim() === String(n)); if (st() !== '0/0') return false; await click(star(2)); return st() === '2/2'` },
+                  { say: R`التحميل مبيمسحش الاختيار`, run: R`const st = () => $('main output').textContent.trim() + '/' + $('main b').textContent.trim(), star = n => $$('main button').find(b => b.textContent.trim() === String(n)); await click(star(2)); await click('#load'); return st() === '2/2'` },
+                  { say: R`مختارش؟ القديمة بتظهر`, run: R`const st = () => $('main output').textContent.trim() + '/' + $('main b').textContent.trim(), star = n => $$('main button').find(b => b.textContent.trim() === String(n)); await click('#load'); return st() === '5/5'` },
+                  { say: R`وبعد التحميل لسه بيقدر يغيّر`, run: R`const st = () => $('main output').textContent.trim() + '/' + $('main b').textContent.trim(), star = n => $$('main button').find(b => b.textContent.trim() === String(n)); await click('#load'); await click(star(3)); const a = st(); await click(star(1)); return a === '3/3' && st() === '1/1'` },
+                  { say: R`[[Rating]] زي ما هو`, run: R`return /isControlled \? value : inner/.test(src)` }
+                ],
+                bad: [
+                  { why: "قيمة من أول رسمة، بس التحميل بيكسب", code: R`import { useState } from 'react'
+
+function Rating({ value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const stars = isControlled ? value : inner
+
+  function pick(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return (
+    <p>
+      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {' '}<output>{stars}</output>
+    </p>
+  )
+}
+
+export default function App() {
+  const [saved, setSaved] = useState(0)
+
+  return (
+    <main>
+      <Rating value={saved} onValueChange={setSaved} />
+      <button id="load" onClick={() => setSaved(5)}>التقييم القديم وصل</button>
+      <p>هيتبعت: <b>{saved}</b></p>
+    </main>
+  )
+}` },
+                  { why: "[[defaultValue]]: القديمة مبتظهرش", code: R`import { useState } from 'react'
+
+function Rating({ value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const stars = isControlled ? value : inner
+
+  function pick(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return (
+    <p>
+      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {' '}<output>{stars}</output>
+    </p>
+  )
+}
+
+export default function App() {
+  const [saved, setSaved] = useState()
+  const [picked, setPicked] = useState(null)
+
+  return (
+    <main>
+      <Rating defaultValue={saved} onValueChange={setPicked} />
+      <button id="load" onClick={() => setSaved(5)}>التقييم القديم وصل</button>
+      <p>هيتبعت: <b>{picked ?? saved ?? 0}</b></p>
+    </main>
+  )
+}` },
+                  { why: "لسه بتبدأ [[undefined]]", code: R`import { useState } from 'react'
+
+function Rating({ value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const stars = isControlled ? value : inner
+
+  function pick(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return (
+    <p>
+      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {' '}<output>{stars}</output>
+    </p>
+  )
+}
+
+export default function App() {
+  const [saved, setSaved] = useState()
+  const [picked, setPicked] = useState(null)
+
+  return (
+    <main>
+      <Rating value={saved} onValueChange={setPicked} />
+      <button id="load" onClick={() => setSaved(5)}>التقييم القديم وصل</button>
+      <p>هيتبعت: <b>{picked ?? saved ?? 0}</b></p>
+    </main>
+  )
+}` },
+                  { why: "القديمة بتكسب", code: R`import { useState } from 'react'
+
+function Rating({ value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const stars = isControlled ? value : inner
+
+  function pick(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return (
+    <p>
+      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {' '}<output>{stars}</output>
+    </p>
+  )
+}
+
+export default function App() {
+  const [saved, setSaved] = useState()
+  const [picked, setPicked] = useState(null)
+
+  return (
+    <main>
+      <Rating value={saved ?? picked ?? 0} onValueChange={setPicked} />
+      <button id="load" onClick={() => setSaved(5)}>التقييم القديم وصل</button>
+      <p>هيتبعت: <b>{picked ?? saved ?? 0}</b></p>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+function Rating({ value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const stars = isControlled ? value : inner
+
+  function pick(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return (
+    <p>
+      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {' '}<output>{stars}</output>
+    </p>
+  )
+}
+
+export default function App() {
+  const [saved, setSaved] = useState()
+  const [picked, setPicked] = useState()
+  const stars = picked === undefined ? saved || 0 : picked
+
+  return (
+    <main>
+      <Rating value={stars} onValueChange={setPicked} />
+      <button id="load" onClick={() => setSaved(5)}>التقييم القديم وصل</button>
+      <p>هيتبعت: <b>{stars}</b></p>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+function Rating({ value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const stars = isControlled ? value : inner
+
+  function pick(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return (
+    <p>
+      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {' '}<output>{stars}</output>
+    </p>
+  )
+}
+
+export default function App() {
+  const [stars, setStars] = useState(0)
+  const [touched, setTouched] = useState(false)
+
+  return (
+    <main>
+      <Rating value={stars} onValueChange={n => { setTouched(true); setStars(n) }} />
+      <button id="load" onClick={() => touched || setStars(5)}>التقييم القديم وصل</button>
+      <p>هيتبعت: <b>{stars}</b></p>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 180 الحل App.jsx
+import { useState } from 'react'
+
+function Rating({ value, defaultValue = 0, onValueChange }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const stars = isControlled ? value : inner
+
+  function pick(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return (
+    <p>
+      {[1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={stars === n} onClick={() => pick(n)}>{n}</button>)}
+      {' '}<output>{stars}</output>
+    </p>
+  )
+}
+
+export default function App() {
+  const [saved, setSaved] = useState()
+  const [picked, setPicked] = useState(null)
+
+  return (
+    <main>
+      <Rating value={picked ?? saved ?? 0} onValueChange={setPicked} />
+      <button id="load" onClick={() => setSaved(5)}>التقييم القديم وصل</button>
+      <p>هيتبعت: <b>{picked ?? saved ?? 0}</b></p>
+    </main>
+  )
+}
+~~~
+
+- [[picked ?? saved ?? 0]] مبتبقاش [[undefined]] أبدًا، فـ [[Rating]] ماسكاه [[App]] من أول رسمة.
+- [[saved]] من السيرفر، و [[picked]] من المريض. حاجتين مختلفتين، فـ state لكل واحدة، والأولوية مكتوبة في سطر.
+- **الغلطة الشائعة:** state واحدة بتبدأ بـ 0. الـ [[undefined]] راحت، والتحميل لسه بيكتب فوق اختيار المريض.` },
+            { lvl: "تحدي", t: R`**متسيبش الملحوظة تضيع.** خلّي [[Tabs]] يقبل [[value]] و [[onValueChange]]، ولسه شغال بـ [[defaultValue]]. وفي [[App]]: لو فيه ملحوظة مكتوبة، التاب ميتغيرش ويظهر «احفظ الملحوظة أو امسحها الأول» في الـ [[role="alert"]]. و «احفظ» تفضّيها وتفتح «المرضى». (من قسم ١ و ٢)`,
+              done: R`اكتب ودوس «المرضى»: مكانك، والرسالة. احفظ: اتنقلت. ارجع: الخانة والرسالة فاضيين.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { Tab, TabPanel, Tabs } from './Tabs'
+
+export default function App() {
+  const [note, setNote] = useState('')
+
+  function save() {
+    console.log('اتحفظت: ' + note)
+    setNote('')
+  }
+
+  return (
+    <main>
+      <Tabs defaultValue="note">
+        <Tab value="note">ملحوظة</Tab> <Tab value="list">المرضى</Tab>
+        <TabPanel value="note">
+          <input aria-label="الملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+          <button id="save" onClick={save}>احفظ</button>
+          <p role="alert"></p>
+        </TabPanel>
+        <TabPanel value="list"><p>سلمى، كريم</p></TabPanel>
+      </Tabs>
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+export function Tabs({ defaultValue, children }) {
+  const [active, setActive] = useState(defaultValue)
+
+  return <TabsContext value={{ active, setActive }}>{children}</TabsContext>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive } = useContext(TabsContext)
+  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+}
+
+export function TabPanel({ value, children }) {
+  const { active } = useContext(TabsContext)
+  return <div role="tabpanel" hidden={active !== value}>{children}</div>
+}`,
+                checks: [
+                  { say: R`من غير ملحوظة التابات عادية`, run: R`const on = () => $$('main [role=tab]').findIndex(t => t.getAttribute('aria-selected') === 'true'), tab = i => $$('main [role=tab]')[i], box = () => $('main input'), al = () => $('main [role=alert]').textContent.trim(); await click(tab(1)); const a = on(); await click(tab(0)); return a === 1 && on() === 0 && al() === ''` },
+                  { say: R`بملحوظة: مكانك، ومعاها رسالة`, run: R`const on = () => $$('main [role=tab]').findIndex(t => t.getAttribute('aria-selected') === 'true'), tab = i => $$('main [role=tab]')[i], box = () => $('main input'), al = () => $('main [role=alert]').textContent.trim(); await type(box(), 'أشعة'); await click(tab(1)); return on() === 0 && !$$('main [role=tabpanel]')[0].hidden && box().value === 'أشعة' && al().length > 5` },
+                  { say: R`«احفظ» بتنقل وتفضّي`, run: R`const on = () => $$('main [role=tab]').findIndex(t => t.getAttribute('aria-selected') === 'true'), tab = i => $$('main [role=tab]')[i], box = () => $('main input'), al = () => $('main [role=alert]').textContent.trim(); await type(box(), 'أشعة'); await click(tab(1)); await click('#save'); const a = on(); await click(tab(0)); return a === 1 && on() === 0 && box().value === '' && al() === ''` },
+                  { say: R`مسح الملحوظة بيفتح الطريق`, run: R`const on = () => $$('main [role=tab]').findIndex(t => t.getAttribute('aria-selected') === 'true'), tab = i => $$('main [role=tab]')[i], box = () => $('main input'), al = () => $('main [role=alert]').textContent.trim(); await type(box(), 'أ'); await click(tab(1)); await type(box(), ''); await click(tab(1)); return on() === 1` },
+                  { say: R`دوسة على التاب اللي انت فيه مبتزعقش`, run: R`const on = () => $$('main [role=tab]').findIndex(t => t.getAttribute('aria-selected') === 'true'), tab = i => $$('main [role=tab]')[i], box = () => $('main input'), al = () => $('main [role=alert]').textContent.trim(); await type(box(), 'أشعة'); await click(tab(0)); return on() === 0 && al() === ''` },
+                  { say: R`و [[Tabs]] لسه شغال لوحده`, run: R`const got = []; const r = await render(el('main', {}, el('Tabs', { defaultValue: 'b', onValueChange: v => got.push(v) }, el('Tab', { value: 'a' }, 'أ'), el('Tab', { value: 'b' }, 'ب')))); const t = [...r.querySelectorAll('[role=tab]')], s = () => t.map(x => x.getAttribute('aria-selected')).join(); const a = s(); await click(t[0]); return a === 'false,true' && s() === 'true,false' && got.join() === 'a'` }
+                ],
+                bad: [
+                  { why: "الأب بيزعق، والتاب بيتغيّر برضه", code: R`import { useState } from 'react'
+import { Tab, TabPanel, Tabs } from './Tabs'
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+  const [note, setNote] = useState('')
+  const [warning, setWarning] = useState('')
+
+  function handleTabChange(next) {
+    if (note !== '' && next !== tab) setWarning('احفظ الملحوظة أو امسحها الأول')
+    setTab(next)
+  }
+
+  function save() {
+    console.log('اتحفظت: ' + note)
+    setNote('')
+    setWarning('')
+    setTab('list')
+  }
+
+  return (
+    <main>
+      <Tabs value={tab} onValueChange={handleTabChange}>
+        <Tab value="note">ملحوظة</Tab> <Tab value="list">المرضى</Tab>
+        <TabPanel value="note">
+          <input aria-label="الملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+          <button id="save" onClick={save}>احفظ</button>
+          <p role="alert">{warning}</p>
+        </TabPanel>
+        <TabPanel value="list"><p>سلمى، كريم</p></TabPanel>
+      </Tabs>
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+export function Tabs({ value, defaultValue, onValueChange, children }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const active = isControlled ? value : inner
+
+  function setActive(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return <TabsContext value={{ active, setActive }}>{children}</TabsContext>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive } = useContext(TabsContext)
+  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+}
+
+export function TabPanel({ value, children }) {
+  const { active } = useContext(TabsContext)
+  return <div role="tabpanel" hidden={active !== value}>{children}</div>
+}` },
+                  { why: "[[Tabs]] بقى controlled وبس", code: R`import { useState } from 'react'
+import { Tab, TabPanel, Tabs } from './Tabs'
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+  const [note, setNote] = useState('')
+  const [warning, setWarning] = useState('')
+
+  function handleTabChange(next) {
+    if (note !== '' && next !== tab) return setWarning('احفظ الملحوظة أو امسحها الأول')
+    setTab(next)
+  }
+
+  function save() {
+    console.log('اتحفظت: ' + note)
+    setNote('')
+    setWarning('')
+    setTab('list')
+  }
+
+  return (
+    <main>
+      <Tabs value={tab} onValueChange={handleTabChange}>
+        <Tab value="note">ملحوظة</Tab> <Tab value="list">المرضى</Tab>
+        <TabPanel value="note">
+          <input aria-label="الملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+          <button id="save" onClick={save}>احفظ</button>
+          <p role="alert">{warning}</p>
+        </TabPanel>
+        <TabPanel value="list"><p>سلمى، كريم</p></TabPanel>
+      </Tabs>
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+export function Tabs({ value, defaultValue, onValueChange, children }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const active = isControlled ? value : inner
+
+  function setActive(next) {
+    onValueChange?.(next)
+  }
+
+  return <TabsContext value={{ active, setActive }}>{children}</TabsContext>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive } = useContext(TabsContext)
+  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+}
+
+export function TabPanel({ value, children }) {
+  const { active } = useContext(TabsContext)
+  return <div role="tabpanel" hidden={active !== value}>{children}</div>
+}` },
+                  { why: "الرسالة بتفضل بعد الحفظ", code: R`import { useState } from 'react'
+import { Tab, TabPanel, Tabs } from './Tabs'
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+  const [note, setNote] = useState('')
+  const [warning, setWarning] = useState('')
+
+  function handleTabChange(next) {
+    if (note !== '' && next !== tab) return setWarning('احفظ الملحوظة أو امسحها الأول')
+    setTab(next)
+  }
+
+  function save() {
+    console.log('اتحفظت: ' + note)
+    setNote('')
+    setTab('list')
+  }
+
+  return (
+    <main>
+      <Tabs value={tab} onValueChange={handleTabChange}>
+        <Tab value="note">ملحوظة</Tab> <Tab value="list">المرضى</Tab>
+        <TabPanel value="note">
+          <input aria-label="الملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+          <button id="save" onClick={save}>احفظ</button>
+          <p role="alert">{warning}</p>
+        </TabPanel>
+        <TabPanel value="list"><p>سلمى، كريم</p></TabPanel>
+      </Tabs>
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+export function Tabs({ value, defaultValue, onValueChange, children }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const active = isControlled ? value : inner
+
+  function setActive(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return <TabsContext value={{ active, setActive }}>{children}</TabsContext>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive } = useContext(TabsContext)
+  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+}
+
+export function TabPanel({ value, children }) {
+  const { active } = useContext(TabsContext)
+  return <div role="tabpanel" hidden={active !== value}>{children}</div>
+}` },
+                  { why: "زرار التاب متقفل بـ [[disabled]] من غير رسالة", code: R`import { useState } from 'react'
+import { Tab, TabPanel, Tabs } from './Tabs'
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+  const [note, setNote] = useState('')
+  const [warning, setWarning] = useState('')
+
+  function handleTabChange(next) {
+    if (note !== '' && next !== tab) return
+    setTab(next)
+  }
+
+  function save() {
+    console.log('اتحفظت: ' + note)
+    setNote('')
+    setWarning('')
+    setTab('list')
+  }
+
+  return (
+    <main>
+      <Tabs value={tab} onValueChange={handleTabChange}>
+        <Tab value="note">ملحوظة</Tab> <Tab value="list">المرضى</Tab>
+        <TabPanel value="note">
+          <input aria-label="الملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+          <button id="save" onClick={save}>احفظ</button>
+          <p role="alert">{warning}</p>
+        </TabPanel>
+        <TabPanel value="list"><p>سلمى، كريم</p></TabPanel>
+      </Tabs>
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+export function Tabs({ value, defaultValue, onValueChange, children }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const active = isControlled ? value : inner
+
+  function setActive(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return <TabsContext value={{ active, setActive }}>{children}</TabsContext>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive } = useContext(TabsContext)
+  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+}
+
+export function TabPanel({ value, children }) {
+  const { active } = useContext(TabsContext)
+  return <div role="tabpanel" hidden={active !== value}>{children}</div>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { Tab, TabPanel, Tabs } from './Tabs'
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+  const [note, setNote] = useState('')
+  const [warning, setWarning] = useState('')
+
+  function handleTabChange(next) {
+    if (next === tab) return
+    if (note) {
+      setWarning('احفظ الملحوظة أو امسحها الأول')
+      return
+    }
+    setWarning('')
+    setTab(next)
+  }
+
+  function save() {
+    console.log('اتحفظت: ' + note)
+    setNote('')
+    setWarning('')
+    setTab('list')
+  }
+
+  return (
+    <main>
+      <Tabs value={tab} onValueChange={handleTabChange}>
+        <Tab value="note">ملحوظة</Tab> <Tab value="list">المرضى</Tab>
+        <TabPanel value="note">
+          <input aria-label="الملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+          <button id="save" onClick={save}>احفظ</button>
+          <p role="alert">{warning}</p>
+        </TabPanel>
+        <TabPanel value="list"><p>سلمى، كريم</p></TabPanel>
+      </Tabs>
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+export function Tabs({ value, defaultValue, onValueChange, children }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const active = value === undefined ? inner : value
+
+  function setActive(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return <TabsContext value={{ active, setActive }}>{children}</TabsContext>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive } = useContext(TabsContext)
+  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+}
+
+export function TabPanel({ value, children }) {
+  const { active } = useContext(TabsContext)
+  return <div role="tabpanel" hidden={active !== value}>{children}</div>
+}`,
+                  R`import { useState } from 'react'
+import { Tab, TabPanel, Tabs } from './Tabs'
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+  const [note, setNote] = useState('')
+  const [warning, setWarning] = useState('')
+
+  function handleTabChange(next) {
+    if (note.trim() && next !== tab) return setWarning('احفظ الملحوظة أو امسحها الأول')
+    setTab(next)
+  }
+
+  function save() {
+    console.log('اتحفظت: ' + note)
+    setNote('')
+    setWarning('')
+    setTab('list')
+  }
+
+  return (
+    <main>
+      <Tabs value={tab} onValueChange={handleTabChange}>
+        <Tab value="note">ملحوظة</Tab> <Tab value="list">المرضى</Tab>
+        <TabPanel value="note">
+          <input aria-label="الملحوظة" value={note} onChange={e => { setNote(e.target.value); setWarning('') }} />
+          <button id="save" onClick={save}>احفظ</button>
+          <p role="alert">{warning}</p>
+        </TabPanel>
+        <TabPanel value="list"><p>سلمى، كريم</p></TabPanel>
+      </Tabs>
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+export function Tabs({ value, defaultValue, onValueChange, children }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const active = isControlled ? value : inner
+
+  function setActive(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return <TabsContext value={{ active, setActive }}>{children}</TabsContext>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive } = useContext(TabsContext)
+  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+}
+
+export function TabPanel({ value, children }) {
+  const { active } = useContext(TabsContext)
+  return <div role="tabpanel" hidden={active !== value}>{children}</div>
+}`]
+              },
+              sol: R`~~~react 220 الحل App.jsx
+import { useState } from 'react'
+import { Tab, TabPanel, Tabs } from './Tabs'
+
+export default function App() {
+  const [tab, setTab] = useState('note')
+  const [note, setNote] = useState('')
+  const [warning, setWarning] = useState('')
+
+  function handleTabChange(next) {
+    if (note !== '' && next !== tab) return setWarning('احفظ الملحوظة أو امسحها الأول')
+    setTab(next)
+  }
+
+  function save() {
+    console.log('اتحفظت: ' + note)
+    setNote('')
+    setWarning('')
+    setTab('list')
+  }
+
+  return (
+    <main>
+      <Tabs value={tab} onValueChange={handleTabChange}>
+        <Tab value="note">ملحوظة</Tab> <Tab value="list">المرضى</Tab>
+        <TabPanel value="note">
+          <input aria-label="الملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+          <button id="save" onClick={save}>احفظ</button>
+          <p role="alert">{warning}</p>
+        </TabPanel>
+        <TabPanel value="list"><p>سلمى، كريم</p></TabPanel>
+      </Tabs>
+    </main>
+  )
+}
+//// Tabs.jsx
+import { createContext, useContext, useState } from 'react'
+
+const TabsContext = createContext(null)
+
+export function Tabs({ value, defaultValue, onValueChange, children }) {
+  const [inner, setInner] = useState(defaultValue)
+  const isControlled = value !== undefined
+  const active = isControlled ? value : inner
+
+  function setActive(next) {
+    if (!isControlled) setInner(next)
+    onValueChange?.(next)
+  }
+
+  return <TabsContext value={{ active, setActive }}>{children}</TabsContext>
+}
+
+export function Tab({ value, children }) {
+  const { active, setActive } = useContext(TabsContext)
+  return <button role="tab" aria-selected={active === value} onClick={() => setActive(value)}>{children}</button>
+}
+
+export function TabPanel({ value, children }) {
+  const { active } = useContext(TabsContext)
+  return <div role="tabpanel" hidden={active !== value}>{children}</div>
+}
+~~~
+
+- الأب بيرفض بإنه ميغيّرش [[tab]]. [[Tabs]] ملهاش أي علاقة بالملاحظات.
+- الـ [[<Tab>]] و [[<TabPanel>]] متلمسوش: هم بيقروا [[active]]، ومش فارق معاهم مين ماسكها.
+- **الغلطة الشائعة:** تزوّد لـ [[Tabs]] prop اسمها [[canLeave]]. بكرة شاشة تانية هتعوز [[onBeforeLeave]]. الـ controlled بتغنيك عن الاتنين.` },
+            { lvl: "تطبيق", t: R`**اختبر الطريقتين.** [[Rating.jsx]] بتاع قسم ١ في [[react-lab/src]]. اكتب اختبارين: واحد لوحده بـ [[defaultValue={4}]]، وواحد الأب فيه مبيغيّرش القيمة. وفي الاتنين [[onValueChange]] لازم تاخد 5. (من قسم ١)`,
+              done: R`الاتنين أخضر. وكل عطل من دول بيوقّع واحد بس: شيل [[if (!isControlled)]] وخلّي [[stars = inner]]، أو شيل [[setInner(next)]].`,
+              sol: R`~~~jsx src/Rating.test.jsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import { Rating } from './Rating'
+
+it('لوحده: بيتغيّر، وبيقول القيمة', async () => {
+  const user = userEvent.setup()
+  const onValueChange = vi.fn()
+  render(<Rating label="النخيل" defaultValue={4} onValueChange={onValueChange} />)
+
+  await user.click(screen.getByRole('radio', { name: '5' }))
+
+  expect(screen.getByRole('radio', { name: '5' })).toBeChecked()
+  expect(onValueChange).toHaveBeenCalledWith(5)
+})
+
+it('الأب ماسك القيمة ومغيّرهاش: بيفضل مكانه', async () => {
+  const user = userEvent.setup()
+  const onValueChange = vi.fn()
+  render(<Rating label="النخيل" value={4} defaultValue={4} onValueChange={onValueChange} />)
+
+  await user.click(screen.getByRole('radio', { name: '5' }))
+
+  expect(screen.getByRole('radio', { name: '4' })).toBeChecked()
+  expect(onValueChange).toHaveBeenCalledWith(5)
+})
+~~~
+
+- [[value={4}]] ثابتة في الاختبار هي نفسها «أب بيرفض». مش محتاج component تاني.
+- [[defaultValue={4}]] مع [[value]] في التاني عشان العطل بتاع [[inner]] يبدأ من نفس المكان ويتمسك من الدوسة، مش من البداية.
+- **الغلطة الشائعة:** تختبر [[onValueChange]] بس. الـ component اللي بينادي ومبيتحركش هيعدّي.` }
+          ],
+          sol: R`التالت مبيتحركش: الأب بيقول [[false]] في كل رسمة، ومفيش [[onCheckedChange]] تغيّرها. ولما تشيل [[checked]]: المفتاح بيشتغل لوحده وبيبدأ مقفول، والأب لسه بيوصله كل تغيير، بس «وقّف الرسايل» مبقتش بتقفله. الأب بيسمع، ومش ماسك.`,
+          ref: [
+            { t: "react.dev: Controlled and uncontrolled components", url: "https://react.dev/learn/sharing-state-between-components#controlled-and-uncontrolled-components" },
+            { t: "react.dev: Resetting state with a key", url: "https://react.dev/reference/react/useState#resetting-state-with-a-key" },
+            { t: "Radix Primitives: Tabs (value, defaultValue, onValueChange)", url: "https://www.radix-ui.com/primitives/docs/components/tabs" }
+          ]
         },
         {
           cmd: "ref كـ prop",
