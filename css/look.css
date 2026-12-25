@@ -285,7 +285,8 @@ article.cmd .term pre,.projlist .term pre,article.cmd .rx-code pre,.projlist .rx
 .rx-why{display:block;color:var(--sub);font:400 var(--t1)/1.6 var(--sans);overflow-wrap:anywhere}
 /* the width in use: ink and a line under it, the others stay links */
 .live-w button.on,.live-w button.on:hover{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-@media (max-width:520px){.rx-box .live-w{gap:0 12px}.rx-box .live-w button{font-size:var(--t1);margin:0}.rx-box .live-w [data-lw="768"]{display:none}}
+/* on a phone the frame is as narrow as a phone already: no widths, and the name shares its row with the other buttons when it is short */
+@media (max-width:600px){.live-w [data-lw]{display:none}.live-bar{flex-wrap:wrap;gap:0 16px;padding:4px 16px}.live-bar>span:first-child{flex:1 1 auto}.rx-box .live-w{gap:0 16px}.live-w button{font-size:var(--t1);margin:0}}
 .work .rx-probe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;z-index:-1;pointer-events:none}.work[data-react]{isolation:isolate}
 .work-checks li.wait::before{content:"•";color:var(--sub)}
 /* «للرجوع»: reference material closed until it is wanted (mdHTML in js/app.js) */
