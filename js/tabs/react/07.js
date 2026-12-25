@@ -828,7 +828,13 @@ npm run dev
 العنوان [[/api/slots?search=كشف]]، والرد:
 
 ~~~json
-[{ "branchId": "nakheel", "service": "كشف", "hours": [17, 18, 20] }]
+[
+  {
+    "branchId": "nakheel",
+    "service": "كشف",
+    "hours": [17, 18, 20]
+  }
+]
 ~~~
 
 وأرقام [[hours]] بتتعرض بـ [[hourText]].`,
