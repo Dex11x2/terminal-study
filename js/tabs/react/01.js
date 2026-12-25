@@ -1331,8 +1331,8 @@ Slot
                 checks: [
                   { say: R`فيه component اسمه [[EmptyDay]] واترسم ٣ مرات`, run: R`return renders('EmptyDay') === 3` },
                   { say: R`الجملة ظاهرة تحت كل يوم`, run: R`return $$('h3').length === 3 && $$('h3').every(h => h.nextElementSibling && h.nextElementSibling.tagName === 'P' && h.nextElementSibling.textContent.includes('مفيش مواعيد'))` },
-                  { say: R`الجملة جاية من [[EmptyDay]]، مش مكتوبة في [[App]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : [x]); return !all(A({})).some(x => typeof x === 'string' && x.includes('مفيش مواعيد'))` },
-                  { say: R`[[EmptyDay]] متعرّف برّه [[App]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const mine = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...mine(x.props.children)] : []).filter(t => typeof t === 'function'); const a = mine(A({})), b = mine(A({})); return a.length > 0 && a.every((t, i) => t === b[i])` }
+                  { say: R`الجملة جاية من [[EmptyDay]]، مش مكتوبة في [[App]]`, run: R`return !!component('EmptyDay') && !made('App').some(x => x.text.includes('مفيش مواعيد'))` },
+                  { say: R`[[EmptyDay]] متعرّف برّه [[App]]`, run: R`return !!component('EmptyDay') && made('App').some(x => x.type === component('EmptyDay'))` }
                 ],
                 bad: [
                   { why: "EmptyDay فاضي والجملة منسوخة ٣ مرات في App", code: R`function EmptyDay() { return null; }
@@ -1410,7 +1410,7 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`زرار «احجز دورك» ظاهر`, run: R`return $$('main button').some(b => b.textContent.trim() === 'احجز دورك')` },
-                  { say: R`والزرار جاي من component اسمه [[BookButton]]، مش مكتوب في [[App]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...all(x.props.children)] : []); return renders('BookButton') === 1 && !all(A({})).includes('button')` },
+                  { say: R`والزرار جاي من component اسمه [[BookButton]]، مش مكتوب في [[App]]`, run: R`return renders('BookButton') === 1 && !made('App').some(x => x.name === 'button')` },
                   { say: R`الـ Console من غير أحمر`, run: R`return !!$('h2') && logs('error').length === 0` }
                 ],
                 bad: [
@@ -1548,8 +1548,8 @@ setInterval(() => { waiting += 1; root.render(<App />); }, 1000);
                 checks: [
                   { say: R`[[PageHeader]] و [[PageFooter]] اترسموا مرة، و [[ClinicCard]] مرتين`, run: R`return renders('PageHeader') === 1 && renders('PageFooter') === 1 && renders('ClinicCard') === 2` },
                   { say: R`الصفحة نفس العناصر ونفس الكلام`, run: R`return [...$('main').children].map(e => e.tagName).join() === 'HEADER,SECTION,SECTION,FOOTER' && text('main').replace(/\s+/g, '') === 'دورك احجز وانت في البيت عيادة النخيل أقرب ميعاد: بكرة عيادة النخيل أقرب ميعاد: بكرة مفتوح من السبت للخميس'.replace(/\s+/g, '')` },
-                  { say: R`[[App]] مبقاش فيها [[<header>]] ولا [[<section>]] ولا [[<footer>]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...all(x.props.children)] : []); return !all(A({})).some(t => t === 'header' || t === 'section' || t === 'footer')` },
-                  { say: R`والتعريفات برّه [[App]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const mine = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...mine(x.props.children)] : []).filter(t => typeof t === 'function'); const a = mine(A({})), b = mine(A({})); return a.length > 0 && a.every((t, i) => t === b[i])` }
+                  { say: R`[[App]] مبقاش فيها [[<header>]] ولا [[<section>]] ولا [[<footer>]]`, run: R`return !made('App').some(x => ['header', 'section', 'footer'].includes(x.name))` },
+                  { say: R`والتعريفات برّه [[App]]`, run: R`const mine = made('App').filter(x => typeof x.type === 'function'); return mine.length > 0 && mine.every(x => component(x.name) === x.type)` }
                 ],
                 bad: [
                   { why: "components فاضية والـ HTML القديم لسه في App", code: R`function PageHeader() { return null; }
@@ -3819,7 +3819,7 @@ export default function App() {
                   { say: R`[[DoctorCard]] اترسم ٣ مرات`, run: R`return renders('DoctorCard') === 3` },
                   { say: R`التلات أسامي بالترتيب`, run: R`return $$('article h3').map(h => h.textContent.trim()).join('|') === 'د. سلمى|د. كريم|د. هبة'` },
                   { say: R`التخصص والسنين جنب كل اسم`, run: R`const p = $$('article p').map(x => x.textContent), n = (t, k) => new RegExp('(^|\\D)' + k + '(\\D|$)').test(t); return p.length === 3 && /أسنان/.test(p[0]) && n(p[0], 12) && /طبيعي/.test(p[1]) && n(p[1], 17) && /جلدية/.test(p[2]) && n(p[2], 20)` },
-                  { say: R`السنين وصلت للابن رقم، مش نص`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); const y = all(A({})).filter(x => x.type.name === 'DoctorCard').map(x => x.props.years); return y.length === 3 && y.every(v => typeof v === 'number')` }
+                  { say: R`السنين وصلت للابن رقم، مش نص`, run: R`const y = made('App').filter(x => x.name === 'DoctorCard').map(x => x.props.years); return y.length === 3 && y.every(v => typeof v === 'number')` }
                 ],
                 bad: [
                   { why: "من غير الأقواس: الـ object كله في name", code: R`function DoctorCard(name, specialty, years) {
@@ -4009,7 +4009,7 @@ export default function App() {
                   { say: R`الكشف [[300 جنيه]]`, run: R`return $$('p').length === 4 && /300 جنيه/.test($$('p')[0].textContent)` },
                   { say: R`الناقص و [[null]]: «بيتحدد بعد الكشف»، من غير كلمة «جنيه»`, run: R`return $$('p').length === 4 && $$('p').slice(1, 3).every(p => p.textContent.includes('بيتحدد بعد الكشف') && !p.textContent.includes('جنيه'))` },
                   { say: R`الصفر بقى «مجاني»`, run: R`const t = $$('p')[3].textContent; return t.includes('مجاني') && !t.includes('0') && !t.includes('جنيه')` },
-                  { say: R`[[App]] متغيّرتش: لسه بتبعت [[null]] و [[0]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); const v = all(A({})).filter(x => x.type.name === 'Service').map(x => x.props.price); return v.length === 4 && v[1] === undefined && v[2] === null && v[3] === 0` }
+                  { say: R`[[App]] متغيّرتش: لسه بتبعت [[null]] و [[0]]`, run: R`const v = made('App').filter(x => x.name === 'Service').map(x => x.props.price); return v.length === 4 && v[1] === undefined && v[2] === null && v[3] === 0` }
                 ],
                 bad: [
                   { why: "|| بتمسك الصفر كمان", code: R`function Service({ name, price }) {
@@ -4087,7 +4087,7 @@ export default function App() {
                 checks: [
                   { say: R`الأول [[chip green]] والتاني [[chip red]]، والكلام ظاهر`, run: R`return !!$('span#open.chip.green') && !!$('span#busy.chip.red') && text('#open') === 'مفتوح' && text('#busy') === 'زحمة'` },
                   { say: R`[[title]] واصل للاتنين، ومفيش [[tone]] ولا [[text]] على الـ HTML`, run: R`return $('#open').title === 'لحد 10 مساءً' && $('#busy').title === 'قدّامك 9' && !$('span[tone]') && !$('span[text]')` },
-                  { say: R`خاصية جديدة الأب يزوّدها (زي [[lang]]) توصل من غير ما تعدّل [[Chip]]`, run: R`let n = $('#open'), C; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n && !C; n = n.return) if (typeof n.type === 'function' && n.type.name === 'Chip') C = n.type; if (!C) return false; const el = C({ text: 'x', tone: 'green', isLive: true, lang: 'en', tabIndex: 0 }), all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); return all(el).some(x => x.type === 'span' && x.props.lang === 'en' && x.props.tabIndex === 0)` },
+                  { say: R`خاصية جديدة الأب يزوّدها (زي [[lang]]) توصل من غير ما تعدّل [[Chip]]`, run: R`const c = await render('Chip', { text: 'x', tone: 'green', isLive: true, lang: 'en', tabIndex: 0 }); return !!c.querySelector('span[lang=en][tabindex="0"]')` },
                   { say: R`الـ Console من غير أحمر`, run: R`return $$('p span').length === 2 && logs('error').length === 0` }
                 ],
                 bad: [
@@ -4157,9 +4157,9 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`الأول «قدّامك 4»، والتاني «دورك دلوقتي»`, run: R`const p = $$('main p').map(x => x.textContent); return p.length === 2 && /قدّامك 4/.test(p[0]) && p[1].includes('دورك دلوقتي')` },
-                  { say: R`مع 3 يبقى «قدّامك 2»: الرقم محسوب مش مكتوب`, run: R`let n = $('main p'), Q; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n && !Q; n = n.return) if (typeof n.type === 'function' && n.type.name === 'Queue') Q = n.type; if (!Q) return false; const txt = e => e == null || typeof e === 'boolean' ? '' : Array.isArray(e) ? e.map(txt).join('') : e.props ? txt(e.props.children) : String(e); return /قدّامك 2/.test(txt(Q(Object.freeze({ waiting: 3 }))))` },
+                  { say: R`مع 3 يبقى «قدّامك 2»: الرقم محسوب مش مكتوب`, run: R`return /قدّامك 2/.test(text(await render('Queue', Object.freeze({ waiting: 3 }))))` },
                   { say: R`قيمة [[waiting]] مبتتغيرش جوه الابن: الحساب في متغير جديد`, run: R`const c = src.replace(/\/\*[^]*?\*\/|\/\/.*/g, ''); return !/(?<!\b(?:const|let|var)\s+)\bwaiting\s*(=\s*(?![=>{])[^;\n,}]*\bwaiting\b|[-+*]=|--|\+\+)|(--|\+\+)\s*(props\.)?waiting\b/.test(c)` },
-                  { say: R`الأب لسه بيبعت 5 و 1`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); return all(A({})).filter(x => x.type.name === 'Queue').map(x => x.props.waiting).join() === '5,1'` }
+                  { say: R`الأب لسه بيبعت 5 و 1`, run: R`return made('App').filter(x => x.name === 'Queue').map(x => x.props.waiting).join() === '5,1'` }
                 ],
                 bad: [
                   { why: "waiting بتتنقّص جوه الدالة بعد الـ destructuring", code: R`function Queue({ waiting }) {
@@ -4509,8 +4509,8 @@ export default function App() {
                 checks: [
                   { say: R`إطارين من [[Alert]]: الجملة جوه الأول، والقايمة ببنديها جوه التاني`, run: R`return renders('Alert') === 2 && $$('.alert').length === 2 && $$('.alert')[0].textContent.includes('العيادة قافلة الجمعة') && $$('.alert')[1].querySelectorAll('ul > li').length === 2` },
                   { say: R`كل واحد ليه عنوان مختلف في [[h4]]`, run: R`const h = $$('.alert h4').map(x => x.textContent.trim()); return h.length === 2 && !!h[0] && !!h[1] && h[0] !== h[1]` },
-                  { say: R`المحتوى مكتوب بين [[<Alert>]] و [[</Alert>]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); const a = all(A({})).filter(x => x.type.name === 'Alert'); return a.length === 2 && a.every(x => x.props.children != null)` },
-                  { say: R`[[Alert]] بيقبل أي حاجة تانية تحطها جواه`, run: R`let n = $('.alert'), C; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n && !C; n = n.return) if (typeof n.type === 'function' && n.type.name === 'Alert') C = n.type; const txt = e => e == null || typeof e === 'boolean' ? '' : Array.isArray(e) ? e.map(txt).join('') : e.props ? txt(e.props.children) : String(e); const t = txt(C({ title: 'عنوان', children: 'محتوى للتجربة' })); return t.includes('محتوى للتجربة') && t.includes('عنوان') && !/الجمعة|البطاقة/.test(t)` }
+                  { say: R`المحتوى مكتوب بين [[<Alert>]] و [[</Alert>]]`, run: R`const a = made('App').filter(x => x.name === 'Alert'); return a.length === 2 && a.every(x => x.props.children != null)` },
+                  { say: R`[[Alert]] بيقبل أي حاجة تانية تحطها جواه`, run: R`const t = text(await render('Alert', { title: 'عنوان' }, 'محتوى للتجربة')); return t.includes('محتوى للتجربة') && t.includes('عنوان') && !/الجمعة|البطاقة/.test(t)` }
                 ],
                 bad: [
                   { why: "المحتوى اتبعت في prop اسمها body", code: R`function Alert({ title, body, children }) {
@@ -4679,7 +4679,7 @@ export default function App() {
 .panel h4, .panel p { margin: 0; }`,
                 checks: [
                   { say: R`الأول فيه زرارين في الـ [[header]] بعد العنوان، والتاني ولا واحد`, run: R`const p = $$('.panel'); return p.length === 2 && p[0].querySelectorAll('header h4 ~ button, header h4 ~ * button').length === 2 && p[1].querySelectorAll('button').length === 0` },
-                  { say: R`الأزرار جاية من [[App]] في [[actions]]، والتاني مبعتلوش حاجة`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x, ...all(x.props.children)] : []); const p = all(A({})).filter(x => x.type.name === 'Panel'); return p.length === 2 && all(p[0].props.actions).length > 0 && p[1].props.actions == null` },
+                  { say: R`الأزرار جاية من [[App]] في [[actions]]، والتاني مبعتلوش حاجة`, run: R`const p = made('App').filter(x => x.name === 'Panel'); return p.length === 2 && typeof p[0].props.actions === 'object' && !!p[0].props.actions && p[1].props.actions == null` },
                   { say: R`نوع [[actions]] مكتوب: أي حاجة تترسم، ومش إجبارية`, run: R`return /\bactions\s*\?\s*:\s*(React\.)?ReactNode\b/.test(src.replace(/\/\*[^]*?\*\/|\/\/.*/g, ''))` },
                   { say: R`الـ Console من غير أحمر (لو طلع عن [[key]] يبقى بعتّ array)`, run: R`return $$('header button').length === 2 && logs('error').length === 0` }
                 ],
@@ -4781,8 +4781,8 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`الصفحة شغالة: قايمة فيها ٣ خطوات، وقايمة فيها واحدة`, run: R`return $$('ol').map(o => o.querySelectorAll(':scope > li').length).join() === '3,1' && $$('ol')[1].textContent.trim() === 'استنى دورك'` },
-                  { say: R`الـ [[<li>]] مكتوبين في [[App]]`, run: R`let n = $('#root > *'), A; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n; n = n.return) if (typeof n.type === 'function') A = n.type; const all = e => [e].flat(9).flatMap(x => x && x.type ? [x.type, ...all(x.props.children)] : []); return all(A({})).filter(t => t === 'li').length === 4` },
-                  { say: R`[[Steps]] مبيقعش حتى لو من غير أولاد خالص`, run: R`let n = $('ol'), S; if (!n) return false; for (n = n[Object.keys(n).find(k => k.startsWith('__reactFiber'))]; n && !S; n = n.return) if (typeof n.type === 'function' && n.type.name === 'Steps') S = n.type; if (!S) return false; const e = S({}); return e.type === 'ol' && [e.props.children].flat(9).every(x => x == null || x === false)` },
+                  { say: R`الـ [[<li>]] مكتوبين في [[App]]`, run: R`return made('App').filter(x => x.name === 'li').length === 4` },
+                  { say: R`[[Steps]] مبيقعش حتى لو من غير أولاد خالص`, run: R`const s = await render('Steps'); return !!s.querySelector('ol') && !s.querySelector('li')` },
                   { say: R`الـ Console من غير أحمر`, run: R`return $$('ol').length === 2 && logs('error').length === 0` }
                 ],
                 bad: [
@@ -5797,7 +5797,7 @@ root.render(App, { onUncaughtError: logError });`,
                 checks: [
                   { say: R`العنوان ظاهر`, run: R`return !!$('#title') && text('#title') === 'لوحة الاستقبال'` },
                   { say: R`الـ Console من غير أحمر`, run: R`return !!$('#title') && logs('error').length === 0` },
-                  { say: R`لما component يقع، [[logError]] هي اللي بتتنادى`, run: R`const c = $('#root'), f = c[Object.keys(c).find(k => k.startsWith('__reactContainer'))]; if (!f) return false; f.stateNode.onUncaughtError(new Error('component وقع للتجربة، و logError متنادتش'), { componentStack: '' }); return logs().some(l => l.includes('سجّلنا: component وقع'))` }
+                  { say: R`لما component يقع، [[logError]] هي اللي بتتنادى`, run: R`await breakApp('component وقع'); return logs().some(l => l.includes('سجّلنا: component وقع'))` }
                 ],
                 bad: [
                   { why: "الخيارات لسه في render: العنوان ظاهر ومحدش بيسجّل", code: R`import { createRoot } from 'react-dom/client';
