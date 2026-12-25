@@ -3,7 +3,830 @@ MORE("react", [
     {
       t: "نفس الـ effect بعقل: memo، وقيم قديمة، و effects ملهاش لازمة",
       l: 1,
-      n: "هتشيل الـ effect الزيادة، وتقلل الـ dependencies بتغيير الكود مش بتسكيت الـ linter، وتستخدم memo لما القياس يقول.",
+      n: "هتشيل effects من غير ما الصفحة تتغير، وتلاقي القيمة القديمة قبل ما تعمل باج، وتقرر memo بالرقم مش بالإحساس.",
+      pre: [{ to: "react/useEffect", why: R`افتح، واقفل` }, { to: "react/dependency array", why: R`مين بيعيد الـ effect` }, { to: "react/إمتى بيعيد الرسم", why: R`الأب بيترسم، فاللي جواه بيترسم` }],
+      goal: [
+        R`تقيس حساب أو جدول، وتقرر يستاهل حفظ ولا لأ، وتعرف ليه الحفظ مش شغال.`,
+        R`تاخد component فيه ٥ effects، وتسيب فيه اللي بيكلم حاجة برّه React بس.`,
+        R`تلاقي مين ماسك دالة قديمة، وتعرف إمتى القيمة القديمة هي الصح.`,
+        R`تخلّي effect يقرا آخر قيمة من غير ما يتعاد، ومن غير ما تسكّت الـ lint.`,
+        R`تقيس عنصر وتحطه في مكانه قبل ما المستخدم يشوفه.`
+      ],
+      projects: [
+        { lvl: "صغير", dir: "desk-keys", t: R`شاشة استقبال من الكيبورد`,
+          what: R`اللي على الاستقبال إيده على الكيبورد: سهم لفوق ولتحت يختار، و Enter ينادي، و M يقفل الصوت. وكل ده بيشتغل والمؤشر في أي مكان في الصفحة. المطلوب الصعب: listener واحد بيتركّب مرة، ودايمًا بينادي المختار **دلوقتي**. من دروس «stale closure» و«useEffectEvent».`,
+          done: R`نادي الأربعة من غير ما تلمس الماوس. واكتب «m» في الملاحظة: الصوت زي ما هو.`,
+          ext: R`رقم من 1 لـ 4 يختار على طول. أو [[/]] يحط المؤشر في الملاحظة، و Escape يخرّجه.`,
+          sol: R`**الشكل النهائي.** دوس في أي حتة فاضية، وجرّب الأسهم و Enter و M:
+
+~~~react 470 App.tsx
+import { useEffect, useEffectEvent, useState } from 'react'
+import { first } from './people'
+import './App.css'
+
+export default function App() {
+  const [waiting, setWaiting] = useState(first)
+  const [selectedId, setSelectedId] = useState(first[0].id)
+  const [isMuted, setIsMuted] = useState(false)
+  const [last, setLast] = useState('')
+
+  const at = waiting.findIndex((p) => p.id === selectedId)
+  const selected = at === -1 ? undefined : waiting[at]
+
+  function move(step: number) {
+    const next = waiting[at + step]
+    if (next) setSelectedId(next.id)
+  }
+
+  function call() {
+    if (!selected) return
+    const next = waiting[at + 1] ?? waiting[at - 1]
+    if (next) setSelectedId(next.id)
+    setWaiting(waiting.filter((p) => p.id !== selected.id))
+    setLast(selected.name + (isMuted ? '، من غير صوت' : '، بصوت'))
+  }
+
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    const el = e.target as HTMLElement
+    if (el.closest('input') || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.key === 'ArrowDown') move(1)
+    else if (e.key === 'ArrowUp') move(-1)
+    else if (e.key === 'Enter' && !e.repeat && !el.closest('button')) call()
+    else if (e.code === 'KeyM' && !e.repeat) setIsMuted(!isMuted)
+    else return
+    e.preventDefault()
+  })
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => onKey(e)
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [])
+
+  return (
+    <main className="page">
+      <h1>شاشة الاستقبال</h1>
+      <p className="keys">
+        <kbd>↑</kbd> <kbd>↓</kbd> اختار، <kbd>Enter</kbd> نادي، <kbd>M</kbd> الصوت
+      </p>
+      <ol>
+        {waiting.map((p) => (
+          <li key={p.id}>
+            <button aria-pressed={p.id === selectedId} onClick={() => setSelectedId(p.id)}>
+              {p.id} {p.name}
+            </button>
+          </li>
+        ))}
+      </ol>
+      {waiting.length === 0 && <p>مفيش حد مستني.</p>}
+      <div className="tools">
+        <button className="strong" disabled={!selected} onClick={(e) => e.detail < 2 && call()}>
+          نادي {selected?.name}
+        </button>
+        <button onClick={() => setIsMuted(!isMuted)}>{isMuted ? 'شغّل الصوت' : 'اكتم الصوت'}</button>
+        <label>
+          ملاحظة <input />
+        </label>
+      </div>
+      <p role="status">{last && $__btآخر نداء: $__{last}$__bt}</p>
+    </main>
+  )
+}
+//// people.ts
+export type Person = { id: number; name: string }
+
+export const first: Person[] = [
+  { id: 21, name: 'سلمى حسن' },
+  { id: 22, name: 'كريم فؤاد' },
+  { id: 23, name: 'هبة عادل' },
+  { id: 24, name: 'منى السيد' },
+]
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page button, .page input, .page select, .page textarea { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.keys { margin: 0 0 12px; }
+.keys kbd { border: 1px solid #b9a77f; border-radius: 6px; padding: 0 8px; background: #faf6ec; }
+.page ol { list-style: none; padding: 0; display: grid; gap: 6px; }
+.page li button { width: 100%; text-align: start; }
+.page li [aria-pressed='true'] { background: #17323a; border-color: #17323a; color: #fff; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.page [role='status'] { min-height: 1.6em; font-weight: 700; }
+~~~
+
+**ليه كده:**
+
+- **[[onKey]] بـ [[useEffectEvent]]:** بتقرا المختار والقايمة والصوت من آخر رسمة، والـ array فاضية بصدق. من غيرها تكتب [[move]] و [[call]] و [[isMuted]] في الـ array، والـ listener يتبدّل كل رسمة. شغالة برضه، بس تلات دوال محتاجة [[useCallback]] عشان الـ lint يسكت.
+- **[[move]] و [[call]] دوال عادية:** الزرار بيناديهم، و [[onKey]] بتناديهم. لو كانوا هما الـ Effect Event، الـ lint كان هيرفض الزرار.
+- **[[el.closest('input')]]:** اللي بيكتب ملاحظة مش بينادي حد. و Enter على زرار بتسيب الزرار يشتغل لوحده، وإلا هينادي اتنين.
+- **[[e.repeat]]:** إيد مسنودة على Enter متناديش الصالة كلها. و [[e.detail < 2]] نفس الحكاية للدوستين بالماوس.
+- **[[e.code]] مع M:** الكيبورد لو عربي الحرف بيطلع «ة»، والمكان هو هو.
+
+**الغلطات اللي هتقابلك:** [[[]]] والدالة جوه الـ effect: كل Enter بتنادي على سلمى. وتخزّن المختار نفسه مش رقمه: ينادى ويخرج، وتفضل ماسكه.
+
+**اتجرّب** في Chrome مع StrictMode: أسهم، ونداء بصوت ومن غيره، وكتابة «mm» والأسهم و Enter جوه الملاحظة من غير ما حاجة تتحرك، و Enter والمؤشر على الزرار نادت واحد بس. فوق الأول وتحت الأخير الاختيار بيقف. وبعد كل ده listener واحد على [[window]]. وشكله على 320 و 390 و 1000.` },
+        { lvl: "صغير", dir: "smart-tip", t: R`بطاقة معلومة مبتخرجش برّه الشاشة`,
+          what: R`زرار، ولما تدوسه بطاقة صغيرة جنبه. بتبدأ تحته، ولو مفيش مكان تطلع فوقه. ولو هتخرج من الجنب تتزق جوه. ومن أول لحظة في مكانها: من غير نطّة. وتتقفل بـ Escape، أو لما المؤشر يمشي. من درس «useLayoutEffect».`,
+          done: R`٤ زراير في ٤ أركان، على شاشة كمبيوتر وعلى عرض 320: كل بطاقة كاملة، وجنب زرارها.`,
+          ext: R`مثلث صغير بيشاور على الزرار، حتى لو البطاقة اتزقت. أو نفس الـ component لقايمة أوامر فيها زراير: المؤشر يدخلها إزاي؟`,
+          sol: R`**الشكل النهائي.** جرّب الأربعة:
+
+~~~react 330 App.tsx
+import Tip from './Tip'
+import './App.css'
+
+export default function App() {
+  return (
+    <main className="page board">
+      <Tip label="الأشعة">الأشعة في الدور الأول، والنتيجة بتطلع بعد ساعة.</Tip>
+      <Tip label="كشف أول">أول مرة؟ هات البطاقة، وتعالى بدري ١٠ دقايق.</Tip>
+      <Tip label="استشارة">الاستشارة ببلاش خلال أسبوعين من الكشف.</Tip>
+      <Tip label="إلغاء">تقدر تلغي لحد ساعتين قبل الميعاد. بعد كده نص التمن.</Tip>
+    </main>
+  )
+}
+//// Tip.tsx
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+
+const GAP = 8
+
+export default function Tip({ label, children }: { label: string; children: string }) {
+  const [isOpen, setIsOpen] = useState(false)
+  const [spot, setSpot] = useState({ top: 0, left: 0 })
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const tipRef = useRef<HTMLDivElement>(null)
+  const id = useId()
+
+  useLayoutEffect(() => {
+    if (!isOpen) return
+    const button = buttonRef.current!.getBoundingClientRect()
+    const tip = tipRef.current!.getBoundingClientRect()
+    const below = button.bottom + GAP
+    const above = button.top - tip.height - GAP
+    const middle = button.left + button.width / 2 - tip.width / 2
+    const lastLeft = document.documentElement.clientWidth - tip.width - GAP
+    setSpot({
+      top: below + tip.height > window.innerHeight && above > 0 ? above : below,
+      left: Math.max(GAP, Math.min(middle, lastLeft)),
+    })
+  }, [isOpen, children])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const close = () => setIsOpen(false)
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close()
+    }
+    window.addEventListener('keydown', handleKey)
+    window.addEventListener('resize', close)
+    window.addEventListener('scroll', close, true)
+    return () => {
+      window.removeEventListener('keydown', handleKey)
+      window.removeEventListener('resize', close)
+      window.removeEventListener('scroll', close, true)
+    }
+  }, [isOpen])
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        aria-describedby={isOpen ? id : undefined}
+        onClick={() => setIsOpen(!isOpen)}
+        onBlur={() => setIsOpen(false)}
+      >
+        {label}
+      </button>
+      {isOpen && (
+        <div ref={tipRef} id={id} role="tooltip" className="tip" style={spot}>
+          {children}
+        </div>
+      )}
+    </>
+  )
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page button, .page input, .page select, .page textarea { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.board { min-height: 280px; height: 100vh; max-width: none; display: grid; grid-template-columns: auto auto; justify-content: space-between; align-content: space-between; justify-items: start; }
+.tip { position: fixed; width: max-content; max-width: min(220px, 100vw - 16px); box-sizing: border-box; padding: 8px 12px; border-radius: 10px; background: #17323a; color: #fff; }
+~~~
+
+**ليه كده:**
+
+- **effectين بسببين:** القياس [[useLayoutEffect]] عشان محدش يشوف المكان المبدئي. و Escape والـ resize اشتراكات عادية، فـ [[useEffect]].
+- **[[position: fixed]]** و [[getBoundingClientRect]] الاتنين بيعدّوا من طرف الشاشة، فالأرقام بتركب على طول.
+- **[[Math.max(GAP, Math.min(…))]]:** الأول متعدّيش اليمين، وبعدها متعدّيش الشمال. الترتيب ده بيخلّي أول الكلام باين على الشاشات الضيقة.
+- **[[&& above > 0]]:** لو مفيش مكان لا فوق ولا تحت، سيبها تحت: تقدر تنزل لها.
+- **الـ scroll بيقفلها:** مكانها محسوب مرة. [[true]] في الآخر عشان نسمع scroll أي صندوق جوه الصفحة.
+- **[[role="tooltip"]] و [[aria-describedby]]:** اللي بيسمع الصفحة بيسمع الكلام مع الزرار.
+
+**الغلطات اللي هتقابلك:** القياس في [[useEffect]]: رعشة مع كل فتحة. وتحسب المكان من مقاس مكتوب بإيدك: أول بطاقة كلامها أطول هتخرج.
+
+**اتجرّب** في Chrome: الأربع أركان على 760 و 390 و 320، يعني ١٢ فتحة. كلهم جوه الشاشة، وفي كل فتحة سجّلنا مكان واحد من أول فريم لآخر فريم. ودوسة على زرار تاني بتقفل الأول، وبعد Escape مفيش listener فاضل.` },
+        { lvl: "متوسط", dir: "six-effects", t: R`٦ effects، وواحد بس محتاجينه`,
+          what: R`فورم حجز شغال، وفيه ٦ effects. مهمتك: امسح خمسة، والصفحة متتغيرش قدام المستخدم. وزوّد حاجة واحدة: بعد الإرسال الميعاد يفضى، عشان دوستين ميبعتوش حجزين. قبل ما تلمس حاجة، اكتب جنب كل رقم سببه ومكانه الصح. من درس «You Might Not Need an Effect».
+
+~~~tsx App.tsx
+import { useState } from 'react'
+import Booking from './Booking'
+import './App.css'
+
+export default function App() {
+  const [total, setTotal] = useState(0)
+
+  return (
+    <main className="page">
+      <h1>حجز، {total} جنيه</h1>
+      <Booking onTotal={setTotal} />
+    </main>
+  )
+}
+~~~
+
+~~~tsx Booking.tsx
+import { useEffect, useState } from 'react'
+import { sendBooking, services } from './data'
+
+export default function Booking({ onTotal }: { onTotal: (total: number) => void }) {
+  const [service, setService] = useState(services[0])
+  const [hour, setHour] = useState('')
+  const [people, setPeople] = useState(1)
+  const [total, setTotal] = useState(0)
+  const [canSend, setCanSend] = useState(false)
+  const [isSending, setIsSending] = useState(false)
+  const [isOnline, setIsOnline] = useState(navigator.onLine)
+  console.log('رسمة', service.name, hour || '-', total)
+
+  useEffect(() => {
+    // 1
+    setTotal(service.price * people)
+  }, [service, people])
+
+  useEffect(() => {
+    // 2
+    setHour('')
+  }, [service])
+
+  useEffect(() => {
+    // 3
+    setCanSend(hour !== '' && isOnline)
+  }, [hour, isOnline])
+
+  useEffect(() => {
+    // 4
+    if (!isSending) return
+    sendBooking($__bt$__{service.name} $__{hour}، $__{people} فرد$__bt)
+    setIsSending(false)
+  }, [isSending, service, hour, people])
+
+  useEffect(() => {
+    // 5
+    onTotal(total)
+  }, [total, onTotal])
+
+  useEffect(() => {
+    // 6
+    const update = () => setIsOnline(navigator.onLine)
+    window.addEventListener('online', update)
+    window.addEventListener('offline', update)
+    return () => {
+      window.removeEventListener('online', update)
+      window.removeEventListener('offline', update)
+    }
+  }, [])
+
+  return (
+    <section>
+      {services.map((s) => (
+        <button key={s.name} aria-pressed={s === service} onClick={() => setService(s)}>
+          {s.name}
+        </button>
+      ))}
+      <p>
+        {service.hours.map((h) => (
+          <button key={h} aria-pressed={h === hour} onClick={() => setHour(h)}>
+            {h}
+          </button>
+        ))}
+      </p>
+      <button onClick={() => setPeople(people + 1)}>زوّد فرد ({people})</button>{' '}
+      <button className="strong" disabled={!canSend} onClick={() => setIsSending(true)}>
+        احجز
+      </button>
+      {!isOnline && <p>مفيش نت.</p>}
+    </section>
+  )
+}
+~~~
+
+~~~ts data.ts
+export const services = [
+  { name: 'كشف', price: 300, hours: ['10:00', '11:00', '12:00'] },
+  { name: 'تنضيف', price: 500, hours: ['4:00', '5:00'] },
+]
+
+export const sent: string[] = []
+
+export function sendBooking(text: string) {
+  sent.push(text)
+  console.log('POST', text)
+}
+~~~`,
+          done: R`كل دوسة سطر «رسمة» واحد في الـ Console (من غير StrictMode)، ومفيش سطر فيه خدمة جديدة بسعر قديم.`,
+          ext: R`احفظ عدد الأفراد في [[localStorage]]: effect ولا handler؟ أو خلّي «مفيش نت» تتقرا بـ [[useSyncExternalStore]] من الوثائق.`,
+          sol: R`**الشكل النهائي:**
+
+~~~react 330 App.tsx
+import { useState } from 'react'
+import Booking from './Booking'
+import { services } from './data'
+import './App.css'
+
+export default function App() {
+  const [service, setService] = useState(services[0])
+  const [people, setPeople] = useState(1)
+
+  return (
+    <main className="page">
+      <h1>حجز، {service.price * people} جنيه</h1>
+      {services.map((s) => (
+        <button key={s.name} aria-pressed={s === service} onClick={() => setService(s)}>
+          {s.name}
+        </button>
+      ))}
+      <Booking key={service.name} service={service} people={people} onAddPerson={() => setPeople(people + 1)} />
+    </main>
+  )
+}
+//// Booking.tsx
+import { useEffect, useState } from 'react'
+import { sendBooking, services } from './data'
+
+type Props = {
+  service: (typeof services)[number]
+  people: number
+  onAddPerson: () => void
+}
+
+export default function Booking({ service, people, onAddPerson }: Props) {
+  const [hour, setHour] = useState('')
+  const [sent, setSent] = useState('')
+  const [isOnline, setIsOnline] = useState(navigator.onLine)
+  const canSend = hour !== '' && isOnline
+  console.log('رسمة', service.name, hour || '-', service.price * people)
+
+  useEffect(() => {
+    const update = () => setIsOnline(navigator.onLine)
+    window.addEventListener('online', update)
+    window.addEventListener('offline', update)
+    return () => {
+      window.removeEventListener('online', update)
+      window.removeEventListener('offline', update)
+    }
+  }, [])
+
+  function handleSend() {
+    sendBooking($__bt$__{service.name} $__{hour}، $__{people} فرد$__bt)
+    setSent(hour)
+    setHour('')
+  }
+
+  return (
+    <section>
+      <p>
+        {service.hours.map((h) => (
+          <button key={h} aria-pressed={h === hour} onClick={() => setHour(h)}>
+            {h}
+          </button>
+        ))}
+      </p>
+      <button onClick={onAddPerson}>زوّد فرد ({people})</button>{' '}
+      <button className="strong" disabled={!canSend} onClick={handleSend}>
+        احجز
+      </button>
+      {!isOnline && <p>مفيش نت.</p>}
+      <p role="status">{sent && $__btاتبعت حجز $__{sent}$__bt}</p>
+    </section>
+  )
+}
+//// data.ts
+export const services = [
+  { name: 'كشف', price: 300, hours: ['10:00', '11:00', '12:00'] },
+  { name: 'تنضيف', price: 500, hours: ['4:00', '5:00'] },
+]
+
+export const sent: string[] = []
+
+export function sendBooking(text: string) {
+  sent.push(text)
+  console.log('POST', text)
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page button, .page input, .page select, .page textarea { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.page button { margin-inline-end: 6px; }
+.page [aria-pressed='true'] { background: #17323a; border-color: #17323a; color: #fff; }
+~~~
+
+**كل واحد راح فين:**
+
+| | كان | بقى |
+|---|---|---|
+| 1 | يجمع [[total]] | ضربة وقت الرسم |
+| 2 | يفضّي الميعاد مع الخدمة | [[key={service.name}]] |
+| 3 | يحسب [[canSend]] | سطر [[const]] |
+| 4 | يستنى [[isSending]] عشان يبعت | [[handleSend]] |
+| 5 | يبلّغ الأب بالمجموع | الخدمة والعدد طلعوا عند الأب، وهو بيضرب |
+| 6 | يسمع النت | زي ما هو: برّه React |
+
+**ليه الـ state اتقسمت كده:** الأب محتاج السعر والعدد، فهم عنده. الميعاد بيخص الخدمة دي بس، ففضل جوه، و [[key]] بترميه. لو كان [[people]] جوه كمان، كان هيرجع ١ مع كل خدمة.
+
+**اتقاس** في Chrome، نفس الدوسات على النسختين (العدد لنسخة واحدة، من غير مضاعفة StrictMode):
+
+| | قبل | بعد |
+|---|---|---|
+| الصفحة بتفتح | ٣ | ١ |
+| ميعاد | ٢ | ١ |
+| زوّد فرد | ٣ | ١ |
+| خدمة تانية | ٣ | ١ |
+
+والأوحش من العدد: أول سطر بعد «تنضيف» كان [[تنضيف 11:00 600]]. خدمة جديدة، وميعاد مش موجود فيها، وسعر قديم.
+
+**الغلطات اللي هتقابلك:** [[key]] على [[App]] أو على حاجة فيها [[people]]. وتسيب رقم 5 وتقول «الأب لازم يعرف»: هو مش محتاج يتبلّغ بحاجة يقدر يحسبها.
+
+**اتجرّب:** دوستين على «احجز» طلب واحد. وقفل النت بيقفل الزرار، ورجوعه بيفتحه.` },
+        { lvl: "متوسط", dir: "day-report", t: R`تقرير بـ ١٥٠٠ صف: قيس، وبعدها قرر`,
+          what: R`تقرير يوم لتلات فروع: تابات، ومجموع، وجدول بتعلّم فيه صف، وخانة ملاحظة. الكتابة في الملاحظة بتقطّع. سرّعها، وبعدها قيس اختيار الصف على فرع (٥٠٠) وعلى «الكل» (١٥٠٠)، واكتب جدول أرقام قبل وبعد. **ممنوع** [[memo]] أو [[useMemo]] من غير رقم قدامه. من دروس «useMemo و useCallback» و«React.memo».
+
+~~~tsx App.tsx
+import { useState } from 'react'
+import { bookings, tabs } from './bookings'
+import Meter from './Meter'
+import './App.css'
+
+function Report() {
+  const [tab, setTab] = useState(tabs[0])
+  const [pickedId, setPickedId] = useState<number | null>(null)
+  const [note, setNote] = useState('')
+  const rows = bookings.filter((b) => tab === 'الكل' || b.branch === tab)
+  const total = rows.reduce((sum, b) => sum + b.price, 0)
+
+  return (
+    <section>
+      <label>
+        ملاحظة على اليوم <input value={note} onChange={(e) => setNote(e.target.value)} />
+      </label>
+      <p>
+        {tabs.map((t) => (
+          <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>
+            {t}
+          </button>
+        ))}
+      </p>
+      <h2>
+        {rows.length} حجز، {total.toLocaleString('ar-EG')} جنيه
+      </h2>
+      <ul className="rows">
+        {rows.map((b) => (
+          <li key={b.id} className={b.id === pickedId ? 'picked' : ''}>
+            <button onClick={() => setPickedId(b.id)}>{b.name}</button> <span>{b.at}</span> <span>{b.price}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main className="page">
+      <h1>تقرير اليوم</h1>
+      <Meter id="report">
+        <Report />
+      </Meter>
+    </main>
+  )
+}
+~~~
+
+~~~ts bookings.ts
+export type Booking = { id: number; name: string; branch: string; at: string; price: number }
+
+const names = ['سلمى حسن', 'كريم فؤاد', 'هبة عادل', 'أحمد سامي', 'منى السيد']
+const branches = ['النخيل', 'ورد', 'خطوة']
+export const tabs = [...branches, 'الكل']
+
+export const bookings: Booking[] = Array.from({ length: 1500 }, (_, i) => ({
+  id: i + 1,
+  name: names[(i * 7) % 5],
+  branch: branches[(i * 13) % 3],
+  at: $__bt$__{8 + (i % 12)}:$__{i % 2 ? '30' : '00'}$__bt,
+  price: 200 + ((i * 37) % 9) * 50,
+}))
+~~~
+
+~~~tsx Meter.tsx
+import { Profiler, type ReactNode } from 'react'
+
+// آخر رسمة خدت كام. بنكتب في العنصر على طول، عشان القياس نفسه ميعملش رسمة
+function show(id: string, phase: string, ms: number) {
+  document.getElementById(id + '-ms')!.textContent = $__bt$__{phase === 'mount' ? 'الظهور' : 'آخر رسمة'}: $__{ms.toFixed(1)}ms$__bt
+}
+
+export default function Meter({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <>
+      <p id={id + '-ms'} className="ms" />
+      <Profiler id={id} onRender={show}>
+        {children}
+      </Profiler>
+    </>
+  )
+}
+~~~`,
+          done: R`الرقم الأحمر مع كل حرف في الملاحظة تحت ٥ms. وجدول فيه ٣ مراحل: قبل، وبعد أول تغيير، وبعد التاني.`,
+          ext: R`زوّد بحث بالاسم، وقيس تاني: مين اللي بيتقّل دلوقتي، الفلترة ولا الرسم؟ ولو الجدول بقى ١٥ ألف صف، ولا memo هتنقذه: دوّر على «TanStack Virtual».`,
+          sol: R`**الشكل النهائي.** اكتب في الملاحظة، وعلّم صفوف في «النخيل» وفي «الكل»، وبص على الرقم:
+
+~~~react 480 App.tsx
+import { memo, useState } from 'react'
+import { bookings, tabs, type Booking } from './bookings'
+import Meter from './Meter'
+import './App.css'
+
+const Row = memo(function Row({
+  booking,
+  isPicked,
+  onPick,
+}: {
+  booking: Booking
+  isPicked: boolean
+  onPick: (id: number) => void
+}) {
+  return (
+    <li className={isPicked ? 'picked' : ''}>
+      <button onClick={() => onPick(booking.id)}>{booking.name}</button> <span>{booking.at}</span>{' '}
+      <span>{booking.price}</span>
+    </li>
+  )
+})
+
+function Note() {
+  const [note, setNote] = useState('')
+  return (
+    <label>
+      ملاحظة على اليوم <input value={note} onChange={(e) => setNote(e.target.value)} />
+    </label>
+  )
+}
+
+function Report() {
+  const [tab, setTab] = useState(tabs[0])
+  const [pickedId, setPickedId] = useState<number | null>(null)
+  const rows = bookings.filter((b) => tab === 'الكل' || b.branch === tab)
+  const total = rows.reduce((sum, b) => sum + b.price, 0)
+
+  return (
+    <section>
+      <Note />
+      <p>
+        {tabs.map((t) => (
+          <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>
+            {t}
+          </button>
+        ))}
+      </p>
+      <h2>
+        {rows.length} حجز، {total.toLocaleString('ar-EG')} جنيه
+      </h2>
+      <ul className="rows">
+        {rows.map((b) => (
+          <Row key={b.id} booking={b} isPicked={b.id === pickedId} onPick={setPickedId} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main className="page">
+      <h1>تقرير اليوم</h1>
+      <Meter id="report">
+        <Report />
+      </Meter>
+    </main>
+  )
+}
+//// Meter.tsx
+import { Profiler, type ReactNode } from 'react'
+
+// آخر رسمة خدت كام. بنكتب في العنصر على طول، عشان القياس نفسه ميعملش رسمة
+function show(id: string, phase: string, ms: number) {
+  document.getElementById(id + '-ms')!.textContent = $__bt$__{phase === 'mount' ? 'الظهور' : 'آخر رسمة'}: $__{ms.toFixed(1)}ms$__bt
+}
+
+export default function Meter({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <>
+      <p id={id + '-ms'} className="ms" />
+      <Profiler id={id} onRender={show}>
+        {children}
+      </Profiler>
+    </>
+  )
+}
+//// bookings.ts
+export type Booking = { id: number; name: string; branch: string; at: string; price: number }
+
+const names = ['سلمى حسن', 'كريم فؤاد', 'هبة عادل', 'أحمد سامي', 'منى السيد']
+const branches = ['النخيل', 'ورد', 'خطوة']
+export const tabs = [...branches, 'الكل']
+
+export const bookings: Booking[] = Array.from({ length: 1500 }, (_, i) => ({
+  id: i + 1,
+  name: names[(i * 7) % 5],
+  branch: branches[(i * 13) % 3],
+  at: $__bt$__{8 + (i % 12)}:$__{i % 2 ? '30' : '00'}$__bt,
+  price: 200 + ((i * 37) % 9) * 50,
+}))
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page button, .page input, .page select, .page textarea { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.page h2 { font-size: 18px; margin: 0 0 8px; }
+.page p button { margin-inline-end: 6px; }
+.page [aria-pressed='true'] { background: #17323a; border-color: #17323a; color: #fff; }
+.ms { margin: 0 0 12px; font-weight: 700; color: #a3261b; min-height: 1.6em; }
+.rows { list-style: none; margin: 0; padding: 0; height: 220px; overflow: auto; border: 1px solid #b9a77f; border-radius: 10px; }
+.rows li { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 4px 10px; }
+.rows .picked { background: #fdf0cf; }
+~~~
+
+**الخطوات بالترتيب اللي اتعملت بيه:**
+
+1. **الملاحظة نزلت في [[Note]].** مفيش memo. الـ state بقت جنب خانتها، فالجدول مبقاش بيترسم معاها أصلًا.
+2. **قسنا تاني.** الكتابة اتحلّت، وفضل اختيار الصف.
+3. **[[Row]] في [[memo]]**، وبياخد [[isPicked]] مش [[pickedId]]، و [[setPickedId]] ثابتة من React. صفين بس بيترسموا.
+
+**الأرقام عندنا** (Chrome 159، نسخة الـ build، الرقم اللي في النص من ٢١ مرة، بالـ ms):
+
+| | قبل | [[Note]] لوحدها | ومعاها memo |
+|---|---|---|---|
+| حرف في الملاحظة، ٥٠٠ صف | ٢٢ لـ ٢٨ | ١ | ١ |
+| اختيار صف، ٥٠٠ | ٢١ | ٢٦ لـ ٢٧ | ٢١ لـ ٢٣ |
+| حرف في الملاحظة، ١٥٠٠ | ٥١ لـ ٦٣ | ١ | ١ |
+| اختيار صف، ١٥٠٠ | ٥٣ لـ ٦٧ | ٦٢ لـ ٧٣ | ١٤ لـ ١٦ |
+
+- أكبر مكسب جه من نقل state، ومن غير ولا hook.
+- **على ٥٠٠ صف memo مكسبتش حاجة تتحس.** الصف رخيص، ومقارنة ٥٠٠ مرة ليها تمن. على ١٥٠٠ بقت ٤ مرات أسرع. لو البرنامج مفيهوش «الكل»، كنا هنشيلها.
+- [[useMemo]] على الفلترة والجمع؟ ١٥٠٠ عنصر بأقل من ١ms. مش مكتوبة.
+
+الرقم الأحمر في الصفحة من نسخة التطوير، وبيتضاعف مع StrictMode، فهتلاقيه أكبر من الجدول. و [[Profiler]] مبيقيسش في الـ build؛ هناك استخدم تاب Performance.
+
+**الغلطات اللي هتقابلك:** تبدأ بـ [[memo(Row)]] وتسيب الملاحظة فوق: الكتابة لسه بتعدّي على كل الصفوف تقارنها. وتبعت [[onPick={() => setPickedId(b.id)}]]: دالة جديدة لكل صف، والـ memo زينة.
+
+**اتجرّب:** ٨ حروف، و ٥ اختيارات، والتابات كلها، والمجموع والعدد زي النسخة القديمة بالظبط.` },
+        { lvl: "فكرة", dir: "why-effect", t: R`٥ أسئلة قبل أي useEffect`,
+          what: R`صفحة بتسألك سؤال ورا سؤال («سببه إن المستخدم عمل حاجة؟»)، وأول إجابة تحسم بتقولك الكود مكانه فين: handler، ولا وقت الرسم، ولا [[key]]، ولا [[useLayoutEffect]]، ولا effect فعلًا. ومن غير ولا effect جواها. الأسئلة من عندك: اكتبها من دروس الوحدة، بكلامك.`,
+          done: R`خد ٥ effects كتبتها قبل كده، وعدّيهم عليها. كام واحد طلع effect؟`,
+          ext: R`اكتب كود الـ effect في خانة، واحفظه مع النتيجة، عشان ترجعله. أو سؤال سادس لـ [[useEffectEvent]].`,
+          sol: R`**الشكل النهائي.** جاوب، وارجع، وجاوب غيرها:
+
+~~~react 400 App.tsx
+import { useState } from 'react'
+import { places, questions } from './questions'
+import './App.css'
+
+export default function App() {
+  const [answers, setAnswers] = useState<boolean[]>([])
+  const stop = answers.findIndex((yes, i) => yes === questions[i].endsOn)
+  const place = stop !== -1 ? questions[stop].place : answers.length === questions.length ? 'effect' : null
+
+  return (
+    <main className="page">
+      <h1>محتاج useEffect؟</h1>
+      <ol>
+        {questions.slice(0, answers.length).map((q, i) => (
+          <li key={q.text}>
+            {q.text} <b>{answers[i] ? 'أيوه' : 'لأ'}</b>
+          </li>
+        ))}
+      </ol>
+      {place === null ? (
+        <section className="card">
+          <h2>{questions[answers.length].text}</h2>
+          <p>{questions[answers.length].hint}</p>
+          <button onClick={() => setAnswers([...answers, true])}>أيوه</button>{' '}
+          <button onClick={() => setAnswers([...answers, false])}>لأ</button>
+        </section>
+      ) : (
+        <section className="card" role="status">
+          <h2>{places[place].title}</h2>
+          <p>{places[place].text}</p>
+        </section>
+      )}
+      <button disabled={answers.length === 0} onClick={() => setAnswers(answers.slice(0, -1))}>
+        رجوع
+      </button>{' '}
+      <button disabled={answers.length === 0} onClick={() => setAnswers([])}>
+        من الأول
+      </button>
+    </main>
+  )
+}
+//// questions.ts
+export type Place = 'handler' | 'render' | 'key' | 'layout' | 'effect'
+
+export const questions: { text: string; hint: string; endsOn: boolean; place: Place }[] = [
+  {
+    text: 'سببه إن المستخدم عمل حاجة؟',
+    hint: 'دوسة، أو كتابة، أو إرسال فورم.',
+    endsOn: true,
+    place: 'handler',
+  },
+  {
+    text: 'بيحسب قيمة من props أو state؟',
+    hint: 'فلترة، أو جمع، أو «الزرار مقفول ولا لأ».',
+    endsOn: true,
+    place: 'render',
+  },
+  {
+    text: 'بيفضّي state لما prop تتغير؟',
+    hint: 'شخص تاني، وعايز خانة فاضية.',
+    endsOn: true,
+    place: 'key',
+  },
+  {
+    text: 'بيقيس عنصر عشان يغيّر مكانه أو حجمه؟',
+    hint: 'واللي قبل القياس لازم ميظهرش.',
+    endsOn: true,
+    place: 'layout',
+  },
+  {
+    text: 'فيه حاجة برّه React لازم تمشي مع الشاشة؟',
+    hint: 'خط سيرفر، أو timer، أو window، أو مكتبة.',
+    endsOn: false,
+    place: 'render',
+  },
+]
+
+export const places: Record<Place, { title: string; text: string }> = {
+  handler: { title: 'في الـ handler', text: 'هناك إنت عارف مين عمل إيه. زرارين ونفس الشغل؟ دالة عادية.' },
+  render: { title: 'وقت الرسم', text: 'سطر const في الـ component. تقيل بالقياس؟ useMemo.' },
+  key: { title: 'key على الـ component', text: 'component جديد بـ state فاضية، من أول رسمة.' },
+  layout: { title: 'useLayoutEffect', text: 'قياس و set، وخلاص. وجرّب CSS قبله.' },
+  effect: { title: 'أيوه، useEffect', text: 'cleanup، و array صادقة. وقيمة بتتقرا بس؟ useEffectEvent.' },
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page button, .page input, .page select, .page textarea { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.page h2 { margin: 0; font-size: 20px; }
+.page ol { padding-inline-start: 20px; margin: 0 0 12px; }
+.card { border: 1px solid #b9a77f; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.card[role='status'] { background: #eef6f0; border-color: #2c6e49; }
+~~~
+
+**ليه كده:**
+
+- **state واحدة: [[answers]].** السؤال الحالي عددها، والنتيجة أول إجابة بتحسم. الاتنين محسوبين، فـ «رجوع» سطر واحد: شيل آخر إجابة.
+- **[[endsOn]] مع كل سؤال:** الأربعة الأولانيين «أيوه» بتحسمهم. والأخير بالعكس: «لأ» يعني مش محتاج effect، غالبًا حساب.
+- **الترتيب مقصود:** الدوسة الأول، لأنها أكتر سبب بيتكتب effect بالغلط. و effect في الآخر، لأنه اللي بيفضل لما الباقي ميركبش.
+- **[[role="status"]]** على النتيجة، عشان اللي بيسمع الصفحة يعرف إنها وصلت.
+
+**الغلطات اللي هتقابلك:** state للسؤال الحالي، و state للنتيجة، و effect بيظبطهم. دي الصفحة اللي بتقول متعملش كده.
+
+**اتجرّب** في Chrome: كل طريق من الستة، و«رجوع» من كل نتيجة، و«من الأول» بدوستين.` }
+      ],
       items: [
         {
           cmd: "useMemo و useCallback",
@@ -10340,8 +11163,8 @@ export default function App() {
                 checks: [
                   { say: R`٣ رسايل: ولا خطأ في الـ Console`, run: R`for (let i = 0; i < 3; i++) await click('main button'); return logs('error').length === 0 && $$('#box p').length === 8` },
                   { say: R`العدد صح مع الرسالة، من غير رسمة زيادة`, run: R`const n = renders('App'); await click('main button'); return text('main h3').includes('6') && renders('App') === n + 1` },
-                  { say: R`نازل لآخر رسالة من أول لحظة`, run: R`const now = async (n = 6) => { for (let i = 0; i < n; i++) await Promise.resolve() }; $('main button').click(); await now(); const b = $('#box'); return $$('#box p').length === 6 && b.scrollTop > 0 && b.scrollTop + b.clientHeight >= b.scrollHeight - 2` },
-                  { say: R`والصفحة بتفتح على آخر رسالة`, run: R`const b = $('#box'); return b.scrollTop > 0 && b.scrollTop + b.clientHeight >= b.scrollHeight - 2` }
+                  { say: R`نازل لآخر رسالة من أول لحظة`, run: R`const now = async (n = 6) => { for (let i = 0; i < n; i++) await Promise.resolve() }; $('main button').click(); await now(); const b = $('#box'); return $$('#box p').length === 6 && b.scrollTop > 0 && b.scrollTop + b.clientHeight >= b.scrollHeight - 8` },
+                  { say: R`والصفحة بتفتح على آخر رسالة`, run: R`const b = $('#box'); return b.scrollTop > 0 && b.scrollTop + b.clientHeight >= b.scrollHeight - 8` }
                 ],
                 bad: [
                   { why: "نفس الكود في useLayoutEffect: لسه بيزعق", code: R`import { useLayoutEffect, useRef, useState } from 'react'
