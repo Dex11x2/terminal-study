@@ -37,7 +37,13 @@ jobs:
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
-          DEPLOY_KEY=~/.ssh/deploy bash tools/deploy.sh site
+          # the host sometimes doesn't answer for a minute. The upload swaps the folders at its end, so a second try starts clean
+          for i in 1 2 3 4; do
+            if DEPLOY_KEY=~/.ssh/deploy bash tools/deploy.sh site; then exit 0; fi
+            echo "::warning::upload try $i failed"
+            [ $i = 4 ] || sleep 60
+          done
+          exit 1
       # uploaded is not the same as served: ask the site itself, as a visitor would
       - name: The site serves this version
         env: { HAS: "${{ secrets.DEPLOY_HOST }}" }
