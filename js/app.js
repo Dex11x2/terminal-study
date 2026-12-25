@@ -205,7 +205,7 @@ function showHTML(code, name, h, hm, auto, rx){
 const solBox = (sol, first) => {
   if (!sol) return '';
   const files = [...String(sol).matchAll(/^~~~(?!react)\w+[ \t]+([\w.-]+(?:\/[\w.-]+)*\.\w+)[ \t]*$/gm)].length + rxFileNames(sol).length;
-  const what = files === 2 ? 'الكود الكامل (ملفين) والشرح خطوة بخطوة' : files > 2 ? 'الكود الكامل ('+files.toLocaleString('ar-EG')+' ملفات) والشرح خطوة بخطوة' : files === 1 ? 'الكود الكامل والشرح خطوة بخطوة' : 'الحل والشرح خطوة بخطوة';
+  const what = files === 2 ? 'الكود الكامل (ملفين) والشرح خطوة بخطوة' : files > 2 ? 'الكود الكامل ('+files.toLocaleString('ar-EG')+(files > 10 ? ' ملف)' : ' ملفات)')+' والشرح خطوة بخطوة' : files === 1 ? 'الكود الكامل والشرح خطوة بخطوة' : 'الحل والشرح خطوة بخطوة';
   // the body is built the first time the box opens (fillSol): a closed solution used to carry all its code and
   // previews into the course page, about 2 MB for the projects alone. tools/render-check.js sets EAGER_SOLS to read every one
   const eager = typeof window !== 'undefined' && window.EAGER_SOLS;
