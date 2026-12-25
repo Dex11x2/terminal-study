@@ -4,6 +4,853 @@ MORE("react", [
       t: "منطق مشترك: reducer و context و custom hooks",
       l: 1,
       n: "هتطلّع المنطق من الـ component، وتوصّله لأي مكان في الشجرة، وتعمل hooks تتستخدم في كذا شاشة.",
+      pre: [{ to: "react/lifting state up", why: R`الـ state عند أقرب أب مشترك` }, { to: "react/useEffect", why: R`افتح، واقفل` }, { to: "react/useEffectEvent", why: R`دالة بتشوف آخر قيمة، من غير ما الـ effect يتعاد` }],
+      goal: [
+        R`تحط قواعد state معقدة في دالة واحدة، وتختبرها من غير صفحة.`,
+        R`توصّل قيمة لأي عمق، وتعرف ليه component مش شايفها.`,
+        R`تطلّع state و effect متكررين في hook، وتقرر إمتى متعملش.`,
+        R`تحفظ اختيارات المستخدم من غير ما الصفحة تقع بسبب قيمة قديمة.`,
+        R`تربط الشاشة بقيمة عايشة برّه React.`
+      ],
+      projects: [
+        { lvl: "صغير", dir: "use-toggle", t: R`كروت بتفتح وتقفل، و hook واحد`,
+          what: R`قايمة مرضى: كل كارت له زرار «الملحوظة»، وفوق زرارين للصفحة كلها: «الأرقام كاملة» و«مسافات واسعة». دي ٥ حاجات بتتقلب بين اتنين، ومنطقهم سطر واحد. اعمله في [[useToggle(first)]]، وترجّع [[[isOn, toggle]]]. المطلوب الصعب: كل كارت لوحده، و [[toggle]] تتحط في [[onClick]] على طول. من درس «custom hook».`,
+          done: R`افتح كارت: الباقي مقفول. ودوس زرار فوق مرتين بسرعة: يرجع زي ما كان.`,
+          ext: R`زرار «اقفل كل الملاحظات». الـ state دلوقتي جوه كل كارت، فمحدش برّه يقدر يقفلها. هتتنقل فين؟ وهل [[useToggle]] لسه مناسب للكروت؟`,
+          ready: R`البيانات:
+
+~~~ts src/patients.ts
+export type Patient = { id: number; name: string; phone: string; note: string }
+
+export const patients: Patient[] = [
+  { id: 1, name: 'سلمى حسن', phone: '01000000001', note: 'حساسية من البنسلين. بتيجي مع والدتها.' },
+  { id: 2, name: 'كريم فؤاد', phone: '01000000002', note: 'متابعة بعد خلع. يسأل عن الورم.' },
+  { id: 3, name: 'هبة عادل', phone: '01000000003', note: 'أول زيارة. طلبت دكتورة.' },
+]
+~~~`,
+          sol: R`**الشكل النهائي.** افتح كارتين، ودوس الزرارين اللي فوق:
+
+~~~react 470 App.tsx
+import PatientCard from './PatientCard'
+import { patients } from './patients'
+import { useToggle } from './useToggle'
+import './App.css'
+
+export default function App() {
+  const [showPhones, togglePhones] = useToggle()
+  const [isWide, toggleWide] = useToggle(true)
+
+  return (
+    <main className="page">
+      <h1>مرضى النهارده</h1>
+      <div className="tools">
+        <button aria-pressed={showPhones} onClick={togglePhones}>
+          الأرقام كاملة
+        </button>
+        <button aria-pressed={isWide} onClick={toggleWide}>
+          مسافات واسعة
+        </button>
+      </div>
+      <ul className={isWide ? 'cards wide' : 'cards'}>
+        {patients.map((p) => (
+          <PatientCard key={p.id} patient={p} showPhone={showPhones} />
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// PatientCard.tsx
+import type { Patient } from './patients'
+import { useToggle } from './useToggle'
+
+export default function PatientCard({ patient, showPhone }: { patient: Patient; showPhone: boolean }) {
+  const [isOpen, toggleOpen] = useToggle()
+
+  return (
+    <li>
+      <div className="row">
+        <h2>{patient.name}</h2>
+        <span dir="ltr">
+          {showPhone ? patient.phone : patient.phone.slice(0, 3) + '•••••' + patient.phone.slice(-3)}
+        </span>
+        <button aria-expanded={isOpen} onClick={toggleOpen}>
+          {isOpen ? 'اقفل' : 'الملحوظة'}
+        </button>
+      </div>
+      {isOpen && <p>{patient.note}</p>}
+    </li>
+  )
+}
+//// useToggle.ts
+import { useCallback, useState } from 'react'
+
+export function useToggle(first = false) {
+  const [isOn, setIsOn] = useState(first)
+  const toggle = useCallback(() => setIsOn((on) => !on), [])
+  return [isOn, toggle] as const
+}
+//// patients.ts helper
+export type Patient = { id: number; name: string; phone: string; note: string }
+
+export const patients: Patient[] = [
+  { id: 1, name: 'سلمى حسن', phone: '01000000001', note: 'حساسية من البنسلين. بتيجي مع والدتها.' },
+  { id: 2, name: 'كريم فؤاد', phone: '01000000002', note: 'متابعة بعد خلع. يسأل عن الورم.' },
+  { id: 3, name: 'هبة عادل', phone: '01000000003', note: 'أول زيارة. طلبت دكتورة.' },
+]
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 16px; }
+.page [aria-pressed='true'] { background: #17323a; border-color: #17323a; color: #fff; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cards li { border: 1px solid #e2d6b8; border-radius: 12px; padding: 6px 12px; background: #faf6ec; }
+.cards.wide { gap: 14px; }
+.cards.wide li { padding: 14px 18px; }
+.cards p { margin: 8px 0 0; }
+.row { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.row h2 { flex: 1 1 140px; }
+~~~
+
+**ليه كده:**
+
+- **٥ نداءات، ٥ حالات:** اتنين في [[App]]، وواحد في كل كارت. الـ hook بيشارك المنطق بس.
+- **[[setIsOn((on) => !on)]]:** بيقلب آخر قيمة، فـ دوستين بسرعة بيرجّعوه. وعشان مش بيقرا [[isOn]]، الـ array فاضية بصدق، و [[toggle]] نفس الدالة دايمًا.
+- **[[as const]]:** من غيرها TypeScript بيشوف array أي عنصر فيها «boolean أو دالة»، وبيرفض [[onClick={toggleOpen}]].
+- **[[aria-expanded]]** للي بيفتح حاجة، و **[[aria-pressed]]** للي بيشغّل إعداد. قارئ الشاشة بيقول الفرق.
+
+**الغلطات اللي هتقابلك:** [[toggle(value)]] بتاخد قيمة اختيارية: [[onClick]] بيبعتلها الـ event، فبتبقى [[true]] دايمًا. و [[useToggle]] واحد فوق وبتبعته لكل الكروت: كلهم بيفتحوا سوا.
+
+**اتجرّب** في Chrome مع StrictMode: كارت واحد فتح والباقي مقفول، وفضل مفتوح مع تغيير المسافات والأرقام. دوبل كليك رجّع الزرار لأصله. وعلى 320 و 390 من غير scroll بالعرض.` },
+        { lvl: "صغير", dir: "use-online", t: R`رسايل بتستنى النت`,
+          what: R`رسايل للدكتور، والموبايل بيدخل ويخرج من الشبكة. شريط بيقول الحالة، والزرار بيبقى «احفظها» من غير نت، واللي اتكتب يستنى لحد ما ترجع. ٣ أماكن محتاجين يعرفوا متصل ولا لأ، من [[useOnline]] واحد. المطلوب الصعب: لو الصفحة رسمت والنت مقطوع أصلًا، تقولها من **أول** رسمة. من درس «useSyncExternalStore».`,
+          done: R`DevTools، تاب Network، واختار Offline بدل No throttling: الشريط والزرار اتغيروا سوا. اكتب رسالتين، ورجّع النت، وابعتهم.`,
+          ext: R`احفظ الرسايل بـ [[useLocalStorage]]، عشان لو الصفحة اتقفلت والنت مقطوع متضيعش. أو تتبعت لوحدها أول ما النت يرجع: مين بيبدأ الإرسال ساعتها، دوسة ولا حدث؟`,
+          sol: R`**الشكل النهائي.** (في الصندوق ده كمان Offline من DevTools بيشتغل):
+
+~~~react 330 App.tsx
+import NetBadge from './NetBadge'
+import Notes from './Notes'
+import './App.css'
+
+export default function App() {
+  return (
+    <main className="page">
+      <h1>رسايل للدكتور</h1>
+      <NetBadge />
+      <Notes />
+    </main>
+  )
+}
+//// NetBadge.tsx
+import { useOnline } from './useOnline'
+
+export default function NetBadge() {
+  const isOnline = useOnline()
+  return (
+    <p className={isOnline ? 'net' : 'net off'} role="status">
+      {isOnline ? 'متصل' : 'مفيش نت. كمّل كتابة، وابعت لما يرجع.'}
+    </p>
+  )
+}
+//// Notes.tsx
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { useOnline } from './useOnline'
+
+type Note = { id: number; text: string; isSent: boolean }
+
+export default function Notes() {
+  const isOnline = useOnline()
+  const [notes, setNotes] = useState<Note[]>([])
+  const [text, setText] = useState('')
+  const waiting = notes.filter((n) => !n.isSent).length
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (text.trim() === '') return
+    setNotes([...notes, { id: notes.length + 1, text: text.trim(), isSent: isOnline }])
+    setText('')
+  }
+
+  function sendWaiting() {
+    setNotes(notes.map((n) => ({ ...n, isSent: true })))
+  }
+
+  return (
+    <>
+      <form className="tools" onSubmit={handleSubmit}>
+        <input aria-label="رسالة للدكتور" value={text} onChange={(e) => setText(e.target.value)} />
+        <button className="strong">{isOnline ? 'ابعت' : 'احفظها'}</button>
+        {waiting > 0 && (
+          <button type="button" disabled={!isOnline} onClick={sendWaiting}>
+            ابعت اللي مستني ({waiting})
+          </button>
+        )}
+      </form>
+      <ul className="notes">
+        {notes.map((n) => (
+          <li key={n.id}>
+            {n.text} <small>{n.isSent ? 'اتبعتت' : 'مستنية النت'}</small>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+//// useOnline.ts
+import { useSyncExternalStore } from 'react'
+
+function subscribe(listener: () => void) {
+  window.addEventListener('online', listener)
+  window.addEventListener('offline', listener)
+  return () => {
+    window.removeEventListener('online', listener)
+    window.removeEventListener('offline', listener)
+  }
+}
+
+export function useOnline() {
+  return useSyncExternalStore(subscribe, () => navigator.onLine)
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 16px; }
+.page input { flex: 1 1 180px; min-width: 0; }
+.net { margin: 0 0 16px; padding: 6px 14px; border-radius: 10px; background: #e3f1e6; }
+.net.off { background: #17323a; color: #fff; font-weight: 700; }
+.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.notes li { border: 1px solid #e2d6b8; border-radius: 12px; padding: 8px 14px; background: #faf6ec; }
+.notes small { display: block; }
+~~~
+
+**ليه كده:**
+
+- **[[subscribe]] برّه الـ hook:** دالة واحدة، فالاشتراك مرة لكل component.
+- **القيمة من [[navigator.onLine]] وقت القراية،** مش من آخر حدث. عشان كده أول رسمة صح حتى لو الصفحة فتحت من غير نت.
+- **[[isSent: isOnline]]:** الحالة بتتسجّل مع الرسالة لحظة الكتابة. و [[waiting]] محسوبة، مش state.
+- **«ابعت اللي مستني» دوسة:** المستخدم بيشوف إيه اللي هيتبعت. مفيش effect هنا خالص.
+
+**الغلطات اللي هتقابلك:** [[useState(true)]] و effect بيظبطها: أول رسمة بتقول «متصل» والنت مقطوع. و [[disabled]] على زرار الكتابة: الناس بتكتب وهي في الأسانسير.
+
+**خلّي بالك:** [[navigator.onLine]] بـ [[true]] معناها «فيه شبكة»، مش «السيرفر بيرد». واي فاي من غير نت بيقول [[true]]. الإرسال الحقيقي لازم يمسك الغلط برضه.
+
+**اتجرّب** في Chrome بقطع النت من المتصفح: الشريط والزرار اتغيروا سوا، و«ابعت» مقفول لحد ما رجع، ودوبل كليك بعتهم مرة. وفتحنا الصفحة و [[onLine]] بـ [[false]]: أول نص اترسم كان «مفيش نت». ورسالة ٤٠ حرف من غير مسافة على 320 من غير scroll.` },
+        { lvl: "متوسط", dir: "service-cart", t: R`سلة خدمات بقواعد، ومتختبرة`,
+          what: R`اختار خدمات للزيارة: زوّد، وقلل، وشيل، و«رجّعها». القواعد: اليوم فيه ٩٠ دقيقة بس، والخدمة اللي مش مكفّية تترفض برسالة فيها الأرقام. والعدد ميقلش عن 1. والتراجع بيرجّع السطر بعدده، وأي حركة تانية بتلغيه. القواعد كلها في [[cartReducer]]، والـ components تبعت أحداث. **اكتب الاختبارات قبل الشاشة.** من دروس «useReducer» و«reducer + context».`,
+          done: R`٦ اختبارات خضرا من غير ما ترسم ولا component. وكشف + تنضيف + تبييض: التالتة اترفضت بـ «محتاج 60 دقيقة، والفاضل 30».`,
+          ext: R`كوبون بيخصم ١٠%، ومينفعش مع التبييض. كام ملف اتلمس؟ أو احفظ السلة: إيه من [[Cart]] يتحفظ، وإيه لأ؟`,
+          ready: R`الخدمات، بالسعر والمدة:
+
+~~~ts src/services.ts
+export type Service = { id: string; name: string; price: number; minutes: number }
+
+export const services: Service[] = [
+  { id: 'check', name: 'كشف', price: 300, minutes: 20 },
+  { id: 'clean', name: 'تنضيف', price: 450, minutes: 40 },
+  { id: 'xray', name: 'أشعة', price: 200, minutes: 10 },
+  { id: 'white', name: 'تبييض', price: 1500, minutes: 60 },
+]
+~~~`,
+          sol: R`**الشكل النهائي.** ضيف كشف وتنضيف، وبعدهم تبييض. وشيل واحدة ورجّعها:
+
+~~~react 520 App.tsx
+import { countOf } from './cart'
+import CartPanel from './CartPanel'
+import CartProvider from './CartProvider'
+import { useCart } from './contexts'
+import ServiceList from './ServiceList'
+import './App.css'
+
+function Header() {
+  return <h1>زيارة النهارده ({countOf(useCart())})</h1>
+}
+
+export default function App() {
+  return (
+    <CartProvider>
+      <main className="page">
+        <Header />
+        <ServiceList />
+        <CartPanel />
+      </main>
+    </CartProvider>
+  )
+}
+//// cart.ts
+import type { Service } from './services'
+
+export const DAY_MINUTES = 90
+
+export type Line = { service: Service; count: number }
+export type Cart = { lines: Line[]; removed: Line | null; message: string }
+export type Action =
+  | { type: 'added'; service: Service }
+  | { type: 'decreased'; id: string }
+  | { type: 'removed'; id: string }
+  | { type: 'restored' }
+
+export const emptyCart: Cart = { lines: [], removed: null, message: '' }
+
+export const minutesOf = (cart: Cart) => cart.lines.reduce((sum, l) => sum + l.service.minutes * l.count, 0)
+export const totalOf = (cart: Cart) => cart.lines.reduce((sum, l) => sum + l.service.price * l.count, 0)
+export const countOf = (cart: Cart) => cart.lines.reduce((sum, l) => sum + l.count, 0)
+
+function withService(lines: Line[], service: Service, count: number) {
+  if (!lines.some((l) => l.service.id === service.id)) return [...lines, { service, count }]
+  return lines.map((l) => (l.service.id === service.id ? { ...l, count: l.count + count } : l))
+}
+
+export function cartReducer(cart: Cart, action: Action): Cart {
+  switch (action.type) {
+    case 'added': {
+      const { service } = action
+      const left = DAY_MINUTES - minutesOf(cart)
+      if (service.minutes > left) {
+        return { ...cart, message: $__bt$__{service.name} محتاج $__{service.minutes} دقيقة، والفاضل $__{left}.$__bt }
+      }
+      return { lines: withService(cart.lines, service, 1), removed: null, message: '' }
+    }
+    case 'decreased':
+      return {
+        lines: cart.lines.map((l) => (l.service.id === action.id ? { ...l, count: Math.max(1, l.count - 1) } : l)),
+        removed: null,
+        message: '',
+      }
+    case 'removed': {
+      const line = cart.lines.find((l) => l.service.id === action.id)
+      if (!line) return cart
+      return { lines: cart.lines.filter((l) => l !== line), removed: line, message: $__bt$__{line.service.name} اتشالت.$__bt }
+    }
+    case 'restored':
+      if (!cart.removed) return cart
+      return { lines: withService(cart.lines, cart.removed.service, cart.removed.count), removed: null, message: '' }
+  }
+}
+//// contexts.ts
+import { createContext, useContext } from 'react'
+import type { Dispatch } from 'react'
+import type { Action, Cart } from './cart'
+
+export const CartContext = createContext<Cart | null>(null)
+export const CartDispatch = createContext<Dispatch<Action> | null>(null)
+
+export function useCart() {
+  const cart = useContext(CartContext)
+  if (cart === null) throw new Error('useCart محتاجة CartProvider فوقها')
+  return cart
+}
+
+export function useCartDispatch() {
+  const dispatch = useContext(CartDispatch)
+  if (dispatch === null) throw new Error('useCartDispatch محتاجة CartProvider فوقها')
+  return dispatch
+}
+//// CartProvider.tsx
+import { useReducer } from 'react'
+import type { ReactNode } from 'react'
+import { cartReducer, emptyCart } from './cart'
+import { CartContext, CartDispatch } from './contexts'
+
+export default function CartProvider({ children }: { children: ReactNode }) {
+  const [cart, dispatch] = useReducer(cartReducer, emptyCart)
+
+  return (
+    <CartContext value={cart}>
+      <CartDispatch value={dispatch}>{children}</CartDispatch>
+    </CartContext>
+  )
+}
+//// ServiceList.tsx
+import { useCartDispatch } from './contexts'
+import { services } from './services'
+
+export default function ServiceList() {
+  const dispatch = useCartDispatch()
+
+  return (
+    <div className="tools">
+      {services.map((s) => (
+        <button key={s.id} onClick={() => dispatch({ type: 'added', service: s })}>
+          {s.name}{' '}
+          <small>
+            {s.price} جنيه، {s.minutes} د
+          </small>
+        </button>
+      ))}
+    </div>
+  )
+}
+//// CartPanel.tsx
+import { DAY_MINUTES, minutesOf, totalOf } from './cart'
+import { useCart, useCartDispatch } from './contexts'
+
+export default function CartPanel() {
+  const cart = useCart()
+  const dispatch = useCartDispatch()
+
+  return (
+    <section>
+      <label>
+        الوقت: {minutesOf(cart)} من {DAY_MINUTES} دقيقة <progress value={minutesOf(cart)} max={DAY_MINUTES} />
+      </label>
+      <p role="status">
+        {cart.message} {cart.removed && <button onClick={() => dispatch({ type: 'restored' })}>رجّعها</button>}
+      </p>
+      {cart.lines.length === 0 && <p>السلة فاضية.</p>}
+      <ul className="lines">
+        {cart.lines.map(({ service, count }) => (
+          <li key={service.id}>
+            <h2>{service.name}</h2>
+            <button
+              aria-label={$__btقلل $__{service.name}$__bt}
+              disabled={count === 1}
+              onClick={() => dispatch({ type: 'decreased', id: service.id })}
+            >
+              −
+            </button>
+            <b>{count}</b>
+            <button aria-label={$__btزوّد $__{service.name}$__bt} onClick={() => dispatch({ type: 'added', service })}>
+              +
+            </button>
+            <button onClick={() => dispatch({ type: 'removed', id: service.id })}>شيل</button>
+          </li>
+        ))}
+      </ul>
+      <p className="total">الإجمالي: {totalOf(cart)} جنيه</p>
+    </section>
+  )
+}
+//// services.ts helper
+export type Service = { id: string; name: string; price: number; minutes: number }
+
+export const services: Service[] = [
+  { id: 'check', name: 'كشف', price: 300, minutes: 20 },
+  { id: 'clean', name: 'تنضيف', price: 450, minutes: 40 },
+  { id: 'xray', name: 'أشعة', price: 200, minutes: 10 },
+  { id: 'white', name: 'تبييض', price: 1500, minutes: 60 },
+]
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 16px; }
+.page small { display: block; }
+.page progress { width: 100%; height: 14px; accent-color: #b85a12; }
+.page [role='status'] { min-height: 40px; margin: 8px 0; }
+.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lines li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border: 1px solid #e2d6b8; border-radius: 12px; padding: 8px 14px; background: #faf6ec; }
+.lines h2 { flex: 1 1 100px; }
+.total { font-size: 20px; font-weight: 800; }
+~~~
+
+**الاختبارات** (محتاجة Vitest بس، زي درس «Vitest + Testing Library»):
+
+~~~ts src/cart.test.ts
+import { expect, test } from 'vitest'
+import { cartReducer, countOf, emptyCart, minutesOf, totalOf } from './cart'
+import type { Action } from './cart'
+import { services } from './services'
+
+const [check, clean, , white] = services
+const run = (...actions: Action[]) => actions.reduce(cartReducer, emptyCart)
+
+test('نفس الخدمة مرتين: سطر واحد بعدد 2', () => {
+  const cart = run({ type: 'added', service: check }, { type: 'added', service: check })
+  expect(cart.lines).toEqual([{ service: check, count: 2 }])
+  expect(totalOf(cart)).toBe(600)
+  expect(countOf(cart)).toBe(2)
+})
+
+test('خدمة أطول من الفاضل بتترفض برسالة، والسلة زي ما هي', () => {
+  const before = run({ type: 'added', service: clean })
+  const after = cartReducer(before, { type: 'added', service: white })
+  expect(after.lines).toBe(before.lines)
+  expect(after.message).toBe('تبييض محتاج 60 دقيقة، والفاضل 50.')
+})
+
+test('خدمة على قد الفاضل بالظبط بتتقبل', () => {
+  const cart = run(
+    { type: 'added', service: white },
+    { type: 'added', service: check },
+    { type: 'added', service: services[2] },
+  )
+  expect(minutesOf(cart)).toBe(90)
+  expect(cart.message).toBe('')
+})
+
+test('التقليل بيقف عند 1', () => {
+  const cart = run({ type: 'added', service: check }, { type: 'decreased', id: 'check' })
+  expect(cart.lines[0].count).toBe(1)
+})
+
+test('التراجع بيرجّع السطر بعدده', () => {
+  const cart = run(
+    { type: 'added', service: check },
+    { type: 'added', service: check },
+    { type: 'removed', id: 'check' },
+    { type: 'restored' },
+  )
+  expect(cart).toEqual({ lines: [{ service: check, count: 2 }], removed: null, message: '' })
+})
+
+test('إضافة بعد المسح بتلغي التراجع', () => {
+  const cart = run(
+    { type: 'added', service: check },
+    { type: 'removed', id: 'check' },
+    { type: 'added', service: clean },
+  )
+  expect(cart.removed).toBeNull()
+  expect(cartReducer(cart, { type: 'restored' })).toBe(cart)
+})
+~~~
+
+**ليه كده:**
+
+- **[[actions.reduce(cartReducer, emptyCart)]]:** الـ reducer دالة، فالاختبار بيبعت أحداث ويبص على النتيجة. من غير صفحة ولا دوسات.
+- **[[removed]] و [[message]] جوه الـ state:** بيتغيروا مع الأحداث، ولازم يتفضّوا مع اللي بعدها. لو كل واحدة [[useState]] لوحدها، واحد من الأزرار هينسى.
+- **[[minutesOf]] و [[totalOf]] بيتحسبوا.** الـ reducer بيستخدم نفس [[minutesOf]] اللي الشاشة بتعرضها، فمستحيل يختلفوا.
+- **[[ServiceList]] بيقرا قناة [[dispatch]] بس:** مبيترسمش مع كل تغيير في السلة.
+- **الزرار مش [[disabled]] لما الوقت يخلص:** بيترفض برسالة. المستخدم يعرف السبب، والقاعدة في مكان واحد.
+- **من غير [[default]] في الـ switch:** TypeScript بيقولك لو نسيت حدث، لأن الدالة لازم ترجّع [[Cart]].
+
+**الغلطات اللي هتقابلك:** [[l.count++]] جوه الـ reducer: مع StrictMode بتزيد اتنين. وتبعت [[{ type: 'set_lines', lines }]]: القواعد رجعت للـ components تاني.
+
+**اتجرّب:** الاختبارات ٦ من ٦. وفي Chrome مع StrictMode: الرفض برسالته، و 90 بالظبط بتتقبل، ودوبل كليك على «−» وقف عند 1، والتراجع رجّع السطر. ومن 320 لـ 1000 من غير scroll بالعرض.` },
+        { lvl: "متوسط", dir: "desk-settings", t: R`إعدادات بتفضل، في كل التابات`,
+          what: R`إعدادات شاشة الاستقبال: الفرع، وحجم الخط، والوضع الليلي، والصوت، ومعاهم معاينة. كله محفوظ في مفتاح واحد، وأي تاب مفتوح بيمشي مع التاني. المطلوب الصعب: الجهاز ممكن يكون عليه حاجة قديمة أو بايظة، فاكتب [[isSettings]] بتفحص كل خانة، واختبرها. من درس «useLocalStorage».`,
+          done: R`تابين جنب بعض: غيّر الخط في واحد، والتاني بيكبر معاه. وفي DevTools (Application، وبعدها Local Storage) اكتب [[{"dark":true}]] واعمل refresh: الإعدادات الأصلية، ومفيش وقوع.`,
+          ext: R`بدل ما ترمي القديم كله، خد الخانات السليمة وكمّل الناقص من [[firstSettings]]. الاختبارات هتتغير إزاي؟`,
+          sol: R`**الشكل النهائي.** غيّر، ودوس «شغّل» كأنه refresh:
+
+~~~react 470 App.tsx
+import { useState } from 'react'
+import { branches, firstSettings, isSettings } from './settings'
+import type { Settings } from './settings'
+import { canSave, useLocalStorage } from './useLocalStorage'
+import './App.css'
+
+export default function App() {
+  const [settings, setSettings] = useLocalStorage<Settings>('desk-settings', firstSettings, isSettings)
+  const [isSaved] = useState(canSave)
+  const { theme, branch, size, hasSound } = settings
+
+  function change(part: Partial<Settings>) {
+    setSettings({ ...settings, ...part })
+  }
+
+  return (
+    <div className={$__btall $__{theme}$__bt}>
+      <main className="page">
+        <h1>إعدادات الشاشة</h1>
+        <div className="form">
+          <label>
+            الفرع{' '}
+            <select value={branch} onChange={(e) => change({ branch: e.target.value })}>
+              {branches.map((b) => (
+                <option key={b}>{b}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            حجم الخط ({size}){' '}
+            <input
+              type="range"
+              min={14}
+              max={28}
+              value={size}
+              onChange={(e) => change({ size: Number(e.target.value) })}
+            />
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={theme === 'dark'}
+              onChange={(e) => change({ theme: e.target.checked ? 'dark' : 'light' })}
+            />{' '}
+            وضع ليلي
+          </label>
+          <label>
+            <input type="checkbox" checked={hasSound} onChange={(e) => change({ hasSound: e.target.checked })} /> صوت مع
+            النداء
+          </label>
+        </div>
+        <section className="preview" style={{ fontSize: size }}>
+          <p>فرع {branch}</p>
+          <p>الدور على رقم 23 {hasSound ? 'بصوت' : 'من غير صوت'}</p>
+        </section>
+        <div className="tools">
+          <button onClick={() => setSettings(firstSettings)}>رجّع الأصلي</button>
+          <span role="status">{isSaved ? 'محفوظ على الجهاز ده' : 'شغالة، بس مش هتتحفظ بعد القفل'}</span>
+        </div>
+      </main>
+    </div>
+  )
+}
+//// settings.ts
+export type Settings = { theme: 'light' | 'dark'; branch: string; size: number; hasSound: boolean }
+
+export const branches = ['النخيل', 'ورد', 'خطوة']
+export const firstSettings: Settings = { theme: 'light', branch: 'النخيل', size: 18, hasSound: true }
+
+export function isSettings(value: unknown) {
+  const s = value as Settings
+  return (
+    typeof s === 'object' &&
+    (s.theme === 'light' || s.theme === 'dark') &&
+    branches.includes(s.branch) &&
+    Number.isFinite(s.size) &&
+    s.size >= 14 &&
+    s.size <= 28 &&
+    typeof s.hasSound === 'boolean'
+  )
+}
+//// useLocalStorage.ts
+import { useEffect, useEffectEvent, useState } from 'react'
+
+function read<T>(key: string, initial: T, isValid: (value: unknown) => boolean): T {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? 'null')
+    return value !== null && isValid(value) ? (value as T) : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage<T>(key: string, initial: T, isValid: (value: unknown) => boolean) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      // مليان أو ممنوع: الصفحة تكمّل من غير حفظ
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent((event: StorageEvent) => {
+    if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+  })
+
+  useEffect(() => {
+    const handle = (event: StorageEvent) => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue] as const
+}
+
+export function canSave() {
+  try {
+    localStorage.setItem('can-save', '1')
+    localStorage.removeItem('can-save')
+    return true
+  } catch {
+    return false
+  }
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 16px; }
+.all { min-height: 100vh; background: #fff; }
+.all.dark { background: #17323a; }
+.dark .page { color: #f6efdd; }
+.dark .page button, .dark .page select { background: #21454f; }
+.form { display: grid; gap: 12px; justify-items: start; }
+.page input[type='range'] { vertical-align: middle; padding: 0; accent-color: #b85a12; }
+.preview { margin: 18px 0; padding: 6px 18px; border-radius: 14px; background: #ffc247; color: #17323a; font-weight: 700; }
+.preview p { margin: 8px 0; }
+~~~
+
+**الاختبارات:**
+
+~~~ts src/settings.test.ts
+import { expect, test } from 'vitest'
+import { firstSettings, isSettings } from './settings'
+
+test('الابتدائية نفسها سليمة', () => {
+  expect(isSettings(firstSettings)).toBe(true)
+})
+
+test.each([
+  ['نسخة قديمة', { dark: true }],
+  ['خانة ناقصة', { theme: 'dark', branch: 'ورد', size: 18 }],
+  ['فرع اتقفل', { ...firstSettings, branch: 'الربيع' }],
+  ['خط ملوش آخر', { ...firstSettings, size: 900 }],
+  ['رقم اتحفظ نص', { ...firstSettings, size: '18' }],
+  ['array', []],
+  ['نص', 'dark'],
+])('بيترفض: %s', (_, value) => {
+  expect(isSettings(value)).toBe(false)
+})
+~~~
+
+**ليه كده:**
+
+- **object واحد، ومفتاح واحد:** الأربع خانات بيتحفظوا ويتفحصوا سوا. و [[change({ size: 20 })]] بتغيّر اللي اتبعت بس.
+- **[[isSettings]] بتقول إيه السليم،** مش إيه الغلط. فرع اتقفل من سنة أو خط 900 مبيعدّوش، من غير ما تفكر فيهم واحد واحد.
+- **[[<T>]] في الـ hook:** نوع القيمة بيتاخد من اللي بينادي، فـ [[settings.branch]] نص و [[settings.size]] رقم.
+- **[[canSave()]]:** بيجرّب يكتب مرة أول ما الصفحة تفتح. لو التخزين مقفول، المستخدم يعرف من دلوقتي إن اختياراته مؤقتة.
+- **المعاينة لونها ثابت في الوضعين:** بتوري شاشة الصالة، مش الصفحة دي.
+
+**الغلطات اللي هتقابلك:** [[typeof value === 'object']] لوحدها: [[{"dark":true}]] و [[[]]] بيعدّوا، و [[branch]] بتبقى [[undefined]]. و [[setIsSaved(…)]] جوه effect الكتابة: الـ lint بيرفضها، رسمة زيادة مع كل تغيير.
+
+**اتجرّب** في Chrome بتابين حقيقيين: الفرع والوضع والصوت والخط وصلوا للتاني، و [[clear()]] في واحد رجّع الأصلي في التاني. ٥ قيم بايظة ولا واحدة وقّعت الصفحة. و [[setItem]] بترمي: «مش هتتحفظ»، والصفحة شغالة. وخط 28 على عرض 320 من غير scroll.` },
+        { lvl: "فكرة", dir: "mini-store", t: R`store صغير بتاعك`,
+          what: R`[[createStore(first)]] بترجّع [[get]] و [[set]] و [[subscribe]]، و [[useStore(store, pick)]] بتاخد حتة من الـ state. ٣٠ سطر، من غير مكتبة ولا provider. وبعدها طابور عليه: العدد، وآخر نداء، وملحوظة. كل component يترسم لما **حتته** تتغير بس. من درس «useSyncExternalStore».`,
+          done: R`اكتب في الملحوظة وبص على الـ Console: ولا «رسمة» للعدد ولا لآخر نداء.`,
+          ext: R`زوّد [[reset()]]. أو جرّب [[useStore(queue, (q) => ({ last: q.last }))]]: هتقابل رسالة الدرس. مكتبة Zustand بتحلها بـ [[useShallow]]، وليها درس.`,
+          sol: R`**الشكل النهائي.** اكتب في الملحوظة، ونادي، وتابع الـ Console:
+
+~~~react 330 App.tsx
+import { callNext, join, queue, setNote } from './queue'
+import { useStore } from './store'
+import './App.css'
+
+function Count() {
+  const count = useStore(queue, (q) => q.waiting.length)
+  console.log('رسمة: العدد')
+  return <h2>مستنيين: {count}</h2>
+}
+
+function Last() {
+  const last = useStore(queue, (q) => q.last)
+  console.log('رسمة: آخر نداء')
+  return <h2>آخر نداء: {last || 'لسه'}</h2>
+}
+
+function Note() {
+  const note = useStore(queue, (q) => q.note)
+  console.log('رسمة: الملحوظة')
+  return (
+    <label>
+      ملحوظة <input value={note} onChange={(e) => setNote(e.target.value)} />
+    </label>
+  )
+}
+
+export default function App() {
+  return (
+    <main className="page">
+      <h1>طابور من غير provider</h1>
+      <div className="panels">
+        <Count />
+        <Last />
+      </div>
+      <div className="tools">
+        <button className="strong" onClick={callNext}>
+          نادي اللي بعده
+        </button>
+        <button onClick={() => join('منى')}>منى وصلت</button>
+      </div>
+      <Note />
+    </main>
+  )
+}
+//// queue.ts
+import { createStore } from './store'
+
+type Queue = { waiting: string[]; last: string; note: string }
+
+export const queue = createStore<Queue>({ waiting: ['سلمى', 'كريم', 'هبة'], last: '', note: '' })
+
+export function callNext() {
+  queue.set((q) => (q.waiting.length === 0 ? q : { ...q, last: q.waiting[0], waiting: q.waiting.slice(1) }))
+}
+
+export function join(name: string) {
+  queue.set((q) => ({ ...q, waiting: [...q.waiting, name] }))
+}
+
+export function setNote(note: string) {
+  queue.set((q) => ({ ...q, note }))
+}
+//// store.ts
+import { useSyncExternalStore } from 'react'
+
+export type Store<T> = {
+  get: () => T
+  set: (change: (old: T) => T) => void
+  subscribe: (listener: () => void) => () => void
+}
+
+export function createStore<T>(first: T): Store<T> {
+  let state = first
+  const listeners = new Set<() => void>()
+
+  return {
+    get: () => state,
+    set(change) {
+      state = change(state)
+      listeners.forEach((listener) => listener())
+    },
+    subscribe(listener) {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+  }
+}
+
+export function useStore<T, Part>(store: Store<T>, pick: (state: T) => Part) {
+  return useSyncExternalStore(store.subscribe, () => pick(store.get()))
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 12px; }
+.page h2 { font-size: 19px; margin: 0; }
+.page button, .page input, .page select { font: inherit; color: inherit; box-sizing: border-box; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; background: #fff; }
+.page button { cursor: pointer; }
+.page button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.page .strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 16px; }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0 0 16px; }
+.panels h2 { border: 1px solid #e2d6b8; border-radius: 12px; padding: 12px 16px; background: #faf6ec; }
+~~~
+
+**ليه كده:**
+
+- **[[pick(store.get())]] هي [[getSnapshot]]:** React بتقارن الحتة، مش الـ state كلها. عدد وصل نفس العدد؟ مفيش رسمة.
+- **[[set]] بتاخد دالة،** زي [[setState]]: بتستلم آخر state وترجّع جديدة. ومفيش طريق تاني للتغيير، فمحدش ينسى التبليغ.
+- **[[callNext]] في [[queue.ts]]:** القواعد جنب البيانات. الزرار، أو timer، أو رسالة من سيرفر: كلهم بينادوا نفس الدالة.
+- **طابور فاضي بيرجّع [[q]] نفسها،** فالدوسة الزيادة مبترسمش حاجة.
+
+**امتى متستخدموش:** state بتاعة صفحة واحدة. الـ store ده عمره عمر الصفحة كلها، ومبيفضاش لما تسيب الشاشة.
+
+**الغلطات اللي هتقابلك:** [[pick]] بترجّع object أو [[filter]]: loop. و [[state.waiting.push()]] جوه [[set]]: التبليغ وصل، والـ array هي هي، فمفيش رسمة.
+
+**اتجرّب** في Chrome: نداء رسم العدد وآخر نداء بس، وحرف رسم الملحوظة بس، و«منى وصلت» رسمت العدد بس، ونداء على طابور فاضي مرسمش حاجة.` }
+      ],
       items: [
         {
           cmd: "useReducer",
