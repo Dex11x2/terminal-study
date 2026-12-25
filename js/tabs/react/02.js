@@ -4991,7 +4991,7 @@ export default function Bookings({ count, isLoading, error }: BookingsProps) {
           flag: "script",
           deep: {
             why: R`اللي بيكتب الشاشة بيجرّبها وفيها بيانات. المستخدم بيشوفها وهي فاضية، وهي بتحمّل، ولما النت يقطع. كل حالة ناقصة شكلها عنده «الموقع بايظ».`,
-            how: R`[[{ }]] بتاخد قيمة. [[? :]] و [[&&]] بيطلّعوا قيمة، و [[if]] لأ، فمكانها قبل الـ [[return]]. و React بتتجاهل [[false]] و [[null]] و [[undefined]] و [[true]]، وبترسم أي نص وأي رقم. فالشرط الغلط مش بيوقّع الصفحة: بيطلّع قيمة مكنتش عايزها، و React بترسمها زي ما وصلت. عشان كده الغلطة دي بتتشاف بالعين مش في الـ Console.`,
+            how: R`[[{ }]] بتاخد قيمة. [[? :]] و [[&&]] بيطلّعوا قيمة، و [[if]] لأ، فمكانها قبل الـ [[return]]. و React بتتجاهل [[false]] و [[null]] و [[undefined]] و [[true]]، وبترسم أي نص وأي رقم. فالشرط الغلط مش بيوقّع الصفحة: بيطلّع قيمة مكنتش عايزها، و React بترسمها زي ما وصلت. والصفر الزيادة بيتشاف بالعين بس: الـ Console ساكت. مع [[NaN]] React بتطبع error: [[Received NaN for the $__btchildren$__bt attribute]].`,
             when: R`شاشة كاملة مختلفة: [[if]]. شكلين في نفس المكان: [[? :]]. حاجة زيادة: [[&&]]. أكتر من كده: متغير.`,
             mistakes: R`رقم على شمال [[&&]] (المشكلة فوق). وternary جوه ternary جوه ternary (قسم ٤). وتنسى حالة «فاضي»، فالمستخدم يشوف عنوان من غير حاجة تحته. و [[if]] قبل الـ [[useState]]: كل الـ hooks فوق، والدرس الجاي بيقول ليه.`
           },
@@ -5070,6 +5070,8 @@ export default function App() {
   )
 }
 ~~~
+
+([[error?: string]] يعني «ممكن متتبعتش». دي معلومة مكانها النوع، عشان كده الصندوق ده لوحده [[.tsx]].)
 
 كل [[if]] بتشيل حالة من السكة، فلما توصل للـ [[return]] الأخير تبقى متأكد إن فيه بيانات سليمة. والترتيب قرار: اللي فوق بيكسب. و [[role="alert"]] بيخلّي قارئ الشاشة يقول الرسالة أول ما تظهر.
 
@@ -5206,7 +5208,8 @@ export default function App() {
                 checks: [
                   { say: R`المعادي: 4 تعليقات، والمتوسط 4.5`, run: R`const a = $$('article')[0]; return !!a && a.textContent.includes('4 تعليقات') && a.textContent.includes('4.5')` },
                   { say: R`الفرع الجديد: الاسم بس، من غير [[0]] ولا [[NaN]]`, run: R`const a = $$('article')[1]; return !!a && a.textContent.trim() === 'فرع جديد'` },
-                  { say: R`وفرع بتعليق واحد: المتوسط بيظهر`, run: R`const b = await render('Branch', { name: 'طنطا', reviews: 1, stars: 5 }); return /1 تعليقات/.test(b.textContent) && /5/.test(b.textContent.replace('طنطا', ''))` }
+                  { say: R`وفرع بتعليق واحد: المتوسط بيظهر`, run: R`const b = await render('Branch', { name: 'طنطا', reviews: 1, stars: 5 }); return /1 تعليقات/.test(b.textContent) && /5/.test(b.textContent.replace('طنطا', ''))` },
+                  { say: R`متوسط صفر حقيقي بيظهر، وأي فرع تاني من غير تعليقات بيظهر باسمه بس`, run: R`const b = await render('Branch', { name: 'طنطا', reviews: 3, stars: 0 }), c = await render('Branch', { name: 'بنها', reviews: 0, stars: 0 }); return /3 تعليقات/.test(b.textContent) && /المتوسط\s*0/.test(b.textContent) && text(c) === 'بنها'` }
                 ],
                 bad: [
                   { why: "الشرط الأول بس اتصلّح، والـ NaN فاضلة", code: R`function Branch({ name, reviews, stars }) {
@@ -5222,6 +5225,63 @@ export default function App() {
 }
 export default function App() {
   return <main><Branch name="المعادي" reviews={4} stars={18} /><Branch name="فرع جديد" reviews={null} stars={null} /></main>
+}` },
+                  { why: "!!average: خبّت الـ NaN، وخبّت معاه متوسط صفر حقيقي", code: R`function Branch({ name, reviews, stars }) {
+  const hasReviews = reviews > 0
+  return (
+    <article>
+      <h3>{name}</h3>
+      {hasReviews && <p className="n">{reviews} تعليقات</p>}
+      {!!(stars / reviews) && <p className="avg">المتوسط {stars / reviews}</p>}
+    </article>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <Branch name="المعادي" reviews={4} stars={18} />
+      <Branch name="فرع جديد" reviews={0} stars={0} />
+    </main>
+  )
+}` },
+                  { why: "average || null: نفس الغلطة بشكل تاني", code: R`function Branch({ name, reviews, stars }) {
+  const hasReviews = reviews > 0
+  return (
+    <article>
+      <h3>{name}</h3>
+      {hasReviews && <p className="n">{reviews} تعليقات</p>}
+      {stars > 0 && <p className="avg">المتوسط {stars / reviews}</p>}
+    </article>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <Branch name="المعادي" reviews={4} stars={18} />
+      <Branch name="فرع جديد" reviews={0} stars={0} />
+    </main>
+  )
+}` },
+                  { why: "الفرع الجديد اتكتب بإيدك في App من غير Branch", code: R`function Branch({ name, reviews, stars }) {
+  const hasReviews = true
+  return (
+    <article>
+      <h3>{name}</h3>
+      {hasReviews && <p className="n">{reviews} تعليقات</p>}
+      {hasReviews && <p className="avg">المتوسط {stars / reviews}</p>}
+    </article>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <Branch name="المعادي" reviews={4} stars={18} />
+      <article><h3>فرع جديد</h3></article>
+    </main>
+  )
 }` }
                 ],
                 also: [R`function Branch({ name, reviews, stars }) {
@@ -5277,7 +5337,8 @@ export default function App() {
                   { say: R`الأول «بنحمّل»، والتاني رسالة الغلط`, run: R`const p = $$('main > *').map(x => x.textContent); return p.length === 4 && /بنحم[\u064B-\u0652]*ل/.test(p[0]) && !p[0].includes('مفيش') && p[1].includes('السيرفر مش بيرد') && !p[1].includes('مفيش')` },
                   { say: R`التالت «مفيش حد مستني»، والرابع فيه [[6]]، ولو مستني واحد بس يظهر [[1]]`, run: R`const p = $$('main > *').map(x => x.textContent); if (p.length !== 4 || !p[2].includes('مفيش حد مستني') || !p[3].includes('6') || p[3].includes('مفيش')) return false; const q = await render('Queue', { isLoading: false, waiting: 1 }); return q.textContent.includes('1') && !q.textContent.includes('مفيش')` },
                   { say: R`رجع يحمّل بعد غلط: «بنحمّل» بس`, run: R`const q = await render('Queue', { isLoading: true, error: 'قديمة', waiting: 3 }); return /بنحم[\u064B-\u0652]*ل/.test(q.textContent) && !q.textContent.includes('قديمة') && !q.textContent.includes('3')` },
-                  { say: R`وغلط ومعاه عدد قديم: الرسالة بس`, run: R`const q = await render('Queue', { isLoading: false, error: 'النت قطع', waiting: 3 }); return q.textContent.includes('النت قطع') && !q.textContent.includes('3')` }
+                  { say: R`وغلط ومعاه عدد قديم: الرسالة بس`, run: R`const q = await render('Queue', { isLoading: false, error: 'النت قطع', waiting: 3 }); return q.textContent.includes('النت قطع') && !q.textContent.includes('3')` },
+                  { say: R`الجملة لوحدها: مفيش صفر جنب «مفيش حد مستني»، و«مستنيين 6» كاملة`, run: R`const p = $$('main > *').map(x => x.textContent.trim()); return p[2] === 'مفيش حد مستني' && /^مستنيين\s*6$/.test(p[3])` }
                 ],
                 bad: [
                   { why: "الفاضي متفحوص الأول، فبيغلب التحميل والغلط", code: R`function Queue({ isLoading, error, waiting }) {
@@ -5303,6 +5364,40 @@ export default function App() {
 }
 export default function App() {
   return <main><Queue isLoading={true} waiting={0} /><Queue isLoading={false} error="السيرفر مش بيرد" waiting={0} /><Queue isLoading={false} waiting={0} /><Queue isLoading={false} waiting={6} /></main>
+}` },
+                  { why: "صفر طالع جنب «مفيش حد مستني»", code: R`function Queue({ isLoading, error, waiting }) {
+  if (isLoading) return <p>بنحمّل…</p>
+  if (error) return <p role="alert">{error}</p>
+  if (waiting === 0) return <p>مفيش حد مستني {waiting}</p>
+  return <p>مستنيين {waiting}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Queue isLoading={true} waiting={0} />
+      <Queue isLoading={false} error="السيرفر مش بيرد" waiting={0} />
+      <Queue isLoading={false} waiting={0} />
+      <Queue isLoading={false} waiting={6} />
+    </main>
+  )
+}` },
+                  { why: "الرقم لوحده من غير كلمة «مستنيين»", code: R`function Queue({ isLoading, error, waiting }) {
+  if (isLoading) return <p>بنحمّل…</p>
+  if (error) return <p role="alert">{error}</p>
+  if (waiting === 0) return <p>مفيش حد مستني</p>
+  return <p>{waiting}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Queue isLoading={true} waiting={0} />
+      <Queue isLoading={false} error="السيرفر مش بيرد" waiting={0} />
+      <Queue isLoading={false} waiting={0} />
+      <Queue isLoading={false} waiting={6} />
+    </main>
+  )
 }` }
                 ],
                 also: [R`function Queue(props) {
@@ -5394,7 +5489,7 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`التلات حالات القديمة زي ما هي`, run: R`const a = $$('article').map(x => x.className + '|' + x.querySelector('h3')?.textContent + '|' + x.querySelector('p')?.textContent); return a[0] === 'waiting|لسه بدري|خليك في البيت' && a[1] === 'now|دورك|ادخل دلوقتي' && a[2] === 'done|خلصت|شكرًا لزيارتك'` },
+                  { say: R`التلات حالات القديمة زي ما هي`, run: R`const a = $$('article'); return a.length > 2 && ['waiting|لسه بدري|خليك في البيت', 'now|دورك|ادخل دلوقتي', 'done|خلصت|شكرًا لزيارتك'].every((l, i) => { const [name, title, line] = l.split('|'); return a[i].classList.contains(name) && a[i].querySelector('h3')?.textContent === title && a[i].querySelector('p')?.textContent === line })` },
                   { say: R`[[late]]: «اتأخرت»، و«كلّم الاستقبال»، والـ class`, run: R`const x = $$('article')[3]; return !!x && x.className.split(' ').includes('late') && !!x.querySelector('h3') && x.querySelector('h3').textContent === 'اتأخرت' && /كل[\u064B-\u0652]*م الاستقبال/.test(x.textContent)` },
                   { say: R`ولما الحالة تتغير من [[waiting]] لـ [[late]]، التلاتة بيتبدّلوا مع بعض`, run: R`const t = await render('Ticket', { status: 'waiting' }); const a = t.querySelector('article'); if (!a || !a.classList.contains('waiting')) return false; await t.set({ status: 'late' }); const b = t.querySelector('article'); return !!b && b.classList.contains('late') && !b.classList.contains('waiting') && b.textContent.includes('اتأخرت') && !b.textContent.includes('خليك')` }
                 ],
@@ -5431,6 +5526,32 @@ export default function App() {
 }
 export default function App() {
   return <main><Ticket status="waiting" /><Ticket status="now" /><Ticket status="done" /><Ticket status="late" /></main>
+}`, R`const messages = {
+  waiting: { title: 'لسه بدري', text: 'خليك في البيت' },
+  now: { title: 'دورك', text: 'ادخل دلوقتي' },
+  done: { title: 'خلصت', text: 'شكرًا لزيارتك' },
+  late: { title: 'اتأخرت', text: 'كلّم الاستقبال' },
+}
+
+function Ticket({ status }) {
+  const { title, text } = messages[status]
+  return (
+    <article className={'ticket ' + status}>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </article>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <Ticket status="waiting" />
+      <Ticket status="now" />
+      <Ticket status="done" />
+      <Ticket status="late" />
+    </main>
+  )
 }`] },
               sol: R`~~~react 260 App.jsx
 const messages = {
@@ -5472,7 +5593,7 @@ export default function App() {
         {
           cmd: "قواعد الـ hooks",
           title: "ليه الـ hooks مينفعش تتنادى جوه if أو loop؟",
-          learn: R`React بتعرف كل [[useState]] بترتيبه مش باسمه، وده السبب ورا القاعدتين. وتعرف الرسايل الأربعة اللي بتطلع لما تكسرهم، وتصلّح «Invalid hook call» حتى لو كودك سليم.`,
+          learn: R`React بتعرف كل [[useState]] بترتيبه مش باسمه، وده السبب ورا القاعدتين. وتعرف الرسايل اللي بتطلع لما تكسرهم، وتصلّح «Invalid hook call» حتى لو كودك سليم.`,
           out: R`شاشة بتبدّل بين حالتين من غير ما state تروح للمكان الغلط، والـ lint ساكت.`,
           pre: [{ to: "react/useState", why: R`كل نسخة ليها ذاكرة برّه الدالة` }, { to: "react/conditional rendering", why: R`الـ [[if]] قبل الـ [[return]]` }],
           desc: R`Hook يعني دالة من React اسمها بيبدأ بـ [[use]]، زي [[useState]]. وليها قاعدتين: تتنادى في **أول الـ component** (مش جوه [[if]] ولا loop ولا بعد [[return]])، ومن **component أو hook** بس. مش ذوق: React بتحفظ القيم بالترتيب، ولو الترتيب اتغير القيم بتتلخبط. هنا هتشوف اللخبطة بعينك.`,
@@ -5539,9 +5660,9 @@ export default function App() {
 
 [[color]] و [[symptom]] أسامي عندك انت. اللي React شايفاه «أول hook في الـ component»، فادّته أول خانة. عشان كده لازم **نفس الـ hooks، بنفس الترتيب، في كل رسمة**.
 
-### I need different state for different scenarios
+### state مختلفة لكل حالة
 
-عايز قيمة مختلفة لكل حالة؟ الشرط يدخل **جوه** القوسين، والـ hook نفسه يفضل ثابت:
+(في الوثائق: I need different state for different scenarios.) الشرط يدخل **جوه** القوسين، والـ hook نفسه يفضل ثابت:
 
 ~~~jsx
 const [answer, setAnswer] = useState(kind === 'clinic' ? 'ألم في الضرس' : 'بني')
@@ -5587,7 +5708,7 @@ Error: Rendered fewer hooks than expected. This may be caused by an accidental e
 
 كانوا اتنين وبقوا واحد، فـ React وقفت بدل ما تلخبط. وفي العكس (يبدأ خارج وبعدين يدخل) الرسالة [[Rendered more hooks than during the previous render.]]
 
-**وفيه حالة أسوأ:** لو مفيش **ولا** hook قبل الـ [[return]]، مفيش رسالة خالص. جربناها: التاب كان «فواتيري»، وبعد خروج ودخول رجع «حجوزاتي». الذاكرة اتمسحت في صمت.
+**وفيه حالة أسوأ:** لو مفيش **ولا** hook قبل الـ [[return]]، مفيش رسالة خالص. جرّبها في نفس الصندوق: انقل أول [[useState]] تحت سطر الـ [[if]]، وخلّي الـ [[if]] ترجّع [[<p>خرجت</p>]] بس. غيّر الاسم لـ «كريم»، واخرج وادخل: رجع «سلمى». الذاكرة اتمسحت في صمت.
 
 التصليح واحد: كل الـ hooks فوق، وبعدهم الشروط.
 
@@ -5610,6 +5731,8 @@ Error: Rendered fewer hooks than expected. This may be caused by an accidental e
 | في دالة ليها اسم عادي، زي [[handleClick]] أو [[helper]] | [[neither a React function component nor a custom React Hook function]]: لا component ولا hook |
 | [[use]] جوه [[try/catch]] | [[cannot be called in a try/catch block]]: هي بتنفع في شرط و loop، بس مش هنا |
 | [[useState]] جوه [[try/catch]] | **ولا حاجة** |
+
+محتاج state لكل عنصر في قايمة؟ اعمل component للعنصر، والـ state جواه.
 
 آخر سطر مهم: وثائق React بتمنع أي hook جوه [[try]] أو [[catch]] أو [[finally]]، والنسخة دي من الـ lint مسكت [[use]] بس. القاعدة أوسع من الأداة.
 
@@ -5650,7 +5773,7 @@ $__bt-- react@19.3.1
 resolve: { dedupe: ['react'] },
 ~~~
 
-(وثائق React بتذكر كمان Yarn resolutions، وربط النسختين بـ [[npm link]] لو المكتبة عندك على الجهاز. دول مجربناهمش.)
+(ولو رابط المكتبة بـ [[npm link]]، ده نفسه ممكن يكون سبب النسختين. وثائق React بتقترح من فولدر المكتبة: [[npm link ../myapp/node_modules/react]]، ومع Yarn الـ resolutions. دول مجربناهمش.)
 
 ---
 
@@ -5761,7 +5884,8 @@ export default function App() {
                 checks: [
                   { say: R`تكتب وتبعت: «شكرًا»، والصفحة مبتقعش`, run: R`await type('input', 'حلو'); await click('#send'); return !!$('h3') && /شكر/.test(text('h3'))` },
                   { say: R`«رأي تاني» بيرجّع الفورم`, run: R`await click('#send'); await click('#again'); return !!$('input') && !!$('#send')` },
-                  { say: R`والكلام اللي اتكتب لسه موجود`, run: R`await type('input', 'حلو'); await click('#send'); await click('#again'); return $('input').value === 'حلو'` }
+                  { say: R`والكلام اللي اتكتب لسه موجود`, run: R`await type('input', 'حلو'); await click('#send'); await click('#again'); return $('input').value === 'حلو'` },
+                  { say: R`بعد الإرسال الفورم مختفي، ونسخة تانية من الصفحة بتبدأ بخانة فاضية`, run: R`await type('input', 'حلو'); await click('#send'); const seen = x => !!x && !!x.offsetParent; if (seen($('#send')) || seen($('input'))) return false; await render('App'); return [...document.querySelectorAll('input')].filter(seen).map(x => x.value).join() === ''` }
                 ],
                 bad: [
                   { why: "state واحدة للكلام وللإرسال: الكلام بيضيع", code: R`import { useState } from 'react'
@@ -5779,7 +5903,15 @@ export default function App() {
   const [isSent, setIsSent] = useState(false)
   if (isSent) return <main><h3>شكرًا</h3><button id="again" onClick={() => setIsSent(false)}>رأي تاني</button></main>
   return <Form onSend={() => setIsSent(true)} />
-}` }
+}` },
+                  { why: "«شكرًا» ظاهرة، والفورم لسه جنبها", code: R`import { useState } from 'react'
+export default function App() { const [sent, setSent] = useState(false); const [m, setM] = useState('')
+ return <main><input value={m} onChange={e => setM(e.target.value)} /><button id="send" onClick={() => setSent(true)}>ابعت</button>{sent && <><h3>شكرًا</h3><button id="again" onClick={() => setSent(false)}>رأي تاني</button></>}</main> }` },
+                  { why: "الكلام محفوظ في متغير برّه الـ component", code: R`import { useState } from 'react'
+let saved = ''
+function Form({ onSend }) { const [m, setM] = useState(saved); return <main><input value={m} onChange={e => { saved = e.target.value; setM(saved) }} /><button id="send" onClick={onSend}>ابعت</button></main> }
+export default function App() { const [sent, setSent] = useState(false); if (!sent) return <Form onSend={() => setSent(true)} />
+ return <main><h3>شكرًا</h3><button id="again" onClick={() => setSent(false)}>رأي تاني</button></main> }` }
                 ],
                 also: [R`import { useState } from 'react'
 export default function App() {
@@ -5838,7 +5970,8 @@ export default function App() {
                 checks: [
                   { say: R`العيادة بتبدأ «صداع»، والصالون «بني»`, run: R`if ($('input').value !== 'صداع') return false; await click('button'); return $('input').value === 'بني'` },
                   { say: R`الشكوى بتفضل بعد ما تروح وترجع`, run: R`await type('input', 'ألم'); await click('button'); await click('button'); return $('input').value === 'ألم'` },
-                  { say: R`واللون كمان، ومن غير ما يدخلوا في بعض`, run: R`await type('input', 'ألم'); await click('button'); await type('input', 'أحمر'); await click('button'); if ($('input').value !== 'ألم') return false; await click('button'); return $('input').value === 'أحمر'` }
+                  { say: R`واللون كمان، ومن غير ما يدخلوا في بعض`, run: R`await type('input', 'ألم'); await click('button'); await type('input', 'أحمر'); await click('button'); if ($('input').value !== 'ألم') return false; await click('button'); return $('input').value === 'أحمر'` },
+                  { say: R`السؤال نفسه بيتغير: كلمة «الشكوى» مش باينة في الصالون`, run: R`await click('button'); return !!$('input') && !/الشكوى/.test(text('main'))` }
                 ],
                 bad: [
                   { why: "شرط جوه القوسين: القيمة الابتدائية بتتقري مرة", code: R`import { useState } from 'react'
@@ -5857,6 +5990,23 @@ export default function App() {
     setAnswer(next === 'clinic' ? 'صداع' : 'بني')
   }
   return <main><p><input value={answer} onChange={e => setAnswer(e.target.value)} /></p><button onClick={handleSwitch}>بدّل</button></main>
+}` },
+                  { why: "الإجابة بتتغير، والسؤال لسه «الشكوى»", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [kind, setKind] = useState('clinic')
+  const [symptom, setSymptom] = useState('صداع')
+  const [color, setColor] = useState('بني')
+  const isClinic = kind === 'clinic'
+
+  return (
+    <main>
+      {isClinic
+        ? <p>الشكوى: <input value={symptom} onChange={e => setSymptom(e.target.value)} /></p>
+        : <p>الشكوى: <input value={color} onChange={e => setColor(e.target.value)} /></p>}
+      <button onClick={() => setKind(isClinic ? 'salon' : 'clinic')}>بدّل</button>
+    </main>
+  )
 }` }
                 ],
                 also: [R`import { useState } from 'react'
