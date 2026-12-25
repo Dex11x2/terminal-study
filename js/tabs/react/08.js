@@ -1782,199 +1782,1645 @@ export function timed(name, work) {
         },
         {
           cmd: "React.memo",
-          title: "memo و referential equality: ليه الـ memo بتاعك مش شغال",
-          desc: R`[[memo(Component)]] بيخلي الكومبوننت يتخطى الـ render لو كل الـ props زي القديمة بالظبط ([[Object.is]] لكل prop). الأرقام والنصوص بتتقارن بالقيمة، بس الـ objects والـ arrays والدوال بالمرجع: [[{ color: 'red' }]] مكتوبة في الـ JSX بتبقى object جديد كل render، فالـ memo بيشوفها «اتغيرت» ويرسم.
+          title: "ملفوف في memo ولسه بيترسم: ليه؟",
+          learn: R`تخلّي component يتخطّى رسمات الأب بـ [[memo]]، وتعرف إيه اللي بيكسرها، وتقيس كسبت ولا لأ.`,
+          out: R`جدول بألفين صف، والكتابة جنبه مبقتش بتعيد رسمه.`,
+          pre: [{ to: "react/إمتى بيعيد الرسم", why: R`الأب بيترسم، فاللي جواه بيترسم` }, { to: "react/useMemo و useCallback", why: R`بيثبّتوا الـ props` }, { to: "react/children", why: R`children هي كمان prop` }],
+          desc: R`لما الأب يترسم، كل اللي جواه بيترسم. [[memo]] بتقول لـ React تتخطّى component لو كل الـ props زي المرة اللي فاتت. object أو دالة جديدة في الـ props بتضيّعها، وده السبب الأول إنها «مش شغالة».`,
+          example: R`import { memo, useCallback, useState } from 'react'
 
-عشان memo يشتغل، كل prop مش primitive لازم مرجعها يفضل ثابت: متعرّفة برا الـ component، أو [[useMemo]] و [[useCallback]]، أو جاية من state. ومع React Compiler ده بيحصل لوحده (الدرس الجاي).`,
-          example: R`const MemoWithObject = memo(function MemoWithObject({ style }: { style: { color: string } }) {
-  return <p style={style}>obj</p>
-})
-const MemoWithFn = memo(function MemoWithFn({ onPick }: { onPick: () => void }) {
-  return <button onClick={onPick}>pick</button>
-})
-const RED = { color: 'red' }
-export function Parent() {
-  const [count, setCount] = useState(0)
-  const onPick = useCallback(() => console.log('pick'), [])
+const Row = memo(function Row({ id, name, isCurrent, onCall }) {
+  console.log('رسم', name)
   return (
-    <>
-      <button onClick={() => setCount(c => c + 1)}>count {count}</button>
-      <MemoWithObject style={{ color: 'red' }} />
-      <MemoWithObject style={RED} />
-      <MemoWithFn onPick={onPick} />
-      <MemoWithFn onPick={() => console.log('pick')} />
-    </>
+    <li>
+      {isCurrent ? <b>{name}</b> : name}{' '}
+      <button onClick={() => onCall(id)}>نادي</button>
+    </li>
+  )
+})
+
+const waiting = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }]
+
+export default function App() {
+  const [currentId, setCurrentId] = useState(1)
+  const [note, setNote] = useState('')
+  const handleCall = useCallback(id => setCurrentId(id), [])
+
+  return (
+    <main>
+      <input aria-label="ملاحظة" value={note} onChange={e => setNote(e.target.value)} />
+      <ul>
+        {waiting.map(p => (
+          <Row key={p.id} id={p.id} name={p.name} isCurrent={p.id === currentId} onCall={handleCall} />
+        ))}
+      </ul>
+    </main>
   )
 }`,
-          try: R`حط [[console.log]] في الاتنين، ودوس count. عد مين من الأربعة بيترسم. وبعدين افتح React DevTools > Profiler، اعمل Record ودوس، ودوس على أي component بيترسم: «Why did this render?» بتقول بالظبط أنهي prop اتغيرت (لازم تفعّل «Record why each component rendered» من الإعدادات).`,
+          try: R`امسح الـ Console ونادي هبة: كام صف اترسم؟ وبعدها بدّل [[isCurrent={p.id === currentId}]] بـ [[isCurrent={currentId}]]، ونادي حد تاني.`,
           flag: "script",
           deep: {
-            why: R`memo أشهر أداة أداء في React وأكتر واحدة بتتستخدم غلط: ناس بتلف component في memo وتبعتله [[onClick={() => ...}]]، فالـ memo بيقارن كل render ويلاقيها اتغيرت ويرسم برضه. يعني دفعت تمن المقارنة ومأخدتش حاجة. لازم تفهم الـ referential equality عشان تعرف ليه.`,
-            how: R`[[memo(C)]] بيرجّع component جديد بيحتفظ بآخر props. في كل render للأب بيقارن كل prop بالقديمة بـ [[Object.is]] (shallow: مش بيدخل جوه الـ objects). لو كلها زي ما هي بيرجّع آخر ناتج من غير ما ينادي C. تقدر تبعت دالة مقارنة تانية [[memo(C, (prev, next) => ...)]] بس نادرًا ما ده فكرة كويسة.
-
-في المثال: [[style={{ color: 'red' }}]] object جديد كل render فبيترسم. [[style={RED}]] ثابت لأنه متعرّف برا الـ component مرة واحدة، فبيتخطى. [[onPick]] من useCallback بـ [[[]]] نفس الدالة كل مرة، فبيتخطى. والـ arrow function في الـ JSX جديدة كل مرة، فبيترسم.
-
-و [[children]] كمان prop: [[<Memoized><p>hi</p></Memoized>]] الـ [[<p>]] بيتعمل جديد كل render، فالـ memo مش هيشتغل. وأي context الـ component بيقراه بيعدّي الـ memo: لو قيمة الـ context اتغيرت بيرسم حتى لو الـ props زي ما هي.
-
-memo بيستاهل لما: الكومبوننت تقيل فعلًا (list كبيرة، chart، محرر)، وبيعيد الرسم كتير بنفس الـ props، والـ props بسيطة أو تقدر تثبّتها. غير كده، المقارنة نفسها تكلفة، والكود بيبقى أصعب.`,
-            when: R`بعد ما القياس (Profiler) يقول إن component معين بياخد وقت وبيترسم على الفاضي. وفي مشروع شغال بـ React Compiler، غالبًا مش هتكتب memo خالص.`,
-            mistakes: R`memo على component بيستلم دالة arrow أو object أو array جديدة كل مرة. و memo على component صغير رخيص «احتياطي». و useCallback لدالة رايحة لـ [[<button>]] عادي (مش memo). و deep compare بـ [[JSON.stringify]] في دالة المقارنة: أبطأ من الـ render نفسه غالبًا. وتنسى إن الـ context بيعدّي memo. وسؤال انترفيو: «ليه component ملفوف في memo بيعيد الرسم؟» (prop مرجعها بيتغير، أو children، أو context، أو state جواه).`
+            why: R`رسم component واحد رخيص. ألفين صف مع كل حرف مش رخيص، والكتابة بتقطّع مع إن ولا صف اتغير.`,
+            how: R`React بتشيل مع الـ component الـ props بتاعة آخر رسمة وناتجها. الأب اترسم؟ كل prop بتتقارن بـ [[Object.is]]. كلهم زي ما هم: خد الناتج القديم، ومتناديش الدالة.`,
+            when: R`component تقيل بالقياس، وبيترسم كتير، والـ props بتاعته غالبًا زي ما هي. التلاتة مع بعض.`,
+            mistakes: R`prop جديدة كل رسمة (قسم ٢). ودالة مقارنة ناسية الـ handler (قسم ٤). و memo على حاجة رخيصة (قسم ٥).`
           },
-          teach: R`## الفكرة: memo بيقارن بالمرجع، مش بالشكل
+          teach: R`## المشكلة: القايمة بتترسم مع كل حرف
 
-المثال فيه component واحد بياخد object ([[MemoWithObject]]) وواحد بياخد دالة ([[MemoWithFn]])، الاتنين ملفوفين في [[memo]]، وكل واحد مرسوم مرتين: مرة بـ prop مرجعها ثابت، ومرة بـ prop بتتعمل جديدة كل render. نشوف مين الـ memo بتاعه بيشتغل.
+الدرس اللي فات وفّرنا **الحساب**. بس الرسم نفسه لسه بيتعاد. اكتب في الملاحظة:
 
-اتشغّل في Vite 8.3 + React 19.3 (وضع التطوير) في Chrome headless، بالـ [[console.log]] اللي في الـ solCode، وضفنا prop اسمها [[tag]] لـ MemoWithFn عشان نعرف أنهي نسخة اللي اترسمت.
+~~~react 190 App.jsx
+import { useState } from 'react'
+
+function Row({ name, minutes }) {
+  console.log('رسم', name)
+  return <li>{name}، مستني {minutes} دقيقة</li>
+}
+
+export default function App() {
+  const [note, setNote] = useState('')
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <ul>
+        <Row name="سلمى" minutes={12} />
+        <Row name="كريم" minutes={8} />
+      </ul>
+    </main>
+  )
+}
+~~~
+
+ولا صف خد [[note]]، والاتنين بيترسموا مع كل حرف، لأن الأب اترسم. مع صفين مش فارقة. مع ألفين، الكتابة بتقطّع (قسم ٥).
 
 ---
 
-## ١. يعني إيه «زي القديمة»؟ [[Object.is]]
+## ١. [[memo]]: نفس الـ props؟ اتخطّاه
 
-[[memo]] بيقارن كل prop بالقديمة بـ [[Object.is(a, b)]]. جرّبناها في Node:
+~~~jsx
+import { memo, useState } from 'react'
 
-~~~text Node
-Object.is('same', 'same')                 true
-Object.is(3, 3)                           true
-Object.is({color:'red'}, {color:'red'})   false
-Object.is(RED, RED)                       true
-Object.is(() => 1, () => 1)               false
+const Row = memo(function Row({ name, minutes }) {
+  console.log('رسم', name)
+  return <li>{name}، مستني {minutes} دقيقة</li>
+})
 ~~~
 
-- النصوص والأرقام (primitives) بتتقارن بالقيمة.
-- الـ objects والدوال بتتقارن بالمرجع: «هل ده نفس الـ object في الذاكرة؟». اتنين شكلهم واحد بس كل واحد اتعمل لوحده = مختلفين.
+بدّل [[Row]] في الصندوق بده، واكتب تاني: الـ Console ساكت.
 
-ده اللي اسمه **referential equality**.
+[[memo]] بتاخد component وترجّع component بيقارن الـ props قبل ما يترسم. كل prop بـ [[Object.is]]: النص والرقم بقيمتهم، والـ object والدالة لازم يكونوا **هما هما**. وسيب للدالة اسم، عشان تلاقيها في React DevTools.
 
 ---
 
-## ٢. الـ components الملفوفة
+## ٢. ملفوف في memo ولسه بيترسم
 
-~~~text المثال
-const MemoWithObject = memo(function MemoWithObject({ style }: { style: { color: string } }) {
-  return <p style={style}>obj</p>
+٦ نسخ من نفس الـ component، كلهم ملفوفين. اكتب حرف، وعدّ مين اترسم:
+
+~~~react 290 App.jsx
+import { memo, useCallback, useState } from 'react'
+
+const Card = memo(function Card({ name, value, children }) {
+  console.log('رسم', name)
+  return <p>{name} {children}</p>
 })
+
+const outside = { branch: 'النخيل' }
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const handleCall = useCallback(() => {}, [])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <Card name="١: نص" value="النخيل" />
+      <Card name="٢: object هنا" value={{ branch: 'النخيل' }} />
+      <Card name="٣: object برّه" value={outside} />
+      <Card name="٤: دالة هنا" value={() => {}} />
+      <Card name="٥: useCallback" value={handleCall} />
+      <Card name="٦: children"><b>جديد</b></Card>
+    </main>
+  )
+}
 ~~~
 
-- [[memo(...)]]: بياخد component ويرجّع component جديد بيفتكر آخر props. قبل أي render بيقارنهم، ولو كله زي ما هو بيرجّع آخر ناتج من غير ما ينادي الدالة.
-- [[function MemoWithObject]]: دالة ليها اسم (مش arrow مجهولة)، عشان الاسم يظهر في React DevTools.
-- [[{ style }: { style: { color: string } }]]: prop واحدة اسمها [[style]]، نوعها object فيه [[color]] نص.
-- [[style={style}]]: الـ [[style]] في JSX بياخد object (مش نص CSS).
+٢ و ٤ و ٦. الـ [[{}]] والـ [[() =>]] اللي مكتوبين جوه الـ component جداد كل رسمة. و [[<b>]] كمان object جديد، و [[children]] prop زي غيرها. **prop واحدة جديدة كل رسمة بتلغي الـ memo كله.**
 
-~~~text المثال
-const MemoWithFn = memo(function MemoWithFn({ onPick }: { onPick: () => void }) {
-  return <button onClick={onPick}>pick</button>
+### خلّي الـ props تتغير أقل
+
+بالترتيب، من الأسهل:
+
+1. **ابعت القيم، مش الـ object:** [[name={p.name}]] بدل [[person={{ name: p.name }}]].
+2. **ابعت الإجابة، مش الخام:** كل الصفوف بتترسم لو خدوا [[currentId]]. مع [[isCurrent={p.id === currentId}]] بيترسم اتنين بس: اللي كان متنادي، واللي اتنادى.
+3. **ثابتة ومش بتقرا حاجة من الـ component؟** اكتبها برّه، زي [[outside]].
+4. **بتقرا؟** [[useMemo]] للـ object و [[useCallback]] للدالة.
+
+---
+
+## ٣. memo بتوقف رسمة الأب بس
+
+لو الـ component نفسه عنده سبب، هيترسم. افتح «تفاصيل» لسلمى، وبعدها دوس «الصوت»:
+
+~~~react 190 App.jsx
+import { createContext, memo, useContext, useState } from 'react'
+
+const Sound = createContext(true)
+
+const Row = memo(function Row({ name }) {
+  const [isOpen, setIsOpen] = useState(false)
+  const hasSound = useContext(Sound)
+  console.log('رسم', name)
+  return (
+    <li>
+      {name} {hasSound ? 'بصوت' : 'ساكت'}{' '}
+      <button onClick={() => setIsOpen(!isOpen)}>تفاصيل</button> {isOpen && 'كشف أول'}
+    </li>
+  )
 })
+
+export default function App() {
+  const [hasSound, setHasSound] = useState(true)
+
+  return (
+    <main>
+      <button onClick={() => setHasSound(!hasSound)}>الصوت</button>
+      <Sound value={hasSound}>
+        <ul>
+          <Row name="سلمى" />
+          <Row name="كريم" />
+        </ul>
+      </Sound>
+    </main>
+  )
+}
 ~~~
 
-- [[() => void]]: نوع «دالة مبتاخدش حاجة ومبترجعش حاجة».
+### الـ state بتاعته
 
-## ٣. الحاجات الثابتة
+«تفاصيل» رسمت سلمى بس: الـ state جواها، و memo ملهاش دعوة بيها. وكريم اتخطّى.
 
-~~~text المثال
-const RED = { color: 'red' }
+### context بيقراه
+
+«الصوت» رسمت الاتنين مع إن [[name]] متغيرتش. الـ context قيمة بيعرضها حد فوق، واللي تحت يقراها من غير props (درس «useContext» بيشرحها). اللي بيقراها بيترسم لما تتغير، memo أو لأ.
+
+الـ context شايل حاجات كتير وإنت محتاج واحدة؟ اقراها في component صغير برّه، وابعتها prop لواحد ملفوف:
+
+~~~jsx
+function Row({ name }) {
+  const { hasSound } = useContext(Settings)
+  return <RowView name={name} hasSound={hasSound} />
+}
 ~~~
 
-متعرّف **برا** أي component، فبيتعمل مرة واحدة لما الملف يتحمّل، ومرجعه ثابت للأبد.
+[[Row]] رخيص وبيترسم. [[RowView]] الملفوف بيتخطّى طول ما [[hasSound]] زي ما هي.
 
-~~~text المثال
-const onPick = useCallback(() => console.log('pick'), [])
+---
+
+## ٤. مقارنة بإيدك، والباج اللي بيستخبّى فيها
+
+[[memo]] بتاخد دالة تانية: القديمة والجديدة، وترجّع [[true]] لو **زي بعض**. واحد لقى الـ handler بيكسر الـ memo، فقارن الاسم وبس. نادي سلمى، وبعدها كريم:
+
+~~~react 170 App.jsx
+import { memo, useState } from 'react'
+
+const Row = memo(
+  function Row({ name, onCall }) {
+    return <button onClick={() => onCall(name)}>نادي {name}</button>
+  },
+  (old, next) => old.name === next.name
+)
+
+export default function App() {
+  const [called, setCalled] = useState([])
+
+  function handleCall(name) {
+    setCalled([...called, name])
+  }
+
+  return (
+    <main>
+      <Row name="سلمى" onCall={handleCall} />{' '}
+      <Row name="كريم" onCall={handleCall} />
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
 ~~~
 
-- [[useCallback(fn, deps)]]: بيرجّع نفس الدالة في كل render طول ما الـ deps زي ما هي.
-- [[[]]]: مفيش deps، فالدالة بتتعمل مرة واحدة وبتفضل هي هي.
+سلمى اختفت. زرار كريم لسه شايل [[handleCall]] بتاعة أول رسمة، و [[called]] فيها فاضية. (القيم القديمة ليها درس كامل: «stale closure».)
 
-## ٤. الأربع نسخ
+- لو كتبت المقارنة، قارن **كل** الـ props، والدوال معاهم.
+- مكانها نادر: رسم بياني بياخد array نقط جديدة بنفس الأرقام كل مرة. قارن الطول والنقط، وقيس: ساعات المقارنة أبطأ من الرسمة.
+- متعملش مقارنة عميقة لـ object متعرفش حجمه. ممكن توقّف الصفحة.
 
-~~~text المثال
-<MemoWithObject style={{ color: 'red' }} />
-<MemoWithObject style={RED} />
-<MemoWithFn onPick={onPick} />
-<MemoWithFn onPick={() => console.log('pick')} />
+---
+
+## ٥. كسبت كام؟ قيس
+
+جدول ألفين صف في ٣ أشكال. اكتب حرفين تلاتة في كل شكل:
+
+~~~react 260 App.jsx
+import { memo, useEffect, useRef, useState } from 'react'
+import { Table, call } from './Table'
+
+const MemoTable = memo(Table)
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [mode, setMode] = useState('plain')
+  const start = useRef(0)
+
+  useEffect(() => {
+    if (start.current) console.log(mode, (performance.now() - start.current).toFixed(1) + 'ms')
+    start.current = 0
+  })
+
+  function handleNote(e) {
+    start.current = performance.now()
+    setNote(e.target.value)
+  }
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={handleNote} /></label>{' '}
+      <select aria-label="الشكل" value={mode} onChange={e => setMode(e.target.value)}>
+        <option value="plain">من غير memo</option>
+        <option value="memo">memo</option>
+        <option value="broken">memo ودالة جديدة</option>
+      </select>
+      {mode === 'plain' && <Table onCall={call} />}
+      {mode === 'memo' && <MemoTable onCall={call} />}
+      {mode === 'broken' && <MemoTable onCall={id => call(id)} />}
+    </main>
+  )
+}
+//// Table.jsx helper
+const names = ['سلمى حسن', 'كريم فؤاد', 'هبة عادل']
+const bookings = Array.from({ length: 2000 }, (_, i) => ({ id: i + 1, name: names[i % 3], time: 8 + (i % 12) + ':30' }))
+
+export const call = id => console.log('نادي', id)
+
+export function Table({ onCall }) {
+  return (
+    <ul style={{ height: 130, overflow: 'auto' }}>
+      {bookings.map(b => (
+        <li key={b.id}>
+          <b>{b.name}</b> <span>{b.time}</span> <button onClick={() => onCall(b.id)}>نادي</button>
+        </li>
+      ))}
+    </ul>
+  )
+}
 ~~~
 
-| السطر | الـ prop في كل render | الـ memo |
+من الحرف لحد ما الرسمة خلصت، على جهازنا، في نسخة الـ build:
+
+| | سرعة الجهاز | مبطّأ ٤ مرات |
 |---|---|---|
-| [[style={{ color: 'red' }}]] | object جديد (القوس الخارجي للـ JSX، والداخلي object) | بيرسم |
-| [[style={RED}]] | نفس الـ object | بيتخطى |
-| [[onPick={onPick}]] | نفس الدالة من useCallback | بيتخطى |
-| [[onPick={() => ...}]] | arrow جديدة | بيرسم |
+| من غير memo | ٥٠ لـ ٢٣٠ms | ثانية لـ ثانيتين |
+| memo | أقل من ١ms | غالبًا تحت ١٥ms |
+| memo ودالة جديدة | زي الأول | زي الأول |
+
+رقمك هيبقى غير كده، والترتيب هو هو. الصف التالت دفع تمن المقارنة ورسم برضه. وعلى component بيترسم في أقل من ١ms، حتى memo الشغالة مش هتحس بيها.
 
 ---
 
-## ٥. اللي حصل
+## ٦. تحفظ الـ JSX نفسه
 
-~~~text الـ Console
-render MemoWithObject inline
-render MemoWithObject RED
-render MemoWithFn useCallback
-render MemoWithFn arrow
->> click count 0
-render MemoWithObject inline
-render MemoWithFn arrow
->> click count 1
-render MemoWithObject inline
-render MemoWithFn arrow
+حتة واحدة في مكان واحد؟ [[useMemo]] تكفي من غير ما تلفّ الـ component:
+
+~~~jsx
+const table = useMemo(() => <Table onCall={call} />, [])
+return <main>{input}{table}</main>
 ~~~
 
-- أول ٤ سطور: الـ mount، كله بيترسم.
-- مع كل دوسة: اتنين بس، اللي واخد object مكتوب في الـ JSX ([[inline]]) واللي واخد arrow. التانيين اتخطوا.
-- [[style === RED ? 'RED' : 'inline']] في الـ solCode: بتقارن المرجع بـ [[===]] (زي Object.is هنا) عشان نعرف أنهي نسخة اللي بتطبع.
-
-### نفس الكود بـ React Compiler
-
-~~~text الـ Console (بالـ compiler)
->> click count 0
->> click count 1
-~~~
-
-ولا render: الـ compiler ثبّت الـ object والـ arrow لوحده (درس «React Compiler»).
+الـ JSX object. لو React لقت **نفس** الـ object اللي فات، مبترسمش اللي جواه. وده برضه سر [[children]] اللي شفته في «إمتى بيعيد الرسم». الفرق إن memo على الـ component بتشتغل في كل مكان بيتستخدم فيه.
 
 ---
 
 ## الخلاصة
 
-- [[memo]] = مقارنة shallow لكل prop بـ [[Object.is]]، مش بيدخل جوه الـ objects.
-- أي [[{...}]] أو [[[...]]] أو [[() => ...]] مكتوبة في الـ JSX = prop جديدة كل render = الـ memo بيرسم برضه.
-- ثبّت المرجع: برا الـ component، أو [[useMemo]] / [[useCallback]]، أو state. أو سيب React Compiler يعملها.
-- [[children]] prop برضه، و context بيعدّي الـ memo.`,
+- memo = كل الـ props هي هي؟ اتخطّاه.
+- واحدة جديدة كل رسمة بتلغيها. و state و context بيعدّوا منها.
+- قيس قبلها وبعدها.
+
+---
+
+## للرجوع: memo في كل حتة؟ والتوقيع
+
+### تلفّ كل component؟
+
+زي [[useMemo]]: مفيش ضرر كبير، وتمنها كود أصعب. جرّب قبلها: الـ state تنزل عند اللي محتاجها، أو اللي بيلفّ ياخد [[children]] (الاتنين في «إمتى بيعيد الرسم»). وبعدها، اللي لسه تقيل وبيترسم بنفس الـ props لفّه. و React Compiler بتعمل زي memo لوحدها؛ ليها درس.
+
+### [[memo(Component, arePropsEqual?)]]
+
+- [[Component]]: أي component. مبيتغيرش، وبيرجعلك واحد جديد.
+- [[arePropsEqual(old, next)]]: اختيارية. [[true]] = زي بعض، متترسمش.
+- نادي [[memo]] برّه أي component. جوّاه هتعمل نوع جديد كل رسمة، والـ state اللي تحت تضيع.
+- دي سرعة، مش ضمان: React ممكن ترسمه برضه، فالكود لازم يبقى صح من غيرها.`,
           lines: [
-            R`[[memo]] بيلف الـ component فـ React تقارن الـ props الجديدة بالقديمة قبل ما ترسمه، ولو كلها نفس القيمة ([[Object.is]]) تتخطاه. الـ prop هنا object، وده اللي هيكشف المشكلة. والدالة ليها اسم عشان تظهر باسمها في React DevTools.`,
-            R`بيحط الـ object كـ [[style]] على [[<p>]]. شكل الـ component نفسه مش مهم؛ المهم هل React هتعيد رسمه ولا لأ.`,
-            R`قفلة الدالة وقفلة [[memo]].`,
-            R`نفس الفكرة بس الـ prop دالة. الدوال في JavaScript objects برضه، فبتتقارن بالمرجع مش بالكود اللي جواها.`,
-            R`بيدّي الدالة نفسها للزرار ([[onClick={onPick}]] مش [[onClick={onPick()}]])، فبتتنادى وقت الضغط بس مش وقت الرسم.`,
-            R`قفلة الدالة وقفلة [[memo]] التاني.`,
-            R`object متعرّف مرة واحدة برا أي component، فمرجعه ثابت للأبد: كل render بيبعت نفس الـ object بالظبط، فمقارنة [[memo]] تنجح.`,
-            R`الأب اللي هنعيد رسمه بالزرار، ونشوف أنهي نسخة من الأربعة بتترسم معاه.`,
-            R`state هدفها الوحيد إنها تتغير: كل [[setCount]] بتعيد تشغيل [[Parent]] من أولها، فأي object أو arrow مكتوبة جواها بتتعمل جديدة.`,
-            R`[[useCallback]] بيرجّع نفس الدالة في كل render طالما الـ dependencies متغيرتش، والـ array هنا فاضية فمرجعها ثابت طول عمر الـ component. لو الدالة بتستخدم state أو props لازم تحطهم في الـ array، وإلا هتقرا قيم قديمة.`,
-            R`بداية الـ JSX، وكل اللي جواه بيتحسب من جديد مع كل render للأب.`,
-            R`Fragment بيلم الزرار والأربع نسخ من غير عنصر زيادة في الـ DOM.`,
-            R`بيزوّد [[count]] بالـ updater، فـ [[Parent]] يعيد الرسم ونشوف مين تحته اترسم معاه (بالـ Profiler في React DevTools أو [[console.log]] جوه كل component).`,
-            R`الأقواس الأولى معناها «JavaScript جوه JSX» والتانية object. الـ object ده بيتعمل جديد مع كل render للأب فمرجعه مختلف، و [[memo]] بيشوف prop اتغير ويرسم كل مرة؛ يعني الـ memo هنا شغال على الفاضي.`,
-            R`نفس الـ object اللي برا الـ component في كل render، فـ [[Object.is]] بترجّع [[true]] والـ memo بيتخطى الرسم.`,
-            R`الدالة اللي من [[useCallback]]، نفس المرجع كل render، فالـ memo بيتخطى.`,
-            R`arrow مكتوبة جوه الـ JSX بتتعمل دالة جديدة مع كل render حتى لو الكود جواها هو هو، فالـ memo بيرسم كل مرة. ده أشهر سبب إن [[memo]] «مش شغال».`,
-            R`قفلة الـ Fragment اللي لامم العناصر.`,
-            R`قفلة قوس الـ JSX.`,
-            R`قفلة [[Parent]].`,
+            R`هات التلاتة.`,
+            R`الدالة ليها اسم، و memo حواليها.`,
+            R`علامة تعدّ بيها الرسمات.`,
+            R`شكل الصف.`,
+            R`العنصر.`,
+            R`المتنادي بخط تقيل.`,
+            R`الدالة اللي جت من الأب.`,
+            R`قفلة [[li]].`,
+            R`قفلة الـ return.`,
+            R`قفلة الدالة و [[memo]].`,
+            R`ثابتة، فمكانها برّه.`,
+            R`الأب.`,
+            R`رقم المتنادي.`,
+            R`كل حرف هنا رسمة للأب.`,
+            R`دالة ثابتة، فمبتكسرش الـ memo.`,
+            R`الشكل.`,
+            R`العنصر الأب.`,
+            R`خانة ملهاش علاقة بالصفوف.`,
+            R`القايمة.`,
+            R`صف لكل واحد.`,
+            R`كل اللي رايح: رقم ونص و boolean ودالة ثابتة.`,
+            R`قفلة [[map]].`,
+            R`قفلة القايمة.`,
+            R`قفلة [[main]].`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`
           ],
-          sol: R`مع كل دوسة count اتنين بس بيترسموا: [[MemoWithObject]] اللي واخد [[{{ color: 'red' }}]] مكتوب في الـ JSX، و [[MemoWithFn]] اللي واخد arrow function. التانيين (RED و onPick من useCallback) بيتخطوا.
+          practice: [
+            { lvl: "سريع", t: R`**مين هيترسم؟** ٦ كروت ملفوفين في [[memo]]، وكتبت حرف واحد في الملاحظة. اكتب الأسامي قبل ما تشغّل. (من قسم ٢)
 
-في الـ Profiler، «Why did this render?» للأول بتقول «Props changed: (style)» وللتاني «Props changed: (onPick)»، ومع إن القيمة «هي هي» في عينك، المرجع جديد.
+~~~jsx App.jsx
+const today = new Date() // برّه الـ component
 
-ولو شغّلت نفس الكود بـ React Compiler، الاتنين دول كمان هيتخطوا، لأن الـ compiler بيثبّت الـ object والـ arrow لوحده.`,
-          solCode: R`const MemoWithObject = memo(function MemoWithObject({ style }: { style: { color: string } }) {
-  console.log('render MemoWithObject', style === RED ? 'RED' : 'inline')
-  return <p style={style}>obj</p>
+const filter = useMemo(() => ({ note }), [note])
+const handleSave = useCallback(() => {}, [note])
+
+<Card name="أ" day={today} />
+<Card name="ب" day={today.getDate()} />
+<Card name="ج" days={[1, 2]} />
+<Card name="د" filter={filter} />
+<Card name="هـ" onSave={handleSave} />
+<Card name="و" icon={<i>*</i>} />
+~~~`,
+              done: R`كل كارت وقدامه «بيترسم» أو «بيتخطى» والسبب.`,
+              sol: R`~~~react 330 اكتب حرف App.jsx
+import { memo, useCallback, useMemo, useState } from 'react'
+
+const Card = memo(function Card({ name }) {
+  console.log('رسم', name)
+  return <p>{name}</p>
 })
-const MemoWithFn = memo(function MemoWithFn({ onPick }: { onPick: () => void }) {
-  console.log('render MemoWithFn')
-  return <button onClick={onPick}>pick</button>
+
+const today = new Date()
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const filter = useMemo(() => ({ note }), [note])
+  const handleSave = useCallback(() => {}, [note])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <Card name="أ" day={today} />
+      <Card name="ب" day={today.getDate()} />
+      <Card name="ج" days={[1, 2]} />
+      <Card name="د" filter={filter} />
+      <Card name="هـ" onSave={handleSave} />
+      <Card name="و" icon={<i>*</i>} />
+    </main>
+  )
+}
+~~~
+
+بيترسموا: ج، د، هـ، و.
+
+- «أ» نفس الـ object اللي برّه. و «ب» رقم، والأرقام بتتقارن بقيمتها.
+- «ج» و «و» مكتوبين جوه الـ JSX، فجداد كل رسمة.
+- «د» و «هـ» محفوظين، بس على [[note]]، وهي اللي بتتغير. الحفظ شغال، ومش بينفع هنا.
+
+**الغلطة الشائعة:** تشوف [[useMemo]] فتقول «ثابت». بص على الـ array الأول.` },
+            { lvl: "تطبيق", t: R`**القايمة ملفوفة ولسه بتترسم مع كل حرف في الملاحظة.** خلّيها تتخطّى، و«الكل» و«نادي» يفضلوا شغالين. [[names.js]] زي ما هو. (من قسم ٢)`,
+              done: R`الملاحظة مبترسمش [[List]]، و«الكل» بتجيب ٤، وكل اسم اتنادى باين.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { memo, useState } from 'react'
+import { firstNames } from './names'
+
+const List = memo(function List({ options, onCall }) {
+  return (
+    <ul>
+      {firstNames(options.limit).map(name => (
+        <li key={name}>{name} <button onClick={() => onCall(name)}>نادي</button></li>
+      ))}
+    </ul>
+  )
 })
-// بعد دوسة count:
-// render MemoWithObject inline
-// render MemoWithFn`
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [called, setCalled] = useState([])
+
+  function handleCall(name) {
+    setCalled([...called, name])
+  }
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setShowAll(!showAll)}>{showAll ? 'أول ٢' : 'الكل'}</button>
+      <List options={{ limit: showAll ? 4 : 2 }} onCall={handleCall} />
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
+//// names.js
+export const reads = []
+const names = ['سلمى', 'كريم', 'هبة', 'منى']
+
+export function firstNames(limit) {
+  reads.push(limit)
+  console.log('القايمة بتترسم')
+  return names.slice(0, limit)
+}`,
+                checks: [
+                  { say: R`٥ حروف في الملاحظة: القايمة مبتترسمش`, run: R`const { reads } = exports('names'), n = reads.length; await type('main input', 'صيام8'); return n > 0 && $('main input').value === 'صيام8' && reads.length === n` },
+                  { say: R`«الكل» رايح جاي`, run: R`const b = () => $$('main button').find(x => /الكل|أول/.test(x.textContent)); if ($$('main li').length !== 2) return false; await click(b()); if ($$('main li').length !== 4) return false; await click(b()); return $$('main li').length === 2` },
+                  { say: R`نادي ٣: كلهم باينين بالترتيب`, run: R`const l = $$('main li button'); await click(l[0]); await click($$('main li button')[1]); await click($$('main li button')[0]); return text('main p').replace(/[^\u0621-\u064a]+/g, ' ').includes('سلمى كريم سلمى')` },
+                  { say: R`والنداء نفسه مبيرسمهاش`, run: R`const { reads } = exports('names'), n = reads.length; await click($$('main li button')[1]); return text('main p').includes('كريم') && reads.length === n` }
+                ],
+                bad: [
+                  { why: "الدالة اتحلّت والـ object لأ", code: R`import { memo, useCallback, useState } from 'react'
+import { firstNames } from './names'
+
+const List = memo(function List({ options, onCall }) {
+  return (
+    <ul>
+      {firstNames(options.limit).map(name => (
+        <li key={name}>{name} <button onClick={() => onCall(name)}>نادي</button></li>
+      ))}
+    </ul>
+  )
+})
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [called, setCalled] = useState([])
+
+  const handleCall = useCallback(name => {
+    setCalled(old => [...old, name])
+  }, [])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setShowAll(!showAll)}>{showAll ? 'أول ٢' : 'الكل'}</button>
+      <List options={{ limit: showAll ? 4 : 2 }} onCall={handleCall} />
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
+//// names.js
+export const reads = []
+const names = ['سلمى', 'كريم', 'هبة', 'منى']
+
+export function firstNames(limit) {
+  reads.push(limit)
+  console.log('القايمة بتترسم')
+  return names.slice(0, limit)
+}` },
+                  { why: "useCallback وعليها called: كل نداء بيرسم القايمة", code: R`import { memo, useCallback, useState } from 'react'
+import { firstNames } from './names'
+
+const List = memo(function List({ limit, onCall }) {
+  return (
+    <ul>
+      {firstNames(limit).map(name => (
+        <li key={name}>{name} <button onClick={() => onCall(name)}>نادي</button></li>
+      ))}
+    </ul>
+  )
+})
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [called, setCalled] = useState([])
+
+  const handleCall = useCallback(name => {
+    setCalled([...called, name])
+  }, [called])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setShowAll(!showAll)}>{showAll ? 'أول ٢' : 'الكل'}</button>
+      <List limit={showAll ? 4 : 2} onCall={handleCall} />
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
+//// names.js
+export const reads = []
+const names = ['سلمى', 'كريم', 'هبة', 'منى']
+
+export function firstNames(limit) {
+  reads.push(limit)
+  console.log('القايمة بتترسم')
+  return names.slice(0, limit)
+}` },
+                  { why: "useCallback فاضية وبتقرا called: النداءات بتضيع", code: R`import { memo, useCallback, useState } from 'react'
+import { firstNames } from './names'
+
+const List = memo(function List({ limit, onCall }) {
+  return (
+    <ul>
+      {firstNames(limit).map(name => (
+        <li key={name}>{name} <button onClick={() => onCall(name)}>نادي</button></li>
+      ))}
+    </ul>
+  )
+})
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [called, setCalled] = useState([])
+
+  const handleCall = useCallback(name => {
+    setCalled([...called, name])
+  }, [])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setShowAll(!showAll)}>{showAll ? 'أول ٢' : 'الكل'}</button>
+      <List limit={showAll ? 4 : 2} onCall={handleCall} />
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
+//// names.js
+export const reads = []
+const names = ['سلمى', 'كريم', 'هبة', 'منى']
+
+export function firstNames(limit) {
+  reads.push(limit)
+  console.log('القايمة بتترسم')
+  return names.slice(0, limit)
+}` },
+                  { why: "مقارنة بتبص على limit وبس: النداءات بتضيع", code: R`import { memo, useCallback, useState } from 'react'
+import { firstNames } from './names'
+
+const List = memo(function List({ limit, onCall }) {
+  return (
+    <ul>
+      {firstNames(limit).map(name => (
+        <li key={name}>{name} <button onClick={() => onCall(name)}>نادي</button></li>
+      ))}
+    </ul>
+  )
+}, (a, b) => a.limit === b.limit)
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [called, setCalled] = useState([])
+
+  function handleCall(name) {
+    setCalled([...called, name])
+  }
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setShowAll(!showAll)}>{showAll ? 'أول ٢' : 'الكل'}</button>
+      <List limit={showAll ? 4 : 2} onCall={handleCall} />
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
+//// names.js
+export const reads = []
+const names = ['سلمى', 'كريم', 'هبة', 'منى']
+
+export function firstNames(limit) {
+  reads.push(limit)
+  console.log('القايمة بتترسم')
+  return names.slice(0, limit)
+}` },
+                  { why: "شال memo", code: R`import { useCallback, useState } from 'react'
+import { firstNames } from './names'
+
+function List({ limit, onCall }) {
+  return (
+    <ul>
+      {firstNames(limit).map(name => (
+        <li key={name}>{name} <button onClick={() => onCall(name)}>نادي</button></li>
+      ))}
+    </ul>
+  )
+}
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [called, setCalled] = useState([])
+
+  const handleCall = useCallback(name => {
+    setCalled(old => [...old, name])
+  }, [])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setShowAll(!showAll)}>{showAll ? 'أول ٢' : 'الكل'}</button>
+      <List limit={showAll ? 4 : 2} onCall={handleCall} />
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
+//// names.js
+export const reads = []
+const names = ['سلمى', 'كريم', 'هبة', 'منى']
+
+export function firstNames(limit) {
+  reads.push(limit)
+  console.log('القايمة بتترسم')
+  return names.slice(0, limit)
+}` }
+                ],
+                also: [R`import { memo, useCallback, useMemo, useState } from 'react'
+import { firstNames } from './names'
+
+const List = memo(function List({ options, onCall }) {
+  return (
+    <ul>
+      {firstNames(options.limit).map(name => (
+        <li key={name}>{name} <button onClick={() => onCall(name)}>نادي</button></li>
+      ))}
+    </ul>
+  )
+})
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [called, setCalled] = useState([])
+
+  const handleCall = useCallback(name => {
+    setCalled(old => [...old, name])
+  }, [])
+
+  const options = useMemo(() => ({ limit: showAll ? 4 : 2 }), [showAll])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setShowAll(!showAll)}>{showAll ? 'أول ٢' : 'الكل'}</button>
+      <List options={options} onCall={handleCall} />
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
+//// names.js
+export const reads = []
+const names = ['سلمى', 'كريم', 'هبة', 'منى']
+
+export function firstNames(limit) {
+  reads.push(limit)
+  console.log('القايمة بتترسم')
+  return names.slice(0, limit)
+}`,
+                  R`import { useMemo, useState } from 'react'
+import { firstNames } from './names'
+
+function List({ limit, onCall }) {
+  return (
+    <ul>
+      {firstNames(limit).map(name => (
+        <li key={name}>{name} <button onClick={() => onCall(name)}>نادي</button></li>
+      ))}
+    </ul>
+  )
+}
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [called, setCalled] = useState([])
+
+  const list = useMemo(() => {
+    return <List limit={showAll ? 4 : 2} onCall={name => setCalled(old => [...old, name])} />
+  }, [showAll])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setShowAll(!showAll)}>{showAll ? 'أول ٢' : 'الكل'}</button>
+      {list}
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
+//// names.js
+export const reads = []
+const names = ['سلمى', 'كريم', 'هبة', 'منى']
+
+export function firstNames(limit) {
+  reads.push(limit)
+  console.log('القايمة بتترسم')
+  return names.slice(0, limit)
+}`]
+              },
+              sol: R`~~~react 230 الحل App.jsx
+import { memo, useCallback, useState } from 'react'
+import { firstNames } from './names'
+
+const List = memo(function List({ limit, onCall }) {
+  return (
+    <ul>
+      {firstNames(limit).map(name => (
+        <li key={name}>{name} <button onClick={() => onCall(name)}>نادي</button></li>
+      ))}
+    </ul>
+  )
+})
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [showAll, setShowAll] = useState(false)
+  const [called, setCalled] = useState([])
+
+  const handleCall = useCallback(name => {
+    setCalled(old => [...old, name])
+  }, [])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setShowAll(!showAll)}>{showAll ? 'أول ٢' : 'الكل'}</button>
+      <List limit={showAll ? 4 : 2} onCall={handleCall} />
+      <p>اتنادى: {called.join('، ')}</p>
+    </main>
+  )
+}
+//// names.js
+export const reads = []
+const names = ['سلمى', 'كريم', 'هبة', 'منى']
+
+export function firstNames(limit) {
+  reads.push(limit)
+  console.log('القايمة بتترسم')
+  return names.slice(0, limit)
+}
+~~~
+
+- [[options]] كان object جديد كل رسمة. الـ component محتاج رقم، فابعت الرقم.
+- [[handleCall]] بـ updater، فالـ array فاضية بصدق، والدالة ثابتة حتى بعد النداء.
+- **الغلطة الأولى:** تحل واحدة وتسيب التانية. الناتج زي ما لو محلّتش حاجة.
+- **الغلطة التانية:** [[[called]]] في [[useCallback]]: الملاحظة اتحلّت، وكل نداء بيرسم القايمة.
+- **الغلطة التالتة:** تسكّتها بدالة مقارنة على [[limit]] بس. الزرار هيفضل شايل [[called]] القديمة.` },
+            { lvl: "تطبيق", t: R`**اختيار واحد بيرسم الخمس صفوف.** خلّيه يرسم اتنين بس: اللي كان مختار، واللي اتختار. (من قسم ٢)`,
+              done: R`أي اختيار: رسمتين بالظبط. والعلامة على المختار بس.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { memo, useState } from 'react'
+
+const waiting = [
+  { id: 1, name: 'سلمى' },
+  { id: 2, name: 'كريم' },
+  { id: 3, name: 'هبة' },
+  { id: 4, name: 'منى' },
+  { id: 5, name: 'سامي' },
+]
+
+const Row = memo(function Row({ id, name, currentId, onPick }) {
+  const isCurrent = id === currentId
+  return (
+    <li>
+      <button aria-pressed={isCurrent} onClick={() => onPick(id)}>{isCurrent ? '● ' : ''}{name}</button>
+    </li>
+  )
+})
+
+export default function App() {
+  const [currentId, setCurrentId] = useState(1)
+
+  return (
+    <ul>
+      {waiting.map(p => (
+        <Row key={p.id} id={p.id} name={p.name} currentId={currentId} onPick={setCurrentId} />
+      ))}
+    </ul>
+  )
+}`,
+                checks: [
+                  { say: R`من سلمى لمنى: رسمتين`, run: R`const n = renders('Row'), one = n / 5; await click($$('ul button')[3]); return n > 0 && renders('Row') === n + 2 * one` },
+                  { say: R`ومن منى لسامي: رسمتين كمان`, run: R`const one = renders('Row') / 5; await click($$('ul button')[3]); const n = renders('Row'); await click($$('ul button')[4]); return renders('Row') === n + 2 * one` },
+                  { say: R`العلامة على المختار بس`, run: R`for (const i of [2, 0, 4]) { await click($$('ul button')[i]); if ($$('ul button').map(b => b.textContent.includes('●') ? 1 : 0).join('') !== [0, 1, 2, 3, 4].map(k => k === i ? 1 : 0).join('')) return false } return true` },
+                  { say: R`نفس الصف مرتين: ولا رسمة`, run: R`await click($$('ul button')[2]); const n = renders('Row'); await click($$('ul button')[2]); return renders('Row') === n && $$('ul button')[2].textContent.includes('●')` }
+                ],
+                bad: [
+                  { why: "مقارنة بتبص على الـ id وبس: العلامة مبتتحركش", code: R`import { memo, useState } from 'react'
+
+const waiting = [
+  { id: 1, name: 'سلمى' },
+  { id: 2, name: 'كريم' },
+  { id: 3, name: 'هبة' },
+  { id: 4, name: 'منى' },
+  { id: 5, name: 'سامي' },
+]
+
+const Row = memo(function Row({ id, name, currentId, onPick }) {
+  const isCurrent = id === currentId
+  return (
+    <li>
+      <button aria-pressed={isCurrent} onClick={() => onPick(id)}>{isCurrent ? '● ' : ''}{name}</button>
+    </li>
+  )
+}, (a, b) => a.id === b.id)
+
+export default function App() {
+  const [currentId, setCurrentId] = useState(1)
+
+  return (
+    <ul>
+      {waiting.map(p => (
+        <Row key={p.id} id={p.id} name={p.name} currentId={currentId} onPick={setCurrentId} />
+      ))}
+    </ul>
+  )
+}` },
+                  { why: "isCurrent صح، ودالة جديدة لكل صف", code: R`import { memo, useState } from 'react'
+
+const waiting = [
+  { id: 1, name: 'سلمى' },
+  { id: 2, name: 'كريم' },
+  { id: 3, name: 'هبة' },
+  { id: 4, name: 'منى' },
+  { id: 5, name: 'سامي' },
+]
+
+const Row = memo(function Row({ id, name, isCurrent, onPick }) {
+  return (
+    <li>
+      <button aria-pressed={isCurrent} onClick={() => onPick(id)}>{isCurrent ? '● ' : ''}{name}</button>
+    </li>
+  )
+})
+
+export default function App() {
+  const [currentId, setCurrentId] = useState(1)
+
+  return (
+    <ul>
+      {waiting.map(p => (
+        <Row key={p.id} id={p.id} name={p.name} isCurrent={p.id === currentId} onPick={id => setCurrentId(id)} />
+      ))}
+    </ul>
+  )
+}` },
+                  { why: "مقارنة بتشوف الصف الجديد بس: القديم فاضل عليه العلامة", code: R`import { memo, useState } from 'react'
+
+const waiting = [
+  { id: 1, name: 'سلمى' },
+  { id: 2, name: 'كريم' },
+  { id: 3, name: 'هبة' },
+  { id: 4, name: 'منى' },
+  { id: 5, name: 'سامي' },
+]
+
+const Row = memo(function Row({ id, name, currentId, onPick }) {
+  const isCurrent = id === currentId
+  return (
+    <li>
+      <button aria-pressed={isCurrent} onClick={() => onPick(id)}>{isCurrent ? '● ' : ''}{name}</button>
+    </li>
+  )
+}, (a, b) => b.currentId !== b.id)
+
+export default function App() {
+  const [currentId, setCurrentId] = useState(1)
+
+  return (
+    <ul>
+      {waiting.map(p => (
+        <Row key={p.id} id={p.id} name={p.name} currentId={currentId} onPick={setCurrentId} />
+      ))}
+    </ul>
+  )
+}` },
+                  { why: "الـ state جوه كل صف: كذا واحد مختار", code: R`import { memo, useState } from 'react'
+
+const waiting = [
+  { id: 1, name: 'سلمى' },
+  { id: 2, name: 'كريم' },
+  { id: 3, name: 'هبة' },
+  { id: 4, name: 'منى' },
+  { id: 5, name: 'سامي' },
+]
+
+const Row = memo(function Row({ id, name }) {
+  const [isCurrent, setIsCurrent] = useState(id === 1)
+  return (
+    <li>
+      <button aria-pressed={isCurrent} onClick={() => setIsCurrent(true)}>{isCurrent ? '● ' : ''}{name}</button>
+    </li>
+  )
+})
+
+export default function App() {
+  const [currentId, setCurrentId] = useState(1)
+
+  return (
+    <ul>
+      {waiting.map(p => (
+        <Row key={p.id} id={p.id} name={p.name} isCurrent={p.id === currentId} onPick={setCurrentId} />
+      ))}
+    </ul>
+  )
+}` }
+                ],
+                also: [R`import { memo, useState } from 'react'
+
+const waiting = [
+  { id: 1, name: 'سلمى' },
+  { id: 2, name: 'كريم' },
+  { id: 3, name: 'هبة' },
+  { id: 4, name: 'منى' },
+  { id: 5, name: 'سامي' },
+]
+
+const Row = memo(function Row({ id, name, currentId, onPick }) {
+  const isCurrent = id === currentId
+  return (
+    <li>
+      <button aria-pressed={isCurrent} onClick={() => onPick(id)}>{isCurrent ? '● ' : ''}{name}</button>
+    </li>
+  )
+}, (a, b) => a.name === b.name && a.onPick === b.onPick && (a.currentId === a.id) === (b.currentId === b.id))
+
+export default function App() {
+  const [currentId, setCurrentId] = useState(1)
+
+  return (
+    <ul>
+      {waiting.map(p => (
+        <Row key={p.id} id={p.id} name={p.name} currentId={currentId} onPick={setCurrentId} />
+      ))}
+    </ul>
+  )
+}`,
+                  R`import { memo, useCallback, useState } from 'react'
+
+const waiting = [
+  { id: 1, name: 'سلمى' },
+  { id: 2, name: 'كريم' },
+  { id: 3, name: 'هبة' },
+  { id: 4, name: 'منى' },
+  { id: 5, name: 'سامي' },
+]
+
+const Row = memo(function Row({ id, name, isCurrent, onPick }) {
+  return (
+    <li>
+      <button aria-pressed={isCurrent} onClick={() => onPick(id)}>{isCurrent ? '● ' : ''}{name}</button>
+    </li>
+  )
+})
+
+export default function App() {
+  const [currentId, setCurrentId] = useState(1)
+
+  const handlePick = useCallback(id => setCurrentId(id), [])
+
+  return (
+    <ul>
+      {waiting.map(p => (
+        <Row key={p.id} id={p.id} name={p.name} isCurrent={p.id === currentId} onPick={handlePick} />
+      ))}
+    </ul>
+  )
+}`]
+              },
+              sol: R`~~~react 200 الحل App.jsx
+import { memo, useState } from 'react'
+
+const waiting = [
+  { id: 1, name: 'سلمى' },
+  { id: 2, name: 'كريم' },
+  { id: 3, name: 'هبة' },
+  { id: 4, name: 'منى' },
+  { id: 5, name: 'سامي' },
+]
+
+const Row = memo(function Row({ id, name, isCurrent, onPick }) {
+  return (
+    <li>
+      <button aria-pressed={isCurrent} onClick={() => onPick(id)}>{isCurrent ? '● ' : ''}{name}</button>
+    </li>
+  )
+})
+
+export default function App() {
+  const [currentId, setCurrentId] = useState(1)
+
+  return (
+    <ul>
+      {waiting.map(p => (
+        <Row key={p.id} id={p.id} name={p.name} isCurrent={p.id === currentId} onPick={setCurrentId} />
+      ))}
+    </ul>
+  )
+}
+~~~
+
+- [[currentId]] بتتغير لكل الصفوف مع كل اختيار. [[isCurrent]] بتتغير لاتنين بس.
+- [[setCurrentId]] ثابتة من React، فمش محتاجة [[useCallback]].
+- **الغلطة الأولى:** تبعت الـ boolean ومعاه [[id => setCurrentId(id)]]. دالة جديدة لكل صف، والخمسة بيترسموا.
+- **الغلطة التانية:** مقارنة على الـ [[id]] بس. الرسمات قلّت، والعلامة وقفت مكانها.` },
+            { lvl: "تطبيق", t: R`**نداءات بتختفي، ونداء لعيادة غلط:** حد قارن [[name]] وبس عشان الملاحظة متعيدش الصفوف. صلّح النداء، والملاحظة تفضل ببلاش. (من قسم ٤)`,
+              done: R`نادي الاتنين: سطرين. بدّل العيادة ونادي: الرقم الجديد. والملاحظة مبترسمش ولا صف.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { memo, useState } from 'react'
+
+const Row = memo(function Row({ name, onCall }) {
+  return <button onClick={() => onCall(name)}>نادي {name}</button>
+}, (old, next) => old.name === next.name)
+
+export default function App() {
+  const [room, setRoom] = useState(1)
+  const [note, setNote] = useState('')
+  const [called, setCalled] = useState([])
+
+  function handleCall(name) {
+    setCalled([...called, name + ' لعيادة ' + room])
+  }
+
+  return (
+    <main>
+      <p>
+        <button onClick={() => setRoom(room === 1 ? 2 : 1)}>عيادة {room}</button>{' '}
+        <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      </p>
+      <Row name="سلمى" onCall={handleCall} />{' '}
+      <Row name="كريم" onCall={handleCall} />
+      <ol>{called.map((text, i) => <li key={i}>{text}</li>)}</ol>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`نادي الاتنين: السطرين باينين`, run: R`const r = n => $$('main button').find(b => b.textContent.includes(n)); await click(r('سلمى')); await click(r('كريم')); return $$('main li').length === 2 && text('main ol').includes('سلمى') && text('main ol').includes('كريم')` },
+                  { say: R`بدّل العيادة: النداء بالرقم الجديد`, run: R`const r = n => $$('main button').find(b => b.textContent.includes(n)); await click(r('عيادة')); await click(r('كريم')); if (!$$('main li').at(-1).textContent.includes('عيادة 2')) return false; await click(r('عيادة')); await click(r('سلمى')); return $$('main li').at(-1).textContent.includes('عيادة 1') && $$('main li').length === 2` },
+                  { say: R`الملاحظة: ولا صف اترسم`, run: R`const n = renders('Row'); await type('main input', 'صيام'); return n > 0 && renders('Row') === n` },
+                  { say: R`بعد نداء كمان: الملاحظة ببلاش`, run: R`await click($$('main button').find(b => b.textContent.includes('سلمى'))); const n = renders('Row'); await type('main input', 'جاف'); return $$('main li').length === 1 && renders('Row') === n` }
+                ],
+                bad: [
+                  { why: "شال المقارنة وبس: كل حرف بيرسم الصفين", code: R`import { memo, useCallback, useState } from 'react'
+
+const Row = memo(function Row({ name, onCall }) {
+  return <button onClick={() => onCall(name)}>نادي {name}</button>
+})
+
+export default function App() {
+  const [room, setRoom] = useState(1)
+  const [note, setNote] = useState('')
+  const [called, setCalled] = useState([])
+
+  const handleCall = name => {
+    setCalled(old => [...old, name + ' لعيادة ' + room])
+  }
+
+  return (
+    <main>
+      <p>
+        <button onClick={() => setRoom(room === 1 ? 2 : 1)}>عيادة {room}</button>{' '}
+        <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      </p>
+      <Row name="سلمى" onCall={handleCall} />{' '}
+      <Row name="كريم" onCall={handleCall} />
+      <ol>{called.map((text, i) => <li key={i}>{text}</li>)}</ol>
+    </main>
+  )
+}` },
+                  { why: "updater والمقارنة لسه ناسية الدالة: العيادة القديمة", code: R`import { memo, useCallback, useState } from 'react'
+
+const Row = memo(function Row({ name, onCall }) {
+  return <button onClick={() => onCall(name)}>نادي {name}</button>
+}, (old, next) => old.name === next.name)
+
+export default function App() {
+  const [room, setRoom] = useState(1)
+  const [note, setNote] = useState('')
+  const [called, setCalled] = useState([])
+
+  const handleCall = name => {
+    setCalled(old => [...old, name + ' لعيادة ' + room])
+  }
+
+  return (
+    <main>
+      <p>
+        <button onClick={() => setRoom(room === 1 ? 2 : 1)}>عيادة {room}</button>{' '}
+        <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      </p>
+      <Row name="سلمى" onCall={handleCall} />{' '}
+      <Row name="كريم" onCall={handleCall} />
+      <ol>{called.map((text, i) => <li key={i}>{text}</li>)}</ol>
+    </main>
+  )
+}` },
+                  { why: "array فاضية: العيادة القديمة", code: R`import { memo, useCallback, useState } from 'react'
+
+const Row = memo(function Row({ name, onCall }) {
+  return <button onClick={() => onCall(name)}>نادي {name}</button>
+})
+
+export default function App() {
+  const [room, setRoom] = useState(1)
+  const [note, setNote] = useState('')
+  const [called, setCalled] = useState([])
+
+  const handleCall = useCallback(name => {
+    setCalled(old => [...old, name + ' لعيادة ' + room])
+  }, [])
+
+  return (
+    <main>
+      <p>
+        <button onClick={() => setRoom(room === 1 ? 2 : 1)}>عيادة {room}</button>{' '}
+        <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      </p>
+      <Row name="سلمى" onCall={handleCall} />{' '}
+      <Row name="كريم" onCall={handleCall} />
+      <ol>{called.map((text, i) => <li key={i}>{text}</li>)}</ol>
+    </main>
+  )
+}` },
+                  { why: "شال memo كلها", code: R`import { memo, useCallback, useState } from 'react'
+
+const Row = (function Row({ name, onCall }) {
+  return <button onClick={() => onCall(name)}>نادي {name}</button>
+})
+
+export default function App() {
+  const [room, setRoom] = useState(1)
+  const [note, setNote] = useState('')
+  const [called, setCalled] = useState([])
+
+  const handleCall = useCallback(name => {
+    setCalled(old => [...old, name + ' لعيادة ' + room])
+  }, [room])
+
+  return (
+    <main>
+      <p>
+        <button onClick={() => setRoom(room === 1 ? 2 : 1)}>عيادة {room}</button>{' '}
+        <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      </p>
+      <Row name="سلمى" onCall={handleCall} />{' '}
+      <Row name="كريم" onCall={handleCall} />
+      <ol>{called.map((text, i) => <li key={i}>{text}</li>)}</ol>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { memo, useCallback, useState } from 'react'
+
+const Row = memo(function Row({ name, onCall }) {
+  return <button onClick={() => onCall(name)}>نادي {name}</button>
+}, (old, next) => old.name === next.name && old.onCall === next.onCall)
+
+export default function App() {
+  const [room, setRoom] = useState(1)
+  const [note, setNote] = useState('')
+  const [called, setCalled] = useState([])
+
+  const handleCall = useCallback(name => {
+    setCalled(old => [...old, name + ' لعيادة ' + room])
+  }, [room])
+
+  return (
+    <main>
+      <p>
+        <button onClick={() => setRoom(room === 1 ? 2 : 1)}>عيادة {room}</button>{' '}
+        <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      </p>
+      <Row name="سلمى" onCall={handleCall} />{' '}
+      <Row name="كريم" onCall={handleCall} />
+      <ol>{called.map((text, i) => <li key={i}>{text}</li>)}</ol>
+    </main>
+  )
+}`,
+                  R`import { memo, useCallback, useState } from 'react'
+
+const Row = memo(function Row({ name, onCall }) {
+  return <button onClick={() => onCall(name)}>نادي {name}</button>
+})
+
+export default function App() {
+  const [room, setRoom] = useState(1)
+  const [note, setNote] = useState('')
+  const [called, setCalled] = useState([])
+
+  const handleCall = useCallback(name => {
+    setCalled([...called, name + ' لعيادة ' + room])
+  }, [room, called])
+
+  return (
+    <main>
+      <p>
+        <button onClick={() => setRoom(room === 1 ? 2 : 1)}>عيادة {room}</button>{' '}
+        <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      </p>
+      <Row name="سلمى" onCall={handleCall} />{' '}
+      <Row name="كريم" onCall={handleCall} />
+      <ol>{called.map((text, i) => <li key={i}>{text}</li>)}</ol>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 210 الحل App.jsx
+import { memo, useCallback, useState } from 'react'
+
+const Row = memo(function Row({ name, onCall }) {
+  return <button onClick={() => onCall(name)}>نادي {name}</button>
+})
+
+export default function App() {
+  const [room, setRoom] = useState(1)
+  const [note, setNote] = useState('')
+  const [called, setCalled] = useState([])
+
+  const handleCall = useCallback(name => {
+    setCalled(old => [...old, name + ' لعيادة ' + room])
+  }, [room])
+
+  return (
+    <main>
+      <p>
+        <button onClick={() => setRoom(room === 1 ? 2 : 1)}>عيادة {room}</button>{' '}
+        <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      </p>
+      <Row name="سلمى" onCall={handleCall} />{' '}
+      <Row name="كريم" onCall={handleCall} />
+      <ol>{called.map((text, i) => <li key={i}>{text}</li>)}</ol>
+    </main>
+  )
+}
+~~~
+
+- المقارنة اتشالت: من غيرها [[memo]] بتقارن **كل** الـ props، والدالة منهم.
+- الدالة بتقرا [[room]]، فهي في الـ array. بدّلت العيادة؟ الصفين بيترسموا مرة، وده لازم: محتاجين الدالة الجديدة.
+- **الغلطة الأولى:** تسيب المقارنة وتستخدم updater بس. الأسامي رجعت، ورقم العيادة لسه القديم.
+- **الغلطة التانية:** تشيل المقارنة من غير [[useCallback]]. كله صح، وكل حرف بيرسم الصفين.` },
+            { lvl: "تحدي", t: R`**رسم بياني بياخد array جديدة بنفس الأرقام:** [[readDay]] بترجّع نسخة كل مرة، ومش هتقدر تغيّرها. اكتب لـ [[memo]] مقارنة بإيدك. (من قسم ٤)`,
+              done: R`الملاحظة مبترسمش [[Chart]]. والفترة، أو أي رقم اتغير، أو نقطة زادت أو نقصت، بترسمه.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { memo, useState } from 'react'
+import { readDay } from './day'
+
+const Chart = memo(function Chart({ title, points }) {
+  return <p>{title}: {points.map((n, i) => <span key={i}>{'▮'.repeat(n)} {n} </span>)}</p>
+})
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [title, setTitle] = useState('الصبح')
+  const [, refresh] = useState(0)
+  const points = readDay()
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setTitle(title === 'الصبح' ? 'بالليل' : 'الصبح')}>الفترة</button>{' '}
+      <button onClick={() => refresh(n => n + 1)}>حدّث</button>
+      <Chart title={title} points={points} />
+    </main>
+  )
+}
+//// day.js
+export const day = { points: [3, 5, 2] }
+
+export function readDay() {
+  return [...day.points]
+}`,
+                checks: [
+                  { say: R`الملاحظة: الرسم البياني مبيترسمش`, run: R`const n = renders('Chart'); await type('main input', 'جرد'); return n > 0 && renders('Chart') === n` },
+                  { say: R`«الفترة» بتغيّر العنوان`, run: R`await click($$('main button')[0]); return text('main p').includes('بالليل')` },
+                  { say: R`آخر رقم اتغير: بيبان`, run: R`exports('day').day.points = [3, 5, 9]; await click($$('main button')[1]); const ok = $$('main p span').at(-1).textContent.includes('9'); exports('day').day.points = [3, 5, 2]; return ok` },
+                  { say: R`نقطة زادت، ونقطة نقصت`, run: R`const { day } = exports('day'); day.points = [3, 5, 2, 1]; await click($$('main button')[1]); const a = $$('main p span').length; day.points = [3]; await click($$('main button')[1]); const b = $$('main p span').length; day.points = [3, 5, 2]; return a === 4 && b === 1` },
+                  { say: R`ترتيب مختلف: بيبان`, run: R`const { day } = exports('day'); day.points = [5, 3, 2]; await click($$('main button')[1]); const ok = $$('main p span')[0].textContent.includes('5'); day.points = [3, 5, 2]; return ok` }
+                ],
+                bad: [
+                  { why: "من غير title", code: R`import { memo, useState } from 'react'
+import { readDay } from './day'
+
+function samePoints(old, next) {
+  return (
+    old.points.length === next.points.length &&
+    old.points.every((n, i) => n === next.points[i])
+  )
+}
+
+const Chart = memo(function Chart({ title, points }) {
+  return <p>{title}: {points.map((n, i) => <span key={i}>{'▮'.repeat(n)} {n} </span>)}</p>
+}, samePoints)
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [title, setTitle] = useState('الصبح')
+  const [, refresh] = useState(0)
+  const points = readDay()
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setTitle(title === 'الصبح' ? 'بالليل' : 'الصبح')}>الفترة</button>{' '}
+      <button onClick={() => refresh(n => n + 1)}>حدّث</button>
+      <Chart title={title} points={points} />
+    </main>
+  )
+}
+//// day.js
+export const day = { points: [3, 5, 2] }
+
+export function readDay() {
+  return [...day.points]
+}` },
+                  { why: "من غير الطول: النقطة الزيادة مبتبانش", code: R`import { memo, useState } from 'react'
+import { readDay } from './day'
+
+function samePoints(old, next) {
+  return (
+    old.title === next.title &&
+    old.points.every((n, i) => n === next.points[i])
+  )
+}
+
+const Chart = memo(function Chart({ title, points }) {
+  return <p>{title}: {points.map((n, i) => <span key={i}>{'▮'.repeat(n)} {n} </span>)}</p>
+}, samePoints)
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [title, setTitle] = useState('الصبح')
+  const [, refresh] = useState(0)
+  const points = readDay()
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setTitle(title === 'الصبح' ? 'بالليل' : 'الصبح')}>الفترة</button>{' '}
+      <button onClick={() => refresh(n => n + 1)}>حدّث</button>
+      <Chart title={title} points={points} />
+    </main>
+  )
+}
+//// day.js
+export const day = { points: [3, 5, 2] }
+
+export function readDay() {
+  return [...day.points]
+}` },
+                  { why: "الطول بس", code: R`import { memo, useState } from 'react'
+import { readDay } from './day'
+
+function samePoints(old, next) {
+  return (
+    old.title === next.title &&
+    old.points.length === next.points.length
+  )
+}
+
+const Chart = memo(function Chart({ title, points }) {
+  return <p>{title}: {points.map((n, i) => <span key={i}>{'▮'.repeat(n)} {n} </span>)}</p>
+}, samePoints)
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [title, setTitle] = useState('الصبح')
+  const [, refresh] = useState(0)
+  const points = readDay()
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setTitle(title === 'الصبح' ? 'بالليل' : 'الصبح')}>الفترة</button>{' '}
+      <button onClick={() => refresh(n => n + 1)}>حدّث</button>
+      <Chart title={title} points={points} />
+    </main>
+  )
+}
+//// day.js
+export const day = { points: [3, 5, 2] }
+
+export function readDay() {
+  return [...day.points]
+}` },
+                  { why: "مقلوبة: true معناها «اتغير»", code: R`import { memo, useState } from 'react'
+import { readDay } from './day'
+
+function samePoints(old, next) {
+  return (
+    old.title === next.title &&
+    old.points.length === next.points.length &&
+    old.points.every((n, i) => n === next.points[i])
+  )
+}
+
+const Chart = memo(function Chart({ title, points }) {
+  return <p>{title}: {points.map((n, i) => <span key={i}>{'▮'.repeat(n)} {n} </span>)}</p>
+}, (old, next) => !samePoints(old, next))
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [title, setTitle] = useState('الصبح')
+  const [, refresh] = useState(0)
+  const points = readDay()
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setTitle(title === 'الصبح' ? 'بالليل' : 'الصبح')}>الفترة</button>{' '}
+      <button onClick={() => refresh(n => n + 1)}>حدّث</button>
+      <Chart title={title} points={points} />
+    </main>
+  )
+}
+//// day.js
+export const day = { points: [3, 5, 2] }
+
+export function readDay() {
+  return [...day.points]
+}` },
+                  { why: "مقارنة المجموع: الترتيب بيضيع", code: R`import { memo, useState } from 'react'
+import { readDay } from './day'
+
+function samePoints(old, next) {
+  return (
+    old.title === next.title &&
+    old.points.length === next.points.length &&
+    old.points.reduce((a, b) => a + b) === next.points.reduce((a, b) => a + b)
+  )
+}
+
+const Chart = memo(function Chart({ title, points }) {
+  return <p>{title}: {points.map((n, i) => <span key={i}>{'▮'.repeat(n)} {n} </span>)}</p>
+}, samePoints)
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [title, setTitle] = useState('الصبح')
+  const [, refresh] = useState(0)
+  const points = readDay()
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setTitle(title === 'الصبح' ? 'بالليل' : 'الصبح')}>الفترة</button>{' '}
+      <button onClick={() => refresh(n => n + 1)}>حدّث</button>
+      <Chart title={title} points={points} />
+    </main>
+  )
+}
+//// day.js
+export const day = { points: [3, 5, 2] }
+
+export function readDay() {
+  return [...day.points]
+}` }
+                ],
+                also: [R`import { memo, useState } from 'react'
+import { readDay } from './day'
+
+function samePoints(old, next) {
+  return (
+    old.title === next.title &&
+    old.points.join() === next.points.join()
+  )
+}
+
+const Chart = memo(function Chart({ title, points }) {
+  return <p>{title}: {points.map((n, i) => <span key={i}>{'▮'.repeat(n)} {n} </span>)}</p>
+}, samePoints)
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [title, setTitle] = useState('الصبح')
+  const [, refresh] = useState(0)
+  const points = readDay()
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setTitle(title === 'الصبح' ? 'بالليل' : 'الصبح')}>الفترة</button>{' '}
+      <button onClick={() => refresh(n => n + 1)}>حدّث</button>
+      <Chart title={title} points={points} />
+    </main>
+  )
+}
+//// day.js
+export const day = { points: [3, 5, 2] }
+
+export function readDay() {
+  return [...day.points]
+}`,
+                  R`import { memo, useMemo, useState } from 'react'
+import { readDay } from './day'
+
+const Chart = memo(function Chart({ title, points }) {
+  return <p>{title}: {points.map((n, i) => <span key={i}>{'▮'.repeat(n)} {n} </span>)}</p>
+})
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [title, setTitle] = useState('الصبح')
+  const [, refresh] = useState(0)
+  const fresh = readDay()
+  const key = fresh.join()
+  const points = useMemo(() => key.split(',').map(Number), [key])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setTitle(title === 'الصبح' ? 'بالليل' : 'الصبح')}>الفترة</button>{' '}
+      <button onClick={() => refresh(n => n + 1)}>حدّث</button>
+      <Chart title={title} points={points} />
+    </main>
+  )
+}
+//// day.js
+export const day = { points: [3, 5, 2] }
+
+export function readDay() {
+  return [...day.points]
+}`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { memo, useState } from 'react'
+import { readDay } from './day'
+
+function samePoints(old, next) {
+  return (
+    old.title === next.title &&
+    old.points.length === next.points.length &&
+    old.points.every((n, i) => n === next.points[i])
+  )
+}
+
+const Chart = memo(function Chart({ title, points }) {
+  return <p>{title}: {points.map((n, i) => <span key={i}>{'▮'.repeat(n)} {n} </span>)}</p>
+}, samePoints)
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const [title, setTitle] = useState('الصبح')
+  const [, refresh] = useState(0)
+  const points = readDay()
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setTitle(title === 'الصبح' ? 'بالليل' : 'الصبح')}>الفترة</button>{' '}
+      <button onClick={() => refresh(n => n + 1)}>حدّث</button>
+      <Chart title={title} points={points} />
+    </main>
+  )
+}
+//// day.js
+export const day = { points: [3, 5, 2] }
+
+export function readDay() {
+  return [...day.points]
+}
+~~~
+
+- [[title]] الأول، وبعدها الطول، وبعدها الأرقام واحد واحد. الأرخص الأول.
+- **ليه الطول؟** [[every]] بتلفّ على القديمة بس. نقطة زادت في الجديدة مش هتتشاف.
+- **الغلطة الشائعة:** الدالة مقلوبة. هنا [[true]] معناها «زي بعض، متترسمش».
+- متنفعش مع آلاف النقط من غير قياس. ولو [[readDay]] في إيدك، خلّيها ترجّع نفس الـ array لما مفيش جديد، وامسح المقارنة.` },
+            { lvl: "تحدي", t: R`**memo على جدول صغير:** في صندوق قسم ٥ غيّر [[length: 2000]] لـ [[length: 20]]، واكتب ١٠ حروف في كل شكل من التلاتة. اكتب الأرقام، وقرر: الجدول ده يستاهل؟ (من قسم ٥)`,
+              done: R`٣ أرقام من جهازك، وقرار، وسبب من جملة.`,
+              sol: R`~~~jsx Table.jsx
+const bookings = Array.from({ length: 20 }, (_, i) => ({ id: i + 1, name: names[i % 3], time: 8 + (i % 12) + ':30' }))
+~~~
+
+اللي طلع عندنا في كل حرف، في نسخة الـ build:
+
+| | سرعة الجهاز | مبطّأ ٤ مرات |
+|---|---|---|
+| من غير memo | حوالي ٣ لـ ٤ms | حوالي ٢٠ms |
+| memo | أقل من ١ms | ١ لـ ١٤ms |
+| memo ودالة جديدة | حوالي ٣ لـ ٤ms | ٥ لـ ٣٥ms |
+
+- **القرار: سيبه من غير memo.** ٣ms محدش بيحس بيها، والشاشة بترسم فريم كل ١٦ms تقريبًا. لو الصفحة لموبايلات ضعيفة وفيها كذا جدول زيه، الحساب يختلف، وده بالظبط ليه بتقيس.
+- المكسب بيكبر مع عدد الصفوف: ٢٠٠٠ صف كانوا ٥٠ لـ ٢٣٠ms.
+- **الغلطة الشائعة:** تلفّ عشان «memo أسرع». أسرع في حاجة مكانتش بطيئة، ومع أول [[() =>]] في الـ props رجعت لنفس الرقم وفضل الكود الزيادة.` }
+          ],
+          sol: R`اتنين: سلمى (بقت مش متنادية) وهبة. ومع [[isCurrent={currentId}]] كل الصفوف خدت رقم جديد فالتلاتة اترسموا. وكمان كلهم بقوا بخط تقيل، لأن أي رقم غير صفر truthy.`,
+          ref: [{ t: "React: memo", url: "https://react.dev/reference/react/memo" }, { t: "React: useMemo, memoizing individual JSX nodes", url: "https://react.dev/reference/react/useMemo#memoizing-individual-jsx-nodes" }]
         },
         {
           cmd: "You Might Not Need an Effect",
