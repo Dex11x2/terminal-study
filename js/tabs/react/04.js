@@ -2801,7 +2801,7 @@ export default function App() {
 
 رقم سلمى فضل قدام كريم. [[value={undefined}]] عند React معناها «مش ماسكاها»، فبتسيب اللي مكتوب زي ما هو. وده اللي التحذيرين بيقولوه: مرة [[uncontrolled input to be controlled]] ومرة العكس.
 
-التصليح: القيمة نص من أول رسمة لآخر رسمة، [[value={booking.phone ?? '']]}. العلامة [[??]] بتاخد اللي بعدها لو اللي قبلها [[null]] أو [[undefined]]. صلّح الصندوق وجرّب.
+التصليح: القيمة نص من أول رسمة لآخر رسمة، [[value={booking.phone ?? ''}]]. العلامة [[??]] بتاخد اللي بعدها لو اللي قبلها [[null]] أو [[undefined]]. صلّح الصندوق وجرّب.
 
 ---
 
@@ -2841,7 +2841,7 @@ export default function App() {
 |---|---|
 | خانة controlled | [[value]] أو [[checked]] من الـ state، ومعاها [[onChange]] بيحدّثها |
 | الخانة متجمدة | ناقصها [[onChange]]، أو الـ set بيحفظ حاجة غير اللي اتكتب |
-| القيمة ممكن متبقاش موجودة | [[value={x ?? '']]}، و [[checked={x ?? false}]] |
+| القيمة ممكن متبقاش موجودة | [[value={x ?? ''}]]، و [[checked={x ?? false}]] |
 | خانات كتير | object واحد، و [[name]] لكل خانة، و [[[e.target.name]]] |
 
 ---
@@ -2911,13 +2911,13 @@ export default function App() {
 
 الخمسة بيبدأوا «كريم»، ولما تكتب في الأولى كلهم بيتغيروا معاها: state واحدة.
 
-| | بتكتب؟ | تحذير؟ | ليه |
-|---|---|---|---|
-| ١ | آه | لأ | الدايرة كاملة |
-| ٢ | لأ | آه | مفيش [[onChange]] |
-| ٣ | لأ | لأ | قلت لـ React إنها للقراية |
-| ٤ | لأ | لأ | فيه [[onChange]]، ومبتحدّثش الـ state |
-| ٥ | لحد ٥ حروف | لأ | الحرف السادس مبيدخلش الـ state |
+| الخانة | بتكتب؟ | ليه |
+|---|---|---|
+| ١ | آه | الدايرة كاملة |
+| ٢ | لأ، **وفيه تحذير** | مفيش [[onChange]] |
+| ٣ | لأ | قلت لـ React إنها للقراية |
+| ٤ | لأ | فيه [[onChange]]، ومبتحدّثش الـ state |
+| ٥ | لحد ٥ حروف | الحرف السادس مبيدخلش الـ state |
 
 **الغلطة الشائعة:** رقم ٤. React بتتأكد إن الدالة موجودة، ومبتعرفش هي بتعمل إيه. فخانة متجمدة من غير تحذير معناها: بص جوه الـ [[onChange]].` },
             { lvl: "سريع", t: R`**صلّح الشاشة:** الاسم مبيتكتبش، و«أول زيارة» بيتعلّم ومبيرجعش. و«فضّي» لازم يفضل شغال على الاتنين. (من قسم ٢ و ٣)`,
@@ -4993,7 +4993,7 @@ export default function App() {
       <p><label>الميعاد <select name="slot" defaultValue="evening">
         <option value="morning">الصبح</option>
         <option value="evening">بالليل</option>
-        <option value="night" disabled>بعد ١٠ (مقفول)</option>
+        <option value="night" disabled>بعد 10 (مقفول)</option>
       </select></label></p>
       <button>احجز</button>
     </form>
@@ -5118,11 +5118,25 @@ export default function App() {
             { lvl: "سريع", t: R`**اقرا وتوقّع:** الفورم فتح، والمستخدم داس «ابعت» من غير ما يلمس حاجة. كل قايمة هتوصل بإيه؟ (من المشكلة وقسم ١ وللرجوع)
 
 ~~~jsx
-<select name="a"><option>كاش</option><option value="card">فيزا</option></select>
-<select name="b" defaultValue="card"><option>كاش</option><option value="card">فيزا</option></select>
-<select name="c" defaultValue="wallet"><option value="cash">كاش</option><option value="card">فيزا</option></select>
-<select name="d" disabled><option value="cash">كاش</option></select>
-<select name="e" defaultValue=""><option value="" disabled>اختار</option><option value="cash">كاش</option></select>
+<select name="a">
+  <option>كاش</option>
+  <option value="card">فيزا</option>
+</select>
+<select name="b" defaultValue="card">
+  <option>كاش</option>
+  <option value="card">فيزا</option>
+</select>
+<select name="c" defaultValue="wallet">
+  <option value="cash">كاش</option>
+  <option value="card">فيزا</option>
+</select>
+<select name="d" disabled>
+  <option value="cash">كاش</option>
+</select>
+<select name="e" defaultValue="">
+  <option value="" disabled>اختار</option>
+  <option value="cash">كاش</option>
+</select>
 <select name="f" multiple defaultValue={['cash', 'card']}>
   <option value="cash">كاش</option>
   <option value="card">فيزا</option>
@@ -6450,7 +6464,7 @@ export default function App() {
   return (
     <main>
       <PasswordField label="الباسورد القديم" hint="اللي بتدخل بيه دلوقتي" />
-      <PasswordField label="الباسورد الجديد" hint="٨ حروف على الأقل" />
+      <PasswordField label="الباسورد الجديد" hint="8 حروف على الأقل" />
     </main>
   )
 }
@@ -6485,7 +6499,7 @@ export default function App() {
   return (
     <main>
       <PasswordField label="الباسورد القديم" hint="اللي بتدخل بيه دلوقتي" />
-      <PasswordField label="الباسورد الجديد" hint="٨ حروف على الأقل" />
+      <PasswordField label="الباسورد الجديد" hint="8 حروف على الأقل" />
     </main>
   )
 }
@@ -7279,15 +7293,15 @@ export default function App() {
 
 ## الخطوة ٢: مين بينقل من حالة لحالة؟
 
-| من | لـ | اللي حصل | مين |
-|---|---|---|---|
-| empty | typing | أول حرف | المستخدم |
-| typing | empty | مسح كل الحروف | المستخدم |
-| typing | sending | داس «احجز» | المستخدم |
-| sending | done | السيرفر قال تمام | **الكمبيوتر** |
-| sending | failed | النت قطع | **الكمبيوتر** |
-| failed | sending | جرّب تاني | المستخدم |
-| done | empty | «حجز تاني» | المستخدم |
+| النقلة | اللي حصل | مين |
+|---|---|---|
+| [[empty → typing]] | أول حرف | المستخدم |
+| [[typing → empty]] | مسح كل الحروف | المستخدم |
+| [[typing → sending]] | داس «احجز» | المستخدم |
+| [[sending → done]] | السيرفر قال تمام | **الكمبيوتر** |
+| [[sending → failed]] | النت قطع | **الكمبيوتر** |
+| [[failed → sending]] | جرّب تاني | المستخدم |
+| [[done → empty]] | «حجز تاني» | المستخدم |
 
 المستخدم بيوصلك بـ event handler، والكمبيوتر بـ [[await]] أو timer. اقرا الجدول بالعرض: **أي حالة مفيش صف بيخرج منها، المستخدم بيتحبس فيها**. الفشل من غير «جرّب تاني» أشهرهم.
 
