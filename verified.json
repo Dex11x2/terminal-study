@@ -17845,9 +17845,9 @@
   "on": "ESLint 10.17, eslint-plugin-react-hooks 7.1.1, Prettier 3.10; docs: React DevTools, VS Code steps"
  },
  "react|Vitest + Testing Library": {
-  "hash": "cb0739cb69f2",
-  "date": "2026-10-29",
-  "on": "React 19.3 و Vite 8.3 في مشروع تجربة (renderToString و jsdom و hydrateRoot): اتجرّب الكود اللي اتغيّر — useLayoutEffect بالأرقام (497 ثم 130)، و getRowId في TanStack Table 9.3، و hydrate بـ pathname + search، و EventSource بـ readyState CLOSED على سيرفر Node محلي. docs: باقي الدرس إعادة كتابة شرح السطور وخانات الجداول؛ Storybook و Playwright و Recharts من الوثائق"
+  "hash": "9bf24fd1fb14",
+  "date": "2026-12-25",
+  "on": "Vitest 5.1.2, jsdom 31.3, Node 24 on Windows; ci script in Git Bash; boxes in Chrome"
  },
  "react|You Might Not Need an Effect": {
   "hash": "f8bfe1b86eb2",
@@ -18049,6 +18049,11 @@
   "date": "2026-12-25",
   "on": "React 19.3.1, Vite 8.4.6 dev+build, Chrome"
  },
+ "react|queries": {
+  "hash": "0b475b1dbf65",
+  "date": "2026-12-25",
+  "on": "Vitest 5.1.2, @testing-library/dom 10.4.2; roles compared with the Chrome accessibility tree; boxes in Chrome"
+ },
  "react|query key factory": {
   "hash": "55e5536391d8",
   "date": "2026-10-29",
@@ -18120,9 +18125,9 @@
   "on": "Windows 11 Git Bash/pwsh, Node 24.22.1, Storybook 10.6.5 (init, remove addon, dev, build, build --test, vite preview --base checked with headless Chromium); Linux node:22-slim build"
  },
  "react|textarea بتاكل الـ Enter والمسافات": {
-  "hash": "4063dd99b001",
-  "date": "2026-12-24",
-  "on": "React 19.3.1, Node 24, Chrome on Windows; reviewed again 24 Dec"
+  "hash": "c1098ff8b89b",
+  "date": "2026-12-25",
+  "on": "Vitest 5.1.2, user-event 14.6.15; caret in Chrome with real keys"
  },
  "react|uncontrolled و FormData": {
   "hash": "9fc60c9a48f4",

@@ -116,6 +116,13 @@ function rxFrame(msg){
   };
   console.group = console.groupCollapsed = (...a) => { if (a.length) line('log', '▾ '+text(a)); indent++; };
   console.groupEnd = () => { indent = Math.max(0, indent - 1); };
+  // the clocks and the counters print like Chrome's: «name: 1.23 ms», «name: 2»
+  const clocks = {}, tally = {}, ms = n => n+': '+(+(performance.now() - clocks[n]).toFixed(3))+' ms';
+  console.time = (n = 'default') => { if (n in clocks) return console.warn("Timer '"+n+"' already exists"); clocks[n] = performance.now(); };
+  console.timeLog = (n = 'default', ...a) => { if (!(n in clocks)) return console.warn("Timer '"+n+"' does not exist"); console.log(ms(n), ...a); };
+  console.timeEnd = (n = 'default') => { if (!(n in clocks)) return console.warn("Timer '"+n+"' does not exist"); console.log(ms(n)); delete clocks[n]; };
+  console.count = (n = 'default') => console.log(n+': '+(tally[n] = (tally[n] || 0) + 1));
+  console.countReset = (n = 'default') => { tally[n] = 0; };
   console.clear = () => { queue = []; lost = 0; lines = []; send({clear: 1}); };
   if (msg.say) line('info', msg.say);
 
@@ -218,10 +225,16 @@ function rxFrame(msg){
     window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {renderers: new Map(), supportsFiber: true, inject: () => 1, onCommitFiberUnmount(){}, onPostCommitFiberRoot(){}, onScheduleFiberRoot(){}, onCommitFiberRoot(_, root){ walk(root.current); }};
   }
   const counts = {}, nameOf = t => !t ? '' : typeof t === 'function' ? t.displayName || t.name : typeof t === 'object' ? t.displayName || nameOf(t.type || t.render) : '';
+  // every name the learner can call it by: its function's own, and the const that holds it (memo(() => …) has no name of its own). memo with a comparator is
+  // two fibers, the memo (tag 14) and the function under it: only the function is counted, under both names
+  const namesOf = f => {
+    const same = [f.type, f.elementType, f.return && f.return.tag === 14 ? f.return.elementType : 0];
+    return new Set([nameOf(f.type), ...Object.keys(known).filter(n => known[n] && same.includes(known[n]))]);
+  };
   // the way React DevTools decides that a component rendered in this commit: it is new, or its fiber was replaced and is marked PerformedWork (1)
   function walk(f){
     const old = f.alternate;
-    if ([0, 1, 11, 14, 15].includes(f.tag) && (!old || f.flags & 1)){ const n = nameOf(f.type); counts[n] = (counts[n] || 0) + 1; }
+    if ([0, 1, 11, 15].includes(f.tag) && (!old || f.flags & 1))namesOf(f).forEach(n => { counts[n] = (counts[n] || 0) + 1; });
     for (let c = f.child, o = old && old.child; c; c = c.sibling){ if (!old || c !== o && !same(old, c)) walk(c); if (o) o = o.sibling; }
   }
   const same = (old, c) => { for (let o = old.child; o; o = o.sibling) if (o === c) return true; return false; };
@@ -452,6 +465,7 @@ function rxFrame(msg){
     libs();
     styles.forEach(s => s.remove()); styles = []; mods = {};
     open();
+    for (const k in clocks) delete clocks[k]; for (const k in tally) delete tally[k];
     played = null; crash = null; errs = []; known = {}; stopped = false; t0 = 0; indent = 0;
     if (!reload){ lines = []; localStorage.clear(); for (const k in counts) delete counts[k]; }
     sessionStorage.clear();
@@ -477,6 +491,7 @@ function rxFrame(msg){
     render: mine(async (t, props, ...kids) => {
       const node = R.isValidElement(t) ? t : el(t, props, ...kids), box = document.body.appendChild(document.createElement('div')), root = wrapped.createRoot(box);
       box.set = mine(async p => { await act(() => root.render(R.cloneElement(node, p))); return box; });
+      box.unmount = mine(async () => { await act(() => root.unmount()); box.remove(); });
       await act(() => root.render(node));
       return box;
     }),
@@ -516,15 +531,17 @@ function rxFrame(msg){
       await act(() => {
         el.focus();
         const go = ev('keydown');
-        // what the browser does itself when the key wasn't stopped: Enter sends the form, Enter and Space press a button
+        // what the browser does itself when the key wasn't stopped: Enter sends the form, Enter and Space press a button, Enter alone a link, Space alone a checkbox
         if (go && key === 'Enter' && el.tagName === 'INPUT' && el.form && !/^(button|reset|submit|image)$/.test(el.type)) enter(el.form);
-        else if (go && (key === 'Enter' || key === ' ') && /^(BUTTON|A|SUMMARY)$/.test(el.tagName)) el.click();
+        else if (go && (key === 'Enter' || key === ' ') && (/^(BUTTON|SUMMARY)$/.test(el.tagName) || el.tagName === 'INPUT' && /^(button|reset|submit|image)$/.test(el.type) || key === 'Enter' && el.matches('a[href]') || key === ' ' && /^(checkbox|radio)$/.test(el.type))) el.click();
         ev('keyup');
       });
     }),
     wait: mine(async ms => { await new Promise(r => later(r, ms)); await tick(); }),
     // text('#m') throws while #m isn't there yet: that is «not yet» here, and an error only when the time is over
     until: mine(async (f, ms = 1500) => { const end = now() + ms; for (;;){ try{ if (await f()) return true; if (now() > end) return false; }catch(e){ if (now() > end) throw e; } await new Promise(r => later(r, 20)); } }),
+    // the app leaves the page: every cleanup runs, and what still works after it (a timer, a listener) is a leak the condition can see
+    unmount: mine(async () => { unmountAll(); await tick(); }),
     remount: mine(async () => { unmountAll(); await tick(); mods = {}; styles.forEach(s => s.remove()); styles = []; await act(start); }),
     logs: k => lines.filter(l => !k || l.k === k).map(l => l.t), errors: k => errs.filter(e => !k || e.k === k).map(e => e.t), renders: n => counts[n] || 0, src: msg.src === undefined ? msg.code : msg.src
   });
@@ -727,7 +744,7 @@ function reactWork(w, key){
    give the same page as the preview. The files come from the solution: the titles of its fences (src/Card.jsx, public/logo.svg) and the «//// Card.jsx» lines,
    which are inside src. What the template already has is changed, not made */
 function reactStart(p){
-  const sol = String(p.sol || ''), d = p.dir, files = new Map();
+  const ready = String(p.ready || ''), sol = ready+'\n'+String(p.sol || ''), d = p.dir, files = new Map();
   const put = (f, box, code) => files.set(/^(src|public|server|\.github)\//.test(f) || /^(index\.html|package\.json|tsconfig[\w.]*\.json|[\w.-]+\.config\.\w+)$/.test(f) && (!box || f === 'index.html') ? f : 'src/'+f, code);
   for (const m of sol.matchAll(/^~~~(?!react)\w+[ \d]*?(\.?[\w-][\w.-]*(?:\/[\w.-]+)*\.(?:[jt]sx?|css|html|svg|json|ya?ml))[ \t]*\n([\s\S]*?)^~~~[ \t]*$/gm)) put(m[1], false, m[2]);
   for (const m of sol.matchAll(RX_FENCE)) if (m[1] === 'react') rxSplit(m[3], rxTitle(m[2]).file).forEach(f => put(f.name, true, f.code));
@@ -738,7 +755,8 @@ function reactStart(p){
   const mc = files.get(main) || '', ownMain = [...mc.matchAll(/(?:from|import)\s+['"]([^'"]+)['"]/g)].some(m => !/^(react|react-dom\/client|\.\/index\.css|\.\/App(\.\w+)?)$/.test(m[1])), noApp = mc && !/['"]\.\/App(\.\w+)?['"]/.test(mc);
   const change = all.filter(f => /^(index\.html|package\.json|tsconfig|vite|eslint|public\/favicon)/.test(f)), libs = ['react-router', '@tanstack/react-query'].filter(l => sol.includes("'"+l+"'") || sol.includes('"'+l+'"'));
   const step = ['١', '٢', '٣', '٤', '٥', '٦', '٧'], out = [], add = (t, b) => out.push('**'+step[out.length]+'. '+t+'** '+b);
-  const lib = libs.length ? '\n\nوالمشروع ده بيستخدم '+(libs.length > 1 ? 'باكدجين زيادة' : 'باكدج زيادة')+':\n\n~~~powershell\nnpm install '+libs.join(' ')+'\n~~~' : '';
+  const lib = (libs.length ? '\n\nوالمشروع ده بيستخدم '+(libs.length > 1 ? 'باكدجين زيادة' : 'باكدج زيادة')+':\n\n~~~powershell\nnpm install '+libs.join(' ')+'\n~~~' : '')+
+    (all.some(f => /\.(test|spec)\.[jt]sx?$/.test(f)) ? '\n\nوالمشروع ده عليه اختبارات، فمحتاج أدواتها'+(p.cont ? ' (لو نزّلتها في مشروع قبله على نفس الفولدر، عدّي السطر ده)' : '')+':\n\n~~~powershell\nnpm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom\n~~~' : '');
   if (p.cont) add('ادخل فولدر المشروع اللي عملته قبل كده.', 'المشروع ده بيكمّل على نفس الفولدر، فمتعملش مشروع جديد. افتح الترمنال في المكان اللي فيه فولدر [['+d+']] واكتب:\n\n~~~powershell\ncd '+d+'\nls\n~~~\n\n[[ls]] بيوريك ملفاتك من المرة اللي فاتت، ولازم تلاقي بينهم [[package.json]].'+lib);
   else add('اعمل مشروع React جديد.', 'محتاج Node.js متسطّب ([[node -v]] يطبع رقم). افتح الترمنال في المكان اللي بتحط فيه شغلك (مش جوه مشروع تاني)، واكتب، والأوامر دي واحدة في PowerShell و bash:\n\n~~~powershell\nnpm create vite@latest '+d+' -- --template react'+(ts ? '-ts' : '')+' --eslint --no-interactive\ncd '+d+'\nnpm install\n~~~\n\n[[npm create vite]] بينسخ قالب المشروع في فولدر جديد، و [[cd]] بيدخّلك جواه (وكل الأوامر الجاية من هناك)، و [[npm install]] بينزّل React والأدوات. لو npm سألك أول مرة [[Ok to proceed?]] اكتب [[y]]. و [[--no-interactive]] معناها «اعمله من غير أسئلة». لو شغّلته من غيرها وسألك: اختار ESLint، و No لـ Vite DevTools، و No لـ «سطّب وشغّل دلوقتي».\n\n> طبع [[Operation cancelled]]؟ يبقى فيه فولدر اسمه [['+d+']] وجواه ملفات، والأمر ملمسهاش. لو ده مشروعك من قبل كده ادخله بـ [[cd '+d+']]، أو اكتب اسم تاني.'+lib);
   add('افتح الفولدر في VS Code.', 'وانت جوه فولدر [['+d+']] (اسمه ظاهر في آخر سطر الترمنال):\n\n~~~powershell\ncode .\n~~~');
@@ -748,7 +766,8 @@ function reactStart(p){
       : '- [[src/index.css]] و [[src/App.css]]: امسح كل اللي جواهم، وسيب الملفين نفسهم ([['+main+']] بيستورد [[index.css]]).\n- [['+app+']]: امسح كل اللي جواه، ده اللي هتكتب فيه.'));
   add('اكتب الملفات.', (make.length ? (make.length > 1 ? 'اعمل الملفات الناقصة' : 'اعمل الملف الناقص')+' من الترمنال، وانت في فولدر [['+d+']] نفسه مش جوه [[src]]:\n\n~~~powershell\n'+(subs.length ? 'mkdir '+subs.join(', ')+'\n' : '')+'ni '+make.join(', ')+'\n~~~\n\n~~~bash\n'+(subs.length ? 'mkdir -p '+subs.join(' ')+'\n' : '')+'touch '+make.join(' ')+'\n~~~\n\n'+
     (p.cont ? 'اللي موجود عندك من قبل بيفضل زي ما هو: [[ni]] و [[mkdir]] بيقولوا بالأحمر [[already exists]] ويكمّلوا الباقي.\n\n' : '') : '')+
-    (noApp ? 'ابدأ بـ [['+main+']]: امسح اللي فيه واكتب بتاعك.' : 'ابدأ بـ [['+app+']]'+(p.cont ? '، وغيّر فيه وفي باقي ملفاتك اللي المطلوب بيقوله.' : ownMain ? '، وبعده [['+main+']]: المشروع ده بيغيّره.' : '، و [['+main+']] سيبه زي ما هو: هو اللي بيرسم App.'))+
+    (ready ? 'الملفات الجاهزة فوق («'+(p.readyT || 'ملفات جاهزة: انسخها وابدأ')+'»): انسخ كل واحد في الملف اللي بنفس الاسم المكتوب فوقه، واحفظه.\n\n' : '')+
+    (noApp ? 'ابدأ بـ [['+main+']]: امسح اللي فيه واكتب بتاعك.' : p.cont && !files.has(app) ? '[['+app+']] مش بيتغيّر المرة دي. افتح ملفاتك اللي المطلوب بيتكلم عنها، وغيّر فيها.' : 'ابدأ بـ [['+app+']]'+(p.cont ? '، وغيّر فيه وفي باقي ملفاتك اللي المطلوب بيقوله.' : ownMain ? '، وبعده [['+main+']]: المشروع ده بيغيّره.' : '، و [['+main+']] سيبه زي ما هو: هو اللي بيرسم App.'))+
     (change.filter(f => p.cont || f !== 'index.html').length ? ' وهتغيّر كمان '+list(change.filter(f => p.cont || f !== 'index.html'))+'.' : ''));
   add('شغّله وشوفه في Chrome.', 'من الترمنال اللي جوه VS Code (من القايمة Terminal اختار New Terminal، وبيفتح في فولدر المشروع لوحده):\n\n~~~powershell\nnpm run dev\n~~~\n\nافتح الرابط اللي بيطبعه بالظبط (غالبًا [[http://localhost:5173/]]). السيرفر بيفضل شغال لحد ما تدوس [[Ctrl+C]]، وكل ما تحفظ ملف الصفحة بتتحدّث لوحدها من غير Refresh.');
   add('افحصه زي المحترف.', 'في Chrome دوس [[F12]]: تاب Console بيوريك تحذيرات React (زي الـ key الناقص) والأخطاء برقم السطر، و [[Ctrl+Shift+M]] بيوريك الصفحة على عرض موبايل. وفي ترمنال تاني [[npm run lint]] بيفحص قواعد React في كودك. قارن اللي شايفه ببند «تعرف إنك خلصت» اللي تحت.');
