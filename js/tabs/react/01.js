@@ -40,14 +40,23 @@ npm run dev`,
         R`تنشر الصفحة على GitHub Pages تحت مسار فرعي، والصور والملفات شغالة.`
       ],
       projects: [
-        { lvl: "صغير", dir: "branch-card", t: R`كارت فرع بأيقونات SVG`, what: R`كارت واحد لـ «عيادة النخيل» (اسم مخترع): الاسم والتخصص، والمكان والمواعيد وجنب كل واحد أيقونة SVG، وشريط بيبيّن اتحجز قد إيه، وسطر «فاضل كام ميعاد»، وزرار. البيانات كلها في object واحد فوق، والعدد الفاضل وعرض الشريط محسوبين منه. من دروس «مقدمة React والـ Components» و «JSX».`, done: R`غيّرت [[booked]] من 14 لـ 18 فالشريط كبر والسطر بقى «فاضل 2» من غير ما تلمس الـ JSX، والـ Console مفيهوش أحمر، وعلى عرض 360 مفيش scroll أفقي.`, sol: R`**شكله وكوده.** غيّر أرقام [[branch]] من «عدّل وجرّب»:
+        { lvl: "صغير", dir: "branch-card", t: R`كارت فرع بأيقونات SVG`, what: R`كارت واحد لـ «عيادة النخيل» (اسم مخترع): الاسم والتخصص، والمكان والمواعيد وجنب كل واحد أيقونة SVG، وشريط بيبيّن اتحجز قد إيه، وسطر «فاضل كام ميعاد»، وزرار. البيانات كلها في object واحد فوق، والعدد الفاضل وعرض الشريط محسوبين منه. من دروس «JSX» و «className و style».`, done: R`غيّرت [[booked]] من 14 لـ 18 فالشريط كبر والسطر بقى «فاضل 2» من غير ما تلمس الـ JSX، والـ Console مفيهوش أحمر، وعلى عرض 360 مفيش scroll أفقي.`, sol: R`**شكله وكوده.** غيّر أرقام [[branch]] من «عدّل وجرّب»:
 
 ~~~react 420 App.tsx
 import './App.css'
 
 function PinIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
       <circle cx="12" cy="9.5" r="2.5" />
     </svg>
@@ -56,7 +65,16 @@ function PinIcon() {
 
 function ClockIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5l3 3" />
     </svg>
@@ -66,8 +84,8 @@ function ClockIcon() {
 const branch = {
   name: 'عيادة النخيل',
   kind: 'أسنان',
-  area: 'المعادي، شارع ٩',
-  hours: 'من ٩ الصبح لـ ٩ بالليل',
+  area: 'المعادي، شارع 9',
+  hours: 'من 9 الصبح لـ 9 بالليل',
   booked: 14,
   slots: 20,
 }
@@ -80,12 +98,18 @@ function BranchCard() {
         <h2>{branch.name}</h2>
         <span className="kind">{branch.kind}</span>
       </header>
-      <p className="line"><PinIcon /> {branch.area}</p>
-      <p className="line"><ClockIcon /> {branch.hours}</p>
+      <p className="line">
+        <PinIcon /> {branch.area}
+      </p>
+      <p className="line">
+        <ClockIcon /> {branch.hours}
+      </p>
       <div className="track">
         <div className="fill" style={{ width: (branch.booked / branch.slots) * 100 + '%' }} />
       </div>
-      <p className="note">فاضل {free} مواعيد النهارده من {branch.slots}</p>
+      <p className="note">
+        فاضل {free} مواعيد النهارده من {branch.slots}
+      </p>
       <button type="button">احجز دورك</button>
     </article>
   )
@@ -114,19 +138,18 @@ export default function App() {
 .branch button:focus-visible { outline: 3px solid #17323a; outline-offset: 2px; }
 ~~~
 
-**هتشوف إيه:** كارت بركنين مدوّرين، والشريط واخد ٧٠٪ (١٤ من ٢٠)، و «فاضل 6 مواعيد النهارده من 20».
+**هتشوف إيه:** كارت بركنين مدوّرين، والشريط واخد 70٪ (14 من 20)، و «فاضل 6 مواعيد النهارده من 20».
 
 **ليه كده:**
 
-- [[PinIcon]] و [[ClockIcon]] كل واحدة component لوحدها: شكل الـ SVG مش بيزحم الكارت، وهتتستخدم تاني. و [[stroke="currentColor"]] معناها «خدي لون الكلام اللي جنبك»، فاللون بيتحدد من الـ CSS.
-- [[aria-hidden="true"]]: الأيقونة جنبها كلام بيقول نفس المعنى، فقارئ الشاشة يعدّيها.
+- [[PinIcon]] و [[ClockIcon]] كل واحدة component لوحدها: شكل الـ SVG مش بيزحم الكارت، وهتتستخدم تاني. ولونهم من الـ CSS بسبب [[currentColor]].
 - [[free]] محسوبة قبل الـ [[return]]. لو كتبت 6 بإيدك، أول ما الحجوزات تتغير الشاشة هتكذب.
 - العرض [[style]] لأنه من الداتا، واللون والاستدارة [[className]] لأنهم ثابتين.
 
-**الغلطات اللي هتقابلك:** تنسخ الـ SVG بـ [[stroke-width]] زي ما هو فيطلع تحذير. وتكتب [[style={{ width: 70 }}]] فتاخد 70px مش ٧٠٪: النسبة لازم نص [['70%']].
+**الغلطات اللي هتقابلك:** تنسخ الـ SVG بـ [[stroke-width]] زي ما هو فيطلع تحذير. وتكتب [[style={{ width: 70 }}]] فتاخد 70px مش نسبة: النسبة لازم نص [['70%']].
 
 **اتقاس إزاي:** في Chrome 159 على عرض 900 و 390: مفيش scroll أفقي، وتباين كل الكلام فوق 4.5، و [[tsc]] و ESLint من غير مشاكل.` },
-        { lvl: "صغير", dir: "service-cards", t: R`كروت خدمات بـ props`, what: R`زي المشروع اللي فات، وزوّد عليه الـ props: component واحد [[ServiceCard]] معروض ٤ مرات. بياخد [[name]] و [[minutes]] و [[price]] (ممكن ميتبعتش أو يبقى [[null]])، و [[popular]] اللي بتزوّد شارة «الأكتر طلبًا»، والوصف بييجي في [[children]]. السعر الناقص يتكتب «بيتحدد بعد الكشف» والصفر «مجاني». من دروس «props» و «children».`, done: R`٤ كروت من تعريف واحد، وكل حالة سعر طالعة بكلامها، ولو نسيت [[minutes]] المحرر بيعلّم عليها.`, sol: R`~~~react 520 App.tsx
+        { lvl: "صغير", dir: "service-cards", t: R`كروت خدمات بـ props`, what: R`زي المشروع اللي فات، وزوّد عليه الـ props: component واحد [[ServiceCard]] معروض ٤ مرات. بياخد [[name]] و [[minutes]] و [[price]] (ممكن ميتبعتش أو يبقى [[null]])، و [[popular]] اللي بتزوّد شارة «الأكتر طلبًا»، والوصف بييجي في [[children]]. واكتب نوع الـ props باسم. السعر الناقص يتكتب «بيتحدد بعد الكشف» والصفر «مجاني». من دروس «props» و «children».`, done: R`٤ كروت من تعريف واحد، وكل حالة سعر طالعة بكلامها، ولو نسيت [[minutes]] المحرر بيعلّم عليها.`, sol: R`~~~react 520 App.tsx
 import type { ReactNode } from 'react'
 import './App.css'
 
@@ -150,7 +173,10 @@ function ServiceCard({ name, minutes, price, popular = false, children }: Servic
       {popular ? <span className="flag">الأكتر طلبًا</span> : null}
       <h3>{name}</h3>
       <p className="about">{children}</p>
-      <p className="meta"><span>{minutes} دقيقة</span><strong>{priceText(price)}</strong></p>
+      <p className="meta">
+        <span>{minutes} دقيقة</span>
+        <strong>{priceText(price)}</strong>
+      </p>
     </article>
   )
 }
@@ -160,10 +186,18 @@ export default function App() {
     <main className="page">
       <h2>خدمات عيادة النخيل</h2>
       <div className="grid">
-        <ServiceCard name="كشف" minutes={20} price={300}>فحص كامل وخطة علاج مكتوبة.</ServiceCard>
-        <ServiceCard name="تنضيف" minutes={40} price={450} popular>جير وتلميع، وبتخرج تاكل عادي.</ServiceCard>
-        <ServiceCard name="تقويم" minutes={60} price={null}>بيتحسب بعد الأشعة. الخطة على سنة أو أكتر.</ServiceCard>
-        <ServiceCard name="متابعة" minutes={10} price={0}>خلال أسبوعين من أي كشف.</ServiceCard>
+        <ServiceCard name="كشف" minutes={20} price={300}>
+          فحص كامل وخطة علاج مكتوبة.
+        </ServiceCard>
+        <ServiceCard name="تنضيف" minutes={40} price={450} popular>
+          جير وتلميع، وبتخرج تاكل عادي.
+        </ServiceCard>
+        <ServiceCard name="تقويم" minutes={60} price={null}>
+          بيتحسب بعد الأشعة. الخطة على سنة أو أكتر.
+        </ServiceCard>
+        <ServiceCard name="متابعة" minutes={10} price={0}>
+          خلال أسبوعين من أي كشف.
+        </ServiceCard>
       </div>
     </main>
   )
@@ -172,7 +206,7 @@ export default function App() {
 .page { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; padding: 20px; }
 .page h2 { margin: 0 0 16px; font-size: 24px; }
 .page h3, .page p { margin: 0; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 14px; }
 .service { position: relative; background: #fffdf8; border: 1px solid #e6dcc8; border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 8px; align-content: start; }
 .service h3 { font-size: 19px; }
 .about { color: #47606a; line-height: 1.6; }
@@ -193,7 +227,7 @@ export default function App() {
 **الغلطات:** [[price || 'بيتحدد بعد الكشف']] بتخلي المتابعة المجانية «بيتحدد». و [[price = 'بيتحدد']] كقيمة افتراضية مش بتمسك [[null]].
 
 **اتقاس إزاي:** أول نسخة كانت الشارة فيها أبيض على برتقالي فاتح ([[#d9731f]])، وقسنا التباين طلع 3.27 والمطلوب 4.5 للكلام الصغير، فغمّقناه لـ [[#b85a12]].` },
-        { lvl: "متوسط", dir: "branch-page", t: R`صفحة فرع كاملة، كل component في ملفه`, what: R`صفحة «صالون ورد»: رأس فيه الاسم وشارة مفتوح أو قافل، و ٣ أقسام (الخدمات، والمواعيد، والعنوان) كلهم بنفس الإطار [[Section]]. استخدم [[ServiceCard]] من المشروع اللي فات زي ما هو، وجدول مواعيد كل صف فيه من [[HoursRow]] بـ Fragment. كل component في ملف جوه [[components]]، والدوال في [[format.ts]]. الكروت مكتوبة واحد واحد (الرسم من array في الوحدة الجاية). من دروس «children» و «ملفات الـ components».`, done: R`[[App.tsx]] مفيهوش غير استيرادات وترتيب الصفحة، والجدول عموديه مظبوطين والـ Console فاضي، و [[npm run build]] بيعدّي، وتقدر ترسم شجرة الـ render على ورقة.`, sol: R`~~~react 780 App.tsx
+        { lvl: "متوسط", dir: "branch-page", t: R`صفحة فرع كاملة، كل component في ملفه`, what: R`صفحة «صالون ورد»: رأس فيه الاسم وشارة مفتوح أو قافل، و ٣ أقسام (الخدمات، والمواعيد، والعنوان) كلهم بنفس الإطار [[Section]]. [[ServiceCard]] خده من المشروع اللي فات: انسخ الدالة ونوعها لملف جديد [[components/ServiceCard.tsx]]، وزوّد [[export default]]، وانقل [[priceText]] لـ [[format.ts]] بـ [[export]] واستوردها منه. وجدول مواعيد كل صف فيه من [[HoursRow]] بـ Fragment. كل component في ملف جوه [[components]]. الكروت مكتوبة واحد واحد (الرسم من array في الوحدة الجاية). من دروس «children» و «ملفات الـ components».`, done: R`[[App.tsx]] مفيهوش غير استيرادات وترتيب الصفحة، والجدول عموديه مظبوطين والـ Console فاضي، و [[npm run build]] بيعدّي، وتقدر ترسم شجرة الـ render على ورقة.`, sol: R`~~~react 780 App.tsx
 import BranchHeader from './components/BranchHeader'
 import HoursRow from './components/HoursRow'
 import Section from './components/Section'
@@ -203,21 +237,33 @@ import './App.css'
 export default function App() {
   return (
     <div className="page">
-      <BranchHeader name="صالون ورد" kind="صالون" area="المعادي، شارع ٩" isOpen={true} />
+      <BranchHeader name="صالون ورد" kind="صالون" area="المعادي، شارع 9" isOpen={true} />
       <main>
         <Section title="الخدمات" note="الأسعار للفرع ده بس">
           <div className="grid">
-            <ServiceCard name="قص وتصفيف" minutes={45} price={250} popular>غسيل وقص وسشوار.</ServiceCard>
-            <ServiceCard name="صبغة" minutes={120} price={null}>السعر حسب الطول واللون.</ServiceCard>
-            <ServiceCard name="منيكير" minutes={30} price={120}>تنضيف وطلا أظافر.</ServiceCard>
+            <ServiceCard name="قص وتصفيف" minutes={45} price={250} popular>
+              غسيل وقص وسشوار.
+            </ServiceCard>
+            <ServiceCard name="صبغة" minutes={120} price={null}>
+              السعر حسب الطول واللون.
+            </ServiceCard>
+            <ServiceCard name="منيكير" minutes={30} price={120}>
+              تنضيف وطلا أظافر.
+            </ServiceCard>
           </div>
         </Section>
         <Section title="المواعيد">
           <table>
             <tbody>
-              <tr><HoursRow day="السبت لـ الأربع" from={10} to={22} /></tr>
-              <tr><HoursRow day="الخميس" from={12} to={23} /></tr>
-              <tr><HoursRow day="الجمعة" /></tr>
+              <tr>
+                <HoursRow day="السبت لـ الأربع" from={10} to={22} />
+              </tr>
+              <tr>
+                <HoursRow day="الخميس" from={12} to={23} />
+              </tr>
+              <tr>
+                <HoursRow day="الجمعة" />
+              </tr>
             </tbody>
           </table>
         </Section>
@@ -238,7 +284,9 @@ function OpenBadge({ isOpen }: { isOpen: boolean }) {
 export default function BranchHeader({ name, kind, area, isOpen }: BranchHeaderProps) {
   return (
     <header className="branch-header">
-      <p>{kind} · {area}</p>
+      <p>
+        {kind} · {area}
+      </p>
       <h1>{name}</h1>
       <OpenBadge isOpen={isOpen} />
     </header>
@@ -276,7 +324,10 @@ export default function ServiceCard({ name, minutes, price, popular = false, chi
       {popular ? <span className="flag">الأكتر طلبًا</span> : null}
       <h3>{name}</h3>
       <p className="about">{children}</p>
-      <p className="meta"><span>{minutes} دقيقة</span><strong>{priceText(price)}</strong></p>
+      <p className="meta">
+        <span>{minutes} دقيقة</span>
+        <strong>{priceText(price)}</strong>
+      </p>
     </article>
   )
 }
@@ -302,10 +353,15 @@ export function priceText(price: number | null | undefined) {
 }
 
 export function hourText(hour: number) {
-  if (hour === 12) return '12 الضهر'
-  return hour < 12 ? hour + ' الصبح' : hour - 12 + ' بالليل'
+  const h = hour % 24 // 24 زي 0: نص الليل
+  let part = 'بالليل'
+  if (h >= 1 && h < 12) part = 'الصبح'
+  if (h >= 12 && h < 15) part = 'الضهر'
+  if (h >= 15 && h < 18) part = 'العصر'
+  return (h % 12 || 12) + ' ' + part
 }
 //// App.css
+body { margin: 0; }
 .page { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; max-width: 860px; margin: 0 auto; }
 .page h1, .page h2, .page h3, .page p { margin: 0; }
 .branch-header { background: #17323a; color: #fff8e8; border-radius: 0 0 46px 0; padding: 28px 24px; display: grid; gap: 8px; justify-items: start; }
@@ -320,7 +376,7 @@ export function hourText(hour: number) {
 table { border-collapse: collapse; width: 100%; max-width: 440px; }
 th, td { text-align: start; padding: 10px 0; border-bottom: 1px dashed #d9ccb2; font-weight: 400; }
 th { color: #47606a; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 14px; }
 .service { position: relative; background: #fffdf8; border: 1px solid #e6dcc8; border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 8px; align-content: start; }
 .service h3 { font-size: 19px; }
 .about { color: #47606a; line-height: 1.6; }
@@ -340,34 +396,26 @@ App
 └── Section (توصلنا إزاي)
 ~~~
 
-**ترتيب البناء اللي مشينا بيه:** ١) كل حاجة في [[App.tsx]] لحد ما الشكل يظبط. ٢) [[Section]] الأول لأنه بيتكرر. ٣) [[ServiceCard]] من المشروع اللي فات، و [[priceText]] راحت [[format.ts]] عشان جدول أو صفحة تانية تستخدمها. ٤) [[HoursRow]].
+**ترتيب البناء اللي مشينا بيه:** ١) كل حاجة في [[App.tsx]] لحد ما الشكل يظبط. ٢) [[Section]] الأول لأنه بيتكرر. ٣) [[ServiceCard]] و [[priceText]] من المشروع اللي فات. الكلام اللي بيرجع للسعر الناقص بقى «بيتحدد في الفرع»، لأن ده صالون مش عيادة. ٤) [[HoursRow]].
 
 **ليه كده:**
 
 - [[OpenBadge]] جوه ملف [[BranchHeader]] ومن غير [[export]]: محدش غيره محتاجه.
 - [[HoursRow]] بيرجّع Fragment فيه [[<th>]] و [[<td>]]، لأن [[<tr>]] مبيقبلش [[<div>]] جواه.
-- [[<th scope="row">]]: اسم اليوم عنوان الصف، فقارئ الشاشة بيقرا «الخميس، ١٢ الضهر لـ ١١ بالليل».
-- الجمعة من غير [[from]] ولا [[to]]، والفحص [[=== undefined]] مش [[!from]]، عشان لو فرع بيفتح ١٢ بالليل ([[0]]) ميتقالش عليه أجازة.
+- [[<th scope="row">]]: اسم اليوم عنوان الصف، فقارئ الشاشة بيقرا «الخميس، 12 الضهر لـ 11 بالليل».
+- الجمعة من غير [[from]] ولا [[to]]، والفحص [[=== undefined]] مش [[!from]]، عشان لو فرع بيفتح نص الليل ([[0]]) ميتقالش عليه أجازة.
+- [[hourText]] هي اللي في درس «ملفات الـ components»، ونتايجها هنا: [[0]] و [[24]] «12 بالليل»، [[9]] «9 الصبح»، [[13]] «1 الضهر»، [[17]] «5 العصر»، [[22]] «10 بالليل».
 
-**الغلطات:** [[./format]] من جوه [[components]] مش هتلاقيه، المسار [[../format]]. و [[hourText]] من غير حالة ١٢ بتطلّع «0 بالليل» للضهر.
+**الغلطات:** [[./format]] من جوه [[components]] مش هتلاقيه، المسار [[../format]]. وأول نسخة من [[hourText]] كانت [[hour - 12 + ' بالليل']] لأي حاجة بعد الضهر، فمركز بيقفل 5 العصر كان بيطلع «5 بالليل». مبانتش لأن مواعيد الصالون كلها بالليل: جرّب الدالة على ساعات مش في بياناتك.
 
 **اتقاس إزاي:** صفر scroll أفقي على 390، وعنوان [[h1]] واحد و ٣ [[h2]]، و [[tsc]] و ESLint نضاف.` },
-        { lvl: "متوسط", dir: "queue-widget", t: R`تذكرة الدور جوه صفحة موجودة`, what: R`«صالون ورد» عنده صفحة HTML قديمة ومش عايز يغيّرها. زوّد فيها حتتين بس بـ React: حالة الفرع، وتذكرة بترسم رقمك وقدّامك كام. كل حتة [[createRoot]] لوحدها على عنصر موجود، والتذكرة بتتحدّث كل ثانيتين (بنقلّد السيرفر) بنداء [[root.render]] لحد «دورك دلوقتي» وتقف. قبل ما React ترسم يبان «بنحمّل رقمك…». لو العنصر مش موجود، رسالة عربي بتقول أنهي id ناقص. مش هتستخدم [[App.tsx]] هنا: البداية [[main.tsx]]. من درس «createRoot».`, done: R`العنوان والفقرات اللي في [[index.html]] متلمستش، والعد بيقف عند «دورك دلوقتي»، ولو مسحت [[id="my-ticket"]] الـ Console بيقول الاسم الناقص.`, sol: R`**شكله** (الصندوق بيحط الصفحة القديمة بـ JavaScript لأنه ملوش [[index.html]]، والملفات الحقيقية تحته):
+        { lvl: "متوسط", dir: "queue-widget", t: R`تذكرة الدور جوه صفحة موجودة`, what: R`«صالون ورد» عنده صفحة HTML قديمة ومش عايز يغيّرها. زوّد فيها حتتين بس بـ React: حالة الفرع، وتذكرة بترسم رقمك وقدّامك كام. كل حتة [[createRoot]] لوحدها على عنصر موجود، والتذكرة بتتحدّث كل ثانيتين (بنقلّد السيرفر) بنداء [[root.render]] لحد «دورك دلوقتي» وتقف. قبل ما React ترسم يبان «بنحمّل رقمك…». لو العنصر مش موجود، رسالة عربي بتقول أنهي id ناقص. مش هتستخدم [[App.tsx]] هنا: البداية [[main.tsx]]. من درس «createRoot».`, done: R`العنوان والفقرات اللي في [[index.html]] متلمستش، والعد بيقف عند «دورك دلوقتي»، ولو مسحت [[id="my-ticket"]] الـ Console بيقول الاسم الناقص.`, sol: R`الصندوق فيه المشروع كله، والصفحة القديمة هي [[index.html]]:
 
-~~~reactview 420 صفحة الصالون والتذكرة main.tsx
-import './page.css'
+~~~react 420 main.tsx
 import { createRoot } from 'react-dom/client'
 import BranchStatus from './BranchStatus'
 import Ticket from './Ticket'
 import './queue.css'
-
-// الصفحة القديمة
-document.getElementById('root')!.innerHTML = $__bt
-  <h1>صالون ورد</h1>
-  <p>شارع ٩، المعادي. <span id="branch-status"></span></p>
-  <h2>دورك النهارده</h2>
-  <div id="my-ticket">بنحمّل رقمك…</div>
-  <p>لو اتأخرت أكتر من ١٠ دقايق الدور بيروح للي بعدك.</p>$__bt
 
 function mustFind(id: string) {
   const node = document.getElementById(id)
@@ -417,12 +465,7 @@ export default function BranchStatus({ isOpen, closesAt = '10 بالليل' }: B
 mark { border-radius: 99px; padding: 2px 12px; }
 mark.open { background: #dff3ee; color: #0b5c53; }
 mark.closed { background: #fbe1dd; color: #8c2b1f; }
-//// page.css
-body { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; max-width: 560px; margin: 0 auto; padding: 20px; line-height: 1.7; }
-h1 { margin: 0; }
-~~~
-
-~~~html index.html
+//// index.html
 <!doctype html>
 <html lang="ar" dir="rtl">
   <head>
@@ -436,77 +479,14 @@ h1 { margin: 0; }
   </head>
   <body>
     <h1>صالون ورد</h1>
-    <p>شارع ٩، المعادي. <span id="branch-status"></span></p>
+    <p>شارع 9، المعادي. <span id="branch-status"></span></p>
     <h2>دورك النهارده</h2>
     <div id="my-ticket">بنحمّل رقمك…</div>
-    <p>لو اتأخرت أكتر من ١٠ دقايق الدور بيروح للي بعدك.</p>
+    <p>لو اتأخرت أكتر من 10 دقايق الدور بيروح للي بعدك.</p>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
 ~~~
-
-~~~tsx src/main.tsx
-import { createRoot } from 'react-dom/client'
-import BranchStatus from './BranchStatus'
-import Ticket from './Ticket'
-import './queue.css'
-
-function mustFind(id: string) {
-  const node = document.getElementById(id)
-  if (!node) throw new Error('الصفحة مفيهاش عنصر id بتاعه ' + id)
-  return node
-}
-
-createRoot(mustFind('branch-status')).render(<BranchStatus isOpen={true} />)
-
-// الأرقام دي بتيجي من السيرفر في الحقيقة، وهنا بنقلّدها
-const ticketRoot = createRoot(mustFind('my-ticket'))
-let ahead = 4
-
-function draw() {
-  ticketRoot.render(<Ticket number={27} ahead={ahead} />)
-}
-
-draw()
-const timer = setInterval(() => {
-  ahead -= 1
-  draw()
-  if (ahead === 0) clearInterval(timer)
-}, 2000)
-~~~
-
-~~~tsx src/Ticket.tsx
-type TicketProps = { number: number; ahead: number }
-
-export default function Ticket({ number, ahead }: TicketProps) {
-  const isYourTurn = ahead === 0
-  return (
-    <div className={isYourTurn ? 'ticket now' : 'ticket'} role="status">
-      <span>رقمك</span>
-      <strong>{number}</strong>
-      <span>{isYourTurn ? 'دورك دلوقتي، اتفضل' : 'قدّامك ' + ahead}</span>
-    </div>
-  )
-}
-~~~
-
-~~~tsx src/BranchStatus.tsx
-type BranchStatusProps = { isOpen: boolean; closesAt?: string }
-
-export default function BranchStatus({ isOpen, closesAt = '10 بالليل' }: BranchStatusProps) {
-  return <mark className={isOpen ? 'open' : 'closed'}>{isOpen ? 'مفتوح لحد ' + closesAt : 'قافل دلوقتي'}</mark>
-}
-~~~
-
-~~~css src/queue.css
-.ticket { display: inline-grid; justify-items: center; gap: 2px; background: #ffc247; color: #17323a; border-radius: 14px; padding: 14px 34px; border-inline: 6px dotted #fff; }
-.ticket strong { font-size: 52px; line-height: 1; }
-.ticket.now { background: #0b7a6f; color: #fff; }
-mark { border-radius: 99px; padding: 2px 12px; }
-mark.open { background: #dff3ee; color: #0b5c53; }
-mark.closed { background: #fbe1dd; color: #8c2b1f; }
-~~~
-
 
 **ليه كده:**
 
@@ -516,15 +496,17 @@ mark.closed { background: #fbe1dd; color: #8c2b1f; }
 - [[clearInterval]] عند الصفر: من غيرها هتلاقي «قدّامك -1».
 - [[role="status"]]: قارئ الشاشة بيقول التغيير من غير ما ينقل المستخدم من مكانه.
 
-**الغلطات:** تنادي [[createRoot]] جوه [[draw]]: تحذير كل ثانيتين إن العنصر معموله root قبل كده. وتخلّي [[ahead]] متغير الـ component يزوّده جواه وهو بيترسم: ESLint هيمسكها.
+**الغلطات:** تنادي [[createRoot]] جوه [[draw]]: تحذير كل ثانيتين إن العنصر معموله root قبل كده. وتخلّي الـ component نفسه ينقّص [[ahead]] وهو بيترسم: ESLint هيمسكها.
 
-**اتقاس إزاي:** سبناها ٨ ثواني، والنص بقى «دورك دلوقتي، اتفضل» والعنوان وفقرة التأخير زي ما هما، وعلى 390 مفيش scroll أفقي.` },
-        { lvl: "كبير", dir: "dork", t: R`«دورك»: الصفحة التعريفية، منشورة على لينك`, what: R`أول نسخة من تطبيق الكورس. اعمل المشروع بـ [[npm create vite@latest dork -- --template react-ts --eslint]] (زوّد [[--eslint]] على الأمر اللي في «ابدأ إزاي»). صفحة فيها: رأس بلوجو SVG وروابط للأقسام، ومقدمة فيها تذكرة بمثال، و ٣ خطوات «بيشتغل إزاي»، و ٤ خدمات، و ٣ فروع واحد منهم مليان، و footer. ارجع لـ [[ServiceCard]] و [[Section]] و [[format.ts]] من صفحة الفرع، ولكارت الفرع من أول مشروع وخلّيه بـ props. وبعدين [[base]] و workflow وانشرها على GitHub Pages. ده بيجمع الوحدة كلها.`, done: R`[[npm run lint]] و [[npm run build]] بيعدّوا، والصفحة على [[localhost:4173/dork/]] كل طلباتها 200، وعلى 360 مفيش scroll أفقي، وبالكيبورد توصل لكل لينك وتشوف انت فين. وبعد النشر: لينك فتحته من موبايلك وبعته لحد.`, ext: R`غيّر الاسم والألوان والفروع لحاجة تعرفها. زوّد قسم أسئلة شائعة بـ [[<details>]]، وصورة بـ [[import]]، وتأكد إن الاتنين شغالين تحت المسار الفرعي.`, sol: R`**شجرة الملفات** (اللي مش مذكور جاي من القالب زي ما هو):
+**اتقاس إزاي:** سبناها أكتر من ٨ ثواني، والنص بقى «دورك دلوقتي، اتفضل» والعنوان وفقرة التأخير زي ما هما، وعلى 390 مفيش scroll أفقي.` },
+        { lvl: "كبير", dir: "dork", t: R`«دورك»: الصفحة التعريفية، منشورة على لينك`, what: R`أول نسخة من تطبيق الكورس، وفولدر [[dork]] بيتعمل هنا لأول مرة وهيفضل معاك لآخر الكورس. صفحة فيها: رأس بلوجو SVG وروابط للأقسام، ومقدمة فيها تذكرة بمثال، و ٣ خطوات «بيشتغل إزاي»، و ٤ خدمات، و ٣ فروع واحد منهم مليان، و footer. انسخ [[ServiceCard]] و [[Section]] و [[format.ts]] من فولدر [[branch-page]]، وكارت الفرع من [[branch-card]] وخلّيه بـ props. وبعدين [[base]] و workflow وانشرها على GitHub Pages. ده بيجمع الوحدة كلها.`, done: R`[[npm run check]] بيعدّي (lint و Prettier و build)، والصفحة على [[localhost:4173/dork/]] كل طلباتها 200، وعلى 360 مفيش scroll أفقي، وبالكيبورد توصل لكل لينك وتشوف انت فين. وبعد النشر: لينك فتحته من موبايلك وبعته لحد.`, ext: R`غيّر الاسم والألوان والفروع لحاجة تعرفها. زوّد قسم أسئلة شائعة بـ [[<details>]]، وصورة بـ [[import]]، وتأكد إن الاتنين شغالين تحت المسار الفرعي.`, sol: R`**شجرة الملفات** (اللي مش مذكور جاي من القالب زي ما هو):
 
 ~~~text dork
 .github/workflows/deploy.yml   النشر مع كل push
 index.html                     lang و dir والعنوان والوصف
 vite.config.ts                 base
+.prettierrc                    أسلوب الكود
+package.json                   زاد عليه format و check
 public/favicon.svg
 src/main.tsx                   من القالب من غير تغيير
 src/index.css                  فاضي
@@ -556,7 +538,9 @@ export default function App() {
           <div>
             <h1>استنى دورك في البيت، مش في العيادة</h1>
             <p>دورك بيحجزلك رقم في عيادة أو صالون، ويوريك قدّامك كام واحد لحد ما تنزل.</p>
-            <a className="cta" href="#branches">اختار الفرع</a>
+            <a className="cta" href="#branches">
+              اختار الفرع
+            </a>
           </div>
           <Ticket number={27} ahead={3} place="عيادة النخيل" service="كشف" />
         </section>
@@ -571,10 +555,18 @@ export default function App() {
 
         <Section id="services" title="خدمات بتتحجز كتير" note="الأسعار بتختلف من فرع لفرع">
           <div className="grid">
-            <ServiceCard name="كشف أسنان" minutes={20} price={300}>فحص كامل وخطة علاج مكتوبة.</ServiceCard>
-            <ServiceCard name="قص وتصفيف" minutes={45} price={250} popular>غسيل وقص وسشوار.</ServiceCard>
-            <ServiceCard name="جلسة علاج طبيعي" minutes={50} price={400}>تمارين مع أخصائي.</ServiceCard>
-            <ServiceCard name="صبغة" minutes={120} price={null}>السعر حسب الطول واللون.</ServiceCard>
+            <ServiceCard name="كشف أسنان" minutes={20} price={300}>
+              فحص كامل وخطة علاج مكتوبة.
+            </ServiceCard>
+            <ServiceCard name="قص وتصفيف" minutes={45} price={250} popular>
+              غسيل وقص وسشوار.
+            </ServiceCard>
+            <ServiceCard name="جلسة علاج طبيعي" minutes={50} price={400}>
+              تمارين مع أخصائي.
+            </ServiceCard>
+            <ServiceCard name="صبغة" minutes={120} price={null}>
+              السعر حسب الطول واللون.
+            </ServiceCard>
           </div>
         </Section>
 
@@ -596,7 +588,9 @@ import Logo from './Logo'
 export default function Header() {
   return (
     <header className="top">
-      <p className="brand"><Logo /> دورك</p>
+      <p className="brand">
+        <Logo /> دورك
+      </p>
       <nav aria-label="أقسام الصفحة">
         <a href="#how">بيشتغل إزاي</a>
         <a href="#services">الخدمات</a>
@@ -620,7 +614,9 @@ type TicketProps = { number: number; ahead: number; place: string; service: stri
 export default function Ticket({ number, ahead, place, service }: TicketProps) {
   return (
     <aside className="ticket" aria-label={'مثال: تذكرة رقم ' + number}>
-      <p>{place}، {service}</p>
+      <p>
+        {place}، {service}
+      </p>
       <strong>{number}</strong>
       <p>{ahead === 0 ? 'دورك دلوقتي' : 'قدّامك ' + ahead}</p>
     </aside>
@@ -669,7 +665,10 @@ export default function ServiceCard({ name, minutes, price, popular = false, chi
       {popular ? <span className="flag">الأكتر طلبًا</span> : null}
       <h3>{name}</h3>
       <p className="about">{children}</p>
-      <p className="meta"><span>{minutes} دقيقة</span><strong>{priceText(price)}</strong></p>
+      <p className="meta">
+        <span>{minutes} دقيقة</span>
+        <strong>{priceText(price)}</strong>
+      </p>
     </article>
   )
 }
@@ -697,9 +696,13 @@ export default function BranchCard({ name, kind, area, from, to, booked, slots }
   const free = slots - booked
   return (
     <article className={free === 0 ? 'branch full' : 'branch'}>
-      <p className="kind">{kind} · {area}</p>
+      <p className="kind">
+        {kind} · {area}
+      </p>
       <h3>{name}</h3>
-      <p className="hours">{hourText(from)} لـ {hourText(to)}</p>
+      <p className="hours">
+        {hourText(from)} لـ {hourText(to)}
+      </p>
       <div className="track">
         <div className="fill" style={{ width: (booked / slots) * 100 + '%' }} />
       </div>
@@ -723,8 +726,12 @@ export function priceText(price: number | null | undefined) {
 }
 
 export function hourText(hour: number) {
-  if (hour === 12) return '12 الضهر'
-  return hour < 12 ? hour + ' الصبح' : hour - 12 + ' بالليل'
+  const h = hour % 24 // 24 زي 0: نص الليل
+  let part = 'بالليل'
+  if (h >= 1 && h < 12) part = 'الصبح'
+  if (h >= 12 && h < 15) part = 'الضهر'
+  if (h >= 15 && h < 18) part = 'العصر'
+  return (h % 12 || 12) + ' ' + part
 }
 //// App.css
 :root { --ink: #17323a; --soft: #47606a; --paper: #fffdf8; --line: #e6dcc8; --sun: #ffc247; --clay: #b85a12; }
@@ -740,7 +747,7 @@ body { margin: 0; background: #fff; }
 .top nav a { color: var(--soft); text-decoration: none; padding: 6px 0; }
 .top nav a:hover { color: var(--ink); text-decoration: underline; }
 
-.hero { background: var(--ink); color: #fff8e8; border-radius: 0 0 90px 0; padding: 48px max(24px, calc((100% - 952px) / 2)); display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; align-items: center; }
+.hero { background: var(--ink); color: #fff8e8; border-radius: 0 0 90px 0; padding: 48px max(24px, calc((100% - 952px) / 2)); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 32px; align-items: center; }
 .hero h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.3; text-wrap: balance; }
 .hero div p { color: #c9d6d3; margin: 14px 0 22px; max-width: 42ch; }
 .cta { display: inline-block; background: var(--sun); color: var(--ink); font-weight: 800; text-decoration: none; border-radius: 10px; padding: 12px 26px; }
@@ -752,7 +759,7 @@ body { margin: 0; background: #fff; }
 .section { max-width: 952px; margin: 0 auto; padding: 44px 24px 0; }
 .section h2 { font-size: 27px; }
 .section-note { color: var(--soft); }
-.grid, .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.grid, .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 16px; }
 .section > .grid, .section > .steps { margin-top: 18px; }
 
 .steps { counter-reset: step; list-style: none; }
@@ -796,19 +803,6 @@ body { margin: 0; background: #fff; }
 </html>
 ~~~
 
-~~~tsx src/main.tsx
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
-~~~
-
 ~~~ts vite.config.ts
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
@@ -827,63 +821,32 @@ export default defineConfig({
 </svg>
 ~~~
 
-
-~~~yaml .github/workflows/deploy.yml
-name: Deploy static content to Pages
-
-on:
-  push:
-    branches: ['main']
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: 'pages'
-  cancel-in-progress: true
-
-jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: $__{{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: lts/*
-          cache: 'npm'
-      - name: Install dependencies
-        run: npm ci
-      - name: Build
-        run: npm run build
-      - name: Setup Pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: './dist'
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+~~~json .prettierrc
+{ "semi": false, "singleQuote": true, "printWidth": 120 }
 ~~~
 
+~~~json package.json (سطور الـ scripts، والباقي زي ما هو)
+"scripts": {
+  "dev": "vite",
+  "build": "tsc -b && vite build",
+  "lint": "eslint .",
+  "format": "prettier --write \"src/**/*.{ts,tsx}\"",
+  "check": "npm run lint && prettier --check \"src/**/*.{ts,tsx}\" && npm run build",
+  "preview": "vite preview"
+}
+~~~
+
+**ملف النشر** [[.github/workflows/deploy.yml]]: انسخه من درس «أول نشر»، قسم ٥، من غير ولا تعديل. الـ base هي اللي بتعرف اسم الريبو، مش هو.
 
 وامسح [[public/icons.svg]] و [[src/assets]] بتوع القالب، محدش بيستخدمهم.
 
 **ترتيب البناء:**
 
-1. المشروع بـ [[--eslint]]، وتنضيف القالب، و [[index.html]]. شغّل وتأكد إن الصفحة بيضا **من غير** أحمر في الـ Console.
-2. [[Section]] و [[ServiceCard]] و [[format.ts]] منقولين من صفحة الفرع.
-3. [[BranchCard]]: كارت أول مشروع، والـ object بقى props. [[slotsText]] عشان الكلام يتغير مع العدد.
+1. المشروع، وتنضيف القالب، و [[index.html]]، و [[npm install -D prettier]] وملفه. شغّل وتأكد إن الصفحة بيضا **من غير** أحمر في الـ Console.
+2. [[Section]] و [[ServiceCard]] و [[format.ts]] منقولين من [[branch-page]] زي ما هم.
+3. [[BranchCard]]: كارت [[branch-card]]، والـ object بقى props. [[slotsText]] عشان الكلام يتغير مع العدد.
 4. [[Header]] و [[Logo]] و [[Ticket]]، وبعدهم الـ CSS.
-5. [[base]]، و build، و preview، وفحص الـ Network. وبعدها بس الـ push.
+5. [[npm run check]]، وبعده [[base]] و build و preview وفحص الـ Network. وبعدها بس الـ push.
 
 **ليه كده:**
 
@@ -893,7 +856,7 @@ jobs:
 - [[Logo]] component بـ SVG جوه الكود: مفيش ملف صورة يقع تحت المسار الفرعي. والـ favicon في [[public]] و Vite بيظبط مساره في [[index.html]].
 - [[<a href="#branches">]] لينك جوه الصفحة، فبيشتغل من غير JavaScript ومن غير router.
 
-**غلطتين حصلوا واحنا بنجهّز المشاريع دي:** أول build من Git Bash بـ [[--base=/dork/]] طلع مساراته [[/Program Files/Git/dork/]]، فنقلناها لـ [[vite.config.ts]]. ولون الشارة كان تباينه 3.27 فغمّقناه.
+**غلطتين حصلوا واحنا بنجهّز المشاريع دي:** أول build من Git Bash بـ [[--base=/dork/]] طلع مساراته [[/Program Files/Git/dork/]]، فنقلناها لـ [[vite.config.ts]]. وفي إطار عرضه 296 بكسل كلام المقدمة كان بيخرج برّه الخلفية الغامقة، لأن [[minmax(260px, 1fr)]] مبتنزلش عن 260. فبقت [[minmax(min(260px, 100%), 1fr)]].
 
 ~~~text اتقاس (Chrome 159، الـ build على سيرفر بيقلّد /dork/)
 200  /dork/
@@ -929,13 +892,19 @@ import './App.css'
 
 export default function App() {
   return (
-    <MenuPage name="مطعم الزيتونة" tagline="أكل بيتي من ٢٠ سنة">
+    <MenuPage name="مطعم الزيتونة" tagline="أكل بيتي من 20 سنة">
       <MenuSection title="الفطار">
-        <MenuItem name="فول بالزيت الحار" price={25}>ومعاه عيش بلدي وطرشي.</MenuItem>
-        <MenuItem name="بيض بالبسطرمة" price={60}>بيضتين.</MenuItem>
+        <MenuItem name="فول بالزيت الحار" price={25}>
+          ومعاه عيش بلدي وطرشي.
+        </MenuItem>
+        <MenuItem name="بيض بالبسطرمة" price={60}>
+          بيضتين.
+        </MenuItem>
       </MenuSection>
       <MenuSection title="الغدا">
-        <MenuItem name="كشري" price={45} spicy>الشطة على جنب.</MenuItem>
+        <MenuItem name="كشري" price={45} spicy>
+          الشطة على جنب.
+        </MenuItem>
         <MenuItem name="سمك اليوم">السعر على حسب الوزن.</MenuItem>
       </MenuSection>
     </MenuPage>
@@ -976,13 +945,17 @@ type MenuItemProps = { name: string; price?: number; spicy?: boolean; children: 
 export default function MenuItem({ name, price, spicy = false, children }: MenuItemProps) {
   return (
     <li>
-      <h3>{name}{spicy ? <span className="spicy">حار</span> : null}</h3>
+      <h3>
+        {name}
+        {spicy ? <span className="spicy">حار</span> : null}
+      </h3>
       <strong>{price === undefined ? 'اسأل الجرسون' : price + ' جنيه'}</strong>
       <p>{children}</p>
     </li>
   )
 }
 //// App.css
+body { margin: 0; }
 .menu { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #2c2f1d; background: #f7f6ea; max-width: 620px; margin: 0 auto; }
 .menu h1, .menu h2, .menu h3, .menu p, .menu ul { margin: 0; padding: 0; }
 .menu header { background: #56642b; color: #fbfae9; text-align: center; padding: 26px 20px; }
@@ -1004,7 +977,7 @@ export default function MenuItem({ name, price, spicy = false, children }: MenuI
 | الرأس والصفحة | [[MenuPage]] | مرة واحدة، بس بيفضّي [[App]] عشان تبقى فهرس |
 
 - صنف جديد بقى سطر واحد: [[<MenuItem name="ملوخية" price={70}>ومعاها رز.</MenuItem>]].
-- **إمتى ده زيادة عن اللزوم؟** لو الصفحة مش هتتغير وفيها ٤ أصناف، الـ HTML الأصلي أخف بـ ٦٨ كيلوبايت من React. التحويل تمرين، وبيبقى مكسب لما المنيو يكبر أو يتغير من لوحة.
+- **إمتى ده زيادة عن اللزوم؟** لو الصفحة مش هتتغير وفيها ٤ أصناف، الـ HTML الأصلي أخف من React بحوالي ٦٨ كيلوبايت بعد gzip. التحويل تمرين، وبيبقى مكسب لما المنيو يكبر أو يتغير من لوحة.
 - **الغلطات في التحويل:** [[class]] في كل سطر، و [[<br>]] و [[<img>]] من غير قفلة، ومسافات بين عناصر على سطرين بتختفي (استخدم [[{' '}]] أو margin).
 
 **اتقاس إزاي:** على 390 و 900 مفيش scroll أفقي، و [[tsc]] نضيف، والتباين فوق 4.5.` }
