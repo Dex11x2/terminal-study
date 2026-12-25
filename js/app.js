@@ -304,10 +304,12 @@ function undrawShow(btn){
 }
 /* «ابدأ إزاي»: the same six steps for every HTML project that names its folder (project field dir): make the folder and files in the terminal,
    open it in VS Code, write, see it in Chrome, inspect it, then compare with the solution. The file names come from the solution's fence titles. */
+// the files a project gives to copy (data, a small server, the code to repair): shown under the task, so nobody opens the solution to get them
+const projReadyHTML = p => p.ready ? '<details class="psol pstart"><summary>'+(p.readyT ? esc(p.readyT) : 'ملفات جاهزة: انسخها وابدأ')+'</summary><div class="psol-b">'+mdHTML(p.ready)+'</div></details>' : '';
 function projStartHTML(p){
   if (!p.dir) return '';
   if (/^~~~react/m.test(p.sol || '')) return reactStart(p);   // js/react-live.js: a Vite project, not an index.html to double-click
-  const files = [...new Set([...String(p.sol || '').matchAll(/^~~~\w+[ \d]*?([\w.-]+(?:\/[\w.-]+)*\.(?:html|css|js))\s*$/gm)].map(m => m[1]))];
+  const files = [...new Set([...((p.ready || '')+'\n'+(p.sol || '')).matchAll(/^~~~\w+[ \d]*?([\w.-]+(?:\/[\w.-]+)*\.(?:html|css|js))\s*$/gm)].map(m => m[1]))];
   if (!files.includes('index.html')) files.unshift('index.html');
   // files inside subfolders (blog/index.html): the subfolders are made first
   const subs = [...new Set(files.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))];
@@ -612,7 +614,7 @@ function unitFoot(cat, id){
   const projs = cat.projects ? cat.projects.slice().sort((a, b) => (LV[a.lvl] || 2) - (LV[b.lvl] || 2)) : [];
   const pr = cat.projects ? '<div class="projbox"><h4 class="uf-h">مشاريع القسم</h4><p class="uf-p">'+(lang ? 'بعد أن تُنهي الدروس، هذه مهام حقيقية تؤديها '+LANG_INFO[shell].by+' (تكتبها أو تقولها وتسجّلها)، من الصغيرة إلى الكبيرة. و«فكرة» مهمة مفتوحة: أنت من يقرر تفاصيلها.' : 'بعد ما تخلص الدروس، دي حاجات تبنيها بإيدك من اللي اتعلمته، من الصغير للكبير. و«فكرة» مشروع مفتوح: انت اللي بتقرر تفاصيله.')+'</p><ol class="projlist">'+
     projs.map(p => '<li>'+(p.lvl?'<em class="lv lv'+(LV[p.lvl]||2)+'">'+esc(p.lvl)+'</em>':'')+'<b>'+fmt(p.t)+'</b>'+(p.what?'<span>'+(p.dir?'<b class="plbl">المطلوب:</b> ':'')+fmt(p.what)+'</span>':'')+
-      projShowHTML(p)+projStartHTML(p)+
+      projShowHTML(p)+projReadyHTML(p)+projStartHTML(p)+
       (p.done?'<span class="pdone"><b>'+(isLang(shell) ? 'أنجزت المهمة عندما:' : 'تعرف إنك خلصت لما:')+'</b> '+fmt(p.done)+'</span>':'')+
       (p.ext?'<span class="pdone"><b>'+(lang ? 'أضف لمستك:' : 'خليه بتاعك:')+'</b> '+fmt(p.ext)+'</span>':'')+
       solBox(p.sol, lang ? 'حاول وحدك أولًا' : 'ابنيه الأول')+
