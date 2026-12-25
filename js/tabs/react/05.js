@@ -2839,6 +2839,3176 @@ export function removeNode(nodes, id) {
           ],
           sol: R`ولا واحدة. العدد [[Object.values(counts).reduce((sum, n) => sum + n, 0)]]، والتوفير هو [[discount]] نفسها، متكتبة في مكان تاني. اكتب [[SAVE10]] وزوّد تنضيفتين: 1 + 2 = 3 خدمات، و 1200 ناقص 120 يبقى 1080.`,
           ref: [{ t: "React: Choosing the State Structure", url: "https://react.dev/learn/choosing-the-state-structure" }, { t: "React: useState, Storing information from previous renders", url: "https://react.dev/reference/react/useState#storing-information-from-previous-renders" }, { t: "React: set-state-in-render", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-render" }]
+        },
+        {
+          cmd: "لعبة tic-tac-toe",
+          title: "الـ tutorial الرسمي: X و O بتاريخ الحركات في ملف واحد",
+          learn: R`تبني اللعبة اللي وثائق React بتبدأ بيها، من مربع واحد لحد زرار بيرجّعك لأي حركة، وتشوف بعينك ليه «انسخ وبعدين عدّل» هو اللي خلّى الرجوع ممكن.`,
+          out: R`لعبة شغالة في ملف واحد بـ ٤ commits، وكل حركة فيها ينفع ترجعلها وتلعب من عندها.`,
+          pre: [{ to: "react/lifting state up", why: R`التسعة مربعات محتاجين صاحب واحد` }, { to: "react/derived state", why: R`الفايز والدور بيتحسبوا` }, { to: "react/arrays في الـ state", why: R`نسخة قبل أي تعديل` }, { to: "react/key", why: R`إمتى الترتيب ينفع مفتاح` }],
+          desc: R`ده مشروع React الرسمي للمبتدئين، ومعظم اللي فيه خدته: components و props و state. الدرس بيعدّي على دول بسرعة وبيقف عند الجديد: تاريخ الحركات، والرجوع فيه.`,
+          example: R`const [history, setHistory] = useState([Array(9).fill(null)])
+const [move, setMove] = useState(0)
+
+const squares = history[move]
+const xIsNext = move % 2 === 0
+
+function handlePlay(next) {
+  const kept = [...history.slice(0, move + 1), next]
+  setHistory(kept)
+  setMove(kept.length - 1)
+}`,
+          try: R`العب ٤ حركات في صندوق الخطوة ٣، وارجع لـ «حركة 1»، والعب. قبل ما تدوس: هيبقى فيه كام زرار، والدور على مين؟`,
+          flag: "script",
+          deep: {
+            why: R`الرجوع لحركة (undo) شكله ميزة صعبة. لو كل تعديل بيعمل نسخة جديدة، القديم موجود لوحده، والرجوع بيبقى «اعرض رقم كذا». ونفس الفكرة في محرر نصوص، وسلة مشتريات، ورسم.`,
+            how: R`الـ state حاجتين: كل اللوحات اللي حصلت، ورقم اللي معروضة. الضغطة بتزوّد لوحة، والرجوع بيغيّر الرقم بس. اللوحات القديمة محدش بيلمسها.`,
+            when: R`تاريخ كامل زي ده مناسب لبيانات صغيرة: لعبة، فورم، قايمة. لو الحاجة كبيرة، حط حد أقصى لعدد النسخ، أو احفظ اللي اتغير بس.`,
+            mistakes: R`تعدّل اللوحة نفسها بدل نسخة (الخطوة ٤). وتزوّد الحركة على التاريخ كله بعد الرجوع، من غير [[slice(0, move + 1)]] (الخطوة ٣). و [[onSquareClick={handleClick(i)}]]: دي بتنادي الدالة وقت الرسم، ومحتاجة [[() =>]] قبلها.`
+          },
+          teach: R`## المشكلة: زرار الرجوع مبيرجّعش
+
+العب ٣ أو ٤ حركات، وبعدها دوس «البداية»:
+
+~~~reactview 260 العب، وبعدها دوس البداية App.tsx
+import { useState } from 'react'
+import './App.css'
+
+type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
+]
+
+function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+
+function Square({ label, value, onSquareClick }: { label: string; value: Cell; onSquareClick: () => void }) {
+  return (
+    <button className="square" aria-label={label + ': ' + (value ?? 'فاضي')} onClick={onSquareClick}>
+      {value}
+    </button>
+  )
+}
+
+type BoardProps = { xIsNext: boolean; squares: Cell[]; onPlay: (next: Cell[]) => void }
+
+function Board({ xIsNext, squares, onPlay }: BoardProps) {
+  const winner = getWinner(squares)
+
+  function handleClick(i: number) {
+    if (winner || squares[i]) return
+    const next = squares
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <section>
+      <h3>{winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')}</h3>
+      <div className="board">
+        {squares.map((value, i) => (
+          <Square key={i} label={'مربع ' + (i + 1)} value={value} onSquareClick={() => handleClick(i)} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <Board xIsNext={xIsNext} squares={squares} onPlay={handlePlay} />
+      <ol>
+        {history.map((_, i) => (
+          <li key={i}>
+            <button onClick={() => setMove(i)}>{i === 0 ? 'البداية' : 'حركة ' + i}</button>
+          </li>
+        ))}
+      </ol>
+    </main>
+  )
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}
+~~~
+
+الدور رجع لـ X، واللوحة لسه مليانة. زراير الرجوع سليمة، والعيب في سطر واحد في مكان تاني. هتبني اللعبة من الأول، وهتعمل الغلطة دي بإيدك في الخطوة ٤.
+
+---
+
+## التجهيز
+
+مشروع جديد جنب [[react-lab]]، ونضّف القالب زي درس «npm create vite»:
+
+~~~bash
+npm create vite@latest xo -- --template react-ts --eslint
+cd xo
+git init
+git add .
+git commit -m "start from the template"
+npm run dev
+~~~
+
+كله في [[src/App.tsx]]، والشكل في [[src/App.css]]. بعد كل خطوة جرّب، وبعدها:
+
+~~~bash
+git commit -am "nine squares"
+~~~
+
+---
+
+## الخطوة ١: تسعة مربعات
+
+~~~react 230 دوس على كذا مربع App.tsx
+import { useState } from 'react'
+import './App.css'
+
+function Square({ label }: { label: string }) {
+  const [value, setValue] = useState('')
+  return (
+    <button className="square" aria-label={label} onClick={() => setValue('X')}>
+      {value}
+    </button>
+  )
+}
+
+export default function App() {
+  return (
+    <div className="board">
+      {Array(9)
+        .fill(null)
+        .map((_, i) => (
+          <Square key={i} label={'مربع ' + (i + 1)} />
+        ))}
+    </div>
+  )
+}
+//// App.css
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}
+~~~
+
+[[Array(9).fill(null)]] تسع خانات فاضية، والـ CSS بيرصّهم ٣ في كل صف. والـ [[aria-label]] عشان الزرار الفاضي يتقري.
+
+كل مربع فاكر نفسه بس. مين كسب؟ محدش يعرف: السؤال عن التسعة مع بعض، وكل واحد مخبّي جزء.
+
+---
+
+## الخطوة ٢: اللوحة عند الأب
+
+زي «lifting state up»: array واحدة عند [[App]]، والمربع بيستقبل قيمته ودالة.
+
+~~~react 260 العب لحد ما حد يكسب App.tsx
+import { useState } from 'react'
+import './App.css'
+
+type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
+]
+
+function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+
+function Square({ label, value, onSquareClick }: { label: string; value: Cell; onSquareClick: () => void }) {
+  return (
+    <button className="square" aria-label={label + ': ' + (value ?? 'فاضي')} onClick={onSquareClick}>
+      {value}
+    </button>
+  )
+}
+
+type BoardProps = { xIsNext: boolean; squares: Cell[]; onPlay: (next: Cell[]) => void }
+
+function Board({ xIsNext, squares, onPlay }: BoardProps) {
+  const winner = getWinner(squares)
+
+  function handleClick(i: number) {
+    if (winner || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <section>
+      <h3>{winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')}</h3>
+      <div className="board">
+        {squares.map((value, i) => (
+          <Square key={i} label={'مربع ' + (i + 1)} value={value} onSquareClick={() => handleClick(i)} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export default function App() {
+  const [squares, setSquares] = useState<Cell[]>(Array(9).fill(null))
+  const xIsNext = squares.filter(Boolean).length % 2 === 0
+
+  return (
+    <main className="game">
+      <Board xIsNext={xIsNext} squares={squares} onPlay={setSquares} />
+    </main>
+  )
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}
+~~~
+
+سطور الكود ده مالهاش جديد، غير تلاتة:
+
+- **[[squares.slice()]]**: نسخة من الـ array، زي [[...squares]] جوه array جديدة. هنرجعلها.
+- **الـ [[return]] في أول [[handleClick]]**: مربع مليان أو حد كسب؟ الضغطة متعملش حاجة.
+- **[[xIsNext]] محسوبة**: عدد المليان زوجي يبقى الدور على X. والفايز محسوب برضه: [[getWinner]] بتلف على الـ ٨ خطوط.
+
+~~~bash
+git commit -am "one board in App, turns and winner"
+~~~
+
+---
+
+## الخطوة ٣: احفظ كل اللوحات، مش آخر واحدة
+
+كل حركة بتعمل array جديدة، والقديمة بنرميها. بدل ما نرميها، نحطها في قايمة:
+
+~~~text history بعد حركتين
+[
+  [null, null, null, null, null, null, null, null, null], البداية
+  [null, null, null, null, 'X', null, null, null, null],  حركة 1
+  ['O', null, null, null, 'X', null, null, null, null],   حركة 2
+]
+~~~
+
+ومعاها رقم: [[move]]، إحنا بنتفرج على أنهي واحدة. [[Square]] و [[Board]] و [[getWinner]] زي ما هم، و [[App]] بس اللي بتتغير:
+
+~~~react 330 العب، وارجع، والعب من هناك App.tsx
+import { useState } from 'react'
+import './App.css'
+
+type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
+]
+
+function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+
+function Square({ label, value, onSquareClick }: { label: string; value: Cell; onSquareClick: () => void }) {
+  return (
+    <button className="square" aria-label={label + ': ' + (value ?? 'فاضي')} onClick={onSquareClick}>
+      {value}
+    </button>
+  )
+}
+
+type BoardProps = { xIsNext: boolean; squares: Cell[]; onPlay: (next: Cell[]) => void }
+
+function Board({ xIsNext, squares, onPlay }: BoardProps) {
+  const winner = getWinner(squares)
+
+  function handleClick(i: number) {
+    if (winner || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <section>
+      <h3>{winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')}</h3>
+      <div className="board">
+        {squares.map((value, i) => (
+          <Square key={i} label={'مربع ' + (i + 1)} value={value} onSquareClick={() => handleClick(i)} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <Board xIsNext={xIsNext} squares={squares} onPlay={handlePlay} />
+      <ol>
+        {history.map((_, i) => (
+          <li key={i}>
+            <button onClick={() => setMove(i)}>{i === 0 ? 'البداية' : 'حركة ' + i}</button>
+          </li>
+        ))}
+      </ol>
+    </main>
+  )
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}
+~~~
+
+اللوحة المعروضة هي [[history[move]]]. و «رجوع» بقت [[setMove(i)]]: مفيش حاجة بتتمسح ولا بتترجّع.
+
+**رجعت لحركة 2 ولعبت؟** اللي كان بعدها مبقاش حصل. [[history.slice(0, move + 1)]] بتاخد اللي لحد مكانك، وبعدها الحركة الجديدة.
+
+**و [[key={i}]]؟** درس «key» قال الترتيب مفتاح خطر. الخطر لما الصفوف تتبدّل أو تدخل واحدة في النص. الحركات بتتزوّد في الآخر وبتتقص من الآخر، فرقم 2 هي حركة 2 دايمًا.
+
+~~~bash
+git commit -am "history of moves and jumping back"
+~~~
+
+---
+
+## الخطوة ٤: اعمل الغلطة
+
+في [[Board]] شيل النسخة: [[squares.slice()]] تبقى [[squares]]. وفي [[App]] تحت [[xIsNext]] زوّد:
+
+~~~tsx
+console.log(history.map(board => board === history[0]))
+~~~
+
+**توقّع** قبل ما تلعب: بعد ٣ حركات، كام لوحة مختلفة في [[history]]؟
+
+~~~text آخر سطر في الـ Console بعد ٣ حركات
+squares           [true, true, true, true]
+squares.slice()   [true, false, false, false]
+~~~
+
+الأربعة نفس الـ array. كل حركة كتبت فيها، وحطّت **نفس العنوان** في القايمة تاني. فمهما رجعت، بتفتح نفس اللوحة. دي اللعبة اللي في أول الدرس.
+
+وفيه مكسب تاني للنسخة: عشان React تعرف «اتغيرت؟» كفاية [[===]] واحدة، بدل ما تقارن خانة خانة.
+
+رجّع [[slice()]] وامسح الـ [[console.log]]. [[git diff]] لازم يطلع فاضي.
+
+---
+
+## الخطوة ٥: راجع الـ state
+
+في اللعبة ٥ معلومات، واتنين بس state: [[history]] و [[move]]. اللوحة والدور والفايز محسوبين. الـ tutorial الرسمي بيحفظ [[xIsNext]] في state في نص الطريق، وآخر خطوة عنده إنه يشيلها لنفس السبب.
+
+~~~bash
+npm run lint
+npm run build
+~~~
+
+---
+
+## الخلاصة
+
+| عايز | اعمل |
+|---|---|
+| كذا component يجاوبوا سؤال واحد | البيانات عند أبوهم |
+| undo أو تاريخ | احفظ النسخ في array، ومعاها رقم المعروضة |
+| تكمّل بعد الرجوع | [[slice(0, move + 1)]] وبعدها الجديدة |
+| النسخ القديمة تفضل سليمة | [[slice()]] قبل أي كتابة |
+
+---
+
+## للرجوع: الـ Quick Start الرسمي عندك فين
+
+أول صفحة في وثائق React ملخص سريع لكل ده. لو فتحتها، كل عنوان فيها ليه درس هنا:
+
+| العنوان في [Quick Start](https://react.dev/learn) | الدرس |
+|---|---|
+| Creating and nesting components | «مقدمة React والـ Components» |
+| Writing markup with JSX | «JSX» |
+| Adding styles | «className و style» |
+| Displaying data | «JSX»: الأقواس [[{ }]] |
+| Conditional rendering | «conditional rendering» |
+| Rendering lists | «map في JSX» و«key» |
+| Responding to events | «events» |
+| Updating the screen | «useState» |
+| Using Hooks | «قواعد الـ hooks» |
+| Sharing data between components | «lifting state up» |
+| Next Steps | الدرس الجاي: «Thinking in React» |
+
+### والـ tutorial نفسه
+
+| جزء من [Tic-Tac-Toe](https://react.dev/learn/tutorial-tic-tac-toe) | هنا |
+|---|---|
+| Setup for the tutorial | التجهيز. هو بيشتغل في CodeSandbox، وإحنا في مشروع عندك |
+| Overview | الخطوة ١. و React Developer Tools في درس «VS Code و ESLint و DevTools» |
+| Completing the game | الخطوة ٢. هو بيحط الـ state في [[Board]]، وبعدين يطلّعها لـ [[Game]] عشان التاريخ |
+| Adding time travel | الخطوات ٣ و ٤ و ٥ |
+
+وفي آخره ٥ أفكار تكمّل بيهم. أربعة منهم في التمارين اللي تحت، والأخيرة في مشاريع الوحدة.`,
+          lines: [
+            R`كل اللوحات من أول اللعبة. بتبدأ بواحدة فاضية.`,
+            R`رقم اللوحة المعروضة دلوقتي.`,
+            R`محسوبة: اللوحة رقم [[move]].`,
+            R`محسوبة: الحركات الزوجية دورها X.`,
+            R`بتستقبل لوحة جديدة بعد الحركة.`,
+            R`اللي لحد مكانك، وبعده الجديدة. اللي كان بعدك بيتساب.`,
+            R`احفظ التاريخ الجديد.`,
+            R`واعرض آخر لوحة فيه.`,
+            R`قفلة الدالة.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**قبل ما تدوس:** في صندوق الخطوة ٣ لعبت ٥ حركات، ودست «حركة 2»، ولعبت حركة جديدة. (من الخطوة ٣)
+
+1. كام زرار في القايمة؟
+2. [[move]] بقت كام، والدور على مين؟
+3. نفس الأسئلة لو [[handlePlay]] كانت بتكتب [[history.concat([next])]] من غير الـ [[slice]]؟`,
+              done: R`إجاباتك مكتوبة، وبعدها جرّبت النسختين في الصندوق وقارنت.`,
+              sol: R`**1 و 2.** [[slice(0, 3)]] بتاخد البداية وحركة 1 وحركة 2، وبعدهم الجديدة: **٤ زراير**، و [[move]] = 3، والدور على O.
+
+**3.** [[history.concat([next])]] بتزوّد في آخر الستة: **٧ زراير**، و [[move]] = 6. اللوحة فيها ٣ علامات، والزرار اسمه «حركة 6»، والدور على **X** مع إن X هو اللي لسه لاعب.
+
+ولو دست «حركة 5» بعدها هتلاقي لعبة تانية خالص. التاريخ بقى فيه حكايتين ملزوقين، و [[move % 2]] مبقتش تعرف الدور.` },
+            { lvl: "تطبيق", t: R`**إنت فين دلوقتي؟** فكرتين من آخر الـ tutorial. الأولى: الحركة المعروضة تبقى كلام «إنت في حركة 3» (أو «إنت في البداية») بدل زرار. والتانية: لو اللوحة اتملت ومحدش كسب، [[status]] تبقى «تعادل». [[Board]] و [[getWinner]] جاهزين زي الدرس. (من الخطوة ٣ و ٥)`,
+              done: R`الحركة المعروضة بس كلام والباقي زراير. وبعد تعادل، لو رجعت حركة، الدور بيرجع يظهر.`,
+              work: { react: true, h: 330, file: "App.tsx",
+                start: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => (
+          <li key={i}>
+            <button onClick={() => setMove(i)}>{i === 0 ? 'البداية' : 'حركة ' + i}</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}`,
+                checks: [
+                  { say: R`في الأول «إنت في البداية» من غير زرار، وبعد حركتين «إنت في حركة 2» والباقي زراير`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); if (!text().includes('إنت في البداية') || b('البداية')) return false; await play([0, 4]); const li = $$('li'); return li.length === 3 && !!b('البداية') && !!b('حركة 1') && !b('حركة 2') && /إنت في حركة 2/.test(li[2].textContent)` },
+                  { say: R`ترجع لحركة 1: هي اللي بقت كلام، وحركة 2 بقت زرار`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); await play([0, 4]); await click(b('حركة 1')); return !b('حركة 1') && !!b('حركة 2') && /إنت في حركة 1/.test($$('li')[1].textContent) && sq(4).textContent === ''` },
+                  { say: R`لوحة مليانة من غير فايز: «تعادل»، ولما ترجع حركة الدور بيرجع`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); await play([0, 1, 2, 4, 3, 5, 7, 6]); if (text('h3').includes('تعادل')) return false; await play([8]); if (!text('h3').includes('تعادل') || text('h3').includes('الدور')) return false; await click(b('حركة 8')); return !text('h3').includes('تعادل') && text('h3').includes('الدور على X')` },
+                  { say: R`آخر مربع كسّب X: «كسب X» مش «تعادل»`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); await play([0, 3, 1, 4, 5, 6, 7, 8, 2]); return text('h3').includes('كسب X') && !text().includes('تعادل')` }
+                ],
+                bad: [
+                  { why: "التعادل قبل الفايز: آخر حركة كسّبت واتكتب تعادل", code: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+
+  let status = 'الدور على ' + (xIsNext ? 'X' : 'O')
+  if (squares.every(Boolean)) status = 'تعادل'
+  else if (winner) status = 'كسب ' + winner
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => {
+          const name = i === 0 ? 'البداية' : 'حركة ' + i
+          return <li key={i}>{i === move ? 'إنت في ' + name : <button onClick={() => setMove(i)}>{name}</button>}</li>
+        })}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}` },
+                  { why: "التعادل من طول التاريخ: بيفضل مكتوب بعد الرجوع", code: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+
+  let status = 'الدور على ' + (xIsNext ? 'X' : 'O')
+  if (winner) status = 'كسب ' + winner
+  else if (history.length === 10) status = 'تعادل'
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => {
+          const name = i === 0 ? 'البداية' : 'حركة ' + i
+          return <li key={i}>{i === move ? 'إنت في ' + name : <button onClick={() => setMove(i)}>{name}</button>}</li>
+        })}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}` },
+                  { why: "آخر حركة هي اللي كلام، مش المعروضة", code: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+
+  let status = 'الدور على ' + (xIsNext ? 'X' : 'O')
+  if (winner) status = 'كسب ' + winner
+  else if (squares.every(Boolean)) status = 'تعادل'
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => {
+          const name = i === 0 ? 'البداية' : 'حركة ' + i
+          return <li key={i}>{i === history.length - 1 ? 'إنت في ' + name : <button onClick={() => setMove(i)}>{name}</button>}</li>
+        })}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}` },
+                  { why: "الزرار اتقفل بدل ما يبقى كلام", code: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+
+  let status = 'الدور على ' + (xIsNext ? 'X' : 'O')
+  if (winner) status = 'كسب ' + winner
+  else if (squares.every(Boolean)) status = 'تعادل'
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => {
+          const name = i === 0 ? 'البداية' : 'حركة ' + i
+          return <li key={i}><button disabled={i === move} onClick={() => setMove(i)}>{name}</button></li>
+        })}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+
+  let status = 'الدور على ' + (xIsNext ? 'X' : 'O')
+  if (winner) status = 'كسب ' + winner
+  else if (!squares.includes(null)) status = 'تعادل'
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => {
+          const name = i === 0 ? 'البداية' : 'حركة ' + i
+          return <li key={i}>
+            {i === move && <b>إنت في {name}</b>}
+            {i !== move && <button onClick={() => setMove(i)}>{name}</button>}
+          </li>
+        })}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}`,
+                  R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+
+  let status = 'الدور على ' + (xIsNext ? 'X' : 'O')
+  if (winner) status = 'كسب ' + winner
+  else if (move === 9) status = 'تعادل'
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => {
+          const name = i === 0 ? 'البداية' : 'حركة ' + i
+          return <li key={i}>{i === move ? 'إنت في ' + name : <button onClick={() => setMove(i)}>{name}</button>}</li>
+        })}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}`]
+              },
+              sol: R`~~~react 330 الحل App.tsx
+import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+
+  let status = 'الدور على ' + (xIsNext ? 'X' : 'O')
+  if (winner) status = 'كسب ' + winner
+  else if (squares.every(Boolean)) status = 'تعادل'
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => {
+          const name = i === 0 ? 'البداية' : 'حركة ' + i
+          return <li key={i}>{i === move ? 'إنت في ' + name : <button onClick={() => setMove(i)}>{name}</button>}</li>
+        })}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}
+~~~
+
+ولا state جديدة. «إنت فين» هي [[i === move]]، والتعادل محسوب من اللوحة المعروضة.
+
+**الغلطة الشائعة:** [[history.length === 10]] للتعادل. بترجع لحركة 5 والتاريخ لسه طوله 10، فتفضل مكتوبة على لوحة نصها فاضي. اسأل [[squares]]، دي اللي قدام المستخدم.
+
+والترتيب مهم: لوحة مليانة وفيها فايز، فاسأل عن الفايز الأول.` },
+            { lvl: "تطبيق", t: R`**الأحدث فوق:** زرار «اقلب الترتيب» بيقلب قايمة الحركات، ودوسة تانية بترجّعها. كل زرار يفضل يودّي لحركته. القلب في ترتيب العناصر نفسه، مش CSS. (من الخطوة ٣ و ٤، ودرس «arrays في الـ state»)`,
+              done: R`بعد ٣ حركات والقلب: «حركة 3» أول واحدة، ودوسة على «حركة 1» بتفتح لوحة فيها علامة واحدة. والعب بعدها عادي.`,
+              work: { react: true, h: 330, file: "App.tsx",
+                start: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => (
+          <li key={i}>
+            <button onClick={() => setMove(i)}>{i === 0 ? 'البداية' : 'حركة ' + i}</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}`,
+                checks: [
+                  { say: R`٣ حركات وقلب: حركة 3، 2، 1، البداية. ودوسة تانية بترجّعها`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const l = () => $$('li').map(x => x.textContent.replace(/\s+/g, ' ').trim()).join('|'), t = () => $$('button').find(x => x.textContent.includes('اقلب')); if (!t()) return false; await play([0, 4, 8]); await click(t()); if (l() !== 'حركة 3|حركة 2|حركة 1|البداية') return false; await click(t()); return l() === 'البداية|حركة 1|حركة 2|حركة 3'` },
+                  { say: R`القلب مبيغيّرش اللوحة ولا الدور`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const t = () => $$('button').find(x => x.textContent.includes('اقلب')), all = () => $$('.square').map(x => x.textContent || '-').join('') + text('h3'); if (!t()) return false; await play([0, 4, 8]); const was = all(); await click(t()); return all() === was && was.startsWith('X---O---X')` },
+                  { say: R`والقايمة مقلوبة، كل زرار بيفتح حركته`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const t = () => $$('button').find(x => x.textContent.includes('اقلب')), all = () => $$('.square').map(x => x.textContent || '-').join(''); if (!t()) return false; await play([0, 4, 8]); await click(t()); await click(b('حركة 1')); if (all() !== 'X--------') return false; await click(b('حركة 3')); return all() === 'X---O---X'` },
+                  { say: R`والقايمة مقلوبة، الحركة الجديدة بتطلع أول واحدة، والرجوع واللعب شغالين`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const t = () => $$('button').find(x => x.textContent.includes('اقلب')); if (!t()) return false; await play([0, 4]); await click(t()); await play([8]); if (!$$('li')[0].textContent.includes('حركة 3')) return false; await click(b('حركة 1')); await play([2]); return $$('li').map(x => x.textContent.replace(/\s+/g, ' ').trim()).join('|') === 'حركة 2|حركة 1|البداية' && $$('.square').map(x => x.textContent || '-').join('') === 'X-O------' && text('h3').includes('X')` }
+                ],
+                bad: [
+                  { why: "reverse على history نفسها: التاريخ اتقلب واللوحة معاه", code: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const [isNewestFirst, setIsNewestFirst] = useState(false)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <section>
+        <button onClick={() => {
+          setIsNewestFirst(!isNewestFirst)
+          setHistory(history.reverse())
+        }}>اقلب الترتيب</button>
+        <ul>
+          {history.map((_, i) => (
+            <li key={i}>
+              <button onClick={() => setMove(i)}>{i === 0 ? 'البداية' : 'حركة ' + i}</button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}` },
+                  { why: "نسخة مقلوبة، والرقم من مكانه الجديد: الأسامي متقلبتش", code: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const [isNewestFirst, setIsNewestFirst] = useState(false)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+  const shown = isNewestFirst ? [...history].reverse() : history
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <section>
+        <button onClick={() => setIsNewestFirst(!isNewestFirst)}>اقلب الترتيب</button>
+        <ul>
+          {shown.map((_, i) => (
+            <li key={i}>
+              <button onClick={() => setMove(i)}>{i === 0 ? 'البداية' : 'حركة ' + i}</button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}` },
+                  { why: "الاسم اتقلب والضغطة لأ: كل زرار بيفتح حركة غيره", code: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const [isNewestFirst, setIsNewestFirst] = useState(false)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+  const order = history.map((_, i) => i)
+  if (isNewestFirst) order.reverse()
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <section>
+        <button onClick={() => setIsNewestFirst(!isNewestFirst)}>اقلب الترتيب</button>
+        <ul>
+          {order.map((i, at) => (
+            <li key={i}>
+              <button onClick={() => setMove(at)}>{i === 0 ? 'البداية' : 'حركة ' + i}</button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}` },
+                  { why: "قلب بـ CSS: العناصر زي ما هي", code: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const [isNewestFirst, setIsNewestFirst] = useState(false)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+  const order = history.map((_, i) => i)
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <section>
+        <button onClick={() => setIsNewestFirst(!isNewestFirst)}>اقلب الترتيب</button>
+        <ul style={{ display: 'flex', flexDirection: isNewestFirst ? 'column-reverse' : 'column' }}>
+          {order.map(i => (
+            <li key={i}>
+              <button onClick={() => setMove(i)}>{i === 0 ? 'البداية' : 'حركة ' + i}</button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}` },
+                  { why: "الترتيب نسخة في state من لحظة القلب: الحركة الجديدة مبتظهرش", code: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const [isNewestFirst, setIsNewestFirst] = useState(false)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+  const [order, setOrder] = useState([0])
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <section>
+        <button onClick={() => {
+          setIsNewestFirst(!isNewestFirst)
+          setOrder(history.map((_, i) => (isNewestFirst ? i : history.length - 1 - i)))
+        }}>اقلب الترتيب</button>
+        <ul>
+          {order.map(i => (
+            <li key={i}>
+              <button onClick={() => setMove(i)}>{i === 0 ? 'البداية' : 'حركة ' + i}</button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const [isNewestFirst, setIsNewestFirst] = useState(false)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+  const items = history.map((_, i) => (
+    <li key={i}>
+      <button onClick={() => setMove(i)}>{i === 0 ? 'البداية' : 'حركة ' + i}</button>
+    </li>
+  ))
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <section>
+        <button onClick={() => setIsNewestFirst(!isNewestFirst)}>اقلب الترتيب</button>
+        <ul>
+          {isNewestFirst ? items.toReversed() : items}
+        </ul>
+      </section>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}`,
+                  R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const [isNewestFirst, setIsNewestFirst] = useState(false)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+  const order = history.map((_, i) => i)
+  if (isNewestFirst) order.sort((a, b) => b - a)
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <section>
+        <button onClick={() => setIsNewestFirst(!isNewestFirst)}>اقلب الترتيب: {isNewestFirst ? 'الأحدث فوق' : 'الأقدم فوق'}</button>
+        <ul>
+          {order.map(i => (
+            <li key={i}>
+              <button onClick={() => setMove(i)}>{i === 0 ? 'البداية' : 'حركة ' + i}</button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}`]
+              },
+              sol: R`~~~react 330 الحل App.tsx
+import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const [isNewestFirst, setIsNewestFirst] = useState(false)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+  const order = history.map((_, i) => i)
+  if (isNewestFirst) order.reverse()
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <section>
+        <button onClick={() => setIsNewestFirst(!isNewestFirst)}>اقلب الترتيب</button>
+        <ul>
+          {order.map(i => (
+            <li key={i}>
+              <button onClick={() => setMove(i)}>{i === 0 ? 'البداية' : 'حركة ' + i}</button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}
+~~~
+
+[[order]] أرقام الحركات، ولسه معمولة في الرسمة دي، فـ [[reverse()]] عليها مبيلمسش الـ state. كل صف شايل رقم حركته، مش مكانه.
+
+**الغلطة الشائعة:** [[setHistory(history.reverse())]]. الأسامي هتفضل زي ما هي، واللوحة هي اللي هتتغير، لأن [[history[move]]] بقت حاجة تانية.
+
+وتقلب نسخة وتاخد [[i]] من [[map]] عليها: [[i]] هي المكان الجديد، فالقايمة هتبان مش مقلوبة أصلًا.` },
+            { lvl: "تطبيق", t: R`**رجوع وتقدّم في طلب:** نفس فكرة اللعبة في شاشة عادية. وصّل «رجوع» و«تقدّم»: كل دوسة خطوة، والزرار مقفول لو مفيش خطوة. طلب جديد بعد الرجوع بيلغي اللي كان قدام. (من الخطوة ٣)`,
+              done: R`كشري، عصير، فضّي، وبعدها رجوع: الاتنين رجعوا. رجوع كمان وعصير تاني: «تقدّم» اتقفل.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [order, setOrder] = useState({ koshari: 0, juice: 0 })
+
+  return (
+    <main>
+      <button>رجوع</button> <button>تقدّم</button>
+      <h3>كشري {order.koshari}، عصير {order.juice}</h3>
+      <button onClick={() => setOrder({ ...order, koshari: order.koshari + 1 })}>ضيف كشري</button>{' '}
+      <button onClick={() => setOrder({ ...order, juice: order.juice + 1 })}>ضيف عصير</button>{' '}
+      <button onClick={() => setOrder({ koshari: 0, juice: 0 })}>فضّي</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`أول ما تفتح الاتنين مقفولين. وبعد إضافة «رجوع» بيفتح ويرجّعها`, run: R`const b = t => $$('button').find(x => x.textContent.includes(t)), n = () => (text('h3').match(/\d+/g) || []).join(); if (!b('رجوع').disabled || !b('تقد').disabled) return false; await click(b('كشري')); if (n() !== '1,0' || b('رجوع').disabled) return false; await click(b('رجوع')); return n() === '0,0' && b('رجوع').disabled && !b('تقد').disabled` },
+                  { say: R`«فضّي» بترجع فيها زي أي خطوة`, run: R`const b = t => $$('button').find(x => x.textContent.includes(t)), n = () => (text('h3').match(/\d+/g) || []).join(); await click(b('كشري')); await click(b('عصير')); await click(b('عصير')); await click(b('فضّي')); if (n() !== '0,0') return false; await click(b('رجوع')); return n() === '1,2'` },
+                  { say: R`٣ خطوات ورا وواحدة قدام: كل محطة بأرقامها`, run: R`const b = t => $$('button').find(x => x.textContent.includes(t)), n = () => (text('h3').match(/\d+/g) || []).join(); for (const t of ['كشري', 'عصير', 'كشري']) await click(b(t)); const seen = [n()]; for (let i = 0; i < 3; i++) { await click(b('رجوع')); seen.push(n()) } await click(b('تقد')); seen.push(n()); return seen.join(' ') === '2,1 1,1 1,0 0,0 1,0'` },
+                  { say: R`رجوع وبعده طلب جديد: «تقدّم» مقفول، و«رجوع» بيوصل للي قبله على طول`, run: R`const b = t => $$('button').find(x => x.textContent.includes(t)), n = () => (text('h3').match(/\d+/g) || []).join(); for (const t of ['كشري', 'كشري', 'كشري']) await click(b(t)); await click(b('رجوع')); await click(b('رجوع')); await click(b('عصير')); if (n() !== '1,1' || !b('تقد').disabled) return false; await click(b('رجوع')); return n() === '1,0' && !b('تقد').disabled` }
+                ],
+                bad: [
+                  { why: "من غير slice: القديم فاضل في النص بعد الرجوع", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [history, setHistory] = useState([{ koshari: 0, juice: 0 }])
+  const [step, setStep] = useState(0)
+  const order = history[step]
+
+  function handleChange(next) {
+    const kept = [...history, next]
+    setHistory(kept)
+    setStep(kept.length - 1)
+  }
+
+  return (
+    <main>
+      <button disabled={step === 0} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+      <button disabled={step === history.length - 1} onClick={() => setStep(step + 1)}>تقدّم</button>
+      <h3>كشري {order.koshari}، عصير {order.juice}</h3>
+      <button onClick={() => handleChange({ ...order, koshari: order.koshari + 1 })}>ضيف كشري</button>{' '}
+      <button onClick={() => handleChange({ ...order, juice: order.juice + 1 })}>ضيف عصير</button>{' '}
+      <button onClick={() => handleChange({ koshari: 0, juice: 0 })}>فضّي</button>
+    </main>
+  )
+}` },
+                  { why: "بيعدّل نفس الـ object ويحطه في التاريخ: كل الخطوات واحدة", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [history, setHistory] = useState([{ koshari: 0, juice: 0 }])
+  const [step, setStep] = useState(0)
+  const order = history[step]
+
+  function handleChange(next) {
+    const kept = [...history.slice(0, step + 1), Object.assign(order, next)]
+    setHistory(kept)
+    setStep(kept.length - 1)
+  }
+
+  return (
+    <main>
+      <button disabled={step === 0} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+      <button disabled={step === history.length - 1} onClick={() => setStep(step + 1)}>تقدّم</button>
+      <h3>كشري {order.koshari}، عصير {order.juice}</h3>
+      <button onClick={() => handleChange({ ...order, koshari: order.koshari + 1 })}>ضيف كشري</button>{' '}
+      <button onClick={() => handleChange({ ...order, juice: order.juice + 1 })}>ضيف عصير</button>{' '}
+      <button onClick={() => handleChange({ koshari: 0, juice: 0 })}>فضّي</button>
+    </main>
+  )
+}` },
+                  { why: "الرجوع بيمسح الخطوة: مفيش تقدّم", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [history, setHistory] = useState([{ koshari: 0, juice: 0 }])
+  const [step, setStep] = useState(0)
+  const order = history[step]
+
+  function handleChange(next) {
+    const kept = [...history.slice(0, step + 1), next]
+    setHistory(kept)
+    setStep(kept.length - 1)
+  }
+
+  return (
+    <main>
+      <button disabled={step === 0} onClick={() => {
+        setHistory(history.slice(0, step))
+        setStep(step - 1)
+      }}>رجوع</button>{' '}
+      <button disabled={step === history.length - 1} onClick={() => setStep(step + 1)}>تقدّم</button>
+      <h3>كشري {order.koshari}، عصير {order.juice}</h3>
+      <button onClick={() => handleChange({ ...order, koshari: order.koshari + 1 })}>ضيف كشري</button>{' '}
+      <button onClick={() => handleChange({ ...order, juice: order.juice + 1 })}>ضيف عصير</button>{' '}
+      <button onClick={() => handleChange({ koshari: 0, juice: 0 })}>فضّي</button>
+    </main>
+  )
+}` },
+                  { why: "بيقص واحدة زيادة: آخر خطوة بتضيع", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [history, setHistory] = useState([{ koshari: 0, juice: 0 }])
+  const [step, setStep] = useState(0)
+  const order = history[step]
+
+  function handleChange(next) {
+    const kept = [...history.slice(0, step || 1), next]
+    setHistory(kept)
+    setStep(kept.length - 1)
+  }
+
+  return (
+    <main>
+      <button disabled={step === 0} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+      <button disabled={step === history.length - 1} onClick={() => setStep(step + 1)}>تقدّم</button>
+      <h3>كشري {order.koshari}، عصير {order.juice}</h3>
+      <button onClick={() => handleChange({ ...order, koshari: order.koshari + 1 })}>ضيف كشري</button>{' '}
+      <button onClick={() => handleChange({ ...order, juice: order.juice + 1 })}>ضيف عصير</button>{' '}
+      <button onClick={() => handleChange({ koshari: 0, juice: 0 })}>فضّي</button>
+    </main>
+  )
+}` },
+                  { why: "الزراير مش بتتقفل: خطوة قبل البداية بتوقّع الصفحة", code: R`import { useState } from 'react'
+
+export default function App() {
+  const [history, setHistory] = useState([{ koshari: 0, juice: 0 }])
+  const [step, setStep] = useState(0)
+  const order = history[step]
+
+  function handleChange(next) {
+    const kept = [...history.slice(0, step + 1), next]
+    setHistory(kept)
+    setStep(kept.length - 1)
+  }
+
+  return (
+    <main>
+      <button onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+      <button disabled={step === history.length - 1} onClick={() => setStep(step + 1)}>تقدّم</button>
+      <h3>كشري {order.koshari}، عصير {order.juice}</h3>
+      <button onClick={() => handleChange({ ...order, koshari: order.koshari + 1 })}>ضيف كشري</button>{' '}
+      <button onClick={() => handleChange({ ...order, juice: order.juice + 1 })}>ضيف عصير</button>{' '}
+      <button onClick={() => handleChange({ koshari: 0, juice: 0 })}>فضّي</button>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+export default function App() {
+  const [past, setPast] = useState([])
+  const [order, setOrder] = useState({ koshari: 0, juice: 0 })
+  const [future, setFuture] = useState([])
+
+  function handleChange(next) {
+    setPast([...past, order])
+    setOrder(next)
+    setFuture([])
+  }
+
+  function handleUndo() {
+    setFuture([order, ...future])
+    setOrder(past.at(-1))
+    setPast(past.slice(0, -1))
+  }
+
+  function handleRedo() {
+    setPast([...past, order])
+    setOrder(future[0])
+    setFuture(future.slice(1))
+  }
+
+  return (
+    <main>
+      <button disabled={past.length === 0} onClick={handleUndo}>رجوع</button>
+      <button disabled={future.length === 0} onClick={handleRedo}>تقدّم</button>
+      <h3>كشري {order.koshari}، عصير {order.juice}</h3>
+      <button onClick={() => handleChange({ ...order, koshari: order.koshari + 1 })}>ضيف كشري</button>
+      <button onClick={() => handleChange({ ...order, juice: order.juice + 1 })}>ضيف عصير</button>
+      <button onClick={() => handleChange({ koshari: 0, juice: 0 })}>فضّي</button>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+export default function App() {
+  const [history, setHistory] = useState([{ koshari: 0, juice: 0 }])
+  const [step, setStep] = useState(0)
+  const order = history[step]
+
+  function handleChange(next) {
+    const kept = [...history.slice(0, step + 1), next]
+    setHistory(kept)
+    setStep(step + 1)
+  }
+
+  return (
+    <main>
+      <button disabled={step === 0} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+      <button disabled={!history[step + 1]} onClick={() => setStep(step + 1)}>تقدّم</button>
+      <h3>كشري {order.koshari}، عصير {order.juice}</h3>
+      <button onClick={() => handleChange({ ...order, koshari: order.koshari + 1 })}>ضيف كشري</button>{' '}
+      <button onClick={() => handleChange({ ...order, juice: order.juice + 1 })}>ضيف عصير</button>{' '}
+      <button onClick={() => handleChange({ koshari: 0, juice: 0 })}>فضّي</button>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 230 الحل App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [history, setHistory] = useState([{ koshari: 0, juice: 0 }])
+  const [step, setStep] = useState(0)
+  const order = history[step]
+
+  function handleChange(next) {
+    const kept = [...history.slice(0, step + 1), next]
+    setHistory(kept)
+    setStep(kept.length - 1)
+  }
+
+  return (
+    <main>
+      <button disabled={step === 0} onClick={() => setStep(step - 1)}>رجوع</button>{' '}
+      <button disabled={step === history.length - 1} onClick={() => setStep(step + 1)}>تقدّم</button>
+      <h3>كشري {order.koshari}، عصير {order.juice}</h3>
+      <button onClick={() => handleChange({ ...order, koshari: order.koshari + 1 })}>ضيف كشري</button>{' '}
+      <button onClick={() => handleChange({ ...order, juice: order.juice + 1 })}>ضيف عصير</button>{' '}
+      <button onClick={() => handleChange({ koshari: 0, juice: 0 })}>فضّي</button>
+    </main>
+  )
+}
+~~~
+
+الدوال التلاتة مبتغيّرش الطلب: بتبعت الشكل الجديد لـ [[handleChange]]. فأي زرار تزوّده بكرة هيترجع فيه لوحده.
+
+**الغلطة الشائعة:** «رجوع» تطرح واحد. بتنفع مع «ضيف»، ومع «فضّي» مش عارفة ترجّع إيه. التاريخ بيحفظ **الشكل**، مش العملية.
+
+حل تاني سليم: ٣ states ([[past]] و [[order]] و [[future]]). كل زرار بيلمس التلاتة، والرقم الواحد أسهل.` },
+            { lvl: "تحدي", t: R`**الحركة دي كانت فين؟** اسم كل حركة يبقى «حركة 2: O في صف 1، عمود 3». الصفوف من فوق، والعواميد من أول الصف، والعد من 1. (من الخطوة ٣، و«derived state»)`,
+              done: R`بعد أول حركة في النص: «حركة 1: X في صف 2، عمود 2». ولو رجعت ولعبت في مكان تاني، الاسم بيبقى بتاع الجديدة.`,
+              work: { react: true, h: 330, file: "App.tsx",
+                start: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => (
+          <li key={i}>
+            <button onClick={() => setMove(i)}>{i === 0 ? 'البداية' : 'حركة ' + i}</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}`,
+                checks: [
+                  { say: R`أول حركة في النص: X في صف 2، عمود 2. والتانية في آخر الصف الأول: O في صف 1، عمود 3`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const n = i => ($$('li')[i]?.textContent.match(/\d+|[XO]/g) || []).join(); await play([4, 2]); return n(1) === '1,X,2,2' && n(2) === '2,O,1,3' && $$('li')[0].textContent.includes('البداية')` },
+                  { say: R`التسع مربعات كلهم بصفهم وعمودهم`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const n = i => ($$('li')[i]?.textContent.match(/\d+|[XO]/g) || []).slice(2).join(''), l = [0, 1, 2, 4, 3, 5, 7, 6, 8]; await play(l); return $$('li').length === 10 && l.every((k, i) => n(i + 1) === '' + (Math.floor(k / 3) + 1) + (k % 3 + 1))` },
+                  { say: R`رجوع ولعب في مكان تاني: الاسم بتاع الحركة الجديدة، والقديمة راحت`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const n = i => ($$('li')[i]?.textContent.match(/\d+|[XO]/g) || []).join(); await play([4, 2, 6]); await click($$('li button')[1]); await play([8]); return $$('li').length === 3 && n(1) === '1,X,2,2' && n(2) === '2,O,3,3'` },
+                  { say: R`الرجوع بس مبيغيّرش الأسامي، وكل زرار لسه بيفتح حركته`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const all = () => $$('li').map(x => x.textContent.trim()).join('|'); await play([4, 2, 6]); const was = all(); if (!was.includes('صف')) return false; await click($$('li button')[1]); return all() === was && $$('.square').map(x => x.textContent || '-').join('') === '----X----'` }
+                ],
+                bad: [
+                  { why: "الصف والعمود معكوسين", code: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+
+  function getName(i: number) {
+    if (i === 0) return 'البداية'
+    const at = history[i].findIndex((cell, k) => cell !== history[i - 1][k])
+    return 'حركة ' + i + ': ' + history[i][at] + ' في صف ' + ((at % 3) + 1) + '، عمود ' + (Math.floor(at / 3) + 1)
+  }
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => (
+          <li key={i}>
+            <button onClick={() => setMove(i)}>{getName(i)}</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}` },
+                  { why: "العد من صفر", code: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+
+  function getName(i: number) {
+    if (i === 0) return 'البداية'
+    const at = history[i].findIndex((cell, k) => cell !== history[i - 1][k])
+    return 'حركة ' + i + ': ' + history[i][at] + ' في صف ' + (Math.floor(at / 3)) + '، عمود ' + (at % 3)
+  }
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => (
+          <li key={i}>
+            <button onClick={() => setMove(i)}>{getName(i)}</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}` },
+                  { why: "بيقارن باللوحة المعروضة بدل اللي قبل الحركة: الأسامي بتتغير مع الرجوع", code: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+
+  function getName(i: number) {
+    if (i === 0) return 'البداية'
+    const at = history[i].findIndex((cell, k) => cell !== squares[k])
+    return 'حركة ' + i + ': ' + history[i][at] + ' في صف ' + (Math.floor(at / 3) + 1) + '، عمود ' + ((at % 3) + 1)
+  }
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => (
+          <li key={i}>
+            <button onClick={() => setMove(i)}>{getName(i)}</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}` },
+                  { why: "المكان في state لوحدها محدش بيقصّها بعد الرجوع", code: R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const [places, setPlaces] = useState<number[]>([])
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+
+  function getName(i: number) {
+    if (i === 0) return 'البداية'
+    const at = places[i - 1]
+    return 'حركة ' + i + ': ' + history[i][at] + ' في صف ' + (Math.floor(at / 3) + 1) + '، عمود ' + ((at % 3) + 1)
+  }
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setPlaces([...places, next.findIndex((cell, k) => cell !== squares[k])])
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => (
+          <li key={i}>
+            <button onClick={() => setMove(i)}>{getName(i)}</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+
+  function getName(i: number) {
+    if (i === 0) return 'البداية'
+    let at = 0
+    while (history[i][at] === history[i - 1][at]) at += 1
+    const col = (at % 3) + 1
+    const row = (at - col + 1) / 3 + 1
+    return $__btحركة $__{i}: $__{i % 2 ? 'X' : 'O'} في صف $__{row}، عمود $__{col}$__bt
+  }
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => (
+          <li key={i}>
+            <button onClick={() => setMove(i)}>{getName(i)}</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}`,
+                  R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const [places, setPlaces] = useState<number[]>([])
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+
+  function getName(i: number) {
+    if (i === 0) return 'البداية'
+    const at = places[i - 1]
+    return 'حركة ' + i + ': ' + history[i][at] + ' في صف ' + (Math.floor(at / 3) + 1) + '، عمود ' + ((at % 3) + 1)
+  }
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setPlaces([...places.slice(0, move), next.findIndex((cell, k) => cell !== squares[k])])
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => (
+          <li key={i}>
+            <button onClick={() => setMove(i)}>{getName(i)}</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}`]
+              },
+              sol: R`~~~react 330 الحل App.tsx
+import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+  const status = winner ? 'كسب ' + winner : 'الدور على ' + (xIsNext ? 'X' : 'O')
+
+  function getName(i: number) {
+    if (i === 0) return 'البداية'
+    const at = history[i].findIndex((cell, k) => cell !== history[i - 1][k])
+    return 'حركة ' + i + ': ' + history[i][at] + ' في صف ' + (Math.floor(at / 3) + 1) + '، عمود ' + ((at % 3) + 1)
+  }
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => (
+          <li key={i}>
+            <button onClick={() => setMove(i)}>{getName(i)}</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}
+~~~
+
+المعلومة موجودة من غير ما نحفظها: كل لوحة بتفرق عن اللي قبلها في مربع واحد. [[findIndex]] بتجيبه، والقسمة على 3 بتديك الصف والباقي بيديك العمود.
+
+**الغلطة الشائعة:** array تانية للأماكن. بتشتغل لحد أول رجوع، وبعدها لازم تتقص زي [[history]] بالظبط: نسختين لازم يمشوا سوا.` }
+          ],
+          sol: R`٣ زراير: البداية، وحركة 1، وحركة 2 الجديدة. التلاتة القدام اتقصّوا بـ [[slice(0, 2)]]. حركة 1 كانت X، فالجديدة O، والدور بعدها على X لأن [[move]] بقت 2.`,
+          ref: [{ t: "React: Tutorial: Tic-Tac-Toe", url: "https://react.dev/learn/tutorial-tic-tac-toe" }, { t: "React: Quick Start", url: "https://react.dev/learn" }]
         }
       ]
     }
