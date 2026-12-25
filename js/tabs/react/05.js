@@ -8,167 +8,878 @@ MORE("react", [
         {
           cmd: "lifting state up",
           title: "اتنين components محتاجين نفس القيمة",
-          desc: R`لو component محتاج state، و component تاني جنبه محتاج نفس القيمة، ارفع الـ state لأقرب أب مشترك. الأب يملك القيمة ويبعتها للاتنين props، ويبعت دالة التغيير للي بيعدّل.
+          learn: R`تخلّي مكانين على الشاشة ميختلفوش أبدًا: تنقل الـ state لأقرب أب بينهم، وتبعتها تحت props، وتستقبل التغيير بدالة. وتعرف إمتى الرفع بيغيّر شكل الـ state نفسها.`,
+          out: R`خانتين جنيه ودولار، أي واحدة تكتب فيها التانية بتتحسب.`,
+          pre: [{ to: "react/controlled input", why: R`[[value]] ومعاها [[onChange]]` }, { to: "react/events", why: R`الابن بيبلّغ بـ [[onX]]، والأب بيقرر` }],
+          desc: R`لما اتنين components محتاجين نفس القيمة، القيمة بتعيش عند أقرب أب فوقهم هما الاتنين، وهو بيبعتها لكل واحد prop. النقلة دي اسمها lifting state up، وهتعملها هنا في ٣ خطوات على خانتين بيختلفوا قدامك.`,
+          example: R`import { useState } from 'react'
 
-كده فيه مصدر حقيقة واحد، والاتنين دايمًا متفقين. البيانات بتنزل كـ props، والتغييرات بتطلع كـ callbacks.`,
-          example: R`const FilterBar = ({ query, onQueryChange }: { query: string; onQueryChange: (q: string) => void }) =>
-  <input value={query} onChange={e => onQueryChange(e.target.value)} placeholder="Search" />
-function ProductList({ query }: { query: string }) {
-  const visible = PRODUCTS.filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
-  return <ul>{visible.map(p => <li key={p.id}>{p.name}</li>)}</ul>
+const services = ['كشف', 'تنضيف', 'متابعة', 'تنضيف عميق']
+
+function SearchBox({ query, onQueryChange }) {
+  return <input aria-label="دوّر على خدمة" value={query} onChange={e => onQueryChange(e.target.value)} />
 }
-export default function Shop() {
+
+function ServiceList({ query }) {
+  const found = services.filter(name => name.includes(query.trim()))
+  return <ul>{found.map(name => <li key={name}>{name}</li>)}</ul>
+}
+
+export default function App() {
   const [query, setQuery] = useState('')
   return (
     <main>
-      <FilterBar query={query} onQueryChange={setQuery} />
-      <ProductList query={query} />
+      <SearchBox query={query} onQueryChange={setQuery} />
+      <ServiceList query={query} />
     </main>
   )
 }`,
-          try: R`عرّف [[PRODUCTS]] كـ array فيها ٥ منتجات بـ id و name. بعدين جرّب تحط [[useState]] جوه FilterBar بدل Shop، وشوف إن ProductList مبقاش يعرف حاجة.`,
+          try: R`اكتب «تنضيف»: القايمة بقت اتنين. انقل سطر [[useState]] من [[App]] لـ [[SearchBox]]، وشيل القيمتين من الـ props. قبل ما تكتب، قول: الخانة هتشتغل؟ والقايمة؟`,
           flag: "script",
           deep: {
-            why: "الإخوات مبيكلموش بعض في React. البيانات بتمشي في اتجاه واحد من فوق لتحت. فلو اتنين محتاجين نفس القيمة، لازم تبقى عند حد فوقهم الاتنين. ولو كل واحد عمل نسخة لنفسه، هيختلفوا أول ما واحد يتغير.",
-            how: R`الخطوات: شيل الـ state من الابن، وحطها في الأب، وابعت القيمة للابن كـ prop، وابعت دالة يناديها لما عايز يغيّر. كده الابن بقى «controlled» من الأب، زي الـ input بالظبط.
-
-تختار الأب إزاي؟ شوف كل الـ components اللي بتقرا القيمة، وأقرب أب مشترك ليهم هو المكان. متطلعش أعلى من كده من غير سبب.
-
-والعكس مهم كمان (state colocation): لو قيمة component واحد بس اللي بيستخدمها، خليها عنده. كل state في أب عالي معناها إن تغييرها بيعمل render لكل اللي تحته. dropdown مفتوح ولا لأ مكانه جوه الـ dropdown، مش في App.
-
-ولما الأب المشترك يبقى بعيد أوي والقيمة بتعدّي على مستويات كتير مبتستخدمهاش (prop drilling)، الحلول بالترتيب: composition (تبعت JSX جاهز)، وبعدين context، وبعدين store زي Zustand. كلهم في المستوى التاني.`,
-            when: "فلتر وجدول، أو تابات ومحتوى، أو فورم من كذا خطوة، أو أي حتتين في الشاشة لازم يفضلوا متزامنين.",
-            mistakes: R`نسختين من نفس القيمة في مكانين، و [[useEffect]] بيحاول يزامنهم: هيفضلوا يتلخبطوا. وترفع كل حاجة لـ store عام «احتياطي» فكل تغيير صغير يعيد رسم نص التطبيق. والتسمية: الـ prop اسمها [[onQueryChange]] (حدث حصل)، مش [[setQuery]]، عشان الابن ميعرفش الأب بيخزّن إزاي.`
+            why: R`الإخوات مبيشوفوش بعض: البيانات بتنزل من الأب لابنه بس. فالقيمة اللي محتاجها اتنين لازم تبقى فوقهم. ولو كل واحد مسك نسخة، هيتفقوا لحد أول تغيير.`,
+            how: R`الابن بينادي دالة الأب، والأب بيعمل set عنده، فبيترسم هو واللي تحته، وكل ابن بيستلم القيمة الجديدة في نفس الرسمة. مفيش لحظة واحد فيهم فيها قديم والتاني جديد.`,
+            when: R`فلتر وقايمة، وقايمة وتفاصيلها، و«واحد بس مفتوح»، ومجموع ليه حد أقصى موزّع على كذا خانة.`,
+            mistakes: R`نسخة عند الأب ونسخة عند الابن، والابن «بيبلّغ» كمان: أول ما الأب يغيّر قيمته لوحده بيختلفوا. وترفع كل حاجة لـ [[App]] احتياطي (قسم ٣). وتسمّي الـ prop [[setQuery]]: الابن بيبلّغ إن حاجة حصلت، ومش شغلته الأب بيعمل بيها إيه.`
           },
-          teach: R`## الفكرة: الخانة والـ list إخوات، والقيمة عند الأب
+          teach: R`## المشكلة: 500 جنيه بـ 3 دولار
 
-[[FilterBar]] فيه خانة بحث، و [[ProductList]] بيعرض المنتجات اللي اسمها فيه الكلمة. الاتنين محتاجين نفس الكلمة، فهي عند أبوهم [[Shop]]. استخدمنا [[PRODUCTS]] اللي في الـ solCode (٥ منتجات)، واتشغّل في Vite 8.3 + React 19.2 في Chrome headless.
+عيادة بتحاسب بالعملتين، والدولار بـ 50 (رقم مخترع). اكتب 500 في الجنيه، وبعدها 3 في الدولار:
 
----
+~~~react 170 500 فوق، و 3 تحت App.jsx
+import { useState } from 'react'
 
-## ١. [[FilterBar]]: من غير state
-
-~~~text Shop.tsx
-const FilterBar = ({ query, onQueryChange }: { query: string; onQueryChange: (q: string) => void }) =>
-  <input value={query} onChange={e => onQueryChange(e.target.value)} placeholder="Search" />
-~~~
-
-- الـ component هنا arrow function متخزنة في [[const]] بدل [[function]]. نفس الحاجة. والـ JSX بعد [[=>]] على طول من غير [[return]] ولا [[{ }]]، لأن الـ arrow اللي جسمها expression واحد بترجّعه لوحدها.
-- [[query]]: القيمة جاية من الأب، مش من [[useState]] هنا.
-- [[onQueryChange]]: دالة الأب. الخانة مش بتغيّر حاجة بنفسها، بتبلّغ بس: «المستخدم كتب كذا».
-- [[placeholder]]: النص الرمادي اللي بيظهر والخانة فاضية.
-
-يعني [[FilterBar]] controlled من الأب، زي ما الـ [[<input>]] controlled من الـ state.
-
-## ٢. [[ProductList]]
-
-~~~text Shop.tsx
-function ProductList({ query }: { query: string }) {
-  const visible = PRODUCTS.filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
-  return <ul>{visible.map(p => <li key={p.id}>{p.name}</li>)}</ul>
+function MoneyField({ label }) {
+  const [text, setText] = useState('')
+  return <p><label>{label} <input value={text} onChange={e => setText(e.target.value)} /></label></p>
 }
-~~~
 
-من جوه لبرة في سطر الـ [[filter]]:
-
-1. [[p.name.toLowerCase()]]: اسم المنتج بحروف صغيرة ([[Phone]] تبقى [[phone]]).
-2. [[query.toLowerCase()]]: كلمة البحث بحروف صغيرة.
-3. [[.includes(...)]]: الاسم فيه الكلمة؟ فالبحث مش بيفرق بين كبير وصغير.
-4. [[PRODUCTS.filter(...)]]: array جديدة باللي الشرط صح ليهم بس.
-
-و [[visible]] بيتحسب وقت الرسم، مش state (درس derived state الجاي). وبعدين [[map]] لـ [[<li>]] بـ [[key={p.id}]].
-
-## ٣. [[Shop]]: صاحب الـ state
-
-~~~text Shop.tsx
-export default function Shop() {
-  const [query, setQuery] = useState('')
+export default function App() {
   return (
     <main>
-      <FilterBar query={query} onQueryChange={setQuery} />
-      <ProductList query={query} />
+      <h3>الدولار بـ 50 جنيه</h3>
+      <MoneyField label="جنيه" />
+      <MoneyField label="دولار" />
     </main>
   )
 }
 ~~~
 
-- [[query]] هنا بس، مرة واحدة.
-- الخانة بتاخد القيمة و [[setQuery]] كـ [[onQueryChange]]. يعني لما الخانة تنادي [[onQueryChange('ph')]]، ده فعليًا [[setQuery('ph')]].
-- الـ list بتاخد نفس القيمة.
-
-### مع كل حرف
-
-1. [[FilterBar]] بينادي [[onQueryChange('p')]].
-2. [[Shop]] بيعمل render بـ [[query = 'p']].
-3. الاتنين بيترسموا تاني بنفس القيمة الجديدة. مستحيل يختلفوا.
+كل خانة مظبوطة لوحدها، والشاشة بتكدب. كل [[MoneyField]] ماسك الـ [[text]] بتاعته، ومفيش طريقة يعرف بيها أخوه كتب إيه.
 
 ---
 
-## ٤. اللي حصل
+## ١. ارفعها لأبوهم، في ٣ خطوات
 
-~~~text الناتج (Chrome)
-initial      ["Laptop","Phone","Headphones","Keyboard","Mouse"]
-typed "ph"   ["Phone","Headphones"]
-typed "PH"   ["Phone","Headphones"]
-cleared      ["Laptop","Phone","Headphones","Keyboard","Mouse"]
+الوثائق بتسميها lifting state up:
+
+1. **شيل** سطر [[useState]] من الابن، وخلّيه ياخد القيمة prop.
+2. **ابعت** من الأب قيمة ثابتة مكتوبة بإيدك، زي [[value="500"]]. الشاشة بترسمها؟ يبقى السكة لتحت سليمة.
+3. **حط الـ state في الأب،** وابعت معاها دالة للتغيير.
+
+~~~react 170 اكتب في أي واحدة App.jsx
+import { useState } from 'react'
+
+function MoneyField({ label, value, onChange }) {
+  return <p><label>{label} <input value={value} onChange={e => onChange(e.target.value)} /></label></p>
+}
+
+export default function App() {
+  const [egp, setEgp] = useState('500')
+  return (
+    <main>
+      <h3>الدولار بـ 50 جنيه</h3>
+      <MoneyField label="جنيه" value={egp} onChange={setEgp} />
+      <MoneyField label="دولار" value={egp / 50} onChange={usd => setEgp(usd * 50)} />
+    </main>
+  )
+}
 ~~~
 
-[[PH]] بحروف كبيرة طلّعت نفس النتيجة بسبب [[toLowerCase]] في الناحيتين.
+اكتب 7 في الدولار: الجنيه بقى 350. تتبّع السكة:
 
-## ٥. تجربة «جرّب»: الـ state جوه الخانة
-
-بدّلنا [[FilterBar]] بـ [[FilterBarAlone]] (اللي في الـ solCode، فيه [[useState]] خاص بيه):
-
-~~~text الناتج (Chrome)
-initial      ["Laptop","Phone","Headphones","Keyboard","Mouse"]
-typed "ph"   ["Laptop","Phone","Headphones","Keyboard","Mouse"]
+~~~text حرف واحد في خانة الدولار
+MoneyField (دولار)   onChange('7')          بيبلّغ لفوق
+App                  setEgp(7 * 50)         بيغيّر عنده
+MoneyField (جنيه)    value = 350            بتنزل prop
+MoneyField (دولار)   value = 350 / 50       بتنزل prop
 ~~~
 
-الكتابة شغالة في الخانة، بس الـ list مش حاسة. [[query]] بتاعة الخانة محبوسة جواها، و [[ProductList]] لسه بياخد [[query]] بتاعة [[Shop]] اللي فضلت فاضية. ومفيش طريقة في React إن أخ يكلم أخوه مباشرة.
+### مصدر واحد لكل قيمة
+
+في الصندوق الأول كان فيه رقمين. دلوقتي رقم واحد، والتاني قسمة. مينفعش يختلفوا، لأن مفيش اتنين. الوثائق بتسميها single source of truth: كل قيمة ليها **component واحد مالكها**، وغيره بياخدها منه.
+
+و [[MoneyField]] مبقاش بيقرر حاجة: بيعرض اللي أبوه بعته، وبيبلّغه. component زي ده بيتسمى «controlled»، زي الخانة اللي ماسكاها [[value]].
+
+---
+
+## ٢. الرفع ممكن يغيّر شكل الـ state
+
+في الصندوق اللي فوق، فضّي الدولار واكتب **1.5** حرف حرف. طلعت 15، والجنيه 750. دولار ونص بقوا خمستاشر.
+
+~~~text النقطة راحت فين
+كتبت    [egp]          خانة الدولار (egp / 50)
+1       1 * 50 = 50    1
+1.      1. * 50 = 50   1        الرقم 1. هو 1، فالنقطة اتمسحت
+15      15 * 50 = 750  15
+~~~
+
+إحنا حافظين **جنيه**، والمستخدم كتب **دولار**. فاللي كتبه بيتحوّل ويرجع، ومبيرجعش زي ما كان. احفظ اللي حصل فعلًا: كتب إيه، وفين. والباقي حساب:
+
+~~~react 170 جرّب 1.5 تاني App.jsx
+import { useState } from 'react'
+
+function convert(text, times) {
+  const amount = Number(text)
+  if (text.trim() === '' || Number.isNaN(amount)) return ''
+  return String(Math.round(amount * times * 100) / 100)
+}
+
+function MoneyField({ label, value, onChange }) {
+  return <p><label>{label} <input value={value} onChange={e => onChange(e.target.value)} /></label></p>
+}
+
+export default function App() {
+  const [typed, setTyped] = useState({ text: '500', from: 'egp' })
+  const egp = typed.from === 'egp' ? typed.text : convert(typed.text, 50)
+  const usd = typed.from === 'usd' ? typed.text : convert(typed.text, 1 / 50)
+  return (
+    <main>
+      <h3>الدولار بـ 50 جنيه</h3>
+      <MoneyField label="جنيه" value={egp} onChange={text => setTyped({ text, from: 'egp' })} />
+      <MoneyField label="دولار" value={usd} onChange={text => setTyped({ text, from: 'usd' })} />
+    </main>
+  )
+}
+~~~
+
+[[MoneyField]] متغيرش فيه حرف. قرار «نحفظ إيه» بقى عند الأب لوحده. وده بيحصل كتير وانت بترفع: «أنا مفتوح؟» جوه كل ابن بتبقى «**مين** المفتوح؟» عند الأب، رقم واحد بدل true و false لكل واحد.
+
+---
+
+## ٣. لفين بالظبط؟
+
+لأقرب أب فوق **كل** اللي بيستخدموها، ومش أعلى:
+
+| مين بيقراها أو بيغيّرها | مكانها |
+|---|---|
+| component واحد | جواه: القايمة مفتوحة ولا مقفولة |
+| أخين | أبوهم |
+| واحد في الرأس وواحد في آخر الصفحة | [[App]] |
+
+كل درجة زيادة لفوق معناها كل حرف بيرسم components أكتر (درس «إمتى بيعيد الرسم»). والمكان مش قرار نهائي: وانت بتبني عادي تطلّع state النهارده وتنزّلها بكرة.
+
+ولو الأب بعيد، والقيمة بتعدّي على ٣ أو ٤ components مبيستخدموهاش؟ فيه حل ليها في درس «useContext». في الأول ابعتها props عادي.
 
 ---
 
 ## الخلاصة
 
-| الدور | مين | بياخد إيه |
+| الدور | مين | عنده إيه |
 |---|---|---|
-| صاحب الـ state | أقرب أب مشترك ([[Shop]]) | [[useState]] |
-| اللي بيعرض | [[ProductList]] | القيمة كـ prop |
-| اللي بيغيّر | [[FilterBar]] | القيمة + دالة يبلّغ بيها ([[onQueryChange]]) |
+| مالك القيمة | أقرب أب فوق اللي بيستخدموها | [[useState]] |
+| اللي بيعرض | الابن | القيمة prop |
+| اللي بيغيّر | الابن | القيمة، ودالة [[onX]] يبلّغ بيها |
 
-البيانات بتنزل كـ props، والتغييرات بتطلع كـ callbacks.`,
+القيمة بتنزل، والخبر بيطلع. ومكانين فيهم نفس المعلومة: اسأل مين فيهم الأصل، وشيل التاني.`,
           lines: [
-            R`[[FilterBar]] مبقاش عنده state: بياخد القيمة ([[query]]) ودالة التغيير ([[onQueryChange]]) من الأب. كده القيمة في مكان واحد بس، والابن بيعرض ويبلّغ.`,
-            R`الخانة بتعرض [[query]] اللي جاية من الأب، ومع كل حرف بتنادي [[onQueryChange]] بالنص الجديد. الأب يغيّر الـ state، فيرسم تاني ويبعت القيمة الجديدة للاتنين.`,
-            R`[[ProductList]] بياخد نفس [[query]] كـ prop عشان يفلتر بيها. وده سبب إن الـ state طلعت للأب: الأخين محتاجين نفس القيمة.`,
-            R`بيفلتر المنتجات وقت الرسم: الاسم فيه كلمة البحث ولا لأ، و [[toLowerCase]] على الناحيتين عشان «Shoe» و «shoe» يتطابقوا. القيمة محسوبة مش state، فبتتحدّث لوحدها مع [[query]].`,
-            R`بيعرض المنتجات اللي فضلت، كل واحد في [[li]] بـ [[key={p.id}]] ثابت، عشان React تعرف مين اتشال ومين فضل لما الفلتر يتغير.`,
-            R`قفلة [[ProductList]].`,
-            R`[[Shop]] هو الأب المشترك لـ [[FilterBar]] و [[ProductList]]: أقرب component فوق الاتنين، فهو المكان الطبيعي للـ state.`,
-            R`[[Shop]] صاحب كلمة البحث. لما تتغير، [[Shop]] بيعيد الرسم ومعاه الابنين بالقيمة الجديدة.`,
-            R`بداية الـ JSX اللي الـ component بيرجّعه، والقوس عشان يبقى على كذا سطر.`,
-            R`عنصر واحد يلم الابنين، لأن الـ component لازم يرجّع عنصر واحد من بره.`,
-            R`بيبعت القيمة للخانة، وبيبعت [[setQuery]] نفسها كدالة التغيير (من غير [[()]]، عشان تتنادى لما الخانة تتغير مش دلوقتي).`,
-            R`وبيبعت نفس القيمة للقايمة. فالخانة والقايمة مستحيل يختلفوا، لأن الاتنين بيقروا من نفس الـ state.`,
-            R`قفلة الـ [[main]]: الابنين جواه.`,
-            R`قفلة قوس الـ JSX.`,
-            R`قفلة [[Shop]].`,
+            R`هات [[useState]] من React بالاسم.`,
+            R`بيانات ثابتة برّه الـ components.`,
+            R`الخانة: بتاخد القيمة، ودالة تبلّغ بيها.`,
+            R`بتعرض اللي جالها، ومع كل حرف بتنادي الأب بالنص الجديد.`,
+            R`قفلة [[SearchBox]].`,
+            R`القايمة محتاجة القيمة بس، فمفيش دالة.`,
+            R`فلترة وقت الرسم، ومن غير المسافات الزيادة.`,
+            R`كل اسم في [[<li>]]، والاسم هو الـ [[key]] لأنه مبيتكررش.`,
+            R`قفلة [[ServiceList]].`,
+            R`أقرب أب فوق الاتنين.`,
+            R`المكان الوحيد اللي فيه كلمة البحث.`,
+            R`وصف الشاشة.`,
+            R`عنصر واحد بيلم الابنين.`,
+            R`القيمة نازلة، و [[setQuery]] نفسها هي دالة التبليغ، من غير أقواس.`,
+            R`ونفس القيمة للقايمة.`,
+            R`قفلة الـ [[<main>]].`,
+            R`قفلة القوس.`,
+            R`قفلة [[App]].`
           ],
-          sol: R`بالنسخة الصح لو كتبت [[ph]] هتفضل Phone و Headphones بس، وأول ما تمسح يرجع الخمسة. Shop هو اللي شايل [[query]] وبيوزعها: FilterBar ياخدها ويبلّغ بالتغيير، و ProductList ياخدها ويفلتر.
+          practice: [
+            { lvl: "سريع", t: R`**مين المالك؟** دي شجرة صفحة حجز، وجنب كل component اللي بيعرضه أو بيغيّره. لكل قيمة من الخمسة اكتب مكانها، أو اكتب «مش state». (من قسم ١ و ٣)
 
-لما تنقل الـ state جوه FilterBar الكتابة بتشتغل عادي، بس ProductList بيعرض الخمسة دايمًا مهما كتبت، لأن القيمة بقت محبوسة جوه FilterBar ومفيش طريق توصل منه لأخوه. الـ data في React بتنزل من الأب للابن بس، فأي قيمة محتاجها اتنين لازم تطلع لأقرب أب مشترك.`,
-          solCode: R`const PRODUCTS = [
-  { id: 1, name: 'Laptop' },
-  { id: 2, name: 'Phone' },
-  { id: 3, name: 'Headphones' },
-  { id: 4, name: 'Keyboard' },
-  { id: 5, name: 'Mouse' },
+~~~text الشجرة
+App
+├── Header
+│   └── Basket        عدد الخدمات اللي اتضافت
+├── Filters           خانة البحث
+└── ServiceList       الخدمات اللي فيها كلمة البحث
+    └── ServiceCard   زرار «ضيف»، و«التفاصيل» بتفتح وتقفل
+~~~
+
+1. كلمة البحث
+2. الخدمات اللي اتضافت
+3. عدد الخدمات اللي اتضافت
+4. تفاصيل كارت معيّن مفتوحة ولا لأ
+5. الخدمات بعد الفلترة`,
+              done: R`٥ إجابات، وجنب كل واحدة مين بيقراها ومين بيغيّرها.`,
+              sol: R`| القيمة | مكانها | ليه |
+|---|---|---|
+| كلمة البحث | [[App]] | [[Filters]] بتكتبها، و [[ServiceList]] بتفلتر بيها، وأقرب أب للاتنين [[App]] |
+| الخدمات اللي اتضافت | [[App]] | [[ServiceCard]] بيضيف، و [[Basket]] في فرع تاني خالص بيعدّ |
+| عددها | مش state | طول القايمة اللي فوق |
+| التفاصيل مفتوحة | جوه [[ServiceCard]] | محدش غيره بيسأل عنها، وكل كارت ليه بتاعته |
+| بعد الفلترة | مش state | القايمة الأصلية وكلمة البحث بيجيبوها وقت الرسم |
+
+**الغلطة الشائعة:** تطلّع رقم ٤ كمان لـ [[App]] «عشان كله في مكان واحد». هتحتاج object بمفتاح لكل كارت، وكل فتحة هترسم الصفحة كلها. ولو التصميم اتغير وبقى «كارت واحد بس مفتوح»، ساعتها ترفعها لـ [[ServiceList]].` },
+            { lvl: "سريع", t: R`**سؤال واحد بس مفتوح:** دوس على أول سؤالين: الاتنين فاتحين. المطلوب لما تفتح سؤال اللي قبله يقفل، ودوسة على المفتوح نفسه بتقفله. [[Question]] يفضل component. (من «ارفعها لأبوهم» وقسم ٢)`,
+              done: R`أول ما تفتح مفيش إجابات. وبعد أي دوسة فيه إجابة واحدة بالكتير، ولو زوّدت سؤال في [[faq.js]] بيمشي زيهم.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { faq } from './faq'
+
+function Question({ title, answer }) {
+  const [isOpen, setIsOpen] = useState(false)
+  return (
+    <section>
+      <button aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>{title}</button>
+      {isOpen && <p className="answer">{answer}</p>}
+    </section>
+  )
+}
+
+export default function App() {
+  return <main>{faq.map(q => <Question key={q.id} title={q.title} answer={q.answer} />)}</main>
+}
+//// faq.js
+export const faq = [
+  { id: 'late', title: 'اتأخرت على دوري؟', answer: 'بنستناك 10 دقايق.' },
+  { id: 'cancel', title: 'ألغي إزاي؟', answer: 'من لينك الرسالة.' },
+  { id: 'kids', title: 'ينفع أجيب ابني؟', answer: 'آه، من سن 4.' },
+]`,
+                checks: [
+                  { say: R`كله مقفول في الأول، وفتح التاني بيقفل الأول`, run: R`if ($$('.answer').length || $$('button').length !== 3) return false; await click($$('button')[0]); if ($$('.answer').length !== 1) return false; await click($$('button')[1]); return $$('.answer').length === 1 && text('.answer').includes('لينك')` },
+                  { say: R`دوسة على المفتوح بتقفله، ودوسة تالتة بتفتحه`, run: R`await click($$('button')[2]); if ($$('.answer').length !== 1) return false; await click($$('button')[2]); if ($$('.answer').length) return false; await click($$('button')[2]); return $$('.answer').length === 1 && text('.answer').includes('سن 4')` },
+                  { say: R`سؤال جديد في [[faq.js]] بيمشي بنفس القاعدة`, run: R`exports('faq').faq.push({ id: 'pay', title: 'الدفع؟', answer: 'كاش أو كارت.' }); const c = await render('App'), b = i => c.querySelectorAll('button')[i], a = () => [...c.querySelectorAll('.answer')].map(x => x.textContent).join('|'); if (c.querySelectorAll('button').length !== 4) return false; await click(b(0)); await click(b(3)); const last = a(); await click(b(1)); return last === 'كاش أو كارت.' && a() === 'من لينك الرسالة.'` },
+                  { say: R`[[Question]] لسه component برّه [[App]]، والـ Console من غير أحمر`, run: R`await click($$('button')[0]); return !!component('Question') && made('App').some(x => x.name === 'Question') && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "true و false لكل سؤال عند الأب: اترفعت، والاتنين لسه بيفتحوا", code: R`import { useState } from 'react'
+import { faq } from './faq'
+function Question({ title, answer, isOpen, onToggle }) {
+  return <section><button onClick={onToggle}>{title}</button>{isOpen && <p className="answer">{answer}</p>}</section>
+}
+export default function App() {
+  const [open, setOpen] = useState({})
+  return <main>{faq.map(q => <Question key={q.id} title={q.title} answer={q.answer} isOpen={open[q.id]} onToggle={() => setOpen({ ...open, [q.id]: !open[q.id] })} />)}</main>
+}
+//// faq.js
+export const faq = [
+  { id: 'late', title: 'اتأخرت على دوري؟', answer: 'بنستناك 10 دقايق.' },
+  { id: 'cancel', title: 'ألغي إزاي؟', answer: 'من لينك الرسالة.' },
+  { id: 'kids', title: 'ينفع أجيب ابني؟', answer: 'آه، من سن 4.' },
+]` },
+                  { why: "المفتوح مبيتقفلش بدوسة تانية", code: R`import { useState } from 'react'
+import { faq } from './faq'
+function Question({ title, answer, isOpen, onOpen }) {
+  return <section><button onClick={onOpen}>{title}</button>{isOpen && <p className="answer">{answer}</p>}</section>
+}
+export default function App() {
+  const [openId, setOpenId] = useState(null)
+  return <main>{faq.map(q => <Question key={q.id} title={q.title} answer={q.answer} isOpen={openId === q.id} onOpen={() => setOpenId(q.id)} />)}</main>
+}
+//// faq.js
+export const faq = [
+  { id: 'late', title: 'اتأخرت على دوري؟', answer: 'بنستناك 10 دقايق.' },
+  { id: 'cancel', title: 'ألغي إزاي؟', answer: 'من لينك الرسالة.' },
+  { id: 'kids', title: 'ينفع أجيب ابني؟', answer: 'آه، من سن 4.' },
+]` },
+                  { why: "التلات أسئلة مكتوبين بالإيد: الجديد مش بيظهر", code: R`import { useState } from 'react'
+import { faq } from './faq'
+function Question({ title, answer, isOpen, onOpen }) {
+  return <section><button onClick={onOpen}>{title}</button>{isOpen && <p className="answer">{answer}</p>}</section>
+}
+export default function App() {
+  const [open, setOpen] = useState(-1)
+  return (
+    <main>
+      <Question {...faq[0]} isOpen={open === 0} onOpen={() => setOpen(open === 0 ? -1 : 0)} />
+      <Question {...faq[1]} isOpen={open === 1} onOpen={() => setOpen(open === 1 ? -1 : 1)} />
+      <Question {...faq[2]} isOpen={open === 2} onOpen={() => setOpen(open === 2 ? -1 : 2)} />
+    </main>
+  )
+}
+//// faq.js
+export const faq = [
+  { id: 'late', title: 'اتأخرت على دوري؟', answer: 'بنستناك 10 دقايق.' },
+  { id: 'cancel', title: 'ألغي إزاي؟', answer: 'من لينك الرسالة.' },
+  { id: 'kids', title: 'ينفع أجيب ابني؟', answer: 'آه، من سن 4.' },
+]` },
+                  { why: "الـ state فضلت في الابن، والأب بيقول «في واحد مفتوح» بس: القديم مش بيقفل", code: R`import { useState } from 'react'
+import { faq } from './faq'
+function Question({ title, answer, onOpen }) {
+  const [isOpen, setIsOpen] = useState(false)
+  return <section><button onClick={() => { setIsOpen(!isOpen); onOpen() }}>{title}</button>{isOpen && <p className="answer">{answer}</p>}</section>
+}
+export default function App() {
+  const [, setOpenId] = useState(null)
+  return <main>{faq.map(q => <Question key={q.id} title={q.title} answer={q.answer} onOpen={() => setOpenId(q.id)} />)}</main>
+}
+//// faq.js
+export const faq = [
+  { id: 'late', title: 'اتأخرت على دوري؟', answer: 'بنستناك 10 دقايق.' },
+  { id: 'cancel', title: 'ألغي إزاي؟', answer: 'من لينك الرسالة.' },
+  { id: 'kids', title: 'ينفع أجيب ابني؟', answer: 'آه، من سن 4.' },
+]` }
+                ],
+                also: [R`import { useState } from 'react'
+import { faq } from './faq'
+const Question = ({ title, isOpen, onToggle, children }) => (
+  <section>
+    <button aria-expanded={isOpen} onClick={onToggle}>{title}</button>
+    <p className="answer" key="a" style={{}}>{children}</p>
+  </section>
+)
+const Closed = ({ title, onToggle }) => <section><button aria-expanded="false" onClick={onToggle}>{title}</button></section>
+export default function App() {
+  const [openIndex, setOpenIndex] = useState(-1)
+  const toggle = i => setOpenIndex(old => (old === i ? -1 : i))
+  return (
+    <main>
+      {faq.map((q, i) => i === openIndex
+        ? <Question key={q.id} title={q.title} isOpen onToggle={() => toggle(i)}>{q.answer}</Question>
+        : <Closed key={q.id} title={q.title} onToggle={() => toggle(i)} />)}
+    </main>
+  )
+}
+//// faq.js
+export const faq = [
+  { id: 'late', title: 'اتأخرت على دوري؟', answer: 'بنستناك 10 دقايق.' },
+  { id: 'cancel', title: 'ألغي إزاي؟', answer: 'من لينك الرسالة.' },
+  { id: 'kids', title: 'ينفع أجيب ابني؟', answer: 'آه، من سن 4.' },
+]`, R`import { useState } from 'react'
+import { faq } from './faq'
+function Question({ question, openId, onChange }) {
+  const isOpen = openId === question.id
+  return (
+    <section>
+      <button onClick={() => onChange(isOpen ? null : question.id)}>{question.title}</button>
+      {isOpen ? <p className="answer">{question.answer}</p> : null}
+    </section>
+  )
+}
+export default function App() {
+  const [openId, setOpenId] = useState(null)
+  return <main>{faq.map(q => <Question key={q.id} question={q} openId={openId} onChange={setOpenId} />)}</main>
+}
+//// faq.js
+export const faq = [
+  { id: 'late', title: 'اتأخرت على دوري؟', answer: 'بنستناك 10 دقايق.' },
+  { id: 'cancel', title: 'ألغي إزاي؟', answer: 'من لينك الرسالة.' },
+  { id: 'kids', title: 'ينفع أجيب ابني؟', answer: 'آه، من سن 4.' },
+]`] },
+              sol: R`~~~react 210 App.jsx
+import { useState } from 'react'
+import { faq } from './faq'
+
+function Question({ title, answer, isOpen, onToggle }) {
+  return (
+    <section>
+      <button aria-expanded={isOpen} onClick={onToggle}>{title}</button>
+      {isOpen && <p className="answer">{answer}</p>}
+    </section>
+  )
+}
+
+export default function App() {
+  const [openId, setOpenId] = useState(null)
+  return (
+    <main>
+      {faq.map(q => (
+        <Question
+          key={q.id}
+          title={q.title}
+          answer={q.answer}
+          isOpen={q.id === openId}
+          onToggle={() => setOpenId(q.id === openId ? null : q.id)}
+        />
+      ))}
+    </main>
+  )
+}
+//// faq.js
+export const faq = [
+  { id: 'late', title: 'اتأخرت على دوري؟', answer: 'بنستناك 10 دقايق.' },
+  { id: 'cancel', title: 'ألغي إزاي؟', answer: 'من لينك الرسالة.' },
+  { id: 'kids', title: 'ينفع أجيب ابني؟', answer: 'آه، من سن 4.' },
 ]
-// النسخة الغلط: الـ state جوه FilterBar
-function FilterBarAlone() {
+~~~
+
+- السؤال اتغير وهو بيطلع: كل ابن كان بيسأل «أنا مفتوح؟»، والأب بيسأل «**مين** المفتوح؟». قيمة واحدة، فمستحيل اتنين يفتحوا.
+- [[null]] معناها محدش.
+- **الغلطة الشائعة:** ترفع true و false زي ما هم، object بمفتاح لكل سؤال. اترفعت، ولسه الاتنين بيفتحوا، لأن شكلها بيسمح بكده.` },
+            { lvl: "تطبيق", t: R`**«امسح» مسح القايمة بس:** اكتب «تنضيف» ودوس «امسح»: القايمة رجعت كاملة، والكلمة لسه في الخانة. ودوس «الأشعة»: القايمة اتفلترت والخانة مش عارفة. صلّحها بحيث الخانة والقايمة ميختلفوش أبدًا، و [[SearchBox]] يفضل بياخد [[query]] و [[onQueryChange]]. (من قسم ١)`,
+              done: R`الكتابة بتفلتر، و«امسح» و«الأشعة» بيغيّروا الخانة والقايمة سوا، ولسه بتكتب عادي بعدهم.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { services } from './services'
+
+function SearchBox({ onQueryChange }) {
+  const [text, setText] = useState('')
+
+  function handleChange(e) {
+    setText(e.target.value)
+    onQueryChange(e.target.value)
+  }
+
+  return <input aria-label="دوّر على خدمة" value={text} onChange={handleChange} />
+}
+
+export default function App() {
   const [query, setQuery] = useState('')
-  return <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search" />
-}`
+  const found = services.filter(name => name.includes(query.trim()))
+
+  return (
+    <main>
+      <SearchBox onQueryChange={setQuery} />{' '}
+      <button id="clear" onClick={() => setQuery('')}>امسح</button>{' '}
+      <button id="xray" onClick={() => setQuery('أشعة')}>الأشعة</button>
+      <ul>{found.map(name => <li key={name}>{name}</li>)}</ul>
+    </main>
+  )
+}
+//// services.js
+export const services = ['كشف', 'تنضيف', 'تنضيف عميق', 'أشعة بانوراما']`,
+                checks: [
+                  { say: R`الكتابة بتفلتر، والكلام باين في الخانة`, run: R`if (!$('input') || $$('li').length !== 4) return false; await type('input', 'تنضيف عميق'); return $('input').value === 'تنضيف عميق' && $$('li').length === 1` },
+                  { say: R`«امسح» بيفضّي الخانة ويرجّع القايمة، والكتابة بعده شغالة`, run: R`await type('input', 'تنضيف'); await click('#clear'); if ($('input').value !== '' || $$('li').length !== 4) return false; await type('input', 'كشف'); return $('input').value === 'كشف' && $$('li').length === 1` },
+                  { say: R`«الأشعة» بتكتب «أشعة» في الخانة كمان`, run: R`await type('input', 'كشف'); await click('#xray'); return $('input').value === 'أشعة' && $$('li').length === 1 && text('li').includes('بانوراما')` },
+                  { say: R`[[SearchBox]] لوحده بيعرض [[query]] اللي بتتبعتله، حتى لما تتغير`, run: R`const got = []; const box = await render('SearchBox', { query: 'سلمى', onQueryChange: v => got.push(v) }); const input = box.matches('input') ? box : box.querySelector('input'); if (!input || input.value !== 'سلمى') return false; await box.set({ query: 'كريم' }); return input.isConnected && input.value === 'كريم'` },
+                  { say: R`نفس الخانة وانت بتكتب: الـ focus ميضيعش`, run: R`const box = $('input'); box.focus(); await type('input', 'كش'); return !!box && $('input') === box && document.activeElement === box` }
+                ],
+                bad: [
+                  { why: "نسختين، ومعاهم زرار امسح جوه الابن بيفضّي نسخته: «الأشعة» لسه مش واصلة", code: R`import { useState } from 'react'
+import { services } from './services'
+function SearchBox({ onQueryChange }) {
+  const [text, setText] = useState('')
+  const change = value => { setText(value); onQueryChange(value) }
+  return <><input value={text} onChange={e => change(e.target.value)} /> <button id="clear" onClick={() => change('')}>امسح</button></>
+}
+export default function App() {
+  const [query, setQuery] = useState('')
+  const found = services.filter(name => name.includes(query.trim()))
+  return <main><SearchBox onQueryChange={setQuery} /> <button id="xray" onClick={() => setQuery('أشعة')}>الأشعة</button><ul>{found.map(name => <li key={name}>{name}</li>)}</ul></main>
+}
+//// services.js
+export const services = ['كشف', 'تنضيف', 'تنضيف عميق', 'أشعة بانوراما']` },
+                  { why: "key بالكلمة: القيمة بتوصل، والخانة بتتعمل من جديد مع كل حرف", code: R`import { useState } from 'react'
+import { services } from './services'
+function SearchBox({ query, onQueryChange }) {
+  const [text, setText] = useState(query)
+  return <input value={text} onChange={e => { setText(e.target.value); onQueryChange(e.target.value) }} />
+}
+export default function App() {
+  const [query, setQuery] = useState('')
+  const found = services.filter(name => name.includes(query.trim()))
+  return <main><SearchBox key={query} query={query} onQueryChange={setQuery} /> <button id="clear" onClick={() => setQuery('')}>امسح</button> <button id="xray" onClick={() => setQuery('أشعة')}>الأشعة</button><ul>{found.map(name => <li key={name}>{name}</li>)}</ul></main>
+}
+//// services.js
+export const services = ['كشف', 'تنضيف', 'تنضيف عميق', 'أشعة بانوراما']` },
+                  { why: "القيمة بقت prop للخانة من غير ما الابن يبلّغ: الكتابة وقفت", code: R`import { useState } from 'react'
+import { services } from './services'
+function SearchBox({ query }) {
+  return <input value={query} readOnly />
+}
+export default function App() {
+  const [query, setQuery] = useState('')
+  const found = services.filter(name => name.includes(query.trim()))
+  return <main><SearchBox query={query} onQueryChange={setQuery} /> <button id="clear" onClick={() => setQuery('')}>امسح</button> <button id="xray" onClick={() => setQuery('أشعة')}>الأشعة</button><ul>{found.map(name => <li key={name}>{name}</li>)}</ul></main>
+}
+//// services.js
+export const services = ['كشف', 'تنضيف', 'تنضيف عميق', 'أشعة بانوراما']` },
+                  { why: "trim قبل ما تتحفظ: المسافة مبتتكتبش", code: R`import { useState } from 'react'
+import { services } from './services'
+function SearchBox({ query, onQueryChange }) {
+  return <input value={query} onChange={e => onQueryChange(e.target.value.trim())} />
+}
+export default function App() {
+  const [query, setQuery] = useState('')
+  const found = services.filter(name => name.includes(query))
+  return <main><SearchBox query={query} onQueryChange={setQuery} /> <button id="clear" onClick={() => setQuery('')}>امسح</button> <button id="xray" onClick={() => setQuery('أشعة')}>الأشعة</button><ul>{found.map(name => <li key={name}>{name}</li>)}</ul></main>
+}
+//// services.js
+export const services = ['كشف', 'تنضيف', 'تنضيف عميق', 'أشعة بانوراما']` }
+                ],
+                also: [R`import { useState } from 'react'
+import { services } from './services'
+const SearchBox = ({ query, onQueryChange }) => (
+  <label>دوّر <input value={query} onChange={({ target }) => onQueryChange(target.value)} /></label>
+)
+export default function App() {
+  const [query, setQuery] = useState('')
+  const change = value => setQuery(value)
+  return (
+    <main>
+      <SearchBox query={query} onQueryChange={change} />
+      <button id="clear" onClick={() => change('')}>امسح</button>
+      <button id="xray" onClick={() => change('أشعة')}>الأشعة</button>
+      <ul>{services.map(name => name.includes(query.trim()) && <li key={name}>{name}</li>)}</ul>
+    </main>
+  )
+}
+//// services.js
+export const services = ['كشف', 'تنضيف', 'تنضيف عميق', 'أشعة بانوراما']`] },
+              sol: R`~~~react 220 App.jsx
+import { useState } from 'react'
+import { services } from './services'
+
+function SearchBox({ query, onQueryChange }) {
+  return <input aria-label="دوّر على خدمة" value={query} onChange={e => onQueryChange(e.target.value)} />
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const found = services.filter(name => name.includes(query.trim()))
+
+  return (
+    <main>
+      <SearchBox query={query} onQueryChange={setQuery} />{' '}
+      <button id="clear" onClick={() => setQuery('')}>امسح</button>{' '}
+      <button id="xray" onClick={() => setQuery('أشعة')}>الأشعة</button>
+      <ul>{found.map(name => <li key={name}>{name}</li>)}</ul>
+    </main>
+  )
+}
+//// services.js
+export const services = ['كشف', 'تنضيف', 'تنضيف عميق', 'أشعة بانوراما']
+~~~
+
+- كان فيه نسختين: [[text]] في الابن و [[query]] في الأب. الابن بيبلّغ لفوق، ومفيش حاجة بتنزل له. فأي تغيير من عند الأب مبيوصلوش.
+- الحل حذف: سطر [[useState]] من الابن راح، والـ handler بقى سطر.
+- **«حل» بيغري:** [[key={query}]] على [[SearchBox]]. القيمة بتوصل، بس الخانة بتتعمل من الأول مع كل حرف، والمؤشر بيخرج منها.` },
+            { lvl: "تطبيق", t: R`**العربية فيها أماكن معدودة:** باص المركز بياخد عدد [[seats]] من [[rules.js]]. دلوقتي كل عدّاد فاكر نفسه لوحده، فممكن تحجز 6 كبار و 6 أطفال. خلّي المجموع ميعدّيش [[seats]]: لما يكمل، «+» في **الاتنين** يتقفل، و[[id="free"]] فيها «فاضل» والعدد. و«−» مقفول عند الصفر. [[Stepper]] يفضل component. (من قسم ١)`,
+              done: R`4 كبار و 2 أطفال: الزرارين «+» مقفولين و«فاضل 0». نقّصت طفل: الاتنين فتحوا.`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { seats } from './rules'
+
+function Stepper({ label }) {
+  const [count, setCount] = useState(0)
+  return (
+    <p>
+      {label}{' '}
+      <button aria-label={'نقّص ' + label} disabled={count === 0} onClick={() => setCount(count - 1)}>−</button>{' '}
+      <b>{count}</b>{' '}
+      <button aria-label={'زوّد ' + label} disabled={count === seats} onClick={() => setCount(count + 1)}>+</button>
+    </p>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <Stepper label="كبار" />
+      <Stepper label="أطفال" />
+      <p id="free">فاضل {seats}</p>
+    </main>
+  )
+}
+//// rules.js
+export const seats = 6`,
+                checks: [
+                  { say: R`كل عدّاد بيزيد لوحده، و«فاضل» بتنقص`, run: R`const b = i => $$('button')[i], n = i => $$('b')[i] && $$('b')[i].textContent.trim(); if ($$('button').length !== 4) return false; await click(b(1)); await click(b(1)); await click(b(3)); return n(0) === '2' && n(1) === '1' && /فاضل\s*3(\D|$)/.test(text('#free'))` },
+                  { say: R`المجموع كمل: «+» في الاتنين مقفول، و«فاضل 0»`, run: R`const b = i => $$('button')[i]; if ($$('button').length !== 4) return false; for (let i = 0; i < 4; i++) await click(b(1)); if (b(1).disabled || b(3).disabled) return false; for (let i = 0; i < 2; i++) await click(b(3)); return b(1).disabled && b(3).disabled && /فاضل\s*0(\D|$)/.test(text('#free'))` },
+                  { say: R`نقّصت واحد: الاتنين «+» فتحوا، والنقص بيرجع في «فاضل»`, run: R`const b = i => $$('button')[i]; if ($$('button').length !== 4) return false; for (let i = 0; i < 5; i++) await click(b(1)); await click(b(3)); if (!b(1).disabled || !b(3).disabled) return false; await click(b(2)); return !b(1).disabled && !b(3).disabled && b(2).disabled && /فاضل\s*1(\D|$)/.test(text('#free'))` },
+                  { say: R`«−» مقفول عند الصفر في الاتنين`, run: R`if ($$('button').length !== 4) return false; const start = $$('button')[0].disabled && $$('button')[2].disabled; await click($$('button')[1]); return start && !$$('button')[0].disabled && $$('button')[2].disabled` },
+                  { say: R`[[Stepper]] بيعرض اللي أبوه يقوله: مفيش عدد محفوظ جواه`, run: R`const list = made('App').filter(x => x.name === 'Stepper'); if (list.length !== 2 || !component('Stepper')) return false; const s = await render('Stepper', list[0].props); await click(s.querySelectorAll('button')[1]); return s.querySelector('b').textContent.trim() === '0'` }
+                ],
+                bad: [
+                  { why: "العدد اترفع، والحد لسه لكل عدّاد لوحده", code: R`import { useState } from 'react'
+import { seats } from './rules'
+function Stepper({ label, count, onChange }) {
+  return <p>{label} <button disabled={count === 0} onClick={() => onChange(count - 1)}>−</button> <b>{count}</b> <button disabled={count === seats} onClick={() => onChange(count + 1)}>+</button></p>
+}
+export default function App() {
+  const [adults, setAdults] = useState(0)
+  const [kids, setKids] = useState(0)
+  return <main><Stepper label="كبار" count={adults} onChange={setAdults} /><Stepper label="أطفال" count={kids} onChange={setKids} /><p id="free">فاضل {seats - adults - kids}</p></main>
+}
+//// rules.js
+export const seats = 6` },
+                  { why: "الأب ماسك المجموع بس، والعدد لسه نسخة في الابن", code: R`import { useState } from 'react'
+import { seats } from './rules'
+function Stepper({ label, isFull, onAdd }) {
+  const [count, setCount] = useState(0)
+  return <p>{label} <button disabled={count === 0} onClick={() => { setCount(count - 1); onAdd(-1) }}>−</button> <b>{count}</b> <button disabled={isFull} onClick={() => { setCount(count + 1); onAdd(1) }}>+</button></p>
+}
+export default function App() {
+  const [total, setTotal] = useState(0)
+  const add = n => setTotal(total + n)
+  return <main><Stepper label="كبار" isFull={total === seats} onAdd={add} /><Stepper label="أطفال" isFull={total === seats} onAdd={add} /><p id="free">فاضل {seats - total}</p></main>
+}
+//// rules.js
+export const seats = 6` },
+                  { why: "الأطفال بس اللي بيتقفلوا لما يكمل", code: R`import { useState } from 'react'
+import { seats } from './rules'
+function Stepper({ label, count, max, onChange }) {
+  return <p>{label} <button disabled={count === 0} onClick={() => onChange(count - 1)}>−</button> <b>{count}</b> <button disabled={count >= max} onClick={() => onChange(count + 1)}>+</button></p>
+}
+export default function App() {
+  const [adults, setAdults] = useState(0)
+  const [kids, setKids] = useState(0)
+  return <main><Stepper label="كبار" count={adults} max={seats} onChange={setAdults} /><Stepper label="أطفال" count={kids} max={seats - adults} onChange={setKids} /><p id="free">فاضل {seats - adults - kids}</p></main>
+}
+//// rules.js
+export const seats = 6` },
+                  { why: "عدد واحد للاتنين: زوّدت كبار فالأطفال زادوا", code: R`import { useState } from 'react'
+import { seats } from './rules'
+function Stepper({ label, count, isFull, onChange }) {
+  return <p>{label} <button disabled={count === 0} onClick={() => onChange(count - 1)}>−</button> <b>{count}</b> <button disabled={isFull} onClick={() => onChange(count + 1)}>+</button></p>
+}
+export default function App() {
+  const [count, setCount] = useState(0)
+  return <main><Stepper label="كبار" count={count} isFull={count * 2 >= seats} onChange={setCount} /><Stepper label="أطفال" count={count} isFull={count * 2 >= seats} onChange={setCount} /><p id="free">فاضل {seats - count * 2}</p></main>
+}
+//// rules.js
+export const seats = 6` }
+                ],
+                also: [R`import { useState } from 'react'
+import { seats } from './rules'
+const Stepper = ({ label, count, canAdd, onAdd, onRemove }) => (
+  <p>{label} <button disabled={count < 1} onClick={onRemove}>−</button> <b>{count}</b> <button disabled={!canAdd} onClick={onAdd}>+</button></p>
+)
+export default function App() {
+  const [people, setPeople] = useState({ adults: 0, kids: 0 })
+  const free = seats - people.adults - people.kids
+  const step = (who, n) => setPeople(old => ({ ...old, [who]: old[who] + n }))
+  return (
+    <main>
+      <Stepper label="كبار" count={people.adults} canAdd={free > 0} onAdd={() => step('adults', 1)} onRemove={() => step('adults', -1)} />
+      <Stepper label="أطفال" count={people.kids} canAdd={free > 0} onAdd={() => step('kids', 1)} onRemove={() => step('kids', -1)} />
+      <p id="free">فاضل {free}</p>
+    </main>
+  )
+}
+//// rules.js
+export const seats = 6`] },
+              sol: R`~~~react 180 App.jsx
+import { useState } from 'react'
+import { seats } from './rules'
+
+function Stepper({ label, count, isFull, onChange }) {
+  return (
+    <p>
+      {label}{' '}
+      <button aria-label={'نقّص ' + label} disabled={count === 0} onClick={() => onChange(count - 1)}>−</button>{' '}
+      <b>{count}</b>{' '}
+      <button aria-label={'زوّد ' + label} disabled={isFull} onClick={() => onChange(count + 1)}>+</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [adults, setAdults] = useState(0)
+  const [kids, setKids] = useState(0)
+  const free = seats - adults - kids
+
+  return (
+    <main>
+      <Stepper label="كبار" count={adults} isFull={free === 0} onChange={setAdults} />
+      <Stepper label="أطفال" count={kids} isFull={free === 0} onChange={setKids} />
+      <p id="free">فاضل {free}</p>
+    </main>
+  )
+}
+//// rules.js
+export const seats = 6
+~~~
+
+- «فيه مكان تاني؟» سؤال محتاج الرقمين، ومفيش عدّاد شايف الرقمين. الأب بس.
+- [[free]] محسوبة: مفيش state تالتة للمجموع، فمفيش حاجة تنسى تنقّصها.
+- **الغلطة الشائعة:** الأب يمسك المجموع، والعدد يفضل جوه [[Stepper]]. الشاشة هتشتغل، لحد ما حد يطلب زرار «ابدأ من الأول» عند الأب: المجموع هيصفّر والعدادات لأ.` },
+            { lvl: "تحدي", t: R`**الرأس مش عارف:** كل كارت ماسك «متختار ولا لأ» جواه، والرأس مكتوب فيه «اخترت 0» على طول. خلّي الرأس يعدّ صح، وزوّد جواه زرار «امسح الكل» ([[id="clear"]]) بيشيل الاختيار من كل الكروت، ومقفول لو مفيش حاجة متختارة. و[[Header]] و [[ServiceCard]] يفضلوا components. (من قسم ٢ و ٣)`,
+              done: R`اخترت اتنين: «اخترت 2». شيلت واحد: «اخترت 1». «امسح الكل»: كل الكروت رجعت «اختار»، والزرار اتقفل.`,
+              work: { react: true, h: 240, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { services } from './services'
+
+function Header() {
+  return <h3 id="head">اخترت 0</h3>
+}
+
+function ServiceCard({ name }) {
+  const [isPicked, setIsPicked] = useState(false)
+  return (
+    <p className="card">
+      {name}{' '}
+      <button aria-pressed={isPicked} onClick={() => setIsPicked(!isPicked)}>{isPicked ? 'شيل' : 'اختار'}</button>
+    </p>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <Header />
+      {services.map(s => <ServiceCard key={s.id} name={s.name} />)}
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف' },
+  { id: 'clean', name: 'تنضيف' },
+  { id: 'xray', name: 'أشعة' },
+]`,
+                checks: [
+                  { say: R`الاختيار والشيل بيوصلوا للرأس: 2 وبعدها 1`, run: R`const b = i => $$('.card button')[i], n = v => new RegExp('اخترت\\s*' + v + '(\\D|$)').test(text('#head')); if ($$('.card').length !== 3 || !n(0)) return false; await click(b(0)); await click(b(2)); if (!n(2) || text(b(0)) !== 'شيل' || text(b(1)) !== 'اختار') return false; await click(b(0)); return n(1) && text(b(0)) === 'اختار' && text(b(2)) === 'شيل'` },
+                  { say: R`«امسح الكل» بيرجّع كل الكروت والرأس، وبعده الاختيار شغال`, run: R`const b = i => $$('.card button')[i]; if (!$('#clear')) return false; await click(b(0)); await click(b(1)); await click('#clear'); if ($$('.card button').some(x => text(x) !== 'اختار') || !/اخترت\s*0(\D|$)/.test(text('#head'))) return false; await click(b(1)); return text(b(1)) === 'شيل' && /اخترت\s*1(\D|$)/.test(text('#head'))` },
+                  { say: R`«امسح الكل» مقفول لو مفيش اختيار، وبيفتح مع أول واحد`, run: R`if (!$('#clear') || !$('#clear').disabled) return false; await click($$('.card button')[1]); if ($('#clear').disabled) return false; await click($$('.card button')[1]); return $('#clear').disabled` },
+                  { say: R`خدمة جديدة في [[services.js]] بتتحسب معاهم`, run: R`exports('services').services.push({ id: 'braces', name: 'تقويم' }); const c = await render('App'), b = [...c.querySelectorAll('.card button')]; if (b.length !== 4) return false; for (const x of b) await click(x); return /اخترت\s*4(\D|$)/.test(c.querySelector('#head').textContent)` },
+                  { say: R`[[Header]] و [[ServiceCard]] لسه بيترسموا من [[App]]، والـ Console من غير أحمر`, run: R`await click($$('.card button')[0]); const names = made('App').map(x => x.name); return !!component('Header') && !!component('ServiceCard') && names.includes('Header') && names.filter(x => x === 'ServiceCard').length === 3 && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "عدّاد لوحده في الأب، والاختيار لسه في الكارت: المسح بيصفّر الرقم بس", code: R`import { useState } from 'react'
+import { services } from './services'
+function Header({ count, onClear }) { return <h3 id="head">اخترت {count} <button id="clear" disabled={count === 0} onClick={onClear}>امسح الكل</button></h3> }
+function ServiceCard({ name, onPick }) {
+  const [isPicked, setIsPicked] = useState(false)
+  return <p className="card">{name} <button onClick={() => { setIsPicked(!isPicked); onPick(isPicked ? -1 : 1) }}>{isPicked ? 'شيل' : 'اختار'}</button></p>
+}
+export default function App() {
+  const [count, setCount] = useState(0)
+  return <main><Header count={count} onClear={() => setCount(0)} />{services.map(s => <ServiceCard key={s.id} name={s.name} onPick={n => setCount(count + n)} />)}</main>
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف' },
+  { id: 'clean', name: 'تنضيف' },
+  { id: 'xray', name: 'أشعة' },
+]` },
+                  { why: "pickedId واحد: اختيار التاني بيشيل الأول", code: R`import { useState } from 'react'
+import { services } from './services'
+function Header({ count, onClear }) { return <h3 id="head">اخترت {count} <button id="clear" disabled={count === 0} onClick={onClear}>امسح الكل</button></h3> }
+function ServiceCard({ name, isPicked, onToggle }) { return <p className="card">{name} <button onClick={onToggle}>{isPicked ? 'شيل' : 'اختار'}</button></p> }
+export default function App() {
+  const [pickedId, setPickedId] = useState(null)
+  return <main><Header count={pickedId ? 1 : 0} onClear={() => setPickedId(null)} />{services.map(s => <ServiceCard key={s.id} name={s.name} isPicked={s.id === pickedId} onToggle={() => setPickedId(s.id === pickedId ? null : s.id)} />)}</main>
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف' },
+  { id: 'clean', name: 'تنضيف' },
+  { id: 'xray', name: 'أشعة' },
+]` },
+                  { why: "الضغطة بتضيف كل مرة ومبتشيلش", code: R`import { useState } from 'react'
+import { services } from './services'
+function Header({ count, onClear }) { return <h3 id="head">اخترت {count} <button id="clear" disabled={count === 0} onClick={onClear}>امسح الكل</button></h3> }
+function ServiceCard({ name, isPicked, onPick }) { return <p className="card">{name} <button onClick={onPick}>{isPicked ? 'شيل' : 'اختار'}</button></p> }
+export default function App() {
+  const [picked, setPicked] = useState([])
+  return <main><Header count={picked.length} onClear={() => setPicked([])} />{services.map(s => <ServiceCard key={s.id} name={s.name} isPicked={picked.includes(s.id)} onPick={() => setPicked([...picked, s.id])} />)}</main>
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف' },
+  { id: 'clean', name: 'تنضيف' },
+  { id: 'xray', name: 'أشعة' },
+]` },
+                  { why: "الـ array نفسها بتتعدّل بـ push: الشاشة مبتتحركش", code: R`import { useState } from 'react'
+import { services } from './services'
+function Header({ count, onClear }) { return <h3 id="head">اخترت {count} <button id="clear" disabled={count === 0} onClick={onClear}>امسح الكل</button></h3> }
+function ServiceCard({ name, isPicked, onPick }) { return <p className="card">{name} <button onClick={onPick}>{isPicked ? 'شيل' : 'اختار'}</button></p> }
+export default function App() {
+  const [picked, setPicked] = useState([])
+  function toggle(id) {
+    const i = picked.indexOf(id)
+    if (i === -1) picked.push(id)
+    else picked.splice(i, 1)
+    setPicked(picked)
+  }
+  return <main><Header count={picked.length} onClear={() => setPicked([])} />{services.map(s => <ServiceCard key={s.id} name={s.name} isPicked={picked.includes(s.id)} onPick={() => toggle(s.id)} />)}</main>
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف' },
+  { id: 'clean', name: 'تنضيف' },
+  { id: 'xray', name: 'أشعة' },
+]` }
+                ],
+                also: [R`import { useState } from 'react'
+import { services } from './services'
+const Header = ({ children }) => <h3 id="head">{children}</h3>
+const ServiceCard = ({ service, isPicked, onToggle }) => (
+  <p className="card">{service.name} <button onClick={() => onToggle(service.id)}>{isPicked ? 'شيل' : 'اختار'}</button></p>
+)
+export default function App() {
+  const [picked, setPicked] = useState({})
+  const count = services.filter(s => picked[s.id]).length
+  return (
+    <main>
+      <Header>اخترت {count} <button id="clear" disabled={!count} onClick={() => setPicked({})}>امسح الكل</button></Header>
+      {services.map(s => <ServiceCard key={s.id} service={s} isPicked={!!picked[s.id]} onToggle={id => setPicked(old => ({ ...old, [id]: !old[id] }))} />)}
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف' },
+  { id: 'clean', name: 'تنضيف' },
+  { id: 'xray', name: 'أشعة' },
+]`] },
+              sol: R`~~~react 240 App.jsx
+import { useState } from 'react'
+import { services } from './services'
+
+function Header({ count, onClear }) {
+  return (
+    <h3 id="head">
+      اخترت {count} <button id="clear" disabled={count === 0} onClick={onClear}>امسح الكل</button>
+    </h3>
+  )
+}
+
+function ServiceCard({ name, isPicked, onToggle }) {
+  return (
+    <p className="card">
+      {name}{' '}
+      <button aria-pressed={isPicked} onClick={onToggle}>{isPicked ? 'شيل' : 'اختار'}</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [pickedIds, setPickedIds] = useState([])
+
+  function handleToggle(id) {
+    setPickedIds(pickedIds.includes(id) ? pickedIds.filter(x => x !== id) : [...pickedIds, id])
+  }
+
+  return (
+    <main>
+      <Header count={pickedIds.length} onClear={() => setPickedIds([])} />
+      {services.map(s => (
+        <ServiceCard
+          key={s.id}
+          name={s.name}
+          isPicked={pickedIds.includes(s.id)}
+          onToggle={() => handleToggle(s.id)}
+        />
+      ))}
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف' },
+  { id: 'clean', name: 'تنضيف' },
+  { id: 'xray', name: 'أشعة' },
+]
+~~~
+
+- كل كارت كان ماسك true أو false. الأب محتاج يعرف **مين**، فالـ state بقت array من الـ ids.
+- العدد [[pickedIds.length]]، و«امسح الكل» [[setPickedIds([])]]. الاتنين بييجوا ببلاش لما القيمة تبقى في مكانها.
+- **الغلطة الشائعة:** تزوّد عدّاد في [[App]] وتسيب [[isPicked]] في الكارت. الرقم هيمشي صح، و«امسح الكل» هيصفّره والكروت لسه مكتوب عليها «شيل».` }
+          ],
+          sol: R`الخانة شغالة، والقايمة واقفة على الأربعة. الـ state بقت جوه [[SearchBox]]، ومفيش سكة منه لأخوه: الـ props بتنزل بس. (لو نسيت تشيل [[query.trim()]] من القايمة هتقع: [[query]] بقت [[undefined]].)`,
+          ref: [{ t: "React: Sharing State Between Components", url: "https://react.dev/learn/sharing-state-between-components" }, { t: "React: Quick Start, Sharing data between components", url: "https://react.dev/learn#sharing-data-between-components" }]
         },
         {
           cmd: "derived state",
