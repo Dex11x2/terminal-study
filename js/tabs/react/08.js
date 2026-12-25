@@ -3424,155 +3424,1807 @@ const bookings = Array.from({ length: 20 }, (_, i) => ({ id: i + 1, name: names[
         },
         {
           cmd: "You Might Not Need an Effect",
-          title: "أغلب الـ effects اللي بتكتبها ملهاش لازمة",
-          desc: R`لو مفيش نظام برا React في الموضوع، غالبًا مش محتاج effect. تلات حالات بتتكرر: قيمة محسوبة من state (احسبها وقت الرسم)، وحاجة بتحصل بسبب ضغطة المستخدم (حطها في الـ handler)، و state لازم تتصفّر لما prop تتغير (استخدم [[key]]).
+          title: "effect تمسحه، وتكسب رسمة وباج",
+          learn: R`تبص على أي effect وتقول: يتحسب وقت الرسم، ولا مكانه الدوسة، ولا يفضل effect. وتنقله من غير ما الصفحة تتغير.`,
+          out: R`نداء بيعمل رسمة واحدة بدل ٣، ودفعة مبتتبعتش مرتين.`,
+          pre: [{ to: "react/useEffect", why: R`إمتى الـ effect في مكانه` }, { to: "react/derived state", why: R`القيمة اللي بتتحسب مبتتخزنش` }, { to: "react/reconciliation", why: R`key بتصفّر الـ state` }],
+          desc: R`الـ effect شغلته يوصّل الشاشة بحاجة برّه React. لو كل اللي بيعمله إنه يغيّر state، أو يرد على دوسة، فهو رسمة زيادة ومكان جديد للباجات. القيمة تتحسب وقت الرسم، والرد على الدوسة مكانه الـ handler.`,
+          example: R`import { useState } from 'react'
 
-الـ effect بيشتغل بعد الرسم، فأي setState جواه معناها render زيادة، ولحظة الشاشة بتظهر فيها بقيمة قديمة. وكل effect زيادة مكان جديد للـ bugs.`,
-          example: R`// غلط: state محسوبة و effect بيزامنها
-const [visible, setVisible] = useState<Todo[]>([])
-useEffect(() => setVisible(todos.filter(t => !t.done)), [todos])
-// صح: احسبها وانت بترسم
-const visibleTodos = todos.filter(t => !t.done)
+const hours = [{ at: '10:00', left: 2 }, { at: '11:00', left: 0 }]
 
-// غلط: effect مستني state عشان يبعت الطلب
-useEffect(() => { if (submitted) postOrder(cart) }, [submitted, cart])
-// صح: ابعت في الـ handler نفسه، انت عارف السبب هناك
-function handleBuy() { postOrder(cart) }
+export default function Booking() {
+  const [hour, setHour] = useState(hours[0])
+  const [count, setCount] = useState(1)
+  const total = count * 300
+  const canBook = hour.left >= count
 
-// غلط: effect يفضّي التعليق لما المستخدم يتغير
-useEffect(() => setComment(''), [userId])
-// صح: key جديد يعني component جديد بـ state فاضية
-<Profile userId={userId} key={userId} />`,
-          try: R`دوّر في أي مشروع عندك على [[useEffect]] جواه [[set]] بس ومفيش fetch ولا subscription. جرّب تشيله وتحسب القيمة وقت الرسم أو تنقله للـ handler.`,
+  function book() {
+    console.log('POST', hour.at, count)
+  }
+
+  function handleBookAndPay() {
+    book()
+    console.log('صفحة الدفع', total)
+  }
+
+  return (
+    <main>
+      {hours.map(h => <button key={h.at} onClick={() => setHour(h)}>{h.at}</button>)}
+      <button onClick={() => setCount(count + 1)}>زوّد فرد</button>
+      <p>{hour.at}، {count} فرد، {total} جنيه</p>
+      <button disabled={!canBook} onClick={book}>احجز</button>
+      <button disabled={!canBook} onClick={handleBookAndPay}>احجز وادفع</button>
+    </main>
+  )
+}`,
+          try: R`عدّ الـ effects اللي في المثال. وبعدها قول: لو كنت كاتب [[total]] و [[canBook]] بـ state و effect لكل واحدة، دوسة «زوّد فرد» كانت هترسم كام مرة؟`,
           flag: "script",
           deep: {
-            why: "الـ effect أداة للمزامنة مع حاجة برا React. لما تستخدمه كـ «لما X يتغير اعمل Y» جوه React نفسها، بتعمل سلسلة renders صعب تتتبعها، وبتلاقي الشاشة بتومض بقيم قديمة، والـ bug بيبقى «ساعات بيحصل».",
-            how: R`الدورة في النسخة الغلط: render بـ visible القديمة، والشاشة تترسم بيها، وبعدين الـ effect يشتغل ويعمل setVisible، فـ render تاني بالصح. ولو فيه effect تاني معتمد على visible، سلسلة. النسخة الصح render واحد والقيمة صح من أوله.
-
-الأحداث: لما الطلب يتبعت من effect مستني [[submitted]]، الكود بقى مش عارف ليه بيبعت. لو المستخدم رجع للصفحة والـ state لسه true، هيبعت تاني. في الـ handler انت عارف بالظبط إن المستخدم داس «اشتري»، فابعت هناك.
-
-الـ reset بـ key: React بتعتبر [[<Profile key="1">]] و [[<Profile key="2">]] components مختلفين، فلما الـ key يتغير بتشيل القديم بكل الـ state اللي جواه وتعمل جديد. أنضف من effect بيصفّر كل state لوحدها.
-
-وحالة كمان: لو الابن بيبلّغ الأب بتغيير، ناديه في نفس الـ handler اللي غيّر الـ state، مش في effect بيراقبها.
-
-وفي مشروع حقيقي كان فيه hook للـ RTL فيه [[isRTL]] كـ state، و effect بيحدّثها من اللغة، وعداد [[forceUpdate]]، و [[setTimeout]] بـ 50ms «عشان نضمن كل الـ components تعيد الرسم». كل ده بدل سطر واحد محسوب: [[const isRTL = i18n.language === 'ar']]. الجزء الوحيد اللي محتاج effect فعلًا هو تغيير [[dir]] على عنصر [[<html>]]، لأنه برا React.`,
-            when: "قبل ما تكتب أي effect اسأل: فيه نظام برا React؟ (شبكة، أو DOM برا الـ component، أو timer، أو مكتبة). لو لأ، غالبًا مكانه الـ render أو الـ handler.",
-            mistakes: R`effects متسلسلة كل واحد بيعمل setState للي بعده. و «لما الصفحة تفتح» تعمل حاجة المفروض تحصل لما المستخدم يدوس. و [[setTimeout]] عشان «تجبر» render. و effect يزامن prop مع state.`
+            why: R`كل effect زيادة خطوة مستخبية: بتغيّر حاجة هنا، فحاجة تتغير هناك بعد الرسمة. الكود بيبقى صعب تتبعه، والشاشة بتعدّي على أرقام غلط.`,
+            how: R`React بترسم وتعدّل الصفحة، وبعدها تشغّل الـ effect. لو فيه [[set]]، اللفة كلها بتتعاد من الأول. قيمة محسوبة وقت الرسم مبتحتاجش لفة تانية.`,
+            when: R`قبل أي effect تكتبه، وأول ما تفتح component قديم فيه أربعة أو خمسة.`,
+            mistakes: R`سلسلة effects (قسم ٢). ودفعة في effect (قسم ٣). و [[onChange]] من effect (قسم ٥).`
           },
-          teach: R`## الفكرة: ٣ أزواج «غلط وصح»
+          teach: R`## المشكلة: دوسة واحدة، ٣ رسمات
 
-المثال ٣ حالات، كل حالة فيها effect ملوش لازمة والبديل بتاعه. السطور حتت من components مش ملفات كاملة. عشان نشوف الفرق فعلًا، حطينا الحالة الأولى والتالتة في components حقيقية فيها [[console.log]] في الـ render، وشغّلناها في Vite 8.3 + React 19.2 (وضع التطوير، فكل سطر بيتكرر مرتين بسبب Strict Mode) في Chrome headless.
+النداء: لو الشخص مجاش ٣ مرات، نعدّيه. وآخر واحد؟ خلصنا. دوس «مجاش» ٩ مرات، وبص على آخر دوسة في الـ Console:
 
-السؤال اللي بيفرز الحالات: **هل فيه حاجة برا React؟** (شبكة، أو DOM برا الـ component، أو timer، أو مكتبة.) لو لأ، غالبًا مش محتاج effect.
+~~~react 200 App.jsx
+import { useEffect, useState } from 'react'
+
+const names = ['سلمى', 'كريم', 'هبة']
+
+export default function App() {
+  const [index, setIndex] = useState(0)
+  const [misses, setMisses] = useState(0)
+  const [isDone, setIsDone] = useState(false)
+  console.log('رسمة:', names[index], '| مجاش', misses, '|', isDone ? 'خلصنا' : 'شغالين')
+
+  useEffect(() => {
+    if (misses < 3) return
+    setIndex(index + 1)
+    setMisses(0)
+  }, [misses, index])
+
+  useEffect(() => {
+    if (index === names.length) setIsDone(true)
+  }, [index])
+
+  if (isDone) return <h3>خلصنا النهارده</h3>
+  return (
+    <main>
+      <h3>الدور على {names[index]}</h3>
+      <p>مجاش {misses} من 3</p>
+      <button onClick={() => setMisses(misses + 1)}>مجاش</button>
+    </main>
+  )
+}
+~~~
+
+~~~text آخر دوسة
+رسمة: هبة | مجاش 3 | شغالين
+رسمة: undefined | مجاش 0 | شغالين
+رسمة: undefined | مجاش 0 | خلصنا
+~~~
+
+٣ رسمات، والاتنين الأولانيين غلط: «الدور على undefined» اترسمت فعلًا. ومفيش سيرفر ولا timer في الصفحة كلها. السؤال اللي بيفرز أي effect: **فيه حاجة برّه React؟** لأ؟ غالبًا تمسحه.
 
 ---
 
-## ١. قيمة محسوبة
+## ١. قيمة بتتحسب؟ احسبها
 
-~~~text غلط
-const [visible, setVisible] = useState<Todo[]>([])
-useEffect(() => setVisible(todos.filter(t => !t.done)), [todos])
+[[isDone]] معروفة من [[index]]، فهي مش state:
+
+~~~jsx
+const isDone = index === names.length
 ~~~
 
-~~~text صح
-const visibleTodos = todos.filter(t => !t.done)
+ده كلام «derived state». ولو الحساب تقيل، [[useMemo]]، مش effect.
+
+### الـ lint بيمسكها
+
+قاعدة [[set-state-in-effect]] شغالة من الأول في الـ recommended. على الـ effect التاني:
+
+~~~text ESLint
+Error: Calling setState synchronously within an effect can trigger cascading renders
 ~~~
 
-- [[todos.filter(t => !t.done)]]: المهام اللي [[done]] بتاعها [[false]]. [[!]] بتقلب.
-- في الغلط: state جديدة + effect كل شغلته ينسخ نتيجة الـ filter فيها كل ما [[todos]] يتغير.
-- في الصح: [[const]] بيتحسب في كل render.
-
-شغّلنا الاتنين جنب بعض على مهمتين (واحدة خلصانة)، وبعدين ضفنا مهمة:
-
-~~~text الـ Console
-effect version renders, visible = 0
-derived version renders, visible = 1
-effect version renders, visible = 1
->> add todo
-effect version renders, visible = 1
-derived version renders, visible = 2
-effect version renders, visible = 2
-~~~
-
-(شلنا التكرار بتاع Strict Mode.) نسخة الـ effect اترسمت **مرتين** في كل مرة، والأولى بالرقم الغلط: [[0]] في الأول، و [[1]] بعد الإضافة والصح [[2]]. النسخة المحسوبة مرة واحدة بالرقم الصح.
+بتزعق لأي [[set]] بيتنفّذ **على طول** في الـ effect، حتى [[setLoading(true)]] قبل [[fetch]]. ومبتزعقش لو الـ [[set]] جوه رد السيرفر أو الـ timer، ولا لو القيمة اتقاست من [[ref.current]] (درس «useLayoutEffect»).
 
 ---
 
-## ٢. حاجة بسبب ضغطة
+## ٢. سلسلة effects بقت دالة واحدة
 
-~~~text غلط
-useEffect(() => { if (submitted) postOrder(cart) }, [submitted, cart])
+[[index]] و [[misses]] مش محسوبين من بعض. بس وقت الدوسة إنت عارف كل حاجة، فاعمل الخطوتين هناك:
+
+~~~jsx
+function handleMiss() {
+  if (misses < 2) {
+    setMisses(misses + 1)
+    return
+  }
+  setIndex(index + 1)
+  setMisses(0)
+}
 ~~~
 
-~~~text صح
-function handleBuy() { postOrder(cart) }
-~~~
+امسح الـ effects الاتنين، واكتب [[isDone]] المحسوبة، ووصّل [[handleMiss]] بالزرار. ٩ دوسات بـ ٩ رسمات، ولا واحدة غلط. وفيه مكسب تاني: لو زوّدت زرار «رجوع» بيغيّر [[index]]، مفيش effect هيصحى ويلخبط حاجة.
 
-- في الغلط: الضغطة بتعمل [[setSubmitted(true)]]، والـ effect «مستني» يشوف [[submitted]] بقت true عشان يبعت. و [[postOrder]] هنا دالة افتراضية بتبعت الطلب للسيرفر.
-- المشكلة: الـ effect مش عارف **ليه** [[submitted]] true. وهو كمان معتمد على [[cart]]: لو السلة اتغيرت و [[submitted]] لسه true، الطلب هيتبعت **تاني**.
-- في الصح: [[handleBuy]] هو الـ [[onClick]] بتاع زرار «اشتري». بيتنادى مرة لكل ضغطة، وانت عارف السبب بالظبط.
-
-القاعدة: لو الكود بيحصل **لأن المستخدم عمل حاجة**، مكانه الـ handler. لو بيحصل **لأن الـ component ظهر على الشاشة**، ده effect.
+السلسلة ليها مكان واحد: كل خطوة بتجيب بيانات من السيرفر على حسب اللي قبلها، زي محافظة وبعدها فرع. هناك فيه حاجة برّه React.
 
 ---
 
-## ٣. تصفير state لما prop تتغير
+## ٣. حصلت عشان دوسة؟ مكانها الـ handler
 
-~~~text غلط
-useEffect(() => setComment(''), [userId])
+### الدفع مش effect
+
+دوس «ادفع»، وبعدها «رجوع»، و«ادفع» تاني. كام POST؟
+
+~~~react 170 strict App.jsx
+import { useEffect, useState } from 'react'
+
+function Paid({ onBack }) {
+  useEffect(() => {
+    console.log('POST /payments 300')
+  }, [])
+
+  return <p>اتدفع. <button onClick={onBack}>رجوع</button></p>
+}
+
+export default function App() {
+  const [isPaid, setIsPaid] = useState(false)
+
+  if (isPaid) return <Paid onBack={() => setIsPaid(false)} />
+  return <button onClick={() => setIsPaid(true)}>ادفع 300</button>
+}
 ~~~
 
-~~~text صح
-<Profile userId={userId} key={userId} />
+٤. الـ effect بيقول «الصفحة ظهرت»، والصفحة بتظهر مع رجوع أو فتح من جديد، ومرتين في التطوير. والدفع سببه حاجة واحدة: الدوسة.
+
+~~~jsx
+function handlePay() {
+  console.log('POST /payments 300')
+  setIsPaid(true)
+}
 ~~~
 
-[[Profile]] فيه خانة تعليق ([[comment]] state). لما تفتح بروفايل مستخدم تاني، المفروض الخانة تبقى فاضية.
+واللي سببه فعلًا إن الصفحة ظهرت، زي تسجيل زيارة، يفضل effect.
 
-- في الغلط: effect بيفضّيها كل ما [[userId]] يتغير.
-- في الصح: [[key={userId}]] على الـ component نفسه. [[key]] مش بس للـ lists: React بتعتبر [[<Profile key={1}>]] و [[<Profile key={2}>]] **اتنين مختلفين**. فلما الـ key يتغير بتشيل القديم بكل الـ state اللي جواه وتعمل جديد من الصفر.
+### زرارين ونفس الشغل
 
-كتبنا [[hi]] في الخانة وبعدين بدّلنا لمستخدم 2:
+«احجز» و«احجز وادفع» الاتنين بيطلّعوا رسالة «اتحجز». متراقبش [[isBooked]] بـ effect: لو الحجز محفوظ، الرسالة هتطلع مع كل فتحة للصفحة. اكتب دالة والاتنين ينادوها:
 
-~~~text الـ Console (effect)
->> switch to user 2
-Profile(effect) user 2 comment = "hi"
-Profile(effect) user 2 comment = ""
+~~~jsx
+function book() {
+  setIsBooked(true)
+  showToast('اتحجز')
+}
+// احجز: onClick={book}
+// احجز وادفع: onClick={() => { book(); openPayment() }}
 ~~~
 
-~~~text الـ Console (key)
->> switch to user 2
-Profile(key) user 2 comment = ""
+---
+
+## ٤. state لازم تتصفّر مع prop
+
+- **كلها؟** [[<Notes key={patientId} />]]. شخص تاني يعني component تاني، زي ما شفت في «reconciliation». الـ effect اللي بيعمل [[setText('')]] بيرسم كلام سلمى عند كريم لحظة.
+- **حتة منها؟** خزّن الأقل واحسب الباقي. القايمة اتغيرت والمختار مبقاش فيها؟ خزّن الرقم، والسطر ده بيصفّره لوحده:
+
+~~~jsx
+const selected = bookings.find(b => b.id === selectedId) ?? null
 ~~~
 
-(من غير تكرار Strict Mode.) بالـ effect، بروفايل مستخدم 2 اترسم الأول **بتعليق مستخدم 1** ([[hi]])، وبعدين اتصلّح. بالـ key اترسم فاضي من أول مرة. وفي الحالتين الخانة في الآخر فاضية، الفرق في اللحظة اللي في النص وفي الـ render الزيادة.
+---
+
+## ٥. الأب لازم يعرف
+
+### في نفس الدوسة، مش بعدها
+
+~~~jsx
+// ✗ الابن اترسم، وبعدها الأب، وبعدها الابن تاني
+useEffect(() => {
+  onChange(isOn)
+}, [isOn, onChange])
+
+// ✓ الاتنين في رسمة واحدة
+function handleToggle() {
+  setIsOn(!isOn)
+  onChange(!isOn)
+}
+~~~
+
+والأبسط إن الـ state تطلع عند الأب خالص («lifting state up»).
+
+### الابن جاب البيانات وبيبعتها لفوق
+
+ابن بيعمل [[fetch]] وبعدها [[onLoaded(data)]] في effect؟ لما رقم يطلع غلط، هتدوّر مين غيّره في كل الأولاد. خلّي الأب يجيبها، ويبعتها لتحت prop.
+
+---
+
+## ٦. مرة واحدة للبرنامج كله
+
+حاجة بتتقرا أول ما البرنامج يفتح، زي إعدادات الجهاز:
+
+~~~react 130 strict App.jsx
+import { useEffect, useState } from 'react'
+
+let didInit = false
+
+export default function App() {
+  const [branch, setBranch] = useState('...')
+
+  useEffect(() => {
+    if (didInit) return
+    didInit = true
+    console.log('بيقرا الإعدادات')
+    setTimeout(() => setBranch('النخيل'), 300)
+  }, [])
+
+  return <h3>فرع {branch}</h3>
+}
+~~~
+
+امسح سطر [[if]]: مرتين. درس «useEffect» قالك متسكّتهاش بـ ref، وده لسه صح: هناك كنا بنفتح خط لازم يتقفل، وكل ظهور محتاج خطه. هنا مفيش حاجة تتقفل، والمطلوب مرة لكل **تحميل للصفحة**، مش لكل ظهور. فالعلامة برّه الـ component، ومكانها [[App]] بس.
+
+لو مش محتاج [[set]]، اكتبها في أول [[main.jsx]] من غير effect أصلًا.
 
 ---
 
 ## الخلاصة
 
-| لو عايز... | متعملش | اعمل |
-|---|---|---|
-| قيمة من state أو props | state + effect بيعمل set | [[const x = ...]] وقت الرسم |
-| حاجة لما المستخدم يدوس | effect مستني flag | في الـ handler |
-| تصفّر state الـ component لما prop تتغير | effect بيعمل set لكل state | [[key={prop}]] |
-| تتكلم مع حاجة برا React | | effect، ودي شغلته |`,
-          lines: [
-            R`الغلط: state زيادة بنخزن فيها نسخة مفلترة من [[todos]]. أي قيمة تقدر تحسبها من props أو state موجودين مش محتاجة state، لأن كده بقى عندك نسختين لازم يفضلوا متطابقين.`,
-            R`effect كل شغلته ينسخ قيمة محسوبة. React بترسم الأول بالقايمة القديمة، وبعدين الـ effect يشتغل ويعمل [[setVisible]] فيبقى فيه render تاني: الشاشة بتعرض قيمة قديمة للحظة والشغل بيتعمل مرتين.`,
-            R`الصح: [[const]] عادي بيتحسب جوه الـ render نفسه، فهو دايمًا من [[todos]] الحالية ومفيش render زيادة. لو الحساب تقيل فعلًا، لفّه في [[useMemo]].`,
-            R`الغلط: effect بيبعت الطلب لما flag [[submitted]] يبقى true. المشكلة إنه مش عارف ليه اتغير: لو [[cart]] اتغيرت بعد الإرسال والـ flag لسه true، الطلب هيتبعت تاني.`,
-            R`الصح: الإرسال نتيجة ضغطة، فمكانه الـ event handler نفسه. بيحصل مرة واحدة لحظة الضغط، من غير flag ولا effect.`,
-            R`الغلط: بيصفّر التعليق لما [[userId]] يتغير. بس الـ effect بيشتغل بعد الرسم، فالشاشة بتظهر ببروفايل المستخدم الجديد والتعليق القديم للحظة، وبعدين render تاني.`,
-            R`الصح: [[key]] بالـ [[userId]]. لما الـ key يتغير React بتعتبره component تاني خالص: ترمي القديم بكل الـ state بتاعته وتعمل واحد جديد بـ state فاضية، من غير ولا effect.`,
-          ],
-          sol: R`مفيش ناتج واحد هنا لأنه على الكود بتاعك، بس اللي المفروض تلاقيه: effects شكلها [[useEffect(() => setX(f(y)), [y])]]، وده حساب تحوّله لـ [[const x = f(y)]]. أو effect مستني flag زي submitted عشان يعمل حاجة، وده مكانه الـ handler. أو effect بيعمل reset لـ state لما prop تتغير، وده [[key]].
+- مفيش حاجة برّه React؟ جرّب تمسح الـ effect.
+- قيمة: وقت الرسم. دوسة: الـ handler. تصفير: [[key]].
+- اللي فاضل فعلًا effect، وعايز cleanup.
 
-بعد الشيل: عدد الـ renders بيقل (افتح React DevTools > Profiler وقارن)، ومفيش لحظة بتبان فيها قيمة قديمة. اللي يفضل effect: fetch (أو أحسن React Query)، و subscriptions (WebSocket، و [[addEventListener]] على window)، و timers، ومزامنة حاجة برا React زي [[document.title]]. لو الـ effect فيه set بس وملوش cleanup ولا بيكلم حاجة برا، غالبًا ملوش لازمة.`,
-          solCode: R`// قبل
-const [fullName, setFullName] = useState('')
-useEffect(() => setFullName(first + ' ' + last), [first, last])
-// بعد
-const fullName = first + ' ' + last`
+---
+
+## للرجوع: عندي effect بيعمل كذا
+
+| الـ effect بيعمل | مكانه |
+|---|---|
+| يفلتر أو يجمع state | وقت الرسم، أو [[useMemo]] |
+| يبعت حجز أو دفع أو رسالة | الـ handler |
+| يصفّر الـ state | [[key]] |
+| ينادي [[onChange]] | الـ handler اللي غيّر |
+| يغيّر [[document.title]] | من React 19: [[<title>]] في الـ JSX، في درس «title و meta» |
+| يقرا store أو حالة برّه React | [[useSyncExternalStore]]، ليها درس باسمها |
+| يجيب بيانات لصفحة ظهرت | effect بـ cleanup («race condition»)، أو مكتبة بيانات |
+| timer، خط سيرفر، listener على [[window]] | effect |`,
+          lines: [
+            R`مفيش [[useEffect]] هنا.`,
+            R`مواعيد، والفاضل في كل واحد.`,
+            R`صفحة الحجز.`,
+            R`الميعاد المختار.`,
+            R`عدد الأفراد.`,
+            R`محسوبة، مش state.`,
+            R`وكمان دي.`,
+            R`الشغل المشترك بين الزرارين.`,
+            R`الطلب سببه دوسة.`,
+            R`قفلة الدالة.`,
+            R`الزرار التاني.`,
+            R`بينادي نفس الدالة.`,
+            R`وبعدها خطوته هو.`,
+            R`قفلة الدالة.`,
+            R`الشكل.`,
+            R`العنصر الأب.`,
+            R`زرار لكل ميعاد.`,
+            R`رسمة واحدة، وكل الأرقام معاها.`,
+            R`كله من نفس الرسمة.`,
+            R`بيقفل لوحده لما العدد يعدّي الفاضل.`,
+            R`ونفس الشرط هنا.`,
+            R`قفلة [[main]].`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**effect ولا لأ؟** ٨ أشغال في برنامج عيادة. اكتب قدام كل واحد مكانه: وقت الرسم، ولا handler، ولا [[key]]، ولا effect. (من قسم ١ لـ ٦)
+
+1. عدد اللي لسه مستنيين.
+2. SMS بعد ما حد يدوس «نادي».
+3. خط مفتوح مع سيرفر الصالة طول ما الشاشة ظاهرة.
+4. قايمة ٥٠ ألف حجز بعد الفلترة.
+5. خانة الملاحظة تفضى لما تفتح شخص تاني.
+6. تسجيل إن صفحة التقرير اتفتحت.
+7. الأب يعرف إن المفتاح اتقلب.
+8. الزرار يتقفل لو الاسم فاضي.`,
+              done: R`٨ إجابات، ومع كل واحدة السبب في كلمتين.`,
+              sol: R`| | المكان | السبب |
+|---|---|---|
+| 1 | وقت الرسم | بيتحسب من القايمة |
+| 2 | handler | سببه الدوسة |
+| 3 | effect | برّه React، وسببه إن الشاشة ظاهرة |
+| 4 | وقت الرسم، ولو قسته تقيل [[useMemo]] | لسه حساب |
+| 5 | [[key]] | component جديد لشخص جديد |
+| 6 | effect | سببه إن الصفحة ظهرت، ومحدش داس |
+| 7 | handler | نفس الدوسة اللي قلبت المفتاح |
+| 8 | وقت الرسم | [[disabled={name === '']}]] |
+
+**الغلطة الشائعة:** ٢ و ٦ شبه بعض: الاتنين بيبعتوا لسيرفر. اللي بيفرّقهم السبب، مش الشغل نفسه.` },
+            { lvl: "تطبيق", t: R`**كارت أختام بـ effectين:** كل ٥ زيارات هدية، وبعد هديتين «عميل مميز». الزيارة الخامسة بترسم ٣ مرات. امسح الـ effects الاتنين. (من قسم ١ و ٢)`,
+              done: R`كل زيارة رسمة واحدة، ومفيش لحظة «5 من 5».`,
+              work: { react: true, h: 230, file: "Card.jsx",
+                start: R`import { useEffect, useState } from 'react'
+
+export default function Card({ size = 5 }) {
+  const [stamps, setStamps] = useState(0)
+  const [gifts, setGifts] = useState(0)
+  const [isVip, setIsVip] = useState(false)
+
+  useEffect(() => {
+    if (stamps < size) return
+    setStamps(0)
+    setGifts(gifts + 1)
+  }, [stamps, gifts, size])
+
+  useEffect(() => {
+    if (gifts >= 2) setIsVip(true)
+  }, [gifts])
+
+  return (
+    <main>
+      <h3>{isVip ? 'عميل مميز' : 'عميل'}</h3>
+      <p>أختام {stamps} من {size}</p>
+      <p>هدايا {gifts}</p>
+      <button onClick={() => setStamps(stamps + 1)}>زيارة</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`٥ زيارات: 0 أختام، وهدية`, run: R`for (let i = 0; i < 5; i++) await click('main button'); return $$('main p')[0].textContent.includes('أختام 0') && $$('main p')[1].textContent.includes('هدايا 1')` },
+                  { say: R`كل زيارة من الخمسة رسمة واحدة`, run: R`const n = renders('Card'); for (let i = 0; i < 5; i++) await click('main button'); return n > 0 && renders('Card') === n + 5` },
+                  { say: R`٩ زيارات: لسه عميل. العاشرة: مميز`, run: R`for (let i = 0; i < 9; i++) await click('main button'); if (text('main h3').trim() !== 'عميل') return false; await click('main button'); return text('main h3').includes('مميز') && $$('main p')[1].textContent.includes('هدايا 2')` },
+                  { say: R`كارت بـ ٣ أختام: الهدية بعد ٣`, run: R`const c = await render('Card', { size: 3 }), b = c.querySelector('button'); await click(b); await click(b); const mid = c.textContent; await click(b); return mid.includes('أختام 2') && c.textContent.includes('أختام 0') && c.textContent.includes('هدايا 1')` }
+                ],
+                bad: [
+                  { why: "effect واحد بدل اتنين", code: R`import { useEffect, useState } from 'react'
+
+export default function Card({ size = 5 }) {
+  const [stamps, setStamps] = useState(0)
+  const [gifts, setGifts] = useState(0)
+  const isVip = gifts >= 2
+
+  function handleVisit() {
+    setStamps(stamps + 1)
+  }
+
+  useEffect(() => {
+    if (stamps < size) return
+    setStamps(0)
+    setGifts(gifts + 1)
+  }, [stamps, gifts, size])
+
+  return (
+    <main>
+      <h3>{isVip ? 'عميل مميز' : 'عميل'}</h3>
+      <p>أختام {stamps} من {size}</p>
+      <p>هدايا {gifts}</p>
+      <button onClick={handleVisit}>زيارة</button>
+    </main>
+  )
+}` },
+                  { why: "بيقارن القديمة: الهدية بعد ٦", code: R`import { useState } from 'react'
+
+export default function Card({ size = 5 }) {
+  const [stamps, setStamps] = useState(0)
+  const [gifts, setGifts] = useState(0)
+  const isVip = gifts >= 2
+
+  function handleVisit() {
+    if (stamps < size) {
+      setStamps(stamps + 1)
+      return
+    }
+    setStamps(0)
+    setGifts(gifts + 1)
+  }
+
+  return (
+    <main>
+      <h3>{isVip ? 'عميل مميز' : 'عميل'}</h3>
+      <p>أختام {stamps} من {size}</p>
+      <p>هدايا {gifts}</p>
+      <button onClick={handleVisit}>زيارة</button>
+    </main>
+  )
+}` },
+                  { why: "isVip state بيقرا gifts القديمة: متأخرة هدية", code: R`import { useState } from 'react'
+
+export default function Card({ size = 5 }) {
+  const [stamps, setStamps] = useState(0)
+  const [gifts, setGifts] = useState(0)
+  const [isVip, setIsVip] = useState(false)
+
+  function handleVisit() {
+    if (stamps + 1 < size) {
+      setStamps(stamps + 1)
+      return
+    }
+    setStamps(0)
+    setGifts(gifts + 1)
+    if (gifts >= 2) setIsVip(true)
+  }
+
+  return (
+    <main>
+      <h3>{isVip ? 'عميل مميز' : 'عميل'}</h3>
+      <p>أختام {stamps} من {size}</p>
+      <p>هدايا {gifts}</p>
+      <button onClick={handleVisit}>زيارة</button>
+    </main>
+  )
+}` },
+                  { why: "الـ 5 مكتوبة بالإيد", code: R`import { useState } from 'react'
+
+export default function Card({ size = 5 }) {
+  const [stamps, setStamps] = useState(0)
+  const [gifts, setGifts] = useState(0)
+  const isVip = gifts >= 2
+
+  function handleVisit() {
+    if (stamps + 1 < 5) {
+      setStamps(stamps + 1)
+      return
+    }
+    setStamps(0)
+    setGifts(gifts + 1)
+  }
+
+  return (
+    <main>
+      <h3>{isVip ? 'عميل مميز' : 'عميل'}</h3>
+      <p>أختام {stamps} من {size}</p>
+      <p>هدايا {gifts}</p>
+      <button onClick={handleVisit}>زيارة</button>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+export default function Card({ size = 5 }) {
+  const [visits, setVisits] = useState(0)
+  const stamps = visits % size
+  const gifts = Math.floor(visits / size)
+  const isVip = gifts >= 2
+
+  function handleVisit() {
+    setVisits(visits + 1)
+  }
+
+  return (
+    <main>
+      <h3>{isVip ? 'عميل مميز' : 'عميل'}</h3>
+      <p>أختام {stamps} من {size}</p>
+      <p>هدايا {gifts}</p>
+      <button onClick={handleVisit}>زيارة</button>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+export default function Card({ size = 5 }) {
+  const [stamps, setStamps] = useState(0)
+  const [gifts, setGifts] = useState(0)
+  const isVip = gifts >= 2
+
+  function handleVisit() {
+    const next = stamps + 1
+    if (next === size) {
+      setGifts(g => g + 1)
+      setStamps(0)
+    } else {
+      setStamps(next)
+    }
+  }
+
+  return (
+    <main>
+      <h3>{isVip ? 'عميل مميز' : 'عميل'}</h3>
+      <p>أختام {stamps} من {size}</p>
+      <p>هدايا {gifts}</p>
+      <button onClick={handleVisit}>زيارة</button>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 230 الحل Card.jsx
+import { useState } from 'react'
+
+export default function Card({ size = 5 }) {
+  const [stamps, setStamps] = useState(0)
+  const [gifts, setGifts] = useState(0)
+  const isVip = gifts >= 2
+
+  function handleVisit() {
+    if (stamps + 1 < size) {
+      setStamps(stamps + 1)
+      return
+    }
+    setStamps(0)
+    setGifts(gifts + 1)
+  }
+
+  return (
+    <main>
+      <h3>{isVip ? 'عميل مميز' : 'عميل'}</h3>
+      <p>أختام {stamps} من {size}</p>
+      <p>هدايا {gifts}</p>
+      <button onClick={handleVisit}>زيارة</button>
+    </main>
+  )
+}
+~~~
+
+- وقت الدوسة إنت عارف إن دي الخامسة، فاعمل الخطوتين سوا. React بتجمعهم في رسمة واحدة.
+- [[isVip]] بتتحسب من [[gifts]].
+- **الغلطة الأولى:** [[if (stamps < size)]] في الـ handler. [[stamps]] هناك لسه القديمة، فالخامسة اسمها [[stamps + 1]].
+- **الغلطة التانية:** [[isVip]] state وبتتغير في الـ handler بقراية [[gifts]] القديمة: العميل بيستنى هدية زيادة.
+- وفيه حل أقصر: عدّ الزيارات بس، والأختام والهدايا بيتحسبوا منها.` },
+            { lvl: "تطبيق", t: R`**رسالة «اتحجز» مع كل فتحة للصفحة، وحجز بيتبعت من غير دوسة.** الـ effect بيراقب [[isBooked]]. رجّع كل حاجة لمكانها، والزرارين يشتركوا في نفس الشغل. (من قسم ٣)`,
+              done: R`الصفحة بتفتح من غير POST ولا رسالة. وتغيير الساعة لوحده مبيبعتش.`,
+              work: { react: true, h: 190, file: "App.jsx", strict: true,
+                start: R`import { useEffect, useState } from 'react'
+import { post, saved, showToast } from './server'
+
+export default function App() {
+  const [hour, setHour] = useState('10:00')
+  const [isBooked, setIsBooked] = useState(saved.isBooked)
+  const [isPaying, setIsPaying] = useState(false)
+
+  useEffect(() => {
+    if (!isBooked) return
+    post(hour)
+    showToast('اتحجز ' + hour)
+  }, [isBooked, hour])
+
+  return (
+    <main>
+      <p>{isBooked ? 'عندك حجز' : 'مفيش حجز'}{isPaying && '، صفحة الدفع'}</p>
+      <select aria-label="الساعة" value={hour} onChange={e => setHour(e.target.value)}>
+        <option>10:00</option>
+        <option>11:00</option>
+      </select>{' '}
+      <button onClick={() => setIsBooked(true)}>احجز</button>{' '}
+      <button onClick={() => { setIsBooked(true); setIsPaying(true) }}>احجز وادفع</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+export const toasts = []
+export const saved = { isBooked: true }
+
+export function post(hour) {
+  sent.push(hour)
+  console.log('POST حجز', hour)
+}
+
+export function showToast(text) {
+  toasts.push(text)
+  console.log('رسالة:', text)
+}`,
+                checks: [
+                  { say: R`الصفحة فتحت وفيها حجز قديم: ولا POST ولا رسالة`, run: R`const { sent, toasts } = exports('server'); return text('main p').includes('عندك حجز') && sent.length === 0 && toasts.length === 0` },
+                  { say: R`«احجز»: طلب واحد ورسالة واحدة`, run: R`const { sent, toasts } = exports('server'); sent.length = toasts.length = 0; await click($$('main button')[0]); return sent.join() === '10:00' && toasts.length === 1` },
+                  { say: R`غيّر الساعة: ولا طلب. وبعدها «احجز»: بالساعة الجديدة`, run: R`const { sent, toasts } = exports('server'); await click($$('main button')[0]); sent.length = toasts.length = 0; const s = $('main select'); await type(s, '11:00'); if (sent.length) return false; await click($$('main button')[0]); return sent.join() === '11:00'` },
+                  { say: R`«احجز وادفع»: طلب ورسالة وصفحة الدفع`, run: R`const { sent, toasts } = exports('server'); sent.length = toasts.length = 0; await click($$('main button')[1]); return sent.length === 1 && toasts.length === 1 && text('main p').includes('الدفع')` }
+                ],
+                bad: [
+                  { why: "ref بيفوّت أول مرة: الساعة لسه بتبعت", code: R`import { useEffect, useRef, useState } from 'react'
+import { post, saved, showToast } from './server'
+
+export default function App() {
+  const [hour, setHour] = useState('10:00')
+  const [isBooked, setIsBooked] = useState(saved.isBooked)
+  const [isPaying, setIsPaying] = useState(false)
+
+  const isFirst = useRef(true)
+  useEffect(() => {
+    if (isFirst.current) {
+      isFirst.current = false
+      return
+    }
+    if (!isBooked) return
+    post(hour)
+    showToast('اتحجز ' + hour)
+  }, [isBooked, hour])
+
+  function book() {
+    setIsBooked(true)
+  }
+
+  function handleBookAndPay() {
+    book()
+    setIsPaying(true)
+  }
+
+  return (
+    <main>
+      <p>{isBooked ? 'عندك حجز' : 'مفيش حجز'}{isPaying && '، صفحة الدفع'}</p>
+      <select aria-label="الساعة" value={hour} onChange={e => setHour(e.target.value)}>
+        <option>10:00</option>
+        <option>11:00</option>
+      </select>{' '}
+      <button onClick={book}>احجز</button>{' '}
+      <button onClick={handleBookAndPay}>احجز وادفع</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+export const toasts = []
+export const saved = { isBooked: true }
+
+export function post(hour) {
+  sent.push(hour)
+  console.log('POST حجز', hour)
+}
+
+export function showToast(text) {
+  toasts.push(text)
+  console.log('رسالة:', text)
+}` },
+                  { why: "شال hour من الـ array: الدوسة التانية مبتبعتش", code: R`import { useEffect, useState } from 'react'
+import { post, saved, showToast } from './server'
+
+export default function App() {
+  const [hour, setHour] = useState('10:00')
+  const [isBooked, setIsBooked] = useState(saved.isBooked)
+  const [isPaying, setIsPaying] = useState(false)
+
+  useEffect(() => {
+    if (!isBooked) return
+    post(hour)
+    showToast('اتحجز ' + hour)
+  }, [isBooked])
+
+  function book() {
+    setIsBooked(true)
+  }
+
+  function handleBookAndPay() {
+    book()
+    setIsPaying(true)
+  }
+
+  return (
+    <main>
+      <p>{isBooked ? 'عندك حجز' : 'مفيش حجز'}{isPaying && '، صفحة الدفع'}</p>
+      <select aria-label="الساعة" value={hour} onChange={e => setHour(e.target.value)}>
+        <option>10:00</option>
+        <option>11:00</option>
+      </select>{' '}
+      <button onClick={book}>احجز</button>{' '}
+      <button onClick={handleBookAndPay}>احجز وادفع</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+export const toasts = []
+export const saved = { isBooked: true }
+
+export function post(hour) {
+  sent.push(hour)
+  console.log('POST حجز', hour)
+}
+
+export function showToast(text) {
+  toasts.push(text)
+  console.log('رسالة:', text)
+}` },
+                  { why: "الزرار التاني ناسي الشغل المشترك", code: R`import { useState } from 'react'
+import { post, saved, showToast } from './server'
+
+export default function App() {
+  const [hour, setHour] = useState('10:00')
+  const [isBooked, setIsBooked] = useState(saved.isBooked)
+  const [isPaying, setIsPaying] = useState(false)
+
+  function book() {
+    setIsBooked(true)
+    post(hour)
+    showToast('اتحجز ' + hour)
+  }
+
+  function handleBookAndPay() {
+    setIsBooked(true)
+    setIsPaying(true)
+  }
+
+  return (
+    <main>
+      <p>{isBooked ? 'عندك حجز' : 'مفيش حجز'}{isPaying && '، صفحة الدفع'}</p>
+      <select aria-label="الساعة" value={hour} onChange={e => setHour(e.target.value)}>
+        <option>10:00</option>
+        <option>11:00</option>
+      </select>{' '}
+      <button onClick={book}>احجز</button>{' '}
+      <button onClick={handleBookAndPay}>احجز وادفع</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+export const toasts = []
+export const saved = { isBooked: true }
+
+export function post(hour) {
+  sent.push(hour)
+  console.log('POST حجز', hour)
+}
+
+export function showToast(text) {
+  toasts.push(text)
+  console.log('رسالة:', text)
+}` },
+                  { why: "الطلب في الدوسة، والرسالة لسه effect", code: R`import { useEffect, useState } from 'react'
+import { post, saved, showToast } from './server'
+
+export default function App() {
+  const [hour, setHour] = useState('10:00')
+  const [isBooked, setIsBooked] = useState(saved.isBooked)
+  const [isPaying, setIsPaying] = useState(false)
+
+  function book() {
+    setIsBooked(true)
+    post(hour)
+  }
+
+  useEffect(() => {
+    if (isBooked) showToast('اتحجز ' + hour)
+  }, [isBooked, hour])
+
+  function handleBookAndPay() {
+    book()
+    setIsPaying(true)
+  }
+
+  return (
+    <main>
+      <p>{isBooked ? 'عندك حجز' : 'مفيش حجز'}{isPaying && '، صفحة الدفع'}</p>
+      <select aria-label="الساعة" value={hour} onChange={e => setHour(e.target.value)}>
+        <option>10:00</option>
+        <option>11:00</option>
+      </select>{' '}
+      <button onClick={book}>احجز</button>{' '}
+      <button onClick={handleBookAndPay}>احجز وادفع</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+export const toasts = []
+export const saved = { isBooked: true }
+
+export function post(hour) {
+  sent.push(hour)
+  console.log('POST حجز', hour)
+}
+
+export function showToast(text) {
+  toasts.push(text)
+  console.log('رسالة:', text)
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { post, saved, showToast } from './server'
+
+export default function App() {
+  const [hour, setHour] = useState('10:00')
+  const [isBooked, setIsBooked] = useState(saved.isBooked)
+  const [isPaying, setIsPaying] = useState(false)
+
+  function book() {
+    setIsBooked(true)
+    post(hour)
+    showToast('اتحجز ' + hour)
+  }
+
+  function handleBookAndPay() {
+    post(hour)
+    showToast('اتحجز ' + hour)
+    setIsBooked(true)
+    setIsPaying(true)
+  }
+
+  return (
+    <main>
+      <p>{isBooked ? 'عندك حجز' : 'مفيش حجز'}{isPaying && '، صفحة الدفع'}</p>
+      <select aria-label="الساعة" value={hour} onChange={e => setHour(e.target.value)}>
+        <option>10:00</option>
+        <option>11:00</option>
+      </select>{' '}
+      <button onClick={book}>احجز</button>{' '}
+      <button onClick={handleBookAndPay}>احجز وادفع</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+export const toasts = []
+export const saved = { isBooked: true }
+
+export function post(hour) {
+  sent.push(hour)
+  console.log('POST حجز', hour)
+}
+
+export function showToast(text) {
+  toasts.push(text)
+  console.log('رسالة:', text)
+}`,
+                  R`import { useState } from 'react'
+import { post, saved, showToast } from './server'
+
+export default function App() {
+  const [hour, setHour] = useState('10:00')
+  const [isBooked, setIsBooked] = useState(saved.isBooked)
+  const [isPaying, setIsPaying] = useState(false)
+
+  function book() {
+    setIsBooked(true)
+    post(hour)
+    showToast('اتحجز ' + hour)
+  }
+
+  return (
+    <main>
+      <p>{isBooked ? 'عندك حجز' : 'مفيش حجز'}{isPaying && '، صفحة الدفع'}</p>
+      <select aria-label="الساعة" value={hour} onChange={e => setHour(e.target.value)}>
+        <option>10:00</option>
+        <option>11:00</option>
+      </select>{' '}
+      <button onClick={book}>احجز</button>{' '}
+      <button onClick={() => { book(); setIsPaying(true) }}>احجز وادفع</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+export const toasts = []
+export const saved = { isBooked: true }
+
+export function post(hour) {
+  sent.push(hour)
+  console.log('POST حجز', hour)
+}
+
+export function showToast(text) {
+  toasts.push(text)
+  console.log('رسالة:', text)
+}`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { useState } from 'react'
+import { post, saved, showToast } from './server'
+
+export default function App() {
+  const [hour, setHour] = useState('10:00')
+  const [isBooked, setIsBooked] = useState(saved.isBooked)
+  const [isPaying, setIsPaying] = useState(false)
+
+  function book() {
+    setIsBooked(true)
+    post(hour)
+    showToast('اتحجز ' + hour)
+  }
+
+  function handleBookAndPay() {
+    book()
+    setIsPaying(true)
+  }
+
+  return (
+    <main>
+      <p>{isBooked ? 'عندك حجز' : 'مفيش حجز'}{isPaying && '، صفحة الدفع'}</p>
+      <select aria-label="الساعة" value={hour} onChange={e => setHour(e.target.value)}>
+        <option>10:00</option>
+        <option>11:00</option>
+      </select>{' '}
+      <button onClick={book}>احجز</button>{' '}
+      <button onClick={handleBookAndPay}>احجز وادفع</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+export const toasts = []
+export const saved = { isBooked: true }
+
+export function post(hour) {
+  sent.push(hour)
+  console.log('POST حجز', hour)
+}
+
+export function showToast(text) {
+  toasts.push(text)
+  console.log('رسالة:', text)
+}
+~~~
+
+- الطلب والرسالة سببهم الدوسة، فمكانهم [[book]]. والزرارين بينادوها.
+- **الغلطة الأولى:** [[useRef]] يفوّت أول مرة. في التطوير الـ effect بيشتغل مرتين فالتانية بتبعت، وتغيير الساعة لسه بيبعت حجز.
+- **الغلطة التانية:** تشيل [[hour]] من الـ array. اللي معاه حجز وداس «احجز» مبيحصلش حاجة: [[isBooked]] كانت [[true]] وفضلت [[true]].` },
+            { lvl: "تطبيق", t: R`**النجوم بتبلّغ الأب متأخر:** كل اختيار بيرسم [[Stars]] مرتين، والأب شايف «تقييمك 0» من غير ما حد يختار. (من قسم ٥)`,
+              done: R`«لسه مقيّمتش» في الأول، وكل اختيار رسمة واحدة للاتنين.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+
+export function Stars({ onChange }) {
+  const [value, setValue] = useState(0)
+
+  useEffect(() => {
+    onChange(value)
+  }, [value, onChange])
+
+  return (
+    <p>
+      {[1, 2, 3].map(n => (
+        <button key={n} aria-label={n + ' نجوم'} onClick={() => setValue(n)}>{n <= value ? '★' : '☆'}</button>
+      ))}
+    </p>
+  )
+}
+
+export default function App() {
+  const [score, setScore] = useState(null)
+
+  return (
+    <main>
+      <Stars onChange={setScore} />
+      <h3>{score === null ? 'لسه مقيّمتش' : 'تقييمك ' + score}</h3>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`الأول: لسه مقيّمتش`, run: R`return text('main h3').includes('لسه')` },
+                  { say: R`نجمتين: الأب والنجوم متفقين`, run: R`await click($$('main p button')[1]); return text('main h3').includes('2') && $$('main p button').map(b => b.textContent).join('') === '★★☆'` },
+                  { say: R`كل اختيار رسمة واحدة لكل واحد فيهم`, run: R`await click($$('main p button')[0]); const a = renders('App'), s = renders('Stars'); await click($$('main p button')[2]); return text('main h3').includes('3') && renders('App') === a + 1 && renders('Stars') === s + 1` },
+                  { say: R`onChange بتتنادى مرة بالقيمة الجديدة، ومش وقت الظهور`, run: R`const got = []; const c = await render('Stars', { onChange: v => got.push(v) }); if (got.length) return false; await click(c.querySelectorAll('button')[2]); await click(c.querySelectorAll('button')[0]); return got.join() === '3,1'` }
+                ],
+                bad: [
+                  { why: "بيبعت القيمة القديمة", code: R`import { useState } from 'react'
+
+export function Stars({ onChange }) {
+  const [value, setValue] = useState(0)
+
+  function handlePick(next) {
+    setValue(next)
+    onChange(value)
+  }
+
+  return (
+    <p>
+      {[1, 2, 3].map(n => (
+        <button key={n} aria-label={n + ' نجوم'} onClick={() => handlePick(n)}>{n <= value ? '★' : '☆'}</button>
+      ))}
+    </p>
+  )
+}
+
+export default function App() {
+  const [score, setScore] = useState(null)
+
+  return (
+    <main>
+      <Stars onChange={setScore} />
+      <h3>{score === null ? 'لسه مقيّمتش' : 'تقييمك ' + score}</h3>
+    </main>
+  )
+}` },
+                  { why: "effect بيفوّت أول مرة بـ ref", code: R`import { useEffect, useRef, useState } from 'react'
+
+export function Stars({ onChange }) {
+  const [value, setValue] = useState(0)
+
+  function handlePick(next) {
+    setValue(next)
+  }
+
+  const isFirst = useRef(true)
+  useEffect(() => {
+    if (isFirst.current) isFirst.current = false
+    else onChange(value)
+  }, [value, onChange])
+
+  return (
+    <p>
+      {[1, 2, 3].map(n => (
+        <button key={n} aria-label={n + ' نجوم'} onClick={() => handlePick(n)}>{n <= value ? '★' : '☆'}</button>
+      ))}
+    </p>
+  )
+}
+
+export default function App() {
+  const [score, setScore] = useState(null)
+
+  return (
+    <main>
+      <Stars onChange={setScore} />
+      <h3>{score === null ? 'لسه مقيّمتش' : 'تقييمك ' + score}</h3>
+    </main>
+  )
+}` },
+                  { why: "النداء جوه الـ updater", code: R`import { useState } from 'react'
+
+export function Stars({ onChange }) {
+  const [value, setValue] = useState(0)
+
+  function handlePick(next) {
+    setValue(() => {
+      onChange(next)
+      return next
+    })
+  }
+
+  return (
+    <p>
+      {[1, 2, 3].map(n => (
+        <button key={n} aria-label={n + ' نجوم'} onClick={() => handlePick(n)}>{n <= value ? '★' : '☆'}</button>
+      ))}
+    </p>
+  )
+}
+
+export default function App() {
+  const [score, setScore] = useState(null)
+
+  return (
+    <main>
+      <Stars onChange={setScore} />
+      <h3>{score === null ? 'لسه مقيّمتش' : 'تقييمك ' + score}</h3>
+    </main>
+  )
+}` },
+                  { why: "الأب اتبلّغ والنجوم لأ", code: R`import { useState } from 'react'
+
+export function Stars({ onChange }) {
+  const [value, setValue] = useState(0)
+
+  function handlePick(next) {
+    onChange(next)
+  }
+
+  return (
+    <p>
+      {[1, 2, 3].map(n => (
+        <button key={n} aria-label={n + ' نجوم'} onClick={() => handlePick(n)}>{n <= value ? '★' : '☆'}</button>
+      ))}
+    </p>
+  )
+}
+
+export default function App() {
+  const [score, setScore] = useState(null)
+
+  return (
+    <main>
+      <Stars onChange={setScore} />
+      <h3>{score === null ? 'لسه مقيّمتش' : 'تقييمك ' + score}</h3>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+export function Stars({ value: outside, onChange }) {
+  const [own, setOwn] = useState(0)
+  const value = outside ?? own
+
+  function handlePick(next) {
+    setOwn(next)
+    onChange(next)
+  }
+
+  return (
+    <p>
+      {[1, 2, 3].map(n => (
+        <button key={n} aria-label={n + ' نجوم'} onClick={() => handlePick(n)}>{n <= value ? '★' : '☆'}</button>
+      ))}
+    </p>
+  )
+}
+
+export default function App() {
+  const [score, setScore] = useState(null)
+
+  return (
+    <main>
+      <Stars onChange={setScore} />
+      <h3>{score === null ? 'لسه مقيّمتش' : 'تقييمك ' + score}</h3>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+export function Stars({ onChange }) {
+  const [value, setValue] = useState(0)
+
+  function handlePick(next) {
+    onChange(next)
+    setValue(next)
+  }
+
+  return (
+    <p>
+      {[1, 2, 3].map(n => (
+        <button key={n} aria-label={n + ' نجوم'} onClick={() => handlePick(n)}>{n <= value ? '★' : '☆'}</button>
+      ))}
+    </p>
+  )
+}
+
+export default function App() {
+  const [score, setScore] = useState(null)
+
+  return (
+    <main>
+      <Stars onChange={setScore} />
+      <h3>{score === null ? 'لسه مقيّمتش' : 'تقييمك ' + score}</h3>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 150 الحل App.jsx
+import { useState } from 'react'
+
+export function Stars({ onChange }) {
+  const [value, setValue] = useState(0)
+
+  function handlePick(next) {
+    setValue(next)
+    onChange(next)
+  }
+
+  return (
+    <p>
+      {[1, 2, 3].map(n => (
+        <button key={n} aria-label={n + ' نجوم'} onClick={() => handlePick(n)}>{n <= value ? '★' : '☆'}</button>
+      ))}
+    </p>
+  )
+}
+
+export default function App() {
+  const [score, setScore] = useState(null)
+
+  return (
+    <main>
+      <Stars onChange={setScore} />
+      <h3>{score === null ? 'لسه مقيّمتش' : 'تقييمك ' + score}</h3>
+    </main>
+  )
+}
+~~~
+
+- وقت الدوسة عندك القيمة الجديدة، فغيّر وبلّغ سوا. رسمة واحدة للاتنين.
+- **الغلطة الأولى:** [[onChange(value)]] في الـ handler. [[value]] لسه القديمة، فالأب متأخر اختيار.
+- **الغلطة التانية:** تنادي [[onChange]] جوه الـ updater. الـ updater حساب بس، وفي [[<StrictMode>]] بيتنفّذ مرتين.
+- **الغلطة التالتة:** تسيب الـ effect وتفوّت أول مرة بـ ref. «0» راحت، والرسمتين زي ما هم.` },
+            { lvl: "تطبيق", t: R`**ملاحظة سلمى بتبان عند كريم لحظة.** شيل الـ effect. وحجم الخط يفضل زي ما هو لما تبدّل. (من قسم ٤)`,
+              done: R`كل شخص خانته فاضية من أول رسمة، والتبديل رسمة واحدة.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Note({ name, text, onText }) {
+  return <input aria-label={'ملاحظة ' + name} value={text} onChange={e => onText(e.target.value)} />
+}
+
+export default function App() {
+  const [patientId, setPatientId] = useState(1)
+  const [size, setSize] = useState(16)
+  const [text, setText] = useState('')
+  const patient = patients.find(p => p.id === patientId)
+
+  useEffect(() => {
+    setText('')
+  }, [patientId])
+
+  return (
+    <main style={{ fontSize: size }}>
+      {patients.map(p => <button key={p.id} onClick={() => setPatientId(p.id)}>{p.name}</button>)}{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>
+      <h3>{patient.name}</h3>
+      <Note name={patient.name} text={text} onText={setText} />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`التبديل: خانة فاضية`, run: R`await type('main input', 'صيام'); await click($$('main button')[1]); return text('main h3').includes('كريم') && $('main input').value === ''` },
+                  { say: R`والتبديل رسمة واحدة: مفيش لحظة غلط`, run: R`await type('main input', 'صيام'); const n = renders('App'), k = renders('Note'); await click($$('main button')[1]); return renders('App') === n + 1 && renders('Note') <= k + 1 && $('main input').value === ''` },
+                  { say: R`الخط الكبير بيفضل`, run: R`await click($$('main button')[2]); const f = $('main').style.fontSize; await click($$('main button')[1]); return f !== '16px' && $('main').style.fontSize === f` },
+                  { say: R`نفس الشخص تاني: كلامه ميضيعش`, run: R`await type('main input', 'صيام'); await click($$('main button')[0]); await click($$('main button')[2]); return $('main input').value === 'صيام'` }
+                ],
+                bad: [
+                  { why: "key على الصفحة كلها: الخط بيرجع", code: R`import { useState } from 'react'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Note({ name }) {
+  const [text, setText] = useState('')
+  return <input aria-label={'ملاحظة ' + name} value={text} onChange={e => setText(e.target.value)} />
+}
+
+export default function App() {
+  const [patientId, setPatientId] = useState(1)
+  return <Page key={patientId} patientId={patientId} setPatientId={setPatientId} />
+}
+
+function Page({ patientId, setPatientId }) {
+  const [size, setSize] = useState(16)
+  const patient = patients.find(p => p.id === patientId)
+
+  return (
+    <main style={{ fontSize: size }}>
+      {patients.map(p => <button key={p.id} onClick={() => setPatientId(p.id)}>{p.name}</button>)}{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>
+      <h3>{patient.name}</h3>
+      <Note key={patientId} name={patient.name} />
+    </main>
+  )
+}` },
+                  { why: "شال الـ effect بس: الكلام فضل", code: R`import { useState } from 'react'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Note({ name }) {
+  const [text, setText] = useState('')
+  return <input aria-label={'ملاحظة ' + name} value={text} onChange={e => setText(e.target.value)} />
+}
+
+export default function App() {
+  const [patientId, setPatientId] = useState(1)
+  const [size, setSize] = useState(16)
+  const patient = patients.find(p => p.id === patientId)
+
+  return (
+    <main style={{ fontSize: size }}>
+      {patients.map(p => <button key={p.id} onClick={() => setPatientId(p.id)}>{p.name}</button>)}{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>
+      <h3>{patient.name}</h3>
+      <Note name={patient.name} />
+    </main>
+  )
+}` },
+                  { why: "key جديد كل رسمة: الكلام بيضيع", code: R`import { useState } from 'react'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Note({ name }) {
+  const [text, setText] = useState('')
+  return <input aria-label={'ملاحظة ' + name} value={text} onChange={e => setText(e.target.value)} />
+}
+
+export default function App() {
+  const [patientId, setPatientId] = useState(1)
+  const [size, setSize] = useState(16)
+  const patient = patients.find(p => p.id === patientId)
+
+  return (
+    <main style={{ fontSize: size }}>
+      {patients.map(p => <button key={p.id} onClick={() => setPatientId(p.id)}>{p.name}</button>)}{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>
+      <h3>{patient.name}</h3>
+      <Note key={Math.random()} name={patient.name} />
+    </main>
+  )
+}` },
+                  { why: "effect جوه Note", code: R`import { useEffect, useState } from 'react'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Note({ name }) {
+  const [text, setText] = useState('')
+  useEffect(() => setText(''), [name])
+  return <input aria-label={'ملاحظة ' + name} value={text} onChange={e => setText(e.target.value)} />
+}
+
+export default function App() {
+  const [patientId, setPatientId] = useState(1)
+  const [size, setSize] = useState(16)
+  const patient = patients.find(p => p.id === patientId)
+
+  return (
+    <main style={{ fontSize: size }}>
+      {patients.map(p => <button key={p.id} onClick={() => setPatientId(p.id)}>{p.name}</button>)}{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>
+      <h3>{patient.name}</h3>
+      <Note name={patient.name} />
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Note({ name }) {
+  const [text, setText] = useState('')
+  return <input aria-label={'ملاحظة ' + name} value={text} onChange={e => setText(e.target.value)} />
+}
+
+export default function App() {
+  const [patientId, setPatientId] = useState(1)
+  const [size, setSize] = useState(16)
+  const patient = patients.find(p => p.id === patientId)
+
+  return (
+    <main style={{ fontSize: size }}>
+      {patients.map(p => <button key={p.id} onClick={() => setPatientId(p.id)}>{p.name}</button>)}{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>
+      <h3>{patient.name}</h3>
+      <Note key={patient.name} name={patient.name} />
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Note({ name, text, setText }) {
+  return <input aria-label={'ملاحظة ' + name} value={text} onChange={e => setText(e.target.value)} />
+}
+
+export default function App() {
+  const [patientId, setPatientId] = useState(1)
+  const [text, setText] = useState('')
+  const [size, setSize] = useState(16)
+  const patient = patients.find(p => p.id === patientId)
+
+  return (
+    <main style={{ fontSize: size }}>
+      {patients.map(p => <button key={p.id} onClick={() => {
+        if (p.id !== patientId) setText('')
+        setPatientId(p.id)
+      }}>{p.name}</button>)}{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>
+      <h3>{patient.name}</h3>
+      <Note name={patient.name} text={text} setText={setText} />
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { useState } from 'react'
+
+const patients = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }]
+
+function Note({ name }) {
+  const [text, setText] = useState('')
+  return <input aria-label={'ملاحظة ' + name} value={text} onChange={e => setText(e.target.value)} />
+}
+
+export default function App() {
+  const [patientId, setPatientId] = useState(1)
+  const [size, setSize] = useState(16)
+  const patient = patients.find(p => p.id === patientId)
+
+  return (
+    <main style={{ fontSize: size }}>
+      {patients.map(p => <button key={p.id} onClick={() => setPatientId(p.id)}>{p.name}</button>)}{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>
+      <h3>{patient.name}</h3>
+      <Note key={patientId} name={patient.name} />
+    </main>
+  )
+}
+~~~
+
+- الـ state نزلت جوه [[Note]]، و [[key]] خلّتها component جديد لكل شخص.
+- **الغلطة الأولى:** [[key]] على الصفحة كلها. الخانة فضيت، وحجم الخط رجع معاها.
+- **الغلطة التانية:** تنقل الـ effect جوه [[Note]]. نفس اللحظة الغلط، في ملف تاني.
+- **الغلطة التالتة:** [[key={Math.random()}]]: كل حرف بيعمل خانة جديدة.` },
+            { lvl: "تحدي", t: R`**علاج واحد لحالتين مختلفتين:** حد حط علامة برّه الـ component لخط الصالة، وساب الإعدادات تتقرا مرتين. بدّل: كل واحدة خدت علاج التانية. (من قسم ٦)`,
+              done: R`الإعدادات مرة واحدة مهما قفلت وفتحت. والصالة مقفولة يعني صفر خطوط، ومفتوحة يعني خط.`,
+              work: { react: true, h: 150, file: "App.jsx", strict: true,
+                start: R`import { useEffect, useState } from 'react'
+import { openLine, readSettings } from './device'
+
+let didOpen = false
+
+function Hall() {
+  useEffect(() => {
+    if (didOpen) return
+    didOpen = true
+    openLine()
+  }, [])
+
+  return <p>الصالة شغالة</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+
+  useEffect(() => {
+    readSettings()
+  }, [])
+
+  return (
+    <main>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اقفل' : 'افتح'} الصالة</button>
+      {isOpen && <Hall />}
+    </main>
+  )
+}
+//// device.js
+export const lines = []
+export const reads = []
+let next = 1
+
+export function readSettings() {
+  reads.push(next)
+  console.log('بيقرا الإعدادات')
+}
+
+export function openLine() {
+  const id = next++
+  lines.push(id)
+  console.log('فتح', id)
+  return function close() {
+    lines.splice(lines.indexOf(id), 1)
+    console.log('قفل', id)
+  }
+}`,
+                checks: [
+                  { say: R`الإعدادات اتقرت مرة واحدة`, run: R`return exports('device').reads.length === 1` },
+                  { say: R`الصالة مفتوحة: خط واحد`, run: R`return exports('device').lines.length === 1` },
+                  { say: R`قفلت: صفر. فتحت: واحد`, run: R`const { lines } = exports('device'); await click('main button'); if (lines.length !== 0) return false; await click('main button'); return lines.length === 1` },
+                  { say: R`وبعد رايح جاي: الإعدادات لسه مرة`, run: R`const { reads } = exports('device'); await click('main button'); await click('main button'); return reads.length === 1` }
+                ],
+                bad: [
+                  { why: "علامة برّه للاتنين: الخط مبيرجعش", code: R`import { useEffect, useState } from 'react'
+import { openLine, readSettings } from './device'
+
+let didInit = false
+let didOpen = false
+
+function Hall() {
+  useEffect(() => {
+    if (didOpen) return
+    didOpen = true
+    const close = openLine()
+    return () => close()
+  }, [])
+
+  return <p>الصالة شغالة</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+
+  useEffect(() => {
+    if (didInit) return
+    didInit = true
+    readSettings()
+  }, [])
+
+  return (
+    <main>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اقفل' : 'افتح'} الصالة</button>
+      {isOpen && <Hall />}
+    </main>
+  )
+}
+//// device.js
+export const lines = []
+export const reads = []
+let next = 1
+
+export function readSettings() {
+  reads.push(next)
+  console.log('بيقرا الإعدادات')
+}
+
+export function openLine() {
+  const id = next++
+  lines.push(id)
+  console.log('فتح', id)
+  return function close() {
+    lines.splice(lines.indexOf(id), 1)
+    console.log('قفل', id)
+  }
+}` },
+                  { why: "cleanup للخط، والإعدادات من غير علامة", code: R`import { useEffect, useState } from 'react'
+import { openLine, readSettings } from './device'
+
+let didInit = false
+
+function Hall() {
+  useEffect(() => {
+    const close = openLine()
+    return () => close()
+  }, [])
+
+  return <p>الصالة شغالة</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+
+  useEffect(() => {
+    readSettings()
+  }, [])
+
+  return (
+    <main>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اقفل' : 'افتح'} الصالة</button>
+      {isOpen && <Hall />}
+    </main>
+  )
+}
+//// device.js
+export const lines = []
+export const reads = []
+let next = 1
+
+export function readSettings() {
+  reads.push(next)
+  console.log('بيقرا الإعدادات')
+}
+
+export function openLine() {
+  const id = next++
+  lines.push(id)
+  console.log('فتح', id)
+  return function close() {
+    lines.splice(lines.indexOf(id), 1)
+    console.log('قفل', id)
+  }
+}` },
+                  { why: "الإعدادات جوه الصالة من غير علامة: مع كل فتحة", code: R`import { useEffect, useState } from 'react'
+import { openLine, readSettings } from './device'
+
+let didInit = false
+
+function Hall() {
+  useEffect(() => {
+    readSettings()
+    const close = openLine()
+    return () => close()
+  }, [])
+
+  return <p>الصالة شغالة</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+
+  useEffect(() => {
+  }, [])
+
+  return (
+    <main>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اقفل' : 'افتح'} الصالة</button>
+      {isOpen && <Hall />}
+    </main>
+  )
+}
+//// device.js
+export const lines = []
+export const reads = []
+let next = 1
+
+export function readSettings() {
+  reads.push(next)
+  console.log('بيقرا الإعدادات')
+}
+
+export function openLine() {
+  const id = next++
+  lines.push(id)
+  console.log('فتح', id)
+  return function close() {
+    lines.splice(lines.indexOf(id), 1)
+    console.log('قفل', id)
+  }
+}` },
+                  { why: "العلامة اتعملت جوه الـ component: false مع كل رسمة", code: R`import { useEffect, useState } from 'react'
+import { openLine, readSettings } from './device'
+
+function Hall() {
+  useEffect(() => {
+    const close = openLine()
+    return () => close()
+  }, [])
+
+  return <p>الصالة شغالة</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+  let didInit = false
+
+  useEffect(() => {
+    if (didInit) return
+    didInit = true
+    readSettings()
+  })
+
+  return (
+    <main>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اقفل' : 'افتح'} الصالة</button>
+      {isOpen && <Hall />}
+    </main>
+  )
+}
+//// device.js
+export const lines = []
+export const reads = []
+let next = 1
+
+export function readSettings() {
+  reads.push(next)
+  console.log('بيقرا الإعدادات')
+}
+
+export function openLine() {
+  const id = next++
+  lines.push(id)
+  console.log('فتح', id)
+  return function close() {
+    lines.splice(lines.indexOf(id), 1)
+    console.log('قفل', id)
+  }
+}` }
+                ],
+                also: [R`import { useEffect, useState } from 'react'
+import { openLine, readSettings } from './device'
+
+readSettings()
+
+function Hall() {
+  useEffect(() => {
+    const close = openLine()
+    return () => close()
+  }, [])
+
+  return <p>الصالة شغالة</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+
+  return (
+    <main>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اقفل' : 'افتح'} الصالة</button>
+      {isOpen && <Hall />}
+    </main>
+  )
+}
+//// device.js
+export const lines = []
+export const reads = []
+let next = 1
+
+export function readSettings() {
+  reads.push(next)
+  console.log('بيقرا الإعدادات')
+}
+
+export function openLine() {
+  const id = next++
+  lines.push(id)
+  console.log('فتح', id)
+  return function close() {
+    lines.splice(lines.indexOf(id), 1)
+    console.log('قفل', id)
+  }
+}`,
+                  R`import { useEffect, useState } from 'react'
+import { openLine, readSettings } from './device'
+
+let didInit = false
+
+function Hall() {
+  useEffect(() => {
+    const close = openLine()
+    return () => close()
+  }, [])
+
+  return <p>الصالة شغالة</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+
+  useEffect(() => {
+    if (!didInit) {
+      didInit = true
+      readSettings()
+    }
+  }, [])
+
+  return (
+    <main>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اقفل' : 'افتح'} الصالة</button>
+      {isOpen && <Hall />}
+    </main>
+  )
+}
+//// device.js
+export const lines = []
+export const reads = []
+let next = 1
+
+export function readSettings() {
+  reads.push(next)
+  console.log('بيقرا الإعدادات')
+}
+
+export function openLine() {
+  const id = next++
+  lines.push(id)
+  console.log('فتح', id)
+  return function close() {
+    lines.splice(lines.indexOf(id), 1)
+    console.log('قفل', id)
+  }
+}`]
+              },
+              sol: R`~~~react 150 الحل App.jsx
+import { useEffect, useState } from 'react'
+import { openLine, readSettings } from './device'
+
+let didInit = false
+
+function Hall() {
+  useEffect(() => {
+    const close = openLine()
+    return () => close()
+  }, [])
+
+  return <p>الصالة شغالة</p>
+}
+
+export default function App() {
+  const [isOpen, setIsOpen] = useState(true)
+
+  useEffect(() => {
+    if (didInit) return
+    didInit = true
+    readSettings()
+  }, [])
+
+  return (
+    <main>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اقفل' : 'افتح'} الصالة</button>
+      {isOpen && <Hall />}
+    </main>
+  )
+}
+//// device.js
+export const lines = []
+export const reads = []
+let next = 1
+
+export function readSettings() {
+  reads.push(next)
+  console.log('بيقرا الإعدادات')
+}
+
+export function openLine() {
+  const id = next++
+  lines.push(id)
+  console.log('فتح', id)
+  return function close() {
+    lines.splice(lines.indexOf(id), 1)
+    console.log('قفل', id)
+  }
+}
+~~~
+
+- الخط بيتفتح مع كل ظهور ولازم يتقفل: cleanup.
+- الإعدادات قراية مرة لكل تحميل للصفحة، ومفيش حاجة تتقفل: علامة برّه الـ component. أو السطر نفسه برّه، من غير effect.
+- **الغلطة الشائعة:** نفس العلامة للاتنين. افتح الصالة تاني: مفيش خط، والشاشة شكلها شغالة.
+- ومتحطش العلامة جوه الـ component: بترجع [[false]] مع كل رسمة.` }
+          ],
+          sol: R`ولا effect. ومع state و effect للاتنين: رسمة للعدد، ورسمة تانية لما الـ effects يعملوا [[set]] (الاتنين بيتجمعوا في واحدة). ولو واحد منهم بيراقب ناتج التاني، تالتة. النسخة دي رسمة واحدة.`,
+          ref: [{ t: "React: You Might Not Need an Effect", url: "https://react.dev/learn/you-might-not-need-an-effect" }, { t: "React: Not an Effect: Buying a product", url: "https://react.dev/learn/synchronizing-with-effects#not-an-effect-buying-a-product" }, { t: "ESLint: set-state-in-effect", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect" }]
         },
         {
           cmd: "stale closure",
