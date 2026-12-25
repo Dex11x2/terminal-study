@@ -245,7 +245,7 @@ body { margin: 0; background: #fffdf8; }
 **اتجرّب:** سيناريو «خلصت لما» كامل في Vite. و [[tsc]] و ESLint نضاف، و 320 من غير scroll أفقي.` },
         { lvl: "متوسط", dir: "waiting-hall", t: R`صلّح صالة الانتظار`,
           what: R`ابدأ من كود تمرين «فتّش الشاشة» في درس «pure components»: دور من متغير برّه، ووقت بيتقري وقت الرسم، و [[sort]] على البيانات الأصلية، وعنوان الصفحة بيتغير في نص الرسم. صلّح الأربعة، وبعدها كمّل الشاشة: خانة «مين وصل؟»، و«نادي الأول»، و«حدّث الوقت»، وقايمة تانية جنبها بترتيب الحجز. من دروس «pure components» و «batching».`,
-          done: R`كبّرت الخط ٤ مرات: ولا رقم اتغير. القايمتين كل واحدة بترتيبها. عنوان التاب بيقول العدد الصح بعد كل وصول ونداء. والأرقام واحدة بـ StrictMode ومن غيره، و [[npm run lint]] ساكت.`,
+          done: R`كبّرت الخط ٤ مرات: ولا رقم اتغير. القايمتين كل واحدة بترتيبها. عنوان التاب بيقول العدد الصح بعد كل وصول ونداء. دبل كليك على «نادي الأول» بينادي واحد بس. والأرقام واحدة بـ StrictMode ومن غيره، و [[npm run lint]] ساكت.`,
           sol: R`~~~react 420 App.tsx
 import { useState } from 'react'
 import { byArrival, firstBookings, waitedText, type Booking } from './hall'
@@ -289,7 +289,7 @@ export default function App() {
         <h1>صالة الانتظار</h1>
         <button onClick={() => setIsBig(!isBig)}>{isBig ? 'صغّر' : 'كبّر'} الخط</button>
         <button onClick={() => setNow(Date.now())}>حدّث الوقت</button>
-        <button disabled={queue.length === 0} onClick={handleCallFirst}>
+        <button disabled={queue.length === 0} onClick={(e) => e.detail < 2 && handleCallFirst()}>
           نادي الأول
         </button>
       </div>
@@ -391,6 +391,7 @@ document.title = …               <title>{…}</title>                     Reac
 - [[useState(() => Date.now())]]: القيمة الابتدائية بدالة، فبتتقري مرة.
 - **[[handleArrive]] بتقرا الوقت مرة** في [[time]]، وتستخدمه للحجز ولـ [[now]]. لو قريته مرتين ممكن يطلع اللي لسه واصل مستني من ناقص ثانية.
 - الأربع set في [[handleArrive]] رسمة واحدة، فمفيش لحظة فيها حجز جديد والعنوان قديم.
+- [[e.detail < 2]] على «نادي الأول»: زي «الغي» في الوحدة اللي فاتت، الضغطة التانية من الدبل كليك كانت هتنادي اللي بعده.
 - [[<title>]] ممكن تتكتب في أي component من React 19. والنص جواها لازم يبقى حتة واحدة، عشان كده بالـ [[+]]. جربنا [[{n} في الانتظار]] فالعنوان طلع فاضي، ومن غير رسالة.
 
 **الغلطات اللي هتقابلك:** [[useState(byArrival(firstBookings))]]: مرتبة أول مرة، وبعد أول وصول الترتيب بيضيع. رتّب وقت الرسم. و [[id: bookings.length + 31]]: بعد أول نداء الرقم هيتكرر، والـ [[key]] معاه.
@@ -595,7 +596,7 @@ body { margin: 0; background: #fff; }
 .desk h2 { font-size: 19px; }
 .desk-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 18px; }
 .now { background: var(--ink); color: #fff8e8; border-radius: 0 0 60px 0; padding: 24px; display: grid; gap: 16px; justify-items: center; align-content: center; text-align: center; }
-.now .ticket { rotate: none; }
+.now .ticket { rotate: none; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
 .booking-form { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
 .booking-form label { display: grid; gap: 4px; }
 .booking-form input, .edit input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
@@ -610,7 +611,7 @@ body { margin: 0; background: #fff; }
 .queue li, .edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .queue li { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
 .queue li.arrived { background: #eef6ef; border-color: #a9cbb0; }
-.queue li p { flex: 1; min-width: 150px; }
+.queue li p { flex: 1; min-width: 150px; overflow-wrap: anywhere; }
 .queue small { display: block; color: var(--soft); text-align: end; }
 .edit { flex: 1; }
 .edit input { flex: 1; min-width: 130px; width: auto; }
@@ -734,13 +735,13 @@ export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCan
       <button className="button" aria-pressed={hasArrived} onClick={onArrive}>
         وصل
       </button>
-      <button className="button" disabled={!canDelay} onClick={onDelay}>
+      <button className="button" disabled={!canDelay} onClick={(e) => e.detail < 2 && onDelay()}>
         أجّل
       </button>
       <button className="button" onClick={() => setDraft(patient)}>
         عدّل
       </button>
-      <button className="button" onClick={onCancel}>
+      <button className="button" onClick={(e) => e.detail < 2 && onCancel()}>
         الغي
       </button>
     </li>
@@ -866,7 +867,11 @@ export default function Desk({ branchName, services, firstQueue, onNewDay }: Des
           ) : (
             <p className="empty">لسه محدش اتنادى</p>
           )}
-          <button className="button strong" disabled={arrived.length === 0} onClick={handleCallNext}>
+          <button
+            className="button strong"
+            disabled={arrived.length === 0}
+            onClick={(e) => e.detail < 2 && handleCallNext()}
+          >
             نادي اللي بعده
           </button>
           {queue.length > 0 && arrived.length === 0 && <p>مفيش حد وصل. علّم «وصل» الأول.</p>}
@@ -955,7 +960,7 @@ export default function Landing() {
             اختار الفرع
           </a>
         </div>
-        <Ticket number={27} ahead={3} place="عيادة النخيل" service="كشف" />
+        <Ticket label="مثال: تذكرة رقم 27" number={27} ahead={3} place="عيادة النخيل" service="كشف" />
       </section>
 
       <Section id="how" title="بيشتغل إزاي">
@@ -1119,11 +1124,11 @@ export default function Step({ title, children }: { title: string; children: Rea
   )
 }
 //// components/Ticket.tsx
-type TicketProps = { number: number; ahead: number; place: string; service: string }
+type TicketProps = { number: number; ahead: number; place: string; service: string; label?: string }
 
-export default function Ticket({ number, ahead, place, service }: TicketProps) {
+export default function Ticket({ number, ahead, place, service, label = 'تذكرة رقم ' + number }: TicketProps) {
   return (
-    <aside className="ticket" aria-label={'مثال: تذكرة رقم ' + number}>
+    <aside className="ticket" aria-label={label}>
       <p>
         {place}، {service}
       </p>
@@ -1487,7 +1492,11 @@ export default function Desk({ branchName, services, firstQueue, onNewDay }: Des
           ) : (
             <p className="empty">لسه محدش اتنادى</p>
           )}
-          <button className="button strong" disabled={arrived.length === 0} onClick={handleCallNext}>
+          <button
+            className="button strong"
+            disabled={arrived.length === 0}
+            onClick={(e) => e.detail < 2 && handleCallNext()}
+          >
             نادي اللي بعده
           </button>
           {queue.length > 0 && arrived.length === 0 && <p>مفيش حد وصل. علّم «وصل» الأول.</p>}
@@ -2013,7 +2022,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`الـ component اللي مش نقي بيشتغل وانت بتجرّبه، وبيبوظ عند المستخدم في لحظة ملهاش علاقة بالغلطة: زرار في حتة تانية رسم الصفحة، فالأرقام اتغيرت. النقاء بيخلّي عدد الرسمات وترتيبها ميفرقوش.`,
-            how: R`في التطوير، وجوه [[<StrictMode>]]، React بتنادي جسم الـ component والـ initializer والـ updater مرتين ورا بعض، وبتستخدم ناتج واحد. دالة الضغطة مش منهم، فبتتنادى مرة.`,
+            how: R`في التطوير، وجوه [[<StrictMode>]]، React بتنادي جسم الـ component والـ initializer والـ updater مرتين ورا بعض، وبتستخدم ناتج واحد. دالة الضغطة مش منهم، فبتتنادى مرة. عشان كده النداء الزيادة بيكشف المشكلة: دالة نقية بترجّع نفس الناتج في المرتين ومحدش بياخد باله، ودالة بتعدّل حاجة برّاها بتعدّلها مرتين.`,
             when: R`كل component، وكل دالة بتبعتها لـ [[useState]] أو لدالة الـ set. الدوال العادية اللي بتناديها من الضغطة براحتها.`,
             mistakes: R`تشيل [[<StrictMode>]] عشان الرقم يتظبط (قسم ٣). وترتّب أو تزوّد في prop (قسم ٣). وتقرا الوقت في جسم الـ component (قسم ٤). وتعتمد على الـ lint لوحده (آخر قسم ٤).`
           },
@@ -2911,14 +2920,14 @@ App اتنادت
             R`هات [[useState]] من React بالاسم.`,
             R`ابن من غير state.`,
             R`سطر لكل رسمة لصف.`,
-            R`الناتج الاسم بس.`,
+            R`الناتج: الاسم في سطر قايمة.`,
             R`قفلة [[Row]].`,
             R`ابن عنده state خاصة بيه.`,
             R`عدد الرنّات، ومحدش برّه [[Bell]] شايفه.`,
             R`سطر لكل رسمة للجرس.`,
             R`الضغطة دي بترسم [[Bell]] لوحده.`,
             R`قفلة [[Bell]].`,
-            R`الأب.`,
+            R`الأب: صاحب الـ state اللي بترسم الكل.`,
             R`state الأب: تغييرها بيرسم التلاتة.`,
             R`سطر لكل رسمة للأب.`,
             R`[[Bell]] و [[Row]] مكتوبين هنا، فبيترسموا مع [[App]].`,
@@ -3245,7 +3254,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`أول ما التطبيق يكلّم سيرفر، كل دالة بيبقى فيها [[await]]. الأخطاء هنا مبتظهرش وانت بتجرّب لوحدك على جهاز سريع، وبتظهر مع مستخدم بيدوس مرتين على نت بطيء.`,
-            how: R`كل رسمة بتعمل دوال جديدة شايفة قيم الرسمة دي. الدالة اللي بدأت من رسمة قديمة بتفضل شايفة القديم حتى لو كمّلت بعد ثانية. أما الـ updater فـ React هي اللي بتديله القيمة وقت الحساب، فمبيقدمش.`,
+            how: R`كل رسمة بتعمل دوال جديدة شايفة قيم الرسمة دي. الدالة اللي بدأت من رسمة قديمة بتفضل شايفة القديم حتى لو كمّلت بعد ثانية. أما الـ updater فـ React هي اللي بتديله القيمة وقت الحساب، فمبيقدمش مهما كانت الدالة بدأت من بدري.`,
             when: R`أي دالة فيها [[await]] أو [[setTimeout]] وبعده set محسوبة من القديم. وأي شاشة «بترمش» بحالة غلط قبل ما البيانات تظهر.`,
             mistakes: R`[[await setCount(1)]]: مبترجعش promise، والمتغير زي ما هو. و[[setSent([...sent, x])]] بعد [[await]]: بتمسح اللي اتضاف في السكة. و[[setIsLoading(false)]] قبل [[await]] تاني: الشاشة بتقول «خلصت» والبيانات لسه.`
           },
@@ -3417,9 +3426,9 @@ setSent(n => n + 1)
           lines: [
             R`هات [[useState]] من React بالاسم.`,
             R`سيرفر مزيّف: promise بتخلص بعد [[ms]].`,
-            R`الـ component.`,
+            R`الـ component اللي هنضغط زراره بسرعة.`,
             R`اللي اتبعت ولسه مرجعش.`,
-            R`اللي وصل.`,
+            R`عدد اللي وصل خلاص.`,
             R`[[async]] عشان نقدر نستنى جواها.`,
             R`زوّد واحد على آخر قيمة. دي الرسمة الأولى.`,
             R`الدالة وقفت، والشاشة اترسمت والمستخدم يقدر يدوس تاني.`,
@@ -3945,7 +3954,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`نص بيظهر عند العميل الغلط، أو خانة بتفضى وانت بتكتب، أو focus بيضيع. التلاتة نفس السؤال: React شايفة ده نفس الـ component ولا لأ؟`,
-            how: R`React بتمشي على الشجرتين مع بعض، مكان مكان. مقارنة أي شجرتين بالكامل غالية، فبتفترض حاجتين: نوع مختلف يعني شجرة مختلفة، والـ [[key]] بيقول مين هو مين بين الإخوات. الوصف نفسه (الـ elements) ناس كتير بتسميه virtual DOM.`,
+            how: R`React بتمشي على الشجرتين مع بعض، مكان مكان. مقارنة أي شجرتين بالكامل غالية، فبتفترض حاجتين: نوع مختلف يعني شجرة مختلفة، والـ [[key]] بيقول مين هو مين بين الإخوات. الوصف نفسه (الـ elements) ناس كتير بتسميه virtual DOM. وبعد المقارنة بتلمس في الصفحة الفرق بس.`,
             when: R`شاشة تعديل بتتنقل بين كذا سجل، وتابات، و loading وبعده محتوى، وأي component حطيته جوه component تاني.`,
             mistakes: R`component متعرّف جوه component (قسم ٣). و[[key={Math.random()}]] عشان «يتصفّر»: بيتصفّر مع كل رسمة. وتعتمد على مكانين مختلفين بدل [[key]] صريح (قسم ٤). وتستغرب إن الـ state راحت بعد [[{open && ...}]] (قسم ٥).`
           },
@@ -4121,13 +4130,13 @@ return <Box branch={branch} />
             R`الكلام عايش هنا، مش في [[App]].`,
             R`اسم الفرع prop، والكلام state.`,
             R`قفلة [[Note]].`,
-            R`الأب.`,
-            R`الفرع المختار.`,
-            R`وصف الشاشة.`,
+            R`الأب: بيختار الفرع وبيرسم الخانة.`,
+            R`الفرع المختار، وبيبدأ بالنخيل.`,
+            R`وصف الشاشة للرسمة دي.`,
             R`عنصر واحد بيلم الاتنين.`,
-            R`بيبدّل بين فرعين.`,
+            R`كل ضغطة بتبدّل بين فرعين.`,
             R`مفتاح جديد مع كل فرع، فالخانة بتبدأ فاضية.`,
-            R`قفلة [[<main>]].`,
+            R`قفلة الـ [[<main>]] وكل اللي جواه.`,
             R`قفلة القوس.`,
             R`قفلة [[App]].`
           ],
