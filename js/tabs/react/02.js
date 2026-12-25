@@ -6271,7 +6271,8 @@ export default function App() {
                 checks: [
                   { say: R`التلاتة ظاهرين بالترتيب، وكل واحد جنبه تخصصه`, run: R`const l = $$('ul li').map(x => x.textContent); return l.length >= 3 && /سلمى.*أسنان/.test(l[0]) && /كريم.*جلدية/.test(l[1]) && /هبة.*علاج طبيعي/.test(l[2])` },
                   { say: R`[[DoctorList]] بيرسم أي [[doctors]] يوصلوله: دكتورين تانيين`, run: R`const b = await render('DoctorList', { doctors: [{ id: 'x', name: 'د. نور', field: 'عيون' }, { id: 'y', name: 'د. علي', field: 'قلب' }] }); const l = [...b.querySelectorAll('li')].map(x => x.textContent); return l.length === 2 && /نور.*عيون/.test(l[0]) && /علي.*قلب/.test(l[1])` },
-                  { say: R`الـ Console من غير تحذير [[key]]`, run: R`await render('DoctorList', { doctors: [{ id: 'x', name: 'د. نور', field: 'عيون' }, { id: 'y', name: 'د. نور', field: 'قلب' }] }); return $$('li').length >= 5 && logs('error').length === 0` }
+                  { say: R`الـ Console من غير تحذير [[key]]`, run: R`await render('DoctorList', { doctors: [{ id: 'x', name: 'د. نور', field: 'عيون' }, { id: 'y', name: 'د. نور', field: 'قلب' }] }); return $$('li').length >= 5 && logs('error').length === 0` },
+                  { say: R`الـ [[key]] من بيانات الدكتور: لما الترتيب يتبدّل، صفه بيتنقل معاه`, run: R`const a = { id: 'x', name: 'نور', field: 'عيون' }, b = { id: 'y', name: 'علي', field: 'قلب' }; const l = await render('DoctorList', { doctors: [a, b] }); const li = l.querySelectorAll('li')[1]; if (!li) return false; await l.set({ doctors: [b, a] }); return l.querySelectorAll('li')[0] === li` }
                 ],
                 bad: [
                   { why: "من غير key", code: R`const doctors = [
@@ -6300,7 +6301,45 @@ export default function App() { return <DoctorList doctors={list} /> }` },
 function DoctorList({ doctors }) {
   return <ul>{doctors.map(d => <li key={d.name}>{d.name}، {d.field}</li>)}</ul>
 }
-export default function App() { return <DoctorList doctors={doctors} /> }` }
+export default function App() { return <DoctorList doctors={doctors} /> }` },
+                  { why: "رقم الترتيب key: التحذير سكت بس", code: R`const doctors = [
+  { id: 'd1', name: 'د. سلمى', field: 'أسنان' },
+  { id: 'd2', name: 'د. كريم', field: 'جلدية' },
+  { id: 'd3', name: 'د. هبة', field: 'علاج طبيعي' },
+]
+
+function DoctorList({ doctors }) {
+  return (
+    <ul>
+      {doctors.map((doctor, i) => (
+        <li key={i}>{doctor.name}، {doctor.field}</li>
+      ))}
+    </ul>
+  )
+}
+
+export default function App() {
+  return <DoctorList doctors={doctors} />
+}` },
+                  { why: "Math.random key: كل رسمة صفوف جديدة", code: R`const doctors = [
+  { id: 'd1', name: 'د. سلمى', field: 'أسنان' },
+  { id: 'd2', name: 'د. كريم', field: 'جلدية' },
+  { id: 'd3', name: 'د. هبة', field: 'علاج طبيعي' },
+]
+
+function DoctorList({ doctors }) {
+  return (
+    <ul>
+      {doctors.map(doctor => (
+        <li key={Math.random()}>{doctor.name}، {doctor.field}</li>
+      ))}
+    </ul>
+  )
+}
+
+export default function App() {
+  return <DoctorList doctors={doctors} />
+}` }
                 ],
                 also: [R`const doctors = [
   { id: 'd1', name: 'د. سلمى', field: 'أسنان' },
@@ -6338,14 +6377,10 @@ export default function App() {
 
 - القايمة بتاخد بياناتها من الأب، فتنفع لدكاترة أي فرع.
 - **الغلطة اللي بتستنى:** [[key={doctor.name}]]. شغالة لحد ما يبقى فيه دكتورين بنفس الاسم، وساعتها React بتقول [[Encountered two children with the same key]].` },
-            { lvl: "سريع", t: R`**فين الحجوزات؟** الصفحة بتفتح، والعنوان ظاهر، والقايمة فاضية، والـ Console نضيف. لاقي السبب وصلّحه، من غير ما تشيل سطر [[time]]. (من قسم ٣)`,
+            { lvl: "سريع", t: R`**فين الحجوزات؟** الصفحة بتفتح، والعنوان ظاهر، والقايمة فاضية، والـ Console نضيف. لاقي السبب وصلّحه، من غير ما تشيل سطر [[time]]. الحجوزات في [[bookings.js]]، ومش محتاج تلمسها. (من قسم ٣)`,
               done: R`تلات سطور، وكل واحد فيه الاسم والوقت.`,
               work: { react: true, h: 170, file: "App.jsx",
-                start: R`const bookings = [
-  { id: 1, name: 'سلمى', hour: 5 },
-  { id: 2, name: 'كريم', hour: 6 },
-  { id: 3, name: 'هبة', hour: 7 },
-]
+                start: R`import { bookings } from './bookings'
 
 export default function App() {
   return (
@@ -6359,49 +6394,76 @@ export default function App() {
       </ul>
     </main>
   )
-}`,
-                checks: [
-                  { say: R`٣ سطور في القايمة`, run: R`return $$('ul li').length === 3` },
-                  { say: R`كل سطر فيه الاسم ووقته`, run: R`const l = $$('ul li').map(x => x.textContent); return l.length === 3 && /سلمى.*5:00/.test(l[0]) && /كريم.*6:00/.test(l[1]) && /هبة.*7:00/.test(l[2])` },
-                  { say: R`والـ Console نضيف`, run: R`return $$('ul li').length === 3 && logs('error').length === 0` }
-                ],
-                bad: [
-                  { why: "return لوحدها في سطر: بترجّع undefined", code: R`const bookings = [
+}
+//// bookings.js
+export const bookings = [
   { id: 1, name: 'سلمى', hour: 5 },
   { id: 2, name: 'كريم', hour: 6 },
   { id: 3, name: 'هبة', hour: 7 },
-]
+]`,
+                checks: [
+                  { say: R`٣ سطور في القايمة`, run: R`return $$('ul li').length === 3` },
+                  { say: R`كل سطر فيه الاسم ووقته`, run: R`const l = $$('ul li').map(x => x.textContent); return l.length === 3 && /سلمى.*5:00 مساء/.test(l[0]) && /كريم.*6:00 مساء/.test(l[1]) && /هبة.*7:00 مساء/.test(l[2])` },
+                  { say: R`والـ Console نضيف`, run: R`return $$('ul li').length === 3 && logs('error').length === 0` },
+                  { say: R`حجز جديد في [[bookings.js]] بيظهر لوحده`, run: R`exports('bookings').bookings.push({ id: 4, name: 'نور', hour: 8 }); const c = await render('App'), l = c.querySelectorAll('ul li'); return l.length === 4 && /نور.*8:00/.test(l[3].textContent)` }
+                ],
+                bad: [
+                  { why: "return لوحدها في سطر: بترجّع undefined", code: R`import { bookings } from './bookings'
 export default function App() {
   return <main><ul>{bookings.map(booking => {
     const time = booking.hour + ':00 مساءً'
     return
     <li key={booking.id}>{booking.name}، {time}</li>
   })}</ul></main>
-}` },
-                  { why: "return راجعة بالاسم بس، والوقت ضاع", code: R`const bookings = [
+}
+//// bookings.js
+export const bookings = [
   { id: 1, name: 'سلمى', hour: 5 },
   { id: 2, name: 'كريم', hour: 6 },
   { id: 3, name: 'هبة', hour: 7 },
-]
+]` },
+                  { why: "return راجعة بالاسم بس، والوقت ضاع", code: R`import { bookings } from './bookings'
 export default function App() {
   return <main><ul>{bookings.map(booking => <li key={booking.id}>{booking.name}</li>)}</ul></main>
-}` }
-                ],
-                also: [R`const bookings = [
+}
+//// bookings.js
+export const bookings = [
   { id: 1, name: 'سلمى', hour: 5 },
   { id: 2, name: 'كريم', hour: 6 },
   { id: 3, name: 'هبة', hour: 7 },
-]
+]` },
+                  { why: "التلات سطور مكتوبين بإيدك", code: R`import { bookings } from './bookings'
+
+export default function App() {
+  return (
+    <main>
+      <h3>حجوزات النهارده</h3>
+      <ul>
+        <li>سلمى، 5:00 مساءً</li><li>كريم، 6:00 مساءً</li><li>هبة، 7:00 مساءً</li>
+      </ul>
+    </main>
+  )
+}
+//// bookings.js
+export const bookings = [
+  { id: 1, name: 'سلمى', hour: 5 },
+  { id: 2, name: 'كريم', hour: 6 },
+  { id: 3, name: 'هبة', hour: 7 },
+]` }
+                ],
+                also: [R`import { bookings } from './bookings'
 const time = hour => hour + ':00 مساءً'
 export default function App() {
   return <main><h3>حجوزات النهارده</h3><ul>{bookings.map(({ id, name, hour }) => <li key={id}>{name} <time>{time(hour)}</time></li>)}</ul></main>
-}`] },
-              sol: R`~~~react 170 App.jsx
-const bookings = [
+}
+//// bookings.js
+export const bookings = [
   { id: 1, name: 'سلمى', hour: 5 },
   { id: 2, name: 'كريم', hour: 6 },
   { id: 3, name: 'هبة', hour: 7 },
-]
+]`] },
+              sol: R`~~~react 170 App.jsx
+import { bookings } from './bookings'
 
 export default function App() {
   return (
@@ -6416,21 +6478,21 @@ export default function App() {
     </main>
   )
 }
+//// bookings.js
+export const bookings = [
+  { id: 1, name: 'سلمى', hour: 5 },
+  { id: 2, name: 'كريم', hour: 6 },
+  { id: 3, name: 'هبة', hour: 7 },
+]
 ~~~
 
 - كلمة [[return]] بس. الـ [[<li>]] كانت بتتعمل وتترمي.
 - **غلطة جوه التصليح:** [[return]] في سطر والـ [[<li>]] في السطر اللي بعده. JavaScript بيقفل الجملة بعد [[return]]، ونرجع لنفس الفراغ. يا نفس السطر، يا [[return (]].` },
-            { lvl: "تطبيق", t: R`**فلتر الخدمات:** زوّد زرارين «الكل» و«لحد 300» فوق القايمة. التاني بيعرض اللي سعرها 300 أو أقل بس. وفقرة [[id="count"]] فيها عدد اللي ظاهر. (من قسم ٢)`,
+            { lvl: "تطبيق", t: R`**فلتر الخدمات:** زوّد زرارين «الكل» و«لحد 300» فوق القايمة. التاني بيعرض اللي سعرها 300 أو أقل بس. وفقرة [[id="count"]] فيها عدد اللي ظاهر. الخدمات في [[services.js]]. (من قسم ٢)`,
               done: R`4، وبعد «لحد 300»: 2، وبعد «الكل»: 4 تاني.`,
               work: { react: true, h: 210, file: "App.jsx",
                 start: R`import { useState } from 'react'
-
-const services = [
-  { id: 'check', name: 'كشف', price: 300 },
-  { id: 'clean', name: 'تنضيف', price: 450 },
-  { id: 'follow', name: 'متابعة', price: 100 },
-  { id: 'braces', name: 'تقويم', price: 900 },
-]
+import { services } from './services'
 
 export default function App() {
   return (
@@ -6441,58 +6503,116 @@ export default function App() {
       </ul>
     </main>
   )
-}`,
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 },
+  { id: 'braces', name: 'تقويم', price: 900 },
+]`,
                 checks: [
                   { say: R`في الأول: ٤ خدمات، والعدد [[4]]`, run: R`return $$('ul li').length === 4 && text('#count').includes('4')` },
                   { say: R`«لحد 300»: كشف ومتابعة بس، والعدد [[2]]`, run: R`const b = $$('button').find(x => x.textContent.includes('300')); if (!b) return false; await click(b); const l = $$('ul li').map(x => x.textContent); return l.length === 2 && l[0].includes('كشف') && l[1].includes('متابعة') && text('#count').includes('2')` },
-                  { say: R`«الكل» بيرجّع الأربعة بنفس الترتيب`, run: R`const b = t => $$('button').find(x => x.textContent.includes(t)); if (!b('300') || !b('الكل')) return false; await click(b('300')); await click(b('الكل')); const l = $$('ul li').map(x => x.textContent); return l.length === 4 && l[1].includes('تنضيف') && text('#count').includes('4')` }
+                  { say: R`«الكل» بيرجّع الأربعة بنفس الترتيب`, run: R`const b = t => $$('button').find(x => x.textContent.includes(t)); if (!b('300') || !b('الكل')) return false; await click(b('300')); await click(b('الكل')); const l = $$('ul li').map(x => x.textContent); return l.length === 4 && l[1].includes('تنضيف') && text('#count').includes('4')` },
+                  { say: R`سعر «تنضيف» نزل لـ 200 في [[services.js]]: الفلتر والعدد بيتغيروا لوحدهم`, run: R`exports('services').services[1].price = 200; const c = await render('App'), b = [...c.querySelectorAll('button')].find(x => x.textContent.includes('300')), n = c.querySelector('#count'); if (!b || !n) return false; await click(b); return c.querySelectorAll('ul li').length === 3 && n.textContent.includes('3')` }
                 ],
                 bad: [
                   { why: "القايمة المتفلترة هي الـ state: «الكل» مبيعرفش يرجّع اللي راح", code: R`import { useState } from 'react'
-const services = [
-  { id: 'check', name: 'كشف', price: 300 },
-  { id: 'clean', name: 'تنضيف', price: 450 },
-  { id: 'follow', name: 'متابعة', price: 100 },
-  { id: 'braces', name: 'تقويم', price: 900 },
-]
+import { services } from './services'
 export default function App() {
   const [shown, setShown] = useState(services)
   return <main><button onClick={() => setShown(shown)}>الكل</button><button onClick={() => setShown(shown.filter(s => s.price <= 300))}>لحد 300</button><p id="count">{shown.length}</p><ul>{shown.map(s => <li key={s.id}>{s.name}: {s.price}</li>)}</ul></main>
-}` },
-                  { why: "أقل من 300 بدل أقل أو يساوي، والعدد من القايمة الأصلية", code: R`import { useState } from 'react'
-const services = [
+}
+//// services.js
+export const services = [
   { id: 'check', name: 'كشف', price: 300 },
   { id: 'clean', name: 'تنضيف', price: 450 },
   { id: 'follow', name: 'متابعة', price: 100 },
   { id: 'braces', name: 'تقويم', price: 900 },
-]
+]` },
+                  { why: "أقل من 300 بدل أقل أو يساوي، والعدد من القايمة الأصلية", code: R`import { useState } from 'react'
+import { services } from './services'
 export default function App() {
   const [cheap, setCheap] = useState(false)
   const shown = services.filter(s => !cheap || s.price < 300)
   return <main><button onClick={() => setCheap(false)}>الكل</button><button onClick={() => setCheap(true)}>لحد 300</button><p id="count">{services.length}</p><ul>{shown.map(s => <li key={s.id}>{s.name}: {s.price}</li>)}</ul></main>
-}` }
-                ],
-                also: [R`import { useState } from 'react'
-const services = [
+}
+//// services.js
+export const services = [
   { id: 'check', name: 'كشف', price: 300 },
   { id: 'clean', name: 'تنضيف', price: 450 },
   { id: 'follow', name: 'متابعة', price: 100 },
   { id: 'braces', name: 'تقويم', price: 900 },
-]
+]` },
+                  { why: "العدد مكتوب بإيدك: 2 أو 4", code: R`import { useState } from 'react'
+import { services } from './services'
+
+export default function App() {
+  const [onlyCheap, setOnlyCheap] = useState(false)
+  const shown = onlyCheap ? services.filter(s => s.price <= 300) : services
+
+  return (
+    <main>
+      <button onClick={() => setOnlyCheap(false)}>الكل</button>{' '}
+      <button onClick={() => setOnlyCheap(true)}>لحد 300</button>
+      <p id="count">{onlyCheap ? 2 : 4}</p>
+      <ul>
+        {shown.map(s => <li key={s.id}>{s.name}: {s.price}</li>)}
+      </ul>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 },
+  { id: 'braces', name: 'تقويم', price: 900 },
+]` },
+                  { why: "الفلتر بأسامي الخدمات مش بالسعر", code: R`import { useState } from 'react'
+import { services } from './services'
+
+export default function App() {
+  const [onlyCheap, setOnlyCheap] = useState(false)
+  const shown = onlyCheap ? services.filter(s => s.id === 'check' || s.id === 'follow') : services
+
+  return (
+    <main>
+      <button onClick={() => setOnlyCheap(false)}>الكل</button>{' '}
+      <button onClick={() => setOnlyCheap(true)}>لحد 300</button>
+      <p id="count">{shown.length}</p>
+      <ul>
+        {shown.map(s => <li key={s.id}>{s.name}: {s.price}</li>)}
+      </ul>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 },
+  { id: 'braces', name: 'تقويم', price: 900 },
+]` }
+                ],
+                also: [R`import { useState } from 'react'
+import { services } from './services'
 export default function App() {
   const [max, setMax] = useState(Infinity)
   const rows = services.filter(s => s.price <= max).map(s => <li key={s.id}>{s.name}: {s.price}</li>)
   return <main><button onClick={() => setMax(300)}>لحد 300</button><button onClick={() => setMax(Infinity)}>الكل</button><p id="count">{rows.length} خدمات</p><ul>{rows}</ul></main>
-}`] },
-              sol: R`~~~react 210 App.jsx
-import { useState } from 'react'
-
-const services = [
+}
+//// services.js
+export const services = [
   { id: 'check', name: 'كشف', price: 300 },
   { id: 'clean', name: 'تنضيف', price: 450 },
   { id: 'follow', name: 'متابعة', price: 100 },
   { id: 'braces', name: 'تقويم', price: 900 },
-]
+]`] },
+              sol: R`~~~react 210 App.jsx
+import { useState } from 'react'
+import { services } from './services'
 
 export default function App() {
   const [onlyCheap, setOnlyCheap] = useState(false)
@@ -6509,64 +6629,83 @@ export default function App() {
     </main>
   )
 }
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 },
+  { id: 'braces', name: 'تقويم', price: 900 },
+]
 ~~~
 
 - الـ state إجابة سؤال واحد: «الفلتر شغال؟». [[shown]] والعدد بيتحسبوا.
 - **الغلطة الشائعة:** تحط القايمة المتفلترة في الـ state. أول فلتر بيرمي الباقي، و«الكل» ميلاقيش منين يرجّعهم.` },
-            { lvl: "تطبيق", t: R`**قايمة جوه قايمة:** كل فرع ليه خدماته. ارسم لكل فرع [[<section>]] فيها اسمه في [[<h3>]]، وتحته [[<ul>]] بخدماته. والفرع اللي من غير خدمات يكتب «الخدمات قريب» بدل القايمة. (من قسم ١ و ٢)`,
+            { lvl: "تطبيق", t: R`**قايمة جوه قايمة:** كل فرع ليه خدماته. ارسم لكل فرع [[<section>]] فيها اسمه في [[<h3>]]، وتحته [[<ul>]] بخدماته. والفرع اللي من غير خدمات يكتب «الخدمات قريب» بدل القايمة. الفروع في [[branches.js]]. (من قسم ١ و ٢)`,
               done: R`٣ أقسام، والـ Console فاضي، ومفيش [[<ul>]] فاضية.`,
               work: { react: true, h: 300, file: "App.jsx",
-                start: R`const branches = [
-  { id: 'nakheel', name: 'عيادة النخيل', services: ['كشف', 'تنضيف'] },
-  { id: 'ward', name: 'صالون ورد', services: ['قص', 'صبغة', 'سشوار'] },
-  { id: 'khatwa', name: 'مركز خطوة', services: [] },
-]
+                start: R`import { branches } from './branches'
 
 export default function App() {
   return <main></main>
-}`,
+}
+//// branches.js
+export const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', services: ['كشف', 'تنضيف'] },
+  { id: 'ward', name: 'صالون ورد', services: ['قص', 'صبغة', 'سشوار'] },
+  { id: 'khatwa', name: 'مركز خطوة', services: [] },
+]`,
                 checks: [
                   { say: R`٣ أقسام بأسامي الفروع`, run: R`return $$('main section h3').map(x => x.textContent.trim()).join('|') === 'عيادة النخيل|صالون ورد|مركز خطوة'` },
                   { say: R`خدمات كل فرع جوه قسمه`, run: R`const s = $$('main section'); return s.length === 3 && s[0].querySelectorAll('li').length === 2 && [...s[1].querySelectorAll('li')].map(x => x.textContent.trim()).join('|') === 'قص|صبغة|سشوار'` },
                   { say: R`«مركز خطوة»: «الخدمات قريب» ومن غير [[<ul>]]، والباقي من غير الجملة`, run: R`const s = $$('main section'); return s.length === 3 && s[2].textContent.includes('الخدمات قريب') && !s[2].querySelector('ul') && !s[0].textContent.includes('قريب')` },
-                  { say: R`الـ Console من غير تحذير [[key]]`, run: R`return $$('main li').length === 5 && logs('error').length === 0` }
+                  { say: R`الـ Console من غير تحذير [[key]]`, run: R`return $$('main li').length === 5 && logs('error').length === 0` },
+                  { say: R`فرع جديد في [[branches.js]] بيظهر بخدماته لوحده`, run: R`exports('branches').branches.push({ id: 'noor', name: 'مركز نور', services: ['قياس نظر'] }); const c = await render('App'), s = c.querySelectorAll('main section'); return s.length === 4 && s[3].textContent.includes('مركز نور') && [...s[3].querySelectorAll('li')].map(x => x.textContent.trim()).join() === 'قياس نظر'` }
                 ],
                 bad: [
-                  { why: "key للفروع، ومفيش للخدمات", code: R`const branches = [
-  { id: 'nakheel', name: 'عيادة النخيل', services: ['كشف', 'تنضيف'] },
-  { id: 'ward', name: 'صالون ورد', services: ['قص', 'صبغة', 'سشوار'] },
-  { id: 'khatwa', name: 'مركز خطوة', services: [] },
-]
+                  { why: "key للفروع، ومفيش للخدمات", code: R`import { branches } from './branches'
 export default function App() {
   return <main>{branches.map(b => <section key={b.id}><h3>{b.name}</h3>{b.services.length > 0 ? <ul>{b.services.map(s => <li>{s}</li>)}</ul> : <p>الخدمات قريب</p>}</section>)}</main>
-}` },
-                  { why: "b.services && : الـ array الفاضية «آه»", code: R`const branches = [
+}
+//// branches.js
+export const branches = [
   { id: 'nakheel', name: 'عيادة النخيل', services: ['كشف', 'تنضيف'] },
   { id: 'ward', name: 'صالون ورد', services: ['قص', 'صبغة', 'سشوار'] },
   { id: 'khatwa', name: 'مركز خطوة', services: [] },
-]
+]` },
+                  { why: "b.services && : الـ array الفاضية «آه»", code: R`import { branches } from './branches'
 export default function App() {
   return <main>{branches.map(b => <section key={b.id}><h3>{b.name}</h3>{b.services ? <ul>{b.services.map(s => <li key={s}>{s}</li>)}</ul> : <p>الخدمات قريب</p>}</section>)}</main>
-}` }
-                ],
-                also: [R`const branches = [
+}
+//// branches.js
+export const branches = [
   { id: 'nakheel', name: 'عيادة النخيل', services: ['كشف', 'تنضيف'] },
   { id: 'ward', name: 'صالون ورد', services: ['قص', 'صبغة', 'سشوار'] },
   { id: 'khatwa', name: 'مركز خطوة', services: [] },
-]
+]` },
+                  { why: "التلات أقسام مكتوبين بإيدك", code: R`export default function App() { return <main><section><h3>عيادة النخيل</h3><ul><li>كشف</li><li>تنضيف</li></ul></section><section><h3>صالون ورد</h3><ul><li>قص</li><li>صبغة</li><li>سشوار</li></ul></section><section><h3>مركز خطوة</h3><p>الخدمات قريب</p></section></main> }
+//// branches.js
+export const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', services: ['كشف', 'تنضيف'] },
+  { id: 'ward', name: 'صالون ورد', services: ['قص', 'صبغة', 'سشوار'] },
+  { id: 'khatwa', name: 'مركز خطوة', services: [] },
+]` }
+                ],
+                also: [R`import { branches } from './branches'
 function Branch({ name, services }) {
   if (services.length === 0) return <section><h3>{name}</h3>الخدمات قريب</section>
   return <section><h3>{name}</h3><ul>{services.map(s => <li key={s}>{s}</li>)}</ul></section>
 }
 export default function App() {
   return <main>{branches.map(({ id, ...branch }) => <Branch key={id} {...branch} />)}</main>
-}`] },
-              sol: R`~~~react 300 App.jsx
-const branches = [
+}
+//// branches.js
+export const branches = [
   { id: 'nakheel', name: 'عيادة النخيل', services: ['كشف', 'تنضيف'] },
   { id: 'ward', name: 'صالون ورد', services: ['قص', 'صبغة', 'سشوار'] },
   { id: 'khatwa', name: 'مركز خطوة', services: [] },
-]
+]`] },
+              sol: R`~~~react 300 App.jsx
+import { branches } from './branches'
 
 function Branch({ name, services }) {
   return (
@@ -6588,6 +6727,12 @@ export default function App() {
     </main>
   )
 }
+//// branches.js
+export const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', services: ['كشف', 'تنضيف'] },
+  { id: 'ward', name: 'صالون ورد', services: ['قص', 'صبغة', 'سشوار'] },
+  { id: 'khatwa', name: 'مركز خطوة', services: [] },
+]
 ~~~
 
 - [[Branch]] لوحده عشان متبقاش [[map]] جوه [[map]] جوه شرط في مكان واحد.
@@ -6619,7 +6764,9 @@ export default function App() {
                   { say: R`بالاسم: «ورد» بترجّع واحد`, run: R`await type('input', 'ورد'); const l = $$('ul li').map(x => x.textContent); return l.length === 1 && l[0].includes('صالون ورد')` },
                   { say: R`بالمنطقة: «المعادي» بترجّع اتنين`, run: R`await type('input', 'المعادي'); return $$('ul li').length === 2` },
                   { say: R`مسافات حوالين الكلمة متأثرش، والخانة الفاضية بترجّع الكل`, run: R`await type('input', '  ورد  '); if ($$('ul li').length !== 1) return false; await type('input', ''); return $$('ul li').length === 3` },
-                  { say: R`مفيش نتيجة: الرسالة وفيها اللي اتكتب، والرسالة مش ظاهرة غير كده`, run: R`if (/مفيش فرع/.test(text())) return false; await type('input', 'طنطا'); return $$('ul li').length === 0 && /مفيش فرع اسمه.*طنطا/.test(text())` }
+                  { say: R`مفيش نتيجة: الرسالة وفيها اللي اتكتب، والرسالة مش ظاهرة غير كده`, run: R`if (/مفيش فرع/.test(text())) return false; await type('input', 'طنطا'); return $$('ul li').length === 0 && /مفيش فرع اسمه.*طنطا/.test(text())` },
+                  { say: R`اسم من كلمتين بيتكتب عادي: «صالون ورد»`, run: R`await type('input', 'صالون ورد'); return $('input').value === 'صالون ورد' && $$('ul li').length === 1` },
+                  { say: R`الـ [[key]] من بيانات الفرع: صفه بيفضل هو هو لما القايمة تقصر`, run: R`const li = $$('ul li')[1]; if (!li || !li.textContent.includes('ورد')) return false; await type('input', 'ورد'); return $$('ul li')[0] === li` }
                 ],
                 bad: [
                   { why: "الاسم بس", code: R`import { useState } from 'react'
@@ -6655,6 +6802,52 @@ export default function App() {
   const [query, setQuery] = useState('')
   const shown = branches.filter(b => (b.name + ' ' + b.area).includes(query))
   return <main><input value={query} onChange={e => setQuery(e.target.value)} /><ul>{shown.map(b => <li key={b.id}>{b.name}، {b.area}</li>)}</ul>{shown.length === 0 && <p>مفيش فرع اسمه {query}</p>}</main>
+}` },
+                  { why: "trim جوه onChange: المسافة متتكتبش", code: R`import { useState } from 'react'
+
+const branches = [
+  { id: 1, name: 'عيادة النخيل', area: 'المعادي' },
+  { id: 2, name: 'صالون ورد', area: 'المعادي' },
+  { id: 3, name: 'مركز خطوة', area: 'سموحة' },
+]
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const q = query
+  const shown = branches.filter(b => b.name.includes(q) || b.area.includes(q))
+
+  return (
+    <main>
+      <input value={query} onChange={e => setQuery(e.target.value.trim())} placeholder="اسم أو منطقة" />
+      <ul>
+        {shown.map(b => <li key={b.id}>{b.name}، {b.area}</li>)}
+      </ul>
+      {shown.length === 0 && <p>مفيش فرع اسمه {q}</p>}
+    </main>
+  )
+}` },
+                  { why: "رقم الترتيب key في قايمة بتقصر وتطول", code: R`import { useState } from 'react'
+
+const branches = [
+  { id: 1, name: 'عيادة النخيل', area: 'المعادي' },
+  { id: 2, name: 'صالون ورد', area: 'المعادي' },
+  { id: 3, name: 'مركز خطوة', area: 'سموحة' },
+]
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const q = query.trim()
+  const shown = branches.filter(b => b.name.includes(q) || b.area.includes(q))
+
+  return (
+    <main>
+      <input value={query} onChange={e => setQuery(e.target.value)} placeholder="اسم أو منطقة" />
+      <ul>
+        {shown.map((b, i) => <li key={i}>{b.name}، {b.area}</li>)}
+      </ul>
+      {shown.length === 0 && <p>مفيش فرع اسمه {q}</p>}
+    </main>
+  )
 }` }
                 ],
                 also: [R`import { useState } from 'react'
@@ -7087,13 +7280,10 @@ export default function App() {
 - اتنين (0 و 1)، واتشال 0، فالطول بقى 1، والتالت خد id 1 **تاني**. الإلغاء بعدها كان بيشيل الاتنين.
 - الـ id هنا مش عشان React بس: الإلغاء نفسه بيدوّر بيه.
 - [[Date.now()]] بتشتغل بالإيد، وبتتكرر لو اتنين اتضافوا في نفس الملّي ثانية.` },
-            { lvl: "تطبيق", t: R`**صفين لكل حجز:** جدول، وكل حجز ليه صف فيه الاسم والوقت، وتحته صف فيه خلية واحدة بعرض العمودين ([[colSpan={2}]]) فيها الملحوظة. ارسمهم من [[bookings]] من غير تحذير ومن غير عنصر زيادة. (من قسم ٣)`,
+            { lvl: "تطبيق", t: R`**صفين لكل حجز:** جدول، وكل حجز ليه صف فيه الاسم والوقت، وتحته صف فيه خلية واحدة بعرض العمودين ([[colSpan={2}]]) فيها الملحوظة. الحجوزات في [[bookings.js]]، ارسمهم منها من غير تحذير ومن غير عنصر زيادة. (من قسم ٣)`,
               done: R`٤ صفوف جوه [[<tbody>]] على طول، والـ Console فاضي.`,
               work: { react: true, h: 200, file: "App.jsx",
-                start: R`const bookings = [
-  { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
-  { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
-]
+                start: R`import { bookings } from './bookings'
 
 export default function App() {
   return (
@@ -7102,47 +7292,83 @@ export default function App() {
       </tbody>
     </table>
   )
-}`,
+}
+//// bookings.js
+export const bookings = [
+  { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
+  { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
+]`,
                 checks: [
                   { say: R`٤ صفوف، وكلهم أولاد [[<tbody>]] على طول`, run: R`const t = $('tbody'); return !!t && t.children.length === 4 && [...t.children].every(x => x.tagName === 'TR')` },
                   { say: R`صف الاسم والوقت، وبعده صف الملحوظة`, run: R`const r = $$('tbody > tr').map(x => x.textContent); return r.length === 4 && /سلمى.*5:00/.test(r[0]) && r[1].includes('حساسية') && /كريم.*5:20/.test(r[2]) && r[3].includes('أول زيارة')` },
                   { say: R`خلية الملحوظة بعرض العمودين`, run: R`const c = $$('tbody > tr')[1]?.children; return !!c && c.length === 1 && c[0].colSpan === 2` },
-                  { say: R`الـ Console نضيف`, run: R`return $$('tbody tr').length === 4 && logs('error').length === 0` }
+                  { say: R`الـ Console نضيف`, run: R`return $$('tbody tr').length === 4 && logs('error').length === 0` },
+                  { say: R`حجز جديد في [[bookings.js]]: صفين زيادة، وخلية ملحوظته بعرض العمودين`, run: R`exports('bookings').bookings.push({ id: 30, name: 'هبة', time: '5:40', note: 'محتاجة أشعة' }); const box = await render('App'), r = box.querySelectorAll('tbody > tr'), c = r[5]?.children; return r.length === 6 && /هبة.*5:40/.test(r[4].textContent) && !!c && c.length === 1 && c[0].colSpan === 2 && r[3].children[0].colSpan === 2 && c[0].textContent.includes('أشعة')` }
                 ],
                 bad: [
-                  { why: "<> من غير key", code: R`const bookings = [
-  { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
-  { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
-]
+                  { why: "<> من غير key", code: R`import { bookings } from './bookings'
 export default function App() {
   return <table><tbody>{bookings.map(b => <><tr key={b.id}><td>{b.name}</td><td>{b.time}</td></tr><tr><td colSpan={2}>{b.note}</td></tr></>)}</tbody></table>
-}` },
-                  { why: "div بـ key جوه الجدول", code: R`const bookings = [
+}
+//// bookings.js
+export const bookings = [
   { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
   { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
-]
+]` },
+                  { why: "div بـ key جوه الجدول", code: R`import { bookings } from './bookings'
 export default function App() {
   return <table><tbody>{bookings.map(b => <div key={b.id}><tr><td>{b.name}</td><td>{b.time}</td></tr><tr><td colSpan={2}>{b.note}</td></tr></div>)}</tbody></table>
-}` }
-                ],
-                also: [R`import * as React from 'react'
-const bookings = [
+}
+//// bookings.js
+export const bookings = [
   { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
   { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
-]
+]` },
+                  { why: "الصفوف الأربعة مكتوبين بإيدك", code: R`export default function App() { return <table><tbody><tr><td>سلمى</td><td>5:00</td></tr><tr><td colSpan={2}>عندها حساسية بنج</td></tr><tr><td>كريم</td><td>5:20</td></tr><tr><td colSpan={2}>أول زيارة</td></tr></tbody></table> }
+//// bookings.js
+export const bookings = [
+  { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
+  { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
+]` },
+                  { why: "colSpan على أول ملحوظة بس", code: R`import { Fragment } from 'react'
+import { bookings } from './bookings'
+
+export default function App() {
+  return (
+    <table>
+      <tbody>
+        {bookings.map(b => (
+          <Fragment key={b.id}>
+            <tr><td>{b.name}</td><td>{b.time}</td></tr>
+            <tr><td colSpan={b.id === 28 ? 2 : 1}>{b.note}</td></tr>
+          </Fragment>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+//// bookings.js
+export const bookings = [
+  { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
+  { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
+]` }
+                ],
+                also: [R`import * as React from 'react'
+import { bookings } from './bookings'
 function BookingRows({ name, time, note }) {
   return <><tr><th>{name}</th><td>{time}</td></tr><tr><td colSpan="2">{note}</td></tr></>
 }
 export default function App() {
   return <table><tbody>{bookings.map(({ id, ...b }) => <BookingRows key={id} {...b} />)}</tbody></table>
-}`] },
-              sol: R`~~~react 200 App.jsx
-import { Fragment } from 'react'
-
-const bookings = [
+}
+//// bookings.js
+export const bookings = [
   { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
   { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
-]
+]`] },
+              sol: R`~~~react 200 App.jsx
+import { Fragment } from 'react'
+import { bookings } from './bookings'
 
 export default function App() {
   return (
@@ -7158,6 +7384,11 @@ export default function App() {
     </table>
   )
 }
+//// bookings.js
+export const bookings = [
+  { id: 28, name: 'سلمى', time: '5:00', note: 'عندها حساسية بنج' },
+  { id: 29, name: 'كريم', time: '5:20', note: 'أول زيارة' },
+]
 ~~~
 
 - الـ key على العنصر **اللي راجع من [[map]]**: الـ Fragment. لو حطيته على أول [[<tr>]] جواه، التحذير لسه موجود.
@@ -7253,7 +7484,8 @@ export default function App() {
                 checks: [
                   { say: R`الأرقام ظاهرة: 28 و 29 و 30`, run: R`const l = $$('li').map(x => x.textContent); return l.length === 3 && /28.*سلمى/.test(l[0]) && /29.*كريم/.test(l[1]) && /30.*هبة/.test(l[2])` },
                   { say: R`إلغاء «كريم» بيشيله هو بس`, run: R`await click($$('li button')[1]); const l = $$('li').map(x => x.textContent); return l.length === 2 && l[0].includes('سلمى') && l[1].includes('هبة')` },
-                  { say: R`والـ Console من غير أي تحذير`, run: R`await click($$('li button')[1]); return $$('li').length === 2 && logs('error').length === 0` }
+                  { say: R`والـ Console من غير أي تحذير`, run: R`await click($$('li button')[1]); return $$('li').length === 2 && logs('error').length === 0` },
+                  { say: R`الرقم بتاع الشخص مش بتاع المكان: بعد إلغاء «سلمى»، كريم لسه 29`, run: R`const b = $$('li button')[0]; if (!b) return false; await click(b); const l = $$('li').map(x => x.textContent); return l.length === 2 && /29.*كريم/.test(l[0]) && /30.*هبة/.test(l[1])` }
                 ],
                 bad: [
                   { why: "الـ key اتبدّلت بـ id: الرقم ظهر والتحذير التاني طلع", code: R`import { useState } from 'react'
@@ -7271,6 +7503,33 @@ function Row({ number, name, onCancel }) {
 export default function App() {
   const [list, setList] = useState([{ id: 28, name: 'سلمى' }, { id: 29, name: 'كريم' }, { id: 30, name: 'هبة' }])
   return <ul>{list.map((p, i) => <Row key={p.id} number={i} name={p.name} onCancel={id => setList(list.filter(x => x.id !== id))} />)}</ul>
+}` },
+                  { why: "الرقم 28 + الترتيب: كل إلغاء بيغيّر أرقام الباقي", code: R`import { useState } from 'react'
+
+function Row({ id, name, onCancel }) {
+  return (
+    <li>
+      #{id} {name} <button onClick={() => onCancel(id)}>الغي</button>
+    </li>
+  )
+}
+
+export default function App() {
+  const [list, setList] = useState([
+    { id: 28, name: 'سلمى' },
+    { id: 29, name: 'كريم' },
+    { id: 30, name: 'هبة' },
+  ])
+
+  function handleCancel(id) {
+    setList(list.filter(p => p.id !== id))
+  }
+
+  return (
+    <ul>
+      {list.map((p, i) => <Row key={p.id} id={28 + i} name={p.name} onCancel={handleCancel} />)}
+    </ul>
+  )
 }` }
                 ],
                 also: [R`import { useState } from 'react'
