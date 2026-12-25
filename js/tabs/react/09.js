@@ -691,7 +691,7 @@ body { margin: 0; background: #fff; }
 .preview p { margin: 8px 0; }
 ~~~
 
-**الاختبارات:**
+**الاختبارات** (محتاجة Vitest، زي مشروع السلة):
 
 ~~~ts src/settings.test.ts
 import { expect, test } from 'vitest'
@@ -3091,7 +3091,7 @@ The $__btvalue$__bt prop is required for the $__bt<Context.Provider>$__bt. Did y
 
 ## الخلاصة
 
-- [[createContext]] في ملف، و [[<Staff value>]] فوق، و [[useContext(Staff)]] تحت.
+- [[createContext]] في ملف، والـ provider فوق، و [[useContext(Staff)]] تحت.
 - أقرب provider **فوق** بيكسب. ومن غيره: الافتراضية.
 - props الأول، وبعدها [[children]]، وبعدها context.
 
@@ -4274,7 +4274,7 @@ export const Notes = createContext(null)`,
                 checks: [
                   { say: R`«احفظ» جنب سلمى بيكتب رسالة فيها اسمها`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); return notes().length === 1 && notes()[0].textContent.includes('سلمى')` },
                   { say: R`٣ دوسات، ٣ رسايل بالترتيب`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); await click(saves()[1]); await click(saves()[0]); const t = notes().map(n => n.textContent); return t.length === 3 && t[0].includes('سلمى') && t[1].includes('كريم') && t[2].includes('سلمى')` },
-                  { say: R`✕ بيمسح رسالته هي بس، والرسايل الجديدة لسه بتوصل`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); for (const i of [0, 1, 0, 1]) await click(saves()[i]); await click(notes()[1].querySelector('button')); const a = notes().map(n => n.textContent); await click(saves()[1]); return a.length === 3 && a[0].includes('سلمى') && a[1].includes('سلمى') && a[2].includes('كريم') && notes().length === 4 && logs('error').length === 0` },
+                  { say: R`✕ بيمسح رسالته هي بس، والرسايل الجديدة لسه بتوصل`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); for (const i of [0, 1, 0, 1]) await click(saves()[i]); if (notes().length !== 4) throw new Error('بعد ٤ دوسات المفروض ٤ رسايل'); await click(notes()[1].querySelector('button')); const a = notes().map(n => n.textContent); await click(saves()[1]); return a.length === 3 && a[0].includes('سلمى') && a[1].includes('سلمى') && a[2].includes('كريم') && notes().length === 4 && logs('error').length === 0` },
                   { say: R`الدالة جاية من [[Notes]]`, run: R`const C = exports('contexts').Notes, got = []; const r = await render(el(C, { value: new Proxy(t => got.push(t), { get: (f, k) => (k === 'notify' || k === 'add' ? f : f[k]) }) }, el('SaveButton', { name: 'ليلى' }))); await click(r.querySelector('button')); return got.length === 1 && String(got[0]).includes('ليلى')` },
                   { say: R`ولا [[alert]]، ولا أحمر في الـ Console`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); await click(saves()[0]); return notes().length === 2 && logs('error').length === 0 && !logs().some(l => l.includes('alert'))` }
                 ],
@@ -5123,7 +5123,7 @@ export function bookingReducer(booking, action) {
                   { say: R`«من الأول» بيفضّي الاتنين`, run: R`await type('input', 'سلمى'); await click($$('button')[0]); await click($$('button')[1]); return $('input').value === '' && text('h3').includes('1 فرد')` },
                   { say: R`الكتابة مبترسمش «فرد كمان»`, run: R`const a = renders('PeopleButton'); await type('input', 'س'); await type('input', 'سل'); return a > 0 && text('h3').includes('سل') && renders('PeopleButton') === a` },
                   { say: R`ولا «من الأول»`, run: R`const a = renders('ResetButton'); await type('input', 'س'); await type('input', 'سل'); return a > 0 && text('h3').includes('سل') && renders('ResetButton') === a` },
-                  { say: R`[[dispatch]] جاية من [[BookingDispatch]]`, run: R`const got = [], { BookingDispatch: D } = exports('contexts'); const r = await render(el(D, { value: a => got.push(a.type) }, el('PeopleButton'), el('ResetButton'))); for (const b of r.querySelectorAll('button')) await click(b); return got.join() === 'added_person,reset'` }
+                  { say: R`[[dispatch]] جاية من [[BookingDispatch]]`, run: R`const got = [], { BookingDispatch: D } = exports('contexts'); if (!D) throw new Error('مفيش BookingDispatch طالعة من contexts.js'); const r = await render(el(D, { value: a => got.push(a.type) }, el('PeopleButton'), el('ResetButton'))); for (const b of r.querySelectorAll('button')) await click(b); return got.join() === 'added_person,reset'` }
                 ],
                 bad: [
                   { why: "[[useMemo]] على الـ object: بيتغير مع كل حرف برضه", code: R`import { useContext, useMemo, useReducer } from 'react'
@@ -5878,10 +5878,10 @@ export const VisitDispatch = createContext(null)
 export const useVisit = () => useContext(Visit)
 export const useVisitDispatch = () => useContext(VisitDispatch)`,
                 checks: [
-                  { say: R`بعد الخدمة: خطوة 2 من 4، وفيها العدد`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => $$('button').find(b => b.textContent === t); await upto(1); return text('label').includes('2') && $('progress').position === 0.5 && !!bt('أكتر') && text().includes('1 فرد')` },
-                  { say: R`العدد بين ١ و ٤`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => $$('button').find(b => b.textContent === t); await upto(1); await click(bt('أقل')); const a = text().includes('1 فرد'); for (let i = 0; i < 6; i++) { if (!bt('أكتر').disabled) await click(bt('أكتر')) } return a && text().includes('4 فرد')` },
-                  { say: R`المراجعة فيها التلاتة`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => $$('button').find(b => b.textContent === t); await upto(1); await click(bt('أكتر')); await click(bt('أكتر')); await click(bt('تمام')); await click(bt('11:00')); return text('#review').includes('كشف') && text('#review').includes('3 فرد') && text('#review').includes('11:00') && $('progress').position === 1` },
-                  { say: R`«رجوع» خطوة خطوة، والعدد محفوظ`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => $$('button').find(b => b.textContent === t); await upto(1); await click(bt('أكتر')); await click(bt('تمام')); await click(bt('11:00')); await click(bt('رجوع')); const a = !!bt('11:00'); await click(bt('رجوع')); return a && text().includes('2 فرد') && !!bt('تمام')` },
+                  { say: R`بعد الخدمة: خطوة 2 من 4، وفيها العدد`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => { const b = $$('button').find(b => b.textContent === t); if (!b) throw new Error('مفيش زرار «' + t + '» في الصفحة'); return b }; await upto(1); return text('label').includes('2') && $('progress').position === 0.5 && !!bt('أكتر') && text().includes('1 فرد')` },
+                  { say: R`العدد بين ١ و ٤`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => { const b = $$('button').find(b => b.textContent === t); if (!b) throw new Error('مفيش زرار «' + t + '» في الصفحة'); return b }; await upto(1); await click(bt('أقل')); const a = text().includes('1 فرد'); for (let i = 0; i < 6; i++) { if (!bt('أكتر').disabled) await click(bt('أكتر')) } return a && text().includes('4 فرد')` },
+                  { say: R`المراجعة فيها التلاتة`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => { const b = $$('button').find(b => b.textContent === t); if (!b) throw new Error('مفيش زرار «' + t + '» في الصفحة'); return b }; await upto(1); await click(bt('أكتر')); await click(bt('أكتر')); await click(bt('تمام')); await click(bt('11:00')); return text('#review').includes('كشف') && text('#review').includes('3 فرد') && text('#review').includes('11:00') && $('progress').position === 1` },
+                  { say: R`«رجوع» خطوة خطوة، والعدد محفوظ`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => { const b = $$('button').find(b => b.textContent === t); if (!b) throw new Error('مفيش زرار «' + t + '» في الصفحة'); return b }; await upto(1); await click(bt('أكتر')); await click(bt('تمام')); await click(bt('11:00')); await click(bt('رجوع')); const a = !!bt('11:00'); await click(bt('رجوع')); return a && text().includes('2 فرد') && !!bt('تمام')` },
                   { say: R`العدد في الـ state بتاعة الـ reducer`, run: R`return Object.entries(exports('visit').firstVisit).some(([k, v]) => k !== 'step' && v === 1)` }
                 ],
                 bad: [
@@ -10417,7 +10417,7 @@ export const getWaiting = () => waiting`,
                   { say: R`«نادي اللي بعده» بيغيّر السطرين`, run: R`const n = () => +text('h3').match(/\d+/)[0], a = n(); await click($$('button')[1]); return n() === a - 1 && text('p').includes('كريم')` },
                   { say: R`ولما الطابور يفضى: «مفيش حد»`, run: R`for (let i = 0; i < 4; i++) await click($$('button')[1]); return text('h3').includes('0') && text('p').includes('مفيش حد')` },
                   { say: R`نداء من برّه React بيبان على طول`, run: R`const q = exports('queue'); q.callNext(); await wait(30); const a = text('p').includes('كريم'); q.join('منى'); await wait(30); return a && text('h3').includes('2')` },
-                  { say: R`[[subscribe]] بترجّع إلغاء شغال`, run: R`const q = exports('queue'); let n = 0; const stop = q.subscribe(() => n++); q.join('أ'); const a = n; stop(); q.join('ب'); return a === 1 && n === 1` },
+                  { say: R`[[subscribe]] بترجّع إلغاء شغال`, run: R`const q = exports('queue'); let n = 0; if (!q.subscribe) throw new Error('مفيش subscribe طالعة من queue.js'); const stop = q.subscribe(() => n++); if (typeof stop !== 'function') throw new Error('subscribe المفروض ترجّع دالة تلغي'); q.join('أ'); const a = n; stop(); q.join('ب'); return a === 1 && n === 1` },
                   { say: R`محدش بيبص كل شوية`, run: R`const si = window.setInterval, raf = window.requestAnimationFrame; let n = 0; window.setInterval = (...a) => { n++; return si(...a) }; try { await remount(); return n === 0 && text('h3').includes('2') } finally { window.setInterval = si; window.requestAnimationFrame = raf }` }
                 ],
                 bad: [
