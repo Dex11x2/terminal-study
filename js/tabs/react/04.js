@@ -8,350 +8,1631 @@ MORE("react", [
         {
           cmd: "controlled input",
           title: "خلي قيمة الخانة في إيد React",
-          desc: R`الـ controlled input قيمته جاية من state ([[value={email}]]) وكل تغيير بيرجع للـ state ([[onChange]]). كده React هي مصدر الحقيقة: تقدر تتحقق وانت بتكتب، وتعطّل الزرار، وتفضّي الفورم بسطر.
+          learn: R`تخلّي أي خانة (نص، و checkbox، و radio) تعرض اللي في الـ state وتحدّثه، وتصلّح خانة مبتكتبش، وتوقف تحذير «uncontrolled to be controlled»، وتخدم فورم كامل بدالة واحدة.`,
+          out: R`شاشة تعديل حجز: كل خانة فيها شغالة، ودالة واحدة ماسكاهم.`,
+          pre: [{ to: "react/events", why: R`[[onChange]] و [[e.target.value]]` }, { to: "react/immutable updates", why: R`[[...form]] عشان باقي الخانات متضيعش` }],
+          desc: R`الـ controlled input خانة قيمتها جاية من الـ state، وكل تغيير فيها بيرجع للـ state. كتبت واحدة في «events» من غير ما نقف عندها. هنا هتعرف القاعدة اللي وراها، وإزاي بتتطبق على الـ checkbox والـ radio، وليه خانة بتتجمد وترفض الكتابة.`,
+          example: R`import { useState } from 'react'
 
-كل نوع input ليه الـ prop بتاعه: [[value]] للنص والـ select والـ textarea، و [[checked]] للـ checkbox والـ radio.`,
-          example: R`function SignupForm() {
+export default function SignupForm() {
   const [email, setEmail] = useState('')
   const [agreed, setAgreed] = useState(false)
+
   return (
     <form>
-      <input type="email" value={email} onChange={e => setEmail(e.target.value)} />
-      <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
-      <button disabled={!email.includes('@') || !agreed}>Sign up</button>
-      <button type="button" onClick={() => { setEmail(''); setAgreed(false) }}>Reset</button>
+      <label>الإيميل <input type="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
+      <label><input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} /> موافق على الشروط</label>
+      <button disabled={!email.includes('@') || !agreed}>سجّل</button>
+      <button type="button" onClick={() => { setEmail(''); setAgreed(false) }}>فضّي</button>
     </form>
   )
 }`,
-          try: R`غيّر الـ onChange لـ [[setEmail(e.target.value.trim())]] وخلّي الخانة مؤقتًا [[type="text"]] (الـ email input بيشيل المسافات اللي في الأطراف لوحده، فمش هيبان فيه)، وحاول تكتب «a b»: مش هتعرف تكتب المسافة. ده ليه الـ trim مكانه وقت الإرسال.`,
+          try: R`في صندوق قسم ١ خلّي السطر [[setName(e.target.value.trim())]]، واكتب «منى علي» حرف حرف. المسافة راحت فين؟`,
           flag: "script",
           deep: {
-            why: "لما القيمة في state، أي حتة في الـ component تقدر تقراها وانت بتكتب: تعطّل زرار، أو تعرض عدد الحروف، أو تفلتر list، أو تفضّي الفورم بعد الإرسال. لو القيمة في الـ DOM بس، لازم تروح تقراها منه.",
-            how: R`مع كل حرف: المتصفح بيغيّر الخانة، و onChange بيتنادى، و setEmail بتحدّث الـ state، و React تعمل render وتحط [[value]] الجديدة. ولو الـ onChange رفض التغيير (مثلًا منع الأرقام)، React هترجّع القيمة القديمة للخانة.
-
-لو حطيت [[value]] من غير onChange، الخانة بتبقى read-only و React بتحذّرك. ولو [[value]] بدأت [[undefined]] (مثلًا [[user?.name]] قبل ما البيانات توصل) وبعدين بقت نص، React بتحذّرك إن الـ input اتحوّل من uncontrolled لـ controlled. الحل [[value={name ?? ''}]].
-
-لفورم فيه خانات كتير، handler واحد بيكفي: كل input ليه [[name]]، و [[setForm(f => ({ ...f, [e.target.name]: e.target.value }))]]. و [[e.target.value]] دايمًا string حتى في [[type="number"]]، فحوّلها بـ [[Number()]].
-
-وكل حرف معناه render للـ component. ده عادي لفورم صغير. في فورم كبير أو input جوه صفحة تقيلة، react-hook-form (المستوى التاني) بيقلل الـ renders.`,
-            when: "لما تحتاج القيمة وانت بتكتب: validation لحظي، أو زرار يتفعّل ويتقفل، أو search بيفلتر. ولو محتاجها وقت الإرسال بس، uncontrolled أبسط (المستوى التاني).",
-            mistakes: R`[[trim()]] أو تنسيق في الـ onChange بيمنع المستخدم يكتب طبيعي. و [[value]] بتبدأ undefined. و [[value]] على checkbox بدل [[checked]]. والـ validation في المتصفح بس: السيرفر لازم يتحقق تاني، لأن أي حد يقدر يبعت request من غير الفورم.`
+            why: R`لما القيمة في الـ state، أي حتة في الـ component تقدر تستخدمها وانت بتكتب: تقفل زرار، أو تعدّ الحروف، أو تفلتر قايمة، أو تفضّي الفورم بسطر.`,
+            how: R`مع كل حرف المتصفح بيغيّر الخانة وينادي [[onChange]]. بعد ما دالتك تخلص، React بتقارن اللي في الخانة بالـ [[value]] بتاعة آخر رسمة، ولو مختلفين بترجّع الـ [[value]]. فلو الـ state متغيرتش، الحرف بيتشال قبل ما تشوفه.`,
+            when: R`لما الشاشة محتاجة القيمة وانت بتكتب. ولو محتاجها وقت الإرسال بس، الدرس الجاي فيه طريقة أقصر.`,
+            mistakes: R`[[value]] من غير [[onChange]] (قسم ٣). و [[value]] على checkbox بدل [[checked]] (قسم ٢). وقيمة بدأت [[undefined]] (قسم ٤). وتنضيف جوه [[onChange]] (التجربة تحت): مكانه وقت الإرسال. وتعتمد على الفحص اللي في الصفحة بس: السيرفر لازم يفحص تاني.`
           },
-          teach: R`## الفكرة: خانتين في state، وزرار بيتفعّل منهم
+          teach: R`## المشكلة: خانات مبتردش عليك
 
-[[SignupForm]] فيه خانة إيميل و checkbox موافقة. القيمتين في state، فالزرار يقدر يقرر يتفعّل ولا لأ وانت بتكتب، و Reset يفضّيهم بسطر. اتشغّل في Vite 8.3 + React 19.2 في Chrome headless، والكتابة بـ Playwright حرف حرف زي الكيبورد.
+شاشة تعديل حجز. البيانات وصلت وظهرت في مكانها. جرّب تغيّر الاسم، أو تعلّم «وصلت»، أو تكتب في الملحوظة:
+
+~~~react 190 حاول تغيّر أي حاجة App.jsx
+const booking = { name: 'سلمى', hasArrived: false, note: 'أول زيارة' }
+
+export default function App() {
+  return (
+    <main>
+      <p><label>الاسم <input value={booking.name} /></label></p>
+      <p><label><input type="checkbox" checked={booking.hasArrived} /> وصلت</label></p>
+      <p><label>ملحوظة <textarea value={booking.note} /></label></p>
+    </main>
+  )
+}
+~~~
+
+ولا خانة اتحركت. الخانات مش مقفولة، و React هي اللي بترجّع القيمة القديمة بعد كل حرف. اقرا التحذير الأول، وتعالى نشوف هي بتعمل كده ليه.
 
 ---
 
-## ١. الـ state
+## ١. [[value]] أمر، مش قيمة أولى
 
-~~~text SignupForm.tsx
-const [email, setEmail] = useState('')
-const [agreed, setAgreed] = useState(false)
+[[value={name}]] معناها: «الخانة دي مكتوب فيها [[name]]، دلوقتي ودايمًا». فلو عايزها تتغير، غيّر [[name]] نفسها:
+
+~~~react 160 اكتب ٤ حروف، وعدّ الرسمات App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [name, setName] = useState('')
+  console.log('رسمة والاسم', JSON.stringify(name))
+  return (
+    <main>
+      <label>الاسم <input value={name} onChange={e => setName(e.target.value)} /></label>
+      <p>{name === '' ? 'لسه مكتبتش' : 'أهلًا ' + name + '، اسمك ' + name.length + ' حروف'}</p>
+      <button onClick={() => setName('زائر')}>من غير اسم</button>
+    </main>
+  )
+}
 ~~~
 
-قيمة لكل خانة: نص فاضي للإيميل، و [[false]] للـ checkbox.
+الدايرة بتلف مع كل حرف:
+
+1. المتصفح بيكتب الحرف، و [[onChange]] بتتنادى.
+2. [[setName]] بتحفظ النص كله ([[e.target.value]]).
+3. رسمة جديدة، و [[value={name}]] بتقول نفس اللي في الخانة، فالحرف بيثبت.
+
+خانة زي دي اسمها **controlled**: الـ state ماسكاها. فكرة واحدة بتدّيك ٣ حاجات: السطر اللي تحت بيتغير وانت بتكتب، والزرار بيكتب في الخانة من غير ما يلمسها، و ٤ حروف يعني ٤ رسمات زيادة. الرسمات دي مش مشكلة في فورم عادي.
 
 ---
 
-## ٢. خانة الإيميل
+## ٢. كل نوع بيتمسك من مكان
 
-~~~text SignupForm.tsx
-<input type="email" value={email} onChange={e => setEmail(e.target.value)} />
+[[<input>]] من غير [[type]] خانة نص. والنوع هو اللي بيغيّر شكلها، وبيغيّر كمان الـ prop اللي بتمسكها منها:
+
+~~~react 210 نص و checkbox و radio App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [phone, setPhone] = useState('')
+  const [isFirst, setIsFirst] = useState(false)
+  const [service, setService] = useState('check')
+
+  return (
+    <main>
+      <p><label>الموبايل <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} /></label></p>
+      <p><label><input type="checkbox" checked={isFirst} onChange={e => setIsFirst(e.target.checked)} /> أول زيارة</label></p>
+      <p>
+        <label><input type="radio" name="service" value="check" checked={service === 'check'} onChange={e => setService(e.target.value)} /> كشف</label>{' '}
+        <label><input type="radio" name="service" value="clean" checked={service === 'clean'} onChange={e => setService(e.target.value)} /> تنضيف</label>
+      </p>
+      <p>{phone || 'من غير رقم'}، {isFirst ? 'أول زيارة' : 'جه قبل كده'}، {service}</p>
+    </main>
+  )
+}
 ~~~
 
-الدايرة اللي بتحصل مع كل حرف:
+| النوع | بتمسكه بـ | وبتقرا من |
+|---|---|---|
+| نص وإخواته، و [[<textarea>]] | [[value]]: نص | [[e.target.value]] |
+| checkbox | [[checked]]: آه أو لأ | [[e.target.checked]] |
+| radio | [[checked]] على كل واحد، بسؤال «أنا المختار؟» | [[e.target.value]] |
 
-1. انت بتكتب حرف، والمتصفح بيغيّر الخانة.
-2. [[onChange]] بيتنادى، و [[e.target.value]] فيها النص الجديد كله.
-3. [[setEmail(...)]] بتحفظه في الـ state، و React بتعمل render.
-4. [[value={email}]] بيحط القيمة دي في الخانة.
-
-يعني الخانة بتعرض **اللي في الـ state بس**. ده معنى controlled: React هي اللي ماسكة القيمة، مش المتصفح.
-
-## ٣. الـ checkbox
-
-~~~text SignupForm.tsx
-<input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
-~~~
-
-نفس الدايرة، بس الـ checkbox قيمته [[checked]] (true أو false) مش [[value]]. ولاحظ [[e.target.checked]] مش [[e.target.value]].
+في الـ radio الاتنين موجودين، وكل واحد له شغلة: [[checked]] بيقول متعلّم ولا لأ، و [[value]] هي **الاسم** اللي هيتحفظ لو اتعلّم. و [[name]] واحدة بتخلّيهم مجموعة، فالأسهم في الكيبورد بتنقّل بينهم.
 
 ---
 
-## ٤. الزرار
+## ٣. الخانة مبتكتبش: اسأل نفسك عايز إيه
 
-~~~text SignupForm.tsx
-<button disabled={!email.includes('@') || !agreed}>Sign up</button>
-~~~
+### خانة نص، أو textarea
 
-من جوه لبرة:
-
-- [[email.includes('@')]]: النص فيه [[@]]؟ [[true]] أو [[false]].
-- [[!]] قدامها: اقلبها. يعني «مفيهوش @».
-- [[!agreed]]: «مش موافق».
-- [[||]]: «أو». فالزرار [[disabled]] لو الإيميل مفيهوش @ **أو** مش موافق.
-
-وده بيتحسب من جديد مع كل render، يعني مع كل حرف.
-
-## ٥. Reset
-
-~~~text SignupForm.tsx
-<button type="button" onClick={() => { setEmail(''); setAgreed(false) }}>Reset</button>
-~~~
-
-- [[type="button"]]: عشان ميبعتش الفورم (درس events).
-- [[() => { ...; ... }]]: arrow function فيها أكتر من سطر، فبين [[{ }]] و [[;]] بينهم. والاتنين set بيعملوا render واحد (batching).
-
----
-
-## ٦. اللي حصل
-
-~~~text الناتج (Chrome)
-initial          email=""            checked=false  SignUp disabled=true
-typed sara       email="sara"        checked=false  SignUp disabled=true
-typed @x.com     email="sara@x.com"  checked=false  SignUp disabled=true
-checked          email="sara@x.com"  checked=true   SignUp disabled=false
-reset            email=""            checked=false  SignUp disabled=true
-~~~
-
-الزرار اتفعّل بس لما الشرطين اتحققوا، و Reset رجّع كله في ضغطة.
-
----
-
-## ٧. تجربة «جرّب»: [[trim()]] في الـ onChange
-
-غيّرنا الخانة لـ [[type="text"]] والـ onChange لـ [[setEmail(e.target.value.trim())]]، وكتبنا [[a b]]:
-
-~~~text الناتج
-value after typing "a b": "ab"
-~~~
-
-بعد [[a]] ومسافة، الـ onChange استلم [[a ]] (بمسافة)، و [[trim]] شالها، فالـ state بقت [[a]]، فالخانة رجعت [[a]]. المسافة اتكتبت واتمسحت في نفس اللحظة. التنضيف مكانه وقت الإرسال (الـ solCode).
-
----
-
-## ٨. تحذيرين هتشوفهم
+في الوثائق اسمها «My text input doesn't update when I type into it»، وللـ textarea نفس العنوان. ودي رسالتها:
 
 ~~~text الـ Console
-You provided a $__btvalue$__bt prop to a form field without an $__btonChange$__bt handler. This will render a read-only field. ...
+You provided a $__btvalue$__bt prop to a form field
+without an $__btonChange$__bt handler.
+This will render a read-only field.
+If the field should be mutable use $__btdefaultValue$__bt.
+Otherwise, set either $__btonChange$__bt or $__btreadOnly$__bt.
 ~~~
 
-ده لما تكتب [[value="..."]] من غير [[onChange]]: الخانة مش هتتكتب فيها خالص.
+الرسالة فيها التلات تصليحات، وكل واحد معناه مختلف:
 
-~~~text الـ Console
-A component is changing an uncontrolled input to be controlled. This is likely caused by the value changing from undefined to a defined value, ...
+| عايز | اكتب |
+|---|---|
+| تتعدّل، والشاشة تعرف | [[value]] ومعاها [[onChange]] |
+| قيمة أولى بس، والباقي على المتصفح | [[defaultValue]] بدل [[value]] (الدرس الجاي) |
+| للقراية فعلًا | [[value]] ومعاها [[readOnly]] |
+
+### الـ checkbox مبيتعلّمش
+
+نفس الرسالة بكلمتين مختلفتين: [[checked]] بدل [[value]]، و [[defaultChecked]] بدل [[defaultValue]]. والتصليحات هي هي. لو كتبت [[onChange]] ولسه مش مظبوط، بص انت بتقرا إيه: [[e.target.value]] في الـ checkbox هي النص [['on']] دايمًا، فبيتعلّم مرة وميرجعش.
+
+---
+
+## ٤. القيمة بدأت [[undefined]]
+
+البيانات ساعات بتوصل متأخر، أو بتوصل ناقصة. دوس «سلمى»، وبعدها «كريم» (الرقم عنده مش متسجّل):
+
+~~~react 170 سلمى، وبعدها كريم App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [booking, setBooking] = useState({})
+  return (
+    <main>
+      <p>
+        <button onClick={() => setBooking({ name: 'سلمى', phone: '0100 000 0001' })}>سلمى</button>{' '}
+        <button onClick={() => setBooking({ name: 'كريم' })}>كريم</button>
+      </p>
+      <label>
+        موبايل {booking.name}{' '}
+        <input value={booking.phone} onChange={e => setBooking({ ...booking, phone: e.target.value })} />
+      </label>
+    </main>
+  )
+}
 ~~~
 
-ده لما [[value={user?.name}]] تبدأ [[undefined]] (البيانات لسه موصلتش) وبعدين تبقى نص. [[value={undefined}]] بالنسبة لـ React يعني «مش controlled». الحل: [[value={user?.name ?? ''}]]، و [[??]] معناها «لو اللي قبلي [[null]] أو [[undefined]] خد اللي بعدي».
+رقم سلمى فضل قدام كريم. [[value={undefined}]] عند React معناها «مش ماسكاها»، فبتسيب اللي مكتوب زي ما هو. وده اللي التحذيرين بيقولوه: مرة [[uncontrolled input to be controlled]] ومرة العكس.
+
+التصليح: القيمة نص من أول رسمة لآخر رسمة، [[value={booking.phone ?? '']]}. العلامة [[??]] بتاخد اللي بعدها لو اللي قبلها [[null]] أو [[undefined]]. صلّح الصندوق وجرّب.
+
+---
+
+## ٥. دالة واحدة لكل الخانات
+
+٦ خانات مش محتاجين ٦ دوال. ادّي كل خانة [[name]] زي اسم خانتها في الـ object، والدالة تسأل: مين اللي اتغير؟
+
+~~~react 220 غيّر أي خانة App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [form, setForm] = useState({ name: '', note: '', isFirst: false })
+
+  function handleChange(e) {
+    const { name, type, value, checked } = e.target
+    setForm({ ...form, [name]: type === 'checkbox' ? checked : value })
+  }
+
+  return (
+    <main>
+      <p><label>الاسم <input name="name" value={form.name} onChange={handleChange} /></label></p>
+      <p><label>ملحوظة <textarea name="note" value={form.note} onChange={handleChange} /></label></p>
+      <p><label><input name="isFirst" type="checkbox" checked={form.isFirst} onChange={handleChange} /> أول زيارة</label></p>
+      <code>{JSON.stringify(form)}</code>
+    </main>
+  )
+}
+~~~
+
+[[[name]: …]] جوه object معناها «المفتاح اسمه اللي في المتغير [[name]]». فخانة [[name="note"]] بتكتب في [[form.note]]. لو الاسمين مش زي بعض، هيتضاف مفتاح جديد والخانة هتفضل متجمدة من غير أي رسالة.
 
 ---
 
 ## الخلاصة
 
-| النوع | الـ prop | من الـ event |
-|---|---|---|
-| text و email و textarea و select | [[value]] | [[e.target.value]] |
-| checkbox و radio | [[checked]] | [[e.target.checked]] |
+| الحالة | اللي تكتبه أو تدوّر عليه |
+|---|---|
+| خانة controlled | [[value]] أو [[checked]] من الـ state، ومعاها [[onChange]] بيحدّثها |
+| الخانة متجمدة | ناقصها [[onChange]]، أو الـ set بيحفظ حاجة غير اللي اتكتب |
+| القيمة ممكن متبقاش موجودة | [[value={x ?? '']]}، و [[checked={x ?? false}]] |
+| خانات كتير | object واحد، و [[name]] لكل خانة، و [[[e.target.name]]] |
 
-> [[value]] + [[onChange]] دايمًا مع بعض، والقيمة الأولى عمرها ما تبقى [[undefined]].`,
+---
+
+## للرجوع: أنواع [[<input>]] وخصائصه
+
+النوع كله بيتكتب زي HTML (درس «أنواع input كلها» في كورس CSS)، والفرق في React إن الأسامي المركّبة camelCase.
+
+| [[type]] | في React |
+|---|---|
+| [[text]] و [[search]] و [[email]] و [[tel]] و [[url]] و [[password]] | [[value]] نص |
+| [[number]] و [[range]] | [[value]] **نص برضه**: حوّله بـ [[Number()]]. وفي نص الكتابة ([[1e]]) بيبقى فاضي |
+| [[date]] و [[time]] و [[color]] | [[value]] نص بشكل ثابت: [['2027-03-14']] و [['15:30']] و [['#ffc247']] |
+| [[file]] | uncontrolled دايمًا: المتصفح مبيخلّيش الكود يكتب فيها |
+
+| الخاصية | بتعمل إيه |
+|---|---|
+| [[min]] و [[max]] و [[step]] | حدود الرقم أو التاريخ |
+| [[minLength]] و [[maxLength]] و [[pattern]] و [[required]] | فحص المتصفح وقت الإرسال، و [[maxLength]] بتوقّف الكتابة كمان |
+| [[placeholder]] | مثال باهت بيختفي مع أول حرف، ومش بديل للـ label |
+| [[autoComplete]] | [["tel"]] أو [["name"]]: المتصفح يملا اللي حافظه |
+| [[list]] | [[id]] بتاع [[<datalist>]] فيه اقتراحات |
+| [[accept]] | أنواع الملفات في [[type="file"]] |
+| [[formAction]] | على زرار إرسال: وجهة غير بتاعة الفورم |`,
           lines: [
-            R`component فورم التسجيل. كل خانة فيه هتبقى controlled: React هي اللي ماسكة قيمتها.`,
-            R`الإيميل في state بيبدأ فاضي. كل حرف بيتكتب بيغيّر الـ state، فـ React بتعيد رسم الفورم.`,
-            R`والموافقة على الشروط [[boolean]] بتبدأ [[false]] (مش متعلّمة).`,
-            R`بداية الـ JSX اللي الـ component بيرجّعه، والقوس عشان يبقى على كذا سطر.`,
-            R`بداية الفورم اللي بيلم الخانات والزراير.`,
-            R`[[value={email}]] بيخلي الخانة تعرض الـ state دايمًا، و [[onChange]] بيرجّع كل حرف للـ state. الدورة دي هي معنى controlled: الـ state هي مصدر الحقيقة، فتقدر تمسح أو تغيّر القيمة من الكود في أي وقت.`,
-            R`الـ checkbox مبيستخدمش [[value]]؛ بيستخدم [[checked]]، والقيمة الجديدة في [[e.target.checked]] (true أو false). لو قريت [[e.target.value]] هتاخد النص [[on]] دايمًا.`,
-            R`الزرار مقفول لحد ما الإيميل يبقى فيه [[@]] والشروط متعلّمة. الشرط بيتحسب من الـ state في كل render، فبيتفتح ويتقفل لوحده مع الكتابة. (ده فحص سريع للمستخدم، والسيرفر لازم يفحص تاني.)`,
-            R`بيرجّع الاتنين لأول قيمة، والخانات تتمسح على الشاشة لأنها بتعرض الـ state. ومن غير [[type="button"]] كان هيبقى submit (ده الافتراضي جوه form) ويبعت الفورم.`,
-            R`قفلة الفورم: الخانتين والزرارين جواه.`,
-            R`قفلة قوس الـ JSX.`,
-            R`قفلة الـ component [[SignupForm]].`,
+            R`هات [[useState]] من React بالاسم.`,
+            R`فورم بخانتين.`,
+            R`الإيميل بيبدأ نص فاضي، مش [[undefined]].`,
+            R`والموافقة بتبدأ «لأ».`,
+            R`وصف الشاشة.`,
+            R`الفورم بيلم الخانات والزراير.`,
+            R`الخانة بتعرض الـ state، وكل حرف بيحدّثها.`,
+            R`الـ checkbox بيتمسك من [[checked]]، وبيتقري من [[e.target.checked]].`,
+            R`مقفول لحد ما الشرطين يتحققوا، والحساب مع كل رسمة.`,
+            R`زرار عادي بيرجّع الاتنين لأول قيمة، فالخانات بتفضى.`,
+            R`قفلة الفورم.`,
+            R`قفلة القوس.`,
+            R`قفلة الـ component.`
           ],
-          sol: R`هتكتب «a» وبعدين space فتختفي على طول، وبعدين «b»، فالقيمة [[ab]]. كل ضغطة بتعدّي على trim، والمسافة في آخر النص بتتشال قبل ما تترسم، والخانة بتعرض القيمة اللي في الـ state بس. (لو رجعت بالمؤشر لنص الكلام وكتبت space هتتكتب، لأنها مش في الطرف.)
+          practice: [
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** خمس خانات في نفس الصفحة، و [[name]] state قيمتها [['كريم']]. لكل واحدة: فيها إيه أول ما الصفحة تفتح؟ وهتكتب فيها عادي؟ وفيه تحذير؟ اكتب ٥ سطور قبل ما تفتح الحل. (من قسم ١ و ٣)
 
-ده بيوريك إن الـ controlled input معناه إن الـ state هي الحقيقة الوحيدة: أي تحويل في onChange بيتطبّق على كل حرف. خزّن اللي المستخدم كتبه زي ما هو، ونضّفه وقت الـ submit.`,
-          solCode: R`<input type="email" value={email} onChange={e => setEmail(e.target.value)} />
-// ووقت الإرسال:
-function handleSubmit(e: FormEvent<HTMLFormElement>) {
-  e.preventDefault()
-  signup({ email: email.trim(), agreed })
-}`
+~~~jsx
+<input value={name} onChange={e => setName(e.target.value)} />
+<input value={name} />
+<input value={name} readOnly />
+<input value={name} onChange={() => console.log('حرف')} />
+<input value={name} onChange={e => setName(e.target.value.slice(0, 5))} />
+~~~`,
+              done: R`٥ إجابات، وكل «مبتكتبش» جنبها السبب.`,
+              sol: R`~~~react 230 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [name, setName] = useState('كريم')
+  return (
+    <main>
+      <p>١ <input value={name} onChange={e => setName(e.target.value)} /></p>
+      <p>٢ <input value={name} /></p>
+      <p>٣ <input value={name} readOnly /></p>
+      <p>٤ <input value={name} onChange={() => console.log('حرف')} /></p>
+      <p>٥ <input value={name} onChange={e => setName(e.target.value.slice(0, 5))} /></p>
+    </main>
+  )
+}
+~~~
+
+الخمسة بيبدأوا «كريم»، ولما تكتب في الأولى كلهم بيتغيروا معاها: state واحدة.
+
+| | بتكتب؟ | تحذير؟ | ليه |
+|---|---|---|---|
+| ١ | آه | لأ | الدايرة كاملة |
+| ٢ | لأ | آه | مفيش [[onChange]] |
+| ٣ | لأ | لأ | قلت لـ React إنها للقراية |
+| ٤ | لأ | لأ | فيه [[onChange]]، ومبتحدّثش الـ state |
+| ٥ | لحد ٥ حروف | لأ | الحرف السادس مبيدخلش الـ state |
+
+**الغلطة الشائعة:** رقم ٤. React بتتأكد إن الدالة موجودة، ومبتعرفش هي بتعمل إيه. فخانة متجمدة من غير تحذير معناها: بص جوه الـ [[onChange]].` },
+            { lvl: "سريع", t: R`**صلّح الشاشة:** الاسم مبيتكتبش، و«أول زيارة» بيتعلّم ومبيرجعش. و«فضّي» لازم يفضل شغال على الاتنين. (من قسم ٢ و ٣)`,
+              done: R`الاسم بيتكتب، والـ checkbox بيتعلّم ويرجع، والسطر اللي تحت بيمشي معاهم، و«فضّي» بيرجّع كله، والـ Console من غير أحمر.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [name, setName] = useState('كريم')
+  const [isFirst, setIsFirst] = useState(false)
+
+  return (
+    <main>
+      <p><label>الاسم <input id="name" value={name} /></label></p>
+      <p><label><input id="first" type="checkbox" value={isFirst} onChange={e => setIsFirst(e.target.value)} /> أول زيارة</label></p>
+      <p id="out">{name}: {isFirst ? 'أول زيارة' : 'جه قبل كده'}</p>
+      <button onClick={() => { setName(''); setIsFirst(false) }}>فضّي</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`الاسم بيبدأ «كريم»، وبيتكتب حرف حرف، وبمسافة: «منى علي»`, run: R`if (!$('#name') || $('#name').value !== 'كريم') return false; await type('#name', 'منى علي'); return $('#name').value === 'منى علي' && text('#out').startsWith('منى علي')` },
+                  { say: R`دوسة على «أول زيارة» بتعلّمها، والتانية بترجّعها`, run: R`const box = $('#first'); if (!box || !$('#out')) return false; await click(box); const on = $('#first').checked && text('#out').includes('أول زيارة'); await click('#first'); return on && !$('#first').checked && text('#out').includes('جه قبل كده')` },
+                  { say: R`«فضّي» بيفضّي الخانة، وبيشيل علامة الـ checkbox من على الشاشة كمان`, run: R`if (!$('#name') || !$('#first') || !$('button')) return false; await type('#name', 'منى'); await click('#first'); await click('button'); return $('#name').value === '' && !$('#first').checked && text('#out').includes('جه قبل كده')` },
+                  { say: R`الـ Console من غير أحمر، والخانتين لسه مكانهم`, run: R`if (!$('#name') || !$('#first')) return false; await type('#name', 'منى'); await click('#first'); await click('button'); return logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "checked موجودة، ولسه بيقرا e.target.value: النص on بيفضل آه", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('كريم')
+  const [isFirst, setIsFirst] = useState(false)
+  return <main><input id="name" value={name} onChange={e => setName(e.target.value)} /><input id="first" type="checkbox" checked={isFirst} onChange={e => setIsFirst(e.target.value)} />
+    <p id="out">{name}: {isFirst ? 'أول زيارة' : 'جه قبل كده'}</p><button onClick={() => { setName(''); setIsFirst(false) }}>فضّي</button></main>
+}` },
+                  { why: "الـ checkbox من غير checked: الـ state صح، والعلامة بتفضل بعد «فضّي»", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('كريم')
+  const [isFirst, setIsFirst] = useState(false)
+  return <main><input id="name" value={name} onChange={e => setName(e.target.value)} /><input id="first" type="checkbox" onChange={e => setIsFirst(e.target.checked)} />
+    <p id="out">{name}: {isFirst ? 'أول زيارة' : 'جه قبل كده'}</p><button onClick={() => { setName(''); setIsFirst(false) }}>فضّي</button></main>
+}` },
+                  { why: "readOnly سكّتت التحذير، والخانة لسه متجمدة", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('كريم')
+  const [isFirst, setIsFirst] = useState(false)
+  return <main><input id="name" value={name} readOnly /><input id="first" type="checkbox" checked={isFirst} onChange={e => setIsFirst(e.target.checked)} />
+    <p id="out">{name}: {isFirst ? 'أول زيارة' : 'جه قبل كده'}</p><button onClick={() => { setName(''); setIsFirst(false) }}>فضّي</button></main>
+}` },
+                  { why: "defaultValue مع onChange: شكلها شغالة، و«فضّي» مبيوصلهاش", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('كريم')
+  const [isFirst, setIsFirst] = useState(false)
+  return <main><input id="name" defaultValue={name} onChange={e => setName(e.target.value)} /><input id="first" type="checkbox" checked={isFirst} onChange={e => setIsFirst(e.target.checked)} />
+    <p id="out">{name}: {isFirst ? 'أول زيارة' : 'جه قبل كده'}</p><button onClick={() => { setName(''); setIsFirst(false) }}>فضّي</button></main>
+}` },
+                  { why: "trim جوه onChange: المسافة مبتتكتبش", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('كريم')
+  const [isFirst, setIsFirst] = useState(false)
+  return <main><input id="name" value={name} onChange={e => setName(e.target.value.trim())} /><input id="first" type="checkbox" checked={isFirst} onChange={e => setIsFirst(e.target.checked)} />
+    <p id="out">{name}: {isFirst ? 'أول زيارة' : 'جه قبل كده'}</p><button onClick={() => { setName(''); setIsFirst(false) }}>فضّي</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+function Out({ name, isFirst }) { return <p id="out">{name}: {isFirst ? 'أول زيارة' : 'جه قبل كده'}</p> }
+export default function App() {
+  const [form, setForm] = useState({ name: 'كريم', isFirst: false })
+  return <main><input id="name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /><input id="first" type="checkbox" checked={form.isFirst} onChange={() => setForm(f => ({ ...f, isFirst: !f.isFirst }))} />
+    <Out {...form} /><button onClick={() => setForm({ name: '', isFirst: false })}>فضّي</button></main>
+}`] },
+              sol: R`~~~react 190 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [name, setName] = useState('كريم')
+  const [isFirst, setIsFirst] = useState(false)
+
+  return (
+    <main>
+      <p><label>الاسم <input id="name" value={name} onChange={e => setName(e.target.value)} /></label></p>
+      <p><label><input id="first" type="checkbox" checked={isFirst} onChange={e => setIsFirst(e.target.checked)} /> أول زيارة</label></p>
+      <p id="out">{name}: {isFirst ? 'أول زيارة' : 'جه قبل كده'}</p>
+      <button onClick={() => { setName(''); setIsFirst(false) }}>فضّي</button>
+    </main>
+  )
+}
+~~~
+
+- الاسم كان ناقصه [[onChange]] بس.
+- الـ checkbox كان فيه غلطتين: [[value]] بدل [[checked]]، و [[e.target.value]] بدل [[e.target.checked]]. النص [['on']] بيتحسب «آه» كل مرة.
+- **نص الحل:** تصلّح القراية وتسيب [[checked]] ناقصة. الكتابة هتبان شغالة، و«فضّي» هيغيّر السطر ويسيب العلامة على الشاشة.` },
+            { lvl: "تطبيق", t: R`**الرقم اللي بيلزق:** «زوّد فرد» شغال أول ما الصفحة تفتح. اكتب 3 في الخانة ودوسه: بقى 31. صلّحه، وخلّي الخانة تتمسح من غير ما الإجمالي يبقى NaN. (من «للرجوع»: [[number]] بيرجّع نص)`,
+              done: R`كتبت 3 ودوست: 4 أفراد و 200 جنيه. ومسحت الخانة: الإجمالي 0.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [count, setCount] = useState(2)
+
+  return (
+    <main>
+      <label>عدد الأفراد <input id="count" type="number" min="1" value={count} onChange={e => setCount(e.target.value)} /></label>{' '}
+      <button onClick={() => setCount(count + 1)}>زوّد فرد</button>
+      <p id="total">الإجمالي: {count * 50} جنيه</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`أول ما تفتح: [[2]] و [[100]] جنيه، ودوسة تخلّيهم [[3]] و [[150]]`, run: R`if (!$('#count') || !$('#total')) return false; if (Number($('#count').value) !== 2 || !/\b100\b/.test(text('#total'))) return false; await click('button'); return Number($('#count').value) === 3 && /\b150\b/.test(text('#total'))` },
+                  { say: R`كتبت [[3]] ودوست: [[4]] و [[200]] جنيه، ودوسة كمان: [[5]]`, run: R`if (!$('#count') || !$('#total')) return false; await type('#count', '3'); await click('button'); if (Number($('#count').value) !== 4 || !/\b200\b/.test(text('#total'))) return false; await click('button'); return Number($('#count').value) === 5` },
+                  { say: R`مسحت الخانة: فضيت، والإجمالي [[0]] مش NaN، والـ Console من غير أحمر`, run: R`if (!$('#count') || !$('#total')) return false; await type('#count', ''); return ['', '0'].includes($('#count').value) && /(^|\D)0 جنيه/.test(text('#total')) && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "updater من غير تحويل: لسه بيلزق", code: R`import { useState } from 'react'
+export default function App() {
+  const [count, setCount] = useState(2)
+  return <main><input id="count" type="number" min="1" value={count} onChange={e => setCount(e.target.value)} /><button onClick={() => setCount(c => c + 1)}>زوّد فرد</button><p id="total">الإجمالي: {count * 50} جنيه</p></main>
+}` },
+                  { why: "parseInt على خانة فاضية: NaN", code: R`import { useState } from 'react'
+export default function App() {
+  const [count, setCount] = useState(2)
+  return <main><input id="count" type="number" min="1" value={count} onChange={e => setCount(parseInt(e.target.value))} /><button onClick={() => setCount(count + 1)}>زوّد فرد</button><p id="total">الإجمالي: {count * 50} جنيه</p></main>
+}` },
+                  { why: "الفاضي مرفوض: الخانة مبتتمسحش", code: R`import { useState } from 'react'
+export default function App() {
+  const [count, setCount] = useState(2)
+  return <main><input id="count" type="number" min="1" value={count} onChange={e => { if (e.target.value !== '') setCount(Number(e.target.value)) }} /><button onClick={() => setCount(count + 1)}>زوّد فرد</button><p id="total">الإجمالي: {count * 50} جنيه</p></main>
+}` },
+                  { why: "onChange اتشال: الزرار شغال، والخانة متجمدة", code: R`import { useState } from 'react'
+export default function App() {
+  const [count, setCount] = useState(2)
+  return <main><input id="count" type="number" min="1" value={count} readOnly /><button onClick={() => setCount(count + 1)}>زوّد فرد</button><p id="total">الإجمالي: {count * 50} جنيه</p></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [count, setCount] = useState(2)
+  return <main><input id="count" type="number" min="1" value={count} onChange={e => setCount(Number(e.target.value))} /><button onClick={() => setCount(count + 1)}>زوّد فرد</button><p id="total">الإجمالي: {count * 50} جنيه</p></main>
+}`, R`import { useState } from 'react'
+export default function App() {
+  const [text, setText] = useState('2')
+  const people = Number(text)
+  return <main><input id="count" type="number" min="1" value={text} onChange={e => setText(e.target.value)} /><button onClick={() => setText(String(people + 1))}>زوّد فرد</button><p id="total">الإجمالي: {people * 50} جنيه</p></main>
+}`] },
+              sol: R`~~~react 160 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [count, setCount] = useState('2')
+  const people = Number(count)
+
+  return (
+    <main>
+      <label>عدد الأفراد <input id="count" type="number" min="1" value={count} onChange={e => setCount(e.target.value)} /></label>{' '}
+      <button onClick={() => setCount(String(people + 1))}>زوّد فرد</button>
+      <p id="total">الإجمالي: {people * 50} جنيه</p>
+    </main>
+  )
+}
+~~~
+
+- [[e.target.value]] نص حتى في [[type="number"]]. و [['3' + 1]] بتلزّق: [['31']]. أما [['3' * 50]] فبتتحسب، عشان كده الإجمالي كان بيبان سليم لحد ما تدوس.
+- الـ state هنا نص، زي اللي في الخانة بالظبط، والرقم بيتحسب منه. [[Number('')]] صفر، فالفاضي مبيبقاش NaN.
+- لو عملت [[parseInt(e.target.value)]] الفاضي بيبقى [[NaN]]، و React بتكتب تحذير أحمر.` },
+            { lvl: "تطبيق", t: R`**اختار الخدمة:** ارسم radio لكل خدمة في [[services]]، والسعر تحتهم بتاع المختارة. أول خدمة متعلّمة لوحدها، و«ارجع للأول» بيرجّع لها. (من قسم ٢، ودرس «map في JSX»)`,
+              done: R`زوّدت خدمة رابعة في [[services.js]] فظهرت، واختيار واحدة بيشيل اللي قبلها، و«ارجع للأول» بيرجّع العلامة والسعر.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { services } from './services'
+
+export default function App() {
+  const [serviceId, setServiceId] = useState(services[0].id)
+  const service = services.find(s => s.id === serviceId)
+
+  return (
+    <main>
+      <h3>الخدمة</h3>
+      <p id="price">السعر: {service.price} جنيه</p>
+      <button onClick={() => setServiceId(services[0].id)}>ارجع للأول</button>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 }
+]`,
+                checks: [
+                  { say: R`radio لكل خدمة، واسمها جنبها جوه [[<label>]]، والأولى بس متعلّمة`, run: R`const all = $$('input[type=radio]'), names = exports('services').services.map(s => s.name); return all.length === names.length && all.every((r, i) => r.labels.length > 0 && r.labels[0].textContent.includes(names[i])) && all.map(r => r.checked).join() === 'true,false,false'` },
+                  { say: R`اخترت التالتة: السعر [[100]] جنيه، وهي بس المتعلّمة`, run: R`const all = $$('input[type=radio]'); if (all.length < 3) return false; await click(all[1]); if (!/\b450\b/.test(text('#price'))) return false; await click(all[2]); return /\b100\b/.test(text('#price')) && $$('input[type=radio]').map(r => r.checked).join() === 'false,false,true'` },
+                  { say: R`«ارجع للأول» بينقل العلامة والسعر`, run: R`const all = $$('input[type=radio]'); if (all.length < 3) return false; await click(all[2]); await click('button'); return /\b300\b/.test(text('#price')) && $$('input[type=radio]').map(r => r.checked).join() === 'true,false,false'` },
+                  { say: R`كلهم مجموعة واحدة: نفس الـ [[name]]`, run: R`const all = $$('input[type=radio]'); return all.length === 3 && !!all[0].name && all.every(r => r.name === all[0].name)` },
+                  { say: R`خدمة رابعة في [[services.js]] بتظهر وبتتختار، والـ Console من غير أحمر`, run: R`exports('services').services.push({ id: 'xray', name: 'أشعة', price: 220 }); const app = await render('App'); const all = [...app.querySelectorAll('input[type=radio]')]; if (all.length !== 4) return false; await click(all[3]); return /\b220\b/.test(app.querySelector('#price').textContent) && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "من غير value: بيقرا النص on، والصفحة بتقع", code: R`import { useState } from 'react'
+import { services } from './services'
+export default function App() {
+  const [serviceId, setServiceId] = useState(services[0].id)
+  const service = services.find(s => s.id === serviceId)
+  return <main>{services.map(s => <label key={s.id}><input type="radio" name="service" checked={s.id === serviceId} onChange={e => setServiceId(e.target.value)} /> {s.name}</label>)}<p id="price">السعر: {service.price} جنيه</p><button onClick={() => setServiceId(services[0].id)}>ارجع للأول</button></main>
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 }
+]` },
+                  { why: "defaultChecked: السعر بيرجع والعلامة لأ", code: R`import { useState } from 'react'
+import { services } from './services'
+export default function App() {
+  const [serviceId, setServiceId] = useState(services[0].id)
+  const service = services.find(s => s.id === serviceId)
+  return <main>{services.map((s, i) => <label key={s.id}><input type="radio" name="service" value={s.id} defaultChecked={i === 0} onChange={e => setServiceId(e.target.value)} /> {s.name}</label>)}<p id="price">السعر: {service.price} جنيه</p><button onClick={() => setServiceId(services[0].id)}>ارجع للأول</button></main>
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 }
+]` },
+                  { why: "من غير name: React ماسكة العلامة، والأسهم مش بتنقّل", code: R`import { useState } from 'react'
+import { services } from './services'
+export default function App() {
+  const [serviceId, setServiceId] = useState(services[0].id)
+  const service = services.find(s => s.id === serviceId)
+  return <main>{services.map(s => <label key={s.id}><input type="radio" value={s.id} checked={s.id === serviceId} onChange={e => setServiceId(e.target.value)} /> {s.name}</label>)}<p id="price">السعر: {service.price} جنيه</p><button onClick={() => setServiceId(services[0].id)}>ارجع للأول</button></main>
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 }
+]` },
+                  { why: "التلاتة مكتوبين بالإيد: الخدمة الرابعة مبتظهرش", code: R`import { useState } from 'react'
+import { services } from './services'
+export default function App() {
+  const [serviceId, setServiceId] = useState(services[0].id)
+  const service = services.find(s => s.id === serviceId)
+  const pick = e => setServiceId(e.target.value)
+  return <main>
+    <label><input type="radio" name="s" value="check" checked={serviceId === 'check'} onChange={pick} /> كشف</label>
+    <label><input type="radio" name="s" value="clean" checked={serviceId === 'clean'} onChange={pick} /> تنضيف</label>
+    <label><input type="radio" name="s" value="follow" checked={serviceId === 'follow'} onChange={pick} /> متابعة</label>
+    <p id="price">السعر: {service.price} جنيه</p><button onClick={() => setServiceId(services[0].id)}>ارجع للأول</button></main>
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 }
+]` }
+                ],
+                also: [R`import { useState } from 'react'
+import { services } from './services'
+const Choice = ({ service, isOn, onPick }) => <p><input id={service.id} type="radio" name="service" checked={isOn} onChange={onPick} /> <label htmlFor={service.id}>{service.name}</label></p>
+export default function App() {
+  const [index, setIndex] = useState(0)
+  return <main>{services.map((s, i) => <Choice key={s.id} service={s} isOn={i === index} onPick={() => setIndex(i)} />)}<p id="price">السعر: {services[index].price} جنيه</p><button onClick={() => setIndex(0)}>ارجع للأول</button></main>
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 }
+]`] },
+              sol: R`~~~react 210 App.jsx
+import { useState } from 'react'
+import { services } from './services'
+
+export default function App() {
+  const [serviceId, setServiceId] = useState(services[0].id)
+  const service = services.find(s => s.id === serviceId)
+
+  return (
+    <main>
+      <h3>الخدمة</h3>
+      {services.map(s => (
+        <label key={s.id}>
+          <input
+            type="radio"
+            name="service"
+            value={s.id}
+            checked={s.id === serviceId}
+            onChange={e => setServiceId(e.target.value)}
+          />{' '}
+          {s.name}{' '}
+        </label>
+      ))}
+      <p id="price">السعر: {service.price} جنيه</p>
+      <button onClick={() => setServiceId(services[0].id)}>ارجع للأول</button>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'follow', name: 'متابعة', price: 100 }
+]
+~~~
+
+- كل radio بيسأل نفسه [[s.id === serviceId]]، فواحد بس ممكن يرد بآه.
+- [[value={s.id}]] هي اللي بترجع في [[e.target.value]]. من غيرها بيرجع النص [['on']]، و [[find]] مش هتلاقي خدمة بالاسم ده، فالصفحة تقع.
+- **[[name]]:** من غيرها الاختيار هيشتغل بالماوس، لأن React ماسكة العلامة. اللي بيستخدم الكيبورد هو اللي هيتعطّل: الأسهم مش هتتنقّل بين الاختيارات.` },
+            { lvl: "تطبيق", t: R`**رقم حد تاني:** «حجز 24» فيه موبايل، و«حجز 25» مفيهوش، و«حجز 26» موبايله [[null]]. افتح 24 وبعده 25: رقم سلمى لسه في الخانة، ولو حفظت هيتسجّل لكريم. صلّح الشاشة، وسيب [[bookings.js]] زي ما هو: ده اللي السيرفر بيبعته. (من قسم ٤)`,
+              done: R`أي حجز من غير رقم خانته فاضية وبتتكتب، والـ Console من غير أحمر من أول ما الصفحة تفتح.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { bookings } from './bookings'
+
+export default function App() {
+  const [booking, setBooking] = useState({})
+
+  return (
+    <main>
+      <p>
+        {bookings.map(b => (
+          <button key={b.id} onClick={() => setBooking(b)}>حجز {b.id}</button>
+        ))}
+      </p>
+      <p><label>الاسم <input id="name" value={booking.name} onChange={e => setBooking({ ...booking, name: e.target.value })} /></label></p>
+      <p><label>الموبايل <input id="phone" value={booking.phone} onChange={e => setBooking({ ...booking, phone: e.target.value })} /></label></p>
+    </main>
+  )
+}
+//// bookings.js
+export const bookings = [
+  { id: 24, name: 'سلمى', phone: '0100 000 0001' },
+  { id: 25, name: 'كريم' },
+  { id: 26, name: 'هبة', phone: null }
+]`,
+                checks: [
+                  { say: R`فتحت 24: «سلمى» ورقمها`, run: R`const b = $$('button'); if (b.length < 3 || !$('#name') || !$('#phone')) return false; await click(b[0]); return $('#name').value === 'سلمى' && $('#phone').value === '0100 000 0001'` },
+                  { say: R`وبعدها 25: «كريم»، وخانة الموبايل فاضية. و 26 زيها`, run: R`const b = $$('button'); if (b.length < 3 || !$('#phone')) return false; await click(b[0]); await click(b[1]); const karim = $('#name').value === 'كريم' && $('#phone').value === ''; await click(b[0]); await click(b[2]); return karim && $('#name').value === 'هبة' && $('#phone').value === ''` },
+                  { say: R`كتبت رقم لكريم فثبت، واسمه فضل`, run: R`const b = $$('button'); if (b.length < 3 || !$('#phone')) return false; await click(b[1]); await type('#phone', '0111 222'); return $('#phone').value === '0111 222' && $('#name').value === 'كريم'` },
+                  { say: R`الـ Console من غير أحمر، من أول الصفحة ولحد ما تفتح التلاتة وتكتب`, run: R`const b = $$('button'); if (b.length < 3 || !$('#phone')) return false; await click(b[0]); await click(b[1]); await type('#phone', '01'); await click(b[2]); await type('#name', 'هبة علي'); return logs('error').length === 0` },
+                  { say: R`[[bookings.js]] زي ما هو: 25 من غير موبايل، و 26 [[null]]`, run: R`const all = exports('bookings').bookings; return all.length === 3 && all[1].phone === undefined && all[2].phone === null` }
+                ],
+                bad: [
+                  { why: "قيمة ابتدائية بس: 25 لسه undefined", code: R`import { useState } from 'react'
+import { bookings } from './bookings'
+export default function App() {
+  const [booking, setBooking] = useState({ name: '', phone: '' })
+  return <main>{bookings.map(b => <button key={b.id} onClick={() => setBooking(b)}>حجز {b.id}</button>)}
+    <input id="name" value={booking.name} onChange={e => setBooking({ ...booking, name: e.target.value })} /><input id="phone" value={booking.phone} onChange={e => setBooking({ ...booking, phone: e.target.value })} /></main>
+}
+//// bookings.js
+export const bookings = [
+  { id: 24, name: 'سلمى', phone: '0100 000 0001' },
+  { id: 25, name: 'كريم' },
+  { id: 26, name: 'هبة', phone: null }
+]` },
+                  { why: "key للخانة: بتفضى، وبتفضل uncontrolled لحد أول حرف", code: R`import { useState } from 'react'
+import { bookings } from './bookings'
+export default function App() {
+  const [booking, setBooking] = useState({ name: '', phone: '' })
+  return <main>{bookings.map(b => <button key={b.id} onClick={() => setBooking(b)}>حجز {b.id}</button>)}
+    <input id="name" value={booking.name} onChange={e => setBooking({ ...booking, name: e.target.value })} /><input id="phone" key={booking.id} value={booking.phone} onChange={e => setBooking({ ...booking, phone: e.target.value })} /></main>
+}
+//// bookings.js
+export const bookings = [
+  { id: 24, name: 'سلمى', phone: '0100 000 0001' },
+  { id: 25, name: 'كريم' },
+  { id: 26, name: 'هبة', phone: null }
+]` },
+                  { why: "البيانات نفسها اتغيّرت بالإيد", code: R`import { useState } from 'react'
+import { bookings } from './bookings'
+export default function App() {
+  const [booking, setBooking] = useState({ name: '', phone: '' })
+  return <main>{bookings.map(b => <button key={b.id} onClick={() => setBooking(b)}>حجز {b.id}</button>)}
+    <input id="name" value={booking.name} onChange={e => setBooking({ ...booking, name: e.target.value })} /><input id="phone" value={booking.phone} onChange={e => setBooking({ ...booking, phone: e.target.value })} /></main>
+}
+//// bookings.js
+export const bookings = [
+  { id: 24, name: 'سلمى', phone: '0100 000 0001' },
+  { id: 25, name: 'كريم', phone: '' },
+  { id: 26, name: 'هبة', phone: '' }
+]` },
+                  { why: "String(phone): الخانة فيها كلمة undefined", code: R`import { useState } from 'react'
+import { bookings } from './bookings'
+export default function App() {
+  const [booking, setBooking] = useState({ name: '', phone: '' })
+  return <main>{bookings.map(b => <button key={b.id} onClick={() => setBooking(b)}>حجز {b.id}</button>)}
+    <input id="name" value={booking.name} onChange={e => setBooking({ ...booking, name: e.target.value })} /><input id="phone" value={String(booking.phone)} onChange={e => setBooking({ ...booking, phone: e.target.value })} /></main>
+}
+//// bookings.js
+export const bookings = [
+  { id: 24, name: 'سلمى', phone: '0100 000 0001' },
+  { id: 25, name: 'كريم' },
+  { id: 26, name: 'هبة', phone: null }
+]` }
+                ],
+                also: [R`import { useState } from 'react'
+import { bookings } from './bookings'
+const blank = { name: '', phone: '' }
+export default function App() {
+  const [booking, setBooking] = useState(blank)
+  const open = b => setBooking({ ...b, phone: b.phone || '' })
+  return <main>{bookings.map(b => <button key={b.id} onClick={() => open(b)}>حجز {b.id}</button>)}
+    <input id="name" value={booking.name} onChange={e => setBooking({ ...booking, name: e.target.value })} /><input id="phone" value={booking.phone} onChange={e => setBooking({ ...booking, phone: e.target.value })} /></main>
+}
+//// bookings.js
+export const bookings = [
+  { id: 24, name: 'سلمى', phone: '0100 000 0001' },
+  { id: 25, name: 'كريم' },
+  { id: 26, name: 'هبة', phone: null }
+]`] },
+              sol: R`~~~react 200 App.jsx
+import { useState } from 'react'
+import { bookings } from './bookings'
+
+export default function App() {
+  const [booking, setBooking] = useState({})
+
+  return (
+    <main>
+      <p>
+        {bookings.map(b => (
+          <button key={b.id} onClick={() => setBooking(b)}>حجز {b.id}</button>
+        ))}
+      </p>
+      <p><label>الاسم <input id="name" value={booking.name ?? ''} onChange={e => setBooking({ ...booking, name: e.target.value })} /></label></p>
+      <p><label>الموبايل <input id="phone" value={booking.phone ?? ''} onChange={e => setBooking({ ...booking, phone: e.target.value })} /></label></p>
+    </main>
+  )
+}
+//// bookings.js
+export const bookings = [
+  { id: 24, name: 'سلمى', phone: '0100 000 0001' },
+  { id: 25, name: 'كريم' },
+  { id: 26, name: 'هبة', phone: null }
+]
+~~~
+
+- [[?? '']] بتغطي الاتنين: الناقص ([[undefined]]) والـ [[null]]. فالخانة دايمًا بتاخد نص، ودايمًا controlled.
+- **التصليح اللي شكله كفاية:** تبدأ الـ state بـ [[{ name: '', phone: '' }]]. ده بيسكّت أول تحذير بس. حجز 25 بيستبدل الـ object كله، فالرقم بيرجع [[undefined]]، ورقم سلمى بيفضل.
+- **[[key]] على الخانة:** بتفضّيها، والـ [[value]] لسه [[undefined]]، فالتحذير بيطلع مع أول حرف.` },
+            { lvl: "تحدي", t: R`**٤ دوال في واحدة:** الشاشة شغالة، بس كل خانة ليها state ودالة. خلّيها object واحد ودالة واحدة، و«فضّي» يرجّع لـ [[emptyForm]]. (من قسم ٥)`,
+              done: R`[[useState]] مرة واحدة، وتغيير خانة مبيمسحش التانيين، و«فضّي» شغال حتى بعد كذا تعديل.`,
+              work: { react: true, h: 270, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const emptyForm = { name: '', phone: '', note: '', isFirst: false }
+
+export default function App() {
+  const [name, setName] = useState(emptyForm.name)
+  const [phone, setPhone] = useState(emptyForm.phone)
+  const [note, setNote] = useState(emptyForm.note)
+  const [isFirst, setIsFirst] = useState(emptyForm.isFirst)
+
+  function handleClear() {
+    setName('')
+    setPhone('')
+    setNote('')
+    setIsFirst(false)
+  }
+
+  return (
+    <main>
+      <p><label>الاسم <input name="name" value={name} onChange={e => setName(e.target.value)} /></label></p>
+      <p><label>الموبايل <input name="phone" value={phone} onChange={e => setPhone(e.target.value)} /></label></p>
+      <p><label>ملحوظة <textarea name="note" value={note} onChange={e => setNote(e.target.value)} /></label></p>
+      <p><label><input name="isFirst" type="checkbox" checked={isFirst} onChange={e => setIsFirst(e.target.checked)} /> أول زيارة</label></p>
+      <p id="out">{name} | {phone} | {note} | {isFirst ? 'أول زيارة' : 'جه قبل كده'}</p>
+      <button onClick={handleClear}>فضّي</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`غيّرت الأربعة ورا بعض: كلهم ظاهرين في السطر`, run: R`const all = ['[name=name]', '[name=phone]', '[name=note]', '[name=isFirst]']; if (all.some(s => !$(s))) return false; await type(all[0], 'منى علي'); await type(all[1], '0100'); await type(all[2], 'حساسية بنج'); await click(all[3]); const t = text('#out'); return ['منى علي', '0100', 'حساسية بنج', 'أول زيارة'].every(x => t.includes(x))` },
+                  { say: R`الـ checkbox بيتعلّم ويرجع، والنصوص متتأثرش`, run: R`if (!$('[name=isFirst]') || !$('[name=name]')) return false; await type('[name=name]', 'منى'); await click('[name=isFirst]'); await click('[name=isFirst]'); return !$('[name=isFirst]').checked && text('#out').includes('جه قبل كده') && $('[name=name]').value === 'منى'` },
+                  { say: R`«فضّي» بيرجّع الأربعة، حتى لو كتبت وفضّيت مرتين`, run: R`for (let i = 0; i < 2; i++) { if (!$('[name=note]')) return false; await type('[name=note]', 'كلام'); await type('[name=phone]', '01'); await click('[name=isFirst]'); await click('button'); if ($('[name=note]').value !== '' || $('[name=phone]').value !== '' || $('[name=isFirst]').checked) return false } return true` },
+                  { say: R`[[useState]] اتنادت مرة واحدة، والـ Console من غير أحمر`, run: R`if (!$('[name=name]')) return false; await type('[name=name]', 'م'); return (src.replace(/\/\/.*$/gm, '').match(/useState\s*\(/g) || []).length === 1 && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "من غير ...form: تغيير خانة بيمسح التانيين", code: R`import { useState } from 'react'
+const emptyForm = { name: '', phone: '', note: '', isFirst: false }
+export default function App() {
+  const [form, setForm] = useState(emptyForm)
+  function handleChange(e) { const { name, type, value, checked } = e.target; setForm({ [name]: type === 'checkbox' ? checked : value }) }
+  return <main><input name="name" value={form.name ?? ''} onChange={handleChange} /><input name="phone" value={form.phone ?? ''} onChange={handleChange} /><textarea name="note" value={form.note ?? ''} onChange={handleChange} /><input name="isFirst" type="checkbox" checked={form.isFirst ?? false} onChange={handleChange} /><p id="out">{form.name} | {form.phone} | {form.note} | {form.isFirst ? 'أول زيارة' : 'جه قبل كده'}</p><button onClick={() => setForm(emptyForm)}>فضّي</button></main>
+}` },
+                  { why: "value لكل الأنواع: الـ checkbox بيحفظ on", code: R`import { useState } from 'react'
+const emptyForm = { name: '', phone: '', note: '', isFirst: false }
+export default function App() {
+  const [form, setForm] = useState(emptyForm)
+  function handleChange(e) { setForm({ ...form, [e.target.name]: e.target.value }) }
+  return <main><input name="name" value={form.name} onChange={handleChange} /><input name="phone" value={form.phone} onChange={handleChange} /><textarea name="note" value={form.note} onChange={handleChange} /><input name="isFirst" type="checkbox" checked={form.isFirst} onChange={handleChange} /><p id="out">{form.name} | {form.phone} | {form.note} | {form.isFirst ? 'أول زيارة' : 'جه قبل كده'}</p><button onClick={() => setForm(emptyForm)}>فضّي</button></main>
+}` },
+                  { why: "كتابة جوه الـ object القديم: emptyForm نفسه اتوسّخ، فـ «فضّي» بيرجّع الكلام", code: R`import { useState } from 'react'
+const emptyForm = { name: '', phone: '', note: '', isFirst: false }
+export default function App() {
+  const [form, setForm] = useState(emptyForm)
+  function handleChange(e) { const { name, type, value, checked } = e.target; form[name] = type === 'checkbox' ? checked : value; setForm({ ...form }) }
+  return <main><input name="name" value={form.name} onChange={handleChange} /><input name="phone" value={form.phone} onChange={handleChange} /><textarea name="note" value={form.note} onChange={handleChange} /><input name="isFirst" type="checkbox" checked={form.isFirst} onChange={handleChange} /><p id="out">{form.name} | {form.phone} | {form.note} | {form.isFirst ? 'أول زيارة' : 'جه قبل كده'}</p><button onClick={() => setForm(emptyForm)}>فضّي</button></main>
+}` },
+                  { why: "name ناقصة على الملحوظة: متجمدة ومن غير رسالة", code: R`import { useState } from 'react'
+const emptyForm = { name: '', phone: '', note: '', isFirst: false }
+export default function App() {
+  const [form, setForm] = useState(emptyForm)
+  function handleChange(e) { const { name, type, value, checked } = e.target; setForm({ ...form, [name]: type === 'checkbox' ? checked : value }) }
+  return <main><input name="name" value={form.name} onChange={handleChange} /><input name="phone" value={form.phone} onChange={handleChange} /><textarea name="notes" value={form.note} onChange={handleChange} /><input name="isFirst" type="checkbox" checked={form.isFirst} onChange={handleChange} /><p id="out">{form.name} | {form.phone} | {form.note} | {form.isFirst ? 'أول زيارة' : 'جه قبل كده'}</p><button onClick={() => setForm(emptyForm)}>فضّي</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const emptyForm = { name: '', phone: '', note: '', isFirst: false }
+export default function App() {
+  const [form, setForm] = useState({ ...emptyForm })
+  const set = (key, value) => setForm(f => ({ ...f, [key]: value }))
+  const bind = key => ({ name: key, value: form[key], onChange: e => set(key, e.target.value) })
+  return <main><input {...bind('name')} /><input {...bind('phone')} /><textarea {...bind('note')} /><input name="isFirst" type="checkbox" checked={form.isFirst} onChange={e => set('isFirst', e.target.checked)} /><p id="out">{form.name} | {form.phone} | {form.note} | {form.isFirst ? 'أول زيارة' : 'جه قبل كده'}</p><button onClick={() => setForm({ ...emptyForm })}>فضّي</button></main>
+}`] },
+              sol: R`~~~react 270 App.jsx
+import { useState } from 'react'
+
+const emptyForm = { name: '', phone: '', note: '', isFirst: false }
+
+export default function App() {
+  const [form, setForm] = useState(emptyForm)
+
+  function handleChange(e) {
+    const { name, type, value, checked } = e.target
+    setForm({ ...form, [name]: type === 'checkbox' ? checked : value })
+  }
+
+  return (
+    <main>
+      <p><label>الاسم <input name="name" value={form.name} onChange={handleChange} /></label></p>
+      <p><label>الموبايل <input name="phone" value={form.phone} onChange={handleChange} /></label></p>
+      <p><label>ملحوظة <textarea name="note" value={form.note} onChange={handleChange} /></label></p>
+      <p><label><input name="isFirst" type="checkbox" checked={form.isFirst} onChange={handleChange} /> أول زيارة</label></p>
+      <p id="out">{form.name} | {form.phone} | {form.note} | {form.isFirst ? 'أول زيارة' : 'جه قبل كده'}</p>
+      <button onClick={() => setForm(emptyForm)}>فضّي</button>
+    </main>
+  )
+}
+~~~
+
+- «فضّي» بقى سطر، ومش هينسى خانة تتزوّد بعدين.
+- **[[form[name] = value]] وبعدها [[setForm({ ...form })]]** شكلها شغالة. بس أول رسمة [[form]] هي [[emptyForm]] نفسها، فكتبت في النسخة «الفاضية»، و«فضّي» بيرجّع كلامك.
+- الـ checkbox محتاج [[checked]]، فالدالة بتسأل عن [[type]].` }
+          ],
+          sol: R`القيمة بقت «منىعلي». المسافة بتتكتب في آخر النص، و [[trim]] بتشيلها قبل ما تتحفظ، فالـ state مبيتغيرش، و React بترجّع الخانة «منى». خزّن اللي اتكتب زي ما هو، ونضّفه لما تبعت: [[onBook(name.trim())]].`,
+          ref: [{ t: "React: <input>", url: "https://react.dev/reference/react-dom/components/input" }, { t: "React: Updating Objects in State (a single event handler)", url: "https://react.dev/learn/updating-objects-in-state#using-a-single-event-handler-for-multiple-fields" }, { t: "MDN: input types", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input" }]
         },
         {
           cmd: "uncontrolled و FormData",
           title: "سيب المتصفح يمسك قيم الفورم واقراها وقت الإرسال",
-          desc: R`الـ uncontrolled input قيمته في الـ DOM نفسه مش في state. بتدّيله [[defaultValue]] كقيمة أولى، ووقت الإرسال بتقرا الفورم كله مرة واحدة بـ [[new FormData(form)]]، ومهم يبقى لكل input [[name]].
-
-أبسط وأخف من controlled لفورم عادي، لأن مفيش render مع كل حرف. واختار controlled لما تحتاج القيمة وانت بتكتب: validation لحظي، أو خانة بتأثر على حاجة تانية في الشاشة.`,
-          example: R`function ContactForm({ onSend }: { onSend: (data: Record<string, string>) => Promise<void> }) {
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+          learn: R`تعمل فورم من غير ولا state للخانات، وتلمّ كل اللي فيه مرة واحدة، وتبدأه بقيم محفوظة وترجع لها، وتفرّق بين زرار بيبعت وزرار بيمسح، وتقول انت رسالة الخانة الناقصة.`,
+          out: R`فورم من ٦ خانات بيتكتب فيه من غير ولا رسمة، وبيوصّل object جاهز.`,
+          pre: [{ to: "react/controlled input", why: R`الطريقة التانية، وتمنها رسمة لكل حرف` }, { to: "js/FormData و URLSearchParams", why: R`بيلمّ خانات الفورم بالـ [[name]]` }, { to: "react/events", why: R`[[onSubmit]] و [[preventDefault]]` }],
+          desc: R`الـ uncontrolled input خانة المتصفح هو اللي ماسك قيمتها، زي أي صفحة HTML. انت بتدّيها قيمة أولى بـ [[defaultValue]] لو عايز، وبتقرا الفورم كله مرة واحدة وقت الإرسال بـ [[new FormData(form)]]. أغلب الفورمات مش محتاجة أكتر من كده.`,
+          example: R`export default function ContactForm({ onSend }) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const form = e.currentTarget
-    await onSend(Object.fromEntries(new FormData(form)) as Record<string, string>)
+    await onSend(Object.fromEntries(new FormData(form)))
     form.reset()
   }
+
   return (
     <form onSubmit={handleSubmit}>
-      <input name="email" type="email" required defaultValue="you@example.com" />
-      <textarea name="message" required minLength={10} />
-      <button>Send</button>
+      <label>الإيميل <input name="email" type="email" required /></label>
+      <label>الرسالة <textarea name="message" required minLength={10} /></label>
+      <button>ابعت</button>
     </form>
   )
 }`,
-          try: R`امسح سطر [[const form]] واستخدم [[e.currentTarget.reset()]] بعد الـ await: هتلاقي error إن currentTarget بقى null. وبعدين امسح [[name]] من الـ textarea وشوف إن message اختفت من البيانات.`,
+          try: R`في صندوق قسم ١ امسح [[name="note"]] واكتب ملحوظة وابعت: إيه اللي وصل؟ رجّعها، وامسح [[type="button"]] من «عادي» في صندوق قسم ٣ ودوسه.`,
           flag: "script",
           deep: {
-            why: "مش كل فورم محتاج state لكل خانة. فورم تواصل أو تسجيل دخول محتاج القيم مرة واحدة وقت الإرسال. المتصفح أصلًا بيمسك القيم وبيعمل validation ([[required]] و [[type=\"email\"]] و [[minLength]])، فليه تكرر ده في React؟",
-            how: R`React بتحط [[defaultValue]] مرة واحدة لما العنصر يتعمل، وبعدها بتسيب الخانة للمتصفح. لو غيّرت defaultValue بعدين مش هيحصل حاجة. عشان تعمل reset لقيم جديدة، غيّر [[key]] الفورم أو استخدم [[form.reset()]].
-
-[[new FormData(form)]] بيلم كل عنصر ليه [[name]]: النصوص كـ string، والملفات كـ File، والـ checkbox بيظهر بس لو متعلّم (وقيمته [[on]] لو ملوش value). ولو فيه أكتر من قيمة بنفس الاسم استخدم [[fd.getAll('tags')]]. و [[Object.fromEntries]] بيحوّله object، بس لو الاسم متكرر بياخد آخر واحد.
-
-ليه [[const form = e.currentTarget]] قبل الـ await؟ لأن [[currentTarget]] بيرجع null بعد ما الـ event يخلص. أي كود بعد await بقى برا الـ event، فلازم تحفظ العنصر الأول.
-
-والـ validation بتاع المتصفح بيمنع الإرسال ويعرض رسالته، و [[:invalid]] في CSS بيلوّن الخانة. ولو محتاج رسايل بشكلك، react-hook-form (الدرس الجاي) بيشتغل uncontrolled برضه بس بيدّيك تحكم كامل. وفي React 19 تقدر تدّي [[action]] للفورم مباشرة فتوصلك الـ FormData وبيعمل reset لوحده (درس form actions في المستوى التالت).`,
-            when: "فورم بيتقري مرة واحدة: تسجيل دخول، وتواصل، وإعدادات بتتحفظ بزرار. ورفع ملفات ([[<input type=\"file\">]] دايمًا uncontrolled).",
-            mistakes: R`[[value]] و [[defaultValue]] على نفس الخانة. وتنسى [[name]] فالقيمة متوصلش. واستخدام [[e.currentTarget]] بعد await. والاعتماد على validation المتصفح بس: السيرفر لازم يتحقق تاني.`
+            why: R`المتصفح بيعرف يمسك القيم ويفحصها من قبل React. لما الشاشة مش محتاجة القيمة غير وقت الإرسال، الـ state لكل خانة كود زيادة ورسمات زيادة من غير فايدة.`,
+            how: R`React بتحط القيمة الأولى لما الخانة تتعمل، وبعدها مبتلمسش اللي مكتوب. و [[FormData]] بتلف على كل خانة ليها [[name]] وتاخد اللي فيها دلوقتي.`,
+            when: R`فورم بيتبعت مرة: تواصل، أو تسجيل دخول، أو إعدادات بزرار «احفظ». ولما عدد الخانات يكبر.`,
+            mistakes: R`خانة من غير [[name]]: مبتوصلش ومن غير رسالة (قسم ١). و [[e.currentTarget]] بعد [[await]] (قسم ١). وزرار «امسح» من غير [[type]] (قسم ٣). و [[e.preventDefault()]] في [[onInvalid]] من غير ما تقول إيه الناقص (قسم ٤). و [[value]] و [[defaultValue]] على نفس الخانة.`
           },
-          teach: R`## الفكرة: المتصفح يمسك القيم، وانت تقراها مرة واحدة
+          teach: R`## المشكلة: ٤ حروف، و ٤ رسمات محدش طلبهم
 
-في الـ controlled input القيمة في state وكل حرف بيعمل render. هنا العكس: الخانات **uncontrolled**، يعني القيمة عايشة في الـ DOM والمتصفح هو اللي بيمسكها، وانت بتلم الفورم كله مرة واحدة وقت الإرسال بـ [[FormData]]. اتشغّل في Vite 8.3 + React 19.3 في Chrome headless، والكتابة والضغط بـ Playwright.
+نفس الفورم مرتين. فوق controlled، وتحت من غير [[value]] ولا [[onChange]]. اكتب «كريم» في أول خانة من كل واحد، وعدّ السطور:
 
----
+~~~react 250 اكتب كريم فوق، وبعدها تحت App.jsx
+import { useState } from 'react'
 
-## ١. الـ component ونوع [[onSend]]
+const fields = ['الاسم', 'الموبايل', 'المدينة', 'الشغل', 'الدكتور', 'ملحوظة']
 
-~~~text ContactForm.tsx
-function ContactForm({ onSend }: { onSend: (data: Record<string, string>) => Promise<void> }) {
-~~~
+function Controlled() {
+  const [form, setForm] = useState({})
+  console.log('رسمة: controlled')
+  return (
+    <form>
+      {fields.map(f => (
+        <input key={f} placeholder={f} size="8" value={form[f] ?? ''} onChange={e => setForm({ ...form, [f]: e.target.value })} />
+      ))}
+    </form>
+  )
+}
 
-- [[onSend]]: دالة الأب هي اللي بتبعت فعلًا (fetch مثلًا)، والفورم مالوش دعوة.
-- [[Record<string, string>]]: نوع TypeScript لـ object مفاتيحه نصوص وقيمه نصوص، زي [[{ email: '...', message: '...' }]].
-- [[Promise<void>]]: الدالة async، بترجّع promise مفيهاش قيمة. ده اللي بيخلينا نعمل [[await]] ونستنى الإرسال يخلص.
+function Uncontrolled() {
+  console.log('رسمة: uncontrolled')
+  return <form>{fields.map(f => <input key={f} name={f} placeholder={f} size="8" />)}</form>
+}
 
-## ٢. الـ handler
-
-~~~text ContactForm.tsx
-async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-  e.preventDefault()
-  const form = e.currentTarget
-  await onSend(Object.fromEntries(new FormData(form)) as Record<string, string>)
-  form.reset()
+export default function App() {
+  return <main><h4>controlled</h4><Controlled /><h4>uncontrolled</h4><Uncontrolled /></main>
 }
 ~~~
 
-### [[e: FormEvent<HTMLFormElement>]]
-
-نوع حدث الإرسال في React، و [[<HTMLFormElement>]] بيقول إن العنصر اللي عليه الحدث فورم، فـ [[e.currentTarget]] نوعه [[HTMLFormElement]].
-
-### [[e.preventDefault()]]
-
-الفورم في المتصفح لما يتبعت بيعمل reload للصفحة (أو يروح لـ [[action]] بتاعه). السطر ده بيمنع ده، عشان احنا اللي هنبعت بـ JavaScript.
-
-### [[const form = e.currentTarget]]
-
-[[currentTarget]] هو العنصر اللي الـ handler متسجّل عليه (الفورم). بنحفظه في متغير **قبل** الـ [[await]]، لأن [[currentTarget]] بيرجع [[null]] أول ما الجزء المتزامن من الـ handler يخلص. أي كود بعد [[await]] بيشتغل بعدين، برا الحدث.
-
-### [[Object.fromEntries(new FormData(form))]]، من جوه لبرة
-
-1. [[new FormData(form)]]: بيلف على كل خانة في الفورم **ليها [[name]]** وياخد قيمتها الحالية من الـ DOM. النتيجة أزواج [[name, value]]: [[email]] و [[message]].
-2. [[Object.fromEntries(...)]]: بيحوّل الأزواج دي لـ object عادي: [[{ email: '...', message: '...' }]].
-3. [[as Record<string, string>]]: الـ FormData ممكن تحتوي ملفات ([[File]])، فـ TypeScript بيقول القيم [[string | File]]. احنا عارفين إن مفيش ملفات هنا، فبنقوله يعتبرها نصوص.
-
-### [[await onSend(...)]] ثم [[form.reset()]]
-
-استنى الإرسال، وبعدين [[reset()]]: دالة المتصفح بترجّع كل خانة لقيمتها الأولى ([[defaultValue]]).
-
-## ٣. الـ JSX
-
-~~~text ContactForm.tsx
-<form onSubmit={handleSubmit}>
-  <input name="email" type="email" required defaultValue="you@example.com" />
-  <textarea name="message" required minLength={10} />
-  <button>Send</button>
-</form>
-~~~
-
-- [[onSubmit]] على الفورم مش [[onClick]] على الزرار: كده الإرسال بـ Enter كمان شغال.
-- [[name]]: الاسم اللي هيظهر في البيانات. من غيره الخانة مش هتتبعت.
-- [[type="email"]] و [[required]] و [[minLength={10}]]: validation المتصفح نفسه. لو مش متحقق، المتصفح بيمنع الإرسال ويعرض رسالة، و [[onSubmit]] مبيتناديش أصلًا.
-- [[defaultValue]]: قيمة أولى بس. مفيش [[value]] ولا [[onChange]]، فـ React مبتتحكمش في الخانة بعد كده.
-- [[<button>]] جوه فورم نوعه [[submit]] من غير ما تكتب.
+فوق ٤ رسمات، وتحت صفر، والحروف اتكتبت في الاتنين عادي. الشاشة هنا مبتستخدمش القيم وانت بتكتب، فالرسمات والـ [[onChange]] دفعناهم من غير ما ناخد حاجة.
 
 ---
 
-## ٤. اللي حصل
+## ١. سيبه للمتصفح، ولمّه مرة واحدة
 
-[[onSend]] بتطبع البيانات وتستنى 100ms. طبعنا [[currentTarget]] قبل الـ await وبعده:
+~~~react 260 املا وابعت App.jsx
+export default function App() {
+  function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const data = Object.fromEntries(new FormData(form))
+    console.log(JSON.stringify(data))
+    form.reset()
+  }
 
-~~~text الـ Console (Chrome)
->> Send empty message
-validity: Please fill out this field.
->> Send "short"
-validity: Please lengthen this text to 10 characters or more (you are currently using 5 characters).
->> Send valid
-[log] before await, currentTarget = FORM
-[log] sent {"email":"you@example.com","message":"Hello there, I need help"}
-[log] after await, currentTarget = null
-[log] reset done
-after: email=you@example.com message=""
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم <input name="name" /></label></p>
+      <p>
+        <label><input type="radio" name="service" value="check" defaultChecked /> كشف</label>{' '}
+        <label><input type="radio" name="service" value="clean" /> تنضيف</label>
+      </p>
+      <p><label>ملحوظة <textarea name="note" /></label></p>
+      <p><label><input type="checkbox" name="first" /> أول زيارة</label></p>
+      <button type="submit">احجز</button>
+    </form>
+  )
+}
 ~~~
 
-- أول ضغطتين: المتصفح منع الإرسال ([[handleSubmit]] متنادتش، مفيش [[sent]])، و [[validity]] رسالة Chrome نفسها.
-- الإرسال السليم: البيانات وصلت object فيه الخانتين.
-- [[currentTarget]] كان [[FORM]] قبل الـ await، وبقى [[null]] بعده. عشان كده حفظناه.
-- بعد [[reset()]]: الإيميل رجع [[you@example.com]] (الـ defaultValue) مش فاضي، والرسالة فضيت.
-
-### [[e.currentTarget.reset()]] بعد الـ await
-
-~~~text الـ Console
-[pageerror] Cannot read properties of null (reading 'reset')
+~~~text الـ Console (اسم وملحوظة، والـ checkbox متعلّم)
+{"name":"كريم","service":"check","note":"تليفون الصبح","first":"on"}
 ~~~
 
-والفورم مفضيش. ده الـ [[TypeError]] اللي في التجربة.
+- **[[name]] هي المفتاح.** خانة من غيرها مش هتوصل، ومن غير أي رسالة.
+- [[new FormData(form)]] بتاخد اللي مكتوب دلوقتي، و [[Object.fromEntries]] بتحوّله object عادي.
+- الـ checkbox المتعلّم بيوصل [["on"]]، واللي مش متعلّم **مبيوصلش خالص**. اسأل عنه بـ [[data.first === 'on']].
+- [[form.reset()]] بترجّع كل خانة لقيمتها الأولى.
 
-### من غير [[name]] على الـ textarea
+### [[e.currentTarget]] قبل أي [[await]]
 
-~~~text الـ Console
-[log] sent {"email":"you@example.com"}
+[[currentTarget]] هو العنصر اللي عليه الـ handler: الفورم. حفظناه في متغير لأنه بيبقى [[null]] أول ما الجزء اللي قبل [[await]] يخلص:
+
+~~~text الـ Console (لو كتبت e.currentTarget.reset() بعد await)
+TypeError: Cannot read properties of null (reading 'reset')
 ~~~
 
-الرسالة اتكتبت و [[required]] لسه شغال، بس [[FormData]] مبتلمّش غير اللي ليه [[name]].
+> من React 19 الطريقة المفضّلة للإرسال اسمها [[action]]، وبتعمل [[reset]] لوحدها. درس «form actions» بيشرحها، وهي مبنية على [[FormData]] دي. و [[onSubmit]] شغالة في كل النسخ.
+
+---
+
+## ٢. قيمة أولى: [[defaultValue]] و [[defaultChecked]]
+
+شاشة إعدادات بتبدأ باللي محفوظ. اكتب اسم تاني، ودوس «ارجع للمحفوظ». بعدها دوس «السيرفر بعت كريم» وراقب الخانة، ودوس «ارجع للمحفوظ» تاني:
+
+~~~react 190 جرّب بالترتيب App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [saved, setSaved] = useState({ name: 'سلمى', sms: true })
+  return (
+    <form onReset={() => console.log('الفورم رجع لأوله')}>
+      <p><label>الاسم <input name="name" defaultValue={saved.name} /></label></p>
+      <p><label><input type="checkbox" name="sms" defaultChecked={saved.sms} /> ابعتلي رسالة</label></p>
+      <button type="reset">ارجع للمحفوظ</button>{' '}
+      <button type="button" onClick={() => setSaved({ name: 'كريم', sms: false })}>السيرفر بعت كريم</button>
+    </form>
+  )
+}
+~~~
+
+- النص بياخد [[defaultValue]]، والـ checkbox والـ radio بياخدوا [[defaultChecked]].
+- لما القيمة الأولى اتغيرت، **الخانة متحركتش**: React مبتكتبش فوق كلامك. بس نقطة الرجوع اتغيرت، فالـ reset بعدها جاب «كريم».
+- عايز الخانة نفسها تتغير فورًا؟ يا إما controlled، يا إما [[key]] جديدة للفورم.
+
+---
+
+## ٣. الزرار جوه الفورم: إرسال، أو مسح، أو عادي
+
+أي [[<button>]] جوه فورم من غير [[type]] بيبعته. حتى لو مكتوب عليه «امسح». دوس التلاتة:
+
+~~~react 150 دوس التلاتة App.jsx
+export default function App() {
+  return (
+    <form
+      onSubmit={e => { e.preventDefault(); console.log('الفورم اتبعت') }}
+      onReset={() => console.log('الفورم اتمسح')}
+    >
+      <p><input name="name" placeholder="الاسم" /></p>
+      <button>من غير type</button>{' '}
+      <button type="reset">امسح</button>{' '}
+      <button type="button" onClick={() => console.log('ضغطة وبس')}>عادي</button>
+    </form>
+  )
+}
+~~~
+
+| [[type]] | بيعمل إيه | بتسمعه بـ |
+|---|---|---|
+| [[submit]] (الافتراضي) | يبعت | [[onSubmit]] على الفورم |
+| [[reset]] | يرجّع القيم الأولى | [[onReset]] على الفورم |
+| [[button]] | ولا حاجة لوحده | [[onClick]] عليه |
+
+لو عملت [[<Button>]] من عندك، اكتب جواه [[type="button"]]، وخلّي اللي عايز إرسال يطلبه.
+
+---
+
+## ٤. الفحص على المتصفح، والكلام عليك: [[onInvalid]]
+
+[[required]] و [[type="email"]] و [[minLength]] بيمنعوا الإرسال، و [[onSubmit]] مبتتناديش. بس الرسالة بلغة المتصفح وشكله. ابعت الفورم فاضي:
+
+~~~react 250 ابعته فاضي App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [errors, setErrors] = useState({})
+
+  function handleInvalid(e) {
+    e.preventDefault()
+    const { name, validity } = e.target
+    setErrors(old => ({ ...old, [name]: validity.valueMissing ? 'الخانة دي لازمة' : 'راجع المكتوب هنا' }))
+  }
+
+  return (
+    <form
+      onSubmit={e => { e.preventDefault(); console.log('اتبعت') }}
+      onInvalid={handleInvalid}
+      onChange={e => setErrors({ ...errors, [e.target.name]: undefined })}
+    >
+      <p><label>الإيميل <input name="email" type="email" required /></label> {errors.email}</p>
+      <p><label>الفرع <select name="branch" required><option value="">اختار</option><option>النخيل</option></select></label> {errors.branch}</p>
+      <p><label>السبب <textarea name="reason" required /></label> {errors.reason}</p>
+      <button>ابعت</button>
+    </form>
+  )
+}
+~~~
+
+[[onInvalid]] بتتنادى مرة **لكل خانة غلط**، input أو select أو textarea. وفي React بتطلع لفوق، فدالة واحدة على الفورم سمعت التلاتة (في DOM العادي الحدث ده مبيطلعش). عشان كده [[setErrors]] بتاخد دالة: ٣ تحديثات ورا بعض، وكل واحد بيبني على اللي قبله.
+
+[[preventDefault]] هنا شالت فقاعة المتصفح، وشالت معاها حاجة مفيدة: المتصفح كان بينقل الـ focus لأول خانة غلط. فلو الفورم قصير ورسالة المتصفح كفاية، سيبها له.
 
 ---
 
 ## الخلاصة
 
-| الحتة | بتعمل إيه |
+| عايز | تكتب |
 |---|---|
-| [[defaultValue]] | قيمة أولى، والمتصفح يمسك الباقي |
-| [[name]] | المفتاح في البيانات، ومن غيره الخانة مش بتتبعت |
-| [[e.preventDefault()]] | يمنع الـ reload |
-| [[const form = e.currentTarget]] | قبل أي [[await]]، لأنه بيبقى [[null]] بعدها |
-| [[Object.fromEntries(new FormData(form))]] | الفورم كله في object واحد |
-| [[form.reset()]] | يرجّع الخانات للـ defaultValue |
-| [[required]] و [[minLength]] و [[type="email"]] | validation المتصفح، والسيرفر لازم يتحقق تاني |`,
-          lines: [
-            R`component فورم تواصل بياخد من الأب prop اسمه [[onSend]]: دالة async بتستلم البيانات كـ object نصوص وترجّع Promise. الفورم مش عارف البيانات رايحة فين (API ولا غيره)، وده بيخليه سهل تختبره بدالة وهمية.`,
-            R`handler الإرسال، و [[async]] عشان هنستنى [[onSend]] تخلص قبل ما نفضّي الفورم. و [[FormEvent<HTMLFormElement>]] بيقول لـ TypeScript إن [[e.currentTarget]] هو الفورم نفسه.`,
-            R`بيمنع المتصفح من سلوكه الافتراضي: إنه يبعت الفورم ويعمل reload للصفحة كلها. من غيره، الصفحة هتتعمل لها refresh قبل ما الكود اللي بعده يكمّل وأي state هتضيع.`,
-            R`بنحفظ الفورم في متغير **قبل** أي [[await]]. React بتحط [[currentTarget]] على الـ event طول ما الـ handler شغال بشكل متزامن بس، وبعد أول [[await]] بيبقى [[null]]، فـ [[e.currentTarget.reset()]] بعد الـ await كانت هترمي error.`,
-            R`[[new FormData(form)]] بيقرا قيمة كل خانة ليها [[name]] من الـ DOM مباشرة، و [[Object.fromEntries]] بيحوّلها object زي [[{ email: '...', message: '...' }]]. الخانة اللي ملهاش [[name]] مش هتتبعت. و [[await]] بيوقف هنا لحد ما الإرسال يخلص، ولو [[onSend]] رمت error السطر اللي بعده مش هيتنفذ فالكلام مش هيضيع.`,
-            R`بيرجّع كل خانة لقيمتها الأولى ([[defaultValue]]) بعد ما الإرسال نجح. ده method بتاع الفورم في المتصفح نفسه، ومش محتاج أي state.`,
-            R`قفلة [[handleSubmit]].`,
-            R`بداية الـ JSX اللي الـ component بيرجّعه، والقوس عشان الـ JSX متقسّم على كذا سطر.`,
-            R`[[onSubmit]] بيتنادى لما الفورم يتبعت بأي طريقة: الضغط على الزرار أو Enter جوه خانة. لاحظ إننا بنعدّي [[handleSubmit]] نفسها مش [[handleSubmit()]]، لأن الأقواس هتشغّلها وقت الرسم مش وقت الإرسال.`,
-            R`خانة uncontrolled: مفيش [[value]] ولا [[onChange]]، و [[defaultValue]] بتحط القيمة الأولى بس والمتصفح يمسك الباقي، فالكتابة مبتعملش re-render. و [[type="email"]] و [[required]] بيخلوا المتصفح يرفض الإرسال ويعرض رسالة لو فاضية أو مش إيميل، و [[name]] هو اسم الخانة في [[FormData]].`,
-            R`نفس الفكرة لخانة الرسالة: [[required]] و [[minLength={10}]] (رقم بين أقواس عشان ده JSX)، فالمتصفح مش هيبعت الفورم لو أقل من ١٠ حروف.`,
-            R`زرار جوه [[form]] من غير [[type]] بيبقى [[type="submit"]] افتراضيًا، فالضغط عليه بيبعت الفورم ويشغّل [[onSubmit]]. لو عايز زرار جوه الفورم ميبعتش، اكتب له [[type="button"]].`,
-            R`قفلة الـ [[form]]: كل الخانات والزراير اللي فوق جواه، فالـ submit بيلمّهم كلهم.`,
-            R`قفلة القوس اللي اتفتح بعد [[return]].`,
-            R`قفلة [[ContactForm]].`,
-          ],
-          sol: R`بعد الـ await هتلاقي [[TypeError: Cannot read properties of null (reading 'reset')]]. [[currentTarget]] بيشاور على العنصر اللي الـ handler متسجّل عليه طول ما الـ event شغال بس، وبعد ما الجزء المتزامن يخلص بيبقى null. الـ await كده خرج من الـ event، عشان كده بتخزن [[e.currentTarget]] في متغير قبله.
+| كل القيم وقت الإرسال | [[Object.fromEntries(new FormData(form))]] |
+| الخانة توصل | [[name]] عليها |
+| قيمة أولى | [[defaultValue]]، أو [[defaultChecked]] |
+| ترجّع الفورم لأوله | [[form.reset()]]، أو [[<button type="reset">]] |
+| زرار مش للإرسال | [[type="button"]] |
+| رسالتك انت | [[onInvalid]] على الفورم |
 
-من غير [[name]] على الـ textarea البيانات هتبقى [[{ email: 'you@example.com' }]] بس: FormData بتجمع الخانات اللي ليها name بس، مش id ولا label. ولو [[required]] لسه عليها المتصفح هيمنع الإرسال لو فاضية، لكن القيمة مش هتوصلك برضه.`
+---
+
+## للرجوع: [[FormData]] بالتفصيل
+
+| محتاج | تكتب |
+|---|---|
+| خانة واحدة | [[data.get('name')]]، ولو مش موجودة [[null]] |
+| كذا قيمة بنفس الاسم (checkboxes) | [[data.getAll('days')]]. و [[Object.fromEntries]] بتسيب آخر واحدة بس |
+| موجودة ولا لأ | [[data.has('first')]] |
+| اللي مبيدخلش | خانة من غير [[name]]، أو [[disabled]]، أو checkbox مش متعلّم |
+
+في TypeScript [[data.get('name')]] نوعها نص، أو ملف، أو [[null]]. لو متأكد إنها نص: [[String(data.get('name'))]].`,
+          lines: [
+            R`فورم، والأب بيقوله يبعت إزاي.`,
+            R`[[async]] عشان نستنى الإرسال.`,
+            R`المتصفح ميعيدش تحميل الصفحة.`,
+            R`الفورم في متغير قبل [[await]].`,
+            R`كل خانة ليها [[name]] في object، وابعته واستنى.`,
+            R`وصل: رجّع الخانات لأولها.`,
+            R`قفلة الدالة.`,
+            R`وصف الشاشة.`,
+            R`الإرسال بيتسمع على الفورم.`,
+            R`المتصفح بيمنع الفاضي واللي مش إيميل.`,
+            R`و ١٠ حروف على الأقل.`,
+            R`زرار من غير [[type]] بيبعت.`,
+            R`قفلة الفورم.`,
+            R`قفلة القوس.`,
+            R`قفلة الـ component.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** المستخدم فتح الفورم وداس «ابعت» من غير ما يلمس حاجة. إيه اللي هيتطبع في السطرين؟ (من قسم ١ وللرجوع)
+
+~~~jsx
+<form onSubmit={handleSubmit}>
+  <input name="name" defaultValue="منى" />
+  <input placeholder="الموبايل" defaultValue="0100" />
+  <input name="branch" defaultValue="النخيل" disabled />
+  <input type="checkbox" name="days" value="sat" defaultChecked />
+  <input type="checkbox" name="days" value="sun" defaultChecked />
+  <input type="checkbox" name="sms" />
+  <button>ابعت</button>
+</form>
+
+console.log(JSON.stringify(Object.fromEntries(data)))
+console.log(data.getAll('days').join(), data.has('sms'))
+~~~`,
+              done: R`كتبت السطرين، وجنب كل خانة ناقصة السبب.`,
+              sol: R`~~~react 190 App.jsx
+export default function App() {
+  function handleSubmit(e) {
+    e.preventDefault()
+    const data = new FormData(e.currentTarget)
+    console.log(JSON.stringify(Object.fromEntries(data)))
+    console.log(data.getAll('days').join(), data.has('sms'))
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><input name="name" defaultValue="منى" /> <input placeholder="الموبايل" defaultValue="0100" /></p>
+      <p><input name="branch" defaultValue="النخيل" disabled /></p>
+      <p>
+        <label><input type="checkbox" name="days" value="sat" defaultChecked /> السبت</label>{' '}
+        <label><input type="checkbox" name="days" value="sun" defaultChecked /> الحد</label>{' '}
+        <label><input type="checkbox" name="sms" /> رسالة</label>
+      </p>
+      <button>ابعت</button>
+    </form>
+  )
+}
+~~~
+
+~~~text الـ Console
+{"name":"منى","days":"sun"}
+sat,sun false
+~~~
+
+- الموبايل ملوش [[name]]. و [[branch]] عليها [[disabled]]. و [[sms]] مش متعلّم. التلاتة برّه.
+- [[days]] موجودة مرتين، و [[Object.fromEntries]] سابت الأخيرة: المفتاح في الـ object واحد. [[getAll]] بترجّع الاتنين.
+- **الغلطة الشائعة:** تفتكر إن السبت «مش متعلّم». هو متعلّم ووصل، وضاع في التحويل.` },
+            { lvl: "سريع", t: R`**صلّح ٣ شكاوي:** «دوست احجز فالصفحة رجعت من الأول»، و«الموبايل بيوصل فاضي»، و«امسح بيبعت حجز فاضي بدل ما يمسح». (من قسم ١ و ٣)`,
+              done: R`حجزين ورا بعض ظاهرين باسمهم ورقمهم، و«امسح» بيفضّي الخانتين ومبيزوّدش سطر.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [bookings, setBookings] = useState([])
+
+  function handleSubmit(e) {
+    const data = Object.fromEntries(new FormData(e.currentTarget))
+    setBookings([...bookings, data])
+  }
+
+  return (
+    <main>
+      <form onSubmit={handleSubmit}>
+        <p><label>الاسم <input id="name" name="name" /></label></p>
+        <p><label>الموبايل <input id="phone" /></label></p>
+        <button id="send">احجز</button>{' '}
+        <button id="clear">امسح</button>
+      </form>
+      <ol>
+        {bookings.map((b, i) => <li key={i}>{b.name}: {b.phone || 'من غير رقم'}</li>)}
+      </ol>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`حجزت «منى» فظهرت، والصفحة مرجعتش من الأول`, run: R`if (!$('#name') || !$('#send')) return false; await type('#name', 'منى'); await click('#send'); await wait(30); return $$('li').length === 1 && text('li').includes('منى')` },
+                  { say: R`الموبايل بيظهر جنب الاسم`, run: R`if (!$('#phone') || !$('#send')) return false; await type('#name', 'منى'); await type('#phone', '0100 5'); await click('#send'); await wait(30); return $$('li').length === 1 && text('li').includes('0100 5')` },
+                  { say: R`«امسح» بيفضّي الخانتين من غير ما يحجز، وقبله حجز واحد لسه مكانه`, run: R`if (!$('#clear') || !$('#phone')) return false; await type('#name', 'منى'); await click('#send'); await wait(30); await type('#name', 'كريم'); await type('#phone', '01'); await click('#clear'); await wait(30); return $('#name').value === '' && $('#phone').value === '' && $$('li').length === 1` },
+                  { say: R`Enter جوه الخانة بيحجز برضه، والحجزين تحت بعض`, run: R`if (!$('#name') || !$('#send')) return false; await type('#name', 'منى'); await press('#name', 'Enter'); await wait(30); await type('#name', 'كريم'); await press('#name', 'Enter'); await wait(30); return $$('li').length === 2 && text('ol').includes('منى') && text('ol').includes('كريم')` }
+                ],
+                bad: [
+                  { why: "امسح type=button من غير ما يعمل حاجة", code: R`import { useState } from 'react'
+export default function App() {
+  const [bookings, setBookings] = useState([])
+  function handleSubmit(e) { e.preventDefault(); setBookings([...bookings, Object.fromEntries(new FormData(e.currentTarget))]) }
+  return <main><form onSubmit={handleSubmit}><input id="name" name="name" /><input id="phone" name="phone" /><button id="send">احجز</button><button id="clear" type="button">امسح</button></form><ol>{bookings.map((b, i) => <li key={i}>{b.name}: {b.phone || 'من غير رقم'}</li>)}</ol></main>
+}` },
+                  { why: "الإرسال اتنقل لـ onClick، والفورم من غير onSubmit: الصفحة بتعيد تحميل", code: R`import { useState } from 'react'
+export default function App() {
+  const [bookings, setBookings] = useState([])
+  function handleClick(e) { setBookings([...bookings, Object.fromEntries(new FormData(e.currentTarget.form))]) }
+  return <main><form><input id="name" name="name" /><input id="phone" name="phone" /><button id="send" onClick={handleClick}>احجز</button><button id="clear" type="reset">امسح</button></form><ol>{bookings.map((b, i) => <li key={i}>{b.name}: {b.phone || 'من غير رقم'}</li>)}</ol></main>
+}` },
+                  { why: "الموبايل لسه من غير name", code: R`import { useState } from 'react'
+export default function App() {
+  const [bookings, setBookings] = useState([])
+  function handleSubmit(e) { e.preventDefault(); setBookings([...bookings, Object.fromEntries(new FormData(e.currentTarget))]) }
+  return <main><form onSubmit={handleSubmit}><input id="name" name="name" /><input id="phone" /><button id="send">احجز</button><button id="clear" type="reset">امسح</button></form><ol>{bookings.map((b, i) => <li key={i}>{b.name}: {b.phone || 'من غير رقم'}</li>)}</ol></main>
+}` },
+                  { why: "احجز type=button و onClick: Enter مبقاش يحجز", code: R`import { useState } from 'react'
+export default function App() {
+  const [bookings, setBookings] = useState([])
+  function book(form) { setBookings([...bookings, Object.fromEntries(new FormData(form))]) }
+  return <main><form onSubmit={e => e.preventDefault()}><input id="name" name="name" /><input id="phone" name="phone" /><button id="send" type="button" onClick={e => book(e.currentTarget.form)}>احجز</button><button id="clear" type="reset">امسح</button></form><ol>{bookings.map((b, i) => <li key={i}>{b.name}: {b.phone || 'من غير رقم'}</li>)}</ol></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [bookings, setBookings] = useState([])
+  function handleSubmit(e) {
+    e.preventDefault()
+    const data = new FormData(e.target)
+    setBookings(old => [...old, { name: data.get('name'), phone: data.get('phone') }])
+    e.target.reset()
+  }
+  return <main><form onSubmit={handleSubmit}><input id="name" name="name" /><input id="phone" name="phone" /><button id="send" type="submit">احجز</button><button id="clear" type="button" onClick={e => e.currentTarget.form.reset()}>امسح</button></form><ol>{bookings.map((b, i) => <li key={i}>{b.name}: {b.phone || 'من غير رقم'}</li>)}</ol></main>
+}`] },
+              sol: R`~~~react 230 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [bookings, setBookings] = useState([])
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const data = Object.fromEntries(new FormData(e.currentTarget))
+    setBookings([...bookings, data])
+  }
+
+  return (
+    <main>
+      <form onSubmit={handleSubmit}>
+        <p><label>الاسم <input id="name" name="name" /></label></p>
+        <p><label>الموبايل <input id="phone" name="phone" /></label></p>
+        <button id="send">احجز</button>{' '}
+        <button id="clear" type="reset">امسح</button>
+      </form>
+      <ol>
+        {bookings.map((b, i) => <li key={i}>{b.name}: {b.phone || 'من غير رقم'}</li>)}
+      </ol>
+    </main>
+  )
+}
+~~~
+
+- [[e.preventDefault()]] أول سطر: من غيره المتصفح بيبعت الفورم بنفسه، والـ state تروح.
+- الموبايل عليه [[id]] ومن غير [[name]]. الـ [[id]] للـ label والـ CSS، والـ [[name]] للبيانات.
+- «امسح» كان زرار إرسال زي أخوه. [[type="reset"]] بيخلّي المتصفح يمسح، ومن غير ولا سطر JavaScript.
+- **الغلطة:** تنقل الحجز لـ [[onClick]] وتسيب الفورم من غير [[onSubmit]]: الصفحة لسه بتعيد تحميل.` },
+            { lvl: "تطبيق", t: R`**استبيان بعد الزيارة:** فورم uncontrolled فيه: رأيك (textarea، [[name="note"]])، و ٣ checkboxes اسمهم [[liked]] (قيمهم: النضافة، والدقة، والمعاملة). لما يتبعت، اكتب تحته في [[#out]] اللي عجبه كله مفصول بـ «، »، أو «ولا حاجة»، وبعده رأيه. والفورم يفضى. (من قسم ١ وللرجوع)`,
+              done: R`اخترت اتنين فالاتنين ظهروا، والكتابة مبترسمش [[App]] ولا مرة.`,
+              work: { react: true, h: 260, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const options = ['النضافة', 'الدقة', 'المعاملة']
+
+export default function App() {
+  const [answer, setAnswer] = useState(null)
+
+  return (
+    <main>
+      <form>
+        <button>ابعت</button>
+      </form>
+      {answer !== null && <p id="out">عجبه: …</p>}
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`٣ checkboxes باسم [[liked]]، وكل واحد عنده label، و textarea باسم [[note]]`, run: R`const all = $$('input[type=checkbox][name=liked]'); return all.length === 3 && all.every(c => c.labels.length > 0 && c.labels[0].textContent.trim() !== '') && !!$('textarea[name=note]')` },
+                  { say: R`علّمت الأولى والتالتة وكتبت رأيك: الاتنين والرأي ظهروا، والتانية لأ`, run: R`const all = $$('input[name=liked]'); if (all.length < 3 || !$('textarea')) return false; await click(all[0]); await click(all[2]); await type('textarea', 'شكرًا ليكم'); await click('button'); await wait(30); const t = $('#out') ? text('#out') : ''; return t.includes('النضافة') && t.includes('المعاملة') && !t.includes('الدقة') && t.includes('شكرًا ليكم')` },
+                  { say: R`من غير ولا اختيار: «ولا حاجة»`, run: R`if (!$('textarea')) return false; await type('textarea', 'عادي'); await click('button'); await wait(30); return !!$('#out') && text('#out').includes('ولا حاجة') && text('#out').includes('عادي')` },
+                  { say: R`بعد الإرسال الفورم فاضي ومفيش حاجة متعلّمة`, run: R`const all = $$('input[name=liked]'); if (all.length < 3 || !$('textarea')) return false; await click(all[1]); await type('textarea', 'تمام'); await click('button'); await wait(30); return !!$('#out') && $('textarea').value === '' && $$('input[name=liked]').every(c => !c.checked)` },
+                  { say: R`الكتابة والاختيار من غير ولا رسمة لـ [[App]]`, run: R`const all = $$('input[name=liked]'); if (all.length < 3 || !$('textarea')) return false; const before = renders('App'); await type('textarea', 'كلام'); await click(all[0]); return renders('App') === before` }
+                ],
+                bad: [
+                  { why: "Object.fromEntries: آخر اختيار بس اللي بيوصل", code: R`import { useState } from 'react'
+const options = ['النضافة', 'الدقة', 'المعاملة']
+export default function App() {
+  const [answer, setAnswer] = useState(null)
+  function handleSubmit(e) { e.preventDefault(); setAnswer(Object.fromEntries(new FormData(e.currentTarget))); e.currentTarget.reset() }
+  return <main><form onSubmit={handleSubmit}>{options.map(o => <label key={o}><input type="checkbox" name="liked" value={o} /> {o}</label>)}<textarea name="note" /><button>ابعت</button></form>{answer !== null && <p id="out">عجبه: {answer.liked ?? 'ولا حاجة'}. {answer.note}</p>}</main>
+}` },
+                  { why: "من غير value: كلهم بيوصلوا on", code: R`import { useState } from 'react'
+const options = ['النضافة', 'الدقة', 'المعاملة']
+export default function App() {
+  const [answer, setAnswer] = useState(null)
+  function handleSubmit(e) { e.preventDefault(); const d = new FormData(e.currentTarget); setAnswer({ liked: d.getAll('liked'), note: d.get('note') }); e.currentTarget.reset() }
+  return <main><form onSubmit={handleSubmit}>{options.map(o => <label key={o}><input type="checkbox" name="liked" /> {o}</label>)}<textarea name="note" /><button>ابعت</button></form>{answer !== null && <p id="out">عجبه: {answer.liked.join('، ') || 'ولا حاجة'}. {answer.note}</p>}</main>
+}` },
+                  { why: "الملحوظة state: رسمة مع كل حرف", code: R`import { useState } from 'react'
+const options = ['النضافة', 'الدقة', 'المعاملة']
+export default function App() {
+  const [answer, setAnswer] = useState(null)
+  const [note, setNote] = useState('')
+  function handleSubmit(e) { e.preventDefault(); const d = new FormData(e.currentTarget); setAnswer({ liked: d.getAll('liked'), note }); setNote(''); e.currentTarget.reset() }
+  return <main><form onSubmit={handleSubmit}>{options.map(o => <label key={o}><input type="checkbox" name="liked" value={o} /> {o}</label>)}<textarea name="note" value={note} onChange={e => setNote(e.target.value)} /><button>ابعت</button></form>{answer !== null && <p id="out">عجبه: {answer.liked.join('، ') || 'ولا حاجة'}. {answer.note}</p>}</main>
+}` },
+                  { why: "array فاضية بتتحسب آه: «ولا حاجة» مبتظهرش", code: R`import { useState } from 'react'
+const options = ['النضافة', 'الدقة', 'المعاملة']
+export default function App() {
+  const [answer, setAnswer] = useState(null)
+  function handleSubmit(e) { e.preventDefault(); const d = new FormData(e.currentTarget); setAnswer({ liked: d.getAll('liked'), note: d.get('note') }); e.currentTarget.reset() }
+  return <main><form onSubmit={handleSubmit}>{options.map(o => <label key={o}><input type="checkbox" name="liked" value={o} /> {o}</label>)}<textarea name="note" /><button>ابعت</button></form>{answer !== null && <p id="out">عجبه: {answer.liked ? answer.liked.join('، ') : 'ولا حاجة'}. {answer.note}</p>}</main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const options = ['النضافة', 'الدقة', 'المعاملة']
+export default function App() {
+  const [line, setLine] = useState(null)
+  return (
+    <main>
+      <form onSubmit={e => {
+        e.preventDefault()
+        const form = e.currentTarget, data = new FormData(form), picked = data.getAll('liked')
+        setLine('عجبه: ' + (picked.length === 0 ? 'ولا حاجة' : picked.join('، ')) + ' / ' + data.get('note'))
+        form.reset()
+      }}>
+        {options.map((o, i) => <p key={o}><input id={'o' + i} type="checkbox" name="liked" value={o} /><label htmlFor={'o' + i}>{o}</label></p>)}
+        <textarea name="note" />
+        <button type="submit">ابعت</button>
+      </form>
+      {line && <p id="out">{line}</p>}
+    </main>
+  )
+}`] },
+              sol: R`~~~react 260 App.jsx
+import { useState } from 'react'
+
+const options = ['النضافة', 'الدقة', 'المعاملة']
+
+export default function App() {
+  const [answer, setAnswer] = useState(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const data = new FormData(form)
+    setAnswer({ liked: data.getAll('liked'), note: data.get('note') })
+    form.reset()
+  }
+
+  return (
+    <main>
+      <form onSubmit={handleSubmit}>
+        <p>
+          {options.map(o => (
+            <label key={o}><input type="checkbox" name="liked" value={o} /> {o} </label>
+          ))}
+        </p>
+        <p><label>رأيك <textarea name="note" /></label></p>
+        <button>ابعت</button>
+      </form>
+      {answer !== null && <p id="out">عجبه: {answer.liked.join('، ') || 'ولا حاجة'}. {answer.note}</p>}
+    </main>
+  )
+}
+~~~
+
+- الـ state هنا للإجابة **بعد** الإرسال، مش للخانات.
+- [[getAll('liked')]] بترجّع array بكل المتعلّم. [[Object.fromEntries]] كانت هتسيب آخر واحد بس.
+- [[value={o}]] على كل checkbox. من غيرها كلهم بيوصلوا [["on"]].
+- مفيش اختيار يعني array فاضية، ودي بتتحسب «آه». [[join]] عليها بترجّع نص فاضي، والفاضي «لأ»، فـ [[||]] بتكمّل بـ «ولا حاجة».` },
+            { lvl: "تطبيق", t: R`**السيرفر بطيء، وبيغلط:** [[sendNote]] بتاخد ٣٠٠ms، وبترفض أول مرة. الشاشة بتقول «جرّب تاني» حتى لما الملحوظة توصل، والخانة مبتفضاش، وضغطتين ورا بعض بيبعتوا مرتين. صلّح التلاتة، ولو الإرسال فشل فعلًا الكلام ميضيعش. (من قسم ١، ودرس «try و catch و finally» في كورس JavaScript)`,
+              done: R`أول إرسال: رسالة والكلام مكانه. التاني: «وصلت» والخانة فاضية. والزرار مقفول طول ما بيبعت.`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { sendNote } from './server'
+
+export default function App() {
+  const [message, setMessage] = useState('')
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    const note = new FormData(e.currentTarget).get('note')
+    try {
+      await sendNote(note)
+      e.currentTarget.reset()
+      setMessage('وصلت')
+    } catch {
+      setMessage('النت قطع. جرّب تاني')
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>ملحوظة <textarea name="note" required /></label></p>
+      <button>ابعت</button>
+      <p role="status">{message}</p>
+    </form>
+  )
+}
+//// server.js
+export const inbox = []
+export let calls = 0
+
+export function sendNote(note) {
+  calls += 1
+  const isFirst = calls === 1
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (isFirst) return reject(new Error('offline'))
+      inbox.push(note)
+      resolve()
+    }, 300)
+  })
+}`,
+                checks: [
+                  { say: R`أول إرسال فشل: «جرّب تاني»، والكلام لسه في الخانة`, run: R`if (!$('textarea')) return false; await type('textarea', 'حساسية بنج'); await click('button'); return await until(() => text('[role=status]').includes('جرّب تاني')) && $('textarea').value === 'حساسية بنج'` },
+                  { say: R`التاني وصل: «وصلت»، والخانة فضيت، والكلام عند السيرفر`, run: R`if (!$('textarea')) return false; await type('textarea', 'حساسية بنج'); await click('button'); await until(() => text('[role=status]').includes('جرّب تاني')); await click('button'); const ok = await until(() => text('[role=status]').includes('وصلت')); await wait(30); return ok && $('textarea').value === '' && exports('server').inbox.join() === 'حساسية بنج'` },
+                  { say: R`٣ ضغطات ورا بعض: إرسال واحد، والزرار بيرجع يشتغل بعده`, run: R`if (!$('textarea')) return false; await type('textarea', 'كلام'); await click('button'); await click('button'); await click('button'); if (exports('server').calls !== 1) return false; await until(() => text('[role=status]').includes('جرّب تاني')); await wait(30); return !!$('button') && !$('button').disabled` },
+                  { say: R`بعد إرسال نجح مفيش «جرّب تاني»، والملحوظة عند السيرفر مرة واحدة`, run: R`if (!$('textarea')) return false; await type('textarea', 'كلام'); await click('button'); await until(() => text('[role=status]').includes('جرّب تاني')); await click('button'); await wait(450); return !text('[role=status]').includes('جرّب') && exports('server').inbox.length === 1 && errors('event').length === 0` }
+                ],
+                bad: [
+                  { why: "reset قبل await: الفشل بيضيّع الكلام", code: R`import { useState } from 'react'
+import { sendNote } from './server'
+export default function App() {
+  const [message, setMessage] = useState('')
+  const [isSending, setIsSending] = useState(false)
+  async function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget, note = new FormData(form).get('note')
+    form.reset()
+    setIsSending(true)
+    try { await sendNote(note); setMessage('وصلت') } catch { setMessage('النت قطع. جرّب تاني') }
+    setIsSending(false)
+  }
+  return <form onSubmit={handleSubmit}><textarea name="note" /><button disabled={isSending}>ابعت</button><p role="status">{message}</p></form>
+}
+//// server.js
+export const inbox = []
+export let calls = 0
+export function sendNote(note) { calls += 1; const isFirst = calls === 1; return new Promise((resolve, reject) => { setTimeout(() => { if (isFirst) return reject(new Error('offline')); inbox.push(note); resolve() }, 300) }) }` },
+                  { why: "الفورم اتحفظ، والزرار مفتوح: ٣ إرسالات", code: R`import { useState } from 'react'
+import { sendNote } from './server'
+export default function App() {
+  const [message, setMessage] = useState('')
+  async function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    try { await sendNote(new FormData(form).get('note')); form.reset(); setMessage('وصلت') } catch { setMessage('النت قطع. جرّب تاني') }
+  }
+  return <form onSubmit={handleSubmit}><textarea name="note" /><button>ابعت</button><p role="status">{message}</p></form>
+}
+//// server.js
+export const inbox = []
+export let calls = 0
+export function sendNote(note) { calls += 1; const isFirst = calls === 1; return new Promise((resolve, reject) => { setTimeout(() => { if (isFirst) return reject(new Error('offline')); inbox.push(note); resolve() }, 300) }) }` },
+                  { why: "الزرار بيرجع يشتغل بعد النجاح بس: بعد الفشل بيفضل مقفول", code: R`import { useState } from 'react'
+import { sendNote } from './server'
+export default function App() {
+  const [message, setMessage] = useState('')
+  const [isSending, setIsSending] = useState(false)
+  async function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    setIsSending(true)
+    try { await sendNote(new FormData(form).get('note')); form.reset(); setMessage('وصلت'); setIsSending(false) } catch { setMessage('النت قطع. جرّب تاني') }
+  }
+  return <form onSubmit={handleSubmit}><textarea name="note" /><button disabled={isSending}>ابعت</button><p role="status">{message}</p></form>
+}
+//// server.js
+export const inbox = []
+export let calls = 0
+export function sendNote(note) { calls += 1; const isFirst = calls === 1; return new Promise((resolve, reject) => { setTimeout(() => { if (isFirst) return reject(new Error('offline')); inbox.push(note); resolve() }, 300) }) }` },
+                  { why: "disabled على الـ textarea قبل ما القيمة تتقري: بيوصل null", code: R`import { useState } from 'react'
+import { sendNote } from './server'
+export default function App() {
+  const [message, setMessage] = useState('')
+  const [isSending, setIsSending] = useState(false)
+  async function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    setIsSending(true)
+    await null
+    try { await sendNote(new FormData(form).get('note')); form.reset(); setMessage('وصلت') } catch { setMessage('النت قطع. جرّب تاني') }
+    setIsSending(false)
+  }
+  return <form onSubmit={handleSubmit}><textarea name="note" disabled={isSending} /><button disabled={isSending}>ابعت</button><p role="status">{message}</p></form>
+}
+//// server.js
+export const inbox = []
+export let calls = 0
+export function sendNote(note) { calls += 1; const isFirst = calls === 1; return new Promise((resolve, reject) => { setTimeout(() => { if (isFirst) return reject(new Error('offline')); inbox.push(note); resolve() }, 300) }) }` }
+                ],
+                also: [R`import { useState } from 'react'
+import { sendNote } from './server'
+export default function App() {
+  const [status, setStatus] = useState('idle')
+  async function handleSubmit(e) {
+    e.preventDefault()
+    if (status === 'sending') return
+    const form = e.target, note = new FormData(form).get('note')
+    setStatus('sending')
+    try { await sendNote(note); setStatus('sent'); form.reset() } catch { setStatus('failed') }
+  }
+  const words = { idle: '', sending: 'بنبعت…', sent: 'وصلت', failed: 'النت قطع. جرّب تاني' }
+  return <form onSubmit={handleSubmit}><textarea name="note" readOnly={status === 'sending'} /><button>ابعت</button><p role="status">{words[status]}</p></form>
+}
+//// server.js
+export const inbox = []
+export let calls = 0
+export function sendNote(note) { calls += 1; const isFirst = calls === 1; return new Promise((resolve, reject) => { setTimeout(() => { if (isFirst) return reject(new Error('offline')); inbox.push(note); resolve() }, 300) }) }`] },
+              sol: R`~~~react 180 App.jsx
+import { useState } from 'react'
+import { sendNote } from './server'
+
+export default function App() {
+  const [message, setMessage] = useState('')
+  const [isSending, setIsSending] = useState(false)
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const note = new FormData(form).get('note')
+    setIsSending(true)
+    try {
+      await sendNote(note)
+      form.reset()
+      setMessage('وصلت')
+    } catch {
+      setMessage('النت قطع. جرّب تاني')
+    }
+    setIsSending(false)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>ملحوظة <textarea name="note" required /></label></p>
+      <button disabled={isSending}>{isSending ? 'بنبعت…' : 'ابعت'}</button>
+      <p role="status">{message}</p>
+    </form>
+  )
+}
+//// server.js
+export const inbox = []
+export let calls = 0
+
+export function sendNote(note) {
+  calls += 1
+  const isFirst = calls === 1
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (isFirst) return reject(new Error('offline'))
+      inbox.push(note)
+      resolve()
+    }, 300)
+  })
+}
+~~~
+
+- الباج الأصلي أخبث من شكله: الإرسال **نجح**، وبعده [[e.currentTarget.reset()]] رمت TypeError، والـ [[catch]] بلعه وقال «جرّب تاني». فالمستخدم بعت نفس الملحوظة تاني.
+- [[form.reset()]] بعد [[await]]: لو فشل، السطر مبيتنفذش والكلام بيفضل.
+- [[setIsSending(false)]] برّه [[try]]، فالزرار بيرجع في الحالتين.
+- [[disabled]] على الزرار بيوقف Enter كمان: المتصفح مبيبعتش بزرار مقفول.` },
+            { lvl: "تحدي", t: R`**ارجع لآخر حفظ:** إعدادات الفرع بتبدأ من [[saved]]. «احفظ» بيحدّث [[saved]] (والسطر اللي تحت)، و«ارجع للمحفوظ» بيرجّع الخانات **لآخر حفظ**، مش لأول مرة. من غير [[value]] ولا [[onChange]]، ومن غير state للخانات. وكل رجوع يكتب «رجعت» في الـ Console. (من قسم ٢ و ٣)`,
+              done: R`غيّرت وحفظت، وغيّرت تاني ورجعت: طلع اللي اتحفظ، مش القيمة الأصلية.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [saved, setSaved] = useState({ phone: '0100 000 0009', sms: true })
+
+  return (
+    <form>
+      <p><label>تليفون الفرع <input id="phone" name="phone" /></label></p>
+      <p><label><input id="sms" type="checkbox" name="sms" /> رسالة قبل الدور</label></p>
+      <button id="save">احفظ</button>{' '}
+      <button id="back">ارجع للمحفوظ</button>
+      <p id="out">{saved.phone}، {saved.sms ? 'برسالة' : 'من غير رسالة'}</p>
+    </form>
+  )
+}`,
+                checks: [
+                  { say: R`الخانتين بيبدأوا من المحفوظ، وبيتغيروا عادي`, run: R`if (!$('#phone') || !$('#sms')) return false; const first = $('#phone').value === '0100 000 0009' && $('#sms').checked; await type('#phone', '0111'); await click('#sms'); return first && $('#phone').value === '0111' && !$('#sms').checked` },
+                  { say: R`«احفظ» بيحدّث السطر، والمكتوب بيفضل في الخانة`, run: R`if (!$('#phone') || !$('#save') || !$('#out')) return false; await type('#phone', '0111 1'); await click('#sms'); await click('#save'); await wait(30); return text('#out').includes('0111 1') && text('#out').includes('من غير رسالة') && $('#phone').value === '0111 1' && !$('#sms').checked` },
+                  { say: R`غيّرت من غير حفظ ورجعت: الأصل. و«رجعت» في الـ Console`, run: R`if (!$('#phone') || !$('#back')) return false; await type('#phone', '0122'); await click('#sms'); await click('#back'); await wait(30); return $('#phone').value === '0100 000 0009' && $('#sms').checked && logs().filter(l => l.includes('رجعت')).length === 1 && text('#out').includes('0100 000 0009')` },
+                  { say: R`حفظت، وغيّرت، ورجعت: **آخر حفظ**`, run: R`if (!$('#phone') || !$('#save') || !$('#back')) return false; await type('#phone', '0111 1'); await click('#sms'); await click('#save'); await wait(30); await type('#phone', '0122'); await click('#sms'); await click('#back'); await wait(30); return $('#phone').value === '0111 1' && !$('#sms').checked` },
+                  { say: R`الكتابة من غير ولا رسمة، والـ Console من غير أحمر`, run: R`if (!$('#phone') || $('#phone').value === '') return false; const before = renders('App'); await type('#phone', '0155'); return renders('App') === before && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "القيمة الأولى مكتوبة بالإيد: الرجوع لأول مرة، مش لآخر حفظ", code: R`import { useState } from 'react'
+export default function App() {
+  const [saved, setSaved] = useState({ phone: '0100 000 0009', sms: true })
+  function handleSubmit(e) { e.preventDefault(); const d = new FormData(e.currentTarget); setSaved({ phone: d.get('phone'), sms: d.has('sms') }) }
+  return <form onSubmit={handleSubmit} onReset={() => console.log('رجعت')}><input id="phone" name="phone" defaultValue="0100 000 0009" /><input id="sms" type="checkbox" name="sms" defaultChecked /><button id="save">احفظ</button><button id="back" type="reset">ارجع للمحفوظ</button><p id="out">{saved.phone}، {saved.sms ? 'برسالة' : 'من غير رسالة'}</p></form>
+}` },
+                  { why: "d.get('sms') بترجّع on أو null، و fromEntries بتسيبها ناقصة: القراية صح والـ checkbox من غير defaultChecked", code: R`import { useState } from 'react'
+export default function App() {
+  const [saved, setSaved] = useState({ phone: '0100 000 0009', sms: true })
+  function handleSubmit(e) { e.preventDefault(); setSaved(Object.fromEntries(new FormData(e.currentTarget))) }
+  return <form onSubmit={handleSubmit} onReset={() => console.log('رجعت')}><input id="phone" name="phone" defaultValue={saved.phone} /><input id="sms" type="checkbox" name="sms" /><button id="save">احفظ</button><button id="back" type="reset">ارجع للمحفوظ</button><p id="out">{saved.phone}، {saved.sms ? 'برسالة' : 'من غير رسالة'}</p></form>
+}` },
+                  { why: "controlled: شغال، وبيرسم مع كل حرف", code: R`import { useState } from 'react'
+export default function App() {
+  const [saved, setSaved] = useState({ phone: '0100 000 0009', sms: true })
+  const [form, setForm] = useState(saved)
+  return <form onSubmit={e => { e.preventDefault(); setSaved(form) }}><input id="phone" name="phone" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} /><input id="sms" type="checkbox" checked={form.sms} onChange={e => setForm({ ...form, sms: e.target.checked })} /><button id="save">احفظ</button><button id="back" type="button" onClick={() => { console.log('رجعت'); setForm(saved) }}>ارجع للمحفوظ</button><p id="out">{saved.phone}، {saved.sms ? 'برسالة' : 'من غير رسالة'}</p></form>
+}` },
+                  { why: "«ارجع» من غير type: بيحفظ بدل ما يرجّع", code: R`import { useState } from 'react'
+export default function App() {
+  const [saved, setSaved] = useState({ phone: '0100 000 0009', sms: true })
+  function handleSubmit(e) { e.preventDefault(); const d = new FormData(e.currentTarget); setSaved({ phone: d.get('phone'), sms: d.has('sms') }) }
+  return <form onSubmit={handleSubmit}><input id="phone" name="phone" defaultValue={saved.phone} /><input id="sms" type="checkbox" name="sms" defaultChecked={saved.sms} /><button id="save">احفظ</button><button id="back" onClick={() => console.log('رجعت')}>ارجع للمحفوظ</button><p id="out">{saved.phone}، {saved.sms ? 'برسالة' : 'من غير رسالة'}</p></form>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+export default function App() {
+  const [saved, setSaved] = useState({ phone: '0100 000 0009', sms: true })
+  const save = e => { e.preventDefault(); const f = e.target; setSaved({ phone: f.phone.value, sms: f.sms.checked }) }
+  return <form onSubmit={save}><input id="phone" name="phone" defaultValue={saved.phone} /><input id="sms" type="checkbox" name="sms" defaultChecked={saved.sms} /><button id="save" type="submit">احفظ</button><button id="back" type="button" onClick={e => { e.currentTarget.form.reset(); console.log('رجعت') }}>ارجع للمحفوظ</button><p id="out">{saved.phone}، {saved.sms ? 'برسالة' : 'من غير رسالة'}</p></form>
+}`] },
+              sol: R`~~~react 200 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [saved, setSaved] = useState({ phone: '0100 000 0009', sms: true })
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const data = new FormData(e.currentTarget)
+    setSaved({ phone: data.get('phone'), sms: data.has('sms') })
+  }
+
+  return (
+    <form onSubmit={handleSubmit} onReset={() => console.log('رجعت')}>
+      <p><label>تليفون الفرع <input id="phone" name="phone" defaultValue={saved.phone} /></label></p>
+      <p><label><input id="sms" type="checkbox" name="sms" defaultChecked={saved.sms} /> رسالة قبل الدور</label></p>
+      <button id="save">احفظ</button>{' '}
+      <button id="back" type="reset">ارجع للمحفوظ</button>
+      <p id="out">{saved.phone}، {saved.sms ? 'برسالة' : 'من غير رسالة'}</p>
+    </form>
+  )
+}
+~~~
+
+- الحفظ غيّر [[saved]]، فـ [[defaultValue]] اتغيرت. الخانة متلمستش، ونقطة الرجوع اتحركت معاها. ده اللي «ارجع» محتاجه بالظبط.
+- الـ checkbox المقفول مبيوصلش، فـ [[data.has('sms')]] بترجّع آه أو لأ من غير حسابات.
+- كل ده بـ state واحدة، وهي المحفوظ. الخانات عند المتصفح.` }
+          ],
+          sol: R`من غير [[name]] الملحوظة اختفت من الـ object، والخانة شكلها سليم على الشاشة. و«عادي» من غير [[type="button"]] طبع سطرين: «ضغطة وبس» وبعدها «الفورم اتبعت»، لأنه بقى زرار إرسال.`,
+          ref: [{ t: "React: Reading the input values when submitting a form", url: "https://react.dev/reference/react-dom/components/input#reading-the-input-values-when-submitting-a-form" }, { t: "React: <form>, submission with an event handler", url: "https://react.dev/reference/react-dom/components/form#handle-form-submission-with-an-event-handler" }, { t: "React: Common props (onReset)", url: "https://react.dev/reference/react-dom/components/common" }, { t: "MDN: FormData", url: "https://developer.mozilla.org/en-US/docs/Web/API/FormData" }]
         },
         {
           cmd: "controlled ولا uncontrolled؟",
