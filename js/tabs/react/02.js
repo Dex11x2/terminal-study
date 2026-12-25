@@ -2981,7 +2981,7 @@ export default function App() {
 
 ## ٤. الدالة بتتنادى مرتين
 
-(في الوثائق: My initializer or updater function runs twice.) في [[react-lab]] كل ده بيحصل مرتين: الـ component، والـ initializer، والـ updater. السبب [[<StrictMode>]]، وده **مقصود**: دالة سليمة بتدّي نفس الناتج مهما اتنادت، والدالة اللي بتعدّل في حاجة برّاها بتتكشف. الصندوق ده شغال جوه [[<StrictMode>]] زي [[react-lab]]. دوس ٣ مرات:
+(في الوثائق: My initializer or updater function runs twice). في [[react-lab]] كل ده بيحصل مرتين: الـ component، والـ initializer، والـ updater. السبب [[<StrictMode>]]، وده **مقصود**: دالة سليمة بتدّي نفس الناتج مهما اتنادت، والدالة اللي بتعدّل في حاجة برّاها بتتكشف. الصندوق ده شغال جوه [[<StrictMode>]] زي [[react-lab]]. دوس ٣ مرات:
 
 ~~~react 100 strict كام «كريم»؟ App.jsx
 import { useState } from 'react'
@@ -3018,7 +3018,7 @@ setNames(list => [...list, 'كريم'])
 
 ## ٥. عايز أحفظ دالة في الـ state، و React بتناديها
 
-(في الوثائق: I'm trying to set state to a function, but it gets called instead.) عايز تحفظ **دالة** في الـ state: طريقة عرض السعر. **توقّع** اللي هيحصل:
+(في الوثائق: I'm trying to set state to a function, but it gets called instead). عايز تحفظ **دالة** في الـ state: طريقة عرض السعر. **توقّع** اللي هيحصل:
 
 ~~~react 170 crash App.jsx
 import { useState } from 'react'
@@ -5695,7 +5695,7 @@ export default function App() {
 
 ### state مختلفة لكل حالة
 
-(في الوثائق: I need different state for different scenarios.) الشرط يدخل **جوه** القوسين، والـ hook نفسه يفضل ثابت:
+(في الوثائق: I need different state for different scenarios). الشرط يدخل **جوه** القوسين، والـ hook نفسه يفضل ثابت:
 
 ~~~jsx
 const [answer, setAnswer] = useState(kind === 'clinic' ? 'ألم في الضرس' : 'بني')
@@ -8450,7 +8450,7 @@ export default function App() {
 
 ### إضافة عنصر
 
-(في الوثائق: adding to an array.) [[...queue]] بتفرد القدام جوه array جديدة، وبعدهم العنصر. عايزه في الأول؟ [[ [newBooking, ...queue] ]].
+(في الوثائق: adding to an array). [[...queue]] بتفرد القدام جوه array جديدة، وبعدهم العنصر. عايزه في الأول؟ [[ [newBooking, ...queue] ]].
 
 ### الإلغاء والتعديل
 
