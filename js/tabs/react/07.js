@@ -1214,8 +1214,8 @@ function getBell() {
 4  خانة الاسم، عشان المؤشر ينزل فيها بعد الحجز
 5  «الجرس مكتوم؟»، والزرار مكتوب عليه الحالة
 6  سعر الكشف: 300 دايمًا
-7  وقت آخر نداء، عشان نتجاهل دوستين في نص ثانية
-8  وقت آخر نداء، ومكتوب على الشاشة «آخر نداء 5:12»
+7  وقت آخر نداء، عشان نمنع دوستين
+8  وقت آخر نداء، والمريض بيقراه
 ~~~`,
               done: R`٨ إجابات. و ٧ و ٨ مش نفس الإجابة، وتقول ليه.`,
               sol: R`| | المكان | السبب |
@@ -2565,7 +2565,7 @@ flushSync was called from inside a lifecycle method. React cannot flush when Rea
             R`قفلة الـ component.`
           ],
           practice: [
-            { lvl: "سريع", t: R`**آمن ولا خطر؟** [[boxRef.current]] عنصر React رسمته، ومحدّش مشيله. لكل سطر: آمن، ولا مكانه state؟ (من قسم ٥)
+            { lvl: "سريع", t: R`**آمن ولا خطر؟** [[boxRef.current]] عنصر React رسمته، ومحدّش مشيله. لكل سطر: آمن، ولا مكانه state؟ ٧ و ٨ تحتهم الـ JSX بتاعهم. (من قسم ٥)
 
 ~~~text ٨ سطور
 1  boxRef.current.scrollIntoView()
@@ -2574,8 +2574,10 @@ flushSync was called from inside a lifecycle method. React cannot flush when Rea
 4  boxRef.current.style.display = 'none'
 5  videoRef.current.pause()
 6  boxRef.current.remove()
-7  mapRef.current.append(canvas)      وفي الـ JSX: <div ref={mapRef} />
-8  boxRef.current.append(canvas)      وفي الـ JSX: <div ref={boxRef}>{name}</div>
+7  mapRef.current.append(canvas)
+   <div ref={mapRef} />
+8  boxRef.current.append(canvas)
+   <div ref={boxRef}>{name}</div>
 ~~~`,
               done: R`٨ إجابات، ومع كل «خطر» السطر اللي هتكتبه بداله.`,
               sol: R`| | | |
@@ -3919,7 +3921,7 @@ export class MiniMap {
 ~~~text ٨ سطور في «دورك»
 1  عدد المستنيين من القايمة
 2  يبعت الحجز للسيرفر
-3  عنوان التاب: «الدور على 23»، مهما كان السبب اللي غيّر الرقم
+3  عنوان التاب فيه دايمًا آخر رقم
 4  يفتح خط مع سيرفر الصالة أول ما الشاشة تتعلق
 5  يمسح الخانة بعد «احجز»
 6  يفلتر الأسامي بالكلمة المكتوبة
@@ -5479,7 +5481,18 @@ Outer scope values like 'location.pathname' aren't valid dependencies because mu
             R`قفلة الـ component.`
           ],
           practice: [
-            { lvl: "سريع", t: R`**اكتب الـ array:** ٧ effects، والـ array ناقصة. الـ component: [[function Hall({ branch, onCall })]]، وجواه [[const [number, setNumber] = useState(23)]] و [[const boxRef = useRef(null)]] و [[const title = branch + ' ' + number]]. وفوقه برّه: [[const PORT = 8080]]. (من قسم ١ و ٢)
+            { lvl: "سريع", t: R`**اكتب الـ array:** ٧ effects جوه [[Hall]]، والـ array ناقصة من كلهم. (من قسم ١ و ٢)
+
+~~~js الـ component
+const PORT = 8080
+
+function Hall({ branch, onCall }) {
+  const [number, setNumber] = useState(23)
+  const boxRef = useRef(null)
+  const title = branch + ' ' + number
+  // الـ effects السبعة هنا
+}
+~~~
 
 ~~~js ٧ effects
 1  useEffect(() => { document.title = title })
@@ -7024,7 +7037,7 @@ export function getSlots(branch, { signal } = {}) {
 
 | العيب | شفناه إزاي |
 |---|---|
-| السيرفر مبيشغّلش effects | الـ HTML اللي طلع: [[<p>بيحمّل…</p>]]، من غير ولا ميعاد |
+| السيرفر مبيشغّلش effects | الـ HTML اللي طلع فيه «بيحمّل…» بس، من غير ولا ميعاد |
 | الطلبات بتستنى بعضها | أب بيجيب وبعده ابنه، كل واحد ٣٠٠ms: حوالي ٦٣٠ms. الاتنين مع بعض بـ [[Promise.all]]: حوالي ٣١٥ |
 | مفيش cache | تخرج وترجع: طلب جديد لنفس البيانات |
 | كود كتير | كل اللي فوق ده في كل شاشة |
