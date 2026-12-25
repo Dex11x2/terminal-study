@@ -3430,9 +3430,10 @@ export const faq = [
   { id: 'kids', title: 'ينفع أجيب ابني؟', answer: 'آه، من سن 4.' },
 ]`,
                 checks: [
-                  { say: R`كله مقفول في الأول، وفتح التاني بيقفل الأول`, run: R`if ($$('.answer').length || $$('button').length !== 3) return false; await click($$('button')[0]); if ($$('.answer').length !== 1) return false; await click($$('button')[1]); return $$('.answer').length === 1 && text('.answer').includes('لينك')` },
-                  { say: R`دوسة على المفتوح بتقفله، ودوسة تالتة بتفتحه`, run: R`await click($$('button')[2]); if ($$('.answer').length !== 1) return false; await click($$('button')[2]); if ($$('.answer').length) return false; await click($$('button')[2]); return $$('.answer').length === 1 && text('.answer').includes('سن 4')` },
-                  { say: R`سؤال جديد في [[faq.js]] بيمشي بنفس القاعدة`, run: R`exports('faq').faq.push({ id: 'pay', title: 'الدفع؟', answer: 'كاش أو كارت.' }); const c = await render('App'), b = i => c.querySelectorAll('button')[i], a = () => [...c.querySelectorAll('.answer')].map(x => x.textContent).join('|'); if (c.querySelectorAll('button').length !== 4) return false; await click(b(0)); await click(b(3)); const last = a(); await click(b(1)); return last === 'كاش أو كارت.' && a() === 'من لينك الرسالة.'` },
+                  { say: R`كله مقفول في الأول، وفتح التاني بيقفل الأول`, run: R`const seen = (r = document) => [...r.querySelectorAll('.answer')].filter(x => x.getClientRects().length); if (seen().length || $$('button').length !== 3) return false; await click($$('button')[0]); if (seen().length !== 1) return false; await click($$('button')[1]); return seen().length === 1 && seen()[0].textContent.includes('لينك')` },
+                  { say: R`دوسة على المفتوح بتقفله، ودوسة تالتة بتفتحه`, run: R`const seen = (r = document) => [...r.querySelectorAll('.answer')].filter(x => x.getClientRects().length); await click($$('button')[2]); if (seen().length !== 1) return false; await click($$('button')[2]); if (seen().length) return false; await click($$('button')[2]); return seen().length === 1 && seen()[0].textContent.includes('سن 4')` },
+                  { say: R`نسخة تانية من [[App]] بتبدأ مقفولة: المفتوح في state، مش متغير برّه الـ component`, run: R`const seen = (r = document) => [...r.querySelectorAll('.answer')].filter(x => x.getClientRects().length); await click($$('button')[1]); if (seen().length !== 1) return false; return seen(await render('App')).length === 0` },
+                  { say: R`سؤال جديد في [[faq.js]] بيمشي بنفس القاعدة`, run: R`exports('faq').faq.push({ id: 'pay', title: 'الدفع؟', answer: 'كاش أو كارت.' }); const c = await render('App'), b = i => c.querySelectorAll('button')[i], a = () => [...c.querySelectorAll('.answer')].filter(x => x.getClientRects().length).map(x => x.textContent).join('|'); if (c.querySelectorAll('button').length !== 4) return false; await click(b(0)); await click(b(3)); const last = a(); await click(b(1)); return last === 'كاش أو كارت.' && a() === 'من لينك الرسالة.'` },
                   { say: R`[[Question]] لسه component برّه [[App]]، والـ Console من غير أحمر`, run: R`await click($$('button')[0]); return !!component('Question') && made('App').some(x => x.name === 'Question') && logs('error').length === 0` }
                 ],
                 bad: [
@@ -3505,6 +3506,28 @@ export const faq = [
 ]` }
                 ],
                 also: [R`import { useState } from 'react'
+import { faq } from './faq'
+function Question({ title, children, isOpen, onToggle }) {
+  return <section><button aria-expanded={isOpen} onClick={onToggle}>{title}</button><div hidden={!isOpen}>{children}</div></section>
+}
+export default function App() {
+  const [openId, setOpenId] = useState(null)
+  return (
+    <main>
+      {faq.map(q => (
+        <Question key={q.id} title={q.title} isOpen={q.id === openId} onToggle={() => setOpenId(q.id === openId ? null : q.id)}>
+          <p className="answer">{q.answer}</p>
+        </Question>
+      ))}
+    </main>
+  )
+}
+//// faq.js
+export const faq = [
+  { id: 'late', title: 'اتأخرت على دوري؟', answer: 'بنستناك 10 دقايق.' },
+  { id: 'cancel', title: 'ألغي إزاي؟', answer: 'من لينك الرسالة.' },
+  { id: 'kids', title: 'ينفع أجيب ابني؟', answer: 'آه، من سن 4.' },
+]`, R`import { useState } from 'react'
 import { faq } from './faq'
 const Question = ({ title, isOpen, onToggle, children }) => (
   <section>
@@ -3623,9 +3646,10 @@ export default function App() {
 //// services.js
 export const services = ['كشف', 'تنضيف', 'تنضيف عميق', 'أشعة بانوراما']`,
                 checks: [
-                  { say: R`الكتابة بتفلتر، والكلام باين في الخانة`, run: R`if (!$('input') || $$('li').length !== 4) return false; await type('input', 'تنضيف عميق'); return $('input').value === 'تنضيف عميق' && $$('li').length === 1` },
-                  { say: R`«امسح» بيفضّي الخانة ويرجّع القايمة، والكتابة بعده شغالة`, run: R`await type('input', 'تنضيف'); await click('#clear'); if ($('input').value !== '' || $$('li').length !== 4) return false; await type('input', 'كشف'); return $('input').value === 'كشف' && $$('li').length === 1` },
-                  { say: R`«الأشعة» بتكتب «أشعة» في الخانة كمان`, run: R`await type('input', 'كشف'); await click('#xray'); return $('input').value === 'أشعة' && $$('li').length === 1 && text('li').includes('بانوراما')` },
+                  { say: R`الكتابة بتفلتر، والكلام باين في الخانة`, run: R`const seen = () => $$('li').filter(x => x.getClientRects().length); if (!$('input') || seen().length !== 4) return false; await type('input', 'تنضيف عميق'); return $('input').value === 'تنضيف عميق' && seen().length === 1` },
+                  { say: R`«امسح» بيفضّي الخانة ويرجّع القايمة، والكتابة بعده شغالة`, run: R`const seen = () => $$('li').filter(x => x.getClientRects().length); await type('input', 'تنضيف'); await click('#clear'); if ($('input').value !== '' || seen().length !== 4) return false; await type('input', 'كشف'); return $('input').value === 'كشف' && seen().length === 1` },
+                  { say: R`«الأشعة» بتكتب «أشعة» في الخانة كمان`, run: R`const seen = () => $$('li').filter(x => x.getClientRects().length); await type('input', 'كشف'); await click('#xray'); return $('input').value === 'أشعة' && seen().length === 1 && seen()[0].textContent.includes('بانوراما')` },
+                  { say: R`نسخة تانية من [[App]] بتبدأ بخانة فاضية: الكلمة في state، مش متغير برّه الـ component`, run: R`await type('input', 'كشف'); const c = await render('App'); return $('input').value === 'كشف' && c.querySelector('input').value === ''` },
                   { say: R`[[SearchBox]] لوحده بيعرض [[query]] اللي بتتبعتله، حتى لما تتغير`, run: R`const got = []; const box = await render('SearchBox', { query: 'سلمى', onQueryChange: v => got.push(v) }); const input = box.matches('input') ? box : box.querySelector('input'); if (!input || input.value !== 'سلمى') return false; await box.set({ query: 'كريم' }); return input.isConnected && input.value === 'كريم'` },
                   { say: R`نفس الخانة وانت بتكتب: الـ focus ميضيعش`, run: R`const box = $('input'); box.focus(); await type('input', 'كش'); return !!box && $('input') === box && document.activeElement === box` }
                 ],
@@ -3683,6 +3707,23 @@ export default function App() {
 export const services = ['كشف', 'تنضيف', 'تنضيف عميق', 'أشعة بانوراما']` }
                 ],
                 also: [R`import { useState } from 'react'
+import { services } from './services'
+function SearchBox({ query, onQueryChange }) {
+  return <input value={query} onChange={e => onQueryChange(e.target.value)} />
+}
+export default function App() {
+  const [query, setQuery] = useState('')
+  return (
+    <main>
+      <SearchBox query={query} onQueryChange={setQuery} />
+      <button id="clear" onClick={() => setQuery('')}>امسح</button>
+      <button id="xray" onClick={() => setQuery('أشعة')}>الأشعة</button>
+      <ul>{services.map(name => <li key={name} hidden={!name.includes(query.trim())}>{name}</li>)}</ul>
+    </main>
+  )
+}
+//// services.js
+export const services = ['كشف', 'تنضيف', 'تنضيف عميق', 'أشعة بانوراما']`, R`import { useState } from 'react'
 import { services } from './services'
 const SearchBox = ({ query, onQueryChange }) => (
   <label>دوّر <input value={query} onChange={({ target }) => onQueryChange(target.value)} /></label>
@@ -3763,6 +3804,7 @@ export const seats = 6`,
                   { say: R`المجموع كمل: «+» في الاتنين مقفول، و«فاضل 0»`, run: R`const b = i => $$('button')[i]; if ($$('button').length !== 4) return false; for (let i = 0; i < 4; i++) await click(b(1)); if (b(1).disabled || b(3).disabled) return false; for (let i = 0; i < 2; i++) await click(b(3)); return b(1).disabled && b(3).disabled && /فاضل\s*0(\D|$)/.test(text('#free'))` },
                   { say: R`نقّصت واحد: الاتنين «+» فتحوا، والنقص بيرجع في «فاضل»`, run: R`const b = i => $$('button')[i]; if ($$('button').length !== 4) return false; for (let i = 0; i < 5; i++) await click(b(1)); await click(b(3)); if (!b(1).disabled || !b(3).disabled) return false; await click(b(2)); return !b(1).disabled && !b(3).disabled && b(2).disabled && /فاضل\s*1(\D|$)/.test(text('#free'))` },
                   { say: R`«−» مقفول عند الصفر في الاتنين`, run: R`if ($$('button').length !== 4) return false; const start = $$('button')[0].disabled && $$('button')[2].disabled; await click($$('button')[1]); return start && !$$('button')[0].disabled && $$('button')[2].disabled` },
+                  { say: R`نسخة تانية من [[App]] بتبدأ من صفر: الأعداد في state، مش متغير برّه الـ component`, run: R`if ($$('button').length !== 4) return false; await click($$('button')[1]); const c = await render('App'); return $$('b')[0].textContent.trim() === '1' && [...c.querySelectorAll('b')].every(x => x.textContent.trim() === '0')` },
                   { say: R`[[Stepper]] بيعرض اللي أبوه يقوله: مفيش عدد محفوظ جواه`, run: R`const list = made('App').filter(x => x.name === 'Stepper'); if (list.length !== 2 || !component('Stepper')) return false; const s = await render('Stepper', list[0].props); await click(s.querySelectorAll('button')[1]); return s.querySelector('b').textContent.trim() === '0'` }
                 ],
                 bad: [
@@ -3908,6 +3950,7 @@ export const services = [
                   { say: R`«امسح الكل» بيرجّع كل الكروت والرأس، وبعده الاختيار شغال`, run: R`const b = i => $$('.card button')[i]; if (!$('#clear')) return false; await click(b(0)); await click(b(1)); await click('#clear'); if ($$('.card button').some(x => text(x) !== 'اختار') || !/اخترت\s*0(\D|$)/.test(text('#head'))) return false; await click(b(1)); return text(b(1)) === 'شيل' && /اخترت\s*1(\D|$)/.test(text('#head'))` },
                   { say: R`«امسح الكل» مقفول لو مفيش اختيار، وبيفتح مع أول واحد`, run: R`if (!$('#clear') || !$('#clear').disabled) return false; await click($$('.card button')[1]); if ($('#clear').disabled) return false; await click($$('.card button')[1]); return $('#clear').disabled` },
                   { say: R`خدمة جديدة في [[services.js]] بتتحسب معاهم`, run: R`exports('services').services.push({ id: 'braces', name: 'تقويم' }); const c = await render('App'), b = [...c.querySelectorAll('.card button')]; if (b.length !== 4) return false; for (const x of b) await click(x); return /اخترت\s*4(\D|$)/.test(c.querySelector('#head').textContent)` },
+                  { say: R`نسخة تانية من [[App]] بتبدأ من غير اختيار: المختار في state، مش متغير برّه الـ component`, run: R`await click($$('.card button')[0]); const c = await render('App'); return /اخترت\s*1(\D|$)/.test(text('#head')) && /اخترت\s*0(\D|$)/.test(c.querySelector('#head').textContent)` },
                   { say: R`[[Header]] و [[ServiceCard]] لسه بيترسموا من [[App]]، والـ Console من غير أحمر`, run: R`await click($$('.card button')[0]); const names = made('App').map(x => x.name); return !!component('Header') && !!component('ServiceCard') && names.includes('Header') && names.filter(x => x === 'ServiceCard').length === 3 && logs('error').length === 0` }
                 ],
                 bad: [
@@ -4511,7 +4554,8 @@ export const tasks = [
 ]`,
                 checks: [
                   { say: R`العلامة والمسح: تخلّص التانية يبقى «خلص 2 من 3»، وتمسح الأولى يبقى «خلص 1 من 2»`, run: R`const n = () => (text('h3').match(/\d+/g) || []).join(); if (n() !== '1,3') return false; await click($$('input')[1]); if (n() !== '2,3') return false; await click($$('button')[0]); return n() === '1,2'` },
-                  { say: R`«ممكن تقفلوا» بتظهر لما كله يخلص، وبتختفي لو رجّعت واحدة`, run: R`const s = () => text().includes('ممكن تقفلوا'); if (s()) return false; await click($$('input')[1]); if (s()) return false; await click($$('input')[2]); if (!s()) return false; await click($$('button')[0]); if (!s()) return false; await click($$('input')[0]); return !s()` },
+                  { say: R`«ممكن تقفلوا» بتظهر لما كله يخلص، وبتختفي لو رجّعت واحدة`, run: R`const s = () => document.body.innerText.includes('ممكن تقفلوا'); if (s()) return false; await click($$('input')[1]); if (s()) return false; await click($$('input')[2]); if (!s()) return false; await click($$('button')[0]); if (!s()) return false; await click($$('input')[0]); return !s()` },
+                  { say: R`نسخة تانية من [[App]] بتبدأ من [[tasks.js]]: القايمة في state، مش متغير برّه الـ component`, run: R`await click($$('input')[1]); const c = await render('App'); return /خلص\s*2/.test(text('h3')) && /خلص\s*1/.test(c.querySelector('h3').textContent)` },
                   { say: R`مهمة جديدة خلصانة في [[tasks.js]]: من أول رسمة «خلص 2 من 4»`, run: R`exports('tasks').tasks.push({ id: 9, title: 'سقّي الزرع', isDone: true }); const c = await render('App'); return (c.querySelector('h3')?.textContent.match(/\d+/g) || []).join() === '2,4'` },
                   { say: R`تغيير واحد = رسمة واحدة، والحساب بيتعمل مرة (مفيش نسخة بتلحق القايمة)`, run: R`const a = exports('tasks').tasks, v = a[0].isDone; let n = 0; Object.defineProperty(a[0], 'isDone', { get() { n++; return v }, enumerable: true, configurable: true }); const c = await render('App'), first = n, was = renders('App'); n = 0; await click(c.querySelectorAll('input')[1]); return first > 0 && renders('App') - was === 1 && n < first * 2` }
                 ],
@@ -4703,6 +4747,40 @@ import { tasks } from './tasks'
 
 export default function App() {
   const [list, setList] = useState(tasks)
+  const done = list.filter(t => t.isDone).length
+
+  function handleToggle(task) {
+    setList(list.map(t => (t.id === task.id ? { ...t, isDone: !t.isDone } : t)))
+  }
+
+  function handleRemove(id) {
+    setList(list.filter(t => t.id !== id))
+  }
+
+  return (
+    <main>
+      <h3>خلص {done} من {list.length}</h3>
+      <p hidden={done < list.length}>ممكن تقفلوا</p>
+      {list.map(t => (
+        <p key={t.id}>
+          <label><input type="checkbox" checked={t.isDone} onChange={() => handleToggle(t)} /> {t.title}</label>{' '}
+          <button onClick={() => handleRemove(t.id)}>امسح</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+//// tasks.js
+export const tasks = [
+  { id: 1, title: 'اطفي الأجهزة', isDone: true },
+  { id: 2, title: 'اقفل الدرج', isDone: false },
+  { id: 3, title: 'ابعت مواعيد بكرة', isDone: false },
+]`,
+                  R`import { useState } from 'react'
+import { tasks } from './tasks'
+
+export default function App() {
+  const [list, setList] = useState(tasks)
   let done = 0
   for (const t of list) if (t.isDone) done += 1
 
@@ -4847,6 +4925,7 @@ export default function App() {
                 checks: [
                   { say: R`السعر بيمشي مع الخدمة: 450، ولما ترجع 300`, run: R`const h = () => text('h3').match(/\d+/)?.[0]; if (h() !== '300') return false; await click($$('button')[1]); if (h() !== '450') return false; await click($$('button')[0]); return h() === '300'` },
                   { say: R`الكوبون بيخصم 10%، وبيفضل متعلّم لما الخدمة تتغير`, run: R`const h = () => text('h3').match(/\d+/)?.[0]; await click('input'); if (h() !== '270') return false; await click($$('button')[1]); if (!$('input').checked || h() !== '405') return false; await click('input'); return h() === '450'` },
+                  { say: R`نسخة تانية من [[App]] بتبدأ من غير كوبون: العلامة في state، مش متغير برّه الـ component`, run: R`await click('input'); const c = await render('App'); return $('input').checked && !c.querySelector('input').checked && c.querySelector('h3').textContent.includes('300')` },
                   { say: R`خدمة بسعر تاني خالص: [[Total]] بيحسبها، ولو سعرها اتغيّر بيمشي معاه`, run: R`const c = await render('Total', { service: { id: 'x', name: 'أشعة', price: 200 } }), h = () => c.querySelector('h3')?.textContent.match(/\d+/)?.[0]; if (h() !== '200') return false; await c.set({ service: { id: 'x', name: 'أشعة', price: 1000 } }); if (h() !== '1000') return false; await click(c.querySelector('input')); return h() === '900'` },
                   { say: R`تغيير واحد في الخدمة = رسمة واحدة، والسعر بيتقري زي أي رسمة عادية (مفيش نسخة بتلحقه)`, run: R`let n = 0; const S = p => Object.defineProperty({ id: 'x', name: 'أشعة' }, 'price', { get() { n++; return p } }), c = await render('Total', { service: S(200) }); n = 0; await c.set({ service: S(200) }); const usual = n, was = renders('Total'); n = 0; await c.set({ service: S(500) }); return renders('Total') - was === 1 && n <= usual` }
                 ],
@@ -5141,9 +5220,10 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`أول ما تفتح «اختار خدمة»، وبعد الاختيار والزيادة التفاصيل بآخر سعر`, run: R`if (!text('h3').includes('اختار خدمة')) return false; await click($$('section button')[1]); if (!/تنضيف.*450/.test(text('h3'))) return false; await click($$('main > button, main > div > button')[0]); return /تنضيف.*500/.test(text('h3'))` },
-                  { say: R`خدمة قبلها وقفت: المختارة زي ما هي. وقفت هي: «اختار خدمة»`, run: R`const stop = () => $$('button').find(x => x.textContent.includes('وقّف')); await click($$('section button')[1]); await click(stop()); if (!/تنضيف.*450/.test(text('h3'))) return false; await click(stop()); return text('h3').includes('اختار خدمة') && $$('section button').length === 1` },
-                  { say: R`قايمة تانية خالص بأسامي وأسعار تانية: التفاصيل من آخر قايمة وصلت`, run: R`const c = await render('Services', { services: [{ id: 7, name: 'قص', price: 120 }, { id: 8, name: 'صبغة', price: 600 }] }), h = () => c.querySelector('h3')?.textContent || ''; await click(c.querySelectorAll('button')[1]); if (!/صبغة.*600/.test(h())) return false; await c.set({ services: [{ id: 8, name: 'صبغة كاملة', price: 650 }] }); return /صبغة كاملة.*650/.test(h())` },
+                  { say: R`أول ما تفتح «اختار خدمة»، وبعد الاختيار والزيادة التفاصيل بآخر سعر`, run: R`const h = (r = document) => [...r.querySelectorAll('h3')].filter(x => x.getClientRects().length).map(x => x.innerText).join(' '); if (!h().includes('اختار خدمة')) return false; await click($$('section button')[1]); if (!/تنضيف.*450/.test(h())) return false; await click($$('button').find(x => x.textContent.includes('زوّد'))); return /تنضيف.*500/.test(h()) && !h().includes('اختار')` },
+                  { say: R`نسخة تانية من [[App]] بتبدأ بـ «اختار خدمة»: الاختيار في state، مش متغير برّه الـ component`, run: R`const h = (r = document) => [...r.querySelectorAll('h3')].filter(x => x.getClientRects().length).map(x => x.innerText).join(' '); await click($$('section button')[1]); return /تنضيف/.test(h()) && h(await render('App')).includes('اختار خدمة')` },
+                  { say: R`خدمة قبلها وقفت: المختارة زي ما هي. وقفت هي: «اختار خدمة»`, run: R`const h = (r = document) => [...r.querySelectorAll('h3')].filter(x => x.getClientRects().length).map(x => x.innerText).join(' '); const stop = () => $$('button').find(x => x.textContent.includes('وقّف')); await click($$('section button')[1]); await click(stop()); if (!/تنضيف.*450/.test(h())) return false; await click(stop()); return h().includes('اختار خدمة') && $$('section button').length === 1` },
+                  { say: R`قايمة تانية خالص بأسامي وأسعار تانية: التفاصيل من آخر قايمة وصلت`, run: R`const c = await render('Services', { services: [{ id: 7, name: 'قص', price: 120 }, { id: 8, name: 'صبغة', price: 600 }] }), h = () => [...c.querySelectorAll('h3')].filter(x => x.getClientRects().length).map(x => x.innerText).join(' '); await click(c.querySelectorAll('button')[1]); if (!/صبغة.*600/.test(h())) return false; await c.set({ services: [{ id: 8, name: 'صبغة كاملة', price: 650 }] }); return /صبغة كاملة.*650/.test(h())` },
                   { say: R`تغيير واحد في القايمة = رسمة واحدة، والسعر بيتقري زي أي رسمة عادية (مفيش نسخة بتلحقه)`, run: R`let n = 0; const S = p => [Object.defineProperty({ id: 7, name: 'قص' }, 'price', { get() { n++; return p } })], c = await render('Services', { services: S(120) }); await click(c.querySelector('button')); n = 0; await c.set({ services: S(120) }); const usual = n, was = renders('Services'); n = 0; await c.set({ services: S(130) }); return renders('Services') - was === 1 && n <= usual` }
                 ],
                 bad: [
@@ -5312,6 +5392,36 @@ function Services({ services }) {
   return (
     <section>
       {services.map(s => <button key={s.id} onClick={() => setSelectedId(s.id)}>{s.name}</button>)}
+      <h3 hidden={!!selected}>اختار خدمة</h3>
+      <h3 hidden={!selected}>{selected?.name}: {selected?.price} جنيه</h3>
+    </section>
+  )
+}
+
+export default function App() {
+  const [services, setServices] = useState(first)
+  return (
+    <main>
+      <Services services={services} />
+      <button onClick={() => setServices(services.map(s => ({ ...s, price: s.price + 50 })))}>زوّد الكل 50</button>
+      <button onClick={() => setServices(services.slice(1))}>وقّف أول خدمة</button>
+    </main>
+  )
+}`,
+                  R`import { useState } from 'react'
+
+const first = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]
+
+function Services({ services }) {
+  const [selectedId, setSelectedId] = useState(null)
+  const selected = services.find(s => s.id === selectedId)
+  return (
+    <section>
+      {services.map(s => <button key={s.id} onClick={() => setSelectedId(s.id)}>{s.name}</button>)}
       <h3>{selected === undefined ? 'اختار خدمة' : <>{selected.name}: {selected.price} جنيه</>}</h3>
     </section>
   )
@@ -5426,7 +5536,8 @@ export default function App() {
                   { say: R`5 أفراد، وبعد 6:00 العدد 3 و + مقفول`, run: R`const b = $$('section button'); for (let i = 0; i < 4; i++) await click(b[1]); if (text('b') !== '5') return false; await click($$('button')[1]); return text('b') === '3' && $$('section button')[1].disabled` },
                   { say: R`رجع لـ 5:00: اختياره 5 لسه موجود`, run: R`const b = $$('section button'); for (let i = 0; i < 4; i++) await click(b[1]); await click($$('button')[1]); await click($$('button')[0]); return text('b') === '5' && !$$('section button')[1].disabled` },
                   { say: R`وهو على 3 في 6:00، دوسة − واحدة بتخليها 2`, run: R`const b = $$('section button'); for (let i = 0; i < 4; i++) await click(b[1]); await click($$('button')[1]); await click($$('section button')[0]); if (text('b') !== '2') return false; await click($$('button')[0]); return text('b') === '2'` },
-                  { say: R`أي حد تاني: من 8 لـ 2 لـ 8، والعدد من 1 لحد المتاح`, run: R`const c = await render('Seats', { max: 8 }), b = i => c.querySelectorAll('button')[i], n = () => c.querySelector('b')?.textContent; if (!b(0).disabled) return false; for (let i = 0; i < 9; i++) if (!b(1).disabled) await click(b(1)); if (n() !== '8') return false; await c.set({ max: 2 }); if (n() !== '2' || !b(1).disabled) return false; await c.set({ max: 8 }); return n() === '8'` }
+                  { say: R`أي حد تاني: من 8 لـ 2 لـ 8، والعدد من 1 لحد المتاح`, run: R`const c = await render('Seats', { max: 8 }), b = i => c.querySelectorAll('button')[i], n = () => c.querySelector('b')?.textContent; if (!b(0).disabled) return false; for (let i = 0; i < 9; i++) if (!b(1).disabled) await click(b(1)); if (n() !== '8') return false; await c.set({ max: 2 }); if (n() !== '2' || !b(1).disabled) return false; await c.set({ max: 8 }); return n() === '8'` },
+                  { say: R`نسخة تانية من [[App]] بتبدأ من 1: العدد في state، مش متغير برّه الـ component`, run: R`await click($$('section button')[1]); const c = await render('App'); return text('b') === '2' && c.querySelector('b').textContent.trim() === '1'` }
                 ],
                 bad: [
                   { why: "if (count > max) في الجسم: 3 صح، والـ 5 ضاعت", code: R`import { useState } from 'react'
@@ -6635,10 +6746,10 @@ export function getWinner(squares: Cell[]) {
   font-weight: 700;
 }`,
                 checks: [
-                  { say: R`في الأول «إنت في البداية» من غير زرار، وبعد حركتين «إنت في حركة 2» والباقي زراير`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); if (!text().includes('إنت في البداية') || b('البداية')) return false; await play([0, 4]); const li = $$('li'); return li.length === 3 && !!b('البداية') && !!b('حركة 1') && !b('حركة 2') && /إنت في حركة 2/.test(li[2].textContent)` },
-                  { say: R`ترجع لحركة 1: هي اللي بقت كلام، وحركة 2 بقت زرار`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); await play([0, 4]); await click(b('حركة 1')); return !b('حركة 1') && !!b('حركة 2') && /إنت في حركة 1/.test($$('li')[1].textContent) && sq(4).textContent === ''` },
-                  { say: R`لوحة مليانة من غير فايز: «تعادل»، ولما ترجع حركة الدور بيرجع`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); await play([0, 1, 2, 4, 3, 5, 7, 6]); if (text('h3').includes('تعادل')) return false; await play([8]); if (!text('h3').includes('تعادل') || text('h3').includes('الدور')) return false; await click(b('حركة 8')); return !text('h3').includes('تعادل') && text('h3').includes('الدور على X')` },
-                  { say: R`آخر مربع كسّب X: «كسب X» مش «تعادل»`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); await play([0, 3, 1, 4, 5, 6, 7, 8, 2]); return text('h3').includes('كسب X') && !text().includes('تعادل')` }
+                  { say: R`في الأول «إنت في البداية» من غير زرار، وبعد حركتين «إنت في حركة 2» والباقي زراير`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); if (!li()[0]?.includes('إنت في البداية') || b('البداية')) return false; await play([0, 4]); return li().length === 3 && !!b('البداية') && !!b('حركة 1') && !b('حركة 2') && /إنت في حركة 2/.test(li()[2])` },
+                  { say: R`ترجع لحركة 1: هي اللي بقت كلام، وحركة 2 بقت زرار`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); await play([0, 4]); await click(b('حركة 1')); return !b('حركة 1') && !!b('حركة 2') && /إنت في حركة 1/.test(li()[1]) && sq(4).textContent === ''` },
+                  { say: R`لوحة مليانة من غير فايز: «تعادل»، ولما ترجع حركة الدور بيرجع`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); await play([0, 1, 2, 4, 3, 5, 7, 6]); if (h().includes('تعادل')) return false; await play([8]); if (!h().includes('تعادل') || h().includes('الدور')) return false; await click(b('حركة 8')); return !h().includes('تعادل') && h().includes('الدور على X')` },
+                  { say: R`آخر مربع كسّب X: «كسب X» مش «تعادل»`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); await play([0, 3, 1, 4, 5, 6, 7, 8, 2]); return h().includes('كسب X') && !document.body.innerText.includes('تعادل')` }
                 ],
                 bad: [
                   { why: "التعادل قبل الفايز: آخر حركة كسّبت واتكتب تعادل", code: R`import { useState } from 'react'
@@ -7020,6 +7131,102 @@ export default function App() {
 
   let status = 'الدور على ' + (xIsNext ? 'X' : 'O')
   if (winner) status = 'كسب ' + winner
+  else if (squares.every(Boolean)) status = 'تعادل'
+
+  function handlePlay(next: Cell[]) {
+    const kept = [...history.slice(0, move + 1), next]
+    setHistory(kept)
+    setMove(kept.length - 1)
+  }
+
+  return (
+    <main className="game">
+      <section>
+        <h3>{status}</h3>
+        <Board squares={squares} xIsNext={xIsNext} isOver={winner !== null} onPlay={handlePlay} />
+      </section>
+      <ul>
+        {history.map((_, i) => {
+          const name = i === 0 ? 'البداية' : 'حركة ' + i
+          return (
+            <li key={i}>
+              <b hidden={i !== move}>إنت في {name}</b>
+              <button hidden={i === move} onClick={() => setMove(i)}>{name}</button>
+            </li>
+          )
+        })}
+      </ul>
+    </main>
+  )
+}
+//// Board.tsx helper
+import type { Cell } from './winner'
+
+type BoardProps = { squares: Cell[]; xIsNext: boolean; isOver: boolean; onPlay: (next: Cell[]) => void }
+
+export default function Board({ squares, xIsNext, isOver, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (isOver || squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <div className="board">
+      {squares.map((value, i) => (
+        <button key={i} className="square" aria-label={'مربع ' + (i + 1) + ': ' + (value ?? 'فاضي')} onClick={() => handleClick(i)}>
+          {value}
+        </button>
+      ))}
+    </div>
+  )
+}
+//// winner.ts helper
+export type Cell = 'X' | 'O' | null
+
+const lines = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6],
+]
+
+export function getWinner(squares: Cell[]) {
+  const line = lines.find(([a, b, c]) => squares[a] && squares[a] === squares[b] && squares[a] === squares[c])
+  return line ? squares[line[0]] : null
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}`,
+                  R`import { useState } from 'react'
+import Board from './Board'
+import { getWinner, type Cell } from './winner'
+import './App.css'
+
+export default function App() {
+  const [history, setHistory] = useState<Cell[][]>([Array(9).fill(null)])
+  const [move, setMove] = useState(0)
+  const squares = history[move]
+  const xIsNext = move % 2 === 0
+  const winner = getWinner(squares)
+
+  let status = 'الدور على ' + (xIsNext ? 'X' : 'O')
+  if (winner) status = 'كسب ' + winner
   else if (!squares.includes(null)) status = 'تعادل'
 
   function handlePlay(next: Cell[]) {
@@ -7384,10 +7591,11 @@ export function getWinner(squares: Cell[]) {
   font-weight: 700;
 }`,
                 checks: [
-                  { say: R`٣ حركات وقلب: حركة 3، 2، 1، البداية. ودوسة تانية بترجّعها`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const l = () => $$('li').map(x => x.textContent.replace(/\s+/g, ' ').trim()).join('|'), t = () => $$('button').find(x => x.textContent.includes('اقلب')); if (!t()) return false; await play([0, 4, 8]); await click(t()); if (l() !== 'حركة 3|حركة 2|حركة 1|البداية') return false; await click(t()); return l() === 'البداية|حركة 1|حركة 2|حركة 3'` },
-                  { say: R`القلب مبيغيّرش اللوحة ولا الدور`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const t = () => $$('button').find(x => x.textContent.includes('اقلب')), all = () => $$('.square').map(x => x.textContent || '-').join('') + text('h3'); if (!t()) return false; await play([0, 4, 8]); const was = all(); await click(t()); return all() === was && was.startsWith('X---O---X')` },
-                  { say: R`والقايمة مقلوبة، كل زرار بيفتح حركته`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const t = () => $$('button').find(x => x.textContent.includes('اقلب')), all = () => $$('.square').map(x => x.textContent || '-').join(''); if (!t()) return false; await play([0, 4, 8]); await click(t()); await click(b('حركة 1')); if (all() !== 'X--------') return false; await click(b('حركة 3')); return all() === 'X---O---X'` },
-                  { say: R`والقايمة مقلوبة، الحركة الجديدة بتطلع أول واحدة، والرجوع واللعب شغالين`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const t = () => $$('button').find(x => x.textContent.includes('اقلب')); if (!t()) return false; await play([0, 4]); await click(t()); await play([8]); if (!$$('li')[0].textContent.includes('حركة 3')) return false; await click(b('حركة 1')); await play([2]); return $$('li').map(x => x.textContent.replace(/\s+/g, ' ').trim()).join('|') === 'حركة 2|حركة 1|البداية' && $$('.square').map(x => x.textContent || '-').join('') === 'X-O------' && text('h3').includes('X')` }
+                  { say: R`٣ حركات وقلب: حركة 3، 2، 1، البداية. ودوسة تانية بترجّعها`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); const l = () => li().join('|'), t = () => $$('button').find(x => x.textContent.includes('اقلب')); if (!t()) return false; await play([0, 4, 8]); await click(t()); if (l() !== 'حركة 3|حركة 2|حركة 1|البداية') return false; await click(t()); return l() === 'البداية|حركة 1|حركة 2|حركة 3'` },
+                  { say: R`القلب مبيغيّرش اللوحة ولا الدور`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); const t = () => $$('button').find(x => x.textContent.includes('اقلب')), all = () => $$('.square').map(x => x.textContent || '-').join('') + text('h3'); if (!t()) return false; await play([0, 4, 8]); const was = all(); await click(t()); return all() === was && was.startsWith('X---O---X')` },
+                  { say: R`والقايمة مقلوبة، كل زرار بيفتح حركته`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); const t = () => $$('button').find(x => x.textContent.includes('اقلب')), all = () => $$('.square').map(x => x.textContent || '-').join(''); if (!t()) return false; await play([0, 4, 8]); await click(t()); await click(b('حركة 1')); if (all() !== 'X--------') return false; await click(b('حركة 3')); return all() === 'X---O---X'` },
+                  { say: R`والقايمة مقلوبة، الحركة الجديدة بتطلع أول واحدة، والرجوع واللعب شغالين`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); const t = () => $$('button').find(x => x.textContent.includes('اقلب')); if (!t()) return false; await play([0, 4]); await click(t()); await play([8]); if (!li()[0].includes('حركة 3')) return false; await click(b('حركة 1')); await play([2]); return li().join('|') === 'حركة 2|حركة 1|البداية' && $$('.square').map(x => x.textContent || '-').join('') === 'X-O------' && text('h3').includes('X')` },
+                  { say: R`نسخة تانية من [[App]] بتبدأ بالترتيب العادي: القلب في state، مش متغير برّه الـ component`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); const t = $$('button').find(x => x.textContent.includes('اقلب')); if (!t) return false; await play([0]); await click(t); if (li()[0] !== 'حركة 1') return false; const c = await render('App'); await click(c.querySelector('.square')); return li(c).join('|') === 'البداية|حركة 1'` }
                 ],
                 bad: [
                   { why: "reverse على history نفسها: التاريخ اتقلب واللوحة معاه", code: R`import { useState } from 'react'
@@ -8182,7 +8390,8 @@ export default function App() {
                   { say: R`أول ما تفتح الاتنين مقفولين. وبعد إضافة «رجوع» بيفتح ويرجّعها`, run: R`const b = t => $$('button').find(x => x.textContent.includes(t)), n = () => (text('h3').match(/\d+/g) || []).join(); if (!b('رجوع').disabled || !b('تقد').disabled) return false; await click(b('كشري')); if (n() !== '1,0' || b('رجوع').disabled) return false; await click(b('رجوع')); return n() === '0,0' && b('رجوع').disabled && !b('تقد').disabled` },
                   { say: R`«فضّي» بترجع فيها زي أي خطوة`, run: R`const b = t => $$('button').find(x => x.textContent.includes(t)), n = () => (text('h3').match(/\d+/g) || []).join(); await click(b('كشري')); await click(b('عصير')); await click(b('عصير')); await click(b('فضّي')); if (n() !== '0,0') return false; await click(b('رجوع')); return n() === '1,2'` },
                   { say: R`٣ خطوات ورا وواحدة قدام: كل محطة بأرقامها`, run: R`const b = t => $$('button').find(x => x.textContent.includes(t)), n = () => (text('h3').match(/\d+/g) || []).join(); for (const t of ['كشري', 'عصير', 'كشري']) await click(b(t)); const seen = [n()]; for (let i = 0; i < 3; i++) { await click(b('رجوع')); seen.push(n()) } await click(b('تقد')); seen.push(n()); return seen.join(' ') === '2,1 1,1 1,0 0,0 1,0'` },
-                  { say: R`رجوع وبعده طلب جديد: «تقدّم» مقفول، و«رجوع» بيوصل للي قبله على طول`, run: R`const b = t => $$('button').find(x => x.textContent.includes(t)), n = () => (text('h3').match(/\d+/g) || []).join(); for (const t of ['كشري', 'كشري', 'كشري']) await click(b(t)); await click(b('رجوع')); await click(b('رجوع')); await click(b('عصير')); if (n() !== '1,1' || !b('تقد').disabled) return false; await click(b('رجوع')); return n() === '1,0' && !b('تقد').disabled` }
+                  { say: R`رجوع وبعده طلب جديد: «تقدّم» مقفول، و«رجوع» بيوصل للي قبله على طول`, run: R`const b = t => $$('button').find(x => x.textContent.includes(t)), n = () => (text('h3').match(/\d+/g) || []).join(); for (const t of ['كشري', 'كشري', 'كشري']) await click(b(t)); await click(b('رجوع')); await click(b('رجوع')); await click(b('عصير')); if (n() !== '1,1' || !b('تقد').disabled) return false; await click(b('رجوع')); return n() === '1,0' && !b('تقد').disabled` },
+                  { say: R`نسخة تانية من [[App]] بتبدأ بطلب فاضي: التاريخ في state، مش متغير برّه الـ component`, run: R`const b = t => $$('button').find(x => x.textContent.includes(t)), n = r => (r.querySelector('h3').textContent.match(/\d+/g) || []).join(); await click(b('كشري')); const c = await render('App'); return n(document) === '1,0' && n(c) === '0,0' && [...c.querySelectorAll('button')].find(x => x.textContent.includes('رجوع')).disabled` }
                 ],
                 bad: [
                   { why: "من غير slice: القديم فاضل في النص بعد الرجوع", code: R`import { useState } from 'react'
@@ -8495,10 +8704,11 @@ export function getWinner(squares: Cell[]) {
   font-weight: 700;
 }`,
                 checks: [
-                  { say: R`أول حركة في النص: X في صف 2، عمود 2. والتانية في آخر الصف الأول: O في صف 1، عمود 3`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const n = i => ($$('li')[i]?.textContent.match(/\d+|[XO]/g) || []).join(); await play([4, 2]); return n(1) === '1,X,2,2' && n(2) === '2,O,1,3' && $$('li')[0].textContent.includes('البداية')` },
-                  { say: R`التسع مربعات كلهم بصفهم وعمودهم`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const n = i => ($$('li')[i]?.textContent.match(/\d+|[XO]/g) || []).slice(2).join(''), l = [0, 1, 2, 4, 3, 5, 7, 6, 8]; await play(l); return $$('li').length === 10 && l.every((k, i) => n(i + 1) === '' + (Math.floor(k / 3) + 1) + (k % 3 + 1))` },
-                  { say: R`رجوع ولعب في مكان تاني: الاسم بتاع الحركة الجديدة، والقديمة راحت`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const n = i => ($$('li')[i]?.textContent.match(/\d+|[XO]/g) || []).join(); await play([4, 2, 6]); await click($$('li button')[1]); await play([8]); return $$('li').length === 3 && n(1) === '1,X,2,2' && n(2) === '2,O,3,3'` },
-                  { say: R`الرجوع بس مبيغيّرش الأسامي، وكل زرار لسه بيفتح حركته`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.textContent.trim() === t && !x.className.includes('square')); const all = () => $$('li').map(x => x.textContent.trim()).join('|'); await play([4, 2, 6]); const was = all(); if (!was.includes('صف')) return false; await click($$('li button')[1]); return all() === was && $$('.square').map(x => x.textContent || '-').join('') === '----X----'` }
+                  { say: R`أول حركة في النص: X في صف 2، عمود 2. والتانية في آخر الصف الأول: O في صف 1، عمود 3`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); const n = i => ($$('li')[i]?.textContent.match(/\d+|[XO]/g) || []).join(); await play([4, 2]); return n(1) === '1,X,2,2' && n(2) === '2,O,1,3' && $$('li')[0].textContent.includes('البداية')` },
+                  { say: R`التسع مربعات كلهم بصفهم وعمودهم`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); const n = i => ($$('li')[i]?.textContent.match(/\d+|[XO]/g) || []).slice(2).join(''), l = [0, 1, 2, 4, 3, 5, 7, 6, 8]; await play(l); return $$('li').length === 10 && l.every((k, i) => n(i + 1) === '' + (Math.floor(k / 3) + 1) + (k % 3 + 1))` },
+                  { say: R`رجوع ولعب في مكان تاني: الاسم بتاع الحركة الجديدة، والقديمة راحت`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); const n = i => ($$('li')[i]?.textContent.match(/\d+|[XO]/g) || []).join(); await play([4, 2, 6]); await click($$('li button')[1]); await play([8]); return $$('li').length === 3 && n(1) === '1,X,2,2' && n(2) === '2,O,3,3'` },
+                  { say: R`الرجوع بس مبيغيّرش الأسامي، وكل زرار لسه بيفتح حركته`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); const all = () => $$('li').map(x => x.textContent.trim()).join('|'); await play([4, 2, 6]); const was = all(); if (!was.includes('صف')) return false; await click($$('li button')[1]); return all() === was && $$('.square').map(x => x.textContent || '-').join('') === '----X----'` },
+                  { say: R`لعبتين في نفس الصفحة، وكل واحدة بأساميها: مفيش متغير برّه الـ component`, run: R`const sq = i => $$('.square')[i], play = async l => { for (const i of l) await click(sq(i)) }, b = t => $$('button').find(x => x.getClientRects().length && x.innerText.trim() === t && !x.className.includes('square')), li = (r = document) => [...r.querySelectorAll('li')].filter(x => x.getClientRects().length).map(x => x.innerText.replace(/\s+/g, ' ').trim()), h = () => $$('h3').map(x => x.innerText).join(' '); const at = s => (s.match(/\d+/g) || []).join(); await play([4]); const c = await render('App'); await click(c.querySelector('.square')); await play([8]); return li().slice(0, 3).map(at).join(' ') === ' 1,2,2 2,3,3' && li(c).map(at).join(' ') === ' 1,1,1'` }
                 ],
                 bad: [
                   { why: "الصف والعمود معكوسين", code: R`import { useState } from 'react'
@@ -10012,7 +10222,7 @@ export const queues = [
 }`,
                 checks: [
                   { say: R`٣ عناوين بالعدد، و ٤ أسامي في قوايم`, run: R`const h = $$('h3').map(x => x.textContent); return h.length === 3 && /أسنان.*3/.test(h[0]) && /عيون.*1/.test(h[1]) && /جلدية.*0/.test(h[2]) && $$('ol li').map(x => x.textContent.trim()).join() === 'سلمى,كريم,هبة,يوسف'` },
-                  { say: R`الطابور الفاضي بيقول «مفيش حد مستني»، وهو بس`, run: R`return (text().match(/مفيش حد مستني/g) || []).length === 1 && $$('ol').length === 2` },
+                  { say: R`الطابور الفاضي بيقول «مفيش حد مستني»، وهو بس`, run: R`const k = $$('.queue'); return k.length === 3 && k.map(x => x.innerText.includes('مفيش حد مستني')).join() === 'false,false,true' && $$('ol').filter(x => x.getClientRects().length).length === 2` },
                   { say: R`الشجرة: [[App]] بيكتب [[QueueCard]]، وهو بيكتب [[PersonRow]] ومفيهوش [[<li>]] بإيده`, run: R`if (!component('QueueCard') || !component('PersonRow')) return false; const a = made('App'), q = made('QueueCard'); return a.filter(x => x.name === 'QueueCard').length === 3 && !a.some(x => x.name === 'h3') && q.filter(x => x.name === 'PersonRow').length === 4 && !q.some(x => x.name === 'li')` },
                   { say: R`طابور جديد في [[queues.js]] بيظهر بناسه وعدده، ومفيش state`, run: R`exports('queues').queues.push({ id: 'kids', name: 'أطفال', people: [{ id: 8, name: 'نور' }, { id: 9, name: 'مالك' }] }); const c = await render('App'), h = [...c.querySelectorAll('h3')].map(x => x.textContent); return h.length === 4 && /أطفال.*2/.test(h[3]) && c.textContent.includes('مالك') && !/useState/.test(src) && logs('error').length === 0` }
                 ],
@@ -10277,6 +10487,56 @@ export const queues = [
                 also: [R`import { queues } from './queues'
 import './App.css'
 
+function PersonRow({ person }) {
+  return <li>{person.name}</li>
+}
+
+function QueueCard({ queue }) {
+  return (
+    <section className="queue">
+      <h3>{queue.name}: {queue.people.length}</h3>
+      <p hidden={queue.people.length > 0}>مفيش حد مستني</p>
+      <ol hidden={queue.people.length === 0}>{queue.people.map(p => <PersonRow key={p.id} person={p} />)}</ol>
+    </section>
+  )
+}
+
+export default function App() {
+  return <main className="hall">{queues.map(q => <QueueCard key={q.id} queue={q} />)}</main>
+}
+//// queues.js
+export const queues = [
+  { id: 'dental', name: 'أسنان', people: [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }] },
+  { id: 'eyes', name: 'عيون', people: [{ id: 4, name: 'يوسف' }] },
+  { id: 'skin', name: 'جلدية', people: [] },
+]
+//// App.css helper
+.hall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.queue {
+  padding: 12px;
+  border: 1px solid #e6dcc8;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+
+.queue h3 {
+  margin: 0 0 8px;
+}
+
+.queue ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}`,
+                  R`import { queues } from './queues'
+import './App.css'
+
 function PersonRow({ name }) {
   return <li>{name}</li>
 }
@@ -10486,7 +10746,8 @@ export const services = [
                   { say: R`اختيار «أشعة» بيغيّر الجملة والقايمة: 200`, run: R`if (!/كشف.*300/.test(text('h3'))) return false; await type('select', 'xray'); return $('select').value === 'xray' && /أشعة.*200/.test(text('h3'))` },
                   { say: R`+ مرتين و − مرة: العدد 2 والسعر 600`, run: R`const b = $$('section button'); await click(b[1]); await click(b[1]); if (text('b') !== '3' || !text('h3').includes('900')) return false; await click(b[0]); return text('b') === '2' && text('h3').includes('600')` },
                   { say: R`العدد مبينزلش عن 1`, run: R`const b = $$('section button'); await click(b[0]); await click(b[0]); if (text('b') !== '1' || !text('h3').includes('300')) return false; await click(b[1]); return text('b') === '2'` },
-                  { say: R`«ابدأ من جديد» بيرجّع القايمة والعدد والجملة، والـ Console من غير أحمر`, run: R`const r = () => $$('button').find(x => x.textContent.includes('ابدأ')); await type('select', 'clean'); await click($$('section button')[1]); if (!text('h3').includes('900')) return false; await click(r()); return $('select').value === 'check' && text('b') === '1' && /كشف.*300/.test(text('h3')) && logs('error').length === 0` }
+                  { say: R`«ابدأ من جديد» بيرجّع القايمة والعدد والجملة، والـ Console من غير أحمر`, run: R`const r = () => $$('button').find(x => x.textContent.includes('ابدأ')); await type('select', 'clean'); await click($$('section button')[1]); if (!text('h3').includes('900')) return false; await click(r()); return $('select').value === 'check' && text('b') === '1' && /كشف.*300/.test(text('h3')) && logs('error').length === 0` },
+                  { say: R`نسخة تانية من [[App]] بتبدأ من الأول: القيم في state، مش متغير برّه الـ component`, run: R`await type('select', 'xray'); await click($$('section button')[1]); const c = await render('App'); return text('b') === '2' && c.querySelector('b').textContent.trim() === '1' && c.querySelector('select').value === 'check'` }
                 ],
                 bad: [
                   { why: "نسخة تانية جوه Picker: «ابدأ من جديد» مبيوصلهاش", code: R`import { useState } from 'react'
@@ -10820,9 +11081,10 @@ export const services = [
   { id: 4, name: 'تنضيف بشرة', price: 350 },
 ]`,
                 checks: [
-                  { say: R`فيه قايمة باختيارين، وفي الأول الترتيب زي [[services.js]]`, run: R`const o = $$('select option').map(x => x.textContent.trim()); return o.length === 2 && o[0].includes('زي ما هي') && o[1].includes('الأرخص') && $$('li').map(x => x.textContent.match(/\d+/)[0]).join() === '300,450,200,350'` },
-                  { say: R`«الأرخص الأول» بيرتّب، و«زي ما هي» بترجّع الأصلي`, run: R`if (!$('select')) return false; const l = () => $$('li').map(x => x.textContent.match(/\d+/)[0]).join(), v = $$('select option').map(x => x.value); await type('select', v[1]); if (l() !== '200,300,350,450') return false; await type('select', v[0]); return l() === '300,450,200,350'` },
-                  { say: R`الترتيب والبحث سوا: «تنضيف» يطلع 350 وبعده 450، ومسح البحث بيسيب الترتيب`, run: R`if (!$('select')) return false; const l = () => $$('li').map(x => x.textContent.match(/\d+/)[0]).join(), v = $$('select option').map(x => x.value); await type('select', v[1]); await type('input', 'تنضيف'); if (l() !== '350,450') return false; await type('input', ''); return l() === '200,300,350,450' && $('select').value === v[1]` },
+                  { say: R`فيه قايمة باختيارين، وفي الأول الترتيب زي [[services.js]]`, run: R`const o = $$('select option').map(x => x.textContent.trim()); return o.length === 2 && o[0].includes('زي ما هي') && o[1].includes('الأرخص') && $$('li').filter(x => x.getClientRects().length).map(x => x.textContent.match(/\d+/)[0]).join() === '300,450,200,350'` },
+                  { say: R`«الأرخص الأول» بيرتّب، و«زي ما هي» بترجّع الأصلي`, run: R`if (!$('select')) return false; const l = () => $$('li').filter(x => x.getClientRects().length).map(x => x.textContent.match(/\d+/)[0]).join(), v = $$('select option').map(x => x.value); await type('select', v[1]); if (l() !== '200,300,350,450') return false; await type('select', v[0]); return l() === '300,450,200,350'` },
+                  { say: R`الترتيب والبحث سوا: «تنضيف» يطلع 350 وبعده 450، ومسح البحث بيسيب الترتيب`, run: R`if (!$('select')) return false; const l = () => $$('li').filter(x => x.getClientRects().length).map(x => x.textContent.match(/\d+/)[0]).join(), v = $$('select option').map(x => x.value); await type('select', v[1]); await type('input', 'تنضيف'); if (l() !== '350,450') return false; await type('input', ''); return l() === '200,300,350,450' && $('select').value === v[1]` },
+                  { say: R`نسخة تانية من [[App]] بتبدأ «زي ما هي»: الترتيب في state، مش متغير برّه الـ component`, run: R`if (!$('select')) return false; const v = $$('select option').map(x => x.value); await type('select', v[1]); const c = await render('App'); return $('select').value === v[1] && c.querySelector('select').value === v[0] && c.querySelector('li').textContent.includes('300')` },
                   { say: R`القايمة الأصلية في [[services.js]] متلمستش، ولما خدمة تتغير الترتيب بيمشي معاها`, run: R`if (!$('select')) return false; const s = exports('services').services, was = s.map(x => x.id).join(), v = $$('select option').map(x => x.value); await type('select', v[1]); if (s.map(x => x.id).join() !== was) return false; s[1] = { ...s[1], price: 90 }; const c = await render('App'); await type(c.querySelector('select'), v[1]); return c.querySelector('li').textContent.includes('90') && s.map(x => x.id).join() === was` }
                 ],
                 bad: [
@@ -11020,6 +11282,97 @@ function Filters({ search, order, onSearchChange, onOrderChange }) {
   )
 }
 
+function ServiceList({ services, search }) {
+  return <ul>{services.map(s => <li key={s.id} hidden={!s.name.includes(search)}>{s.name}: {s.price} جنيه</li>)}</ul>
+}
+
+function Directory({ services }) {
+  const [search, setSearch] = useState('')
+  const [order, setOrder] = useState('none')
+  const visible = order === 'price' ? services.toSorted((a, b) => a.price - b.price) : services
+
+  return (
+    <main>
+      <Filters search={search} order={order} onSearchChange={setSearch} onOrderChange={setOrder} />
+      <ServiceList services={visible} search={search} />
+    </main>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js
+export const services = [
+  { id: 1, name: 'كشف', price: 300 },
+  { id: 2, name: 'تنضيف', price: 450 },
+  { id: 3, name: 'أشعة', price: 200 },
+  { id: 4, name: 'تنضيف بشرة', price: 350 },
+]`,
+                  R`import { useState } from 'react'
+import { services } from './services'
+
+function Filters({ search, onSearchChange, orderBox }) {
+  return (
+    <section>
+      <input type="search" aria-label="بحث" value={search} onChange={e => onSearchChange(e.target.value)} />{' '}
+      {orderBox}
+    </section>
+  )
+}
+
+function ServiceList({ services }) {
+  return <ul>{services.map(s => <li key={s.id}>{s.name}: {s.price} جنيه</li>)}</ul>
+}
+
+function Directory({ services }) {
+  const [search, setSearch] = useState('')
+  const [order, setOrder] = useState('none')
+  const found = services.filter(s => s.name.includes(search))
+  const visible = order === 'price' ? found.toSorted((a, b) => a.price - b.price) : found
+
+  return (
+    <main>
+      <Filters
+        search={search}
+        onSearchChange={setSearch}
+        orderBox={
+          <select value={order} onChange={e => setOrder(e.target.value)}>
+            <option value="none">زي ما هي</option>
+            <option value="price">الأرخص الأول</option>
+          </select>
+        }
+      />
+      <ServiceList services={visible} />
+    </main>
+  )
+}
+
+export default function App() {
+  return <Directory services={services} />
+}
+//// services.js
+export const services = [
+  { id: 1, name: 'كشف', price: 300 },
+  { id: 2, name: 'تنضيف', price: 450 },
+  { id: 3, name: 'أشعة', price: 200 },
+  { id: 4, name: 'تنضيف بشرة', price: 350 },
+]`,
+                  R`import { useState } from 'react'
+import { services } from './services'
+
+function Filters({ search, order, onSearchChange, onOrderChange }) {
+  return (
+    <section>
+      <input type="search" aria-label="بحث" value={search} onChange={e => onSearchChange(e.target.value)} />{' '}
+      <select aria-label="الترتيب" value={order} onChange={e => onOrderChange(e.target.value)}>
+        <option value="none">زي ما هي</option>
+        <option value="price">الأرخص الأول</option>
+      </select>
+    </section>
+  )
+}
+
 function ServiceList({ services }) {
   return <ul>{services.map(s => <li key={s.id}>{s.name}: {s.price} جنيه</li>)}</ul>
 }
@@ -11194,6 +11547,7 @@ export const menu = [
                   { say: R`٣ صفوف بالاسم والسعر، كلهم 0، والإجمالي 0، و − مقفول`, run: R`const l = $$('li'); return l.length === 3 && /كشري.*60/.test(l[0].textContent) && /رز بلبن.*40/.test(l[2].textContent) && $$('li b').map(x => x.textContent).join() === '0,0,0' && /\D0\D/.test(text('h3') + ' ') && l.every(x => x.querySelectorAll('button').length === 2 && [...x.querySelectorAll('button')].filter(b => b.disabled).length === 1)` },
                   { say: R`2 كشري و 1 عصير = 155، وشيل واحدة = 95`, run: R`const b = (r, plus) => [...($$('li')[r]?.querySelectorAll('button') || [])].find(x => x.textContent.includes('+') === plus); if (!b(1, true)) return false; await click(b(0, true)); await click(b(0, true)); await click(b(1, true)); if (!text('h3').includes('155') || $$('li b').map(x => x.textContent).join() !== '2,1,0') return false; await click(b(0, false)); return text('h3').includes('95') && $$('li b')[0].textContent === '1'` },
                   { say: R`«فضّي» بيصفّر كل الأعداد والإجمالي`, run: R`const p = r => [...($$('li')[r]?.querySelectorAll('button') || [])].find(x => x.textContent.includes('+')), f = () => $$('button').find(x => x.textContent.includes('فض')); if (!p(2) || !f()) return false; await click(p(0)); await click(p(2)); if (!text('h3').includes('100')) return false; await click(f()); return $$('li b').map(x => x.textContent).join() === '0,0,0' && !text('h3').includes('100')` },
+                  { say: R`نسخة تانية من [[App]] بتبدأ بطلب فاضي: الأعداد في state، مش متغير برّه الـ component`, run: R`const p = [...($$('li')[0]?.querySelectorAll('button') || [])].find(x => x.textContent.includes('+')); if (!p) return false; await click(p); const c = await render('App'); return $$('li b')[0].textContent === '1' && [...c.querySelectorAll('li b')].every(x => x.textContent === '0')` },
                   { say: R`صنف جديد وسعر جديد في [[menu.js]]: الصف والإجمالي بيمشوا معاهم. و [[MenuRow]] component برّه [[App]]`, run: R`const m = exports('menu').menu; m[0].price = 70; m.push({ id: 'tea', name: 'شاي', price: 15 }); const c = await render('App'), l = c.querySelectorAll('li'), p = r => [...l[r].querySelectorAll('button')].find(x => x.textContent.includes('+')); if (l.length !== 4 || !p(3)) return false; await click(p(3)); await click(p(0)); return c.querySelector('h3').textContent.includes('85') && !!component('MenuRow') && logs('error').length === 0` }
                 ],
                 bad: [
