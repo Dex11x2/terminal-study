@@ -894,7 +894,7 @@ Found a label with the text of: الموبايل, however the element associated
           what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. لحد دلوقتي أي [[git push]] بينزل للناس، حتى لو كسر الحجز. هتكتب اختبارات للدوال وللفورمات، واختبار واحد بيمشي الرحلة كلها: حجز من الموقع، وبعده الاستقبال. وبعدها الـ workflow بيتقسم اتنين: job بيفحص، و job بينشر، والتاني مبيبدأش غير لو الأول نجح. و [[App.tsx]] مش هتتلمس: ابدأ من قسم ١ في الحل (الأدوات). من كل دروس الوحدة، ودرس «git و GitHub Actions».`,
           done: R`[[npm run check]] بيعدّي، وفيه [[Tests  39 passed (39)]]. وبعد كده اكسر [[callNext]] عن قصد في branch وابعته: الـ check أحمر، والموقع المنشور زي ما هو. رجّع السطر وابعت: أخضر، ونزل.`,
           ext: R`اختبر «يوم جديد»: رقم امبارح بيقول «مبقاش في الطابور». أو صفحة الحالات: كل حالة من الستة بعنوانها. أو زوّد شرط في إعدادات الريبو إن الـ PR ميتدمجش غير والـ check أخضر.`,
-          sol: R`**التصميم زي ما هو،** ومعاه إصلاح صغير: افتح شاشة الاستقبال، واكتب اسم، ودوس «احجز» مرتين بسرعة. حجز واحد، ومن غير رسالة غلط:
+          sol: R`**التصميم زي ما هو.** دي الرحلة اللي هتختبرها: احجز من الموقع (أول محاولة بتفشل عن قصد)، وبعدها افتح شاشة الاستقبال ونادي:
 
 ~~~reactview 900 App.tsx
 import { useState } from 'react'
@@ -1354,7 +1354,7 @@ import VisitSummary from './VisitSummary'
 type BookVisitProps = {
   desks: Record<string, DeskData>
   onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
-  send?: (draft: Draft) => Promise<number>
+  send?: typeof sendBooking
 }
 
 export default function BookVisit({ desks, onDeskChange, send = sendBooking }: BookVisitProps) {
@@ -1382,13 +1382,13 @@ export default function BookVisit({ desks, onDeskChange, send = sendBooking }: B
 
     setStatus('sending')
     try {
-      const number = await send(draft)
+      const { number, day } = await send(draft)
       const patient = { name: draft.name.trim(), phone: cleanPhone(draft.phone) }
       onDeskChange(draft.branchId, (old) => ({
         ...old,
         queue: [...old.queue, { number, service: draft.service, hasArrived: false, patient }],
       }))
-      setBooked({ number, day: desk.day })
+      setBooked({ number, day })
       setStatus('typing')
     } catch {
       setStatus('failed')
@@ -1407,7 +1407,7 @@ export default function BookVisit({ desks, onDeskChange, send = sendBooking }: B
         desks={desks}
         selectedId={draft.branchId}
         isLocked={status === 'sending' || booked !== null}
-        onSelect={(branchId) => handleChange({ branchId, service: '' })}
+        onSelect={(branchId) => branchId !== draft.branchId && handleChange({ branchId, service: '' })}
       />
       <div>
         {!booked && <VisitSummary desk={desk} />}
@@ -1823,8 +1823,8 @@ export default function Reception({ desks, onDeskChange }: ReceptionProps) {
   const openBranch = branches.find((b) => b.id === openId) ?? branches[0]
 
   function handleNewDay(id: string) {
-    restartNumbers(id)
-    onDeskChange(id, (desk) => ({ day: desk.day + 1, queue: [], current: null }))
+    const day = restartNumbers(id)
+    onDeskChange(id, () => ({ day, queue: [], current: null }))
   }
 
   return (
@@ -2220,6 +2220,7 @@ import type { Draft } from './booking'
 // سيرفر وهمي: هو اللي بيوزّع الأرقام، للموقع وللاستقبال. وأول محاولة من الموقع بتفشل عن قصد
 let tries = 0
 const lastNumbers: Record<string, number> = { nakheel: 26, ward: 12, khatwa: 0 }
+const days: Record<string, number> = { nakheel: 0, ward: 0, khatwa: 0 }
 
 export function takeNumber(branchId: string) {
   lastNumbers[branchId] += 1
@@ -2228,13 +2229,15 @@ export function takeNumber(branchId: string) {
 
 export function restartNumbers(branchId: string) {
   lastNumbers[branchId] = 0
+  days[branchId] += 1
+  return days[branchId]
 }
 
 export async function sendBooking({ branchId }: Draft) {
   await new Promise((resolve) => setTimeout(resolve, 900))
   tries += 1
   if (tries === 1) throw new Error('النت قطع')
-  return takeNumber(branchId)
+  return { number: takeNumber(branchId), day: days[branchId] }
 }
 ~~~
 
@@ -2432,9 +2435,9 @@ git add -A
 git commit -m "test: vitest setup and tests for queue, format and booking"
 ~~~
 
-## ٣. اختبارين طلّعوا عيبين
+## ٣. اختبار بيحرس تصليح، واختبار طلّع عيب
 
-**دوستين ورا بعض.** اللي بيدوس «احجز» مرتين في الاستقبال: الأولى بتحجز وتفضّي الخانة، والتانية بتبعت فورم فاضي.
+**دوستين ورا بعض.** اللي بيدوس «احجز» مرتين في الاستقبال: الأولى بتحجز وتفضّي الخانة، والتانية بتبعت فورم فاضي. صلّحناها في وحدة «إزاي React بترسم»، ومفيش حاجة بتمنع حد يشيل السطر بكرة.
 
 ~~~tsx src/components/BookingForm.test.tsx
 import { render, screen } from '@testing-library/react'
@@ -2469,69 +2472,21 @@ it('من غير اسم: رسالة مربوطة بالخانة، والمؤشر 
 })
 ~~~
 
-لو طلع عندك أحمر، برسالة «اكتب الاسم الأول» ظاهرة بعد حجز ناجح، فالزرار ناقصه الحماية دي:
+الاتنين أخضر من أول مرة، ودي مش علامة كويسة. في [[BookingForm.tsx]] شيل [[if (e.detail > 1) e.preventDefault()]] وشغّل:
 
-~~~tsx src/components/BookingForm.tsx
-import { useState, type SubmitEvent } from 'react'
-import { focusField } from '../booking'
-import TextField from './TextField'
+~~~text npm test
+   × دوستين ورا بعض: حجز واحد، ومفيش رسالة غلط 400ms
+   ✓ من غير اسم: رسالة مربوطة بالخانة، والمؤشر فيها، ومفيش حجز 79ms
 
-type BookingFormProps = { services: string[]; onBook: (service: string, name: string, phone: string) => void }
-
-export default function BookingForm({ services, onBook }: BookingFormProps) {
-  const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
-  const [service, setService] = useState(services[0])
-  const [hasTried, setHasTried] = useState(false)
-
-  const cleanName = name.trim()
-  const isNameMissing = hasTried && cleanName === ''
-
-  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
-    e.preventDefault()
-    if (cleanName === '') {
-      setHasTried(true)
-      focusField(e.currentTarget, 'name')
-      return
-    }
-    onBook(service, cleanName, phone.trim())
-    setName('')
-    setPhone('')
-    setHasTried(false)
-  }
-
-  return (
-    <form className="booking-form" onSubmit={handleSubmit}>
-      <h2>حجز جديد</h2>
-      <TextField
-        label="الاسم"
-        name="name"
-        value={name}
-        onChange={setName}
-        error={isNameMissing ? 'اكتب الاسم الأول' : undefined}
-      />
-      <TextField label="الموبايل (مش لازم)" name="phone" type="tel" value={phone} onChange={setPhone} />
-      <div className="filters">
-        {services.map((s) => (
-          <button key={s} type="button" className="button" aria-pressed={s === service} onClick={() => setService(s)}>
-            {s}
-          </button>
-        ))}
-      </div>
-      <button
-        className="button strong"
-        onClick={(e) => {
-          if (e.detail > 1) e.preventDefault()
-        }}
-      >
-        احجز
-      </button>
-    </form>
-  )
-}
+expected document not to contain element, found <p
+  class="error"
+  id="_r_0_-note"
+>
+  اكتب الاسم الأول
+</p> instead
 ~~~
 
-[[e.detail]] رقم الدوسة في السلسلة: التانية بـ 2، فبنمنعها تبعت الفورم. و Enter من الكيبورد رقمه مش أكبر من 1، فمبيتأثرش. و [[user.dblClick]] بيعمل السلسلة دي زي الماوس.
+[[user.dblClick]] بيبعت الدوستين بـ [[detail]] 1 و 2، زي الماوس. رجّع السطر.
 
 **«الغي» بتاعة مين؟** عايز تختبر إلغاء كريم. [[getByRole('button', { name: 'الغي' })]] بيقول [[Found multiple elements]]: زرار في كل صف، وفي كل فرع. زي أول درس «queries»: الصف محتاج اسم صاحبه في الزراير.
 
@@ -2614,12 +2569,12 @@ export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCan
 
 ~~~bash
 git add -A
-git commit -m "fix: double booking error, and a name for every row button"
+git commit -m "fix: a name for every row button, and tests for the booking form"
 ~~~
 
 ## ٤. الحجز من الموقع، بسيرفر في إيدك
 
-[[sendBooking]] بتستنى 900ms، وأول محاولة بتفشل. اختبار الحالات محتاج يتحكم في الرد، فـ [[BookVisit]] بياخد [[send]]، ولو مبعتّهاش بيستخدم الحقيقية. مفيش حد غير الاختبار هيبعتها.
+[[sendBooking]] بتستنى 900ms، وأول محاولة بتفشل. اختبار الحالات محتاج يتحكم في الرد، فـ [[BookVisit]] بياخد [[send]]، ولو مبعتّهاش بيستخدم الحقيقية. مفيش حد غير الاختبار هيبعتها. و [[typeof sendBooking]] معناها «نفس نوع الدالة دي»: draft داخل، ورقم ويوم خارجين.
 
 ~~~tsx src/components/BookVisit.tsx
 import { useState, type SubmitEvent } from 'react'
@@ -2633,7 +2588,7 @@ import VisitSummary from './VisitSummary'
 type BookVisitProps = {
   desks: Record<string, DeskData>
   onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
-  send?: (draft: Draft) => Promise<number>
+  send?: typeof sendBooking
 }
 
 export default function BookVisit({ desks, onDeskChange, send = sendBooking }: BookVisitProps) {
@@ -2661,13 +2616,13 @@ export default function BookVisit({ desks, onDeskChange, send = sendBooking }: B
 
     setStatus('sending')
     try {
-      const number = await send(draft)
+      const { number, day } = await send(draft)
       const patient = { name: draft.name.trim(), phone: cleanPhone(draft.phone) }
       onDeskChange(draft.branchId, (old) => ({
         ...old,
         queue: [...old.queue, { number, service: draft.service, hasArrived: false, patient }],
       }))
-      setBooked({ number, day: desk.day })
+      setBooked({ number, day })
       setStatus('typing')
     } catch {
       setStatus('failed')
@@ -2686,7 +2641,7 @@ export default function BookVisit({ desks, onDeskChange, send = sendBooking }: B
         desks={desks}
         selectedId={draft.branchId}
         isLocked={status === 'sending' || booked !== null}
-        onSelect={(branchId) => handleChange({ branchId, service: '' })}
+        onSelect={(branchId) => branchId !== draft.branchId && handleChange({ branchId, service: '' })}
       />
       <div>
         {!booked && <VisitSummary desk={desk} />}
@@ -2710,12 +2665,12 @@ import { render, screen } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
-import type { Draft } from '../booking'
 import { firstDesks } from '../queue'
+import type { sendBooking } from '../server'
 import BookVisit from './BookVisit'
 
 // مكان App: شايل الطوابير، زي الصفحة الحقيقية
-function TestPage({ send }: { send: (draft: Draft) => Promise<number> }) {
+function TestPage({ send }: { send: typeof sendBooking }) {
   const [desks, setDesks] = useState(firstDesks)
 
   return (
@@ -2747,7 +2702,7 @@ it('اختيار الفرع من القايمة بيغيّر الخانة وال
 
 it('حجز كامل: طلب واحد، وتذكرة بالرقم وقدّامك كام', async () => {
   const user = userEvent.setup()
-  const send = vi.fn().mockResolvedValue(27)
+  const send = vi.fn().mockResolvedValue({ number: 27, day: 0 })
   render(<TestPage send={send} />)
 
   await fillForm(user)
@@ -2759,7 +2714,7 @@ it('حجز كامل: طلب واحد، وتذكرة بالرقم وقدّامك 
 
 it('وقت الإرسال: الفورم وقايمة الفروع مقفولين', async () => {
   const user = userEvent.setup()
-  const send = vi.fn(() => new Promise<number>(() => {})) // سيرفر مبيردّش
+  const send = vi.fn(() => new Promise<never>(() => {})) // سيرفر مبيردّش
   render(<TestPage send={send} />)
 
   await fillForm(user)
@@ -2772,7 +2727,7 @@ it('وقت الإرسال: الفورم وقايمة الفروع مقفولين
 
 it('النت قطع: الكلام بيفضل، و«ابعت تاني» بتكمّل', async () => {
   const user = userEvent.setup()
-  const send = vi.fn().mockRejectedValueOnce(new Error('النت قطع')).mockResolvedValueOnce(27)
+  const send = vi.fn().mockRejectedValueOnce(new Error('النت قطع')).mockResolvedValueOnce({ number: 27, day: 0 })
   render(<TestPage send={send} />)
 
   await fillForm(user)
@@ -2944,7 +2899,6 @@ src/booking.test.ts                جديد
 src/format.test.ts                 جديد
 src/queue.test.ts                  جديد
 src/test/setup.ts                  جديد
-src/components/BookingForm.tsx     حماية الدوستين
 src/components/BookingForm.test.tsx  جديد
 src/components/BookingRow.tsx      اسم صاحب الصف في كل زرار
 src/components/BookVisit.tsx       + send
