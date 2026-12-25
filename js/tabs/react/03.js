@@ -419,7 +419,7 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`[[750]]، وبعد ضغطتين لسه [[750]]`, run: R`const ok = () => /(^|\D)750(\D|$)/.test(text('h3')); if (!ok()) return false; await click('main button'); await click('main button'); return ok()` },
-                  { say: R`فاتورة تانية جنبها بحسابها هي: [[120]]`, run: R`const b = await render('Bill', { lines: [{ id: 'a', name: 'أ', price: 50 }, { id: 'b', name: 'ب', price: 70 }] }); return /(^|\D)120(\D|$)/.test(b.textContent)` },
+                  { say: R`فاتورتين بيتحسبوا مع بعض، وكل واحدة بحسابها هي: دي [[120]]`, run: R`const mine = [{ id: 'a', name: 'أ', price: 50 }, { id: 'b', name: 'ب', price: 70 }]; let busy = false; mine[Symbol.iterator] = function* () { for (let i = 0; i < this.length; i++) { yield this[i]; if (!busy) { busy = true; component('Bill')({ lines: [{ id: 'x', name: 'تانية', price: 1000 }] }); busy = false } } }; const b = await render('Bill', { lines: mine }); return /(^|\D)120(\D|$)/.test(b.textContent)` },
                   { say: R`ولو سطورها اتغيرت الإجمالي يتغير معاها: [[30]]، وفاضية [[0]]`, run: R`const b = await render('Bill', { lines: [{ id: 'a', name: 'أ', price: 50 }] }); await b.set({ lines: [{ id: 'a', name: 'أ', price: 30 }] }); if (!/(^|\D)30(\D|$)/.test(b.textContent)) return false; await b.set({ lines: [] }); return /(^|\D)0(\D|$)/.test(b.textContent)` }
                 ],
                 bad: [
@@ -427,6 +427,18 @@ export default function App() {
 const lines = [{ id: 'check', name: 'كشف', price: 300 }, { id: 'clean', name: 'تنضيف', price: 450 }]
 function Bill({ lines }) {
   const [total] = useState(() => { let t = 0; for (const line of lines) t += line.price; return t })
+  return <h3>الإجمالي: {total}</h3>
+}
+export default function App() {
+  const [clicks, setClicks] = useState(0)
+  return <main><Bill lines={lines} /><button onClick={() => setClicks(clicks + 1)}>أي رسمة: {clicks}</button></main>
+}` },
+                  { why: "total لسه برّه وبيتصفّر أول الدالة: الشاشة سليمة، وفاتورتين مع بعض بيكتبوا على بعض", code: R`import { useState } from 'react'
+const lines = [{ id: 'check', name: 'كشف', price: 300 }, { id: 'clean', name: 'تنضيف', price: 450 }]
+let total = 0
+function Bill({ lines }) {
+  total = 0
+  for (const line of lines) total += line.price
   return <h3>الإجمالي: {total}</h3>
 }
 export default function App() {
@@ -478,7 +490,7 @@ export default function App() {
 ~~~
 
 - سطر واحد اتنقل لجوه. [[+=]] زي ما هي، بس على متغير مولود في الرسمة دي.
-- **حل بيعدّي الشروط ومش سليم:** تسيب [[total]] برّه وتكتب [[total = 0]] أول الدالة. الشاشة بتطلع صح، بس فاتورتين بيكتبوا في نفس المتغير، والـ lint بيقول [[Cannot reassign variables declared outside]].` },
+- **حل شكله سليم ومش سليم:** تسيب [[total]] برّه وتكتب [[total = 0]] أول الدالة. الشاشة بتطلع صح، بس كل الفواتير بتكتب في نفس المتغير، والـ lint بيقول [[Cannot reassign variables declared outside]].` },
             { lvl: "تطبيق", t: R`**كود ثابت لكل تذكرة:** كود الإلغاء بيتغير للكل مع كل حجز جديد. خلّي كل تذكرة تاخد كودها مرة واحدة. (من قسم ٤)`,
               done: R`٣ حجوزات جديدة، وكود سلمى زي ما بدأ، ولكل واحد كود مختلف.`,
               work: { react: true, h: 220, file: "App.jsx",
@@ -502,6 +514,7 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`كود سلمى وكود كريم ثابتين بعد ٣ حجوزات`, run: R`const c = () => $$('li b').map(b => b.textContent), a = c(); for (let i = 0; i < 3; i++) await click('main button'); const z = c(); return a.length === 2 && z.length === 5 && a[0] === z[0] && a[1] === z[1]` },
+                  { say: R`تذكرتين بنفس الاسم، وكل واحدة بكودها`, run: R`if (!component('Ticket')) return $$('li b').length === 2; const real = Math.random; let k = 0; Math.random = () => (k = (k + 0.137) % 1); try { const a = await render('Ticket', { name: 'منى' }), b = await render('Ticket', { name: 'منى' }), code = x => (x.textContent.match(/\d{4}/) || [])[0]; return !code(a) && !code(b) || code(a) !== code(b) } finally { Math.random = real }` },
                   { say: R`وكل حجز جديد كوده ٤ أرقام ومختلف`, run: R`const real = Math.random; let k = 0; Math.random = () => (k = (k + 0.137) % 1); try { for (let i = 0; i < 3; i++) await click('main button') } finally { Math.random = real } const z = $$('li b').map(b => b.textContent.trim()).slice(2); return z.length === 3 && z.every(c => /^\d{4}$/.test(c)) && new Set(z).size === 3` },
                   { say: R`الحجز الجديد بيحسب كود لنفسه بس، مش للقدام كمان`, run: R`const real = Math.random; let n = 0; Math.random = () => { n++; return real() }; const calls = []; try { for (let i = 0; i < 4; i++) { n = 0; await click('main button'); calls.push(n) } } finally { Math.random = real } return $$('li').length === 6 && calls[0] === calls[3]` }
                 ],
@@ -1019,7 +1032,8 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`كتبت «أشعة»: العدّاد بيقول [[4]]، ومسحت حرف فبقى [[3]]`, run: R`if (!$('input') || !$('#count')) return false; await type('input', 'أشعة'); if (!/(^|\D)4(\D|$)/.test(text('#count'))) return false; await type('input', 'أشع'); return /(^|\D)3(\D|$)/.test(text('#count'))` },
+                  { say: R`كتبت «أشعة»: العدّاد بيقول [[4]]، ومسحت حرف فبقى [[3]]`, run: R`if (!$('input') || !$('#count')) return false; await type('input', 'أشعة'); if (!/عدد الحروف:? ?4(\D|$)/.test(text('#count'))) return false; await type('input', 'أشع'); return /عدد الحروف:? ?3(\D|$)/.test(text('#count'))` },
+                  { say: R`شاشة تانية زيها بتبدأ فاضية والعدّاد [[0]]`, run: R`await type('input', 'أشعة'); const b = await render('App'); return !!b.querySelector('input') && b.querySelector('input').value === '' && /(^|\D)0(\D|$)/.test(b.querySelector('#count').textContent)` },
                   { say: R`والتقرير ظاهر، ومترسمش ولا مرة زيادة`, run: R`if (!$('#report') || !$('input')) return false; const before = renders('Report'); await type('input', 'أشعة'); return before === 1 && renders('Report') === 1 && !!$('#report')` },
                   { say: R`الملحوظة والتقرير الاتنين جوه [[App]]`, run: R`return $$('main input, input').length === 1 && $$('#report').length === 1 && $$('#report li').length === 2` }
                 ],
@@ -2182,7 +2196,7 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`كتبت اسم ودوست «احجز»: التنبيه ظهر، والاسم فاضل`, run: R`if ($('[role=alert]') || !$('input')) return false; await type('input', 'سلمى'); await click('button'); return !!$('[role=alert]') && $('[role=alert]').textContent.trim().length > 3 && !!$('input') && $('input').value === 'سلمى'` },
+                  { say: R`كتبت اسم ودوست «احجز»: التنبيه ظهر، والاسم فاضل`, run: R`if ($('[role=alert]') || !$('input')) return false; await type('input', 'سلمى'); await click('button'); return !!$('[role=alert]') && $('[role=alert]').textContent.includes('ميعاد') && !!$('input') && $('input').value === 'سلمى'` },
                   { say: R`«تمام»: التنبيه اختفى، والاسم لسه فاضل`, run: R`await type('input', 'كريم'); await click('button'); if (!$('[role=alert]')) return false; await click('button'); return !$('[role=alert]') && $('input').value === 'كريم'` },
                   { say: R`التنبيه فوق الخانة، والزرار اسمه بيتغير`, run: R`const a = text('button'); await click('button'); if (!$('[role=alert]') || !$('input')) return false; return a === 'احجز' && text('button') === 'تمام' && $('[role=alert]').getBoundingClientRect().bottom <= $('input').getBoundingClientRect().top + 4` }
                 ],
@@ -2513,15 +2527,13 @@ export default function App() {
   return <main>{branches.map(name => <button key={name} onClick={() => setBranch(name)}>{name}</button>)}{branches.map(name => <div key={name} hidden={name !== branch}><Note branch={name} /></div>)}</main>
 }`, R`import { useState } from 'react'
 const branches = ['النخيل', 'ورد', 'خطوة']
-const saved = {}
 function Note({ branch }) {
-  const [text, setText] = useState(() => saved[branch] ?? '')
-  function handleChange(e) { saved[branch] = e.target.value; setText(e.target.value) }
-  return <p><label>ملحوظة {branch}: <input value={text} onChange={handleChange} /></label></p>
+  const [notes, setNotes] = useState({})
+  return <p><label>ملحوظة {branch}: <input value={notes[branch] ?? ''} onChange={e => setNotes(old => ({ ...old, [branch]: e.target.value }))} /></label></p>
 }
 export default function App() {
   const [branch, setBranch] = useState('النخيل')
-  return <main>{branches.map(name => <button key={name} onClick={() => setBranch(name)}>{name}</button>)}<Note key={branch} branch={branch} /></main>
+  return <main>{branches.map(name => <button key={name} onClick={() => setBranch(name)}>{name}</button>)}<Note branch={branch} /></main>
 }`] },
               sol: R`~~~react 230 App.jsx
 import { useState } from 'react'
