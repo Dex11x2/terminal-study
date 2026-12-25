@@ -3802,7 +3802,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`الـ [[id]] في HTML زي اسم الشارع: واحد في الصفحة كلها. والـ component زي قالب بيتكرر. الاتنين مينفعوش سوا إلا لو كل نسخة خدت id بتاعها.`,
-            how: R`React بتبني الـ id من مكان الـ component في الشجرة، مش من عدّاد. عشان كده بيفضل زي ما هو مع كل رسمة، وبيطلع نفسه على السيرفر وفي المتصفح.`,
+            how: R`React بتعمل الـ id مرة وبتحفظه مع النسخة، زي الـ state، فبيفضل زي ما هو مع كل رسمة. ولو الصفحة اترسمت على السيرفر الأول، بتبنيه من مكان الـ component في الشجرة، فبيطلع نفسه في المتصفح.`,
             when: R`[[htmlFor]] و [[aria-describedby]] و [[aria-labelledby]]، و [[name]] لمجموعة radio بتتكرر. لو الـ label يقدر يلف الخانة ومفيش وصف، مش محتاجها.`,
             mistakes: R`id مكتوب بالإيد جوه component (المشكلة). و [[useId]] كـ [[key]] في قايمة (قسم ٤). و [[ariaLabel]] بدل [[aria-label]] (قسم ٣). ورسالة غلط بلون أحمر بس، من غير ربط (قسم ٢).`
           },
@@ -3938,7 +3938,8 @@ export default function App() {
 ~~~
 
 ~~~text الـ Console
-Invalid aria prop $__btaria-labeledby$__bt on <input> tag.
+Invalid aria prop $__btaria-labeledby$__bt
+on <input> tag.
 Invalid ARIA attribute $__btariaLabel$__bt.
 Did you mean $__btaria-label$__bt?
 ~~~
@@ -3972,7 +3973,7 @@ export default function App() {
 }
 ~~~
 
-العدّاد id جديد **مع كل حرف**، لأنه تغيير جوه الرسم. ولو حفظته في state بيفضل فيه مشكلة أكبر: لما الصفحة تترسم على السيرفر الأول، ترتيب العدّ في المتصفح ممكن يختلف، فالـ HTML اللي وصل فيه id، والمتصفح مستني غيره. [[useId]] بتتحسب من المكان في الشجرة، والشجرة واحدة في الناحيتين. (السيرفر في درس «SSR و hydration».)
+العدّاد id جديد **مع كل حرف**، لأنه تغيير جوه الرسم. ولو حفظته في state بيفضل فيه مشكلة أكبر: لما الصفحة تترسم على السيرفر الأول، ترتيب العدّ في المتصفح ممكن يختلف، فالـ HTML اللي وصل فيه id، والمتصفح مستني غيره. [[useId]] ساعتها بتتبني من مكان الـ component في الشجرة، والشجرة واحدة في الناحيتين. (السيرفر في درس «SSR و hydration».)
 
 **متستخدمهاش** كـ [[key]] في قايمة، ولا كمفتاح لبيانات متخزنة: الاتنين بيتاخدوا من البيانات نفسها.
 
@@ -3995,7 +3996,8 @@ export default function App() {
 لوحة متقسّمة بين فريقين، وكل فريق بينزّل React بتاعته: كل نسخة بتبدأ العدّ من الأول، فالـ ids بتتكرر. الحل [[identifierPrefix]]: كلمة قبل كل id في التطبيق ده.
 
 ~~~jsx main.jsx
-createRoot(document.querySelector('#menu'), { identifierPrefix: 'menu-' }).render(<Menu />)
+const box = document.querySelector('#menu')
+createRoot(box, { identifierPrefix: 'menu-' }).render(<Menu />)
 ~~~
 
 ### العدّ بيثبت
@@ -4524,6 +4526,806 @@ export default function App() {
           ],
           sol: R`كل كلمة فتحت خانتها. وفي Accessibility الـ [[Name]] هي كلام الـ label، والـ [[Description]] هي السطر الصغير. لو [[Name]] فاضية، يبقى الربط مش شغال مهما كان الشكل سليم.`,
           ref: [{ t: "React: useId", url: "https://react.dev/reference/react/useId" }, { t: "React: Invalid ARIA Prop Warning", url: "https://react.dev/warnings/invalid-aria-prop" }, { t: "React: createRoot (identifierPrefix)", url: "https://react.dev/reference/react-dom/client/createRoot" }, { t: "MDN: aria-describedby", url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-describedby" }, { t: "WAI: Form notifications", url: "https://www.w3.org/WAI/tutorials/forms/notifications/" }]
+        },
+        {
+          cmd: "visual states",
+          title: "فكّر في حالات الشاشة الأول: declarative بدل ما تأمر كل زرار",
+          learn: R`تعدّ حالات أي شاشة قبل ما تكتب كود، وتعرف إيه اللي بينقل من واحدة للتانية، وتمسكهم بـ state واحدة، وترسم كل الحالات جنب بعض عشان تلاقي اللي نسيتها.`,
+          out: R`فورم بخمس حالات مرسومين في صفحة واحدة، وعمره ما بيقول «تم» و«النت قطع» مع بعض.`,
+          pre: [{ to: "react/UI = f(state)", why: R`الشاشة نتيجة الـ state` }, { to: "react/conditional rendering", why: R`[[&&]] و [[return]] بدري` }, { to: "react/controlled input", why: R`قيمة الخانة في الـ state` }],
+          desc: R`أي فورم بيبعت حاجة ليه حالات: فاضي، وبيتكتب فيه، وبيتبعت، وفشل، وتم. المصمم بيرسمهم كلهم، والكود غالبًا بيكتشفهم واحدة واحدة من الشكاوي. الدرس ده بيمشي من الحالات للكود، في ٤ خطوات بتعملهم مع أي شاشة.`,
+          example: R`const [status, setStatus] = useState('typing')
+
+async function handleSubmit(e) {
+  e.preventDefault()
+  setStatus('sending')
+  const ok = await book(phone)
+  setStatus(ok ? 'done' : 'failed')
+}
+
+if (status === 'done') return <p>حجزك تم</p>`,
+          try: R`في صندوق الخطوة الأولى زوّد حالة [['closed']] («الحجز قفل النهارده») في [[statuses]]. لازم تلمس كام مكان في [[BookingForm]]؟`,
+          flag: "script",
+          deep: {
+            why: R`لما الكود بيأمر العناصر واحد واحد، كل حالة جديدة لازم تفتكر كل اللي قبلها: تخفي ده، وترجّع ده. ولما الكود بيوصف الحالة، React هي اللي بتحسب إيه اتغيّر.`,
+            how: R`الـ [[status]] قيمة واحدة، فحالتين مع بعض مستحيلين. الـ component بيرسم حسبها، والـ handlers مبيلمسوش الشاشة: بيقولوا «بقينا في حالة كذا».`,
+            when: R`أي شاشة فيها انتظار أو فشل: حجز، دفع، رفع ملف، بحث. لو الشاشة ليها حالتين بس (مفتوح ومقفول)، boolean كفاية.`,
+            mistakes: R`boolean لكل حالة، فتطلع تركيبات ملهاش معنى (الخطوة ٣). و state لحاجة بتتحسب من غيرها (الخطوة ٣). وحالة «فشل» من غير طريق رجوع (الخطوة ٢). وتنسى حالة «فاضي» (الخطوة ١).`
+          },
+          teach: R`## المشكلة: «حجزك تم»، وتحتها «النت قطع»
+
+ده فورم من غير React. السيرفر الوهمي بيرفض أول محاولة. دوس «احجز»، استنى الرسالة، ودوس تاني:
+
+~~~live 210 دوس احجز مرتين
+<form id="form">
+  <label>الموبايل <input id="phone"></label>
+  <button id="send">احجز</button>
+</form>
+<p id="wait" hidden>بنبعت…</p>
+<p id="error" hidden>النت قطع. جرّب تاني</p>
+<p id="done" hidden>حجزك تم</p>
+<script>
+  const $ = id => document.getElementById(id)
+  let tries = 0
+  $('form').onsubmit = e => {
+    e.preventDefault()
+    $('phone').disabled = true
+    $('send').disabled = true
+    $('wait').hidden = false
+    setTimeout(() => {
+      $('phone').disabled = false
+      $('send').disabled = false
+      $('wait').hidden = true
+      tries += 1
+      if (tries === 1) {
+        $('error').hidden = false
+      } else {
+        $('form').hidden = true
+        $('done').hidden = false
+      }
+    }, 700)
+  }
+</script>
+~~~
+
+الشاشة بتقول الجملتين مع بعض. الناقص سطر: [[$('error').hidden = true]] مع كل محاولة جديدة. بس المشكلة مش السطر ده. المشكلة إن كل حالة لازم تنضّف ورا كل اللي قبلها، وانت لازم تفتكر.
+
+---
+
+## أوامر، ولا وصف؟
+
+الأسلوب اللي فوق اسمه imperative: بتأمر كل عنصر «اظهر، استخبى، اتقفل». و React بتشتغل declarative: بتوصف شكل كل حالة، وبتقول إحنا في أنهي واحدة.
+
+جرّبنا الفرق: كتبنا نفس الفورم بالطريقتين بـ ٣ حالات (كتابة، إرسال، فشل)، وبعدين زوّدنا الرابعة: «تم» وزرار «حجز تاني».
+
+| زوّدنا إيه | أوامر DOM | React |
+|---|---|---|
+| عناصر في الصفحة | 2 (مستخبيين من الأول) | سطر [[return]] للحالة |
+| أوامر إظهار وإخفاء ومسح | **7، في دالتين** | **0** |
+| تغيير في الإرسال | فرع [[else]] | كلمة: [['typing']] بقت [['done']] |
+
+وكل حالة خامسة هتزوّد أوامر في الأربعة اللي قبلها.
+
+---
+
+## الخطوة ١: عدّ الحالات، وارسمهم
+
+قبل أي handler، اكتب component بياخد [[status]] وبيرسم شكلها. من غير سيرفر ومن غير إرسال. وارسم الحالات كلها جنب بعض:
+
+~~~react 480 أنهي حالة شكلها غلط؟ App.jsx
+const statuses = ['empty', 'typing', 'sending', 'failed', 'done']
+
+function BookingForm({ status }) {
+  if (status === 'done') return <p>حجزك تم. هنكلمك قبل دورك.</p>
+  const phone = status === 'empty' ? '' : '0100 000 0009'
+  return (
+    <form>
+      <fieldset disabled={status === 'sending'}>
+        <label>الموبايل <input value={phone} readOnly /></label>{' '}
+        <button>احجز</button>
+      </fieldset>
+      {status === 'sending' && <p role="status">بنبعت…</p>}
+      {status === 'failed' && <p role="alert">النت قطع. رقمك لسه مكتوب، جرّب تاني.</p>}
+    </form>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      {statuses.map(s => (
+        <section key={s}>
+          <h4>{s}</h4>
+          <BookingForm status={s} />
+        </section>
+      ))}
+    </main>
+  )
+}
+~~~
+
+بص على [[empty]]: الخانة فاضية، و«احجز» **مفتوح**. دي الحالة اللي بتتنسي، ومش هتشوفها إلا لو رسمتها. الحل: [[<button disabled={status === 'empty'}>]]. جرّبه في الصندوق.
+
+[[<fieldset disabled>]] بيقفل كل اللي جواه مرة واحدة.
+
+الصفحة دي بتفضل معاك: اسمها living styleguide، وأي حد في الفريق يفتحها يشوف كل الأشكال من غير ما يقطع النت.
+
+---
+
+## الخطوة ٢: مين بينقل من حالة لحالة؟
+
+| من | لـ | اللي حصل | مين |
+|---|---|---|---|
+| empty | typing | أول حرف | المستخدم |
+| typing | empty | مسح كل الحروف | المستخدم |
+| typing | sending | داس «احجز» | المستخدم |
+| sending | done | السيرفر قال تمام | **الكمبيوتر** |
+| sending | failed | النت قطع | **الكمبيوتر** |
+| failed | sending | جرّب تاني | المستخدم |
+| done | empty | «حجز تاني» | المستخدم |
+
+المستخدم بيوصلك بـ event handler، والكمبيوتر بـ [[await]] أو timer. اقرا الجدول بالعرض: **أي حالة مفيش صف بيخرج منها، المستخدم بيتحبس فيها**. الفشل من غير «جرّب تاني» أشهرهم.
+
+---
+
+## الخطوة ٣: أقل state ممكنة
+
+أول فكرة بتيجي: [[isEmpty]]، [[isTyping]]، [[isSending]]، [[isFailed]]، [[isDone]]. خمس booleans يعني ٣٢ تركيبة، و ٥ منهم بس ليهم معنى. اسأل عن كل واحدة:
+
+- **بتتناقض مع غيرها؟** [[isSending]] و [[isDone]] مينفعوش سوا، يبقوا كلمة واحدة: [[status]].
+- **بتتحسب من غيرها؟** «فاضي» هي [[phone === '']]. متتحفظش.
+
+الباقي اتنين:
+
+~~~jsx App.jsx
+const [phone, setPhone] = useState('')
+const [status, setStatus] = useState('typing') // sending, failed, done
+~~~
+
+---
+
+## الخطوة ٤: وصّل
+
+الجدول بتاع الخطوة ٢ بقى سطور: كل صف [[setStatus]]. نفس تجربة الأول، مرتين:
+
+~~~react 210 فشل، وبعده تم App.jsx
+import { useState } from 'react'
+import { book } from './server'
+
+export default function App() {
+  const [phone, setPhone] = useState('')
+  const [status, setStatus] = useState('typing')
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setStatus('sending')
+    const ok = await book(phone)
+    setStatus(ok ? 'done' : 'failed')
+  }
+
+  function handleAgain() {
+    setPhone('')
+    setStatus('typing')
+  }
+
+  if (status === 'done') {
+    return <p>حجزك تم. <button autoFocus onClick={handleAgain}>حجز تاني</button></p>
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <fieldset disabled={status === 'sending'}>
+        <label>الموبايل <input value={phone} onChange={e => setPhone(e.target.value)} /></label>{' '}
+        <button disabled={phone === ''}>احجز</button>
+      </fieldset>
+      {status === 'sending' && <p role="status">بنبعت…</p>}
+      {status === 'failed' && <p role="alert">النت قطع. رقمك لسه مكتوب، جرّب تاني.</p>}
+    </form>
+  )
+}
+//// server.js
+let tries = 0
+
+export async function book(phone) {
+  await new Promise(resolve => setTimeout(resolve, 700))
+  tries += 1
+  console.log('السيرفر:', phone, tries === 1 ? 'مرفوض' : 'اتسجل')
+  return tries > 1
+}
+~~~
+
+مفيش سطر بيخفي رسالة الفشل. الحالة بقت [['sending']]، فالرسالة مش موصوفة فيها، فاختفت. والضغطة التانية وهو بيبعت مبتوصلش: الـ fieldset مقفول.
+
+«تم» شالت الفورم كله، والمؤشر كان جواه. [[autoFocus]] على «حجز تاني» بيحط المستخدم اللي على الكيبورد في مكان معروف.
+
+---
+
+## الخلاصة
+
+1. **عدّ** الحالات اللي المستخدم هيشوفها، وارسمها جنب بعض.
+2. **اكتب** اللي بينقل بينهم، واتأكد إن كل حالة ليها مخرج.
+3. **امسكهم** بأقل state: كلمة واحدة للحالة، واللي بيتحسب ميتحفظش.
+4. **وصّل** كل نقلة بـ [[setStatus]].
+
+الـ docs بتعدّهم خمسة، لأن بتكتب الـ state الأول وبعدين تشيل الزيادة. لو الحالات كترت والنقلات اتشعبت، فيه أداة بتجمعهم في مكان واحد: درس «useReducer».`,
+          lines: [
+            R`حالة الشاشة كلمة واحدة، وبتبدأ بالكتابة.`,
+            R`الإرسال فيه انتظار.`,
+            R`المتصفح ميعيدش تحميل الصفحة.`,
+            R`بقينا بنبعت: الزرار بيتقفل من الوصف.`,
+            R`استنى السيرفر.`,
+            R`تم أو فشل، ومفيش احتمال تالت ولا الاتنين.`,
+            R`قفلة الدالة.`,
+            R`شكل حالة «تم»: بدل الفورم كله.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**عدّ على الورق:** خانة «كود خصم» وزرار «طبّق». السيرفر بيقول الكود سليم وخصمه كام، أو منتهي، أو مش موجود، والنت ممكن يقطع. ولو اتطبق، العميل يقدر يشيله. اكتب جدولين: الحالات (المستخدم شايف إيه في كل واحدة)، والنقلات (مين، وبإيه). وبعدهم سطور [[useState]]. (من الخطوة ١ و ٢ و ٣)`,
+              done: R`كل حالة ليها صف بيخرج منها، ومفيش state بتتحسب من غيرها.`,
+              sol: R`| الحالة | المستخدم شايف |
+|---|---|
+| فاضي | خانة، و«طبّق» مقفول |
+| بيكتب | خانة، و«طبّق» مفتوح |
+| بيتأكد | الخانة مقفولة و«بنتأكد…» |
+| مرفوض | الخانة مفتوحة والكود فيها، وسبب: منتهي، مش موجود، النت قطع |
+| متطبّق | «خصم 20%» وزرار «شيله» |
+
+| من | لـ | مين |
+|---|---|---|
+| فاضي | بيكتب | المستخدم كتب |
+| بيكتب | بيتأكد | المستخدم داس «طبّق» |
+| بيتأكد | متطبّق أو مرفوض | الكمبيوتر: رد السيرفر |
+| مرفوض | بيكتب | المستخدم غيّر الكود |
+| متطبّق | فاضي | المستخدم داس «شيله» |
+
+~~~react 130 نسخة مصغّرة App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [code, setCode] = useState('')
+  const [status, setStatus] = useState('typing') // checking, rejected, applied
+  const [reason, setReason] = useState('')
+
+  function handleApply() {
+    if (code === 'EID20') return setStatus('applied')
+    setReason('الكود ده مش موجود')
+    setStatus('rejected')
+  }
+
+  if (status === 'applied') {
+    return <p>خصم 20% <button onClick={() => { setCode(''); setStatus('typing') }}>شيله</button></p>
+  }
+  return (
+    <main>
+      <label>كود الخصم <input value={code} onChange={e => { setCode(e.target.value); setStatus('typing') }} /></label>{' '}
+      <button disabled={code === ''} onClick={handleApply}>طبّق</button>
+      {status === 'rejected' && <p role="alert">{reason}</p>}
+    </main>
+  )
+}
+~~~
+
+- «فاضي» مش [[status]]: هي [[code === '']].
+- «منتهي» و«مش موجود» و«النت قطع» **حالة واحدة** بتلات أسباب: الشكل واحد والكلام بيختلف. لو «النت قطع» ليه زرار «جرّب تاني» لوحده، ساعتها يبقى حالة.
+- النسخة دي من غير سيرفر، فمفيهاش «بيتأكد». جرّب [[EID20]] وأي كود تاني.
+- **اللي بيتنسي:** «مرفوض ← بيكتب». من غيره «الكود مش موجود» بتفضل ظاهرة وهو بيكتب كود جديد.` },
+            { lvl: "سريع", t: R`**٣ booleans بيكدبوا:** أول إرسال بيفشل، والتاني بينجح، والشاشة بتقول الاتنين. و«احجز» بيشتغل وهو بيبعت. حوّلهم لـ [[status]] واحدة. (من الخطوة ٣ و ٤)`,
+              done: R`في أي لحظة جملة واحدة بس على الشاشة، والسيرفر بيتنادى مرة لكل محاولة.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { book } from './server'
+
+export default function App() {
+  const [isSending, setIsSending] = useState(false)
+  const [isFailed, setIsFailed] = useState(false)
+  const [isDone, setIsDone] = useState(false)
+
+  async function handleClick() {
+    setIsSending(true)
+    const ok = await book()
+    setIsSending(false)
+    if (ok) setIsDone(true)
+    else setIsFailed(true)
+  }
+
+  return (
+    <main>
+      <button onClick={handleClick}>احجز</button>
+      {isSending && <p className="note">بنبعت…</p>}
+      {isFailed && <p className="note">النت قطع. جرّب تاني</p>}
+      {isDone && <p className="note">حجزك تم</p>}
+    </main>
+  )
+}
+//// server.js
+export let calls = 0
+
+export async function book() {
+  calls += 1
+  const isFirst = calls === 1
+  await new Promise(resolve => setTimeout(resolve, 200))
+  return !isFirst
+}`,
+                checks: [
+                  { say: R`وهو بيبعت: «بنبعت» لوحدها، و ٣ ضغطات نداء واحد للسيرفر`, run: R`if (!$('button')) return false; await click('button'); const one = text().includes('بنبعت'); if ($('button')) await click('button'); if ($('button')) await click('button'); await wait(20); return one && exports('server').calls === 1` },
+                  { say: R`فشل: «النت قطع» لوحدها، والزرار رجع يشتغل`, run: R`if (!$('button')) return false; await click('button'); const ok = await until(() => text().includes('النت قطع')); return ok && !text().includes('بنبعت') && !!$('button') && !$('button').disabled` },
+                  { say: R`المحاولة التانية: أول ما بعت، رسالة الفشل راحت`, run: R`if (!$('button')) return false; await click('button'); await until(() => text().includes('النت قطع')); await wait(20); await click('button'); await wait(20); return text().includes('بنبعت') && !text().includes('النت قطع')` },
+                  { say: R`نجحت: «حجزك تم» من غير «النت قطع» ولا «بنبعت»`, run: R`if (!$('button')) return false; await click('button'); await until(() => text().includes('النت قطع')); await wait(20); await click('button'); const ok = await until(() => text().includes('حجزك تم')); return ok && !text().includes('النت قطع') && !text().includes('بنبعت')` }
+                ],
+                bad: [
+                  { why: "زوّد setIsFailed(false) في النجاح بس: وهو بيبعت الرسالتين مع بعض", code: R`import { useState } from 'react'
+import { book } from './server'
+export default function App() {
+  const [isSending, setIsSending] = useState(false), [isFailed, setIsFailed] = useState(false), [isDone, setIsDone] = useState(false)
+  async function handleClick() { setIsSending(true); const ok = await book(); setIsSending(false); if (ok) { setIsDone(true); setIsFailed(false) } else setIsFailed(true) }
+  return <main><button disabled={isSending} onClick={handleClick}>احجز</button>{isSending && <p>بنبعت…</p>}{isFailed && <p>النت قطع. جرّب تاني</p>}{isDone && <p>حجزك تم</p>}</main>
+}
+//// server.js
+export let calls = 0
+export async function book() { calls += 1; const isFirst = calls === 1; await new Promise(resolve => setTimeout(resolve, 200)); return !isFirst }` },
+                  { why: "status من غير قفل الزرار: ٣ ضغطات ٣ نداءات", code: R`import { useState } from 'react'
+import { book } from './server'
+export default function App() {
+  const [status, setStatus] = useState('idle')
+  async function handleClick() { setStatus('sending'); setStatus(await book() ? 'done' : 'failed') }
+  return <main><button onClick={handleClick}>احجز</button>{status === 'sending' && <p>بنبعت…</p>}{status === 'failed' && <p>النت قطع. جرّب تاني</p>}{status === 'done' && <p>حجزك تم</p>}</main>
+}
+//// server.js
+export let calls = 0
+export async function book() { calls += 1; const isFirst = calls === 1; await new Promise(resolve => setTimeout(resolve, 200)); return !isFirst }` },
+                  { why: "الزرار بيتقفل في أي حالة غير الأولى: الفشل ملوش مخرج", code: R`import { useState } from 'react'
+import { book } from './server'
+export default function App() {
+  const [status, setStatus] = useState('idle')
+  async function handleClick() { setStatus('sending'); setStatus(await book() ? 'done' : 'failed') }
+  return <main><button disabled={status !== 'idle'} onClick={handleClick}>احجز</button>{status === 'sending' && <p>بنبعت…</p>}{status === 'failed' && <p>النت قطع. جرّب تاني</p>}{status === 'done' && <p>حجزك تم</p>}</main>
+}
+//// server.js
+export let calls = 0
+export async function book() { calls += 1; const isFirst = calls === 1; await new Promise(resolve => setTimeout(resolve, 200)); return !isFirst }` },
+                  { why: "«بنبعت» اتنست: status اتغيّرت بعد الرد بس", code: R`import { useState } from 'react'
+import { book } from './server'
+export default function App() {
+  const [status, setStatus] = useState('idle')
+  async function handleClick() { const ok = await book(); setStatus(ok ? 'done' : 'failed') }
+  return <main><button disabled={status === 'sending'} onClick={handleClick}>احجز</button>{status === 'sending' && <p>بنبعت…</p>}{status === 'failed' && <p>النت قطع. جرّب تاني</p>}{status === 'done' && <p>حجزك تم</p>}</main>
+}
+//// server.js
+export let calls = 0
+export async function book() { calls += 1; const isFirst = calls === 1; await new Promise(resolve => setTimeout(resolve, 200)); return !isFirst }` }
+                ],
+                also: [R`import { useState } from 'react'
+import { book } from './server'
+const notes = { sending: 'بنبعت…', failed: 'النت قطع. جرّب تاني', done: 'حجزك تم' }
+export default function App() {
+  const [status, setStatus] = useState(null)
+  const handleClick = () => {
+    if (status === 'sending') return
+    setStatus('sending')
+    book().then(ok => setStatus(ok ? 'done' : 'failed'))
+  }
+  return <main>{status !== 'done' && <button aria-disabled={status === 'sending'} onClick={handleClick}>احجز</button>}<p role="status">{notes[status]}</p></main>
+}
+//// server.js
+export let calls = 0
+export async function book() { calls += 1; const isFirst = calls === 1; await new Promise(resolve => setTimeout(resolve, 200)); return !isFirst }`] },
+              sol: R`~~~react 160 App.jsx
+import { useState } from 'react'
+import { book } from './server'
+
+export default function App() {
+  const [status, setStatus] = useState('idle') // sending, failed, done
+
+  async function handleClick() {
+    setStatus('sending')
+    const ok = await book()
+    setStatus(ok ? 'done' : 'failed')
+  }
+
+  return (
+    <main>
+      <button disabled={status === 'sending'} onClick={handleClick}>احجز</button>
+      {status === 'sending' && <p role="status">بنبعت…</p>}
+      {status === 'failed' && <p role="alert">النت قطع. جرّب تاني</p>}
+      {status === 'done' && <p>حجزك تم</p>}
+    </main>
+  )
+}
+//// server.js
+export let calls = 0
+
+export async function book() {
+  calls += 1
+  const isFirst = calls === 1
+  await new Promise(resolve => setTimeout(resolve, 200))
+  return !isFirst
+}
+~~~
+
+- ٤ سطور [[set…(true)]] و [[set…(false)]] بقوا ٢، ومفيش سطر «نضّف ورا القديم».
+- **التصليح السريع** (تزوّد [[setIsFailed(false)]]) بيشيل العرض ده، ويسيب الباب مفتوح للي بعده: كل boolean جديد محتاج يتصفّر في كل مكان.
+- [[disabled={status !== 'idle'}]] بيحبس المستخدم في الفشل. الشرط على الحالة اللي عايز تقفل فيها، مش على كل اللي غيرها.` },
+            { lvl: "تطبيق", t: R`**عدّل واحفظ، من غير أوامر:** الكود ده شغال، بس ماشي ورا العناصر واحد واحد، ولو زوّدت خانة هتزوّد ٤ أوامر. حوّله لـ state: «عدّل» بيبدّل الكلام لخانتين، و«احفظ» بيرجّعه كلام، والعنوان بيتحدّث وانت بتكتب. (من «أوامر، ولا وصف؟» والخطوة ٣)`,
+              done: R`مفيش [[document]] ولا [[.style]] في الكود، والشاشة بتعمل نفس اللي كانت بتعمله.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`export default function App() {
+  const $ = id => document.getElementById(id)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    if ($('toggle').textContent === 'عدّل') {
+      $('toggle').textContent = 'احفظ'
+      $('nameText').style.display = 'none'
+      $('nameInput').style.display = 'inline'
+      $('jobText').style.display = 'none'
+      $('jobInput').style.display = 'inline'
+    } else {
+      $('toggle').textContent = 'عدّل'
+      $('nameText').style.display = 'inline'
+      $('nameInput').style.display = 'none'
+      $('jobText').style.display = 'inline'
+      $('jobInput').style.display = 'none'
+    }
+  }
+
+  function handleName(e) {
+    $('nameText').textContent = e.target.value
+    $('hello').textContent = 'أهلًا د. ' + e.target.value
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p>الاسم: <b id="nameText">منى</b><input id="nameInput" defaultValue="منى" style={{ display: 'none' }} onInput={handleName} /></p>
+      <p>التخصص: <b id="jobText">أسنان</b><input id="jobInput" defaultValue="أسنان" style={{ display: 'none' }} onInput={e => { $('jobText').textContent = e.target.value }} /></p>
+      <button id="toggle">عدّل</button>
+      <h4 id="hello">أهلًا د. منى</h4>
+    </form>
+  )
+}`,
+                checks: [
+                  { say: R`في الأول: كلام من غير خانات، والزرار «عدّل»`, run: R`const code = src.replace(/\/\/.*$/gm, ''); const seen = $$('input').filter(i => i.getClientRects().length); return !/document|\.style\b|textContent/.test(code) && seen.length === 0 && text('form').includes('منى') && text('form').includes('أسنان') && text('button').trim() === 'عدّل'` },
+                  { say: R`«عدّل»: خانتين فيهم القيم، والزرار «احفظ»`, run: R`const code = src.replace(/\/\/.*$/gm, ''); if (/document|\.style\b|textContent/.test(code) || !$('button')) return false; await click('button'); await wait(20); const seen = $$('input').filter(i => i.getClientRects().length); return seen.length === 2 && seen[0].value === 'منى' && seen[1].value === 'أسنان' && text('button').trim() === 'احفظ'` },
+                  { say: R`العنوان بيمشي مع الكتابة قبل الحفظ`, run: R`const code = src.replace(/\/\/.*$/gm, ''); if (/document|\.style\b|textContent/.test(code) || !$('button')) return false; await click('button'); await wait(20); const i = $$('input').filter(x => x.getClientRects().length)[0]; if (!i) return false; await type(i, 'سلمى علي'); return text('h4').includes('سلمى علي') && $$('input').includes(i) && i.value === 'سلمى علي'` },
+                  { say: R`«احفظ»: رجع كلام بالقيم الجديدة، وفتحته تاني لقيتها`, run: R`const code = src.replace(/\/\/.*$/gm, ''); if (/document|\.style\b|textContent/.test(code) || !$('button')) return false; await click('button'); await wait(20); const vis = () => $$('input').filter(x => x.getClientRects().length); if (vis().length !== 2) return false; await type(vis()[0], 'سلمى'); await type(vis()[1], 'تقويم'); await click('button'); await wait(20); const ok = vis().length === 0 && text('form').includes('تقويم') && text('h4').includes('سلمى'); await click('button'); await wait(20); return ok && vis()[0].value === 'سلمى' && vis()[1].value === 'تقويم'` }
+                ],
+                bad: [
+                  { why: "الخانات uncontrolled: العنوان واقف لحد الحفظ", code: R`import { useState } from 'react'
+export default function App() {
+  const [person, setPerson] = useState({ name: 'منى', job: 'أسنان' }), [isEditing, setIsEditing] = useState(false)
+  function handleSubmit(e) { e.preventDefault(); if (isEditing) setPerson(Object.fromEntries(new FormData(e.currentTarget))); setIsEditing(!isEditing) }
+  return <form onSubmit={handleSubmit}><p>الاسم: {isEditing ? <input name="name" defaultValue={person.name} /> : <b>{person.name}</b>}</p><p>التخصص: {isEditing ? <input name="job" defaultValue={person.job} /> : <b>{person.job}</b>}</p><button>{isEditing ? 'احفظ' : 'عدّل'}</button><h4>أهلًا د. {person.name}</h4></form>
+}` },
+                  { why: "العنوان state لوحده: اتنسى في الكتابة", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('منى'), [job, setJob] = useState('أسنان'), [hello] = useState('أهلًا د. منى'), [isEditing, setIsEditing] = useState(false)
+  return <form onSubmit={e => { e.preventDefault(); setIsEditing(!isEditing) }}><p>الاسم: {isEditing ? <input value={name} onChange={e => setName(e.target.value)} /> : <b>{name}</b>}</p><p>التخصص: {isEditing ? <input value={job} onChange={e => setJob(e.target.value)} /> : <b>{job}</b>}</p><button>{isEditing ? 'احفظ' : 'عدّل'}</button><h4>{hello}</h4></form>
+}` },
+                  { why: "خانة واحدة بس في وضع التعديل", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('منى'), [isEditing, setIsEditing] = useState(false)
+  return <form onSubmit={e => { e.preventDefault(); setIsEditing(!isEditing) }}><p>الاسم: {isEditing ? <input value={name} onChange={e => setName(e.target.value)} /> : <b>{name}</b>}</p><p>التخصص: <b>أسنان</b></p><button>{isEditing ? 'احفظ' : 'عدّل'}</button><h4>أهلًا د. {name}</h4></form>
+}` },
+                  { why: "الأوامر زي ما هي، والاسم بس بقى state", code: R`import { useState } from 'react'
+export default function App() {
+  const [name, setName] = useState('منى'), [isEditing, setIsEditing] = useState(false)
+  function handleSubmit(e) { e.preventDefault(); setIsEditing(!isEditing); document.getElementById('job').style.display = isEditing ? 'none' : 'inline' }
+  return <form onSubmit={handleSubmit}><p>الاسم: {isEditing ? <input value={name} onChange={e => setName(e.target.value)} /> : <b>{name}</b>}</p><p>التخصص: <b>أسنان</b><input id="job" defaultValue="أسنان" style={{ display: 'none' }} /></p><button>{isEditing ? 'احفظ' : 'عدّل'}</button><h4>أهلًا د. {name}</h4></form>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const rows = [['name', 'الاسم'], ['job', 'التخصص']]
+export default function App() {
+  const [person, setPerson] = useState({ name: 'منى', job: 'أسنان' })
+  const [mode, setMode] = useState('view')
+  return (
+    <form onSubmit={e => { e.preventDefault(); setMode(mode === 'view' ? 'edit' : 'view') }}>
+      {rows.map(([key, label]) => (
+        <p key={key}><label>{label}: {mode === 'edit' ? <input value={person[key]} onChange={e => setPerson({ ...person, [key]: e.target.value })} /> : <b>{person[key]}</b>}</label></p>
+      ))}
+      <button type="submit">{mode === 'edit' ? 'احفظ' : 'عدّل'}</button>
+      <h4>أهلًا د. {person.name}</h4>
+    </form>
+  )
+}`] },
+              sol: R`~~~react 200 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [isEditing, setIsEditing] = useState(false)
+  const [name, setName] = useState('منى')
+  const [job, setJob] = useState('أسنان')
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    setIsEditing(!isEditing)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الاسم: {isEditing
+        ? <input value={name} onChange={e => setName(e.target.value)} />
+        : <b>{name}</b>}
+      </label></p>
+      <p><label>التخصص: {isEditing
+        ? <input value={job} onChange={e => setJob(e.target.value)} />
+        : <b>{job}</b>}
+      </label></p>
+      <button>{isEditing ? 'احفظ' : 'عدّل'}</button>
+      <h4>أهلًا د. {name}</h4>
+    </form>
+  )
+}
+~~~
+
+- الشاشة ليها حالتين: عرض وتعديل. boolean كفاية.
+- الـ ١٣ أمر اختفوا. كل سطر في الـ JSX بيجاوب لوحده: «في الحالة دي أبقى إيه؟».
+- العنوان محسوب من [[name]]، فمحدش محتاج يفتكر يحدّثه.
+- كلام الزرار كان هو الـ state في الكود القديم: [[if (textContent === 'عدّل')]]. لو حد ترجم الزرار، البرنامج يقف.
+- ناقص «الغي»: لو عايز ترجع في كلامك، احفظ نسخة لما التعديل يبدأ.` },
+            { lvl: "تطبيق", t: R`**صفحة كل الحالات:** [[PaymentCard]] بتترسم من [[status]] بس: [[loading]] «بنحمّل الفاتورة…»، و [[unpaid]] المبلغ وزرار «ادفع»، و [[paying]] المبلغ والزرار مقفول مكتوب عليه «بندفع…»، و [[failed]] المبلغ ورسالة فيها «البنك رفض» وزرار «جرّب تاني»، و [[paid]] «اتدفع» والمبلغ من غير زراير. وفي [[App]] ارسمهم الخمسة، كل واحدة فوقها اسمها. (من الخطوة ١)`,
+              done: R`٥ كروت في الصفحة. وكل زرار بينادي [[onPay]]، إلا المقفول.`,
+              work: { react: true, h: 480, file: "App.jsx",
+                start: R`const statuses = ['loading', 'unpaid']
+
+function PaymentCard({ status, amount, onPay }) {
+  return <p>{amount} جنيه</p>
+}
+
+export default function App() {
+  return (
+    <main>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`[[App]] راسمة ٥ [[PaymentCard]]، كل واحدة بحالة، واسم الحالة فوقها`, run: R`const c = made('App').filter(x => x.name === 'PaymentCard').map(x => x.props.status); const all = ['loading', 'unpaid', 'paying', 'failed', 'paid']; return c.length === 5 && all.every(s => c.includes(s) && text().includes(s))` },
+                  { say: R`[[loading]] و [[unpaid]]: الأولى من غير مبلغ ولا زرار، والتانية المبلغ و«ادفع»`, run: R`const w = s => render('PaymentCard', { status: s, amount: 475, onPay: () => {} }); const a = (await w('loading')), t = a ? a.textContent : ''; const ok = t.includes('بنحمّل') && !t.includes('475') && !a.querySelector('button'); const b = await w('unpaid'); const btn = b && b.querySelector('button'); return ok && b.textContent.includes('475') && !!btn && btn.textContent.includes('ادفع') && !btn.disabled` },
+                  { say: R`[[paying]]: زرار مقفول «بندفع»، والمبلغ لسه ظاهر`, run: R`const a = await render('PaymentCard', { status: 'paying', amount: 475, onPay: () => {} }); const b = a && a.querySelector('button'); return !!b && b.disabled && a.textContent.includes('بندفع') && a.textContent.includes('475') && !a.textContent.includes('البنك')` },
+                  { say: R`[[failed]]: السبب، والمبلغ، و«جرّب تاني» بينادي [[onPay]]`, run: R`let n = 0; const a = await render('PaymentCard', { status: 'failed', amount: 475, onPay: () => { n++ } }); const b = a && a.querySelector('button'); if (!b) return false; await click(b); return n === 1 && !b.disabled && b.textContent.includes('جرّب تاني') && a.textContent.includes('البنك رفض') && a.textContent.includes('475')` },
+                  { say: R`[[paid]]: «اتدفع» والمبلغ من غير زراير، والتبديل بين الحالات على نفس الكارت سليم`, run: R`const a = await render('PaymentCard', { status: 'failed', amount: 90, onPay: () => {} }); if (!a || !a.textContent.includes('البنك')) return false; await a.set({ status: 'paid' }); return a.textContent.includes('اتدفع') && a.textContent.includes('90') && !a.querySelector('button') && !a.textContent.includes('البنك')` }
+                ],
+                bad: [
+                  { why: "failed من غير مخرج: رسالة من غير زرار", code: R`const statuses = ['loading', 'unpaid', 'paying', 'failed', 'paid']
+function PaymentCard({ status, amount, onPay }) {
+  if (status === 'loading') return <div>بنحمّل الفاتورة…</div>
+  if (status === 'paid') return <div>اتدفع {amount} جنيه</div>
+  return <div>{amount} جنيه {status === 'failed' ? <p>البنك رفض</p> : <button disabled={status === 'paying'} onClick={onPay}>{status === 'paying' ? 'بندفع…' : 'ادفع'}</button>}</div>
+}
+export default function App() { return <main>{statuses.map(s => <section key={s}><h4>{s}</h4><PaymentCard status={s} amount={300} onPay={() => {}} /></section>)}</main> }` },
+                  { why: "المبلغ مكتوب بالإيد", code: R`const statuses = ['loading', 'unpaid', 'paying', 'failed', 'paid']
+function PaymentCard({ status, onPay }) {
+  if (status === 'loading') return <div>بنحمّل الفاتورة…</div>
+  if (status === 'paid') return <div>اتدفع 300 جنيه</div>
+  return <div>300 جنيه {status === 'failed' && <p>البنك رفض</p>}<button disabled={status === 'paying'} onClick={onPay}>{status === 'paying' ? 'بندفع…' : status === 'failed' ? 'جرّب تاني' : 'ادفع'}</button></div>
+}
+export default function App() { return <main>{statuses.map(s => <section key={s}><h4>{s}</h4><PaymentCard status={s} amount={300} onPay={() => {}} /></section>)}</main> }` },
+                  { why: "الحالة اتحفظت في state جوه الكارت: التبديل من برّه مبيوصلش", code: R`import { useState } from 'react'
+const statuses = ['loading', 'unpaid', 'paying', 'failed', 'paid']
+function PaymentCard({ status: first, amount, onPay }) {
+  const [status] = useState(first)
+  if (status === 'loading') return <div>بنحمّل الفاتورة…</div>
+  if (status === 'paid') return <div>اتدفع {amount} جنيه</div>
+  return <div>{amount} جنيه {status === 'failed' && <p>البنك رفض</p>}<button disabled={status === 'paying'} onClick={onPay}>{status === 'paying' ? 'بندفع…' : status === 'failed' ? 'جرّب تاني' : 'ادفع'}</button></div>
+}
+export default function App() { return <main>{statuses.map(s => <section key={s}><h4>{s}</h4><PaymentCard status={s} amount={300} onPay={() => {}} /></section>)}</main> }` },
+                  { why: "الصفحة نسيت failed", code: R`const statuses = ['loading', 'unpaid', 'paying', 'paid']
+function PaymentCard({ status, amount, onPay }) {
+  if (status === 'loading') return <div>بنحمّل الفاتورة…</div>
+  if (status === 'paid') return <div>اتدفع {amount} جنيه</div>
+  return <div>{amount} جنيه {status === 'failed' && <p>البنك رفض</p>}<button disabled={status === 'paying'} onClick={onPay}>{status === 'paying' ? 'بندفع…' : status === 'failed' ? 'جرّب تاني' : 'ادفع'}</button></div>
+}
+export default function App() { return <main>{statuses.map(s => <section key={s}><h4>{s}</h4><PaymentCard status={s} amount={300} onPay={() => {}} /></section>)}</main> }` }
+                ],
+                also: [R`const labels = { unpaid: 'ادفع', paying: 'بندفع…', failed: 'جرّب تاني' }
+function PaymentCard({ status, amount, onPay }) {
+  return (
+    <article>
+      {status === 'loading' && <p>بنحمّل الفاتورة…</p>}
+      {status !== 'loading' && <p>{status === 'paid' ? 'اتدفع ' : ''}{amount} جنيه</p>}
+      {status === 'failed' && <p role="alert">البنك رفض العملية</p>}
+      {labels[status] && <button type="button" disabled={status === 'paying'} onClick={() => onPay()}>{labels[status]}</button>}
+    </article>
+  )
+}
+export default function App() {
+  return (
+    <main>
+      <h4>loading</h4><PaymentCard status="loading" amount={120} onPay={() => {}} />
+      <h4>unpaid</h4><PaymentCard status="unpaid" amount={120} onPay={() => {}} />
+      <h4>paying</h4><PaymentCard status="paying" amount={120} onPay={() => {}} />
+      <h4>failed</h4><PaymentCard status="failed" amount={120} onPay={() => {}} />
+      <h4>paid</h4><PaymentCard status="paid" amount={120} onPay={() => {}} />
+    </main>
+  )
+}`] },
+              sol: R`~~~react 480 App.jsx
+const statuses = ['loading', 'unpaid', 'paying', 'failed', 'paid']
+
+function PaymentCard({ status, amount, onPay }) {
+  if (status === 'loading') return <p>بنحمّل الفاتورة…</p>
+  if (status === 'paid') return <p>اتدفع {amount} جنيه</p>
+
+  return (
+    <div>
+      <p>{amount} جنيه</p>
+      {status === 'failed' && <p role="alert">البنك رفض العملية. الفلوس مش اتخصمت.</p>}
+      <button disabled={status === 'paying'} onClick={onPay}>
+        {status === 'paying' ? 'بندفع…' : status === 'failed' ? 'جرّب تاني' : 'ادفع'}
+      </button>
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      {statuses.map(status => (
+        <section key={status}>
+          <h4>{status}</h4>
+          <PaymentCard status={status} amount={300} onPay={() => console.log('onPay من', status)} />
+        </section>
+      ))}
+    </main>
+  )
+}
+~~~
+
+- [[PaymentCard]] مفيهاش ولا state: شكلها كله من الـ props، فتقدر ترسم أي حالة من غير ما تعيشها.
+- الحالتين المختلفتين خالص خدوا [[return]] بدري. والتلاتة اللي شبه بعض (مبلغ وزرار) اتكتبوا مرة.
+- [[failed]] مفيهاش الزرار؟ يبقى المستخدم محبوس. دي أول حاجة تبص عليها في صفحة زي دي.
+- الصفحة دي هي اللي بتبعتها للمصمم وتسأله: «ناقص إيه؟».` },
+            { lvl: "تحدي", t: R`**«الغي» والرد المتأخر:** زوّد زرار «الغي» وهو بيبعت، يرجّعه للكتابة. المشكلة: الرد القديم بيوصل بعد الإلغاء ويقلب الشاشة «تم». ولو لغى وبعت تاني بسرعة، رد المحاولة الأولى مينفعش يتحسب على التانية. (من الخطوة ٢ و ٤، ودرس «setState»)
+
+السيرفر بياخد ٣٠٠ms لكل محاولة، وبيقبل كله.`,
+              done: R`لغيت واستنيت: لسه بتكتب. ولغيت وبعت تاني: «بنبعت» لحد رد التانية بس.`,
+              work: { react: true, h: 180, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { book } from './server'
+
+export default function App() {
+  const [status, setStatus] = useState('typing')
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setStatus('sending')
+    await book()
+    setStatus('done')
+  }
+
+  if (status === 'done') return <p id="done">حجزك تم</p>
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الموبايل <input name="phone" /></label></p>
+      <button id="send" disabled={status === 'sending'}>احجز</button>
+      {status === 'sending' && <p role="status">بنبعت…</p>}
+    </form>
+  )
+}
+//// server.js
+export function book() {
+  return new Promise(resolve => setTimeout(resolve, 300))
+}`,
+                checks: [
+                  { say: R`من غير إلغاء: «بنبعت»، وبعدها «حجزك تم»`, run: R`if (!$('#send')) return false; await click('#send'); const a = text().includes('بنبعت'); return a && await until(() => text().includes('حجزك تم'))` },
+                  { say: R`«الغي» ظاهر وهو بيبعت بس، وبيرجّع للكتابة`, run: R`const cancel = () => $$('button').find(b => b.textContent.includes('الغي')); if (!$('#send') || cancel()) return false; await click('#send'); if (!cancel()) return false; await click(cancel()); await wait(20); return !text().includes('بنبعت') && !cancel() && !!$('#send') && !$('#send').disabled` },
+                  { say: R`لغيت واستنيت الرد القديم: مبقتش «تم»`, run: R`const cancel = () => $$('button').find(b => b.textContent.includes('الغي')); if (!$('#send')) return false; await click('#send'); if (!cancel()) return false; await click(cancel()); await wait(400); return !text().includes('حجزك تم') && !!$('#send') && !$('#send').disabled` },
+                  { say: R`لغيت وبعت تاني بعد ٢٠٠ms: رد الأولى متحسبش، والتانية بس اللي خلّتها «تم»`, run: R`const cancel = () => $$('button').find(b => b.textContent.includes('الغي')); if (!$('#send')) return false; await click('#send'); if (!cancel()) return false; await click(cancel()); await wait(200); await click('#send'); await wait(180); const mid = text().includes('بنبعت') && !text().includes('حجزك تم'); return mid && await until(() => text().includes('حجزك تم'))` }
+                ],
+                bad: [
+                  { why: "الغي بيرجّع status بس: الرد القديم بيقلبها تم", code: R`import { useState } from 'react'
+import { book } from './server'
+export default function App() {
+  const [status, setStatus] = useState('typing')
+  async function handleSubmit(e) { e.preventDefault(); setStatus('sending'); await book(); setStatus('done') }
+  if (status === 'done') return <p id="done">حجزك تم</p>
+  return <form onSubmit={handleSubmit}><input name="phone" /><button id="send" disabled={status === 'sending'}>احجز</button>{status === 'sending' && <p>بنبعت… <button type="button" onClick={() => setStatus('typing')}>الغي</button></p>}</form>
+}
+//// server.js
+export function book() { return new Promise(resolve => setTimeout(resolve, 300)) }` },
+                  { why: "if (status === 'sending') بعد await: قيمة قديمة من وقت الضغطة", code: R`import { useState } from 'react'
+import { book } from './server'
+export default function App() {
+  const [status, setStatus] = useState('typing')
+  async function handleSubmit(e) { e.preventDefault(); setStatus('sending'); await book(); if (status === 'sending') setStatus('done') }
+  if (status === 'done') return <p id="done">حجزك تم</p>
+  return <form onSubmit={handleSubmit}><input name="phone" /><button id="send" disabled={status === 'sending'}>احجز</button>{status === 'sending' && <p>بنبعت… <button type="button" onClick={() => setStatus('typing')}>الغي</button></p>}</form>
+}
+//// server.js
+export function book() { return new Promise(resolve => setTimeout(resolve, 300)) }` },
+                  { why: "الدالة بتسأل عن الحالة بس: رد الأولى بيتحسب على التانية", code: R`import { useState } from 'react'
+import { book } from './server'
+export default function App() {
+  const [status, setStatus] = useState('typing')
+  async function handleSubmit(e) { e.preventDefault(); setStatus('sending'); await book(); setStatus(now => (now === 'sending' ? 'done' : now)) }
+  if (status === 'done') return <p id="done">حجزك تم</p>
+  return <form onSubmit={handleSubmit}><input name="phone" /><button id="send" disabled={status === 'sending'}>احجز</button>{status === 'sending' && <p>بنبعت… <button type="button" onClick={() => setStatus('typing')}>الغي</button></p>}</form>
+}
+//// server.js
+export function book() { return new Promise(resolve => setTimeout(resolve, 300)) }` },
+                  { why: "«الغي» من غير type: بيبعت الفورم من جديد", code: R`import { useState } from 'react'
+import { book } from './server'
+export default function App() {
+  const [view, setView] = useState({ status: 'typing', attempt: 0 })
+  async function handleSubmit(e) { e.preventDefault(); const attempt = view.attempt + 1; setView({ status: 'sending', attempt }); await book(); setView(now => (now.status === 'sending' && now.attempt === attempt ? { ...now, status: 'done' } : now)) }
+  if (view.status === 'done') return <p id="done">حجزك تم</p>
+  return <form onSubmit={handleSubmit}><input name="phone" /><button id="send" disabled={view.status === 'sending'}>احجز</button>{view.status === 'sending' && <p>بنبعت… <button onClick={() => setView({ ...view, status: 'typing' })}>الغي</button></p>}</form>
+}
+//// server.js
+export function book() { return new Promise(resolve => setTimeout(resolve, 300)) }` }
+                ],
+                also: [R`import { useState } from 'react'
+import { book } from './server'
+export default function App() {
+  const [current, setCurrent] = useState(null)
+  const [isDone, setIsDone] = useState(false)
+  async function handleSubmit(e) {
+    e.preventDefault()
+    const mine = {}
+    setCurrent(mine)
+    await book()
+    setCurrent(now => {
+      if (now !== mine) return now
+      return 'done'
+    })
+  }
+  if (current === 'done' || isDone) return <p id="done">حجزك تم</p>
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="phone" />
+      <button id="send" disabled={current !== null}>احجز</button>
+      {current && <><p role="status">بنبعت…</p><button type="button" onClick={() => setCurrent(null)}>الغي</button></>}
+    </form>
+  )
+}
+//// server.js
+export function book() { return new Promise(resolve => setTimeout(resolve, 300)) }`] },
+              sol: R`~~~react 180 App.jsx
+import { useState } from 'react'
+import { book } from './server'
+
+export default function App() {
+  const [view, setView] = useState({ status: 'typing', attempt: 0 })
+  const isSending = view.status === 'sending'
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    const attempt = view.attempt + 1
+    setView({ status: 'sending', attempt })
+    await book()
+    setView(now => {
+      if (now.status !== 'sending' || now.attempt !== attempt) return now
+      return { status: 'done', attempt }
+    })
+  }
+
+  function handleCancel() {
+    setView({ ...view, status: 'typing' })
+  }
+
+  if (view.status === 'done') return <p id="done">حجزك تم</p>
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الموبايل <input name="phone" /></label></p>
+      <button id="send" disabled={isSending}>احجز</button>{' '}
+      {isSending && <button type="button" onClick={handleCancel}>الغي</button>}
+      {isSending && <p role="status">بنبعت…</p>}
+    </form>
+  )
+}
+//// server.js
+export function book() {
+  return new Promise(resolve => setTimeout(resolve, 300))
+}
+~~~
+
+- كل محاولة ليها رقم. الرد بيسأل: «إحنا لسه في محاولتي؟». لو لأ، بيرجّع [[now]] زي ما هي، والشاشة مبتتغيرش.
+- السؤال جوه دالة [[setView]]، لأن [[view]] بعد [[await]] هي نسخة وقت الضغطة (درس «setState»). [[if (view.status === …)]] بعد [[await]] بيقرا القديم.
+- الحالة والرقم في object واحد: بيتغيّروا مع بعض، والدالة بتشوف الاتنين.
+- **الإلغاء هنا على الشاشة بس.** الطلب وصل للسيرفر، والحجز ممكن يكون اتسجل. إلغاء الطلب نفسه شغل درس «race condition».` }
+          ],
+          sol: R`سطر واحد جوه [[BookingForm]]: [[if (status === 'closed') return <p>الحجز قفل النهارده</p>]]، وكلمة في [[statuses]]. ومفيش حالة قديمة اتلمست.`,
+          ref: [{ t: "React: Reacting to Input with State", url: "https://react.dev/learn/reacting-to-input-with-state" }, { t: "MDN: <fieldset>, disabled", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/fieldset" }, { t: "WAI-ARIA: status role", url: "https://www.w3.org/TR/wai-aria-1.2/#status" }]
         }
       ]
     }
