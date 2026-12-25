@@ -88,7 +88,7 @@ body { margin: 0; }
 - [[calls > 1 && …]]: الشمال سؤال آه أو لأ. لو كتبت [[calls && …]] هيطلع 0 قبل ما تبدأ.
 - [[role="status"]] بيخلّي قارئ الشاشة يقول السطر لما يتغير.
 
-**الغلطات اللي هتقابلك:** تعمل state اسمها [[isLast]] وتنسى ترجّعها في «يوم جديد». وتكتب [[disabled={current > lastNumber}]] فالشاشة توصل 13.
+**الغلطات اللي هتقابلك:** تعمل state اسمها [[isLast]] وتنسى ترجّعها في «يوم جديد». وتكتب [[disabled={current > lastNumber}]] فالشاشة توصل 13. ودبل كليك على «التالي» بيعدّي رقم ومحدش شافه: في صالة حقيقية زوّد زرار «اللي قبله»، أو سيب الضغطة التانية بـ [[onClick={(e) => e.detail < 2 && handleNext()}]] ([[e.detail]] رقم الضغطة في الدبل كليك).
 
 **اتجرّب:** ١٢ ضغطة ورا بعض، و«ناديه تاني»، و«يوم جديد» في النص. و [[tsc]] و ESLint و Prettier من غير مشاكل، ومفيش scroll أفقي على 320.` },
         { lvl: "صغير", dir: "service-list", t: R`قايمة خدمات من ملف بيانات`,
@@ -197,7 +197,7 @@ body { margin: 0; }
 **اتجرّب:** فتح وقفل كل كارت، وإضافة خدمة. و [[tsc]] و ESLint نضاف، و 320 من غير scroll أفقي.` },
         { lvl: "متوسط", dir: "bookings", t: R`دفتر حجوزات: إضافة وإلغاء وترتيب`,
           what: R`أول شاشة بتاخد من المستخدم. فورم فيه الاسم و ٣ زراير خدمة (كشف، وتنضيف، ومتابعة)، وبيبعت بالزرار وبـ Enter. كل حجز ليه رقم بيزيد ومبيتكررش حتى بعد الإلغاء، وزرارين: «وصل» (بيقلب) و«الغي». وفوق القايمة ترتيب «بالرقم» و«بالاسم» و«اللي وصل الأول»، بيظهر من أول حجزين. ولو فاضية: «مفيش حجوزات لسه». من دروس «events» و «key» و «arrays في الـ state».`,
-          done: R`ضفت ٣ ولغيت التاني وضفت رابع: الأرقام 1 و 3 و 4. ورتّبت «بالاسم» ورجعت «بالرقم» فالترتيب رجع. والاسم الفاضي أو المسافات مبيعملوش حجز، و Enter مبيعيدش تحميل الصفحة.`,
+          done: R`ضفت ٣ ولغيت التاني وضفت رابع: الأرقام 1 و 3 و 4. ورتّبت «بالاسم» ورجعت «بالرقم» فالترتيب رجع. والاسم الفاضي أو المسافات مبيعملوش حجز، و Enter مبيعيدش تحميل الصفحة. ودبل كليك على «الغي» بيلغي واحد بس.`,
           sol: R`~~~react 560 App.tsx
 import { useState, type SubmitEvent } from 'react'
 import './App.css'
@@ -282,7 +282,7 @@ export default function App() {
             <button aria-pressed={b.hasArrived} onClick={() => handleArrive(b.id)}>
               وصل
             </button>
-            <button onClick={() => handleCancel(b.id)}>الغي</button>
+            <button onClick={(e) => e.detail < 2 && handleCancel(b.id)}>الغي</button>
           </li>
         ))}
       </ul>
@@ -307,7 +307,7 @@ form .choices { margin: 0; }
 .empty { text-align: center; color: #47606a; border: 1px dashed #d9ccb2; border-radius: 12px; padding: 24px; margin: 16px 0 0; }
 ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border: 1px solid #e6dcc8; border-radius: 10px; padding: 8px 12px; }
-li span { flex: 1; min-width: 120px; }
+li span { flex: 1; min-width: 120px; overflow-wrap: anywhere; }
 .arrived { background: #eef6ef; border-color: #a9cbb0; }
 ~~~
 
@@ -320,13 +320,14 @@ li span { flex: 1; min-width: 120px; }
 - [[sortBookings]] برّه الـ component: بتاخد array وترجّع array، وتتجرّب لوحدها.
 - زراير الخدمة [[type="button"]]. من غيرها الضغط على «تنضيف» بيبعت الفورم.
 - [[aria-pressed]] بيقول الزرار متعلّم ولا لأ، والـ CSS بيتلوّن منها، فمفيش class زيادة ممكن تختلف عنها.
+- [[e.detail < 2]] على «الغي»: [[e.detail]] رقم الضغطة في الدبل كليك، 1 وبعدها 2 (ومن الكيبورد 0). أول ضغطة بتشيل السطر، واللي تحته بيطلع مكانه تحت الماوس، فمن غير الشرط الضغطة التانية بتلغيه هو كمان.
 
 **الغلطات:** ترتّب جوه [[setBookings]] فالترتيب الأصلي يضيع. وتعمل [[b.hasArrived = !b.hasArrived]] فالزرار يقف.
 
-**اتجرّب:** إضافة بالزرار وبـ Enter، وإلغاء من الأول والنص والآخر وانت مرتّب بالاسم، والتلات ترتيبات. و [[tsc]] و ESLint نضاف.` },
+**اتجرّب:** إضافة بالزرار وبـ Enter، وإلغاء من الأول والنص والآخر وانت مرتّب بالاسم، وبدبل كليك، والتلات ترتيبات، وإيميل طويل في خانة الاسم على 390. و [[tsc]] و ESLint نضاف.` },
         { lvl: "متوسط", dir: "branch-filter", t: R`اختار الفرع: فلاتر بتشتغل مع بعض`,
           what: R`زوّد على فكرة الفلترة: ٥ فروع في [[data.ts]]، وبحث بالاسم أو التخصص، وزراير مناطق (الكل، والمعادي، وسموحة، ومدينة نصر) **جنب كل واحدة عدد نتايجها**، وزرار «فيه مواعيد» بيخبّي المليان. الفلاتر التلاتة بيشتغلوا مع بعض. ولو مفيش نتيجة: جملة وزرار «امسح الفلاتر». من دروس «map في JSX» و «conditional rendering».`,
-          done: R`«أسنان» في البحث: الكل (2) والمعادي (1) وسموحة (1) ومدينة نصر (0). وزوّدت «فيه مواعيد» وسموحة ففضل فرع واحد. و«امسح الفلاتر» بيرجّع الخمسة والخانة فاضية.`,
+          done: R`«أسنان» في البحث، أو «اسنان» من غير همزة: الكل (2) والمعادي (1) وسموحة (1) ومدينة نصر (0). وزوّدت «فيه مواعيد» وسموحة ففضل فرع واحد. و«امسح الفلاتر» بيرجّع الخمسة والخانة فاضية.`,
           sol: R`~~~react 520 App.tsx
 import { useState } from 'react'
 import { branches } from './data'
@@ -334,14 +335,17 @@ import './App.css'
 
 const areas = ['المعادي', 'سموحة', 'مدينة نصر']
 
+// «اسنان» و«أسنان» كلمة واحدة
+const plain = (text: string) => text.replace(/[أإآ]/g, 'ا')
+
 export default function App() {
   const [area, setArea] = useState('الكل')
   const [onlyFree, setOnlyFree] = useState(false)
   const [query, setQuery] = useState('')
 
-  const q = query.trim()
+  const q = plain(query.trim())
   const matching = branches.filter(
-    (b) => (b.name.includes(q) || b.kind.includes(q)) && (!onlyFree || b.booked < b.slots),
+    (b) => (plain(b.name).includes(q) || plain(b.kind).includes(q)) && (!onlyFree || b.booked < b.slots),
   )
   const shown = matching.filter((b) => area === 'الكل' || b.area === area)
 
@@ -428,6 +432,7 @@ li .full { color: #9c3a1f; }
 
 - ٣ state للاختيارات، و**ولا واحدة** للنتايج. [[matching]] و [[shown]] والأعداد كلها محسوبة.
 - الفلترة على خطوتين: [[matching]] من غير المنطقة، عشان العدد جنب كل منطقة يقول «لو دوست هنا هتلاقي كام». لو العدد من [[shown]]، المناطق التانية كلها هتبقى 0.
+- [[plain]] بتوحّد أ و إ و آ في الناحيتين: أغلب الناس بتكتب «اسنان» من غير همزة، و [[includes]] بتشوفهم كلمتين.
 - [[handleClear]] بيرجّع التلاتة في رسمة واحدة.
 - زرار المسح مكانه في الرسالة: هناك المستخدم محتاجه.
 
@@ -526,7 +531,7 @@ body { margin: 0; background: #fff; }
 .desk h2 { font-size: 19px; }
 .desk-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 18px; }
 .now { background: var(--ink); color: #fff8e8; border-radius: 0 0 60px 0; padding: 24px; display: grid; gap: 16px; justify-items: center; align-content: center; text-align: center; }
-.now .ticket { rotate: none; }
+.now .ticket { rotate: none; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
 .booking-form { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
 .booking-form label { display: grid; gap: 4px; }
 .booking-form input, .edit input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
@@ -541,7 +546,7 @@ body { margin: 0; background: #fff; }
 .queue li, .edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .queue li { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
 .queue li.arrived { background: #eef6ef; border-color: #a9cbb0; }
-.queue li p { flex: 1; min-width: 150px; }
+.queue li p { flex: 1; min-width: 150px; overflow-wrap: anywhere; }
 .queue small { display: block; color: var(--soft); text-align: end; }
 .edit { flex: 1; }
 .edit input { flex: 1; min-width: 130px; width: auto; }
@@ -657,13 +662,13 @@ export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCan
       <button className="button" aria-pressed={hasArrived} onClick={onArrive}>
         وصل
       </button>
-      <button className="button" disabled={!canDelay} onClick={onDelay}>
+      <button className="button" disabled={!canDelay} onClick={(e) => e.detail < 2 && onDelay()}>
         أجّل
       </button>
       <button className="button" onClick={() => setDraft(patient)}>
         عدّل
       </button>
-      <button className="button" onClick={onCancel}>
+      <button className="button" onClick={(e) => e.detail < 2 && onCancel()}>
         الغي
       </button>
     </li>
@@ -761,7 +766,11 @@ export default function Desk() {
           ) : (
             <p className="empty">لسه محدش اتنادى</p>
           )}
-          <button className="button strong" disabled={arrived.length === 0} onClick={handleCallNext}>
+          <button
+            className="button strong"
+            disabled={arrived.length === 0}
+            onClick={(e) => e.detail < 2 && handleCallNext()}
+          >
             نادي اللي بعده
           </button>
           {queue.length > 0 && arrived.length === 0 && <p>مفيش حد وصل. علّم «وصل» الأول.</p>}
@@ -850,7 +859,7 @@ export default function Landing() {
             اختار الفرع
           </a>
         </div>
-        <Ticket number={27} ahead={3} place="عيادة النخيل" service="كشف" />
+        <Ticket label="مثال: تذكرة رقم 27" number={27} ahead={3} place="عيادة النخيل" service="كشف" />
       </section>
 
       <Section id="how" title="بيشتغل إزاي">
@@ -941,11 +950,11 @@ export default function Step({ title, children }: { title: string; children: Rea
   )
 }
 //// components/Ticket.tsx
-type TicketProps = { number: number; ahead: number; place: string; service: string }
+type TicketProps = { number: number; ahead: number; place: string; service: string; label?: string }
 
-export default function Ticket({ number, ahead, place, service }: TicketProps) {
+export default function Ticket({ number, ahead, place, service, label = 'تذكرة رقم ' + number }: TicketProps) {
   return (
-    <aside className="ticket" aria-label={'مثال: تذكرة رقم ' + number}>
+    <aside className="ticket" aria-label={label}>
       <p>
         {place}، {service}
       </p>
@@ -1035,6 +1044,7 @@ components/Header.tsx        اتغير: الزرار
 components/Desk.tsx          جديد: صاحب الطابور وكل عملياته
 components/BookingForm.tsx   جديد
 components/BookingRow.tsx    جديد: صف بشكلين، عرض وتعديل
+components/Ticket.tsx        اتغير: اسمها لقارئ الشاشة
 ~~~
 
 ~~~ts src/data.ts
@@ -1135,7 +1145,7 @@ export default function Landing() {
             اختار الفرع
           </a>
         </div>
-        <Ticket number={27} ahead={3} place="عيادة النخيل" service="كشف" />
+        <Ticket label="مثال: تذكرة رقم 27" number={27} ahead={3} place="عيادة النخيل" service="كشف" />
       </section>
 
       <Section id="how" title="بيشتغل إزاي">
@@ -1250,7 +1260,11 @@ export default function Desk() {
           ) : (
             <p className="empty">لسه محدش اتنادى</p>
           )}
-          <button className="button strong" disabled={arrived.length === 0} onClick={handleCallNext}>
+          <button
+            className="button strong"
+            disabled={arrived.length === 0}
+            onClick={(e) => e.detail < 2 && handleCallNext()}
+          >
             نادي اللي بعده
           </button>
           {queue.length > 0 && arrived.length === 0 && <p>مفيش حد وصل. علّم «وصل» الأول.</p>}
@@ -1402,16 +1416,32 @@ export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCan
       <button className="button" aria-pressed={hasArrived} onClick={onArrive}>
         وصل
       </button>
-      <button className="button" disabled={!canDelay} onClick={onDelay}>
+      <button className="button" disabled={!canDelay} onClick={(e) => e.detail < 2 && onDelay()}>
         أجّل
       </button>
       <button className="button" onClick={() => setDraft(patient)}>
         عدّل
       </button>
-      <button className="button" onClick={onCancel}>
+      <button className="button" onClick={(e) => e.detail < 2 && onCancel()}>
         الغي
       </button>
     </li>
+  )
+}
+~~~
+
+~~~tsx src/components/Ticket.tsx
+type TicketProps = { number: number; ahead: number; place: string; service: string; label?: string }
+
+export default function Ticket({ number, ahead, place, service, label = 'تذكرة رقم ' + number }: TicketProps) {
+  return (
+    <aside className="ticket" aria-label={label}>
+      <p>
+        {place}، {service}
+      </p>
+      <strong>{number}</strong>
+      <p>{ahead === 0 ? 'دورك دلوقتي' : 'قدّامك ' + ahead}</p>
+    </aside>
   )
 }
 ~~~
@@ -1432,7 +1462,7 @@ export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCan
 .desk h2 { font-size: 19px; }
 .desk-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 18px; }
 .now { background: var(--ink); color: #fff8e8; border-radius: 0 0 60px 0; padding: 24px; display: grid; gap: 16px; justify-items: center; align-content: center; text-align: center; }
-.now .ticket { rotate: none; }
+.now .ticket { rotate: none; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
 .booking-form { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
 .booking-form label { display: grid; gap: 4px; }
 .booking-form input, .edit input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
@@ -1447,7 +1477,7 @@ export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCan
 .queue li, .edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .queue li { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
 .queue li.arrived { background: #eef6ef; border-color: #a9cbb0; }
-.queue li p { flex: 1; min-width: 150px; }
+.queue li p { flex: 1; min-width: 150px; overflow-wrap: anywhere; }
 .queue small { display: block; color: var(--soft); text-align: end; }
 .edit { flex: 1; }
 .edit input { flex: 1; min-width: 130px; width: auto; }
@@ -1455,20 +1485,22 @@ export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCan
 
 **ترتيب البناء:**
 
-1. [[data.ts]] و [[Landing.tsx]]: انقل محتوى [[App]] القديم، وبدّل الكروت المكتوبة بـ [[map]]. الصفحة لازم تفضل زي ما هي بالظبط قبل ما تكمّل.
-2. الزرار في [[Header]] والـ state في [[App]].
-3. [[queue.ts]] و [[Desk]] بقايمة ثابتة، وبعدين [[BookingRow]] من غير تعديل.
-4. الوصول والإلغاء والتأجيل، واحدة واحدة، وجرّب كل واحدة على أول صف وآخر صف.
-5. [[BookingForm]]، وبعده الفلاتر، وآخر حاجة التعديل.
-6. [[npm run check]].
+1. [[Ticket.tsx]]: قارئ الشاشة بيقراها «مثال: تذكرة رقم 27»، وفي الاستقبال هتبقى تذكرة حد اتنادى فعلًا. زوّد prop اختيارية [[label]] قيمتها «تذكرة رقم …»، والصفحة الرئيسية بس اللي تبعت «مثال: …».
+2. [[data.ts]] و [[Landing.tsx]]: انقل محتوى [[App]] القديم، وبدّل الكروت المكتوبة بـ [[map]]. الصفحة لازم تفضل زي ما هي بالظبط قبل ما تكمّل.
+3. الزرار في [[Header]] والـ state في [[App]].
+4. [[queue.ts]] و [[Desk]] بقايمة ثابتة، وبعدين [[BookingRow]] من غير تعديل.
+5. الوصول والإلغاء والتأجيل، واحدة واحدة، وجرّب كل واحدة على أول صف وآخر صف، وبدبل كليك.
+6. [[BookingForm]]، وبعده الفلاتر، وآخر حاجة التعديل.
+7. [[npm run check]].
 
 **ليه كده:**
 
 - **[[Desk]] صاحب الطابور،** والصف والفورم بيبلّغوه بـ [[onCancel]] و [[onBook]]. كل تعديل على الطابور في ملف واحد.
 - **[[patient]] object جوه الحجز،** فالحفظ بينسخ مستويين: [[{ ...b, patient: { ...b.patient, name, phone } }]].
-- **التعديل على مسودة:** [[draft]] state جوه الصف. «سيبه» بيرميها والحجز محدش لمسه. و [[draft === null]] معناها «مش بيتعدّل»، فمش محتاج [[isEditing]] جنبها. ونوعها [[Booking['patient'] | null]]: نفس نوع خانة [[patient]]، أو [[null]].
+- **التعديل على مسودة:** [[draft]] state جوه الصف. «سيبه» بيرميها والحجز محدش لمسه. و [[draft === null]] معناها «مش بيتعدّل»، فمش محتاج [[isEditing]] جنبها. ونوعها [[Booking['patient'] | null]]: نفس نوع خانة [[patient]]، أو [[null]]. والمسودة بتعيش مع صفها: لو غيّرت الفلتر أو ناديت صاحبها في نص التعديل، الصف بيختفي وهي معاه. احفظ الأول.
 - **الرقم هو الـ [[key]]:** بيزيد بس ومبيتكررش. لو الـ key رقم الترتيب، تأجيل صف وانت بتعدّل فيه كان هينقل المسودة لواحد تاني.
 - **[[hidden]] مش [[&&]] لشاشة الاستقبال:** لو اتشالت من الصفحة، ذاكرتها بتروح والطابور يرجع لأوله. الموقع ملوش state، فـ [[&&]] كفاية له.
+- **[[e.detail < 2]] على «الغي» و«أجّل» و«نادي اللي بعده»:** [[e.detail]] رقم الضغطة في الدبل كليك: 1 وبعدها 2 (ومن الكيبورد 0). أول ضغطة بتشيل الصف واللي تحته بيطلع مكانه، فمن غير الشرط الضغطة التانية بتلغي واحد محدش قصده.
 - **[[delay]] و [[peopleText]] برّه الـ components:** بتجرّبهم بـ [[console.log]] من غير ما تفتح شاشة. و [[delay]] مع رقم مش موجود أو آخر واحد بترجّع نفس الـ array.
 - **«أجّل» مقفول وانت مفلتر:** الصف ممكن ينزل ورا واحد مش ظاهر، فالضغطة تبان إنها مشتغلتش.
 
@@ -1477,7 +1509,8 @@ export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCan
 ~~~text اتقاس (Chrome، نسخة npm run build على /dork/)
 npm run check                  0 مشاكل، 32 module، JavaScript 72 kB بعد gzip
 سيناريو كامل                   حجز، تأجيل، نداء، تعديل، فلترة، إلغاء الكل: من غير سطر أحمر
-عرض 1200 و 390 و 320           مفيش scroll أفقي
+عرض 1200 و 390 و 320           مفيش scroll أفقي، حتى مع اسم 38 حرف من غير مسافة
+دبل كليك على الغي وأجّل ونادي   صف واحد بس اللي اتحرك
 ~~~
 
 **سيب المشروع زي ما هو:** الوحدة الجاية بتبدأ منه.` },
