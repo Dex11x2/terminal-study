@@ -5228,111 +5228,1353 @@ export function openLine() {
         },
         {
           cmd: "stale closure",
-          title: "الـ effect أو الـ interval شايف قيمة قديمة: ليه وإزاي تصلّحه؟",
-          desc: R`كل render ليه نسخة خاصة بيه من الـ props والـ state والدوال (closure). الـ effect أو الـ handler اللي اتعمل في render معين شايف قيم الـ render ده بس. لو الـ effect اشتغل مرة ([[[]]]) وجواه [[setInterval]] بيقرا [[count]]، هيفضل شايف [[count]] بتاعة أول render (0) للأبد. الحل حسب الحالة: حط القيمة في الـ dependencies (والـ effect يتعاد)، أو استخدم الـ updater [[setCount(c => c + 1)]] فمش محتاج تقرا القيمة أصلًا، أو [[useEffectEvent]] (React 19.2) للجزء اللي محتاج أحدث قيمة من غير ما يعيد تشغيل الـ effect، أو ref.`,
-          example: R`useEffect(() => {
-  const id = setInterval(() => setCount(count + 1), 1000)
-  return () => clearInterval(id)
-}, [])
-useEffect(() => {
-  const id = setInterval(() => setCount(c => c + 1), 1000)
-  return () => clearInterval(id)
-}, [])`,
-          try: R`اكتب الاتنين في component وشوف الأول واقف عند 1 للأبد. وبعدين اشرح ليه [[eslint-disable-next-line react-hooks/exhaustive-deps]] على الأول كان هيخبّي الـ bug.`,
+          title: "كتبتها لورد، وراحت النخيل: القيمة القديمة",
+          learn: R`تعرف ليه دالة بتشوف قيمة قديمة، وتلاقي مكانها، وتختار العلاج اللي يناسبها، وتعرف إمتى القديمة هي الصح.`,
+          out: R`Enter بتبعت الكلام المكتوب دلوقتي للفرع المختار دلوقتي.`,
+          pre: [{ to: "react/setState", why: R`كل رسمة ليها قيمها` }, { to: "react/dependency array", why: R`الـ timer اللي واقف على ١` }],
+          desc: R`كل رسمة بتعمل دوالها من جديد، وكل دالة شايفة قيم رسمتها بس. لو حد برّه، زي [[window]] أو timer، فضل ماسك دالة رسمة قديمة، هيفضل يشتغل بقيمها. ده الـ stale closure، والعلاج على حسب مين ماسك الدالة.`,
+          example: R`import { useEffect, useState } from 'react'
+
+export default function Counter() {
+  const [count, setCount] = useState(0)
+  const [step, setStep] = useState(1)
+
+  useEffect(() => {
+    function handleKey(e) {
+      if (e.key === 'ArrowUp') setCount(c => c + step)
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [step])
+
+  return (
+    <main>
+      <h3>جوه الصالة {count}</h3>
+      <button onClick={() => setStep(step === 1 ? 5 : 1)}>كل ضغطة {step}</button>
+    </main>
+  )
+}`,
+          try: R`دوس جوه الصفحة، واضغط السهم لفوق مرتين. دوس الزرار واضغط السهم تاني: المفروض ٧. دلوقتي خلّي الـ array [[[]]] وعيد نفس الخطوات. طلع كام؟`,
           flag: "script",
           deep: {
-            why: "أشهر bug في الـ hooks، وبيختبر إنك فاهم إن الـ component دالة بتتنادى من الأول كل مرة، مش object عايش.",
-            how: R`نقط أكتر: الـ linter [[exhaustive-deps]] موجود عشان يمنع ده، وتسكيته غالبًا غلط. و [[useEffectEvent]]: [[const onTick = useEffectEvent(() => log(count))]] دالة بتشوف أحدث قيم ومبتتحطش في الـ deps، للأجزاء اللي «event» جوه effect (زي analytics بالـ theme الحالي وانت فاتح اتصال بـ roomId). والـ objects والدوال في الـ deps بتتقارن بالمرجع فبتعمل loop (درس dependency array).`,
-            when: R`«ليه العداد واقف عند 1؟»، و «إمتى تستخدم الـ updater function؟»، و «إيه اللي بيحصل لو شلت dependency عشان الـ effect بيشتغل كتير؟»، و «useEffectEvent بيحل إيه؟».`,
-            mistakes: R`«React bug». و «هحط count في الـ deps» من غير ما تلاحظ إن الـ interval هيتعمل ويتلغي كل ثانية (شغال بس مش أنضف حل). و «useRef لكل حاجة» كأول حل.`
+            why: R`الصفحة بترسم صح، والشاشة قدامك مظبوطة، والغلط بيحصل في حاجة مش باينة: طلب راح لفرع تاني، أو رقم اتحسب من الصفر. عشان كده صعب يتلاقى بالعين.`,
+            how: R`الـ component دالة بتتنادى مع كل رسمة، والمتغيرات اللي جواها جديدة كل مرة. الدالة الصغيرة بتفضل ماسكة متغيرات النداء اللي اتولدت فيه.`,
+            when: R`«العداد واقف»، أو «بيبعت القديم»، أو أول ما تشوف [[eslint-disable]] فوق array.`,
+            mistakes: R`تسكّت الـ lint (قسم ٣). و updater في مكان محتاج القيمة لحاجة تانية (قسم ٤). وتقرا الأحدث في حاجة سببها كان القديم (قسم ٥).`
           },
-          teach: R`## الفكرة: كل render ليه نسخته من [[count]]
+          teach: R`## المشكلة: كتبتها لورد، وراحت النخيل
 
-المثال فيه effect-ين شبه بعض. الأول عداد واقف عند 1، والتاني شغال. جربناهم الاتنين في نفس الصفحة في Vite + React 19.3 في Chrome headless، والـ lint بـ oxlint 1.87 (الـ linter اللي مشروع Vite الجديد جاي بيه).
+شات الاستقبال: Enter من أي مكان في الصفحة بتبعت. اختار «ورد»، واكتب كلمة في الخانة، واضغط Enter:
+
+~~~react 170 App.jsx
+import { useEffect, useState } from 'react'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [text, setText] = useState('')
+
+  useEffect(() => {
+    function handleKey(e) {
+      if (e.key === 'Enter') console.log('راحت ' + room + ': «' + text + '»')
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [])
+
+  return (
+    <main>
+      <select aria-label="الفرع" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>النخيل</option>
+        <option>ورد</option>
+      </select>{' '}
+      <input aria-label="رسالة" value={text} onChange={e => setText(e.target.value)} />
+      <p>هتروح لـ {room}: «{text}»</p>
+    </main>
+  )
+}
+~~~
+
+الشاشة بتقول «ورد» والكلمة قدامك، والـ Console بيقول [[راحت النخيل: «»]]. فرع غلط، ورسالة فاضية.
 
 ---
 
-## ١. الأول: الـ bug
+## ١. كل رسمة ليها دوالها
 
-~~~text المثال
-useEffect(() => {
-  const id = setInterval(() => setCount(count + 1), 1000)
-  return () => clearInterval(id)
-}, [])
+ده مش من React. دي JavaScript:
+
+~~~jsx
+function draw(room) {
+  return () => console.log(room)
+}
+const first = draw('النخيل')
+draw('ورد')
+first() // النخيل
 ~~~
 
-- [[setInterval(fn, 1000)]]: نادي [[fn]] كل 1000 millisecond (ثانية)، وبترجّع رقم [[id]] تقدر توقفه بيه.
-- [[return () => clearInterval(id)]]: الـ cleanup، بيوقف الـ interval لما الـ component يتشال.
-- [[[]]]: الـ effect ده بيشتغل **مرة واحدة** بعد أول render.
+[[first]] اتولدت و [[room]] = النخيل، وفضلت ماسكاها. النداء التاني عمل [[room]] تانية ملهاش علاقة بيها. دالة ماسكة المتغيرات اللي اتولدت وسطها اسمها **closure**.
 
-فين المشكلة؟ الدالة [[() => setCount(count + 1)]] اتعملت جوه أول render، و [[count]] في أول render كانت [[0]]. الدالة دي «قفلت» على القيمة دي (ده معنى closure: دالة فاكرة المتغيرات اللي كانت حواليها لما اتعملت). والـ effect مبيتعادش، فالـ interval فاضل بنفس الدالة القديمة للأبد:
+الـ component زي [[draw]]: كل رسمة نداء.
 
-| الثانية | [[count]] اللي الدالة شايفاها | اللي بيتنادى | النتيجة |
-|---|---|---|---|
-| ١ | 0 | [[setCount(0 + 1)]] | 1 |
-| ٢ | 0 (لسه) | [[setCount(0 + 1)]] | 1 |
-| ٣ | 0 | [[setCount(0 + 1)]] | 1 |
+| الرسمة | [[room]] | [[text]] | الدالة | مين ماسكها؟ |
+|---|---|---|---|---|
+| ١ | النخيل | فاضية | [[handleKey]] الأولى | [[window]] |
+| ٢ | ورد | فاضية | التانية | محدش |
+| بعدها | ورد | الكلمة | الأخيرة | محدش |
 
-## ٢. التاني: الحل
+الـ array فاضية، فـ [[window]] ماسك الأولى للآخر. القيمة مبقتش «قديمة» لوحدها. إحنا اللي سيبنا دالة قديمة شغالة، وده اسمه **stale closure**.
 
-~~~text المثال
-useEffect(() => {
-  const id = setInterval(() => setCount(c => c + 1), 1000)
-  return () => clearInterval(id)
-}, [])
-~~~
+---
 
-الفرق كله في [[c => c + 1]]: ده updater. انت مش بتقول «خليها 1»، انت بتقول «خد آخر قيمة وزوّد واحد». React هي اللي بتدّي [[c]] القيمة الحالية وقت التنفيذ، فالدالة مش محتاجة تقرا [[count]] خالص، و [[[]]] هنا صح.
+## ٢. دوّر على اللي ماسك دالة قديمة
 
-~~~text الناتج (Chrome، كل ثانية)
-stale 1  fixed 2
-stale 1  fixed 3
-stale 1  fixed 4
-stale 1  fixed 5
-~~~
+لو حاجة بتشتغل بقيمة قديمة، اسأل: مين بيناديها، وخدها في أنهي رسمة؟
 
-(fixed سابق بواحد لأننا بدأنا نقرا بعد ما الصفحة اتحملت بشوية.)
+- **effect مبيتعادش:** listener أو timer أو خط سيرفر. الصندوق فوق، و«الـ timer اللي واقف على ١» في «dependency array».
+- **دالة محفوظة:** [[useCallback]] بـ array ناقصة، أو مقارنة [[memo]] نسيت الـ handler («React.memo»، قسم ٤).
+- **بعد انتظار:** سطر بعد [[await]] أو جوه [[setTimeout]] في handler. الدالة بدأت من رسمة، ولما تكمّل تكون الشاشة عدّت كام رسمة.
 
 ---
 
 ## ٣. الـ linter كان قال
 
-~~~text الناتج (oxlint)
-src/i/l6.tsx:5:43: error react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'count' help: Either include it or remove the dependency array.
+~~~text ESLint، react-hooks/exhaustive-deps
+React Hook useEffect has missing dependencies: 'room' and 'text'. Either include them or remove the dependency array.
 ~~~
 
-[[exhaustive-deps]] بيدوّر على أي قيمة من الـ render مستخدمة جوه الـ effect ومش في الـ deps. لو كتبت فوق السطر [[// eslint-disable-next-line react-hooks/exhaustive-deps]] التحذير بيختفي (جربناها، oxlint بيحترم نفس التعليق)، **والـ bug بيفضل**. الأداة كانت بتشاور على المشكلة بالظبط.
+### ينفع أسكّته؟
+
+لأ. سطر [[// eslint-disable-next-line]] بيمسح التحذير، والرسالة لسه رايحة النخيل. إنت قلت لـ React «الـ effect ده مبيقراش حاجة»، وهو بيقرا اتنين.
+
+### وليه خطر أكتر من الباج نفسه
+
+السطر بيسكّته عن الـ effect كله، للأبد. الشهر الجاي حد يزوّد [[sound]] جوه [[handleKey]]، وتبقى قديمة هي كمان، ومفيش تحذير يقول. لو مش عايز الـ effect يتعاد، غيّر **الكود** بحيث مبقاش محتاج القيمة، مش الـ array.
 
 ---
 
-## ٤. الحلول التانية وإمتى
+## ٤. العلاج على حسب الحالة
 
-| الحل | إمتى |
+| الدالة بتعمل إيه بالقيمة؟ | العلاج |
 |---|---|
-| updater [[setX(x => ...)]] | لما الحاجة الوحيدة اللي محتاجها القيمة القديمة للـ state نفسها (زي هنا) |
-| [[count]] في الـ deps | شغال، بس الـ interval بيتلغي ويتعمل كل ثانية، مش أنضف حاجة |
-| [[useEffectEvent]] (React 19.2) | جزء جوه الـ effect محتاج أحدث قيمة (زي analytics بالـ theme الحالي) ومينفعش يعيد تشغيل الـ effect |
-| [[useRef]] | آخر حل: [[ref.current]] بيتقرا وقت التنفيذ، بس React مبتعرفش إنه اتغير |
+| بتقراها، وإعادة الـ effect رخيصة | اكتبها في الـ array |
+| بتحسب بيها الـ state اللي بعدها | updater، وتخرج من الـ array |
+| بتقراها، وإعادة الـ effect غالية أو بتبوّظ | [[useEffectEvent]]: الدرس الجاي |
+
+عندنا أول صف: تشيل listener وتحط واحد، ومحدش بيحس. خلّي الـ array في الصندوق [[[room, text]]]، وجرّب تاني: [[راحت ورد]] ومعاها الكلمة.
+
+التاني زي [[setCount(c => c + 1)]]. وبينفع كمان بعد الانتظار: [[setList(list => [...list, saved])]] بتزوّد على آخر قايمة، مش على اللي كانت موجودة لما الطلب خرج.
+
+ومتستخدمش updater عشان **تقرا** بس. [[setCount(c => { send(c); return c })]] شغل جوه حساب، و [[<StrictMode>]] هيبعته مرتين.
+
+---
+
+## ٥. إمتى القديمة هي الصح؟
+
+الرسالة بتخرج بعد ثانيتين، عشان تلحق ترجع فيها. دوس «ابعت»، وغيّر الفرع بسرعة:
+
+~~~react 170 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+
+  function handleSend() {
+    console.log('هتخرج كمان ثانيتين')
+    setTimeout(() => {
+      console.log('راحت ' + room)
+    }, 2000)
+  }
+
+  return (
+    <main>
+      <select aria-label="الفرع" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>النخيل</option>
+        <option>ورد</option>
+      </select>{' '}
+      <button onClick={handleSend}>ابعت</button>
+    </main>
+  )
+}
+~~~
+
+راحت النخيل، وده الصح: إنت كنت بتكتب للنخيل لما دوست. لو قريت «الأحدث» هنا، تبديل الفرع كان هيغيّر مكان رسالة خرجت خلاص.
+
+السؤال: القيمة دي جزء من **اللي المستخدم طلبه**؟ يبقى قيمة لحظتها. ولا الدالة بتعيش طويل وبترد على حاجة بتحصل دلوقتي؟ يبقى الأحدث.
 
 ---
 
 ## الخلاصة
 
-- الـ component دالة بتتنادى من الأول كل render، وكل render ليه نسخة من الـ props والـ state.
-- effect بـ [[[]]] شايف قيم أول render بس.
-- الحل الأنضف هنا الـ updater، لأنه مش محتاج يقرا القيمة.
-- تسكيت [[exhaustive-deps]] بيخبّي الـ bug مش بيصلّحه.`,
+- كل رسمة ليها قيمها ودوالها. الباج إن حد ماسك دالة من رسمة قديمة.
+- الـ lint بيقولك قبل ما تحصل. متسكّتهوش.
+- الـ array، أو updater، أو [[useEffectEvent]]، بالسؤال مش بالعادة.`,
           lines: [
-            R`الـ effect ده هيشتغل مرة واحدة بعد أول render بس، لأن الـ deps تحت فاضية. والدالة اللي جواه شايلة (closure) قيم أول render.`,
-            R`كل ثانية [[setInterval]] بينادي الدالة دي. بس [[count]] اللي جواها هو اللي كان موجود في أول render (يعني 0) ومبيتحدّثش أبدًا، فكل مرة بتقول «خليها 0 + 1»: العداد بيوصل 1 ويقف هناك. ده الـ stale closure: دالة شايلة قيمة قديمة من render فات.`,
-            R`الـ cleanup: React بينادي [[clearInterval]] لما الـ component يتشال، فالـ interval ميفضلش شغال وينادي [[setCount]] على component مش موجود.`,
-            R`الـ deps فاضية، فالـ effect مش بيتعاد ومش بياخد [[count]] الجديد. الـ linter ([[react-hooks/exhaustive-deps]]) كان هيحذّرك إن [[count]] ناقصة. ولو ضفتها هيشتغل صح، بس الـ interval هيتلغي ويتعمل من جديد كل ثانية.`,
-            R`الحل الصح: نفس الـ effect، بس من غير ما الدالة اللي جواه تحتاج [[count]] خالص.`,
-            R`[[c => c + 1]] اسمها updater function: React بيناديها بآخر قيمة حقيقية للـ state وقت التحديث، مش القيمة اللي الـ closure شايلها. فالعداد بيزيد كل ثانية رغم إن الـ effect اتعمل مرة واحدة.`,
-            R`نفس الـ cleanup: بيوقف الـ interval لما الـ component يتشال (وفي Strict Mode بيتنادى بين التشغيلتين وقت التطوير).`,
-            R`الـ deps فاضية وده صح هنا، لأن الدالة جوه الـ effect مبتقراش أي قيمة من الـ render، فمفيش حاجة تبقى قديمة. والـ linter مش هيشتكي.`,
+            R`هات الاتنين.`,
+            R`عداد بيرد على الكيبورد.`,
+            R`اللي جوه الصالة.`,
+            R`الزيادة مع كل ضغطة.`,
+            R`listener على الصفحة كلها.`,
+            R`دالة الرسمة دي.`,
+            R`updater للعدد، وقراية للـ [[step]].`,
+            R`قفلة الدالة.`,
+            R`[[window]] بيمسكها من هنا.`,
+            R`وبيسيبها هنا، نفس الدالة.`,
+            R`[[step]] بس: العدد مبيتقراش.`,
+            R`الشكل.`,
+            R`العنصر الأب.`,
+            R`العدد.`,
+            R`دوسة عليه بتعمل listener جديد بالخطوة الجديدة.`,
+            R`قفلة [[main]].`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`
           ],
-          sol: R`الأول بيعرض 1 ويقف: كل ثانية بيحط [[0 + 1]]. التاني بيعد 1، 2، 3. تسكيت الـ linter على الأول كان هيشيل التحذير بس والـ bug يفضل، لأن المشكلة إن الـ effect بيقرا قيمة من الـ render ومش معلن عنها. الإجابة في الانترفيو: «الـ closure بتاع أول render، والحل الـ updater لأنه مش محتاج يقرا القيمة».`
+          practice: [
+            { lvl: "سريع", t: R`**كل واحد شايف كام؟** بالترتيب: «زوّد»، «قول بعد 3 ثواني»، «زوّد»، «زوّد»، سهم لفوق، «قول بعد 3 ثواني»، واستنى. اكتب ٣ سطور الـ Console قبل ما تشغّل. (من قسم ١ و ٢)
+
+~~~jsx App.jsx
+const [count, setCount] = useState(0)
+
+useEffect(() => {
+  function handleKey(e) {
+    if (e.key === 'ArrowUp') console.log('الكيبورد شايف', count)
+  }
+  window.addEventListener('keydown', handleKey)
+  return () => window.removeEventListener('keydown', handleKey)
+}, [])
+
+function handleLater() {
+  setTimeout(() => console.log('المؤجل شايف', count), 3000)
+}
+~~~`,
+              done: R`٣ أرقام، وقدام كل رقم: الدالة دي اتولدت في أنهي رسمة.`,
+              sol: R`~~~react 170 App.jsx
+import { useEffect, useState } from 'react'
+
+export default function App() {
+  const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    function handleKey(e) {
+      if (e.key === 'ArrowUp') console.log('الكيبورد شايف', count)
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [])
+
+  function handleLater() {
+    setTimeout(() => console.log('المؤجل شايف', count), 3000)
+  }
+
+  return (
+    <main>
+      <h3>{count}</h3>
+      <button onClick={() => setCount(count + 1)}>زوّد</button>{' '}
+      <button onClick={handleLater}>قول بعد 3 ثواني</button>
+    </main>
+  )
+}
+~~~
+
+- [[الكيبورد شايف 0]]: دالة أول رسمة، والـ array الفاضية سابتها ماسكة للآخر.
+- [[المؤجل شايف 1]]: دالة الرسمة اللي دوست فيها، والعدد ساعتها ١. بقى ٣ وهي لسه مستنية، ومش فارقة معاها.
+- [[المؤجل شايف 3]]: دالة رسمة بعدها.
+
+**الغلطة الشائعة:** تقول المؤجل الأول ٣ «عشان بيتنفذ في الآخر». وقت التنفيذ مش مهم. المهم اتولد إمتى.` },
+            { lvl: "تطبيق", t: R`**زرار الحيطة واقف على ١، وبينادي على عيادة 1 دايمًا.** حد سكّت الـ lint. صلّحه بحيث الشاشة والسماعة يقولوا نفس الرقم والعيادة. [[wall.js]] زي ما هو. (من قسم ٣ و ٤)`,
+              done: R`٣ دوسات: 1 و 2 و 3 في الشاشة والسماعة. وعيادة 2 تتسمع لما تختارها.`,
+              work: { react: true, h: 190, file: "App.jsx", strict: true,
+                start: R`import { useEffect, useState } from 'react'
+import { announce, onPress, press } from './wall'
+
+export default function App() {
+  const [number, setNumber] = useState(0)
+  const [room, setRoom] = useState('عيادة 1')
+
+  useEffect(() => {
+    const stop = onPress(() => {
+      const next = number + 1
+      setNumber(next)
+      announce(next + ' على ' + room)
+    })
+    return () => stop()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <select aria-label="العيادة" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>عيادة 1</option>
+        <option>عيادة 2</option>
+      </select>{' '}
+      <button onClick={press}>زرار الحيطة</button>
+    </main>
+  )
+}
+//// wall.js
+export const listeners = []
+export const heard = []
+
+export function onPress(fn) {
+  listeners.push(fn)
+  return () => listeners.splice(listeners.indexOf(fn), 1)
+}
+
+export function press() {
+  for (const fn of [...listeners]) fn()
+}
+
+export function announce(text) {
+  heard.push(text)
+  console.log('السماعة:', text)
+}`,
+                checks: [
+                  { say: R`٣ دوسات: الشاشة ٣، والسماعة قالت التلاتة`, run: R`const { press, heard } = exports('wall'); for (let i = 0; i < 3; i++) { press(); await wait(20) } return text('main h3').includes('3') && heard.map(h => h.split(' ')[0]).join() === '1,2,3'` },
+                  { say: R`عيادة 2: السماعة بتقولها`, run: R`const { press, heard } = exports('wall'); await type('main select', 'عيادة 2'); press(); await wait(20); return heard.length === 1 && heard[0] === '1 على عيادة 2' && text('main h3').includes('1')` },
+                  { say: R`تغيير العيادة لوحده: السماعة ساكتة`, run: R`const { press, heard } = exports('wall'); press(); await wait(20); const n = heard.length; await type('main select', 'عيادة 2'); return n > 0 && heard.length === n` },
+                  { say: R`listener واحد مهما دوست`, run: R`const { press, listeners } = exports('wall'); press(); await wait(20); press(); await wait(20); return listeners.length === 1` }
+                ],
+                bad: [
+                  { why: "updater بس: الشاشة صح والسماعة واقفة", code: R`import { useEffect, useState } from 'react'
+import { announce, onPress, press } from './wall'
+
+export default function App() {
+  const [number, setNumber] = useState(0)
+  const [room, setRoom] = useState('عيادة 1')
+
+  useEffect(() => {
+    const stop = onPress(() => {
+      setNumber(n => n + 1)
+      announce(number + 1 + ' على ' + room)
+    })
+    return () => stop()
+  }, [room])
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <select aria-label="العيادة" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>عيادة 1</option>
+        <option>عيادة 2</option>
+      </select>{' '}
+      <button onClick={press}>زرار الحيطة</button>
+    </main>
+  )
+}
+//// wall.js
+export const listeners = []
+export const heard = []
+
+export function onPress(fn) {
+  listeners.push(fn)
+  return () => listeners.splice(listeners.indexOf(fn), 1)
+}
+
+export function press() {
+  for (const fn of [...listeners]) fn()
+}
+
+export function announce(text) {
+  heard.push(text)
+  console.log('السماعة:', text)
+}` },
+                  { why: "السماعة جوه الـ updater: بتقول كل رقم مرتين", code: R`import { useEffect, useState } from 'react'
+import { announce, onPress, press } from './wall'
+
+export default function App() {
+  const [number, setNumber] = useState(0)
+  const [room, setRoom] = useState('عيادة 1')
+
+  useEffect(() => {
+    const stop = onPress(() => {
+      setNumber(n => {
+        announce(n + 1 + ' على ' + room)
+        return n + 1
+      })
+    })
+    return () => stop()
+  }, [room])
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <select aria-label="العيادة" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>عيادة 1</option>
+        <option>عيادة 2</option>
+      </select>{' '}
+      <button onClick={press}>زرار الحيطة</button>
+    </main>
+  )
+}
+//// wall.js
+export const listeners = []
+export const heard = []
+
+export function onPress(fn) {
+  listeners.push(fn)
+  return () => listeners.splice(listeners.indexOf(fn), 1)
+}
+
+export function press() {
+  for (const fn of [...listeners]) fn()
+}
+
+export function announce(text) {
+  heard.push(text)
+  console.log('السماعة:', text)
+}` },
+                  { why: "العيادة ناقصة", code: R`import { useEffect, useState } from 'react'
+import { announce, onPress, press } from './wall'
+
+export default function App() {
+  const [number, setNumber] = useState(0)
+  const [room, setRoom] = useState('عيادة 1')
+
+  useEffect(() => {
+    const stop = onPress(() => {
+      const next = number + 1
+      setNumber(next)
+      announce(next + ' على ' + room)
+    })
+    return () => stop()
+  }, [number])
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <select aria-label="العيادة" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>عيادة 1</option>
+        <option>عيادة 2</option>
+      </select>{' '}
+      <button onClick={press}>زرار الحيطة</button>
+    </main>
+  )
+}
+//// wall.js
+export const listeners = []
+export const heard = []
+
+export function onPress(fn) {
+  listeners.push(fn)
+  return () => listeners.splice(listeners.indexOf(fn), 1)
+}
+
+export function press() {
+  for (const fn of [...listeners]) fn()
+}
+
+export function announce(text) {
+  heard.push(text)
+  console.log('السماعة:', text)
+}` },
+                  { why: "من غير cleanup: كل دوسة بتتسمع كذا مرة", code: R`import { useEffect, useState } from 'react'
+import { announce, onPress, press } from './wall'
+
+export default function App() {
+  const [number, setNumber] = useState(0)
+  const [room, setRoom] = useState('عيادة 1')
+
+  useEffect(() => {
+    const stop = onPress(() => {
+      const next = number + 1
+      setNumber(next)
+      announce(next + ' على ' + room)
+    })
+  }, [number, room])
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <select aria-label="العيادة" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>عيادة 1</option>
+        <option>عيادة 2</option>
+      </select>{' '}
+      <button onClick={press}>زرار الحيطة</button>
+    </main>
+  )
+}
+//// wall.js
+export const listeners = []
+export const heard = []
+
+export function onPress(fn) {
+  listeners.push(fn)
+  return () => listeners.splice(listeners.indexOf(fn), 1)
+}
+
+export function press() {
+  for (const fn of [...listeners]) fn()
+}
+
+export function announce(text) {
+  heard.push(text)
+  console.log('السماعة:', text)
+}` },
+                  { why: "effect بيعلن الرقم: تغيير العيادة لوحده بينادي", code: R`import { useEffect, useState } from 'react'
+import { announce, onPress, press } from './wall'
+
+export default function App() {
+  const [number, setNumber] = useState(0)
+  const [room, setRoom] = useState('عيادة 1')
+
+  useEffect(() => {
+    const stop = onPress(() => {
+      setNumber(n => n + 1)
+    })
+    return () => stop()
+  }, [])
+
+  useEffect(() => {
+    if (number > 0) announce(number + ' على ' + room)
+  }, [number, room])
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <select aria-label="العيادة" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>عيادة 1</option>
+        <option>عيادة 2</option>
+      </select>{' '}
+      <button onClick={press}>زرار الحيطة</button>
+    </main>
+  )
+}
+//// wall.js
+export const listeners = []
+export const heard = []
+
+export function onPress(fn) {
+  listeners.push(fn)
+  return () => listeners.splice(listeners.indexOf(fn), 1)
+}
+
+export function press() {
+  for (const fn of [...listeners]) fn()
+}
+
+export function announce(text) {
+  heard.push(text)
+  console.log('السماعة:', text)
+}` }
+                ],
+                also: [R`import { useEffect, useState } from 'react'
+import { announce, onPress, press } from './wall'
+
+export default function App() {
+  const [number, setNumber] = useState(0)
+  const [room, setRoom] = useState('عيادة 1')
+
+  useEffect(() => {
+    const stop = onPress(() => {
+      const next = number + 1
+      setNumber(next)
+      announce(next + ' على ' + room)
+    })
+    return () => stop()
+  })
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <select aria-label="العيادة" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>عيادة 1</option>
+        <option>عيادة 2</option>
+      </select>{' '}
+      <button onClick={press}>زرار الحيطة</button>
+    </main>
+  )
+}
+//// wall.js
+export const listeners = []
+export const heard = []
+
+export function onPress(fn) {
+  listeners.push(fn)
+  return () => listeners.splice(listeners.indexOf(fn), 1)
+}
+
+export function press() {
+  for (const fn of [...listeners]) fn()
+}
+
+export function announce(text) {
+  heard.push(text)
+  console.log('السماعة:', text)
+}`,
+                  R`import { useEffect, useRef, useState } from 'react'
+import { announce, onPress, press } from './wall'
+
+export default function App() {
+  const [number, setNumber] = useState(0)
+  const [room, setRoom] = useState('عيادة 1')
+  const latest = useRef({ number, room })
+
+  useEffect(() => {
+    latest.current = { number, room }
+  })
+
+  useEffect(() => {
+    const stop = onPress(() => {
+      const next = latest.current.number + 1
+      setNumber(next)
+      announce(next + ' على ' + latest.current.room)
+    })
+    return () => stop()
+  }, [])
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <select aria-label="العيادة" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>عيادة 1</option>
+        <option>عيادة 2</option>
+      </select>{' '}
+      <button onClick={press}>زرار الحيطة</button>
+    </main>
+  )
+}
+//// wall.js
+export const listeners = []
+export const heard = []
+
+export function onPress(fn) {
+  listeners.push(fn)
+  return () => listeners.splice(listeners.indexOf(fn), 1)
+}
+
+export function press() {
+  for (const fn of [...listeners]) fn()
+}
+
+export function announce(text) {
+  heard.push(text)
+  console.log('السماعة:', text)
+}`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { useEffect, useState } from 'react'
+import { announce, onPress, press } from './wall'
+
+export default function App() {
+  const [number, setNumber] = useState(0)
+  const [room, setRoom] = useState('عيادة 1')
+
+  useEffect(() => {
+    const stop = onPress(() => {
+      const next = number + 1
+      setNumber(next)
+      announce(next + ' على ' + room)
+    })
+    return () => stop()
+  }, [number, room])
+
+  return (
+    <main>
+      <h3>الدور على {number}</h3>
+      <select aria-label="العيادة" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>عيادة 1</option>
+        <option>عيادة 2</option>
+      </select>{' '}
+      <button onClick={press}>زرار الحيطة</button>
+    </main>
+  )
+}
+//// wall.js
+export const listeners = []
+export const heard = []
+
+export function onPress(fn) {
+  listeners.push(fn)
+  return () => listeners.splice(listeners.indexOf(fn), 1)
+}
+
+export function press() {
+  for (const fn of [...listeners]) fn()
+}
+
+export function announce(text) {
+  heard.push(text)
+  console.log('السماعة:', text)
+}
+~~~
+
+- الدالة بتقرا اتنين، فالاتنين في الـ array. تشيل listener وتحط واحد مع كل دوسة: رخيصة.
+- **الغلطة الأولى:** updater بس. الشاشة مشيت، والسماعة لسه بتقرا [[number]] من أول رسمة. الـ updater بيحل «احسب اللي بعدها»، مش «اقرا القيمة».
+- **الغلطة التانية:** السماعة جوه الـ updater. في [[<StrictMode>]] الـ updater بيتنفّذ مرتين، فالناس هتسمع كل رقم مرتين.
+- **الغلطة التالتة:** effect بيراقب الرقم ويعلن. غيّر العيادة لوحدها: السماعة هتنادي من غير ما حد يدوس.` },
+            { lvl: "تطبيق", t: R`**حجزين، والشاشة فيها واحد.** دوس «احجز لسلمى» وبعدها على طول «احجز لكريم»، واستنى: الاتنين اتحفظوا في السيرفر، وواحد بس باين. (من قسم ٢ و ٤)`,
+              done: R`الاتنين باينين، أيًا كان مين رد الأول. و«جاهز» لما الاتنين يخلصوا بس.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [isBusy, setIsBusy] = useState(0)
+
+  async function handleAdd(name) {
+    setIsBusy(isBusy + 1)
+    const saved = await save(name)
+    setNames([...names, saved])
+    setIsBusy(isBusy - 1)
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleAdd('سلمى')}>احجز لسلمى</button>{' '}
+      <button onClick={() => handleAdd('كريم')}>احجز لكريم</button>
+      <p>{isBusy > 0 ? 'بيحفظ...' : 'جاهز'}</p>
+      <ol>{names.map((name, i) => <li key={i}>{name}</li>)}</ol>
+    </main>
+  )
+}
+//// server.js
+const delays = { سلمى: 1200, كريم: 600 }
+
+export function save(name) {
+  console.log('POST', name)
+  return new Promise(resolve => {
+    setTimeout(() => {
+      console.log('السيرفر حفظ', name)
+      resolve(name)
+    }, delays[name])
+  })
+}`,
+                checks: [
+                  { say: R`واحد لوحده: بيظهر`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await click($$('main button')[0]); await pass(1300); return $$('main li').length === 1 && text('main li').includes('سلمى') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الاتنين ورا بعض: الاتنين باينين`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await click($$('main button')[0]); await click($$('main button')[1]); await pass(1300); const t = $$('main li').map(x => x.textContent); return t.length === 2 && t.includes('سلمى') && t.includes('كريم') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`ونفس الزرار مرتين`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await click($$('main button')[1]); await click($$('main button')[1]); await pass(700); return $$('main li').length === 2 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`«بيحفظ» لحد ما آخر واحد يخلص، وبعدها «جاهز»`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await click($$('main button')[0]); await click($$('main button')[1]); await pass(700); if (!text('main p').includes('بيحفظ')) return false; await pass(700); return text('main p').includes('جاهز') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "القايمة اتحلّت، والعداد لأ", code: R`import { useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [isBusy, setIsBusy] = useState(0)
+
+  async function handleAdd(name) {
+    setIsBusy(isBusy + 1)
+    const saved = await save(name)
+    setNames(old => [...old, saved])
+    setIsBusy(isBusy - 1)
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleAdd('سلمى')}>احجز لسلمى</button>{' '}
+      <button onClick={() => handleAdd('كريم')}>احجز لكريم</button>
+      <p>{isBusy > 0 ? 'بيحفظ...' : 'جاهز'}</p>
+      <ol>{names.map((name, i) => <li key={i}>{name}</li>)}</ol>
+    </main>
+  )
+}
+//// server.js
+const delays = { سلمى: 1200, كريم: 600 }
+
+export function save(name) {
+  console.log('POST', name)
+  return new Promise(resolve => {
+    setTimeout(() => {
+      console.log('السيرفر حفظ', name)
+      resolve(name)
+    }, delays[name])
+  })
+}` },
+                  { why: "بيخزّن قبل ما السيرفر يرد، وبالقديمة", code: R`import { useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [isBusy, setIsBusy] = useState(0)
+
+  async function handleAdd(name) {
+    setIsBusy(n => n + 1)
+    const saved = await save(name)
+    setNames([...names, saved])
+    setIsBusy(n => n - 1)
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleAdd('سلمى')}>احجز لسلمى</button>{' '}
+      <button onClick={() => handleAdd('كريم')}>احجز لكريم</button>
+      <p>{isBusy > 0 ? 'بيحفظ...' : 'جاهز'}</p>
+      <ol>{names.map((name, i) => <li key={i}>{name}</li>)}</ol>
+    </main>
+  )
+}
+//// server.js
+const delays = { سلمى: 1200, كريم: 600 }
+
+export function save(name) {
+  console.log('POST', name)
+  return new Promise(resolve => {
+    setTimeout(() => {
+      console.log('السيرفر حفظ', name)
+      resolve(name)
+    }, delays[name])
+  })
+}` },
+                  { why: "العداد بقى صفر مع أول رد", code: R`import { useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [isBusy, setIsBusy] = useState(0)
+
+  async function handleAdd(name) {
+    setIsBusy(n => n + 1)
+    const saved = await save(name)
+    setNames(old => [...old, saved])
+    setIsBusy(0)
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleAdd('سلمى')}>احجز لسلمى</button>{' '}
+      <button onClick={() => handleAdd('كريم')}>احجز لكريم</button>
+      <p>{isBusy > 0 ? 'بيحفظ...' : 'جاهز'}</p>
+      <ol>{names.map((name, i) => <li key={i}>{name}</li>)}</ol>
+    </main>
+  )
+}
+//// server.js
+const delays = { سلمى: 1200, كريم: 600 }
+
+export function save(name) {
+  console.log('POST', name)
+  return new Promise(resolve => {
+    setTimeout(() => {
+      console.log('السيرفر حفظ', name)
+      resolve(name)
+    }, delays[name])
+  })
+}` },
+                  { why: "بيزوّد من غير ما يستنى السيرفر، والعداد نسي ينقص", code: R`import { useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [isBusy, setIsBusy] = useState(0)
+
+  async function handleAdd(name) {
+    setIsBusy(n => n + 1)
+    save(name)
+    setNames(old => [...old, name])
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleAdd('سلمى')}>احجز لسلمى</button>{' '}
+      <button onClick={() => handleAdd('كريم')}>احجز لكريم</button>
+      <p>{isBusy > 0 ? 'بيحفظ...' : 'جاهز'}</p>
+      <ol>{names.map((name, i) => <li key={i}>{name}</li>)}</ol>
+    </main>
+  )
+}
+//// server.js
+const delays = { سلمى: 1200, كريم: 600 }
+
+export function save(name) {
+  console.log('POST', name)
+  return new Promise(resolve => {
+    setTimeout(() => {
+      console.log('السيرفر حفظ', name)
+      resolve(name)
+    }, delays[name])
+  })
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [isBusy, setIsBusy] = useState(0)
+
+  async function handleAdd(name) {
+    setIsBusy(n => n + 1)
+    save(name).then(saved => {
+      setNames(old => old.concat(saved))
+      setIsBusy(n => n - 1)
+    })
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleAdd('سلمى')}>احجز لسلمى</button>{' '}
+      <button onClick={() => handleAdd('كريم')}>احجز لكريم</button>
+      <p>{isBusy > 0 ? 'بيحفظ...' : 'جاهز'}</p>
+      <ol>{names.map((name, i) => <li key={i}>{name}</li>)}</ol>
+    </main>
+  )
+}
+//// server.js
+const delays = { سلمى: 1200, كريم: 600 }
+
+export function save(name) {
+  console.log('POST', name)
+  return new Promise(resolve => {
+    setTimeout(() => {
+      console.log('السيرفر حفظ', name)
+      resolve(name)
+    }, delays[name])
+  })
+}`,
+                  R`import { useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [asked, setAsked] = useState(0)
+  const isBusy = asked - names.length
+
+  async function handleAdd(name) {
+    setAsked(n => n + 1)
+    const saved = await save(name)
+    setNames(old => [...old, saved])
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleAdd('سلمى')}>احجز لسلمى</button>{' '}
+      <button onClick={() => handleAdd('كريم')}>احجز لكريم</button>
+      <p>{isBusy > 0 ? 'بيحفظ...' : 'جاهز'}</p>
+      <ol>{names.map((name, i) => <li key={i}>{name}</li>)}</ol>
+    </main>
+  )
+}
+//// server.js
+const delays = { سلمى: 1200, كريم: 600 }
+
+export function save(name) {
+  console.log('POST', name)
+  return new Promise(resolve => {
+    setTimeout(() => {
+      console.log('السيرفر حفظ', name)
+      resolve(name)
+    }, delays[name])
+  })
+}`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [isBusy, setIsBusy] = useState(0)
+
+  async function handleAdd(name) {
+    setIsBusy(n => n + 1)
+    const saved = await save(name)
+    setNames(old => [...old, saved])
+    setIsBusy(n => n - 1)
+  }
+
+  return (
+    <main>
+      <button onClick={() => handleAdd('سلمى')}>احجز لسلمى</button>{' '}
+      <button onClick={() => handleAdd('كريم')}>احجز لكريم</button>
+      <p>{isBusy > 0 ? 'بيحفظ...' : 'جاهز'}</p>
+      <ol>{names.map((name, i) => <li key={i}>{name}</li>)}</ol>
+    </main>
+  )
+}
+//// server.js
+const delays = { سلمى: 1200, كريم: 600 }
+
+export function save(name) {
+  console.log('POST', name)
+  return new Promise(resolve => {
+    setTimeout(() => {
+      console.log('السيرفر حفظ', name)
+      resolve(name)
+    }, delays[name])
+  })
+}
+~~~
+
+- السطر اللي بعد [[await]] لسه في رسمة الدوسة. الدوستين اتداسوا قبل أي رد، فالاتنين شايفين [[names]] فاضية، وآخر رد بيكسب.
+- الـ updater بيزوّد على اللي موجود ساعة الرد.
+- **الغلطة الشائعة:** تصلّح القايمة وتنسى العداد. [[isBusy - 1]] بعد [[await]] نفس الباج: «جاهز» أو «بيحفظ» في غير وقتها.` },
+            { lvl: "تطبيق", t: R`**«علاج» عمل باج:** حد قرا الفرع والرسالة من ref «عشان ياخد الأحدث». ابعت للنخيل وبدّل لورد قبل الثانيتين: راحت ورد، وفاضية. رجّع كل رسالة لصاحبها. (من قسم ٥)`,
+              done: R`الرسالة بتروح للفرع والكلام اللي كانوا موجودين ساعة الدوسة، والتراجع لسه شغال.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useEffect, useRef, useState } from 'react'
+import { send } from './server'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [text, setText] = useState('')
+  const timers = useRef([])
+  const latest = useRef({ room, text })
+
+  useEffect(() => {
+    latest.current = { room, text }
+  })
+
+  function handleSend() {
+    timers.current.push(setTimeout(() => send(latest.current.room, latest.current.text), 2000))
+    setText('')
+  }
+
+  function handleUndo() {
+    clearTimeout(timers.current.pop())
+  }
+
+  return (
+    <main>
+      <select aria-label="الفرع" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>النخيل</option>
+        <option>ورد</option>
+      </select>{' '}
+      <input aria-label="رسالة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleSend}>ابعت</button>{' '}
+      <button onClick={handleUndo}>رجّع آخر واحدة</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+
+export function send(room, text) {
+  sent.push(room + ': ' + text)
+  console.log('راحت', room + ': ' + text)
+}`,
+                checks: [
+                  { say: R`ابعت وبدّل الفرع: راحت للأول وبكلامها`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { const { sent } = exports('server'); await type('main input', 'وصلنا'); await click($$('main button')[0]); await type('main select', 'ورد'); await pass(2100); return sent.join() === 'النخيل: وصلنا' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`رسالتين لفرعين ورا بعض: كل واحدة لمكانها`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { const { sent } = exports('server'); await type('main input', 'أ'); await click($$('main button')[0]); await type('main select', 'ورد'); await type('main input', 'ب'); await click($$('main button')[0]); await pass(2100); return sent.join('|') === 'النخيل: أ|ورد: ب' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`لسه بتستنى ثانيتين`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { const { sent } = exports('server'); await type('main input', 'صبر'); await click($$('main button')[0]); await pass(1500); if (sent.length) return false; await pass(600); return sent.length === 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`«رجّع» بتلغي آخر واحدة بس`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { const { sent } = exports('server'); await type('main input', 'أ'); await click($$('main button')[0]); await type('main input', 'ب'); await click($$('main button')[0]); await click($$('main button')[1]); await pass(2100); return sent.join() === 'النخيل: أ' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "الفرع اتصلّح، والكلام لسه من الـ ref", code: R`import { useEffect, useRef, useState } from 'react'
+import { send } from './server'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [text, setText] = useState('')
+  const timers = useRef([])
+  const latest = useRef(text)
+
+  useEffect(() => {
+    latest.current = text
+  })
+
+  function handleSend() {
+    timers.current.push(setTimeout(() => send(room, latest.current), 2000))
+    setText('')
+  }
+
+  function handleUndo() {
+    clearTimeout(timers.current.pop())
+  }
+
+  return (
+    <main>
+      <select aria-label="الفرع" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>النخيل</option>
+        <option>ورد</option>
+      </select>{' '}
+      <input aria-label="رسالة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleSend}>ابعت</button>{' '}
+      <button onClick={handleUndo}>رجّع آخر واحدة</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+
+export function send(room, text) {
+  sent.push(room + ': ' + text)
+  console.log('راحت', room + ': ' + text)
+}` },
+                  { why: "بتتبعت على طول: مفيش وقت للتراجع", code: R`import { useRef, useState } from 'react'
+import { send } from './server'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [text, setText] = useState('')
+  const timers = useRef([])
+
+  function handleSend() {
+    send(room, text)
+    setText('')
+  }
+
+  function handleUndo() {
+    clearTimeout(timers.current.pop())
+  }
+
+  return (
+    <main>
+      <select aria-label="الفرع" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>النخيل</option>
+        <option>ورد</option>
+      </select>{' '}
+      <input aria-label="رسالة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleSend}>ابعت</button>{' '}
+      <button onClick={handleUndo}>رجّع آخر واحدة</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+
+export function send(room, text) {
+  sent.push(room + ': ' + text)
+  console.log('راحت', room + ': ' + text)
+}` },
+                  { why: "رسالة بتلغي اللي قبلها", code: R`import { useRef, useState } from 'react'
+import { send } from './server'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [text, setText] = useState('')
+  const timers = useRef([])
+
+  function handleSend() {
+    clearTimeout(timers.current.at(-1))
+    timers.current.push(setTimeout(() => send(room, text), 2000))
+    setText('')
+  }
+
+  function handleUndo() {
+    clearTimeout(timers.current.pop())
+  }
+
+  return (
+    <main>
+      <select aria-label="الفرع" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>النخيل</option>
+        <option>ورد</option>
+      </select>{' '}
+      <input aria-label="رسالة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleSend}>ابعت</button>{' '}
+      <button onClick={handleUndo}>رجّع آخر واحدة</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+
+export function send(room, text) {
+  sent.push(room + ': ' + text)
+  console.log('راحت', room + ': ' + text)
+}` },
+                  { why: "effect بيبعت لما الكلام يقف: مع كل كتابة", code: R`import { useEffect, useRef, useState } from 'react'
+import { send } from './server'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [text, setText] = useState('')
+  const timers = useRef([])
+
+  useEffect(() => {
+    const id = setTimeout(() => send(room, text), 2000)
+    timers.current.push(id)
+    return () => clearTimeout(id)
+  }, [room, text])
+
+  function handleSend() {
+    setText('')
+  }
+
+  function handleUndo() {
+    clearTimeout(timers.current.pop())
+  }
+
+  return (
+    <main>
+      <select aria-label="الفرع" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>النخيل</option>
+        <option>ورد</option>
+      </select>{' '}
+      <input aria-label="رسالة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleSend}>ابعت</button>{' '}
+      <button onClick={handleUndo}>رجّع آخر واحدة</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+
+export function send(room, text) {
+  sent.push(room + ': ' + text)
+  console.log('راحت', room + ': ' + text)
+}` }
+                ],
+                also: [R`import { useRef, useState } from 'react'
+import { send } from './server'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [text, setText] = useState('')
+  const timers = useRef([])
+
+  function handleSend() {
+    const message = { room, text }
+    const id = setTimeout(() => send(message.room, message.text), 2000)
+    timers.current.push(id)
+    setText('')
+  }
+
+  function handleUndo() {
+    clearTimeout(timers.current.pop())
+  }
+
+  return (
+    <main>
+      <select aria-label="الفرع" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>النخيل</option>
+        <option>ورد</option>
+      </select>{' '}
+      <input aria-label="رسالة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleSend}>ابعت</button>{' '}
+      <button onClick={handleUndo}>رجّع آخر واحدة</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+
+export function send(room, text) {
+  sent.push(room + ': ' + text)
+  console.log('راحت', room + ': ' + text)
+}`,
+                  R`import { useRef, useState } from 'react'
+import { send } from './server'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [text, setText] = useState('')
+  const timers = useRef([])
+
+  function handleSend() {
+    timers.current.push(setTimeout(send, 2000, room, text))
+    setText('')
+  }
+
+  function handleUndo() {
+    clearTimeout(timers.current.pop())
+  }
+
+  return (
+    <main>
+      <select aria-label="الفرع" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>النخيل</option>
+        <option>ورد</option>
+      </select>{' '}
+      <input aria-label="رسالة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleSend}>ابعت</button>{' '}
+      <button onClick={handleUndo}>رجّع آخر واحدة</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+
+export function send(room, text) {
+  sent.push(room + ': ' + text)
+  console.log('راحت', room + ': ' + text)
+}`]
+              },
+              sol: R`~~~react 160 الحل App.jsx
+import { useRef, useState } from 'react'
+import { send } from './server'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [text, setText] = useState('')
+  const timers = useRef([])
+
+  function handleSend() {
+    timers.current.push(setTimeout(() => send(room, text), 2000))
+    setText('')
+  }
+
+  function handleUndo() {
+    clearTimeout(timers.current.pop())
+  }
+
+  return (
+    <main>
+      <select aria-label="الفرع" value={room} onChange={e => setRoom(e.target.value)}>
+        <option>النخيل</option>
+        <option>ورد</option>
+      </select>{' '}
+      <input aria-label="رسالة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={handleSend}>ابعت</button>{' '}
+      <button onClick={handleUndo}>رجّع آخر واحدة</button>
+    </main>
+  )
+}
+//// server.js
+export const sent = []
+
+export function send(room, text) {
+  sent.push(room + ': ' + text)
+  console.log('راحت', room + ': ' + text)
+}
+~~~
+
+- [[room]] و [[text]] بتوع الدالة هما بالظبط اللي كانوا على الشاشة ساعة الدوسة. الـ closure هنا بيخدمك.
+- [[setText('')]] مبتمسحش الرسالة اللي مستنية: بتطلب رسمة جديدة، والدالة القديمة قيمتها معاها.
+- **الغلطة الشائعة:** تعامل كل قيمة قديمة كباج. اسأل الأول: ده جزء من اللي المستخدم طلبه؟` },
+            { lvl: "تحدي", t: R`**مين علاجه إيه؟** ٥ بلاغات. اكتب لكل واحد: القيمة القديمة غلط ولا صح، ومين ماسك الدالة، والعلاج. (من قسم ٢ و ٤ و ٥)
+
+1. عداد دقايق بـ [[setInterval]] واقف على ١.
+2. اختصار [[/]] بيفتح البحث، وبيستخدم اللغة اللي الصفحة فتحت بيها.
+3. فاتورة بتتطبع بعد ٥ ثواني، والعميل غيّر الكمية في النص. اتطبعت بالكمية القديمة.
+4. خط السيرفر بيشغّل صوت مع كل رسالة، حتى بعد الكتم. ولو [[isMuted]] في الـ array، الخط بيقفل ويفتح مع كل كتم.
+5. زرار جوه component ملفوف في [[memo]] بمقارنة بالإيد، وبينادي على اسم مش موجود.`,
+              done: R`٥ صفوف، وكل علاج معاه السبب. وواحد منهم علاجه لسه مجاش: قول اسمه.`,
+              sol: R`| | القديمة | مين ماسك الدالة | العلاج |
+|---|---|---|---|
+| 1 | غلط | الـ interval | updater: محتاج القيمة عشان يحسب اللي بعدها بس |
+| 2 | غلط | [[window]] | اللغة في الـ array، listener جديد رخيص |
+| 3 | صح | [[setTimeout]] | مفيش. الفاتورة لازم تطلع بالكمية اللي اتطلبت بيها. لو المطلوب غير كده، اقفل تغيير الكمية بعد الدوسة |
+| 4 | غلط | خط السيرفر | [[useEffectEvent]]، الدرس الجاي: إعادة الـ effect هنا بتقفل خط شغال |
+| 5 | غلط | الـ component المحفوظ | امسح المقارنة، وثبّت الدالة بـ [[useCallback]] بـ array صادقة |
+
+**الغلطة الشائعة:** ٣ شكلها زي الباقي، فتتصلّح «بالأحدث». اللي بيفرّقها سؤال قسم ٥: دي حاجة المستخدم طلبها خلاص.` }
+          ],
+          sol: R`٣ بدل ٧. الدالة الوحيدة من أول رسمة، و [[step]] فيها ١. العدد نفسه مشي صح، لأن الـ updater مبيقراهوش من الرسمة. قيمة واحدة بقت قديمة، والتانية لأ، في نفس السطر.`,
+          ref: [{ t: "React: State as a Snapshot", url: "https://react.dev/learn/state-as-a-snapshot" }, { t: "React: why is suppressing the dependency linter so dangerous?", url: "https://react.dev/learn/removing-effect-dependencies#why-is-suppressing-the-dependency-linter-so-dangerous" }]
         },
         {
           cmd: "useLayoutEffect",
