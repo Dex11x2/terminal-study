@@ -15,7 +15,7 @@ function rxSplit(code, first){
   const out = [];
   let cur = {name: first || 'App.jsx', code: []};
   for (const l of String(code).split('\n')){
-    const m = l.match(/^\/\/\/\/[ \t]+([\w./-]+\.(?:[jt]sx?|css))[ \t]*$/);
+    const m = l.match(/^\/\/\/\/[ \t]+([\w./-]+\.(?:[jt]sx?|css|html|svg|json))[ \t]*$/);
     if (!m){ cur.code.push(l); continue; }
     out.push(cur); cur = {name: m[1].replace(/^\.\//, ''), code: []};
   }
@@ -46,7 +46,8 @@ function rxFrame(msg){
     ':where(label){display:inline-block;margin-block-end:6px}:where(code,pre){font-family:Consolas,Menlo,monospace;direction:ltr;unicode-bidi:isolate}'+
     ':where(th,td){border:1px solid #dce2ec;padding:6px 10px;text-align:start}:where(table){border-collapse:collapse}'+
     ':where(:focus-visible){outline:3px solid #1450c8;outline-offset:2px}';
-  document.head.append(base);
+  // a project's box draws what the reader's own Vite project will: an empty index.css, and nothing that isn't in the solution
+  if (!msg.bare) document.head.append(base);
   const wait = document.getElementById('rx-wait');
   if (wait) wait.remove();
   if (msg.note){ document.body.append(make('p', 'margin:0;color:#4f5b6e', msg.note)); send({ready: 1, h: size()}); return; }
@@ -112,12 +113,15 @@ function rxFrame(msg){
 
   /* --- the red box: what went wrong, where, and the lines around it --- */
   let crash = null;   // the message of what stopped the component; an error in a click leaves the page standing, so it isn't one
+  let errs = [];      // every error and who took it, for a drill's errors(): caught (an error boundary), uncaught (the code's own onUncaughtError), recoverable, event, crash (nobody)
+  const took = (k, e) => errs.push({k, t: message(e)});
   const files = rxSplit(msg.code, msg.file), byName = Object.fromEntries(files.map(f => [f.name, f]));
   const where = e => {
     for (const m of String(e && e.stack || '').matchAll(/([\w./-]+\.[jt]sx?):(\d+)(?::\d+)?/g)){ const n = m[1].replace(/^.*?\/\/\//, ''); if (byName[n]) return {file: n, line: +m[2]}; }
     return null;
   };
   function fail(o){   // {title, text, at: {file, line}, stack, keep: the component is still on the page}
+    if (o.keep) errs.push({k: 'event', t: o.text}); else if (!crash) errs.push({k: 'crash', t: o.text});
     if (!o.keep && !crash){ crash = o.text; const rs = [...roots]; if (!probe) later(() => rs.forEach(r => r.unmount())); }   // later: React may still be in the middle of the render that failed
     if (probe || document.getElementById('rx-err')) return;
     const host = make('div', 'all:initial;display:block;direction:rtl;margin:0 0 12px'), sh = host.attachShadow({mode: 'open'});
@@ -143,7 +147,7 @@ function rxFrame(msg){
   const renderFail = (e, info) => {
     if (e && e.rxLoop || crash) return;
     line('error', 'Uncaught '+message(e));
-    fail(e && e.rxImport ? {title: 'الاستيراد ده مش موجود', text: e.message, at: e.at || where(e)} : {title: 'الكومبوننت وقع وهو بيترسم، ومفيش error boundary يمسك الغلطة', text: message(e), at: where(e), stack: names(info && info.componentStack).join('\n')});
+    fail(e && e.rxImport ? {title: 'الاستيراد ده مش شغال', text: e.message, at: e.at || where(e)} : {title: 'الكومبوننت وقع وهو بيترسم، ومفيش error boundary يمسك الغلطة', text: message(e), at: where(e), stack: names(info && info.componentStack).join('\n')});
   };
   let compiling = null, broken = null;   // a script the browser itself refuses (Sucrase let it pass) reports here, while it is being added
   window.addEventListener('error', ev => {
@@ -215,15 +219,30 @@ function rxFrame(msg){
   const same = (old, c) => { for (let o = old.child; o; o = o.sibling) if (o === c) return true; return false; };
   const script = t => { const s = document.createElement('script'); s.textContent = t; document.head.append(s); s.remove(); };
   const roots = new Set();
-  const options = o => Object.assign({onRecoverableError: e => console.error(message(e)+(e && e.cause ? '\nCause: '+message(e.cause) : ''))}, o, {onUncaughtError(e, i){ if (o && o.onUncaughtError) o.onUncaughtError(e, i); renderFail(e, i); }});
-  const keep = r => { roots.add(r); return r; };
+  // the code's own onUncaughtError took the error, so there is no red box: React empties the root and what the page shows next is the code's choice, as in a real page
+  const options = o => Object.assign({}, o, {
+    onRecoverableError(e, i){ took('recoverable', e); if (o && o.onRecoverableError) o.onRecoverableError(e, i); else console.error(message(e)+(e && e.cause ? '\nCause: '+message(e.cause) : '')); },
+    onUncaughtError(e, i){ if (o && o.onUncaughtError){ took('uncaught', e); o.onUncaughtError(e, i); } else renderFail(e, i); }});
+  const keep = r => {
+    roots.add(r);
+    // React's own report («The above error occurred in…») stays: it is on the root when the code gives no onCaughtError
+    const f = r._internalRoot, caught = f.onCaughtError;
+    f.onCaughtError = (e, i) => { took('caught', e); caught(e, i); };
+    return r;
+  };
+  // inside act() React keeps an uncaught error for itself and throws it at the end, without calling the root's onUncaughtError: it is called here, for the root that was emptied
+  const owners = new WeakMap(), thrown = e => {
+    const f = [...roots].map(r => r._internalRoot).find(f => f.current.memoizedState && !f.current.memoizedState.element);
+    (f ? f.onUncaughtError : renderFail)(e, {componentStack: owners.get(Object(e)) || ''});
+  };
   let L, R, wrapped;
   // a drill calls it again before every condition: React prints most of its warnings once in the life of its copy, so with one copy for all of them
   // only the first condition saw «class» or a missing key, and the others passed with the warning on the screen
   function libs(){
     msg.libs.forEach(script);
     L = window.RX_LIB; R = L.get('react');
-    const client = L.get('react-dom/client');
+    const client = L.get('react-dom/client'), kept = R.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.thrownErrors;
+    kept.push = function(e){ if (e && typeof e === 'object') owners.set(e, R.captureOwnerStack()); return Array.prototype.push.call(this, e); };
     wrapped = Object.assign({}, client, {createRoot: (c, o) => keep(client.createRoot(c, options(o))), hydrateRoot: (c, el, o) => keep(client.hydrateRoot(c, el, options(o)))});
   }
   libs();
@@ -249,6 +268,8 @@ function rxFrame(msg){
   function guard(code, jsx, ts){
     const T = L.parse(code, jsx, ts, false).tokens, tt = L.tt(), add = [], open = [tt.parenL, tt.braceL, tt.bracketL, tt.dollarBraceL, tt.braceBarL], close = [tt.parenR, tt.braceR, tt.bracketR, tt.braceBarR];
     T.forEach((k, i) => {
+      // import.meta exists only in modules, and this file runs inside a function (the parser has already made that import a plain name)
+      if (T[i+1] && T[i+1].type === tt.dot && code.slice(k.start, k.end) === 'import') return add.push([k.start, '__rxMeta', T[i+2].end]);
       if (k.type !== tt._while && k.type !== tt._for || !T[i+1] || T[i+1].type !== tt.parenL) return;
       const semis = [];
       let j = i + 1, d = 0;
@@ -262,10 +283,12 @@ function rxFrame(msg){
       if (a === undefined) return;
       if (code.slice(a, b).replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '').trim()) add.push([a, '__rxG()&&('], [b, ')']); else add.push([a, '__rxG()']);
     });
-    add.sort((x, y) => y[0] - x[0]).forEach(([at, t]) => { code = code.slice(0, at)+t+code.slice(at); });
+    add.sort((x, y) => y[0] - x[0]).forEach(([at, t, to]) => { code = code.slice(0, at)+t+code.slice(to || at); });
     return code;
   }
 
+  // the four values Vite always gives. A VITE_ name is undefined, as it is without an .env file
+  window.__rxMeta = {env: {DEV: true, PROD: false, MODE: 'development', BASE_URL: '/', SSR: false}, url: 'http://localhost:5173/src/'+(files[0] || {}).name};
   const defs = window.__rxD = {};
   let mods = {}, styles = [];
   const syntax = (file, e) => { const m = String(e.message).replace(/^Error transforming [^:]*: /, '').replace(/ \(\d+:\d+\)$/, ''), at = {file, line: e.loc ? e.loc.line : e.line};
@@ -273,13 +296,14 @@ function rxFrame(msg){
     fail({title: 'فيه غلطة في كتابة الكود، فمتشغّلش', text: 'SyntaxError: '+m, at}); };
   function compile(){
     for (const f of files){
-      if (/\.css$/.test(f.name)) continue;
+      if (!isCode(f)) continue;
       const ts = /\.tsx?$/.test(f.name), jsx = !/\.ts$/.test(f.name);
       let out;
       try{ out = L.sucrase().transform(guard(f.code, jsx, ts), {transforms: ['imports'].concat(jsx ? 'jsx' : [], ts ? 'typescript' : []), jsxRuntime: 'automatic', filePath: f.name}).code; }
       catch(e){ syntax(f.name, e); return false; }
       compiling = f.name; broken = null;
-      script('__rxD['+JSON.stringify(f.name)+']=function(require,module,exports){'+out+'\n}\n//# sourceURL='+f.name);
+      // import * as x: Sucrase passes it through its own helper, and the last function of that name in the file wins
+      script('__rxD['+JSON.stringify(f.name)+']=function(require,module,exports){'+out+'\nfunction _interopRequireWildcard(o){return require.all(o)}}\n//# sourceURL='+f.name);
       compiling = null;
       if (broken){ syntax(f.name, {message: broken.text.replace(/^SyntaxError: /, ''), line: broken.line}); return false; }
     }
@@ -300,6 +324,9 @@ function rxFrame(msg){
     const s = make('style'); s.textContent = css; document.head.append(s); styles.push(s);
     return {__esModule: true, default: map};
   }
+  const IMG = /\.(png|jpe?g|gif|webp|avif|svg|ico)$/i, svgURL = t => 'data:image/svg+xml,'+encodeURIComponent(t);
+  // a picture nobody wrote in the box: a grey one with its name on it, so it can't be taken for the real one
+  const noPicture = n => svgURL('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120"><rect x="1" y="1" width="158" height="118" rx="8" fill="#eef1f6" stroke="#8b97a9" stroke-dasharray="5 4"/><text x="80" y="65" text-anchor="middle" font-family="Consolas,Menlo,monospace" font-size="13" fill="#4f5b6e">'+n.replace(/[<&]/g, '')+'</text></svg>');
   function load(spec, from){
     if (!/^\.{0,2}\//.test(spec)){
       const n = spec === 'react-dom/server' ? 'react-dom/server.browser' : spec;
@@ -311,23 +338,51 @@ function rxFrame(msg){
     const path = [];
     (spec[0] === '/' ? spec : from.replace(/[^/]*$/, '')+spec).split('/').forEach(p => { if (p === '..') path.pop(); else if (p && p !== '.') path.push(p); });
     const f = EXT.map(x => byName[path.join('/')+x]).find(Boolean);
+    if (!f && IMG.test(spec)) return {__esModule: true, default: noPicture(spec.replace(/^.*\//, ''))};
     if (!f) throw importFail("'"+spec+"' مش موجود. الملفات اللي هنا: "+files.map(f => f.name).join(' , '), from, spec);
     const m = mods[f.name];
     if (m) return seen(m.exports, spec, from, () => m.done);
     if (/\.css$/.test(f.name)) return (mods[f.name] = {exports: style(f), done: true}).exports;
+    if (/\.svg$/.test(f.name)) return (mods[f.name] = {exports: {__esModule: true, default: svgURL(f.code)}, done: true}).exports;
+    if (/\.json$/.test(f.name)){
+      let v;
+      try{ v = JSON.parse(f.code); }catch(e){ throw importFail("'"+spec+"' مش JSON سليم: "+e.message, from, spec); }
+      return (mods[f.name] = {exports: Object.assign({}, Array.isArray(v) ? {} : v, {__esModule: true, default: v}), done: true}).exports;
+    }
     const mod = mods[f.name] = {exports: {}, done: false};
-    defs[f.name](s => load(s, f.name), mod, mod.exports);
+    defs[f.name](Object.assign(s => load(s, f.name), {all}), mod, mod.exports);
     mod.done = true;
     return seen(mod.exports, spec, from, () => true);
   }
   // import { useStat } from 'react' has to fail with its name, as real modules do, not as «undefined is not a function» somewhere else
-  const seen = (ex, spec, from, done) => new Proxy(ex, {get(t, k){
+  const plain = new WeakMap(), seen = (ex, spec, from, done) => { const p = new Proxy(ex, {get(t, k){
     if (typeof k === 'string' && !(k in t) && !['__esModule', 'then', 'toJSON', '$$typeof'].includes(k) && done()) throw importFail(k === 'default' ? "'"+spec+"' مفيهوش export default" : "'"+spec+"' مفيهوش export اسمه '"+k+"'", from, spec);
     return t[k];
-  }});
-  const isCode = f => !/\.css$/.test(f.name), base1 = f => f.name.replace(/^.*\//, '');
-  const entry = files.find(f => isCode(f) && /^(main|index)\./.test(base1(f)) && /\b(createRoot|hydrateRoot)\b/.test(f.code)) || files.find(f => isCode(f) && /^App\./.test(base1(f))) || files.find(isCode);
+  }}); plain.set(p, ex); return p; };
+  // import * as x (and what import() gives) is the module itself: a name it hasn't got is undefined there, and the code goes on
+  const all = p => { const m = plain.get(p) || p; return m.__esModule ? m : Object.assign({}, m, {default: m}); };
+  const isCode = f => /\.[jt]sx?$/.test(f.name), base1 = f => f.name.replace(/^.*\//, '');
+  let entry = files.find(f => isCode(f) && /^(main|index)\./.test(base1(f)) && /\b(createRoot|hydrateRoot)\b/.test(f.code)) || files.find(f => isCode(f) && /^App\./.test(base1(f))) || files.find(isCode);
+  /* the page the code runs in: a bare #root, or the box's own index.html (a second root, a missing one, text around it). Its script says where the code starts, as in Vite;
+     a main file that isn't in the box is the usual one, that draws App in #root */
+  let page = null;
+  if (byName['index.html']){
+    page = new DOMParser().parseFromString(byName['index.html'].code, 'text/html');
+    const s = page.querySelector('script[type=module][src]'), inSrc = u => u.replace(/^\.?\/?(src\/)?/, '');
+    if (s) entry = byName[inSrc(s.getAttribute('src'))] || entry; else entry = 'no script';
+    page.querySelectorAll('script').forEach(x => x.remove());
+    page.querySelectorAll('link').forEach(l => { const f = l.relList.contains('stylesheet') && byName[inSrc(l.getAttribute('href') || '')]; if (f) l.replaceWith(make('style', '', f.code)); else l.remove(); });
+  }
+  function open(){
+    const put = (el, from) => { while (el.attributes.length) el.removeAttribute(el.attributes[0].name); for (const a of from) el.setAttribute(a.name, a.value); };
+    document.title = page ? page.title : '';
+    put(document.documentElement, page ? page.documentElement.attributes : [{name: 'lang', value: 'ar'}, {name: 'dir', value: 'rtl'}]);
+    put(document.body, page ? page.body.attributes : []);
+    document.body.replaceChildren(...page ? page.body.cloneNode(true).childNodes : [Object.assign(document.createElement('div'), {id: 'root'})]);
+    if (page) page.head.querySelectorAll('style').forEach(s => { s = s.cloneNode(true); document.head.append(s); styles.push(s); });
+  }
   function start(){
+    if (entry === 'no script') return fail({title: 'index.html مفيهوش سطر بيشغّل الكود، فالصفحة هتفضل زي ما هي', text: '<script type="module" src="/src/main.jsx"></script>', at: {file: 'index.html'}});
     if (!entry) return fail({title: 'مفيش كود يتشغّل', text: 'App.jsx is empty'});
     try{
       const ex = load('/'+entry.name, '');
@@ -339,12 +394,13 @@ function rxFrame(msg){
     }catch(e){
       if (e && e.rxLoop) return;
       line('error', 'Uncaught '+message(e));
-      fail(e && e.rxImport ? {title: 'الاستيراد ده مش موجود', text: e.message, at: e.at} : {title: 'الكود وقع قبل ما الكومبوننت يترسم', text: message(e), at: where(e)});
+      fail(e && e.rxImport ? {title: 'الاستيراد ده مش شغال', text: e.message, at: e.at} : {title: 'الكود وقع قبل ما الكومبوننت يترسم', text: message(e), at: where(e)});
     }
   }
   function size(){ const b = document.body, r = document.createRange(); r.selectNodeContents(b); return Math.ceil(Math.max(b.offsetHeight, r.getBoundingClientRect().bottom + scrollY + 16)); }
 
   if (!probe){
+    if (page) open();
     if (compile()) start();
     if (msg.auto && window.ResizeObserver) new ResizeObserver(() => send({h: size()})).observe(document.body);
     // ready = the first picture is on the screen
@@ -366,7 +422,7 @@ function rxFrame(msg){
   // act() runs every update, effect and render caused inside it before it returns; outside it React schedules as it does in a real page
   const act = async f => {
     window.IS_REACT_ACT_ENVIRONMENT = true;
-    try{ await R.act(async () => { f(); }); }catch(e){ if (!(e && e.rxLoop)) renderFail(e); }
+    try{ await R.act(async () => { f(); }); }catch(e){ (e instanceof AggregateError ? e.errors : [e]).forEach(e => { if (!(e && e.rxLoop)) thrown(e); }); }
     finally{ window.IS_REACT_ACT_ENVIRONMENT = false; }
     await tick();
     if (reloading){ const say = reloading; reloading = false; await fresh(true); line('info', say); }
@@ -376,9 +432,10 @@ function rxFrame(msg){
     for (const id of timers) clearTimeout(id);
     timers.clear();
     heard.splice(0).forEach(([o, t, h, x]) => o.removeEventListener(t, h, x));
-    document.body.replaceChildren(Object.assign(document.createElement('div'), {id: 'root'}));
     libs();
-    styles.forEach(s => s.remove()); styles = []; mods = {}; played = null; crash = null; stopped = false; t0 = 0; indent = 0;
+    styles.forEach(s => s.remove()); styles = []; mods = {};
+    open();
+    played = null; crash = null; errs = []; stopped = false; t0 = 0; indent = 0;
     if (!reload){ lines = []; localStorage.clear(); for (const k in counts) delete counts[k]; }
     sessionStorage.clear();
     await act(start);
@@ -416,21 +473,22 @@ function rxFrame(msg){
     wait: mine(async ms => { await new Promise(r => later(r, ms)); await tick(); }),
     until: mine(async (f, ms = 1500) => { const end = now() + ms; for (;;){ if (await f()) return true; if (now() > end) return false; await new Promise(r => later(r, 20)); } }),
     remount: mine(async () => { unmountAll(); await tick(); mods = {}; styles.forEach(s => s.remove()); styles = []; await act(start); }),
-    logs: k => lines.filter(l => !k || l.k === k).map(l => l.t), renders: n => counts[n] || 0, src: msg.code
+    logs: k => lines.filter(l => !k || l.k === k).map(l => l.t), errors: k => errs.filter(e => !k || e.k === k).map(e => e.t), renders: n => counts[n] || 0, src: msg.code
   });
   (async () => {
     const ok = [], why = [], Fn = (async () => {}).constructor, built = compile();
     let hung = '';   // the first mount never ends: it would be the same for every condition, a second each
     for (const c of msg.checks){
       let r = false, w = '';
+      const reads = /\berrors\(\s*(?:\)|(['"])crash\1)/.test(c.run);   // errors() or errors('crash'): the crash is what this condition is about. In any other one it is a failure
       turn++;
       if (!built || hung) w = hung || crash;
       else try{
         await fresh();
-        if (crash){ if (stopped) hung = crash; throw new Error(crash); }
+        if (crash && (stopped || !reads)){ if (stopped) hung = crash; throw new Error(crash); }
         const h = helpers(), f = new Fn(...Object.keys(h), c.run);
         r = !!await Promise.race([f(...Object.values(h)), new Promise((_, no) => later(() => no(new Error('الشرط مخلصش في ٣ ثواني')), 3000))]);
-        if (!r && crash) w = crash;
+        if (crash && !(r && reads)){ r = false; w = crash; }
       }catch(e){ w = crash || (e && e.message) || String(e); }
       ok.push(r); why.push(w || '');
     }
@@ -460,7 +518,7 @@ async function rxPayload(o, extra){
 }
 // a whole page that needs nobody to feed it (the project's final look in its own tab)
 async function rxDoc(o){
-  const m = await rxPayload(o, {id: 1, focus: true});
+  const m = await rxPayload(o, {id: 1, focus: true, bare: true});
   return RX_STUB.replace(/<script>[\s\S]*<\/script>/, () => '<script>'+rxBoot()+'\nrxFrame('+JSON.stringify(m).replace(/</g, '\\u003c')+')<\/script>');
 }
 let rxN = 0;
@@ -468,7 +526,7 @@ const rxOf = f => { if (f.rxCfg) return f.rxCfg; const wk = f.closest('.work'), 
 async function rxSend(f){
   const id = f.rxId = ++rxN, box = f.closest('.live'), o = rxOf(f), checks = f.classList.contains('rx-probe') ? o.checks : null;
   clearTimeout(f.rxTm);
-  const m = await rxPayload(o, {id, checks, focus: !!f.rxFocus, say: f.rxSay, ls: checks ? null : f.rxLs});
+  const m = await rxPayload(o, {id, checks, bare: !!f.closest('.projbox'), focus: !!f.rxFocus, say: f.rxSay, ls: checks ? null : f.rxLs});
   if (f.rxId !== id || !f.isConnected || !f.contentWindow) return;
   f.rxMay = f.rxFocus ? Date.now() + 1500 : 0; f.rxFocus = false; f.rxSay = '';
   if (checks && m.note) return rxChecked(f, checks.map(() => false), checks.map(() => m.note));
@@ -580,7 +638,7 @@ function jsxHi(code, css){
   }
   return out+arBdi(code.slice(at));
 }
-const rxCode = files => files.map(f => termHTML('', shell, true, f.name).replace('class="term"', 'class="term os tcode rx-code"').replace(/<pre>[\s\S]*<\/pre>/, () => '<pre class="wrap">'+jsxHi(f.code, /\.css$/.test(f.name))+'</pre>')).join('');
+const rxCode = files => files.map(f => termHTML('', shell, true, f.name).replace('class="term"', 'class="term os tcode rx-code"').replace(/<pre>[\s\S]*<\/pre>/, () => '<pre class="wrap">'+(/\.(html|svg|json)$/.test(f.name) ? arBdi(f.code) : jsxHi(f.code, /\.css$/.test(f.name)))+'</pre>')).join('');
 /* ~~~react (the code, then the result) and ~~~reactview (the result only) */
 function reactHTML(code, title, only){
   const o = Object.assign(rxTitle(title), {code}), name = o.name || 'النتيجة', bare = name.split('[[').join('').split(']]').join('');
@@ -605,21 +663,35 @@ function reactWork(w, key){
     '<p class="work-res" role="status">بيفحص…</p>'+
     '<button type="button" class="work-reset" data-wreset="1">ابدأ التمرين من الأول</button></div>';
 }
-/* «ابدأ إزاي» for a React project (field dir): the same six steps as projStartHTML, on a Vite project. The files come from the solution: the titles of
-   its fences (src/Card.jsx, Card.jsx) and the «//// Card.jsx» lines; App.jsx and main.jsx are already in the template */
+/* «ابدأ إزاي» for a React project (field dir): a new Vite project, or the one an earlier project left (cont), taken to the point where the solution's files
+   give the same page as the preview. The files come from the solution: the titles of its fences (src/Card.jsx, public/logo.svg) and the «//// Card.jsx» lines,
+   which are inside src. What the template already has is changed, not made */
 function reactStart(p){
-  const sol = String(p.sol || ''), d = p.dir;
-  const all = [...new Set([...sol.matchAll(/^~~~\w+[ \d]*?(?:(?:strict|crash) )*([\w.-]+(?:\/[\w.-]+)*\.(?:[jt]sx?|css))[ \t]*$/gm)].map(m => m[1]).concat(rxFileNames(sol)).map(f => f.replace(/^src\//, '')))];
-  const ts = all.some(f => /\.tsx?$/.test(f)), files = all.filter(f => !/^(App\.([jt]sx|css)|main\.[jt]sx|index\.css|vite\.config\.[jt]s)$/.test(f)), subs = [...new Set(files.filter(f => f.includes('/')).map(f => 'src/'+f.slice(0, f.lastIndexOf('/'))))], app = ts ? 'App.tsx' : 'App.jsx';
-  const src = files.map(f => 'src/'+f), libs = ['react-router', '@tanstack/react-query'].filter(l => sol.includes("'"+l+"'") || sol.includes('"'+l+'"'));
-  const make = (mk, touch) => (subs.length ? mk+'\n' : '')+(src.length ? touch+'\n' : '');
-  return '<details class="psol pstart"><summary>ابدأ إزاي: مشروع Vite، و VS Code، والمتصفح (٦ خطوات)</summary><div class="psol-b">'+mdHTML(
-    (p.cont ? '**١. ادخل فولدر المشروع اللي عملته قبل كده.** المشروع ده بيكمّل عليه:\n\n~~~powershell\ncd '+d+'\n~~~\n\n'
-      : '**١. اعمل مشروع React جديد.** محتاج Node.js متسطّب ([[node -v]] يطبع رقم). افتح الترمنال في المكان اللي بتحط فيه شغلك، واكتب (الأوامر دي واحدة في PowerShell و bash):\n\n~~~powershell\nnpm create vite@latest '+d+' -- --template '+(ts ? 'react-ts' : 'react')+'\ncd '+d+'\nnpm install\n~~~\n\n[[npm create vite]] بينسخ قالب المشروع، و [[npm install]] بينزّل React والأدوات. لو سألك يسطّب ويشغّل دلوقتي اختار No وكمّل بالأوامر.\n\n')+
-    (libs.length ? 'والمشروع ده بيستخدم باكدج زيادة:\n\n~~~powershell\nnpm install '+libs.join(' ')+'\n~~~\n\n' : '')+
-    '**٢. افتح الفولدر في VS Code.** وانت لسه جوه الفولدر:\n\n~~~powershell\ncode .\n~~~\n\n'+
-    '**٣. اعمل الملفات.** [[src/'+app+']] موجود من القالب: امسح اللي جواه واكتب بتاعك.'+(src.length ? ' وباقي ملفات المشروع اعملها من الترمنال:\n\n~~~powershell\n'+make('mkdir '+subs.join(', '), 'ni '+src.join(', '))+'~~~\n\n~~~bash\n'+make('mkdir -p '+subs.join(' '), 'touch '+src.join(' '))+'~~~' : '')+'\n\n'+
-    '**٤. شغّله وشوفه في Chrome.** من الترمنال اللي جوه VS Code (من القايمة Terminal اختار New Terminal):\n\n~~~powershell\nnpm run dev\n~~~\n\nافتح الرابط اللي بيطبعه (غالبًا [[http://localhost:5173]]). السيرفر بيفضل شغال لحد ما تدوس [[Ctrl+C]]، وكل ما تحفظ ملف الصفحة بتتحدّث لوحدها من غير Refresh.\n\n'+
-    '**٥. افحصه زي المحترف.** في Chrome دوس [[F12]]: تاب Console بيوريك تحذيرات React (زي الـ key الناقص) والأخطاء برقم السطر، و [[Ctrl+Shift+M]] بيوريك الصفحة على عرض موبايل. قارن اللي شايفه ببند «تعرف إنك خلصت» اللي تحت.\n\n'+
-    '**٦. قارن بالحل.** بعد ما تخلّص نسختك، افتح زرار الحل تحت المشروع: هتلاقي الكود كامل والنتيجة شغالة، وزرار «عدّل وجرّب» بيخليك تغيّر في الحل وتشوف الفرق.')+'</div></details>';
+  const sol = String(p.sol || ''), d = p.dir, files = new Map();
+  const put = (f, box, code) => files.set(/^(src|public|server|\.github)\//.test(f) || /^(index\.html|package\.json|tsconfig[\w.]*\.json|[\w.-]+\.config\.\w+)$/.test(f) && (!box || f === 'index.html') ? f : 'src/'+f, code);
+  for (const m of sol.matchAll(/^~~~(?!react)\w+[ \d]*?(\.?[\w-][\w.-]*(?:\/[\w.-]+)*\.(?:[jt]sx?|css|html|svg|json|ya?ml))[ \t]*\n([\s\S]*?)^~~~[ \t]*$/gm)) put(m[1], false, m[2]);
+  for (const m of sol.matchAll(RX_FENCE)) if (m[1] === 'react') rxSplit(m[3], rxTitle(m[2]).file).forEach(f => put(f.name, true, f.code));
+  const all = [...files.keys()], ts = all.some(f => /^src\/.*\.tsx?$/.test(f)), x = ts ? 'tsx' : 'jsx', app = 'src/App.'+x, main = 'src/main.'+x, list = l => l.map(f => '[['+f+']]').join(' و ');
+  const has = new RegExp('^(src/(App\\.[jt]sx|App\\.css|main\\.[jt]sx|index\\.css)|index\\.html|package\\.json|tsconfig[\\w.]*\\.json|(vite|eslint)\\.config\\.\\w+|public/favicon\\.svg)$');
+  const make = all.filter(f => !has.test(f)), subs = [...new Set(make.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))].filter(f => f !== 'src' && f !== 'public');
+  // main as the template has it only draws App; one that imports something else is written by the reader, and with no App in it App isn't used at all
+  const mc = files.get(main) || '', ownMain = [...mc.matchAll(/(?:from|import)\s+['"]([^'"]+)['"]/g)].some(m => !/^(react|react-dom\/client|\.\/index\.css|\.\/App(\.\w+)?)$/.test(m[1])), noApp = mc && !/['"]\.\/App(\.\w+)?['"]/.test(mc);
+  const change = all.filter(f => /^(index\.html|package\.json|tsconfig|vite|eslint|public\/favicon)/.test(f)), libs = ['react-router', '@tanstack/react-query'].filter(l => sol.includes("'"+l+"'") || sol.includes('"'+l+'"'));
+  const step = ['١', '٢', '٣', '٤', '٥', '٦', '٧'], out = [], add = (t, b) => out.push('**'+step[out.length]+'. '+t+'** '+b);
+  const lib = libs.length ? '\n\nوالمشروع ده بيستخدم '+(libs.length > 1 ? 'باكدجين زيادة' : 'باكدج زيادة')+':\n\n~~~powershell\nnpm install '+libs.join(' ')+'\n~~~' : '';
+  if (p.cont) add('ادخل فولدر المشروع اللي عملته قبل كده.', 'المشروع ده بيكمّل على نفس الفولدر، فمتعملش مشروع جديد. افتح الترمنال في المكان اللي فيه فولدر [['+d+']] واكتب:\n\n~~~powershell\ncd '+d+'\nls\n~~~\n\n[[ls]] بيوريك ملفاتك من المرة اللي فاتت، ولازم تلاقي بينهم [[package.json]].'+lib);
+  else add('اعمل مشروع React جديد.', 'محتاج Node.js متسطّب ([[node -v]] يطبع رقم). افتح الترمنال في المكان اللي بتحط فيه شغلك (مش جوه مشروع تاني)، واكتب، والأوامر دي واحدة في PowerShell و bash:\n\n~~~powershell\nnpm create vite@latest '+d+' -- --template react'+(ts ? '-ts' : '')+' --eslint --no-interactive\ncd '+d+'\nnpm install\n~~~\n\n[[npm create vite]] بينسخ قالب المشروع في فولدر جديد، و [[cd]] بيدخّلك جواه (وكل الأوامر الجاية من هناك)، و [[npm install]] بينزّل React والأدوات. لو npm سألك أول مرة [[Ok to proceed?]] اكتب [[y]]. و [[--no-interactive]] معناها «اعمله من غير أسئلة». لو شغّلته من غيرها وسألك: اختار ESLint، و No لـ Vite DevTools، و No لـ «سطّب وشغّل دلوقتي».\n\n> طبع [[Operation cancelled]]؟ يبقى فيه فولدر اسمه [['+d+']] وجواه ملفات، والأمر ملمسهاش. لو ده مشروعك من قبل كده ادخله بـ [[cd '+d+']]، أو اكتب اسم تاني.'+lib);
+  add('افتح الفولدر في VS Code.', 'وانت جوه فولدر [['+d+']] (اسمه ظاهر في آخر سطر الترمنال):\n\n~~~powershell\ncode .\n~~~');
+  if (!p.cont) add('نضّف القالب.', 'القالب جاي بصفحة ترحيب ليها ألوان واتجاه بتوعها، وهيلخبطوا شكل صفحتك. من VS Code:\n\n'+
+    (files.has('index.html') ? '- [[index.html]]: المشروع ده ليه صفحة بتاعته. امسح اللي في الملف واكتبها، وتبدأ بـ [[<html lang="ar" dir="rtl">]].' : '- [[index.html]]: خلّي السطر التاني [[<html lang="ar" dir="rtl">]]، واكتب اسم المشروع بين [[<title>]] و [[</title>]].')+'\n'+
+    (noApp ? '- [[src/index.css]]: امسح كل اللي جواه.\n- [['+app+']] و [[src/App.css]]: امسح الملفين، البداية هنا [['+main+']].'
+      : '- [[src/index.css]] و [[src/App.css]]: امسح كل اللي جواهم، وسيب الملفين نفسهم ([['+main+']] بيستورد [[index.css]]).\n- [['+app+']]: امسح كل اللي جواه، ده اللي هتكتب فيه.'));
+  add('اكتب الملفات.', (make.length ? (make.length > 1 ? 'اعمل الملفات الناقصة' : 'اعمل الملف الناقص')+' من الترمنال، وانت في فولدر [['+d+']] نفسه مش جوه [[src]]:\n\n~~~powershell\n'+(subs.length ? 'mkdir '+subs.join(', ')+'\n' : '')+'ni '+make.join(', ')+'\n~~~\n\n~~~bash\n'+(subs.length ? 'mkdir -p '+subs.join(' ')+'\n' : '')+'touch '+make.join(' ')+'\n~~~\n\n'+
+    (p.cont ? 'اللي موجود عندك من قبل بيفضل زي ما هو: [[ni]] و [[mkdir]] بيقولوا بالأحمر [[already exists]] ويكمّلوا الباقي.\n\n' : '') : '')+
+    (noApp ? 'ابدأ بـ [['+main+']]: امسح اللي فيه واكتب بتاعك.' : 'ابدأ بـ [['+app+']]'+(p.cont ? '، وغيّر فيه وفي باقي ملفاتك اللي المطلوب بيقوله.' : ownMain ? '، وبعده [['+main+']]: المشروع ده بيغيّره.' : '، و [['+main+']] سيبه زي ما هو: هو اللي بيرسم App.'))+
+    (change.filter(f => p.cont || f !== 'index.html').length ? ' وهتغيّر كمان '+list(change.filter(f => p.cont || f !== 'index.html'))+'.' : ''));
+  add('شغّله وشوفه في Chrome.', 'من الترمنال اللي جوه VS Code (من القايمة Terminal اختار New Terminal، وبيفتح في فولدر المشروع لوحده):\n\n~~~powershell\nnpm run dev\n~~~\n\nافتح الرابط اللي بيطبعه بالظبط (غالبًا [[http://localhost:5173/]]). السيرفر بيفضل شغال لحد ما تدوس [[Ctrl+C]]، وكل ما تحفظ ملف الصفحة بتتحدّث لوحدها من غير Refresh.');
+  add('افحصه زي المحترف.', 'في Chrome دوس [[F12]]: تاب Console بيوريك تحذيرات React (زي الـ key الناقص) والأخطاء برقم السطر، و [[Ctrl+Shift+M]] بيوريك الصفحة على عرض موبايل. وفي ترمنال تاني [[npm run lint]] بيفحص قواعد React في كودك. قارن اللي شايفه ببند «تعرف إنك خلصت» اللي تحت.');
+  add('قارن بالحل.', 'بعد ما تخلّص نسختك، افتح زرار الحل تحت المشروع: هتلاقي الكود كامل والنتيجة شغالة، وزرار «عدّل وجرّب» بيخليك تغيّر في الحل وتشوف الفرق.');
+  return '<details class="psol pstart"><summary>ابدأ إزاي: مشروع Vite، و VS Code، والمتصفح ('+step[out.length - 1]+' خطوات)</summary><div class="psol-b">'+mdHTML(out.join('\n\n'))+'</div></details>';
 }
