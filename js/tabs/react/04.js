@@ -2246,6 +2246,848 @@ export default function App() {
           ],
           sol: R`الاسم والموبايل فضيوا، والملحوظة فضلت: [[form.reset()]] مسحت اللي عند المتصفح، والـ state لسه فيها الكلام، وهي اللي بتقول الخانة دي فيها إيه.`,
           ref: [{ t: "React: <input>, controlling an input with a state variable", url: "https://react.dev/reference/react-dom/components/input#controlling-an-input-with-a-state-variable" }, { t: "React: Sharing state, controlled and uncontrolled components", url: "https://react.dev/learn/sharing-state-between-components#controlled-and-uncontrolled-components" }, { t: "React: Resetting state with a key", url: "https://react.dev/learn/preserving-and-resetting-state#resetting-a-form-with-a-key" }, { t: "MDN: <input type=\"file\">", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/file" }]
+        },
+        {
+          cmd: "select",
+          title: "القوايم المنسدلة: اختيار واحد، وكذا اختيار، والقيمة الابتدائية",
+          learn: R`تبني [[<select>]] من بيانات، وتبدأه على اختيار معيّن أو على «اختار…»، وتمسكه من الـ state، وتقرا كذا اختيار مرة واحدة من غير ما يضيع منهم حاجة.`,
+          out: R`قايمة فروع من array بتبدأ صح، وقايمة خدمات بيتختار منها كذا واحدة ومجموعها تحتها.`,
+          pre: [{ to: "react/controlled input", why: R`[[value]] مع [[onChange]]` }, { to: "react/uncontrolled و FormData", why: R`[[defaultValue]] و [[getAll]]` }, { to: "react/key", why: R`الاختيارات طالعة من [[map]]` }],
+          desc: R`[[<select>]] في React بيتمسك زي أي خانة: [[value]] مع [[onChange]]، أو [[defaultValue]] والمتصفح يكمّل. الفرق عن HTML إن الاختيار الابتدائي بيتكتب على القايمة نفسها، مش على [[<option>]]. والدرس بيبدأ بباج بيعدّي من الكل: القايمة بتقول حاجة، والكود بيقول حاجة تانية.`,
+          example: R`<label>
+  الفرع
+  <select value={branchId} onChange={e => setBranchId(e.target.value)}>
+    <option value="" disabled>اختار الفرع</option>
+    {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+  </select>
+</label>`,
+          try: R`في صندوق قسم ٣ دوس على اختيار من غير Ctrl. كام واحد فضل متعلّم؟ وفي صندوق قسم ١ امسح [[value={b.id}]] من الـ [[<option>]] واختار فرع.`,
+          flag: "script",
+          deep: {
+            why: R`في HTML كل [[<option>]] بيقول عن نفسه «أنا المختار». في React القيمة ليها مكان واحد، على القايمة، زي أي خانة: فمتحتاجش تلف على الاختيارات عشان تغيّرها.`,
+            how: R`React بتقارن [[value]] القايمة بـ [[value]] كل [[<option>]] كنص، وبتعلّم اللي زيها. لو مفيش ولا واحد زيها، المتصفح بيعرض أول اختيار متاح.`,
+            when: R`٥ اختيارات أو أكتر من قايمة معروفة: فرع، مدينة، شهر. لو ٢ أو ٣ فالـ radio أوضح لأنه بيبيّن كله. ولو المستخدم هيختار كذا واحد، غالبًا checkboxes أسهل.`,
+            mistakes: R`[[value]] مش موجودة في الاختيارات (المشكلة). و [[selected]] على [[<option>]] (قسم ٢). ومقارنة [[e.target.value]] برقم (قسم ١). و [[e.target.value]] مع [[multiple]] (قسم ٣). و [[value]] من غير [[onChange]]: القايمة بترجع لاختيارها كل مرة.`
+          },
+          teach: R`## المشكلة: القايمة بتقول «النخيل»، والكود بيقول فاضي
+
+افتح الصندوق ومتلمسش حاجة. المستخدم شايف الفرع اللي عايزه، فداس «احجز» على طول:
+
+~~~react 190 دوس احجز من غير ما تختار App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [branch, setBranch] = useState('')
+  return (
+    <main>
+      <label>
+        الفرع{' '}
+        <select value={branch} onChange={e => setBranch(e.target.value)}>
+          <option value="nakheel">النخيل</option>
+          <option value="midan">الميدان</option>
+        </select>
+      </label>{' '}
+      <button onClick={() => console.log('الفرع:', JSON.stringify(branch))}>احجز</button>
+      <p>الـ state: {JSON.stringify(branch)}</p>
+    </main>
+  )
+}
+~~~
+
+الـ state بتقول [[""]]، ومفيش اختيار قيمته [[""]]. فالمتصفح عرض أول واحد، ومن غير أي تحذير، والحجز راح من غير فرع. والأسوأ: عشان يختار «النخيل» بجد لازم يختار حاجة تانية ويرجع.
+
+**القاعدة:** قيمة الـ state لازم تكون واحدة من الاختيارات. عندك حلّين: ابدأ بـ [['nakheel']]، أو زوّد اختيار قيمته [[""]] (قسم ٢).
+
+---
+
+## ١. الـ [[<option>]]: كلام للعين، و [[value]] للكود
+
+~~~react 190 اختار، وبص على الـ Console App.jsx
+import { useState } from 'react'
+
+const branches = [
+  { id: 7, name: 'النخيل' },
+  { id: 9, name: 'الميدان' },
+  { id: 12, name: 'الكورنيش' }
+]
+
+export default function App() {
+  const [branchId, setBranchId] = useState(9)
+
+  function handleChange(e) {
+    console.log(typeof e.target.value, e.target.value)
+    setBranchId(Number(e.target.value))
+  }
+
+  const branch = branches.find(b => b.id === branchId)
+  return (
+    <main>
+      <label>
+        الفرع{' '}
+        <select value={branchId} onChange={handleChange}>
+          {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+        </select>
+      </label>
+      <p>هنستناك في {branch.name}</p>
+    </main>
+  )
+}
+~~~
+
+- الكلام جوه [[<option>]] للمستخدم، و [[value]] هو اللي بيوصل للكود وللفورم. من غير [[value]] الكلام نفسه بيبقى القيمة، فلو حد غيّر الاسم على الشاشة، البيانات هتتغير معاه.
+- [[e.target.value]] **نص دايمًا**: [["9"]] مش [[9]]. من غير [[Number]] الـ [[find]] بترجّع [[undefined]]، و [[branch.name]] بتوقّع الصفحة.
+- الـ [[<label>]] حوالين القايمة: الضغط على «الفرع» بيوقف عليها، وقارئ الشاشة بيقول «الفرع» وبعدها الاختيار الحالي.
+
+---
+
+## ٢. أول اختيار بيتكتب على القايمة
+
+في HTML بتكتب [[selected]] على الـ [[<option>]]. في React هيشتغل أول رسمة، ومعاه تحذير:
+
+~~~text الـ Console
+Use the $__btdefaultValue$__bt or $__btvalue$__bt
+props on <select> instead of
+setting $__btselected$__bt on <option>.
+~~~
+
+مكانه على [[<select>]]: [[defaultValue]] لو المتصفح هيمسكها، أو [[value]] لو الـ state. وده فورم فيه الاتنين اللي هتحتاجهم. ابعته زي ما هو، وبعدها اختار فرع:
+
+~~~react 200 ابعت من غير ما تختار App.jsx
+export default function App() {
+  function handleSubmit(e) {
+    e.preventDefault()
+    console.log(JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))))
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <p><label>الفرع <select name="branch" defaultValue="" required>
+        <option value="" disabled>اختار الفرع</option>
+        <option value="nakheel">النخيل</option>
+        <option value="midan">الميدان</option>
+      </select></label></p>
+      <p><label>الميعاد <select name="slot" defaultValue="evening">
+        <option value="morning">الصبح</option>
+        <option value="evening">بالليل</option>
+        <option value="night" disabled>بعد ١٠ (مقفول)</option>
+      </select></label></p>
+      <button>احجز</button>
+    </form>
+  )
+}
+~~~
+
+- «بالليل» ظهر من الأول، ومش هو أول اختيار.
+- «اختار الفرع» قيمته [[""]]، و [[required]] بيشوفها فاضية فبيمنع الإرسال. و [[disabled]] عليه بيمنع حد يرجعله بعد ما اختار.
+- [[disabled]] على أي اختيار بيبيّنه باهت ومبيتختارش. مفيد لميعاد اتملى: المستخدم يعرف إنه موجود.
+- وقت الإرسال القايمة بتوصل بـ [[name]] بتاعها، زي أي خانة: [[{"branch":"midan","slot":"evening"}]].
+
+---
+
+## ٣. كذا اختيار: [[multiple]]
+
+دوس على اختيار، وبعده Ctrl (أو Cmd على Mac) ودوس على غيره:
+
+~~~react 260 اختار اتنين بـ Ctrl App.jsx
+import { useState } from 'react'
+
+const services = [
+  { id: 'check', name: 'كشف', price: 200 },
+  { id: 'clean', name: 'تنضيف', price: 350 },
+  { id: 'xray', name: 'أشعة', price: 150 }
+]
+
+export default function App() {
+  const [picked, setPicked] = useState(['check'])
+
+  function handleChange(e) {
+    const all = [...e.target.selectedOptions].map(o => o.value)
+    console.log('value:', e.target.value, '| selectedOptions:', all.join('، '))
+    setPicked(all)
+  }
+
+  const total = services.filter(s => picked.includes(s.id)).reduce((sum, s) => sum + s.price, 0)
+  return (
+    <main>
+      <label>
+        الخدمات<br />
+        <select multiple size="3" value={picked} onChange={handleChange}>
+          {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+      </label>
+      <p>المجموع {total} جنيه</p>
+    </main>
+  )
+}
+~~~
+
+~~~text الـ Console (كشف وأشعة)
+value: check |
+selectedOptions: check، xray
+~~~
+
+- [[value]] و [[defaultValue]] بقوا **array**.
+- [[e.target.value]] بيقول **أول واحد بس**. الكل في [[e.target.selectedOptions]]، وفي الفورم [[data.getAll('services')]].
+- ضغطة عادية بتمسح كل اللي قبلها، وأغلب الناس متعرفش Ctrl. قبل ما تستخدمها، جرّب checkboxes بنفس الـ [[name]].
+
+---
+
+## الخلاصة
+
+| عايز | تكتب |
+|---|---|
+| القيمة في الـ state | [[<select value={x} onChange={…}>]] |
+| قيمة أولى والمتصفح يكمّل | [[<select defaultValue="evening">]] |
+| «اختار…» في الأول | [[<option value="" disabled>]]، والـ state [[""]] |
+| القيمة رقم | [[Number(e.target.value)]] |
+| كذا اختيار | [[multiple]] و [[selectedOptions]]، أو [[getAll]] |
+
+---
+
+## للرجوع: خصائص [[<select>]] و [[<option>]]
+
+| الخاصية | بتعمل إيه | مثال |
+|---|---|---|
+| [[autoFocus]] على القايمة | الصفحة بتفتح و الـ focus عليها | أول خانة في نافذة «غيّر الفرع» |
+| [[disabled]] على القايمة | باهتة كلها، ومبتوصلش وقت الإرسال | الدكاترة قبل ما يختار فرع |
+| [[onInput]] | بتتنادى مع كل اختيار، قبل [[onChange]] بلحظة. في React استخدم [[onChange]] | كود قديم منقول |
+| [[size]] | كام سطر باين من غير ما تفتحها | [[size="3"]] فوق |
+| [[label]] على [[<option>]] | كلام يتعرض بدل اللي جواه | نادر |
+
+### اللي ينفع جوه القايمة
+
+[[<option>]]، و [[<optgroup label="…">]] عنوان لمجموعة، و [[<hr />]] خط فاصل. وكمان components من عندك، طالما آخرها [[<option>]] عليها [[value]]:
+
+~~~react 150 مجموعتين App.jsx
+const clinics = [
+  { area: 'وسط البلد', branches: ['الميدان', 'المحطة'] },
+  { area: 'البحر', branches: ['الكورنيش'] }
+]
+
+function BranchOptions({ branches }) {
+  return branches.map(name => <option key={name} value={name}>{name}</option>)
+}
+
+export default function App() {
+  return (
+    <label>
+      الفرع{' '}
+      <select name="branch" defaultValue="الكورنيش">
+        {clinics.map(c => (
+          <optgroup key={c.area} label={c.area}><BranchOptions branches={c.branches} /></optgroup>
+        ))}
+      </select>
+    </label>
+  )
+}
+~~~`,
+          lines: [
+            R`الـ label حوالين القايمة، فهي اسمها.`,
+            R`الكلام اللي بيتقري.`,
+            R`الاختيار من الـ state، والتغيير بيرجع لها.`,
+            R`أول ما الصفحة تفتح: قيمته [[""]] زي الـ state، ومبيتختارش تاني.`,
+            R`اختيار لكل فرع: [[key]] لـ React، و [[value]] للكود، والاسم للعين.`,
+            R`قفلة القايمة.`,
+            R`قفلة الـ label.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** الفورم فتح، والمستخدم داس «ابعت» من غير ما يلمس حاجة. كل قايمة هتوصل بإيه؟ (من المشكلة وقسم ١ وللرجوع)
+
+~~~jsx
+<select name="a"><option>كاش</option><option value="card">فيزا</option></select>
+<select name="b" defaultValue="card"><option>كاش</option><option value="card">فيزا</option></select>
+<select name="c" defaultValue="wallet"><option value="cash">كاش</option><option value="card">فيزا</option></select>
+<select name="d" disabled><option value="cash">كاش</option></select>
+<select name="e" defaultValue=""><option value="" disabled>اختار</option><option value="cash">كاش</option></select>
+<select name="f" multiple defaultValue={['cash', 'card']}>
+  <option value="cash">كاش</option>
+  <option value="card">فيزا</option>
+</select>
+~~~`,
+              done: R`٦ إجابات: قيمة، أو «مش هتوصل»، وجنب كل واحدة السبب.`,
+              sol: R`~~~react 260 App.jsx
+export default function App() {
+  function handleSubmit(e) {
+    e.preventDefault()
+    const pairs = [...new FormData(e.currentTarget)]
+    console.log(pairs.map(([name, value]) => name + '=' + value).join(' '))
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <select name="a"><option>كاش</option><option value="card">فيزا</option></select>{' '}
+      <select name="b" defaultValue="card"><option>كاش</option><option value="card">فيزا</option></select>{' '}
+      <select name="c" defaultValue="wallet"><option value="cash">كاش</option><option value="card">فيزا</option></select>{' '}
+      <select name="d" disabled><option value="cash">كاش</option></select>{' '}
+      <select name="e" defaultValue=""><option value="" disabled>اختار</option><option value="cash">كاش</option></select>{' '}
+      <select name="f" multiple size="2" defaultValue={['cash', 'card']}>
+        <option value="cash">كاش</option>
+        <option value="card">فيزا</option>
+      </select>{' '}
+      <button>ابعت</button>
+    </form>
+  )
+}
+~~~
+
+~~~text الـ Console
+a=كاش b=card c=cash f=cash f=card
+~~~
+
+- **a:** من غير [[value]] الكلام نفسه بيوصل.
+- **c:** مفيش «wallet»، فالمتصفح اختار الأول. وصلت قيمة محدش طلبها، ومن غير تحذير.
+- **d:** قايمة [[disabled]] مبتوصلش.
+- **e:** مبتوصلش خالص، مش بتوصل فاضية: الاختيار المتعلّم عليه [[disabled]]. عشان كده بتزوّد [[required]].
+- **f:** سطر لكل اختيار، وبتقراهم بـ [[getAll('f')]].` },
+            { lvl: "سريع", t: R`**صلّح القايمة:** المفروض تفتح على «د. منى» بسعرها، ولما أختار غيرها السعر يتغير. دلوقتي السعر ثابت، والـ Console فيه تحذير، ولما جرّبت أصلّحها الصفحة وقعت بـ [[Cannot read properties of undefined]]. (من قسم ١ و ٢)`,
+              done: R`كل دكتور بسعره، والـ Console من غير أحمر.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { doctors } from './doctors'
+
+export default function App() {
+  const [doctorId, setDoctorId] = useState(5)
+  const doctor = doctors.find(d => d.id === doctorId)
+
+  return (
+    <main>
+      <label>
+        الدكتور{' '}
+        <select>
+          {doctors.map(d => (
+            <option key={d.id} selected={d.id === doctorId}>{d.name}</option>
+          ))}
+        </select>
+      </label>
+      <p id="price">{doctor.price} جنيه</p>
+    </main>
+  )
+}
+//// doctors.js
+export const doctors = [
+  { id: 3, name: 'د. كريم', price: 200 },
+  { id: 5, name: 'د. منى', price: 300 },
+  { id: 8, name: 'د. سلمى', price: 250 }
+]`,
+                checks: [
+                  { say: R`القايمة بتفتح على «د. منى» وسعرها 300`, run: R`const s = $('select'); return !!s && s.selectedOptions[0].textContent === 'د. منى' && text('#price').includes('300')` },
+                  { say: R`اخترت «د. سلمى»: القايمة ثبتت عليها، والسعر 250`, run: R`const s = $('select'); if (!s) return false; await type(s, s.options[2].value); await wait(20); return s.selectedOptions[0].textContent === 'د. سلمى' && text('#price').includes('250')` },
+                  { say: R`وصول الكود للدكتور بالـ id: قيمة كل اختيار هي رقمه`, run: R`return $$('option').map(o => o.value).join() === '3,5,8'` },
+                  { say: R`الـ Console من غير أحمر بعد اختيارين`, run: R`const s = $('select'); if (!s) return false; await type(s, s.options[0].value); await type(s, s.options[1].value); await wait(20); return text('#price').includes('300') && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "من غير Number: find بترجّع undefined والصفحة تقع", code: R`import { useState } from 'react'
+import { doctors } from './doctors'
+export default function App() {
+  const [doctorId, setDoctorId] = useState(5)
+  const doctor = doctors.find(d => d.id === doctorId)
+  return <main><select value={doctorId} onChange={e => setDoctorId(e.target.value)}>{doctors.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select><p id="price">{doctor.price} جنيه</p></main>
+}
+//// doctors.js
+export const doctors = [{ id: 3, name: 'د. كريم', price: 200 }, { id: 5, name: 'د. منى', price: 300 }, { id: 8, name: 'د. سلمى', price: 250 }]` },
+                  { why: "value من غير onChange: القايمة بترجع لمنى", code: R`import { useState } from 'react'
+import { doctors } from './doctors'
+export default function App() {
+  const [doctorId] = useState(5)
+  const doctor = doctors.find(d => d.id === doctorId)
+  return <main><select value={doctorId}>{doctors.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select><p id="price">{doctor.price} جنيه</p></main>
+}
+//// doctors.js
+export const doctors = [{ id: 3, name: 'د. كريم', price: 200 }, { id: 5, name: 'د. منى', price: 300 }, { id: 8, name: 'د. سلمى', price: 250 }]` },
+                  { why: "onChange اتحطت و selected لسه مكانها: التحذير موجود", code: R`import { useState } from 'react'
+import { doctors } from './doctors'
+export default function App() {
+  const [doctorId, setDoctorId] = useState(5)
+  const doctor = doctors.find(d => d.id === doctorId)
+  return <main><select onChange={e => setDoctorId(Number(e.target.value))}>{doctors.map(d => <option key={d.id} value={d.id} selected={d.id === doctorId}>{d.name}</option>)}</select><p id="price">{doctor.price} جنيه</p></main>
+}
+//// doctors.js
+export const doctors = [{ id: 3, name: 'د. كريم', price: 200 }, { id: 5, name: 'د. منى', price: 300 }, { id: 8, name: 'د. سلمى', price: 250 }]` },
+                  { why: "الاسم هو القيمة: دكتورين بنفس الاسم هيتلخبطوا", code: R`import { useState } from 'react'
+import { doctors } from './doctors'
+export default function App() {
+  const [name, setName] = useState('د. منى')
+  const doctor = doctors.find(d => d.name === name)
+  return <main><select value={name} onChange={e => setName(e.target.value)}>{doctors.map(d => <option key={d.id}>{d.name}</option>)}</select><p id="price">{doctor.price} جنيه</p></main>
+}
+//// doctors.js
+export const doctors = [{ id: 3, name: 'د. كريم', price: 200 }, { id: 5, name: 'د. منى', price: 300 }, { id: 8, name: 'د. سلمى', price: 250 }]` }
+                ],
+                also: [R`import { useState } from 'react'
+import { doctors } from './doctors'
+export default function App() {
+  const [doctorId, setDoctorId] = useState('5')
+  const doctor = doctors.find(d => String(d.id) === doctorId)
+  return <main><label htmlFor="doc">الدكتور</label><select id="doc" defaultValue={doctorId} onChange={e => setDoctorId(e.target.value)}>{doctors.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select><p id="price">{doctor.price} جنيه</p></main>
+}
+//// doctors.js
+export const doctors = [{ id: 3, name: 'د. كريم', price: 200 }, { id: 5, name: 'د. منى', price: 300 }, { id: 8, name: 'د. سلمى', price: 250 }]`] },
+              sol: R`~~~react 160 App.jsx
+import { useState } from 'react'
+import { doctors } from './doctors'
+
+export default function App() {
+  const [doctorId, setDoctorId] = useState(5)
+  const doctor = doctors.find(d => d.id === doctorId)
+
+  return (
+    <main>
+      <label>
+        الدكتور{' '}
+        <select value={doctorId} onChange={e => setDoctorId(Number(e.target.value))}>
+          {doctors.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+        </select>
+      </label>
+      <p id="price">{doctor.price} جنيه</p>
+    </main>
+  )
+}
+//// doctors.js
+export const doctors = [
+  { id: 3, name: 'د. كريم', price: 200 },
+  { id: 5, name: 'د. منى', price: 300 },
+  { id: 8, name: 'د. سلمى', price: 250 }
+]
+~~~
+
+- [[selected]] راحت، و [[value]] و [[onChange]] على القايمة: فالسعر والقايمة من نفس الـ state.
+- [[value={d.id}]] على كل اختيار، و [[Number]] في الـ handler: القايمة بترجّع [["8"]]، والبيانات فيها [[8]].
+- **الوقعة اللي في الشكوى** هي نسيان [[Number]]: [[find]] مش بتلاقي [["8"]]، فـ [[doctor]] بقت [[undefined]].
+- الاسم كقيمة بيشتغل النهارده، وبيقع أول ما يبقى فيه دكتورين اسمهم «د. منى».` },
+            { lvl: "تطبيق", t: R`**قايمة بتتحكم في قايمة:** اختار الفرع، فقايمة الدكاترة تعرض دكاترته بس. قبل اختيار الفرع قايمة الدكاترة مقفولة. «احجز» مقفول لحد ما الاتنين يتختاروا، وبيكتب في [[#out]]: الدكتور والفرع. لو غيّر الفرع بعد ما اختار دكتور، الدكتور القديم ميفضلش. (من المشكلة وقسم ٢)`,
+              done: R`النخيل ← د. منى ← رجعت للميدان: قايمة الدكاترة على «اختار الدكتور»، و«احجز» اتقفل.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { branches } from './branches'
+
+export default function App() {
+  const [branchId, setBranchId] = useState('')
+  const [doctor, setDoctor] = useState('')
+  const [out, setOut] = useState('')
+
+  return (
+    <main>
+      <p><label>الفرع <select id="branch">
+      </select></label></p>
+      <p><label>الدكتور <select id="doctor">
+      </select></label></p>
+      <button>احجز</button>
+      <p id="out">{out}</p>
+    </main>
+  )
+}
+//// branches.js
+export const branches = [
+  { id: 'nakheel', name: 'النخيل', doctors: ['د. منى', 'د. كريم'] },
+  { id: 'midan', name: 'الميدان', doctors: ['د. سلمى'] },
+  { id: 'corniche', name: 'الكورنيش', doctors: ['د. منى', 'د. هاني'] }
+]`,
+                checks: [
+                  { say: R`في الأول: ٣ فروع و«اختار» فوقهم، والدكاترة مقفولة، و«احجز» مقفول`, run: R`const b = $('#branch'), d = $('#doctor'); if (!b || !d || !$('button')) return false; return b.value === '' && b.options.length === 4 && ['النخيل', 'الميدان', 'الكورنيش'].every(n => [...b.options].some(o => o.textContent.includes(n))) && d.disabled && $('button').disabled` },
+                  { say: R`اخترت النخيل: دكتورينه بس، ولسه على «اختار الدكتور»`, run: R`const b = $('#branch'); if (!b || b.options.length < 4) return false; await type(b, 'nakheel'); await wait(20); const d = $('#doctor'), names = [...d.options].map(o => o.textContent).join(); return !d.disabled && d.value === '' && names.includes('د. منى') && names.includes('د. كريم') && !names.includes('د. سلمى') && $('button').disabled` },
+                  { say: R`الاتنين متختارين: «احجز» بيكتب الدكتور واسم الفرع`, run: R`const b = $('#branch'); if (!b || b.options.length < 4) return false; await type(b, 'midan'); await type('#doctor', 'د. سلمى'); await wait(20); if ($('button').disabled) return false; await click('button'); await wait(20); return text('#out').includes('د. سلمى') && text('#out').includes('الميدان')` },
+                  { say: R`غيّرت الفرع بعد الدكتور: الاختيار رجع فاضي و«احجز» اتقفل، حتى لو نفس الاسم موجود في الفرع الجديد`, run: R`const b = $('#branch'); if (!b || b.options.length < 4) return false; await type(b, 'nakheel'); await type('#doctor', 'د. منى'); await type(b, 'corniche'); await wait(20); return $('#doctor').value === '' && $('button').disabled` },
+                  { say: R`بيانات تانية في [[branches]]: القايمتين مشيوا وراها`, run: R`const f = exports('branches').branches; f.push({ id: 'new', name: 'المحطة', doctors: ['د. ليلى'] }); const b = $('#branch'); if (!b || b.options.length < 4) return false; await type(b, 'midan'); await wait(20); if (b.options.length < 5) return false; await type(b, 'new'); await wait(20); return [...$('#doctor').options].some(o => o.textContent.includes('د. ليلى'))` }
+                ],
+                bad: [
+                  { why: "الدكتور مبيتصفّرش: القايمة بتعرض حد، والـ state فيها حد تاني", code: R`import { useState } from 'react'
+import { branches } from './branches'
+export default function App() {
+  const [branchId, setBranchId] = useState(''), [doctor, setDoctor] = useState(''), [out, setOut] = useState('')
+  const branch = branches.find(b => b.id === branchId)
+  return <main><select id="branch" value={branchId} onChange={e => setBranchId(e.target.value)}><option value="" disabled>اختار</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select><select id="doctor" disabled={!branch} value={doctor} onChange={e => setDoctor(e.target.value)}><option value="" disabled>اختار</option>{branch && branch.doctors.map(d => <option key={d} value={d}>{d}</option>)}</select><button disabled={!branch || !doctor} onClick={() => setOut(doctor + ' في ' + branch.name)}>احجز</button><p id="out">{out}</p></main>
+}
+//// branches.js
+export const branches = [{ id: 'nakheel', name: 'النخيل', doctors: ['د. منى', 'د. كريم'] }, { id: 'midan', name: 'الميدان', doctors: ['د. سلمى'] }, { id: 'corniche', name: 'الكورنيش', doctors: ['د. منى', 'د. هاني'] }]` },
+                  { why: "التصفير بفحص وجود الاسم: د. منى في الفرعين، ففضلت", code: R`import { useState } from 'react'
+import { branches } from './branches'
+export default function App() {
+  const [branchId, setBranchId] = useState(''), [picked, setDoctor] = useState(''), [out, setOut] = useState('')
+  const branch = branches.find(b => b.id === branchId)
+  const doctor = branch && branch.doctors.includes(picked) ? picked : ''
+  return <main><select id="branch" value={branchId} onChange={e => setBranchId(e.target.value)}><option value="" disabled>اختار</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select><select id="doctor" disabled={!branch} value={doctor} onChange={e => setDoctor(e.target.value)}><option value="" disabled>اختار</option>{branch && branch.doctors.map(d => <option key={d} value={d}>{d}</option>)}</select><button disabled={!doctor} onClick={() => setOut(doctor + ' في ' + branch.name)}>احجز</button><p id="out">{out}</p></main>
+}
+//// branches.js
+export const branches = [{ id: 'nakheel', name: 'النخيل', doctors: ['د. منى', 'د. كريم'] }, { id: 'midan', name: 'الميدان', doctors: ['د. سلمى'] }, { id: 'corniche', name: 'الكورنيش', doctors: ['د. منى', 'د. هاني'] }]` },
+                  { why: "من غير «اختار»: القايمة بتعرض أول واحد والـ state فاضية", code: R`import { useState } from 'react'
+import { branches } from './branches'
+export default function App() {
+  const [branchId, setBranchId] = useState(''), [doctor, setDoctor] = useState(''), [out, setOut] = useState('')
+  const branch = branches.find(b => b.id === branchId)
+  return <main><select id="branch" value={branchId} onChange={e => { setBranchId(e.target.value); setDoctor('') }}>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select><select id="doctor" disabled={!branch} value={doctor} onChange={e => setDoctor(e.target.value)}>{branch && branch.doctors.map(d => <option key={d} value={d}>{d}</option>)}</select><button disabled={!doctor} onClick={() => setOut(doctor + ' في ' + branch.name)}>احجز</button><p id="out">{out}</p></main>
+}
+//// branches.js
+export const branches = [{ id: 'nakheel', name: 'النخيل', doctors: ['د. منى', 'د. كريم'] }, { id: 'midan', name: 'الميدان', doctors: ['د. سلمى'] }, { id: 'corniche', name: 'الكورنيش', doctors: ['د. منى', 'د. هاني'] }]` },
+                  { why: "كل الدكاترة ظاهرين مهما كان الفرع", code: R`import { useState } from 'react'
+import { branches } from './branches'
+export default function App() {
+  const [branchId, setBranchId] = useState(''), [doctor, setDoctor] = useState(''), [out, setOut] = useState('')
+  const branch = branches.find(b => b.id === branchId), all = [...new Set(branches.flatMap(b => b.doctors))]
+  return <main><select id="branch" value={branchId} onChange={e => { setBranchId(e.target.value); setDoctor('') }}><option value="" disabled>اختار</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select><select id="doctor" disabled={!branch} value={doctor} onChange={e => setDoctor(e.target.value)}><option value="" disabled>اختار</option>{all.map(d => <option key={d} value={d}>{d}</option>)}</select><button disabled={!doctor} onClick={() => setOut(doctor + ' في ' + branch.name)}>احجز</button><p id="out">{out}</p></main>
+}
+//// branches.js
+export const branches = [{ id: 'nakheel', name: 'النخيل', doctors: ['د. منى', 'د. كريم'] }, { id: 'midan', name: 'الميدان', doctors: ['د. سلمى'] }, { id: 'corniche', name: 'الكورنيش', doctors: ['د. منى', 'د. هاني'] }]` }
+                ],
+                also: [R`import { useState } from 'react'
+import { branches } from './branches'
+export default function App() {
+  const [choice, setChoice] = useState({ branch: '', doctor: '' })
+  const [out, setOut] = useState('')
+  const branch = branches.find(b => b.id === choice.branch)
+  return (
+    <main>
+      <label>الفرع <select id="branch" value={choice.branch} onChange={e => setChoice({ branch: e.target.value, doctor: '' })}>
+        <option value="">اختار الفرع</option>
+        {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+      </select></label>
+      <label>الدكتور <select id="doctor" disabled={!branch} value={choice.doctor} onChange={e => setChoice({ ...choice, doctor: e.target.value })}>
+        <option value="">اختار الدكتور</option>
+        {(branch?.doctors ?? []).map(d => <option key={d}>{d}</option>)}
+      </select></label>
+      <button disabled={choice.doctor === ''} onClick={() => setOut(choice.doctor + '، فرع ' + branch.name)}>احجز</button>
+      <p id="out">{out}</p>
+    </main>
+  )
+}
+//// branches.js
+export const branches = [
+  { id: 'nakheel', name: 'النخيل', doctors: ['د. منى', 'د. كريم'] },
+  { id: 'midan', name: 'الميدان', doctors: ['د. سلمى'] },
+  { id: 'corniche', name: 'الكورنيش', doctors: ['د. منى', 'د. هاني'] }
+]`] },
+              sol: R`~~~react 220 App.jsx
+import { useState } from 'react'
+import { branches } from './branches'
+
+export default function App() {
+  const [branchId, setBranchId] = useState('')
+  const [doctor, setDoctor] = useState('')
+  const [out, setOut] = useState('')
+  const branch = branches.find(b => b.id === branchId)
+
+  function handleBranch(e) {
+    setBranchId(e.target.value)
+    setDoctor('')
+  }
+
+  return (
+    <main>
+      <p><label>الفرع <select id="branch" value={branchId} onChange={handleBranch}>
+        <option value="" disabled>اختار الفرع</option>
+        {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+      </select></label></p>
+      <p><label>الدكتور <select id="doctor" disabled={!branch} value={doctor} onChange={e => setDoctor(e.target.value)}>
+        <option value="" disabled>اختار الدكتور</option>
+        {branch && branch.doctors.map(d => <option key={d} value={d}>{d}</option>)}
+      </select></label></p>
+      <button disabled={!doctor} onClick={() => setOut(doctor + ' في فرع ' + branch.name)}>احجز</button>
+      <p id="out">{out}</p>
+    </main>
+  )
+}
+//// branches.js
+export const branches = [
+  { id: 'nakheel', name: 'النخيل', doctors: ['د. منى', 'د. كريم'] },
+  { id: 'midan', name: 'الميدان', doctors: ['د. سلمى'] },
+  { id: 'corniche', name: 'الكورنيش', doctors: ['د. منى', 'د. هاني'] }
+]
+~~~
+
+- التصفير جوه [[handleBranch]]، جنب السبب: الفرع اتغير يعني الدكتور القديم ملوش معنى.
+- **من غيره:** اخترت د. كريم من النخيل ورحت الميدان. القايمة هتعرض د. سلمى (أول اختيار متاح)، والـ state لسه فيها د. كريم، و«احجز» مفتوح: هتحجز عند حد مش ظاهر. ده باج «المشكلة» بالظبط.
+- فحص «هل الاسم موجود في الفرع الجديد؟» مش كفاية: د. منى في فرعين، ومواعيدها هناك غير هنا.
+- [[branch]] محسوبة من [[branchId]]، مش state تالتة.` },
+            { lvl: "تطبيق", t: R`**فاتورة من كذا خدمة:** قايمة [[multiple]] ممسوكة من الـ state، وتحتها سطر لكل خدمة متختارة عليه زرار «شيل»، والمجموع في [[#total]]. «شيل» لازم يشيلها من القايمة كمان. مفيش اختيار: المجموع 0. (من قسم ٣)`,
+              done: R`٣ خدمات بـ Ctrl: ٣ سطور ومجموعهم. وشيلت واحدة فالقايمة نفسها شالت علامتها.`,
+              work: { react: true, h: 280, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { services } from './services'
+
+export default function App() {
+  const [picked, setPicked] = useState([])
+
+  return (
+    <main>
+      <label>
+        الخدمات<br />
+        <select multiple size="4" value={picked} onChange={e => setPicked(e.target.value)}>
+          {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+      </label>
+      <ul></ul>
+      <p id="total">0 جنيه</p>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 200 },
+  { id: 'clean', name: 'تنضيف', price: 350 },
+  { id: 'xray', name: 'أشعة', price: 150 },
+  { id: 'fill', name: 'حشو', price: 400 }
+]`,
+                checks: [
+                  { say: R`اخترت كشف وأشعة: سطرين باسمهم، والمجموع 350`, run: R`const pick = async (...ids) => { for (const o of $('select').options) o.selected = ids.includes(o.value); $('select').dispatchEvent(new Event('change', { bubbles: true })); await wait(20) }; if (!$('select')) return false; await pick('check', 'xray'); const t = $$('li').map(l => l.textContent).join(' '); return $$('li').length === 2 && t.includes('كشف') && t.includes('أشعة') && text('#total').includes('350')` },
+                  { say: R`القايمة نفسها لسه متعلّم عليها الاتنين`, run: R`const pick = async (...ids) => { for (const o of $('select').options) o.selected = ids.includes(o.value); $('select').dispatchEvent(new Event('change', { bubbles: true })); await wait(20) }; if (!$('select')) return false; await pick('check', 'fill'); return $('select').multiple && [...$('select').selectedOptions].map(o => o.value).join() === 'check,fill' && $$('li').length === 2` },
+                  { say: R`«شيل» على أول سطر: راح من تحت ومن القايمة، والمجموع نقص`, run: R`const pick = async (...ids) => { for (const o of $('select').options) o.selected = ids.includes(o.value); $('select').dispatchEvent(new Event('change', { bubbles: true })); await wait(20) }; if (!$('select')) return false; await pick('check', 'clean', 'xray'); if ($$('li button').length !== 3) return false; await click($$('li button')[0]); await wait(20); return $$('li').length === 2 && [...$('select').selectedOptions].map(o => o.value).join() === 'clean,xray' && text('#total').includes('500')` },
+                  { say: R`شيلت كله: مفيش سطور، والمجموع 0، والـ Console من غير أحمر`, run: R`const pick = async (...ids) => { for (const o of $('select').options) o.selected = ids.includes(o.value); $('select').dispatchEvent(new Event('change', { bubbles: true })); await wait(20) }; if (!$('select')) return false; await pick('clean'); const had = $$('li').length === 1 && text('#total').includes('350'); await pick(); return had && $$('li').length === 0 && text('#total').trim().startsWith('0') && logs('error').length === 0` },
+                  { say: R`السعر من [[services]]: اتغيّر هناك فاتغيّر هنا`, run: R`const f = exports('services').services; f[1].price = 75; const pick = async (...ids) => { for (const o of $('select').options) o.selected = ids.includes(o.value); $('select').dispatchEvent(new Event('change', { bubbles: true })); await wait(20) }; if (!$('select')) return false; await pick('clean', 'check'); return text('#total').includes('275')` }
+                ],
+                bad: [
+                  { why: "[e.target.value]: أول اختيار بس", code: R`import { useState } from 'react'
+import { services } from './services'
+export default function App() {
+  const [picked, setPicked] = useState([])
+  const chosen = services.filter(s => picked.includes(s.id))
+  return <main><select multiple value={picked} onChange={e => setPicked([e.target.value])}>{services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select><ul>{chosen.map(s => <li key={s.id}>{s.name} <button onClick={() => setPicked(picked.filter(id => id !== s.id))}>شيل</button></li>)}</ul><p id="total">{chosen.reduce((n, s) => n + s.price, 0)} جنيه</p></main>
+}
+//// services.js
+export const services = [{ id: 'check', name: 'كشف', price: 200 }, { id: 'clean', name: 'تنضيف', price: 350 }, { id: 'xray', name: 'أشعة', price: 150 }, { id: 'fill', name: 'حشو', price: 400 }]` },
+                  { why: "defaultValue: «شيل» مبيلمسش القايمة", code: R`import { useState } from 'react'
+import { services } from './services'
+export default function App() {
+  const [picked, setPicked] = useState([])
+  const chosen = services.filter(s => picked.includes(s.id))
+  return <main><select multiple defaultValue={picked} onChange={e => setPicked([...e.target.selectedOptions].map(o => o.value))}>{services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select><ul>{chosen.map(s => <li key={s.id}>{s.name} <button onClick={() => setPicked(picked.filter(id => id !== s.id))}>شيل</button></li>)}</ul><p id="total">{chosen.reduce((n, s) => n + s.price, 0)} جنيه</p></main>
+}
+//// services.js
+export const services = [{ id: 'check', name: 'كشف', price: 200 }, { id: 'clean', name: 'تنضيف', price: 350 }, { id: 'xray', name: 'أشعة', price: 150 }, { id: 'fill', name: 'حشو', price: 400 }]` },
+                  { why: "بيضيف على القديم: اللي اتشال من القايمة بيفضل تحت", code: R`import { useState } from 'react'
+import { services } from './services'
+export default function App() {
+  const [picked, setPicked] = useState([])
+  const chosen = services.filter(s => picked.includes(s.id))
+  return <main><select multiple value={picked} onChange={e => setPicked([...new Set([...picked, ...[...e.target.selectedOptions].map(o => o.value)])])}>{services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select><ul>{chosen.map(s => <li key={s.id}>{s.name} <button onClick={() => setPicked(picked.filter(id => id !== s.id))}>شيل</button></li>)}</ul><p id="total">{chosen.reduce((n, s) => n + s.price, 0)} جنيه</p></main>
+}
+//// services.js
+export const services = [{ id: 'check', name: 'كشف', price: 200 }, { id: 'clean', name: 'تنضيف', price: 350 }, { id: 'xray', name: 'أشعة', price: 150 }, { id: 'fill', name: 'حشو', price: 400 }]` },
+                  { why: "السعر مكتوب بالإيد في object تاني", code: R`import { useState } from 'react'
+import { services } from './services'
+const prices = { check: 200, clean: 350, xray: 150, fill: 400 }
+export default function App() {
+  const [picked, setPicked] = useState([])
+  return <main><select multiple value={picked} onChange={e => setPicked([...e.target.selectedOptions].map(o => o.value))}>{services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select><ul>{services.filter(s => picked.includes(s.id)).map(s => <li key={s.id}>{s.name} <button onClick={() => setPicked(picked.filter(id => id !== s.id))}>شيل</button></li>)}</ul><p id="total">{picked.reduce((n, id) => n + prices[id], 0)} جنيه</p></main>
+}
+//// services.js
+export const services = [{ id: 'check', name: 'كشف', price: 200 }, { id: 'clean', name: 'تنضيف', price: 350 }, { id: 'xray', name: 'أشعة', price: 150 }, { id: 'fill', name: 'حشو', price: 400 }]` }
+                ],
+                also: [R`import { useState } from 'react'
+import { services } from './services'
+export default function App() {
+  const [picked, setPicked] = useState(() => [])
+  let total = 0
+  const rows = []
+  for (const s of services) {
+    if (!picked.includes(s.id)) continue
+    total += s.price
+    rows.push(<li key={s.id}><span>{s.name}: {s.price}</span><button type="button" onClick={() => setPicked(old => old.filter(id => id !== s.id))}>شيل</button></li>)
+  }
+  return (
+    <main>
+      <select multiple aria-label="الخدمات" value={picked} onChange={e => setPicked(Array.from(e.currentTarget.options).filter(o => o.selected).map(o => o.value))}>
+        {services.map(s => <option key={s.id} value={s.id}>{s.name} ({s.price})</option>)}
+      </select>
+      <ul>{rows}</ul>
+      <p id="total">{total} جنيه</p>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 200 },
+  { id: 'clean', name: 'تنضيف', price: 350 },
+  { id: 'xray', name: 'أشعة', price: 150 },
+  { id: 'fill', name: 'حشو', price: 400 }
+]`] },
+              sol: R`~~~react 280 App.jsx
+import { useState } from 'react'
+import { services } from './services'
+
+export default function App() {
+  const [picked, setPicked] = useState([])
+  const chosen = services.filter(s => picked.includes(s.id))
+  const total = chosen.reduce((sum, s) => sum + s.price, 0)
+
+  return (
+    <main>
+      <label>
+        الخدمات<br />
+        <select
+          multiple
+          size="4"
+          value={picked}
+          onChange={e => setPicked([...e.target.selectedOptions].map(o => o.value))}
+        >
+          {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+      </label>
+      <ul>
+        {chosen.map(s => (
+          <li key={s.id}>
+            {s.name}: {s.price}{' '}
+            <button onClick={() => setPicked(picked.filter(id => id !== s.id))}>شيل</button>
+          </li>
+        ))}
+      </ul>
+      <p id="total">{total} جنيه</p>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 200 },
+  { id: 'clean', name: 'تنضيف', price: 350 },
+  { id: 'xray', name: 'أشعة', price: 150 },
+  { id: 'fill', name: 'حشو', price: 400 }
+]
+~~~
+
+- البداية كانت بتحط نص مكان array، و React بتشتكي: [[The $__btvalue$__bt prop supplied to <select> must be an array if $__btmultiple$__bt is true.]]
+- [[selectedOptions]] مش array حقيقية، عشان كده [[[...]]] قبل [[map]].
+- الـ state فيها الأرقام المميزة بس. الاسم والسعر والمجموع محسوبين من [[services]].
+- «شيل» بيغيّر الـ state، والقايمة controlled فبتمشي وراها. مع [[defaultValue]] كانت هتفضل متعلّمة.
+- **على الموبايل** القايمة دي بتفتح نافذة اختيار، وعلى الكمبيوتر محتاجة Ctrl. في صفحة لعملاء عاديين اعمل نفس الـ state بـ checkboxes.` },
+            { lvl: "تحدي", t: R`**قايمة لأي بيانات:** اعمل [[SelectField]] برّه [[App]]، بتاخد [[label]] و [[options]] (كل واحد [[{ id, name }]]) و [[value]] و [[onChange]]. بتبدأ بـ «اختار…» لما [[value]] تبقى [[null]]، وبتنادي [[onChange]] بالـ **id الأصلي** (رقم يفضل رقم). وبعدها استخدمها مرتين في [[App]]: الفرع والدكتور. (من قسم ١ و ٢)`,
+              done: R`القايمتين شغالين، والسطر اللي تحت طابع [[number]] للاتنين.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const branches = [{ id: 1, name: 'النخيل' }, { id: 2, name: 'الميدان' }]
+const doctors = [{ id: 31, name: 'د. منى' }, { id: 32, name: 'د. كريم' }]
+
+function SelectField({ label, options, value, onChange }) {
+  return null
+}
+
+export default function App() {
+  const [branchId, setBranchId] = useState(null)
+  const [doctorId, setDoctorId] = useState(31)
+
+  return (
+    <main>
+      <p id="out">{typeof branchId} {branchId} / {typeof doctorId} {doctorId}</p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`[[SelectField]] متعرّفة برّه [[App]]، ومستخدمة فيها مرتين`, run: R`return !!component('SelectField') && made('App').filter(x => x.name === 'SelectField').length === 2 && $$('select').length === 2` },
+                  { say: R`كل قايمة ليها label باسمها، والفرع على «اختار»، والدكتور على د. منى`, run: R`const s = $$('select'); if (s.length !== 2) return false; return s[0].labels.length === 1 && s[0].labels[0].textContent.includes('الفرع') && s[1].labels.length === 1 && s[1].labels[0].textContent.includes('الدكتور') && s[0].selectedOptions[0].textContent.includes('اختار') && s[1].selectedOptions[0].textContent.includes('د. منى')` },
+                  { say: R`اخترت من الاتنين: السطر فيه الرقمين بنوع [[number]]`, run: R`const s = $$('select'); if (s.length !== 2) return false; await type(s[0], s[0].options[2].value); await type(s[1], s[1].options[2].value); await wait(20); return text('#out').replace(/\s+/g, ' ').includes('number 2 / number 32')` },
+                  { say: R`بيانات تانية: ids نص، والـ id بيرجع نص زي ما هو`, run: R`const got = []; const q = await render('SelectField', { label: 'الخدمة', options: [{ id: 'xray', name: 'أشعة' }, { id: '7', name: 'كشف' }], value: null, onChange: v => got.push(v) }); const s = q && (q.matches('select') ? q : q.querySelector('select')); if (!s) return false; await type(s, s.options[2].value); return got.length === 1 && got[0] === '7'` },
+                  { say: R`مفيش أحمر في الـ Console، ولا [[null]] على القايمة`, run: R`const s = $$('select'); if (s.length !== 2) return false; await type(s[0], s[0].options[1].value); await wait(20); return logs('error').length === 0 && text('#out').includes('number 1')` }
+                ],
+                bad: [
+                  { why: "Number(e.target.value) على كله: id النص بيبقى رقم أو NaN", code: R`import { useState } from 'react'
+const branches = [{ id: 1, name: 'النخيل' }, { id: 2, name: 'الميدان' }]
+const doctors = [{ id: 31, name: 'د. منى' }, { id: 32, name: 'د. كريم' }]
+function SelectField({ label, options, value, onChange }) {
+  return <label>{label} <select value={value ?? ''} onChange={e => onChange(Number(e.target.value))}><option value="" disabled>اختار…</option>{options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
+}
+export default function App() {
+  const [branchId, setBranchId] = useState(null), [doctorId, setDoctorId] = useState(31)
+  return <main><SelectField label="الفرع" options={branches} value={branchId} onChange={setBranchId} /><SelectField label="الدكتور" options={doctors} value={doctorId} onChange={setDoctorId} /><p id="out">{typeof branchId} {branchId} / {typeof doctorId} {doctorId}</p></main>
+}` },
+                  { why: "value={null} على القايمة: تحذير", code: R`import { useState } from 'react'
+const branches = [{ id: 1, name: 'النخيل' }, { id: 2, name: 'الميدان' }]
+const doctors = [{ id: 31, name: 'د. منى' }, { id: 32, name: 'د. كريم' }]
+function SelectField({ label, options, value, onChange }) {
+  return <label>{label} <select value={value} onChange={e => onChange(options.find(o => String(o.id) === e.target.value).id)}><option value="" disabled>اختار…</option>{options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
+}
+export default function App() {
+  const [branchId, setBranchId] = useState(null), [doctorId, setDoctorId] = useState(31)
+  return <main><SelectField label="الفرع" options={branches} value={branchId} onChange={setBranchId} /><SelectField label="الدكتور" options={doctors} value={doctorId} onChange={setDoctorId} /><p id="out">{typeof branchId} {branchId} / {typeof doctorId} {doctorId}</p></main>
+}` },
+                  { why: "id ثابت للـ label: القايمة التانية ملهاش اسم", code: R`import { useState } from 'react'
+const branches = [{ id: 1, name: 'النخيل' }, { id: 2, name: 'الميدان' }]
+const doctors = [{ id: 31, name: 'د. منى' }, { id: 32, name: 'د. كريم' }]
+function SelectField({ label, options, value, onChange }) {
+  return <p><label htmlFor="sel">{label}</label><select id="sel" value={value ?? ''} onChange={e => onChange(options.find(o => String(o.id) === e.target.value).id)}><option value="" disabled>اختار…</option>{options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></p>
+}
+export default function App() {
+  const [branchId, setBranchId] = useState(null), [doctorId, setDoctorId] = useState(31)
+  return <main><SelectField label="الفرع" options={branches} value={branchId} onChange={setBranchId} /><SelectField label="الدكتور" options={doctors} value={doctorId} onChange={setDoctorId} /><p id="out">{typeof branchId} {branchId} / {typeof doctorId} {doctorId}</p></main>
+}` },
+                  { why: "onChange={onChange}: الأب بياخد الحدث بدل الـ id", code: R`import { useState } from 'react'
+const branches = [{ id: 1, name: 'النخيل' }, { id: 2, name: 'الميدان' }]
+const doctors = [{ id: 31, name: 'د. منى' }, { id: 32, name: 'د. كريم' }]
+function SelectField({ label, options, value, onChange }) {
+  return <label>{label} <select value={value ?? ''} onChange={onChange}><option value="" disabled>اختار…</option>{options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
+}
+export default function App() {
+  const [branchId, setBranchId] = useState(null), [doctorId, setDoctorId] = useState(31)
+  return <main><SelectField label="الفرع" options={branches} value={branchId} onChange={e => setBranchId(e.target.value)} /><SelectField label="الدكتور" options={doctors} value={doctorId} onChange={e => setDoctorId(e.target.value)} /><p id="out">{typeof branchId} {branchId} / {typeof doctorId} {doctorId}</p></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const branches = [{ id: 1, name: 'النخيل' }, { id: 2, name: 'الميدان' }]
+const doctors = [{ id: 31, name: 'د. منى' }, { id: 32, name: 'د. كريم' }]
+const SelectField = ({ label, options, value, onChange }) => {
+  const at = options.findIndex(o => o.id === value)
+  return (
+    <label>
+      {label}
+      <select value={at} onChange={e => { if (e.target.value !== '-1') onChange(options[e.target.value].id) }}>
+        <option value={-1}>اختار {label}</option>
+        {options.map((o, i) => <option key={o.id} value={i}>{o.name}</option>)}
+      </select>
+    </label>
+  )
+}
+export default function App() {
+  const [branchId, setBranchId] = useState(null)
+  const [doctorId, setDoctorId] = useState(31)
+  return (
+    <>
+      <SelectField label="الفرع" options={branches} value={branchId} onChange={setBranchId} />
+      <SelectField label="الدكتور" options={doctors} value={doctorId} onChange={setDoctorId} />
+      <p id="out">{typeof branchId} {branchId} / {typeof doctorId} {doctorId}</p>
+    </>
+  )
+}`] },
+              sol: R`~~~react 200 App.jsx
+import { useState } from 'react'
+
+const branches = [{ id: 1, name: 'النخيل' }, { id: 2, name: 'الميدان' }]
+const doctors = [{ id: 31, name: 'د. منى' }, { id: 32, name: 'د. كريم' }]
+
+function SelectField({ label, options, value, onChange }) {
+  function handleChange(e) {
+    const option = options.find(o => String(o.id) === e.target.value)
+    onChange(option.id)
+  }
+
+  return (
+    <label>
+      {label}{' '}
+      <select value={value ?? ''} onChange={handleChange}>
+        <option value="" disabled>اختار…</option>
+        {options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
+      </select>
+    </label>
+  )
+}
+
+export default function App() {
+  const [branchId, setBranchId] = useState(null)
+  const [doctorId, setDoctorId] = useState(31)
+
+  return (
+    <main>
+      <p><SelectField label="الفرع" options={branches} value={branchId} onChange={setBranchId} /></p>
+      <p><SelectField label="الدكتور" options={doctors} value={doctorId} onChange={setDoctorId} /></p>
+      <p id="out">{typeof branchId} {branchId} / {typeof doctorId} {doctorId}</p>
+    </main>
+  )
+}
+~~~
+
+- الـ component عارفة إن المتصفح بيرجّع نص، فهي اللي بتترجم. الأب بيبعت رقم وبياخد رقم، ومش محتاج يعرف إن فيه [[<select>]] جوه.
+- [[find]] في [[options]] بدل [[Number]]: بيرجّع الـ id بنوعه الأصلي، فبتنفع مع أي بيانات.
+- [[value ?? '']]: [[null]] عند الأب يعني «لسه»، والقايمة عايزة [[""]]. من غيرها React بتطبع [[$__btvalue$__bt prop on $__btselect$__bt should not be null.]]
+- الـ label حوالين القايمة، فمفيش [[id]] يتكرر لما نستخدمها مرتين.` }
+          ],
+          sol: R`واحد بس: الضغطة العادية بتمسح الباقي وتعلّم اللي تحت الماوس. ومن غير [[value]] الـ Console طبع اسم الفرع، و [[Number]] بتاعته [[NaN]]، فـ [[find]] مرجّعتش حاجة والصفحة وقعت على [[branch.name]].`,
+          ref: [{ t: "React: <select>", url: "https://react.dev/reference/react-dom/components/select" }, { t: "React: <option>", url: "https://react.dev/reference/react-dom/components/option" }, { t: "MDN: <select>", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/select" }, { t: "MDN: selectedOptions", url: "https://developer.mozilla.org/en-US/docs/Web/API/HTMLSelectElement/selectedOptions" }]
         }
       ]
     }
