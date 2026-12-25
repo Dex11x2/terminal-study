@@ -27,6 +27,8 @@ const services = [
   { id: 'follow', name: 'متابعة', price: 150 },
 ]
 
+const maxDiscount = 100
+
 type ServiceCardProps = { name: string; price: number }
 
 function ServiceCard({ name, price }: ServiceCardProps) {
@@ -59,7 +61,7 @@ export default function App() {
   const [discount, setDiscount] = useState(0)
   return (
     <main className="page">
-      <button className="main" onClick={() => setDiscount(discount + 10)}>
+      <button className="main" disabled={discount === maxDiscount} onClick={() => setDiscount(discount + 10)}>
         خصم على الكل: {discount} جنيه
       </button>
       <Counted id="search">
@@ -130,6 +132,8 @@ body { margin: 0; background: #fffdf8; }
 - الخصم في [[App]]، فبيرسم الكل، حتى الخانة اللي مبتستخدموش. ده السبب التاني من الدرس: الأب اترسم.
 - [[handleRender]] بيكتب الرقم في الصفحة بإيده. لو كتبه بـ set، الرقم نفسه هيعمل رسمة، والرسمة هتزوّد الرقم، لحد ما React توقّف التطبيق بـ [[Maximum update depth exceeded]]. والكتابة دي آمنة لأن [[<b>]] فاضية في الـ JSX، فـ React مبتكتبش جواها.
 - وبيتنادى **بعد** الرسمة، فالـ component نفسه لسه نقي. عدّاد جوه جسم الـ component كان هيبقى غلطة الدرس الأول.
+- [[Record<string, number>]] في [[Counted.tsx]]: object مفاتيحه نصوص، وكل قيمة فيه رقم. هتشوفه في باقي مشاريع الوحدة.
+- الخصم بيقف عند 100 والزرار بيقفل: من غير الحد ده «متابعة» اللي بـ 150 كانت هتنزل تحت الصفر.
 - الرقم **مش** بيتضاعف مع StrictMode: [[Profiler]] بيعدّ اللي اتسلّم للصفحة، مش عدد النداءات.
 
 **الغلطات اللي هتقابلك:** تحط [[<b>]] جوه [[<Profiler>]] وتكتبها بـ state. وتستنى الأرقام في الـ build: [[Profiler]] مبيناديش دالتك في النسخة العادية من [[npm run build]]، فالأرقام بتفضل فاضية، و [[.count:empty]] بتخبّيها.
@@ -137,7 +141,7 @@ body { margin: 0; background: #fffdf8; }
 **اتجرّب:** الجدول فوق من [[npm run dev]]. وفي الـ build: ولا رقم ظاهر، والصفحة شغالة. ومن غير scroll أفقي على 320.` },
         { lvl: "صغير", dir: "visit-rating", t: R`قيّم زيارتك: فورم بيبدأ نضيف مع كل زيارة`,
           what: R`٣ زيارات في زراير، وتحتهم فورم واحد: من 1 لـ 5، وتعليق، و«احفظ التقييم». لما تنقل لزيارة تانية الفورم بيبدأ فاضي، ولو رجعت لزيارة متقيّمة بيفتح بتقييمها المحفوظ وتقدر تعدّله. وفوق «قيّم زياراتك (1 من 3)». من غير ما تفضّي أي خانة بإيدك. من درس «reconciliation».`,
-          done: R`اخترت 4 وكتبت تعليق للأولى من غير حفظ، ورحت للتانية: فاضية، والزرار مقفول. وحفظت الأولى ورجعتلها: 4 والتعليق مكانهم، والزرار «اتحفظ».`,
+          done: R`اخترت 4 وكتبت تعليق للأولى من غير حفظ، ورحت للتانية: فاضية، والزرار مقفول. رجعت للأولى: اللي متحفظش راح. اخترت 4 وكتبت التعليق تاني وحفظت، ورحت للتانية ورجعت: 4 والتعليق مكانهم، والزرار «اتحفظ».`,
           sol: R`~~~react 470 App.tsx
 import { useState } from 'react'
 import RatingForm, { type Rating } from './RatingForm'
@@ -244,10 +248,10 @@ body { margin: 0; background: #fffdf8; }
 
 **اتجرّب:** سيناريو «خلصت لما» كامل في Vite. و [[tsc]] و ESLint نضاف، و 320 من غير scroll أفقي.` },
         { lvl: "متوسط", dir: "waiting-hall", t: R`صلّح صالة الانتظار`,
-          what: R`ابدأ من كود تمرين «فتّش الشاشة» في درس «pure components»: دور من متغير برّه، ووقت بيتقري وقت الرسم، و [[sort]] على البيانات الأصلية، وعنوان الصفحة بيتغير في نص الرسم. صلّح الأربعة، وبعدها كمّل الشاشة: خانة «مين وصل؟»، و«نادي الأول»، و«حدّث الوقت»، وقايمة تانية جنبها بترتيب الحجز. من دروس «pure components» و «batching».`,
+          what: R`ابدأ من كود تمرين «فتّش الشاشة» في درس «pure components» (الكود هناك JavaScript، فاكتب أنواع الـ props وانت بتنقله): دور من متغير برّه، ووقت بيتقري وقت الرسم، و [[sort]] على البيانات الأصلية، وعنوان الصفحة بيتغير في نص الرسم. صلّح الأربعة، وبعدها كمّل الشاشة: خانة «مين وصل؟»، و«نادي الأول»، و«حدّث الوقت»، وقايمة تانية جنبها بترتيب الحجز. من دروس «pure components» و «batching».`,
           done: R`كبّرت الخط ٤ مرات: ولا رقم اتغير. القايمتين كل واحدة بترتيبها. عنوان التاب بيقول العدد الصح بعد كل وصول ونداء. دبل كليك على «نادي الأول» بينادي واحد بس. والأرقام واحدة بـ StrictMode ومن غيره، و [[npm run lint]] ساكت.`,
           sol: R`~~~react 420 App.tsx
-import { useState } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { byArrival, firstBookings, waitedText, type Booking } from './hall'
 import './App.css'
 
@@ -269,7 +273,8 @@ export default function App() {
   const [isBig, setIsBig] = useState(false)
   const queue = byArrival(bookings)
 
-  function handleArrive() {
+  function handleArrive(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
     const time = Date.now()
     setBookings([...bookings, { id: nextId, name: name.trim(), arrivedAt: time }])
     setNextId(nextId + 1)
@@ -294,17 +299,17 @@ export default function App() {
         </button>
       </div>
 
-      <div className="bar">
+      <form className="bar" onSubmit={handleArrive}>
         <input
           aria-label="اسم اللي وصل"
           placeholder="مين وصل؟"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <button className="main" disabled={name.trim() === ''} onClick={handleArrive}>
+        <button className="main" disabled={name.trim() === ''}>
           وصل
         </button>
-      </div>
+      </form>
 
       <div className="grid">
         <section>
@@ -390,6 +395,7 @@ document.title = …               <title>{…}</title>                     Reac
 - **[[now]] state:** الشاشة صورة للحظة معينة، والوقت بيتغير لما **حاجة تحصل**: وصول، أو نداء، أو «حدّث الوقت». ساعة بتمشي لوحدها محتاجة [[useEffect]]، ووحدتها لسه جاية.
 - [[useState(() => Date.now())]]: القيمة الابتدائية بدالة، فبتتقري مرة.
 - **[[handleArrive]] بتقرا الوقت مرة** في [[time]]، وتستخدمه للحجز ولـ [[now]]. لو قريته مرتين ممكن يطلع اللي لسه واصل مستني من ناقص ثانية.
+- الخانة والزرار جوه [[<form onSubmit>]]، زي فورم الوحدة اللي فاتت: Enter بيسجّل زي الضغطة، والدبل كليك بيسجّل مرة لأن الزرار بيقفل أول ما الخانة تفضى.
 - الأربع set في [[handleArrive]] رسمة واحدة، فمفيش لحظة فيها حجز جديد والعنوان قديم.
 - [[e.detail < 2]] على «نادي الأول»: زي «الغي» في الوحدة اللي فاتت، الضغطة التانية من الدبل كليك كانت هتنادي اللي بعده.
 - [[<title>]] ممكن تتكتب في أي component من React 19. والنص جواها لازم يبقى حتة واحدة، عشان كده بالـ [[+]]. جربنا [[{n} في الانتظار]] فالعنوان طلع فاضي، ومن غير رسالة.
@@ -673,7 +679,14 @@ export default function BookingForm({ services, onBook }: BookingFormProps) {
           </button>
         ))}
       </div>
-      <button className="button strong">احجز</button>
+      <button
+        className="button strong"
+        onClick={(e) => {
+          if (e.detail > 1) e.preventDefault()
+        }}
+      >
+        احجز
+      </button>
     </form>
   )
 }
@@ -1235,7 +1248,7 @@ components/Reception.tsx     جديد: الفروع والأيام
 components/NewDay.tsx        جديد: السؤال قبل المسح
 components/BranchNotes.tsx   جديد: ملحوظة لكل فرع
 components/Desk.tsx          بياخد الفرع props
-components/BookingForm.tsx   بياخد الخدمات props
+components/BookingForm.tsx   بياخد الخدمات props، والدبل كليك بيحجز مرة
 ~~~
 
 ~~~ts src/data.ts
@@ -1402,7 +1415,14 @@ export default function BookingForm({ services, onBook }: BookingFormProps) {
           </button>
         ))}
       </div>
-      <button className="button strong">احجز</button>
+      <button
+        className="button strong"
+        onClick={(e) => {
+          if (e.detail > 1) e.preventDefault()
+        }}
+      >
+        احجز
+      </button>
     </form>
   )
 }
@@ -1639,6 +1659,7 @@ export default function Reception() {
 - **[[days]] object بمفتاح لكل فرع:** رقم واحد للتلاتة كان هيصفّرهم كلهم.
 - **[[BranchNotes]] برّه الـ [[key]]،** فالملحوظات بتعيش بعد اليوم الجديد. وماسكة الـ state بتاعتها بنفسها: كل حرف بيرسمها هي بس. لو [[notes]] في [[Reception]]، كل حرف هيرسم التلات شاشات.
 - **[[nextNumberAfter]] و [[new Date()]] جوه [[() =>]]:** مرة لكل يوم، مش مع كل رسمة.
+- **[[e.detail > 1]] على «احجز»:** أول ضغطة بتحجز وتفضّي الفورم، وتاني ضغطة في الدبل كليك كانت بتبعته فاضي، فيطلع «اكتب الاسم الأول» بعد حجز ناجح. [[preventDefault()]] على الضغطة بيمنع الإرسال التاني.
 - **زرار «ابدأ يوم جديد» بيفضل مكانه مقفول** والسؤال بيفتح في سطر تحته. لو السؤال أخد مكان الزرار، دوستين ورا بعض كانوا هيدوسوا على زرار من السؤال.
 
 **الغلطات اللي هتقابلك:** تكتب [[{b.id === openId && <Desk … />}]] فالطابور يروح مع أول تبديل. وتحط الـ [[key]] على الـ [[<div>]] وتشيل منها [[b.id]]: إخوات بنفس المفتاح، و React هتحذّرك. وتبعت [[firstQueues[b.id]]] من غير سؤال [[day === 0]]، فاليوم الجديد يبدأ بناس امبارح.
@@ -1657,7 +1678,7 @@ npm run check            0 مشاكل، 35 module، JavaScript 73 kB بعد gzip
 **سيب المشروع زي ما هو:** الوحدة الجاية بتبدأ منه.` },
         { lvl: "فكرة", dir: "render-guess", t: R`توقّع الأول: عشر حالات`,
           what: R`لعبة لنفسك: ١٠ حالات، كل واحدة فيها صف أو كذا صف وزرار «شغّل». تكتب توقّعك الأول (الصفوف هتترسم كام مرة؟)، وبعدها تشغّل، وتدوس «قارن». الرقم الحقيقي بيتقاس بـ [[<Profiler>]]، مش مكتوب عندك. وفوق: جاوبت كام وصح كام. قبل ما تكتب جاوب: إزاي تمنع خانة التوقّع نفسها إنها ترسم الصفوف وتبوّظ العدّ؟ من كل دروس الوحدة.`,
-          done: R`١٠ حالات، وكل رقم حقيقي متقاس. و«قارن» قبل «شغّل» بيقول «دوس شغّل الأول». وتغيير التوقّع مبيزوّدش العدّ.`,
+          done: R`١٠ حالات، وكل رقم حقيقي متقاس. و«قارن» قبل «شغّل» بيقول «دوس شغّل الأول». وتغيير التوقّع مبيزوّدش العدّ، حتى لو مسحت الخانة وكتبت من الأول. وفي حالات الـ [[await]] و [[setTimeout]] استنى نص ثانية قبل «قارن»، ولو استعجلت دوسها تاني.`,
           ext: R`زوّد حالات من عندك، منهم واحدة غلبتك: component متعرّف جوه component، أو [[<Row />]] بقت جوه Fragment. أو اخلط الترتيب كل لعبة، من غير [[Math.random()]] في جسم الـ component.`,
           sol: R`نسخة نموذجية: الحالات في ملف، والعدّ في ملف، واللعبة في [[App]].
 
@@ -1684,6 +1705,7 @@ type QuestionProps = { id: string; text: string; stage: ReactNode; onAnswer: (is
 
 function Question({ id, text, stage, onAnswer }: QuestionProps) {
   const [guess, setGuess] = useState('')
+  const [isShown, setIsShown] = useState(false)
   const [real, setReal] = useState<number | null>(null)
   const [isEarly, setIsEarly] = useState(false)
   const isRight = real === Number(guess)
@@ -1708,11 +1730,14 @@ function Question({ id, text, stage, onAnswer }: QuestionProps) {
           min={0}
           value={guess}
           disabled={real !== null}
-          onChange={(e) => setGuess(e.target.value)}
+          onChange={(e) => {
+            setGuess(e.target.value)
+            setIsShown(true)
+          }}
         />
       </label>
-      {guess !== '' && stage}
-      {guess !== '' && real === null && <button onClick={handleCompare}>قارن</button>}
+      {isShown && stage}
+      {guess !== '' && <button onClick={handleCompare}>قارن</button>}
       {isEarly && real === null && <small>دوس «شغّل» الأول</small>}
       {real !== null && (
         <b className={isRight ? 'right' : 'wrong'}>
@@ -1987,6 +2012,8 @@ state الإطار، والـ ٣ صفوف children             0
 **ليه كده:**
 
 - **[[stage: <Cases.TwoSets />]] مكتوبة مرة برّه [[App]]،** فهي نفس الـ element في كل رسمة، و React بتتخطاها. دي إجابة سؤال «قبل ما تكتب»: الكتابة في الخانة بترسم [[Question]] ومبتوصلش للصفوف.
+- **[[isShown]] بتبقى [[true]] مع أول توقّع ومبترجعش.** لو كتبت [[{guess !== '' && stage}]]، مسح الخانة بيشيل الصفوف من الشجرة، وكتابة رقم تاني بترجّعهم من الأول: الـ state بتتصفّر، والرسمة الجديدة بتتعدّ. نفس درس «reconciliation».
+- **«قارن» بتفضل موجودة:** حالات الـ [[await]] بتخلص بعد لحظات، فلو قارنت بدري هتشوف نص العدد. دوسة تانية بتقرا الرقم النهائي.
 - **العدّ بيبدأ من «شغّل»:** [[startCount]] بتصفّر جوه دالة الضغطة، فرسمة الظهور الأولى مش محسوبة.
 - **[[counts]] object عادي برّه React:** بيتكتب من [[Profiler]] بعد الرسمة، وبيتقري من الضغطة. ولا حد بيقراه وقت الرسم.
 - [[setAnswers((old) => …)]] عشان لو جاوبت اتنين بسرعة.
@@ -2076,13 +2103,11 @@ function Ticket({ number, name }) {
 <Ticket number={1} name="سلمى" />
 ~~~
 
-سلمى رقم 1 مهما [[Ticket]] اتنادت، ومين اترسم الأول مبقاش يفرق.
+سلمى رقم 1 مهما [[Ticket]] اتنادت.
 
 ---
 
 ## ٢. الكود ده بيشتغل وقت الرسم، ولا برّه؟
-
-بص الكود مكتوب فين:
 
 | المكان | بيشتغل إمتى | يغيّر حاجة برّه؟ |
 |---|---|---|
@@ -2133,7 +2158,7 @@ export default function App() {
 }
 ~~~
 
-العيادة فيها «خدمة تانية» مرة، فشكلها سليم. الصالون فيه اتنين. الغلطة واحدة، بس التانية انت شفتها قبل المستخدم. صلّحها بنسخة: [[const all = [...list, 'خدمة تانية'] ]]، وهتبقى مرة واحدة في الاتنين.
+العيادة فيها «خدمة تانية» مرة، فشكلها سليم. الصالون فيه اتنين. صلّحها بنسخة: [[const all = [...list, 'خدمة تانية'] ]]، وهتبقى مرة واحدة في الاتنين.
 
 ### للتطبيق كله، أو لجزء منه
 
@@ -2153,7 +2178,7 @@ export default function App() {
 
 الشرط التاني بيتكسر من غير ما تعدّل حاجة. دوس الزرار وبص على الكودين:
 
-~~~react 150 App.jsx
+~~~react 160 App.jsx
 import { useState } from 'react'
 
 const makeCode = () => Math.floor(Math.random() * 9000) + 1000
@@ -2171,11 +2196,11 @@ export default function App() {
 }
 ~~~
 
-الأول اتغير تحت إيد المستخدم. التاني ثابت: الـ initializer بيتقري في أول رسمة بس، والناتج محفوظ في الـ state. زي [[Math.random()]]: [[Date.now()]] و [[new Date()]] و [[crypto.randomUUID()]] و [[performance.now()]].
+الأول اتغير تحت إيد المستخدم. التاني ثابت: الـ initializer بيتقري في أول رسمة بس، والناتج محفوظ في الـ state.
 
 ### عايز أعرض الساعة دلوقتي
 
-ساعة على الشاشة؟ الوقت يبقى state: بدايته initializer، وتغييره **برّه الرسم**. بضغطة: [[onClick={() => setTime(new Date())}]]. ولوحده كل ثانية، زي مثال الوثائق:
+الوقت يبقى state: بدايته initializer، وتغييره **برّه الرسم**. بضغطة: [[onClick={() => setTime(new Date())}]]. ولوحده كل ثانية، زي مثال الوثائق:
 
 ~~~react 100 App.jsx
 import { useEffect, useState } from 'react'
@@ -2192,7 +2217,7 @@ export default function App() {
 }
 ~~~
 
-[[useEffect]] (وحدتها جاية) بتشغّل الدالة اللي جواها بعد الرسم. المهم هنا إن [[new Date()]] خرجت من جسم الـ component.
+[[useEffect]] بتشغّل الدالة اللي جواها بعد الرسم. سيب سطر الـ [[return]] والقوسين الفاضيين في الآخر زي ما هم، شرحهم في وحدتها.
 
 ### [[purity]] و [[globals]]: الـ lint بيمسك إيه
 
@@ -2201,12 +2226,16 @@ export default function App() {
 | مكتوب وقت الرسم | الـ lint قال |
 |---|---|
 | [[Math.random()]] و [[Date.now()]] و [[performance.now()]] | [[purity]]: Cannot call impure function during render |
-| [[new Date()]] و [[crypto.randomUUID()]]، أو [[Date.now()]] جوه دالة مساعدة | **ولا حاجة** |
 | [[last = last + 1]] | [[globals]]: Cannot reassign variables declared outside of the component |
 | [[window.user = …]] و [[cache[id] = …]] و [[document.title = …]] | [[immutability]]: This value cannot be modified |
-| [[list.push(…)]] على prop أو array برّه | **ولا حاجة** |
 
-كلهم ممنوعين، والنسخة دي بتفوّت جزء. الباقي على StrictMode وعليك.
+وسكت على دول، وهم ممنوعين زيهم:
+
+- [[last++]]، مع إنه أول مثال في صفحة [[globals]] نفسها.
+- [[new Date()]] و [[crypto.randomUUID()]]، و [[Date.now()]] جوه دالة مساعدة.
+- [[list.push(…)]] على prop أو array برّه.
+
+دول على StrictMode وعليك.
 
 ---
 
@@ -2232,8 +2261,9 @@ export default function App() {
 - **نفس الناتج لنفس المدخلات** (قسم ٤).
 - **الـ side effects برّه الرسم** (قسم ٢).
 - **الـ props والـ state مبيتعدّلوش** (قسم ٣).
-- **ولا اللي بتبعته لـ hook أو بيرجّعه،** زي الـ object اللي بدأت بيه [[useState]].
+- **ولا اللي بتبعته لـ hook أو بيرجّعه.** كتبنا [[const first = { place: 'النخيل' }]] و [[useState(first)]]، وبعدهم [[first.place = 'ورد']]: الـ state بقت «ورد» من غير ما حد ينادي set.
 - **ولا حاجة دخلت JSX خلاص.** بعتنا [[look]] لعنصر، وبعدها كتبنا [[look.size = 'صغير']] وبعتناه لعنصر تاني: الاتنين طلعوا «صغير»، لأن الأول لسه مترسمش. اعمل object لكل واحد.
+- **المسموح:** تجهيز حاجة مرة واحدة وقت الرسم، زي مكتبة حسابات ([[Calculator.initIfNotReady()]])، طالما مبتغيّرش ناتج component تاني. الوثائق بتسميها **lazy initialization**.
 
 ### React هي اللي بتنادي، مش إنت
 
@@ -2305,7 +2335,7 @@ export default function App() {
                 checks: [
                   { say: R`السعر [[270]]، وبعد ٣ رسمات لسه [[270]]`, run: R`const ok = () => /(^|\D)270(\D|$)/.test(text('h3')); if (!ok()) return false; for (let i = 0; i < 3; i++) await click('main button'); return ok()` },
                   { say: R`خدمة تانية بـ 200 بتطلع [[180]]، ولو سعرها اتغير لـ 400 تطلع [[360]]`, run: R`const o = await render('Offer', { service: { name: 'تنضيف', price: 200 } }); if (!/(^|\D)180(\D|$)/.test(o.textContent) || !o.textContent.includes('تنضيف')) return false; await o.set({ service: { name: 'تنضيف', price: 400 } }); return /(^|\D)360(\D|$)/.test(o.textContent)` },
-                  { say: R`الـ object اللي اتبعت لـ [[Offer]] زي ما هو`, run: R`const mine = { name: 'متابعة', price: 100 }, before = JSON.stringify(mine); await render('Offer', { service: mine }); return JSON.stringify(mine) === before` }
+                  { say: R`الـ object اللي اتبعت لـ [[Offer]] زي ما هو`, run: R`const mine = Object.freeze({ name: 'متابعة', price: 100 }), before = JSON.stringify(mine); await render('Offer', { service: mine }); return JSON.stringify(mine) === before` }
                 ],
                 bad: [
                   { why: "Object.assign: نفس التعديل بشكل تاني", code: R`import { useState } from 'react'
@@ -2409,7 +2439,8 @@ export default function App() {
                 checks: [
                   { say: R`[[750]]، وبعد ضغطتين لسه [[750]]`, run: R`const ok = () => /(^|\D)750(\D|$)/.test(text('h3')); if (!ok()) return false; await click('main button'); await click('main button'); return ok()` },
                   { say: R`فاتورتين بيتحسبوا مع بعض، وكل واحدة بحسابها هي: دي [[120]]`, run: R`const mine = [{ id: 'a', name: 'أ', price: 50 }, { id: 'b', name: 'ب', price: 70 }]; let busy = false; mine[Symbol.iterator] = function* () { for (let i = 0; i < this.length; i++) { yield this[i]; if (!busy) { busy = true; component('Bill')({ lines: [{ id: 'x', name: 'تانية', price: 1000 }] }); busy = false } } }; const b = await render('Bill', { lines: mine }); return /(^|\D)120(\D|$)/.test(b.textContent)` },
-                  { say: R`ولو سطورها اتغيرت الإجمالي يتغير معاها: [[30]]، وفاضية [[0]]`, run: R`const b = await render('Bill', { lines: [{ id: 'a', name: 'أ', price: 50 }] }); await b.set({ lines: [{ id: 'a', name: 'أ', price: 30 }] }); if (!/(^|\D)30(\D|$)/.test(b.textContent)) return false; await b.set({ lines: [] }); return /(^|\D)0(\D|$)/.test(b.textContent)` }
+                  { say: R`ولو سطورها اتغيرت الإجمالي يتغير معاها: [[30]]، وفاضية [[0]]`, run: R`const b = await render('Bill', { lines: [{ id: 'a', name: 'أ', price: 50 }] }); await b.set({ lines: [{ id: 'a', name: 'أ', price: 30 }] }); if (!/(^|\D)30(\D|$)/.test(b.textContent)) return false; await b.set({ lines: [] }); return /(^|\D)0(\D|$)/.test(b.textContent)` },
+                  { say: R`والسطور اللي اتبعتت لـ [[Bill]] زي ما هي، محدش كتب فيها`, run: R`const mine = [{ id: 'a', name: 'أ', price: 50 }, { id: 'b', name: 'ب', price: 70 }], seen = () => JSON.stringify([Object.entries(mine), Object.keys(mine)]), before = seen(); await render('Bill', { lines: mine }); return seen() === before` }
                 ],
                 bad: [
                   { why: "الإجمالي اتحفظ في state من أول رسمة، فمبيتغيرش مع السطور", code: R`import { useState } from 'react'
@@ -2439,6 +2470,17 @@ const lines = [{ id: 'check', name: 'كشف', price: 300 }, { id: 'clean', name:
 let total = 0
 for (const line of lines) total += line.price
 function Bill() { return <h3>الإجمالي: {total}</h3> }
+export default function App() {
+  const [clicks, setClicks] = useState(0)
+  return <main><Bill lines={lines} /><button onClick={() => setClicks(clicks + 1)}>أي رسمة: {clicks}</button></main>
+}` },
+                  { why: "الإجمالي اتكتب على الـ prop نفسه: الشاشة صح، وبيانات الأب اتعدّلت وقت الرسم", code: R`import { useState } from 'react'
+const lines = [{ id: 'check', name: 'كشف', price: 300 }, { id: 'clean', name: 'تنضيف', price: 450 }]
+function Bill({ lines }) {
+  lines.total = 0
+  for (const line of lines) lines.total += line.price
+  return <h3>الإجمالي: {lines.total}</h3>
+}
 export default function App() {
   const [clicks, setClicks] = useState(0)
   return <main><Bill lines={lines} /><button onClick={() => setClicks(clicks + 1)}>أي رسمة: {clicks}</button></main>
@@ -2504,7 +2546,7 @@ export default function App() {
                 checks: [
                   { say: R`كود سلمى وكود كريم ثابتين بعد ٣ حجوزات`, run: R`const c = () => $$('li b').map(b => b.textContent), a = c(); for (let i = 0; i < 3; i++) await click('main button'); const z = c(); return a.length === 2 && z.length === 5 && a[0] === z[0] && a[1] === z[1]` },
                   { say: R`تذكرتين بنفس الاسم، وكل واحدة بكودها`, run: R`if (!component('Ticket')) return $$('li b').length === 2; const real = Math.random; let k = 0; Math.random = () => (k = (k + 0.137) % 1); try { const a = await render('Ticket', { name: 'منى' }), b = await render('Ticket', { name: 'منى' }), code = x => (x.textContent.match(/\d{4}/) || [])[0]; return !code(a) && !code(b) || code(a) !== code(b) } finally { Math.random = real }` },
-                  { say: R`وكل حجز جديد كوده ٤ أرقام ومختلف`, run: R`const real = Math.random; let k = 0; Math.random = () => (k = (k + 0.137) % 1); try { for (let i = 0; i < 3; i++) await click('main button') } finally { Math.random = real } const z = $$('li b').map(b => b.textContent.trim()).slice(2); return z.length === 3 && z.every(c => /^\d{4}$/.test(c)) && new Set(z).size === 3` },
+                  { say: R`وكل حجز جديد كوده ٤ أرقام ومختلف`, run: R`const real = Math.random; let k = 0; Math.random = () => (k = (k + 0.13725491) % 1); try { for (let i = 0; i < 3; i++) await click('main button') } finally { Math.random = real } const z = $$('li b').map(b => b.textContent.trim()).slice(2); return z.length === 3 && z.every(c => /^\d{4}$/.test(c)) && new Set(z).size === 3` },
                   { say: R`الحجز الجديد بيحسب كود لنفسه بس، مش للقدام كمان`, run: R`const real = Math.random; let n = 0; Math.random = () => { n++; return real() }; const calls = []; try { for (let i = 0; i < 4; i++) { n = 0; await click('main button'); calls.push(n) } } finally { Math.random = real } return $$('li').length === 6 && calls[0] === calls[3]` }
                 ],
                 bad: [
@@ -2532,6 +2574,14 @@ export default function App() {
   const [tickets, setTickets] = useState(() => [make('سلمى'), make('كريم')])
   function handleAdd() { setTickets([...tickets, make('زائر ' + (tickets.length + 1))]) }
   return <main><button onClick={handleAdd}>حجز جديد</button><ul>{tickets.map(t => <li key={t.name}>{t.name}، كود الإلغاء <b>{t.code}</b></li>)}</ul></main>
+}`, R`import { useState } from 'react'
+function Ticket({ name }) {
+  const [code] = useState(() => String(Math.random()).slice(2, 6))
+  return <li>{name}، كود الإلغاء <b>{code}</b></li>
+}
+export default function App() {
+  const [names, setNames] = useState(['سلمى', 'كريم'])
+  return <main><button onClick={() => setNames([...names, 'زائر ' + (names.length + 1)])}>حجز جديد</button><ul>{names.map(name => <Ticket key={name} name={name} />)}</ul></main>
 }`] },
               sol: R`~~~react 220 App.jsx
 import { useState } from 'react'
@@ -2556,6 +2606,7 @@ export default function App() {
 
 - كل نسخة من [[Ticket]] ليها ذاكرتها، فكل واحدة حسبت كودها أول ما ظهرت.
 - **الغلطة اللي مبتبانش:** [[useState(Math.floor(…))]] من غير [[() =>]]. الشاشة ثابتة، والحساب بيتعاد كل رسمة ويترمي، والـ lint بيقول [[Cannot call impure function during render]].
+- **وغلطة الشروط هنا مبتمسكهاش:** [[let last = 1000]] برّه، و [[useState(() => ++last)]]. الـ initializer بيشتغل وقت الرسم برضه، فلازم يبقى نقي: مع StrictMode العدّاد بينط رقمين لكل تذكرة.
 - حل تاني أحسن لو الكود هيتبعت للسيرفر: اعمله في دالة الضغطة واحفظه مع الحجز.` },
             { lvl: "تطبيق", t: R`**الصالة بالليل:** من 6 لحد قبل 18 الخلفية فاتحة ([[day]])، وغير كده غامقة ([[night]]). الكود بيمسك العنصر ويغيّره وقت الرسم، فبيقع من أول رسمة. اقرا الرسالة، وخلّي [[Hall]] يحسب الـ class بدل ما يعدّل الصفحة. (من قسم ٢)`,
               done: R`الساعة 20 غامقة، ومع الضغط لحد 6 بتفتح.`,
@@ -2589,7 +2640,8 @@ section { padding: 10px; border-radius: 10px; }
                 checks: [
                   { say: R`الساعة 20 غامقة، وبعد ١٠ ضغطات (الساعة 6) فاتحة`, run: R`if (!$('.night') || $('.day')) return false; for (let i = 0; i < 10; i++) await click('main button'); return !!$('.day') && !$('.night') && text('h3').includes('6')` },
                   { say: R`الحدود مظبوطة: 5 و 18 و 0 غامقين، و 6 و 17 فاتحين`, run: R`const h = await render('Hall', { hour: 5 }), out = []; for (const x of [5, 6, 17, 18, 0]) { await h.set({ hour: x }); out.push(h.querySelector('.day') ? 'd' : h.querySelector('.night') ? 'n' : '?') } return out.join('') === 'nddnn'` },
-                  { say: R`صالتين على نفس الصفحة، وكل واحدة بلونها`, run: R`const a = await render('Hall', { hour: 10 }); const b = await render('Hall', { hour: 23 }); return !!a.querySelector('.day') && !!b.querySelector('.night') && !!$('main .night')` }
+                  { say: R`صالتين على نفس الصفحة، وكل واحدة بلونها`, run: R`const a = await render('Hall', { hour: 10 }); const b = await render('Hall', { hour: 23 }); return !!a.querySelector('.day') && !!b.querySelector('.night') && !!$('main .night')` },
+                  { say: R`[[Hall]] مبيلمسش حاجة برّاه في الصفحة`, run: R`const out = () => document.body.className + '|' + document.documentElement.className + '|' + document.title, before = out(); const h = await render('Hall', { hour: 10 }), after = out(); await h.set({ hour: 23 }); return after === before && out() === before && !!h.querySelector('.night')` }
                 ],
                 bad: [
                   { why: "?. بتسكّت الوقوع: اللون بيتأخر رسمة، وبيمسك أول عنصر في الصفحة", code: R`import { useState } from 'react'
@@ -2623,6 +2675,20 @@ export default function App() {
 import './App.css'
 function Hall({ hour }) {
   return <section className={hour >= 6 && hour < 17 ? 'day' : 'night'}><h3>الساعة {hour}:00</h3></section>
+}
+export default function App() {
+  const [hour, setHour] = useState(20)
+  return <main><Hall hour={hour} /><button onClick={() => setHour((hour + 1) % 24)}>بعد ساعة</button></main>
+}
+//// App.css
+.day { background: #fff3c4; }
+.night { background: #1d2b3a; color: #fff; }` },
+                  { why: "الـ class اتحط على body كمان: الرسم بيعدّل الصفحة برّاه", code: R`import { useState } from 'react'
+import './App.css'
+function Hall({ hour }) {
+  const look = hour >= 6 && hour < 18 ? 'day' : 'night'
+  document.body.className = look
+  return <section className={look}><h3>الساعة {hour}:00</h3></section>
 }
 export default function App() {
   const [hour, setHour] = useState(20)
@@ -3036,7 +3102,7 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`كتبت «أشعة»: العدّاد بيقول [[4]]، ومسحت حرف فبقى [[3]]`, run: R`if (!$('input') || !$('#count')) return false; await type('input', 'أشعة'); if (!/عدد الحروف:? ?4(\D|$)/.test(text('#count'))) return false; await type('input', 'أشع'); return /عدد الحروف:? ?3(\D|$)/.test(text('#count'))` },
-                  { say: R`شاشة تانية زيها بتبدأ فاضية والعدّاد [[0]]`, run: R`await type('input', 'أشعة'); const b = await render('App'); return !!b.querySelector('input') && b.querySelector('input').value === '' && /(^|\D)0(\D|$)/.test(b.querySelector('#count').textContent)` },
+                  { say: R`شاشة تانية زيها بتبدأ فاضية وبتعدّ لوحدها، والأولى مبتتأثرش`, run: R`if (!$('input')) return false; await type('input', 'أشعة'); const b = await render('App'), i = b.querySelector('input'), c = () => b.querySelector('#count').textContent; if (!i || i.value !== '' || !/(^|\D)0(\D|$)/.test(c())) return false; await type(i, 'أش'); return /(^|\D)2(\D|$)/.test(c()) && /(^|\D)4(\D|$)/.test(text('#count'))` },
                   { say: R`والتقرير ظاهر، ومترسمش ولا مرة زيادة`, run: R`if (!$('#report') || !$('input')) return false; const before = renders('Report'); await type('input', 'أشعة'); return before === 1 && renders('Report') === 1 && !!$('#report')` },
                   { say: R`الملحوظة والتقرير الاتنين جوه [[App]]`, run: R`return $$('main input, input').length === 1 && $$('#report').length === 1 && $$('#report li').length === 2` }
                 ],
@@ -3061,6 +3127,10 @@ export default function App() { return <main><NoteBox /></main> }` },
 export default function App() {
   let note = ''
   return <main><input onChange={e => { note = e.target.value }} /><p id="count">عدد الحروف: {note.length}</p><Report /></main>
+}` },
+                  { why: "مفيش state: العدّاد بيتكتب في الصفحة بالإيد، فشاشتين مع بعض بيكتبوا في أول واحدة", code: R`function Report() { console.log('التقرير اترسم'); return <ol id="report"><li>كشف: 14 حجز</li><li>تنضيف: 6 حجوزات</li></ol> }
+export default function App() {
+  return <main><input onChange={e => { document.getElementById('count').textContent = 'عدد الحروف: ' + e.target.value.length }} /><p id="count">عدد الحروف: 0</p><Report /></main>
 }` }
                 ],
                 also: [R`import { useState } from 'react'
@@ -3111,7 +3181,7 @@ export default function App() {
 - [[App]] مبقاش عنده state، فمبيترسمش تاني، والتقرير جنبه مرتاح.
 - **نص الحل:** تعمل [[NoteBox]] وتسيب [[useState]] في [[App]]. الكود اتقسّم، والرسم زي ما هو: اللي بيفرق مكان الـ **state**، مش مكان الـ JSX.
 - لو [[App]] محتاج نص الملحوظة فعلًا، الـ state لازم تفضل فوق، وساعتها الحل [[children]] أو [[memo]].` },
-            { lvl: "تطبيق", t: R`**الإطار ميرسمش اللي جواه:** كل فتح وقفل بيرسم التقرير، و [[Panel]] مينفعش لأي حاجة غيره. خلّي [[Panel]] ياخد اللي جواه من برّه. (من «ليه Queue فلتت» في قسم ١)`,
+            { lvl: "تطبيق", t: R`**الإطار ميرسمش اللي جواه:** كل فتح وقفل بيرسم التقرير، و [[Panel]] مينفعش لأي حاجة غيره. خلّي [[Panel]] ياخد اللي جواه من برّه كـ [[children]]. (من «ليه Queue فلتت» في قسم ١)`,
               done: R`٤ ضغطات، و«التقرير اترسم» لسه سطر واحد، و [[Panel]] شغال مع أي محتوى.`,
               work: { react: true, h: 220, file: "App.jsx",
                 start: R`import { useState } from 'react'
@@ -3137,9 +3207,10 @@ export default function App() {
   return <Panel title="تقرير اليوم" />
 }`,
                 checks: [
-                  { say: R`الزرار لسه بيخبّي التقرير ويرجّعه`, run: R`const seen = () => !!$('#report') && $('#report').getClientRects().length > 0; if (!seen()) return false; await click('button'); if (seen()) return false; await click('button'); return seen()` },
+                  { say: R`الزرار بيخبّي التقرير ويرجّعه، وبيقول «اقفل» أو «افتح»`, run: R`const seen = () => !!$('#report') && $('#report').getClientRects().length > 0; if (!seen() || !text('button').includes('اقفل')) return false; await click('button'); if (seen() || !text('button').includes('افتح')) return false; await click('button'); return seen() && text('button').includes('اقفل')` },
                   { say: R`٤ ضغطات، والتقرير مترسمش زيادة`, run: R`const before = renders('Report'); for (let i = 0; i < 4; i++) await click('button'); return before === 1 && renders('Report') === 1 && !!$('#report')` },
-                  { say: R`[[Panel]] بيلف أي محتوى: فقرة جواه بتظهر وتختفي`, run: R`const p = await render('Panel', { title: 'تعليمات' }, el('p', { className: 'mine' }, 'تعالى قبلها بعشر دقايق')); const seen = () => !!p.querySelector('.mine') && p.querySelector('.mine').getClientRects().length > 0; if (!seen() || p.querySelector('#report') || !p.textContent.includes('تعليمات')) return false; await click(p.querySelector('button')); return !seen()` }
+                  { say: R`[[Panel]] بيلف أي محتوى: فقرة جواه بتظهر وتختفي`, run: R`const p = await render('Panel', { title: 'تعليمات' }, el('p', { className: 'mine' }, 'تعالى قبلها بعشر دقايق')); const seen = () => !!p.querySelector('.mine') && p.querySelector('.mine').getClientRects().length > 0; if (!seen() || p.querySelector('#report') || !p.textContent.includes('تعليمات')) return false; await click(p.querySelector('button')); return !seen()` },
+                  { say: R`إطارين مع بعض: تقفل واحد والتاني يفضل مفتوح`, run: R`await click('button'); const p = await render('Panel', { title: 'تعليمات' }, el('p', { className: 'mine' }, 'تعالى بدري')); const seen = x => !!x && x.getClientRects().length > 0; if (seen($('#report')) || !seen(p.querySelector('.mine'))) return false; await click(p.querySelector('button')); await click('button'); return seen($('#report')) && !seen(p.querySelector('.mine'))` }
                 ],
                 bad: [
                   { why: "التقرير اتحط جنب الإطار مش جواه: مبيتخبّاش", code: R`import { useState } from 'react'
@@ -3162,7 +3233,15 @@ function Panel({ title, content: Content = Report }) {
   const [isOpen, setIsOpen] = useState(true)
   return <section><button onClick={() => setIsOpen(!isOpen)}>{title}: {isOpen ? 'اقفل' : 'افتح'}</button><div hidden={!isOpen}><Content /></div></section>
 }
-export default function App() { return <Panel title="تقرير اليوم" content={Report} /> }` }
+export default function App() { return <Panel title="تقرير اليوم" content={Report} /> }` },
+                  { why: "isOpen في متغير برّه: قفلت إطار، فأي إطار جديد بيبدأ مقفول", code: R`import { useState } from 'react'
+let isOpen = true
+function Report() { console.log('التقرير اترسم'); return <p id="report">14 حجز النهارده</p> }
+function Panel({ title, children }) {
+  const [, redraw] = useState(0)
+  return <section><button onClick={() => { isOpen = !isOpen; redraw(n => n + 1) }}>{title}: {isOpen ? 'اقفل' : 'افتح'}</button><div hidden={!isOpen}>{children}</div></section>
+}
+export default function App() { return <Panel title="تقرير اليوم"><Report /></Panel> }` }
                 ],
                 also: [R`import { useState } from 'react'
 const Report = () => { console.log('التقرير اترسم'); return <p id="report">14 حجز النهارده</p> }
@@ -3211,7 +3290,15 @@ React مبتبصش على الـ props قبل ما ترسم، فـ «من غير
 ~~~
 
 - الرد الضعيف: «حطها في [[memo]]». صح تقنيًا، ومقالش السبب، ولا إنها مش مستاهلة.` },
-            { lvl: "تحدي", t: R`**قارن وقيس:** حط صندوق المشكلة في [[react-lab]]. عدّ سطور الـ Console أول ما الصفحة تفتح، وبعد ضغطة على «اليوم»، مرة بـ [[npm run dev]]، ومرة بـ [[npm run build]] وبعدها [[npm run preview]]. الفرق جاي منين؟ (من قسم ١، ودرس «pure components»)`,
+            { lvl: "تحدي", t: R`**قارن وقيس:** حط صندوق المشكلة في [[react-lab]]. الصندوق JavaScript، و react-lab ‏TypeScript، و [[npm run build]] بيراجع الأنواع الأول، فغيّر ٣ سطور:
+
+~~~tsx
+import { useState, type ReactNode } from 'react'
+function Row({ name }: { name: string }) {
+function Desk({ children }: { children: ReactNode }) {
+~~~
+
+عدّ سطور الـ Console أول ما الصفحة تفتح، وبعد ضغطة على «اليوم»، مرة بـ [[npm run dev]]، ومرة بـ [[npm run build]] وبعدها [[npm run preview]]. الفرق جاي منين؟ (من قسم ١، ودرس «pure components»)`,
               done: R`٤ أرقام في جدول، وجملة بتفسّرهم.`,
               sol: R`~~~text الناتج (Vite 8.4.6، و React 19.3.1)
                   أول ما تفتح    بعد «اليوم»
@@ -3219,6 +3306,7 @@ npm run dev       12             12
 npm run preview   6              6
 ~~~
 
+- نسيت الأنواع؟ التطوير بيشتغل عادي، والـ build بيقف: [[error TS7031: Binding element 'name' implicitly has an 'any' type]].
 - الضعف كله من [[<StrictMode>]] اللي في [[main.tsx]]: بينادي كل component مرتين في كل رسمة، في التطوير بس.
 - عشان كده لما تعدّ في التطوير اقسم على ٢، أو قيس على الـ build.
 - **الغلطة:** تشيل StrictMode عشان الأرقام «تتظبط». هو اللي كشفلك تذاكر الدرس اللي فات.` }
@@ -3297,39 +3385,13 @@ export default function App() {
 
 زي صورة اتاخدت للشاشة ساعة الدوسة: الدالة بتشتغل من الصورة. الوثائق بتسميها **snapshot**.
 
-### عدّلت الـ state، و console.log بيطبع القديم
-
-نفس السبب ورا أشهر سؤال في الوثائق: «I've updated the state, but logging gives me the old value». دوس مرتين ورا بعض، واستنى ثانيتين:
-
-~~~react 100 دوس مرتين App.jsx
-import { useState } from 'react'
-
-export default function App() {
-  const [count, setCount] = useState(0)
-
-  function handleClick() {
-    const next = count + 1
-    setCount(next)
-    console.log('count:', count, '، next:', next)
-    setTimeout(() => console.log('بعد ثانيتين، count:', count), 2000)
-  }
-
-  return <button onClick={handleClick}>اتنادى: {count}</button>
-}
-~~~
-
-~~~text الـ Console
-count: 0 ، next: 1
-count: 1 ، next: 2
-بعد ثانيتين، count: 0
-بعد ثانيتين، count: 1
-~~~
-
-الشاشة عليها 2، وكل دالة طبعت رقم رسمتها. فالاستنى مش هو الحل: محتاج القيمة الجديدة دلوقتي؟ خدها من متغير زي [[next]].
+وده نفس سبب أشهر سؤال عن [[useState]]: «I've updated the state, but logging gives me the old value». جرّبته في درس «setState»: [[console.log]] طبع القديم، حتى بعد ثانيتين. الجديد هنا إن [[await]] بتوقّع في نفس الحفرة من غير ما تاخد بالك: السطور تحت بعض، وبينهم رسمة. محتاج القيمة الجديدة في نفس الدالة؟ احسبها في متغير الأول: [[const next = pending + 1]].
 
 ---
 
 ## ٢. كام رسمة؟
+
+فيه ٣ زراير. قبل ما تدوس كل واحد، اكتب: كام سطر «رسمة» هيتطبع؟
 
 ~~~react 130 عدّ سطور «رسمة» App.jsx
 import { useState } from 'react'
@@ -3419,7 +3481,7 @@ setSent(n => n + 1)
 | السؤال | الجواب |
 |---|---|
 | كذا set في نفس الدالة؟ | رسمة واحدة بعد ما تخلص |
-| وفيها [[await]]؟ | رسمة للي قبله، ورسمة للي بعده |
+| وفيها [[await]] على حاجة بتاخد وقت (سيرفر، تايمر)؟ | رسمة للي قبله، ورسمة للي بعده |
 | المتغير بعد set؟ | زي ما هو، حتى بعد ثانيتين |
 | قيمة بعد دالة؟ | القيمة بتكسب |
 | الصفحة تتحدّث حالًا في نص الدالة؟ | [[flushSync]] من [[react-dom]]، ونادرًا ما تحتاجها |`,
@@ -3525,7 +3587,9 @@ export default function App() {
                 checks: [
                   { say: R`٣ دوسات سريعة: السجل فيه الـ ٣ بالترتيب`, run: R`const b = $$('button'); if (b.length < 3) return false; for (const x of b.slice(0, 3)) await click(x); await until(() => $$('#sent li').length === 3, 2500); return $$('#sent li').map(x => x.textContent.trim()).join() === 'سلمى,كريم,هبة'` },
                   { say: R`الاسم مبيتسجّلش قبل ما الرسالة توصل`, run: R`if ($$('button').length < 3) return false; await click($$('button')[1]); await wait(60); if ($$('#sent li').length) return false; return await until(() => $$('#sent li').length === 1 && text('#sent').includes('كريم'), 2500)` },
-                  { say: R`الـ array بتاعة الرسمة اللي فاتت محدش كتب فيها`, run: R`const list = () => made('App').find(x => x.name === 'SentList'); if ($$('button').length < 3 || !list() || !Array.isArray(list().props.names)) return false; await click($$('button')[0]); if (!await until(() => $$('#sent li').length === 1, 2500)) return false; const old = list().props.names, before = JSON.stringify(old); await click($$('button')[1]); if (!await until(() => $$('#sent li').length === 2, 2500)) return false; return JSON.stringify(old) === before && list().props.names !== old` }
+                  { say: R`الـ array بتاعة الرسمة اللي فاتت محدش كتب فيها`, run: R`const list = () => made('App').find(x => x.name === 'SentList'); if ($$('button').length < 3 || !list() || !Array.isArray(list().props.names)) return false; await click($$('button')[0]); if (!await until(() => $$('#sent li').length === 1, 2500)) return false; const old = list().props.names, before = JSON.stringify(old); await click($$('button')[1]); if (!await until(() => $$('#sent li').length === 2, 2500)) return false; return JSON.stringify(old) === before && list().props.names !== old` },
+                  { say: R`شاشة تانية زيها سجلها فاضي، وبتسجّل لوحدها`, run: R`if ($$('button').length < 3) return false; await click($$('button')[0]); await until(() => $$('#sent li').length === 1, 2500); const b = await render('App'), li = () => [...b.querySelectorAll('#sent li')].map(x => x.textContent.trim()).join(); if (li()) return false; await click(b.querySelectorAll('button')[1]); await until(() => li() !== '', 2000); return li() === 'كريم'` },
+                  { say: R`وعنوان «اتبعتلهم» لسه فوق السجل`, run: R`return text('main').includes('اتبعتلهم')` }
                 ],
                 bad: [
                   { why: "سجّل قبل ما يبعت: الاسم بيظهر والرسالة لسه", code: R`import { useState } from 'react'
@@ -3564,6 +3628,20 @@ export default function App() {
     setSent(list => { list.push(name); return [...list] })
   }
   return <main>{people.map(name => <button key={name} onClick={() => handleSend(name)}>{name}</button>)}<SentList names={sent} /></main>
+}` },
+                  { why: "السجل في array برّه الـ component، والـ state نسخة منها: شاشتين بيشاركوا سجل واحد", code: R`import { useState } from 'react'
+const people = ['سلمى', 'كريم', 'هبة']
+const sendReminder = () => new Promise(resolve => setTimeout(resolve, 500))
+const all = []
+function SentList({ names }) { return <ol id="sent">{names.map(name => <li key={name}>{name}</li>)}</ol> }
+export default function App() {
+  const [sent, setSent] = useState([])
+  async function handleSend(name) {
+    await sendReminder(name)
+    all.push(name)
+    setSent([...all])
+  }
+  return <main>{people.map(name => <button key={name} onClick={() => handleSend(name)}>{name}</button>)}<h3>اتبعتلهم:</h3><SentList names={sent} /></main>
 }` }
                 ],
                 also: [R`import { useState } from 'react'
@@ -3656,7 +3734,10 @@ export default function App() {
                   { say: R`«النخيل»: «بنحمّل»، وبعدها الاسمين، من غير «مفيش حجوزات» في النص`, run: R`let flash = false; await click($$('button')[0]); const loading = text().includes('بنحمّل'); const ok = await until(() => { if (text().includes('مفيش حجوزات')) flash = true; return $$('li').length === 2 }, 3000); return loading && ok && !flash` },
                   { say: R`والأسامي مبتظهرش و«بنحمّل» لسه مكتوبة`, run: R`let both = false; await click($$('button')[0]); const ok = await until(() => { if ($$('li').length && text().includes('بنحمّل')) both = true; return $$('li').length === 2 && !text().includes('بنحمّل') }, 3000); return ok && !both` },
                   { say: R`«ورد»: «بنحمّل»، وبعدها «مفيش حجوزات»`, run: R`await click($$('button')[1]); if (!text().includes('بنحمّل') || text().includes('مفيش حجوزات')) return false; return await until(() => text().includes('مفيش حجوزات') && !text().includes('بنحمّل'), 3000)` },
-                  { say: R`والفرع لسه بيتحفظ`, run: R`await click($$('button')[0]); return await until(() => logs().some(l => l.includes('اتحفظ') && l.includes('النخيل')), 3000)` }
+                  { say: R`والفرع لسه بيتحفظ`, run: R`await click($$('button')[0]); return await until(() => logs().some(l => l.includes('اتحفظ') && l.includes('النخيل')), 3000)` },
+                  { say: R`«النخيل» وبعدها «ورد»: أسامي النخيل بتختفي أول ما «بنحمّل» تظهر`, run: R`await click($$('button')[0]); if (!await until(() => $$('li').length === 2 && !text().includes('بنحمّل'), 1500)) return false; await click($$('button')[1]); return text().includes('بنحمّل') && $$('li').length === 0` },
+                  { say: R`ولا رمشة، حتى لو جزء من الثانية`, run: R`let flash = false; const look = new MutationObserver(() => { if (text().includes('مفيش حجوزات')) flash = true }); look.observe(document.body, { subtree: true, childList: true, characterData: true }); await click($$('button')[0]); const ok = await until(() => $$('li').length === 2, 2500); await wait(30); look.disconnect(); return ok && !flash` },
+                  { say: R`شاشة تانية زيها بتبدأ من غير فرع ولا أسامي`, run: R`await click($$('button')[0]); if (!await until(() => $$('li').length === 2, 2500)) return false; const b = await render('App'); return b.querySelectorAll('li').length === 0 && !b.textContent.includes('بنحمّل') && !b.textContent.includes('مفيش حجوزات')` }
                 ],
                 bad: [
                   { why: "الأسامي قبل await، و«بنحمّل» بعده: الاتنين مع بعض", code: R`import { useState } from 'react'
@@ -3707,6 +3788,44 @@ export default function App() {
     setBranch(next); setNames([]); setIsLoading(true)
     const found = await getNames(next)
     setIsLoading(false); setNames(found)
+  }
+  const isEmpty = branch !== '' && !isLoading && names.length === 0
+  return <main><button onClick={() => handleOpen('النخيل')}>النخيل</button><button onClick={() => handleOpen('ورد')}>ورد</button>{isLoading && <p>بنحمّل...</p>}{isEmpty && <p>مفيش حجوزات</p>}<ul>{names.map(name => <li key={name}>{name}</li>)}</ul></main>
+}` },
+                  { why: "شال setNames([]): أسامي الفرع القديم تحت «بنحمّل»", code: R`import { useState } from 'react'
+const data = { 'النخيل': ['سلمى', 'كريم'], 'ورد': [] }
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+async function getNames(branch) { await wait(400); return data[branch] }
+async function rememberBranch(branch) { await wait(400); console.log('اتحفظ:', branch) }
+export default function App() {
+  const [branch, setBranch] = useState('')
+  const [names, setNames] = useState([])
+  const [isLoading, setIsLoading] = useState(false)
+  async function handleOpen(next) {
+    setBranch(next); setIsLoading(true)
+    const found = await getNames(next)
+    setNames(found); setIsLoading(false)
+    await rememberBranch(next)
+  }
+  const isEmpty = branch !== '' && !isLoading && names.length === 0
+  return <main><button onClick={() => handleOpen('النخيل')}>النخيل</button><button onClick={() => handleOpen('ورد')}>ورد</button>{isLoading && <p>بنحمّل...</p>}{isEmpty && <p>مفيش حجوزات</p>}<ul>{names.map(name => <li key={name}>{name}</li>)}</ul></main>
+}` },
+                  { why: "لسه فيه await بين الاتنين، قصيرة: الرمشة أسرع من عينك وموجودة", code: R`import { useState } from 'react'
+const data = { 'النخيل': ['سلمى', 'كريم'], 'ورد': [] }
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+async function getNames(branch) { await wait(400); return data[branch] }
+async function rememberBranch(branch) { await wait(400); console.log('اتحفظ:', branch) }
+export default function App() {
+  const [branch, setBranch] = useState('')
+  const [names, setNames] = useState([])
+  const [isLoading, setIsLoading] = useState(false)
+  async function handleOpen(next) {
+    setBranch(next); setNames([]); setIsLoading(true)
+    const found = await getNames(next)
+    setIsLoading(false)
+    await wait(1)
+    setNames(found)
+    await rememberBranch(next)
   }
   const isEmpty = branch !== '' && !isLoading && names.length === 0
   return <main><button onClick={() => handleOpen('النخيل')}>النخيل</button><button onClick={() => handleOpen('ورد')}>ورد</button>{isLoading && <p>بنحمّل...</p>}{isEmpty && <p>مفيش حجوزات</p>}<ul>{names.map(name => <li key={name}>{name}</li>)}</ul></main>
@@ -3821,7 +3940,7 @@ export default function App() {
 
 - [[setCount]] بترجّع [[undefined]]، مش promise. [[await]] هنا بتأخر السطر اللي بعدها لحظة، بس.
 - حتى لو React رسمت في اللحظة دي، [[count]] بتاعة الدالة دي ثابتة على رسمتها.
-- **الغلطة:** تزوّد الـ timeout وتقول «لسه مخلصتش». جرّبناها فوق بثانيتين، ولسه القديم.` },
+- **الغلطة:** تزوّد الـ timeout وتقول «لسه مخلصتش». جرّبناها بثانيتين في درس «setState»، ولسه القديم.` },
             { lvl: "تحدي", t: R`**اكتب الطابور بنفسك:** كمّل [[getFinalState]]: بتاخد القيمة الحالية و array طلبات، كل طلب قيمة أو دالة، وترجّع اللي React هترسمه. (تمرين من الوثائق، من قسم ٣)`,
               done: R`الـ ٣ حالات بتقول «صح».`,
               work: { react: true, h: 200, file: "App.jsx",
@@ -3852,7 +3971,8 @@ export default function App() {
                   { say: R`الـ ٣ حالات اللي في الصفحة صح`, run: R`return $$('li').length === 3 && $$('li').every(li => li.textContent.includes('صح'))` },
                   { say: R`قيمة بعد دالة بترمي اللي قبلها، وطابور فاضي بيرجّع القيمة زي ما هي`, run: R`const f = exports().getFinalState; return f(7, []) === 7 && f(1, [n => n * 10, 4, n => n - 1]) === 3 && f(2, [n => n + 1, n => n * 10]) === 30` },
                   { say: R`شغالة مع نص و [[false]] وصفر، مش أرقام بس`, run: R`const f = exports().getFinalState; return f('كشف', ['تنضيف', s => s + '!']) === 'تنضيف!' && f(true, [false]) === false && f(5, [0]) === 0 && f(true, [open => !open, open => !open, open => !open]) === false` },
-                  { say: R`الطلبات اللي اتبعتت لسه زي ما هي (دالة نقية)`, run: R`const f = exports().getFinalState, up = n => n + 1, q = [5, up, 1]; const a = f(0, q), b = f(0, q); return a === 1 && b === 1 && q.length === 3 && q[0] === 5 && q[1] === up && q[2] === 1` }
+                  { say: R`الطلبات اللي اتبعتت لسه زي ما هي (دالة نقية)`, run: R`const f = exports().getFinalState, up = n => n + 1, q = [5, up, 1]; const a = f(0, q), b = f(0, q); return a === 1 && b === 1 && q.length === 3 && q[0] === 5 && q[1] === up && q[2] === 1` },
+                  { say: R`و [[null]] و [[undefined]] و array قيم زي أي قيمة: بتستبدل`, run: R`const f = exports().getFinalState, list = [1, 2]; return f(5, [null]) === null && f(5, [undefined]) === undefined && f(5, [list]) === list` }
                 ],
                 bad: [
                   { why: "آخر طلب بس", code: R`export function getFinalState(base, queue) {
@@ -3877,6 +3997,16 @@ export default function App() {
                   { why: "if (typeof === 'number') بس: بيقع مع النص و false", code: R`export function getFinalState(base, queue) {
   let state = base
   for (const update of queue) { if (typeof update === 'number') state = update; else if (typeof update === 'function') state = update(state) }
+  return state
+}
+const plusOne = n => n + 1
+const cases = [{ base: 0, queue: [plusOne, plusOne, plusOne], want: 3 }, { base: 0, queue: [5, plusOne], want: 6 }, { base: 0, queue: [5, plusOne, 42], want: 42 }]
+export default function App() {
+  return <ul>{cases.map((c, i) => { const got = getFinalState(c.base, c.queue); return <li key={i}>طلعت {got}: {got === c.want ? 'صح' : 'لأ'}</li> })}</ul>
+}` },
+                  { why: "update ?? state: طلب null بيتجاهل", code: R`export function getFinalState(base, queue) {
+  let state = base
+  for (const update of queue) state = typeof update === 'function' ? update(state) : update ?? state
   return state
 }
 const plusOne = n => n + 1
@@ -3921,6 +4051,7 @@ export default function App() {
 ~~~
 
 - سطر واحد فيه القاعدة كلها: دالة؟ ناديها بآخر [[state]]. قيمة؟ استبدل.
+- **[[update ?? state]]** بتتجاهل [[null]]، و [[setPatient(null)]] طلب عادي: «مفيش حد مختار».
 - **[[queue.shift()]]** بيفرّغ array مش بتاعتك: النداء التاني (StrictMode) هيلاقيها فاضية.
 - عشان كده لو عايز تخزّن **دالة** في الـ state لازم تلفّها: React هتناديها وتفتكرها updater.` }
           ],
@@ -4123,7 +4254,7 @@ return <Box branch={branch} />
 
 ## للرجوع: الـ Fragment حالة لوحده
 
-الوثائق بتقول إن [[<Note />]] و [[<><Note /></>]] في نفس المكان بيتحسبوا واحد. على 19.3.1 ده طلع صح لو الـ Fragment **لوحده** في مكانه. أول ما بقى جنبه أخ، الـ state اتصفّرت. متبنيش شاشة عليها: خلي الشكل ثابت، أو حط [[key]].`,
+الوثائق بتقول إن [[<Note />]] و [[<><Note /></>]] في نفس المكان بيتحسبوا واحد. على 19.3.1 ده طلع صح لو الـ Fragment **لوحده** في مكانه. أول ما بقى جنبه أخ، الـ state اتصفّرت. وده لمستوى واحد بس: [[<><><Note /></></>]] بتصفّر حتى وهي لوحدها. متبنيش شاشة عليها: خلي الشكل ثابت، أو حط [[key]].`,
           lines: [
             R`هات [[useState]] من React بالاسم.`,
             R`خانة ليها ذاكرتها هي.`,
@@ -4221,9 +4352,10 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`كتبت اسم ودوست «احجز»: التنبيه ظهر، والاسم فاضل`, run: R`if ($('[role=alert]') || !$('input')) return false; await type('input', 'سلمى'); await click('button'); return !!$('[role=alert]') && $('[role=alert]').textContent.includes('ميعاد') && !!$('input') && $('input').value === 'سلمى'` },
-                  { say: R`«تمام»: التنبيه اختفى، والاسم لسه فاضل`, run: R`await type('input', 'كريم'); await click('button'); if (!$('[role=alert]')) return false; await click('button'); return !$('[role=alert]') && $('input').value === 'كريم'` },
-                  { say: R`التنبيه فوق الخانة، والزرار اسمه بيتغير`, run: R`const a = text('button'); await click('button'); if (!$('[role=alert]') || !$('input')) return false; return a === 'احجز' && text('button') === 'تمام' && $('[role=alert]').getBoundingClientRect().bottom <= $('input').getBoundingClientRect().top + 4` }
+                  { say: R`كتبت اسم ودوست «احجز»: التنبيه ظهر، والاسم فاضل`, run: R`const alert = () => $$('[role=alert]').find(x => x.getClientRects().length && x.textContent.trim()); if (alert() || !$('input')) return false; await type('input', 'سلمى'); await click('button'); return !!alert() && alert().textContent.includes('اختار ميعاد الأول') && !!$('input') && $('input').value === 'سلمى'` },
+                  { say: R`«تمام»: التنبيه اختفى، والاسم لسه فاضل`, run: R`const alert = () => $$('[role=alert]').find(x => x.getClientRects().length && x.textContent.trim()); await type('input', 'كريم'); await click('button'); if (!alert()) return false; await click('button'); return !alert() && $('input').value === 'كريم'` },
+                  { say: R`التنبيه فوق الخانة، والزرار اسمه بيتغير`, run: R`const alert = () => $$('[role=alert]').find(x => x.getClientRects().length && x.textContent.trim()); const a = text('button'); await click('button'); if (!alert() || !$('input')) return false; return a === 'احجز' && text('button') === 'تمام' && alert().getBoundingClientRect().bottom <= $('input').getBoundingClientRect().top + 4` },
+                  { say: R`شاشة تانية زيها خانتها فاضية`, run: R`if (!$('input')) return false; await type('input', 'سلمى'); const b = await render('App'); return b.querySelector('input').value === ''` }
                 ],
                 bad: [
                   { why: "نفس الـ key في مكانين مختلفين النوع: الأب اتغير", code: R`import { useState } from 'react'
@@ -4258,6 +4390,17 @@ export default function App() {
   const [error, setError] = useState(null)
   if (error !== null) return <main><p role="alert">اختار ميعاد الأول</p><NameField start={error} /><button onClick={() => setError(null)}>تمام</button></main>
   return <main><NameField /><button onClick={() => setError(document.querySelector('#n').value)}>احجز</button></main>
+}` },
+                  { why: "الاسم في متغير برّه الـ component: شاشة تانية بتبدأ باسم الأولى", code: R`import { useState } from 'react'
+let saved = ''
+function NameField() {
+  const [name, setName] = useState(saved)
+  return <label>الاسم: <input value={name} onChange={e => { saved = e.target.value; setName(saved) }} /></label>
+}
+export default function App() {
+  const [hasError, setHasError] = useState(false)
+  if (hasError) return <main><p role="alert">اختار ميعاد الأول</p><NameField /><button onClick={() => setHasError(false)}>تمام</button></main>
+  return <main><NameField /><button onClick={() => setHasError(true)}>احجز</button></main>
 }` }
                 ],
                 also: [R`import { useState } from 'react'
@@ -4278,6 +4421,14 @@ export default function App() {
   const [hasError, setHasError] = useState(false)
   if (hasError) return <main><p role="alert">اختار ميعاد الأول</p><NameField key="name" /><button key="b" onClick={() => setHasError(false)}>تمام</button></main>
   return <main><NameField key="name" /><button key="b" onClick={() => setHasError(true)}>احجز</button></main>
+}`, R`import { useState } from 'react'
+function NameField() {
+  const [name, setName] = useState('')
+  return <label>الاسم: <input value={name} onChange={e => setName(e.target.value)} /></label>
+}
+export default function App() {
+  const [hasError, setHasError] = useState(false)
+  return <main><p role="alert" hidden={!hasError}>اختار ميعاد الأول</p><NameField /><button onClick={() => setHasError(!hasError)}>{hasError ? 'تمام' : 'احجز'}</button></main>
 }`] },
               sol: R`~~~react 200 App.jsx
 import { useState } from 'react'
@@ -4330,7 +4481,8 @@ export default function App() {
                   { say: R`كتبت، ودوست ٣ مرات: الكلام في مكانه`, run: R`if (!$('input')) return false; await type('input', 'أشعة'); for (let i = 0; i < 3; i++) await click('button'); return !!$('input') && $('input').value === 'أشعة'` },
                   { say: R`والرقم بيزيد: 4 بعد ٣ دوسات`, run: R`if (!/رقم 1(\D|$)/.test(text('label'))) return false; for (let i = 0; i < 3; i++) await click('button'); return /رقم 4(\D|$)/.test(text('label'))` },
                   { say: R`نفس الخانة مش واحدة شبهها: الـ focus ميضيعش`, run: R`const box = $('input'); await type('input', 'أ'); box.focus(); await click('button'); return $('input') === box` },
-                  { say: R`[[NoteBox]] متعرّف برّه، و [[App]] بترسمه بـ [[<NoteBox>]]`, run: R`return !!component('NoteBox') && made('App').some(x => x.name === 'NoteBox')` }
+                  { say: R`[[NoteBox]] متعرّف برّه، و [[App]] بترسمه بـ [[<NoteBox>]]`, run: R`return !!component('NoteBox') && made('App').some(x => x.name === 'NoteBox')` },
+                  { say: R`والرقم واصل لـ [[NoteBox]] بالـ props، مش بمتغير برّه`, run: R`if (!component('NoteBox')) return false; const box = () => made('App').find(x => x.name === 'NoteBox'); if (!box()) return false; const first = box().props; for (let i = 0; i < 3; i++) await click('button'); const b = await render('NoteBox', first); return /ملحوظة رقم 1(\D|$)/.test(b.textContent) && /ملحوظة رقم 4(\D|$)/.test(text('label'))` }
                 ],
                 bad: [
                   { why: "NoteBox() كدالة: الكلام فضل، بس ده مش component", code: R`import { useState } from 'react'
@@ -4359,6 +4511,17 @@ function NoteBox() {
 export default function App() {
   const [number, setNumber] = useState(1)
   return <main><NoteBox /> <button onClick={() => setNumber(number + 1)}>رقم جديد {number}</button></main>
+}` },
+                  { why: "الرقم في متغير برّه App بتكتب فيه وقت الرسم: كل خانة على الشاشة بتقرا آخر رقم", code: R`import { useState } from 'react'
+let current = 1
+function NoteBox() {
+  const [text, setText] = useState('')
+  return <label>ملحوظة رقم {current}: <input value={text} onChange={e => setText(e.target.value)} /></label>
+}
+export default function App() {
+  const [number, setNumber] = useState(1)
+  current = number
+  return <main><NoteBox /> <button onClick={() => setNumber(number + 1)}>رقم جديد</button></main>
 }` }
                 ],
                 also: [R`import { useState } from 'react'
@@ -4420,7 +4583,8 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`بعد العكس: كل كلام جنب عنوانه`, run: R`const box = name => $$('label').find(l => l.textContent.includes(name))?.querySelector('input'); if (!box('الاسم') || !box('العيلة')) return false; await type(box('الاسم'), 'سلمى'); await type(box('العيلة'), 'منصور'); await click('button'); return $$('label').length === 2 && box('الاسم').value === 'سلمى' && box('العيلة').value === 'منصور'` },
-                  { say: R`والترتيب اتعكس فعلًا، وبيرجع`, run: R`const top = name => $$('label').find(l => l.textContent.includes(name)).getBoundingClientRect().top; if (!(top('الاسم') < top('العيلة'))) return false; await click('button'); if (!(top('العيلة') < top('الاسم'))) return false; await click('button'); return top('الاسم') < top('العيلة')` }
+                  { say: R`والترتيب اتعكس فعلًا، وبيرجع`, run: R`const top = name => $$('label').find(l => l.textContent.includes(name)).getBoundingClientRect().top; if (!(top('الاسم') < top('العيلة'))) return false; await click('button'); if (!(top('العيلة') < top('الاسم'))) return false; await click('button'); return top('الاسم') < top('العيلة')` },
+                  { say: R`شاشة تانية زيها خاناتها فاضية`, run: R`if (!$('input')) return false; await type($$('input')[0], 'سلمى'); const b = await render('App'); return [...b.querySelectorAll('input')].every(x => x.value === '')` }
                 ],
                 bad: [
                   { why: "الـ key بالترتيب: زي ما هو", code: R`import { useState } from 'react'
@@ -4441,6 +4605,16 @@ function Field({ label }) {
 export default function App() {
   const [isFlipped, setIsFlipped] = useState(false)
   return <main><button onClick={() => setIsFlipped(!isFlipped)}>اعكس الترتيب</button>{isFlipped ? <Fragment key="b"><Field label="العيلة" /><Field label="الاسم" /></Fragment> : <Fragment key="a"><Field label="الاسم" /><Field label="العيلة" /></Fragment>}</main>
+}` },
+                  { why: "الكلام في object برّه بمفتاح العنوان: شغال لشاشة واحدة، والتانية بتبدأ بكلامها", code: R`import { useState } from 'react'
+const saved = {}
+function Field({ label }) {
+  const [, redraw] = useState(0)
+  return <p><label>{label}: <input value={saved[label] ?? ''} onChange={e => { saved[label] = e.target.value; redraw(n => n + 1) }} /></label></p>
+}
+export default function App() {
+  const [isFlipped, setIsFlipped] = useState(false)
+  return <main><button onClick={() => setIsFlipped(!isFlipped)}>اعكس الترتيب</button>{isFlipped ? <><Field label="العيلة" /><Field label="الاسم" /></> : <><Field label="الاسم" /><Field label="العيلة" /></>}</main>
 }` }
                 ],
                 also: [R`import { useState } from 'react'
@@ -4511,7 +4685,9 @@ export default function App() {
                 checks: [
                   { say: R`فرع جديد بيبدأ فاضي، ومفيش غير خانة واحدة باينة`, run: R`const seen = () => $$('input').filter(x => x.getClientRects().length); if (seen().length !== 1) return false; await type(seen()[0], 'التكييف'); await click($$('button')[1]); return seen().length === 1 && seen()[0].value === ''` },
                   { say: R`رجعت للنخيل: ملحوظتها موجودة، وملحوظة ورد عند ورد`, run: R`const seen = () => $$('input').filter(x => x.getClientRects().length)[0], go = i => click($$('button')[i]); await type(seen(), 'التكييف'); await go(1); await type(seen(), 'الأسانسير'); await go(0); if (seen().value !== 'التكييف') return false; await go(1); if (seen().value !== 'الأسانسير') return false; await go(2); return seen().value === ''` },
-                  { say: R`ترجع وتعدّل: التعديل هو اللي بيفضل`, run: R`const seen = () => $$('input').filter(x => x.getClientRects().length)[0], go = i => click($$('button')[i]); await type(seen(), 'قديم'); await go(2); await go(0); await type(seen(), 'جديد'); await go(1); await go(0); return seen().value === 'جديد'` }
+                  { say: R`ترجع وتعدّل: التعديل هو اللي بيفضل`, run: R`const seen = () => $$('input').filter(x => x.getClientRects().length)[0], go = i => click($$('button')[i]); await type(seen(), 'قديم'); await go(2); await go(0); await type(seen(), 'جديد'); await go(1); await go(0); return seen().value === 'جديد'` },
+                  { say: R`شاشة تانية زيها بتبدأ فاضية (إلا لو بتحفظ في [[localStorage]])`, run: R`const seen = r => [...r.querySelectorAll('input')].find(x => x.getClientRects().length); if (!seen(document)) return false; await type(seen(document), 'التكييف'); if (localStorage.length) return true; const b = await render('App'); return seen(b).value === ''` },
+                  { say: R`والعنوان جنب الخانة هو اسم الفرع المفتوح`, run: R`const seen = () => $$('label').find(x => x.getClientRects().length); for (const [i, name] of [[0, 'النخيل'], [1, 'ورد'], [2, 'خطوة']]) { await click($$('button')[i]); if (!seen().textContent.includes(name)) return false } return true` }
                 ],
                 bad: [
                   { why: "شال الـ key: ملحوظة واحدة للتلاتة", code: R`import { useState } from 'react'
@@ -4539,6 +4715,16 @@ function Note({ branch }) {
 }
 export default function App() {
   return <main>{branches.map(name => <button key={name}>{name}</button>)}{branches.map(name => <Note key={name} branch={name} />)}</main>
+}` },
+                  { why: "الملحوظات في object برّه الـ component: شاشتين مع بعض بيكتبوا في نفس الملحوظات", code: R`import { useState } from 'react'
+const branches = ['النخيل', 'ورد', 'خطوة'], saved = {}
+function Note({ branch }) {
+  const [text, setText] = useState(saved[branch] ?? '')
+  return <p><label>ملحوظة {branch}: <input value={text} onChange={e => { saved[branch] = e.target.value; setText(e.target.value) }} /></label></p>
+}
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  return <main>{branches.map(name => <button key={name} onClick={() => setBranch(name)}>{name}</button>)}<Note key={branch} branch={branch} /></main>
 }` }
                 ],
                 also: [R`import { useState } from 'react'
