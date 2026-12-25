@@ -29,7 +29,7 @@ export const questions = [
 ~~~`,
           sol: R`**الشكل النهائي.** افتح كذا سؤال، وبص على العدّاد:
 
-~~~react 560 App.tsx
+~~~react 640 App.tsx
 import { useState } from 'react'
 import { Accordion, AccordionItem } from './Accordion'
 import { questions } from './questions'
@@ -411,7 +411,7 @@ body { margin: 0; background: #fff; }
 .page .danger { background: #b3261e; border-color: #b3261e; color: #fff; }
 ~~~
 
-**الاختبارات.** سطّب أدوات الاختبار، وحط [[vite.config.ts]] و [["test": "vitest"]] زي قسم ١ من درس «Vitest + Testing Library». و [[src/test/setup.ts]] زوّد عليه الـ dialog:
+**الاختبارات.** الأدوات نزلت في «ابدأ إزاي». حط [[vite.config.ts]] و [["test": "vitest"]] زي قسم ١ من درس «Vitest + Testing Library». و [[src/test/setup.ts]] زوّد عليه الـ dialog:
 
 ~~~ts src/test/setup.ts
 import '@testing-library/jest-dom/vitest'
@@ -513,7 +513,7 @@ const reply = $__bt[
 
 export const branches: Branch[] = JSON.parse(reply)
 ~~~`,
-          sol: R`**الشكل النهائي.** دوس على تاب، وكمّل بالأسهم، وافتح الواحة:
+          sol: R`**الشكل النهائي.** دوس على تاب، وكمّل بالأسهم، وافتح الواحة. السطر الأحمر في الـ Console متوقع: React بتكتب الغلط حتى لو الـ boundary مسكه:
 
 ~~~react 430 App.tsx
 import { useState } from 'react'
