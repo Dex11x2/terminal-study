@@ -9656,131 +9656,1097 @@ export function log(text) {
         },
         {
           cmd: "useLayoutEffect",
-          title: "useEffect ولا useLayoutEffect؟",
-          desc: R`الاتنين بيشتغلوا بعد ما React تعدّل الـ DOM، والفرق إمتى: [[useLayoutEffect]] بيشتغل قبل ما المتصفح يرسم الشاشة (sync)، و [[useEffect]] بعد الرسم. فلو محتاج تقيس عنصر وتغيّر حاجة على أساسه (مكان tooltip، أو ارتفاع textarea) قبل ما المستخدم يشوف، useLayoutEffect بيمنع الوميض: المستخدم مش هيشوف الـ tooltip في المكان الغلط لحظة. بس لأنه بيوقف الرسم، أي شغل تقيل فيه بيبطّأ الصفحة، فالقاعدة: useEffect دايمًا، و useLayoutEffect بس لقياس الـ layout وتعديله. وعلى السيرفر مبيشتغلش خالص.`,
-          example: R`function Tooltip({ anchor, children }: { anchor: DOMRect; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [top, setTop] = useState(anchor.bottom)
-  const { top: anchorTop, bottom: anchorBottom, left } = anchor
+          title: "البطاقة بتنط: قيس قبل ما الشاشة تترسم",
+          learn: R`تعرف ليه عنصر بيظهر في مكان وينط لمكان تاني، وتقيسه وتصلّحه قبل ما المستخدم يشوفه، وتعرف تمن ده.`,
+          out: R`بطاقة معلومات بتظهر فوق الزرار من أول لحظة، من غير نطّة.`,
+          pre: [{ to: "react/DOM refs", why: R`بنقيس عنصر من [[ref.current]]` }, { to: "react/useEffect", why: R`الـ effect والـ paint` }],
+          desc: R`ساعات محتاج تقيس عنصر عشان تعرف تحطه فين، وده مينفعش غير بعد ما يبقى في الصفحة. [[useLayoutEffect]] بيشتغل في اللحظة دي بالظبط: الـ DOM اتعدّل، والمتصفح لسه مرسمش. والتمن إن الشاشة بتستناه.`,
+          example: R`import { useLayoutEffect, useRef, useState } from 'react'
+
+function Title({ text }) {
+  const [size, setSize] = useState(40)
+  const ref = useRef(null)
+
   useLayoutEffect(() => {
-    const height = ref.current!.getBoundingClientRect().height
-    const fitsBelow = anchorBottom + height <= window.innerHeight
-    setTop(fitsBelow ? anchorBottom : anchorTop - height)
-  }, [anchorTop, anchorBottom])
-  return <div ref={ref} style={{ position: 'fixed', top, left }}>{children}</div>
+    const { scrollWidth, clientWidth } = ref.current
+    if (scrollWidth > clientWidth) setSize(size - 2)
+  }, [text, size])
+
+  return (
+    <h2 ref={ref} style={{ fontSize: size, width: 220, whiteSpace: 'nowrap', overflow: 'hidden' }}>
+      {text}
+    </h2>
+  )
+}
+
+export default function App() {
+  const [isLong, setIsLong] = useState(false)
+
+  return (
+    <main>
+      <button onClick={() => setIsLong(!isLong)}>بدّل</button>
+      <Title key={isLong} text={isLong ? 'عيادة الدكتورة هبة عادل للأسنان' : 'عيادة هبة'} />
+    </main>
+  )
 }`,
-          try: R`حط الـ Tooltip ده قريب من آخر الشاشة، وغيّر [[useLayoutEffect]] لـ [[useEffect]]، واعمل CPU throttling 6x: هتلاقي الـ tooltip بيظهر تحت لحظة وبعدين ينط فوق.`,
+          try: R`دوس «بدّل»: الاسم الطويل بيصغر لحد ما يكفّي، ومش هتشوفه وهو بيصغر. دلوقتي بدّل [[useLayoutEffect]] بـ [[useEffect]] في المكانين، ودوس تاني وركّز.`,
           flag: "script",
           deep: {
-            why: "بيختبر إنك فاهم دورة render ثم commit ثم paint، وإن الأداة الأقوى مش دايمًا الأحسن.",
-            how: R`الترتيب: render (حساب الـ JSX)، و commit (تعديل الـ DOM)، و useLayoutEffect (sync، والمتصفح لسه مرسمش)، و paint، و useEffect. أي setState جوه useLayoutEffect بيعمل render تاني sync قبل الـ paint، فالمستخدم بيشوف النتيجة النهائية بس. ومكتبات الـ positioning (Floating UI) بتستخدمه. وفي SSR بيطبع warning زمان (React 18) لأنه مبيشتغلش على السيرفر، و [[useInsertionEffect]] نوع تالت لمكتبات CSS-in-JS بس.`,
-            when: R`«ليه الـ tooltip بيومض؟»، و «ترتيب الـ effects إيه؟»، و «useLayoutEffect في Next.js بيعمل إيه؟».`,
-            mistakes: R`«useLayoutEffect أسرع فاستخدمه دايمًا» (هو بيوقف الرسم). وجلب بيانات جواه. ونسيان إنه مش بيشتغل على السيرفر. وتحط object زي [[DOMRect]] في الـ deps، فالـ effect يتعاد مع كل render لأن الأب بيبعت object جديد؛ حط الأرقام نفسها. وتصحح المكان في اتجاه واحد بس ([[if (...) setTop(...)]])، فلو العنصر اتحرك الـ tooltip يفضل في المكان القديم.`
+            why: R`المقاس بيتعرف بعد ما العنصر يبقى في الصفحة، والمستخدم لازم يشوف النتيجة مش التجربة. محتاجين لحظة بين الاتنين.`,
+            how: R`بعد الـ commit React بتشغّل الـ layout effects على طول. لو فيهم [[set]]، بترسم تاني قبل ما تسيب المتصفح. فاللي بيوصل للشاشة آخر نتيجة بس.`,
+            when: R`قياس بيغيّر مكان أو حجم. أي حاجة تانية [[useEffect]].`,
+            mistakes: R`تستخدمه «عشان أسرع» (قسم ٣). و [[flushSync]] جواه (قسم ٤). وقياس لحاجة CSS بتعرف تعملها لوحدها (قسم ١).`
           },
-          teach: R`## الفكرة: نقيس قبل ما المستخدم يشوف
+          teach: R`## المشكلة: البطاقة بتنط
 
-[[Tooltip]] بيظهر تحت العنصر اللي بيشاور عليه. لو مفيش مكان تحت (هيخرج برا الشاشة)، بيتنقل فوقه. عشان يعرف، لازم يتعمل الأول ويتقاس، وده اللي [[useLayoutEffect]] بيعمله قبل ما المتصفح يرسم.
+زرار قريب من آخر الشاشة، وبطاقة بتتفتح تحته. لو مفيش مكان تحت، بتطلع فوقه. الرسم هنا متبطّأ ١٥٠ms **بقصد** عشان عينك تلحق. افتحها واقفلها كام مرة:
 
-جربناه في Vite + React 19.3 في Chrome headless: الشاشة ارتفاعها 600، والزرار تحت خالص (طرفه التحتاني عند 590)، والـ tooltip ٣ سطور. وسجّلنا مكان الـ tooltip في كل فريم بيترسم (بـ [[requestAnimationFrame]]، اللي بيتنادى مرة قبل رسم كل فريم).
+~~~react 210 App.jsx
+import { useEffect, useRef, useState } from 'react'
+import { slow } from './slow'
 
----
+const SCREEN = 170
 
-## ١. الـ props والـ ref والـ state
+function Tip({ y }) {
+  const [top, setTop] = useState(y + 34)
+  const tipRef = useRef(null)
+  slow(150)
 
-~~~text المثال
-function Tooltip({ anchor, children }: { anchor: DOMRect; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [top, setTop] = useState(anchor.bottom)
-  const { top: anchorTop, bottom: anchorBottom, left } = anchor
-~~~
+  useEffect(() => {
+    const height = tipRef.current.offsetHeight
+    if (y + 34 + height > SCREEN) setTop(y - height - 6)
+  }, [y])
 
-- [[anchor: DOMRect]]: مكان العنصر اللي بيشاور عليه، من [[getBoundingClientRect()]]: فيه [[top]] و [[bottom]] و [[left]] بالبكسل من أول الشاشة.
-- [[ref]]: عشان نوصل لـ div الـ tooltip نفسه ونقيسه (درس useRef).
-- [[top]]: المكان الرأسي، ومبدئيًا [[anchor.bottom]] يعني تحت العنصر على طول. الـ [[useState]] بيقرا القيمة دي أول render بس، فالـ effect تحت هو اللي بيحسب المكان الصح كل مرة.
-- [[const { top: anchorTop, bottom: anchorBottom, left } = anchor]]: بنطلّع الأرقام من الـ [[DOMRect]] في متغيرات (و [[top: anchorTop]] بيغيّر الاسم عشان ميتلخبطش مع الـ state [[top]]). ليه؟ عشان نحط **أرقام** في الـ deps مش الـ object: الأب غالبًا بينادي [[getBoundingClientRect()]] في كل render، وده بيرجّع object جديد كل مرة حتى لو العنصر مكانه زي ما هو، فلو الـ deps فيها [[anchor]] نفسه كان الـ effect هيتعاد مع كل render. الأرقام بتتقارن بقيمتها، فالـ effect بيتعاد بس لو العنصر اتحرك فعلًا.
+  return (
+    <div ref={tipRef} style={{ position: 'absolute', top, width: 150, padding: 6, background: '#fde68a', color: '#111' }}>
+      هات البطاقة وصورة آخر كشف، وتعالى بدري ١٠ دقايق
+    </div>
+  )
+}
 
-## ٢. القياس
+export default function App() {
+  const [isOpen, setIsOpen] = useState(false)
 
-~~~text المثال
-  useLayoutEffect(() => {
-    const height = ref.current!.getBoundingClientRect().height
-    const fitsBelow = anchorBottom + height <= window.innerHeight
-    setTop(fitsBelow ? anchorBottom : anchorTop - height)
-  }, [anchorTop, anchorBottom])
-~~~
-
-- [[ref.current!]]: الـ div، و [[!]] لأننا متأكدين إنه اترسم (الـ effect بيشتغل بعد تعديل الـ DOM).
-- [[.height]]: ارتفاع الـ tooltip الحقيقي بعد ما اترسم بالنص بتاعه.
-- [[window.innerHeight]]: ارتفاع الشاشة الظاهرة.
-- [[fitsBelow]]: هل تحت العنصر + ارتفاع الـ tooltip لسه جوه الشاشة؟
-- [[setTop(...)]]: لو فيه مكان تحت حطه تحت ([[anchorBottom]])، غير كده فوق ([[anchorTop - height]]). بنحدد المكان **في الحالتين** كل مرة: لو كتبنا [[setTop]] للحالة اللي فوق بس، والعنصر اتحرك بعد كده لمكان فيه مساحة تحت، الـ tooltip هيفضل في المكان القديم. ولو القيمة الجديدة هي نفس القديمة، React مبيعملش render تاني.
-- الـ deps فيها [[anchorTop]] و [[anchorBottom]]: الـ effect بيتعاد لما العنصر يتحرك لفوق أو لتحت بس.
-
-## ٣. الرسم
-
-~~~text المثال
-  return <div ref={ref} style={{ position: 'fixed', top, left }}>{children}</div>
+  return (
+    <main style={{ position: 'relative', height: SCREEN, overflow: 'hidden' }}>
+      <button style={{ position: 'absolute', top: 96 }} onClick={() => setIsOpen(!isOpen)}>
+        محتاج إيه معايا؟
+      </button>
+      {isOpen && <Tip y={96} />}
+    </main>
+  )
+}
+//// slow.js helper
+export function slow(ms) {
+  const end = performance.now() + ms
+  while (performance.now() < end);
 }
 ~~~
 
-[[position: 'fixed']] يعني [[top]] و [[left]] محسوبين من الشاشة نفسها، زي أرقام [[DOMRect]] بالظبط. و [[top]] لوحدها اختصار [[top: top]] (الـ state)، و [[left]] اختصار [[left: left]] (اللي طلّعناه من [[anchor]]).
+بتظهر تحت ومقصوصة، وبعدها تنط فوق. ومن غير التبطيء، سجّلنا مكانها في كل فريم: في ١٢ فتحة من ١٢ كان فيه فريم في المكان الغلط. لحظة صغيرة، وبتبان رعشة.
 
 ---
 
-## ٤. الترتيب: إمتى كل حاجة بتشتغل
+## ١. [[useLayoutEffect]]: قيس قبل الرسمة
 
-| الخطوة | اللي بيحصل |
+بدّل [[useEffect]] في الصندوق بـ [[useLayoutEffect]] في السطرين، وافتح تاني: فوق من الأول.
+
+| الخطوة | اللي حصل |
 |---|---|
-| ١. render | React تنادي [[Tooltip]] وتحسب الـ JSX ([[top]] = تحت) |
-| ٢. commit | تعدّل الـ DOM |
-| ٣. [[useLayoutEffect]] | sync، والمتصفح **لسه مرسمش**. لو فيه [[setTop]] هنا، React تعمل render تاني على طول |
-| ٤. paint | المتصفح يرسم الشاشة |
-| ٥. [[useEffect]] | بعد الرسم |
+| render | البطاقة مكانها المبدئي: تحت |
+| commit | بقت في الصفحة، وليها ارتفاع |
+| [[useLayoutEffect]] | قسنا، وعملنا [[setTop]] |
+| render تاني و commit | فوق |
+| paint | أول مرة المستخدم يشوف حاجة |
 
-## ٥. الناتج: مكان الـ tooltip في كل فريم
+نفس الـ ١٢ فتحة: ولا فريم غلط. الشغل متوفّرش، اترسمت مرتين برضه. اللي اتغير إن الأولى موصلتش للشاشة.
 
-~~~text الناتج (Chrome، الشاشة 600)
-useEffect       [590, 497, 497, 497, ...]
-useLayoutEffect [497, 497, 497, 497, ...]
+> جرّب CSS الأول. بطاقة مكانها فوق دايمًا هي [[bottom: 100%]]، من غير قياس ولا effect. القياس لما القرار نفسه محتاج رقم.
 
-CPU throttling 6x:
-useEffect       [590, 590, 497, 497, ...]
-useLayoutEffect [497, 497, 497, ...]
+---
+
+## ٢. الترتيب كله
+
+فيه تلات أنواع. ده ترتيبهم مع رسمة جديدة، من console حقيقي:
+
+~~~text الـ Console
+render 2
+cleanup insertion 1
+insertion 2
+cleanup layout 1
+layout 2
+cleanup effect 1
+effect 2
 ~~~
 
-- [[590]] = تحت الزرار، يعني الـ tooltip ظاهر ومقصوص من آخر الشاشة.
-- [[497]] = فوق الزرار (طرفه فوق عند 590 ناقص ارتفاع الـ tooltip). الفرق 93 هو ارتفاع الـ tooltip + ارتفاع الزرار.
-- بـ [[useEffect]]: أول فريم اترسم والـ tooltip تحت، وبعدين نط فوق. ومع CPU أبطأ ٦ مرات (زي موبايل ضعيف) فضل تحت فريمين. ده الوميض.
-- بـ [[useLayoutEffect]]: من أول فريم فوق. التصحيح حصل قبل أي رسم.
-- ونفس النتيجة لما فتحناه بدوسة على الزرار.
+الـ paint فين؟ دايمًا **بعد** [[layout]]. أما [[effect]] فمالوش وعد: قسنا في درس «useEffect» إنه مع الدوسة اشتغل قبل الـ paint ٦ من ٦. أمال البطاقة نطّت ليه؟ لأن الرسمة اللي بيطلبها [[set]] من جوه [[useEffect]] ممكن تستنى، والمتصفح بيرسم القديمة. اللي بيطلبها [[useLayoutEffect]] بتخلص قبل أي حاجة.
+
+فالقاعدة مش «ده قبل وده بعد». القاعدة: محتاج المستخدم **ميشوفش** اللي قبل؟ [[useLayoutEffect]].
 
 ---
 
-## ٦. ليه مش [[useLayoutEffect]] دايمًا؟
+## ٣. التمن: الشاشة واقفة
 
-لأنه بيوقف الرسم لحد ما يخلص. أي شغل تقيل فيه (أو جلب بيانات) الشاشة كلها بتستناه. ومبيشتغلش على السيرفر خالص في SSR. عشان كده القاعدة: [[useEffect]] دايمًا، و [[useLayoutEffect]] بس لما تقيس الـ layout وتعدّل عليه قبل ما المستخدم يشوف. ومكتبات الـ positioning زي Floating UI بتستخدمه لنفس السبب.
+حطينا شغل ٣٠٠ms في [[useLayoutEffect]]: الشاشة فضلت على القديم ٣٠٢ لـ ٣٠٥ms في كل مرة. ومش أسرع من التاني: شغل تقيل في [[useEffect]] بعد دوسة طلع نفس الرقم. فالشغل التقيل يتقسّم أو يتنقل، ومينفعش تهرب بيه من واحد للتاني.
+
+### [[set]] جواه بيخلّص كل الباقي
+
+لو layout effect عمل [[set]]، React بتشغّل كل الـ effects اللي لسه مستنية، حتى [[useEffect]]، وبعدها ترسم تاني، وكل ده قبل الشاشة:
+
+~~~text الـ Console
+render 1
+layout 1
+effect 1
+render 1 (بعد القياس)
+~~~
+
+فـ [[useLayoutEffect]] واحد فيه [[set]] بيأخّر الرسمة بشغل غيره كمان. خلّيه قياس وسطر [[set]]، وخلاص.
+
+---
+
+## ٤. [[flushSync]] جوه effect بيرفض
+
+في «DOM refs» استخدمنا [[flushSync]] عشان نرسم حالًا قبل [[scrollIntoView]]. جوه أي effect React مش هتسمعه:
+
+~~~text الـ Console
+flushSync was called from inside a lifecycle method. React cannot flush when React is already rendering. Consider moving this call to a scheduler task or micro task.
+~~~
+
+جربناها: السطر اللي بعده قرا الرقم القديم. العلاج بالترتيب:
+
+1. مكانه الأصلي الدوسة. انقله هناك.
+2. محتاج قياس؟ [[set]] عادي جوه [[useLayoutEffect]] بيترسم قبل الشاشة، من غير [[flushSync]].
+3. مكتبة مش React محتاجاه؟ [[queueMicrotask(() => flushSync(...))]]: بيستنى React تخلص، وبعدها يشتغل. جربناها وقرا الجديد.
+
+---
+
+## ٥. [[useInsertionEffect]]: لمكتبات الـ CSS بس
+
+فيه مكتبات بتكتب CSS جوه JavaScript، وبتحط [[<style>]] في الصفحة وهي شغالة. لو الـ style وصل بعد القياس، القياس غلط:
+
+~~~react 160 App.jsx
+import { useInsertionEffect, useLayoutEffect, useRef, useState } from 'react'
+
+const inserted = new Set()
+
+function useCSS(name, rule) {
+  useInsertionEffect(() => {
+    if (inserted.has(name)) return
+    inserted.add(name)
+    const style = document.createElement('style')
+    style.textContent = '.' + name + ' { ' + rule + ' }'
+    document.head.append(style)
+  })
+  return name
+}
+
+export default function App() {
+  const [height, setHeight] = useState(0)
+  const ref = useRef(null)
+
+  useLayoutEffect(() => {
+    setHeight(ref.current.offsetHeight)
+  }, [])
+
+  const className = useCSS('badge', 'padding: 20px; background: #166534; color: #fff')
+  return <p ref={ref} className={className}>القياس قال: {height}px</p>
+}
+~~~
+
+### ليه مش وقت الرسم، ولا في [[useLayoutEffect]]؟
+
+- بدّل [[useInsertionEffect]] بـ [[useLayoutEffect]] في الصندوق: القياس بيقول رقم أصغر، لأنه اتقاس قبل الـ padding.
+- ووقت الرسم المتصفح ممكن يعيد حساب الـ styles مع كل فريم، والرسم أصلًا حساب بس.
+
+مش بتكتب مكتبة CSS؟ مش هتحتاجه. وملف CSS عادي أسرع من الطريقة دي كلها.
 
 ---
 
 ## الخلاصة
 
-- الاتنين بعد تعديل الـ DOM. [[useLayoutEffect]] قبل الرسم، و [[useEffect]] بعده.
-- قياس وتعديل مكان أو حجم = [[useLayoutEffect]]، فمفيش وميض.
-- أي حاجة تانية = [[useEffect]].`,
+- بتقيس وتغيّر المكان؟ [[useLayoutEffect]]: قياس و [[set]].
+- أي حاجة تانية [[useEffect]].
+- [[useInsertionEffect]] سيبه لمكتبات الـ CSS.
+
+---
+
+## للرجوع: التوقيع والحدود
+
+### [[useLayoutEffect(setup, dependencies?)]]
+
+نفس [[useEffect]] بالظبط: نفس الـ array، والـ cleanup، والمرتين في [[<StrictMode>]]. الـ [[ref.current]] جاهز فيه. ومبيشتغلش على السيرفر: هناك مفيش مقاسات. موقع بيترسم على السيرفر الأول هيبان بالمكان المبدئي لحد ما JavaScript توصل، ووحدة «SSR و hydration» بترجع لده.
+
+### [[useInsertionEffect(setup, dependencies?)]]
+
+- الـ refs لسه [[null]] أول مرة.
+- [[set]] جواه مرفوض: [[useInsertionEffect must not schedule updates.]]
+- متعتمدش إن الـ DOM اتعدّل ولا لسه. مبيشتغلش على السيرفر.`,
           lines: [
-            R`tooltip بياخد [[anchor]]، وده مكان ومقاس العنصر اللي بيشاور عليه (نتيجة [[getBoundingClientRect()]])، و [[children]] المحتوى اللي جواه.`,
-            R`ref عشان نقيس ارتفاع الـ tooltip نفسه بعد ما يترسم في الـ DOM، لأن الارتفاع بيعتمد على المحتوى ومنقدرش نعرفه قبل الرسم.`,
-            R`مكان الـ tooltip الرأسي، وبيبدأ تحت العنصر مباشرة ([[anchor.bottom]]). الـ [[useState]] بيقرا القيمة دي أول render بس، فالـ effect تحت هو اللي بيحسب المكان الصح كل ما العنصر يتحرك.`,
-            R`بنطلّع الأرقام من الـ [[DOMRect]] في متغيرات ([[top: anchorTop]] بيغيّر الاسم عشان ميتلخبطش مع الـ state [[top]]). ليه؟ عشان نحط أرقام في الـ deps مش الـ object: الأب غالبًا بينادي [[getBoundingClientRect()]] في كل render وده بيرجّع object جديد كل مرة، فالـ effect كان هيتعاد مع كل render حتى لو العنصر مكانه زي ما هو.`,
-            R`[[useLayoutEffect]] بيشتغل بعد ما React يحدّث الـ DOM وقبل ما المتصفح يرسم الشاشة. فلو غيّرنا الـ state جواه، الـ render الجديد بيحصل قبل ما المستخدم يشوف أي حاجة. مع [[useEffect]] كان المستخدم هيشوف الـ tooltip تحت لحظة وبعدين ينط فوق (وميض).`,
-            R`بيقيس ارتفاع الـ tooltip الحقيقي. [[!]] بيقول لـ TypeScript إن [[current]] مش [[null]]، وده صح هنا لأن React بيربط الـ ref بالعنصر قبل ما الـ layout effect يشتغل.`,
-            R`هل فيه مكان تحت؟ لو طرف العنصر التحتاني + ارتفاع الـ tooltip لسه أقل من أو يساوي [[window.innerHeight]] (ارتفاع الجزء الظاهر من الشاشة)، يبقى الـ tooltip هيظهر كله تحت.`,
-            R`بنحدد المكان في الحالتين كل مرة: تحت العنصر لو فيه مكان، غير كده فوقه ([[anchorTop - height]]). لو كنا بنكتب [[setTop]] للحالة اللي فوق بس، والعنصر اتحرك بعد كده لمكان فيه مساحة تحت، الـ tooltip كان هيفضل فوق في المكان القديم. ولو القيمة نفس القديمة React مبيعملش render تاني، ولو اتغيرت الـ render ده بيحصل قبل الرسم فمفيش وميض.`,
-            R`الـ deps أرقام مش object، فبتتقارن بقيمتها: الـ effect بيتعاد بس لما العنصر يتحرك لفوق أو لتحت فعلًا، مش مع كل render للأب.`,
-            R`الـ tooltip بـ [[position: 'fixed']]، يعني مكانه بالنسبة للشاشة نفسها، وده نفس النظام اللي [[getBoundingClientRect()]] بيرجّع بيه الأرقام. و [[top]] جاي من الـ state، و [[left]] اختصار [[left: left]] من العنصر. والـ [[ref]] عليه عشان القياس اللي فوق.`,
-            R`قفلة [[Tooltip]].`,
+            R`هات التلاتة.`,
+            R`عنوان بيصغر لحد ما يكفّي.`,
+            R`ابدأ بالكبير.`,
+            R`عشان نقيس.`,
+            R`قبل ما الشاشة تترسم.`,
+            R`عرض الكلام، وعرض المكان.`,
+            R`مش مكفّي؟ صغّر درجة، وجرّب تاني.`,
+            R`كل مقاس جديد بيعيد القياس.`,
+            R`الشكل.`,
+            R`سطر واحد، واللي زيادة مستخبي.`,
+            R`الاسم.`,
+            R`قفلة العنوان.`,
+            R`قفلة الـ return.`,
+            R`قفلة [[Title]].`,
+            R`صفحة التجربة.`,
+            R`اسم قصير ولا طويل.`,
+            R`الشكل.`,
+            R`العنصر الأب.`,
+            R`بيبدّل الاسمين.`,
+            R`[[key]]: اسم جديد يبدأ من ٤٠ تاني.`,
+            R`قفلة [[main]].`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`
           ],
-          sol: R`بـ useEffect والـ throttling: فريم أو اتنين الـ tooltip تحت العنصر ومقصوص من الشاشة، وبعدين ينط فوق. بـ useLayoutEffect: بيظهر فوق على طول. الإجابة: «useLayoutEffect بيشتغل بعد تعديل الـ DOM وقبل الـ paint، فالتصحيح بيبان في نفس الفريم».`
+          practice: [
+            { lvl: "سريع", t: R`**رتّب السطور:** أب وابن، وكل واحد عنده render و layout و effect، والأب بيعمل [[setWidth(100)]] في الـ layout. اكتب السطور كلها بالترتيب قبل ما تشغّل. (من قسم ٢ و ٣)
+
+~~~jsx App.jsx
+useLayoutEffect(() => {
+  console.log('أب: layout')
+  setWidth(100)
+}, [])
+
+console.log('أب: render', width)
+return <main>{width}<Child /></main>
+~~~`,
+              done: R`٨ سطور. وعلامة عند السطر اللي الشاشة بتترسم بعده.`,
+              sol: R`~~~react 200 App.jsx
+import { useEffect, useLayoutEffect, useState } from 'react'
+
+function Child() {
+  useEffect(() => console.log('ابن: effect'), [])
+  useLayoutEffect(() => console.log('ابن: layout'), [])
+  console.log('ابن: render')
+  return <p>البطاقة</p>
+}
+
+export default function App() {
+  const [width, setWidth] = useState(0)
+
+  useEffect(() => console.log('أب: effect'), [])
+  useLayoutEffect(() => {
+    console.log('أب: layout')
+    setWidth(100)
+  }, [])
+
+  console.log('أب: render', width)
+  return <main>{width}<Child /></main>
+}
+~~~
+
+~~~text الـ Console
+أب: render 0
+ابن: render
+ابن: layout
+أب: layout
+ابن: effect
+أب: effect
+أب: render 100
+ابن: render
+~~~
+
+- الرسم من فوق لتحت، والـ effects من تحت لفوق: الابن الأول. فالأب لما يقيس يلاقي ولاده جاهزين.
+- الـ [[set]] في الـ layout خلّى الـ effects تخلص **قبل** الرسمة التانية (قسم ٣).
+- الشاشة بتترسم بعد آخر سطر. الصفر محدش شافه.
+
+**الغلطة الشائعة:** تحط [[effect]] في الآخر «لأنه بعد الـ paint». هنا اشتغل قبله، وده مسموح.` },
+            { lvl: "سريع", t: R`**أنهي واحد؟** لكل شغل: [[useEffect]]، ولا [[useLayoutEffect]]، ولا [[useInsertionEffect]]، ولا ولا واحد. (من قسم ١ و ٣ و ٥)
+
+1. خط مع سيرفر الصالة.
+2. قايمة بتتفتح، ولو هتخرج برّه الشاشة تتزق جوه.
+3. بطاقة مكانها دايمًا تحت الزرار.
+4. الشات ينزل لآخر رسالة لما واحدة توصل.
+5. تجميع أرقام ٥٠ ألف حجز لما القايمة تتغير.
+6. مكتبتك بتعمل class من JavaScript وتحط الـ CSS بتاعه في الصفحة.`,
+              done: R`٦ إجابات، وقدام كل واحدة: المستخدم هيشوف إيه لو اخترت غلط.`,
+              sol: R`| | الاختيار | لو غلط |
+|---|---|---|
+| 1 | [[useEffect]] | في layout: فتح الخط بيأخّر ظهور الصفحة من غير سبب |
+| 2 | [[useLayoutEffect]] | بتظهر برّه وتنط جوه |
+| 3 | ولا واحد: CSS، [[top: 100%]] | قياس ورسمة زيادة لحاجة ثابتة |
+| 4 | [[useLayoutEffect]] | الرسالة بتظهر والشات لسه فوق، وبعدها ينزل |
+| 5 | ولا واحد: وقت الرسم، و [[useMemo]] لو قست | في layout: الشاشة واقفة لحد ما يجمع |
+| 6 | [[useInsertionEffect]] | أي قياس في الصفحة بيطلع قبل الـ style |
+
+**الغلطة الشائعة:** ٥ في [[useLayoutEffect]] «عشان تظهر جاهزة». وقت الرسم بتظهر جاهزة برضه، ومن غير رسمة زيادة.` },
+            { lvl: "تطبيق", t: R`**قايمة «أشعة» بتظهر مقصوصة وبعدها تتزق.** خلّيها تظهر جوه الشاشة من أول لحظة. وقايمة «كشف» مكانها صح، فمتتحركش. (من قسم ١)`,
+              done: R`«أشعة»: طرفها على 300 بالظبط من أول ما تبان. «كشف»: عند 10.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useEffect, useRef, useState } from 'react'
+
+const SCREEN = 300
+
+export function Menu({ x, items }) {
+  const [left, setLeft] = useState(x)
+  const menuRef = useRef(null)
+
+  useEffect(() => {
+    const width = menuRef.current.offsetWidth
+    if (x + width > SCREEN) setLeft(SCREEN - width)
+  }, [x])
+
+  return (
+    <div ref={menuRef} className="menu" style={{ position: 'absolute', top: 44, left, whiteSpace: 'nowrap', padding: 8, background: '#dbeafe', color: '#111' }}>
+      {items}
+    </div>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(null)
+  const buttons = [
+    { x: 10, name: 'كشف', items: 'النهارده، بكرة' },
+    { x: 220, name: 'أشعة', items: 'بانوراما، سنة واحدة، فك كامل' },
+  ]
+  const current = buttons.find(b => b.name === open)
+
+  return (
+    <main dir="ltr" style={{ position: 'relative', width: SCREEN, height: 100, overflow: 'hidden', background: '#f8fafc' }}>
+      {buttons.map(b => (
+        <button key={b.name} style={{ position: 'absolute', top: 8, left: b.x }} onClick={() => setOpen(open === b.name ? null : b.name)}>
+          {b.name}
+        </button>
+      ))}
+      {current && <Menu x={current.x} items={current.items} />}
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`«أشعة» جوه الشاشة من أول لحظة`, run: R`const now = async (n = 6) => { for (let i = 0; i < n; i++) await Promise.resolve() }; $$('main button')[1].click(); await now(); const m = $('main .menu'); return !!m && m.offsetLeft > 0 && m.offsetLeft + m.offsetWidth <= 300 && m.offsetLeft + m.offsetWidth > 290` },
+                  { say: R`«كشف» مكانها: 10`, run: R`const now = async (n = 6) => { for (let i = 0; i < n; i++) await Promise.resolve() }; $$('main button')[0].click(); await now(); return Math.round($('main .menu').offsetLeft) === 10` },
+                  { say: R`من «أشعة» لـ «كشف» من غير قفل: 10`, run: R`await click($$('main button')[1]); await click($$('main button')[0]); return Math.round($('main .menu').offsetLeft) === 10` },
+                  { say: R`نفس المكان وكلام أطول: برضه جوه`, run: R`const box = await render('Menu', { x: 200, items: 'قصير' }); box.style.cssText = 'position:relative;direction:ltr;width:300px'; const m = box.querySelector('.menu'), a = m.offsetLeft; const b2 = await render('Menu', { x: 200, items: 'كلام أطول بكتير من اللي فات' }); b2.style.cssText = box.style.cssText; const k = b2.querySelector('.menu'); return a === 200 && k.offsetLeft + k.offsetWidth <= 301` }
+                ],
+                bad: [
+                  { why: "الكلمة اتغيرت، ومفيش رجوع: كشف بتاخد مكان أشعة", code: R`import { useLayoutEffect, useRef, useState } from 'react'
+
+const SCREEN = 300
+
+export function Menu({ x, items }) {
+  const [left, setLeft] = useState(x)
+  const menuRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const width = menuRef.current.offsetWidth
+    if (x + width > SCREEN) setLeft(SCREEN - width)
+  }, [x, items])
+
+  return (
+    <div ref={menuRef} className="menu" style={{ position: 'absolute', top: 44, left, whiteSpace: 'nowrap', padding: 8, background: '#dbeafe', color: '#111' }}>
+      {items}
+    </div>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(null)
+  const buttons = [
+    { x: 10, name: 'كشف', items: 'النهارده، بكرة' },
+    { x: 220, name: 'أشعة', items: 'بانوراما، سنة واحدة، فك كامل' },
+  ]
+  const current = buttons.find(b => b.name === open)
+
+  return (
+    <main dir="ltr" style={{ position: 'relative', width: SCREEN, height: 100, overflow: 'hidden', background: '#f8fafc' }}>
+      {buttons.map(b => (
+        <button key={b.name} style={{ position: 'absolute', top: 8, left: b.x }} onClick={() => setOpen(open === b.name ? null : b.name)}>
+          {b.name}
+        </button>
+      ))}
+      {current && <Menu x={current.x} items={current.items} />}
+    </main>
+  )
+}` },
+                  { why: "لسه useEffect", code: R`import { useEffect, useRef, useState } from 'react'
+
+const SCREEN = 300
+
+export function Menu({ x, items }) {
+  const [left, setLeft] = useState(x)
+  const menuRef = useRef(null)
+
+  useEffect(() => {
+    const width = menuRef.current.offsetWidth
+    setLeft(Math.min(x, SCREEN - width))
+  }, [x, items])
+
+  return (
+    <div ref={menuRef} className="menu" style={{ position: 'absolute', top: 44, left, whiteSpace: 'nowrap', padding: 8, background: '#dbeafe', color: '#111' }}>
+      {items}
+    </div>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(null)
+  const buttons = [
+    { x: 10, name: 'كشف', items: 'النهارده، بكرة' },
+    { x: 220, name: 'أشعة', items: 'بانوراما، سنة واحدة، فك كامل' },
+  ]
+  const current = buttons.find(b => b.name === open)
+
+  return (
+    <main dir="ltr" style={{ position: 'relative', width: SCREEN, height: 100, overflow: 'hidden', background: '#f8fafc' }}>
+      {buttons.map(b => (
+        <button key={b.name} style={{ position: 'absolute', top: 8, left: b.x }} onClick={() => setOpen(open === b.name ? null : b.name)}>
+          {b.name}
+        </button>
+      ))}
+      {current && <Menu x={current.x} items={current.items} />}
+    </main>
+  )
+}` },
+                  { why: "رقم بالإيد بدل القياس", code: R`import { useLayoutEffect, useRef, useState } from 'react'
+
+const SCREEN = 300
+
+export function Menu({ x, items }) {
+  const [left, setLeft] = useState(x)
+  const menuRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const width = menuRef.current.offsetWidth
+    setLeft(Math.min(x, 80))
+  }, [x, items])
+
+  return (
+    <div ref={menuRef} className="menu" style={{ position: 'absolute', top: 44, left, whiteSpace: 'nowrap', padding: 8, background: '#dbeafe', color: '#111' }}>
+      {items}
+    </div>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(null)
+  const buttons = [
+    { x: 10, name: 'كشف', items: 'النهارده، بكرة' },
+    { x: 220, name: 'أشعة', items: 'بانوراما، سنة واحدة، فك كامل' },
+  ]
+  const current = buttons.find(b => b.name === open)
+
+  return (
+    <main dir="ltr" style={{ position: 'relative', width: SCREEN, height: 100, overflow: 'hidden', background: '#f8fafc' }}>
+      {buttons.map(b => (
+        <button key={b.name} style={{ position: 'absolute', top: 8, left: b.x }} onClick={() => setOpen(open === b.name ? null : b.name)}>
+          {b.name}
+        </button>
+      ))}
+      {current && <Menu x={current.x} items={current.items} />}
+    </main>
+  )
+}` },
+                  { why: "مرة واحدة بس", code: R`import { useLayoutEffect, useRef, useState } from 'react'
+
+const SCREEN = 300
+
+export function Menu({ x, items }) {
+  const [left, setLeft] = useState(x)
+  const menuRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const width = menuRef.current.offsetWidth
+    setLeft(Math.min(x, SCREEN - width))
+  }, [])
+
+  return (
+    <div ref={menuRef} className="menu" style={{ position: 'absolute', top: 44, left, whiteSpace: 'nowrap', padding: 8, background: '#dbeafe', color: '#111' }}>
+      {items}
+    </div>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(null)
+  const buttons = [
+    { x: 10, name: 'كشف', items: 'النهارده، بكرة' },
+    { x: 220, name: 'أشعة', items: 'بانوراما، سنة واحدة، فك كامل' },
+  ]
+  const current = buttons.find(b => b.name === open)
+
+  return (
+    <main dir="ltr" style={{ position: 'relative', width: SCREEN, height: 100, overflow: 'hidden', background: '#f8fafc' }}>
+      {buttons.map(b => (
+        <button key={b.name} style={{ position: 'absolute', top: 8, left: b.x }} onClick={() => setOpen(open === b.name ? null : b.name)}>
+          {b.name}
+        </button>
+      ))}
+      {current && <Menu x={current.x} items={current.items} />}
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useLayoutEffect, useRef, useState } from 'react'
+
+const SCREEN = 300
+
+export function Menu({ x, items }) {
+  const [width, setWidth] = useState(0)
+  const left = Math.min(x, SCREEN - width)
+  const menuRef = useRef(null)
+
+  useLayoutEffect(() => {
+    setWidth(menuRef.current.offsetWidth)
+  }, [x, items])
+
+  return (
+    <div ref={menuRef} className="menu" style={{ position: 'absolute', top: 44, left, whiteSpace: 'nowrap', padding: 8, background: '#dbeafe', color: '#111' }}>
+      {items}
+    </div>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(null)
+  const buttons = [
+    { x: 10, name: 'كشف', items: 'النهارده، بكرة' },
+    { x: 220, name: 'أشعة', items: 'بانوراما، سنة واحدة، فك كامل' },
+  ]
+  const current = buttons.find(b => b.name === open)
+
+  return (
+    <main dir="ltr" style={{ position: 'relative', width: SCREEN, height: 100, overflow: 'hidden', background: '#f8fafc' }}>
+      {buttons.map(b => (
+        <button key={b.name} style={{ position: 'absolute', top: 8, left: b.x }} onClick={() => setOpen(open === b.name ? null : b.name)}>
+          {b.name}
+        </button>
+      ))}
+      {current && <Menu x={current.x} items={current.items} />}
+    </main>
+  )
+}`,
+                  R`import { useLayoutEffect, useRef, useState } from 'react'
+
+const SCREEN = 300
+
+export function Menu({ x, items }) {
+  const menuRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const menu = menuRef.current
+    menu.style.left = Math.min(x, SCREEN - menu.offsetWidth) + 'px'
+  }, [x, items])
+
+  return (
+    <div ref={menuRef} className="menu" style={{ position: 'absolute', top: 44, left: x, whiteSpace: 'nowrap', padding: 8, background: '#dbeafe', color: '#111' }}>
+      {items}
+    </div>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(null)
+  const buttons = [
+    { x: 10, name: 'كشف', items: 'النهارده، بكرة' },
+    { x: 220, name: 'أشعة', items: 'بانوراما، سنة واحدة، فك كامل' },
+  ]
+  const current = buttons.find(b => b.name === open)
+
+  return (
+    <main dir="ltr" style={{ position: 'relative', width: SCREEN, height: 100, overflow: 'hidden', background: '#f8fafc' }}>
+      {buttons.map(b => (
+        <button key={b.name} style={{ position: 'absolute', top: 8, left: b.x }} onClick={() => setOpen(open === b.name ? null : b.name)}>
+          {b.name}
+        </button>
+      ))}
+      {current && <Menu x={current.x} items={current.items} />}
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 160 الحل App.jsx
+import { useLayoutEffect, useRef, useState } from 'react'
+
+const SCREEN = 300
+
+export function Menu({ x, items }) {
+  const [left, setLeft] = useState(x)
+  const menuRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const width = menuRef.current.offsetWidth
+    setLeft(Math.min(x, SCREEN - width))
+  }, [x, items])
+
+  return (
+    <div ref={menuRef} className="menu" style={{ position: 'absolute', top: 44, left, whiteSpace: 'nowrap', padding: 8, background: '#dbeafe', color: '#111' }}>
+      {items}
+    </div>
+  )
+}
+
+export default function App() {
+  const [open, setOpen] = useState(null)
+  const buttons = [
+    { x: 10, name: 'كشف', items: 'النهارده، بكرة' },
+    { x: 220, name: 'أشعة', items: 'بانوراما، سنة واحدة، فك كامل' },
+  ]
+  const current = buttons.find(b => b.name === open)
+
+  return (
+    <main dir="ltr" style={{ position: 'relative', width: SCREEN, height: 100, overflow: 'hidden', background: '#f8fafc' }}>
+      {buttons.map(b => (
+        <button key={b.name} style={{ position: 'absolute', top: 8, left: b.x }} onClick={() => setOpen(open === b.name ? null : b.name)}>
+          {b.name}
+        </button>
+      ))}
+      {current && <Menu x={current.x} items={current.items} />}
+    </main>
+  )
+}
+~~~
+
+- القياس والـ [[set]] خلصوا قبل ما الشاشة تترسم.
+- [[Math.min]] بتقرر في الحالتين: فيه مكان، أو مفيش.
+- **الغلطة الأولى:** تغيّر الكلمة وتسيب [[if]]. افتح «أشعة» وبعدها «كشف» من غير ما تقفل: نفس الـ component، ونفس الـ [[left]] القديمة.
+- **الغلطة التانية:** رقم بالإيد على مقاس الكلام اللي قدامك. أول كلمة أطول هتخرج.
+- لو كل اللي محتاجه «لازق في اليمين»، دي [[right: 0]] في CSS.` },
+            { lvl: "تطبيق", t: R`**الشات بيزعق في الـ Console، والعدد متأخر:** حد حط [[flushSync]] جوه effect. شيلها، والشات ينزل لآخر رسالة في نفس لحظة ظهورها، والعدد صح. (من قسم ٤)`,
+              done: R`ولا سطر أحمر، وآخر رسالة باينة من أول لحظة.`,
+              work: { react: true, h: 210, file: "App.jsx",
+                start: R`import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+const first = ['أهلًا', 'عايزة أحجز', 'لبكرة', 'الصبح', 'لو ينفع']
+
+export default function App() {
+  const [messages, setMessages] = useState(first)
+  const boxRef = useRef(null)
+  const [count, setCount] = useState(first.length)
+
+  useEffect(() => {
+    flushSync(() => setCount(messages.length))
+    boxRef.current.scrollTop = boxRef.current.scrollHeight
+  }, [messages])
+
+  return (
+    <main>
+      <h3>{count} رسايل</h3>
+      <div ref={boxRef} id="box" style={{ height: 70, overflow: 'auto', border: '1px solid #94a3b8' }}>
+        {messages.map((text, i) => <p key={i} style={{ margin: 4 }}>{text}</p>)}
+      </div>
+      <button onClick={() => setMessages([...messages, 'رد رقم ' + (messages.length + 1)])}>ابعت رد</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`٣ رسايل: ولا خطأ في الـ Console`, run: R`for (let i = 0; i < 3; i++) await click('main button'); return logs('error').length === 0 && $$('#box p').length === 8` },
+                  { say: R`العدد صح مع الرسالة، من غير رسمة زيادة`, run: R`const n = renders('App'); await click('main button'); return text('main h3').includes('6') && renders('App') === n + 1` },
+                  { say: R`نازل لآخر رسالة من أول لحظة`, run: R`const now = async (n = 6) => { for (let i = 0; i < n; i++) await Promise.resolve() }; $('main button').click(); await now(); const b = $('#box'); return $$('#box p').length === 6 && b.scrollTop > 0 && b.scrollTop + b.clientHeight >= b.scrollHeight - 2` },
+                  { say: R`والصفحة بتفتح على آخر رسالة`, run: R`const b = $('#box'); return b.scrollTop > 0 && b.scrollTop + b.clientHeight >= b.scrollHeight - 2` }
+                ],
+                bad: [
+                  { why: "نفس الكود في useLayoutEffect: لسه بيزعق", code: R`import { useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+const first = ['أهلًا', 'عايزة أحجز', 'لبكرة', 'الصبح', 'لو ينفع']
+
+export default function App() {
+  const [messages, setMessages] = useState(first)
+  const boxRef = useRef(null)
+  const [count, setCount] = useState(first.length)
+
+  useLayoutEffect(() => {
+    flushSync(() => setCount(messages.length))
+    boxRef.current.scrollTop = boxRef.current.scrollHeight
+  }, [messages])
+
+  return (
+    <main>
+      <h3>{count} رسايل</h3>
+      <div ref={boxRef} id="box" style={{ height: 70, overflow: 'auto', border: '1px solid #94a3b8' }}>
+        {messages.map((text, i) => <p key={i} style={{ margin: 4 }}>{text}</p>)}
+      </div>
+      <button onClick={() => setMessages([...messages, 'رد رقم ' + (count + 1)])}>ابعت رد</button>
+    </main>
+  )
+}` },
+                  { why: "set عادي في effect: العدد برسمة زيادة", code: R`import { useLayoutEffect, useRef, useState } from 'react'
+
+const first = ['أهلًا', 'عايزة أحجز', 'لبكرة', 'الصبح', 'لو ينفع']
+
+export default function App() {
+  const [messages, setMessages] = useState(first)
+  const boxRef = useRef(null)
+  const [count, setCount] = useState(first.length)
+
+  useLayoutEffect(() => {
+    setCount(messages.length)
+    boxRef.current.scrollTop = boxRef.current.scrollHeight
+  }, [messages])
+
+  return (
+    <main>
+      <h3>{count} رسايل</h3>
+      <div ref={boxRef} id="box" style={{ height: 70, overflow: 'auto', border: '1px solid #94a3b8' }}>
+        {messages.map((text, i) => <p key={i} style={{ margin: 4 }}>{text}</p>)}
+      </div>
+      <button onClick={() => setMessages([...messages, 'رد رقم ' + (count + 1)])}>ابعت رد</button>
+    </main>
+  )
+}` },
+                  { why: "النزول في الدوسة: لسه الرسالة مش موجودة", code: R`import { useLayoutEffect, useRef, useState } from 'react'
+
+const first = ['أهلًا', 'عايزة أحجز', 'لبكرة', 'الصبح', 'لو ينفع']
+
+export default function App() {
+  const [messages, setMessages] = useState(first)
+  const boxRef = useRef(null)
+  const count = messages.length
+
+  useLayoutEffect(() => {
+    boxRef.current.scrollTop = boxRef.current.scrollHeight
+  }, [])
+
+  return (
+    <main>
+      <h3>{count} رسايل</h3>
+      <div ref={boxRef} id="box" style={{ height: 70, overflow: 'auto', border: '1px solid #94a3b8' }}>
+        {messages.map((text, i) => <p key={i} style={{ margin: 4 }}>{text}</p>)}
+      </div>
+      <button onClick={() => {
+        setMessages([...messages, 'رد رقم ' + (count + 1)])
+        boxRef.current.scrollTop = boxRef.current.scrollHeight
+      }}>ابعت رد</button>
+    </main>
+  )
+}` },
+                  { why: "setTimeout: بينزل بعد ما ظهرت", code: R`import { useLayoutEffect, useRef, useState } from 'react'
+
+const first = ['أهلًا', 'عايزة أحجز', 'لبكرة', 'الصبح', 'لو ينفع']
+
+export default function App() {
+  const [messages, setMessages] = useState(first)
+  const boxRef = useRef(null)
+  const count = messages.length
+
+  useLayoutEffect(() => {
+    setTimeout(() => {
+      boxRef.current.scrollTop = boxRef.current.scrollHeight
+    }, 50)
+  }, [messages])
+
+  return (
+    <main>
+      <h3>{count} رسايل</h3>
+      <div ref={boxRef} id="box" style={{ height: 70, overflow: 'auto', border: '1px solid #94a3b8' }}>
+        {messages.map((text, i) => <p key={i} style={{ margin: 4 }}>{text}</p>)}
+      </div>
+      <button onClick={() => setMessages([...messages, 'رد رقم ' + (count + 1)])}>ابعت رد</button>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useEffect, useRef, useState } from 'react'
+
+const first = ['أهلًا', 'عايزة أحجز', 'لبكرة', 'الصبح', 'لو ينفع']
+
+export default function App() {
+  const [messages, setMessages] = useState(first)
+  const boxRef = useRef(null)
+  const count = messages.length
+
+  useEffect(() => {
+    boxRef.current.scrollTop = boxRef.current.scrollHeight
+  }, [messages])
+
+  return (
+    <main>
+      <h3>{count} رسايل</h3>
+      <div ref={boxRef} id="box" style={{ height: 70, overflow: 'auto', border: '1px solid #94a3b8' }}>
+        {messages.map((text, i) => <p key={i} style={{ margin: 4 }}>{text}</p>)}
+      </div>
+      <button onClick={() => setMessages([...messages, 'رد رقم ' + (count + 1)])}>ابعت رد</button>
+    </main>
+  )
+}`,
+                  R`import { useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+const first = ['أهلًا', 'عايزة أحجز', 'لبكرة', 'الصبح', 'لو ينفع']
+
+export default function App() {
+  const [messages, setMessages] = useState(first)
+  const boxRef = useRef(null)
+  const count = messages.length
+
+  useLayoutEffect(() => {
+    boxRef.current.scrollTop = boxRef.current.scrollHeight
+  }, [])
+
+  return (
+    <main>
+      <h3>{count} رسايل</h3>
+      <div ref={boxRef} id="box" style={{ height: 70, overflow: 'auto', border: '1px solid #94a3b8' }}>
+        {messages.map((text, i) => <p key={i} style={{ margin: 4 }}>{text}</p>)}
+      </div>
+      <button onClick={() => {
+        flushSync(() => setMessages([...messages, 'رد رقم ' + (count + 1)]))
+        boxRef.current.scrollTop = boxRef.current.scrollHeight
+      }}>ابعت رد</button>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 210 الحل App.jsx
+import { useLayoutEffect, useRef, useState } from 'react'
+
+const first = ['أهلًا', 'عايزة أحجز', 'لبكرة', 'الصبح', 'لو ينفع']
+
+export default function App() {
+  const [messages, setMessages] = useState(first)
+  const boxRef = useRef(null)
+  const count = messages.length
+
+  useLayoutEffect(() => {
+    boxRef.current.scrollTop = boxRef.current.scrollHeight
+  }, [messages])
+
+  return (
+    <main>
+      <h3>{count} رسايل</h3>
+      <div ref={boxRef} id="box" style={{ height: 70, overflow: 'auto', border: '1px solid #94a3b8' }}>
+        {messages.map((text, i) => <p key={i} style={{ margin: 4 }}>{text}</p>)}
+      </div>
+      <button onClick={() => setMessages([...messages, 'رد رقم ' + (count + 1)])}>ابعت رد</button>
+    </main>
+  )
+}
+~~~
+
+- العدد بيتحسب، فمبقاش محتاج [[flushSync]] ولا state.
+- النزول محتاج الرسالة تبقى في الصفحة: effect. و layout عشان محدش يشوف الشات قبل ما ينزل.
+- [[useEffect]] هنا نجحت في الشروط برضه، لأن السبب دوسة والسطر مفيهوش [[set]]: بيشتغل قبل الـ paint (قسم ٢). لو الرسالة جاية من السيرفر، مفيش وعد.
+- **الغلطة الأولى:** تنقل الكود بـ [[flushSync]] بتاعته لـ [[useLayoutEffect]]. نفس الرفض.
+- **الغلطة التانية:** تنزّل في الدوسة من غير [[flushSync]]. الرسالة لسه مترسمتش، فبتنزل للي قبلها.` },
+            { lvl: "تحدي", t: R`**خانة بتكبر مع الكلام:** ارتفاعها دايمًا على قد السطور، وتصغر لما تمسح. من غير scroll جواها، ومن غير state زيادة. (من قسم ١ و ٣)`,
+              done: R`٥ سطور: الخمسة باينين. امسح: سطر واحد. ومفيش لحظة الكلام فيها مقصوص.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [text, setText] = useState('')
+  const areaRef = useRef(null)
+
+  return (
+    <main>
+      <textarea
+        ref={areaRef}
+        aria-label="شكوى"
+        rows={1}
+        value={text}
+        onChange={e => setText(e.target.value)}
+        style={{ width: 220, padding: 6, border: 0, outline: '1px solid #64748b', font: '16px/24px sans-serif', resize: 'none', overflow: 'hidden' }}
+      />
+      <p><button onClick={() => setText('')}>امسح</button></p>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`٥ سطور: كلهم باينين`, run: R`await type('main textarea', '1\n2\n3\n4\n5'); const a = $('main textarea'); return a.clientHeight >= 125 && a.clientHeight <= 150 && a.scrollHeight <= a.clientHeight + 1` },
+                  { say: R`رجعت سطر: صغرت`, run: R`await type('main textarea', '1\n2\n3\n4\n5'); await type('main textarea', '1'); return $('main textarea').clientHeight <= 45` },
+                  { say: R`«امسح»: سطر واحد`, run: R`await type('main textarea', '1\n2\n3\n4'); await click('main button'); const a = $('main textarea'); return a.value === '' && a.clientHeight <= 45` },
+                  { say: R`من أول لحظة: مفيش كلام مقصوص`, run: R`const now = async (n = 6) => { for (let i = 0; i < n; i++) await Promise.resolve() }; const a = $('main textarea'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(a, '1\n2\n3\n4\n5\n6'); a.dispatchEvent(new Event('input', { bubbles: true })); await now(); return a.clientHeight >= 150` },
+                  { say: R`كلام طويل من غير Enter`, run: R`await type('main textarea', 'عايز أغيّر ميعاد الكشف بتاع بكرة لأي يوم بعد العيد لو فيه مكان فاضي الصبح'); const a = $('main textarea'); return a.clientHeight >= 55 && a.scrollHeight <= a.clientHeight + 1` }
+                ],
+                bad: [
+                  { why: "من غير auto: بتكبر ومبتصغرش", code: R`import { useLayoutEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [text, setText] = useState('')
+  const areaRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const area = areaRef.current
+    area.style.height = area.scrollHeight + 'px'
+  }, [text])
+
+  return (
+    <main>
+      <textarea
+        ref={areaRef}
+        aria-label="شكوى"
+        rows={1}
+        value={text}
+        onChange={e => setText(e.target.value)}
+        style={{ width: 220, padding: 6, border: 0, outline: '1px solid #64748b', font: '16px/24px sans-serif', resize: 'none', overflow: 'hidden' }}
+      />
+      <p><button onClick={() => setText('')}>امسح</button></p>
+    </main>
+  )
+}` },
+                  { why: "بيعدّ سطور Enter بس", code: R`import { useLayoutEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [text, setText] = useState('')
+  const areaRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const area = areaRef.current
+    area.style.height = text.split('\n').length * 24 + 12 + 'px'
+  }, [text])
+
+  return (
+    <main>
+      <textarea
+        ref={areaRef}
+        aria-label="شكوى"
+        rows={1}
+        value={text}
+        onChange={e => setText(e.target.value)}
+        style={{ width: 220, padding: 6, border: 0, outline: '1px solid #64748b', font: '16px/24px sans-serif', resize: 'none', overflow: 'hidden' }}
+      />
+      <p><button onClick={() => setText('')}>امسح</button></p>
+    </main>
+  )
+}` },
+                  { why: "مرة واحدة لما الصفحة تفتح", code: R`import { useLayoutEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [text, setText] = useState('')
+  const areaRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const area = areaRef.current
+    area.style.height = 'auto'
+    area.style.height = area.scrollHeight + 'px'
+  }, [])
+
+  return (
+    <main>
+      <textarea
+        ref={areaRef}
+        aria-label="شكوى"
+        rows={1}
+        value={text}
+        onChange={e => setText(e.target.value)}
+        style={{ width: 220, padding: 6, border: 0, outline: '1px solid #64748b', font: '16px/24px sans-serif', resize: 'none', overflow: 'hidden' }}
+      />
+      <p><button onClick={() => setText('')}>امسح</button></p>
+    </main>
+  )
+}` },
+                  { why: "بعد شوية: الكلام مقصوص لحظة", code: R`import { useLayoutEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [text, setText] = useState('')
+  const areaRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const area = areaRef.current
+    setTimeout(() => {
+      area.style.height = 'auto'
+      area.style.height = area.scrollHeight + 'px'
+    }, 30)
+  }, [text])
+
+  return (
+    <main>
+      <textarea
+        ref={areaRef}
+        aria-label="شكوى"
+        rows={1}
+        value={text}
+        onChange={e => setText(e.target.value)}
+        style={{ width: 220, padding: 6, border: 0, outline: '1px solid #64748b', font: '16px/24px sans-serif', resize: 'none', overflow: 'hidden' }}
+      />
+      <p><button onClick={() => setText('')}>امسح</button></p>
+    </main>
+  )
+}` }
+                ],
+                also: [R`import { useRef, useState } from 'react'
+
+export default function App() {
+  const [text, setText] = useState('')
+  const areaRef = useRef(null)
+
+  return (
+    <main>
+      <textarea
+        ref={areaRef}
+        aria-label="شكوى"
+        rows={1}
+        value={text}
+        onChange={e => setText(e.target.value)}
+        style={{ width: 220, padding: 6, border: 0, outline: '1px solid #64748b', font: '16px/24px sans-serif', resize: 'none', overflow: 'hidden', fieldSizing: 'content' }}
+      />
+      <p><button onClick={() => setText('')}>امسح</button></p>
+    </main>
+  )
+}`,
+                  R`import { useLayoutEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [text, setText] = useState('')
+  const areaRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const area = areaRef.current
+    area.style.height = '0px'
+    area.style.height = area.scrollHeight + 'px'
+  }, [text])
+
+  return (
+    <main>
+      <textarea
+        ref={areaRef}
+        aria-label="شكوى"
+        rows={1}
+        value={text}
+        onChange={e => setText(e.target.value)}
+        style={{ width: 220, padding: 6, border: 0, outline: '1px solid #64748b', font: '16px/24px sans-serif', resize: 'none', overflow: 'hidden' }}
+      />
+      <p><button onClick={() => setText('')}>امسح</button></p>
+    </main>
+  )
+}`]
+              },
+              sol: R`~~~react 220 الحل App.jsx
+import { useLayoutEffect, useRef, useState } from 'react'
+
+export default function App() {
+  const [text, setText] = useState('')
+  const areaRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const area = areaRef.current
+    area.style.height = 'auto'
+    area.style.height = area.scrollHeight + 'px'
+  }, [text])
+
+  return (
+    <main>
+      <textarea
+        ref={areaRef}
+        aria-label="شكوى"
+        rows={1}
+        value={text}
+        onChange={e => setText(e.target.value)}
+        style={{ width: 220, padding: 6, border: 0, outline: '1px solid #64748b', font: '16px/24px sans-serif', resize: 'none', overflow: 'hidden' }}
+      />
+      <p><button onClick={() => setText('')}>امسح</button></p>
+    </main>
+  )
+}
+~~~
+
+- [[auto]] الأول ترجّعها لسطر، وبعدها [[scrollHeight]] تقول الكلام محتاج كام. الاتنين قبل الـ paint، فمحدش بيشوف الرجوع.
+- من غير state: بنكتب في الـ style على طول، ومفيش رسمة تانية.
+- **الغلطة الأولى:** من غير [[auto]]. [[scrollHeight]] مبتقلّش عن الارتفاع الحالي، فالخانة بتكبر بس.
+- **الغلطة التانية:** تعدّ الـ [[\n]]. الكلام الطويل بينزل سطر من غير Enter.
+- Chrome بيعملها بـ CSS لوحده: [[fieldSizing: 'content']] في الـ style. جربناها في 159 ومقبولة هنا. قبل ما تعتمد عليها بص على دعم باقي المتصفحات.` }
+          ],
+          sol: R`بـ [[useEffect]] الاسم الطويل بيبان كبير ومقصوص، وبيصغر قدامك: سجّلنا من ٣ لـ ١١ مقاس مختلف في الفريمات. بـ [[useLayoutEffect]] مقاس واحد من أول فريم، مع إن الـ component اترسم نفس عدد المرات.`,
+          ref: [{ t: "React: useLayoutEffect", url: "https://react.dev/reference/react/useLayoutEffect" }, { t: "React: useInsertionEffect", url: "https://react.dev/reference/react/useInsertionEffect" }, { t: "React: flushSync", url: "https://react.dev/reference/react-dom/flushSync" }]
         }
       ]
     }
