@@ -499,7 +499,7 @@ mark.closed { background: #fbe1dd; color: #8c2b1f; }
 **الغلطات:** تنادي [[createRoot]] جوه [[draw]]: تحذير كل ثانيتين إن العنصر معموله root قبل كده. وتخلّي الـ component نفسه ينقّص [[ahead]] وهو بيترسم: ESLint هيمسكها.
 
 **اتقاس إزاي:** سبناها أكتر من ٨ ثواني، والنص بقى «دورك دلوقتي، اتفضل» والعنوان وفقرة التأخير زي ما هما، وعلى 390 مفيش scroll أفقي.` },
-        { lvl: "كبير", dir: "dork", t: R`«دورك»: الصفحة التعريفية، منشورة على لينك`, what: R`أول نسخة من تطبيق الكورس، وفولدر [[dork]] بيتعمل هنا لأول مرة وهيفضل معاك لآخر الكورس. صفحة فيها: رأس بلوجو SVG وروابط للأقسام، ومقدمة فيها تذكرة بمثال، و ٣ خطوات «بيشتغل إزاي»، و ٤ خدمات، و ٣ فروع واحد منهم مليان، و footer. انسخ [[ServiceCard]] و [[Section]] و [[format.ts]] من فولدر [[branch-page]]، وكارت الفرع من [[branch-card]] وخلّيه بـ props. وبعدين [[base]] و workflow وانشرها على GitHub Pages. ده بيجمع الوحدة كلها.`, done: R`[[npm run check]] بيعدّي (lint و Prettier و build)، والصفحة على [[localhost:4173/dork/]] كل طلباتها 200، وعلى 360 مفيش scroll أفقي، وبالكيبورد توصل لكل لينك وتشوف انت فين. وبعد النشر: لينك فتحته من موبايلك وبعته لحد.`, ext: R`غيّر الاسم والألوان والفروع لحاجة تعرفها. زوّد قسم أسئلة شائعة بـ [[<details>]]، وصورة بـ [[import]]، وتأكد إن الاتنين شغالين تحت المسار الفرعي.`, sol: R`**شجرة الملفات** (اللي مش مذكور جاي من القالب زي ما هو):
+        { lvl: "كبير", dir: "dork", t: R`«دورك»: الصفحة التعريفية، منشورة على لينك`, what: R`أول نسخة من تطبيق الكورس، وفولدر [[dork]] بيتعمل هنا لأول مرة وهيفضل معاك لآخر الكورس. صفحة فيها: رأس بلوجو SVG وروابط للأقسام، ومقدمة فيها تذكرة بمثال، و ٣ خطوات «بيشتغل إزاي»، و ٤ خدمات، و ٣ فروع واحد منهم مليان، و footer. انسخ [[ServiceCard]] و [[Section]] و [[format.ts]] من فولدر [[branch-page]]، وكارت الفرع من [[branch-card]] وخلّيه بـ props. قبل ما تبدأ سطّب Prettier واعمل [[.prettierrc]] و script اسمه [[check]]، زي درس «VS Code و ESLint و DevTools». وفي الآخر [[base]] و workflow وانشرها على GitHub Pages. ده بيجمع الوحدة كلها.`, done: R`[[npm run check]] بيعدّي (lint و Prettier و build)، والصفحة على [[localhost:4173/dork/]] كل طلباتها 200، وعلى 360 مفيش scroll أفقي، وبالكيبورد توصل لكل لينك وتشوف انت فين. وبعد النشر: لينك فتحته من موبايلك وبعته لحد.`, ext: R`غيّر الاسم والألوان والفروع لحاجة تعرفها. زوّد قسم أسئلة شائعة بـ [[<details>]]، وصورة بـ [[import]]، وتأكد إن الاتنين شغالين تحت المسار الفرعي.`, sol: R`**شجرة الملفات** (اللي مش مذكور جاي من القالب زي ما هو):
 
 ~~~text dork
 .github/workflows/deploy.yml   النشر مع كل push
@@ -1041,7 +1041,7 @@ export default function App() {
 
 ٣ أماكن، يعني **٣ سطور تعديل** في [[show]]. افتح «عدّل وجرّب» وامسح السطر الأخير منهم، ودوس الزرار: العنوان بقى د. كريم والزرار لسه «احجز مع د. سلمى». مفيش error، والشاشة فيها اسمين.
 
-نفس الكارت بـ React، وبنفس الـ CSS. ركّز في [[DoctorCard]] بس: الاسم متغير، ومحطوط في مكانه في التلات أماكن.
+نفس الكارت بـ React، وبنفس الـ CSS. ركّز في [[DoctorCard]] بس: الاسم متغير، ومحطوط في مكانه في التلات أماكن. ([[class]] هنا بتتكتب [[className]]، والسبب في درس «JSX».)
 
 ~~~react 230 بـ React: دوس «غيّر الدكتور» main.jsx
 import { createRoot } from 'react-dom/client';
@@ -1658,7 +1658,7 @@ npm install
 npm run dev
 npm run build
 npm run preview`,
-          try: R`المشروع لسه بصفحة القالب. شغّل [[npm run dev]]، ودوس على زرار العدّاد ٣ مرات، وبعدين غيّر [[Get started]] في [[src/App.tsx]] واحفظ. توقّع قبلها: الرقم هيفضل ولا يرجع صفر؟`,
+          try: R`في [[react-lab]] بعد ما نضّفته: شغّل [[npm run dev]]، وفي الـ Console اكتب [[window.mark = 1]]. غيّر الاسم في [[src/App.tsx]] واحفظ، واكتب [[window.mark]]. وبعدين غيّر [[<title>]] في [[index.html]] واحفظ، واكتبها تاني. قبل كل مرة توقّع: العلامة لسه موجودة، ولا الصفحة اتحمّلت من الأول؟`,
           deep: {
             why: R`المتصفح مبيقراش JSX ولا TypeScript. محتاج أداة تحوّل الكود وانت بتكتب، وتجمّعه في ملفات صغيرة للإنتاج. Vite بيعمل الاتنين بأقل إعدادات. (كان فيه أداة قبله اسمها Create React App، واتوقفت رسميًا في ٢٠٢٥، فلو لقيت شرح بيبدأ بيها عدّيه.)`,
             how: R`في التطوير كل ملف بيتبعت للمتصفح لوحده وقت ما يطلبه. ولما تحفظ، Vite بيبعت الملف اللي اتغيّر بس (اسمها HMR)، و Fast Refresh بيبدّل كود الـ component ويحافظ على اللي المستخدم عمله. وفي الـ build كله بيتجمّع ويتصغّر في [[dist]].
@@ -1683,7 +1683,7 @@ Uncaught SyntaxError: Unexpected token '<'
 
 ### الأول: TypeScript في سطرين
 
-القالب اللي هنستخدمه اسمه [[react-ts]]. [[ts]] يعني **TypeScript**: JavaScript زائد **أنواع**. النوع كلام زي [[name: string]]، معناه «دي لازم تبقى نص»، والمحرر بيستخدمه يعلّم على الغلط وانت بتكتب، وبيتشال كله قبل المتصفح. ملف فيه JSX وأنواع امتداده [[.tsx]]. أي كود من اللي فات بيشتغل فيه زي ما هو، وهتكتب أول نوع بإيدك في درس «props».
+القالب اللي هنستخدمه اسمه [[react-ts]]. [[ts]] يعني **TypeScript**: JavaScript زائد **أنواع**. النوع كلام زي [[name: string]]، معناه «دي لازم تبقى نص»، والمحرر بيستخدمه يعلّم على الغلط وانت بتكتب، وبيتشال كله قبل المتصفح. ملف فيه JSX وأنواع امتداده [[.tsx]]. وهتكتب أول نوع بإيدك في درس «props».
 
 ### الأمر
 
@@ -1743,7 +1743,9 @@ npm run dev
 
 افتح اللينك. دي صفحة القالب، والترمنال مشغول بيها طول ما هي شغالة، و [[Ctrl+C]] بيقفلها. لو 5173 مشغول Vite بياخد رقم تاني، فاقرا الرقم اللي كتبه.
 
-> **على ويندوز وطلع [[npm.ps1 cannot be loaded because running scripts is disabled]]؟** دي PowerShell قافلة السكربتات على جهازك، مش غلطة في npm. الحل في درس «ExecutionPolicy» في كورس PowerShell.
+**جرّبها وهي لسه زي ما جت:** دوس زرار العدّاد ٣ مرات، وبعدين غيّر [[Get started]] في [[src/App.tsx]] واحفظ. الكلمة اتغيرت من غير reload، والعدّاد **فضل ٣**. ده اسمه **Fast Refresh**: بيبدّل كود الـ component ويحافظ على اللي المستخدم عمله.
+
+> **على ويندوز وطلع [[npm.ps1 cannot be loaded]]؟** PowerShell قافلة السكربتات على جهازك. الحل في درس «ExecutionPolicy» في كورس PowerShell.
 
 ---
 
@@ -1882,7 +1884,7 @@ createRoot(document.getElementById('root')).render(<App />);
 npx vite
 ~~~
 
-واشتغلت. لاحظ إن [[index.html]] في فولدر المشروع نفسه مش جوه [[public]]: Vite بيبدأ منه، ويمشي ورا الـ [[<script>]] لباقي الملفات. والـ [[/]] في أول المسار معناها الفولدر اللي شغّلت منه [[vite]] (اسمه root المشروع). يبقى باقي ملفات القالب بتزوّد إيه؟
+واشتغلت. Vite بيبدأ من [[index.html]]، ويمشي ورا الـ [[<script>]] لباقي الملفات. والـ [[/]] في أول المسار معناها الفولدر اللي شغّلت منه [[vite]] (اسمه root المشروع). يبقى باقي ملفات القالب بتزوّد إيه؟
 
 | الملف | من غيره إيه اللي يحصل؟ |
 |---|---|
@@ -1890,7 +1892,7 @@ npx vite
 | [[tsconfig*.json]] | تكتب [[.jsx]] ومفيش فحص أنواع |
 | [[eslint.config.js]] | محدش يقولك إنك كسرت قاعدة من قواعد React |
 
-الأول قسناه: عدّاد وصل [[2]]، وغيّرنا كلمة وحفظنا. من غير الـ plugin رجع [[0]]، ومعاه فضل [[2]]. ده اسمه **Fast Refresh**.
+الأول قسناه: عدّاد وصل [[2]]، وغيّرنا كلمة وحفظنا. من غير الـ plugin رجع [[0]]، ومعاه فضل [[2]]. الـ plugin هو اللي بيعمل Fast Refresh.
 
 خلّصت التجربة: [[Ctrl+C]]، وارجع بـ [[cd ../react-lab]]، وامسح فولدر [[by-hand]].
 
@@ -1903,7 +1905,7 @@ npx vite
 - **المكتبات** (React وأخواتها) نادر ما تتغيّر: بتتجهّز مرة وتتخزّن في [[node_modules/.vite/deps]].
 - **كودك** بيتغيّر كل دقيقة: كل ملف بيتحوّل ويتبعت وقت ما المتصفح يطلبه.
 
-شفناها في تاب Network على صفحة القالب: [[npm run dev]] عملت **٢١ طلب**، منهم [[/src/main.tsx]] و [[/src/App.tsx]] لوحدهم. ونفس الصفحة من [[dist]] عملت **٨** بس. وده جواب «ليه نعمل build طالما التطوير شغال؟»: ملفات كتير على جهازك مش مشكلة، بس على موبايل بشبكة ضعيفة كل import جوه import رحلة زيادة للسيرفر.
+شفناها في تاب Network على صفحة القالب: [[npm run dev]] عملت **٢١ طلب**، منهم [[/src/main.tsx]] و [[/src/App.tsx]] لوحدهم. ونفس الصفحة من [[dist]] عملت **٨** بس. عشان كده فيه build: ملفات كتير على جهازك مش مشكلة، بس على موبايل بشبكة ضعيفة كل import جوه import رحلة زيادة للسيرفر.
 
 ---
 
@@ -2047,7 +2049,9 @@ npm run preview    3 طلبات  /  و /assets/index-B0BAS2hg.js و /favicon.svg
 - في (٢) اقرا آخر حتة في الرسالة: المسار. أغلب رسايل الترمنال فيها **فين** قبل **إيه**.
 - **الغلطة الشائعة** في (٢): تكتب [[npm install]] في الفولدر الغلط، فيتعمل [[node_modules]] و [[package.json]] في مكان مش مشروع أصلًا. امسحهم.` }
           ],
-          sol: R`أول ما تحفظ الكلمة بتتغير في المتصفح من غير reload، والعدّاد **فضل ٣**: ده Fast Refresh.`,
+          sol: R`بعد [[App.tsx]]: الاسم اتغير، و [[window.mark]] لسه [[1]]. الصفحة متحمّلتش من الأول، Vite بعت الملف ده بس.
+
+بعد [[index.html]]: العنوان اتغير، و [[window.mark]] بقت [[undefined]]. ده ملف الصفحة نفسها مش component، فالحل الوحيد reload كامل، وأي حاجة كنت كاتبها في الصفحة راحت.`,
           ref: [{ t: "Vite: Getting Started", url: "https://vite.dev/guide/" }, { t: "Vite: Why Vite", url: "https://vite.dev/guide/why" }, { t: "Vite: Troubleshooting (CORS error on file://)", url: "https://vite.dev/guide/troubleshooting#built-file-does-not-work-because-of-cors-error" }, { t: "Vite: Env Variables and Modes", url: "https://vite.dev/guide/env-and-mode" }, { t: "React Compiler: Introduction", url: "https://react.dev/learn/react-compiler/introduction" }, { t: "React blog: Sunsetting Create React App", url: "https://react.dev/blog/2025/02/14/sunsetting-create-react-app" }],
           ci: [
             { os: ['ubuntu'], sh: 'bash', timeout: 300, run: R`cd "$(mktemp -d)" && npm create vite@latest react-lab -- --template react-ts --eslint --no-interactive >/dev/null && cd react-lab && npm install >/dev/null 2>&1 && npm run build && ls dist && grep -o 'type="module" crossorigin' dist/index.html`, expect: ['modules transformed', 'index.html', 'type="module" crossorigin'] }
@@ -2601,7 +2605,7 @@ React بتقسم بطريقة تانية: **زرار الحجز لوحده** (ش
 Help: Did you want a JSX fragment $__bt<>...</>$__bt?
 ~~~
 
-[[Adjacent]] يعني جنب بعض. [[return]] بترجّع **قيمة واحدة**. فلفّهم في عنصر ليه معنى زي [[<section>]]، أو في [[<>...</>]] (اسمه **Fragment**) لو مش عايز عنصر زيادة في الصفحة. احنا هنلفّ بـ [[<section class="branch" style="border: 1px solid teal; padding: 12px">]].
+[[Adjacent]] يعني جنب بعض. [[return]] بترجّع **قيمة واحدة**. فلفّهم في عنصر ليه معنى زي [[<section>]]، أو في [[<>...</>]] (اسمه **Fragment**) لو مش عايز عنصر زيادة في الصفحة. احنا هنلفّ بـ [[<section class="branch">]].
 
 ### القاعدة ٢: كل tag لازم يتقفل
 
@@ -2625,17 +2629,17 @@ Invalid DOM property $__btstroke-linecap$__bt. Did you mean $__btstrokeLinecap$_
 
 الـ attributes بتبقى **أسامي خانات في object**. والاسم ده مينفعش فيه شرطة، و [[class]] و [[for]] كلمتين محجوزين في JavaScript. والرسالة كاتبالك الاسم الصح، فانسخه.
 
-والغريب إن الصفحة طلعت صح برضه. متسيبهاش: [[npm run build]] بيقع عليها ([[Property 'class' does not exist on type ... Did you mean 'className'?]]).
+والغريب إن الكارت ظهر سليم برضه. متسيبهاش: [[npm run build]] بيقع عليها ([[Property 'class' does not exist on type ... Did you mean 'className'?]]).
 
 ### والـ [[style]] مش نص
 
-الرسالة السادسة وقّعت الصفحة خالص:
+الكارت محتاج إطار، فكتبناه زي HTML: [[<section className="branch" style="border: 1px solid teal; padding: 12px">]]. الرسالة دي مش زي اللي فاتت: الكارت كله اختفى.
 
 ~~~text الـ Console
 The $__btstyle$__bt prop expects a mapping from style properties to values, not a string. For example, style={{marginRight: spacing + 'em'}} when using JSX.
 ~~~
 
-[[style]] بتاخد object. وده الكارت بعد ما بقى صفر رسايل:
+[[style]] بتاخد object. وده الكارت والـ Console فاضي:
 
 ~~~react 190 كارت الفرع: JSX App.jsx
 export default function App() {
@@ -3819,7 +3823,7 @@ React قافلة الـ object، بس **في التطوير بس**: نسخة إ�
 
 ---
 
-## ٥. تعدّي الـ props بالجملة: [[{...props}]]
+## ٥. تعدّي الـ props بالجملة (spread)
 
 component بيلف واحد تاني وبيعدّيله كل اللي جاله:
 
@@ -5158,7 +5162,7 @@ export default function App() {
             why: R`ملف فيه ٤٠٠ سطر و ١٢ component محدش بيلاقي فيه حاجة، واتنين بيعدّلوا فيه في نفس الوقت بيتخانقوا في Git. لما كل component في ملفه بتفتح اللي عايزه بالاسم، وتستخدمه في صفحة تانية بسطر واحد.`,
             how: R`كل ملف [[.tsx]] هو module: اللي جواه خاص بيه إلا اللي عليه [[export]]. و [[default]] في الحقيقة export اسمه [[default]]، عشان كده بتختار انت الاسم وانت بتستورد. والملف بيتنفّذ **مرة واحدة** مهما اتستورد من كام مكان، لكن الـ component اللي جواه بيتنادى مع كل استخدام.`,
             when: R`لما الـ component يتستخدم في مكان تاني، أو لما الملف يبقى تقيل عليك وانت بتدوّر فيه.`,
-            mistakes: R`تخلط نوعين الـ export (قسم ٤). وتكتب اسم الملف بحرف مختلف: شغال عندك وبيقع يوم النشر (قسم ٥). وتنسى [[./]] في أول المسار، فأداة الـ build تدوّر على باكدج في [[node_modules]]. وتكتب [[export default () => <div />]] من غير اسم، فمش هتعرف مين ده في DevTools ولا في رسايل الـ error.`
+            mistakes: R`تخلط نوعين الـ export (قسم ٤). وتكتب اسم الملف بحرف مختلف: شغال عندك وبيقع يوم النشر («للرجوع»). وتنسى [[./]] في أول المسار، فأداة الـ build تدوّر على باكدج في [[node_modules]]. وتكتب [[export default () => <div />]] من غير اسم، فمش هتعرف مين ده في DevTools ولا في رسايل الـ error.`
           },
           teach: R`## المشكلة: كله في [[App.tsx]]
 
@@ -5279,36 +5283,6 @@ error TS2613: Module '".../BranchCard"' has no default export. Did you mean to u
 
 التلاتة بيقولوا «الملف مفيهوش default»، و TypeScript بس هو اللي كتبلك السطر الصح. الحل دايمًا نفس السؤال: **افتح الملف وشوف [[export]] مكتوبة إزاي**، وغيّر الاستيراد زيها.
 
-### نفس الغلطة بوش تاني: Element type is invalid
-
-لو الـ component وصل [[undefined]] من طريق تاني (خانة في object مش موجودة مثلًا)، الملفات بتتحمّل عادي و React هي اللي بتقع وقت الرسم:
-
-~~~react 170 crash App.jsx
-import { ClinicCard, SalonCard } from './cards';
-
-const cards = { clinic: ClinicCard, salon: SalonCard };
-const Card = cards['clinc'];   // حرف ناقص
-
-export default function App() {
-  return <Card />;
-}
-//// cards.jsx
-export function ClinicCard() {
-  return <h3>عيادة النخيل</h3>;
-}
-export function SalonCard() {
-  return <h3>صالون ورد</h3>;
-}
-~~~
-
-~~~text الـ Console
-Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports.
-
-Check the render method of $__btApp$__bt.
-~~~
-
-اقرا آخر سطرين: [[got: undefined]] يعني المتغير فاضي، و [[Check the render method of $__btApp$__bt]] بيقولك مين اللي بيستخدمه.
-
 ---
 
 ## ٥. تقسّم إمتى وإزاي
@@ -5318,13 +5292,7 @@ Check the render method of $__btApp$__bt.
 - **component واحد أساسي في الملف**، ومعاه الصغيرين اللي محدش غيره بيستخدمهم.
 - **الداتا والدوال برّه:** [[format.ts]] و [[data.ts]]. تختبرهم وتستخدمهم من غير React.
 
-### الفخ اللي بيبان يوم النشر: حرف صغير بدل كبير
-
-الملف [[BranchCard.tsx]]، والاستيراد مكتوب [['./components/branchCard']]. على ويندوز وماك نظام الملفات مش بيفرّق بين الكبير والصغير، فـ [[vite build]] عدّى عندنا من غير كلمة. على Linux (وده اللي سيرفرات البناء شغالة عليه) دول اسمين مختلفين، فالملف «مش موجود»، والنشر يقع بعد ما كان كله شغال عندك. مين بيمسكها بدري؟ [[tsc]]، وعشان كده [[npm run build]] بيشغّله الأول:
-
-~~~text tsc
-error TS1261: Already included file name '.../components/branchCard.tsx' differs from file name '.../components/BranchCard.tsx' only in casing.
-~~~
+وفخ واحد بيبان يوم النشر بس: حرف صغير بدل كبير في اسم الملف. التمرين الأخير عليه، وتفصيله في «للرجوع».
 
 ---
 
@@ -5455,7 +5423,49 @@ main.tsx
 | [[export]] بالاسم | أي عدد، وبيتستورد بين [[{ }]] وبنفس الاسم |
 | [[does not provide an export named]] | خلطت بينهم. افتح الملف وشوف [[export]] مكتوبة إزاي |
 | شجرة الـ render | components: للسرعة وتتبّع البيانات |
-| شجرة الملفات | modules: لحجم اللي بيوصل للزائر |`,
+| شجرة الملفات | modules: لحجم اللي بيوصل للزائر |
+
+---
+
+## للرجوع: حرف صغير بدل كبير، و Element type is invalid
+
+### حرف صغير بدل كبير
+
+الملف [[BranchCard.tsx]]، والاستيراد مكتوب [['./components/branchCard']]. على ويندوز وماك نظام الملفات مش بيفرّق بين الكبير والصغير، فـ [[vite build]] عدّى عندنا من غير كلمة. على Linux (وده اللي سيرفرات البناء شغالة عليه) دول اسمين مختلفين، فالملف «مش موجود»، والنشر يقع بعد ما كان كله شغال عندك. مين بيمسكها بدري؟ [[tsc]]، وعشان كده [[npm run build]] بيشغّله الأول:
+
+~~~text tsc
+error TS1261: Already included file name '.../components/branchCard.tsx' differs from file name '.../components/BranchCard.tsx' only in casing.
+~~~
+
+### Element type is invalid
+
+نفس الغلطة بوش تاني. لو الـ component وصل [[undefined]] من طريق تاني (خانة في object مش موجودة مثلًا)، الملفات بتتحمّل عادي و React هي اللي بتقع وقت الرسم:
+
+~~~react 170 crash App.jsx
+import { ClinicCard, SalonCard } from './cards';
+
+const cards = { clinic: ClinicCard, salon: SalonCard };
+const Card = cards['clinc'];   // حرف ناقص
+
+export default function App() {
+  return <Card />;
+}
+//// cards.jsx
+export function ClinicCard() {
+  return <h3>عيادة النخيل</h3>;
+}
+export function SalonCard() {
+  return <h3>صالون ورد</h3>;
+}
+~~~
+
+~~~text الـ Console
+Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined. You likely forgot to export your component from the file it's defined in, or you might have mixed up default and named imports.
+
+Check the render method of $__btApp$__bt.
+~~~
+
+اقرا آخر سطرين: [[got: undefined]] يعني المتغير فاضي، و [[Check the render method of $__btApp$__bt]] بيقولك مين اللي بيستخدمه.`,
           lines: [
             R`بيعرّف [[Header]] وبيطلّعه كـ default: الحاجة الأساسية في الملف. اللي بيستورده يكتبه من غير أقواس.`,
             R`الشكل اللي بيرجّعه. الـ component نفسه متغيرش عن لو كان في [[App.tsx]]: النقل مبيغيّرش الكود.`,
@@ -5755,7 +5765,7 @@ export default function Footer() { console.log('Footer'); return <footer>دور�
 - [[Footer]] بيستورده ويرسمه [[Page]] نفسه، فمكانه واحد في الشجرتين.
 - [[Stat]] و [[StatRow]] مكتوبين في [[App.jsx]]، بس وصلوا لـ [[Page]] في [[children]]. فالملف تحت [[App]]، والـ component تحت [[Page]].
 - **الغلطة الشائعة:** تعدّ [[Stat]] مرة واحدة في شجرة الـ render. كل استخدام node.` },
-            { lvl: "تحدي", t: R`**بيشتغل عندك وبيقع في النشر:** زميلك على ويندوز رفع التعديل بعد ما جرّب [[npm run dev]] بس، والـ CI (على Linux) وقف في [[npm run build]] بـ [[TS2307: Cannot find module './components/header' or its corresponding type declarations]]. الملف موجود وهو شايفه. اكتب السبب، وأمر Git يثبتلك الاسم المتسجّل، والتصليح، وسطر واحد يمنعها تتكرر. (من قسم ٥)`,
+            { lvl: "تحدي", t: R`**بيشتغل عندك وبيقع في النشر:** زميلك على ويندوز رفع التعديل بعد ما جرّب [[npm run dev]] بس، والـ CI (على Linux) وقف في [[npm run build]] بـ [[TS2307: Cannot find module './components/header' or its corresponding type declarations]]. الملف موجود وهو شايفه. اكتب السبب، وأمر Git يثبتلك الاسم المتسجّل، والتصليح، وسطر واحد يمنعها تتكرر. (من «للرجوع» في آخر الدرس)`,
               done: R`السبب من جملة واحدة، والأمر بيطبع الاسم بحروفه، والمنع حاجة بتشتغل لوحدها مش «ناخد بالنا».`,
               sol: R`**السبب:** الملف اسمه [[Header.tsx]] والاستيراد مكتوب [[header]]. ويندوز شايفهم واحد، و Linux لأ.
 
@@ -5974,18 +5984,9 @@ React بنت وصف جديد كامل، وقارنته باللي مرسوم، �
 
 ---
 
-## ٥. الواجهة كاملة
+## ٥. خيار واحد هتحتاجه، وتوقيت
 
-### [[createRoot(domNode, options?)]]
-
-| الخيار | بيعمل إيه |
-|---|---|
-| [[onUncaughtError]] | دالة بتتنادى لما component يقع ومفيش Error Boundary مسكه |
-| [[onCaughtError]] | لما Error Boundary يمسكه |
-| [[onRecoverableError]] | لما React تلاقي مشكلة وتصلّحها لوحدها |
-| [[identifierPrefix]] | بادئة للـ ids اللي [[useId]] بتعملها، عشان لو فيه كذا root في الصفحة ميتخبطوش |
-
-الأول هو اللي هتحتاجه: تبعت أخطاء الزوار لمكان تشوفها فيه.
+**لما component يقع عند زائر**، انت مش شايف الـ Console بتاعه. [[createRoot]] بتاخد خيارات، وأهمهم دالة بتتنادى ساعتها:
 
 ~~~tsx src/main.tsx
 const root = createRoot(container, {
@@ -5998,12 +5999,7 @@ const root = createRoot(container, {
 
 ([[sendToServer]] دالة انت بتكتبها، و [[componentStack]] بيقول مين وقع وهو جوه مين.) وسطر [[console.error]] مهم: انت بتستبدل التسجيل العادي، ومن غيره الغلطة مبتظهرش في الـ Console خالص.
 
-### [[root.render(reactNode)]]
-
-بتاخد أي حاجة تترسم: JSX، أو نص، أو رقم، أو [[null]] (تفضّي المكان). وبترجّع [[undefined]]. وفيه حاجتين تعرفهم:
-
-- **أول رسمة بتمسح اللي جوه العنصر.** ينفع تستغلها: [[<div id="root"><p>بنحمّل…</p></div>]] الجملة بتظهر لحد ما React ترسم، وبعدها بتختفي لوحدها. 
-- **مش بترسم في نفس اللحظة.** السطر اللي بعدها لسه شايف العنصر فاضي:
+**و [[render]] مش بترسم في نفس اللحظة.** السطر اللي بعدها لسه شايف العنصر فاضي:
 
 ~~~react 130 main.jsx
 import { createRoot } from 'react-dom/client';
@@ -6020,10 +6016,6 @@ setTimeout(() => console.log('بعد شوية:', JSON.stringify(box.textContent)
 على طول: ""
 بعد شوية: "دورك"
 ~~~
-
-### [[root.unmount()]]
-
-بتشيل كل اللي مرسوم وتفصل React عن العنصر. بتحتاجها لو كود تاني (صفحة قديمة بـ jQuery مثلًا) هيمسح العنصر: ناديها **قبل** ما يتمسح، وإلا الـ components بتفضل شغالة في الذاكرة. وبعدها [[root.render]] بترمي [[Cannot update an unmounted root.]]: اعمل [[createRoot]] جديد.
 
 ---
 
@@ -6074,7 +6066,23 @@ React مسكت الـ [[<b>]] الاتنين بس. كده تدخّلها في م
 | [[Target container is not a DOM element]] | الـ [[id]]، أو ترتيب الـ script |
 | [[Functions are not valid as a React child]] | [[<App />]] بدل [[App]]، أو نادي الدالة |
 | [[You passed a second argument to root.render]] | انقل الخيارات لـ [[createRoot]] |
-| [[Cannot update an unmounted root]] | [[createRoot]] جديد |`,
+| [[Cannot update an unmounted root]] | [[createRoot]] جديد |
+
+---
+
+## للرجوع: باقي خيارات createRoot، و render و unmount
+
+**خيارات [[createRoot(domNode, options)]]:** [[onUncaughtError]] فوق، وفيه كمان:
+
+| الخيار | بيعمل إيه |
+|---|---|
+| [[onCaughtError]] | بيتنادى لما Error Boundary يمسك غلطة component |
+| [[onRecoverableError]] | بيتنادى لما React تلاقي مشكلة وتصلّحها لوحدها |
+| [[identifierPrefix]] | بادئة للـ ids اللي [[useId]] بتعملها، عشان لو فيه كذا root في الصفحة ميتخبطوش |
+
+**[[root.render(reactNode)]]** بتاخد أي حاجة تترسم: JSX، أو نص، أو رقم، أو [[null]] (تفضّي المكان). وبترجّع [[undefined]]. **وأول رسمة بتمسح اللي جوه العنصر**، وينفع تستغلها: [[<div id="root"><p>بنحمّل…</p></div>]] الجملة بتظهر لحد ما React ترسم.
+
+**[[root.unmount()]]** بتشيل كل اللي مرسوم وتفصل React عن العنصر. بتحتاجها لو كود تاني (صفحة قديمة بـ jQuery مثلًا) هيمسح العنصر: ناديها **قبل** ما يتمسح، وإلا الـ components بتفضل شغالة في الذاكرة. وبعدها [[root.render]] بترمي [[Cannot update an unmounted root.]]: اعمل [[createRoot]] جديد.`,
           lines: [
             R`[[StrictMode]] component من React بيفحص وقت التطوير بس، ومش بيظهر في الصفحة.`,
             R`[[createRoot]] من [[react-dom/client]]: الجزء اللي بيتعامل مع المتصفح.`,
@@ -6274,7 +6282,7 @@ setTimeout(() => {
 
 - **أ** فاضية: [[render]] بتحط الرسمة في الطابور ومبتستناش.
 - **واحد** متظهرش: الاتنين اتطلبوا قبل ما React تبدأ، فرسمت آخر وصف بس.
-- [[unmount]] فضّت العنصر وقفلت الـ root، فـ [[render]] بعدها بترمي error. عايز ترسم تاني؟ [[createRoot(box)]] جديد.` },
+- [[unmount]] (في «للرجوع» آخر الدرس) فضّت العنصر وقفلت الـ root، فـ [[render]] بعدها بترمي error. عايز ترسم تاني؟ [[createRoot(box)]] جديد.` },
             { lvl: "تحدي", t: R`**اكتب اللي هيمسكها قبلك:** عايز لو أي component وقع، الزائر يشوف «حصلت مشكلة، حدّث الصفحة» بدل الشاشة البيضا، والغلطة تتسجّل. ابدأ من الكود ده في [[src/main.tsx]] في [[react-lab]] (بيقع عن قصد، وخد نسخة من الملف الأصلي قبلها)، واستخدم [[onUncaughtError]]، واعرض الجملة بـ JavaScript عادي في [[#oops]]. (من قسم ٥)
 
 ~~~tsx src/main.tsx
@@ -6341,7 +6349,7 @@ npm run preview`,
           deep: {
             why: R`الصفحة اللي على [[localhost]] محدش شايفها غيرك. ونشر أول نسخة بدري بيطلّع مشاكل المسارات والحروف الكبيرة والصغيرة وهي صغيرة، بدل ما تطلع كلها ليلة التسليم.`,
             how: R`المسار اللي أوله [[/]] معناه عند المتصفح «من أول الدومين»، مش من مكان الصفحة. فـ [[/assets/x.js]] على [[username.github.io/dork/]] بيروح [[username.github.io/assets/x.js]]، وده مكان مش بتاعك. و [[base]] بتزوّد [[/dork]] في أول كل مسار Vite بيكتبه: في [[index.html]]، وفي الـ CSS، وفي أي ملف استوردته. واللي انت كاتبه نص بإيدك جوه JSX مبيعرفش عنه حاجة.`,
-            when: R`GitHub Pages ممتاز لصفحة تعريفية، أو مشروع في الـ portfolio، أو docs. لو محتاج سيرفر، أو نسخة تجريبية لكل تعديل، شوف قسم ٧.`,
+            when: R`GitHub Pages ممتاز لصفحة تعريفية، أو مشروع في الـ portfolio، أو docs. لو محتاج سيرفر، أو نسخة تجريبية لكل تعديل، شوف «استضافات تانية» في «للرجوع».`,
             mistakes: R`تجرّب بـ [[npm run preview]] من غير [[base]] وتقول «شغال» (قسم ٢). وتنسى الشرطة الأخيرة (قسم ٣). وترفع [[dist]] في Git بإيدك مع إن الـ workflow بيعمله. وتكتب [[npx vite build --base=/dork/]] من Git Bash على ويندوز: بيحوّل [[/dork/]] لمسار على الديسك، فاكتبها في [[vite.config.ts]].`
           },
           teach: R`## المشكلة: شغال عندي، وأبيض على اللينك
@@ -6403,11 +6411,9 @@ export default defineConfig({
 
 كله 200. و Vite عدّل مسار الـ favicon اللي مكتوب في [[index.html]] لوحده. ومن هنا [[npm run dev]] و [[preview]] الاتنين بيفتحوا على [[/react-lab/]].
 
-| الموقع هيبقى على | [[base]] |
-|---|---|
-| [[USERNAME.github.io/dork/]] | [['/dork/']] |
-| [[USERNAME.github.io]] (ريبو بالاسم ده)، أو دومين باسمك | [['/']]، أو متكتبهاش |
-| مش عارف لسه | [['./']]: مسارات نسبية لمكان الملف |
+- الموقع على [[USERNAME.github.io/dork/]]: [['/dork/']].
+- على [[USERNAME.github.io]] (ريبو بالاسم ده)، أو دومين باسمك: [['/']]، أو متكتبهاش.
+- مش عارف لسه: [['./']]، مسارات نسبية لمكان الملف.
 
 **والشرطة الأخيرة؟** لو نسيت الأولى Vite بيحذّرك. لو نسيت الأخيرة ([['/react-lab']]) **مش بيقول حاجة**، والصفحة نفسها بتفتح. اللي بيقع حاجة واحدة، في القسم الجاي.
 
@@ -6508,18 +6514,9 @@ jobs:
 | [[permissions]] | ٣ تصاريح: يقرا الكود، ويكتب على Pages، و [[id-token: write]] يطلّع بطاقة هوية بتثبت لـ Pages إن الطلب جاي من الـ workflow ده. متشيلش التالت |
 | [[concurrency]] | لو عملت push ورا push، القديم يتلغي |
 | [[npm ci]] | يسطّب اللي في [[package-lock.json]] بالظبط، فلازم الملف ده يكون مرفوع |
-| [[path: './dist']] | اللي هيتنشر |
+| [[path: './dist']] | الفولدر اللي هيتنشر، ناتج الـ build |
 
 (الأرقام الطويلة بعد [[@]] بتثبّت نسخة كل action بالظبط.)
-
-### اتنشر وفيه مشكلة؟
-
-| الأعراض | السبب |
-|---|---|
-| بيضا، وفي Network [[404]] على [[/assets/...]] | [[base]] ناقصة، أو مش نفس اسم الريبو |
-| بيضا، وفي Network [[404]] على [[/src/main.tsx]] | بتنشر الكود نفسه مش [[dist]]: غيّر الـ Source لـ GitHub Actions |
-| الـ workflow وقع عند [[npm run build]] وهو شغال عندك | حرف كبير وصغير في اسم ملف، أو كنت بتشغّل [[npm run dev]] بس |
-| الصورة بس اللي مكسورة | [[src="/..."]] في JSX، أو [[base]] من غير الشرطة الأخيرة |
 
 ---
 
@@ -6539,7 +6536,32 @@ React بتشيل الكلام من نسخة الإنتاج عشان الزائر
 
 ---
 
-## ٧. استضافات تانية
+---
+
+## الخلاصة
+
+| السؤال | الإجابة |
+|---|---|
+| إيه اللي بيتنشر؟ | [[dist]] بس |
+| بيضا و 404 على [[/assets]]؟ | [[base]] ناقصة: اكتبها باسم الريبو، بالشرطتين |
+| صورة في الكود | [[import]] |
+| ملف في [[public]] من JSX | الزق قبله [[import.meta.env.BASE_URL]] |
+| [[Minified React error #31]] | الرسالة الكاملة على [[react.dev/errors/31]] |
+
+---
+
+## للرجوع: مشاكل بعد النشر، واستضافات تانية، وصور بأسامي متغيرة
+
+### اتنشر وفيه مشكلة؟
+
+| الأعراض | السبب |
+|---|---|
+| بيضا، وفي Network [[404]] على [[/assets/...]] | [[base]] ناقصة، أو مش نفس اسم الريبو |
+| بيضا، وفي Network [[404]] على [[/src/main.tsx]] | بتنشر الكود نفسه مش [[dist]]: غيّر الـ Source لـ GitHub Actions |
+| الـ workflow وقع عند [[npm run build]] وهو شغال عندك | حرف كبير وصغير في اسم ملف، أو كنت بتشغّل [[npm run dev]] بس |
+| الصورة بس اللي مكسورة | [[src="/..."]] في JSX، أو [[base]] من غير الشرطة الأخيرة |
+
+### استضافات تانية
 
 كلهم [[npm run build]] وفولدر [[dist]]، و [[base]] تفضل [[/]] لأنهم بيدّوك دومين فرعي لوحدك. لو هتختار غير Pages، ابدأ من التلاتة دول:
 
@@ -6549,27 +6571,7 @@ React بتشيل الكلام من نسخة الإنتاج عشان الزائر
 | Vercel | المشروع ممكن يتنقل لـ Next.js بعدين | اربط الريبو، وبيتعرّف على Vite لوحده. أو [[npm i -g vercel]] وبعدها [[vercel]] |
 | Cloudflare Pages | الدومين بتاعك عندهم أصلًا | Workers & Pages، وبعدها Pages، واربط الريبو واختار الـ preset |
 
-والباقي بخطواته في «للرجوع» تحت.
-
 > لما تطبيقك يبقى فيه صفحات ([[/doctors/5]])، الاستضافة لازم ترجّع [[index.html]] لأي مسار. دلوقتي عندك صفحة واحدة.
-
----
-
-## الخلاصة
-
-| السؤال | الإجابة |
-|---|---|
-| إيه اللي بيتنشر؟ | [[dist]] بس |
-| بيضا و 404 على [[/assets]]؟ | [[base: '/اسم-الريبو/']]، بالشرطتين |
-| صورة في الكود | [[import]] |
-| ملف في [[public]] من JSX | [[import.meta.env.BASE_URL + '...']] |
-| [[Minified React error #31]] | [[react.dev/errors/31]] |
-
----
-
-## للرجوع: صور بأسامي متغيرة، ولواحق الاستيراد، وباقي الاستضافات
-
-مش محتاجه لأول نشر.
 
 ### [[new URL]]: صورة اسمها جاي من متغير
 
@@ -6712,6 +6714,111 @@ import map from './assets/map.png'
 
 - السطر ٢ شغال في [[npm run dev]] من غير [[base]]، وده اللي بيخلي الغلطة تعدّي لحد يوم النشر.
 - قاعدة تريّح: أي صورة الكود بيذكرها، [[import]]. ساعتها [[base]] والـ hash والملف الناقص كلهم على Vite.` },
+            { lvl: "تطبيق", t: R`**الشرطة الناقصة:** [[BASE_URL + 'logo.svg']] بيطلع [[/dorklogo.svg]] لو حد نسي الشرطة الأخيرة، ومن غير تحذير. اكتب [[publicUrl]] اللي بتستحمل الغلطة: بتاخد الـ base واسم الملف، وترجّع مسار فيه شرطة واحدة بينهم، سواء الشرطة موجودة في آخر الـ base، أو في أول الاسم، أو ناقصة من الاتنين. وسيب [[export]] مكانها. (من قسم ٤)`,
+              done: R`التلات سطور: [[/dork/logo.svg]] مرتين، و [[/logo.svg]].`,
+              work: { react: true, h: 140, file: "App.jsx",
+                start: R`// بتلزق base الموقع باسم ملف من فولدر public
+export function publicUrl(base, file) {
+  return base + file;
+}
+
+export default function App() {
+  return (
+    <ul>
+      <li>{publicUrl('/dork/', 'logo.svg')}</li>
+      <li>{publicUrl('/dork', 'logo.svg')}</li>
+      <li>{publicUrl('/', '/logo.svg')}</li>
+    </ul>
+  );
+}`,
+                checks: [
+                  { say: R`التلات مسارات اللي في الصفحة صح`, run: R`return $$('li').map(x => x.textContent).join() === '/dork/logo.svg,/dork/logo.svg,/logo.svg'` },
+                  { say: R`وصح مع أسامي تانية: ريبو تاني، وملف جوه فولدر، و base نسبية`, run: R`const f = exports().publicUrl; if (typeof f !== 'function') throw new Error('رجّع كلمة export قبل publicUrl'); for (const [b, n, want] of [['/salon-ward', 'map.png', '/salon-ward/map.png'], ['/dork/', '/icons/a.svg', '/dork/icons/a.svg'], ['./', 'a.svg', './a.svg'], ['/', 'robots.txt', '/robots.txt']]) if (f(b, n) !== want) throw new Error('مع ' + b + ' و ' + n + ' رجّعت ' + f(b, n)); return true` },
+                  { say: R`الـ Console من غير أحمر`, run: R`return $$('li').length === 3 && logs('error').length === 0` }
+                ],
+                bad: [
+                  { why: "شرطة زيادة على طول، فبتتكرر", code: R`export function publicUrl(base, file) {
+  return base + '/' + file;
+}
+export default function App() {
+  return (
+    <ul>
+      <li>{publicUrl('/dork/', 'logo.svg')}</li>
+      <li>{publicUrl('/dork', 'logo.svg')}</li>
+      <li>{publicUrl('/', '/logo.svg')}</li>
+    </ul>
+  );
+}` },
+                  { why: "بتصلّح الـ base بس، والاسم اللي أوله شرطة بيتكرر", code: R`export function publicUrl(base, file) {
+  return (base.endsWith('/') ? base : base + '/') + file;
+}
+export default function App() {
+  return (
+    <ul>
+      <li>{publicUrl('/dork/', 'logo.svg')}</li>
+      <li>{publicUrl('/dork', 'logo.svg')}</li>
+      <li>{publicUrl('/', '/logo.svg')}</li>
+    </ul>
+  );
+}` },
+                  { why: "مكتوبة لـ dork بس", code: R`export function publicUrl(base, file) {
+  return base === '/' ? '/logo.svg' : '/dork/logo.svg';
+}
+export default function App() {
+  return (
+    <ul>
+      <li>{publicUrl('/dork/', 'logo.svg')}</li>
+      <li>{publicUrl('/dork', 'logo.svg')}</li>
+      <li>{publicUrl('/', '/logo.svg')}</li>
+    </ul>
+  );
+}` }
+                ],
+                also: [R`export const publicUrl = (base, file) => (base + '/' + file).split('/').filter((part, i) => part || i === 0).join('/');
+export default function App() {
+  return (
+    <ul>
+      <li>{publicUrl('/dork/', 'logo.svg')}</li>
+      <li>{publicUrl('/dork', 'logo.svg')}</li>
+      <li>{publicUrl('/', '/logo.svg')}</li>
+    </ul>
+  );
+}`, R`export function publicUrl(base, file) {
+  if (!base.endsWith('/')) base += '/';
+  if (file.startsWith('/')) return base + file.slice(1);
+  return $__bt$__{base}$__{file}$__bt;
+}
+export default function App() {
+  return (
+    <ul>
+      <li>{publicUrl('/dork/', 'logo.svg')}</li>
+      <li>{publicUrl('/dork', 'logo.svg')}</li>
+      <li>{publicUrl('/', '/logo.svg')}</li>
+    </ul>
+  );
+}`] },
+              sol: R`~~~react 140 App.jsx
+// بتلزق base الموقع باسم ملف من فولدر public
+export function publicUrl(base, file) {
+  const start = base.endsWith('/') ? base : base + '/';
+  const name = file.startsWith('/') ? file.slice(1) : file;
+  return start + name;
+}
+
+export default function App() {
+  return (
+    <ul>
+      <li>{publicUrl('/dork/', 'logo.svg')}</li>
+      <li>{publicUrl('/dork', 'logo.svg')}</li>
+      <li>{publicUrl('/', '/logo.svg')}</li>
+    </ul>
+  );
+}
+~~~
+
+- الشرطة ممكن تيجي من الناحيتين، فكل ناحية ليها سطر.
+- **الغلطة الشائعة:** تزوّد [['/']] على طول، فالأولى تبقى [[/dork//logo.svg]].
+- في مشروعك هتناديها كده: [[publicUrl(import.meta.env.BASE_URL, 'logo.svg')]]. وبرضه صلّح [[base]] نفسها: الدالة دي حزام أمان، مش بديل عن الإعداد الصح.` },
             { lvl: "تطبيق", t: R`**فك الرسالة:** زائر بعتلك سطر من Console الموقع. اكتب الغلطة بالكلام، وفين هتدوّر في الكود. (من قسم ٦)
 
 ~~~text
