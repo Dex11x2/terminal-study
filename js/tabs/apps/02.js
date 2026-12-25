@@ -1106,6 +1106,446 @@ adb: no devices/emulators found
 [[adb install -r ...apk]] بيطبع [[Success]]، و [[-r]] معناها replace (تحديث تطبيق متسطب من غير ما تمسحه). [[adb shell am start -n com.example.myapp/.MainActivity]] بيفتح التطبيق. [[adb logcat | grep -i capacitor]] بيوريك لوج الويب فيو وأي [[console.log]] من صفحتك.
 
 أقوى حاجة: افتح [[chrome://inspect]] في Chrome على الكمبيوتر والموبايل موصّل، هتلاقي الـ WebView بتاع تطبيقك، دوس inspect وهتفتحلك DevTools كاملة على تطبيق الموبايل الحقيقي، تعمل debugging زي أي موقع. و [[adb reverse tcp:3000 tcp:3000]] بيخلّي الموبايل يوصل لسيرفر شغال على الكمبيوتر عبر [[localhost:3000]]. (محتاج موبايل حقيقي أو emulator، مش متاح هنا.)`
+        },
+        {
+          cmd: "emulator -no-window",
+          title: "تطبيق Android كامل من غير Android Studio: الأدوات، والبناء، وفحص الـ APK، وفون وهمي من غير شباك",
+          desc: R`عايز تبني تطبيق أندرويد وتجربه من الترمنال بس: جهازك ضعيف على Android Studio، أو بتبني على سيرفر، أو عايز سكربت يعمل كل حاجة. محتاج أربع حاجات في فولدر واحد: JDK، و Gradle، والـ SDK، و الـ emulator.
+
+الدرس بيبني تطبيق صغير اسمه desk-link، ويفحص الـ APK قبل ما يتبعت لحد، ويشغّله على **فون وهمي من غير شباك**، ويدوس على زرار فيه من سكربت. ومعاه الفخاخ: checksum مش مطابق والملف سليم، ومسارات Git Bash، وتحديث مبيركبش.`,
+          example: R`gradle assembleDebug assembleRelease
+zipalign -c -P 16 4 app-release.apk
+java -jar "$BT/lib/apksigner.jar" verify --print-certs app-release.apk
+aapt2 dump xmltree app-release.apk --file AndroidManifest.xml | grep -iE "debuggable|usesCleartext"
+emulator -accel-check
+emulator -avd lab -port 5580 -no-window -no-audio -no-boot-anim -no-snapshot -gpu host &
+adb -s emulator-5580 install -r app-release.apk
+adb -s emulator-5580 shell uiautomator dump /sdcard/ui.xml
+adb -s emulator-5580 emu kill`,
+          lines: [
+            R`بيبني النسختين مرة واحدة. ده [[gradle]] المتسطّب في الفولدر بتاعنا؛ ولو المشروع فيه [[gradlew]] استخدمه هو.`,
+            R`بيتأكد إن الملفات جوه الـ APK مترصّصة صح. [[-c]] = افحص بس من غير تعديل، و [[-P 16]] = مكتبات [[.so]] على حدود 16 KB. مبيطبعش حاجة لو سليم، وكود الخروج 0.`,
+            R`مين موقّع الـ APK؟ [[$BT]] = فولدر build-tools. شغّلنا الـ jar على طول عشان نفس الأمر يشتغل من bash و PowerShell.`,
+            R`بيطبع الـ manifest اللي **جوه** الـ APK، ونصطاد الأعلام الخطر. في نسخة النشر المفروض السطر ده ميطلعش حاجة.`,
+            R`المعالج والنظام بيسمحوا بالتشغيل السريع ولا لأ؟ من غيره الفون الوهمي بطيء لدرجة ملهاش لازمة.`,
+            R`يشغّل الفون الوهمي [[lab]] من غير شباك ولا صوت ولا حركة البداية، وببداية نضيفة كل مرة ([[-no-snapshot]]). [[-port 5580]] بيثبّت اسمه: [[emulator-5580]].`,
+            R`يسطّب على الجهاز ده **بالاسم**. من غير [[-s]]، لو موبايلك موصّل الأمر يقف أو يروح للجهاز الغلط.`,
+            R`يكتب ملف XML فيه كل عنصر على الشاشة: نصه ومكانه. من ده بنعرف ندوس فين.`,
+            R`يقفل الفون الوهمي ده بس، قفلة نضيفة.`,
+          ],
+          try: R`بعد ما التطبيق يشتغل: [[adb -s emulator-5580 shell screencap -p /sdcard/s.png]] وبعدها [[adb -s emulator-5580 pull /sdcard/s.png]]. هتشوف شاشة فون مش ظاهر عندك في أي شباك.`,
+          pre: [{ to: "apps/keytool", why: R`مفتاح التوقيع اللي هنبني بيه نسخة النشر` }, { to: "apps/adb", why: R`نفس الأوامر على موبايل حقيقي` }, { to: "kotlin/مشروع Android", why: R`ملفات المشروع كل واحد شغلته إيه` }],
+          teach: R`## ١. الفولدر: أربع أدوات
+
+~~~text android-tools/
+jdk/            Temurin 21
+gradle/         Gradle نفسه
+sdk/
+  cmdline-tools/latest/bin/     android.exe و sdkmanager
+  build-tools/36.0.0/           aapt2 و zipalign و apksigner
+  platforms/android-37.2/       اللي الكود بيتبني عليه
+  platform-tools/               adb
+  emulator/   system-images/    الفون الوهمي وصورة النظام
+~~~
+
+كل واحدة zip بتتفك في مكانها، من غير تسطيب. وبعدين متغيرات **للترمنال ده بس**، فمفيش حاجة اتغيّرت في الجهاز:
+
+~~~bash env.sh   (غيّر T لمكان الفولدر عندك)
+T=/d/work/android-tools
+export JAVA_HOME="$(cygpath -w $T/jdk)" ANDROID_HOME="$(cygpath -w $T/sdk)" GRADLE_USER_HOME="$(cygpath -w $T/gradle-home)"
+export PATH="$T/jdk/bin:$T/gradle/bin:$T/sdk/platform-tools:$T/sdk/emulator:$T/sdk/build-tools/36.0.0:$PATH"
+export BT="$(cygpath -m $T/sdk/build-tools/36.0.0)"
+~~~
+
+- **[[cygpath -w]]:** Java و Gradle برامج ويندوز، ومبيفهموش [[/d/...]].
+- **[[GRADLE_USER_HOME]]:** الـ cache بتاع Gradle بيوصل لجيجات. كده هو في الفولدر بتاعك مش في [[C:]].
+
+### تنزيل حزم الـ SDK والرخصة
+
+~~~bash
+android --sdk="$ANDROID_HOME" sdk list
+android --sdk="$ANDROID_HOME" sdk install platforms/android-37.2 build-tools/36.0.0
+~~~
+
+~~~text android sdk list (أوله)
+Installed packages:
+  build-tools/36.0.0        36.0.0     Android SDK Build-Tools 36
+  emulator                  37.3.10    Android Emulator
+  platform-tools            37.0.3     Android SDK Platform-Tools
+  platforms/android-37.2    2.0.0      Android SDK Platform 37.2
+~~~
+
+- [[sdkmanager]] القديم في النسخة دي بقى يعرض رسالة [[Android CLI]]، والجديد اسمه [[android]].
+- **الرخصة قرارك إنت.** ناس كتير بتكتب [[yes | sdkmanager --licenses]]، وده معناه «موافق على كل حاجة من غير ما أقراها». وافق على اللي محتاجه بس: الموافقة بتتحفظ كملف في [[sdk/licenses/]]، واسم الملف هو اسم الرخصة ([[android-sdk-license]]).
+- أمر [[install]] نفسه معروض هنا من [[--help]]؛ الحزم كانت متسطّبة عندنا قبل الدرس.
+
+---
+
+## ٢. المشروع: خمس ملفات
+
+~~~kotlin settings.gradle.kts
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+rootProject.name = "desk-link"
+include(":app")
+~~~
+
+~~~kotlin build.gradle.kts
+buildscript { dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0") } }
+plugins { id("com.android.application") version "9.5.3" apply false }
+~~~
+
+~~~kotlin app/build.gradle.kts
+plugins { id("com.android.application") }
+
+android {
+    namespace = "lab.desklink"
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
+    defaultConfig {
+        applicationId = "lab.desklink"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
+    }
+    signingConfigs {
+        create("release") {
+            storeFile = file(System.getenv("KEY_FILE") ?: "missing.p12")
+            storePassword = System.getenv("KEY_PASS")
+            keyAlias = "desklink"
+            keyPassword = System.getenv("KEY_PASS")
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs["release"]
+        }
+    }
+}
+~~~
+
+~~~xml app/src/main/AndroidManifest.xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="desk-link" android:theme="@android:style/Theme.Material.Light">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+~~~
+
+~~~kotlin app/src/main/kotlin/lab/desklink/MainActivity.kt
+package lab.desklink
+
+import android.app.Activity
+import android.os.Build
+import android.os.Bundle
+import android.util.Log
+import android.widget.Button
+
+class MainActivity : Activity() {
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        Log.i("desklink", "started on $__{Build.SUPPORTED_ABIS.joinToString()}")
+        setContentView(Button(this).apply {
+            text = "Connect"
+            setOnClickListener {
+                text = "Connected"
+                Log.i("desklink", "button pressed")
+            }
+        })
+    }
+}
+~~~
+
+- **كلمة سر المفتاح من متغير بيئة** ([[KEY_PASS]])، مش في الملف: الملف ده بيترفع على Git.
+- **[[Build.SUPPORTED_ABIS]]** في اللوج: هنحتاجها في القسم ٦.
+
+~~~bash
+export KEY_FILE="$PWD/lab.p12" KEY_PASS=lab-pass-only
+keytool -genkeypair -keystore lab.p12 -storetype PKCS12 -alias desklink -keyalg RSA \
+  -keysize 2048 -validity 10000 -dname "CN=desk-link lab" -storepass "$KEY_PASS"
+gradle assembleDebug assembleRelease
+~~~
+
+~~~text الناتج
+BUILD SUCCESSFUL in 54s
+app-debug.apk     955582 بايت
+app-release.apk    20602 بايت
+~~~
+
+الفرق ٤٦ مرة: R8 شال من نسخة النشر كل كود محدش بيناديه. ده حلو، وليه وش تاني في تاب kotlin، درس «-keep لكلاس بتناديه مكتبة native».
+
+### ٣ أخطاء هتقابلها في أول بناء
+
+| الرسالة | المعنى | الحل |
+|---|---|---|
+| [[Failed to find target with hash string 'android-37.2' in: …]] | الـ SDK مفيهوش المنصة المكتوبة في [[compileSdk]] | سطّبها، أو صلّح [[ANDROID_HOME]]: المسار اللي في الرسالة هو اللي هو شايفه |
+| [[No cached version of … available for offline mode]] | شغّال بـ [[--offline]] والنسخة دي بالظبط مش متنزلة | مرة واحدة من غير [[--offline]]، أو استخدم نسخة عندك |
+| [[KeytoolException: Failed to read key … keystore password was incorrect]] | [[KEY_PASS]] غلط أو فاضي | المتغير متعمل له [[export]]؟ |
+
+---
+
+## ٣. افحص الـ APK قبل ما تبعته
+
+~~~bash
+zipalign -c -P 16 4 app-release.apk; echo "exit $?"
+java -jar "$BT/lib/apksigner.jar" verify --verbose --print-certs app-release.apk
+for a in debug release; do
+  echo "$a: $(aapt2 dump xmltree app-$a.apk --file AndroidManifest.xml | grep -iE 'debuggable|usesCleartext')"
+done
+~~~
+
+~~~text الناتج
+exit 0
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Number of signers: 1
+Signer #1 certificate DN: CN=desk-link lab
+Signer #1 certificate SHA-256 digest: 568104e4…dd62aac03
+
+debug:   A: http://schemas.android.com/apk/res/android:debuggable(0x0101000f)=true
+release:
+~~~
+
+- **[[CN=Android Debug]] في نسخة نشر = وقّف.** ده مفتاح التجربة بتاع الجهاز اللي بنى.
+- **SHA-256 بتاع الشهادة** احفظه في ملف: ده اللي هتقارن بيه كل نسخة جاية.
+- **[[debuggable=true]]:** أي حد موصّل كابل يقدر يدخل على ذاكرة التطبيق وملفاته.
+- **[[usesCleartextTraffic]]:** التطبيق مسموحله يكلّم سيرفرات بـ [[http]] من غير تشفير.
+
+---
+
+## ٤. فون وهمي متكتب بالإيد
+
+الفون الوهمي (AVD) مجرد ملفين. ملف بيقول الفولدر فين، وملف بيوصف الجهاز:
+
+~~~text avd/lab.ini
+path=D:\work\desk-link\avd\lab.avd
+target=android-34
+~~~
+
+~~~text avd/lab.avd/config.ini
+abi.type=x86_64
+hw.cpu.arch=x86_64
+hw.cpu.ncore=2
+hw.ramSize=2048
+hw.lcd.width=720
+hw.lcd.height=1280
+hw.lcd.density=320
+hw.gpu.enabled=yes
+disk.dataPartition.size=2G
+image.sysdir.1=system-images\android-34\default\x86_64\
+tag.id=default
+~~~
+
+- **[[image.sysdir.1]]:** صورة النظام، والمسار نسبةً لفولدر الـ SDK.
+- **[[ANDROID_AVD_HOME]]:** بيقول للـ emulator يدوّر على [[lab.ini]] فين.
+
+~~~bash
+export ANDROID_AVD_HOME="$(cygpath -w "$PWD/avd")"
+emulator -accel-check
+emulator -list-avds
+bash boot.sh lab 5580
+~~~
+
+~~~bash boot.sh
+name=$1 port=$2
+emulator -avd "$name" -port "$port" -no-window -no-audio -no-boot-anim -no-snapshot -gpu host > emu.log 2>&1 &
+adb -s "emulator-$port" wait-for-device
+until [ "$(adb -s "emulator-$port" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
+  sleep 2
+done
+echo "emulator-$port is ready after $__{SECONDS}s"
+~~~
+
+~~~text الناتج
+accel:
+0
+WHPX(10.0.26300) is installed and usable.
+accel
+lab
+emulator-5580 is ready after 67s
+~~~
+
+- **[[wait-for-device]] مش كفاية:** بترجع لما الاتصال يقوم، والنظام لسه بيفتح، فالتسطيب يقع. لازم تستنى [[sys.boot_completed]] تبقى [[1]].
+- **[[tr -d '\r']]:** ناتج [[adb shell]] على ويندوز ممكن ييجي في آخره [[\r]]، فالمقارنة بـ [[1]] متنجحش أبدًا.
+
+---
+
+## ٥. شغّل، ودوس، واقرا اللوج
+
+~~~js tap.mjs
+import { execFileSync } from 'node:child_process';
+
+const [serial, text] = process.argv.slice(2);
+const adb = (...args) => execFileSync('adb', ['-s', serial, ...args], { encoding: 'utf8' });
+
+adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
+const xml = adb('exec-out', 'cat', '/sdcard/ui.xml');
+const node = xml.match(/<node [^>]*>/g).find((n) => n.toLowerCase().includes($__bttext="$__{text.toLowerCase()}"$__bt));
+if (!node) {
+  console.log($__bt"$__{text}" is not on the screen; found:$__bt, [...xml.matchAll(/text="([^"]+)"/g)].map((m) => m[1]).join(' | '));
+  process.exit(1);
+}
+const [x1, y1, x2, y2] = node.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/).slice(1).map(Number);
+const x = Math.round((x1 + x2) / 2), y = Math.round((y1 + y2) / 2);
+adb('shell', 'input', 'tap', String(x), String(y));
+console.log($__bttapped "$__{text}" at $__{x},$__{y}$__bt);
+~~~
+
+~~~bash
+export MSYS_NO_PATHCONV=1
+adb -s emulator-5580 install -r app-release.apk
+adb -s emulator-5580 logcat -c
+adb -s emulator-5580 shell am start -n lab.desklink/.MainActivity
+node tap.mjs emulator-5580 Connect
+node tap.mjs emulator-5580 Connect
+adb -s emulator-5580 logcat -d -s desklink
+~~~
+
+~~~text الناتج
+Success
+tapped "Connect" at 360,720
+"Connect" is not on the screen; found: desk-link | CONNECTED
+I desklink: started on x86_64
+I desklink: button pressed
+~~~
+
+- السكربت بيدوّر على **النص** ويحسب نص المستطيل، فمش بيتكسر لو حجم الشاشة اتغيّر. أرقام مكتوبة بالإيد بتتكسر.
+- المرة التانية فشلت بالحق: الزرار بقى [[CONNECTED]]. كده عندك اختبار فعلًا: الضغطة غيّرت الشاشة.
+- النص على الشاشة [[CONNECTED]] كابيتال مع إن الكود كاتب [[Connected]]: شكل الزرار الافتراضي بيكبّر الحروف، عشان كده المقارنة بـ [[toLowerCase]].
+- **[[logcat -s desklink]]:** سطور الـ tag بتاعنا بس.
+
+---
+
+## ٦. فخاخ بالترتيب اللي هتقابلها
+
+### checksum مختلف والملف سليم
+
+نزّلت الـ JDK، والرقم اللي في الموقع مش مطابق. قبل ما تقول «تالف» أو «متلاعب فيه»، شوف **الرقم ده بتاع أنهي ملف**: صفحات التنزيل بتحط رقم للـ msi ورقم للـ zip جنب بعض.
+
+~~~text
+$ echo "<رقم الـ msi>  a.zip" | sha256sum -c
+a.zip: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+
+$ echo "<رقم الـ zip>  a.zip" | sha256sum -c
+a.zip: OK
+~~~
+
+لو رقم **نفس الملف** مش مطابق: امسحه ونزّله تاني، ومتشغّلوش.
+
+### Git Bash
+
+| اللي حصل | السبب | الحل |
+|---|---|---|
+| [[unzip: command not found]] | مش موجود في Git Bash هنا | [[/c/Windows/System32/tar.exe -xf a.zip]] |
+| [[tar: This does not look like a tar archive]] | [[tar]] بتاع Git Bash (GNU) مبيفتحش zip | نفس اللي فوق: بتاع ويندوز (bsdtar) بيفتحه |
+| [[ls: C:/Program: No such file or directory]] بعد [[adb shell ls /sdcard/…]] | Git Bash حوّل [[/sdcard]] لمسار ويندوز | [[export MSYS_NO_PATHCONV=1]] |
+| كتبت [[MSYS_NO_PATHCONV=]] عشان ترجّعه ومرجعش | وجود المتغير كفاية، حتى لو فاضي | [[unset MSYS_NO_PATHCONV]] أو [[env -u MSYS_NO_PATHCONV …]] |
+
+### تحديث مبيركبش
+
+~~~text
+adb.exe: failed to install debug.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package lab.desklink signatures do not match newer version; ignoring!]
+~~~
+
+طلعت في حالتين اتجرّبوا: debug فوق release، و release موقّع بمفتاح تاني. الأولى عادية (امسح وسطّب). التانية لو حصلت مع مستخدمين حقيقيين معناها إن المفتاح ضاع: مفيش تحديث هيركب، ولازم يمسحوا التطبيق ببياناته. خد نسخة من ملف المفتاح وكلمة سره دلوقتي.
+
+### نجح على الوهمي = نجح على الموبايل؟ لأ
+
+الفون الوهمي هنا [[x86_64]]، وموبايلك غالبًا [[arm64-v8a]]. كود Kotlin بيشتغل على الاتنين. بس لو فيه مكتبة native ([[.so]]) لازم نسختها لكل معالج، وغيابها بيبان على الجهاز التاني بس. جرّبنا APK فيه نسخة arm64 بس على الفون الوهمي:
+
+~~~text
+INSTALL_FAILED_NO_MATCHING_ABIS: Failed to extract native libraries, res=-113
+~~~
+
+جرّب على موبايل حقيقي قبل ما تنشر.
+
+---
+
+## الخلاصة
+
+| الخطوة | الأمر |
+|---|---|
+| بناء | [[gradle assembleRelease]] |
+| ترصيص وتوقيع وأعلام | [[zipalign -c]] و [[apksigner verify]] و [[aapt2 dump xmltree]] |
+| جهاز | [[emulator -avd … -no-window]]، واستنى [[sys.boot_completed]] |
+| تجربة | [[install -r]]، و [[am start]]، و [[uiautomator dump]]، و [[logcat -s]] |
+| قفل | [[adb -s … emu kill]] |`,
+          deep: {
+            why: R`كل ده أوامر، فينفع يتحط في سكربت أو CI، وينفع على جهاز مبيشيلش Android Studio. وكمان بتفهم الزرار الأخضر بيعمل إيه فعلًا، فلما يقع تعرف أنهي خطوة.`,
+            how: R`Gradle بيجمّع الكود، و D8 أو R8 بيحوّله لـ dex، و aapt2 بيجهّز الـ manifest والموارد، وبعدين كله بيتحط في zip ويتوقّع. الـ emulator بيشغّل صورة أندرويد كاملة على hypervisor ويندوز (WHPX)، و [[adb]] بيكلّمها زي أي موبايل، فكل اللي اتعلمته هنا بيشتغل على جهاز حقيقي.`,
+            when: R`سيرفر CI، وجهاز ضعيف، واختبار سريع بعد كل بناء. ولو بتعدّل شكل الشاشة طول اليوم، Android Studio بالـ preview أسرع. ولو التطبيق موقع متغلّف، ابدأ بـ Capacitor (أول الكورس).`,
+            mistakes: R`[[yes |]] على كل الرخص. و [[adb install]] من غير [[-s]] وموبايلك الشخصي موصّل. وتستنى [[wait-for-device]] بس. وتبعت نسخة debug للناس. وكلمة سر المفتاح في [[build.gradle.kts]]. وتجرّب debug بس وتنشر release.`,
+          },
+          sol: R`اتشغّل كله على ويندوز 11 (Git Bash) بـ Temurin 21.0.13، و Gradle 9.9.4، و AGP 9.5.3، و build-tools 36، و emulator 37.3.10 بصورة Android 14 (API 34). المفتاح وكلمة السر للمعمل بس. تنزيل حزم جديدة وقبول رخصة: من [[--help]]، متشغّلوش هنا.`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** زميلك بعتلك APK «جاهز للنشر»، وطلّعت منه السطرين دول. تنشره؟ وليه؟
+[[Signer #1 certificate DN: C=US, O=Android, CN=Android Debug]]
+[[A: http://schemas.android.com/apk/res/android:debuggable(0x0101000f)=true]]`, done: R`قلت لأ بسببين منفصلين، وعرفت الأمر اللي طلّع كل سطر.`, sol: R`~~~text الإجابة
+لأ. ده app-debug.apk مش نسخة نشر.
+١) موقّع بمفتاح التجربة: بيتعمل لوحده على كل جهاز، فالتحديث الجاي من جهاز تاني مش هيركب.
+٢) debuggable: أي حد بكابل يدخل على بيانات التطبيق.
+~~~
+
+~~~bash
+java -jar "$BT/lib/apksigner.jar" verify --print-certs app.apk
+aapt2 dump xmltree app.apk --file AndroidManifest.xml | grep -i debuggable
+~~~
+
+- كل سطر لوحده كفاية عشان ترفض. متعتمدش على اسم الملف: ممكن حد يسمّيه [[final.apk]].` },
+            { lvl: 'تطبيق', t: R`**ابني أداة:** [[check-apk.sh FILE SHA256]] بترجع [[0]] لو الـ APK ينفع للنشر: مترصّص، وموقّع بالشهادة المتوقعة، ومفيهوش [[debuggable]]. جرّبها على release وعلى debug.`, done: R`release عدّى، و debug وقع بسببين، وكل واحد بكود خروج مختلف عن 0.`, sol: R`~~~sh check-apk.sh
+apk=$1 want=$2 bad=0
+say() { if [ "$1" = 0 ]; then echo "ok    $2"; else echo "FAIL  $2"; bad=1; fi; }
+
+zipalign -c -P 16 4 "$apk" >/dev/null 2>&1
+say $? aligned
+
+java -jar "$BT/lib/apksigner.jar" verify --print-certs "$apk" 2>/dev/null | grep -qi "SHA-256 digest: $want"
+say $? 'signed by the expected key'
+
+! aapt2 dump xmltree "$apk" --file AndroidManifest.xml | grep -q 'debuggable.*=true'
+say $? 'not debuggable'
+
+exit $bad
+~~~
+
+~~~text الناتج: release، وبعده debug
+ok    aligned
+ok    signed by the expected key
+ok    not debuggable
+exit 0
+
+ok    aligned
+FAIL  signed by the expected key
+FAIL  not debuggable
+exit 1
+~~~
+
+- **بتكمّل بعد أول غلطة** عشان تشوف كل المشاكل مرة واحدة، و [[bad=1]] بيفضل لحد الآخر.
+- بتقارن بصمة الشهادة مش الاسم: أي حد يقدر يعمل مفتاح اسمه زي اسمك.
+- [[debuggable]] الفحص بالمقلوب: لقيته = غلط، فـ [[!]] قبل الأمر.` },
+            { lvl: 'تطبيق', t: R`**صلّح:** السكربت ده بيقع أول مرة وينجح لما تشغّله تاني: [[emulator -avd lab -no-window & adb wait-for-device && adb install app.apk]]. فين الغلطتين؟`, done: R`لقيت إن النظام لسه بيفتح، وإن مفيش تحديد للجهاز، وصلّحت الاتنين.`, sol: R`~~~bash
+bash boot.sh lab 5580
+adb -s emulator-5580 install -r app-release.apk
+~~~
+
+- [[wait-for-device]] بترجع أول ما الاتصال يقوم. التسطيب محتاج خدمات النظام، ودي بتخلص لما [[sys.boot_completed]] تبقى [[1]]. المرة التانية بتنجح لأن الفون بقى فاتح أصلًا.
+- من غير [[-port]] و [[-s]]: لو فيه جهاز تاني متوصّل، [[adb]] يا إما يرفض يا إما يسطّب على التاني.
+- الحل مش [[sleep 60]]: على جهاز أبطأ هيقع، وعلى أسرع هتستنى من غير لازمة.` },
+          ],
+          ref: [
+            { t: "Android: apksigner", url: "https://developer.android.com/tools/apksigner" },
+            { t: "Android: start the emulator from the command line", url: "https://developer.android.com/studio/run/emulator-commandline" },
+            { t: "Android: adb", url: "https://developer.android.com/tools/adb" },
+            { t: "Android: 16 KB page sizes", url: "https://developer.android.com/guide/practices/page-sizes" },
+          ],
         }
       ]
     }
