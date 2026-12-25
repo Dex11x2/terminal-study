@@ -1897,112 +1897,665 @@ export default function App() {
         },
         {
           cmd: "reconciliation",
-          title: "يعني إيه reconciliation، وليه الـ key بالـ index مشكلة؟",
-          desc: R`لما الـ state تتغير، React بتنادي الـ components وتطلع شجرة عناصر جديدة، وتقارنها بالقديمة (reconciliation) عشان تعرف أقل تغييرات تعملها في الـ DOM. المقارنة الكاملة بين شجرتين بطيئة جدًا، فـ React بتفترض فرضيتين: لو نوع العنصر اتغير ([[div]] بقى [[span]]، أو [[<Login>]] بقى [[<Dashboard>]]) ترمي الشجرة القديمة كلها وتعمل جديدة، ولو في list فالـ [[key]] بيقول مين هو مين. بالـ key بتطابق العناصر حتى لو اتحركت، فتحافظ على الـ DOM والـ state بتاعتهم. بالـ index، مسح أو ترتيب بيخلي key 0 يبقى عنصر تاني، فـ React تحط state العنصر القديم (نص input، أو focus، أو animation) على العنصر الجديد.`,
-          example: R`{todos.map((t, i) => <TodoRow key={i} todo={t} />)}
-{todos.map(t => <TodoRow key={t.id} todo={t} />)}
-<Profile key={userId} userId={userId} />`,
-          try: R`افتح درس key في المستوى الأول وجرّب المثال (اكتب في أول خانة وامسح أول عنصر)، وبعدين اشرح اللي حصل بصوتك في ٣٠ ثانية باستخدام كلمة «reconciliation».`,
+          title: "reconciliation: الـ state بتفضل إمتى، وبتتصفّر إمتى؟",
+          learn: R`تعرف قبل ما تجرّب: الكلام اللي في الخانة هيفضل ولا هيضيع لما الشاشة تتغير، وتتحكم فيه: تصفّره بـ [[key]]، أو تحافظ عليه حتى بعد ما الـ component يختفي.`,
+          out: R`ملحوظة لكل فرع: تنقّل بينهم، وكل ملحوظة تفضل عند فرعها.`,
+          pre: [{ to: "react/إمتى بيعيد الرسم", why: R`طلب، ورسم، وتسليم` }, { to: "react/key", why: R`المفتاح بيقول مين هو مين` }, { to: "react/useState", why: R`كل نسخة ليها ذاكرتها` }],
+          desc: R`بعد كل رسمة React بتقارن الوصف الجديد باللي قبله، وتقرر لكل component: ده هو هو، ولا واحد جديد؟ المقارنة دي اسمها reconciliation. هو هو يبقى الـ state بتفضل، وجديد يبقى بتبدأ من الأول. والقرار بيتاخد من المكان والنوع والـ [[key]] بس.`,
+          example: R`import { useState } from 'react'
+
+function Note({ branch }) {
+  const [text, setText] = useState('')
+  return <label>{branch}: <input value={text} onChange={e => setText(e.target.value)} /></label>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  return (
+    <main>
+      <button onClick={() => setBranch(branch === 'النخيل' ? 'ورد' : 'النخيل')}>بدّل الفرع</button>
+      <Note key={branch} branch={branch} />
+    </main>
+  )
+}`,
+          try: R`اكتب ملحوظة وبدّل الفرع: الخانة فضيت. شيل [[key={branch}]] وعيدها. بعدين رجّعه، واكتب للنخيل، وروح لورد وارجع: ملحوظة النخيل فين؟`,
           flag: "script",
           deep: {
-            why: "بيختبر إنك فاهم React بتشتغل إزاي من جوه مش بس بتستخدمها، وإن الـ bugs اللي شكلها غريب (نص بيتنقل لصف تاني) ليها سبب منطقي.",
-            how: R`نقط لو اتسألت أكتر: الـ virtual DOM مجرد objects بتوصف الشاشة، والـ reconciliation هي خوارزمية المقارنة (O(n) بالفرضيتين بدل O(n³))، والـ commit هو تطبيق الفرق على الـ DOM. Fiber هو الـ data structure اللي بيخلي الشغل ده يتقسم ويتوقف ويكمّل (عشان الـ transitions). والـ key مش بس للـ lists: تغيير الـ key على component بيجبر React تعمله من جديد (reset للـ state). والـ index مقبول لو الـ list ثابتة ومفيش state جوه عناصرها.`,
-            when: R`«ليه React محتاجة key؟»، و «إيه اللي بيحصل لو key اتكرر؟» (warning، وعناصر ممكن تتدمج أو تختفي)، و «Math.random() كـ key؟» (كل render عنصر جديد: state بتروح و focus بيضيع وأبطأ)، و «إزاي تعمل reset لفورم لما المستخدم يتغير؟» (key).`,
-            mistakes: R`«الـ virtual DOM أسرع من الـ DOM» من غير شرح (هو مش أسرع، هو بيقلل التعديلات على الـ DOM ويخليك تكتب declarative). و «الـ key عشان الأداء بس» (هو عشان الصحة أولًا). و «الـ key لازم يبقى فريد في الصفحة كلها» (بين الإخوات بس).`
+            why: R`نص بيظهر عند العميل الغلط، أو خانة بتفضى وانت بتكتب، أو focus بيضيع. التلاتة نفس السؤال: React شايفة ده نفس الـ component ولا لأ؟`,
+            how: R`React بتمشي على الشجرتين مع بعض، مكان مكان. مقارنة أي شجرتين بالكامل غالية، فبتفترض حاجتين: نوع مختلف يعني شجرة مختلفة، والـ [[key]] بيقول مين هو مين بين الإخوات. الوصف نفسه (الـ elements) ناس كتير بتسميه virtual DOM.`,
+            when: R`شاشة تعديل بتتنقل بين كذا سجل، وتابات، و loading وبعده محتوى، وأي component حطيته جوه component تاني.`,
+            mistakes: R`component متعرّف جوه component (قسم ٣). و[[key={Math.random()}]] عشان «يتصفّر»: بيتصفّر مع كل رسمة. وتعتمد على مكانين مختلفين بدل [[key]] صريح (قسم ٤). وتستغرب إن الـ state راحت بعد [[{open && ...}]] (قسم ٥).`
           },
-          teach: R`## الفكرة: React بتطابق القديم بالجديد، والـ key هو الاسم
+          teach: R`## المشكلة: ملحوظة النخيل ظهرت عند ورد
 
-المثال ٣ سطور: الأول غلط، والتاني صح، والتالت استخدام تاني للـ key. جربناهم في Vite + React 19.3 في Chrome headless: list فيها [[Milk]] و [[Bread]]، وكل صف فيه خانة ليها state خاصة بيها، وكتبنا [[hello]] جنب Milk وبعدين مسحنا أول عنصر.
+اكتب ملحوظة لفرع النخيل، ودوس «بدّل الفرع»:
+
+~~~react 150 اكتب، وبعدين بدّل App.jsx
+import { useState } from 'react'
+
+function Note({ branch }) {
+  const [text, setText] = useState('')
+  return <label>{branch}: <input value={text} onChange={e => setText(e.target.value)} /></label>
+}
+
+export default function App() {
+  const [isWard, setIsWard] = useState(false)
+  return (
+    <main>
+      <p><button onClick={() => setIsWard(!isWard)}>بدّل الفرع</button></p>
+      {isWard ? <Note branch="ورد" /> : <Note branch="النخيل" />}
+    </main>
+  )
+}
+~~~
+
+في الكود [[<Note>]] مرتين، والاسم اتغير فعلًا، والكلام فضل. ليه؟
 
 ---
 
-## ١. يعني إيه reconciliation؟
+## ١. الـ state مربوطة بمكان في الشجرة
 
-كل ما state تتغير، React بتنادي الـ component تاني فيرجّع JSX جديد (شجرة objects بتوصف الشاشة، اسمها virtual DOM). React بتقارنها بالشجرة اللي فاتت عشان تعدّل في الـ DOM الحقيقي اللي اتغير بس. المقارنة دي اسمها **reconciliation**، وبعدها **commit** (تطبيق الفرق).
+الـ state مش عايشة جوه الدالة ولا جوه الـ JSX. React هي اللي ماسكاها، ومربوطة **بمكان**: «تاني ابن جوه [[main]]». بعد كل رسمة بتبص على نفس المكان وتسأل سؤالين: نفس **النوع**؟ ونفس الـ **[[key]]**؟
 
-المقارنة الكاملة بين أي شجرتين بطيئة جدًا (O(n³)، يعني لو فيه ١٠٠٠ عنصر يبقى مليار عملية). فـ React بتعمل فرضيتين تخليها O(n) (عملية لكل عنصر تقريبًا):
+- الاتنين أه: ده هو هو. سيب الـ state، وحدّث الـ props.
+- واحد لأ: شيل القديم باللي تحته، واعمل جديد.
 
-| الفرضية | معناها |
-|---|---|
-| نوع العنصر اتغير | [[<div>]] بقى [[<span>]]، أو [[<Login>]] بقى [[<Dashboard>]]: ارمي القديم كله بالـ state بتاعته واعمل جديد |
-| الـ [[key]] | في الـ list، العنصر اللي ليه نفس الـ key هو نفس العنصر، حتى لو مكانه اتغير |
+في المشكلة المكان واحد والنوع [[Note]] في الحالتين. React مش بتشوف سطور كودك، بتشوف الناتج بس: عنوان شقة، والساكن اللي فيها لسه هو.
 
 ---
 
-## ٢. السطر الأول: [[key={i}]]
+## ٢. نفس المكان، ولا لأ؟
 
-~~~text المثال
-{todos.map((t, i) => <TodoRow key={i} todo={t} />)}
+٦ عدّادات. دوس كل واحد مرتين، وبعدها «بدّل». **توقّع** مين هيرجع صفر:
+
+~~~react 330 دوس العدّادات، وبعدين بدّل App.jsx
+import { useState } from 'react'
+
+function Counter() {
+  const [n, setN] = useState(0)
+  return <button onClick={() => setN(n + 1)}>{n}</button>
+}
+
+export default function App() {
+  const [on, setOn] = useState(false)
+  return (
+    <main>
+      <button id="switch" onClick={() => setOn(!on)}>بدّل</button>
+      <p>١. {on ? <Counter /> : <Counter />}</p>
+      <p>٢. {on ? <b><Counter /></b> : <i><Counter /></i>}</p>
+      <p>٣. {on && <small>جديد</small>} <Counter /></p>
+      <p>٤. {on && <Counter />}{!on && <Counter />}</p>
+      <p>٥. <Counter key={on ? 'ward' : 'nakheel'} /></p>
+      <p>٦. <span hidden={on}><Counter /></span></p>
+    </main>
+  )
+}
 ~~~
 
-[[map]] بتدّي الدالة العنصر [[t]] ورقمه [[i]] (index، من 0). الـ key هنا **المكان**.
-
-~~~text الناتج (Chrome)
-قبل:               ['Milk = "hello"', 'Bread = ""']
-بعد مسح Milk:      ['Bread = "hello"']
-~~~
-
-[[hello]] اتنقلت لـ Bread! اللي React شافته:
-
-| key | قبل | بعد | React فهمت |
-|---|---|---|---|
-| [[0]] | Milk، state = hello | Bread | «نفس الصف، الـ prop بس اتغير»، فسابت الـ state |
-| [[1]] | Bread، state فاضية | مش موجود | «الصف ده اتشال» |
-
-## ٣. السطر التاني: [[key={t.id}]]
-
-~~~text المثال
-{todos.map(t => <TodoRow key={t.id} todo={t} />)}
-~~~
-
-~~~text الناتج (Chrome)
-قبل:               ['Milk = "hello"', 'Bread = ""']
-بعد مسح Milk:      ['Bread = ""']
-~~~
-
-key [[1]] (Milk) اختفى، فـ React شالت صفه بالـ [[hello]]. و key [[2]] (Bread) لسه موجود بنفس الـ state. الـ id ماشي مع البيانات مش مع المكان.
-
-## ٤. السطر التالت: key على component مش list
-
-~~~text المثال
-<Profile key={userId} userId={userId} />
-~~~
-
-الـ key بيشتغل في أي مكان: لو اتغير، React بتعتبره component تاني خالص، فترمي القديم بالـ state بتاعته وتعمل جديد. كتبنا في خانة جوه [[Profile]] وبعدين غيرنا المستخدم:
-
-~~~text الناتج (Chrome)
-قبل:          u1  "draft for u1"
-بعد u2:       u2  ""
-~~~
-
-الخانة فضيت لوحدها من غير أي [[useEffect]] يعمل reset. ده الحل المعروف لـ «إزاي أفضّي فورم لما المستخدم يتغير».
+| | بعد «بدّل» | ليه |
+|---|---|---|
+| ١ | 2 | نفس المكان ونفس النوع |
+| ٢ | 0 | [[i]] بقت [[b]]: نوع اتغير، فكل اللي تحته راح |
+| ٣ | 2 | [[false]] بتحجز مكانها، فالعدّاد لسه الابن اللي بعدها |
+| ٤ | 0 | كل واحد له مكان: واحد اتشال وواحد اتعمل |
+| ٥ | 0 | الـ [[key]] اتغير |
+| ٦ | 2 (متخبّي) | لسه في الشجرة، و CSS بس اللي مخبّيه |
 
 ---
 
-## ٥. الأسئلة اللي بتيجي بعدها
+## ٣. النوع بيتغير من غير ما تاخد بالك
 
-| السؤال | الإجابة المختصرة |
-|---|---|
-| key اتكرر؟ | warning في الـ Console، وعناصر ممكن تتدمج أو تختفي |
-| [[Math.random()]] كـ key؟ | key جديد كل render: كل صف بيتشال ويتعمل من الأول، فالـ state والـ focus بيضيعوا والأداء أوحش |
-| الـ index مقبول إمتى؟ | لو الـ list ثابتة ومفيش state جوه عناصرها |
-| الـ key لازم يبقى فريد في الصفحة؟ | لأ، بين الإخوات بس |
-| الـ virtual DOM أسرع؟ | مش أسرع من الـ DOM، هو بيقلل التعديلات وبيخليك تكتب declarative |
+[[NoteBox]] متعرّف **جوه** [[App]]. اكتب ملحوظة، وبعدها دوس الزرار:
+
+~~~react 130 اكتب، وبعدين دوس App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [clicks, setClicks] = useState(0)
+
+  function NoteBox() {
+    const [text, setText] = useState('')
+    return <input placeholder="ملحوظة" value={text} onChange={e => setText(e.target.value)} />
+  }
+
+  return (
+    <main>
+      <NoteBox />{' '}
+      <button onClick={() => setClicks(clicks + 1)}>أي رسمة: {clicks}</button>
+    </main>
+  )
+}
+~~~
+
+الكلام ضاع. النوع هنا هو **الدالة نفسها**، وكل رسمة لـ [[App]] بتعمل دالة [[NoteBox]] جديدة. نفس الاسم، بس مش نفس الدالة، فـ React بتشيل وتعمل من الأول. الـ lint بيمسكها بقاعدة [[static-components]]:
+
+~~~text npm run lint
+Error: Cannot create components during render
+~~~
+
+### I need to render different components conditionally
+
+غالبًا اتكتب جوه عشان يشوف متغيرات [[App]]. طلّعه برّه، وابعتله اللي محتاجه props. ولو بتختار بين اتنين، الاختيار جوه عادي طول ما الاتنين متعرّفين برّه:
+
+~~~jsx
+const Box = isLong ? LongNote : ShortNote
+return <Box branch={branch} />
+~~~
+
+### I need dynamic component behavior
+
+نفس العيلة: دالة بترجّع component، زي [[const RedButton = makeButton('red')]]. مش محتاجها: [[<Button color="red">]] بيعمل نفس الحاجة بـ prop و [[children]]. الوثائق حاطة ليها قاعدة [[component-hook-factories]]، ومع 7.1.1 جربناها ومبلّغتش عن حاجة، فخليها عادة عندك.
+
+---
+
+## ٤. تصفّر الـ state بقصد
+
+ملحوظة النخيل وملحوظة ورد حاجتين مختلفتين، والمكان واحد. قول لـ React:
+
+~~~jsx
+<Note key={branch} branch={branch} />
+~~~
+
+الـ [[key]] مش للقوايم بس. معناه هنا «ده مين»: اتغير يبقى حد تاني، فكل اللي جواه بيبدأ من الأول، الـ state والعناصر. وده أنضف من دالة بتفضّي الخانات واحدة واحدة، لأنك مش هتنسى خانة.
+
+حالة رقم ٤ في الجدول بتصفّر برضه، بس من غير قصد باين. اللي يقرا كودك بعدك هيفهم [[key]] أسرع.
+
+---
+
+## ٥. الـ component اختفى، وعايز كلامه
+
+بـ [[key]] الملحوظة مبتختلطش، بس لو رجعت للنخيل هتلاقيها فاضية: اللي بيتشال من الشجرة، ذاكرته بتروح معاه. ٣ حلول من الوثائق:
+
+| الحل | يناسب | التمن |
+|---|---|---|
+| ارسم الكل، وخبّي بـ [[hidden]] | تابات قليلة وخفيفة | الكل في الصفحة وبيترسم |
+| الـ state عند الأب، في object بمفتاح لكل فرع | أغلب الحالات | الأب بيترسم مع كل حرف |
+| [[localStorage]] | مسوّدة تعيش بعد قفل الصفحة | تقرا وتحفظ بنفسك |
+
+والـ [[key]] بيفضل موجود مع أي حل فيهم: فرعين يبقوا اتنين.
 
 ---
 
 ## الخلاصة
 
-- reconciliation = مقارنة الشجرة الجديدة بالقديمة، و commit = تطبيق الفرق.
-- الـ key بيقول لـ React «ده نفس العنصر»، فلازم ييجي من البيانات ([[t.id]]).
-- بالـ index، الـ state بتتبع المكان، فبتتنقل لعنصر تاني مع المسح أو الترتيب.
-- تغيير الـ key على component = reset كامل للـ state.`,
+| اللي حصل بين رسمتين | الـ state |
+|---|---|
+| نفس المكان، ونفس النوع، ونفس الـ [[key]] | بتفضل، حتى لو الـ props كلها اتغيرت |
+| النوع اتغير، ليه أو لأي أب فوقه | بتتصفّر |
+| الـ [[key]] اتغير | بتتصفّر |
+| اتشال ورجع | بتتصفّر |
+| اتخبّى بـ CSS | بتفضل |
+| component متعرّف جوه component | بتتصفّر مع كل رسمة للأب |
+
+---
+
+## للرجوع: الـ Fragment حالة لوحده
+
+الوثائق بتقول إن [[<Note />]] و [[<><Note /></>]] في نفس المكان بيتحسبوا واحد. على 19.3.1 ده طلع صح لو الـ Fragment **لوحده** في مكانه. أول ما بقى جنبه أخ، الـ state اتصفّرت. متبنيش شاشة عليها: خلي الشكل ثابت، أو حط [[key]].`,
           lines: [
-            "غلط لو الـ list بتتمسح أو تترتب: key 0 بيبقى عنصر تاني والـ state بتتنقل له.",
-            "صح: الـ id بيمشي مع العنصر أينما راح.",
-            "key على component عادي: userId جديد يعني component جديد بـ state فاضية."
+            R`هات [[useState]] من React بالاسم.`,
+            R`خانة ليها ذاكرتها هي.`,
+            R`الكلام عايش هنا، مش في [[App]].`,
+            R`اسم الفرع prop، والكلام state.`,
+            R`قفلة [[Note]].`,
+            R`الأب.`,
+            R`الفرع المختار.`,
+            R`وصف الشاشة.`,
+            R`عنصر واحد بيلم الاتنين.`,
+            R`بيبدّل بين فرعين.`,
+            R`مفتاح جديد مع كل فرع، فالخانة بتبدأ فاضية.`,
+            R`قفلة [[<main>]].`,
+            R`قفلة القوس.`,
+            R`قفلة [[App]].`
           ],
-          sol: R`إجابة كويسة في دقيقة: «React بتقارن شجرة العناصر الجديدة بالقديمة وتطبّق الفرق، ودي الـ reconciliation. في الـ lists بتطابق العناصر بالـ key. لو الـ key هو الـ index ومسحت أول عنصر، التاني بياخد key 0، فـ React بتفتكره نفس العنصر وتحتفظ بالـ state والـ DOM بتوعه، فالنص اللي كان في الصف الأول يظهر جنب العنصر التاني. الحل key ثابت من البيانات.» ولو ختمت بمثال حقيقي حصل معاك، أحسن.`
+          practice: [
+            { lvl: "سريع", t: R`**فضلت ولا اتصفّرت؟** [[Note]] فيها كلام، و [[on]] اتغيرت. لكل سطر: الكلام فاضل؟ وليه؟ (من قسم ١ و ٢)
+
+~~~jsx
+<p>أ. {on ? <Note who="سلمى" /> : <Note who="كريم" />}</p>
+<div>ب. {on ? <section><Note /></section> : <div><Note /></div>}</div>
+<div>ج. {on ? <div><h4>جديد</h4><Note /></div> : <div><Note /></div>}</div>
+<div>د. {on ? <h4>جديد</h4> : null}<Note /></div>
+<p>هـ. <Note key="fixed" who={on ? 'سلمى' : 'كريم'} /></p>
+~~~`,
+              done: R`٥ إجابات، وكل واحدة بسبب من التلاتة: مكان، أو نوع، أو [[key]].`,
+              sol: R`~~~react 420 App.jsx
+import { useState } from 'react'
+
+function Note({ who = 'ملحوظة' }) {
+  const [text, setText] = useState('')
+  return <label>{who}: <input value={text} onChange={e => setText(e.target.value)} /></label>
+}
+
+export default function App() {
+  const [on, setOn] = useState(false)
+  return (
+    <main>
+      <button onClick={() => setOn(!on)}>غيّر on</button>
+      <p>أ. {on ? <Note who="سلمى" /> : <Note who="كريم" />}</p>
+      <div>ب. {on ? <section><Note /></section> : <div><Note /></div>}</div>
+      <div>ج. {on ? <div><h4>جديد</h4><Note /></div> : <div><Note /></div>}</div>
+      <div>د. {on ? <h4>جديد</h4> : null}<Note /></div>
+      <p>هـ. <Note key="fixed" who={on ? 'سلمى' : 'كريم'} /></p>
+    </main>
+  )
+}
+~~~
+
+| | الكلام | السبب |
+|---|---|---|
+| أ | فضل | نفس المكان والنوع |
+| ب | راح | نوع الأب اتغير |
+| ج | راح | [[Note]] كانت أول ابن، وبقت التاني |
+| د | فضل | [[null]] حاجزة المكان الأول في الحالتين |
+| هـ | فضل | الـ [[key]] ثابت |
+
+- **ج و د شكلهم واحد على الشاشة.** الفرق: في «ج» كتبت شجرتين، وفي «د» شجرة واحدة فيها مكان بيفضى ويتملي.` },
+            { lvl: "تطبيق", t: R`**الخانة بتفضى مع الغلط:** اكتب اسم ودوس «احجز»: التنبيه بيظهر والاسم بيختفي. خلّي الاسم يفضل، والتنبيه فوقه. (من قسم ٢)`,
+              done: R`الاسم فاضل بعد ما التنبيه يظهر، وبعد ما يختفي.`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+function NameField() {
+  const [name, setName] = useState('')
+  return <label>الاسم: <input value={name} onChange={e => setName(e.target.value)} /></label>
+}
+
+export default function App() {
+  const [hasError, setHasError] = useState(false)
+
+  if (hasError) {
+    return (
+      <main>
+        <p role="alert">اختار ميعاد الأول</p>
+        <NameField />
+        <button onClick={() => setHasError(false)}>تمام</button>
+      </main>
+    )
+  }
+
+  return (
+    <main>
+      <NameField />
+      <button onClick={() => setHasError(true)}>احجز</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`كتبت اسم ودوست «احجز»: التنبيه ظهر، والاسم فاضل`, run: R`if ($('[role=alert]') || !$('input')) return false; await type('input', 'سلمى'); await click('button'); return !!$('[role=alert]') && $('[role=alert]').textContent.trim().length > 3 && !!$('input') && $('input').value === 'سلمى'` },
+                  { say: R`«تمام»: التنبيه اختفى، والاسم لسه فاضل`, run: R`await type('input', 'كريم'); await click('button'); if (!$('[role=alert]')) return false; await click('button'); return !$('[role=alert]') && $('input').value === 'كريم'` },
+                  { say: R`التنبيه فوق الخانة، والزرار اسمه بيتغير`, run: R`const a = text('button'); await click('button'); if (!$('[role=alert]') || !$('input')) return false; return a === 'احجز' && text('button') === 'تمام' && $('[role=alert]').getBoundingClientRect().bottom <= $('input').getBoundingClientRect().top + 4` }
+                ],
+                bad: [
+                  { why: "نفس الـ key في مكانين مختلفين النوع: الأب اتغير", code: R`import { useState } from 'react'
+function NameField() {
+  const [name, setName] = useState('')
+  return <label>الاسم: <input value={name} onChange={e => setName(e.target.value)} /></label>
+}
+export default function App() {
+  const [hasError, setHasError] = useState(false)
+  return (
+    <main>
+      {hasError ? <div><p role="alert">اختار ميعاد الأول</p><NameField key="name" /></div> : <section><NameField key="name" /></section>}
+      <button onClick={() => setHasError(!hasError)}>{hasError ? 'تمام' : 'احجز'}</button>
+    </main>
+  )
+}` },
+                  { why: "التنبيه اتحط تحت", code: R`import { useState } from 'react'
+function NameField() {
+  const [name, setName] = useState('')
+  return <label>الاسم: <input value={name} onChange={e => setName(e.target.value)} /></label>
+}
+export default function App() {
+  const [hasError, setHasError] = useState(false)
+  return <main><NameField /><button onClick={() => setHasError(!hasError)}>{hasError ? 'تمام' : 'احجز'}</button>{hasError && <p role="alert">اختار ميعاد الأول</p>}</main>
+}` },
+                  { why: "الاسم اتحفظ في متغير برّه، والخانة بتبدأ منه مرة: بيرجع في أول رسمة بس مش بعد «تمام»", code: R`import { useState } from 'react'
+function NameField({ start = '' }) {
+  const [name, setName] = useState(start)
+  return <label>الاسم: <input id="n" value={name} onChange={e => setName(e.target.value)} /></label>
+}
+export default function App() {
+  const [error, setError] = useState(null)
+  if (error !== null) return <main><p role="alert">اختار ميعاد الأول</p><NameField start={error} /><button onClick={() => setError(null)}>تمام</button></main>
+  return <main><NameField /><button onClick={() => setError(document.querySelector('#n').value)}>احجز</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+function NameField({ name, onName }) {
+  return <label>الاسم: <input value={name} onChange={e => onName(e.target.value)} /></label>
+}
+export default function App() {
+  const [hasError, setHasError] = useState(false)
+  const [name, setName] = useState('')
+  if (hasError) return <main><p role="alert">اختار ميعاد الأول</p><NameField name={name} onName={setName} /><button onClick={() => setHasError(false)}>تمام</button></main>
+  return <main><NameField name={name} onName={setName} /><button onClick={() => setHasError(true)}>احجز</button></main>
+}`, R`import { useState } from 'react'
+function NameField() {
+  const [name, setName] = useState('')
+  return <label>الاسم: <input value={name} onChange={e => setName(e.target.value)} /></label>
+}
+export default function App() {
+  const [hasError, setHasError] = useState(false)
+  if (hasError) return <main><p role="alert">اختار ميعاد الأول</p><NameField key="name" /><button key="b" onClick={() => setHasError(false)}>تمام</button></main>
+  return <main><NameField key="name" /><button key="b" onClick={() => setHasError(true)}>احجز</button></main>
+}`] },
+              sol: R`~~~react 200 App.jsx
+import { useState } from 'react'
+
+function NameField() {
+  const [name, setName] = useState('')
+  return <label>الاسم: <input value={name} onChange={e => setName(e.target.value)} /></label>
+}
+
+export default function App() {
+  const [hasError, setHasError] = useState(false)
+  return (
+    <main>
+      {hasError && <p role="alert">اختار ميعاد الأول</p>}
+      <NameField />
+      <button onClick={() => setHasError(!hasError)}>{hasError ? 'تمام' : 'احجز'}</button>
+    </main>
+  )
+}
+~~~
+
+- الـ [[if]] كانت بترجّع شجرتين: [[NameField]] أول ابن في واحدة، والتاني في التانية.
+- دلوقتي شجرة واحدة، والمكان الأول يا [[false]] يا التنبيه.
+- **حل تاني:** تسيب الـ [[if]] وتحط نفس الـ [[key]] على [[NameField]] في الشجرتين، لأن أبوهم الاتنين [[main]].` },
+            { lvl: "تطبيق", t: R`**الخانة بتنسى نفسها:** اكتب ملحوظة ودوس «رقم جديد»: الكلام راح. صلّحها، و [[NoteBox]] يفضل component بيترسم بـ [[<NoteBox>]]، والرقم يفضل ظاهر جواه. (من قسم ٣)`,
+              done: R`٣ دوسات والكلام مكانه، والرقم بيزيد جنبه.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+export default function App() {
+  const [number, setNumber] = useState(1)
+
+  function NoteBox() {
+    const [text, setText] = useState('')
+    return (
+      <label>
+        ملحوظة رقم {number}: <input value={text} onChange={e => setText(e.target.value)} />
+      </label>
+    )
+  }
+
+  return (
+    <main>
+      <NoteBox />{' '}
+      <button onClick={() => setNumber(number + 1)}>رقم جديد</button>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`كتبت، ودوست ٣ مرات: الكلام في مكانه`, run: R`if (!$('input')) return false; await type('input', 'أشعة'); for (let i = 0; i < 3; i++) await click('button'); return !!$('input') && $('input').value === 'أشعة'` },
+                  { say: R`والرقم بيزيد: 4 بعد ٣ دوسات`, run: R`if (!/رقم 1(\D|$)/.test(text('label'))) return false; for (let i = 0; i < 3; i++) await click('button'); return /رقم 4(\D|$)/.test(text('label'))` },
+                  { say: R`نفس الخانة مش واحدة شبهها: الـ focus ميضيعش`, run: R`const box = $('input'); await type('input', 'أ'); box.focus(); await click('button'); return $('input') === box` },
+                  { say: R`[[NoteBox]] متعرّف برّه، و [[App]] بترسمه بـ [[<NoteBox>]]`, run: R`return !!component('NoteBox') && made('App').some(x => x.name === 'NoteBox')` }
+                ],
+                bad: [
+                  { why: "NoteBox() كدالة: الكلام فضل، بس ده مش component", code: R`import { useState } from 'react'
+export default function App() {
+  const [number, setNumber] = useState(1)
+  function NoteBox() {
+    const [text, setText] = useState('')
+    return <label>ملحوظة رقم {number}: <input value={text} onChange={e => setText(e.target.value)} /></label>
+  }
+  return <main>{NoteBox()} <button onClick={() => setNumber(number + 1)}>رقم جديد</button></main>
+}` },
+                  { why: "الكلام طلع لـ App والدالة لسه جوه: الخانة بتتعمل من جديد", code: R`import { useState } from 'react'
+export default function App() {
+  const [number, setNumber] = useState(1)
+  const [text, setText] = useState('')
+  function NoteBox() {
+    return <label>ملحوظة رقم {number}: <input value={text} onChange={e => setText(e.target.value)} /></label>
+  }
+  return <main><NoteBox /> <button onClick={() => setNumber(number + 1)}>رقم جديد</button></main>
+}` },
+                  { why: "طلع برّه من غير ما الرقم يوصله", code: R`import { useState } from 'react'
+function NoteBox() {
+  const [text, setText] = useState('')
+  return <label>ملحوظة رقم 1: <input value={text} onChange={e => setText(e.target.value)} /></label>
+}
+export default function App() {
+  const [number, setNumber] = useState(1)
+  return <main><NoteBox /> <button onClick={() => setNumber(number + 1)}>رقم جديد {number}</button></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const NoteBox = ({ children }) => {
+  const [text, setText] = useState('')
+  return <label>{children}: <input value={text} onChange={e => setText(e.target.value)} /></label>
+}
+export default function App() {
+  const [number, setNumber] = useState(1)
+  return <main><NoteBox>ملحوظة رقم {number}</NoteBox> <button onClick={() => setNumber(n => n + 1)}>رقم جديد</button></main>
+}`] },
+              sol: R`~~~react 160 App.jsx
+import { useState } from 'react'
+
+function NoteBox({ number }) {
+  const [text, setText] = useState('')
+  return (
+    <label>
+      ملحوظة رقم {number}: <input value={text} onChange={e => setText(e.target.value)} />
+    </label>
+  )
+}
+
+export default function App() {
+  const [number, setNumber] = useState(1)
+  return (
+    <main>
+      <NoteBox number={number} />{' '}
+      <button onClick={() => setNumber(number + 1)}>رقم جديد</button>
+    </main>
+  )
+}
+~~~
+
+- كان جوه عشان يشوف [[number]]. دلوقتي بياخده prop.
+- **نص الحل:** تنقل [[text]] لـ [[App]] وتسيب الدالة جوه. الكلام هيبان، بس الـ [[<input>]] بيتعمل من جديد مع كل حرف، فالمؤشر بيخرج من الخانة بعد أول حرف.` },
+            { lvl: "تطبيق", t: R`**بدّل الخانتين بكلامهم:** «اعكس الترتيب» بيبدّل العناوين، والكلام واقف مكانه. خلّي كل كلام يمشي مع عنوانه. (من قسم ١ و ٤)`,
+              done: R`كتبت سلمى في «الاسم» و منصور في «العيلة»، وعكست، وكل كلمة جنب عنوانها.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+function Field({ label }) {
+  const [text, setText] = useState('')
+  return <p><label>{label}: <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+}
+
+export default function App() {
+  const [isFlipped, setIsFlipped] = useState(false)
+  return (
+    <main>
+      <button onClick={() => setIsFlipped(!isFlipped)}>اعكس الترتيب</button>
+      {isFlipped ? (
+        <><Field label="العيلة" /><Field label="الاسم" /></>
+      ) : (
+        <><Field label="الاسم" /><Field label="العيلة" /></>
+      )}
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`بعد العكس: كل كلام جنب عنوانه`, run: R`const box = name => $$('label').find(l => l.textContent.includes(name))?.querySelector('input'); if (!box('الاسم') || !box('العيلة')) return false; await type(box('الاسم'), 'سلمى'); await type(box('العيلة'), 'منصور'); await click('button'); return $$('label').length === 2 && box('الاسم').value === 'سلمى' && box('العيلة').value === 'منصور'` },
+                  { say: R`والترتيب اتعكس فعلًا، وبيرجع`, run: R`const top = name => $$('label').find(l => l.textContent.includes(name)).getBoundingClientRect().top; if (!(top('الاسم') < top('العيلة'))) return false; await click('button'); if (!(top('العيلة') < top('الاسم'))) return false; await click('button'); return top('الاسم') < top('العيلة')` }
+                ],
+                bad: [
+                  { why: "الـ key بالترتيب: زي ما هو", code: R`import { useState } from 'react'
+function Field({ label }) {
+  const [text, setText] = useState('')
+  return <p><label>{label}: <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+}
+export default function App() {
+  const [isFlipped, setIsFlipped] = useState(false)
+  const labels = isFlipped ? ['العيلة', 'الاسم'] : ['الاسم', 'العيلة']
+  return <main><button onClick={() => setIsFlipped(!isFlipped)}>اعكس الترتيب</button>{labels.map((l, i) => <Field key={i} label={l} />)}</main>
+}` },
+                  { why: "key على الـ Fragment: كله بيتصفّر", code: R`import { Fragment, useState } from 'react'
+function Field({ label }) {
+  const [text, setText] = useState('')
+  return <p><label>{label}: <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+}
+export default function App() {
+  const [isFlipped, setIsFlipped] = useState(false)
+  return <main><button onClick={() => setIsFlipped(!isFlipped)}>اعكس الترتيب</button>{isFlipped ? <Fragment key="b"><Field label="العيلة" /><Field label="الاسم" /></Fragment> : <Fragment key="a"><Field label="الاسم" /><Field label="العيلة" /></Fragment>}</main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+function Field({ label }) {
+  const [text, setText] = useState('')
+  return <p><label>{label}: <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+}
+export default function App() {
+  const [labels, setLabels] = useState(['الاسم', 'العيلة'])
+  return <main><button onClick={() => setLabels([...labels].reverse())}>اعكس الترتيب</button>{labels.map(l => <Field key={l} label={l} />)}</main>
+}`, R`import { useState } from 'react'
+function Field({ label, text, onText }) {
+  return <p><label>{label}: <input value={text} onChange={e => onText(e.target.value)} /></label></p>
+}
+export default function App() {
+  const [isFlipped, setIsFlipped] = useState(false)
+  const [first, setFirst] = useState('')
+  const [last, setLast] = useState('')
+  const a = <Field label="الاسم" text={first} onText={setFirst} />, b = <Field label="العيلة" text={last} onText={setLast} />
+  return <main><button onClick={() => setIsFlipped(!isFlipped)}>اعكس الترتيب</button>{isFlipped ? <>{b}{a}</> : <>{a}{b}</>}</main>
+}`] },
+              sol: R`~~~react 230 App.jsx
+import { useState } from 'react'
+
+function Field({ label }) {
+  const [text, setText] = useState('')
+  return <p><label>{label}: <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+}
+
+export default function App() {
+  const [isFlipped, setIsFlipped] = useState(false)
+  return (
+    <main>
+      <button onClick={() => setIsFlipped(!isFlipped)}>اعكس الترتيب</button>
+      {isFlipped ? (
+        <><Field key="last" label="العيلة" /><Field key="first" label="الاسم" /></>
+      ) : (
+        <><Field key="first" label="الاسم" /><Field key="last" label="العيلة" /></>
+      )}
+    </main>
+  )
+}
+~~~
+
+- من غير [[key]] المطابقة بالمكان: «أول Field هو أول Field»، فالعنوان بس اللي اتغير.
+- بالـ [[key]] React عرفت إنهم اتنقلوا، ونقلت كل خانة بكلامها. مفيش [[map]] هنا، والـ [[key]] شغال.` },
+            { lvl: "تحدي", t: R`**ملحوظة لكل فرع:** بـ [[key]] الملحوظة مبتختلطش، بس بتضيع لما تسيب الفرع. خلّيها تفضل: اكتب للنخيل، روح لورد واكتب، وارجع. (من قسم ٥)`,
+              done: R`التلات فروع كل واحد بملحوظته، ومهما اتنقلت مفيش واحدة ضاعت.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+function Note({ branch }) {
+  const [text, setText] = useState('')
+  return <p><label>ملحوظة {branch}: <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  return (
+    <main>
+      {branches.map(name => <button key={name} onClick={() => setBranch(name)}>{name}</button>)}
+      <Note key={branch} branch={branch} />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`فرع جديد بيبدأ فاضي، ومفيش غير خانة واحدة باينة`, run: R`const seen = () => $$('input').filter(x => x.getClientRects().length); if (seen().length !== 1) return false; await type(seen()[0], 'التكييف'); await click($$('button')[1]); return seen().length === 1 && seen()[0].value === ''` },
+                  { say: R`رجعت للنخيل: ملحوظتها موجودة، وملحوظة ورد عند ورد`, run: R`const seen = () => $$('input').filter(x => x.getClientRects().length)[0], go = i => click($$('button')[i]); await type(seen(), 'التكييف'); await go(1); await type(seen(), 'الأسانسير'); await go(0); if (seen().value !== 'التكييف') return false; await go(1); if (seen().value !== 'الأسانسير') return false; await go(2); return seen().value === ''` },
+                  { say: R`ترجع وتعدّل: التعديل هو اللي بيفضل`, run: R`const seen = () => $$('input').filter(x => x.getClientRects().length)[0], go = i => click($$('button')[i]); await type(seen(), 'قديم'); await go(2); await go(0); await type(seen(), 'جديد'); await go(1); await go(0); return seen().value === 'جديد'` }
+                ],
+                bad: [
+                  { why: "شال الـ key: ملحوظة واحدة للتلاتة", code: R`import { useState } from 'react'
+const branches = ['النخيل', 'ورد', 'خطوة']
+function Note({ branch }) {
+  const [text, setText] = useState('')
+  return <p><label>ملحوظة {branch}: <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+}
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  return <main>{branches.map(name => <button key={name} onClick={() => setBranch(name)}>{name}</button>)}<Note branch={branch} /></main>
+}` },
+                  { why: "كل حفظ بيمسح ملحوظات باقي الفروع", code: R`import { useState } from 'react'
+const branches = ['النخيل', 'ورد', 'خطوة']
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  const [notes, setNotes] = useState({})
+  return <main>{branches.map(name => <button key={name} onClick={() => setBranch(name)}>{name}</button>)}<p><label>ملحوظة {branch}: <input value={notes[branch] ?? ''} onChange={e => setNotes({ [branch]: e.target.value })} /></label></p></main>
+}` },
+                  { why: "خانات كتير باينة مع بعض", code: R`import { useState } from 'react'
+const branches = ['النخيل', 'ورد', 'خطوة']
+function Note({ branch }) {
+  const [text, setText] = useState('')
+  return <p><label>ملحوظة {branch}: <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+}
+export default function App() {
+  return <main>{branches.map(name => <button key={name}>{name}</button>)}{branches.map(name => <Note key={name} branch={name} />)}</main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const branches = ['النخيل', 'ورد', 'خطوة']
+function Note({ branch }) {
+  const [text, setText] = useState('')
+  return <p><label>ملحوظة {branch}: <input value={text} onChange={e => setText(e.target.value)} /></label></p>
+}
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  return <main>{branches.map(name => <button key={name} onClick={() => setBranch(name)}>{name}</button>)}{branches.map(name => <div key={name} hidden={name !== branch}><Note branch={name} /></div>)}</main>
+}`, R`import { useState } from 'react'
+const branches = ['النخيل', 'ورد', 'خطوة']
+const saved = {}
+function Note({ branch }) {
+  const [text, setText] = useState(() => saved[branch] ?? '')
+  function handleChange(e) { saved[branch] = e.target.value; setText(e.target.value) }
+  return <p><label>ملحوظة {branch}: <input value={text} onChange={handleChange} /></label></p>
+}
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  return <main>{branches.map(name => <button key={name} onClick={() => setBranch(name)}>{name}</button>)}<Note key={branch} branch={branch} /></main>
+}`] },
+              sol: R`~~~react 230 App.jsx
+import { useState } from 'react'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+function Note({ branch, text, onText }) {
+  return <p><label>ملحوظة {branch}: <input value={text} onChange={e => onText(e.target.value)} /></label></p>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('النخيل')
+  const [notes, setNotes] = useState({})
+  return (
+    <main>
+      {branches.map(name => <button key={name} onClick={() => setBranch(name)}>{name}</button>)}
+      <Note
+        key={branch}
+        branch={branch}
+        text={notes[branch] ?? ''}
+        onText={text => setNotes({ ...notes, [branch]: text })}
+      />
+    </main>
+  )
+}
+~~~
+
+- الكلام عايش في [[App]]، و [[App]] مبيتشالش. [[Note]] تروح وتيجي براحتها.
+- **[[setNotes({ [branch]: text })]]** من غير [[...notes]] بيمسح ملحوظات الفروع التانية.
+- **[[?? '']]:** أول مرة مفيش مفتاح للفرع، والخانة عايزة نص مش [[undefined]].
+- ليه الـ [[key]] لسه موجود؟ النص مبقاش محتاجه. بس أول ما [[Note]] ياخد state تانية (محرر مفتوح مثلًا) هتختلط بين الفروع من غيره.` }
+          ],
+          sol: R`من غير [[key]] الكلام بيفضل والاسم بس يتغير: نفس المكان ونفس النوع. ولما رجّعته ورجعت للنخيل لقيت الخانة فاضية: [[Note]] القديمة اتشالت من الشجرة بذاكرتها. الحل في قسم ٥.`,
+          ref: [{ t: "React: Preserving and Resetting State", url: "https://react.dev/learn/preserving-and-resetting-state" }, { t: "React: static-components", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/static-components" }, { t: "React: component-hook-factories", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/component-hook-factories" }]
         }
       ]
     }
