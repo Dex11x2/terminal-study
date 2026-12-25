@@ -517,10 +517,10 @@ async function rxPayload(o, extra){
   catch(e){ m.note = e.message === 'file' ? 'معاينة React محتاجة النسخة الأونلاين أو التطبيق: انت فاتح الصفحة كملف من الجهاز، والمتصفح مبيسمحش يحمّل React كده. الكود والشرح كاملين قدامك.' : 'React محملتش: وصّل النت وجرّب «شغّل من الأول». بعد أول مرة بتشتغل من غير نت.'; m.libs = []; }
   return m;
 }
-// a whole page that needs nobody to feed it (the project's final look in its own tab)
+// a whole page that needs nobody to feed it (the project's final look in its own tab). A closing script tag in one of the engine's own messages would end its script here
 async function rxDoc(o){
   const m = await rxPayload(o, {id: 1, focus: true, bare: true});
-  return RX_STUB.replace(/<script>[\s\S]*<\/script>/, () => '<script>'+rxBoot()+'\nrxFrame('+JSON.stringify(m).replace(/</g, '\\u003c')+')<\/script>');
+  return RX_STUB.replace(/<script>[\s\S]*<\/script>/, () => '<script>'+rxBoot().replace(/<\/script/g, '<\\/script')+'\nrxFrame('+JSON.stringify(m).replace(/</g, '\\u003c')+')<\/script>');
 }
 let rxN = 0;
 const rxOf = f => { if (f.rxCfg) return f.rxCfg; const wk = f.closest('.work'), ta = wk ? wk.querySelector('.work-code') : f.closest('.live').querySelector('.live-ed textarea'), o = RX[+f.dataset.rx]; return ta ? Object.assign({}, o, {code: ta.value}) : o; };
