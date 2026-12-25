@@ -2883,7 +2883,7 @@ export default function App() {
 
 ## ٤. My initializer or updater function runs twice
 
-في [[react-lab]] كل ده بيحصل مرتين: الـ component، والـ initializer، والـ updater. السبب [[<StrictMode>]]، وده **مقصود**: دالة سليمة بتدّي نفس الناتج مهما اتنادت، والدالة اللي بتعدّل في حاجة برّاها بتتكشف. دوس ٣ مرات:
+في [[react-lab]] كل ده بيحصل مرتين: الـ component، والـ initializer، والـ updater. السبب [[<StrictMode>]]، وده **مقصود**: دالة سليمة بتدّي نفس الناتج مهما اتنادت، والدالة اللي بتعدّل في حاجة برّاها بتتكشف. الصندوق ده شغال جوه [[<StrictMode>]] زي [[react-lab]]. دوس ٣ مرات:
 
 ~~~react 100 strict كام «كريم»؟ App.jsx
 import { useState } from 'react'
@@ -2914,7 +2914,7 @@ export default function App() {
 setNames(list => [...list, 'كريم'])
 ~~~
 
-شيل [[strict]]؟ لأ: في الإنتاج النداء مرة واحدة فعلًا، بس الغلطة فاضلة ومستنية. ودالة الضغطة نفسها بتتنادى مرة واحدة في الحالتين، فالحاجات اللي بتأثر برّه (إرسال، أو رقم جديد) مكانها هناك، مش جوه الـ updater.
+تشيل [[<StrictMode>]] وخلاص؟ لأ: في الإنتاج النداء مرة واحدة فعلًا، بس الغلطة فاضلة ومستنية. ودالة الضغطة نفسها بتتنادى مرة واحدة في الحالتين، فالحاجات اللي بتأثر برّه (إرسال، أو رقم جديد) مكانها هناك، مش جوه الـ updater.
 
 ---
 
@@ -5271,7 +5271,7 @@ Error: Rendered fewer hooks than expected. This may be caused by an accidental e
 | في class component | [[cannot be called in a class component]]: الـ hooks للدوال بس |
 | برّه أي دالة، على مستوى الملف | [[cannot be called at the top level]]: مفيش component بيترسم هناك |
 | في دالة ليها اسم عادي، زي [[handleClick]] أو [[helper]] | [[neither a React function component nor a custom React Hook function]]: لا component ولا hook |
-| [[use]] جوه [[try/catch]] | [[cannot be called in a try/catch block]]: القاعدة الوحيدة عليها |
+| [[use]] جوه [[try/catch]] | [[cannot be called in a try/catch block]]: هي بتنفع في شرط و loop، بس مش هنا |
 | [[useState]] جوه [[try/catch]] | **ولا حاجة** |
 
 آخر سطر مهم: وثائق React بتمنع أي hook جوه [[try]] أو [[catch]] أو [[finally]]، والنسخة دي من الـ lint مسكت [[use]] بس. القاعدة أوسع من الأداة.
@@ -6937,7 +6937,7 @@ export default function App() {
 }
 ~~~
 
-الخانة شغالة. دلوقتي دوس «خلّيها متابعة»: الاسم والرقم **اختفوا** (والـ Console بيشتكي إن قيمة الخانة بقت [[undefined]]). دالة الـ set بتستبدل، مبتدمجش. صلّحها: [[{ ...booking, service: 'متابعة' }]]. والترتيب مهم: [[{ service: 'متابعة', ...booking }]] القديم هيغلب ومفيش حاجة هتتغير.
+الخانة شغالة. دلوقتي دوس «خلّيها متابعة»: الاسم والرقم **اختفوا** من السطر (والـ Console بيقول [[changing a controlled input to be uncontrolled]]: قيمة الخانة بقت [[undefined]]). دالة الـ set بتستبدل، مبتدمجش. صلّحها: [[{ ...booking, service: 'متابعة' }]]. والترتيب مهم: [[{ service: 'متابعة', ...booking }]] القديم هيغلب ومفيش حاجة هتتغير.
 
 ---
 
@@ -7054,12 +7054,14 @@ function handleMove(e) {
           ],
           practice: [
             { lvl: "سريع", t: R`**الفورم الميت:** بتكتب والخانات مش بتتحرك. فيه سببين مختلفين، واحد لكل خانة. صلّحهم. (من «المشكلة» وقسم ٢)`,
-              done: R`الخانتين بيكتبوا، وكل واحدة مبتمسحش التانية، والرقم ثابت.`,
+              done: R`الخانتين بيكتبوا، وكل واحدة مبتمسحش التانية، والرقم ثابت، و [[first]] زي ما هي.`,
               work: { react: true, h: 180, file: "App.jsx",
                 start: R`import { useState } from 'react'
 
+const first = { number: 28, name: 'سلمى', phone: '0100' }
+
 export default function App() {
-  const [booking, setBooking] = useState({ number: 28, name: 'سلمى', phone: '0100' })
+  const [booking, setBooking] = useState(first)
 
   function handleName(e) {
     booking.name = e.target.value
@@ -7081,13 +7083,22 @@ export default function App() {
                 checks: [
                   { say: R`خانة الاسم بتكتب`, run: R`await type('#name', 'هبة'); return $('#name').value === 'هبة' && text('p').includes('هبة')` },
                   { say: R`وخانة الموبايل بتكتب`, run: R`await type('#phone', '0123'); return $('#phone').value === '0123' && text('p').includes('0123')` },
-                  { say: R`الاتنين ورا بعض: ولا واحدة مسحت التانية، والرقم [[#28]] موجود`, run: R`await type('#name', 'هبة'); await type('#phone', '0123'); await type('#name', 'نور'); return /#28\s*نور\s*0123/.test(text('p'))` }
+                  { say: R`الاتنين ورا بعض: ولا واحدة مسحت التانية، والرقم [[#28]] موجود`, run: R`await type('#name', 'هبة'); await type('#phone', '0123'); await type('#name', 'نور'); return /#28\s*نور\s*0123/.test(text('p'))` },
+                  { say: R`[[first]] متلمستش: فورم جديد بيبدأ بـ «سلمى» و [[0100]]`, run: R`await type('#phone', '0123'); const a = await render('App'); await type(a.querySelector('#name'), 'هبة'); if (!/0123/.test(text('p')) || !/هبة/.test(text(a.querySelector('p')))) return false; const b = await render('App'); return /سلمى\s*0100/.test(text(b.querySelector('p')))` }
                 ],
                 bad: [
                   { why: "من غير ...booking: باقي الخانات بتختفي", code: R`import { useState } from 'react'
 export default function App() {
   const [booking, setBooking] = useState({ number: 28, name: 'سلمى', phone: '0100' })
   return <main><input id="name" value={booking.name ?? ''} onChange={e => setBooking({ name: e.target.value })} /><input id="phone" value={booking.phone ?? ''} onChange={e => setBooking({ phone: e.target.value })} /><p>#{booking.number} {booking.name} {booking.phone}</p></main>
+}` },
+                  { why: "عدّل في القديم وبعدين نسخ: الشاشة شغالة، و first اتغيرت", code: R`import { useState } from 'react'
+const first = { number: 28, name: 'سلمى', phone: '0100' }
+export default function App() {
+  const [booking, setBooking] = useState(first)
+  function handleName(e) { booking.name = e.target.value; setBooking({ ...booking }) }
+  function handlePhone(e) { booking.phone = e.target.value; setBooking({ ...booking }) }
+  return <main><input id="name" value={booking.name} onChange={handleName} /><input id="phone" value={booking.phone} onChange={handlePhone} /><p>#{booking.number} {booking.name} {booking.phone}</p></main>
 }` },
                   { why: "الاسم لسه mutation، والموبايل اتصلّح", code: R`import { useState } from 'react'
 export default function App() {
@@ -7107,8 +7118,10 @@ export default function App() {
               sol: R`~~~react 180 App.jsx
 import { useState } from 'react'
 
+const first = { number: 28, name: 'سلمى', phone: '0100' }
+
 export default function App() {
-  const [booking, setBooking] = useState({ number: 28, name: 'سلمى', phone: '0100' })
+  const [booking, setBooking] = useState(first)
 
   function handleName(e) {
     setBooking({ ...booking, name: e.target.value })
@@ -7130,7 +7143,8 @@ export default function App() {
 
 - **الاسم:** تعديل في نفس الـ object، فمفيش رسمة.
 - **الموبايل:** object جديد فعلًا، بس [[...booking]] بعد الخانة، فالقديم كتب فوق الجديد. كان بيرسم نفس القيم.
-- نفس الشكل من برّه (خانة ميتة)، وسببين. اطبع الـ object قبل الـ set تعرف أنهي فيهم.` },
+- نفس الشكل من برّه (خانة ميتة)، وسببين. اطبع الـ object قبل الـ set تعرف أنهي فيهم.
+- **نص التصليح:** [[booking.name = …]] وبعدها [[setBooking({ ...booking })]]. الشاشة اتحركت، بس أول تعديل حصل في [[first]] نفسها، فأي فورم جديد هيبدأ باللي اتكتب هنا.` },
             { lvl: "تطبيق", t: R`**غيّر المدينة بس:** الحجز فيه فرع، والفرع فيه اسم ومدينة. الزرار المفروض يغيّر المدينة لـ «سموحة»، و«رجّع» يعرض الحجز زي ما كان. [[original]] متلمسهاش. (من قسم ٣)`,
               done: R`بعد النقل: عيادة النخيل، سموحة. وبعد الرجوع: عيادة النخيل، المعادي.`,
               work: { react: true, h: 160, file: "App.jsx",
@@ -7865,13 +7879,15 @@ export default function App() {
               work: { react: true, h: 220, file: "App.jsx",
                 start: R`import { useState } from 'react'
 
+const start = [
+  { id: 1, name: 'سلمى' },
+  { id: 2, name: 'كريم' },
+  { id: 3, name: 'هبة' },
+  { id: 4, name: 'نور' },
+]
+
 export default function App() {
-  const [queue, setQueue] = useState([
-    { id: 1, name: 'سلمى' },
-    { id: 2, name: 'كريم' },
-    { id: 3, name: 'هبة' },
-    { id: 4, name: 'نور' },
-  ])
+  const [queue, setQueue] = useState(start)
 
   return (
     <ol>
@@ -7884,7 +7900,8 @@ export default function App() {
                 checks: [
                   { say: R`«قدّمه» على هبة: هبة، سلمى، كريم، نور`, run: R`await click($$('li button')[2]); return $$('li span').map(x => x.textContent).join() === 'هبة,سلمى,كريم,نور'` },
                   { say: R`وبعدها على نور: نور، هبة، سلمى، كريم`, run: R`await click($$('li button')[2]); await click($$('li button')[3]); return $$('li span').map(x => x.textContent).join() === 'نور,هبة,سلمى,كريم'` },
-                  { say: R`زرار الأول مقفول، والباقي مفتوح`, run: R`const d = () => $$('li button').map(b => b.disabled).join(); if (d() !== 'true,false,false,false') return false; await click($$('li button')[1]); return $$('li span')[0].textContent === 'كريم' && d() === 'true,false,false,false'` }
+                  { say: R`زرار الأول مقفول، والباقي مفتوح`, run: R`const d = () => $$('li button').map(b => b.disabled).join(); if (d() !== 'true,false,false,false') return false; await click($$('li button')[1]); return $$('li span')[0].textContent === 'كريم' && d() === 'true,false,false,false'` },
+                  { say: R`[[start]] متلمستش: طابور جديد بيبدأ بترتيبه الأصلي`, run: R`await click($$('li button')[2]); if ($$('li span')[0].textContent !== 'هبة') return false; const b = await render('App'); return [...b.querySelectorAll('li span')].map(x => x.textContent).join() === 'سلمى,كريم,هبة,نور'` }
                 ],
                 bad: [
                   { why: "بدّل الاتنين مكان بعض، بدل ما يقدّم", code: R`import { useState } from 'react'
@@ -7895,6 +7912,16 @@ export default function App() {
     next[0] = queue[i]
     next[i] = queue[0]
     setQueue(next)
+  }
+  return <ol>{queue.map((b, i) => <li key={b.id}><span>{b.name}</span> <button disabled={i === 0} onClick={() => handleFirst(i)}>قدّمه</button></li>)}</ol>
+}` },
+                  { why: "splice على الـ state نفسها وبعدها نسخة", code: R`import { useState } from 'react'
+const start = [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }, { id: 4, name: 'نور' }]
+export default function App() {
+  const [queue, setQueue] = useState(start)
+  function handleFirst(i) {
+    const [b] = queue.splice(i, 1)
+    setQueue([b, ...queue])
   }
   return <ol>{queue.map((b, i) => <li key={b.id}><span>{b.name}</span> <button disabled={i === 0} onClick={() => handleFirst(i)}>قدّمه</button></li>)}</ol>
 }` },
@@ -7918,13 +7945,15 @@ export default function App() {
               sol: R`~~~react 220 App.jsx
 import { useState } from 'react'
 
+const start = [
+  { id: 1, name: 'سلمى' },
+  { id: 2, name: 'كريم' },
+  { id: 3, name: 'هبة' },
+  { id: 4, name: 'نور' },
+]
+
 export default function App() {
-  const [queue, setQueue] = useState([
-    { id: 1, name: 'سلمى' },
-    { id: 2, name: 'كريم' },
-    { id: 3, name: 'هبة' },
-    { id: 4, name: 'نور' },
-  ])
+  const [queue, setQueue] = useState(start)
 
   function handleFirst(booking) {
     setQueue([booking, ...queue.filter(b => b.id !== booking.id)])
@@ -7944,7 +7973,7 @@ export default function App() {
 ~~~
 
 - سطر واحد: هو، وبعده كل الباقي من غيره.
-- [[splice]] و [[unshift]] على **نسخة** ([[queue.slice()]]) سليمين برضه. على [[queue]] نفسها لأ.` },
+- [[splice]] و [[unshift]] على **نسخة** ([[queue.slice()]]) سليمين برضه. على [[queue]] نفسها لأ: الشاشة بتطلع صح، و [[start]] بيضيع منها واحد.` },
             { lvl: "تطبيق", t: R`**ترتيب من غير خساير:** زرار «بالاسم» بيعرض الدكاترة أبجدي، و«الأصلي» يرجّع ترتيبهم. دلوقتي الأصلي بيضيع. وزوّد زرار «اقلب» بيقلب **المعروض** في الحالتين. (من «المشكلة» وقسم ٤)`,
               done: R`كل تشكيلة من الزراير بترجع للأصل بالظبط.`,
               work: { react: true, h: 210, file: "App.jsx",
@@ -8026,8 +8055,10 @@ export default function App() {
               work: { react: true, h: 200, file: "App.jsx",
                 start: R`import { useState } from 'react'
 
+const start = [{ id: 'check', name: 'كشف', price: 300, count: 1 }]
+
 export default function App() {
-  const [lines, setLines] = useState([{ id: 'check', name: 'كشف', price: 300, count: 1 }])
+  const [lines, setLines] = useState(start)
 
   return (
     <main>
@@ -8048,7 +8079,8 @@ export default function App() {
                   { say: R`«ضيف تنضيف»: سطر جديد، والإجمالي [[750]]`, run: R`await click('#clean'); const l = $$('li').map(x => x.textContent); return l.length === 2 && l[1].includes('تنضيف') && text('#total').includes('750')` },
                   { say: R`ومرة تانية: نفس السطر بقى ×2، مش سطر تالت`, run: R`await click('#clean'); await click('#clean'); return $$('li').length === 2 && /×\s*2/.test($$('li')[1].textContent) && text('#total').includes('1200')` },
                   { say: R`«−» لحد الصفر بيشيل السطر بتاعه بس`, run: R`await click('#clean'); const minus = $$('li')[1]?.querySelectorAll('button')[1]; if (!minus) return false; await click(minus); return $$('li').length === 1 && text('li').includes('كشف') && text('#total').includes('300')` },
-                  { say: R`والقايمة لما تفضى الإجمالي [[0]]، والإضافة لسه شغالة`, run: R`await click($$('li button')[1]); if ($$('li').length !== 0 || !/(^|\D)0(\D|$)/.test(text('#total'))) return false; await click('#clean'); return $$('li').length === 1 && text('#total').includes('450') && logs('error').length === 0` }
+                  { say: R`والقايمة لما تفضى الإجمالي [[0]]، والإضافة لسه شغالة`, run: R`await click($$('li button')[1]); if ($$('li').length !== 0 || !/(^|\D)0(\D|$)/.test(text('#total'))) return false; await click('#clean'); return $$('li').length === 1 && text('#total').includes('450') && logs('error').length === 0` },
+                  { say: R`[[start]] متلمستش: فاتورة جديدة بتبدأ ×1 و [[300]]`, run: R`await click($$('li button')[0]); if (!/×\s*2/.test(text('li'))) return false; const b = await render('App'); return /×\s*1/.test(text(b.querySelector('li'))) && text(b.querySelector('#total')).includes('300')` }
                 ],
                 bad: [
                   { why: "بيقف عند صفر من غير ما يتشال، والإضافة بتكرر السطر", code: R`import { useState } from 'react'
@@ -8057,6 +8089,22 @@ export default function App() {
   const change = (id, n) => setLines(lines.map(l => l.id === id ? { ...l, count: Math.max(0, l.count + n) } : l))
   const total = lines.reduce((sum, l) => sum + l.price * l.count, 0)
   return <main><ul>{lines.map(l => <li key={l.id}>{l.name} ×{l.count} <button onClick={() => change(l.id, 1)}>+</button> <button onClick={() => change(l.id, -1)}>−</button></li>)}</ul><p id="total">{total}</p><button id="clean" onClick={() => setLines([...lines, { id: 'clean', name: 'تنضيف', price: 450, count: 1 }])}>ضيف تنضيف</button></main>
+}` },
+                  { why: "count بيزيد جوه السطر القديم، وبعده filter", code: R`import { useState } from 'react'
+const start = [{ id: 'check', name: 'كشف', price: 300, count: 1 }]
+export default function App() {
+  const [lines, setLines] = useState(start)
+  function change(id, n) {
+    const line = lines.find(l => l.id === id)
+    line.count += n
+    setLines(lines.filter(l => l.count > 0))
+  }
+  function clean() {
+    if (lines.some(l => l.id === 'clean')) change('clean', 1)
+    else setLines([...lines, { id: 'clean', name: 'تنضيف', price: 450, count: 1 }])
+  }
+  const total = lines.reduce((sum, l) => sum + l.price * l.count, 0)
+  return <main><ul>{lines.map(l => <li key={l.id}>{l.name} ×{l.count} <button onClick={() => change(l.id, 1)}>+</button> <button onClick={() => change(l.id, -1)}>−</button></li>)}</ul><p id="total">{total}</p><button id="clean" onClick={clean}>ضيف تنضيف</button></main>
 }` },
                   { why: "الإجمالي state لوحدها، ومبتنقصش مع −", code: R`import { useState } from 'react'
 export default function App() {
@@ -8093,8 +8141,10 @@ export default function App() {
               sol: R`~~~react 200 App.jsx
 import { useState } from 'react'
 
+const start = [{ id: 'check', name: 'كشف', price: 300, count: 1 }]
+
 export default function App() {
-  const [lines, setLines] = useState([{ id: 'check', name: 'كشف', price: 300, count: 1 }])
+  const [lines, setLines] = useState(start)
 
   function handleChange(id, amount) {
     const next = lines.map(l => (l.id === id ? { ...l, count: l.count + amount } : l))
@@ -8130,7 +8180,8 @@ export default function App() {
 ~~~
 
 - [[map]] وبعدها [[filter]] في نفس الدالة: عدّل، وشيل اللي بقى صفر، و set واحدة.
-- الإجمالي محسوب من السطور، فمفيش زرار ينساه. و [[reduce]] مع قايمة فاضية بترجّع 0 عشان بدأت بـ [[0]].` }
+- الإجمالي محسوب من السطور، فمفيش زرار ينساه. و [[reduce]] مع قايمة فاضية بترجّع 0 عشان بدأت بـ [[0]].
+- **الغلطة اللي الشاشة مبتقولهاش:** [[line.count += 1]] وبعدها [[filter]]. الـ array جديدة والسطر قديم، فـ [[start]] نفسها بقت ×2.` }
           ],
           sol: R`«فضّي»: [[setQueue([])]]. و«الأخير الأول»: [[setQueue(queue.toReversed())]]، ومرتين ورا بعض بيرجّعوا الترتيب زي ما كان. لو كتبتها [[queue.reverse(); setQueue(queue)]] الشاشة مش هتتحرك أصلًا: نفس الـ array.`,
           ref: [{ t: "React: Updating Arrays in State", url: "https://react.dev/learn/updating-arrays-in-state" }, { t: "MDN: Array.prototype.toSorted", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted" }]
