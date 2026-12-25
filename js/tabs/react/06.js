@@ -8,205 +8,312 @@ MORE("react", [
         {
           cmd: "Vitest + Testing Library",
           title: "أول اختبار لكومبوننت: ارسمه، ودوّر عليه، واتأكد",
-          desc: R`اختبار الكومبوننت بيعمل تلات حاجات: يرسمه في DOM وهمي ([[jsdom]] أو [[happy-dom]] جوه Node)، ويدوّر على العناصر زي ما المستخدم بيشوفها ([[screen.getByRole('button', { name: 'Increment' })]])، ويتأكد من النتيجة ([[toBeInTheDocument]] و [[toHaveTextContent]]).
+          learn: R`تجهّز مشروع Vite للاختبارات، وتكتب اختبار بيرسم component ويستخدمه زي إنسان، وتقرا رسالة الفشل وتلاقي السبب منها، وتعرف ليه [[fireEvent]] ممكن يعدّي على خانة محدش يقدر يكتب فيها.`,
+          out: R`[[npm test]] شغال في [[react-lab]]، واختبارين على عدّاد الطابور شفتهم أحمر وشفتهم أخضر.`,
+          pre: [{ to: "js/اختبار JS بـ Vitest", why: R`[[it]] و [[expect]] و [[vi.fn()]] والـ watch` }, { to: "react/useState", why: R`العدّاد اللي هنختبره` }],
+          desc: R`اختبرت دوال قبل كده: قيمة داخلة وقيمة خارجة. الـ component مبيرجّعش رقم، بيرسم شاشة. **React Testing Library** بترسمه جوه Node، وبتديك أدوات تلاقي الزرار باسمه وتدوسه وتقرا اللي اتكتب. هنا هتجهّز المشروع مرة واحدة، وتكتب أول اختبار، وتكسره بإيدك عشان تتأكد إنه بيمسك.`,
+          example: R`import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import QueueCounter from './QueueCounter'
 
-الأدوات: Vitest بيشغّل الاختبارات ويفهم إعدادات Vite نفسها، و [[@testing-library/react]] بيرسم ويدّيك [[screen]]، و [[@testing-library/jest-dom]] بيضيف matchers للـ DOM. أوامر [[vitest]] نفسها (watch و run و coverage) في تاب «فحص الكود».`,
-          example: R`// npm i -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/jest-dom @testing-library/user-event
-// vitest.config.ts
-import { defineConfig } from 'vitest/config'
-import react from '@vitejs/plugin-react'
-export default defineConfig({ plugins: [react()], test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'] } })
-// src/test/setup.ts
-import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
-afterEach(() => cleanup())
-// src/components/Counter.test.tsx
-import { render, screen, fireEvent } from '@testing-library/react'
-import { it, expect } from 'vitest'
-import { Counter } from './Counter'
-it('starts at the given number and increments on click', () => {
-  render(<Counter start={5} />)
-  expect(screen.getByText('Count: 5')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Increment' }))
-  expect(screen.getByText('Count: 6')).toBeInTheDocument()
+it('«نادي اللي بعده» بينقّص واحد', async () => {
+  const user = userEvent.setup()
+  render(<QueueCounter start={3} />)
+
+  await user.click(screen.getByRole('button', { name: 'نادي اللي بعده' }))
+
+  expect(screen.getByText('في الطابور: 2')).toBeInTheDocument()
+})
+
+it('الطابور فاضي: مفيش حد يتنادى', () => {
+  render(<QueueCounter />)
+
+  expect(screen.getByRole('button', { name: 'نادي اللي بعده' })).toBeDisabled()
 })`,
-          try: R`في مشروع الـ lab اعمل [[Counter]] بياخد [[start]] ويعرض [[Count: {count}]] وزرار Increment. ركّب الأدوات، واعمل الملفات التلاتة، وضيف [[scripts.test: "vitest"]]، وشغّل [[npm test]]. بعدين غيّر النص في الكومبوننت لـ [[Total: ]] واقرا رسالة الفشل: Testing Library بيطبع الـ DOM كله عشان تشوف إيه اللي اترسم فعلًا.`,
+          try: R`سيب [[npm test]] شغال، وغيّر في [[QueueCounter.tsx]] كلمة «في الطابور» لـ «مستنيين» واحفظ. مين هيقع من الاختبارين؟ وده عيب في الكود ولا في الاختبار؟ رجّع الكلمة في الآخر.`,
           flag: "script",
           deep: {
-            why: R`الـ components بتتغير كل يوم: refactor، أو مكتبة جديدة، أو حد بيصلّح bug في مكان ويكسر مكان. اختبار بيرسم الكومبوننت ويضغط عليه بيقولك في ثواني إن «الزرار لسه بيزوّد» من غير ما تفتح المتصفح. وفي الـ take-home assignments، الاختبارات من أول الحاجات اللي المراجع بيدوّر عليها.`,
-            how: R`Vitest بيشغّل كل ملف [[*.test.tsx]] في Node. [[environment: 'jsdom']] بيعمل [[window]] و [[document]] وهميين (مفيش رسم حقيقي ولا layout: أحجام العناصر كلها صفر). و [[happy-dom]] بديل أسرع بس أقل اكتمالًا، والاتنين بيتركّبوا لوحدهم كـ package. وبيقرا [[vite.config]] أو [[vitest.config.ts]]، فالـ aliases والـ plugin بتاع React شغالين من غير إعداد تاني.
-
-[[render(<Counter />)]] بيعمل root جديد في [[document.body]] ويرسم فيه، و [[screen]] بيدوّر في [[document.body]] كله. و [[fireEvent.click]] بيبعت event واحد بس (الدرس الجاي بعد الجاي فيه user-event الأدق). و React Testing Library بيلف الـ render والـ events في [[act()]] لوحده، فالتحديثات بتتطبق قبل السطر اللي بعده.
-
-ملف الـ setup بيتنفذ قبل كل ملف اختبار: [[@testing-library/jest-dom/vitest]] بيضيف [[toBeInTheDocument]] و [[toHaveValue]] و [[toBeDisabled]] و [[toHaveAttribute]] لـ expect. و [[cleanup()]] بيشيل اللي اترسم بعد كل اختبار: Testing Library بيعمل ده لوحده لو [[globals: true]]، ومن غيرها لازم تكتبه، وإلا عناصر الاختبار الأول هتفضل موجودة في التاني وتلاقي «Found multiple elements».
-
-ولو هتستخدم [[describe]] و [[it]] من غير import، ضيف [[globals: true]] في الـ config و [["types": ["vitest/globals", "@testing-library/jest-dom"]]] في tsconfig.`,
-            when: R`أي component فيه منطق: شروط عرض، أو فورم، أو حالات loading و error، أو حسابات. الكومبوننت اللي بيعرض props وخلاص ممكن ميستاهلش. وابدأ بالأجزاء اللي لو باظت هتكلّف فلوس (الـ checkout، والتسجيل، والصلاحيات).`,
-            mistakes: R`تختبر تفاصيل التنفيذ: قيمة state جوه الكومبوننت أو اسم دالة داخلية، فأي refactor يكسر الاختبار والسلوك لسه صح. وتنسى [[environment: 'jsdom']] فتاخد [[document is not defined]]. وتنسى ملف الـ setup فـ [[toBeInTheDocument]] مش موجودة. و [[container.querySelector('.btn-primary')]] بدل [[getByRole]]: الكلاس بيتغير مع كل تعديل ديزاين. وتفتكر إن jsdom بيرسم: أي حاجة معتمدة على الأحجام (virtual lists، و charts، و IntersectionObserver) مش هتشتغل فيه، ودي مكانها اختبار في متصفح حقيقي.`
+            why: R`كل تعديل في component ممكن يكسر حاجة في آخر الصفحة. والاختبار بيدوس على كل الزراير تاني في ثواني، من غير ما تفتح المتصفح.`,
+            how: R`[[jsdom]] بيدّي Node الـ [[document]] والـ events، من غير رسم: كل عنصر مقاسه صفر، ومفيش أماكن ولا scroll. [[render]] بتعمل [[<div>]] في [[document.body]] وترسم جواه بـ React نفسها. و Testing Library بتستنى React تخلّص كل تحديث قبل السطر اللي بعده.`,
+            when: R`أي component فيه منطق: شرط عرض، أو فورم، أو حساب. اللي بيعرض الـ props وخلاص ممكن ميستاهلش. وابدأ باللي لو وقع يوجع: الحجز، والدفع، والدخول.`,
+            mistakes: R`اختبار مشفتوش أحمر ولا مرة (قسم ٣). والبحث بـ class (قسم ٤). و [[await]] ناقصة قبل [[user]] (قسم ٥). وتستنى من jsdom حاجة محتاجة رسم: مكان عنصر، أو scroll، أو إخفاء من ملف CSS. دي في متصفح حقيقي.`
           },
-          teach: R`## الفكرة: ٣ ملفات، وكل اختبار ٣ خطوات
+          teach: R`## المشكلة: كان شغال امبارح
 
-المثال فيه ٣ ملفات ورا بعض: إعداد Vitest ([[vitest.config.ts]])، وملف بيتنفذ قبل الاختبارات ([[src/test/setup.ts]])، والاختبار نفسه ([[Counter.test.tsx]]). والكومبوننت [[Counter]] موجود في الـ solCode. اتشغّل في مشروع Vite + React 19.3 بـ Vitest 5.0 و jsdom 30 و @testing-library/react 16.3 و @testing-library/jest-dom 7.0، على ويندوز.
+عدّاد طابور. حد رتّب الكود فيه النهارده. دوس «نادي اللي بعده» ٤ مرات:
+
+~~~react 150 دوس ٤ مرات App.tsx
+import QueueCounter from './QueueCounter'
+
+export default function App() {
+  return <QueueCounter start={3} />
+}
+//// QueueCounter.tsx
+import { useState } from 'react'
+
+export default function QueueCounter({ start = 0 }: { start?: number }) {
+  const [waiting, setWaiting] = useState(start)
+
+  return (
+    <section>
+      <p>في الطابور: {waiting}</p>
+      <button onClick={() => setWaiting(waiting + 1)}>واحد وصل</button>
+      <button onClick={() => setWaiting(waiting - 1)}>نادي اللي بعده</button>
+    </section>
+  )
+}
+~~~
+
+الطابور بقى فيه ناقص واحد: [[disabled]] اتشالت مع الترتيب. مسكتها لأن الصفحة فيها زرارين. في مشروع كامل محدش بيدوس على كل الزراير بعد كل تعديل. فاكتب اللي يدوس مكانك.
 
 ---
 
-## ١. التركيب: [[npm i -D ...]]
+## ١. التجهيز، مرة واحدة
+
+في [[react-lab]]:
 
 ~~~powershell
-npm i -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/jest-dom @testing-library/user-event
+npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom
 ~~~
 
-[[-D]] = [[--save-dev]]: المكتبات دي بتتسجّل في [[devDependencies]]، يعني للتطوير بس ومش بتدخل في الموقع اللي بيتنشر.
-
-| المكتبة | دورها |
+| الباكدج | شغلته |
 |---|---|
-| [[vitest]] | بيلاقي ملفات الاختبار ويشغّلها ويطبع النتيجة |
-| [[jsdom]] | متصفح «وهمي» مكتوب بـ JavaScript: فيه [[document]] و [[window]] جوه Node |
-| [[@testing-library/react]] | بيدّيك [[render]] اللي بيرسم الـ component، و [[screen]] اللي بيدوّر في الصفحة، و [[fireEvent]] اللي بيبعت events |
-| [[@testing-library/dom]] | الأساس اللي react بيعتمد عليه (لازم يتركّب معاه) |
-| [[@testing-library/jest-dom]] | بيضيف لـ [[expect]] matchers خاصة بالـ DOM زي [[toBeInTheDocument]] و [[toHaveTextContent]] |
-| [[@testing-library/user-event]] | للدرس بعد الجاي |
+| [[vitest]] | بيشغّل الاختبارات، زي ما عرفته |
+| [[jsdom]] | [[document]] و events جوه Node، من غير متصفح |
+| [[@testing-library/react]] | [[render]] و [[screen]]. وتحتها [[@testing-library/dom]] |
+| [[@testing-library/user-event]] | بيكتب ويدوس زي إنسان |
+| [[@testing-library/jest-dom]] | كلام جديد لـ [[expect]]، زي [[toBeDisabled]] |
 
----
+وملفين. الأول موجود، وبيتغير فيه [[from 'vitest/config']] وقسم [[test]]. والتاني جديد:
 
-## ٢. [[vitest.config.ts]]
-
-~~~text vitest.config.ts
-import { defineConfig } from 'vitest/config'
+~~~ts vite.config.ts
 import react from '@vitejs/plugin-react'
-export default defineConfig({ plugins: [react()], test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'] } })
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.ts',
+  },
+})
 ~~~
 
-- [[defineConfig]] من [[vitest/config]] (مش من [[vite]]): نفس دالة Vite بس TypeScript بيعرف فيها خانة [[test]].
-- [[plugins: [react()]]]: نفس الـ plugin بتاع Vite، عشان JSX يتحوّل صح.
-- [[environment: 'jsdom']]: شغّل الاختبارات جوه DOM وهمي. الافتراضي [[node]]، ومفيهوش [[document]].
-- [[setupFiles]]: ملفات تتنفذ قبل كل ملف اختبار.
-
-جربنا نشغّل نفس الاختبار بـ [[--environment node]]:
-
-~~~text الناتج
-× starts at the given number and increments on click
-ReferenceError: document is not defined
-~~~
-
-## ٣. [[setup.ts]]
-
-~~~text src/test/setup.ts
+~~~ts src/test/setup.ts
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
-afterEach(() => cleanup())
+
+afterEach(cleanup)
 ~~~
 
-- السطر الأول import من غير أسماء: بيشغّل ملف بيضيف matchers جديدة لـ [[expect]] بتاع Vitest. من غيره:
+[[setup.ts]] بيشتغل قبل كل ملف اختبار. أول سطر بيعلّم [[expect]] الكلام الجديد، وآخر سطر بيمسح الشاشة بعد كل اختبار. وفي [[package.json]] جوه [[scripts]]: [["test": "vitest",]].
 
-~~~text الناتج (من غير setupFiles)
-× starts at the given number and increments on click
-Error: Invalid Chai property: toBeInTheDocument
-~~~
+### نسيت حتة؟ دي رسالتها
 
-Chai هي مكتبة الـ assertions اللي جوه [[expect]] بتاع Vitest، وبتقولك إنها متعرفش الـ matcher ده.
-
-- [[afterEach(() => cleanup())]]: بعد كل اختبار ([[it]]) شيل كل اللي [[render]] رسمه. عملنا ملف فيه اختبارين كل واحد بيرسم Counter، من غير الـ cleanup:
-
-~~~text الناتج (من غير cleanup)
-× second
-TestingLibraryElementError: Found multiple elements with the role "button"
-~~~
-
-الـ Counter بتاع الاختبار الأول لسه في الـ DOM، فبقى فيه زرارين.
+| الرسالة | الناقص |
+|---|---|
+| [[Cannot read properties of undefined (reading 'Symbol(Node prepared…]] من [[userEvent.setup()]] | [[environment: 'jsdom']]. ومن غير user-event بتبقى [[document is not defined]] |
+| [[Invalid Chai property: toBeInTheDocument]] | سطر jest-dom، أو [[setupFiles]] كلها |
+| [[Cannot find module '…/src/setup.ts']] | المسار في [[setupFiles]] غلط |
+| [[Found multiple elements]] على زرار موجود مرة | [[afterEach(cleanup)]]: الاختبار اللي فات لسه مرسوم |
+| الاختبارات خضرا، و [[npm run build]] بيقول [['test' does not exist in type 'UserConfigExport']] | [[defineConfig]] لسه من [['vite']] |
 
 ---
 
-## ٤. الاختبار سطر سطر
+## ٢. ارسم، واستخدم، واتأكد
 
-~~~text Counter.test.tsx
-import { render, screen, fireEvent } from '@testing-library/react'
-import { it, expect } from 'vitest'
-import { Counter } from './Counter'
+رجّع [[disabled={waiting === 0}]] لزرار «نادي اللي بعده»، وحط الـ component في [[src/QueueCounter.tsx]]. وجنبه الاختبار:
+
+~~~tsx src/QueueCounter.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import QueueCounter from './QueueCounter'
+
+it('«نادي اللي بعده» بينقّص واحد', async () => {
+  const user = userEvent.setup()
+  render(<QueueCounter start={3} />)
+
+  await user.click(screen.getByRole('button', { name: 'نادي اللي بعده' }))
+
+  expect(screen.getByText('في الطابور: 2')).toBeInTheDocument()
+})
+
+it('الطابور فاضي: مفيش حد يتنادى', () => {
+  render(<QueueCounter />)
+
+  expect(screen.getByRole('button', { name: 'نادي اللي بعده' })).toBeDisabled()
+})
 ~~~
 
-- [[render]]: يرسم component في [[document.body]].
-- [[screen]]: object فيه دوال بحث بتدوّر في [[document.body]] كله.
-- [[fireEvent]]: يبعت event للعنصر.
-- [[it(name, fn)]]: اختبار واحد. الاسم جملة بتوصف السلوك، وهي اللي بتظهر في الناتج.
-- [[expect(x)]]: «اتأكد إن x ...»، وبعده الـ matcher.
+- **ارسم:** [[render]] بنفس الـ JSX اللي بتكتبه في الصفحة.
+- **استخدم:** [[screen.getByRole]] بتلاقي زرار اسمه كذا، و [[user.click]] بيدوسه.
+- **اتأكد:** [[getByText]] بتلاقي عنصر نصه كله كده بالحرف.
 
-~~~text Counter.test.tsx
-render(<Counter start={5} />)
-~~~
+~~~text npm test
+ ✓ src/QueueCounter.test.tsx (2 tests) 164ms
 
-**الخطوة ١: ارسم.** نفس الـ JSX اللي هتكتبه في التطبيق.
-
-~~~text Counter.test.tsx
-expect(screen.getByText('Count: 5')).toBeInTheDocument()
-~~~
-
-**الخطوة ٢: دوّر واتأكد.** [[getByText]] بيدوّر على عنصر النص بتاعه كله «Count: 5». ولو ملقاش بيرمي error على طول، فالاختبار يفشل هنا. و [[toBeInTheDocument()]] بيتأكد إنه جوه الصفحة.
-
-> في الـ DOM الـ [[<p>]] ده فيه text nodes اتنين: «Count: » و «5» (لأن [[{count}]] حتة لوحدها في JSX). [[getByText]] بيقارن بالنص الكامل للعنصر، فبيلاقيه عادي.
-
-~~~text Counter.test.tsx
-fireEvent.click(screen.getByRole('button', { name: 'Increment' }))
-expect(screen.getByText('Count: 6')).toBeInTheDocument()
-~~~
-
-**الخطوة ٣: اعمل حاجة واتأكد من النتيجة.** [[getByRole('button', { name: 'Increment' })]] يعني «زرار اسمه Increment»، زي ما المستخدم أو قارئ الشاشة يشوفه. [[fireEvent.click]] بيدوسه، و Testing Library بيستنى React تطبّق التحديث قبل السطر اللي بعده، فالنص بقى 6.
-
----
-
-## ٥. التشغيل
-
-~~~powershell
-npx vitest run src/components/Counter.test.tsx --reporter=verbose
-~~~
-
-[[run]]: شغّل مرة واحدة واخرج (من غيرها [[vitest]] بيفضل شغال ويعيد مع كل حفظ: watch). و [[--reporter=verbose]]: اعرض كل اختبار باسمه.
-
-~~~text الناتج
- ✓ src/components/Counter.test.tsx > starts at the given number and increments on click 118ms
  Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Duration  1.26s (environment 69%, setup 15%, tests 11%, transform 4%, import 1%)
+      Tests  2 passed (2)
 ~~~
 
-اللي يلفت النظر في [[Duration]]: ٦٩٪ من الوقت راح في تجهيز jsdom، والاختبار نفسه ١١٪.
+### [[userEvent.setup()]]: إنسان واحد في كل اختبار
 
-### لما الاختبار يفشل
+[[setup()]] بترجّع «مستخدم» ليه كيبورد وماوس. ناديها في أول الاختبار قبل [[render]]، وكمّل على نفس الـ [[user]]: لو داس Shift ومسابوش، الضغطة اللي بعدها بتبقى Shift معاها. [[userEvent.click()]] من غير [[setup]] شغالة، بس كل نداء مستخدم جديد، فالـ Shift بتضيع (جرّبناها). الوثائق سايباها للاختبارات البسيطة وللكود القديم.
 
-غيّرنا النص في الكومبوننت لـ [[Total: ]]:
+---
 
-~~~text الناتج
- FAIL  src/components/Counter.test.tsx > starts at the given number and increments on click
-TestingLibraryElementError: Unable to find an element with the text: Count: 5. ...
+## ٣. اكسره عن قصد
+
+اختبار أخضر مش دليل. ممكن يكون مبيختبرش حاجة. ارجع للـ component، وشيل [[disabled]] تاني، وخلّي «نادي اللي بعده» **يزوّد** ([[waiting + 1]]):
+
+~~~text npm test (السطور المهمة)
+ × «نادي اللي بعده» بينقّص واحد 142ms
+ × الطابور فاضي: مفيش حد يتنادى 10ms
+
+TestingLibraryElementError: Unable to find an element with the text: في الطابور: 2.
 <body>
   <div>
-    <div>
+    <section>
       <p>
-        Total:
-        5
+        في الطابور:
+        4
       </p>
       <button>
-        Increment
+        واحد وصل
       </button>
-    </div>
-  </div>
-</body>
- ❯ src/components/Counter.test.tsx:6:17
-      6|   expect(screen.getByText('Count: 5')).toBeInTheDocument()
-       |                 ^
+      …
+ ❯ src/QueueCounter.test.tsx:12:17
+
+Error: expect(element).toBeDisabled()
+Received element is not disabled:
+  <button />
+ ❯ src/QueueCounter.test.tsx:18:66
 ~~~
 
-Testing Library طبع الـ DOM اللي اترسم فعلًا، و Vitest شاور على السطر اللي فشل. الـ [[<div>]] الخارجي ده اللي [[render]] عمله وحط الكومبوننت جواه.
+لاقي السبب من غير ما تفتح الكود. الاسم قالك إيه اللي اتكسر، والسهم قالك السطر، والصفحة المطبوعة فيها **4** بدل 2: زاد بدل ما ينقص. (السطرين في الـ [[<p>]] نص واحد: [[{waiting}]] حتة لوحدها في الـ DOM.)
+
+دي قاعدة لكل اختبار تكتبه: اكسر الكود مرة، وشوفه أحمر، ورجّع الكود.
 
 ---
 
-## ٦. الـ solCode
+## ٤. الاختبار بيشوف الشاشة، مش الكود
 
-[[Counter]] نفسه: [[useState(start)]] بقيمة أولى من الـ prop، و [[{ start = 0 }]] معناها لو الـ prop مجاش خده 0، و [[start?: number]] الـ [[?]] معناها إن الـ prop اختياري. و [[setCount(c => c + 1)]] بياخد القيمة الحالية ويزوّدها.
+زوّد [[className="number"]] على الـ [[<p>]]، واختبار تالت بيلاقيه بيها:
 
-وفي [[package.json]]: [["test": "vitest"]] بيخلي [[npm test]] يشغّله في وضع watch، و [["test:run": "vitest run"]] للـ CI.
+~~~tsx
+const { container } = render(<QueueCounter start={3} />)
+expect(container.querySelector('.number')?.textContent).toBe('في الطابور: 3')
+~~~
+
+ودلوقتي رتّب الـ component من جوه، والشاشة زي ما هي. توقّع: مين هيقع؟
+
+~~~tsx بعد الترتيب
+const [desk, setDesk] = useState({ waiting: start, called: 0 })
+// وفي الـ JSX
+<p className="count">في الطابور: {desk.waiting}</p>
+~~~
+
+~~~text npm test
+ ✓ «نادي اللي بعده» بينقّص واحد
+ ✓ الطابور فاضي: مفيش حد يتنادى
+ × العدد مكتوب
+   AssertionError: expected undefined to be 'في الطابور: 3'
+~~~
+
+الاختبارين بتوعنا محسّوش بحاجة، والتالت وقع والصفحة سليمة. اختبار مربوط بتفاصيل الكود بيقع مع كل ترتيب، فالناس بتبطّل تصدّقه.
+
+عشان كده المكتبة مبتدّيكش الـ state ولا الـ component نفسه. بتدّيك عناصر الصفحة بس، وتلاقيها باللي المستخدم شايفه: اسم الزرار، والـ label، والكلام. والمبدأ عندهم في سطر:
+
+> The more your tests resemble the way your software is used, the more confidence they can give you.
+
+يعني كل ما الاختبار يستخدم الصفحة زي الناس، تقدر تصدّقه أكتر.
+
+---
+
+## ٥. [[userEvent]] ولا [[fireEvent]]؟
+
+خانة مقفولة بالغلط ([[!isSending]] بدل [[isSending]]). جرّب تكتب فيها:
+
+~~~react 170 جرّب تكتب BookingName.tsx
+import { useState } from 'react'
+
+type BookingNameProps = { isSending?: boolean; onBook?: (name: string) => void }
+
+export default function BookingName({ isSending = false, onBook }: BookingNameProps) {
+  const [name, setName] = useState('')
+
+  return (
+    <fieldset disabled={!isSending}>
+      <label>
+        الاسم <input value={name} onChange={(e) => setName(e.target.value)} />
+      </label>
+      <p>الحجز باسم: {name || 'لسه'}</p>
+      <button onClick={() => onBook?.(name.trim())}>احجز</button>
+    </fieldset>
+  )
+}
+~~~
+
+محدش هيعرف يحجز. ونفس الاختبار مكتوب بطريقتين:
+
+~~~tsx
+fireEvent.change(screen.getByLabelText('الاسم'), { target: { value: 'منى' } })
+await user.type(screen.getByLabelText('الاسم'), 'منى')
+~~~
+
+~~~text npm test
+ ✓ الاسم بيتكتب (fireEvent) 81ms
+ × الاسم بيتكتب (user-event) 171ms
+~~~
+
+[[fireEvent]] بيبعت event واحد على أي عنصر، من غير ما يسأل المتصفح كان هيسمح ولا لأ. و [[user-event]] بيعمل اللي إنسان بيعمله. سجّلنا دوسة واحدة بالاتنين:
+
+~~~text
+fireEvent.click   click
+user.click        pointerover … pointerdown mousedown focus pointerup mouseup click
+~~~
+
+فالعادي [[user-event]]. وكل نداء عليه قدامه [[await]]: من غيرها السطر اللي بعده بيتنفذ قبل الدوسة، و [[expect(onBook).not.toHaveBeenCalled()]] تعدّي وهي مجرّبتش حاجة.
+
+### [[fireEvent]] للي الإنسان مبيعملوش
+
+صورة وقعت، أو animation خلصت: مفيش حد بيعمل ده بإيده.
+
+~~~tsx src/DoctorPhoto.tsx
+import { useState } from 'react'
+
+export default function DoctorPhoto({ name, src }: { name: string; src: string }) {
+  const [isBroken, setIsBroken] = useState(false)
+  if (isBroken) return <p>{name} (من غير صورة)</p>
+  return <img src={src} alt={name} onError={() => setIsBroken(true)} />
+}
+~~~
+
+~~~tsx
+render(<DoctorPhoto name="د. سلمى" src="/salma.jpg" />)
+fireEvent.error(screen.getByRole('img', { name: 'د. سلمى' }))
+expect(screen.getByText('د. سلمى (من غير صورة)')).toBeInTheDocument()
+~~~
+
+---
+
+## ٦. component بيبلّغ أبوه
+
+صلّح [[disabled={isSending}]] الأول. ومفيش أب في الاختبار، فابعت [[vi.fn()]] مكان دالته، واسألها اتنادت كام مرة وبإيه:
+
+~~~tsx
+const onBook = vi.fn()
+render(<BookingName onBook={onBook} />)
+
+await user.type(screen.getByLabelText('الاسم'), ' منى ')
+await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+expect(onBook).toHaveBeenCalledTimes(1)
+expect(onBook).toHaveBeenCalledWith('منى')
+~~~
 
 ---
 
@@ -214,51 +321,1054 @@ Testing Library طبع الـ DOM اللي اترسم فعلًا، و Vitest ش�
 
 | الخطوة | الكود |
 |---|---|
-| ارسم | [[render(<Counter start={5} />)]] |
-| دوّر زي المستخدم | [[screen.getByRole('button', { name: 'Increment' })]] و [[getByText]] |
-| اعمل حاجة | [[fireEvent.click(...)]] |
-| اتأكد | [[expect(...).toBeInTheDocument()]] |
+| ارسم | [[render(<X />)]] |
+| استخدم | [[const user = userEvent.setup()]]، وبعدها [[await user.click(…)]] و [[await user.type(…)]] |
+| اتأكد | [[expect(screen.getBy…)]]، أو [[expect(onX)]] |
+| اكسره | غيّر الكود وشوفه أحمر |
 
-| الخطأ | السبب |
+إزاي تختار [[getBy…]] الصح: الدرس الجاي. والكيبورد والنسخ واللصق في درس «user-event».
+
+---
+
+## للرجوع: باقي الأدوات
+
+### [[fireEvent]] و [[createEvent]] بالتفصيل
+
+| الكتابة | لإيه |
 |---|---|
-| [[document is not defined]] | خانة [[environment: 'jsdom']] ناقصة من [[vitest.config.ts]]، فالاختبار شغال في Node من غير DOM |
-| [[Invalid Chai property: toBeInTheDocument]] | ملف الـ setup مش متسجّل أو ناقصه import الـ jest-dom |
-| [[Found multiple elements]] بين اختبارين | الـ cleanup ناقص |`,
+| [[fireEvent(el, new MouseEvent('click', { bubbles: true }))]] | الشكل الأصلي. من غير [[bubbles]] الـ [[onClick]] مش بتشتغل |
+| [[fireEvent.change(input, { target: { value } })]] | [[target]] بيتحط على العنصر نفسه. التاريخ [['2027-03-14']]، وأي شكل تاني بيسيبها فاضية |
+| [[fireEvent.change(input, { target: { files: [file] } })]] | ملف في خانة ملفات |
+| [[fireEvent.drop(el, { dataTransfer: { files: [file] } })]] | سحب وإفلات |
+| [[fireEvent.keyDown(el, { key: 'Enter', code: 'Enter' })]] | زرار من الكيبورد |
+| [[const e = createEvent.click(el)]] وبعدها [[fireEvent(el, e)]] | لما تحتاج الـ event في إيدك، زي [[e.defaultPrevented]] |
+
+### قبل [[fireEvent.focus]]: [[el.focus()]]
+
+[[fireEvent.focus]] نادت [[onFocus]] على [[<div>]] عمره ما بياخد focus. [[el.focus()]] منادتهاش، زي المتصفح. ولمفتاح من الكيبورد: [[el.focus()]] الأول، وبعدها [[fireEvent.keyDown(document.activeElement, …)]].
+
+### إرسال فورم في jsdom
+
+[[Not implemented: HTMLFormElement's requestSubmit() method]] معناها فورم اتبعت ومحدش نادى [[e.preventDefault()]]. الـ [[onSubmit]] اشتغلت، و jsdom وقف عند الانتقال لصفحة تانية لأنه مبيعملوش.
+
+### كلام [[jest-dom]] لـ [[expect]]
+
+| الكتابة | بتسأل |
+|---|---|
+| [[expect(screen.queryByText('غلط')).not.toBeInTheDocument()]] | مش موجود؟ بـ [[queryBy]]، لأن [[getBy]] بترمي قبل ما توصل لـ [[expect]] |
+| [[toBeVisible()]] | باين؟ بتشوف [[hidden]] و [[style]]، ومش بتشوف إخفاء من ملف CSS: Vitest مش بيحمّله لوحده |
+| [[toBeEmptyDOMElement()]] | مفيش جواه ولا حتى مسافة |
+| [[toHaveValue]] و [[toHaveFocus]] و [[toHaveAccessibleDescription]] | قيمة الخانة، والتركيز، والرسالة المربوطة بيها |
+
+القايمة كلها في صفحة jest-dom على GitHub.
+
+### ESLint بيمسك [[await]] الناقصة
+
+[[npm install -D eslint-plugin-testing-library]]، وفي [[eslint.config.js]]:
+
+~~~js eslint.config.js
+import testingLibrary from 'eslint-plugin-testing-library' // فوق
+
+  // آخر حاجة جوه defineConfig([
+  {
+    files: ['src/**/*.test.tsx'],
+    extends: [testingLibrary.configs['flat/react']],
+  },
+~~~
+
+~~~text npm run lint
+error  Promise returned from async event method $__btclick$__bt must be handled  testing-library/await-async-events
+~~~
+
+### [[@testing-library/dom]] نسخة واحدة
+
+صفحة React Testing Library بتقول سطّبها بإيدك، وصفحة user-event بتقول غالبًا لأ. الأولى هي الأحدث: من نسخة 16 هي peer dependency. المهم تبقى نسخة واحدة: [[npm ls @testing-library/dom]] بيكتب نفس الرقم في كل سطر.
+
+### الأنواع، والشرح الرسمي
+
+مع TypeScript لازم [[@types/react]] و [[@types/react-dom]]، والقالب جايبهم. وفي صفحة React Testing Library، تحت Tutorials، فيديو تعريفي ولينك لشرح مكتوب.
+
+> اتشغّل على Vitest 5.1.2 و jsdom 31.3 و React Testing Library 16.3.3 و user-event 14.6.15 و jest-dom 8.0، على Windows و Node 24.`,
           lines: [
-            R`بنجيب [[defineConfig]] من [[vitest/config]] مش من [[vite]]، عشان TypeScript يعرف خانة [[test]] ويكمّلها لك. ده ملف [[vitest.config.ts]] جنب [[package.json]]، وبيتقري قبل أي اختبار.`,
-            R`نفس الـ plugin اللي Vite بيستخدمه عشان يحوّل JSX و TSX. من غيره ملف الاختبار اللي فيه [[<Counter />]] مش هيتفهم، أو هيتحوّل بإعدادات مختلفة عن التطبيق الحقيقي.`,
-            R`[[plugins]] زي التطبيق. [[environment: 'jsdom']] بيدّي كل اختبار [[document]] و [[window]] وهميين جوه Node؛ من غيرها [[render]] هيرمي [[document is not defined]]. و [[setupFiles]] ملف بيتنفذ قبل كل ملف اختبار، فيه الإعداد اللي كل الاختبارات محتاجاه.`,
-            R`ده أول سطر في ملف الـ setup: بيضيف لـ [[expect]] matchers للـ DOM زي [[toBeInTheDocument]] و [[toHaveTextContent]] و [[toBeDisabled]]. لازم المسار اللي آخره [[/vitest]] عشان يتسجّل في expect بتاع Vitest؛ من غيره هتشوف [[Invalid Chai property: toBeInTheDocument]].`,
-            R`[[cleanup]] بيشيل كل اللي [[render]] رسمه من الـ [[document]]. Testing Library بتناديه لوحدها بس لو [[afterEach]] موجودة كـ global (يعني [[globals: true]] في الإعداد)؛ هنا مش مفعّلة فبننادي إحنا.`,
-            R`[[afterEach]] بتسجّل دالة تتنفذ بعد كل اختبار. لازم import صريح من [[vitest]] لأننا مش مفعّلين [[globals]].`,
-            R`بعد كل اختبار الـ DOM يرجع فاضي. من غيره الـ components من الاختبار اللي فات بتفضل مرسومة، فاختبار تاني بيدوّر على نفس الزرار يلاقي اتنين ويرمي [[Found multiple elements]].`,
-            R`ده أول ملف الاختبار نفسه. [[render]] بيرسم الـ component في الـ document الوهمي، و [[screen]] فيه دوال البحث على الصفحة كلها ([[getByText]] و [[getByRole]] وغيرهم)، و [[fireEvent]] بيبعت event واحد لعنصر زي click.`,
-            R`[[it]] بتعرّف اختبار واحد باسم ودالة، و [[expect]] بتاخد قيمة وتتأكد منها بـ matcher؛ لو مطلعتش زي المتوقع الاختبار يفشل ويقولك المتوقع والفعلي.`,
-            R`الـ component اللي بنختبره، بنعمله import زي ما التطبيق بيعمل. الاختبار بيتعامل معاه من برا بس: يرسمه ويدوس عليه ويبص على الشاشة، من غير ما يقرا الـ state بتاعته.`,
-            R`اسم الاختبار جملة بتوصف السلوك اللي المستخدم يشوفه، فلما يفشل تقرا في الـ output بالظبط إيه اللي اتكسر. والدالة اللي بعده هي جسم الاختبار.`,
-            R`بيرسم [[Counter]] بـ prop [[start]] قيمته 5 جوه [[document.body]]. [[render]] ملفوف في [[act]]، فبعد السطر ده العنصر موجود والـ effects اتنفذت.`,
-            R`[[getByText]] بيدوّر على عنصر نصه [[Count: 5]] بالظبط، ولو ملقاهوش بيرمي error فورًا فالاختبار يفشل هنا ومعاه شكل الـ DOM في الرسالة. و [[toBeInTheDocument]] بتأكد إنه فعلًا جوه الصفحة.`,
-            R`[[getByRole]] بيلاقي الزرار بدوره ([[button]]) واسمه اللي قارئ الشاشة بيقوله، زي ما المستخدم بيلاقيه، مش بـ class أو id ممكن يتغيروا. و [[fireEvent.click]] بيبعت click واحد عليه، فالـ handler يشتغل والـ state يتغير.`,
-            R`بعد الضغط بندوّر من جديد على النص الجديد. [[fireEvent]] ملفوف في [[act]]، فالـ re-render خلص قبل السطر ده ومش محتاج تستنى.`,
-            R`قفلة الاختبار [[it]].`,
+            R`[[render]] بترسم، و [[screen]] بتدوّر في الصفحة كلها.`,
+            R`المستخدم اللي بيكتب ويدوس. default export، فمن غير أقواس.`,
+            R`[[it]] للاختبار و [[expect]] للتأكيد، من [[vitest]] بالاسم.`,
+            R`الـ component زي ما الصفحة بتستورده.`,
+            R`الاسم جملة عن السلوك: هي اللي هتقراها لما يقع. و [[async]] عشان [[await]] جواه.`,
+            R`مستخدم جديد لكل اختبار، قبل [[render]].`,
+            R`طابور فيه ٣، في صفحة فاضية.`,
+            R`لاقي الزرار باسمه، ودوسه، واستنى الدوسة تخلص.`,
+            R`نص العنصر كله «في الطابور: 2». لو مش موجود، [[getByText]] نفسها بترمي.`,
+            R`قفلة أول اختبار.`,
+            R`مفيش دوس هنا، فمفيش [[async]] ولا [[user]].`,
+            R`من غير [[start]]: الافتراضي 0.`,
+            R`[[toBeDisabled]] من jest-dom: الزرار مقفول فعلًا.`,
+            R`قفلة تاني اختبار.`
           ],
-          sol: R`[[npm test]] المفروض يطبع ملف واحد واختبار واحد passed، ويفضل شغال (watch). لما تغيّر النص لـ [[Total:]]، الاختبار بيفشل بـ «Unable to find an element with the text: Count: 5» وتحته الـ DOM اللي اترسم فعلًا ([[<p>Total: 5</p>]])، فتعرف على طول هل المشكلة في الكومبوننت ولا في الاختبار.
+          practice: [
+            { lvl: "سريع", t: R`**اقرا الرسالة:** ٤ رسايل فشل. لكل واحدة: العيب في الإعداد، ولا في الاختبار، ولا في الـ component؟ وأول حاجة هتعملها؟ (من قسم ١ و ٣ و ٥)
 
-لو شفت «document is not defined» فالـ environment ناقصة. ولو «Invalid Chai property: toBeInTheDocument» فالـ setup file مش متسجّل أو مش بيعمل import لـ [[jest-dom/vitest]].`,
-          solCode: R`// src/components/Counter.tsx
-import { useState } from 'react'
+~~~text ١
+Error: Invalid Chai property: toBeDisabled
+~~~
 
-export function Counter({ start = 0 }: { start?: number }) {
-  const [count, setCount] = useState(start)
+~~~text ٢: الاختبار بيدوس «احجز» مرتين ورا بعض
+Unable to find an accessible element with the role "button" and name "احجز"
+<button disabled="">
+  بنبعت…
+</button>
+~~~
+
+~~~text ٣: السطر اللي قبلها user.click(…)
+expected "vi.fn()" to be called 1 times, but got 0 times
+~~~
+
+~~~text ٤: الاختبار بيكتب « منى »
+expected "vi.fn()" to be called with arguments: [ 'منى' ]
+-   "منى",
++   " منى ",
+~~~`,
+              done: R`٤ إجابات، وكل واحدة فيها اسم ملف أو سطر هتفتحه.`,
+              sol: R`| | العيب في | أول حاجة |
+|---|---|---|
+| ١ | الإعداد | سطر [[jest-dom]] في [[setup.ts]]، و [[setupFiles]] في [[vite.config.ts]] |
+| ٢ | الاختبار | الـ component سليم: قفل الزرار وغيّر اسمه بعد أول دوسة. فالدوسة التانية ملهاش زرار |
+| ٣ | الاختبار | [[await]] ناقصة قبل [[user.click]] |
+| ٤ | الـ component | [[trim()]] ناقصة وقت الإرسال |
+
+**الغلطة الشائعة:** في رقم ٢ تغيّر الـ component عشان الاختبار يعدّي. اقرا الصفحة المطبوعة الأول: لو هي اللي عايزها، الاختبار هو اللي بيسأل سؤال غلط. عايز تختبر «إرسال واحد»؟ دوس مرة، واتأكد إن «بنبعت…» مقفول.` },
+            { lvl: "تطبيق", t: R`**الاختبار بيقع، والعيب في الـ component:** ملف الاختبار ده سليم، ومش هتغيّر فيه حاجة. صلّح [[DaySlots.tsx]] لحد ما يعدّي. (من قسم ٢ و ٤)
+
+~~~tsx src/DaySlots.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import DaySlots from './DaySlots'
+
+it('المواعيد مستخبية لحد ما تدوس', () => {
+  render(<DaySlots slots={['3 العصر', '5 العصر']} />)
+
+  expect(screen.queryByText('3 العصر')).not.toBeInTheDocument()
+})
+
+it('الزرار بيعرضها، وبيخفيها', async () => {
+  const user = userEvent.setup()
+  render(<DaySlots slots={['3 العصر', '5 العصر']} />)
+
+  await user.click(screen.getByRole('button', { name: 'اعرض المواعيد' }))
+  expect(screen.getByText('3 العصر')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'اخفي المواعيد' }))
+  expect(screen.queryByText('3 العصر')).not.toBeInTheDocument()
+})
+~~~`,
+              done: R`الشروط كلها ✓. ولو حطيت الملفين في [[react-lab]]: [[Tests  2 passed (2)]].`,
+              work: { react: true, h: 170, file: "App.tsx",
+                start: R`import DaySlots from './DaySlots'
+
+export default function App() {
   return (
-    <div>
-      <p>Count: {count}</p>
-      <button onClick={() => setCount(c => c + 1)}>Increment</button>
-    </div>
+    <main>
+      <DaySlots slots={['3 العصر', '5 العصر']} />
+    </main>
   )
 }
-// package.json
-// "scripts": { "test": "vitest", "test:run": "vitest run" }`
+//// DaySlots.tsx
+import { useState } from 'react'
+
+export default function DaySlots({ slots }: { slots: string[] }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <section>
+      <div className="toggle" onClick={() => setIsOpen(true)}>
+        اعرض المواعيد
+      </div>
+      {isOpen && (
+        <ul>
+          {slots.map((slot) => (
+            <li key={slot}>{slot}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}`,
+                checks: [
+                  { say: R`المواعيد مش في الصفحة أول ما تفتح، ومفيش غير زرار اسمه «اعرض المواعيد»`, run: R`const named = n => $$('button, [role="button"]').find(b => (b.getAttribute('aria-label') || b.textContent).trim() === n); return !text().includes('3 العصر') && !!named('اعرض المواعيد') && !named('اخفي المواعيد')` },
+                  { say: R`دوسة بتعرض كل المواعيد اللي في [[slots]]، أي [[slots]]`, run: R`const named = n => $$('button, [role="button"]').find(b => (b.getAttribute('aria-label') || b.textContent).trim() === n); const d = await render('DaySlots', { slots: ['7 بالليل', '9 بالليل'] }); const b = [...d.querySelectorAll('button, [role="button"]')][0]; if (!b) return false; await click(b); return d.textContent.includes('7 بالليل') && d.textContent.includes('9 بالليل')` },
+                  { say: R`بعدها اسمه بقى «اخفي المواعيد»، ودوسة عليه بتشيلهم وبترجّع الاسم`, run: R`const named = n => $$('button, [role="button"]').find(b => (b.getAttribute('aria-label') || b.textContent).trim() === n); if (!named('اعرض المواعيد')) return false; await click(named('اعرض المواعيد')); if (!named('اخفي المواعيد')) return false; await click(named('اخفي المواعيد')); return !text().includes('3 العصر') && !!named('اعرض المواعيد')` },
+                  { say: R`الكيبورد بيوصل للزرار، و Enter بيدوسه`, run: R`const named = n => $$('button, [role="button"]').find(b => (b.getAttribute('aria-label') || b.textContent).trim() === n); const b = named('اعرض المواعيد'); if (!b || b.tabIndex < 0) return false; await press(b, 'Enter'); return text().includes('3 العصر')` }
+                ],
+                bad: [
+                  { why: "role على الـ div بيرضي getByRole بس، والكيبورد لسه مبيوصلش", code: R`import DaySlots from './DaySlots'
+
+export default function App() {
+  return (
+    <main>
+      <DaySlots slots={['3 العصر', '5 العصر']} />
+    </main>
+  )
+}
+//// DaySlots.tsx
+import { useState } from 'react'
+
+export default function DaySlots({ slots }: { slots: string[] }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <section>
+      <div role="button" onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اخفي المواعيد' : 'اعرض المواعيد'}</div>
+      {isOpen && (
+        <ul>
+          {slots.map((slot) => (
+            <li key={slot}>{slot}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}` },
+                  { why: "زرار حقيقي، واسمه ثابت: الاختبار التاني مبيلاقيش «اخفي المواعيد»", code: R`import DaySlots from './DaySlots'
+
+export default function App() {
+  return (
+    <main>
+      <DaySlots slots={['3 العصر', '5 العصر']} />
+    </main>
+  )
+}
+//// DaySlots.tsx
+import { useState } from 'react'
+
+export default function DaySlots({ slots }: { slots: string[] }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <section>
+      <button onClick={() => setIsOpen(!isOpen)}>اعرض المواعيد</button>
+      {isOpen && (
+        <ul>
+          {slots.map((slot) => (
+            <li key={slot}>{slot}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}` },
+                  { why: "الاسم بيتغير، والدوسة التانية لسه بتفتح", code: R`import DaySlots from './DaySlots'
+
+export default function App() {
+  return (
+    <main>
+      <DaySlots slots={['3 العصر', '5 العصر']} />
+    </main>
+  )
+}
+//// DaySlots.tsx
+import { useState } from 'react'
+
+export default function DaySlots({ slots }: { slots: string[] }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <section>
+      <button onClick={() => setIsOpen(true)}>{isOpen ? 'اخفي المواعيد' : 'اعرض المواعيد'}</button>
+      {isOpen && (
+        <ul>
+          {slots.map((slot) => (
+            <li key={slot}>{slot}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}` },
+                  { why: "hidden بدل الشرط: المواعيد في الصفحة من الأول، و queryByText بتلاقيها", code: R`import DaySlots from './DaySlots'
+
+export default function App() {
+  return (
+    <main>
+      <DaySlots slots={['3 العصر', '5 العصر']} />
+    </main>
+  )
+}
+//// DaySlots.tsx
+import { useState } from 'react'
+
+export default function DaySlots({ slots }: { slots: string[] }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <section>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اخفي المواعيد' : 'اعرض المواعيد'}</button>
+      {(
+        <ul hidden={!isOpen}>
+          {slots.map((slot) => (
+            <li key={slot}>{slot}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}` },
+                  { why: "المواعيد مكتوبة بالإيد", code: R`import DaySlots from './DaySlots'
+
+export default function App() {
+  return (
+    <main>
+      <DaySlots slots={['3 العصر', '5 العصر']} />
+    </main>
+  )
+}
+//// DaySlots.tsx
+import { useState } from 'react'
+
+export default function DaySlots({ slots }: { slots: string[] }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <section>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اخفي المواعيد' : 'اعرض المواعيد'}</button>
+      {isOpen && (
+        <ul>
+          <li>3 العصر</li><li>5 العصر</li>
+        </ul>
+      )}
+    </section>
+  )
+}` }
+                ],
+                also: [R`import DaySlots from './DaySlots'
+
+export default function App() {
+  return (
+    <main>
+      <DaySlots slots={['3 العصر', '5 العصر']} />
+    </main>
+  )
+}
+//// DaySlots.tsx
+import { useState } from 'react'
+
+export default function DaySlots({ slots }: { slots: string[] }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <section>
+      {isOpen ? <button onClick={() => setIsOpen(false)}>اخفي المواعيد</button> : <button onClick={() => setIsOpen(true)}>اعرض المواعيد</button>}
+      {isOpen && (
+        <ul>
+          {slots.map((slot) => (
+            <li key={slot}>{slot}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}`,
+                  R`import DaySlots from './DaySlots'
+
+export default function App() {
+  return (
+    <main>
+      <DaySlots slots={['3 العصر', '5 العصر']} />
+    </main>
+  )
+}
+//// DaySlots.tsx
+import { useState } from 'react'
+
+export default function DaySlots({ slots }: { slots: string[] }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <section>
+      <div role="button" tabIndex={0} onClick={() => setIsOpen(!isOpen)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setIsOpen(!isOpen) }}>{isOpen ? 'اخفي المواعيد' : 'اعرض المواعيد'}</div>
+      {isOpen && (
+        <ul>
+          {slots.map((slot) => (
+            <li key={slot}>{slot}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}`]
+              },
+              sol: R`~~~react 170 الحل App.tsx
+import DaySlots from './DaySlots'
+
+export default function App() {
+  return (
+    <main>
+      <DaySlots slots={['3 العصر', '5 العصر']} />
+    </main>
+  )
+}
+//// DaySlots.tsx
+import { useState } from 'react'
+
+export default function DaySlots({ slots }: { slots: string[] }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <section>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'اخفي المواعيد' : 'اعرض المواعيد'}</button>
+      {isOpen && (
+        <ul>
+          {slots.map((slot) => (
+            <li key={slot}>{slot}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+~~~
+
+الـ [[<div>]] مش زرار: لا ليه role، ولا الكيبورد بيوصله. فأول رسالة كانت [[Unable to find an accessible element with the role "button"]]، والاختبار مسك عيب حقيقي عند ناس حقيقية.
+
+والرسالة اللي بعدها كانت على «اخفي المواعيد»: الـ div كان بيفتح بس.
+
+**الغلطات الشائعة:**
+
+- [[role="button"]] على الـ [[<div>]]: الاختبارين بيعدّوا، والكيبورد لسه برّه (الشرط الأخير). [[<button>]] جاهز بكل ده.
+- [[<ul hidden={!isOpen}>]]: المواعيد في الصفحة ومستخبية، فالاختبار الأول بيقع. [[queryByText]] بتدوّر في الـ DOM كله، باين أو لأ.` },
+            { lvl: "تطبيق", t: R`**اكتب اختبار:** اكتب [[SeatCounter.test.tsx]] للـ component ده. ٣ حاجات: الحجز بينقّص، والعدّ بيوصل لـ«اتملى» والزرار بيتقفل، والرجوع بيقف عند العدد الأصلي. (من قسم ٢ و ٣)
+
+~~~tsx src/SeatCounter.tsx
+import { useState } from 'react'
+
+export default function SeatCounter({ seats }: { seats: number }) {
+  const [free, setFree] = useState(seats)
+
+  return (
+    <section>
+      <p>{free === 0 ? 'اتملى' : 'فاضل ' + free}</p>
+      <button disabled={free === 0} onClick={() => setFree(free - 1)}>
+        احجز مكان
+      </button>
+      <button disabled={free === seats} onClick={() => setFree(free + 1)}>
+        رجّع مكان
+      </button>
+    </section>
+  )
+}
+~~~
+
+وبعد ما يبقى أخضر، اكسر الـ component بالدور. كل كسرة لازم توقّع اختبار واحد على الأقل:
+
+| | غيّر | لـ |
+|---|---|---|
+| أ | [[disabled={free === 0}]] | [[disabled={false}]] |
+| ب | [[free === 0 ? 'اتملى']] | [[free <= 1 ? 'اتملى']] |
+| ج | [[disabled={free === seats}]] | امسحها |
+| د | [[setFree(free + 1)]] | [[setFree(free)]] |`,
+              done: R`أخضر على السليم، وأحمر على أ و ب و ج و د. لو واحدة فضلت خضرا، اختبارك فيه خُرم.`,
+              sol: R`~~~tsx src/SeatCounter.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import SeatCounter from './SeatCounter'
+
+it('الحجز بينقّص مكان', async () => {
+  const user = userEvent.setup()
+  render(<SeatCounter seats={3} />)
+
+  await user.click(screen.getByRole('button', { name: 'احجز مكان' }))
+
+  expect(screen.getByText('فاضل 2')).toBeInTheDocument()
+})
+
+it('بيعد لحد آخر مكان، وبعدها «اتملى» والحجز مقفول', async () => {
+  const user = userEvent.setup()
+  render(<SeatCounter seats={2} />)
+  const book = screen.getByRole('button', { name: 'احجز مكان' })
+
+  await user.click(book)
+  expect(screen.getByText('فاضل 1')).toBeInTheDocument()
+
+  await user.click(book)
+  expect(screen.getByText('اتملى')).toBeInTheDocument()
+  expect(book).toBeDisabled()
+})
+
+it('الرجوع بيزوّد، وبيقف عند العدد الأصلي', async () => {
+  const user = userEvent.setup()
+  render(<SeatCounter seats={2} />)
+  const giveBack = screen.getByRole('button', { name: 'رجّع مكان' })
+  expect(giveBack).toBeDisabled()
+
+  await user.click(screen.getByRole('button', { name: 'احجز مكان' }))
+  await user.click(giveBack)
+
+  expect(screen.getByText('فاضل 2')).toBeInTheDocument()
+  expect(giveBack).toBeDisabled()
+})
+~~~
+
+~~~text اتشغّل على كل نسخة
+السليم  3 passed
+أ       1 failed   بيعد لحد آخر مكان، وبعدها «اتملى» والحجز مقفول
+ب       1 failed   نفس الاختبار، عند «فاضل 1»
+ج       1 failed   الرجوع بيزوّد، وبيقف عند العدد الأصلي
+د       1 failed   نفس الاختبار، عند «فاضل 2»
+~~~
+
+**الغلطة الشائعة:** حصلت معانا. كتبنا اختبار «اتملى» بـ [[seats={1}]] «عشان أسرع»: دوسة واحدة واتملى. كسرة **ب** عدّت من تحته خضرا، لأن العدد عمره ما وقف على 1. الأرقام الصغيرة قوي بتخبّي أغلاط الحدود: ابدأ من 2، وبص على الشاشة قبل الحد وبعده.
+
+و [[giveBack]] اتلقت مرة واتستخدمت مرتين: React بتغيّر نفس العنصر، فالمتغير لسه شايفه.` },
+            { lvl: "تطبيق", t: R`**اختبارين بيكدبوا:** الاتنين خضر. والـ component ده بيحجز من غير اسم، وبيبعت المسافات. لاقي كل اختبار بيكدب ليه، وصلّح **الاختبارات** الأول لحد ما يبقوا حُمر، وبعدها الـ component. (من قسم ٣ و ٥ و ٦)
+
+~~~tsx src/BookingName.tsx
+import { useState } from 'react'
+
+export default function BookingName({ onBook }: { onBook: (name: string) => void }) {
+  const [name, setName] = useState('')
+
+  return (
+    <section>
+      <label>
+        الاسم <input value={name} onChange={(e) => setName(e.target.value)} />
+      </label>
+      <button onClick={() => onBook(name)}>احجز</button>
+    </section>
+  )
+}
+~~~
+
+~~~tsx src/BookingName.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import BookingName from './BookingName'
+
+it('من غير اسم: مفيش حجز بيتبعت', () => {
+  const user = userEvent.setup()
+  const onBook = vi.fn()
+  render(<BookingName onBook={onBook} />)
+
+  user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(onBook).not.toHaveBeenCalled()
+})
+
+it('بيبعت الاسم من غير مسافات زيادة', async () => {
+  const user = userEvent.setup()
+  const onBook = vi.fn()
+  render(<BookingName onBook={onBook} />)
+
+  await user.type(screen.getByLabelText('الاسم'), ' منى ')
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(screen.getByLabelText('الاسم')).toHaveValue(' منى ')
+})
+~~~`,
+              done: R`بعد تصليح الاختبارات بس: [[Tests  2 failed (2)]]. وبعد تصليح الـ component: [[Tests  2 passed (2)]].`,
+              sol: R`**الأول** ناقصه [[await]] (و [[async]]). الدوسة بتحصل بعد ما الاختبار خلص، فـ [[onBook]] متنادتش «لسه»، و [[not.toHaveBeenCalled()]] بتعدّي مهما كان الـ component بيعمل إيه.
+
+**التاني** بيسأل سؤال تاني غير اسمه. اسمه عن اللي اتبعت، وهو بيبص على الخانة: اللي [[user.type]] لسه كاتبه. و [[onBook]] محدش سألها.
+
+~~~tsx src/BookingName.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import BookingName from './BookingName'
+
+it('من غير اسم: مفيش حجز بيتبعت', async () => {
+  const user = userEvent.setup()
+  const onBook = vi.fn()
+  render(<BookingName onBook={onBook} />)
+
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(onBook).not.toHaveBeenCalled()
+})
+
+it('بيبعت الاسم من غير مسافات زيادة', async () => {
+  const user = userEvent.setup()
+  const onBook = vi.fn()
+  render(<BookingName onBook={onBook} />)
+
+  await user.type(screen.getByLabelText('الاسم'), ' منى ')
+  await user.click(screen.getByRole('button', { name: 'احجز' }))
+
+  expect(onBook).toHaveBeenCalledTimes(1)
+  expect(onBook).toHaveBeenCalledWith('منى')
+})
+~~~
+
+~~~text npm test، والـ component لسه زي ما هو
+ × من غير اسم: مفيش حجز بيتبعت 212ms
+ × بيبعت الاسم من غير مسافات زيادة 164ms
+
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'منى' ]
+-   "منى",
++   " منى ",
+~~~
+
+دلوقتي بيقولوا الحقيقة. صلّح الزرار:
+
+~~~tsx في BookingName
+<button disabled={name.trim() === ''} onClick={() => onBook(name.trim())}>
+  احجز
+</button>
+~~~
+
+~~~text npm test
+ ✓ src/BookingName.test.tsx (2 tests)
+      Tests  2 passed (2)
+~~~
+
+**الغلطة الشائعة:** تصلّح الـ component الأول. الاختبارين كانوا خضر قبلها وهيفضلوا خضر بعدها، ومش هتعرف إنهم مبيشوفوش حاجة.` },
+            { lvl: "تحدي", t: R`**الاختبارات الأول:** «كام واحد جاي؟». الاختبارات مكتوبة، والـ component لأ. اقراهم، واكتب [[PeoplePicker.tsx]] اللي يعدّيهم. [[onPick]] دالة الأب. (من قسم ٤ و ٦)
+
+~~~tsx src/PeoplePicker.test.tsx
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it, vi } from 'vitest'
+import PeoplePicker from './PeoplePicker'
+
+it('بيبدأ بواحد، و«نقّص» مقفول', () => {
+  render(<PeoplePicker max={3} onPick={vi.fn()} />)
+
+  expect(screen.getByText('جايين: 1')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'نقّص' })).toBeDisabled()
+})
+
+it('«زوّد» بيقف عند max', async () => {
+  const user = userEvent.setup()
+  render(<PeoplePicker max={3} onPick={vi.fn()} />)
+  const more = screen.getByRole('button', { name: 'زوّد' })
+
+  await user.click(more)
+  await user.click(more)
+
+  expect(screen.getByText('جايين: 3')).toBeInTheDocument()
+  expect(more).toBeDisabled()
+})
+
+it('كل تغيير بيوصل للأب مرة، بالعدد الجديد', async () => {
+  const user = userEvent.setup()
+  const onPick = vi.fn()
+  render(<PeoplePicker max={3} onPick={onPick} />)
+  expect(onPick).not.toHaveBeenCalled()
+
+  await user.click(screen.getByRole('button', { name: 'زوّد' }))
+  await user.click(screen.getByRole('button', { name: 'نقّص' }))
+
+  expect(onPick.mock.calls).toEqual([[2], [1]])
+})
+~~~`,
+              done: R`الشروط كلها ✓. وفي [[react-lab]]: [[Tests  3 passed (3)]].`,
+              work: { react: true, h: 170, file: "App.tsx",
+                start: R`import { useState } from 'react'
+import PeoplePicker from './PeoplePicker'
+
+export default function App() {
+  const [people, setPeople] = useState(1)
+
+  return (
+    <main>
+      <PeoplePicker max={3} onPick={setPeople} />
+      <p id="parent">الأب عرف: {people}</p>
+    </main>
+  )
+}
+//// PeoplePicker.tsx
+type PeoplePickerProps = { max: number; onPick: (people: number) => void }
+
+export default function PeoplePicker({ max, onPick }: PeoplePickerProps) {
+  return <p>جايين: 1</p>
+}`,
+                checks: [
+                  { say: R`بيبدأ «جايين: 1»، و«نقّص» مقفول و«زوّد» مفتوح`, run: R`const calls = []; const p = await render('PeoplePicker', { max: 4, onPick: n => calls.push(n) }); const btn = n => [...p.querySelectorAll('button')].find(b => ar(b.textContent) === n); const more = () => btn('زود'), less = () => btn('نقص'); const ar = s => s.replace(/[\u064b-\u0652]/g, '').trim(); if (!more() || !less()) return false; const says = n => p.textContent.includes('جايين: ' + n); return says(1) && less().disabled && !more().disabled` },
+                  { say: R`«زوّد» بيقف عند [[max]]، أي [[max]]`, run: R`const calls = []; const p = await render('PeoplePicker', { max: 4, onPick: n => calls.push(n) }); const btn = n => [...p.querySelectorAll('button')].find(b => ar(b.textContent) === n); const more = () => btn('زود'), less = () => btn('نقص'); const ar = s => s.replace(/[\u064b-\u0652]/g, '').trim(); if (!more() || !less()) return false; const says = n => p.textContent.includes('جايين: ' + n); await click(more()); await click(more()); const open = says(3) && !more().disabled; await click(more()); return open && says(4) && more().disabled` },
+                  { say: R`الأب متنادش أول ما الشاشة تظهر، وبعدها كل دوسة مرة واحدة، بالعدد الجديد`, run: R`const calls = []; const p = await render('PeoplePicker', { max: 4, onPick: n => calls.push(n) }); const btn = n => [...p.querySelectorAll('button')].find(b => ar(b.textContent) === n); const more = () => btn('زود'), less = () => btn('نقص'); const ar = s => s.replace(/[\u064b-\u0652]/g, '').trim(); if (!more() || !less()) return false; const says = n => p.textContent.includes('جايين: ' + n); const quiet = calls.length === 0; await click(more()); await click(more()); await click(less()); return quiet && calls.join() === '2,3,2'` },
+                  { say: R`«نقّص» مبتنزلش تحت 1، ولا بتنادي الأب عندها`, run: R`const calls = []; const p = await render('PeoplePicker', { max: 4, onPick: n => calls.push(n) }); const btn = n => [...p.querySelectorAll('button')].find(b => ar(b.textContent) === n); const more = () => btn('زود'), less = () => btn('نقص'); const ar = s => s.replace(/[\u064b-\u0652]/g, '').trim(); if (!more() || !less()) return false; const says = n => p.textContent.includes('جايين: ' + n); await click(more()); await click(less()); await click(less()); return says(1) && less().disabled && calls.join() === '2,1'` }
+                ],
+                bad: [
+                  { why: "بيبعت للأب العدد القديم: people لسه بتاعة الرسمة دي", code: R`import { useState } from 'react'
+import PeoplePicker from './PeoplePicker'
+
+export default function App() {
+  const [people, setPeople] = useState(1)
+
+  return (
+    <main>
+      <PeoplePicker max={3} onPick={setPeople} />
+      <p id="parent">الأب عرف: {people}</p>
+    </main>
+  )
+}
+//// PeoplePicker.tsx
+import { useState } from 'react'
+
+type PeoplePickerProps = { max: number; onPick: (people: number) => void }
+
+export default function PeoplePicker({ max, onPick }: PeoplePickerProps) {
+  const [people, setPeople] = useState(1)
+
+  function handleChange(next: number) {
+    setPeople(next)
+    onPick(people)
+  }
+
+  return (
+    <section>
+      <p>جايين: {people}</p>
+      <button disabled={people === max} onClick={() => handleChange(people + 1)}>
+        زوّد
+      </button>
+      <button disabled={people === 1} onClick={() => handleChange(people - 1)}>
+        نقّص
+      </button>
+    </section>
+  )
+}` },
+                  { why: "الحد مكتوب بالإيد", code: R`import { useState } from 'react'
+import PeoplePicker from './PeoplePicker'
+
+export default function App() {
+  const [people, setPeople] = useState(1)
+
+  return (
+    <main>
+      <PeoplePicker max={3} onPick={setPeople} />
+      <p id="parent">الأب عرف: {people}</p>
+    </main>
+  )
+}
+//// PeoplePicker.tsx
+import { useState } from 'react'
+
+type PeoplePickerProps = { max: number; onPick: (people: number) => void }
+
+export default function PeoplePicker({ max, onPick }: PeoplePickerProps) {
+  const [people, setPeople] = useState(1)
+
+  function handleChange(next: number) {
+    setPeople(next)
+    onPick(next)
+  }
+
+  return (
+    <section>
+      <p>جايين: {people}</p>
+      <button disabled={people === 3} onClick={() => handleChange(people + 1)}>
+        زوّد
+      </button>
+      <button disabled={people === 1} onClick={() => handleChange(people - 1)}>
+        نقّص
+      </button>
+    </section>
+  )
+}` },
+                  { why: "بينادي الأب وقت الرسم", code: R`import { useState } from 'react'
+import PeoplePicker from './PeoplePicker'
+
+export default function App() {
+  const [people, setPeople] = useState(1)
+
+  return (
+    <main>
+      <PeoplePicker max={3} onPick={setPeople} />
+      <p id="parent">الأب عرف: {people}</p>
+    </main>
+  )
+}
+//// PeoplePicker.tsx
+import { useState } from 'react'
+
+type PeoplePickerProps = { max: number; onPick: (people: number) => void }
+
+export default function PeoplePicker({ max, onPick }: PeoplePickerProps) {
+  const [people, setPeople] = useState(1)
+
+  function handleChange(next: number) {
+    setPeople(next)
+  }
+
+  onPick(people)
+
+  return (
+    <section>
+      <p>جايين: {people}</p>
+      <button disabled={people === max} onClick={() => handleChange(people + 1)}>
+        زوّد
+      </button>
+      <button disabled={people === 1} onClick={() => handleChange(people - 1)}>
+        نقّص
+      </button>
+    </section>
+  )
+}` },
+                  { why: "«نقّص» من غير حد", code: R`import { useState } from 'react'
+import PeoplePicker from './PeoplePicker'
+
+export default function App() {
+  const [people, setPeople] = useState(1)
+
+  return (
+    <main>
+      <PeoplePicker max={3} onPick={setPeople} />
+      <p id="parent">الأب عرف: {people}</p>
+    </main>
+  )
+}
+//// PeoplePicker.tsx
+import { useState } from 'react'
+
+type PeoplePickerProps = { max: number; onPick: (people: number) => void }
+
+export default function PeoplePicker({ max, onPick }: PeoplePickerProps) {
+  const [people, setPeople] = useState(1)
+
+  function handleChange(next: number) {
+    setPeople(next)
+    onPick(next)
+  }
+
+  return (
+    <section>
+      <p>جايين: {people}</p>
+      <button disabled={people === max} onClick={() => handleChange(people + 1)}>
+        زوّد
+      </button>
+      <button onClick={() => handleChange(people - 1)}>
+        نقّص
+      </button>
+    </section>
+  )
+}` },
+                  { why: "الحد في الدالة بس، والزرار شكله شغال", code: R`import { useState } from 'react'
+import PeoplePicker from './PeoplePicker'
+
+export default function App() {
+  const [people, setPeople] = useState(1)
+
+  return (
+    <main>
+      <PeoplePicker max={3} onPick={setPeople} />
+      <p id="parent">الأب عرف: {people}</p>
+    </main>
+  )
+}
+//// PeoplePicker.tsx
+import { useState } from 'react'
+
+type PeoplePickerProps = { max: number; onPick: (people: number) => void }
+
+export default function PeoplePicker({ max, onPick }: PeoplePickerProps) {
+  const [people, setPeople] = useState(1)
+
+  function handleChange(next: number) {
+    setPeople(next)
+    onPick(next)
+  }
+
+  return (
+    <section>
+      <p>جايين: {people}</p>
+      <button onClick={() => people < max && handleChange(people + 1)}>
+        زوّد
+      </button>
+      <button disabled={people === 1} onClick={() => handleChange(people - 1)}>
+        نقّص
+      </button>
+    </section>
+  )
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import PeoplePicker from './PeoplePicker'
+
+export default function App() {
+  const [people, setPeople] = useState(1)
+
+  return (
+    <main>
+      <PeoplePicker max={3} onPick={setPeople} />
+      <p id="parent">الأب عرف: {people}</p>
+    </main>
+  )
+}
+//// PeoplePicker.tsx
+import { useState } from 'react'
+
+type PeoplePickerProps = { max: number; onPick: (people: number) => void }
+
+export default function PeoplePicker({ max, onPick }: PeoplePickerProps) {
+  const [people, setPeople] = useState(1)
+
+  const change = (step: number) => {
+    setPeople(people + step)
+    onPick(people + step)
+  }
+
+  return (
+    <section>
+      <p>جايين: {people}</p>
+      <button disabled={people === max} onClick={() => change(1)}>
+        زوّد
+      </button>
+      <button disabled={people === 1} onClick={() => change(-1)}>
+        نقّص
+      </button>
+    </section>
+  )
+}`,
+                  R`import { useState } from 'react'
+import PeoplePicker from './PeoplePicker'
+
+export default function App() {
+  const [people, setPeople] = useState(1)
+
+  return (
+    <main>
+      <PeoplePicker max={3} onPick={setPeople} />
+      <p id="parent">الأب عرف: {people}</p>
+    </main>
+  )
+}
+//// PeoplePicker.tsx
+import { useState } from 'react'
+
+type PeoplePickerProps = { max: number; onPick: (people: number) => void }
+
+export default function PeoplePicker({ max, onPick }: PeoplePickerProps) {
+  const [people, setPeople] = useState(1)
+
+  function handleChange(next: number) {
+    setPeople(next)
+    onPick(next)
+  }
+
+  return (
+    <section>
+      <p role="status">{'جايين: ' + people}</p>
+      <button disabled={people >= max} onClick={() => handleChange(people + 1)}>
+        زوّد
+      </button>
+      <button disabled={people <= 1} onClick={() => handleChange(people - 1)}>
+        نقّص
+      </button>
+    </section>
+  )
+}`]
+              },
+              sol: R`~~~react 170 الحل App.tsx
+import { useState } from 'react'
+import PeoplePicker from './PeoplePicker'
+
+export default function App() {
+  const [people, setPeople] = useState(1)
+
+  return (
+    <main>
+      <PeoplePicker max={3} onPick={setPeople} />
+      <p id="parent">الأب عرف: {people}</p>
+    </main>
+  )
+}
+//// PeoplePicker.tsx
+import { useState } from 'react'
+
+type PeoplePickerProps = { max: number; onPick: (people: number) => void }
+
+export default function PeoplePicker({ max, onPick }: PeoplePickerProps) {
+  const [people, setPeople] = useState(1)
+
+  function handleChange(next: number) {
+    setPeople(next)
+    onPick(next)
+  }
+
+  return (
+    <section>
+      <p>جايين: {people}</p>
+      <button disabled={people === max} onClick={() => handleChange(people + 1)}>
+        زوّد
+      </button>
+      <button disabled={people === 1} onClick={() => handleChange(people - 1)}>
+        نقّص
+      </button>
+    </section>
+  )
+}
+~~~
+
+الاختبارات قالت كل حاجة: الأسامي، والحدود، وإمتى الأب يعرف. وأهم سطر آخر واحد: [[onPick.mock.calls]] فيها كل النداءات بالترتيب، فالمقارنة بتقول «حصل ده، و **مفيش غيره**».
+
+[[handleChange]] بتاخد العدد الجديد، وتحطه في الـ state وتبعته للأب. الاتنين من نفس القيمة.
+
+**الغلطة الشائعة:** [[setPeople(people + 1)]] وبعدها [[onPick(people)]]. [[people]] في السطر التاني لسه القديمة (درس «setState»)، والاختبار التالت بيقع:
+
+~~~text
+expected [ [ 1 ], [ 2 ] ] to deeply equal [ [ 2 ], [ 1 ] ]
+~~~` }
+          ],
+          sol: R`الأول بس بيقع: [[Unable to find an element with the text: في الطابور: 2]]، والصفحة المطبوعة فيها «مستنيين». التاني مبيقراش الكلام ده.
+
+لا عيب في ده ولا في ده. الشاشة اتغيرت عن قصد، والاختبار بيسألك «كنت تقصد؟». لو آه، غيّر الكلمة في الاختبار كمان. الفرق عن اختبار الـ class: ده وقع لما **اللي المستخدم شايفه** اتغير.`,
+          ref: [
+            { t: "React Testing Library: Introduction", url: "https://testing-library.com/docs/react-testing-library/intro" },
+            { t: "Testing Library: Guiding Principles", url: "https://testing-library.com/docs/guiding-principles" },
+            { t: "user-event: Introduction", url: "https://testing-library.com/docs/user-event/intro" },
+            { t: "user-event: Setup", url: "https://testing-library.com/docs/user-event/setup" },
+            { t: "user-event: Installation", url: "https://testing-library.com/docs/user-event/install" },
+            { t: "Testing Library: Firing Events", url: "https://testing-library.com/docs/dom-testing-library/api-events" },
+            { t: "Testing Library: Considerations for fireEvent", url: "https://testing-library.com/docs/guide-events" },
+            { t: "jest-dom", url: "https://testing-library.com/docs/ecosystem-jest-dom" },
+            { t: "eslint-plugin-testing-library", url: "https://testing-library.com/docs/ecosystem-eslint-plugin-testing-library" },
+            { t: "Vitest: Test Environment", url: "https://vitest.dev/guide/environment" }
+          ],
+          ci: [
+            { os: ['ubuntu'], sh: 'bash', timeout: 300, run: R`cd "$(mktemp -d)" && npm create vite@latest app -- --template react-ts --eslint --no-interactive >/dev/null && cd app && npm install >/dev/null 2>&1
+npm install -D vitest jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom >/dev/null 2>&1
+mkdir -p src/test
+cat > vite.config.ts <<'E'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+export default defineConfig({ plugins: [react()], test: { environment: 'jsdom', setupFiles: './src/test/setup.ts' } })
+E
+cat > src/test/setup.ts <<'E'
+import '@testing-library/jest-dom/vitest'
+import { cleanup } from '@testing-library/react'
+import { afterEach } from 'vitest'
+afterEach(cleanup)
+E
+cat > src/QueueCounter.tsx <<'E'
+import { useState } from 'react'
+export default function QueueCounter({ start = 0 }: { start?: number }) {
+  const [waiting, setWaiting] = useState(start)
+  return <><p>waiting: {waiting}</p><button disabled={waiting === 0} onClick={() => setWaiting(waiting - 1)}>next</button></>
+}
+E
+cat > src/QueueCounter.test.tsx <<'E'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { expect, it } from 'vitest'
+import QueueCounter from './QueueCounter'
+it('calls the next one', async () => {
+  const user = userEvent.setup()
+  render(<QueueCounter start={3} />)
+  await user.click(screen.getByRole('button', { name: 'next' }))
+  expect(screen.getByText('waiting: 2')).toBeInTheDocument()
+})
+it('stops at zero', () => {
+  render(<QueueCounter />)
+  expect(screen.getByRole('button', { name: 'next' })).toBeDisabled()
+})
+E
+export NO_COLOR=1
+npx vitest run && npm run build && echo "BUILD OK"
+sed 's/disabled={waiting === 0} //' src/QueueCounter.tsx > broken.txt && cp broken.txt src/QueueCounter.tsx
+npx vitest run || echo "RED AS IT SHOULD"`, expect: ['2 passed (2)', 'BUILD OK', '1 failed | 1 passed (2)', 'RED AS IT SHOULD'] }
+          ]
         },
         {
           cmd: "textarea بتاكل الـ Enter والمسافات",
