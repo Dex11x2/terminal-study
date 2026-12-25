@@ -9179,7 +9179,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
@@ -9372,7 +9377,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
@@ -9450,7 +9460,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
@@ -9521,7 +9536,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
@@ -9590,7 +9610,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
@@ -9661,7 +9686,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
@@ -9752,7 +9782,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
@@ -9842,7 +9877,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
@@ -9919,7 +9959,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
@@ -9989,7 +10034,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
@@ -10059,7 +10109,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
@@ -10129,7 +10184,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
@@ -10206,7 +10266,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
@@ -10306,7 +10371,12 @@ function draftOf(base, onChange) {
       if (!kids.has(value)) kids.set(value, draftOf(value, touch))
       return kids.get(value)
     },
-    set(_, key, value) { touch(); copy[key] = value; return true },
+    set(_, key, value) {
+      if (key in now() && Object.is(now()[key], value)) return true
+      touch()
+      copy[key] = value
+      return true
+    },
     deleteProperty(_, key) { touch(); return delete copy[key] },
     has: (_, key) => key in now(),
     ownKeys: () => Reflect.ownKeys(now()),
