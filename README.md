@@ -78,6 +78,7 @@ grep -r "TODO" src/`,
 - **تمرين HTML بيتحل جوه الصفحة (`work`):** `{ lvl, t, done, work: { start: R`الكود اللي المربع بيفتح بيه`, h: 220, checks: [{ say: R`«عن المطعم» بقى [[<h2>]]`, q: "h2", has: "عن المطعم" }, { say: R`مفيش [[<b>]]`, q: "b", n: 0 }] }, sol }`. القارئ بيكتب في مربع، وصفحته بتترسم تحته، وكل شرط بيبقى ✓ أو ✗ مع كل حرف، وشغله بيتحفظ. في الشرط: `q` selector بيتدوّر عليه في الصفحة، و `n` العدد بالظبط (من غيره: واحد على الأقل، أو `min`)، و `has` النص اللي جوه العنصر، و `attr: ["lang", "en"]`، و `src` / `nosrc` نص لازم يبقى (أو ميبقاش) في الكود المكتوب نفسه (زي `&lt;`). ولتمارين CSS: `style: ["font-weight", "700"]` (ومعاها `q`، واختياري `pseudo: "::before"`) بيقرا القيمة المحسوبة (`getComputedStyle`) من نسخة مخفية من صفحة القارئ، فالقيمة تتكتب بشكلها المحسوب: `rgb(0, 128, 0)` مش `green`، و `16px` مش `1rem`، و `700` مش `bold`. و `node tools/work-check.js css` بيتأكد في Chrome إن كود البداية بيقع في شرط والحل بيعدّي الكل.
 - **مشروع HTML ليه `dir`:** `{ lvl, dir: "bakery-menu", t, what, done, sol }`. الموقع بيعرض تحت المطلوب قسم «ابدأ إزاي» من ٦ خطوات (الفولدر والملفات من الترمنال، و `code .`، والكتابة، وفتح الصفحة في Chrome، والفحص بـ DevTools، والمقارنة بالحل). أسامي الملفات بتتاخد من عناوين الـ fences في الحل (`live 400 index.html`)، فكل ملف في الحل لازم عنوانه يبقى اسمه.
 - جدول بـ `| عمود | عمود |` وتحته `|---|---|`، وقوايم بـ `- ` و `1. `، وملاحظة بـ `> `.
+- **كلام للرجوع:** عنوان بيبدأ بـ `للرجوع:` (`## للرجوع: لواحق الاستيراد` أو `###`) بيخلّي كل اللي تحته، لحد العنوان اللي بعده من نفس المستوى، مقفول ورا سطر «افتح: لواحق الاستيراد». العنوان نفسه بيفضل عنوان: ليه خطوة في مشغّل الدرس، و `tools/syllabus.js` بيشوفه هو والعناوين والجداول اللي جواه (`at: "الدرس › للرجوع: لواحق الاستيراد"`). استخدمه للي القارئ مش محتاجه عشان يكمّل.
 - `[[كود]]` جوه الكلام، و `**كلمة**` للتقيل.
 - الكلام العربي جوه رسم بيتحط بين مسافتين أو أكتر من اللي جنبه، عشان كل حتة تفضل في مكانها.
 
@@ -96,7 +97,7 @@ grep -r "TODO" src/`,
 
 الكومبوننت بيشتغل بجد جوه الدرس، على React نسخة الـ development (فتحذيرات الـ key والـ strict mode والـ hydration بتظهر زي عند القارئ). المحرك في `js/react-live.js`، والمكتبات في `vendor/react`، ومن غير CDN ومن غير نت بعد أول مرة.
 
-**الصندوق:** `~~~react [ارتفاع] [ارتفاع الموبايل] [strict] [العنوان]`. بيعرض الكود ملوّن وتحته النتيجة شغالة، وفوقها موبايل وتابلت وكامل، و«شغّل من الأول»، و«عدّل وجرّب». و `~~~reactview` بنفس الكلام: النتيجة من غير الكود. مثال كامل (بيتكتب جوه `teach` أو `sol`):
+**الصندوق:** `~~~react [ارتفاع] [ارتفاع الموبايل] [strict] [crash] [العنوان]`. بيعرض الكود ملوّن وتحته النتيجة شغالة، وفوقها موبايل وتابلت وكامل، و«شغّل من الأول»، و«عدّل وجرّب». و `~~~reactview` بنفس الكلام: النتيجة من غير الكود. مثال كامل (بيتكتب جوه `teach` أو `sol`):
 
 ```text
 ~~~react 200 260 strict كارت لكل صاحب
@@ -123,15 +124,19 @@ export default function Card({ name, children }) {
 
 - **الارتفاع بالبيكسل** (60 لـ 900)، ومن غيره الصندوق بياخد مقاس الكومبوننت ويكبر معاه (لحد 560). لو النتيجة بتتغيّر كتير وهو شغّال (قايمة بتكبر، نافذة بتفتح)، اكتب ارتفاع.
 - **`strict`** بتلفّ `App` في `<StrictMode>`، وبتيجي قبل العنوان. لو الكود بينادي `createRoot` بنفسه، هو اللي يكتب `<StrictMode>`.
+- **`crash`** معناها «الصندوق ده بيقع بقصد» (`~~~react 170 crash App.jsx`). القارئ مش بيشوف الكلمة، و `work-check --run` بيستخدمها في الاتجاهين: الصندوق اللي عليه `crash` لازم يطلع فيه الصندوق الأحمر خلال ثانية من غير ما حد يدوس حاجة، وأي صندوق تاني يطلع فيه الأحمر يبقى مكسور. غلطة مسكها error boundary (أو `onUncaughtError` من عندك) مش وقوع، وغلطة بتحصل بعد دوسة برده لأ: دول من غير `crash`.
 - **العنوان** كلام فيه عربي أو حرف كبير، أو اسم ملف. لو آخره اسم ملف (`Price.tsx`) يبقى ده اسم أول ملف، و `.tsx` بتشغّل TypeScript (الأنواع بتتشال ومبتتفحصش: غلطة نوع مش هتظهر).
-- **كذا ملف:** سطر `//// Card.jsx` بيبدأ ملف (`jsx tsx js ts css`، وينفع فولدر: `//// components/Card.jsx`). الاستيراد بينهم نسبي زي Vite (`./Card` من غير امتداد). ملف CSS بيشتغل لما حد يستورده بس، و `Card.module.css` بيرجّع أسامي الـ classes. البداية من `main.*` أو `index.*` لو فيها `createRoot` أو `hydrateRoot`، وبعدها `App.*`، وبعدها أول ملف.
+- **كذا ملف:** سطر `//// Card.jsx` بيبدأ ملف (`jsx tsx js ts css svg json`، و `index.html`، وينفع فولدر: `//// components/Card.jsx`). الاستيراد بينهم نسبي زي Vite (`./Card` من غير امتداد). ملف CSS بيشتغل لما حد يستورده بس، و `Card.module.css` بيرجّع أسامي الـ classes. البداية من `main.*` أو `index.*` لو فيها `createRoot` أو `hydrateRoot`، وبعدها `App.*`، وبعدها أول ملف.
+- **الصور:** `import logo from './logo.png'` بيرجّع صورة رمادي مكتوب عليها اسم الملف (الصورة نفسها مش في الدرس). عايز صورة حقيقية؟ اكتبها SVG في الصندوق: `//// logo.svg`. و `//// data.json` بيتستورد زي Vite.
+- **`import.meta.env`** فيها `DEV` (true) و `PROD` (false) و `MODE` (`'development'`) و `BASE_URL` (`'/'`) و `SSR` (false). وأي اسم بـ `VITE_` بيرجّع `undefined`.
+- **`//// index.html`** بيبقى صفحة الصندوق بدل الـ `#root` الفاضي: لـ root تاني، أو `#root` ناقص، أو كلام حوالين React. الـ `<html>` والـ `<style>` والـ body بيتاخدوا زي ما هم، وسطر `<script type="module" src="/src/main.jsx">` بيقول البداية منين (الملفات اللي في الصندوق هي اللي جوه `src`)، ومن غيره بيطلع صندوق أحمر. لو `main` نفسه مش في الصندوق، المحرك بيرسم `App` في `#root` زي القالب.
 - **الملف اللي بيبدأ لازم فيه `export default`** (الكومبوننت)، أو ينادي `createRoot(document.getElementById('root'))`.
-- **المتاح للاستيراد:** `react` و `react-dom` و `react-dom/client` و `react-dom/server` و `react-router` (و `react-router/dom`) و `@tanstack/react-query`. غير كده بيطلع صندوق أحمر بالمتاح.
+- **المتاح للاستيراد:** `react` و `react-dom` و `react-dom/client` و `react-dom/server` و `react-router` (و `react-router/dom`) و `@tanstack/react-query`. غير كده بيطلع صندوق أحمر بالمتاح. واسم مش موجود في `import { X }` بيقع باسمه، وفي `import * as api` بيرجّع `undefined` زي الحقيقة.
 - **الـ Console** بيظهر تحت النتيجة لما يبقى فيه سطور بس: `console.log/info/warn/error/table/group` وتحذيرات React، وآخر ٢٠٠ سطر بيفضلوا.
-- **الغلط** بيظهر في صندوق أحمر بالملف والسطر والكود اللي حواليه: غلطة كتابة، واستيراد مش موجود، وكومبوننت وقع. و error في `onClick` أو promise محدش مسكها بيظهروا فوق الكومبوننت وهو لسه شغال، زي الحقيقة. عايز توري القارئ غلطة؟ اكتبها في الصندوق عادي.
+- **الغلط** بيظهر في صندوق أحمر بالملف والسطر والكود اللي حواليه: غلطة كتابة، واستيراد مش موجود، وكومبوننت وقع. و error في `onClick` أو promise محدش مسكها بيظهروا فوق الكومبوننت وهو لسه شغال، زي الحقيقة. عايز توري القارئ غلطة؟ اكتبها في الصندوق، وحط `crash` بعد الارتفاع.
 - **جوه `R` نفس القاعدة:** `${` تتكتب `$__{`، و backtick يتكتب `$__bt`.
-- **الشكل الأساسي** (أزرار وخانات وعناوين) جاهز ومن غير وزن، فأي CSS في الدرس بيغلبه. ورقة النتيجة بيضا في الوضع الغامق كمان، زي `~~~live`: اكتب ألوانك على خلفية بيضا.
-- **في مشروع:** «الشكل النهائي» بياخد أول `~~~reactview` في الحل، ومن غيره أول `~~~react`. ولو المشروع ليه `dir`، «ابدأ إزاي» بيبقى خطوات مشروع Vite، وأسامي الملفات بتتاخد من عناوين الصناديق (`~~~jsx src/Card.jsx`) ومن سطور `////`.
+- **الشكل الأساسي** (أزرار وخانات وعناوين) جاهز ومن غير وزن، فأي CSS في الدرس بيغلبه. **إلا في مشاريع الوحدة:** هناك الصندوق من غيره خالص، زي مشروع القارئ بالظبط بعد ما يفضّي CSS القالب، فالحل لازم يكتب كل شكله (الخط، و `margin` بتاع `body` و `p`، والزراير). ورقة النتيجة بيضا في الوضع الغامق كمان، زي `~~~live`: اكتب ألوانك على خلفية بيضا.
+- **في مشروع:** «الشكل النهائي» بياخد أول `~~~reactview` في الحل، ومن غيره أول `~~~react`. ولو المشروع ليه `dir`، «ابدأ إزاي» بيبقى خطوات مشروع Vite (بـ `--eslint`، والقالب متنضّف، و `react-ts` لو في الحل ملف `.tsx`)، وأسامي الملفات بتتاخد من عناوين الصناديق ومن سطور `////`: `////` جوه `src` دايمًا (إلا `index.html`)، والعنوان مساره من فولدر المشروع (`~~~tsx src/Card.tsx`، `~~~xml public/logo.svg`، `~~~html index.html`). لو الحل فيه `main.tsx` مبيستوردش `App`، الخطوات بتقول إن البداية `main.tsx`. ومشروع بيكمّل على اللي قبله: نفس الـ `dir` و `cont: true`.
 
 **تمرين React بيتحل جوه الصفحة:** `work` فيه `react: true`، وكل شرط ليه `say` و `run`. مثال كامل:
 
@@ -147,8 +152,29 @@ export default function App() {
     checks: [
       { say: "العداد بيبدأ من [[0]]", run: "return text('#n') === '0'" },
       { say: "كل دوسة بتزوّد واحد", run: "await click('button'); await click('button'); return text('#n') === '2'" },
-      { say: "بعد [[3]] الزرار بيبقى [[disabled]]", run: "for (let i = 0; i < 4; i++) await click('button'); return text('#n') === '3' && $('button').disabled" }
-    ] },
+      { say: "بعد [[3]] الزرار بيبقى [[disabled]]", run: "for (let i = 0; i < 4; i++) await click('button'); return text('#n') === '3' && $('button').disabled" },
+      { say: "الـ Console من غير أحمر", run: "await click('button'); return text('#n') === '1' && logs('error').length === 0" }
+    ],
+    bad: [
+      { why: "الزرار بيبدأ من ١", code: R`import { useState } from 'react';
+
+export default function App() {
+  const [count, setCount] = useState(1);
+  return <><p id="n">{count}</p><button disabled={count === 3} onClick={() => setCount(count + 1)}>زوّد</button></>;
+}` },
+      { why: "مفيش disabled", code: R`import { useState } from 'react';
+
+export default function App() {
+  const [count, setCount] = useState(0);
+  return <><p id="n">{count}</p><button onClick={() => setCount(count + 1)}>زوّد</button></>;
+}` }
+    ],
+    also: [R`import { useReducer } from 'react';
+
+export default function App() {
+  const [count, more] = useReducer(n => Math.min(n + 1, 3), 0);
+  return <><p id="n">{count}</p><button disabled={count >= 3} onClick={more}>زوّد</button></>;
+}`] },
   sol: R`زرار بيزوّد، و disabled محسوبة من الـ state نفسها:
 
 ~~~react 160 العداد
@@ -166,28 +192,49 @@ export default function App() {
 ~~~` }
 ```
 
-- **`run`** جسم دالة async لازم يرجّع `true` أو `false`. كل شرط بيشتغل على نسخة جديدة من الصفحة (state وملفات و storage من الأول)، وليه ٣ ثواني. لو رمى error يبقى ✗، والرسالة بتظهر لما تقف بالماوس على الشرط: ممكن ترمي رسالتك إنت (`throw new Error('الزرار لسه شغال وهو بيبعت')`).
+- **`run`** جسم دالة async لازم يرجّع `true` أو `false`. كل شرط بيشتغل على نسخة جديدة من الصفحة (state وملفات و storage من الأول)، وليه ٣ ثواني. لو رمى error يبقى ✗، والرسالة بتظهر تحت الشرط: ممكن ترمي رسالتك إنت (`throw new Error('الزرار لسه شغال وهو بيبعت')`).
 - **اللي بيتستنى بـ `await`:** `click(sel)`، و `type(sel, value)` (بيمسح ويكتب حرف حرف، وبيختار من `select`)، و `submit(sel)`، و `press(sel, 'Enter')`، و `wait(ms)`، و `until(() => شرط, ms)` (بيرجّع false لو الوقت خلص، والافتراضي ١٥٠٠)، و `remount()` (بيشيل الكومبوننت فالـ cleanup يشتغل، ويركّبه تاني، والـ logs والـ localStorage بيفضلوا).
 - **اللي بيرجّع على طول:** `$(sel)` و `$$(sel)` (array)، و `text(sel)` (ومن غير sel الصفحة كلها)، و `logs()` (سطور الـ console، و `logs('error')` الأحمر بس، وتحذيرات React منه)، و `renders('Row')` (الكومبوننت ده اترسم كام مرة من أول الشرط، زي ما React DevTools بيعدّ: مفيد لدروس `memo`)، و `src` (الكود المكتوب).
+- **شرط عن الكومبوننت نفسه، مش عن الصفحة** (ومن غير ما تلمس حاجة جوه React ولا تنادي `App()` بإيدك، لأنها بتقع مع أول hook):
+  - **`await render('Queue', { waiting: 3 }, ...children)`** بيرسم component القارئ لوحده تحت التطبيق بالـ props اللي تختارها، ويرجّع العنصر اللي اترسم جواه: `const q = await render('Queue', { waiting: 3 }); return text(q) === 'قدّامك 2'`. و `await q.set({ waiting: 1 })` بيغيّر الـ props لنفس النسخة (الـ state بتفضل). ودوس جواه بـ `await click(q.querySelector('button'))`. لو وقع، الشرط بيقع برسالته.
+  - **`el(name, props, ...children)`** عنصر تبعته جوه props أو children، أو تلف بيه: `render(el('MemoryRouter', { initialEntries: ['/a'] }, el('NavBar')))`.
+  - **`made('App')`** العناصر اللي `App` كتبتها بإيدها (مش اللي أولادها رسموها)، وكل واحد `{ name, type, props, text }`: `return !made('App').some(x => x.name === 'button')` («الزرار مش مكتوب في App»)، و `made('App').filter(x => x.name === 'Card').map(x => x.props.years)`. ولو الـ component مش مرسوم بترمي رسالة، فالشرط مبيعدّيش بالغلط.
+  - **`component('Card')`** الـ component نفسه لو متعرّف على مستوى الملف، و `undefined` لو متعرّف جوه component تاني: `return !!component('Card')`.
+  - **`await breakApp('رسالة')`** بيوقّع التطبيق بغلطة وهو بيترسم، لتمرين `onUncaughtError`: `await breakApp('وقع'); return logs().some(l => l.includes('وقع'))`.
+  - **`exports('format')`** اللي ملف القارئ بيصدّره، لدوال من غير شاشة: `return exports('format').price(0) === 'مجاني'`. ومن غير اسم: ملف البداية.
+- **`errors(kind)`** بيرجّع الأغلاط اللي حصلت في الشرط (`'TypeError: …'`)، وكل نوع بيقول مين مسكها: `errors('caught')` مسكها error boundary، و `errors('uncaught')` وصلت لـ `onUncaughtError` اللي القارئ كاتبها في `createRoot`، و `errors('recoverable')` زي أغلاط الـ hydration، و `errors('event')` حصلت في `onClick` أو timer أو promise، و `errors('crash')` محدش مسكها والكومبوننت وقع.
+- **الوقوع بيسقّط الشرط** ورسالته بتظهر تحته، إلا الشرط اللي بيقرا `errors('crash')` (أو `errors()` من غير نوع): ده الوقوع موضوعه، فبيكمّل لآخره والـ `return` هو اللي بيحكم. مثال لتمرين error boundary: `{ say: "كارت واحد وقع والباقي شغال", run: "return errors('caught').length === 1 && $$('.card').length === 2" }`، ولتمرين «ارمي غلطة لو الـ prop ناقص»: `run: "return /محتاج id/.test(errors('crash')[0])"`.
+- **«الـ Console من غير أحمر»:** كل شرط بيبدأ بـ React جديدة، فـ `logs('error')` بيشوف كل تحذير في نسخته هو (`class`، و key ناقص، و `<div>` جوه `<tr>`) في أي مكان في الترتيب. بس بيشوف اللي حصل في الشرط ده بس: تحذير بيطلع بعد دوسة محتاج الدوسة جوه نفس الشرط، زي آخر شرط في المثال. وحط معاه حاجة من الصفحة (`!!$('h3')`)، عشان صفحة فاضية متعدّيش.
 - `sel` في أي أمر ممكن يبقى عنصر: `await click($$('li button')[1])`.
 - **الحل اللي بيتفحص** أول `~~~react` في `sol` (أو رقم `solAt`)، أو `work.sol`. والتمرين بـ TypeScript محتاج `file: "App.tsx"` في `work`، و `strict: true` متاحة.
+- **`bad` و `also` (إجباريين):** التمرين بيثبت إن شروطه بتفرّق. `bad` إجابتين غلط على الأقل، كل واحدة `{ code, why }`: الغلطات اللي القارئ هيعملها فعلًا (مش غلطة كتابة)، وكل واحدة لازم تقع في شرط. و `also` حل تاني صح على الأقل (كود بس)، بطريقة غير طريقة الحل، ولازم يعدّي كل الشروط: ده اللي بيمسك شرط ضيق زيادة. `work-check` بيشغّلهم وبيقول التمرين والإجابة والشرط. مش بيظهروا للقارئ (بس موجودين في ملف الدرس نفسه).
 - شرط على السلوك أحسن من شرط على `src`: القارئ ممكن يوصل لنفس النتيجة بكود تاني.
 
 **الفحص:**
 
 ```bash
 npm run check                          # الصندوق مقفول، والكلام اللي بعد ~~~react معروف، والتمرين ليه شروط سليمة وحل
-node tools/work-check.js react         # في Chrome: كود البداية بيقع في شرط، والحل بيعدّي كلهم
-node tools/work-check.js react --run   # وكمان بيشغّل كل صندوق React ويقول أنهي وقع، وطبع إيه (خد منه ناتج الـ Console اللي هتشرحه)
+node tools/work-check.js react         # في Chrome: البداية وكل bad بيقعوا في شرط، والحل وكل also بيعدّوا كلهم
+node tools/work-check.js react --run   # وكمان بيشغّل كل صندوق React، ويقع (exit 1) لو صندوق وقع من غير crash، ويقول طبع إيه (خد منه ناتج الـ Console اللي هتشرحه). ده اللي CI بيشغّله
 ```
+
+**اللي اتجرّب وشغال جوه الصندوق والشروط** (React 19.3.1، و react-router 8.5.5، و TanStack Query 5.108.9):
+
+- **`react-router`:** `MemoryRouter` و `createMemoryRouter` بالـ `loader` و `action` و `<Form>` و `useFetcher` و `redirect` و `errorElement` و `useSearchParams` و `useNavigation`.
+- **`@tanstack/react-query`:** `useQuery` و `useMutation` (ومعاها optimistic update والرجوع عنه) و `invalidateQueries` و `useSuspenseQuery`. التحديث بيوصل بعد لحظة من الدوسة، فالشرط محتاج `until`.
+- **`Suspense` مع `use(promise)` و `lazy(() => import('./Tab'))`،** و `useTransition` و `useDeferredValue` و `useOptimistic` و `useActionState` و `useFormStatus` و `<form action={fn}>`. React بتسيب الـ fallback ٣٠٠ms على الأقل قبل ما تبدّله، فاستنى بـ `until` مش بـ `wait` قصيرة.
+- **`createPortal` و `<dialog>` و `flushSync` و `<Activity>`.**
+- **`<ViewTransition>` و `addTransitionType`:** الحركة و `onEnter` و `onExit` شغالين في الصندوق. وفي الشروط: افحص الصفحة بعد التغيير و `onEnter`، مش شكل الحركة.
+- **`react-dom/server`:** `renderToString` و `renderToStaticMarkup` و `renderToReadableStream`. و **الـ hydration:** حط الـ HTML في `#root` بـ `renderToString` ونادي `hydrateRoot` من `main.jsx`؛ الاختلاف بيطلع بالرسالة الحقيقية، وفي الشروط `errors('recoverable')`.
+- **تحميل بيانات في شرط:** خلّي «السيرفر» ياخد ٣٠٠ms أو أكتر لو الشرط هيشوف حالة «بيحمّل»، وكل انتظار بـ `until(() => text('#m') === '…')` (العنصر اللي لسه مظهرش معناه «لسه»، مش غلطة).
 
 **الحدود:**
 
 - **loop مبتقفش** (`while` و `do` و `for (;;)`) بتقف بعد ثانيتين شغل متواصل (ثانية في الشروط) وبيطلع صندوق أحمر، و effect بيغيّر الـ state في كل render بيتوقف أول ما React تحذّر منه. في Chrome على الكمبيوتر صفحة الدرس بتفضل شغالة في الثانيتين دول، وفي متصفحات تانية (والموبايل) ممكن تقف لحد ما يخلصوا: حوالي ثانيتين للصندوق و ٣ للتمرين. واللي مش ممسوك: `for...of` على array بتكبر جوه الـ loop، ودوال جاهزة على أرقام ضخمة (`Array(1e9).fill()`).
-- **مفيش عنوان صفحة:** استخدم `MemoryRouter` أو `createMemoryRouter`، مش `BrowserRouter`. ولينك عادي مبيفتحش (بيتكتب في الـ console كان هيروح فين)، وفورم من غير `preventDefault` بيعيد تحميل الكومبوننت زي المتصفح، وبيقول ليه.
+- **مفيش عنوان صفحة:** استخدم `MemoryRouter` أو `createMemoryRouter`، مش `BrowserRouter` (بيترسم، وأول دوسة على لينك بتقع بـ `Invalid URL`) ولا `createBrowserRouter` (بيقع وهو بيترسم). ومفيش سيرفر: `react-router` في الـ framework mode، و Server Components، و `'use server'` بيتشرحوا بالكود من غير صندوق، و `react-dom/static` و React Query Devtools مش متاحين. ولينك عادي مبيفتحش (بيتكتب في الـ console كان هيروح فين)، وفورم من غير `preventDefault` بيعيد تحميل الكومبوننت زي المتصفح، وبيقول ليه.
 - **`fetch` لسيرفر حقيقي** بيشتغل بس لو السيرفر سامح لأي origin، ومحتاج نت: اعمل دالة fetch وهمية بـ `setTimeout`.
 - **`localStorage`** نسخة في الذاكرة: بتفضل بعد «شغّل من الأول» (زي Refresh)، وبتروح لما الدرس يتقفل. و `alert` بيتكتب في الـ console، و `confirm` كمان وبيرجّع `true`.
-- **مفيش** `import.meta.env`، ولا `await` برة دالة، ولا استيراد صور أو JSON، ولا Fast Refresh (كل تعديل بيبدأ من الأول).
+- **مفيش** `await` برة دالة، ولا فولدر `public` (`<img src="/logo.png">` مبتطلعش)، ولا ملف `.env`، ولا `import.meta.glob`، ولا `?react` و `?raw` في الاستيراد، ولا Fast Refresh (كل تعديل بيبدأ من الأول). و `export const a = 1, b = 2` في سطر واحد مبتشتغلش (Sucrase بتضيّع `b`): اكتب كل واحد في `export const` لوحده.
 - **التركيز:** كومبوننت بيعمل `focus()` أول ما يظهر مش بيسحب القارئ من مكانه. التركيز الحقيقي بيبان بعد «شغّل من الأول» أو أول لمسة. وفي الشروط `document.activeElement` بيرجّع العنصر الصح.
 - **الملف الواحد (`dist/terminal.html`)** مفيهوش `vendor`: الكود والشرح كاملين، ومكان النتيجة سطر بيقول إنها محتاجة النسخة الأونلاين.
 

@@ -27,6 +27,10 @@ for (const f of files) {
   try { vm.runInContext(code, ctx, { filename: f }); }
   catch (e) { console.error('✗ ' + f + ': الملف فيه غلطة JavaScript ومش هيتقري:\n  ' + e.message); process.exit(1); }
 }
+// tools/build.js puts every script inside the single file, where the words of a closing tag in a string end the script: write <\\/script>.
+// It used to be found only in GitHub Actions, after the push
+for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')))
+  if (/<\/script/i.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))) { console.error('✗ js/' + f + ': فيه </script> جوه الكود، هيكسر الملف الواحد: اكتبها <\\/script>'); process.exit(1); }
 for (const f of ['js/app.js', 'js/look.js']) {
   try { new vm.Script(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f }); }
   catch (e) { console.error('✗ ' + f + ': الملف فيه غلطة JavaScript ومش هيتقري:\n  ' + e.message); process.exit(1); }
@@ -59,21 +63,21 @@ const hashComment = (tab, ex, flag) => {
   const l = ex.split('\n').find(l => /^\s*#\s/.test(l));
   return l ? l.trim() : null;
 };
-// ~~~react / ~~~reactview: [height] [phone height] [strict] [title]. A box left open swallows the rest of the lesson, and a word nobody knows
+// ~~~react / ~~~reactview: [height] [phone height] [strict] [crash] [title]. A box left open swallows the rest of the lesson, and a word nobody knows
 // («Strict», «dark») would quietly become the title
 const fences = (where, s) => {
   if (typeof s !== 'string' || !s.includes('~~~react')) return;
   let open = '', files = [];
   for (const l of s.split('\n')) {
-    if (open) { if (/^~~~\s*$/.test(l)) open = ''; else if (/^\/\/\/\//.test(l) && !/^\/\/\/\/[ \t]+[\w./-]+\.([jt]sx?|css)[ \t]*$/.test(l)) err(where, `سطر الملف «${l}» مش مفهوم: اكتبه //// Card.jsx (الامتدادات: jsx tsx js ts css)`); continue; }
+    if (open) { if (/^~~~\s*$/.test(l)) open = ''; else if (/^\/\/\/\//.test(l) && !/^\/\/\/\/[ \t]+([\w./-]+\.([jt]sx?|css|svg|json)|index\.html)[ \t]*$/.test(l)) err(where, `سطر الملف «${l}» مش مفهوم: اكتبه //// Card.jsx (الامتدادات: jsx tsx js ts css svg json، و index.html)`); continue; }
     const m = l.match(/^~~~(\w*)[ \t]*(.*)$/);
     if (!m || !m[1]) continue;
     open = l;
     if (!/^react/.test(m[1])) continue;
-    const t = m[2].trim().replace(/^(\d+)([ \t]+\d+)?(?=\s|$)/, h => { if (h.trim().split(/\s+/).some(n => n < 60 || n > 900)) err(where, `ارتفاع غريب في «${l}»: بالبيكسل، من 60 لـ 900`); return ''; }).trim(), rest = t.replace(/^strict(?=\s|$)/, '').trim();
+    const t = m[2].trim().replace(/^(\d+)([ \t]+\d+)?(?=\s|$)/, h => { if (h.trim().split(/\s+/).some(n => n < 60 || n > 900)) err(where, `ارتفاع غريب في «${l}»: بالبيكسل، من 60 لـ 900`); return ''; }).trim(), rest = t.replace(/^((strict|crash)(\s+|$))+/, '');
     if (!['react', 'reactview'].includes(m[1])) err(where, `صندوق مش معروف: «${l}». المتاح ~~~react و ~~~reactview`);
-    else if (/(^|\s)strict$/i.test(rest)) err(where, `«${l}»: strict بتيجي قبل العنوان، وبحروف صغيرة`);
-    else if (/^[a-z][a-z\d \t]*$/.test(rest) || /^(strict|strct|stric|srict|stirct|strickt|strictmode)(?=\s|$)/i.test(rest)) err(where, `كلمة مش معروفة بعد ~~~${m[1]}: «${rest.split(/\s/)[0]}». المسموح: ارتفاع، ارتفاع الموبايل، strict، وبعدهم العنوان (اسم ملف، أو كلام فيه عربي أو حرف كبير)`);
+    else if (/(^|\s)(strict|crash)$/i.test(rest)) err(where, `«${l}»: strict و crash بييجوا قبل العنوان، وبحروف صغيرة`);
+    else if (/^[a-z][a-z\d \t]*$/.test(rest) || /^(strict|strct|stric|srict|stirct|strickt|strictmode|crash|crashes|crashed|crach|crsh)(?=\s|$)/i.test(rest)) err(where, `كلمة مش معروفة بعد ~~~${m[1]}: «${rest.split(/\s/)[0]}». المسموح: ارتفاع، ارتفاع الموبايل، strict، crash (الصندوق ده بيقع بقصد)، وبعدهم العنوان (اسم ملف، أو كلام فيه عربي أو حرف كبير)`);
   }
   if (open) err(where, `صندوق «${open}» مش مقفول بـ ~~~`);
 };
@@ -154,6 +158,12 @@ for (const tab in DATA) {
               if (typeof c.run !== 'string' || !/\breturn\b/.test(c.run)) return err(ww, 'شرط React محتاج run فيه return: «' + c.say + '»');
               try { new (async () => {}).constructor(c.run); } catch (e) { err(ww, 'run فيه غلطة كتابة («' + c.say + '»): ' + e.message); }
             });
+            // the drill proves its own conditions (tools/work-check.js runs them): wrong answers that must fail, and another right one that must pass
+            const wrong = p.work.bad, also = p.work.also, isCode = s => typeof s === 'string' && s.trim();
+            if (!Array.isArray(wrong) || wrong.length < 2) err(ww, 'تمرين React محتاج bad: إجابتين غلط على الأقل [{ code, why }]، الغلطات اللي القارئ هيعملها فعلًا');
+            else wrong.forEach((b, k) => { if (!b || !isCode(b.code) || !isCode(b.why)) err(ww, `bad رقم ${k + 1} محتاج code و why (الغلطة فين)`); });
+            if (!Array.isArray(also) || !also.length) err(ww, 'تمرين React محتاج also: حل تاني صح على الأقل [code]، مكتوب بطريقة غير طريقة الحل');
+            else if (!also.every(isCode)) err(ww, 'also لازم تبقى كود (نص): also: [R`…`]');
             if (p.work.sol === undefined && !/^~~~react/m.test(p.sol || '')) err(ww, 'تمرين React من غير حل يتفحص: صندوق ~~~react في sol، أو work.sol');
           }
           else p.work.checks.forEach(c => { if (!c.say) err(ww, 'شرط من غير say'); else brackets(ww, c.say); if (c.q === undefined && c.src === undefined && c.nosrc === undefined) err(ww, 'شرط من غير q ولا src ولا nosrc: «' + c.say + '»'); });
