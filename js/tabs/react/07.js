@@ -5918,172 +5918,1805 @@ export function getWaiting({ urgent, limit }) {
         {
           cmd: "race condition",
           title: "هات بيانات في effect من غير ما الردود تتلخبط",
-          desc: R`لو المستخدم غيّر الـ id بسرعة (1 وبعدين 2)، الطلبين بيطلعوا ومفيش ضمان إن رد 2 يرجع الأخير. لو رد 1 اتأخر، هيكتب فوق رد 2 والشاشة تعرض بيانات غلط.
+          learn: R`تجيب بيانات من سيرفر لما اختيار المستخدم يتغير، ومهما الردود اتأخرت أو فشلت، الشاشة متعرضش غير رد الاختيار الحالي. ومعاها «بيحمّل»، والخطأ، و«جرّب تاني».`,
+          out: R`شاشة مواعيد بتبدّل فيها بين الفروع بسرعة، والطلب القديم بيتلغي في الشبكة قدامك.`,
+          pre: [{ to: "react/dependency array", why: R`الـ effect بيتعاد مع الفرع` }, { to: "js/fetch و AbortController", why: R`[[res.ok]]، و [[signal]]، و AbortError` }],
+          desc: R`الشبكة مبترجّعش الردود بالترتيب. تختار القاهرة وبعدها طنطا، ورد القاهرة يوصل الأخير ويكتب فوقها. الاسم طنطا والمواعيد بتاعة القاهرة، ومفيش خطأ في أي حتة. العلاج في الـ cleanup: تجاهل الرد القديم، أو الغيه.`,
+          example: R`import { useEffect, useState } from 'react'
 
-الحل: الـ cleanup يلغي الطلب القديم بـ [[AbortController]]، أو يعلّمه بـ flag ([[ignore = true]]) فرده يتجاهل. وخلي معاك loading و error، مش data بس.`,
-          example: R`type User = { id: number; name: string }
-function UserCard({ id }: { id: number }) {
-  const [result, setResult] = useState<{ id: number; user?: User; error?: string } | null>(null)
+export default function Slots({ branch }) {
+  const [result, setResult] = useState(null)
+
   useEffect(() => {
     const controller = new AbortController()
-    fetch($__bt/api/users/$__{id}$__bt, { signal: controller.signal })
-      .then(res => { if (!res.ok) throw new Error($__btHTTP $__{res.status}$__bt); return res.json() })
-      .then((user: User) => setResult({ id, user }))
-      .catch(err => { if (err.name !== 'AbortError') setResult({ id, error: err.message }) })
+    fetch('/api/slots?branch=' + encodeURIComponent(branch), { signal: controller.signal })
+      .then(res => {
+        if (!res.ok) throw new Error('السيرفر رد بـ ' + res.status)
+        return res.json()
+      })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (error.name !== 'AbortError') setResult({ branch, error: error.message })
+      })
     return () => controller.abort()
-  }, [id])
-  if (result?.id !== id) return <p>Loading...</p>
+  }, [branch])
+
+  if (result?.branch !== branch) return <p>بيحمّل…</p>
   if (result.error) return <p role="alert">{result.error}</p>
-  return <h2>{result.user?.name}</h2>
+  return <ul>{result.slots.map(time => <li key={time}>{time}</li>)}</ul>
 }`,
-          try: R`افتح DevTools > Network واعمل throttling على Slow 3G، وغيّر الـ id بسرعة: هتلاقي الطلبات القديمة (canceled) والشاشة بتعرض آخر واحد بس. بعدين امسح سطر الـ cleanup وكرّر.`,
+          try: R`المستخدم اختار القاهرة، وبعدها طنطا، ومفيش سطر [[return () => controller.abort()]]. رد طنطا وصل الأول، وبعده رد القاهرة. الشاشة هتعرض إيه في الآخر؟ مش مواعيد القاهرة.`,
           flag: "script",
           deep: {
-            why: "الشبكة مش بترجّع الردود بالترتيب. من غير ما تتعامل مع ده، هتلاقي bug نادر وصعب يتكرر: «ساعات بيفتح بروفايل واحد تاني». وده بيحصل أكتر على موبايل وشبكة بطيئة، يعني عند المستخدمين مش عندك.",
-            how: R`اللي بيحصل: id=1 فالـ effect يطلب 1. المستخدم يغيّر لـ 2، فـ React تنادي cleanup الأول ([[controller.abort()]]) وبعدين الـ effect الجديد يطلب 2. الـ abort بيوقف طلب 1 في الشبكة فعلًا، و [[fetch]] بترفض بـ error اسمه [[AbortError]]، واحنا بنتجاهله. فمفيش رد قديم يقدر يكتب فوق الجديد.
-
-بديل أبسط في react.dev: [[let ignore = false]] جوه الـ effect، والـ cleanup يخليها true، وقبل [[setState]] تتأكد إنها false. الفرق إن الطلب القديم بيكمل في الشبكة بس نتيجته بتترمي. الـ abort أحسن لأنه بيوفّر الشبكة.
-
-والـ loading هنا محسوب مش state: النتيجة متخزنة ومعاها الـ id بتاعها. لو الـ id الحالي غير اللي في النتيجة، يبقى لسه بيحمّل. كده مش محتاج تعمل setState في أول الـ effect، ومش هتعرض بيانات المستخدم القديم وانت بتجيب الجديد.
-
-و [[fetch]] مبترفضش على 404 ولا 500، بترفض بس لو الشبكة وقعت. عشان كده [[res.ok]] لازم تتفحص بإيدك.
-
-وفي Strict Mode هتلاقي في Network طلب canceled عند أول ظهور: ده الـ mount التاني بتاع التطوير، والـ abort شغال صح.`,
-            when: "مشروع صغير فيه طلب أو اتنين. لو أكتر من كده، الكود ده (و cache، ومنع التكرار، و retry، وتحديث لما ترجع للتاب) بيتكتب في كل مكان، ووقتها TanStack Query (بعد كام درس) أو loaders بتاعة React Router أو server components في Next.js.",
-            mistakes: R`[[useEffect(async () => ...)]]. ومفيش [[res.ok]] فالـ error page بتتعامل كأنها بيانات. و setState للـ error لما الطلب يتلغي بـ abort. وفي مشروع حقيقي كان فيه CartContext عامل cache بإيده «٥ ثواني» بـ [[lastLoadTime]] و loading و error في state: ده نفس اللي React Query بيعمله أحسن بسطر.`
+            why: R`العطل ده بيظهر عند المستخدم مش عندك: محتاج شبكة بطيئة وحد مستعجل. وساعتها بيحجز ميعاد في فرع تاني.`,
+            how: R`كل تشغيل للـ effect ليه متغيراته هو. لما الفرع يتغير، React بتشغّل cleanup التشغيل القديم، فهو بيعلّم على طلبه هو أو يلغيه، والجديد مبيتلمسش.`,
+            when: R`طلب أو اتنين في مشروع صغير. لو كل شاشة بتجيب بيانات، مكتبة بتعمل ده كله (قسم ٥).`,
+            mistakes: R`طلب من غير cleanup (قسم ١). ورسالة خطأ بسبب إلغاء إنت اللي عملته (قسم ٢). و [[useEffect(async () => …)]]: الـ async دايمًا بترجّع Promise، ومكان الـ cleanup بيضيع.`
           },
-          teach: R`## الفكرة: الطلب القديم ممكن يرجع بعد الجديد
+          teach: R`## المشكلة: طنطا، بمواعيد القاهرة
 
-[[UserCard]] بيجيب مستخدم برقمه من [[/api/users/<id>]] ويعرض اسمه. المشكلة اللي بيحلها: لو الـ [[id]] اتغير والطلب القديم لسه مرجعش، مين يكسب؟ عشان نجرّب بجد عملنا API صغير بـ Node فيه تأخير مقصود: [[/api/users/1]] (Ali) بيرد بعد 1.5 ثانية، و [[/api/users/2]] (Mona) بعد 0.2 ثانية، وأي رقم مش موجود بيرجّع 404. ووصّلناه بـ [[server.proxy]] في Vite (درس vite.config)، وضغطنا 1 وبعدها 2 بسرعة، في Vite 8.3 + React 19.2 في Chrome headless.
+السيرفر المزيّف بيأخّر القاهرة ثانيتين، وطنطا نص ثانية. دوس «القاهرة» وبعدها على طول «طنطا»، واستنى:
+
+~~~react 210 App.jsx
+import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+  const [slots, setSlots] = useState([])
+
+  useEffect(() => {
+    getSlots(branch).then(setSlots)
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('القاهرة')}>القاهرة</button>{' '}
+      <button onClick={() => setBranch('طنطا')}>طنطا</button>
+      <h3>مواعيد {branch}</h3>
+      <p>{slots.join('، ')}</p>
+    </main>
+  )
+}
+//// api.js
+const slots = { القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { القاهرة: 2000, طنطا: 500 }
+
+export function getSlots(branch, { signal } = {}) {
+  console.log('طلب', branch)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      console.log('رد', branch)
+      done(slots[branch])
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      console.log('اتلغى', branch)
+      fail(signal.reason)
+    })
+  })
+}
+~~~
+
+~~~text الـ Console
+طلب طنطا
+رد طنطا
+طلب القاهرة
+طلب طنطا
+رد طنطا
+رد القاهرة
+~~~
+
+آخر رد وصل هو اللي كسب، مش آخر طلب اتبعت. ده اسمه race condition: النتيجة بتتحدد بمين يوصل الأول.
 
 ---
 
-## ١. شكل النتيجة
+## ١. رد متأخر؟ تجاهله
 
-~~~text UserCard.tsx
-const [result, setResult] = useState<{ id: number; user?: User; error?: string } | null>(null)
+كل تشغيل للـ effect بياخد متغير خاص بيه، والـ cleanup بيقلبه:
+
+~~~jsx
+useEffect(() => {
+  let ignore = false
+  getSlots(branch).then(list => {
+    if (!ignore) setSlots(list)
+  })
+  return () => {
+    ignore = true
+  }
+}, [branch])
 ~~~
 
-state واحدة فيها: الـ [[id]] اللي النتيجة دي **بتاعته**، والمستخدم لو نجح، أو رسالة خطأ لو فشل. و [[| null]] معناها «أو null»، وهي القيمة في الأول.
+حطها في الصندوق وكرر:
 
-ليه نخزّن الـ [[id]] مع النتيجة؟ عشان نعرف بعدين هل النتيجة اللي في إيدنا بتاعة الـ [[id]] الحالي ولا لأ.
+| اللحظة | [[ignore]] بتاع القاهرة | [[ignore]] بتاع طنطا |
+|---|---|---|
+| دوست القاهرة | false | مش موجود |
+| دوست طنطا: cleanup القاهرة | **true** | false |
+| رد طنطا | true | false: اتكتب |
+| رد القاهرة | true: اتجاهل | false |
+
+مش محتاج ref: المتغير بتاع التشغيل ده لوحده، والدالتين شايفينه. ونفس السطر بيغطّي الخروج من الشاشة قبل ما الرد يوصل. لو الطلب بيفشل، حط نفس الشرط في الـ [[catch]]: فشل قديم مينفعش يظهر على فرع جديد.
 
 ---
 
-## ٢. الـ effect
+## ٢. أو الغيه: [[AbortController]]
 
-### [[new AbortController()]]
+[[ignore]] بيرمي الرد بعد ما نزل. [[abort]] بيقطع الطلب نفسه. شغّلنا الاتنين بـ [[fetch]] حقيقي على سيرفر محلي بيأخّر القاهرة ٣ ثواني:
 
-أداة بتلغي طلب. فيها حاجتين: [[controller.signal]] (إشارة بتتربط بالطلب)، و [[controller.abort()]] (اضغط زرار الإلغاء).
+| | الشاشة في الآخر | طلب القاهرة في تاب Network |
+|---|---|---|
+| من غير حماية | طنطا بمواعيد القاهرة | 200 |
+| [[ignore]] | سليمة | 200، بعد ٣ ثواني |
+| [[abort]] | سليمة | [[(canceled)]] من أول ما اخترت طنطا |
 
-### [[fetch(..., { signal: controller.signal })]]
+الإلغاء بيرجع لك كـ خطأ اسمه [[AbortError]]. ده إنت اللي عملته، فمتعرضوش للمستخدم:
 
-الطلب مربوط بالإشارة. لو حد نادى [[abort()]]، المتصفح بيقطع الطلب فعلًا، و [[fetch]] بترمي error اسمه [[AbortError]].
-
-### السلسلة
-
-~~~text UserCard.tsx
-.then(res => { if (!res.ok) throw new Error($__btHTTP $__{res.status}$__bt); return res.json() })
-.then((user: User) => setResult({ id, user }))
-.catch(err => { if (err.name !== 'AbortError') setResult({ id, error: err.message }) })
+~~~jsx
+useEffect(() => {
+  const controller = new AbortController()
+  getSlots(branch, { signal: controller.signal })
+    .then(setSlots)
+    .catch(error => {
+      if (error.name !== 'AbortError') setMessage(error.message)
+    })
+  return () => controller.abort()
+}, [branch])
 ~~~
 
-1. [[res.ok]]: [[true]] لو الـ status بين 200 و 299. [[fetch]] **مبترميش** error على 404 ولا 500، بترمي بس لو الشبكة نفسها وقعت. فبنفحص بإيدنا، و [[throw]] بيرمي error بنفسنا ([[HTTP 404]] مثلًا) فيروح للـ [[catch]].
-2. [[setResult({ id, user })]]: خزّن المستخدم **ومعاه الـ id اللي اتطلب عشانه**.
-3. [[.catch(...)]]: أي error في السلسلة. لو هو الإلغاء بتاعنا، تجاهله. غير كده خزّنه.
+استخدم [[abort]] لما الدالة بتقبل [[signal]]، و [[ignore]] لما متقبلش.
 
-### الـ cleanup
-
-~~~text UserCard.tsx
-return () => controller.abort()
-}, [id])
-~~~
-
-لما [[id]] يتغير، React بتنادي الـ cleanup بتاع الـ effect **القديم** الأول، فالطلب القديم يتلغي، وبعدين الـ effect الجديد يبعت طلب جديد.
+في التطوير هتلاقي أول طلب [[(canceled)]] وبعده واحد نجح: StrictMode بتشغّل وتقفل وتشغّل. في الـ build طلب واحد.
 
 ---
 
-## ٣. العرض
+## ٣. بيحمّل، ونجح، وفشل، وجرّب تاني
 
-~~~text UserCard.tsx
-if (result?.id !== id) return <p>Loading...</p>
-if (result.error) return <p role="alert">{result.error}</p>
-return <h2>{result.user?.name}</h2>
+مع كل نتيجة خزّن **هي بتاعة مين**. أول طلب للقاهرة هنا بيفشل عن قصد:
+
+~~~react 230 App.jsx
+import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+function Slots({ branch }) {
+  const [result, setResult] = useState(null)
+  const [attempt, setAttempt] = useState(1)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (error.name !== 'AbortError') setResult({ branch, error: error.message })
+      })
+    return () => controller.abort()
+  }, [branch, attempt])
+
+  function handleRetry() {
+    setResult(null)
+    setAttempt(attempt + 1)
+  }
+
+  if (result?.branch !== branch) return <p>بيحمّل…</p>
+  if (result.error) return <p role="alert">{result.error} <button onClick={handleRetry}>جرّب تاني</button></p>
+  return <p>{result.slots.join('، ')}</p>
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('طنطا')
+  return (
+    <main>
+      <button onClick={() => setBranch('القاهرة')}>القاهرة</button>{' '}
+      <button onClick={() => setBranch('طنطا')}>طنطا</button>
+      <h3>مواعيد {branch}</h3>
+      <Slots branch={branch} />
+    </main>
+  )
+}
+//// api.js helper
+const slots = { القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+let failed = false
+
+export function getSlots(branch, { signal } = {}) {
+  console.log('طلب', branch)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      if (branch === 'القاهرة' && !failed) {
+        failed = true
+        return fail(new Error('السيرفر مش بيرد'))
+      }
+      done(slots[branch])
+    }, 800)
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      fail(signal.reason)
+    })
+  })
+}
 ~~~
 
-- [[result?.id]]: [[?.]] (optional chaining) معناها «لو [[result]] مش null هات [[id]]، غير كده [[undefined]]». فالشرط صح لو مفيش نتيجة، **أو** النتيجة بتاعة id تاني. في الحالتين: لسه بيحمّل.
-- الـ loading **محسوب** مش state، فمش محتاج تعمل [[setLoading(true)]] في أول الـ effect.
+- **«بيحمّل» محسوبة:** النتيجة اللي معايا مش بتاعة الفرع ده؟ يبقى لسه. من غيرها كانت مواعيد طنطا هتفضل تحت عنوان القاهرة لحد ما الرد يوصل، وكنت هتحتاج [[setLoading(true)]] في أول الـ effect، والـ lint بيرفضها.
+- **[[attempt]]** في الـ array والـ effect مبيقراهاش. دي زيادة مسموحة، ومعناها «المستخدم طلب إعادة». و [[setResult(null)]] في الضغطة بترجّع «بيحمّل».
 
 ---
 
-## ٤. اللي حصل
+## ٤. [[fetch]] الحقيقي بيزوّد سطرين
 
-~~~text الناتج (Chrome)
-start (id=3)                   id=3  <h2>Sara</h2>
-0.4s after clicking 1 then 2   id=2  <h2>Mona</h2>
-1.9s after                     id=2  <h2>Mona</h2>
-id=9 (404)                     id=9  <p role="alert">HTTP 404</p>
-~~~
+في مثال الدرس: [[encodeURIComponent]] عشان اسم الفرع يدخل العنوان سليم، و [[if (!res.ok) throw …]] لأن [[fetch]] مبترفضش على 404 ولا 500. من غيرها، رسالة خطأ السيرفر هتتعامل كأنها قايمة مواعيد. جربنا فرع مش موجود: الشاشة قالت «السيرفر رد بـ 404».
 
-~~~text الشبكة
-request /api/users/1 failed: net::ERR_ABORTED
-request /api/users/2 finished
-~~~
+---
 
-طلب 1 اتلغى وهو في الطريق ([[ERR_ABORTED]]، وفي DevTools بيتكتب [[(canceled)]])، فرده عمره ما وصل. و 404 طلع رسالة بدل ما يتعامل كبيانات.
+## ٥. اللي الطريقة دي مبتحلهوش
 
-### من غير الـ cleanup (الشرط موجود)
+| العيب | شفناه إزاي |
+|---|---|
+| السيرفر مبيشغّلش effects | الـ HTML اللي طلع: [[<p>بيحمّل…</p>]]، من غير ولا ميعاد |
+| الطلبات بتستنى بعضها | أب بيجيب وبعده ابنه، كل واحد ٣٠٠ms: حوالي ٦٣٠ms. الاتنين مع بعض بـ [[Promise.all]]: حوالي ٣١٥ |
+| مفيش cache | تخرج وترجع: طلب جديد لنفس البيانات |
+| كود كتير | كل اللي فوق ده في كل شاشة |
 
-~~~text الناتج
-0.4s after clicking 1 then 2   id=2  <h2>Mona</h2>
-1.9s after                     id=2  <p>Loading...</p>
-~~~
-
-الطلبين كمّلوا. رد 2 وصل الأول واتعرض، وبعدين رد 1 وصل وعمل [[setResult({ id: 1, ... })]] فوقه. الشرط شاف [[1 !== 2]] فعرض Loading... وهيفضل كده للأبد. الشرط منع البيانات الغلط، بس مش كفاية.
-
-### من غير الاتنين
-
-~~~text الناتج
-0.4s after clicking 1 then 2   id=2  <h2>Mona</h2>
-1.9s after                     id=2  <h2>Ali</h2>
-~~~
-
-ده الـ race condition بعينه: الـ id = 2 والشاشة بتقول Ali، لأن الرد اللي وصل **آخر** هو اللي كسب، مش الطلب اللي اتبعت آخر.
+البدائل: لو شغال بـ framework (زي Next.js)، استخدم طريقته في جلب البيانات. غير كده، مكتبة cache: TanStack Query، ودرسها «useQuery». ولو طلب أو اتنين، الشكل اللي هنا كفاية وسليم.
 
 ---
 
 ## الخلاصة
 
-| الحماية | بتمنع إيه |
-|---|---|
-| [[AbortController]] في الـ cleanup | الرد القديم يوصل أصلًا (وبتوفّر الشبكة) |
-| [[id]] متخزّن مع النتيجة | عرض نتيجة id تاني، و loading من غير state |
-| [[res.ok]] | التعامل مع صفحة 404 أو 500 كأنها بيانات |
-| [[err.name !== 'AbortError']] | الإلغاء بتاعك يتعرض كـ error |
-
-> الكود ده بيتكتب في كل component بيجيب بيانات. لما يكتروا، TanStack Query بيعمل ده كله ومعاه cache.`,
+- آخر رد يوصل مش هو آخر طلب اتبعت.
+- cleanup مع كل طلب: [[abort]] لو ينفع، غير كده [[ignore]].
+- خزّن النتيجة ومعاها هي بتاعة مين، و«بيحمّل» تتحسب.
+- [[AbortError]] مش خطأ. و [[404]] خطأ، و [[fetch]] مش هتقولك.`,
           lines: [
-            R`شكل المستخدم اللي الـ API بيرجّعه: رقم واسم.`,
-            R`component بيعرض مستخدم برقمه. [[id]] بيتغير من الأب (مثلًا المستخدم بيقلّب بسرعة)، وده اللي بيعمل السباق: رد طلب قديم ممكن يوصل بعد رد الجديد.`,
-            R`النتيجة في state واحدة ومعاها الـ [[id]] اللي جت عشانه، أو [[null]] قبل أي رد. حفظ الـ id مع البيانات هو اللي بيخلينا نعرف النتيجة دي تخص الـ id الحالي ولا قديمة.`,
-            R`الـ effect اللي بيجيب البيانات بعد الرسم، وبيتعاد مع كل [[id]] جديد.`,
-            R`بيعمل controller نقدر نلغي بيه الطلب ده بالذات. كل تشغيل للـ effect بيعمل واحد جديد خاص بطلبه.`,
-            R`بيطلب المستخدم، و [[signal]] بيربط الطلب بالـ controller: لما نعمل [[abort()]] المتصفح يقطع الطلب و [[fetch]] يرفض بـ [[AbortError]].`,
-            R`[[fetch]] مبترفضش على 404 أو 500؛ بترفض بس لو الشبكة نفسها فشلت. فبنفحص [[res.ok]] بنفسنا ونرمي error برقم الحالة، وإلا هنحاول نقرا صفحة الخطأ كأنها بيانات.`,
-            R`بيخزّن المستخدم ومعاه الـ [[id]] بتاع الـ effect ده (الـ closure فاكر الـ id اللي الطلب اتعمل عشانه).`,
-            R`أي خطأ يتخزّن كرسالة مع الـ id، ما عدا [[AbortError]]: ده إحنا اللي لغينا الطلب عمدًا، فمش خطأ يتعرض للمستخدم.`,
-            R`الـ cleanup: React بتناديه قبل الـ effect الجاي (لما الـ id يتغير) وقبل ما الـ component يتشال. بيلغي الطلب القديم، فرده المتأخر عمره ما يكتب فوق رد الـ id الجديد.`,
-            R`الـ dependencies: الـ effect يشتغل أول مرة وتاني مع كل [[id]] جديد. لو نسيت [[id]] هنا، الكارت هيفضل يعرض أول مستخدم.`,
-            R`حالة التحميل محسوبة مش state: لو مفيش نتيجة لسه ([[null]]) أو النتيجة لـ id قديم، اعرض Loading. و [[?.]] بتمنع الـ error لما [[result]] تبقى [[null]].`,
-            R`لو النتيجة خطأ، اعرض الرسالة. [[role="alert"]] بيخلي قارئ الشاشة يقراها أول ما تظهر.`,
-            R`الحالة الناجحة: اسم المستخدم. [[?.]] هنا لأن [[user]] اختياري في النوع، فـ TypeScript عايزك تتعامل مع إنه ممكن يبقى [[undefined]].`,
-            R`قفلة الـ component [[UserCard]].`,
+            R`هات الاتنين.`,
+            R`مواعيد فرع واحد.`,
+            R`آخر نتيجة وصلت: مواعيد أو خطأ، ومعاها فرعها.`,
+            R`مع أول ظهور، ومع كل فرع جديد.`,
+            R`زرار إلغاء للطلب ده بس.`,
+            R`الاسم العربي بيتكتب سليم في العنوان، والـ signal بيربطه بالزرار.`,
+            R`وصل رد.`,
+            R`404 و 500 ردود عادية عند [[fetch]]، فبنرميها إحنا.`,
+            R`اقرا الـ JSON.`,
+            R`قفلة الدالة.`,
+            R`خزّن المواعيد باسم فرعها.`,
+            R`أي فشل فوق بيوصل هنا.`,
+            R`إلا لو إحنا اللي لغينا.`,
+            R`قفلة الـ [[catch]].`,
+            R`الفرع اتغير أو الشاشة خرجت: الغي.`,
+            R`الـ effect بيقرا الفرع بس.`,
+            R`النتيجة مش بتاعة الفرع ده: لسه.`,
+            R`فشل: [[role="alert"]] بيخلي قارئ الشاشة يقراها.`,
+            R`نجح.`,
+            R`قفلة الـ component.`
           ],
-          sol: R`بالـ cleanup هتلاقي الطلبات القديمة في Network مكتوب جنبها [[(canceled)]] بالأحمر، والشاشة بتعرض «Loading...» لحد ما رد آخر id يوصل، وبعدين اسمه هو بس.
+          practice: [
+            { lvl: "سريع", t: R`**الشاشة عند الثانية كام؟** القاهرة بترد بعد ٤ ثواني، وطنطا بعد ثانية، وبنها بعد ثانية ونص. المستخدم داس القاهرة عند 0، وطنطا عند 0.5، وبنها عند 1. اكتب مواعيد مين على الشاشة عند 2 و 3 و 5، مرة من غير cleanup ومرة بـ [[ignore]]. القايمة كانت فاضية، ومفيش «بيحمّل». (من قسم ١)`,
+              done: R`٦ إجابات، ومع كل واحدة: صح ولا مواعيد فرع تاني؟`,
+              sol: R`الردود بتوصل: طنطا عند 1.5، وبنها عند 2.5، والقاهرة عند 4. والعنوان من عند 1 مكتوب «بنها».
 
-من غير الـ cleanup كل الطلبات بتكمّل. الشرط [[result?.id !== id]] بيحميك من إنك تعرض user غلط، بس لو رد قديم وصل بعد الرد الجديد، الـ result بتبقى بتاعة id قديم فالشاشة تفضل «Loading...» للأبد. ومن غير الشرط والـ cleanup الاتنين، هتشوف اسم user تاني غير اللي في الـ URL، وده الـ race condition بعينه.
+| الوقت | من غير cleanup | بـ [[ignore]] |
+|---|---|---|
+| 2 | طنطا: غلط | فاضية: رد طنطا اتجاهل |
+| 3 | بنها: صح | بنها |
+| 5 | القاهرة: غلط | بنها |
 
-ملحوظة: Slow 3G بيأخّر كل الطلبات بنفس القدر، فغالبًا الردود بتوصل بالترتيب ومش هتشوف اللخبطة. عشان تجبرها خلي الـ API يستنى وقت عشوائي (مثلًا [[setTimeout]] بين 0 و 3 ثواني قبل الرد).`
+- في العمود الأول الشاشة كانت غلط، وبقت صح، وبعدها غلط تاني. لو جربت ووقفت عند 3، هتقول «شغالة».
+- **الغلطة الشائعة:** تكتب «طنطا» عند 2 في العمود التاني. رد طنطا وصل، بس المستخدم كان سابها عند 1.` },
+            { lvl: "تطبيق", t: R`**مواعيد القاهرة على طنطا:** دوس «القاهرة» وبعدها «طنطا». [[getSlots]] مبتقبلش [[signal]]، فمش هتعرف تلغي. خلّي الرد القديم ميكتبش. (من قسم ١)`,
+              done: R`مهما بدّلت بسرعة، المواعيد في الآخر بتاعة العنوان. ولما ترجع للقاهرة بعد طنطا، مواعيدها بتظهر.`,
+              work: { react: true, h: 210, file: "App.jsx", strict: true,
+                start: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [slots, setSlots] = useState([])
+
+  useEffect(() => {
+    getSlots(branch).then(setSlots)
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('القاهرة')}>القاهرة</button>{' '}
+      <button onClick={() => setBranch('طنطا')}>طنطا</button>
+      <h3>مواعيد {branch}</h3>
+      <p>{slots.join('، ')}</p>
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400 }
+export const asked = []
+
+export function getSlots(branch) {
+  asked.push(branch)
+  console.log('طلب', branch)
+  return new Promise(done => setTimeout(() => {
+    console.log('رد', branch)
+    done(slots[branch])
+  }, delay[branch]))
+}`,
+                checks: [
+                  { say: R`القاهرة وبعدها طنطا على طول: المواعيد طنطا، وبتفضل طنطا`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); await pass(200); await click($$('main button')[0]); await pass(100); await click($$('main button')[1]); await pass(500); if (!text('main p').includes('7:00')) return false; await pass(2000); return text('main p').includes('7:00') && !text('main p').includes('5:00') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`القاهرة لوحدها: مواعيدها بتوصل`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); await click($$('main button')[0]); await pass(1600); return text('main p').includes('5:30') && text('main h3').includes('القاهرة') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`رايح جاي: طنطا، القاهرة، طنطا، القاهرة. الآخر بتاع القاهرة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const B = $$('main button'); for (const i of [1, 0, 1, 0]) { await click(B[i]); await pass(150) } await pass(3000); return text('main p').includes('5:00') && text('main h3').includes('القاهرة') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`نسختين: تبديل في واحدة مبيوقّفش رد التانية`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const b = await render('App'); await click(b.querySelector('button')); await pass(300); await click($$('main button')[1]); await pass(1500); return b.querySelector('p').textContent.includes('5:00') && $('main p').textContent.includes('7:00') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "ignore برّه الـ component: القاهرة مبتوصلش تاني أبدًا", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+let ignore = false
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [slots, setSlots] = useState([])
+
+  useEffect(() => {
+    getSlots(branch).then(list => {
+      if (!ignore) setSlots(list)
+    })
+    return () => {
+      ignore = true
+    }
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('القاهرة')}>القاهرة</button>{' '}
+      <button onClick={() => setBranch('طنطا')}>طنطا</button>
+      <h3>مواعيد {branch}</h3>
+      <p>{slots.join('، ')}</p>
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400 }
+export const asked = []
+
+export function getSlots(branch) {
+  asked.push(branch)
+  console.log('طلب', branch)
+  return new Promise(done => setTimeout(() => {
+    console.log('رد', branch)
+    done(slots[branch])
+  }, delay[branch]))
+}` },
+                  { why: "ignore بقت true ومفيش cleanup: بتتقلب أول ما الطلب يتبعت", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [slots, setSlots] = useState([])
+
+  useEffect(() => {
+    let ignore = false
+    getSlots(branch).then(list => {
+      if (!ignore) setSlots(list)
+    })
+    ignore = true
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('القاهرة')}>القاهرة</button>{' '}
+      <button onClick={() => setBranch('طنطا')}>طنطا</button>
+      <h3>مواعيد {branch}</h3>
+      <p>{slots.join('، ')}</p>
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400 }
+export const asked = []
+
+export function getSlots(branch) {
+  asked.push(branch)
+  console.log('طلب', branch)
+  return new Promise(done => setTimeout(() => {
+    console.log('رد', branch)
+    done(slots[branch])
+  }, delay[branch]))
+}` },
+                  { why: "بيقفل الأزرار لحد ما الرد يوصل: القاهرة بتحبس المستخدم", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [slots, setSlots] = useState([])
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    let ignore = false
+    getSlots(branch).then(list => {
+      if (!ignore) setSlots(list)
+      setBusy(false)
+    })
+    return () => {
+      ignore = true
+    }
+  }, [branch])
+
+  return (
+    <main>
+      <button disabled={busy} onClick={() => { setBranch('القاهرة'); setBusy(true) }}>القاهرة</button>{' '}
+      <button disabled={busy} onClick={() => { setBranch('طنطا'); setBusy(true) }}>طنطا</button>
+      <h3>مواعيد {branch}</h3>
+      <p>{slots.join('، ')}</p>
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400 }
+export const asked = []
+
+export function getSlots(branch) {
+  asked.push(branch)
+  console.log('طلب', branch)
+  return new Promise(done => setTimeout(() => {
+    console.log('رد', branch)
+    done(slots[branch])
+  }, delay[branch]))
+}` },
+                  { why: "ref مشترك بيقول «فيه أحدث»، بس بيقارن بالاسم اللي اتحفظ مرة", code: R`import { useEffect, useRef, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [slots, setSlots] = useState([])
+  const lastRef = useRef('بنها')
+
+  useEffect(() => {
+    let ignore = false
+    getSlots(branch).then(list => {
+      if (lastRef.current === 'بنها') setSlots(list)
+    })
+    return () => {
+      ignore = true
+    }
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('القاهرة')}>القاهرة</button>{' '}
+      <button onClick={() => setBranch('طنطا')}>طنطا</button>
+      <h3>مواعيد {branch}</h3>
+      <p>{slots.join('، ')}</p>
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400 }
+export const asked = []
+
+export function getSlots(branch) {
+  asked.push(branch)
+  console.log('طلب', branch)
+  return new Promise(done => setTimeout(() => {
+    console.log('رد', branch)
+    done(slots[branch])
+  }, delay[branch]))
+}` }
+                ],
+                also: [R`import { useEffect, useRef, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [slots, setSlots] = useState([])
+  const turnRef = useRef(0)
+
+  useEffect(() => {
+    turnRef.current += 1
+    const turn = turnRef.current
+    getSlots(branch).then(list => {
+      if (turn === turnRef.current) setSlots(list)
+    })
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('القاهرة')}>القاهرة</button>{' '}
+      <button onClick={() => setBranch('طنطا')}>طنطا</button>
+      <h3>مواعيد {branch}</h3>
+      <p>{slots.join('، ')}</p>
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400 }
+export const asked = []
+
+export function getSlots(branch) {
+  asked.push(branch)
+  console.log('طلب', branch)
+  return new Promise(done => setTimeout(() => {
+    console.log('رد', branch)
+    done(slots[branch])
+  }, delay[branch]))
+}`,
+                  R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [slots, setSlots] = useState([])
+
+  useEffect(() => {
+    let ignore = false
+    async function load() {
+      const list = await getSlots(branch)
+      if (!ignore) setSlots(list)
+    }
+    load()
+    return () => {
+      ignore = true
+    }
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('القاهرة')}>القاهرة</button>{' '}
+      <button onClick={() => setBranch('طنطا')}>طنطا</button>
+      <h3>مواعيد {branch}</h3>
+      <p>{slots.join('، ')}</p>
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400 }
+export const asked = []
+
+export function getSlots(branch) {
+  asked.push(branch)
+  console.log('طلب', branch)
+  return new Promise(done => setTimeout(() => {
+    console.log('رد', branch)
+    done(slots[branch])
+  }, delay[branch]))
+}`]
+              },
+              sol: R`~~~react 210 الحل App.jsx
+import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [slots, setSlots] = useState([])
+
+  useEffect(() => {
+    let ignore = false
+    getSlots(branch).then(list => {
+      if (!ignore) setSlots(list)
+    })
+    return () => {
+      ignore = true
+    }
+  }, [branch])
+
+  return (
+    <main>
+      <button onClick={() => setBranch('القاهرة')}>القاهرة</button>{' '}
+      <button onClick={() => setBranch('طنطا')}>طنطا</button>
+      <h3>مواعيد {branch}</h3>
+      <p>{slots.join('، ')}</p>
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400 }
+export const asked = []
+
+export function getSlots(branch) {
+  asked.push(branch)
+  console.log('طلب', branch)
+  return new Promise(done => setTimeout(() => {
+    console.log('رد', branch)
+    done(slots[branch])
+  }, delay[branch]))
+}
+~~~
+
+- [[ignore]] متعرّفة **جوه** الـ effect، فكل تشغيل له واحدة. الـ cleanup بتاع القاهرة بيقلب بتاعة القاهرة بس.
+- **الغلطة الأولى:** تطلّعها برّه. أول تبديل بيقلبها [[true]] للأبد، ومفيش رد بيتكتب بعدها.
+- **الغلطة التانية:** تقفل الزراير لحد ما الرد يوصل. اللخبطة راحت، ومعاها المستخدم اللي داس غلط بقى مستني القاهرة غصب عنه.
+- الرد القديم لسه بينزل. لو السيرفر بيقبل إلغاء، الدرس وراك شكله إيه.` },
+            { lvl: "تطبيق", t: R`**رسالة خطأ محدش يستاهلها:** حد ضاف [[AbortController]]، ومن ساعتها كل تبديل فرع بيطلّع «signal is aborted without reason». صلّحها، من غير ما تخبّي خطأ أسوان الحقيقي. (من قسم ٢ و ٣)`,
+              done: R`بنها ثم القاهرة ثم طنطا: «بيحمّل…» وبعدها المواعيد، من غير رسالة. أسوان: «السيرفر رد بـ 500». ومن أسوان لطنطا بسرعة: مفيش رسالة بتظهر.`,
+              work: { react: true, h: 220, file: "App.jsx", strict: true,
+                start: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        setResult({ branch, error: error.message })
+      })
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}`,
+                checks: [
+                  { say: R`من بنها للقاهرة: «بيحمّل…» وبعدها مواعيدها، ومفيش ولا رسالة في النص`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const alert = () => $('main [role=alert]')?.textContent || '', body = () => text('main'); await pass(200); if (!body().includes('4:00')) return false; await click($$('main button')[0]); for (let i = 0; i < 14; i++) { if (alert() || body().includes('4:00') || !body().includes('بيحمّل')) return false; await pass(100) } await pass(200); return body().includes('5:30') && !body().includes('بيحمّل') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`أسوان: الخطأ الحقيقي لسه بيظهر`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const alert = () => $('main [role=alert]')?.textContent || '', body = () => text('main'); await pass(200); await click($$('main button')[2]); if (alert()) return false; await pass(900); return alert().includes('500') && !body().includes('بيحمّل') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`من أسوان لطنطا قبل الرد: مفيش خطأ، لا دلوقتي ولا بعدين`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const alert = () => $('main [role=alert]')?.textContent || '', body = () => text('main'); await pass(200); await click($$('main button')[2]); await pass(300); await click($$('main button')[1]); for (let i = 0; i < 12; i++) { if (alert()) return false; await pass(100) } return body().includes('7:00') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الطلبات القديمة اتلغت: طلب واحد بس شغال`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const { inFlight } = exports('api'); await pass(200); await click($$('main button')[0]); await click($$('main button')[2]); await click($$('main button')[1]); return inFlight.length === 1 && inFlight[0] === 'طنطا' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "مسح الـ catch خالص: خطأ أسوان بقى «بيحمّل…» للأبد", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result?.branch === branch ? result : null
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "شال الإلغاء: الطلبات القديمة بتكمّل", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (error.name !== 'AbortError') setResult({ branch, error: error.message })
+      })
+  }, [branch])
+
+  const mine = result?.branch === branch ? result : null
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "النتيجة من غير مقارنة بالفرع: مواعيد القديم تحت العنوان الجديد", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (error.name !== 'AbortError') setResult({ branch, error: error.message })
+      })
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}` },
+                  { why: "بيفلتر بالرسالة مش بالاسم، والمقارنة عمرها ما بتصح", code: R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (error.message !== 'AbortError') setResult({ branch, error: error.message })
+      })
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}` }
+                ],
+                also: [R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (!controller.signal.aborted) setResult({ branch, error: error.message })
+      })
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result?.branch === branch ? result : null
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}`,
+                  R`import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let left = false
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (!left) setResult({ branch, error: error.message })
+      })
+    return () => {
+      left = true
+      controller.abort()
+    }
+  }, [branch])
+
+  const mine = result?.branch === branch ? result : null
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}`]
+              },
+              sol: R`~~~react 220 الحل App.jsx
+import { useEffect, useState } from 'react'
+import { getSlots } from './api'
+
+export default function App() {
+  const [branch, setBranch] = useState('بنها')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    getSlots(branch, { signal: controller.signal })
+      .then(slots => setResult({ branch, slots }))
+      .catch(error => {
+        if (error.name !== 'AbortError') setResult({ branch, error: error.message })
+      })
+    return () => controller.abort()
+  }, [branch])
+
+  const mine = result?.branch === branch ? result : null
+
+  return (
+    <main>
+      {['القاهرة', 'طنطا', 'أسوان'].map(b => <button key={b} onClick={() => setBranch(b)}>{b}</button>)}
+      <h3>مواعيد {branch}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error}</p>}
+      {mine?.slots && <p>{mine.slots.join('، ')}</p>}
+    </main>
+  )
+}
+//// api.js
+const slots = { بنها: ['4:00'], القاهرة: ['5:00', '5:30'], طنطا: ['7:00', '7:30'] }
+const delay = { بنها: 100, القاهرة: 1500, طنطا: 400, أسوان: 800 }
+export const asked = []
+export const inFlight = []
+
+export function getSlots(branch, { signal } = {}) {
+  asked.push(branch)
+  inFlight.push(branch)
+  const end = () => inFlight.splice(inFlight.indexOf(branch), 1)
+  return new Promise((done, fail) => {
+    const timer = setTimeout(() => {
+      end()
+      slots[branch] ? done(slots[branch]) : fail(new Error('السيرفر رد بـ 500'))
+    }, delay[branch])
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      end()
+      fail(signal.reason)
+    })
+  })
+}
+~~~
+
+- الإلغاء بيوصل للـ [[catch]] زي أي فشل. اسمه [[AbortError]]، وده اللي بيفرّقه.
+- المقارنة بالاسم مش بالرسالة: الرسالة نص بيتغير من متصفح لمتصفح.
+- **الغلطة الشائعة:** [[.catch(() => {})]]. الرسالة اختفت، ومعاها خطأ أسوان: الشاشة «بيحمّل…» للأبد، والمستخدم مستني حاجة مش جاية.
+- وشرط [[result?.branch === branch]] هو اللي رجّع «بيحمّل…» بين كل فرع وفرع.` },
+            { lvl: "تطبيق", t: R`**السيرفر وقع أول مرة:** الشاشة واقفة على «بيحمّل…» للأبد. اعرض الخطأ في عنصر [[role="alert"]]، وجنبه زرار «جرّب تاني» بيبعت طلب جديد. (من قسم ٣)`,
+              done: R`الخطأ بيظهر، و«جرّب تاني» بترجّع «بيحمّل…» وبعدها الأسامي. ولو بدّلت لبكرة قبل ما الخطأ يوصل، مبيظهرش على بكرة.`,
+              work: { react: true, h: 230, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+import { getWaiting } from './api'
+
+export default function App() {
+  const [day, setDay] = useState('النهارده')
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getWaiting(day).then(names => {
+      if (!ignore) setResult({ day, names })
+    })
+    return () => {
+      ignore = true
+    }
+  }, [day])
+
+  const mine = result?.day === day ? result : null
+
+  return (
+    <main>
+      <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
+      <h3>حجوزات {day}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+
+// أول طلب بيفشل وبعد ٩٠٠ms، والباقي بينجح في ٥٠٠
+export function getWaiting(day) {
+  asked.push(day)
+  const n = asked.length
+  return new Promise((done, fail) => setTimeout(() => {
+    if (n === 1) fail(new Error('السيرفر مش بيرد'))
+    else done(day === 'النهارده' ? ['سلمى', 'كريم'] : ['منى'])
+  }, n === 1 ? 900 : 500))
+}`,
+                checks: [
+                  { say: R`الخطأ بيظهر برسالته، ومعاه «جرّب تاني»، ومفيش «بيحمّل»`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); await pass(1000); return !!$('main [role=alert]') && text('main [role=alert]').includes('السيرفر مش بيرد') && $$('main button').some(b => b.textContent.includes('جرّب')) && !text('main').includes('بيحمّل') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`جرّب تاني: «بيحمّل…» والخطأ اختفى، وبعدها الأسامي، بطلب واحد زيادة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const { asked } = exports('api'); await pass(1000); await click($$('main button').find(b => b.textContent.includes('جرّب'))); if ($('main [role=alert]') || !text('main').includes('بيحمّل') || asked.length !== 2) return false; await pass(600); return $$('main li').map(l => l.textContent).join() === 'سلمى,كريم' && !text('main').includes('بيحمّل') && asked.length === 2 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`بدّلت لبكرة قبل الفشل: الخطأ القديم مبيظهرش، ومنى بتظهر`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const tomorrow = () => !$('main [role=alert]') && $$('main li').map(l => l.textContent).join() === 'منى'; await pass(300); await click('main button'); await pass(300); if ($('main [role=alert]')) return false; await pass(250); if (!tomorrow()) return false; await pass(500); return tomorrow() } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`بعد الخطأ بدّلت لبكرة ورجعت: مفيش خطأ قديم معروض`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); await pass(1000); await click('main button'); if ($('main [role=alert]')) return false; await pass(600); if ($$('main li').length !== 1) return false; await click('main button'); if ($('main [role=alert]')) return false; await pass(600); return $$('main li').length === 2 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "الـ catch من غير ignore: خطأ النهارده بيمسح نتيجة بكرة", code: R`import { useEffect, useState } from 'react'
+import { getWaiting } from './api'
+
+export default function App() {
+  const [day, setDay] = useState('النهارده')
+  const [attempt, setAttempt] = useState(1)
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getWaiting(day)
+      .then(names => {
+        if (!ignore) setResult({ day, names })
+      })
+      .catch(error => {
+        setResult({ day, error: error.message })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [day, attempt])
+
+  function handleRetry() {
+    setResult(null)
+    setAttempt(attempt + 1)
+  }
+
+  const mine = result?.day === day ? result : null
+
+  return (
+    <main>
+      <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
+      <h3>حجوزات {day}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+
+// أول طلب بيفشل وبعد ٩٠٠ms، والباقي بينجح في ٥٠٠
+export function getWaiting(day) {
+  asked.push(day)
+  const n = asked.length
+  return new Promise((done, fail) => setTimeout(() => {
+    if (n === 1) fail(new Error('السيرفر مش بيرد'))
+    else done(day === 'النهارده' ? ['سلمى', 'كريم'] : ['منى'])
+  }, n === 1 ? 900 : 500))
+}` },
+                  { why: "الزرار بيزوّد attempt، والـ effect مش مربوط بيها", code: R`import { useEffect, useState } from 'react'
+import { getWaiting } from './api'
+
+export default function App() {
+  const [day, setDay] = useState('النهارده')
+  const [attempt, setAttempt] = useState(1)
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getWaiting(day)
+      .then(names => {
+        if (!ignore) setResult({ day, names })
+      })
+      .catch(error => {
+        if (!ignore) setResult({ day, error: error.message })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [day])
+
+  function handleRetry() {
+    setResult(null)
+    setAttempt(attempt + 1)
+  }
+
+  const mine = result?.day === day ? result : null
+
+  return (
+    <main>
+      <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
+      <h3>حجوزات {day}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+
+// أول طلب بيفشل وبعد ٩٠٠ms، والباقي بينجح في ٥٠٠
+export function getWaiting(day) {
+  asked.push(day)
+  const n = asked.length
+  return new Promise((done, fail) => setTimeout(() => {
+    if (n === 1) fail(new Error('السيرفر مش بيرد'))
+    else done(day === 'النهارده' ? ['سلمى', 'كريم'] : ['منى'])
+  }, n === 1 ? 900 : 500))
+}` },
+                  { why: "مفيش setResult(null): الخطأ لسه مكتوب والطلب شغال", code: R`import { useEffect, useState } from 'react'
+import { getWaiting } from './api'
+
+export default function App() {
+  const [day, setDay] = useState('النهارده')
+  const [attempt, setAttempt] = useState(1)
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getWaiting(day)
+      .then(names => {
+        if (!ignore) setResult({ day, names })
+      })
+      .catch(error => {
+        if (!ignore) setResult({ day, error: error.message })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [day, attempt])
+
+  function handleRetry() {
+    setAttempt(attempt + 1)
+  }
+
+  const mine = result?.day === day ? result : null
+
+  return (
+    <main>
+      <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
+      <h3>حجوزات {day}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+
+// أول طلب بيفشل وبعد ٩٠٠ms، والباقي بينجح في ٥٠٠
+export function getWaiting(day) {
+  asked.push(day)
+  const n = asked.length
+  return new Promise((done, fail) => setTimeout(() => {
+    if (n === 1) fail(new Error('السيرفر مش بيرد'))
+    else done(day === 'النهارده' ? ['سلمى', 'كريم'] : ['منى'])
+  }, n === 1 ? 900 : 500))
+}` },
+                  { why: "الخطأ في state لوحدها من غير يوم: بيفضل بعد التبديل", code: R`import { useEffect, useState } from 'react'
+import { getWaiting } from './api'
+
+export default function App() {
+  const [day, setDay] = useState('النهارده')
+  const [attempt, setAttempt] = useState(1)
+  const [result, setResult] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let ignore = false
+    getWaiting(day)
+      .then(names => {
+        if (!ignore) setResult({ day, names })
+      })
+      .catch(error => {
+        if (!ignore) setError(error.message)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [day, attempt])
+
+  function handleRetry() {
+    setResult(null)
+    setError('')
+    setAttempt(attempt + 1)
+  }
+
+  const mine = result?.day === day ? result : null
+
+  return (
+    <main>
+      <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
+      <h3>حجوزات {day}</h3>
+      {!mine && !error && <p>بيحمّل…</p>}
+      {error && <p role="alert">{error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+
+// أول طلب بيفشل وبعد ٩٠٠ms، والباقي بينجح في ٥٠٠
+export function getWaiting(day) {
+  asked.push(day)
+  const n = asked.length
+  return new Promise((done, fail) => setTimeout(() => {
+    if (n === 1) fail(new Error('السيرفر مش بيرد'))
+    else done(day === 'النهارده' ? ['سلمى', 'كريم'] : ['منى'])
+  }, n === 1 ? 900 : 500))
+}` }
+                ],
+                also: [R`import { useEffect, useState } from 'react'
+import { getWaiting } from './api'
+
+export default function App() {
+  const [day, setDay] = useState('النهارده')
+  const [attempt, setAttempt] = useState({})
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getWaiting(day)
+      .then(names => {
+        if (!ignore) setResult({ day, names })
+      })
+      .catch(error => {
+        if (!ignore) setResult({ day, error: error.message })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [day, attempt])
+
+  function handleRetry() {
+    setResult(null)
+    setAttempt({})
+  }
+
+  const mine = result?.day === day ? result : null
+
+  return (
+    <main>
+      <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
+      <h3>حجوزات {day}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+
+// أول طلب بيفشل وبعد ٩٠٠ms، والباقي بينجح في ٥٠٠
+export function getWaiting(day) {
+  asked.push(day)
+  const n = asked.length
+  return new Promise((done, fail) => setTimeout(() => {
+    if (n === 1) fail(new Error('السيرفر مش بيرد'))
+    else done(day === 'النهارده' ? ['سلمى', 'كريم'] : ['منى'])
+  }, n === 1 ? 900 : 500))
+}`,
+                  R`import { useEffect, useState } from 'react'
+import { getWaiting } from './api'
+
+export default function App() {
+  const [day, setDay] = useState('النهارده')
+  const [attempt, setAttempt] = useState(1)
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getWaiting(day)
+      .then(names => {
+        if (!ignore) setResult({ day, attempt, names })
+      })
+      .catch(error => {
+        if (!ignore) setResult({ day, attempt, error: error.message })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [day, attempt])
+
+  function handleRetry() {
+    setAttempt(attempt + 1)
+  }
+
+  const mine = result?.day === day && result.attempt === attempt ? result : null
+
+  return (
+    <main>
+      <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
+      <h3>حجوزات {day}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+
+// أول طلب بيفشل وبعد ٩٠٠ms، والباقي بينجح في ٥٠٠
+export function getWaiting(day) {
+  asked.push(day)
+  const n = asked.length
+  return new Promise((done, fail) => setTimeout(() => {
+    if (n === 1) fail(new Error('السيرفر مش بيرد'))
+    else done(day === 'النهارده' ? ['سلمى', 'كريم'] : ['منى'])
+  }, n === 1 ? 900 : 500))
+}`]
+              },
+              sol: R`~~~react 230 الحل App.jsx
+import { useEffect, useState } from 'react'
+import { getWaiting } from './api'
+
+export default function App() {
+  const [day, setDay] = useState('النهارده')
+  const [attempt, setAttempt] = useState(1)
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getWaiting(day)
+      .then(names => {
+        if (!ignore) setResult({ day, names })
+      })
+      .catch(error => {
+        if (!ignore) setResult({ day, error: error.message })
+      })
+    return () => {
+      ignore = true
+    }
+  }, [day, attempt])
+
+  function handleRetry() {
+    setResult(null)
+    setAttempt(attempt + 1)
+  }
+
+  const mine = result?.day === day ? result : null
+
+  return (
+    <main>
+      <button onClick={() => setDay(day === 'النهارده' ? 'بكرة' : 'النهارده')}>{day === 'النهارده' ? 'بكرة' : 'النهارده'}</button>
+      <h3>حجوزات {day}</h3>
+      {!mine && <p>بيحمّل…</p>}
+      {mine?.error && <p role="alert">{mine.error} <button onClick={handleRetry}>جرّب تاني</button></p>}
+      {mine?.names && <ul>{mine.names.map(n => <li key={n}>{n}</li>)}</ul>}
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+
+// أول طلب بيفشل وبعد ٩٠٠ms، والباقي بينجح في ٥٠٠
+export function getWaiting(day) {
+  asked.push(day)
+  const n = asked.length
+  return new Promise((done, fail) => setTimeout(() => {
+    if (n === 1) fail(new Error('السيرفر مش بيرد'))
+    else done(day === 'النهارده' ? ['سلمى', 'كريم'] : ['منى'])
+  }, n === 1 ? 900 : 500))
+}
+~~~
+
+- الزرار مبيبعتش طلب بإيده: بيغيّر [[attempt]]، والـ effect هو اللي يبعت. كده مفيش غير مكان واحد بيطلب، ومعاه cleanup واحد.
+- [[setResult(null)]] في الضغطة: المستخدم لازم يشوف إن حاجة حصلت.
+- **الغلطة الشائعة:** [[error]] في state لوحدها. خطأ النهارده بيفضل معروض وإنت في بكرة. لما الخطأ جوه النتيجة ومعاها يومها، بيختفي لوحده.
+- والـ [[catch]] محتاج [[ignore]] زي الـ [[then]] بالظبط: الفشل برضه ممكن يوصل متأخر.` },
+            { lvl: "تحدي", t: R`**ثانية وخُمس بدل ٦٠٠ms:** كل طلب بياخد ٦٠٠ms، والمواعيد مستنية الدكتور من غير سبب. خلّيهم يطلعوا مع بعض. (من قسم ٥)`,
+              done: R`الاتنين على الشاشة بعد حوالي ٦٠٠ms، وطلبين بس.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+import { getDoctor, getSlots } from './api'
+
+export default function App() {
+  const [doctor, setDoctor] = useState(null)
+  const [slots, setSlots] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getDoctor().then(name => {
+      if (!ignore) setDoctor(name)
+    })
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!doctor) return
+    let ignore = false
+    getSlots().then(list => {
+      if (!ignore) setSlots(list)
+    })
+    return () => {
+      ignore = true
+    }
+  }, [doctor])
+
+  return (
+    <main>
+      <h3>{doctor ?? 'بيحمّل الدكتور…'}</h3>
+      <p>{slots ? slots.join('، ') : 'بيحمّل المواعيد…'}</p>
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+const answer = (name, value, ms) => {
+  asked.push(name)
+  console.log('طلب', name)
+  return new Promise(done => setTimeout(() => done(value), ms))
+}
+
+export const getDoctor = () => answer('الدكتور', 'د. هالة', 600)
+export const getSlots = () => answer('المواعيد', ['5:00', '5:30'], 600)`,
+                checks: [
+                  { say: R`بعد ٧٠٠ms: الدكتور والمواعيد ظاهرين`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); await pass(700); return text('main h3').includes('هالة') && text('main p').includes('5:30') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الطلبين طلعوا مع بعض من أول لحظة، وطلبين بس`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const { asked } = exports('api'); if (asked.length !== 2) return false; await pass(2000); return asked.length === 2 && asked.includes('الدكتور') && asked.includes('المواعيد') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`قبل الردود: «بيحمّل» في المكانين`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); await pass(200); return text('main h3').includes('بيحمّل') && text('main p').includes('بيحمّل') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "await ورا await: لسه ورا بعض", code: R`import { useEffect, useState } from 'react'
+import { getDoctor, getSlots } from './api'
+
+export default function App() {
+  const [doctor, setDoctor] = useState(null)
+  const [slots, setSlots] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    async function load() {
+      const name = await getDoctor()
+      const list = await getSlots()
+      if (ignore) return
+      setDoctor(name)
+      setSlots(list)
+    }
+    load()
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  return (
+    <main>
+      <h3>{doctor ?? 'بيحمّل الدكتور…'}</h3>
+      <p>{slots ? slots.join('، ') : 'بيحمّل المواعيد…'}</p>
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+const answer = (name, value, ms) => {
+  asked.push(name)
+  console.log('طلب', name)
+  return new Promise(done => setTimeout(() => done(value), ms))
+}
+
+export const getDoctor = () => answer('الدكتور', 'د. هالة', 600)
+export const getSlots = () => answer('المواعيد', ['5:00', '5:30'], 600)` },
+                  { why: "الطلبات وقت الرسم: كل رسمة طلبين جداد", code: R`import { useEffect, useState } from 'react'
+import { getDoctor, getSlots } from './api'
+
+export default function App() {
+  const [doctor, setDoctor] = useState(null)
+  const [slots, setSlots] = useState(null)
+
+  if (!doctor) getDoctor().then(setDoctor)
+  if (!slots) getSlots().then(setSlots)
+
+  return (
+    <main>
+      <h3>{doctor ?? 'بيحمّل الدكتور…'}</h3>
+      <p>{slots ? slots.join('، ') : 'بيحمّل المواعيد…'}</p>
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+const answer = (name, value, ms) => {
+  asked.push(name)
+  console.log('طلب', name)
+  return new Promise(done => setTimeout(() => done(value), ms))
+}
+
+export const getDoctor = () => answer('الدكتور', 'د. هالة', 600)
+export const getSlots = () => answer('المواعيد', ['5:00', '5:30'], 600)` },
+                  { why: "من غير array: كل رد بيبعت اتنين تاني", code: R`import { useEffect, useState } from 'react'
+import { getDoctor, getSlots } from './api'
+
+export default function App() {
+  const [doctor, setDoctor] = useState(null)
+  const [slots, setSlots] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    Promise.all([getDoctor(), getSlots()]).then(([name, list]) => {
+      if (ignore) return
+      setDoctor(name)
+      setSlots(list)
+    })
+    return () => {
+      ignore = true
+    }
+  })
+
+  return (
+    <main>
+      <h3>{doctor ?? 'بيحمّل الدكتور…'}</h3>
+      <p>{slots ? slots.join('، ') : 'بيحمّل المواعيد…'}</p>
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+const answer = (name, value, ms) => {
+  asked.push(name)
+  console.log('طلب', name)
+  return new Promise(done => setTimeout(() => done(value), ms))
+}
+
+export const getDoctor = () => answer('الدكتور', 'د. هالة', 600)
+export const getSlots = () => answer('المواعيد', ['5:00', '5:30'], 600)` }
+                ],
+                also: [R`import { useEffect, useState } from 'react'
+import { getDoctor, getSlots } from './api'
+
+export default function App() {
+  const [doctor, setDoctor] = useState(null)
+  const [slots, setSlots] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    getDoctor().then(name => {
+      if (!ignore) setDoctor(name)
+    })
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  useEffect(() => {
+    let ignore = false
+    getSlots().then(list => {
+      if (!ignore) setSlots(list)
+    })
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  return (
+    <main>
+      <h3>{doctor ?? 'بيحمّل الدكتور…'}</h3>
+      <p>{slots ? slots.join('، ') : 'بيحمّل المواعيد…'}</p>
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+const answer = (name, value, ms) => {
+  asked.push(name)
+  console.log('طلب', name)
+  return new Promise(done => setTimeout(() => done(value), ms))
+}
+
+export const getDoctor = () => answer('الدكتور', 'د. هالة', 600)
+export const getSlots = () => answer('المواعيد', ['5:00', '5:30'], 600)`,
+                  R`import { useEffect, useState } from 'react'
+import { getDoctor, getSlots } from './api'
+
+export default function App() {
+  const [doctor, setDoctor] = useState(null)
+  const [slots, setSlots] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    async function load() {
+      const [name, list] = await Promise.all([getDoctor(), getSlots()])
+      if (ignore) return
+      setDoctor(name)
+      setSlots(list)
+    }
+    load()
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  return (
+    <main>
+      <h3>{doctor ?? 'بيحمّل الدكتور…'}</h3>
+      <p>{slots ? slots.join('، ') : 'بيحمّل المواعيد…'}</p>
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+const answer = (name, value, ms) => {
+  asked.push(name)
+  console.log('طلب', name)
+  return new Promise(done => setTimeout(() => done(value), ms))
+}
+
+export const getDoctor = () => answer('الدكتور', 'د. هالة', 600)
+export const getSlots = () => answer('المواعيد', ['5:00', '5:30'], 600)`]
+              },
+              sol: R`~~~react 160 الحل App.jsx
+import { useEffect, useState } from 'react'
+import { getDoctor, getSlots } from './api'
+
+export default function App() {
+  const [doctor, setDoctor] = useState(null)
+  const [slots, setSlots] = useState(null)
+
+  useEffect(() => {
+    let ignore = false
+    Promise.all([getDoctor(), getSlots()]).then(([name, list]) => {
+      if (ignore) return
+      setDoctor(name)
+      setSlots(list)
+    })
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  return (
+    <main>
+      <h3>{doctor ?? 'بيحمّل الدكتور…'}</h3>
+      <p>{slots ? slots.join('، ') : 'بيحمّل المواعيد…'}</p>
+    </main>
+  )
+}
+//// api.js
+export const asked = []
+const answer = (name, value, ms) => {
+  asked.push(name)
+  console.log('طلب', name)
+  return new Promise(done => setTimeout(() => done(value), ms))
+}
+
+export const getDoctor = () => answer('الدكتور', 'د. هالة', 600)
+export const getSlots = () => answer('المواعيد', ['5:00', '5:30'], 600)
+~~~
+
+- المواعيد مكانتش محتاجة اسم الدكتور. لو كانت محتاجة رقمه، الانتظار كان هيبقى ليه سبب.
+- [[Promise.all]] بتستنى الاتنين، فبيظهروا مع بعض. لو عايز كل واحد يظهر أول ما يوصل، اعمل اتنين effects بـ [[[]]]، والاتنين هيطلعوا من أول لحظة برضه.
+- **الغلطة الشائعة:** تلم الاتنين في دالة async واحدة وتكتب [[await]] ورا [[await]]. شكلها «مع بعض»، والتانية مستنية الأولى.` }
+          ],
+          sol: R`«بيحمّل…» للأبد. رد القاهرة كتب [[{ branch: 'القاهرة', … }]] فوق نتيجة طنطا، والشرط شاف إن النتيجة مش بتاعة طنطا. الشرط منع المواعيد الغلط، بس المواعيد الصح ضاعت. عشان كده الاتنين مع بعض: الـ cleanup يمنع القديم يكتب، والاسم يحسب «بيحمّل».`,
+          ref: [{ t: "React: Fetching data with Effects", url: "https://react.dev/reference/react/useEffect#fetching-data-with-effects" }, { t: "React: alternatives to data fetching in Effects", url: "https://react.dev/learn/synchronizing-with-effects#what-are-good-alternatives-to-data-fetching-in-effects" }, { t: "MDN: AbortController", url: "https://developer.mozilla.org/en-US/docs/Web/API/AbortController" }]
         }
       ]
     }
