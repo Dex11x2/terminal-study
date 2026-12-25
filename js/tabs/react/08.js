@@ -779,6 +779,2701 @@ body { margin: 0; background: #fff; }
 **الغلطات اللي هتقابلك:** تبدأ بـ [[memo(Row)]] وتسيب الملاحظة فوق: الكتابة لسه بتعدّي على كل الصفوف تقارنها. وتبعت [[onPick={() => setPickedId(b.id)}]]: دالة جديدة لكل صف، والـ memo زينة.
 
 **اتجرّب:** ٨ حروف، و ٥ اختيارات، والتابات كلها، والمجموع والعدد زي النسخة القديمة بالظبط.` },
+        { lvl: "كبير", dir: "dork", cont: true, t: R`«دورك»: شات الاستقبال، وخط مبيتقفلش من غير سبب`,
+          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. موظف الاستقبال عايز يرد على المستنيين وهو قدام الطابور. زوّد في شاشة الاستقبال شات للفرع المفتوح: ٦٠٠ رسالة قديمة بتتحمّل أول ما الخط يفتح، والجديدة بتنزل لوحدها بصوت، وخانة رد، وزرار «اكتم» وزرار «ليلي». المطلوب: خط واحد طول ما الفرع هو هو، والكتم والليلي مبيلمسوهوش. تبديل الفرع، أو الرجوع للموقع، يقفله. رسالة جديدة ترسم صف واحد، والحرف في خانة الرد ميرسمش ولا صف. اللي واقف في آخر القايمة بينزل مع الجديد من غير ما يشوف نطة، واللي طالع يقرا بيفضل مكانه ويطلعله زرار «رسايل جديدة». ورد وقع يفضل مكتوب، والخط لو مات زرار «وصّل تاني». والموقع المنشور ملوش سيرفر، فالشات ميظهرش فيه. واكتب اختبارات للشات، والـ ٥٩ القدام يفضلوا خضر. السيرفر والصوت تحت في «ملفات جاهزة». جديد في الاختبارات: [[vi.mock('../format', { spy: true })]] بتسيب الدوال شغالة زي ما هي، وتعدّ نداءاتها. من كل دروس الوحدة.`,
+          ready: R`الشات خط مفتوح زي شاشة الصالة: [[EventSource]] من ناحية الصفحة. أول رسالة اسمها [[history]] وفيها القديم كله، وبعدها كل رسالة جديدة لوحدها، وعميل وهمي بيكتب كل ٦ ثواني:
+
+~~~js server/chat.js
+// شات الفروع: خط مفتوح لكل شاشة استقبال، وعميل وهمي بيكتب كل 6 ثواني
+const people = ['سلمى', 'كريم', 'هبة', 'طارق', 'منى']
+const texts = ['أنا قدامي 10 دقايق', 'الدور وصل كام؟', 'ينفع أجي بعد العصر؟', 'وصلت، أدخل على طول؟', 'شكرًا']
+const desk = 'الاستقبال'
+
+let lastId = 0
+
+function write(from, text, at = new Date()) {
+  lastId += 1
+  return { id: lastId, from, text, at: at.toISOString() }
+}
+
+// 600 رسالة قديمة لكل فرع، واحدة كل دقيقة لحد دلوقتي
+function oldMessages() {
+  return Array.from({ length: 600 }, (_, i) => {
+    const from = i % 3 === 2 ? desk : people[i % people.length]
+    return write(
+      from,
+      from === desk ? 'تمام، مستنيينك' : texts[i % texts.length],
+      new Date(Date.now() - (600 - i) * 60_000),
+    )
+  })
+}
+
+const rooms = {}
+for (const id of ['nakheel', 'ward', 'khatwa']) rooms[id] = { messages: oldMessages(), screens: new Set() }
+
+function tell(screen, event, data) {
+  screen.write('event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n')
+}
+
+function add(room, message) {
+  room.messages.push(message)
+  for (const screen of room.screens) tell(screen, 'message', message)
+}
+
+export async function handleChat(request, response, url) {
+  const id = url.searchParams.get('branch') ?? ''
+  const room = Object.hasOwn(rooms, id) ? rooms[id] : null
+  if (!room) {
+    response.writeHead(404).end()
+    return
+  }
+
+  if (request.method === 'POST') {
+    let text = ''
+    request.setEncoding('utf8')
+    for await (const part of request) text += part
+    text = text.trim().slice(0, 500)
+    if (text !== '') add(room, write(desk, text))
+    console.log('رسالة', id, text)
+    response.writeHead(text === '' ? 400 : 204).end()
+    return
+  }
+
+  response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' })
+  room.screens.add(response)
+  tell(response, 'history', room.messages)
+  console.log('خط اتفتح', id, '| مفتوح', room.screens.size)
+
+  response.on('close', () => {
+    room.screens.delete(response)
+    console.log('خط اتقفل', id, '| مفتوح', room.screens.size)
+  })
+}
+
+let turn = 0
+
+setInterval(() => {
+  turn += 1
+  for (const room of Object.values(rooms)) {
+    if (room.screens.size > 0) add(room, write(people[turn % people.length], texts[turn % texts.length]))
+  }
+}, 6000)
+~~~
+
+وسيرفر المواعيد بيسلّمه أي طلب على [[/api/chat]]. سطر فوق، وشرط بعد [[const url]]:
+
+~~~js server/slots.js (اللي اتغير)
+import { handleChat } from './chat.js'
+
+// أول حاجة بعد const url
+  if (url.pathname === '/api/chat') {
+    await handleChat(request, response, url)
+    return
+  }
+~~~
+
+الصوت، ٣ سطور بيشتغلوا بعد أول دوسة في الصفحة (المتصفح بيمنع الصوت قبلها):
+
+~~~ts src/beep.ts
+let audio: AudioContext | undefined
+
+export function beep() {
+  audio ??= new AudioContext() // واحد للصفحة كلها، مش واحد لكل رسالة
+  const tone = audio.createOscillator()
+  const volume = audio.createGain()
+  tone.frequency.value = 660
+  volume.gain.value = 0.1
+  tone.connect(volume).connect(audio.destination)
+  tone.start()
+  tone.stop(audio.currentTime + 0.15)
+}
+~~~
+
+~~~bash
+git switch -c desk-chat
+~~~
+
+ونافذتين terminal في فولدر [[dork]]، زي المرة اللي فاتت. لو [[npm run api]] كان شغال، اقفله وشغّله من الأول:
+
+~~~powershell
+npm run api
+~~~
+
+~~~powershell
+npm run dev
+~~~
+
+| الطلب | الرد |
+|---|---|
+| [[GET /api/chat?branch=ward]] | خط مفتوح: [[history]] مرة، وبعدها [[message]] لكل رسالة |
+| [[POST /api/chat?branch=ward]]، والكلام في الـ body | [[204]]، والرسالة بترجع على الخط لكل الشاشات |
+
+والرسالة شكلها كده، واسم الاستقبال في [[from]] هو «الاستقبال»:
+
+~~~json
+{ "id": 1801, "from": "كريم", "text": "الدور وصل كام؟", "at": "2026-12-25T15:00:00.000Z" }
+~~~`,
+          done: R`دوس «اكتم» و«ليلي» كام مرة: نافذة السيرفر ساكتة، والرسالة الجاية من غير صوت. بدّل الفرع: «خط اتقفل nakheel»، وبعدها «خط اتفتح ward». ارجع للموقع: «خط اتقفل ward». اطلع لفوق في القايمة واستنى رسالة: مكانك زي ما هو، والزرار ظهر. اقفل السيرفر: خلال ١٥ ثانية «الخط اتقطع»، والرسايل لسه قدامك. ابعت رد: رسالة خطأ، وكلامك لسه مكتوب. شغّله ودوس «وصّل تاني»، وابعت: وصل. و [[npm run check]] أخضر: الـ ٥٩ القدام واختباراتك (في الحل ١٣، فالمجموع ٧٢).`,
+          ext: R`عدد الرسايل على الزرار: «٣ رسايل جديدة ↓». أو الكتم يفضل بعد ما تقفل الصفحة وتفتحها. أو ابعت الرد على الشاشة على طول وعليه «بيتبعت»، ولما السيرفر يرجّعه متعرضوش مرتين.`,
+          sol: R`**الشكل النهائي.** دوس «شاشة الاستقبال»، وانزل للشات. الصندوق مفيهوش سيرفر، فـ [[chat.ts]] هنا بديل من timer، ورد فيه كلمة «النت» بس بيقع:
+
+~~~reactview 900 App.tsx
+import { useState } from 'react'
+import Footer from './components/Footer'
+import Header, { type Page } from './components/Header'
+import Landing from './components/Landing'
+import Reception from './components/Reception'
+import StatesPage from './components/StatesPage'
+import { firstDesks, type DeskData } from './queue'
+import './App.css'
+
+export default function App() {
+  const [page, setPage] = useState<Page>('site')
+  const [desks, setDesks] = useState(firstDesks)
+
+  function handleOpen(next: Page) {
+    setPage(next)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  function handleDeskChange(id: string, change: (desk: DeskData) => DeskData) {
+    setDesks((all) => ({ ...all, [id]: change(all[id]) }))
+  }
+
+  return (
+    <div className="page">
+      <Header page={page} onOpen={handleOpen} />
+      <main>
+        <div hidden={page !== 'site'}>
+          <Landing desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        <div hidden={page !== 'desk'}>
+          <Reception isShown={page === 'desk'} desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        {page === 'states' && <StatesPage />}
+      </main>
+      <Footer onOpen={handleOpen} />
+    </div>
+  )
+}
+//// App.css
+:root { --ink: #17323a; --soft: #47606a; --paper: #fffdf8; --line: #e6dcc8; --sun: #ffc247; --clay: #b85a12; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; }
+.page { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: var(--ink); line-height: 1.6; }
+.page h1, .page h2, .page h3, .page p, .page ol { margin: 0; padding: 0; }
+.page a:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 24px; max-width: 1000px; margin: 0 auto; padding: 14px 24px; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 800; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.top nav a { color: var(--soft); text-decoration: none; padding: 6px 0; }
+.top nav a:hover { color: var(--ink); text-decoration: underline; }
+
+.hero { background: var(--ink); color: #fff8e8; border-radius: 0 0 90px 0; padding: 48px max(24px, calc((100% - 952px) / 2)); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 32px; align-items: center; }
+.hero h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.3; text-wrap: balance; }
+.hero div p { color: #c9d6d3; margin: 14px 0 22px; max-width: 42ch; }
+.cta { display: inline-block; background: var(--sun); color: var(--ink); font-weight: 800; text-decoration: none; border-radius: 10px; padding: 12px 26px; }
+.page .cta:focus-visible { outline-color: #fff; }
+
+.ticket { justify-self: center; background: var(--sun); color: var(--ink); text-align: center; padding: 22px 46px; border-inline: 9px dotted var(--ink); rotate: -4deg; }
+.ticket strong { display: block; font-size: 92px; line-height: 1.05; }
+
+.section { max-width: 952px; margin: 0 auto; padding: 44px 24px 0; }
+.section h2 { font-size: 27px; }
+.section-note { color: var(--soft); }
+.grid, .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 16px; }
+.section > .grid, .section > .steps { margin-top: 18px; }
+
+.steps { counter-reset: step; list-style: none; }
+.steps li { counter-increment: step; border-top: 3px solid var(--sun); padding-top: 12px; }
+.steps li::before { content: counter(step); font-size: 30px; font-weight: 800; color: var(--clay); line-height: 1.2; }
+.steps p { color: var(--soft); }
+
+.service, .branch { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.service h3, .branch h3 { font-size: 19px; }
+.about, .kind, .hours { color: var(--soft); }
+.meta { display: flex; justify-content: space-between; gap: 10px; border-top: 1px dashed #d9ccb2; padding-top: 10px; font-size: 15px; }
+.service.popular { border: 2px solid var(--clay); }
+.flag { justify-self: start; background: var(--clay); color: #fff; border-radius: 99px; padding: 1px 12px; font-size: 13px; }
+
+.track { height: 10px; background: #efe6d3; border-radius: 99px; overflow: hidden; }
+.fill { height: 100%; background: var(--clay); }
+.free { font-weight: 700; }
+.branch.full { background: #f3f4f3; }
+.branch.full .fill { background: var(--soft); }
+
+.bottom { margin-top: 56px; border-top: 1px solid var(--line); text-align: center; color: var(--soft); font-size: 14px; }
+.page .bottom p { padding: 22px; }
+
+.button { font: inherit; color: var(--ink); background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button:hover { background: #fdf3da; }
+.button.strong { background: var(--sun); border-color: var(--sun); font-weight: 800; }
+.button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffd479; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page button:focus-visible, .page input:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.top nav { align-items: center; }
+
+.desk { max-width: 952px; margin: 0 auto; padding: 24px; display: grid; gap: 18px; }
+.desk h1 { font-size: 27px; }
+.desk h2 { font-size: 19px; }
+.desk-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 18px; }
+.now { background: var(--ink); color: #fff8e8; border-radius: 0 0 60px 0; padding: 24px; display: grid; gap: 16px; justify-items: center; align-content: center; text-align: center; }
+.now .ticket { rotate: none; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
+.booking-form { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
+.booking-form label { display: grid; gap: 4px; }
+.booking-form input, .edit input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.booking-form input[aria-invalid='true'] { border-color: #b3261e; }
+.booking-form .strong { justify-self: start; padding-inline: 32px; }
+.error { color: #b3261e; font-weight: 700; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filters p { margin-inline-start: auto; color: var(--soft); }
+.page .empty { text-align: center; border: 1px dashed #b9a77f; border-radius: 12px; padding: 24px; }
+
+.queue { list-style: none; display: grid; gap: 8px; }
+.queue li, .edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.queue li { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.queue li.arrived { background: #eef6ef; border-color: #a9cbb0; }
+.queue li p { flex: 1; min-width: 150px; overflow-wrap: anywhere; }
+.queue small { display: block; color: var(--soft); text-align: end; }
+.edit { flex: 1; }
+.edit input { flex: 1; min-width: 130px; width: auto; }
+
+.reception { overflow-wrap: anywhere; max-width: 1000px; margin: 0 auto; padding: 24px 0; }
+.reception > .filters, .notes { margin-inline: 24px; }
+.desk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.desk-head > p { color: var(--soft); margin-inline-end: auto; }
+.ask { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fdf3da; border: 1px solid var(--sun); border-radius: 12px; padding: 8px 14px; }
+.notes { display: grid; gap: 6px; }
+.notes textarea { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.notes textarea:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+
+.booking-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 12px; }
+.booking-form fieldset:disabled { opacity: 0.6; }
+.booking-form select, .booking-form textarea { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.booking-form textarea { resize: vertical; }
+.booking-form select:focus-visible, .booking-form textarea:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.booking-form [aria-invalid='true'] { border-color: #b3261e; }
+.field { display: grid; gap: 4px; }
+.hint { color: var(--soft); font-size: 14px; }
+.section .booking-form { max-width: 440px; margin-top: 18px; box-sizing: border-box; }
+.booked { justify-items: center; text-align: center; overflow-wrap: anywhere; }
+.booked .ticket { rotate: none; box-sizing: border-box; max-width: 100%; padding-inline: 24px; }
+
+.states { max-width: 1240px; margin: 0 auto; padding: 24px; }
+.states h2 { font-size: 19px; }
+.states-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 28px 18px; margin-top: 18px; }
+.states-grid .booking-form { margin-top: 8px; }
+.bottom .button { margin-bottom: 22px; }
+
+.book { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; align-items: start; margin-top: 18px; }
+.section .book .booking-form { max-width: none; margin-top: 12px; }
+.picker { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; }
+.picker legend { font-weight: 800; margin-bottom: 8px; padding: 0; }
+.picker > input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.picker ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.picker:disabled { opacity: 0.6; }
+.option { font: inherit; color: var(--ink); text-align: start; width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 12px 18px; cursor: pointer; }
+.option:hover { background: #fdf3da; }
+.option small { color: var(--soft); font-size: 14px; }
+.option[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffd479; }
+.option[aria-pressed='true'] small { color: #c9d6d3; }
+.option:disabled { cursor: not-allowed; }
+.option:disabled[aria-pressed='false'] { background: #f3f4f3; color: var(--soft); }
+.page .summary { background: #fdf3da; border-inline-start: 4px solid var(--sun); border-radius: 8px; padding: 10px 14px; font-weight: 700; }
+
+.section .wide { margin-top: 18px; }
+.page .slots { min-height: 44px; border-radius: 8px; }
+.page .slots:focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
+.slot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.slot span { color: var(--soft); }
+.slot .button { margin-inline-start: auto; }
+
+.chat { --button: #fff; margin: 0 24px 24px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
+.chat.dark { --ink: #f3ead6; --soft: #b7c6c4; --paper: #17323a; --line: #3d5a64; --button: #24444e; }
+.chat-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chat h2 { font-size: 19px; margin-inline-end: auto; }
+.chat .button { background: var(--button); }
+.chat .button.strong { background: var(--sun); color: #17323a; }
+.chat .button[aria-pressed='true'] { background: var(--sun); border-color: var(--sun); color: #17323a; }
+.chat.dark .error { color: #ffb4a9; }
+.chat .filters p { margin-inline: 0; }
+.messages { height: 320px; overflow-y: auto; border-block: 1px solid var(--line); }
+.messages:focus-visible, .chat [role='status']:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.messages ol { list-style: none; display: grid; gap: 8px; padding-block: 12px; }
+.messages li { justify-self: start; max-width: 80%; border: 1px solid var(--line); border-radius: 12px; padding: 6px 14px; }
+.messages li.mine { justify-self: end; background: var(--button); }
+.messages time { color: var(--soft); font-size: 14px; }
+.chat-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.chat-form input { flex: 1; min-width: 160px; font: inherit; color: var(--ink); background: var(--button); border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.chat-form .error { flex-basis: 100%; }
+//// beep.ts
+let audio: AudioContext | undefined
+
+export function beep() {
+  audio ??= new AudioContext() // واحد للصفحة كلها، مش واحد لكل رسالة
+  const tone = audio.createOscillator()
+  const volume = audio.createGain()
+  tone.frequency.value = 660
+  volume.gain.value = 0.1
+  tone.connect(volume).connect(audio.destination)
+  tone.start()
+  tone.stop(audio.currentTime + 0.15)
+}
+//// booking.ts
+export type Draft = { branchId: string; service: string; name: string; phone: string; note: string }
+export type Answer = { number: number; ahead: number | null } // null: مبقاش في الطابور
+export type Status = 'typing' | 'sending' | 'failed'
+
+export const emptyDraft: Draft = { branchId: '', service: '', name: '', phone: '', note: '' }
+
+const arabicDigits = '٠١٢٣٤٥٦٧٨٩'
+
+export function cleanPhone(text: string) {
+  return text
+    .replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)))
+    .replace(/[^\d+]/g, '')
+    .replace(/^(\+|00)20/, '0')
+}
+
+export function findErrors(draft: Draft) {
+  const errors: Partial<Draft> = {}
+  if (draft.branchId === '') errors.branchId = 'اختار الفرع'
+  if (draft.branchId !== '' && draft.service === '') errors.service = 'اختار الخدمة'
+  if (draft.name.trim() === '') errors.name = 'اكتب اسمك'
+  if (draft.phone.trim() === '') errors.phone = 'اكتب رقم موبايلك'
+  else if (!/^01\d{9}$/.test(cleanPhone(draft.phone))) errors.phone = 'اكتب 11 رقم بيبدأوا بـ 01'
+  return errors
+}
+
+export function focusField(form: HTMLFormElement, name: string) {
+  const field = form.elements.namedItem(name)
+  if (field instanceof HTMLElement) field.focus()
+}
+//// chat.ts helper
+// بديل chat.ts جوه الصفحة دي بس: مفيش سيرفر، فالرسايل من timer
+export type Message = { id: number; from: string; text: string; at: string }
+export type Line = 'connecting' | 'open' | 'lost'
+
+export const desk = 'الاستقبال'
+
+type Handlers = {
+  onHistory: (messages: Message[]) => void
+  onMessage: (message: Message) => void
+  onLine: (line: Line) => void
+}
+
+const people = ['سلمى', 'كريم', 'هبة', 'طارق', 'منى']
+const texts = ['أنا قدامي 10 دقايق', 'الدور وصل كام؟', 'ينفع أجي بعد العصر؟', 'وصلت، أدخل على طول؟', 'شكرًا']
+const rooms: Record<string, Message[]> = {}
+let lastId = 0
+let turn = 0
+let tell: ((message: Message) => void) | null = null
+
+function write(from: string, text: string, minutesAgo = 0): Message {
+  lastId += 1
+  return { id: lastId, from, text, at: new Date(Date.now() - minutesAgo * 60_000).toISOString() }
+}
+
+function add(branchId: string, message: Message) {
+  rooms[branchId].push(message)
+  tell?.(message)
+}
+
+export function openChat(branchId: string, { onHistory, onMessage, onLine }: Handlers) {
+  rooms[branchId] ??= Array.from({ length: 600 }, (_, i) =>
+    i % 3 === 2 ? write(desk, 'تمام، مستنيينك', 600 - i) : write(people[i % 5], texts[i % 5], 600 - i),
+  )
+  const opening = setTimeout(() => {
+    console.log('خط اتفتح', branchId)
+    onLine('open')
+    onHistory([...rooms[branchId]])
+    tell = onMessage
+  }, 300)
+  const customers = setInterval(() => {
+    turn += 1
+    if (tell) add(branchId, write(people[turn % 5], texts[turn % 5]))
+  }, 6000)
+
+  return () => {
+    clearTimeout(opening)
+    clearInterval(customers)
+    if (tell === onMessage) console.log('خط اتقفل', branchId)
+    tell = null
+  }
+}
+
+export async function sendMessage(branchId: string, text: string) {
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  if (text === 'النت') throw new Error('السيرفر رد بـ 502')
+  add(branchId, write(desk, text))
+}
+//// components/BookingForm.tsx
+import { useState, type SubmitEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { focusField } from '../booking'
+import TextField from './TextField'
+
+type BookingFormProps = { services: string[]; onBook: (service: string, name: string, phone: string) => void }
+
+export default function BookingForm({ services, onBook }: BookingFormProps) {
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [service, setService] = useState(services[0])
+  const [hasTried, setHasTried] = useState(false)
+
+  const cleanName = name.trim()
+  const isNameMissing = hasTried && cleanName === ''
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (cleanName === '') {
+      flushSync(() => setHasTried(true))
+      focusField(e.currentTarget, 'name')
+      return
+    }
+    onBook(service, cleanName, phone.trim())
+    setName('')
+    setPhone('')
+    setHasTried(false)
+  }
+
+  return (
+    <form className="booking-form" onSubmit={handleSubmit}>
+      <h2>حجز جديد</h2>
+      <TextField
+        label="الاسم"
+        name="name"
+        value={name}
+        onChange={setName}
+        error={isNameMissing ? 'اكتب الاسم الأول' : undefined}
+      />
+      <TextField label="الموبايل (مش لازم)" name="phone" type="tel" value={phone} onChange={setPhone} />
+      <div className="filters">
+        {services.map((s) => (
+          <button key={s} type="button" className="button" aria-pressed={s === service} onClick={() => setService(s)}>
+            {s}
+          </button>
+        ))}
+      </div>
+      <button
+        className="button strong"
+        onClick={(e) => {
+          if (e.detail > 1) e.preventDefault()
+        }}
+      >
+        احجز
+      </button>
+    </form>
+  )
+}
+//// components/BookingPanel.tsx
+import { useId, type Ref, type SubmitEvent } from 'react'
+import { findErrors, type Answer, type Draft, type Status } from '../booking'
+import { branches, deskServices } from '../data'
+import SelectField from './SelectField'
+import TextField from './TextField'
+import Ticket from './Ticket'
+
+type BookingPanelProps = {
+  draft: Draft
+  hasTried: boolean
+  status: Status
+  answer: Answer | null
+  onChange: (changes: Partial<Draft>) => void
+  onSubmit: (e: SubmitEvent<HTMLFormElement>) => void
+  onAgain: () => void
+  ref?: Ref<HTMLFormElement>
+}
+
+export default function BookingPanel(props: BookingPanelProps) {
+  const { draft, hasTried, status, answer, onChange, onSubmit, onAgain, ref } = props
+  const id = useId()
+  const branch = branches.find((b) => b.id === draft.branchId)
+  const errors = hasTried ? findErrors(draft) : {}
+
+  if (answer && answer.ahead === null) {
+    return (
+      <div className="booking-form booked">
+        <p id={id}>رقم {answer.number} مبقاش في الطابور: دوره عدّى أو اتلغى.</p>
+        <button className="button" aria-describedby={id} onClick={onAgain}>
+          حجز تاني
+        </button>
+      </div>
+    )
+  }
+
+  if (answer && answer.ahead !== null) {
+    return (
+      <div className="booking-form booked">
+        <Ticket number={answer.number} ahead={answer.ahead} place={branch?.name ?? ''} service={draft.service} />
+        <p id={id}>
+          حجزك تم يا {draft.name.trim()}. رقمك {answer.number}،{' '}
+          {answer.ahead === 0 ? 'ودورك دلوقتي' : 'وقدّامك ' + answer.ahead}.
+        </p>
+        <button className="button" autoFocus aria-describedby={id} onClick={onAgain}>
+          حجز تاني
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form ref={ref} className="booking-form" onSubmit={onSubmit} noValidate>
+      <fieldset disabled={status === 'sending'}>
+        <SelectField
+          label="الفرع"
+          name="branchId"
+          placeholder="اختار الفرع"
+          value={draft.branchId}
+          onChange={(branchId) => onChange({ branchId, service: '' })}
+          error={errors.branchId}
+          autoFocus={draft.name !== ''} // راجع من «حجز تاني»: اسمه لسه مكتوب
+        >
+          {branches.map((b) => (
+            <option key={b.id} value={b.id} disabled={b.booked === b.slots}>
+              {b.name}، {b.area}
+              {b.booked === b.slots && ' (اتملى النهارده)'}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label="الخدمة"
+          name="service"
+          placeholder={branch ? 'اختار الخدمة' : 'اختار الفرع الأول'}
+          value={draft.service}
+          onChange={(service) => onChange({ service })}
+          error={errors.service}
+          disabled={!branch}
+        >
+          {branch && deskServices[branch.id].map((s) => <option key={s}>{s}</option>)}
+        </SelectField>
+        <TextField
+          label="الاسم"
+          name="name"
+          value={draft.name}
+          onChange={(name) => onChange({ name })}
+          error={errors.name}
+          autoComplete="name"
+        />
+        <TextField
+          label="الموبايل"
+          name="phone"
+          type="tel"
+          value={draft.phone}
+          onChange={(phone) => onChange({ phone })}
+          error={errors.phone}
+          hint="هنكلمك عليه لما دورك يقرّب"
+          autoComplete="tel"
+        />
+        <TextField
+          label="ملحوظة (مش لازم)"
+          name="note"
+          isLong
+          value={draft.note}
+          onChange={(note) => onChange({ note })}
+        />
+        {status === 'failed' && (
+          <p className="error" role="alert">
+            النت قطع. اللي كتبته لسه هنا، ابعته تاني.
+          </p>
+        )}
+        <button key={status} className="button strong" autoFocus={status === 'failed'}>
+          {status === 'typing' && 'احجز'}
+          {status === 'sending' && 'بنبعت…'}
+          {status === 'failed' && 'ابعت تاني'}
+        </button>
+      </fieldset>
+    </form>
+  )
+}
+//// components/BookingRow.tsx
+import { useState, type SubmitEvent } from 'react'
+import type { Booking } from '../queue'
+
+type BookingRowProps = {
+  booking: Booking
+  canDelay: boolean
+  onArrive: () => void
+  onDelay: () => void
+  onCancel: () => void
+  onSave: (name: string, phone: string) => void
+}
+
+export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCancel, onSave }: BookingRowProps) {
+  const [draft, setDraft] = useState<Booking['patient'] | null>(null)
+  const { number, service, hasArrived, patient } = booking
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (draft === null || draft.name.trim() === '') return
+    onSave(draft.name.trim(), draft.phone.trim())
+    setDraft(null)
+  }
+
+  if (draft !== null) {
+    return (
+      <li>
+        <form className="edit" onSubmit={handleSubmit}>
+          <b>#{number}</b>
+          <input aria-label="الاسم" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+          <input
+            aria-label="الموبايل"
+            type="tel"
+            dir="ltr"
+            value={draft.phone}
+            onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+          />
+          <button
+            className="button strong"
+            disabled={draft.name.trim() === ''}
+            onClick={(e) => {
+              if (e.detail > 1) e.preventDefault()
+            }}
+          >
+            احفظ
+          </button>
+          <button type="button" className="button" onClick={(e) => e.detail < 2 && setDraft(null)}>
+            سيبه
+          </button>
+        </form>
+      </li>
+    )
+  }
+
+  return (
+    <li className={hasArrived ? 'arrived' : undefined}>
+      <b>#{number}</b>
+      <p>
+        {patient.name}، {service}
+        {patient.phone !== '' && <small dir="ltr">{patient.phone}</small>}
+      </p>
+      <button className="button" aria-label={'وصل ' + patient.name} aria-pressed={hasArrived} onClick={onArrive}>
+        وصل
+      </button>
+      <button
+        className="button"
+        aria-label={'أجّل ' + patient.name}
+        disabled={!canDelay}
+        onClick={(e) => e.detail < 2 && onDelay()}
+      >
+        أجّل
+      </button>
+      <button className="button" aria-label={'عدّل ' + patient.name} onClick={(e) => e.detail < 2 && setDraft(patient)}>
+        عدّل
+      </button>
+      <button className="button" aria-label={'الغي ' + patient.name} onClick={(e) => e.detail < 2 && onCancel()}>
+        الغي
+      </button>
+    </li>
+  )
+}
+//// components/BookVisit.tsx
+import { useRef, useState, type SubmitEvent } from 'react'
+import { flushSync } from 'react-dom'
+import { cleanPhone, emptyDraft, findErrors, focusField, type Draft, type Status } from '../booking'
+import { aheadOf, type DeskData } from '../queue'
+import { sendBooking } from '../server'
+import { hasSlotsServer, type loadSlots, type Slot } from '../slots'
+import BookingPanel from './BookingPanel'
+import BranchPicker from './BranchPicker'
+import SlotSearch from './SlotSearch'
+import VisitSummary from './VisitSummary'
+
+type BookVisitProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+  send?: typeof sendBooking
+  load?: typeof loadSlots
+}
+
+export default function BookVisit({ desks, onDeskChange, send = sendBooking, load }: BookVisitProps) {
+  const [draft, setDraft] = useState(emptyDraft)
+  const [hasTried, setHasTried] = useState(false)
+  const [status, setStatus] = useState<Status>('typing')
+  const [booked, setBooked] = useState<{ number: number; day: number } | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  const desk = desks[draft.branchId]
+  const isLocked = status === 'sending' || booked !== null
+  const answer = booked && { number: booked.number, ahead: aheadOf(desk, booked.day, booked.number) }
+
+  function handleChange(changes: Partial<Draft>) {
+    setDraft((old) => ({ ...old, ...changes }))
+    setStatus('typing')
+  }
+
+  function handlePick({ branchId, service }: Slot) {
+    handleChange({ branchId, service })
+    if (formRef.current) focusField(formRef.current, 'name')
+  }
+
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const [firstWrong] = Object.keys(findErrors(draft))
+    if (firstWrong) {
+      flushSync(() => setHasTried(true)) // الغلط يتكتب الأول، وبعده المؤشر
+      focusField(e.currentTarget, firstWrong)
+      return
+    }
+
+    setStatus('sending')
+    try {
+      const { number, day } = await send(draft)
+      const patient = { name: draft.name.trim(), phone: cleanPhone(draft.phone) }
+      onDeskChange(draft.branchId, (old) => ({
+        ...old,
+        queue: [...old.queue, { number, service: draft.service, hasArrived: false, patient }],
+      }))
+      setBooked({ number, day })
+      setStatus('typing')
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  function handleAgain() {
+    setDraft({ ...emptyDraft, name: draft.name, phone: draft.phone })
+    setHasTried(false)
+    setBooked(null)
+  }
+
+  return (
+    <>
+      {hasSlotsServer && <SlotSearch isLocked={isLocked} onPick={handlePick} load={load} />}
+      <div className="book">
+        <BranchPicker
+          desks={desks}
+          selectedId={draft.branchId}
+          isLocked={isLocked}
+          onSelect={(branchId) => branchId !== draft.branchId && handleChange({ branchId, service: '' })}
+        />
+        <div>
+          {!booked && <VisitSummary desk={desk} />}
+          <BookingPanel
+            ref={formRef}
+            draft={draft}
+            hasTried={hasTried}
+            status={status}
+            answer={answer}
+            onChange={handleChange}
+            onSubmit={handleSubmit}
+            onAgain={handleAgain}
+          />
+        </div>
+      </div>
+    </>
+  )
+}
+//// components/BranchCard.tsx
+import { hourText } from '../format'
+
+type BranchCardProps = {
+  name: string
+  kind: string
+  area: string
+  from: number
+  to: number
+  booked: number
+  slots: number
+}
+
+function slotsText(free: number) {
+  if (free === 0) return 'اتملى النهارده'
+  if (free === 1) return 'فاضل ميعاد واحد'
+  if (free === 2) return 'فاضل ميعادين'
+  return 'فاضل ' + free + (free <= 10 ? ' مواعيد' : ' ميعاد')
+}
+
+export default function BranchCard({ name, kind, area, from, to, booked, slots }: BranchCardProps) {
+  const free = slots - booked
+  return (
+    <article className={free === 0 ? 'branch full' : 'branch'}>
+      <p className="kind">
+        {kind} · {area}
+      </p>
+      <h3>{name}</h3>
+      <p className="hours">
+        {hourText(from)} لـ {hourText(to)}
+      </p>
+      <div className="track">
+        <div className="fill" style={{ width: (booked / slots) * 100 + '%' }} />
+      </div>
+      <p className="free">{slotsText(free)}</p>
+    </article>
+  )
+}
+//// components/BranchNotes.tsx
+import { useState } from 'react'
+
+type BranchNotesProps = { branchId: string; name: string }
+
+export default function BranchNotes({ branchId, name }: BranchNotesProps) {
+  const [notes, setNotes] = useState<Record<string, string>>({})
+
+  return (
+    <label className="notes">
+      ملحوظات {name} (بتفضل بعد «يوم جديد»)
+      <textarea
+        rows={3}
+        value={notes[branchId] ?? ''}
+        onChange={(e) => setNotes({ ...notes, [branchId]: e.target.value })}
+      />
+    </label>
+  )
+}
+//// components/BranchOption.tsx
+import { peopleText } from '../queue'
+
+type BranchOptionProps = {
+  name: string
+  about: string
+  ahead: number
+  isFull: boolean
+  isSelected: boolean
+  onSelect: () => void
+}
+
+export default function BranchOption({ name, about, ahead, isFull, isSelected, onSelect }: BranchOptionProps) {
+  return (
+    <li>
+      <button type="button" className="option" disabled={isFull} aria-pressed={isSelected} onClick={onSelect}>
+        <strong>{name}</strong>
+        <span>{isFull ? 'اتملى النهارده' : 'قدّامك ' + peopleText(ahead)}</span>
+        <small>{about}</small>
+      </button>
+    </li>
+  )
+}
+//// components/BranchPicker.tsx
+import { useState } from 'react'
+import { branches } from '../data'
+import { simplify } from '../format'
+import { lineOf, type DeskData } from '../queue'
+import BranchOption from './BranchOption'
+
+type BranchPickerProps = {
+  desks: Record<string, DeskData>
+  selectedId: string
+  isLocked: boolean
+  onSelect: (id: string) => void
+}
+
+export default function BranchPicker({ desks, selectedId, isLocked, onSelect }: BranchPickerProps) {
+  const [search, setSearch] = useState('')
+  const [onlyOpen, setOnlyOpen] = useState(false)
+
+  const shown = branches.filter((b) => {
+    const isFound = simplify(b.name + ' ' + b.kind + ' ' + b.area).includes(simplify(search))
+    return isFound && (!onlyOpen || b.booked < b.slots)
+  })
+
+  return (
+    <fieldset className="picker" disabled={isLocked}>
+      <legend>اختار فرع قريب</legend>
+      <input
+        type="search"
+        aria-label="دوّر على فرع"
+        placeholder="اسم، أو منطقة، أو تخصص"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      <label>
+        <input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} /> اللي فيه مكان بس
+      </label>
+      {shown.length === 0 && <p className="empty">مفيش فرع بالكلام ده.</p>}
+      <ul>
+        {shown.map((b) => (
+          <BranchOption
+            key={b.id}
+            name={b.name}
+            about={b.kind + '، ' + b.area}
+            ahead={lineOf(desks[b.id]).length}
+            isFull={b.booked === b.slots}
+            isSelected={b.id === selectedId}
+            onSelect={() => onSelect(b.id)}
+          />
+        ))}
+      </ul>
+    </fieldset>
+  )
+}
+//// components/Chat.tsx
+import { useState } from 'react'
+import type { beep } from '../beep'
+import type { openChat, sendMessage } from '../chat'
+import ChatRoom from './ChatRoom'
+
+type ChatProps = {
+  branchId: string
+  branchName: string
+  isShown: boolean
+  connect?: typeof openChat
+  send?: typeof sendMessage
+  play?: typeof beep
+}
+
+export default function Chat({ branchId, branchName, isShown, connect, send, play }: ChatProps) {
+  const [isMuted, setIsMuted] = useState(false)
+  const [isDark, setIsDark] = useState(false)
+
+  return (
+    <section className={isDark ? 'chat dark' : 'chat'} aria-label={'شات ' + branchName}>
+      <div className="chat-head">
+        <h2>شات {branchName}</h2>
+        <button className="button" aria-pressed={isMuted} onClick={() => setIsMuted(!isMuted)}>
+          اكتم
+        </button>
+        <button className="button" aria-pressed={isDark} onClick={() => setIsDark(!isDark)}>
+          ليلي
+        </button>
+      </div>
+      {isShown && (
+        <ChatRoom key={branchId} branchId={branchId} isMuted={isMuted} connect={connect} send={send} play={play} />
+      )}
+    </section>
+  )
+}
+//// components/ChatForm.tsx
+import { useState, type SubmitEvent } from 'react'
+import type { Status } from '../booking'
+
+export default function ChatForm({ onSend }: { onSend: (text: string) => Promise<void> }) {
+  const [text, setText] = useState('')
+  const [status, setStatus] = useState<Status>('typing')
+
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (text.trim() === '' || status === 'sending') return
+    setStatus('sending')
+    try {
+      await onSend(text.trim())
+      setText('')
+      setStatus('typing')
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  return (
+    <form className="chat-form" onSubmit={handleSubmit}>
+      <input
+        aria-label="رسالة"
+        placeholder="اكتب رد"
+        value={text}
+        readOnly={status === 'sending'}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <button className="button strong">{status === 'sending' ? 'بنبعت…' : 'ابعت'}</button>
+      {status === 'failed' && (
+        <p className="error" role="alert">
+          الرسالة موصلتش. ابعتها تاني.
+        </p>
+      )}
+    </form>
+  )
+}
+//// components/ChatRoom.tsx
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { beep } from '../beep'
+import { desk, openChat, sendMessage, type Line, type Message } from '../chat'
+import ChatForm from './ChatForm'
+import MessageRow from './MessageRow'
+
+type ChatRoomProps = {
+  branchId: string
+  isMuted: boolean
+  connect?: typeof openChat
+  send?: typeof sendMessage
+  play?: typeof beep
+}
+
+const lineText: Record<Line, string> = { connecting: 'بيوصّل…', open: 'متصل', lost: 'الخط اتقطع' }
+
+export default function ChatRoom(props: ChatRoomProps) {
+  const { branchId, isMuted, connect = openChat, send = sendMessage, play = beep } = props
+  const [messages, setMessages] = useState<Message[] | null>(null) // null: القديم لسه موصلش
+  const [line, setLine] = useState<Line>('connecting')
+  const [attempt, setAttempt] = useState(1)
+  const [hasUnseen, setHasUnseen] = useState(false)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const lineRef = useRef<HTMLParagraphElement>(null)
+  const isAtEndRef = useRef(true)
+
+  const onArrive = useEffectEvent((message: Message) => {
+    if (message.from === desk) return
+    if (!isMuted) play()
+    if (!isAtEndRef.current) setHasUnseen(true)
+  })
+
+  useEffect(() => {
+    return connect(branchId, {
+      onHistory: setMessages,
+      onMessage: (message) => {
+        setMessages((old) => [...(old ?? []), message])
+        onArrive(message)
+      },
+      onLine: setLine,
+    })
+  }, [branchId, attempt, connect])
+
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    if (box && isAtEndRef.current) box.scrollTop = box.scrollHeight
+  }, [messages])
+
+  function handleScroll() {
+    const box = boxRef.current
+    if (!box) return
+    isAtEndRef.current = box.scrollHeight - box.scrollTop - box.clientHeight < 40
+    if (isAtEndRef.current) setHasUnseen(false)
+  }
+
+  function goToEnd() {
+    const box = boxRef.current
+    if (!box) return
+    isAtEndRef.current = true
+    box.scrollTop = box.scrollHeight
+  }
+
+  function handleShowNew() {
+    goToEnd()
+    boxRef.current?.focus() // الزرار هيختفي
+  }
+
+  function handleRetry() {
+    setLine('connecting')
+    setAttempt(attempt + 1)
+    lineRef.current?.focus() // الزرار هيختفي
+  }
+
+  async function handleSend(text: string) {
+    await send(branchId, text)
+    goToEnd()
+  }
+
+  return (
+    <>
+      <div className="filters">
+        <p role="status" tabIndex={-1} ref={lineRef} className={line === 'lost' ? 'error' : undefined}>
+          {lineText[line]}
+        </p>
+        {line === 'lost' && (
+          <button className="button" onClick={handleRetry}>
+            وصّل تاني
+          </button>
+        )}
+      </div>
+      {messages && (
+        <div className="messages" role="log" aria-label="الرسايل" tabIndex={0} ref={boxRef} onScroll={handleScroll}>
+          <ol>
+            {messages.map((m) => (
+              <MessageRow key={m.id} message={m} />
+            ))}
+          </ol>
+        </div>
+      )}
+      {hasUnseen && (
+        <button className="button strong" onClick={handleShowNew}>
+          رسايل جديدة ↓
+        </button>
+      )}
+      <ChatForm onSend={handleSend} />
+    </>
+  )
+}
+//// components/Desk.tsx
+import { useState } from 'react'
+import { timeText } from '../format'
+import { callNext, delay, peopleText, type Booking, type DeskData } from '../queue'
+import { takeNumber } from '../server'
+import BookingForm from './BookingForm'
+import BookingRow from './BookingRow'
+import NewDay from './NewDay'
+import Ticket from './Ticket'
+
+const filters = [
+  { id: 'all', label: 'الكل' },
+  { id: 'arrived', label: 'وصلوا' },
+  { id: 'missing', label: 'لسه' },
+]
+
+type DeskProps = {
+  branchId: string
+  branchName: string
+  services: string[]
+  desk: DeskData
+  onChange: (change: (desk: DeskData) => DeskData) => void
+  onNewDay: () => void
+}
+
+export default function Desk({ branchId, branchName, services, desk, onChange, onNewDay }: DeskProps) {
+  const [filter, setFilter] = useState('all')
+  const [startedAt] = useState(() => new Date())
+
+  const { queue, current } = desk
+  const arrived = queue.filter((b) => b.hasArrived)
+  const missing = queue.filter((b) => !b.hasArrived)
+  const lists = [queue, arrived, missing]
+  const shown = lists[filters.findIndex((f) => f.id === filter)]
+
+  function changeQueue(change: (queue: Booking[]) => Booking[]) {
+    onChange((old) => ({ ...old, queue: change(old.queue) }))
+  }
+
+  function handleBook(service: string, name: string, phone: string) {
+    const booking = { number: takeNumber(branchId), service, hasArrived: false, patient: { name, phone } }
+    changeQueue((old) => [...old, booking])
+  }
+
+  function handleArrive(number: number) {
+    changeQueue((old) => old.map((b) => (b.number === number ? { ...b, hasArrived: !b.hasArrived } : b)))
+  }
+
+  function handleSavePatient(number: number, name: string, phone: string) {
+    changeQueue((old) => old.map((b) => (b.number === number ? { ...b, patient: { name, phone } } : b)))
+  }
+
+  return (
+    <section className="desk">
+      <div className="desk-head">
+        <h1>استقبال {branchName}</h1>
+        <p>اليوم بدأ {timeText(startedAt)}</p>
+        <NewDay waiting={queue.length} onStart={onNewDay} />
+      </div>
+
+      <div className="desk-top">
+        <div className="now">
+          {current ? (
+            <Ticket number={current.number} ahead={0} place={current.patient.name} service={current.service} />
+          ) : (
+            <p className="empty">لسه محدش اتنادى</p>
+          )}
+          <button
+            className="button strong"
+            disabled={arrived.length === 0}
+            onClick={(e) => e.detail < 2 && onChange(callNext)}
+          >
+            نادي اللي بعده
+          </button>
+          {queue.length > 0 && arrived.length === 0 && <p>مفيش حد وصل. علّم «وصل» الأول.</p>}
+        </div>
+        <BookingForm services={services} onBook={handleBook} />
+      </div>
+
+      <div className="filters">
+        {filters.map((f, i) => (
+          <button key={f.id} className="button" aria-pressed={f.id === filter} onClick={() => setFilter(f.id)}>
+            {f.label} ({lists[i].length})
+          </button>
+        ))}
+        <p role="status">في الطابور: {peopleText(queue.length)}</p>
+      </div>
+
+      {queue.length === 0 && <p className="empty">مفيش حجوزات. اليوم فاضي، احجز أول واحد من فوق.</p>}
+      {queue.length > 0 && shown.length === 0 && <p className="empty">مفيش حد في القايمة دي.</p>}
+
+      <ol className="queue">
+        {shown.map((b) => (
+          <BookingRow
+            key={b.number}
+            booking={b}
+            canDelay={filter === 'all' && b !== queue[queue.length - 1]}
+            onArrive={() => handleArrive(b.number)}
+            onDelay={() => changeQueue((old) => delay(old, b.number))}
+            onCancel={() => changeQueue((old) => old.filter((x) => x.number !== b.number))}
+            onSave={(name, phone) => handleSavePatient(b.number, name, phone)}
+          />
+        ))}
+      </ol>
+    </section>
+  )
+}
+//// components/Footer.tsx
+import type { Page } from './Header'
+
+export default function Footer({ onOpen }: { onOpen: (page: Page) => void }) {
+  return (
+    <footer className="bottom">
+      <p>دورك مشروع تعليمي. العيادات والصالونات والأسعار هنا مخترعة.</p>
+      <button className="button" onClick={() => onOpen('states')}>
+        حالات الفورم
+      </button>
+    </footer>
+  )
+}
+//// components/Header.tsx
+import Logo from './Logo'
+
+export type Page = 'site' | 'desk' | 'states'
+
+type HeaderProps = { page: Page; onOpen: (page: Page) => void }
+
+export default function Header({ page, onOpen }: HeaderProps) {
+  const isSite = page === 'site'
+  return (
+    <header className="top">
+      <p className="brand">
+        <Logo /> دورك
+      </p>
+      <nav aria-label="أقسام الصفحة">
+        {isSite && (
+          <>
+            <a href="#how">بيشتغل إزاي</a>
+            <a href="#services">الخدمات</a>
+            <a href="#branches">الفروع</a>
+            <a href="#book">احجز</a>
+          </>
+        )}
+        <button className="button" onClick={() => onOpen(isSite ? 'desk' : 'site')}>
+          {isSite ? 'شاشة الاستقبال' : 'ارجع للموقع'}
+        </button>
+      </nav>
+    </header>
+  )
+}
+//// components/Landing.tsx
+import { branches, services } from '../data'
+import type { DeskData } from '../queue'
+import BookVisit from './BookVisit'
+import BranchCard from './BranchCard'
+import Section from './Section'
+import ServiceCard from './ServiceCard'
+import Step from './Step'
+import Ticket from './Ticket'
+
+type LandingProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function Landing({ desks, onDeskChange }: LandingProps) {
+  return (
+    <>
+      <section className="hero">
+        <div>
+          <h1>استنى دورك في البيت، مش في العيادة</h1>
+          <p>دورك بيحجزلك رقم في عيادة أو صالون، ويوريك قدّامك كام واحد لحد ما تنزل.</p>
+          <a className="cta" href="#book">
+            احجز دورك
+          </a>
+        </div>
+        <Ticket label="مثال: تذكرة رقم 27" number={27} ahead={3} place="عيادة النخيل" service="كشف" />
+      </section>
+
+      <Section id="how" title="بيشتغل إزاي">
+        <ol className="steps">
+          <Step title="اختار الفرع والخدمة">بتشوف السعر والمدة قبل ما تحجز.</Step>
+          <Step title="خد رقمك">الرقم بيتحجز ليك من غير تليفونات.</Step>
+          <Step title="انزل لما يقرب">بنقولك قدّامك كام، فمتستناش هناك.</Step>
+        </ol>
+      </Section>
+
+      <Section id="services" title="خدمات بتتحجز كتير" note="الأسعار بتختلف من فرع لفرع">
+        <div className="grid">
+          {services.map((s) => (
+            <ServiceCard key={s.id} name={s.name} minutes={s.minutes} price={s.price} popular={s.isPopular}>
+              {s.about}
+            </ServiceCard>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="branches" title="الفروع">
+        <div className="grid">
+          {branches.map(({ id, ...branch }) => (
+            <BranchCard key={id} {...branch} />
+          ))}
+        </div>
+      </Section>
+
+      <Section id="book" title="احجز دورك" note="من البيت، ومن غير تليفون.">
+        <BookVisit desks={desks} onDeskChange={onDeskChange} />
+      </Section>
+    </>
+  )
+}
+//// components/Logo.tsx
+export default function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <path fill="#ffc247" d="M4 6h24v7a3 3 0 0 0 0 6v7H4v-7a3 3 0 0 0 0-6z" />
+      <path fill="none" stroke="#17323a" strokeWidth="2.6" strokeLinecap="round" d="M12 12v8M17 12v8M22 12v8" />
+    </svg>
+  )
+}
+//// components/MessageRow.tsx
+import { memo } from 'react'
+import { desk, type Message } from '../chat'
+import { timeText } from '../format'
+
+function MessageRow({ message }: { message: Message }) {
+  const { from, text, at } = message
+  return (
+    <li className={from === desk ? 'mine' : undefined}>
+      <b>{from}</b> <time dateTime={at}>{timeText(new Date(at))}</time>
+      <p>{text}</p>
+    </li>
+  )
+}
+
+export default memo(MessageRow)
+//// components/NewDay.tsx
+import { useState } from 'react'
+import { peopleText } from '../queue'
+
+type NewDayProps = { waiting: number; onStart: () => void }
+
+export default function NewDay({ waiting, onStart }: NewDayProps) {
+  const [isAsking, setIsAsking] = useState(false)
+
+  return (
+    <>
+      <button className="button" disabled={isAsking} onClick={() => setIsAsking(true)}>
+        ابدأ يوم جديد
+      </button>
+      {isAsking && (
+        <div className="ask" role="group" aria-label="تأكيد يوم جديد">
+          <p role="alert">الطابور هيتمسح (فيه {peopleText(waiting)}). متأكد؟</p>
+          <button className="button strong" onClick={onStart}>
+            امسح وابدأ
+          </button>
+          <button className="button" onClick={() => setIsAsking(false)}>
+            سيبه
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+//// components/Reception.tsx
+import { useState } from 'react'
+import { branches, deskServices } from '../data'
+import type { DeskData } from '../queue'
+import { restartNumbers } from '../server'
+import { hasSlotsServer } from '../slots'
+import BranchNotes from './BranchNotes'
+import Chat from './Chat'
+import Desk from './Desk'
+
+type ReceptionProps = {
+  isShown: boolean
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function Reception({ isShown, desks, onDeskChange }: ReceptionProps) {
+  const [openId, setOpenId] = useState(branches[0].id)
+  const openBranch = branches.find((b) => b.id === openId) ?? branches[0]
+
+  function handleNewDay(id: string) {
+    const day = restartNumbers(id)
+    onDeskChange(id, () => ({ day, queue: [], current: null }))
+  }
+
+  return (
+    <div className="reception">
+      <nav className="filters" aria-label="الفروع">
+        {branches.map((b) => (
+          <button key={b.id} className="button" aria-pressed={b.id === openId} onClick={() => setOpenId(b.id)}>
+            {b.name} ({desks[b.id].queue.length})
+          </button>
+        ))}
+      </nav>
+
+      {branches.map((b) => (
+        <div key={b.id} hidden={b.id !== openId}>
+          <Desk
+            key={desks[b.id].day}
+            branchId={b.id}
+            branchName={b.name}
+            services={deskServices[b.id]}
+            desk={desks[b.id]}
+            onChange={(change) => onDeskChange(b.id, change)}
+            onNewDay={() => handleNewDay(b.id)}
+          />
+        </div>
+      ))}
+
+      {hasSlotsServer && <Chat branchId={openBranch.id} branchName={openBranch.name} isShown={isShown} />}
+
+      <BranchNotes branchId={openBranch.id} name={openBranch.name} />
+    </div>
+  )
+}
+//// components/Section.tsx
+import type { ReactNode } from 'react'
+
+type SectionProps = { title: string; note?: string; id?: string; children: ReactNode }
+
+export default function Section({ title, note, id, children }: SectionProps) {
+  return (
+    <section className="section" id={id}>
+      <h2>{title}</h2>
+      {note ? <p className="section-note">{note}</p> : null}
+      {children}
+    </section>
+  )
+}
+//// components/SelectField.tsx
+import { useId, type ReactNode } from 'react'
+
+type SelectFieldProps = {
+  label: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+  placeholder: string
+  children: ReactNode
+  error?: string
+  disabled?: boolean
+  autoFocus?: boolean
+}
+
+export default function SelectField(props: SelectFieldProps) {
+  const { label, name, value, onChange, placeholder, children, error, disabled, autoFocus } = props
+  const id = useId()
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select
+        id={id}
+        name={name}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        autoFocus={autoFocus}
+        aria-invalid={error !== undefined}
+        aria-describedby={error ? id + '-note' : undefined}
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {children}
+      </select>
+      {error && (
+        <p id={id + '-note'} className="error">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+//// components/ServiceCard.tsx
+import type { ReactNode } from 'react'
+import { priceText } from '../format'
+
+type ServiceCardProps = {
+  name: string
+  minutes: number
+  price?: number | null
+  popular?: boolean
+  children: ReactNode
+}
+
+export default function ServiceCard({ name, minutes, price, popular = false, children }: ServiceCardProps) {
+  return (
+    <article className={popular ? 'service popular' : 'service'}>
+      {popular ? <span className="flag">الأكتر طلبًا</span> : null}
+      <h3>{name}</h3>
+      <p className="about">{children}</p>
+      <p className="meta">
+        <span>{minutes} دقيقة</span>
+        <strong>{priceText(price)}</strong>
+      </p>
+    </article>
+  )
+}
+//// components/SlotRow.tsx
+import { branches } from '../data'
+import { hourText } from '../format'
+import type { Slot } from '../slots'
+
+export default function SlotRow({ slot, onPick }: { slot: Slot; onPick: () => void }) {
+  const branch = branches.find((b) => b.id === slot.branchId)
+  if (!branch) return null
+
+  return (
+    <li className="slot">
+      <strong>{slot.service}</strong>
+      <span>
+        {branch.name}، {branch.area}
+      </span>
+      <span>{slot.hours.map(hourText).join('، ')}</span>
+      <button
+        type="button"
+        className="button"
+        aria-label={'اختار ' + slot.service + ' في ' + branch.name}
+        onClick={onPick}
+      >
+        اختار
+      </button>
+    </li>
+  )
+}
+//// components/SlotSearch.tsx
+import { useEffect, useRef, useState } from 'react'
+import { simplify } from '../format'
+import { loadSlots, type Slot } from '../slots'
+import SlotRow from './SlotRow'
+
+type SlotSearchProps = { isLocked: boolean; onPick: (slot: Slot) => void; load?: typeof loadSlots }
+type Result = { search: string; slots: Slot[] | null } // null: الطلب وقع
+
+export default function SlotSearch({ isLocked, onPick, load = loadSlots }: SlotSearchProps) {
+  const [text, setText] = useState('')
+  const [result, setResult] = useState<Result | null>(null)
+  const [attempt, setAttempt] = useState(1)
+  const answerRef = useRef<HTMLDivElement>(null)
+
+  const search = simplify(text)
+  const slots = result?.search === search ? result.slots : undefined // undefined: مفيش رد على الكلام ده لسه
+
+  useEffect(() => {
+    if (search === '') return
+
+    const controller = new AbortController()
+    const { signal } = controller
+
+    function save(found: Slot[] | null) {
+      if (!signal.aborted) setResult({ search, slots: found })
+    }
+
+    const timer = setTimeout(() => {
+      load(search, signal).then(save, () => save(null))
+    }, 300)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+      setResult(null) // رجع لنفس الكلمة بعد خطأ: يبدأ من «بندوّر…»
+    }
+  }, [search, attempt, load])
+
+  function handleRetry() {
+    setAttempt(attempt + 1)
+    answerRef.current?.focus() // الزرار هيختفي، والكيبورد محتاج مكان يقف فيه
+  }
+
+  let message = ''
+  if (search === '') message = 'اكتب خدمة أو فرع أو منطقة.'
+  else if (slots === undefined) message = 'بندوّر…'
+  else if (slots?.length === 0) message = 'مفيش ميعاد فاضي لـ «' + text.trim() + '» النهارده.'
+
+  return (
+    <fieldset className="picker wide" disabled={isLocked}>
+      <legend>دوّر على ميعاد فاضي النهارده</legend>
+      <input
+        type="search"
+        aria-label="دوّر على ميعاد"
+        placeholder="كشف، أو صبغة، أو المعادي"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <div className="slots" role="group" aria-label="نتيجة البحث" ref={answerRef} tabIndex={-1} aria-live="polite">
+        {message && <p className="hint">{message}</p>}
+        {slots === null && (
+          <p className="error">
+            مقدرناش نوصل للمواعيد.{' '}
+            <button type="button" className="button" onClick={handleRetry}>
+              جرّب تاني
+            </button>
+          </p>
+        )}
+        {slots && slots.length > 0 && (
+          <ul>
+            {slots.map((s) => (
+              <SlotRow key={s.branchId + s.service} slot={s} onPick={() => onPick(s)} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </fieldset>
+  )
+}
+//// components/StatesPage.tsx
+import { emptyDraft, type Answer, type Draft, type Status } from '../booking'
+import BookingPanel from './BookingPanel'
+
+type State = { title: string; when: string; draft: Draft; hasTried?: boolean; status?: Status; answer?: Answer }
+
+const full: Draft = { branchId: 'nakheel', service: 'كشف', name: 'منى', phone: '0100 000 0009', note: '' }
+
+const states: State[] = [
+  { title: 'فاضي', when: 'أول ما الصفحة تفتح', draft: emptyDraft },
+  { title: 'ناقص', when: 'داس «احجز» بدري', draft: { ...emptyDraft, branchId: 'ward', phone: '0100' }, hasTried: true },
+  { title: 'بيتبعت', when: 'لحد ما السيرفر يرد', draft: full, status: 'sending' },
+  { title: 'غلط', when: 'النت قطع في النص', draft: full, status: 'failed' },
+  { title: 'تم', when: 'السيرفر رد برقم', draft: full, answer: { number: 27, ahead: 3 } },
+  { title: 'خلص', when: 'الاستقبال ناداه أو لغاه', draft: full, answer: { number: 27, ahead: null } },
+]
+
+function ignore() {}
+
+export default function StatesPage() {
+  return (
+    <section className="states">
+      <h1>حالات فورم الحجز</h1>
+      <p className="section-note">نفس الـ component، 6 مرات. الصفحة دي للفريق، والفورمات فيها للفرجة بس.</p>
+      <div className="states-grid">
+        {states.map((s) => (
+          <article key={s.title}>
+            <h2>{s.title}</h2>
+            <p className="section-note">{s.when}</p>
+            <div inert>
+              <BookingPanel
+                draft={s.draft}
+                hasTried={s.hasTried ?? false}
+                status={s.status ?? 'typing'}
+                answer={s.answer ?? null}
+                onChange={ignore}
+                onSubmit={ignore}
+                onAgain={ignore}
+              />
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+//// components/Step.tsx
+import type { ReactNode } from 'react'
+
+export default function Step({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <li>
+      <h3>{title}</h3>
+      <p>{children}</p>
+    </li>
+  )
+}
+//// components/TextField.tsx
+import { useId } from 'react'
+
+type TextFieldProps = {
+  label: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+  error?: string
+  hint?: string
+  type?: 'text' | 'tel'
+  autoComplete?: string
+  isLong?: boolean
+}
+
+export default function TextField(props: TextFieldProps) {
+  const { label, name, value, onChange, error, hint, type = 'text', autoComplete, isLong = false } = props
+  const id = useId()
+  const shared = {
+    id,
+    name,
+    value,
+    autoComplete,
+    'aria-invalid': error !== undefined,
+    'aria-describedby': error || hint ? id + '-note' : undefined,
+  }
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {isLong ? (
+        <textarea rows={2} {...shared} onChange={(e) => onChange(e.target.value)} />
+      ) : (
+        <input
+          type={type}
+          dir={type === 'tel' ? 'ltr' : undefined}
+          {...shared}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+      {(error || hint) && (
+        <p id={id + '-note'} className={error ? 'error' : 'hint'}>
+          {error ?? hint}
+        </p>
+      )}
+    </div>
+  )
+}
+//// components/Ticket.tsx
+type TicketProps = { number: number; ahead: number; place: string; service: string; label?: string }
+
+export default function Ticket({ number, ahead, place, service, label = 'تذكرة رقم ' + number }: TicketProps) {
+  return (
+    <aside className="ticket" aria-label={label}>
+      <p>
+        {place}، {service}
+      </p>
+      <strong>{number}</strong>
+      <p>{ahead === 0 ? 'دورك دلوقتي' : 'قدّامك ' + ahead}</p>
+    </aside>
+  )
+}
+//// components/VisitSummary.tsx
+import { serviceMinutes } from '../data'
+import { waitText } from '../format'
+import { lineOf, peopleText, type DeskData } from '../queue'
+
+export default function VisitSummary({ desk }: { desk: DeskData | undefined }) {
+  const line = desk ? lineOf(desk) : []
+  const minutes = line.reduce((sum, b) => sum + serviceMinutes[b.service], 0)
+
+  return (
+    <p className="summary" role="status">
+      {!desk && 'اختار فرع، وهنقولك قدّامك كام.'}
+      {desk && line.length === 0 && 'محدش قدّامك. احجز وانزل على طول.'}
+      {line.length > 0 && 'قدّامك دلوقتي ' + peopleText(line.length) + '، حوالي ' + waitText(minutes) + '.'}
+    </p>
+  )
+}
+//// data.ts
+export type Service = {
+  id: string
+  name: string
+  minutes: number
+  price: number | null
+  isPopular: boolean
+  about: string
+}
+
+export const services: Service[] = [
+  { id: 'check', name: 'كشف أسنان', minutes: 20, price: 300, isPopular: false, about: 'فحص كامل وخطة علاج مكتوبة.' },
+  { id: 'cut', name: 'قص وتصفيف', minutes: 45, price: 250, isPopular: true, about: 'غسيل وقص وسشوار.' },
+  { id: 'therapy', name: 'جلسة علاج طبيعي', minutes: 50, price: 400, isPopular: false, about: 'تمارين مع أخصائي.' },
+  { id: 'color', name: 'صبغة', minutes: 120, price: null, isPopular: false, about: 'السعر حسب الطول واللون.' },
+]
+
+export const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', kind: 'أسنان', area: 'المعادي', from: 9, to: 21, booked: 14, slots: 20 },
+  { id: 'ward', name: 'صالون ورد', kind: 'صالون', area: 'المعادي', from: 10, to: 22, booked: 9, slots: 12 },
+  { id: 'khatwa', name: 'مركز خطوة', kind: 'علاج طبيعي', area: 'سموحة', from: 12, to: 20, booked: 10, slots: 10 },
+]
+
+export const deskServices: Record<string, string[]> = {
+  nakheel: ['كشف', 'تنضيف', 'متابعة'],
+  ward: ['قص وتصفيف', 'صبغة'],
+  khatwa: ['جلسة علاج طبيعي', 'متابعة'],
+}
+
+export const serviceMinutes: Record<string, number> = {
+  كشف: 20,
+  تنضيف: 30,
+  متابعة: 10,
+  'قص وتصفيف': 45,
+  صبغة: 120,
+  'جلسة علاج طبيعي': 50,
+}
+//// format.ts
+export function priceText(price: number | null | undefined) {
+  if (price === null || price === undefined) return 'بيتحدد في الفرع'
+  if (price === 0) return 'مجاني'
+  return price + ' جنيه'
+}
+
+export function hourText(hour: number) {
+  const h = hour % 24 // 24 زي 0: نص الليل
+  let part = 'بالليل'
+  if (h >= 1 && h < 12) part = 'الصبح'
+  if (h >= 12 && h < 15) part = 'الضهر'
+  if (h >= 15 && h < 18) part = 'العصر'
+  return (h % 12 || 12) + ' ' + part
+}
+
+// واحد لكل النداءات: عمله هو الغالي، مش استخدامه
+const clock = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' })
+
+export function timeText(date: Date) {
+  return clock.format(date)
+}
+
+function minutesText(minutes: number) {
+  return minutes + (minutes > 2 && minutes <= 10 ? ' دقايق' : ' دقيقة')
+}
+
+export function waitText(minutes: number) {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours === 0) return minutesText(rest)
+  let text = 'ساعة'
+  if (hours === 2) text = 'ساعتين'
+  if (hours > 2) text = hours + (hours <= 10 ? ' ساعات' : ' ساعة')
+  return rest === 0 ? text : text + ' و ' + minutesText(rest)
+}
+
+export function simplify(text: string) {
+  return text
+    .replace(/[\u064b-\u0652]/g, '') // التشكيل
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .trim()
+}
+//// queue.ts
+export type Booking = {
+  number: number
+  service: string
+  hasArrived: boolean
+  patient: { name: string; phone: string }
+}
+
+export type DeskData = { day: number; queue: Booking[]; current: Booking | null }
+
+export const firstDesks: Record<string, DeskData> = {
+  nakheel: {
+    day: 0,
+    current: null,
+    queue: [
+      { number: 24, service: 'كشف', hasArrived: true, patient: { name: 'سلمى', phone: '0100 000 0001' } },
+      { number: 25, service: 'متابعة', hasArrived: false, patient: { name: 'كريم', phone: '' } },
+      { number: 26, service: 'تنضيف', hasArrived: true, patient: { name: 'هبة', phone: '0100 000 0003' } },
+    ],
+  },
+  ward: {
+    day: 0,
+    current: null,
+    queue: [
+      { number: 11, service: 'صبغة', hasArrived: true, patient: { name: 'نهى', phone: '0100 000 0011' } },
+      { number: 12, service: 'قص وتصفيف', hasArrived: false, patient: { name: 'منة', phone: '' } },
+    ],
+  },
+  khatwa: { day: 0, current: null, queue: [] },
+}
+
+// اللي جوه الأول، وبعده المستنيين بالترتيب
+export function lineOf({ current, queue }: DeskData) {
+  return current ? [current, ...queue] : queue
+}
+
+// null: الحجز مش في الطابور، خلص أو اتلغى أو بدأ يوم جديد
+export function aheadOf(desk: DeskData, day: number, number: number) {
+  const index = lineOf(desk).findIndex((b) => b.number === number)
+  return desk.day !== day || index === -1 ? null : index
+}
+
+export function callNext(desk: DeskData): DeskData {
+  const next = desk.queue.find((b) => b.hasArrived)
+  if (!next) return desk
+  return { ...desk, current: next, queue: desk.queue.filter((b) => b !== next) }
+}
+
+export function delay(queue: Booking[], number: number) {
+  const index = queue.findIndex((b) => b.number === number)
+  if (index === -1 || index === queue.length - 1) return queue
+  return [...queue.slice(0, index), queue[index + 1], queue[index], ...queue.slice(index + 2)]
+}
+
+export function peopleText(count: number) {
+  if (count === 0) return 'محدش'
+  if (count === 1) return 'واحد'
+  if (count === 2) return 'اتنين'
+  return count + (count <= 10 ? ' أفراد' : ' فرد')
+}
+//// server.ts
+import type { Draft } from './booking'
+
+// سيرفر وهمي: هو اللي بيوزّع الأرقام، للموقع وللاستقبال. وأول محاولة من الموقع بتفشل عن قصد
+let tries = 0
+const lastNumbers: Record<string, number> = { nakheel: 26, ward: 12, khatwa: 0 }
+const days: Record<string, number> = { nakheel: 0, ward: 0, khatwa: 0 }
+
+export function takeNumber(branchId: string) {
+  lastNumbers[branchId] += 1
+  return lastNumbers[branchId]
+}
+
+export function restartNumbers(branchId: string) {
+  lastNumbers[branchId] = 0
+  days[branchId] += 1
+  return days[branchId]
+}
+
+export async function sendBooking({ branchId }: Draft) {
+  await new Promise((resolve) => setTimeout(resolve, 900))
+  tries += 1
+  if (tries === 1) throw new Error('النت قطع')
+  return { number: takeNumber(branchId), day: days[branchId] }
+}
+//// slots.ts helper
+// بديل slots.ts جوه الصفحة دي بس: مفيش سيرفر، فالرد من timer
+import { simplify } from './format'
+
+export type Slot = { branchId: string; service: string; hours: number[] }
+export const hasSlotsServer = true
+
+const places: Record<string, string> = { nakheel: 'عيادة النخيل أسنان المعادي', ward: 'صالون ورد المعادي' }
+const slots: Slot[] = [
+  { branchId: 'nakheel', service: 'كشف', hours: [17, 18, 20] },
+  { branchId: 'nakheel', service: 'تنضيف', hours: [19] },
+  { branchId: 'nakheel', service: 'متابعة', hours: [16, 18] },
+  { branchId: 'ward', service: 'قص وتصفيف', hours: [13, 18] },
+  { branchId: 'ward', service: 'صبغة', hours: [15] },
+]
+let hasFailed = false
+
+export function loadSlots(search: string, signal: AbortSignal) {
+  console.log('طلب', search)
+  return new Promise<Slot[]>((done, fail) => {
+    const timer = setTimeout(
+      () => {
+        if (search === 'صبغه' && !hasFailed) {
+          hasFailed = true
+          fail(new Error('السيرفر واقع'))
+          return
+        }
+        console.log('رد', search)
+        done(
+          slots.filter((s) =>
+            search.split(/\s+/).every((w) => simplify(s.service + ' ' + places[s.branchId]).includes(w)),
+          ),
+        )
+      },
+      search.length < 3 ? 2500 : 600,
+    )
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer)
+      console.log('اتلغى', search)
+      fail(signal.reason)
+    })
+  })
+}
+~~~
+
+## ١. الخط لوحده، من غير React
+
+~~~ts src/chat.ts
+export type Message = { id: number; from: string; text: string; at: string }
+export type Line = 'connecting' | 'open' | 'lost'
+
+export const desk = 'الاستقبال'
+
+const QUIET_MS = 15_000 // السيرفر بيبعت كل 6 ثواني. سكت 15؟ الخط مات
+
+type Handlers = {
+  onHistory: (messages: Message[]) => void // أول ما الخط يفتح: كل القديم
+  onMessage: (message: Message) => void
+  onLine: (line: Line) => void
+}
+
+export function openChat(branchId: string, { onHistory, onMessage, onLine }: Handlers) {
+  const source = new EventSource('/api/chat?branch=' + encodeURIComponent(branchId))
+  let watch = setTimeout(handleSilence, QUIET_MS)
+
+  function handleSilence() {
+    source.close()
+    onLine('lost')
+  }
+
+  function restartWatch() {
+    clearTimeout(watch)
+    watch = setTimeout(handleSilence, QUIET_MS)
+  }
+
+  source.addEventListener('open', () => onLine('open'))
+  source.addEventListener('error', () => onLine(source.readyState === EventSource.CLOSED ? 'lost' : 'connecting'))
+  source.addEventListener('history', (e) => {
+    restartWatch()
+    onHistory(JSON.parse(e.data))
+  })
+  source.addEventListener('message', (e) => {
+    restartWatch()
+    onMessage(JSON.parse(e.data))
+  })
+
+  return () => {
+    clearTimeout(watch)
+    source.close()
+  }
+}
+
+export async function sendMessage(branchId: string, text: string) {
+  const response = await fetch('/api/chat?branch=' + encodeURIComponent(branchId), {
+    method: 'POST',
+    body: text,
+    signal: AbortSignal.timeout(8000),
+  })
+  if (!response.ok) throw new Error('السيرفر رد بـ ' + response.status)
+}
+~~~
+
+زي [[openHall]] في «شاشة الصالة»: بتفتح، وبترجّع اللي يقفل. والـ timer بتاع السكوت مش زيادة: لما قفلنا السيرفر، الخط بين المتصفح و Vite فضل مفتوح، والشاشة كانت هتقول «متصل» للأبد.
+
+## ٢. الإعدادات فوق، والأوضة تحت
+
+~~~tsx src/components/Chat.tsx
+import { useState } from 'react'
+import type { beep } from '../beep'
+import type { openChat, sendMessage } from '../chat'
+import ChatRoom from './ChatRoom'
+
+type ChatProps = {
+  branchId: string
+  branchName: string
+  isShown: boolean
+  connect?: typeof openChat
+  send?: typeof sendMessage
+  play?: typeof beep
+}
+
+export default function Chat({ branchId, branchName, isShown, connect, send, play }: ChatProps) {
+  const [isMuted, setIsMuted] = useState(false)
+  const [isDark, setIsDark] = useState(false)
+
+  return (
+    <section className={isDark ? 'chat dark' : 'chat'} aria-label={'شات ' + branchName}>
+      <div className="chat-head">
+        <h2>شات {branchName}</h2>
+        <button className="button" aria-pressed={isMuted} onClick={() => setIsMuted(!isMuted)}>
+          اكتم
+        </button>
+        <button className="button" aria-pressed={isDark} onClick={() => setIsDark(!isDark)}>
+          ليلي
+        </button>
+      </div>
+      {isShown && (
+        <ChatRoom key={branchId} branchId={branchId} isMuted={isMuted} connect={connect} send={send} play={play} />
+      )}
+    </section>
+  )
+}
+~~~
+
+| السؤال | القرار |
+|---|---|
+| الفرع اتغير: مين يفضى؟ | الرسايل والمسودة ومكان الـ scroll. [[key={branchId}]] على [[ChatRoom]]، من غير effect بيصفّر («You Might Not Need an Effect»، قسم ٤) |
+| ومين يفضل؟ | «اكتم» و«ليلي». الـ state بتاعتهم في [[Chat]]، برّه الـ [[key]] |
+| الموظف رجع للموقع؟ | [[isShown]]: الأوضة بتتشال، والـ cleanup يقفل الخط. شاشة الاستقبال مستخبية بـ [[hidden]]، والمستخبي effects بتاعته شغالة، فزائر الموقع كان هيفتح خط شات |
+| الليلي؟ | class على [[<section>]]. مش جوه effect أصلًا، ولا يعرف إن فيه خط |
+
+## ٣. الـ effect: إيه يعيده، وإيه يتقرا بس
+
+~~~tsx src/components/ChatRoom.tsx
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { beep } from '../beep'
+import { desk, openChat, sendMessage, type Line, type Message } from '../chat'
+import ChatForm from './ChatForm'
+import MessageRow from './MessageRow'
+
+type ChatRoomProps = {
+  branchId: string
+  isMuted: boolean
+  connect?: typeof openChat
+  send?: typeof sendMessage
+  play?: typeof beep
+}
+
+const lineText: Record<Line, string> = { connecting: 'بيوصّل…', open: 'متصل', lost: 'الخط اتقطع' }
+
+export default function ChatRoom(props: ChatRoomProps) {
+  const { branchId, isMuted, connect = openChat, send = sendMessage, play = beep } = props
+  const [messages, setMessages] = useState<Message[] | null>(null) // null: القديم لسه موصلش
+  const [line, setLine] = useState<Line>('connecting')
+  const [attempt, setAttempt] = useState(1)
+  const [hasUnseen, setHasUnseen] = useState(false)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const lineRef = useRef<HTMLParagraphElement>(null)
+  const isAtEndRef = useRef(true)
+
+  const onArrive = useEffectEvent((message: Message) => {
+    if (message.from === desk) return
+    if (!isMuted) play()
+    if (!isAtEndRef.current) setHasUnseen(true)
+  })
+
+  useEffect(() => {
+    return connect(branchId, {
+      onHistory: setMessages,
+      onMessage: (message) => {
+        setMessages((old) => [...(old ?? []), message])
+        onArrive(message)
+      },
+      onLine: setLine,
+    })
+  }, [branchId, attempt, connect])
+
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    if (box && isAtEndRef.current) box.scrollTop = box.scrollHeight
+  }, [messages])
+
+  function handleScroll() {
+    const box = boxRef.current
+    if (!box) return
+    isAtEndRef.current = box.scrollHeight - box.scrollTop - box.clientHeight < 40
+    if (isAtEndRef.current) setHasUnseen(false)
+  }
+
+  function goToEnd() {
+    const box = boxRef.current
+    if (!box) return
+    isAtEndRef.current = true
+    box.scrollTop = box.scrollHeight
+  }
+
+  function handleShowNew() {
+    goToEnd()
+    boxRef.current?.focus() // الزرار هيختفي
+  }
+
+  function handleRetry() {
+    setLine('connecting')
+    setAttempt(attempt + 1)
+    lineRef.current?.focus() // الزرار هيختفي
+  }
+
+  async function handleSend(text: string) {
+    await send(branchId, text)
+    goToEnd()
+  }
+
+  return (
+    <>
+      <div className="filters">
+        <p role="status" tabIndex={-1} ref={lineRef} className={line === 'lost' ? 'error' : undefined}>
+          {lineText[line]}
+        </p>
+        {line === 'lost' && (
+          <button className="button" onClick={handleRetry}>
+            وصّل تاني
+          </button>
+        )}
+      </div>
+      {messages && (
+        <div className="messages" role="log" aria-label="الرسايل" tabIndex={0} ref={boxRef} onScroll={handleScroll}>
+          <ol>
+            {messages.map((m) => (
+              <MessageRow key={m.id} message={m} />
+            ))}
+          </ol>
+        </div>
+      )}
+      {hasUnseen && (
+        <button className="button strong" onClick={handleShowNew}>
+          رسايل جديدة ↓
+        </button>
+      )}
+      <ChatForm onSend={handleSend} />
+    </>
+  )
+}
+~~~
+
+اسأل على كل قيمة الخط محتاجها:
+
+| القيمة | اتغيرت، نقفل ونفتح؟ | فين |
+|---|---|---|
+| [[branchId]] | أيوه | الـ array |
+| [[attempt]] | أيوه، ده معنى «وصّل تاني» | الـ array |
+| [[messages]] | لأ. بنحسب بيها القايمة الجديدة | updater |
+| [[isMuted]] | لأ. بتتقرا ساعة الرسالة | [[onArrive]]: [[useEffectEvent]] |
+| [[play]] | لأ. بتتنادى ساعة الرسالة | [[onArrive]] |
+| [[connect]] | مبتتغيرش: دالة برّه الـ component | الـ array، والـ lint عايزها |
+
+**والـ scroll في [[useLayoutEffect]].** الرسالة بتتزاد في آخر القايمة، فلازم ننزل قبل ما الشاشة تترسم. بدّلناها بـ [[useEffect]] في نسخة الـ build: مع معالج مبطّأ ٤ مرات، ١٢ رسالة من ١٢ كان ليها فريم والقايمة لسه مش في آخرها. ومع [[useLayoutEffect]]: ولا واحدة.
+
+[[isAtEndRef]] ref مش state: محدش بيعرضها، وبتتغير مع كل بكسل scroll. اللي بيتعرض [[hasUnseen]]، ودي state.
+
+**وليه الإرسال مش effect؟** سببه دوسة. [[handleSend]] بتبعت وبس، والرسالة بترجع على الخط زي أي رسالة، فمفيش نسختين منها.
+
+## ٤. الرسم: قيس الأول
+
+كتبناها الأول بأبسط شكل: الكلام اللي بيتكتب state في [[ChatRoom]]، والصف component عادي. وبعدين قسنا في نسخة الـ build (فتحنا فيها الشات بإيدنا للقياس):
+
+| | أول رسمة | رسالة جديدة | حرف في خانة الرد |
+|---|---|---|---|
+| زي ما كتبناها | ١٧٩ms | ١١٦ms | ١١٤ms |
+| ساعة واحدة لكل الصفوف | ٢٣ms | ٤ms | ٣ms |
+| الكلام نزل جوه الفورم | زيها | ٤ms | ٠ |
+| [[memo]] على الصف | زيها | أقل من ١ms | ٠ |
+
+والمعالج مبطّأ ٤ مرات، الرسالة الجديدة: ٧٥٣ms، وبعدها ٢٥ms، وفي الآخر ٣ms.
+
+**أول مشكلة مش في React.** ٦٠٠ صف مش كتير، والرقم كبير. الـ Profiler قال إن الوقت كله جوه الصفوف، والصف مفيهوش حاجة تقيلة غير الساعة: [[toLocaleTimeString]] بتجهّز قواعد اللغة من الأول مع كل نداء. واحد [[Intl.DateTimeFormat]] برّه الدالة بيتجهّز مرة:
+
+~~~ts src/format.ts (مكان timeText)
+// واحد لكل النداءات: عمله هو الغالي، مش استخدامه
+const clock = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' })
+
+export function timeText(date: Date) {
+  return clock.format(date)
+}
+~~~
+
+لو كنا بدأنا بـ [[memo]]، كانت هتخبّي المشكلة: جربناها، والرسالة الجديدة بقت ١ms، وأول رسمة فضلت ١٣١ms.
+
+**التانية: الـ state تنزل.** الكلام اللي بيتكتب محدش محتاجه غير الفورم، فمكانه جواه:
+
+~~~tsx src/components/ChatForm.tsx
+import { useState, type SubmitEvent } from 'react'
+import type { Status } from '../booking'
+
+export default function ChatForm({ onSend }: { onSend: (text: string) => Promise<void> }) {
+  const [text, setText] = useState('')
+  const [status, setStatus] = useState<Status>('typing')
+
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (text.trim() === '' || status === 'sending') return
+    setStatus('sending')
+    try {
+      await onSend(text.trim())
+      setText('')
+      setStatus('typing')
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  return (
+    <form className="chat-form" onSubmit={handleSubmit}>
+      <input
+        aria-label="رسالة"
+        placeholder="اكتب رد"
+        value={text}
+        readOnly={status === 'sending'}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <button className="button strong">{status === 'sending' ? 'بنبعت…' : 'ابعت'}</button>
+      {status === 'failed' && (
+        <p className="error" role="alert">
+          الرسالة موصلتش. ابعتها تاني.
+        </p>
+      )}
+    </form>
+  )
+}
+~~~
+
+الحرف بقى بيرسم الفورم بس، من غير أي memo. و [[readOnly]] مش [[disabled]]: المؤشر بيفضل في الخانة لحد ما الرد يتبعت.
+
+**والتالتة: [[memo]] للي فاضل.** رسالة جديدة أو «اكتم» لسه بيرسموا كل الصفوف. على جهازنا مش محسوسة. مبطّأ ٤ مرات بتبان، وكل ٦ ثواني:
+
+~~~tsx src/components/MessageRow.tsx
+import { memo } from 'react'
+import { desk, type Message } from '../chat'
+import { timeText } from '../format'
+
+function MessageRow({ message }: { message: Message }) {
+  const { from, text, at } = message
+  return (
+    <li className={from === desk ? 'mine' : undefined}>
+      <b>{from}</b> <time dateTime={at}>{timeText(new Date(at))}</time>
+      <p>{text}</p>
+    </li>
+  )
+}
+
+export default memo(MessageRow)
+~~~
+
+الصف بياخد [[message]] وبس، والـ object القديم هو هو في القايمة الجديدة ([[[...old, message]]])، فمفيش ولا [[useMemo]] ولا [[useCallback]] في المشروع كله. لو بعتّ للصف دالة أو [[isNew={…}]] بيتغير، احسبها من الأول.
+
+## ٥. التوصيل
+
+~~~tsx src/components/Reception.tsx (اللي اتغير)
+import { hasSlotsServer } from '../slots'
+import Chat from './Chat'
+
+// أول سطر في ReceptionProps
+  isShown: boolean
+
+export default function Reception({ isShown, desks, onDeskChange }: ReceptionProps) {
+
+// قبل <BranchNotes>، وبينهم سطر فاضي
+      {hasSlotsServer && <Chat branchId={openBranch.id} branchName={openBranch.name} isShown={isShown} />}
+~~~
+
+~~~tsx src/App.tsx (سطر واحد)
+          <Reception isShown={page === 'desk'} desks={desks} onDeskChange={handleDeskChange} />
+~~~
+
+الشات على نفس سيرفر المواعيد، فبيستخدم نفس الشرط [[hasSlotsServer]].
+
+~~~css src/App.css (في الآخر)
+.chat { --button: #fff; margin: 0 24px 24px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
+.chat.dark { --ink: #f3ead6; --soft: #b7c6c4; --paper: #17323a; --line: #3d5a64; --button: #24444e; }
+.chat-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chat h2 { font-size: 19px; margin-inline-end: auto; }
+.chat .button { background: var(--button); }
+.chat .button.strong { background: var(--sun); color: #17323a; }
+.chat .button[aria-pressed='true'] { background: var(--sun); border-color: var(--sun); color: #17323a; }
+.chat.dark .error { color: #ffb4a9; }
+.chat .filters p { margin-inline: 0; }
+.messages { height: 320px; overflow-y: auto; border-block: 1px solid var(--line); }
+.messages:focus-visible, .chat [role='status']:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.messages ol { list-style: none; display: grid; gap: 8px; padding-block: 12px; }
+.messages li { justify-self: start; max-width: 80%; border: 1px solid var(--line); border-radius: 12px; padding: 6px 14px; }
+.messages li.mine { justify-self: end; background: var(--button); }
+.messages time { color: var(--soft); font-size: 14px; }
+.chat-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.chat-form input { flex: 1; min-width: 160px; font: inherit; color: var(--ink); background: var(--button); border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.chat-form .error { flex-basis: 100%; }
+~~~
+
+الليلي بيغيّر المتغيرات ([[--ink]] و [[--paper]])، فالصفوف والخانة بياخدوا الألوان الجديدة من غير سطر لكل واحد.
+
+## ٦. الاختبارات
+
+~~~tsx src/components/Chat.test.tsx
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { beforeEach, expect, it, vi } from 'vitest'
+import { desk, type Message, type openChat, type sendMessage } from '../chat'
+import { timeText } from '../format'
+import Chat from './Chat'
+
+vi.mock('../format', { spy: true }) // timeText الحقيقية، وبنعدّ نداءاتها: نداء لكل صف بيترسم
+beforeEach(() => void vi.mocked(timeText).mockClear())
+
+const say = (id: number, from = 'سلمى'): Message => ({ id, from, text: 'كلام ' + id, at: '2026-12-25T15:00:00Z' })
+const box = () => screen.getByRole('log', { name: 'الرسايل' })
+const input = () => screen.getByRole('textbox', { name: 'رسالة' })
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+const rowsDrawn = () => vi.mocked(timeText).mock.calls.length
+
+function renderChat({ send = vi.fn<typeof sendMessage>().mockResolvedValue() } = {}) {
+  const close = vi.fn()
+  const connect = vi.fn<typeof openChat>(() => close)
+  const play = vi.fn()
+  const chat = (branchId = 'ward', isShown = true) => (
+    <Chat branchId={branchId} branchName={branchId} isShown={isShown} connect={connect} send={send} play={play} />
+  )
+  const { rerender } = render(chat())
+  const line = () => connect.mock.lastCall![1]
+  const arrive = (message: Message) => act(() => line().onMessage(message))
+  act(() => {
+    line().onLine('open')
+    line().onHistory([say(1), say(2, desk), say(3)])
+  })
+  return { close, connect, play, send, line, arrive, show: (id: string, isShown = true) => rerender(chat(id, isShown)) }
+}
+
+// jsdom مبيرسمش، فالمقاسات من عندنا: صندوق 300، وجواه 1000
+const setHeight = (value: number) => Object.defineProperty(box(), 'scrollHeight', { value, configurable: true })
+function measure(scrollTop: number) {
+  setHeight(1000)
+  Object.defineProperty(box(), 'clientHeight', { value: 300 })
+  box().scrollTop = scrollTop
+  fireEvent.scroll(box())
+}
+
+it('الكتم والليلي مبيلمسوش الخط، والكتم شغال من أول رسالة بعده', () => {
+  const { connect, close, play, arrive } = renderChat()
+  expect(connect.mock.calls.map(([id]) => id)).toEqual(['ward'])
+
+  arrive(say(4))
+  expect(play).toHaveBeenCalledTimes(1)
+  arrive(say(5, desk)) // ردّ الاستقبال من غير صوت
+  expect(play).toHaveBeenCalledTimes(1)
+
+  click('ليلي')
+  click('اكتم')
+  arrive(say(6))
+  expect(play).toHaveBeenCalledTimes(1)
+  click('اكتم')
+  arrive(say(7))
+  expect(play).toHaveBeenCalledTimes(2)
+
+  expect(screen.getByRole('region', { name: 'شات ward' })).toHaveClass('dark')
+  expect(connect).toHaveBeenCalledTimes(1)
+  expect(close).not.toHaveBeenCalled()
+})
+
+it('رسالة جديدة بترسم صف واحد. والحروف والكتم والليلي: ولا صف', () => {
+  const { arrive } = renderChat()
+  const drawn = rowsDrawn()
+
+  arrive(say(4))
+  const rows = screen.getAllByRole('listitem')
+  expect(rows).toHaveLength(4)
+  expect(rows[1]).toHaveClass('mine')
+  expect(rows[3]).toHaveTextContent('سلمى')
+  expect(rows[3]).toHaveTextContent('كلام 4')
+  expect(rowsDrawn()).toBe(drawn + 1)
+
+  fireEvent.change(input(), { target: { value: 'تمام' } })
+  click('اكتم')
+  click('ليلي')
+  expect(rowsDrawn()).toBe(drawn + 1)
+})
+
+it('فرع تاني: الخط القديم بيتقفل، والرسايل والمسودة بتوع الفرع الجديد بس', () => {
+  const { connect, close, show } = renderChat()
+  fireEvent.change(input(), { target: { value: 'لورد بس' } })
+  click('اكتم')
+
+  show('nakheel')
+  expect(close).toHaveBeenCalledTimes(1)
+  expect(connect.mock.calls.map(([id]) => id)).toEqual(['ward', 'nakheel'])
+  expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+  expect(input()).toHaveValue('')
+  expect(screen.getByRole('button', { name: 'اكتم' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+it('خرجت من شاشة الاستقبال: الخط بيتقفل. رجعت: بيتفتح', () => {
+  const { connect, close, show } = renderChat()
+
+  show('ward', false)
+  expect(close).toHaveBeenCalledTimes(1)
+  show('ward')
+  expect(connect).toHaveBeenCalledTimes(2)
+})
+
+it('واقف في الآخر: بينزل مع الجديد. طالع يقرا: بيفضل مكانه، وزرار', () => {
+  const { arrive } = renderChat()
+  measure(680) // باقي 20: لسه في الآخر
+  arrive(say(4))
+  expect(box().scrollTop).toBe(1000)
+
+  measure(200)
+  arrive(say(5, desk))
+  expect(screen.queryByRole('button', { name: 'رسايل جديدة ↓' })).not.toBeInTheDocument()
+  arrive(say(6))
+  expect(box().scrollTop).toBe(200)
+
+  click('رسايل جديدة ↓')
+  expect(box().scrollTop).toBe(1000)
+  expect(box()).toHaveFocus()
+  fireEvent.scroll(box())
+  expect(screen.queryByRole('button', { name: 'رسايل جديدة ↓' })).not.toBeInTheDocument()
+})
+
+it('الإرسال: مرة واحدة ومتنضف لفرعه، وبينزل للآخر', async () => {
+  let finish = () => {}
+  const send = vi.fn<typeof sendMessage>(() => new Promise((resolve) => (finish = resolve)))
+  const { arrive } = renderChat({ send })
+  measure(200)
+
+  fireEvent.submit(input()) // فاضية
+  fireEvent.change(input(), { target: { value: ' تمام ' } })
+  click('ابعت')
+  fireEvent.submit(input()) // Enter تاني والأولى في السكة
+  expect(send.mock.calls).toEqual([['ward', 'تمام']])
+  expect(input()).toHaveAttribute('readonly')
+
+  await act(async () => finish())
+  expect(input()).toHaveValue('')
+  expect(input()).not.toHaveAttribute('readonly')
+  expect(box().scrollTop).toBe(1000)
+  setHeight(1080) // الرسالة وصلت قبل ما المتصفح يبلّغ بالـ scroll
+  arrive(say(4, desk))
+  expect(box().scrollTop).toBe(1080)
+})
+
+it('الإرسال وقع: الكلام لسه مكتوب، والتانية بتشيل الخطأ', async () => {
+  const send = vi.fn<typeof sendMessage>().mockRejectedValueOnce(new Error('السيرفر واقع')).mockResolvedValue()
+  renderChat({ send })
+  fireEvent.change(input(), { target: { value: 'تمام' } })
+
+  await act(async () => click('ابعت'))
+  expect(screen.getByRole('alert')).toHaveTextContent('الرسالة موصلتش')
+  expect(input()).toHaveValue('تمام')
+
+  await act(async () => click('ابعت'))
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(input()).toHaveValue('')
+})
+
+it('الخط اتقطع: الرسايل بتفضل، و«وصّل تاني» بيفتح خط جديد', () => {
+  const { connect, close, line } = renderChat()
+  expect(screen.getByRole('status')).toHaveTextContent('متصل')
+
+  act(() => line().onLine('lost'))
+  expect(screen.getByRole('status')).toHaveTextContent('الخط اتقطع')
+  expect(screen.getAllByRole('listitem')).toHaveLength(3)
+
+  click('وصّل تاني')
+  expect(close).toHaveBeenCalledTimes(1)
+  expect(connect).toHaveBeenCalledTimes(2)
+  expect(screen.getByRole('status')).toHaveTextContent('بيوصّل…')
+  expect(screen.getByRole('status')).toHaveFocus()
+  expect(screen.queryByRole('button', { name: 'وصّل تاني' })).not.toBeInTheDocument()
+})
+~~~
+
+- **عدد الصفوف اللي اترسمت:** كل صف بينادي [[timeText]] مرة، فعدد النداءات هو عدد الرسمات. شيل [[memo]] والاختبار يقع.
+- **الخط** دالة بنبعتها prop، زي [[load]] في البحث، والاختبار بيبعت الرسايل بإيده.
+- **الـ scroll:** jsdom مفيهوش مقاسات، فبنكتبها إحنا، وبنسأل على [[scrollTop]].
+
+~~~ts src/chat.test.ts
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { openChat, sendMessage } from './chat'
+
+// EventSource مش موجود في jsdom. ده بديل بنبعت منه بإيدنا
+class FakeSource extends EventTarget {
+  static CLOSED = 2
+  static last: FakeSource
+  readyState = 1
+  close = vi.fn()
+  url: string
+  constructor(url: string) {
+    super()
+    this.url = url
+    FakeSource.last = this
+  }
+  emit(type: string, data?: unknown) {
+    this.dispatchEvent(new MessageEvent(type, { data: JSON.stringify(data) }))
+  }
+}
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.stubGlobal('EventSource', FakeSource)
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+function open() {
+  const handlers = { onHistory: vi.fn(), onMessage: vi.fn(), onLine: vi.fn() }
+  const close = openChat('a&b', handlers)
+  return { ...handlers, close, source: FakeSource.last }
+}
+
+it('القديم مرة، وبعده كل رسالة لوحدها', () => {
+  const { source, onHistory, onMessage, onLine } = open()
+  expect(source.url).toBe('/api/chat?branch=a%26b')
+
+  source.emit('open')
+  source.emit('history', [{ id: 1 }])
+  source.emit('message', { id: 2 })
+  expect(onLine.mock.calls).toEqual([['open']])
+  expect(onHistory.mock.calls).toEqual([[[{ id: 1 }]]])
+  expect(onMessage.mock.calls).toEqual([[{ id: 2 }]])
+})
+
+it('المتصفح بيحاول لوحده: «بيوصّل». بطّل يحاول: «اتقطع»', () => {
+  const { source, onLine } = open()
+
+  source.readyState = 0
+  source.emit('error')
+  expect(onLine).toHaveBeenLastCalledWith('connecting')
+  source.readyState = 2
+  source.emit('error')
+  expect(onLine).toHaveBeenLastCalledWith('lost')
+})
+
+it('سكت 15 ثانية: الخط مات. وكل رسالة بتبدأ العد من الأول', () => {
+  const { source, onLine } = open()
+
+  vi.advanceTimersByTime(14_000)
+  source.emit('history', [])
+  vi.advanceTimersByTime(14_000)
+  source.emit('message', { id: 1 })
+  vi.advanceTimersByTime(14_999)
+  expect(onLine).not.toHaveBeenCalled()
+
+  vi.advanceTimersByTime(1)
+  expect(onLine.mock.calls).toEqual([['lost']])
+  expect(source.close).toHaveBeenCalled()
+})
+
+it('اتقفل من عندنا: مفيش «اتقطع» بعدها', () => {
+  const { close, source, onLine } = open()
+
+  close()
+  expect(source.close).toHaveBeenCalledTimes(1)
+  vi.advanceTimersByTime(60_000)
+  expect(onLine).not.toHaveBeenCalled()
+})
+
+it('الإرسال: POST بالكلام، وحد 8 ثواني، ورد 502 خطأ', async () => {
+  const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(null, { status: 204 }))
+  const timeout = vi.spyOn(AbortSignal, 'timeout')
+
+  await sendMessage('a&b', 'تمام')
+  const [url, options] = fetch.mock.lastCall!
+  expect(url).toBe('/api/chat?branch=a%26b')
+  expect(options).toMatchObject({ method: 'POST', body: 'تمام', signal: timeout.mock.results[0].value })
+  expect(timeout).toHaveBeenCalledWith(8000)
+
+  fetch.mockResolvedValueOnce(new Response('', { status: 502 }))
+  await expect(sendMessage('a&b', 'تمام')).rejects.toThrow('السيرفر رد بـ 502')
+})
+~~~
+
+وفي [[App.test.tsx]]: jsdom مفيهوش [[EventSource]]، والاختبار ده بيفتح شاشة الاستقبال. [[vi.mock('./chat')]] من غير حاجة تانية بتبدّل كل دوال الملف بدوال فاضية:
+
+~~~tsx src/App.test.tsx (اللي اتغير)
+import { openChat } from './chat'
+
+vi.mock('./chat') // jsdom مفيهوش EventSource، والشات له اختباراته
+
+// حوالين أول دوسة على «شاشة الاستقبال»
+  expect(openChat).not.toHaveBeenCalled() // زائر الموقع ملوش خط شات
+  await user.click(screen.getByRole('button', { name: 'شاشة الاستقبال' }))
+  expect(vi.mocked(openChat).mock.lastCall?.[0]).toBe('nakheel')
+~~~
+
+~~~bash
+npm run check
+git add .
+git commit -m "Add a branch chat to the reception screen"
+git push -u origin desk-chat
+~~~
+
+افتح الـ PR، ولما [[check]] يبقى أخضر ادمجه.
+
+## الملفات
+
+~~~text dork
+server/chat.js                     جديد
+server/slots.js                    اتغير
+src/beep.ts                        جديد
+src/chat.ts                        جديد
+src/chat.test.ts                   جديد
+src/components/Chat.tsx            جديد
+src/components/Chat.test.tsx       جديد
+src/components/ChatRoom.tsx        جديد
+src/components/ChatForm.tsx        جديد
+src/components/MessageRow.tsx      جديد
+src/components/Reception.tsx       اتغير
+src/App.tsx                        سطر
+src/App.test.tsx                   اتغير
+src/App.css                        اتغير
+src/format.ts                      اتغير
+~~~
+
+وباقي الملفات زي ما هي.
+
+## اتجرّب
+
+**٥٧ كسرة، سطر في كل مرة.** أهمهم:
+
+| الكسرة | وقع |
+|---|---|
+| [[isMuted]] في الـ array | «الكتم والليلي» |
+| [[key={branchId}]] اتشالت | «فرع تاني» |
+| [[messages]] مكان [[old]] في الـ updater | «رسالة جديدة بترسم صف واحد» |
+| [[memo]] اتشالت | نفسه |
+| الـ effect من غير [[return]] | «فرع تاني»، و«خرجت»، و«الخط اتقطع» |
+| بينزل للآخر دايمًا | «واقف في الآخر» |
+| الخانة بتفضى مع الفشل | «الإرسال وقع» |
+| من غير timer السكوت مع كل رسالة | «سكت 15 ثانية» |
+
+تلاتة الاختبارات مبتمسكهمش:
+
+- **[[useLayoutEffect]] بقت [[useEffect]]:** jsdom مبيرسمش. اتقاست بالفريمات فوق.
+- **شرط [[hasSlotsServer]]:** في الاختبارات [[true]] دايمًا. فتحنا نسخة الـ build: مفيهاش شات، ومفيش طلب على [[/api]].
+- **[[page === 'desk']] بقت [[page !== 'site']]:** مفيش اختبار بيفتح صفحة الحالات من الـ App.
+
+**وفي Chrome مع StrictMode والسيرفر الحقيقي.** فتحنا الاستقبال، وكتمنا، وقلبنا الليلي، وبدّلنا الفرع، ورجعنا للموقع:
+
+~~~text نافذة npm run api
+سيرفر المواعيد على http://127.0.0.1:8789
+خط اتفتح nakheel | مفتوح 1
+خط اتقفل nakheel | مفتوح 0
+خط اتفتح ward | مفتوح 1
+خط اتقفل ward | مفتوح 0
+~~~
+
+اكتم وليلي مفيش ليهم ولا سطر. وقفلنا السيرفر: بعد 11 لـ 14.5 ثانية من القفل «الخط اتقطع» (العد من آخر رسالة وصلت). «وصّل تاني» وهو لسه واقع رجّعت «الخط اتقطع»، ولما قام وصلت. و Enter مرتين ورا بعض بعتت رسالة واحدة. والعرض على 320 و 390 و 1000 من غير scroll بالعرض. الـ PR والنشر زي المرة اللي فاتت، مشغّلناهمش على GitHub.
+
+**الغلطات اللي هتقابلك:** تنسى تقفل [[npm run api]] القديم وتشغّله: سيرفر المواعيد القديم بيرد على [[/api/chat]] بمواعيد، والشاشة «الخط اتقطع». وتحط [[isMuted]] في الـ array عشان الكود اشتغل: كل كتمة خط جديد، والـ ٦٠٠ رسالة بيتحمّلوا تاني. وتلفّ [[ChatForm]] في [[memo]] بدل ما تنزّل الـ state: الكلام prop بيتغير مع كل حرف، فمفيش حاجة اتوفّرت.
+
+**سيب المشروع زي ما هو:** الوحدة الجاية بتبدأ منه.` },
         { lvl: "فكرة", dir: "why-effect", t: R`٥ أسئلة قبل أي useEffect`,
           what: R`صفحة بتسألك سؤال ورا سؤال («سببه إن المستخدم عمل حاجة؟»)، وأول إجابة تحسم بتقولك الكود مكانه فين: handler، ولا وقت الرسم، ولا [[key]]، ولا [[useLayoutEffect]]، ولا effect فعلًا. ومن غير ولا effect جواها. الأسئلة من عندك: اكتبها من دروس الوحدة، بكلامك.`,
           done: R`خد ٥ effects كتبتها قبل كده، وعدّيهم عليها. كام واحد طلع effect؟`,
