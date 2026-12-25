@@ -85,16 +85,15 @@ function checkHTML() {
   });
 }
 
-/* React: a small page that loads js/react-live.js itself, served from the repo on a free local port (the vendor files need http), and ten frames at a time:
-   a frame mostly waits for its own timers. They sit on top of each other because Chrome stops the animation frames of one that is off the screen.
+/* React: a small page that loads js/react-live.js itself, served from the repo on a free local port (the vendor files need http), and several frames at a time:
+   ten boxes, which mostly wait for their own timers, and four drills, which work all the time in one process, so more of them only makes their timers late. They sit on top of each other because Chrome stops the animation frames of one that is off the screen.
    The page sends the results back with a POST, since its frames work with real timers and --dump-dom doesn't wait for them */
 function checkReact() {
   const http = require('http'), { spawn } = require('child_process');
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'workcheck-'));
-  const run = async (cases, many) => {
+  const run = async cases => {
     const wrap = document.createElement('div'); wrap.className = 'live'; document.body.append(wrap);
     const out = [];
-    let next = 0;
     const one = c => new Promise(done => {
       const log = [], f = document.createElement('iframe'), o = c.box ? Object.assign(rxTitle(c.title), { code: c.code }) : Object.assign({}, c.o, { code: c.code });
       f.className = 'rx' + (c.box ? '' : ' rx-probe'); f.setAttribute('sandbox', 'allow-scripts allow-forms'); f.style.cssText = 'position:absolute;top:0;left:0;width:800px;height:500px;border:0'; f.rxCfg = o;
@@ -106,10 +105,13 @@ function checkReact() {
       f.rxDone = r => end(r);
       f.srcdoc = RX_STUB; wrap.append(f);
     });
-    await Promise.all(Array.from({ length: many }, async () => { while (next < cases.length){ const i = next++; out[i] = await one(cases[i]); } }));
+    for (const [box, many] of [[false, 4], [true, 10]]){
+      const todo = cases.map((c, i) => i).filter(i => !!cases[i].box === box);
+      await Promise.all(Array.from({ length: many }, async () => { while (todo.length){ const i = todo.shift(); out[i] = await one(cases[i]); } }));
+    }
     await fetch('/done', { method: 'POST', body: JSON.stringify(out) });
   };
-  const html = '<!doctype html><meta charset="utf-8"><body><script src="/js/react-live.js"></script><script>(' + run + ')(' + JSON.stringify(reacts).replace(/</g, '\\u003c') + ', 10).catch(e => fetch("/done", { method: "POST", body: JSON.stringify({ error: String(e && e.stack || e) }) }))</script>';
+  const html = '<!doctype html><meta charset="utf-8"><body><script src="/js/react-live.js"></script><script>(' + run + ')(' + JSON.stringify(reacts).replace(/</g, '\\u003c') + ').catch(e => fetch("/done", { method: "POST", body: JSON.stringify({ error: String(e && e.stack || e) }) }))</script>';
   return new Promise((res, rej) => {
     let child;
     const srv = http.createServer((q, a) => {

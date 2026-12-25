@@ -210,10 +210,20 @@ node tools/work-check.js react         # في Chrome: البداية وكل bad 
 node tools/work-check.js react --run   # وكمان بيشغّل كل صندوق React، ويقع (exit 1) لو صندوق وقع من غير crash، ويقول طبع إيه (خد منه ناتج الـ Console اللي هتشرحه). ده اللي CI بيشغّله
 ```
 
+**اللي اتجرّب وشغال جوه الصندوق والشروط** (React 19.3.1، و react-router 8.5.5، و TanStack Query 5.108.9):
+
+- **`react-router`:** `MemoryRouter` و `createMemoryRouter` بالـ `loader` و `action` و `<Form>` و `useFetcher` و `redirect` و `errorElement` و `useSearchParams` و `useNavigation`.
+- **`@tanstack/react-query`:** `useQuery` و `useMutation` (ومعاها optimistic update والرجوع عنه) و `invalidateQueries` و `useSuspenseQuery`. التحديث بيوصل بعد لحظة من الدوسة، فالشرط محتاج `until`.
+- **`Suspense` مع `use(promise)` و `lazy(() => import('./Tab'))`،** و `useTransition` و `useDeferredValue` و `useOptimistic` و `useActionState` و `useFormStatus` و `<form action={fn}>`. React بتسيب الـ fallback ٣٠٠ms على الأقل قبل ما تبدّله، فاستنى بـ `until` مش بـ `wait` قصيرة.
+- **`createPortal` و `<dialog>` و `flushSync` و `<Activity>`.**
+- **`<ViewTransition>` و `addTransitionType`:** الحركة و `onEnter` و `onExit` شغالين في الصندوق. وفي الشروط: افحص الصفحة بعد التغيير و `onEnter`، مش شكل الحركة.
+- **`react-dom/server`:** `renderToString` و `renderToStaticMarkup` و `renderToReadableStream`. و **الـ hydration:** حط الـ HTML في `#root` بـ `renderToString` ونادي `hydrateRoot` من `main.jsx`؛ الاختلاف بيطلع بالرسالة الحقيقية، وفي الشروط `errors('recoverable')`.
+- **تحميل بيانات في شرط:** خلّي «السيرفر» ياخد ٣٠٠ms أو أكتر لو الشرط هيشوف حالة «بيحمّل»، وكل انتظار بـ `until(() => text('#m') === '…')` (العنصر اللي لسه مظهرش معناه «لسه»، مش غلطة).
+
 **الحدود:**
 
 - **loop مبتقفش** (`while` و `do` و `for (;;)`) بتقف بعد ثانيتين شغل متواصل (ثانية في الشروط) وبيطلع صندوق أحمر، و effect بيغيّر الـ state في كل render بيتوقف أول ما React تحذّر منه. في Chrome على الكمبيوتر صفحة الدرس بتفضل شغالة في الثانيتين دول، وفي متصفحات تانية (والموبايل) ممكن تقف لحد ما يخلصوا: حوالي ثانيتين للصندوق و ٣ للتمرين. واللي مش ممسوك: `for...of` على array بتكبر جوه الـ loop، ودوال جاهزة على أرقام ضخمة (`Array(1e9).fill()`).
-- **مفيش عنوان صفحة:** استخدم `MemoryRouter` أو `createMemoryRouter`، مش `BrowserRouter`. ولينك عادي مبيفتحش (بيتكتب في الـ console كان هيروح فين)، وفورم من غير `preventDefault` بيعيد تحميل الكومبوننت زي المتصفح، وبيقول ليه.
+- **مفيش عنوان صفحة:** استخدم `MemoryRouter` أو `createMemoryRouter`، مش `BrowserRouter` ولا `createBrowserRouter` (بيقعوا بـ `Invalid URL`). ومفيش سيرفر: `react-router` في الـ framework mode، و Server Components، و `'use server'` بيتشرحوا بالكود من غير صندوق، و `react-dom/static` و React Query Devtools مش متاحين. ولينك عادي مبيفتحش (بيتكتب في الـ console كان هيروح فين)، وفورم من غير `preventDefault` بيعيد تحميل الكومبوننت زي المتصفح، وبيقول ليه.
 - **`fetch` لسيرفر حقيقي** بيشتغل بس لو السيرفر سامح لأي origin، ومحتاج نت: اعمل دالة fetch وهمية بـ `setTimeout`.
 - **`localStorage`** نسخة في الذاكرة: بتفضل بعد «شغّل من الأول» (زي Refresh)، وبتروح لما الدرس يتقفل. و `alert` بيتكتب في الـ console، و `confirm` كمان وبيرجّع `true`.
 - **مفيش** `await` برة دالة، ولا فولدر `public` (`<img src="/logo.png">` مبتطلعش)، ولا ملف `.env`، ولا `import.meta.glob`، ولا `?react` و `?raw` في الاستيراد، ولا Fast Refresh (كل تعديل بيبدأ من الأول). و `export const a = 1, b = 2` في سطر واحد مبتشتغلش (Sucrase بتضيّع `b`): اكتب كل واحد في `export const` لوحده.

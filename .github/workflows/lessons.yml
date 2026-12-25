@@ -38,7 +38,7 @@ jobs:
   # --run (React) also runs every box of the lessons: one that crashes without saying so (the word crash) fails the job
   drills:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30   # a unit of React takes about 25 seconds, and there will be 27 of them
     strategy:
       fail-fast: false
       matrix:

@@ -471,7 +471,8 @@ function rxFrame(msg){
       });
     }),
     wait: mine(async ms => { await new Promise(r => later(r, ms)); await tick(); }),
-    until: mine(async (f, ms = 1500) => { const end = now() + ms; for (;;){ if (await f()) return true; if (now() > end) return false; await new Promise(r => later(r, 20)); } }),
+    // text('#m') throws while #m isn't there yet: that is «not yet» here, and an error only when the time is over
+    until: mine(async (f, ms = 1500) => { const end = now() + ms; for (;;){ try{ if (await f()) return true; if (now() > end) return false; }catch(e){ if (now() > end) throw e; } await new Promise(r => later(r, 20)); } }),
     remount: mine(async () => { unmountAll(); await tick(); mods = {}; styles.forEach(s => s.remove()); styles = []; await act(start); }),
     logs: k => lines.filter(l => !k || l.k === k).map(l => l.t), errors: k => errs.filter(e => !k || e.k === k).map(e => e.t), renders: n => counts[n] || 0, src: msg.code
   });
