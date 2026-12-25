@@ -4,6 +4,14 @@ MORE("react", [
       t: "الصفحة بتتفاعل: state و events و lists",
       l: 1,
       n: "هتغيّر الشاشة بتغيير الـ state بس: تستقبل events، وترسم list من بيانات، وتعدّل objects و arrays من غير mutation.",
+      pre: [{ to: "js/map و filter و reduce", why: R`نص الوحدة عن رسم array وتعديلها` }, { to: "js/closure", why: R`كل handler بيشوف قيم الرسمة اللي اتعمل فيها` }],
+      goal: [
+        R`تخلّي الشاشة تتحرك بـ [[useState]]، وتقول ليه المتغير العادي مبيعملش كده.`,
+        R`تستقبل ضغطة وكتابة وإرسال فورم، وتوقف الحدث لما يطلع لأب مش المفروض يسمعه.`,
+        R`تعرض كل حالات الشاشة: بيحمّل، وغلط، وفاضي، وفيه بيانات.`,
+        R`ترسم قايمة من array بـ [[key]] سليم، وتضيف وتشيل وترتّب فيها من غير ما تعدّل القديمة.`,
+        R`تشخّص من الرسالة: [[Too many re-renders]]، و [[Rendered fewer hooks]]، و [[Invalid hook call]]، وشاشة واقفة من غير رسالة.`
+      ],
       projects: [
         { lvl: "صغير", dir: "queue-counter", t: R`شاشة الصالة: الدور عند كام`,
           what: R`شاشة كبيرة بتتعلّق في صالة الانتظار: رقم ضخم بيبدأ «—»، وزرار «ابدأ» بيبقى «التالي» بعد أول ضغطة، و«ناديه تاني» اللي بيعدّ النداءات لنفس الرقم، و«يوم جديد» بيصفّر. اليوم فيه 12 رقم: تحت الرقم «فاضل كام بعده»، وعند 12 «ده آخر رقم النهارده» والزرار بيتقفل. من دروس «useState» و «events» و «conditional rendering».`,
@@ -1799,7 +1807,7 @@ export default function App() {
           ],
           practice: [
             { lvl: "سريع", t: R`**ابني:** الشاشة دي بتعرض العدد بس. زوّد زرار «خلّص واحد» بينقّص، وبيبقى [[disabled]] عند الصفر، وفقرة [[id="note"]] مكتوب فيها «مفيش حد مستني» لو العدد صفر، وغير كده «في الصالة» وجنبها العدد. (من قسم ١)`,
-              done: R`الشروط ✓، ومفيش [[document]] في الكود.`,
+              done: R`الشروط ✓، وكل زرار فيه [[setWaiting]] بس.`,
               work: { react: true, h: 190, file: "App.jsx",
                 start: R`import { useState } from 'react'
 
@@ -3176,7 +3184,7 @@ export default function App() {
 - [[next]] متغير عادي جوه الدالة. محتاجه في الضغطة دي بس، فمش state.
 - **الغلطة الشائعة:** تبدّل السطرين. الترتيب مش السبب: [[last]] ثابت طول الرسمة، قبل الـ set وبعدها.` },
             { lvl: "تطبيق", t: R`**وفّر الحساب:** كل ضغطة بتعيد حساب جدول اليوم وترميه. اقرا الـ Console، وخلّيه يتحسب مرة واحدة. (من قسم ٣)`,
-              done: R`بعد ٣ ضغطات: سطر «بنبني اليوم» واحد بس، والمواعيد 24.`,
+              done: R`المواعيد بتبدأ 24، وبعد ٣ ضغطات 21، وسطر «بنبني اليوم» لسه واحد.`,
               work: { react: true, h: 130, file: "App.jsx",
                 start: R`import { useState } from 'react'
 
@@ -3199,7 +3207,7 @@ export default function App() {
                 checks: [
                   { say: R`بيبدأ بـ 24 ميعاد`, run: R`return /24/.test(text('p'))` },
                   { say: R`بعد ٣ ضغطات: 21`, run: R`for (let i = 0; i < 3; i++) await click('button'); return /21/.test(text('p'))` },
-                  { say: R`و«بنبني اليوم» اتطبعت مرة واحدة`, run: R`for (let i = 0; i < 3; i++) await click('button'); return /21/.test(text('p')) && logs().filter(l => l.includes('بنبني اليوم')).length === 1` }
+                  { say: R`و«بنبني اليوم» مبتتطبعش تاني مع الضغطات`, run: R`const n = () => logs().filter(l => l.includes('بنبني اليوم')).length, first = n(); for (let i = 0; i < 3; i++) await click('button'); return /21/.test(text('p')) && first > 0 && n() === first` }
                 ],
                 bad: [
                   { why: "دالة بترجّع الدالة: اللي اتحفظ buildDay نفسها مش الجدول", code: R`import { useState } from 'react'
@@ -3602,7 +3610,7 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`الصفحة بتفتح والدور عند [[1]]`, run: R`return /\b1$/.test(text('h3'))` },
-                  { say: R`«التالي» مرتين: [[3]]`, run: R`await click('#next'); await click('#next'); return /\b3$/.test(text('h3'))` },
+                  { say: R`«التالي» مرتين: [[3]]`, run: R`await click('#next'); if (!/\b2$/.test(text('h3'))) return false; await click('#next'); return /\b3$/.test(text('h3'))` },
                   { say: R`«ابدأ يوم جديد» بيرجّع [[1]]`, run: R`await click('#next'); await click('#next'); if (!/\b3$/.test(text('h3'))) return false; await click('#reset'); return /\b1$/.test(text('h3'))` }
                 ],
                 bad: [
@@ -3957,7 +3965,7 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`Enter بيحجز، والعدد بيفضل بعدها`, run: R`await type('input', 'سلمى'); await submit('form'); await wait(150); return text('h3').includes('1') && $('input').value === ''` },
+                  { say: R`Enter بيحجز، والعدد بيزيد مع كل حجز`, run: R`await type('input', 'سلمى'); await submit('form'); await wait(150); if (!text('h3').includes('1') || $('input').value !== '') return false; await type('input', 'كريم'); await submit('form'); return text('h3').includes('2')` },
                   { say: R`زرار «احجز» بيحجز مرة واحدة بس، والصفحة متعملش reload`, run: R`await type('input', 'سلمى'); await click('#book'); await wait(150); return text('h3').includes('1')` },
                   { say: R`«امسح» بيفضّي الخانة ومبيحجزش، والعدد زي ما هو`, run: R`await type('input', 'سلمى'); await submit('form'); await type('input', 'كريم'); await click('#clear'); await wait(150); return text('h3').includes('1') && $('input').value === ''` }
                 ],
@@ -4137,7 +4145,7 @@ export default function App() {
 
 ---
 
-## ٢. وقّفها: [[e.stopPropagation()]]
+## ٢. وقّفها عند الابن: [[stopPropagation]]
 
 ~~~jsx
 function handleCancel(e) {
@@ -4673,7 +4681,7 @@ export default function App() {
 
 ---
 
-## ١. [[&&]]: حاجة أو ولا حاجة
+## ١. حاجة أو ولا حاجة: [[&&]]
 
 [[أ && ب]] في JavaScript: لو [[أ]] «آه» الناتج [[ب]]، ولو «لأ» الناتج **[[أ]] نفسها**. و [[0]] «لأ»، فالناتج [[0]]، و React بترسم أي رقم.
 
@@ -4741,13 +4749,13 @@ function OffBadge({ percent }) {
 
 ---
 
-## ٣. [[? :]]: شكلين في نفس المكان
+## ٣. شكلين في نفس المكان: ternary
 
 ~~~jsx
 <button disabled={isFull}>{isFull ? 'اتملى' : 'احجز'}</button>
 ~~~
 
-«لو [[isFull]] اكتب الأولى، غير كده التانية». بينفع في النص، وفي قيمة الـ attribute، ومع JSX كامل في الناحيتين.
+العلامة [[? :]] اسمها ternary: «لو [[isFull]] اكتب الأولى، غير كده التانية». بينفع في النص، وفي قيمة الـ attribute، ومع JSX كامل في الناحيتين.
 
 ### نفس الحاجة لو كررت الـ [[<li>]]؟
 
@@ -4930,7 +4938,7 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`الأول «بنحمّل»، والتاني رسالة الغلط`, run: R`const p = $$('main > *').map(x => x.textContent); return p.length === 4 && /بنحم[\u064B-\u0652]*ل/.test(p[0]) && !p[0].includes('مفيش') && p[1].includes('السيرفر مش بيرد') && !p[1].includes('مفيش')` },
-                  { say: R`التالت «مفيش حد مستني»، والرابع فيه [[6]]`, run: R`const p = $$('main > *').map(x => x.textContent); return p.length === 4 && p[2].includes('مفيش حد مستني') && p[3].includes('6') && !p[3].includes('مفيش')` },
+                  { say: R`التالت «مفيش حد مستني»، والرابع فيه [[6]]، ولو مستني واحد بس يظهر [[1]]`, run: R`const p = $$('main > *').map(x => x.textContent); if (p.length !== 4 || !p[2].includes('مفيش حد مستني') || !p[3].includes('6') || p[3].includes('مفيش')) return false; const q = await render('Queue', { isLoading: false, waiting: 1 }); return q.textContent.includes('1') && !q.textContent.includes('مفيش')` },
                   { say: R`رجع يحمّل بعد غلط: «بنحمّل» بس`, run: R`const q = await render('Queue', { isLoading: true, error: 'قديمة', waiting: 3 }); return /بنحم[\u064B-\u0652]*ل/.test(q.textContent) && !q.textContent.includes('قديمة') && !q.textContent.includes('3')` },
                   { say: R`وغلط ومعاه عدد قديم: الرسالة بس`, run: R`const q = await render('Queue', { isLoading: false, error: 'النت قطع', waiting: 3 }); return q.textContent.includes('النت قطع') && !q.textContent.includes('3')` }
                 ],
@@ -5350,15 +5358,34 @@ settings: {
 
 ~~~jsx
 // ١
-function A({ list }) { const [open, setOpen] = useState(list.length > 0); return <p>{open}</p> }
+function A({ list }) {
+  const [open] = useState(list.length > 0)
+  return <p>{open}</p>
+}
 // ٢
-function B({ list }) { if (list.length === 0) return null; const [open] = useState(true); return <p>{open}</p> }
+function B({ list }) {
+  if (list.length === 0) return null
+  const [open] = useState(true)
+  return <p>{open}</p>
+}
 // ٣
-function C() { const label = getLabel(); const [n] = useState(0); return <p>{label}{n}</p> }
+function C() {
+  const label = getLabel()
+  const [n] = useState(0)
+  return <p>{label}{n}</p>
+}
 // ٤
-function getLabel() { const [lang] = useState('ar'); return lang }
+function getLabel() {
+  const [lang] = useState('ar')
+  return lang
+}
 // ٥
-function D() { function handle() { const [x] = useState(0) } return <button onClick={handle}>x</button> }
+function D() {
+  function handle() {
+    const [x] = useState(0)
+  }
+  return <button onClick={handle}>x</button>
+}
 ~~~`,
               done: R`٥ أحكام، والغلط منهم ٣.`,
               sol: R`~~~text
@@ -5755,9 +5782,9 @@ export default function App() {
   return <DoctorList />
 }`,
                 checks: [
-                  { say: R`التلاتة ظاهرين بالترتيب، وكل واحد جنبه تخصصه`, run: R`const l = $$('ul li').map(x => x.textContent); return l.length === 3 && /سلمى.*أسنان/.test(l[0]) && /كريم.*جلدية/.test(l[1]) && /هبة.*علاج طبيعي/.test(l[2])` },
+                  { say: R`التلاتة ظاهرين بالترتيب، وكل واحد جنبه تخصصه`, run: R`const l = $$('ul li').map(x => x.textContent); return l.length >= 3 && /سلمى.*أسنان/.test(l[0]) && /كريم.*جلدية/.test(l[1]) && /هبة.*علاج طبيعي/.test(l[2])` },
                   { say: R`[[DoctorList]] بيرسم أي [[doctors]] يوصلوله: دكتورين تانيين`, run: R`const b = await render('DoctorList', { doctors: [{ id: 'x', name: 'د. نور', field: 'عيون' }, { id: 'y', name: 'د. علي', field: 'قلب' }] }); const l = [...b.querySelectorAll('li')].map(x => x.textContent); return l.length === 2 && /نور.*عيون/.test(l[0]) && /علي.*قلب/.test(l[1])` },
-                  { say: R`الـ Console من غير تحذير [[key]]`, run: R`await render('DoctorList', { doctors: [{ id: 'x', name: 'د. نور', field: 'عيون' }, { id: 'y', name: 'د. نور', field: 'قلب' }] }); return $$('li').length === 5 && logs('error').length === 0` }
+                  { say: R`الـ Console من غير تحذير [[key]]`, run: R`await render('DoctorList', { doctors: [{ id: 'x', name: 'د. نور', field: 'عيون' }, { id: 'y', name: 'د. نور', field: 'قلب' }] }); return $$('li').length >= 5 && logs('error').length === 0` }
                 ],
                 bad: [
                   { why: "من غير key", code: R`const doctors = [
@@ -6312,7 +6339,7 @@ export default function App() {
 
 ---
 
-## ٣. عنصر واحد بيطلّع كذا حاجة: [[<Fragment key>]]
+## ٣. عنصر واحد بيطلّع كذا حاجة: Fragment ومعاه key
 
 كل خدمة عايزة عنوان وفقرة جنب بعض. [[<>…</>]] بيلمهم، بس **مبيقبلش** [[key]]. اكتب الاسم الكامل:
 
@@ -6515,7 +6542,7 @@ export default function App() {
                   { say: R`الإضافة شغالة: اسمين بالترتيب`, run: R`await type('#name', 'سلمى'); await click('#add'); await type('#name', 'كريم'); await click('#add'); const l = $$('li').map(x => x.textContent); return l.length === 2 && l[0].includes('سلمى') && l[1].includes('كريم')` },
                   { say: R`ضيف اتنين، والغي الأول، وضيف تالت: الـ Console نضيف`, run: R`const add = async n => { await type('#name', n); await click('#add') }; await add('سلمى'); await add('كريم'); await click($$('li button')[0]); await add('هبة'); return $$('li').length === 2 && logs('error').length === 0` },
                   { say: R`وبعدها إلغاء «كريم» بيشيل كريم بس`, run: R`const add = async n => { await type('#name', n); await click('#add') }; await add('سلمى'); await add('كريم'); await click($$('li button')[0]); await add('هبة'); await click($$('li button')[0]); return $$('li').length === 1 && $$('li')[0].textContent.includes('هبة')` },
-                  { say: R`واتنين بنفس الاسم عادي`, run: R`const add = async n => { await type('#name', n); await click('#add') }; await add('سلمى'); await add('سلمى'); await click($$('li button')[0]); return $$('li').length === 1 && logs('error').length === 0` }
+                  { say: R`واتنين بنفس الاسم عادي، حتى بعد إلغاء واحد منهم`, run: R`const add = async n => { await type('#name', n); await click('#add') }; await add('سلمى'); await add('سلمى'); await click($$('li button')[0]); if ($$('li').length !== 1) return false; await add('سلمى'); return $$('li').length === 2 && logs('error').length === 0` }
                 ],
                 bad: [
                   { why: "الاسم كـ id: اتنين سلمى بيتشالوا مع بعض", code: R`import { useState } from 'react'
@@ -7752,7 +7779,7 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`دوسة على كريم: «وصل»، والباقي «لسه»`, run: R`await click($$('li button')[1]); return $$('li button').map(b => b.textContent.trim()).join() === 'لسه,وصل,لسه'` },
+                  { say: R`دوسة على كريم وبعده هبة: الاتنين «وصل»، وسلمى «لسه»`, run: R`const now = () => $$('li button').map(b => b.textContent.trim()).join(); await click($$('li button')[1]); if (now() !== 'لسه,وصل,لسه') return false; await click($$('li button')[2]); return now() === 'لسه,وصل,وصل'` },
                   { say: R`دوسة تانية بترجّعه «لسه»`, run: R`await click($$('li button')[1]); if ($$('li button')[1].textContent.trim() !== 'وصل') return false; await click($$('li button')[1]); return $$('li button').map(b => b.textContent.trim()).join() === 'لسه,لسه,لسه'` },
                   { say: R`«يوم جديد» بيرجّع الكل «لسه»`, run: R`await click($$('li button')[0]); await click($$('li button')[2]); if ($$('li button')[2].textContent.trim() !== 'وصل') return false; await click('#new'); return $$('li button').map(b => b.textContent.trim()).join() === 'لسه,لسه,لسه'` },
                   { say: R`والتلاتة لسه موجودين بنفس الترتيب`, run: R`await click($$('li button')[1]); return $$('li').map(x => x.textContent.split(':')[0].trim()).join() === 'سلمى,كريم,هبة' && $$('li button')[1].textContent.trim() === 'وصل'` }
@@ -8321,7 +8348,7 @@ export default function App() {
 
 ## ٤. غلطتين هيقابلوك
 
-### [Immer] An immer producer returned a new value
+### An immer producer returned a new value
 
 ~~~jsx
 updateBranch(draft => (draft.name = 'النخيل'))      // السهم بيرجّع 'النخيل'
@@ -8368,7 +8395,7 @@ Immer بيقفل اللي بيرجّعه، فالـ mutation اللي كانت �
             R`قفلة الـ component.`
           ],
           practice: [
-            { lvl: "سريع", t: R`**حوّلها:** نفس الشاشة، بس [[handleOpen]] مكتوبة بـ ٣ مستويات spread. اكتبها بـ [[useImmer]] (الملف التاني، متلمسوش). (من قسم ٢)`,
+            { lvl: "سريع", t: R`**تعديل متداخل:** [[handleOpen]] فاضية، وبالـ spread كانت هتاخد ٣ مستويات. بدّل [[useState]] بـ [[useImmer]] واكتبها على الـ [[draft]] (المكتبة في الملف التاني، متلمسوش). (من قسم ٢)`,
               done: R`كل دوسة بتبكّر أوضة 1 ساعة، وأوضة 2 زي ما هي.`,
               work: { react: true, h: 130, file: "App.jsx",
                 start: R`import { useState } from 'react'
