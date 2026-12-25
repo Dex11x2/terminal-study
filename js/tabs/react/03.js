@@ -1211,116 +1211,689 @@ npm run preview   6              6
         },
         {
           cmd: "batching",
-          title: "لو ناديت setState تلات مرات، كام render هيحصل؟ (state batching)",
-          desc: R`Render واحد. React بتجمع كل الـ setState اللي بتحصل في نفس الـ event (أو نفس الـ tick) وتعمل render واحد في الآخر، ودي الـ batching. من React 18 ده بيحصل في كل مكان (automatic batching): جوه [[setTimeout]] و promises و native events كمان، مش في handlers بتوع React بس زي زمان. وعشان كده [[setState]] مبتغيّرش القيمة فورًا: [[console.log(count)]] بعدها على طول بيطبع القديمة. ولو محتاج تحسب من القيمة الجديدة استخدم الـ updater، ولو محتاج الـ DOM يتحدث فورًا (نادرًا) فيه [[flushSync]].`,
-          example: R`function handleClick() {
-  setCount(count + 1)
-  setCount(count + 1)
-  setCount(c => c + 1)
-  console.log(count)
-}
-setTimeout(() => { setA(1); setB(2) }, 0)`,
-          try: R`حط [[console.log('render')]] في component ودوس زرار بالـ handler ده: كام render؟ وكام القيمة النهائية لو count كانت 0؟ جاوب قبل ما تجرّب.`,
+          title: "batching: كذا set في رسمة واحدة، وقيمة بتقدم بعد await",
+          learn: R`تعرف أي مجموعة set هتطلع في رسمة واحدة وأيها لأ، وتحسب ناتج طابور فيه قيم ودوال متلخبطة، وتصلّح عدّاد بيبوظ لما السيرفر يتأخر.`,
+          out: R`زرار «ابعت تذكير» تدوسه ٥ مرات ورا بعض، والعدّادات تفضل مظبوطة.`,
+          pre: [{ to: "react/setState", why: R`الـ updater والطابور` }, { to: "react/إمتى بيعيد الرسم", why: R`طلب، ورسم، وتسليم` }, { to: "js/async و await", why: R`الدالة بتقف وتكمّل بعدين` }],
+          desc: R`React بتستنى لحد ما كودك يخلص، وبعدها ترسم مرة واحدة بكل اللي طلبته. ده اسمه batching (تجميع). بس لو في النص [[await]]، كودك بيكمّل بعد ما الشاشة اترسمت، ومعاه القيم القديمة. من هنا بتيجي عدّادات بتقول «‎-1».`,
+          example: R`import { useState } from 'react'
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+export default function App() {
+  const [pending, setPending] = useState(0)
+  const [sent, setSent] = useState(0)
+
+  async function handleSend() {
+    setPending(n => n + 1)
+    await wait(800)
+    setPending(n => n - 1)
+    setSent(n => n + 1)
+  }
+
+  return <button onClick={handleSend}>ابعت (في السكة {pending}، وصل {sent})</button>
+}`,
+          try: R`في المثال، حط [[console.log('رسمة', pending, sent)]] قبل الـ [[return]]، ودوس مرة. كام رسمة بعد الدوسة؟ وليه السطرين اللي بعد [[await]] طلعوا في رسمة واحدة؟`,
           flag: "script",
           deep: {
-            why: "بيختبر إنك فاهم إن setState بيطلب render مش بيعمله، والفرق بين القيمة والـ updater، وده أساس bugs كتير.",
-            how: R`React بتحط التحديثات في طابور للـ component، وفي الآخر تحسبها بالترتيب: [[count + 1]] (قيمة ثابتة 1)، و [[count + 1]] (1 تاني)، و [[c => c + 1]] (بياخد 1 ويطلّع 2). فالنتيجة 2 مش 3، و render واحد. قبل React 18، التحديثات جوه [[setTimeout]] أو [[fetch().then]] كانت بتعمل render لكل setState. [[flushSync(() => setX(1))]] بيجبر render فوري (مثلًا عشان تعمل scroll لعنصر لسه متضاف).`,
-            when: R`«ليه console.log بعد setState بيطبع القديم؟»، و «إيه اللي اتغير في React 18؟»، و «setState sync ولا async؟» (مش async بمعنى promise، هو بيتأجل لحد ما الـ event يخلص).`,
-            mistakes: R`«setState async فلازم await»: مبترجعش promise. و «كل setState بتعمل render». ونسيان إن [[count]] ثابتة جوه الـ render ده.`
+            why: R`أول ما التطبيق يكلّم سيرفر، كل دالة بيبقى فيها [[await]]. الأخطاء هنا مبتظهرش وانت بتجرّب لوحدك على جهاز سريع، وبتظهر مع مستخدم بيدوس مرتين على نت بطيء.`,
+            how: R`كل رسمة بتعمل دوال جديدة شايفة قيم الرسمة دي. الدالة اللي بدأت من رسمة قديمة بتفضل شايفة القديم حتى لو كمّلت بعد ثانية. أما الـ updater فـ React هي اللي بتديله القيمة وقت الحساب، فمبيقدمش.`,
+            when: R`أي دالة فيها [[await]] أو [[setTimeout]] وبعده set محسوبة من القديم. وأي شاشة «بترمش» بحالة غلط قبل ما البيانات تظهر.`,
+            mistakes: R`[[await setCount(1)]]: مبترجعش promise، والمتغير زي ما هو. و[[setSent([...sent, x])]] بعد [[await]]: بتمسح اللي اتضاف في السكة. و[[setIsLoading(false)]] قبل [[await]] تاني: الشاشة بتقول «خلصت» والبيانات لسه.`
           },
-          teach: R`## الفكرة: [[setState]] بيطلب render، مش بيعمله
+          teach: R`## المشكلة: «في السكة: ‎-1»
 
-المثال handler فيه ٣ [[setCount]] و [[console.log]]، وسطر تاني فيه تحديثين جوه [[setTimeout]]. جربناه في Vite + React 19.3 في Chrome headless، مع [[console.log('render', count, a, b)]] في أول الـ component عشان نعدّ الـ renders.
+الاستقبال بيبعت تذكير، والسيرفر بياخد ٨٠٠ مللي ثانية. **دوس مرة واحدة** واستنى:
 
----
+~~~react 130 دوس مرة واستنى App.jsx
+import { useState } from 'react'
 
-## ١. الـ handler سطر سطر (و [[count]] = 0)
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-~~~text المثال
-function handleClick() {
-  setCount(count + 1)
-  setCount(count + 1)
-  setCount(c => c + 1)
-  console.log(count)
+export default function App() {
+  const [pending, setPending] = useState(0)
+  const [sent, setSent] = useState(0)
+
+  async function handleSend() {
+    setPending(pending + 1)
+    await wait(800)
+    setPending(pending - 1)
+    setSent(sent + 1)
+  }
+
+  return (
+    <main>
+      <button onClick={handleSend}>ابعت تذكير</button>
+      <p>في السكة: <b dir="ltr">{pending}</b>، وصل: <b>{sent}</b></p>
+    </main>
+  )
 }
 ~~~
 
-React مبتعملش render بعد كل سطر. بتحط كل تحديث في **طابور** للـ component، وبعد ما الـ handler يخلص بتحسب الطابور بالترتيب وتعمل render واحد. ده اسمه **batching**.
+الرقم طلع 1، وبعدها نزل لـ ‎-1. ولو دوست مرتين بسرعة، «وصل» هتقف عند 1 مع إن اتنين اتبعتوا. [[pending - 1]] المفروض ترجّعه صفر، فإيه اللي حصل؟
 
-| السطر | اللي اتحط في الطابور | القيمة بعد ما الطابور يتحسب |
+---
+
+## ١. الدالة شايفة رسمتها هي، مهما اتأخرت
+
+[[handleSend]] اللي اشتغلت اتعملت في الرسمة اللي فيها [[pending]] بصفر. وهي واقفة عند [[await]]، React رسمت الشاشة بـ 1، وعملت [[handleSend]] **جديدة**. بس القديمة لما كمّلت لسه شايفة صفر، فطلبت [[0 - 1]].
+
+زي صورة اتاخدت للشاشة ساعة الدوسة: الدالة بتشتغل من الصورة. الوثائق بتسميها **snapshot**.
+
+### I've updated the state, but logging gives me the old value
+
+نفس السبب ورا أشهر سؤال. دوس مرتين ورا بعض، واستنى ثانيتين:
+
+~~~react 100 دوس مرتين App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [count, setCount] = useState(0)
+
+  function handleClick() {
+    const next = count + 1
+    setCount(next)
+    console.log('count:', count, '، next:', next)
+    setTimeout(() => console.log('بعد ثانيتين، count:', count), 2000)
+  }
+
+  return <button onClick={handleClick}>اتنادى: {count}</button>
+}
+~~~
+
+~~~text الـ Console
+count: 0 ، next: 1
+count: 1 ، next: 2
+بعد ثانيتين، count: 0
+بعد ثانيتين، count: 1
+~~~
+
+الشاشة عليها 2، وكل دالة طبعت رقم رسمتها. فالاستنى مش هو الحل: محتاج القيمة الجديدة دلوقتي؟ خدها من متغير زي [[next]].
+
+---
+
+## ٢. كام رسمة؟
+
+~~~react 130 عدّ سطور «رسمة» App.jsx
+import { useState } from 'react'
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+export default function App() {
+  const [called, setCalled] = useState(0)
+  const [last, setLast] = useState('محدش')
+  console.log('رسمة:', called, last)
+
+  function callNow() {
+    setCalled(n => n + 1)
+    setLast('سلمى')
+  }
+
+  function callLater() {
+    setTimeout(callNow, 300)
+  }
+
+  async function callAndWait() {
+    setLast('بننادي...')
+    await wait(300)
+    callNow()
+  }
+
+  return (
+    <main>
+      <p>اتنادى {called}، آخرهم {last}</p>
+      <button onClick={callNow}>حالًا</button>{' '}
+      <button onClick={callLater}>بعد شوية</button>{' '}
+      <button onClick={callAndWait}>ناديه واستنى</button>
+    </main>
+  )
+}
+~~~
+
+| الزرار | الرسمات | ليه |
 |---|---|---|
-| [[setCount(count + 1)]] | «خليها 1» ([[count]] هنا 0 والـ render ده) | 1 |
-| [[setCount(count + 1)]] | «خليها 1» تاني (لسه [[0 + 1]]) | 1 |
-| [[setCount(c => c + 1)]] | «خد اللي قبلك وزوّد 1» | 2 |
-| [[console.log(count)]] | مش تحديث: بيطبع [[count]] بتاعة الـ render ده | يطبع 0 |
+| حالًا | 1 | الاتنين set قبل ما الدالة تخلص |
+| بعد شوية | 1 | دالة [[setTimeout]] ليها رسمتها، والاتنين جواها سوا |
+| ناديه واستنى | 2 | واحدة للي قبل [[await]]، وواحدة للي بعده |
 
-ليه [[console.log]] طبع 0؟ [[count]] مش متغير بيتحدث، هو ثابت جوه الـ render ده. القيمة الجديدة هتبقى في **الـ render الجاي**، يعني نداء جديد للـ component.
+زي الجرسون: مبيجريش على المطبخ مع كل صنف، بيستنى لما تخلّص طلبك. و [[await]] معناها «روح انت، وهكمّل الطلب بعدين».
 
-~~~text الناتج (Chrome) بعد دوسة واحدة
-0
-render 2 0 0
-~~~
-
-[[0]] من الـ [[console.log]]، وبعده **render واحد** بـ [[count]] = 2.
+وده بيحميك من شاشة نص نص: محدش هيشوف [[called]] الجديدة مع [[last]] القديمة. والتجميع مبيعدّيش من ضغطة لضغطة: كل دوسة بتترسم قبل اللي بعدها، فزرار اتقفل من أول دوسة مش هيبعت مرتين.
 
 ---
 
-## ٢. جوه [[setTimeout]]
+## ٣. الطابور: قيمة بتستبدل، ودالة بتكمّل
 
-~~~text المثال
-setTimeout(() => { setA(1); setB(2) }, 0)
+درس «setState» عمل ٣ دوال ورا بعض. لو القيم والدوال متلخبطين، امشي بالترتيب: **القيمة بترمي اللي قبلها، والدالة بتاخد اللي قبلها.** لو [[n]] بصفر:
+
+| الطلبات بالترتيب | الحساب | الناتج |
+|---|---|---|
+| [[setN(n + 5)]] وبعدها [[setN(x => x + 1)]] | 5، وبعدها 5 + 1 | 6 |
+| [[setN(x => x + 1)]] وبعدها [[setN(n + 5)]] | 1، وبعدها «خلّيها 5» | 5 |
+| [[setN(n + 5)]] و [[setN(x => x + 1)]] و [[setN(42)]] | 5، و 6، و «خلّيها 42» | 42 |
+
+وده حل العدّاد: ابعت دوال، و React هتناديها بآخر قيمة، مش بقيمة الصورة:
+
+~~~jsx
+setPending(n => n + 1)
+await wait(800)
+setPending(n => n - 1)
+setSent(n => n + 1)
 ~~~
-
-[[setTimeout(fn, 0)]]: نفّذ [[fn]] بعد ما الكود الحالي يخلص (مش جوه الـ event). قبل React 18 كان كل [[setState]] هنا بيعمل render لوحده (اتنين). من React 18 الـ batching بقى في كل مكان (automatic batching):
-
-~~~text الناتج (Chrome)
-render 2 1 2
-~~~
-
-render واحد فيه [[a = 1]] و [[b = 2]] مع بعض.
 
 ---
 
-## ٣. وفي [[StrictMode]]
+## ٤. Is using an updater always preferred?
 
-مشروع Vite بيلف التطبيق في [[<StrictMode>]]، فجربنا تاني:
+لأ، ومفيش ضرر لو عملتها عادة. الوثائق بتقول إن React بتضمن إن الـ state اتحدّثت قبل الدوسة اللي بعدها، فـ [[setOpen(!open)]] في ضغطة عادية سليمة.
 
-~~~text الناتج (Chrome + StrictMode)
-0
-render 2 0 0
-render 2 0 0
-~~~
-
-السطر مكرر مش لأن فيه render زيادة اتحسب، لكن React في وضع التطوير بتنادي الـ component مرتين عشان تكشف الكود اللي مش pure. نفس القيم، و render واحد للـ DOM. في الـ production مش بيحصل.
-
----
-
-## ٤. اللي بيتسأل بعدها
-
-| السؤال | الإجابة |
+| الحالة | اكتب |
 |---|---|
-| [[setState]] async؟ | مش promise ومبيترجعش حاجة تعملها [[await]]. هو بيتأجل لحد ما الـ event يخلص |
-| عايز أحسب من الجديد | الـ updater [[x => ...]] |
-| عايز الـ DOM يتحدث حالًا (scroll لعنصر لسه متضاف) | [[flushSync(() => setX(1))]] من [[react-dom]]، نادرًا |
+| set واحدة في ضغطة | أي واحدة |
+| كذا set لنفس الـ state في نفس الدالة | دالة |
+| بعد [[await]] أو جوه [[setTimeout]] | دالة |
+| القيمة جاية من المستخدم أو السيرفر | قيمة |
+| محسوبة من state **تانية** | الاتنين في object واحد، أو درس «useReducer» |
 
 ---
 
 ## الخلاصة
 
-- كل [[setState]] في نفس الـ event (أو نفس الـ tick) = render واحد.
-- القيمة متتغيرش جوه الـ render الحالي، فـ [[console.log]] بعدها بيطبع القديمة.
-- [[count + 1]] مرتين = 1، والـ updater بس هو اللي بيبني على اللي قبله، فالنتيجة 2.
-- من React 18 ده في كل مكان، حتى [[setTimeout]] و promises.`,
+| السؤال | الجواب |
+|---|---|
+| كذا set في نفس الدالة؟ | رسمة واحدة بعد ما تخلص |
+| وفيها [[await]]؟ | رسمة للي قبله، ورسمة للي بعده |
+| المتغير بعد set؟ | زي ما هو، حتى بعد ثانيتين |
+| قيمة بعد دالة؟ | القيمة بتكسب |
+| الصفحة تتحدّث حالًا في نص الدالة؟ | [[flushSync]] من [[react-dom]]، ونادرًا ما تحتاجها |`,
           lines: [
-            R`event handler واحد (زي [[onClick]]) فيه كذا تحديث state، عشان نشوف React بيتعامل معاهم إزاي: كلهم بيتجمّعوا في render واحد بعد ما الـ handler يخلص، مش render مع كل [[setCount]].`,
-            R`بيقول لـ React «خلي count تبقى count + 1». و [[count]] هنا قيمة الـ render الحالي (لو 0 يبقى «خليها 1»)، ومش بيتغير جوه الـ handler مهما ناديت [[setCount]].`,
-            R`نفس الطلب بالظبط: لسه [[count]] بـ 0، فده «خليها 1» تاني مش 2. ده سبب إن تكرار [[setCount(count + 1)]] مبيزوّدش مرتين.`,
-            R`updater function: React بيحطها في الطابور ويناديها بنتيجة اللي قبلها، فبتاخد 1 وترجّع 2. النتيجة النهائية بعد الـ render الواحد 2، مش 3 ولا 1.`,
-            R`بيطبع القيمة القديمة (0)، لأن [[setCount]] مبيغيّرش المتغير فورًا: بيطلب render جديد، والقيمة الجديدة هتبان في الـ render الجاي بس.`,
-            R`قفلة الـ handler. هنا بس React بيعمل render واحد بكل التحديثات اللي اتجمعت.`,
-            R`من React 18 (مع [[createRoot]]) الـ batching شغال في أي حتة: جوه [[setTimeout]] و promises و native events كمان، فـ [[setA]] و [[setB]] بيعملوا render واحد. قبل كده كان بيتجمّع جوه React event handlers بس. ولو محتاج الـ DOM يتحدّث فورًا بين تحديثين في حالة نادرة، فيه [[flushSync]].`,
+            R`هات [[useState]] من React بالاسم.`,
+            R`سيرفر مزيّف: promise بتخلص بعد [[ms]].`,
+            R`الـ component.`,
+            R`اللي اتبعت ولسه مرجعش.`,
+            R`اللي وصل.`,
+            R`[[async]] عشان نقدر نستنى جواها.`,
+            R`زوّد واحد على آخر قيمة. دي الرسمة الأولى.`,
+            R`الدالة وقفت، والشاشة اترسمت والمستخدم يقدر يدوس تاني.`,
+            R`نقّص من آخر قيمة، مش من قيمة الدوسة.`,
+            R`مع اللي قبله في نفس الرسمة، فالرقمين بيتغيروا سوا.`,
+            R`قفلة [[handleSend]].`,
+            R`زرار واحد بيعرض العدّادين.`,
+            R`قفلة [[App]].`
           ],
-          sol: R`Render واحد، والقيمة النهائية 2 (مش 3)، والـ console بيطبع 0. (ده نفس مثال درس useState في المستوى الأول.) في Strict Mode هتشوف «render» مرتين، بس ده نفس الـ render متنادي مرتين للكشف، مش تلاتة.`
+          practice: [
+            { lvl: "سريع", t: R`**اقرا وتوقّع:** [[n]] بصفر قبل كل زرار. لكل زرار: القيمة في الآخر كام؟ وكام رسمة؟ (من قسم ٢ و ٣)
+
+~~~jsx
+function handleA() { setN(n + 1); setN(n + 1); setN(x => x + 1) }
+function handleB() { setN(x => x + 10); setN(n + 3); setN(x => x * 2) }
+async function handleC() { setN(n + 1); await wait(200); setN(x => x + 1); setDone(true) }
+~~~`,
+              done: R`٦ أرقام، وكل رقم معاه خطوات الحساب.`,
+              sol: R`~~~react 130 App.jsx
+import { useState } from 'react'
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+export default function App() {
+  const [n, setN] = useState(0)
+  const [done, setDone] = useState(false)
+  console.log('رسمة:', n)
+
+  function handleA() { setN(n + 1); setN(n + 1); setN(x => x + 1) }
+  function handleB() { setN(x => x + 10); setN(n + 3); setN(x => x * 2) }
+  async function handleC() { setN(n + 1); await wait(200); setN(x => x + 1); setDone(true) }
+
+  return (
+    <main>
+      <h3>{n} {done && 'خلصت'}</h3>
+      <button onClick={handleA}>A</button> <button onClick={handleB}>B</button> <button onClick={handleC}>C</button>{' '}
+      <button onClick={() => { setN(0); setDone(false) }}>صفّر</button>
+    </main>
+  )
+}
+~~~
+
+| الزرار | الحساب | القيمة | الرسمات |
+|---|---|---|---|
+| A | خلّيها 1، خلّيها 1، زوّد 1 | 2 | 1 |
+| B | 10، خلّيها 3، اضرب في 2 | 6 | 1 |
+| C | 1، وبعد [[await]] زوّد 1 | 2 | 2 |
+
+- في C، [[setN]] و [[setDone]] اللي بعد [[await]] رسمة واحدة مش اتنين.
+- **الغلطة الشائعة:** تحسب B كده: 10 + 3 = 13. [[n + 3]] قيمة، و [[n]] في الصورة صفر.` },
+            { lvl: "تطبيق", t: R`**السجل بينسى:** ابعت لسلمى وكريم وهبة ورا بعض بسرعة. ٣ رسايل اتبعتت، والسجل فيه اسم واحد. صلّحه، والاسم يتسجّل بعد ما الرسالة توصل، مش قبلها. (من قسم ١ و ٣)`,
+              done: R`٣ دوسات سريعة، و ٣ أسامي بترتيب الدوس.`,
+              work: { react: true, h: 240, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const people = ['سلمى', 'كريم', 'هبة']
+const sendReminder = () => new Promise(resolve => setTimeout(resolve, 500))
+
+function SentList({ names }) {
+  return <ol id="sent">{names.map(name => <li key={name}>{name}</li>)}</ol>
+}
+
+export default function App() {
+  const [sent, setSent] = useState([])
+
+  async function handleSend(name) {
+    await sendReminder(name)
+    setSent([...sent, name])
+  }
+
+  return (
+    <main>
+      {people.map(name => <button key={name} onClick={() => handleSend(name)}>{name}</button>)}
+      <h3>اتبعتلهم:</h3>
+      <SentList names={sent} />
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`٣ دوسات سريعة: السجل فيه الـ ٣ بالترتيب`, run: R`const b = $$('button'); if (b.length < 3) return false; for (const x of b.slice(0, 3)) await click(x); await until(() => $$('#sent li').length === 3, 2500); return $$('#sent li').map(x => x.textContent.trim()).join() === 'سلمى,كريم,هبة'` },
+                  { say: R`الاسم مبيتسجّلش قبل ما الرسالة توصل`, run: R`if ($$('button').length < 3) return false; await click($$('button')[1]); await wait(60); if ($$('#sent li').length) return false; return await until(() => $$('#sent li').length === 1 && text('#sent').includes('كريم'), 2500)` },
+                  { say: R`الـ array بتاعة الرسمة اللي فاتت محدش كتب فيها`, run: R`const list = () => made('App').find(x => x.name === 'SentList'); if ($$('button').length < 3 || !list() || !Array.isArray(list().props.names)) return false; await click($$('button')[0]); if (!await until(() => $$('#sent li').length === 1, 2500)) return false; const old = list().props.names, before = JSON.stringify(old); await click($$('button')[1]); if (!await until(() => $$('#sent li').length === 2, 2500)) return false; return JSON.stringify(old) === before && list().props.names !== old` }
+                ],
+                bad: [
+                  { why: "سجّل قبل ما يبعت: الاسم بيظهر والرسالة لسه", code: R`import { useState } from 'react'
+const people = ['سلمى', 'كريم', 'هبة']
+const sendReminder = () => new Promise(resolve => setTimeout(resolve, 500))
+function SentList({ names }) { return <ol id="sent">{names.map(name => <li key={name}>{name}</li>)}</ol> }
+export default function App() {
+  const [sent, setSent] = useState([])
+  async function handleSend(name) {
+    setSent([...sent, name])
+    await sendReminder(name)
+  }
+  return <main>{people.map(name => <button key={name} onClick={() => handleSend(name)}>{name}</button>)}<SentList names={sent} /></main>
+}` },
+                  { why: "خد نسخة قبل await: برضه من الصورة القديمة", code: R`import { useState } from 'react'
+const people = ['سلمى', 'كريم', 'هبة']
+const sendReminder = () => new Promise(resolve => setTimeout(resolve, 500))
+function SentList({ names }) { return <ol id="sent">{names.map(name => <li key={name}>{name}</li>)}</ol> }
+export default function App() {
+  const [sent, setSent] = useState([])
+  async function handleSend(name) {
+    const next = [...sent, name]
+    await sendReminder(name)
+    setSent(next)
+  }
+  return <main>{people.map(name => <button key={name} onClick={() => handleSend(name)}>{name}</button>)}<SentList names={sent} /></main>
+}` },
+                  { why: "كتب في القديمة وبعدها نسخها: الشاشة صح والرسمة اللي فاتت اتبوّظت", code: R`import { useState } from 'react'
+const people = ['سلمى', 'كريم', 'هبة']
+const sendReminder = () => new Promise(resolve => setTimeout(resolve, 500))
+function SentList({ names }) { return <ol id="sent">{names.map(name => <li key={name}>{name}</li>)}</ol> }
+export default function App() {
+  const [sent, setSent] = useState([])
+  async function handleSend(name) {
+    await sendReminder(name)
+    setSent(list => { list.push(name); return [...list] })
+  }
+  return <main>{people.map(name => <button key={name} onClick={() => handleSend(name)}>{name}</button>)}<SentList names={sent} /></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const people = ['سلمى', 'كريم', 'هبة']
+const sendReminder = () => new Promise(resolve => setTimeout(resolve, 500))
+function SentList({ names }) { return <ol id="sent">{names.map(name => <li key={name}>{name}</li>)}</ol> }
+export default function App() {
+  const [sent, setSent] = useState([])
+  function handleSend(name) {
+    sendReminder(name).then(() => setSent(old => old.concat(name)))
+  }
+  return <main>{people.map(name => <button key={name} onClick={() => handleSend(name)}>{name}</button>)}<h3>اتبعتلهم:</h3><SentList names={sent} /></main>
+}`] },
+              sol: R`~~~react 240 App.jsx
+import { useState } from 'react'
+
+const people = ['سلمى', 'كريم', 'هبة']
+const sendReminder = () => new Promise(resolve => setTimeout(resolve, 500))
+
+function SentList({ names }) {
+  return <ol id="sent">{names.map(name => <li key={name}>{name}</li>)}</ol>
+}
+
+export default function App() {
+  const [sent, setSent] = useState([])
+
+  async function handleSend(name) {
+    await sendReminder(name)
+    setSent(list => [...list, name])
+  }
+
+  return (
+    <main>
+      {people.map(name => <button key={name} onClick={() => handleSend(name)}>{name}</button>)}
+      <h3>اتبعتلهم:</h3>
+      <SentList names={sent} />
+    </main>
+  )
+}
+~~~
+
+- الـ ٣ دوال بدأوا و [[sent]] فاضية، فكل واحدة طلبت «خلّيها اسمي أنا بس»، وآخر واحدة كسبت.
+- الـ updater بياخد [[list]] بعد ما اللي قبله ضاف.
+- **[[list.push(name)]] جوه الـ updater** بيبان شغال، حتى مع StrictMode. بس بيكتب في array بتاعة رسمة فاتت، فأي حد محتفظ بيها (زرار «رجوع» مثلًا) هيلاقيها اتغيرت من تحته.` },
+            { lvl: "تطبيق", t: R`**شاشة بترمش:** دوس «النخيل»: بين «بنحمّل» والأسامي بتظهر «مفيش حجوزات» لحظة، وده غلط. صلّح الترتيب، وسيب [[rememberBranch]] شغالة. (من قسم ٢)`,
+              done: R`«بنحمّل» بتختفي والأسامي بتظهر في نفس اللحظة، و«ورد» لسه بتقول «مفيش حجوزات».`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`import { useState } from 'react'
+
+const data = { 'النخيل': ['سلمى', 'كريم'], 'ورد': [] }
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+async function getNames(branch) {
+  await wait(400)
+  return data[branch]
+}
+
+async function rememberBranch(branch) {
+  await wait(400)
+  console.log('اتحفظ:', branch)
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('')
+  const [names, setNames] = useState([])
+  const [isLoading, setIsLoading] = useState(false)
+
+  async function handleOpen(next) {
+    setBranch(next)
+    setNames([])
+    setIsLoading(true)
+    const found = await getNames(next)
+    setIsLoading(false)
+    await rememberBranch(next)
+    setNames(found)
+  }
+
+  const isEmpty = branch !== '' && !isLoading && names.length === 0
+  return (
+    <main>
+      <button onClick={() => handleOpen('النخيل')}>النخيل</button>{' '}
+      <button onClick={() => handleOpen('ورد')}>ورد</button>
+      {isLoading && <p>بنحمّل...</p>}
+      {isEmpty && <p>مفيش حجوزات</p>}
+      <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+    </main>
+  )
+}`,
+                checks: [
+                  { say: R`«النخيل»: «بنحمّل»، وبعدها الاسمين، من غير «مفيش حجوزات» في النص`, run: R`let flash = false; await click($$('button')[0]); const loading = text().includes('بنحمّل'); const ok = await until(() => { if (text().includes('مفيش حجوزات')) flash = true; return $$('li').length === 2 }, 3000); return loading && ok && !flash` },
+                  { say: R`والأسامي مبتظهرش و«بنحمّل» لسه مكتوبة`, run: R`let both = false; await click($$('button')[0]); const ok = await until(() => { if ($$('li').length && text().includes('بنحمّل')) both = true; return $$('li').length === 2 && !text().includes('بنحمّل') }, 3000); return ok && !both` },
+                  { say: R`«ورد»: «بنحمّل»، وبعدها «مفيش حجوزات»`, run: R`await click($$('button')[1]); if (!text().includes('بنحمّل') || text().includes('مفيش حجوزات')) return false; return await until(() => text().includes('مفيش حجوزات') && !text().includes('بنحمّل'), 3000)` },
+                  { say: R`والفرع لسه بيتحفظ`, run: R`await click($$('button')[0]); return await until(() => logs().some(l => l.includes('اتحفظ') && l.includes('النخيل')), 3000)` }
+                ],
+                bad: [
+                  { why: "الأسامي قبل await، و«بنحمّل» بعده: الاتنين مع بعض", code: R`import { useState } from 'react'
+const data = { 'النخيل': ['سلمى', 'كريم'], 'ورد': [] }
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+async function getNames(branch) { await wait(400); return data[branch] }
+async function rememberBranch(branch) { await wait(400); console.log('اتحفظ:', branch) }
+export default function App() {
+  const [branch, setBranch] = useState('')
+  const [names, setNames] = useState([])
+  const [isLoading, setIsLoading] = useState(false)
+  async function handleOpen(next) {
+    setBranch(next); setNames([]); setIsLoading(true)
+    const found = await getNames(next)
+    setNames(found)
+    await rememberBranch(next)
+    setIsLoading(false)
+  }
+  const isEmpty = branch !== '' && !isLoading && names.length === 0
+  return <main><button onClick={() => handleOpen('النخيل')}>النخيل</button><button onClick={() => handleOpen('ورد')}>ورد</button>{isLoading && <p>بنحمّل...</p>}{isEmpty && <p>مفيش حجوزات</p>}<ul>{names.map(name => <li key={name}>{name}</li>)}</ul></main>
+}` },
+                  { why: "شال رسالة «مفيش حجوزات» بدل ما يصلّح الترتيب", code: R`import { useState } from 'react'
+const data = { 'النخيل': ['سلمى', 'كريم'], 'ورد': [] }
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+async function getNames(branch) { await wait(400); return data[branch] }
+async function rememberBranch(branch) { await wait(400); console.log('اتحفظ:', branch) }
+export default function App() {
+  const [names, setNames] = useState([])
+  const [isLoading, setIsLoading] = useState(false)
+  async function handleOpen(next) {
+    setNames([]); setIsLoading(true)
+    const found = await getNames(next)
+    setIsLoading(false)
+    await rememberBranch(next)
+    setNames(found)
+  }
+  return <main><button onClick={() => handleOpen('النخيل')}>النخيل</button><button onClick={() => handleOpen('ورد')}>ورد</button>{isLoading && <p>بنحمّل...</p>}<ul>{names.map(name => <li key={name}>{name}</li>)}</ul></main>
+}` },
+                  { why: "شال حفظ الفرع", code: R`import { useState } from 'react'
+const data = { 'النخيل': ['سلمى', 'كريم'], 'ورد': [] }
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+async function getNames(branch) { await wait(400); return data[branch] }
+export default function App() {
+  const [branch, setBranch] = useState('')
+  const [names, setNames] = useState([])
+  const [isLoading, setIsLoading] = useState(false)
+  async function handleOpen(next) {
+    setBranch(next); setNames([]); setIsLoading(true)
+    const found = await getNames(next)
+    setIsLoading(false); setNames(found)
+  }
+  const isEmpty = branch !== '' && !isLoading && names.length === 0
+  return <main><button onClick={() => handleOpen('النخيل')}>النخيل</button><button onClick={() => handleOpen('ورد')}>ورد</button>{isLoading && <p>بنحمّل...</p>}{isEmpty && <p>مفيش حجوزات</p>}<ul>{names.map(name => <li key={name}>{name}</li>)}</ul></main>
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+const data = { 'النخيل': ['سلمى', 'كريم'], 'ورد': [] }
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+async function getNames(branch) { await wait(400); return data[branch] }
+async function rememberBranch(branch) { await wait(400); console.log('اتحفظ:', branch) }
+export default function App() {
+  const [branch, setBranch] = useState('')
+  const [names, setNames] = useState([])
+  const [isLoading, setIsLoading] = useState(false)
+  async function handleOpen(next) {
+    setBranch(next); setNames([]); setIsLoading(true)
+    const [found] = await Promise.all([getNames(next), rememberBranch(next)])
+    setNames(found)
+    setIsLoading(false)
+  }
+  const isEmpty = branch !== '' && !isLoading && names.length === 0
+  return <main><button onClick={() => handleOpen('النخيل')}>النخيل</button><button onClick={() => handleOpen('ورد')}>ورد</button>{isLoading && <p>بنحمّل...</p>}{isEmpty && <p>مفيش حجوزات</p>}<ul>{names.map(name => <li key={name}>{name}</li>)}</ul></main>
+}`, R`import { useState } from 'react'
+const data = { 'النخيل': ['سلمى', 'كريم'], 'ورد': [] }
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+async function getNames(branch) { await wait(400); return data[branch] }
+async function rememberBranch(branch) { await wait(400); console.log('اتحفظ:', branch) }
+export default function App() {
+  const [view, setView] = useState({ status: 'idle', names: [] })
+  async function handleOpen(next) {
+    setView({ status: 'loading', names: [] })
+    const names = await getNames(next)
+    await rememberBranch(next)
+    setView({ status: 'done', names })
+  }
+  return <main><button onClick={() => handleOpen('النخيل')}>النخيل</button><button onClick={() => handleOpen('ورد')}>ورد</button>{view.status === 'loading' && <p>بنحمّل...</p>}{view.status === 'done' && view.names.length === 0 && <p>مفيش حجوزات</p>}<ul>{view.names.map(name => <li key={name}>{name}</li>)}</ul></main>
+}`] },
+              sol: R`~~~react 200 App.jsx
+import { useState } from 'react'
+
+const data = { 'النخيل': ['سلمى', 'كريم'], 'ورد': [] }
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+async function getNames(branch) {
+  await wait(400)
+  return data[branch]
+}
+
+async function rememberBranch(branch) {
+  await wait(400)
+  console.log('اتحفظ:', branch)
+}
+
+export default function App() {
+  const [branch, setBranch] = useState('')
+  const [names, setNames] = useState([])
+  const [isLoading, setIsLoading] = useState(false)
+
+  async function handleOpen(next) {
+    setBranch(next)
+    setNames([])
+    setIsLoading(true)
+    const found = await getNames(next)
+    setNames(found)
+    setIsLoading(false)
+    await rememberBranch(next)
+  }
+
+  const isEmpty = branch !== '' && !isLoading && names.length === 0
+  return (
+    <main>
+      <button onClick={() => handleOpen('النخيل')}>النخيل</button>{' '}
+      <button onClick={() => handleOpen('ورد')}>ورد</button>
+      {isLoading && <p>بنحمّل...</p>}
+      {isEmpty && <p>مفيش حجوزات</p>}
+      <ul>{names.map(name => <li key={name}>{name}</li>)}</ul>
+    </main>
+  )
+}
+~~~
+
+- الاتنين set بقوا ورا بعض من غير [[await]] بينهم، فرسمة واحدة. ترتيبهم مع بعض مش بيفرق.
+- الحفظ اتأخر لبعدهم: المستخدم مش محتاج يستناه.
+- **القاعدة:** كل set بيوصفوا نفس اللحظة يتكتبوا جنب بعض.
+- **الناقص:** لو دوست «النخيل» وبعدها «ورد» بسرعة، اللي يوصل آخر يكسب. ده سباق، وحله في وحدة الـ fetch.` },
+            { lvl: "سريع", t: R`**راجع كود الـ AI:** طلبت «اطبع العدد بعد ما يزيد»، ورجّعلك ده وقال «[[setCount]] ‏async، فلازم await». هيطبع كام أول دوسة؟ وإيه الغلط في الجملة؟ واكتبها صح. (من قسم ١)
+
+~~~jsx
+async function handleClick() {
+  await setCount(count + 1)
+  console.log(count)
+}
+~~~`,
+              done: R`قلت الرقم والسبب، ونسختك بتطبع 1 من أول دوسة.`,
+              sol: R`هيطبع 0 والشاشة عليها 1.
+
+~~~react 100 App.jsx
+import { useState } from 'react'
+
+export default function App() {
+  const [count, setCount] = useState(0)
+
+  function handleClick() {
+    const next = count + 1
+    setCount(next)
+    console.log(next)
+  }
+
+  return <button onClick={handleClick}>{count}</button>
+}
+~~~
+
+- [[setCount]] بترجّع [[undefined]]، مش promise. [[await]] هنا بتأخر السطر اللي بعدها لحظة، بس.
+- حتى لو React رسمت في اللحظة دي، [[count]] بتاعة الدالة دي ثابتة على رسمتها.
+- **الغلطة:** تزوّد الـ timeout وتقول «لسه مخلصتش». جرّبناها فوق بثانيتين، ولسه القديم.` },
+            { lvl: "تحدي", t: R`**اكتب الطابور بنفسك:** كمّل [[getFinalState]]: بتاخد القيمة الحالية و array طلبات، كل طلب قيمة أو دالة، وترجّع اللي React هترسمه. (تمرين من الوثائق، من قسم ٣)`,
+              done: R`الـ ٣ حالات بتقول «صح».`,
+              work: { react: true, h: 200, file: "App.jsx",
+                start: R`export function getFinalState(base, queue) {
+  let state = base
+  // امشي على الطلبات بالترتيب
+  return state
+}
+
+const plusOne = n => n + 1
+const cases = [
+  { base: 0, queue: [plusOne, plusOne, plusOne], want: 3 },
+  { base: 0, queue: [5, plusOne], want: 6 },
+  { base: 0, queue: [5, plusOne, 42], want: 42 },
+]
+
+export default function App() {
+  return (
+    <ul>
+      {cases.map((c, i) => {
+        const got = getFinalState(c.base, c.queue)
+        return <li key={i}>طلعت {got}، والمطلوب {c.want}: {got === c.want ? 'صح' : 'لأ'}</li>
+      })}
+    </ul>
+  )
+}`,
+                checks: [
+                  { say: R`الـ ٣ حالات اللي في الصفحة صح`, run: R`return $$('li').length === 3 && $$('li').every(li => li.textContent.includes('صح'))` },
+                  { say: R`قيمة بعد دالة بترمي اللي قبلها، وطابور فاضي بيرجّع القيمة زي ما هي`, run: R`const f = exports().getFinalState; return f(7, []) === 7 && f(1, [n => n * 10, 4, n => n - 1]) === 3 && f(2, [n => n + 1, n => n * 10]) === 30` },
+                  { say: R`شغالة مع نص و [[false]] وصفر، مش أرقام بس`, run: R`const f = exports().getFinalState; return f('كشف', ['تنضيف', s => s + '!']) === 'تنضيف!' && f(true, [false]) === false && f(5, [0]) === 0 && f(true, [open => !open, open => !open, open => !open]) === false` },
+                  { say: R`الطلبات اللي اتبعتت لسه زي ما هي (دالة نقية)`, run: R`const f = exports().getFinalState, up = n => n + 1, q = [5, up, 1]; const a = f(0, q), b = f(0, q); return a === 1 && b === 1 && q.length === 3 && q[0] === 5 && q[1] === up && q[2] === 1` }
+                ],
+                bad: [
+                  { why: "آخر طلب بس", code: R`export function getFinalState(base, queue) {
+  const last = queue[queue.length - 1]
+  return typeof last === 'function' ? last(base) : last ?? base
+}
+const plusOne = n => n + 1
+const cases = [{ base: 0, queue: [plusOne, plusOne, plusOne], want: 3 }, { base: 0, queue: [5, plusOne], want: 6 }, { base: 0, queue: [5, plusOne, 42], want: 42 }]
+export default function App() {
+  return <ul>{cases.map((c, i) => { const got = getFinalState(c.base, c.queue); return <li key={i}>طلعت {got}: {got === c.want ? 'صح' : 'لأ'}</li> })}</ul>
+}` },
+                  { why: "بيفرّغ الطابور بـ shift", code: R`export function getFinalState(base, queue) {
+  let state = base
+  while (queue.length) { const update = queue.shift(); state = typeof update === 'function' ? update(state) : update }
+  return state
+}
+const plusOne = n => n + 1
+const cases = [{ base: 0, queue: [plusOne, plusOne, plusOne], want: 3 }, { base: 0, queue: [5, plusOne], want: 6 }, { base: 0, queue: [5, plusOne, 42], want: 42 }]
+export default function App() {
+  return <ul>{cases.map((c, i) => { const got = getFinalState(c.base, c.queue); return <li key={i}>طلعت {got}: {got === c.want ? 'صح' : 'لأ'}</li> })}</ul>
+}` },
+                  { why: "if (typeof === 'number') بس: بيقع مع النص و false", code: R`export function getFinalState(base, queue) {
+  let state = base
+  for (const update of queue) { if (typeof update === 'number') state = update; else if (typeof update === 'function') state = update(state) }
+  return state
+}
+const plusOne = n => n + 1
+const cases = [{ base: 0, queue: [plusOne, plusOne, plusOne], want: 3 }, { base: 0, queue: [5, plusOne], want: 6 }, { base: 0, queue: [5, plusOne, 42], want: 42 }]
+export default function App() {
+  return <ul>{cases.map((c, i) => { const got = getFinalState(c.base, c.queue); return <li key={i}>طلعت {got}: {got === c.want ? 'صح' : 'لأ'}</li> })}</ul>
+}` }
+                ],
+                also: [R`export const getFinalState = (base, queue) =>
+  queue.reduce((state, update) => (update instanceof Function ? update(state) : update), base)
+const plusOne = n => n + 1
+const cases = [{ base: 0, queue: [plusOne, plusOne, plusOne], want: 3 }, { base: 0, queue: [5, plusOne], want: 6 }, { base: 0, queue: [5, plusOne, 42], want: 42 }]
+export default function App() {
+  return <ul>{cases.map((c, i) => { const got = getFinalState(c.base, c.queue); return <li key={i}>طلعت {got}: {got === c.want ? 'صح' : 'لأ'}</li> })}</ul>
+}`] },
+              sol: R`~~~react 200 App.jsx
+export function getFinalState(base, queue) {
+  let state = base
+  for (const update of queue) {
+    state = typeof update === 'function' ? update(state) : update
+  }
+  return state
+}
+
+const plusOne = n => n + 1
+const cases = [
+  { base: 0, queue: [plusOne, plusOne, plusOne], want: 3 },
+  { base: 0, queue: [5, plusOne], want: 6 },
+  { base: 0, queue: [5, plusOne, 42], want: 42 },
+]
+
+export default function App() {
+  return (
+    <ul>
+      {cases.map((c, i) => {
+        const got = getFinalState(c.base, c.queue)
+        return <li key={i}>طلعت {got}، والمطلوب {c.want}: {got === c.want ? 'صح' : 'لأ'}</li>
+      })}
+    </ul>
+  )
+}
+~~~
+
+- سطر واحد فيه القاعدة كلها: دالة؟ ناديها بآخر [[state]]. قيمة؟ استبدل.
+- **[[queue.shift()]]** بيفرّغ array مش بتاعتك: النداء التاني (StrictMode) هيلاقيها فاضية.
+- عشان كده لو عايز تخزّن **دالة** في الـ state لازم تلفّها: React هتناديها وتفتكرها updater.` }
+          ],
+          sol: R`رسمتين: ‎[[1 0]]‎ وبعدها ‎[[0 1]]‎ (وفي [[react-lab]] كل سطر مرتين). السطرين بعد [[await]] مفيش بينهم انتظار، فـ React بتجمعهم: «في السكة» و«وصل» بيتغيروا سوا.`,
+          ref: [{ t: "React: Queueing a Series of State Updates", url: "https://react.dev/learn/queueing-a-series-of-state-updates" }, { t: "React: State as a Snapshot", url: "https://react.dev/learn/state-as-a-snapshot" }, { t: "React: useState", url: "https://react.dev/reference/react/useState" }]
         },
         {
           cmd: "reconciliation",
