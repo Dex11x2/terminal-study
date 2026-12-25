@@ -4,6 +4,3185 @@ MORE("react", [
       t: "تصميم الـ state: أقل حاجة، وفي المكان الصح",
       l: 1,
       n: "هتاخد تصميم وتقسّمه، وتطلّع أقل state، وتحط كل واحدة عند صاحبها، وتبني من ده لعبة وصفحة كاملة.",
+      pre: [{ to: "react/useState", why: R`القيمة اللي الشاشة بتترسم منها` }, { to: "react/immutable updates", why: R`نسخة جديدة مع كل تعديل` }, { to: "react/controlled input", why: R`خانة قيمتها في الـ state` }],
+      goal: [
+        R`تلاقي أقرب أب محتاج القيمة، وتنقلها عنده من غير ما الشاشة تتغير.`,
+        R`تبص على أي [[useState]] وتقول: أصل ولا نسخة هتتأخر؟`,
+        R`تكتب undo كامل برقم و array.`,
+        R`تطلع من صورة تصميم لصفحة شغالة في ٥ خطوات، كل واحدة ليها commit.`,
+        R`تختار شكل بيانات يخلّي الحالات الغلط متتكتبش أصلًا.`
+      ],
+      projects: [
+        { lvl: "صغير", dir: "currency-box", t: R`محوّل عملات: تكتب في أي خانة، وتختار أي عملتين`,
+          what: R`خانتين، وجنب كل واحدة قايمة عملات، وبينهم زرار «بدّل العملتين». اكتب في أي خانة والتانية بتتحسب، وغيّر أي عملة واللي كتبته انت يفضل. الأرقام العربي مقبولة، والكلام بيطلّع رسالة. من درس «lifting state up».`,
+          done: R`10 دولار = 500 جنيه. وكتبت 1000.5 في التانية فالأولى بقت 20.01. وغيّرت الجنيه ليورو: 1000.5 مكانها، والأولى 1100.55. و«بدّل» مرتين رجّعت كل حاجة.`,
+          sol: R`~~~react 460 App.tsx
+import { useState } from 'react'
+import './App.css'
+
+// أسعار متألّفة: الواحد بكام جنيه
+const currencies = [
+  { id: 'egp', name: 'جنيه', rate: 1 },
+  { id: 'usd', name: 'دولار', rate: 50 },
+  { id: 'eur', name: 'يورو', rate: 55 },
+  { id: 'sar', name: 'ريال', rate: 13.5 },
+]
+
+function toNumber(text: string) {
+  const clean = text
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace('٫', '.')
+    .trim()
+  return /^\d+\.?\d*$|^\.\d+$/.test(clean) ? Number(clean) : null
+}
+
+function convert(text: string, fromId: string, toId: string) {
+  const amount = toNumber(text)
+  if (amount === null) return ''
+  const rate = (id: string) => currencies.find((c) => c.id === id)!.rate
+  return String(Math.round(((amount * rate(fromId)) / rate(toId)) * 100) / 100)
+}
+
+type MoneyFieldProps = {
+  label: string
+  text: string
+  currencyId: string
+  isWrong: boolean
+  onTextChange: (text: string) => void
+  onCurrencyChange: (id: string) => void
+}
+
+function MoneyField({ label, text, currencyId, isWrong, onTextChange, onCurrencyChange }: MoneyFieldProps) {
+  return (
+    <div className="money">
+      <label htmlFor={label}>{label}</label>
+      <input
+        id={label}
+        inputMode="decimal"
+        maxLength={12}
+        value={text}
+        aria-invalid={isWrong}
+        onChange={(e) => onTextChange(e.target.value)}
+      />
+      <select aria-label={'عملة ' + label} value={currencyId} onChange={(e) => onCurrencyChange(e.target.value)}>
+        {currencies.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
+export default function App() {
+  const [fromId, setFromId] = useState('usd')
+  const [toId, setToId] = useState('egp')
+  const [typed, setTyped] = useState({ side: 'from', text: '1' })
+
+  const isFrom = typed.side === 'from'
+  const isWrong = typed.text.trim() !== '' && toNumber(typed.text) === null
+
+  return (
+    <main className="page">
+      <h1>محوّل العملات</h1>
+      <p className="note">اكتب في أنهي خانة. الأسعار هنا متألّفة.</p>
+      <MoneyField
+        label="معاك"
+        text={isFrom ? typed.text : convert(typed.text, toId, fromId)}
+        currencyId={fromId}
+        isWrong={isFrom && isWrong}
+        onTextChange={(text) => setTyped({ side: 'from', text })}
+        onCurrencyChange={setFromId}
+      />
+      <button
+        className="button swap"
+        onClick={() => {
+          setFromId(toId)
+          setToId(fromId)
+        }}
+      >
+        بدّل العملتين
+      </button>
+      <MoneyField
+        label="تاخد"
+        text={isFrom ? convert(typed.text, fromId, toId) : typed.text}
+        currencyId={toId}
+        isWrong={!isFrom && isWrong}
+        onTextChange={(text) => setTyped({ side: 'to', text })}
+        onCurrencyChange={setToId}
+      />
+      {isWrong && (
+        <p className="error" role="alert">
+          اكتب رقم، زي 12.5
+        </p>
+      )}
+    </main>
+  )
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 460px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 4px; }
+.page input, .page select, .page textarea, .page button { font: inherit; color: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.note { color: #47606a; margin: 0 0 18px; }
+.button { background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.money { display: grid; grid-template-columns: 2fr 1fr; gap: 6px 10px; border: 1px solid #e6dcc8; border-radius: 6px 22px 6px 22px; background: #fffdf8; padding: 16px; }
+.money label { grid-column: 1 / -1; font-weight: 700; }
+.money input, .money select { min-width: 0; border: 1px solid #b9a77f; border-radius: 8px; background: #fff; padding: 8px 12px; }
+.money input { font-size: 24px; font-weight: 800; }
+.money input[aria-invalid='true'] { border-color: #b3261e; }
+.swap { display: block; margin: 12px auto; }
+.error { color: #b3261e; font-weight: 700; margin: 10px 0 0; }
+~~~
+
+**ليه كده:**
+
+- **٣ states: عملتين، و [[typed]].** [[typed]] فيها اللي اتكتب **وفين**. الخانة التانية مبتتخزنش، بتتحسب في كل رسمة.
+- **[[side]] مش رفاهية.** غيّر عملة: أنهي رقم يفضل؟ اللي كتبه المستخدم. من غير [[side]] مش هتعرف مين فيهم.
+- **الخانة اللي بتكتب فيها بتاخد نصك زي ما هو،** مش ناتج حساب. لو رجّعتلها رقم، «1.» هتبقى «1» والنقطة هتتاكل وانت بتكتب.
+- **[[MoneyField]] واحدة مرتين،** ومفيهاش state. الفرق كله في الـ props.
+
+**الغلطات اللي هتقابلك:** تعمل [[amountFrom]] و [[amountTo]] وتحدّث الاتنين في كل دالة: ٤ دوال، وأي واحدة تنساها بتكدب. وتقرّب الناتج وتخزّنه، وتحسب منه تاني: كل تبديلة بتضيّع شوية قروش. هنا «بدّل» مرتين بترجّع 1100.55 بالظبط، لأن الحساب دايمًا من اللي اتكتب.
+
+**اتجرّب:** في Chrome على Vite (dev و build)، ومنها [[٢٫٥]] و [[abc]] و [[1.]] ونفس العملة في الناحيتين. و [[tsc]] و ESLint نضاف، و 320 من غير scroll أفقي.` },
+        { lvl: "صغير", dir: "bulk-pick", t: R`علّم على كذا حجز، والغيهم مرة واحدة`,
+          what: R`٥ حجوزات، وجنب كل واحد علامة. بحث، وزرار «علّم الظاهرين»، وشريط تحت بيقول كام متعلّم وبكام، ومعاه «الغي المتعلّم». وبعد الإلغاء «رجّعهم». من درس «derived state»، وفكرة الرجوع من «لعبة tic-tac-toe».`,
+          done: R`علّمت سلمى وكريم: «متعلّم 2، بـ 750 جنيه». بحثت عن «تنضيف» وعلّمت الظاهرين: 3 بـ 1200، منهم 1 مش ظاهرين. الغيت ورجّعتهم: الخمسة مكانهم.`,
+          sol: R`~~~react 520 App.tsx
+import { useState } from 'react'
+import './App.css'
+
+type Booking = { id: number; name: string; service: string; price: number }
+
+const first: Booking[] = [
+  { id: 41, name: 'سلمى', service: 'كشف', price: 300 },
+  { id: 42, name: 'كريم', service: 'تنضيف', price: 450 },
+  { id: 43, name: 'هبة', service: 'كشف', price: 300 },
+  { id: 44, name: 'يوسف', service: 'أشعة', price: 200 },
+  { id: 45, name: 'نور', service: 'تنضيف', price: 450 },
+]
+
+function simplify(text: string) {
+  return text.replace(/[أإآ]/g, 'ا').trim()
+}
+
+export default function App() {
+  const [list, setList] = useState(first)
+  const [pickedIds, setPickedIds] = useState<number[]>([])
+  const [search, setSearch] = useState('')
+  const [before, setBefore] = useState<Booking[] | null>(null)
+
+  const shown = list.filter((b) => simplify(b.name + ' ' + b.service).includes(simplify(search)))
+  const picked = list.filter((b) => pickedIds.includes(b.id))
+  const total = picked.reduce((sum, b) => sum + b.price, 0)
+  const isAllPicked = shown.length > 0 && shown.every((b) => pickedIds.includes(b.id))
+  const hiddenCount = picked.filter((b) => !shown.includes(b)).length
+
+  function handlePick(id: number) {
+    setPickedIds(pickedIds.includes(id) ? pickedIds.filter((x) => x !== id) : [...pickedIds, id])
+  }
+
+  function handlePickShown() {
+    const shownIds = shown.map((b) => b.id)
+    const rest = pickedIds.filter((id) => !shownIds.includes(id))
+    setPickedIds(isAllPicked ? rest : [...rest, ...shownIds])
+  }
+
+  function handleCancel() {
+    setBefore(list)
+    setList(list.filter((b) => !pickedIds.includes(b.id)))
+    setPickedIds([])
+  }
+
+  function handleRestore() {
+    if (before) setList(before)
+    setBefore(null)
+  }
+
+  return (
+    <main className="page">
+      <h1>حجوزات بكرة</h1>
+      <p className="note">علّم على كذا حجز، والغيهم مرة واحدة.</p>
+      <div className="tools">
+        <input aria-label="بحث" placeholder="اسم أو خدمة" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <button className="button" disabled={shown.length === 0} onClick={handlePickShown}>
+          {isAllPicked ? 'شيل العلامة عن' : 'علّم'} الظاهرين ({shown.length})
+        </button>
+      </div>
+
+      {shown.length === 0 && <p className="note">{list.length === 0 ? 'مفيش حجوزات.' : 'مفيش حجز بالكلام ده.'}</p>}
+      <ul className="list">
+        {shown.map((b) => (
+          <li key={b.id}>
+            <label>
+              <input type="checkbox" checked={pickedIds.includes(b.id)} onChange={() => handlePick(b.id)} />
+              <span>
+                {b.name} <small>{b.service}</small>
+              </span>
+              <b>{b.price}</b>
+            </label>
+          </li>
+        ))}
+      </ul>
+
+      <div className="bar">
+        <p role="status">
+          {before && picked.length === 0
+            ? 'اتلغى ' + (before.length - list.length)
+            : 'متعلّم ' + picked.length + '، بـ ' + total + ' جنيه'}
+          {hiddenCount > 0 && '، منهم ' + hiddenCount + ' مش ظاهرين'}
+        </p>
+        {before && picked.length === 0 ? (
+          <button className="button" onClick={handleRestore}>
+            رجّعهم
+          </button>
+        ) : (
+          <button className="button strong" disabled={picked.length === 0} onClick={handleCancel}>
+            الغي المتعلّم
+          </button>
+        )}
+      </div>
+    </main>
+  )
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 4px; }
+.page input, .page select, .page textarea, .page button { font: inherit; color: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.note { color: #47606a; margin: 0 0 18px; }
+.button { background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.tools input { flex: 1; min-width: min(200px, 100%); border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 12px; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.list label { display: flex; gap: 12px; align-items: center; background: #fffdf8; border: 1px solid #e6dcc8; border-radius: 12px; padding: 10px 14px; cursor: pointer; }
+.list label:has(:checked) { background: #fdf3da; border-color: #ffc247; }
+.list input { flex: none; width: 20px; height: 20px; accent-color: #17323a; }
+.list span { flex: 1; min-width: 0; }
+.list small { display: block; color: #47606a; font-size: 14px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-top: 14px; padding: 12px 16px; border-radius: 0 0 30px 0; background: #17323a; color: #fff8e8; }
+.bar p { margin: 0; }
+.page .bar .button { color: #17323a; }
+~~~
+
+~~~text مين state، ومين محسوب
+list          state     الحجوزات
+pickedIds     state     أرقام المتعلّم بس، مش الحجوزات نفسها
+search        state     كلام البحث
+before        state     القايمة قبل آخر إلغاء، أو null
+shown         محسوبة    list بعد البحث
+picked        محسوبة    اللي رقمه في pickedIds
+total         محسوبة    مجموع picked
+isAllPicked   محسوبة    كل الظاهر متعلّم؟
+hiddenCount   محسوبة    متعلّم ومش ظاهر
+~~~
+
+**ليه كده:**
+
+- **البحث مبيلمسش العلامات.** وعشان محدش يلغي حاجة مش شايفها، الشريط بيقول «منهم 1 مش ظاهرين». الرقم ده خطر حقيقي في أي شاشة فيها بحث واختيار.
+- **«رجّعهم» سطر:** [[setList(before)]]. الإلغاء عمل array جديدة، فالقديمة لسه سليمة. نفس اللي حصل في اللعبة.
+- **الزرار بيغيّر كلامه من [[isAllPicked]]،** مش من state اسمها [[allPicked]] محدش هيفتكر يرجّعها لما تشيل علامة.
+
+**الغلطات اللي هتقابلك:** تحط [[isPicked]] جوه كل حجز. هتشتغل، بس العلامة مش معلومة عن الحجز، ولو بعته للسيرفر هتروح معاه. وتلغي [[shown]] بدل المتعلّم.
+
+**اتجرّب:** في Chrome (dev و build)، ومنها دبل كليك على «الغي»: مرة واحدة. و [[tsc]] و ESLint نضاف، و 320 من غير scroll أفقي.` },
+        { lvl: "متوسط", dir: "booking-details", t: R`قايمة حجوزات، وتفاصيل جنبها بتعدّل فيها`,
+          what: R`قايمة على جنب، وتفاصيل الحجز المفتوح على الجنب التاني: الاسم والخدمة وملحوظة و«دفع» و«الغي» و«اللي بعده». أي حرف في التفاصيل بيبان في القايمة وانت بتكتب. وفيه بحث. قبل الكود اكتب: كام state، ومين صاحبها؟ من دروس «derived state» و«lifting state up».`,
+          done: R`غيّرت «كريم» لـ «كريم سعيد»: القايمة وعنوان التفاصيل مع بعض. و«دفع» نقّصت عدد اللي مدفعوش. ولغيت المفتوح فاتفتح اللي بعده. وبحثت عن حاجة تانية: التفاصيل لسه مفتوحة، ومكتوب إنه مش ظاهر.`,
+          sol: R`~~~react 640 App.tsx
+import { useState } from 'react'
+import BookingDetails from './BookingDetails'
+import BookingList from './BookingList'
+import { firstBookings, type Booking } from './bookings'
+import './App.css'
+
+function simplify(text: string) {
+  return text.replace(/[أإآ]/g, 'ا').trim()
+}
+
+export default function App() {
+  const [bookings, setBookings] = useState(firstBookings)
+  const [openId, setOpenId] = useState<number | null>(null)
+  const [search, setSearch] = useState('')
+
+  const shown = bookings.filter((b) => simplify(b.name + ' ' + b.service).includes(simplify(search)))
+  const open = bookings.find((b) => b.id === openId)
+  const place = shown.findIndex((b) => b.id === openId)
+
+  function handleChange(changes: Partial<Booking>) {
+    setBookings(bookings.map((b) => (b.id === openId ? { ...b, ...changes } : b)))
+  }
+
+  function handleRemove() {
+    const next = shown[place + 1] ?? shown[place - 1]
+    setBookings(bookings.filter((b) => b.id !== openId))
+    setOpenId(next?.id ?? null)
+  }
+
+  return (
+    <main className="page">
+      <h1>حجوزات النهارده</h1>
+      <p className="note">عدّل في التفاصيل، وبص على القايمة.</p>
+      <div className="split">
+        <section className="side" aria-label="القايمة">
+          <input
+            aria-label="بحث"
+            placeholder="اسم أو خدمة"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <BookingList bookings={shown} openId={openId} onOpen={setOpenId} />
+        </section>
+        {open ? (
+          <BookingDetails
+            booking={open}
+            isHidden={place === -1}
+            nextId={shown[place + 1]?.id}
+            previousId={shown[place - 1]?.id}
+            onOpen={setOpenId}
+            onChange={handleChange}
+            onRemove={handleRemove}
+          />
+        ) : (
+          <p className="empty">اختار حجز من القايمة.</p>
+        )}
+      </div>
+    </main>
+  )
+}
+//// bookings.ts
+export type Booking = { id: number; name: string; service: string; time: string; note: string; isPaid: boolean }
+
+export const services = ['كشف', 'تنضيف', 'أشعة']
+
+export const firstBookings: Booking[] = [
+  { id: 1, name: 'سلمى', service: 'كشف', time: '5:00', note: '', isPaid: true },
+  { id: 2, name: 'كريم', service: 'تنضيف', time: '5:30', note: 'أول زيارة', isPaid: false },
+  { id: 3, name: 'هبة', service: 'أشعة', time: '6:15', note: '', isPaid: false },
+  { id: 4, name: 'يوسف', service: 'كشف', time: '7:00', note: 'هيتأخر شوية', isPaid: false },
+]
+//// BookingList.tsx
+import type { Booking } from './bookings'
+
+type BookingListProps = { bookings: Booking[]; openId: number | null; onOpen: (id: number) => void }
+
+export default function BookingList({ bookings, openId, onOpen }: BookingListProps) {
+  if (bookings.length === 0) return <p className="empty">مفيش حجوزات هنا.</p>
+
+  const unpaid = bookings.filter((b) => !b.isPaid).length
+  return (
+    <>
+      <ul>
+        {bookings.map((b) => (
+          <li key={b.id}>
+            <button className="row" aria-pressed={b.id === openId} onClick={() => onOpen(b.id)}>
+              <strong>{b.name.trim() || 'من غير اسم'}</strong>
+              <span>{b.time}</span>
+              <small>
+                {b.service}
+                {!b.isPaid && '، لسه مدفعش'}
+              </small>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p role="status">
+        الظاهر: {bookings.length}، لسه مدفعوش: {unpaid}
+      </p>
+    </>
+  )
+}
+//// BookingDetails.tsx
+import { services, type Booking } from './bookings'
+
+type BookingDetailsProps = {
+  booking: Booking
+  isHidden: boolean
+  nextId: number | undefined
+  previousId: number | undefined
+  onOpen: (id: number) => void
+  onChange: (changes: Partial<Booking>) => void
+  onRemove: () => void
+}
+
+export default function BookingDetails(props: BookingDetailsProps) {
+  const { booking, isHidden, nextId, previousId, onOpen, onChange, onRemove } = props
+
+  return (
+    <section className="details" aria-label="التفاصيل">
+      <h2>
+        {booking.name.trim() || 'من غير اسم'}، {booking.time}
+      </h2>
+      {isHidden && <p className="hint">مش ظاهر في القايمة بسبب البحث.</p>}
+      <label>
+        الاسم
+        <input value={booking.name} onChange={(e) => onChange({ name: e.target.value })} />
+      </label>
+      <label>
+        الخدمة
+        <select value={booking.service} onChange={(e) => onChange({ service: e.target.value })}>
+          {services.map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        ملحوظة
+        <textarea rows={2} value={booking.note} onChange={(e) => onChange({ note: e.target.value })} />
+      </label>
+      <div className="actions">
+        <button className="button strong" onClick={() => onChange({ isPaid: !booking.isPaid })}>
+          {booking.isPaid ? 'رجّعه «مدفعش»' : 'دفع'}
+        </button>
+        <button className="button" onClick={(e) => e.detail < 2 && onRemove()}>
+          الغي الحجز
+        </button>
+        <button
+          className="button"
+          disabled={previousId === undefined}
+          onClick={() => previousId !== undefined && onOpen(previousId)}
+        >
+          اللي قبله
+        </button>
+        <button
+          className="button"
+          disabled={nextId === undefined}
+          onClick={() => nextId !== undefined && onOpen(nextId)}
+        >
+          اللي بعده
+        </button>
+      </div>
+    </section>
+  )
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 860px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 4px; }
+.page input, .page select, .page textarea, .page button { font: inherit; color: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.note { color: #47606a; margin: 0 0 18px; }
+.button { background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 20px; align-items: start; }
+.side, .details { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.page input, .page select, .page textarea { width: 100%; border: 1px solid #b9a77f; border-radius: 8px; background: #fff; padding: 8px 12px; }
+.side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.row { width: 100%; display: grid; gap: 0 12px; grid-template-columns: 1fr auto; text-align: start; background: #fffdf8; border: 1px solid #e6dcc8; border-radius: 12px; padding: 10px 14px; cursor: pointer; }
+.row small { grid-column: 1 / -1; color: #47606a; font-size: 14px; }
+.row[aria-pressed='true'] { background: #17323a; border-color: #17323a; color: #ffd479; }
+.row[aria-pressed='true'] small { color: #c9d6d3; }
+.details { background: #fffdf8; border: 1px solid #e6dcc8; border-radius: 6px 22px 6px 22px; padding: 18px; }
+.details h2 { margin: 0; font-size: 20px; }
+.details label { display: grid; gap: 4px; font-weight: 700; }
+.details label > * { font-weight: 400; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.empty { margin: 0; text-align: center; border: 1px dashed #b9a77f; border-radius: 12px; padding: 24px; }
+.hint { margin: 0; background: #fdf3da; border-radius: 8px; padding: 6px 12px; }
+~~~
+
+~~~text الشجرة
+App               bookings، openId، search
+├── BookingList       مفيش state. العدد محسوب
+└── BookingDetails    مفيش state. بياخد حجز، وبيبعت [اللي اتغير]
+~~~
+
+**ليه كده:**
+
+- **[[openId]] مش [[openBooking]].** الحجز المفتوح بييجي بـ [[find]] من نفس القايمة، فكل حرف بيوصل للاتنين في نفس الرسمة.
+- **[[onChange({ name })]]** دالة واحدة لكل الخانات: التفاصيل بتقول إيه اللي اتغير، و [[App]] عارف في أنهي حجز.
+- **«اللي بعده» من القايمة الظاهرة،** لأن ده اللي المستخدم شايفه. [[place]] بتتحسب، ولو -1 يبقى المفتوح متفلتر، والتفاصيل بتقول كده بدل ما تتقفل وانت بتكتب.
+- **الإلغاء بيختار الجار الأول،** وبعدها يشيل. لو شلت الأول هتدوّر على جار واحد مش موجود.
+
+**الغلطات اللي هتقابلك:** نسخة من الحجز جوه التفاصيل بـ [[useState(booking)]]. دي بتنفع لو فيه زرار «احفظ»، ومعاها [[key={booking.id}]]. هنا التعديل فوري، فالنسخة هتخليهم يختلفوا. وتسيب الصف فاضي لما الاسم يتمسح: من هنا «من غير اسم».
+
+**اتجرّب:** في Chrome (dev و build): التعديل والبحث وإلغاء الكل واحد واحد، ودبل كليك على «الغي» بيشيل واحد. و [[tsc]] و ESLint نضاف، و 320 من غير scroll أفقي.` },
+        { lvl: "متوسط", dir: "service-tree", t: R`أقسام جوه أقسام: زوّد وشيل في أي عمق`,
+          what: R`شجرة خدمات: كل قسم ممكن يبقى تحته أقسام وخدمات. جنب كل واحد: عدد اللي تحته، و«زوّد»، و«شيل»، وسهم يقفل ويفتح. والشيل بياخد كل اللي تحته من الشاشة ومن الذاكرة. من درس «derived state»، قسم «شجرة جوه شجرة».`,
+          done: R`البداية 8 محفوظين. شيلت «علاج» بقوا 5. زوّدت «كشف أول» تحت «كشف» بقوا 6، وعدد «أسنان» بقى 2. وقفلت «أسنان» فاللي تحته اختفى والعدد زي ما هو.`,
+          sol: R`~~~react 520 App.tsx
+import { useState } from 'react'
+import TreeItem from './TreeItem'
+import { addChild, firstTree, removeNode, rootId } from './tree'
+import './App.css'
+
+export default function App() {
+  const [tree, setTree] = useState(firstTree)
+
+  return (
+    <main className="page">
+      <h1>خدمات وأقسام</h1>
+      <p className="note">قسم جوه قسم، لأي عمق. الشيل بياخد كل اللي تحته.</p>
+      <ul className="tree">
+        <TreeItem
+          id={rootId}
+          tree={tree}
+          onAdd={(parentId, name) => setTree(addChild(tree, parentId, name))}
+          onRemove={(id) => setTree(removeNode(tree, id))}
+        />
+      </ul>
+      <p className="saved" role="status">
+        محفوظ: {Object.keys(tree).length}
+      </p>
+    </main>
+  )
+}
+//// tree.ts
+export type TreeNode = { id: string; name: string; childIds: string[] }
+export type Tree = Record<string, TreeNode>
+
+export const rootId = 'root'
+
+export const firstTree: Tree = {
+  root: { id: 'root', name: 'خدمات الفرع', childIds: ['dental', 'salon'] },
+  dental: { id: 'dental', name: 'أسنان', childIds: ['check', 'care'] },
+  check: { id: 'check', name: 'كشف', childIds: [] },
+  care: { id: 'care', name: 'علاج', childIds: ['clean', 'fill'] },
+  clean: { id: 'clean', name: 'تنضيف', childIds: [] },
+  fill: { id: 'fill', name: 'حشو', childIds: [] },
+  salon: { id: 'salon', name: 'صالون', childIds: ['cut'] },
+  cut: { id: 'cut', name: 'قص', childIds: [] },
+}
+
+// العنصر وكل اللي تحته، في أي عمق
+export function familyOf(tree: Tree, id: string): string[] {
+  return [id, ...tree[id].childIds.flatMap((childId) => familyOf(tree, childId))]
+}
+
+export function addChild(tree: Tree, parentId: string, name: string): Tree {
+  const id = crypto.randomUUID()
+  const parent = tree[parentId]
+  return {
+    ...tree,
+    [id]: { id, name, childIds: [] },
+    [parentId]: { ...parent, childIds: [...parent.childIds, id] },
+  }
+}
+
+export function removeNode(tree: Tree, id: string): Tree {
+  const next = { ...tree }
+  for (const goneId of familyOf(tree, id)) delete next[goneId]
+  const parent = Object.values(next).find((node) => node.childIds.includes(id))
+  if (parent) next[parent.id] = { ...parent, childIds: parent.childIds.filter((childId) => childId !== id) }
+  return next
+}
+//// TreeItem.tsx
+import { useState, type SubmitEvent } from 'react'
+import { familyOf, rootId, type Tree } from './tree'
+
+type TreeItemProps = {
+  id: string
+  tree: Tree
+  onAdd: (parentId: string, name: string) => void
+  onRemove: (id: string) => void
+}
+
+export default function TreeItem({ id, tree, onAdd, onRemove }: TreeItemProps) {
+  const [isOpen, setIsOpen] = useState(true)
+  const [draft, setDraft] = useState<string | null>(null)
+  const { name, childIds } = tree[id]
+  const under = familyOf(tree, id).length - 1
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (draft === null || draft.trim() === '') return
+    onAdd(id, draft.trim())
+    setDraft(null)
+    setIsOpen(true)
+  }
+
+  return (
+    <li>
+      <div className="node">
+        {under > 0 && (
+          <button
+            className="toggle"
+            aria-expanded={isOpen}
+            aria-label={(isOpen ? 'اقفل ' : 'افتح ') + name}
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            {isOpen ? '▾' : '◂'}
+          </button>
+        )}
+        <strong>
+          {name} {under > 0 && <small>({under})</small>}
+        </strong>
+        <button className="button" aria-label={'زوّد تحت ' + name} onClick={() => setDraft(draft === null ? '' : null)}>
+          زوّد
+        </button>
+        {id !== rootId && (
+          <button className="button" aria-label={'شيل ' + name} onClick={(e) => e.detail < 2 && onRemove(id)}>
+            شيل
+          </button>
+        )}
+      </div>
+      {draft !== null && (
+        <form className="add" onSubmit={handleSubmit}>
+          <input
+            aria-label={'اسم جديد تحت ' + name}
+            autoFocus
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          <button className="button strong" disabled={draft.trim() === ''}>
+            احفظ
+          </button>
+        </form>
+      )}
+      {childIds.length > 0 && (
+        <ul hidden={!isOpen}>
+          {childIds.map((childId) => (
+            <TreeItem key={childId} id={childId} tree={tree} onAdd={onAdd} onRemove={onRemove} />
+          ))}
+        </ul>
+      )}
+    </li>
+  )
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 4px; }
+.page input, .page select, .page textarea, .page button { font: inherit; color: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.note { color: #47606a; margin: 0 0 18px; }
+.button { background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree ul { margin-inline-start: 14px; padding-inline-start: 14px; border-inline-start: 2px solid #e6dcc8; }
+.node { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 0; }
+.node strong { flex: 1; min-width: 110px; }
+.node small { color: #47606a; font-weight: 400; font-size: 14px; }
+.node .button { padding: 2px 10px; }
+.toggle { border: 0; background: none; width: 28px; cursor: pointer; }
+.add { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0; }
+.add input { flex: 1; min-width: min(150px, 100%); border: 1px solid #b9a77f; border-radius: 8px; padding: 6px 12px; }
+.saved { margin: 18px 0 0; background: #fdf3da; border-radius: 8px; padding: 8px 14px; }
+~~~
+
+**ليه كده:**
+
+- **الشجرة متسطّحة:** object بمفتاح لكل id، وكل واحد عارف أرقام أولاده. فالإضافة بتلمس الأب بس، مهما كان العمق.
+- **[[familyOf]] بتخدم مرتين:** العدد جنب الاسم، والشيل. دالة بتنادي نفسها على كل ابن، و [[flatMap]] بتلم الردود في array واحدة.
+- **الدوال التلاتة برّه React،** في [[tree.ts]]: بتاخد شجرة وترجّع شجرة. تقدر تختبرهم من غير شاشة.
+- **«مفتوح ولا مقفول» جوه [[TreeItem]]:** محدش غيره محتاجها. والأولاد [[hidden]] مش متشالين، فلو قفلت الأب وفتحته، اللي جواه بيرجع زي ما سبته.
+
+**الغلطات اللي هتقابلك:** تشيل العنصر من عند أبوه وتنسى اللي تحته: الشاشة صح و«محفوظ» بيزيد طول اليوم. وتقفل «زوّد» على قسم مقفول فالجديد ميبانش: من هنا [[setIsOpen(true)]]. ودبل كليك على «احفظ»: الفورم بيختفي، وزرار «شيل» بتاع الجديد بييجي مكانه، فالدوسة التانية كانت بتمسحه. مسكناها في التجربة، والحل [[e.detail < 2]].
+
+**اتجرّب:** في Chrome (dev و build)، واسم من ٤٠ حرف. و [[tsc]] و ESLint نضاف، و 320 من غير scroll أفقي.` },
+        { lvl: "كبير", dir: "dork", cont: true, t: R`«دورك»: شاشة حجز من تصميم، والحجز بيوصل للاستقبال`,
+          what: R`هتكمّل على فولدر [[dork]] من الوحدة اللي فاتت. حجز الموقع كان بيضيع: الطوابير جوه شاشة الاستقبال، والموقع مش شايفها. هتعمل حاجتين. الأولى: الطوابير تطلع لـ [[App]]، فالحجز يوصل للاستقبال، والتذكرة تعد لوحدها وهما بينادوا. والتانية: شاشة الحجز من التصميم اللي تحت، بخطوات «Thinking in React»: فروع ببحث وعدد المستنيين ووقت الانتظار. و commit لكل خطوة. من كل دروس الوحدة.`,
+          done: R`[[npm run check]] بيعدّي. حجزت في النخيل برقم 27: شاشة الاستقبال فيها «عيادة النخيل (4)»، وآخر صف منى. نادوا اتنين، ورجعت للموقع: قدّامك 2 من غير ما تعمل حاجة. واختيار الفرع من القايمة بيغيّر الخانة، والعكس. و [[git log --oneline]] فيه ٤ سطور جديدة.`,
+          ext: R`زوّد ترتيب «الأسرع الأول» للفروع: هتحتاج state؟ وعند مين؟ أو خلّي الاستقبال يبعت «دورك قرّب»، والتذكرة تنبّه. أو خلّي «فاضل 6 مواعيد» في كارت الفرع ينقص مع كل حجز: مين صاحب الرقم ده دلوقتي؟`,
+          sol: R`**التصميم، وهو شغال.** انزل لـ«احجز دورك»: اختار فرع من القايمة، وبعدها من الخانة، واحجز (أول محاولة بتفشل عن قصد). وبعدها افتح شاشة الاستقبال ونادي:
+
+~~~reactview 900 App.tsx
+import { useState } from 'react'
+import Footer from './components/Footer'
+import Header, { type Page } from './components/Header'
+import Landing from './components/Landing'
+import Reception from './components/Reception'
+import StatesPage from './components/StatesPage'
+import { firstDesks, type DeskData } from './queue'
+import './App.css'
+
+export default function App() {
+  const [page, setPage] = useState<Page>('site')
+  const [desks, setDesks] = useState(firstDesks)
+
+  function handleOpen(next: Page) {
+    setPage(next)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  function handleDeskChange(id: string, change: (desk: DeskData) => DeskData) {
+    setDesks((all) => ({ ...all, [id]: change(all[id]) }))
+  }
+
+  return (
+    <div className="page">
+      <Header page={page} onOpen={handleOpen} />
+      <main>
+        <div hidden={page !== 'site'}>
+          <Landing desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        <div hidden={page !== 'desk'}>
+          <Reception desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        {page === 'states' && <StatesPage />}
+      </main>
+      <Footer onOpen={handleOpen} />
+    </div>
+  )
+}
+//// App.css
+:root { --ink: #17323a; --soft: #47606a; --paper: #fffdf8; --line: #e6dcc8; --sun: #ffc247; --clay: #b85a12; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; }
+.page { font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: var(--ink); line-height: 1.6; }
+.page h1, .page h2, .page h3, .page p, .page ol { margin: 0; padding: 0; }
+.page a:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 24px; max-width: 1000px; margin: 0 auto; padding: 14px 24px; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 800; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.top nav a { color: var(--soft); text-decoration: none; padding: 6px 0; }
+.top nav a:hover { color: var(--ink); text-decoration: underline; }
+
+.hero { background: var(--ink); color: #fff8e8; border-radius: 0 0 90px 0; padding: 48px max(24px, calc((100% - 952px) / 2)); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 32px; align-items: center; }
+.hero h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.3; text-wrap: balance; }
+.hero div p { color: #c9d6d3; margin: 14px 0 22px; max-width: 42ch; }
+.cta { display: inline-block; background: var(--sun); color: var(--ink); font-weight: 800; text-decoration: none; border-radius: 10px; padding: 12px 26px; }
+.page .cta:focus-visible { outline-color: #fff; }
+
+.ticket { justify-self: center; background: var(--sun); color: var(--ink); text-align: center; padding: 22px 46px; border-inline: 9px dotted var(--ink); rotate: -4deg; }
+.ticket strong { display: block; font-size: 92px; line-height: 1.05; }
+
+.section { max-width: 952px; margin: 0 auto; padding: 44px 24px 0; }
+.section h2 { font-size: 27px; }
+.section-note { color: var(--soft); }
+.grid, .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 16px; }
+.section > .grid, .section > .steps { margin-top: 18px; }
+
+.steps { counter-reset: step; list-style: none; }
+.steps li { counter-increment: step; border-top: 3px solid var(--sun); padding-top: 12px; }
+.steps li::before { content: counter(step); font-size: 30px; font-weight: 800; color: var(--clay); line-height: 1.2; }
+.steps p { color: var(--soft); }
+
+.service, .branch { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.service h3, .branch h3 { font-size: 19px; }
+.about, .kind, .hours { color: var(--soft); }
+.meta { display: flex; justify-content: space-between; gap: 10px; border-top: 1px dashed #d9ccb2; padding-top: 10px; font-size: 15px; }
+.service.popular { border: 2px solid var(--clay); }
+.flag { justify-self: start; background: var(--clay); color: #fff; border-radius: 99px; padding: 1px 12px; font-size: 13px; }
+
+.track { height: 10px; background: #efe6d3; border-radius: 99px; overflow: hidden; }
+.fill { height: 100%; background: var(--clay); }
+.free { font-weight: 700; }
+.branch.full { background: #f3f4f3; }
+.branch.full .fill { background: var(--soft); }
+
+.bottom { margin-top: 56px; border-top: 1px solid var(--line); text-align: center; color: var(--soft); font-size: 14px; }
+.page .bottom p { padding: 22px; }
+
+.button { font: inherit; color: var(--ink); background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button:hover { background: #fdf3da; }
+.button.strong { background: var(--sun); border-color: var(--sun); font-weight: 800; }
+.button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffd479; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.page button:focus-visible, .page input:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.top nav { align-items: center; }
+
+.desk { max-width: 952px; margin: 0 auto; padding: 24px; display: grid; gap: 18px; }
+.desk h1 { font-size: 27px; }
+.desk h2 { font-size: 19px; }
+.desk-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 18px; }
+.now { background: var(--ink); color: #fff8e8; border-radius: 0 0 60px 0; padding: 24px; display: grid; gap: 16px; justify-items: center; align-content: center; text-align: center; }
+.now .ticket { rotate: none; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
+.booking-form { background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 18px; display: grid; gap: 12px; }
+.booking-form label { display: grid; gap: 4px; }
+.booking-form input, .edit input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.booking-form input[aria-invalid='true'] { border-color: #b3261e; }
+.booking-form .strong { justify-self: start; padding-inline: 32px; }
+.error { color: #b3261e; font-weight: 700; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filters p { margin-inline-start: auto; color: var(--soft); }
+.page .empty { text-align: center; border: 1px dashed #b9a77f; border-radius: 12px; padding: 24px; }
+
+.queue { list-style: none; display: grid; gap: 8px; }
+.queue li, .edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.queue li { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.queue li.arrived { background: #eef6ef; border-color: #a9cbb0; }
+.queue li p { flex: 1; min-width: 150px; overflow-wrap: anywhere; }
+.queue small { display: block; color: var(--soft); text-align: end; }
+.edit { flex: 1; }
+.edit input { flex: 1; min-width: 130px; width: auto; }
+
+.reception { overflow-wrap: anywhere; max-width: 1000px; margin: 0 auto; padding: 24px 0; }
+.reception > .filters, .notes { margin-inline: 24px; }
+.desk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.desk-head > p { color: var(--soft); margin-inline-end: auto; }
+.ask { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: #fdf3da; border: 1px solid var(--sun); border-radius: 12px; padding: 8px 14px; }
+.notes { display: grid; gap: 6px; }
+.notes textarea { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.notes textarea:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+
+.booking-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 12px; }
+.booking-form fieldset:disabled { opacity: 0.6; }
+.booking-form select, .booking-form textarea { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.booking-form textarea { resize: vertical; }
+.booking-form select:focus-visible, .booking-form textarea:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.booking-form [aria-invalid='true'] { border-color: #b3261e; }
+.field { display: grid; gap: 4px; }
+.hint { color: var(--soft); font-size: 14px; }
+.section .booking-form { max-width: 440px; margin-top: 18px; box-sizing: border-box; }
+.booked { justify-items: center; text-align: center; overflow-wrap: anywhere; }
+.booked .ticket { rotate: none; box-sizing: border-box; max-width: 100%; padding-inline: 24px; }
+
+.states { max-width: 1240px; margin: 0 auto; padding: 24px; }
+.states h2 { font-size: 19px; }
+.states-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 28px 18px; margin-top: 18px; }
+.states-grid .booking-form { margin-top: 8px; }
+.bottom .button { margin-bottom: 22px; }
+
+.book { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; align-items: start; margin-top: 18px; }
+.section .book .booking-form { max-width: none; margin-top: 12px; }
+.picker { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; }
+.picker legend { font-weight: 800; margin-bottom: 8px; padding: 0; }
+.picker > input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.picker ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.picker:disabled { opacity: 0.6; }
+.option { font: inherit; color: var(--ink); text-align: start; width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 12px 18px; cursor: pointer; }
+.option:hover { background: #fdf3da; }
+.option small { color: var(--soft); font-size: 14px; }
+.option[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffd479; }
+.option[aria-pressed='true'] small { color: #c9d6d3; }
+.option:disabled { cursor: not-allowed; }
+.option:disabled[aria-pressed='false'] { background: #f3f4f3; color: var(--soft); }
+.page .summary { background: #fdf3da; border-inline-start: 4px solid var(--sun); border-radius: 8px; padding: 10px 14px; font-weight: 700; }
+//// booking.ts
+export type Draft = { branchId: string; service: string; name: string; phone: string; note: string }
+export type Answer = { number: number; ahead: number | null } // null: مبقاش في الطابور
+export type Status = 'typing' | 'sending' | 'failed'
+
+export const emptyDraft: Draft = { branchId: '', service: '', name: '', phone: '', note: '' }
+
+const arabicDigits = '٠١٢٣٤٥٦٧٨٩'
+
+export function cleanPhone(text: string) {
+  return text
+    .replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)))
+    .replace(/[^\d+]/g, '')
+    .replace(/^(\+|00)20/, '0')
+}
+
+export function findErrors(draft: Draft) {
+  const errors: Partial<Draft> = {}
+  if (draft.branchId === '') errors.branchId = 'اختار الفرع'
+  if (draft.branchId !== '' && draft.service === '') errors.service = 'اختار الخدمة'
+  if (draft.name.trim() === '') errors.name = 'اكتب اسمك'
+  if (draft.phone.trim() === '') errors.phone = 'اكتب رقم موبايلك'
+  else if (!/^01\d{9}$/.test(cleanPhone(draft.phone))) errors.phone = 'اكتب 11 رقم بيبدأوا بـ 01'
+  return errors
+}
+
+export function focusField(form: HTMLFormElement, name: string) {
+  const field = form.elements.namedItem(name)
+  if (field instanceof HTMLElement) field.focus()
+}
+//// components/BookingForm.tsx
+import { useState, type SubmitEvent } from 'react'
+import { focusField } from '../booking'
+import TextField from './TextField'
+
+type BookingFormProps = { services: string[]; onBook: (service: string, name: string, phone: string) => void }
+
+export default function BookingForm({ services, onBook }: BookingFormProps) {
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [service, setService] = useState(services[0])
+  const [hasTried, setHasTried] = useState(false)
+
+  const cleanName = name.trim()
+  const isNameMissing = hasTried && cleanName === ''
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (cleanName === '') {
+      setHasTried(true)
+      focusField(e.currentTarget, 'name')
+      return
+    }
+    onBook(service, cleanName, phone.trim())
+    setName('')
+    setPhone('')
+    setHasTried(false)
+  }
+
+  return (
+    <form className="booking-form" onSubmit={handleSubmit}>
+      <h2>حجز جديد</h2>
+      <TextField
+        label="الاسم"
+        name="name"
+        value={name}
+        onChange={setName}
+        error={isNameMissing ? 'اكتب الاسم الأول' : undefined}
+      />
+      <TextField label="الموبايل (مش لازم)" name="phone" type="tel" value={phone} onChange={setPhone} />
+      <div className="filters">
+        {services.map((s) => (
+          <button key={s} type="button" className="button" aria-pressed={s === service} onClick={() => setService(s)}>
+            {s}
+          </button>
+        ))}
+      </div>
+      <button className="button strong">احجز</button>
+    </form>
+  )
+}
+//// components/BookingPanel.tsx
+import { useId, type SubmitEvent } from 'react'
+import { findErrors, type Answer, type Draft, type Status } from '../booking'
+import { branches, deskServices } from '../data'
+import SelectField from './SelectField'
+import TextField from './TextField'
+import Ticket from './Ticket'
+
+type BookingPanelProps = {
+  draft: Draft
+  hasTried: boolean
+  status: Status
+  answer: Answer | null
+  onChange: (changes: Partial<Draft>) => void
+  onSubmit: (e: SubmitEvent<HTMLFormElement>) => void
+  onAgain: () => void
+}
+
+export default function BookingPanel(props: BookingPanelProps) {
+  const { draft, hasTried, status, answer, onChange, onSubmit, onAgain } = props
+  const id = useId()
+  const branch = branches.find((b) => b.id === draft.branchId)
+  const errors = hasTried ? findErrors(draft) : {}
+
+  if (answer && answer.ahead === null) {
+    return (
+      <div className="booking-form booked">
+        <p id={id}>رقم {answer.number} مبقاش في الطابور: دوره عدّى أو اتلغى.</p>
+        <button className="button" aria-describedby={id} onClick={onAgain}>
+          حجز تاني
+        </button>
+      </div>
+    )
+  }
+
+  if (answer && answer.ahead !== null) {
+    return (
+      <div className="booking-form booked">
+        <Ticket number={answer.number} ahead={answer.ahead} place={branch?.name ?? ''} service={draft.service} />
+        <p id={id}>
+          حجزك تم يا {draft.name.trim()}. رقمك {answer.number}،{' '}
+          {answer.ahead === 0 ? 'ودورك دلوقتي' : 'وقدّامك ' + answer.ahead}.
+        </p>
+        <button className="button" autoFocus aria-describedby={id} onClick={onAgain}>
+          حجز تاني
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form className="booking-form" onSubmit={onSubmit} noValidate>
+      <fieldset disabled={status === 'sending'}>
+        <SelectField
+          label="الفرع"
+          name="branchId"
+          placeholder="اختار الفرع"
+          value={draft.branchId}
+          onChange={(branchId) => onChange({ branchId, service: '' })}
+          error={errors.branchId}
+          autoFocus={draft.name !== ''} // راجع من «حجز تاني»: اسمه لسه مكتوب
+        >
+          {branches.map((b) => (
+            <option key={b.id} value={b.id} disabled={b.booked === b.slots}>
+              {b.name}، {b.area}
+              {b.booked === b.slots && ' (اتملى النهارده)'}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label="الخدمة"
+          name="service"
+          placeholder={branch ? 'اختار الخدمة' : 'اختار الفرع الأول'}
+          value={draft.service}
+          onChange={(service) => onChange({ service })}
+          error={errors.service}
+          disabled={!branch}
+        >
+          {branch && deskServices[branch.id].map((s) => <option key={s}>{s}</option>)}
+        </SelectField>
+        <TextField
+          label="الاسم"
+          name="name"
+          value={draft.name}
+          onChange={(name) => onChange({ name })}
+          error={errors.name}
+          autoComplete="name"
+        />
+        <TextField
+          label="الموبايل"
+          name="phone"
+          type="tel"
+          value={draft.phone}
+          onChange={(phone) => onChange({ phone })}
+          error={errors.phone}
+          hint="هنكلمك عليه لما دورك يقرّب"
+          autoComplete="tel"
+        />
+        <TextField
+          label="ملحوظة (مش لازم)"
+          name="note"
+          isLong
+          value={draft.note}
+          onChange={(note) => onChange({ note })}
+        />
+        {status === 'failed' && (
+          <p className="error" role="alert">
+            النت قطع. اللي كتبته لسه هنا، ابعته تاني.
+          </p>
+        )}
+        <button key={status} className="button strong" autoFocus={status === 'failed'}>
+          {status === 'typing' && 'احجز'}
+          {status === 'sending' && 'بنبعت…'}
+          {status === 'failed' && 'ابعت تاني'}
+        </button>
+      </fieldset>
+    </form>
+  )
+}
+//// components/BookingRow.tsx
+import { useState, type SubmitEvent } from 'react'
+import type { Booking } from '../queue'
+
+type BookingRowProps = {
+  booking: Booking
+  canDelay: boolean
+  onArrive: () => void
+  onDelay: () => void
+  onCancel: () => void
+  onSave: (name: string, phone: string) => void
+}
+
+export default function BookingRow({ booking, canDelay, onArrive, onDelay, onCancel, onSave }: BookingRowProps) {
+  const [draft, setDraft] = useState<Booking['patient'] | null>(null)
+  const { number, service, hasArrived, patient } = booking
+
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (draft === null || draft.name.trim() === '') return
+    onSave(draft.name.trim(), draft.phone.trim())
+    setDraft(null)
+  }
+
+  if (draft !== null) {
+    return (
+      <li>
+        <form className="edit" onSubmit={handleSubmit}>
+          <b>#{number}</b>
+          <input aria-label="الاسم" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+          <input
+            aria-label="الموبايل"
+            type="tel"
+            dir="ltr"
+            value={draft.phone}
+            onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
+          />
+          <button className="button strong" disabled={draft.name.trim() === ''}>
+            احفظ
+          </button>
+          <button type="button" className="button" onClick={() => setDraft(null)}>
+            سيبه
+          </button>
+        </form>
+      </li>
+    )
+  }
+
+  return (
+    <li className={hasArrived ? 'arrived' : undefined}>
+      <b>#{number}</b>
+      <p>
+        {patient.name}، {service}
+        {patient.phone !== '' && <small dir="ltr">{patient.phone}</small>}
+      </p>
+      <button className="button" aria-pressed={hasArrived} onClick={onArrive}>
+        وصل
+      </button>
+      <button className="button" disabled={!canDelay} onClick={(e) => e.detail < 2 && onDelay()}>
+        أجّل
+      </button>
+      <button className="button" onClick={() => setDraft(patient)}>
+        عدّل
+      </button>
+      <button className="button" onClick={(e) => e.detail < 2 && onCancel()}>
+        الغي
+      </button>
+    </li>
+  )
+}
+//// components/BookVisit.tsx
+import { useState, type SubmitEvent } from 'react'
+import { cleanPhone, emptyDraft, findErrors, focusField, type Draft, type Status } from '../booking'
+import { aheadOf, type DeskData } from '../queue'
+import { sendBooking } from '../server'
+import BookingPanel from './BookingPanel'
+import BranchPicker from './BranchPicker'
+import VisitSummary from './VisitSummary'
+
+type BookVisitProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function BookVisit({ desks, onDeskChange }: BookVisitProps) {
+  const [draft, setDraft] = useState(emptyDraft)
+  const [hasTried, setHasTried] = useState(false)
+  const [status, setStatus] = useState<Status>('typing')
+  const [booked, setBooked] = useState<{ number: number; day: number } | null>(null)
+
+  const desk = desks[draft.branchId]
+  const answer = booked && { number: booked.number, ahead: aheadOf(desk, booked.day, booked.number) }
+
+  function handleChange(changes: Partial<Draft>) {
+    setDraft((old) => ({ ...old, ...changes }))
+    setStatus('typing')
+  }
+
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const [firstWrong] = Object.keys(findErrors(draft))
+    if (firstWrong) {
+      setHasTried(true)
+      focusField(e.currentTarget, firstWrong)
+      return
+    }
+
+    setStatus('sending')
+    try {
+      const number = await sendBooking(draft)
+      const patient = { name: draft.name.trim(), phone: cleanPhone(draft.phone) }
+      onDeskChange(draft.branchId, (old) => ({
+        ...old,
+        queue: [...old.queue, { number, service: draft.service, hasArrived: false, patient }],
+      }))
+      setBooked({ number, day: desk.day })
+      setStatus('typing')
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  function handleAgain() {
+    setDraft({ ...emptyDraft, name: draft.name, phone: draft.phone })
+    setHasTried(false)
+    setBooked(null)
+  }
+
+  return (
+    <div className="book">
+      <BranchPicker
+        desks={desks}
+        selectedId={draft.branchId}
+        isLocked={status === 'sending' || booked !== null}
+        onSelect={(branchId) => handleChange({ branchId, service: '' })}
+      />
+      <div>
+        {!booked && <VisitSummary desk={desk} />}
+        <BookingPanel
+          draft={draft}
+          hasTried={hasTried}
+          status={status}
+          answer={answer}
+          onChange={handleChange}
+          onSubmit={handleSubmit}
+          onAgain={handleAgain}
+        />
+      </div>
+    </div>
+  )
+}
+//// components/BranchCard.tsx
+import { hourText } from '../format'
+
+type BranchCardProps = {
+  name: string
+  kind: string
+  area: string
+  from: number
+  to: number
+  booked: number
+  slots: number
+}
+
+function slotsText(free: number) {
+  if (free === 0) return 'اتملى النهارده'
+  if (free === 1) return 'فاضل ميعاد واحد'
+  if (free === 2) return 'فاضل ميعادين'
+  return 'فاضل ' + free + (free <= 10 ? ' مواعيد' : ' ميعاد')
+}
+
+export default function BranchCard({ name, kind, area, from, to, booked, slots }: BranchCardProps) {
+  const free = slots - booked
+  return (
+    <article className={free === 0 ? 'branch full' : 'branch'}>
+      <p className="kind">
+        {kind} · {area}
+      </p>
+      <h3>{name}</h3>
+      <p className="hours">
+        {hourText(from)} لـ {hourText(to)}
+      </p>
+      <div className="track">
+        <div className="fill" style={{ width: (booked / slots) * 100 + '%' }} />
+      </div>
+      <p className="free">{slotsText(free)}</p>
+    </article>
+  )
+}
+//// components/BranchNotes.tsx
+import { useState } from 'react'
+
+type BranchNotesProps = { branchId: string; name: string }
+
+export default function BranchNotes({ branchId, name }: BranchNotesProps) {
+  const [notes, setNotes] = useState<Record<string, string>>({})
+
+  return (
+    <label className="notes">
+      ملحوظات {name} (بتفضل بعد «يوم جديد»)
+      <textarea
+        rows={3}
+        value={notes[branchId] ?? ''}
+        onChange={(e) => setNotes({ ...notes, [branchId]: e.target.value })}
+      />
+    </label>
+  )
+}
+//// components/BranchOption.tsx
+import { peopleText } from '../queue'
+
+type BranchOptionProps = {
+  name: string
+  about: string
+  ahead: number
+  isFull: boolean
+  isSelected: boolean
+  onSelect: () => void
+}
+
+export default function BranchOption({ name, about, ahead, isFull, isSelected, onSelect }: BranchOptionProps) {
+  return (
+    <li>
+      <button type="button" className="option" disabled={isFull} aria-pressed={isSelected} onClick={onSelect}>
+        <strong>{name}</strong>
+        <span>{isFull ? 'اتملى النهارده' : 'قدّامك ' + peopleText(ahead)}</span>
+        <small>{about}</small>
+      </button>
+    </li>
+  )
+}
+//// components/BranchPicker.tsx
+import { useState } from 'react'
+import { branches } from '../data'
+import { simplify } from '../format'
+import { lineOf, type DeskData } from '../queue'
+import BranchOption from './BranchOption'
+
+type BranchPickerProps = {
+  desks: Record<string, DeskData>
+  selectedId: string
+  isLocked: boolean
+  onSelect: (id: string) => void
+}
+
+export default function BranchPicker({ desks, selectedId, isLocked, onSelect }: BranchPickerProps) {
+  const [search, setSearch] = useState('')
+  const [onlyOpen, setOnlyOpen] = useState(false)
+
+  const shown = branches.filter((b) => {
+    const isFound = simplify(b.name + ' ' + b.kind + ' ' + b.area).includes(simplify(search))
+    return isFound && (!onlyOpen || b.booked < b.slots)
+  })
+
+  return (
+    <fieldset className="picker" disabled={isLocked}>
+      <legend>اختار فرع قريب</legend>
+      <input
+        type="search"
+        aria-label="دوّر على فرع"
+        placeholder="اسم، أو منطقة، أو تخصص"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      <label>
+        <input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} /> اللي فيه مكان بس
+      </label>
+      {shown.length === 0 && <p className="empty">مفيش فرع بالكلام ده.</p>}
+      <ul>
+        {shown.map((b) => (
+          <BranchOption
+            key={b.id}
+            name={b.name}
+            about={b.kind + '، ' + b.area}
+            ahead={lineOf(desks[b.id]).length}
+            isFull={b.booked === b.slots}
+            isSelected={b.id === selectedId}
+            onSelect={() => onSelect(b.id)}
+          />
+        ))}
+      </ul>
+    </fieldset>
+  )
+}
+//// components/Desk.tsx
+import { useState } from 'react'
+import { timeText } from '../format'
+import { callNext, delay, peopleText, type Booking, type DeskData } from '../queue'
+import { takeNumber } from '../server'
+import BookingForm from './BookingForm'
+import BookingRow from './BookingRow'
+import NewDay from './NewDay'
+import Ticket from './Ticket'
+
+const filters = [
+  { id: 'all', label: 'الكل' },
+  { id: 'arrived', label: 'وصلوا' },
+  { id: 'missing', label: 'لسه' },
+]
+
+type DeskProps = {
+  branchId: string
+  branchName: string
+  services: string[]
+  desk: DeskData
+  onChange: (change: (desk: DeskData) => DeskData) => void
+  onNewDay: () => void
+}
+
+export default function Desk({ branchId, branchName, services, desk, onChange, onNewDay }: DeskProps) {
+  const [filter, setFilter] = useState('all')
+  const [startedAt] = useState(() => new Date())
+
+  const { queue, current } = desk
+  const arrived = queue.filter((b) => b.hasArrived)
+  const missing = queue.filter((b) => !b.hasArrived)
+  const lists = [queue, arrived, missing]
+  const shown = lists[filters.findIndex((f) => f.id === filter)]
+
+  function changeQueue(change: (queue: Booking[]) => Booking[]) {
+    onChange((old) => ({ ...old, queue: change(old.queue) }))
+  }
+
+  function handleBook(service: string, name: string, phone: string) {
+    const booking = { number: takeNumber(branchId), service, hasArrived: false, patient: { name, phone } }
+    changeQueue((old) => [...old, booking])
+  }
+
+  function handleArrive(number: number) {
+    changeQueue((old) => old.map((b) => (b.number === number ? { ...b, hasArrived: !b.hasArrived } : b)))
+  }
+
+  function handleSavePatient(number: number, name: string, phone: string) {
+    changeQueue((old) => old.map((b) => (b.number === number ? { ...b, patient: { name, phone } } : b)))
+  }
+
+  return (
+    <section className="desk">
+      <div className="desk-head">
+        <h1>استقبال {branchName}</h1>
+        <p>اليوم بدأ {timeText(startedAt)}</p>
+        <NewDay waiting={queue.length} onStart={onNewDay} />
+      </div>
+
+      <div className="desk-top">
+        <div className="now">
+          {current ? (
+            <Ticket number={current.number} ahead={0} place={current.patient.name} service={current.service} />
+          ) : (
+            <p className="empty">لسه محدش اتنادى</p>
+          )}
+          <button
+            className="button strong"
+            disabled={arrived.length === 0}
+            onClick={(e) => e.detail < 2 && onChange(callNext)}
+          >
+            نادي اللي بعده
+          </button>
+          {queue.length > 0 && arrived.length === 0 && <p>مفيش حد وصل. علّم «وصل» الأول.</p>}
+        </div>
+        <BookingForm services={services} onBook={handleBook} />
+      </div>
+
+      <div className="filters">
+        {filters.map((f, i) => (
+          <button key={f.id} className="button" aria-pressed={f.id === filter} onClick={() => setFilter(f.id)}>
+            {f.label} ({lists[i].length})
+          </button>
+        ))}
+        <p role="status">في الطابور: {peopleText(queue.length)}</p>
+      </div>
+
+      {queue.length === 0 && <p className="empty">مفيش حجوزات. اليوم فاضي، احجز أول واحد من فوق.</p>}
+      {queue.length > 0 && shown.length === 0 && <p className="empty">مفيش حد في القايمة دي.</p>}
+
+      <ol className="queue">
+        {shown.map((b) => (
+          <BookingRow
+            key={b.number}
+            booking={b}
+            canDelay={filter === 'all' && b !== queue[queue.length - 1]}
+            onArrive={() => handleArrive(b.number)}
+            onDelay={() => changeQueue((old) => delay(old, b.number))}
+            onCancel={() => changeQueue((old) => old.filter((x) => x.number !== b.number))}
+            onSave={(name, phone) => handleSavePatient(b.number, name, phone)}
+          />
+        ))}
+      </ol>
+    </section>
+  )
+}
+//// components/Footer.tsx
+import type { Page } from './Header'
+
+export default function Footer({ onOpen }: { onOpen: (page: Page) => void }) {
+  return (
+    <footer className="bottom">
+      <p>دورك مشروع تعليمي. العيادات والصالونات والأسعار هنا مخترعة.</p>
+      <button className="button" onClick={() => onOpen('states')}>
+        حالات الفورم
+      </button>
+    </footer>
+  )
+}
+//// components/Header.tsx
+import Logo from './Logo'
+
+export type Page = 'site' | 'desk' | 'states'
+
+type HeaderProps = { page: Page; onOpen: (page: Page) => void }
+
+export default function Header({ page, onOpen }: HeaderProps) {
+  const isSite = page === 'site'
+  return (
+    <header className="top">
+      <p className="brand">
+        <Logo /> دورك
+      </p>
+      <nav aria-label="أقسام الصفحة">
+        {isSite && (
+          <>
+            <a href="#how">بيشتغل إزاي</a>
+            <a href="#services">الخدمات</a>
+            <a href="#branches">الفروع</a>
+            <a href="#book">احجز</a>
+          </>
+        )}
+        <button className="button" onClick={() => onOpen(isSite ? 'desk' : 'site')}>
+          {isSite ? 'شاشة الاستقبال' : 'ارجع للموقع'}
+        </button>
+      </nav>
+    </header>
+  )
+}
+//// components/Landing.tsx
+import { branches, services } from '../data'
+import type { DeskData } from '../queue'
+import BookVisit from './BookVisit'
+import BranchCard from './BranchCard'
+import Section from './Section'
+import ServiceCard from './ServiceCard'
+import Step from './Step'
+import Ticket from './Ticket'
+
+type LandingProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function Landing({ desks, onDeskChange }: LandingProps) {
+  return (
+    <>
+      <section className="hero">
+        <div>
+          <h1>استنى دورك في البيت، مش في العيادة</h1>
+          <p>دورك بيحجزلك رقم في عيادة أو صالون، ويوريك قدّامك كام واحد لحد ما تنزل.</p>
+          <a className="cta" href="#book">
+            احجز دورك
+          </a>
+        </div>
+        <Ticket label="مثال: تذكرة رقم 27" number={27} ahead={3} place="عيادة النخيل" service="كشف" />
+      </section>
+
+      <Section id="how" title="بيشتغل إزاي">
+        <ol className="steps">
+          <Step title="اختار الفرع والخدمة">بتشوف السعر والمدة قبل ما تحجز.</Step>
+          <Step title="خد رقمك">الرقم بيتحجز ليك من غير تليفونات.</Step>
+          <Step title="انزل لما يقرب">بنقولك قدّامك كام، فمتستناش هناك.</Step>
+        </ol>
+      </Section>
+
+      <Section id="services" title="خدمات بتتحجز كتير" note="الأسعار بتختلف من فرع لفرع">
+        <div className="grid">
+          {services.map((s) => (
+            <ServiceCard key={s.id} name={s.name} minutes={s.minutes} price={s.price} popular={s.isPopular}>
+              {s.about}
+            </ServiceCard>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="branches" title="الفروع">
+        <div className="grid">
+          {branches.map(({ id, ...branch }) => (
+            <BranchCard key={id} {...branch} />
+          ))}
+        </div>
+      </Section>
+
+      <Section id="book" title="احجز دورك" note="من البيت، ومن غير تليفون.">
+        <BookVisit desks={desks} onDeskChange={onDeskChange} />
+      </Section>
+    </>
+  )
+}
+//// components/Logo.tsx
+export default function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <path fill="#ffc247" d="M4 6h24v7a3 3 0 0 0 0 6v7H4v-7a3 3 0 0 0 0-6z" />
+      <path fill="none" stroke="#17323a" strokeWidth="2.6" strokeLinecap="round" d="M12 12v8M17 12v8M22 12v8" />
+    </svg>
+  )
+}
+//// components/NewDay.tsx
+import { useState } from 'react'
+import { peopleText } from '../queue'
+
+type NewDayProps = { waiting: number; onStart: () => void }
+
+export default function NewDay({ waiting, onStart }: NewDayProps) {
+  const [isAsking, setIsAsking] = useState(false)
+
+  return (
+    <>
+      <button className="button" disabled={isAsking} onClick={() => setIsAsking(true)}>
+        ابدأ يوم جديد
+      </button>
+      {isAsking && (
+        <div className="ask" role="group" aria-label="تأكيد يوم جديد">
+          <p role="alert">الطابور هيتمسح (فيه {peopleText(waiting)}). متأكد؟</p>
+          <button className="button strong" onClick={onStart}>
+            امسح وابدأ
+          </button>
+          <button className="button" onClick={() => setIsAsking(false)}>
+            سيبه
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+//// components/Reception.tsx
+import { useState } from 'react'
+import { branches, deskServices } from '../data'
+import type { DeskData } from '../queue'
+import { restartNumbers } from '../server'
+import BranchNotes from './BranchNotes'
+import Desk from './Desk'
+
+type ReceptionProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function Reception({ desks, onDeskChange }: ReceptionProps) {
+  const [openId, setOpenId] = useState(branches[0].id)
+  const openBranch = branches.find((b) => b.id === openId) ?? branches[0]
+
+  function handleNewDay(id: string) {
+    restartNumbers(id)
+    onDeskChange(id, (desk) => ({ day: desk.day + 1, queue: [], current: null }))
+  }
+
+  return (
+    <div className="reception">
+      <nav className="filters" aria-label="الفروع">
+        {branches.map((b) => (
+          <button key={b.id} className="button" aria-pressed={b.id === openId} onClick={() => setOpenId(b.id)}>
+            {b.name} ({desks[b.id].queue.length})
+          </button>
+        ))}
+      </nav>
+
+      {branches.map((b) => (
+        <div key={b.id} hidden={b.id !== openId}>
+          <Desk
+            key={desks[b.id].day}
+            branchId={b.id}
+            branchName={b.name}
+            services={deskServices[b.id]}
+            desk={desks[b.id]}
+            onChange={(change) => onDeskChange(b.id, change)}
+            onNewDay={() => handleNewDay(b.id)}
+          />
+        </div>
+      ))}
+
+      <BranchNotes branchId={openBranch.id} name={openBranch.name} />
+    </div>
+  )
+}
+//// components/Section.tsx
+import type { ReactNode } from 'react'
+
+type SectionProps = { title: string; note?: string; id?: string; children: ReactNode }
+
+export default function Section({ title, note, id, children }: SectionProps) {
+  return (
+    <section className="section" id={id}>
+      <h2>{title}</h2>
+      {note ? <p className="section-note">{note}</p> : null}
+      {children}
+    </section>
+  )
+}
+//// components/SelectField.tsx
+import { useId, type ReactNode } from 'react'
+
+type SelectFieldProps = {
+  label: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+  placeholder: string
+  children: ReactNode
+  error?: string
+  disabled?: boolean
+  autoFocus?: boolean
+}
+
+export default function SelectField(props: SelectFieldProps) {
+  const { label, name, value, onChange, placeholder, children, error, disabled, autoFocus } = props
+  const id = useId()
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select
+        id={id}
+        name={name}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
+        autoFocus={autoFocus}
+        aria-invalid={error !== undefined}
+        aria-describedby={error ? id + '-note' : undefined}
+      >
+        <option value="" disabled>
+          {placeholder}
+        </option>
+        {children}
+      </select>
+      {error && (
+        <p id={id + '-note'} className="error">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+//// components/ServiceCard.tsx
+import type { ReactNode } from 'react'
+import { priceText } from '../format'
+
+type ServiceCardProps = {
+  name: string
+  minutes: number
+  price?: number | null
+  popular?: boolean
+  children: ReactNode
+}
+
+export default function ServiceCard({ name, minutes, price, popular = false, children }: ServiceCardProps) {
+  return (
+    <article className={popular ? 'service popular' : 'service'}>
+      {popular ? <span className="flag">الأكتر طلبًا</span> : null}
+      <h3>{name}</h3>
+      <p className="about">{children}</p>
+      <p className="meta">
+        <span>{minutes} دقيقة</span>
+        <strong>{priceText(price)}</strong>
+      </p>
+    </article>
+  )
+}
+//// components/StatesPage.tsx
+import { emptyDraft, type Answer, type Draft, type Status } from '../booking'
+import BookingPanel from './BookingPanel'
+
+type State = { title: string; when: string; draft: Draft; hasTried?: boolean; status?: Status; answer?: Answer }
+
+const full: Draft = { branchId: 'nakheel', service: 'كشف', name: 'منى', phone: '0100 000 0009', note: '' }
+
+const states: State[] = [
+  { title: 'فاضي', when: 'أول ما الصفحة تفتح', draft: emptyDraft },
+  { title: 'ناقص', when: 'داس «احجز» بدري', draft: { ...emptyDraft, branchId: 'ward', phone: '0100' }, hasTried: true },
+  { title: 'بيتبعت', when: 'لحد ما السيرفر يرد', draft: full, status: 'sending' },
+  { title: 'غلط', when: 'النت قطع في النص', draft: full, status: 'failed' },
+  { title: 'تم', when: 'السيرفر رد برقم', draft: full, answer: { number: 27, ahead: 3 } },
+  { title: 'خلص', when: 'الاستقبال ناداه أو لغاه', draft: full, answer: { number: 27, ahead: null } },
+]
+
+function ignore() {}
+
+export default function StatesPage() {
+  return (
+    <section className="states">
+      <h1>حالات فورم الحجز</h1>
+      <p className="section-note">نفس الـ component، 6 مرات. الصفحة دي للفريق، والفورمات فيها للفرجة بس.</p>
+      <div className="states-grid">
+        {states.map((s) => (
+          <article key={s.title}>
+            <h2>{s.title}</h2>
+            <p className="section-note">{s.when}</p>
+            <div inert>
+              <BookingPanel
+                draft={s.draft}
+                hasTried={s.hasTried ?? false}
+                status={s.status ?? 'typing'}
+                answer={s.answer ?? null}
+                onChange={ignore}
+                onSubmit={ignore}
+                onAgain={ignore}
+              />
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+//// components/Step.tsx
+import type { ReactNode } from 'react'
+
+export default function Step({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <li>
+      <h3>{title}</h3>
+      <p>{children}</p>
+    </li>
+  )
+}
+//// components/TextField.tsx
+import { useId } from 'react'
+
+type TextFieldProps = {
+  label: string
+  name: string
+  value: string
+  onChange: (value: string) => void
+  error?: string
+  hint?: string
+  type?: 'text' | 'tel'
+  autoComplete?: string
+  isLong?: boolean
+}
+
+export default function TextField(props: TextFieldProps) {
+  const { label, name, value, onChange, error, hint, type = 'text', autoComplete, isLong = false } = props
+  const id = useId()
+  const shared = {
+    id,
+    name,
+    value,
+    autoComplete,
+    'aria-invalid': error !== undefined,
+    'aria-describedby': error || hint ? id + '-note' : undefined,
+  }
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {isLong ? (
+        <textarea rows={2} {...shared} onChange={(e) => onChange(e.target.value)} />
+      ) : (
+        <input
+          type={type}
+          dir={type === 'tel' ? 'ltr' : undefined}
+          {...shared}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+      {(error || hint) && (
+        <p id={id + '-note'} className={error ? 'error' : 'hint'}>
+          {error ?? hint}
+        </p>
+      )}
+    </div>
+  )
+}
+//// components/Ticket.tsx
+type TicketProps = { number: number; ahead: number; place: string; service: string; label?: string }
+
+export default function Ticket({ number, ahead, place, service, label = 'تذكرة رقم ' + number }: TicketProps) {
+  return (
+    <aside className="ticket" aria-label={label}>
+      <p>
+        {place}، {service}
+      </p>
+      <strong>{number}</strong>
+      <p>{ahead === 0 ? 'دورك دلوقتي' : 'قدّامك ' + ahead}</p>
+    </aside>
+  )
+}
+//// components/VisitSummary.tsx
+import { serviceMinutes } from '../data'
+import { waitText } from '../format'
+import { lineOf, peopleText, type DeskData } from '../queue'
+
+export default function VisitSummary({ desk }: { desk: DeskData | undefined }) {
+  const line = desk ? lineOf(desk) : []
+  const minutes = line.reduce((sum, b) => sum + serviceMinutes[b.service], 0)
+
+  return (
+    <p className="summary" role="status">
+      {!desk && 'اختار فرع، وهنقولك قدّامك كام.'}
+      {desk && line.length === 0 && 'محدش قدّامك. احجز وانزل على طول.'}
+      {line.length > 0 && 'قدّامك دلوقتي ' + peopleText(line.length) + '، حوالي ' + waitText(minutes) + '.'}
+    </p>
+  )
+}
+//// data.ts
+export type Service = {
+  id: string
+  name: string
+  minutes: number
+  price: number | null
+  isPopular: boolean
+  about: string
+}
+
+export const services: Service[] = [
+  { id: 'check', name: 'كشف أسنان', minutes: 20, price: 300, isPopular: false, about: 'فحص كامل وخطة علاج مكتوبة.' },
+  { id: 'cut', name: 'قص وتصفيف', minutes: 45, price: 250, isPopular: true, about: 'غسيل وقص وسشوار.' },
+  { id: 'therapy', name: 'جلسة علاج طبيعي', minutes: 50, price: 400, isPopular: false, about: 'تمارين مع أخصائي.' },
+  { id: 'color', name: 'صبغة', minutes: 120, price: null, isPopular: false, about: 'السعر حسب الطول واللون.' },
+]
+
+export const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', kind: 'أسنان', area: 'المعادي', from: 9, to: 21, booked: 14, slots: 20 },
+  { id: 'ward', name: 'صالون ورد', kind: 'صالون', area: 'المعادي', from: 10, to: 22, booked: 9, slots: 12 },
+  { id: 'khatwa', name: 'مركز خطوة', kind: 'علاج طبيعي', area: 'سموحة', from: 12, to: 20, booked: 10, slots: 10 },
+]
+
+export const deskServices: Record<string, string[]> = {
+  nakheel: ['كشف', 'تنضيف', 'متابعة'],
+  ward: ['قص وتصفيف', 'صبغة'],
+  khatwa: ['جلسة علاج طبيعي', 'متابعة'],
+}
+
+export const serviceMinutes: Record<string, number> = {
+  كشف: 20,
+  تنضيف: 30,
+  متابعة: 10,
+  'قص وتصفيف': 45,
+  صبغة: 120,
+  'جلسة علاج طبيعي': 50,
+}
+//// format.ts
+export function priceText(price: number | null | undefined) {
+  if (price === null || price === undefined) return 'بيتحدد في الفرع'
+  if (price === 0) return 'مجاني'
+  return price + ' جنيه'
+}
+
+export function hourText(hour: number) {
+  const h = hour % 24 // 24 زي 0: نص الليل
+  let part = 'بالليل'
+  if (h >= 1 && h < 12) part = 'الصبح'
+  if (h >= 12 && h < 15) part = 'الضهر'
+  if (h >= 15 && h < 18) part = 'العصر'
+  return (h % 12 || 12) + ' ' + part
+}
+
+export function timeText(date: Date) {
+  return date.toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' })
+}
+
+function minutesText(minutes: number) {
+  return minutes + (minutes > 2 && minutes <= 10 ? ' دقايق' : ' دقيقة')
+}
+
+export function waitText(minutes: number) {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours === 0) return minutesText(rest)
+  let text = 'ساعة'
+  if (hours === 2) text = 'ساعتين'
+  if (hours > 2) text = hours + (hours <= 10 ? ' ساعات' : ' ساعة')
+  return rest === 0 ? text : text + ' و ' + minutesText(rest)
+}
+
+export function simplify(text: string) {
+  return text
+    .replace(/[\u064b-\u0652]/g, '') // التشكيل
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .trim()
+}
+//// queue.ts
+export type Booking = {
+  number: number
+  service: string
+  hasArrived: boolean
+  patient: { name: string; phone: string }
+}
+
+export type DeskData = { day: number; queue: Booking[]; current: Booking | null }
+
+export const firstDesks: Record<string, DeskData> = {
+  nakheel: {
+    day: 0,
+    current: null,
+    queue: [
+      { number: 24, service: 'كشف', hasArrived: true, patient: { name: 'سلمى', phone: '0100 000 0001' } },
+      { number: 25, service: 'متابعة', hasArrived: false, patient: { name: 'كريم', phone: '' } },
+      { number: 26, service: 'تنضيف', hasArrived: true, patient: { name: 'هبة', phone: '0100 000 0003' } },
+    ],
+  },
+  ward: {
+    day: 0,
+    current: null,
+    queue: [
+      { number: 11, service: 'صبغة', hasArrived: true, patient: { name: 'نهى', phone: '0100 000 0011' } },
+      { number: 12, service: 'قص وتصفيف', hasArrived: false, patient: { name: 'منة', phone: '' } },
+    ],
+  },
+  khatwa: { day: 0, current: null, queue: [] },
+}
+
+// اللي جوه الأول، وبعده المستنيين بالترتيب
+export function lineOf({ current, queue }: DeskData) {
+  return current ? [current, ...queue] : queue
+}
+
+// null: الحجز مش في الطابور، خلص أو اتلغى أو بدأ يوم جديد
+export function aheadOf(desk: DeskData, day: number, number: number) {
+  const index = lineOf(desk).findIndex((b) => b.number === number)
+  return desk.day !== day || index === -1 ? null : index
+}
+
+export function callNext(desk: DeskData): DeskData {
+  const next = desk.queue.find((b) => b.hasArrived)
+  if (!next) return desk
+  return { ...desk, current: next, queue: desk.queue.filter((b) => b !== next) }
+}
+
+export function delay(queue: Booking[], number: number) {
+  const index = queue.findIndex((b) => b.number === number)
+  if (index === -1 || index === queue.length - 1) return queue
+  return [...queue.slice(0, index), queue[index + 1], queue[index], ...queue.slice(index + 2)]
+}
+
+export function peopleText(count: number) {
+  if (count === 0) return 'محدش'
+  if (count === 1) return 'واحد'
+  if (count === 2) return 'اتنين'
+  return count + (count <= 10 ? ' أفراد' : ' فرد')
+}
+//// server.ts
+import type { Draft } from './booking'
+
+// سيرفر وهمي: هو اللي بيوزّع الأرقام، للموقع وللاستقبال. وأول محاولة من الموقع بتفشل عن قصد
+let tries = 0
+const lastNumbers: Record<string, number> = { nakheel: 26, ward: 12, khatwa: 0 }
+
+export function takeNumber(branchId: string) {
+  lastNumbers[branchId] += 1
+  return lastNumbers[branchId]
+}
+
+export function restartNumbers(branchId: string) {
+  lastNumbers[branchId] = 0
+}
+
+export async function sendBooking({ branchId }: Draft) {
+  await new Promise((resolve) => setTimeout(resolve, 900))
+  tries += 1
+  if (tries === 1) throw new Error('النت قطع')
+  return takeNumber(branchId)
+}
+~~~
+
+## قبل الخطوات: البيانات في إيد مين؟
+
+الشاشة الجديدة محتاجة الطوابير، والاستقبال محتاجها. أقرب أب للاتنين [[App]].
+
+~~~text الـ state قبل وبعد
+Desk        queue, nextNumber, current, filter, startedAt   ←   filter, startedAt
+Reception   openId, days                                     ←   openId
+App         page                                             ←   page, desks
+BookVisit   draft, hasTried, status, answer                  ←   draft, hasTried, status, booked
+~~~
+
+[[filter]] فضل مكانه: محدش برّه [[Desk]] بيسأل عنه. و [[days]] راحت خالص: كل طابور بقى شايل رقم يومه.
+
+## خطوات التصميم على الشاشة دي
+
+~~~text الشجرة
+BookVisit             draft, status, booked
+├── BranchPicker      search, onlyOpen
+│   └── BranchOption
+├── VisitSummary
+└── BookingPanel      زي ما هو من الوحدة اللي فاتت
+~~~
+
+| المعلومة | state؟ | عند مين |
+|---|---|---|
+| كلام البحث، و«اللي فيه مكان بس» | آه | [[BranchPicker]]: القايمة بس محتاجاهم |
+| الفرع المختار | آه، موجود: [[draft.branchId]] | [[BookVisit]]: القايمة والفورم والملخص |
+| الفروع الظاهرة | لأ | تتحسب من البحث |
+| قدّامك كام، ووقت الانتظار | لأ | من طابور الفرع |
+| رقمك | آه | [[BookVisit]] |
+| قدّامك كام **بعد** الحجز | لأ | مكان رقمك في الطابور دلوقتي |
+
+الفرع بيتختار من مكانين، والـ state واحدة، فمفيش كود «ظبط ده مع ده».
+
+## الـ commits الأربعة
+
+**١. الطوابير في [[App]].** ملفات [[queue.ts]] و [[server.ts]] و [[booking.ts]] و [[App.tsx]] و [[Landing]] و [[Reception]] و [[Desk]] و [[BookingPanel]] و [[StatesPage]] و [[BookVisit]] زي ما هم تحت. ومن [[BookVisit]] شيل مؤقتًا [[<BranchPicker>]] و [[<VisitSummary>]] واستيرادهم. جرّب: حجز الموقع بيوصل للاستقبال.
+
+~~~bash
+npm run check
+git add .
+git commit -m "the queues live in App, a booking reaches the desk"
+~~~
+
+**٢. ثابت.** زوّد على [[data.ts]] و [[format.ts]] و [[App.css]]، واعمل [[BranchOption]] و [[VisitSummary]] زي ما هم تحت، و [[BranchPicker]] من غير ولا state:
+
+~~~tsx src/components/BranchPicker.tsx (النسخة الثابتة)
+import { branches } from '../data'
+import { lineOf, type DeskData } from '../queue'
+import BranchOption from './BranchOption'
+
+type BranchPickerProps = {
+  desks: Record<string, DeskData>
+  selectedId: string
+  isLocked: boolean
+  onSelect: (id: string) => void
+}
+
+export default function BranchPicker({ desks, selectedId, isLocked, onSelect }: BranchPickerProps) {
+  const shown = branches
+
+  return (
+    <fieldset className="picker" disabled={isLocked}>
+      <legend>اختار فرع قريب</legend>
+      <input
+        type="search"
+        aria-label="دوّر على فرع"
+        placeholder="اسم، أو منطقة، أو تخصص"
+      />
+      <label>
+        <input type="checkbox" /> اللي فيه مكان بس
+      </label>
+      {shown.length === 0 && <p className="empty">مفيش فرع بالكلام ده.</p>}
+      <ul>
+        {shown.map((b) => (
+          <BranchOption
+            key={b.id}
+            name={b.name}
+            about={b.kind + '، ' + b.area}
+            ahead={lineOf(desks[b.id]).length}
+            isFull={b.booked === b.slots}
+            isSelected={b.id === selectedId}
+            onSelect={() => onSelect(b.id)}
+          />
+        ))}
+      </ul>
+    </fieldset>
+  )
+}
+~~~
+
+وفي [[BookVisit]] مكان اللي شلته، بفرع مكتوب بالإيد:
+
+~~~tsx في BookVisit
+<BranchPicker desks={desks} selectedId="nakheel" isLocked={false} onSelect={() => {}} />
+<VisitSummary desk={desks.nakheel} />
+~~~
+
+الشكل لازم يبقى التصميم بالظبط، ومفيش حاجة بتستجيب.
+
+~~~bash
+git add .
+git commit -m "booking screen, static"
+~~~
+
+**٣. الـ state في مكانها، من غير [[onChange]].** في [[BranchPicker]] بدل [[const shown = branches]]:
+
+~~~tsx في BranchPicker
+const [search] = useState('ورد')
+const [onlyOpen] = useState(false)
+
+const shown = branches.filter((b) => {
+  const isFound = simplify(b.name + ' ' + b.kind + ' ' + b.area).includes(simplify(search))
+  return isFound && (!onlyOpen || b.booked < b.slots)
+})
+~~~
+
+وللخانتين [[value={search}]] و [[checked={onlyOpen}]]، وفي [[BookVisit]]: [[selectedId={draft.branchId}]]. الصح دلوقتي: صالون ورد لوحده، والخانة واقفة.
+
+~~~bash
+git commit -am "search and filter live in the picker"
+~~~
+
+**٤. وصّل.** [[BranchPicker]] و [[BookVisit]] النهائيين.
+
+~~~bash
+npm run check
+git commit -am "wire the booking screen"
+~~~
+
+## الملفات
+
+~~~text dork/src
+App.tsx                       الطوابير، ودالة بتغيّر طابور فرع
+App.css                       سطور في الآخر
+booking.ts                    ahead ممكن تبقى null
+data.ts                       مدة كل خدمة
+format.ts                     وقت الانتظار، وتبسيط البحث
+queue.ts                      DeskData ودوال على الطابور
+server.ts                     بيوزّع الأرقام
+components/BranchOption.tsx   جديد: فرع واحد
+components/BranchPicker.tsx   جديد: البحث والقايمة
+components/VisitSummary.tsx   جديد: قدّامك كام
+components/BookVisit.tsx      بيحجز في الطابور الحقيقي
+components/BookingPanel.tsx   حالة «خلص»
+components/Desk.tsx           بياخد الطابور props
+components/Landing.tsx        بيعدّي الطوابير
+components/Reception.tsx      أعداد الفروع
+components/StatesPage.tsx     الحالة السادسة
+~~~
+
+~~~tsx src/App.tsx
+import { useState } from 'react'
+import Footer from './components/Footer'
+import Header, { type Page } from './components/Header'
+import Landing from './components/Landing'
+import Reception from './components/Reception'
+import StatesPage from './components/StatesPage'
+import { firstDesks, type DeskData } from './queue'
+import './App.css'
+
+export default function App() {
+  const [page, setPage] = useState<Page>('site')
+  const [desks, setDesks] = useState(firstDesks)
+
+  function handleOpen(next: Page) {
+    setPage(next)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  function handleDeskChange(id: string, change: (desk: DeskData) => DeskData) {
+    setDesks((all) => ({ ...all, [id]: change(all[id]) }))
+  }
+
+  return (
+    <div className="page">
+      <Header page={page} onOpen={handleOpen} />
+      <main>
+        <div hidden={page !== 'site'}>
+          <Landing desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        <div hidden={page !== 'desk'}>
+          <Reception desks={desks} onDeskChange={handleDeskChange} />
+        </div>
+        {page === 'states' && <StatesPage />}
+      </main>
+      <Footer onOpen={handleOpen} />
+    </div>
+  )
+}
+~~~
+
+~~~ts src/booking.ts
+export type Draft = { branchId: string; service: string; name: string; phone: string; note: string }
+export type Answer = { number: number; ahead: number | null } // null: مبقاش في الطابور
+export type Status = 'typing' | 'sending' | 'failed'
+
+export const emptyDraft: Draft = { branchId: '', service: '', name: '', phone: '', note: '' }
+
+const arabicDigits = '٠١٢٣٤٥٦٧٨٩'
+
+export function cleanPhone(text: string) {
+  return text
+    .replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)))
+    .replace(/[^\d+]/g, '')
+    .replace(/^(\+|00)20/, '0')
+}
+
+export function findErrors(draft: Draft) {
+  const errors: Partial<Draft> = {}
+  if (draft.branchId === '') errors.branchId = 'اختار الفرع'
+  if (draft.branchId !== '' && draft.service === '') errors.service = 'اختار الخدمة'
+  if (draft.name.trim() === '') errors.name = 'اكتب اسمك'
+  if (draft.phone.trim() === '') errors.phone = 'اكتب رقم موبايلك'
+  else if (!/^01\d{9}$/.test(cleanPhone(draft.phone))) errors.phone = 'اكتب 11 رقم بيبدأوا بـ 01'
+  return errors
+}
+
+export function focusField(form: HTMLFormElement, name: string) {
+  const field = form.elements.namedItem(name)
+  if (field instanceof HTMLElement) field.focus()
+}
+~~~
+
+~~~tsx src/components/BookingPanel.tsx
+import { useId, type SubmitEvent } from 'react'
+import { findErrors, type Answer, type Draft, type Status } from '../booking'
+import { branches, deskServices } from '../data'
+import SelectField from './SelectField'
+import TextField from './TextField'
+import Ticket from './Ticket'
+
+type BookingPanelProps = {
+  draft: Draft
+  hasTried: boolean
+  status: Status
+  answer: Answer | null
+  onChange: (changes: Partial<Draft>) => void
+  onSubmit: (e: SubmitEvent<HTMLFormElement>) => void
+  onAgain: () => void
+}
+
+export default function BookingPanel(props: BookingPanelProps) {
+  const { draft, hasTried, status, answer, onChange, onSubmit, onAgain } = props
+  const id = useId()
+  const branch = branches.find((b) => b.id === draft.branchId)
+  const errors = hasTried ? findErrors(draft) : {}
+
+  if (answer && answer.ahead === null) {
+    return (
+      <div className="booking-form booked">
+        <p id={id}>رقم {answer.number} مبقاش في الطابور: دوره عدّى أو اتلغى.</p>
+        <button className="button" aria-describedby={id} onClick={onAgain}>
+          حجز تاني
+        </button>
+      </div>
+    )
+  }
+
+  if (answer && answer.ahead !== null) {
+    return (
+      <div className="booking-form booked">
+        <Ticket number={answer.number} ahead={answer.ahead} place={branch?.name ?? ''} service={draft.service} />
+        <p id={id}>
+          حجزك تم يا {draft.name.trim()}. رقمك {answer.number}،{' '}
+          {answer.ahead === 0 ? 'ودورك دلوقتي' : 'وقدّامك ' + answer.ahead}.
+        </p>
+        <button className="button" autoFocus aria-describedby={id} onClick={onAgain}>
+          حجز تاني
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form className="booking-form" onSubmit={onSubmit} noValidate>
+      <fieldset disabled={status === 'sending'}>
+        <SelectField
+          label="الفرع"
+          name="branchId"
+          placeholder="اختار الفرع"
+          value={draft.branchId}
+          onChange={(branchId) => onChange({ branchId, service: '' })}
+          error={errors.branchId}
+          autoFocus={draft.name !== ''} // راجع من «حجز تاني»: اسمه لسه مكتوب
+        >
+          {branches.map((b) => (
+            <option key={b.id} value={b.id} disabled={b.booked === b.slots}>
+              {b.name}، {b.area}
+              {b.booked === b.slots && ' (اتملى النهارده)'}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label="الخدمة"
+          name="service"
+          placeholder={branch ? 'اختار الخدمة' : 'اختار الفرع الأول'}
+          value={draft.service}
+          onChange={(service) => onChange({ service })}
+          error={errors.service}
+          disabled={!branch}
+        >
+          {branch && deskServices[branch.id].map((s) => <option key={s}>{s}</option>)}
+        </SelectField>
+        <TextField
+          label="الاسم"
+          name="name"
+          value={draft.name}
+          onChange={(name) => onChange({ name })}
+          error={errors.name}
+          autoComplete="name"
+        />
+        <TextField
+          label="الموبايل"
+          name="phone"
+          type="tel"
+          value={draft.phone}
+          onChange={(phone) => onChange({ phone })}
+          error={errors.phone}
+          hint="هنكلمك عليه لما دورك يقرّب"
+          autoComplete="tel"
+        />
+        <TextField
+          label="ملحوظة (مش لازم)"
+          name="note"
+          isLong
+          value={draft.note}
+          onChange={(note) => onChange({ note })}
+        />
+        {status === 'failed' && (
+          <p className="error" role="alert">
+            النت قطع. اللي كتبته لسه هنا، ابعته تاني.
+          </p>
+        )}
+        <button key={status} className="button strong" autoFocus={status === 'failed'}>
+          {status === 'typing' && 'احجز'}
+          {status === 'sending' && 'بنبعت…'}
+          {status === 'failed' && 'ابعت تاني'}
+        </button>
+      </fieldset>
+    </form>
+  )
+}
+~~~
+
+~~~tsx src/components/BookVisit.tsx
+import { useState, type SubmitEvent } from 'react'
+import { cleanPhone, emptyDraft, findErrors, focusField, type Draft, type Status } from '../booking'
+import { aheadOf, type DeskData } from '../queue'
+import { sendBooking } from '../server'
+import BookingPanel from './BookingPanel'
+import BranchPicker from './BranchPicker'
+import VisitSummary from './VisitSummary'
+
+type BookVisitProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function BookVisit({ desks, onDeskChange }: BookVisitProps) {
+  const [draft, setDraft] = useState(emptyDraft)
+  const [hasTried, setHasTried] = useState(false)
+  const [status, setStatus] = useState<Status>('typing')
+  const [booked, setBooked] = useState<{ number: number; day: number } | null>(null)
+
+  const desk = desks[draft.branchId]
+  const answer = booked && { number: booked.number, ahead: aheadOf(desk, booked.day, booked.number) }
+
+  function handleChange(changes: Partial<Draft>) {
+    setDraft((old) => ({ ...old, ...changes }))
+    setStatus('typing')
+  }
+
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const [firstWrong] = Object.keys(findErrors(draft))
+    if (firstWrong) {
+      setHasTried(true)
+      focusField(e.currentTarget, firstWrong)
+      return
+    }
+
+    setStatus('sending')
+    try {
+      const number = await sendBooking(draft)
+      const patient = { name: draft.name.trim(), phone: cleanPhone(draft.phone) }
+      onDeskChange(draft.branchId, (old) => ({
+        ...old,
+        queue: [...old.queue, { number, service: draft.service, hasArrived: false, patient }],
+      }))
+      setBooked({ number, day: desk.day })
+      setStatus('typing')
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  function handleAgain() {
+    setDraft({ ...emptyDraft, name: draft.name, phone: draft.phone })
+    setHasTried(false)
+    setBooked(null)
+  }
+
+  return (
+    <div className="book">
+      <BranchPicker
+        desks={desks}
+        selectedId={draft.branchId}
+        isLocked={status === 'sending' || booked !== null}
+        onSelect={(branchId) => handleChange({ branchId, service: '' })}
+      />
+      <div>
+        {!booked && <VisitSummary desk={desk} />}
+        <BookingPanel
+          draft={draft}
+          hasTried={hasTried}
+          status={status}
+          answer={answer}
+          onChange={handleChange}
+          onSubmit={handleSubmit}
+          onAgain={handleAgain}
+        />
+      </div>
+    </div>
+  )
+}
+~~~
+
+~~~tsx src/components/BranchOption.tsx
+import { peopleText } from '../queue'
+
+type BranchOptionProps = {
+  name: string
+  about: string
+  ahead: number
+  isFull: boolean
+  isSelected: boolean
+  onSelect: () => void
+}
+
+export default function BranchOption({ name, about, ahead, isFull, isSelected, onSelect }: BranchOptionProps) {
+  return (
+    <li>
+      <button type="button" className="option" disabled={isFull} aria-pressed={isSelected} onClick={onSelect}>
+        <strong>{name}</strong>
+        <span>{isFull ? 'اتملى النهارده' : 'قدّامك ' + peopleText(ahead)}</span>
+        <small>{about}</small>
+      </button>
+    </li>
+  )
+}
+~~~
+
+~~~tsx src/components/BranchPicker.tsx
+import { useState } from 'react'
+import { branches } from '../data'
+import { simplify } from '../format'
+import { lineOf, type DeskData } from '../queue'
+import BranchOption from './BranchOption'
+
+type BranchPickerProps = {
+  desks: Record<string, DeskData>
+  selectedId: string
+  isLocked: boolean
+  onSelect: (id: string) => void
+}
+
+export default function BranchPicker({ desks, selectedId, isLocked, onSelect }: BranchPickerProps) {
+  const [search, setSearch] = useState('')
+  const [onlyOpen, setOnlyOpen] = useState(false)
+
+  const shown = branches.filter((b) => {
+    const isFound = simplify(b.name + ' ' + b.kind + ' ' + b.area).includes(simplify(search))
+    return isFound && (!onlyOpen || b.booked < b.slots)
+  })
+
+  return (
+    <fieldset className="picker" disabled={isLocked}>
+      <legend>اختار فرع قريب</legend>
+      <input
+        type="search"
+        aria-label="دوّر على فرع"
+        placeholder="اسم، أو منطقة، أو تخصص"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      <label>
+        <input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} /> اللي فيه مكان بس
+      </label>
+      {shown.length === 0 && <p className="empty">مفيش فرع بالكلام ده.</p>}
+      <ul>
+        {shown.map((b) => (
+          <BranchOption
+            key={b.id}
+            name={b.name}
+            about={b.kind + '، ' + b.area}
+            ahead={lineOf(desks[b.id]).length}
+            isFull={b.booked === b.slots}
+            isSelected={b.id === selectedId}
+            onSelect={() => onSelect(b.id)}
+          />
+        ))}
+      </ul>
+    </fieldset>
+  )
+}
+~~~
+
+~~~tsx src/components/Desk.tsx
+import { useState } from 'react'
+import { timeText } from '../format'
+import { callNext, delay, peopleText, type Booking, type DeskData } from '../queue'
+import { takeNumber } from '../server'
+import BookingForm from './BookingForm'
+import BookingRow from './BookingRow'
+import NewDay from './NewDay'
+import Ticket from './Ticket'
+
+const filters = [
+  { id: 'all', label: 'الكل' },
+  { id: 'arrived', label: 'وصلوا' },
+  { id: 'missing', label: 'لسه' },
+]
+
+type DeskProps = {
+  branchId: string
+  branchName: string
+  services: string[]
+  desk: DeskData
+  onChange: (change: (desk: DeskData) => DeskData) => void
+  onNewDay: () => void
+}
+
+export default function Desk({ branchId, branchName, services, desk, onChange, onNewDay }: DeskProps) {
+  const [filter, setFilter] = useState('all')
+  const [startedAt] = useState(() => new Date())
+
+  const { queue, current } = desk
+  const arrived = queue.filter((b) => b.hasArrived)
+  const missing = queue.filter((b) => !b.hasArrived)
+  const lists = [queue, arrived, missing]
+  const shown = lists[filters.findIndex((f) => f.id === filter)]
+
+  function changeQueue(change: (queue: Booking[]) => Booking[]) {
+    onChange((old) => ({ ...old, queue: change(old.queue) }))
+  }
+
+  function handleBook(service: string, name: string, phone: string) {
+    const booking = { number: takeNumber(branchId), service, hasArrived: false, patient: { name, phone } }
+    changeQueue((old) => [...old, booking])
+  }
+
+  function handleArrive(number: number) {
+    changeQueue((old) => old.map((b) => (b.number === number ? { ...b, hasArrived: !b.hasArrived } : b)))
+  }
+
+  function handleSavePatient(number: number, name: string, phone: string) {
+    changeQueue((old) => old.map((b) => (b.number === number ? { ...b, patient: { name, phone } } : b)))
+  }
+
+  return (
+    <section className="desk">
+      <div className="desk-head">
+        <h1>استقبال {branchName}</h1>
+        <p>اليوم بدأ {timeText(startedAt)}</p>
+        <NewDay waiting={queue.length} onStart={onNewDay} />
+      </div>
+
+      <div className="desk-top">
+        <div className="now">
+          {current ? (
+            <Ticket number={current.number} ahead={0} place={current.patient.name} service={current.service} />
+          ) : (
+            <p className="empty">لسه محدش اتنادى</p>
+          )}
+          <button
+            className="button strong"
+            disabled={arrived.length === 0}
+            onClick={(e) => e.detail < 2 && onChange(callNext)}
+          >
+            نادي اللي بعده
+          </button>
+          {queue.length > 0 && arrived.length === 0 && <p>مفيش حد وصل. علّم «وصل» الأول.</p>}
+        </div>
+        <BookingForm services={services} onBook={handleBook} />
+      </div>
+
+      <div className="filters">
+        {filters.map((f, i) => (
+          <button key={f.id} className="button" aria-pressed={f.id === filter} onClick={() => setFilter(f.id)}>
+            {f.label} ({lists[i].length})
+          </button>
+        ))}
+        <p role="status">في الطابور: {peopleText(queue.length)}</p>
+      </div>
+
+      {queue.length === 0 && <p className="empty">مفيش حجوزات. اليوم فاضي، احجز أول واحد من فوق.</p>}
+      {queue.length > 0 && shown.length === 0 && <p className="empty">مفيش حد في القايمة دي.</p>}
+
+      <ol className="queue">
+        {shown.map((b) => (
+          <BookingRow
+            key={b.number}
+            booking={b}
+            canDelay={filter === 'all' && b !== queue[queue.length - 1]}
+            onArrive={() => handleArrive(b.number)}
+            onDelay={() => changeQueue((old) => delay(old, b.number))}
+            onCancel={() => changeQueue((old) => old.filter((x) => x.number !== b.number))}
+            onSave={(name, phone) => handleSavePatient(b.number, name, phone)}
+          />
+        ))}
+      </ol>
+    </section>
+  )
+}
+~~~
+
+~~~tsx src/components/Landing.tsx
+import { branches, services } from '../data'
+import type { DeskData } from '../queue'
+import BookVisit from './BookVisit'
+import BranchCard from './BranchCard'
+import Section from './Section'
+import ServiceCard from './ServiceCard'
+import Step from './Step'
+import Ticket from './Ticket'
+
+type LandingProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function Landing({ desks, onDeskChange }: LandingProps) {
+  return (
+    <>
+      <section className="hero">
+        <div>
+          <h1>استنى دورك في البيت، مش في العيادة</h1>
+          <p>دورك بيحجزلك رقم في عيادة أو صالون، ويوريك قدّامك كام واحد لحد ما تنزل.</p>
+          <a className="cta" href="#book">
+            احجز دورك
+          </a>
+        </div>
+        <Ticket label="مثال: تذكرة رقم 27" number={27} ahead={3} place="عيادة النخيل" service="كشف" />
+      </section>
+
+      <Section id="how" title="بيشتغل إزاي">
+        <ol className="steps">
+          <Step title="اختار الفرع والخدمة">بتشوف السعر والمدة قبل ما تحجز.</Step>
+          <Step title="خد رقمك">الرقم بيتحجز ليك من غير تليفونات.</Step>
+          <Step title="انزل لما يقرب">بنقولك قدّامك كام، فمتستناش هناك.</Step>
+        </ol>
+      </Section>
+
+      <Section id="services" title="خدمات بتتحجز كتير" note="الأسعار بتختلف من فرع لفرع">
+        <div className="grid">
+          {services.map((s) => (
+            <ServiceCard key={s.id} name={s.name} minutes={s.minutes} price={s.price} popular={s.isPopular}>
+              {s.about}
+            </ServiceCard>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="branches" title="الفروع">
+        <div className="grid">
+          {branches.map(({ id, ...branch }) => (
+            <BranchCard key={id} {...branch} />
+          ))}
+        </div>
+      </Section>
+
+      <Section id="book" title="احجز دورك" note="من البيت، ومن غير تليفون.">
+        <BookVisit desks={desks} onDeskChange={onDeskChange} />
+      </Section>
+    </>
+  )
+}
+~~~
+
+~~~tsx src/components/Reception.tsx
+import { useState } from 'react'
+import { branches, deskServices } from '../data'
+import type { DeskData } from '../queue'
+import { restartNumbers } from '../server'
+import BranchNotes from './BranchNotes'
+import Desk from './Desk'
+
+type ReceptionProps = {
+  desks: Record<string, DeskData>
+  onDeskChange: (id: string, change: (desk: DeskData) => DeskData) => void
+}
+
+export default function Reception({ desks, onDeskChange }: ReceptionProps) {
+  const [openId, setOpenId] = useState(branches[0].id)
+  const openBranch = branches.find((b) => b.id === openId) ?? branches[0]
+
+  function handleNewDay(id: string) {
+    restartNumbers(id)
+    onDeskChange(id, (desk) => ({ day: desk.day + 1, queue: [], current: null }))
+  }
+
+  return (
+    <div className="reception">
+      <nav className="filters" aria-label="الفروع">
+        {branches.map((b) => (
+          <button key={b.id} className="button" aria-pressed={b.id === openId} onClick={() => setOpenId(b.id)}>
+            {b.name} ({desks[b.id].queue.length})
+          </button>
+        ))}
+      </nav>
+
+      {branches.map((b) => (
+        <div key={b.id} hidden={b.id !== openId}>
+          <Desk
+            key={desks[b.id].day}
+            branchId={b.id}
+            branchName={b.name}
+            services={deskServices[b.id]}
+            desk={desks[b.id]}
+            onChange={(change) => onDeskChange(b.id, change)}
+            onNewDay={() => handleNewDay(b.id)}
+          />
+        </div>
+      ))}
+
+      <BranchNotes branchId={openBranch.id} name={openBranch.name} />
+    </div>
+  )
+}
+~~~
+
+~~~tsx src/components/StatesPage.tsx
+import { emptyDraft, type Answer, type Draft, type Status } from '../booking'
+import BookingPanel from './BookingPanel'
+
+type State = { title: string; when: string; draft: Draft; hasTried?: boolean; status?: Status; answer?: Answer }
+
+const full: Draft = { branchId: 'nakheel', service: 'كشف', name: 'منى', phone: '0100 000 0009', note: '' }
+
+const states: State[] = [
+  { title: 'فاضي', when: 'أول ما الصفحة تفتح', draft: emptyDraft },
+  { title: 'ناقص', when: 'داس «احجز» بدري', draft: { ...emptyDraft, branchId: 'ward', phone: '0100' }, hasTried: true },
+  { title: 'بيتبعت', when: 'لحد ما السيرفر يرد', draft: full, status: 'sending' },
+  { title: 'غلط', when: 'النت قطع في النص', draft: full, status: 'failed' },
+  { title: 'تم', when: 'السيرفر رد برقم', draft: full, answer: { number: 27, ahead: 3 } },
+  { title: 'خلص', when: 'الاستقبال ناداه أو لغاه', draft: full, answer: { number: 27, ahead: null } },
+]
+
+function ignore() {}
+
+export default function StatesPage() {
+  return (
+    <section className="states">
+      <h1>حالات فورم الحجز</h1>
+      <p className="section-note">نفس الـ component، 6 مرات. الصفحة دي للفريق، والفورمات فيها للفرجة بس.</p>
+      <div className="states-grid">
+        {states.map((s) => (
+          <article key={s.title}>
+            <h2>{s.title}</h2>
+            <p className="section-note">{s.when}</p>
+            <div inert>
+              <BookingPanel
+                draft={s.draft}
+                hasTried={s.hasTried ?? false}
+                status={s.status ?? 'typing'}
+                answer={s.answer ?? null}
+                onChange={ignore}
+                onSubmit={ignore}
+                onAgain={ignore}
+              />
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+~~~
+
+~~~tsx src/components/VisitSummary.tsx
+import { serviceMinutes } from '../data'
+import { waitText } from '../format'
+import { lineOf, peopleText, type DeskData } from '../queue'
+
+export default function VisitSummary({ desk }: { desk: DeskData | undefined }) {
+  const line = desk ? lineOf(desk) : []
+  const minutes = line.reduce((sum, b) => sum + serviceMinutes[b.service], 0)
+
+  return (
+    <p className="summary" role="status">
+      {!desk && 'اختار فرع، وهنقولك قدّامك كام.'}
+      {desk && line.length === 0 && 'محدش قدّامك. احجز وانزل على طول.'}
+      {line.length > 0 && 'قدّامك دلوقتي ' + peopleText(line.length) + '، حوالي ' + waitText(minutes) + '.'}
+    </p>
+  )
+}
+~~~
+
+~~~ts src/data.ts
+export type Service = {
+  id: string
+  name: string
+  minutes: number
+  price: number | null
+  isPopular: boolean
+  about: string
+}
+
+export const services: Service[] = [
+  { id: 'check', name: 'كشف أسنان', minutes: 20, price: 300, isPopular: false, about: 'فحص كامل وخطة علاج مكتوبة.' },
+  { id: 'cut', name: 'قص وتصفيف', minutes: 45, price: 250, isPopular: true, about: 'غسيل وقص وسشوار.' },
+  { id: 'therapy', name: 'جلسة علاج طبيعي', minutes: 50, price: 400, isPopular: false, about: 'تمارين مع أخصائي.' },
+  { id: 'color', name: 'صبغة', minutes: 120, price: null, isPopular: false, about: 'السعر حسب الطول واللون.' },
+]
+
+export const branches = [
+  { id: 'nakheel', name: 'عيادة النخيل', kind: 'أسنان', area: 'المعادي', from: 9, to: 21, booked: 14, slots: 20 },
+  { id: 'ward', name: 'صالون ورد', kind: 'صالون', area: 'المعادي', from: 10, to: 22, booked: 9, slots: 12 },
+  { id: 'khatwa', name: 'مركز خطوة', kind: 'علاج طبيعي', area: 'سموحة', from: 12, to: 20, booked: 10, slots: 10 },
+]
+
+export const deskServices: Record<string, string[]> = {
+  nakheel: ['كشف', 'تنضيف', 'متابعة'],
+  ward: ['قص وتصفيف', 'صبغة'],
+  khatwa: ['جلسة علاج طبيعي', 'متابعة'],
+}
+
+export const serviceMinutes: Record<string, number> = {
+  كشف: 20,
+  تنضيف: 30,
+  متابعة: 10,
+  'قص وتصفيف': 45,
+  صبغة: 120,
+  'جلسة علاج طبيعي': 50,
+}
+~~~
+
+~~~ts src/format.ts
+export function priceText(price: number | null | undefined) {
+  if (price === null || price === undefined) return 'بيتحدد في الفرع'
+  if (price === 0) return 'مجاني'
+  return price + ' جنيه'
+}
+
+export function hourText(hour: number) {
+  const h = hour % 24 // 24 زي 0: نص الليل
+  let part = 'بالليل'
+  if (h >= 1 && h < 12) part = 'الصبح'
+  if (h >= 12 && h < 15) part = 'الضهر'
+  if (h >= 15 && h < 18) part = 'العصر'
+  return (h % 12 || 12) + ' ' + part
+}
+
+export function timeText(date: Date) {
+  return date.toLocaleTimeString('ar-EG-u-nu-latn', { hour: 'numeric', minute: '2-digit' })
+}
+
+function minutesText(minutes: number) {
+  return minutes + (minutes > 2 && minutes <= 10 ? ' دقايق' : ' دقيقة')
+}
+
+export function waitText(minutes: number) {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours === 0) return minutesText(rest)
+  let text = 'ساعة'
+  if (hours === 2) text = 'ساعتين'
+  if (hours > 2) text = hours + (hours <= 10 ? ' ساعات' : ' ساعة')
+  return rest === 0 ? text : text + ' و ' + minutesText(rest)
+}
+
+export function simplify(text: string) {
+  return text
+    .replace(/[\u064b-\u0652]/g, '') // التشكيل
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .trim()
+}
+~~~
+
+~~~ts src/queue.ts
+export type Booking = {
+  number: number
+  service: string
+  hasArrived: boolean
+  patient: { name: string; phone: string }
+}
+
+export type DeskData = { day: number; queue: Booking[]; current: Booking | null }
+
+export const firstDesks: Record<string, DeskData> = {
+  nakheel: {
+    day: 0,
+    current: null,
+    queue: [
+      { number: 24, service: 'كشف', hasArrived: true, patient: { name: 'سلمى', phone: '0100 000 0001' } },
+      { number: 25, service: 'متابعة', hasArrived: false, patient: { name: 'كريم', phone: '' } },
+      { number: 26, service: 'تنضيف', hasArrived: true, patient: { name: 'هبة', phone: '0100 000 0003' } },
+    ],
+  },
+  ward: {
+    day: 0,
+    current: null,
+    queue: [
+      { number: 11, service: 'صبغة', hasArrived: true, patient: { name: 'نهى', phone: '0100 000 0011' } },
+      { number: 12, service: 'قص وتصفيف', hasArrived: false, patient: { name: 'منة', phone: '' } },
+    ],
+  },
+  khatwa: { day: 0, current: null, queue: [] },
+}
+
+// اللي جوه الأول، وبعده المستنيين بالترتيب
+export function lineOf({ current, queue }: DeskData) {
+  return current ? [current, ...queue] : queue
+}
+
+// null: الحجز مش في الطابور، خلص أو اتلغى أو بدأ يوم جديد
+export function aheadOf(desk: DeskData, day: number, number: number) {
+  const index = lineOf(desk).findIndex((b) => b.number === number)
+  return desk.day !== day || index === -1 ? null : index
+}
+
+export function callNext(desk: DeskData): DeskData {
+  const next = desk.queue.find((b) => b.hasArrived)
+  if (!next) return desk
+  return { ...desk, current: next, queue: desk.queue.filter((b) => b !== next) }
+}
+
+export function delay(queue: Booking[], number: number) {
+  const index = queue.findIndex((b) => b.number === number)
+  if (index === -1 || index === queue.length - 1) return queue
+  return [...queue.slice(0, index), queue[index + 1], queue[index], ...queue.slice(index + 2)]
+}
+
+export function peopleText(count: number) {
+  if (count === 0) return 'محدش'
+  if (count === 1) return 'واحد'
+  if (count === 2) return 'اتنين'
+  return count + (count <= 10 ? ' أفراد' : ' فرد')
+}
+~~~
+
+~~~ts src/server.ts
+import type { Draft } from './booking'
+
+// سيرفر وهمي: هو اللي بيوزّع الأرقام، للموقع وللاستقبال. وأول محاولة من الموقع بتفشل عن قصد
+let tries = 0
+const lastNumbers: Record<string, number> = { nakheel: 26, ward: 12, khatwa: 0 }
+
+export function takeNumber(branchId: string) {
+  lastNumbers[branchId] += 1
+  return lastNumbers[branchId]
+}
+
+export function restartNumbers(branchId: string) {
+  lastNumbers[branchId] = 0
+}
+
+export async function sendBooking({ branchId }: Draft) {
+  await new Promise((resolve) => setTimeout(resolve, 900))
+  tries += 1
+  if (tries === 1) throw new Error('النت قطع')
+  return takeNumber(branchId)
+}
+~~~
+
+وفي آخر [[src/App.css]] زوّد السطور دي، واللي فوقها زي ما هو:
+
+~~~css
+.book { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; align-items: start; margin-top: 18px; }
+.section .book .booking-form { max-width: none; margin-top: 12px; }
+.picker { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; }
+.picker legend { font-weight: 800; margin-bottom: 8px; padding: 0; }
+.picker > input { font: inherit; color: var(--ink); box-sizing: border-box; width: 100%; background: #fff; border: 1px solid #b9a77f; border-radius: 8px; padding: 8px 12px; }
+.picker ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.picker:disabled { opacity: 0.6; }
+.option { font: inherit; color: var(--ink); text-align: start; width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px 22px 6px 22px; padding: 12px 18px; cursor: pointer; }
+.option:hover { background: #fdf3da; }
+.option small { color: var(--soft); font-size: 14px; }
+.option[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffd479; }
+.option[aria-pressed='true'] small { color: #c9d6d3; }
+.option:disabled { cursor: not-allowed; }
+.option:disabled[aria-pressed='false'] { background: #f3f4f3; color: var(--soft); }
+.page .summary { background: #fdf3da; border-inline-start: 4px solid var(--sun); border-radius: 8px; padding: 10px 14px; font-weight: 700; }
+~~~
+
+**ليه كده:**
+
+- **[[onDeskChange(id, change)]] بتاخد دالة، مش طابور جديد.** الحجز بيوصل بعد [[await]]، ويمكن الاستقبال نادى واحد في الثانية دي. الدالة بتاخد آخر طابور. لو بعت array مبنية من [[desk.queue]] بتاعة وقت الضغطة، هترجّع اللي اتنادى تاني.
+- **[[booked]] فيها رقمك ويومك بس.** «قدّامك 3» بتتحسب من الطابور في كل رسمة، وعشان كده بتعد لوحدها. الوحدة اللي فاتت كانت بتحفظ [[ahead]]، وكانت هتفضل 3 للأبد.
+- **[[null]] مش [[0]].** 0 معناها «دورك»، و [[null]] معناها «رقمك مش في الطابور». من غير الفرق ده، حجز اتلغى كان هيقول «دورك دلوقتي».
+- **[[day]] جوه الطابور:** بعد «يوم جديد» الأرقام بتبدأ من 1، فرقم 1 بتاع امبارح ممكن يلاقي واحد غيره. و [[Desk]] بياخد [[key={day}]]، فالفلتر ووقت البداية بيتصفّروا.
+- **القايمة مقفولة وقت الإرسال وبعد الحجز.** من غيرها تقدر تغيّر الفرع والطلب في السكة، فالتذكرة تقول فرع والرقم من فرع تاني.
+- **[[Landing]] بيعدّي [[desks]] ومش بيستخدمها.** مستويين مقبولين. لما يبقوا خمسة، فيه حل اسمه context في وحدة «منطق مشترك».
+
+**الغلطات اللي هتقابلك:** تسيب [[useState(firstQueue)]] جوه [[Desk]] وتبعتله الطابور prop: نسخة من أول رسمة، وحجوزات الموقع مبتظهرش. وتحسب رقم الحجز من طول الطابور: أول ما حد يتنادى، رقمين بيبقوا زي بعض.
+
+~~~text اتقاس (Chrome، dev و build)
+npm run check            0 مشاكل، 45 module، JavaScript 76 kB بعد gzip
+كل commit من الأربعة     lint و tsc و build نضاف
+حجز منى في النخيل        رقم 27، قدّامك 3، والاستقبال (4)
+نادوا 24                 قدّامك 3 (اللي جوه بيتحسب)
+نادوا 26                 قدّامك 2
+نادوا 27                 دورك دلوقتي
+نادوا اللي بعده          «رقم 27 مبقاش في الطابور»
+دبل كليك على «احجز»      إرسال واحد
+«عياده» و «المعادى»      فرع، وفرعين
+الـ Console              نضيف في السيناريو كله
+عرض من 320 لـ 1536       مفيش scroll أفقي
+~~~
+
+**الناقص عن قصد:** «فاضل 6 مواعيد» في كارت الفرع لسه رقم ثابت من [[data.ts]]. والـ refresh بيرجّع كل حاجة لأولها. والسيرفر لسه وهمي.
+
+**سيب المشروع زي ما هو:** الوحدة الجاية بتبدأ منه.` },
+        { lvl: "فكرة", dir: "big-xo", t: R`X و O على لوحة أكبر، والصف الفايز متعلّم`,
+          what: R`لوحة 3×3 أو 5×5 أو 7×7. في الكبيرة اللي يجيب ٤ جنب بعض يكسب: صف أو عمود أو مايل. الصف الفايز بيتلوّن، وتحت اللوحة شريط بترجع بيه لأي حركة وتكمّل منها. قايمة الـ ٨ خطوط بتاعة الدرس مش هتنفع: هتلاقي الفايز إزاي؟ من درس «لعبة tic-tac-toe».`,
+          done: R`كسبت بخط مايل في 5×5: الأربعة اتلوّنوا، والضغط بعدها مبيعملش حاجة. ورجّعت الشريط لحركة 4: اللون راح والدور على X. ولعبت من هناك: «حركة 5 من 5».`,
+          ext: R`خلّي الكمبيوتر يلعب O: في الأول حركة عشوائية (في الـ handler، مش وقت الرسم)، وبعدها يقفل عليك لو فاضلك واحدة. واللوحة 3×3 ليها حل كامل: دوّر على minimax. أو سجّل النتيجة بين اتنين على كذا لعبة: فين الـ state دي، و [[Game]] بيتصفّر مع كل لوحة؟`,
+          sol: R`نسخة نموذجية:
+
+~~~react 700 App.tsx
+import { useState } from 'react'
+import Game from './Game'
+import './App.css'
+
+const boards = [
+  { size: 3, need: 3 },
+  { size: 5, need: 4 },
+  { size: 7, need: 4 },
+]
+
+export default function App() {
+  const [picked, setPicked] = useState(1)
+  const { size, need } = boards[picked]
+
+  return (
+    <main className="page">
+      <h1>X و O</h1>
+      <p className="note">اللي يجيب {need} جنب بعض يكسب. تغيير اللوحة بيبدأ لعبة جديدة.</p>
+      <div className="settings">
+        {boards.map((b, i) => (
+          <button key={b.size} className="button" aria-pressed={i === picked} onClick={() => setPicked(i)}>
+            {b.size}×{b.size}
+          </button>
+        ))}
+      </div>
+      <Game key={size} size={size} need={need} />
+    </main>
+  )
+}
+//// Game.tsx
+import { useState } from 'react'
+import { getLine, type Cell } from './line'
+
+export default function Game({ size, need }: { size: number; need: number }) {
+  const [moves, setMoves] = useState<number[]>([])
+  const [move, setMove] = useState(0)
+
+  const squares: Cell[] = Array(size * size).fill(null)
+  moves.slice(0, move).forEach((at, i) => (squares[at] = i % 2 === 0 ? 'X' : 'O'))
+  const line = getLine(squares, size, need)
+  const turn = move % 2 === 0 ? 'X' : 'O'
+
+  let status = 'الدور على ' + turn
+  if (line) status = 'كسب ' + squares[line[0]]
+  else if (move === size * size) status = 'تعادل'
+
+  function handlePlay(at: number) {
+    if (line || squares[at]) return
+    setMoves([...moves.slice(0, move), at])
+    setMove(move + 1)
+  }
+
+  function handleRestart() {
+    setMoves([])
+    setMove(0)
+  }
+
+  return (
+    <>
+      <p className="status" role="status">
+        {status}
+      </p>
+      <div className="board" style={{ gridTemplateColumns: 'repeat(' + size + ', minmax(0, 1fr))' }}>
+        {squares.map((value, i) => (
+          <button
+            key={i}
+            className={'square' + (value === 'O' ? ' o' : '') + (line?.includes(i) ? ' win' : '')}
+            aria-label={'صف ' + (Math.floor(i / size) + 1) + '، عمود ' + ((i % size) + 1) + ': ' + (value ?? 'فاضي')}
+            onClick={() => handlePlay(i)}
+          >
+            {value}
+          </button>
+        ))}
+      </div>
+      <label className="time">
+        حركة {move} من {moves.length}
+        <input type="range" min={0} max={moves.length} value={move} onChange={(e) => setMove(Number(e.target.value))} />
+      </label>
+      <button className="button" disabled={moves.length === 0} onClick={handleRestart}>
+        لعبة جديدة
+      </button>
+    </>
+  )
+}
+//// line.ts
+export type Cell = 'X' | 'O' | null
+
+const steps = [
+  [0, 1], // عمود جنبه
+  [1, 0], // صف تحته
+  [1, 1],
+  [1, -1],
+]
+
+// بيرجّع أرقام مربعات الصف الكسبان، أو null
+export function getLine(squares: Cell[], size: number, need: number) {
+  for (let start = 0; start < squares.length; start += 1) {
+    if (!squares[start]) continue
+    const row = Math.floor(start / size)
+    const col = start % size
+    for (const [down, side] of steps) {
+      const line = [start]
+      for (let n = 1; n < need; n += 1) {
+        const r = row + down * n
+        const c = col + side * n
+        const at = r * size + c
+        if (r >= size || c < 0 || c >= size || squares[at] !== squares[start]) break
+        line.push(at)
+      }
+      if (line.length === need) return line
+    }
+  }
+  return null
+}
+//// App.css
+body { margin: 0; background: #fff; }
+.page { box-sizing: border-box; max-width: 620px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
+.page h1 { font-size: 26px; margin: 0 0 4px; }
+.page input, .page select, .page textarea, .page button { font: inherit; color: inherit; box-sizing: border-box; }
+.page :focus-visible { outline: 3px solid #b85a12; outline-offset: 2px; }
+.note { color: #47606a; margin: 0 0 18px; }
+.button { background: #fff; border: 1px solid #b9a77f; border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.button.strong { background: #ffc247; border-color: #ffc247; font-weight: 800; }
+.button:disabled { opacity: 0.45; cursor: not-allowed; }
+.settings { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.settings .button[aria-pressed='true'] { background: #17323a; border-color: #17323a; color: #ffd479; }
+.status { font-size: 20px; font-weight: 800; margin: 0 0 10px; }
+.board { display: grid; gap: 4px; max-width: 420px; }
+.square { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid #e6dcc8; border-radius: 8px; background: #fffdf8; font-weight: 800; font-size: clamp(16px, 6vw, 28px); cursor: pointer; }
+.page .square.o { color: #b85a12; }
+.page .square.win { background: #ffc247; border-color: #17323a; border-width: 3px; }
+.time { display: grid; gap: 6px; max-width: 420px; margin-top: 16px; }
+.time input { width: 100%; accent-color: #17323a; }
+~~~
+
+**ليه كده:**
+
+- **بنحفظ الحركات، مش اللوحات.** [[moves]] أرقام المربعات بالترتيب، واللوحة بتتبني منهم لحد [[move]]. في الدرس كنا بنحفظ كل لوحة. الطريقتين صح: دي أخف على 49 مربع، والتانية أبسط لما الحركة تغيّر حاجات كتير.
+- **[[getLine]] بترجّع الأرقام، مش اسم الفايز.** منها بتعرف الفايز، ومنها بتلوّن. سؤال واحد بدل اتنين.
+- **٤ اتجاهات من كل مربع:** جنبه، وتحته، والمايلين. والعكس مش محتاجينه: الخط هيتلاقي من طرفه التاني. والـ [[break]] على العمود بيمنع خط يكمّل من آخر الصف لأول اللي بعده.
+- **[[key={size}]]** على [[Game]]: لوحة جديدة، لعبة من الأول.
+
+**الغلطات اللي هتقابلك:** تعدّ من آخر حركة بس، وتنسى إن الخط ممكن يعدّي عليها من النص. وتلعب بعد الرجوع من غير [[slice(0, move)]]. وعلى Windows: [[Game.tsx]] و [[game.ts]] في نفس الفولدر ملخبطين، لأن [[import './Game']] بيلاقي [[game.ts]]. حصلت معانا، فالملف بقى [[line.ts]].
+
+**اتجرّب:** في Chrome (dev و build): المايلين، وتعادل في 3×3، والرجوع واللعب. و [[tsc]] و ESLint نضاف، و 320 من غير scroll أفقي.` }
+      ],
       items: [
         {
           cmd: "lifting state up",
