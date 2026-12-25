@@ -2655,7 +2655,7 @@ export default function SignupForm() {
           flag: "script",
           deep: {
             why: R`لما القيمة في الـ state، أي حتة في الـ component تقدر تستخدمها وانت بتكتب: تقفل زرار، أو تعدّ الحروف، أو تفلتر قايمة، أو تفضّي الفورم بسطر.`,
-            how: R`مع كل حرف المتصفح بيغيّر الخانة وينادي [[onChange]]. بعد ما دالتك تخلص، React بتقارن اللي في الخانة بالـ [[value]] بتاعة آخر رسمة، ولو مختلفين بترجّع الـ [[value]]. فلو الـ state متغيرتش، الحرف بيتشال قبل ما تشوفه.`,
+            how: R`مع كل حرف المتصفح بيغيّر الخانة وينادي [[onChange]]. بعد ما دالتك تخلص، React بتقارن اللي في الخانة بالـ [[value]] بتاعة آخر رسمة، ولو مختلفين بترجّع الـ [[value]]. فلو الـ state متغيرتش، الحرف بيتشال قبل ما تشوفه. والـ checkbox والـ radio زيها، بس المقارنة على [[checked]].`,
             when: R`لما الشاشة محتاجة القيمة وانت بتكتب. ولو محتاجها وقت الإرسال بس، الدرس الجاي فيه طريقة أقصر.`,
             mistakes: R`[[value]] من غير [[onChange]] (قسم ٣). و [[value]] على checkbox بدل [[checked]] (قسم ٢). وقيمة بدأت [[undefined]] (قسم ٤). وتنضيف جوه [[onChange]] (التجربة تحت): مكانه وقت الإرسال. وتعتمد على الفحص اللي في الصفحة بس: السيرفر لازم يفحص تاني.`
           },
@@ -2868,16 +2868,16 @@ export default function App() {
 | [[formAction]] | على زرار إرسال: وجهة غير بتاعة الفورم |`,
           lines: [
             R`هات [[useState]] من React بالاسم.`,
-            R`فورم بخانتين.`,
+            R`component لفورم التسجيل، وفيه خانتين.`,
             R`الإيميل بيبدأ نص فاضي، مش [[undefined]].`,
-            R`والموافقة بتبدأ «لأ».`,
-            R`وصف الشاشة.`,
+            R`والموافقة بتبدأ [[false]]، يعني مش متعلّم عليها.`,
+            R`من هنا وصف اللي هيظهر على الشاشة.`,
             R`الفورم بيلم الخانات والزراير.`,
             R`الخانة بتعرض الـ state، وكل حرف بيحدّثها.`,
             R`الـ checkbox بيتمسك من [[checked]]، وبيتقري من [[e.target.checked]].`,
             R`مقفول لحد ما الشرطين يتحققوا، والحساب مع كل رسمة.`,
             R`زرار عادي بيرجّع الاتنين لأول قيمة، فالخانات بتفضى.`,
-            R`قفلة الفورم.`,
+            R`نهاية الفورم وكل اللي جواه.`,
             R`قفلة القوس.`,
             R`قفلة الـ component.`
           ],
@@ -3254,7 +3254,7 @@ export const bookings = [
                 checks: [
                   { say: R`فتحت 24: «سلمى» ورقمها`, run: R`const b = $$('button'); if (b.length < 3 || !$('#name') || !$('#phone')) return false; await click(b[0]); return $('#name').value === 'سلمى' && $('#phone').value === '0100 000 0001'` },
                   { say: R`وبعدها 25: «كريم»، وخانة الموبايل فاضية. و 26 زيها`, run: R`const b = $$('button'); if (b.length < 3 || !$('#phone')) return false; await click(b[0]); await click(b[1]); const karim = $('#name').value === 'كريم' && $('#phone').value === ''; await click(b[0]); await click(b[2]); return karim && $('#name').value === 'هبة' && $('#phone').value === ''` },
-                  { say: R`كتبت رقم لكريم فثبت، واسمه فضل`, run: R`const b = $$('button'); if (b.length < 3 || !$('#phone')) return false; await click(b[1]); await type('#phone', '0111 222'); return $('#phone').value === '0111 222' && $('#name').value === 'كريم'` },
+                  { say: R`كتبت رقم لكريم فثبت، واسمه فضل. وفتحت 24 بعده: رقم سلمى، مش اللي كتبته`, run: R`const b = $$('button'); if (b.length < 3 || !$('#phone')) return false; await click(b[1]); await type('#phone', '0111 222'); const kept = $('#phone').value === '0111 222' && $('#name').value === 'كريم'; await click($$('button')[0]); return kept && $('#phone').value === '0100 000 0001'` },
                   { say: R`الـ Console من غير أحمر، من أول الصفحة ولحد ما تفتح التلاتة وتكتب`, run: R`const b = $$('button'); if (b.length < 3 || !$('#phone')) return false; await click(b[0]); await click(b[1]); await type('#phone', '01'); await click(b[2]); await type('#name', 'هبة علي'); return logs('error').length === 0` },
                   { say: R`[[bookings.js]] زي ما هو: 25 من غير موبايل، و 26 [[null]]`, run: R`const all = exports('bookings').bookings; return all.length === 3 && all[1].phone === undefined && all[2].phone === null` }
                 ],
@@ -3492,7 +3492,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`المتصفح بيعرف يمسك القيم ويفحصها من قبل React. لما الشاشة مش محتاجة القيمة غير وقت الإرسال، الـ state لكل خانة كود زيادة ورسمات زيادة من غير فايدة.`,
-            how: R`React بتحط القيمة الأولى لما الخانة تتعمل، وبعدها مبتلمسش اللي مكتوب. و [[FormData]] بتلف على كل خانة ليها [[name]] وتاخد اللي فيها دلوقتي.`,
+            how: R`React بتحط القيمة الأولى لما الخانة تتعمل، وبعدها مبتلمسش اللي مكتوب. و [[FormData]] بتلف على كل خانة ليها [[name]] وتاخد اللي فيها دلوقتي. ولما تنادي [[reset()]]، المتصفح بيرجّع كل خانة لقيمتها الأولى، من غير ما React ترسم حاجة. عشان كده مفيش رسمة واحدة بين أول حرف والإرسال.`,
             when: R`فورم بيتبعت مرة: تواصل، أو تسجيل دخول، أو إعدادات بزرار «احفظ». ولما عدد الخانات يكبر.`,
             mistakes: R`خانة من غير [[name]]: مبتوصلش ومن غير رسالة (قسم ١). و [[e.currentTarget]] بعد [[await]] (قسم ١). وزرار «امسح» من غير [[type]] (قسم ٣). و [[e.preventDefault()]] في [[onInvalid]] من غير ما تقول إيه الناقص (قسم ٤). و [[value]] و [[defaultValue]] على نفس الخانة.`
           },
@@ -3697,18 +3697,18 @@ export default function App() {
 في TypeScript [[data.get('name')]] نوعها نص، أو ملف، أو [[null]]. لو متأكد إنها نص: [[String(data.get('name'))]].`,
           lines: [
             R`فورم، والأب بيقوله يبعت إزاي.`,
-            R`[[async]] عشان نستنى الإرسال.`,
+            R`[[async]] عشان نقدر نستنى الإرسال بـ [[await]].`,
             R`المتصفح ميعيدش تحميل الصفحة.`,
             R`الفورم في متغير قبل [[await]].`,
             R`كل خانة ليها [[name]] في object، وابعته واستنى.`,
             R`وصل: رجّع الخانات لأولها.`,
             R`قفلة الدالة.`,
-            R`وصف الشاشة.`,
+            R`من هنا وصف اللي هيظهر على الشاشة.`,
             R`الإرسال بيتسمع على الفورم.`,
             R`المتصفح بيمنع الفاضي واللي مش إيميل.`,
             R`و ١٠ حروف على الأقل.`,
             R`زرار من غير [[type]] بيبعت.`,
-            R`قفلة الفورم.`,
+            R`نهاية الفورم وكل اللي جواه.`,
             R`قفلة القوس.`,
             R`قفلة الـ component.`
           ],
@@ -4190,7 +4190,7 @@ export default function App() {
 }`,
                 checks: [
                   { say: R`الخانتين بيبدأوا من المحفوظ، وبيتغيروا عادي`, run: R`if (!$('#phone') || !$('#sms')) return false; const first = $('#phone').value === '0100 000 0009' && $('#sms').checked; await type('#phone', '0111'); await click('#sms'); return first && $('#phone').value === '0111' && !$('#sms').checked` },
-                  { say: R`«احفظ» بيحدّث السطر، والمكتوب بيفضل في الخانة`, run: R`if (!$('#phone') || !$('#save') || !$('#out')) return false; await type('#phone', '0111 1'); await click('#sms'); await click('#save'); await wait(30); return text('#out').includes('0111 1') && text('#out').includes('من غير رسالة') && $('#phone').value === '0111 1' && !$('#sms').checked` },
+                  { say: R`«احفظ» بيحدّث السطر، بالعلامة ومن غيرها، والمكتوب بيفضل في الخانة`, run: R`if (!$('#phone') || !$('#save') || !$('#out')) return false; await type('#phone', '0111'); await click('#save'); await wait(30); if (!text('#out').includes('برسالة')) return false; await type('#phone', '0111 1'); await click('#sms'); await click('#save'); await wait(30); return text('#out').includes('0111 1') && text('#out').includes('من غير رسالة') && $('#phone').value === '0111 1' && !$('#sms').checked` },
                   { say: R`غيّرت من غير حفظ ورجعت: الأصل. و«رجعت» في الـ Console`, run: R`if (!$('#phone') || !$('#back')) return false; await type('#phone', '0122'); await click('#sms'); await click('#back'); await wait(30); return $('#phone').value === '0100 000 0009' && $('#sms').checked && logs().filter(l => l.includes('رجعت')).length === 1 && text('#out').includes('0100 000 0009')` },
                   { say: R`حفظت، وغيّرت، ورجعت: **آخر حفظ**`, run: R`if (!$('#phone') || !$('#save') || !$('#back')) return false; await type('#phone', '0111 1'); await click('#sms'); await click('#save'); await wait(30); await type('#phone', '0122'); await click('#sms'); await click('#back'); await wait(30); return $('#phone').value === '0111 1' && !$('#sms').checked` },
                   { say: R`الكتابة من غير ولا رسمة، والـ Console من غير أحمر`, run: R`if (!$('#phone') || $('#phone').value === '') return false; const before = renders('App'); await type('#phone', '0155'); return renders('App') === before && logs('error').length === 0` }
@@ -4272,7 +4272,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`السؤال بيبان إنه عن الأداء، وهو عن مكان الحقيقة: لو القيمة في مكانين، حد فيهم هيبقى قديم.`,
-            how: R`خانة ليها [[value]]: React بتكتب الـ state جواها مع كل رسمة. وخانة من غيرها: React بتحط [[defaultValue]] مرة لما تعملها، وتسيبها.`,
+            how: R`خانة ليها [[value]]: React بتكتب الـ state جواها مع كل رسمة. وخانة من غيرها: React بتحط [[defaultValue]] مرة لما تعملها، وتسيبها. فالسؤال «مين ماسك القيمة» جوابه بيبان في الـ JSX من غير ما تشغّل حاجة: [[value]] يعني انت، و [[name]] لوحده يعني المتصفح.`,
             when: R`في المقابلة ابدأ بالسؤال «الشاشة محتاجة القيمة إمتى؟»، وبعده مثال لكل ناحية، وبعده خانة الملف. لو سألوك «ليه react-hook-form رسماتها أقل؟»: لأن خاناتها uncontrolled في الأصل.`,
             mistakes: R`«uncontrolled غلط» أو «controlled بطيء دايمًا»: الجملتين غلط (قسم ١ و ٢). ونسخة من [[defaultValue]] مستني تتحرك لوحدها (المشكلة). وخانة ملف بـ [[value]] من الـ state (قسم ٤).`
           },
@@ -4632,7 +4632,7 @@ export const firstClients = [
                 checks: [
                   { say: R`دوست على كريم: موبايله وملحوظته ظهروا، وبعده منى`, run: R`const b = () => $$('.client'); if (b().length < 3 || !$('[name=phone]')) return false; await click(b()[1]); const a = $('[name=phone]').value === '0111' && $('[name=note]').value === 'حساسية بنج'; await click(b()[2]); return a && $('[name=phone]').value === '0111' && $('[name=note]').value === ''` },
                   { say: R`كتبت لسلمى من غير حفظ ورحت لكريم: كلامها مراحش معاك`, run: R`const b = () => $$('.client'); if (b().length < 3 || !$('[name=note]')) return false; await type('[name=note]', 'كلام سلمى'); await click(b()[1]); return $('[name=note]').value === 'حساسية بنج'` },
-                  { say: R`حفظت لكريم ورجعتله: المحفوظ موجود، وسلمى زي ما هي`, run: R`const b = () => $$('.client'); if (b().length < 3 || !$('#save')) return false; await click(b()[1]); await type('[name=phone]', '0155'); await click('#save'); await wait(20); await click(b()[0]); const s = $('[name=phone]').value === '0100'; await click(b()[1]); return s && $('[name=phone]').value === '0155'` },
+                  { say: R`حفظت لكريم ورجعتله: المحفوظ موجود، وسلمى زي ما هي`, run: R`const b = () => $$('.client'); if (b().length < 3 || !$('#save')) return false; await click(b()[1]); await type('[name=phone]', '0155'); await type('[name=note]', 'بليل'); await click('#save'); await wait(20); await click(b()[0]); const s = $('[name=phone]').value === '0100' && $('[name=note]').value === 'الصبح بس'; await click(b()[1]); return s && $('[name=phone]').value === '0155' && $('[name=note]').value === 'بليل'` },
                   { say: R`الكتابة من غير ولا رسمة، والخانة مبتتعملش من جديد وانت بتكتب`, run: R`const el = $('[name=phone]'); if (!el || $$('.client').length < 3) return false; await click($$('.client')[1]); const now = $('[name=phone]'), before = renders('App'); await type(now, '01'); return renders('App') === before && $('[name=phone]') === now && now.value === '01'` }
                 ],
                 bad: [
@@ -4889,7 +4889,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`في HTML كل [[<option>]] بيقول عن نفسه «أنا المختار». في React القيمة ليها مكان واحد، على القايمة، زي أي خانة: فمتحتاجش تلف على الاختيارات عشان تغيّرها.`,
-            how: R`React بتقارن [[value]] القايمة بـ [[value]] كل [[<option>]] كنص، وبتعلّم اللي زيها. لو مفيش ولا واحد زيها، المتصفح بيعرض أول اختيار متاح.`,
+            how: R`React بتقارن [[value]] القايمة بـ [[value]] كل [[<option>]] كنص، وبتعلّم اللي زيها. لو مفيش ولا واحد زيها، المتصفح بيعرض أول اختيار متاح. المقارنة دي بتتعاد مع كل رسمة، عشان كده تغيير الـ state بيغيّر القايمة، وتغيير الاختيارات بيخلّي React تدوّر من جديد على اللي زي [[value]].`,
             when: R`٥ اختيارات أو أكتر من قايمة معروفة: فرع، مدينة، شهر. لو ٢ أو ٣ فالـ radio أوضح لأنه بيبيّن كله. ولو المستخدم هيختار كذا واحد، غالبًا checkboxes أسهل.`,
             mistakes: R`[[value]] مش موجودة في الاختيارات (المشكلة). و [[selected]] على [[<option>]] (قسم ٢). ومقارنة [[e.target.value]] برقم (قسم ١). و [[e.target.value]] مع [[multiple]] (قسم ٣). و [[value]] من غير [[onChange]]: القايمة بترجع لاختيارها كل مرة.`
           },
@@ -5107,12 +5107,12 @@ export default function App() {
 ~~~`,
           lines: [
             R`الـ label حوالين القايمة، فهي اسمها.`,
-            R`الكلام اللي بيتقري.`,
+            R`الكلام اللي بيظهر فوق القايمة، وبيتقري معاها.`,
             R`الاختيار من الـ state، والتغيير بيرجع لها.`,
             R`أول ما الصفحة تفتح: قيمته [[""]] زي الـ state، ومبيتختارش تاني.`,
             R`اختيار لكل فرع: [[key]] لـ React، و [[value]] للكود، والاسم للعين.`,
-            R`قفلة القايمة.`,
-            R`قفلة الـ label.`
+            R`نهاية القايمة، والـ label لسه مفتوح.`,
+            R`نهاية الـ label، والقايمة جواه.`
           ],
           practice: [
             { lvl: "سريع", t: R`**اقرا وتوقّع:** الفورم فتح، والمستخدم داس «ابعت» من غير ما يلمس حاجة. كل قايمة هتوصل بإيه؟ (من المشكلة وقسم ١ وللرجوع)
@@ -5597,7 +5597,7 @@ export default function App() {
                   { say: R`[[SelectField]] متعرّفة برّه [[App]]، ومستخدمة فيها مرتين`, run: R`return !!component('SelectField') && made('App').filter(x => x.name === 'SelectField').length === 2 && $$('select').length === 2` },
                   { say: R`كل قايمة ليها label باسمها، والفرع على «اختار»، والدكتور على د. منى`, run: R`const s = $$('select'); if (s.length !== 2) return false; return s[0].labels.length === 1 && s[0].labels[0].textContent.includes('الفرع') && s[1].labels.length === 1 && s[1].labels[0].textContent.includes('الدكتور') && s[0].selectedOptions[0].textContent.includes('اختار') && s[1].selectedOptions[0].textContent.includes('د. منى')` },
                   { say: R`اخترت من الاتنين: السطر فيه الرقمين بنوع [[number]]`, run: R`const s = $$('select'); if (s.length !== 2) return false; await type(s[0], s[0].options[2].value); await type(s[1], s[1].options[2].value); await wait(20); return text('#out').replace(/\s+/g, ' ').includes('number 2 / number 32')` },
-                  { say: R`بيانات تانية: ids نص، والـ id بيرجع نص زي ما هو`, run: R`const got = []; const q = await render('SelectField', { label: 'الخدمة', options: [{ id: 'xray', name: 'أشعة' }, { id: '7', name: 'كشف' }], value: null, onChange: v => got.push(v) }); const s = q && (q.matches('select') ? q : q.querySelector('select')); if (!s) return false; await type(s, s.options[2].value); return got.length === 1 && got[0] === '7'` },
+                  { say: R`بيانات تانية: ids نص، والـ id بيرجع نص زي ما هو`, run: R`const got = []; const q = await render('SelectField', { label: 'الخدمة', options: [{ id: 'xray', name: 'أشعة' }, { id: '7', name: 'كشف' }], value: null, onChange: v => got.push(v) }); const s = q && (q.matches('select') ? q : q.querySelector('select')); if (!s) return false; await type(s, s.options[2].value); await type(s, s.options[1].value); return got.length === 2 && got[0] === '7' && got[1] === 'xray'` },
                   { say: R`مفيش أحمر في الـ Console، ولا [[null]] على القايمة`, run: R`const s = $$('select'); if (s.length !== 2) return false; await type(s[0], s[0].options[1].value); await wait(20); return logs('error').length === 0 && text('#out').includes('number 1')` }
                 ],
                 bad: [
@@ -5733,7 +5733,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`«مقفولة» كلمة واحدة وليها معنيين: «الخانة دي مش ليك دلوقتي» و«بص عليها ومتعدّلهاش». المتصفح عنده خاصية لكل معنى، والفرق بيبان عند السيرفر.`,
-            how: R`React بتكتب الخصائص دي على العنصر، والمتصفح هو اللي بينفّذ. الاستثناء [[autoFocus]]: React بتنادي [[focus()]] بنفسها أول ما الخانة تتحط في الصفحة، ومبتكتبش الخاصية في الـ HTML.`,
+            how: R`React بتكتب الخصائص دي على العنصر، والمتصفح هو اللي بينفّذ. الاستثناء [[autoFocus]]: React بتنادي [[focus()]] بنفسها أول ما الخانة تتحط في الصفحة، ومبتكتبش الخاصية في الـ HTML. و [[readOnly]] بيوقف الكتابة بس، و [[disabled]] بيشيل الخانة من الـ Tab ومن الإرسال ومن الفحص كمان.`,
             when: R`[[disabled]] لحاجة مش متاحة دلوقتي أو ملهاش معنى. و [[readOnly]] لقيمة محسوبة لازم تتشاف وتوصل.`,
             mistakes: R`[[disabled]] على خانة السيرفر محتاجها (المشكلة). و [[readOnly]] على checkbox (قسم ١). و placeholder مكان الـ label (قسم ٢). وكلام جوه [[<textarea>]] (قسم ٣). و [[autoFocus]] على خانة في نص صفحة (قسم ٤).`
           },
@@ -5927,12 +5927,12 @@ export default function App() {
             R`الفورم، والإرسال بيتسمع عليه.`,
             R`محسوب: يتقري ومبيتعدّلش، وبيوصل.`,
             R`مقفولة لحد ما يقول معاه كود، ومبتوصلش وهي مقفولة.`,
-            R`الاسم حوالين الخانة.`,
-            R`الكلام اللي بيتقري.`,
+            R`الـ label حوالين الخانة، فهو اسمها.`,
+            R`الكلام اللي بيظهر، وبيتقري مع الخانة.`,
             R`٤ سطور، وبتبدأ باللي محفوظ.`,
-            R`قفلة الـ label.`,
-            R`زرار الإرسال.`,
-            R`قفلة الفورم.`
+            R`نهاية الـ label، والـ textarea جواه.`,
+            R`من غير [[type]]، يبقى زرار إرسال.`,
+            R`نهاية الفورم وكل اللي جواه.`
           ],
           practice: [
             { lvl: "سريع", t: R`**اقرا وتوقّع:** المستخدم داس على خانة الاسم، وبعدها زرار Tab كذا مرة لحد الزرار، وداس Enter. (١) Tab هيقف على مين بالترتيب؟ (٢) إيه اللي هيوصل؟ (من قسم ١ وللرجوع)
@@ -5942,7 +5942,8 @@ export default function App() {
 <input name="price" readOnly defaultValue="250" />
 <input name="branch" disabled defaultValue="النخيل" />
 <input name="code" readOnly required />
-<input name="emails" type="email" multiple defaultValue="a@example.com,b@example.com" />
+<input name="emails" type="email" multiple
+  defaultValue="a@example.com,b@example.com" />
 <textarea name="note" disabled defaultValue="الصبح" />
 <button>ابعت</button>
 ~~~`,
@@ -6196,7 +6197,7 @@ export default function App() {
                   { say: R`من غير تحديد: الزرار مقفول، حتى لو المؤشر جوه الخانة`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; const a = $('button').disabled; await sel(3, 3); return a && $('button').disabled` },
                   { say: R`حدّدت «البنج»: الزرار اتفتح ومكتوب عليه «علّم: البنج»`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; await sel(10, 15); return !$('button').disabled && text('button').includes('علّم') && text('button').includes('البنج')` },
                   { say: R`دوسته: «حساسية من *البنج*»`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; await sel(10, 15); await click('button'); await wait(20); return $('textarea').value === 'حساسية من *البنج*' && text('#out') === 'حساسية من *البنج*'` },
-                  { say: R`كلمة متكررة: التانية هي اللي اتعلّمت، والزرار بيتقفل بعدها`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; await type('textarea', 'بنج لا بنج'); await sel(7, 10); await click('button'); await wait(20); return $('textarea').value === 'بنج لا *بنج*' && $('button').disabled` }
+                  { say: R`كلمة متكررة وبعدها كلام: التانية هي اللي اتعلّمت، والباقي مكانه، والزرار اتقفل`, run: R`const sel = async (a, b) => { const t = $('textarea'); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Shift' })); await wait(20) }; if (!$('textarea') || !$('button')) return false; await type('textarea', 'بنج لا بنج تاني'); await sel(7, 10); await click('button'); await wait(20); return $('textarea').value === 'بنج لا *بنج* تاني' && $('button').disabled` }
                 ],
                 bad: [
                   { why: "replace بالكلمة: بيعلّم أول واحدة، مش اللي اتحددت", code: R`import { useState } from 'react'
@@ -6426,7 +6427,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`الـ [[id]] في HTML زي اسم الشارع: واحد في الصفحة كلها. والـ component زي قالب بيتكرر. الاتنين مينفعوش سوا إلا لو كل نسخة خدت id بتاعها.`,
-            how: R`React بتعمل الـ id مرة وبتحفظه مع النسخة، زي الـ state، فبيفضل زي ما هو مع كل رسمة. ولو الصفحة اترسمت على السيرفر الأول، بتبنيه من مكان الـ component في الشجرة، فبيطلع نفسه في المتصفح.`,
+            how: R`React بتعمل الـ id مرة وبتحفظه مع النسخة، زي الـ state، فبيفضل زي ما هو مع كل رسمة. ولو الصفحة اترسمت على السيرفر الأول، بتبنيه من مكان الـ component في الشجرة، فبيطلع نفسه في المتصفح. و [[aria-describedby]] و [[htmlFor]] مجرد كلام بيتقارن بالـ id: المتصفح بيدوّر على عنصر بنفس الـ id وياخد نصه.`,
             when: R`[[htmlFor]] و [[aria-describedby]] و [[aria-labelledby]]، و [[name]] لمجموعة radio بتتكرر. لو الـ label يقدر يلف الخانة ومفيش وصف، مش محتاجها.`,
             mistakes: R`id مكتوب بالإيد جوه component (المشكلة). و [[useId]] كـ [[key]] في قايمة (قسم ٤). و [[ariaLabel]] بدل [[aria-label]] (قسم ٣). ورسالة غلط بلون أحمر بس، من غير ربط (قسم ٢).`
           },
@@ -6656,12 +6657,12 @@ export default function App() {
           lines: [
             R`component بيتكرر، والأب بيبعت الغلطة.`,
             R`id لكل نسخة، وثابت طول ما هي موجودة.`,
-            R`وصف الشاشة.`,
-            R`حاوية الخانة.`,
+            R`من هنا وصف اللي هيظهر على الشاشة.`,
+            R`حاوية بتلم الخانة واسمها ورسالتها.`,
             R`الـ label بيشاور على الخانة.`,
             R`[[!!error]] بتحوّل الرسالة لـ true أو false، والوصف بيشاور على الرسالة.`,
             R`الرسالة بنفس الـ id وزيادة.`,
-            R`قفلة الحاوية.`,
+            R`نهاية الحاوية، والتلاتة جواها.`,
             R`قفلة القوس.`,
             R`قفلة الـ component.`
           ],
@@ -6953,7 +6954,7 @@ export default function App() {
   )
 }`,
                 checks: [
-                  { say: R`النافذة ليها [[role]] واسمها العنوان`, run: R`const s = $('[role=dialog]'); return !!s && document.getElementById(s.getAttribute('aria-labelledby') || '')?.textContent === 'غيّر رقمك'` },
+                  { say: R`النافذة ليها [[role]] واسمها العنوان`, run: R`const s = $('[role=dialog]'); const by = s && document.getElementById(s.getAttribute('aria-labelledby') || ''); return !!s && !!$('h4') && (by ? by.textContent : s.getAttribute('aria-label')) === 'غيّر رقمك'` },
                   { say: R`الزرار اسمه «اقفل» ولسه شكله ×`, run: R`const b = $('button'); return !!b && b.getAttribute('aria-label') === 'اقفل' && b.textContent.trim() === '×'` },
                   { say: R`الـ label بيفتح الخانة، والوصف واصل، والخانة لسه للقراية`, run: R`const i = $('input'); if (!i) return false; return i.labels.length === 1 && i.labels[0].textContent.includes('الموبايل') && document.getElementById(i.getAttribute('aria-describedby') || '')?.textContent.includes('هنبعت كود') === true && i.readOnly && i.value === '0100'` },
                   { say: R`الـ Console من غير أحمر`, run: R`return !!$('input') && !!$('section, [role=dialog]') && logs('error').length === 0` }
@@ -7172,7 +7173,7 @@ if (status === 'done') return <p>حجزك تم</p>`,
           flag: "script",
           deep: {
             why: R`لما الكود بيأمر العناصر واحد واحد، كل حالة جديدة لازم تفتكر كل اللي قبلها: تخفي ده، وترجّع ده. ولما الكود بيوصف الحالة، React هي اللي بتحسب إيه اتغيّر.`,
-            how: R`الـ [[status]] قيمة واحدة، فحالتين مع بعض مستحيلين. الـ component بيرسم حسبها، والـ handlers مبيلمسوش الشاشة: بيقولوا «بقينا في حالة كذا».`,
+            how: R`الـ [[status]] قيمة واحدة، فحالتين مع بعض مستحيلين. الـ component بيرسم حسبها، والـ handlers مبيلمسوش الشاشة: بيقولوا «بقينا في حالة كذا». و React بتقارن وصف الحالة الجديدة باللي قبلها، وتشيل وتحط الفرق. فمفيش سطر واحد في كودك بيقول «اخفي رسالة الغلط».`,
             when: R`أي شاشة فيها انتظار أو فشل: حجز، دفع، رفع ملف، بحث. لو الشاشة ليها حالتين بس (مفتوح ومقفول)، boolean كفاية.`,
             mistakes: R`boolean لكل حالة، فتطلع تركيبات ملهاش معنى (الخطوة ٣). و state لحاجة بتتحسب من غيرها (الخطوة ٣). وحالة «فشل» من غير طريق رجوع (الخطوة ٢). وتنسى حالة «فاضي» (الخطوة ١).`
           },
@@ -7374,10 +7375,10 @@ export async function book(phone) {
 الـ docs بتعدّهم خمسة، لأن بتكتب الـ state الأول وبعدين تشيل الزيادة. لو الحالات كترت والنقلات اتشعبت، فيه أداة بتجمعهم في مكان واحد: درس «useReducer».`,
           lines: [
             R`حالة الشاشة كلمة واحدة، وبتبدأ بالكتابة.`,
-            R`الإرسال فيه انتظار.`,
+            R`[[async]] عشان بين الدوسة والرد فيه انتظار.`,
             R`المتصفح ميعيدش تحميل الصفحة.`,
             R`بقينا بنبعت: الزرار بيتقفل من الوصف.`,
-            R`استنى السيرفر.`,
+            R`استنى رد السيرفر: [[true]] وصل، أو [[false]] مقدرش.`,
             R`تم أو فشل، ومفيش احتمال تالت ولا الاتنين.`,
             R`قفلة الدالة.`,
             R`شكل حالة «تم»: بدل الفورم كله.`
@@ -7831,7 +7832,7 @@ export function book() {
 }`,
                 checks: [
                   { say: R`من غير إلغاء: «بنبعت»، وبعدها «حجزك تم»`, run: R`if (!$('#send')) return false; await click('#send'); const a = text().includes('بنبعت'); return a && await until(() => text().includes('حجزك تم'))` },
-                  { say: R`«الغي» ظاهر وهو بيبعت بس، وبيرجّع للكتابة`, run: R`const cancel = () => $$('button').find(b => b.textContent.includes('الغي')); if (!$('#send') || cancel()) return false; await click('#send'); if (!cancel()) return false; await click(cancel()); await wait(20); return !text().includes('بنبعت') && !cancel() && !!$('#send') && !$('#send').disabled` },
+                  { say: R`«الغي» ظاهر وهو بيبعت بس، و«احجز» مقفول ساعتها، والإلغاء بيرجّع للكتابة`, run: R`const cancel = () => $$('button').find(b => b.textContent.includes('الغي')); if (!$('#send') || cancel()) return false; await click('#send'); if (!cancel() || !$('#send').disabled) return false; await click(cancel()); await wait(20); return !text().includes('بنبعت') && !cancel() && !!$('#send') && !$('#send').disabled` },
                   { say: R`لغيت واستنيت الرد القديم: مبقتش «تم»`, run: R`const cancel = () => $$('button').find(b => b.textContent.includes('الغي')); if (!$('#send')) return false; await click('#send'); if (!cancel()) return false; await click(cancel()); await wait(400); return !text().includes('حجزك تم') && !!$('#send') && !$('#send').disabled` },
                   { say: R`لغيت وبعت تاني بعد ٢٠٠ms: رد الأولى متحسبش، والتانية بس اللي خلّتها «تم»`, run: R`const cancel = () => $$('button').find(b => b.textContent.includes('الغي')); if (!$('#send')) return false; await click('#send'); if (!cancel()) return false; await click(cancel()); await wait(200); await click('#send'); await wait(180); const mid = text().includes('بنبعت') && !text().includes('حجزك تم'); return mid && await until(() => text().includes('حجزك تم'))` }
                 ],
