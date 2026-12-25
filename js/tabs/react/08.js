@@ -3268,7 +3268,7 @@ return <main>{input}{table}</main>
             { lvl: "سريع", t: R`**مين هيترسم؟** ٦ كروت ملفوفين في [[memo]]، وكتبت حرف واحد في الملاحظة. اكتب الأسامي قبل ما تشغّل. (من قسم ٢)
 
 ~~~jsx App.jsx
-// برّه الـ component
+// برّه الدالة
 const today = new Date()
 
 // جوّاه
@@ -5081,7 +5081,7 @@ function listen(onChange) {
   }
 }
 
-// جوه الـ component
+// في الصفحة نفسها
 const isOnline = useSyncExternalStore(listen, () => navigator.onLine)
 ~~~
 
@@ -9951,7 +9951,7 @@ effect يعمل [[set]]، فرسمة، فدالة جديدة، فـ effect تا�
 4. **الـ effect والزرار محتاجينها؟** [[useCallback]]، وهي في الـ array.
 
 ~~~jsx
-// ✗ load جديدة كل رسمة
+// ✗ دالة جديدة كل رسمة
 const load = () => getHours(branch).then(setHours)
 useEffect(() => { load() }, [load])
 
