@@ -288,6 +288,13 @@ article.cmd .term pre,.projlist .term pre,article.cmd .rx-code pre,.projlist .rx
 @media (max-width:520px){.rx-box .live-w{gap:0 12px}.rx-box .live-w button{font-size:var(--t1);margin:0}.rx-box .live-w [data-lw="768"]{display:none}}
 .work .rx-probe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;z-index:-1;pointer-events:none}.work[data-react]{isolation:isolate}
 .work-checks li.wait::before{content:"•";color:var(--sub)}
+/* «للرجوع»: reference material closed until it is wanted (mdHTML in js/app.js) */
+.fold{margin:16px 0;border:1px solid var(--line);border-radius:var(--r)}
+.fold>summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 16px;cursor:pointer;list-style:none;font-weight:700;color:var(--blue)}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}.fold[open]>summary::before{transform:translateY(-2px) rotate(-45deg)}
+.fold>summary:hover{text-decoration:underline;text-underline-offset:5px}.fold>summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.fold-b{padding:0 16px 8px;min-width:0}.fold-b>hr:last-child{display:none}
+@media (max-width:520px){.fold-b{padding:0 8px 8px}}
 /* tables */
 .tbl{border:0;border-radius:0;background:none;overflow:auto;scrollbar-width:thin;margin:24px 0}.tbl table,article.cmd table{border-collapse:collapse;width:100%;font-size:var(--t2);line-height:1.7;border:0;background:none}
 :is(.tbl,article.cmd) :is(th,td){text-align:start;padding:12px;vertical-align:top;border:0;background:none;color:inherit}:is(.tbl,article.cmd) thead th{background:var(--ht);font-weight:700;padding-block:10px}:is(.tbl,article.cmd) thead th:first-child{border-start-start-radius:8px;border-end-start-radius:8px}:is(.tbl,article.cmd) thead th:last-child{border-start-end-radius:8px;border-end-end-radius:8px}:is(.tbl,article.cmd) tbody tr{border-top:1px solid var(--line);background:none}:is(.tbl,article.cmd) tbody tr:first-child{border-top:0}
