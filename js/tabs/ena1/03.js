@@ -5,7 +5,7 @@ MORE("ena1", [
     l: 1,
     n: R`كل الكلام عن الناس من حولك: من هم أفراد عائلتك، وكم أخًا وأختًا لديك، وكيف يبدون، وما طباعهم، وبماذا يشعرون ولماذا. وهذه مادة أول سؤال في أي حديث، وجزء «العائلة والأصدقاء» في Trinity Grade 2، ووصف الصورة في Pearson كتابةً وكلامًا.`,
     goal: [R`أن تعرّف شخصًا على عائلتك، وتقول «أخت سارة» و «اسم أبي» بـ [['s]]`, R`أن تقول ماذا لديك وما ليس لديك ومن لديك بـ [[have got]]، وتسأل غيرك`, R`أن تصف شكل شخص: الطول والشعر والعينين، بترتيب صفات صحيح`, R`أن تصف طبع شخص، وتقوّي الوصف أو تخففه بـ [[very]] و [[really]] و [[quite]]`, R`أن تقول بماذا تشعر ولماذا بـ [[because]]، وتطمئن شخصًا حزينًا`, R`أن تكتب وتتكلم عن أشخاص في صورة بشكل امتحان Pearson`],
-    time: "نحو ٧ ساعات: ساعة لكل درس، والباقي للمشاريع والتسجيل",
+    time: "نحو ٨ ساعات: ساعة لكل درس، والباقي للمشاريع والتسجيل",
     pre: ["ena1/Is this your bag?", "ena1/What colour is it?"],
     projects: [
       { lvl: 'صغير', t: R`شجرة العائلة`, what: R`ارسم شجرة عائلتك على ورقة: ثلاثة أجيال على الأقل، و ٨ أشخاص. تحت كل اسم اكتب صلته بك بالإنجليزية. ثم اكتب ٦ جمل بـ [['s]]، كل جملة تربط شخصين من الشجرة **دون أن تكون أنت أحدهما**.`,
@@ -2463,6 +2463,292 @@ Nour: Never mind! You're my friend. || لا عليك! أنت صديقي.
           { t: "Cambridge Grammar: Because, because of and cos", url: "https://dictionary.cambridge.org/grammar/british-grammar/because-because-of-and-cos-cos-of" },
           { t: "Cambridge Grammar: Conjunctions", url: "https://dictionary.cambridge.org/grammar/british-grammar/conjunctions" },
           { t: "CEFR Companion volume: Facilitating communication in delicate situations، مستوى A1", url: "https://rm.coe.int/cefr-descriptors-2020-/16809ed2c7" },
+        ]
+      },
+      {
+        cmd: "Real talk: Really? What's he like?",
+        title: "محادثة حقيقية: تُظهر اهتمامك",
+        pre: ["ena1/He's tall with dark hair", "ena1/She's very friendly", "ena1/I'm tired and hungry"],
+        desc: R`محادثة طويلة بين زميلين عن أخ وصل من القاهرة، وجار جديد، وقط بعينين مختلفتين. وفي آخرها يكتشفان شيئًا لم يتوقعه أي منهما.
+
+ومهارة الدرس: **رد فعل قصير + سؤال آخر**: [[Really? What's he like?]] هكذا يعرف من أمامك أنك مهتم، وتستمر المحادثة وحدها.`,
+        teach: R`## الموقف
+
+استراحة القهوة في العمل. عمر سعيد جدًا اليوم، وكيت متعبة. كل منهما عنده خبر. في مثل هذا الحديث لا تحتاج إلى جمل طويلة، بل إلى أن **تتفاعل**: تفرح للخبر السعيد، وتحزن للخبر السيئ، ثم تسأل سؤالًا واحدًا. بعد هذا الدرس ستفعل ذلك دون أن تفكر.
+
+## استمع (١): خبر عمر
+
+استمع مرة دون الترجمة. ما الخبر السعيد؟ وما الخبر الحزين؟
+
+~~~en Kate=f Omar=m
+Kate: Hi, Omar! You look very happy today! || أهلًا يا عمر! تبدو سعيدًا جدًا اليوم!
+Omar: I am! My brother is in London now! || أنا كذلك! أخي في لندن الآن!
+Kate: Really? That's great! What's he like? || حقًا؟ هذا رائع! كيف طبعه؟
+Omar: He's clever, and he's really friendly. But he's a little sad. || إنه ذكي، وودود جدًا. لكنه حزين قليلًا.
+Kate: Oh no! Why is he sad? || يا إلهي! لماذا هو حزين؟
+Omar: Because our family is in Cairo, and he hasn't got any friends here. || لأن عائلتنا في القاهرة، وليس لديه أصدقاء هنا.
+Kate: Oh, I'm sorry. Has he got a job? || آه، أنا آسفة لذلك. هل لديه عمل؟
+Omar: Yes, he has. He's a doctor. || نعم. إنه طبيب.
+Kate: Wow! A doctor! || واو! طبيب!
+Omar: And you, Kate? You look tired. || وأنتِ يا كيت؟ تبدين متعبة.
+Kate: I am! It's because of my new neighbour. || أنا كذلك! السبب جاري الجديد.
+Omar: Oh dear! Is he loud? || يا للأسف! هل هو مزعج؟
+~~~
+
+~~~fill Complete the sentences. (أكمل الجمل)
+A: My brother is in London now! B: [Really]? That's great! || أ: أخي في لندن الآن! ب: حقًا؟ هذا رائع!
+He hasn't got [any] friends here. || ليس لديه أصدقاء هنا.
+A: He's a little sad. B: Oh no! [Why] is he sad? || أ: إنه حزين قليلًا. ب: يا إلهي! لماذا هو حزين؟
+~~~
+
+## استمع (٢): جار كيت
+
+~~~en Kate=f Omar=m
+Kate: No, he's very quiet. It's his cat! It's at my window every night! || لا، إنه هادئ جدًا. المشكلة قطه! يقف عند نافذتي كل ليلة!
+Omar: A cat? How funny! What does it look like? || قط؟ هذا مضحك! كيف شكله؟
+Kate: It's big, and it's black and white. It's got one green eye and one blue eye. || إنه كبير، ولونه أبيض وأسود. له عين خضراء وعين زرقاء.
+Omar: One green eye and one blue eye? No way! || عين خضراء وعين زرقاء؟ غير معقول!
+Kate: Yes, really! It's beautiful, but it's very loud. || نعم، حقًا! إنه جميل، لكن صوته عالٍ جدًا.
+Omar: And the man? What does he look like? || والرجل؟ كيف شكله؟
+Kate: He's tall and slim. He's got short dark hair and glasses. || إنه طويل ونحيف. شعره قصير وداكن، ويلبس نظارة.
+Omar: Is his name Hassan? || هل اسمه حسن؟
+Kate: I don't know. Why? || لا أعرف. لماذا؟
+Omar: Look at this photo. Is that your neighbour? || انظري إلى هذه الصورة. هل هذا جاركِ؟
+Kate: Yes, it is! Who is he? || نعم، إنه هو! من يكون؟
+Omar: That's my brother, and that's his cat, Simsim! || هذا أخي، وهذا قطه سمسم!
+Kate: Wow! So now he's got a friend here: me! || واو! إذن صار لديه صديقة هنا: أنا!
+~~~
+
+كيف عرف عمر؟ من تفصيلة واحدة: عين خضراء وعين زرقاء. ولم يصل إليها إلا لأنه سأل [[What does it look like?]] سؤال المتابعة هو الذي أخرج القصة كلها.
+
+## هل فهمت القصة؟
+
+~~~hear Kate=f Omar=m
+Omar: That's my brother, and that's his cat, Simsim! || هذا أخي، وهذا قطه سمسم!
+? What's the surprise? || ما المفاجأة؟
+- Kate has got a new cat. || لدى كيت قط جديد.
+- Kate's neighbour is Omar's brother. * || جار كيت هو أخو عمر.
+- Omar's brother is Kate's doctor. || أخو عمر هو طبيب كيت.
+
+Omar: Because our family is in Cairo, and he hasn't got any friends here. || لأن عائلتنا في القاهرة، وليس لديه أصدقاء هنا.
+? Why is Omar's brother sad? || لماذا أخو عمر حزين؟
+- His cat is ill. || قطه مريض.
+- He hasn't got a job. || ليس لديه عمل.
+- His family and friends aren't in London. * || عائلته وأصدقاؤه ليسوا في لندن.
+
+Kate: No, he's very quiet. It's his cat! It's at my window every night! || لا، إنه هادئ جدًا. المشكلة قطه! يقف عند نافذتي كل ليلة!
+? Why is Kate tired? || لماذا كيت متعبة؟
+- because of the cat * || بسبب القط
+- because of her job || بسبب عملها
+- because of her family || بسبب عائلتها
+
+Kate: He's tall and slim. He's got short dark hair and glasses. || إنه طويل ونحيف. شعره قصير وداكن، ويلبس نظارة.
+? Which man is Hassan? || أي رجل هو حسن؟
+- short, with dark hair || قصير، بشعر داكن
+- tall and slim, with long hair || طويل ونحيف، بشعر طويل
+- tall and slim, with glasses * || طويل ونحيف، بنظارة
+~~~
+
+## المهارة: رد فعل + سؤال
+
+في وحدتك الأولى كنت تجيب وتسأل. الآن تضيف بينهما شيئًا صغيرًا يغيّر كل شيء: **رد الفعل**.
+
+| ماذا سمعت؟ | ١. رد فعل | ٢. سؤال آخر |
+|---|---|---|
+| خبر سعيد | [[Really? That's great!]] | [[What's he like?]] |
+| خبر سيئ | [[Oh no!]] أو [[Oh dear!]] | [[Why is he sad?]] |
+| شيء مدهش | [[Wow!]] أو [[No way!]] | [[What does it look like?]] |
+| شيء مضحك | [[How funny!]] | [[And the man?]] |
+
+ومن الأكثر أدبًا إلى الأخفّ، والمعنى واحد «هذا رائع»: [[How lovely!]] ثم [[That's great!]] ثم [[Wow!]] أما [[No way!]] فللأصدقاء فقط.
+
+**كيف تختار السؤال؟** خذ **آخر كلمة مهمة** سمعتها، واسأل عنها:
+
+~~~en
+m: I've got a new job! || لديّ عمل جديد!
+f: Wow! Where is it? || واو! أين هو؟
+m: My sister has got a new baby! || صار لأختي مولود جديد!
+f: How lovely! Is it a boy or a girl? || يا له من خبر جميل! ولد أم بنت؟
+~~~
+
+**لماذا الاثنان معًا؟** رد الفعل وحده ([[Wow!]]) يُنهي الموضوع، والسؤال وحده يشبه التحقيق. معًا يقولان: «أنا مهتم بك، احكِ لي أكثر».
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? A: My cat is very sick. B: "___ Is she old?" || أ يخبر ب عن قطته.
+- Oh no! *
+- How funny!
+- That's great!
+> خبر حزين: [[Oh no!]] أو [[Oh dear!]]، ثم سؤال لطيف.
+? A: I've got eleven brothers! B: "___ What are their names?" || أ يتحدث عن عائلته.
+- I'm sorry.
+- Good night!
+- Wow! *
+> رقم مدهش: [[Wow!]] أو [[Really?]]
+? A: I've got a new neighbour. B: "Really? ___" || ب مهتم، ويريد أن يستمر الحديث.
+- That's OK.
+- What's she like? *
+- I've got a red bag.
+> سؤال المتابعة عن آخر كلمة مهمة: الجارة. أما الجملة عن حقيبتك فتغيّر الموضوع فجأة.
+~~~
+
+## كلمات جديدة
+
+~~~words رد الفعل
+wow | يا للروعة! (عندما يدهشك شيء) | Wow! What a beautiful photo! | واو! يا لها من صورة جميلة!
+oh dear | يا للأسف! (خبر سيئ خفيف) | Oh dear! Are you OK? | يا للأسف! هل أنت بخير؟
+no way | غير معقول! (مع الأصدقاء) | No way! Is that your brother? | غير معقول! هل هذا أخوك؟
+~~~
+
+## النغمة: نصف المعنى
+
+- **[[Really? ↗]]** صوتك يرتفع: «حقًا؟ احكِ لي!». أما [[Really. ↘]] بصوت منخفض مسطّح فمعناها «لا يهمني» أو «لا أصدقك».
+- **[[That's GREAT!]]** اضغط على [[great]]. دون ضغط تبدو كأنك تقرأ من ورقة.
+- **[[Oh NO!]]** يبدأ الصوت عاليًا وينزل، وتطول [[no]] قليلًا.
+- في ردود الفعل البريطانية يتحرّك الصوت كثيرًا صعودًا ونزولًا. بالغ قليلًا في التدريب، وسيبدو طبيعيًا.
+
+## مقارنة بالعربية، والأخطاء الشائعة
+
+- **«ما شاء الله» و «الله!» و «يا حرام»:** عندنا ردود فعل كثيرة، لكن المتعلّم حين ينتقل إلى الإنجليزية يسكت، لأنه لا يجد مقابلها. السكوت هنا يُفهم «لا يهمني». احفظ ثلاثًا: [[Really?]] و [[That's great!]] و [[Oh no!]]
+- **«والله؟» ليست [[By God?]]** بل [[Really?]]
+- **[[Really?]] ليست تكذيبًا:** لا تغضب إذا قالها لك أحد، ولا تجب [[Yes, I'm not a liar!]] الجواب: [[Yes!]] ثم تفصيلة جديدة.
+- **القفز إلى قصتك:** «أخي أيضًا طبيب!» قبل أن تسأل يسرق الحديث. اسأل أولًا، ثم احكِ.
+- **[[Congratulations!]] مع كل خبر:** هي للنجاح والزواج والعمل الجديد، لا لوصول أخ من السفر.
+
+~~~order Put the words in order. (رتّب الكلمات)
+What / does / your / neighbour / look / like? || كيف شكل جارك؟
+Really? / Why / is / she / angry? || حقًا؟ لماذا هي غاضبة؟
+Has / your / brother / got / a / job? || هل لدى أخيك عمل؟
+~~~
+
+## اقرأ: رسالة حسن إلى أمه
+
+~~~read Hassan's email to his mother
+Dear Mum, || أمي العزيزة،
+I'm fine, and Simsim is fine too. My flat is small, but it's nice. || أنا بخير، وسمسم بخير أيضًا. شقتي صغيرة، لكنها جميلة.
+I've got a friend in London now! Her name is Kate. She's my neighbour, and she's Omar's friend too. || صار لديّ صديقة في لندن! اسمها كيت. هي جارتي، وهي صديقة عمر أيضًا.
+She's tall, with long red hair, and she's very funny. She's got two children, Ben and Lily. They love Simsim! || إنها طويلة، وشعرها أحمر طويل، وهي مرحة جدًا. لديها طفلان، بن وليلي. إنهما يحبان سمسم!
+I'm not sad now. Simsim is happy too, because he's got three new friends and a lot of fish. || لستُ حزينًا الآن. وسمسم سعيد أيضًا، لأن لديه ثلاثة أصدقاء جدد وكثيرًا من السمك.
+Love, Hassan || مع حبي، حسن
+? How does Hassan feel now? || كيف يشعر حسن الآن؟
+- He's happy. * || إنه سعيد.
+- He's sad. || إنه حزين.
+- He's worried. || إنه قلق.
+? What does Kate look like? || كيف شكل كيت؟
+- She's short, with red hair. || إنها قصيرة، بشعر أحمر.
+- She's tall, with dark hair. || إنها طويلة، بشعر داكن.
+- She's tall, with red hair. * || إنها طويلة، بشعر أحمر.
+? Simsim's three new friends are Kate, Ben and Lily. || أصدقاء سمسم الثلاثة الجدد هم كيت وبن وليلي.
+- True *
+- False
+~~~
+
+## قلها بصوتك: خذ دور كيت
+
+شغّل الحوار الأول، وأوقفه قبل كل رد لكيت، وقله أنت بحركة صوت واضحة (السطر الأخير في الصندوق لعمر، من الحوار الثاني). بعدها **غيّر الأخبار**: اطلب من صديق أن يقول لك ٣ أخبار (أو اكتبها على بطاقات)، وردّ على كل خبر برد فعل + سؤال.
+
+~~~speak
+f: Really? That's great! What's he like? || حقًا؟ هذا رائع! كيف طبعه؟
+f: Oh no! Why is he sad? || يا إلهي! لماذا هو حزين؟
+f: Oh, I'm sorry. Has he got a job? || آه، أنا آسفة لذلك. هل لديه عمل؟
+f: Wow! A doctor! || واو! طبيب!
+m: A cat? How funny! What does it look like? || قط؟ هذا مضحك! كيف شكله؟
+~~~
+
+## إملاء
+
+~~~dictate
+f: Hi, Omar! You look very happy today!
+m: He's clever, and he's really friendly. But he's a little sad.
+f: He's tall and slim. He's got short dark hair and glasses.
+m: One green eye and one blue eye? No way!
+m: Look at this photo. Is that your neighbour?
+~~~
+
+## من الشارع: كلام حقيقي
+
+~~~yt fEacJtQbTko Asking FRIENDS in BRIGHTON How They Met (Easy English 182)
+- **اعرف أولًا:** مقابلات في شارع في مدينة برايتون في جنوب إنجلترا، يُسأل فيها أصدقاء كيف تعارفوا. الكلام سريع وفيه الماضي، ولم تصل إليه بعد. مهمتك ردود الفعل فقط.
+- **قبل التشغيل:** اكتب: [[Really? / Wow! / That's great! / Oh no! / How funny!]].
+- **أثناء المشاهدة (مقابلة واحدة أو اثنتان):** ضع علامة أمام كل عبارة تسمعها، وأمام كل ضحكة أو [[Oh!]]
+- **بعد المشاهدة:** أعِد مقابلة واحدة مع الترجمة المكتوبة، وصِف الصديقين بثلاث جمل من هذه الوحدة: [[He's got… / She's… / They look…]].
+~~~`,
+        deep: {
+          why: R`معيار CEFR في A1 (مقياس Conversation) يقول إنك تستطيع أن «تسأل الناس عن حالهم **وتتفاعل مع الأخبار**». وهذا الدرس هو النصف الثاني من هذا المعيار. ورد الفعل القصير هو أيضًا أرخص وسيلة لتبدو متحدثًا جيدًا: كلمة واحدة، دون قواعد.`,
+          how: R`ثلاث خطوات في ثانيتين: (١) الخبر سعيد أم سيئ أم مدهش؟ (٢) كلمة رد فعل بصوت متحرك. (٣) آخر كلمة مهمة ← سؤال عنها بـ [[what / where / who / why / is it]].`,
+          when: R`[[Really?]] و [[That's great!]] و [[Oh no!]] مع الجميع. [[Wow!]] و [[How funny!]] في جو ودّي. [[No way!]] مع الأصدقاء فقط، لا مع مدير ولا ممتحن. ومع خبر حزين جدًا (موت أو مرض شديد) لا تقل [[Oh dear]]، بل [[I'm so sorry]].`,
+          mistakes: R`- السكوت أو هزّ الرأس فقط: يُفهم «لا يهمني».
+- [[How is he like?]]: الصواب [[What's he like?]] للطبع، و [[What does he look like?]] للشكل.
+- [[Really.]] بصوت منخفض: تبدو ساخرة. ارفع صوتك.
+- [[That's great!]] بعد خبر سيئ لأنك لم تفهم: إذا لم تفهم الخبر فقل [[Sorry?]] أولًا.
+- ٥ أسئلة متتالية دون رد فعل: تحقيق لا محادثة.`
+        },
+        try: R`اليوم حين يخبرك أحد بشيء بالعربية، قل في ذهنك رد الفعل الإنجليزي والسؤال: [[Really? Where?]] أو [[Oh no! Why?]] عشر مرات في اليوم تكفي ليصبح تلقائيًا.`,
+        practice: [
+          { lvl: 'سريع', t: R`**Good news or bad news? (خبر سعيد أم سيئ؟)** اختر رد الفعل: [[That's great! / Oh no!]] (١) [[I've got a new car!]] (٢) [[My dog is ill.]] (٣) [[My sister is a doctor now!]] (٤) [[I've got an exam, and I'm really worried.]] (٥) [[My best friend is in London today!]]`,
+            done: R`٣ مرات [[That's great!]] ومرتان [[Oh no!]]`,
+            sol: R`**الإجابات:** (١) [[That's great!]] (٢) [[Oh no!]] (٣) [[That's great!]] (٤) [[Oh no!]] (٥) [[That's great!]]
+
+**في (٤) يصح أيضًا** ما تعلمته في الدرس السابق: [[Don't worry!]] أما [[Oh dear!]] فتصلح في (٢) و (٤) معًا.` },
+          { lvl: 'سريع', t: R`**Match. (صِل)** صِل كل خبر بسؤال المتابعة المناسب: (١) [[I've got a new teacher.]] (٢) [[My brother isn't happy.]] (٣) [[I've got a dog!]] (٤) [[My sister has got a new baby!]] الأسئلة: (أ) [[Is it a boy or a girl?]] (ب) [[What's she like?]] (ج) [[Oh no! Why?]] (د) [[How lovely! What colour is it?]]`,
+            done: R`٤ أزواج، والسؤال في كل زوج عن آخر كلمة مهمة`,
+            sol: R`**الإجابات:** ١ مع ب، و ٢ مع ج، و ٣ مع د، و ٤ مع أ.
+
+**لماذا:** (١) المعلّمة شخص، فنسأل عن طبعها. (٢) خبر سيئ يحتاج إلى سبب. (٣) اللون سؤال عن حيوان، لا عن طفل. (٤) [[baby]] ← ولد أم بنت؟
+
+**الفخ:** [[Is it a boy or a girl?]] تصلح للكلب أيضًا، لكن حينها يبقى للطفل سؤال اللون، وهذا غريب جدًا!` },
+          { lvl: 'تطبيق', t: R`**Complete the conversation. (أكمل المحادثة)** اكتب رد فعل من عندك في كل فراغ:
+A: I've got a new flat! B: (١)___ Is it big?
+A: No, it's very small. And my neighbour is really loud. B: (٢)___ Is he young?
+A: He's eighty-two! B: (٣)___ And he's loud?
+A: Yes! He's got a big old radio.`,
+            done: R`٣ ردود فعل مختلفة، وكل واحد مناسب للخبر الذي قبله`,
+            sol: R`**نموذج:**
+
+~~~en A=f B=m
+A: I've got a new flat! || لديّ شقة جديدة!
+B: Really? That's great! Is it big? || (١) حقًا؟ هذا رائع! هل هي كبيرة؟
+A: No, it's very small. And my neighbour is really loud. || لا، إنها صغيرة جدًا. وجاري مزعج جدًا.
+B: Oh no! Is he young? || (٢) يا إلهي! هل هو صغير السن؟
+A: He's eighty-two! || عمره اثنتان وثمانون سنة!
+B: No way! And he's loud? || (٣) غير معقول! وهو مزعج؟
+A: Yes! He's got a big old radio. || نعم! لديه مذياع قديم كبير.
+~~~
+
+**يصح أيضًا:** (١) [[Wow!]] أو [[How lovely!]] (٢) [[Oh dear!]] (٣) [[Really?]] أو [[Wow!]] المهم أن يناسب الرد الخبر: [[That's great!]] في (٢) خطأ.` },
+          { lvl: 'تطبيق', t: R`**Correct the mistakes. (صحّح الأخطاء)** (١) [[A: My cat is sick. B: That's great!]] (٢) [[A: I've got a new friend. B: Really? How is he like?]] (٣) [[A: My son is ten today! B: ... (silence)]] (٤) [[A: I've got a new job! B: I've got a red car.]]`,
+            done: R`٤ ردود صحيحة، وفي كل منها رد فعل ثم سؤال أو تهنئة`,
+            sol: R`~~~en
+Oh no! Is she OK? || (١) يا إلهي! هل هي بخير؟ (الخبر سيئ)
+Really? What's he like? || (٢) حقًا؟ كيف طبعه؟ (what مع like، لا how)
+How lovely! Happy birthday to your son! || (٣) يا له من خبر جميل! عيد ميلاد سعيد لابنك! (السكوت يُفهم «لا يهمني»)
+Wow! Congratulations! Where is it? || (٤) واو! تهانينا! أين هو؟ (لا تقفز إلى سيارتك)
+~~~
+
+**أهمها:** (٤). كلتا الجملتين صحيحة لغويًا، لكن الثانية تقول: «لم أسمعك». السؤال عن خبره أولًا، ثم خبرك.` },
+          { lvl: 'تحدي', t: R`**Write a conversation. (اكتب محادثة)** اكتب ١٠ أسطر: صديقتك تخبرك عن شخص جديد في عائلتها أو عمارتها. استخدم ٣ ردود فعل مختلفة، و٣ أسئلة متابعة: عن الطبع، وعن الشكل، وعن السبب.`,
+            done: R`فيها [[What's he/she like?]] و [[What does he/she look like?]] و [[Why…?]]، و٣ ردود فعل مختلفة`,
+            sol: R`**نموذج:**
+
+~~~en Dina=f Sam=m
+Dina: Sam, we've got a new person in the family! || سام، لدينا شخص جديد في العائلة!
+Sam: Really? Is it a baby? || حقًا؟ هل هو طفل رضيع؟
+Dina: No! He's thirty. He's my cousin's husband. || لا! عمره ثلاثون سنة. إنه زوج ابنة عمي.
+Sam: Ah, how lovely! What's he like? || آه، يا له من خبر جميل! كيف طبعه؟
+Dina: He's very funny, but he's afraid of my uncle! || إنه مرح جدًا، لكنه خائف من عمي!
+Sam: Oh dear! Why is he afraid? || يا للأسف! لماذا هو خائف؟
+Dina: Because my uncle is a police officer. || لأن عمي ضابط شرطة.
+Sam: Wow! And what does your uncle look like? || واو! وكيف شكل عمكِ؟
+Dina: He's very tall, and he's got big hands. || إنه طويل جدًا، ويداه كبيرتان.
+Sam: Now I'm afraid too! || الآن أنا خائف أيضًا!
+~~~
+
+**قيّم نفسك من ٥:** (١) ٣ ردود فعل مختلفة. (٢) سؤال الطبع بـ [[What's … like?]] (٣) سؤال الشكل بـ [[look like]]. (٤) سؤال السبب. (٥) كل سؤال عن شيء قيل قبله مباشرة.` },
+        ],
+        ref: [
+          { t: "CEFR Companion Volume 2020: Conversation، «تسأل عن الحال وتتفاعل مع الأخبار» (ص ٧٣–٧٤)", url: "https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4" },
+          { t: "Cambridge Grammar: Oh (Oh no، Oh dear، Oh, that's …)", url: "https://dictionary.cambridge.org/grammar/british-grammar/oh" },
+          { t: "Cambridge Grammar: Really كرد قصير يُظهر الاهتمام", url: "https://dictionary.cambridge.org/grammar/british-grammar/really" },
+          { t: "Cambridge Grammar: Questions: follow-up questions", url: "https://dictionary.cambridge.org/grammar/british-grammar/questions-follow-up-questions" },
         ]
       },
       {

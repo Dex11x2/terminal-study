@@ -5,7 +5,7 @@ MORE("ena1", [
       l: 2,
       n: R`تتحدث عن هواياتك، وتقترح وتدعو وتحدد موعدًا، وتحجز تذاكر لمباراة أو مسرحية، وتتحدث عن التلفاز والأخبار، وتقول رأيك وتختلف مع غيرك بأدب. وفي الوحدة أيضًا كلمات تجدها في كل جملة تقريبًا: [[someone, anything, nobody, everything]].`,
       goal: [R`أن تتحدث عن هواياتك بـ [[like / love / hate + -ing]]، وتفرّق بين [[play]] و [[go]] و [[do]]`, R`أن تقترح بخمس طرق، وتعتذر مع سبب وبديل، وتحدد موعدًا فيه يوم وساعة ومكان`, R`أن تحجز تذاكر: العدد، والعرض، والموعد، والمقعد`, R`أن تفهم فكرة خبر أو مقال من عنوانه وصورته`, R`أن تقول رأيك مع سبب، ولا تخلط بين [[boring]] و [[bored]]`, R`أن تستخدم [[some-, any-, no-, every-]] دون نفي مزدوج`, R`أن تحل Reading Part 2 بكلمات الربط، وترد على المنشورات`],
-      time: "نحو ١٠ ساعات: ساعة وربع لكل درس، والباقي للمشاريع",
+      time: "نحو ١١ ساعة: ساعة وربع لكل درس، والباقي للمشاريع",
       pre: ["ena1/I'm cooking dinner", "ena1/I like chicken", "ena1/I can speak a little English"],
       projects: [
         { lvl: 'صغير', t: R`ملف هواياتك`, what: R`اكتب ملفًا شخصيًا مثل الذي تكتبه في مواقع الأصدقاء والمجموعات: اسمك، و ٣ هوايات بـ [[-ing]]، وشيئًا تكرهه، وجملة تقول فيها ماذا تفعل في عطلة نهاية الأسبوع. ثم سجّله بصوتك كأنك تعرّف نفسك لمجموعة جديدة.`,
@@ -2582,6 +2582,291 @@ On Fridays I don't hear it! || أيام الجمعة لا أسمعه! (an alarm:
             { t: "Cambridge Grammar: No one, nobody, nothing, nowhere", url: "https://dictionary.cambridge.org/grammar/british-grammar/no-one-nobody-nothing-nowhere" },
             { t: "Functions and Notions A1 (Breakthrough): indifference, denying", url: "https://qualifications.pearson.com/content/dam/pdf/pearson-test-of-english/pte-general-guides/pte-gen-functions-notions-a1.pdf" },
           ],
+        },
+        {
+          cmd: "Real talk: I'd love to, but...",
+          title: "محادثة حقيقية: كيف تقول «لا» وتبقى صديقًا",
+          pre: ["ena1/Let's go to the cinema", "ena1/Two tickets for the match", "ena1/I think it's boring"],
+          desc: R`محادثة طويلة في المكتب: توم معه تذكرتان للمباراة النهائية، ولا أحد يستطيع أن يذهب معه. لكل شخص «لا» مختلفة، ثم يكتشفون شيئًا مكتوبًا على التذكرة.
+
+ومهارة الدرس: ترفض الدعوة بوضوح ولطف، وتساعد من دعاك، وتعرف كيف ترد أنت حين يرفض الآخر.`,
+          teach: R`## الموقف
+
+تعرف من قبل كيف ترفض موعدًا: اعتذار، وسبب، وبديل. لكن ماذا لو لم يكن السبب الوقت؟ ماذا لو كنت لا تحب كرة القدم أصلًا؟ وماذا لو أصرّ الآخر؟ بعد هذا الدرس تقول «لا» واضحة، ويبتسم لك صاحب الدعوة، ويدعوك مرة أخرى.
+
+## استمع (١): من يأتي معي؟
+
+استمع دون الترجمة. شخصان يرفضان. ما سبب كل واحد؟
+
+~~~en Tom=m Anna=f Hassan=m
+Tom: Anna, guess what! I've got two tickets for the final on Saturday. Would you like to come? || آنا، احزري! عندي تذكرتان للمباراة النهائية يوم السبت. هل تودّين أن تأتي؟
+Anna: Oh, thank you, Tom! I'd love to, but I'm working on Saturday. || آه، شكرًا يا توم! أودّ ذلك كثيرًا، لكن عندي عمل يوم السبت.
+Tom: All day? || طوال اليوم؟
+Anna: Yes, until eight. I'm really sorry. Why don't you ask Hassan? || نعم، حتى الثامنة. أنا آسفة حقًا. لماذا لا تسأل حسن؟
+Tom: Good idea! Hassan, are you free on Saturday? || فكرة جيدة! حسن، هل أنت متفرغ يوم السبت؟
+Hassan: On Saturday? Why? || يوم السبت؟ لماذا؟
+Tom: I've got a ticket for the final for you! || عندي تذكرة لك للمباراة النهائية!
+Hassan: The final? Oh no! It's my mum's birthday, and we're having a big dinner. || المباراة النهائية؟ يا إلهي! إنه عيد ميلاد أمي، وعندنا عشاء كبير.
+Tom: Can you come after the dinner? || هل يمكنك أن تأتي بعد العشاء؟
+Hassan: I'm afraid not. But thank you for asking me! || للأسف لا. لكن شكرًا على دعوتك لي!
+Tom: No problem. Say happy birthday to your mum! || لا مشكلة. قل لأمك: عيد ميلاد سعيد!
+~~~
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? Hassan says: "I'm afraid not." What does he mean? || ماذا يقصد حسن بهذه العبارة؟
+- I don't like big stadiums.
+- I'm sorry, but no. *
+- Maybe. Ask me tomorrow.
+> [[I'm afraid not]] = «للأسف لا». لا خوف فيها.
+? Anna can't come. What does she do to help Tom? || لا تستطيع آنا الحضور. كيف تساعد توم مع ذلك؟
+- She gives him another name. *
+- She buys his ticket.
+- She changes her work day.
+> [[Why don't you ask Hassan?]] «لا» معها مساعدة أخف بكثير من «لا» وحدها.
+~~~
+
+## استمع (٢): اليوم الصحيح
+
+~~~en Tom=m Anna=f Hassan=m
+Tom: Nobody can come with me! || لا أحد يستطيع أن يأتي معي!
+Anna: Can I see the tickets? Tom, look! The match is on Sunday, not Saturday! || هل يمكنني أن أرى التذكرتين؟ توم، انظر! المباراة يوم الأحد، لا السبت!
+Tom: Really? Hassan, are you free on Sunday? || حقًا؟ حسن، هل أنت متفرغ يوم الأحد؟
+Hassan: Yes, I am! I'd love to come! || نعم! أودّ أن آتي كثيرًا!
+Tom: Fantastic! And you, Anna? You don't work on Sundays. || رائع! وأنتِ يا آنا؟ أنتِ لا تعملين أيام الأحد.
+Anna: Er… no, I don't. But you've only got two tickets. You two go! || إمم… لا، لا أعمل. لكن عندك تذكرتان فقط. اذهبا أنتما!
+Tom: Don't you like football, Anna? || ألا تحبين كرة القدم يا آنا؟
+Anna: Well… I'm not really interested in it. Sorry, Tom! || في الحقيقة… لست مهتمة بها كثيرًا. آسفة يا توم!
+Tom: That's OK! What do you like? || لا بأس! ماذا تحبين؟
+Anna: Music. I'm going to a concert next Friday. Would you like to join me? || الموسيقى. سأذهب إلى حفل موسيقي يوم الجمعة القادم. هل تودّ أن تنضم إليّ؟
+Tom: Oh, I'd love to, but… || آه، أودّ ذلك كثيرًا، لكن…
+Anna: Tom! || توم!
+Tom: But what time does it start? || لكن متى يبدأ؟
+~~~
+
+**هل كانت آنا صادقة في المرة الأولى؟** نعم: كانت تعمل يوم السبت فعلًا. لكنها قالت أيضًا [[I'd love to]]، ففهم توم أنها تحب كرة القدم، ودعاها مرة ثانية! لهذا كان عليها أن تقول السبب الحقيقي في المرة الثانية. الدرس: [[I'd love to, but…]] تعني «ادعُني في يوم آخر». لا تقلها إذا كنت لا تريد أن تُدعى ثانية.
+
+## هل فهمت القصة؟
+
+~~~hear Tom=m Anna=f Hassan=m
+Anna: Can I see the tickets? Tom, look! The match is on Sunday, not Saturday! || هل يمكنني أن أرى التذكرتين؟ توم، انظر! المباراة يوم الأحد، لا السبت!
+? What's Tom's mistake? || ما خطأ توم؟
+- the wrong stadium || الملعب الخطأ
+- the wrong day * || اليوم الخطأ
+- the wrong price || السعر الخطأ
+
+Hassan: The final? Oh no! It's my mum's birthday, and we're having a big dinner. || المباراة النهائية؟ يا إلهي! إنه عيد ميلاد أمي، وعندنا عشاء كبير.
+? Why can't Hassan come on Saturday? || لماذا لا يستطيع حسن الحضور يوم السبت؟
+- He has a family dinner. * || عنده عشاء عائلي.
+- He's working. || إنه يعمل.
+- He doesn't like football. || لا يحب كرة القدم.
+
+Anna: Well… I'm not really interested in it. Sorry, Tom! || في الحقيقة… لست مهتمة بها كثيرًا. آسفة يا توم!
+? What isn't Anna interested in? || ما الذي لا يهم آنا؟
+- music || الموسيقى
+- her work || عملها
+- football * || كرة القدم
+
+Tom: But what time does it start? || لكن متى يبدأ؟
+? Does Tom want to go to the concert? || هل يريد توم أن يذهب إلى الحفل؟
+- Yes, he does. * || نعم، يريد.
+- No, he's busy. || لا، إنه مشغول.
+- No, he hates music. || لا، يكره الموسيقى.
+~~~
+
+## المهارة: أربع درجات من «لا»
+
+اسأل نفسك أولًا: هل المشكلة في **الوقت** أم في **الشيء نفسه**؟ لكل واحدة جملة:
+
+| الحالة | قل | ماذا يفهم الآخر |
+|---|---|---|
+| تريد، لكن الوقت لا يناسبك | [[I'd love to, but I'm working on Saturday.]] | ادعني مرة أخرى |
+| خبر مؤسف، وجواب قصير | [[I'm afraid not.]] أو [[I'm afraid I can't.]] | لا، بلطف |
+| لا يهمك الموضوع | [[Thank you, but I'm not really interested in football.]] | شكرًا، لكن اختر شيئًا آخر |
+| لا تعرف بعد | [[Can I tell you tomorrow?]] | انتظر جوابي |
+
+ثم أضف **هدية صغيرة** لمن دعاك، واحدة تكفي:
+
+- شكر: [[Thank you for asking me!]]
+- شخص آخر: [[Why don't you ask Hassan?]]
+- شيء آخر: [[Would you like to go to a concert on Friday?]]
+
+**من الرسمي إلى الودود:**
+
+| مع من | قل |
+|---|---|
+| دعوة رسمية | [[Thank you for the invitation. I'm afraid I can't come.]] |
+| زميل | [[I'd love to, but I'm working on Saturday.]] |
+| صديق قريب | [[Sorry, I can't! How about Sunday?]] |
+
+**وإذا رفض الآخر دعوتك أنت؟** لا تسأل «لماذا؟» مرتين. قل [[No problem!]] أو [[Never mind. Maybe next time.]] ثم غيّر الموضوع.
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? "Let's play chess tonight!" You're free, but you hate chess. "___" || أنت متفرغ، لكنك لا تطيق الشطرنج.
+- I'd love to, but I'm busy.
+- Yes, maybe.
+- Thanks, but I don't really like chess. How about a film? *
+> السبب هو الشطرنج، لا الوقت. قل السبب بلطف واقترح شيئًا تحبه.
+? "Can you come to my party?" You aren't sure. "___" || لا تعرف بعد هل تستطيع الذهاب.
+- Can I tell you tomorrow? *
+- Yes, of course!
+- I'm afraid not.
+> لا تقل «نعم» لتخرج من الموقف. صاحب الحفلة سيُعدّ لك مكانًا وطعامًا.
+? You invite Lucy. She says: "I'm afraid I can't." You say: "___" || دعوت لوسي فاعتذرت.
+- Why? Why? Please come!
+- No problem. Maybe next time! *
+- You're a bad friend.
+> جواب خفيف يترك الباب مفتوحًا.
+~~~
+
+## كلمات جديدة
+
+~~~words ترفض بلطف
+I'm afraid not | للأسف لا | "Are there any tickets?" "I'm afraid not." | «هل توجد تذاكر؟» «للأسف لا.»
+maybe next time | ربما في المرة القادمة | You're busy? OK, maybe next time! | أنت مشغول؟ حسنًا، ربما في المرة القادمة!
+~~~
+
+## النغمة
+
+- **[[I'd LOVE to ↗, but…]]** الضغط على [[love]]، والصوت يبقى مرتفعًا قبل [[but]]. السامع يعرف أن «لا» قادمة قبل أن تصل!
+- **[[I'd]]** حرف الدال خفيف جدًا، ومع ذلك مهم: [[I love to…]] جملة أخرى.
+- **[[I'm afraid not ↘]]** ينزل صوتك بهدوء، والضغط على [[not]].
+- **[[Well…]]** مع توقف قصير تُعلن: سأقول شيئًا قد لا يعجبك.
+
+## مقارنة بالعربية، والأخطاء الشائعة
+
+- **«إن شاء الله»** قد تعني في كلامنا اليومي «لا» مهذبة. حين تترجمها إلى [[Yes, maybe]] ينتظرك الإنجليزي في الموعد! قل [[I'm afraid I can't]].
+- **الإلحاح كرم عندنا:** «لا بد أن تأتي!» تُسمع في الإنجليزية ضغطًا. ادعُ مرة، واقترح موعدًا آخر مرة، ثم توقف.
+- **الأعذار الطويلة:** قصة من خمس جمل تبدو غير صحيحة. سبب واحد في جملة يكفي: [[I'm working.]]
+- **[[I'm afraid]] ليست خوفًا هنا:** [[I'm afraid not]] = للأسف لا.
+- **[[No, I don't want]]:** ناقصة وجافة. قل [[Thanks, but I'm not really interested in…]]
+
+~~~fill Complete the sentences. (أكمل الجمل)
+A: Is the museum open on Mondays? B: I'm [afraid] not. || أ: هل المتحف مفتوح أيام الاثنين؟ ب: للأسف لا.
+I'm not really [interested] in tennis, but thanks for asking! || لست مهتمًا بالتنس كثيرًا، لكن شكرًا على دعوتك!
+I can't join you tonight. Why [don't] you ask Emma? || لا أستطيع أن أنضم إليك الليلة. لماذا لا تسأل إيما؟
+~~~
+
+~~~order Put the words in order. (رتّب الكلمات)
+Thank / you / for / asking / me || شكرًا على دعوتك لي
+I'd / love / to, / but / I'm / working / tonight. || أودّ ذلك كثيرًا، لكن عندي عمل الليلة
+~~~
+
+## اقرأ: رسالة من الملعب
+
+~~~read Tom's message to Anna
+Hi Anna! We're at the stadium now, and it's amazing! || مرحبًا يا آنا! نحن في الملعب الآن، والأجواء مذهلة!
+Hassan is singing with everybody, and he's a terrible singer. || حسن يغني مع الجميع، وصوته سيئ جدًا.
+Our team is playing very well. I think we can win! || فريقنا يلعب جيدًا جدًا. أظن أننا نستطيع أن نفوز!
+About Friday: yes, please! I'd love to come to the concert. || بخصوص يوم الجمعة: نعم من فضلك! أودّ أن آتي إلى الحفل كثيرًا.
+Shall we meet at the station at half past six? || هل نلتقي في المحطة في السادسة والنصف؟
+There's one problem. Hassan wants to come too. Can you find another ticket? || هناك مشكلة واحدة. حسن يريد أن يأتي أيضًا. هل يمكنك أن تجدي تذكرة أخرى؟
+And please, don't let him sing! || ومن فضلك، لا تدعيه يغني!
+? Where is Tom now? || أين توم الآن؟
+- at the match * || في المباراة
+- at the concert || في الحفل الموسيقي
+- at work || في العمل
+? What does Tom say about Friday? || ماذا يقول توم عن يوم الجمعة؟
+- He can't go. || لا يستطيع الذهاب.
+- He wants to go. * || يريد أن يذهب.
+- He isn't sure. || ليس متأكدًا.
+? What does Tom need from Anna? || ماذا يحتاج توم من آنا؟
+- a song || أغنية
+- a new day for the concert || يومًا جديدًا للحفل
+- a ticket for Hassan * || تذكرة لحسن
+~~~
+
+## قلها بصوتك: خذ دور آنا
+
+قل الرفضين، واسمع الفرق: الأول عن الوقت، والثاني عن الشيء نفسه. ثم أجب عن ثلاث دعوات **حقيقية** بما يناسبك أنت: مباراة، ومتحف، وسباحة في السادسة صباحًا!
+
+~~~speak
+f: Oh, thank you, Tom! I'd love to, but I'm working on Saturday. || آه، شكرًا يا توم! أودّ ذلك كثيرًا، لكن عندي عمل يوم السبت.
+f: Yes, until eight. I'm really sorry. Why don't you ask Hassan? || نعم، حتى الثامنة. أنا آسفة حقًا. لماذا لا تسأل حسن؟
+f: Well… I'm not really interested in it. Sorry, Tom! || في الحقيقة… لست مهتمة بها كثيرًا. آسفة يا توم!
+f: Music. I'm going to a concert next Friday. Would you like to join me? || الموسيقى. سأذهب إلى حفل موسيقي يوم الجمعة القادم. هل تودّ أن تنضم إليّ؟
+~~~
+
+## إملاء
+
+~~~dictate
+m: Good idea! Hassan, are you free on Saturday?
+m: I'm afraid not. But thank you for asking me!
+m: No problem. Say happy birthday to your mum!
+m: Fantastic! And you, Anna? You don't work on Sundays.
+m: But what time does it start?
+~~~
+
+## من الشارع: كلام حقيقي
+
+~~~yt AFer9rgkvPs BRITISH HOBBIES (Easy English 153)
+- **تنبيه صادق:** مقابلات في الشارع بسرعة طبيعية، أي **أسرع من مستواك**. يكفي أن تلتقط أسماء الهوايات.
+- **قبل التشغيل:** اكتب ٨ هوايات تعرفها بالإنجليزية، ورتّبها حسب ما تتوقع أن تسمعه.
+- **أثناء المشاهدة:** ضع علامة أمام كل هواية تسمعها.
+- **بعد المشاهدة:** اختر هواية من الفيديو، وتخيّل أن أحدهم دعاك إليها. اقبل أو ارفض بجملة من جدول الدرس.
+~~~`,
+          deep: {
+            why: R`في CEFR (مقياس Conversation) تقديم الدعوات والرد عليها من مهارات A2. وأنت تعرف الكلمات منذ الآن، فلماذا تنتظر؟ الأهم أن «لا» الغامضة تضر العلاقة أكثر من «لا» الواضحة: من ينتظرك أمام السينما لن ينسى.`,
+            how: R`ثلاث قطع: **لطف** ([[Thank you! / I'd love to]])، ثم **سبب واحد حقيقي**، ثم **هدية** (شخص آخر أو شيء آخر). والسؤال الذي يختار لك الجملة: لو كانت الدعوة في يوم آخر، هل كنت ستقبل؟ نعم ← [[I'd love to, but…]]. لا ← [[I'm not really interested in…]]`,
+            when: R`مع الأصدقاء والزملاء. ومع مديرك أو في رسالة رسمية اختر [[Thank you for the invitation. I'm afraid I can't come.]] ومع بائع في الشارع يكفي [[No, thank you.]]`,
+            mistakes: R`- [[I'd love to]] وأنت لا تحب الشيء: ستأتيك الدعوة مرة ثانية.
+- [[Yes, maybe]] وأنت تقصد «لا».
+- [[I love to, but…]] دون [['d]].
+- [[I'm not interesting in football]]: الصواب [[interested]]. و [[I'm not interesting]] تعني «أنا شخص ممل»!
+- [[Why don't you to ask…?]]: لا [[to]].`
+          },
+          try: R`تذكّر آخر دعوة قلت فيها «إن شاء الله» وأنت تقصد «لا». اكتبها الآن بالإنجليزية بثلاث قطع: لطف، وسبب حقيقي، وهدية.`,
+          practice: [
+            { lvl: 'سريع', t: R`**The time or the thing? (الوقت أم الشيء نفسه؟)** ما سبب الرفض في كل جملة؟ (١) [[I'd love to, but I've got an exam on Friday.]] (٢) [[Thanks, but I'm not really interested in art.]] (٣) [[I'm sorry, I'm having lunch with my sister.]] (٤) [[Well… I don't really like loud music.]]`,
+              done: R`٤ إجابات، وتعرف أيهم تدعوه إلى الشيء نفسه مرة أخرى`,
+              sol: R`**الإجابات:** (١) الوقت. (٢) الشيء نفسه. (٣) الوقت. (٤) الشيء نفسه.
+
+**إذن:** ادعُ صاحبي (١) و (٣) في يوم آخر، واقترح على صاحبي (٢) و (٤) شيئًا مختلفًا.` },
+            { lvl: 'سريع', t: R`**Choose the better answer. (اختر الأفضل)** (١) [[Would you like to come to the beach on Sunday?]] عندك عمل: [[No, I can't. / I'd love to, but I'm working.]] (٢) [[Is there a train at ten?]] لا يوجد: [[I'm afraid not. / I'm afraid.]] (٣) صديقك اعتذر عن دعوتك: [[Never mind. Maybe next time. / But why?]] (٤) دعوة لا تعرف جوابها بعد: [[Yes, maybe. / Can I tell you tomorrow?]]`,
+              done: R`٤ إجابات`,
+              sol: R`**الإجابات:** (١) [[I'd love to, but I'm working.]] (٢) [[I'm afraid not.]] أما [[I'm afraid]] وحدها فتعني «أنا خائف». (٣) [[Never mind. Maybe next time.]] (٤) [[Can I tell you tomorrow?]] لأنها تَعِد بجواب.` },
+            { lvl: 'تطبيق', t: R`**Say no, and give a gift. (ارفض، وأضف هدية)** (١) [[Let's watch the news.]] تراها مملة. (٢) [[Would you like to go swimming tonight?]] أنت مشغول، ومنى تحب السباحة. (٣) [[Do you want to come to a football match?]] لا تحب كرة القدم، وتحب التنس.`,
+              done: R`٣ ردود، في كل واحد سبب واحد وهدية واحدة`,
+              sol: R`~~~en
+Well… I think the news is boring. How about a film? || (١) في الحقيقة… أظن أن الأخبار مملة. ما رأيك في فيلم؟
+I'd love to, but I'm busy tonight. Why don't you ask Mona? She loves swimming. || (٢) أودّ ذلك كثيرًا، لكنني مشغول الليلة. لماذا لا تسأل منى؟ إنها تحب السباحة.
+Thanks, but I'm not really interested in football. Would you like to play tennis? || (٣) شكرًا، لكنني لست مهتمًا بكرة القدم كثيرًا. هل تودّ أن تلعب التنس؟
+~~~
+
+**لاحظ:** في (٢) فقط قلنا [[I'd love to]]، لأن السبب هو الوقت.` },
+            { lvl: 'تطبيق', t: R`**Correct the mistakes. (صحّح الأخطاء)** (١) [[I love to, but I'm busy.]] ردًا على دعوة (٢) [[I'm not interesting in chess.]] (٣) [[Thank you for ask me.]] (٤) [[Why you don't ask Omar?]] (٥) [[I'm afraid no.]]`,
+              done: R`٥ جمل صحيحة`,
+              sol: R`~~~en
+I'd love to, but I'm busy. || (١) أودّ ذلك كثيرًا، لكنني مشغول. (I'd = I would)
+I'm not interested in chess. || (٢) لست مهتمًا بالشطرنج. (interested لشعور الشخص)
+Thank you for asking me. || (٣) شكرًا على دعوتك لي. (ing بعد for)
+Why don't you ask Omar? || (٤) لماذا لا تسأل عمر؟ (don't قبل you)
+I'm afraid not. || (٥) للأسف لا. (عبارة ثابتة)
+~~~` },
+            { lvl: 'تحدي', t: R`**Write a conversation. (اكتب محادثة)** أنت تدعو صديقين إلى شيء تحبه **أنت فعلًا**. الأول يرفض بسبب الوقت ويقترح شخصًا، والثاني يرفض لأن الشيء لا يهمه ويقترح شيئًا آخر. اقبل اقتراحه أو ارفضه بلطف. ١٠ أسطر أو أكثر.`,
+              done: R`«لا» عن الوقت، و«لا» عن الشيء، وهديتان، وردّك أنت على الرفض خفيف`,
+              sol: R`**نموذج:**
+
+~~~en Adel=m Lucy=f Ben=m
+Adel: Lucy, would you like to come to the art museum on Friday? || لوسي، هل تودّين أن تأتي إلى متحف الفن يوم الجمعة؟
+Lucy: Oh, I'd love to, but I'm visiting my parents. || آه، أودّ ذلك كثيرًا، لكنني سأزور والديّ.
+Adel: No problem. Maybe next time! || لا مشكلة. ربما في المرة القادمة!
+Lucy: Why don't you ask Ben? || لماذا لا تسأل بن؟
+Adel: Good idea. Ben, are you free on Friday? || فكرة جيدة. بن، هل أنت متفرغ يوم الجمعة؟
+Ben: Yes, I am. Why? || نعم. لماذا؟
+Adel: I'm going to the art museum. Do you want to come? || سأذهب إلى متحف الفن. هل تريد أن تأتي؟
+Ben: Well… thank you, but I'm not really interested in art. || في الحقيقة… شكرًا، لكنني لست مهتمًا بالفن كثيرًا.
+Adel: That's OK. What do you like? || لا بأس. ماذا تحب؟
+Ben: I like good food! How about lunch after the museum? || أحب الطعام الجيد! ما رأيك في الغداء بعد المتحف؟
+Adel: Great! Let's meet at two. || رائع! لنلتقِ في الثانية.
+~~~
+
+**قيّم نفسك من ٥:** (١) [[I'd love to, but]] للوقت فقط. (٢) [[interested in]] صحيحة. (٣) سبب واحد قصير لكل رفض. (٤) لم تسأل «لماذا؟» بعد الرفض. (٥) انتهت المحادثة بموعد واضح.` },
+          ],
+          ref: [
+            { t: "Cambridge Grammar: Invitations (القبول والرفض)", url: "https://dictionary.cambridge.org/grammar/british-grammar/invitations" },
+            { t: "Cambridge Dictionary: afraid (I'm afraid not)", url: "https://dictionary.cambridge.org/dictionary/english/afraid" },
+            { t: "CEFR Companion Volume 2020: Conversation، الدعوات والرد عليها (ص ٧٣–٧٤)", url: "https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4" },
+          ]
         },
         {
           cmd: "Exam: let's meet",

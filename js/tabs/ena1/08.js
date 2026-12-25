@@ -5,7 +5,7 @@ MORE("ena1", [
       l: 2,
       n: R`تسأل عن الطريق وتفهم الجواب، وتركب القطار والحافلة، وتمرّ في المطار من شبّاك الحقائب حتى ختم الجواز، وتحجز غرفة، وتقرأ أي لافتة أمامك. وفي منتصف الوحدة أهم فخ فيها: [[You mustn't]] = ممنوع، و [[You don't have to]] = ليس ضروريًا.`,
       goal: [R`تسأل عن أي مكان، وتتبع إرشادات مسموعة أو مكتوبة دون أن تضيع`, R`تقول كيف تذهب وكم يستغرق الطريق: [[by bus]] و [[on foot]] و [[It takes ten minutes]]`, R`تشتري تذكرة، وتلتقط الرصيف والموعد والتأخير من مكبّر الصوت`, R`تمرّ في المطار: الحقائب والوثائق وأسئلة الموظف`, R`تحجز غرفة، وتقرأ مواعيد الفندق، وتترك رسالة تقول فيها أين أنت ومتى تعود`, R`تفرّق بين [[must]] و [[mustn't]] و [[don't have to]]، وتستأذن وترفض بأدب`, R`تقرأ أي لافتة في الشارع وتنقل معناها إلى شخص لا يعرف الإنجليزية`],
-      time: "نحو ١٠ ساعات: ساعة وربع لكل درس، والباقي للمشاريع",
+      time: "نحو ١١ ساعة: ساعة وربع لكل درس، والباقي للمشاريع",
       pre: ["ena1/What time is it?", "ena1/How much is it?", "ena1/Open your book, please"],
       projects: [
         { lvl: 'صغير', t: R`صائد اللافتات`, what: R`صوّر أو اجمع ١٠ لافتات إنجليزية (من الشارع، أو المركز التجاري، أو صور شوارع لندن في الخرائط). اصنع جدولًا: اللافتة كما هي، وجملة بـ [[You must / mustn't / can / don't have to]]، وكيف تقولها بالعربية لمن معك.`,
@@ -3354,6 +3354,291 @@ Be careful! The stairs are dangerous in the rain. || انتبه! الدرج خط
             { t: "Cambridge Grammar: Have got to and have to", url: "https://dictionary.cambridge.org/grammar/british-grammar/have-to" },
             { t: "Cambridge Grammar: Can, could or may?", url: "https://dictionary.cambridge.org/grammar/british-grammar/permission" },
             { t: "CEFR Companion volume: Reading for orientation، و Processing text in speech، مستوى A1", url: "https://rm.coe.int/cefr-descriptors-2020-/16809ed2c7" },
+          ]
+        },
+        {
+          cmd: "Real talk: So, left at the bank?",
+          title: "محادثة حقيقية: كيف تتأكد من المعلومة",
+          pre: ["ena1/Excuse me, where's the station?", "ena1/I go to work by bus"],
+          desc: R`محادثة طويلة بالهاتف: نور تسأل عن الطريق إلى بيت بن، وتتأكد من كل خطوة بطريقة ممتازة… إلا خطوة واحدة. خطأ في مقطع صوتي واحد يوصلها إلى باب آخر.
+
+ومهارة الدرس: كيف تتأكد من معلومة سمعتها: تحوّلها إلى **سؤال قصير**، وتلخّص في النهاية، وتقول الأرقام الخطرة رقمًا رقمًا.`,
+          teach: R`## الموقف
+
+في أول درس من هذه الوحدة تعلمت أن تكرر ما يصفه لك الآخر: [[On my left. Thank you!]] اليوم تتقدم خطوة: تكرر **بصيغة سؤال**، فيقول لك الآخر «صحيح» أو يصلح لك الخطأ قبل أن تمشي نصف ساعة في الطريق الخطأ. بعد الدرس تستطيع أن تتأكد من عنوان، وموعد، ورقم، بالهاتف.
+
+## استمع (١): كل شيء واضح؟
+
+استمع دون الترجمة. في آخر سطر لنور معلومة خاطئة لم ينتبه إليها بن. هل انتبهت أنت؟
+
+~~~en Nour=f Ben=m
+Nour: Hi, Ben! I'm at the station. How do I get to your house? || مرحبًا يا بن! أنا في المحطة. كيف أصل إلى بيتك؟
+Ben: Hi, Nour! It's easy. Go out of the station and turn left. || مرحبًا يا نور! الأمر سهل. اخرجي من المحطة وانعطفي يسارًا.
+Nour: Left. OK. || يسارًا. حسنًا.
+Ben: Go straight on, and turn right at the bank. || امشي على طول، وانعطفي يمينًا عند البنك.
+Nour: So, right at the bank? || إذن، يمينًا عند البنك؟
+Ben: That's right. Then go over the bridge and take the second street on the left. || صحيح. ثم اعبري الجسر وخذي الشارع الثاني على اليسار.
+Nour: Sorry, the first street or the second? || عفوًا، الشارع الأول أم الثاني؟
+Ben: The second. It's King Street. My house is number fifteen. || الثاني. إنه شارع كينغ. بيتي رقم خمسة عشر.
+Nour: King Street. Is that K-I-N-G? || شارع كينغ. هل هو K-I-N-G؟
+Ben: Yes, it is. || نعم.
+Nour: Great. So, left, right at the bank, over the bridge, second left, number fifty. || رائع. إذن: يسارًا، ثم يمينًا عند البنك، ثم فوق الجسر، ثم ثاني شارع يسارًا، رقم خمسين.
+Ben: Yes! It's ten minutes on foot. See you soon! || نعم! عشر دقائق مشيًا. أراكِ قريبًا!
+~~~
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? Why does Nour say "So, right at the bank?" || لماذا كررت نور كلام بن بصيغة سؤال؟
+- She wants to go to the bank.
+- She wants to check the way. *
+- She doesn't like the bank.
+> كررت المعلومة بصوت يرتفع، فأجاب بن: [[That's right.]] الآن هي متأكدة.
+? What's the problem in Nour's last sentence? || أين الخطأ في آخر جملة لنور؟
+- the number of the house *
+- the name of the street
+- the bridge
+> قال بن [[fifteen]] ‏(15)، وقالت نور [[fifty]] ‏(50). وبن مستعجل، فلم ينتبه.
+~~~
+
+## استمع (٢): عند الباب الخطأ
+
+~~~en Nour=f Ben=m
+Nour: Ben? I'm here, but there's a big dog in your garden! || بن؟ أنا هنا، لكن هناك كلبًا كبيرًا في حديقتك!
+Ben: A dog? I haven't got a dog! || كلب؟ ليس عندي كلب!
+Nour: It's brown, and it's in front of the red door. || إنه بني، وهو أمام الباب الأحمر.
+Ben: The red door? But my door is green! What number is that house? || الباب الأحمر؟ لكن بابي أخضر! ما رقم ذلك البيت؟
+Nour: Fifty. Five, oh. || خمسون. خمسة، صفر.
+Ben: No, Nour! My house is number fifteen. One, five! || لا يا نور! بيتي رقم خمسة عشر. واحد، خمسة!
+Nour: Oh no! So, fifteen, not fifty? || يا إلهي! إذن خمسة عشر، لا خمسون؟
+Ben: That's it! Go back down the street. I'm opposite the bus stop. || بالضبط! ارجعي في الشارع نفسه. أنا مقابل موقف الحافلات.
+Nour: Opposite the bus stop. OK… Ben, I can see you now! || مقابل موقف الحافلات. حسنًا… بن، أستطيع أن أراك الآن!
+Ben: And I can see you! But, Nour… the dog is behind you! || وأنا أراكِ! لكن يا نور… الكلب خلفك!
+Nour: I know! He's very friendly. Can he have lunch with us? || أعرف! إنه ودود جدًا. هل يمكنه أن يتغدى معنا؟
+~~~
+
+بعد الخطأ تغيّرت طريقة نور: لم تعد تقول الرقم فقط، بل سألت [[So, fifteen, not fifty?]] سؤال من أربع كلمات كان سيوفر عليها الطريق كله.
+
+## هل فهمت القصة؟
+
+~~~hear Nour=f Ben=m
+Ben: No, Nour! My house is number fifteen. One, five! || لا يا نور! بيتي رقم خمسة عشر. واحد، خمسة!
+? Why is Nour at the wrong house? || لماذا نور عند البيت الخطأ؟
+- She's in the wrong street. || إنها في الشارع الخطأ.
+- Ben doesn't know the way. || بن لا يعرف الطريق.
+- She has the wrong number. * || عندها رقم خاطئ.
+
+Ben: That's right. Then go over the bridge and take the second street on the left. || صحيح. ثم اعبري الجسر وخذي الشارع الثاني على اليسار.
+? Where does Nour turn after the bridge? || أين تنعطف نور بعد الجسر؟
+- first street on the left || أول شارع يسارًا
+- second street on the left * || ثاني شارع يسارًا
+- second street on the right || ثاني شارع يمينًا
+
+Ben: The red door? But my door is green! What number is that house? || الباب الأحمر؟ لكن بابي أخضر! ما رقم ذلك البيت؟
+? What colour is Ben's door? || ما لون باب بن؟
+- green * || أخضر
+- red || أحمر
+- brown || بني
+
+Nour: I know! He's very friendly. Can he have lunch with us? || أعرف! إنه ودود جدًا. هل يمكنه أن يتغدى معنا؟
+? Who is "he"? || من المقصود بـ [[he]]؟
+- Ben || بن
+- a neighbour || أحد الجيران
+- the dog * || الكلب
+~~~
+
+## المهارة: تأكّد بخمس طرق
+
+| الطريقة | المثال | متى |
+|---|---|---|
+| ١. كرّر الجزء المهم بصوت سؤال | [[So, right at the bank?]] | بعد كل خطوة مهمة |
+| ٢. اسأل بـ «أم» | [[The first street or the second?]] | سمعت نصف الكلام |
+| ٣. اطلب الحروف | [[Is that K-I-N-G?]] | الأسماء والعناوين والبريد |
+| ٤. قل الرقم رقمًا رقمًا | [[One, five?]] | الأرقام المتشابهة |
+| ٥. لخّص في النهاية | [[So, left, right at the bank, number fifteen.]] | قبل أن تنهي المكالمة |
+
+والآخر يرد عليك بواحدة من هذه:
+
+- صحيح: [[That's right. / That's it. / Yes, it is.]]
+- خطأ: [[No, fifteen. One, five.]] يعيد الجزء الخاطئ وحده، ويضغط عليه بصوته.
+
+**من الرسمي إلى الودود:**
+
+| مع من | قل |
+|---|---|
+| موظف أو شخص لا تعرفه | [[Could I check that, please? Number fifteen?]] |
+| زميل أو جار | [[So, number fifteen?]] |
+| صديق | [[Fifteen? One, five?]] |
+
+لاحظ [[So]] في أول الجملة: كلمة صغيرة تقول «دعني أتأكد مما فهمت». وهي مهذبة مع أي شخص.
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? "The train leaves from platform thirteen." You want to check. "___" || تريد التأكد من رقم الرصيف.
+- Platform thirteen is good.
+- So, platform thirteen? One, three? *
+- Where's the train?
+> كررت المعلومة بصيغة سؤال، ثم رقمًا رقمًا، لأن [[thirteen]] تشبه [[thirty]].
+? "Turn left at the museum." "So, right at the museum?" "___" || سمعك خطأً. ماذا يقول؟
+- That's right.
+- See you soon.
+- No, left. Left at the museum. *
+> انتبه! [[That's right]] تعني «صحيح»، لا «يمينًا». هنا المعلومة خاطئة، فيعيد [[left]].
+? You know the street, but you can't write its name. "___" || تعرف الشارع، لكن لا تعرف كيف تكتبه.
+- How do you spell that, please? *
+- What street?
+- So, a street?
+> أو تجرّب أنت الحروف: [[Is that K-I-N-G?]] فيقول نعم أو يصلحها.
+~~~
+
+**right لها معنيان، وهذا فخ في الشارع:** [[right]] = يمين، و = صحيح. إذا سألت [[So, left at the bank?]] وقال الآخر [[Right!]] فهل يقصد «صحيح» أم «يمينًا»؟ لهذا يقول كثيرون في الإرشادات [[That's right]] أو [[That's it]] أو [[Yes, left]]. إذا شككت، فاسأل مرة أخيرة: [[Sorry, left or right?]]
+
+## النغمة: fifteen أم fifty؟
+
+- **[[fifteen]]** /fɪfˈtiːn/ الضغط على **الآخر**، والياء طويلة: fif-**TEEN**.
+- **[[fifty]]** /ˈfɪfti/ الضغط على **الأول**، والآخر قصير: **FIF**-ty.
+- والأزواج كلها مثلها: [[thirteen]] و [[thirty]]، [[fourteen]] و [[forty]]، [[sixteen]] و [[sixty]].
+- حتى الإنجليز يخطئون في سماعها بالهاتف، فيقولون الأرقام منفصلة: [[one, five]] و [[five, oh]].
+- **[[So, right at the bank? ↗]]** صوتك يرتفع في الآخر. لو انخفض لسمعها بن جملة عادية، ولم يصلح لك الخطأ.
+
+## مقارنة بالعربية، والأخطاء الشائعة
+
+- **الأرقام في العربية** تبدأ بالآحاد: «خمسة وعشرون». في الإنجليزية العشرات أولًا: [[twenty-five]]. من يكتب بالترتيب العربي يكتب 52!
+- **«تمام، تمام»:** نقولها أحيانًا دون أن نفهم. [[OK, OK]] لا تكشف خطأك، أما [[So, … ?]] فتكشفه فورًا.
+- **التأكد ليس ضعفًا:** لا تعتذر عنه. الموظفون والأطباء والطيارون يفعلونه كل يوم.
+- **[[Is it right?]]** للسؤال «هل هذا صحيح؟». لا تقل [[Is it true?]] عن رقم أو عنوان، فهذه عن الأخبار والقصص.
+- **لا تكرر كل شيء:** كرر المعلومة التي ستضيع بسببها لو أخطأت: اتجاه، رقم، اسم، وقت.
+
+~~~fill Complete the sentences. (أكمل الجمل)
+A: It's on the third floor. B: [So], the third floor? A: Yes. || أ: إنه في الطابق الثالث. ب: إذن، الطابق الثالث؟ أ: نعم.
+A: The bus is at 5:14. B: Fourteen? One, [four]? A: That's it. || أ: الحافلة في الخامسة وأربع عشرة دقيقة. ب: أربع عشرة؟ واحد، أربعة؟ أ: بالضبط.
+A: Turn left here. B: Sorry, left [or] right? || أ: انعطف يسارًا هنا. ب: عفوًا، يسارًا أم يمينًا؟
+~~~
+
+## كلمات جديدة
+
+~~~words تتأكد
+that's right | صحيح | "Is this the way to the airport?" "That's right." | «هل هذا هو الطريق إلى المطار؟» «صحيح.»
+that's it | بالضبط، هذا هو | "Number twelve?" "That's it!" | «رقم اثني عشر؟» «بالضبط!»
+~~~
+
+## اقرأ: رسالة بن بعد الغداء
+
+~~~read Ben's e-mail to a friend
+Hi Mona, || مرحبًا يا منى،
+Here's the way to my house for Saturday. || هذا هو الطريق إلى بيتي ليوم السبت.
+Take the number 40 bus from the station, not the number 14! || خذي الحافلة رقم 40 من المحطة، لا رقم 14!
+Get off at King Street. The journey takes six minutes. || انزلي في شارع كينغ. الرحلة تستغرق ست دقائق.
+My house is opposite the bus stop. It's number fifteen, and the door is green. || بيتي مقابل موقف الحافلات. رقمه خمسة عشر، وبابه أخضر.
+Please don't go to number fifty. There's a big brown dog there. || من فضلك لا تذهبي إلى رقم خمسين. هناك كلب بني كبير.
+He's very friendly, but he always wants lunch! || إنه ودود جدًا، لكنه يريد الغداء دائمًا!
+See you soon, Ben || أراكِ قريبًا، بن
+? Which bus does Mona need? || أي حافلة تحتاج إليها منى؟
+- number 14 || رقم 14
+- number 40 * || رقم 40
+- number 50 || رقم 50
+? Where is the bus stop? || أين موقف الحافلات؟
+- behind Ben's house || خلف بيت بن
+- next to number fifty || بجانب رقم خمسين
+- opposite Ben's house * || مقابل بيت بن
+? Why does Ben write about number fifty? || لماذا يكتب بن عن رقم خمسين؟
+- It's the wrong house. * || إنه البيت الخطأ.
+- He lives there. || إنه يسكن هناك.
+- It's a restaurant. || إنه مطعم.
+~~~
+
+## قلها بصوتك: خذ دور نور
+
+ارفع صوتك في آخر كل سؤال. ثم اطلب من شخص في البيت أن يصف لك طريقًا **بالعربية**، وكرر أنت كل خطوة بالإنجليزية: [[So, left at the…?]]
+
+~~~speak
+f: So, right at the bank? || إذن، يمينًا عند البنك؟
+f: Sorry, the first street or the second? || عفوًا، الشارع الأول أم الثاني؟
+f: King Street. Is that K-I-N-G? || شارع كينغ. هل هو K-I-N-G؟
+f: Oh no! So, fifteen, not fifty? || يا إلهي! إذن خمسة عشر، لا خمسون؟
+~~~
+
+## إملاء
+
+~~~dictate
+f: Hi, Ben! I'm at the station. How do I get to your house?
+m: Go straight on, and turn right at the bank.
+m: The second. It's King Street. My house is number fifteen.
+f: It's brown, and it's in front of the red door.
+m: That's it! Go back down the street. I'm opposite the bus stop.
+~~~
+
+## من الشارع: كلام حقيقي
+
+~~~yt v8ecvyglvJ8 Conversations in English For Tourists (Easy English 233)
+- **تنبيه صادق:** هذه الحلقة من السلسلة العادية، والكلام فيها **أسرع من مستواك**. هدفك كلمات متفرقة، لا كل الجمل.
+- **قبل التشغيل:** اكتب ٥ أسئلة يحتاج إليها السائح، مثل [[Where's the station?]] و [[How much is a ticket?]]
+- **أثناء المشاهدة:** ضع علامة أمام كل سؤال سمعت ما يشبهه.
+- **بعد المشاهدة:** اختر مقطعًا من ٣٠ ثانية، وأوقف الفيديو بعد كل جملة، وكرر المعلومة المهمة فيها بصيغة سؤال: [[So, … ?]]
+~~~`,
+          deep: {
+            why: R`في CEFR يكفي طالب A1 أن «ينفّذ تعليمات بسيطة فيها أوقات وأماكن وأرقام». ومن B1 يُطلب منه أن «يكرر جزءًا مما قيل ليتأكد أن الطرفين فهما الشيء نفسه». أنت تأخذ هذه المهارة مبكرًا بجمل قصيرة، لأنها تحميك منذ أول رحلة: رصيف خطأ يعني قطارًا ضائعًا.`,
+            how: R`اسأل نفسك بعد كل جملة: ما المعلومة التي ستضيعني لو أخطأت فيها؟ قلها وحدها، قبلها [[So]]، وفي آخرها صوت يرتفع. وفي نهاية المكالمة لخّص كل شيء في جملة واحدة وانتظر [[That's right]].`,
+            when: R`العناوين، والمواعيد، وأرقام الغرف والأرصفة، والأسعار، وجرعات الدواء. ولا تحتاج إليها في الكلام العابر: لو كررت كل جملة في دردشة بدوت محققًا لا صديقًا.`,
+            mistakes: R`- التكرار بصوت هابط: الآخر لا يعرف أنك تسأل.
+- [[fifteen]] بضغط على أولها: تُسمع [[fifty]].
+- كتابة 52 بدل 25، بسبب الترتيب العربي.
+- [[That's right]] وأنت تقصد «يمينًا». للاتجاه قل [[on the right]].
+- قول [[OK]] وأنت لم تفهم. قل [[Sorry, left or right?]]`
+          },
+          try: R`اكتب على ورقة: 13، 30، 14، 40، 15، 50، 16، 60. قلها بصوت عالٍ مرتين، ثم سجّل صوتك واسمع: هل تفرّق أنت نفسك بين كل اثنين؟`,
+          practice: [
+            { lvl: 'سريع', t: R`**Write the number. (اكتب الرقم)** (١) [[one, eight]] (٢) [[eight, oh]] (٣) [[number seventeen]] (٤) [[number seventy]] (٥) [[platform nineteen]] ثم ضع خطًا تحت الجزء الذي عليه الضغط في كل كلمة.`,
+              done: R`٥ أرقام، والضغط في آخر الـ teen وفي أول الـ ty`,
+              sol: R`**الإجابات:** (١) 18 (٢) 80 (٣) 17: seven**TEEN** (٤) 70: **SEV**enty (٥) 19: nine**TEEN**.
+
+**القاعدة:** [[-teen]] طويلة وعليها الضغط. [[-ty]] قصيرة وبلا ضغط.` },
+            { lvl: 'سريع', t: R`**Right or wrong? Answer. (صحيح أم خطأ؟ أجب)** المعلومة الأصلية: القطار إلى يورك، الساعة 6:30، رصيف 2. رد على كل سؤال: (١) [[So, the train to York?]] (٢) [[Half past six?]] (٣) [[Platform ten?]] (٤) [[So, York, six thirty, platform two?]]`,
+              done: R`٣ مرات «صحيح» بعبارتين مختلفتين على الأقل، ومرة واحدة تصحيح`,
+              sol: R`~~~en
+That's right. || (١) صحيح.
+Yes, it is. || (٢) نعم.
+No, platform two. || (٣) لا، رصيف اثنين. (يعيد الجزء الخاطئ فقط)
+That's it! || (٤) بالضبط! (بعد التلخيص)
+~~~` },
+            { lvl: 'تطبيق', t: R`**Make a checking question. (حوّل المعلومة إلى سؤال تأكد)** (١) [[Turn left at the hotel.]] (٢) [[The bus leaves at 9:40.]] (٣) [[My name is Kate.]] (٤) [[It's on the first floor.]] ولم تسمع رقم الطابق بوضوح. (٥) [[Your room is number 116.]]`,
+              done: R`٥ أسئلة بأربع طرق مختلفة على الأقل`,
+              sol: R`~~~en
+So, left at the hotel? || (١) إذن، يسارًا عند الفندق؟ (تكرار بصوت سؤال)
+Nine forty? Four, oh? || (٢) التاسعة وأربعون دقيقة؟ أربعة، صفر؟ (رقمًا رقمًا)
+Kate? Is that K-A-T-E? || (٣) كيت؟ هل هو K-A-T-E؟ (الحروف)
+Sorry, the first floor or the third? || (٤) عفوًا، الطابق الأول أم الثالث؟ (سؤال بـ or)
+So, room one, one, six? || (٥) إذن، الغرفة واحد، واحد، ستة؟
+~~~` },
+            { lvl: 'تطبيق', t: R`**Correct the mistakes. (صحّح الأخطاء)** (١) [[So, is left at the bank?]] (٢) [[A: Room thirteen? B: No, thirty. Three, one.]] (٣) [[A: So, left? B: That's right. Turn right.]] والاتجاه الصحيح هو اليسار. (٤) [[The first street or second?]]`,
+              done: R`٤ جمل صحيحة`,
+              sol: R`~~~en
+So, left at the bank? || (١) إذن، يسارًا عند البنك؟ (المعلومة وحدها، بلا is)
+No, thirty. Three, oh. || (٢) لا، ثلاثون. ثلاثة، صفر. (30 لا 31)
+That's right. Turn left. || (٣) صحيح. انعطف يسارًا. (right هنا بمعنى صحيح)
+The first street or the second? || (٤) الشارع الأول أم الثاني؟ (the قبل الترتيب مرتين)
+~~~` },
+            { lvl: 'تحدي', t: R`**Write a phone call. (اكتب مكالمة)** صديق أجنبي يأتي إلى **بيتك الحقيقي** من أقرب محطة أو موقف. اكتب ١٠ أسطر: ٣ خطوات منك، وهو يتأكد بثلاث طرق مختلفة، ويخطئ في رقم واحد فتصححه، ثم يلخّص.`,
+              done: R`٣ خطوات صحيحة، و٣ طرق تأكد، وتصحيح واحد، وتلخيص في الآخر بعده [[That's right]]`,
+              sol: R`**نموذج:**
+
+~~~en Lina=f Jack=m
+Jack: Hi, Lina! I'm at the bus stop. Where's your house? || مرحبًا يا لينا! أنا في موقف الحافلات. أين بيتك؟
+Lina: Go straight on and turn right at the bakery. || امشِ على طول، وانعطف يمينًا عند المخبز.
+Jack: So, right at the bakery? || إذن، يمينًا عند المخبز؟
+Lina: That's right. Then take the first street on the left. || صحيح. ثم خذ أول شارع يسارًا.
+Jack: Sorry, the first or the third? || عفوًا، الأول أم الثالث؟
+Lina: The first. It's Nile Street. || الأول. إنه شارع النيل.
+Jack: Nile? Is that N-I-L-E? || نايل؟ هل هو N-I-L-E؟
+Lina: Yes, it is. My house is number sixteen. || نعم. بيتي رقم ستة عشر.
+Jack: So, right at the bakery, first left, number sixty. || إذن، يمينًا عند المخبز، ثم أول يسار، رقم ستين.
+Lina: No, sixteen. One, six. || لا، ستة عشر. واحد، ستة.
+Jack: OK! One, six. See you in five minutes! || حسنًا! واحد، ستة. أراكِ بعد خمس دقائق!
+~~~
+
+**قيّم نفسك من ٥:** (١) أفعال الاتجاه صحيحة: [[turn, take, go straight on]]. (٢) ٣ طرق تأكد مختلفة. (٣) التصحيح أعاد الجزء الخاطئ فقط. (٤) الضغط على آخر [[sixteen]] وأول [[sixty]]. (٥) كل سؤال بصوت يرتفع.` },
+          ],
+          ref: [
+            { t: "CEFR Companion Volume 2020: Goal-oriented co-operation (ص ٧٦–٧٧)", url: "https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4" },
+            { t: "Cambridge Grammar: Echo questions (تكرار الكلام بصيغة سؤال)", url: "https://dictionary.cambridge.org/grammar/british-grammar/questions-echo-questions" },
+            { t: "Cambridge Grammar: So, right, okay في المحادثة", url: "https://dictionary.cambridge.org/grammar/british-grammar/discourse-markers-so-right-okay" },
           ]
         },
         {

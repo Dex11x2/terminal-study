@@ -16,7 +16,7 @@ TAB("ena1", {
       l: 1,
       n: R`أول خمس دقائق مع أي شخص جديد بالإنجليزية: تحيّيه، وتقول اسمك وتتهجّاه، ومن أين أنت، وأين تسكن، وما اللغات التي تتكلمها، وكم عمرك. وهذه أيضًا أول خطوة في امتحان المحادثة في LanguageCert و Trinity، وبداية الـ role play في Pearson.`,
       goal: [R`أن تحيّي وتودّع بالشكل الصحيح حسب الوقت والشخص، وتسأل «كيف حالك؟» وتجيب`, R`أن تعرّف نفسك في ٦ جمل: اسمك، وبلدك، وأين تسكن، ولغاتك، وعمرك، وعملك`, R`أن تستخدم [[am]] و [[is]] و [[are]] بشكل صحيح في الجملة المثبتة والنفي والسؤال`, R`أن تتهجّى اسمك وبريدك الإلكتروني، وتكتب اسمًا يتهجّاه لك شخص آخر`, R`أن تفرّق بأذنك وبلسانك بين [[p]] و [[b]]، و [[ship]] و [[sheep]]، و [[men]] و [[man]]`, R`أن تملأ استمارة بياناتك، وتجتاز أسئلة التعارف في امتحان المحادثة`],
-      time: "نحو ٨ ساعات: ساعة لكل درس، والباقي للتمارين والمشاريع والتسجيل",
+      time: "نحو ٩ ساعات: ساعة لكل درس، والباقي للتمارين والمشاريع والتسجيل",
       projects: [
         { lvl: 'صغير', t: R`بطاقة تعريف بنفسك`, what: R`اكتب بطاقة تعريف من ٦ أسطر: اسمك، وبلدك، وجنسيتك، وأين تسكن، ولغاتك، وعمرك. اكتبها بيدك على ورقة، وعلّقها أمامك هذا الأسبوع.`,
           done: R`٦ أسطر، في كل سطر فعل، وكل اسم وبلد ولغة بحرف كبير، وقرأتها بصوت عالٍ دون توقف`,
@@ -2469,6 +2469,309 @@ Librarian: Great. Welcome to the library! || ممتاز. أهلًا بك في ا
             { t: "Cambridge Grammar: Number", url: "https://dictionary.cambridge.org/grammar/british-grammar/number" },
             { t: "Ofcom: الأرقام المحجوزة للأفلام والأمثلة", url: "https://www.ofcom.org.uk/phones-and-broadband/phone-numbers/numbers-for-drama" },
             { t: "Cambridge Dictionary: old (How old are you?)", url: "https://dictionary.cambridge.org/dictionary/english/old" },
+          ]
+        },
+        {
+          cmd: "Real talk: Are you new here?",
+          title: "محادثة حقيقية: تبدأ حديثًا وتنهيه",
+          pre: ["ena1/Hello! How are you?", "ena1/My name is Nour", "ena1/I'm from Egypt"],
+          desc: R`محادثة طويلة كاملة بين شخصين لا يعرف أحدهما الآخر، من أول [[Hi!]] إلى آخر [[Bye!]]، وفيها مفاجأة صغيرة.
+
+ومهارة الدرس: كيف **تبدأ** حديثًا مع شخص لا تعرفه بعد التحية ([[Are you new here?]])، وكيف **تنهيه** بأدب دون أن تنصرف فجأة ([[Well, it's nine o'clock. See you in class!]]).`,
+          teach: R`## الموقف
+
+أول يوم في مدرسة لغات في لندن. الساعة التاسعة إلا عشر دقائق، وكريم يقف وحده في الممر. بجانبه امرأة تنظر إلى ورقة في يدها، ويبدو أنها جديدة هنا هي أيضًا. يقرّر كريم أن يبدأ الحديث. بعد هذا الدرس تستطيع أن تفعل مثله: تبدأ حديثًا، وتُبقيه حيًّا، وتنهيه بلطف.
+
+## استمع (١): في الممر
+
+استمع مرة دون أن تقرأ الترجمة. لا تحاول أن تفهم كل كلمة، وابحث عن شيء واحد: من أين جاء كل منهما؟
+
+~~~en Karim=m Lisa=f
+Karim: Hi! Are you new here? || أهلًا! هل أنتِ جديدة هنا؟
+Lisa: Hello! Yes, I am. Are you new too? || أهلًا! نعم. هل أنت جديد أيضًا؟
+Karim: Yes! It's my first day. I'm Karim. || نعم! إنه يومي الأول. أنا كريم.
+Lisa: Nice to meet you, Karim. I'm Lisa. || فرصة سعيدة يا كريم. أنا ليزا.
+Karim: Nice to meet you too, Lisa. Where are you from? || فرصة سعيدة يا ليزا. من أين أنتِ؟
+Lisa: I'm from Scotland, from Edinburgh. And you? || أنا من اسكتلندا، من إدنبرة. وأنت؟
+Karim: I'm from Egypt, from Aswan. || أنا من مصر، من أسوان.
+Lisa: Aswan! Is it in the south? || أسوان! هل هي في الجنوب؟
+Karim: Yes, it is. It's a very nice city. || نعم. إنها مدينة جميلة جدًا.
+Lisa: Your English is very good, Karim! || إنجليزيتك جيدة جدًا يا كريم!
+Karim: Thank you! Your English is great too! || شكرًا! وإنجليزيتكِ رائعة أيضًا!
+~~~
+
+~~~fill Complete the sentences. (أكمل الجمل)
+Hi! Are you [new] here? || أهلًا! هل أنتِ جديدة هنا؟
+It's my [first] day. || إنه يومي الأول.
+I'm from Scotland, from Edinburgh. And [you]? || أنا من اسكتلندا، من إدنبرة. وأنت؟
+~~~
+
+**توقّع قبل أن تكمل:** كريم يقول لليزا إن إنجليزيتها رائعة. ماذا يظن كريم؟ ومن تكون ليزا في رأيك؟
+
+## استمع (٢): المفاجأة
+
+~~~en Karim=m Lisa=f
+Lisa: Oh, thanks! What languages do you speak? || آه، شكرًا! ما اللغات التي تتكلمها؟
+Karim: Arabic, English and a little French. Is Mr Wilson your teacher? || العربية والإنجليزية وقليلًا من الفرنسية. هل السيد ويلسون معلّمكِ؟
+Lisa: No, he isn't. He's my friend. || لا. إنه صديقي.
+Karim: Oh, OK. Who's your teacher? || آه، حسنًا. من معلّمكِ؟
+Lisa: Karim, I'm not a student. I'm a teacher! || كريم، أنا لستُ طالبة. أنا معلّمة!
+Karim: Sorry? You're a teacher? || عفوًا؟ أنتِ معلّمة؟
+Lisa: Yes, I am. I'm Ms Clark. My class is in room twelve. || نعم. أنا الأستاذة كلارك. فصلي في الغرفة ١٢.
+Karim: Room twelve? Oh no! You're my teacher! || الغرفة ١٢؟ يا إلهي! أنتِ معلّمتي!
+Lisa: Really? Great! || حقًا؟ رائع!
+Karim: I'm so sorry, Ms Clark! || أنا آسف جدًا يا أستاذة كلارك!
+Lisa: That's OK! Well, it's nine o'clock. See you in class, Karim! || لا بأس! حسنًا، الساعة التاسعة. أراك في الفصل يا كريم!
+Karim: See you in class, Ms Clark. Bye! || أراكِ في الفصل يا أستاذة كلارك. إلى اللقاء!
+~~~
+
+لم يخطئ كريم في كلمة واحدة، لكنه خمّن خطأً: ليزا جديدة هنا فعلًا، لأنها **معلّمة** جديدة. ولاحظ ماذا فعل: أعاد الجملة بصوت مرتفع في آخرها ليتأكد ([[You're a teacher?]])، ثم اعتذر، وتحوّل من [[Lisa]] إلى [[Ms Clark]].
+
+## هل فهمت القصة؟
+
+السؤال الأول عن الفكرة كلها، والباقي عن التفاصيل. استمع ثم أجب دون أن تعود إلى النص.
+
+~~~hear Karim=m Lisa=f
+Karim: Room twelve? Oh no! You're my teacher! || الغرفة ١٢؟ يا إلهي! أنتِ معلّمتي!
+? What's the story about? || عمّ تتحدث القصة؟
+- a student and his new friend from Egypt || طالب وصديقه الجديد من مصر
+- two new teachers || معلّمان جديدان
+- a student and his new teacher * || طالب ومعلّمته الجديدة
+
+Lisa: I'm from Scotland, from Edinburgh. And you? || أنا من اسكتلندا، من إدنبرة. وأنت؟
+? Where is Lisa from? || من أين ليزا؟
+- London || لندن
+- Edinburgh * || إدنبرة
+- Aswan || أسوان
+
+Karim: Arabic, English and a little French. Is Mr Wilson your teacher? || العربية والإنجليزية وقليلًا من الفرنسية. هل السيد ويلسون معلّمكِ؟
+? How many languages does Karim speak? || كم لغة يتكلم كريم؟
+- 3 *
+- 2
+- 4
+
+Lisa: No, he isn't. He's my friend. || لا. إنه صديقي.
+? Who is Mr Wilson? || من السيد ويلسون؟
+- Karim's friend || صديق كريم
+- Lisa's teacher || معلّم ليزا
+- Lisa's friend * || صديق ليزا
+
+Lisa: Yes, I am. I'm Ms Clark. My class is in room twelve. || نعم. أنا الأستاذة كلارك. فصلي في الغرفة ١٢.
+? Where is Karim's class? || أين فصل كريم؟
+- in room 20 || في الغرفة ٢٠
+- in room 12 * || في الغرفة ١٢
+- in room 2 || في الغرفة ٢
+~~~
+
+## المهارة: ثلاث حركات لأي حديث
+
+تعلّمت التحية والتعارف والوداع، كل واحد وحده. والآن ضعها في حديث واحد له **باب للدخول** و **باب للخروج**:
+
+| الحركة | ماذا تفعل | ماذا قالا في القصة |
+|---|---|---|
+| ١. تفتح الباب | تحية + **سؤال سهل عن المكان أو اللحظة** | [[Hi! Are you new here?]] |
+| ٢. تُبقي الحديث حيًّا | تجيب، ثم تسأل | [[I'm from Edinburgh. And you?]] |
+| ٣. تغلق الباب بلطف | **إشارة + سبب + لقاء قادم** | [[Well, it's nine o'clock. See you in class!]] |
+
+**لماذا سؤال سهل؟** [[Hi!]] وحدها تحية، وينتهي بعدها الكلام. أما سؤال جوابه [[Yes]] أو [[No]] عن المكان الذي يجمعكما، فيفتح الباب دون إحراج، ومن لا يريد أن يتكلم يجيب بكلمة ويبتسم.
+
+جمل تفتح بها الحديث (احفظها كما هي):
+
+| من الأكثر أدبًا إلى الأخفّ | متى |
+|---|---|
+| [[Good morning. Is this room twelve?]] | مع شخص لا تعرفه، في مكان رسمي |
+| [[Hello! Is this your first day?]] | مع أي شخص، في دورة أو عمل |
+| [[Hi! Are you new here?]] | مع شخص في مثل سنّك أو موقفك |
+| [[Hey! Nice day!]] | مع من تعرفه، أو في جو مرح |
+
+وجمل تغلق بها الحديث:
+
+| من الأكثر أدبًا إلى الأخفّ | ملاحظة |
+|---|---|
+| [[Well, it was nice to meet you. Goodbye.]] | قالب محفوظ لأول لقاء: «سعدت بلقائك» |
+| [[OK, it's nine o'clock. See you later!]] | إشارة + سبب + لقاء قادم |
+| [[Right, see you tomorrow!]] | مع زميل |
+| [[OK, bye!]] | مع صديق |
+
+أهم كلمة هي الأولى: [[Well]] أو [[OK]] أو [[Right]] في أول الجملة ليس لها معنى مستقل هنا. هي **إشارة** تقول: «سينتهي حديثنا الآن».
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? You are in a new class. You want to talk to the man next to you. You say: "Hi! ___" || أنت في فصل جديد، وتريد أن تتحدث مع الرجل الذي بجانبك.
+- See you later!
+- Are you new here? *
+- How old are you?
+> سؤال سهل عن المكان يفتح الحديث. أما العمر فسؤال شخصي لا يصلح لأول لقاء، و [[See you later]] للوداع.
+? It's time for your lesson. You say to your new friend: "___ See you later!" || حان موعد درسك، وأنت تتحدث مع صديقك الجديد.
+- And you?
+- Nice to meet you too.
+- Well, it's ten o'clock. *
+> إشارة [[Well]] + سبب (الساعة) + لقاء قادم.
+? A: I'm from Cairo. B: Nice! I'm from Rome. A: ___ || أ وب يتعارفان. ماذا يقول أ ليبقى الحديث حيًّا؟
+- Is it a big city? *
+- Goodbye!
+- No, I'm not.
+> سؤال عن آخر شيء قاله الطرف الآخر يُبقي الحديث حيًّا، كما سألت ليزا: [[Is it in the south?]]
+~~~
+
+## مقارنة بالعربية، والأخطاء الشائعة
+
+- **البداية بالعربية أطول:** نسأل عن الحال والصحة والأهل قبل الموضوع. في الإنجليزية تكفي تحية واحدة، ثم سؤال واحد. تكرار السؤال عن الحال مرتين أو ثلاثًا يُربك السامع.
+- **النهاية بالعكس:** المتعلّم العربي كثيرًا ما يقول [[Bye]] فجأة، لأنه لا يعرف جملة قبلها. المفاجأة تبدو كأنك غاضب. قل [[Well, …]] وسببًا قصيرًا أولًا.
+- **السكوت:** سألتك ليزا [[Are you new too?]] فإذا أجبت [[Yes]] ثم سكتّ، مات الحديث. كريم قال ثلاثة أشياء: [[Yes! It's my first day. I'm Karim.]]
+- **الترجمة الحرفية:** «تشرّفنا» ليست [[We are honoured]]، بل [[Nice to meet you]]. و «أستأذن» ليست [[I ask permission]]، بل [[Well, see you later!]]
+- **اللقب:** [[teacher]] ليست كلمة للنداء. لا تقل [[Hello, teacher!]]، بل [[Hello, Ms Clark!]]
+
+~~~order Put the words in order. (رتّب الكلمات)
+Is / this / your / first / day? || هل هذا يومك الأول؟
+Well, / it's / nine / o'clock. || حسنًا، الساعة التاسعة.
+See / you / in / class, / Karim! || أراك في الفصل يا كريم!
+~~~
+
+## النغمة
+
+- [[Are you new here? ↗]] صوتك **يرتفع** في آخرها، لأن جوابها نعم أو لا.
+- [[Where are you from? ↘]] صوتك **ينخفض**، لأنها تبدأ بكلمة سؤال.
+- [[And you? ↗]] تضغط على [[you]]، ويرتفع الصوت قليلًا.
+- [[Well, ↘]] تُقال أطول قليلًا، وبعدها وقفة قصيرة. الوقفة نفسها جزء من الإشارة.
+- [[You're a teacher? ↗]] ترتيبها ترتيب جملة عادية، والصوت وحده جعلها سؤالًا.
+
+~~~fill Complete the sentences. (أكمل الجمل)
+A: Hi! I'm Tom. B: Hi, Tom! Nice to [meet] you. || أ: أهلًا! أنا توم. ب: أهلًا يا توم! فرصة سعيدة.
+[Well/OK/Right], it's ten o'clock. See you later! || حسنًا، الساعة العاشرة. أراك لاحقًا!
+A: I'm from Italy. [And] you? B: I'm from Morocco. || أ: أنا من إيطاليا. وأنت؟ ب: أنا من المغرب.
+~~~
+
+## اقرأ: رسالة كريم إلى أخته
+
+بعد الدرس كتب كريم إلى أخته أميرة. اقرأ، ثم أجب.
+
+~~~read Karim's email to his sister
+Hi, Amira! || أهلًا يا أميرة!
+How are you? I'm fine, and I'm in London! Today is my first day at school. || كيف حالكِ؟ أنا بخير، وأنا في لندن! اليوم هو يومي الأول في المدرسة.
+My class is great: eleven students from nine countries! Maria is from Spain, and Emre is from Turkey. || فصلي رائع: أحد عشر طالبًا من تسعة بلدان! ماريا من إسبانيا، وإمره من تركيا.
+My teacher is Ms Clark. She is from Scotland, and she is new here too. She isn't old, and she is very nice. || معلّمتي هي الأستاذة كلارك. هي من اسكتلندا، وهي جديدة هنا أيضًا. ليست كبيرة في السن، وهي لطيفة جدًا.
+But my first five minutes with her... Oh no! || لكن أول خمس دقائق لي معها... يا إلهي!
+See you soon! Karim || أراكِ قريبًا! كريم
+? How many students are in the class? || كم طالبًا في الفصل؟
+- nine || تسعة
+- five || خمسة
+- eleven * || أحد عشر
+? Who is new at the school? || من الجديد في المدرسة؟
+- only Karim || كريم وحده
+- Karim and Ms Clark * || كريم والأستاذة كلارك
+- only Ms Clark || الأستاذة كلارك وحدها
+? Karim's teacher is from Turkey. || معلّمة كريم من تركيا.
+- True
+- False *
+~~~
+
+## قلها بصوتك: خذ دور كريم
+
+١. شغّل الحوار الأول، وأوقفه قبل كل سطر لكريم، وقل السطر أنت. ٢. ثم سجّل أسطره هنا وقارن. ٣. ثم **غيّرها إلى حقائقك أنت**: اسمك، وبلدك، ومدينتك، ولغاتك.
+
+~~~speak
+m: Hi! Are you new here? || أهلًا! هل أنتِ جديدة هنا؟
+m: Yes! It's my first day. I'm Karim. || نعم! إنه يومي الأول. أنا كريم.
+m: I'm from Egypt, from Aswan. || أنا من مصر، من أسوان.
+m: Yes, it is. It's a very nice city. || نعم. إنها مدينة جميلة جدًا.
+m: See you in class, Ms Clark. Bye! || أراكِ في الفصل يا أستاذة كلارك. إلى اللقاء!
+~~~
+
+## إملاء
+
+~~~dictate
+m: Hi! Are you new here?
+f: Nice to meet you, Karim. I'm Lisa.
+m: Nice to meet you too, Lisa. Where are you from?
+f: Karim, I'm not a student. I'm a teacher!
+m: I'm so sorry, Ms Clark!
+~~~
+
+## من الشارع: كلام حقيقي
+
+~~~yt W7mkL-Oz8nI How English natives greet each other? (Super Easy English 11, Easy Languages)
+- **اعرف أولًا:** هذا كلام ناس حقيقيين، وهو أسرع من مستواك الآن. لا تنتظر أن تفهم كل شيء، فمهمتك أن تلتقط التحيات فقط.
+- **قبل التشغيل:** اكتب ٤ طرق للتحية تعرفها من هذه الوحدة.
+- **أثناء المشاهدة:** ضع علامة أمام كل تحية من قائمتك تسمعها، واكتب ٣ كلمات أو عبارات جديدة كما سمعتها.
+- **بعد المشاهدة:** شاهده مرة ثانية مع الترجمة المكتوبة على الشاشة، وصحّح ما كتبته. ثم اختر تحية واحدة جديدة، وقلها بصوت عالٍ ٣ مرات.
+~~~`,
+          deep: {
+            why: R`أكثر المتعلمين يحفظون التحية والوداع، ثم يقفون صامتين بينهما. وفي معايير CEFR (مقياس Turntaking) أن «يبدأ محادثة قصيرة ويواصلها وينهيها بوسائل بسيطة» هدف A2+، ولا وصف في هذا المقياس لمستوى A1. أي أنك تتعلم هنا مبكرًا، بجمل محفوظة، ما ستحتاج إليه من أول يوم. ودليل LanguageCert يطلب في A1 أن تدير تبادل الأدوار في تفاعل بسيط جدًا.`,
+            how: R`افتح بشيء **يجمعكما**: المكان، أو الفصل، أو اليوم. ثم أجب بأكثر من كلمة، وأعِد السؤال. وعند النهاية عُدّ على أصابعك: إشارة ([[Well]])، سبب ([[it's nine o'clock]])، لقاء قادم ([[See you in class]]).`,
+            when: R`في أول يوم في دورة أو عمل، وفي الاستراحة، وفي امتحان المحادثة: الممتحن يحيّيك أولًا، وفي النهاية يقول [[Thank you. Goodbye.]] فتردّ عليه ولا تنصرف صامتًا. ومع شخص مشغول أو يتكلم في الهاتف لا تفتح حديثًا، وتكفي ابتسامة.`,
+            mistakes: R`- [[Hi!]] ثم السكوت: التحية وحدها لا تفتح حديثًا. أضف سؤالًا.
+- [[How old are you?]] أو [[Are you married?]] في أول لقاء: سؤالان شخصيان.
+- [[Bye!]] فجأة وأنت تنصرف: قل [[Well, …]] أولًا.
+- [[Nice to meet you]] في اللقاء الثاني: هي للمرة الأولى فقط. بعدها [[Nice to see you]].
+- [[Hello, teacher!]]: الصواب [[Hello, Ms Clark!]]`
+          },
+          try: R`اليوم ابدأ حديثًا قصيرًا بالإنجليزية مع شخص واحد، أو مع نفسك أمام المرآة: سؤال سهل، وإجابتان، ونهاية من ٣ أجزاء. سجّله، واحسب: هل وصلت إلى ٦ أسطر؟`,
+          practice: [
+            { lvl: 'سريع', t: R`**Opening or closing? (بداية أم نهاية؟)** اكتب O (تفتح الحديث) أو C (تغلقه) أمام كل جملة: (١) [[Is this your first day?]] (٢) [[Well, it's ten o'clock.]] (٣) [[Hi! Are you new here?]] (٤) [[It was nice to meet you.]] (٥) [[See you in class!]]`,
+              done: R`جملتان بحرف O وثلاث بحرف C`,
+              sol: R`| الجملة | الجواب | السبب |
+|---|---|---|
+| (١) [[Is this your first day?]] | **O** | سؤال سهل عن اللحظة |
+| (٢) [[Well, it's ten o'clock.]] | **C** | إشارة + سبب |
+| (٣) [[Hi! Are you new here?]] | **O** | تحية + سؤال عن المكان |
+| (٤) [[It was nice to meet you.]] | **C** | بـ [[was]]: اللقاء انتهى |
+| (٥) [[See you in class!]] | **C** | لقاء قادم |
+
+**الفخ في (٤):** [[Nice to meet you]] في أول اللقاء، و [[It was nice to meet you]] في آخره. كلمة [[was]] وحدها تنقلها من الباب الأول إلى الباب الأخير.` },
+            { lvl: 'سريع', t: R`**Match. (صِل)** من يقول ماذا بعد كل جملة؟ (١) [[Hi! Are you new here?]] (٢) [[I'm from Scotland. And you?]] (٣) [[Nice to meet you.]] (٤) [[Well, see you in class!]] **الردود:** (أ) [[Nice to meet you too.]] (ب) [[See you! Bye!]] (ج) [[Yes, I am. And you?]] (د) [[I'm from Jordan.]]`,
+              done: R`أربعة أزواج، وكل رد استُعمل مرة واحدة`,
+              sol: R`**الإجابات:** ١ مع ج، و ٢ مع د، و ٣ مع أ، و ٤ مع ب.
+
+**لماذا:** (١) سؤال بـ [[Are you]] جوابه [[Yes, I am]]. (٢) [[And you?]] هنا تعني «من أين أنت؟»، فالجواب بلد. (٣) الرد هو الجملة نفسها مع [[too]]. (٤) وداع، والرد عليه وداع.
+
+**الخطأ الشائع:** الرد على [[Nice to meet you]] بـ [[Thank you]]. الصواب [[Nice to meet you too]].` },
+            { lvl: 'تطبيق', t: R`**Put the conversation in order. (رتّب المحادثة)** (أ) [[OK! See you, Adam!]] (ب) [[Hi! Is this your first day?]] (ج) [[Well, it's two o'clock. See you later, Mia!]] (د) [[I'm Mia. I'm from Canada.]] (هـ) [[Yes, it is. I'm Adam. What's your name?]]`,
+              done: R`الحديث يبدأ بسؤال سهل، وينتهي بوداع من الطرفين`,
+              sol: R`**الترتيب:** ب، هـ، د، ج، أ.
+
+~~~en Mia=f Adam=m
+Mia: Hi! Is this your first day? || أهلًا! هل هذا يومك الأول؟
+Adam: Yes, it is. I'm Adam. What's your name? || نعم. أنا آدم. ما اسمكِ؟
+Mia: I'm Mia. I'm from Canada. || أنا ميا. أنا من كندا.
+Adam: Well, it's two o'clock. See you later, Mia! || حسنًا، الساعة الثانية. أراكِ لاحقًا يا ميا!
+Mia: OK! See you, Adam! || حسنًا! أراك لاحقًا يا آدم!
+~~~
+
+**كيف تصل إليه:** (ب) فيها سؤال دون اسم، فهي الباب. و (هـ) تجيب عن [[Is this…?]] بـ [[Yes, it is]]. و [[Well]] هنا إشارة تسبق الوداع، فالجملة (ج) قبل (أ).` },
+            { lvl: 'تطبيق', t: R`**Correct the mistakes. (صحّح الأخطاء)** في كل سطر خطأ في الأدب أو في اللغة: (١) تنادي معلّمتك: [[Hello, teacher!]] (٢) لقاء ثانٍ مع زميلك: [[Nice to meet you, Tom!]] (٣) أول سؤال لشخص جديد: [[Hi! How old are you?]] (٤) تنصرف وصديقك يتكلم: [[Bye!]]`,
+              done: R`أربع جمل بديلة، ولكل واحدة سبب`,
+              sol: R`~~~en
+Hello, Ms Clark! || (١) أهلًا يا أستاذة كلارك! (اللقب واسم العائلة، لا كلمة teacher)
+Nice to see you, Tom! || (٢) سعيد برؤيتك يا توم! (meet للمرة الأولى فقط)
+Hi! Are you new here? || (٣) أهلًا! هل أنت جديد هنا؟ (سؤال سهل، لا سؤال شخصي)
+Well, it's late. See you tomorrow! || (٤) حسنًا، الوقت متأخر. أراك غدًا! (إشارة + سبب + لقاء قادم)
+~~~
+
+**يصح أيضًا:** في (٣) [[Is this your first day?]]، وفي (٤) أي سبب قصير بعد [[Well]] أو [[OK]]. المهم ألّا تكون [[Bye]] مفاجئة.` },
+            { lvl: 'تحدي', t: R`**Write a conversation. (اكتب محادثة)** اكتب محادثة من ١٠ أسطر بينك وبين شخص جديد في نادٍ أو مكتبة: باب للدخول، و٣ أسئلة على الأقل، وباب للخروج من ٣ أجزاء. ثم اقرأها بصوت عالٍ بصوتين مختلفين.`,
+              done: R`١٠ أسطر، وفيها سؤال سهل في البداية، و [[And you?]] مرة على الأقل، ونهاية فيها إشارة وسبب ولقاء قادم`,
+              sol: R`**نموذج:**
+
+~~~en Omar=m Anna=f في المكتبة
+Omar: Hello! Is this your first day here? || أهلًا! هل هذا يومكِ الأول هنا؟
+Anna: Yes, it is. And you? || نعم. وأنت؟
+Omar: No, I'm here every day! I'm Omar. || لا، أنا هنا كل يوم! أنا عمر.
+Anna: Hi, Omar! I'm Anna. Nice to meet you. || أهلًا يا عمر! أنا آنا. فرصة سعيدة.
+Omar: Nice to meet you too. Where are you from? || فرصة سعيدة. من أين أنتِ؟
+Anna: I'm from Berlin. Do you speak German? || أنا من برلين. هل تتكلم الألمانية؟
+Omar: No, I speak Arabic and English. || لا، أتكلم العربية والإنجليزية.
+Anna: Arabic is a beautiful language! || العربية لغة جميلة!
+Omar: Thank you! Well, it's five o'clock. See you tomorrow, Anna! || شكرًا! حسنًا، الساعة الخامسة. أراكِ غدًا يا آنا!
+Anna: See you tomorrow, Omar. Bye! || أراك غدًا يا عمر. إلى اللقاء!
+~~~
+
+**قيّم نفسك من ٥:** (١) سؤال سهل في أول سطرين. (٢) كل إجابة أطول من كلمة. (٣) سؤال عن شيء قاله الآخر. (٤) إشارة قبل الوداع. (٥) الطرفان ودّعا.` },
+          ],
+          ref: [
+            { t: "CEFR Companion Volume 2020: Interaction strategies، مقياس Turntaking (ص ٨٨)", url: "https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4" },
+            { t: "Cambridge Grammar: Discourse markers (so, right, okay)، بداية المحادثة ونهايتها", url: "https://dictionary.cambridge.org/grammar/british-grammar/discourse-markers-so-right-okay" },
+            { t: "Cambridge Grammar: Greetings and farewells", url: "https://dictionary.cambridge.org/grammar/british-grammar/greetings-and-farewells-hello-goodbye-happy-new-year" },
+            { t: "LanguageCert ESOL Speaking handbook: A1، إدارة تبادل الأدوار (ص ١٩)", url: "https://www.languagecert.org/-/media/languagecert/document-library/candidate-handbooks/qualification-handbook-iesol-speakingver034.ashx" },
           ]
         },
         {

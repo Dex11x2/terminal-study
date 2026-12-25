@@ -5,7 +5,7 @@ MORE("ena1", [
       l: 2,
       n: R`تقول ماذا تعمل، وتتعامل في المكتب، وتتحدث عن موادك ومستواك، وتقول ما تعرف أن تفعله وإلى أي درجة، وتُجري مكالمة رسمية كاملة. وفي منتصف الوحدة درس عن التعلّم نفسه: تخمّن، وتستخدم القاموس، وتكمل كلامك عندما تهرب منك الكلمة.`,
       goal: [R`تجيب عن [[What do you do?]] بـ ٣ جمل وتعيد السؤال`, R`تقول ما عليك في العمل وآخر موعد له، وترفض بلطف`, R`تتحدث عن موادك وما السهل وما الصعب`, R`تصف مهاراتك بدرجات بـ [[can]]، وتفرّق بين [[good]] و [[well]]`, R`تُجري مكالمة فيها تحويلة ورسالة ورقم`, R`تصف كلمة نسيتها وتصحّح نفسك دون أن تتوقف`, R`تكتب رسالة من ٣٠ كلمة وتتكلم نصف دقيقة كما في الامتحان`],
-      time: "نحو ١٠ ساعات: ساعة وربع لكل درس، والباقي للمشاريع",
+      time: "نحو ١١ ساعة: ساعة وربع لكل درس، والباقي للمشاريع",
       pre: ["ena1/She starts work at nine", "ena1/I'm cooking dinner", "ena1/You mustn't park here"],
       projects: [
         { lvl: 'صغير', t: R`بطاقة عمل وجملة تعريف`, what: R`اصنع بطاقة عمل بالإنجليزية (لعملك الحقيقي أو العمل الذي تحلم به): الاسم، والمهنة، والشركة، والهاتف، والبريد الإلكتروني، والموقع. وعلى ظهرها جملة واحدة تقول بماذا تساعد الناس. ثم سجّل نفسك ١٥ ثانية وأنت تعطي البطاقة لأحدهم.`,
@@ -2620,6 +2620,294 @@ Adam: How do you learn new words? || كيف تتعلّم أنت الكلمات �
             { t: "Cambridge Dictionary: English dictionary with CEFR levels", url: "https://dictionary.cambridge.org/dictionary/english/" },
             { t: "Functions and Notions A1 (Breakthrough): hesitating، و correcting oneself", url: "https://qualifications.pearson.com/content/dam/pdf/pearson-test-of-english/pte-general-guides/pte-gen-functions-notions-a1.pdf" },
           ],
+        },
+        {
+          cmd: "Real talk: Is this a good time?",
+          title: "محادثة حقيقية: مكالمة عمل كاملة",
+          pre: ["ena1/Could I speak to Sara, please?", "ena1/What do you do?"],
+          desc: R`مكالمة طويلة غير متوقعة: مدير متجر الكتب يتصل بنور بخصوص الوظيفة، لكنها تظن أن أخاها يمزح معها. كيف تنقذ الموقف؟ وكيف تنهي المكالمة وفي يدها موعد مقابلة؟
+
+ومهارة الدرس: ما **حول** موضوع المكالمة: تسأل إن كان الوقت مناسبًا، وتطلب الانتظار، وتؤكد الاتفاق، ثم تغلق بأدب.`,
+          teach: R`## الموقف
+
+في درس الهاتف اتصلت نور بمتجر [[City Books]] وسألت عن وظيفة. واليوم يرن هاتفها هي. تعرف كيف تقول اسمك وتترك رسالة. الآن تتعلم ما يجعل المكالمة **مريحة للطرفين** من أول ثانية إلى آخر [[Goodbye]].
+
+## استمع (١): من المتصل؟
+
+استمع دون الترجمة. في أي سطر تعرف نور أن المتصل ليس أخاها؟
+
+~~~en Mr_Price=m Nour=f
+Nour: Hello? || ألو؟
+Mr_Price: Hello, is that Nour Adel? || ألو، هل أنتِ نور عادل؟
+Nour: Yes, speaking. || نعم، أنا هي.
+Mr_Price: Good afternoon. This is David Price from City Books. I'm calling about the job. || مساء الخير. معكِ ديفيد برايس من سيتي بوكس. أتصل بخصوص الوظيفة.
+Nour: Very funny, Tarek! I know it's you! || مضحك جدًا يا طارق! أعرف أنه أنت!
+Mr_Price: I'm sorry? Who's Tarek? || عفوًا؟ من طارق؟
+Nour: Oh no! I'm so sorry, Mr Price! Tarek is my brother. He often does this! || يا إلهي! أنا آسفة جدًا يا سيد برايس! طارق أخي. كثيرًا ما يفعل هذا!
+Mr_Price: That's OK! Is this a good time to talk? || لا بأس! هل الوقت مناسب للحديث؟
+Nour: Yes, of course. But could you hold on a moment, please? The TV is very loud. || نعم، طبعًا. لكن هل يمكنك الانتظار لحظة من فضلك؟ التلفاز عالٍ جدًا.
+Mr_Price: No problem. || لا مشكلة.
+~~~
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? "Is this a good time to talk?" What does Mr Price want to know? || ماذا يريد السيد برايس أن يعرف؟
+- What time is it?
+- Can Nour talk now? *
+- Is Nour happy?
+> ربما هي في الشارع أو في درس. السؤال احترام لوقتها. ولا علاقة له بالساعة.
+? "Could you hold on a moment, please?" What does Mr Price do? || ماذا يفعل السيد برايس بعد هذه الجملة؟
+- He waits on the phone. *
+- He calls again tomorrow.
+- He turns off the TV.
+> [[hold on]] = ابقَ على الخط. لم تنتهِ المكالمة.
+~~~
+
+## استمع (٢): سؤال صعب وموعد
+
+~~~en Mr_Price=m Nour=f
+Nour: Hello, Mr Price? Thank you for waiting. || ألو، سيد برايس؟ شكرًا على انتظارك.
+Mr_Price: Not at all. We'd like to meet you. Can you come for an interview on Thursday? || لا شكر على واجب. نودّ أن نقابلك. هل يمكنكِ الحضور لمقابلة يوم الخميس؟
+Nour: On Thursday… I have a test in the morning, but I'm free in the afternoon. || يوم الخميس… عندي اختبار في الصباح، لكنني متفرغة بعد الظهر.
+Mr_Price: Is three o'clock OK? || هل الساعة الثالثة مناسبة؟
+Nour: Yes, that's perfect. || نعم، مناسبة تمامًا.
+Mr_Price: Great. Please bring your passport. And one question: what's your favourite book? || رائع. أحضري جواز سفرك من فضلك. وسؤال واحد: ما كتابك المفضل؟
+Nour: My favourite book? That's a difficult question! Can I tell you on Thursday? || كتابي المفضل؟ هذا سؤال صعب! هل يمكنني أن أخبرك يوم الخميس؟
+Mr_Price: Of course! || طبعًا!
+Nour: So, that's Thursday at three, with my passport. || إذن، الخميس في الثالثة، ومعي جواز سفري.
+Mr_Price: And your favourite book! || وكتابك المفضل!
+Nour: And my favourite book! Thank you for calling, Mr Price. || وكتابي المفضل! شكرًا لاتصالك يا سيد برايس.
+Mr_Price: You're welcome. Say hello to Tarek for me. Goodbye! || عفوًا. سلّمي لي على طارق. مع السلامة!
+~~~
+
+لاحظ أن الخطأ في البداية لم يفسد شيئًا: اعتذار واحد قصير، وتفسير في جملة، ثم عادت نور إلى الموضوع.
+
+## هل فهمت القصة؟
+
+~~~hear Mr_Price=m Nour=f
+Mr_Price: Not at all. We'd like to meet you. Can you come for an interview on Thursday? || لا شكر على واجب. نودّ أن نقابلك. هل يمكنكِ الحضور لمقابلة يوم الخميس؟
+? Why does Mr Price call Nour? || لماذا يتصل السيد برايس بنور؟
+- to sell her a book || ليبيع لها كتابًا
+- to talk to her brother || ليكلم أخاها
+- to invite her for an interview * || ليدعوها إلى مقابلة
+
+Nour: Oh no! I'm so sorry, Mr Price! Tarek is my brother. He often does this! || يا إلهي! أنا آسفة جدًا يا سيد برايس! طارق أخي. كثيرًا ما يفعل هذا!
+? Why does Nour say sorry? || لماذا تعتذر نور؟
+- She thinks Mr Price is Tarek. * || ظنت أن السيد برايس هو طارق.
+- She's late for the interview. || تأخرت عن المقابلة.
+- She doesn't want the job. || لا تريد الوظيفة.
+
+Nour: On Thursday… I have a test in the morning, but I'm free in the afternoon. || يوم الخميس… عندي اختبار في الصباح، لكنني متفرغة بعد الظهر.
+? What does Nour do on Thursday morning? || ماذا تفعل نور صباح الخميس؟
+- She goes to an interview. || تذهب إلى مقابلة.
+- She does a test. * || تؤدي اختبارًا.
+- She's free. || إنها متفرغة.
+
+Mr_Price: Great. Please bring your passport. And one question: what's your favourite book? || رائع. أحضري جواز سفرك من فضلك. وسؤال واحد: ما كتابك المفضل؟
+? What does Nour have to bring? || ماذا يجب أن تحضر نور؟
+- a book || كتابًا
+- her test || اختبارها
+- her passport * || جواز سفرها
+~~~
+
+## المهارة: ما حول الموضوع
+
+في درس الهاتف رسمت خريطة المكالمة: من أنت، وماذا تريد، والرسالة. الجديد هنا أربع لحظات تجعلك تبدو محترفًا:
+
+| اللحظة | إذا كنت المتصل | إذا اتصلوا بك |
+|---|---|---|
+| ١. الوقت | [[Is this a good time to talk?]] | [[Yes, of course. / Sorry, I'm in a meeting. Can I call you back?]] |
+| ٢. الانتظار | [[Thank you for waiting.]] بعد أن تعود | [[Could you hold on a moment, please?]] |
+| ٣. تأكيد الاتفاق | [[So, that's Thursday at three.]] | الجملة نفسها، وتضيف [[That's right.]] |
+| ٤. الإغلاق | [[Thank you for your time. Goodbye.]] | [[Thank you for calling. Goodbye.]] |
+
+**من الرسمي إلى الودود:**
+
+| مع من | قل |
+|---|---|
+| مكالمة عمل | [[Is this a good time to talk? … Could you hold on a moment, please?]] |
+| زميل | [[Can you talk now? … Just a moment, please.]] |
+| صديق | [[Are you busy? … One moment!]] |
+
+**الإغلاق لا يأتي فجأة.** له ثلاث حركات: **إشارة** ([[So… / Right… / OK…]])، ثم **شكر**، ثم **وداع**. من يقول [[Goodbye]] مباشرة بعد المعلومة كأنه أغلق الباب في وجهك.
+
+ومن يعود بعد الانتظار يقول [[Thank you for waiting]]، لا يصمت ثم يكمل: الآخر لا يراك، ولا يعرف أنك عدت.
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? Your phone rings. You're on a noisy bus. "Is this a good time?" "___" || أنت في حافلة صاخبة، ولا تستطيع أن تسمع جيدًا.
+- Yes, it's ten past four.
+- No. Goodbye.
+- I'm sorry, I'm on the bus. Can I call you back? *
+> اعتذار، وسبب، وبديل. و [[No. Goodbye]] تُفهم «لا أريد أن أكلمك».
+? You go to close the window. You come back to the phone. "___" || عدتَ إلى الهاتف بعد نصف دقيقة.
+- Thank you for waiting. *
+- Who's calling, please?
+- Wait!
+> شكر قصير يقول أيضًا: لقد عدت، ويمكننا أن نكمل.
+? You want to finish the call. What's the best order? || ما أفضل ترتيب لإنهاء المكالمة؟
+- Goodbye. Thank you. So, Monday at ten.
+- So, Monday at ten. Thank you for your help. Goodbye. *
+- Thank you. Goodbye. What time on Monday?
+> تأكيد يبدأ بـ [[So]]، ثم شكر، ثم وداع. بعد [[Goodbye]] لا تُطرح أسئلة.
+~~~
+
+## كلمات جديدة
+
+~~~words المكالمة المهذبة
+a good time | وقت مناسب | Is Monday a good time for you? | هل الاثنين وقت مناسب لك؟
+hold on | ينتظر على الخط، يبقى لحظة | Hold on, please. I need a pen. | انتظر من فضلك. أحتاج إلى قلم.
+not at all | لا شكر على واجب، عفوًا | "Thank you for your help." "Not at all." | «شكرًا على مساعدتك.» «لا شكر على واجب.»
+~~~
+
+## النغمة
+
+- **[[Hello? ↗]]** حين **ترد** على الهاتف يرتفع صوتك: تسأل «من هناك؟». وحين تحيّي وجهًا لوجه ينخفض.
+- **[[Is this a good time to talk? ↗]]** سؤال «نعم أم لا»، فالصوت يرتفع. والضغط على [[good]] و [[talk]].
+- **[[So, that's Thursday at three ↘]]** تأكيد، والضغط على المعلومتين: [[Thursday]] و [[three]].
+- **[[hold on]]** متصلة: /həʊl ˈdɒn/، كأنها «هول دون».
+- ابتسم وأنت تتكلم، حتى بالهاتف. الصوت يحمل الابتسامة.
+
+## مقارنة بالعربية، والأخطاء الشائعة
+
+- **التحيات الطويلة:** في العربية نسأل عن الحال والأهل قبل الموضوع. في مكالمة عمل بريطانية يأتي الموضوع في الجملة الثانية: [[I'm calling about…]] ليس هذا جفافًا.
+- **«معك فلان»:** [[This is…]] كما تعلمت. و [[With you Nour]] ترجمة حرفية لا معنى لها.
+- **«سلّم لي على فلان»:** [[Say hello to Tarek for me.]] جملة ثابتة، ولا تقل [[Greet me Tarek]].
+- **«لا تقفل»:** [[Don't close!]] خطأ. قل [[Hold on, please.]]
+- **[[Wait!]] وحدها أمر:** [[Could you hold on a moment, please?]]
+- **الاعتذار الطويل:** جملة واحدة تكفي. من يعتذر خمس مرات يحرج الطرف الآخر.
+
+~~~fill Complete the sentences. (أكمل الجمل)
+Hello, this is Omar from the clinic. Is this a [good] time? || ألو، معك عمر من العيادة. هل الوقت مناسب؟
+Could you hold [on] a moment? I need my glasses. || هل يمكنك الانتظار لحظة؟ أحتاج إلى نظارتي.
+Thank you for [waiting]. Here's your order number. || شكرًا على انتظارك. هذا رقم طلبك.
+~~~
+
+~~~order Put the words in order. (رتّب الكلمات)
+Say / hello / to / your / family / for / me. || سلّم لي على عائلتك
+Is / this / a / good / time / to / talk? || هل الوقت مناسب للحديث؟
+~~~
+
+## اقرأ: رسالة تأكيد
+
+~~~read Mr Price's e-mail
+Dear Nour, || عزيزتي نور،
+Thank you for your time on the phone today. || شكرًا على وقتك بالهاتف اليوم.
+Your interview is on Thursday the fourteenth of May at three o'clock. || مقابلتك يوم الخميس الرابع عشر من مايو في الساعة الثالثة.
+Our address is 28 Station Road. The door is next to the cafe. || عنواننا ٢٨ شارع المحطة. الباب بجانب المقهى.
+Please bring your passport. You don't have to bring any books: we've got ten thousand! || أحضري جواز سفرك من فضلك. لا يلزم أن تحضري أي كتب: عندنا عشرة آلاف!
+You can meet the team after the interview. || يمكنك أن تقابلي الفريق بعد المقابلة.
+If you have a question, call me on 07700 900418. || إذا كان عندك سؤال فاتصلي بي على ٠٧٧٠٠ ٩٠٠٤١٨.
+David Price, City Books || ديفيد برايس، سيتي بوكس
+? What is this e-mail for? || ما الغرض من هذه الرسالة؟
+- to give Nour the details of the interview * || إعطاء نور تفاصيل المقابلة
+- to give Nour the job || إعطاء نور الوظيفة
+- to sell Nour a book || بيع كتاب لنور
+? Where is the door? || أين الباب؟
+- opposite the station || مقابل المحطة
+- behind the shop || خلف المتجر
+- next to the cafe * || بجانب المقهى
+? What doesn't Nour have to bring? || ما الذي لا يلزم أن تحضره نور؟
+- her passport || جواز سفرها
+- books * || كتبًا
+- her phone || هاتفها
+~~~
+
+## قلها بصوتك: خذ دور نور
+
+أمسك هاتفك فعلًا، وأدر ظهرك للشاشة، فلا وجوه في المكالمات. ثم أعد الدور **بموعدك أنت**: يوم وساعة وشيء تحضره.
+
+~~~speak
+f: Yes, of course. But could you hold on a moment, please? The TV is very loud. || نعم، طبعًا. لكن هل يمكنك الانتظار لحظة من فضلك؟ التلفاز عالٍ جدًا.
+f: Hello, Mr Price? Thank you for waiting. || ألو، سيد برايس؟ شكرًا على انتظارك.
+f: So, that's Thursday at three, with my passport. || إذن، الخميس في الثالثة، ومعي جواز سفري.
+f: And my favourite book! Thank you for calling, Mr Price. || وكتابي المفضل! شكرًا لاتصالك يا سيد برايس.
+~~~
+
+## إملاء
+
+~~~dictate
+m: Hello, is that Nour Adel?
+m: That's OK! Is this a good time to talk?
+f: On Thursday… I have a test in the morning, but I'm free in the afternoon.
+f: My favourite book? That's a difficult question! Can I tell you on Thursday?
+m: You're welcome. Say hello to Tarek for me. Goodbye!
+~~~
+
+## من الشارع: كلام حقيقي
+
+~~~yt mgYE-v02kds ESSENTIAL Vocabulary... with REAL Phone CONVERSATIONS (Easy English 232)
+- **تنبيه صادق:** عنوان الحلقة يقول إن فيها مكالمات حقيقية، وهي من السلسلة العادية، فالكلام **أسرع من مستواك**. لا تقلق إذا فهمت نصفه.
+- **قبل التشغيل:** اكتب ٥ جمل هاتف من هذا الدرس ومن درس الهاتف.
+- **أثناء المشاهدة:** ركّز على أول جملة وآخر جملة في كل مكالمة فقط، ودع الوسط.
+- **بعد المشاهدة:** اختر مكالمة واحدة، وأعد سماعها مع الترجمة المكتوبة، واكتب كيف انتهت: هل سمعت إشارة، ثم شكرًا، ثم وداعًا؟
+~~~`,
+          deep: {
+            why: R`مقياس الهاتف في CEFR يبدأ من A2: «مكالمة قصيرة وبسيطة في موضوع متوقع». ولا وصف له في A1. لكن الحياة لا تنتظر: قد يتصل بك صاحب العمل في أول أسبوع. الجمل الثابتة في هذا الدرس تحمل نصف المكالمة عنك، فيبقى تفكيرك للمعلومة الجديدة.`,
+            how: R`اكتب قبل كل مكالمة ثلاثة أسطر على ورقة: جملة البداية، والسؤال الذي تتصل من أجله، وجملة الإغلاق. وأثناء المكالمة اكتب اليوم والساعة، ثم اقرأهما بصوت عالٍ: [[So, that's…]]`,
+            when: R`[[Is this a good time?]] لكل مكالمة لم يتفق عليها الطرفان: زميل، أو عميل، أو صديق. ولا تحتاج إليها حين تتصل بمتجر أو عيادة: عملهم أن يردوا.`,
+            mistakes: R`- [[Is this good time?]]: لا تنسَ [[a]].
+- [[Thank you for wait]]: بعد [[for]] يأتي [[waiting]].
+- إغلاق الخط بعد [[OK]] مباشرة.
+- [[So, that's Thursday]] دون الساعة: أكّد دائمًا اليوم **والساعة** معًا.
+- [[Who are you?]] حين لا تعرف الصوت. الصواب [[Who's calling, please?]]`
+          },
+          try: R`اتصل بصديق يتعلم الإنجليزية، أو سجّل الدورين بصوتك. مكالمة من دقيقة واحدة: الوقت، وموعد، وتأكيد، وإغلاق بثلاث حركات.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Match. (صِل الجملة بلحظتها)** (١) [[Could you hold on a moment, please?]] (٢) [[So, that's Friday at six.]] (٣) [[Is this a good time?]] (٤) [[Thank you for calling.]] (٥) [[Thank you for waiting.]] اللحظات: (أ) أول المكالمة (ب) تترك الهاتف قليلًا (ج) تعود إليه (د) تؤكد الاتفاق (هـ) قبل الوداع`,
+              done: R`٥ أزواج`,
+              sol: R`**الإجابات:** ١ ب، ٢ د، ٣ أ، ٤ هـ، ٥ ج.
+
+هذا أيضًا ترتيبها في المكالمة: أ، ب، ج، د، هـ.` },
+            { lvl: 'سريع', t: R`**Who says it? (من يقولها؟)** المتصل أم الذي يرد؟ (١) [[Thank you for calling.]] (٢) [[Is this a good time to talk?]] (٣) [[Sorry, I'm driving. Can I call you back?]] (٤) [[I'm calling about your computer.]]`,
+              done: R`٤ إجابات`,
+              sol: R`**الإجابات:** (١) الذي يرد: يشكر من اتصل به. (٢) المتصل: هو الذي قاطع يوم الآخر. (٣) الذي يرد: الوقت غير مناسب. (٤) المتصل: يذكر الموضوع.` },
+            { lvl: 'تطبيق', t: R`**Put the call in order. (رتّب المكالمة)** (أ) [[So, that's Tuesday at nine. Thank you. Goodbye!]] (ب) [[Hello, is that Mona?]] (ج) [[Yes, of course.]] (د) [[Can you come to the clinic on Tuesday at nine?]] (هـ) [[Yes, speaking.]] (و) [[Yes, I can.]] (ز) [[This is Ben from the clinic. Is this a good time?]]`,
+              done: R`٧ أسطر، والتأكيد قبل الوداع`,
+              sol: R`**الترتيب:** ب، هـ، ز، ج، د، و، أ.
+
+~~~en Ben=m Mona=f
+Ben: Hello, is that Mona? || ألو، هل أنتِ منى؟
+Mona: Yes, speaking. || نعم، أنا هي.
+Ben: This is Ben from the clinic. Is this a good time? || معكِ بن من العيادة. هل الوقت مناسب؟
+Mona: Yes, of course. || نعم، طبعًا.
+Ben: Can you come to the clinic on Tuesday at nine? || هل يمكنكِ الحضور إلى العيادة يوم الثلاثاء في التاسعة؟
+Mona: Yes, I can. || نعم، يمكنني.
+Ben: So, that's Tuesday at nine. Thank you. Goodbye! || إذن، الثلاثاء في التاسعة. شكرًا. مع السلامة!
+~~~` },
+            { lvl: 'تطبيق', t: R`**Correct the mistakes. (صحّح الأخطاء)** (١) [[Is this good time to talk?]] (٢) [[Thank you for wait.]] (٣) [[Hello, I am David from City Books.]] (٤) [[Say hello for your brother to me.]] (٥) [[Can I call back you?]]`,
+              done: R`٥ جمل صحيحة`,
+              sol: R`~~~en
+Is this a good time to talk? || (١) هل الوقت مناسب للحديث؟ (a قبل الاسم المفرد)
+Thank you for waiting. || (٢) شكرًا على انتظارك. (ing بعد for)
+Hello, this is David from City Books. || (٣) ألو، معك ديفيد من سيتي بوكس. (This is في الهاتف)
+Say hello to your brother for me. || (٤) سلّم لي على أخيك. (to الشخص، for me)
+Can I call you back? || (٥) هل يمكنني أن أعاود الاتصال بك؟ (you بين call و back)
+~~~` },
+            { lvl: 'تحدي', t: R`**Write a phone call. (اكتب مكالمة)** تتصل بك جامعة أو شركة بخصوص موعد. اكتب ١٢ سطرًا: رد، وسؤال عن الوقت المناسب، وانتظار لسبب حقيقي، وموعد أول **لا يناسبك**، وموعد ثانٍ يناسبك، وتأكيد، وإغلاق بثلاث حركات.`,
+              done: R`٤ لحظات الدرس كلها موجودة، والتأكيد فيه اليوم والساعة`,
+              sol: R`**نموذج:**
+
+~~~en Woman=f Samir=m
+Samir: Hello? || ألو؟
+Woman: Hello, is that Samir Said? This is Kate Hill from Park College. || ألو، هل أنت سمير سعيد؟ معك كيت هيل من كلية بارك.
+Samir: Yes, speaking. || نعم، أنا هو.
+Woman: Is this a good time to talk? || هل الوقت مناسب للحديث؟
+Samir: Yes. Could you hold on a moment, please? I need a pen. || نعم. هل يمكنك الانتظار لحظة من فضلك؟ أحتاج إلى قلم.
+Woman: Of course. || طبعًا.
+Samir: Thank you for waiting. || شكرًا على انتظارك.
+Woman: Can you come for your English test on Monday at ten? || هل يمكنك الحضور لاختبار الإنجليزية يوم الاثنين في العاشرة؟
+Samir: I'm sorry, I work on Mondays. Is Tuesday possible? || أنا آسف، أعمل أيام الاثنين. هل الثلاثاء ممكن؟
+Woman: Yes, Tuesday at ten is fine. || نعم، الثلاثاء في العاشرة مناسب.
+Samir: So, that's Tuesday at ten. Thank you for calling. Goodbye! || إذن، الثلاثاء في العاشرة. شكرًا لاتصالك. مع السلامة!
+Woman: You're welcome. Goodbye! || عفوًا. مع السلامة!
+~~~
+
+**قيّم نفسك من ٥:** (١) [[This is…]] لا [[I am…]]. (٢) [[Thank you for waiting]] بعد العودة. (٣) رفضت الموعد الأول بسبب وبديل. (٤) التأكيد فيه يوم وساعة. (٥) الإغلاق: إشارة، شكر، وداع.` },
+          ],
+          ref: [
+            { t: "Cambridge Grammar: Telephoning", url: "https://dictionary.cambridge.org/grammar/british-grammar/telephoning" },
+            { t: "Cambridge Dictionary: hold on", url: "https://dictionary.cambridge.org/dictionary/english/hold-on" },
+            { t: "CEFR Companion Volume 2020: Using telecommunications (ص ٨١)", url: "https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4" },
+          ]
         },
         {
           cmd: "Exam: work and study",

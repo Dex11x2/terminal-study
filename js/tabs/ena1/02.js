@@ -4,7 +4,7 @@ MORE("ena1", [
     l: 1,
     n: R`أول حصة بالإنجليزية: يشير المعلّم إلى شيء ويسأل عن اسمه، ويقول لك افتح الكتاب، وأنت لم تفهم كلمة وتريد أن يعيدها. تعطيك هذه الوحدة أسماء الأشياء التي حولك وألوانها ولمن هي، والتعليمات، وجمل الإنقاذ عندما لا تفهم. هذا الكلام ينفعك في أي دورة، وفي العمل، وأمام الممتحن.`,
     goal: [R`أن تسأل عن أي شيء بـ [[What's this?]]، وتسمّيه بشكل صحيح بـ [[a]] أو [[an]] أو بالجمع`, R`أن تصف شيئًا بلونه وحجمه، قريبًا ([[this / these]]) أو بعيدًا ([[that / those]])`, R`أن تنفّذ تعليمات الفصل والامتحان، وتعطي تعليمات بسيطة بأدب`, R`ألّا تتوقف عندما لا تفهم: تطلب الإعادة، والبطء، والمعنى، والكتابة`, R`أن تقول لمن هذا الشيء بـ [[my]] و [[mine]] و [[Sara's]]`, R`أن تكتب جملة تسمعها حرفيًا، وتختار أنسب رد، كما في امتحان Pearson و LanguageCert`],
-    time: "نحو ٧ ساعات: ساعة لكل درس، والباقي للتمارين والمشاريع والتسجيل",
+    time: "نحو ٨ ساعات: ساعة لكل درس، والباقي للتمارين والمشاريع والتسجيل",
     pre: ["ena1/Exam: introduce yourself"],
     projects: [
       { lvl: 'صغير', t: R`البيت بالإنجليزية`, what: R`اكتب ١٢ ورقة صغيرة والصقها على أشياء في بيتك أو مكتبك: الاسم بـ [[a]] أو [[an]]، وتحته جمعه. ثم تجوّل بينها، وقل عن كل شيء جملة بلونه أو حجمه.`,
@@ -2515,6 +2515,303 @@ Jack: OK. Good night, Dina! || حسنًا. تصبحين على خير يا دي�
           { t: "Cambridge Grammar: Pronouns, possessive (my, mine, your, yours)", url: "https://dictionary.cambridge.org/grammar/british-grammar/pronouns-possessive-my-mine-your-yours-etc" },
           { t: "Cambridge Grammar: Whose", url: "https://dictionary.cambridge.org/grammar/british-grammar/whose" },
           { t: "Trinity GESE Guide for Teachers: Conversation phase (ص ١١)، و Grade 2 (ص ١٩ و ٢٠)", url: "https://www.trinitycollege.com/resource?id=5650" },
+        ]
+      },
+      {
+        cmd: "Real talk: Ah, I see!",
+        title: "محادثة حقيقية: تُظهر أنك تتابع",
+        pre: ["ena1/Open your book, please", "ena1/Sorry, I don't understand", "ena1/Is this your bag?"],
+        desc: R`محادثة طويلة في المدرسة: المعلّمة تطلب من كريم أن يحضر صندوقًا من فصل آخر، وكريم يقول «فهمت» في كل مرة. لكن هل فهم فعلًا؟
+
+ومهارة الدرس: الكلمات القصيرة التي تقول لمن يتكلم «أنا معك، أكمل»: [[Right]] و [[I see]] و [[Got it]]. ومعها أهم قاعدة: لا تقلها إذا لم تفهم.`,
+        teach: R`## الموقف
+
+الدرس على وشك أن يبدأ، والأقلام في صندوق في فصل آخر. تعطي الأستاذة كلارك كريمًا تعليمات سريعة: أي صندوق، وفي أي فصل، وأين المفتاح. وأنت حين يشرح لك أحد شيئًا، ماذا تقول بين جملة وأخرى؟ بعد هذا الدرس لن تسكت: ستردّ بكلمة قصيرة تُظهر أنك تتابع، وستعرف متى تتوقف وتسأل.
+
+## استمع (١): الصندوق الأحمر
+
+استمع مرة دون الترجمة، وعُدّ على أصابعك: كم مرة قال كريم كلمة معناها «فهمت»؟
+
+~~~en Ms_Clark=f Karim=m
+Ms_Clark: Karim, can you help me, please? || كريم، هل يمكنك أن تساعدني من فضلك؟
+Karim: Yes, of course. || نعم، طبعًا.
+Ms_Clark: Thank you. My red box is in Classroom 6. || شكرًا. صندوقي الأحمر في الفصل ٦.
+Karim: Classroom 6. OK. || الفصل ٦. حسنًا.
+Ms_Clark: It's on the small table, next to the window. || إنه على الطاولة الصغيرة، بجانب النافذة.
+Karim: Next to the window. I see. || بجانب النافذة. فهمت.
+Ms_Clark: The pens for the class are in the box. || الأقلام الخاصة بالفصل في الصندوق.
+Karim: Right. And is the door open? || حسنًا. وهل الباب مفتوح؟
+Ms_Clark: No, it isn't. Here's the key. || لا. تفضّل المفتاح.
+Karim: Got it. One minute! || فهمت. دقيقة واحدة!
+~~~
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? What's in Ms Clark's box? || ماذا في صندوق الأستاذة كلارك؟
+- the keys
+- the books
+- the pens *
+> قالت: [[The pens for the class are in the box.]] أما المفتاح فمعها هي، وأعطته لكريم.
+? Karim says: "Next to the window. I see." What does "I see" mean here? || ما معنى [[I see]] هنا؟
+- I can see the window.
+- I understand. *
+- I don't know.
+> كريم ليس في الفصل ٦، فهو لا يرى نافذة. [[I see]] هنا معناها [[I understand]].
+~~~
+
+الجواب عن سؤال العدّ: أربع مرات: [[OK]] و [[I see]] و [[Right]] و [[Got it]]. وفي مرتين منها أعاد كلمة مهمة قبلها. والآن: هل سيعود بالصندوق الصحيح؟
+
+## استمع (٢): ماذا في الصندوق؟
+
+~~~en Karim=m Ms_Clark=f Lucy=f
+Karim: Here you are, Ms Clark! Your box! || تفضّلي يا أستاذة كلارك! صندوقكِ!
+Ms_Clark: Thank you, Karim! Now, open it, please. || شكرًا يا كريم! والآن افتحه من فضلك.
+Karim: OK. Er... Ms Clark, what's this? || حسنًا. إممم... أستاذة كلارك، ما هذا؟
+Ms_Clark: Sorry? What's in the box? || عفوًا؟ ماذا في الصندوق؟
+Karim: Two apples, a sandwich and an umbrella. || تفاحتان وشطيرة ومظلة.
+Ms_Clark: Oh no! That isn't my box! Whose is it? || يا إلهي! هذا ليس صندوقي! لمن هو؟
+Lucy: Look, here's a name. It's Mr Wilson's box! || انظروا، هنا اسم. إنه صندوق السيد ويلسون!
+Ms_Clark: Karim, my box is red. This box is orange! || كريم، صندوقي أحمر. هذا الصندوق برتقالي!
+Karim: Ah, I see! Red, not orange. I'm sorry! || آه، فهمت! أحمر، لا برتقالي. أنا آسف!
+Lucy: And where's Mr Wilson? || وأين السيد ويلسون؟
+Ms_Clark: He's in Classroom 6, and he's very hungry! || إنه في الفصل ٦، وهو جائع جدًا!
+Karim: Got it. One minute! || فهمت. دقيقة واحدة!
+~~~
+
+فهم كريم المكان والمفتاح، لكن كلمة واحدة فاتته: **اللون**. قال «فهمت» أربع مرات، ولم يُعِد كلمة [[red]] مرة واحدة. لو أعادها لصحّحتها المعلّمة فورًا.
+
+## هل فهمت القصة؟
+
+~~~hear Karim=m Ms_Clark=f Lucy=f
+Ms_Clark: Karim, my box is red. This box is orange! || كريم، صندوقي أحمر. هذا الصندوق برتقالي!
+? What's Karim's mistake? || ما خطأ كريم؟
+- the wrong box * || الصندوق الخطأ
+- the wrong classroom || الفصل الخطأ
+- the wrong key || المفتاح الخطأ
+
+Ms_Clark: It's on the small table, next to the window. || إنه على الطاولة الصغيرة، بجانب النافذة.
+? Where is the red box? || أين الصندوق الأحمر؟
+- on the desk, next to the door || على المكتب، بجانب الباب
+- under the window || تحت النافذة
+- on the small table * || على الطاولة الصغيرة
+
+Karim: Two apples, a sandwich and an umbrella. || تفاحتان وشطيرة ومظلة.
+? What isn't in the orange box? || ما الذي ليس في الصندوق البرتقالي؟
+- an umbrella || مظلة
+- pens * || أقلام
+- a sandwich || شطيرة
+
+Lucy: Look, here's a name. It's Mr Wilson's box! || انظروا، هنا اسم. إنه صندوق السيد ويلسون!
+? Whose is the orange box? || لمن الصندوق البرتقالي؟
+- Lucy's || للوسي
+- Mr Wilson's * || للسيد ويلسون
+- Karim's || لكريم
+~~~
+
+## المهارة: كلمة قصيرة تقول «أنا معك»
+
+حين يشرح لك أحد شيئًا، ينتظر منك إشارة صغيرة كل جملة أو جملتين. والسكوت الكامل يجعله يتساءل: هل يسمعني؟ هل فهم؟
+
+| تقول | معناها هنا | متى |
+|---|---|---|
+| [[I see.]] | فهمت، صارت الصورة واضحة | شرح أو سبب. مهذبة وتصلح مع الجميع |
+| [[Right.]] | حسنًا، أكمل | تعليمات خطوة خطوة. في العمل وبين الزملاء |
+| [[OK.]] | حسنًا | مع أي شخص، في أي وقت |
+| [[Got it.]] | فهمت، سأفعل | آخر التعليمات. غير رسمية |
+| [[Ah, I see!]] | آه، الآن فهمت! | بعد خطأ أو سوء فهم |
+
+والأفضل من الكلمة وحدها: **كلمة مهمة + الإشارة**. انظر: [[Next to the window. I see.]] هكذا يعرف المتكلم **ماذا** فهمت، لا أنك فهمت فقط.
+
+## ومتى لا تقولها؟
+
+إذا قلت [[I see]] وأنت لم تفهم، سيكمل المتكلم، وستضيع أكثر. الإشارة وعد: «كل شيء واضح حتى الآن». وإذا لم يكن واضحًا، فاستخدم ما تعلمته في درس [[Sorry, I don't understand]]:
+
+~~~en
+f: The key is in the blue box. || المفتاح في الصندوق الأزرق.
+m: Sorry, which box? || عفوًا، أي صندوق؟
+f: The blue box. || الصندوق الأزرق.
+m: The blue box. Got it. || الصندوق الأزرق. فهمت.
+~~~
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? A: The answers are on page 90. B: "Page 90. ___" || أ تعطي تعليمات، و ب يتابع معها.
+- Got it. *
+- Goodbye.
+- You're welcome.
+> أعاد الرقم، ثم إشارة قصيرة: [[Got it]].
+? You don't understand the teacher. You say: "___" || لم تفهم المعلّم. ماذا تقول؟
+- Right. I see.
+- Got it, thanks!
+- Sorry, can you say that again? *
+> [[I see]] و [[Got it]] تعنيان «فهمت». إذا لم تفهم، فاطلب الإعادة.
+? A: This isn't your book. Your book is blue! B: "___ Sorry!" || ب أخذ الكتاب الخطأ، والآن عرف السبب.
+- No problem!
+- Ah, I see! *
+- Here you are!
+> بعد سوء فهم اتضح: [[Ah, I see!]]
+? "Right." The teacher is still speaking, and you say this. It means: ___ || المعلّم ما زال يتكلم، وأنت تقول هذه الكلمة.
+- OK, I'm listening. *
+- Turn right.
+- That's the correct answer.
+> [[Right]] لها معانٍ كثيرة: «يمين» و «صحيح». وفي وسط كلام شخص آخر معناها «حسنًا، أكمل».
+~~~
+
+## كلمات جديدة
+
+~~~words إشارات المتابعة
+I see | فهمت (عندما يشرح لك أحد شيئًا) | Ah, I see! It's his book, not mine. | آه، فهمت! إنه كتابه، لا كتابي.
+got it | فهمت، صار الأمر واضحًا (غير رسمية) | Page nine? Got it, thanks. | الصفحة التاسعة؟ فهمت، شكرًا.
+~~~
+
+## النغمة
+
+- **منخفضة وقصيرة:** [[Right. ↘]] و [[I see. ↘]] صوت هادئ ينخفض، كأنك تضع نقطة. قلها بصوت خافت حتى لا تقاطع المتكلم.
+- **[[Ah, I see! ↘]]** مع الاكتشاف: يبدأ الصوت عاليًا على [[see]] ثم ينخفض.
+- **إذا ارتفع الصوت تغيّر المعنى:** [[Right? ↗]] سؤال: «صحيح؟»، و [[OK? ↗]] سؤال: «هل هذا واضح؟». المعلّمة تقولها، وأنت تجيب بالمنخفضة.
+- **لا تكرّرها بسرعة:** [[OK, OK, OK]] أو [[Yes, yes, yes]] تُسمع «كفى، أعرف!»، حتى لو كنت تقصد الأدب.
+
+## مقارنة بالعربية، والأخطاء الشائعة
+
+- **«نعم، نعم، نعم»:** في العربية تكرارها مجاملة لطيفة، وفي الإنجليزية نفاد صبر. كلمة واحدة تكفي.
+- **الترجمة الحرفية:** «فهمت» بالماضي في العربية. أما [[I understood]] وأنت تستمع فتبدو غريبة. قل [[I see]] أو [[Got it]].
+- **«تمام» و «ماشي»** ليس لهما كلمة واحدة ثابتة: في وسط الكلام [[Right]]، وفي آخره [[OK]] أو [[Got it]].
+- **هزّ الرأس وحده:** يكفي وجهًا لوجه، ولا يكفي في الهاتف. هناك لا بد من صوت.
+- **الخجل من السؤال:** قول «فهمت» حتى لا نُتعب المتكلم مجاملة عندنا، لكنه هنا سبب المشكلة كلها. [[Sorry, which box?]] أكثر أدبًا من صندوق خطأ.
+
+~~~fill Complete the sentences. (أكمل الجمل)
+A: It's on the table. B: On the table. I [see]. || أ: إنه على الطاولة. ب: على الطاولة. فهمت.
+A: The class is in Room 9 today. B: Room 9. [Got] it. || أ: الدرس في الغرفة ٩ اليوم. ب: الغرفة ٩. فهمت.
+Sorry, [which] box? The red box or the blue box? || عفوًا، أي صندوق؟ الأحمر أم الأزرق؟
+~~~
+
+## اقرأ: رسائل بين لوسي وعمر
+
+~~~read Messages after class
+Omar: Hi, Lucy! Is the English class in Classroom 6 today? || عمر: أهلًا يا لوسي! هل درس الإنجليزية في الفصل ٦ اليوم؟
+Lucy: No, it isn't. It's in Classroom 4. Mr Wilson's class is in Classroom 6. || لوسي: لا. إنه في الفصل ٤. فصل السيد ويلسون في الفصل ٦.
+Omar: Ah, I see. Thanks! And what's this photo? Is it a lunch box? || عمر: آه، فهمت. شكرًا! وما هذه الصورة؟ هل هو صندوق غداء؟
+Lucy: Yes! It's Mr Wilson's. It's orange, and Ms Clark's box is red. Our classmate Karim... || لوسي: نعم! إنه للسيد ويلسون. لونه برتقالي، وصندوق الأستاذة كلارك أحمر. وزميلنا كريم...
+Omar: Oh no! Poor Mr Wilson! || عمر: يا إلهي! مسكين السيد ويلسون!
+Lucy: It's OK. His sandwich is fine. And please bring your dictionary! || لوسي: لا بأس. شطيرته بخير. ومن فضلك أحضر قاموسك!
+Omar: My dictionary. Got it. See you in Classroom 4! || عمر: قاموسي. فهمت. أراكِ في الفصل ٤!
+? Where is Omar's class today? || أين درس عمر اليوم؟
+- in Classroom 6 || في الفصل ٦
+- in Classroom 4 * || في الفصل ٤
+? What colour is Ms Clark's box? || ما لون صندوق الأستاذة كلارك؟
+- red * || أحمر
+- orange || برتقالي
+- blue || أزرق
+? What does Omar need for the class? || ماذا يحتاج عمر للدرس؟
+- his box || صندوقه
+- his sandwich || شطيرته
+- his dictionary * || قاموسه
+~~~
+
+## قلها بصوتك: خذ دور كريم
+
+شغّل الحوار الأول. بعد كل جملة للمعلّمة أوقفه، وقل رد كريم. ثم أعِد الحوار، و**غيّر الإشارة** في كل مرة: [[OK]] مكان [[Right]]، و [[Got it]] مكان [[I see]]. وفي المرة الثالثة أصلح خطأه: أعِد كلمة [[red]] في أول رد: [[Your red box, in Classroom 6. OK.]]
+
+~~~speak
+m: Classroom 6. OK. || الفصل ٦. حسنًا.
+m: Next to the window. I see. || بجانب النافذة. فهمت.
+m: Right. And is the door open? || حسنًا. وهل الباب مفتوح؟
+m: Got it. One minute! || فهمت. دقيقة واحدة!
+m: Ah, I see! Red, not orange. I'm sorry! || آه، فهمت! أحمر، لا برتقالي. أنا آسف!
+~~~
+
+## إملاء
+
+~~~dictate
+f: Karim, can you help me, please?
+f: It's on the small table, next to the window.
+m: Right. And is the door open?
+m: Two apples, a sandwich and an umbrella.
+f: Karim, my box is red. This box is orange!
+~~~
+
+## من الشارع: كلام حقيقي
+
+~~~yt nAEKNUt6t6s Conversations with Non-native English Speakers (Easy English 219)
+- **اعرف أولًا:** عنوان الفيديو يقول إنه محادثات مع أشخاص ليست الإنجليزية لغتهم الأم، أي متعلمون مثلك. وهو أسرع من مستواك، فلا تنتظر أن تفهم كل شيء.
+- **قبل التشغيل:** اكتب في ورقة: [[Right / I see / OK / Yeah / Ah]].
+- **أثناء المشاهدة (أول ٣ دقائق فقط):** لا تتابع المتكلم، بل **تابع المستمع**: ضع علامة أمام كل كلمة من قائمتك تسمعها منه.
+- **بعد المشاهدة:** أعِد الدقائق نفسها مع الترجمة المكتوبة، واكتب ٣ كلمات جديدة. ثم أجب: ماذا يفعل المستمع بوجهه حين لا يتكلم؟
+~~~`,
+        deep: {
+          why: R`المحادثة عمل شخصين، حتى حين يتكلم واحد فقط. وفي معايير CEFR (مقياس Co-operating) وصف A2 هو أن «تُظهر أنك تتابع»، ولا وصف في المقياس لمستوى A1. فأنت تتعلم استراتيجية A2 مبكرًا بأربع عبارات محفوظة. وعكسها مطلوب في A1 نفسه: أن تعبّر ببساطة أنك لا تفهم.`,
+          how: R`في كل جملة تسمعها اسأل نفسك: ما الكلمة التي لو ضاعت ضاع المعنى؟ (اللون، أو الرقم، أو المكان). أعِدها، ثم أضف [[OK]] أو [[I see]]. وإذا لم تجد هذه الكلمة، فأنت لم تفهم: قل [[Sorry?]]`,
+          when: R`[[I see]] مع أي شخص ومع الشرح والأسباب. [[Right]] مع التعليمات. [[Got it]] مع الأصدقاء والزملاء، لا في رسالة رسمية. وفي امتحان المحادثة حين يعطيك الممتحن تعليمات: [[OK]] واحدة قبل أن تنفّذ تُظهر أنك تابعته.`,
+          mistakes: R`- [[Yes, yes, yes]]: تُسمع «كفى!». الصواب مرة واحدة.
+- [[I understood]] وأنت تستمع: قل [[I see]] أو [[Got it]].
+- [[I see]] وأنت لم تفهم: أخطر خطأ في الدرس. قل [[Sorry, which…?]]
+- [[I got it]] أو [[Got it]] ردًا على الشكر: لا. الرد على الشكر [[You're welcome]].
+- السكوت التام في الهاتف: سيسألك المتكلم [[Hello? Are you there?]]`
+        },
+        try: R`في أي فيديو إنجليزي تعليمي اليوم، شغّله وردّ على المتكلم كأنه أمامك: بعد كل جملة أعِد كلمة واحدة وقل [[OK]] أو [[I see]] أو [[Right]]. دقيقتان تكفيان.`,
+        practice: [
+          { lvl: 'سريع', t: R`**What does it mean? (ما المعنى؟)** ما معنى [[right]] في كل جملة: يمين، أم صحيح، أم «حسنًا، أكمل»؟ (١) [[A: Take this box. B: Right. And then?]] (٢) [[Yes! That's the right answer!]] (٣) [[The window is on the right.]]`,
+            done: R`ثلاثة معانٍ مختلفة، كل واحد مرة`,
+            sol: R`| الجملة | المعنى | الدليل |
+|---|---|---|
+| (١) [[Right. And then?]] | **حسنًا، أكمل** | وحدها في أول الرد، والكلام مستمر |
+| (٢) [[the right answer]] | **صحيح** | صفة قبل اسم |
+| (٣) [[on the right]] | **يمين** | بعد [[on the]] |
+
+**القاعدة:** انظر إلى جاراتها. إذا كانت وحدها في أول الرد، فهي إشارة متابعة لا أكثر.` },
+          { lvl: 'سريع', t: R`**Choose the correct answer. (اختر الرد الصحيح)** (١) [[Open your books at page ten.]] ← [[Page ten. OK. / You're welcome.]] (٢) لم تسمع الرقم ← [[I see. / Sorry, which page?]] (٣) [[No, that's Sara's pen. Yours is here.]] ← [[Ah, I see! / Good night!]] (٤) [[The key is under the box.]] ← [[Got it. / Yes, yes, yes!]]`,
+            done: R`أربع إجابات، وفي (٢) لم تقل إنك فهمت`,
+            sol: R`**الإجابات:** (١) [[Page ten. OK.]] (٢) [[Sorry, which page?]] (٣) [[Ah, I see!]] (٤) [[Got it.]]
+
+**لماذا:** (١) إعادة الرقم + إشارة. (٢) لم تسمع، و [[I see]] ستكون كذبة تضيّعك. (٣) سوء فهم اتضح. (٤) [[Yes, yes, yes!]] تبدو نفاد صبر.` },
+          { lvl: 'تطبيق', t: R`**Complete the conversation. (أكمل المحادثة)** ضع: [[Got it / Sorry / I see / which]]
+A: The blue books are on my desk. B: On your desk. (١)___.
+A: Bring ten books, please. B: (٢)___? How many?
+A: Ten. And the small dictionary. B: (٣)___ dictionary?
+A: The small green one. B: The green dictionary. (٤)___!`,
+            done: R`أربع كلمات، كل واحدة مرة، والكلمتان الأخيرتان في مكانهما`,
+            sol: R`~~~en A=f B=m
+A: The blue books are on my desk. || الكتب الزرقاء على مكتبي.
+B: On your desk. I see. || (١) على مكتبكِ. فهمت.
+A: Bring ten books, please. || أحضر عشرة كتب من فضلك.
+B: Sorry? How many? || (٢) عفوًا؟ كم؟
+A: Ten. And the small dictionary. || عشرة. والقاموس الصغير.
+B: Which dictionary? || (٣) أي قاموس؟
+A: The small green one. || الصغير الأخضر.
+B: The green dictionary. Got it! || (٤) القاموس الأخضر. فهمت!
+~~~
+
+**يصح أيضًا** تبديل (١) و (٤): [[Got it]] في الأولى و [[I see]] في الأخيرة. لكن [[Got it]] في آخر التعليمات أقوى، لأنها تقول «فهمت كل شيء، وسأبدأ».` },
+          { lvl: 'تطبيق', t: R`**Correct the mistakes. (صحّح الأخطاء)** المشكلة هنا في الأدب والمعنى لا في القواعد فقط: (١) [[A: Sit here, please. B: Yes, yes, yes.]] (٢) [[A: This is your key. B: I understood.]] (٣) لم تفهم شيئًا، فقلت: [[I see, thank you.]] (٤) في الهاتف: [[A: My name is Kate Hill. B: (silence)]]`,
+            done: R`٤ ردود بديلة، وفي الثالث اعتراف بأنك لم تفهم`,
+            sol: R`~~~en
+OK, thank you. || (١) حسنًا، شكرًا. (مرة واحدة تكفي)
+Got it, thanks. || (٢) فهمت، شكرًا. (العبارة التي يقولها الناس فعلًا)
+Sorry, I don't understand. || (٣) عفوًا، لا أفهم. (الصدق يوفّر الوقت)
+Kate Hill. OK. || (٤) كيت هيل. حسنًا. (في الهاتف لا بد من صوت)
+~~~
+
+**يصح أيضًا:** في (٢) [[I see]] أو [[OK]]، وفي (٣) [[Sorry, can you say that again, please?]]` },
+          { lvl: 'تحدي', t: R`**Write a conversation. (اكتب محادثة)** زميلك يصف لك أين حقيبته في فصل كبير. اكتب ٨ أسطر: يعطيك ٣ معلومات (لون، ومكان، ورقم فصل)، وأنت ترد بـ ٣ إشارات مختلفة، ومرة واحدة لا تفهم فتسأل.`,
+            done: R`٣ إشارات مختلفة، وقبل اثنتين منها كلمة مهمة مُعادة، وسؤال واحد بـ [[Sorry]]`,
+            sol: R`**نموذج:**
+
+~~~en Emre=m Nour=f
+Emre: My bag is in Classroom 5, Nour. || حقيبتي في الفصل ٥ يا نور.
+Nour: Classroom 5. Right. || الفصل ٥. حسنًا.
+Emre: It's a big black bag. || إنها حقيبة سوداء كبيرة.
+Nour: Sorry? Black or brown? || عفوًا؟ سوداء أم بنية؟
+Emre: Black. It's under the desk, next to the door. || سوداء. إنها تحت المكتب، بجانب الباب.
+Nour: Under the desk. I see. Is your name on the bag? || تحت المكتب. فهمت. هل اسمك على الحقيبة؟
+Emre: Yes, it is. It's on a white card. || نعم. إنه على بطاقة بيضاء.
+Nour: A white card. Got it! || بطاقة بيضاء. فهمت!
+~~~
+
+**قيّم نفسك من ٤:** (١) ثلاث إشارات مختلفة. (٢) إعادة الكلمة المهمة قبل الإشارة. (٣) سؤال حين لم يكن الكلام واضحًا. (٤) لا تكرار مثل [[yes, yes]].` },
+        ],
+        ref: [
+          { t: "CEFR Companion Volume 2020: Interaction strategies، مقياس Co-operating (ص ٨٨–٨٩)", url: "https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4" },
+          { t: "Cambridge Grammar: Discourse markers (so, right, okay)", url: "https://dictionary.cambridge.org/grammar/british-grammar/discourse-markers-so-right-okay" },
+          { t: "Cambridge Grammar: Okay, OK", url: "https://dictionary.cambridge.org/grammar/british-grammar/okay-ok" },
+          { t: "Cambridge Dictionary: right (AGREEMENT)، لتُظهر أنك فهمت", url: "https://dictionary.cambridge.org/dictionary/english/right" },
         ]
       },
       {

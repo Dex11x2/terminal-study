@@ -5,7 +5,7 @@ MORE("ena1", [
       l: 1,
       n: R`تسأل عن السعر وتفهم الرد، وتقيس الملابس وتقول ما مشكلة المقاس، وتقارن بين شيئين وتختار، وتشتري عبر الإنترنت وتُرجِع ما لم يكن مناسبًا. والقواعد كلها في خدمة الموقف: [[one]] حتى لا تكرّر الاسم، و [[cheaper than]] و [[the best]] حتى تختار.`,
       goal: [R`أن تفهم أي سعر من أول مرة، وتقول الأرقام حتى المليون`, R`أن تصف ملابس أي شخص بلونها ومقاسها`, R`أن تقيس قطعة وتطلب مقاسًا أو لونًا آخر بأدب`, R`أن تستخدم [[too]] و [[enough]] و [[one]] بشكل صحيح`, R`أن تقارن بين شيئين، وتقول الأفضل والأرخص بين الجميع`, R`أن تقرأ دليل المركز التجاري وإعلانات المتاجر`, R`أن تُكمل طلبًا عبر الإنترنت، وتكتب رسالة إرجاع في ٣٠ كلمة`],
-      time: "نحو ١٠ ساعات: ساعة وربع لكل درس، والباقي للمشاريع",
+      time: "نحو ١١ ساعة: ساعة وربع لكل درس، والباقي للمشاريع",
       pre: ["ena1/How much rice do we need?", "ena1/Can I have a coffee, please?"],
       projects: [
         { lvl: 'صغير', t: R`كتالوج خزانة ملابسك`, what: R`اصنع كتالوجًا بالإنجليزية لـ ٨ قطع من ملابسك: الاسم، واللون، والمقاس، والمادة، وسعرًا متخيَّلًا بالجنيه الإسترليني. واكتب تحته ٤ جمل: أغلى قطعة، وأرخص قطعة، والقطعة المفضلة، وقطعة لم تعد تلبسها ولماذا.`,
@@ -2543,6 +2543,295 @@ m: Thank you. City Shoes || شكرًا. سيتي شوز
           ref: [
             { t: "CEFR Companion volume: Goal-oriented online transactions and collaboration، مستوى A1", url: "https://rm.coe.int/cefr-descriptors-2020-/16809ed2c7" },
             { t: "Functions and Notions A1 (Breakthrough): Shopping، و Free time: internet", url: "https://qualifications.pearson.com/content/dam/pdf/pearson-test-of-english/pte-general-guides/pte-gen-functions-notions-a1.pdf" },
+          ]
+        },
+        {
+          cmd: "Real talk: Let me think",
+          title: "محادثة حقيقية: كيف تكسب وقتًا للتفكير",
+          pre: ["ena1/Can I try it on?", "ena1/This one is cheaper", "ena1/The best shop in town"],
+          desc: R`محادثة طويلة في متجر ملابس: عمر يبحث عن هدية العيد لزوجته، والبائعة تسأله أسئلة سهلة لا يعرف جوابها. ثم يأتيه الجواب من شخص يقف خلفه.
+
+ومهارة الدرس: ماذا تقول حين تحتاج ثانيتين لتفكر. الصمت يُقلق السامع، وعبارة مثل [[Let me think…]] تقول له: «الجواب قادم».`,
+          teach: R`## الموقف
+
+عمر في متجر ملابس. يعرف كلمة [[sweater]] وكلمة [[size]]، لكنه لا يعرف مقاس زوجته ولا لونها المفضل! كل سؤال يحتاج إلى تفكير. بعد هذا الدرس تستطيع أن تفكّر **بالإنجليزية وبصوت مسموع**، بدل أن تصمت أو تعود إلى العربية.
+
+## استمع (١): سؤال صعب جدًا: ما مقاسها؟
+
+استمع دون الترجمة، وعُدّ: كم مرة احتاج عمر إلى وقت ليفكر؟
+
+~~~en Assistant=f Omar=m Dina=f
+Assistant: Hello! Can I help you? || مرحبًا! هل يمكنني مساعدتك؟
+Omar: Yes, please. I need a present for my wife. It's for Eid. || نعم من فضلك. أحتاج إلى هدية لزوجتي. إنها للعيد.
+Assistant: How nice! What does she like? || ما أجمل ذلك! ماذا تحب؟
+Omar: That's a good question. Let me think… She likes clothes. || هذا سؤال جيد. دعيني أفكر… إنها تحب الملابس.
+Assistant: OK. These sweaters are very popular. What size is she? || حسنًا. هذه الكنزات مطلوبة جدًا. ما مقاسها؟
+Omar: Er… I'm not sure. Let me see… She's a medium, I think. || إمم… لست متأكدًا. لنرَ… مقاسها متوسط، على ما أظن.
+Assistant: And which colour? The green one or the blue one? || وأي لون؟ الخضراء أم الزرقاء؟
+Omar: Well… the green one is cheaper, but the blue one is nicer. || حسنًا… الخضراء أرخص، لكن الزرقاء أجمل.
+Assistant: What's her favourite colour? || ما لونها المفضل؟
+Omar: Er… I don't know! I'm a bad husband! || إمم… لا أعرف! أنا زوج سيئ!
+Assistant: No, you aren't! Take your time. || لا، لستَ كذلك! خذ وقتك.
+~~~
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? Omar says: "Let me think…" What does he mean? || ماذا يقصد عمر بهذه العبارة؟
+- I don't want to answer.
+- Please help me.
+- Wait a moment. My answer is coming. *
+> قالها، ثم أجاب فعلًا: [[She likes clothes.]]
+? The assistant says: "Take your time." What does she mean? || ماذا تقصد البائعة؟
+- It's late.
+- It's OK. You can think. *
+- The shop is closed.
+> [[Take your time]] تعني: لا داعي للعجلة. عبارة لطيفة جدًا، تحفظها كما هي.
+~~~
+
+## استمع (٢): صوت من الخلف
+
+~~~en Assistant=f Omar=m Dina=f
+Dina: The blue one is better! || الزرقاء أفضل!
+Omar: Dina! Why are you here? || دينا! لماذا أنتِ هنا؟
+Dina: I need an Eid present for you! || أحتاج إلى هدية عيد لك!
+Omar: For me? That's very kind! What is it? || لي أنا؟ هذا لطف منك! ما هي؟
+Dina: Er… let me think. Do you like green sweaters? || إمم… دعني أفكر. هل تحب الكنزات الخضراء؟
+Omar: I love them! || أحبها كثيرًا!
+Dina: Great! The green one is for you, and the blue one is for me. || رائع! الخضراء لك، والزرقاء لي.
+Omar: Perfect! How much are they? || ممتاز! بكم هما؟
+Assistant: The green one is forty pounds, and the blue one is fifty-five. || الخضراء بأربعين جنيهًا، والزرقاء بخمسة وخمسين.
+Omar: Fifty-five? Hmm… let me think about it. || خمسة وخمسون؟ همم… دعيني أفكر في الأمر.
+Dina: Omar! || عمر!
+Omar: OK, OK! Here's my card. Happy Eid, Dina! || حسنًا، حسنًا! تفضّلي بطاقتي. عيد سعيد يا دينا!
+~~~
+
+لاحظ كلمتين غيّرتا المعنى كله، [[about it]]: [[Let me think]] تعني «ثانية واحدة»، و [[Let me think about it]] في متجر تعني غالبًا «لن أشتري الآن». لهذا صاحت دينا!
+
+## هل فهمت القصة؟
+
+~~~hear Assistant=f Omar=m Dina=f
+Dina: I need an Eid present for you! || أحتاج إلى هدية عيد لك!
+? Why are Omar and Dina in the same shop? || لماذا عمر ودينا في المتجر نفسه؟
+- They both need a present. * || كلاهما يحتاج إلى هدية.
+- They work there. || إنهما يعملان هناك.
+- Dina wants her money back. || دينا تريد استرداد نقودها.
+
+Omar: Er… I'm not sure. Let me see… She's a medium, I think. || إمم… لست متأكدًا. لنرَ… مقاسها متوسط، على ما أظن.
+? What size is Dina? || ما مقاس دينا؟
+- small || صغير
+- medium * || متوسط
+- large || كبير
+
+Omar: Well… the green one is cheaper, but the blue one is nicer. || حسنًا… الخضراء أرخص، لكن الزرقاء أجمل.
+? What does Omar say about the green sweater? || ماذا يقول عمر عن الكنزة الخضراء؟
+- It's nicer. || إنها أجمل.
+- It's too big. || إنها كبيرة أكثر من اللازم.
+- It's cheaper. * || إنها أرخص.
+
+Assistant: The green one is forty pounds, and the blue one is fifty-five. || الخضراء بأربعين جنيهًا، والزرقاء بخمسة وخمسين.
+? How much is Dina's sweater? || بكم كنزة دينا؟
+- £40
+- £55 *
+- £95
+~~~
+
+**السؤال الأخير يحتاج إلى خطوتين:** في الجملة سعران. تذكّر أولًا ما قالته دينا: [[the blue one is for me]]. إذن المطلوب هو سعر الزرقاء: £55. أسئلة الاستماع كثيرًا ما تضع أمامك رقمين، وواحد منهما فقط هو الجواب.
+
+## المهارة: فكّر بصوت مسموع
+
+عندما تصمت ثلاث ثوانٍ، لا يعرف الآخر: هل تفكر؟ أم لم تفهم؟ فيعيد السؤال أو يغيّره، وتضيع. الحل: **املأ الفراغ بعبارة قصيرة محفوظة**، وفكّر وأنت تقولها.
+
+| العبارة | كم تكسب؟ | متى |
+|---|---|---|
+| [[Er…]] | لحظة | في أي مكان. مرة واحدة، لا خمس مرات |
+| [[Well…]] | لحظة | قبل جواب فيه رأي أو «نعم ولا» |
+| [[Let me see… / Let me think…]] | ثانيتان أو ثلاث | رقم، أو تاريخ، أو اختيار |
+| [[That's a good question.]] | ثلاث ثوانٍ، وفيها مجاملة | سؤال لم تتوقعه، ولا تكررها |
+| [[I'm not sure. … , I think.]] | تعطي جوابًا دون وعد | لست متأكدًا من المعلومة |
+
+**من الرسمي إلى الودود:**
+
+| مع من | قل |
+|---|---|
+| امتحان أو مقابلة | [[That's a good question. Let me think for a moment.]] |
+| بائع أو زميل | [[Let me think… / Let me see…]] |
+| صديق | [[Er… / Hmm… blue, I think.]] |
+
+والوصفة: **عبارة + توقف قصير + جواب بسيط**. لا تبحث عن الجواب المثالي، قل ما تعرفه.
+
+وإذا كان **الآخر** هو الذي يفكر، فأعطه الوقت: [[Take your time.]]
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? "How many people are there in your family?" You need a moment. "___" || تحتاج لحظة لتعدّ أفراد عائلتك.
+- Let me see… nine! *
+- Wait, wait, wait!
+- No, thank you.
+> [[Let me see…]] مناسبة للعدّ والأرقام. و [[Wait!]] أمر، وتبدو حادة.
+? You're in a shop. The jacket is too expensive. You want to go. "___" || السترة غالية وتريد أن تخرج بأدب.
+- Let me think… it's Monday.
+- Take your time.
+- Thank you. Let me think about it. *
+> [[Let me think about it]] خروج مهذب من المتجر دون شراء.
+? "What's the best shop in your town?" "___" || سؤال رأي، والاختيار صعب.
+- Yes, it is.
+- Well… I like the bakery in King Street. *
+- I'm a medium.
+> [[Well…]] تعلن أن الجواب رأي يحتاج إلى تفكير، ثم يأتي الجواب.
+~~~
+
+## كلمات جديدة
+
+~~~words التفكير
+er | إمم… (صوت التفكير) | Er… it's the third door, I think. | إمم… إنه الباب الثالث، على ما أظن.
+let me see | لنرَ، دعني أرى | Let me see… it's twenty pounds. | لنرَ… إنه بعشرين جنيهًا.
+let me think | دعني أفكر | Let me think… Yes, Tuesday is OK. | دعني أفكر… نعم، الثلاثاء مناسب.
+take your time | خذ وقتك | Take your time. The shop is open until nine. | خذ وقتك. المتجر مفتوح حتى التاسعة.
+~~~
+
+## النغمة
+
+- **[[Er…]]** في بريطانيا /ɜː/: صوت طويل من وسط الفم، **بلا راء**. ليس «إرررر». هو الصوت نفسه في [[shirt]] و [[first]].
+- **[[Let me think…]]** لا تُنزل صوتك في آخرها. اتركه معلّقًا في المنتصف →، فيفهم السامع أن الكلام لم ينتهِ.
+- **[[Well…]]** مدّ اللام قليلًا وتوقف. أما [[well]] السريعة فمعناها «جيدًا».
+- [[Let me]] متصلة: /ˈlemi/ «لِمّي».
+
+## مقارنة بالعربية، والأخطاء الشائعة
+
+- **«يعني…»:** نملأ بها الفراغ في العربية. لا تترجمها إلى [[I mean]] في كل جملة، فمعناها «أقصد»، وتأتي لتصحيح كلامك. ضع [[Well…]] أو [[Er…]].
+- **الكلمات العربية تنزلق:** في التفكير يخرج منك «آآ» أو «طيب». السامع لن يفهم. تدرّب حتى يصبح [[er]] هو الصوت التلقائي.
+- **«دقيقة، دقيقة!»:** [[Minute, minute!]] ليست إنجليزية. قل [[Just a moment, please.]]
+- **[[I think]] في آخر الجملة:** مثل «على ما أظن»، وتأتي بعد فاصلة: [[She's a medium, I think.]]
+- **لا تعتذر عن التفكير:** [[Sorry, sorry, my English is bad]] تأخذ وقتًا أطول من [[Let me think]]، وتغيّر الموضوع إلى لغتك.
+
+~~~fill Complete the sentences. (أكمل الجمل)
+A: How old is this table? B: Let me [see/think]… about fifty years old. || أ: كم عمر هذه الطاولة؟ ب: لنرَ… نحو خمسين عامًا.
+A: What time does the market open? B: At eight, I [think]. || أ: متى يفتح السوق؟ ب: في الثامنة، على ما أظن.
+A: I'm sorry, I need a minute. B: No problem. Take your [time]. || أ: آسف، أحتاج إلى دقيقة. ب: لا مشكلة. خذ وقتك.
+~~~
+
+~~~order Put the words in order. (رتّب الكلمات)
+That's / a / good / question || هذا سؤال جيد
+Let / me / think / about / it || دعني أفكر في الأمر
+~~~
+
+## اقرأ: رسالة دينا إلى أختها
+
+~~~read Dina's message to her sister
+Hi Mona! Happy Eid! How are you all? || مرحبًا يا منى! عيد سعيد! كيف حالكم جميعًا؟
+Omar never knows my size, but this year his present is perfect: a blue sweater! || عمر لا يعرف مقاسي أبدًا، لكن هديته هذا العام مثالية: كنزة زرقاء!
+It's from the new shop next to the bakery. || إنها من المتجر الجديد بجانب المخبز.
+It isn't the cheapest shop in town, but the clothes are beautiful. || ليس أرخص متجر في المدينة، لكن الملابس جميلة.
+He's got a new sweater too. It's green, and it's bigger than my sweater, of course. || وعنده كنزة جديدة أيضًا. إنها خضراء، وأكبر من كنزتي طبعًا.
+Now the children want new sweaters. What colours do they like? Er… that's a good question! || والآن يريد الأطفال كنزات جديدة. ما الألوان التي يحبونها؟ إمم… هذا سؤال جيد!
+Love, Dina || مع حبي، دينا
+? What's different this year? || ما المختلف هذا العام؟
+- Omar's present is the right size. * || هدية عمر بالمقاس الصحيح.
+- Dina hasn't got a present. || ليس عند دينا هدية.
+- The shop is closed for Eid. || المتجر مغلق في العيد.
+? What does Dina say about the shop? || ماذا تقول دينا عن المتجر؟
+- It's the cheapest shop in town. || إنه أرخص متجر في المدينة.
+- The clothes are too small. || الملابس صغيرة أكثر من اللازم.
+- It isn't cheap, but it's good. * || ليس رخيصًا، لكنه جيد.
+? What doesn't Dina know? || ما الذي لا تعرفه دينا؟
+- Omar's size || مقاس عمر
+- the children's favourite colours * || ألوان الأطفال المفضلة
+- the price of the green sweater || سعر الكنزة الخضراء
+~~~
+
+## قلها بصوتك: خذ دور عمر
+
+في أول مرة اقرأ الجمل. وفي الثانية توقف ثانية كاملة بعد كل [[…]]، وصوتك معلّق. ثم **أجب عن الأسئلة من حياتك**: ماذا تحب أمك؟ ما مقاس أخيك؟ ما أفضل متجر عندكم؟
+
+~~~speak
+m: That's a good question. Let me think… She likes clothes. || هذا سؤال جيد. دعيني أفكر… إنها تحب الملابس.
+m: Er… I'm not sure. Let me see… She's a medium, I think. || إمم… لست متأكدًا. لنرَ… مقاسها متوسط، على ما أظن.
+m: Well… the green one is cheaper, but the blue one is nicer. || حسنًا… الخضراء أرخص، لكن الزرقاء أجمل.
+m: Fifty-five? Hmm… let me think about it. || خمسة وخمسون؟ همم… دعيني أفكر في الأمر.
+~~~
+
+## إملاء
+
+~~~dictate
+f: OK. These sweaters are very popular. What size is she?
+m: Yes, please. I need a present for my wife. It's for Eid.
+f: And which colour? The green one or the blue one?
+f: Great! The green one is for you, and the blue one is for me.
+f: No, you aren't! Take your time.
+~~~
+
+## من الشارع: كلام حقيقي
+
+~~~yt b7WcAmzNZ88 Everyday CONVERSATIONS and VOCABULARY for Shopping (Easy English 227)
+- **تنبيه صادق:** هذه الحلقة من السلسلة العادية، والكلام فيها **أسرع من مستواك**. لا تحاول أن تفهم كل كلمة.
+- **قبل التشغيل:** اكتب ٦ كلمات تتوقعها في فيديو عن التسوق، مثل [[size]] و [[price]].
+- **أثناء المشاهدة:** ضع علامة أمام كل كلمة سمعتها. وانتبه إلى أصوات التفكير: [[er]] و [[well]].
+- **بعد المشاهدة:** أعد أول دقيقتين مع الترجمة المكتوبة، واكتب جملتين مفيدتين تستخدمهما في متجر.
+~~~`,
+          deep: {
+            why: R`وصف الطلاقة في CEFR عند A1 صريح: «مع توقفات كثيرة للبحث عن العبارات». إذن التوقف **طبيعي** ولا أحد يحاسبك عليه. الفرق بين طالبين في المستوى نفسه أن أحدهما يملأ التوقف بالإنجليزية، فيبقى الحوار حيًا. ومعيار الطلاقة أحد معايير LanguageCert في امتحان المحادثة.`,
+            how: R`اختر عبارتين فقط واجعلهما عادة: [[Let me think…]] للأسئلة، و [[Well…]] للآراء. كل يوم اسأل نفسك ٣ أسئلة بصوت عالٍ، وابدأ كل جواب بواحدة منهما.`,
+            when: R`في المتجر، والامتحان، والهاتف. ولا تستخدمها حين يكون الجواب بديهيًا: [[What's your name? Let me think…]] تبدو مزحة! وإذا لم تفهم السؤال أصلًا فلا تقل [[Let me think]]، بل [[Sorry, can you say that again, please?]]`,
+            mistakes: R`- الصمت الطويل: السامع يظن أنك لم تفهم.
+- [[Let me to think]]: بعد [[let me]] يأتي الفعل دون [[to]].
+- [[That's a good question]] بعد كل سؤال: مرة واحدة تكفي.
+- [[Let me think about it]] وأنت تريد ثانيتين فقط: قد يظن البائع أنك ستغادر.
+- [[Er]] براء عربية قوية: الصوت البريطاني بلا راء.`
+          },
+          try: R`شغّل مؤقتًا على ٥ ثوانٍ. اطرح على نفسك: [[What's your favourite food? What do you need from the shop? Which is better, a big shop or a small shop?]] وابدأ كل جواب قبل أن ينتهي المؤقت بـ [[Well…]] أو [[Let me think…]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**Match. (صِل العبارة بمعناها)** (١) [[Let me think…]] (٢) [[Let me think about it.]] (٣) [[Take your time.]] (٤) [[I'm not sure.]] المعاني: (أ) لا تستعجل (ب) قد أكون مخطئًا (ج) الجواب بعد لحظة (د) لا أشتري الآن، شكرًا`,
+              done: R`٤ أزواج، والفرق بين (١) و (٢) واضح لك`,
+              sol: R`**الإجابات:** ١ ج، ٢ د، ٣ أ، ٤ ب.
+
+**الفرق بين ١ و ٢:** كلمتا [[about it]]. بدونهما أنت تفكر **الآن** وستجيب. معهما القرار **لاحقًا**، وهذه في المتجر طريقة مهذبة للخروج.` },
+            { lvl: 'سريع', t: R`**Choose the correct answer. (اختر)** (١) [[Which day is your exam?]] تحتاج أن تتذكر: [[Let me see… / Take your time.]] (٢) [[Is this shop better than that shop?]] رأي: [[Well… / Good night.]] (٣) زميلك يبحث عن كلمة بالإنجليزية: [[Hurry! / Take your time.]] (٤) السعر أعلى مما تريد: [[Let me think about it. / Er, medium.]]`,
+              done: R`٤ إجابات صحيحة`,
+              sol: R`**الإجابات:** (١) [[Let me see…]] تبحث عن معلومة. (٢) [[Well…]] قبل الرأي. (٣) [[Take your time.]] تقولها **أنت** لمن يفكر. (٤) [[Let me think about it.]] خروج مهذب.` },
+            { lvl: 'تطبيق', t: R`**Complete the conversation. (أكمل المحادثة)** اختر من الصندوق: [[Well / I think / Let me see / good question / about it]]. [[A: What size is your son? B: ___… he's a small, ___. A: Which hat is better for him? B: That's a ___. ___… the red one is nicer. A: It's thirty pounds. B: Hmm. Let me think ___.]]`,
+              done: R`كل عبارة مرة واحدة`,
+              sol: R`~~~en Man=m Woman=f
+Woman: What size is your son? || ما مقاس ابنك؟
+Man: Let me see… he's a small, I think. || لنرَ… مقاسه صغير، على ما أظن.
+Woman: Which hat is better for him? || أي قبعة أنسب له؟
+Man: That's a good question. Well… the red one is nicer. || هذا سؤال جيد. حسنًا… الحمراء أجمل.
+Woman: It's thirty pounds. || إنها بثلاثين جنيهًا.
+Man: Hmm. Let me think about it. || همم. دعيني أفكر في الأمر.
+~~~
+
+**لماذا بهذا الترتيب؟** [[Let me see]] للمعلومة (المقاس)، و [[I think]] في آخر الجملة، و [[Well]] قبل الرأي مباشرة، و [[about it]] بعد السعر.
+
+**يصح أيضًا** تبديل [[Let me see]] و [[Well]]، لكن الأولى أنسب للمعلومة، والثانية أنسب للرأي.` },
+            { lvl: 'تطبيق', t: R`**Correct the mistakes. (صحّح الأخطاء)** (١) [[Let me to see…]] (٢) [[I'm not sure. It's cheaper than, I think.]] (٣) [[Take you time.]] (٤) [[Minute, minute! I think.]]`,
+              done: R`٤ جمل صحيحة`,
+              sol: R`~~~en
+Let me see… || (١) لنرَ… (لا to بعد let me)
+I'm not sure. It's cheaper, I think. || (٢) لست متأكدًا. إنه أرخص، على ما أظن. (than تحتاج إلى شيء بعدها)
+Take your time. || (٣) خذ وقتك. (your قبل الاسم)
+Just a moment, please. Let me think. || (٤) لحظة من فضلك. دعني أفكر. (عبارتان كاملتان مكان الترجمة الحرفية)
+~~~` },
+            { lvl: 'تحدي', t: R`**Write a conversation. (اكتب محادثة)** أنت تشتري هدية لشخص تحبه. البائع يسأل ٤ أسئلة: لمن؟ ماذا يحب؟ أي مقاس أو لون؟ الغالي أم الرخيص؟ في كل جواب اكسب وقتًا بعبارة **مختلفة**، وفي مرة واحدة قارن بين شيئين.`,
+              done: R`٤ عبارات تفكير مختلفة، ومقارنة واحدة بين شيئين، ونهاية واضحة: اشتريت أم لا`,
+              sol: R`**نموذج:**
+
+~~~en Assistant=m Lina=f
+Assistant: Good morning! Who is the present for? || صباح الخير! لمن الهدية؟
+Lina: It's for my father. || إنها لأبي.
+Assistant: What does he like? || ماذا يحب؟
+Lina: That's a good question. He likes books and coffee. || هذا سؤال جيد. إنه يحب الكتب والقهوة.
+Assistant: We have some beautiful cups. Which colour does he like? || عندنا أكواب جميلة. أي لون يحب؟
+Lina: Let me think… He likes blue, I think. || دعني أفكر… يحب الأزرق، على ما أظن.
+Assistant: This cup is twelve pounds, and that one is twenty. || هذا الكوب باثني عشر جنيهًا، وذاك بعشرين.
+Lina: Well… the small one is cheaper, but the big one is better for coffee. || حسنًا… الصغير أرخص، لكن الكبير أفضل للقهوة.
+Assistant: Take your time. || خذي وقتك.
+Lina: Er… the big one, please. Here you are. || إمم… الكبير من فضلك. تفضّل.
+~~~
+
+**قيّم نفسك من ٥:** (١) ٤ عبارات تفكير مختلفة. (٢) بعد كل عبارة جواب حقيقي. (٣) المقارنة صحيحة: [[cheaper]] لا [[more cheap]]. (٤) [[I think]] في مكانها. (٥) قرأت العبارات بصوت معلّق لا هابط.` },
+          ],
+          ref: [
+            { t: "CEFR Companion Volume 2020: Fluency، التوقف طبيعي في A1 (ص ١٤٢)", url: "https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4" },
+            { t: "Cambridge Dictionary: let me see / let's see", url: "https://dictionary.cambridge.org/dictionary/english/let-me-see-let-s-see" },
+            { t: "Cambridge Grammar: Well (للتفكير قبل الجواب)", url: "https://dictionary.cambridge.org/grammar/british-grammar/well" },
+            { t: "LanguageCert ESOL Speaking handbook: معايير تقييم المحادثة", url: "https://www.languagecert.org/-/media/languagecert/document-library/candidate-handbooks/qualification-handbook-iesol-speakingver034.ashx" },
           ]
         },
         {

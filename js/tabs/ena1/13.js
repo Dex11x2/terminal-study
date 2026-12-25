@@ -5,7 +5,7 @@ MORE("ena1", [
       l: 2,
       n: R`المستقبل بكل أشكاله في هذا المستوى: النية ([[going to]])، والعرض والوعد ([[will]])، والشرط ([[if]]). ومعها ما يتحدث عنه الناس فعلًا: الطقس، والحيوانات، وما تنجزه في مكتب البريد والبنك والورشة، وكيف تكتب رسالة كاملة من [[Dear]] إلى [[Best wishes]].`,
       goal: [R`أن تردّ على الحديث عن الطقس، وتفهم نشرة جوية`, R`أن تعمّم بلا [[the]]: [[Elephants live in Africa]]`, R`أن تقول خطتك بـ [[going to]] وتفرّقها عن الموعد المحجوز`, R`أن تعرض وتَعِد وتتوقع بـ [[will]]، وتقول مدى تأكدك`, R`أن تضع خطة بديلة بـ [[if]] بلا [[will]] بعدها`, R`أن تُنجز معاملة في مكتب البريد أو البنك أو الورشة`, R`أن تكتب رسالة بافتتاح وختام متناسبين`, R`أن تحل Pearson Section 8 في ٣٠ إلى ٥٠ كلمة`],
-      time: "نحو ١٢ ساعة: ساعة وربع لكل درس، والباقي للمشاريع",
+      time: "نحو ١٣ ساعة: ساعة وربع لكل درس، والباقي للمشاريع",
       pre: ["ena1/Let's go to the cinema", "ena1/I think it's boring", "ena1/Excuse me, where's the station?"],
       projects: [
         { lvl: 'صغير', t: R`طقس أسبوع كامل`, what: R`٧ أيام، ولكل يوم سطر عن الطقس: كيف هو الآن، وكيف سيكون غدًا ([[going to]] أو [[will probably]]). وفي اليوم التالي ضع ✓ أو ✗ على توقّعك بجملة في الماضي.`,
@@ -2847,6 +2847,301 @@ m: Best wishes, Youssef || مع أطيب التمنيات، يوسف
             { t: "Cambridge Grammar: Intonation", url: "https://dictionary.cambridge.org/grammar/british-grammar/intonation" },
             { t: "Functions and Notions A1 (Breakthrough): letters, closing a conversation", url: "https://qualifications.pearson.com/content/dam/pdf/pearson-test-of-english/pte-general-guides/pte-gen-functions-notions-a1.pdf" },
           ],
+        },
+        {
+          cmd: "Real talk: So, what's the plan?",
+          title: "محادثة حقيقية: ثلاثة أشخاص وخطة واحدة",
+          pre: ["ena1/If it rains, we'll stay at home", "ena1/I'll help you", "ena1/Let's go to the cinema"],
+          desc: R`محادثة طويلة بين ثلاثة أصدقاء يخططون ليوم السبت: اقتراح، واعتراض، وفكرة أفضل، وخطة بديلة للمطر. ثم تتذكر إيلا شيئًا مهمًا نسيته تمامًا.
+
+ومهارة الدرس: كيف تصل **مجموعة** إلى قرار: تعترض دون أن تكسر الفكرة، وتسأل الصامت عن رأيه، وتوزّع المهام، وتلخّص.`,
+          teach: R`## الموقف
+
+عرفت كيف تقترح على شخص واحد. لكن مع ثلاثة أشخاص تظهر مشكلات جديدة: واحد يقترح دائمًا، وواحد لا يتكلم، وفي النهاية لا أحد يعرف من سيحضر الطعام! بعد هذا الدرس تستطيع أن تدير هذا النقاش الصغير حتى يخرج الجميع بخطة واحدة.
+
+## استمع (١): البحر أم الحيوانات أم البحيرة؟
+
+استمع دون الترجمة. ثلاث أفكار: أيها فازت؟ ولماذا سقطت الاثنتان؟
+
+~~~en Mariam=f Josh=m Ella=f
+Mariam: So, what's the plan for Saturday? || إذن، ما خطة يوم السبت؟
+Josh: Let's go to the seaside! || هيا نذهب إلى شاطئ البحر!
+Ella: That's a nice idea, but it'll be very windy on Saturday. || فكرة جميلة، لكن الريح ستكون قوية جدًا يوم السبت.
+Josh: OK. How about the zoo? || حسنًا. ما رأيكما في حديقة الحيوان؟
+Mariam: I love animals, but the tickets are thirty pounds each! || أحب الحيوانات، لكن التذكرة بثلاثين جنيهًا للشخص!
+Josh: Oh, that's too expensive. Ella, what do you think? || آه، هذا غالٍ جدًا. إيلا، ما رأيك؟
+Ella: Why don't we go for a walk by the lake? We can take some sandwiches. || لماذا لا نتمشى عند البحيرة؟ يمكننا أن نأخذ بعض الشطائر.
+Josh: That sounds great! || تبدو فكرة رائعة!
+Mariam: And if it rains? || وإذا أمطرت؟
+Ella: If it rains, we'll sit in the cafe next to the lake. || إذا أمطرت فسنجلس في المقهى الذي بجانب البحيرة.
+Mariam: Perfect. So, do we all agree? || ممتاز. إذن، هل نتفق جميعًا؟
+Josh: Yes! I'm in! || نعم! أنا معكم!
+~~~
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? Ella doesn't want to go to the seaside. How does she say it? || كيف اعترضت إيلا على فكرة البحر؟
+- She says "No, that's a bad idea."
+- She says something nice first, and then the problem. *
+- She doesn't say anything.
+> [[That's a nice idea, but…]] الفكرة جميلة، والمشكلة في الريح، لا في جوش.
+? Josh says: "I'm in!" What does he mean? || ماذا يقصد جوش؟
+- I'm at home.
+- I'm in the cafe.
+- I want to do it with you. *
+> [[I'm in!]] عبارة ثابتة بين الأصدقاء: أنا معكم في هذه الخطة.
+~~~
+
+## استمع (٢): من سيحضر ماذا؟
+
+~~~en Mariam=f Josh=m Ella=f
+Josh: What time shall we meet? || متى نلتقي؟
+Mariam: How about ten o'clock, in front of the post office? || ما رأيكما في العاشرة، أمام مكتب البريد؟
+Ella: Ten is fine for me. || العاشرة تناسبني.
+Josh: I'll drive. My car is small, but it's got four seats. || أنا سأقود. سيارتي صغيرة، لكن فيها أربعة مقاعد.
+Mariam: Great! I'll make the sandwiches. || رائع! أنا سأعدّ الشطائر.
+Ella: And I'll bring a small cake. Oh no! Is Saturday the ninth? || وأنا سأحضر كعكة صغيرة. يا إلهي! هل السبت هو التاسع؟
+Josh: Yes, it is. Why? || نعم. لماذا؟
+Ella: It's my sister's birthday! I forgot! || إنه عيد ميلاد أختي! لقد نسيت!
+Mariam: Then bring her with you! || إذن أحضريها معك!
+Josh: Yes, we've got four seats! || نعم، عندنا أربعة مقاعد!
+Ella: Really? Thank you! She'll love it. But I'll need a bigger cake! || حقًا؟ شكرًا! ستحب ذلك كثيرًا. لكنني سأحتاج إلى كعكة أكبر!
+Mariam: So: Saturday at ten, post office, Josh's car, and a very big cake! || إذن: السبت في العاشرة، مكتب البريد، سيارة جوش، وكعكة كبيرة جدًا!
+~~~
+
+آخر سطر لمريم يستحق أن تحفظه: يوم، وساعة، ومكان، ومهمة، في جملة واحدة. بعد هذا السطر لا يستطيع أحد أن يقول «لم أكن أعرف».
+
+## هل فهمت القصة؟
+
+~~~hear Mariam=f Josh=m Ella=f
+Ella: If it rains, we'll sit in the cafe next to the lake. || إذا أمطرت فسنجلس في المقهى الذي بجانب البحيرة.
+? What do the friends decide? || ماذا يقرر الأصدقاء؟
+- to go to the lake * || الذهاب إلى البحيرة
+- to go to the zoo || الذهاب إلى حديقة الحيوان
+- to stay at home || البقاء في البيت
+
+Mariam: I love animals, but the tickets are thirty pounds each! || أحب الحيوانات، لكن التذكرة بثلاثين جنيهًا للشخص!
+? What's the problem with the zoo? || ما المشكلة في حديقة الحيوان؟
+- the weather || الطقس
+- the animals || الحيوانات
+- the price * || السعر
+
+Josh: I'll drive. My car is small, but it's got four seats. || أنا سأقود. سيارتي صغيرة، لكن فيها أربعة مقاعد.
+? How many people are going in the car on Saturday? || كم شخصًا سيذهب في السيارة يوم السبت؟
+- three || ثلاثة
+- four * || أربعة
+- five || خمسة
+
+Ella: Really? Thank you! She'll love it. But I'll need a bigger cake! || حقًا؟ شكرًا! ستحب ذلك كثيرًا. لكنني سأحتاج إلى كعكة أكبر!
+? Why does Ella need a bigger cake? || لماذا تحتاج إيلا إلى كعكة أكبر؟
+- Her sister is coming too. * || أختها ستأتي أيضًا.
+- Josh is very hungry. || جوش جائع جدًا.
+- The cafe is closed. || المقهى مغلق.
+~~~
+
+**كم شخصًا؟ لا أحد قال الرقم!** السؤال الثالث يحتاج إلى عدّ: جوش، ومريم، وإيلا، ثم أخت إيلا. الرقم [[four]] في الجملة هو عدد **المقاعد**، وصادف أنه عدد الأشخاص أيضًا. تأكد دائمًا: الرقم الذي سمعته، ما الذي يعدّه؟
+
+## المهارة: من ثلاثة آراء إلى قرار
+
+| الخطوة | قل | ما فائدتها |
+|---|---|---|
+| ١. اقترح | [[Let's… / How about…? / Why don't we…?]] | تعرفها من وحدة الأصدقاء |
+| ٢. اعترض بلطف | [[That's a nice idea, but…]] + مشكلة حقيقية | تنتقد الخطة، لا الشخص |
+| ٣. أدخل الصامت | [[Ella, what do you think?]] | قد تكون الفكرة الأفضل عنده |
+| ٤. فكّر في البديل | [[And if it rains?]] | لا مفاجآت |
+| ٥. ثبّت القرار | [[So, do we all agree?]] | لحظة واضحة ينتهي فيها النقاش |
+| ٦. وزّع المهام | [[I'll drive. I'll bring a cake.]] | كل واحد يَعِد بشيء |
+| ٧. لخّص | [[So: Saturday at ten, post office…]] | الجميع يسمع الخطة نفسها |
+
+**من الرسمي إلى الودود:**
+
+| مع من | قل |
+|---|---|
+| اجتماع عمل | [[I agree with Mona. / I'm not sure about the price.]] |
+| زملاء | [[That sounds good. / That's a nice idea, but…]] |
+| أصدقاء | [[I'm in! / Hmm, it's too far!]] |
+
+لاحظ [[I'll]] في الخطوة السادسة: قرار الآن، وعرض، ووعد. لهذا لا يقولون [[I drive]].
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? Your friend wants to have lunch in the park. It's going to snow! "___" || صديقك يقترح الغداء في الحديقة، والثلج قادم.
+- No. You never listen to the weather!
+- That's a nice idea, but it's going to snow. How about my house? *
+- I don't know.
+> لطف، ومشكلة، وبديل. الأولى تهاجم الشخص، والأخيرة توقف النقاش.
+? Omar is very quiet. You want his opinion. "___" || عمر لم يتكلم منذ بداية النقاش.
+- Omar, what do you think? *
+- Omar is boring.
+- So, do we all agree, Omar?
+> اسم الشخص ثم سؤال مفتوح. أما الثالثة فتطلب منه «نعم» فقط، قبل أن يقول رأيه.
+? Everybody agrees. What's the best next sentence? || اتفق الجميع. ما أفضل جملة بعد ذلك؟
+- How about the cinema?
+- Why don't we go to the zoo?
+- Great! I'll buy the tickets. *
+> بعد القرار تأتي المهام. اقتراح جديد يعيدكم إلى البداية.
+~~~
+
+## كلمات جديدة
+
+~~~words نخطط معًا
+I'm in | أنا معكم، سأشارك | "We're going to the beach." "I'm in!" | «سنذهب إلى الشاطئ.» «أنا معكم!»
+a zoo, zoos | حديقة حيوان | There are two new lions at the zoo. | في حديقة الحيوان أسدان جديدان.
+~~~
+
+## النغمة
+
+- **[[That's a nice idea ↗, but…]]** يبقى صوتك مرتفعًا بعد [[idea]]. لو نزل لظن الآخر أنك وافقت.
+- **[[So, do we all agree? ↗]]** انظر إلى كل واحد وأنت تقولها.
+- **[[I'm IN! ↘]]** الضغط على [[in]] وحدها.
+- في التلخيص يرتفع صوتك مع كل قطعة وينزل في الأخيرة: [[Saturday at ten ↗, post office ↗, Josh's car ↗, and a very big cake ↘]].
+- [[I'll]] /aɪl/ قصيرة جدًا، وكثيرًا ما تُسمع مثل /əl/. إذا فاتتك، فالمعنى يتغير: [[I'll drive]] وعد، و [[I drive]] عادة.
+
+## مقارنة بالعربية، والأخطاء الشائعة
+
+- **«كما تحبون»:** [[I don't mind]] لطيفة مرة واحدة. لو قالها الثلاثة فلن يقرر أحد. أعطِ رأيًا صغيرًا: [[The lake is better for me.]]
+- **«أنا موافق»:** [[I agree]] فعل، لا [[I'm agree]].
+- **«إن شاء الله» في آخر الخطة:** لا تترك صديقك الإنجليزي يتساءل. أضف جملة واضحة: [[See you on Saturday at ten!]]
+- **[[If it will rain]]:** خطأ. بعد [[if]] مضارع بسيط: [[If it rains, we'll…]]
+- **الاعتراض بـ [[No]]:** في العربية «لا، الجو سيئ» عادية بين الأصدقاء. في الإنجليزية ابدأ بـ [[That's a nice idea, but…]] أو [[Hmm…]]
+
+~~~fill Complete the sentences. (أكمل الجمل)
+That's a nice idea, [but] the museum is closed on Mondays. || فكرة جميلة، لكن المتحف مغلق أيام الاثنين.
+A: Who can bring the drinks? B: [I'll] bring them! || أ: من يستطيع أن يحضر المشروبات؟ ب: أنا سأحضرها!
+If it [snows], we'll go by train. || إذا نزل الثلج فسنذهب بالقطار.
+~~~
+
+~~~order Put the words in order. (رتّب الكلمات)
+So, / do / we / all / agree? || إذن، هل نتفق جميعًا؟
+Why / don't / we / go / for / a / walk? || لماذا لا نتمشى؟
+~~~
+
+## اقرأ: رسالة إلى أخت إيلا
+
+~~~read Mariam's message to Ella's sister
+Hi Lily! We're going to the lake on Saturday. Would you like to come with us? || مرحبًا يا ليلي! سنذهب إلى البحيرة يوم السبت. هل تودّين أن تأتي معنا؟
+We'll meet at ten in front of the post office, and Josh will drive. || سنلتقي في العاشرة أمام مكتب البريد، وجوش سيقود.
+If it's sunny, we'll walk around the lake and have lunch there. || إذا كان الجو مشمسًا فسنمشي حول البحيرة ونتناول الغداء هناك.
+If it rains, we'll sit in the cafe. || وإذا أمطرت فسنجلس في المقهى.
+It'll probably be cool in the morning, so bring a warm coat. || غالبًا سيكون الجو باردًا قليلًا في الصباح، لذلك أحضري معطفًا دافئًا.
+You don't have to bring any food. And don't ask your sister about the cake! || لا يلزم أن تحضري أي طعام. ولا تسألي أختك عن الكعكة!
+See you on Saturday, Mariam || أراكِ يوم السبت، مريم
+? What should Lily bring? || ماذا ينبغي أن تحضر ليلي؟
+- some sandwiches || بعض الشطائر
+- a cake || كعكة
+- a coat * || معطفًا
+? What will they do if the weather is bad? || ماذا سيفعلون إذا كان الطقس سيئًا؟
+- go home || يعودون إلى البيت
+- go to a cafe * || يذهبون إلى مقهى
+- go to a museum || يذهبون إلى متحف
+? Why does Mariam write "don't ask your sister about the cake"? || لماذا كتبت مريم «لا تسألي أختك عن الكعكة»؟
+- The cake is for Lily's birthday. * || الكعكة لعيد ميلاد ليلي.
+- The cake is terrible. || الكعكة سيئة.
+- Ella doesn't like cake. || إيلا لا تحب الكعك.
+~~~
+
+## قلها بصوتك: خذ دور مريم
+
+مريم هي التي تقود النقاش: تفتحه، وتسأل عن المطر، وتثبّت القرار، وتلخّص. ثم اصنع ملخصًا **لخطة حقيقية** عندك هذا الأسبوع: يوم، وساعة، ومكان، ومن يحضر ماذا.
+
+~~~speak
+f: So, what's the plan for Saturday? || إذن، ما خطة يوم السبت؟
+f: Perfect. So, do we all agree? || ممتاز. إذن، هل نتفق جميعًا؟
+f: How about ten o'clock, in front of the post office? || ما رأيكما في العاشرة، أمام مكتب البريد؟
+f: So: Saturday at ten, post office, Josh's car, and a very big cake! || إذن: السبت في العاشرة، مكتب البريد، سيارة جوش، وكعكة كبيرة جدًا!
+~~~
+
+## إملاء
+
+~~~dictate
+f: That's a nice idea, but it'll be very windy on Saturday.
+f: Why don't we go for a walk by the lake? We can take some sandwiches.
+f: If it rains, we'll sit in the cafe next to the lake.
+m: I'll drive. My car is small, but it's got four seats.
+f: It's my sister's birthday! I forgot!
+~~~
+
+## من الشارع: كلام حقيقي
+
+~~~yt yUdhPFXRFmM What Are Your Plans Today? (Easy English 205)
+- **تنبيه صادق:** مقابلات في الشارع بسرعة طبيعية، أي **أسرع من مستواك**. وهذا آخر فيديو من كلام الشارع في المستوى: قارن فهمك له بفهمك لأول فيديو منها في الوحدة ١.
+- **قبل التشغيل:** السؤال في العنوان: ما خططك اليوم؟ اكتب ٥ أجوبة تتوقعها، مثل [[I'm going to…]] و [[I'm meeting…]]
+- **أثناء المشاهدة:** اكتب كل مكان أو فعل تلتقطه. لا تهتم بالجمل الكاملة.
+- **بعد المشاهدة:** أعد جوابين مع الترجمة المكتوبة، ثم أجب أنت عن السؤال في ٣ جمل.
+~~~`,
+          deep: {
+            why: R`في CEFR يستطيع طالب A2 أن «يناقش ماذا يفعل وأين يذهب، ويرتب موعدًا للقاء». هذا هو الدرس بالضبط، وأنت في آخر A1: معك كل القطع، وتحتاج فقط إلى ترتيبها. وهو أيضًا جسرك إلى المستوى التالي، ففيه تصبح المناقشات أطول.`,
+            how: R`احمل ثلاث جمل في كل نقاش: [[That's a nice idea, but…]] للاعتراض، و [[What do you think?]] للصامت، و [[So…]] للتلخيص. من يلخّص هو الذي يدير النقاش، حتى لو كانت لغته الأضعف.`,
+            when: R`رحلة، أو مشروع مع زملاء، أو مجموعة دراسة، أو مجموعة محادثة على الهاتف. وفي اجتماع رسمي استخدم الخطوات نفسها، واترك [[I'm in!]] للأصدقاء وقل [[I agree.]]`,
+            mistakes: R`- [[I'm agree]]: الصواب [[I agree]].
+- [[If it will rain]]: الصواب [[If it rains]].
+- [[I bring the cake]] وعدًا: الصواب [[I'll bring the cake]].
+- اقتراح جديد بعد أن اتفق الجميع.
+- الخروج دون تلخيص، ثم يذهب كل واحد إلى مكان مختلف.`
+          },
+          try: R`افتح آخر مجموعة رتبتم فيها موعدًا، ولو بالعربية. اكتب ملخص الخطة بالإنجليزية في سطر واحد يبدأ بـ [[So:]] فيه اليوم، والساعة، والمكان، ومن يحضر ماذا.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Put the discussion in order. (رتّب النقاش)** (أ) [[So, do we all agree?]] (ب) [[Great. I'll book the table.]] (ج) [[How about the Italian restaurant?]] (د) [[OK, what about the fish restaurant?]] (هـ) [[That's a nice idea, but it's closed on Mondays.]] (و) [[Yes! I love fish!]]`,
+              done: R`٦ أسطر، والمهمة في الآخر`,
+              sol: R`**الترتيب:** ج، هـ، د، أ، و، ب.
+
+~~~en Dina=f Ben=m Sam=m
+Dina: How about the Italian restaurant? || ما رأيكما في المطعم الإيطالي؟
+Ben: That's a nice idea, but it's closed on Mondays. || فكرة جميلة، لكنه مغلق أيام الاثنين.
+Dina: OK, what about the fish restaurant? || حسنًا، ما رأيكما في مطعم السمك؟
+Ben: So, do we all agree? || إذن، هل نتفق جميعًا؟
+Sam: Yes! I love fish! || نعم! أحب السمك!
+Ben: Great. I'll book the table. || رائع. أنا سأحجز الطاولة.
+~~~` },
+            { lvl: 'سريع', t: R`**Choose the correct answer. (اختر)** (١) [[If it ___ cold, we'll stay at home.]]: [[is / will be]] (٢) [[I ___ with Mona.]]: [[agree / am agree]] (٣) من يحضر الماء؟ [[I'll bring it. / I bring it.]] (٤) تعترض بلطف: [[That's a bad idea. / That's a nice idea, but it's too far.]]`,
+              done: R`٤ إجابات`,
+              sol: R`~~~en
+If it is cold, we'll stay at home. || (١) إذا كان الجو باردًا فسنبقى في البيت. (مضارع بعد if)
+I agree with Mona. || (٢) أنا موافق على رأي منى. (agree فعل)
+I'll bring it. || (٣) أنا سأحضره. (وعد الآن)
+That's a nice idea, but it's too far. || (٤) فكرة جميلة، لكن المكان بعيد أكثر من اللازم. (لطف ثم مشكلة)
+~~~` },
+            { lvl: 'تطبيق', t: R`**Say no to the idea, not to the person. (اعترض على الفكرة، لا على الشخص)** اكتب لكل اقتراح: لطف + مشكلة + بديل. (١) [[Let's go swimming in the sea in January!]] (٢) [[Why don't we take a taxi to the airport?]] سعره ستون جنيهًا. (٣) [[How about a party at your flat?]] شقتك صغيرة جدًا.`,
+              done: R`٣ ردود، وفي كل واحد بديل حقيقي`,
+              sol: R`~~~en
+That sounds fun, but it'll be very cold! How about the pool? || (١) تبدو ممتعة، لكن الجو سيكون باردًا جدًا! ما رأيك في المسبح؟
+That's a nice idea, but it's sixty pounds. Why don't we go by train? || (٢) فكرة جميلة، لكنها بستين جنيهًا. لماذا لا نذهب بالقطار؟
+I'd love to, but my flat is very small. What about the park? || (٣) أودّ ذلك كثيرًا، لكن شقتي صغيرة جدًا. ما رأيكم في الحديقة العامة؟
+~~~` },
+            { lvl: 'تطبيق', t: R`**Write the summary. (اكتب التلخيص)** اقرأ الملاحظات واكتب ملخصًا من جملتين يبدأ بـ [[So]]: الجمعة، ٦:٣٠، أمام المكتبة. سام: السيارة. لوسي: المشروبات. إذا أمطرت: بيت سام.`,
+              done: R`اليوم والساعة والمكان، ومهمتان بـ [[will]]، وجملة بـ [[if]]`,
+              sol: R`~~~en
+So, we're meeting on Friday at half past six in front of the library. || إذن، سنلتقي يوم الجمعة في السادسة والنصف أمام المكتبة.
+Sam will drive, and Lucy will bring the drinks. If it rains, we'll go to Sam's house. || سام سيقود، ولوسي ستحضر المشروبات. وإذا أمطرت فسنذهب إلى بيت سام.
+~~~
+
+**انتبه:** [[on Friday]]، و [[at half past six]]، و [[in front of]]: ثلاثة حروف جر مختلفة لليوم والساعة والمكان.` },
+            { lvl: 'تحدي', t: R`**Write a group conversation. (اكتب محادثة جماعية)** ثلاثة أصدقاء يخططون ليوم في **مدينتك أنت**. ١٤ سطرًا: ٣ اقتراحات عن أماكن حقيقية، واعتراضان لطيفان، وسؤال للصامت، وخطة بديلة بـ [[if]]، و٣ مهام، وتلخيص.`,
+              done: R`الخطوات السبع كلها موجودة، ولا اعتراض يبدأ بـ [[No]]`,
+              sol: R`**نموذج:**
+
+~~~en Amira=f Hassan=m Sam=m
+Amira: So, what's the plan for Friday? || إذن، ما خطة يوم الجمعة؟
+Hassan: Let's go to the museum! || هيا نذهب إلى المتحف!
+Amira: That's a nice idea, but it'll be very busy on Friday. || فكرة جميلة، لكنه سيكون مزدحمًا جدًا يوم الجمعة.
+Hassan: How about a boat trip on the river? || ما رأيكما في رحلة بالقارب في النهر؟
+Amira: Hmm, it'll be very hot. Sam, what do you think? || همم، سيكون الجو حارًا جدًا. سام، ما رأيك؟
+Sam: Why don't we go in the evening? It's cooler. || لماذا لا نذهب في المساء؟ الجو ألطف.
+Amira: That sounds great! And if it's windy? || تبدو فكرة رائعة! وإذا كانت هناك ريح؟
+Sam: If it's windy, we'll have dinner near the river. || إذا كانت هناك ريح فسنتعشى قرب النهر.
+Amira: Do we all agree? || هل نتفق جميعًا؟
+Hassan: Yes! I'll book the boat. || نعم! أنا سأحجز القارب.
+Sam: I'll bring the drinks. || أنا سأحضر المشروبات.
+Amira: And I'll make some sweets. What time? || وأنا سأعدّ بعض الحلويات. متى؟
+Hassan: At seven, at the bridge. || في السابعة، عند الجسر.
+Amira: So: Friday at seven, at the bridge, with drinks and sweets! || إذن: الجمعة في السابعة، عند الجسر، ومعنا المشروبات والحلويات!
+~~~
+
+**قيّم نفسك من ٥:** (١) ٣ صيغ مختلفة للاقتراح. (٢) كل اعتراض فيه لطف وسبب. (٣) [[if]] + مضارع، ثم [[will]]. (٤) كل مهمة بـ [[I'll]]. (٥) التلخيص فيه يوم وساعة ومكان.` },
+          ],
+          ref: [
+            { t: "CEFR Companion Volume 2020: Informal discussion (ص ٧٤–٧٥)", url: "https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4" },
+            { t: "Cambridge Grammar: Suggestions", url: "https://dictionary.cambridge.org/grammar/british-grammar/suggestions" },
+            { t: "Cambridge Grammar: So, right, okay في المحادثة", url: "https://dictionary.cambridge.org/grammar/british-grammar/discourse-markers-so-right-okay" },
+          ]
         },
         {
           cmd: "Exam: plans and letters",

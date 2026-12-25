@@ -5,7 +5,7 @@ MORE("ena1", [
       l: 1,
       n: R`تقول كم الساعة، وتصف يومك منذ أن تستيقظ، وتسأل غيرك عن يومه، وتحدد موعدًا دون أن يُفهم خطأً. وفي هذه الوحدة أهم زمن في الإنجليزية: present simple، بجمله المثبتة وأسئلته ونفيه.`,
       goal: [R`تقول الوقت بطريقتين، وتفهم [[quarter to]] و [[half past]] من أول مرة`, R`تصف يومك في ٨ جمل بالـ present simple`, R`لا تنسى الـ [[s]] مع [[he]] و [[she]]، وتنطقها نطقًا صحيحًا`, R`تسأل وتنفي بـ [[do]] و [[does]]، وتستخدم كلمات الاستفهام السبع`, R`تقول كم مرة تفعل الشيء: [[always]] و [[sometimes]] و [[once a week]]`, R`تكتب أي تاريخ وتقوله، وتفرّق بين [[in]] و [[on]] و [[at]]`, R`تكمل ملاحظات من كلام مسموع، وتكتب ٤ جمل عن يومك كما في الامتحان`],
-      time: "نحو ١٠ ساعات: ساعة وربع لكل درس، والباقي للمشاريع",
+      time: "نحو ١١ ساعة: ساعة وربع لكل درس، والباقي للمشاريع",
       pre: ["ena1/I'm twenty-five years old", "ena1/I'm from Egypt"],
       projects: [
         { lvl: 'صغير', t: R`جدول أسبوعك`, what: R`اصنع جدولًا لأسبوعك بالإنجليزية: ٧ أيام، وفي كل يوم نشاطان على الأقل مع موعد كل منهما. ثم اكتب ٥ جمل من الجدول، منها جملة منفية وجملة فيها [[usually]].`,
@@ -2351,6 +2351,291 @@ Nour: Congratulations, Ali! We love you! || مبروك يا علي! نحن نح�
             { t: "Cambridge Grammar: Dates", url: "https://dictionary.cambridge.org/grammar/british-grammar/dates" },
             { t: "Cambridge Grammar: At, on and in (time)", url: "https://dictionary.cambridge.org/grammar/british-grammar/at-on-and-in-time" },
             { t: "Functions and Notions A1 (Breakthrough): Socialising، congratulating، و seasonal festivals", url: "https://qualifications.pearson.com/content/dam/pdf/pearson-test-of-english/pte-general-guides/pte-gen-functions-notions-a1.pdf" },
+          ]
+        },
+        {
+          cmd: "Real talk: What about you?",
+          title: "محادثة حقيقية: تعيد السؤال إلى صاحبه",
+          pre: ["ena1/I get up at seven", "ena1/Do you work on Fridays?", "ena1/I always have tea in the morning"],
+          desc: R`محادثة طويلة في المصعد بين جارين: هي ذاهبة إلى العمل، وهو عائد منه. يومه ليلها، ونهارها ليله، ومع ذلك يريدان أن يأكلا معًا.
+
+ومهارة الدرس: **تعيد السؤال** إلى من سألك: [[What about you?]] و [[How about you?]] ثلاث كلمات تجعل الحديث لاثنين، لا مقابلة مع شخص واحد.`,
+          teach: R`## الموقف
+
+الساعة السابعة والنصف صباحًا، وليلى في المصعد ذاهبة إلى مدرستها. يدخل جارها بن، ووجهه متعب. كل واحد منهما يسأل الآخر عن يومه، ويكتشفان أن ساعتيهما مقلوبتان. بعد هذا الدرس تستطيع أن تتحدث عن يومك مع أي شخص حديثًا متوازنًا: تجيب، ثم تعيد السؤال.
+
+## استمع (١): في المصعد
+
+استمع مرة دون الترجمة، وأجب عن سؤال واحد: هل يستيقظ بن في الصباح؟
+
+~~~en Layla=f Ben=m
+Layla: Good morning, Ben! You're early today! || صباح الخير يا بن! أنت مبكر اليوم!
+Ben: Good morning, Layla! Early? No, it's late for me. I'm very tired! || صباح النور يا ليلى! مبكر؟ لا، الوقت متأخر بالنسبة إليّ. أنا متعب جدًا!
+Layla: Why? What time do you get up? || لماذا؟ متى تستيقظ؟
+Ben: At four in the afternoon. I'm a nurse, and I work at night. What about you? || في الرابعة عصرًا. أنا ممرض، وأعمل ليلًا. وأنتِ؟
+Layla: I get up at six, and I start work at half past eight. || أستيقظ في السادسة، وأبدأ العمل في الثامنة والنصف.
+Ben: At six! That's very early! Do you have breakfast? || في السادسة! هذا مبكر جدًا! هل تتناولين الفطور؟
+Layla: Yes, I always have breakfast at seven. How about you? || نعم، أتناول الفطور دائمًا في السابعة. وأنت؟
+Ben: I have breakfast at five. || أتناول الفطور في الخامسة.
+Layla: At five in the morning? || في الخامسة صباحًا؟
+Ben: No, at five in the afternoon! And I have dinner at eight in the morning. || لا، في الخامسة عصرًا! وأتناول العشاء في الثامنة صباحًا.
+Layla: Dinner at eight in the morning? That's unusual! || العشاء في الثامنة صباحًا؟ هذا غير معتاد!
+Ben: Not for me! It's my usual routine. || ليس بالنسبة إليّ! هذا روتيني المعتاد.
+~~~
+
+~~~fill Complete the sentences. (أكمل الجمل)
+I work at night. What [about] you? || أعمل ليلًا. وأنتِ؟
+I always [have/eat] breakfast at seven. || أتناول الفطور دائمًا في السابعة.
+Ben [gets/wakes] up at four in the afternoon. || يستيقظ بن في الرابعة عصرًا.
+~~~
+
+## استمع (٢): يوم السبت
+
+~~~en Layla=f Ben=m
+Layla: Do you work every night? || هل تعمل كل ليلة؟
+Ben: No, I don't. I'm free on Fridays and Saturdays. What about you? || لا. أنا متفرغ يومي الجمعة والسبت. وأنتِ؟
+Layla: I don't work on Saturdays or Sundays. || لا أعمل يومي السبت والأحد.
+Ben: So we're both free on Saturday! What do you usually do? || إذن كلانا متفرغ يوم السبت! ماذا تفعلين عادة؟
+Layla: I sleep until ten, and then I go to the market. Why? || أنام حتى العاشرة، ثم أذهب إلى السوق. لماذا؟
+Ben: Come and have breakfast with me on Saturday! || تعالي وتناولي الفطور معي يوم السبت!
+Layla: Great! What time? || رائع! في أي ساعة؟
+Ben: At five. || في الخامسة.
+Layla: At five? In the morning or in the afternoon? || في الخامسة؟ صباحًا أم عصرًا؟
+Ben: In the afternoon, of course! || عصرًا طبعًا!
+Layla: OK! Breakfast for you, and an early dinner for me! || حسنًا! فطور لك، وعشاء مبكر لي!
+Ben: Perfect! Good night, Layla! || ممتاز! تصبحين على خير يا ليلى!
+Layla: Good night? Oh, yes! Good night, Ben! || تصبح على خير؟ آه، نعم! تصبح على خير يا بن!
+~~~
+
+الوداع في الصباح بعبارة [[Good night]]! وهذه إحدى المرات النادرة التي تصحّ فيها، لأن بن ذاهب إلى النوم فعلًا.
+
+## هل فهمت القصة؟
+
+~~~hear Layla=f Ben=m
+Ben: No, at five in the afternoon! And I have dinner at eight in the morning. || لا، في الخامسة عصرًا! وأتناول العشاء في الثامنة صباحًا.
+? What's unusual about Ben? || ما غير المعتاد في بن؟
+- He never has breakfast. || لا يتناول الفطور أبدًا.
+- He works in the day and in the evening. || يعمل نهارًا ومساءً.
+- He sleeps in the day and works at night. * || ينام نهارًا ويعمل ليلًا.
+
+Ben: At four in the afternoon. I'm a nurse, and I work at night. What about you? || في الرابعة عصرًا. أنا ممرض، وأعمل ليلًا. وأنتِ؟
+? What time does Ben get up? || متى يستيقظ بن؟
+- 6 am
+- 4 pm *
+- 5 pm
+
+Layla: I get up at six, and I start work at half past eight. || أستيقظ في السادسة، وأبدأ العمل في الثامنة والنصف.
+? When does Layla start work? || متى تبدأ ليلى العمل؟
+- 8:30 *
+- 7:30
+- 6:00
+
+Layla: OK! Breakfast for you, and an early dinner for me! || حسنًا! فطور لك، وعشاء مبكر لي!
+? Which meal does Layla have with Ben on Saturday? || أي وجبة تتناولها ليلى مع بن يوم السبت؟
+- an early breakfast || فطورًا مبكرًا
+- lunch || الغداء
+- an early dinner * || عشاءً مبكرًا
+~~~
+
+## المهارة: أعِد الكرة
+
+المحادثة مثل لعبة كرة: من يمسك الكرة طويلًا يُنهي اللعبة. تجيب، ثم تعيدها:
+
+| الخطوة | المثال من القصة |
+|---|---|
+| ١. جواب | [[At four in the afternoon.]] |
+| ٢. تفصيلة صغيرة | [[I'm a nurse, and I work at night.]] |
+| ٣. تعيد السؤال | [[What about you?]] |
+
+كل طرق الإعادة، من الأكثر أدبًا إلى الأخفّ:
+
+| تقول | متى |
+|---|---|
+| [[And what do you do on Saturdays?]] | السؤال كاملًا، مع شخص لا تعرفه أو في امتحان |
+| [[What about you?]] | مع الجميع |
+| [[How about you?]] | مع الجميع، وهي مثلها تمامًا |
+| [[And you?]] | مع الجميع، وأقصرها |
+| [[You?]] | مع الأصدقاء القريبين فقط |
+
+**لا تحتاج إلى إعادة السؤال كله:** الجملة السابقة ما زالت في ذهن السامع. [[I get up at six. What about you?]] = متى **تستيقظ** أنت؟ وتصلح مع كل زمن وكل موضوع، دون [[do]] ودون [[does]].
+
+وتستطيع أن تسأل بها عن شخص آخر أو يوم آخر: [[What about your brother?]] و [[What about Sunday?]]
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? A: What time do you go to bed? B: ___ || الرد الذي يُبقي المحادثة بين الاثنين.
+- At eleven.
+- At eleven, usually. What about you? *
+- What time do you go to bed?
+> جواب، ثم إعادة السؤال. أما الأول فصحيح لكنه يوقف الحديث، والثالث سؤال دون جواب.
+? A: I don't work on Fridays. What about you? B: ___ || أ يسأل ب عن يوم الجمعة.
+- I'm fine, thanks.
+- I'm from Cairo.
+- I work until one. *
+> [[What about you?]] هنا تعني «هل **تعمل** أنت يوم الجمعة؟»، فالجواب عن العمل، لا عن الحال.
+? I'm free on Monday. ___ Sunday? Are you free? || تسأل صديقك عن يوم آخر.
+- What about *
+- And you
+- How are
+> [[What about]] + أي اسم: شخص أو يوم أو مكان.
+~~~
+
+## كلمات جديدة
+
+~~~words تعيد السؤال وتدعو
+What about you? | وأنت؟ (تعيد السؤال نفسه) | I have tea in the morning. What about you? | أشرب الشاي في الصباح. وأنت؟
+How about you? | وأنت؟ (مثل What about you?) | I get up early. How about you? | أستيقظ مبكرًا. وأنت؟
+~~~
+
+## النغمة
+
+- الضغط كله على **[[YOU]]**: [[What about YOU? ↘]] وصوتك ينخفض غالبًا في آخرها، كأسئلة [[what]].
+- [[And YOU? ↗]] يرتفع فيها الصوت قليلًا.
+- قلها متصلة: [[what about]] /ˌwɒtəˈbaʊt/ «وُتَباوْت». الـ [[t]] تلتصق بالكلمة التي بعدها.
+- إذا ضغطت على [[about]] بدل [[you]]، بدت كأنك تعترض.
+
+## مقارنة بالعربية، والأخطاء الشائعة
+
+- **«وأنت؟» في العربية كلمة واحدة تصلح دائمًا.** في الإنجليزية [[You?]] وحدها قد تبدو جافة مع الغريب. الثلاث الآمنة: [[And you?]] و [[What about you?]] و [[How about you?]]
+- **الخجل من السؤال:** كثيرون يجيبون بأدب ثم ينتظرون السؤال التالي، ظنًّا أن السؤال تدخّل. لكن عدم الإعادة يُفهم «لا يهمني أمرك».
+- **الترجمة الحرفية:** «وماذا عنك؟» = [[What about you?]] دون [[from]]: لا تقل [[And from you?]] ولا [[What from you?]]
+- **جواب [[What about you?]] بكلمة [[Yes]] وحدها:** لا يكفي. أجب عن الموضوع نفسه: [[I usually walk.]]
+- **أن تعيد كل سؤال:** أعِده حين تهتم فعلًا. موظف يملأ استمارة يسألك عن عمرك، فلا تقل له [[What about you?]]
+
+~~~order Put the words in order. (رتّب الكلمات)
+I / always / walk. / What / about / you? || أمشي دائمًا. وأنت؟
+What / do / you / usually / do / on / Saturdays? || ماذا تفعل عادة أيام السبت؟
+What / about / your / sister? || وماذا عن أختك؟
+~~~
+
+## اقرأ: يومان في بيت واحد
+
+~~~read My neighbour Ben, by Layla
+My neighbour Ben is a nurse. He works at night, from nine until seven. || جاري بن ممرض. يعمل ليلًا، من التاسعة حتى السابعة.
+He goes home, has a big dinner at eight in the morning, and then he goes to bed. || يعود إلى البيت، ويتناول عشاءً كبيرًا في الثامنة صباحًا، ثم يذهب إلى النوم.
+He gets up at four and has breakfast at five. || يستيقظ في الرابعة ويتناول الفطور في الخامسة.
+I'm a teacher. When I start work, Ben is in bed. When Ben starts work, I'm at home. || أنا معلّمة. حين أبدأ العمل يكون بن في السرير. وحين يبدأ بن العمل أكون في البيت.
+But every Saturday we eat together at five. He has eggs and coffee, and I have rice and chicken. || لكننا نأكل معًا كل سبت في الخامسة. هو يتناول البيض والقهوة، وأنا أتناول الأرز والدجاج.
+It's unusual, but it's my favourite meal of the week. What about you? When do you eat with your neighbours? || إنه غير معتاد، لكنه وجبتي المفضلة في الأسبوع. وأنت؟ متى تأكل مع جيرانك؟
+? When does Ben finish work? || متى ينتهي بن من العمل؟
+- at seven in the morning * || في السابعة صباحًا
+- at nine at night || في التاسعة ليلًا
+- at four in the afternoon || في الرابعة عصرًا
+? Where is Ben when Layla starts work? || أين يكون بن حين تبدأ ليلى العمل؟
+- at work || في العمل
+- in the market || في السوق
+- in bed * || في السرير
+? What does Layla eat on Saturdays at five? || ماذا تأكل ليلى أيام السبت في الخامسة؟
+- eggs || البيض
+- rice and chicken * || الأرز والدجاج
+- nothing || لا شيء
+~~~
+
+## قلها بصوتك: خذ دور بن، ثم كن أنت
+
+١. خذ دور بن مع التسجيل. ٢. ثم أجب عن أسئلة ليلى **بحقائقك أنت**: متى تستيقظ؟ وهل تتناول الفطور؟ وهل تعمل كل يوم؟ وبعد كل جواب أعِد السؤال بعبارة مختلفة.
+
+~~~speak
+m: At four in the afternoon. I'm a nurse, and I work at night. What about you? || في الرابعة عصرًا. أنا ممرض، وأعمل ليلًا. وأنتِ؟
+f: Yes, I always have breakfast at seven. How about you? || نعم، أتناول الفطور دائمًا في السابعة. وأنت؟
+m: No, I don't. I'm free on Fridays and Saturdays. What about you? || لا. أنا متفرغ يومي الجمعة والسبت. وأنتِ؟
+m: Come and have breakfast with me on Saturday! || تعالي وتناولي الفطور معي يوم السبت!
+f: OK! Breakfast for you, and an early dinner for me! || حسنًا! فطور لك، وعشاء مبكر لي!
+~~~
+
+## إملاء
+
+~~~dictate
+f: I get up at six, and I start work at half past eight.
+m: I have breakfast at five.
+f: Do you work every night?
+f: I don't work on Saturdays or Sundays.
+f: At five? In the morning or in the afternoon?
+~~~
+
+## من الشارع: كلام حقيقي
+
+~~~yt QdBrS0MQJbg English CONVERSATION for BEGINNERS - DOG Routine (Super Easy English 26, Easy English)
+- **اعرف أولًا:** هذه الحلقة من سلسلة [[Super Easy English]] المخصصة للمبتدئين، وعنوانها عن روتين كلب. وهي أقرب إلى مستواك من مقابلات الشارع، لكن فيها كلمات جديدة عليك.
+- **قبل التشغيل:** اكتب ٥ أفعال من روتينك اليومي ([[get up, have breakfast, go…]])، وتوقّع: أيها يصلح لكلب؟
+- **أثناء المشاهدة:** ضع علامة أمام كل فعل من قائمتك تسمعه، واكتب كل ساعة أو كلمة وقت تلتقطها.
+- **بعد المشاهدة:** شاهدها ثانية مع الترجمة المكتوبة، ثم اكتب ٤ جمل عن يوم الكلب بحرف [[s]] في آخر الفعل، وجملة أخيرة تبدأ بـ [[What about you?]]
+~~~`,
+          deep: {
+            why: R`معيار CEFR في A1 (مقياس Information exchange) يقول: «تسأل **وتجيب** عن نفسك وعن الآخرين». من يجيب فقط يحقق نصف المعيار. وفي امتحان المحادثة سيأتي سؤال مثل [[What do you do at weekends?]]، والجواب الذي فيه تفصيلة صغيرة أفضل من كلمة واحدة.`,
+            how: R`جواب + تفصيلة + [[What about you?]] عُدّها على ثلاث أصابع. والتفصيلة سهلة: وقت ([[at six]])، أو مكان ([[at home]])، أو شخص ([[with my sister]])، أو تكرار ([[every day]]).`,
+            when: R`في التعارف، وفي استراحة العمل، ومع الجيران. ولا تعيد السؤال إلى موظف يملأ استمارة، ولا إلى طبيب يسألك عن نومك، ولا إلى الممتحن إلا إذا دعاك إلى أن تسأله.`,
+            mistakes: R`- الجواب بكلمة ثم السكوت: [[At six.]] صحيحة، لكنها تُنهي الحديث.
+- [[What about you do?]] و [[How about do you?]]: لا فعل بعدها. [[What about you?]] فقط.
+- [[What about you are?]]: خلط مع [[How are you?]]
+- [[I'm fine]] جوابًا عن [[What about you?]] في وسط الحديث: السؤال عن الموضوع، لا عن حالك.
+- [[Good night]] في الصباح: لا تصح إلا مع من هو ذاهب إلى النوم، مثل بن.`
+          },
+          try: R`اسأل ٣ أشخاص اليوم عن وقت استيقاظهم، واكتب عن كل واحد جملة بالإنجليزية بحرف [[s]]، ثم جملة عنك بعبارة [[I…]]. مثال: [[Mona gets up at five. I get up at eight!]]`,
+          practice: [
+            { lvl: 'سريع', t: R`**What does "What about you?" mean here? (ماذا يعني السؤال هنا؟)** اكتب السؤال الكامل مكان [[What about you?]] (١) [[I get up at seven. What about you?]] (٢) [[I don't like coffee. What about you?]] (٣) [[I'm free on Sunday. What about you?]] (٤) [[My birthday is in May. What about you?]]`,
+              done: R`٤ أسئلة كاملة: اثنان فيهما do، وواحد يبدأ بـ Are، وواحد بـ When`,
+              sol: R`| الجملة | السؤال الكامل |
+|---|---|
+| (١) [[I get up at seven.]] | [[What time do you get up?]] |
+| (٢) [[I don't like coffee.]] | [[Do you like coffee?]] |
+| (٣) [[I'm free on Sunday.]] | [[Are you free on Sunday?]] |
+| (٤) [[My birthday is in May.]] | [[When is your birthday?]] |
+
+**الفائدة:** ٣ كلمات أغنتك عن ٤ أسئلة مختلفة، وعن التفكير في [[do]] و [[are]]. ويصح في (١) أيضًا [[When do you get up?]]` },
+            { lvl: 'سريع', t: R`**Choose the correct answer. (اختر الإجابة الصحيحة)** (١) [[I walk to work. ___ (And you? / And you are?)]] (٢) [[I have two sisters. ___ (What about you? / What about you have?)]] (٣) [[I start at nine. What about your brother? ← He ___ at ten. (start / starts)]] (٤) [[I'm tired today. How about you? ← ___ (I'm fine. / At seven.)]]`,
+              done: R`٤ إجابات، ولا فعل بعد [[What about you]]`,
+              sol: R`**الإجابات:** (١) [[And you?]] (٢) [[What about you?]] (٣) [[starts]] (٤) [[I'm fine.]]
+
+**لماذا:** (٣) السؤال عن أخيك، فالجواب مع [[he]] وفيه [[s]]. (٤) هنا الموضوع هو الحال نفسه ([[I'm tired]])، فجواب الحال صحيح. الموضوع هو الذي يقرّر الجواب، لا العبارة.` },
+            { lvl: 'تطبيق', t: R`**Put the conversation in order. (رتّب المحادثة)** (أ) [[I usually go to the park. How about you?]] (ب) [[No, I don't. I'm free. What about you?]] (ج) [[I sleep all day!]] (د) [[Do you work on Sundays?]] (هـ) [[I'm free too. What do you do on Sundays?]]`,
+              done: R`٥ أسطر، وكل [[What about you?]] بعدها جوابها مباشرة`,
+              sol: R`**الترتيب:** د، ب، هـ، أ، ج.
+
+~~~en Kate=f Omar=m
+Kate: Do you work on Sundays? || هل تعمل أيام الأحد؟
+Omar: No, I don't. I'm free. What about you? || لا. أنا متفرغ. وأنتِ؟
+Kate: I'm free too. What do you do on Sundays? || أنا متفرغة أيضًا. ماذا تفعل أيام الأحد؟
+Omar: I usually go to the park. How about you? || أذهب عادة إلى الحديقة. وأنتِ؟
+Kate: I sleep all day! || أنام طوال اليوم!
+~~~
+
+**كيف تصل إليه:** [[No, I don't]] جواب عن [[Do you…?]]، فبعد (د) تأتي (ب). و [[I'm free too]] فيها [[too]]، فقبلها شخص آخر متفرغ.` },
+            { lvl: 'تطبيق', t: R`**Make it better. (حسّن الجواب)** هذه أجوبة صحيحة لكنها تُنهي الحديث. أضف إلى كل واحد تفصيلة وأعِد السؤال: (١) [[A: What time do you have lunch? B: At two.]] (٢) [[A: Do you drink tea? B: Yes.]] (٣) [[A: How do you go to work? B: By bus.]] (٤) [[A: What do you do in the evening? B: I watch TV.]]`,
+              done: R`٤ أجوبة، في كل منها تفصيلة جديدة وإعادة للسؤال، بعبارتين مختلفتين على الأقل`,
+              sol: R`**نموذج:**
+
+~~~en
+At two, in the office. What about you? || (١) في الثانية، في المكتب. وأنت؟ (تفصيلة: المكان)
+Yes, I always have three cups a day. How about you? || (٢) نعم، أشرب دائمًا ثلاثة أكواب في اليوم. وأنت؟ (تفصيلة: كم مرة)
+By bus, with my sister. And you? || (٣) بالحافلة، مع أختي. وأنت؟ (تفصيلة: مع من)
+I usually watch TV until ten. What about you? || (٤) أشاهد التلفاز عادة حتى العاشرة. وأنت؟ (تفصيلة: المدة)
+~~~
+
+**يصح أي تفصيل صحيح.** المهم أن يكون قصيرًا: كلمتان أو ثلاث. التفصيلة الطويلة تجعلك تمسك الكرة وحدك.` },
+            { lvl: 'تحدي', t: R`**Write a conversation. (اكتب محادثة)** شخصان بروتينين مختلفين جدًا (طالب ونادل، أو أم وابنتها) يبحثان عن وقت يناسبهما للقاء. ١٠ أسطر، وفيها [[What about you?]] و [[How about you?]]، ويوم وساعة في النهاية.`,
+              done: R`الاثنان يسألان ويجيبان، وفيها كلمة تكرار مثل [[usually]]، وتنتهي بيوم وساعة محددين`,
+              sol: R`**نموذج:**
+
+~~~en Adam=m Maria=f
+Adam: When do you finish work, Maria? || متى تنهين العمل يا ماريا؟
+Maria: At midnight. I work in a restaurant. What about you? || عند منتصف الليل. أعمل في مطعم. وأنت؟
+Adam: I'm a student. I study until three every day. || أنا طالب. أدرس حتى الثالثة كل يوم.
+Maria: I start work at four. Are you free on Mondays? || أبدأ العمل في الرابعة. هل أنت متفرغ أيام الاثنين؟
+Adam: No, I usually play football on Mondays. || لا، ألعب كرة القدم عادة أيام الاثنين.
+Maria: What about Tuesday morning? || وماذا عن صباح الثلاثاء؟
+Adam: I'm free before ten. How about you? || أنا متفرغ قبل العاشرة. وأنتِ؟
+Maria: Yes, me too! See you on Tuesday at nine. || نعم، وأنا أيضًا! أراك يوم الثلاثاء في التاسعة.
+Adam: In the morning? || صباحًا؟
+Maria: Yes, Adam! In the morning! || نعم يا آدم! صباحًا!
+~~~
+
+**قيّم نفسك من ٥:** (١) كل واحد سأل مرتين على الأقل. (٢) بعد كل إعادة جواب عن الموضوع نفسه. (٣) [[usually]] أو [[always]] في مكانها قبل الفعل. (٤) [[at]] مع الساعة و [[on]] مع اليوم. (٥) موعد واضح في النهاية.` },
+          ],
+          ref: [
+            { t: "CEFR Companion Volume 2020: Information exchange، «تسأل وتجيب عن نفسك وعن الآخرين»، و Turntaking (ص ٨٨)", url: "https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4" },
+            { t: "Cambridge Grammar: Greetings and farewells (How about you?)", url: "https://dictionary.cambridge.org/grammar/british-grammar/greetings-and-farewells-hello-goodbye-happy-new-year" },
+            { t: "Cambridge Grammar: Questions: follow-up questions", url: "https://dictionary.cambridge.org/grammar/british-grammar/questions-follow-up-questions" },
+            { t: "LanguageCert ESOL Speaking handbook: وصف التفاعل في A1 (تسأل وتجيب عن تفاصيل شخصية)", url: "https://www.languagecert.org/-/media/languagecert/document-library/candidate-handbooks/qualification-handbook-iesol-speakingver034.ashx" },
           ]
         },
         {

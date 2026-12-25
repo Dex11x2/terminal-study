@@ -15,6 +15,7 @@ const units = [
     ['The sounds of English', 'الأصوات التي تُربك المتعلّم العربي', 'sound word listen say mouth same different long short'],
     ["I'm from Egypt", 'البلد والجنسية واللغة', 'from where in country city world x-nationality live language speak he she it we they north south east west capital'],
     ["I'm twenty-five years old", 'الأرقام من ٠ إلى ١٠٠، والعمر، ورقم الهاتف', 'x-zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred number old young age phone year'],
+    ["Real talk: Are you new here?", 'محادثة حقيقية: تبدأ حديثًا وتنهيه', ''],
     ['Exam: introduce yourself', 'تدريب الامتحان: التعريف بالنفس والتهجئة والاستمارة', 'x-male x-female x-single-not-married married information complete form personal introduce fill'],
   ]],
   ['في الفصل (In the classroom)', 1, [
@@ -23,6 +24,7 @@ const units = [
     ['Open your book, please', 'تعليمات الفصل: افعل ولا تفعل', 'open close read look sit stand turn page exercise question answer classroom class lesson student teacher teach finish quiet do not please partner ready'],
     ["Sorry, I don't understand", 'عندما لا تفهم: أعِد، وأبطئ، وما المعنى', 'sorry understand know mean meaning again repeat help ask tell explain problem slow'],
     ['Is this your bag?', "لمن هذا؟ my و his و mine و Sara's", 'his her its our their or x-glasses umbrella card photo who'],
+    ["Real talk: Ah, I see!", 'محادثة حقيقية: تُظهر أنك تتابع', ''],
     ['Exam: short messages and dictation', 'تدريب الامتحان: رسائل قصيرة وإملاء', 'sentence text correct wrong choose true false picture check mistake match{contest/correspond} note'],
   ]],
   ['العائلة والناس (Family and people)', 1, [
@@ -31,6 +33,7 @@ const units = [
     ["He's tall with dark hair", 'شكل الناس', 'tall hair eye ear nose face tooth beautiful pretty x-slim x-fair blonde fat describe like{similar}'],
     ["She's very friendly", 'طباع الناس، و very و really و quite', 'friendly x-clever x-kind-friendly x-brave famous strong very really quite person girlfriend boyfriend neighbour kind{type} type important'],
     ["I'm tired and hungry", 'مشاعرك، و why و because', 'feel feeling happy sad tired hungry thirsty bored angry afraid excited hot cold x-worried x-glad why because and'],
+    ["Real talk: Really? What's he like?", 'محادثة حقيقية: تُظهر اهتمامك', ''],
     ['Exam: people in pictures', 'تدريب الامتحان: أن تصف أشخاصًا في صورة', 'description detail situation positive negative'],
   ]],
   ['اليوم والوقت (My day)', 1, [
@@ -40,6 +43,7 @@ const units = [
     ['Do you work on Fridays?', 'الأيام، والسؤال والنفي بـ do', 'monday tuesday wednesday thursday friday saturday sunday week weekend today on free busy when'],
     ['I always have tea in the morning', 'دائمًا وأحيانًا: always و sometimes', 'always usually often sometimes never once routine each x-usual x-unusual also only'],
     ['My birthday is in May', 'الشهور والتواريخ والفصول والأعياد', 'january february march april may june july august september october november december month birthday date second{next after the first} third fourth fifth spring summer autumn winter festival x-religion x-god x-congratulations special'],
+    ["Real talk: What about you?", 'محادثة حقيقية: تعيد السؤال إلى صاحبه', ''],
     ['Exam: my day', 'تدريب الامتحان: تسمع المواعيد، وتكتب عن يومك', 'present period'],
   ]],
   ['الأكل والشرب (Food and drink)', 1, [
@@ -49,6 +53,7 @@ const units = [
     ['Can I have a coffee, please?', 'تطلب في المقهى', 'can coffee tea cafe sandwich drink cake x-lemonade ice beer wine bar x-pub pizza order want'],
     ['Could we have the bill, please?', 'في المطعم، من الطاولة إلى الحساب', 'restaurant waiter menu bill could meal main dish soup eat delicious x-taste x-sweet x-sour x-knife x-fork x-spoon x-plate'],
     ['Would you like some cake?', 'تدعو وتقبل وترفض بأدب', 'would x-cheers x-guest x-supper x-sweets cook cooking salad give me him us them bring'],
+    ["Real talk: Could I have a tea, please?", 'محادثة حقيقية: كيف تبدو مهذبًا', ''],
     ['Exam: at the café', 'تدريب الامتحان: تقرأ قائمة طعام، وتسمع طلبات، وتؤدّي role play', 'perfect'],
   ]],
   ['التسوّق والنقود (Shopping)', 1, [
@@ -58,6 +63,7 @@ const units = [
     ['This one is cheaper', 'المقارنة بين شيئين', 'than better more compare difference model machine camera x-heavy x-plastic x-metal x-wood x-round light{from the sun/a lamp}'],
     ['The best shop in town', 'الأفضل والأرخص، والمتاجر', 'best most shopping supermarket market x-bakery x-store town popular customer x-self-service centre'],
     ['Buying online', 'الشراء عبر الإنترنت والإرجاع', 'online website internet product sell send return find add company x-broken'],
+    ["Real talk: Let me think", 'محادثة حقيقية: كيف تكسب وقتًا للتفكير', ''],
     ['Exam: in the shop', 'تدريب الامتحان: لعب الأدوار في متجر، والإعلانات', ''],
   ]],
   ['البيت والمنطقة (Home)', 2, [
@@ -67,6 +73,7 @@ const units = [
     ['The heating is broken', 'مشكلة في البيت، ومن يصلحها', 'x-heating x-repair happen use useful x-dry x-wet dirty clean x-lift x-drop x-loud'],
     ["I'm cooking dinner", 'ماذا تفعل الآن: present continuous', 'now moment wait talk play x-toy x-doll together keep laugh just lie'],
     ["There's a park near my house", 'المنطقة: القريب والبعيد، والريف والمدينة', 'park near far street village farm farmer tree flower x-grass river x-hill x-field x-lake mountain high local'],
+    ["Real talk: Make yourself at home", 'محادثة حقيقية: لغة الضيف والمضيف', ''],
     ['Exam: find the differences', 'تدريب الامتحان: صورتان متشابهتان', 'similar part other point'],
   ]],
   ['المواصلات والسفر (Getting around)', 2, [
@@ -76,6 +83,7 @@ const units = [
     ['At the airport', 'المطار والحقائب والوثائق', 'airport flight fly passport x-luggage x-suitcase carry x-foreign x-driving-licence x-insurance visitor'],
     ["I'd like a single room", 'حجز فندق', 'hotel x-single-room x-double-room x-book-reserve{reserve} stay with without pool x-tent x-camp-site holiday vacation tourist sure full x-empty'],
     ["You mustn't park here", 'اللافتات والقواعد: must و have to', 'must have-to cannot stop rule dangerous x-push x-pull x-keep-left x-careful'],
+    ["Real talk: So, left at the bank?", 'محادثة حقيقية: كيف تتأكد من المعلومة', ''],
     ['Exam: on the road', 'تدريب الامتحان: إعلانات المحطة واللافتات', 'statement'],
   ]],
   ['الصحة (Health)', 2, [
@@ -84,6 +92,7 @@ const units = [
     ['Take one tablet twice a day', 'الصيدلية والدواء والنصيحة', 'x-tablet x-medicine x-chemist twice should advice'],
     ['Help! Call an ambulance!', 'الطوارئ: حادث وحريق وسرقة', 'x-ambulance police fire x-accident x-burn call fall die x-dead x-awake x-asleep x-steal x-police-officer x-police-station break cut'],
     ['You need more exercise', 'تحافظ على صحتك', 'healthy diet gym swim run climb x-soap x-smell relax x-deep'],
+    ["Real talk: Oh dear, poor you!", 'محادثة حقيقية: كيف تواسي شخصًا مريضًا', ''],
     ["Exam: at the doctor's", 'تدريب الامتحان: مواعيد، وتعليمات الدواء، وتمثيل أدوار', 'interview'],
   ]],
   ['العمل والدراسة (Work and study)', 2, [
@@ -93,6 +102,7 @@ const units = [
     ['I can speak a little English', "ماذا تستطيع أن تفعل: can و can't", 'little learn practice practise improve sing dance guitar piano quickly well yourself'],
     ['Could I speak to Sara, please?', 'الهاتف', 'telephone message back possible hear conversation'],
     ['How do you learn new words?', 'كيف تتعلّم، ولغة الكتب', 'paragraph phrase dialogue example remember forget idea course include design chart article line section'],
+    ["Real talk: Is this a good time?", 'محادثة حقيقية: مكالمة عمل كاملة', ''],
     ['Exam: work and study', 'تدريب الامتحان: تكتب رسالة، وتتكلم نصف دقيقة', 'topic'],
   ]],
   ['وقت الفراغ والأصدقاء (Free time)', 2, [
@@ -102,6 +112,7 @@ const units = [
     ["What's on TV?", 'التلفاز والأخبار والإنترنت', 'television tv programme news newspaper magazine radio video show fact blog even'],
     ["I think it's boring", 'رأيك، و boring أم bored', 'think believe opinion interesting interested boring exciting fun funny terrible fantastic amazing wonderful music song band painting art star'],
     ['Is anybody home?', 'أحد وشيء: someone و nothing', 'someone somebody something anyone anything no-one nobody nothing everyone everybody everything else party guess'],
+    ["Real talk: I'd love to, but...", 'محادثة حقيقية: كيف تقول «لا» وتبقى صديقًا', ''],
     ["Exam: let's meet", 'تدريب الامتحان: تدعو وتتفق، والمنشورات', 'group'],
   ]],
   ['الماضي (The past)', 2, [
@@ -111,6 +122,7 @@ const units = [
     ['Did you have a good weekend?', 'السؤال عمّا مضى', 'spend lose x-what-a-pity result'],
     ['Then we missed the last bus', 'تحكي قصة بالترتيب', 'then so but because-of however story about reason'],
     ['She was born in 1904', 'حياة شخص: سنوات وتواريخ', 'born century life become grow create success rich poor real culture ever'],
+    ["Real talk: And then what happened?", 'محادثة حقيقية: كيف تستمع إلى قصة', ''],
     ['Exam: last weekend', 'تدريب الامتحان: تكتب عن شيء حدث', ''],
   ]],
   ['الخطط والعالم (Plans and the world)', 2, [
@@ -121,6 +133,7 @@ const units = [
     ["If it rains, we'll stay at home", 'الشرط: if و when', 'if imagine'],
     ['At the post office', 'مكتب البريد والبنك ومحطة الوقود والورشة', 'x-post-office post x-parcel x-envelope bank{money} library x-petrol'],
     ['Dear Sara', 'الرسائل والبريد الإلكتروني', 'dear extra'],
+    ["Real talk: So, what's the plan?", 'محادثة حقيقية: ثلاثة أشخاص وخطة واحدة', ''],
     ['Exam: plans and letters', 'تدريب الامتحان: تكتب رسالة، وتتحدث عن خططك', ''],
   ]],
   ['المراجعة والامتحانات (Exams)', 3, [
@@ -186,14 +199,14 @@ group:numbers-cardinal-numbers-0-100-hundred-thousand-million | 1.6 | a thousand
 notion:quantity-cardinal-and-ordinal-numbers | 1.6 | القاعدة ٥: الترتيب \(أول، ثانٍ، ثالث\)
 notion:quality-age | 1.6 | القاعدة ٣: العمر
 theme:personal-identification-age | 1.6 | How old are you
-cefr:258 | 1.7 | تتكلم عن نفسك نصف دقيقة
-cefr:599 | 1.7 | الأسئلة التي ستُسأل
-cefr:661 | 1.7 | استمارة فندق مملوءة
-cefr:621 | 1.7 | أن تملأ استمارة \(مثل استمارة الفندق\)
-cefr:1149 | 1.7 | كلمات الاستمارة محفوظة
-exam:languagecert-speaking-1 | 1.7 | LanguageCert Part 1. استمع إليه مرتين
+cefr:258 | 1.8 | تتكلم عن نفسك نصف دقيقة
+cefr:599 | 1.8 | الأسئلة التي ستُسأل
+cefr:661 | 1.8 | استمارة فندق مملوءة
+cefr:621 | 1.8 | أن تملأ استمارة \(مثل استمارة الفندق\)
+cefr:1149 | 1.8 | كلمات الاستمارة محفوظة
+exam:languagecert-speaking-1 | 1.8 | LanguageCert Part 1. استمع إليه مرتين
 exam:trinity-conversation | 14.5 | ## مرحلة واحدة: محادثة حتى ٦ دقائق
-theme:personal-identification-marital-status | 1.7 | الحالة الاجتماعية
+theme:personal-identification-marital-status | 1.8 | الحالة الاجتماعية
 act:factual-information-identifying | 2.1 | ## القاعدة ١: تسأل عن شيء وتسمّيه
 cefr:272 | 2.1 | ## اعرض شيئًا وتحدّث عنه
 grammar:articles-and-determiners-a-an-and-the | 2.1 | ## القاعدة ٢: a أم an[\s\S]*## القاعدة ٤: a أم the
@@ -235,13 +248,13 @@ exam:trinity-questions | 2.5 | ## تسأل الممتحن
 grammar:pronouns-and-possessives-possessive-adjectives-my-your-his-her-its-our-their | 2.5 | القاعدة ١: my و your و his
 grammar:pronouns-and-possessives-possessive-pronouns-mine-yours-his-hers-ours-theirs | 2.5 | القاعدة ٢: mine و yours
 notion:relations-ownership-possession | 2.5 | ## القاعدة ٣: حقيبة سارة = Sara's bag
-cefr:1222 | 2.6 | العلامات الأساسية: النقطة وعلامة الاستفهام
-cefr:105 | 2.6 | \*\*جملة جملة\*\*\.
-exam:pearson-written-2 | 2.6 | ## الإملاء: ماذا يُقال، وماذا تفعل
-exam:languagecert-listening-1 | 2.6 | ## LanguageCert Listening 1
-exam:languagecert-listening-2 | 2.6 | ## LanguageCert Listening 2
-exam:languagecert-reading-1 | 2.6 | ## LanguageCert Reading 1
-grammar:linking-and-punctuation-question-mark-comma-and-apostrophe | 2.6 | القاعدة: \? و , و '
+cefr:1222 | 2.7 | العلامات الأساسية: النقطة وعلامة الاستفهام
+cefr:105 | 2.7 | \*\*جملة جملة\*\*\.
+exam:pearson-written-2 | 2.7 | ## الإملاء: ماذا يُقال، وماذا تفعل
+exam:languagecert-listening-1 | 2.7 | ## LanguageCert Listening 1
+exam:languagecert-listening-2 | 2.7 | ## LanguageCert Listening 2
+exam:languagecert-reading-1 | 2.7 | ## LanguageCert Reading 1
+grammar:linking-and-punctuation-question-mark-comma-and-apostrophe | 2.7 | القاعدة: \? و , و '
 cefr:322 | 3.1 | ## اكتب عن عائلتك في ٥ جمل
 grammar:nouns-possessive-s-and-s | 3.1 | ## القاعدة ٢: الفاصلة العليا قبل الـ s أم بعدها؟
 theme:personal-identification-family | 3.1 | words الزواج والأولاد
@@ -264,11 +277,11 @@ act:moral-attitudes-apologizing | 3.5 | ## القاعدة ٥: sorry للاعتذ
 cefr:1028 | 3.5 | ## القاعدة ٦: أن تلاحظ من أمامك وتطمئنه
 grammar:linking-and-punctuation-and-but-or-so-because | 3.5 | ## القاعدة ٤: خمس كلمات للربط
 notion:relations-cause-effect-and-reason | 3.5 | القاعدة ٣: why وبعدها because
-cefr:346 | 3.6 | ## أشخاص متخيَّلون: حين يكون في الصورة شخص واحد
-cefr:232 | 3.6 | ## الخطة: خمس خانات بالترتيب
-exam:pearson-spoken-11 | 3.6 | ## استمع: دقيقتان أمام الصورة
-exam:pearson-written-5 | 3.6 | ## Section 5: لأي صورة هذا النص؟
-exam:pearson-written-9 | 3.6 | ## Section 9: الصورة نفسها مكتوبة
+cefr:346 | 3.7 | ## أشخاص متخيَّلون: حين يكون في الصورة شخص واحد
+cefr:232 | 3.7 | ## الخطة: خمس خانات بالترتيب
+exam:pearson-spoken-11 | 3.7 | ## استمع: دقيقتان أمام الصورة
+exam:pearson-written-5 | 3.7 | ## Section 5: لأي صورة هذا النص؟
+exam:pearson-written-9 | 3.7 | ## Section 9: الصورة نفسها مكتوبة
 act:factual-information-asking-for-information | 4.1 | ## القاعدة ١: تسأل وتجيب
 cefr:13 | 4.1 | What time is the train
 group:time-oclock-half-past-quarter-past-and-to-minutes | 4.1 | quarter past seven
@@ -308,11 +321,11 @@ notion:time-indications-of-time-dates-days-months-years | 4.6 | القاعدة �
 theme:personal-identification-date-and-place-of-birth | 4.6 | ## القاعدة ٥: أين ومتى وُلدت \(قالب محفوظ\)
 theme:personal-identification-religion | 4.6 | سؤال الديانة
 theme:daily-life-seasonal-festivals | 4.6 | ## أعياد ستسمع عنها في بريطانيا
-cefr:80 | 4.7 | رسالة من المدرسة
-cefr:323 | 4.7 | نموذج كامل \(٣٠ كلمة\)
-exam:pearson-written-3 | 4.7 | الجزء ١: تكمّل ملاحظات
-exam:languagecert-writing-1 | 4.7 | الجزء ٣: ٤ جمل عن يومك
-exam:languagecert-listening-4 | 4.7 | الجزء ٢: محادثة واستمارة
+cefr:80 | 4.8 | رسالة من المدرسة
+cefr:323 | 4.8 | نموذج كامل \(٣٠ كلمة\)
+exam:pearson-written-3 | 4.8 | الجزء ١: تكمّل ملاحظات
+exam:languagecert-writing-1 | 4.8 | الجزء ٣: ٤ جمل عن يومك
+exam:languagecert-listening-4 | 4.8 | الجزء ٢: محادثة واستمارة
 act:emotions-expressing-liking | 5.1 | القاعدة ٤: سلّم الحب
 act:emotions-expressing-dislike | 5.1 | I don't like … very much
 act:emotions-enquiring-about-likes | 5.1 | Do you like eggs\?
@@ -353,10 +366,10 @@ act:socialising-proposing-a-toast | 5.6 | القاعدة ٧: شكرًا، ونخ
 act:emotions-expressing-gratitude | 5.6 | Thank you very much!
 grammar:pronouns-and-possessives-object-pronouns | 5.6 | ## القاعدة ٥: ضمائر المفعول
 notion:relations-dative-and-benefactive-to-for | 5.6 | ## القاعدة ٦: تعطي شخصًا شيئًا
-cefr:861 | 5.7 | ## الجزء ٤: تترجم قائمة طعام لمن معك
-exam:pearson-spoken-12 | 5.7 | ## الجزء ١: الـ role play بالبطاقة \(Pearson Section 12\)
-exam:languagecert-listening-3 | 5.7 | الجزء ٣: ٦ محادثات
-exam:languagecert-speaking-2 | 5.7 | الجزء ٢: ترد مرة وتبدأ مرة
+cefr:861 | 5.8 | ## الجزء ٤: تترجم قائمة طعام لمن معك
+exam:pearson-spoken-12 | 5.8 | ## الجزء ١: الـ role play بالبطاقة \(Pearson Section 12\)
+exam:languagecert-listening-3 | 5.8 | الجزء ٣: ٦ محادثات
+exam:languagecert-speaking-2 | 5.8 | الجزء ٢: ترد مرة وتبدأ مرة
 group:money-and-measures-pounds-and-pence-dollars-and-cents-euros | 6.1 | dollars and
 group:numbers-fractions-half-quarter-decimals-one-point-five | 6.1 | one point five
 notion:quality-value-price | 6.1 | [Ee]xpensive
@@ -377,9 +390,9 @@ grammar:adjectives-and-adverbs-comparatives-and-superlatives | 6.5 | [Tt]he chea
 theme:shopping-shopping-facilities | 6.5 | self-service
 cefr:708 | 6.6 | Add to basket
 theme:free-time-entertainment-internet | 6.6 | website
-cefr:546 | 6.7 | [Cc]an I (have|pay|try|return)
-cefr:95 | 6.7 | إعلان
-exam:languagecert-reading-3 | 6.7 | Reading Part 3
+cefr:546 | 6.8 | [Cc]an I (have|pay|try|return)
+cefr:95 | 6.8 | إعلان
+exam:languagecert-reading-3 | 6.8 | Reading Part 3
 group:word-building-compound-nouns-bus-stop-bedroom | 7.1 | ## القاعدة ٥: كلمتان تصبحان كلمة واحدة \(compound nouns\)
 notion:space-arrangement | 7.1 | الترتيب: first و then و last
 theme:house-home-and-environment-accommodation-rooms | 7.1 | living room
@@ -404,9 +417,9 @@ notion:time-simultaneity | 7.5 | ## القاعدة ٨: شيئان في الوق�
 notion:space-distance | 7.6 | ## القاعدة ٢: كم يبعد؟ \(distance\)
 notion:space-location | 7.6 | ## القاعدة ٣: المكان خارج البيت: in و on و at \(location\)
 theme:house-home-and-environment-environment-town-country | 7.6 | القاعدة ٥: تقارن المدينة والريف
-cefr:223 | 7.7 | الجزء ٣: كلمة جديدة
-exam:languagecert-speaking-3 | 7.7 | ## الجزء ٢: صورتان متشابهتان
-exam:pearson-written-1 | 7.7 | الجزء ١: تسمع مرة واحدة وتختار الصورة
+cefr:223 | 7.8 | الجزء ٣: كلمة جديدة
+exam:languagecert-speaking-3 | 7.8 | ## الجزء ٢: صورتان متشابهتان
+exam:pearson-written-1 | 7.8 | الجزء ١: تسمع مرة واحدة وتختار الصورة
 cefr:186 | 8.1 | ## القاعدة ٦: تقرأ إرشادات مكتوبة وتتبعها
 grammar:prepositions-prepositions-of-movement-to-from-into-up-down-through-across | 8.1 | حروف الجر الخاصة بالحركة
 notion:space-direction | 8.1 | ## القاعدة ٢: أربعة أفعال توصلك إلى أي مكان
@@ -446,10 +459,10 @@ grammar:modals-and-verb-patterns-have-to-dont-have-to | 8.6 | \[\[have to\]\] ت
 grammar:modals-and-verb-patterns-must-and-should-to-understand-and-use-in-fixed-sentences | 8.6 | should: نصيحة محفوظة
 notion:quality-open-and-closed | 8.6 | ### مفتوح أم مغلق؟
 theme:travel-signs-and-notices | 8.6 | ## القاعدة ٨: لافتات ستراها كل يوم
-cefr:787 | 8.7 | ## الجزء ٤: تكتب ما سمعته
-cefr:49 | 8.7 | ## الجزء ٣: المرشدة في الجولة
-exam:languagecert-reading-4 | 8.7 | ٨ جمل و ٨ نصوص \(LanguageCert Reading 4\)
-exam:pearson-written-4 | 8.7 | ## الجزء ١: فراغ وثلاثة اختيارات \(Pearson Section 4\)
+cefr:787 | 8.8 | ## الجزء ٤: تكتب ما سمعته
+cefr:49 | 8.8 | ## الجزء ٣: المرشدة في الجولة
+exam:languagecert-reading-4 | 8.8 | ٨ جمل و ٨ نصوص \(LanguageCert Reading 4\)
+exam:pearson-written-4 | 8.8 | ## الجزء ١: فراغ وثلاثة اختيارات \(Pearson Section 4\)
 cefr:600 | 9.1 | Where does it hurt
 cefr:389 | 9.1 | ## القاعدة ٦: لا تعرف الكلمة؟ أشِر
 notion:quality-physical-condition | 9.1 | My … hurts
@@ -461,8 +474,8 @@ act:getting-things-done-advising | 9.3 | should و shouldn't
 theme:services-police-emergency | 9.4 | ٣ معلومات بالترتيب
 theme:health-and-body-care-personal-well-being | 9.5 | ## القاعدة ١: need \+ اسم، و need to \+ فعل
 theme:health-and-body-care-hygiene | 9.5 | النظافة الشخصية
-cefr:522 | 9.6 | ## تطلب شيئًا وتعطي شيئًا
-exam:pearson-written-7 | 9.6 | Section 7: الطريقة في ٤ خطوات
+cefr:522 | 9.7 | ## تطلب شيئًا وتعطي شيئًا
+exam:pearson-written-7 | 9.7 | Section 7: الطريقة في ٤ خطوات
 group:word-building-er-and-or-for-people-teacher-actor | 10.1 | ## القاعدة ٤: من الفعل إلى اسم المهنة
 theme:personal-identification-occupation | 10.1 | القاعدة ١: What do you do
 notion:quality-easy-and-difficult | 10.3 | القاعدة ٥: easy و difficult
@@ -490,12 +503,12 @@ cefr:851 | 10.6 | عندما تنقل كلمة أو نصًا بيدك
 cefr:870 | 10.6 | القاعدة ٦: تنقل وتترجم
 cefr:1167 | 10.6 | تصف الكلمة التي نسيتها
 notion:mental-expression-say-ask-write | 10.6 | say و ask و tell و write
-cefr:955 | 10.7 | ## تقول فكرتك وتسأل عن أفكارهم
-cefr:984 | 10.7 | أومئ برأسك، وابتسم
-cefr:1332 | 10.7 | جمل قصيرة جدًا جاهزة
-exam:pearson-written-6 | 10.7 | Section 6: أسئلة مفتوحة
-exam:languagecert-speaking-4 | 10.7 | ## Speaking Part 4: نصف دقيقة
-exam:languagecert-writing-2 | 10.7 | Writing Part 2: رسالة في ٣٠ كلمة
+cefr:955 | 10.8 | ## تقول فكرتك وتسأل عن أفكارهم
+cefr:984 | 10.8 | أومئ برأسك، وابتسم
+cefr:1332 | 10.8 | جمل قصيرة جدًا جاهزة
+exam:pearson-written-6 | 10.8 | Section 6: أسئلة مفتوحة
+exam:languagecert-speaking-4 | 10.8 | ## Speaking Part 4: نصف دقيقة
+exam:languagecert-writing-2 | 10.8 | Writing Part 2: رسالة في ٣٠ كلمة
 cefr:647 | 11.1 | تكتب عن هواياتك
 grammar:modals-and-verb-patterns-like-love-hate-ing | 11.1 | القاعدة ١: like \+ ing
 theme:free-time-entertainment-hobbies-and-interests | 11.1 | القاعدة ٥: تسأل عن الهواية
@@ -525,11 +538,11 @@ theme:free-time-entertainment-music-books-art | 11.5 | words فن وموسيقى
 act:moral-attitudes-expressing-indifference | 11.6 | ## القاعدة ٧: لا يهمني الاختيار
 act:attitudes-agreement-and-knowledge-denying-something | 11.6 | ## القاعدة ٦: تنفي تهمة عنك
 grammar:pronouns-and-possessives-indefinite-pronouns-some-any-no-every | 11.6 | القاعدة ١: ٤ قطع × ٤ نهايات
-cefr:122 | 11.7 | اقرأ محادثة المجموعة
-cefr:684 | 11.7 | أداة الترجمة مسموحة في الحياة
-cefr:685 | 11.7 | ## ترد على المنشورات
-cefr:649 | 11.7 | رسالة إلى صديقك
-exam:languagecert-reading-2 | 11.7 | LanguageCert A1، ورقة القراءة، الجزء الثاني
+cefr:122 | 11.8 | اقرأ محادثة المجموعة
+cefr:684 | 11.8 | أداة الترجمة مسموحة في الحياة
+cefr:685 | 11.8 | ## ترد على المنشورات
+cefr:649 | 11.8 | رسالة إلى صديقك
+exam:languagecert-reading-2 | 11.8 | LanguageCert A1، ورقة القراءة، الجزء الثاني
 grammar:verbs-past-and-future-past-simple-of-be-was-were | 12.1 | القاعدة ١: was و were
 notion:time-past-reference | 12.1 | كلمات الوقت الماضي
 grammar:verbs-past-and-future-past-simple-regular-ed | 12.2 | ## القاعدة ٢: كيف تكتب ed
@@ -553,8 +566,8 @@ grammar:verbs-present-present-perfect-to-recognise-i-have-bought-this-for-you | 
 group:dates-years-and-how-to-say-them | 12.6 | ## القاعدة ١: كيف تُقال السنوات \(years\)
 notion:time-continuity-for-since | 12.6 | ## القاعدة ٣: المدة: for و from … to و until
 notion:time-stability-and-change | 12.6 | ## القاعدة ٤: ما تغيّر وما بقي \(stability and change\)
-cefr:1150 | 12.7 | ## جملة ناقصة أفضل من خانة فارغة
-cefr:1321 | 12.7 | ## معلومات أساسية عنك وعمّا تحتاجه
+cefr:1150 | 12.8 | ## جملة ناقصة أفضل من خانة فارغة
+cefr:1321 | 12.8 | ## معلومات أساسية عنك وعمّا تحتاجه
 theme:house-home-and-environment-climate-and-weather | 13.1 | ## القاعدة ١: it بلا معنى
 notion:relations-agency-and-objective-subject-and-object | 13.2 | ## القاعدة ٢: من فعل ومن وقع عليه الفعل
 theme:house-home-and-environment-flora-and-fauna | 13.2 | words طبيعة
@@ -578,9 +591,9 @@ act:structuring-discourse-letter-or-email-closing | 13.7 | ## القاعدة ١:
 act:structuring-discourse-closing-a-conversation | 13.7 | ## القاعدة ٤: تُنهي حديثًا أو مكالمة
 pron:12 | 13.7 | القاعدة ٥: نغمة السؤال
 theme:relations-with-other-people-correspondence | 13.7 | القاعدة ٣: الشكل على الورق
-cefr:1012 | 13.8 | ## تنقل كلام شخص إلى آخر
-cefr:1001 | 13.8 | ## تعرّف أشخاصًا من بلدين بعضهم ببعض
-exam:pearson-written-8 | 13.8 | Section 7 نفسه .٧ فراغات في نص
+cefr:1012 | 13.9 | ## تنقل كلام شخص إلى آخر
+cefr:1001 | 13.9 | ## تعرّف أشخاصًا من بلدين بعضهم ببعض
+exam:pearson-written-8 | 13.9 | Section 7 نفسه .٧ فراغات في نص
 group:word-building-british-and-american-words-flat-apartment-film-movie-holiday-vacation | 14.2 | كلمات الدورة في العمود الأول
 group:word-building-un-unhappy-unusual | 14.2 | ## un-: عكس الصفة
 exam:pearson-criteria | 14.3 | ## الدرجات: ٧٥ للمكتوب و ٢٥ للكلام

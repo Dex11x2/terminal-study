@@ -5,7 +5,7 @@ MORE("ena1", [
       l: 2,
       n: R`تقول ما الذي يؤلمك وأين، وتحجز موعدًا عند الطبيب، وتقرأ علبة الدواء قراءة صحيحة، وتطلب الإسعاف أو الشرطة إذا حدث شيء. ومعها أدوات ستستخدمها في كل مكان: [[should]] للنصيحة، و [[need to]] لما تحتاج إليه، و [[I hope]] للتمنّي، و [[twice a day]] لعدد المرات.`,
       goal: [R`تقول أي ألم بقالبين: [[My … hurts]] و [[I have a pain in my …]]`, R`تحجز موعدًا عند طبيب بالهاتف، وتكرّره تكرارًا صحيحًا`, R`تقرأ تعليمات علبة دواء وتعرف كم قرصًا، وكم مرة، وما الممنوع`, R`تنصح بـ [[should]] و [[shouldn't]]، وتتمنّى بـ [[I hope]]`, R`تجري مكالمة طوارئ في ٣ جمل: الخدمة، والمكان، والمشكلة`, R`تتكلّم نصف دقيقة عن عاداتك الصحية`, R`تحلّ Pearson Section 7 وتؤدّي تمثيل أدوار LanguageCert في عيادة وصيدلية`],
-      time: "نحو ٩ ساعات: ساعة وربع لكل درس، والباقي للمشاريع",
+      time: "نحو ١٠ ساعات: ساعة وربع لكل درس، والباقي للمشاريع",
       pre: ["ena1/I'm tired and hungry", "ena1/Can I have a coffee, please?", "ena1/Excuse me, where's the station?"],
       projects: [
         { lvl: 'صغير', t: R`بطاقة الطوارئ الخاصة بك`, what: R`بطاقة بالإنجليزية في حجم بطاقة البنك، تضعها في محفظتك عندما تسافر: اسمك، وعمرك، وعنوان الفندق أو البيت، ورقم أحد أفراد عائلتك، وفصيلة دمك، وأي دواء تأخذه. وعلى ظهرها ٤ جمل للطوارئ.`,
@@ -2243,6 +2243,298 @@ m: Not really. I prefer the pool. || ليس كثيرًا. أفضّل المسب�
             { t: "Cambridge Grammar: Need", url: "https://dictionary.cambridge.org/grammar/british-grammar/need" },
             { t: "Cambridge Grammar: Less or fewer?", url: "https://dictionary.cambridge.org/grammar/british-grammar/less-or-fewer" },
           ],
+        },
+        {
+          cmd: "Real talk: Oh dear, poor you!",
+          title: "محادثة حقيقية: كيف تواسي شخصًا مريضًا",
+          pre: ["ena1/I'd like to see a doctor", "ena1/Take one tablet twice a day"],
+          desc: R`محادثتان بينهما أيام: كريم مريض في البيت، وإيما تتصل به وتواسيه. ثم يعود كريم إلى العمل، فيجد إيما هي المريضة، فيرد لها كل شيء بالكلمات نفسها.
+
+ومهارة الدرس: الرد على خبر سيئ بثلاث خطوات: **تعاطف، ثم سؤال أو نصيحة، ثم عرض أو أمنية**.`,
+          teach: R`## الموقف
+
+زميلك مريض. تعرف كلمات [[headache]] و [[doctor]]، لكن ماذا تقول **له**؟ إذا سألته عن الأعراض فقط بدوت طبيبًا، وإذا قلت [[OK]] بدوت باردًا. بعد هذا الدرس تستطيع أن تواسي، وتعرض المساعدة، وترد أنت أيضًا حين يواسيك أحد.
+
+## استمع (١): مكالمة إلى البيت
+
+استمع دون الترجمة. كم مرة تعبّر إيما عن تعاطفها قبل أن تقدّم نصيحة؟
+
+~~~en Emma=f Karim=m
+Emma: Hi, Karim! How are you? || مرحبًا يا كريم! كيف حالك؟
+Karim: Not very well. I've got a bad cold. || لست على ما يرام. عندي زكام شديد.
+Emma: Oh dear, poor you! Does your throat hurt? || يا للأسف، مسكين! هل يؤلمك حلقك؟
+Karim: Yes, it does. And I can't sleep. || نعم. ولا أستطيع النوم.
+Emma: Oh no! Have you got a temperature? || يا إلهي! هل عندك حرارة؟
+Karim: Yes. Thirty-nine. || نعم. تسع وثلاثون.
+Emma: Thirty-nine? You should see a doctor! || تسع وثلاثون؟ ينبغي أن ترى طبيبًا!
+Karim: I know. I've got an appointment at three. But we have a meeting today! || أعرف. عندي موعد في الثالثة. لكن عندنا اجتماع اليوم!
+Emma: Don't worry about the meeting. I can go for you. || لا تقلق بشأن الاجتماع. يمكنني أن أذهب بدلًا منك.
+Karim: Really? That's very kind of you. || حقًا؟ هذا لطف كبير منك.
+Emma: Drink a lot of water and stay in bed. Get well soon! || اشرب الكثير من الماء وابقَ في السرير. أتمنى لك الشفاء العاجل!
+Karim: Thank you, doctor! || شكرًا يا دكتورة!
+~~~
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? Karim has got a bad cold. What does Emma say FIRST? || ما أول شيء تقوله إيما عندما تعرف؟
+- You should see a doctor!
+- Oh dear, poor you! *
+- We have a meeting today!
+> المشاعر أولًا، ثم السؤال، ثم النصيحة. لو بدأت بالنصيحة لبدت مستعجلة.
+? Karim says: "Thank you, doctor!" Why? || لماذا قال لها هذا؟
+- Emma is a doctor.
+- He's talking to his doctor.
+- She gives a lot of advice, like a doctor. *
+> إيما زميلته في العمل، لكنها سألت ونصحت مثل طبيبة. مزحة لطيفة.
+~~~
+
+## استمع (٢): بعد ثلاثة أيام في المكتب
+
+~~~en Emma=f Karim=m
+Karim: Good morning, Emma! I'm much better today! || صباح الخير يا إيما! أنا أفضل بكثير اليوم!
+Emma: Good morning. That's great. || صباح النور. هذا رائع.
+Karim: Emma, you don't look well. What's wrong? || إيما، لا تبدين بخير. ما بكِ؟
+Emma: I've got a headache, and my throat hurts. || عندي صداع، وحلقي يؤلمني.
+Karim: Oh no, you poor thing! Is it my cold? || يا إلهي، يا مسكينة! هل هو زكامي؟
+Emma: Your cold? By phone? || زكامك؟ بالهاتف؟
+Karim: OK, it isn't my cold! Would you like a cup of tea? || حسنًا، ليس زكامي! هل تودّين كوبًا من الشاي؟
+Emma: Yes, please. But I have a meeting at ten. || نعم من فضلك. لكن عندي اجتماع في العاشرة.
+Karim: Don't worry about the meeting. I can go for you! || لا تقلقي بشأن الاجتماع. يمكنني أن أذهب بدلًا منك!
+Emma: Thank you, Karim. That's very kind. || شكرًا يا كريم. هذا لطف منك.
+Karim: And here's some chicken soup from my mum. It's the best medicine in the world! || وهذا حساء دجاج من أمي. إنه أفضل دواء في العالم!
+Emma: Oh, thank you so much! || آه، شكرًا جزيلًا!
+Karim: Now go home and relax. I hope you feel better soon! || والآن اذهبي إلى البيت واستريحي. أتمنى أن تتحسني قريبًا!
+~~~
+
+كريم يعيد لإيما جملتها نفسها: [[Don't worry about the meeting. I can go for you!]] هكذا تتعلم الناس اللغة فعلًا: تسمع جملة لطيفة، ثم تقولها لغيرك.
+
+## هل فهمت القصة؟
+
+~~~hear Emma=f Karim=m
+Karim: Emma, you don't look well. What's wrong? || إيما، لا تبدين بخير. ما بكِ؟
+? What happens in the story? || ماذا يحدث في القصة؟
+- Karim is ill first, and then Emma is ill. * || يمرض كريم أولًا، ثم إيما.
+- Emma and Karim are in hospital. || إيما وكريم في المستشفى.
+- Karim's mum is ill. || أم كريم مريضة.
+
+Karim: I know. I've got an appointment at three. But we have a meeting today! || أعرف. عندي موعد في الثالثة. لكن عندنا اجتماع اليوم!
+? When does Karim see the doctor? || متى يرى كريم الطبيب؟
+- at ten || في العاشرة
+- at two || في الثانية
+- at three * || في الثالثة
+
+Emma: I've got a headache, and my throat hurts. || عندي صداع، وحلقي يؤلمني.
+? What's wrong with Emma? || ما بها إيما؟
+- Her back and her head hurt. || ظهرها ورأسها يؤلمانها.
+- Her head and her throat hurt. * || رأسها وحلقها يؤلمانها.
+- She's tired of meetings. || تعبت من الاجتماعات.
+
+Karim: And here's some chicken soup from my mum. It's the best medicine in the world! || وهذا حساء دجاج من أمي. إنه أفضل دواء في العالم!
+? What does Karim give Emma? || ماذا يعطي كريم إيما؟
+- soup * || حساء
+- tablets || أقراص دواء
+- a cake || كعكة
+~~~
+
+## المهارة: ثلاث خطوات
+
+| الخطوة | ماذا تقول | لماذا |
+|---|---|---|
+| ١. تعاطف | [[Oh dear! / Oh no! / Poor you!]] | تقول: سمعتك، وأنا أهتم |
+| ٢. سؤال قصير أو نصيحة | [[Does it hurt? / You should see a doctor.]] | تُظهر أنك تتابع |
+| ٣. عرض أو أمنية | [[Can I get you anything? / Get well soon!]] | تنهي بشيء مفيد |
+
+في الوحدة ٣ تعلمت كيف تسأل من يبدو حزينًا: [[Are you OK? What's wrong?]] الجديد اليوم أن تختار **قوة** التعاطف. لو أخطأت فيها بدوت ساخرًا أو باردًا:
+
+| الخبر | المناسب |
+|---|---|
+| صغير: صداع، حافلة فاتت | [[Oh dear! / Oh no!]] |
+| متوسط: إنفلونزا، ليلة بلا نوم | [[Poor you! / You poor thing!]] |
+| كبير: مستشفى، وفاة | [[I'm so sorry to hear that.]] |
+
+**من الرسمي إلى الودود:**
+
+| مع من | قل |
+|---|---|
+| مدير أو شخص لا تعرفه | [[I'm sorry to hear that. I hope you feel better soon.]] |
+| زميل | [[Oh no! Get well soon!]] |
+| صديق أو قريب | [[Oh no, you poor thing!]] |
+
+- [[Poor you]] و [[You poor thing]] للأصدقاء والعائلة والزملاء القريبين، لا لمديرك ولا لشخص لا تعرفه.
+- في الأخبار الكبيرة لا تكتفِ بـ [[Oh dear]] أو [[Poor you]]: قد تبدوان خفيفتين. ابدأ بـ [[I'm so sorry to hear that]].
+
+**وإذا كنت أنت المريض؟** لا تكتفِ بـ [[Yes]] و [[No]]: قل [[Thanks. / That's very kind of you. / I hope so too.]]
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? Your friend: "I've got a headache." You: "___" || صديقك عنده صداع. رد مناسب لخبر صغير:
+- I'm so sorry to hear that. Which hospital?
+- Oh dear! Do you want some water? *
+- That's great!
+> تعاطف خفيف لخبر خفيف، ثم عرض.
+? Your manager: "My father is in hospital." You: "___" || مديرك يخبرك أن أباه في المستشفى.
+- I'm so sorry to hear that. *
+- Oh dear, poor you!
+- Get well soon!
+> خبر كبير، وشخص رسمي. و [[Get well soon]] تقال للمريض نفسه، لا لابنه.
+? "Get well soon!" You're ill. What's your answer? || أنت المريض، وقيلت لك هذه العبارة.
+- You too!
+- Yes, I'm soon.
+- Thanks. That's very kind of you. *
+> [[You too]] تعني «وأنت أيضًا»، والآخر ليس مريضًا!
+~~~
+
+## كلمات جديدة
+
+~~~words المواساة
+poor you | مسكين! يا لك من مسكين | "I can't sleep." "Poor you!" | «لا أستطيع النوم.» «مسكين!»
+you poor thing | يا مسكين (أقوى وأدفأ) | You poor thing! Sit down and relax. | يا مسكينة! اجلسي واستريحي.
+a throat, throats | حلق | My throat hurts when I drink. | حلقي يؤلمني عندما أشرب.
+~~~
+
+## النغمة
+
+- **[[Oh dear ↘]]** ابدأ عاليًا قليلًا وانزل ببطء. اللحن وحده يقول «يا للأسف».
+- **[[Poor YOU! ↘]]** الضغط على [[you]]، والصوت دافئ وطويل. إذا قلتها سريعة ومسطّحة ظن السامع أنك تسخر منه.
+- **[[poor]]** في بريطانيا /pɔː/ أو /pʊə/، بلا راء في الآخر.
+- **[[throat]]** /θrəʊt/ تبدأ بحرف **ث** ثم راء.
+
+## مقارنة بالعربية، والأخطاء الشائعة
+
+- **«سلامتك!»:** لا كلمة واحدة تقابلها. عند أول الخبر [[Oh dear, poor you!]]، وعند الوداع [[Get well soon!]]
+- **«ما بك؟»:** قل [[What's wrong?]] أو [[What's the matter?]]، ولا تقل [[What's wrong with you?]] فهي في كثير من المواقف تُسمع «ما مشكلتك أنت؟!»
+- **[[I'm sorry]] ليست اعتذارًا هنا:** من يقول [[I'm sorry to hear that]] لم يفعل شيئًا. لا ترد بـ [[It's not your fault]]، بل بـ [[Thank you]].
+- **النصائح الكثيرة:** في ثقافتنا نقدّم وصفة لكل مريض. في بريطانيا نصيحة واحدة تكفي، ثم عرض المساعدة.
+- **[[Get well soon]]** للمرض، لا للحزن أو الامتحان.
+
+~~~fill Complete the sentences. (أكمل الجمل)
+A: I've got the flu. B: Oh no, poor [you/thing]! || أ: عندي إنفلونزا. ب: يا إلهي، مسكين!
+A: My mother is in hospital. B: I'm so [sorry] to hear that. || أ: أمي في المستشفى. ب: يؤسفني جدًا سماع ذلك.
+Bye, Sam. Stay in bed and [get] well soon! || إلى اللقاء يا سام. ابقَ في السرير، وأتمنى لك الشفاء العاجل!
+~~~
+
+~~~order Put the words in order. (رتّب الكلمات)
+Don't / worry / about / the / meeting || لا تقلق بشأن الاجتماع
+I / hope / you / feel / better / soon. || أتمنى أن تتحسن قريبًا
+~~~
+
+## اقرأ: رسالة إيما من البيت
+
+~~~read Emma's e-mail to Karim
+Hi Karim, || مرحبًا يا كريم،
+Thank you for the soup. It's delicious, and my throat feels better now. || شكرًا على الحساء. إنه لذيذ، وحلقي أفضل الآن.
+I've still got a headache, but I can sleep. || ما زال عندي صداع، لكنني أستطيع النوم.
+The doctor says I should drink a lot of water and stay at home until Monday. || تقول الطبيبة إنني ينبغي أن أشرب الكثير من الماء وأبقى في البيت حتى الاثنين.
+Can you help me with one thing? My keys are on my desk, next to the lamp. Please put them in the cupboard. || هل يمكنك مساعدتي في شيء واحد؟ مفاتيحي على مكتبي بجانب المصباح. ضعها في الخزانة من فضلك.
+And I've got a question for your mum: what's in her soup? My sister has a cold now too! || وعندي سؤال لأمك: ماذا في حسائها؟ أختي عندها زكام الآن أيضًا!
+Thanks again, Emma || شكرًا مرة أخرى، إيما
+? How is Emma now? || كيف حال إيما الآن؟
+- She's in hospital. || إنها في المستشفى.
+- She feels a little better. * || تشعر بتحسن قليل.
+- She can't sleep. || لا تستطيع النوم.
+? What does Emma want Karim to do? || ماذا تريد إيما من كريم أن يفعل؟
+- put her keys in the cupboard * || أن يضع مفاتيحها في الخزانة
+- bring her keys to her house || أن يحضر مفاتيحها إلى بيتها
+- buy a lamp || أن يشتري مصباحًا
+? Why does she ask about the soup? || لماذا تسأل عن الحساء؟
+- She doesn't like it. || لا يعجبها.
+- The doctor wants to know. || الطبيبة تريد أن تعرف.
+- She wants to make it for her sister. * || تريد أن تصنعه لأختها.
+~~~
+
+## قلها بصوتك: خذ دور كريم في اليوم الثاني
+
+قل الجمل وصوتك دافئ وبطيء. ثم تخيّل شخصًا **تعرفه أنت** مريضًا الآن، واتصل به في خيالك: تعاطف، وسؤال، وعرض، وأمنية.
+
+~~~speak
+m: Emma, you don't look well. What's wrong? || إيما، لا تبدين بخير. ما بكِ؟
+m: Oh no, you poor thing! Is it my cold? || يا إلهي، يا مسكينة! هل هو زكامي؟
+m: Don't worry about the meeting. I can go for you! || لا تقلقي بشأن الاجتماع. يمكنني أن أذهب بدلًا منك!
+m: Now go home and relax. I hope you feel better soon! || والآن اذهبي إلى البيت واستريحي. أتمنى أن تتحسني قريبًا!
+~~~
+
+## إملاء
+
+~~~dictate
+m: Not very well. I've got a bad cold.
+f: Oh dear, poor you! Does your throat hurt?
+f: Thirty-nine? You should see a doctor!
+f: Drink a lot of water and stay in bed. Get well soon!
+f: Yes, please. But I have a meeting at ten.
+~~~
+
+## من الشارع: كلام حقيقي
+
+~~~yt LAYbOaKn8DY CONVERSATION at the DOCTOR and HOSPITAL (Super Easy English 25)
+- **اعرف أولًا:** هذه من سلسلة [[Super Easy English]] البطيئة، فهي قريبة من مستواك. وستسمع كلمات طبية جديدة، ولا بأس إن فاتتك.
+- **قبل التشغيل:** اكتب ٥ كلمات للجسم و ٣ كلمات للمرض من هذه الوحدة.
+- **أثناء المشاهدة:** ضع علامة أمام كل كلمة تسمعها، واكتب أي سؤال يُطرح على المريض.
+- **بعد المشاهدة:** اختر جملة قالها المريض، ورد عليها أنت بالخطوات الثلاث: [[Oh dear! … Can I…? … Get well soon!]]
+~~~`,
+          deep: {
+            why: R`في مقياس Conversation من CEFR يستطيع طالب A1 أن «يسأل الناس عن حالهم ويتفاعل مع الأخبار». التفاعل هنا هو بالضبط الخطوة الأولى. وفي الامتحان، إذا قال لك الممتحن [[I don't feel well]]، فجملة تعاطف قبل السؤال تُظهر أنك تتفاعل معه.`,
+            how: R`اربط كل خبر بحجمه: صغير، متوسط، كبير. ثم اختر الجملة، وأضف خطوة ثانية وثالثة. وإذا ارتبكت فجملة واحدة تصلح لكل خبر سيئ ولكل شخص: [[I'm sorry to hear that.]]`,
+            when: R`بالهاتف والرسائل ووجهًا لوجه. في رسالة لزميل مريض ثلاث جمل تكفي: [[I'm sorry to hear you're ill. Don't worry about work. Get well soon!]] ومع من لا تعرفه جيدًا اترك [[poor you]].`,
+            mistakes: R`- [[What's wrong with you?]] قد تبدو هجومًا. الصواب [[What's wrong?]]
+- [[Oh dear]] لخبر وفاة: خفيفة جدًا.
+- [[You too!]] ردًا على [[Get well soon]].
+- [[Poor of you]]: لا [[of]]. وهي ليست عن المال هنا.
+- خمس نصائح متتالية دون كلمة تعاطف.`
+          },
+          try: R`فكّر في آخر شخص قال لك إنه مريض. ماذا قلت له بالعربية؟ اكتب الآن الرسالة نفسها بالإنجليزية في ٣ جمل: تعاطف، ثم عرض، ثم أمنية.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Small, medium or big? (صغير أم متوسط أم كبير؟)** اختر الرد: [[Oh dear! / You poor thing! / I'm so sorry to hear that.]] (١) [[My cat is dead.]] من زميل لا تعرفه جيدًا (٢) [[I haven't got my umbrella, and it's wet outside.]] (٣) [[I've got the flu, and I can't eat or sleep.]] من صديقتك`,
+              done: R`٣ إجابات، كل عبارة مرة`,
+              sol: R`**الإجابات:** (١) [[I'm so sorry to hear that.]] موت حيوان يعيش مع الأسرة خبر كبير هنا، ولا يُستهان به. (٢) [[Oh dear!]] إزعاج صغير. (٣) [[You poor thing!]] مرض متعب، وصديقة قريبة.` },
+            { lvl: 'سريع', t: R`**Put in order. (رتّب المحادثة)** (أ) [[Thanks. I hope so too.]] (ب) [[Oh no, poor you! Can I get you anything?]] (ج) [[I've got a bad cough.]] (د) [[No, thanks. I've got my medicine.]] (هـ) [[OK. I hope you feel better soon.]] (و) [[Hi, Ben. What's wrong?]]`,
+              done: R`٦ أسطر، تبدأ بسؤال وتنتهي بشكر`,
+              sol: R`**الترتيب:** و، ج، ب، د، هـ، أ.
+
+~~~en Mona=f Ben=m
+Mona: Hi, Ben. What's wrong? || مرحبًا يا بن. ما بك؟
+Ben: I've got a bad cough. || عندي سعال شديد.
+Mona: Oh no, poor you! Can I get you anything? || يا إلهي، مسكين! هل أحضر لك شيئًا؟
+Ben: No, thanks. I've got my medicine. || لا، شكرًا. عندي دوائي.
+Mona: OK. I hope you feel better soon. || حسنًا. أتمنى أن تتحسن قريبًا.
+Ben: Thanks. I hope so too. || شكرًا. أتمنى ذلك أيضًا.
+~~~` },
+            { lvl: 'تطبيق', t: R`**Complete with three steps. (أكمل بالخطوات الثلاث)** اكتب ردًا من ٣ جمل لكل خبر: (١) صديقك: [[I've got a headache, and I have an exam today.]] (٢) زميلتك: [[My back hurts, and I can't sit.]]`,
+              done: R`في كل رد: تعاطف، ثم سؤال أو نصيحة بـ [[should]]، ثم عرض أو أمنية`,
+              sol: R`~~~en
+Oh dear, poor you! Have you got any tablets? Would you like some water? || (١) يا للأسف، مسكين! هل عندك أقراص دواء؟ هل تود بعض الماء؟
+Oh no, you poor thing! You should see a doctor. Can I carry your bag? || (٢) يا إلهي، يا مسكينة! ينبغي أن تري طبيبًا. هل أحمل حقيبتك؟
+~~~
+
+**يصح أيضًا:** أي نصيحة وأي عرض مناسبين، بشرط أن يأتي التعاطف أولًا.` },
+            { lvl: 'تطبيق', t: R`**Correct the mistakes. (صحّح الأخطاء)** (١) [[Get well sooner!]] (٢) [[What's wrong with you?]] لزميلة حزينة (٣) [[I hope you to feel better.]] (٤) [[You should to stay in bed.]] (٥) [[A: Get well soon! B: You too!]]`,
+              done: R`٥ جمل صحيحة`,
+              sol: R`~~~en
+Get well soon! || (١) أتمنى لك الشفاء العاجل! (عبارة ثابتة)
+What's wrong? || (٢) ما بكِ؟ (بلا with you)
+I hope you feel better. || (٣) أتمنى أن تتحسن. (جملة عادية بعد hope)
+You should stay in bed. || (٤) ينبغي أن تبقى في السرير. (الفعل وحده بعد should)
+Thanks! || (٥) شكرًا! (الآخر ليس مريضًا)
+~~~` },
+            { lvl: 'تحدي', t: R`**Write a voice message and a reply. (اكتب رسالة صوتية وردًا)** مدربتك في الصالة الرياضية كسرت ذراعها. اكتب لها رسالة من ٥ جمل: تحية، وتعاطف مناسب، وسؤال، وعرض، وأمنية. ثم اكتب ردها في ٣ جمل.`,
+              done: R`التعاطف مناسب لخبر كبير، والعرض بـ [[can]] أو [[would you like]]، وردّها فيه شكر`,
+              sol: R`**نموذج:**
+
+~~~en You=m Trainer=f
+You: Hi, Anna. This is Omar. || مرحبًا يا آنا. أنا عمر.
+You: I'm so sorry to hear about your arm. || يؤسفني جدًا ما حدث لذراعك.
+You: Does it hurt a lot? || هل تؤلمك كثيرًا؟
+You: I can do your shopping this week. || يمكنني أن أقوم بالتسوق لك هذا الأسبوع.
+You: Get well soon! || أتمنى لك الشفاء العاجل!
+Trainer: Thank you, Omar. That's very kind of you. || شكرًا يا عمر. هذا لطف كبير منك.
+Trainer: It hurts at night, but I'm OK. || تؤلمني في الليل، لكنني بخير.
+Trainer: And I'd love some help with the shopping! || وسأكون سعيدة ببعض المساعدة في التسوق!
+~~~
+
+**قيّم نفسك من ٥:** (١) لم تكتفِ بـ [[Oh dear]] أو [[Poor you]] لذراع مكسورة. (٢) [[Get well soon]] في الآخر. (٣) العرض محدد: ماذا ستفعل؟ (٤) ردّها ليس [[You too]]. (٥) قرأت الرسالة بصوت دافئ.` },
+          ],
+          ref: [
+            { t: "CEFR Companion Volume 2020: Conversation، يتفاعل مع الأخبار في A1 (ص ٧٣–٧٤)", url: "https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4" },
+            { t: "Cambridge Dictionary: poor (you poor thing)", url: "https://dictionary.cambridge.org/dictionary/english/poor" },
+            { t: "Cambridge Grammar: Oh (Oh dear, Oh no)", url: "https://dictionary.cambridge.org/grammar/british-grammar/oh" },
+          ]
         },
         {
           cmd: "Exam: at the doctor's",

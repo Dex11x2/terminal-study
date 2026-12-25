@@ -5,7 +5,7 @@ MORE("ena1", [
       l: 2,
       n: R`تصف بيتك غرفةً غرفة، وتقول أين يوجد كل شيء فيه، وتبحث عن شقة وتسأل عنها، وتبلّغ عن شيء معطّل، وتتكلم عن منطقتك. وفي منتصف الوحدة أهم زمن بعد المضارع البسيط: [[I'm cooking]] = أطبخ الآن، والفرق بينه وبين [[I cook]].`,
       goal: [R`أن تصف بيتك وغرفة منه لشخص لم يرها من قبل`, R`أن تقول مكان أي شيء بـ ٩ كلمات مكان، وتجده عندما يصفه لك شخص`, R`أن تقرأ إعلان شقة، وتسأل عنها، وتقول لماذا تريدها وإلى متى`, R`أن تبلّغ عن شيء معطّل وتطلب إصلاحه في رسالة من ٤ أسطر`, R`أن تقول ما يحدث الآن، وتفرّق بينه وبين ما يحدث كل يوم`, R`أن تصف منطقتك: القريب والبعيد، والمدينة والريف`, R`أن تقارن بين صورتين وتجد ما يتشابه وما يختلف كما في الامتحان`],
-      time: "نحو ١١ ساعة: ساعة وربع لكل درس (ودرس present continuous ساعتان)، والباقي للمشاريع",
+      time: "نحو ١٢ ساعة: ساعة وربع لكل درس (ودرس present continuous ساعتان)، والباقي للمشاريع",
       pre: ["ena1/There's some milk in the fridge", "ena1/Do you work on Fridays?", "ena1/Can I try it on?"],
       projects: [
         { lvl: 'صغير', t: R`رسم بيتك بالأسماء`, what: R`ارسم بيتك من أعلى (خطوط فقط)، واكتب اسم كل غرفة بالإنجليزية، وداخل كل غرفة اسم قطعتين من الأثاث على الأقل. وتحت الرسم ٦ جمل: عدد الغرف والطابق، و ٣ جمل عن المكان، وجملة ترتيب بـ [[first]] أو [[last]]، والغرفة المفضلة ولماذا.`,
@@ -3199,6 +3199,291 @@ Omar: Omar || عمر
             { t: "Cambridge Grammar: Far", url: "https://dictionary.cambridge.org/grammar/british-grammar/far" },
             { t: "Cambridge Grammar: At, on and in (place)", url: "https://dictionary.cambridge.org/grammar/british-grammar/in-on-at-place" },
             { t: "Functions and Notions A1 (Breakthrough): environment (town, country)، و location، و distance", url: "https://qualifications.pearson.com/content/dam/pdf/pearson-test-of-english/pte-general-guides/pte-gen-functions-notions-a1.pdf" },
+          ]
+        },
+        {
+          cmd: "Real talk: Make yourself at home",
+          title: "محادثة حقيقية: لغة الضيف والمضيف",
+          pre: ["ena1/Would you like some cake?", "ena1/Is the flat still free?", "ena1/I'm cooking dinner"],
+          desc: R`محادثة طويلة في شقة: ميا تأتي لترى الغرفة الخالية، وسلمى تستقبلها، وتأخذها في جولة، ثم تفتحان باب الغرفة… فتجدان مفاجأة في السرير.
+
+ومهارة الدرس: كيف تستقبل ضيفًا بالإنجليزية من الباب إلى الكرسي، وماذا يقول الضيف في المقابل.`,
+          teach: R`## الموقف
+
+في هذه الوحدة سألت ميا سلمى عن غرفة في شقتها، وقالت سلمى: [[Come this evening to see it.]] والآن المساء، والباب يُطرق. بعد هذا الدرس تستطيع أن تستقبل ضيفًا، وتريه بيتك، وتجعله يرتاح، وتعرف ماذا تقول حين تكون أنت الضيف.
+
+## استمع (١): جولة في الشقة
+
+استمع دون الترجمة، وارسم مربعًا صغيرًا لكل غرفة تسمع اسمها.
+
+~~~en Salma=f Mia=f Adam=m
+Salma: Hi, Mia! Come in! Let me take your coat. || مرحبًا يا ميا! ادخلي! دعيني آخذ معطفك.
+Mia: Thank you. These flowers are for you. || شكرًا. هذه الأزهار لكِ.
+Salma: Oh, they're beautiful! Sorry, the floor is wet. I'm still cleaning! || آه، إنها جميلة! آسفة، الأرض مبللة. ما زلت أنظّف!
+Mia: No problem. What a lovely flat! || لا مشكلة. ما أجملها من شقة!
+Salma: Thank you! Let me show you round. This way, please. || شكرًا! دعيني آخذك في جولة. من هنا من فضلك.
+Mia: Is this the living room? I love the green sofa! || هل هذه غرفة المعيشة؟ أحب الأريكة الخضراء!
+Salma: Me too. And this is the kitchen. It's small, but it's got everything. || وأنا أيضًا. وهذا هو المطبخ. إنه صغير، لكن فيه كل شيء.
+Mia: Is that a washing machine? Great! || هل تلك غسالة؟ رائع!
+Salma: Would you like something to drink? Tea? Juice? || هل تودّين شيئًا تشربينه؟ شاي؟ عصير؟
+Mia: Tea, please. Can I see the bedroom first? || شاي من فضلك. هل يمكنني أن أرى غرفة النوم أولًا؟
+Salma: Of course! It's the last door on the left. || طبعًا! إنها آخر باب على اليسار.
+~~~
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? Salma says: "Let me take your coat." What does she do? || ماذا ستفعل سلمى بالمعطف؟
+- She puts it in a good place for Mia. *
+- She wants it for herself.
+- She sends it to Mia's house.
+> عرض لطيف عند الباب: تأخذ المعطف وتعلّقه. جوابه [[Thank you]].
+? "Let me show you round" means: || ما معنى هذه العبارة؟
+- The table is round.
+- I can show you all the rooms. *
+- Please go home.
+> [[show you round]] = آخذك في جولة. وتسمع أيضًا [[show you around]] بالمعنى نفسه، وهي المعتادة في أمريكا.
+~~~
+
+## استمع (٢): من هذا؟
+
+~~~en Salma=f Mia=f Adam=m
+Mia: It's very dark in here. Where's the switch? || المكان مظلم جدًا هنا. أين مفتاح الضوء؟
+Salma: It's on the wall, behind the door. || على الحائط، خلف الباب.
+Mia: OK. Oh! Salma, there's a man in the bed! || حسنًا. آه! سلمى، هناك رجل في السرير!
+Salma: Adam! What are you doing here? || آدم! ماذا تفعل هنا؟
+Adam: I'm sleeping. What time is it? || أنا نائم. كم الساعة؟
+Salma: It's six in the evening! Mia, this is my brother, Adam. || إنها السادسة مساءً! ميا، هذا أخي آدم.
+Adam: Oh, hello. Nice to meet you. Sorry about the bed! || آه، مرحبًا. سعيد بلقائك. آسف بشأن السرير!
+Mia: That's OK. Nice to meet you too. || لا بأس. سعيدة بلقائك أيضًا.
+Salma: Mia, come and sit down. Make yourself at home. Your tea is ready. || ميا، تعالي واجلسي. البيت بيتك. الشاي جاهز.
+Mia: Thank you. I love the room! But does your brother come with it? || شكرًا. أحب الغرفة! لكن هل يأتي أخوك معها؟
+Salma: No, he doesn't! His train is at eight! || لا! قطاره في الثامنة!
+~~~
+
+**لماذا جملة ميا الأخيرة مضحكة؟** نقول عن الأثاث: [[Does the bed come with the room?]] أي: هل السرير جزء من الغرفة حين أستأجرها؟ وضعت ميا كلمة [[your brother]] مكان [[the bed]]. مزحة خفيفة كهذه تقول: أنا مرتاحة هنا.
+
+## هل فهمت القصة؟
+
+~~~hear Salma=f Mia=f Adam=m
+Mia: Tea, please. Can I see the bedroom first? || شاي من فضلك. هل يمكنني أن أرى غرفة النوم أولًا؟
+? Why is Mia in Salma's flat? || لماذا ميا في شقة سلمى؟
+- She's cleaning it. || إنها تنظفها.
+- She wants to live there. * || تريد أن تسكن فيها.
+- She's Adam's wife. || إنها زوجة آدم.
+
+Salma: Me too. And this is the kitchen. It's small, but it's got everything. || وأنا أيضًا. وهذا هو المطبخ. إنه صغير، لكن فيه كل شيء.
+? What's the kitchen like? || كيف المطبخ؟
+- big and modern || كبير وحديث
+- small and old || صغير وقديم
+- small, but with everything you need * || صغير، لكن فيه كل ما تحتاج إليه
+
+Salma: It's on the wall, behind the door. || على الحائط، خلف الباب.
+? What's behind the door? || ماذا خلف الباب؟
+- the switch * || مفتاح الضوء
+- Mia's coat || معطف ميا
+- the bed || السرير
+
+Salma: No, he doesn't! His train is at eight! || لا! قطاره في الثامنة!
+? It's six o'clock now. When is Adam's train? || الساعة الآن السادسة. متى قطار آدم؟
+- now || الآن
+- in two hours * || بعد ساعتين
+- tomorrow || غدًا
+~~~
+
+## المهارة: من الباب إلى الكرسي
+
+الاستقبال في الإنجليزية له ترتيب ثابت تقريبًا. احفظ جملة لكل خطوة:
+
+| الخطوة | المضيف يقول | الضيف يرد |
+|---|---|---|
+| ١. الباب | [[Come in!]] | [[Thank you for inviting me.]] |
+| ٢. المعطف | [[Let me take your coat.]] | [[Thank you.]] |
+| ٣. الهدية | [[Oh, they're beautiful!]] | [[These are for you.]] |
+| ٤. الجولة | [[Let me show you round. This way, please.]] | [[What a lovely flat!]] |
+| ٥. الجلوس | [[Sit down. Make yourself at home.]] | [[Thank you. That's very kind.]] |
+| ٦. الشراب | [[Would you like something to drink?]] | [[Yes, please. / No, thanks. I'm fine.]] |
+
+**من الرسمي إلى الودود:**
+
+| مع من | قل |
+|---|---|
+| عميل في مكتبك | [[Good morning. Please come in and sit down. Can I take your coat?]] |
+| ضيف في بيتك | [[Come in! Let me take your coat. Make yourself at home.]] |
+| صديق قريب | [[Hi! Come in! Tea or coffee?]] |
+
+وثلاثة أسئلة يحتاج إليها كل ضيف:
+
+- [[Can I use the bathroom, please?]] لا تفتح الأبواب وحدك.
+- [[Where can I put my shoes?]] بعض البيوت البريطانية بلا أحذية وبعضها لا. السؤال يحل المشكلة.
+- [[Can I help you with that?]] حين ترى المضيف يحمل الصحون.
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? Your friend is at your door. It's cold outside. "___" || صديقك عند بابك، والجو بارد.
+- Enter the house!
+- Make yourself at home, please go.
+- Come in! Let me take your coat. *
+> [[Enter]] كلمة لافتات وحواسيب، لا كلمة ترحيب. الترحيب هو [[Come in!]]
+? You're a guest. You need the toilet. "___" || أنت ضيف وتحتاج إلى الحمام.
+- Where's your toilet? I need it.
+- Can I use the bathroom, please? *
+- Let me show you round.
+> سؤال بـ [[can I]] و [[please]]. الأولى مفهومة، لكنها مباشرة أكثر من اللازم.
+? "Make yourself at home." What's a good answer? || قالها لك المضيف. بماذا ترد؟
+- Thank you. That's very kind. *
+- No, this is your home.
+- OK. I'm going home now.
+> المعنى: ارتح كأنك في بيتك. والجواب شكر بسيط.
+~~~
+
+## كلمات جديدة
+
+~~~words في بيت مضيفك
+a host, hosts | مضيف | The host opens the door and says "Come in!" | يفتح المضيف الباب ويقول: «ادخل!»
+make yourself at home | البيت بيتك، ارتح كأنك في بيتك | Sit down and make yourself at home. | اجلس، والبيت بيتك.
+show someone round | يأخذ شخصًا في جولة بالمكان | Can you show me round the house? | هل يمكنك أن تأخذني في جولة بالبيت؟
+this way | من هنا | The kitchen is this way. | المطبخ من هنا.
+~~~
+
+## النغمة
+
+- **[[What a lovely flat! ↘]]** ابدأ عاليًا عند [[love]] ثم انزل بقوة. المديح بصوت مسطّح يبدو مجاملة باردة.
+- **[[Come in! ↘]]** الضغط على [[in]]، لا على [[come]].
+- **[[Make yourself at home]]** الضغط على [[home]]، و [[at]] ضعيفة: /ət/.
+- **[[This way, please ↗]]** مع إشارة من يدك. الكلمة واليد معًا.
+
+## مقارنة بالعربية، والأخطاء الشائعة
+
+- **«البيت بيتك»:** لا تترجمها [[My house is your house]]. الجملة مفهومة، لكن العبارة المعتادة [[Make yourself at home]].
+- **[[Welcome]] و [[You're welcome]]:** الأولى ترحيب عند الباب، والثانية رد على [[Thank you]]. خطأ شائع جدًا أن تقول للضيف [[You're welcome!]]
+- **العرض مرة واحدة:** رأيت في درس الكعك أن الضيف البريطاني إذا قال [[No, thanks]] فهو يقصدها. لا تضع الطعام في طبقه بعدها.
+- **«ما شاء الله، بكم الإيجار؟»:** السؤال عن الثمن في أول زيارة محرج في بريطانيا. امدح الشيء فقط: [[I love the green sofa!]]
+- **[[What a lovely flat]]:** لا تنسَ [[a]] مع المفرد: [[What lovely flat]] خطأ. ومع الجمع بلا [[a]]: [[What lovely flowers!]]
+
+~~~fill Complete the sentences. (أكمل الجمل)
+Come in! Let me [take] your coat. It's wet! || ادخل! دعني آخذ معطفك. إنه مبلل!
+What [a] beautiful garden! || ما أجملها من حديقة!
+Please sit down and make [yourself] at home. || تفضّل بالجلوس، والبيت بيتك.
+~~~
+
+~~~order Put the words in order. (رتّب الكلمات)
+Let / me / show / you / round / the / house || دعني آخذك في جولة بالبيت
+What / lovely / flowers / these / are! || ما أجمل هذه الأزهار!
+~~~
+
+## اقرأ: رسالة ميا إلى أمها
+
+~~~read Mia's message to her mum
+Hi Mum! I'm in my new room! || مرحبًا يا أمي! أنا في غرفتي الجديدة!
+It's small, but it's got a big window, and I can see the park. || إنها صغيرة، لكن فيها نافذة كبيرة، وأستطيع أن أرى الحديقة العامة.
+Salma is a very kind host. She's cooking dinner now, and I'm putting my clothes in the wardrobe. || سلمى مضيفة لطيفة جدًا. إنها تطبخ العشاء الآن، وأنا أضع ملابسي في خزانة الملابس.
+There's only one problem: her brother's things are still here! || هناك مشكلة واحدة فقط: أغراض أخيها ما زالت هنا!
+His boots are under my bed, and his coat is behind the door. || حذاؤه الطويل تحت سريري، ومعطفه خلف الباب.
+Do you want to come on Sunday? I can show you round! || هل تريدين أن تأتي يوم الأحد؟ يمكنني أن آخذك في جولة!
+Love, Mia || مع حبي، ميا
+? What can Mia see from her window? || ماذا ترى ميا من نافذتها؟
+- the street || الشارع
+- a river || نهرًا
+- the park * || الحديقة العامة
+? What is Mia doing now? || ماذا تفعل ميا الآن؟
+- She's cooking. || إنها تطبخ.
+- She's putting her clothes in the wardrobe. * || تضع ملابسها في خزانة الملابس.
+- She's looking for her boots. || تبحث عن حذائها الطويل.
+? What does Mia ask her mum? || ماذا تطلب ميا من أمها؟
+- to come and see the flat * || أن تأتي وترى الشقة
+- to bring her a coat || أن تحضر لها معطفًا
+- to call Salma || أن تتصل بسلمى
+~~~
+
+## قلها بصوتك: خذ دور سلمى
+
+قف عند باب غرفتك فعلًا، وتخيّل ضيفًا أمامك. قل الجمل وأنت **تتحرك**: افتح الباب، وخذ المعطف، وأشر بيدك. ثم خذه في جولة **ببيتك أنت**، بثلاث جمل من عندك.
+
+~~~speak
+f: Hi, Mia! Come in! Let me take your coat. || مرحبًا يا ميا! ادخلي! دعيني آخذ معطفك.
+f: Thank you! Let me show you round. This way, please. || شكرًا! دعيني آخذك في جولة. من هنا من فضلك.
+f: Would you like something to drink? Tea? Juice? || هل تودّين شيئًا تشربينه؟ شاي؟ عصير؟
+f: Mia, come and sit down. Make yourself at home. Your tea is ready. || ميا، تعالي واجلسي. البيت بيتك. الشاي جاهز.
+~~~
+
+## إملاء
+
+~~~dictate
+f: No problem. What a lovely flat!
+f: Is this the living room? I love the green sofa!
+f: It's very dark in here. Where's the switch?
+m: Oh, hello. Nice to meet you. Sorry about the bed!
+f: That's OK. Nice to meet you too.
+~~~
+
+## من الشارع: كلام حقيقي
+
+~~~yt BRdTUrxiXKs Things and rooms in a house (Super Easy English 2, Easy Languages)
+- **اعرف أولًا:** هذه من سلسلة [[Super Easy English]]، وهي أبطأ من مقابلات الشارع، فهي مناسبة لك. إذا فاتتك كلمة فأكمل ولا توقف الفيديو.
+- **قبل التشغيل:** ارسم بيتًا من ٤ غرف، واكتب في كل غرفة شيئين تعرف اسميهما.
+- **أثناء المشاهدة:** أضف إلى الرسم كل شيء تسمع اسمه.
+- **بعد المشاهدة:** استخدم رسمك وخذ ضيفًا خياليًا في جولة: [[This is the… There's a… Let me show you…]]
+~~~`,
+          deep: {
+            why: R`الكلمات القليلة عند الباب تصنع الانطباع الأول، وهي نفسها تقريبًا في كل بيت، فتحفظها مرة وتستخدمها دائمًا. ومعيار CEFR يطلب في A1 «أبسط صيغ الأدب اليومية»: التحية والوداع والتعارف والشكر، ويضع تقديم الدعوات والاعتذارات والرد عليها في A2. هذا الدرس يعطيك الثانية عبارات جاهزة.`,
+            how: R`احفظ الترتيب لا الجمل: باب، معطف، هدية، جولة، جلوس، شراب. لكل خطوة جملة واحدة. وإذا نسيت جملة، فالإشارة باليد مع [[Please]] تكفي.`,
+            when: R`في بيتك، وفي المكتب أيضًا: [[Come in. Please sit down.]] تصلح لزميل أو عميل. أما [[Make yourself at home]] فللبيت وللأماكن الودودة، لا لغرفة مقابلة رسمية.`,
+            mistakes: R`- [[Enter!]] مكان [[Come in!]]
+- [[You're welcome!]] للضيف عند الباب. الصواب [[Welcome!]]
+- [[Make yourself in home]]: حرف الجر [[at]].
+- [[Let me to show you]]: لا [[to]] بعد [[let me]].
+- الصمت حين ترى البيت: قل شيئًا جميلًا واحدًا على الأقل. الصمت هنا يُفهم «لم يعجبني».`
+          },
+          try: R`في المرة القادمة التي يزورك فيها أحد، سمِّ في سرّك كل خطوة بالإنجليزية: [[Come in. Let me take your… This way. Sit down.]] ست جمل، ودقيقة واحدة.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Put in order. (رتّب ما يقوله المضيف)** (أ) [[Would you like something to drink?]] (ب) [[Come in!]] (ج) [[Let me show you round.]] (د) [[Let me take your coat.]] (هـ) [[Sit down and make yourself at home.]]`,
+              done: R`الترتيب يبدأ عند الباب وينتهي بالشراب`,
+              sol: R`**الترتيب:** ب، د، ج، هـ، أ.
+
+الباب أولًا، ثم المعطف، ثم الجولة، ثم الجلوس، ثم الشراب. وقد يسبق الشراب الجولة كما فعلت سلمى، وهذا طبيعي أيضًا: المهم أن يأتي المعطف قبل الجلوس.` },
+            { lvl: 'سريع', t: R`**Host or guest? (المضيف أم الضيف؟)** من يقول كل جملة؟ (١) [[These flowers are for you.]] (٢) [[This way, please.]] (٣) [[What a lovely kitchen!]] (٤) [[Where can I put my shoes?]] (٥) [[Your tea is ready.]]`,
+              done: R`٥ إجابات`,
+              sol: R`**الإجابات:** (١) الضيف: يعطي الهدية. (٢) المضيف: يقود الجولة. (٣) الضيف: يمدح. (٤) الضيف: يسأل عن نظام البيت. (٥) المضيف: يقدّم الشراب.` },
+            { lvl: 'تطبيق', t: R`**Complete the conversation. (أكمل المحادثة)** اختر من الصندوق: [[take / way / What a / make / round]]. [[A: Come in! Let me ___ your coat. B: Thanks. ___ beautiful house! A: Thank you. Let me show you ___. This ___, please. B: Is this the garden? It's lovely! A: Sit down and ___ yourself at home.]]`,
+              done: R`كل كلمة مرة واحدة`,
+              sol: R`~~~en Host=m Guest=f
+Host: Come in! Let me take your coat. || ادخلي! دعيني آخذ معطفك.
+Guest: Thanks. What a beautiful house! || شكرًا. ما أجمله من بيت!
+Host: Thank you. Let me show you round. This way, please. || شكرًا. دعيني آخذك في جولة. من هنا من فضلك.
+Guest: Is this the garden? It's lovely! || هل هذه الحديقة؟ إنها جميلة!
+Host: Sit down and make yourself at home. || اجلسي، والبيت بيتك.
+~~~` },
+            { lvl: 'تطبيق', t: R`**Translate. (ترجم المعنى، لا الكلمات)** (١) تفضّل بالدخول! (٢) البيت بيتك. (٣) ما أجملها من غرفة! (٤) أحضرت هذه الحلويات لكم. (ابدأ بـ [[These sweets…]]) (٥) هل يمكنني استخدام الحمام؟`,
+              done: R`٥ جمل، ولا ترجمة حرفية في (١) و (٢)`,
+              sol: R`~~~en
+Come in! || (١) تفضّل بالدخول! (لا Enter)
+Make yourself at home. || (٢) البيت بيتك. (عبارة ثابتة)
+What a lovely room! || (٣) ما أجملها من غرفة! (لا تنسَ a)
+These sweets are for you. || (٤) هذه الحلويات لكم. (المعنى نفسه بلا فعل «أحضر»)
+Can I use the bathroom, please? || (٥) هل يمكنني استخدام الحمام من فضلك؟
+~~~` },
+            { lvl: 'تحدي', t: R`**Write a conversation. (اكتب محادثة)** صديق إنجليزي يزور بيتك أول مرة. اكتب ١٠ أسطر أو أكثر: الباب، وهدية، وجولة في غرفتين **من بيتك الحقيقي** (بـ [[there's]] أو [[it's got]])، وشيء يحدث الآن في البيت (بـ [[-ing]])، والشراب.`,
+              done: R`٤ من جمل المضيف، ومديحان من الضيف أحدهما بـ [[What a…!]]، وجملة واحدة بالمضارع المستمر`,
+              sol: R`**نموذج:**
+
+~~~en Hassan=m Lucy=f
+Hassan: Hello, Lucy! Come in! || مرحبًا يا لوسي! ادخلي!
+Lucy: Thank you for inviting me. These sweets are for you. || شكرًا على دعوتك. هذه الحلويات لك.
+Hassan: Oh, that's very kind! Let me take your coat. || آه، هذا لطف كبير! دعيني آخذ معطفك.
+Lucy: Thanks. Where can I put my shoes? || شكرًا. أين أضع حذائي؟
+Hassan: Here, next to the door. Let me show you round. || هنا، بجانب الباب. دعيني آخذك في جولة.
+Lucy: What a beautiful living room! || ما أجملها من غرفة معيشة!
+Hassan: Thank you. This is the kitchen. My mother is making soup. || شكرًا. هذا هو المطبخ. أمي تُعدّ الحساء.
+Lucy: It smells delicious! || رائحته لذيذة!
+Hassan: Please sit down and make yourself at home. Would you like some tea? || تفضّلي بالجلوس، والبيت بيتك. هل تودّين بعض الشاي؟
+Lucy: Yes, please. With one sugar. || نعم من فضلك. بملعقة سكر واحدة.
+~~~
+
+**قيّم نفسك من ٥:** (١) [[Come in]] لا [[Enter]]. (٢) المديح فيه [[a]] مع المفرد. (٣) المضارع المستمر كامل: [[is making]]. (٤) العرض بـ [[Would you like…?]] (٥) قلت المحادثة وأنت تتحرك في البيت.` },
+          ],
+          ref: [
+            { t: "Cambridge Dictionary: make yourself at home", url: "https://dictionary.cambridge.org/dictionary/english/make-at-home" },
+            { t: "Cambridge Grammar: Exclamations (What a …!)", url: "https://dictionary.cambridge.org/grammar/british-grammar/exclamations" },
+            { t: "Cambridge Grammar: Offers", url: "https://dictionary.cambridge.org/grammar/british-grammar/offers" },
+            { t: "CEFR Companion Volume 2020: مقياس Conversation (ص ٧٣–٧٤)", url: "https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4" },
           ]
         },
         {

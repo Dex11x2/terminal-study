@@ -5,7 +5,7 @@ MORE("ena1", [
       l: 1,
       n: R`تقول ما تحبه وما لا تحبه، وتكتب قائمة المشتريات، وتطلب في المقهى والمطعم بأدب، وتدعو شخصًا إلى العشاء وتردّ على دعوته. وفي هذه الوحدة فرق لا يوجد بالشكل نفسه في العربية: ما يُعدّ وما لا يُعدّ.`,
       goal: [R`أن تقول رأيك في أي طعام، من [[I love]] إلى [[I don't like it very much]]`, R`أن تقول ما يوجد وما لا يوجد بـ [[there is / there are]] و [[some / any]]`, R`أن تسأل عن الكمية بـ [[how much / how many]]، وتطلب بالكيلو والزجاجة والقطعة`, R`أن تطلب في المقهى والمطعم بـ [[Can I have]] و [[I'd like]] و [[Could we]]، وتفهم أسئلة النادل`, R`أن تشتكي بأدب عندما يكون الطعام باردًا أو غير ما طلبت`, R`أن تدعو وتقبل وترفض، وتستخدم [[me, him, her, us, them]] بشكل صحيح`, R`أن تؤدّي role play كاملًا ببطاقة في دقيقة ونصف`],
-      time: "نحو ١٠ ساعات: ساعة وربع لكل درس، والباقي للمشاريع",
+      time: "نحو ١١ ساعة: ساعة وربع لكل درس، والباقي للمشاريع",
       pre: ["ena1/Do you work on Fridays?", "ena1/Is this your bag?"],
       projects: [
         { lvl: 'صغير', t: R`قائمة طعام بالإنجليزية`, what: R`اصنع قائمة طعام لمطعم متخيَّل يقدّم طعامًا مصريًا للسياح: مقبّلان، وثلاثة أطباق رئيسية، وصنفان من الحلوى، وثلاثة مشروبات، مع أسعارها. وتحت كل طبق مصري سطر بالإنجليزية يقول ما فيه.`,
@@ -2610,6 +2610,284 @@ m: Happy birthday! Are you free on Saturday? || عيد ميلاد سعيد! هل
             { t: "Cambridge Grammar: Offers", url: "https://dictionary.cambridge.org/grammar/british-grammar/offers" },
             { t: "Cambridge Grammar: Invitations", url: "https://dictionary.cambridge.org/grammar/british-grammar/invitations" },
             { t: "Cambridge Grammar: Pronouns, personal (I, me, you, him, it, they)", url: "https://dictionary.cambridge.org/grammar/british-grammar/pronouns-personal-i-me-you-him-it-they-etc" },
+          ]
+        },
+        {
+          cmd: "Real talk: Could I have a tea, please?",
+          title: "محادثة حقيقية: كيف تبدو مهذبًا",
+          pre: ["ena1/Can I have a coffee, please?", "ena1/Could we have the bill, please?", "ena1/Would you like some cake?"],
+          desc: R`محادثة طويلة في مطعم: سلمى تطلب بجملة صحيحة تمامًا، ومع ذلك يتغيّر وجه النادل. تشرح لها لوسي السبب، وتتغيّر الوجبة كلها.
+
+ومهارة الدرس: الأدب في الإنجليزية ليس كلمة واحدة، بل ثلاثة أشياء معًا: [[could]] مكان [[I want]]، و [[please]]، و**نغمة الصوت**.`,
+          teach: R`## الموقف
+
+سلمى ولوسي في مطعم صغير. سلمى تعرف كل الكلمات: الشاي، والدجاج، والحساب. لكنها تترجم من العربية مباشرة: «أريد شايًا». في العربية هذه جملة عادية. فماذا يسمع النادل البريطاني؟ بعد هذا الدرس تستطيع أن تطلب، وتشتكي من طبق خطأ، وتشكر، دون أن تبدو جافًا.
+
+## استمع (١): جملة صحيحة ووجه حزين
+
+استمع مرة دون الترجمة. جملتان تطلبان مشروبًا: ما الفرق بينهما؟
+
+~~~en Waiter=m Salma=f Lucy=f
+Waiter: Good afternoon! What would you like to drink? || مساء الخير! ماذا تودّان أن تشربا؟
+Salma: I want a tea. || أريد شايًا.
+Waiter: A tea. OK. And for you, madam? || شاي. حسنًا. وأنتِ يا سيدتي؟
+Lucy: Could I have a lemonade, please? || هل يمكنني الحصول على ليموناضة من فضلك؟
+Waiter: Of course! Would you like some ice in it? || طبعًا! هل تودّين بعض الثلج فيها؟
+Lucy: Yes, please. Thank you very much. || نعم من فضلك. شكرًا جزيلًا.
+Salma: Lucy, he's very friendly with you, but not with me. Why? || لوسي، إنه ودود جدًا معكِ، لكن ليس معي. لماذا؟
+Lucy: Because "I want" isn't very polite here. || لأن «أريد» ليست مهذبة جدًا هنا.
+Salma: Really? But it's correct! || حقًا؟ لكنها صحيحة!
+Lucy: Yes, it is. But say "Could I have a tea, please?" And smile! || نعم، صحيحة. لكن قولي: «هل يمكنني الحصول على شاي من فضلك؟» وابتسمي!
+Salma: Could I have a tea, please? || هل يمكنني الحصول على شاي من فضلك؟
+Lucy: Perfect! || ممتاز!
+~~~
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? Salma says: "I want a tea." What's the problem? || ما المشكلة في جملة سلمى؟
+- The grammar is wrong.
+- It isn't polite. *
+- The waiter doesn't have any tea.
+> قالت لوسي: [[Because "I want" isn't very polite here.]] القواعد صحيحة، والمشكلة في الأدب.
+? Lucy says "Yes, please", not only "Yes". Why? || لماذا لم تقل لوسي [[Yes]] وحدها؟
+- She doesn't want any ice.
+- She's angry.
+- "Yes" with no "please" isn't friendly. *
+> عندما يعرض عليك أحد شيئًا، فالجواب [[Yes, please]] أو [[No, thank you]].
+~~~
+
+## استمع (٢): الطبق الخطأ
+
+~~~en Waiter=m Salma=f Lucy=f
+Waiter: Here are your drinks. Are you ready to order? || تفضّلا المشروبين. هل أنتما مستعدتان للطلب؟
+Salma: Yes. Could I have the chicken and rice, please? || نعم. هل يمكنني الحصول على الدجاج والأرز من فضلك؟
+Waiter: Of course! And for you? || طبعًا! وأنتِ؟
+Lucy: I'd like the tomato soup, please. || أودّ حساء الطماطم من فضلك.
+Waiter: Here you are: the soup for you, and the fish for you. || تفضّلا: الحساء لكِ، والسمك لكِ.
+Salma: Excuse me. I'm sorry, but this is fish. Could I have the chicken, please? || عفوًا. أنا آسفة، لكن هذا سمك. هل يمكنني الحصول على الدجاج من فضلك؟
+Waiter: Oh, I'm so sorry! One minute, please. || آه، أنا آسف جدًا! دقيقة واحدة من فضلك.
+Lucy: Very good, Salma! Very polite! || جيد جدًا يا سلمى! مهذبة جدًا!
+Waiter: Here's your chicken, madam. And this chocolate cake is for you, from us. || تفضّلي الدجاج يا سيدتي. وكعكة الشوكولاتة هذه لكِ، هدية منّا.
+Salma: For me? Thank you! That's very kind of you! || لي أنا؟ شكرًا! هذا لطف كبير منك!
+Lucy: Excuse me! Could I have some cake too, please? || عفوًا! هل يمكنني الحصول على بعض الكعك أنا أيضًا من فضلك؟
+~~~
+
+في أول المحادثة كانت سلمى تقول [[I want]]، وفي آخرها صارت تقول [[Excuse me. I'm sorry, but… Could I…, please?]]. لم تتعلم كلمة جديدة واحدة، بل رتّبت ما تعرفه.
+
+## هل فهمت القصة؟
+
+~~~hear Waiter=m Salma=f Lucy=f
+Salma: Really? But it's correct! || حقًا؟ لكنها صحيحة!
+? What does Salma learn at the restaurant? || ماذا تتعلم سلمى في المطعم؟
+- the names of drinks || أسماء المشروبات
+- polite English * || الإنجليزية المهذبة
+- how to cook chicken || طبخ الدجاج
+
+Lucy: Could I have a lemonade, please? || هل يمكنني الحصول على ليموناضة من فضلك؟
+? What does Lucy drink? || ماذا تشرب لوسي؟
+- tea || الشاي
+- coffee || القهوة
+- lemonade * || الليموناضة
+
+Salma: Excuse me. I'm sorry, but this is fish. Could I have the chicken, please? || عفوًا. أنا آسفة، لكن هذا سمك. هل يمكنني الحصول على الدجاج من فضلك؟
+? What's wrong with Salma's meal? || ما المشكلة في وجبة سلمى؟
+- It's the wrong dish. * || إنها طبق خطأ.
+- It's cold. || إنها باردة.
+- It's too small. || إنها صغيرة أكثر من اللازم.
+
+Waiter: Here's your chicken, madam. And this chocolate cake is for you, from us. || تفضّلي الدجاج يا سيدتي. وكعكة الشوكولاتة هذه لكِ، هدية منّا.
+? Who is the cake from? || ممّن الكعكة؟
+- from Lucy || من لوسي
+- from the restaurant * || من المطعم
+- from Salma's family || من عائلة سلمى
+~~~
+
+## المهارة: سلّم الأدب
+
+الطلب نفسه على خمس درجات. كلها صحيحة لغويًا:
+
+| من الأكثر أدبًا إلى الأقل | متى |
+|---|---|
+| [[Could I have a tea, please?]] | تصلح دائمًا: مطعم، أو عمل، أو شخص لا تعرفه |
+| [[I'd like a tea, please.]] | مهذبة، وفيها قرار: في الطلبات والحجز |
+| [[Can I have a tea, please?]] | عادية ولطيفة: مقهى، أو زملاء |
+| [[A tea, please.]] | مقبولة إذا كان خلفك صف طويل |
+| [[I want a tea.]] | لا تقلها لنادل. قد تصلح داخل البيت |
+
+**لماذا؟** [[I want]] تتحدث عن **رغبتك** فقط، فتبدو أمرًا. أما [[Could I…?]] فتسأل الآخر: «هل هذا ممكن؟»، وتترك له أن يقول نعم. هذا السؤال هو الأدب نفسه.
+
+وإذا كانت هناك مشكلة، فاستخدم ثلاث وسائد قبل الطلب:
+
+| الوسادة | المثال |
+|---|---|
+| ١. تنبيه لطيف | [[Excuse me.]] |
+| ٢. اعتذار، مع أن الخطأ ليس خطأك | [[I'm sorry, but this is fish.]] |
+| ٣. طلب لا أمر | [[Could I have the chicken, please?]] |
+
+~~~quiz Choose the correct answer. (اختر الإجابة الصحيحة)
+? You are in a restaurant and you haven't got a fork. "___" || أنت في مطعم، ولا توجد شوكة على طاولتك.
+- Excuse me. Could I have a fork, please? *
+- I want a fork.
+- Give me a fork, please.
+> تنبيه + [[could]] + [[please]]. و [[Give me…]] أمر، حتى مع [[please]].
+? You're at the bar in a hotel. What's polite? || أنت في مقهى فندق. أي جملة مهذبة؟
+- Give me a coffee, please.
+- I want a coffee, please.
+- Could I have a coffee, please? *
+> [[please]] لا تُصلح [[I want]] ولا الأمر. السؤال بـ [[could]] في أعلى السلّم.
+? Waiter: "Would you like some water?" You: "___" || يعرض عليك النادل الماء، وأنت عطشان.
+- Yes, I want.
+- Yes, please. *
+- Of course.
+> [[I want]] تحتاج إلى مفعول بعدها، و [[Of course]] هنا تبدو كأن السؤال غريب. الجواب [[Yes, please]].
+~~~
+
+## النغمة: الجملة نفسها بمعنيين
+
+- **[[Could I have a tea, please? ↗]]** ابدأ بصوت عالٍ قليلًا، وارفعه في الآخر. هكذا تُسمع طلبًا لطيفًا.
+- **[[Could I have a tea, please. ↘]]** الجملة نفسها بصوت مسطّح وبلا ابتسامة قد تُسمع أمرًا، أو كأنك غاضب.
+- [[Could I]] متصلة: /kʊdaɪ/ «كُداي». الـ [[l]] في [[could]] لا تُنطق.
+- [[please]] /pliːz/ في الآخر، بياء طويلة وحرف **ز**، لا «بليس».
+- جرّب: قل الجملة مرتين أمام المرآة، مرة دون ابتسامة ومرة مع ابتسامة. الابتسامة **تُسمع**.
+
+## كلمات جديدة
+
+~~~words الأدب
+polite | مهذّب | He's very polite. He always says "please". | إنه مهذّب جدًا. يقول «من فضلك» دائمًا.
+smile | يبتسم، ابتسامة | Smile and say "Good morning". | ابتسم وقل «صباح الخير».
+~~~
+
+## مقارنة بالعربية، والأخطاء الشائعة
+
+- **«أريد» و «أعطني»:** عاديتان في مطعم عربي، لأن النغمة والدعاء للنادل يحملان الأدب. في الإنجليزية الأدب في **شكل الجملة**.
+- **[[please]] وحدها لا تكفي:** [[Give me the menu, please]] ما زالت أمرًا. غيّر الجملة: [[Could I have the menu, please?]]
+- **«شكرًا» كثيرًا ليست مبالغة:** في وجبة واحدة قد تقول [[thank you]] خمس مرات: عند القائمة، والماء، والطبق، والحساب، والخروج.
+- **الاعتذار ليس اعترافًا بالخطأ:** [[I'm sorry, but my soup is cold]] لا تعني أنك المخطئ. هي وسادة فقط.
+- **[[I'd like]] و [[I like]]:** الأولى طلب الآن، والثانية ذوق عام. [[I like the soup, please]] خطأ.
+
+~~~fill Complete the sentences. (أكمل الجمل)
+Excuse me. [Could/Can/May] we have some water, please? || عفوًا. هل يمكننا الحصول على بعض الماء من فضلك؟
+I'm sorry, [but] this isn't my coffee. || أنا آسف، لكن هذه ليست قهوتي.
+A: Would you like some more rice? B: No, thank [you]. I'm full. || أ: هل تود المزيد من الأرز؟ ب: لا، شكرًا. شبعت.
+~~~
+
+## اقرأ: رأي زبونة في المطعم
+
+~~~read The Little Kitchen: a review by Salma
+The Little Kitchen is a small restaurant in Park Street. || «المطبخ الصغير» مطعم صغير في شارع بارك.
+I often go there with my friend Lucy. The chicken and rice is delicious, and the tomato soup is good too. || أذهب إليه كثيرًا مع صديقتي لوسي. الدجاج والأرز لذيذ، وحساء الطماطم جيد أيضًا.
+A main dish is only nine pounds. || الطبق الرئيسي بتسعة جنيهات فقط.
+The waiters are very friendly. Sometimes they bring the wrong dish, but they always say sorry! || الندل ودودون جدًا. يحضرون أحيانًا الطبق الخطأ، لكنهم يعتذرون دائمًا!
+There are only eight tables, so go early. || لا توجد إلا ثماني طاولات، لذلك اذهب مبكرًا.
+And say "please" and "thank you". The chocolate cake is delicious! || وقل «من فضلك» و«شكرًا». كعكة الشوكولاتة لذيذة!
+? Where is the restaurant? || أين المطعم؟
+- in Park Street * || في شارع بارك
+- in a hotel || في فندق
+- in a park || في حديقة
+? What's sometimes a problem? || ما المشكلة التي تحدث أحيانًا؟
+- the price || السعر
+- the wrong dish * || الطبق الخطأ
+- the cold soup || الحساء البارد
+? Why does Salma say "go early"? || لماذا تقول سلمى «اذهب مبكرًا»؟
+- The food is cold in the evening. || الطعام بارد في المساء.
+- The waiters are busy. || الندل مشغولون.
+- It hasn't got many tables. * || ليس فيه طاولات كثيرة.
+~~~
+
+## قلها بصوتك: خذ دور سلمى
+
+قل أولًا جملتها الأولى [[I want a tea]]، ثم الجملة المحسّنة، واسمع الفرق في صوتك أنت. ثم **غيّر الطلب** إلى ما تحبه أنت: مشروبك، وطبقك، ومشكلة من خيالك.
+
+~~~speak
+f: Could I have a tea, please? || هل يمكنني الحصول على شاي من فضلك؟
+f: Yes. Could I have the chicken and rice, please? || نعم. هل يمكنني الحصول على الدجاج والأرز من فضلك؟
+f: Excuse me. I'm sorry, but this is fish. Could I have the chicken, please? || عفوًا. أنا آسفة، لكن هذا سمك. هل يمكنني الحصول على الدجاج من فضلك؟
+f: For me? Thank you! That's very kind of you! || لي أنا؟ شكرًا! هذا لطف كبير منك!
+~~~
+
+## إملاء
+
+~~~dictate
+m: Good afternoon! What would you like to drink?
+f: Could I have a lemonade, please?
+m: Of course! Would you like some ice in it?
+m: Here are your drinks. Are you ready to order?
+f: I'd like the tomato soup, please.
+~~~
+
+## من الشارع: كلام حقيقي
+
+~~~yt LLLJwE6vr2k RESTAURANT CONVERSATION in SLOW ENGLISH (Super Easy English 24, Easy English)
+- **اعرف أولًا:** هذه محادثة مطعم بإنجليزية بطيئة، كما يقول عنوانها، فهي قريبة من مستواك. ومع ذلك ستمرّ عليك كلمات جديدة، وهذا طبيعي.
+- **قبل التشغيل:** اكتب: [[Could I… / Can I… / I'd like… / please / thank you]].
+- **أثناء المشاهدة:** ضع شرطة أمام كل عبارة كلما سمعتها. أيها الأكثر تكرارًا؟
+- **بعد المشاهدة:** شاهدها ثانية مع الترجمة المكتوبة، واكتب ٣ كلمات طعام جديدة. ثم قل طلبك أنت بالطريقة نفسها.
+~~~`,
+          deep: {
+            why: R`معيار CEFR في A1 (مقياس Sociolinguistic appropriateness) يطلب «أبسط صيغ الأدب اليومية: من فضلك، وشكرًا، وآسف». والممتحن في الـ role play يلعب دور النادل: جملة [[I want]] مفهومة، لكن [[Could I have…, please?]] تُظهر أنك تعرف اللغة والموقف معًا.`,
+            how: R`قبل أي طلب اسأل نفسك: هل أقول ماذا **أريد**، أم أسأل هل هو **ممكن**؟ حوّل الأولى إلى الثانية. ثم ضع [[please]] في آخر الجملة، وارفع صوتك قليلًا. وفي المشكلة أضف [[Excuse me. I'm sorry, but…]] قبلها.`,
+            when: R`[[Could I…?]] مع أي شخص لا تعرفه، وفي الرسائل والهاتف. [[Can I…?]] مع الزملاء والأصدقاء. وبين أفراد العائلة تكفي [[Can you pass the salt, please?]] لكن حتى هناك [[please]] لا تُحذف عادة.`,
+            mistakes: R`- [[I want a tea]] لنادل: صحيحة لغويًا، جافة اجتماعيًا.
+- [[Give me the bill]]: أمر. الصواب [[Could we have the bill, please?]]
+- [[Could I have a tea, please]] بصوت ينخفض وبوجه غاضب: الكلمات مهذبة والنغمة لا.
+- [[Could I to have…?]]: لا [[to]] بعد [[could]].
+- [[Yes]] وحدها جوابًا عن العرض: أضف [[please]].`
+          },
+          try: R`اكتب ٥ أشياء تطلبها كل يوم بالعربية («أعطني الملح»، «أريد قهوة»…)، وحوّلها إلى [[Could I / Could you…, please?]]، ثم قلها بصوت عالٍ مع ابتسامة.`,
+          practice: [
+            { lvl: 'سريع', t: R`**Put in order: most polite first. (رتّب من الأكثر أدبًا)** (أ) [[I want the menu.]] (ب) [[Can I have the menu, please?]] (ج) [[Could I have the menu, please?]] (د) [[The menu, please.]]`,
+              done: R`الترتيب يبدأ بسؤال فيه [[could]]، وينتهي بـ [[I want]]`,
+              sol: R`**الترتيب:** ج، ب، د، أ.
+
+**لماذا:** (ج) سؤال بـ [[could]] + [[please]]. (ب) سؤال بـ [[can]]، أخفّ قليلًا، وعادية تمامًا في المقهى. (د) ليست سؤالًا، لكن [[please]] تنقذها حين يكون النادل مستعجلًا. (أ) رغبة فقط، دون [[please]] ودون سؤال.` },
+            { lvl: 'سريع', t: R`**Choose the correct answer. (اختر الرد الأنسب)** (١) النادل: [[Would you like some cake?]] وأنت تريده: [[Yes, please. / Yes, I want.]] (٢) النادل: [[Is everything OK?]] والحساء بارد: [[No! / I'm sorry, but my soup is cold.]] (٣) تنادي النادل: [[You! Come here! / Excuse me!]] (٤) تريد الحساب: [[Could we have the bill, please? / Give us the bill.]]`,
+              done: R`٤ إجابات، ولا أمر في أي واحدة`,
+              sol: R`**الإجابات:** (١) [[Yes, please.]] (٢) [[I'm sorry, but my soup is cold.]] (٣) [[Excuse me!]] (٤) [[Could we have the bill, please?]]
+
+**انتبه إلى (٢):** [[No!]] ليست خطأ لغويًا، لكنها تترك النادل يخمّن المشكلة، وتبدو هجومًا. الوسادة [[I'm sorry, but]] + المشكلة أسرع وألطف.` },
+            { lvl: 'تطبيق', t: R`**Make it polite. (اجعلها مهذبة)** (١) [[I want a glass of water.]] (٢) [[Give me a knife.]] (٣) [[This isn't my pizza!]] (٤) [[We want a table near the window.]]`,
+              done: R`٤ جمل: في (١) و (٢) و (٤) [[could]] أو [[We'd like]] مع [[please]]، والثالثة تبدأ بتنبيه أو اعتذار`,
+              sol: R`~~~en
+Could I have a glass of water, please? || (١) هل يمكنني الحصول على كوب ماء من فضلك؟ (سؤال مكان الرغبة)
+Could you bring me a knife, please? || (٢) هل يمكنك أن تحضر لي سكينًا من فضلك؟ (طلب مكان الأمر)
+Excuse me. I'm sorry, but this isn't my pizza. || (٣) عفوًا. أنا آسف، لكن هذه ليست البيتزا التي طلبتها. (وسادتان)
+We'd like a table near the window, please. || (٤) نودّ طاولة قرب النافذة من فضلك. (would like مكان want)
+~~~
+
+**يصح أيضًا:** في (٢) [[Could I have a knife, please?]]، وفي (٤) [[Could we have a table near the window, please?]]` },
+            { lvl: 'تطبيق', t: R`**Correct the mistakes. (صحّح الأخطاء)** في كل جملة خطأ لغوي واحد: (١) [[Could I to have the bill, please?]] (٢) [[I like a coffee, please.]] وأنت تطلب الآن. (٣) [[Excuse me. Could you give I a spoon, please?]] (٤) [[A: Would you like tea? B: Yes, thanks please.]]`,
+              done: R`٤ جمل صحيحة، وعرفت الفرق بين [[I like]] و [[I'd like]]`,
+              sol: R`~~~en
+Could I have the bill, please? || (١) هل يمكنني الحصول على الحساب من فضلك؟ (الفعل وحده بعد could)
+I'd like a coffee, please. || (٢) أودّ قهوة من فضلك. (I'd like للطلب الآن)
+Excuse me. Could you give me a spoon, please? || (٣) عفوًا. هل يمكنك أن تعطيني ملعقة من فضلك؟ (me بعد الفعل)
+Yes, please. || (٤) نعم من فضلك. (please عند القبول، و No, thanks عند الرفض)
+~~~
+
+**في (٤):** في العربية «شكرًا» قد تعني القبول أو الرفض. في الإنجليزية الأوضح: [[Yes, please]] للقبول، و [[No, thanks]] للرفض.` },
+            { lvl: 'تحدي', t: R`**Write a conversation. (اكتب محادثة)** أنت في مقهى مع صديق. اكتب ١٠ أسطر فيها: طلبان مهذبان بصيغتين مختلفتين، وعرض من النادل وجوابه، ومشكلة واحدة بثلاث وسائد، وشكر في النهاية.`,
+              done: R`لا [[I want]] مع النادل، و [[please]] ٣ مرات على الأقل، والمشكلة تبدأ بـ [[Excuse me]]`,
+              sol: R`**نموذج:**
+
+~~~en Waiter=f Tom=m
+Waiter: Good morning! What would you like? || صباح الخير! ماذا تود؟
+Tom: Good morning! Could I have a large coffee, please? || صباح النور! هل يمكنني الحصول على قهوة كبيرة من فضلك؟
+Waiter: Of course. Would you like some milk in it? || طبعًا. هل تود بعض الحليب فيها؟
+Tom: No, thank you. And I'd like an egg sandwich, please. || لا، شكرًا. وأودّ شطيرة بيض من فضلك.
+Waiter: Here you are. || تفضّل.
+Tom: Excuse me. I'm sorry, but this is a cheese sandwich. Could I have the egg sandwich, please? || عفوًا. أنا آسف، لكن هذه شطيرة جبن. هل يمكنني الحصول على شطيرة البيض من فضلك؟
+Waiter: Oh, I'm very sorry! Here's your egg sandwich. || آه، أنا آسفة جدًا! تفضّل شطيرة البيض.
+Tom: Thank you. That's perfect. How much is it? || شكرًا. ممتاز. بكم؟
+Waiter: It's six pounds, please. || ستة جنيهات من فضلك.
+Tom: Here you are. Thank you very much! || تفضّلي. شكرًا جزيلًا!
+~~~
+
+**قيّم نفسك من ٥:** (١) صيغتان مختلفتان للطلب. (٢) جواب العرض فيه [[please]] أو [[thank you]]. (٣) الوسائد الثلاث بالترتيب. (٤) لا [[to]] بعد [[could]]. (٥) قرأت الأسئلة بصوت يرتفع في آخرها.` },
+          ],
+          ref: [
+            { t: "CEFR Companion Volume 2020: Sociolinguistic appropriateness، أبسط صيغ الأدب في A1 (ص ١٣٦–١٣٧)", url: "https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4" },
+            { t: "Cambridge Grammar: Politeness", url: "https://dictionary.cambridge.org/grammar/british-grammar/politeness" },
+            { t: "Cambridge Grammar: Requests", url: "https://dictionary.cambridge.org/grammar/british-grammar/requests" },
+            { t: "Cambridge Grammar: Offers", url: "https://dictionary.cambridge.org/grammar/british-grammar/offers" },
           ]
         },
         {
