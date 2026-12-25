@@ -5528,7 +5528,7 @@ export function announce(text) {
   console.log('السماعة:', text)
 }`,
                 checks: [
-                  { say: R`٣ دوسات: الشاشة ٣، والسماعة قالت التلاتة`, run: R`const { press, heard } = exports('wall'); for (let i = 0; i < 3; i++) { press(); await wait(20) } return text('main h3').includes('3') && heard.map(h => h.split(' ')[0]).join() === '1,2,3'` },
+                  { say: R`٣ دوسات: الشاشة ٣، والسماعة قالت التلاتة`, run: R`const { press, heard } = exports('wall'); for (let i = 0; i < 3; i++) { press(); await wait(20) } return text('main h3').includes('3') && heard.join() === '1 على عيادة 1,2 على عيادة 1,3 على عيادة 1'` },
                   { say: R`عيادة 2: السماعة بتقولها`, run: R`const { press, heard } = exports('wall'); await type('main select', 'عيادة 2'); press(); await wait(20); return heard.length === 1 && heard[0] === '1 على عيادة 2' && text('main h3').includes('1')` },
                   { say: R`تغيير العيادة لوحده: السماعة ساكتة`, run: R`const { press, heard } = exports('wall'); press(); await wait(20); const n = heard.length; await type('main select', 'عيادة 2'); return n > 0 && heard.length === n` },
                   { say: R`listener واحد مهما دوست`, run: R`const { press, listeners } = exports('wall'); press(); await wait(20); press(); await wait(20); return listeners.length === 1` }
@@ -6575,6 +6575,1339 @@ export function send(room, text) {
           ],
           sol: R`٣ بدل ٧. الدالة الوحيدة من أول رسمة، و [[step]] فيها ١. العدد نفسه مشي صح، لأن الـ updater مبيقراهوش من الرسمة. قيمة واحدة بقت قديمة، والتانية لأ، في نفس السطر.`,
           ref: [{ t: "React: State as a Snapshot", url: "https://react.dev/learn/state-as-a-snapshot" }, { t: "React: why is suppressing the dependency linter so dangerous?", url: "https://react.dev/learn/removing-effect-dependencies#why-is-suppressing-the-dependency-linter-so-dangerous" }]
+        },
+        {
+          cmd: "useEffectEvent",
+          title: "effect يقرا آخر قيمة من غير ما يتعاد",
+          learn: R`تفصل في الـ effect بين اللي يعيده واللي يتقرا بس، وتطلّع التاني في [[useEffectEvent]]، وتعرف فين ممنوع تناديها.`,
+          out: R`خط شات بيفضل مفتوح وإنت بتكتم الصوت، والكتم بيشتغل من أول رسالة.`,
+          pre: [{ to: "react/stale closure", why: R`ليه الدالة بتشوف القديم` }, { to: "react/dependency array", why: R`كل اللي الـ effect بيقراه مكانه الـ array` }],
+          desc: R`ساعات جزء من الـ effect محتاج قيمة، بس تغييرها ميستاهلش نعيد الشغل كله. [[useEffectEvent]] بتلف الجزء ده في دالة بتشوف آخر قيمة، والـ effect مبيراقبهاش. فالـ array تفضل صادقة وقصيرة.`,
+          example: R`import { useEffect, useEffectEvent, useState } from 'react'
+
+export default function Timer() {
+  const [seconds, setSeconds] = useState(0)
+  const [step, setStep] = useState(1)
+
+  const onTick = useEffectEvent(() => {
+    setSeconds(seconds + step)
+  })
+
+  useEffect(() => {
+    console.log('timer جديد')
+    const id = setInterval(() => onTick(), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <main>
+      <h3>{seconds}</h3>
+      <button onClick={() => setStep(step + 1)}>كل ثانية {step}</button>
+    </main>
+  )
+}`,
+          try: R`زوّد الخطوة ٣ مرات وبص على الـ Console: كام «timer جديد»؟ وبعدها انقل سطر [[setSeconds]] مكان [[onTick()]]، واكتب الـ array الصادقة، وعيد.`,
+          flag: "script",
+          deep: {
+            why: R`الـ array لازم تقول كل اللي الـ effect بيقراه. فأي قيمة تقراها بتعيده، حتى لو عايز تبص عليها بس. من غير [[useEffectEvent]] كنت هتختار بين خط بيتقفل وقيمة قديمة.`,
+            how: R`React بتبدّل اللي جوه الدالة بنسخة آخر رسمة، بعد ما الصفحة تتعدّل وقبل ما الـ effects تشتغل. فأي حد يناديها من effect بيلاقي الجديد.`,
+            when: R`خط أو timer أو listener مفتوح، وجواه سطر محتاج إعداد بيتغير.`,
+            mistakes: R`تلفّ بيها حاجة لازم تعيد الشغل (قسم ٦). تقرا جواها القيمة اللي سببت الشغل بدل ما تبعتها (قسم ٣). تناديها من [[onClick]] (قسم ٥).`
+          },
+          teach: R`## المشكلة: كتم الصوت بيقفل الخط
+
+شات الاستقبال مفتوح مع سيرفر الفرع، وكل رسالة ليها صوت. دوس «اكتم» كام مرة:
+
+~~~react 170 App.jsx
+import { useEffect, useState } from 'react'
+import { connect } from './chat'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [isMuted, setIsMuted] = useState(false)
+
+  useEffect(() => {
+    const close = connect(room, message => {
+      console.log(isMuted ? 'رسالة (ساكت)' : 'رسالة (بصوت)', message)
+    })
+    return () => close()
+  }, [room, isMuted])
+
+  return (
+    <main>
+      <h3>شات {room}</h3>
+      <button onClick={() => setRoom(room === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <button onClick={() => setIsMuted(!isMuted)}>{isMuted ? 'شغّل الصوت' : 'اكتم'}</button>
+    </main>
+  )
+}
+//// chat.js
+let next = 1
+
+export function connect(room, onMessage) {
+  const id = next++
+  console.log('فتح خط', id, room)
+  const timer = setInterval(() => onMessage(room + ' بيقول أهلًا'), 3000)
+  return function close() {
+    clearInterval(timer)
+    console.log('قفل خط', id)
+  }
+}
+~~~
+
+كل كتمة: قفل وفتح، وأي رسالة وصلت في النص ضاعت. شيل [[isMuted]] من الـ array؟ الخط يثبت، والكتم يبطّل يشتغل: قيمة قديمة.
+
+---
+
+## ١. سؤال لكل سطر: يعيد الشغل، ولا يتقرا بس؟
+
+الـ handler بيشتغل لما حد يدوس. غيّر الـ state قد ما تحب، مش هيشتغل لوحده. الـ effect عكسه: أي قيمة بيقراها تتغير، يعيد نفسه عشان يفضل ماشي معاها.
+
+بص على اللي جوه الـ effect:
+
+- **[[room]]:** اتغيرت؟ لازم خط جديد. تعيد الشغل.
+- **[[isMuted]]:** اتغيرت؟ الخط زي ما هو، والرسالة الجاية بس تعرف. تتقرا.
+
+السطر التاني شكله handler: حاجة حصلت (وصلت رسالة)، فنرد بآخر حال. بس اللي ناداه الخط، مش المستخدم.
+
+---
+
+## ٢. [[useEffectEvent]]: طلّع الجزء اللي بيتقرا بس
+
+~~~jsx
+import { useEffect, useEffectEvent, useState } from 'react'
+
+const onMessage = useEffectEvent(message => {
+  console.log(isMuted ? 'رسالة (ساكت)' : 'رسالة (بصوت)', message)
+})
+
+useEffect(() => {
+  const close = connect(room, message => onMessage(message))
+  return () => close()
+}, [room])
+~~~
+
+حطهم في الصندوق مكان الـ effect، واكتم وارجع: خط واحد، والرسالة الجاية «ساكت». غيّر الفرع: خط جديد، زي ما لازم.
+
+- [[onMessage]] اسمها Effect Event. بتقرا آخر [[isMuted]] كل ما تتنادى.
+- **مش في الـ array**، والـ lint عارفها ومبيطلبهاش. دي مش تسكيت: الـ effect فعلًا مبقاش بيقرا [[isMuted]].
+- الاسم بـ [[on]]: دي رد على حاجة حصلت.
+
+---
+
+## ٣. القيمة اللي سببت الشغل ابعتها، ومتقراهاش
+
+بنرحّب بعد ثانيتين من الدخول. بدّل بسرعة لـ «ورد»، وبص على الرسالتين:
+
+~~~react 150 App.jsx
+import { useEffect, useEffectEvent, useState } from 'react'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [staff, setStaff] = useState(2)
+
+  const onEnter = useEffectEvent(entered => {
+    console.log('دخلت ' + entered + '، وإنت دلوقتي في ' + room + '، وفيه ' + staff + ' موظف')
+  })
+
+  useEffect(() => {
+    setTimeout(() => onEnter(room), 2000)
+  }, [room])
+
+  return (
+    <main>
+      <button onClick={() => setRoom('ورد')}>ادخل ورد</button>{' '}
+      <button onClick={() => setStaff(staff + 1)}>موظف جه ({staff})</button>
+      <h3>{room}</h3>
+    </main>
+  )
+}
+~~~
+
+~~~text الـ Console
+دخلت النخيل، وإنت دلوقتي في ورد، وفيه 2 موظف
+دخلت ورد، وإنت دلوقتي في ورد، وفيه 2 موظف
+~~~
+
+[[entered]] هي القيمة اللي الـ effect اشتغل عشانها. و [[room]] جوه الدالة آخر قيمة، ومش هي دايمًا. لو كتبت الأولى بـ [[room]]، كانت هتقول «دخلت ورد» مرتين. (الـ timer من غير cleanup هنا بقصد، عشان تشوف الاتنين.)
+
+- **سبب الشغل** (الفرع، رابط الصفحة) يفضل في الـ array، ويتبعت parameter.
+- **الباقي** (عدد الموظفين) يتقرا جوه الدالة.
+
+---
+
+## ٤. timer و listener بآخر قيمة
+
+### timer مبيبدأش من الأول
+
+المسودة بتتحفظ كل ٣ ثواني. مع [[[text]]] في الـ array، كل حرف كان هيبدأ الـ ٣ ثواني من الأول، واللي بيكتب من غير توقف مكانش هيتحفظله حاجة.
+
+~~~react 130 App.jsx
+import { useEffect, useEffectEvent, useState } from 'react'
+
+export default function App() {
+  const [text, setText] = useState('')
+
+  const onSave = useEffectEvent(() => {
+    console.log('اتحفظ «' + text + '»')
+  })
+
+  useEffect(() => {
+    const id = setInterval(() => onSave(), 3000)
+    return () => clearInterval(id)
+  }, [])
+
+  return <textarea aria-label="مسودة" value={text} onChange={e => setText(e.target.value)} />
+}
+~~~
+
+### listener مرة واحدة
+
+شات Enter اللي في «stale closure» بنفس الشكل: [[onKey]] بـ [[useEffectEvent]]، والـ listener بيتركّب مرة. هناك [[[room, text]]] كانت كفاية، لأن تبديل listener رخيص. ده بيلزم لما الإعادة بتخسّر: خط، أو timer، أو مكتبة تقيلة.
+
+---
+
+## ٥. ٣ أماكن ممنوعة
+
+### في الـ array
+
+~~~text ESLint
+Functions returned from $__btuseEffectEvent$__bt must not be included in the dependency array. Remove $__btonSave$__bt from the list.
+~~~
+
+لو سبتها، مفيش خطأ وقت التشغيل، والـ effect بيتعاد **كل رسمة**: الدالة جديدة كل مرة بقصد.
+
+### من [[onClick]]، أو تتبعت لـ component تاني
+
+~~~text ESLint
+$__btonSave$__bt is a function created with React Hook "useEffectEvent", and can only be called from Effects and Effect Events in the same component.
+~~~
+
+زرار «احفظ دلوقتي» محتاج نفس الشغل؟ اكتب دالة عادية [[save]]، والزرار يناديها، و [[onSave]] تناديها.
+
+### وقت الرسم
+
+~~~text الشاشة بتقف
+Error: A function wrapped in useEffectEvent can't be called during rendering.
+~~~
+
+القيمة اللي محتاجها وقت الرسم معاك أصلًا: [[text]].
+
+---
+
+## ٦. دي مش طريقة تسكّت بيها الـ lint
+
+واحد عايز [[[]]]، فلفّ الـ effect كله:
+
+~~~jsx
+const onStart = useEffectEvent(() => connect(room, showMessage))
+
+useEffect(() => {
+  const close = onStart()
+  return () => close()
+}, []) // ✗ الـ lint ساكت، والخط واقف على النخيل
+~~~
+
+الـ lint مبيشتكيش، والشاشة تقول «شات ورد» والرسايل من النخيل. ارجع لسؤال قسم ١: [[room]] بتعيد الشغل، فمكانها الـ effect والـ array.
+
+---
+
+## الخلاصة
+
+- كل سطر في الـ effect: يعيد الشغل، ولا يتقرا بس؟ التاني يطلع في [[useEffectEvent]].
+- سبب الشغل parameter. الباقي يتقرا جواها.
+- من effect بس، وفي نفس الـ component.
+
+---
+
+## للرجوع: من جوه، والحدود
+
+### [[useEffectEvent(callback)]]
+
+- بترجّع دالة بنفس الـ parameters. hook عادي: في أول الـ component.
+- بتتنادى من [[useEffect]] و [[useLayoutEffect]]، ومن timer أو listener اتعملوا جواه، ومن Effect Event تانية.
+- متتبعتش لـ custom hook: الـ lint بيرفض. ابعت دالة عادية، والـ hook يلفّها جواه بـ [[useEffectEvent(fn)]].
+- مستقرة من React 19.2.
+
+### ليه مش ثابتة زي [[setState]]؟
+
+لو كانت ثابتة، كنت هتقدر تحطها في أي array من غير ما تحس. React بتغيّرها كل رسمة عشان الغلطة تبان. هي جزء من الـ effect بتاعها، مش دالة للاستعمال العام.
+
+### نسخة React أقدم؟
+
+هتلاقي ref بيتكتب فيه آخر قيمة في effect من غير array، والـ timer بيقرا [[latestRef.current]]. نفس الفكرة بسطور أكتر، ومفيش lint بيراجعها.`,
+          lines: [
+            R`هات التلاتة.`,
+            R`عداد بخطوة بتتغير.`,
+            R`العدد.`,
+            R`الخطوة.`,
+            R`الجزء اللي بيتقرا بس.`,
+            R`بيشوف آخر [[seconds]] و [[step]].`,
+            R`قفلة الدالة.`,
+            R`الشغل اللي بيفضل مفتوح.`,
+            R`علامة تعدّ بيها.`,
+            R`كل ثانية ينادي الـ Effect Event.`,
+            R`cleanup.`,
+            R`فاضية بصدق: مبيقراش حاجة من الرسمة.`,
+            R`الشكل.`,
+            R`العنصر الأب.`,
+            R`العدد.`,
+            R`مبتلمسش الـ timer.`,
+            R`قفلة [[main]].`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`
+          ],
+          practice: [
+            { lvl: "سريع", t: R`**يعيد ولا يتقرا؟** ٣ effects في برنامج عيادة. لكل قيمة تحتها خط بالاسم، قول: تعيد الشغل، ولا تتقرا بس. وبعدها اكتب الـ array. (من قسم ١)
+
+1. بيفتح خط مع [[serverUrl]]، ومع كل نداء بيشغّل صوت بعلو [[volume]].
+2. بيسأل السيرفر كل [[seconds]] ثانية عن الدور، ومش بيسأل لو [[isPaused]].
+3. بيسجّل إن [[page]] اتفتحت، ومعاها [[userName]].`,
+              done: R`٣ arrays، ولكل قيمة جملة: إيه اللي يحصل لو اتغيرت لوحدها.`,
+              sol: R`| | تعيد | تتقرا | الـ array |
+|---|---|---|---|
+| 1 | [[serverUrl]] | [[volume]] | [[[serverUrl]]] |
+| 2 | [[seconds]] | [[isPaused]] | [[[seconds]]] |
+| 3 | [[page]] | [[userName]] | [[[page]]] |
+
+- **2 ليها إجابتين.** لو الوقفة قصيرة، اقراها جوه الـ Effect Event، والـ timer يفضل ماشي من غير طلبات. ولو بتوقف ساعات، خلّيها تعيد: [[if (isPaused) return]] في أول الـ effect، وهي في الـ array، فمفيش timer شغال من غير لازمة.
+- **3:** غيّر الاسم في الإعدادات، والصفحة هي هي. زيارة جديدة هتبقى كدب في التقرير.
+
+**الغلطة الشائعة:** تختار على حسب «عايز الـ effect يشتغل كام مرة». ابدأ بالسؤال التاني: لو القيمة دي اتغيرت لوحدها، الشغل القديم بقى غلط؟` },
+            { lvl: "تطبيق", t: R`**الكتم وتكبير الخط بيقفلوا الشات.** خلّي الخط يتغير مع الفرع بس، وكل رسالة تتعرض بآخر صوت وآخر حجم. [[chat.js]] زي ما هو. (من قسم ٢ و ٦)`,
+              done: R`كتم وتكبير على نفس رقم الخط، والرسالة اللي بعدهم «ساكت» وبالحجم الجديد. وغيّر الفرع: خط جديد.`,
+              work: { react: true, h: 190, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+import { connect, notify, say } from './chat'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [isMuted, setIsMuted] = useState(false)
+  const [size, setSize] = useState(16)
+
+  useEffect(() => {
+    const close = connect(room, text => {
+      notify(text, isMuted ? 'ساكت' : 'بصوت', size)
+    })
+    return () => close()
+  }, [room, isMuted, size])
+
+  return (
+    <main style={{ fontSize: size }}>
+      <h3>شات {room}</h3>
+      <button onClick={() => setRoom(room === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <button onClick={() => setIsMuted(!isMuted)}>{isMuted ? 'شغّل الصوت' : 'اكتم'}</button>{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>{' '}
+      <button onClick={() => say('أهلًا')}>خلّي حد يكتب</button>
+    </main>
+  )
+}
+//// chat.js
+export const lines = []
+export const shown = []
+let next = 1
+
+export function connect(room, onMessage) {
+  const line = { id: next++, room, onMessage }
+  lines.push(line)
+  console.log('فتح خط', line.id, room)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل خط', line.id)
+  }
+}
+
+export function say(text) {
+  for (const line of [...lines]) line.onMessage(line.room + ': ' + text)
+}
+
+export function notify(text, sound, size) {
+  shown.push({ text, sound, size })
+  console.log(text, '|', sound, '| خط', size)
+}`,
+                checks: [
+                  { say: R`كتم وتكبير: نفس الخط`, run: R`const { lines } = exports('chat'), id = lines[0].id, b = $$('main button'); await click(b[1]); await click(b[2]); return lines.length === 1 && lines[0].id === id && text('main').includes('شغّل')` },
+                  { say: R`الرسالة اللي بعدهم: ساكت وبالحجم الجديد`, run: R`const { say, shown } = exports('chat'), b = $$('main button'); await click(b[1]); await click(b[2]); say('تمام'); const m = shown.at(-1); return !!m && m.sound === 'ساكت' && m.size > 16 && m.text.includes('تمام')` },
+                  { say: R`غيّر الفرع: خط واحد، بالفرع الجديد`, run: R`const { lines, say, shown } = exports('chat'); await click($$('main button')[0]); say('أهلًا'); return lines.length === 1 && lines[0].room === 'ورد' && shown.at(-1).text.includes('ورد')` },
+                  { say: R`رسالة واحدة لكل مرة`, run: R`const { say, shown } = exports('chat'); await click($$('main button')[1]); const n = shown.length; say('واحد'); return shown.length === n + 1` }
+                ],
+                bad: [
+                  { why: "شال القيمتين من الـ array: الكتم مبيشتغلش", code: R`import { useEffect, useState } from 'react'
+import { connect, notify, say } from './chat'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [isMuted, setIsMuted] = useState(false)
+  const [size, setSize] = useState(16)
+
+  useEffect(() => {
+    const close = connect(room, text => {
+      notify(text, isMuted ? 'ساكت' : 'بصوت', size)
+    })
+    return () => close()
+  }, [room])
+
+  return (
+    <main style={{ fontSize: size }}>
+      <h3>شات {room}</h3>
+      <button onClick={() => setRoom(room === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <button onClick={() => setIsMuted(!isMuted)}>{isMuted ? 'شغّل الصوت' : 'اكتم'}</button>{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>{' '}
+      <button onClick={() => say('أهلًا')}>خلّي حد يكتب</button>
+    </main>
+  )
+}
+//// chat.js
+export const lines = []
+export const shown = []
+let next = 1
+
+export function connect(room, onMessage) {
+  const line = { id: next++, room, onMessage }
+  lines.push(line)
+  console.log('فتح خط', line.id, room)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل خط', line.id)
+  }
+}
+
+export function say(text) {
+  for (const line of [...lines]) line.onMessage(line.room + ': ' + text)
+}
+
+export function notify(text, sound, size) {
+  shown.push({ text, sound, size })
+  console.log(text, '|', sound, '| خط', size)
+}` },
+                  { why: "لفّ الاتصال كله: الفرع مبيتغيرش", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { connect, notify, say } from './chat'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [isMuted, setIsMuted] = useState(false)
+  const [size, setSize] = useState(16)
+
+  const onConnect = useEffectEvent(() => {
+    return connect(room, text => notify(text, isMuted ? 'ساكت' : 'بصوت', size))
+  })
+
+  useEffect(() => {
+    const close = onConnect()
+    return () => close()
+  }, [])
+
+  return (
+    <main style={{ fontSize: size }}>
+      <h3>شات {room}</h3>
+      <button onClick={() => setRoom(room === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <button onClick={() => setIsMuted(!isMuted)}>{isMuted ? 'شغّل الصوت' : 'اكتم'}</button>{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>{' '}
+      <button onClick={() => say('أهلًا')}>خلّي حد يكتب</button>
+    </main>
+  )
+}
+//// chat.js
+export const lines = []
+export const shown = []
+let next = 1
+
+export function connect(room, onMessage) {
+  const line = { id: next++, room, onMessage }
+  lines.push(line)
+  console.log('فتح خط', line.id, room)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل خط', line.id)
+  }
+}
+
+export function say(text) {
+  for (const line of [...lines]) line.onMessage(line.room + ': ' + text)
+}
+
+export function notify(text, sound, size) {
+  shown.push({ text, sound, size })
+  console.log(text, '|', sound, '| خط', size)
+}` },
+                  { why: "حط الـ Effect Event في الـ array: خط جديد كل رسمة", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { connect, notify, say } from './chat'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [isMuted, setIsMuted] = useState(false)
+  const [size, setSize] = useState(16)
+
+  const onMessage = useEffectEvent(text => {
+    notify(text, isMuted ? 'ساكت' : 'بصوت', size)
+  })
+
+  useEffect(() => {
+    const close = connect(room, text => onMessage(text))
+    return () => close()
+  }, [room, onMessage])
+
+  return (
+    <main style={{ fontSize: size }}>
+      <h3>شات {room}</h3>
+      <button onClick={() => setRoom(room === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <button onClick={() => setIsMuted(!isMuted)}>{isMuted ? 'شغّل الصوت' : 'اكتم'}</button>{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>{' '}
+      <button onClick={() => say('أهلًا')}>خلّي حد يكتب</button>
+    </main>
+  )
+}
+//// chat.js
+export const lines = []
+export const shown = []
+let next = 1
+
+export function connect(room, onMessage) {
+  const line = { id: next++, room, onMessage }
+  lines.push(line)
+  console.log('فتح خط', line.id, room)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل خط', line.id)
+  }
+}
+
+export function say(text) {
+  for (const line of [...lines]) line.onMessage(line.room + ': ' + text)
+}
+
+export function notify(text, sound, size) {
+  shown.push({ text, sound, size })
+  console.log(text, '|', sound, '| خط', size)
+}` },
+                  { why: "الصوت طلع، والحجم لسه في الـ array", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { connect, notify, say } from './chat'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [isMuted, setIsMuted] = useState(false)
+  const [size, setSize] = useState(16)
+
+  const onMessage = useEffectEvent((text, at) => {
+    notify(text, isMuted ? 'ساكت' : 'بصوت', at)
+  })
+
+  useEffect(() => {
+    const close = connect(room, text => onMessage(text, size))
+    return () => close()
+  }, [room, size])
+
+  return (
+    <main style={{ fontSize: size }}>
+      <h3>شات {room}</h3>
+      <button onClick={() => setRoom(room === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <button onClick={() => setIsMuted(!isMuted)}>{isMuted ? 'شغّل الصوت' : 'اكتم'}</button>{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>{' '}
+      <button onClick={() => say('أهلًا')}>خلّي حد يكتب</button>
+    </main>
+  )
+}
+//// chat.js
+export const lines = []
+export const shown = []
+let next = 1
+
+export function connect(room, onMessage) {
+  const line = { id: next++, room, onMessage }
+  lines.push(line)
+  console.log('فتح خط', line.id, room)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل خط', line.id)
+  }
+}
+
+export function say(text) {
+  for (const line of [...lines]) line.onMessage(line.room + ': ' + text)
+}
+
+export function notify(text, sound, size) {
+  shown.push({ text, sound, size })
+  console.log(text, '|', sound, '| خط', size)
+}` }
+                ],
+                also: [R`import { useEffect, useEffectEvent, useState } from 'react'
+import { connect, notify, say } from './chat'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [isMuted, setIsMuted] = useState(false)
+  const [size, setSize] = useState(16)
+
+  const onMessage = useEffectEvent(text => {
+    notify(text, isMuted ? 'ساكت' : 'بصوت', size)
+  })
+
+  useEffect(() => {
+    const close = connect(room, onMessage)
+    return () => close()
+  }, [room])
+
+  return (
+    <main style={{ fontSize: size }}>
+      <h3>شات {room}</h3>
+      <button onClick={() => setRoom(room === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <button onClick={() => setIsMuted(!isMuted)}>{isMuted ? 'شغّل الصوت' : 'اكتم'}</button>{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>{' '}
+      <button onClick={() => say('أهلًا')}>خلّي حد يكتب</button>
+    </main>
+  )
+}
+//// chat.js
+export const lines = []
+export const shown = []
+let next = 1
+
+export function connect(room, onMessage) {
+  const line = { id: next++, room, onMessage }
+  lines.push(line)
+  console.log('فتح خط', line.id, room)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل خط', line.id)
+  }
+}
+
+export function say(text) {
+  for (const line of [...lines]) line.onMessage(line.room + ': ' + text)
+}
+
+export function notify(text, sound, size) {
+  shown.push({ text, sound, size })
+  console.log(text, '|', sound, '| خط', size)
+}`,
+                  R`import { useEffect, useRef, useState } from 'react'
+import { connect, notify, say } from './chat'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [isMuted, setIsMuted] = useState(false)
+  const [size, setSize] = useState(16)
+
+  const latest = useRef({ isMuted, size })
+
+  useEffect(() => {
+    latest.current = { isMuted, size }
+  })
+
+  useEffect(() => {
+    const close = connect(room, text => {
+      notify(text, latest.current.isMuted ? 'ساكت' : 'بصوت', latest.current.size)
+    })
+    return () => close()
+  }, [room])
+
+  return (
+    <main style={{ fontSize: size }}>
+      <h3>شات {room}</h3>
+      <button onClick={() => setRoom(room === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <button onClick={() => setIsMuted(!isMuted)}>{isMuted ? 'شغّل الصوت' : 'اكتم'}</button>{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>{' '}
+      <button onClick={() => say('أهلًا')}>خلّي حد يكتب</button>
+    </main>
+  )
+}
+//// chat.js
+export const lines = []
+export const shown = []
+let next = 1
+
+export function connect(room, onMessage) {
+  const line = { id: next++, room, onMessage }
+  lines.push(line)
+  console.log('فتح خط', line.id, room)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل خط', line.id)
+  }
+}
+
+export function say(text) {
+  for (const line of [...lines]) line.onMessage(line.room + ': ' + text)
+}
+
+export function notify(text, sound, size) {
+  shown.push({ text, sound, size })
+  console.log(text, '|', sound, '| خط', size)
+}`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { useEffect, useEffectEvent, useState } from 'react'
+import { connect, notify, say } from './chat'
+
+export default function App() {
+  const [room, setRoom] = useState('النخيل')
+  const [isMuted, setIsMuted] = useState(false)
+  const [size, setSize] = useState(16)
+
+  const onMessage = useEffectEvent(text => {
+    notify(text, isMuted ? 'ساكت' : 'بصوت', size)
+  })
+
+  useEffect(() => {
+    const close = connect(room, text => onMessage(text))
+    return () => close()
+  }, [room])
+
+  return (
+    <main style={{ fontSize: size }}>
+      <h3>شات {room}</h3>
+      <button onClick={() => setRoom(room === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <button onClick={() => setIsMuted(!isMuted)}>{isMuted ? 'شغّل الصوت' : 'اكتم'}</button>{' '}
+      <button onClick={() => setSize(size + 4)}>كبّر الخط</button>{' '}
+      <button onClick={() => say('أهلًا')}>خلّي حد يكتب</button>
+    </main>
+  )
+}
+//// chat.js
+export const lines = []
+export const shown = []
+let next = 1
+
+export function connect(room, onMessage) {
+  const line = { id: next++, room, onMessage }
+  lines.push(line)
+  console.log('فتح خط', line.id, room)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل خط', line.id)
+  }
+}
+
+export function say(text) {
+  for (const line of [...lines]) line.onMessage(line.room + ': ' + text)
+}
+
+export function notify(text, sound, size) {
+  shown.push({ text, sound, size })
+  console.log(text, '|', sound, '| خط', size)
+}
+~~~
+
+- [[room]] بتقرر الخط مع مين. [[isMuted]] و [[size]] بيقرروا الرسالة شكلها إيه.
+- **الغلطة الأولى:** تشيلهم من الـ array بس. الخط ثابت، والكتم اتقفل على أول قيمة.
+- **الغلطة التانية:** تلفّ [[connect]] نفسها. الفرع اتغير في العنوان، والخط لسه مع القديم، والـ lint ساكت.
+- **الغلطة التالتة:** تكتب [[onMessage]] في الـ array. هي جديدة كل رسمة، فرجعت لنفس الباج بشكل أوحش.` },
+            { lvl: "تطبيق", t: R`**المسودة مبتتحفظش طول ما إنت بتكتب:** كل حرف بيبدأ الـ ٣ ثواني من الأول. خلّيها تحفظ كل ٣ ثواني بالظبط، بآخر كلام. (من قسم ٤)`,
+              done: R`اكتب من غير توقف ٩ ثواني: ٣ مرات حفظ، وكل مرة باللي كان مكتوب ساعتها.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [text, setText] = useState('')
+
+  useEffect(() => {
+    const id = setInterval(() => save(text), 3000)
+    return () => clearInterval(id)
+  }, [text])
+
+  return (
+    <main>
+      <label>مسودة <textarea value={text} onChange={e => setText(e.target.value)} /></label>
+      <p>{text.length} حرف</p>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ «' + text + '»')
+}`,
+                checks: [
+                  { say: R`حرف كل ثانيتين: بتتحفظ برضه`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const { saved } = exports('server'); saved.length = 0; for (const t of ['و', 'وص', 'وصل', 'وصلن']) { await type('main textarea', t); await pass(2000) } return saved.length === 2 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`وكل حفظة باللي مكتوب ساعتها`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const { saved } = exports('server'); saved.length = 0; await type('main textarea', 'صيام'); await pass(3100); await type('main textarea', 'صيام 8 ساعات'); await pass(3000); return saved.join('|') === 'صيام|صيام 8 ساعات' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`٩ ثواني من غير كتابة: ٣ حفظات`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const { saved } = exports('server'); saved.length = 0; await pass(9100); return saved.length === 3 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الصفحة اتقفلت: مفيش حفظ`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const { saved } = exports('server'); await remount(); saved.length = 0; await pass(6100); return saved.length === 0 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "array فاضية من غير Effect Event: بيحفظ الفاضي", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [text, setText] = useState('')
+
+  const onSave = useEffectEvent(() => {
+    save(text)
+  })
+
+  useEffect(() => {
+    const id = setInterval(() => save(text), 3000)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <main>
+      <label>مسودة <textarea value={text} onChange={e => setText(e.target.value)} /></label>
+      <p>{text.length} حرف</p>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ «' + text + '»')
+}` },
+                  { why: "بيحفظ مع كل حرف", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [text, setText] = useState('')
+
+  const onSave = useEffectEvent(() => {
+    save(text)
+  })
+
+  useEffect(() => {
+    const id = setInterval(() => onSave(), 3000)
+    return () => clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    save(text)
+  }, [text])
+
+  return (
+    <main>
+      <label>مسودة <textarea value={text} onChange={e => setText(e.target.value)} /></label>
+      <p>{text.length} حرف</p>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ «' + text + '»')
+}` },
+                  { why: "الـ Effect Event في الـ array: الـ timer بيبدأ من الأول", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [text, setText] = useState('')
+
+  const onSave = useEffectEvent(() => {
+    save(text)
+  })
+
+  useEffect(() => {
+    const id = setInterval(() => onSave(), 3000)
+    return () => clearInterval(id)
+  }, [onSave])
+
+  return (
+    <main>
+      <label>مسودة <textarea value={text} onChange={e => setText(e.target.value)} /></label>
+      <p>{text.length} حرف</p>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ «' + text + '»')
+}` },
+                  { why: "من غير cleanup: بيحفظ بعد ما قفلت", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [text, setText] = useState('')
+
+  const onSave = useEffectEvent(() => {
+    save(text)
+  })
+
+  useEffect(() => {
+    const id = setInterval(() => onSave(), 3000)
+  }, [])
+
+  return (
+    <main>
+      <label>مسودة <textarea value={text} onChange={e => setText(e.target.value)} /></label>
+      <p>{text.length} حرف</p>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ «' + text + '»')
+}` }
+                ],
+                also: [R`import { useEffect, useRef, useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [text, setText] = useState('')
+
+  const textRef = useRef(text)
+
+  useEffect(() => {
+    textRef.current = text
+  }, [text])
+
+  useEffect(() => {
+    const id = setInterval(() => save(textRef.current), 3000)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <main>
+      <label>مسودة <textarea value={text} onChange={e => setText(e.target.value)} /></label>
+      <p>{text.length} حرف</p>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ «' + text + '»')
+}`,
+                  R`import { useEffect, useEffectEvent, useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [text, setText] = useState('')
+
+  const onSave = useEffectEvent(() => {
+    save(text)
+  })
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      onSave()
+    }, 3 * 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <main>
+      <label>مسودة <textarea value={text} onChange={e => setText(e.target.value)} /></label>
+      <p>{text.length} حرف</p>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ «' + text + '»')
+}`]
+              },
+              sol: R`~~~react 150 الحل App.jsx
+import { useEffect, useEffectEvent, useState } from 'react'
+import { save } from './server'
+
+export default function App() {
+  const [text, setText] = useState('')
+
+  const onSave = useEffectEvent(() => {
+    save(text)
+  })
+
+  useEffect(() => {
+    const id = setInterval(() => onSave(), 3000)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <main>
+      <label>مسودة <textarea value={text} onChange={e => setText(e.target.value)} /></label>
+      <p>{text.length} حرف</p>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function save(text) {
+  saved.push(text)
+  console.log('اتحفظ «' + text + '»')
+}
+~~~
+
+- الـ timer مبيتعلّقش بالكلام، فالـ array فاضية بصدق. و [[onSave]] بتلاقي آخر كلام ساعة ما تتنادى.
+- **الغلطة الأولى:** [[[]]] والـ timer بينادي [[save(text)]] على طول: بيحفظ مسودة فاضية كل ٣ ثواني، وممكن يمسح بيها الحقيقية.
+- **الغلطة التانية:** effect بيحفظ مع كل حرف. الكلام محفوظ، ومعاه طلب لكل حرف.` },
+            { lvl: "تطبيق", t: R`**تقرير الزيارات بيكدب:** الزيارة بتتسجل بعد ثانيتين. ضيف للسلة: زيارة زيادة لنفس الصفحة. المطلوب: كل صفحة اتفتحت تتسجل مرة، باسمها هي، ومعاها آخر عدد في السلة. (من قسم ٣)`,
+              done: R`بدّل الصفحتين بسرعة: زيارتين، كل واحدة باسمها.`,
+              work: { react: true, h: 150, file: "App.jsx",
+                start: R`import { useEffect, useState } from 'react'
+import { logVisit } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [cart, setCart] = useState(0)
+
+  useEffect(() => {
+    setTimeout(() => logVisit(page, cart), 2000)
+  }, [page, cart])
+
+  return (
+    <main>
+      <button onClick={() => setPage('الخدمات')}>الخدمات</button>{' '}
+      <button onClick={() => setPage('المواعيد')}>المواعيد</button>{' '}
+      <button onClick={() => setCart(cart + 1)}>ضيف للسلة ({cart})</button>
+      <h3>{page}</h3>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+
+export function logVisit(page, cart) {
+  visits.push(page + ' ' + cart)
+  console.log('زيارة', page, '| في السلة', cart)
+}`,
+                checks: [
+                  { say: R`السلة مبتسجلش زيارة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const { visits } = exports('server'); await pass(2100); visits.length = 0; await click($$('main button')[2]); await click($$('main button')[2]); await pass(2100); return visits.length === 0 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`العدد هو آخر عدد`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const { visits } = exports('server'); await pass(2100); visits.length = 0; await click($$('main button')[1]); await click($$('main button')[2]); await click($$('main button')[2]); await pass(2100); return visits.length === 1 && /^المواعيد \d+$/.test(visits[0]) && visits[0].endsWith(' ' + $$('main button')[2].textContent.match(/\d+/)[0]) } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`صفحتين بسرعة: كل واحدة باسمها`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); j.f(); await wait(0) } now = end; await wait(0) };
+try { await remount(); const { visits } = exports('server'); await pass(2100); visits.length = 0; await click($$('main button')[1]); await pass(500); await click($$('main button')[0]); await pass(2100); return visits.map(v => v.split(' ')[0]).join() === 'المواعيد,الخدمات' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` }
+                ],
+                bad: [
+                  { why: "بتقرا الصفحة جوه الـ Effect Event: مرتين نفس الاسم", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { logVisit } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [cart, setCart] = useState(0)
+
+  const onVisit = useEffectEvent(() => {
+    logVisit(page, cart)
+  })
+
+  useEffect(() => {
+    setTimeout(() => onVisit(), 2000)
+  }, [page])
+
+  return (
+    <main>
+      <button onClick={() => setPage('الخدمات')}>الخدمات</button>{' '}
+      <button onClick={() => setPage('المواعيد')}>المواعيد</button>{' '}
+      <button onClick={() => setCart(cart + 1)}>ضيف للسلة ({cart})</button>
+      <h3>{page}</h3>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+
+export function logVisit(page, cart) {
+  visits.push(page + ' ' + cart)
+  console.log('زيارة', page, '| في السلة', cart)
+}` },
+                  { why: "شال cart من الـ array: عدد قديم", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { logVisit } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [cart, setCart] = useState(0)
+
+  const onVisit = useEffectEvent(visited => {
+    logVisit(visited, cart)
+  })
+
+  useEffect(() => {
+    setTimeout(() => logVisit(page, cart), 2000)
+  }, [page])
+
+  return (
+    <main>
+      <button onClick={() => setPage('الخدمات')}>الخدمات</button>{' '}
+      <button onClick={() => setPage('المواعيد')}>المواعيد</button>{' '}
+      <button onClick={() => setCart(cart + 1)}>ضيف للسلة ({cart})</button>
+      <h3>{page}</h3>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+
+export function logVisit(page, cart) {
+  visits.push(page + ' ' + cart)
+  console.log('زيارة', page, '| في السلة', cart)
+}` },
+                  { why: "cleanup بيلغي الزيارة اللي مشيت منها بسرعة", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { logVisit } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [cart, setCart] = useState(0)
+
+  const onVisit = useEffectEvent(visited => {
+    logVisit(visited, cart)
+  })
+
+  useEffect(() => {
+    const id = setTimeout(() => onVisit(page), 2000)
+    return () => clearTimeout(id)
+  }, [page])
+
+  return (
+    <main>
+      <button onClick={() => setPage('الخدمات')}>الخدمات</button>{' '}
+      <button onClick={() => setPage('المواعيد')}>المواعيد</button>{' '}
+      <button onClick={() => setCart(cart + 1)}>ضيف للسلة ({cart})</button>
+      <h3>{page}</h3>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+
+export function logVisit(page, cart) {
+  visits.push(page + ' ' + cart)
+  console.log('زيارة', page, '| في السلة', cart)
+}` },
+                  { why: "التسجيل من الزرار: أول صفحة مش محسوبة، والعدد قديم", code: R`import { useEffect, useEffectEvent, useState } from 'react'
+import { logVisit } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [cart, setCart] = useState(0)
+
+  const onVisit = useEffectEvent(visited => {
+    logVisit(visited, cart)
+  })
+
+  function go(next) {
+    setPage(next)
+    setTimeout(() => logVisit(next, cart), 2000)
+  }
+
+  return (
+    <main>
+      <button onClick={() => go('الخدمات')}>الخدمات</button>{' '}
+      <button onClick={() => go('المواعيد')}>المواعيد</button>{' '}
+      <button onClick={() => setCart(cart + 1)}>ضيف للسلة ({cart})</button>
+      <h3>{page}</h3>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+
+export function logVisit(page, cart) {
+  visits.push(page + ' ' + cart)
+  console.log('زيارة', page, '| في السلة', cart)
+}` }
+                ],
+                also: [R`import { useEffect, useRef, useState } from 'react'
+import { logVisit } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [cart, setCart] = useState(0)
+
+  const cartRef = useRef(cart)
+
+  useEffect(() => {
+    cartRef.current = cart
+  }, [cart])
+
+  useEffect(() => {
+    setTimeout(() => logVisit(page, cartRef.current), 2000)
+  }, [page])
+
+  return (
+    <main>
+      <button onClick={() => setPage('الخدمات')}>الخدمات</button>{' '}
+      <button onClick={() => setPage('المواعيد')}>المواعيد</button>{' '}
+      <button onClick={() => setCart(cart + 1)}>ضيف للسلة ({cart})</button>
+      <h3>{page}</h3>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+
+export function logVisit(page, cart) {
+  visits.push(page + ' ' + cart)
+  console.log('زيارة', page, '| في السلة', cart)
+}`,
+                  R`import { useEffect, useEffectEvent, useState } from 'react'
+import { logVisit } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [cart, setCart] = useState(0)
+
+  const onVisit = useEffectEvent(visited => {
+    logVisit(visited, cart)
+  })
+
+  useEffect(() => {
+    const visited = page
+    setTimeout(() => onVisit(visited), 2000)
+  }, [page])
+
+  return (
+    <main>
+      <button onClick={() => setPage('الخدمات')}>الخدمات</button>{' '}
+      <button onClick={() => setPage('المواعيد')}>المواعيد</button>{' '}
+      <button onClick={() => setCart(cart + 1)}>ضيف للسلة ({cart})</button>
+      <h3>{page}</h3>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+
+export function logVisit(page, cart) {
+  visits.push(page + ' ' + cart)
+  console.log('زيارة', page, '| في السلة', cart)
+}`]
+              },
+              sol: R`~~~react 150 الحل App.jsx
+import { useEffect, useEffectEvent, useState } from 'react'
+import { logVisit } from './server'
+
+export default function App() {
+  const [page, setPage] = useState('الخدمات')
+  const [cart, setCart] = useState(0)
+
+  const onVisit = useEffectEvent(visited => {
+    logVisit(visited, cart)
+  })
+
+  useEffect(() => {
+    setTimeout(() => onVisit(page), 2000)
+  }, [page])
+
+  return (
+    <main>
+      <button onClick={() => setPage('الخدمات')}>الخدمات</button>{' '}
+      <button onClick={() => setPage('المواعيد')}>المواعيد</button>{' '}
+      <button onClick={() => setCart(cart + 1)}>ضيف للسلة ({cart})</button>
+      <h3>{page}</h3>
+    </main>
+  )
+}
+//// server.js
+export const visits = []
+
+export function logVisit(page, cart) {
+  visits.push(page + ' ' + cart)
+  console.log('زيارة', page, '| في السلة', cart)
+}
+~~~
+
+- [[page]] سبب الزيارة: في الـ array، ومتبعتة parameter. و [[cart]] بتتقرا ساعة التسجيل.
+- **ليه من غير cleanup؟** المطلوب إن كل صفحة اتفتحت تتسجل، حتى لو مشيت منها قبل الثانيتين. والـ timer بيخلص لوحده. في [[<StrictMode>]] هتلاقي أول زيارة مرتين، في التطوير بس.
+- **الغلطة الأولى:** تقرا [[page]] جوه الدالة. مع التبديل السريع: زيارتين لنفس الصفحة، والتانية ضاعت.
+- **الغلطة التانية:** تشيل [[cart]] من الـ array بس. العدد هيبقى بتاع لحظة ما الصفحة اتفتحت.` },
+            { lvl: "تحدي", t: R`**راجع الكود ده قبل ما يتقبل.** فيه ٤ استعمالات لـ [[onSave]]. مين مسموح؟ ولكل واحد ممنوع: الـ lint هيقول إيه، وإيه اللي هيحصل لو اتساب. وبعدها اكتبه صح. (من قسم ٥)
+
+~~~jsx App.jsx
+const onSave = useEffectEvent(why => {
+  console.log(why, '«' + text + '»')
+})
+
+useEffect(() => {
+  const id = setInterval(() => onSave('لوحده'), 3000) // 1
+  return () => clearInterval(id)
+}, [onSave]) // 2
+
+return (
+  <main>
+    <input aria-label="مسودة" value={text} onChange={e => setText(e.target.value)} />
+    <button onClick={() => onSave('بدوسة')}>احفظ دلوقتي</button> {/* 3 */}
+    <p>{onSave('رسم')}</p> {/* 4 */}
+  </main>
+)
+~~~`,
+              done: R`١ بس المسموح. و ٣ أسباب بكلامك، ونسخة شغالة من غير ولا تحذير.`,
+              sol: R`| | مسموح؟ | لو اتساب |
+|---|---|---|
+| 1 | أيوه: من timer جوه effect | |
+| 2 | لأ: [[must not be included in the dependency array]] | timer جديد مع كل رسمة، والحفظ بيتأجل مع كل حرف |
+| 3 | لأ: [[can only be called from Effects and Effect Events]] | بتشتغل دلوقتي في 19.3، ومفيش ضمان. والقارئ هيفتكرها دالة عادية |
+| 4 | لأ | الشاشة بتقف: [[can't be called during rendering]] |
+
+~~~react 170 مفيش تحذيرات App.jsx
+import { useEffect, useEffectEvent, useState } from 'react'
+
+function useEvery(ms, fn) {
+  const onTick = useEffectEvent(fn)
+  useEffect(() => {
+    const id = setInterval(() => onTick(), ms)
+    return () => clearInterval(id)
+  }, [ms])
+}
+
+export default function App() {
+  const [text, setText] = useState('')
+  const status = text === '' ? 'فاضية' : 'فيها كلام'
+
+  function save(why) {
+    console.log(why, '«' + text + '»')
+  }
+
+  useEvery(3000, () => save('لوحده'))
+
+  return (
+    <main>
+      <input aria-label="مسودة" value={text} onChange={e => setText(e.target.value)} />{' '}
+      <button onClick={() => save('بدوسة')}>احفظ دلوقتي</button>
+      <p>{status}</p>
+    </main>
+  )
+}
+~~~
+
+- [[save]] دالة عادية، والزرار بيناديها: وقت الدوسة هي دالة آخر رسمة أصلًا.
+- الـ timer اتلفّ في [[useEvery]]، و [[useEffectEvent]] **جوّاها**. فـ [[App]] بتبعت دالة عادية، ومش محتاجة تعرف مين بيحفظ إيه.
+- والقيمة اللي محتاجها وقت الرسم حساب: [[status]].
+
+**الغلطة الشائعة:** تعمل Effect Event لكل دالة «عشان دايمًا بتشوف الجديد». الـ handler بيشوف الجديد من غيرها. المشكلة كانت في الـ effect بس.` }
+          ],
+          sol: R`مرة واحدة، والعداد خد الخطوة الجديدة من الثانية اللي بعدها. في النسخة التانية الـ array الصادقة [[[seconds, step]]]: «timer جديد» مع كل ثانية وكل دوسة، ولو فضلت تدوس أسرع من ثانية العداد بيقف، لأن الثانية بتبدأ من الأول كل مرة.`,
+          ref: [{ t: "React: useEffectEvent", url: "https://react.dev/reference/react/useEffectEvent" }, { t: "React: Separating Events from Effects", url: "https://react.dev/learn/separating-events-from-effects" }]
         },
         {
           cmd: "useLayoutEffect",
