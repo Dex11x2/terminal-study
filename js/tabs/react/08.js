@@ -8,210 +8,1777 @@ MORE("react", [
         {
           cmd: "useMemo و useCallback",
           title: "احفظ نتيجة حساب أو دالة بين الـ renders",
-          desc: R`[[useMemo]] بيحفظ نتيجة حساب ومبيعيدوش غير لما الـ dependencies تتغير، و [[useCallback]] نفس الفكرة للدالة نفسها. الاتنين للأداء بس: الكود لازم يشتغل صح من غيرهم.
+          learn: R`تقيس حساب وقت الرسم، وتقرر يستاهل [[useMemo]] ولا لأ، وتعرف ليه الحساب بيتعاد مع إنك لفّيته، وتثبّت دالة بـ [[useCallback]] من غير ما تقف على قيمة قديمة.`,
+          out: R`صفحة بتدوّر في ٥٠ ألف حجز، والكتابة في خانة تانية مبقتش بتدفع تمن البحث.`,
+          pre: [{ to: "react/dependency array", why: R`نفس الـ array، ونفس المقارنة` }, { to: "react/derived state", why: R`القيمة بتتحسب وقت الرسم` }, { to: "react/immutable updates", why: R`نفس الـ array ولا واحدة جديدة` }],
+          desc: R`كل رسمة بتعيد كل حساب في الـ component، وغالبًا ده رخيص ومش محتاج حاجة. لما تقيس وتلاقي حساب تقيل، [[useMemo]] بيحفظ ناتجه لحد ما اللي بيقراه يتغير، و [[useCallback]] بيعمل نفس الحاجة لدالة.`,
+          example: R`import { useCallback, useMemo, useState } from 'react'
+import { bookings, search } from './bookings'
 
-بيفرقوا في حالتين: حساب تقيل فعلًا (فلترة وترتيب آلاف العناصر)، أو قيمة بتتبعت لـ component ملفوف في [[memo]] أو بتتحط في dependencies بتاعة effect، فمحتاج مرجعها يفضل ثابت. غير كده بيزوّدوا تعقيد من غير فايدة، ومع React Compiler غالبًا مش هتكتبهم خالص.`,
-          example: R`function ProductsPage({ products, query }: { products: Product[]; query: string }) {
-  const [sort, setSort] = useState<'price' | 'name'>('name')
-  const visible = useMemo(
-    () => products
-      .filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
-      .sort((a, b) => (sort === 'price' ? a.price - b.price : a.name.localeCompare(b.name))),
-    [products, query, sort]
+export default function Bookings() {
+  const [query, setQuery] = useState('سلمى')
+  const [picked, setPicked] = useState([])
+
+  const found = useMemo(() => {
+    console.log('بحث', query)
+    return search(bookings, query)
+  }, [query])
+
+  const handlePick = useCallback(id => {
+    setPicked(old => [...old, id])
+  }, [])
+
+  return (
+    <main>
+      <input aria-label="دوّر" value={query} onChange={e => setQuery(e.target.value)} />
+      <button onClick={() => handlePick(found[0].id)}>علّم الأول</button>
+      <p>{found.length} حجز، متعلّم {picked.length}</p>
+    </main>
   )
-  const handleAdd = useCallback((id: string) => addToCart(id), [])
-  return <ProductGrid items={visible} onAdd={handleAdd} onSort={setSort} />
 }
-const ProductGrid = memo(function ProductGrid({ items, onAdd, onSort }: GridProps) {
-  return <Grid items={items} onAdd={onAdd} onSort={onSort} />
-})`,
-          try: R`حط [[console.time('filter')]] و [[console.timeEnd('filter')]] حوالين الفلترة من غير useMemo، بـ ٢٠ منتج وبعدين بـ ٢٠ ألف. شوف الرقم الأول يستاهل useMemo ولا لأ.`,
+//// bookings.js
+const names = ['سلمى حسن', 'كريم فؤاد', 'هبة عادل', 'سلمى سامي']
+
+export const bookings = names.map((name, i) => ({ id: i + 1, name }))
+
+export function search(list, query) {
+  return list.filter(b => b.name.includes(query))
+}`,
+          try: R`امسح [[[query]]] من [[useMemo]] خالص (سيبها [[})]])، ودوس «علّم الأول» ٣ مرات. وبعدها رجّعها ودوس تاني. كام «بحث» في كل مرة؟`,
           flag: "script",
           deep: {
-            why: "كل render بيعيد كل الحسابات ويعمل كل الدوال من جديد. غالبًا ده رخيص ومش فارق. بس لو الحساب تقيل، أو لو component تحت بيعتمد على إن الـ prop «هي هي» عشان يتخطى الـ render، محتاج تحفظ النتيجة.",
-            how: R`React بتحفظ في الـ hook القيمة والـ dependencies. في الـ render الجاي تقارن كل dependency بـ [[Object.is]]: لو كلها زي ما هي ترجّع القيمة المحفوظة، ولو لأ تنادي الدالة تاني.
-
-[[useCallback(fn, deps)]] هو بالظبط [[useMemo(() => fn, deps)]]: بيحفظ الدالة نفسها مش نتيجتها. فايدته الوحيدة إن المرجع يفضل ثابت، وده مهم في حالتين: الدالة بتروح لـ [[memo]] component (وإلا الـ memo مش هيشوف props زي ما هي أبدًا)، أو الدالة dependency في effect.
-
-في المثال [[sort]] بعد [[filter]] آمنة لأن filter رجّعت array جديدة، فمش بنرتّب الـ products الأصلية.
-
-و useMemo مش ضمان: React ممكن ترمي الكاش (مثلًا في التطوير أو مستقبلًا)، فمتعتمدش عليه لحاجة لازم تحصل مرة واحدة. ده للأداء بس.
-
-وقيس الأول: لو [[console.time]] بيقول أقل من 1ms، useMemo مش هيفرق. ومع React Compiler (درس React Compiler في المستوى التالت) الـ memoization بيتعمل لوحده وقت الـ build، فالكود الجديد غالبًا مش محتاج الاتنين.`,
-            when: "حساب بياخد وقت ملحوظ مع بيانات كبيرة، أو props لـ [[memo]] component، أو قيمة context (عشان الـ consumers ميعيدوش الرسم على الفاضي)، أو dependency في effect.",
-            mistakes: R`تلف كل حاجة في useMemo «احتياطي»: كود أصعب، وذاكرة، ومقارنات، ومفيش فايدة. و useCallback لدالة رايحة لـ [[<button>]] عادي: الزرار مش memo فمش فارق. و dependencies ناقصة فترجع قيمة قديمة. و useMemo لحاجة فيها side effect.`
+            why: R`الحساب وقت الرسم أبسط حل وأصدق حل (درس «derived state»). عيبه الوحيد إنه بيتعاد مع رسمات ملهاش علاقة بيه. لو تقيل، الكتابة في خانة جنبه بتتقّل.`,
+            how: R`React بتخزّن مع الـ component آخر ناتج وآخر dependencies. الرسمة الجاية: كل خانة زي اللي فاتت بـ [[Object.is]]؟ خد المحفوظ. واحدة اتغيرت؟ احسب واحفظ.`,
+            when: R`حساب قسته ولقيته تقيل، أو قيمة رايحة لـ component ملفوف في [[memo]] (الدرس الجاي: «React.memo»)، أو قيمة أو دالة بيقراها hook تاني.`,
+            mistakes: R`object جديد في الـ array (قسم ٣). وأقواس [[{]] من غير [[return]] (قسم ٤). و useCallback بيقرا الـ state اللي هيغيّرها (قسم ٥).`
           },
-          teach: R`## الفكرة: متعيدش اللي ملوش لازمة
+          teach: R`## المشكلة: الملاحظة بتدفع تمن البحث
 
-كل render بيشغّل جسم الـ component من أوله لآخره: كل حساب بيتعاد، وكل دالة بتتعمل من جديد. [[useMemo]] بيقول لـ React «افتكري نتيجة الحساب ده، ومتعيديهوش غير لو حاجة من دول اتغيرت»، و [[useCallback]] نفس الكلام بس للدالة نفسها. اتشغّل في Vite 8.3 + React 19.3 في Chrome headless، والضغط بـ Playwright. (شغّلناه من غير Strict Mode عشان كل سطر يتطبع مرة واحدة.)
+سجل فيه ٥٠ ألف حجز، وجنبه خانة ملاحظة ملهاش علاقة بالبحث. اكتب كلمة في **الملاحظة** وبص على الـ Console:
+
+~~~react 190 App.jsx
+import { useState } from 'react'
+import { bookings, search } from './bookings'
+import { timed } from './timed'
+
+export default function App() {
+  const [query, setQuery] = useState('سلمى')
+  const [note, setNote] = useState('')
+  const found = timed('بحث', () => search(bookings, query))
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <label>دوّر <input value={query} onChange={e => setQuery(e.target.value)} /></label>
+      <h3>{found.length} حجز</h3>
+      <p>الأول: {found[0]?.name}</p>
+    </main>
+  )
+}
+//// bookings.js
+const names = ['سلمى حسن', 'كريم فؤاد', 'هبة عادل', 'أحمد سامي', 'منى السيد']
+
+export const bookings = Array.from({ length: 50_000 }, (_, i) => ({
+  id: i + 1,
+  name: names[i % 5],
+  minute: (i * 7919) % 1440,
+}))
+
+const simplify = text => text.trim().replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي')
+
+export function search(list, query) {
+  const wanted = simplify(query)
+  return list.filter(b => simplify(b.name).includes(wanted)).sort((a, b) => a.minute - b.minute)
+}
+//// timed.js helper
+export function timed(name, work) {
+  const start = performance.now()
+  const result = work()
+  console.log(name + ': ' + (performance.now() - start).toFixed(1) + 'ms')
+  return result
+}
+~~~
+
+[[timed]] بتشغّل الدالة، وتطبع خدت كام، وترجّع ناتجها. كل حرف في الملاحظة رسمة، وكل رسمة بتدوّر في ٥٠ ألف من الأول عشان تطلّع نفس الناتج.
 
 ---
 
-## ١. الـ props والـ state
+## ١. [[useMemo]]: الحساب المحفوظ
 
-~~~text ProductsPage.tsx
-function ProductsPage({ products, query }: { products: Product[]; query: string }) {
-  const [sort, setSort] = useState<'price' | 'name'>('name')
-~~~
-
-- [[{ products, query }]]: الـ props متفكوكة (destructuring)، وبعد [[:]] نوعهم في TypeScript: [[Product[]]] يعني array من المنتجات، و [[query]] نص البحث.
-- [[useState<'price' | 'name'>('name')]]: طريقة الترتيب. [[<'price' | 'name'>]] بيقول لـ TypeScript إن القيمة واحدة من الكلمتين دول بس، والبداية [[name]].
-
-## ٢. [[useMemo]]: الحساب المحفوظ
-
-~~~text ProductsPage.tsx
-const visible = useMemo(
-  () => products
-    .filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
-    .sort((a, b) => (sort === 'price' ? a.price - b.price : a.name.localeCompare(b.name))),
-  [products, query, sort]
+~~~jsx
+const found = useMemo(
+  () => timed('بحث', () => search(bookings, query)),
+  [query]
 )
 ~~~
 
-[[useMemo]] بياخد حاجتين:
+- **الأولى دالة** من غير parameters، بترجّع القيمة. React بتناديها وقت الرسم، فلازم تكون حساب بس.
+- **التانية الـ array** اللي عرفتها مع [[useEffect]]: كل اللي الدالة بتقراه.
 
-1. **دالة من غير parameters** ([[() => ...]]) بترجّع النتيجة. React هي اللي بتناديها، مش انت.
-2. **array الـ dependencies**: كل القيم من برا اللي الدالة بتستخدمها، هنا [[products]] و [[query]] و [[sort]].
-
-جوه الدالة، من جوه لبرة:
-
-### [[.filter(...)]]
-
-- [[p.name.toLowerCase()]]: اسم المنتج بحروف صغيرة، عشان [[Mug]] و [[mug]] يبقوا زي بعض.
-- [[.includes(query.toLowerCase())]]: الاسم فيه كلمة البحث؟ لو [[query]] فاضي، [[includes('')]] دايمًا [[true]]، فكل المنتجات بتعدّي.
-- [[filter]] بترجّع **array جديدة** فيها اللي عدّى بس.
-
-### [[.sort(...)]]
-
-- [[sort]] بتاخد دالة مقارنة [[(a, b) => رقم]]: لو الرقم سالب [[a]] قبل [[b]]، لو موجب العكس.
-- [[sort === 'price' ? ... : ...]]: الـ [[? :]] (ternary) يعني «لو كذا خد الأولى، غير كده خد التانية».
-- [[a.price - b.price]]: ترتيب بالسعر من الأرخص.
-- [[a.name.localeCompare(b.name)]]: مقارنة نصوص بالترتيب الأبجدي حسب اللغة.
-- [[sort]] بتعدّل الـ array اللي اتنادت عليها في مكانها. هنا ده آمن لأنها بتتنادى على الـ array الجديدة اللي [[filter]] عملتها، مش على [[products]] الأصلية.
-
-### الـ dependencies
-
-لما الـ component يترسم تاني، React بتقارن كل dependency بقيمتها اللي فاتت بـ [[Object.is]] (مقارنة مرجع للـ objects والـ arrays، وقيمة للأرقام والنصوص). لو الـ ٣ زي ما هما، بترجّع [[visible]] القديمة بالظبط (نفس الـ array)، من غير ما تنادي الدالة.
-
-## ٣. [[useCallback]]: الدالة المحفوظة
-
-~~~text ProductsPage.tsx
-const handleAdd = useCallback((id: string) => addToCart(id), [])
-~~~
-
-- من غير [[useCallback]]، [[(id) => addToCart(id)]] بتتعمل دالة جديدة كل render. نفس الكود، بس **مرجع** جديد، و [[Object.is]] بيقول إنها مختلفة.
-- [[useCallback(fn, deps)]] بيرجّع نفس الدالة طول ما الـ deps زي ما هي. هي بالظبط [[useMemo(() => fn, deps)]].
-- الـ deps فاضية لأن الدالة مش بتستخدم أي حاجة من جوه الـ component.
-
-## ٤. [[setSort]] من غير حاجة
-
-~~~text ProductsPage.tsx
-return <ProductGrid items={visible} onAdd={handleAdd} onSort={setSort} />
-~~~
-
-دالة الـ set اللي بيرجّعها [[useState]] مرجعها ثابت من React طول عمر الـ component، فبتتبعت على طول.
-
-## ٥. [[memo]]: اللي بيستفيد من كل ده
-
-~~~text ProductsPage.tsx
-const ProductGrid = memo(function ProductGrid({ items, onAdd, onSort }: GridProps) {
-  return <Grid items={items} onAdd={onAdd} onSort={onSort} />
-})
-~~~
-
-[[memo(Component)]] بيرجّع نسخة من الـ component بتقارن الـ props الجديدة بالقديمة (كل prop بـ [[Object.is]])، ولو كلها زي ما هي **بتتخطى الـ render**. وده سبب وجود الـ useMemo والـ useCallback فوق: من غيرهم [[items]] و [[onAdd]] مرجع جديد كل مرة، فالـ memo مبيلاقيش props زي ما هي أبدًا.
+زوّد [[useMemo]] في الـ [[import]]، وحطها في الصندوق، واكتب في الملاحظة تاني: الـ Console ساكت. اكتب في «دوّر»: الحساب رجع، لأن [[query]] اتغيرت.
 
 ---
 
-## ٦. اللي حصل
+## ٢. يستاهل ولا لأ؟ قيس
 
-حطينا الصفحة في App فيه خانة البحث وزرار [[tick]] بيغيّر state ملهاش علاقة بالمنتجات، و [[console.log]] جوه دالة الـ useMemo وجوه [[ProductGrid]]. ٤ منتجات: Mug و Pen و Lamp و Map.
+كتبنا ١٠ حروف في الملاحظة، وده زمن البحث في كل حرف على جهازنا (Chrome 159):
 
-~~~text الـ Console (Chrome)
-[log] filter+sort run 1
-[log] ProductGrid render Lamp|Map|Mug|Pen
->> tick
->> type m
-[log] filter+sort run 2
-[log] ProductGrid render Lamp|Map|Mug
->> By price
-[log] filter+sort run 3
-[log] ProductGrid render Map|Mug|Lamp
-~~~
+| | من غير useMemo | معاها |
+|---|---|---|
+| ٥٠ ألف حجز | ١٩ لـ ٢٢ms | مبيتحسبش |
+| نفسهم، والمعالج مبطّأ ٤ مرات | ٩٠ لـ ١١٠ms | مبيتحسبش |
+| ٥٠ حجز | ٠ لـ ٠٫١ms | مكسبتش حاجة |
 
-| الحدث | الحساب اتعاد؟ | ProductGrid اترسم؟ | ليه |
-|---|---|---|---|
-| أول render | أيوه | أيوه | مفيش حاجة محفوظة لسه |
-| [[tick]] | لأ | لأ | الـ deps الـ ٣ زي ما هي، فـ [[visible]] نفس الـ array، و [[handleAdd]] نفس الدالة |
-| كتبنا [[m]] | أيوه | أيوه | [[query]] اتغيرت. و Lamp فيها m |
-| By price | أيوه | أيوه | [[sort]] اتغيرت: Map (20) ثم Mug (50) ثم Lamp (300) |
+رقمك هيبقى غير كده. اللي ثابت الفرق بين الصفوف: مع ٥٠، إنت زوّدت سطور على حاجة ببلاش.
 
-### من غير [[useCallback]]
+في مشروعك قيس بـ [[console.time('بحث')]] قبل السطر و [[console.timeEnd('بحث')]] بعده. الوثائق بتقترح ١ms أو أكتر كبداية تستاهل التجربة، وغالبًا مش هتوصلها من غير آلاف العناصر. وقيس على جهاز زي بتاع المستخدم، أو من تاب Performance: اختيار CPU throttling. والرقم الدقيق من نسخة الـ build.
 
-شلنا الـ useCallback بس وسيبنا الـ useMemo، ودوسنا [[tick]] مرتين:
-
-~~~text الـ Console
->> tick
-[log] ProductGrid render Lamp|Map|Mug|Pen
->> tick
-[log] ProductGrid render Lamp|Map|Mug|Pen
-~~~
-
-الحساب مش بيتعاد (useMemo لسه موجود)، بس [[ProductGrid]] بيترسم مع كل tick، لأن [[onAdd]] بقت دالة جديدة. prop واحدة اتغيرت تكفي إن الـ memo يعيد الرسم.
+> أول رسمة مبتتسرّعش. الحفظ بيوفّر اللي بعدها بس.
 
 ---
 
-## ٧. يستاهل ولا لأ؟ قيس
+## ٣. لفّيته ولسه بيتعاد مع كل رسمة
 
-قسنا الفلترة والترتيب من غير useMemo بـ [[performance.now()]] في Chrome headless، ٥ مرات لكل حجم (الأرقام بتختلف حسب الجهاز):
+سببين. الأول إنك نسيت الـ array: من غيرها بيتحسب كل مرة. والتاني قيمة **جديدة كل رسمة** جواها. اكتب في الملاحظة:
 
-~~~text الناتج
-20:    6.30ms  0.00ms  0.00ms  0.00ms  0.00ms
-20000: 3.90ms  3.70ms  3.00ms  2.00ms  2.10ms
+~~~react 150 App.jsx
+import { useMemo, useState } from 'react'
+import { search } from './bookings'
+
+export default function App() {
+  const [query] = useState('سلمى')
+  const [note, setNote] = useState('')
+  const options = { query, limit: 1 }
+  const found = useMemo(() => search(options), [options])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <p>{found.join('، ')}</p>
+    </main>
+  )
+}
+//// bookings.js helper
+const names = ['سلمى حسن', 'كريم فؤاد', 'سلمى سامي']
+let count = 0
+
+export function search({ query, limit }) {
+  console.log('بحث رقم', ++count)
+  return names.filter(name => name.includes(query)).slice(0, limit)
+}
 ~~~
 
-- أول مرة في الـ 20 كانت بطيئة لأن المتصفح بيجهّز [[localeCompare]] أول مرة. بعدها أقل من 0.1ms: useMemo مش هتفرق.
-- الـ 20 ألف بياخدوا 2 لـ 4ms **في كل render**. docs React بتقول: لو الحساب بياخد 1ms أو أكتر، useMemo تستاهل.
+[[options]] object جديد مع كل رسمة، زي ما شفت في «dependency array»، فالـ memo هنا زينة. والـ lint بيقولها:
 
-> useMemo مبتسرّعش أول render، هي بتوفّر الـ renders اللي بعده. ومع React Compiler (درس في المستوى التالت) الـ memoization ده بيتعمل لوحده.
+~~~text ESLint، قاعدة react-hooks/exhaustive-deps
+The 'options' object makes the dependencies of useMemo Hook (at line 8) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'options' in its own useMemo() Hook.
+~~~
+
+الحل الأول أبسط: اعمل الـ object جوه الدالة، والـ array تبقى [[[query]]]. ولو محتاجه برّه كمان، لفّه هو في [[useMemo]] لوحده، والاتنين يفضلوا ماسكين في بعض.
+
+### الحساب بيتعمل مرتين في التطوير
+
+ده [[<StrictMode>]]: بينادي دالة [[useMemo]] مرتين ويرمي ناتج منهم، زي ما بيعمل مع الـ component. لو العدد في الشاشة اتضاعف، يبقى الدالة بتعدّل حاجة موجودة قبلها، زي [[list.push(...)]] على prop. عدّل في array إنت عاملها جوه الدالة بس.
+
+---
+
+## ٤. الـ object طلع [[undefined]]
+
+~~~react 100 App.jsx
+import { useMemo, useState } from 'react'
+
+export default function App() {
+  const [query] = useState('سلمى')
+  const options = useMemo(() => {
+    text: query
+  }, [query])
+
+  return <p>options: {String(options)}</p>
+}
+~~~
+
+[[{]] بعد السهم بتبدأ **جسم الدالة**، مش object. فـ [[text:]] بقت اسم لسطر، ومفيش [[return]]. ([[({ … })]] بتصلّحها، بس قوس واحد يتمسح وترجع تاني. اكتب [[return { text: query }]] صريحة.)
+
+### useMemo عشان تعمل حاجة، مش عشان تحسب
+
+~~~jsx
+useMemo(() => {
+  sendVisit(branch) // غلط
+}, [branch])
+~~~
+
+دي مش قيمة. لو سببها دوسة، مكانها دالة الدوسة. ولو سببها إن الشاشة ظاهرة، مكانها [[useEffect]].
+
+### الـ lint بيمسك الاتنين، بعد سطر منك
+
+صفحة قاعدة [[use-memo]] بتقول إنها بتمسك الـ [[return]] الناقصة. في 7.1.1 دي بقت قاعدة لوحدها ومقفولة. افتحها في [[eslint.config.js]]:
+
+~~~js
+rules: { 'react-hooks/void-use-memo': 'error' },
+~~~
+
+~~~text
+Error: useMemo() callbacks must return a value
+~~~
+
+---
+
+## ٥. [[useCallback]]: الدالة نفسها
+
+الدوال كمان بتتعمل من جديد مع كل رسمة. ده رخيص، ومبيفرقش غير لما حد **بيقارنها**: effect بيقراها، أو component ملفوف في [[memo]]. هنا effect لكل دالة بيقول لما تتغير. اكتب ٣ حروف، وبعدها دوس «زوّد»:
+
+~~~react 190 App.jsx
+import { useCallback, useEffect, useState } from 'react'
+
+export default function App() {
+  const [names, setNames] = useState(['سلمى'])
+  const [note, setNote] = useState('')
+
+  const plain = () => setNames([...names, 'زائر'])
+  const withNames = useCallback(() => setNames([...names, 'زائر']), [names])
+  const withUpdater = useCallback(() => setNames(old => [...old, 'زائر']), [])
+
+  useEffect(() => console.log('plain جديدة'), [plain])
+  useEffect(() => console.log('withNames جديدة'), [withNames])
+  useEffect(() => console.log('withUpdater جديدة'), [withUpdater])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={withUpdater}>زوّد</button>
+      <p>{names.join('، ')}</p>
+    </main>
+  )
+}
+~~~
+
+| | الظهور | ٣ حروف | «زوّد» | المجموع |
+|---|---|---|---|---|
+| [[plain]] | ١ | ٣ | ١ | ٥ |
+| [[withNames]] | ١ | ٠ | ١ | ٢ |
+| [[withUpdater]] | ١ | ٠ | ٠ | ١ |
+
+- [[useCallback(fn, deps)]] هي [[useMemo(() => fn, deps)]] مكتوبة أقصر: بتحفظ الدالة، ومبتناديهاش.
+- **دالة بتقرا الـ state عشان تحسب اللي بعدها؟** ابعت updater، والـ state تخرج من الـ array.
+- نسيت الـ array؟ دالة جديدة كل مرة، زي [[plain]].
+
+---
+
+## ٦. قيمة بيقراها effect
+
+object أو دالة الـ effect بيقراهم، فالخط بيتقفل ويتفتح مع كل حرف. الاتنين بيتحلّوا بالحفظ:
+
+~~~jsx
+const options = useMemo(() => {
+  return { branch, sound: true }
+}, [branch])
+
+useEffect(() => {
+  const close = openLine(options)
+  return () => close()
+}, [options])
+~~~
+
+ونفس الشكل لدالة بـ [[useCallback]]. بس قبلها اسأل: حد تاني محتاجها؟ لأ: اعملها **جوه** الـ effect، والـ array تبقى [[[branch]]]. سطور أقل، ومش معتمد على حاجة محفوظة.
+
+---
+
+## ٧. محتاجها لكل صف في [[map]]
+
+الـ hook جوه loop ممنوع. اعمل component للصف، وحطها فيه:
+
+~~~jsx
+function Report({ branch }) {
+  const total = useMemo(() => countAll(branch.days), [branch])
+  return <li>{branch.name}: {total}</li>
+}
+// وفي الأب: branches.map(b => <Report key={b.id} branch={b} />)
+~~~
+
+كل صف بقى ليه المحفوظ بتاعه. ولو لفّيت [[Report]] كله في [[memo]]، مش محتاج [[useMemo]] جواه: الصف كله هيتخطى. ده الدرس الجاي.
 
 ---
 
 ## الخلاصة
 
-| | بيحفظ | بيتعاد لما | فايدته |
-|---|---|---|---|
-| [[useMemo(() => calc, deps)]] | نتيجة الحساب | dependency تتغير | حساب تقيل، أو مرجع ثابت لـ object أو array |
-| [[useCallback(fn, deps)]] | الدالة نفسها | dependency تتغير | مرجع ثابت لدالة رايحة لـ [[memo]] أو لـ effect |
-| [[memo(Component)]] | آخر render | prop تتغير بـ [[Object.is]] | يتخطى render الابن |
+- احسب وقت الرسم. تقيل بالقياس؟ [[useMemo]].
+- بيتعاد مع كل رسمة؟ فيه قيمة جديدة في الـ array.
+- [[useCallback]] مالهاش لازمة لو محدش بيقارن الدالة.
 
-الاتنين للأداء بس: شيلهم والكود لازم يشتغل صح برضه.`,
+---
+
+## للرجوع: تلفّ كل حاجة؟ والتوقيع
+
+### تحطهم في كل حتة؟
+
+الوثائق: مفيش ضرر كبير، وفيه فرق بتلفّ كل حاجة. التمن كود أصعب في القراية، وقيمة واحدة «جديدة دايمًا» بتضيّع الباقي. وغالبًا هتستغنى عنهم لو:
+
+1. اللي بيلفّ غيره بياخده [[children]].
+2. الـ state قريبة من اللي محتاجها، مش في أول الشجرة.
+3. الرسم حساب بس. لو رسمة زيادة بتبوّظ حاجة، صلّح الباج، متخبّيهوش بـ memo.
+4. مفيش effects بتغيّر state من غير لازمة.
+5. الـ effects مبتقراش objects ودوال من برّه.
+
+موقع بيبدّل صفحات كاملة نادرًا ما يحتاجهم. برنامج رسم بيتحرك فيه كل بكسل، محتاجهم أكتر.
+
+### [[useMemo(calculateValue, dependencies)]]
+
+بيرجّع الناتج المحفوظ أو ناتج جديد. الدالة pure، من غير parameters، ومش [[async]]: الـ lint بيرفض الاتنين. والـ array بتتكتب في مكانها، وعددها ثابت.
+
+### [[useCallback(fn, dependencies)]]
+
+بيرجّع الدالة اللي بعتّها، أو القديمة لو مفيش حاجة اتغيرت. الدالة الجديدة بتتعمل في الحالتين، React بس بتتجاهلها. والاتنين hooks: في أول الـ component.
+
+### React ممكن ترمي المحفوظ
+
+مبتعملش ده من غير سبب. الأسباب دلوقتي: عدّلت ملف الـ component وإنت شغال، أو الـ component وقف يستنى بيانات وهو بيظهر أول مرة (جربناها: الحساب اتعاد لما البيانات وصلت). والوثائق سايبة الباب لأسباب تانية. فالكود لازم يشتغل صح من غيرهم. حاجة **لازم** تفضل هي هي: state أو ref.
+
+### و React Compiler؟
+
+أداة وقت الـ build بتحفظ القيم والدوال لوحدها، فالكتابة بالإيد بتقل. لها وحدة باسمها، ومشروعك لسه من غيرها.`,
           lines: [
-            R`component صفحة بياخد من الأب prop اسمه [[products]] (كل المنتجات) و prop اسمه [[query]] (كلمة البحث). أي مرة الأب يبعت قيم جديدة، أو الـ state هنا تتغير، الدالة دي كلها بتتنادى تاني من أولها.`,
-            R`state للترتيب، بادئة بـ [[name]]. الـ type [[ 'price' | 'name' ]] بيمنع إنك تكتب [[setSort('date')]] بالغلط. وكل [[setSort]] بقيمة مختلفة بتعمل re-render للصفحة.`,
-            R`[[useMemo]] بتحفظ ناتج الحساب بين الـ renders: أول مرة بتشغّل الدالة وتفتكر الناتج، والمرات الجاية بترجّع نفس الناتج (نفس الـ array بنفس المرجع) من غير ما تحسب، طالما الـ dependencies زي ما هي.`,
-            R`الدالة اللي بتحسب: بتبدأ من [[products]] اللي جاية من الأب. لازم تبقى دالة ([[() =>]]) عشان [[useMemo]] هي اللي تقرر تشغّلها إمتى، مش إنت.`,
-            R`[[filter]] بتسيب المنتجات اللي اسمها فيه كلمة البحث. و [[toLowerCase]] على الناحيتين عشان «Mug» و «mug» يتطابقوا. والمهم إن [[filter]] بترجّع array **جديدة**، والأصلية زي ما هي.`,
-            R`بترتّب الـ array الجديدة اللي طلعت من [[filter]]، حسب السعر لو [[sort]] بـ [[price]]، أو بالاسم بـ [[localeCompare]] (اللي بتعرف ترتّب الحروف صح). لو كنت عملت [[products.sort]] مباشرة كنت هتبوّظ الـ prop بتاع الأب، لأن [[sort]] بتعدّل في نفس الـ array.`,
-            R`الـ dependency array: React بتقارن كل قيمة فيها بقيمتها في الـ render اللي فات بـ [[Object.is]]، ولو واحدة اتغيرت بس بتعيد الحساب. لو نسيت [[sort]] هنا، تغيير الترتيب مش هيبان، لأنك هتاخد الناتج القديم المحفوظ.`,
-            R`قفلة [[useMemo(...)]]: الدالة الأول، وبعدها الـ deps.`,
-            R`[[useCallback]] بترجّع **نفس الدالة** (نفس المرجع) في كل render طالما الـ deps متغيرتش، والـ [[[]]] الفاضية معناها «طول عمر الـ component». ده مهم عشان [[ProductGrid]] ملفوف في [[memo]]: لو [[handleAdd]] اتعملت جديدة كل render، [[memo]] هيشوف prop اتغير ويرسم تاني. ولو الدالة بتقرا state، لازم تحطها في الـ deps وإلا هتقرا قيمة قديمة.`,
-            R`الصفحة بتبعت لـ [[ProductGrid]] الـ list المحفوظة والدالة الثابتة. و [[setSort]] نفسها React ضامنة إن مرجعها ثابت طول عمر الـ component، فمش محتاجة [[useCallback]]. وبكده لو الصفحة اترسمت لسبب تاني، الـ props التلاتة بنفس المراجع.`,
-            R`قفلة [[ProductsPage]].`,
-            R`[[memo]] بيلف الـ component: قبل ما React يرسمه، بيقارن كل prop بقيمته اللي فاتت بـ [[Object.is]]، ولو كلهم زي ما هم بيستخدم الرسمة القديمة. من غير الـ [[useMemo]] و [[useCallback]] اللي فوق، الـ [[memo]] ده ملوش لازمة، لأن array جديدة أو دالة جديدة كل مرة = prop «اتغير».`,
-            R`بيرسم الـ [[Grid]] الحقيقي ويعدّي له الـ props زي ما هي. السطر ده مبيتنفذش خالص لما [[memo]] يقرر يتخطى الـ render.`,
-            R`قفلة الدالة اللي جوه [[memo]]، وقفلة نداء [[memo(...)]] نفسه.`,
+            R`هات التلاتة.`,
+            R`السجل ودالة البحث.`,
+            R`صفحة البحث.`,
+            R`كلمة البحث.`,
+            R`أرقام اللي اتعلّموا.`,
+            R`احفظ ناتج اللي جوه.`,
+            R`علامة تعدّ بيها.`,
+            R`[[return]] صريحة.`,
+            R`عيده لما [[query]] تتغير بس.`,
+            R`دالة ثابتة، بتاخد رقم.`,
+            R`updater: مبتقراش [[picked]].`,
+            R`فالـ array فاضية بصدق.`,
+            R`الشكل.`,
+            R`العنصر الأب.`,
+            R`كل حرف هنا بحث جديد.`,
+            R`رسمة من غير بحث.`,
+            R`الاتنين من نفس الرسمة.`,
+            R`قفلة [[main]].`,
+            R`قفلة الـ return.`,
+            R`قفلة الـ component.`,
+            R`٤ أسامي للتجربة.`,
+            R`كل اسم معاه رقم.`,
+            R`بترجّع array جديدة كل مرة.`,
+            R`اللي اسمه فيه الكلمة.`,
+            R`قفلة الدالة.`
           ],
-          sol: R`الأرقام بتختلف حسب الجهاز، بس هتلاقي حاجة زي: ٢٠ منتج أقل من [[0.1ms]]، و ٢٠ ألف منتج كذا ms (على جهازنا حوالي 5ms). القاعدة العملية من docs React: لو الحساب بياخد 1ms أو أكتر بشكل متكرر، useMemo تستاهل. تحت كده الـ memo نفسها (مقارنة الـ deps وحفظ النتيجة) تكاد تبقى بنفس التكلفة، والكود بقى أصعب في القراية.
+          practice: [
+            { lvl: "سريع", t: R`**كام مرة لكل حرف؟** الصفحة فتحت، وكتبت ٣ حروف في الملاحظة، ودوست «يوم» مرة. اكتب عدد مرات أ و ب و ج و د قبل ما تشغّل. (من قسم ١ و ٣)
 
-جرّب كمان بـ CPU throttling 4x من تاب Performance، لأن جهاز المستخدم غالبًا أبطأ من جهازك. والغلطة الشائعة: تقيس في dev وتفتكرها نفس الإنتاج، أو تقيس أول مرة بس، لأن useMemo مبتسرّعش أول render، هي بتوفر الـ renders اللي بعده.`,
-          solCode: R`console.time('filter')
-const visible = products
-  .filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
-  .sort((a, b) => (sort === 'price' ? a.price - b.price : a.name.localeCompare(b.name)))
-console.timeEnd('filter')
-// اعمل ٢٠ ألف منتج للتجربة:
-const products = Array.from({ length: 20_000 }, (_, i) => ({ id: String(i), name: 'Product ' + i, price: i % 1000 }))`
+~~~jsx App.jsx
+const [day, setDay] = useState(1)
+const [note, setNote] = useState('')
+const filter = { day }
+
+const a = useMemo(() => count('أ'), [])
+const b = useMemo(() => count('ب'), [day])
+const c = useMemo(() => count('ج'), [filter])
+const d = useMemo(() => count('د'), [filter.day])
+~~~`,
+              done: R`٤ أرقام، ومعاهم ليه «د» مش زي «ج».`,
+              sol: R`~~~react 170 اكتب ٣ حروف، وبعدها دوس App.jsx
+import { useMemo, useState } from 'react'
+
+function count(name) {
+  console.log(name)
+  return name
+}
+
+export default function App() {
+  const [day, setDay] = useState(1)
+  const [note, setNote] = useState('')
+  const filter = { day }
+
+  const a = useMemo(() => count('أ'), [])
+  const b = useMemo(() => count('ب'), [day])
+  const c = useMemo(() => count('ج'), [filter])
+  const d = useMemo(() => count('د'), [filter.day])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>{' '}
+      <button onClick={() => setDay(day + 1)}>يوم {day}</button>
+      <p>{a} {b} {c} {d}</p>
+    </main>
+  )
+}
+~~~
+
+| | الظهور | ٣ حروف | «يوم» | المجموع |
+|---|---|---|---|---|
+| أ | ١ | ٠ | ٠ | ١ |
+| ب | ١ | ٠ | ١ | ٢ |
+| ج | ١ | ٣ | ١ | ٥ |
+| د | ١ | ٠ | ١ | ٢ |
+
+«ج» بتقارن الـ object نفسه، وهو جديد كل رسمة. «د» بتقارن الرقم اللي جواه.
+
+**الغلطة الشائعة:** «[[filter]] فيها نفس [[day]]، يبقى زي بعض». المقارنة مش بتبص جوه الـ object.` },
+            { lvl: "تطبيق", t: R`**useMemo موجودة ومش شغالة:** البحث بيتعاد مع كل حرف في الملاحظة. وقّف ده، والبحث و«مستعجل بس» يفضلوا شغالين. [[bookings.js]] زي ما هو. (من قسم ٣)`,
+              done: R`سطر كامل في الملاحظة من غير ولا بحث جديد، و«مستعجل بس» بتجيب ناتجها من أول رسمة.`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useMemo, useState } from 'react'
+import { search } from './bookings'
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const [urgent, setUrgent] = useState(false)
+  const [note, setNote] = useState('')
+
+  const options = { query, urgent }
+  const found = useMemo(() => search(options), [options])
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label></p>
+      <p>
+        <label>دوّر <input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>{' '}
+        <label><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} /> مستعجل بس</label>
+      </p>
+      <ul>{found.map(b => <li key={b.id}>{b.name}</li>)}</ul>
+    </main>
+  )
+}
+//// bookings.js
+export const calls = []
+
+const bookings = [
+  { id: 21, name: 'سلمى حسن', urgent: false },
+  { id: 22, name: 'كريم فؤاد', urgent: true },
+  { id: 23, name: 'سلمى سامي', urgent: true },
+]
+
+export function search({ query, urgent }) {
+  calls.push(query)
+  console.log('بحث', query, urgent ? 'مستعجل' : '')
+  return bookings.filter(b => b.name.includes(query) && (!urgent || b.urgent))
+}`,
+                checks: [
+                  { say: R`٦ حروف في الملاحظة: ولا بحث زيادة`, run: R`const { calls } = exports('bookings'), n = calls.length; await type($$('main input')[0], 'صيام٦'); return n > 0 && calls.length === n && $$('main input')[0].value === 'صيام٦'` },
+                  { say: R`«دوّر» بتجيب المطابق`, run: R`await type('main input[type=search]', 'سلمى'); if ($$('main li').length !== 2) return false; await type('main input[type=search]', 'كريم'); return $$('main li').length === 1 && text('main li').includes('كريم')` },
+                  { say: R`«مستعجل بس» رايح جاي`, run: R`await click('main input[type=checkbox]'); if ($$('main li').length !== 2) return false; await click('main input[type=checkbox]'); return $$('main li').length === 3` },
+                  { say: R`والناتج محسوب وقت الرسم: رسمة واحدة لكل تغيير`, run: R`const n = renders('App'); await click('main input[type=checkbox]'); return $$('main li').length === 2 && renders('App') === n + 1` }
+                ],
+                bad: [
+                  { why: "array فاضية: البحث واقف", code: R`import { useMemo, useState } from 'react'
+import { search } from './bookings'
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const [urgent, setUrgent] = useState(false)
+  const [note, setNote] = useState('')
+
+  const found = useMemo(() => {
+    const options = { query, urgent }
+    return search(options)
+  }, [])
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label></p>
+      <p>
+        <label>دوّر <input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>{' '}
+        <label><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} /> مستعجل بس</label>
+      </p>
+      <ul>{found.map(b => <li key={b.id}>{b.name}</li>)}</ul>
+    </main>
+  )
+}
+//// bookings.js
+export const calls = []
+
+const bookings = [
+  { id: 21, name: 'سلمى حسن', urgent: false },
+  { id: 22, name: 'كريم فؤاد', urgent: true },
+  { id: 23, name: 'سلمى سامي', urgent: true },
+]
+
+export function search({ query, urgent }) {
+  calls.push(query)
+  console.log('بحث', query, urgent ? 'مستعجل' : '')
+  return bookings.filter(b => b.name.includes(query) && (!urgent || b.urgent))
+}` },
+                  { why: "ناسي urgent", code: R`import { useMemo, useState } from 'react'
+import { search } from './bookings'
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const [urgent, setUrgent] = useState(false)
+  const [note, setNote] = useState('')
+
+  const found = useMemo(() => {
+    const options = { query, urgent }
+    return search(options)
+  }, [query])
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label></p>
+      <p>
+        <label>دوّر <input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>{' '}
+        <label><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} /> مستعجل بس</label>
+      </p>
+      <ul>{found.map(b => <li key={b.id}>{b.name}</li>)}</ul>
+    </main>
+  )
+}
+//// bookings.js
+export const calls = []
+
+const bookings = [
+  { id: 21, name: 'سلمى حسن', urgent: false },
+  { id: 22, name: 'كريم فؤاد', urgent: true },
+  { id: 23, name: 'سلمى سامي', urgent: true },
+]
+
+export function search({ query, urgent }) {
+  calls.push(query)
+  console.log('بحث', query, urgent ? 'مستعجل' : '')
+  return bookings.filter(b => b.name.includes(query) && (!urgent || b.urgent))
+}` },
+                  { why: "الـ object لسه برّه ولسه في الـ array", code: R`import { useMemo, useState } from 'react'
+import { search } from './bookings'
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const [urgent, setUrgent] = useState(false)
+  const [note, setNote] = useState('')
+
+  const options = { query, urgent }
+  const found = useMemo(() => search(options), [options, query, urgent])
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label></p>
+      <p>
+        <label>دوّر <input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>{' '}
+        <label><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} /> مستعجل بس</label>
+      </p>
+      <ul>{found.map(b => <li key={b.id}>{b.name}</li>)}</ul>
+    </main>
+  )
+}
+//// bookings.js
+export const calls = []
+
+const bookings = [
+  { id: 21, name: 'سلمى حسن', urgent: false },
+  { id: 22, name: 'كريم فؤاد', urgent: true },
+  { id: 23, name: 'سلمى سامي', urgent: true },
+]
+
+export function search({ query, urgent }) {
+  calls.push(query)
+  console.log('بحث', query, urgent ? 'مستعجل' : '')
+  return bookings.filter(b => b.name.includes(query) && (!urgent || b.urgent))
+}` },
+                  { why: "state و effect بدل الحساب: كل تغيير برسمتين", code: R`import { useEffect, useState } from 'react'
+import { search } from './bookings'
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const [urgent, setUrgent] = useState(false)
+  const [note, setNote] = useState('')
+
+  const [found, setFound] = useState([])
+  useEffect(() => setFound(search({ query, urgent })), [query, urgent])
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label></p>
+      <p>
+        <label>دوّر <input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>{' '}
+        <label><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} /> مستعجل بس</label>
+      </p>
+      <ul>{found.map(b => <li key={b.id}>{b.name}</li>)}</ul>
+    </main>
+  )
+}
+//// bookings.js
+export const calls = []
+
+const bookings = [
+  { id: 21, name: 'سلمى حسن', urgent: false },
+  { id: 22, name: 'كريم فؤاد', urgent: true },
+  { id: 23, name: 'سلمى سامي', urgent: true },
+]
+
+export function search({ query, urgent }) {
+  calls.push(query)
+  console.log('بحث', query, urgent ? 'مستعجل' : '')
+  return bookings.filter(b => b.name.includes(query) && (!urgent || b.urgent))
+}` }
+                ],
+                also: [R`import { useMemo, useState } from 'react'
+import { search } from './bookings'
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const [urgent, setUrgent] = useState(false)
+  const [note, setNote] = useState('')
+
+  const options = useMemo(() => ({ query, urgent }), [query, urgent])
+  const found = useMemo(() => search(options), [options])
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label></p>
+      <p>
+        <label>دوّر <input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>{' '}
+        <label><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} /> مستعجل بس</label>
+      </p>
+      <ul>{found.map(b => <li key={b.id}>{b.name}</li>)}</ul>
+    </main>
+  )
+}
+//// bookings.js
+export const calls = []
+
+const bookings = [
+  { id: 21, name: 'سلمى حسن', urgent: false },
+  { id: 22, name: 'كريم فؤاد', urgent: true },
+  { id: 23, name: 'سلمى سامي', urgent: true },
+]
+
+export function search({ query, urgent }) {
+  calls.push(query)
+  console.log('بحث', query, urgent ? 'مستعجل' : '')
+  return bookings.filter(b => b.name.includes(query) && (!urgent || b.urgent))
+}`,
+                  R`import { useMemo, useState } from 'react'
+import { search } from './bookings'
+
+function Note() {
+  const [note, setNote] = useState('')
+  return <p><label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label></p>
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const [urgent, setUrgent] = useState(false)
+
+  const found = useMemo(() => {
+    const options = { query, urgent }
+    return search(options)
+  }, [query, urgent])
+
+  return (
+    <main>
+      <Note />
+      <p>
+        <label>دوّر <input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>{' '}
+        <label><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} /> مستعجل بس</label>
+      </p>
+      <ul>{found.map(b => <li key={b.id}>{b.name}</li>)}</ul>
+    </main>
+  )
+}
+//// bookings.js
+export const calls = []
+
+const bookings = [
+  { id: 21, name: 'سلمى حسن', urgent: false },
+  { id: 22, name: 'كريم فؤاد', urgent: true },
+  { id: 23, name: 'سلمى سامي', urgent: true },
+]
+
+export function search({ query, urgent }) {
+  calls.push(query)
+  console.log('بحث', query, urgent ? 'مستعجل' : '')
+  return bookings.filter(b => b.name.includes(query) && (!urgent || b.urgent))
+}`]
+              },
+              sol: R`~~~react 220 الحل App.jsx
+import { useMemo, useState } from 'react'
+import { search } from './bookings'
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const [urgent, setUrgent] = useState(false)
+  const [note, setNote] = useState('')
+
+  const found = useMemo(() => {
+    const options = { query, urgent }
+    return search(options)
+  }, [query, urgent])
+
+  return (
+    <main>
+      <p><label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label></p>
+      <p>
+        <label>دوّر <input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>{' '}
+        <label><input type="checkbox" checked={urgent} onChange={e => setUrgent(e.target.checked)} /> مستعجل بس</label>
+      </p>
+      <ul>{found.map(b => <li key={b.id}>{b.name}</li>)}</ul>
+    </main>
+  )
+}
+//// bookings.js
+export const calls = []
+
+const bookings = [
+  { id: 21, name: 'سلمى حسن', urgent: false },
+  { id: 22, name: 'كريم فؤاد', urgent: true },
+  { id: 23, name: 'سلمى سامي', urgent: true },
+]
+
+export function search({ query, urgent }) {
+  calls.push(query)
+  console.log('بحث', query, urgent ? 'مستعجل' : '')
+  return bookings.filter(b => b.name.includes(query) && (!urgent || b.urgent))
+}
+~~~
+
+- الـ object اتعمل جوه الدالة، فالـ array بقى فيها نص و boolean، ودول بيتقارنوا بقيمتهم.
+- **الغلطة الأولى:** تضيف [[query]] و [[urgent]] وتسيب [[options]] معاهم. خانة واحدة جديدة تكفي عشان الحساب يتعاد.
+- **الغلطة التانية:** [[[]]]: الملاحظة بقت ببلاش، والبحث مات معاها.
+- فيه حل تاني من غير ما تلمس الـ memo: الملاحظة في component لوحدها، فـ [[App]] مبتترسمش أصلًا. مقبول هنا.` },
+            { lvl: "تطبيق", t: R`**«NaN جنيه»، واشتراك اتبعت من غير ما حد يدوس:** [[useMemo]] مرتين هنا، ومرة بترجّع [[undefined]]، ومرة بتبعت للسيرفر. صلّح الاتنين. (من قسم ٤)`,
+              done: R`الصفحة بتفتح على 300 ومن غير ولا إرسال. أول دوسة: 240، وإرسال واحد.`,
+              work: { react: true, h: 160, file: "App.jsx",
+                start: R`import { useMemo, useState } from 'react'
+import { saveVip } from './server'
+
+export default function Price({ price = 300 }) {
+  const [isVip, setIsVip] = useState(false)
+
+  const offer = useMemo(() => {
+    percent: isVip ? 20 : 0
+  }, [isVip])
+
+  useMemo(() => {
+    saveVip(isVip)
+  }, [isVip])
+
+  function handleVip() {
+    setIsVip(!isVip)
+  }
+
+  return (
+    <main>
+      <h3>{price - (price * offer?.percent) / 100} جنيه</h3>
+      <button onClick={handleVip}>{isVip ? 'شيل' : 'فعّل'} الاشتراك</button>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function saveVip(isVip) {
+  saved.push(isVip)
+  console.log('اتبعت للسيرفر', isVip)
+}`,
+                checks: [
+                  { say: R`السعر من غير اشتراك 300`, run: R`return text('main h3').includes('300')` },
+                  { say: R`ومع الاشتراك 240، ورايح جاي`, run: R`await click('main button'); if (!text('main h3').includes('240')) return false; await click('main button'); return text('main h3').includes('300')` },
+                  { say: R`سعر تاني: 500 بيبقى 400`, run: R`const p = await render('Price', { price: 500 }); if (!text(p).includes('500')) return false; await click([...$$('button')].at(-1)); return $$('h3').at(-1).textContent.includes('400')` },
+                  { say: R`الصفحة فتحت: مفيش إرسال`, run: R`const { saved } = exports('server'); return !!$('main h3') && saved.length === 0` },
+                  { say: R`كل دوسة إرسال واحد بالحالة الجديدة`, run: R`const { saved } = exports('server'); saved.length = 0; await click('main button'); if (saved.join() !== 'true') return false; await click('main button'); return saved.join() === 'true,false'` }
+                ],
+                bad: [
+                  { why: "return صح، والإرسال لسه في useMemo", code: R`import { useMemo, useState } from 'react'
+import { saveVip } from './server'
+
+export default function Price({ price = 300 }) {
+  const [isVip, setIsVip] = useState(false)
+
+  const offer = useMemo(() => {
+    return { percent: isVip ? 20 : 0 }
+  }, [isVip])
+
+  function handleVip() {
+    setIsVip(!isVip)
+  }
+
+  useMemo(() => {
+    saveVip(isVip)
+  }, [isVip])
+
+  return (
+    <main>
+      <h3>{price - (price * offer.percent) / 100} جنيه</h3>
+      <button onClick={handleVip}>{isVip ? 'شيل' : 'فعّل'} الاشتراك</button>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function saveVip(isVip) {
+  saved.push(isVip)
+  console.log('اتبعت للسيرفر', isVip)
+}` },
+                  { why: "الإرسال اتنقل effect: بيتبعت أول ما الصفحة تفتح", code: R`import { useEffect, useMemo, useState } from 'react'
+import { saveVip } from './server'
+
+export default function Price({ price = 300 }) {
+  const [isVip, setIsVip] = useState(false)
+
+  const offer = useMemo(() => {
+    return { percent: isVip ? 20 : 0 }
+  }, [isVip])
+
+  function handleVip() {
+    setIsVip(!isVip)
+  }
+
+  useEffect(() => {
+    saveVip(isVip)
+  }, [isVip])
+
+  return (
+    <main>
+      <h3>{price - (price * offer.percent) / 100} جنيه</h3>
+      <button onClick={handleVip}>{isVip ? 'شيل' : 'فعّل'} الاشتراك</button>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function saveVip(isVip) {
+  saved.push(isVip)
+  console.log('اتبعت للسيرفر', isVip)
+}` },
+                  { why: "بيبعت الحالة القديمة", code: R`import { useMemo, useState } from 'react'
+import { saveVip } from './server'
+
+export default function Price({ price = 300 }) {
+  const [isVip, setIsVip] = useState(false)
+
+  const offer = useMemo(() => {
+    return { percent: isVip ? 20 : 0 }
+  }, [isVip])
+
+  function handleVip() {
+    setIsVip(!isVip)
+    saveVip(isVip)
+  }
+
+  return (
+    <main>
+      <h3>{price - (price * offer.percent) / 100} جنيه</h3>
+      <button onClick={handleVip}>{isVip ? 'شيل' : 'فعّل'} الاشتراك</button>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function saveVip(isVip) {
+  saved.push(isVip)
+  console.log('اتبعت للسيرفر', isVip)
+}` },
+                  { why: "الخصم اتكتب من غير return", code: R`import { useMemo, useState } from 'react'
+import { saveVip } from './server'
+
+export default function Price({ price = 300 }) {
+  const [isVip, setIsVip] = useState(false)
+
+  const offer = useMemo(() => {
+    ({ percent: isVip ? 20 : 0 })
+  }, [isVip])
+
+  function handleVip() {
+    setIsVip(!isVip)
+    saveVip(!isVip)
+  }
+
+  return (
+    <main>
+      <h3>{price - (price * (offer?.percent ?? 0)) / 100} جنيه</h3>
+      <button onClick={handleVip}>{isVip ? 'شيل' : 'فعّل'} الاشتراك</button>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function saveVip(isVip) {
+  saved.push(isVip)
+  console.log('اتبعت للسيرفر', isVip)
+}` }
+                ],
+                also: [R`import { useState } from 'react'
+import { saveVip } from './server'
+
+export default function Price({ price = 300 }) {
+  const [isVip, setIsVip] = useState(false)
+
+  const percent = isVip ? 20 : 0
+
+  function handleVip() {
+    setIsVip(!isVip)
+    saveVip(!isVip)
+  }
+
+  return (
+    <main>
+      <h3>{price - (price * percent) / 100} جنيه</h3>
+      <button onClick={handleVip}>{isVip ? 'شيل' : 'فعّل'} الاشتراك</button>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function saveVip(isVip) {
+  saved.push(isVip)
+  console.log('اتبعت للسيرفر', isVip)
+}`,
+                  R`import { useMemo, useState } from 'react'
+import { saveVip } from './server'
+
+export default function Price({ price = 300 }) {
+  const [isVip, setIsVip] = useState(false)
+
+  const offer = useMemo(() => {
+    return { percent: isVip ? 20 : 0 }
+  }, [isVip])
+
+  function handleVip() {
+    const next = !isVip
+    saveVip(next)
+    setIsVip(next)
+  }
+
+  return (
+    <main>
+      <h3>{price - (price * offer.percent) / 100} جنيه</h3>
+      <button onClick={handleVip}>{isVip ? 'شيل' : 'فعّل'} الاشتراك</button>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function saveVip(isVip) {
+  saved.push(isVip)
+  console.log('اتبعت للسيرفر', isVip)
+}`]
+              },
+              sol: R`~~~react 160 الحل App.jsx
+import { useMemo, useState } from 'react'
+import { saveVip } from './server'
+
+export default function Price({ price = 300 }) {
+  const [isVip, setIsVip] = useState(false)
+
+  const offer = useMemo(() => {
+    return { percent: isVip ? 20 : 0 }
+  }, [isVip])
+
+  function handleVip() {
+    setIsVip(!isVip)
+    saveVip(!isVip)
+  }
+
+  return (
+    <main>
+      <h3>{price - (price * offer.percent) / 100} جنيه</h3>
+      <button onClick={handleVip}>{isVip ? 'شيل' : 'فعّل'} الاشتراك</button>
+    </main>
+  )
+}
+//// server.js
+export const saved = []
+
+export function saveVip(isVip) {
+  saved.push(isVip)
+  console.log('اتبعت للسيرفر', isVip)
+}
+~~~
+
+- [[{ percent: … }]] بعد السهم كانت جسم دالة. [[return { … }]] صريحة بتقفل الباب ده.
+- الإرسال سببه الدوسة، فمكانه [[handleVip]]. و [[!isVip]] لأن [[isVip]] جوه الدالة لسه القديمة.
+- **الغلطة الشائعة:** تنقل الإرسال لـ [[useEffect]]. الصفحة هتبعت «مش مشترك» كل ما حد يفتحها.
+- والحساب هنا رقم صغير: [[const percent = isVip ? 20 : 0]] من غير [[useMemo]] أحسن حل.` },
+            { lvl: "تطبيق", t: R`**الخط بيتقفل مع كل نداء:** [[Hall]] بتفتح خط بالدالة اللي [[App]] بيبعتها، والدالة جديدة كل رسمة. ثبّتها، ومتلمسش [[Hall]] ولا [[hall.js]]. (من قسم ٥)`,
+              done: R`نداءات وملاحظات، ونفس الخط لسه مفتوح، ومفيش اسم ضاع.`,
+              work: { react: true, h: 190, file: "App.jsx", strict: true,
+                start: R`import { useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ onCall }) {
+  useEffect(() => {
+    const close = openLine(onCall)
+    return () => close()
+  }, [onCall])
+
+  return <h3>الصالة سامعة</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [note, setNote] = useState('')
+
+  function handleCall(name) {
+    setNames([...names, name])
+  }
+
+  return (
+    <main>
+      <Hall onCall={handleCall} />
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <p>اتنادى: {names.join('، ')}</p>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(onCall) {
+  const line = { id: next++, onCall }
+  lines.push(line)
+  console.log('فتح', line.id)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onCall(name)
+}`,
+                checks: [
+                  { say: R`ملاحظة من ٥ حروف: نفس الخط`, run: R`const { lines } = exports('hall'), id = lines[0]?.id; await type('main input', 'صيام8'); return lines.length === 1 && lines[0].id === id` },
+                  { say: R`٣ نداءات بينهم رسمة: نفس الخط، والتلات أسامي`, run: R`const { lines, call } = exports('hall'), id = lines[0]?.id; for (const n of ['سلمى', 'كريم', 'هبة']) { call(n); if (!await until(() => text('main').includes(n))) return false } return lines.length === 1 && lines[0].id === id && ['سلمى', 'كريم', 'هبة'].every(n => text('main').includes(n))` },
+                  { say: R`نداءين في نفس اللحظة: الاتنين باينين`, run: R`const { call } = exports('hall'); call('منى'); call('سامي'); return await until(() => text('main').includes('منى') && text('main').includes('سامي'))` }
+                ],
+                bad: [
+                  { why: "names في الـ array: كل نداء خط جديد", code: R`import { useCallback, useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ onCall }) {
+  useEffect(() => {
+    const close = openLine(onCall)
+    return () => close()
+  }, [onCall])
+
+  return <h3>الصالة سامعة</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [note, setNote] = useState('')
+
+  const handleCall = useCallback(name => {
+    setNames([...names, name])
+  }, [names])
+
+  return (
+    <main>
+      <Hall onCall={handleCall} />
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <p>اتنادى: {names.join('، ')}</p>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(onCall) {
+  const line = { id: next++, onCall }
+  lines.push(line)
+  console.log('فتح', line.id)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onCall(name)
+}` },
+                  { why: "array فاضية بقيمة قديمة: كل اسم بيمسح اللي قبله", code: R`import { useCallback, useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ onCall }) {
+  useEffect(() => {
+    const close = openLine(onCall)
+    return () => close()
+  }, [onCall])
+
+  return <h3>الصالة سامعة</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [note, setNote] = useState('')
+
+  const handleCall = useCallback(name => {
+    setNames([...names, name])
+  }, [])
+
+  return (
+    <main>
+      <Hall onCall={handleCall} />
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <p>اتنادى: {names.join('، ')}</p>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(onCall) {
+  const line = { id: next++, onCall }
+  lines.push(line)
+  console.log('فتح', line.id)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onCall(name)
+}` },
+                  { why: "useCallback من غير array", code: R`import { useCallback, useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ onCall }) {
+  useEffect(() => {
+    const close = openLine(onCall)
+    return () => close()
+  }, [onCall])
+
+  return <h3>الصالة سامعة</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [note, setNote] = useState('')
+
+  const handleCall = useCallback(name => {
+    setNames(old => [...old, name])
+  })
+
+  return (
+    <main>
+      <Hall onCall={handleCall} />
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <p>اتنادى: {names.join('، ')}</p>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(onCall) {
+  const line = { id: next++, onCall }
+  lines.push(line)
+  console.log('فتح', line.id)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onCall(name)
+}` },
+                  { why: "updater من غير useCallback: الملاحظة بتقفل الخط", code: R`import { useCallback, useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ onCall }) {
+  useEffect(() => {
+    const close = openLine(onCall)
+    return () => close()
+  }, [onCall])
+
+  return <h3>الصالة سامعة</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [note, setNote] = useState('')
+
+  const handleCall = name => {
+    setNames(old => [...old, name])
+  }
+
+  return (
+    <main>
+      <Hall onCall={handleCall} />
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <p>اتنادى: {names.join('، ')}</p>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(onCall) {
+  const line = { id: next++, onCall }
+  lines.push(line)
+  console.log('فتح', line.id)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onCall(name)
+}` }
+                ],
+                also: [R`import { useEffect, useMemo, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ onCall }) {
+  useEffect(() => {
+    const close = openLine(onCall)
+    return () => close()
+  }, [onCall])
+
+  return <h3>الصالة سامعة</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [note, setNote] = useState('')
+
+  const handleCall = useMemo(() => name => setNames(old => [...old, name]), [])
+
+  return (
+    <main>
+      <Hall onCall={handleCall} />
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <p>اتنادى: {names.join('، ')}</p>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(onCall) {
+  const line = { id: next++, onCall }
+  lines.push(line)
+  console.log('فتح', line.id)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onCall(name)
+}`,
+                  R`import { useCallback, useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ onCall }) {
+  useEffect(() => {
+    const close = openLine(onCall)
+    return () => close()
+  }, [onCall])
+
+  return <h3>الصالة سامعة</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [note, setNote] = useState('')
+
+  const handleCall = useCallback(name => {
+    setNames(prev => prev.concat(name))
+  }, [])
+
+  return (
+    <main>
+      <Hall onCall={handleCall} />
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <p>اتنادى: {names.join('، ')}</p>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(onCall) {
+  const line = { id: next++, onCall }
+  lines.push(line)
+  console.log('فتح', line.id)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onCall(name)
+}`]
+              },
+              sol: R`~~~react 190 الحل App.jsx
+import { useCallback, useEffect, useState } from 'react'
+import { openLine } from './hall'
+
+function Hall({ onCall }) {
+  useEffect(() => {
+    const close = openLine(onCall)
+    return () => close()
+  }, [onCall])
+
+  return <h3>الصالة سامعة</h3>
+}
+
+export default function App() {
+  const [names, setNames] = useState([])
+  const [note, setNote] = useState('')
+
+  const handleCall = useCallback(name => {
+    setNames(old => [...old, name])
+  }, [])
+
+  return (
+    <main>
+      <Hall onCall={handleCall} />
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <p>اتنادى: {names.join('، ')}</p>
+    </main>
+  )
+}
+//// hall.js
+export const lines = []
+let next = 1
+
+export function openLine(onCall) {
+  const line = { id: next++, onCall }
+  lines.push(line)
+  console.log('فتح', line.id)
+  return function close() {
+    lines.splice(lines.indexOf(line), 1)
+    console.log('قفل', line.id)
+  }
+}
+
+export function call(name) {
+  for (const line of [...lines]) line.onCall(name)
+}
+~~~
+
+- الخطوتين لازم مع بعض: [[useCallback]] بتحفظ، والـ updater بيخلّي الـ array فاضية بصدق.
+- **الغلطة الأولى:** [[useCallback]] ومعاها [[[names]]]. الملاحظة اتحلّت، وكل نداء لسه بيقفل الخط.
+- **الغلطة التانية:** [[[]]] مع [[[...names, name]]]. الخط ثابت، وكل نداء بيمسح اللي قبله، لأن [[names]] فاضية من أول رسمة.
+- [[Hall]] بتقارن الدالة في الـ array بتاعتها. من غيرها [[useCallback]] مكانتش هتفرق.` },
+            { lvl: "تحدي", t: R`**ملاحظة بتعيد كل التقارير:** الجمع هنا سريع عشان التجربة، وفي الحقيقة سنة كاملة لكل فرع. الملاحظة متعيدش ولا تقرير، ويوم جديد لفرع يعيد تقرير الفرع ده بس. [[report.js]] زي ما هو. (من قسم ٧)`,
+              done: R`الـ Console ساكت مع الملاحظة، وبيقول اسم فرع واحد مع كل «يوم جديد».`,
+              work: { react: true, h: 220, file: "App.jsx",
+                start: R`import { useState } from 'react'
+import { countAll, first } from './report'
+
+export default function App() {
+  const [branches, setBranches] = useState(first)
+  const [note, setNote] = useState('')
+
+  function handleAdd(id) {
+    setBranches(branches.map(b => (b.id === id ? { ...b, days: [...b.days, 10] } : b)))
+  }
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <ul>
+        {branches.map(b => (
+          <li key={b.id}>
+            {b.name}: <b>{countAll(b)}</b>{' '}
+            <button onClick={() => handleAdd(b.id)}>يوم جديد</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+//// report.js
+export const counted = []
+
+export const first = [
+  { id: 'nakheel', name: 'النخيل', days: [12, 9, 14] },
+  { id: 'ward', name: 'ورد', days: [7, 8] },
+  { id: 'khatwa', name: 'خطوة', days: [20, 1] },
+]
+
+export function countAll(branch) {
+  counted.push(branch.id)
+  console.log('بيجمع', branch.name)
+  return branch.days.reduce((sum, n) => sum + n, 0)
+}`,
+                checks: [
+                  { say: R`المجاميع: 35 و 15 و 21`, run: R`const rows = () => $$('main li').map(x => x.querySelector('b').textContent).join(); return rows() === '35,15,21'` },
+                  { say: R`الملاحظة: ولا تقرير اتعاد`, run: R`const { counted } = exports('report'), n = counted.length; await type('main input', 'جرد'); return n > 0 && counted.length === n` },
+                  { say: R`يوم جديد لورد: ورد بس اللي اتجمع`, run: R`const rows = () => $$('main li').map(x => x.querySelector('b').textContent).join(); const { counted } = exports('report'); counted.length = 0; await click($$('main li button')[1]); return rows() === '35,25,21' && counted.length > 0 && counted.every(id => id === 'ward')` },
+                  { say: R`ومرتين للنخيل: 55، والباقي زي ما هو`, run: R`const rows = () => $$('main li').map(x => x.querySelector('b').textContent).join(); const { counted } = exports('report'); counted.length = 0; await click($$('main li button')[0]); await click($$('main li button')[0]); return rows() === '55,15,21' && counted.every(id => id === 'nakheel')` }
+                ],
+                bad: [
+                  { why: "useMemo واحدة حوالين القايمة كلها: فرع واحد بيعيد التلاتة", code: R`import { useMemo, useState } from 'react'
+import { countAll, first } from './report'
+
+function Branch({ branch, onAdd }) {
+  const total = useMemo(() => countAll(branch), [branch])
+  return (
+    <li>
+      {branch.name}: <b>{total}</b>{' '}
+      <button onClick={() => onAdd(branch.id)}>يوم جديد</button>
+    </li>
+  )
+}
+
+export default function App() {
+  const [branches, setBranches] = useState(first)
+  const [note, setNote] = useState('')
+
+  const totals = useMemo(() => branches.map(b => countAll(b)), [branches])
+
+  function handleAdd(id) {
+    setBranches(branches.map(b => (b.id === id ? { ...b, days: [...b.days, 10] } : b)))
+  }
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <ul>{branches.map((b, i) => <li key={b.id}>{b.name}: <b>{totals[i]}</b> <button onClick={() => handleAdd(b.id)}>يوم جديد</button></li>)}</ul>
+    </main>
+  )
+}
+//// report.js
+export const counted = []
+
+export const first = [
+  { id: 'nakheel', name: 'النخيل', days: [12, 9, 14] },
+  { id: 'ward', name: 'ورد', days: [7, 8] },
+  { id: 'khatwa', name: 'خطوة', days: [20, 1] },
+]
+
+export function countAll(branch) {
+  counted.push(branch.id)
+  console.log('بيجمع', branch.name)
+  return branch.days.reduce((sum, n) => sum + n, 0)
+}` },
+                  { why: "component للصف من غير حفظ", code: R`import { useMemo, useState } from 'react'
+import { countAll, first } from './report'
+
+function Branch({ branch, onAdd }) {
+  const total = countAll(branch)
+  return (
+    <li>
+      {branch.name}: <b>{total}</b>{' '}
+      <button onClick={() => onAdd(branch.id)}>يوم جديد</button>
+    </li>
+  )
+}
+
+export default function App() {
+  const [branches, setBranches] = useState(first)
+  const [note, setNote] = useState('')
+
+  function handleAdd(id) {
+    setBranches(branches.map(b => (b.id === id ? { ...b, days: [...b.days, 10] } : b)))
+  }
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <ul>{branches.map(b => <Branch key={b.id} branch={b} onAdd={handleAdd} />)}</ul>
+    </main>
+  )
+}
+//// report.js
+export const counted = []
+
+export const first = [
+  { id: 'nakheel', name: 'النخيل', days: [12, 9, 14] },
+  { id: 'ward', name: 'ورد', days: [7, 8] },
+  { id: 'khatwa', name: 'خطوة', days: [20, 1] },
+]
+
+export function countAll(branch) {
+  counted.push(branch.id)
+  console.log('بيجمع', branch.name)
+  return branch.days.reduce((sum, n) => sum + n, 0)
+}` },
+                  { why: "بيعتمد على الـ id: الجمع مبيتحدّثش", code: R`import { useMemo, useState } from 'react'
+import { countAll, first } from './report'
+
+function Branch({ branch, onAdd }) {
+  const total = useMemo(() => countAll(branch), [branch.id])
+  return (
+    <li>
+      {branch.name}: <b>{total}</b>{' '}
+      <button onClick={() => onAdd(branch.id)}>يوم جديد</button>
+    </li>
+  )
+}
+
+export default function App() {
+  const [branches, setBranches] = useState(first)
+  const [note, setNote] = useState('')
+
+  function handleAdd(id) {
+    setBranches(branches.map(b => (b.id === id ? { ...b, days: [...b.days, 10] } : b)))
+  }
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <ul>{branches.map(b => <Branch key={b.id} branch={b} onAdd={handleAdd} />)}</ul>
+    </main>
+  )
+}
+//// report.js
+export const counted = []
+
+export const first = [
+  { id: 'nakheel', name: 'النخيل', days: [12, 9, 14] },
+  { id: 'ward', name: 'ورد', days: [7, 8] },
+  { id: 'khatwa', name: 'خطوة', days: [20, 1] },
+]
+
+export function countAll(branch) {
+  counted.push(branch.id)
+  console.log('بيجمع', branch.name)
+  return branch.days.reduce((sum, n) => sum + n, 0)
+}` },
+                  { why: "المجموع state ابتدائية: مبيتحدّثش", code: R`import { useMemo, useState } from 'react'
+import { countAll, first } from './report'
+
+function Branch({ branch, onAdd }) {
+  const [total] = useState(() => countAll(branch))
+  return (
+    <li>
+      {branch.name}: <b>{total}</b>{' '}
+      <button onClick={() => onAdd(branch.id)}>يوم جديد</button>
+    </li>
+  )
+}
+
+export default function App() {
+  const [branches, setBranches] = useState(first)
+  const [note, setNote] = useState('')
+
+  function handleAdd(id) {
+    setBranches(branches.map(b => (b.id === id ? { ...b, days: [...b.days, 10] } : b)))
+  }
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <ul>{branches.map(b => <Branch key={b.id} branch={b} onAdd={handleAdd} />)}</ul>
+    </main>
+  )
+}
+//// report.js
+export const counted = []
+
+export const first = [
+  { id: 'nakheel', name: 'النخيل', days: [12, 9, 14] },
+  { id: 'ward', name: 'ورد', days: [7, 8] },
+  { id: 'khatwa', name: 'خطوة', days: [20, 1] },
+]
+
+export function countAll(branch) {
+  counted.push(branch.id)
+  console.log('بيجمع', branch.name)
+  return branch.days.reduce((sum, n) => sum + n, 0)
+}` }
+                ],
+                also: [R`import { memo, useCallback, useState } from 'react'
+import { countAll, first } from './report'
+
+const Branch = memo(function Branch({ branch, onAdd }) {
+  const total = countAll(branch)
+  return (
+    <li>
+      {branch.name}: <b>{total}</b>{' '}
+      <button onClick={() => onAdd(branch.id)}>يوم جديد</button>
+    </li>
+  )
+})
+
+export default function App() {
+  const [branches, setBranches] = useState(first)
+  const [note, setNote] = useState('')
+
+  const handleAdd = useCallback(id => {
+    setBranches(old => old.map(b => (b.id === id ? { ...b, days: [...b.days, 10] } : b)))
+  }, [])
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <ul>{branches.map(b => <Branch key={b.id} branch={b} onAdd={handleAdd} />)}</ul>
+    </main>
+  )
+}
+//// report.js
+export const counted = []
+
+export const first = [
+  { id: 'nakheel', name: 'النخيل', days: [12, 9, 14] },
+  { id: 'ward', name: 'ورد', days: [7, 8] },
+  { id: 'khatwa', name: 'خطوة', days: [20, 1] },
+]
+
+export function countAll(branch) {
+  counted.push(branch.id)
+  console.log('بيجمع', branch.name)
+  return branch.days.reduce((sum, n) => sum + n, 0)
+}`,
+                  R`import { useMemo, useState } from 'react'
+import { countAll, first } from './report'
+
+function Total({ branch }) {
+  const total = useMemo(() => countAll(branch), [branch])
+  return <b>{total}</b>
+}
+
+function Branch({ branch, onAdd }) {
+  return (
+    <li>
+      {branch.name}: <Total branch={branch} />{' '}
+      <button onClick={() => onAdd(branch.id)}>يوم جديد</button>
+    </li>
+  )
+}
+
+export default function App() {
+  const [branches, setBranches] = useState(first)
+  const [note, setNote] = useState('')
+
+  function handleAdd(id) {
+    setBranches(branches.map(b => (b.id === id ? { ...b, days: [...b.days, 10] } : b)))
+  }
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <ul>{branches.map(b => <Branch key={b.id} branch={b} onAdd={handleAdd} />)}</ul>
+    </main>
+  )
+}
+//// report.js
+export const counted = []
+
+export const first = [
+  { id: 'nakheel', name: 'النخيل', days: [12, 9, 14] },
+  { id: 'ward', name: 'ورد', days: [7, 8] },
+  { id: 'khatwa', name: 'خطوة', days: [20, 1] },
+]
+
+export function countAll(branch) {
+  counted.push(branch.id)
+  console.log('بيجمع', branch.name)
+  return branch.days.reduce((sum, n) => sum + n, 0)
+}`]
+              },
+              sol: R`~~~react 220 الحل App.jsx
+import { useMemo, useState } from 'react'
+import { countAll, first } from './report'
+
+function Branch({ branch, onAdd }) {
+  const total = useMemo(() => countAll(branch), [branch])
+  return (
+    <li>
+      {branch.name}: <b>{total}</b>{' '}
+      <button onClick={() => onAdd(branch.id)}>يوم جديد</button>
+    </li>
+  )
+}
+
+export default function App() {
+  const [branches, setBranches] = useState(first)
+  const [note, setNote] = useState('')
+
+  function handleAdd(id) {
+    setBranches(branches.map(b => (b.id === id ? { ...b, days: [...b.days, 10] } : b)))
+  }
+
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <ul>{branches.map(b => <Branch key={b.id} branch={b} onAdd={handleAdd} />)}</ul>
+    </main>
+  )
+}
+//// report.js
+export const counted = []
+
+export const first = [
+  { id: 'nakheel', name: 'النخيل', days: [12, 9, 14] },
+  { id: 'ward', name: 'ورد', days: [7, 8] },
+  { id: 'khatwa', name: 'خطوة', days: [20, 1] },
+]
+
+export function countAll(branch) {
+  counted.push(branch.id)
+  console.log('بيجمع', branch.name)
+  return branch.days.reduce((sum, n) => sum + n, 0)
+}
+~~~
+
+- الـ hook جوه [[map]] ممنوع، فالصف بقى component وليه [[useMemo]] بتاعته.
+- **ليه التلاتة مبيتعادوش مع «يوم جديد»؟** [[handleAdd]] بتعمل object جديد للفرع ده بس، والباقيين نفس الـ objects. لو كتبت [[{ ...b }]] للكل، الحفظ كله راح.
+- **الغلطة الشائعة:** [[useMemo]] واحدة على [[branches]] كلها. الملاحظة اتحلّت، بس يوم واحد في فرع بيعيد جمع التلاتة.
+- [[[branch.id]]] بتقف على المجموع القديم: الـ id مبيتغيرش لما الأيام تزيد، والـ lint بيقولها.` },
+            { lvl: "تحدي", t: R`**قيس قبل ما تلف:** التلات حسابات دول في صفحة فيها ألف حجز. كل واحد [[timed]] حواليه. اكتب ١٠ حروف في الملاحظة، واكتب رقم كل حساب، وقرر: مين يستاهل [[useMemo]]؟ (من قسم ٢)
+
+~~~jsx
+const arrived = today.filter(b => b.hasArrived).length // 40 حجز
+const names = bookings.map(b => b.name.trim()).sort() // ألف
+const times = bookings.map(b => b.at.toLocaleTimeString('ar-EG')) // ألف
+~~~`,
+              done: R`٣ أرقام من جهازك، وقرار مكتوب قدام كل واحد.`,
+              sol: R`~~~react 190 اكتب ١٠ حروف App.jsx
+import { useState } from 'react'
+import { timed } from './timed'
+
+const day = new Date(2026, 0, 5)
+const bookings = Array.from({ length: 1000 }, (_, i) => ({ id: i + 1, name: 'زائر ' + (i + 1), hasArrived: i % 3 === 0, at: new Date(day.getTime() + i * 60_000) }))
+const today = bookings.slice(0, 40)
+
+export default function App() {
+  const [note, setNote] = useState('')
+  const arrived = timed('وصلوا', () => today.filter(b => b.hasArrived).length)
+  const names = timed('أسامي', () => bookings.map(b => b.name.trim()).sort())
+  const times = timed('مواعيد', () => bookings.map(b => b.at.toLocaleTimeString('ar-EG')))
+  return (
+    <main>
+      <label>ملاحظة <input value={note} onChange={e => setNote(e.target.value)} /></label>
+      <p>وصل {arrived} من {today.length}. أول اسم: {names[0]}، أول ميعاد: {times[0]}</p>
+    </main>
+  )
+}
+//// timed.js helper
+export function timed(name, work) {
+  const start = performance.now()
+  const result = work()
+  console.log(name + ': ' + (performance.now() - start).toFixed(1) + 'ms')
+  return result
+}
+~~~
+
+اللي طلع عندنا في كل حرف (نسخة التطوير والـ build زي بعض تقريبًا):
+
+| | أول رسمة | بعدها | القرار |
+|---|---|---|---|
+| وصلوا | ٠٫١ms | ٠ | سيبه |
+| أسامي | ٠٫٢ لـ ٠٫٣ms | ٠٫١ لـ ٠٫٤ms | سيبه |
+| مواعيد | حوالي ٢٢ms | ١٫١ لـ ١٫٩ms | على الحد |
+
+- التالت مش أطول من التاني، وأبطأ منه بمرات. مش العدد بس: **إيه اللي بيتعمل** لكل عنصر.
+- ولو فيه مشكلة فيه، [[useMemo]] مش أول حل: الشاشة بتعرض ١٠ مواعيد، فاكتب الوقت للي ظاهر بس. وأول رسمة، اللي هي الأتقل، [[useMemo]] مبتلمسهاش.
+- **الغلطة الشائعة:** تلف التلاتة «احتياطي». زوّدت ٣ arrays للمراجعة، وكسبت في واحد.` }
+          ],
+          sol: R`من غير الـ array: «بحث» مع كل ضغطة، يعني ٣ زيادة، و [[useMemo]] موجودة ومش بتعمل حاجة. ومعاها: ولا واحدة، لأن الضغطة بتغيّر [[picked]] والبحث مبيقراهاش. والـ lint بيقولك على الأولى: [[useMemo does nothing when called with only one argument]].`,
+          ref: [{ t: "React: useMemo", url: "https://react.dev/reference/react/useMemo" }, { t: "React: useCallback", url: "https://react.dev/reference/react/useCallback" }, { t: "ESLint: use-memo", url: "https://react.dev/reference/eslint-plugin-react-hooks/lints/use-memo" }]
         },
         {
           cmd: "React.memo",
