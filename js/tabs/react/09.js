@@ -130,7 +130,7 @@ body { margin: 0; background: #fff; }
 **اتجرّب** في Chrome مع StrictMode: كارت واحد فتح والباقي مقفول، وفضل مفتوح مع تغيير المسافات والأرقام. دوبل كليك رجّع الزرار لأصله. وعلى 320 و 390 من غير scroll بالعرض.` },
         { lvl: "صغير", dir: "use-online", t: R`رسايل بتستنى النت`,
           what: R`رسايل للدكتور، والموبايل بيدخل ويخرج من الشبكة. شريط بيقول الحالة، والزرار بيبقى «احفظها» من غير نت، واللي اتكتب يستنى لحد ما ترجع. ٣ أماكن محتاجين يعرفوا متصل ولا لأ، من [[useOnline]] واحد. المطلوب الصعب: لو الصفحة رسمت والنت مقطوع أصلًا، تقولها من **أول** رسمة. من درس «useSyncExternalStore».`,
-          done: R`DevTools، تاب Network، واختار Offline بدل No throttling: الشريط والزرار اتغيروا سوا. اكتب رسالتين، ورجّع النت، وابعتهم.`,
+          done: R`DevTools، تاب Network، واختار Offline بدل No throttling: الشريط والزرار اتغيروا سوا. اكتب رسالتين، ورجّع النت، وابعتهم. وبعدها المطلوب الصعب: اقفل الواي فاي نفسه (واسحب الكابل لو فيه)، واعمل refresh. الصفحة جاية من جهازك فهتفتح عادي، وأول حاجة تتكتب «مفيش نت».`,
           ext: R`احفظ الرسايل بـ [[useLocalStorage]]، عشان لو الصفحة اتقفلت والنت مقطوع متضيعش. أو تتبعت لوحدها أول ما النت يرجع: مين بيبدأ الإرسال ساعتها، دوسة ولا حدث؟`,
           sol: R`**الشكل النهائي.** الصندوق هنا متصل، فقطع النت جرّبه في المشروع على جهازك، بـ Offline من DevTools:
 
@@ -249,10 +249,12 @@ body { margin: 0; background: #fff; }
 
 **خلّي بالك:** [[navigator.onLine]] بـ [[true]] معناها «فيه شبكة»، مش «السيرفر بيرد». واي فاي من غير نت بيقول [[true]]. الإرسال الحقيقي لازم يمسك الغلط برضه.
 
-**اتجرّب** في Chrome بقطع النت من المتصفح: الشريط والزرار اتغيروا سوا، و«ابعت» مقفول لحد ما رجع، ودوبل كليك بعتهم مرة. وفتحنا الصفحة و [[onLine]] بـ [[false]]: أول نص اترسم كان «مفيش نت». ورسالة ٤٠ حرف من غير مسافة على 320 من غير scroll.` },
+**ليه مش Offline من DevTools في الـ refresh؟** دي بتمنع المتصفح من جهازك نفسه، فالصفحة مش هتفتح أصلًا. ولو قفلت الواي فاي ولسه «متصل»: Docker أو WSL أو VirtualBox بيعملوا كارت شبكة وهمي، والمتصفح بيعتبره شبكة (من الـ docs).
+
+**اتجرّب** في Chrome بقطع النت من المتصفح: الشريط والزرار اتغيروا سوا، و«ابعت» مقفول لحد ما رجع، ودوبل كليك بعتهم مرة. وفتحنا الصفحة على جهاز شبكته مقطوعة فعلًا: أول نص اترسم كان «مفيش نت». ورسالة ٤٠ حرف من غير مسافة على 320 من غير scroll.` },
         { lvl: "متوسط", dir: "service-cart", t: R`سلة خدمات بقواعد، ومتختبرة`,
           what: R`اختار خدمات للزيارة: زوّد، وقلل، وشيل، و«رجّعها». القواعد: اليوم فيه ٩٠ دقيقة بس، والخدمة اللي مش مكفّية تترفض برسالة فيها الأرقام. والعدد ميقلش عن 1. والتراجع بيرجّع السطر بعدده، وأي حركة تانية بتلغيه. القواعد كلها في [[cartReducer]]، والـ components تبعت أحداث. **اكتب الاختبارات قبل الشاشة.** من دروس «useReducer» و«reducer + context».`,
-          done: R`٦ اختبارات خضرا من غير ما ترسم ولا component. وكشف + تنضيف + تبييض: التالتة اترفضت بـ «محتاج 60 دقيقة، والفاضل 30».`,
+          done: R`٧ اختبارات خضرا من غير ما ترسم ولا component. وكشف + تنضيف + تبييض: التالتة اترفضت بـ «محتاج 60 دقيقة، والفاضل 30».`,
           ext: R`كوبون بيخصم ١٠%، ومينفعش مع التبييض. كام ملف اتلمس؟ أو احفظ السلة: إيه من [[Cart]] يتحفظ، وإيه لأ؟`,
           ready: R`الخدمات، بالسعر والمدة:
 
@@ -321,7 +323,7 @@ export function cartReducer(cart: Cart, action: Action): Cart {
       const { service } = action
       const left = DAY_MINUTES - minutesOf(cart)
       if (service.minutes > left) {
-        return { ...cart, message: $__bt$__{service.name} محتاج $__{service.minutes} دقيقة، والفاضل $__{left}.$__bt }
+        return { ...cart, removed: null, message: $__bt$__{service.name} محتاج $__{service.minutes} دقيقة، والفاضل $__{left}.$__bt }
       }
       return { lines: withService(cart.lines, service, 1), removed: null, message: '' }
     }
@@ -489,6 +491,17 @@ test('خدمة أطول من الفاضل بتترفض برسالة، والسل
   expect(after.message).toBe('تبييض محتاج 60 دقيقة، والفاضل 50.')
 })
 
+test('الرفض كمان بيلغي التراجع', () => {
+  const cart = run(
+    { type: 'added', service: white },
+    { type: 'added', service: check },
+    { type: 'removed', id: 'check' },
+    { type: 'added', service: clean },
+  )
+  expect(cart.message).toBe('تنضيف محتاج 40 دقيقة، والفاضل 30.')
+  expect(cart.removed).toBeNull()
+})
+
 test('خدمة على قد الفاضل بالظبط بتتقبل', () => {
   const cart = run(
     { type: 'added', service: white },
@@ -529,13 +542,13 @@ test('إضافة بعد المسح بتلغي التراجع', () => {
 npx vitest run
 ~~~
 
-لازم تشوف [[6 passed]].
+لازم تشوف [[7 passed]].
 
 **ليه كده:**
 
 - **الأنواع في [[contexts.ts]]:** [[createContext<Cart | null>(null)]] يعني «سلة، أو مفيش provider فوقي»، و [[useCart]] بترمي في التانية. و [[Dispatch<Action>]] نوع دالة بتاخد [[Action]] ومبترجّعش حاجة، زي اللي [[useReducer]] بترجّعها.
 - **[[actions.reduce(cartReducer, emptyCart)]]:** الـ reducer دالة، فالاختبار بيبعت أحداث ويبص على النتيجة. من غير صفحة ولا دوسات.
-- **[[removed]] و [[message]] جوه الـ state:** بيتغيروا مع الأحداث، ولازم يتفضّوا مع اللي بعدها. لو كل واحدة [[useState]] لوحدها، واحد من الأزرار هينسى.
+- **[[removed]] و [[message]] جوه الـ state:** بيتغيروا مع الأحداث، ولازم يتفضّوا مع اللي بعدها، حتى مع الرفض: من غير [[removed: null]] هناك، الرسالة بتتكلم عن خدمة والزرار اللي جنبها بيرجّع خدمة تانية. ولو كل واحدة [[useState]] لوحدها، واحد من الأزرار هينسى.
 - **[[minutesOf]] و [[totalOf]] بيتحسبوا.** الـ reducer بيستخدم نفس [[minutesOf]] اللي الشاشة بتعرضها، فمستحيل يختلفوا.
 - **[[ServiceList]] بيقرا قناة [[dispatch]] بس:** مبيترسمش مع كل تغيير في السلة.
 - **الزرار مش [[disabled]] لما الوقت يخلص:** بيترفض برسالة. المستخدم يعرف السبب، والقاعدة في مكان واحد.
@@ -543,7 +556,7 @@ npx vitest run
 
 **الغلطات اللي هتقابلك:** [[l.count++]] جوه الـ reducer: مع StrictMode بتزيد اتنين. وتبعت [[{ type: 'set_lines', lines }]]: القواعد رجعت للـ components تاني.
 
-**اتجرّب:** الاختبارات ٦ من ٦. وفي Chrome مع StrictMode: الرفض برسالته، و 90 بالظبط بتتقبل، ودوبل كليك على «−» وقف عند 1، والتراجع رجّع السطر. ومن 320 لـ 1000 من غير scroll بالعرض.` },
+**اتجرّب:** الاختبارات ٧ من ٧. وفي Chrome مع StrictMode: الرفض برسالته، و 90 بالظبط بتتقبل، ودوبل كليك على «−» وقف عند 1، والتراجع رجّع السطر. ومن 320 لـ 1000 من غير scroll بالعرض.` },
         { lvl: "متوسط", dir: "desk-settings", t: R`إعدادات بتفضل، في كل التابات`,
           what: R`إعدادات شاشة الاستقبال: الفرع، وحجم الخط، والوضع الليلي، والصوت، ومعاهم معاينة. كله محفوظ في مفتاح واحد، وأي تاب مفتوح بيمشي مع التاني. المطلوب الصعب: الجهاز ممكن يكون عليه حاجة قديمة أو بايظة، فاكتب [[isSettings]] بتفحص كل خانة، واختبرها. من درس «useLocalStorage».`,
           done: R`تابين جنب بعض: غيّر الخط في واحد، والتاني بيكبر معاه. وفي DevTools (Application، وبعدها Local Storage) اكتب [[{"dark":true}]] واعمل refresh: الإعدادات الأصلية، ومفيش وقوع.`,
@@ -551,15 +564,13 @@ npx vitest run
           sol: R`**الشكل النهائي.** غيّر، ودوس «شغّل» كأنه refresh:
 
 ~~~react 470 App.tsx
-import { useState } from 'react'
 import { branches, firstSettings, isSettings } from './settings'
 import type { Settings } from './settings'
-import { canSave, useLocalStorage } from './useLocalStorage'
+import { isSaved, useLocalStorage } from './useLocalStorage'
 import './App.css'
 
 export default function App() {
   const [settings, setSettings] = useLocalStorage<Settings>('desk-settings', firstSettings, isSettings)
-  const [isSaved] = useState(canSave)
   const { theme, branch, size, hasSound } = settings
 
   function change(part: Partial<Settings>) {
@@ -624,6 +635,7 @@ export function isSettings(value: unknown) {
   const s = value as Settings
   return (
     typeof s === 'object' &&
+    s !== null &&
     (s.theme === 'light' || s.theme === 'dark') &&
     branches.includes(s.branch) &&
     Number.isFinite(s.size) &&
@@ -633,7 +645,7 @@ export function isSettings(value: unknown) {
   )
 }
 //// useLocalStorage.ts
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read<T>(key: string, initial: T, isValid: (value: unknown) => boolean): T {
   try {
@@ -646,8 +658,11 @@ function read<T>(key: string, initial: T, isValid: (value: unknown) => boolean):
 
 export function useLocalStorage<T>(key: string, initial: T, isValid: (value: unknown) => boolean) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -656,7 +671,10 @@ export function useLocalStorage<T>(key: string, initial: T, isValid: (value: unk
   }, [key, value])
 
   const onStorage = useEffectEvent((event: StorageEvent) => {
-    if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
   })
 
   useEffect(() => {
@@ -668,7 +686,7 @@ export function useLocalStorage<T>(key: string, initial: T, isValid: (value: unk
   return [value, setValue] as const
 }
 
-export function canSave() {
+function canSave() {
   try {
     localStorage.setItem('can-save', '1')
     localStorage.removeItem('can-save')
@@ -677,6 +695,8 @@ export function canSave() {
     return false
   }
 }
+
+export const isSaved = canSave()
 //// App.css
 body { margin: 0; background: #fff; }
 .page { box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: 24px; font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; color: #17323a; line-height: 1.6; overflow-wrap: anywhere; }
@@ -716,22 +736,24 @@ test.each([
   ['رقم اتحفظ نص', { ...firstSettings, size: '18' }],
   ['array', []],
   ['نص', 'dark'],
+  ['null', null],
 ])('بيترفض: %s', (_, value) => {
   expect(isSettings(value)).toBe(false)
 })
 ~~~
 
-شغّلها بـ [[npx vitest run]]. لازم تشوف [[8 passed]].
+شغّلها بـ [[npx vitest run]]. لازم تشوف [[9 passed]].
 
 **ليه كده:**
 
 - **object واحد، ومفتاح واحد:** الأربع خانات بيتحفظوا ويتفحصوا سوا. و [[change({ size: 20 })]] بتغيّر اللي اتبعت بس.
 - **[[isSettings]] بتقول إيه السليم،** مش إيه الغلط. فرع اتقفل من سنة أو خط 900 مبيعدّوش، من غير ما تفكر فيهم واحد واحد.
 - **[[<T>]] في الـ hook:** نوع القيمة بيتاخد من اللي بينادي، فـ [[settings.branch]] نص و [[settings.size]] رقم.
-- **[[canSave()]]:** بيجرّب يكتب مرة أول ما الصفحة تفتح. لو التخزين مقفول، المستخدم يعرف من دلوقتي إن اختياراته مؤقتة.
+- **[[isSaved]]:** تجربة كتابة واحدة أول ما الملف يتحمّل، برّه الـ component، لأن الرسم مبيكتبش في التخزين. لو التخزين مقفول، المستخدم يعرف من دلوقتي إن اختياراته مؤقتة.
+- **[[saved]] في الـ hook:** بنكتب لما القيمة تتغير بس. تاب فاتح نسخة قديمة من البرنامج ومش فاهم المحفوظ يعرض الأصلي، ويسيب اللي في التخزين زي ما هو لحد ما حد يغيّر فيه.
 - **المعاينة لونها ثابت في الوضعين:** بتوري شاشة الصالة، مش الصفحة دي.
 
-**الغلطات اللي هتقابلك:** [[typeof value === 'object']] لوحدها: [[{"dark":true}]] و [[[]]] بيعدّوا، و [[branch]] بتبقى [[undefined]]. و [[setIsSaved(…)]] جوه effect الكتابة: الـ lint بيرفضها، رسمة زيادة مع كل تغيير.
+**الغلطات اللي هتقابلك:** [[typeof value === 'object']] لوحدها: [[{"dark":true}]] و [[[]]] بيعدّوا، و [[branch]] بتبقى [[undefined]]. و [[typeof null]] كمان بترجّع [[object]]، فمن غير [[s !== null]] الدالة نفسها بتقع. و [[setIsSaved(…)]] جوه effect الكتابة: الـ lint بيرفضها، رسمة زيادة مع كل تغيير.
 
 **اتجرّب** في Chrome بتابين حقيقيين: الفرع والوضع والصوت والخط وصلوا للتاني، و [[clear()]] في واحد رجّع الأصلي في التاني. ٥ قيم بايظة ولا واحدة وقّعت الصفحة. و [[setItem]] بترمي: «مش هتتحفظ»، والصفحة شغالة. وخط 28 على عرض 320 من غير scroll.` },
         { lvl: "فكرة", dir: "mini-store", t: R`store صغير بتاعك`,
@@ -1057,7 +1079,7 @@ export default function App() {
 
 ## ٣. ٣ أعطال، وسببهم
 
-الـ reducer ده فيه التلاتة. دوس كل زرار، وبص على السطر اللي تحت:
+الـ reducer ده فيه التلاتة. دوس الزراير بالترتيب، وبص على السطر اللي تحت:
 
 ~~~react 190 App.jsx
 import { useReducer } from 'react'
@@ -1101,7 +1123,7 @@ export default function App() {
 
 ### الـ state كلها بقت [[undefined]]
 
-دوس ٣. [[case]] من غير [[return]]، فالدالة رجّعت [[undefined]]. واسم حدث مكتوب غلط بيعمل نفس الشكل. في صفحة بتعرض [[visit.service]] الشاشة بتفضى:
+دوس ٣. [[case]] من غير [[return]]، فالدالة رجّعت [[undefined]]. واسم حدث مكتوب غلط بيعمل نفس الشكل. (بعدها أي زرار بيوقّع الصندوق، لأن مبقاش فيه state: دوس «شغّل من الأول».) في صفحة بتعرض [[visit.service]] الشاشة بتفضى:
 
 ~~~text الـ Console
 TypeError: Cannot read properties of undefined (reading 'service')
@@ -1139,7 +1161,7 @@ case 'sent':
 ## الخلاصة
 
 - الـ handler يقول حصل إيه. الـ reducer يقرر النتيجة.
-- نسخة جديدة فيها [[...]] و [[return]] في كل [[case]]، و [[throw]] في الآخر.
+- [[return]] في كل [[case]]، ونسخة فيها [[...]] لو بتغيّر جزء. ([[reset]] بترجّع الأولى كلها.) و [[throw]] في الآخر.
 - قواعد بين كذا خانة؟ reducer. قيمة لوحدها؟ [[useState]].
 
 ---
@@ -1159,7 +1181,8 @@ const [visit, dispatch] = useReducer(visitReducer, createVisit(branch))   // م�
 
 ### [[dispatch(action)]]
 
-- ثابتة: نفس الدالة في كل رسمة.
+- ثابتة: نفس الدالة في كل رسمة، فمش لازم تتكتب في array الـ effect.
+- الـ reducer رجّع نفس الـ state؟ مفيش تغيير على الصفحة. ممكن React تنادي الـ component نفسه مرة وتقف، من غير ما تنادي ولاده.
 - مش بترجّع حاجة. وكذا [[dispatch]] في نفس الدوسة رسمة واحدة.
 - الـ action أي قيمة، والعادة object فيه [[type]].
 
@@ -1284,7 +1307,7 @@ closed { waiting: 0, last: 21 }
 joined { waiting: 1, last: 21 }
 ~~~
 
-التاني هو اللي مفيش بعده تغيير: القايمة فاضية، فالـ reducer رجّع [[hall]] نفسها. لو كتبت [[{ ...hall }]] بدلها، الأرقام هي هي، بس React هتشوف object جديد وترسم من غير لازمة.
+التاني هو اللي مفيش بعده تغيير: القايمة فاضية، فالـ reducer رجّع [[hall]] نفسها. لو كتبت [[{ ...hall }]] بدلها، الأرقام هي هي، بس React هتشوف object جديد وترسم من غير لازمة. (مع نفس الـ object ممكن تنادي الـ component مرة وتقف: لا ولاده بيتنادوا ولا الصفحة بتتغير.)
 
 **الغلطة الشائعة:** تحسب [[last]] من الأول مع كل حدث. الـ reducer بياخد اللي وصلنا له، مش [[first]].` },
             { lvl: "تطبيق", t: R`**٣ [[useState]]، وقاعدة اتنست.** قفل الشباك بيفضّي المستنيين، و«استراحة الغدا» بتقفل وتسيبهم. و«خدمنا واحد» والقايمة فاضية بتطلع سالب. انقل القواعد لـ [[deskReducer]] في [[desk.js]]، بأربع أحداث: [[arrived]] و [[served]] و [[closed]] و [[opened]]. (من قسم ١)`,
@@ -1335,7 +1358,7 @@ export function deskReducer(desk, action) {
                   { say: R`«استراحة الغدا» بتقفل، وبتفضّي المستنيين`, run: R`const b = n => $$('button').find(x => x.textContent.includes(n)), line = () => text('main').replace(/\s+/g, ' '), has = (w, s) => line().includes('مستني: ' + w) && line().includes('اتخدم: ' + s); await click(b('جه')); await click(b('جه')); await click(b('الغدا')); return line().includes('مقفول') && has(0, 0)` },
                   { say: R`والشباك مقفول محدش بيدخل، ولما يفتح يدخلوا`, run: R`const b = n => $$('button').find(x => x.textContent.includes(n)), line = () => text('main').replace(/\s+/g, ' '), has = (w, s) => line().includes('مستني: ' + w) && line().includes('اتخدم: ' + s); await click(b('اقفل')); await click(b('جه')); if (!has(0, 0)) return false; await click(b('افتح')); await click(b('جه')); return line().includes('مفتوح') && has(1, 0)` },
                   { say: R`«خدمنا واحد» والقايمة فاضية: مفيش حاجة تتغير`, run: R`const b = n => $$('button').find(x => x.textContent.includes(n)), line = () => text('main').replace(/\s+/g, ' '), has = (w, s) => line().includes('مستني: ' + w) && line().includes('اتخدم: ' + s); await click(b('خدمنا')); return has(0, 0)` },
-                  { say: R`[[deskReducer]] بترجّع نسخة، ومبتعدّلش في القديم`, run: R`const { deskReducer: r } = exports('desk'); const old = { isOpen: true, waiting: 5, served: 2 }; const all = ['arrived', 'served', 'closed'].map(type => r(old, { type })); return JSON.stringify(old) === '{"isOpen":true,"waiting":5,"served":2}' && all[0]?.waiting === 6 && all[1]?.waiting === 4 && all[1]?.served === 3 && all[2]?.waiting === 0 && all[2]?.served === 2` },
+                  { say: R`الأحداث الأربعة بترجّع نسخة، والقديم زي ما هو`, run: R`const { deskReducer: r } = exports('desk'); const [a, s, c, o] = ['arrived', 'served', 'closed', 'opened'].map(type => { const old = { isOpen: type !== 'opened', waiting: 5, served: 2 }, was = JSON.stringify(old), next = r(old, { type }); if (JSON.stringify(old) !== was) throw new Error(type + ' عدّلت في الـ object القديم'); return next }); return a?.waiting === 6 && s?.waiting === 4 && s?.served === 3 && c?.waiting === 0 && c?.served === 2 && o?.isOpen === true && o?.served === 2` },
                   { say: R`زراير الصفحة بتشتغل من [[deskReducer]]`, run: R`const b = n => $$('button').find(x => x.textContent.includes(n)), line = () => text('main').replace(/\s+/g, ' '), has = (w, s) => line().includes('مستني: ' + w) && line().includes('اتخدم: ' + s); const m = exports('desk'), real = m.deskReducer, seen = []; m.deskReducer = (s, a) => { seen.push(a.type); return real(s, a) }; await click(b('افتح')); await click(b('جه')); await click(b('خدمنا')); await click(b('الغدا')); return ['arrived', 'served', 'closed'].every(t => seen.includes(t))` }
                 ],
                 bad: [
@@ -1489,6 +1512,41 @@ export function deskReducer(desk, action) {
       return { ...desk, isOpen: false, waiting: 0 }
     case 'opened':
       return { ...desk, isOpen: true }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "[[opened]] بتعدّل في القديم وترجّعه", code: R`import { useReducer } from 'react'
+import { deskReducer, firstDesk } from './desk'
+
+export default function App() {
+  const [desk, dispatch] = useReducer(deskReducer, firstDesk)
+
+  return (
+    <main>
+      <h3>الشباك {desk.isOpen ? 'مفتوح' : 'مقفول'}</h3>
+      <p>مستني: {desk.waiting}، اتخدم: {desk.served}</p>
+      <button onClick={() => dispatch({ type: 'arrived' })}>جه واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'served' })}>خدمنا واحد</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>اقفل</button>{' '}
+      <button onClick={() => dispatch({ type: 'closed' })}>استراحة الغدا</button>{' '}
+      <button onClick={() => dispatch({ type: 'opened' })}>افتح</button>
+    </main>
+  )
+}
+//// desk.js
+export const firstDesk = { isOpen: true, waiting: 0, served: 0 }
+
+export function deskReducer(desk, action) {
+  switch (action.type) {
+    case 'arrived':
+      return desk.isOpen ? { ...desk, waiting: desk.waiting + 1 } : desk
+    case 'served':
+      return desk.waiting === 0 ? desk : { ...desk, waiting: desk.waiting - 1, served: desk.served + 1 }
+    case 'closed':
+      return { ...desk, isOpen: false, waiting: 0 }
+    case 'opened':
+      desk.isOpen = true
+      return desk
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }` }
@@ -2105,6 +2163,7 @@ export function draftReducer(state, action) {
                   { say: R`ارجع للنخيل: كلامه موجود`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; await type('input', 'أهلًا يا نخيل'); await go('ورد'); await type('input', 'أهلًا يا ورد'); await go('النخيل'); const a = val(); await go('ورد'); return a === 'أهلًا يا نخيل' && val() === 'أهلًا يا ورد'` },
                   { say: R`«ابعت» بتفضّي الفرع المفتوح بس`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; await type('input', 'واحد'); await go('ورد'); await type('input', 'اتنين'); await go('ابعت'); const a = val(); await go('النخيل'); return a === '' && val() === 'واحد'` },
                   { say: R`الـ reducer مبيعدّلش في القديم`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; const m = exports('drafts'), real = m.draftReducer; let bad = false; m.draftReducer = (s, a) => { const was = JSON.stringify(s), n = real(s, a); if (JSON.stringify(s) !== was) bad = true; return n }; await go('خطوة'); await type('input', 'ab'); await go('ورد'); await type('input', 'c'); await go('خطوة'); return !bad && val() === 'ab'` },
+                  { say: R`ولا «ابعت»، وصفحة جديدة بتبدأ من غير المسودات دي`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; const m = exports('drafts'), real = m.draftReducer; let bad = false; m.draftReducer = (s, a) => { const was = JSON.stringify(s), n = real(s, a); if (JSON.stringify(s) !== was) bad = true; return n }; await type('input', 'ab'); await go('ابعت'); await type('input', 'c'); await go('ورد'); await type('input', 'd'); const r = await render(el('App')), q = () => r.querySelector('input'); const a = q().value; await type(q(), 'x'); await click([...r.querySelectorAll('button')].find(b => b.textContent === 'ورد')); return !bad && a === '' && q().value === ''` },
                   { say: R`مسح المسودة بيفضل ممسوح`, run: R`const go = async n => click($$('button').find(b => b.textContent === n)), val = () => $('input').value; await type('input', 'واحد'); await type('input', ''); await go('ورد'); await go('النخيل'); return val() === ''` }
                 ],
                 bad: [
@@ -2246,6 +2305,80 @@ export function draftReducer(state, action) {
       return { ...state, drafts: { ...state.drafts, [state.branch]: action.text } }
     case 'sent':
       return { ...state, drafts: {} }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "«ابعت» بتعدّل جوه [[drafts]] القديمة", code: R`import { useReducer } from 'react'
+import { draftReducer, firstDrafts } from './drafts'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+export default function App() {
+  const [state, dispatch] = useReducer(draftReducer, firstDrafts)
+  const text = state.drafts[state.branch] ?? ''
+
+  return (
+    <main>
+      {branches.map(b => (
+        <button key={b} aria-pressed={b === state.branch} onClick={() => dispatch({ type: 'picked_branch', branch: b })}>{b}</button>
+      ))}
+      <p>
+        <label>رسالة لـ {state.branch}: <input value={text} onChange={e => dispatch({ type: 'edited', text: e.target.value })} /></label>{' '}
+        <button onClick={() => dispatch({ type: 'sent' })}>ابعت</button>
+      </p>
+    </main>
+  )
+}
+//// drafts.js
+export const firstDrafts = { branch: 'النخيل', drafts: {} }
+
+export function draftReducer(state, action) {
+  switch (action.type) {
+    case 'picked_branch':
+      return { ...state, branch: action.branch }
+    case 'edited':
+      return { ...state, drafts: { ...state.drafts, [state.branch]: action.text } }
+    case 'sent':
+      state.drafts[state.branch] = ''
+      return { ...state }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}` },
+                  { why: "المسودات في متغير برّه: كل الصفحات بتتشارك فيه", code: R`import { useReducer } from 'react'
+import { draftReducer, firstDrafts } from './drafts'
+
+const branches = ['النخيل', 'ورد', 'خطوة']
+
+export default function App() {
+  const [state, dispatch] = useReducer(draftReducer, firstDrafts)
+  const text = state.drafts[state.branch] ?? ''
+
+  return (
+    <main>
+      {branches.map(b => (
+        <button key={b} aria-pressed={b === state.branch} onClick={() => dispatch({ type: 'picked_branch', branch: b })}>{b}</button>
+      ))}
+      <p>
+        <label>رسالة لـ {state.branch}: <input value={text} onChange={e => dispatch({ type: 'edited', text: e.target.value })} /></label>{' '}
+        <button onClick={() => dispatch({ type: 'sent' })}>ابعت</button>
+      </p>
+    </main>
+  )
+}
+//// drafts.js
+const all = {}
+export const firstDrafts = { branch: 'النخيل', drafts: {} }
+
+export function draftReducer(state, action) {
+  switch (action.type) {
+    case 'picked_branch':
+      return { ...state, branch: action.branch }
+    case 'edited':
+      all[state.branch] = action.text
+      return { ...state, drafts: { ...all } }
+    case 'sent':
+      all[state.branch] = ''
+      return { ...state, drafts: { ...all } }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }` }
@@ -2397,6 +2530,8 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending' || action.tryId !== state.tryId
+
   switch (action.type) {
     case 'submitted':
       return { ...state, status: 'sending', tryId: action.tryId }
@@ -2421,12 +2556,43 @@ export function bookNumber() {
   })
 }`,
                 checks: [
-                  { say: R`حجز عادي: «بنبعت…»، وبعدها الرقم لوحده`, run: R`await click('button'); const a = text().includes('بنبعت'); return a && await until(() => text('h3') === 'رقمك 27', 1200) && !text().includes('بنبعت')` },
-                  { say: R`احجز والغي: مفيش رقم بييجي بعد كده`, run: R`await click($$('button')[0]); await click($$('button')[1]); await wait(900); return !$('h3') && !$$('button')[0].disabled` },
-                  { say: R`احجز والغي واحجز: رقم التانية، والقديم مبيغطّيش`, run: R`await click($$('button')[0]); await click($$('button')[1]); await click($$('button')[0]); await wait(1000); return text('h3') === 'رقمك 28'` },
-                  { say: R`ولو القديم وصل الأول: مستنيين التانية لسه`, run: R`const { answers } = exports('server'); answers[0].ms = 150; answers[1].ms = 500; await click($$('button')[0]); await click($$('button')[1]); await click($$('button')[0]); await wait(300); const early = !!$('h3'), busy = text().includes('بنبعت'); return !early && busy && await until(() => text('h3') === 'رقمك 28', 900)` },
-                  { say: R`فشلت: الرسالة تظهر، ومحاولة جديدة تمسحها`, run: R`const { answers } = exports('server'); answers[0].ms = 60; answers[0].error = 'النت قطع'; await click($$('button')[0]); if (!await until(() => $('[role=alert]')?.textContent.includes('النت قطع'), 800)) return false; await click($$('button')[0]); const gone = !$('[role=alert]'); return gone && await until(() => text('h3') === 'رقمك 28', 900) && !$('[role=alert]')` },
-                  { say: R`فشل قديم بعد الإلغاء مبيظهرش`, run: R`const { answers } = exports('server'); answers[0].ms = 100; answers[0].error = 'النت قطع'; await click($$('button')[0]); await click($$('button')[1]); await wait(250); return !$('[role=alert]') && !text().includes('بنبعت')` }
+                  { say: R`حجز عادي: «بنبعت…»، وبعدها الرقم لوحده`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await click('button'); const a = text().includes('بنبعت'); await pass(700); return a && text('h3') === 'رقمك 27' && !text().includes('بنبعت') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`احجز والغي: مفيش رقم بييجي بعد كده`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await click($$('button')[0]); await click($$('button')[1]); await pass(900); return !$('h3') && !$$('button')[0].disabled } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`احجز والغي واحجز: رقم التانية، والقديم مبيغطّيش`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await click($$('button')[0]); await click($$('button')[1]); await click($$('button')[0]); await pass(1000); return text('h3') === 'رقمك 28' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`ولو القديم وصل الأول: مستنيين التانية لسه`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const { answers } = exports('server'); answers[0].ms = 150; answers[1].ms = 500; await click($$('button')[0]); await click($$('button')[1]); await click($$('button')[0]); await pass(300); const early = !!$('h3'), busy = text().includes('بنبعت'); await pass(300); return !early && busy && text('h3') === 'رقمك 28' } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`فشلت: الرسالة تظهر، ومحاولة جديدة تمسحها`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const { answers } = exports('server'); answers[0].error = 'النت قطع'; await click($$('button')[0]); await pass(700); if (!$('[role=alert]')?.textContent.includes('النت قطع')) return false; await click($$('button')[0]); const gone = !$('[role=alert]'); await pass(700); return gone && text('h3') === 'رقمك 28' && !$('[role=alert]') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`فشل قديم بعد الإلغاء مبيظهرش`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const { answers } = exports('server'); answers[0].error = 'النت قطع'; await click($$('button')[0]); await click($$('button')[1]); await pass(800); return !$('[role=alert]') && !text().includes('بنبعت') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`حدث اسمه غلط بيرمي في كل حالة، مش بيتبلع مع القديم`, run: R`const { sendReducer: r, firstTry } = exports('send'); return ['typing', 'sending', 'sent', 'failed'].every(status => { try { r({ ...firstTry, status, tryId: 1 }, { type: 'got_nmber', tryId: 1 }); return false } catch { return true } })` }
                 ],
                 bad: [
                   { why: "بيبص على الحالة بس: القديم بيعدّي وقت المحاولة التانية", code: R`import { useReducer } from 'react'
@@ -2460,19 +2626,17 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending'
+
   switch (action.type) {
     case 'submitted':
       return { status: 'sending', tryId: action.tryId, number: null, error: null }
     case 'cancelled':
       return { ...state, status: 'typing' }
-  }
-  if (state.status !== 'sending') return state
-
-  switch (action.type) {
     case 'got_number':
-      return { ...state, status: 'sent', number: action.number }
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
     case 'failed':
-      return { ...state, status: 'failed', error: action.error }
+      return isOld ? state : { ...state, status: 'failed', error: action.error }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }
@@ -2518,19 +2682,17 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = action.tryId !== state.tryId
+
   switch (action.type) {
     case 'submitted':
       return { status: 'sending', tryId: action.tryId, number: null, error: null }
     case 'cancelled':
       return { ...state, status: 'typing' }
-  }
-  if (action.tryId !== state.tryId) return state
-
-  switch (action.type) {
     case 'got_number':
-      return { ...state, status: 'sent', number: action.number }
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
     case 'failed':
-      return { ...state, status: 'failed', error: action.error }
+      return isOld ? state : { ...state, status: 'failed', error: action.error }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }
@@ -2576,19 +2738,17 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending' || action.tryId !== state.tryId
+
   switch (action.type) {
     case 'submitted':
       return { ...state, status: 'sending', tryId: action.tryId }
     case 'cancelled':
       return { ...state, status: 'typing' }
-  }
-  if (state.status !== 'sending' || action.tryId !== state.tryId) return state
-
-  switch (action.type) {
     case 'got_number':
-      return { ...state, status: 'sent', number: action.number }
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
     case 'failed':
-      return { ...state, status: 'failed', error: action.error }
+      return isOld ? state : { ...state, status: 'failed', error: action.error }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }
@@ -2634,19 +2794,75 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending' || action.tryId !== state.tryId
+
   switch (action.type) {
     case 'submitted':
       return { status: 'sending', tryId: action.tryId, number: null, error: null }
     case 'cancelled':
       return { ...state, status: 'typing' }
-  }
-  if (action.type === 'got_number' && (state.status !== 'sending' || action.tryId !== state.tryId)) return state
-
-  switch (action.type) {
     case 'got_number':
-      return { ...state, status: 'sent', number: action.number }
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
     case 'failed':
       return { ...state, status: 'failed', error: action.error }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// server.js
+// كل طلب بياخد وقته: الأول بطيء، والتاني أسرع
+export const answers = [{ ms: 700, number: 27 }, { ms: 300, number: 28 }]
+let sent = 0
+
+export function bookNumber() {
+  const answer = answers[sent++ % answers.length]
+  return new Promise((resolve, reject) => {
+    setTimeout(() => (answer.error ? reject(new Error(answer.error)) : resolve(answer.number)), answer.ms)
+  })
+}` },
+                  { why: "الفحص قبل الـ [[switch]]: بيبلع اسم الحدث الغلط كمان", code: R`import { useReducer } from 'react'
+import { firstTry, sendReducer } from './send'
+import { bookNumber } from './server'
+
+export default function App() {
+  const [state, dispatch] = useReducer(sendReducer, firstTry)
+
+  async function handleSend() {
+    const tryId = state.tryId + 1
+    dispatch({ type: 'submitted', tryId })
+    try {
+      dispatch({ type: 'got_number', tryId, number: await bookNumber() })
+    } catch (e) {
+      dispatch({ type: 'failed', tryId, error: e.message })
+    }
+  }
+
+  return (
+    <main>
+      <button disabled={state.status === 'sending' || state.status === 'sent'} onClick={handleSend}>احجز</button>{' '}
+      <button disabled={state.status !== 'sending'} onClick={() => dispatch({ type: 'cancelled' })}>الغي</button>
+      {state.status === 'sending' && <p>بنبعت…</p>}
+      {state.error && <p role="alert">{state.error}</p>}
+      {state.number && <h3>رقمك {state.number}</h3>}
+    </main>
+  )
+}
+//// send.js
+export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
+
+export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending' || action.tryId !== state.tryId
+
+  if (isOld && action.type !== 'submitted' && action.type !== 'cancelled') return state
+
+  switch (action.type) {
+    case 'submitted':
+      return { status: 'sending', tryId: action.tryId, number: null, error: null }
+    case 'cancelled':
+      return { ...state, status: 'typing' }
+    case 'got_number':
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
+    case 'failed':
+      return isOld ? state : { ...state, status: 'failed', error: action.error }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }
@@ -2693,19 +2909,17 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending' || action.tryId !== state.tryId
+
   switch (action.type) {
     case 'submitted':
       return { status: 'sending', tryId: action.tryId, number: null, error: null }
     case 'cancelled':
       return { ...state, status: 'typing', tryId: state.tryId + 1 }
-  }
-  if (state.status !== 'sending' || action.tryId !== state.tryId) return state
-
-  switch (action.type) {
     case 'got_number':
-      return { ...state, status: 'sent', number: action.number }
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
     case 'failed':
-      return { ...state, status: 'failed', error: action.error }
+      return isOld ? state : { ...state, status: 'failed', error: action.error }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }
@@ -2806,19 +3020,17 @@ export default function App() {
 export const firstTry = { status: 'typing', tryId: 0, number: null, error: null }
 
 export function sendReducer(state, action) {
+  const isOld = state.status !== 'sending' || action.tryId !== state.tryId
+
   switch (action.type) {
     case 'submitted':
       return { status: 'sending', tryId: action.tryId, number: null, error: null }
     case 'cancelled':
       return { ...state, status: 'typing' }
-  }
-  if (state.status !== 'sending' || action.tryId !== state.tryId) return state
-
-  switch (action.type) {
     case 'got_number':
-      return { ...state, status: 'sent', number: action.number }
+      return isOld ? state : { ...state, status: 'sent', number: action.number }
     case 'failed':
-      return { ...state, status: 'failed', error: action.error }
+      return isOld ? state : { ...state, status: 'failed', error: action.error }
   }
   throw new Error('حدث مش معروف: ' + action.type)
 }
@@ -2837,7 +3049,7 @@ export function bookNumber() {
 
 - **[[status]] لوحدها مش كفاية:** بعد الإلغاء والحجز من جديد، الحالة [[sending]] فعلًا، والرد اللي وصل بتاع الطلب الأول.
 - **[[tryId]] لوحدها مش كفاية:** بعد الإلغاء مفيش محاولة جديدة، فالرقم لسه زي ما هو والرد بيعدّي.
-- السطر في مكان واحد، قبل الحدثين اللي بييجوا من السيرفر. لو زاد تالت، محمي.
+- [[isOld]] بتتحسب مرة، والفحص جوه كل [[case]] جاي من السيرفر. لو كان سطر واحد قبل الـ [[switch]]، حدث اسمه غلط هيتبلع معاه، والـ [[throw]] مش هتوصل.
 - **الغلطة الشائعة:** تعمل الفحص في [[handleSend]]. الدالة دي شايلة [[state]] بتاعة الرسمة اللي اتداست فيها، يعني قيمة قديمة.` }
           ],
           sol: R`القاعدة «مفيش زيادة بعد البداية» في الـ reducer: رجّع نفس الـ state، فالشاشة زي ما هي. ومع [['add']] الشاشة بتقف برسالة «حدث مش معروف: add». من غير [[throw]] كانت هتقف برضه، بس برسالة [[Cannot read properties of undefined]] من سطر تاني خالص.`,
@@ -2917,7 +3129,7 @@ export default function App() {
 }
 ~~~
 
-[[Hall]] و [[Row]] مش بيستخدموها. بيوصّلوها وبس. اسمها prop drilling، ومع ٦ مستويات أي نقلة بتبقى شغل نص يوم.
+[[Hall]] و [[Row]] مش بيستخدموها. بيوصّلوها وبس. اسمها prop drilling، ومع ٦ مستويات، prop جديدة تتكتب في ٦ أماكن.
 
 ---
 
@@ -3045,13 +3257,13 @@ export default function App() {
 }
 ~~~
 
-نفس [[Heading]]، وكل واحد عرف مستواه من مكانه. انقل [[Section]] جوه التانية، والعناوين تتظبط لوحدها.
+نفس [[Heading]]، وكل واحد عرف مستواه من مكانه. انقل قسم كامل جوه قسم تاني: عنوانه بينزل مستوى لوحده.
 
 ---
 
-## ٥. «مش شايف القيمة»: ٣ أسباب، و٣ نواتج
+## ٥. «مش شايف القيمة»: ٣ أسباب، ونتيجتين
 
-توقّع كل سطر هيكتب إيه، وبعدها شغّل:
+توقّع كل سطر هيكتب إيه، وبعدها شغّل. فيه سببين مختلفين بنفس النتيجة:
 
 ~~~react 200 App.jsx
 import { createContext, useContext } from 'react'
@@ -3238,7 +3450,8 @@ export default function App() {
                   { say: R`٣ صور، بعرض 90`, run: R`return $$('.photo').length === 3 && $$('.photo').every(p => p.style.width === '90px')` },
                   { say: R`العلامة بتخلّيهم 160، وشيلها بيرجّعهم`, run: R`const w = () => $$('main .photo').map(p => p.style.width).join(), C = exports('contexts').PhotoSize; if (!C) throw new Error('مفيش PhotoSize طالعة من contexts.js'); await click('input'); const a = w(); await click('input'); return a === '160px,160px,160px' && w() === '90px,90px,90px'` },
                   { say: R`[[Photo]] بتقرا من [[PhotoSize]]: أي قيمة فوقها بتبان`, run: R`const w = () => $$('main .photo').map(p => p.style.width).join(), C = exports('contexts').PhotoSize; if (!C) throw new Error('مفيش PhotoSize طالعة من contexts.js'); const p = await render(el(C, { value: 47 }, el('Photo', { name: 'تجربة' }))); return p.querySelector('.photo')?.style.width === '47px'` },
-                  { say: R`[[Gallery]] و [[Place]] مبيوصّلوش حاجة`, run: R`const all = [...made('App').filter(x => x.name === 'Gallery'), ...made('Gallery').filter(x => x.name === 'Place'), ...made('Place').filter(x => x.name === 'Photo')]; return all.length >= 3 && all.every(x => !Object.values(x.props).some(v => v === 90 || v === '90px'))` }
+                  { say: R`[[Gallery]] و [[Place]] مبيوصّلوش حاجة`, run: R`const all = [...made('App').filter(x => x.name === 'Gallery'), ...made('Gallery').filter(x => x.name === 'Place'), ...made('Place').filter(x => x.name === 'Photo')]; return all.length >= 3 && all.every(x => Object.keys(x.props).join() === (x.name === 'Gallery' ? '' : 'name'))` },
+                  { say: R`القيمة الجديدة بتبان من أول رسمة`, run: R`const w = () => $$('main .photo').map(p => p.style.width).join(), C = exports('contexts').PhotoSize; if (!C) throw new Error('مفيش PhotoSize طالعة من contexts.js'); const keep = component('useRef'), after = component('useLayoutEffect'); let drawn = ''; const T = ({ size }) => { const box = keep(null); after(() => { drawn = box.current.querySelector('.photo')?.style.width }); return el(C, { value: size }, el('div', { ref: box }, el('Photo', { name: 'تجربة' }))) }; const r = await render(el(T, { size: 47 })); const a = drawn; await r.set({ size: 63 }); return a === '47px' && drawn === '63px'` }
                 ],
                 bad: [
                   { why: "لسه بتتبعت prop، والـ context للزينة", code: R`import { useState } from 'react'
@@ -3379,6 +3592,82 @@ export default function App() {
     <main>
       <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
       <PhotoSize size={isLarge ? 160 : 90}>
+        <Gallery />
+      </PhotoSize>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const PhotoSize = createContext(90)` },
+                  { why: "الـ provider جوه [[Gallery]]: لسه بتاخد [[size]]", code: R`import { useContext, useState } from 'react'
+import { PhotoSize } from './contexts'
+
+const places = [
+  { id: 1, name: 'الاستقبال' },
+  { id: 2, name: 'غرفة الكشف' },
+  { id: 3, name: 'الانتظار' },
+]
+
+function Gallery({ size }) {
+  return <PhotoSize value={size}><ul>{places.map(p => <Place key={p.id} name={p.name} />)}</ul></PhotoSize>
+}
+
+function Place({ name }) {
+  return <li><Photo name={name} /></li>
+}
+
+function Photo({ name }) {
+  const size = useContext(PhotoSize)
+  return <div className="photo" style={{ width: size, height: 40, background: '#ffc247' }}>{name}</div>
+}
+
+export default function App() {
+  const [isLarge, setIsLarge] = useState(false)
+
+  return (
+    <main>
+      <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
+      <Gallery size={isLarge ? 160 : 90} />
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const PhotoSize = createContext(90)` },
+                  { why: "[[Photo]] بتنسخ القيمة في state وتظبطها بـ effect", code: R`import { useContext, useEffect, useState } from 'react'
+import { PhotoSize } from './contexts'
+
+const places = [
+  { id: 1, name: 'الاستقبال' },
+  { id: 2, name: 'غرفة الكشف' },
+  { id: 3, name: 'الانتظار' },
+]
+
+function Gallery() {
+  return <ul>{places.map(p => <Place key={p.id} name={p.name} />)}</ul>
+}
+
+function Place({ name }) {
+  return <li><Photo name={name} /></li>
+}
+
+function Photo({ name }) {
+  const now = useContext(PhotoSize)
+  const [size, setSize] = useState(now)
+  useEffect(() => setSize(now), [now])
+  return <div className="photo" style={{ width: size, height: 40, background: '#ffc247' }}>{name}</div>
+}
+
+export default function App() {
+  const [isLarge, setIsLarge] = useState(false)
+
+  return (
+    <main>
+      <label><input type="checkbox" checked={isLarge} onChange={e => setIsLarge(e.target.checked)} /> صور كبيرة</label>
+      <PhotoSize value={isLarge ? 160 : 90}>
         <Gallery />
       </PhotoSize>
     </main>
@@ -3970,7 +4259,7 @@ export default function App() {
   return (
     <main>
       <PriceList title="الأسعار" />
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <PriceList title="للسياح" />
     </main>
   )
@@ -4010,7 +4299,7 @@ export default function App() {
 
   return (
     <main>
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={{ sign: 'دولار', rate: Number(rate) }}>
         <PriceList title="الأسعار" />
         <PriceList title="للسياح" />
@@ -4049,7 +4338,7 @@ export default function App() {
   return (
     <main>
       <PriceList title="الأسعار" />
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={{ sign: 'دولار', rate: Number(rate) }}>
         <PriceList title="للسياح" />
       </Money>
@@ -4085,7 +4374,7 @@ export default function App() {
   return (
     <main>
       <PriceList title="الأسعار" />
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={{ sign: 'دولار', rate: 0.02 }}>
         <PriceList title="للسياح" />
       </Money>
@@ -4121,7 +4410,7 @@ export default function App() {
   return (
     <main>
       <PriceList title="الأسعار" />
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={{ sign: 'دولار', rate: Number(rate) }}>
         <PriceList title="للسياح" />
       </Money>
@@ -4160,7 +4449,7 @@ export default function App() {
       <Money value={{ sign: 'جنيه', rate: 1 }}>
         <PriceList title="الأسعار" />
       </Money>
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={{ sign: 'دولار', rate: Number(rate) }}>
         <PriceList title="للسياح" />
       </Money>
@@ -4196,7 +4485,7 @@ export default function App() {
   return (
     <main>
       <PriceList title="الأسعار" />
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={Number(rate)}>
         <PriceList title="للسياح" />
       </Money>
@@ -4234,7 +4523,7 @@ export default function App() {
   return (
     <main>
       <PriceList title="الأسعار" />
-      <label>سعر الدولار للجنيه <input value={rate} onChange={e => setRate(e.target.value)} /></label>
+      <label>الجنيه بكام دولار <input value={rate} onChange={e => setRate(e.target.value)} /></label>
       <Money value={{ sign: 'دولار', rate: Number(rate) }}>
         <PriceList title="للسياح" />
       </Money>
@@ -4295,8 +4584,10 @@ export const Notes = createContext(null)`,
                   { say: R`«احفظ» جنب سلمى بيكتب رسالة فيها اسمها`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); return notes().length === 1 && notes()[0].textContent.includes('سلمى')` },
                   { say: R`٣ دوسات، ٣ رسايل بالترتيب`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); await click(saves()[1]); await click(saves()[0]); const t = notes().map(n => n.textContent); return t.length === 3 && t[0].includes('سلمى') && t[1].includes('كريم') && t[2].includes('سلمى')` },
                   { say: R`✕ بيمسح رسالته هي بس، والرسايل الجديدة لسه بتوصل`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); for (const i of [0, 1, 0, 1]) await click(saves()[i]); if (notes().length !== 4) throw new Error('بعد ٤ دوسات المفروض ٤ رسايل'); await click(notes()[1].querySelector('button')); const a = notes().map(n => n.textContent); await click(saves()[1]); return a.length === 3 && a[0].includes('سلمى') && a[1].includes('سلمى') && a[2].includes('كريم') && notes().length === 4 && logs('error').length === 0` },
-                  { say: R`الدالة جاية من [[Notes]]`, run: R`const C = exports('contexts').Notes, got = []; const r = await render(el(C, { value: new Proxy(t => got.push(t), { get: (f, k) => (k === 'notify' || k === 'add' ? f : f[k]) }) }, el('SaveButton', { name: 'ليلى' }))); await click(r.querySelector('button')); return got.length === 1 && String(got[0]).includes('ليلى')` },
-                  { say: R`ولا [[alert]]، ولا أحمر في الـ Console`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); await click(saves()[0]); return notes().length === 2 && logs('error').length === 0 && !logs().some(l => l.includes('alert'))` }
+                  { say: R`الدالة جاية من [[Notes]]`, run: R`const C = exports('contexts').Notes, got = []; const r = await render(el(C, { value: new Proxy(t => got.push(t), { get: (f, k) => (typeof k === 'string' ? f : f[k]) }) }, el('SaveButton', { name: 'ليلى' }))); await click(r.querySelector('button')); return got.length === 1 && String(got[0]).includes('ليلى')` },
+                  { say: R`ولا [[alert]]، ولا أحمر في الـ Console`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); await click(saves()[0]); return notes().length === 2 && logs('error').length === 0 && !logs().some(l => l.includes('alert'))` },
+                  { say: R`رسالتين من دوسة واحدة: الاتنين يبانوا، ومن غير أحمر`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); const C = exports('contexts').Notes; if (!component('NotesProvider')) throw new Error('مفيش NotesProvider في App.jsx'); const r = await render(el('NotesProvider', {}, el(C.Consumer, {}, v => el('button', { id: 'two', onClick: () => { const f = typeof v === 'function' ? v : Object.values(v ?? {}).find(x => typeof x === 'function'); f('واحد'); f('اتنين') } }, 'اتنين')))); await click(r.querySelector('#two')); await wait(30); const t = r.querySelector('#notes').textContent; return t.includes('واحد') && t.includes('اتنين') && logs('error').length === 0` },
+                  { say: R`رسالة جديدة مبتبنيش القديمة من الأول`, run: R`const saves = () => $$('main button').filter(b => b.textContent === 'احفظ'), notes = () => $$('#notes li'); await click(saves()[0]); const first = notes()[0]; await click(saves()[0]); return notes().length === 2 && notes()[0] === first` }
                 ],
                 bad: [
                   { why: "[[key]] مكرر: نفس النص مرتين", code: R`import { useContext, useState } from 'react'
@@ -4317,11 +4608,9 @@ function Hall() {
 
 function NotesProvider({ children }) {
   const [notes, setNotes] = useState([])
-  const [nextId, setNextId] = useState(1)
 
   function notify(text) {
-    setNotes(old => [...old, { id: nextId, text }])
-    setNextId(nextId + 1)
+    setNotes(old => [...old, { id: (old.at(-1)?.id ?? 0) + 1, text }])
   }
 
   return (
@@ -4369,11 +4658,9 @@ function Hall() {
 
 function NotesProvider({ children }) {
   const [notes, setNotes] = useState([])
-  const [nextId, setNextId] = useState(1)
 
   function notify(text) {
-    setNotes(old => [...old, { id: nextId, text }])
-    setNextId(nextId + 1)
+    setNotes(old => [...old, { id: (old.at(-1)?.id ?? 0) + 1, text }])
   }
 
   return (
@@ -4421,11 +4708,9 @@ function Hall() {
 
 function NotesProvider({ children }) {
   const [notes, setNotes] = useState([])
-  const [nextId, setNextId] = useState(1)
 
   function notify(text) {
-    setNotes(old => [{ id: nextId, text }])
-    setNextId(nextId + 1)
+    setNotes(old => [{ id: (old.at(-1)?.id ?? 0) + 1, text }])
   }
 
   return (
@@ -4473,10 +4758,60 @@ function Hall() {
 
 function NotesProvider({ children }) {
   const [notes, setNotes] = useState([])
-  const [nextId, setNextId] = useState(1)
 
   function notify(text) {
     setNotes(old => [...old, { id: old.length + 1, text }])
+  }
+
+  return (
+    <Notes value={notify}>
+      {children}
+      <ul id="notes" role="status">
+        {notes.map(n => (
+          <li key={n.id}>
+            {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </Notes>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)` },
+                  { why: "الـ id من state تانية: رسالتين من دوسة واحدة بنفس الرقم", code: R`import { useContext, useState } from 'react'
+import { Notes } from './contexts'
+
+function SaveButton({ name }) {
+  const notify = useContext(Notes)
+  return <button onClick={() => notify('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+  const [nextId, setNextId] = useState(1)
+
+  function notify(text) {
+    setNotes(old => [...old, { id: nextId, text }])
     setNextId(nextId + 1)
   }
 
@@ -4486,6 +4821,56 @@ function NotesProvider({ children }) {
       <ul id="notes" role="status">
         {notes.map(n => (
           <li key={n.id}>
+            {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </Notes>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)` },
+                  { why: "[[key]] عشوائي: كل الرسايل بتتبني من الأول", code: R`import { useContext, useState } from 'react'
+import { Notes } from './contexts'
+
+function SaveButton({ name }) {
+  const notify = useContext(Notes)
+  return <button onClick={() => notify('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+
+  function notify(text) {
+    setNotes(old => [...old, { id: (old.at(-1)?.id ?? 0) + 1, text }])
+  }
+
+  return (
+    <Notes value={notify}>
+      {children}
+      <ul id="notes" role="status">
+        {notes.map(n => (
+          <li key={Math.random()}>
             {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
           </li>
         ))}
@@ -4576,15 +4961,63 @@ function Hall() {
 
 function NotesProvider({ children }) {
   const [notes, setNotes] = useState([])
-  const [nextId, setNextId] = useState(1)
 
   function notify(text) {
-    setNotes(old => [...old, { id: nextId, text }])
-    setNextId(nextId + 1)
+    setNotes(old => [...old, { id: (old.at(-1)?.id ?? 0) + 1, text }])
   }
 
   return (
     <Notes value={{ notify }}>
+      {children}
+      <ul id="notes" role="status">
+        {notes.map(n => (
+          <li key={n.id}>
+            {n.text} <button aria-label={'اقفل ' + n.text} onClick={() => setNotes(old => old.filter(x => x.id !== n.id))}>✕</button>
+          </li>
+        ))}
+      </ul>
+    </Notes>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <NotesProvider>
+        <Hall />
+      </NotesProvider>
+    </main>
+  )
+}
+//// contexts.js
+import { createContext } from 'react'
+
+export const Notes = createContext(null)`,
+                  R`import { useContext, useState } from 'react'
+import { Notes } from './contexts'
+
+function SaveButton({ name }) {
+  const { addNote: notify } = useContext(Notes)
+  return <button onClick={() => notify('اتحفظ: ' + name)}>احفظ</button>
+}
+
+function Row({ name }) {
+  return <li>{name} <SaveButton name={name} /></li>
+}
+
+function Hall() {
+  return <ul><Row name="سلمى" /><Row name="كريم" /></ul>
+}
+
+function NotesProvider({ children }) {
+  const [notes, setNotes] = useState([])
+
+  function notify(text) {
+    setNotes(old => [...old, { id: (old.at(-1)?.id ?? 0) + 1, text }])
+  }
+
+  return (
+    <Notes value={{ addNote: notify }}>
       {children}
       <ul id="notes" role="status">
         {notes.map(n => (
@@ -4630,11 +5063,9 @@ function Hall() {
 
 function NotesProvider({ children }) {
   const [notes, setNotes] = useState([])
-  const [nextId, setNextId] = useState(1)
 
   function notify(text) {
-    setNotes(old => [...old, { id: nextId, text }])
-    setNextId(nextId + 1)
+    setNotes(old => [...old, { id: (old.at(-1)?.id ?? 0) + 1, text }])
   }
 
   return (
@@ -4668,7 +5099,8 @@ export const Notes = createContext(null)
 
 - القيمة في الـ context ممكن تبقى دالة. الزرار مش محتاج يعرف الرسايل فين ولا شكلها إيه.
 - الـ state في [[NotesProvider]]، و [[Hall]] جاي [[children]]: رسالة جديدة بترسم القايمة. [[SaveButton]] كمان بيترسم، لأن [[notify]] دالة جديدة كل رسمة. (الدرس الجاي بيقيس ده.)
-- **الغلطة الشائعة:** [[key={n.text}]]. نفس الرسالة مرتين يعني نفس الـ key، والـ Console بيشتكي. ونفس المشكلة لو الـ id هو [[old.length + 1]]: امسح واحدة، والجديدة هتاخد رقم موجود.` }
+- **الغلطة الشائعة:** [[key={n.text}]]. نفس الرسالة مرتين يعني نفس الـ key، والـ Console بيشتكي. ونفس المشكلة لو الـ id هو [[old.length + 1]]: امسح واحدة، والجديدة هتاخد رقم موجود.
+- الـ id بيتحسب من [[old]] جوه [[setNotes]]، مش من state تانية. لو كان [[useState(1)]] وبيزيد، رسالتين من دوسة واحدة هياخدوا نفس الرقم: الاتنين بيقروا قيمة نفس الرسمة.` }
           ],
           sol: R`«جوه» بس. «برّه» مفيش provider فوقه، فبيقرا [['light']] الافتراضية، ودي مبتتغيرش. ومن غير [[value]]: «برّه» لسه [[light]]، و«جوه» مكتوب جنبه فاضي: القيمة [[undefined]]، و React مبترسمش [[undefined]]. والـ Console بيقول إن [[value]] ناقصة.`,
           ref: [{ t: "React: useContext", url: "https://react.dev/reference/react/useContext" }, { t: "React: createContext", url: "https://react.dev/reference/react/createContext" }, { t: "React: Passing Data Deeply with Context", url: "https://react.dev/learn/passing-data-deeply-with-context" }]
@@ -5599,7 +6031,12 @@ export default function Checkout() {
                   { say: R`الخطوة الأولى ربع الشريط`, run: R`return $('progress').position === 0.25` },
                   { say: R`كل «التالي» بتزوّد ربع، و«رجوع» بينقّص`, run: R`const p = [], n = () => $$('button')[1]; for (let i = 0; i < 3; i++) { await click(n()); p.push($('progress').position) } await click($$('button')[0]); return p.join() === '0.5,0.75,1' && $('progress').position === 0.75` },
                   { say: R`وقت الإرسال مفيش نسبة`, run: R`for (let i = 0; i < 4; i++) await click($$('button')[1]); return $('progress').position === -1` },
-                  { say: R`وبعدها «اتحجز»`, run: R`for (let i = 0; i < 4; i++) await click($$('button')[1]); await wait(400); return text().includes('اتحجز') && !$('progress')` },
+                  { say: R`وبعدها «اتحجز»`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { for (let i = 0; i < 4; i++) await click($$('button')[1]); await pass(400); return text().includes('اتحجز') && !$('progress') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`الشريط ليه اسم`, run: R`const p = $('progress'); return !!(p.getAttribute('aria-label')?.trim() || p.labels?.[0]?.textContent.trim() || (p.getAttribute('aria-labelledby') && document.getElementById(p.getAttribute('aria-labelledby'))?.textContent.trim()))` },
                   { say: R`الـ Console من غير أحمر`, run: R`for (let i = 0; i < 4; i++) await click($$('button')[1]); return $('progress')?.position === -1 && logs('error').length === 0` }
                 ],
@@ -5943,7 +6380,8 @@ export const useVisitDispatch = () => useContext(VisitDispatch)`,
                   { say: R`العدد بين ١ و ٤`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => { const b = $$('button').find(b => b.textContent === t); if (!b) throw new Error('مفيش زرار «' + t + '» في الصفحة'); return b }; await upto(1); await click(bt('أقل')); const a = text().includes('1 فرد'); for (let i = 0; i < 6; i++) { if (!bt('أكتر').disabled) await click(bt('أكتر')) } return a && text().includes('4 فرد')` },
                   { say: R`المراجعة فيها التلاتة`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => { const b = $$('button').find(b => b.textContent === t); if (!b) throw new Error('مفيش زرار «' + t + '» في الصفحة'); return b }; await upto(1); await click(bt('أكتر')); await click(bt('أكتر')); await click(bt('تمام')); await click(bt('11:00')); return text('#review').includes('كشف') && text('#review').includes('3 فرد') && text('#review').includes('11:00') && $('progress').position === 1` },
                   { say: R`«رجوع» خطوة خطوة، والعدد محفوظ`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => { const b = $$('button').find(b => b.textContent === t); if (!b) throw new Error('مفيش زرار «' + t + '» في الصفحة'); return b }; await upto(1); await click(bt('أكتر')); await click(bt('تمام')); await click(bt('11:00')); await click(bt('رجوع')); const a = !!bt('11:00'); await click(bt('رجوع')); return a && text().includes('2 فرد') && !!bt('تمام')` },
-                  { say: R`العدد في الـ state بتاعة الـ reducer`, run: R`return Object.entries(exports('visit').firstVisit).some(([k, v]) => k !== 'step' && v === 1)` }
+                  { say: R`العدد في الـ state بتاعة الـ reducer`, run: R`return Object.entries(exports('visit').firstVisit).some(([k, v]) => k !== 'step' && v === 1)` },
+                  { say: R`الحد من ١ لـ ٤ في الـ reducer، والخطوة بتقول حصل إيه بس`, run: R`const upto = async n => { const s = ['كشف', 'تمام', '11:00']; for (let i = 0; i < n; i++) await click($$('button').find(b => b.textContent === s[i])) }, bt = t => { const b = $$('button').find(b => b.textContent === t); if (!b) throw new Error('مفيش زرار «' + t + '» في الصفحة'); return b }; const m = exports('visit'), real = m.visitReducer; let last = null; m.visitReducer = (s, a) => { const was = JSON.stringify(s), n = real(s, a); if (JSON.stringify(s) !== was) throw new Error('الـ reducer عدّل في الـ object القديم'); last = a; return n }; await click(bt('كشف')); await click(bt('أكتر')); const up = last; await click(bt('أقل')); const down = last, key = Object.keys(m.firstVisit).find(k => k !== 'step' && m.firstVisit[k] === 1); let v = { ...m.firstVisit, step: 2 }; v = real(real(v, up), up); const three = v[key] === 3; for (let i = 0; i < 6; i++) v = real(v, up); const top = v[key]; for (let i = 0; i < 9; i++) v = real(v, down); return three && top === 4 && v[key] === 1` }
                 ],
                 bad: [
                   { why: "العدد [[useState]] جوه الخطوة: المراجعة متشوفوش", code: R`import { useState } from 'react'
@@ -6350,6 +6788,308 @@ export const Visit = createContext(null)
 export const VisitDispatch = createContext(null)
 
 export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)` },
+                  { why: "الحد في الزرار، والـ reducer بيقبل أي رقم", code: R`import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 4 <progress value={step} max={4} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  const { people } = useVisit()
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <button onClick={() => dispatch({ type: 'removed_person' })}>أقل</button> {people} فرد{' '}
+      <button onClick={() => dispatch({ type: 'added_person' })} disabled={people === 4}>أكتر</button>{' '}
+      <button onClick={() => dispatch({ type: 'confirmed_people' })}>تمام</button>
+    </>
+  )
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
+function ReviewStep() {
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <PeopleStep />
+  if (step === 3) return <TimeStep />
+  return <ReviewStep />
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'added_person':
+      return { ...visit, people: visit.people + 1 }
+    case 'removed_person':
+      return { ...visit, people: Math.max(1, visit.people - 1) }
+    case 'confirmed_people':
+      return { ...visit, step: 3 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 4 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)` },
+                  { why: "الخطوة بتحسب العدد، والـ reducer بيخزّنه بس", code: R`import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 4 <progress value={step} max={4} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  const { people } = useVisit()
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <button onClick={() => dispatch({ type: 'set_people', people: Math.max(1, people - 1) })}>أقل</button> {people} فرد{' '}
+      <button onClick={() => dispatch({ type: 'set_people', people: Math.min(4, people + 1) })}>أكتر</button>{' '}
+      <button onClick={() => dispatch({ type: 'confirmed_people' })}>تمام</button>
+    </>
+  )
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
+function ReviewStep() {
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <PeopleStep />
+  if (step === 3) return <TimeStep />
+  return <ReviewStep />
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'set_people':
+      return { ...visit, people: action.people }
+    case 'confirmed_people':
+      return { ...visit, step: 3 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 4 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
+export const useVisitDispatch = () => useContext(VisitDispatch)` },
+                  { why: "الـ reducer بيعدّل في القديم وينسخه", code: R`import { useVisit, useVisitDispatch } from './contexts'
+import { VisitProvider } from './VisitProvider'
+
+function Progress() {
+  const { step } = useVisit()
+  return <label>خطوة {step} من 4 <progress value={step} max={4} /></label>
+}
+
+function ServiceStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_service', service: 'كشف' })}>كشف</button>
+}
+
+function PeopleStep() {
+  const { people } = useVisit()
+  const dispatch = useVisitDispatch()
+  return (
+    <>
+      <button onClick={() => dispatch({ type: 'removed_person' })}>أقل</button> {people} فرد{' '}
+      <button onClick={() => dispatch({ type: 'added_person' })}>أكتر</button>{' '}
+      <button onClick={() => dispatch({ type: 'confirmed_people' })}>تمام</button>
+    </>
+  )
+}
+
+function TimeStep() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'picked_time', time: '11:00' })}>11:00</button>
+}
+
+function ReviewStep() {
+  const { service, people, time } = useVisit()
+  return <p id="review">{service}، {people} فرد، الساعة {time}</p>
+}
+
+function CurrentStep() {
+  const { step } = useVisit()
+  if (step === 1) return <ServiceStep />
+  if (step === 2) return <PeopleStep />
+  if (step === 3) return <TimeStep />
+  return <ReviewStep />
+}
+
+function BackButton() {
+  const dispatch = useVisitDispatch()
+  return <button onClick={() => dispatch({ type: 'went_back' })}>رجوع</button>
+}
+
+export default function App() {
+  return (
+    <VisitProvider>
+      <main>
+        <Progress />
+        <div style={{ margin: '12px 0' }}><CurrentStep /></div>
+        <BackButton />
+      </main>
+    </VisitProvider>
+  )
+}
+//// visit.js
+export const firstVisit = { step: 1, service: '', people: 1, time: '' }
+
+export function visitReducer(visit, action) {
+  switch (action.type) {
+    case 'picked_service':
+      return { ...visit, service: action.service, step: 2 }
+    case 'added_person':
+      visit.people = Math.min(4, visit.people + 1)
+      return { ...visit }
+    case 'removed_person':
+      return { ...visit, people: Math.max(1, visit.people - 1) }
+    case 'confirmed_people':
+      return { ...visit, step: 3 }
+    case 'picked_time':
+      return { ...visit, time: action.time, step: 4 }
+    case 'went_back':
+      return { ...visit, step: Math.max(1, visit.step - 1) }
+  }
+  throw new Error('حدث مش معروف: ' + action.type)
+}
+//// VisitProvider.jsx
+import { useReducer } from 'react'
+import { Visit, VisitDispatch } from './contexts'
+import { firstVisit, visitReducer } from './visit'
+
+export function VisitProvider({ children }) {
+  const [visit, dispatch] = useReducer(visitReducer, firstVisit)
+
+  return (
+    <Visit value={visit}>
+      <VisitDispatch value={dispatch}>{children}</VisitDispatch>
+    </Visit>
+  )
+}
+//// contexts.js
+import { createContext, useContext } from 'react'
+
+export const Visit = createContext(null)
+export const VisitDispatch = createContext(null)
+
+export const useVisit = () => useContext(Visit)
 export const useVisitDispatch = () => useContext(VisitDispatch)` }
                 ],
                 also: [R`import { useVisit, useVisitDispatch } from './contexts'
@@ -6518,7 +7258,7 @@ export function visitReducer(visit, action) {
     case 'picked_service':
       return { ...visit, service: action.service, step: 2 }
     case 'added_person':
-      return { ...visit, people: visit.people + 1 }
+      return { ...visit, people: Math.min(4, visit.people + 1) }
     case 'removed_person':
       return { ...visit, people: Math.max(1, visit.people - 1) }
     case 'confirmed_people':
@@ -6658,6 +7398,8 @@ export const useVisitDispatch = () => useContext(VisitDispatch)
 ~~~
 
 اتغير: ٣ أحداث و [[people: 1]] في [[visit.js]]، والخطوة نفسها، وترتيب [[CurrentStep]]. [[ServiceStep]] و [[TimeStep]] و [[BackButton]] متلمسوش: محدش فيهم بيقول «روح للخطوة 3».
+
+[[added_person]] بتقول حصل إيه، والـ reducer هو اللي يعرف إن الآخر ٤. ممكن تزوّد [[disabled={people === 4}]] للزرار عشان الشكل، بس القاعدة نفسها مكانها [[visit.js]]: زرار تاني في شاشة تانية هيبقى محمي.
 
 **الغلطة الشائعة:** العدد في [[useState]] جوه [[PeopleStep]]. الخطوة بتتشال من الشاشة بعد «تمام»، والعدد بيروح معاها.` },
             { lvl: "تحدي", t: R`**حجزين في صفحة، والاتنين بيتغيروا مع بعض.** اختار «كشف» لسلمى، وكريم هياخدها كمان. وكل حاجة واصلة بـ props. انقلها لـ [[VisitProvider]] و [[useVisit]] و [[useVisitDispatch]] في [[visit.jsx]]، وكل كارت يبقى له حجزه. والـ hooks من غير provider ترمي رسالة فيها [[VisitProvider]]. (من قسم ٢ و ٥)`,
@@ -7204,7 +7946,7 @@ export default function Search() {
           deep: {
             why: R`نفس الـ effect في ٥ أماكن معناه إن الـ cleanup هيتنسي في واحد منهم. في مكان واحد، بيتصلّح مرة.`,
             how: R`React مبتعرفش إن فيه custom hook أصلًا. الدالة بتتنادى جوه الـ component، فالـ [[useState]] اللي جواها بتتسجّل للـ component ده، كأنك كتبتها فيه. ولما الـ state دي تتغير، الـ component كله بيترسم، والـ hook بيتنادى معاه من جديد. اتنين نادوا نفس الـ hook؟ كل واحد له state لوحده.`,
-            when: R`effect بيكلم حاجة برّه React، أو state و effect دايمًا مع بعض، وعندك مكانين محتاجينهم.`,
+            when: R`كل ما تكتب effect، اسأل: لو جوه hook باسم الشغلانة، الشاشة هتبقى أوضح؟ وكمان لما state و effect بيتكرروا مع بعض.`,
             mistakes: R`تفتكر إنه بيشارك الـ state (قسم ٢). دالة جاية من برّه في الـ array (قسم ٤). اسم [[useMount]]، أو [[use]] على دالة مفيهاش hooks (قسم ٥).`
           },
           teach: R`## المشكلة: نفس السطور في كارتين
@@ -7278,6 +8020,8 @@ export function useSeconds(isRunning) {
 
 [[Visit]] بقى يقول «عايز الثواني»، مش إزاي بتتعد.
 
+الكود اللي جوه الـ hook بيشتغل مع كل رسمة، فعليه نفس شرط الـ component: يحسب وبس. اللي بيغيّر حاجة برّه مكانه effect أو handler، زي [[setInterval]] هنا.
+
 ---
 
 ## ٢. بيشارك المنطق، مش الـ state
@@ -7347,7 +8091,7 @@ export function useInterval(onTick, ms) {
 
 | عندك | اعمل |
 |---|---|
-| effect بيكلم حاجة برّه (timer، اتصال، تخزين) في مكانين | hook |
+| effect بيكلم حاجة برّه (timer، اتصال، تخزين)، حتى لو في مكان واحد | غالبًا hook: الشاشة تقول عايزة إيه، والتفاصيل في ملفها |
 | حساب من غير hooks: [[formatPrice]] | دالة عادية، من غير [[use]] |
 | سطر [[useState]] واحد متكرر | سيبه. التكرار ده رخيص |
 | «يشتغل مرة أول ما يفتح»: [[useMount(fn)]] | لأ. بيخبّي الـ array من الـ lint |
@@ -7358,7 +8102,7 @@ export function useInterval(onTick, ms) {
 
 ## الخلاصة
 
-- دالة اسمها [[use…]]، جواها hooks. اللي بتقراه parameters، واللي محتاجينه [[return]].
+- دالة اسمها [[use]] وبعدها حرف كبير، جواها hooks. اللي بتقراه parameters، واللي محتاجينه [[return]].
 - كل نداء له state لوحده.
 - دالة جاية من برّه: [[useEffectEvent]] جوه الـ hook.
 - الاسم شغلانة محددة. ومفيش hooks جوه؟ مفيش [[use]].
@@ -7383,7 +8127,18 @@ export function useToggle(first = false) {
 
 ### ليه الاسم لازم [[use]]؟
 
-الـ lint بيعرف الـ hooks من الاسم. دالة اسمها [[getSeconds]] وجواها [[useState]]: الـ lint يوقّفك عندها. والعكس: [[useFormat]] من غير hooks بتمنع اللي بيناديها يحطها في [[if]] من غير سبب.
+الـ lint بيعرف الـ hooks من الاسم: [[use]] وبعدها حرف كبير. [[getSeconds]] أو [[usetoggle]] وجواها [[useState]]: بيوقّفك عندها.
+
+دالة من غير hooks تفضل باسم عادي، فتنفع في أي مكان، حتى جوه [[if]]:
+
+~~~js
+if (isOpen) {
+  list = sortByTime(visits)    // تمام
+  list = useSorted(visits)     // الـ lint بيرفض، حتى لو مفيش hooks جواها
+}
+~~~
+
+استثناء واحد: دالة ناوي تحط فيها hooks قريب. سمّيها [[use…]] من دلوقتي، عشان محدش يناديها في [[if]] وتتكسر يوم ما تتحط.
 
 ### [[useDebugValue(value, format?)]]
 
@@ -7473,12 +8228,63 @@ export default function App() {
 //// useFlash.js
 // اكتب useFlash(ms) هنا، ورجّع [isOn, flash]`,
                 checks: [
-                  { say: R`«انسخ» بتقول «اتنسخ» وترجع بعد 800`, run: R`const b = $$('button')[0]; await click(b); const a = b.textContent; await wait(500); const c = b.textContent; await wait(550); return a === 'اتنسخ' && c === 'اتنسخ' && b.textContent.includes('الرقم')` },
-                  { say: R`«احفظ» مدتها 1500، والتانية ساكتة`, run: R`await click($$('button')[1]); await wait(1100); const a = text('p'), b = text($$('button')[0]); await wait(650); return a.includes('اتحفظ') && b.includes('الرقم') && !text('p').includes('اتحفظ')` },
-                  { say: R`دوسة تانية بتبدأ المدة من الأول`, run: R`const b = $$('button')[0]; await click(b); await wait(550); await click(b); await wait(500); const a = b.textContent; await wait(600); return a === 'اتنسخ' && b.textContent.includes('الرقم')` },
-                  { say: R`الزرارين بياخدوا الكلمة من [[useFlash]]، كل واحد بمدته`, run: R`const m = exports('useFlash'); if (!m.useFlash) return false; m.useFlash = ms => [ms === 800, () => {}]; const a = await render(el('CopyPhone')), b = await render(el('SaveName')); m.useFlash = ms => [ms === 1500, () => {}]; const c = await render(el('CopyPhone')), d = await render(el('SaveName')); return text(a) === 'اتنسخ' && !text(b).includes('اتحفظ') && text(c).includes('الرقم') && text(d).includes('اتحفظ')` }
+                  { say: R`«انسخ» بتقول «اتنسخ» وترجع بعد 800`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const b = $$('button')[0]; await click(b); const a = b.textContent; await pass(700); const c = b.textContent; await pass(200); return a === 'اتنسخ' && c === 'اتنسخ' && b.textContent.includes('الرقم') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`«احفظ» مدتها 1500، والتانية ساكتة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await click($$('button')[1]); await pass(1400); const a = text('p'), b = text($$('button')[0]); await pass(200); return a.includes('اتحفظ') && b.includes('الرقم') && !text('p').includes('اتحفظ') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`دوسة تانية بتبدأ المدة من الأول`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const b = $$('button')[0]; await click(b); await pass(500); await click(b); await pass(500); const a = b.textContent; await pass(400); return a === 'اتنسخ' && b.textContent.includes('الرقم') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الزرارين بياخدوا الكلمة من [[useFlash]]، كل واحد بمدته`, run: R`const m = exports('useFlash'); if (!m.useFlash) return false; m.useFlash = ms => [ms === 800, () => {}]; const a = await render(el('CopyPhone')), b = await render(el('SaveName')); m.useFlash = ms => [ms === 1500, () => {}]; const c = await render(el('CopyPhone')), d = await render(el('SaveName')); return text(a) === 'اتنسخ' && !text(b).includes('اتحفظ') && text(c).includes('الرقم') && text(d).includes('اتحفظ')` },
+                  { say: R`مفيش [[useState]] ولا [[useEffect]] في [[App.jsx]]`, run: R`return !/\buse(State|Effect)\b/.test(src.split(/^\/\/\/\/ /m)[0].replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''))` }
                 ],
                 bad: [
+                  { why: "[[useState]] القديمة لسه في [[App.jsx]]", code: R`import { useState } from 'react'
+import { useFlash } from './useFlash'
+
+function CopyPhone() {
+  const [clicks, setClicks] = useState(0)
+  const [isOn, flash] = useFlash(800)
+  return <button onClick={flash}>{isOn ? 'اتنسخ' : 'انسخ الرقم'}</button>
+}
+
+function SaveName() {
+  const [isOn, flash] = useFlash(1500)
+  return <p>سلمى <button onClick={flash}>احفظ</button> {isOn && <b>اتحفظ</b>}</p>
+}
+
+export default function App() {
+  return <main><CopyPhone /><SaveName /></main>
+}
+//// useFlash.js
+import { useEffect, useState } from 'react'
+
+export function useFlash(ms) {
+  const [clicks, setClicks] = useState(0)
+
+  useEffect(() => {
+    if (clicks === 0) return
+    const id = setTimeout(() => setClicks(0), ms)
+    return () => clearTimeout(id)
+  }, [clicks, ms])
+
+  function flash() {
+    setClicks(clicks + 1)
+  }
+
+  return [clicks > 0, flash]
+}` },
                   { why: "المدة ثابتة جوه الـ hook", code: R`import { useFlash } from './useFlash'
 
 function CopyPhone() {
@@ -7682,6 +8488,7 @@ export function useFlash(ms) {
 
 - اللي كان مختلف بين الاتنين (المدة) بقى parameter. اللي كان زي بعضه اتنقل.
 - اللي بينادي ميعرفش إن جوه [[clicks]]. لو غيّرتها لـ [[useRef]] بكرة، الزرارين مش هيحسوا.
+- [[flash]] من غير [[useCallback]]: الزرار مش في [[memo]]، ومحدش حاططها في array. hook هيستخدمه غيرك في مشروع كامل؟ لفّها.
 - **الغلطة الشائعة:** تبسّط [[clicks]] لـ [[true]] و [[false]] وانت بتنقل. الدوسة التانية مش هتغيّر حاجة، فالمدة مش هتبدأ من الأول. انقل الأول، وجرّب، وبعدها حسّن.` },
             { lvl: "تطبيق", t: R`**بحث بيبعت طلب مع كل حرف.** [[useDebounce]] بترجّع القيمة زي ما هي. خلّيها تستنى [[delay]] بعد آخر حرف، من غير ما تلمس [[App.jsx]]. (من قسم ٣)`,
               done: R`«سلمى» بسرعة: «طلب» واحدة في الـ Console. و«استنى أكتر» بتطوّل المدة.`,
@@ -7711,10 +8518,25 @@ export function useDebounce(value, delay = 400) {
   return value
 }`,
                 checks: [
-                  { say: R`٤ حروف بسرعة: طلب واحد، بالكلمة كلها`, run: R`for (const v of ['س', 'سل', 'سلم', 'سلمى']) { await type('input', v); await wait(40) } await wait(450); const l = logs().filter(x => x.includes('طلب')); return l.length === 1 && l[0].includes('سلمى')` },
+                  { say: R`٤ حروف بسرعة: طلب واحد، بالكلمة كلها`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { for (const v of ['س', 'سل', 'سلم', 'سلمى']) { await type('input', v); await pass(40) } await pass(450); const l = logs().filter(x => x.includes('طلب')); return l.length === 1 && l[0].includes('سلمى') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`الخانة نفسها مبتتأخرش`, run: R`await type('input', 'هب'); return $('input').value === 'هب' && !text('p').includes('هب')` },
-                  { say: R`قبل المدة مفيش طلب، وبعدها فيه`, run: R`await type('input', 'منى'); await wait(150); const a = logs().length; await wait(300); return a === 0 && logs().length === 1` },
-                  { say: R`المدة بتتغير وهي شغالة`, run: R`await click('button'); await type('input', 'عمر'); await wait(500); const a = text('p').includes('عمر'); await wait(600); return !a && text('p').includes('عمر')` },
+                  { say: R`قبل المدة مفيش طلب، وبعدها فيه`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await type('input', 'منى'); await pass(150); const a = logs().length; await pass(300); return a === 0 && logs().length === 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`المدة بتتغير وهي شغالة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { await click('button'); await type('input', 'عمر'); await pass(500); const a = text('p').includes('عمر'); await pass(600); return !a && text('p').includes('عمر') } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`مفيش timer فاضل بعد ما الصفحة تتشال`, run: R`const st = window.setTimeout, ct = window.clearTimeout, open = new Set(); window.setTimeout = (f, ms, ...a) => { const id = st(() => { open.delete(id); f(...a) }, ms); if (ms >= 200) open.add(id); return id }; window.clearTimeout = id => { open.delete(id); ct(id) }; try { await type('input', 'كريم'); const had = open.size; await unmount(); return had > 0 && open.size === 0 } finally { window.setTimeout = st; window.clearTimeout = ct }` }
                 ],
                 bad: [
@@ -7987,10 +8809,42 @@ export function useInterval(onTick, ms) {
   }, [onTick, ms])
 }`,
                 checks: [
-                  { say: R`بيزيد كل ٦٠٠ms`, run: R`await wait(1500); return text('h3').includes('5')` },
-                  { say: R`والكتابة مش بتوقّفه`, run: R`for (let i = 0; i < 7; i++) { await type('input', 'م'.repeat(i + 1)); await wait(200) } return /[45]/.test(text('h3'))` },
-                  { say: R`الخطوة الجديدة بتشتغل`, run: R`await click('button'); await click('button'); await wait(750); return text('h3').includes('6')` },
-                  { say: R`timer واحد بيتركّب، ومفيش حاجة بتفضل`, run: R`const si = window.setInterval, ci = window.clearInterval, open = new Set(); let made = 0; window.setInterval = (f, ms) => { const id = si(f, ms); if (ms === 200) { made++; open.add(id) } return id }; window.clearInterval = id => { open.delete(id); ci(id) }; try { const { useInterval: u } = exports('useInterval'); let n = 0; const T = () => { u(() => { n++ }, 200); return null }; const box = await render(el(T)), first = made; for (let i = 1; i < 5; i++) { await box.set({ i }); await wait(60) } await wait(250); const ok = made === first && open.size === 1 && n > 0; await box.unmount(); return ok && open.size === 0 } finally { window.setInterval = si; window.clearInterval = ci }` },
+                  { say: R`بيزيد كل ٦٠٠ms`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const n = () => +text('h3').match(/\d+/)[0]; await remount(); const a = n(); await pass(1500); return n() - a === 2 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`والكتابة مش بتوقّفه`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const n = () => +text('h3').match(/\d+/)[0]; await remount(); const a = n(); for (let i = 0; i < 7; i++) { await type('input', i % 2 ? 'م' : 'ن'); await pass(200) } return n() - a === 2 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`الخطوة الجديدة بتشتغل`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const n = () => +text('h3').match(/\d+/)[0]; await remount(); const a = n(); await click('button'); await click('button'); await pass(700); return n() - a === 3 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`timer واحد بيتركّب، ومفيش حاجة بتفضل`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const { useInterval: u } = exports('useInterval'); let c = 0; const D = () => { u(() => { c++ }, 200); return null }; const box = await render(el(D)), first = last; for (let i = 1; i < 5; i++) { await box.set({ i }); await pass(60) } await pass(250); const ok = last === first && jobs.size === 1 && c > 0; await box.unmount(); return ok && jobs.size === 0 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`اتنين في نفس الصفحة: كل واحد بدالته`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const { useInterval: u } = exports('useInterval'); let a = 0, b = 0; const D = () => { u(() => { a++ }, 100); u(() => { b++ }, 150); return null }; await render(el(D)); await pass(300); return a === 3 && b === 2 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
+                  { say: R`المدة اتغيرت: الـ timer بيمشي على الجديدة`, run: R`const W = window, T = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'], real = T.map(k => W[k]), jobs = new Map(), act = component('act'); let now = 0, last = 9000;
+const add = every => (f, ms, ...a) => { jobs.set(++last, { f: () => f(...a), at: now + (+ms || 0), every: every && Math.max(+ms || 0, 4) }); return last };
+W.setTimeout = add(false); W.setInterval = add(true); W.clearTimeout = W.clearInterval = id => { jobs.delete(+id) };
+const flush = async f => { W.IS_REACT_ACT_ENVIRONMENT = true; try { await act(async () => { f() }) } finally { W.IS_REACT_ACT_ENVIRONMENT = false } };
+const pass = async ms => { const end = now + ms; for (;;) { const next = [...jobs].filter(x => x[1].at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0]; if (!next) break; const [id, j] = next; now = j.at; if (j.every) j.at += j.every; else jobs.delete(id); await flush(j.f) } now = end };
+try { const { useInterval: u } = exports('useInterval'); let c = 0; const D = ({ ms }) => { u(() => { c++ }, ms); return null }; const box = await render(el(D, { ms: 60000 })); await box.set({ ms: 60 }); await pass(100); return c === 1 } finally { T.forEach((k, i) => { W[k] = real[i] }) }` },
                   { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` }
                 ],
                 bad: [
@@ -8075,6 +8929,68 @@ export function useInterval(onTick, ms) {
     const id = setInterval(onTick, ms)
     return () => clearInterval(id)
   }, [onTick, ms])
+}` },
+                  { why: "الدالة في متغير واحد برّه: التايمرين بينادوا آخر واحدة", code: R`import { useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function Desk() {
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(3)
+  const [step, setStep] = useState(1)
+
+  useInterval(() => setWaiting(waiting + step), 600)
+
+  return (
+    <main>
+      <h3>مستنيين: {waiting}</h3>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />{' '}
+      <button onClick={() => setStep(step + 1)}>كل مرة {step}</button>
+    </main>
+  )
+}
+//// useInterval.js
+import { useEffect } from 'react'
+
+let latest
+
+export function useInterval(onTick, ms) {
+  useEffect(() => {
+    latest = onTick
+  })
+
+  useEffect(() => {
+    const id = setInterval(() => latest(), ms)
+    return () => clearInterval(id)
+  }, [ms])
+}` },
+                  { why: "[[ms]] ناقصة من الـ array: المدة الجديدة مبتوصلش", code: R`import { useState } from 'react'
+import { useInterval } from './useInterval'
+
+export default function Desk() {
+  const [note, setNote] = useState('')
+  const [waiting, setWaiting] = useState(3)
+  const [step, setStep] = useState(1)
+
+  useInterval(() => setWaiting(waiting + step), 600)
+
+  return (
+    <main>
+      <h3>مستنيين: {waiting}</h3>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />{' '}
+      <button onClick={() => setStep(step + 1)}>كل مرة {step}</button>
+    </main>
+  )
+}
+//// useInterval.js
+import { useEffect, useEffectEvent } from 'react'
+
+export function useInterval(onTick, ms) {
+  const tick = useEffectEvent(onTick)
+
+  useEffect(() => {
+    const id = setInterval(() => tick(), ms)
+    return () => clearInterval(id)
+  }, [])
 }` },
                   { why: "ref بيتكتب وقت الرسم", code: R`import { useState } from 'react'
 import { useInterval } from './useInterval'
@@ -8552,6 +9468,8 @@ export function useCart() {
 
 الـ state اتنقلت للـ provider، و [[useCart]] بقت بتقرا بس. الاسم زي ما هو، فالـ components متغيروش.
 
+الملف فيه component و hook مع بعض عشان التمرين قصير، والـ lint في مشروعك هيرفضه. اقسمه زي جدول الدرس اللي فات.
+
 **الغلطة الشائعة:** array برّه الـ component. القيمة بقت واحدة فعلًا، بس [[Header]] مبيترسمش لما تتغير. (الدرس بعد الجاي بيوصّل حاجة زي دي صح.)` }
           ],
           sol: R`مرة واحدة، بعد ٤٠٠ms من آخر حرف. كل حرف قبلها لغى timer اللي قبله. ومع 2000 وحرف كل ثانية السطر مبيتحركش خالص طول ما بتكتب: مفيش timer بيلحق يخلص. وبعد ما تقف بثانيتين، الاسم كله يظهر.`,
@@ -8564,7 +9482,7 @@ export function useCart() {
           out: R`ملحوظة الاستقبال موجودة بعد الـ refresh، ولو اتغيرت في تاب، التاني يتحدّث لوحده.`,
           pre: [{ to: "react/custom hook", why: R`هنا بنعمل واحد كامل` }, { to: "react/useEffect", why: R`الكتابة والاشتراك الاتنين effects` }, { to: "js/Web Storage: localStorage و sessionStorage", why: R`التخزين نفسه: نصوص بس، وبيرمي` }],
           desc: R`الـ state في الذاكرة، وبتروح مع الـ refresh. [[useLocalStorage]] hook بيبدأ من المحفوظ في المتصفح، ويكتب فيه كل تغيير. واللي بيناديه بياخد القيمة ودالة تغيّرها، زي [[useState]] بالظبط.`,
-          example: R`import { useEffect, useState } from 'react'
+          example: R`import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial) {
   try {
@@ -8577,8 +9495,11 @@ function read(key, initial) {
 
 function useLocalStorage(key, initial) {
   const [value, setValue] = useState(() => read(key, initial))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -8683,6 +9604,22 @@ const [visits, setVisits] = useLocalStorage('visits', [], Array.isArray)
 
 [[setItem]] بترمي [[QuotaExceededError]] بعد حوالي ٥ مليون حرف للموقع كله. ولو التخزين ممنوع، حتى قراية [[localStorage]] بترمي [[SecurityError]]. (جربناها في [[<iframe sandbox>]]. والمستخدم اللي قافل التخزين من الإعدادات زيها، من الـ docs.) [[try]] حوالين الكتابة كمان: الصفحة تكمّل، والقيمة بس مبتتحفظش.
 
+### متكتبش فوق اللي مفهمتوش
+
+النسخة القديمة من موقعك لسه مفتوحة عند حد، والجديدة حفظت شكل جديد. القديمة تفتح، ترفض القيمة، تبدأ من [[initial]]، والـ effect يكتبها: بيانات الجديدة راحت، ومحدش داس حاجة. افتكر آخر قيمة في التخزين، واكتب لما القيمة تتغير **هنا** بس:
+
+~~~js
+const saved = useRef(value)
+
+useEffect(() => {
+  if (value === saved.current) return
+  saved.current = value
+  // وهنا try والكتابة، زي ما هي
+}, [key, value])
+~~~
+
+ولما تغيّر شكل القيمة، غيّر اسم المفتاح كمان: [[visits-2]]. كل نسخة تكتب في مكانها.
+
 ---
 
 ## ٣. تابين مفتوحين
@@ -8703,7 +9640,7 @@ export default function App() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -8716,8 +9653,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -8726,7 +9666,10 @@ export function useLocalStorage(key, initial, isValid = () => true) {
   }, [key, value])
 
   const onStorage = useEffectEvent(event => {
-    if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
   })
 
   useEffect(() => {
@@ -8745,9 +9688,11 @@ export function writeFromOtherTab(key, value) {
 }
 ~~~
 
-[[event.key]] المفتاح اللي اتغير، و [[null]] معناها [[clear()]]: كله اتمسح. جربناه بتابين حقيقيين في Chrome: التاني اتحدّث، ومفيش كتابة رايحة جاية بينهم، لأن كتابة نفس النص مبتبعتش حدث.
+[[event.key]] المفتاح اللي اتغير، و [[null]] معناها [[clear()]]: كله اتمسح. وقيمة التاب ده مش فاهمها؟ يكمّل باللي عنده، وميكتبش.
 
-دي النسخة الكاملة. خدها معاك.
+جربناه بتابين حقيقيين في Chrome. نفس النسخة: التاني اتحدّث، وكتابة واحدة بس. ونسختين كل واحدة بترفض شكل التانية: كل تاب فضل ببياناته. من غير [[saved]]، نفس التجربة كانت حوالي ٢٠٠٠ كتابة في الثانية من كل تاب، والمحفوظ ضاع.
+
+دي النسخة الكاملة. خدها معاك، ونادِيها في component واحد لكل مفتاح: اتنين في نفس الصفحة مش هيشوفوا بعض، لأن الحدث للتابات التانية بس. الدرس الجاي بيحلها.
 
 ---
 
@@ -8763,6 +9708,7 @@ export function writeFromOtherTab(key, value) {
 
 - اقرا في [[useState(() => …)]]، واكتب في effect.
 - [[try]] في الاتنين، وفحص لشكل القيمة.
+- اكتب لما القيمة تتغير هنا بس. اللي مفهمتوش سيبه مكانه.
 - التابات التانية: حدث [[storage]]، ومعاه cleanup.
 - تفضيلات ومسودات بس.
 
@@ -8772,7 +9718,7 @@ export function writeFromOtherTab(key, value) {
 
 ### المفتاح نفسه بيتغير
 
-[[useLocalStorage('draft-' + patientId, '')]]: المريض اتغير، والـ state لسه فيها مسودة اللي قبله، فالـ effect يكتبها تحت المفتاح الجديد. اعمل component جديد لكل مريض: [[<Draft key={patientId} />]]، والقراية تبدأ من الأول.
+[[useLocalStorage('draft-' + patientId, '')]]: المريض اتغير، والـ state لسه فيها مسودة اللي قبله. أول حرف بعدها يتكتب معاها تحت المفتاح الجديد، فوق مسودة المريض ده. اعمل component جديد لكل مريض: [[<Draft key={patientId} />]]، والقراية تبدأ من الأول.
 
 ### على السيرفر
 
@@ -8793,7 +9739,10 @@ export function writeFromOtherTab(key, value) {
             R`قفلة [[read]].`,
             R`نفس شكل [[useState]]، ومعاه اسم المفتاح.`,
             R`القراية مرة واحدة بس، قبل أول رسمة.`,
+            R`آخر قيمة موجودة في التخزين، على حد علمنا.`,
             R`بعد الرسم، ظبّط التخزين على القيمة.`,
+            R`محدش غيّرها هنا؟ يبقى متكتبش حاجة.`,
+            R`اتغيرت: افتكرها، عشان متتكتبش مرتين.`,
             R`الكتابة هي كمان ممكن ترمي.`,
             R`القيمة بتتحوّل لنص، وتتكتب تحت المفتاح.`,
             R`بنوصل هنا لو التخزين مليان أو ممنوع.`,
@@ -8860,7 +9809,8 @@ export function useLocalStorage(key, initial) {
                   { say: R`الملحوظة موجودة بعد الـ refresh`, run: R`await type('input', 'سلمى'); await remount(); return $('input').value === 'سلمى'` },
                   { say: R`العدد بيرجع رقم، مش نص`, run: R`await click('button'); await remount(); const a = text('p').includes('3 فرد'); await click('button'); return a && text('p').includes('5 فرد')` },
                   { say: R`كل قيمة تحت مفتاحها`, run: R`await type('input', 'هبة'); await click('button'); return JSON.parse(localStorage.getItem('note')) === 'هبة' && JSON.parse(localStorage.getItem('people')) === 3` },
-                  { say: R`الكتابة مبتقراش من التخزين تاني`, run: R`const g = localStorage.getItem; let n = 0; localStorage.getItem = k => { n++; return g(k) }; try { await type('input', 'منى'); return $('input').value === 'منى' && JSON.parse(g('note')) === 'منى' && n === 0 } finally { localStorage.getItem = g }` }
+                  { say: R`الكتابة مبتقراش من التخزين تاني`, run: R`const g = localStorage.getItem; let n = 0; localStorage.getItem = k => { n++; return g(k) }; try { await type('input', 'منى'); return $('input').value === 'منى' && JSON.parse(g('note')) === 'منى' && n === 0 } finally { localStorage.getItem = g }` },
+                  { say: R`الكتابة بعد الرسم، مش وقته`, run: R`const { useLocalStorage: u } = exports('useLocalStorage'), s = localStorage.setItem; let isDrawing = false, bad = false, set; localStorage.setItem = (k, v) => { if (isDrawing) bad = true; s(k, v) }; try { const T = () => { isDrawing = true; const [v, change] = u('zz', 1); isDrawing = false; set = change; return el('p', null, v) }; const r = await render(el(T)); set(5); await wait(40); return !bad && text(r) === '5' && JSON.parse(localStorage.getItem('zz')) === 5 } finally { localStorage.setItem = s }` }
                 ],
                 bad: [
                   { why: "من غير [[JSON]]: العدد بقى نص", code: R`import { useLocalStorage } from './useLocalStorage'
@@ -8957,6 +9907,37 @@ export function useLocalStorage(key, initial) {
   useEffect(() => {
     localStorage.setItem(key, JSON.stringify(value))
   }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "بيكتب وسط الـ hook، وقت الرسم", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [note, setNote] = useLocalStorage('note', '')
+  const [people, setPeople] = useLocalStorage('people', 1)
+
+  function handlePair() {
+    setPeople(n => n + 1)
+    setPeople(n => n + 1)
+  }
+
+  return (
+    <main>
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+      <p>{people} فرد <button onClick={handlePair}>اتنين كمان</button></p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useState } from 'react'
+
+export function useLocalStorage(key, initial) {
+  const [value, setValue] = useState(() => {
+    const text = localStorage.getItem(key)
+    return text === null ? initial : JSON.parse(text)
+  })
+
+  localStorage.setItem(key, JSON.stringify(value))
 
   return [value, setValue]
 }` },
@@ -9102,8 +10083,8 @@ export function useLocalStorage(key, initial) {
 - القراية في دالة جوه [[useState]]: قبل أول رسمة، ومرة واحدة.
 - «اتنين كمان» بتبعت updater مرتين وبتزوّد 2، عشان [[setValue]] هي بتاعة React زي ما هي.
 - **الغلطة الشائعة:** القراية في effect. الابتدائية بتتكتب فوق المحفوظ قبل ما تقراه.` },
-            { lvl: "تطبيق", t: R`**الصفحة بتقع عند ناس، وعندك شغالة.** المحفوظ عندهم مرة نص بايظ، ومرة [[{"a":1}]] من نسخة قديمة، وواحد التخزين عنده مليان. صلّح الـ hook، وخلّيه ياخد فحص تالت اختياري، و [[App.jsx]] تبعته. (من قسم ٢)`,
-              done: R`التلات حالات بيبدأوا بـ «0 كشف»، و«ضيف» شغالة. والمحفوظ السليم بيرجع زي ما هو.`,
+            { lvl: "تطبيق", t: R`**الصفحة بتقع عند ناس، وعندك شغالة.** المحفوظ عندهم مرة نص بايظ، ومرة [[{"a":1}]] من نسخة قديمة، وواحد التخزين عنده مليان. صلّح الـ hook، وخلّيه ياخد فحص تالت اختياري، و [[App.jsx]] تبعته. وفتح الصفحة لوحده ميكتبش حاجة: القديم يفضل مكانه لحد ما المستخدم يضيف. (من قسم ٢)`,
+              done: R`التلات حالات بيبدأوا بـ «0 كشف»، و«ضيف» شغالة. والمحفوظ السليم بيرجع زي ما هو. واللي مش مفهوم متمسحش لمجرد إن الصفحة اتفتحت.`,
               work: { react: true, h: 140, file: "App.jsx",
                 start: R`import { useLocalStorage } from './useLocalStorage'
 
@@ -9138,9 +10119,92 @@ export function useLocalStorage(key, initial) {
                   { say: R`نص بايظ: بيبدأ فاضي، و«ضيف» شغالة`, run: R`localStorage.setItem('visits', '["هبة"'); await remount(); const a = text('h3').includes('0'); await click('button'); return a && text('h3').includes('1')` },
                   { say: R`شكل قديم: نفس الكلام`, run: R`localStorage.setItem('visits', '{"a":1}'); await remount(); const a = text('h3').includes('0'); await click('button'); return a && text('p').includes('سلمى')` },
                   { say: R`التخزين مليان: الصفحة بتكمّل`, run: R`const s = localStorage.setItem; localStorage.setItem = () => { throw new DOMException('full', 'QuotaExceededError') }; try { await click('button'); await click('button'); return text('h3').includes('2') } finally { localStorage.setItem = s }` },
-                  { say: R`التخزين ممنوع من الأول: برضه`, run: R`const g = localStorage.getItem, s = localStorage.setItem, no = () => { throw new DOMException('no', 'SecurityError') }; localStorage.getItem = no; localStorage.setItem = no; try { await remount(); await click('button'); return text('h3').includes('1') } finally { localStorage.getItem = g; localStorage.setItem = s }` }
+                  { say: R`التخزين ممنوع من الأول: برضه`, run: R`const g = localStorage.getItem, s = localStorage.setItem, no = () => { throw new DOMException('no', 'SecurityError') }; localStorage.getItem = no; localStorage.setItem = no; try { await remount(); await click('button'); return text('h3').includes('1') } finally { localStorage.getItem = g; localStorage.setItem = s }` },
+                  { say: R`الـ hook نفسه بيرجّع الابتدائية، بالفحص اللي [[App]] بعتته`, run: R`const m = exports('useLocalStorage'), real = m.useLocalStorage, got = []; m.useLocalStorage = (...a) => { const r = real(...a); got.push([a.length, r[0]]); return r }; localStorage.setItem('visits', '{"a":1}'); await render(el('Desk')); return got.length > 0 && got.every(([n, v]) => n === 3 && Array.isArray(v))` },
+                  { say: R`فتح الصفحة مبيكتبش فوق القديم، و«ضيف» بتكتب`, run: R`localStorage.setItem('visits', '{"a":1}'); await remount(); await wait(40); const a = localStorage.getItem('visits'); await click('button'); await wait(40); return a === '{"a":1}' && localStorage.getItem('visits') === '["سلمى"]'` }
                 ],
                 bad: [
+                  { why: "بيكتب أول ما الصفحة تفتح: بيانات النسخة التانية راحت", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [], Array.isArray)
+
+  return (
+    <main>
+      <h3>{visits.length} كشف</h3>
+      <button onClick={() => setVisits([...visits, 'سلمى'])}>ضيف</button>
+      <p>{visits.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}` },
+                  { why: "الفحص في [[App]]، والـ hook لسه بيرجّع أي حاجة", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [])
+
+  const list = Array.isArray(visits) ? visits : []
+  return (
+    <main>
+      <h3>{list.length} كشف</h3>
+      <button onClick={() => setVisits([...list, 'سلمى'])}>ضيف</button>
+      <p>{list.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}` },
                   { why: "[[try]] من غير فحص الشكل", code: R`import { useLocalStorage } from './useLocalStorage'
 
 export default function Desk() {
@@ -9155,7 +10219,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9168,8 +10232,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9193,7 +10260,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9206,8 +10273,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     localStorage.setItem(key, JSON.stringify(value))
   }, [key, value])
 
@@ -9227,7 +10297,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9240,8 +10310,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9265,7 +10338,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9278,8 +10351,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9304,7 +10380,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9317,8 +10393,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9342,7 +10421,48 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      // الصفحة تكمّل من غير حفظ
+    }
+  }, [key, value])
+
+  return [value, setValue]
+}`,
+                  R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [visits, setVisits] = useLocalStorage('visits', [], Array.isArray)
+
+  return (
+    <main>
+      <h3>{visits.length} كشف</h3>
+      <button onClick={() => setVisits([...visits, 'سلمى'])}>ضيف</button>
+      <p>{visits.join('، ')}</p>
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9356,15 +10476,16 @@ function read(key, initial, isValid) {
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
 
-  useEffect(() => {
+  function change(next) {
+    setValue(next)
     try {
-      localStorage.setItem(key, JSON.stringify(value))
+      localStorage.setItem(key, JSON.stringify(next))
     } catch {
-      // الصفحة تكمّل من غير حفظ
+      console.log('متحفظش')
     }
-  }, [key, value])
+  }
 
-  return [value, setValue]
+  return [value, change]
 }`]
               },
               sol: R`~~~react 140 الحل App.jsx
@@ -9382,7 +10503,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9395,8 +10516,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9410,6 +10534,7 @@ export function useLocalStorage(key, initial, isValid = () => true) {
 
 - كل اللي بيلمس التخزين جوه [[try]]: القراية، والتحويل، والكتابة.
 - الفحص عند اللي بينادي، لأنه هو اللي يعرف القيمة شكلها إيه.
+- [[saved]] آخر قيمة جت من التخزين أو راحت له. الصفحة فتحت ومحدش غيّر حاجة؟ القيمة هي هي، فمفيش كتابة. من غيرها الـ [[[]]] كانت هتتكتب فوق القديم من أول رسمة.
 - **الغلطة الشائعة:** [[typeof value === 'object']]. الـ array و [[{}]] و [[null]] التلاتة [['object']].
 - عشان تتأكد بنفسك: DevTools، تاب Application، Local Storage. غيّر القيمة واعمل refresh.` },
             { lvl: "تطبيق", t: R`**التاب التاني نايم.** الحفظ شغال، بس تغيير من تاب تاني مبيوصلش. زوّد الاشتراك في [[useLocalStorage]]: كل قيمة تسمع لمفتاحها بس، و [[clear()]] ترجّع الابتدائية. افتح الصفحة في تابين عندك لو بتجرب برّه الموقع. (من قسم ٣)`,
@@ -9430,7 +10555,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9443,8 +10568,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9460,7 +10588,10 @@ export function useLocalStorage(key, initial, isValid = () => true) {
                   { say: R`مفتاح ميخصناش مبيرسمش حاجة`, run: R`const tab = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(v) })) }, go = async f => { f(); await wait(40) }; await go(() => tab('note', 'م')); const a = renders('Desk'); await go(() => tab('theme', 'dark')); return $('input').value === 'م' && renders('Desk') === a` },
                   { say: R`[[clear()]] بترجّع الابتدائية`, run: R`const tab = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(v) })) }, go = async f => { f(); await wait(40) }; await go(() => tab('branch', 'ورد')); const a = text('h3'); await go(() => { localStorage.clear(); window.dispatchEvent(new StorageEvent('storage', { key: null })) }); return a.includes('ورد') && text('h3').includes('النخيل')` },
                   { say: R`التغيير من هنا لسه بيتحفظ`, run: R`await click('button'); await remount(); return text('h3').includes('ورد')` },
-                  { say: R`مفيش listener بيفضل`, run: R`const A = window.addEventListener, R = window.removeEventListener, open = new Set(); window.addEventListener = function (t, f, o) { if (t === 'storage') open.add(f); return A.call(window, t, f, o) }; window.removeEventListener = function (t, f, o) { if (t === 'storage') open.delete(f); return R.call(window, t, f, o) }; try { await remount(); const n = open.size; await click('button'); await click('button'); const m = open.size; await unmount(); return n > 0 && m === n && open.size === 0 } finally { window.addEventListener = A; window.removeEventListener = R }` }
+                  { say: R`تاب تاني كتب حاجة بايظة: الصفحة شغالة، ومكتبتش فوقها`, run: R`const tab = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(v) })) }, go = async f => { f(); await wait(40) }; await go(() => tab('branch', 'ورد')); await go(() => { localStorage.setItem('branch', '{بايظ'); window.dispatchEvent(new StorageEvent('storage', { key: 'branch', newValue: '{بايظ' })) }); return !!$('h3') && errors().length === 0 && localStorage.getItem('branch') === '{بايظ'` },
+                  { say: R`مفيش ref بيتكتب وقت الرسم`, run: R`const code = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); return ![...code.matchAll(/^([ \t]+)(?:const|let) (\w+) = (?:React\.)?useRef\b/gm)].some(([, pad, x]) => new RegExp('^' + pad + '(?!if \\((?:!' + x + '\\.current|' + x + '\\.current === (?:null|undefined))\\))(?:if \\(.*\\) )?' + x + '\\.current(?:\\.\\w+|\\[\\w+\\])* *[+-]?=(?![=>])', 'm').test(code))` },
+                  { say: R`المفتاح اتغير: بيسمع للجديد`, run: R`const tab = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: JSON.stringify(v) })) }, go = async f => { f(); await wait(40) }; const { useLocalStorage: u } = exports('useLocalStorage'); const T = ({ k }) => { const [v] = u(k, 'فاضي'); return el('p', null, v) }; const box = await render(el(T, { k: 'a1' })); await box.set({ k: 'a2' }); await go(() => tab('a2', 'وصلت')); return text(box) === 'وصلت'` },
+                  { say: R`مفيش listener بيفضل`, run: R`const A = window.addEventListener, R = window.removeEventListener, open = new Set(); window.addEventListener = function (t, f, o) { if (t === 'storage') { open.add(f); o?.signal?.addEventListener('abort', () => open.delete(f)) } return A.call(window, t, f, o) }; window.removeEventListener = function (t, f, o) { if (t === 'storage') open.delete(f); return R.call(window, t, f, o) }; try { await remount(); const n = open.size; await click('button'); await click('button'); const m = open.size; await unmount(); return n > 0 && m === n && open.size === 0 } finally { window.addEventListener = A; window.removeEventListener = R }` }
                 ],
                 bad: [
                   { why: "أي مفتاح بياخد القيمة الجديدة", code: R`import { useLocalStorage } from './useLocalStorage'
@@ -9478,7 +10609,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9491,8 +10622,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9502,6 +10636,63 @@ export function useLocalStorage(key, initial, isValid = () => true) {
 
   const onStorage = useEffectEvent(event => {
     setValue(JSON.parse(localStorage.getItem(event.key)) ?? initial)
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "ref بيتكتب وقت الرسم", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+  const latest = useRef(value)
+  latest.current = value
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
   })
 
   useEffect(() => {
@@ -9527,7 +10718,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9540,8 +10731,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9550,13 +10744,178 @@ export function useLocalStorage(key, initial, isValid = () => true) {
   }, [key, value])
 
   const onStorage = useEffectEvent(event => {
-    if (event.key === key) setValue(read(key, initial, isValid))
+    if (event.key !== key) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
   })
 
   useEffect(() => {
     const handle = event => onStorage(event)
     window.addEventListener('storage', handle)
     return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "قيمة مش مفهومة: بيرجع للابتدائية ويكتبها فوق التاب التاني", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    if (event.key !== key && event.key !== null) return
+    setValue(read(key, initial, isValid))
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "[[JSON.parse]] من غير [[try]]: قيمة بايظة من التاب التاني بترمي", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    if (event.key !== key && event.key !== null) return
+    const next = event.newValue === null ? initial : JSON.parse(event.newValue)
+    saved.current = next
+    setValue(next)
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+  }, [])
+
+  return [value, setValue]
+}` },
+                  { why: "الـ array فاضية والـ lint متسكّت: لسه بيسمع للمفتاح القديم", code: R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  useEffect(() => {
+    const handle = event => {
+      if (event.key !== key && event.key !== null) return
+      const next = localStorage.getItem(key) === null ? initial : read(key, saved.current, isValid)
+      saved.current = next
+      setValue(next)
+    }
+    window.addEventListener('storage', handle)
+    return () => window.removeEventListener('storage', handle)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return [value, setValue]
@@ -9576,7 +10935,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9589,8 +10948,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9599,7 +10961,10 @@ export function useLocalStorage(key, initial, isValid = () => true) {
   }, [key, value])
 
   const onStorage = useEffectEvent(event => {
-    if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
   })
 
   useEffect(() => {
@@ -9624,7 +10989,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9637,8 +11002,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9669,7 +11037,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9682,8 +11050,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9693,11 +11064,14 @@ export function useLocalStorage(key, initial, isValid = () => true) {
 
   useEffect(() => {
     function handle(event) {
-      if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+      if (event.key !== key && event.key !== null) return
+      const next = localStorage.getItem(key) === null ? initial : read(key, saved.current, isValid)
+      saved.current = next
+      setValue(next)
     }
     window.addEventListener('storage', handle)
     return () => window.removeEventListener('storage', handle)
-  }, [key, initial])
+  }, [key, initial, isValid])
 
   return [value, setValue]
 }`,
@@ -9716,7 +11090,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9729,8 +11103,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9739,7 +11116,64 @@ export function useLocalStorage(key, initial, isValid = () => true) {
   }, [key, value])
 
   const onStorage = useEffectEvent(event => {
-    if (event.key === key || event.key === null) setValue(event.newValue === null ? read(key, initial, isValid) : JSON.parse(event.newValue))
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
+  })
+
+  useEffect(() => {
+    const handle = event => onStorage(event)
+    const stop = new AbortController()
+    window.addEventListener('storage', handle, { signal: stop.signal })
+    return () => stop.abort()
+  }, [])
+
+  return [value, setValue]
+}`,
+                  R`import { useLocalStorage } from './useLocalStorage'
+
+export default function Desk() {
+  const [branch, setBranch] = useLocalStorage('branch', 'النخيل')
+  const [note, setNote] = useLocalStorage('note', '')
+
+  return (
+    <main>
+      <h3>فرع {branch}</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useLocalStorage.js
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+
+function read(key, initial, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key))
+    return value !== null && isValid(value) ? value : initial
+  } catch {
+    return initial
+  }
+}
+
+export function useLocalStorage(key, initial, isValid = () => true) {
+  const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
+
+  useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      console.log('متحفظش')
+    }
+  }, [key, value])
+
+  const onStorage = useEffectEvent(event => {
+    if (event.key !== key && event.key !== null) return
+    setValue(old => (localStorage.getItem(key) === null ? initial : read(key, old, isValid)))
   })
 
   useEffect(() => {
@@ -9767,7 +11201,7 @@ export default function Desk() {
   )
 }
 //// useLocalStorage.js
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 function read(key, initial, isValid) {
   try {
@@ -9780,8 +11214,11 @@ function read(key, initial, isValid) {
 
 export function useLocalStorage(key, initial, isValid = () => true) {
   const [value, setValue] = useState(() => read(key, initial, isValid))
+  const saved = useRef(value)
 
   useEffect(() => {
+    if (value === saved.current) return
+    saved.current = value
     try {
       localStorage.setItem(key, JSON.stringify(value))
     } catch {
@@ -9790,7 +11227,10 @@ export function useLocalStorage(key, initial, isValid = () => true) {
   }, [key, value])
 
   const onStorage = useEffectEvent(event => {
-    if (event.key === key || event.key === null) setValue(read(key, initial, isValid))
+    if (event.key !== key && event.key !== null) return
+    const next = localStorage.getItem(key) === null ? initial : read(key, value, isValid)
+    saved.current = next
+    setValue(next)
   })
 
   useEffect(() => {
@@ -9805,6 +11245,8 @@ export function useLocalStorage(key, initial, isValid = () => true) {
 
 - الحدث بيوصل للتابات التانية بس، فالتاب اللي كتب مبيسمعش نفسه.
 - [[event.key]] هو اللي بيخلّي تغيير الفرع ميمسحش ملحوظة بتتكتب دلوقتي.
+- [[read(key, value, isValid)]]: الاحتياطي هنا [[value]] اللي على الشاشة، مش [[initial]]. قيمة مش مفهومة؟ التاب ده يكمّل باللي عنده، والتاني محدش كتب فوقه.
+- [[saved.current = next]]: القيمة دي جت من التخزين، فمش محتاجة تتكتب فيه تاني.
 - **الغلطة الشائعة:** تبص على التخزين كل ثانية. شغل على الفاضي، والتغيير بيوصل متأخر.` },
             { lvl: "تحدي", t: R`**ملحوظة سلمى راحت لكريم.** اكتب لسلمى، ودوس «كريم»: نفس الكلام عنده، ومحفوظ تحت اسمه. كل مريض له مسودة، والرجوع ليه يلاقيها. وبعد «احفظ» المسودة تفضى. متغيّرش [[useLocalStorage.js]]. (من للرجوع: المفتاح نفسه بيتغير)`,
               done: R`سلمى «ضرس»، وكريم فاضي. اكتب لكريم، وارجع لسلمى: «ضرس». وبعد «شغّل» الاتنين موجودين.`,
@@ -10187,7 +11629,7 @@ export function useLocalStorage(key, initial) {
 
 **الغلطة الشائعة:** effect بيفضّي الخانة مع التبديل. المسودة نفسها بتتمسح من التخزين بعدها.` }
           ],
-          sol: R`بعد «شغّل» لسه 4. ومع [[{بايظ]] هتشوف 1: [[JSON.parse]] رمت، و [[catch]] رجّعت الابتدائية، والـ effect كتب [[1]] مكان البايظ. شيل السطر بعدها، وإلا هيبوّظها مع كل تشغيل.`,
+          sol: R`بعد «شغّل» لسه 4. ومع [[{بايظ]] هتشوف 1: [[JSON.parse]] رمت، و [[catch]] رجّعت الابتدائية. والبايظ لسه في التخزين لحد ما تدوس، وساعتها [[2]] تتكتب مكانه. شيل السطر بعدها، وإلا هيبوّظها مع كل تشغيل.`,
           ref: [{ t: "React: Reusing Logic with Custom Hooks", url: "https://react.dev/learn/reusing-logic-with-custom-hooks" }, { t: "React: useState (Avoiding recreating the initial state)", url: "https://react.dev/reference/react/useState#avoiding-recreating-the-initial-state" }, { t: "MDN: storage event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event" }, { t: "MDN: Storage quotas", url: "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria" }]
         },
         {
@@ -10224,7 +11666,7 @@ export default function App() {
           flag: "script",
           deep: {
             why: R`مكتبات الـ stores، والمتصفح نفسه، قيمهم برّه React. لازم طريقة تقول لـ React: القيمة دي اتغيرت، ارسم.`,
-            how: R`بعد أول رسمة React بتنادي [[subscribe]] وتديها دالة. كل ما الـ store ينادي الدالة دي، React بتنادي [[getSnapshot]]، وتقارن بـ [[Object.is]]: اتغيرت؟ ارسم. وبتنادي [[getSnapshot]] كمان وقت الرسم، فلو القيمة اتغيرت قبل ما الاشتراك يتركّب، مش بتفوتها. والمقارنة دي هي السبب إن نفس القيمة لازم ترجع نفس الـ object.`,
+            how: R`بعد أول رسمة React بتنادي [[subscribe]] وتديها دالة. كل ما الـ store ينادي الدالة دي، React بتنادي [[getSnapshot]]، وتقارن بـ [[Object.is]]: اتغيرت؟ ارسم. وبعد ما تشترك بتقرا مرة كمان: القيمة اتغيرت بين الرسمة والاشتراك؟ ترسم من جديد، ومفيش تغيير بيفوتها. والمقارنة دي هي السبب إن نفس القيمة لازم ترجع نفس الـ object.`,
             when: R`قيمة صاحبها مش React: متصفح، أو store، أو كود قديم جنب React.`,
             mistakes: R`object جديد في [[getSnapshot]]، و [[subscribe]] جوه الـ component (قسم ٣). store لحاجة [[useState]] بتكفيها (قسم ٤).`
           },
@@ -10443,13 +11885,13 @@ const subscribe = useCallback(listener => listenTo(room, listener), [room])
 ### [[useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot?)]]
 
 - بترجّع اللي [[getSnapshot]] رجّعته.
-- **[[getServerSnapshot]]:** القيمة وقت الرسم على السيرفر، لأن مفيش هناك [[window]]. درس «hydration mismatch».
+- **[[getServerSnapshot]]:** القيمة وقت الرسم على السيرفر، لأن مفيش هناك [[window]]. من غيرها السيرفر بيرمي [[Missing getServerSnapshot]] (جربناها بـ [[renderToString]]). ولازم ترجّع نفس القيمة على السيرفر وفي أول رسمة في المتصفح. درس «hydration mismatch».
 
 ### من الـ docs: ٣ حدود
 
 - القيمة متتعدّلش في مكانها: [[items.push()]] بترجّع نفس الـ array، فـ React تقول مفيش جديد.
 - رسمة جاية من store مبتتأجلش: حتى جوه Transition بتترسم على طول.
-- متخليهاش تقرر تحميل component بـ [[lazy]]: مع كل تغيير الجزء كله يختفي ويبان مكانه الـ fallback.`,
+- متخليهاش تقرر حاجة بتستنى تحميل، زي component بـ [[lazy]] أو [[use(promise)]] على حسب القيمة: مع كل تغيير الجزء اللي ظاهر يختفي ويبان مكانه الـ fallback.`,
           lines: [
             R`هات الـ hook ده لوحده، من غير [[useState]].`,
             R`القيمة، برّه أي component.`,
@@ -10537,6 +11979,7 @@ export const getWaiting = () => waiting`,
                   { say: R`«نادي اللي بعده» بيغيّر السطرين`, run: R`const n = () => +text('h3').match(/\d+/)[0], a = n(); await click($$('button')[1]); return n() === a - 1 && text('p').includes('كريم')` },
                   { say: R`ولما الطابور يفضى: «مفيش حد»`, run: R`for (let i = 0; i < 4; i++) await click($$('button')[1]); return text('h3').includes('0') && text('p').includes('مفيش حد')` },
                   { say: R`نداء من برّه React بيبان على طول`, run: R`const q = exports('queue'); q.callNext(); await wait(30); const a = text('p').includes('كريم'); q.join('منى'); await wait(30); return a && text('h3').includes('2')` },
+                  { say: R`تغيير حصل قبل ما الاشتراك يتركّب بيبان`, run: R`const q = exports('queue'); let done = false; const r = await render(el('div', null, el('Board'), el('i', { ref: n => { if (n && !done) { done = true; q.join('منى') } } }))); await wait(40); return done && text(r).includes('3')` },
                   { say: R`[[subscribe]] بترجّع إلغاء شغال`, run: R`const q = exports('queue'); let n = 0; if (!q.subscribe) throw new Error('مفيش subscribe طالعة من queue.js'); const stop = q.subscribe(() => n++); if (typeof stop !== 'function') throw new Error('subscribe المفروض ترجّع دالة تلغي'); q.join('أ'); const a = n; stop(); q.join('ب'); return a === 1 && n === 1` },
                   { say: R`محدش بيبص كل شوية`, run: R`const si = window.setInterval, raf = window.requestAnimationFrame; let n = 0; window.setInterval = (...a) => { n++; return si(...a) }; try { await remount(); return n === 0 && text('h3').includes('2') } finally { window.setInterval = si; window.requestAnimationFrame = raf }` }
                 ],
@@ -10611,6 +12054,51 @@ function change(next) {
 }
 
 export const join = name => { waiting.push(name); change(waiting) }
+export const callNext = () => change(waiting.slice(1))
+export const getWaiting = () => waiting
+
+export function subscribe(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}` },
+                  { why: "[[useState]] واشتراك في effect: اللي اتغير بين الرسمة والاشتراك بيضيع", code: R`import { useEffect, useState } from 'react'
+import { callNext, getWaiting, join, subscribe } from './queue'
+
+function useWaiting() {
+  const [waiting, setWaiting] = useState(getWaiting)
+  useEffect(() => subscribe(() => setWaiting(getWaiting())), [])
+  return waiting
+}
+
+function Board() {
+  const waiting = useWaiting()
+  return <h3>مستنيين: {waiting.length}</h3>
+}
+
+function Next() {
+  const waiting = useWaiting()
+  return <p>اللي عليه الدور: {waiting[0] ?? 'مفيش حد'}</p>
+}
+
+export default function App() {
+  return (
+    <main>
+      <Board />
+      <Next />
+      <button onClick={() => join('هبة')}>هبة وصلت</button> <button onClick={callNext}>نادي اللي بعده</button>
+    </main>
+  )
+}
+//// queue.js
+let waiting = ['سلمى', 'كريم']
+const listeners = new Set()
+
+function change(next) {
+  waiting = next
+  listeners.forEach(listener => listener())
+}
+
+export const join = name => change([...waiting, name])
 export const callNext = () => change(waiting.slice(1))
 export const getWaiting = () => waiting
 
@@ -10822,6 +12310,7 @@ export function subscribe(listener) {
 
 - [[change]] دالة واحدة بتغيّر وتبلّغ، فمحدش يقدر ينسى التبليغ.
 - الترتيب مهم: غيّر، وبعدها بلّغ. لو بلّغت الأول، React هتقرا القديم وتقول مفيش جديد.
+- [[useState]] و effect بيعمل [[subscribe]] شكلهم شغالين، بس تغيير حصل بين الرسمة والاشتراك بيضيع. [[useSyncExternalStore]] بتقرا تاني بعد ما تشترك.
 - **الغلطة الشائعة:** [[waiting.push(name)]]. بلّغت، و React قرت، ولقت نفس الـ array، فمرسمتش.` },
             { lvl: "تطبيق", t: R`**الصفحة بتقع أول ما تفتح.** اقرا الرسالة في الـ Console، وصلّح [[App.jsx]]. وبعد ما تفتح، «خلص» مش هتعمل حاجة: الغلطة التانية في [[finish]]. (من قسم ٣)`,
               done: R`«فاضل 2 من 3». و«خلص» عند سلمى: «فاضل 1 من 3».`,
@@ -11219,6 +12708,7 @@ export function setCount(branch, count) {
                 checks: [
                   { say: R`الكتابة مبتفتحش خط`, run: R`const a = logs().length; await type('input', 'سلمى'); return a > 0 && $('input').value === 'سلمى' && logs().length === a` },
                   { say: R`تغيير الفرع: قفل القديم وفتح الجديد`, run: R`const a = logs().length; await click('button'); const l = logs().slice(a); return text('h3').includes('9') && l.some(x => x.includes('قفل') && x.includes('النخيل')) && l.at(-1).includes('فتح') && l.at(-1).includes('ورد')` },
+                  { say: R`الفرع الجديد وعدده بيبانوا في نفس الرسمة`, run: R`const { useWaiting: u } = exports('useWaiting'), seen = []; const T = ({ b }) => { seen.push(b + ' ' + u(b)); return null }; const box = await render(el(T, { b: 'النخيل' })); await box.set({ b: 'ورد' }); const odd = seen.find(x => x !== 'النخيل 4' && x !== 'ورد 9'); if (odd) throw new Error('اترسمت مرة: ' + odd); return seen.includes('ورد 9')` },
                   { say: R`عدد الفرع المفتوح بيتحدّث`, run: R`exports('branches').setCount('النخيل', 6); await wait(30); const a = text('h3').includes('6'); await click('button'); exports('branches').setCount('ورد', 12); await wait(30); return a && text('h3').includes('12')` },
                   { say: R`مفيش خط بيفضل بعد ما الشاشة تتشال`, run: R`await click('button'); await unmount(); const l = logs(); return l.filter(x => x.includes('فتح')).length === l.filter(x => x.includes('قفل')).length && l.length > 1` }
                 ],
@@ -11291,6 +12781,57 @@ const subscribe = listener => listenTo('النخيل', listener)
 
 export function useWaiting(branch) {
   return useSyncExternalStore(subscribe, () => countOf(branch))
+}
+//// branches.js helper
+const counts = { النخيل: 4, ورد: 9 }
+const lines = new Set()
+
+export const countOf = branch => counts[branch]
+
+export function listenTo(branch, listener) {
+  const line = { branch, listener }
+  lines.add(line)
+  console.log('فتح خط', branch)
+  return () => {
+    lines.delete(line)
+    console.log('قفل خط', branch)
+  }
+}
+
+export function setCount(branch, count) {
+  counts[branch] = count
+  lines.forEach(line => line.branch === branch && line.listener())
+}` },
+                  { why: "[[useState]] و effect: أول رسمة فيها الفرع الجديد بعدد القديم", code: R`import { useState } from 'react'
+import { useWaiting } from './useWaiting'
+
+export default function Screen() {
+  const [branch, setBranch] = useState('النخيل')
+  const [note, setNote] = useState('')
+  const waiting = useWaiting(branch)
+
+  return (
+    <main>
+      <h3>{branch}: {waiting} مستنيين</h3>
+      <button onClick={() => setBranch(branch === 'ورد' ? 'النخيل' : 'ورد')}>غيّر الفرع</button>{' '}
+      <input aria-label="ملحوظة" value={note} onChange={e => setNote(e.target.value)} />
+    </main>
+  )
+}
+//// useWaiting.js
+import { useEffect, useState } from 'react'
+import { countOf, listenTo } from './branches'
+
+export function useWaiting(branch) {
+  const [count, setCount] = useState(() => countOf(branch))
+
+  useEffect(() => {
+    const update = () => setCount(countOf(branch))
+    update()
+    return listenTo(branch, update)
+  }, [branch])
+
+  return count
 }
 //// branches.js helper
 const counts = { النخيل: 4, ورد: 9 }
@@ -11462,19 +13003,13 @@ export default function Screen() {
   )
 }
 //// useWaiting.js
-import { useEffect, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 import { countOf, listenTo } from './branches'
 
 export function useWaiting(branch) {
-  const [count, setCount] = useState(() => countOf(branch))
-
-  useEffect(() => {
-    const update = () => setCount(countOf(branch))
-    update()
-    return listenTo(branch, update)
-  }, [branch])
-
-  return count
+  const subscribe = useCallback(listener => listenTo(branch, listener), [branch])
+  const getSnapshot = useCallback(() => countOf(branch), [branch])
+  return useSyncExternalStore(subscribe, getSnapshot)
 }
 //// branches.js helper
 const counts = { النخيل: 4, ورد: 9 }
@@ -11548,8 +13083,10 @@ export function setCount(branch, count) {
 
 [[getSnapshot]] ممكن تبقى دالة جديدة كل رسمة عادي. React بتقارن **اللي بترجّعه**، مش الدالة.
 
+ولو رجعت لـ [[useState]] و effect؟ الخط هيثبت برضه، بس أول رسمة بعد «غيّر الفرع» هتقول «ورد: 4»: العنوان اتغير، والعدد لسه مستني الـ effect.
+
 **الغلطة الشائعة:** array فاضية. الـ Console هدي، والشاشة بتسمع فرع محدش فاتحه.` },
-            { lvl: "تحدي", t: R`**نسختين من نفس القيمة.** الزرار بيقول 3، والسطر تحته بيقول 1، مع إن الاتنين [[useStored('people')]]. اكتب [[useStored]] بحيث التخزين هو الأصل الوحيد: من غير [[useState]]، وكل اللي على نفس المفتاح يتحرك مع بعض، والتابات التانية كمان. (من قسم ١ و ٣)`,
+            { lvl: "تحدي", t: R`**نسختين من نفس القيمة.** الزرار بيقول 3، والسطر تحته بيقول 1، مع إن الاتنين [[useStored('people')]]. اكتب [[useStored]] بحيث التخزين هو الأصل الوحيد: من غير [[useState]]، وكل اللي على نفس المفتاح يتحرك مع بعض، والتابات التانية كمان. و [[setPeople]] تاخد قيمة أو دالة، زي [[useState]]. (من قسم ١ و ٣)`,
               done: R`الزرار والسطر رقم واحد دايمًا، وبعد «شغّل» كمان. وتاب تاني غيّر [[staff]]: الاسم بيتغير.`,
               work: { react: true, h: 130, file: "App.jsx",
                 start: R`import { useStored } from './useStored'
@@ -11580,8 +13117,10 @@ export function useStored(key, initial) {
                   { say: R`وموجودين بعد الـ refresh`, run: R`await click('button'); await remount(); return text('button').includes('2') && text('p').includes('2')` },
                   { say: R`تغيير من تاب تاني بيبان في الاتنين`, run: R`localStorage.setItem('people', '7'); window.dispatchEvent(new StorageEvent('storage', { key: 'people', newValue: '7' })); await wait(40); return text('button').includes('7') && text('p').includes('7')` },
                   { say: R`object محفوظ شغال من غير loop`, run: R`localStorage.setItem('staff', '{"name":"عمر"}'); window.dispatchEvent(new StorageEvent('storage', { key: 'staff', newValue: '{"name":"عمر"}' })); await wait(40); return text('p').includes('عمر') && logs('error').length === 0` },
+                  { say: R`[[set]] بدالة: مرتين ورا بعض بيزوّدوا اتنين`, run: R`const { useStored: u } = exports('useStored'); const T = () => { const [n, set] = u('nn', 1); return el('button', { onClick: () => { set(x => x + 1); set(x => x + 1) } }, n) }; const r = await render(el(T)); await click(r.querySelector('button')); return text(r) === '3' && localStorage.getItem('nn') === '3'` },
+                  { say: R`من غير [[useState]]`, run: R`return !/\buseState\b/.test(src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''))` },
                   { say: R`[[clear()]] بترجّع الابتدائية`, run: R`await click('button'); localStorage.clear(); window.dispatchEvent(new StorageEvent('storage', { key: null, newValue: null })); await wait(40); return text('button').includes('1') && text('p').includes('1') && text('p').includes('هبة')` },
-                  { say: R`مفيش listener بيفضل`, run: R`const A = window.addEventListener, R = window.removeEventListener, open = new Set(); window.addEventListener = function (t, f, o) { if (t === 'storage') open.add(f); return A.call(window, t, f, o) }; window.removeEventListener = function (t, f, o) { if (t === 'storage') open.delete(f); return R.call(window, t, f, o) }; try { await remount(); const n = open.size; await click('button'); await unmount(); return n > 0 && open.size === 0 } finally { window.addEventListener = A; window.removeEventListener = R }` }
+                  { say: R`مفيش listener بيفضل`, run: R`const A = window.addEventListener, R = window.removeEventListener, open = new Set(); window.addEventListener = function (t, f, o) { if (t === 'storage') { open.add(f); o?.signal?.addEventListener('abort', () => open.delete(f)) } return A.call(window, t, f, o) }; window.removeEventListener = function (t, f, o) { if (t === 'storage') open.delete(f); return R.call(window, t, f, o) }; try { await remount(); const n = open.size; await click('button'); await unmount(); return n > 0 && open.size === 0 } finally { window.addEventListener = A; window.removeEventListener = R }` }
                 ],
                 bad: [
                   { why: "[[JSON.parse]] جوه [[getSnapshot]]: object جديد كل مرة", code: R`import { useStored } from './useStored'
@@ -11603,6 +13142,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11615,12 +13155,56 @@ function subscribe(listener) {
 }
 
 export function useStored(key, initial) {
-  const value = useSyncExternalStore(subscribe, () => JSON.parse(localStorage.getItem(key)) ?? initial)
+  const value = useSyncExternalStore(subscribe, () => parse(localStorage.getItem(key), initial))
 
   const setValue = useCallback(next => {
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
+    listeners.forEach(listener => listener())
+  }, [key, initial])
+
+  return [value, setValue]
+}` },
+                  { why: "[[set]] بتحفظ اللي جالها وبس: الدالة بتتحفظ [[undefined]]، والصفحة تقع", code: R`import { useStored } from './useStored'
+
+function Counter() {
+  const [people, setPeople] = useStored('people', 1)
+  return <button onClick={() => setPeople(people + 1)}>{people} فرد</button>
+}
+
+function Summary() {
+  const [people] = useStored('people', 1)
+  const [staff] = useStored('staff', { name: 'هبة' })
+  return <p>{people} فرد، على الاستقبال {staff.name}</p>
+}
+
+export default function App() {
+  return <main><Counter /><Summary /></main>
+}
+//// useStored.js
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
+
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
+const listeners = new Set()
+
+function subscribe(listener) {
+  listeners.add(listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', listener)
+  }
+}
+
+export function useStored(key, initial) {
+  const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
+  const value = useMemo(() => parse(text, initial), [text, initial])
+
+  const setValue = useCallback(next => {
+    const old = parse(localStorage.getItem(key), initial)
     localStorage.setItem(key, JSON.stringify(next))
     listeners.forEach(listener => listener())
-  }, [key])
+  }, [key, initial])
 
   return [value, setValue]
 }` },
@@ -11643,6 +13227,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11656,11 +13241,12 @@ function subscribe(listener) {
 
 export function useStored(key, initial) {
   const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
-  const value = useMemo(() => (text === null ? initial : JSON.parse(text)), [text, initial])
+  const value = useMemo(() => parse(text, initial), [text, initial])
 
   const setValue = useCallback(next => {
-    localStorage.setItem(key, JSON.stringify(next))
-  }, [key])
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
+  }, [key, initial])
 
   return [value, setValue]
 }` },
@@ -11683,6 +13269,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11695,12 +13282,13 @@ function subscribe(listener) {
 
 export function useStored(key, initial) {
   const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
-  const value = useMemo(() => (text === null ? initial : JSON.parse(text)), [text, initial])
+  const value = useMemo(() => parse(text, initial), [text, initial])
 
   const setValue = useCallback(next => {
-    localStorage.setItem(key, JSON.stringify(next))
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
     listeners.forEach(listener => listener())
-  }, [key])
+  }, [key, initial])
 
   return [value, setValue]
 }` },
@@ -11723,6 +13311,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useEffect, useState } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11743,9 +13332,10 @@ export function useStored(key, initial) {
   }, [key])
 
   const setValue = useCallback(next => {
-    localStorage.setItem(key, JSON.stringify(next))
-    setLocal(next)
-  }, [key])
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
+    setLocal(parse(localStorage.getItem(key), initial))
+  }, [key, initial])
 
   return [value, setValue]
 }` }
@@ -11769,6 +13359,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11782,12 +13373,13 @@ function subscribe(listener) {
 
 export function useStored(key, initial) {
   const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
-  const value = text === null ? initial : JSON.parse(text)
+  const value = parse(text, initial)
 
   const setValue = useCallback(next => {
-    localStorage.setItem(key, JSON.stringify(next))
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
     listeners.forEach(listener => listener())
-  }, [key])
+  }, [key, initial])
 
   return [value, setValue]
 }`,
@@ -11810,6 +13402,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11823,12 +13416,13 @@ function subscribe(listener) {
 
 export function useStored(key, initial) {
   const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
-  const value = useMemo(() => (text === null ? initial : JSON.parse(text)), [text, initial])
+  const value = useMemo(() => parse(text, initial), [text, initial])
 
   const setValue = useCallback(next => {
-    localStorage.setItem(key, JSON.stringify(next))
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
     window.dispatchEvent(new StorageEvent('storage', { key }))
-  }, [key])
+  }, [key, initial])
 
   return [value, setValue]
 }`]
@@ -11853,6 +13447,7 @@ export default function App() {
 //// useStored.js
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 
+const parse = (text, initial) => (text === null ? initial : JSON.parse(text))
 const listeners = new Set()
 
 function subscribe(listener) {
@@ -11866,12 +13461,13 @@ function subscribe(listener) {
 
 export function useStored(key, initial) {
   const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key))
-  const value = useMemo(() => (text === null ? initial : JSON.parse(text)), [text, initial])
+  const value = useMemo(() => parse(text, initial), [text, initial])
 
   const setValue = useCallback(next => {
-    localStorage.setItem(key, JSON.stringify(next))
+    const old = parse(localStorage.getItem(key), initial)
+    localStorage.setItem(key, JSON.stringify(typeof next === 'function' ? next(old) : next))
     listeners.forEach(listener => listener())
-  }, [key])
+  }, [key, initial])
 
   return [value, setValue]
 }
@@ -11879,12 +13475,14 @@ export function useStored(key, initial) {
 
 - [[getSnapshot]] بترجّع **النص**. نفس النص يعني [[Object.is]] تقول مفيش جديد. والـ [[JSON.parse]] برّه، وقت الرسم.
 - [[storage]] بيوصل للتابات التانية بس، فمحتاجين [[listeners]] للي في نفس الصفحة.
-- ناقص هنا [[try]] من الدرس اللي فات. زوّده قبل ما تستخدمه في مشروع.
+- [[next(old)]]: من غيرها، [[setPeople(n => n + 1)]] بتحفظ كلمة [[undefined]]، والصفحة تقع كل ما تفتح. و [[old]] بتتقري من التخزين، فمرتين ورا بعض بيتحسبوا صح.
+- ناقص هنا [[try]] والفحص من الدرس اللي فات. زوّدهم قبل ما تستخدمه في مشروع.
 
 | | [[useLocalStorage]] | [[useStored]] |
 |---|---|---|
 | الأصل | الـ state | التخزين |
 | اتنين على نفس المفتاح في الصفحة | كل واحد بنسخته | واحد |
+| فتح الصفحة بيكتب؟ | لأ، [[saved]] بتمنعه | لأ، مفيش effect أصلًا |
 | التخزين ممنوع | الصفحة شغالة | محتاج قيمة احتياطي |` }
           ],
           sol: R`[[count]] بيزيد، والشاشة واقفة: محدش بلّغ React. رجّع السطر، والتلاتة بيتحركوا مع بعض. و [[add]] متغيرتش: كل [[Badge]] بتسجّل نفسها لما تترسم.`,
