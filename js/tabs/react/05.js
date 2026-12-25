@@ -209,7 +209,7 @@ export default function App() {
       <p className="note">علّم على كذا حجز، والغيهم مرة واحدة.</p>
       <div className="tools">
         <input aria-label="بحث" placeholder="اسم أو خدمة" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <button className="button" disabled={shown.length === 0} onClick={handlePickShown}>
+        <button className="button" disabled={shown.length === 0} onClick={(e) => e.detail < 2 && handlePickShown()}>
           {isAllPicked ? 'شيل العلامة عن' : 'علّم'} الظاهرين ({shown.length})
         </button>
       </div>
@@ -237,7 +237,7 @@ export default function App() {
           {hiddenCount > 0 && '، منهم ' + hiddenCount + ' مش ظاهرين'}
         </p>
         {before && picked.length === 0 ? (
-          <button className="button" onClick={handleRestore}>
+          <button className="button" onClick={(e) => e.detail < 2 && handleRestore()}>
             رجّعهم
           </button>
         ) : (
@@ -290,9 +290,9 @@ hiddenCount   محسوبة    متعلّم ومش ظاهر
 - **«رجّعهم» سطر:** [[setList(before)]]. الإلغاء عمل array جديدة، فالقديمة لسه سليمة. نفس اللي حصل في اللعبة.
 - **الزرار بيغيّر كلامه من [[isAllPicked]]،** مش من state اسمها [[allPicked]] محدش هيفتكر يرجّعها لما تشيل علامة.
 
-**الغلطات اللي هتقابلك:** تحط [[isPicked]] جوه كل حجز. هتشتغل، بس العلامة مش معلومة عن الحجز، ولو بعته للسيرفر هتروح معاه. وتلغي [[shown]] بدل المتعلّم.
+**الغلطات اللي هتقابلك:** تحط [[isPicked]] جوه كل حجز. هتشتغل، بس العلامة مش معلومة عن الحجز، ولو بعته للسيرفر هتروح معاه. وتلغي [[shown]] بدل المتعلّم. ودبل كليك على «الغي المتعلّم»: «رجّعهم» بيظهر في نفس المكان، فالدوسة التانية كانت بترجّع كل حاجة. أي زرار بيظهر تحت الماوس محتاج [[e.detail < 2]].
 
-**اتجرّب:** في Chrome (dev و build)، ومنها دبل كليك على «الغي»: مرة واحدة. و [[tsc]] و ESLint نضاف، و 320 من غير scroll أفقي.` },
+**اتجرّب:** في Chrome (dev و build)، ومنها دبل كليك على «الغي» والقايمة طولها ثابت: مرة واحدة. و [[tsc]] و ESLint نضاف، و 320 من غير scroll أفقي.` },
         { lvl: "متوسط", dir: "booking-details", t: R`قايمة حجوزات، وتفاصيل جنبها بتعدّل فيها`,
           what: R`قايمة على جنب، وتفاصيل الحجز المفتوح على الجنب التاني: الاسم والخدمة وملحوظة و«دفع» و«الغي» و«اللي بعده». أي حرف في التفاصيل بيبان في القايمة وانت بتكتب. وفيه بحث. قبل الكود اكتب: كام state، ومين صاحبها؟ من دروس «derived state» و«lifting state up».`,
           done: R`غيّرت «كريم» لـ «كريم سعيد»: القايمة وعنوان التفاصيل مع بعض. و«دفع» نقّصت عدد اللي مدفعوش. ولغيت المفتوح فاتفتح اللي بعده. وبحثت عن حاجة تانية: التفاصيل لسه مفتوحة، ومكتوب إنه مش ظاهر.`,
@@ -498,7 +498,7 @@ App               bookings، openId، search
 **ليه كده:**
 
 - **[[openId]] مش [[openBooking]].** الحجز المفتوح بييجي بـ [[find]] من نفس القايمة، فكل حرف بيوصل للاتنين في نفس الرسمة.
-- **[[onChange({ name })]]** دالة واحدة لكل الخانات: التفاصيل بتقول إيه اللي اتغير، و [[App]] عارف في أنهي حجز.
+- **[[onChange({ name })]]** دالة واحدة لكل الخانات: التفاصيل بتقول إيه اللي اتغير، و [[App]] عارف في أنهي حجز. ونوعها [[Partial<Booking>]]: object فيه بعض خانات الحجز، مش لازم كلها.
 - **«اللي بعده» من القايمة الظاهرة،** لأن ده اللي المستخدم شايفه. [[place]] بتتحسب، ولو -1 يبقى المفتوح متفلتر، والتفاصيل بتقول كده بدل ما تتقفل وانت بتكتب.
 - **الإلغاء بيختار الجار الأول،** وبعدها يشيل. لو شلت الأول هتدوّر على جار واحد مش موجود.
 
@@ -615,7 +615,11 @@ export default function TreeItem({ id, tree, onAdd, onRemove }: TreeItemProps) {
         <strong>
           {name} {under > 0 && <small>({under})</small>}
         </strong>
-        <button className="button" aria-label={'زوّد تحت ' + name} onClick={() => setDraft(draft === null ? '' : null)}>
+        <button
+          className="button"
+          aria-label={'زوّد تحت ' + name}
+          onClick={(e) => e.detail < 2 && setDraft(draft === null ? '' : null)}
+        >
           زوّد
         </button>
         {id !== rootId && (
@@ -676,7 +680,7 @@ body { margin: 0; background: #fff; }
 - **الدوال التلاتة برّه React،** في [[tree.ts]]: بتاخد شجرة وترجّع شجرة. تقدر تختبرهم من غير شاشة.
 - **«مفتوح ولا مقفول» جوه [[TreeItem]]:** محدش غيره محتاجها. والأولاد [[hidden]] مش متشالين، فلو قفلت الأب وفتحته، اللي جواه بيرجع زي ما سبته.
 
-**الغلطات اللي هتقابلك:** تشيل العنصر من عند أبوه وتنسى اللي تحته: الشاشة صح و«محفوظ» بيزيد طول اليوم. وتقفل «زوّد» على قسم مقفول فالجديد ميبانش: من هنا [[setIsOpen(true)]]. ودبل كليك على «احفظ»: الفورم بيختفي، وزرار «شيل» بتاع الجديد بييجي مكانه، فالدوسة التانية كانت بتمسحه. مسكناها في التجربة، والحل [[e.detail < 2]].
+**الغلطات اللي هتقابلك:** تشيل العنصر من عند أبوه وتنسى اللي تحته: الشاشة صح و«محفوظ» بيزيد طول اليوم. وتقفل «زوّد» على قسم مقفول فالجديد ميبانش: من هنا [[setIsOpen(true)]]. ودبل كليك على «احفظ»: الفورم بيختفي، وزرار «شيل» بتاع الجديد بييجي مكانه، فالدوسة التانية كانت بتمسحه. مسكناها في التجربة، والحل [[e.detail < 2]]. ونفس السطر على «زوّد»، وإلا الدوسة التانية بتقفل الفورم اللي الأولى فتحته.
 
 **اتجرّب:** في Chrome (dev و build)، واسم من ٤٠ حرف. و [[tsc]] و ESLint نضاف، و 320 من غير scroll أفقي.` },
         { lvl: "كبير", dir: "dork", cont: true, t: R`«دورك»: شاشة حجز من تصميم، والحجز بيوصل للاستقبال`,
@@ -926,7 +930,14 @@ export default function BookingForm({ services, onBook }: BookingFormProps) {
           </button>
         ))}
       </div>
-      <button className="button strong">احجز</button>
+      <button
+        className="button strong"
+        onClick={(e) => {
+          if (e.detail > 1) e.preventDefault()
+        }}
+      >
+        احجز
+      </button>
     </form>
   )
 }
@@ -1158,13 +1169,13 @@ export default function BookVisit({ desks, onDeskChange }: BookVisitProps) {
 
     setStatus('sending')
     try {
-      const number = await sendBooking(draft)
+      const { number, day } = await sendBooking(draft)
       const patient = { name: draft.name.trim(), phone: cleanPhone(draft.phone) }
       onDeskChange(draft.branchId, (old) => ({
         ...old,
         queue: [...old.queue, { number, service: draft.service, hasArrived: false, patient }],
       }))
-      setBooked({ number, day: desk.day })
+      setBooked({ number, day })
       setStatus('typing')
     } catch {
       setStatus('failed')
@@ -1183,7 +1194,7 @@ export default function BookVisit({ desks, onDeskChange }: BookVisitProps) {
         desks={desks}
         selectedId={draft.branchId}
         isLocked={status === 'sending' || booked !== null}
-        onSelect={(branchId) => handleChange({ branchId, service: '' })}
+        onSelect={(branchId) => branchId !== draft.branchId && handleChange({ branchId, service: '' })}
       />
       <div>
         {!booked && <VisitSummary desk={desk} />}
@@ -1599,8 +1610,8 @@ export default function Reception({ desks, onDeskChange }: ReceptionProps) {
   const openBranch = branches.find((b) => b.id === openId) ?? branches[0]
 
   function handleNewDay(id: string) {
-    restartNumbers(id)
-    onDeskChange(id, (desk) => ({ day: desk.day + 1, queue: [], current: null }))
+    const day = restartNumbers(id)
+    onDeskChange(id, () => ({ day, queue: [], current: null }))
   }
 
   return (
@@ -1996,6 +2007,7 @@ import type { Draft } from './booking'
 // سيرفر وهمي: هو اللي بيوزّع الأرقام، للموقع وللاستقبال. وأول محاولة من الموقع بتفشل عن قصد
 let tries = 0
 const lastNumbers: Record<string, number> = { nakheel: 26, ward: 12, khatwa: 0 }
+const days: Record<string, number> = { nakheel: 0, ward: 0, khatwa: 0 }
 
 export function takeNumber(branchId: string) {
   lastNumbers[branchId] += 1
@@ -2004,13 +2016,15 @@ export function takeNumber(branchId: string) {
 
 export function restartNumbers(branchId: string) {
   lastNumbers[branchId] = 0
+  days[branchId] += 1
+  return days[branchId]
 }
 
 export async function sendBooking({ branchId }: Draft) {
   await new Promise((resolve) => setTimeout(resolve, 900))
   tries += 1
   if (tries === 1) throw new Error('النت قطع')
-  return takeNumber(branchId)
+  return { number: takeNumber(branchId), day: days[branchId] }
 }
 ~~~
 
@@ -2149,7 +2163,7 @@ booking.ts                    ahead ممكن تبقى null
 data.ts                       مدة كل خدمة
 format.ts                     وقت الانتظار، وتبسيط البحث
 queue.ts                      DeskData ودوال على الطابور
-server.ts                     بيوزّع الأرقام
+server.ts                     بيوزّع الأرقام، وعارف اليوم
 components/BranchOption.tsx   جديد: فرع واحد
 components/BranchPicker.tsx   جديد: البحث والقايمة
 components/VisitSummary.tsx   جديد: قدّامك كام
@@ -2394,13 +2408,13 @@ export default function BookVisit({ desks, onDeskChange }: BookVisitProps) {
 
     setStatus('sending')
     try {
-      const number = await sendBooking(draft)
+      const { number, day } = await sendBooking(draft)
       const patient = { name: draft.name.trim(), phone: cleanPhone(draft.phone) }
       onDeskChange(draft.branchId, (old) => ({
         ...old,
         queue: [...old.queue, { number, service: draft.service, hasArrived: false, patient }],
       }))
-      setBooked({ number, day: desk.day })
+      setBooked({ number, day })
       setStatus('typing')
     } catch {
       setStatus('failed')
@@ -2419,7 +2433,7 @@ export default function BookVisit({ desks, onDeskChange }: BookVisitProps) {
         desks={desks}
         selectedId={draft.branchId}
         isLocked={status === 'sending' || booked !== null}
-        onSelect={(branchId) => handleChange({ branchId, service: '' })}
+        onSelect={(branchId) => branchId !== draft.branchId && handleChange({ branchId, service: '' })}
       />
       <div>
         {!booked && <VisitSummary desk={desk} />}
@@ -2708,8 +2722,8 @@ export default function Reception({ desks, onDeskChange }: ReceptionProps) {
   const openBranch = branches.find((b) => b.id === openId) ?? branches[0]
 
   function handleNewDay(id: string) {
-    restartNumbers(id)
-    onDeskChange(id, (desk) => ({ day: desk.day + 1, queue: [], current: null }))
+    const day = restartNumbers(id)
+    onDeskChange(id, () => ({ day, queue: [], current: null }))
   }
 
   return (
@@ -2960,6 +2974,7 @@ import type { Draft } from './booking'
 // سيرفر وهمي: هو اللي بيوزّع الأرقام، للموقع وللاستقبال. وأول محاولة من الموقع بتفشل عن قصد
 let tries = 0
 const lastNumbers: Record<string, number> = { nakheel: 26, ward: 12, khatwa: 0 }
+const days: Record<string, number> = { nakheel: 0, ward: 0, khatwa: 0 }
 
 export function takeNumber(branchId: string) {
   lastNumbers[branchId] += 1
@@ -2968,13 +2983,15 @@ export function takeNumber(branchId: string) {
 
 export function restartNumbers(branchId: string) {
   lastNumbers[branchId] = 0
+  days[branchId] += 1
+  return days[branchId]
 }
 
 export async function sendBooking({ branchId }: Draft) {
   await new Promise((resolve) => setTimeout(resolve, 900))
   tries += 1
   if (tries === 1) throw new Error('النت قطع')
-  return takeNumber(branchId)
+  return { number: takeNumber(branchId), day: days[branchId] }
 }
 ~~~
 
@@ -3003,7 +3020,8 @@ export async function sendBooking({ branchId }: Draft) {
 - **[[onDeskChange(id, change)]] بتاخد دالة، مش طابور جديد.** الحجز بيوصل بعد [[await]]، ويمكن الاستقبال نادى واحد في الثانية دي. الدالة بتاخد آخر طابور. لو بعت array مبنية من [[desk.queue]] بتاعة وقت الضغطة، هترجّع اللي اتنادى تاني.
 - **[[booked]] فيها رقمك ويومك بس.** «قدّامك 3» بتتحسب من الطابور في كل رسمة، وعشان كده بتعد لوحدها. الوحدة اللي فاتت كانت بتحفظ [[ahead]]، وكانت هتفضل 3 للأبد.
 - **[[null]] مش [[0]].** 0 معناها «دورك»، و [[null]] معناها «رقمك مش في الطابور». من غير الفرق ده، حجز اتلغى كان هيقول «دورك دلوقتي».
-- **[[day]] جوه الطابور:** بعد «يوم جديد» الأرقام بتبدأ من 1، فرقم 1 بتاع امبارح ممكن يلاقي واحد غيره. و [[Desk]] بياخد [[key={day}]]، فالفلتر ووقت البداية بيتصفّروا.
+- **[[day]] بييجي من السيرفر مع الرقم،** مش من [[desk.day]]. لو الاستقبال بدأ يوم جديد والحجز في السكة، [[desk]] بتاعة وقت الضغطة فيها اليوم القديم، والتذكرة كانت هتقول «مبقاش في الطابور» لواحد لسه رقم 1.
+- **اليوم جوه الطابور:** بعد «يوم جديد» الأرقام بتبدأ من 1، فرقم 1 بتاع امبارح ممكن يلاقي واحد غيره. و [[Desk]] بياخد [[key={day}]]، فالفلتر ووقت البداية بيتصفّروا.
 - **القايمة مقفولة وقت الإرسال وبعد الحجز.** من غيرها تقدر تغيّر الفرع والطلب في السكة، فالتذكرة تقول فرع والرقم من فرع تاني.
 - **[[Landing]] بيعدّي [[desks]] ومش بيستخدمها.** مستويين مقبولين. لما يبقوا خمسة، فيه حل اسمه context في وحدة «منطق مشترك».
 
@@ -3018,6 +3036,7 @@ npm run check            0 مشاكل، 45 module، JavaScript 76 kB بعد gzip
 نادوا 27                 دورك دلوقتي
 نادوا اللي بعده          «رقم 27 مبقاش في الطابور»
 دبل كليك على «احجز»      إرسال واحد
+يوم جديد والحجز بيتبعت   رقم 1، ودورك
 «عياده» و «المعادى»      فرع، وفرعين
 الـ Console              نضيف في السيناريو كله
 عرض من 320 لـ 1536       مفيش scroll أفقي
@@ -3127,7 +3146,7 @@ const steps = [
   [1, -1],
 ]
 
-// بيرجّع أرقام مربعات الصف الكسبان، أو null
+// بيرجّع أرقام مربعات الصف الكسبان كله (ممكن تزيد عن need)، أو null
 export function getLine(squares: Cell[], size: number, need: number) {
   for (let start = 0; start < squares.length; start += 1) {
     if (!squares[start]) continue
@@ -3135,14 +3154,14 @@ export function getLine(squares: Cell[], size: number, need: number) {
     const col = start % size
     for (const [down, side] of steps) {
       const line = [start]
-      for (let n = 1; n < need; n += 1) {
+      for (let n = 1; n < size; n += 1) {
         const r = row + down * n
         const c = col + side * n
         const at = r * size + c
         if (r >= size || c < 0 || c >= size || squares[at] !== squares[start]) break
         line.push(at)
       }
-      if (line.length === need) return line
+      if (line.length >= need) return line
     }
   }
   return null
@@ -3172,7 +3191,7 @@ body { margin: 0; background: #fff; }
 
 - **بنحفظ الحركات، مش اللوحات.** [[moves]] أرقام المربعات بالترتيب، واللوحة بتتبني منهم لحد [[move]]. في الدرس كنا بنحفظ كل لوحة. الطريقتين صح: دي أخف على 49 مربع، والتانية أبسط لما الحركة تغيّر حاجات كتير.
 - **[[getLine]] بترجّع الأرقام، مش اسم الفايز.** منها بتعرف الفايز، ومنها بتلوّن. سؤال واحد بدل اتنين.
-- **٤ اتجاهات من كل مربع:** جنبه، وتحته، والمايلين. والعكس مش محتاجينه: الخط هيتلاقي من طرفه التاني. والـ [[break]] على العمود بيمنع خط يكمّل من آخر الصف لأول اللي بعده.
+- **٤ اتجاهات من كل مربع:** جنبه، وتحته، والمايلين. والعكس مش محتاجينه: الخط هيتلاقي من طرفه التاني. واللفة بتكمّل بعد [[need]]، فلو حركة وصّلت ٥ جنب بعض، الخمسة بيتلوّنوا. والـ [[break]] على العمود بيمنع خط يكمّل من آخر الصف لأول اللي بعده.
 - **[[key={size}]]** على [[Game]]: لوحة جديدة، لعبة من الأول.
 
 **الغلطات اللي هتقابلك:** تعدّ من آخر حركة بس، وتنسى إن الخط ممكن يعدّي عليها من النص. وتلعب بعد الرجوع من غير [[slice(0, move)]]. وعلى Windows: [[Game.tsx]] و [[game.ts]] في نفس الفولدر ملخبطين، لأن [[import './Game']] بيلاقي [[game.ts]]. حصلت معانا، فالملف بقى [[line.ts]].
@@ -3209,7 +3228,7 @@ export default function App() {
     </main>
   )
 }`,
-          try: R`اكتب «تنضيف»: القايمة بقت اتنين. انقل سطر [[useState]] من [[App]] لـ [[SearchBox]]، وشيل القيمتين من الـ props. قبل ما تكتب، قول: الخانة هتشتغل؟ والقايمة؟`,
+          try: R`اكتب «تنضيف»: القايمة بقت اتنين. انقل سطر [[useState]] من [[App]] لـ [[SearchBox]]، وشيل القيمتين من الـ props، وخلّي [[onChange]] تنادي [[setQuery]]. قبل ما تكتب، قول: الخانة هتشتغل؟ والقايمة؟`,
           flag: "script",
           deep: {
             why: R`الإخوات مبيشوفوش بعض: البيانات بتنزل من الأب لابنه بس. فالقيمة اللي محتاجها اتنين لازم تبقى فوقهم. ولو كل واحد مسك نسخة، هيتفقوا لحد أول تغيير.`,
@@ -3290,7 +3309,7 @@ export default function App() {
 
 ## ٢. الرفع ممكن يغيّر شكل الـ state
 
-في الصندوق اللي فوق، فضّي الدولار واكتب **1.5** حرف حرف. طلعت 15، والجنيه 750. دولار ونص بقوا خمستاشر.
+في الصندوق اللي فوق، امسح اللي في الدولار (هيبقى 0)، واكتب **1.5** حرف حرف. طلعت 15، والجنيه 750. دولار ونص بقوا خمستاشر.
 
 | في الخانة | [[egp]] | رجع للخانة |
 |---|---|---|
@@ -3440,7 +3459,7 @@ export const faq = [
                   { say: R`دوسة على المفتوح بتقفله، ودوسة تالتة بتفتحه`, run: R`const seen = (r = document) => [...r.querySelectorAll('.answer')].filter(x => x.getClientRects().length); await click($$('button')[2]); if (seen().length !== 1) return false; await click($$('button')[2]); if (seen().length) return false; await click($$('button')[2]); return seen().length === 1 && seen()[0].textContent.includes('سن 4')` },
                   { say: R`نسخة تانية من [[App]] بتبدأ مقفولة: المفتوح في state، مش متغير برّه الـ component`, run: R`const seen = (r = document) => [...r.querySelectorAll('.answer')].filter(x => x.getClientRects().length); await click($$('button')[1]); if (seen().length !== 1) return false; return seen(await render('App')).length === 0` },
                   { say: R`سؤال جديد في [[faq.js]] بيمشي بنفس القاعدة`, run: R`exports('faq').faq.push({ id: 'pay', title: 'الدفع؟', answer: 'كاش أو كارت.' }); const c = await render('App'), b = i => c.querySelectorAll('button')[i], a = () => [...c.querySelectorAll('.answer')].filter(x => x.getClientRects().length).map(x => x.textContent).join('|'); if (c.querySelectorAll('button').length !== 4) return false; await click(b(0)); await click(b(3)); const last = a(); await click(b(1)); return last === 'كاش أو كارت.' && a() === 'من لينك الرسالة.'` },
-                  { say: R`[[Question]] لسه component برّه [[App]]، والـ Console من غير أحمر`, run: R`await click($$('button')[0]); return !!component('Question') && made('App').some(x => x.name === 'Question') && logs('error').length === 0` }
+                  { say: R`[[Question]] لسه component برّه [[App]]، والـ Console من غير أحمر`, run: R`await click($$('button')[0]); return !!component('Question') && renders('Question') > 0 && logs('error').length === 0` }
                 ],
                 bad: [
                   { why: "true و false لكل سؤال عند الأب: اترفعت، والاتنين لسه بيفتحوا", code: R`import { useState } from 'react'
@@ -3512,6 +3531,43 @@ export const faq = [
 ]` }
                 ],
                 also: [R`import { useState } from 'react'
+import { faq } from './faq'
+
+function Question({ title, answer, isOpen, onToggle }) {
+  return (
+    <section>
+      <button aria-expanded={isOpen} onClick={onToggle}>{title}</button>
+      {isOpen && <p className="answer">{answer}</p>}
+    </section>
+  )
+}
+
+function FaqList() {
+  const [openId, setOpenId] = useState(null)
+  return (
+    <>
+      {faq.map(q => (
+        <Question
+          key={q.id}
+          title={q.title}
+          answer={q.answer}
+          isOpen={q.id === openId}
+          onToggle={() => setOpenId(q.id === openId ? null : q.id)}
+        />
+      ))}
+    </>
+  )
+}
+
+export default function App() {
+  return <main><FaqList /></main>
+}
+//// faq.js
+export const faq = [
+  { id: 'late', title: 'اتأخرت على دوري؟', answer: 'بنستناك 10 دقايق.' },
+  { id: 'cancel', title: 'ألغي إزاي؟', answer: 'من لينك الرسالة.' },
+  { id: 'kids', title: 'ينفع أجيب ابني؟', answer: 'آه، من سن 4.' },
+]`, R`import { useState } from 'react'
 import { faq } from './faq'
 function Question({ title, children, isOpen, onToggle }) {
   return <section><button aria-expanded={isOpen} onClick={onToggle}>{title}</button><div hidden={!isOpen}>{children}</div></section>
@@ -3656,10 +3712,59 @@ export const services = ['كشف', 'تنضيف', 'تنضيف عميق', 'أشع�
                   { say: R`«امسح» بيفضّي الخانة ويرجّع القايمة، والكتابة بعده شغالة`, run: R`const seen = () => $$('li').filter(x => x.getClientRects().length); await type('input', 'تنضيف'); await click('#clear'); if ($('input').value !== '' || seen().length !== 4) return false; await type('input', 'كشف'); return $('input').value === 'كشف' && seen().length === 1` },
                   { say: R`«الأشعة» بتكتب «أشعة» في الخانة كمان`, run: R`const seen = () => $$('li').filter(x => x.getClientRects().length); await type('input', 'كشف'); await click('#xray'); return $('input').value === 'أشعة' && seen().length === 1 && seen()[0].textContent.includes('بانوراما')` },
                   { say: R`نسخة تانية من [[App]] بتبدأ بخانة فاضية: الكلمة في state، مش متغير برّه الـ component`, run: R`await type('input', 'كشف'); const c = await render('App'); return $('input').value === 'كشف' && c.querySelector('input').value === ''` },
-                  { say: R`[[SearchBox]] لوحده بيعرض [[query]] اللي بتتبعتله، حتى لما تتغير`, run: R`const got = []; const box = await render('SearchBox', { query: 'سلمى', onQueryChange: v => got.push(v) }); const input = box.matches('input') ? box : box.querySelector('input'); if (!input || input.value !== 'سلمى') return false; await box.set({ query: 'كريم' }); return input.isConnected && input.value === 'كريم'` },
+                  { say: R`[[SearchBox]] بيعرض [[query]] اللي بتتبعتله وبس: مفيش نسخة جواه، حتى لو effect بيظبطها`, run: R`const got = []; const box = await render('SearchBox', { query: 'سلمى', onQueryChange: v => got.push(v) }); const input = box.matches('input') ? box : box.querySelector('input'); if (!input || input.value !== 'سلمى') return false; const was = renders('SearchBox'); await box.set({ query: 'كريم' }); if (!input.isConnected || input.value !== 'كريم' || renders('SearchBox') - was !== 1) return false; await type(input, 'هبة'); return got.length > 0 && input.value === 'كريم'` },
                   { say: R`نفس الخانة وانت بتكتب: الـ focus ميضيعش`, run: R`const box = $('input'); box.focus(); await type('input', 'كش'); return !!box && $('input') === box && document.activeElement === box` }
                 ],
                 bad: [
+                  { why: "نسخة بتتظبط في جسم الـ component: رسمتين، والأب مش هو اللي بيقرر", code: R`import { useState } from 'react'
+import { services } from './services'
+
+function SearchBox({ query, onQueryChange }) {
+  const [text, setText] = useState(query)
+  const [prev, setPrev] = useState(query)
+  if (prev !== query) { setPrev(query); setText(query) }
+  return <input aria-label="دوّر على خدمة" value={text} onChange={e => { setText(e.target.value); onQueryChange(e.target.value) }} />
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const found = services.filter(name => name.includes(query.trim()))
+
+  return (
+    <main>
+      <SearchBox query={query} onQueryChange={setQuery} />{' '}
+      <button id="clear" onClick={() => setQuery('')}>امسح</button>{' '}
+      <button id="xray" onClick={() => setQuery('أشعة')}>الأشعة</button>
+      <ul>{found.map(name => <li key={name}>{name}</li>)}</ul>
+    </main>
+  )
+}
+//// services.js
+export const services = ['كشف', 'تنضيف', 'تنضيف عميق', 'أشعة بانوراما']` },
+                  { why: "نسخة جوه SearchBox بيظبطها effect: بتختلف لحظة، والأب مش هو اللي بيقرر", code: R`import { useEffect, useState } from 'react'
+import { services } from './services'
+
+function SearchBox({ query, onQueryChange }) {
+  const [text, setText] = useState(query)
+  useEffect(() => setText(query), [query])
+  return <input aria-label="دوّر على خدمة" value={text} onChange={e => { setText(e.target.value); onQueryChange(e.target.value) }} />
+}
+
+export default function App() {
+  const [query, setQuery] = useState('')
+  const found = services.filter(name => name.includes(query.trim()))
+
+  return (
+    <main>
+      <SearchBox query={query} onQueryChange={setQuery} />{' '}
+      <button id="clear" onClick={() => setQuery('')}>امسح</button>{' '}
+      <button id="xray" onClick={() => setQuery('أشعة')}>الأشعة</button>
+      <ul>{found.map(name => <li key={name}>{name}</li>)}</ul>
+    </main>
+  )
+}
+//// services.js
+export const services = ['كشف', 'تنضيف', 'تنضيف عميق', 'أشعة بانوراما']` },
                   { why: "نسختين، ومعاهم زرار امسح جوه الابن بيفضّي نسخته: «الأشعة» لسه مش واصلة", code: R`import { useState } from 'react'
 import { services } from './services'
 function SearchBox({ onQueryChange }) {
@@ -3810,10 +3915,69 @@ export const seats = 6`,
                   { say: R`المجموع كمل: «+» في الاتنين مقفول، و«فاضل 0»`, run: R`const b = i => $$('button')[i]; if ($$('button').length !== 4) return false; for (let i = 0; i < 4; i++) await click(b(1)); if (b(1).disabled || b(3).disabled) return false; for (let i = 0; i < 2; i++) await click(b(3)); return b(1).disabled && b(3).disabled && /فاضل\s*0(\D|$)/.test(text('#free'))` },
                   { say: R`نقّصت واحد: الاتنين «+» فتحوا، والنقص بيرجع في «فاضل»`, run: R`const b = i => $$('button')[i]; if ($$('button').length !== 4) return false; for (let i = 0; i < 5; i++) await click(b(1)); await click(b(3)); if (!b(1).disabled || !b(3).disabled) return false; await click(b(2)); return !b(1).disabled && !b(3).disabled && b(2).disabled && /فاضل\s*1(\D|$)/.test(text('#free'))` },
                   { say: R`«−» مقفول عند الصفر في الاتنين`, run: R`if ($$('button').length !== 4) return false; const start = $$('button')[0].disabled && $$('button')[2].disabled; await click($$('button')[1]); return start && !$$('button')[0].disabled && $$('button')[2].disabled` },
+                  { say: R`[[seats]] في [[rules.js]] بقت 3 وانت شغال: «فاضل» والقفل بيمشوا معاها، محدش حافظ الرقم`, run: R`if ($$('button').length !== 4) return false; const c = await render('App'), k = [...c.querySelectorAll('button')], free = () => c.querySelector('#free').textContent.match(/\d+/)?.[0]; await click(k[1]); exports('rules').seats = 3; await click(k[1]); if (free() !== '1' || k[1].disabled || k[3].disabled) return false; await click(k[3]); return free() === '0' && k[1].disabled && k[3].disabled` },
                   { say: R`نسخة تانية من [[App]] بتبدأ من صفر: الأعداد في state، مش متغير برّه الـ component`, run: R`if ($$('button').length !== 4) return false; await click($$('button')[1]); const c = await render('App'); return $$('b')[0].textContent.trim() === '1' && [...c.querySelectorAll('b')].every(x => x.textContent.trim() === '0')` },
-                  { say: R`[[Stepper]] بيعرض اللي أبوه يقوله: مفيش عدد محفوظ جواه`, run: R`const list = made('App').filter(x => x.name === 'Stepper'); if (list.length !== 2 || !component('Stepper')) return false; const s = await render('Stepper', list[0].props); await click(s.querySelectorAll('button')[1]); return s.querySelector('b').textContent.trim() === '0'` }
+                  { say: R`[[Stepper]] بيعرض اللي أبوه يقوله: مفيش عدد محفوظ جواه`, run: R`const names = [...src.matchAll(/(?:function|const)\s+([A-Z]\w*)/g)].map(m => m[1]), list = names.flatMap(n => { try { return made(n) } catch { return [] } }).filter(x => x.name === 'Stepper'); if (list.length !== 2 || !component('Stepper')) return false; const s = await render('Stepper', list[0].props); await click(s.querySelectorAll('button')[1]); return s.querySelector('b').textContent.trim() === '0'` }
                 ],
                 bad: [
+                  { why: "الفاضل state تالتة بتتظبط بالإيد", code: R`import { useState } from 'react'
+import { seats } from './rules'
+
+function Stepper({ label, count, isFull, onChange }) {
+  return (
+    <p>
+      {label}{' '}
+      <button aria-label={'نقّص ' + label} disabled={count === 0} onClick={() => onChange(count - 1)}>−</button>{' '}
+      <b>{count}</b>{' '}
+      <button aria-label={'زوّد ' + label} disabled={isFull} onClick={() => onChange(count + 1)}>+</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [adults, setAdults] = useState(0)
+  const [kids, setKids] = useState(0)
+  const [free, setFree] = useState(seats)
+
+  return (
+    <main>
+      <Stepper label="كبار" count={adults} isFull={free === 0} onChange={n => { setFree(free - (n - adults)); setAdults(n) }} />
+      <Stepper label="أطفال" count={kids} isFull={free === 0} onChange={n => { setFree(free - (n - kids)); setKids(n) }} />
+      <p id="free">فاضل {free}</p>
+    </main>
+  )
+}
+//// rules.js
+export const seats = 6` },
+                  { why: "الـ 6 مكتوبة بالإيد", code: R`import { useState } from 'react'
+import { seats } from './rules'
+
+function Stepper({ label, count, isFull, onChange }) {
+  return (
+    <p>
+      {label}{' '}
+      <button aria-label={'نقّص ' + label} disabled={count === 0} onClick={() => onChange(count - 1)}>−</button>{' '}
+      <b>{count}</b>{' '}
+      <button aria-label={'زوّد ' + label} disabled={isFull} onClick={() => onChange(count + 1)}>+</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [adults, setAdults] = useState(0)
+  const [kids, setKids] = useState(0)
+  const free = 6 - adults - kids
+
+  return (
+    <main>
+      <Stepper label="كبار" count={adults} isFull={free === 0} onChange={setAdults} />
+      <Stepper label="أطفال" count={kids} isFull={free === 0} onChange={setKids} />
+      <p id="free">فاضل {free}</p>
+    </main>
+  )
+}
+//// rules.js
+export const seats = 6` },
                   { why: "العدد اترفع، والحد لسه لكل عدّاد لوحده", code: R`import { useState } from 'react'
 import { seats } from './rules'
 function Stepper({ label, count, onChange }) {
@@ -3915,7 +4079,7 @@ export const seats = 6
 ~~~
 
 - «فيه مكان تاني؟» سؤال محتاج الرقمين، ومفيش عدّاد شايف الرقمين. الأب بس.
-- [[free]] محسوبة: مفيش state تالتة للمجموع، فمفيش حاجة تنسى تنقّصها.
+- [[free]] محسوبة. لو بقت state تالتة، وكل دالة بتنقّصها بإيدها، هتشتغل لحد ما [[seats]] يتغير: هي فاكرة الـ 6 القديمة.
 - **الغلطة الشائعة:** الأب يمسك المجموع، والعدد يفضل جوه [[Stepper]]. الشاشة هتشتغل، لحد ما حد يطلب زرار «ابدأ من الأول» عند الأب: المجموع هيصفّر والعدادات لأ.` },
             { lvl: "تحدي", t: R`**الرأس مش عارف:** كل كارت ماسك «متختار ولا لأ» جواه، والرأس مكتوب فيه «اخترت 0» على طول. خلّي الرأس يعدّ صح، وزوّد جواه زرار «امسح الكل» ([[id="clear"]]) بيشيل الاختيار من كل الكروت، ومقفول لو مفيش حاجة متختارة. و[[Header]] و [[ServiceCard]] يفضلوا components. (من قسم ٢ و ٣)`,
               done: R`اخترت اتنين: «اخترت 2». شيلت واحد: «اخترت 1». «امسح الكل»: كل الكروت رجعت «اختار»، والزرار اتقفل.`,
@@ -3957,9 +4121,57 @@ export const services = [
                   { say: R`«امسح الكل» مقفول لو مفيش اختيار، وبيفتح مع أول واحد`, run: R`if (!$('#clear') || !$('#clear').disabled) return false; await click($$('.card button')[1]); if ($('#clear').disabled) return false; await click($$('.card button')[1]); return $('#clear').disabled` },
                   { say: R`خدمة جديدة في [[services.js]] بتتحسب معاهم`, run: R`exports('services').services.push({ id: 'braces', name: 'تقويم' }); const c = await render('App'), b = [...c.querySelectorAll('.card button')]; if (b.length !== 4) return false; for (const x of b) await click(x); return /اخترت\s*4(\D|$)/.test(c.querySelector('#head').textContent)` },
                   { say: R`نسخة تانية من [[App]] بتبدأ من غير اختيار: المختار في state، مش متغير برّه الـ component`, run: R`await click($$('.card button')[0]); const c = await render('App'); return /اخترت\s*1(\D|$)/.test(text('#head')) && /اخترت\s*0(\D|$)/.test(c.querySelector('#head').textContent)` },
-                  { say: R`[[Header]] و [[ServiceCard]] لسه بيترسموا من [[App]]، والـ Console من غير أحمر`, run: R`await click($$('.card button')[0]); const names = made('App').map(x => x.name); return !!component('Header') && !!component('ServiceCard') && names.includes('Header') && names.filter(x => x === 'ServiceCard').length === 3 && logs('error').length === 0` }
+                  { say: R`[[Header]] و [[ServiceCard]] لسه components، و«امسح الكل» بيعدّل نفس الكروت من غير ما يرميها، والـ Console من غير أحمر`, run: R`await click($$('.card button')[0]); if (!component('Header') || !component('ServiceCard') || !renders('Header') || renders('ServiceCard') < 3 || !$('#clear')) return false; const card = $$('.card')[0]; await click('#clear'); return card.isConnected && text($$('.card button')[0]) === 'اختار' && logs('error').length === 0` }
                 ],
                 bad: [
+                  { why: "الاختيار جوه الكارت، والمسح بـ key جديدة", code: R`import { useState } from 'react'
+import { services } from './services'
+
+function Header({ count, onClear }) {
+  return (
+    <h3 id="head">
+      اخترت {count} <button id="clear" disabled={count === 0} onClick={onClear}>امسح الكل</button>
+    </h3>
+  )
+}
+
+function ServiceCard({ name, onPick }) {
+  const [isPicked, setIsPicked] = useState(false)
+  return (
+    <p className="card">
+      {name}{' '}
+      <button aria-pressed={isPicked} onClick={() => { setIsPicked(!isPicked); onPick(isPicked ? -1 : 1) }}>{isPicked ? 'شيل' : 'اختار'}</button>
+    </p>
+  )
+}
+
+export default function App() {
+  const [count, setCount] = useState(0)
+  const [round, setRound] = useState(0)
+
+  function handleToggle(id) {
+    setPickedIds(pickedIds.includes(id) ? pickedIds.filter(x => x !== id) : [...pickedIds, id])
+  }
+
+  return (
+    <main>
+      <Header count={count} onClear={() => { setCount(0); setRound(round + 1) }} />
+      {services.map(s => (
+        <ServiceCard
+          key={s.id + round}
+          name={s.name}
+          onPick={d => setCount(count + d)}
+        />
+      ))}
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف' },
+  { id: 'clean', name: 'تنضيف' },
+  { id: 'xray', name: 'أشعة' },
+]` },
                   { why: "عدّاد لوحده في الأب، والاختيار لسه في الكارت: المسح بيصفّر الرقم بس", code: R`import { useState } from 'react'
 import { services } from './services'
 function Header({ count, onClear }) { return <h3 id="head">اخترت {count} <button id="clear" disabled={count === 0} onClick={onClear}>امسح الكل</button></h3> }
@@ -4027,6 +4239,49 @@ export const services = [
 ]` }
                 ],
                 also: [R`import { useState } from 'react'
+import { services } from './services'
+
+function Header({ count, onClear }) {
+  return (
+    <h3 id="head">
+      اخترت {count} <button id="clear" disabled={count === 0} onClick={onClear}>امسح الكل</button>
+    </h3>
+  )
+}
+
+function ServiceCard({ name, isPicked, onToggle }) {
+  return (
+    <p className="card">
+      {name}{' '}
+      <button aria-pressed={isPicked} onClick={onToggle}>{isPicked ? 'شيل' : 'اختار'}</button>
+    </p>
+  )
+}
+
+function Cards({ pickedIds, onToggle }) {
+  return <>{services.map(s => <ServiceCard key={s.id} name={s.name} isPicked={pickedIds.includes(s.id)} onToggle={() => onToggle(s.id)} />)}</>
+}
+
+export default function App() {
+  const [pickedIds, setPickedIds] = useState([])
+
+  function handleToggle(id) {
+    setPickedIds(pickedIds.includes(id) ? pickedIds.filter(x => x !== id) : [...pickedIds, id])
+  }
+
+  return (
+    <main>
+      <Header count={pickedIds.length} onClear={() => setPickedIds([])} />
+      <Cards pickedIds={pickedIds} onToggle={handleToggle} />
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف' },
+  { id: 'clean', name: 'تنضيف' },
+  { id: 'xray', name: 'أشعة' },
+]`, R`import { useState } from 'react'
 import { services } from './services'
 const Header = ({ children }) => <h3 id="head">{children}</h3>
 const ServiceCard = ({ service, isPicked, onToggle }) => (
@@ -4100,7 +4355,7 @@ export const services = [
 
 - كل كارت كان ماسك true أو false. الأب محتاج يعرف **مين**، فالـ state بقت array من الـ ids.
 - العدد [[pickedIds.length]]، و«امسح الكل» [[setPickedIds([])]]. الاتنين بييجوا ببلاش لما القيمة تبقى في مكانها.
-- **الغلطة الشائعة:** تزوّد عدّاد في [[App]] وتسيب [[isPicked]] في الكارت. الرقم هيمشي صح، و«امسح الكل» هيصفّره والكروت لسه مكتوب عليها «شيل».` }
+- **الغلطة الشائعة:** تزوّد عدّاد في [[App]] وتسيب [[isPicked]] في الكارت. الرقم هيمشي صح، و«امسح الكل» هيصفّره والكروت لسه مكتوب عليها «شيل». ولو سكّتها بـ [[key]] جديدة مع كل مسح، الكروت كلها بتترمي وتتعمل من الأول عشان رقم.` }
           ],
           sol: R`الخانة شغالة، والقايمة واقفة على الأربعة. الـ state بقت جوه [[SearchBox]]، ومفيش سكة منه لأخوه: الـ props بتنزل بس. (لو نسيت تشيل [[query.trim()]] من القايمة هتقع: [[query]] بقت [[undefined]].)`,
           ref: [{ t: "React: Sharing State Between Components", url: "https://react.dev/learn/sharing-state-between-components" }, { t: "React: Quick Start, Sharing data between components", url: "https://react.dev/learn#sharing-data-between-components" }]
@@ -4233,7 +4488,7 @@ export default function App() {
 نسخة: 450
 ~~~
 
-النسخة اترسمت **مرتين لكل تغيير**، والأولى بالرقم القديم. والرقم القديم ده ممكن يوصل للعين. جرّبنا ٤٠ تغيير ورا بعض وصوّرنا اللي على الشاشة: لما التغيير جه من timer (زي رد السيرفر)، الرقم الغلط ظهر في 20 مرة. ومع الضغطات في 4.
+النسخة اترسمت **مرتين لكل تغيير**، والأولى بالرقم القديم. والرقم القديم ده ممكن يوصل للعين. جرّبنا ٤٠ تغيير ورا بعض وصوّرنا اللي على الشاشة: لما التغيير جه من ضغطة ماوس، الرقم الغلط ظهر تقريبًا في كل مرة. ولما جه من timer (زي رد السيرفر)، في نصهم تقريبًا.
 
 والـ lint بيعترض على [[setTotal]] جوه الـ effect، بقاعدة اسمها [[set-state-in-effect]].
 
@@ -4572,9 +4827,83 @@ export const tasks = [
                   { say: R`«ممكن تقفلوا» بتظهر لما كله يخلص، وبتختفي لو رجّعت واحدة`, run: R`const s = () => document.body.innerText.includes('ممكن تقفلوا'); if (s()) return false; await click($$('input')[1]); if (s()) return false; await click($$('input')[2]); if (!s()) return false; await click($$('button')[0]); if (!s()) return false; await click($$('input')[0]); return !s()` },
                   { say: R`نسخة تانية من [[App]] بتبدأ من [[tasks.js]]: القايمة في state، مش متغير برّه الـ component`, run: R`await click($$('input')[1]); const c = await render('App'); return /خلص\s*2/.test(text('h3')) && /خلص\s*1/.test(c.querySelector('h3').textContent)` },
                   { say: R`مهمة جديدة خلصانة في [[tasks.js]]: من أول رسمة «خلص 2 من 4»`, run: R`exports('tasks').tasks.push({ id: 9, title: 'سقّي الزرع', isDone: true }); const c = await render('App'); return (c.querySelector('h3')?.textContent.match(/\d+/g) || []).join() === '2,4'` },
-                  { say: R`تغيير واحد = رسمة واحدة، والحساب بيتعمل مرة (مفيش نسخة بتلحق القايمة)`, run: R`const a = exports('tasks').tasks, v = a[0].isDone; let n = 0; Object.defineProperty(a[0], 'isDone', { get() { n++; return v }, enumerable: true, configurable: true }); const c = await render('App'), first = n, was = renders('App'); n = 0; await click(c.querySelectorAll('input')[1]); return first > 0 && renders('App') - was === 1 && n < first * 2` }
+                  { say: R`تغيير واحد = رسمة واحدة، والحساب بيتعمل مرة (مفيش نسخة بتلحق القايمة)`, run: R`const a = exports('tasks').tasks, v = a[0].isDone; let n = 0; Object.defineProperty(a[0], 'isDone', { get() { n++; return v }, enumerable: true, configurable: true }); const c = await render('App'), first = n, was = renders('App'); n = 0; await click(c.querySelectorAll('input')[1]); return first > 0 && renders('App') - was === 1 && n < first * 2` },
+                  { say: R`العدد بيتعدّ من القايمة مع كل رسمة: علامة اتغيرت، العدد وراها على طول (مفيش عدد محفوظ)`, run: R`const c = await render('App'); exports('tasks').tasks[0].isDone = false; await c.set({}); const on = [...c.querySelectorAll('input')].filter(x => x.checked).length; return c.querySelector('h3').textContent.match(/\d+/)?.[0] === String(on) || /[mM]emo/.test(src)` }
                 ],
                 bad: [
+                  { why: "العدد جوه object واحد مع القايمة: لسه نسخة", code: R`import { useState } from 'react'
+import { tasks } from './tasks'
+
+export default function App() {
+  const [state, setState] = useState({ list: tasks, done: tasks.filter(t => t.isDone).length })
+  const { list, done } = state
+  const setList = next => setState({ list: next, done: next.filter(t => t.isDone).length })
+
+  function handleToggle(task) {
+    setList(list.map(t => (t.id === task.id ? { ...t, isDone: !t.isDone } : t)))
+  }
+
+  function handleRemove(id) {
+    setList(list.filter(t => t.id !== id))
+  }
+
+  return (
+    <main>
+      <h3>خلص {done} من {list.length}</h3>
+      {done === list.length && <p>ممكن تقفلوا</p>}
+      {list.map(t => (
+        <p key={t.id}>
+          <label><input type="checkbox" checked={t.isDone} onChange={() => handleToggle(t)} /> {t.title}</label>{' '}
+          <button onClick={() => handleRemove(t.id)}>امسح</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+//// tasks.js
+export const tasks = [
+  { id: 1, title: 'اطفي الأجهزة', isDone: true },
+  { id: 2, title: 'اقفل الدرج', isDone: false },
+  { id: 3, title: 'ابعت مواعيد بكرة', isDone: false },
+]` },
+                  { why: "النسختين محسوبين في الأول من tasks، وكل دالة بتحدّثهم بإيدها", code: R`import { useState } from 'react'
+import { tasks } from './tasks'
+
+export default function App() {
+  const [list, setList] = useState(tasks)
+  const [done, setDone] = useState(() => tasks.filter(t => t.isDone).length)
+  const [total, setTotal] = useState(tasks.length)
+
+  function handleToggle(task) {
+    setList(list.map(t => (t.id === task.id ? { ...t, isDone: !t.isDone } : t)))
+    setDone(done + (task.isDone ? -1 : 1))
+  }
+
+  function handleRemove(id) {
+    setTotal(total - 1)
+    if (list.find(t => t.id === id).isDone) setDone(done - 1)
+    setList(list.filter(t => t.id !== id))
+  }
+
+  return (
+    <main>
+      <h3>خلص {done} من {total}</h3>
+      {done === total && <p>ممكن تقفلوا</p>}
+      {list.map(t => (
+        <p key={t.id}>
+          <label><input type="checkbox" checked={t.isDone} onChange={() => handleToggle(t)} /> {t.title}</label>{' '}
+          <button onClick={() => handleRemove(t.id)}>امسح</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+//// tasks.js
+export const tasks = [
+  { id: 1, title: 'اطفي الأجهزة', isDone: true },
+  { id: 2, title: 'اقفل الدرج', isDone: false },
+  { id: 3, title: 'ابعت مواعيد بكرة', isDone: false },
+]` },
                   { why: "النسختين لسه موجودين، والمسح بقى بيحدّثهم: ملف المهام اتغيّر والعدد مكانه", code: R`import { useState } from 'react'
 import { tasks } from './tasks'
 
@@ -4762,6 +5091,41 @@ import { tasks } from './tasks'
 
 export default function App() {
   const [list, setList] = useState(tasks)
+  const [doneIds, setDoneIds] = useState(tasks.filter(t => t.isDone).map(t => t.id))
+  const done = list.filter(t => doneIds.includes(t.id)).length
+
+  function handleToggle(task) {
+    setDoneIds(doneIds.includes(task.id) ? doneIds.filter(id => id !== task.id) : [...doneIds, task.id])
+  }
+
+  function handleRemove(id) {
+    setList(list.filter(t => t.id !== id))
+  }
+
+  return (
+    <main>
+      <h3>خلص {done} من {list.length}</h3>
+      {done === list.length && <p>ممكن تقفلوا</p>}
+      {list.map(t => (
+        <p key={t.id}>
+          <label><input type="checkbox" checked={doneIds.includes(t.id)} onChange={() => handleToggle(t)} /> {t.title}</label>{' '}
+          <button onClick={() => handleRemove(t.id)}>امسح</button>
+        </p>
+      ))}
+    </main>
+  )
+}
+//// tasks.js
+export const tasks = [
+  { id: 1, title: 'اطفي الأجهزة', isDone: true },
+  { id: 2, title: 'اقفل الدرج', isDone: false },
+  { id: 3, title: 'ابعت مواعيد بكرة', isDone: false },
+]`,
+                  R`import { useState } from 'react'
+import { tasks } from './tasks'
+
+export default function App() {
+  const [list, setList] = useState(tasks)
   const done = list.filter(t => t.isDone).length
 
   function handleToggle(task) {
@@ -4900,7 +5264,7 @@ export const tasks = [
 
 راح سطرين state وتلات [[set]]. [[done]] كانت محتاجة سطر في كل دالة، ودلوقتي محدش يقدر ينساها.
 
-**الغلطة الشائعة:** تزوّد [[setDone]] في [[handleRemove]]. الشاشة بتتصلح، والرقم 1 لسه مكتوب بالإيد: زوّد مهمة خلصانة في [[tasks.js]] وهتلاقيه غلط من أول رسمة.` },
+**الغلطة الشائعة:** تزوّد [[setDone]] في [[handleRemove]]. الشاشة بتتصلح، والرقم 1 لسه مكتوب بالإيد: زوّد مهمة خلصانة في [[tasks.js]] وهتلاقيه غلط من أول رسمة. ولو حسبته من [[tasks]] في الأول وبقيت تحدّثه في كل دالة، هيبقى صح النهارده بس: أول دالة جديدة («خلّص الكل» مثلًا) هتنساه.` },
             { lvl: "تطبيق", t: R`**السعر اللي وقف:** اختار «تنضيف»: السعر لسه بتاع الكشف. صلّح [[Total]] من غير ما الكوبون يتشال لما الخدمة تتغير. [[App]] زي ما هي. (من قسم ٣)`,
               done: R`علّم الكوبون وغيّر الخدمة: 405، والعلامة لسه موجودة.`,
               work: { react: true, h: 200, file: "App.jsx",
@@ -5519,7 +5883,7 @@ export default function App() {
 **الغلطة الشائعة:** تحفظ رقم مكانها ([[i]]) بدل الـ id. وقفت أول خدمة، فكل واحدة اتقدمت خطوة، والتفاصيل نطت على الأشعة من غير ما حد يختارها.
 
 والتانية [[selectedId ? …]]: الـ id لسه محفوظ بعد ما الخدمة وقفت، والقراية من [[undefined]] بتوقّع الصفحة. اسأل عن [[selected]] نفسها.` },
-            { lvl: "تطبيق", t: R`**6 أفراد في ميعاد فيه 3:** في ميعاد 5:00 وصّل العدد لـ 5، وبعدها اختار 6:00: 5 من 3، وزرار + لسه شغال. المطلوب العدد ميعدّيش المتاح. ولو رجع لـ 5:00 يلاقي اختياره. (من «للرجوع»)`,
+            { lvl: "تطبيق", t: R`**5 أفراد في ميعاد فيه 3:** في ميعاد 5:00 وصّل العدد لـ 5، وبعدها اختار 6:00: 5 من 3، وزرار + لسه شغال. المطلوب العدد ميعدّيش المتاح. ولو رجع لـ 5:00 يلاقي اختياره. (من «للرجوع»)`,
               done: R`5، وبعد 6:00 يبقى 3 و + مقفول. ترجع 5:00 يبقى 5. و − وانت على 3 بتنزّل لـ 2 من أول دوسة.`,
               work: { react: true, h: 200, file: "App.jsx",
                 start: R`import { useState } from 'react'
@@ -5775,7 +6139,7 @@ export default function App() {
 
 والتانية [[if (count > max) setCount(max)]]: العدد صح، والـ 5 ضاعت.` },
             { lvl: "تحدي", t: R`**شيل القسم بكل اللي تحته:** «محفوظ» بيقول 6 بعد ما نشيل «أسنان». كمّل [[removeNode]] في [[tree.js]]: ترجّع object جديد من غير القسم وكل اللي تحته في أي عمق، والأب ميشاورش عليه. الـ object القديم ميتلمسش. (من قسم ٦)`,
-              done: R`«أسنان» تسيب 3 محفوظين. وشجرة من ٤ مستويات بتتشال من نصها صح، واللي دخل للدالة زي ما هو.`,
+              done: R`«أسنان» تسيب 3 محفوظين. وشجرة من ٧ مستويات بتتشال من نصها صح، واللي دخل للدالة زي ما هو.`,
               work: { react: true, h: 330, file: "App.jsx",
                 start: R`import { useState } from 'react'
 import { first, removeNode } from './tree'
@@ -5815,11 +6179,56 @@ export function removeNode(nodes, id) {
 }`,
                 checks: [
                   { say: R`في الصفحة: شيل «أسنان» يسيب 3 محفوظين، و«صالون» و«قص» مكانهم`, run: R`const b = $$('button'); if (b.length !== 5) return false; await click(b[0]); return /محفوظ: 3\b/.test(text('p')) && text().includes('صالون') && text().includes('قص') && !text().includes('أسنان') && errors().length === 0` },
-                  { say: R`شجرة من ٤ مستويات: الشيل من النص بياخد كل اللي تحته، والباقي كامل`, run: R`const t = { 0: { id: 0, childIds: [10, 20] }, 10: { id: 10, childIds: [11] }, 11: { id: 11, childIds: [12, 13] }, 12: { id: 12, childIds: [14] }, 13: { id: 13, childIds: [] }, 14: { id: 14, childIds: [] }, 20: { id: 20, childIds: [21] }, 21: { id: 21, childIds: [] } }; const r = exports('tree').removeNode(t, 11); return !!r && Object.keys(r).join() === '0,10,20,21' && r[10].childIds.length === 0 && r[0].childIds.join() === '10,20' && r[20].childIds.join() === '21'` },
+                  { say: R`شجرة من ٧ مستويات: الشيل من النص بياخد كل اللي تحته، والباقي كامل`, run: R`const t = { 0: { id: 0, childIds: [10, 20] }, 10: { id: 10, childIds: [11] }, 11: { id: 11, childIds: [12, 13] }, 12: { id: 12, childIds: [14] }, 13: { id: 13, childIds: [] }, 14: { id: 14, childIds: [15] }, 15: { id: 15, childIds: [16] }, 16: { id: 16, childIds: [] }, 20: { id: 20, childIds: [21] }, 21: { id: 21, childIds: [] } }; const r = exports('tree').removeNode(t, 11); return !!r && Object.keys(r).join() === '0,10,20,21' && r[10].childIds.length === 0 && r[0].childIds.join() === '10,20' && r[20].childIds.join() === '21'` },
                   { say: R`عنصر من غير أولاد: هو بس اللي بيتشال، والأب مش بيشاور عليه`, run: R`const t = { 0: { id: 0, childIds: [1, 2, 3] }, 1: { id: 1, childIds: [] }, 2: { id: 2, childIds: [] }, 3: { id: 3, childIds: [] } }; const r = exports('tree').removeNode(t, 2); return !!r && Object.keys(r).join() === '0,1,3' && r[0].childIds.join() === '1,3'` },
                   { say: R`الـ object اللي دخل للدالة زي ما هو بعدها، بكل اللي جواه`, run: R`const t = structuredClone(exports('tree').first), was = JSON.stringify(t); const r = exports('tree').removeNode(t, 1); return !!r && r !== t && JSON.stringify(t) === was` }
                 ],
                 bad: [
+                  { why: "مستويين بس تحت العنصر: اللي أعمق لسه محفوظ", code: R`import { useState } from 'react'
+import { first, removeNode } from './tree'
+
+function Node({ id, nodes, onRemove }) {
+  const node = nodes[id]
+  return (
+    <li>
+      {node.name} {id !== 0 && <button onClick={() => onRemove(id)}>شيل</button>}
+      <ul>{node.childIds.map(child => <Node key={child} id={child} nodes={nodes} onRemove={onRemove} />)}</ul>
+    </li>
+  )
+}
+
+export default function App() {
+  const [nodes, setNodes] = useState(first)
+  return (
+    <main>
+      <ul><Node id={0} nodes={nodes} onRemove={id => setNodes(removeNode(nodes, id))} /></ul>
+      <p>محفوظ: {Object.keys(nodes).length} عناصر</p>
+    </main>
+  )
+}
+//// tree.js
+export const first = {
+  0: { id: 0, name: 'خدماتنا', childIds: [1, 2] },
+  1: { id: 1, name: 'أسنان', childIds: [3, 4] },
+  2: { id: 2, name: 'صالون', childIds: [5] },
+  3: { id: 3, name: 'كشف', childIds: [] },
+  4: { id: 4, name: 'تنضيف', childIds: [] },
+  5: { id: 5, name: 'قص', childIds: [] },
+}
+
+export function removeNode(nodes, id) {
+  const next = { ...nodes }
+
+  function drop(nodeId) {
+    nodes[nodeId].childIds.forEach(c => { nodes[c].childIds.forEach(g => delete next[g]); delete next[c] })
+    delete next[nodeId]
+  }
+  drop(id)
+
+  const parent = Object.values(next).find(n => n.childIds.includes(id))
+  next[parent.id] = { ...parent, childIds: parent.childIds.filter(c => c !== id) }
+  return next
+}` },
                   { why: "الأولاد المباشرين بس: الأحفاد لسه محفوظين", code: R`import { useState } from 'react'
 import { first, removeNode } from './tree'
 
@@ -6145,7 +6554,7 @@ export function removeNode(nodes, id) {
           cmd: "لعبة tic-tac-toe",
           title: "الـ tutorial الرسمي: X و O بتاريخ الحركات في ملف واحد",
           learn: R`تبني اللعبة اللي وثائق React بتبدأ بيها، من مربع واحد لحد زرار بيرجّعك لأي حركة، وتشوف بعينك ليه «انسخ وبعدين عدّل» هو اللي خلّى الرجوع ممكن.`,
-          out: R`لعبة شغالة في ملف واحد بـ ٤ commits، وكل حركة فيها ينفع ترجعلها وتلعب من عندها.`,
+          out: R`لعبة شغالة في ملف واحد بـ ٥ commits، وكل حركة فيها ينفع ترجعلها وتلعب من عندها.`,
           pre: [{ to: "react/lifting state up", why: R`التسعة مربعات محتاجين صاحب واحد` }, { to: "react/derived state", why: R`الفايز والدور بيتحسبوا` }, { to: "react/arrays في الـ state", why: R`نسخة قبل أي تعديل` }, { to: "react/key", why: R`إمتى الترتيب ينفع مفتاح` }],
           desc: R`ده مشروع React الرسمي للمبتدئين، ومعظم اللي فيه خدته: components و props و state. الدرس بيعدّي على دول بسرعة وبيقف عند الجديد: تاريخ الحركات، والرجوع فيه.`,
           example: R`const [history, setHistory] = useState([Array(9).fill(null)])
@@ -6159,13 +6568,13 @@ function handlePlay(next) {
   setHistory(kept)
   setMove(kept.length - 1)
 }`,
-          try: R`العب ٤ حركات في صندوق الخطوة ٣، وارجع لـ «حركة 1»، والعب. قبل ما تدوس: هيبقى فيه كام زرار، والدور على مين؟`,
+          try: R`العب ٤ حركات في صندوق الخطوة ٤، وارجع لـ «حركة 1»، والعب. قبل ما تدوس: هيبقى فيه كام زرار، والدور على مين؟`,
           flag: "script",
           deep: {
             why: R`الرجوع لحركة (undo) شكله ميزة صعبة. لو كل تعديل بيعمل نسخة جديدة، القديم موجود لوحده، والرجوع بيبقى «اعرض رقم كذا». ونفس الفكرة في محرر نصوص، وسلة مشتريات، ورسم.`,
             how: R`الـ state حاجتين: كل اللوحات اللي حصلت، ورقم اللي معروضة. الضغطة بتزوّد لوحة، والرجوع بيغيّر الرقم بس. اللوحات القديمة محدش بيلمسها. ولما الرقم يتغير، React بترسم من جديد، فاللوحة والدور والفايز بيتحسبوا من اللوحة اللي الرقم بيشاور عليها. ولو لعبت وانت راجع، اللي بعد الرقم بيتقص الأول، واللوحة الجديدة بتبقى آخر واحدة.`,
             when: R`تاريخ كامل زي ده مناسب لبيانات صغيرة: لعبة، فورم، قايمة. لو الحاجة كبيرة، حط حد أقصى لعدد النسخ، أو احفظ اللي اتغير بس.`,
-            mistakes: R`تعدّل اللوحة نفسها بدل نسخة (الخطوة ٤). وتزوّد الحركة على التاريخ كله بعد الرجوع، من غير [[slice(0, move + 1)]] (الخطوة ٣). و [[onSquareClick={handleClick(i)}]]: دي بتنادي الدالة وقت الرسم، ومحتاجة [[() =>]] قبلها.`
+            mistakes: R`تعدّل اللوحة نفسها بدل نسخة (الخطوة ٥). وتزوّد الحركة على التاريخ كله بعد الرجوع، من غير [[slice(0, move + 1)]] (الخطوة ٤). و [[onSquareClick={handleClick(i)}]]: دي بتنادي الدالة وقت الرسم، ومحتاجة [[() =>]] قبلها.`
           },
           teach: R`## المشكلة: زرار الرجوع مبيرجّعش
 
@@ -6270,24 +6679,30 @@ export default function App() {
 }
 ~~~
 
-الدور رجع لـ X، واللوحة لسه مليانة. زراير الرجوع سليمة، والعيب في سطر واحد في مكان تاني. هتبني اللعبة من الأول، وهتعمل الغلطة دي بإيدك في الخطوة ٤.
+الدور رجع لـ X، واللوحة لسه مليانة. زراير الرجوع سليمة، والعيب في سطر واحد في مكان تاني. هتبني اللعبة من الأول، وهتعمل الغلطة دي بإيدك في الخطوة ٥.
 
 ---
 
 ## التجهيز
 
-مشروع جديد جنب [[react-lab]]، ونضّف القالب زي درس «npm create vite»:
+مشروع جديد جنب [[react-lab]]. لو سألك يسطّب ويشغّل دلوقتي، اختار [[No]]:
 
 ~~~bash
 npm create vite@latest xo -- --template react-ts --eslint
 cd xo
+npm install
+~~~
+
+نضّف القالب زي درس «npm create vite»، وبعدها:
+
+~~~bash
 git init
 git add .
 git commit -m "start from the template"
 npm run dev
 ~~~
 
-كله في [[src/App.tsx]]، والشكل في [[src/App.css]]. بعد كل خطوة جرّب، وبعدها:
+كله في [[src/App.tsx]]، والشكل في [[src/App.css]]. السيرفر شغال في الـ terminal ده، فافتح terminal تاني جوه [[xo]] لأوامر [[git]]. بعد كل خطوة جرّب، وبعدها:
 
 ~~~bash
 git commit -am "nine squares"
@@ -6349,7 +6764,94 @@ export default function App() {
 
 ## الخطوة ٢: اللوحة عند الأب
 
-زي «lifting state up»: array واحدة عند [[App]]، والمربع بيستقبل قيمته ودالة.
+حالة المربعات كلها في array واحدة عند [[App]]، زي درس «lifting state up». والمربع بيستقبل قيمته ودالة. ومعاها الأدوار:
+
+~~~react 260 X وبعده O، ومحدش بيكسب لسه App.tsx
+import { useState } from 'react'
+import './App.css'
+
+type Cell = 'X' | 'O' | null
+
+function Square({ label, value, onSquareClick }: { label: string; value: Cell; onSquareClick: () => void }) {
+  return (
+    <button className="square" aria-label={label + ': ' + (value ?? 'فاضي')} onClick={onSquareClick}>
+      {value}
+    </button>
+  )
+}
+
+type BoardProps = { xIsNext: boolean; squares: Cell[]; onPlay: (next: Cell[]) => void }
+
+function Board({ xIsNext, squares, onPlay }: BoardProps) {
+  function handleClick(i: number) {
+    if (squares[i]) return
+    const next = squares.slice()
+    next[i] = xIsNext ? 'X' : 'O'
+    onPlay(next)
+  }
+
+  return (
+    <section>
+      <h3>الدور على {xIsNext ? 'X' : 'O'}</h3>
+      <div className="board">
+        {squares.map((value, i) => (
+          <Square key={i} label={'مربع ' + (i + 1)} value={value} onSquareClick={() => handleClick(i)} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export default function App() {
+  const [squares, setSquares] = useState<Cell[]>(Array(9).fill(null))
+  const xIsNext = squares.filter(Boolean).length % 2 === 0
+
+  return (
+    <main className="game">
+      <Board xIsNext={xIsNext} squares={squares} onPlay={setSquares} />
+    </main>
+  )
+}
+//// App.css helper
+.game {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 4px;
+}
+
+.square {
+  height: 56px;
+  font-size: 24px;
+  font-weight: 700;
+}
+~~~
+
+الجديد تلات حاجات:
+
+- **[[squares.slice()]]**: نسخة من الـ array، زي [[...squares]] جوه array جديدة. هنرجعلها.
+- **الـ [[return]] في أول [[handleClick]]**: مربع مليان؟ الضغطة متعملش حاجة.
+- **[[xIsNext]] محسوبة**: عدد المليان زوجي يبقى الدور على X.
+
+~~~bash
+git commit -am "one board in App, taking turns"
+~~~
+
+---
+
+## الخطوة ٣: مين كسب؟
+
+كمّل صف كله X: اللعبة مش واخدة بالها. زوّد ٤ حتت في نفس الملف:
+
+1. فوق [[Square]]: [[lines]]، الـ ٨ خطوط، وكل خط أرقام ٣ مربعات. و [[getWinner]] بتدوّر على خط أوله مش فاضي، والاتنين التانيين زيه.
+2. أول سطر في [[Board]]: [[const winner = getWinner(squares)]]. محسوبة، مش state.
+3. في الـ [[if]]: [[winner ||]]، فاللعب بيقف.
+4. الـ [[<h3>]]: لو فيه فايز، قول مين.
 
 ~~~react 260 العب لحد ما حد يكسب App.tsx
 import { useState } from 'react'
@@ -6435,19 +6937,13 @@ export default function App() {
 }
 ~~~
 
-سطور الكود ده مالهاش جديد، غير تلاتة:
-
-- **[[squares.slice()]]**: نسخة من الـ array، زي [[...squares]] جوه array جديدة. هنرجعلها.
-- **الـ [[return]] في أول [[handleClick]]**: مربع مليان أو حد كسب؟ الضغطة متعملش حاجة.
-- **[[xIsNext]] محسوبة**: عدد المليان زوجي يبقى الدور على X. والفايز محسوب برضه: [[getWinner]] بتلف على الـ ٨ خطوط.
-
 ~~~bash
-git commit -am "one board in App, turns and winner"
+git commit -am "stop when someone wins"
 ~~~
 
 ---
 
-## الخطوة ٣: احفظ كل اللوحات، مش آخر واحدة
+## الخطوة ٤: احفظ كل اللوحات، مش آخر واحدة
 
 كل حركة بتعمل array جديدة، والقديمة بنرميها. بدل ما نرميها، نحطها في قايمة:
 
@@ -6570,9 +7066,9 @@ git commit -am "history of moves and jumping back"
 
 ---
 
-## الخطوة ٤: اعمل الغلطة
+## الخطوة ٥: اعمل الغلطة
 
-في [[Board]] شيل النسخة: [[squares.slice()]] تبقى [[squares]]. وفي [[App]] تحت [[xIsNext]] زوّد:
+في [[Board]] شيل النسخة: [[squares.slice()]] تبقى [[squares]]. هيظهر خط أحمر تحت [[next]]: قاعدة immutability بتمسك الغلطة دي بالذات. سيبها وكمّل التجربة. وفي [[App]] تحت [[xIsNext]] زوّد:
 
 ~~~tsx
 console.log(history.map(board => board === history[0]))
@@ -6596,7 +7092,7 @@ squares.slice():
 
 ---
 
-## الخطوة ٥: راجع الـ state
+## الخطوة ٦: راجع الـ state
 
 في اللعبة ٥ معلومات، واتنين بس state: [[history]] و [[move]]. اللوحة والدور والفايز محسوبين. الـ tutorial الرسمي بيحفظ [[xIsNext]] في state في نص الطريق، وآخر خطوة عنده إنه يشيلها لنفس السبب.
 
@@ -6642,10 +7138,10 @@ npm run build
 |---|---|
 | Setup for the tutorial | التجهيز. هو بيشتغل في CodeSandbox، وإحنا في مشروع عندك |
 | Overview | الخطوة ١. و React Developer Tools في درس «VS Code و ESLint و DevTools» |
-| Completing the game | الخطوة ٢. هو بيحط الـ state في [[Board]]، وبعدين يطلّعها لـ [[Game]] عشان التاريخ |
-| Adding time travel | الخطوات ٣ و ٤ و ٥ |
+| Completing the game | الخطوتين ٢ و ٣. هو بيحط الـ state في [[Board]]، وبعدين يطلّعها لـ [[Game]] عشان التاريخ |
+| Adding time travel | الخطوات ٤ و ٥ و ٦ |
 
-وفي آخره ٥ أفكار تكمّل بيهم. أربعة منهم في التمارين اللي تحت، والأخيرة في مشاريع الوحدة.`,
+وفي آخره ٥ أفكار: الحركة الحالية كلام، واللوحة بلفّتين بدل ٩ مربعات بالإيد، وقلب الترتيب، وتلوين الصف الفايز ورسالة التعادل، ومكان كل حركة. اللوحة عملتها بـ [[map]] من الخطوة ١، والتلوين في مشروع «X و O على لوحة أكبر، والصف الفايز متعلّم»، والباقي في التمارين.`,
           lines: [
             R`كل اللوحات من أول اللعبة. بتبدأ بواحدة فاضية.`,
             R`رقم اللوحة المعروضة دلوقتي.`,
@@ -6658,7 +7154,7 @@ npm run build
             R`قفلة الدالة.`
           ],
           practice: [
-            { lvl: "سريع", t: R`**قبل ما تدوس:** في صندوق الخطوة ٣ لعبت ٥ حركات، ودست «حركة 2»، ولعبت حركة جديدة. (من الخطوة ٣)
+            { lvl: "سريع", t: R`**قبل ما تدوس:** في صندوق الخطوة ٤ لعبت ٥ حركات، ودست «حركة 2»، ولعبت حركة جديدة. (من الخطوة ٤)
 
 1. كام زرار في القايمة؟
 2. [[move]] بقت كام، والدور على مين؟
@@ -6669,7 +7165,7 @@ npm run build
 **3.** [[history.concat([next])]] بتزوّد في آخر الستة: **٧ زراير**، و [[move]] = 6. اللوحة فيها ٣ علامات، والزرار اسمه «حركة 6»، والدور على **X** مع إن X هو اللي لسه لاعب.
 
 ولو دست «حركة 5» بعدها هتلاقي لعبة تانية خالص. التاريخ بقى فيه حكايتين ملزوقين، و [[move % 2]] مبقتش تعرف الدور.` },
-            { lvl: "تطبيق", t: R`**إنت فين دلوقتي؟** فكرتين من آخر الـ tutorial. الأولى: الحركة المعروضة تبقى كلام «إنت في حركة 3» (أو «إنت في البداية») بدل زرار. والتانية: لو اللوحة اتملت ومحدش كسب، [[status]] تبقى «تعادل». [[Board]] و [[getWinner]] جاهزين زي الدرس. (من الخطوة ٣ و ٥)`,
+            { lvl: "تطبيق", t: R`**إنت فين دلوقتي؟** فكرتين من آخر الـ tutorial. الأولى: الحركة المعروضة تبقى كلام «إنت في حركة 3» (أو «إنت في البداية») بدل زرار. والتانية: لو اللوحة اتملت ومحدش كسب، [[status]] تبقى «تعادل». [[Board]] و [[getWinner]] جاهزين زي الدرس. (من الخطوة ٤ و ٦)`,
               done: R`الحركة المعروضة بس كلام والباقي زراير. وبعد تعادل، لو رجعت حركة، الدور بيرجع يظهر.`,
               work: { react: true, h: 330, file: "App.tsx",
                 start: R`import { useState } from 'react'
@@ -7514,7 +8010,7 @@ export function getWinner(squares: Cell[]) {
 **الغلطة الشائعة:** [[history.length === 10]] للتعادل. بترجع لحركة 5 والتاريخ لسه طوله 10، فتفضل مكتوبة على لوحة نصها فاضي. اسأل [[squares]]، دي اللي قدام المستخدم.
 
 والترتيب مهم: لوحة مليانة وفيها فايز، فاسأل عن الفايز الأول.` },
-            { lvl: "تطبيق", t: R`**الأحدث فوق:** زرار «اقلب الترتيب» بيقلب قايمة الحركات، ودوسة تانية بترجّعها. كل زرار يفضل يودّي لحركته. القلب في ترتيب العناصر نفسه، مش CSS. (من الخطوة ٣ و ٤، ودرس «arrays في الـ state»)`,
+            { lvl: "تطبيق", t: R`**الأحدث فوق:** زرار «اقلب الترتيب» بيقلب قايمة الحركات، ودوسة تانية بترجّعها. كل زرار يفضل يودّي لحركته. القلب في ترتيب العناصر نفسه، مش CSS. (من الخطوة ٤ و ٥، ودرس «arrays في الـ state»)`,
               done: R`بعد ٣ حركات والقلب: «حركة 3» أول واحدة، ودوسة على «حركة 1» بتفتح لوحة فيها علامة واحدة. والعب بعدها عادي.`,
               work: { react: true, h: 330, file: "App.tsx",
                 start: R`import { useState } from 'react'
@@ -8384,7 +8880,7 @@ export function getWinner(squares: Cell[]) {
 **الغلطة الشائعة:** [[setHistory(history.reverse())]]. الأسامي هتفضل زي ما هي، واللوحة هي اللي هتتغير، لأن [[history[move]]] بقت حاجة تانية.
 
 وتقلب نسخة وتاخد [[i]] من [[map]] عليها: [[i]] هي المكان الجديد، فالقايمة هتبان مش مقلوبة أصلًا.` },
-            { lvl: "تطبيق", t: R`**رجوع وتقدّم في طلب:** نفس فكرة اللعبة في شاشة عادية. وصّل «رجوع» و«تقدّم»: كل دوسة خطوة، والزرار مقفول لو مفيش خطوة. طلب جديد بعد الرجوع بيلغي اللي كان قدام. (من الخطوة ٣)`,
+            { lvl: "تطبيق", t: R`**رجوع وتقدّم في طلب:** نفس فكرة اللعبة في شاشة عادية. وصّل «رجوع» و«تقدّم»: كل دوسة خطوة، والزرار مقفول لو مفيش خطوة. طلب جديد بعد الرجوع بيلغي اللي كان قدام. (من الخطوة ٤)`,
               done: R`كشري، عصير، فضّي، وبعدها رجوع: الاتنين رجعوا. رجوع كمان وعصير تاني: «تقدّم» اتقفل.`,
               work: { react: true, h: 230, file: "App.jsx",
                 start: R`import { useState } from 'react'
@@ -8627,7 +9123,7 @@ export default function App() {
 **الغلطة الشائعة:** «رجوع» تطرح واحد. بتنفع مع «ضيف»، ومع «فضّي» مش عارفة ترجّع إيه. التاريخ بيحفظ **الشكل**، مش العملية.
 
 حل تاني سليم: ٣ states ([[past]] و [[order]] و [[future]]). كل زرار بيلمس التلاتة، والرقم الواحد أسهل.` },
-            { lvl: "تحدي", t: R`**الحركة دي كانت فين؟** اسم كل حركة يبقى «حركة 2: O في صف 1، عمود 3». الصفوف من فوق، والعواميد من أول الصف، والعد من 1. (من الخطوة ٣، و«derived state»)`,
+            { lvl: "تحدي", t: R`**الحركة دي كانت فين؟** اسم كل حركة يبقى «حركة 2: O في صف 1، عمود 3». الصفوف من فوق، والعواميد من أول الصف، والعد من 1. (من الخطوة ٤، و«derived state»)`,
               done: R`بعد أول حركة في النص: «حركة 1: X في صف 2، عمود 2». ولو رجعت ولعبت في مكان تاني، الاسم بيبقى بتاع الجديدة.`,
               work: { react: true, h: 330, file: "App.tsx",
                 start: R`import { useState } from 'react'
@@ -9979,7 +10475,7 @@ $__btonChange$__bt or $__btreadOnly$__bt.
 
 ## الخطوة ٥: رجّع التغيير لفوق
 
-الـ state عند [[Directory]]، فهو بس اللي يقدر ينادي [[setSearch]]. ابعتها لـ [[Filters]] prop، و [[Filters]] ينادي عليها من [[onChange]]. الوثائق اسمها inverse data flow: البيانات نازلة، والتغيير طالع.
+الـ state عند [[Directory]]، فهو بس اللي يقدر ينادي [[setSearch]]. ابعتها لـ [[Filters]] prop، و [[Filters]] ينادي عليها من [[onChange]]. وفي الـ [[<form>]] زوّد [[onSubmit={e => e.preventDefault()}]]، عشان Enter في البحث متعملش reload (درس «events»). الوثائق اسمها inverse data flow: البيانات نازلة، والتغيير طالع.
 
 ~~~react 430 خلصت App.jsx
 import { useState } from 'react'
@@ -10244,7 +10740,7 @@ export const queues = [
                 checks: [
                   { say: R`٣ عناوين بالعدد، و ٤ أسامي في قوايم`, run: R`const h = $$('h3').map(x => x.textContent); return h.length === 3 && /أسنان.*3/.test(h[0]) && /عيون.*1/.test(h[1]) && /جلدية.*0/.test(h[2]) && $$('ol li').map(x => x.textContent.trim()).join() === 'سلمى,كريم,هبة,يوسف'` },
                   { say: R`الطابور الفاضي بيقول «مفيش حد مستني»، وهو بس`, run: R`const k = $$('.queue'); return k.length === 3 && k.map(x => x.innerText.includes('مفيش حد مستني')).join() === 'false,false,true' && $$('ol').filter(x => x.getClientRects().length).length === 2` },
-                  { say: R`الشجرة: [[App]] بيكتب [[QueueCard]]، وهو بيكتب [[PersonRow]] ومفيهوش [[<li>]] بإيده`, run: R`if (!component('QueueCard') || !component('PersonRow')) return false; const a = made('App'), q = made('QueueCard'); return a.filter(x => x.name === 'QueueCard').length === 3 && !a.some(x => x.name === 'h3') && q.filter(x => x.name === 'PersonRow').length === 4 && !q.some(x => x.name === 'li')` },
+                  { say: R`الشجرة: [[QueueCard]] لكل طابور، و [[PersonRow]] لكل واحد. و [[QueueCard]] مفيهوش [[<li>]] بإيده`, run: R`if (!component('QueueCard') || !component('PersonRow')) return false; const a = made('App'), q = made('QueueCard'); return renders('QueueCard') >= 3 && renders('PersonRow') >= 4 && !a.some(x => /^(h3|li|PersonRow)$/.test(x.name)) && !q.some(x => x.name === 'li')` },
                   { say: R`طابور جديد في [[queues.js]] بيظهر بناسه وعدده، ومفيش state`, run: R`exports('queues').queues.push({ id: 'kids', name: 'أطفال', people: [{ id: 8, name: 'نور' }, { id: 9, name: 'مالك' }] }); const c = await render('App'), h = [...c.querySelectorAll('h3')].map(x => x.textContent); return h.length === 4 && /أطفال.*2/.test(h[3]) && c.textContent.includes('مالك') && !/useState/.test(src) && logs('error').length === 0` }
                 ],
                 bad: [
@@ -10512,6 +11008,63 @@ function PersonRow({ person }) {
   return <li>{person.name}</li>
 }
 
+function PersonList({ people }) {
+  return <ol>{people.map(p => <PersonRow key={p.id} person={p} />)}</ol>
+}
+
+function QueueCard({ queue }) {
+  return (
+    <section className="queue">
+      <h3>{queue.name}: {queue.people.length}</h3>
+      {queue.people.length === 0 ? (
+        <p>مفيش حد مستني</p>
+      ) : (
+        <PersonList people={queue.people} />
+      )}
+    </section>
+  )
+}
+
+export default function App() {
+  return <main className="hall">{queues.map(q => <QueueCard key={q.id} queue={q} />)}</main>
+}
+//// queues.js
+export const queues = [
+  { id: 'dental', name: 'أسنان', people: [{ id: 1, name: 'سلمى' }, { id: 2, name: 'كريم' }, { id: 3, name: 'هبة' }] },
+  { id: 'eyes', name: 'عيون', people: [{ id: 4, name: 'يوسف' }] },
+  { id: 'skin', name: 'جلدية', people: [] },
+]
+//// App.css helper
+.hall {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.queue {
+  padding: 12px;
+  border: 1px solid #e6dcc8;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+
+.queue h3 {
+  margin: 0 0 8px;
+}
+
+.queue ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}`,
+                  R`import { queues } from './queues'
+import './App.css'
+
+function PersonRow({ person }) {
+  return <li>{person.name}</li>
+}
+
 function QueueCard({ queue }) {
   return (
     <section className="queue">
@@ -10768,9 +11321,132 @@ export const services = [
                   { say: R`+ مرتين و − مرة: العدد 2 والسعر 600`, run: R`const b = $$('section button'); await click(b[1]); await click(b[1]); if (text('b') !== '3' || !text('h3').includes('900')) return false; await click(b[0]); return text('b') === '2' && text('h3').includes('600')` },
                   { say: R`العدد مبينزلش عن 1`, run: R`const b = $$('section button'); await click(b[0]); await click(b[0]); if (text('b') !== '1' || !text('h3').includes('300')) return false; await click(b[1]); return text('b') === '2'` },
                   { say: R`«ابدأ من جديد» بيرجّع القايمة والعدد والجملة، والـ Console من غير أحمر`, run: R`const r = () => $$('button').find(x => x.textContent.includes('ابدأ')); await type('select', 'clean'); await click($$('section button')[1]); if (!text('h3').includes('900')) return false; await click(r()); return $('select').value === 'check' && text('b') === '1' && /كشف.*300/.test(text('h3')) && logs('error').length === 0` },
+                  { say: R`[[Picker]] بيعرض اللي أبوه يقوله، والعدد بيفضل لما الخدمة تتغير`, run: R`const names = [...src.matchAll(/(?:function|const)\s+([A-Z]\w*)/g)].map(m => m[1]), it = names.flatMap(n => { try { return made(n) } catch { return [] } }).find(x => x.name === 'Picker'); if (!it) return false; const c = await render('Picker', it.props); await click(c.querySelectorAll('button')[1]); if (c.querySelector('b').textContent.trim() !== '1') return false; await type('select', 'xray'); return text('b') === '2' && text('h3').includes('400')` },
+                  { say: R`سعر جديد في [[services.js]] بيوصل للجملة`, run: R`const s = exports('services').services; s[2].price = 220; const c = await render('App'); await type(c.querySelector('select'), 'xray'); return c.querySelector('h3').textContent.includes('220')` },
                   { say: R`نسخة تانية من [[App]] بتبدأ من الأول: القيم في state، مش متغير برّه الـ component`, run: R`await type('select', 'xray'); await click($$('section button')[1]); const c = await render('App'); return text('b') === '2' && c.querySelector('b').textContent.trim() === '1' && c.querySelector('select').value === 'check'` }
                 ],
                 bad: [
+                  { why: "تغيير الخدمة بيرجّع العدد 1", code: R`import { useState } from 'react'
+import { services } from './services'
+
+function Picker({ serviceId, people, onServiceChange, onPeopleChange }) {
+  return (
+    <section>
+      <select aria-label="الخدمة" value={serviceId} onChange={e => onServiceChange(e.target.value)}>
+        {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>{' '}
+      <button disabled={people === 1} onClick={() => onPeopleChange(people - 1)}>−</button> <b>{people}</b>{' '}
+      <button onClick={() => onPeopleChange(people + 1)}>+</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [serviceId, setServiceId] = useState('check')
+  const [people, setPeople] = useState(1)
+  const service = services.find(s => s.id === serviceId)
+
+  function handleReset() {
+    setServiceId('check')
+    setPeople(1)
+  }
+
+  return (
+    <main>
+      <Picker serviceId={serviceId} people={people} onServiceChange={id => { setServiceId(id); setPeople(1) }} onPeopleChange={setPeople} />
+      <h3>{service.name} لـ {people}: {service.price * people} جنيه</h3>
+      <button onClick={handleReset}>ابدأ من جديد</button>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]` },
+                  { why: "الأسعار مكتوبة بالإيد في الجملة", code: R`import { useState } from 'react'
+import { services } from './services'
+
+function Picker({ serviceId, people, onServiceChange, onPeopleChange }) {
+  return (
+    <section>
+      <select aria-label="الخدمة" value={serviceId} onChange={e => onServiceChange(e.target.value)}>
+        {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>{' '}
+      <button disabled={people === 1} onClick={() => onPeopleChange(people - 1)}>−</button> <b>{people}</b>{' '}
+      <button onClick={() => onPeopleChange(people + 1)}>+</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [serviceId, setServiceId] = useState('check')
+  const [people, setPeople] = useState(1)
+  const service = services.find(s => s.id === serviceId)
+
+  function handleReset() {
+    setServiceId('check')
+    setPeople(1)
+  }
+
+  return (
+    <main>
+      <Picker serviceId={serviceId} people={people} onServiceChange={setServiceId} onPeopleChange={setPeople} />
+      <h3>{service.name} لـ {people}: {(serviceId === 'xray' ? 200 : serviceId === 'clean' ? 450 : 300) * people} جنيه</h3>
+      <button onClick={handleReset}>ابدأ من جديد</button>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]` },
+                  { why: "نسختين جوه Picker، و key جديدة مع «ابدأ من جديد»", code: R`import { useState } from 'react'
+import { services } from './services'
+
+function Picker({ serviceId: a, people: b, onServiceChange, onPeopleChange }) {
+  const [serviceId, setA] = useState(a)
+  const [people, setB] = useState(b)
+  return (
+    <section>
+      <select aria-label="الخدمة" value={serviceId} onChange={e => { setA(e.target.value); onServiceChange(e.target.value) }}>
+        {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>{' '}
+      <button disabled={people === 1} onClick={() => { setB(people - 1); onPeopleChange(people - 1) }}>−</button> <b>{people}</b>{' '}
+      <button onClick={() => { setB(people + 1); onPeopleChange(people + 1) }}>+</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [serviceId, setServiceId] = useState('check')
+  const [people, setPeople] = useState(1)
+  const service = services.find(s => s.id === serviceId)
+
+  const [round, setRound] = useState(0)
+  function handleReset() {
+    setRound(round + 1)
+    setServiceId('check')
+    setPeople(1)
+  }
+
+  return (
+    <main>
+      <Picker key={round} serviceId={serviceId} people={people} onServiceChange={setServiceId} onPeopleChange={setPeople} />
+      <h3>{service.name} لـ {people}: {service.price * people} جنيه</h3>
+      <button onClick={handleReset}>ابدأ من جديد</button>
+    </main>
+  )
+}
+//// services.js
+export const services = [
+  { id: 'check', name: 'كشف', price: 300 },
+  { id: 'clean', name: 'تنضيف', price: 450 },
+  { id: 'xray', name: 'أشعة', price: 200 },
+]` },
                   { why: "نسخة تانية جوه Picker: «ابدأ من جديد» مبيوصلهاش", code: R`import { useState } from 'react'
 import { services } from './services'
 
@@ -11568,10 +12244,159 @@ export const menu = [
                   { say: R`٣ صفوف بالاسم والسعر، كلهم 0، والإجمالي 0، و − مقفول`, run: R`const l = $$('li'); return l.length === 3 && /كشري.*60/.test(l[0].textContent) && /رز بلبن.*40/.test(l[2].textContent) && $$('li b').map(x => x.textContent).join() === '0,0,0' && /\D0\D/.test(text('h3') + ' ') && l.every(x => x.querySelectorAll('button').length === 2 && [...x.querySelectorAll('button')].filter(b => b.disabled).length === 1)` },
                   { say: R`2 كشري و 1 عصير = 155، وشيل واحدة = 95`, run: R`const b = (r, plus) => [...($$('li')[r]?.querySelectorAll('button') || [])].find(x => x.textContent.includes('+') === plus); if (!b(1, true)) return false; await click(b(0, true)); await click(b(0, true)); await click(b(1, true)); if (!text('h3').includes('155') || $$('li b').map(x => x.textContent).join() !== '2,1,0') return false; await click(b(0, false)); return text('h3').includes('95') && $$('li b')[0].textContent === '1'` },
                   { say: R`«فضّي» بيصفّر كل الأعداد والإجمالي`, run: R`const p = r => [...($$('li')[r]?.querySelectorAll('button') || [])].find(x => x.textContent.includes('+')), f = () => $$('button').find(x => x.textContent.includes('فض')); if (!p(2) || !f()) return false; await click(p(0)); await click(p(2)); if (!text('h3').includes('100')) return false; await click(f()); return $$('li b').map(x => x.textContent).join() === '0,0,0' && !text('h3').includes('100')` },
+                  { say: R`الإجمالي بيتحسب مع كل رسمة: سعر اتغير في الصف، الإجمالي وراه على طول (مفيش رقم محفوظ بيتزوّد عليه)`, run: R`const c = await render('App'), p = [...(c.querySelector('li')?.querySelectorAll('button') || [])].find(x => x.textContent.includes('+')); if (!p) return false; await click(p); if (!c.querySelector('h3').textContent.includes('60')) return false; exports('menu').menu[0].price = 777; await c.set({}); const seen = q => c.querySelector(q).textContent.includes('777'); return seen('li') === seen('h3') || /[mM]emo/.test(src)` },
                   { say: R`نسخة تانية من [[App]] بتبدأ بطلب فاضي: الأعداد في state، مش متغير برّه الـ component`, run: R`const p = [...($$('li')[0]?.querySelectorAll('button') || [])].find(x => x.textContent.includes('+')); if (!p) return false; await click(p); const c = await render('App'); return $$('li b')[0].textContent === '1' && [...c.querySelectorAll('li b')].every(x => x.textContent === '0')` },
                   { say: R`صنف جديد وسعر جديد في [[menu.js]]: الصف والإجمالي بيمشوا معاهم. و [[MenuRow]] component برّه [[App]]`, run: R`const m = exports('menu').menu; m[0].price = 70; m.push({ id: 'tea', name: 'شاي', price: 15 }); const c = await render('App'), l = c.querySelectorAll('li'), p = r => [...l[r].querySelectorAll('button')].find(x => x.textContent.includes('+')); if (l.length !== 4 || !p(3)) return false; await click(p(3)); await click(p(0)); return c.querySelector('h3').textContent.includes('85') && !!component('MenuRow') && logs('error').length === 0` }
                 ],
                 bad: [
+                  { why: "الأعداد جوه الصفوف، و«فضّي» بـ key جديدة", code: R`import { useState } from 'react'
+import { menu } from './menu'
+import './App.css'
+
+function MenuRow({ item, onAdd }) {
+  const [count, setCount] = useState(0)
+  return (
+    <li>
+      <span className="name">{item.name}: {item.price} جنيه</span>
+      <button disabled={count === 0} aria-label={'شيل ' + item.name} onClick={() => { setCount(count - 1); onAdd(-item.price) }}>−</button>
+      <b>{count}</b>
+      <button aria-label={'زوّد ' + item.name} onClick={() => { setCount(count + 1); onAdd(item.price) }}>+</button>
+    </li>
+  )
+}
+
+function Total({ total, onClear }) {
+  return (
+    <section>
+      <h3>الإجمالي: {total} جنيه</h3>
+      <button disabled={total === 0} onClick={onClear}>فضّي</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [total, setTotal] = useState(0)
+  const [round, setRound] = useState(0)
+
+  return (
+    <main className="order">
+      <ul>
+        {menu.map(item => (
+          <MenuRow
+            key={item.id + round}
+            item={item}
+            onAdd={d => setTotal(total + d)}
+          />
+        ))}
+      </ul>
+      <Total total={total} onClear={() => { setTotal(0); setRound(round + 1) }} />
+    </main>
+  )
+}
+//// menu.js
+export const menu = [
+  { id: 'koshari', name: 'كشري', price: 60 },
+  { id: 'juice', name: 'عصير', price: 35 },
+  { id: 'rice', name: 'رز بلبن', price: 40 },
+]
+//// App.css helper
+.order {
+  max-width: 340px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.order .name {
+  flex: 1;
+}` },
+                  { why: "الإجمالي state كل صف بيزوّد عليه", code: R`import { useState } from 'react'
+import { menu } from './menu'
+import './App.css'
+
+function MenuRow({ item, count, onCountChange }) {
+  return (
+    <li>
+      <span className="name">{item.name}: {item.price} جنيه</span>
+      <button disabled={count === 0} aria-label={'شيل ' + item.name} onClick={() => onCountChange(count - 1)}>−</button>
+      <b>{count}</b>
+      <button aria-label={'زوّد ' + item.name} onClick={() => onCountChange(count + 1)}>+</button>
+    </li>
+  )
+}
+
+function Total({ total, onClear }) {
+  return (
+    <section>
+      <h3>الإجمالي: {total} جنيه</h3>
+      <button disabled={total === 0} onClick={onClear}>فضّي</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [counts, setCounts] = useState({})
+  const [total, setTotal] = useState(0)
+
+  return (
+    <main className="order">
+      <ul>
+        {menu.map(item => (
+          <MenuRow
+            key={item.id}
+            item={item}
+            count={counts[item.id] ?? 0}
+            onCountChange={count => { setTotal(total + (count - (counts[item.id] ?? 0)) * item.price); setCounts({ ...counts, [item.id]: count }) }}
+          />
+        ))}
+      </ul>
+      <Total total={total} onClear={() => { setCounts({}); setTotal(0) }} />
+    </main>
+  )
+}
+//// menu.js
+export const menu = [
+  { id: 'koshari', name: 'كشري', price: 60 },
+  { id: 'juice', name: 'عصير', price: 35 },
+  { id: 'rice', name: 'رز بلبن', price: 40 },
+]
+//// App.css helper
+.order {
+  max-width: 340px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.order .name {
+  flex: 1;
+}` },
                   { why: "العدد state جوه كل صف: الإجمالي و«فضّي» مش واصلينله", code: R`import { useState } from 'react'
 import { menu } from './menu'
 import './App.css'
@@ -11925,7 +12750,81 @@ export const menu = [
   flex: 1;
 }` }
                 ],
-                also: [R`import { useState } from 'react'
+                also: [R`import { useMemo, useState } from 'react'
+import { menu } from './menu'
+import './App.css'
+
+function MenuRow({ item, count, onCountChange }) {
+  return (
+    <li>
+      <span className="name">{item.name}: {item.price} جنيه</span>
+      <button disabled={count === 0} aria-label={'شيل ' + item.name} onClick={() => onCountChange(count - 1)}>−</button>
+      <b>{count}</b>
+      <button aria-label={'زوّد ' + item.name} onClick={() => onCountChange(count + 1)}>+</button>
+    </li>
+  )
+}
+
+function Total({ total, onClear }) {
+  return (
+    <section>
+      <h3>الإجمالي: {total} جنيه</h3>
+      <button disabled={total === 0} onClick={onClear}>فضّي</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [counts, setCounts] = useState({})
+  const total = useMemo(() => menu.reduce((sum, item) => sum + item.price * (counts[item.id] ?? 0), 0), [counts])
+
+  return (
+    <main className="order">
+      <ul>
+        {menu.map(item => (
+          <MenuRow
+            key={item.id}
+            item={item}
+            count={counts[item.id] ?? 0}
+            onCountChange={count => setCounts({ ...counts, [item.id]: count })}
+          />
+        ))}
+      </ul>
+      <Total total={total} onClear={() => setCounts({})} />
+    </main>
+  )
+}
+//// menu.js
+export const menu = [
+  { id: 'koshari', name: 'كشري', price: 60 },
+  { id: 'juice', name: 'عصير', price: 35 },
+  { id: 'rice', name: 'رز بلبن', price: 40 },
+]
+//// App.css helper
+.order {
+  max-width: 340px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.order .name {
+  flex: 1;
+}`,
+                  R`import { useState } from 'react'
 import { menu } from './menu'
 import './App.css'
 
@@ -11966,6 +12865,80 @@ export default function App() {
         ))}
       </ul>
       <Total total={total} onClear={() => setCounts(menu.map(() => 0))} />
+    </main>
+  )
+}
+//// menu.js
+export const menu = [
+  { id: 'koshari', name: 'كشري', price: 60 },
+  { id: 'juice', name: 'عصير', price: 35 },
+  { id: 'rice', name: 'رز بلبن', price: 40 },
+]
+//// App.css helper
+.order {
+  max-width: 340px;
+  font-family: system-ui, sans-serif;
+  color: #17323a;
+}
+
+.order ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #e6dcc8;
+}
+
+.order .name {
+  flex: 1;
+}`,
+                  R`import { useState } from 'react'
+import { menu } from './menu'
+import './App.css'
+
+function MenuRow({ item, count, onCountChange }) {
+  return (
+    <li>
+      <span className="name">{item.name}: {item.price} جنيه</span>
+      <button disabled={count === 0} aria-label={'شيل ' + item.name} onClick={() => onCountChange(count - 1)}>−</button>
+      <b>{count}</b>
+      <button aria-label={'زوّد ' + item.name} onClick={() => onCountChange(count + 1)}>+</button>
+    </li>
+  )
+}
+
+function Total({ total, onClear }) {
+  return (
+    <section>
+      <h3>الإجمالي: {total} جنيه</h3>
+      <button disabled={total === 0} onClick={onClear}>فضّي</button>
+    </section>
+  )
+}
+
+export default function App() {
+  const [items, setItems] = useState(menu.map(item => ({ ...item, count: 0 })))
+  const total = items.reduce((sum, item) => sum + item.price * item.count, 0)
+
+  return (
+    <main className="order">
+      <ul>
+        {items.map(item => (
+          <MenuRow
+            key={item.id}
+            item={item}
+            count={item.count}
+            onCountChange={count => setItems(items.map(x => (x.id === item.id ? { ...x, count } : x)))}
+          />
+        ))}
+      </ul>
+      <Total total={total} onClear={() => setItems(items.map(x => ({ ...x, count: 0 })))} />
     </main>
   )
 }
@@ -12152,7 +13125,7 @@ export const menu = [
 }
 ~~~
 
-الخطوات: الشجرة [[App]] ← [[MenuRow]] و [[Total]]. المعلومات أربعة: الأصناف (ثابتة)، والأعداد (**state**)، والإجمالي (محسوب)، و«مقفول؟» (محسوب). والأعداد عند [[App]]، لأن الصف بيعرضها والإجمالي بيتحسب منها.
+الخطوات: الشجرة [[App]] ← [[MenuRow]] و [[Total]]. المعلومات أربعة: الأصناف (ثابتة)، والأعداد (**state**)، والإجمالي (محسوب)، و«مقفول؟» (محسوب). والأعداد عند [[App]]، لأن الصف بيعرضها والإجمالي بيتحسب منها. لو الإجمالي بقى state وكل صف بيزوّد عليه، بقى عندك نسخة: أي دالة تنساه بيكدب.
 
 [[counts]] فيها اللي اتطلب بس، فـ [[?? 0]] لأي صنف لسه متداسش. وعشان كده «فضّي» هو [[{}]]، والصنف الجديد شغال.
 
