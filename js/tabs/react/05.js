@@ -4350,10 +4350,13 @@ export default function App() {
 
 ~~~text متداخل، ومتسطّح
 { name: 'أسنان',
-  children: [{ name: 'كشف' }, …] }
+  children: [
+    { name: 'كشف' }, …] }
 
-1: { name: 'أسنان', childIds: [3, 4] }
-3: { name: 'كشف', childIds: [] }
+1: { name: 'أسنان',
+     childIds: [3, 4] }
+3: { name: 'كشف',
+     childIds: [] }
 ~~~
 
 ~~~react 330 شيل «أسنان»، وبص على العدد App.jsx
@@ -9959,10 +9962,15 @@ td {
 الجدول اتفلتر، والعدد 2: النزول شغال. بس الخانة واقفة. الكلام مش بيتكتب، والعلامة مش بتتعلّم، والـ Console بيقول:
 
 ~~~text الـ Console
-You provided a $__btvalue$__bt prop to a form field without an $__btonChange$__bt handler.
-This will render a read-only field.
-If the field should be mutable use $__btdefaultValue$__bt.
-Otherwise, set either $__btonChange$__bt or $__btreadOnly$__bt.
+You provided a $__btvalue$__bt prop
+to a form field
+without an $__btonChange$__bt handler.
+This will render
+a read-only field.
+If the field should be mutable
+use $__btdefaultValue$__bt.
+Otherwise, set either
+$__btonChange$__bt or $__btreadOnly$__bt.
 ~~~
 
 مش عطل. قلت للخانة «اعرضي [[search]]»، ومحدش بيغيّر [[search]].
